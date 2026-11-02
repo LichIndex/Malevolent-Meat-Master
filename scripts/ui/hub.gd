@@ -1,6 +1,8 @@
 extends Control
-## The Smokehouse (v0.2): a header with every currency and the ENTER button,
-## three tabs (Loadout, Production, Map) and the cat counter docked on the right.
+## The Smokehouse: a header with every currency and the FIGHT button, three
+## tabs (Loadout, Production, Map), the cat counter docked on the right, and
+## the FLAMETHROWER and MENU buttons (Tab / C and Esc) that open the game menu
+## scene (scenes/ui/game_menu.tscn).
 
 var _res_labels := {}
 var _go: Button
@@ -10,6 +12,9 @@ var loadout_tab: LoadoutTab
 var production_tab: ProductionTab
 var map_tab: MapTab
 var cat_panel: CatPanel
+var game_menu: GameMenu
+
+const CURRENCY_NAMES := {"cash": "Energy Sprinkles", "shards": "Blueprint Shards"}
 
 
 func _ready() -> void:
@@ -36,12 +41,18 @@ func _ready() -> void:
 	res.position = Vector2(300, 14)
 	res.add_theme_constant_override("separation", 6)
 	add_child(res)
-	for id in ["cash", "scrap", "bits", "chem", "sprinkles"]:
-		var icon_id: String = "icon_cash" if id == "cash" else ("icon_sprinkles" if id == "sprinkles" else WorldDB.MATERIALS[id]["icon"])
-		res.add_child(UITheme.icon_rect(icon_id, 26))
-		var col := UITheme.CASH if id == "cash" else (Color("9cff4f") if id == "sprinkles" else Color(WorldDB.MATERIALS[id]["color"]))
+	for id in ["cash", "scrap", "bits", "chem", "shards"]:
+		var icon_id: String = "icon_sprinkles" if id == "cash" else ("icon_shards" if id == "shards" else WorldDB.MATERIALS[id]["icon"])
+		var tip: String = CURRENCY_NAMES.get(id, WorldDB.MATERIALS.get(id, {}).get("name", id))
+		var ic := UITheme.icon_rect(icon_id, 26)
+		ic.tooltip_text = tip
+		ic.mouse_filter = Control.MOUSE_FILTER_PASS
+		res.add_child(ic)
+		var col := UITheme.CASH if id == "cash" else (UITheme.SHARDS if id == "shards" else Color(WorldDB.MATERIALS[id]["color"]))
 		var l := UITheme.label("0", UITheme.SIZE_NORMAL, col)
-		l.custom_minimum_size = Vector2(70 if id == "cash" else 46, 0)
+		l.custom_minimum_size = Vector2(76 if id == "cash" else 46, 0)
+		l.tooltip_text = tip
+		l.mouse_filter = Control.MOUSE_FILTER_PASS
 		res.add_child(l)
 		_res_labels[id] = l
 	_go = UITheme.button("ENTER THE WASTES", "icon_flame")
@@ -69,12 +80,29 @@ func _ready() -> void:
 	cat_panel.size = Vector2(232, 704)
 	add_child(cat_panel)
 
+	# FLAMETHROWER and MENU sit at the right end of the tab row
+	var status_btn := UITheme.button("FLAMETHROWER  [TAB]", "icon_nozzle")
+	status_btn.tooltip_text = "Every stat of the assembled flamethrower (Tab or C)"
+	status_btn.position = Vector2(604, 57)
+	status_btn.size = Vector2(266, 36)
+	status_btn.pressed.connect(open_status)
+	add_child(status_btn)
+	var menu_btn := UITheme.button("MENU  [ESC]")
+	menu_btn.tooltip_text = "Settings, main menu, quit (Esc)"
+	menu_btn.position = Vector2(878, 57)
+	menu_btn.size = Vector2(152, 36)
+	menu_btn.pressed.connect(open_menu)
+	add_child(menu_btn)
+
 	_toasts = VBoxContainer.new()
 	_toasts.position = Vector2(20, 520)
 	_toasts.custom_minimum_size = Vector2(700, 180)
 	_toasts.alignment = BoxContainer.ALIGNMENT_END
 	_toasts.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_toasts)
+
+	game_menu = (load("res://scenes/ui/game_menu.tscn") as PackedScene).instantiate()
+	add_child(game_menu)
 
 	GameState.changed.connect(_refresh)
 	GameState.ticked.connect(_refresh)
@@ -94,7 +122,7 @@ func _refresh() -> void:
 		_res_labels[m].text = str(v)
 		_res_labels[m].add_theme_color_override("font_color",
 			UITheme.BAD if v >= GameState.mat_cap() else Color(WorldDB.MATERIALS[m]["color"]))
-	_res_labels["sprinkles"].text = str(GameState.sprinkles)
+	_res_labels["shards"].text = str(GameState.shards)
 	_go.text = "FIGHT: " + String(WorldDB.DESTINATIONS[GameState.destination]["name"]).to_upper()
 
 
@@ -131,6 +159,25 @@ func _welcome() -> void:
 			toast("Blueprint found: " + String(FuelDB.FUELS[r["blueprint"]]["still"]) + ". Build it in Production.", UITheme.ACCENT)
 	else:
 		toast("Last run: roasted at threat %d. Lost %d%% of the materials; the smoker load came out overcooked." % [int(r.get("threat", 0)), int(round(float(r.get("lost_share", 0.0)) * 100))], UITheme.BAD)
+
+
+func open_menu() -> void:
+	game_menu.open("hub", "THE SMOKEHOUSE")
+
+
+func open_status() -> void:
+	game_menu.open_status_only()
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if game_menu.visible:
+		return
+	if event.is_action_pressed("pause"):
+		open_menu()
+		get_viewport().set_input_as_handled()
+	elif event.is_action_pressed("status"):
+		open_status()
+		get_viewport().set_input_as_handled()
 
 
 func _on_go() -> void:

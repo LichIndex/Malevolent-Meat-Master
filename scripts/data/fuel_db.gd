@@ -15,7 +15,7 @@ static var FUELS: Dictionary = {     # a static var so the balance lab can try n
 		"blueprint": {}, "build_cost": {},
 		"desc": "Rendered from... best not to ask. Sticks to flesh, slides off metal."},
 	"fuel_napalm": {
-		"name": "Swamp Napalm", "dmg": 0.85, "mult_health": 1.35, "mult_shield": 0.4, "mult_armor": 0.5,
+		"name": "Swamp Napalm", "dmg": 1.0, "mult_health": 1.35, "mult_shield": 0.4, "mult_armor": 0.5,
 		"burn": 1.6, "heat": 0.8, "color": "9cbf4a",
 		"still": "Bog-Gas Fermenter", "tank": "Swamp Bladder Jug", "art_still": "still_napalm", "art_tank": "tank_napalm",
 		"blueprint": {"dest": "sewer_delta", "threat": 4}, "build_cost": {"cash": 600, "chem": 15, "bits": 10},
@@ -33,7 +33,7 @@ static var FUELS: Dictionary = {     # a static var so the balance lab can try n
 		"blueprint": {"dest": "glow_crater", "threat": 4}, "build_cost": {"cash": 900, "chem": 35},
 		"desc": "Crackling blue goop. Pops rad-shields like soap bubbles."},
 	"fuel_hooch": {
-		"name": "Rocket Hooch", "dmg": 1.7, "mult_health": 1.1, "mult_shield": 1.1, "mult_armor": 1.1,
+		"name": "Rocket Hooch", "dmg": 1.4, "mult_health": 1.1, "mult_shield": 1.1, "mult_armor": 1.1,
 		"burn": 0.6, "heat": 1.5, "color": "f6f0d0",
 		"still": "Copper Moonshine Still", "tank": "Finned Moonshine Jug", "art_still": "still_hooch", "art_tank": "tank_hooch",
 		"blueprint": {"dest": "outskirts", "threat": 8}, "build_cost": {"cash": 3500, "chem": 60, "scrap": 40, "bits": 40},

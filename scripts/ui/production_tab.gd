@@ -455,7 +455,7 @@ static func raw_lines(kit: PanelKit) -> void:
 		var cut: Dictionary = WorldDB.CUTS[l["cut"]]
 		var fresh := float(l["fresh"])
 		var col := UITheme.GOOD if fresh > 0.8 else (UITheme.ACCENT if fresh > 0.5 else UITheme.BAD)
-		kit.stat("%d x %s" % [int(l["qty"]), cut["name"]], "$%.1f  %d%% FRESH" % [float(l["value"]), int(round(fresh * 100))], col)
+		kit.stat("%d x %s" % [int(l["qty"]), cut["name"]], "%s%.1f  %d%% FRESH" % [UITheme.SPRINKLE_MARK, float(l["value"]), int(round(fresh * 100))], col)
 
 
 func _raw_list(kit: PanelKit) -> void:

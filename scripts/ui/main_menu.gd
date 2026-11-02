@@ -1,0 +1,143 @@
+extends Control
+## Main menu: Continue (or Start), New Game, Settings, Quit. The pig poses
+## with whatever flamethrower the save has equipped.
+##
+## The layout lives in scenes/main_menu.tscn and can be edited in the 2D
+## editor (move the panel, restyle buttons, change texts). The background and
+## the theme are re-applied from the art manifest at runtime, so swapped art
+## shows up even if the scene still previews the old files.
+
+@onready var background: TextureRect = %Background
+@onready var pig_stage: Node2D = %PigStage
+@onready var title_box: VBoxContainer = %TitleBox
+@onready var continue_button: Button = %ContinueButton
+@onready var new_game_button: Button = %NewGameButton
+@onready var settings_button: Button = %SettingsButton
+@onready var quit_button: Button = %QuitButton
+@onready var save_summary: Label = %SaveSummary
+@onready var confirm_layer: Control = %ConfirmNewGame
+@onready var confirm_yes: Button = %ConfirmYes
+@onready var confirm_no: Button = %ConfirmNo
+@onready var settings_layer: Control = %SettingsLayer
+@onready var settings: SettingsPanel = %Settings
+
+var _flame: CPUParticles2D
+var _t := 0.0
+var _title_y := 0.0
+
+
+func _ready() -> void:
+	theme = UITheme.get_theme()
+	background.texture = Art.texture("bg_wasteland")
+	_build_pig()
+	_title_y = title_box.position.y
+	continue_button.pressed.connect(_on_continue)
+	new_game_button.pressed.connect(func(): _show_confirm(true))
+	settings_button.pressed.connect(_open_settings)
+	quit_button.pressed.connect(func(): get_tree().quit())
+	confirm_yes.pressed.connect(_on_new_game)
+	confirm_no.pressed.connect(func(): _show_confirm(false))
+	settings.closed.connect(func():
+		settings_layer.visible = false
+		settings_button.grab_focus())
+	quit_button.visible = OS.get_name() != "Web"
+	confirm_layer.visible = false
+	settings_layer.visible = false
+	UITheme.wire_buttons(self)
+	_refresh()
+	continue_button.grab_focus()
+
+
+func _has_progress() -> bool:
+	return int(GameState.stats["runs"]) > 0 or GameState.cash > 0
+
+
+func _refresh() -> void:
+	var progress := _has_progress()
+	continue_button.text = "CONTINUE" if progress else "START"
+	new_game_button.visible = progress
+	save_summary.visible = progress
+	save_summary.text = "RUNS %d  ·  BEST THREAT %d  ·  %s ENERGY SPRINKLES" % [
+		int(GameState.stats["runs"]), int(GameState.stats["best_threat"]), UITheme.money(GameState.cash)]
+
+
+func _build_pig() -> void:
+	for c in pig_stage.get_children():
+		c.queue_free()
+	var rig := GunRig.new()
+	pig_stage.add_child(rig)
+	var parts := {}
+	for slot in ItemDB.SLOTS:
+		var it := GameState.find_item(int(GameState.equipped.get(slot, 0)))
+		if not it.is_empty():
+			parts[slot] = {"base": it["base"]}
+	var fuels := []
+	for tk in GameState.tanks:
+		fuels.append(tk["fuel"])
+	rig.build(parts, fuels)
+	rig.set_aim(deg_to_rad(-18))
+	rig.set_firing(true)
+	_flame = CPUParticles2D.new()
+	_flame.position = rig.muzzle_local
+	_flame.texture = Art.texture("fx_flame")
+	var add := CanvasItemMaterial.new()
+	add.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
+	_flame.material = add
+	_flame.amount = 160
+	_flame.lifetime = 0.6
+	_flame.direction = Vector2.RIGHT
+	_flame.spread = 12.0
+	_flame.gravity = Vector2(0, -60)
+	_flame.initial_velocity_min = 300.0
+	_flame.initial_velocity_max = 420.0
+	_flame.scale_amount_min = 1.2
+	_flame.scale_amount_max = 2.2
+	_flame.angle_min = -180.0
+	_flame.angle_max = 180.0
+	var g := Gradient.new()
+	g.set_color(0, Color(1.0, 0.98, 0.85, 1.0))
+	g.set_color(1, Color(0.35, 0.08, 0.04, 0.0))
+	g.add_point(0.15, Color(1.0, 0.82, 0.3, 1.0))
+	g.add_point(0.45, Color(1.0, 0.5, 0.1, 0.9))
+	_flame.color_ramp = g
+	rig.arm_pivot.add_child(_flame)
+
+
+func _process(delta: float) -> void:
+	_t += delta
+	if _flame:
+		_flame.emitting = fmod(_t, 2.4) < 1.5
+	title_box.position.y = _title_y + round(sin(_t * 1.6) * 2.0) * 3.0
+
+
+func _on_continue() -> void:
+	Sfx.play("ui_click", 0.0, 0.0)
+	get_tree().change_scene_to_file("res://scenes/hub.tscn")
+
+
+func _show_confirm(on: bool) -> void:
+	confirm_layer.visible = on
+	if on:
+		confirm_no.grab_focus()
+	else:
+		new_game_button.grab_focus()
+
+
+func _on_new_game() -> void:
+	GameState.new_game()
+	Sfx.play("death", -6.0, 0.0)
+	confirm_layer.visible = false
+	_build_pig()
+	_refresh()
+	continue_button.grab_focus()
+
+
+func _open_settings() -> void:
+	settings_layer.visible = true
+	settings.open()
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if event.is_action_pressed("pause") and confirm_layer.visible:
+		_show_confirm(false)
+		get_viewport().set_input_as_handled()

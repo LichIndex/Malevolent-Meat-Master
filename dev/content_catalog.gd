@@ -48,7 +48,13 @@ static func pct(v: float) -> String:
 func _main_stat(p: Dictionary) -> String:
 	match p["slot"]:
 		"line": return "%.0f flow/s" % p["flow"]
-		"nozzle": return "%d° cone, %d range" % [int(p["cone"]), int(p["range"])]
+		"nozzle":
+			var t := "%d° cone, %d range" % [int(p["cone"]), int(p["range"])]
+			if float(p.get("near_pct", 0.0)) > 0.0:
+				t += ", %s stack damage within %d" % [pct(p["near_pct"]), int(p["near_range"])]
+			if float(p.get("heat_pct", 0.0)) != 0.0:
+				t += ", %s heat" % pct(p["heat_pct"])
+			return t
 		"chassis": return "%d tank mount%s" % [int(p["mounts"]), "" if int(p["mounts"]) == 1 else "s"]
 		"pump": return "%s flow" % pct(p["pressure"])
 		"igniter": return "%s burn duration" % pct(p["burn_pct"])
@@ -62,16 +68,16 @@ func _parts(md: PackedStringArray) -> void:
 	md.append("")
 	md.append("## Flamethrower parts")
 	md.append("")
-	md.append("Crafted at the Workbench or found in salvage. Quality multiplies the main stat (except cone, mounts and cooling). Tier sets the material cost (1/6/15/35/80) and how early salvage can drop it.")
+	md.append("Crafted at the Workbench or found in salvage. Quality multiplies the main stat (except cone, mounts and cooling). Tier sets the material cost (1/6/15/35/80) and how early salvage can drop it. Scrapping a part gives back half its materials (times quality) plus Scrap Metal, never Energy Sprinkles.")
 	for slot in ItemDB.SLOTS + ["tankmod"]:
 		md.append("")
 		md.append("### %s" % ItemDB.SLOT_NAMES[slot])
 		md.append("")
-		md.append("| Part | Main stat | Cost | Tier | ID |")
+		md.append("| Part | Main stat | Cost (◆ Energy Sprinkles) | Tier | ID |")
 		md.append("|---|---|---|---|---|")
 		for id in ItemDB.parts_for_slot(slot):
 			var p: Dictionary = ItemDB.PARTS[id]
-			md.append("| %s | %s | $%d | %d | `%s` |" % [p["name"], _main_stat(p), int(p["cost"]), int(p["tier"]), id])
+			md.append("| %s | %s | ◆%d | %d | `%s` |" % [p["name"], _main_stat(p), int(p["cost"]), int(p["tier"]), id])
 
 
 func _qualities(md: PackedStringArray) -> void:
@@ -126,7 +132,7 @@ func _sets(md: PackedStringArray) -> void:
 	md.append("")
 	md.append("## Sets")
 	md.append("")
-	md.append("Wearing 2, 3 and 4 pieces of a set turns on its bonuses. Blueprints cost %d Energy Sprinkles; breaking a piece down gives %d + 2 × quality." % [Balance.SET_BLUEPRINT_COST, Balance.SPRINKLES_PER_BREAKDOWN])
+	md.append("Wearing 2, 3 and 4 pieces of a set turns on its bonuses. Blueprints cost %d Blueprint Shards; breaking a piece down gives %d + 2 × quality." % [Balance.SET_BLUEPRINT_COST, Balance.SHARDS_PER_BREAKDOWN])
 	for sid in SetDB.SETS:
 		var sd: Dictionary = SetDB.SETS[sid]
 		var fuel: String = FuelDB.FUELS[sd["fuel"]]["name"] if sd["fuel"] != "" else "All fuels"
@@ -140,7 +146,7 @@ func _sets(md: PackedStringArray) -> void:
 		md.append("|---|---|---|---|---|")
 		for pid in sd["pieces"]:
 			var p: Dictionary = SetDB.PIECES[pid]
-			md.append("| %s | %s | %s | $%d | `%s` |" % [p["name"], ItemDB.SLOT_NAMES[p["slot"]], _main_stat(p), int(p["cost"]), pid])
+			md.append("| %s | %s | %s | ◆%d | `%s` |" % [p["name"], ItemDB.SLOT_NAMES[p["slot"]], _main_stat(p), int(p["cost"]), pid])
 		md.append("")
 		for tier in [2, 3, 4]:
 			var b: Dictionary = sd["bonus"][tier]

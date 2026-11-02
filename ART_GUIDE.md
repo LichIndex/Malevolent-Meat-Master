@@ -150,7 +150,7 @@ Particles stay small (they are scaled by the particle systems), the rest is HD.
 
 | ID | File | Notes |
 |---|---|---|
-| `icon_*` | `ui/icon_*.png` | 32×32 icons. line, tank, nozzle, fuel, armor, heart, temp, cash, skull, clock, meat, crate, still, bench, cleaver, flame, wagon, chassis, pump, igniter, filter, shroud, scrap, bits, chem, sprinkles, ingredient, kitchen, freezer, pantry, shed, catnip, smoker, counter, cat, rust, glow, sewer (faction badges), neutral, sauce, heat, expand, lock. |
+| `icon_*` | `ui/icon_*.png` | 32×32 icons. line, tank, nozzle, fuel, armor, heart, temp, cash (unused since v0.3), skull, clock, meat, crate, still, bench, cleaver, flame, wagon, chassis, pump, igniter, filter, shroud, scrap, bits, chem, **sprinkles** (Energy Sprinkles, the money), **shards** (Blueprint Shards, a placeholder drawn for v0.3), ingredient, kitchen, freezer, pantry, shed, catnip, smoker, counter, cat, rust, glow, sewer (faction badges), neutral, sauce, heat, expand, lock. |
 | `ui_panel` | `ui/panel.png` | 9-slice, 54×54, margin 15. |
 | `ui_button_*` | `ui/button_*.png` | normal / hover / pressed / disabled; 9-slice, 36×36, margin 9. |
 | `ui_inset`, `ui_tooltip` | `ui/*.png` | 9-slice, 30×30, margin 6. |
@@ -158,6 +158,10 @@ Particles stay small (they are scaled by the particle systems), the rest is HD.
 | `ui_cursor` | `ui/cursor.png` | 34×34 crosshair; hotspot in the centre. |
 
 **Font:** `assets/fonts/gristle.ttf` is a generated 5×7 pixel font (capitals only). It is crisp at sizes that are multiples of 10. Point `FONTS.main` in the manifest at any TTF/OTF to replace it.
+
+**The ◆ Energy Sprinkles mark:** amounts of money are written `◆1,250`. The ◆ (U+25C6) comes from `FONTS.fallback`, `assets/fonts/sprinkle_mark.ttf`, a one-glyph pixel font that matches gristle's size. If your replacement font has its own ◆, that one is used instead.
+
+**Editor preview of the theme:** the menu scenes (`scenes/main_menu.tscn`, `scenes/ui/*.tscn`) point at `assets/ui/ui_theme.tres` so they look right in the 2D editor. The game always rebuilds the theme from the manifest at runtime, so swapped UI art shows up in game either way. To refresh the editor preview after swapping UI art, run `dev/build_ui_scenes.tscn` with `-- theme` (see the comment at the top of `dev/build_ui_scenes.gd`).
 
 **Sounds:** the same manifest has a `SOUNDS` table, so you can drop in new WAV or OGG files the same way.
 

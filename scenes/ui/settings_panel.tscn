@@ -1,0 +1,80 @@
+[gd_scene format=3]
+
+[ext_resource type="Theme" path="res://assets/ui/ui_theme.tres" id="1_qm286"]
+[ext_resource type="Script" path="res://scripts/ui/settings_panel.gd" id="2_i3lpr"]
+
+[node name="SettingsPanel" type="PanelContainer" unique_id=1985919946]
+custom_minimum_size = Vector2(560, 0)
+theme = ExtResource("1_qm286")
+script = ExtResource("2_i3lpr")
+
+[node name="Box" type="VBoxContainer" parent="." unique_id=1272786995]
+layout_mode = 2
+theme_override_constants/separation = 14
+
+[node name="Title" type="Label" parent="Box" unique_id=1806123486]
+layout_mode = 2
+theme_override_font_sizes/font_size = 30
+theme_override_colors/font_color = Color(1, 0.7058824, 0.23137255, 1)
+text = "SETTINGS"
+horizontal_alignment = 1
+
+[node name="VolumeRow" type="HBoxContainer" parent="Box" unique_id=841666289]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="VolumeLabel" type="Label" parent="Box/VolumeRow" unique_id=1355274619]
+custom_minimum_size = Vector2(150, 0)
+layout_mode = 2
+theme_override_font_sizes/font_size = 20
+theme_override_colors/font_color = Color(0.94509804, 0.9019608, 0.8, 1)
+text = "VOLUME"
+
+[node name="VolumeSlider" type="HSlider" parent="Box/VolumeRow" unique_id=109661733]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 26)
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+step = 5.0
+value = 80.0
+
+[node name="VolumeValue" type="Label" parent="Box/VolumeRow" unique_id=826372474]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(70, 0)
+layout_mode = 2
+theme_override_font_sizes/font_size = 20
+theme_override_colors/font_color = Color(0.94509804, 0.9019608, 0.8, 1)
+text = "80%"
+horizontal_alignment = 2
+
+[node name="FullscreenCheck" type="CheckButton" parent="Box" unique_id=1172731791]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 44)
+layout_mode = 2
+text = "FULLSCREEN"
+
+[node name="ShakeCheck" type="CheckButton" parent="Box" unique_id=1709611018]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 44)
+layout_mode = 2
+text = "SCREEN SHAKE"
+
+[node name="NumbersCheck" type="CheckButton" parent="Box" unique_id=2021216773]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 44)
+layout_mode = 2
+text = "DAMAGE NUMBERS"
+
+[node name="Hint" type="Label" parent="Box" unique_id=1793313589]
+layout_mode = 2
+theme_override_font_sizes/font_size = 20
+theme_override_colors/font_color = Color(0.65882355, 0.5921569, 0.4862745, 1)
+text = "SETTINGS ARE KEPT WHEN YOU START A NEW GAME."
+horizontal_alignment = 1
+
+[node name="BackButton" type="Button" parent="Box" unique_id=196547000]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 46)
+layout_mode = 2
+text = "BACK"

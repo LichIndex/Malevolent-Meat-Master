@@ -11,7 +11,9 @@ const BAD := Color("ff4a3a")
 const SHIELD := Color("4fe0ff")
 const ARMOR := Color("b5bcc4")
 const HEALTH := Color("e8433a")
-const CASH := Color("a7e06a")
+const CASH := Color("a7e06a")         # Energy Sprinkles (the money currency; "cash" in code)
+const SHARDS := Color("7fc4ff")       # Blueprint Shards (the set currency)
+const SPRINKLE_MARK := "\u25C6"        # ◆, drawn by assets/fonts/sprinkle_mark.ttf when the main font lacks it
 const OUTLINE := Color("1a1012")
 
 const SIZE_SMALL := 20
@@ -117,6 +119,41 @@ static func get_theme() -> Theme:
 		t.set_stylebox("scroll", sb_type, track)
 		t.set_stylebox("scroll_focus", sb_type, track)
 
+	# Check buttons and sliders (settings)
+	for cb in ["CheckButton", "CheckBox"]:
+		t.set_color("font_color", cb, TEXT)
+		t.set_color("font_hover_color", cb, Color.WHITE)
+		t.set_color("font_pressed_color", cb, ACCENT)
+		t.set_color("font_hover_pressed_color", cb, ACCENT)
+		t.set_color("font_focus_color", cb, TEXT)
+		t.set_color("font_outline_color", cb, OUTLINE)
+		t.set_constant("outline_size", cb, 4)
+		t.set_stylebox("normal", cb, tex_box("ui_button_normal", 10, 6))
+		t.set_stylebox("hover", cb, tex_box("ui_button_hover", 10, 6))
+		t.set_stylebox("pressed", cb, tex_box("ui_button_normal", 10, 6))
+		t.set_stylebox("hover_pressed", cb, tex_box("ui_button_hover", 10, 6))
+		t.set_stylebox("focus", cb, _focus_box())
+	var track_sb := StyleBoxFlat.new()
+	track_sb.bg_color = Color("140e0c")
+	track_sb.border_color = Color("4a3a30")
+	track_sb.set_border_width_all(2)
+	track_sb.content_margin_top = 6
+	track_sb.content_margin_bottom = 6
+	var fill_sb := StyleBoxFlat.new()
+	fill_sb.bg_color = Color("c0602a")
+	fill_sb.content_margin_top = 6
+	fill_sb.content_margin_bottom = 6
+	var fill_hi := fill_sb.duplicate() as StyleBoxFlat
+	fill_hi.bg_color = HOT
+	t.set_stylebox("slider", "HSlider", track_sb)
+	t.set_stylebox("grabber_area", "HSlider", fill_sb)
+	t.set_stylebox("grabber_area_highlight", "HSlider", fill_hi)
+	t.set_stylebox("focus", "HSlider", _focus_box())
+	t.set_icon("grabber", "HSlider", _grabber_icon(ACCENT))
+	t.set_icon("grabber_highlight", "HSlider", _grabber_icon(Color.WHITE))
+	t.set_icon("tick", "HSlider", ImageTexture.new())
+	t.set_stylebox("focus", "Button", _focus_box())
+
 	# Tooltips
 	t.set_stylebox("panel", "TooltipPanel", tex_box("ui_tooltip", 10, 8))
 	t.set_color("font_color", "TooltipLabel", TEXT)
@@ -125,6 +162,23 @@ static func get_theme() -> Theme:
 
 	_theme = t
 	return t
+
+
+## Keyboard focus outline (menus are keyboard and gamepad navigable).
+static func _focus_box() -> StyleBoxFlat:
+	var f := StyleBoxFlat.new()
+	f.draw_center = false
+	f.border_color = ACCENT
+	f.set_border_width_all(2)
+	f.set_expand_margin_all(2)
+	return f
+
+
+static func _grabber_icon(c: Color) -> Texture2D:
+	var img := Image.create(12, 22, false, Image.FORMAT_RGBA8)
+	img.fill(OUTLINE)
+	img.fill_rect(Rect2i(2, 2, 8, 18), c)
+	return ImageTexture.create_from_image(img)
 
 
 static func tex_box(art_id: String, margin_h: float, margin_v: float) -> StyleBoxTexture:
@@ -182,14 +236,30 @@ static func button(text: String, art_icon := "") -> Button:
 	return b
 
 
+## Hover click for every button under `root` (buttons made in scene files
+## rather than through button()). Safe to call more than once.
+static func wire_buttons(root: Node) -> void:
+	for n in root.find_children("*", "BaseButton", true, false):
+		if n.has_meta("hover_sfx"):
+			continue
+		n.set_meta("hover_sfx", true)
+		n.mouse_entered.connect(func(): Sfx.play("ui_click", -18.0, 0.2, 0.05))
+
+
+## Energy Sprinkles amount, e.g. "◆1,250". The ◆ mark comes from the
+## sprinkle_mark.ttf fallback font whenever the main font has no such glyph.
 static func money(v: float) -> String:
 	var n := int(round(v))
+	return ("-" if n < 0 else "") + SPRINKLE_MARK + grouped(absi(n))
+
+
+static func grouped(n: int) -> String:
 	var s := str(absi(n))
 	var out := ""
 	while s.length() > 3:
 		out = "," + s.substr(s.length() - 3) + out
 		s = s.substr(0, s.length() - 3)
-	return ("-$" if n < 0 else "$") + s + out
+	return ("-" if n < 0 else "") + s + out
 
 
 static func time_text(sec: float) -> String:

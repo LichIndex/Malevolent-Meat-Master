@@ -216,7 +216,7 @@ func _meat(kit: PanelKit) -> void:
 	ProductionTab.raw_lines(kit)
 	if GameState.raw_count() > 0:
 		kit.action("FEED SHOGGOTH  +" + UITheme.money(GameState.shoggoth_value()), {}, _shoggoth, true, "icon_meat")
-		kit.note("THE SHOGGOTH PAYS x%.1f FOR UNSAUCED MEAT. SAUCE IT INSTEAD IF YOU CAN." % Balance.SHOGGOTH_MULT)
+		kit.note("THE SHOGGOTH PAYS x%s FOR UNSAUCED MEAT. SAUCE IT INSTEAD IF YOU CAN." % str(Balance.SHOGGOTH_MULT))
 	kit.sep()
 	kit.note("SAUCED: %d CUTS" % GameState.sauced_count(), UITheme.ACCENT)
 	var groups := {}

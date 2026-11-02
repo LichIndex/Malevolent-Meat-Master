@@ -47,8 +47,9 @@ func _ready() -> void:
 		if x["base"] == "line_hose":
 			hose_uid = x["uid"]
 	var c := G.cash
+	var sc := float(G.mats["scrap"])
 	var got := G.scrap(hose_uid)
-	check(got > 0 and G.cash == c + got, "scrap refunds cash")
+	check(got > 0 and G.cash == c and float(G.mats["scrap"]) > sc, "scrapping gives materials, never Energy Sprinkles")
 	check(G.scrap(line["uid"]) == 0, "cannot scrap equipped part")
 
 	# ------------------------------------------------------------------ stills + tanks
@@ -83,13 +84,13 @@ func _ready() -> void:
 	check(G.upgrade_tank(1), "upgrade thermite tank")
 	check(G.expand() and G.plots[2]["open"] and G.plots[3]["open"], "expansion opens plots 3-4")
 
-	# ------------------------------------------------------------------ sets + sprinkles
+	# ------------------------------------------------------------------ sets + shards
 	var piece := G.make_item("glacier_line", 2, [])
 	G.stash.append(piece)
-	var sp := G.sprinkles
-	check(G.scrap(piece["uid"]) > 0 and G.sprinkles > sp, "breaking down a set piece gives sprinkles")
-	G.sprinkles = 200
-	check(G.buy_set_blueprint("glacier_bell") and G.set_blueprints.has("glacier_bell"), "buy set blueprint with sprinkles")
+	var sp := G.shards
+	check(G.scrap(piece["uid"]) > 0 and G.shards > sp, "breaking down a set piece gives shards")
+	G.shards = 200
+	check(G.buy_set_blueprint("glacier_bell") and G.set_blueprints.has("glacier_bell"), "buy set blueprint with shards")
 	check(not G.craft_set_piece("glacier_line").size() > 0, "cannot craft set piece without blueprint")
 	check(G.craft_set_piece("glacier_bell").size() > 0, "craft set piece from blueprint")
 	for p in ["glacier_line", "glacier_igniter", "glacier_filter"]:

@@ -212,6 +212,8 @@ func _on_units_fired(units: int, tank: int) -> void:
 	var aim := player.aim_radians()
 	var half := deg_to_rad(float(lo["cone"]) * 0.5)
 	var reach: float = lo["range"]
+	var near_reach := float(lo.get("near_range", 0.0))
+	var near_dmg := float(prof["dmg"]) * (1.0 + float(lo.get("near_pct", 0.0)))
 	var hits := []
 	for e in enemies:
 		if e.dead:
@@ -223,7 +225,8 @@ func _on_units_fired(units: int, tank: int) -> void:
 		var off := absf(wrapf(to.angle() - aim, -PI, PI))
 		if dist > e.radius and off > half + atan2(e.radius, dist):
 			continue
-		e.add_stacks(tank, prof["dmg"], units, e.local_clock(clock) + float(prof["burn"]))
+		var dmg: float = near_dmg if dist <= near_reach + e.radius else float(prof["dmg"])
+		e.add_stacks(tank, dmg, units, e.local_clock(clock) + float(prof["burn"]))
 		e.last_hit = clock
 		hits.append(e)
 	var links := int(prof["behaviors"].get("chain", 0))
@@ -264,7 +267,7 @@ func _dot_tick(t: float) -> void:
 		e.num_timer += Balance.TICK_INTERVAL
 		if e.num_timer >= 0.5:
 			e.num_timer = 0.0
-			if e.num_acc >= 0.5:
+			if e.num_acc >= 0.5 and Settings.damage_numbers:
 				var col: Color = Enemy.POOL_COLORS[e.num_pool].lightened(0.2)
 				_num(e.position + e.hit_offset + Vector2(0, -10), str(int(round(e.num_acc))), col, 20, 0.7)
 			e.num_acc = 0.0
@@ -561,6 +564,8 @@ func _pickup_arrived(s: Node) -> void:
 
 
 func _update_shake(delta: float) -> void:
+	if not Settings.screen_shake:
+		_shake = 0.0
 	if _shake > 0.0:
 		_shake = move_toward(_shake, 0.0, delta * 40.0)
 		camera.offset = Vector2(rng.randf_range(-1, 1), rng.randf_range(-1, 1)) * _shake

@@ -27,7 +27,7 @@ var _ing_label: Label
 var _crate_label: Label
 var _banner: Label
 var _flash: ColorRect
-var _pause_panel: Control
+var _menu: GameMenu
 var _result_panel: Control
 var _result_title: Label
 var _result_sub: Label
@@ -110,9 +110,19 @@ func _build() -> void:
 	heat_row.add_child(_heat_bar)
 	_heat_label = UITheme.label("HEAT", UITheme.SIZE_SMALL, UITheme.TEXT_DIM)
 	heat_row.add_child(_heat_label)
-	_info_label = UITheme.label("FLOW %.1f/S  ·  CONE %d°" % [run.lo["flow"], int(run.lo["cone"])],
+	_info_label = UITheme.label("FLOW %.1f/S  ·  CONE %d°  ·  RANGE %d" % [run.lo["flow"], int(run.lo["cone"]), int(run.lo["range"])],
 		UITheme.SIZE_SMALL, UITheme.TEXT_DIM)
 	v.add_child(_info_label)
+	var fx_names: Array[String] = []
+	for b in run.lo["behavior_ids"]:
+		if ItemDB.BEHAVIORS.has(b) and not fx_names.has(String(ItemDB.BEHAVIORS[b]["label"]).to_upper()):
+			fx_names.append(String(ItemDB.BEHAVIORS[b]["label"]).to_upper())
+	for sid in run.lo["set_counts"]:
+		if SetDB.SETS.has(sid) and int(run.lo["set_counts"][sid]) >= 2:
+			fx_names.append("%s %d" % [String(SetDB.SETS[sid]["name"]).to_upper(), int(run.lo["set_counts"][sid])])
+	if not fx_names.is_empty():
+		var fx := UITheme.label("* " + "  ·  ".join(fx_names), UITheme.SIZE_SMALL, Color("c070ff"))
+		v.add_child(fx)
 
 	# ---------------------------------------------------------- top-centre
 	var tc := VBoxContainer.new()
@@ -191,8 +201,12 @@ func _build() -> void:
 	_banner.pivot_offset = Vector2(640, 30)
 	_root.add_child(_banner)
 
-	_build_pause()
 	_build_result()
+	_menu = (load("res://scenes/ui/game_menu.tscn") as PackedScene).instantiate()
+	_root.add_child(_menu)
+	_menu.run_loadout = run.lo
+	_menu.resumed.connect(_on_menu_closed)
+	_menu.abandon_requested.connect(_on_abandon)
 
 
 func _centered_panel(min_size: Vector2) -> Array:
@@ -219,24 +233,12 @@ func _centered_panel(min_size: Vector2) -> Array:
 	return [holder, v]
 
 
-func _build_pause() -> void:
-	var made := _centered_panel(Vector2(560, 0))
-	_pause_panel = made[0]
-	var v: VBoxContainer = made[1]
-	var t := UITheme.label("PAUSED", UITheme.SIZE_HUGE, UITheme.ACCENT)
-	t.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	v.add_child(t)
-	var resume := UITheme.button("RESUME")
-	resume.pressed.connect(toggle_pause)
-	v.add_child(resume)
-	var quit := UITheme.button("ABANDON RUN  (COUNTS AS A DEATH)")
-	quit.pressed.connect(_on_abandon)
-	v.add_child(quit)
+func _on_menu_closed() -> void:
+	get_tree().paused = false
 
 
 func _on_abandon() -> void:
 	get_tree().paused = false
-	_pause_panel.visible = false
 	run.abandon()
 
 
@@ -320,24 +322,40 @@ func _process(_delta: float) -> void:
 		hint += "[Q]/[WHEEL]/[1-3] SWAP TANK   ·   "
 	if run.state == RunController.State.RUNNING:
 		hint += "[E] CALL THE TRUCK   ·   "
-	_hint_label.text = hint + "[ESC] PAUSE"
+	_hint_label.text = hint + "[TAB] FLAMETHROWER   ·   [ESC] PAUSE"
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	if _menu.visible or _result_panel.visible:
+		return
 	if event.is_action_pressed("pause"):
 		toggle_pause()
+		get_viewport().set_input_as_handled()
+	elif event.is_action_pressed("status"):
+		_pause_tree()
+		_menu.open_status_only(run.lo)
 		get_viewport().set_input_as_handled()
 
 
 # ======================================================================= API used by run.gd
+## Opens the pause menu (or closes it if it is open).
 func toggle_pause() -> void:
 	if _result_panel.visible:
 		return
-	var t := get_tree()
-	t.paused = not t.paused
-	_pause_panel.visible = t.paused
-	if t.paused:
-		Sfx.set_flame(false)
+	if _menu.visible:
+		_menu.close()
+		return
+	_pause_tree()
+	_menu.open("run", "%s  ·  THREAT %d  ·  %s" % [String(run.dest["name"]).to_upper(), run.threat_level, UITheme.time_text(run.elapsed)])
+
+
+func is_paused_menu_open() -> bool:
+	return _menu.visible
+
+
+func _pause_tree() -> void:
+	get_tree().paused = true
+	Sfx.set_flame(false)
 
 
 func banner(text: String, color: Color = UITheme.ACCENT, duration := 1.5) -> void:
@@ -371,7 +389,7 @@ func pulse_loot() -> void:
 
 func show_result(r: Dictionary) -> void:
 	get_tree().paused = false
-	_pause_panel.visible = false
+	_menu.visible = false
 	_result_panel.visible = true
 	var extracted: bool = r["extracted"]
 	if extracted:

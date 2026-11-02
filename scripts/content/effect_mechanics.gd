@@ -42,7 +42,7 @@ const MECHANICS := {
 ## Kills leave a burning area that adds this many stacks per tick to mutants inside.
 @export_range(0, 10) var cloud_stacks: int = 0
 ## How long the death cloud lasts, in seconds.
-@export_range(0.5, 10.0, 0.5) var cloud_seconds: float = 3.0
+@export_range(0.25, 10.0, 0.25) var cloud_seconds: float = 3.0
 ## Death cloud radius in pixels (a mutant is about 60 px wide).
 @export_range(20.0, 200.0, 5.0) var cloud_radius: float = 70.0
 ## Burning kills explode, putting this many stacks on every mutant nearby.
@@ -101,9 +101,9 @@ static func describe(m: Dictionary) -> String:
 			"stun_on_shield_break":
 				parts.append("%s %.1f s" % [label, v])
 			"cloud_stacks":
-				parts.append("%s %d/tick for %.1f s (r %d)" % [label, int(v), float(m.get("cloud_seconds", 3.0)), int(m.get("cloud_radius", 70.0))])
+				parts.append("%s %d/tick for %s s (r %d)" % [label, int(v), str(snappedf(float(m.get("cloud_seconds", 3.0)), 0.01)), int(m.get("cloud_radius", 70.0))])
 			"explode_stacks":
-				parts.append("%s %d stacks (r %d)" % [label, int(v), int(m.get("explode_radius", 80.0))])
+				parts.append("%s %d %s (r %d)" % [label, int(v), "stack" if int(v) == 1 else "stacks", int(m.get("explode_radius", 80.0))])
 			"endless_burn":
 				parts.append(label)
 			_:

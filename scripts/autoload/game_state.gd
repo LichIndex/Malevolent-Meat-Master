@@ -1,5 +1,5 @@
 extends Node
-## Persistent state for v0.2: currencies, stash and loadout, the production
+## Persistent state for v0.3: currencies, stash and loadout, the production
 ## facility, the meat pipeline, factions, the food truck and the cat counter.
 ## Real-time systems (brewing, vats, spoilage, sales, cats) advance in
 ## advance_time(), which also catches up offline time on load.
@@ -8,16 +8,16 @@ signal changed                       # structural change: rebuild UI
 signal ticked                        # idle tick: refresh numbers/timers
 signal notify(text: String, color: Color)
 
-const SAVE_PATH := "user://meatmaster_v02_save.json"
+const SAVE_PATH := "user://meatmaster_v03_save.json"
 const SAVE_VERSION := 2
 
 var save_path: String = SAVE_PATH
 var time_offset := 0.0               # tests fast-forward time with this
 
 # ---- currencies
-var cash: int = 0
+var cash: int = 0                     # Energy Sprinkles, the money currency (named "cash" in code)
 var mats := {"scrap": 0.0, "bits": 0.0, "chem": 0.0}
-var sprinkles: int = 0
+var shards: int = 0                   # Blueprint Shards, the set currency
 var ingredients := {}                # id -> int
 
 # ---- items + loadout
@@ -102,7 +102,8 @@ func now() -> float:
 # ======================================================================= new / save / load
 func _default_stats() -> Dictionary:
 	return {"runs": 0, "extractions": 0, "deaths": 0, "best_threat": 0, "best_time": 0.0,
-			"kills": 0, "sales_cash": 0, "cuts_sold": 0, "cats": 0, "best_haul": 0}
+			"kills": 0, "sales_cash": 0, "cuts_sold": 0, "cats": 0, "best_haul": 0,
+			"cat_cash": 0, "shoggoth_cash": 0}
 
 
 func new_game() -> void:
@@ -114,7 +115,7 @@ func new_game() -> void:
 func _reset_state() -> void:
 	cash = 0
 	mats = {"scrap": 0.0, "bits": 0.0, "chem": 0.0}
-	sprinkles = 0
+	shards = 0
 	ingredients = {}
 	stash = []
 	equipped = {}
@@ -173,7 +174,7 @@ func _reset_state() -> void:
 
 func save_game() -> void:
 	var data := {
-		"version": SAVE_VERSION, "cash": cash, "mats": mats, "sprinkles": sprinkles, "ingredients": ingredients,
+		"version": SAVE_VERSION, "cash": cash, "mats": mats, "shards": shards, "ingredients": ingredients,
 		"stash": stash, "equipped": equipped, "tanks": tanks, "armor_id": armor_id, "owned_armors": owned_armors,
 		"next_uid": next_uid, "plots": plots, "expansions": expansions, "upgrades": upgrades,
 		"still_blueprints": still_blueprints, "set_blueprints": set_blueprints, "recipes": recipes,
@@ -203,7 +204,7 @@ func load_game() -> bool:
 	cash = int(d.get("cash", 0))
 	for m in mats:
 		mats[m] = float(d.get("mats", {}).get(m, 0.0))
-	sprinkles = int(d.get("sprinkles", 0))
+	shards = int(d.get("shards", 0))
 	ingredients = _int_dict(d.get("ingredients", {}), WorldDB.INGREDIENTS)
 	next_uid = int(d.get("next_uid", 1))
 	stash = []
@@ -401,8 +402,8 @@ func can_afford(cost: Dictionary) -> bool:
 		if k == "cash":
 			if cash < int(cost[k]):
 				return false
-		elif k == "sprinkles":
-			if sprinkles < int(cost[k]):
+		elif k == "shards":
+			if shards < int(cost[k]):
 				return false
 		elif mats.has(k):
 			if mats[k] < float(cost[k]) - 0.0001:
@@ -416,8 +417,8 @@ func pay(cost: Dictionary) -> bool:
 	for k in cost:
 		if k == "cash":
 			cash -= int(cost[k])
-		elif k == "sprinkles":
-			sprinkles -= int(cost[k])
+		elif k == "shards":
+			shards -= int(cost[k])
 		elif mats.has(k):
 			mats[k] = maxf(0.0, mats[k] - float(cost[k]))
 	return true
@@ -606,20 +607,38 @@ func craft_set_piece(piece: String) -> Dictionary:
 
 
 func buy_set_blueprint(piece: String) -> bool:
-	if set_blueprints.has(piece) or not pay({"sprinkles": Balance.SET_BLUEPRINT_COST}):
+	if set_blueprints.has(piece) or not pay({"shards": Balance.SET_BLUEPRINT_COST}):
 		return false
 	set_blueprints.append(piece)
 	_commit()
 	return true
 
 
-func scrap_value(it: Dictionary) -> int:
-	var q: Dictionary = ItemDB.QUALITIES[it["quality"]]
-	return int(round(float(ItemDB.part_def(it["base"]).get("cost", 0)) * Balance.SCRAP_REFUND * q["mult"]))
+## What scrapping a part gives back: materials only, never Energy Sprinkles
+## (salvage is a source of parts, the meat business is the source of money).
+## Half the part's crafting materials (scaled by quality) plus some Scrap Metal.
+func scrap_value(it: Dictionary) -> Dictionary:
+	var out := {}
+	var q := qmult(it)
+	var mc := ItemDB.material_cost(it["base"])
+	for m in mc:
+		out[m] = int(out.get(m, 0)) + maxi(1, int(round(float(mc[m]) * Balance.SCRAP_MAT_REFUND * q)))
+	var tier := int(ItemDB.part_def(it["base"]).get("tier", 0))
+	out["scrap"] = int(out.get("scrap", 0)) + Balance.SCRAP_METAL_BASE + Balance.SCRAP_METAL_PER_TIER * tier
+	return out
 
 
-func sprinkle_value(it: Dictionary) -> int:
-	return Balance.SPRINKLES_PER_BREAKDOWN + 2 * int(it["quality"])
+func scrap_text(it: Dictionary) -> String:
+	var v := scrap_value(it)
+	var parts := []
+	for m in WorldDB.MAT_ORDER:
+		if v.has(m):
+			parts.append("%d %s" % [int(v[m]), String(WorldDB.MATERIALS[m]["name"]).to_upper()])
+	return " + ".join(PackedStringArray(parts))
+
+
+func shard_value(it: Dictionary) -> int:
+	return Balance.SHARDS_PER_BREAKDOWN + 2 * int(it["quality"])
 
 
 func scrap(uid: int) -> int:
@@ -628,14 +647,17 @@ func scrap(uid: int) -> int:
 		return 0
 	stash.erase(it)
 	if item_set(it) != "":
-		var s := sprinkle_value(it)
-		sprinkles += s
+		var s := shard_value(it)
+		shards += s
 		_commit()
 		return s
 	var v := scrap_value(it)
-	cash += v
+	var total := 0
+	for m in v:
+		add_mat(m, float(v[m]), false)          # like run loot, scrapping can overfill storage
+		total += int(v[m])
 	_commit()
-	return v
+	return total
 
 
 func reroll_cost(it: Dictionary) -> Dictionary:
@@ -756,7 +778,13 @@ func item_primary_text(it: Dictionary) -> String:
 	var p := ItemDB.part_def(it["base"])
 	match p["slot"]:
 		"line": return "Flow %.1f units/s" % item_primary(it)
-		"nozzle": return "Cone %d°  Range %d" % [int(p["cone"]), int(item_primary(it))]
+		"nozzle":
+			var t := "Cone %d°  Range %d" % [int(p["cone"]), int(item_primary(it))]
+			if float(p.get("near_pct", 0.0)) > 0.0:
+				t += ", +%d%% stack damage within %d" % [int(round(float(p["near_pct"]) * 100)), int(p.get("near_range", 0.0))]
+			if float(p.get("heat_pct", 0.0)) < 0.0:
+				t += ", %d%% heat" % int(round(float(p["heat_pct"]) * 100))
+			return t
 		"chassis": return "%d tank mount%s, extra-tank penalty x%.2f" % [int(p["mounts"]), "" if int(p["mounts"]) == 1 else "s", 2.0 - qmult(it)]
 		"pump": return "Pressure +%d%% flow" % int(round(item_primary(it) * 100))
 		"igniter": return "+%d%% burn duration" % int(round(item_primary(it) * 100))
@@ -777,8 +805,8 @@ func cost_text(cost: Dictionary) -> String:
 	var parts := []
 	if cost.has("cash"):
 		parts.append(UITheme.money(cost["cash"]))
-	if cost.has("sprinkles"):
-		parts.append("%d SPRINKLES" % int(cost["sprinkles"]))
+	if cost.has("shards"):
+		parts.append("%d SHARDS" % int(cost["shards"]))
 	for m in WorldDB.MAT_ORDER:
 		if cost.has(m) and int(cost[m]) > 0:
 			parts.append("%d %s" % [int(cost[m]), m.to_upper()])
@@ -1002,6 +1030,10 @@ func compute_loadout() -> Dictionary:
 	var nd: Dictionary = ItemDB.part_def(nozzle["base"]) if not nozzle.is_empty() else ItemDB.PARTS["nozzle_bell"]
 	s["cone"] = float(nd["cone"])
 	s["range"] = item_primary(nozzle) if not nozzle.is_empty() else 500.0
+	# wide nozzles: extra stack damage on mutants close to the muzzle, less heat
+	s["near_pct"] = float(nd.get("near_pct", 0.0))
+	s["near_range"] = float(nd.get("near_range", 0.0))
+	g["heat_pct"] += float(nd.get("heat_pct", 0.0))
 	# tanks
 	var mounted := []
 	for t in tanks:
@@ -1029,13 +1061,26 @@ func compute_loadout() -> Dictionary:
 			var ad: Dictionary = FuelDB.ATTACHMENTS[a["id"]]
 			f[ad["stat"]] += float(ad["per_level"]) * int(a["lvl"])
 		var mod_cap := 0.0
+		var mod_beh := {}
 		var mi := find_item(int(t["mod"]))
 		if not mi.is_empty():
 			mod_cap = item_primary(mi)
+			# a tank mod's rolls apply to the tank it is fitted to
+			for a in mi.get("affixes", []):
+				var mad: Dictionary = ItemDB.AFFIXES.get(a["id"], {})
+				if mad.is_empty() or (mad.has("fuel") and mad["fuel"] != fid):
+					continue
+				f[mad["stat"]] += float(a["value"])
+			var mbid: String = mi.get("behavior", "")
+			if mbid != "" and ItemDB.BEHAVIORS.has(mbid):
+				mod_beh = ItemDB.BEHAVIORS[mbid]["mechanics"]
+				if not behavior_ids.has(mbid):
+					behavior_ids.append(mbid)
 		var trf: Dictionary = transforms.get(fid, {})
 		var tr_all: Dictionary = transforms.get("all", {})
 		var pb := beh.duplicate()
 		EffectMechanics.merge_max(pb, fbeh[fid])
+		EffectMechanics.merge_max(pb, mod_beh)
 		if pb.has("endless_burn"):
 			endless = true
 		var heat_mult := float(trf.get("heat_mult", 1.0)) * float(tr_all.get("heat_mult", 1.0))
@@ -1238,6 +1283,7 @@ func shoggoth_value() -> int:
 func feed_shoggoth() -> int:
 	var v := shoggoth_value()
 	cash += v
+	stats["shoggoth_cash"] = int(stats.get("shoggoth_cash", 0)) + v
 	raw_meat.clear()
 	_commit()
 	return v
@@ -1472,6 +1518,7 @@ func high_five() -> Dictionary:
 		"cash":
 			var amt := int(round((Balance.CAT_CASH_BASE + Balance.CAT_CASH_PER_BEST_THREAT * int(stats["best_threat"])) * rng.randf_range(0.8, 1.4)))
 			cash += amt
+			stats["cat_cash"] = int(stats.get("cat_cash", 0)) + amt
 			res.merge({"kind": "cash", "amount": amt, "text": "+" + UITheme.money(amt)})
 		"materials":
 			var m: String = WorldDB.MAT_ORDER[rng.randi_range(0, 2)]

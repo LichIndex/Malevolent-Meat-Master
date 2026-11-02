@@ -57,7 +57,7 @@ func _ready() -> void:
 	GameState.rng.seed = sd * 7919 + 13
 	GameState.time_offset = 0.0
 	out = FileAccess.open(args.get("out", "user://career.csv"), FileAccess.WRITE)
-	out.store_line("strategy,seed,run,hours,dest,dial,end,threat,time,kills,cash,scrap,bits,chem,best_threat,best_here,flow,cone,range,power,fuels,sets,behaviors,quality_avg,tier_avg,stills,upgrades,stash,spent_gear,spent_stills,spent_upgrades,spent_kitchen,sales_cash,cats,sprinkles,set_blueprints,still_blueprints")
+	out.store_line("strategy,seed,run,hours,dest,dial,end,threat,time,kills,cash,scrap,bits,chem,best_threat,best_here,flow,cone,range,power,fuels,sets,behaviors,quality_avg,tier_avg,stills,upgrades,stash,spent_gear,spent_stills,spent_upgrades,spent_kitchen,sales_cash,cats,shards,set_blueprints,still_blueprints,cat_cash,shoggoth_cash,cuts_sold,run_cuts,cooked_stock,sauced_stock,smoker_cap,counter,kitchen")
 	_wall = Time.get_ticks_msec()
 	_hub_turn()
 	_start_run()
@@ -156,6 +156,10 @@ func _record(r: Dictionary) -> void:
 	for p in GameState.plots:
 		if p["fuel"] != "":
 			stills.append("%s:%d/%d" % [String(p["fuel"]).trim_prefix("fuel_"), int(p["level"]), int(p["tank_level"])])
+	var run_cuts := 0
+	var raw_got: Dictionary = r.get("raw", {})
+	for k in raw_got:
+		run_cuts += int(raw_got[k][0])
 	var up := 0
 	for k in GameState.upgrades:
 		up += int(GameState.upgrades[k])
@@ -166,8 +170,11 @@ func _record(r: Dictionary) -> void:
 		"%.1f" % power(lo, r["dest"], float(push.get(r["dest"], 5.0))), "|".join(PackedStringArray(fuels)), "|".join(PackedStringArray(sets)),
 		"|".join(PackedStringArray(lo["behavior_ids"])), "%.2f" % (qs / 7.0), "%.2f" % (ts / 7.0), " ".join(PackedStringArray(stills)), up,
 		GameState.stash.size(), _spent.get("gear", 0), _spent.get("stills", 0), _spent.get("upgrades", 0), _spent.get("kitchen", 0),
-		GameState.stats["sales_cash"], GameState.stats["cats"], GameState.sprinkles, GameState.set_blueprints.size(),
-		"|".join(PackedStringArray(GameState.still_blueprints.map(func(f): return String(f).trim_prefix("fuel_"))))]
+		GameState.stats["sales_cash"], GameState.stats["cats"], GameState.shards, GameState.set_blueprints.size(),
+		"|".join(PackedStringArray(GameState.still_blueprints.map(func(f): return String(f).trim_prefix("fuel_")))),
+		GameState.stats.get("cat_cash", 0), GameState.stats.get("shoggoth_cash", 0), GameState.stats.get("cuts_sold", 0),
+		run_cuts, GameState.cooked_count(), GameState.sauced_count(), GameState.smoker_capacity(),
+		GameState.upgrades["counter"], GameState.upgrades["kitchen"]]
 	out.store_line(",".join(PackedStringArray(row.map(func(v): return str(v)))))
 	out.flush()
 
@@ -300,13 +307,13 @@ func _buy_one() -> bool:
 	var mod := _next_part("tankmod")
 	if mod != "":
 		opts.append([2.0, gs.craft_cost(mod), "gear", _craft.bind(mod)])
-	# set pieces: blueprints with sprinkles, then craft
+	# set pieces: blueprints with shards, then craft
 	var want_set := _target_set()
 	if want_set != "":
 		for pid in SetDB.SETS[want_set]["pieces"]:
 			if not gs.set_blueprints.has(pid):
-				if gs.sprinkles >= Balance.SET_BLUEPRINT_COST:
-					opts.append([6.0, {"sprinkles": Balance.SET_BLUEPRINT_COST}, "gear", gs.buy_set_blueprint.bind(pid)])
+				if gs.shards >= Balance.SET_BLUEPRINT_COST:
+					opts.append([6.0, {"shards": Balance.SET_BLUEPRINT_COST}, "gear", gs.buy_set_blueprint.bind(pid)])
 			elif not _owns(pid):
 				opts.append([5.0, gs.craft_cost(pid), "gear", _craft_set.bind(pid)])
 	# quality upgrades on equipped parts
@@ -334,7 +341,7 @@ func _buy_one() -> bool:
 		if not _mats_ok(cost):
 			continue
 		var score := float(cost.get("cash", 0)) / maxf(0.01, float(o[0]))
-		if cost.has("sprinkles"):
+		if cost.has("shards"):
 			score = 0.0
 		if score < best_score:
 			best_score = score
@@ -352,8 +359,8 @@ func _mats_ok(cost: Dictionary) -> bool:
 	for k in cost:
 		if k == "cash":
 			continue
-		if k == "sprinkles":
-			if GameState.sprinkles < int(cost[k]):
+		if k == "shards":
+			if GameState.shards < int(cost[k]):
 				return false
 		elif float(GameState.mats.get(k, 0.0)) < float(cost[k]):
 			return false

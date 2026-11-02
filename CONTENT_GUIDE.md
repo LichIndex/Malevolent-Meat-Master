@@ -59,7 +59,7 @@ The easiest way is to **duplicate a set that's close to what you want**:
    - **Stat 1 / Stat 2** with an amount: for example `burn_pct`, `0.20`.
    - **Mechanics:** the same building blocks behaviors use.
    - **Fuel transformation** (usually on the 4-piece bonus): **Transform Name** renames the fuel while the bonus is active ("Frost Napalm"), **Transform Color** recolours its flames, and **Heat Mult** scales its heat (0 = runs cold).
-5. Save. Pieces start dropping in runs, and the Workbench's **SETS** tab offers blueprints for them (30 Energy Sprinkles each).
+5. Save. Pieces start dropping in runs, and the Workbench's **SETS** tab offers blueprints for them (30 Blueprint Shards each; breaking down set pieces gives shards).
 
 To make it from scratch instead: **Create New → Resource… → SetDef**, then add pieces with **Pieces → Add Element → New SetPieceDef**, and bonuses with **Bonus 2 → New SetBonusDef**.
 
@@ -70,9 +70,10 @@ To make it from scratch instead: **Create New → Resource… → SetDef**, then
 ## How things combine
 
 - **Stats add up.** Two +10% burn duration sources give +20%.
-- **Mechanics don't add up; the strongest wins.** A part with Chill 20% plus a set with Chill 35% gives Chill 35%. Two explosions give the bigger one. Different mechanics all apply together.
+- **Mechanics don't add up; the strongest wins.** A part with Chill 20% plus a set with Chill 35% gives Chill 35%. Two explosions give the bigger one. Different mechanics all apply together. The Flamethrower status sheet marks a behavior worn twice as "strongest counts".
 - **Fuel-limited effects apply only while that fuel is firing.** An Ion Gel affix does nothing when you swap to Lard.
 - **Behaviors on parts apply to every fuel.** Set bonuses apply to the set's fuel only, or to every fuel when the set's fuel is `all`.
+- **Tank mods count too.** An affix or behavior rolled on a tank mod applies to the tank it is fitted to, and only that tank. A fuel-only affix on a mod does nothing unless the mod sits on that fuel's tank.
 - `flow_pct` can't be limited to one fuel, because flow belongs to the whole gun. The loader rejects an affix or bonus that tries.
 - **Transform Name** and **Transform Color** only work on sets for one fuel. **Heat Mult** works on any set.
 - **Endless burn** (Hellmouth) affects every fuel once any tank has it.
@@ -92,7 +93,7 @@ To make it from scratch instead: **Create New → Resource… → SetDef**, then
 - **Balance knobs** in `scripts/data/balance.gd`:
   - `BEHAVIOR_CHANCE`
   - `RARE_SET_CHANCE`, `HOME_SET_CHANCE` (how set drops pick a set)
-  - `SET_BLUEPRINT_COST`, `SPRINKLES_PER_BREAKDOWN`
+  - `SET_BLUEPRINT_COST`, `SHARDS_PER_BREAKDOWN` (Blueprint Shards)
   - `ELITE_SET_CHANCE`, `SET_CRATE_CHANCE`
 
 ---
@@ -135,7 +136,7 @@ To make it from scratch instead: **Create New → Resource… → SetDef**, then
 | Id | Saved ID. Blank = `<set id>_<name>`. |
 | Display Name, Description | Shown in game. |
 | Slot | `line`, `nozzle`, `chassis`, `pump`, `igniter`, `filter` or `shroud`. |
-| Cost | Cash to craft it once the blueprint is owned. |
+| Cost | Energy Sprinkles to craft it once the blueprint is owned. |
 | Tier | 0–4: material cost (1/6/15/35/80) and salvage depth. |
 | Flow | Fuel line: units per second (the starter hose is 8). |
 | Cone, Reach | Nozzle: degrees and pixels. |
@@ -178,16 +179,31 @@ All mechanics are off at 0.
 
 | Field | What it does | Built-in examples |
 |---|---|---|
-| Spread Targets / Spread Share | When a burning mutant dies, its burn jumps to N nearby mutants, each getting this share of its stacks. | Spreading: 2, 0.5 |
+| Spread Targets / Spread Share | When a burning mutant dies, its burn jumps to N nearby mutants, each getting this share of its stacks. The copied stacks keep the burn time they had left. | Spreading: 2, 0.3 |
 | Chill | Burning mutants move slower (0.25 = 25%). | Chilling 0.2, Frost Napalm 0.35 |
 | Shatter | Burning mutants below this share of their health die instantly. | Frost Napalm 0.15 |
 | Stun On Shield Break | Seconds of stun when the fuel breaks a shield. | Tesla 3-piece: 1.0 |
 | Chain | Every hit also coats N nearby mutants. | Arc Gel: 2 |
-| Cloud Stacks / Seconds / Radius | Kills leave a burning area that adds N stacks per tick. | Toxic: 1 / 3 s / 70; Molten Slag: 2 / 3 s / 60 |
-| Explode Stacks / Radius | Burning kills explode, putting N stacks on mutants nearby. | Volatile: 8 / 80; Grease Bomb: 12 / 110 |
+| Cloud Stacks / Seconds / Radius | Kills leave a burning area that adds N stacks per tick (a tick is 0.25 s). Clouds are strong: a few ticks go a long way. | Toxic: 1 / 0.25 s / 35; Molten Slag: 1 / 0.25 s / 40 |
+| Explode Stacks / Radius | Burning kills explode, putting N stacks on mutants nearby. Explosions chain through a horde, so small numbers are plenty. | Volatile: 1 / 60; Grease Bomb: 1 / 60 |
 | Endless Burn | Stacks stop expiring while the mutant stays in the cone (all fuels). | Hellmouth 4-piece |
 
 ---
+
+### Death-triggered mechanics need small numbers
+
+Spread, Cloud and Explode fire every time a burning mutant dies, and the new stacks kill more mutants, which fire again. The v0.2 numbers (Volatile 8 stacks, Grease Bomb 12, a 3 s Toxic cloud) were worth ×5 to ×31 damage. Test any new one in the balance lab before shipping it (`python3 tools/balance/tune.py sweep`, see BALANCE_LAB.md).
+
+### Nozzle extras (plain parts in `scripts/data/item_db.gd`)
+
+Wide nozzles carry two extra keys that make up for their shorter effective reach:
+
+| Key | Meaning | Leaf Blower / Shower Rose |
+|---|---|---|
+| `near_pct`, `near_range` | Extra stack damage on mutants within `near_range` pixels of the muzzle. | +80% within 220 / +100% within 240 |
+| `heat_pct` | Heat per unit fired (negative = cooler), for every tank. | −20% / −30% |
+
+Any nozzle can use them. They show on the part's tooltip and in the Flamethrower status sheet.
 
 ## Advanced: a brand-new mechanic or stat
 

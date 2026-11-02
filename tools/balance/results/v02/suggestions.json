@@ -1,0 +1,478 @@
+[
+  {
+    "test": "affix|boggy|fuel_napalm",
+    "what": "affix boggy roll range",
+    "now": "0.2 .. 0.45",
+    "suggest": "nan .. nan",
+    "scale": NaN
+  },
+  {
+    "test": "affix|bulging|fuel_hooch",
+    "what": "affix bulging roll range",
+    "now": "0.08 .. 0.2",
+    "suggest": "nan .. nan",
+    "scale": NaN
+  },
+  {
+    "test": "affix|bulging|fuel_ion",
+    "what": "affix bulging roll range",
+    "now": "0.08 .. 0.2",
+    "suggest": "nan .. nan",
+    "scale": NaN
+  },
+  {
+    "test": "affix|bulging|fuel_lard",
+    "what": "affix bulging roll range",
+    "now": "0.08 .. 0.2",
+    "suggest": "nan .. nan",
+    "scale": NaN
+  },
+  {
+    "test": "affix|bulging|fuel_napalm",
+    "what": "affix bulging roll range",
+    "now": "0.08 .. 0.2",
+    "suggest": "nan .. nan",
+    "scale": NaN
+  },
+  {
+    "test": "affix|bulging|fuel_thermite",
+    "what": "affix bulging roll range",
+    "now": "0.08 .. 0.2",
+    "suggest": "nan .. nan",
+    "scale": NaN
+  },
+  {
+    "test": "affix|greasy|fuel_lard",
+    "what": "affix greasy roll range",
+    "now": "0.1 .. 0.25",
+    "suggest": "0.039 .. 0.097",
+    "scale": 0.39
+  },
+  {
+    "test": "affix|ionized|fuel_ion",
+    "what": "affix ionized roll range",
+    "now": "0.2 .. 0.45",
+    "suggest": "1.392 .. 3.132",
+    "scale": 6.96
+  },
+  {
+    "test": "affix|molten|fuel_thermite",
+    "what": "affix molten roll range",
+    "now": "0.2 .. 0.45",
+    "suggest": "nan .. nan",
+    "scale": NaN
+  },
+  {
+    "test": "affix|pressurized|fuel_ion",
+    "what": "affix pressurized roll range",
+    "now": "0.05 .. 0.12",
+    "suggest": "nan .. nan",
+    "scale": NaN
+  },
+  {
+    "test": "affix|pressurized|fuel_lard",
+    "what": "affix pressurized roll range",
+    "now": "0.05 .. 0.12",
+    "suggest": "0.675 .. 1.619",
+    "scale": 13.49
+  },
+  {
+    "test": "affix|pressurized|fuel_napalm",
+    "what": "affix pressurized roll range",
+    "now": "0.05 .. 0.12",
+    "suggest": "0.224 .. 0.538",
+    "scale": 4.49
+  },
+  {
+    "test": "affix|pressurized|fuel_thermite",
+    "what": "affix pressurized roll range",
+    "now": "0.05 .. 0.12",
+    "suggest": "nan .. nan",
+    "scale": NaN
+  },
+  {
+    "test": "affix|sticky|fuel_ion",
+    "what": "affix sticky roll range",
+    "now": "0.08 .. 0.2",
+    "suggest": "0.365 .. 0.913",
+    "scale": 4.57
+  },
+  {
+    "test": "affix|sticky|fuel_napalm",
+    "what": "affix sticky roll range",
+    "now": "0.08 .. 0.2",
+    "suggest": "0.338 .. 0.845",
+    "scale": 4.22
+  },
+  {
+    "test": "attach|potency_mixer|fuel_lard",
+    "what": "attach potency_mixer",
+    "now": "x1.46",
+    "suggest": "aim for x1.21 (x0.83 of current power)",
+    "scale": 0.83
+  },
+  {
+    "test": "behavior2|chill+spread|fuel_lard",
+    "what": "behavior2 chill+spread",
+    "now": "x25.45",
+    "suggest": "aim for x2.12 (x0.08 of current power)",
+    "scale": 0.08
+  },
+  {
+    "test": "behavior2|chill+toxic|fuel_lard",
+    "what": "behavior2 chill+toxic",
+    "now": "x12.16",
+    "suggest": "aim for x2.12 (x0.17 of current power)",
+    "scale": 0.17
+  },
+  {
+    "test": "behavior2|chill+volatile|fuel_lard",
+    "what": "behavior2 chill+volatile",
+    "now": "x9.75",
+    "suggest": "aim for x2.12 (x0.22 of current power)",
+    "scale": 0.22
+  },
+  {
+    "test": "behavior2|spread+toxic|fuel_lard",
+    "what": "behavior2 spread+toxic",
+    "now": "x129.68",
+    "suggest": "aim for x2.12 (x0.02 of current power)",
+    "scale": 0.02
+  },
+  {
+    "test": "behavior2|spread+volatile|fuel_lard",
+    "what": "behavior2 spread+volatile",
+    "now": "x44.12",
+    "suggest": "aim for x2.12 (x0.05 of current power)",
+    "scale": 0.05
+  },
+  {
+    "test": "behavior2|toxic+volatile|fuel_lard",
+    "what": "behavior2 toxic+volatile",
+    "now": "x13.40",
+    "suggest": "aim for x2.12 (x0.16 of current power)",
+    "scale": 0.16
+  },
+  {
+    "test": "behavior4|all|fuel_lard",
+    "what": "behavior4 all four",
+    "now": "x432.35",
+    "suggest": "aim for x2.12 (x0.00 of current power)",
+    "scale": 0.0
+  },
+  {
+    "test": "behavior|chill|fuel_ion",
+    "what": "behavior chill",
+    "now": "x1.21",
+    "suggest": "aim for x1.58 (x1.31 of current power)",
+    "scale": 1.31
+  },
+  {
+    "test": "behavior|chill|fuel_thermite",
+    "what": "behavior chill",
+    "now": "x1.22",
+    "suggest": "aim for x1.58 (x1.30 of current power)",
+    "scale": 1.3
+  },
+  {
+    "test": "behavior|spread|fuel_hooch",
+    "what": "behavior spread",
+    "now": "x13.74",
+    "suggest": "aim for x1.58 (x0.12 of current power)",
+    "scale": 0.12
+  },
+  {
+    "test": "behavior|spread|fuel_ion",
+    "what": "behavior spread",
+    "now": "x19.67",
+    "suggest": "aim for x1.58 (x0.08 of current power)",
+    "scale": 0.08
+  },
+  {
+    "test": "behavior|spread|fuel_lard",
+    "what": "behavior spread",
+    "now": "x14.48",
+    "suggest": "aim for x1.58 (x0.11 of current power)",
+    "scale": 0.11
+  },
+  {
+    "test": "behavior|spread|fuel_napalm",
+    "what": "behavior spread",
+    "now": "x8.67",
+    "suggest": "aim for x1.58 (x0.18 of current power)",
+    "scale": 0.18
+  },
+  {
+    "test": "behavior|spread|fuel_thermite",
+    "what": "behavior spread",
+    "now": "x19.30",
+    "suggest": "aim for x1.58 (x0.08 of current power)",
+    "scale": 0.08
+  },
+  {
+    "test": "behavior|toxic|fuel_hooch",
+    "what": "behavior toxic",
+    "now": "x11.53",
+    "suggest": "aim for x1.58 (x0.14 of current power)",
+    "scale": 0.14
+  },
+  {
+    "test": "behavior|toxic|fuel_ion",
+    "what": "behavior toxic",
+    "now": "x10.67",
+    "suggest": "aim for x1.58 (x0.15 of current power)",
+    "scale": 0.15
+  },
+  {
+    "test": "behavior|toxic|fuel_lard",
+    "what": "behavior toxic",
+    "now": "x6.92",
+    "suggest": "aim for x1.58 (x0.23 of current power)",
+    "scale": 0.23
+  },
+  {
+    "test": "behavior|toxic|fuel_napalm",
+    "what": "behavior toxic",
+    "now": "x3.60",
+    "suggest": "aim for x1.58 (x0.44 of current power)",
+    "scale": 0.44
+  },
+  {
+    "test": "behavior|toxic|fuel_thermite",
+    "what": "behavior toxic",
+    "now": "x9.79",
+    "suggest": "aim for x1.58 (x0.16 of current power)",
+    "scale": 0.16
+  },
+  {
+    "test": "behavior|volatile|fuel_hooch",
+    "what": "behavior volatile",
+    "now": "x10.13",
+    "suggest": "aim for x1.58 (x0.16 of current power)",
+    "scale": 0.16
+  },
+  {
+    "test": "behavior|volatile|fuel_ion",
+    "what": "behavior volatile",
+    "now": "x8.11",
+    "suggest": "aim for x1.58 (x0.20 of current power)",
+    "scale": 0.2
+  },
+  {
+    "test": "behavior|volatile|fuel_lard",
+    "what": "behavior volatile",
+    "now": "x5.85",
+    "suggest": "aim for x1.58 (x0.27 of current power)",
+    "scale": 0.27
+  },
+  {
+    "test": "behavior|volatile|fuel_napalm",
+    "what": "behavior volatile",
+    "now": "x3.50",
+    "suggest": "aim for x1.58 (x0.45 of current power)",
+    "scale": 0.45
+  },
+  {
+    "test": "behavior|volatile|fuel_thermite",
+    "what": "behavior volatile",
+    "now": "x7.95",
+    "suggest": "aim for x1.58 (x0.20 of current power)",
+    "scale": 0.2
+  },
+  {
+    "test": "maffix|bulging|multi",
+    "what": "affix bulging roll range",
+    "now": "0.08 .. 0.2",
+    "suggest": "nan .. nan",
+    "scale": NaN
+  },
+  {
+    "test": "maffix|molten|multi",
+    "what": "affix molten roll range",
+    "now": "0.2 .. 0.45",
+    "suggest": "nan .. nan",
+    "scale": NaN
+  },
+  {
+    "test": "maffix|recycling|multi",
+    "what": "affix recycling roll range",
+    "now": "0.6 .. 1.6",
+    "suggest": "nan .. nan",
+    "scale": NaN
+  },
+  {
+    "test": "mbehavior|spread|multi",
+    "what": "mbehavior spread",
+    "now": "x10.31",
+    "suggest": "aim for x1.58 (x0.15 of current power)",
+    "scale": 0.15
+  },
+  {
+    "test": "mbehavior|toxic|multi",
+    "what": "mbehavior toxic",
+    "now": "x5.74",
+    "suggest": "aim for x1.58 (x0.28 of current power)",
+    "scale": 0.28
+  },
+  {
+    "test": "mbehavior|volatile|multi",
+    "what": "mbehavior volatile",
+    "now": "x8.87",
+    "suggest": "aim for x1.58 (x0.18 of current power)",
+    "scale": 0.18
+  },
+  {
+    "test": "nozzle|nozzle_bell|fuel_hooch",
+    "what": "nozzle nozzle_bell",
+    "now": "x2.05",
+    "suggest": "aim for x1.03 (x0.50 of current power)",
+    "scale": 0.5
+  },
+  {
+    "test": "nozzle|nozzle_bell|fuel_lard",
+    "what": "nozzle nozzle_bell",
+    "now": "x2.09",
+    "suggest": "aim for x1.03 (x0.49 of current power)",
+    "scale": 0.49
+  },
+  {
+    "test": "nozzle|nozzle_blower|fuel_hooch",
+    "what": "nozzle nozzle_blower",
+    "now": "x0.33",
+    "suggest": "aim for x1.03 (x3.10 of current power)",
+    "scale": 3.1
+  },
+  {
+    "test": "nozzle|nozzle_blower|fuel_lard",
+    "what": "nozzle nozzle_blower",
+    "now": "x0.39",
+    "suggest": "aim for x1.03 (x2.66 of current power)",
+    "scale": 2.66
+  },
+  {
+    "test": "nozzle|nozzle_pinhole|fuel_hooch",
+    "what": "nozzle nozzle_pinhole",
+    "now": "x2.44",
+    "suggest": "aim for x1.03 (x0.42 of current power)",
+    "scale": 0.42
+  },
+  {
+    "test": "nozzle|nozzle_pinhole|fuel_lard",
+    "what": "nozzle nozzle_pinhole",
+    "now": "x2.75",
+    "suggest": "aim for x1.03 (x0.37 of current power)",
+    "scale": 0.37
+  },
+  {
+    "test": "nozzle|nozzle_shower|fuel_hooch",
+    "what": "nozzle nozzle_shower",
+    "now": "x0.24",
+    "suggest": "aim for x1.03 (x4.23 of current power)",
+    "scale": 4.23
+  },
+  {
+    "test": "nozzle|nozzle_shower|fuel_lard",
+    "what": "nozzle nozzle_shower",
+    "now": "x0.37",
+    "suggest": "aim for x1.03 (x2.81 of current power)",
+    "scale": 2.81
+  },
+  {
+    "test": "part|line_hose|fuel_lard",
+    "what": "part line_hose",
+    "now": "x0.72",
+    "suggest": "aim for x0.99 (x1.38 of current power)",
+    "scale": 1.38
+  },
+  {
+    "test": "set|foundry2|fuel_thermite",
+    "what": "set foundry 2pc",
+    "now": "x0.90",
+    "suggest": "aim for x1.24 (x1.38 of current power)",
+    "scale": 1.38
+  },
+  {
+    "test": "set|foundry3|fuel_thermite",
+    "what": "set foundry 3pc",
+    "now": "x1.12",
+    "suggest": "aim for x1.50 (x1.34 of current power)",
+    "scale": 1.34
+  },
+  {
+    "test": "set|foundry4|fuel_thermite",
+    "what": "set foundry 4pc",
+    "now": "x31.07",
+    "suggest": "aim for x2.19 (x0.07 of current power)",
+    "scale": 0.07
+  },
+  {
+    "test": "set|glacier2|fuel_napalm",
+    "what": "set glacier 2pc",
+    "now": "x1.83",
+    "suggest": "aim for x1.24 (x0.68 of current power)",
+    "scale": 0.68
+  },
+  {
+    "test": "set|glacier3|fuel_napalm",
+    "what": "set glacier 3pc",
+    "now": "x2.40",
+    "suggest": "aim for x1.50 (x0.62 of current power)",
+    "scale": 0.62
+  },
+  {
+    "test": "set|glacier4|fuel_napalm",
+    "what": "set glacier 4pc",
+    "now": "x3.04",
+    "suggest": "aim for x2.19 (x0.72 of current power)",
+    "scale": 0.72
+  },
+  {
+    "test": "set|grease2|fuel_lard",
+    "what": "set grease 2pc",
+    "now": "x1.65",
+    "suggest": "aim for x1.24 (x0.75 of current power)",
+    "scale": 0.75
+  },
+  {
+    "test": "set|grease3|fuel_lard",
+    "what": "set grease 3pc",
+    "now": "x5.13",
+    "suggest": "aim for x1.50 (x0.29 of current power)",
+    "scale": 0.29
+  },
+  {
+    "test": "set|grease4|fuel_lard",
+    "what": "set grease 4pc",
+    "now": "x18.35",
+    "suggest": "aim for x2.19 (x0.12 of current power)",
+    "scale": 0.12
+  },
+  {
+    "test": "set|hellmouth2|fuel_lard",
+    "what": "set hellmouth 2pc",
+    "now": "x1.87",
+    "suggest": "aim for x1.24 (x0.66 of current power)",
+    "scale": 0.66
+  },
+  {
+    "test": "set|hellmouth3|fuel_lard",
+    "what": "set hellmouth 3pc",
+    "now": "x2.31",
+    "suggest": "aim for x1.50 (x0.65 of current power)",
+    "scale": 0.65
+  },
+  {
+    "test": "set|hellmouth4|fuel_napalm",
+    "what": "set hellmouth 4pc",
+    "now": "x1.76",
+    "suggest": "aim for x2.74 (x1.56 of current power)",
+    "scale": 1.56
+  },
+  {
+    "test": "set|tesla4|fuel_ion",
+    "what": "set tesla 4pc",
+    "now": "x1.68",
+    "suggest": "aim for x2.74 (x1.63 of current power)",
+    "scale": 1.63
+  }
+]

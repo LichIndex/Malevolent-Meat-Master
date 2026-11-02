@@ -283,7 +283,8 @@ const SPRITES := {
 	"icon_scrap": {"path": "res://assets/sprites/ui/icon_scrap.png", "size": Vector2(32, 32)},
 	"icon_bits": {"path": "res://assets/sprites/ui/icon_bits.png", "size": Vector2(32, 32)},
 	"icon_chem": {"path": "res://assets/sprites/ui/icon_chem.png", "size": Vector2(32, 32)},
-	"icon_sprinkles": {"path": "res://assets/sprites/ui/icon_sprinkles.png", "size": Vector2(32, 32)},
+	"icon_sprinkles": {"path": "res://assets/sprites/ui/icon_sprinkles.png", "size": Vector2(32, 32)},   # Energy Sprinkles (money)
+	"icon_shards": {"path": "res://assets/sprites/ui/icon_shards.png", "size": Vector2(32, 32)},         # Blueprint Shards (sets); placeholder
 	"icon_ingredient": {"path": "res://assets/sprites/ui/icon_ingredient.png", "size": Vector2(32, 32)},
 	"icon_kitchen": {"path": "res://assets/sprites/ui/icon_kitchen.png", "size": Vector2(32, 32)},
 	"icon_freezer": {"path": "res://assets/sprites/ui/icon_freezer.png", "size": Vector2(32, 32)},
@@ -316,6 +317,7 @@ const SPRITES := {
 
 const FONTS := {
 	"main": "res://assets/fonts/gristle.ttf",
+	"fallback": "res://assets/fonts/sprinkle_mark.ttf",   # ◆ (Energy Sprinkles mark) if "main" lacks it
 }
 
 const SOUNDS := {

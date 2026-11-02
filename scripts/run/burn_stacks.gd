@@ -57,6 +57,27 @@ func clear() -> void:
 	prune(INF)
 
 
+## About `share` of the live stacks, taken evenly across expiry times, as
+## [seconds_left, damage_per_stack, count] lots. Spreading copies these to
+## neighbours, so the copies keep the time they had left instead of starting
+## a fresh burn.
+func sample(share: float, now: float) -> Array:
+	var out := []
+	var acc := 0.0
+	for i in range(_head, _expiry.size()):
+		if _expiry[i] <= now:
+			continue
+		acc += _count[i] * share
+		var n := int(floor(acc + 0.0001))
+		if n > 0:
+			acc -= n
+			out.append([_expiry[i] - now, _damage[i] / maxf(1.0, float(_count[i])), n])
+	if out.is_empty() and stack_count > 0 and share > 0.0:
+		var last := _expiry.size() - 1           # always pass on at least one stack
+		out.append([_expiry[last] - now, _damage[last] / maxf(1.0, float(_count[last])), 1])
+	return out
+
+
 ## Raw damage these stacks will still deal between `now` and `until`
 ## (used by the balance lab's bot to tell when a mutant is already done for).
 func pending_damage(now: float, until: float) -> float:

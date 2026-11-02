@@ -21,7 +21,7 @@ func _ready() -> void:
 	g.cash = 2000000
 	g.mats = {"scrap": 900.0, "bits": 900.0, "chem": 900.0}
 	g.upgrades["shed"] = 5
-	g.sprinkles = 500
+	g.shards = 500
 	g.stats["best_threat"] = 12
 	g.still_blueprints = FuelDB.ORDER.duplicate()
 	g.raw_meat = [{"cut": "ribs", "qty": 30, "value": 7.0, "fresh": 0.9}, {"cut": "brisket", "qty": 6, "value": 18.0, "fresh": 0.5}]
@@ -120,7 +120,9 @@ func _collect(n: Node, out: Array) -> void:
 	if n is BaseButton:
 		var b := n as BaseButton
 		# skip the scene change and anything that would leave the hub
-		if not b.disabled and not (b is Button and (b as Button).text.begins_with("FIGHT:")):
+		var leaves := (b is Button and (b as Button).text.begins_with("FIGHT:")) \
+			or String(b.name) in ["MainMenuButton", "QuitButton"]
+		if not b.disabled and not leaves:
 			out.append(b)
 	for c in n.get_children():
 		_collect(c, out)

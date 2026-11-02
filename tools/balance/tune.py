@@ -114,7 +114,9 @@ def try_proposal(path: str, prop: dict | None = None, fuels: list[str] | None = 
     for t in sorted(hit):
         bt = t if t.startswith("base|") else f"base|{t.split('|')[-1]}|{df[df['test'] == t]['dest'].iloc[0]}"
         b = A.paired(both, t, bt)
-        a = A.paired(both, t + "~try", bt)
+        # when the proposal also changes the fuel, pair against the re-run baseline
+        bt_after = bt + "~try" if not t.startswith("base|") and (tried["test"] == bt + "~try").any() else bt
+        a = A.paired(both, t + "~try", bt_after)
         per = 3.0 if t.startswith("affix") else 1.0
         mb = A.to_mult(b["delta"], cal, per)
         ma = A.to_mult(a["delta"], cal, per)
@@ -170,9 +172,132 @@ def apply(path: str):
         desc = re.search(r'^description = "(.*)"$', text, flags=re.M)
         if desc:
             print(f"    check the player-facing text still matches: \"{desc.group(1)}\"")
-    if prop.get("sets"):
-        print("  set bonuses are edited in the Inspector (content/sets/*.tres); see CONTENT_GUIDE.md")
+    _apply_parts(prop.get("parts", {}))
+    _apply_sets(prop.get("sets", {}))
+    _apply_fuels(prop.get("fuels", {}))
     print("Re-run: godot --headless --path . res://tests/content_test.tscn, then tune.py score after a fresh isolate run.")
+
+
+def _fmt(v) -> str:
+    if isinstance(v, bool):
+        return "true" if v else "false"
+    if isinstance(v, float):
+        return repr(round(v, 6))
+    return str(v)
+
+
+def _backup(f: Path):
+    bak = f.with_name(f.name + ".bak")
+    if not bak.exists():
+        bak.write_text(f.read_text())
+
+
+def _set_tres_prop(block: str, key: str, val) -> str:
+    """Sets `key = val` inside one [sub_resource]/[resource] block, adding the line if it was a default."""
+    line = f"{key} = {_fmt(val)}"
+    if re.search(rf"^{key} = .*$", block, flags=re.M):
+        return re.sub(rf"^{key} = .*$", line, block, count=1, flags=re.M)
+    trail = block[len(block.rstrip("\n")):] or "\n"
+    return block.rstrip("\n") + "\n" + line + trail
+
+
+def _tres_blocks(text: str) -> list[str]:
+    return re.split(r"(?m)^(?=\[)", text)
+
+
+def _apply_parts(parts: dict):
+    """Plain parts live in scripts/data/item_db.gd; set pieces in content/sets/*.tres."""
+    item_db = ROOT / "scripts" / "data" / "item_db.gd"
+    src = item_db.read_text()
+    changed = False
+    for pid, ch in parts.items():
+        m = re.search(rf'^\t"{pid}":\s*\{{(.*)\}},\s*$', src, flags=re.M)
+        if m:
+            body = m.group(1)
+            for k, v in ch.items():
+                if re.search(rf'"{k}": [^,}}]+', body):
+                    body = re.sub(rf'"{k}": [^,}}]+', f'"{k}": {_fmt(v)}', body, count=1)
+                else:
+                    body = body.replace('"cost":', f'"{k}": {_fmt(v)}, "cost":', 1)
+            src = src[:m.start(1)] + body + src[m.end(1):]
+            changed = True
+            print(f"  part {pid}: {ch}")
+            continue
+        done = False
+        for f in sorted((ROOT / "content" / "sets").glob("*.tres")):
+            blocks = _tres_blocks(f.read_text())
+            for i, blk in enumerate(blocks):
+                if re.search(rf'^id = "{pid}"$', blk, flags=re.M):
+                    _backup(f)
+                    for k, v in ch.items():
+                        blk = _set_tres_prop(blk, "reach" if k == "range" else k, v)
+                    blocks[i] = blk
+                    f.write_text("".join(blocks))
+                    print(f"  set piece {pid} ({f.name}): {ch}")
+                    done = True
+                    break
+            if done:
+                break
+        if not done:
+            print(f"  skip part {pid}: not found")
+    if changed:
+        _backup(item_db)
+        item_db.write_text(src)
+
+
+def _apply_sets(sets: dict):
+    for sid, tiers in sets.items():
+        f = ROOT / "content" / "sets" / f"{sid}.tres"
+        if not f.exists():
+            print(f"  skip set {sid}: no content/sets/{sid}.tres")
+            continue
+        _backup(f)
+        text = f.read_text()
+        for tier, ch in tiers.items():
+            ref = re.search(rf'^bonus_{tier} = SubResource\("([^"]+)"\)', text, flags=re.M)
+            if not ref:
+                print(f"  skip {sid} {tier}pc: no bonus_{tier}")
+                continue
+            blocks = _tres_blocks(text)
+            for i, blk in enumerate(blocks):
+                if blk.startswith(f'[sub_resource type="Resource" id="{ref.group(1)}"]'):
+                    for k, v in ch.get("mechanics", {}).items():
+                        blk = _set_tres_prop(blk, k, v)
+                    stats = {k: v for k, v in ch.get("stats", {}).items() if abs(float(v)) > 1e-9}
+                    if "stats" in ch:
+                        for n in (1, 2):
+                            blk = re.sub(rf"^(stat|amount)_{n} = .*\n", "", blk, flags=re.M)
+                        for n, (k, v) in enumerate(stats.items(), start=1):
+                            blk = _set_tres_prop(blk, f"stat_{n}", f'"{k}"')
+                            blk = _set_tres_prop(blk, f"amount_{n}", float(v))
+                    if "text" in ch:
+                        blk = _set_tres_prop(blk, "text", '"%s"' % ch["text"].replace('"', '\\"'))
+                    blocks[i] = blk
+                    print(f"  set {sid} {tier}pc: {ch}")
+            text = "".join(blocks)
+        f.write_text(text)
+        print(f"    check each bonus text in content/sets/{sid}.tres still describes the numbers")
+
+
+def _apply_fuels(fuels: dict):
+    if not fuels:
+        return
+    f = ROOT / "scripts" / "data" / "fuel_db.gd"
+    src = f.read_text()
+    for fid, ch in fuels.items():
+        m = re.search(rf'^\t"{fid}": \{{\n', src, flags=re.M)
+        if not m:
+            print(f"  skip fuel {fid}: not found")
+            continue
+        end = re.search(r'\n(\t"|\})', src[m.end():])      # the next entry or the end of the table
+        stop = m.end() + (end.start() if end else len(src) - m.end())
+        body = src[m.end():stop]
+        for k, v in ch.items():
+            body = re.sub(rf'"{k}": [^,}}\n]+', f'"{k}": {_fmt(v)}', body, count=1)
+        src = src[:m.end()] + body + src[stop:]
+        print(f"  fuel {fid}: {ch}")
+    _backup(f)
+    f.write_text(src)
 
 
 if __name__ == "__main__":

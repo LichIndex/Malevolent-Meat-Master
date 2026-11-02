@@ -88,21 +88,21 @@ Write the change as a proposal, in the lab's override format. It can touch behav
  "fuels":     {"fuel_hooch": {"dmg": 1.4}}}
 ```
 
-- `python3 tools/balance/tune.py try proposal.json` re-runs every isolation test that uses those effects, with the change applied in memory, and prints before and after. Nothing on disk changes.
+- `python3 tools/balance/tune.py try proposal.json` re-runs every isolation test that uses those effects, with the change applied in memory, and prints before and after. Nothing on disk changes. When the proposal also changes a fuel, that fuel's baselines are re-run too, and its effect tests are paired against the new baseline, so a fuel nerf doesn't make every effect on that fuel look weaker.
 - `python3 tools/balance/tune.py sweep variants.json [fuel,fuel]` compares several candidate proposals at once on one or two fuels: `{"label": proposal, ...}`. This is the quickest way to find a value.
 
-`tools/balance/proposals/` holds the sweeps and proposals from the first pass. `proposal_v2.json` is the recommended set.
+`tools/balance/proposals/` holds the sweeps and proposals. `proposal_v3.json` is what v0.3 ships with (v2 plus the second round: Spreading keeps remaining burn time, Foundry 4pc, nozzle ranges and the wide-nozzle bonus). `sweep_v3_*.json` are the sweeps that picked those numbers. `proposal_v4.json` is the third round, applied on top of v3 (death-triggered effects at the new toughness; picked by `sweep_v4.json` and `sweep_v4_grease3.json`, see the report's section 4).
 
 ### 4. Commit
 
-`python3 tools/balance/tune.py apply proposal.json` writes affix roll ranges and behavior mechanics into `content/effects/*.tres`. It keeps a `.bak` of each file and updates the number in the effect's description when the description quotes it. When it can't, it prints the description so you can fix the wording.
+`python3 tools/balance/tune.py apply proposal.json` writes the whole proposal into the game files and keeps a `.bak` next to each file it touches:
 
-Edit the rest by hand, then run `tests/content_test.tscn`:
+- affix roll ranges and behavior mechanics → `content/effects/*.tres`. It updates the number in the effect's description when the description quotes it; when it can't, it prints the description so you can fix the wording.
+- set bonuses (stats, mechanics, and the bonus `text` if the proposal gives one) → `content/sets/*.tres`;
+- plain parts → `scripts/data/item_db.gd`; set pieces (`range` becomes the piece's `reach`) → their set file;
+- fuels → `scripts/data/fuel_db.gd`.
 
-- set bonuses: Inspector, `content/sets/*.tres`;
-- part and set-piece stats: `item_db.gd` and the set files;
-- fuels: `fuel_db.gd`;
-- anything in `balance.gd`.
+Anything in `balance.gd` is still a hand edit. Then run `tests/content_test.tscn`; it pins a few headline numbers (Volatile's stacks, Grease Bomb), so update those checks when you change them on purpose.
 
 ### 5. Check combinations and long play
 
@@ -117,6 +117,23 @@ After each round:
   - Each career plays runs, makes hub decisions and lets hub time pass.
   - **Target:** no strategy should reach a threat milestone more than 1.5× faster than the median strategy.
 
+### 6. Economy
+
+The careers also log where every Energy Sprinkle came from (truck sales, the shoggoth, cats) and how the meat pipeline keeps up (raw cuts per run, smoker size, counter level, cooked stock). `economy.py` turns that into a table:
+
+```
+python3 tools/balance/careers.py 20 2
+python3 tools/balance/economy.py tools/balance/results/careers.csv tools/balance/results/careers_v02.csv
+```
+
+It prints, per career, the income shares and the hours to threat 10/15/20/25, then the same milestones for the reference file (the v0.2 careers), then the pipeline run by run. The v0.3 targets:
+
+- cooked meat is at least 70% of all income, the shoggoth at most 20%, cats about 5%;
+- careers reach threat 10, 15 and 20 at roughly the v0.2 pace;
+- no strategy is more than 1.5× slower to threat 20 than the median.
+
+The knobs are in the README's tuning cheatsheet (Income). `SMOKER_*`, `BATCH_PORTIONS` and the counter speed decide how much of the raw meat becomes money; `MEAT_VALUE_PER_THREAT` decides how fast income grows as you push deeper.
+
 ## Files
 
 | File | What it does |
@@ -129,9 +146,11 @@ After each round:
 | `tools/balance/experiments.py` | Isolation, three-tank, random-sample and verify suites. |
 | `tools/balance/careers.py` | Long-play careers. |
 | `tools/balance/analyze.py` | Calibration, paired statistics, flags, regression. |
-| `tools/balance/tune.py` | score / try / apply. |
-| `tools/balance/report.py` | Rebuilds BALANCE_REPORT.md and its charts from the results. |
-| `tools/balance/results/` | The CSVs from the last pass. |
+| `tools/balance/tune.py` | score / try / sweep / apply. |
+| `tools/balance/economy.py` | Income sources, milestones and the meat pipeline for career runs. |
+| `tools/balance/report.py` | The v0.2 report's charts and numbers (`results/v02/`). |
+| `tools/balance/charts_v03.py` | The v0.3 report's charts: every effect in v0.2 against v0.3, and the careers side by side. |
+| `tools/balance/results/` | The CSVs from the last pass. `careers_v02.csv` is kept as the economy reference, the `*_v03_pre_v4.csv` files are the pass before the third round, and `v02/` holds the whole v0.2 pass. |
 
 Lab runs never touch your save: every process gets `-- save=user://lab_save_*.json`.
 
@@ -145,4 +164,6 @@ python tools/balance/experiments.py isolate
 python tools/balance/tune.py score
 ```
 
-The first pass took about 4 hours on 2 CPU cores: isolate 40 min, multi and parts 15 min, sweeps and tries 40 min, sample 200 and verify 70 min, careers 70 min. More cores scale it almost linearly.
+On 2 CPU cores, the first pass (v0.2) took about 4 hours: isolate 40 min, multi and parts 15 min, sweeps and tries 40 min, sample 200 and verify 70 min, careers 70 min.
+
+The v0.3 round took about 6.5 hours: four passes of careers (about 50–70 min each), two isolate runs (about 30 min each), and about 950 sweep and try runs (80 min). More cores scale it almost linearly.

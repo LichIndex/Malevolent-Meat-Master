@@ -1,0 +1,68 @@
+{
+ "nozzles A: 460/420, blower 420 +50% <200, shower 400 +80% <220": {
+  "parts": {
+   "nozzle_pinhole": {
+    "range": 460.0
+   },
+   "nozzle_bell": {
+    "range": 420.0
+   },
+   "nozzle_blower": {
+    "range": 420.0,
+    "near_pct": 0.5,
+    "near_range": 200.0,
+    "heat_pct": -0.2
+   },
+   "nozzle_shower": {
+    "range": 400.0,
+    "near_pct": 0.8,
+    "near_range": 220.0,
+    "heat_pct": -0.3
+   }
+  }
+ },
+ "nozzles B: 440/400, blower 420 +80% <220, shower 410 +120% <240": {
+  "parts": {
+   "nozzle_pinhole": {
+    "range": 440.0
+   },
+   "nozzle_bell": {
+    "range": 400.0
+   },
+   "nozzle_blower": {
+    "range": 420.0,
+    "near_pct": 0.8,
+    "near_range": 220.0,
+    "heat_pct": -0.2
+   },
+   "nozzle_shower": {
+    "range": 410.0,
+    "near_pct": 1.2,
+    "near_range": 240.0,
+    "heat_pct": -0.3
+   }
+  }
+ },
+ "nozzles C: 480/420, blower 430 +100% <240, shower 420 +150% <260": {
+  "parts": {
+   "nozzle_pinhole": {
+    "range": 480.0
+   },
+   "nozzle_bell": {
+    "range": 420.0
+   },
+   "nozzle_blower": {
+    "range": 430.0,
+    "near_pct": 1.0,
+    "near_range": 240.0,
+    "heat_pct": -0.2
+   },
+   "nozzle_shower": {
+    "range": 420.0,
+    "near_pct": 1.5,
+    "near_range": 260.0,
+    "heat_pct": -0.3
+   }
+  }
+ }
+}

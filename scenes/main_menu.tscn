@@ -1,0 +1,206 @@
+[gd_scene format=3]
+
+[ext_resource type="Theme" path="res://assets/ui/ui_theme.tres" id="1_8ln24"]
+[ext_resource type="Script" path="res://scripts/ui/main_menu.gd" id="2_rtw2f"]
+[ext_resource type="Texture2D" path="res://assets/sprites/env/wasteland.png" id="3_oa1go"]
+[ext_resource type="Texture2D" path="res://assets/sprites/ui/icon_flame.png" id="4_tbmy8"]
+[ext_resource type="PackedScene" path="res://scenes/ui/settings_panel.tscn" id="5_jk1qb"]
+
+[node name="MainMenu" type="Control" unique_id=784704239]
+layout_mode = 3
+anchors_preset = 0
+anchor_right = 1.0
+anchor_bottom = 1.0
+theme = ExtResource("1_8ln24")
+script = ExtResource("2_rtw2f")
+
+[node name="Background" type="TextureRect" parent="." unique_id=536224940]
+unique_name_in_owner = true
+modulate = Color(0.55, 0.45, 0.45, 1)
+layout_mode = 0
+anchor_right = 1.0
+anchor_bottom = 1.0
+texture = ExtResource("3_oa1go")
+expand_mode = 1
+stretch_mode = 6
+
+[node name="PigStage" type="Node2D" parent="." unique_id=320247283]
+unique_name_in_owner = true
+position = Vector2(300, 640)
+scale = Vector2(2, 2)
+
+[node name="TitleBox" type="VBoxContainer" parent="." unique_id=312742461]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(680, 0)
+layout_mode = 0
+offset_left = 560.0
+offset_top = 80.0
+offset_right = 560.0
+offset_bottom = 80.0
+
+[node name="TitleTop" type="Label" parent="TitleBox" unique_id=1379250716]
+layout_mode = 2
+theme_override_font_sizes/font_size = 80
+theme_override_colors/font_color = Color(1, 0.41568628, 0.16470589, 1)
+theme_override_constants/shadow_offset_x = 6
+theme_override_constants/shadow_offset_y = 6
+theme_override_constants/outline_size = 18
+text = "MALEVOLENT"
+
+[node name="TitleBottom" type="Label" parent="TitleBox" unique_id=1391756606]
+layout_mode = 2
+theme_override_font_sizes/font_size = 80
+theme_override_colors/font_color = Color(1, 0.7058824, 0.23137255, 1)
+theme_override_constants/shadow_offset_x = 6
+theme_override_constants/shadow_offset_y = 6
+theme_override_constants/outline_size = 18
+text = "MEAT MASTER"
+
+[node name="Tagline" type="Label" parent="TitleBox" unique_id=881254858]
+layout_mode = 2
+theme_override_font_sizes/font_size = 20
+theme_override_colors/font_color = Color(0.94509804, 0.9019608, 0.8, 1)
+text = "ROAST THE HORDE  ·  SAUCE THE MEAT  ·  HIGH-FIVE THE CATS"
+
+[node name="MenuPanel" type="PanelContainer" parent="." unique_id=1683937201]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(440, 0)
+layout_mode = 0
+offset_left = 700.0
+offset_top = 330.0
+offset_right = 700.0
+offset_bottom = 330.0
+
+[node name="Buttons" type="VBoxContainer" parent="MenuPanel" unique_id=76008824]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="ContinueButton" type="Button" parent="MenuPanel/Buttons" unique_id=1442366197]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 60)
+layout_mode = 2
+theme_override_font_sizes/font_size = 30
+text = "CONTINUE"
+icon = ExtResource("4_tbmy8")
+expand_icon = true
+
+[node name="NewGameButton" type="Button" parent="MenuPanel/Buttons" unique_id=125703931]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 46)
+layout_mode = 2
+text = "NEW GAME"
+
+[node name="SettingsButton" type="Button" parent="MenuPanel/Buttons" unique_id=65921397]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 46)
+layout_mode = 2
+text = "SETTINGS"
+
+[node name="QuitButton" type="Button" parent="MenuPanel/Buttons" unique_id=214884522]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 46)
+layout_mode = 2
+text = "QUIT"
+
+[node name="SaveSummary" type="Label" parent="." unique_id=871287173]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 560.0
+offset_top = 636.0
+offset_right = 560.0
+offset_bottom = 636.0
+theme_override_font_sizes/font_size = 20
+theme_override_colors/font_color = Color(0.65882355, 0.5921569, 0.4862745, 1)
+text = "RUNS 0  ·  BEST THREAT 0"
+
+[node name="Footer" type="Label" parent="." unique_id=1449251858]
+layout_mode = 0
+offset_left = 16.0
+offset_top = 690.0
+offset_right = 16.0
+offset_bottom = 690.0
+theme_override_font_sizes/font_size = 20
+theme_override_colors/font_color = Color(0.41568628, 0.37254903, 0.33333334, 1)
+text = "v0.3  ·  PLACEHOLDER ART  ·  SEPARATE SAVE FROM v0.1 AND v0.2"
+
+[node name="ConfirmNewGame" type="Control" parent="." unique_id=217579362]
+unique_name_in_owner = true
+visible = false
+anchors_preset = 0
+anchor_right = 1.0
+anchor_bottom = 1.0
+
+[node name="Dim" type="ColorRect" parent="ConfirmNewGame" unique_id=2038556726]
+layout_mode = 0
+anchor_right = 1.0
+anchor_bottom = 1.0
+color = Color(0.03, 0.02, 0.02, 0.65)
+
+[node name="Center" type="CenterContainer" parent="ConfirmNewGame" unique_id=155154788]
+layout_mode = 0
+anchor_right = 1.0
+anchor_bottom = 1.0
+
+[node name="Box" type="PanelContainer" parent="ConfirmNewGame/Center" unique_id=689828885]
+custom_minimum_size = Vector2(600, 0)
+layout_mode = 2
+
+[node name="Rows" type="VBoxContainer" parent="ConfirmNewGame/Center/Box" unique_id=709500702]
+layout_mode = 2
+theme_override_constants/separation = 14
+
+[node name="Question" type="Label" parent="ConfirmNewGame/Center/Box/Rows" unique_id=475436770]
+layout_mode = 2
+theme_override_font_sizes/font_size = 30
+theme_override_colors/font_color = Color(1, 0.41568628, 0.16470589, 1)
+text = "START A NEW GAME?"
+horizontal_alignment = 1
+
+[node name="Detail" type="Label" parent="ConfirmNewGame/Center/Box/Rows" unique_id=426069667]
+custom_minimum_size = Vector2(560, 0)
+layout_mode = 2
+theme_override_font_sizes/font_size = 20
+theme_override_colors/font_color = Color(0.94509804, 0.9019608, 0.8, 1)
+text = "THIS WIPES YOUR SAVE: STASH, YARD, KITCHEN AND ENERGY SPRINKLES. SETTINGS ARE KEPT."
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="Choices" type="HBoxContainer" parent="ConfirmNewGame/Center/Box/Rows" unique_id=762646236]
+layout_mode = 2
+theme_override_constants/separation = 12
+alignment = 1
+
+[node name="ConfirmYes" type="Button" parent="ConfirmNewGame/Center/Box/Rows/Choices" unique_id=806828114]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(260, 46)
+layout_mode = 2
+text = "YES, START OVER"
+
+[node name="ConfirmNo" type="Button" parent="ConfirmNewGame/Center/Box/Rows/Choices" unique_id=1429819581]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(260, 46)
+layout_mode = 2
+text = "KEEP MY SAVE"
+
+[node name="SettingsLayer" type="Control" parent="." unique_id=2096063074]
+unique_name_in_owner = true
+visible = false
+anchors_preset = 0
+anchor_right = 1.0
+anchor_bottom = 1.0
+
+[node name="Dim" type="ColorRect" parent="SettingsLayer" unique_id=1969414962]
+layout_mode = 0
+anchor_right = 1.0
+anchor_bottom = 1.0
+color = Color(0.03, 0.02, 0.02, 0.65)
+
+[node name="Center" type="CenterContainer" parent="SettingsLayer" unique_id=1070669216]
+layout_mode = 0
+anchor_right = 1.0
+anchor_bottom = 1.0
+
+[node name="Settings" parent="SettingsLayer/Center" unique_id=1985919946 instance=ExtResource("5_jk1qb")]
+unique_name_in_owner = true
+layout_mode = 2

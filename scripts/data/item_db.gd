@@ -35,11 +35,11 @@ static var PARTS: Dictionary = {
 	"line_artery":    {"slot": "line", "name": "Mutant Aorta", "flow": 27.0, "cost": 4000, "tier": 3, "hose": "c94a6a", "hose_w": 5.0, "desc": "Still pulses. Pumps fuel like it pumped blood."},
 	"line_sewer":     {"slot": "line", "name": "Sewer Main", "flow": 40.0, "cost": 13000, "tier": 4, "hose": "4a3a2a", "hose_w": 7.0, "desc": "A whole city's worth of pipe."},
 	# nozzles: cone (deg, fixed) + range (px, scaled by quality)
-	"nozzle_pinhole": {"slot": "nozzle", "name": "Pinhole Jet", "cone": 12.0, "range": 640.0, "cost": 140, "tier": 0, "art": "part_nozzle_pinhole", "desc": "A needle of fire. Reaches far, hits few."},
-	"nozzle_bell":    {"slot": "nozzle", "name": "Rusty Bell", "cone": 24.0, "range": 500.0, "cost": 40, "tier": 0, "art": "part_nozzle_bell", "desc": "A trumpet bell, mostly."},
+	"nozzle_pinhole": {"slot": "nozzle", "name": "Pinhole Jet", "cone": 12.0, "range": 390.0, "cost": 140, "tier": 0, "art": "part_nozzle_pinhole", "desc": "A needle of fire. Hits few, but keeps them burning."},
+	"nozzle_bell":    {"slot": "nozzle", "name": "Rusty Bell", "cone": 24.0, "range": 360.0, "cost": 40, "tier": 0, "art": "part_nozzle_bell", "desc": "A trumpet bell, mostly."},
 	"nozzle_fan":     {"slot": "nozzle", "name": "Fan Spreader", "cone": 40.0, "range": 380.0, "cost": 380, "tier": 1, "art": "part_nozzle_fan", "desc": "Flattened exhaust pipe."},
-	"nozzle_blower":  {"slot": "nozzle", "name": "Leaf Blower Horn", "cone": 62.0, "range": 280.0, "cost": 1300, "tier": 2, "art": "part_nozzle_blower", "desc": "For when they are very, very close."},
-	"nozzle_shower":  {"slot": "nozzle", "name": "Shower Rose", "cone": 90.0, "range": 210.0, "cost": 3800, "tier": 3, "art": "part_nozzle_shower", "desc": "Hot water was a luxury. This is hotter."},
+	"nozzle_blower":  {"slot": "nozzle", "name": "Leaf Blower Horn", "cone": 62.0, "range": 420.0, "near_pct": 0.8, "near_range": 220.0, "heat_pct": -0.2, "cost": 1300, "tier": 2, "art": "part_nozzle_blower", "desc": "For when they are very, very close."},
+	"nozzle_shower":  {"slot": "nozzle", "name": "Shower Rose", "cone": 90.0, "range": 410.0, "near_pct": 1.0, "near_range": 240.0, "heat_pct": -0.3, "cost": 3800, "tier": 3, "art": "part_nozzle_shower", "desc": "Hot water was a luxury. This is hotter."},
 	# chassis: tank mounts. Quality shrinks the extra-tank flow penalty.
 	"chassis_strap":  {"slot": "chassis", "name": "Strap Frame", "mounts": 1, "cost": 50, "tier": 0, "art": "part_chassis_strap", "desc": "Belts and hope. One tank."},
 	"chassis_twin":   {"slot": "chassis", "name": "Twin Rack", "mounts": 2, "cost": 900, "tier": 2, "art": "part_chassis_twin", "desc": "Two tanks, welded from bedframe."},

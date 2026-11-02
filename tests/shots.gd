@@ -22,7 +22,7 @@ func _populate() -> void:
 	var g := GameState
 	g.cash = 8450
 	g.mats = {"scrap": 120.0, "bits": 64.0, "chem": 88.0}
-	g.sprinkles = 42
+	g.shards = 42
 	g.stats["runs"] = 14
 	g.stats["best_threat"] = 9
 	g.stats["extractions"] = 10
@@ -138,10 +138,36 @@ func _run() -> void:
 	hub.cat_panel._high_five()
 	await _wait(2)
 	await _shot("19_cat_highfive")
+	hub.show_tab(0)
+	hub.open_status()
+	await _wait(4)
+	await _shot("20_flamethrower_status")
+	hub.game_menu.close()
+	hub.open_menu()
+	await _shot("21_game_menu")
+	hub.game_menu._open_settings()
+	await _shot("22_settings")
+	hub.game_menu.close()
 	hub.queue_free()
 	await _wait(2)
-	var title: Control = load("res://scenes/title.tscn").instantiate()
-	add_child(title)
+	# a run in progress: HUD, pause menu, status sheet
+	process_mode = Node.PROCESS_MODE_ALWAYS
+	GameState.prepare_run()
+	var run: RunController = load("res://scenes/run.tscn").instantiate()
+	add_child(run)
+	await _wait(100)
+	await _shot("25_run_hud")
+	run.hud.toggle_pause()
+	await _shot("26_run_pause")
+	run.hud._menu._open_status()
+	await _shot("27_run_status")
+	get_tree().paused = false
+	run.queue_free()
+	await _wait(2)
+	var menu: Control = load("res://scenes/main_menu.tscn").instantiate()
+	add_child(menu)
 	await _wait(30)
-	await _shot("20_title")
+	await _shot("23_main_menu")
+	menu._show_confirm(true)
+	await _shot("24_new_game_confirm")
 	get_tree().quit()

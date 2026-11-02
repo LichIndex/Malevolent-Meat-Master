@@ -6,23 +6,24 @@
 
 [sub_resource type="Resource" id="Resource_lop3n"]
 script = ExtResource("1_xgock")
-text = "Thermite +25% vs armor"
-stat_1 = "mult_armor_pct"
-amount_1 = 0.25
+text = "Thermite stacks +20% damage"
+stat_1 = "potency_pct"
+amount_1 = 0.2
 
 [sub_resource type="Resource" id="Resource_my62b"]
 script = ExtResource("1_xgock")
-text = "Thermite +25% more vs armor"
-stat_1 = "mult_armor_pct"
-amount_1 = 0.25
+text = "Thermite stacks +20% more damage"
+stat_1 = "potency_pct"
+amount_1 = 0.2
 
 [sub_resource type="Resource" id="Resource_e40pt"]
 script = ExtResource("1_xgock")
-text = "MOLTEN SLAG: Thermite kills leave burning pools"
+text = "MOLTEN SLAG: Thermite kills leave a brief burning pool"
 transform_name = "Molten Slag"
 transform_color = Color(1, 0.3137255, 0.1254902, 1)
-cloud_stacks = 2
-cloud_radius = 60.0
+cloud_stacks = 1
+cloud_radius = 40.0
+cloud_seconds = 0.25
 
 [sub_resource type="Resource" id="Resource_blh8u"]
 script = ExtResource("2_ivvd5")
@@ -60,7 +61,7 @@ slot = "nozzle"
 description = "Pours like a ladle."
 cost = 1200
 cone = 20.0
-reach = 580.0
+reach = 400.0
 art = "part_nozzle_pinhole"
 
 [resource]

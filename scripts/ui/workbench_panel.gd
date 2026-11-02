@@ -74,9 +74,9 @@ func _owns_piece_of(sid: String) -> bool:
 
 
 func _sets(kit: PanelKit) -> void:
-	kit.header("Set blueprints", Color("9cff4f"), "icon_sprinkles",
-		"%d energy sprinkles · break down set pieces for more" % GameState.sprinkles)
-	kit.note("A BLUEPRINT COSTS %d SPRINKLES AND LETS YOU CRAFT THAT PIECE FOREVER, SO EVERY SET CAN BE FINISHED." % Balance.SET_BLUEPRINT_COST, UITheme.TEXT)
+	kit.header("Set blueprints", UITheme.SHARDS, "icon_shards",
+		"%d blueprint shards · break down set pieces for more" % GameState.shards)
+	kit.note("A BLUEPRINT COSTS %d SHARDS AND LETS YOU CRAFT THAT PIECE FOREVER, SO EVERY SET CAN BE FINISHED." % Balance.SET_BLUEPRINT_COST, UITheme.TEXT)
 	for sid in SetDB.SETS:
 		var sd: Dictionary = SetDB.SETS[sid]
 		var col := SetDB.set_color(sid)
@@ -100,7 +100,7 @@ func _sets(kit: PanelKit) -> void:
 			elif rare_locked:
 				kit.note(label + " (%s): FIND ONE PIECE%s FIRST." % [String(ItemDB.SLOT_NAMES[pd["slot"]]).to_upper(), _reward_source(sid)])
 			else:
-				var bb := kit.action("BLUEPRINT " + label, {"sprinkles": Balance.SET_BLUEPRINT_COST}, _buy_bp.bind(piece), true, ItemDB.SLOT_ICONS[pd["slot"]])
+				var bb := kit.action("BLUEPRINT " + label, {"shards": Balance.SET_BLUEPRINT_COST}, _buy_bp.bind(piece), true, ItemDB.SLOT_ICONS[pd["slot"]])
 				bb.tooltip_text = "%s for the %s slot" % [pd["name"], ItemDB.SLOT_NAMES[pd["slot"]]]
 
 

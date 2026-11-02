@@ -1,0 +1,33 @@
+{
+ "behaviors": {
+  "spread": {
+   "spread_share": 0.3
+  },
+  "toxic": {
+   "cloud_seconds": 0.25,
+   "cloud_radius": 35.0
+  },
+  "volatile": {
+   "explode_stacks": 1,
+   "explode_radius": 60.0
+  }
+ },
+ "sets": {
+  "grease": {
+   "3": {
+    "mechanics": {
+     "explode_stacks": 1,
+     "explode_radius": 30.0
+    },
+    "text": "Lard kills splash 1 stack nearby"
+   },
+   "4": {
+    "mechanics": {
+     "explode_stacks": 1,
+     "explode_radius": 60.0
+    },
+    "text": "GREASE BOMB: burning Lard kills explode for 1 stack"
+   }
+  }
+ }
+}

@@ -31,16 +31,22 @@ func explode(pos: Vector2, radius: float, key: int, stacks: int, color: Color) -
 	bursts.append({"pos": pos, "radius": radius, "t": 0.0, "color": color})
 
 
-## Copy part of a dying mutant's stacks to its nearest neighbours.
+## Copy part of a dying mutant's stacks to its nearest neighbours. Copied
+## stacks keep the burn time they had left on the dying mutant.
 func spread(from: Enemy, counts: Dictionary, share: float, targets: int, reach: float) -> void:
 	var near := _nearest(from.position, targets, reach, [from])
+	if near.is_empty():
+		return
+	var from_now: float = from.local_clock(run.clock)
+	var lots := {}
+	for key in counts:
+		if from.burns.has(key):
+			lots[key] = (from.burns[key] as BurnStacks).sample(share, from_now)
 	for e in near:
-		for key in counts:
-			var n := int(ceil(int(counts[key]) * share))
-			if n <= 0:
-				continue
-			var prof: Dictionary = run.lo["tanks"][key]
-			e.add_stacks(key, prof["dmg"], n, e.local_clock(run.clock) + prof["burn"])
+		var now: float = e.local_clock(run.clock)
+		for key in lots:
+			for lot in lots[key]:
+				e.add_stacks(key, float(lot[1]), int(lot[2]), now + float(lot[0]))
 		bursts.append({"pos": e.position + e.hit_offset, "radius": 24.0, "t": 0.0, "color": Color(1, 0.6, 0.2)})
 
 

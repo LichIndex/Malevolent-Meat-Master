@@ -5,7 +5,7 @@ extends Control
 ## bring materials, hairless and mutant cats bring sauce ingredients.
 ## Deliberately small rewards: it's a side toy, not a replacement for runs.
 
-const REWARD_TEXT := {"long": "CASH", "short": "MATERIALS", "hairless": "INGREDIENT", "mutant": "INGREDIENT"}
+const REWARD_TEXT := {"long": "SPRINKLES", "short": "MATERIALS", "hairless": "INGREDIENT", "mutant": "INGREDIENT"}
 
 var _count: Label
 var _timer: Label
@@ -94,7 +94,7 @@ func _process(delta: float) -> void:
 func _rebuild() -> void:
 	_refresh()
 	_extras.clear()
-	_extras.note("LONG HAIR: CASH\nSHORT HAIR: MATERIALS\nHAIRLESS/MUTANT: INGREDIENTS")
+	_extras.note("LONG HAIR: ENERGY SPRINKLES\nSHORT HAIR: MATERIALS\nHAIRLESS/MUTANT: INGREDIENTS")
 	_extras.sep()
 	_extras.upgrade_row("cat_queue")
 	_extras.sep()

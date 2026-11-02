@@ -64,7 +64,7 @@ func _ready() -> void:
 	_stash.add_theme_constant_override("separation", 3)
 	sc.add_child(_stash)
 	var junk := UITheme.button("SCRAP ALL JUNK")
-	junk.tooltip_text = "Scraps every unequipped Junk or Scavenged part that has no set and no special effect."
+	junk.tooltip_text = "Scraps every unequipped Junk or Scavenged part that has no set and no special effect. Scrapping gives materials, not Energy Sprinkles."
 	junk.clip_text = true
 	junk.custom_minimum_size = Vector2(0, 36)
 	junk.pressed.connect(_scrap_junk)
@@ -270,9 +270,9 @@ func _item_details(it: Dictionary) -> void:
 		_details.action("EQUIP", {}, _equip.bind(it["uid"]))
 	if not equipped:
 		if sid != "":
-			_details.action("BREAK DOWN  +%d SPRINKLES" % GameState.sprinkle_value(it), {}, _scrap.bind(it["uid"]))
+			_details.action("BREAK DOWN  +%d SHARDS" % GameState.shard_value(it), {}, _scrap.bind(it["uid"]))
 		else:
-			_details.action("SCRAP  +" + UITheme.money(GameState.scrap_value(it)), {}, _scrap.bind(it["uid"]))
+			_details.action("SCRAP  +" + GameState.scrap_text(it), {}, _scrap.bind(it["uid"]))
 	else:
 		_details.note("EQUIPPED. REFINE IT AT THE WORKBENCH (PRODUCTION TAB).")
 
@@ -360,25 +360,33 @@ func _equip(uid: int) -> void:
 
 
 func _scrap(uid: int) -> void:
-	var is_set := GameState.item_set(GameState.find_item(uid)) != ""
+	var it := GameState.find_item(uid)
+	var is_set := GameState.item_set(it) != ""
+	var got := "" if it.is_empty() or is_set else GameState.scrap_text(it)
 	var v := GameState.scrap(uid)
 	Sfx.play("buy", -6.0)
 	_sel = {"kind": "slot", "slot": "line"}
 	if v > 0:
 		if is_set:
-			GameState.notify.emit("Broken down for %d Energy Sprinkles" % v, Color("9cff4f"))
+			GameState.notify.emit("Broken down for %d Blueprint Shards" % v, UITheme.SHARDS)
 		else:
-			GameState.notify.emit("Scrapped for " + UITheme.money(v), UITheme.CASH)
+			GameState.notify.emit("Scrapped for " + got.to_lower(), UITheme.ARMOR)
 
 
 func _scrap_junk() -> void:
-	var total := 0
+	var before := GameState.mats.duplicate()
+	var n := 0
 	for it in GameState.stash.duplicate():
 		if int(it["quality"]) <= 1 and not GameState.is_equipped(it["uid"]) and GameState.item_set(it) == "" and it.get("behavior", "") == "":
-			var v := GameState.scrap(it["uid"])
-			total += v
+			if GameState.scrap(it["uid"]) > 0:
+				n += 1
 	Sfx.play("buy", -6.0)
-	GameState.notify.emit("Scrapped junk for " + UITheme.money(total), UITheme.CASH)
+	var got := []
+	for m in WorldDB.MAT_ORDER:
+		var d := int(round(float(GameState.mats[m]) - float(before[m])))
+		if d > 0:
+			got.append("%d %s" % [d, String(WorldDB.MATERIALS[m]["name"]).to_lower()])
+	GameState.notify.emit("Scrapped %d junk part%s for %s" % [n, "" if n == 1 else "s", ", ".join(PackedStringArray(got)) if not got.is_empty() else "nothing"], UITheme.ARMOR)
 
 
 func _put_mod(mount: int, uid: int) -> void:

@@ -12,16 +12,17 @@ amount_1 = 0.1
 
 [sub_resource type="Resource" id="Resource_o7p2j"]
 script = ExtResource("1_vwmgy")
-text = "Lard kills splash 4 stacks nearby"
-explode_stacks = 4
+text = "Lard kills splash 1 stack nearby"
+explode_stacks = 1
+explode_radius = 30.0
 
 [sub_resource type="Resource" id="Resource_e0bhg"]
 script = ExtResource("1_vwmgy")
-text = "GREASE BOMB: burning Lard kills explode for 12 stacks"
+text = "GREASE BOMB: burning Lard kills explode for 1 stack in a wide blast"
 transform_name = "Grease Bomb"
 transform_color = Color(1, 0.8784314, 0.5019608, 1)
-explode_stacks = 12
-explode_radius = 110.0
+explode_stacks = 1
+explode_radius = 60.0
 
 [sub_resource type="Resource" id="Resource_4m16h"]
 script = ExtResource("2_3krw3")
@@ -32,7 +33,7 @@ description = "Drips constantly."
 cost = 600
 tier = 1
 cone = 34.0
-reach = 430.0
+reach = 400.0
 art = "part_nozzle_fan"
 
 [sub_resource type="Resource" id="Resource_4sqcl"]

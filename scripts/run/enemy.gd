@@ -48,7 +48,7 @@ func setup(id: String, growth: Dictionary, threat: float, speed_mult: float, is_
 	cut = data["cut"]
 	elite = is_elite
 	for p in POOLS:
-		var mult := pow(float(growth[p]), threat) * (Balance.ELITE_POOL_MULT if elite else 1.0)
+		var mult := pow(float(growth[p]), threat) * (Balance.ELITE_POOL_MULT if elite else 1.0) * Balance.MUTANT_POOL_MULT
 		max_pools[p] = float(data[p]) * mult
 		pools[p] = max_pools[p]
 	speed = float(data["speed"]) * speed_mult * randf_range(0.9, 1.1) * (0.85 if elite else 1.0)

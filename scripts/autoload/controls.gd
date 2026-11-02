@@ -9,6 +9,7 @@ func _ready() -> void:
 	_add("aim_up", [_key(KEY_W), _key(KEY_UP)])
 	_add("aim_down", [_key(KEY_S), _key(KEY_DOWN)])
 	_add("pause", [_key(KEY_ESCAPE), _key(KEY_P)])
+	_add("status", [_key(KEY_TAB), _key(KEY_C)])          # flamethrower status sheet
 	_add("swap_next", [_key(KEY_Q), _wheel(MOUSE_BUTTON_WHEEL_DOWN)])
 	_add("swap_prev", [_wheel(MOUSE_BUTTON_WHEEL_UP)])
 	_add("tank_1", [_key(KEY_1)])

@@ -10,11 +10,11 @@ config_version=5
 
 [application]
 
-config/name="Malevolent Meat Master v0.2"
-config/description="v0.2 lateral progression build: production yard, sauces and factions, food truck destinations, modular flamethrower, cat counter."
-run/main_scene="res://scenes/title.tscn"
+config/name="Malevolent Meat Master v0.3"
+config/description="v0.3: main menu, flamethrower status screen, balance pass, meat-first economy, Energy Sprinkles."
+run/main_scene="res://scenes/main_menu.tscn"
 config/use_custom_user_dir=true
-config/custom_user_dir_name="MalevolentMeatMaster_v02"
+config/custom_user_dir_name="MalevolentMeatMaster_v03"
 config/features=PackedStringArray("4.7", "GL Compatibility")
 config/icon="res://icon.png"
 
@@ -22,6 +22,7 @@ config/icon="res://icon.png"
 
 Art="*res://scripts/autoload/art.gd"
 Sfx="*res://scripts/autoload/sfx.gd"
+Settings="*res://scripts/autoload/settings.gd"
 Content="*res://scripts/autoload/content.gd"
 GameState="*res://scripts/autoload/game_state.gd"
 Controls="*res://scripts/autoload/controls.gd"

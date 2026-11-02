@@ -41,7 +41,7 @@ description = "It has teeth."
 cost = 2500
 tier = 3
 cone = 36.0
-reach = 450.0
+reach = 420.0
 art = "part_nozzle_blower"
 
 [sub_resource type="Resource" id="Resource_5iynx"]

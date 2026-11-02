@@ -1,0 +1,187 @@
+[gd_scene format=3]
+
+[ext_resource type="Theme" path="res://assets/ui/ui_theme.tres" id="1_tcpy3"]
+[ext_resource type="Script" path="res://scripts/ui/flamethrower_status.gd" id="2_k0pp3"]
+[ext_resource type="Texture2D" path="res://assets/sprites/ui/icon_flame.png" id="3_ltm40"]
+[ext_resource type="Texture2D" path="res://assets/sprites/ui/inset.png" id="4_2l8id"]
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_wf4s1"]
+content_margin_left = 4.0
+content_margin_top = 4.0
+content_margin_right = 4.0
+content_margin_bottom = 4.0
+texture = ExtResource("4_2l8id")
+texture_margin_left = 6.0
+texture_margin_top = 6.0
+texture_margin_right = 6.0
+texture_margin_bottom = 6.0
+
+[node name="FlamethrowerStatus" type="Control" unique_id=178841134]
+layout_mode = 3
+anchors_preset = 0
+anchor_right = 1.0
+anchor_bottom = 1.0
+theme = ExtResource("1_tcpy3")
+script = ExtResource("2_k0pp3")
+
+[node name="Dim" type="ColorRect" parent="." unique_id=1136052261]
+layout_mode = 0
+anchor_right = 1.0
+anchor_bottom = 1.0
+color = Color(0.03, 0.02, 0.02, 0.85)
+
+[node name="Frame" type="PanelContainer" parent="." unique_id=268905472]
+layout_mode = 0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 16.0
+offset_top = 16.0
+offset_right = -16.0
+offset_bottom = -16.0
+
+[node name="Layout" type="VBoxContainer" parent="Frame" unique_id=1997155137]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="Header" type="HBoxContainer" parent="Frame/Layout" unique_id=2019005091]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="Icon" type="TextureRect" parent="Frame/Layout/Header" unique_id=599665212]
+texture_filter = 1
+custom_minimum_size = Vector2(36, 36)
+layout_mode = 2
+texture = ExtResource("3_ltm40")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Title" type="Label" parent="Frame/Layout/Header" unique_id=1282025148]
+layout_mode = 2
+theme_override_font_sizes/font_size = 30
+theme_override_colors/font_color = Color(1, 0.7058824, 0.23137255, 1)
+text = "FLAMETHROWER STATUS"
+
+[node name="Summary" type="Label" parent="Frame/Layout/Header" unique_id=1086214401]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 20
+theme_override_colors/font_color = Color(0.65882355, 0.5921569, 0.4862745, 1)
+text = "PEAK DPS 0  ·  1 TANK"
+clip_text = true
+
+[node name="CloseButton" type="Button" parent="Frame/Layout/Header" unique_id=560731281]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(190, 40)
+layout_mode = 2
+text = "CLOSE  [TAB]"
+
+[node name="Columns" type="HBoxContainer" parent="Frame/Layout" unique_id=1627646230]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_constants/separation = 16
+
+[node name="PartsColumn" type="VBoxContainer" parent="Frame/Layout/Columns" unique_id=1210870917]
+custom_minimum_size = Vector2(370, 0)
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="PartsTitle" type="Label" parent="Frame/Layout/Columns/PartsColumn" unique_id=2107679770]
+layout_mode = 2
+theme_override_font_sizes/font_size = 20
+theme_override_colors/font_color = Color(1, 0.7058824, 0.23137255, 1)
+text = "THE RIG"
+
+[node name="RigFrame" type="Panel" parent="Frame/Layout/Columns/PartsColumn" unique_id=1267912682]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(370, 190)
+clip_contents = true
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxTexture_wf4s1")
+
+[node name="RigHolder" type="Node2D" parent="Frame/Layout/Columns/PartsColumn/RigFrame" unique_id=1409491798]
+unique_name_in_owner = true
+position = Vector2(160, 178)
+
+[node name="PartsScroll" type="ScrollContainer" parent="Frame/Layout/Columns/PartsColumn" unique_id=1957020237]
+layout_mode = 2
+size_flags_vertical = 3
+horizontal_scroll_mode = 0
+
+[node name="PartList" type="VBoxContainer" parent="Frame/Layout/Columns/PartsColumn/PartsScroll" unique_id=1469074621]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 6
+
+[node name="StatsColumn" type="VBoxContainer" parent="Frame/Layout/Columns" unique_id=428940983]
+custom_minimum_size = Vector2(430, 0)
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="CoreTitle" type="Label" parent="Frame/Layout/Columns/StatsColumn" unique_id=1390029426]
+layout_mode = 2
+theme_override_font_sizes/font_size = 20
+theme_override_colors/font_color = Color(1, 0.7058824, 0.23137255, 1)
+text = "CORE STATS"
+
+[node name="CoreGrid" type="GridContainer" parent="Frame/Layout/Columns/StatsColumn" unique_id=1269950592]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/h_separation = 12
+theme_override_constants/v_separation = 6
+columns = 2
+
+[node name="TanksTitle" type="Label" parent="Frame/Layout/Columns/StatsColumn" unique_id=1013914663]
+layout_mode = 2
+theme_override_font_sizes/font_size = 20
+theme_override_colors/font_color = Color(1, 0.7058824, 0.23137255, 1)
+text = "TANKS"
+
+[node name="TankScroll" type="ScrollContainer" parent="Frame/Layout/Columns/StatsColumn" unique_id=2121583142]
+layout_mode = 2
+size_flags_vertical = 3
+horizontal_scroll_mode = 0
+
+[node name="TankList" type="VBoxContainer" parent="Frame/Layout/Columns/StatsColumn/TankScroll" unique_id=454774530]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 12
+
+[node name="EffectsColumn" type="VBoxContainer" parent="Frame/Layout/Columns" unique_id=915437235]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 8
+
+[node name="EffectsTitle" type="Label" parent="Frame/Layout/Columns/EffectsColumn" unique_id=54295027]
+layout_mode = 2
+theme_override_font_sizes/font_size = 20
+theme_override_colors/font_color = Color(1, 0.7058824, 0.23137255, 1)
+text = "EFFECTS & SETS"
+
+[node name="EffectScroll" type="ScrollContainer" parent="Frame/Layout/Columns/EffectsColumn" unique_id=1245777766]
+layout_mode = 2
+size_flags_vertical = 3
+horizontal_scroll_mode = 0
+
+[node name="EffectText" type="RichTextLabel" parent="Frame/Layout/Columns/EffectsColumn/EffectScroll" unique_id=1424256974]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+bbcode_enabled = true
+fit_content = true
+scroll_active = false
+
+[node name="ArmorTitle" type="Label" parent="Frame/Layout/Columns/EffectsColumn" unique_id=2003877111]
+layout_mode = 2
+theme_override_font_sizes/font_size = 20
+theme_override_colors/font_color = Color(1, 0.7058824, 0.23137255, 1)
+text = "ARMOR"
+
+[node name="ArmorText" type="RichTextLabel" parent="Frame/Layout/Columns/EffectsColumn" unique_id=513384982]
+unique_name_in_owner = true
+layout_mode = 2
+bbcode_enabled = true
+fit_content = true
+scroll_active = false

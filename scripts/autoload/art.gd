@@ -156,6 +156,17 @@ func font() -> Font:
 		_font = f
 	if _font == null:
 		_font = ThemeDB.fallback_font
+	# fallback fonts fill in glyphs the main font lacks (the ◆ Energy Sprinkles mark)
+	var fb_path: String = Manifest.FONTS.get("fallback", "")
+	if fb_path != "" and ResourceLoader.exists(fb_path) and _font is FontFile:
+		var fb = load(fb_path)
+		if fb is FontFile and not _font.fallbacks.has(fb):
+			fb.antialiasing = TextServer.FONT_ANTIALIASING_NONE
+			fb.hinting = TextServer.HINTING_NONE
+			fb.subpixel_positioning = TextServer.SUBPIXEL_POSITIONING_DISABLED
+			var list: Array[Font] = _font.fallbacks.duplicate()
+			list.append(fb)
+			_font.fallbacks = list
 	return _font
 
 
