@@ -183,6 +183,7 @@ func _refresh_spots() -> void:
 				l.text = "SHOGGOTH HATCH\n%d RAW CUTS" % GameState.raw_count()
 				if GameState.raw_count() > 0:
 					l.add_theme_color_override("font_color", UITheme.ACCENT)
+		UITheme.fit_filter(icon, icon.size)
 
 
 func _same(a: Dictionary, b: Dictionary) -> bool:

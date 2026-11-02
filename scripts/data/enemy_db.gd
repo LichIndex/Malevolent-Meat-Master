@@ -56,6 +56,24 @@ static func pick(threat: float, rng: RandomNumberGenerator, lean: Dictionary = {
 	return "shambler"
 
 
+## The type's base art plus every cosmetic variant in the art manifest
+## ("<art>_<variant>", e.g. enemy_shambler_hookjaw). Add a variant by adding
+## a manifest entry; no code change needed.
+static func art_choices(id: String) -> Array:
+	var base: String = TYPES[id]["art"]
+	var out := [base]
+	var sprites: Dictionary = preload("res://data/art_manifest.gd").SPRITES
+	for sid in sprites:
+		if String(sid).begins_with(base + "_"):
+			out.append(sid)
+	return out
+
+
+static func pick_art(id: String, rng: RandomNumberGenerator) -> String:
+	var choices := art_choices(id)
+	return choices[rng.randi_range(0, choices.size() - 1)]
+
+
 static func material_of(id: String) -> Array:
 	var t: Dictionary = TYPES[id]
 	var out := []

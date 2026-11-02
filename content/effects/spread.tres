@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="EffectDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/content/effect_def.gd" id="1_swvpc"]
+
+[resource]
+script = ExtResource("1_swvpc")
+id = "spread"
+label = "Spreading"
+kind = "behavior"
+min_quality = 3
+description = "Burns jump to 2 nearby mutants when a burning mutant dies"
+spread_targets = 2

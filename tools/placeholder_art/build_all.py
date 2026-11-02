@@ -108,7 +108,12 @@ def main():
     os.makedirs(os.path.join(ROOT, "assets", "fonts"), exist_ok=True)
     font.build(os.path.join(ROOT, "assets", "fonts", "gristle.ttf"))
     sfx.build(os.path.join(ROOT, "assets", "audio"))
-    print("assets written to", SPR)
+    # The placeholders are drawn low-res; the game expects HD canvases (see
+    # "size" in data/art_manifest.gd), so blow them up with nearest-neighbour.
+    sys.path.insert(0, os.path.join(ROOT, "tools", "art_pipeline"))
+    import manifest as art_manifest
+    n = art_manifest.upscale_to_manifest(verbose=False)
+    print("assets written to", SPR, "(%d upscaled to HD canvas sizes)" % n)
 
 
 if __name__ == "__main__":

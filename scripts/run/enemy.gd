@@ -41,10 +41,10 @@ var _bar_w := 60.0
 var _t := 0.0
 
 
-func setup(id: String, growth: Dictionary, threat: float, speed_mult: float, is_elite: bool) -> void:
+func setup(id: String, growth: Dictionary, threat: float, speed_mult: float, is_elite: bool, art := "") -> void:
 	type_id = id
 	data = EnemyDB.TYPES[id]
-	art_id = data["art"]
+	art_id = art if art != "" else String(data["art"])   # cosmetic variant; stats come from the type
 	cut = data["cut"]
 	elite = is_elite
 	for p in POOLS:
@@ -60,6 +60,8 @@ func setup(id: String, growth: Dictionary, threat: float, speed_mult: float, is_
 
 
 func _ready() -> void:
+	if RunController.sim:            # balance lab: numbers only, no sprites
+		return
 	var add := CanvasItemMaterial.new()
 	add.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
 	if elite:
@@ -123,7 +125,8 @@ func advance(delta: float, clock: float, hellmouth: bool) -> bool:
 		frozen += delta
 	if stun > 0.0:
 		stun -= delta
-		_update_visuals(delta)
+		if _sprite:
+			_update_visuals(delta)
 		return false
 	var to := target - position
 	var d := to.length()
@@ -134,7 +137,8 @@ func advance(delta: float, clock: float, hellmouth: bool) -> bool:
 	_wobble_phase += delta * 2.0
 	step.y += sin(_wobble_phase) * spd * 0.15 * delta * clampf(d / 300.0, 0.0, 1.0)
 	position += step
-	_update_visuals(delta)
+	if _sprite:
+		_update_visuals(delta)
 	return false
 
 
@@ -163,7 +167,8 @@ func apply_burn(raw: float, mults: Dictionary) -> bool:
 			remaining = 0.0
 	_flash = 0.08
 	num_acc += dealt_total
-	queue_redraw()
+	if _sprite:
+		queue_redraw()
 	return had_shield and pools["shield"] <= 0.0
 
 
@@ -178,6 +183,9 @@ func is_dead() -> bool:
 func die() -> void:
 	dead = true
 	burns.clear()
+	if _sprite == null:
+		queue_free()
+		return
 	_flames.visible = false
 	_sprite.pause()
 	queue_redraw()
@@ -225,7 +233,7 @@ func _update_visuals(delta: float) -> void:
 
 
 func _draw() -> void:
-	if dead:
+	if dead or _sprite == null:
 		return
 	var y := -height - 8.0
 	var x := -_bar_w * 0.5

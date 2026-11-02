@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="EffectDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/content/effect_def.gd" id="1_wccvk"]
+
+[resource]
+script = ExtResource("1_wccvk")
+id = "boggy"
+label = "Boggy"
+roll_min = 0.2
+roll_max = 0.45
+fuel = "fuel_napalm"
+text_format = "Napalm: +%d%% burn duration"

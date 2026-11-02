@@ -6,6 +6,13 @@ extends Node2D
 
 enum State { RUNNING, EXTRACTING, EXTRACTED, DEAD }
 
+## Balance lab switches (dev/balance_lab.tscn). With `sim` on, everything that is
+## only for eyes and ears is skipped (particles, numbers, banners, sounds,
+## decals, shake, the result screen) and the run is seeded, so a headless
+## bot can play many runs quickly and repeatably. Combat rules are unchanged.
+static var sim := false
+static var sim_seed := 0
+
 @onready var background: Sprite2D = $Background
 @onready var decals: Node2D = $Decals
 @onready var world: Node2D = $World
@@ -48,7 +55,11 @@ var _add_mat: CanvasItemMaterial
 
 
 func _ready() -> void:
-	rng.randomize()
+	if sim:
+		rng.seed = sim_seed
+		seed(sim_seed)               # enemy speed jitter uses the global generator
+	else:
+		rng.randomize()
 	lo = GameState.compute_loadout()
 	dest_id = GameState.destination
 	dest = WorldDB.DESTINATIONS[dest_id]
@@ -75,18 +86,24 @@ func _ready() -> void:
 	player.setup(lo)
 	world.add_child(player)
 	player.thrower.units_fired.connect(_on_units_fired)
-	player.thrower.ran_dry.connect(func(): hud.banner("OUT OF FUEL!", UITheme.BAD, 0.8))
-	player.thrower.swapped.connect(func(i): hud.banner(String(lo["tanks"][i]["name"]).to_upper(), lo["tanks"][i]["color"], 0.6))
+	player.thrower.ran_dry.connect(func(): _banner("OUT OF FUEL!", UITheme.BAD, 0.8))
+	player.thrower.swapped.connect(func(i): _banner(String(lo["tanks"][i]["name"]).to_upper(), lo["tanks"][i]["color"], 0.6))
 	player.died.connect(_on_player_died)
 	player.damaged.connect(_on_player_damaged)
 	player.heat_damaged.connect(_on_heat_damaged)
 
+	if sim:
+		hud.visible = false
+		hud.process_mode = Node.PROCESS_MODE_DISABLED
+		numbers.process_mode = Node.PROCESS_MODE_DISABLED
+		return
 	hud.setup(self)
-	hud.banner(String(dest["name"]).to_upper(), UITheme.ACCENT, 1.6)
+	_banner(String(dest["name"]).to_upper(), UITheme.ACCENT, 1.6)
 
 
 func _process(delta: float) -> void:
-	_update_shake(delta)
+	if not sim:
+		_update_shake(delta)
 	match state:
 		State.RUNNING, State.EXTRACTING:
 			_combat(delta)
@@ -104,6 +121,21 @@ func cook_frac() -> float:
 	return clampf(elapsed / Balance.COOK_TIME, 0.0, 1.0)
 
 
+func _banner(text: String, color: Color, duration: float) -> void:
+	if not sim:
+		hud.banner(text, color, duration)
+
+
+func _sfx(id: String, volume_db := 0.0, pitch_jitter := 0.08, min_gap := 0.03) -> void:
+	if not sim:
+		Sfx.play(id, volume_db, pitch_jitter, min_gap)
+
+
+func _num(pos: Vector2, text: String, color: Color, size := 20, life := 0.8, rise := 40.0) -> void:
+	if not sim:
+		numbers.add(pos, text, color, size, life, rise)
+
+
 func raw_count() -> int:
 	var n := 0
 	for k in raw:
@@ -118,12 +150,12 @@ func _combat(delta: float) -> void:
 	threat = elapsed / Balance.THREAT_INTERVAL
 	if int(threat) > threat_level:
 		threat_level = int(threat)
-		hud.banner("THREAT LEVEL %d" % threat_level, UITheme.HOT, 1.4)
-		Sfx.play("threat_up", -2.0, 0.0)
+		_banner("THREAT LEVEL %d" % threat_level, UITheme.HOT, 1.4)
+		_sfx("threat_up", -2.0, 0.0)
 		if not bp_info.is_empty() and blueprint == "" and threat_level >= int(bp_info["threat"]):
 			blueprint = bp_info["fuel"]
-			hud.banner("STILL BLUEPRINT: " + String(FuelDB.FUELS[blueprint]["name"]).to_upper(), UITheme.GOOD, 2.5)
-			Sfx.play("crate", 0.0, 0.0)
+			_banner("STILL BLUEPRINT: " + String(FuelDB.FUELS[blueprint]["name"]).to_upper(), UITheme.GOOD, 2.5)
+			_sfx("crate", 0.0, 0.0)
 
 	_spawn_timer -= delta
 	if _spawn_timer <= 0.0:
@@ -164,7 +196,8 @@ func _spawn_wave() -> void:
 	var base_y := rng.randf_range(Balance.ARENA_TOP, Balance.ARENA_BOTTOM)
 	for i in count:
 		var e := Enemy.new()
-		e.setup(EnemyDB.pick(threat, rng, dest["roster"]), growth, threat, speed_mult, rng.randf() < elite_chance)
+		var type_id := EnemyDB.pick(threat, rng, dest["roster"])
+		e.setup(type_id, growth, threat, speed_mult, rng.randf() < elite_chance, EnemyDB.pick_art(type_id, rng))
 		var y := clampf(base_y + rng.randf_range(-50, 50), Balance.ARENA_TOP, Balance.ARENA_BOTTOM)
 		e.position = Vector2(Balance.SPAWN_X + rng.randf_range(0, 40) + i * 28.0, y)
 		e.target = Balance.ENEMY_TARGET + Vector2(e.radius * 0.6 + rng.randf_range(0, 20), rng.randf_range(-36, 36))
@@ -221,19 +254,19 @@ func _dot_tick(t: float) -> void:
 				if e.apply_burn(raw_dmg, mults) and beh.has("stun_on_shield_break"):
 					e.stun = float(beh["stun_on_shield_break"])
 			if beh.has("chill"):
-				slow = maxf(slow, 0.2 if beh["chill"] is bool else float(beh["chill"]))
+				slow = maxf(slow, float(beh["chill"]))
 			if beh.has("shatter"):
 				shatter = maxf(shatter, float(beh["shatter"]))
 		e.slow = slow
 		if shatter > 0.0 and e.health_frac() < shatter and e.pools["health"] > 0.0:
 			e.pools["health"] = 0.0
-			numbers.add(e.position + e.hit_offset, "SHATTER", Color("9fe8ff"), 20, 0.7)
+			_num(e.position + e.hit_offset, "SHATTER", Color("9fe8ff"), 20, 0.7)
 		e.num_timer += Balance.TICK_INTERVAL
 		if e.num_timer >= 0.5:
 			e.num_timer = 0.0
 			if e.num_acc >= 0.5:
 				var col: Color = Enemy.POOL_COLORS[e.num_pool].lightened(0.2)
-				numbers.add(e.position + e.hit_offset + Vector2(0, -10), str(int(round(e.num_acc))), col, 20, 0.7)
+				_num(e.position + e.hit_offset + Vector2(0, -10), str(int(round(e.num_acc))), col, 20, 0.7)
 			e.num_acc = 0.0
 		if e.is_dead():
 			dying.append(e)
@@ -251,9 +284,10 @@ func _kill(e: Enemy) -> void:
 		if e.burns[key].stack_count > 0:
 			counts[key] = e.burns[key].stack_count
 	_death_behaviors(e, counts, center)
-	_death_fx(e.position, center, e.height)
+	if not sim:
+		_death_fx(e.position, center, e.height)
 	e.die()
-	Sfx.play("enemy_die", -8.0, 0.2, 0.05)
+	_sfx("enemy_die", -8.0, 0.2, 0.05)
 	_drop_loot(e, center)
 
 
@@ -263,16 +297,15 @@ func _death_behaviors(e: Enemy, counts: Dictionary, center: Vector2) -> void:
 	for key in counts:
 		var prof: Dictionary = tanks[key]
 		var beh: Dictionary = prof["behaviors"]
-		if beh.get("spread", false) and not spread_done:
-			effects.spread(e, counts, 0.5, 2, 160.0)
+		# mechanics come from content (EffectMechanics); see CONTENT_GUIDE.md
+		if int(beh.get("spread_targets", 0)) > 0 and not spread_done:
+			effects.spread(e, counts, float(beh.get("spread_share", 0.5)), int(beh["spread_targets"]), 160.0)
 			spread_done = true
-		if beh.get("toxic", false):
-			effects.add_area(e.position, 70.0, key, 1, 3.0, Color("9cff4f"))
-		if beh.get("pool", false):
-			effects.add_area(e.position, 60.0, key, 2, 3.0, Color("ff5020"))
-		if beh.has("volatile"):
-			var n := 8 if beh["volatile"] is bool else int(beh["volatile"])
-			effects.explode(center, 110.0 if n >= 12 else 80.0, key, n, prof["color"])
+		if int(beh.get("cloud_stacks", 0)) > 0:
+			effects.add_area(e.position, float(beh.get("cloud_radius", 70.0)), key, int(beh["cloud_stacks"]),
+				float(beh.get("cloud_seconds", 3.0)), prof["color"])
+		if int(beh.get("explode_stacks", 0)) > 0:
+			effects.explode(center, float(beh.get("explode_radius", 80.0)), key, int(beh["explode_stacks"]), prof["color"])
 
 
 func _drop_loot(e: Enemy, center: Vector2) -> void:
@@ -294,13 +327,13 @@ func _drop_loot(e: Enemy, center: Vector2) -> void:
 		if e.elite or rng.randf() < chance:
 			var amount := (1.0 + floorf(threat_level / 6.0)) * (3.0 if e.elite else 1.0)
 			mats[m] += amount
-			numbers.add(center + Vector2(rng.randf_range(-20, 20), 10), "+%d %s" % [int(amount), m.to_upper()],
+			_num(center + Vector2(rng.randf_range(-20, 20), 10), "+%d %s" % [int(amount), m.to_upper()],
 				Color(WorldDB.MATERIALS[m]["color"]), 20, 0.9, 25.0)
 	# ingredients
 	if rng.randf() < Balance.INGREDIENT_DROP_CHANCE * (2.0 if e.elite else 1.0):
 		var ing := _pick_weighted(dest["ingredients"])
 		ings[ing] = int(ings.get(ing, 0)) + 1
-		numbers.add(center + Vector2(0, 26), "+1 " + String(WorldDB.INGREDIENTS[ing]["name"]).to_upper(),
+		_num(center + Vector2(0, 26), "+1 " + String(WorldDB.INGREDIENTS[ing]["name"]).to_upper(),
 			Color(WorldDB.INGREDIENTS[ing]["color"]), 20, 1.0, 25.0)
 	# salvage + set pieces
 	var it := {}
@@ -318,9 +351,9 @@ func _drop_loot(e: Enemy, center: Vector2) -> void:
 		salvage.append(it)
 		_fly_pickup("pickup_crate", 0, center)
 		var is_set := GameState.item_set(it) != ""
-		hud.banner(("SET PIECE: " if is_set else "SALVAGE: ") + GameState.item_name(it).to_upper(),
+		_banner(("SET PIECE: " if is_set else "SALVAGE: ") + GameState.item_name(it).to_upper(),
 			SetDB.set_color(GameState.item_set(it)) if is_set else ItemDB.quality_color(it["quality"]), 1.6)
-		Sfx.play("crate", -4.0, 0.0)
+		_sfx("crate", -4.0, 0.0)
 
 
 func _pick_weighted(w: Dictionary) -> String:
@@ -337,6 +370,10 @@ func _pick_weighted(w: Dictionary) -> String:
 
 func _on_contact(e: Enemy) -> void:
 	enemies.erase(e)
+	if sim:
+		e.vanish()
+		player.take_hit(Balance.CONTACT_DAMAGE)
+		return
 	var splat := Art.make_static("fx_splat")
 	splat.position = e.position + Vector2(-10, -e.height * 0.4)
 	fx.add_child(splat)
@@ -348,16 +385,20 @@ func _on_contact(e: Enemy) -> void:
 
 
 func _on_player_damaged(soaked: bool) -> void:
+	if sim:
+		return
 	_shake = 14.0 if not soaked else 7.0
-	Sfx.play("armor_hit" if soaked else "hurt", -2.0, 0.1, 0.0)
+	_sfx("armor_hit" if soaked else "hurt", -2.0, 0.1, 0.0)
 	hud.flash_damage(soaked)
 
 
 func _on_heat_damaged(soaked: bool) -> void:
+	if sim:
+		return
 	_shake = 8.0
-	Sfx.play("armor_hit" if soaked else "hurt", -4.0, 0.1, 0.0)
+	_sfx("armor_hit" if soaked else "hurt", -4.0, 0.1, 0.0)
 	hud.flash_damage(soaked)
-	hud.banner("OVERHEATING!", UITheme.BAD, 0.6)
+	_banner("OVERHEATING!", UITheme.BAD, 0.6)
 
 
 # ======================================================================= extraction / end
@@ -366,24 +407,31 @@ func start_extraction() -> void:
 		return
 	state = State.EXTRACTING
 	extract_timer = Balance.EXTRACTION_TIME
-	Sfx.play("extract_start", 0.0, 0.0)
-	hud.banner("FOOD TRUCK CALLED - SURVIVE!", UITheme.ACCENT, 2.0)
+	_sfx("extract_start", 0.0, 0.0)
+	_banner("FOOD TRUCK CALLED - SURVIVE!", UITheme.ACCENT, 2.0)
 
 
 func _spawn_wagon() -> void:
+	if sim:
+		_wagon = AnimatedSprite2D.new()   # marker only; never drawn
+		fx.add_child(_wagon)
+		return
 	_wagon = Art.make_sprite("food_truck", "drive")
 	_wagon.position = Vector2(-320, Balance.PLAYER_POS.y + 70)
 	_wagon.z_index = 3
 	fx.add_child(_wagon)
 	var tw := create_tween()
 	tw.tween_property(_wagon, "position:x", Balance.PLAYER_POS.x - 10.0, 2.8).set_trans(Tween.TRANS_QUART).set_ease(Tween.EASE_OUT)
-	Sfx.play("extract_success", -4.0, 0.0)
+	_sfx("extract_success", -4.0, 0.0)
 
 
 func _extraction_complete() -> void:
 	state = State.EXTRACTED
 	player.thrower.stop()
-	hud.banner("EXTRACTED!", UITheme.GOOD, 2.0)
+	if sim:
+		_finish(true)
+		return
+	_banner("EXTRACTED!", UITheme.GOOD, 2.0)
 	var tw := create_tween()
 	tw.tween_property(player, "modulate:a", 0.0, 0.35)
 	if _wagon:
@@ -396,9 +444,12 @@ func _on_player_died() -> void:
 	if state == State.EXTRACTED or state == State.DEAD:
 		return
 	state = State.DEAD
+	if sim:
+		_finish(false)
+		return
 	_shake = 22.0
-	Sfx.play("death", 0.0, 0.0)
-	hud.banner("ROASTED", UITheme.BAD, 2.5)
+	_sfx("death", 0.0, 0.0)
+	_banner("ROASTED", UITheme.BAD, 2.5)
 	get_tree().create_timer(1.8).timeout.connect(func(): _finish(false))
 
 
@@ -414,7 +465,8 @@ func _finish(extracted: bool) -> void:
 	if _finished:
 		return
 	_finished = true
-	Sfx.set_flame(false)
+	if not sim:
+		Sfx.set_flame(false)
 	var result := {
 		"extracted": extracted, "time": elapsed, "threat": threat_level, "kills": kills, "dest": dest_id,
 		"raw": raw.duplicate(true), "raw_count": raw_count(), "mats": mats.duplicate(), "ingredients": ings.duplicate(),
@@ -422,7 +474,8 @@ func _finish(extracted: bool) -> void:
 		"blueprint": blueprint, "cook_frac": cook_frac(), "smoker_total": smoker_total,
 	}
 	GameState.bank_run(result)
-	hud.show_result(GameState.last_run)
+	if not sim:
+		hud.show_result(GameState.last_run)
 
 
 func return_to_hub() -> void:
@@ -486,6 +539,8 @@ func _death_fx(feet: Vector2, center: Vector2, h: float) -> void:
 
 
 func _fly_pickup(art_id: String, frame: int, from: Vector2) -> void:
+	if sim:
+		return
 	var s := Art.make_static(art_id, frame)
 	s.position = from
 	s.z_index = 25
@@ -502,7 +557,7 @@ func _fly_pickup(art_id: String, frame: int, from: Vector2) -> void:
 func _pickup_arrived(s: Node) -> void:
 	s.queue_free()
 	hud.pulse_loot()
-	Sfx.play("meat_sold", -14.0, 0.1, 0.06)
+	_sfx("meat_sold", -14.0, 0.1, 0.06)
 
 
 func _update_shake(delta: float) -> void:

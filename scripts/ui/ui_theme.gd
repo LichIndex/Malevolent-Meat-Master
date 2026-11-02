@@ -157,8 +157,18 @@ static func icon_rect(art_id: String, px := 32, frame := 0) -> TextureRect:
 	r.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	r.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	r.custom_minimum_size = Vector2(px, px)
-	r.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	fit_filter(r, Vector2(px, px))
 	return r
+
+
+## Pixel art stays crisp when it is enlarged (nearest) and smooth when it is
+## shrunk to fit a smaller slot (linear), so HD art never drops whole pixels.
+static func fit_filter(r: TextureRect, target: Vector2) -> void:
+	var t := r.texture
+	if t == null:
+		return
+	var shrink := t.get_width() > target.x + 0.5 or t.get_height() > target.y + 0.5
+	r.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR if shrink else CanvasItem.TEXTURE_FILTER_NEAREST
 
 
 static func button(text: String, art_icon := "") -> Button:

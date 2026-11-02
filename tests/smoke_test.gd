@@ -18,9 +18,13 @@ func _ready() -> void:
 	GameState.save_path = "user://test_save.json"
 	GameState.new_game()
 	args = OS.get_cmdline_user_args()
+	var beh := "spread"
+	for a in args:
+		if a.begins_with("beh="):
+			beh = a.substr(4)
 	if "strong" in args:
 		for b in ["line_firehose", "nozzle_fan", "chassis_twin", "pump_turbo", "igniter_arc", "filter_centrifuge", "shroud_cryo"]:
-			var it := GameState.make_item(b, 4, [{"id": "sticky", "value": 0.3}], "spread")
+			var it := GameState.make_item(b, 4, [{"id": "sticky", "value": 0.3}], beh)
 			GameState.stash.append(it)
 			GameState.equip(it["uid"])
 		GameState.plots[1]["fuel"] = "fuel_thermite"
@@ -29,6 +33,19 @@ func _ready() -> void:
 		GameState.plots[0]["tank_level"] = 4
 		GameState.set_tank_fuel(1, "fuel_thermite")
 		GameState.armor_id = "armor_fridge"
+	for a in args:
+		if a.begins_with("set="):        # wear every piece of a set, e.g. set=grease
+			var sid := a.substr(4)
+			for pid in SetDB.SETS[sid]["pieces"]:
+				var sp := GameState.make_item(pid, 4, [])
+				GameState.stash.append(sp)
+				GameState.equip(sp["uid"])
+			var sf: String = SetDB.SETS[sid]["fuel"]
+			if sf != "" and not GameState.fuel_built(sf):
+				GameState.plots[1]["fuel"] = sf
+				GameState.plots[1]["level"] = 4
+			if sf != "":
+				GameState.set_tank_fuel(0, sf)
 	if "noextract" in args:
 		extract_at = 99999.0
 	for a in args:
@@ -46,6 +63,8 @@ func _ready() -> void:
 	var lo := GameState.compute_loadout()
 	print("loadout flow=%.1f tanks=%d cone=%d range=%d heat_cap=%d peak_dps=%d smoker=%d" % [
 		lo["flow"], lo["tanks"].size(), int(lo["cone"]), int(lo["range"]), int(lo["heat_cap"]), int(lo["peak_dps"]), GameState.smoker_count()])
+	for prof in lo["tanks"]:
+		print("  tank %s: %s" % [prof["name"], EffectMechanics.describe(prof["behaviors"])])
 	run = load("res://scenes/run.tscn").instantiate()
 	add_child(run)
 

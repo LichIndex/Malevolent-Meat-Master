@@ -1,0 +1,253 @@
+extends Node
+## Balance lab runner. Plays many seeded, visuals-off runs back to back with
+## LabBot at the controls and writes one CSV row per run. It never touches
+## the real save (each process uses its own user://lab_save_<pid>.json).
+##
+##   godot --headless --path . --fixed-fps 60 res://dev/balance_lab.tscn -- jobs=/abs/jobs.json out=/abs/results.csv
+##   godot --headless --path . res://dev/balance_lab.tscn -- dump=/abs/content.json
+##
+## Jobs are made by tools/balance/lab.py (see BALANCE_LAB.md). One job:
+##   {"id": "...", "seed": 7, "dest": "outskirts", "dial": 0, "cap": 900, "extract_at": 0,
+##    "parts": {"line": ["line_firehose", 3, [["sticky", 0.2]], "toxic"], ...},   # base, quality, affixes, behavior
+##    "tanks": [["fuel_lard", ["tankmod_barrel", 2, []]], ["fuel_ion", null]],
+##    "stills": {"fuel_lard": [6, 5, [["drip_feeder", 3], null, ["potency_mixer", 2], null]]},
+##    "armor": "armor_tire"}
+## A row is appended as soon as its run ends, and ids already in the CSV are
+## skipped, so an interrupted batch picks up where it stopped.
+##
+## "overrides" tries a content change without editing any file (the tuning loop):
+##   {"behaviors": {"volatile": {"explode_stacks": 5}},
+##    "affixes": {"recycling": {"min": 0.4, "max": 1.0}},
+##    "sets": {"grease": {"4": {"mechanics": {"explode_stacks": 8}, "stats": {"potency_pct": 0.1}}}},
+##    "parts": {"nozzle_blower": {"range": 380.0}}, "fuels": {"fuel_hooch": {"dmg": 1.4}}}
+## Values merge into the loaded content for that job only.
+
+const COLUMNS := ["id", "seed", "dest", "dial", "end", "time", "threat", "kills", "raw", "scrap", "bits", "chem",
+	"salvage", "uptime", "dry", "cooling", "swaps", "peak_enemies", "flow", "cone", "range", "peak_dps",
+	"fuels", "sets", "behaviors", "wall_ms"]
+
+var jobs: Array = []
+var job_i := -1
+var job: Dictionary = {}
+var run: RunController
+var bot: LabBot
+var out: FileAccess
+var done_ids := {}
+var _wall := 0
+var _started := 0
+var _ran := 0
+var _orig := {}                      # pristine copies of the content tables overrides may touch
+
+
+func _ready() -> void:
+	var args := {}
+	for a in OS.get_cmdline_user_args():
+		var kv := a.split("=", true, 1)
+		args[kv[0]] = kv[1] if kv.size() > 1 else ""
+	GameState.save_path = "user://lab_save_%d.json" % OS.get_process_id()
+	if args.has("dump"):
+		_dump(args["dump"])
+		get_tree().quit()
+		return
+	RunController.sim = true
+	_orig = {"behaviors": ItemDB.BEHAVIORS.duplicate(true), "affixes": ItemDB.AFFIXES.duplicate(true),
+		"sets": SetDB.SETS.duplicate(true), "parts": ItemDB.PARTS.duplicate(true), "fuels": FuelDB.FUELS.duplicate(true),
+		"pieces": SetDB.PIECES.duplicate(true)}
+	var f := FileAccess.open(args.get("jobs", ""), FileAccess.READ)
+	if f == null:
+		push_error("balance_lab: cannot read jobs file " + args.get("jobs", ""))
+		get_tree().quit(1)
+		return
+	jobs = JSON.parse_string(f.get_as_text())
+	var out_path: String = args.get("out", "user://lab_results.csv")
+	if FileAccess.file_exists(out_path):
+		var prev := FileAccess.open(out_path, FileAccess.READ)
+		prev.get_line()
+		while not prev.eof_reached():
+			var line := prev.get_line()
+			if line != "":
+				done_ids[line.split(",")[0]] = true
+		prev.close()
+		out = FileAccess.open(out_path, FileAccess.READ_WRITE)
+		out.seek_end()
+	else:
+		out = FileAccess.open(out_path, FileAccess.WRITE)
+		out.store_line(",".join(PackedStringArray(COLUMNS)))
+	_started = Time.get_ticks_msec()
+	print("balance_lab: %d jobs, %d already done" % [jobs.size(), done_ids.size()])
+	_next_job()
+
+
+func _next_job() -> void:
+	job_i += 1
+	while job_i < jobs.size() and done_ids.has(String(jobs[job_i]["id"])):
+		job_i += 1
+	if job_i >= jobs.size():
+		out.close()
+		print("balance_lab: finished %d runs in %.1f s" % [_ran, (Time.get_ticks_msec() - _started) / 1000.0])
+		get_tree().quit()
+		return
+	job = jobs[job_i]
+	_apply_overrides(job.get("overrides", {}))
+	_setup_state(job)
+	RunController.sim_seed = int(job.get("seed", 1))
+	run = load("res://scenes/run.tscn").instantiate()
+	add_child(run)
+	bot = LabBot.new(run, job.get("bot", {}))
+	_wall = Time.get_ticks_msec()
+
+
+func _process(delta: float) -> void:
+	if run == null:
+		return
+	if not run._finished:
+		bot.step(delta)
+		var cap := float(job.get("cap", 900.0))
+		var ex := float(job.get("extract_at", 0.0))
+		if ex > 0.0 and run.state == RunController.State.RUNNING and run.elapsed >= ex:
+			run.start_extraction()
+		if run.elapsed >= cap and run.state <= RunController.State.EXTRACTING:
+			run.abandon()
+			_record("cap")
+		return
+	_record("extracted" if run.state == RunController.State.EXTRACTED else "dead")
+
+
+func _record(end: String) -> void:
+	if run == null:
+		return
+	var s := bot.summary()
+	var sets := []
+	for sid in run.lo["set_counts"]:
+		sets.append("%s:%d" % [sid, int(run.lo["set_counts"][sid])])
+	var fuels := []
+	for prof in run.lo["tanks"]:
+		fuels.append(String(prof["fuel"]).trim_prefix("fuel_"))
+	var row := [job["id"], job.get("seed", 1), run.dest_id, run.dial, end, "%.2f" % run.elapsed, "%.3f" % run.threat,
+		run.kills, run.raw_count(), int(run.mats["scrap"]), int(run.mats["bits"]), int(run.mats["chem"]), run.salvage.size(),
+		"%.3f" % s["uptime"], "%.3f" % s["dry"], "%.3f" % s["cooling"], s["swaps"], s["peak_enemies"],
+		"%.2f" % float(run.lo["flow"]), int(run.lo["cone"]), int(run.lo["range"]), int(run.lo["peak_dps"]),
+		"|".join(PackedStringArray(fuels)), "|".join(PackedStringArray(sets)),
+		"|".join(PackedStringArray(run.lo["behavior_ids"])), Time.get_ticks_msec() - _wall]
+	out.store_line(",".join(PackedStringArray(row.map(func(v): return str(v)))))
+	out.flush()
+	_ran += 1
+	print("[%d/%d] %s %s t=%.0f threat=%.2f wall=%.1fs" % [job_i + 1, jobs.size(), job["id"], end, run.elapsed, run.threat,
+		(Time.get_ticks_msec() - _wall) / 1000.0])
+	var old := run
+	run = null
+	old.queue_free()
+	_next_job.call_deferred()
+
+
+# ======================================================================= state from a job
+func _item(spec: Array) -> Dictionary:
+	var affixes := []
+	for a in spec[2] if spec.size() > 2 and spec[2] != null else []:
+		affixes.append({"id": String(a[0]), "value": float(a[1])})
+	var beh: String = spec[3] if spec.size() > 3 and spec[3] != null else ""
+	var it := GameState.make_item(String(spec[0]), int(spec[1]), affixes, beh)
+	GameState.stash.append(it)
+	return it
+
+
+func _setup_state(j: Dictionary) -> void:
+	GameState._reset_state()
+	GameState.stash = []
+	GameState.equipped = {}
+	var parts: Dictionary = j.get("parts", {})
+	for slot in ItemDB.SLOTS:
+		var spec: Array = parts.get(slot, [])
+		if spec.is_empty():
+			for b in ItemDB.STARTER_PARTS:
+				if ItemDB.part_def(b)["slot"] == slot:
+					spec = [b, 1, []]
+		var it := _item(spec)
+		GameState.equipped[slot] = it["uid"]
+	# stills: lard stays on plot 0, the rest fill the next plots
+	var stills: Dictionary = j.get("stills", {})
+	var fuels_needed := []
+	for t in j.get("tanks", [["fuel_lard", null]]):
+		fuels_needed.append(String(t[0]))
+	for fid in stills:
+		if not fuels_needed.has(fid):
+			fuels_needed.append(fid)
+	var next_plot := 1
+	for fid in fuels_needed:
+		var pi := 0
+		if fid != "fuel_lard":
+			pi = next_plot
+			next_plot += 1
+		var p: Dictionary = GameState.plots[pi]
+		p["open"] = true
+		p["fuel"] = fid
+		var spec: Array = stills.get(fid, [1, 0, []])
+		p["level"] = int(spec[0])
+		p["tank_level"] = int(spec[1])
+		var att := [null, null, null, null]
+		var specs: Array = spec[2] if spec.size() > 2 else []
+		for k in mini(4, specs.size()):
+			if specs[k] != null:
+				att[k] = {"id": String(specs[k][0]), "lvl": int(specs[k][1])}
+		p["attach"] = att
+		if not GameState.still_blueprints.has(fid):
+			GameState.still_blueprints.append(fid)
+	GameState.tanks = []
+	for t in j.get("tanks", [["fuel_lard", null]]):
+		var mod := 0
+		if t.size() > 1 and t[1] != null:
+			mod = int(_item(t[1])["uid"])
+		GameState.tanks.append({"fuel": String(t[0]), "mod": mod})
+	GameState._fix_tanks()
+	GameState.armor_id = String(j.get("armor", "armor_tire"))
+	GameState.destination = String(j.get("dest", "outskirts"))
+	GameState.heat_dial = {GameState.destination: int(j.get("dial", 0))}
+	GameState.smoker = []
+
+
+func _apply_overrides(ov: Dictionary) -> void:
+	ItemDB.BEHAVIORS = _orig["behaviors"].duplicate(true)
+	ItemDB.AFFIXES = _orig["affixes"].duplicate(true)
+	SetDB.SETS = _orig["sets"].duplicate(true)
+	ItemDB.PARTS = _orig["parts"].duplicate(true)
+	FuelDB.FUELS = _orig["fuels"].duplicate(true)
+	SetDB.PIECES = _orig["pieces"].duplicate(true)
+	for pid in ov.get("parts", {}):            # a part or a set piece
+		var target: Dictionary = ItemDB.PARTS[pid] if ItemDB.PARTS.has(pid) else SetDB.PIECES[pid]
+		for k in ov["parts"][pid]:
+			target[k] = ov["parts"][pid][k]
+	for fid in ov.get("fuels", {}):
+		for k in ov["fuels"][fid]:
+			FuelDB.FUELS[fid][k] = ov["fuels"][fid][k]
+	for bid in ov.get("behaviors", {}):
+		var mech: Dictionary = ItemDB.BEHAVIORS[bid]["mechanics"]
+		for k in ov["behaviors"][bid]:
+			mech[k] = ov["behaviors"][bid][k]
+	for aid in ov.get("affixes", {}):
+		for k in ov["affixes"][aid]:
+			ItemDB.AFFIXES[aid][k] = ov["affixes"][aid][k]
+	for sid in ov.get("sets", {}):
+		for tier_s in ov["sets"][sid]:
+			var b: Dictionary = SetDB.SETS[sid]["bonus"][int(tier_s)]
+			var o: Dictionary = ov["sets"][sid][tier_s]
+			for part_k in ["stats", "mechanics", "transform"]:
+				if o.has(part_k):
+					if not b.has(part_k):
+						b[part_k] = {}
+					for k in o[part_k]:
+						b[part_k][k] = o[part_k][k]
+
+
+# ======================================================================= content dump for the job generator
+func _dump(path: String) -> void:
+	var d := {
+		"slots": ItemDB.SLOTS, "parts": ItemDB.PARTS, "set_pieces": SetDB.PIECES, "sets": SetDB.SETS,
+		"affixes": ItemDB.AFFIXES, "behaviors": ItemDB.BEHAVIORS, "qualities": ItemDB.QUALITIES,
+		"fuels": FuelDB.FUELS, "attachments": FuelDB.ATTACHMENTS, "subslot_kinds": FuelDB.SUBSLOT_KINDS,
+		"armors": ItemDB.ARMORS, "destinations": WorldDB.DESTINATIONS, "enemies": EnemyDB.TYPES,
+		"balance": {"threat_interval": Balance.THREAT_INTERVAL, "behavior_chance": Balance.BEHAVIOR_CHANCE},
+	}
+	var f := FileAccess.open(path, FileAccess.WRITE)
+	f.store_string(JSON.stringify(d, "  ", false))
+	f.close()
+	print("balance_lab: content written to ", path)

@@ -74,7 +74,11 @@ var _save_timer := 0.0
 
 
 func _ready() -> void:
+	Content.ensure_loaded()            # effects and sets must exist before the save is read
 	rng.randomize()
+	for a in OS.get_cmdline_user_args():   # balance lab and test runs: "-- save=user://x.json" keeps the real save untouched
+		if a.begins_with("save="):
+			save_path = a.substr(5)
 	if not load_game():
 		new_game()
 	advance_time()
@@ -494,21 +498,47 @@ func roll_affixes(quality: int) -> Array:
 	var qd: Dictionary = ItemDB.QUALITIES[quality]
 	var span: Array = qd["affixes"]
 	var n := rng.randi_range(span[0], span[1])
-	var ids: Array = ItemDB.AFFIXES.keys()
-	ids.shuffle()
+	var pool := {}
+	for id in ItemDB.AFFIXES:
+		var ad: Dictionary = ItemDB.AFFIXES[id]
+		if int(ad["min_quality"]) <= quality and float(ad["weight"]) > 0.0:
+			pool[id] = float(ad["weight"])
 	var out := []
-	for i in mini(n, ids.size()):
-		var ad: Dictionary = ItemDB.AFFIXES[ids[i]]
+	for i in n:
+		var id := _weighted_pick(pool)
+		if id == "":
+			break
+		pool.erase(id)                 # no duplicate affixes on one part
+		var ad: Dictionary = ItemDB.AFFIXES[id]
 		var v: float = lerpf(ad["min"], ad["max"], rng.randf()) * qd["power"]
-		out.append({"id": ids[i], "value": snappedf(v, 0.01)})
+		out.append({"id": id, "value": snappedf(v, 0.01)})
 	return out
 
 
 func roll_behavior(quality: int, bonus := 0.0) -> String:
-	if quality >= 3 and rng.randf() < Balance.BEHAVIOR_CHANCE + bonus:
-		var keys: Array = ItemDB.BEHAVIORS.keys()
-		return keys[rng.randi_range(0, keys.size() - 1)]
-	return ""
+	if rng.randf() >= Balance.BEHAVIOR_CHANCE + bonus:
+		return ""
+	var pool := {}
+	for id in ItemDB.BEHAVIORS:
+		var bd: Dictionary = ItemDB.BEHAVIORS[id]
+		if int(bd["min_quality"]) <= quality and float(bd["weight"]) > 0.0:
+			pool[id] = float(bd["weight"])
+	return _weighted_pick(pool)
+
+
+## Picks a key from {key: weight}; "" when empty.
+func _weighted_pick(weights: Dictionary) -> String:
+	var total := 0.0
+	for k in weights:
+		total += float(weights[k])
+	if total <= 0.0:
+		return ""
+	var r := rng.randf() * total
+	for k in weights:
+		r -= float(weights[k])
+		if r <= 0.0:
+			return k
+	return weights.keys()[-1]
 
 
 func roll_part(base: String, bonus_level: float = 0.0) -> Dictionary:
@@ -529,19 +559,20 @@ func random_salvage(threat: float) -> Dictionary:
 
 
 func random_set_piece(dest: String, threat: float) -> Dictionary:
-	var set_id := ""
+	# 5% a rare set, 70% one of this destination's sets, otherwise any common set
 	var r := rng.randf()
-	var sig: String = WorldDB.DESTINATIONS.get(dest, {}).get("set", "grease")
-	if r < 0.05:
-		set_id = "hellmouth"
-	elif r < 0.75:
-		set_id = sig
-	else:
-		var others := []
-		for s in SetDB.SETS:
-			if not SetDB.SETS[s].get("rare", false):
-				others.append(s)
-		set_id = others[rng.randi_range(0, others.size() - 1)]
+	var choices := []
+	if r < Balance.RARE_SET_CHANCE:
+		choices = SetDB.rare_sets()
+	elif r < Balance.RARE_SET_CHANCE + Balance.HOME_SET_CHANCE:
+		choices = SetDB.sets_at(dest)
+	if choices.is_empty():
+		choices = SetDB.common_sets()
+	if choices.is_empty():
+		choices = SetDB.SETS.keys()
+	if choices.is_empty():
+		return {}
+	var set_id: String = choices[rng.randi_range(0, choices.size() - 1)]
 	var pieces: Array = SetDB.SETS[set_id]["pieces"]
 	var base: String = pieces[rng.randi_range(0, pieces.size() - 1)]
 	var q := roll_quality(float(upgrades["workbench"]) + threat * Balance.SALVAGE_QUALITY_PER_THREAT + 2.0)
@@ -644,7 +675,7 @@ func upgrade_quality(uid: int) -> bool:
 		if extra.is_empty():
 			break
 		it["affixes"].append(extra[0])
-	if it["behavior"] == "" and it["quality"] >= 3:
+	if it["behavior"] == "":
 		it["behavior"] = roll_behavior(it["quality"])
 	_commit()
 	return true
@@ -916,7 +947,8 @@ func compute_loadout() -> Dictionary:
 	for fid in FuelDB.FUELS:
 		fm[fid] = _blank_mods()
 		fbeh[fid] = {}
-	var beh := {}
+	var beh := {}                     # mechanics every fuel gets (part behaviors, all-fuel sets)
+	var behavior_ids := []
 	var set_counts := {}
 	var parts := {}
 	for slot in ItemDB.SLOTS:
@@ -928,8 +960,10 @@ func compute_loadout() -> Dictionary:
 			var ad: Dictionary = ItemDB.AFFIXES[a["id"]]
 			var target: Dictionary = fm[ad["fuel"]] if ad.has("fuel") else g
 			target[ad["stat"]] += float(a["value"])
-		if it.get("behavior", "") != "":
-			beh[it["behavior"]] = true
+		var bid: String = it.get("behavior", "")
+		if bid != "" and ItemDB.BEHAVIORS.has(bid):
+			EffectMechanics.merge_max(beh, ItemDB.BEHAVIORS[bid]["mechanics"])
+			behavior_ids.append(bid)
 		var sid := item_set(it)
 		if sid != "":
 			set_counts[sid] = int(set_counts.get(sid, 0)) + 1
@@ -937,6 +971,8 @@ func compute_loadout() -> Dictionary:
 	var set_lines := []
 	var transforms := {}
 	for sid in set_counts:
+		if not SetDB.SETS.has(sid):
+			continue
 		var sd: Dictionary = SetDB.SETS[sid]
 		var n: int = set_counts[sid]
 		var fuel: String = sd["fuel"]
@@ -945,21 +981,12 @@ func compute_loadout() -> Dictionary:
 				continue
 			var b: Dictionary = sd["bonus"][tier]
 			set_lines.append("%s (%d): %s" % [sd["name"], tier, b["text"]])
-			for k in b:
-				if k == "text":
-					continue
-				if k == "transform":
-					transforms[fuel if fuel != "" else "all"] = b[k]
-				elif g.has(k):
-					if fuel == "":
-						g[k] += float(b[k])
-					else:
-						fm[fuel][k] += float(b[k])
-				else:
-					if fuel == "":
-						beh[k] = b[k]
-					else:
-						fbeh[fuel][k] = b[k]
+			var stat_target: Dictionary = g if fuel == "" else fm[fuel]
+			for k in b["stats"]:
+				stat_target[k] += float(b["stats"][k])
+			EffectMechanics.merge_max(beh if fuel == "" else fbeh[fuel], b["mechanics"])
+			if b.has("transform"):
+				transforms[fuel if fuel != "" else "all"] = b["transform"]
 	# parts
 	var line: Dictionary = parts["line"]
 	var nozzle: Dictionary = parts["nozzle"]
@@ -990,6 +1017,7 @@ func compute_loadout() -> Dictionary:
 	s["base_flow"] = line_flow
 	s["pressure"] = pressure
 	var profiles := []
+	var endless := false
 	for t in mounted:
 		var fid: String = t["fuel"]
 		var fd: Dictionary = FuelDB.FUELS[fid]
@@ -1007,13 +1035,9 @@ func compute_loadout() -> Dictionary:
 		var trf: Dictionary = transforms.get(fid, {})
 		var tr_all: Dictionary = transforms.get("all", {})
 		var pb := beh.duplicate()
-		pb.merge(fbeh[fid], true)
-		for k in trf:
-			if not (k in ["name", "color", "heat_mult"]):
-				pb[k] = trf[k]
-		for k in tr_all:
-			if not (k in ["name", "color", "heat_mult"]):
-				pb[k] = tr_all[k]
+		EffectMechanics.merge_max(pb, fbeh[fid])
+		if pb.has("endless_burn"):
+			endless = true
 		var heat_mult := float(trf.get("heat_mult", 1.0)) * float(tr_all.get("heat_mult", 1.0))
 		var still_level := int(plot.get("level", 1))
 		var prof := {
@@ -1026,8 +1050,8 @@ func compute_loadout() -> Dictionary:
 			"dmg": float(fd["dmg"]) * (1.0 + g["potency_pct"] + f["potency_pct"]),
 			"burn": Balance.BASE_BURN_DURATION * float(fd["burn"]) * (1.0 + g["burn_pct"] + f["burn_pct"]),
 			"mult_health": float(fd["mult_health"]),
-			"mult_shield": float(fd["mult_shield"]) * (1.0 + g["mult_shield_pct"] + f["mult_shield_pct"] + f["breaker_pct"]),
-			"mult_armor": float(fd["mult_armor"]) * (1.0 + g["mult_armor_pct"] + f["mult_armor_pct"] + f["breaker_pct"]),
+			"mult_shield": float(fd["mult_shield"]) * (1.0 + g["mult_shield_pct"] + f["mult_shield_pct"] + g["breaker_pct"] + f["breaker_pct"]),
+			"mult_armor": float(fd["mult_armor"]) * (1.0 + g["mult_armor_pct"] + f["mult_armor_pct"] + g["breaker_pct"] + f["breaker_pct"]),
 			"heat": float(fd["heat"]) * Balance.HEAT_PER_UNIT_SCALE * (1.0 + Balance.EXTRA_TANK_HEAT * extra)
 					* maxf(0.0, 1.0 + g["heat_pct"] + f["heat_pct"]) * heat_mult,
 			"behaviors": pb,
@@ -1041,7 +1065,8 @@ func compute_loadout() -> Dictionary:
 	s["set_counts"] = set_counts
 	s["set_lines"] = set_lines
 	s["behaviors"] = beh
-	s["hellmouth"] = transforms.has("all") and transforms["all"].get("hellmouth", false)
+	s["behavior_ids"] = behavior_ids
+	s["hellmouth"] = endless
 	var p0: Dictionary = profiles[0]
 	s["peak_dps"] = s["flow"] * p0["burn"] * p0["dmg"] / Balance.TICK_INTERVAL
 	return s
@@ -1383,7 +1408,7 @@ func _grant_rep_reward(fac: String, lvl: int) -> void:
 	var r: Dictionary = WorldDB.FACTIONS[fac]["rewards"].get(lvl, {})
 	if r.has("recipe") and not recipes.has(r["recipe"]):
 		recipes.append(r["recipe"])
-	if r.has("set_blueprint"):
+	if r.has("set_blueprint") and SetDB.SETS.has(r["set_blueprint"]):
 		for piece in SetDB.SETS[r["set_blueprint"]]["pieces"]:
 			if not set_blueprints.has(piece):
 				set_blueprints.append(piece)

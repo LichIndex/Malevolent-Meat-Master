@@ -12,9 +12,9 @@ config_version=5
 
 config/name="Malevolent Meat Master v0.2"
 config/description="v0.2 lateral progression build: production yard, sauces and factions, food truck destinations, modular flamethrower, cat counter."
+run/main_scene="res://scenes/title.tscn"
 config/use_custom_user_dir=true
 config/custom_user_dir_name="MalevolentMeatMaster_v02"
-run/main_scene="res://scenes/title.tscn"
 config/features=PackedStringArray("4.7", "GL Compatibility")
 config/icon="res://icon.png"
 
@@ -22,6 +22,7 @@ config/icon="res://icon.png"
 
 Art="*res://scripts/autoload/art.gd"
 Sfx="*res://scripts/autoload/sfx.gd"
+Content="*res://scripts/autoload/content.gd"
 GameState="*res://scripts/autoload/game_state.gd"
 Controls="*res://scripts/autoload/controls.gd"
 
@@ -30,12 +31,11 @@ Controls="*res://scripts/autoload/controls.gd"
 window/size/viewport_width=1280
 window/size/viewport_height=720
 window/stretch/mode="canvas_items"
-window/stretch/aspect="keep"
 
 [rendering]
 
+textures/canvas_textures/default_texture_filter=0
 renderer/rendering_method="gl_compatibility"
 renderer/rendering_method.mobile="gl_compatibility"
-textures/canvas_textures/default_texture_filter=0
-2d/snap/snap_2d_transforms_to_pixel=true
 environment/defaults/default_clear_color=Color(0.07, 0.045, 0.045, 1)
+2d/snap/snap_2d_transforms_to_pixel=true

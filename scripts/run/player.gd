@@ -8,6 +8,7 @@ signal died
 signal damaged(absorbed_by_armor: bool)
 signal heat_damaged(absorbed_by_armor: bool)
 
+const BOB_PX := 3.0                  # idle bob height, in screen pixels
 var loadout := {}
 var hp: int = Balance.PLAYER_MAX_HP
 var temp_hp := 0.0
@@ -71,9 +72,10 @@ func _process(delta: float) -> void:
 			temp_hp = minf(temp_max, temp_hp + temp_regen * delta)
 	if not thrower.overheated():
 		_overheat_acc = 0.0
+	if RunController.sim:
+		return
 	_bob_t += delta
-	var px := Art.scale_of("player_body")
-	rig.set_bob(px if fmod(_bob_t, 1.4) > 0.7 else 0.0)
+	rig.set_bob(BOB_PX if fmod(_bob_t, 1.4) > 0.7 else 0.0)
 	rig.set_firing(thrower.firing)
 	if _hurt_t > 0.0:
 		_hurt_t -= delta
@@ -140,6 +142,8 @@ func _absorb(amount: int) -> bool:
 
 
 func _flash(soaked: bool) -> void:
+	if RunController.sim:
+		return
 	if not soaked:
 		rig.body.play("hurt")
 		_hurt_t = 0.25

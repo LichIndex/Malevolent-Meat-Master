@@ -1,0 +1,203 @@
+# Adding part effects and sets
+
+Every part effect and every set is a **resource file** you edit in Godot's Inspector. You don't need to write code. Drop a new file into the right folder and the game loads it at startup.
+
+```
+content/effects/   one .tres file per effect (affix or behavior)
+content/sets/      one .tres file per set (its pieces and bonuses live inside it)
+```
+
+The 15 effects and 5 sets in the game are in those folders already, so you can open any of them as an example. A folder whose name starts with `_` (for example `content/effects/_drafts/`) is ignored, which is handy for work in progress.
+
+For a full list of what's in the game right now, see **CONTENT_CATALOG.md**.
+
+---
+
+## Add an affix (a number that rolls on parts)
+
+Example: *Scorching*, +10–25% stack damage for Ion Gel only.
+
+1. In the **FileSystem** dock, open `content/effects/`. Right-click it and choose **Create New → Resource…**, then search for **EffectDef** and pick it.
+2. Name the file `scorching.tres`. The file name becomes the effect's ID unless you type one in the **Id** field.
+3. In the **Inspector**:
+   - **Label:** `Scorching`
+   - **Kind:** `affix`
+   - **Stat:** `potency_pct` (all the dropdown choices are listed under [Stats](#stats))
+   - **Roll Min / Roll Max:** `0.10` and `0.25`. Percent stats use fractions, so 0.10 means 10%.
+   - **Fuel:** `fuel_ion` (or `all`)
+4. Save with **Ctrl+S**. The next time you run the game, Scorching can roll on crafted parts and salvage.
+
+The in-game text is written for you ("Ion Gel: +18% stack damage"). Fill in **Text Format** only if you want different wording; it needs exactly one `%d` for percent stats, or `%.1f` for regen. Write `%%` for a literal percent sign.
+
+**Quicker:** right-click an existing effect, choose **Duplicate…**, give it a new name, and change the fields.
+
+## Add a behavior (a rare mechanic)
+
+Example: *Ball Lightning*: every hit arcs to 3 more mutants.
+
+1. Create an **EffectDef** in `content/effects/` as above, for example `ball_lightning.tres`.
+2. Set **Kind** to `behavior`. The Inspector swaps the affix fields for the behavior fields.
+3. **Label:** `Ball Lightning`. **Description:** `Every hit arcs to 3 more mutants.` (players read this)
+4. Under **Mechanics (0 = off)**, set **Chain** to `3`. You can switch on as many mechanics as you like (see [Mechanics](#mechanics)).
+5. **Min Quality:** `3` matches the built-in behaviors, which only roll on Mutated or Malevolent parts. **Roll Weight:** `1` is normal; `0.3` makes it rare.
+
+A part can carry at most one behavior. A behavior rolls on 30% of the parts that meet its minimum quality (`BEHAVIOR_CHANCE` in `balance.gd`).
+
+## Add a set
+
+The easiest way is to **duplicate a set that's close to what you want**:
+
+1. In `content/sets/`, right-click `grease.tres`, choose **Duplicate…** and name the copy, for example `butcher.tres`.
+2. Open it. Set **Id** to `butcher`, or clear it to use the file name. Then set **Display Name**, **Color**, **Fuel** (or `all`) and **Drops At** (the destination where its pieces drop most, or `anywhere`).
+3. **Pieces:** click each piece to open it.
+   - **Clear its Id field.** A duplicated piece keeps the original's ID, and IDs must be unique. With the field blank, the ID is made from the set ID and the piece name (`butcher_cleaver_nozzle`).
+   - Pick a **Slot**. The Inspector then shows only that slot's stats: flow for a fuel line, cone and reach for a nozzle, and so on.
+   - Pick **Art** from the dropdown (any `part_<slot>_…` sprite in the art manifest). The game tints it with the set colour. Fuel lines are drawn as a hose instead, using **Hose Color** and **Hose Width**.
+   - Give each piece a **different slot**, so all of them can be worn together. A set needs 4 slots for its 4-piece bonus to be reachable.
+4. **Bonus 2 / Bonus 3 / Bonus 4:** each bonus has:
+   - **Text:** what players read.
+   - **Stat 1 / Stat 2** with an amount: for example `burn_pct`, `0.20`.
+   - **Mechanics:** the same building blocks behaviors use.
+   - **Fuel transformation** (usually on the 4-piece bonus): **Transform Name** renames the fuel while the bonus is active ("Frost Napalm"), **Transform Color** recolours its flames, and **Heat Mult** scales its heat (0 = runs cold).
+5. Save. Pieces start dropping in runs, and the Workbench's **SETS** tab offers blueprints for them (30 Energy Sprinkles each).
+
+To make it from scratch instead: **Create New → Resource… → SetDef**, then add pieces with **Pieces → Add Element → New SetPieceDef**, and bonuses with **Bonus 2 → New SetBonusDef**.
+
+**Rare sets** (the **Rare** checkbox) come from the 5% "rare set" drop roll, and their blueprints stay locked until the player finds a piece. To also unlock a set's blueprints through faction reputation, add `"set_blueprint": "<set id>"` to a reward in `scripts/data/world_db.gd` (see the Glow Cult's level-4 Hellmouth reward).
+
+---
+
+## How things combine
+
+- **Stats add up.** Two +10% burn duration sources give +20%.
+- **Mechanics don't add up; the strongest wins.** A part with Chill 20% plus a set with Chill 35% gives Chill 35%. Two explosions give the bigger one. Different mechanics all apply together.
+- **Fuel-limited effects apply only while that fuel is firing.** An Ion Gel affix does nothing when you swap to Lard.
+- **Behaviors on parts apply to every fuel.** Set bonuses apply to the set's fuel only, or to every fuel when the set's fuel is `all`.
+- `flow_pct` can't be limited to one fuel, because flow belongs to the whole gun. The loader rejects an affix or bonus that tries.
+- **Transform Name** and **Transform Color** only work on sets for one fuel. **Heat Mult** works on any set.
+- **Endless burn** (Hellmouth) affects every fuel once any tank has it.
+- A part never rolls the same affix twice. Junk parts get 0 affixes, Scavenged 0–1, Tuned 1, Mutated 2, Malevolent 3. Affix rolls are multiplied by the part's affix strength: Junk ×0.6 up to Malevolent ×1.6.
+
+## IDs and old saves
+
+- **Saves store effect, set and piece IDs.** Don't change an ID after players have the item, or they'll lose it. Changing the label or display name is always safe.
+- **Deleting content is safe.** Parts lose an effect that no longer exists, and pieces of a deleted set disappear from the stash.
+- IDs may only contain lowercase letters, digits and `_`.
+
+## Checking your work
+
+- **When you run the game,** any problem with a content file is printed in Godot's **Output** panel as a `Content:` warning, naming the file and saying what's wrong. The broken file is skipped and the game keeps running.
+- **`tests/content_test.tscn`** (open it and press **F6**): checks every content file, plus the loader and the Inspector setup.
+- **`dev/content_catalog.tscn`** (F6): rewrites **CONTENT_CATALOG.md** with everything in the game, including your new content.
+- **Balance knobs** in `scripts/data/balance.gd`:
+  - `BEHAVIOR_CHANCE`
+  - `RARE_SET_CHANCE`, `HOME_SET_CHANCE` (how set drops pick a set)
+  - `SET_BLUEPRINT_COST`, `SPRINKLES_PER_BREAKDOWN`
+  - `ELITE_SET_CHANCE`, `SET_CRATE_CHANCE`
+
+---
+
+## Field reference
+
+### EffectDef (`content/effects/*.tres`)
+
+| Field | Kinds | Meaning |
+|---|---|---|
+| Id | both | Saved ID. Blank = file name. |
+| Label | both | Name shown in game. |
+| Kind | both | `affix` or `behavior`. |
+| Roll Weight | both | How often it rolls compared with others of its kind. 1 = normal, 0 = never. |
+| Min Quality | both | Lowest quality it can roll on: 0 Junk … 4 Malevolent. |
+| Stat | affix | Which number it raises (see [Stats](#stats)). |
+| Roll Min / Roll Max | affix | Roll range before quality scaling. Fractions for percent stats. Use negative numbers for `heat_pct` (cooler). |
+| Fuel | affix | `all`, or one fuel. |
+| Text Format | affix | Optional wording override. |
+| Description | behavior | What players read. |
+| Mechanics | behavior | See [Mechanics](#mechanics). |
+
+### SetDef (`content/sets/*.tres`)
+
+| Field | Meaning |
+|---|---|
+| Id | Saved ID. Blank = file name. |
+| Display Name | Name shown in game. |
+| Color | Text colour and the tint on its pieces. |
+| Fuel | Fuel the bonuses apply to, or `all`. |
+| Drops At | Home destination: 70% of set-piece drops there come from its home sets. `anywhere` = no home. |
+| Rare | From the 5% rare roll only, and blueprints stay locked until a piece is found. |
+| Pieces | List of SetPieceDef. |
+| Bonus 2 / 3 / 4 | SetBonusDef for 2, 3 and 4 pieces worn. |
+
+### SetPieceDef (inside a set)
+
+| Field | Meaning |
+|---|---|
+| Id | Saved ID. Blank = `<set id>_<name>`. |
+| Display Name, Description | Shown in game. |
+| Slot | `line`, `nozzle`, `chassis`, `pump`, `igniter`, `filter` or `shroud`. |
+| Cost | Cash to craft it once the blueprint is owned. |
+| Tier | 0–4: material cost (1/6/15/35/80) and salvage depth. |
+| Flow | Fuel line: units per second (the starter hose is 8). |
+| Cone, Reach | Nozzle: degrees and pixels. |
+| Mounts | Tank chassis: 1–3 tanks. |
+| Pressure | Pump: extra flow (0.15 = +15%). |
+| Burn Pct | Igniter: extra burn duration. |
+| Potency Pct | Filter: extra stack damage. |
+| Heat Cap, Cool | Shroud & grip: heat capacity, and heat shed per second. |
+| Art | Sprite for the slot (any `part_<slot>_…` manifest entry). |
+| Hose Color, Hose Width | Fuel line look. |
+
+### SetBonusDef (inside a set)
+
+| Field | Meaning |
+|---|---|
+| Text | What players read. |
+| Stat 1 / Amount 1, Stat 2 / Amount 2 | Up to two stat bonuses. |
+| Mechanics | See [Mechanics](#mechanics). |
+| Transform Name | Renames the fuel while active. Blank = no rename. |
+| Transform Color | New flame colour. Fully transparent = keep the fuel's colour. |
+| Heat Mult | 0 = runs cold, 1 = unchanged, 2 = twice the heat. |
+
+### Stats
+
+| Key | Effect | One fuel only? |
+|---|---|---|
+| `flow_pct` | More fuel units per second (more stacks, more heat). | No, all fuels only |
+| `potency_pct` | Each burn stack hits harder. | Yes |
+| `burn_pct` | Stacks last longer. | Yes |
+| `capacity_pct` | Bigger tank. | Yes |
+| `regen_flat` | Fuel units refilled per second (not a percent). | Yes |
+| `heat_pct` | Heat per unit fired. Negative = cooler. | Yes |
+| `mult_armor_pct` | More damage against armor. | Yes |
+| `mult_shield_pct` | More damage against shields. | Yes |
+| `breaker_pct` | More damage against both shields and armor. | Yes |
+
+### Mechanics
+
+All mechanics are off at 0.
+
+| Field | What it does | Built-in examples |
+|---|---|---|
+| Spread Targets / Spread Share | When a burning mutant dies, its burn jumps to N nearby mutants, each getting this share of its stacks. | Spreading: 2, 0.5 |
+| Chill | Burning mutants move slower (0.25 = 25%). | Chilling 0.2, Frost Napalm 0.35 |
+| Shatter | Burning mutants below this share of their health die instantly. | Frost Napalm 0.15 |
+| Stun On Shield Break | Seconds of stun when the fuel breaks a shield. | Tesla 3-piece: 1.0 |
+| Chain | Every hit also coats N nearby mutants. | Arc Gel: 2 |
+| Cloud Stacks / Seconds / Radius | Kills leave a burning area that adds N stacks per tick. | Toxic: 1 / 3 s / 70; Molten Slag: 2 / 3 s / 60 |
+| Explode Stacks / Radius | Burning kills explode, putting N stacks on mutants nearby. | Volatile: 8 / 80; Grease Bomb: 12 / 110 |
+| Endless Burn | Stacks stop expiring while the mutant stays in the cone (all fuels). | Hellmouth 4-piece |
+
+---
+
+## Advanced: a brand-new mechanic or stat
+
+Content files can only combine the mechanics and stats above. A genuinely new rule, such as lifesteal or burning that spreads along the ground, needs a little code:
+
+1. **`scripts/content/effect_mechanics.gd`:** add an `@export` field, add a row to `MECHANICS`, return it from `mechanics()` when it's switched on, and add a phrase for it in `describe()`. It then appears in the Inspector for behaviors and set bonuses alike.
+2. **`scripts/run/run.gd`:** read it from the fuel profile's `behaviors` dictionary:
+   - in `_on_units_fired` (the hit loop) for on-hit effects;
+   - in `_dot_tick` for every-tick effects;
+   - in `_death_behaviors` for on-kill effects.
+3. **A new stat:** add it to `ItemDB.STATS` and to `_blank_mods()` in `game_state.gd`, then use it where `compute_loadout()` builds each tank's numbers.
+
+New sprites for set pieces only need an art-manifest entry named `part_<slot>_<name>` (see ART_GUIDE.md); it then shows up in the piece's Art dropdown.

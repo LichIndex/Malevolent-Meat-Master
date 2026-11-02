@@ -7,7 +7,7 @@ extends RefCounted
 
 ## dmg = base damage per stack per tick. mult_* = FINAL multipliers per pool.
 ## burn = multiplier on stack duration. heat = heat rating per unit fired.
-const FUELS := {
+static var FUELS: Dictionary = {     # a static var so the balance lab can try new numbers in memory
 	"fuel_lard": {
 		"name": "Rendered Lard", "dmg": 1.0, "mult_health": 1.0, "mult_shield": 0.5, "mult_armor": 0.5,
 		"burn": 1.0, "heat": 0.6, "color": "e8c070",

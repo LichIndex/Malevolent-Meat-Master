@@ -52,6 +52,7 @@ func _ready() -> void:
 	_truck.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	_truck.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	_truck.size = Vector2(100, 50)
+	UITheme.fit_filter(_truck, _truck.size)
 	_truck.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_scene.add_child(_truck)
 	_flag = UITheme.label("⚔ FIGHT", UITheme.SIZE_SMALL, UITheme.HOT)
@@ -141,8 +142,8 @@ func _dest_panel(dest: String) -> void:
 			best_m = m
 	if float(mats[best_m]) > 1.0:
 		_panel.stat("Extra drops", String(WorldDB.MATERIALS[best_m]["name"]), Color(WorldDB.MATERIALS[best_m]["color"]))
-	if d.get("set", "") != "":
-		_panel.stat("Set pieces", SetDB.SETS[d["set"]]["name"], SetDB.set_color(d["set"]))
+	for sid in SetDB.sets_at(dest):
+		_panel.stat("Set pieces", SetDB.SETS[sid]["name"], SetDB.set_color(sid))
 	var bp := GameState.blueprint_for_dest(dest)
 	if not bp.is_empty():
 		_panel.stat("Still blueprint", "%s @ threat %d" % [FuelDB.FUELS[bp["fuel"]]["still"], int(bp["threat"])], FuelDB.color_of(bp["fuel"]))

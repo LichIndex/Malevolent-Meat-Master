@@ -346,7 +346,7 @@ func _refresh_stats() -> void:
 	_stats.stat("HP / temp HP", "%d / %d" % [Balance.PLAYER_MAX_HP, int(lo["armor_pool"])], UITheme.SHIELD)
 	for prof in lo["tanks"]:
 		_stats.stat(prof["name"], "%d cap  %.1f/s" % [int(prof["capacity"]), prof["regen"]], prof["color"])
-	for b in lo["behaviors"]:
+	for b in lo["behavior_ids"]:
 		if ItemDB.BEHAVIORS.has(b):
 			_stats.stat("* " + String(ItemDB.BEHAVIORS[b]["label"]), "active", Color("c070ff"))
 	for line in lo["set_lines"]:

@@ -1,0 +1,27 @@
+{
+ "behaviors": {
+   "spread":   {"spread_share": 0.15},
+   "toxic":    {"cloud_seconds": 0.5, "cloud_radius": 40.0},
+   "volatile": {"explode_stacks": 2, "explode_radius": 60.0}
+ },
+ "sets": {
+   "grease":  {"3": {"mechanics": {"explode_stacks": 1, "explode_radius": 60.0}},
+               "4": {"mechanics": {"explode_stacks": 2, "explode_radius": 70.0}}},
+   "foundry": {"2": {"stats": {"mult_armor_pct": 0.0, "potency_pct": 0.15}},
+               "3": {"stats": {"mult_armor_pct": 0.0, "potency_pct": 0.15}},
+               "4": {"mechanics": {"cloud_stacks": 1, "cloud_seconds": 0.5, "cloud_radius": 45.0}}}
+ },
+ "affixes": {
+   "greasy": {"min": 0.10, "max": 0.25}
+ },
+ "parts": {
+   "nozzle_pinhole": {"range": 520.0}, "nozzle_bell": {"range": 440.0},
+   "nozzle_blower": {"range": 420.0}, "nozzle_shower": {"range": 400.0},
+   "foundry_spout": {"range": 440.0}, "glacier_bell": {"range": 420.0},
+   "grease_gun": {"range": 400.0}, "hellmouth_maw": {"range": 420.0}
+ },
+ "fuels": {
+   "fuel_hooch":  {"dmg": 1.4},
+   "fuel_napalm": {"dmg": 1.0}
+ }
+}

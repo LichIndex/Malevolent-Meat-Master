@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="EffectDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/content/effect_def.gd" id="1_06qwg"]
+
+[resource]
+script = ExtResource("1_06qwg")
+id = "volatile"
+label = "Volatile"
+kind = "behavior"
+min_quality = 3
+description = "Burning kills explode, putting 8 stacks on mutants nearby"
+explode_stacks = 8

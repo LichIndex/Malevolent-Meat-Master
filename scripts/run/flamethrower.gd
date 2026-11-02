@@ -24,6 +24,7 @@ var trigger := false
 var firing := false
 var dry := false
 var swap_t := 0.0
+var bot_trigger := -1                # balance lab bots: 0 or 1 overrides the fire button
 
 var _acc := 0.0
 var _since_fire := 99.0
@@ -60,6 +61,8 @@ func overheated() -> bool:
 
 func _ready() -> void:
 	z_index = 5
+	if RunController.sim:            # balance lab: no particles, glow or pilot light
+		return
 	var add := CanvasItemMaterial.new()
 	add.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
 
@@ -127,7 +130,7 @@ func _ready() -> void:
 
 
 func _apply_fuel_look() -> void:
-	if tanks.is_empty():
+	if tanks.is_empty() or _flames == null:
 		return
 	var tint: Color = profile()["color"]
 	var g := Gradient.new()
@@ -160,10 +163,10 @@ func _process(delta: float) -> void:
 			if Input.is_action_just_pressed("tank_%d" % (k + 1)):
 				swap_to(k)
 	swap_t = maxf(0.0, swap_t - delta)
-	trigger = enabled and Input.is_action_pressed("fire")
+	trigger = enabled and (Input.is_action_pressed("fire") if bot_trigger < 0 else bot_trigger == 1)
 	var prof: Dictionary = profile() if not tanks.is_empty() else {}
 	if trigger and swap_t <= 0.0 and not tanks.is_empty() and fuel[active] >= 1.0:
-		if not firing:
+		if not firing and not RunController.sim:
 			Sfx.play("flame_start", -6.0)
 		firing = true
 		dry = false
@@ -183,7 +186,8 @@ func _process(delta: float) -> void:
 	else:
 		if trigger and not tanks.is_empty() and fuel[active] < 1.0 and not dry and swap_t <= 0.0:
 			dry = true
-			Sfx.play("sputter", 0.0)
+			if not RunController.sim:
+				Sfx.play("sputter", 0.0)
 			ran_dry.emit()
 		if not trigger:
 			dry = false
@@ -199,6 +203,8 @@ func _process(delta: float) -> void:
 			continue
 		fuel[i] = minf(float(t["capacity"]), fuel[i] + float(t["regen"]) * delta)
 
+	if _flames == null:
+		return
 	_flames.emitting = firing
 	_smoke.emitting = firing
 	Sfx.set_flame(firing)
@@ -215,7 +221,7 @@ func stop() -> void:
 	if _flames:
 		_flames.emitting = false
 		_smoke.emitting = false
-	Sfx.set_flame(false)
+		Sfx.set_flame(false)
 
 
 func _draw() -> void:

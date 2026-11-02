@@ -1,0 +1,76 @@
+[gd_resource type="Resource" script_class="SetDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/content/set_bonus_def.gd" id="1_xgock"]
+[ext_resource type="Script" path="res://scripts/content/set_piece_def.gd" id="2_ivvd5"]
+[ext_resource type="Script" path="res://scripts/content/set_def.gd" id="3_wtmxw"]
+
+[sub_resource type="Resource" id="Resource_lop3n"]
+script = ExtResource("1_xgock")
+text = "Thermite +25% vs armor"
+stat_1 = "mult_armor_pct"
+amount_1 = 0.25
+
+[sub_resource type="Resource" id="Resource_my62b"]
+script = ExtResource("1_xgock")
+text = "Thermite +25% more vs armor"
+stat_1 = "mult_armor_pct"
+amount_1 = 0.25
+
+[sub_resource type="Resource" id="Resource_e40pt"]
+script = ExtResource("1_xgock")
+text = "MOLTEN SLAG: Thermite kills leave burning pools"
+transform_name = "Molten Slag"
+transform_color = Color(1, 0.3137255, 0.1254902, 1)
+cloud_stacks = 2
+cloud_radius = 60.0
+
+[sub_resource type="Resource" id="Resource_blh8u"]
+script = ExtResource("2_ivvd5")
+id = "foundry_cradle"
+display_name = "Foundry Cradle"
+slot = "chassis"
+description = "Cast-iron, still warm."
+cost = 1200
+art = "part_chassis_twin"
+
+[sub_resource type="Resource" id="Resource_hervc"]
+script = ExtResource("2_ivvd5")
+id = "foundry_bellows"
+display_name = "Foundry Bellows"
+slot = "pump"
+description = "Huffs like a dragon."
+cost = 1200
+pressure = 0.18
+art = "part_pump_bilge"
+
+[sub_resource type="Resource" id="Resource_j162h"]
+script = ExtResource("2_ivvd5")
+id = "foundry_shroud"
+display_name = "Foundry Shroud"
+slot = "shroud"
+description = "Firebrick and rivets."
+cost = 1200
+art = "part_shroud_radiator"
+
+[sub_resource type="Resource" id="Resource_6bdg2"]
+script = ExtResource("2_ivvd5")
+id = "foundry_spout"
+display_name = "Foundry Spout"
+slot = "nozzle"
+description = "Pours like a ladle."
+cost = 1200
+cone = 20.0
+reach = 580.0
+art = "part_nozzle_pinhole"
+
+[resource]
+script = ExtResource("3_wtmxw")
+id = "foundry"
+display_name = "Foundry Rig"
+color = Color(1, 0.5411765, 0.22745098, 1)
+fuel = "fuel_thermite"
+drops_at = "rust_flats"
+pieces = Array[ExtResource("2_ivvd5")]([SubResource("Resource_blh8u"), SubResource("Resource_hervc"), SubResource("Resource_j162h"), SubResource("Resource_6bdg2")])
+bonus_2 = SubResource("Resource_lop3n")
+bonus_3 = SubResource("Resource_my62b")
+bonus_4 = SubResource("Resource_e40pt")

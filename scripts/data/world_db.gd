@@ -24,28 +24,28 @@ const DESTINATIONS := {
 		"growth": {"health": 1.17, "armor": 1.17, "shield": 1.17},
 		"roster": {}, "mats": {"scrap": 1.0, "bits": 1.0, "chem": 1.0},
 		"ingredients": {"rad_pepper": 2, "glow_honey": 2, "bone_marrow": 2, "rust_salt": 1, "sludge_molasses": 1, "mushroom_mash": 1},
-		"set": "grease", "map_pos": Vector2(300, 320), "tint": "ffffff",
+		"map_pos": Vector2(300, 320), "tint": "ffffff",
 		"desc": "Home turf. Balanced mutants, a neutral market that pays a flat 0.9x."},
 	"rust_flats": {
 		"name": "Rust Flats", "faction": "rust", "unlock": {"threat": 3},
 		"growth": {"health": 1.12, "armor": 1.24, "shield": 1.10},
 		"roster": {"scrapper": 2.0}, "mats": {"scrap": 2.0, "bits": 0.7, "chem": 0.7},
 		"ingredients": {"rad_pepper": 1, "rust_salt": 1, "glow_honey": 3, "sludge_molasses": 3, "bone_marrow": 3, "mushroom_mash": 3},
-		"set": "foundry", "map_pos": Vector2(120, 150), "tint": "ffcfa8",
+		"map_pos": Vector2(120, 150), "tint": "ffcfa8",
 		"desc": "Rust Barons turf. Armor piles up fast; Scrapper country."},
 	"glow_crater": {
 		"name": "Glow Crater", "faction": "glow", "unlock": {"engine": 1},
 		"growth": {"health": 1.12, "armor": 1.10, "shield": 1.24},
 		"roster": {"glowbag": 2.0}, "mats": {"scrap": 0.7, "bits": 0.7, "chem": 2.0},
 		"ingredients": {"glow_honey": 1, "sludge_molasses": 1, "rad_pepper": 3, "rust_salt": 3, "bone_marrow": 3, "mushroom_mash": 3},
-		"set": "tesla", "map_pos": Vector2(470, 130), "tint": "c8ffb0",
+		"map_pos": Vector2(470, 130), "tint": "c8ffb0",
 		"desc": "Glow Cult turf. Shields everywhere; bring Ion Gel."},
 	"sewer_delta": {
 		"name": "Sewer Delta", "faction": "sewer", "unlock": {"rep": ["rust", 1]},
 		"growth": {"health": 1.24, "armor": 1.12, "shield": 1.10},
 		"roster": {"hulk": 1.8, "skitter": 1.5}, "mats": {"scrap": 0.7, "bits": 2.0, "chem": 0.7},
 		"ingredients": {"bone_marrow": 1, "mushroom_mash": 1, "rad_pepper": 3, "rust_salt": 3, "glow_honey": 3, "sludge_molasses": 3},
-		"set": "glacier", "map_pos": Vector2(460, 460), "tint": "b8c4ff",
+		"map_pos": Vector2(460, 460), "tint": "b8c4ff",
 		"desc": "Sewer Kings turf. Meat-heavy mutants grow huge."},
 }
 const DEST_ORDER := ["outskirts", "rust_flats", "glow_crater", "sewer_delta"]

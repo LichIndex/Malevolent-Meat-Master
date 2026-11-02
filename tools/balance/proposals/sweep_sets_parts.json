@@ -1,0 +1,12 @@
+{
+ "grease: 3pc splash 2, 4pc bomb 4 (r 90)": {"sets": {"grease": {"3": {"mechanics": {"explode_stacks": 2}}, "4": {"mechanics": {"explode_stacks": 4, "explode_radius": 90.0}}}}},
+ "grease: 3pc splash 2, 4pc bomb 3 (r 80)": {"sets": {"grease": {"3": {"mechanics": {"explode_stacks": 2}}, "4": {"mechanics": {"explode_stacks": 3, "explode_radius": 80.0}}}}},
+ "foundry 4pc: slag 1/tick, 1 s, r 50":    {"sets": {"foundry": {"4": {"mechanics": {"cloud_stacks": 1, "cloud_seconds": 1.0, "cloud_radius": 50.0}}}}},
+ "foundry 4pc: slag 1/tick, 0.5 s, r 45":  {"sets": {"foundry": {"4": {"mechanics": {"cloud_stacks": 1, "cloud_seconds": 0.5, "cloud_radius": 45.0}}}}},
+ "foundry 2pc/3pc: +12% stack damage each instead of vs armor": {"sets": {"foundry": {"2": {"stats": {"mult_armor_pct": 0.0, "potency_pct": 0.12}}, "3": {"stats": {"mult_armor_pct": 0.0, "potency_pct": 0.12}}}}},
+ "nozzles: ranges 560/460/400/360 (pinhole/bell/blower/shower)": {"parts": {"nozzle_pinhole": {"range": 560.0}, "nozzle_bell": {"range": 460.0}, "nozzle_blower": {"range": 400.0}, "nozzle_shower": {"range": 360.0}}},
+ "nozzles: ranges 520/440/420/400": {"parts": {"nozzle_pinhole": {"range": 520.0}, "nozzle_bell": {"range": 440.0}, "nozzle_blower": {"range": 420.0}, "nozzle_shower": {"range": 400.0}}},
+ "hooch dmg 1.4": {"fuels": {"fuel_hooch": {"dmg": 1.4}}},
+ "hooch dmg 1.3, all mults 1.0": {"fuels": {"fuel_hooch": {"dmg": 1.3, "mult_health": 1.0, "mult_shield": 1.0, "mult_armor": 1.0}}},
+ "napalm dmg 1.0": {"fuels": {"fuel_napalm": {"dmg": 1.0}}}
+}

@@ -172,6 +172,7 @@ func _ready() -> void:
 
 	# ------------------------------------------------------------------ sales + reputation
 	G.cooked_meat = [{"cut": "ribs", "qty": 30, "value": 10.0, "fresh": 1.0, "taste": Market.ideal("rust", G.now()), "value_mult": 1.0, "recipe": "basic_rub"}]
+	var dom := Market.dominant_taste(G.cooked_meat[0]["taste"])   # fads move it with the real clock
 	G.stats["best_threat"] = 3
 	check(G.dest_unlocked("rust_flats"), "rust flats unlocks at best threat 3")
 	check(not G.dest_unlocked("glow_crater"), "glow crater needs the engine")
@@ -180,14 +181,14 @@ func _ready() -> void:
 	var cash0 := G.cash
 	skip_time(G.sell_interval() * 20 + 1.0)
 	check(G.cooked_count() == 10 and G.cash > cash0 + 20 * 10, "truck sold 20 cuts at a premium (+%d)" % (G.cash - cash0))
-	check(float(G.rep["rust"]) > 0.0 and float(G.fatigue["rust"][0]) > 0.0, "good sales build rep and fatigue")
+	check(float(G.rep["rust"]) > 0.0 and float(G.fatigue["rust"][dom]) > 0.0, "good sales build rep and fatigue")
 	G._add_rep("rust", 200.0)
 	check(Market.rep_level("rust") >= 2 and G.dest_unlocked("sewer_delta") and G.recipes.has("brimstone_rub"), "rust rep unlocks sewer delta + brimstone recipe")
 	check(G.rare_available("glowberry_syrup") == "rust" and G.buy_rare("glowberry_syrup"), "rust rep 3 sells glowberry syrup")
 	G.cooked_meat.clear()
-	var fat := float(G.fatigue["rust"][0])
+	var fat := float(G.fatigue["rust"][dom])
 	skip_time(3600.0 * 10)
-	check(float(G.fatigue["rust"][0]) < fat * 0.5, "fatigue recovers over time")
+	check(float(G.fatigue["rust"][dom]) < fat * 0.5, "fatigue recovers over time")
 
 	# ------------------------------------------------------------------ cats + vats
 	G.cat_queue.clear()

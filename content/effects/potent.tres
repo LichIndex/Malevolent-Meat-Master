@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="EffectDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/content/effect_def.gd" id="1_alkka"]
+
+[resource]
+script = ExtResource("1_alkka")
+id = "potent"
+label = "Potent"
+stat = "potency_pct"
+roll_min = 0.06

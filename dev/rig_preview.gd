@@ -1,0 +1,43 @@
+extends Node2D
+## Art check: draws the assembled pig (body, arm, every part, tanks, hose)
+## in several builds, tank counts and aim angles at 2x zoom. Use it after
+## changing player or part art, or the attachment points in art_manifest.gd.
+## Press F6. With "-- out=/path.png" it saves a screenshot and quits.
+
+const BUILDS := [
+	{"parts": ["line_hose", "nozzle_bell", "chassis_strap", "pump_hand", "igniter_spark", "filter_sock", "shroud_tape"], "tanks": ["fuel_lard"], "aim": 0.0},
+	{"parts": ["line_braided", "nozzle_fan", "chassis_twin", "pump_bilge", "igniter_flare", "filter_charcoal", "shroud_radiator"], "tanks": ["fuel_lard", "fuel_thermite"], "aim": -15.0},
+	{"parts": ["line_artery", "nozzle_blower", "chassis_triple", "pump_turbo", "igniter_arc", "filter_centrifuge", "shroud_cryo"], "tanks": ["fuel_napalm", "fuel_ion", "fuel_hooch"], "aim": 10.0},
+	{"parts": ["line_sewer", "nozzle_pinhole", "chassis_twin", "pump_turbo", "igniter_arc", "filter_centrifuge", "shroud_cryo"], "tanks": ["fuel_ion", "fuel_napalm"], "aim": -30.0},
+	{"parts": ["line_firehose", "nozzle_shower", "chassis_triple", "pump_bilge", "igniter_flare", "filter_sock", "shroud_radiator"], "tanks": ["fuel_hooch", "fuel_lard", "fuel_thermite"], "aim": 25.0},
+	{"parts": ["glacier_line", "glacier_bell", "foundry_cradle", "tesla_pump", "hellmouth_spark", "grease_trap", "hellmouth_hood"], "tanks": ["fuel_napalm", "fuel_lard"], "aim": 0.0},
+]
+
+
+func _ready() -> void:
+	RenderingServer.set_default_clear_color(Color("4a3e36"))
+	var zoom := 2.0
+	for i in BUILDS.size():
+		var b: Dictionary = BUILDS[i]
+		var holder := Node2D.new()
+		holder.scale = Vector2(zoom, zoom)
+		holder.position = Vector2(110 + (i % 3) * 420, 300 + (i / 3) * 340)
+		add_child(holder)
+		var rig := GunRig.new()
+		holder.add_child(rig)
+		var parts := {}
+		for base in b["parts"]:
+			parts[ItemDB.part_def(base)["slot"]] = {"base": base}
+		rig.build(parts, b["tanks"])
+		rig.set_aim(deg_to_rad(b["aim"]))
+		var mark := Polygon2D.new()          # muzzle marker
+		mark.polygon = PackedVector2Array([Vector2(-2, -2), Vector2(2, -2), Vector2(2, 2), Vector2(-2, 2)])
+		mark.color = Color(0, 1, 1)
+		mark.position = rig.muzzle_local
+		rig.arm_pivot.add_child(mark)
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("out="):
+			for k in 6:
+				await get_tree().process_frame
+			get_viewport().get_texture().get_image().save_png(a.substr(4))
+			get_tree().quit()

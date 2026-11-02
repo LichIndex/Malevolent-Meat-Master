@@ -1,0 +1,79 @@
+[gd_resource type="Resource" script_class="SetDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/content/set_bonus_def.gd" id="1_880bu"]
+[ext_resource type="Script" path="res://scripts/content/set_piece_def.gd" id="2_ag2g0"]
+[ext_resource type="Script" path="res://scripts/content/set_def.gd" id="3_yjqjh"]
+
+[sub_resource type="Resource" id="Resource_7ljqd"]
+script = ExtResource("1_880bu")
+text = "All fuels +10% stack damage"
+stat_1 = "potency_pct"
+amount_1 = 0.1
+
+[sub_resource type="Resource" id="Resource_o1uur"]
+script = ExtResource("1_880bu")
+text = "All fuels +20% burn duration"
+stat_1 = "burn_pct"
+amount_1 = 0.2
+
+[sub_resource type="Resource" id="Resource_l2t1y"]
+script = ExtResource("1_880bu")
+text = "HELLMOUTH: stacks stop expiring while the mutant stays in the cone"
+endless_burn = true
+
+[sub_resource type="Resource" id="Resource_7j4mb"]
+script = ExtResource("2_ag2g0")
+id = "hellmouth_vein"
+display_name = "Hellmouth Vein"
+description = "Something below is pumping it."
+cost = 2500
+tier = 3
+flow = 22.0
+hose_color = Color(1, 0.1882353, 0.3137255, 1)
+hose_width = 6.0
+
+[sub_resource type="Resource" id="Resource_psyel"]
+script = ExtResource("2_ag2g0")
+id = "hellmouth_maw"
+display_name = "Hellmouth Maw"
+slot = "nozzle"
+description = "It has teeth."
+cost = 2500
+tier = 3
+cone = 36.0
+reach = 450.0
+art = "part_nozzle_blower"
+
+[sub_resource type="Resource" id="Resource_5iynx"]
+script = ExtResource("2_ag2g0")
+id = "hellmouth_spark"
+display_name = "Hellmouth Spark"
+slot = "igniter"
+description = "Lit from the other side."
+cost = 2500
+tier = 3
+burn_pct = 0.25
+art = "part_igniter_arc"
+
+[sub_resource type="Resource" id="Resource_jqt2f"]
+script = ExtResource("2_ag2g0")
+id = "hellmouth_hood"
+display_name = "Hellmouth Hood"
+slot = "shroud"
+description = "Cold to the touch, which is wrong."
+cost = 2500
+tier = 3
+heat_cap = 160.0
+cool = 40.0
+art = "part_shroud_cryo"
+
+[resource]
+script = ExtResource("3_yjqjh")
+id = "hellmouth"
+display_name = "Hellmouth"
+color = Color(1, 0.1882353, 0.3137255, 1)
+rare = true
+pieces = Array[ExtResource("2_ag2g0")]([SubResource("Resource_7j4mb"), SubResource("Resource_psyel"), SubResource("Resource_5iynx"), SubResource("Resource_jqt2f")])
+bonus_2 = SubResource("Resource_7ljqd")
+bonus_3 = SubResource("Resource_o1uur")
+bonus_4 = SubResource("Resource_l2t1y")

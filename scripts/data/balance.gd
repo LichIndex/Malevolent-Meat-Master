@@ -113,7 +113,9 @@ const ELITE_CHANCE_PER_THREAT := 0.002
 const ELITE_CHANCE_PER_HEAT := 0.01
 const ELITE_POOL_MULT := 3.0
 const ELITE_SET_CHANCE := 0.4
-const BEHAVIOR_CHANCE := 0.3            # Mutated+ parts and elite drops
+const BEHAVIOR_CHANCE := 0.3            # chance a part rolls a behavior (each behavior's min_quality gates it; built-ins need Mutated+)
+const RARE_SET_CHANCE := 0.05           # a set-piece drop comes from a rare set
+const HOME_SET_CHANCE := 0.70           # ...from a set that drops at this destination (else any common set)
 const SPRINKLES_PER_BREAKDOWN := 10
 const SET_BLUEPRINT_COST := 30
 

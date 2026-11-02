@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="EffectDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/content/effect_def.gd" id="1_e7mh8"]
+
+[resource]
+script = ExtResource("1_e7mh8")
+id = "recycling"
+label = "Recycling"
+stat = "regen_flat"
+roll_min = 0.6
+roll_max = 1.6

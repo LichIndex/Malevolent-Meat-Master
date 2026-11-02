@@ -1,0 +1,72 @@
+[gd_resource type="Resource" script_class="SetDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/content/set_bonus_def.gd" id="1_3pbef"]
+[ext_resource type="Script" path="res://scripts/content/set_piece_def.gd" id="2_pl278"]
+[ext_resource type="Script" path="res://scripts/content/set_def.gd" id="3_qwqd2"]
+
+[sub_resource type="Resource" id="Resource_dk0cj"]
+script = ExtResource("1_3pbef")
+text = "Napalm burns 20% longer"
+stat_1 = "burn_pct"
+amount_1 = 0.2
+
+[sub_resource type="Resource" id="Resource_l8tmg"]
+script = ExtResource("1_3pbef")
+text = "Napalm-burning mutants slow 25%"
+chill = 0.25
+
+[sub_resource type="Resource" id="Resource_n2ogf"]
+script = ExtResource("1_3pbef")
+text = "FROST NAPALM: runs cold (no heat), slows 35%, shatters mutants under 15% health"
+transform_name = "Frost Napalm"
+transform_color = Color(0.62352943, 0.9098039, 1, 1)
+heat_mult = 0.0
+chill = 0.35
+shatter = 0.15
+
+[sub_resource type="Resource" id="Resource_pgw11"]
+script = ExtResource("2_pl278")
+id = "glacier_line"
+display_name = "Glacier Line"
+description = "Frosted copper tubing."
+cost = 900
+hose_color = Color(0.62352943, 0.9098039, 1, 1)
+
+[sub_resource type="Resource" id="Resource_hpc4w"]
+script = ExtResource("2_pl278")
+id = "glacier_bell"
+display_name = "Glacier Bell"
+slot = "nozzle"
+description = "Icicles hang off the rim."
+cost = 900
+art = "part_nozzle_bell"
+
+[sub_resource type="Resource" id="Resource_6k1mb"]
+script = ExtResource("2_pl278")
+id = "glacier_igniter"
+display_name = "Glacier Igniter"
+slot = "igniter"
+description = "Lights with a blue flicker."
+cost = 900
+art = "part_igniter_flare"
+
+[sub_resource type="Resource" id="Resource_myfkq"]
+script = ExtResource("2_pl278")
+id = "glacier_filter"
+display_name = "Glacier Filter"
+slot = "filter"
+description = "Packed with permafrost."
+cost = 900
+art = "part_filter_charcoal"
+
+[resource]
+script = ExtResource("3_qwqd2")
+id = "glacier"
+display_name = "Glacier Works"
+color = Color(0.62352943, 0.9098039, 1, 1)
+fuel = "fuel_napalm"
+drops_at = "sewer_delta"
+pieces = Array[ExtResource("2_pl278")]([SubResource("Resource_pgw11"), SubResource("Resource_hpc4w"), SubResource("Resource_6k1mb"), SubResource("Resource_myfkq")])
+bonus_2 = SubResource("Resource_dk0cj")
+bonus_3 = SubResource("Resource_l8tmg")
+bonus_4 = SubResource("Resource_n2ogf")

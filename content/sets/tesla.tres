@@ -1,0 +1,73 @@
+[gd_resource type="Resource" script_class="SetDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/content/set_bonus_def.gd" id="1_56l4s"]
+[ext_resource type="Script" path="res://scripts/content/set_piece_def.gd" id="2_o8jcq"]
+[ext_resource type="Script" path="res://scripts/content/set_def.gd" id="3_myhwj"]
+
+[sub_resource type="Resource" id="Resource_mos1l"]
+script = ExtResource("1_56l4s")
+text = "Ion Gel +25% vs shields"
+stat_1 = "mult_shield_pct"
+amount_1 = 0.25
+
+[sub_resource type="Resource" id="Resource_61yvd"]
+script = ExtResource("1_56l4s")
+text = "Breaking a shield stuns for 1 s"
+stun_on_shield_break = 1.0
+
+[sub_resource type="Resource" id="Resource_38rou"]
+script = ExtResource("1_56l4s")
+text = "ARC GEL: every Ion Gel hit chains to 2 nearby mutants"
+transform_name = "Arc Gel"
+transform_color = Color(0.72156864, 0.972549, 1, 1)
+chain = 2
+
+[sub_resource type="Resource" id="Resource_tse51"]
+script = ExtResource("2_o8jcq")
+id = "tesla_filter"
+display_name = "Tesla Filter"
+slot = "filter"
+description = "Hums. Makes your teeth itch."
+cost = 1200
+potency_pct = 0.18
+art = "part_filter_centrifuge"
+
+[sub_resource type="Resource" id="Resource_mtl1x"]
+script = ExtResource("2_o8jcq")
+id = "tesla_arc"
+display_name = "Tesla Arc"
+slot = "igniter"
+description = "Tiny lightning, permanently angry."
+cost = 1200
+burn_pct = 0.2
+art = "part_igniter_arc"
+
+[sub_resource type="Resource" id="Resource_2povr"]
+script = ExtResource("2_o8jcq")
+id = "tesla_pump"
+display_name = "Tesla Pump"
+slot = "pump"
+description = "Electromagnetic. Allegedly."
+cost = 1200
+art = "part_pump_turbo"
+
+[sub_resource type="Resource" id="Resource_0q144"]
+script = ExtResource("2_o8jcq")
+id = "tesla_cable"
+display_name = "Tesla Cable"
+description = "A fuel line that sparks."
+cost = 1200
+flow = 16.0
+hose_color = Color(0.43529412, 0.9411765, 1, 1)
+
+[resource]
+script = ExtResource("3_myhwj")
+id = "tesla"
+display_name = "Tesla Coilworks"
+color = Color(0.43529412, 0.9411765, 1, 1)
+fuel = "fuel_ion"
+drops_at = "glow_crater"
+pieces = Array[ExtResource("2_o8jcq")]([SubResource("Resource_tse51"), SubResource("Resource_mtl1x"), SubResource("Resource_2povr"), SubResource("Resource_0q144")])
+bonus_2 = SubResource("Resource_mos1l")
+bonus_3 = SubResource("Resource_61yvd")
+bonus_4 = SubResource("Resource_38rou")

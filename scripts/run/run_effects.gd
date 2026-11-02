@@ -86,6 +86,9 @@ func tick() -> void:
 
 
 func _process(delta: float) -> void:
+	if RunController.sim:
+		bursts.clear()
+		return
 	var keep := []
 	for b in bursts:
 		b["t"] = float(b["t"]) + delta

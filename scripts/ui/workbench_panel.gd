@@ -98,10 +98,20 @@ func _sets(kit: PanelKit) -> void:
 			if GameState.set_blueprints.has(piece):
 				kit.action("CRAFT " + label, GameState.craft_cost(piece), _craft_set.bind(piece), true, ItemDB.SLOT_ICONS[pd["slot"]])
 			elif rare_locked:
-				kit.note(label + " (%s): FIND ONE PIECE OR EARN GLOW CULT REP 4 FIRST." % String(ItemDB.SLOT_NAMES[pd["slot"]]).to_upper())
+				kit.note(label + " (%s): FIND ONE PIECE%s FIRST." % [String(ItemDB.SLOT_NAMES[pd["slot"]]).to_upper(), _reward_source(sid)])
 			else:
 				var bb := kit.action("BLUEPRINT " + label, {"sprinkles": Balance.SET_BLUEPRINT_COST}, _buy_bp.bind(piece), true, ItemDB.SLOT_ICONS[pd["slot"]])
 				bb.tooltip_text = "%s for the %s slot" % [pd["name"], ItemDB.SLOT_NAMES[pd["slot"]]]
+
+
+## " OR EARN <FACTION> REP <N>" when a faction reward unlocks this set's blueprints.
+func _reward_source(sid: String) -> String:
+	for fac in WorldDB.FACTIONS:
+		var rewards: Dictionary = WorldDB.FACTIONS[fac]["rewards"]
+		for lvl in rewards:
+			if rewards[lvl].get("set_blueprint", "") == sid:
+				return " OR EARN %s REP %d" % [String(WorldDB.FACTIONS[fac]["name"]).to_upper(), int(lvl)]
+	return ""
 
 
 func _craft_set(piece: String) -> void:

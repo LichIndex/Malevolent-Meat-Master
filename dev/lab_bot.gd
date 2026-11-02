@@ -1,0 +1,248 @@
+class_name LabBot
+extends RefCounted
+## The balance lab's pilot. Plays a run the way a decent player would, with
+## the same rules for every build so builds can be compared fairly:
+##  - aims where the flame covers the most urgent mutants (closest to the pig
+##    count most),
+##  - ignores mutants that are already done for (the stacks on them will kill
+##    them before they reach the pig) and fires only when the cone holds at
+##    least one mutant that is not - so it taps instead of wasting fuel,
+##  - picks the mounted tank that does the most damage to what is coming
+##    (shields, armour or meat) and swaps when another tank is clearly better
+##    or the active one runs dry,
+##  - vents before the 80% heat warning (it costs 30% flow) and resumes at
+##    45%; only when a mutant is about to reach the pig does it push on to 97%.
+##    It never overheats,
+##  - with one tank, lets it refill to 40% before firing again unless a
+##    mutant is about to reach the pig.
+## Call step() every frame from a node that processes before the run.
+## Every knob can be overridden per job ("bot": {"heat_stop": 0.95, ...}).
+
+var retarget := 0.1                  # seconds between aim decisions
+var tank_check := 0.5                # seconds between tank decisions
+var swap_gain := 1.5                 # swap only if another tank is 50% better
+var swap_cooldown := 3.0
+var heat_stop := 0.79
+var heat_panic_stop := 0.97
+var heat_resume := 0.45
+var reload_frac := 0.40
+var panic_burst := 0.15              # in a panic, fire once the tank holds this share (a 5-unit trickle wastes the regen delay)
+var panic_dist := 220.0              # px from the pig's contact point
+var candidates := 30
+
+var run: RunController
+var _aim_t := 0.0
+var _tank_t := 0.0
+var _swap_cd := 0.0
+var _cooling := false
+var _reloading := false
+var _has_target := false
+var _doomed_ids := {}                # instance id -> true, refreshed with every aim decision
+
+# stats for the lab's results
+var t_firing := 0.0
+var t_alive := 0.0
+var t_dry := 0.0
+var t_cooling := 0.0
+var swaps := 0
+var peak_enemies := 0
+
+
+func _init(r: RunController, knobs: Dictionary = {}) -> void:
+	run = r
+	for k in knobs:
+		if k in self:
+			set(k, knobs[k])
+
+
+func step(delta: float) -> void:
+	var p: Player = run.player
+	if p == null or not p.alive or run.state > RunController.State.EXTRACTING:
+		if p and p.thrower:
+			p.thrower.bot_trigger = 0
+		return
+	var th: Flamethrower = p.thrower
+	t_alive += delta
+	peak_enemies = maxi(peak_enemies, run.enemies.size())
+	p._mouse_aim = false
+	_aim_t -= delta
+	_tank_t -= delta
+	_swap_cd -= delta
+	if _aim_t <= 0.0:
+		_aim_t = retarget
+		_choose_aim(p)
+	if th.tanks.size() > 1 and _tank_t <= 0.0:
+		_tank_t = tank_check
+		_choose_tank(th)
+	# heat: vent before the warning; push on only in a panic; never overheat
+	var panic := _nearest_dist() < panic_dist
+	if th.heat >= th.heat_cap * (heat_panic_stop if panic else heat_stop):
+		_cooling = true
+	elif th.heat <= th.heat_cap * heat_resume or (panic and th.heat < th.heat_cap * heat_panic_stop * 0.9):
+		_cooling = false
+	# fuel
+	var fuel: float = th.fuel[th.active]
+	var cap: float = th.tanks[th.active]["capacity"]
+	if fuel < 1.0:
+		if th.tanks.size() > 1 and th.swap_t <= 0.0:
+			var alt := _fullest_other(th)
+			if alt >= 0:
+				th.swap_to(alt)
+				swaps += 1
+				_swap_cd = swap_cooldown
+		_reloading = th.tanks.size() == 1
+	elif _reloading and fuel >= cap * reload_frac:
+		_reloading = false
+	var hold := _cooling or (_reloading and not (panic and fuel >= maxf(5.0, cap * panic_burst)))
+	if th.firing and _reloading and panic:
+		hold = _cooling              # a panic burst, once started, empties the tank
+	var fire := _has_target and not hold and fuel >= 1.0
+	th.bot_trigger = 1 if fire else 0
+	if th.firing:
+		t_firing += delta
+	if fuel < 1.0:
+		t_dry += delta
+	if _cooling:
+		t_cooling += delta
+
+
+func _urgency(e: Enemy) -> float:
+	var d := e.position.distance_to(Balance.ENEMY_TARGET)
+	var w := 1.0 + 3.0 * clampf(1.0 - d / 700.0, 0.0, 1.0)
+	if d < panic_dist:
+		w += 10.0
+	if _doomed_ids.has(e.get_instance_id()):
+		return 0.0
+	return w
+
+
+## True when the stacks already on it will finish it before it reaches the pig.
+func _doomed(e: Enemy) -> bool:
+	if e.burns.is_empty():
+		return false
+	var spd := maxf(1.0, e.speed * (1.0 - clampf(e.slow, 0.0, 0.8)))
+	var now := e.local_clock(run.clock)
+	var until := now + minf(e.position.distance_to(e.target) / spd, 30.0)
+	var tanks: Array = run.lo["tanks"]
+	var share := 0.0
+	for key in e.burns:
+		var b: BurnStacks = e.burns[key]
+		if b.stack_count <= 0:
+			continue
+		var prof: Dictionary = tanks[key]
+		var eff_hp := 0.0
+		for pool in Enemy.POOLS:
+			eff_hp += float(e.pools[pool]) / maxf(float(prof["mult_" + pool]), Balance.MIN_FUEL_MULT)
+		if eff_hp <= 0.0:
+			return true
+		share += b.pending_damage(now, until) / eff_hp
+	return share >= 1.05
+
+
+func _nearest_dist() -> float:
+	var best := INF
+	for e in run.enemies:
+		if not e.dead:
+			best = minf(best, e.position.distance_to(Balance.ENEMY_TARGET))
+	return best
+
+
+func _choose_aim(p: Player) -> void:
+	var origin := p.muzzle_position()
+	var reach: float = run.lo["range"]
+	var half := deg_to_rad(float(run.lo["cone"]) * 0.5)
+	var live: Array = []
+	for e in run.enemies:
+		if not e.dead:
+			live.append([e.position.distance_to(Balance.ENEMY_TARGET), e])
+	_has_target = false
+	if live.is_empty():
+		return
+	live.sort_custom(func(a, b): return a[0] < b[0])
+	var info: Array = []             # [angle, dist, radius, weight]
+	_doomed_ids.clear()
+	for pair in live:
+		var e: Enemy = pair[1]
+		var to := (e.position + e.hit_offset) - origin
+		var dist := to.length()
+		if dist <= reach + e.radius + 60.0 and _doomed(e):
+			_doomed_ids[e.get_instance_id()] = true
+		info.append([to.angle(), dist, e.radius, _urgency(e)])
+	var best_score := -1.0
+	var best_angle: float = info[0][0]
+	for ci in mini(candidates, info.size()):
+		var c: Array = info[ci]
+		if float(c[1]) > reach + float(c[2]) or float(c[3]) <= 0.0:
+			continue
+		var a: float = clampf(float(c[0]), deg_to_rad(Balance.AIM_MIN_DEG), deg_to_rad(Balance.AIM_MAX_DEG))
+		var score := 0.0
+		for x in info:
+			var dist: float = x[1]
+			if dist > reach + float(x[2]):
+				continue
+			var off := absf(wrapf(float(x[0]) - a, -PI, PI))
+			if dist <= float(x[2]) or off <= half + atan2(float(x[2]), dist):
+				score += float(x[3])
+		if score > best_score:
+			best_score = score
+			best_angle = a
+	_has_target = best_score > 0.0
+	# the cone's apex is the muzzle and it points along the arm, so the arm angle
+	# is the angle from the muzzle to the target
+	p.aim_deg = clampf(rad_to_deg(best_angle), Balance.AIM_MIN_DEG, Balance.AIM_MAX_DEG)
+
+
+## Damage a tank would do to the mutants coming at the pig, by the pool they show.
+func _tank_value(prof: Dictionary) -> float:
+	var v := 0.0
+	var n := 0
+	for e in run.enemies:
+		if e.dead:
+			continue
+		var pool := "health"
+		if e.pools["shield"] > 0.0:
+			pool = "shield"
+		elif e.pools["armor"] > 0.0:
+			pool = "armor"
+		v += _urgency(e) * maxf(float(prof["mult_" + pool]), Balance.MIN_FUEL_MULT)
+		n += 1
+		if n >= candidates:
+			break
+	return v * float(prof["dmg"]) * float(prof["burn"])
+
+
+func _choose_tank(th: Flamethrower) -> void:
+	if _swap_cd > 0.0 or th.swap_t > 0.0:
+		return
+	var cur := _tank_value(th.tanks[th.active]) if float(th.fuel[th.active]) >= 1.0 else 0.0
+	var best := th.active
+	var best_v := cur
+	for i in th.tanks.size():
+		if i == th.active:
+			continue
+		var cap: float = th.tanks[i]["capacity"]
+		if float(th.fuel[i]) < cap * 0.25:
+			continue
+		var v := _tank_value(th.tanks[i])
+		if v > best_v * swap_gain:
+			best_v = v
+			best = i
+	if best != th.active:
+		th.swap_to(best)
+		swaps += 1
+		_swap_cd = swap_cooldown
+
+
+func _fullest_other(th: Flamethrower) -> int:
+	var best := -1
+	var best_f := 1.0
+	for i in th.tanks.size():
+		if i != th.active and float(th.fuel[i]) > best_f:
+			best_f = float(th.fuel[i])
+			best = i
+	return best
+
+
+func summary() -> Dictionary:
+	var a := maxf(0.001, t_alive)
+	return {"uptime": t_firing / a, "dry": t_dry / a, "cooling": t_cooling / a, "swaps": swaps, "peak_enemies": peak_enemies}

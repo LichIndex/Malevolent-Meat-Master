@@ -55,3 +55,14 @@ func prune(now: float) -> void:
 
 func clear() -> void:
 	prune(INF)
+
+
+## Raw damage these stacks will still deal between `now` and `until`
+## (used by the balance lab's bot to tell when a mutant is already done for).
+func pending_damage(now: float, until: float) -> float:
+	var total := 0.0
+	for i in range(_head, _expiry.size()):
+		var left := minf(_expiry[i], until) - now
+		if left > 0.0:
+			total += _damage[i] * floorf(left / Balance.TICK_INTERVAL)
+	return total

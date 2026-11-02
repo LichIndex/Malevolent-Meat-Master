@@ -2,7 +2,11 @@
 
 The second build of the pig-with-a-flamethrower extraction game. v0.1's core fight is unchanged: coat the horde in burn stacks, then survive the extraction countdown. Around it, v0.2 adds the lateral progression systems from the *Lateral Progression Spec*: a buildable Smokehouse yard with fuel stills, a seven-part modular flamethrower with multiple tanks and heat, sauces and three factions with their own tastes, a food truck you drive and park, part effects and sets, and the cat high-five counter.
 
-Placeholder art: stylised post-apocalyptic pixel art. Every sprite is swappable; see **ART_GUIDE.md**.
+Art: the HD post-apocalyptic art pack, fitted to the game by `tools/art_pipeline/fit_art.py`, with four cosmetic variants per mutant. Every sprite is swappable; see **ART_GUIDE.md**.
+
+**Balance:** a headless balance lab plays thousands of seeded runs with bots and long careers with long-play bots. **BALANCE_REPORT.md** has the latest results, **BALANCE_LAB.md** the tuning method and how to run it.
+
+**Adding part effects and sets:** they're resource files you edit in the Inspector, with no code needed. See **CONTENT_GUIDE.md**. **CONTENT_CATALOG.md** lists every part, effect and set currently in the game.
 
 ## Opening it
 
@@ -79,6 +83,7 @@ Upgrades: a bigger line (queue size), the catnip plant (faster arrivals) and lur
 | Destinations | Smokehouse Outskirts (neutral, balanced growth), Rust Flats (armor grows fast; unlocks at best threat 3), Glow Crater (shields; needs truck engine 1), Sewer Delta (health; needs Rust Barons reputation 1) |
 | Factions (ideal spicy / sweet / savory) | Rust Barons 4/1/3 (love ribs), Glow Cult 1/4/2 (love belly), Sewer Kings 2/1/5 (love brisket) |
 | Sets | Glacier Works → Frost Napalm, Foundry Rig → Molten Slag, Tesla Coilworks → Arc Gel, Grease Fire → Grease Bomb, Hellmouth (rare: stacks stop expiring in the cone) |
+| Affixes (numeric part effects) | Sticky, Potent, Recycling, Bulging, Pressurized, Cooled, plus fuel-only Greasy (Lard), Boggy (Napalm), Molten (Thermite), Ionized (Ion Gel), Smooth (Hooch) |
 | Behaviors (rare part effects) | Spreading, Chilling, Toxic, Volatile |
 | Recipes | Basic Rub, Backyard Glaze (starter); Baron's Brimstone Rub, Halo Honey Glaze, Royal Marrow Gravy (faction reputation) |
 
@@ -124,12 +129,15 @@ All numbers live in `scripts/data/balance.gd` unless noted.
 ```
 project.godot                  name "Malevolent Meat Master v0.2", own user dir
 data/art_manifest.gd           every sprite / font / sound path and anchor point (swap art here)
+content/effects/               one .tres per part effect (affix or behavior)   <- add effects here
+content/sets/                  one .tres per set, with its pieces and bonuses  <- add sets here
 scripts/
-  autoload/                    Art, Sfx, GameState (save, economy, idle time), Controls
+  autoload/                    Art, Sfx, Content (loads + checks content/), GameState (save, economy, idle time), Controls
+  content/                     EffectDef, SetDef, SetPieceDef, SetBonusDef, EffectMechanics (the resource types)
   data/
     balance.gd                 all tunable numbers
-    item_db.gd                 parts, tank mods, armor, qualities, affixes, behaviors
-    set_db.gd                  sets and set pieces
+    item_db.gd                 parts, tank mods, armor, qualities, the stat table (effects load from content/)
+    set_db.gd                  set lookups (sets load from content/)
     fuel_db.gd                 fuels, stills, attachments
     world_db.gd                materials, destinations, factions, cuts, ingredients, recipes,
                                yard expansions, devices (upgrades), lures, cats
@@ -140,9 +148,15 @@ scripts/
   ui/                          title, hub, loadout_tab, production_tab (+ workbench_panel,
                                kitchen_panel), map_tab, cat_panel, panel_kit, theme
 scenes/                        title.tscn -> hub.tscn -> run.tscn
-assets/                        generated placeholder sprites, font and sounds
+assets/                        HD sprites (fitted from the art pack), font and sounds
 tests/                         headless test scenes (below)
-tools/placeholder_art/         the Python that generates the placeholder art (Godot ignores it)
+dev/content_catalog.tscn       press F6 to regenerate CONTENT_CATALOG.md
+dev/rig_preview.tscn           press F6 to check the assembled pig in six builds and aim angles
+dev/balance_lab.tscn           headless batch runner: seeded, visuals-off runs played by LabBot (dev/lab_bot.gd)
+dev/progression_lab.tscn       long-play bot: plays a whole career from a fresh save
+tools/art_pipeline/            fit_art.py fits new art to the manifest (Godot ignores tools/)
+tools/balance/                 the balance lab's Python side: experiments, careers, analysis, tune.py
+tools/placeholder_art/         the old placeholder art generators
 ```
 
 ## Tests
@@ -158,11 +172,17 @@ The test scenes write to their own save files and never touch your real save.
   - truck sales and reputation unlocks;
   - cats and lures, idle vats and storage caps;
   - save/load and corrupt-save handling.
+* `content_test.tscn` (41 checks) covers:
+  - every content file loads cleanly and matches the original tables;
+  - the loader rejects broken files with a clear message;
+  - the Inspector shows the right fields for each kind and slot;
+  - a brand-new effect and set written to disk roll, equip, transform, drop at their home, and vanish cleanly from saves when deleted.
 * `hub_test.tscn` tours every tab, spot and sub-tab, then clicks random enabled buttons (default 600; add `-- clicks=1500` for more) to catch UI errors.
-* `smoke_test.tscn` runs a bot through a real run, swapping tanks and managing heat, then extracts. Options: `-- strong`, `-- noextract`, `-- dest=rust_flats`.
+* `smoke_test.tscn` runs a bot through a real run, swapping tanks and managing heat, then extracts. Options: `-- strong`, `-- noextract`, `-- dest=rust_flats`, `-- beh=toxic` (the behavior on every strong part), `-- set=grease` (wear a full set).
 * `shots.tscn` builds a mid-game save and screenshots every screen. It needs a display.
+* `dev/balance_lab.tscn` and `dev/progression_lab.tscn` are the balance lab (see **BALANCE_LAB.md**). They take `-- save=user://x.json` so they never touch your save.
 
-All 37 scripts load with zero warnings under Godot 4.7.2's default warning settings. The `.uid` files next to each script are part of the project (Godot 4.4+ convention); keep them alongside the scripts.
+All scripts load and run cleanly under Godot 4.7.2 (the 45 game scripts were checked with zero warnings at the default settings; the balance lab scripts were added after that check). The `.uid` files next to each script are part of the project (Godot 4.4+ convention); keep them alongside the scripts.
 
 ```
 godot --headless --path . res://tests/state_test.tscn
@@ -174,4 +194,4 @@ godot --headless --path . --fixed-fps 60 res://tests/smoke_test.tscn -- strong d
 
 * All content is placeholder: the art, the sounds, and the numbers marked *proposed* in the spec.
 * There is no tutorial. Toasts and panel notes do the explaining.
-* Balance has only been checked by bots and the test suite, not by long play.
+* Balance has been checked by bots (about 2,400 lab runs and 14 long-play careers), not yet by human long play. The report's recommended changes are not applied. See **BALANCE_REPORT.md**.

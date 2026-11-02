@@ -1,0 +1,7 @@
+{
+ "toxic 0.5 s, r 40": {"behaviors": {"toxic": {"cloud_seconds": 0.5, "cloud_radius": 40.0}}},
+ "foundry: spout 500, slag 1/tick 0.25 s r 40": {"parts": {"foundry_spout": {"range": 500.0}}, "sets": {"foundry": {"2": {"stats": {"mult_armor_pct": 0.0, "potency_pct": 0.15}}, "3": {"stats": {"mult_armor_pct": 0.0, "potency_pct": 0.15}}, "4": {"mechanics": {"cloud_stacks": 1, "cloud_seconds": 0.25, "cloud_radius": 40.0}}}}},
+ "foundry: spout 460, slag 1/tick 0.5 s r 45": {"parts": {"foundry_spout": {"range": 460.0}}, "sets": {"foundry": {"2": {"stats": {"mult_armor_pct": 0.0, "potency_pct": 0.15}}, "3": {"stats": {"mult_armor_pct": 0.0, "potency_pct": 0.15}}, "4": {"mechanics": {"cloud_stacks": 1, "cloud_seconds": 0.5, "cloud_radius": 45.0}}}}},
+ "grease: gun 400, splash 1, bomb 3": {"parts": {"grease_gun": {"range": 400.0}}, "sets": {"grease": {"3": {"mechanics": {"explode_stacks": 1, "explode_radius": 60.0}}, "4": {"mechanics": {"explode_stacks": 3, "explode_radius": 80.0}}}}},
+ "glacier: bell 420": {"parts": {"glacier_bell": {"range": 420.0}}, "sets": {"glacier": {"4": {"mechanics": {"shatter": 0.15}}}}}
+}

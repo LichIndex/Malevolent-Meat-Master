@@ -26,7 +26,8 @@ const SLOT_MATERIAL := {
 const TIER_MATERIAL_COST := [1, 6, 15, 35, 80]
 
 ## cost = cash; tier sets the material cost and salvage depth.
-const PARTS := {
+## (A static var rather than a const so the balance lab can try new numbers in memory.)
+static var PARTS: Dictionary = {
 	# fuel lines: flow (units/s)
 	"line_hose":      {"slot": "line", "name": "Garden Hose", "flow": 8.0, "cost": 60, "tier": 0, "hose": "5f8a3a", "hose_w": 3.0, "desc": "Green, cracked, smells like the old world."},
 	"line_braided":   {"slot": "line", "name": "Braided Steel Line", "flow": 12.0, "cost": 300, "tier": 1, "hose": "9aa2ab", "hose_w": 3.0, "desc": "Stripped off a crashed gyrocopter."},
@@ -83,29 +84,28 @@ const QUALITIES := [
 	{"name": "Malevolent", "mult": 1.50, "affixes": [3, 3], "power": 1.6,  "color": "ff5a2a", "weight": 0.5,  "shift": 1.0},
 ]
 
-## stat keys: flow_pct, potency_pct, burn_pct, capacity_pct, regen_flat, heat_pct (negative = cooler),
-## mult_armor_pct, mult_shield_pct. "fuel" limits an affix to one fuel.
-const AFFIXES := {
-	"sticky":      {"label": "Sticky",      "stat": "burn_pct",     "min": 0.08, "max": 0.20, "fmt": "+%d%% burn duration", "pct": true},
-	"potent":      {"label": "Potent",      "stat": "potency_pct",  "min": 0.06, "max": 0.15, "fmt": "+%d%% stack damage",  "pct": true},
-	"recycling":   {"label": "Recycling",   "stat": "regen_flat",   "min": 0.6,  "max": 1.6,  "fmt": "+%.1f fuel regen/s",  "pct": false},
-	"bulging":     {"label": "Bulging",     "stat": "capacity_pct", "min": 0.08, "max": 0.20, "fmt": "+%d%% tank capacity", "pct": true},
-	"pressurized": {"label": "Pressurized", "stat": "flow_pct",     "min": 0.05, "max": 0.12, "fmt": "+%d%% flow",          "pct": true},
-	"cooled":      {"label": "Cooled",      "stat": "heat_pct",     "min": -0.15, "max": -0.06, "fmt": "%d%% heat",         "pct": true},
-	"greasy":      {"label": "Greasy",      "stat": "potency_pct",  "fuel": "fuel_lard",     "min": 0.15, "max": 0.35, "fmt": "Lard: +%d%% stack damage",     "pct": true},
-	"boggy":       {"label": "Boggy",       "stat": "burn_pct",     "fuel": "fuel_napalm",   "min": 0.20, "max": 0.45, "fmt": "Napalm: +%d%% burn duration",  "pct": true},
-	"molten":      {"label": "Molten",      "stat": "mult_armor_pct", "fuel": "fuel_thermite", "min": 0.20, "max": 0.45, "fmt": "Thermite: +%d%% vs armor",   "pct": true},
-	"ionized":     {"label": "Ionized",     "stat": "mult_shield_pct", "fuel": "fuel_ion",    "min": 0.20, "max": 0.45, "fmt": "Ion Gel: +%d%% vs shields", "pct": true},
-	"smooth":      {"label": "Smooth",      "stat": "heat_pct",     "fuel": "fuel_hooch",    "min": -0.40, "max": -0.20, "fmt": "Hooch: %d%% heat",            "pct": true},
+## Stats that affixes and set bonuses can raise. fmt = automatic text
+## (%d gets the value as a whole percent for pct stats). per_fuel = false
+## means the stat only works when it applies to every fuel.
+const STATS := {
+	"flow_pct":        {"label": "Flow", "fmt": "+%d%% flow", "pct": true, "per_fuel": false, "desc": "More fuel units per second (more stacks, more heat)."},
+	"potency_pct":     {"label": "Stack damage", "fmt": "+%d%% stack damage", "pct": true, "per_fuel": true, "desc": "Each burn stack hits harder."},
+	"burn_pct":        {"label": "Burn duration", "fmt": "+%d%% burn duration", "pct": true, "per_fuel": true, "desc": "Stacks last longer before expiring."},
+	"capacity_pct":    {"label": "Tank capacity", "fmt": "+%d%% tank capacity", "pct": true, "per_fuel": true, "desc": "Bigger tank."},
+	"regen_flat":      {"label": "Fuel regen", "fmt": "+%.1f fuel regen/s", "pct": false, "per_fuel": true, "desc": "Fuel units refilled per second."},
+	"heat_pct":        {"label": "Heat", "fmt": "%+d%% heat", "pct": true, "per_fuel": true, "desc": "Heat per unit fired. Negative = cooler."},
+	"mult_armor_pct":  {"label": "Vs armor", "fmt": "+%d%% vs armor", "pct": true, "per_fuel": true, "desc": "Damage multiplier against armor."},
+	"mult_shield_pct": {"label": "Vs shields", "fmt": "+%d%% vs shields", "pct": true, "per_fuel": true, "desc": "Damage multiplier against shields."},
+	"breaker_pct":     {"label": "Vs shields + armor", "fmt": "+%d%% vs shields and armor", "pct": true, "per_fuel": true, "desc": "Damage multiplier against both shields and armor."},
 }
 
-## Rare behaviours: new mechanics. At most one per part.
-const BEHAVIORS := {
-	"spread":   {"label": "Spreading", "desc": "Burns jump to 2 nearby mutants when a burning mutant dies"},
-	"chill":    {"label": "Chilling",  "desc": "Burning mutants are slowed 20%"},
-	"toxic":    {"label": "Toxic",     "desc": "Kills leave a toxic cloud that keeps burning for 3 s"},
-	"volatile": {"label": "Volatile",  "desc": "Burning kills explode, putting 8 stacks on mutants nearby"},
-}
+## Part effects are content files in res://content/effects/ (see
+## CONTENT_GUIDE.md). The Content autoload loads them into these tables at
+## startup, in the shapes the rest of the game reads:
+##   AFFIXES[id]   = {label, stat, min, max, fmt, pct, fuel?, weight, min_quality}
+##   BEHAVIORS[id] = {label, desc, mechanics: {key: value}, weight, min_quality}
+static var AFFIXES: Dictionary = {}
+static var BEHAVIORS: Dictionary = {}
 
 const STARTER_PARTS := ["line_hose", "nozzle_bell", "chassis_strap", "pump_hand", "igniter_spark", "filter_sock", "shroud_tape"]
 const STARTER_ARMOR := "armor_none"
