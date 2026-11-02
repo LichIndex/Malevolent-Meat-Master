@@ -1,0 +1,13 @@
+# Godot and source files use LF everywhere (also on Windows checkouts).
+* text=auto eol=lf
+*.png binary
+*.jpg binary
+*.wav binary
+*.ogg binary
+*.mp3 binary
+*.mp4 binary
+*.ttf binary
+*.otf binary
+*.zip binary
+*.pdf binary
+*.docx binary

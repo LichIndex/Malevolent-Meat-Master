@@ -1,0 +1,40 @@
+extends Node
+## Registers the game's input actions at startup so the project runs without
+## touching Project Settings > Input Map. Any action you define there yourself
+## takes priority (it is left untouched).
+
+func _ready() -> void:
+	_add("fire", [_mouse(MOUSE_BUTTON_LEFT), _key(KEY_SPACE)])
+	_add("extract", [_key(KEY_E)])
+	_add("aim_up", [_key(KEY_W), _key(KEY_UP)])
+	_add("aim_down", [_key(KEY_S), _key(KEY_DOWN)])
+	_add("pause", [_key(KEY_ESCAPE), _key(KEY_P)])
+	_set_cursor()
+
+
+func _add(action: String, events: Array) -> void:
+	if InputMap.has_action(action):
+		return
+	InputMap.add_action(action)
+	for e in events:
+		InputMap.action_add_event(action, e)
+
+
+func _key(k: Key) -> InputEventKey:
+	var e := InputEventKey.new()
+	e.physical_keycode = k
+	return e
+
+
+func _mouse(b: MouseButton) -> InputEventMouseButton:
+	var e := InputEventMouseButton.new()
+	e.button_index = b
+	return e
+
+
+func _set_cursor() -> void:
+	var d := Art.def("ui_cursor")
+	if d.is_empty() or DisplayServer.get_name() == "headless":
+		return
+	var tex := Art.texture("ui_cursor")
+	Input.set_custom_mouse_cursor(tex, Input.CURSOR_ARROW, d.get("hotspot", Vector2.ZERO))

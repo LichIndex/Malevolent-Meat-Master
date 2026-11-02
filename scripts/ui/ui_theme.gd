@@ -1,0 +1,187 @@
+class_name UITheme
+extends RefCounted
+## Builds the shared scrap-metal UI theme from the manifest's UI skins.
+
+const TEXT := Color("f1e6cc")
+const TEXT_DIM := Color("a8977c")
+const ACCENT := Color("ffb43b")
+const HOT := Color("ff6a2a")
+const GOOD := Color("8fe06a")
+const BAD := Color("ff4a3a")
+const SHIELD := Color("4fe0ff")
+const ARMOR := Color("b5bcc4")
+const HEALTH := Color("e8433a")
+const CASH := Color("a7e06a")
+const OUTLINE := Color("1a1012")
+
+const SIZE_SMALL := 20
+const SIZE_NORMAL := 20
+const SIZE_BIG := 30
+const SIZE_HUGE := 50
+
+static var _theme: Theme
+
+
+static func get_theme() -> Theme:
+	if _theme:
+		return _theme
+	var t := Theme.new()
+	var f := Art.font()
+	t.default_font = f
+	t.default_font_size = SIZE_NORMAL
+
+	# Label
+	t.set_color("font_color", "Label", TEXT)
+	t.set_color("font_outline_color", "Label", OUTLINE)
+	t.set_color("font_shadow_color", "Label", Color(0, 0, 0, 0.6))
+	t.set_constant("outline_size", "Label", 6)
+	t.set_constant("shadow_offset_x", "Label", 2)
+	t.set_constant("shadow_offset_y", "Label", 2)
+	t.set_constant("line_spacing", "Label", 2)
+
+	# RichTextLabel
+	for fn in ["normal_font", "bold_font", "italics_font", "mono_font"]:
+		t.set_font(fn, "RichTextLabel", f)
+	for fs in ["normal_font_size", "bold_font_size", "italics_font_size", "mono_font_size"]:
+		t.set_font_size(fs, "RichTextLabel", SIZE_NORMAL)
+	t.set_color("default_color", "RichTextLabel", TEXT)
+	t.set_color("font_outline_color", "RichTextLabel", OUTLINE)
+	t.set_constant("outline_size", "RichTextLabel", 4)
+	t.set_constant("line_separation", "RichTextLabel", 4)
+
+	# Buttons
+	var states := {"normal": "ui_button_normal", "hover": "ui_button_hover", "pressed": "ui_button_pressed",
+				   "disabled": "ui_button_disabled", "focus": ""}
+	for st in states:
+		if states[st] == "":
+			var empty := StyleBoxEmpty.new()
+			t.set_stylebox(st, "Button", empty)
+			continue
+		var sb := tex_box(states[st], 10, 6)
+		t.set_stylebox(st, "Button", sb)
+	t.set_stylebox("hover_pressed", "Button", tex_box("ui_button_pressed", 10, 6))
+	t.set_color("font_color", "Button", TEXT)
+	t.set_color("font_hover_color", "Button", Color.WHITE)
+	t.set_color("font_pressed_color", "Button", ACCENT)
+	t.set_color("font_hover_pressed_color", "Button", ACCENT)
+	t.set_color("font_focus_color", "Button", TEXT)
+	t.set_color("font_disabled_color", "Button", Color("6a5f55"))
+	t.set_color("font_outline_color", "Button", OUTLINE)
+	t.set_constant("outline_size", "Button", 4)
+	t.set_constant("h_separation", "Button", 10)
+	t.set_constant("icon_max_width", "Button", 30)
+
+	# Panels
+	var panel := tex_box("ui_panel", 18, 16)
+	t.set_stylebox("panel", "PanelContainer", panel)
+	t.set_stylebox("panel", "Panel", panel)
+
+	# Tabs
+	var tab_sel := StyleBoxFlat.new()
+	tab_sel.bg_color = Color("7a3520")
+	tab_sel.border_color = Color("c06a35")
+	tab_sel.set_border_width_all(3)
+	tab_sel.border_width_bottom = 0
+	tab_sel.set_content_margin_all(8)
+	var tab_un := tab_sel.duplicate() as StyleBoxFlat
+	tab_un.bg_color = Color("2f2420")
+	tab_un.border_color = Color("4a3a30")
+	var tab_hov := tab_sel.duplicate() as StyleBoxFlat
+	tab_hov.bg_color = Color("4a2a20")
+	t.set_stylebox("tab_selected", "TabContainer", tab_sel)
+	t.set_stylebox("tab_unselected", "TabContainer", tab_un)
+	t.set_stylebox("tab_hovered", "TabContainer", tab_hov)
+	t.set_stylebox("tab_focus", "TabContainer", StyleBoxEmpty.new())
+	t.set_stylebox("panel", "TabContainer", tex_box("ui_panel", 16, 14))
+	t.set_color("font_selected_color", "TabContainer", ACCENT)
+	t.set_color("font_unselected_color", "TabContainer", TEXT_DIM)
+	t.set_color("font_hovered_color", "TabContainer", TEXT)
+	t.set_color("font_outline_color", "TabContainer", OUTLINE)
+	t.set_constant("outline_size", "TabContainer", 4)
+	t.set_font_size("font_size", "TabContainer", SIZE_NORMAL)
+
+	# Scrollbars
+	var grab := StyleBoxFlat.new()
+	grab.bg_color = Color("9a4f2a")
+	grab.set_corner_radius_all(0)
+	grab.set_content_margin_all(5)
+	var grab_h := grab.duplicate() as StyleBoxFlat
+	grab_h.bg_color = Color("e0904a")
+	var track := StyleBoxFlat.new()
+	track.bg_color = Color("140e0c")
+	track.set_content_margin_all(5)
+	for sb_type in ["VScrollBar", "HScrollBar"]:
+		t.set_stylebox("grabber", sb_type, grab)
+		t.set_stylebox("grabber_highlight", sb_type, grab_h)
+		t.set_stylebox("grabber_pressed", sb_type, grab_h)
+		t.set_stylebox("scroll", sb_type, track)
+		t.set_stylebox("scroll_focus", sb_type, track)
+
+	# Tooltips
+	t.set_stylebox("panel", "TooltipPanel", tex_box("ui_tooltip", 10, 8))
+	t.set_color("font_color", "TooltipLabel", TEXT)
+	t.set_font("font", "TooltipLabel", f)
+	t.set_font_size("font_size", "TooltipLabel", SIZE_SMALL)
+
+	_theme = t
+	return t
+
+
+static func tex_box(art_id: String, margin_h: float, margin_v: float) -> StyleBoxTexture:
+	var sb := StyleBoxTexture.new()
+	sb.texture = Art.texture(art_id)
+	var m := float(Art.margin_of(art_id))
+	sb.texture_margin_left = m
+	sb.texture_margin_right = m
+	sb.texture_margin_top = m
+	sb.texture_margin_bottom = m
+	sb.content_margin_left = margin_h
+	sb.content_margin_right = margin_h
+	sb.content_margin_top = margin_v
+	sb.content_margin_bottom = margin_v
+	return sb
+
+
+# ------------------------------------------------------------------ small builders
+static func label(text: String, size := SIZE_NORMAL, color := TEXT) -> Label:
+	var l := Label.new()
+	l.text = text
+	l.add_theme_font_size_override("font_size", size)
+	l.add_theme_color_override("font_color", color)
+	return l
+
+
+static func icon_rect(art_id: String, px := 32, frame := 0) -> TextureRect:
+	var r := TextureRect.new()
+	r.texture = Art.frame_texture(art_id, frame)
+	r.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	r.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	r.custom_minimum_size = Vector2(px, px)
+	r.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	return r
+
+
+static func button(text: String, art_icon := "") -> Button:
+	var b := Button.new()
+	b.text = text
+	b.focus_mode = Control.FOCUS_NONE
+	if art_icon != "":
+		b.icon = Art.frame_texture(art_icon)
+		b.expand_icon = true
+	b.mouse_entered.connect(func(): Sfx.play("ui_click", -18.0, 0.2, 0.05))
+	return b
+
+
+static func money(v: float) -> String:
+	var n := int(round(v))
+	var s := str(absi(n))
+	var out := ""
+	while s.length() > 3:
+		out = "," + s.substr(s.length() - 3) + out
+		s = s.substr(0, s.length() - 3)
+	return ("-$" if n < 0 else "$") + s + out
+
+
+static func time_text(sec: float) -> String:
+	var t := int(sec)
+	return "%02d:%02d" % [t / 60, t % 60]

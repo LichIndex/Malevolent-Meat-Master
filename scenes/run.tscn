@@ -1,0 +1,27 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://scripts/run/run.gd" id="1_run"]
+[ext_resource type="Script" path="res://scripts/run/damage_numbers.gd" id="2_num"]
+[ext_resource type="Script" path="res://scripts/run/hud.gd" id="3_hud"]
+
+[node name="Run" type="Node2D"]
+script = ExtResource("1_run")
+
+[node name="Background" type="Sprite2D" parent="."]
+centered = false
+
+[node name="Decals" type="Node2D" parent="."]
+
+[node name="World" type="Node2D" parent="."]
+y_sort_enabled = true
+
+[node name="FX" type="Node2D" parent="."]
+
+[node name="Numbers" type="Node2D" parent="."]
+script = ExtResource("2_num")
+
+[node name="Camera2D" type="Camera2D" parent="."]
+anchor_mode = 0
+
+[node name="HUD" type="CanvasLayer" parent="."]
+script = ExtResource("3_hud")
