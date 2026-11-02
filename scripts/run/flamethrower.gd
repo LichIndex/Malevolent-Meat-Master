@@ -1,26 +1,29 @@
 class_name Flamethrower
 extends Node2D
-## The weapon. Sits at the muzzle and rotates with the arm.
-##
-## While the trigger is held and fuel remains it spends whole propellant units
-## at `flow` units per second. Every unit spent is reported through
-## `units_fired`; the Run applies one burn stack per unit to every enemy in the
-## cone. There is no direct-hit damage anywhere (design doc §2).
+## The weapon, sitting at the muzzle. Several tanks may be mounted; one fires
+## at a time and the pig swaps between them. Every unit spent is reported via
+## `units_fired`; the Run applies one burn stack per unit to every mutant in
+## the cone. Heat builds while firing and escalates into damage at the cap.
 
-signal units_fired(units: int)
+signal units_fired(units: int, tank: int)
 signal ran_dry
+signal swapped(tank: int)
+signal overheating(delta: float)     # emitted every frame the gun sits at max heat while firing
 
+var tanks: Array = []                # profiles from GameState.compute_loadout()
+var fuel: Array = []                 # current fuel per tank
+var active := 0
 var flow := 8.0
-var capacity := 120.0
-var fuel := 120.0
-var regen := 5.0
 var cone_deg := 24.0
 var range_px := 500.0
-var fuel_color := Color("e8c070")
+var heat := 0.0
+var heat_cap := 100.0
+var cool := 25.0
 var enabled := true
 var trigger := false
 var firing := false
 var dry := false
+var swap_t := 0.0
 
 var _acc := 0.0
 var _since_fire := 99.0
@@ -31,14 +34,28 @@ var _pilot: AnimatedSprite2D
 var _glow: Sprite2D
 
 
-func setup(s: Dictionary) -> void:
-	flow = s["flow"]
-	capacity = s["capacity"]
-	fuel = capacity
-	regen = s["regen"]
-	cone_deg = s["cone"]
-	range_px = s["range"]
-	fuel_color = s["fuel_color"]
+func setup(lo: Dictionary) -> void:
+	tanks = lo["tanks"]
+	fuel = []
+	for t in tanks:
+		fuel.append(float(t["capacity"]))
+	flow = lo["flow"]
+	cone_deg = lo["cone"]
+	range_px = lo["range"]
+	heat_cap = lo["heat_cap"]
+	cool = lo["cool"]
+
+
+func profile() -> Dictionary:
+	return tanks[active]
+
+
+func warm() -> bool:
+	return heat >= heat_cap * Balance.HEAT_WARN
+
+
+func overheated() -> bool:
+	return heat >= heat_cap - 0.001
 
 
 func _ready() -> void:
@@ -101,44 +118,70 @@ func _ready() -> void:
 	curve.add_point(Vector2(0.35, 1.0))
 	curve.add_point(Vector2(1.0, 1.7))
 	_flames.scale_amount_curve = curve
-	_flames.color_ramp = _flame_gradient()
 	add_child(_flames)
+	_apply_fuel_look()
 
 	_pilot = Art.make_sprite("fx_pilot", "flicker")
 	_pilot.scale *= 0.8
 	add_child(_pilot)
 
 
-func _flame_gradient() -> Gradient:
-	# white-hot core -> fuel-tinted body -> deep red -> fade
+func _apply_fuel_look() -> void:
+	if tanks.is_empty():
+		return
+	var tint: Color = profile()["color"]
 	var g := Gradient.new()
-	var tint := fuel_color
 	g.set_color(0, Color(1.0, 0.98, 0.85, 1.0))
-	g.set_color(1, Color(0.35, 0.08, 0.04, 0.0))
-	g.add_point(0.12, Color(1.0, 0.85, 0.35, 1.0).lerp(tint, 0.25))
-	g.add_point(0.35, Color(1.0, 0.55, 0.12, 0.95).lerp(tint, 0.35))
-	g.add_point(0.65, Color(0.9, 0.25, 0.08, 0.75))
-	return g
+	g.set_color(1, tint.darkened(0.7) * Color(1, 1, 1, 0))
+	g.add_point(0.12, Color(1.0, 0.85, 0.35, 1.0).lerp(tint, 0.35))
+	g.add_point(0.35, Color(1.0, 0.55, 0.12, 0.95).lerp(tint, 0.55))
+	g.add_point(0.65, Color(0.9, 0.25, 0.08, 0.75).lerp(tint, 0.3))
+	_flames.color_ramp = g
+	_glow.modulate = Color(tint.r, tint.g * 0.7, tint.b * 0.5, _glow.modulate.a)
+
+
+func swap_to(i: int) -> void:
+	if i == active or i < 0 or i >= tanks.size():
+		return
+	active = i
+	swap_t = Balance.TANK_SWAP_TIME
+	_acc = 0.0
+	_apply_fuel_look()
+	swapped.emit(i)
 
 
 func _process(delta: float) -> void:
+	if enabled and tanks.size() > 1:
+		if Input.is_action_just_pressed("swap_next"):
+			swap_to((active + 1) % tanks.size())
+		elif Input.is_action_just_pressed("swap_prev"):
+			swap_to((active - 1 + tanks.size()) % tanks.size())
+		for k in mini(3, tanks.size()):
+			if Input.is_action_just_pressed("tank_%d" % (k + 1)):
+				swap_to(k)
+	swap_t = maxf(0.0, swap_t - delta)
 	trigger = enabled and Input.is_action_pressed("fire")
-	if trigger and fuel >= 1.0:
+	var prof: Dictionary = profile() if not tanks.is_empty() else {}
+	if trigger and swap_t <= 0.0 and not tanks.is_empty() and fuel[active] >= 1.0:
 		if not firing:
 			Sfx.play("flame_start", -6.0)
 		firing = true
 		dry = false
 		_since_fire = 0.0
-		_acc += flow * delta
+		var eff_flow := flow * (Balance.HEAT_WARN_FLOW if warm() else 1.0)
+		_acc += eff_flow * delta
 		var units := 0
-		while _acc >= 1.0 and fuel >= 1.0:
+		while _acc >= 1.0 and fuel[active] >= 1.0:
 			_acc -= 1.0
-			fuel -= 1.0
+			fuel[active] -= 1.0
 			units += 1
 		if units > 0:
-			units_fired.emit(units)
+			heat = minf(heat_cap, heat + units * float(prof["heat"]))
+			units_fired.emit(units, active)
+		if overheated():
+			overheating.emit(delta)
 	else:
-		if trigger and fuel < 1.0 and not dry:
+		if trigger and not tanks.is_empty() and fuel[active] < 1.0 and not dry and swap_t <= 0.0:
 			dry = true
 			Sfx.play("sputter", 0.0)
 			ran_dry.emit()
@@ -147,13 +190,19 @@ func _process(delta: float) -> void:
 		firing = false
 		_acc = 0.0
 		_since_fire += delta
-		if _since_fire >= Balance.FUEL_REGEN_DELAY:
-			fuel = minf(capacity, fuel + regen * delta)
+		if _since_fire >= Balance.HEAT_COOL_DELAY:
+			heat = maxf(0.0, heat - cool * delta)
+	# regeneration: the active tank only while idle, inactive tanks always
+	for i in tanks.size():
+		var t: Dictionary = tanks[i]
+		if i == active and (firing or _since_fire < Balance.FUEL_REGEN_DELAY):
+			continue
+		fuel[i] = minf(float(t["capacity"]), fuel[i] + float(t["regen"]) * delta)
 
 	_flames.emitting = firing
 	_smoke.emitting = firing
 	Sfx.set_flame(firing)
-	_pilot.visible = fuel >= 1.0 and enabled
+	_pilot.visible = enabled and not tanks.is_empty() and fuel[active] >= 1.0
 	_fire_t += delta
 	var target_a := 0.55 + 0.1 * sin(_fire_t * 30.0) if firing else 0.0
 	_glow.modulate.a = move_toward(_glow.modulate.a, target_a, delta * 4.0)
@@ -163,26 +212,25 @@ func _process(delta: float) -> void:
 func stop() -> void:
 	enabled = false
 	firing = false
-	_flames.emitting = false
-	_smoke.emitting = false
+	if _flames:
+		_flames.emitting = false
+		_smoke.emitting = false
 	Sfx.set_flame(false)
 
 
 func _draw() -> void:
-	if not enabled:
+	if not enabled or tanks.is_empty():
 		return
-	# the cone's true boundaries (design doc §13: cone must be legible)
 	var half := deg_to_rad(cone_deg * 0.5)
 	var pts := PackedVector2Array([Vector2.ZERO])
 	var steps := 18
 	for i in steps + 1:
 		var a := -half + (2.0 * half) * i / steps
 		pts.append(Vector2.from_angle(a) * range_px)
-	var fill := Color(1.0, 0.55, 0.15, 0.10 if firing else 0.035)
+	var tint: Color = profile()["color"]
+	var fill := Color(tint.r, tint.g * 0.7, tint.b * 0.4, 0.10 if firing else 0.035)
 	draw_colored_polygon(pts, fill)
-	var edge := Color(1.0, 0.75, 0.35, 0.45 if firing else 0.22)
-	var a_end := Vector2.from_angle(-half) * range_px
-	var b_end := Vector2.from_angle(half) * range_px
-	draw_dashed_line(Vector2.ZERO, a_end, edge, 2.0, 8.0)
-	draw_dashed_line(Vector2.ZERO, b_end, edge, 2.0, 8.0)
+	var edge := Color(tint.r, tint.g, tint.b * 0.7, 0.45 if firing else 0.22)
+	draw_dashed_line(Vector2.ZERO, Vector2.from_angle(-half) * range_px, edge, 2.0, 8.0)
+	draw_dashed_line(Vector2.ZERO, Vector2.from_angle(half) * range_px, edge, 2.0, 8.0)
 	draw_arc(Vector2.ZERO, range_px, -half, half, steps, edge, 2.0)

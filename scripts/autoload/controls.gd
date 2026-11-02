@@ -9,6 +9,11 @@ func _ready() -> void:
 	_add("aim_up", [_key(KEY_W), _key(KEY_UP)])
 	_add("aim_down", [_key(KEY_S), _key(KEY_DOWN)])
 	_add("pause", [_key(KEY_ESCAPE), _key(KEY_P)])
+	_add("swap_next", [_key(KEY_Q), _wheel(MOUSE_BUTTON_WHEEL_DOWN)])
+	_add("swap_prev", [_wheel(MOUSE_BUTTON_WHEEL_UP)])
+	_add("tank_1", [_key(KEY_1)])
+	_add("tank_2", [_key(KEY_2)])
+	_add("tank_3", [_key(KEY_3)])
 	_set_cursor()
 
 
@@ -27,6 +32,12 @@ func _key(k: Key) -> InputEventKey:
 
 
 func _mouse(b: MouseButton) -> InputEventMouseButton:
+	var e := InputEventMouseButton.new()
+	e.button_index = b
+	return e
+
+
+func _wheel(b: MouseButton) -> InputEventMouseButton:
 	var e := InputEventMouseButton.new()
 	e.button_index = b
 	return e

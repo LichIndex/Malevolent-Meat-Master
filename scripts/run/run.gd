@@ -1,7 +1,8 @@
 class_name RunController
 extends Node2D
-## One trip into the wasteland: the endless wall (design doc §3, §12).
-## Owns spawning, the global DoT tick, meat/salvage, extraction and the result.
+## One trip to a destination. Mutants grow health/armor/shields at the
+## destination's rates. Kills drop raw meat, materials, ingredients and
+## salvage; the truck's smoker cooks last run's sauced meat while you survive.
 
 enum State { RUNNING, EXTRACTING, EXTRACTED, DEAD }
 
@@ -14,20 +15,29 @@ enum State { RUNNING, EXTRACTING, EXTRACTED, DEAD }
 @onready var hud: RunHUD = $HUD
 
 var state := State.RUNNING
-var stats := {}
+var lo := {}
+var dest_id := "outskirts"
+var dest := {}
+var dial := 0
+var growth := {}
 var player: Player
+var effects: RunEffects
 var enemies: Array[Enemy] = []
 var rng := RandomNumberGenerator.new()
 
-var elapsed := 0.0              # seconds survived
-var clock := 0.0                # DoT clock (stack expiry times live on this)
-var threat := 0.0               # fractional threat
+var elapsed := 0.0
+var clock := 0.0
+var threat := 0.0
 var threat_level := 0
 var extract_timer := 0.0
-var proceeds := 0               # unsecured $
-var meat_count := 0
 var kills := 0
+var raw := {}                        # "cut@value" -> [qty, value]
+var mats := {"scrap": 0.0, "bits": 0.0, "chem": 0.0}
+var ings := {}
 var salvage: Array = []
+var blueprint := ""
+var bp_info := {}
+var smoker_total := 0
 
 var _spawn_timer := 1.2
 var _tick_acc := 0.0
@@ -39,25 +49,40 @@ var _add_mat: CanvasItemMaterial
 
 func _ready() -> void:
 	rng.randomize()
-	stats = GameState.compute_stats()
+	lo = GameState.compute_loadout()
+	dest_id = GameState.destination
+	dest = WorldDB.DESTINATIONS[dest_id]
+	dial = GameState.dial(dest_id)
+	for p in Enemy.POOLS:
+		growth[p] = GameState.growth(dest_id, p)
+	bp_info = GameState.blueprint_for_dest(dest_id)
+	smoker_total = GameState.smoker_count()
 	_add_mat = CanvasItemMaterial.new()
 	_add_mat.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
 
 	background.texture = Art.texture("bg_wasteland")
 	background.centered = false
 	background.scale = Vector2.ONE * Art.scale_of("bg_wasteland")
+	background.modulate = Color(dest["tint"])
+
+	effects = RunEffects.new()
+	effects.run = self
+	add_child(effects)
+	move_child(effects, fx.get_index())
 
 	player = Player.new()
 	player.position = Balance.PLAYER_POS
-	player.setup(stats)
+	player.setup(lo)
 	world.add_child(player)
 	player.thrower.units_fired.connect(_on_units_fired)
 	player.thrower.ran_dry.connect(func(): hud.banner("OUT OF FUEL!", UITheme.BAD, 0.8))
+	player.thrower.swapped.connect(func(i): hud.banner(String(lo["tanks"][i]["name"]).to_upper(), lo["tanks"][i]["color"], 0.6))
 	player.died.connect(_on_player_died)
 	player.damaged.connect(_on_player_damaged)
+	player.heat_damaged.connect(_on_heat_damaged)
 
 	hud.setup(self)
-	hud.banner("ROAST THEM ALL", UITheme.ACCENT, 1.6)
+	hud.banner(String(dest["name"]).to_upper(), UITheme.ACCENT, 1.6)
 
 
 func _process(delta: float) -> void:
@@ -66,16 +91,24 @@ func _process(delta: float) -> void:
 		State.RUNNING, State.EXTRACTING:
 			_combat(delta)
 		State.DEAD:
-			# the horde keeps shambling over the corpse; no more damage to deal
 			for e in enemies:
-				e.advance(delta * 0.5)
-		State.EXTRACTED:
-			pass
+				e.advance(delta * 0.5, clock, false)
 
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("extract") and state == State.RUNNING:
 		start_extraction()
+
+
+func cook_frac() -> float:
+	return clampf(elapsed / Balance.COOK_TIME, 0.0, 1.0)
+
+
+func raw_count() -> int:
+	var n := 0
+	for k in raw:
+		n += int(raw[k][0])
+	return n
 
 
 # ======================================================================= combat loop
@@ -87,6 +120,10 @@ func _combat(delta: float) -> void:
 		threat_level = int(threat)
 		hud.banner("THREAT LEVEL %d" % threat_level, UITheme.HOT, 1.4)
 		Sfx.play("threat_up", -2.0, 0.0)
+		if not bp_info.is_empty() and blueprint == "" and threat_level >= int(bp_info["threat"]):
+			blueprint = bp_info["fuel"]
+			hud.banner("STILL BLUEPRINT: " + String(FuelDB.FUELS[blueprint]["name"]).to_upper(), UITheme.GOOD, 2.5)
+			Sfx.play("crate", 0.0, 0.0)
 
 	_spawn_timer -= delta
 	if _spawn_timer <= 0.0:
@@ -100,9 +137,10 @@ func _combat(delta: float) -> void:
 		_tick_acc -= Balance.TICK_INTERVAL
 		_dot_tick(clock - _tick_acc)
 
+	var hell: bool = lo.get("hellmouth", false)
 	var arrived: Array[Enemy] = []
 	for e in enemies:
-		if e.advance(delta):
+		if e.advance(delta, clock, hell):
 			arrived.append(e)
 	for e in arrived:
 		_on_contact(e)
@@ -120,13 +158,13 @@ func _spawn_wave() -> void:
 		return
 	var count := 1
 	if rng.randf() < minf(Balance.PACK_CHANCE_MAX, Balance.PACK_CHANCE_PER_THREAT * threat):
-		count = rng.randi_range(2, mini(6, 2 + threat_level / 3))
-	var durability := pow(Balance.DURABILITY_GROWTH, threat)
+		count = rng.randi_range(2, mini(6, 2 + floori(threat_level / 3.0)))
 	var speed_mult := minf(Balance.SPEED_GROWTH_CAP, 1.0 + Balance.SPEED_GROWTH_PER_THREAT * threat)
+	var elite_chance := Balance.ELITE_CHANCE_BASE + Balance.ELITE_CHANCE_PER_THREAT * threat + Balance.ELITE_CHANCE_PER_HEAT * dial
 	var base_y := rng.randf_range(Balance.ARENA_TOP, Balance.ARENA_BOTTOM)
 	for i in count:
 		var e := Enemy.new()
-		e.setup(EnemyDB.pick(threat, rng), durability, speed_mult)
+		e.setup(EnemyDB.pick(threat, rng, dest["roster"]), growth, threat, speed_mult, rng.randf() < elite_chance)
 		var y := clampf(base_y + rng.randf_range(-50, 50), Balance.ARENA_TOP, Balance.ARENA_BOTTOM)
 		e.position = Vector2(Balance.SPAWN_X + rng.randf_range(0, 40) + i * 28.0, y)
 		e.target = Balance.ENEMY_TARGET + Vector2(e.radius * 0.6 + rng.randf_range(0, 20), rng.randf_range(-36, 36))
@@ -134,14 +172,14 @@ func _spawn_wave() -> void:
 		enemies.append(e)
 
 
-## One propellant unit = one stack on EVERY enemy inside the cone (§4, §5.1).
-func _on_units_fired(units: int) -> void:
+## One propellant unit = one stack of the ACTIVE tank's fuel on every mutant in the cone.
+func _on_units_fired(units: int, tank: int) -> void:
+	var prof: Dictionary = lo["tanks"][tank]
 	var origin := player.muzzle_position()
 	var aim := player.aim_radians()
-	var half := deg_to_rad(float(stats["cone"]) * 0.5)
-	var reach: float = stats["range"]
-	var expiry: float = clock + float(stats["burn_duration"])
-	var dmg: float = stats["stack_damage"]
+	var half := deg_to_rad(float(lo["cone"]) * 0.5)
+	var reach: float = lo["range"]
+	var hits := []
 	for e in enemies:
 		if e.dead:
 			continue
@@ -152,20 +190,44 @@ func _on_units_fired(units: int) -> void:
 		var off := absf(wrapf(to.angle() - aim, -PI, PI))
 		if dist > e.radius and off > half + atan2(e.radius, dist):
 			continue
-		e.add_stacks(dmg, units, expiry)
+		e.add_stacks(tank, prof["dmg"], units, e.local_clock(clock) + float(prof["burn"]))
+		e.last_hit = clock
+		hits.append(e)
+	var links := int(prof["behaviors"].get("chain", 0))
+	if links > 0 and not hits.is_empty():
+		effects.chain(hits, tank, units, links)
 
 
-## Global tick: every live stack deals its damage once (§5.2).
+## Global tick: every live stack of every fuel deals its damage once.
 func _dot_tick(t: float) -> void:
-	var mults := {"health": stats["mult_health"], "shield": stats["mult_shield"], "armor": stats["mult_armor"]}
 	var dying: Array[Enemy] = []
+	var tanks: Array = lo["tanks"]
 	for e in enemies:
 		if e.dead:
 			continue
-		e.burn.prune(t)
-		var raw := e.burn.damage_sum
-		if raw > 0.0001:
-			e.apply_burn(raw, mults)
+		var lc := e.local_clock(t)
+		var slow := 0.0
+		var shatter := 0.0
+		for key in e.burns:
+			var b: BurnStacks = e.burns[key]
+			b.prune(lc)
+			if b.stack_count <= 0:
+				continue
+			var prof: Dictionary = tanks[key]
+			var beh: Dictionary = prof["behaviors"]
+			var raw_dmg := b.damage_sum
+			if raw_dmg > 0.0001:
+				var mults := {"health": prof["mult_health"], "shield": prof["mult_shield"], "armor": prof["mult_armor"]}
+				if e.apply_burn(raw_dmg, mults) and beh.has("stun_on_shield_break"):
+					e.stun = float(beh["stun_on_shield_break"])
+			if beh.has("chill"):
+				slow = maxf(slow, 0.2 if beh["chill"] is bool else float(beh["chill"]))
+			if beh.has("shatter"):
+				shatter = maxf(shatter, float(beh["shatter"]))
+		e.slow = slow
+		if shatter > 0.0 and e.health_frac() < shatter and e.pools["health"] > 0.0:
+			e.pools["health"] = 0.0
+			numbers.add(e.position + e.hit_offset, "SHATTER", Color("9fe8ff"), 20, 0.7)
 		e.num_timer += Balance.TICK_INTERVAL
 		if e.num_timer >= 0.5:
 			e.num_timer = 0.0
@@ -177,29 +239,100 @@ func _dot_tick(t: float) -> void:
 			dying.append(e)
 	for e in dying:
 		_kill(e)
+	effects.tick()
 
 
 func _kill(e: Enemy) -> void:
 	kills += 1
 	enemies.erase(e)
-	var pos := e.position
 	var center := e.position + e.hit_offset
-	_death_fx(pos, center, e.height)
+	var counts := {}
+	for key in e.burns:
+		if e.burns[key].stack_count > 0:
+			counts[key] = e.burns[key].stack_count
+	_death_behaviors(e, counts, center)
+	_death_fx(e.position, center, e.height)
 	e.die()
 	Sfx.play("enemy_die", -8.0, 0.2, 0.05)
-	if rng.randf() < Balance.MEAT_DROP_CHANCE:
-		var value := int(maxf(1.0, round(Balance.MEAT_BASE_VALUE * e.meat_mult
-			* (1.0 + Balance.MEAT_VALUE_PER_THREAT * threat) * float(stats["meat_mult"]))))
-		proceeds += value
-		meat_count += 1
-		_fly_pickup("pickup_meat", rng.randi_range(0, Art.frame_count("pickup_meat") - 1), center, value)
-	var crate_chance := Balance.SALVAGE_DROP_CHANCE + Balance.SALVAGE_CHANCE_PER_THREAT * threat
-	if rng.randf() < crate_chance:
-		var it := GameState.random_salvage(threat)
+	_drop_loot(e, center)
+
+
+func _death_behaviors(e: Enemy, counts: Dictionary, center: Vector2) -> void:
+	var tanks: Array = lo["tanks"]
+	var spread_done := false
+	for key in counts:
+		var prof: Dictionary = tanks[key]
+		var beh: Dictionary = prof["behaviors"]
+		if beh.get("spread", false) and not spread_done:
+			effects.spread(e, counts, 0.5, 2, 160.0)
+			spread_done = true
+		if beh.get("toxic", false):
+			effects.add_area(e.position, 70.0, key, 1, 3.0, Color("9cff4f"))
+		if beh.get("pool", false):
+			effects.add_area(e.position, 60.0, key, 2, 3.0, Color("ff5020"))
+		if beh.has("volatile"):
+			var n := 8 if beh["volatile"] is bool else int(beh["volatile"])
+			effects.explode(center, 110.0 if n >= 12 else 80.0, key, n, prof["color"])
+
+
+func _drop_loot(e: Enemy, center: Vector2) -> void:
+	var drops_mult := 1.0 + Balance.HEAT_DIAL_DROPS * dial
+	# meat
+	if e.elite or rng.randf() < Balance.MEAT_DROP_CHANCE:
+		var cut: String = e.cut
+		var value: float = float(WorldDB.CUTS[cut]["base"]) * (1.0 + Balance.MEAT_VALUE_PER_THREAT * threat_level) \
+			* (1.0 + Balance.HEAT_DIAL_MEAT * dial)
+		value = snappedf(value, 0.01)
+		var key := "%s@%.2f" % [cut, value]
+		if not raw.has(key):
+			raw[key] = [0, value]
+		raw[key][0] = int(raw[key][0]) + (2 if e.elite else 1)
+		_fly_pickup("pickup_meat", int(WorldDB.CUTS[cut]["frame"]), center)
+	# materials, by the pools the mutant carried
+	for m in EnemyDB.material_of(e.type_id):
+		var chance := Balance.MAT_DROP_CHANCE * float(dest["mats"].get(m, 1.0)) * (1.0 + Balance.HEAT_DIAL_MATS * dial)
+		if e.elite or rng.randf() < chance:
+			var amount := (1.0 + floorf(threat_level / 6.0)) * (3.0 if e.elite else 1.0)
+			mats[m] += amount
+			numbers.add(center + Vector2(rng.randf_range(-20, 20), 10), "+%d %s" % [int(amount), m.to_upper()],
+				Color(WorldDB.MATERIALS[m]["color"]), 20, 0.9, 25.0)
+	# ingredients
+	if rng.randf() < Balance.INGREDIENT_DROP_CHANCE * (2.0 if e.elite else 1.0):
+		var ing := _pick_weighted(dest["ingredients"])
+		ings[ing] = int(ings.get(ing, 0)) + 1
+		numbers.add(center + Vector2(0, 26), "+1 " + String(WorldDB.INGREDIENTS[ing]["name"]).to_upper(),
+			Color(WorldDB.INGREDIENTS[ing]["color"]), 20, 1.0, 25.0)
+	# salvage + set pieces
+	var it := {}
+	if e.elite:
+		if rng.randf() < minf(0.95, Balance.ELITE_SET_CHANCE * drops_mult):
+			it = GameState.random_set_piece(dest_id, threat)
+		else:
+			it = GameState.random_salvage(threat + 2.0)
+	elif rng.randf() < minf(Balance.SALVAGE_CHANCE_MAX, Balance.SALVAGE_DROP_CHANCE + Balance.SALVAGE_CHANCE_PER_THREAT * threat) * drops_mult:
+		if rng.randf() < Balance.SET_CRATE_CHANCE * drops_mult:
+			it = GameState.random_set_piece(dest_id, threat)
+		else:
+			it = GameState.random_salvage(threat)
+	if not it.is_empty():
 		salvage.append(it)
-		_fly_pickup("pickup_crate", 0, center, 0)
-		hud.banner("SALVAGE: " + GameState.item_name(it).to_upper(), ItemDB.quality_color(it["quality"]), 1.6)
+		_fly_pickup("pickup_crate", 0, center)
+		var is_set := GameState.item_set(it) != ""
+		hud.banner(("SET PIECE: " if is_set else "SALVAGE: ") + GameState.item_name(it).to_upper(),
+			SetDB.set_color(GameState.item_set(it)) if is_set else ItemDB.quality_color(it["quality"]), 1.6)
 		Sfx.play("crate", -4.0, 0.0)
+
+
+func _pick_weighted(w: Dictionary) -> String:
+	var total := 0.0
+	for k in w:
+		total += float(w[k])
+	var r := rng.randf() * total
+	for k in w:
+		r -= float(w[k])
+		if r <= 0.0:
+			return k
+	return w.keys()[0]
 
 
 func _on_contact(e: Enemy) -> void:
@@ -220,6 +353,13 @@ func _on_player_damaged(soaked: bool) -> void:
 	hud.flash_damage(soaked)
 
 
+func _on_heat_damaged(soaked: bool) -> void:
+	_shake = 8.0
+	Sfx.play("armor_hit" if soaked else "hurt", -4.0, 0.1, 0.0)
+	hud.flash_damage(soaked)
+	hud.banner("OVERHEATING!", UITheme.BAD, 0.6)
+
+
 # ======================================================================= extraction / end
 func start_extraction() -> void:
 	if state != State.RUNNING:
@@ -227,11 +367,11 @@ func start_extraction() -> void:
 	state = State.EXTRACTING
 	extract_timer = Balance.EXTRACTION_TIME
 	Sfx.play("extract_start", 0.0, 0.0)
-	hud.banner("MEAT WAGON CALLED - SURVIVE!", UITheme.ACCENT, 2.0)
+	hud.banner("FOOD TRUCK CALLED - SURVIVE!", UITheme.ACCENT, 2.0)
 
 
 func _spawn_wagon() -> void:
-	_wagon = Art.make_sprite("meat_wagon", "drive")
+	_wagon = Art.make_sprite("food_truck", "drive")
 	_wagon.position = Vector2(-320, Balance.PLAYER_POS.y + 70)
 	_wagon.z_index = 3
 	fx.add_child(_wagon)
@@ -244,15 +384,12 @@ func _extraction_complete() -> void:
 	state = State.EXTRACTED
 	player.thrower.stop()
 	hud.banner("EXTRACTED!", UITheme.GOOD, 2.0)
-	# the pig hops in, the wagon peels out
 	var tw := create_tween()
 	tw.tween_property(player, "modulate:a", 0.0, 0.35)
 	if _wagon:
 		tw.tween_interval(0.2)
 		tw.tween_property(_wagon, "position:x", -400.0, 1.2).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
 	tw.tween_callback(func(): _finish(true))
-	for e in enemies:
-		e.set_process(false)
 
 
 func _on_player_died() -> void:
@@ -266,7 +403,6 @@ func _on_player_died() -> void:
 
 
 func abandon() -> void:
-	# quitting from the pause menu forfeits like a death
 	if _finished:
 		return
 	player.thrower.stop()
@@ -280,12 +416,13 @@ func _finish(extracted: bool) -> void:
 	_finished = true
 	Sfx.set_flame(false)
 	var result := {
-		"extracted": extracted, "proceeds": proceeds, "time": elapsed, "threat": threat_level,
-		"kills": kills, "meat": meat_count, "salvage": salvage.duplicate(),
-		"salvage_names": salvage.map(func(it): return GameState.item_name(it)),
+		"extracted": extracted, "time": elapsed, "threat": threat_level, "kills": kills, "dest": dest_id,
+		"raw": raw.duplicate(true), "raw_count": raw_count(), "mats": mats.duplicate(), "ingredients": ings.duplicate(),
+		"salvage": salvage.duplicate(), "salvage_names": salvage.map(func(it): return GameState.item_name(it)),
+		"blueprint": blueprint, "cook_frac": cook_frac(), "smoker_total": smoker_total,
 	}
 	GameState.bank_run(result)
-	hud.show_result(result)
+	hud.show_result(GameState.last_run)
 
 
 func return_to_hub() -> void:
@@ -313,7 +450,6 @@ func _death_fx(feet: Vector2, center: Vector2, h: float) -> void:
 	burst.position = center
 	fx.add_child(burst)
 	burst.emitting = true
-
 	var embers := CPUParticles2D.new()
 	embers.texture = Art.texture("fx_ember")
 	embers.material = _add_mat
@@ -337,7 +473,6 @@ func _death_fx(feet: Vector2, center: Vector2, h: float) -> void:
 	embers.emitting = true
 	get_tree().create_timer(1.5).timeout.connect(burst.queue_free)
 	get_tree().create_timer(1.5).timeout.connect(embers.queue_free)
-
 	var scorch := Art.make_static("fx_scorch")
 	scorch.position = feet
 	scorch.scale *= clampf(h / 90.0, 0.7, 2.0)
@@ -350,27 +485,24 @@ func _death_fx(feet: Vector2, center: Vector2, h: float) -> void:
 	tw.tween_callback(scorch.queue_free)
 
 
-func _fly_pickup(art_id: String, frame: int, from: Vector2, value: int) -> void:
+func _fly_pickup(art_id: String, frame: int, from: Vector2) -> void:
 	var s := Art.make_static(art_id, frame)
 	s.position = from
 	s.z_index = 25
 	fx.add_child(s)
-	var dest := hud.cash_anchor()
+	var dest_pos := hud.loot_anchor()
 	var up := from + Vector2(rng.randf_range(-30, 30), -50)
 	var tw := s.create_tween()
 	tw.tween_property(s, "position", up, 0.25).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
-	tw.tween_property(s, "position", dest, 0.55).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	tw.tween_property(s, "position", dest_pos, 0.55).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
 	tw.parallel().tween_property(s, "scale", s.scale * 0.6, 0.55)
-	tw.tween_callback(_pickup_arrived.bind(s, value))
-	if value > 0:
-		numbers.add(from + Vector2(0, -20), "+" + UITheme.money(value), UITheme.CASH, 20, 1.0, 30.0)
+	tw.tween_callback(_pickup_arrived.bind(s))
 
 
-func _pickup_arrived(s: Node, value: int) -> void:
+func _pickup_arrived(s: Node) -> void:
 	s.queue_free()
-	hud.pulse_cash()
-	if value > 0:
-		Sfx.play("meat_sold", -10.0, 0.1, 0.06)
+	hud.pulse_loot()
+	Sfx.play("meat_sold", -14.0, 0.1, 0.06)
 
 
 func _update_shake(delta: float) -> void:

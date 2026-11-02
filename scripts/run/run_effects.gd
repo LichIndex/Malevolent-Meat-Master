@@ -1,0 +1,111 @@
+class_name RunEffects
+extends Node2D
+## Lingering areas (toxic clouds, slag pools) and instant bursts that put
+## burn stacks on mutants. Behaviours and set transformations call into this.
+
+var run: RunController
+var areas: Array = []                # {pos, radius, key, stacks, until, born, color}
+var bursts: Array = []               # {pos, radius, t, color} purely visual
+
+
+func _ready() -> void:
+	z_index = 4
+
+
+## A patch of ground that keeps putting stacks on mutants standing in it.
+func add_area(pos: Vector2, radius: float, key: int, stacks_per_tick: int, duration: float, color: Color) -> void:
+	areas.append({"pos": pos, "radius": radius, "key": key, "stacks": stacks_per_tick,
+				  "until": run.clock + duration, "born": run.clock, "color": color})
+	if areas.size() > 40:
+		areas.pop_front()
+
+
+## Instant: put `stacks` of a tank's fuel on every mutant within radius.
+func explode(pos: Vector2, radius: float, key: int, stacks: int, color: Color) -> void:
+	var prof: Dictionary = run.lo["tanks"][key]
+	for e in run.enemies:
+		if e.dead:
+			continue
+		if (e.position + e.hit_offset).distance_to(pos) <= radius + e.radius:
+			e.add_stacks(key, prof["dmg"], stacks, e.local_clock(run.clock) + prof["burn"])
+	bursts.append({"pos": pos, "radius": radius, "t": 0.0, "color": color})
+
+
+## Copy part of a dying mutant's stacks to its nearest neighbours.
+func spread(from: Enemy, counts: Dictionary, share: float, targets: int, reach: float) -> void:
+	var near := _nearest(from.position, targets, reach, [from])
+	for e in near:
+		for key in counts:
+			var n := int(ceil(int(counts[key]) * share))
+			if n <= 0:
+				continue
+			var prof: Dictionary = run.lo["tanks"][key]
+			e.add_stacks(key, prof["dmg"], n, e.local_clock(run.clock) + prof["burn"])
+		bursts.append({"pos": e.position + e.hit_offset, "radius": 24.0, "t": 0.0, "color": Color(1, 0.6, 0.2)})
+
+
+func chain(hits: Array, key: int, units: int, links: int) -> void:
+	var prof: Dictionary = run.lo["tanks"][key]
+	var extra := []
+	for e in hits:
+		for n in _nearest(e.position, links, 120.0, hits + extra):
+			n.add_stacks(key, prof["dmg"], units, n.local_clock(run.clock) + prof["burn"])
+			extra.append(n)
+			bursts.append({"pos": n.position + n.hit_offset, "radius": 14.0, "t": 0.0, "color": prof["color"], "from": e.position + e.hit_offset})
+
+
+func _nearest(pos: Vector2, count: int, reach: float, exclude: Array) -> Array:
+	var cands := []
+	for e in run.enemies:
+		if e.dead or exclude.has(e):
+			continue
+		var d := e.position.distance_to(pos)
+		if d <= reach:
+			cands.append([d, e])
+	cands.sort_custom(func(a, b): return a[0] < b[0])
+	var out := []
+	for i in mini(count, cands.size()):
+		out.append(cands[i][1])
+	return out
+
+
+## Called on every global DoT tick.
+func tick() -> void:
+	var keep := []
+	for a in areas:
+		if run.clock > float(a["until"]):
+			continue
+		keep.append(a)
+		var prof: Dictionary = run.lo["tanks"][a["key"]]
+		for e in run.enemies:
+			if e.dead:
+				continue
+			if e.position.distance_to(a["pos"]) <= float(a["radius"]) + e.radius * 0.5:
+				e.add_stacks(a["key"], prof["dmg"], a["stacks"], e.local_clock(run.clock) + prof["burn"])
+	areas = keep
+
+
+func _process(delta: float) -> void:
+	var keep := []
+	for b in bursts:
+		b["t"] = float(b["t"]) + delta
+		if float(b["t"]) < 0.35:
+			keep.append(b)
+	bursts = keep
+	if not areas.is_empty() or not bursts.is_empty():
+		queue_redraw()
+
+
+func _draw() -> void:
+	for a in areas:
+		var life := float(a["until"]) - float(a["born"])
+		var k := clampf((float(a["until"]) - run.clock) / maxf(0.01, life), 0.0, 1.0)
+		var c: Color = a["color"]
+		draw_circle(a["pos"], a["radius"], Color(c.r, c.g, c.b, 0.16 * k))
+		draw_arc(a["pos"], a["radius"], 0.0, TAU, 28, Color(c.r, c.g, c.b, 0.45 * k), 2.0)
+	for b in bursts:
+		var k := float(b["t"]) / 0.35
+		var c: Color = b["color"]
+		if b.has("from"):
+			draw_line(b["from"], b["pos"], Color(c.r, c.g, c.b, 0.9 * (1.0 - k)), 2.0)
+		draw_arc(b["pos"], float(b["radius"]) * (0.4 + k), 0.0, TAU, 24, Color(c.r, c.g, c.b, 0.8 * (1.0 - k)), 3.0)

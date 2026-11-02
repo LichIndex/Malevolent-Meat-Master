@@ -1,0 +1,503 @@
+class_name ProductionTab
+extends Control
+## The Smokehouse production screen: a yard with still plots and devices on
+## the left, the shack (workbench, kitchen, freezer, pantry, shoggoth hatch)
+## on the right of the picture, and a detail panel for whatever is selected.
+## Every device lives in a fixed spot so the art can be swapped later.
+
+const SCALE := 3.0
+const SCENE_SIZE := Vector2(618, 600)
+const PANEL_X := 626.0
+const PANEL_W := 372.0
+
+const SHORT := {"fuel_lard": "LARD", "fuel_napalm": "NAPALM", "fuel_thermite": "THERMITE",
+				"fuel_ion": "ION GEL", "fuel_hooch": "HOOCH"}
+
+var _scene: Control
+var _spots: Array = []          # {btn, icon, label, sel}
+var _sel := {"kind": "plot", "i": 0}
+var _subtabs: HBoxContainer
+var _scroll: ScrollContainer
+var _panel: PanelKit
+var _tickers: Array = []        # Callables refreshed every idle tick
+var workbench := WorkbenchPanel.new()
+var kitchen := KitchenPanel.new()
+
+
+func _ready() -> void:
+	workbench.host = self
+	kitchen.host = self
+	_scene = Control.new()
+	_scene.size = SCENE_SIZE
+	_scene.clip_contents = true
+	add_child(_scene)
+	var bg := TextureRect.new()
+	bg.texture = Art.texture("bg_production")
+	bg.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	bg.stretch_mode = TextureRect.STRETCH_SCALE
+	bg.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	bg.size = SCENE_SIZE
+	bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_scene.add_child(bg)
+	_build_spots()
+
+	var right := VBoxContainer.new()
+	right.position = Vector2(PANEL_X, 0)
+	right.size = Vector2(PANEL_W, SCENE_SIZE.y)
+	right.add_theme_constant_override("separation", 6)
+	add_child(right)
+	_subtabs = HBoxContainer.new()
+	_subtabs.add_theme_constant_override("separation", 3)
+	right.add_child(_subtabs)
+	_scroll = ScrollContainer.new()
+	_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	right.add_child(_scroll)
+	_panel = PanelKit.new()
+	_scroll.add_child(_panel)
+
+	GameState.changed.connect(func(): _panel.request_rebuild(_rebuild))
+	GameState.ticked.connect(_tick)
+	_rebuild()
+
+
+# ======================================================================= scene spots
+func _build_spots() -> void:
+	# eight still plots behind the fence: 4 x 2
+	for i in WorldDB.PLOT_COUNT:
+		var c := i % 4
+		var r := floori(i / 4.0)
+		_spot(Rect2(10 + c * 92, 84 + r * 124, 86, 118), {"kind": "plot", "i": i})
+	_spot(Rect2(10, 338, 86, 100), {"kind": "dev", "id": "shed"})
+	_spot(Rect2(102, 338, 86, 100), {"kind": "dev", "id": "vat_scrap"})
+	_spot(Rect2(194, 338, 86, 100), {"kind": "dev", "id": "vat_bits"})
+	_spot(Rect2(286, 338, 86, 100), {"kind": "dev", "id": "vat_chem"})
+	_spot(Rect2(10, 446, 270, 146), {"kind": "garage"})
+	_spot(Rect2(286, 446, 86, 146), {"kind": "dev", "id": "catnip"})
+	# the shack
+	_spot(Rect2(394, 12, 106, 166), {"kind": "workbench"})
+	_spot(Rect2(506, 12, 106, 166), {"kind": "kitchen"})
+	_spot(Rect2(394, 186, 106, 130), {"kind": "freezer"})
+	_spot(Rect2(506, 186, 106, 130), {"kind": "pantry"})
+	_spot(Rect2(394, 324, 218, 140), {"kind": "shoggoth"})
+	_refresh_spots()
+
+
+func _spot_style(tint: Color) -> StyleBoxTexture:
+	var sb := UITheme.tex_box("ui_spot", 6, 6)
+	sb.modulate_color = tint
+	return sb
+
+
+func _spot(rect: Rect2, sel: Dictionary) -> void:
+	var b := Button.new()
+	b.position = rect.position
+	b.size = rect.size
+	b.focus_mode = Control.FOCUS_NONE
+	b.toggle_mode = true
+	b.add_theme_stylebox_override("normal", _spot_style(Color(1, 1, 1, 0.8)))
+	b.add_theme_stylebox_override("hover", _spot_style(Color(1.25, 1.15, 0.95, 1.0)))
+	b.add_theme_stylebox_override("pressed", _spot_style(UITheme.ACCENT))
+	b.add_theme_stylebox_override("hover_pressed", _spot_style(UITheme.ACCENT.lightened(0.2)))
+	b.add_theme_stylebox_override("focus", StyleBoxEmpty.new())
+	b.pressed.connect(_select.bind(sel))
+	b.mouse_entered.connect(func(): Sfx.play("ui_click", -20.0, 0.2, 0.05))
+	_scene.add_child(b)
+	var icon := TextureRect.new()
+	icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	icon.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	icon.position = Vector2(8, 8)
+	icon.size = Vector2(rect.size.x - 16, rect.size.y - 62)
+	icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	b.add_child(icon)
+	var l := UITheme.label("", UITheme.SIZE_SMALL, UITheme.TEXT)
+	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	l.position = Vector2(2, rect.size.y - 54)
+	l.size = Vector2(rect.size.x - 4, 50)
+	l.add_theme_constant_override("line_spacing", -4)
+	l.add_theme_constant_override("outline_size", 6)
+	l.add_theme_color_override("font_outline_color", UITheme.OUTLINE)
+	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	b.add_child(l)
+	_spots.append({"btn": b, "icon": icon, "label": l, "sel": sel})
+
+
+func _refresh_spots() -> void:
+	for s in _spots:
+		var sel: Dictionary = s["sel"]
+		var b: Button = s["btn"]
+		var icon: TextureRect = s["icon"]
+		var l: Label = s["label"]
+		b.set_pressed_no_signal(_same(sel, _sel))
+		b.modulate = Color.WHITE
+		icon.modulate = Color.WHITE
+		l.add_theme_color_override("font_color", UITheme.TEXT)
+		match sel["kind"]:
+			"plot":
+				var p: Dictionary = GameState.plots[sel["i"]]
+				if not p["open"]:
+					icon.texture = Art.frame_texture("icon_lock")
+					l.text = "LOCKED"
+					b.modulate = Color(1, 1, 1, 0.55)
+				elif p["fuel"] == "":
+					icon.texture = Art.frame_texture("icon_still")
+					icon.modulate = Color(1, 1, 1, 0.35)
+					l.text = "EMPTY\nPLOT"
+					l.add_theme_color_override("font_color", UITheme.TEXT_DIM)
+				else:
+					icon.texture = Art.frame_texture(FuelDB.FUELS[p["fuel"]]["art_still"])
+					l.text = "%s\nLV %d" % [SHORT[p["fuel"]], int(p["level"])]
+					l.add_theme_color_override("font_color", FuelDB.color_of(p["fuel"]))
+			"dev":
+				var id: String = sel["id"]
+				var u: Dictionary = WorldDB.UPGRADES[id]
+				icon.texture = Art.frame_texture(u["icon"])
+				var lvl := int(GameState.upgrades[id])
+				var short_name: String = {"shed": "SHED", "vat_scrap": "SIFTER", "vat_bits": "VAT", "vat_chem": "DRIP", "catnip": "CATNIP"}[id]
+				l.text = "%s\n%s" % [short_name, "LV %d" % lvl if lvl > 0 else "BUILD"]
+				if lvl == 0:
+					icon.modulate = Color(1, 1, 1, 0.4)
+					l.add_theme_color_override("font_color", UITheme.TEXT_DIM)
+			"garage":
+				icon.texture = Art.frame_texture("food_truck", 0)
+				l.text = "FOOD TRUCK\nSMOKER %d/%d" % [GameState.smoker_count(), GameState.smoker_capacity()]
+			"workbench":
+				icon.texture = Art.frame_texture("icon_bench")
+				l.text = "WORKBENCH\nLV %d" % int(GameState.upgrades["workbench"])
+			"kitchen":
+				icon.texture = Art.frame_texture("icon_kitchen")
+				var n_ready := GameState.sauces.size()
+				l.text = "KITCHEN\n" + ("%d READY" % n_ready if n_ready > 0 else "POTS %d/%d" % [GameState.pots.size(), GameState.pot_count()])
+				if n_ready > 0:
+					l.add_theme_color_override("font_color", UITheme.GOOD)
+			"freezer":
+				icon.texture = Art.frame_texture("icon_freezer")
+				l.text = "FREEZER\nLV %d" % int(GameState.upgrades["freezer"])
+			"pantry":
+				icon.texture = Art.frame_texture("icon_pantry")
+				l.text = "PANTRY\nLV %d" % int(GameState.upgrades["pantry"])
+			"shoggoth":
+				icon.texture = Art.frame_texture("icon_meat")
+				l.text = "SHOGGOTH HATCH\n%d RAW CUTS" % GameState.raw_count()
+				if GameState.raw_count() > 0:
+					l.add_theme_color_override("font_color", UITheme.ACCENT)
+
+
+func _same(a: Dictionary, b: Dictionary) -> bool:
+	if a.size() != b.size():
+		return false
+	for k in a:
+		if not b.has(k) or b[k] != a[k]:
+			return false
+	return true
+
+
+func select(sel: Dictionary) -> void:
+	_select(sel)
+
+
+func _select(sel: Dictionary) -> void:
+	if sel["kind"] == "shoggoth":
+		kitchen.sub = "MEAT"
+		sel = {"kind": "kitchen"}
+	_sel = sel
+	Sfx.play("ui_click", -10.0)
+	_scroll.scroll_vertical = 0
+	_rebuild()
+
+
+# ======================================================================= panel
+func refresh_panel() -> void:
+	_panel.request_rebuild(_rebuild)
+
+
+func _rebuild() -> void:
+	var keep := _scroll.scroll_vertical
+	_refresh_spots()
+	_tickers.clear()
+	_panel.clear()
+	_build_subtabs()
+	match _sel["kind"]:
+		"plot":
+			_plot_panel(int(_sel["i"]))
+		"dev":
+			_device_panel(_sel["id"])
+		"garage":
+			_garage_panel()
+		"workbench":
+			workbench.build(_panel)
+		"kitchen":
+			kitchen.build(_panel)
+		"freezer":
+			_freezer_panel()
+		"pantry":
+			_pantry_panel()
+	_restore_scroll.call_deferred(keep)
+
+
+func _restore_scroll(v: int) -> void:
+	_scroll.scroll_vertical = v
+
+
+func add_ticker(cb: Callable) -> void:
+	_tickers.append(cb)
+
+
+func _tick() -> void:
+	if not is_visible_in_tree():
+		return
+	for cb in _tickers:
+		if cb.is_valid():
+			cb.call()
+
+
+func _build_subtabs() -> void:
+	for c in _subtabs.get_children():
+		_subtabs.remove_child(c)
+		c.queue_free()
+	var owner_panel = null
+	if _sel["kind"] == "workbench":
+		owner_panel = workbench
+	elif _sel["kind"] == "kitchen":
+		owner_panel = kitchen
+	_subtabs.visible = owner_panel != null
+	if owner_panel == null:
+		return
+	for s in owner_panel.SUBS:
+		var b := UITheme.button(s)
+		b.toggle_mode = true
+		b.set_pressed_no_signal(s == owner_panel.sub)
+		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		b.custom_minimum_size = Vector2(0, 36)
+		b.add_theme_font_size_override("font_size", UITheme.SIZE_SMALL)
+		b.pressed.connect(_pick_sub.bind(owner_panel, s))
+		_subtabs.add_child(b)
+
+
+func _pick_sub(owner_panel, s: String) -> void:
+	owner_panel.sub = s
+	_scroll.scroll_vertical = 0
+	Sfx.play("ui_click", -10.0)
+	_rebuild()
+
+
+# ----------------------------------------------------------------------- plots
+func _plot_panel(i: int) -> void:
+	var p: Dictionary = GameState.plots[i]
+	if not p["open"]:
+		_locked_plot_panel(i)
+	elif p["fuel"] == "":
+		_empty_plot_panel(i)
+	else:
+		_still_panel(i)
+
+
+func _locked_plot_panel(i: int) -> void:
+	_panel.header("Locked plot", UITheme.TEXT_DIM, "icon_lock", "Plot %d · behind the scrap fence" % (i + 1))
+	var n := GameState.expansions
+	if n >= WorldDB.EXPANSIONS.size():
+		_panel.note("NO MORE ROOM.")
+		return
+	var next: Dictionary = WorldDB.EXPANSIONS[n]
+	var plots: Array = next["plots"]
+	if plots.has(i):
+		_panel.note("PUSH THE FENCE BACK TO OPEN TWO MORE STILL PLOTS (%d AND %d)." % [int(plots[0]) + 1, int(plots[1]) + 1], UITheme.TEXT)
+		_panel.action("EXPAND THE YARD", GameState.expansion_cost(), _expand, true, "icon_expand")
+	else:
+		_panel.note("OPEN THE NEARER PLOTS FIRST (EXPANSION %d OF %d)." % [n + 1, WorldDB.EXPANSIONS.size()])
+
+
+func _empty_plot_panel(i: int) -> void:
+	_panel.header("Empty plot", UITheme.ACCENT, "icon_still", "Plot %d · one still per fuel" % (i + 1))
+	_panel.note("A STILL MAKES ITS FUEL, ISSUES THAT FUEL'S TANK AND SETS ITS REGEN DURING RUNS.", UITheme.TEXT)
+	for fid in FuelDB.ORDER:
+		if GameState.fuel_built(fid):
+			continue
+		var fd: Dictionary = FuelDB.FUELS[fid]
+		_panel.sep()
+		_panel.note("%s → %s" % [String(fd["still"]).to_upper(), String(fd["name"]).to_upper()], FuelDB.color_of(fid))
+		_panel.note("vs H/S/A  x%.1f / x%.1f / x%.1f   heat %.1f" % [fd["mult_health"], fd["mult_shield"], fd["mult_armor"], fd["heat"]])
+		if GameState.still_blueprints.has(fid):
+			_panel.action("BUILD", GameState.build_still_cost(fid), _build_still.bind(i, fid), true, "icon_still")
+		else:
+			var bp: Dictionary = fd["blueprint"]
+			_panel.note("BLUEPRINT: REACH THREAT %d AT %s AND EXTRACT." % [int(bp["threat"]), String(WorldDB.DESTINATIONS[bp["dest"]]["name"]).to_upper()], UITheme.TEXT_DIM)
+
+
+func _still_panel(i: int) -> void:
+	var p: Dictionary = GameState.plots[i]
+	var fid: String = p["fuel"]
+	var fd: Dictionary = FuelDB.FUELS[fid]
+	var lvl := int(p["level"])
+	var tl := int(p["tank_level"])
+	_panel.header(fd["still"], FuelDB.color_of(fid), "icon_still", "%s · still lv %d/%d · tank lv %d/%d" % [fd["name"], lvl, Balance.STILL_MAX_LEVEL, tl, Balance.TANK_LEVEL_MAX])
+	_panel.note(String(fd["desc"]).to_upper())
+	var att_regen := 0.0
+	for a in p["attach"]:
+		if a != null and FuelDB.ATTACHMENTS[a["id"]]["stat"] == "regen_flat":
+			att_regen += float(FuelDB.ATTACHMENTS[a["id"]]["per_level"]) * int(a["lvl"])
+	var regen := Balance.STILL_REGEN_BASE + Balance.STILL_REGEN_PER_LEVEL * (lvl - 1) + att_regen
+	var cap := Balance.STILL_TANK_BASE * (1.0 + Balance.STILL_TANK_PER_LEVEL * tl)
+	_panel.stat("Tank", fd["tank"], FuelDB.color_of(fid))
+	_panel.stat("Regen in runs", "%.1f /s" % regen)
+	_panel.stat("Tank capacity (before mods)", "%d units" % int(cap))
+	_panel.stat("Stack dmg / burn", "%.2f / x%.1f" % [fd["dmg"], fd["burn"]])
+	_panel.stat("vs H / S / A", "x%.1f / x%.1f / x%.1f" % [fd["mult_health"], fd["mult_shield"], fd["mult_armor"]])
+	if lvl < Balance.STILL_MAX_LEVEL:
+		var txt := "UPGRADE STILL (+%.1f REGEN" % Balance.STILL_REGEN_PER_LEVEL + (", OPENS SLOT %d)" % (lvl + 1) if lvl < 4 else ")")
+		_panel.action(txt, GameState.still_upgrade_cost(i), _upgrade_still.bind(i))
+	if tl < Balance.TANK_LEVEL_MAX:
+		_panel.action("BIGGER TANK (+%d%% CAPACITY)" % int(Balance.STILL_TANK_PER_LEVEL * 100), GameState.tank_upgrade_cost(i), _upgrade_tank.bind(i))
+	_panel.sep()
+	_panel.note("ATTACHMENTS (ONLY AFFECT %s)" % String(fd["name"]).to_upper(), UITheme.ACCENT)
+	for sub in 4:
+		var kind: String = FuelDB.SUBSLOT_KINDS[sub]
+		var a = p["attach"][sub]
+		var head := "SLOT %d · %s" % [sub + 1, kind.to_upper()]
+		if not GameState.subslot_open(i, sub):
+			_panel.note(head + ": OPENS AT STILL LV %d" % (sub + 1))
+			continue
+		if a != null:
+			var ad: Dictionary = FuelDB.ATTACHMENTS[a["id"]]
+			_panel.note("%s: %s LV %d/%d" % [head, String(ad["name"]).to_upper(), int(a["lvl"]), Balance.ATTACHMENT_MAX_LEVEL], UITheme.TEXT)
+			_panel.note(String(ad["desc"]).to_upper())
+			if int(a["lvl"]) < Balance.ATTACHMENT_MAX_LEVEL:
+				_panel.action("UPGRADE " + String(ad["name"]).to_upper(), GameState.attachment_cost(a["id"], int(a["lvl"])), _upgrade_att.bind(i, sub))
+		else:
+			_panel.note(head + ": EMPTY", UITheme.TEXT)
+		for att_id in FuelDB.ATTACHMENTS:
+			var ad2: Dictionary = FuelDB.ATTACHMENTS[att_id]
+			if ad2["kind"] != kind or (a != null and a["id"] == att_id):
+				continue
+			var verb := "FIT " if a == null else "SWAP TO "
+			var b := _panel.action(verb + String(ad2["name"]).to_upper(), GameState.attachment_cost(att_id, 0), _set_att.bind(i, sub, att_id))
+			b.tooltip_text = String(ad2["desc"]) + ("" if a == null else "\nSwapping resets the slot to level 1.")
+
+
+# ----------------------------------------------------------------------- devices
+func _device_panel(id: String) -> void:
+	var u: Dictionary = WorldDB.UPGRADES[id]
+	var lvl := int(GameState.upgrades[id])
+	_panel.header(u["name"], UITheme.ACCENT, u["icon"], "level %d/%d" % [lvl, int(u["max"])])
+	match id:
+		"shed":
+			_panel.stat("Storage per material", str(GameState.mat_cap()))
+			for m in WorldDB.MAT_ORDER:
+				_panel.stat(WorldDB.MATERIALS[m]["name"], "%d / %d" % [int(GameState.mats[m]), GameState.mat_cap()], Color(WorldDB.MATERIALS[m]["color"]))
+			_panel.note("RUN LOOT CAN OVERFILL THE SHED; SIFTERS, VATS AND CATS STOP AT THE CAP.")
+		"vat_scrap", "vat_bits", "vat_chem":
+			var m: String = id.substr(4)
+			_panel.stat("Output", "%d %s / hour" % [Balance.VAT_PER_LEVEL_PER_HOUR * lvl, String(WorldDB.MATERIALS[m]["name"]).to_upper()], Color(WorldDB.MATERIALS[m]["color"]))
+			_panel.stat("Stored", "%d / %d" % [int(GameState.mats[m]), GameState.mat_cap()])
+			_panel.note("KEEPS WORKING WHILE THE GAME IS CLOSED.")
+		"catnip":
+			_panel.stat("A cat arrives every", "%.1f s" % GameState.cat_interval())
+			_panel.stat("Cats waiting", "%d / %d" % [GameState.cat_queue.size(), GameState.cat_queue_cap()])
+			_panel.note("HIGH-FIVE THEM AT THE CAT COUNTER ON THE RIGHT.")
+	_panel.sep()
+	_panel.upgrade_row(id)
+
+
+func _garage_panel() -> void:
+	_panel.header("Food truck", UITheme.ACCENT, "icon_wagon", "parked at %s" % WorldDB.DESTINATIONS[GameState.parked]["name"])
+	var fac := Market.faction_of_dest(GameState.parked)
+	_panel.note("THE CREW SELLS COOKED MEAT FROM THE COUNTER, EVEN WHILE YOU FIGHT. PARK IT ON THE MAP TAB.", UITheme.TEXT)
+	_panel.stat("Selling to", "Neutral market (x0.9)" if fac == "" else String(WorldDB.FACTIONS[fac]["name"]))
+	_panel.stat("Cooked waiting", "%d cuts" % GameState.cooked_count())
+	_panel.stat("Sells one every", "%.1f s" % GameState.sell_interval())
+	_panel.sep()
+	_panel.stat("Smoker", "%d / %d cuts" % [GameState.smoker_count(), GameState.smoker_capacity()], UITheme.ACCENT)
+	_panel.note("SAUCED MEAT IN THE SMOKER COOKS DURING YOUR NEXT RUN. DIE AND IT COMES OUT OVERCOOKED (x%.1f)." % Balance.OVERCOOKED_MULT)
+	_panel.action("LOAD SMOKER (%d SAUCED)" % GameState.sauced_count(), {}, _load_smoker, GameState.sauced_count() > 0 and GameState.smoker_count() < GameState.smoker_capacity(), "icon_smoker")
+	if GameState.smoker_count() > 0:
+		_panel.action("UNLOAD SMOKER", {}, _unload_smoker)
+	_panel.sep()
+	for id in ["smoker", "engine", "counter"]:
+		_panel.upgrade_row(id)
+
+
+func _freezer_panel() -> void:
+	var lvl := int(GameState.upgrades["freezer"])
+	_panel.header("Freezer", UITheme.SHIELD, "icon_freezer", "level %d/%d" % [lvl, int(WorldDB.UPGRADES["freezer"]["max"])])
+	var rate := Balance.RAW_DECAY_PER_HOUR * pow(Balance.FREEZER_DECAY_MULT, lvl)
+	_panel.stat("Raw meat spoils", "%.1f%% / hour" % (rate * 100.0))
+	_panel.stat("Never below", "%d%% value" % int(Balance.RAW_FLOOR * 100))
+	_panel.note("SAUCING MEAT LOCKS ITS FRESHNESS. ONLY RAW CUTS SPOIL.")
+	_panel.sep()
+	_raw_list(_panel)
+	_panel.sep()
+	_panel.upgrade_row("freezer")
+
+
+func _pantry_panel() -> void:
+	var lvl := int(GameState.upgrades["pantry"])
+	_panel.header("Pantry", UITheme.ACCENT, "icon_pantry", "level %d/%d · %d of each ingredient" % [lvl, int(WorldDB.UPGRADES["pantry"]["max"]), GameState.ing_cap()])
+	for ing in WorldDB.INGREDIENTS:
+		var d: Dictionary = WorldDB.INGREDIENTS[ing]
+		var n := int(GameState.ingredients.get(ing, 0))
+		if n <= 0 and d.get("rare", false):
+			continue
+		var t: Array = d["taste"]
+		_panel.stat("%s  %d/%d/%d" % [d["name"], int(t[0]), int(t[1]), int(t[2])], "%d / %d" % [n, GameState.ing_cap()], Color(d["color"]))
+	_panel.note("TASTE SHOWN AS SPICY/SWEET/SAVORY. INGREDIENTS DROP IN RUNS AND FROM HAIRLESS OR MUTANT CATS.")
+	_panel.sep()
+	_panel.upgrade_row("pantry")
+
+
+static func raw_lines(kit: PanelKit) -> void:
+	if GameState.raw_meat.is_empty():
+		kit.note("NO RAW MEAT. EXTRACT FROM A RUN TO BRING SOME HOME.")
+		return
+	for l in GameState.raw_meat:
+		var cut: Dictionary = WorldDB.CUTS[l["cut"]]
+		var fresh := float(l["fresh"])
+		var col := UITheme.GOOD if fresh > 0.8 else (UITheme.ACCENT if fresh > 0.5 else UITheme.BAD)
+		kit.stat("%d x %s" % [int(l["qty"]), cut["name"]], "$%.1f  %d%% FRESH" % [float(l["value"]), int(round(fresh * 100))], col)
+
+
+func _raw_list(kit: PanelKit) -> void:
+	kit.note("RAW MEAT: %d CUTS" % GameState.raw_count(), UITheme.ACCENT)
+	raw_lines(kit)
+
+
+# ======================================================================= actions
+func _expand() -> void:
+	if GameState.expand():
+		Sfx.play("craft", -4.0)
+
+
+func _build_still(i: int, fid: String) -> void:
+	if GameState.build_still(i, fid):
+		Sfx.play("craft", -4.0)
+
+
+func _upgrade_still(i: int) -> void:
+	if GameState.upgrade_still(i):
+		Sfx.play("craft", -6.0)
+
+
+func _upgrade_tank(i: int) -> void:
+	if GameState.upgrade_tank(i):
+		Sfx.play("craft", -6.0)
+
+
+func _set_att(i: int, sub: int, att: String) -> void:
+	if GameState.set_attachment(i, sub, att):
+		Sfx.play("craft", -6.0)
+
+
+func _upgrade_att(i: int, sub: int) -> void:
+	if GameState.upgrade_attachment(i, sub):
+		Sfx.play("craft", -6.0)
+
+
+func _load_smoker() -> void:
+	var n := GameState.load_smoker()
+	if n > 0:
+		Sfx.play("craft", -8.0)
+
+
+func _unload_smoker() -> void:
+	GameState.unload_smoker()

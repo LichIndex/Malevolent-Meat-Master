@@ -1,0 +1,191 @@
+class_name WorldDB
+extends RefCounted
+## Destinations, factions, meat cuts, ingredients, recipes, facility devices
+## and cats. Everything here is plain data: adding a destination, recipe or
+## ingredient is one new table entry.
+
+# ======================================================================= materials
+const MATERIALS := {
+	"scrap": {"name": "Scrap Metal", "icon": "icon_scrap", "color": "b5bcc4"},
+	"bits":  {"name": "Mutant Bits", "icon": "icon_bits", "color": "e08aa5"},
+	"chem":  {"name": "Chemicals", "icon": "icon_chem", "color": "9cff4f"},
+}
+const MAT_ORDER := ["scrap", "bits", "chem"]
+
+# ======================================================================= destinations
+## growth = per-threat multiplier for each defense pool. roster = spawn weight
+## multipliers (favoured types also appear earlier). mats = material drop bias.
+## ingredients = drop weights (a faction's favourite ingredients are rarer on its own turf).
+## unlock: {} free | {"threat": n} best threat anywhere | {"engine": n} truck engine level |
+##         {"rep": [faction, level]}
+const DESTINATIONS := {
+	"outskirts": {
+		"name": "Smokehouse Outskirts", "faction": "", "unlock": {},
+		"growth": {"health": 1.17, "armor": 1.17, "shield": 1.17},
+		"roster": {}, "mats": {"scrap": 1.0, "bits": 1.0, "chem": 1.0},
+		"ingredients": {"rad_pepper": 2, "glow_honey": 2, "bone_marrow": 2, "rust_salt": 1, "sludge_molasses": 1, "mushroom_mash": 1},
+		"set": "grease", "map_pos": Vector2(300, 320), "tint": "ffffff",
+		"desc": "Home turf. Balanced mutants, a neutral market that pays a flat 0.9x."},
+	"rust_flats": {
+		"name": "Rust Flats", "faction": "rust", "unlock": {"threat": 3},
+		"growth": {"health": 1.12, "armor": 1.24, "shield": 1.10},
+		"roster": {"scrapper": 2.0}, "mats": {"scrap": 2.0, "bits": 0.7, "chem": 0.7},
+		"ingredients": {"rad_pepper": 1, "rust_salt": 1, "glow_honey": 3, "sludge_molasses": 3, "bone_marrow": 3, "mushroom_mash": 3},
+		"set": "foundry", "map_pos": Vector2(120, 150), "tint": "ffcfa8",
+		"desc": "Rust Barons turf. Armor piles up fast; Scrapper country."},
+	"glow_crater": {
+		"name": "Glow Crater", "faction": "glow", "unlock": {"engine": 1},
+		"growth": {"health": 1.12, "armor": 1.10, "shield": 1.24},
+		"roster": {"glowbag": 2.0}, "mats": {"scrap": 0.7, "bits": 0.7, "chem": 2.0},
+		"ingredients": {"glow_honey": 1, "sludge_molasses": 1, "rad_pepper": 3, "rust_salt": 3, "bone_marrow": 3, "mushroom_mash": 3},
+		"set": "tesla", "map_pos": Vector2(470, 130), "tint": "c8ffb0",
+		"desc": "Glow Cult turf. Shields everywhere; bring Ion Gel."},
+	"sewer_delta": {
+		"name": "Sewer Delta", "faction": "sewer", "unlock": {"rep": ["rust", 1]},
+		"growth": {"health": 1.24, "armor": 1.12, "shield": 1.10},
+		"roster": {"hulk": 1.8, "skitter": 1.5}, "mats": {"scrap": 0.7, "bits": 2.0, "chem": 0.7},
+		"ingredients": {"bone_marrow": 1, "mushroom_mash": 1, "rad_pepper": 3, "rust_salt": 3, "glow_honey": 3, "sludge_molasses": 3},
+		"set": "glacier", "map_pos": Vector2(460, 460), "tint": "b8c4ff",
+		"desc": "Sewer Kings turf. Meat-heavy mutants grow huge."},
+}
+const DEST_ORDER := ["outskirts", "rust_flats", "glow_crater", "sewer_delta"]
+
+# ======================================================================= factions
+## ideal = ideal taste levels [spicy, sweet, savory]. rewards by reputation level.
+const FACTIONS := {
+	"rust": {
+		"name": "Rust Barons", "who": "Scrap warlords", "ideal": [4, 1, 3], "cut": "ribs", "color": "e0904a",
+		"rewards": {
+			1: {"unlock_dest": "sewer_delta", "text": "Shows you the road into the Sewer Delta"},
+			2: {"recipe": "brimstone_rub", "text": "Recipe: Baron's Brimstone Rub"},
+			3: {"rare": "glowberry_syrup", "text": "Sells Glowberry Syrup (the Glow Cult loves it)"},
+			4: {"set_blueprint": "foundry", "text": "Foundry Rig blueprints"},
+		}},
+	"glow": {
+		"name": "Glow Cult", "who": "Radioactive zealots", "ideal": [1, 4, 2], "cut": "belly", "color": "9cff4f",
+		"rewards": {
+			1: {"recipe": "halo_glaze", "text": "Recipe: Halo Honey Glaze"},
+			2: {"rare": "marrow_butter", "text": "Sells Marrow Butter (the Sewer Kings love it)"},
+			3: {"set_blueprint": "tesla", "text": "Tesla Coilworks blueprints"},
+			4: {"set_blueprint": "hellmouth", "text": "Hellmouth blueprints"},
+		}},
+	"sewer": {
+		"name": "Sewer Kings", "who": "Underground mutant royalty", "ideal": [2, 1, 5], "cut": "brisket", "color": "8aa0ff",
+		"rewards": {
+			1: {"recipe": "royal_gravy", "text": "Recipe: Royal Marrow Gravy"},
+			2: {"rare": "ghost_chili_paste", "text": "Sells Ghost Chili Paste (the Rust Barons love it)"},
+			3: {"set_blueprint": "glacier", "text": "Glacier Works blueprints"},
+			4: {"set_blueprint": "grease", "text": "Grease Fire blueprints"},
+		}},
+}
+const FACTION_ORDER := ["rust", "glow", "sewer"]
+
+# ======================================================================= meat cuts
+const CUTS := {
+	"drumettes": {"name": "Skitter Drumettes", "base": 2.0, "frame": 0},
+	"shank":     {"name": "Shambler Shank", "base": 4.0, "frame": 0},
+	"belly":     {"name": "Glowbag Belly", "base": 6.0, "frame": 2},
+	"ribs":      {"name": "Scrapper Ribs", "base": 7.0, "frame": 1},
+	"brisket":   {"name": "Hulk Brisket", "base": 18.0, "frame": 2},
+}
+
+# ======================================================================= ingredients
+## taste = [spicy, sweet, savory]. rare ones are sold by a faction and suit another.
+const INGREDIENTS := {
+	"rad_pepper":        {"name": "Rad Pepper", "taste": [2, 0, 0], "color": "ff4a2a"},
+	"rust_salt":         {"name": "Rust Salt", "taste": [1, 0, 1], "color": "c06a35"},
+	"glow_honey":        {"name": "Glow Honey", "taste": [1, 2, 0], "color": "d8ff60"},
+	"sludge_molasses":   {"name": "Sludge Molasses", "taste": [0, 2, 1], "color": "6a4a20"},
+	"bone_marrow":       {"name": "Bone Marrow", "taste": [0, 0, 2], "color": "e6dcc0"},
+	"mushroom_mash":     {"name": "Mushroom Mash", "taste": [0, 1, 2], "color": "9a8a70"},
+	"glowberry_syrup":   {"name": "Glowberry Syrup", "taste": [0, 4, 1], "color": "b0ff40", "rare": true, "price": 120},
+	"marrow_butter":     {"name": "Marrow Butter", "taste": [1, 0, 4], "color": "fff0c0", "rare": true, "price": 120},
+	"ghost_chili_paste": {"name": "Ghost Chili Paste", "taste": [4, 0, 2], "color": "ff2050", "rare": true, "price": 120},
+}
+const COMMON_INGREDIENTS := ["rad_pepper", "rust_salt", "glow_honey", "sludge_molasses", "bone_marrow", "mushroom_mash"]
+
+# ======================================================================= recipes
+## base taste + ingredient slots. A batch uses one of each slotted ingredient.
+const RECIPES := {
+	"basic_rub":      {"name": "Basic Rub", "base": [1, 0, 1], "slots": 2, "value": 1.0, "starter": true},
+	"backyard_glaze": {"name": "Backyard Glaze", "base": [0, 1, 0], "slots": 2, "value": 1.0, "starter": true},
+	"brimstone_rub":  {"name": "Baron's Brimstone Rub", "base": [2, 0, 1], "slots": 3, "value": 1.1},
+	"halo_glaze":     {"name": "Halo Honey Glaze", "base": [0, 2, 1], "slots": 3, "value": 1.1},
+	"royal_gravy":    {"name": "Royal Marrow Gravy", "base": [1, 0, 2], "slots": 3, "value": 1.1},
+}
+
+# ======================================================================= facility
+## Expansions reveal still plots in pairs.
+const EXPANSIONS := [
+	{"plots": [2, 3], "cost": {"cash": 400, "scrap": 15}},
+	{"plots": [4, 5], "cost": {"cash": 2000, "scrap": 50, "chem": 25}},
+	{"plots": [6, 7], "cost": {"cash": 7000, "scrap": 140, "chem": 70, "bits": 70}},
+]
+const PLOT_COUNT := 8
+const OPEN_PLOTS_AT_START := 2
+
+## Generic levelled upgrades. cost: {"cash": [base, growth], material: per-level amount}.
+## Level 0 = not built for devices whose min is 0.
+const UPGRADES := {
+	"workbench":  {"name": "Workbench", "where": "shack", "max": 8, "icon": "icon_bench",
+				   "desc": "Crafted parts roll higher qualities.", "cost": {"cash": [250, 2.0], "scrap": 5}},
+	"kitchen":    {"name": "Sauce Kitchen", "where": "shack", "max": 8, "icon": "icon_kitchen",
+				   "desc": "More brewing pots (1 + level/2) and faster brews.", "cost": {"cash": [200, 1.9], "bits": 6}},
+	"freezer":    {"name": "Freezer", "where": "shack", "max": 5, "icon": "icon_freezer",
+				   "desc": "Each level halves how fast raw meat spoils.", "cost": {"cash": [300, 2.0], "scrap": 8, "chem": 4}},
+	"pantry":     {"name": "Pantry", "where": "shack", "max": 8, "icon": "icon_pantry",
+				   "desc": "+20 ingredient storage per type per level.", "cost": {"cash": [150, 1.8], "bits": 4}},
+	"shed":       {"name": "Storage Shed", "where": "yard", "max": 8, "icon": "icon_shed",
+				   "desc": "+150 storage for each material per level.", "cost": {"cash": [200, 1.8], "scrap": 8}},
+	"vat_scrap":  {"name": "Scrap Sifter", "where": "yard", "max": 10, "icon": "icon_scrap",
+				   "desc": "Sifts +6 Scrap Metal per hour per level.", "cost": {"cash": [300, 1.7], "scrap": 6}},
+	"vat_bits":   {"name": "Rendering Vat", "where": "yard", "max": 10, "icon": "icon_bits",
+				   "desc": "Renders +6 Mutant Bits per hour per level.", "cost": {"cash": [300, 1.7], "bits": 6}},
+	"vat_chem":   {"name": "Sludge Drip", "where": "yard", "max": 10, "icon": "icon_chem",
+				   "desc": "Drips +6 Chemicals per hour per level.", "cost": {"cash": [300, 1.7], "chem": 6}},
+	"catnip":     {"name": "Catnip Plant", "where": "yard", "max": 10, "icon": "icon_catnip",
+				   "desc": "Cats arrive 25% faster per level.", "cost": {"cash": [100, 1.8], "bits": 3}},
+	"smoker":     {"name": "Smoker", "where": "garage", "max": 10, "icon": "icon_smoker",
+				   "desc": "+10 cuts cooked per run per level.", "cost": {"cash": [250, 1.8], "scrap": 6}},
+	"engine":     {"name": "Engine", "where": "garage", "max": 5, "icon": "icon_wagon",
+				   "desc": "Range: reach farther destinations.", "cost": {"cash": [500, 2.5], "scrap": 20}},
+	"counter":    {"name": "Serving Counter", "where": "garage", "max": 10, "icon": "icon_counter",
+				   "desc": "Parked truck sells 50% faster per level.", "cost": {"cash": [200, 1.8], "bits": 5}},
+	"taste_spicy":  {"name": "Spice Rack", "where": "kitchen", "max": 3, "icon": "icon_kitchen",
+				     "desc": "Lets you dial Spicy up or down by 1 more per level.", "cost": {"cash": [300, 2.2], "chem": 5}},
+	"taste_sweet":  {"name": "Sugar Press", "where": "kitchen", "max": 3, "icon": "icon_kitchen",
+				     "desc": "Lets you dial Sweet up or down by 1 more per level.", "cost": {"cash": [300, 2.2], "bits": 5}},
+	"taste_savory": {"name": "Stock Pot", "where": "kitchen", "max": 3, "icon": "icon_kitchen",
+				     "desc": "Lets you dial Savory up or down by 1 more per level.", "cost": {"cash": [300, 2.2], "scrap": 5}},
+	"cap_breaker":  {"name": "Flavor Overdrive", "where": "kitchen", "max": 2, "icon": "icon_kitchen",
+				     "desc": "Raises the taste ceiling past 5 for extreme fads.", "cost": {"cash": [4000, 3.0], "chem": 40}},
+	"cat_queue":    {"name": "Bigger Counter", "where": "cats", "max": 6, "icon": "icon_cat",
+				     "desc": "+5 cats can wait in line per level.", "cost": {"cash": [150, 1.9], "scrap": 3}},
+}
+
+## Cat lures: owned once, then pick one to be active.
+const LURES := {
+	"lure_long":  {"name": "Brushed Yarn", "coat": "long", "cost": {"cash": 250}, "desc": "Long-haired cats (cash) show up 3x as often."},
+	"lure_short": {"name": "Laser Pointer", "coat": "short", "cost": {"cash": 250}, "desc": "Short-haired cats (materials) show up 3x as often."},
+	"lure_odd":   {"name": "Glowing Fish", "coat": "odd", "cost": {"cash": 250}, "desc": "Hairless and mutant cats (ingredients) show up 3x as often."},
+}
+
+## coat -> reward. "odd" groups hairless + mutant for lures.
+const CATS := {
+	"long":     {"name": "Long-haired cat", "reward": "cash", "weight": 35.0, "group": "long", "art": "cat_long"},
+	"short":    {"name": "Short-haired cat", "reward": "materials", "weight": 35.0, "group": "short", "art": "cat_short"},
+	"hairless": {"name": "Hairless cat", "reward": "ingredient", "weight": 18.0, "group": "odd", "art": "cat_hairless"},
+	"mutant":   {"name": "Mutant cat", "reward": "ingredient", "weight": 12.0, "group": "odd", "art": "cat_mutant"},
+}
+
+
+## cost at a given current level: cash grows geometrically, materials linearly.
+static func cost_at(cost: Dictionary, level: int) -> Dictionary:
+	var out := {}
+	for k in cost:
+		var v = cost[k]
+		if v is Array:
+			out[k] = int(round(float(v[0]) * pow(float(v[1]), level)))
+		else:
+			out[k] = int(round(float(v) * (level + 1)))
+	return out

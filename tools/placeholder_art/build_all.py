@@ -21,6 +21,7 @@ import environment
 import ui
 import font
 import sfx
+import art_v2
 
 
 def out(rel):
@@ -30,8 +31,36 @@ def out(rel):
 
 
 def main():
-    characters.pigman_sheet().save(out("player/pigman_body.png"))
-    characters.arm_sheet().save(out("player/pigman_arm.png"))
+    # v0.2: tanks are separate sprites, the arm is a bare wand with parts bolted on
+    characters.pigman_sheet(tanks=False).save(out("player/pigman_body.png"))
+    art_v2.arm_sheet().save(out("player/pigman_arm.png"))
+    art_v2.hands().save(out("player/pigman_hands.png"))
+    for k in ("pinhole", "bell", "fan", "blower", "shower"):
+        art_v2.nozzle(k).save(out(f"parts/nozzle_{k}.png"))
+    for k in ("tape", "radiator", "cryo"):
+        art_v2.shroud(k).save(out(f"parts/shroud_{k}.png"))
+    for k in ("hand", "bilge", "turbo"):
+        art_v2.pump(k).save(out(f"parts/pump_{k}.png"))
+    for k in ("spark", "flare", "arc"):
+        art_v2.igniter(k).save(out(f"parts/igniter_{k}.png"))
+    for k in ("sock", "charcoal", "centrifuge"):
+        art_v2.filt(k).save(out(f"parts/filter_{k}.png"))
+    for k in ("strap", "twin", "triple"):
+        art_v2.chassis(k).save(out(f"parts/chassis_{k}.png"))
+    for k in ("lard", "napalm", "thermite", "ion", "hooch"):
+        art_v2.tank(k).save(out(f"tanks/tank_{k}.png"))
+        art_v2.still(k).save(out(f"stills/still_{k}.png"))
+    for k in ("long", "short", "hairless", "mutant"):
+        art_v2.cat_sheet(k).save(out(f"cats/cat_{k}.png"))
+    art_v2.truck_sheet().save(out("env/food_truck.png"))
+    art_v2.world_map().save(out("env/world_map.png"))
+    art_v2.production().save(out("env/production.png"))
+    for k in art_v2.V2_ICONS:
+        ic = art_v2.icon(k)
+        if isinstance(ic, Image.Image):
+            ic.save(out(f"ui/icon_{k}.png"))
+        else:
+            ic.save(out(f"ui/icon_{k}.png"))
 
     for name, sh in enemies.all_enemy_sheets().items():
         sh.save(out(f"enemies/{name}.png"))
@@ -49,7 +78,6 @@ def main():
 
     fx_items.meat_frames().save(out("pickups/meat.png"))
     fx_items.crate().save(out("pickups/crate.png"))
-    fx_items.wagon_sheet().save(out("env/meat_wagon.png"))
 
     environment.wasteland().save(out("env/wasteland.png"))
     environment.smokehouse().save(out("env/smokehouse.png"))
@@ -69,6 +97,7 @@ def main():
     ui.slot().save(out("ui/slot.png"), S)
     ui.tooltip().save(out("ui/tooltip.png"), S)
     ui.cursor().save(out("ui/cursor.png"), 2)
+    art_v2.spot_frame().save(out("ui/spot.png"), S)
 
     # project icon: the pig's mug
     body = characters.pigman_body().im.crop((14, 0, 48, 30))

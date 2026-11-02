@@ -1,0 +1,147 @@
+extends Node
+## Screenshot harness (needs a display, e.g. xvfb-run). Builds a mid-game
+## save in user://shots_save.json, opens every Smokehouse screen and writes
+## PNGs to the folder given as the first user arg.
+##   godot --path . res://tests/shots.tscn -- /abs/out/dir
+
+var out := ""
+var hub: Control
+
+
+func _ready() -> void:
+	var args := OS.get_cmdline_user_args()
+	out = args[0] if args.size() > 0 else "user://shots"
+	DirAccess.make_dir_recursive_absolute(out)
+	GameState.save_path = "user://shots_save.json"
+	GameState.new_game()
+	_populate()
+	_run.call_deferred()
+
+
+func _populate() -> void:
+	var g := GameState
+	g.cash = 8450
+	g.mats = {"scrap": 120.0, "bits": 64.0, "chem": 88.0}
+	g.sprinkles = 42
+	g.stats["runs"] = 14
+	g.stats["best_threat"] = 9
+	g.stats["extractions"] = 10
+	g.upgrades["engine"] = 1
+	g.upgrades["workbench"] = 2
+	g.upgrades["kitchen"] = 2
+	g.upgrades["taste_spicy"] = 1
+	g.upgrades["vat_chem"] = 1
+	g.upgrades["catnip"] = 2
+	g.upgrades["smoker"] = 1
+	g.rep["rust"] = 75.0
+	g.rep["glow"] = 12.0
+	g.rep_rewards_claimed["rust"] = 2
+	g.recipes.append("brimstone_rub")
+	g.fatigue["rust"] = [0.12, 0.0, 0.04]
+	g.still_blueprints = ["fuel_lard", "fuel_thermite", "fuel_ion"]
+	g.expansions = 1
+	for i in [2, 3]:
+		g.plots[i]["open"] = true
+	g.plots[0]["level"] = 4
+	g.plots[0]["tank_level"] = 2
+	g.plots[0]["attach"] = [{"id": "drip_feeder", "lvl": 2}, null, {"id": "thickener", "lvl": 1}, null]
+	g.plots[1]["fuel"] = "fuel_thermite"
+	g.plots[1]["level"] = 2
+	g.plots[1]["tank_level"] = 0
+	g.plots[1]["attach"] = [null, null, null, null]
+	for b in ["line_braided", "nozzle_fan", "chassis_twin", "pump_bilge"]:
+		var it := g.make_item(b, 2, [{"id": "sticky", "value": 0.12}])
+		g.stash.append(it)
+		g.equip(it["uid"])
+	g.stash.append(g.make_item("igniter_flare", 3, [{"id": "sticky", "value": 0.2}, {"id": "molten", "value": 0.25}], "spread"))
+	g.stash.append(g.make_item("glacier_line", 2, [], ""))
+	g.stash.append(g.make_item("foundry_cradle", 3, [{"id": "molten", "value": 0.3}], ""))
+	g.stash.append(g.make_item("tankmod_scuba", 1, []))
+	g.stash.append(g.make_item("shroud_radiator", 0, []))
+	g.set_tank_fuel(1, "fuel_thermite")
+	g.armor_id = "armor_none"
+	g.raw_meat = [{"cut": "ribs", "qty": 9, "value": 7.4, "fresh": 0.92}, {"cut": "shank", "qty": 14, "value": 4.2, "fresh": 0.61}]
+	g.sauced_meat = [{"cut": "belly", "qty": 6, "value": 6.5, "fresh": 1.0, "taste": [3.0, 0.0, 3.0], "value_mult": 1.0, "recipe": "basic_rub"}]
+	g.cooked_meat = [{"cut": "ribs", "qty": 5, "value": 7.0, "fresh": 1.0, "taste": [4.0, 1.0, 3.0], "value_mult": 1.1, "recipe": "brimstone_rub"}]
+	g.sauces.append({"recipe": "brimstone_rub", "taste": [4.0, 1.0, 3.0], "portions": 20, "value_mult": 1.1})
+	g.pots = [{"recipe": "basic_rub", "taste": [2.0, 0.0, 3.0], "portions": 20, "value_mult": 1.0, "end": g.now() + 95.0}]
+	g.ingredients["ghost_chili_paste"] = 1
+	g.cat_queue = ["long", "mutant", "short", "short", "hairless", "long", "long"]
+	g.parked = "rust_flats"
+	g.destination = "rust_flats"
+	g.heat_dial["rust_flats"] = 2
+	g.save_game()
+
+
+func _wait(n := 4) -> void:
+	for i in n:
+		await get_tree().process_frame
+
+
+func _shot(shot_name: String) -> void:
+	await _wait(3)
+	var img := get_viewport().get_texture().get_image()
+	img.save_png(out.path_join(shot_name + ".png"))
+	print("shot ", shot_name)
+
+
+func _run() -> void:
+	hub = load("res://scenes/hub.tscn").instantiate()
+	add_child(hub)
+	await _wait(8)
+	await _shot("01_loadout")
+	var lt: LoadoutTab = hub.loadout_tab
+	lt._select({"kind": "tank", "mount": 1})
+	await _shot("02_loadout_tank")
+	for it in GameState.stash:
+		if it["base"] == "foundry_cradle":
+			lt._select({"kind": "item", "uid": it["uid"]})
+	await _shot("03_loadout_set_item")
+	hub.show_tab(1)
+	var pt: ProductionTab = hub.production_tab
+	pt.select({"kind": "plot", "i": 0})
+	await _shot("04_prod_still")
+	pt.select({"kind": "plot", "i": 2})
+	await _shot("05_prod_empty_plot")
+	pt.select({"kind": "plot", "i": 5})
+	await _shot("06_prod_locked")
+	pt.select({"kind": "garage"})
+	await _shot("07_prod_garage")
+	pt.select({"kind": "workbench"})
+	await _shot("08_bench_craft")
+	pt.workbench.sub = "SETS"
+	pt.select({"kind": "workbench"})
+	await _shot("09_bench_sets")
+	pt.workbench.sub = "REFINE"
+	pt.select({"kind": "workbench"})
+	await _shot("10_bench_refine")
+	pt.select({"kind": "kitchen"})
+	await _shot("11_kitchen_brew")
+	pt.kitchen.sub = "SAUCES"
+	pt.select({"kind": "kitchen"})
+	await _shot("12_kitchen_sauces")
+	pt.kitchen.sub = "MEAT"
+	pt.select({"kind": "kitchen"})
+	await _shot("13_kitchen_meat")
+	pt.select({"kind": "pantry"})
+	await _shot("14_pantry")
+	pt.select({"kind": "dev", "id": "vat_chem"})
+	await _shot("15_vat")
+	hub.show_tab(2)
+	var mt: MapTab = hub.map_tab
+	mt._select("rust_flats")
+	await _shot("16_map_rust")
+	mt._select("sewer_delta")
+	await _shot("17_map_sewer")
+	mt._select("outskirts")
+	await _shot("18_map_outskirts")
+	hub.cat_panel._high_five()
+	await _wait(2)
+	await _shot("19_cat_highfive")
+	hub.queue_free()
+	await _wait(2)
+	var title: Control = load("res://scenes/title.tscn").instantiate()
+	add_child(title)
+	await _wait(30)
+	await _shot("20_title")
+	get_tree().quit()

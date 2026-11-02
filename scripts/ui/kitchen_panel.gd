@@ -1,0 +1,286 @@
+class_name KitchenPanel
+extends RefCounted
+## Sauce Kitchen detail panel inside the Production tab.
+## BREW: recipe + ingredient slots + taste dials, with a live price preview
+## per faction. SAUCES: put ready sauce on raw meat. MEAT: raw / sauced /
+## smoker / cooked stock and the shoggoth. UPGRADES: kitchen devices.
+
+const SUBS := ["BREW", "SAUCES", "MEAT", "UPGRADES"]
+const TASTE_COLORS := [Color("ff6a3a"), Color("ffd060"), Color("c8a070")]
+
+var sub := "BREW"
+var recipe := "basic_rub"
+var ings := ["", "", ""]
+var dials := [0, 0, 0]
+var host: ProductionTab
+
+
+func build(kit: PanelKit) -> void:
+	if not GameState.recipes.has(recipe) and not GameState.recipes.is_empty():
+		recipe = GameState.recipes[0]
+	match sub:
+		"BREW":
+			_brew(kit)
+		"SAUCES":
+			_sauces(kit)
+		"MEAT":
+			_meat(kit)
+		"UPGRADES":
+			_upgrades(kit)
+
+
+func _slot_ings() -> Array:
+	var n := int(WorldDB.RECIPES[recipe]["slots"])
+	var out := []
+	for i in n:
+		out.append(ings[i] if i < ings.size() else "")
+	return out
+
+
+static func faction_fit_lines(kit: PanelKit, taste: Array) -> void:
+	var now := GameState.now()
+	for fac in WorldDB.FACTION_ORDER:
+		var f := Market.fit(taste, fac, now)
+		var col := UITheme.GOOD if f >= 1.2 else (UITheme.ACCENT if f >= 0.95 else UITheme.BAD)
+		var ideal := Market.ideal(fac, now)
+		kit.stat("%s %d/%d/%d" % [WorldDB.FACTIONS[fac]["name"], int(ideal[0]), int(ideal[1]), int(ideal[2])], "x%.2f" % f, col)
+	kit.stat("Neutral market", "x%.2f" % Balance.NEUTRAL_FIT, UITheme.TEXT_DIM)
+
+
+# ----------------------------------------------------------------------- brew
+func _brew(kit: PanelKit) -> void:
+	kit.header("Sauce kitchen", UITheme.ACCENT, "icon_kitchen",
+		"pots %d/%d · a batch is %d portions · %s" % [GameState.pots.size(), GameState.pot_count(), Balance.BATCH_PORTIONS, UITheme.time_text(GameState.brew_time())])
+	for p in GameState.pots:
+		var pot: Dictionary = p
+		kit.note("BREWING: %s  (%s)" % [String(WorldDB.RECIPES[pot["recipe"]]["name"]).to_upper(), Market.taste_text(pot["taste"])], UITheme.TEXT)
+		var total := GameState.brew_time()
+		var bar := kit.bar(0.0, 1.0, UITheme.ACCENT, 12.0)
+		var lbl := kit.note("")
+		var upd := func():
+			var left := maxf(0.0, float(pot["end"]) - GameState.now())
+			bar.set_values(clampf(1.0 - left / total, 0.0, 1.0), 1.0)
+			lbl.text = "READY IN " + UITheme.time_text(left)
+		upd.call()
+		host.add_ticker(upd)
+	if not GameState.pots.is_empty():
+		kit.sep()
+	kit.note("RECIPE", UITheme.ACCENT)
+	for rid in WorldDB.RECIPES:
+		var rd: Dictionary = WorldDB.RECIPES[rid]
+		var b: Array = rd["base"]
+		var label := "%s  %d/%d/%d  %d SLOTS" % [String(rd["name"]).to_upper(), int(b[0]), int(b[1]), int(b[2]), int(rd["slots"])]
+		if float(rd.get("value", 1.0)) > 1.0:
+			label += "  x%.1f" % float(rd["value"])
+		if GameState.recipes.has(rid):
+			kit.list_button(label, "icon_sauce", UITheme.TEXT, _pick_recipe.bind(rid), rid == recipe)
+		else:
+			kit.note("LOCKED: %s (%s)" % [String(rd["name"]).to_upper(), _recipe_source(rid)])
+	kit.sep()
+	kit.note("INGREDIENTS (TASTE = SPICY/SWEET/SAVORY)", UITheme.ACCENT)
+	var slots := _slot_ings()
+	var used := {}
+	for ing in slots:
+		if ing != "":
+			used[ing] = int(used.get(ing, 0)) + 1
+	for i in slots.size():
+		var row := HBoxContainer.new()
+		kit.add_child(row)
+		row.add_child(UITheme.icon_rect("icon_ingredient", 28))
+		var ob := OptionButton.new()
+		ob.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		ob.focus_mode = Control.FOCUS_NONE
+		ob.clip_text = true
+		ob.add_item("(EMPTY SLOT)")
+		ob.set_item_metadata(0, "")
+		var sel_index := 0
+		for ing in WorldDB.INGREDIENTS:
+			var have := int(GameState.ingredients.get(ing, 0))
+			if have <= 0 and slots[i] != ing:
+				continue
+			var d: Dictionary = WorldDB.INGREDIENTS[ing]
+			var t: Array = d["taste"]
+			ob.add_item("%s x%d  %d/%d/%d" % [String(d["name"]).to_upper(), have, int(t[0]), int(t[1]), int(t[2])])
+			ob.set_item_metadata(ob.item_count - 1, ing)
+			if slots[i] == ing:
+				sel_index = ob.item_count - 1
+		ob.select(sel_index)
+		ob.item_selected.connect(_pick_ing.bind(i, ob))
+		row.add_child(ob)
+	for ing in used:
+		if int(GameState.ingredients.get(ing, 0)) < int(used[ing]):
+			kit.note("NOT ENOUGH %s FOR EVERY SLOT." % String(WorldDB.INGREDIENTS[ing]["name"]).to_upper(), UITheme.BAD)
+	# taste dials
+	var any_dial := false
+	for ti in 3:
+		var r := GameState.dial_range(ti)
+		if r <= 0:
+			continue
+		any_dial = true
+		var row := HBoxContainer.new()
+		kit.add_child(row)
+		var nm := UITheme.label("%s DIAL" % String(Balance.TASTES[ti]).to_upper(), UITheme.SIZE_SMALL, TASTE_COLORS[ti])
+		nm.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		row.add_child(nm)
+		var minus := UITheme.button("-")
+		minus.custom_minimum_size = Vector2(40, 34)
+		minus.disabled = int(dials[ti]) <= -r
+		minus.pressed.connect(_dial.bind(ti, -1))
+		row.add_child(minus)
+		var v := UITheme.label("%+d" % int(dials[ti]), UITheme.SIZE_SMALL, UITheme.TEXT)
+		v.custom_minimum_size = Vector2(44, 0)
+		v.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		row.add_child(v)
+		var plus := UITheme.button("+")
+		plus.custom_minimum_size = Vector2(40, 34)
+		plus.disabled = int(dials[ti]) >= r
+		plus.pressed.connect(_dial.bind(ti, 1))
+		row.add_child(plus)
+	if not any_dial:
+		kit.note("BUY THE SPICE RACK, SUGAR PRESS OR STOCK POT (UPGRADES) TO FINE-TUNE TASTES WITHOUT INGREDIENTS.")
+	# preview
+	var taste := GameState.recipe_taste(recipe, slots, dials)
+	kit.sep()
+	kit.note("RESULT: " + Market.taste_text(taste), UITheme.ACCENT)
+	kit.note("TASTES CAP AT %d. WHAT EACH FACTION WANTS RIGHT NOW AND THE PRICE MULTIPLIER YOU'D GET:" % GameState.taste_cap())
+	faction_fit_lines(kit, taste)
+	var can := GameState.can_brew(recipe, slots)
+	kit.action("BREW %d PORTIONS (%s)" % [Balance.BATCH_PORTIONS, UITheme.time_text(GameState.brew_time())], {}, _do_brew, can, "icon_sauce")
+	if GameState.pots.size() >= GameState.pot_count():
+		kit.note("ALL POTS ARE BUSY. A BIGGER KITCHEN ADDS POTS.", UITheme.BAD)
+
+
+func _recipe_source(rid: String) -> String:
+	for fac in WorldDB.FACTIONS:
+		var rewards: Dictionary = WorldDB.FACTIONS[fac]["rewards"]
+		for lvl in rewards:
+			if rewards[lvl].get("recipe", "") == rid:
+				return "%s REP %d" % [String(WorldDB.FACTIONS[fac]["name"]).to_upper(), int(lvl)]
+	return "?"
+
+
+func _pick_recipe(rid: String) -> void:
+	recipe = rid
+	Sfx.play("ui_click", -10.0)
+	host.refresh_panel()
+
+
+func _pick_ing(index: int, slot: int, ob: OptionButton) -> void:
+	while ings.size() <= slot:
+		ings.append("")
+	ings[slot] = String(ob.get_item_metadata(index))
+	host.refresh_panel()
+
+
+func _dial(ti: int, d: int) -> void:
+	var r := GameState.dial_range(ti)
+	dials[ti] = clampi(int(dials[ti]) + d, -r, r)
+	host.refresh_panel()
+
+
+func _do_brew() -> void:
+	if GameState.brew(recipe, _slot_ings(), dials):
+		Sfx.play("craft", -4.0)
+		GameState.notify.emit("Brewing %s: ready in %s" % [WorldDB.RECIPES[recipe]["name"], UITheme.time_text(GameState.brew_time())], UITheme.ACCENT)
+
+
+# ----------------------------------------------------------------------- sauces
+func _sauces(kit: PanelKit) -> void:
+	kit.header("Ready sauces", UITheme.ACCENT, "icon_sauce", "%d raw cuts waiting · sauce locks freshness" % GameState.raw_count())
+	if GameState.sauces.is_empty():
+		kit.note("NO SAUCE READY. BREW ONE IN THE BREW TAB.")
+	for i in GameState.sauces.size():
+		var s: Dictionary = GameState.sauces[i]
+		kit.sep()
+		kit.note("%s · %d PORTIONS LEFT" % [String(WorldDB.RECIPES[s["recipe"]]["name"]).to_upper(), int(s["portions"])], UITheme.TEXT)
+		kit.note(Market.taste_text(s["taste"]), UITheme.ACCENT)
+		faction_fit_lines(kit, s["taste"])
+		kit.action("SAUCE UP TO %d RAW CUTS" % mini(int(s["portions"]), GameState.raw_count()), {}, _apply.bind(i), GameState.raw_count() > 0, "icon_meat")
+	kit.sep()
+	kit.note("SAUCED MEAT: %d CUTS. LOAD IT INTO THE SMOKER (MEAT TAB OR FOOD TRUCK) BEFORE A RUN." % GameState.sauced_count())
+
+
+func _apply(i: int) -> void:
+	var n := GameState.apply_sauce(i)
+	if n > 0:
+		Sfx.play("craft", -6.0)
+		GameState.notify.emit("Sauced %d cuts" % n, UITheme.GOOD)
+
+
+# ----------------------------------------------------------------------- meat
+func _meat(kit: PanelKit) -> void:
+	var now := GameState.now()
+	var tf := GameState.target_faction()
+	kit.header("Meat locker", UITheme.ACCENT, "icon_meat", "raw → sauce → smoker → cooked → counter")
+	kit.note("RAW: %d CUTS" % GameState.raw_count(), UITheme.ACCENT)
+	ProductionTab.raw_lines(kit)
+	if GameState.raw_count() > 0:
+		kit.action("FEED SHOGGOTH  +" + UITheme.money(GameState.shoggoth_value()), {}, _shoggoth, true, "icon_meat")
+		kit.note("THE SHOGGOTH PAYS x%.1f FOR UNSAUCED MEAT. SAUCE IT INSTEAD IF YOU CAN." % Balance.SHOGGOTH_MULT)
+	kit.sep()
+	kit.note("SAUCED: %d CUTS" % GameState.sauced_count(), UITheme.ACCENT)
+	var groups := {}
+	for l in GameState.sauced_meat:
+		var key := "%s|%s" % [l["cut"], l["recipe"]]
+		if not groups.has(key):
+			groups[key] = {"qty": 0, "lot": l}
+		groups[key]["qty"] += int(l["qty"])
+	for key in groups:
+		var g: Dictionary = groups[key]
+		var lot: Dictionary = g["lot"]
+		kit.stat("%d x %s" % [int(g["qty"]), WorldDB.CUTS[lot["cut"]]["name"]], "~%s EA" % UITheme.money(Market.unit_price(lot, tf, now)))
+	kit.sep()
+	kit.note("SMOKER: %d / %d" % [GameState.smoker_count(), GameState.smoker_capacity()], UITheme.ACCENT)
+	kit.note("LOADS THE CUTS WORTH MOST TO:")
+	var flow := HFlowContainer.new()
+	flow.add_theme_constant_override("h_separation", 3)
+	flow.add_theme_constant_override("v_separation", 3)
+	kit.add_child(flow)
+	for fac in [""] + WorldDB.FACTION_ORDER:
+		var t: String = "WHERE PARKED" if fac == "" else String(WorldDB.FACTIONS[fac]["name"]).to_upper()
+		var b := UITheme.button(t)
+		b.toggle_mode = true
+		b.set_pressed_no_signal(GameState.smoker_target == fac)
+		b.custom_minimum_size = Vector2(0, 32)
+		b.pressed.connect(_target.bind(fac))
+		flow.add_child(b)
+	kit.action("LOAD SMOKER", {}, _load, GameState.sauced_count() > 0 and GameState.smoker_count() < GameState.smoker_capacity(), "icon_smoker")
+	if GameState.smoker_count() > 0:
+		kit.action("UNLOAD SMOKER", {}, _unload)
+	kit.sep()
+	var over := 0
+	for l in GameState.cooked_meat:
+		if l.get("over", false):
+			over += int(l["qty"])
+	var pfac := Market.faction_of_dest(GameState.parked)
+	kit.note("COOKED: %d CUTS (%d OVERCOOKED)" % [GameState.cooked_count(), over], UITheme.ACCENT)
+	kit.note("THE TRUCK SELLS ONE EVERY %.0f S TO %s." % [GameState.sell_interval(), "THE NEUTRAL MARKET" if pfac == "" else String(WorldDB.FACTIONS[pfac]["name"]).to_upper()])
+	if not GameState.cooked_meat.is_empty():
+		kit.stat("Next cut sells for", UITheme.money(Market.unit_price(GameState.cooked_meat[0], pfac, now)), UITheme.CASH)
+
+
+func _shoggoth() -> void:
+	var v := GameState.feed_shoggoth()
+	Sfx.play("buy", -4.0)
+	GameState.notify.emit("The shoggoth slurps it all down: +" + UITheme.money(v), UITheme.CASH)
+
+
+func _target(fac: String) -> void:
+	GameState.set_smoker_target(fac)
+
+
+func _load() -> void:
+	if GameState.load_smoker() > 0:
+		Sfx.play("craft", -8.0)
+
+
+func _unload() -> void:
+	GameState.unload_smoker()
+
+
+# ----------------------------------------------------------------------- upgrades
+func _upgrades(kit: PanelKit) -> void:
+	kit.header("Kitchen upgrades", UITheme.ACCENT, "icon_kitchen", "")
+	for id in ["kitchen", "taste_spicy", "taste_sweet", "taste_savory", "cap_breaker"]:
+		kit.upgrade_row(id)
+		kit.sep()

@@ -1,63 +1,144 @@
 class_name Balance
 extends RefCounted
 ## Every tunable number in one place.
-## Values marked LOCKED come straight from the design doc. Everything else is
-## a provisional answer to an open question in design doc §15 - tune freely.
+## LOCKED values come from the original design doc. The rest implement the
+## Lateral Progression Spec (v0.2); values marked "Proposed" in the spec are
+## first-pass guesses meant to be tuned.
 
-# ------------------------------------------------------------- LOCKED (design doc)
-const PLAYER_MAX_HP := 10            # §8 permanent, never raised
-const ARMOR_POOL_CAP := 10.0         # §8 max temporary HP any armor may grant
-const ARMOR_REGEN_CAP := 2.0         # §8 max temporary HP regen per second
-const CONTACT_DAMAGE := 1            # §7 enemies deal exactly 1 then vanish
+# ======================================================================= LOCKED (design doc v0.1)
+const PLAYER_MAX_HP := 10
+const ARMOR_POOL_CAP := 10.0
+const ARMOR_REGEN_CAP := 2.0
+const CONTACT_DAMAGE := 1
 
-# ------------------------------------------------------------- DoT (§5, §15 "DoT timing")
-const TICK_INTERVAL := 0.25          # global tick; new stacks first tick on the next one
-const BASE_BURN_DURATION := 3.0      # seconds each stack stays alive
-const MIN_FUEL_MULT := 0.05          # guards overflow math against zero multipliers
-## Damage spills shield -> armor -> health. Raw damage left after a pool breaks
-## is re-multiplied by the next pool's fuel modifier.
+# ======================================================================= DoT
+const TICK_INTERVAL := 0.25
+const BASE_BURN_DURATION := 3.0
+const MIN_FUEL_MULT := 0.05
 const POOL_ORDER := ["shield", "armor", "health"]
 
-# ------------------------------------------------------------- fuel economy (§6)
-const FUEL_REGEN_BASE := 5.0         # units/s, only while NOT firing
-const FUEL_REGEN_DELAY := 0.75       # seconds after releasing the trigger
-const STILL_REGEN_PER_LEVEL := 1.5   # Backyard Still upgrade, units/s per level
-const TANK_REFILLS_BETWEEN_RUNS := true
+# ======================================================================= fuel, stills, tanks
+const FUEL_REGEN_DELAY := 0.75          # active tank regenerates only after you stop firing
+const STILL_REGEN_BASE := 5.0           # units/s at still level 1 (matches v0.1)
+const STILL_REGEN_PER_LEVEL := 1.5
+const STILL_TANK_BASE := 120.0          # signature tank capacity at tank level 0 (matches v0.1)
+const STILL_TANK_PER_LEVEL := 0.25      # +25% capacity per tank level
+const STILL_MAX_LEVEL := 10
+const TANK_LEVEL_MAX := 10
+const ATTACHMENT_MAX_LEVEL := 5
 
-# ------------------------------------------------------------- player armour (§8)
-const ARMOR_REGEN_DELAY := 2.0       # seconds after a hit before temp HP regenerates
+# ======================================================================= flamethrower / heat
+const EXTRA_TANK_FLOW_MALUS := 0.15     # -15% flow per mounted tank beyond the first
+const EXTRA_TANK_HEAT := 0.15           # +15% heat per extra tank
+const TANK_SWAP_TIME := 0.4
+const HEAT_PER_UNIT_SCALE := 0.4        # heat per unit = fuel heat rating x this
+const HEAT_COOL_DELAY := 0.5
+const HEAT_WARN := 0.8                  # 80%: warning + flow penalty
+const HEAT_WARN_FLOW := 0.7
+const OVERHEAT_ARMOR_INTERVAL := 1.0    # at 100%: 1 temp HP per second while firing
+const OVERHEAT_CORE_INTERVAL := 1.5     # no armor left: 1 core HP per 1.5 s
 
-# ------------------------------------------------------------- run / extraction (§10-11)
+# ======================================================================= armour
+const ARMOR_REGEN_DELAY := 2.0
+
+# ======================================================================= run / extraction
 const EXTRACTION_TIME := 30.0
-const MEAT_DROP_CHANCE := 0.45
-const MEAT_BASE_VALUE := 4.0         # $ before enemy/threat/upgrade multipliers
-const MEAT_VALUE_PER_THREAT := 0.20  # +20% sale value per threat level
-const BUTCHER_BONUS_PER_LEVEL := 0.15
-const SALVAGE_DROP_CHANCE := 0.010   # chance an enemy drops a part crate
-const SALVAGE_CHANCE_PER_THREAT := 0.002
-const SALVAGE_QUALITY_PER_THREAT := 0.35   # better crates the deeper you go
-const FORFEIT_SALVAGE_ON_DEATH := true     # §10 open question: found gear is at risk too
-const SCRAP_REFUND := 0.35           # fraction of craft cost returned when scrapping
-
-# ------------------------------------------------------------- endless scaling (§12)
-const THREAT_INTERVAL := 30.0        # seconds per threat level
-const DURABILITY_GROWTH := 1.17      # enemy pools x this per threat level (compounding)
+const THREAT_INTERVAL := 30.0
 const SPEED_GROWTH_PER_THREAT := 0.02
 const SPEED_GROWTH_CAP := 1.6
 const SPAWN_INTERVAL_START := 1.7
-const SPAWN_INTERVAL_DECAY := 0.90   # x per threat level
+const SPAWN_INTERVAL_DECAY := 0.90
 const SPAWN_INTERVAL_MIN := 0.22
 const PACK_CHANCE_PER_THREAT := 0.05
 const PACK_CHANCE_MAX := 0.55
 const MAX_ENEMIES := 240
+const ROSTER_LEAN_THREAT_SHIFT := 2     # a destination's favoured mutants show up 2 levels early
 
-# ------------------------------------------------------------- arena layout (screen px, 1280x720)
-const PLAYER_POS := Vector2(150, 540)     # feet of the pig
-const ENEMY_TARGET := Vector2(190, 540)   # where mutants converge
-const CONTACT_DISTANCE := 34.0            # + enemy radius
+# ======================================================================= meat
+const MEAT_DROP_CHANCE := 0.45
+const MEAT_VALUE_PER_THREAT := 0.20
+const RAW_DECAY_PER_HOUR := 0.10
+const RAW_FLOOR := 0.2
+const FREEZER_DECAY_MULT := 0.5         # each freezer level halves spoilage
+const SHOGGOTH_MULT := 0.2
+const OVERCOOKED_MULT := 0.6
+const COOK_TIME := 90.0                 # seconds of survival to finish a full smoker
+const SMOKER_BASE := 20
+const SMOKER_PER_LEVEL := 10
+
+# ======================================================================= kitchen
+const BATCH_PORTIONS := 20
+const BREW_TIME := 180.0                # real seconds
+const TASTE_CAP := 5
+const TASTES := ["spicy", "sweet", "savory"]
+
+# ======================================================================= market
+const FIT_BEST := 1.5
+const FIT_WORST := 0.6
+const FIT_DIST_SCALE := 6.0             # taste distance that hits FIT_WORST
+const FAVORED_CUT_MULT := 1.25
+const NEUTRAL_FIT := 0.9                # the neutral Outskirts market
+const FATIGUE_PER_CUT := 0.02
+const FATIGUE_MAX := 0.6
+const FATIGUE_RECOVERY_PER_HOUR := 0.10
+const FAD_PERIOD := 4.0 * 3600.0
+const FAD_DURATION := 12.0 * 3600.0
+const FAD_SHIFT := 2
+const SELL_INTERVAL := 30.0             # seconds per cut at counter level 0
+const COUNTER_SPEED_PER_LEVEL := 0.5
+const REP_LEVELS := [20.0, 60.0, 150.0, 400.0]
+const REP_PER_GOOD_CUT := 2.0           # x (fit - 1.0), only when fit > 1
+
+# ======================================================================= materials / storage
+const MAT_DROP_CHANCE := 0.30
+const MAT_DEATH_LOSS_BASE := 0.10
+const MAT_DEATH_LOSS_PER_THREAT := 0.05
+const MAT_DEATH_LOSS_MAX := 0.75
+const MAT_CAP_BASE := 150
+const MAT_CAP_PER_SHED := 150
+const ING_CAP_BASE := 20
+const ING_CAP_PER_PANTRY := 20
+const VAT_PER_LEVEL_PER_HOUR := 6.0
+const INGREDIENT_DROP_CHANCE := 0.12
+
+# ======================================================================= loot / elites / sets
+const SALVAGE_DROP_CHANCE := 0.010
+const SALVAGE_CHANCE_PER_THREAT := 0.001
+const SALVAGE_CHANCE_MAX := 0.03
+const SALVAGE_QUALITY_PER_THREAT := 0.35
+const SET_CRATE_CHANCE := 0.05
+const SCRAP_REFUND := 0.35
+const ELITE_CHANCE_BASE := 0.01
+const ELITE_CHANCE_PER_THREAT := 0.002
+const ELITE_CHANCE_PER_HEAT := 0.01
+const ELITE_POOL_MULT := 3.0
+const ELITE_SET_CHANCE := 0.4
+const BEHAVIOR_CHANCE := 0.3            # Mutated+ parts and elite drops
+const SPRINKLES_PER_BREAKDOWN := 10
+const SET_BLUEPRINT_COST := 30
+
+# ======================================================================= destination heat dial
+const HEAT_DIAL_MAX := 5
+const HEAT_DIAL_GROWTH := 0.03          # added to every growth rate per level
+const HEAT_DIAL_DROPS := 0.25           # set/blueprint/crate chance +25% per level
+const HEAT_DIAL_MEAT := 0.15
+const HEAT_DIAL_MATS := 0.20
+
+# ======================================================================= cats
+const CAT_INTERVAL := 20.0
+const CATNIP_SPEED_PER_LEVEL := 0.25
+const CAT_QUEUE_BASE := 10
+const CAT_QUEUE_PER_LEVEL := 5
+const LURE_WEIGHT := 3.0
+const CAT_CASH_BASE := 2.0
+const CAT_CASH_PER_BEST_THREAT := 0.5
+
+# ======================================================================= arena layout (screen px)
+const PLAYER_POS := Vector2(150, 540)
+const ENEMY_TARGET := Vector2(190, 540)
 const SPAWN_X := 1350.0
 const ARENA_TOP := 400.0
 const ARENA_BOTTOM := 700.0
-const AIM_MIN_DEG := -70.0                # up
-const AIM_MAX_DEG := 60.0                 # down
-const KEYBOARD_AIM_SPEED := 110.0         # deg/s
+const AIM_MIN_DEG := -70.0
+const AIM_MAX_DEG := 60.0
+const KEYBOARD_AIM_SPEED := 110.0

@@ -141,10 +141,11 @@ def _head(s, eye="open"):
     speckle(s, 22, 18, 34, 23, ["pk1"], 0.18, seed=3, only_on="pk2")
 
 
-def pigman_body(eye="open"):
+def pigman_body(eye="open", tanks=True):
     s = Spr(BODY_W, BODY_H)
     _leg(s, 14, dark=True)
-    _tanks(s)
+    if tanks:
+        _tanks(s)
     _torso(s)
     _leg(s, 23)
     _head(s, eye)
@@ -154,8 +155,8 @@ def pigman_body(eye="open"):
     return s
 
 
-def pigman_dead():
-    s = pigman_body("hurt")
+def pigman_dead(tanks=True):
+    s = pigman_body("hurt", tanks)
     img = s.im.rotate(90, expand=False)       # lying on his back
     out = Spr(BODY_W, BODY_H)
     # drop the corpse to the ground line
@@ -164,8 +165,8 @@ def pigman_dead():
     return out
 
 
-def pigman_sheet():
-    frames = [pigman_body("open"), pigman_body("blink"), pigman_body("hurt"), pigman_dead()]
+def pigman_sheet(tanks=True):
+    frames = [pigman_body("open", tanks), pigman_body("blink", tanks), pigman_body("hurt", tanks), pigman_dead(tanks)]
     return sheet(frames)
 
 

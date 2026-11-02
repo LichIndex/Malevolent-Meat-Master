@@ -70,7 +70,7 @@ func frame_texture(id: String, index: int = 0) -> Texture2D:
 	var hf := hframes(id)
 	var at := AtlasTexture.new()
 	at.atlas = tex
-	at.region = Rect2(Vector2(index % hf, index / hf) * fs, fs)
+	at.region = Rect2(Vector2(index % hf, floori(float(index) / hf)) * fs, fs)
 	_atlas[key] = at
 	return at
 
@@ -169,6 +169,6 @@ func _missing_texture(d: Dictionary) -> Texture2D:
 	var img := Image.create(fw, fh, false, Image.FORMAT_RGBA8)
 	for y in fh:
 		for x in fw:
-			var on := ((x / 4) + (y / 4)) % 2 == 0
+			var on := (floori(x / 4.0) + floori(y / 4.0)) % 2 == 0
 			img.set_pixel(x, y, Color(1, 0, 1) if on else Color(0, 0, 0))
 	return ImageTexture.create_from_image(img)

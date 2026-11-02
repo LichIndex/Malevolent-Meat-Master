@@ -20,21 +20,26 @@ func _ready() -> void:
 	bg.modulate = Color(0.55, 0.45, 0.45)
 	add_child(bg)
 
-	# the pig, posing
+	# the pig, posing with whatever rig is equipped
 	var stage := Node2D.new()
 	stage.position = Vector2(300, 640)
 	stage.scale = Vector2(2.0, 2.0)
 	add_child(stage)
-	var body := Art.make_sprite("player_body", "idle")
-	stage.add_child(body)
-	var pivot := Node2D.new()
-	pivot.position = Art.point("player_body", "shoulder")
-	pivot.rotation = deg_to_rad(-18)
-	stage.add_child(pivot)
-	var arm := Art.make_sprite("player_arm", "fire")
-	pivot.add_child(arm)
+	var rig := GunRig.new()
+	stage.add_child(rig)
+	var parts := {}
+	for slot in ItemDB.SLOTS:
+		var it := GameState.find_item(int(GameState.equipped.get(slot, 0)))
+		if not it.is_empty():
+			parts[slot] = {"base": it["base"]}
+	var fuels := []
+	for tk in GameState.tanks:
+		fuels.append(tk["fuel"])
+	rig.build(parts, fuels)
+	rig.set_aim(deg_to_rad(-18))
+	rig.set_firing(true)
 	_flame = CPUParticles2D.new()
-	_flame.position = Art.point("player_arm", "muzzle")
+	_flame.position = rig.muzzle_local
 	_flame.texture = Art.texture("fx_flame")
 	var add := CanvasItemMaterial.new()
 	add.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
@@ -56,7 +61,7 @@ func _ready() -> void:
 	g.add_point(0.15, Color(1.0, 0.82, 0.3, 1.0))
 	g.add_point(0.45, Color(1.0, 0.5, 0.1, 0.9))
 	_flame.color_ramp = g
-	pivot.add_child(_flame)
+	rig.arm_pivot.add_child(_flame)
 
 	# title
 	_title_box = VBoxContainer.new()
@@ -70,7 +75,7 @@ func _ready() -> void:
 		l.add_theme_constant_override("shadow_offset_x", 6)
 		l.add_theme_constant_override("shadow_offset_y", 6)
 		_title_box.add_child(l)
-	var sub := UITheme.label("ROAST THE HORDE  ·  SELL THE BBQ  ·  SURVIVE THE EXTRACTION",
+	var sub := UITheme.label("ROAST THE HORDE  ·  SAUCE THE MEAT  ·  HIGH-FIVE THE CATS",
 		UITheme.SIZE_NORMAL, UITheme.TEXT)
 	_title_box.add_child(sub)
 
@@ -80,7 +85,7 @@ func _ready() -> void:
 	menu.custom_minimum_size = Vector2(420, 0)
 	menu.add_theme_constant_override("separation", 12)
 	add_child(menu)
-	var has_progress: bool = GameState.stats["runs"] > 0 or GameState.funds > 0
+	var has_progress: bool = int(GameState.stats["runs"]) > 0 or GameState.cash > 0
 	var go := UITheme.button("CONTINUE" if has_progress else "ENTER THE SMOKEHOUSE", "icon_flame")
 	go.custom_minimum_size = Vector2(0, 60)
 	go.add_theme_font_size_override("font_size", UITheme.SIZE_BIG)
@@ -97,14 +102,14 @@ func _ready() -> void:
 		quit.pressed.connect(func(): get_tree().quit())
 		menu.add_child(quit)
 
-	var stats := UITheme.label("RUNS %d  ·  EXTRACTIONS %d  ·  BEST THREAT %d  ·  FUNDS %s" % [
+	var stats := UITheme.label("RUNS %d  ·  EXTRACTIONS %d  ·  BEST THREAT %d  ·  CASH %s" % [
 		int(GameState.stats["runs"]), int(GameState.stats["extractions"]),
-		int(GameState.stats["best_threat"]), UITheme.money(GameState.funds)], UITheme.SIZE_SMALL, UITheme.TEXT_DIM)
-	stats.position = Vector2(700, 600)
+		int(GameState.stats["best_threat"]), UITheme.money(GameState.cash)], UITheme.SIZE_SMALL, UITheme.TEXT_DIM)
+	stats.position = Vector2(560, 600)
 	stats.visible = has_progress
 	add_child(stats)
 
-	var foot := UITheme.label("v0.1 PROTOTYPE  ·  PLACEHOLDER ART", UITheme.SIZE_SMALL, Color("6a5f55"))
+	var foot := UITheme.label("v0.2 LATERAL PROGRESSION BUILD  ·  PLACEHOLDER ART  ·  SEPARATE SAVE FROM v0.1", UITheme.SIZE_SMALL, Color("6a5f55"))
 	foot.position = Vector2(16, 690)
 	add_child(foot)
 

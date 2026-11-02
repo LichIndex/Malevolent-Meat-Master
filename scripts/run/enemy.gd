@@ -1,7 +1,8 @@
 class_name Enemy
 extends Node2D
-## A wasteland mutant. Walks toward the pig, soaks burn stacks, pops into ash
-## (and sometimes meat). Movement is driven by the Run so it can be frozen.
+## A wasteland mutant. Each fuel's stacks live in their own BurnStacks so
+## every fuel keeps its own multipliers. Elites are tougher, glow, and carry
+## set pieces. Movement is driven by the Run so it can be frozen.
 
 const POOLS := ["shield", "armor", "health"]
 const POOL_COLORS := {"shield": Color("4fe0ff"), "armor": Color("b5bcc4"), "health": Color("e8433a")}
@@ -9,18 +10,22 @@ const POOL_COLORS := {"shield": Color("4fe0ff"), "armor": Color("b5bcc4"), "heal
 var type_id := ""
 var data := {}
 var art_id := ""
+var cut := ""
 var max_pools := {"shield": 0.0, "armor": 0.0, "health": 0.0}
 var pools := {"shield": 0.0, "armor": 0.0, "health": 0.0}
 var speed := 40.0
 var radius := 30.0
-var meat_mult := 1.0
 var height := 90.0
 var hit_offset := Vector2(0, -45)
 var target := Vector2.ZERO
 var dead := false
-var burn := BurnStacks.new()
+var elite := false
+var burns := {}                      # tank index -> BurnStacks
+var frozen := 0.0                    # Hellmouth: local clock offset while held in the cone
+var last_hit := -99.0
+var slow := 0.0
+var stun := 0.0
 
-# damage-number batching
 var num_acc := 0.0
 var num_timer := 0.0
 var num_pool := "health"
@@ -28,32 +33,43 @@ var num_pool := "health"
 var _sprite: AnimatedSprite2D
 var _flames: AnimatedSprite2D
 var _glow: Sprite2D
+var _aura: Sprite2D
 var _bubble: Sprite2D
 var _flash := 0.0
 var _wobble_phase := 0.0
 var _bar_w := 60.0
+var _t := 0.0
 
 
-func setup(id: String, durability: float, speed_mult: float) -> void:
+func setup(id: String, growth: Dictionary, threat: float, speed_mult: float, is_elite: bool) -> void:
 	type_id = id
 	data = EnemyDB.TYPES[id]
 	art_id = data["art"]
+	cut = data["cut"]
+	elite = is_elite
 	for p in POOLS:
-		max_pools[p] = float(data[p]) * durability
+		var mult := pow(float(growth[p]), threat) * (Balance.ELITE_POOL_MULT if elite else 1.0)
+		max_pools[p] = float(data[p]) * mult
 		pools[p] = max_pools[p]
-	speed = float(data["speed"]) * speed_mult * randf_range(0.9, 1.1)
-	radius = float(data["radius"])
-	meat_mult = float(data["meat"])
-	height = Art.height_above_origin(art_id)
+	speed = float(data["speed"]) * speed_mult * randf_range(0.9, 1.1) * (0.85 if elite else 1.0)
+	radius = float(data["radius"]) * (1.2 if elite else 1.0)
+	height = Art.height_above_origin(art_id) * (1.25 if elite else 1.0)
 	hit_offset = Vector2(0, -height * 0.5)
-	_bar_w = clampf(radius * 1.8, 48.0, 120.0)
+	_bar_w = clampf(radius * 1.8, 48.0, 130.0)
 	_wobble_phase = randf() * TAU
 
 
 func _ready() -> void:
-	_glow = Art.make_static("fx_glow")
 	var add := CanvasItemMaterial.new()
 	add.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
+	if elite:
+		_aura = Art.make_static("fx_glow")
+		_aura.material = add
+		_aura.position = hit_offset
+		_aura.scale = Vector2.ONE * (height / 26.0)
+		_aura.modulate = Color(0.6, 1.0, 0.3, 0.55)
+		add_child(_aura)
+	_glow = Art.make_static("fx_glow")
 	_glow.material = add
 	_glow.position = hit_offset
 	_glow.scale = Vector2.ONE * (height / 40.0)
@@ -63,6 +79,8 @@ func _ready() -> void:
 	_sprite = Art.make_sprite(art_id, "walk")
 	_sprite.frame = randi() % maxi(1, _sprite.sprite_frames.get_frame_count(_sprite.animation))
 	_sprite.speed_scale = speed / maxf(1.0, float(data["speed"]))
+	if elite:
+		_sprite.scale *= 1.25
 	add_child(_sprite)
 
 	if max_pools["shield"] > 0.0:
@@ -79,30 +97,51 @@ func _ready() -> void:
 	add_child(_flames)
 
 
+func local_clock(clock: float) -> float:
+	return clock - frozen
+
+
+func add_stacks(key: int, damage_per_stack: float, stacks: int, expires_at: float) -> void:
+	if not burns.has(key):
+		burns[key] = BurnStacks.new()
+	burns[key].add(damage_per_stack, stacks, expires_at)
+
+
+func stack_count() -> int:
+	var n := 0
+	for k in burns:
+		n += burns[k].stack_count
+	return n
+
+
 ## Returns true when the mutant has reached the pig this frame.
-func advance(delta: float) -> bool:
+func advance(delta: float, clock: float, hellmouth: bool) -> bool:
 	if dead:
+		return false
+	_t += delta
+	if hellmouth and clock - last_hit < 0.2:
+		frozen += delta
+	if stun > 0.0:
+		stun -= delta
+		_update_visuals(delta)
 		return false
 	var to := target - position
 	var d := to.length()
 	if d < 6.0:
 		return true
-	var step := to / d * speed * delta
-	# shuffle sideways a little so the horde does not move like a conveyor belt
+	var spd := speed * (1.0 - clampf(slow, 0.0, 0.8))
+	var step := to / d * spd * delta
 	_wobble_phase += delta * 2.0
-	step.y += sin(_wobble_phase) * speed * 0.15 * delta * clampf(d / 300.0, 0.0, 1.0)
+	step.y += sin(_wobble_phase) * spd * 0.15 * delta * clampf(d / 300.0, 0.0, 1.0)
 	position += step
 	_update_visuals(delta)
 	return false
 
 
-func add_stacks(damage_per_stack: float, stacks: int, expires_at: float) -> void:
-	burn.add(damage_per_stack, stacks, expires_at)
-
-
-## Spill raw burn damage through shield -> armor -> health. Each pool takes the
-## fuel's final multiplier for that pool; leftover raw damage flows onward.
-func apply_burn(raw: float, mults: Dictionary) -> float:
+## Spill raw burn damage shield -> armor -> health with one fuel's multipliers.
+## Returns true if this damage broke the shield.
+func apply_burn(raw: float, mults: Dictionary) -> bool:
+	var had_shield: bool = pools["shield"] > 0.0
 	var remaining := raw
 	var dealt_total := 0.0
 	for p in Balance.POOL_ORDER:
@@ -125,7 +164,11 @@ func apply_burn(raw: float, mults: Dictionary) -> float:
 	_flash = 0.08
 	num_acc += dealt_total
 	queue_redraw()
-	return dealt_total
+	return had_shield and pools["shield"] <= 0.0
+
+
+func health_frac() -> float:
+	return pools["health"] / maxf(1.0, max_pools["health"])
 
 
 func is_dead() -> bool:
@@ -134,13 +177,15 @@ func is_dead() -> bool:
 
 func die() -> void:
 	dead = true
-	burn.clear()
+	burns.clear()
 	_flames.visible = false
 	_sprite.pause()
 	queue_redraw()
 	var tw := create_tween()
 	tw.tween_property(_sprite, "modulate", Color(0.08, 0.05, 0.04, 1.0), 0.12)
 	tw.parallel().tween_property(_glow, "modulate:a", 0.0, 0.2)
+	if _aura:
+		tw.parallel().tween_property(_aura, "modulate:a", 0.0, 0.2)
 	tw.tween_property(_sprite, "scale:y", 0.05, 0.25).set_ease(Tween.EASE_IN)
 	tw.parallel().tween_property(_sprite, "modulate:a", 0.0, 0.25)
 	tw.tween_callback(queue_free)
@@ -152,18 +197,23 @@ func vanish() -> void:
 
 
 func _update_visuals(delta: float) -> void:
-	var stacks := burn.stack_count
+	var stacks := stack_count()
 	var heat := clampf(log(1.0 + stacks) / log(60.0), 0.0, 1.0)
 	_flames.visible = stacks > 0
 	if stacks > 0:
 		var size_k := height / 90.0
-		var s := Art.scale_of("fx_burn") * (0.55 + heat * 0.9) * clampf(size_k, 0.7, 2.0)
+		var s := Art.scale_of("fx_burn") * (0.55 + heat * 0.9) * clampf(size_k, 0.7, 2.2)
 		_flames.scale = Vector2(s, s)
 	_glow.modulate.a = heat * 0.55
-	var hp_frac: float = pools["health"] / maxf(1.0, max_pools["health"])
-	var char_tint := Color.WHITE.lerp(Color(0.45, 0.36, 0.32), 1.0 - hp_frac)
+	if _aura:
+		_aura.modulate.a = 0.4 + 0.2 * sin(_t * 5.0)
+	var char_tint := Color.WHITE.lerp(Color(0.45, 0.36, 0.32), 1.0 - health_frac())
 	var heat_tint := Color(1.0, 1.0 - heat * 0.25, 1.0 - heat * 0.5)
 	var c := char_tint * heat_tint
+	if slow > 0.05:
+		c = c.lerp(Color(0.7, 0.9, 1.3), 0.35)
+	if stun > 0.0:
+		c = c.lerp(Color(0.8, 1.4, 1.6), 0.5)
 	if _flash > 0.0:
 		_flash -= delta
 		c = c.lerp(Color(1.6, 1.3, 1.0), 0.5)
@@ -190,9 +240,14 @@ func _draw() -> void:
 			draw_rect(Rect2(x, y, _bar_w * frac, h), POOL_COLORS[p])
 			draw_rect(Rect2(x, y, _bar_w * frac, 2), POOL_COLORS[p].lightened(0.35))
 		y -= h + 4.0
-	if burn.stack_count > 0:
-		var f := Art.font()
-		var txt := "×%d" % burn.stack_count
+	var f := Art.font()
+	if elite:
+		var ep := Vector2(-_bar_w * 0.5, y - 2.0)
+		draw_string_outline(f, ep, "ELITE", HORIZONTAL_ALIGNMENT_LEFT, -1, 20, 6, Color("1a1012"))
+		draw_string(f, ep, "ELITE", HORIZONTAL_ALIGNMENT_LEFT, -1, 20, Color("9cff4f"))
+	var n := stack_count()
+	if n > 0:
+		var txt := "×%d" % n
 		var pos := Vector2(_bar_w * 0.5 + 6.0, -height - 1.0)
 		draw_string_outline(f, pos, txt, HORIZONTAL_ALIGNMENT_LEFT, -1, 20, 6, Color("1a1012"))
 		draw_string(f, pos, txt, HORIZONTAL_ALIGNMENT_LEFT, -1, 20, Color("ffb43b"))

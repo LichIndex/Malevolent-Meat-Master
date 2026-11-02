@@ -1,17 +1,18 @@
-# Malevolent Meat Master
+# Malevolent Meat Master: v0.2 (lateral progression)
 
-A Godot 4 build of the *Flamethrower Extraction* design doc (v0.1). You play a mutant pig butcher with a flamethrower. He stands his ground on the left, coats an endless mutant horde in burning stacks, sells the BBQ off-screen and gambles the proceeds on surviving the extraction countdown.
+The second build of the pig-with-a-flamethrower extraction game. v0.1's core fight is unchanged: coat the horde in burn stacks, then survive the extraction countdown. Around it, v0.2 adds the lateral progression systems from the *Lateral Progression Spec*: a buildable Smokehouse yard with fuel stills, a seven-part modular flamethrower with multiple tanks and heat, sauces and three factions with their own tastes, a food truck you drive and park, part effects and sets, and the cat high-five counter.
 
-Placeholder art: stylised post-apocalyptic pixel art. The art is built to be swapped later; see **ART_GUIDE.md**.
+Placeholder art: stylised post-apocalyptic pixel art. Every sprite is swappable; see **ART_GUIDE.md**.
 
 ## Opening it
 
-1. Install **Godot 4.4 or newer** (standard build, no .NET needed). Tested on 4.4.1 and 4.7.2.
-2. In the Project Manager choose **Import**, then select `project.godot` in this folder.
-3. The first open imports all the art, which takes a few seconds. If a newer Godot asks to upgrade the project, accept.
-4. Press **F5** to play.
+1. Install **Godot 4.7.2**, the current stable release (standard build). The project is saved in Godot 4.7 format and is tested on 4.7.2. Older 4.x editors will warn that it was made with a newer version.
+2. In the Project Manager choose **Import** and select `project.godot` **in this folder** (`v0.2_lateral_progression`).
+3. The first open imports the art. Press **F5** to play.
 
-The renderer is *Compatibility* (OpenGL), so the game runs on almost any GPU and can export to the web.
+**It is completely separate from v0.1.** This build has its own project name (*Malevolent Meat Master v0.2*), its own save folder (`MalevolentMeatMaster_v02`) and its own save file (`meatmaster_v02_save.json`). Your v0.1 game and save are never touched. Godot also skips any sub-folder that holds its own `project.godot`, so keeping this folder inside the v0.1 folder doesn't affect v0.1. That was tested.
+
+On Windows the save is in `%APPDATA%\MalevolentMeatMaster_v02\`. The title screen's **Wipe save** button clears it.
 
 ## Controls
 
@@ -19,77 +20,158 @@ The renderer is *Compatibility* (OpenGL), so the game runs on almost any GPU and
 |---|---|
 | Aim | Mouse (or **W/S**, **↑/↓**) |
 | Burn (hold) | **Left mouse** or **Space** |
-| Call the meat wagon (extract) | **E** |
+| Next tank | **Q** or **mouse wheel down** (wheel up = previous) |
+| Pick tank 1 / 2 / 3 | **1 / 2 / 3** |
+| Call the food truck (extract) | **E** |
 | Pause / abandon run | **Esc** or **P** |
-
-The input actions are registered in code (`scripts/autoload/controls.gd`). Define an action with the same name in *Project Settings → Input Map* and your binding wins.
 
 ## The loop
 
-1. **Smokehouse (hub):** equip a fuel line, tank, nozzle, fuel and armour. Craft parts, buy fuels and armour, buy upgrades.
-2. **Enter the wastes:** mutants walk in from the right. Aim the cone and hold fire. Each propellant unit puts **one burn stack on every enemy in the cone**. There is no direct damage.
-3. Stacks tick every 0.25 s and expire on their own timers, with no cap. Dead mutants sometimes drop BBQ meat, which sells automatically into your **unsecured** total.
-4. Press **E** whenever you like and survive the 30 s countdown. The meat wagon arrives and your proceeds and any salvage crates are **secured**.
-5. Die first and the unsecured proceeds and salvage are lost. Core HP is always **10**.
+1. **Fight.** Pick a destination on the **Map** tab, then press **FIGHT** at the top. Mutants drop **raw meat cuts**, **materials** (Scrap from armor, Chemicals from shields, Mutant Bits from big health pools) and **sauce ingredients**. Sometimes they drop salvage crates, set pieces or a still blueprint.
+2. **Extract or die.** If you extract, everything comes home. If you die, the run's raw meat and salvage are lost, and you lose 10% + 5% per threat level (up to 75%) of the run's materials and ingredients.
+3. **Sauce.** In **Production → Kitchen**, brew a sauce from a recipe plus ingredients. Each brew makes 20 portions. Put the sauce on raw meat. Raw meat spoils over real time; sauced meat doesn't.
+4. **Smoke.** Sauced meat goes into the **smoker** (on the food truck). It cooks *during your next run*: surviving 90 s cooks the whole load, and a shorter run cooks part of it. Die and the load comes out overcooked (×0.6 value).
+5. **Sell.** The truck sells cooked meat **in real time, including while the game is closed and while you're fighting**, to whichever faction's turf it's parked on. A sauce close to that faction's taste pays up to 1.5×; a bad one pays 0.6×.
+6. **Build.** Spend cash and materials on stills, attachments, parts, sets and devices, then push to tougher destinations.
+
+## The Smokehouse screens
+
+**Loadout.** This shows the assembled pig. The preview rebuilds as you swap parts.
+- **Seven part slots:** Fuel Line (flow), Nozzle (cone and range), Tank Chassis (tank mounts), Pump (pressure), Igniter (burn duration), Filter (stack damage), Shroud & Grip (heat capacity and cooling).
+- **Tank mounts:** load one fuel per mount, and fit a tank mod to each.
+- **Armor.**
+- **Stash,** with a filter, and scrap or break-down actions.
+- **Full stat panel,** including active set bonuses and behaviors.
+
+**Production.** This is the yard and the shack, with a detail panel for whatever you click.
+- **8 still plots:** 2 open at the start. The other 6 open in pairs through three yard expansions.
+- **Yard devices:** Storage Shed, Scrap Sifter, Rendering Vat, Sludge Drip (idle material production), Catnip Plant, and the Food Truck garage (smoker, engine, serving counter).
+- **Workbench:** CRAFT parts; SETS (buy blueprints with Energy Sprinkles, craft set pieces); REFINE (reroll affixes, raise quality); BENCH (upgrade, quality odds).
+- **Sauce Kitchen:** BREW (recipe, ingredient slots, taste dials, live price preview per faction); SAUCES (apply to raw meat); MEAT (raw, sauced, smoker, cooked stock, smoker target, shoggoth); UPGRADES.
+- **Freezer:** slows spoilage.
+- **Pantry:** ingredient storage.
+- **Shoggoth Hatch:** sells raw meat at 0.2×.
+
+**Map.** Four destinations. For each one you can see:
+- its health, armor and shield growth per threat level;
+- the common mutants there, its material bias, its signature set and any still blueprint;
+- your best threat there;
+- a **heat dial** (0–5) for tougher mutants and better loot.
+
+**FIGHT HERE** sets where you fight. **PARK THE TRUCK HERE** sets where you sell. The faction section shows:
+- today's tastes, including any active fad;
+- fatigue;
+- reputation and its rewards;
+- rare-ingredient purchases.
+
+**Cat counter** (always on the right). Stray cats line up over time and you high-five the one on the counter:
+- long-haired cats give cash;
+- short-haired cats give materials;
+- hairless and mutant cats give ingredients.
+
+Upgrades: a bigger line (queue size), the catnip plant (faster arrivals) and lures (one active at a time triples one coat group).
+
+## Content in this build
+
+| | |
+|---|---|
+| Fuels / stills | Rendered Lard (Rendering Kettle, starting still), Swamp Napalm (Bog-Gas Fermenter: Sewer Delta, threat 4), Thermite Slurry (Crucible Furnace: Rust Flats, threat 4), Ion Gel (Capacitor Stack: Glow Crater, threat 4), Rocket Hooch (Copper Moonshine Still: Outskirts, threat 8) |
+| Destinations | Smokehouse Outskirts (neutral, balanced growth), Rust Flats (armor grows fast; unlocks at best threat 3), Glow Crater (shields; needs truck engine 1), Sewer Delta (health; needs Rust Barons reputation 1) |
+| Factions (ideal spicy / sweet / savory) | Rust Barons 4/1/3 (love ribs), Glow Cult 1/4/2 (love belly), Sewer Kings 2/1/5 (love brisket) |
+| Sets | Glacier Works → Frost Napalm, Foundry Rig → Molten Slag, Tesla Coilworks → Arc Gel, Grease Fire → Grease Bomb, Hellmouth (rare: stacks stop expiring in the cone) |
+| Behaviors (rare part effects) | Spreading, Chilling, Toxic, Volatile |
+| Recipes | Basic Rub, Backyard Glaze (starter); Baron's Brimstone Rub, Halo Honey Glaze, Royal Marrow Gravy (faction reputation) |
+
+## Choices this build made
+
+The spec marks some numbers as *proposed*, and a few details only came up while building. This build settles them as follows; each answer is one edit in `scripts/data/`.
+
+| Topic | What this build does |
+|---|---|
+| **Sales during runs** | The truck keeps selling while you fight (the crew minds the counter). Sales made while you were away show as a banner when you return to the Smokehouse. |
+| **Partial cooking** | The smoker cooks `survival time / 90 s` of its load (`COOK_TIME`). The uncooked rest goes back to sauced stock if you extract. |
+| **Multiple tanks** | One tank per built still, with up to 3 mounts (Strap Frame 1, Twin Rack 2, Triple Cradle 3). Each extra tank costs **−15% flow** (scaled by chassis quality) and **+15% heat per unit**. Swapping takes 0.4 s. |
+| **Fuel regen** | The tank in use regenerates only after you stop firing (0.75 s delay); tanks not in use always regenerate. |
+| **Heat** | At 80% the gun hisses and flow drops 30%. At 100% you lose 1 temporary HP per second while firing, and once your armor is gone, 1 core HP every 1.5 s. Heat cools after you stop firing. |
+| **Still attachments** | Each still has 4 sub-slots (2 regen, 2 tuning) that open at still levels 1–4. Swapping an attachment resets that slot to level 1. Attachments only affect that still's fuel. |
+| **Still blueprints** | Reach the listed threat at the listed destination, then extract to keep the blueprint. |
+| **Fads** | Every 4 real hours a new 12-hour fad shifts one faction's taste by ±2. Fads depend only on the clock, so offline catch-up and every screen agree. |
+| **Fatigue** | Each cut sold adds 2% fatigue to its dominant taste for that faction (max 60%). Fatigue recovers 10% per hour. |
+| **Reputation** | Earned only by selling a sauce that fits better than 1.0×. It never raises prices directly. It unlocks Sewer Delta, recipes, rare ingredients and set blueprints. |
+| **Neutral market** | The Outskirts pays a flat 0.9× and gives no reputation. |
+| **Spoilage** | Raw meat loses 10% of its value per hour, down to a 20% floor. Each freezer level halves the rate. |
+| **Storage caps** | Each material caps at 150 (+150 per shed level). Each ingredient caps at 20 (+20 per pantry level). Run loot can overfill the caps; vats and cats stop at them. |
+| **Set pity** | A set blueprint costs 30 Energy Sprinkles. Breaking down a set piece gives 10 + 2 × quality. Hellmouth blueprints need one found Hellmouth piece first, or Glow Cult reputation 4. |
+| **Elites** | 1% chance, +0.2% per threat level and +1% per heat-dial level. Elites have triple pools, always drop meat, and have a 40% chance to drop a set piece. |
+| **Offline time** | Brewing, vats, spoilage, fatigue recovery, cats and sales all run on real time and catch up in 5-minute steps when you return. |
+| **Cat income** | The spec's guardrail is about 5–10% of run income per hour. At the defaults, about 3 cats a minute and roughly $5 per long-haired cat around threat 5, cats stay a small side income. The relevant numbers are `CAT_*` in `balance.gd`. |
+
+**Retired from v0.1:** the Butcher's Contacts upgrade (sauces replace it), buying fuels with cash (stills replace it), the meat wagon (the food truck replaces it) and instant meat sales.
+
+## Tuning cheatsheet
+
+All numbers live in `scripts/data/balance.gd` unless noted.
+
+* **Runs too easy or too hard:** change destination `growth` in `world_db.gd`, plus `THREAT_INTERVAL` and the spawn settings.
+* **Income:** change `MEAT_DROP_CHANCE` and `MEAT_VALUE_PER_THREAT`, the cut `base` values in `world_db.gd`, the `FIT_BEST`/`FIT_WORST` taste-fit range, and `SELL_INTERVAL`.
+* **Fuel or heat too tight:** change the `STILL_REGEN_*` and `STILL_TANK_*` values, `HEAT_PER_UNIT_SCALE`, the shroud `heat_cap`/`cool` values in `item_db.gd`, and `EXTRA_TANK_*`.
+* **Loot rates:** change `MAT_DROP_CHANCE`, `INGREDIENT_DROP_CHANCE`, `SALVAGE_*`, `SET_CRATE_CHANCE`, `ELITE_*` and `HEAT_DIAL_*`.
+* **Kitchen pace:** change `BREW_TIME`, `BATCH_PORTIONS`, `COOK_TIME` and `SMOKER_BASE`.
+* **Costs:** device costs are in `WorldDB.UPGRADES` (cash is `[base, growth per level]`; materials are per level), still costs are in `fuel_db.gd`, and part costs are in `item_db.gd`.
 
 ## Project layout
 
 ```
-project.godot
-data/art_manifest.gd         <- every sprite, font and sound path (swap art here)
+project.godot                  name "Malevolent Meat Master v0.2", own user dir
+data/art_manifest.gd           every sprite / font / sound path and anchor point (swap art here)
 scripts/
-  autoload/                  Art (art registry), Sfx, GameState (save + loadout math), Controls
+  autoload/                    Art, Sfx, GameState (save, economy, idle time), Controls
   data/
-    balance.gd               <- ALL tunable numbers (one place)
-    item_db.gd               <- fuel lines, tanks, nozzles, fuels, armour, qualities, affixes, upgrades
-    enemy_db.gd              <- mutant types, pools, speeds, spawn weights
-  run/                       run.gd (controller), player, flamethrower, enemy, burn_stacks, hud, damage numbers
-  ui/                        title, hub (Smokehouse), theme, pixel bar
-scenes/                      title.tscn -> hub.tscn -> run.tscn
-assets/                      sprites/, fonts/, audio/ (all generated placeholders)
-tests/                       headless test scenes (see below)
-tools/placeholder_art/       Python that generated the placeholder art, font and sounds (Godot ignores it)
+    balance.gd                 all tunable numbers
+    item_db.gd                 parts, tank mods, armor, qualities, affixes, behaviors
+    set_db.gd                  sets and set pieces
+    fuel_db.gd                 fuels, stills, attachments
+    world_db.gd                materials, destinations, factions, cuts, ingredients, recipes,
+                               yard expansions, devices (upgrades), lures, cats
+    enemy_db.gd                mutant types and spawn weights
+  systems/market.gd            taste fit, fads, fatigue, prices, reputation levels
+  run/                         run controller, player, gun_rig (modular sprite layers),
+                               flamethrower (tanks + heat), enemy, burn_stacks, run_effects, hud
+  ui/                          title, hub, loadout_tab, production_tab (+ workbench_panel,
+                               kitchen_panel), map_tab, cat_panel, panel_kit, theme
+scenes/                        title.tscn -> hub.tscn -> run.tscn
+assets/                        generated placeholder sprites, font and sounds
+tests/                         headless test scenes (below)
+tools/placeholder_art/         the Python that generates the placeholder art (Godot ignores it)
 ```
-
-The save lives at `user://meatmaster_save.json`. On Windows that is `%APPDATA%\Godot\app_userdata\Malevolent Meat Master\`. To wipe it, use the title screen's **Wipe save** button.
-
-## Provisional design decisions
-
-The design doc leaves several questions open (§15). To make the game playable, this build picks an answer for each one. Every number below lives in `scripts/data/balance.gd`, `item_db.gd` or `enemy_db.gd`, so each answer is a single edit.
-
-| Open question | What this build does |
-|---|---|
-| **DoT timing** | One global tick every **0.25 s**. A new stack first ticks on the next global tick. Each stack lives **3.0 s** × the fuel's burn multiplier × (1 + Sticky affixes) and expires on its own. You can't change gear mid-run. |
-| **Damage math** | Tick damage = the sum of all live stacks' damage. Stack damage = fuel base × (1 + Potent affixes). Pools drain **shield → armor → health**. Raw damage left over when a pool breaks is re-multiplied by the next pool's fuel modifier. The fuel modifier is the final multiplier, as in the doc. |
-| **Fuel economy** | The tank starts each run full. In a run, fuel regenerates **only while you aren't firing** (after 0.75 s), at 5/s base, +1.5/s per *Backyard Still* level, plus Recycling affixes. Holding the trigger on an empty tank sputters. All fuels burn at the same rate. |
-| **Where burn duration lives** | On fuels (a burn multiplier) and on the **Sticky** affix, which can roll on any crafted or found part. |
-| **Nozzle range** | Every nozzle trades cone width against reach: a wide cone reaches less far. Nozzle quality improves range. |
-| **Itemisation** | Parts are **crafted** at the Workbench: you pay the cost and roll a quality (Junk ×0.85 → Malevolent ×1.5 to the main stat, with 0–3 affixes). They are also **found** in salvage crates mid-run, which get better with threat. Scrap a part for 35 % of its cost. Fuels and armour are bought once and kept forever. |
-| **Loot on death** | Salvage found during a run is lost on death, like proceeds (`FORFEIT_SALVAGE_ON_DEATH`). |
-| **Enemy scaling** | Threat goes up by 1 every 30 s. Enemy pools grow ×1.17 per threat level (compounding) and speed +2 % per level (up to ×1.6). Spawns speed up and come in packs. New types phase in: Skitter at T1, Glowbag (shield) at T2, Scrapper (armor) at T3, Tumor Hulk at T6. |
-| **Rewards** | 45 % meat drop chance. Value = $4 × the enemy's meat multiplier × (1 + 20 % per threat level) × the *Butcher's Contacts* bonus. There is one currency. |
-| **Armour** | Pools and regen respect the doc caps (10 temp HP, 2/s), with bigger pools regenerating slower. Only a full temp-HP pip absorbs a hit. Regen pauses 2 s after a hit. |
-| **Idle features** | None: no auto-fire and no offline earnings. |
-
-There are three between-run upgrades: **Backyard Still** (fuel regen), **Workbench** (better craft odds) and **Butcher's Contacts** (meat price). None of them is a direct damage upgrade, following the doc's "progression comes from equipment" pillar.
-
-## Tuning cheatsheet
-
-* The run is too easy or too hard: change `DURABILITY_GROWTH`, `SPAWN_INTERVAL_*`, `THREAT_INTERVAL`.
-* Income is too slow or too fast: change `MEAT_DROP_CHANCE`, `MEAT_BASE_VALUE`, `MEAT_VALUE_PER_THREAT`, and part `cost` values in `item_db.gd`.
-* Fuel feels too tight: change `FUEL_REGEN_BASE` or `FUEL_REGEN_DELAY`, or tank `capacity`.
-* Extraction tension: change `EXTRACTION_TIME`.
 
 ## Tests
 
-The headless test scenes in `tests/` write to `user://test_save.json` and never touch your real save:
+The test scenes write to their own save files and never touch your real save.
 
-* `state_test.tscn`: crafting, equipping, scrapping, shops, upgrades, banking, save/load and stack expiry.
-* `hub_test.tscn`: clicks through every Smokehouse panel and action.
-* `smoke_test.tscn`: a bot plays a run, extracts and checks that the money was banked.
+* `state_test.tscn` (78 checks) covers:
+  - stills, tanks and mounts, attachments and expansions;
+  - crafting and scrapping, sets and sprinkles, the Frost Napalm transform;
+  - market fit, fads and cut preferences;
+  - brewing, spoilage and the freezer;
+  - the smoker, partial cooking, and death penalties;
+  - truck sales and reputation unlocks;
+  - cats and lures, idle vats and storage caps;
+  - save/load and corrupt-save handling.
+* `hub_test.tscn` tours every tab, spot and sub-tab, then clicks random enabled buttons (default 600; add `-- clicks=1500` for more) to catch UI errors.
+* `smoke_test.tscn` runs a bot through a real run, swapping tanks and managing heat, then extracts. Options: `-- strong`, `-- noextract`, `-- dest=rust_flats`.
+* `shots.tscn` builds a mid-game save and screenshots every screen. It needs a display.
 
-To run one, open it and press **F6**, or use the command line:
+All 37 scripts load with zero warnings under Godot 4.7.2's default warning settings. The `.uid` files next to each script are part of the project (Godot 4.4+ convention); keep them alongside the scripts.
 
 ```
-godot --headless --path . --fixed-fps 60 res://tests/smoke_test.tscn
+godot --headless --path . res://tests/state_test.tscn
+godot --headless --path . res://tests/hub_test.tscn
+godot --headless --path . --fixed-fps 60 res://tests/smoke_test.tscn -- strong dest=rust_flats
 ```
+
+## Known limits
+
+* All content is placeholder: the art, the sounds, and the numbers marked *proposed* in the spec.
+* There is no tutorial. Toasts and panel notes do the explaining.
+* Balance has only been checked by bots and the test suite, not by long play.

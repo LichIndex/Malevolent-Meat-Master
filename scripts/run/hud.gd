@@ -1,23 +1,29 @@
 class_name RunHUD
 extends CanvasLayer
-## In-run interface (design doc §13): core HP, temp armour, fuel + flow, threat,
-## unsecured proceeds, extraction countdown, results. Built in code.
+## In-run interface: HP, armour, every mounted tank (active one marked), heat,
+## unsecured loot (raw meat, materials, ingredients, crates), smoker progress,
+## extraction countdown, pause and results.
 
 var run: RunController
 
 var _root: Control
 var _hearts: Array[TextureRect] = []
 var _pips: Array[TextureRect] = []
-var _fuel_bar: PixelBar
-var _fuel_label: Label
-var _flow_label: Label
+var _tank_rows: Array = []           # [{panel, label, bar, amount}]
+var _heat_bar: PixelBar
+var _heat_label: Label
+var _info_label: Label
+var _dest_label: Label
 var _threat_label: Label
 var _time_label: Label
 var _extract_label: Label
+var _smoker_label: Label
 var _hint_label: Label
-var _cash_label: Label
-var _cash_icon: TextureRect
+var _loot_panel: Control
+var _loot_icon: TextureRect
 var _meat_label: Label
+var _mat_labels := {}
+var _ing_label: Label
 var _crate_label: Label
 var _banner: Label
 var _flash: ColorRect
@@ -27,7 +33,6 @@ var _result_title: Label
 var _result_sub: Label
 var _result_body: RichTextLabel
 var _banner_tween: Tween
-var _cash_panel: Control
 
 
 func setup(r: RunController) -> void:
@@ -42,61 +47,84 @@ func _build() -> void:
 	_root.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_root.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_root)
-
 	_flash = ColorRect.new()
 	_flash.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_flash.color = Color(1, 0, 0, 0)
 	_flash.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_root.add_child(_flash)
 
-	# ---------------------------------------------------------- top-left: HP / armour / fuel
+	# ---------------------------------------------------------- top-left: HP / armour / tanks / heat
 	var tl := PanelContainer.new()
 	tl.position = Vector2(10, 10)
 	tl.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_root.add_child(tl)
-	var tlv := VBoxContainer.new()
-	tlv.add_theme_constant_override("separation", 6)
-	tl.add_child(tlv)
+	var v := VBoxContainer.new()
+	v.add_theme_constant_override("separation", 4)
+	tl.add_child(v)
 	var hrow := HBoxContainer.new()
 	hrow.add_theme_constant_override("separation", 2)
-	tlv.add_child(hrow)
+	v.add_child(hrow)
 	for i in Balance.PLAYER_MAX_HP:
-		var h := UITheme.icon_rect("icon_heart", 28)
+		var h := UITheme.icon_rect("icon_heart", 24)
 		hrow.add_child(h)
 		_hearts.append(h)
 	var prow := HBoxContainer.new()
 	prow.add_theme_constant_override("separation", 2)
-	tlv.add_child(prow)
-	var pool := int(ceil(float(run.stats["armor_pool"])))
+	v.add_child(prow)
+	var pool := int(ceil(float(run.lo["armor_pool"])))
 	for i in pool:
-		var p := UITheme.icon_rect("icon_temp", 28)
+		var p := UITheme.icon_rect("icon_temp", 24)
 		prow.add_child(p)
 		_pips.append(p)
 	prow.visible = pool > 0
-	var frow := HBoxContainer.new()
-	frow.add_theme_constant_override("separation", 8)
-	tlv.add_child(frow)
-	frow.add_child(UITheme.icon_rect("icon_fuel", 28))
-	_fuel_bar = PixelBar.new()
-	_fuel_bar.custom_minimum_size = Vector2(190, 24)
-	_fuel_bar.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	_fuel_bar.fill_color = run.stats["fuel_color"]
-	_fuel_bar.segments = 10
-	frow.add_child(_fuel_bar)
-	_fuel_label = UITheme.label("120", UITheme.SIZE_NORMAL)
-	frow.add_child(_fuel_label)
-	_flow_label = UITheme.label("", UITheme.SIZE_SMALL, UITheme.TEXT_DIM)
-	_flow_label.text = "FLOW %.1f/S  ·  REGEN %.1f/S  ·  CONE %d°" % [
-		run.stats["flow"], run.stats["regen"], int(run.stats["cone"])]
-	tlv.add_child(_flow_label)
+	var tanks: Array = run.lo["tanks"]
+	for i in tanks.size():
+		var t: Dictionary = tanks[i]
+		var row := HBoxContainer.new()
+		row.add_theme_constant_override("separation", 6)
+		v.add_child(row)
+		var key := UITheme.label("%d" % (i + 1), UITheme.SIZE_SMALL, UITheme.TEXT_DIM)
+		row.add_child(key)
+		var icon := UITheme.icon_rect("icon_fuel", 22)
+		icon.modulate = t["color"]
+		row.add_child(icon)
+		var bar := PixelBar.new()
+		bar.custom_minimum_size = Vector2(150, 20)
+		bar.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		bar.fill_color = t["color"]
+		bar.segments = 8
+		row.add_child(bar)
+		var lab := UITheme.label("", UITheme.SIZE_SMALL)
+		row.add_child(lab)
+		_tank_rows.append({"key": key, "bar": bar, "label": lab, "name": String(t["name"]).to_upper()})
+	var heat_row := HBoxContainer.new()
+	heat_row.add_theme_constant_override("separation", 6)
+	v.add_child(heat_row)
+	heat_row.add_child(UITheme.label("H", UITheme.SIZE_SMALL, UITheme.HOT))
+	heat_row.add_child(UITheme.icon_rect("icon_flame", 22))
+	_heat_bar = PixelBar.new()
+	_heat_bar.custom_minimum_size = Vector2(150, 20)
+	_heat_bar.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	_heat_bar.fill_color = Color("ff6a2a")
+	_heat_bar.segments = 5
+	heat_row.add_child(_heat_bar)
+	_heat_label = UITheme.label("HEAT", UITheme.SIZE_SMALL, UITheme.TEXT_DIM)
+	heat_row.add_child(_heat_label)
+	_info_label = UITheme.label("FLOW %.1f/S  ·  CONE %d°" % [run.lo["flow"], int(run.lo["cone"])],
+		UITheme.SIZE_SMALL, UITheme.TEXT_DIM)
+	v.add_child(_info_label)
 
-	# ---------------------------------------------------------- top-centre: threat / timer / wagon
+	# ---------------------------------------------------------- top-centre
 	var tc := VBoxContainer.new()
-	tc.position = Vector2(640 - 200, 12)
-	tc.custom_minimum_size = Vector2(400, 0)
-	tc.alignment = BoxContainer.ALIGNMENT_BEGIN
+	tc.position = Vector2(640 - 210, 8)
+	tc.custom_minimum_size = Vector2(420, 0)
 	tc.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_root.add_child(tc)
+	_dest_label = UITheme.label("", UITheme.SIZE_SMALL, UITheme.TEXT_DIM)
+	_dest_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	var d: Dictionary = run.dest
+	_dest_label.text = String(d["name"]).to_upper() + ("" if run.dial == 0 else "  ·  HEAT %d" % run.dial)
+	tc.add_child(_dest_label)
 	var trow := HBoxContainer.new()
 	trow.alignment = BoxContainer.ALIGNMENT_CENTER
 	tc.add_child(trow)
@@ -106,52 +134,56 @@ func _build() -> void:
 	_time_label = UITheme.label("00:00", UITheme.SIZE_NORMAL, UITheme.TEXT_DIM)
 	_time_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	tc.add_child(_time_label)
+	_smoker_label = UITheme.label("", UITheme.SIZE_SMALL, UITheme.ACCENT)
+	_smoker_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	tc.add_child(_smoker_label)
 	_extract_label = UITheme.label("", UITheme.SIZE_BIG, UITheme.ACCENT)
 	_extract_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_extract_label.visible = false
 	tc.add_child(_extract_label)
 
-	# ---------------------------------------------------------- top-right: unsecured proceeds
-	var tr := PanelContainer.new()
-	_cash_panel = tr
-	tr.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	tr.position = Vector2(1280 - 300, 10)
-	tr.custom_minimum_size = Vector2(260, 0)
-	_root.add_child(tr)
-	var trv := VBoxContainer.new()
-	tr.add_child(trv)
-	var crow := HBoxContainer.new()
-	crow.add_theme_constant_override("separation", 8)
-	trv.add_child(crow)
-	_cash_icon = UITheme.icon_rect("icon_cash", 32)
-	crow.add_child(_cash_icon)
-	_cash_label = UITheme.label("$0", UITheme.SIZE_BIG, UITheme.CASH)
-	crow.add_child(_cash_label)
-	trv.add_child(UITheme.label("UNSECURED - EXTRACT!", UITheme.SIZE_SMALL, UITheme.TEXT_DIM))
+	# ---------------------------------------------------------- top-right: unsecured loot
+	_loot_panel = PanelContainer.new()
+	_loot_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_loot_panel.position = Vector2(1000, 10)
+	_root.add_child(_loot_panel)
+	var lv := VBoxContainer.new()
+	lv.add_theme_constant_override("separation", 4)
+	_loot_panel.add_child(lv)
 	var mrow := HBoxContainer.new()
 	mrow.add_theme_constant_override("separation", 6)
-	trv.add_child(mrow)
-	mrow.add_child(UITheme.icon_rect("icon_meat", 26))
-	_meat_label = UITheme.label("0", UITheme.SIZE_NORMAL)
+	lv.add_child(mrow)
+	_loot_icon = UITheme.icon_rect("icon_meat", 30)
+	mrow.add_child(_loot_icon)
+	_meat_label = UITheme.label("0 RAW CUTS", UITheme.SIZE_NORMAL, UITheme.TEXT)
 	mrow.add_child(_meat_label)
-	var sp := Control.new()
-	sp.custom_minimum_size = Vector2(16, 0)
-	mrow.add_child(sp)
-	mrow.add_child(UITheme.icon_rect("icon_crate", 26))
-	_crate_label = UITheme.label("0", UITheme.SIZE_NORMAL)
-	mrow.add_child(_crate_label)
+	var matrow := HBoxContainer.new()
+	matrow.add_theme_constant_override("separation", 4)
+	lv.add_child(matrow)
+	for m in WorldDB.MAT_ORDER:
+		matrow.add_child(UITheme.icon_rect(WorldDB.MATERIALS[m]["icon"], 22))
+		var ml := UITheme.label("0", UITheme.SIZE_SMALL, Color(WorldDB.MATERIALS[m]["color"]))
+		matrow.add_child(ml)
+		_mat_labels[m] = ml
+	var irow := HBoxContainer.new()
+	irow.add_theme_constant_override("separation", 4)
+	lv.add_child(irow)
+	irow.add_child(UITheme.icon_rect("icon_ingredient", 22))
+	_ing_label = UITheme.label("0", UITheme.SIZE_SMALL)
+	irow.add_child(_ing_label)
+	irow.add_child(UITheme.icon_rect("icon_crate", 22))
+	_crate_label = UITheme.label("0", UITheme.SIZE_SMALL)
+	irow.add_child(_crate_label)
+	lv.add_child(UITheme.label("UNSECURED - EXTRACT!", UITheme.SIZE_SMALL, UITheme.TEXT_DIM))
 
-	# ---------------------------------------------------------- bottom hint
-	_hint_label = UITheme.label("HOLD [LMB]/[SPACE] BURN   ·   [E] CALL THE MEAT WAGON   ·   [ESC] PAUSE",
-		UITheme.SIZE_SMALL, UITheme.TEXT_DIM)
-	_hint_label.position = Vector2(0, 690)
+	_hint_label = UITheme.label("", UITheme.SIZE_SMALL, UITheme.TEXT_DIM)
+	_hint_label.position = Vector2(0, 692)
 	_hint_label.size = Vector2(1280, 24)
 	_hint_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_root.add_child(_hint_label)
 
-	# ---------------------------------------------------------- banner
 	_banner = UITheme.label("", UITheme.SIZE_HUGE, UITheme.ACCENT)
-	_banner.position = Vector2(0, 230)
+	_banner.position = Vector2(0, 250)
 	_banner.size = Vector2(1280, 60)
 	_banner.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_banner.add_theme_constant_override("outline_size", 12)
@@ -182,13 +214,13 @@ func _centered_panel(min_size: Vector2) -> Array:
 	panel.custom_minimum_size = min_size
 	center.add_child(panel)
 	var v := VBoxContainer.new()
-	v.add_theme_constant_override("separation", 14)
+	v.add_theme_constant_override("separation", 12)
 	panel.add_child(v)
 	return [holder, v]
 
 
 func _build_pause() -> void:
-	var made := _centered_panel(Vector2(520, 0))
+	var made := _centered_panel(Vector2(560, 0))
 	_pause_panel = made[0]
 	var v: VBoxContainer = made[1]
 	var t := UITheme.label("PAUSED", UITheme.SIZE_HUGE, UITheme.ACCENT)
@@ -197,7 +229,7 @@ func _build_pause() -> void:
 	var resume := UITheme.button("RESUME")
 	resume.pressed.connect(toggle_pause)
 	v.add_child(resume)
-	var quit := UITheme.button("ABANDON RUN  (LOSE UNSECURED MEAT)")
+	var quit := UITheme.button("ABANDON RUN  (COUNTS AS A DEATH)")
 	quit.pressed.connect(_on_abandon)
 	v.add_child(quit)
 
@@ -209,7 +241,7 @@ func _on_abandon() -> void:
 
 
 func _build_result() -> void:
-	var made := _centered_panel(Vector2(640, 0))
+	var made := _centered_panel(Vector2(700, 0))
 	_result_panel = made[0]
 	var v: VBoxContainer = made[1]
 	_result_title = UITheme.label("", UITheme.SIZE_HUGE, UITheme.GOOD)
@@ -223,7 +255,7 @@ func _build_result() -> void:
 	_result_body.bbcode_enabled = true
 	_result_body.fit_content = true
 	_result_body.scroll_active = false
-	_result_body.custom_minimum_size = Vector2(580, 0)
+	_result_body.custom_minimum_size = Vector2(640, 0)
 	v.add_child(_result_body)
 	var back := UITheme.button("BACK TO THE SMOKEHOUSE")
 	back.custom_minimum_size = Vector2(0, 54)
@@ -235,7 +267,6 @@ func _build_result() -> void:
 func _process(_delta: float) -> void:
 	if run == null or run.player == null:
 		return
-	_cash_panel.position.x = 1270.0 - _cash_panel.size.x
 	var p: Player = run.player
 	for i in _hearts.size():
 		_hearts[i].modulate = Color.WHITE if i < p.hp else Color(0.22, 0.15, 0.15, 0.8)
@@ -249,22 +280,46 @@ func _process(_delta: float) -> void:
 		else:
 			_pips[i].modulate = Color(0.15, 0.18, 0.22, 0.7)
 	var th: Flamethrower = p.thrower
-	_fuel_bar.set_values(th.fuel, th.capacity)
-	_fuel_bar.flash = th.dry
-	_fuel_label.text = "%d/%d" % [int(th.fuel), int(th.capacity)]
+	for i in _tank_rows.size():
+		var r: Dictionary = _tank_rows[i]
+		var cap: float = th.tanks[i]["capacity"]
+		r["bar"].set_values(th.fuel[i], cap)
+		r["bar"].flash = th.dry and i == th.active
+		var on := i == th.active
+		r["key"].text = "▶" if on else "%d" % (i + 1)
+		r["key"].add_theme_color_override("font_color", UITheme.ACCENT if on else UITheme.TEXT_DIM)
+		r["label"].text = "%s %d" % [r["name"], int(th.fuel[i])]
+		r["label"].add_theme_color_override("font_color", UITheme.TEXT if on else UITheme.TEXT_DIM)
+	_heat_bar.set_values(th.heat, th.heat_cap)
+	_heat_bar.flash = th.overheated()
+	_heat_bar.fill_color = Color("ff3a2a") if th.warm() else Color("ff8a1f")
+	_heat_label.text = "OVERHEAT!" if th.overheated() else ("HOT" if th.warm() else "HEAT %d%%" % int(100.0 * th.heat / th.heat_cap))
+	_heat_label.add_theme_color_override("font_color", UITheme.BAD if th.warm() else UITheme.TEXT_DIM)
 	_threat_label.text = "THREAT %d" % run.threat_level
 	_time_label.text = UITheme.time_text(run.elapsed)
-	_cash_label.text = UITheme.money(run.proceeds)
-	_meat_label.text = str(run.meat_count)
+	if run.smoker_total > 0:
+		_smoker_label.text = "SMOKER: %d CUTS · %d%% COOKED" % [run.smoker_total, int(run.cook_frac() * 100.0)]
+	else:
+		_smoker_label.text = "SMOKER EMPTY"
+	_meat_label.text = "%d RAW CUTS" % run.raw_count()
+	for m in _mat_labels:
+		_mat_labels[m].text = str(int(run.mats[m]))
+	var ni := 0
+	for k in run.ings:
+		ni += int(run.ings[k])
+	_ing_label.text = str(ni)
 	_crate_label.text = str(run.salvage.size())
+	_loot_panel.position.x = 1270.0 - _loot_panel.size.x
 	var extracting: bool = run.state == RunController.State.EXTRACTING
 	_extract_label.visible = extracting
 	if extracting:
-		_extract_label.text = "MEAT WAGON IN %d" % int(ceil(run.extract_timer))
+		_extract_label.text = "TRUCK ARRIVES IN %d" % int(ceil(run.extract_timer))
 		_extract_label.modulate.a = 0.65 + 0.35 * sin(Time.get_ticks_msec() / 120.0)
-	var hint := "HOLD [LMB]/[SPACE] BURN   ·   "
+	var hint := "HOLD [LMB] BURN   ·   "
+	if th.tanks.size() > 1:
+		hint += "[Q]/[WHEEL]/[1-3] SWAP TANK   ·   "
 	if run.state == RunController.State.RUNNING:
-		hint += "[E] CALL THE MEAT WAGON   ·   "
+		hint += "[E] CALL THE TRUCK   ·   "
 	_hint_label.text = hint + "[ESC] PAUSE"
 
 
@@ -304,14 +359,14 @@ func flash_damage(soaked: bool) -> void:
 	tw.tween_property(_flash, "color:a", 0.0, 0.35)
 
 
-func cash_anchor() -> Vector2:
-	return _cash_icon.get_global_rect().get_center()
+func loot_anchor() -> Vector2:
+	return _loot_icon.get_global_rect().get_center()
 
 
-func pulse_cash() -> void:
-	_cash_label.modulate = Color(1.8, 1.8, 1.2)
+func pulse_loot() -> void:
+	_meat_label.modulate = Color(1.8, 1.8, 1.2)
 	var tw := create_tween()
-	tw.tween_property(_cash_label, "modulate", Color.WHITE, 0.25)
+	tw.tween_property(_meat_label, "modulate", Color.WHITE, 0.25)
 
 
 func show_result(r: Dictionary) -> void:
@@ -319,26 +374,43 @@ func show_result(r: Dictionary) -> void:
 	_pause_panel.visible = false
 	_result_panel.visible = true
 	var extracted: bool = r["extracted"]
-	var lost_salvage := not extracted and Balance.FORFEIT_SALVAGE_ON_DEATH
 	if extracted:
 		_result_title.text = "EXTRACTED!"
 		_result_title.add_theme_color_override("font_color", UITheme.GOOD)
-		_result_sub.text = "The meat wagon peels away with you and the goods."
+		_result_sub.text = "The food truck peels away with you and the haul. Sauce the raw meat before it spoils."
 		Sfx.play("buy", 0.0, 0.0)
 	else:
 		_result_title.text = "ROASTED"
 		_result_title.add_theme_color_override("font_color", UITheme.BAD)
-		_result_sub.text = "The mutants are eating well tonight. Unsecured proceeds are gone."
-	var cash_col := UITheme.CASH.to_html(false) if extracted else UITheme.BAD.to_html(false)
+		_result_sub.text = "Raw meat and salvage are gone. Some materials were lost. The smoker batch came out overcooked."
+	var dim := "[color=#a8977c]%s[/color]   "
 	var lines := []
-	lines.append("[color=#a8977c]SURVIVED[/color]   %s" % UITheme.time_text(r["time"]))
-	lines.append("[color=#a8977c]THREAT REACHED[/color]   %d" % r["threat"])
-	lines.append("[color=#a8977c]MUTANTS ROASTED[/color]   %d" % r["kills"])
-	lines.append("[color=#a8977c]MEAT SOLD[/color]   %d" % r["meat"])
-	lines.append("[color=#a8977c]PROCEEDS[/color]   [color=#%s]%s %s[/color]" % [
-		cash_col, UITheme.money(r["proceeds"]), "SECURED" if extracted else "LOST"])
+	lines.append(dim % "SURVIVED" + UITheme.time_text(r["time"]) + "     " + dim % "THREAT" + str(r["threat"]) + "     " + dim % "KILLS" + str(r["kills"]))
+	var good := "#8fe06a"
+	var bad := "#ff4a3a"
+	lines.append(dim % "RAW MEAT" + "[color=%s]%d cuts %s[/color]" % [good if extracted else bad, int(r.get("raw_count", 0)), "brought home" if extracted else "lost"])
+	var share: float = r.get("lost_share", 0.0)
+	var mparts := []
+	for m in WorldDB.MAT_ORDER:
+		var got := int(floor(float(r["mats"].get(m, 0.0)) * (1.0 - share)))
+		mparts.append("%d %s" % [got, String(WorldDB.MATERIALS[m]["name"]).to_upper()])
+	lines.append(dim % "MATERIALS" + ", ".join(PackedStringArray(mparts)) + ("" if share <= 0.0 else "  [color=%s](-%d%%)[/color]" % [bad, int(share * 100.0)]))
+	var ni := 0
+	for k in r["ingredients"]:
+		ni += int(r["ingredients"][k])
+	if ni > 0:
+		lines.append(dim % "INGREDIENTS" + "%d" % int(floor(ni * (1.0 - share))))
 	var names: Array = r.get("salvage_names", [])
 	if names.size() > 0:
-		lines.append("[color=#a8977c]SALVAGE[/color]   %s%s" % [", ".join(PackedStringArray(names)),
-			"  [color=#ff4a3a](LOST)[/color]" if lost_salvage else ""])
+		lines.append(dim % "SALVAGE" + ", ".join(PackedStringArray(names)) + ("" if extracted else "  [color=%s](LOST)[/color]" % bad))
+	if r.get("blueprint", "") != "":
+		lines.append(dim % "BLUEPRINT" + "[color=%s]%s still%s[/color]" % [good if extracted else bad,
+			FuelDB.FUELS[r["blueprint"]]["name"], "" if extracted else " (LOST)"])
+	var st := int(r.get("smoker_total", 0))
+	if st > 0:
+		if extracted:
+			var done := int(floor(st * float(r.get("cook_frac", 0.0)) + 0.0001))
+			lines.append(dim % "SMOKER" + "%d of %d cuts cooked, now selling from the truck" % [done, st])
+		else:
+			lines.append(dim % "SMOKER" + "[color=%s]%d cuts overcooked (worth %d%%)[/color]" % [bad, st, int(Balance.OVERCOOKED_MULT * 100)])
 	_result_body.text = "\n".join(PackedStringArray(lines))

@@ -184,4 +184,4 @@ static func money(v: float) -> String:
 
 static func time_text(sec: float) -> String:
 	var t := int(sec)
-	return "%02d:%02d" % [t / 60, t % 60]
+	return "%02d:%02d" % [floori(t / 60.0), t % 60]
