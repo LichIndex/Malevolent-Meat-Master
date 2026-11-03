@@ -1,6 +1,12 @@
-# Malevolent Meat Master: v0.6 (the balance pass)
+# Malevolent Meat Master: v0.6.1 (the balance pass, Rust Flats patch)
 
-The sixth build of the pig-with-a-flamethrower extraction game. It is v0.5 (live fire) with a full balance pass and an FPS counter. **BALANCE_REPORT.md** has every number behind it; **BALANCE_LAB.md** the method.
+The sixth build of the pig-with-a-flamethrower extraction game. It is v0.5 (live fire) with a full balance pass and an FPS counter; v0.6.1 is v0.6 with one map change. **BALANCE_REPORT.md** has every number behind it; **BALANCE_LAB.md** the method.
+
+## What's new in v0.6.1
+
+- **Rust Flats health grows ×1.12 a level** (v0.6: ×1.13; armor stays ×1.28). Its home build, Foundry Furnace, was the weakest endgame build at ×0.93 of the median and is now ×0.98. Steeple Marksman, the other Rust Flats build, edges up from ×1.15 to ×1.16, so the strongest ÷ weakest spread is ×1.26 (v0.6: ×1.24). All 15 builds stay within ±16% of the median, and 12 within ±10%.
+- **The Rust Flats climb didn't measurably change:** Thermite careers reached threat 22 in 5.7 h on average at ×1.12 and 5.6 h at ×1.13 (three seeds each, same bot). Most of v0.6's Rust Flats lag came from the career bot, which kept set pieces it couldn't re-forge (fixed for the lab, see BALANCE_LAB.md section 8).
+- **Import your v0.6 save** from the main menu (shown while this build has no progress). v0.6.1 has its own save folder, so `v0.6_balance` and its save are untouched. Everything else is v0.6, below; BALANCE_REPORT.md section 0 has the v0.6.1 numbers.
 
 ## What's new in v0.6
 
@@ -11,7 +17,7 @@ The sixth build of the pig-with-a-flamethrower extraction game. It is v0.5 (live
 - **Infested runs start at threat 22** (was 26): T4-only salvage, a mutator per level, and **the only place Malevolent parts drop**, two quality levels better with every Infested level. Before 22, salvage tops out at Mutated; crafting and quality upgrades can still make Malevolent. Gear drops thin out from threat 6 (×0.88 a level) instead of piling up mid-game.
 - **The farm is affordable:** the last quality step (Mutated → Malevolent) costs 40% of what it did.
 - **Fifteen distinct endgame builds**, one per set, across all five archetypes, seven fuels, four maps and eight keystones, now land within **×1.24 of each other in power, all within ±15% of the median and 12 of 15 within ±10%** (the first measurement on the new curve was ×13.7). The builds and their loadouts are in BALANCE_REPORT.md section 2; they make good starting points for your own.
-- **Maps are fairer to the builds made for them.** Glow Crater was much easier for Ion Gel builds and Sewer Delta much harder for Napalm and Fryer builds, and Rust Flats favoured Thermite Lancers: Glow Crater health now grows ×1.18 a level (was 1.12), Sewer Delta health ×1.20 (was 1.24), Rust Flats armor ×1.28 and health ×1.13 (were 1.24 and 1.12).
+- **Maps are fairer to the builds made for them.** Glow Crater was much easier for Ion Gel builds and Sewer Delta much harder for Napalm and Fryer builds, and Rust Flats favoured Thermite Lancers: Glow Crater health now grows ×1.18 a level (was 1.12), Sewer Delta health ×1.20 (was 1.24), Rust Flats armor ×1.28 and health ×1.13 (were 1.24 and 1.12; v0.6.1 puts health back to ×1.12).
 - **Retuned lanes, keystones and sets** (full list in the report): Lance range ×1.04 (was ×1.15; reach was still king), Bloom +220% close-range damage, Insulated is no longer a trap (heat cap ×1.6, cooling ×0.9, 1 s delay), Stoker caps at +20%, Fever Grip +1% per 4% heat, Backdraft Ring 390 px, Rad Syrup and Thermite Slurry weaker; Meltdown (Critical Mass at 120 stacks), Tesla, Steeple, Foundry, Glacier and Boiler Room (Pressure Cooker once per 45 s) toned down; Grease Fire, Bandolier, Thrift Shop, Slow Cooker, Moonshine Run, Cocktail Hour, Hellmouth and Deep Fryer stronger. Every set bonus text quotes its new numbers.
 - **Fixed: Swamp Napalm's still blueprint.** Sewer Delta offered Fryer Oil's blueprint (threat 12) before Napalm's (threat 4), so a Napalm player got nothing there until they extracted from threat 12. The easiest blueprint now comes first (the bug was in v0.4 and v0.5 too).
 - **Import your v0.5 save** from the main menu (shown while this version has no progress). Older saves (v0.4, v0.3) still import too. An imported save keeps its gear; the new tiers and curve apply from your next run.
@@ -83,12 +89,12 @@ Art: the HD post-apocalyptic art pack, fitted to the game by `tools/art_pipeline
 ## Opening it
 
 1. Install **Godot 4.7.2**, the current stable release (standard build). The project is saved in Godot 4.7 format and is tested on 4.7.2. Older 4.x editors will warn that it was made with a newer version.
-2. In the Project Manager choose **Import** and select `project.godot` **in this folder** (`v0.6_balance`).
-3. The first open imports the art. Press **F5** to play. To keep your v0.5 progress, press **IMPORT v0.5 SAVE** on the main menu before starting.
+2. In the Project Manager choose **Import** and select `project.godot` **in this folder** (`v0.6.1_rust_flats`).
+3. The first open imports the art. Press **F5** to play. To keep your v0.6 progress, press **IMPORT v0.6 SAVE** on the main menu before starting (with no v0.6 save it offers v0.5, then v0.4, then v0.3).
 
-**It is completely separate from v0.1 to v0.5.** This build has its own project name (*Malevolent Meat Master v0.6*), its own save folder (`MalevolentMeatMaster_v06`) and its own save file (`meatmaster_v06_save.json`). Your older games and saves are never touched (importing only reads them). Godot also skips any sub-folder that holds its own `project.godot`, so keeping this folder inside the v0.1 folder doesn't affect v0.1.
+**It is completely separate from v0.1 to v0.6.** This build has its own project name (*Malevolent Meat Master v0.6.1*), its own save folder (`MalevolentMeatMaster_v061`) and its own save file (`meatmaster_v061_save.json`). Your older games and saves are never touched (importing only reads them). Godot also skips any sub-folder that holds its own `project.godot`, so keeping this folder inside the v0.1 folder doesn't affect v0.1.
 
-On Windows the save is in `%APPDATA%\MalevolentMeatMaster_v06\`. **NEW GAME** on the main menu clears it (after asking).
+On Windows the save is in `%APPDATA%\MalevolentMeatMaster_v061\`. **NEW GAME** on the main menu clears it (after asking).
 
 ## Controls
 
@@ -292,7 +298,7 @@ The test scenes write to their own save files and never touch your real save.
   - loadouts (no cap, scrap locks, missing parts) and build codes;
   - Infested salvage, targeted loot, the Gauntlet board, and save/load of everything new;
   - then a sweep of short headless runs, one per lane, keystone, new fuel and new set, plus an Infested and a Gauntlet run, so every new combat rule runs. `-- quick` skips the sweep.
-* `v06_test.tscn` (57 checks) covers v0.6: the FPS counter setting; the difficulty curve, tier unlocks, Infested from 22, no Malevolent salvage before it and better salvage with every Infested level, the still blueprint order, the gear taper and the new map growth; the retuned lanes, keystones and sets (and that every bonus text, the Pressure Cooker tooltip included, quotes its numbers and no bonus is empty); the lab's rules hook; and importing a v0.5 save.
+* `v06_test.tscn` (61 checks) covers v0.6 and v0.6.1 (Rust Flats growth, its own save folder, importing a v0.6 save): the FPS counter setting; the difficulty curve, tier unlocks, Infested from 22, no Malevolent salvage before it and better salvage with every Infested level, the still blueprint order, the gear taper and the new map growth; the retuned lanes, keystones and sets (and that every bonus text, the Pressure Cooker tooltip included, quotes its numbers and no bonus is empty); the lab's rules hook; and importing a v0.5 save.
 * `v05_test.tscn` (44 checks) covers v0.5: every fuel's fire recipe (and that the fuels really differ), the colour-only fallback for new fuels, the FIRE EFFECTS setting, and importing a v0.4 save.
 * `fire_demo.tscn` plays a real run with a scripted pig (can't die, never runs dry, sweeps its aim, swaps tanks) and, with `-- check`, checks the live fire: the nozzle is hot, the flame reaches its range, values stay finite, mutants are in the mask, old burn sprites are hidden, the fuel mix adds up. Options: `fuels=fuel_lard,fuel_napalm`, `key=key_gatling_drum`, `quality=0|1|2`, `threat=10`, `swap=2.5`, `aim=sweep|still|up`, `caption=TEXT`, `shot=<png> at=<seconds>`. It needs a display and `--fixed-fps 60`. It also made the demo video.
 * `hub_test.tscn` tours every tab, spot and sub-tab, then clicks random enabled buttons, including the game menu, status sheet and settings (default 600; add `-- clicks=1500` for more) to catch UI errors.

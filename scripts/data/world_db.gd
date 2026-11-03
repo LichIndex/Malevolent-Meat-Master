@@ -28,7 +28,7 @@ const DESTINATIONS := {
 		"desc": "Home turf. Balanced mutants, a neutral market that pays a flat 0.9x."},
 	"rust_flats": {
 		"name": "Rust Flats", "faction": "rust", "unlock": {"threat": 3},
-		"growth": {"health": 1.13, "armor": 1.28, "shield": 1.10},
+		"growth": {"health": 1.12, "armor": 1.28, "shield": 1.10},
 		"roster": {"scrapper": 2.0}, "mats": {"scrap": 2.0, "bits": 0.7, "chem": 0.7},
 		"ingredients": {"rad_pepper": 1, "rust_salt": 1, "glow_honey": 3, "sludge_molasses": 3, "bone_marrow": 3, "mushroom_mash": 3},
 		"map_pos": Vector2(120, 150), "tint": "ffcfa8",

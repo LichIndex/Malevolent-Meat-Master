@@ -68,6 +68,11 @@ func _ready() -> void:
 	if FileAccess.file_exists(p05):
 		backup05 = FileAccess.get_file_as_string(p05)
 		DirAccess.remove_absolute(p05)
+	# v0.6.1 looks for a v0.6 save before that: set one aside too
+	var p06: String = OS.get_user_data_dir().get_base_dir().path_join("MalevolentMeatMaster_v06").path_join("meatmaster_v06_save.json")
+	var hidden06 := p06 + ".v05test"
+	if FileAccess.file_exists(p06):
+		DirAccess.rename_absolute(p06, hidden06)
 	DirAccess.make_dir_recursive_absolute(p04.get_base_dir())
 	G.new_game()
 	G.cash = 123456
@@ -93,6 +98,8 @@ func _ready() -> void:
 	if backup05 != "":
 		var f5 := FileAccess.open(p05, FileAccess.WRITE)
 		f5.store_string(backup05)
+	if FileAccess.file_exists(hidden06):
+		DirAccess.rename_absolute(hidden06, p06)
 	DirAccess.remove_absolute(ProjectSettings.globalize_path("user://v05_test_save.json"))
 	print("%d passed, %d failed" % [passed, failed])
 	get_tree().quit(1 if failed > 0 else 0)

@@ -1,4 +1,4 @@
-# Balance report, v0.6 (3 November 2026)
+# Balance report, v0.6 and v0.6.1 (3 November 2026)
 
 **The pass the brief asked for: a ~6 hour career to the top tier of gear, about 2 hours of 22+ farming to an optimized loadout, a similar climb on every map with the build made for it, and every distinct build's optimal loadout within 20% of every other.**
 
@@ -10,10 +10,69 @@
 | ~2 h of 22+ farming to a ~90%-of-ideal kit (every slot Malevolent) | **2.4 h** mean from first reaching threat 22 (1.9 h median, 1.0–4.3 h); 1.7 h mean after the T4 kit is complete | on target |
 | ~8 h in all to that kit | 7.7 h mean, 8.3 h median (5.8–8.6 h) | on target |
 | a similar climb on every map, with the build made for it | threat 22 in 3.9–7.5 h on every map; averages: Outskirts 4.4 h, Glow Crater 5.1 h, Sewer Delta 5.8 h, Rust Flats 6.6 h | close; Rust Flats about 2 h behind the Outskirts (section 6) |
-| distinct optimal builds within 20% of each other | 15 builds, one per set; strongest ÷ weakest **×1.24** (was ×1.60 one round earlier and ×13.7 at the start); every build within ±15% of the median, 12 within ±10% | just short of ×1.20; the 0.11-level difference is inside the measurement noise |
+| distinct optimal builds within 20% of each other | 15 builds, one per set; strongest ÷ weakest **×1.24** (was ×1.60 one round earlier and ×13.7 at the start); every build within ±15% of the median, 12 within ±10%. **v0.6.1: ×1.26**, all within ±16% (section 0) | just short of ×1.20; the 0.11-level difference is inside the measurement noise |
 | no outlier that makes other builds pointless | the top three (Steeple Marksman ×1.15, Boiler Furnace ×1.14, Bandolier Juggler ×1.12) are 11–15% above the median, the bottom three 7% below | met |
 
 **How it was tested.** About 2,000 lab runs (15 builds × 6–8 seeds over nine tuning rounds, damage calibrations, local searches over lanes, keystones, maps, sets and rules, the 90%-of-ideal check, and the stage ladder under eight candidate curves) and 55 long-play careers of 40–60 runs each (8–11 hours of play each) on eleven rule sets and five versions of the career bot. The method is in **BALANCE_LAB.md** (section 8 covers v0.6). Every number comes from `tools/balance/results/`. The v0.4 report is kept as **BALANCE_REPORT_v04.md**.
+
+## 0. v0.6.1: Rust Flats health ×1.12
+
+v0.6.1 changes one number: Rust Flats health grows **×1.12 a level** (v0.6: ×1.13; armor stays ×1.28). Section 6 of the v0.6 report proposed it to lift Foundry Furnace, the weakest endgame build, and to speed up the Rust Flats climb. Everything below section 0 is the v0.6 report.
+
+**Parity.** Only the two Rust Flats builds were rerun (8 seeds; every other build's runs are unchanged by the change, so they keep their exact v0.6 numbers; `results/builds_v061.csv`):
+
+Calibration: 2.42 threat levels per doubling of damage at this depth (x1.2 damage = 0.64 levels).
+
+| Build | Archetype | Set | Map | Fuels | Threat | vs median | Power | v0.6 | Cooling | Uptime |
+|---|---|---|---|---|---|---|---|---|---|---|
+| Steeple Marksman | Lancer | steeple | Rust Flats | thermite + lard | 23.6 | +0.51 ± 0.10 | x1.16 | 1.15 | 0.24 | 0.67 |
+| Boiler Furnace | Furnace | boiler_room | Outskirts | hooch + lard | 23.5 | +0.41 ± 0.09 | x1.12 | 1.14 | 0.60 | 0.33 |
+| Bandolier Juggler | Juggler | bandolier | Outskirts | thermite + lard + ion + napalm | 23.4 | +0.35 ± 0.07 | x1.10 | 1.12 | 0.28 | 0.35 |
+| Meltdown Sniper | Lancer | meltdown | Glow Crater | rad + ion | 23.2 | +0.14 ± 0.06 | x1.04 | 1.05 | 0.52 | 0.34 |
+| Pit Boss Ring | Brawler | pit_boss | Outskirts | lard + thermite + ion | 23.2 | +0.10 ± 0.07 | x1.03 | 1.04 | 0.09 | 0.70 |
+| Frost Miser | Miser | glacier | Sewer Delta | napalm + lard | 23.1 | +0.06 ± 0.16 | x1.02 | 1.03 | 0.00 | 0.68 |
+| Foundry Furnace | Furnace | foundry | Rust Flats | thermite + lard | 23.0 | -0.07 ± 0.14 | x0.98 | 0.93 | 0.52 | 0.36 |
+| Grease Bomber | Brawler | grease | Outskirts | lard + hooch | 22.9 | -0.13 ± 0.15 | x0.96 | 0.98 | 0.01 | 0.54 |
+| Moonshine Juggler | Juggler | moonshine_run | Outskirts | hooch + lard + thermite | 22.9 | -0.13 ± 0.21 | x0.96 | 0.97 | 0.85 | 0.11 |
+| Hellmouth Furnace | Furnace | hellmouth | Outskirts | hooch + thermite | 22.9 | -0.17 ± 0.15 | x0.95 | 0.96 | 0.44 | 0.32 |
+| Arc Lancer | Lancer | tesla | Glow Crater | ion + lard | 22.9 | -0.19 ± 0.07 | x0.95 | 0.96 | 0.19 | 0.71 |
+| Cocktail Juggler | Juggler | cocktail_hour | Glow Crater | ion + lard + thermite | 22.9 | -0.20 ± 0.10 | x0.95 | 0.96 | 0.42 | 0.47 |
+| Thrift Miser | Miser | thrift_shop | Outskirts | lard | 22.8 | -0.23 ± 0.08 | x0.94 | 0.95 | 0.12 | 0.84 |
+| Fry Cook | Brawler | deep_fryer | Sewer Delta | fryer + lard | 22.8 | -0.28 ± 0.06 | x0.92 | 0.93 | 0.01 | 0.45 |
+| Slow Cooker | Miser | slow_cooker | Sewer Delta | napalm + lard | 22.8 | -0.29 ± 0.09 | x0.92 | 0.93 | 0.05 | 0.58 |
+
+Spread: strongest / weakest = **x1.26** (spec x1.20). Within +-10% of the median: 12 of 15.
+
+- Foundry Furnace went from ×0.93 to **×0.98**, as predicted.
+- Steeple Marksman edged up too (×1.15 → ×1.16), and the median moved with them. The spread is now **×1.26** (v0.6: ×1.24): Steeple Marksman is the single outlier above ×1.12, and Slow Cooker and Fry Cook (×0.92) are the weakest.
+
+**The Rust Flats climb.** Six Thermite + Foundry careers on Rust Flats, three seeds at each setting, with the same bot (`results/careers_v061_thermite_rf.csv`, `careers_v061_thermite_ctl.csv`):
+
+Health ×1.12 (v0.6.1):
+
+| Career | t6 | t12 | t18 | t22 | T4 kit | top tier | 75% | optimized | farm | from 22 | best |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| thermite_foundry#1 | 0.7 | 2.0 | 2.5 | 5.6 | - | - | - | - | - | - | 23 |
+| thermite_foundry#2 | 1.1 | 1.6 | 2.6 | 6.2 | - | - | - | - | - | - | 22 |
+| thermite_foundry#3 | 1.1 | 1.4 | 3.0 | 5.3 | - | - | - | - | - | - | 23 |
+| **median** | **1.1** | **1.6** | **2.6** | **5.6** | **-** | **-** | **-** | **-** | **-** | **-** | **23.0** |
+| **mean** | **1.0** | **1.7** | **2.7** | **5.7** | **-** | **-** | **-** | **-** | **-** | **-** | **22.7** |
+
+Health ×1.13 (v0.6 numbers):
+
+| Career | t6 | t12 | t18 | t22 | T4 kit | top tier | 75% | optimized | farm | from 22 | best |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| thermite_foundry#1 | 0.7 | 1.3 | 2.3 | 4.4 | 9.2 | 9.2 | 9.2 | 9.4 | 0.3 | 5.1 | 24 |
+| thermite_foundry#2 | 0.8 | 2.1 | 3.9 | 6.7 | 5.5 | 7.2 | - | - | - | - | 23 |
+| thermite_foundry#3 | 1.1 | 1.4 | 2.5 | 5.7 | - | - | - | - | - | - | 23 |
+| **median** | **0.8** | **1.4** | **2.5** | **5.7** | **7.3** | **8.2** | **9.2** | **9.4** | **0.3** | **5.1** | **23.0** |
+| **mean** | **0.9** | **1.6** | **2.9** | **5.6** | **7.3** | **8.2** | **9.2** | **9.4** | **0.3** | **5.1** | **23.3** |
+
+- **Threat 22 came at 5.7 h on average at ×1.12 and 5.6 h at ×1.13**: no measurable difference on three seeds (one career is good to about ±1.5 h). The change matters in the endgame, not on the climb.
+- Both settings reached threat 22 about an hour sooner than v0.6's Thermite careers (6.6 h). That is the career bot, not the map: v0.6.1's bot re-forges a set piece into a lane it actually knows (a re-forge needs the lane's blueprint), where v0.6's waited for a Rack blueprint it never learned. Even so, four of these six careers ended with one to three T3 set pieces in an otherwise all-Malevolent kit, so their "top tier" column stays empty. Every one of the six assembled an all-Malevolent kit.
+- Earlier v0.6.1 careers on the older bot (Thermite and Napalm, two seeds each; `results/career_trials_v06/v061_oldbot_thermite_napalm.csv`) show the same chaos: the Napalm careers matched v0.6, while both Thermite careers stalled at threat 19–21 behind stuck set pieces.
+
+**What's left:** Steeple Marksman (×1.16) is now the one build above ×1.12. Its lead is the Lancer kit with Thermite on Rust Flats (on the Outskirts it sits at the median), so a fix that doesn't drag Foundry back down needs a Steeple-only lever, such as a smaller Lance bonus on Steeple pieces or a weaker Deadeye.
 
 ## How to read the numbers
 
@@ -158,7 +217,7 @@ Each map's own builds measured on the Outskirts instead (`results/var_r2.csv`, b
 |---|---|---|
 | Glow Crater | +1.8 to +4.2 levels (Ion Gel shrugs off the shields; health grew only ×1.12) | health ×1.12 → ×1.18 |
 | Sewer Delta | −2.1 to −2.8 levels (meat-heavy mutants grew ×1.24) | health ×1.24 → ×1.20 |
-| Rust Flats | +3.3 for Foundry, −1.5 to −1.9 for the others; later +1.0 for Steeple Marksman | armor ×1.24 → ×1.28, health ×1.12 → ×1.13, Thermite Slurry damage 1.10 → 1.0 |
+| Rust Flats | +3.3 for Foundry, −1.5 to −1.9 for the others; later +1.0 for Steeple Marksman | armor ×1.24 → ×1.28, health ×1.12 → ×1.13 (v0.6.1: back to ×1.12), Thermite Slurry damage 1.10 → 1.0 |
 | Outskirts | the reference | unchanged |
 
 A build that doesn't suit a map still does worse there (Grease Bomber, a Lard build, reaches about 1.5–3 levels less on the other three maps), which is the point of the map choice.

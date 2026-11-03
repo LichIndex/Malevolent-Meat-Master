@@ -642,25 +642,37 @@ func _grow_parts(want_set: String, opts: Array) -> void:
 		var cand := _growth_candidate(slot, want_set)
 		if cand.is_empty():
 			continue
-		var liked: Array = strat.get("lanes", {}).get(slot, [])
-		var lane := ""
-		for l in liked:
-			if gs.lane_blueprints.has(l):
-				lane = l
-				break
-		var cur := gs.find_item(int(gs.equipped.get(slot, 0))) if slot != "tankmod" else {}
-		if lane == "" and not cur.is_empty():
-			lane = gs.item_lane(cur)
-		if slot == "chassis" and int(strat["mounts"]) > 1 and (lane == "" or int(ItemDB.ARCHETYPES.get(lane, {}).get("mounts_set", 0)) == 1):
-			lane = ""
-			for l in ItemDB.lanes_for_slot("chassis"):
-				if gs.lane_blueprints.has(l) and int(ItemDB.ARCHETYPES[l].get("mounts_set", 0)) != 1:
-					lane = l
-					break
-		if gs.item_set(cand) != "" and lane != "" and lane != gs.item_lane(cand) and gs.can_reforge(cand, lane):
+		var lane := _reforge_lane(slot, cand)
+		if gs.item_set(cand) != "" and lane != "" and gs.can_reforge(cand, lane):
 			opts.append([4.0, gs.reforge_cost(cand), "gear", gs.reforge.bind(int(cand["uid"]), lane)])
 		elif int(cand["quality"]) < 4:
 			opts.append([8.0 if _farming() else 3.0, gs.upgrade_quality_cost(cand), "gear", gs.upgrade_quality.bind(int(cand["uid"]))])
+
+
+## v0.6.1: the lane to re-forge a grown set piece into, or "" if its own lane will do.
+## Only lanes the bot knows count (a re-forge needs the lane's blueprint): the strategy's
+## liked lanes first, then the worn part's lane, then any known lane; chassis for a
+## multi-tank strategy never take a one-tank lane. Before, a T4 set chassis that rolled
+## Saddle Tank waited forever for a Rack blueprint the bot didn't have.
+func _reforge_lane(slot: String, cand: Dictionary) -> String:
+	var gs := GameState
+	var multi := slot == "chassis" and int(strat["mounts"]) > 1
+	var ok := func(l: String) -> bool:
+		return not (multi and int(ItemDB.ARCHETYPES.get(l, {}).get("mounts_set", 0)) == 1)
+	var liked: Array = strat.get("lanes", {}).get(slot, [])
+	var own := gs.item_lane(cand)
+	if liked.has(own) or (liked.is_empty() and ok.call(own)):
+		return ""
+	var order := liked.duplicate()
+	var cur := gs.find_item(int(gs.equipped.get(slot, 0))) if slot != "tankmod" else {}
+	if not cur.is_empty():
+		order.append(gs.item_lane(cur))
+	for l in ItemDB.lanes_for_slot(slot):
+		order.append(l)
+	for l in order:
+		if l != own and gs.lane_blueprints.has(l) and ok.call(l):
+			return l
+	return ""
 
 
 ## v0.6: once the Infested levels are open the endgame is the gear (the farm phase):

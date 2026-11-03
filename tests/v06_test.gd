@@ -27,6 +27,8 @@ func _ready() -> void:
 	_drops()
 	_content()
 	_rules_hook()
+	_rust_flats_v061()
+	_import_v06()
 	_import_v05()
 	DirAccess.remove_absolute(ProjectSettings.globalize_path("user://v06_test_save.json"))
 	print("%d passed, %d failed" % [passed, failed])
@@ -155,8 +157,48 @@ func _rules_hook() -> void:
 	check(Balance.CURVE == old_curve and EndgameDB.INFESTED_FROM == old_inf, "and puts them back")
 
 
+## v0.6.1: Rust Flats health grows x1.12 a level (was x1.13), armor still x1.28.
+func _rust_flats_v061() -> void:
+	var G := GameState
+	check(absf(G.growth("rust_flats", "health") - 1.12) < 1e-6 and absf(G.growth("rust_flats", "armor") - 1.28) < 1e-6, "v0.6.1: Rust Flats health x1.12, armor x1.28")
+	check(String(ProjectSettings.get_setting("application/config/custom_user_dir_name")) == "MalevolentMeatMaster_v061" and GameState.SAVE_PATH.contains("v061"), "v0.6.1 keeps its own save folder and file")
+
+
+func _p06() -> String:
+	return OS.get_user_data_dir().get_base_dir().path_join("MalevolentMeatMaster_v06").path_join("meatmaster_v06_save.json")
+
+
+## v0.6.1: the v0.6 save is the first one offered for import.
+func _import_v06() -> void:
+	var G := GameState
+	var p06 := _p06()
+	var backup := ""
+	if FileAccess.file_exists(p06):
+		backup = FileAccess.get_file_as_string(p06)
+	DirAccess.make_dir_recursive_absolute(p06.get_base_dir())
+	G.new_game()
+	G.cash = 54321
+	G.stats["runs"] = 7
+	G.save_path = p06
+	G.save_game()
+	G.save_path = "user://v06_test_save.json"
+	G.new_game()
+	check(str(G.older_save().get("label", "")) == "v0.6", "finds the v0.6 save first")
+	check(G.import_older() and G.cash == 54321 and int(G.stats["runs"]) == 7, "imports the v0.6 save")
+	if backup != "":
+		var f := FileAccess.open(p06, FileAccess.WRITE)
+		f.store_string(backup)
+	else:
+		DirAccess.remove_absolute(p06)
+
+
 func _import_v05() -> void:
 	var G := GameState
+	# v0.6.1: a real v0.6 save would be offered first; set it aside for this check
+	var p06 := _p06()
+	var hidden06 := p06 + ".v061test"
+	if FileAccess.file_exists(p06):
+		DirAccess.rename_absolute(p06, hidden06)
 	var p05: String = OS.get_user_data_dir().get_base_dir().path_join("MalevolentMeatMaster_v05").path_join("meatmaster_v05_save.json")
 	var backup := ""
 	if FileAccess.file_exists(p05):
@@ -172,9 +214,11 @@ func _import_v05() -> void:
 	var o := G.older_save()
 	check(str(o.get("label", "")) == "v0.5", "finds the v0.5 save first")
 	check(G.import_older() and G.cash == 65432 and int(G.stats["runs"]) == 9, "imports the v0.5 save")
-	check(FileAccess.file_exists("user://v06_test_save.json"), "imported game saved in v0.6's own folder")
+	check(FileAccess.file_exists("user://v06_test_save.json"), "imported game saved in this build's own folder")
 	if backup != "":
 		var f := FileAccess.open(p05, FileAccess.WRITE)
 		f.store_string(backup)
 	else:
 		DirAccess.remove_absolute(p05)
+	if FileAccess.file_exists(hidden06):
+		DirAccess.rename_absolute(hidden06, p06)
