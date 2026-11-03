@@ -1,6 +1,6 @@
 class_name SettingsPanel
 extends PanelContainer
-## Volume, fullscreen, screen shake, damage numbers and fire effects. The layout lives in
+## Volume, fullscreen, screen shake, damage numbers, fire effects and the FPS counter. The layout lives in
 ## scenes/ui/settings_panel.tscn; this script only wires the controls to the
 ## Settings autoload, which saves them to user://settings.cfg.
 
@@ -13,6 +13,7 @@ signal closed
 @onready var numbers_check: CheckButton = %NumbersCheck
 @onready var back_button: Button = %BackButton
 var fire_option: OptionButton
+var fps_check: CheckButton
 
 const FIRE_CHOICES := ["CLASSIC", "LIVE LOW", "LIVE HIGH"]
 
@@ -30,6 +31,7 @@ func _ready() -> void:
 	shake_check.toggled.connect(func(on: bool): Settings.set_value("screen_shake", on))
 	numbers_check.toggled.connect(func(on: bool): Settings.set_value("damage_numbers", on))
 	_add_fire_row()
+	_add_fps_row()
 	back_button.pressed.connect(close)
 	UITheme.wire_buttons(self)
 
@@ -54,6 +56,19 @@ func _add_fire_row() -> void:
 	box.move_child(row, numbers_check.get_index() + 1)
 
 
+## v0.6: FPS counter on/off (a CheckButton styled like the others).
+func _add_fps_row() -> void:
+	fps_check = CheckButton.new()
+	fps_check.custom_minimum_size = Vector2(0, 44)
+	fps_check.text = "SHOW FPS"
+	fps_check.tooltip_text = "Frames per second and frame time in the top-right corner."
+	fps_check.button_pressed = Settings.show_fps
+	fps_check.toggled.connect(func(on: bool): Settings.set_value("show_fps", on))
+	var box := numbers_check.get_parent()
+	box.add_child(fps_check)
+	box.move_child(fps_check, numbers_check.get_index() + 2)
+
+
 func open() -> void:
 	_sync()
 	visible = true
@@ -75,6 +90,8 @@ func _sync() -> void:
 	numbers_check.set_pressed_no_signal(Settings.damage_numbers)
 	if fire_option:
 		fire_option.select(Settings.fire_quality)
+	if fps_check:
+		fps_check.set_pressed_no_signal(Settings.show_fps)
 
 
 func _unhandled_input(event: InputEvent) -> void:

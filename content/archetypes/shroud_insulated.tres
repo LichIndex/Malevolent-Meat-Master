@@ -10,11 +10,12 @@ slot = "shroud"
 display_name = "Insulated"
 feeds = PackedStringArray("Furnace")
 plays_like = "Holds heat"
-benefit = "Heat cap x1.5"
-drawback = "Cooling x0.7, and it starts 1.5 s after you stop"
+benefit = "Heat cap x1.6"
+drawback = "Cooling x0.9, and it starts 1 s after you stop"
 tier_names = PackedStringArray("Oven Mitt Wrap", "Asbestos Sleeve", "Kiln Jacket", "Furnace Lining")
 art = "part_shroud_cryo"
-primary_mult = 1.5
+primary_mult = 1.6
+
+cool_delay = 1.0
 stat_3 = "cool_pct"
-amount_3 = -0.3
-cool_delay = 1.5
+amount_3 = -0.1

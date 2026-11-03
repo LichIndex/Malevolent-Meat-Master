@@ -34,7 +34,7 @@ func explode(pos: Vector2, radius: float, key: int, stacks: int, color: Color) -
 ## Copy part of a dying mutant's stacks to its nearest neighbours. Copied
 ## stacks keep the burn time they had left on the dying mutant.
 func spread(from: Enemy, counts: Dictionary, share: float, targets: int, reach: float) -> void:
-	var near := _nearest(from.position, targets, reach, [from])
+	var near := _nearest(from.position, targets, reach, {from: true})
 	if near.is_empty():
 		return
 	var from_now: float = from.local_clock(run.clock)
@@ -52,26 +52,37 @@ func spread(from: Enemy, counts: Dictionary, share: float, targets: int, reach: 
 
 func chain(hits: Array, key: int, units: int, links: int) -> void:
 	var prof: Dictionary = run.lo["tanks"][key]
-	var extra := []
+	var taken := {}                  # v0.6: a set, not an array, so big crowds stay fast
 	for e in hits:
-		for n in _nearest(e.position, links, 120.0, hits + extra):
+		taken[e] = true
+	for e in hits:
+		for n in _nearest(e.position, links, 120.0, taken):
 			n.add_stacks(key, prof["dmg"], units, n.local_clock(run.clock) + prof["burn"])
-			extra.append(n)
+			taken[n] = true
 			bursts.append({"pos": n.position + n.hit_offset, "radius": 14.0, "t": 0.0, "color": prof["color"], "from": e.position + e.hit_offset})
 
 
-func _nearest(pos: Vector2, count: int, reach: float, exclude: Array) -> Array:
-	var cands := []
+## The `count` closest live mutants within `reach`, skipping the ones in `exclude` (a set).
+func _nearest(pos: Vector2, count: int, reach: float, exclude: Dictionary) -> Array:
+	var best := []                   # [distance², enemy], closest first, at most `count`
+	var r2 := reach * reach
 	for e in run.enemies:
 		if e.dead or exclude.has(e):
 			continue
-		var d := e.position.distance_to(pos)
-		if d <= reach:
-			cands.append([d, e])
-	cands.sort_custom(func(a, b): return a[0] < b[0])
+		var d := e.position.distance_squared_to(pos)
+		if d > r2:
+			continue
+		if best.size() == count and d >= float(best[-1][0]):
+			continue
+		var i := best.size()
+		while i > 0 and float(best[i - 1][0]) > d:
+			i -= 1
+		best.insert(i, [d, e])
+		if best.size() > count:
+			best.pop_back()
 	var out := []
-	for i in mini(count, cands.size()):
-		out.append(cands[i][1])
+	for b in best:
+		out.append(b[1])
 	return out
 
 

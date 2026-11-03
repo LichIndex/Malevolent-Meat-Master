@@ -109,7 +109,7 @@ func _ready() -> void:
 			nap = prof
 	check(lo3["set_counts"].get("glacier", 0) == 4, "4 glacier pieces equipped")
 	check(not nap.is_empty() and nap["name"] == "Frost Napalm" and is_equal_approx(nap["heat"], 0.0), "4-piece transforms napalm into Frost Napalm (no heat)")
-	check(not nap.is_empty() and nap["behaviors"].has("shatter"), "Frost Napalm carries shatter")
+	check(not nap.is_empty() and nap["behaviors"].has("chill"), "Frost Napalm carries its chill (v0.6: no more shatter)")
 
 	# ------------------------------------------------------------------ market
 	var t := G.now()

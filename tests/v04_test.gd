@@ -319,7 +319,7 @@ func _loadouts() -> void:
 func _endgame() -> void:
 	_fresh()
 	check(G.salvage_tiers(26) == Vector2i(4, 4), "Infested salvage is T4 only")
-	check(is_equal_approx(G.gear_taper(10.0), 1.0) and is_equal_approx(G.gear_taper(18.0), 1.0) and G.gear_taper(28.0) < 0.1, "gear drops taper off past threat 18 (x%.3f at 28)" % G.gear_taper(28.0))
+	check(is_equal_approx(G.gear_taper(6.0), 1.0) and G.gear_taper(16.0) < 0.3 and G.gear_taper(28.0) < 0.1, "gear drops taper off from threat 6 (v0.6; x%.3f at 28)" % G.gear_taper(28.0))
 	var tiers_ok := true
 	for k in 30:
 		var s: Dictionary = G.random_salvage(27.0)

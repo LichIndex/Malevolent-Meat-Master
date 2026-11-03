@@ -1,6 +1,9 @@
 class_name Balance
 extends RefCounted
 ## Every tunable number in one place.
+## v0.6: the numbers the balance pass tunes are static vars (not consts), so the
+## balance lab and the career bot can try new values in memory with
+## Balance.apply_rules({"NAME": value}). The game itself never changes them.
 ## LOCKED values come from the original design doc. The rest implement the
 ## Lateral Progression Spec (v0.2); values marked "Proposed" in the spec are
 ## first-pass guesses meant to be tuned.
@@ -49,17 +52,17 @@ const EXTRACTION_TIME := 30.0
 const THREAT_INTERVAL := 30.0
 const SPEED_GROWTH_PER_THREAT := 0.02
 const SPEED_GROWTH_CAP := 1.6
-const SPAWN_INTERVAL_START := 1.7
-const SPAWN_INTERVAL_DECAY := 0.90
-const SPAWN_INTERVAL_MIN := 0.22
-const PACK_CHANCE_PER_THREAT := 0.05
-const PACK_CHANCE_MAX := 0.55
+static var SPAWN_INTERVAL_START := 1.7
+static var SPAWN_INTERVAL_DECAY := 0.83
+static var SPAWN_INTERVAL_MIN := 0.22
+static var PACK_CHANCE_PER_THREAT := 0.05
+static var PACK_CHANCE_MAX := 0.55
 const MAX_ENEMIES := 240
 const ROSTER_LEAN_THREAT_SHIFT := 2     # a destination's favoured mutants show up 2 levels early
 
 # ======================================================================= meat
 const MEAT_DROP_CHANCE := 0.45
-const MEAT_VALUE_PER_THREAT := 0.45
+static var MEAT_VALUE_PER_THREAT := 0.45
 const RAW_DECAY_PER_HOUR := 0.10
 const RAW_FLOOR := 0.2
 const FREEZER_DECAY_MULT := 0.5         # each freezer level halves spoilage
@@ -93,7 +96,7 @@ const REP_LEVELS := [20.0, 60.0, 150.0, 400.0]
 const REP_PER_GOOD_CUT := 2.0           # x (fit - 1.0), only when fit > 1
 
 # ======================================================================= materials / storage
-const MAT_DROP_CHANCE := 0.30
+static var MAT_DROP_CHANCE := 0.30
 const MAT_DEATH_LOSS_BASE := 0.10
 const MAT_DEATH_LOSS_PER_THREAT := 0.05
 const MAT_DEATH_LOSS_MAX := 0.75
@@ -105,24 +108,24 @@ const VAT_PER_LEVEL_PER_HOUR := 6.0
 const INGREDIENT_DROP_CHANCE := 0.12
 
 # ======================================================================= loot / elites / sets
-const SALVAGE_DROP_CHANCE := 0.010
-const SALVAGE_CHANCE_PER_THREAT := 0.001
-const SALVAGE_CHANCE_MAX := 0.03
-const SALVAGE_QUALITY_PER_THREAT := 0.35
+static var SALVAGE_DROP_CHANCE := 0.010
+static var SALVAGE_CHANCE_PER_THREAT := 0.001
+static var SALVAGE_CHANCE_MAX := 0.03
+static var SALVAGE_QUALITY_PER_THREAT := 0.2
 ## v0.4: gear drops (salvage crates, set pieces, keystones, elite Mutagen) taper off
 ## past this threat, x GEAR_TAPER_PER_LEVEL per level, because kills per minute
 ## explode at the top end. Materials, meat and ingredients are not tapered.
-const GEAR_TAPER_FROM := 18.0
-const GEAR_TAPER_PER_LEVEL := 0.75
-const SET_CRATE_CHANCE := 0.05
+static var GEAR_TAPER_FROM := 6.0
+static var GEAR_TAPER_PER_LEVEL := 0.88
+static var SET_CRATE_CHANCE := 0.05
 const SCRAP_MAT_REFUND := 0.5           # scrapping a part returns half its crafting materials (x quality)...
 const SCRAP_METAL_BASE := 1             # ...plus Scrap Metal: 1 + 2 per tier. Never Energy Sprinkles.
 const SCRAP_METAL_PER_TIER := 2
-const ELITE_CHANCE_BASE := 0.01
-const ELITE_CHANCE_PER_THREAT := 0.002
+static var ELITE_CHANCE_BASE := 0.01
+static var ELITE_CHANCE_PER_THREAT := 0.002
 const ELITE_CHANCE_PER_HEAT := 0.01
-const ELITE_POOL_MULT := 3.0
-const MUTANT_POOL_MULT := 0.4             # every mutant pool (v0.3: offsets the nozzle and behavior nerfs so a starter rig reaches threat 5-6 again)
+static var ELITE_POOL_MULT := 3.0
+static var MUTANT_POOL_MULT := 0.4             # every mutant pool (v0.3: offsets the nozzle and behavior nerfs so a starter rig reaches threat 5-6 again)
 const ELITE_SET_CHANCE := 0.4
 const BEHAVIOR_CHANCE := 0.3            # chance a part rolls a behavior (each behavior's min_quality gates it; built-ins need Mutated+)
 const RARE_SET_CHANCE := 0.05           # a set-piece drop comes from a rare set
@@ -155,3 +158,101 @@ const ARENA_BOTTOM := 700.0
 const AIM_MIN_DEG := -70.0
 const AIM_MAX_DEG := 60.0
 const KEYBOARD_AIM_SPEED := 110.0
+
+
+# ======================================================================= v0.6 progression
+## Highest gear tier you can craft or find, by threat: T2 from TIER_UNLOCK[2], and so on.
+## Crafting goes by your best threat anywhere; salvage by the threat of the run.
+static var TIER_UNLOCK := [0, 0, 6, 12, 16]
+## Every destination's per-level growth gets this added (one global difficulty slope).
+static var GROWTH_BONUS := 0.0
+## The difficulty curve: every mutant pool is multiplied, level by level, by the
+## factor of the segment that level falls in: [[up to threat, factor per level], ...].
+## Factors above 1 make that stretch of levels climb faster than the destination's
+## growth alone, below 1 slower. [] = no curve (v0.5).
+static var CURVE := [[11, 1.19], [99, 1.1]]
+## Lab hook: per-destination growth overrides {"glow_crater": {"health": 1.15}}; the shipped values live in world_db.gd.
+static var DEST_GROWTH := {}
+## Energy Sprinkle price multipliers: crafting parts, stills (levels, tanks,
+## attachments, new stills, plot expansions) and Smokehouse upgrades.
+## Best quality salvage and set pieces can drop at before the Infested levels (4 = Malevolent, i.e. no cap).
+static var PRE_INFESTED_MAX_QUALITY := 3
+## Extra quality levels per Infested level for salvage and set pieces (on top of the mutators' own bonus).
+static var INFESTED_QUALITY_PER_LEVEL := 2.0
+## Boiler Room 4-piece (Pressure Cooker): the window's length, its flow bonus and how often it can open.
+static var COOKER_TIME := 3.0
+static var COOKER_FLOW := 0.5
+static var COOKER_CD := 45.0
+## Share of the heat the window vents when it ends (1.0 = the gun goes cold).
+static var COOKER_VENT := 1.0
+static var GEAR_COST_MULT := 1.0
+static var STILL_COST_MULT := 1.0
+static var UPGRADE_COST_MULT := 1.0
+## Energy Sprinkle price of a quality upgrade at the Workbench, times this.
+static var QUALITY_UPGRADE_MULT := 1.0
+## v0.6: the last step, Mutated to Malevolent, on its own (the farm's price).
+static var MAL_UPGRADE_MULT := 0.4
+
+
+static func curve_mult(threat: float) -> float:
+	var m := 1.0
+	var prev := 0.0
+	for seg in CURVE:
+		var top := float(seg[0])
+		if threat <= prev:
+			break
+		m *= pow(float(seg[1]), minf(threat, top) - prev)
+		prev = top
+	return m
+
+
+## Player-facing lines for the map panel, e.g. "THREAT 0-11: MUTANTS TOUGHEN 21% FASTER PER LEVEL".
+static func curve_notes() -> Array:
+	var out := []
+	var prev := 0.0
+	for seg in CURVE:
+		var top := float(seg[0])
+		var f := float(seg[1])
+		var span := "THREAT %d-%d" % [int(prev), int(top)] if top < 90.0 else "PAST THREAT %d" % int(prev)
+		if f > 1.001:
+			out.append("%s: MUTANTS TOUGHEN %d%% FASTER PER LEVEL" % [span, int(round((f - 1.0) * 100.0))])
+		elif f < 0.999:
+			out.append("%s: MUTANTS TOUGHEN %d%% SLOWER PER LEVEL" % [span, int(round((1.0 - f) * 100.0))])
+		prev = top
+	return out
+
+
+static func tier_for_threat(threat: float) -> int:
+	var t := 1
+	for i in range(2, 5):
+		if threat >= float(TIER_UNLOCK[i]):
+			t = i
+	return t
+
+
+## Cash part of a cost times m (materials unchanged).
+static func scale_cash(cost: Dictionary, m: float) -> Dictionary:
+	if is_equal_approx(m, 1.0) or not cost.has("cash"):
+		return cost
+	var out := cost.duplicate()
+	out["cash"] = int(round(float(cost["cash"]) * m))
+	return out
+
+
+## The lab's override hook: {"GROWTH_BONUS": 0.03, "TIER_UNLOCK": [0, 0, 5, 11, 17], "EndgameDB.INFESTED_FROM": 21}.
+static func apply_rules(rules: Dictionary) -> void:
+	var bal: GDScript = load("res://scripts/data/balance.gd")
+	var eg: GDScript = load("res://scripts/data/endgame_db.gd")
+	for k in rules:
+		var key := String(k)
+		var target: GDScript = bal
+		if key.begins_with("EndgameDB."):
+			target = eg
+			key = key.trim_prefix("EndgameDB.")
+		elif key.begins_with("Balance."):
+			key = key.trim_prefix("Balance.")
+		var v = rules[k]
+		var cur = target.get(key)
+		if cur is int and v is float:
+			v = int(v)
+		target.set(key, v)

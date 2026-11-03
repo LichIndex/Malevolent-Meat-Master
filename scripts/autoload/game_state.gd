@@ -8,10 +8,12 @@ signal changed                       # structural change: rebuild UI
 signal ticked                        # idle tick: refresh numbers/timers
 signal notify(text: String, color: Color)
 
-const SAVE_PATH := "user://meatmaster_v05_save.json"
+const SAVE_PATH := "user://meatmaster_v06_save.json"
 const SAVE_VERSION := 3            # 3 = v0.4 (loadouts, lanes, Library); 2 = v0.3, still loads
 
 var save_path: String = SAVE_PATH
+## v0.6: the career bot turns this off; every change otherwise writes the save file.
+var autosave := true
 var time_offset := 0.0               # tests fast-forward time with this
 
 # ---- currencies
@@ -189,6 +191,8 @@ func _reset_state() -> void:
 
 
 func save_game() -> void:
+	if not autosave:
+		return
 	var data := {
 		"version": SAVE_VERSION, "cash": cash, "mats": mats, "shards": shards, "ingredients": ingredients,
 		"stash": stash, "equipped": equipped, "tanks": tanks, "armor_id": armor_id, "owned_armors": owned_armors,
@@ -224,6 +228,7 @@ func load_game() -> bool:
 ## Saves from earlier versions, newest first: label, user folder, file, save version.
 ## Each version keeps its own user folder, so playing one never touches another.
 const OLD_SAVES := [
+	["v0.5", "MalevolentMeatMaster_v05", "meatmaster_v05_save.json", 3],
 	["v0.4", "MalevolentMeatMaster_v04", "meatmaster_v04_save.json", 3],
 	["v0.3", "MalevolentMeatMaster_v03", "meatmaster_v03_save.json", 2],
 ]
@@ -737,20 +742,32 @@ func _weighted_pick(weights: Dictionary) -> String:
 	return weights.keys()[-1]
 
 
-func roll_part(base: String, bonus_level: float = 0.0) -> Dictionary:
-	var q := roll_quality(float(upgrades["workbench"]) + bonus_level)
+func roll_part(base: String, bonus_level: float = 0.0, max_quality := 4) -> Dictionary:
+	var q := mini(roll_quality(float(upgrades["workbench"]) + bonus_level), max_quality)
 	return make_item(base, q, roll_affixes(q), roll_behavior(q))
 
 
+## v0.6: extra salvage quality levels deep in the Infested levels.
+func infested_quality(threat: float) -> float:
+	return maxf(0.0, threat - float(EndgameDB.INFESTED_FROM)) * Balance.INFESTED_QUALITY_PER_LEVEL
+
+
+## v0.6: the best quality salvage can roll at a threat. Malevolent drops only
+## come from Infested runs; before that salvage tops out at PRE_INFESTED_MAX_QUALITY.
+func salvage_max_quality(threat: float) -> int:
+	return 4 if threat > EndgameDB.INFESTED_FROM else Balance.PRE_INFESTED_MAX_QUALITY
+
+
 ## Tier range salvage can roll at a threat: early on anything up to the cap,
-## from threat 6 the top two tiers, and in Infested runs (past 25) T4 only.
+## once T3 unlocks the top two tiers, and in Infested runs T4 only
+## (unlock threats: Balance.TIER_UNLOCK).
 func salvage_tiers(threat: float) -> Vector2i:
-	var max_tier := clampi(int(threat / 3.0) + 1, 1, 4)
+	var max_tier := Balance.tier_for_threat(threat)
 	if threat > EndgameDB.INFESTED_FROM:
 		return Vector2i(4, 4)
-	if threat >= 6.0:
+	if max_tier >= 3:
 		return Vector2i(maxi(1, max_tier - 1), max_tier)
-	return Vector2i(0 if threat < 3.0 else 1, max_tier)
+	return Vector2i(0 if max_tier < 2 else 1, max_tier)
 
 
 func random_salvage(threat: float, quality_bonus := 0.0, dest := "") -> Dictionary:
@@ -766,7 +783,7 @@ func random_salvage(threat: float, quality_bonus := 0.0, dest := "") -> Dictiona
 	var base := _weighted_pick(w)
 	if base == "":
 		base = "line_hose"
-	var it := roll_part(base, threat * Balance.SALVAGE_QUALITY_PER_THREAT + quality_bonus)
+	var it := roll_part(base, threat * Balance.SALVAGE_QUALITY_PER_THREAT + quality_bonus + infested_quality(threat), salvage_max_quality(threat))
 	it["found"] = true
 	return it
 
@@ -788,7 +805,8 @@ func random_set_piece(dest: String, threat: float, quality_bonus := 0.0) -> Dict
 	var set_id: String = choices[rng.randi_range(0, choices.size() - 1)]
 	var pieces: Array = SetDB.SETS[set_id]["pieces"]
 	var base: String = pieces[rng.randi_range(0, pieces.size() - 1)]
-	var q := roll_quality(float(upgrades["workbench"]) + threat * Balance.SALVAGE_QUALITY_PER_THREAT + 2.0 + quality_bonus)
+	var q := mini(roll_quality(float(upgrades["workbench"]) + threat * Balance.SALVAGE_QUALITY_PER_THREAT + 2.0 + quality_bonus + infested_quality(threat)),
+		salvage_max_quality(threat))
 	var it := make_item(base, q, roll_affixes(q), roll_behavior(q, 0.1), true)
 	_shape_set_piece(it, salvage_tiers(threat).y)
 	return it
@@ -804,7 +822,7 @@ func _shape_set_piece(it: Dictionary, tier: int) -> void:
 
 
 func craft_cost(base: String) -> Dictionary:
-	var c := {"cash": int(ItemDB.part_def(base).get("cost", 0))}
+	var c := {"cash": int(round(float(ItemDB.part_def(base).get("cost", 0)) * Balance.GEAR_COST_MULT))}
 	c.merge(ItemDB.material_cost(base))
 	return c
 
@@ -908,7 +926,8 @@ func reroll(uid: int) -> bool:
 
 func upgrade_quality_cost(it: Dictionary) -> Dictionary:
 	var q := int(it["quality"]) + 1
-	var c := {"cash": int(ItemDB.part_def(it["base"]).get("cost", 0)) * q + 50 * q}
+	var mult := Balance.QUALITY_UPGRADE_MULT * (Balance.MAL_UPGRADE_MULT if q >= 4 else 1.0)
+	var c := {"cash": int(round((float(ItemDB.part_def(it["base"]).get("cost", 0)) * q + 50 * q) * mult))}
 	var mc := ItemDB.material_cost(it["base"])
 	for k in mc:
 		c[k] = int(mc[k]) * (q + 1) + 2 * q
@@ -1017,7 +1036,7 @@ func _starter_lanes() -> Array:
 
 ## The highest tier you can craft: it follows your best threat like salvage does.
 func max_craft_tier() -> int:
-	return clampi(int(int(stats.get("best_threat", 0)) / 3.0) + 1, 1, 4)
+	return Balance.tier_for_threat(float(stats.get("best_threat", 0)))
 
 
 func can_craft_lane(lane: String, tier: int) -> bool:
@@ -1745,7 +1764,7 @@ func built_fuels() -> Array:
 func expansion_cost() -> Dictionary:
 	if expansions >= WorldDB.EXPANSIONS.size():
 		return {}
-	return WorldDB.EXPANSIONS[expansions]["cost"]
+	return Balance.scale_cash(WorldDB.EXPANSIONS[expansions]["cost"], Balance.STILL_COST_MULT)
 
 
 func expand() -> bool:
@@ -1761,7 +1780,7 @@ func expand() -> bool:
 
 
 func build_still_cost(fuel: String) -> Dictionary:
-	return WorldDB.cost_at(FuelDB.FUELS[fuel]["build_cost"], 0)
+	return Balance.scale_cash(WorldDB.cost_at(FuelDB.FUELS[fuel]["build_cost"], 0), Balance.STILL_COST_MULT)
 
 
 func build_still(plot_i: int, fuel: String) -> bool:
@@ -1781,7 +1800,7 @@ func build_still(plot_i: int, fuel: String) -> bool:
 
 
 func still_upgrade_cost(plot_i: int) -> Dictionary:
-	return WorldDB.cost_at(FuelDB.STILL_LEVEL_COST, int(plots[plot_i]["level"]) - 1)
+	return Balance.scale_cash(WorldDB.cost_at(FuelDB.STILL_LEVEL_COST, int(plots[plot_i]["level"]) - 1), Balance.STILL_COST_MULT)
 
 
 func upgrade_still(plot_i: int) -> bool:
@@ -1794,7 +1813,7 @@ func upgrade_still(plot_i: int) -> bool:
 
 
 func tank_upgrade_cost(plot_i: int) -> Dictionary:
-	return WorldDB.cost_at(FuelDB.TANK_LEVEL_COST, int(plots[plot_i]["tank_level"]))
+	return Balance.scale_cash(WorldDB.cost_at(FuelDB.TANK_LEVEL_COST, int(plots[plot_i]["tank_level"])), Balance.STILL_COST_MULT)
 
 
 func upgrade_tank(plot_i: int) -> bool:
@@ -1811,7 +1830,7 @@ func subslot_open(plot_i: int, sub: int) -> bool:
 
 
 func attachment_cost(att_id: String, level: int) -> Dictionary:
-	return WorldDB.cost_at(FuelDB.ATTACHMENTS[att_id]["cost"], level)
+	return Balance.scale_cash(WorldDB.cost_at(FuelDB.ATTACHMENTS[att_id]["cost"], level), Balance.STILL_COST_MULT)
 
 
 func set_attachment(plot_i: int, sub: int, att_id: String) -> bool:
@@ -1840,7 +1859,7 @@ func upgrade_attachment(plot_i: int, sub: int) -> bool:
 
 
 func upgrade_cost(id: String) -> Dictionary:
-	return WorldDB.cost_at(WorldDB.UPGRADES[id]["cost"], int(upgrades[id]))
+	return Balance.scale_cash(WorldDB.cost_at(WorldDB.UPGRADES[id]["cost"], int(upgrades[id])), Balance.UPGRADE_COST_MULT)
 
 
 func upgrade_maxed(id: String) -> bool:
@@ -2094,7 +2113,10 @@ func set_dial(dest: String, v: int) -> void:
 
 
 func growth(dest: String, pool: String) -> float:
-	return float(WorldDB.DESTINATIONS[dest]["growth"][pool]) + Balance.HEAT_DIAL_GROWTH * dial(dest)
+	var g := float(WorldDB.DESTINATIONS[dest]["growth"][pool])
+	if Balance.DEST_GROWTH.has(dest) and Balance.DEST_GROWTH[dest].has(pool):
+		g = float(Balance.DEST_GROWTH[dest][pool])
+	return g + Balance.GROWTH_BONUS + Balance.HEAT_DIAL_GROWTH * dial(dest)
 
 
 func park(dest: String) -> void:
@@ -2288,12 +2310,17 @@ func current_dest_data() -> Dictionary:
 	return WorldDB.DESTINATIONS[destination]
 
 
+## v0.6 fix: the easiest one first. Fuels load in file order, so Sewer Delta used to offer
+## Fryer Oil (threat 12) before Swamp Napalm (threat 4) and held Napalm back until you
+## had extracted from threat 12 there.
 func blueprint_for_dest(dest: String) -> Dictionary:
+	var best := {}
 	for fid in FuelDB.FUELS:
 		var bp: Dictionary = FuelDB.FUELS[fid]["blueprint"]
 		if bp.get("dest", "") == dest and not still_blueprints.has(fid):
-			return {"fuel": fid, "threat": int(bp["threat"])}
-	return {}
+			if best.is_empty() or int(bp["threat"]) < int(best["threat"]):
+				best = {"fuel": fid, "threat": int(bp["threat"])}
+	return best
 
 
 ## result: extracted, threat, time, kills, dest, raw {cut: [qty, value]}, mats {}, ingredients {},

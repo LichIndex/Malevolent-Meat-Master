@@ -6,19 +6,19 @@
 
 [sub_resource type="Resource" id="Resource_w3gvl"]
 script = ExtResource("1_5i0bg")
-text = "+15% range"
-stat_1 = "range_pct"
-amount_1 = 0.15
+text = "+10% burn duration"
+stat_1 = "burn_pct"
+amount_1 = 0.1
 
 [sub_resource type="Resource" id="Resource_bwofq"]
 script = ExtResource("1_5i0bg")
-text = "Mutants beyond 300 px take +20% stack damage"
-far_bonus = 0.2
+text = "Mutants beyond 300 px take +5% stack damage"
+far_bonus = 0.05
 
 [sub_resource type="Resource" id="Resource_jjg00"]
 script = ExtResource("1_5i0bg")
-text = "DEADEYE: the first unit to hit an elite each second applies 5 stacks"
-deadeye = 5
+text = "DEADEYE: the first unit to hit an elite each second applies 2 stacks"
+deadeye = 2.0
 
 [sub_resource type="Resource" id="Resource_7mdwq"]
 script = ExtResource("2_2a58x")

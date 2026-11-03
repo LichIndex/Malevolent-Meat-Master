@@ -12,8 +12,8 @@ amount_1 = 1.0
 
 [sub_resource type="Resource" id="Resource_ihcql"]
 script = ExtResource("1_vu7v3")
-text = "Inactive tanks regen 50% faster"
-inactive_regen = 0.5
+text = "Inactive tanks regen 200% faster"
+inactive_regen = 2.0
 
 [sub_resource type="Resource" id="Resource_jrhhw"]
 script = ExtResource("1_vu7v3")

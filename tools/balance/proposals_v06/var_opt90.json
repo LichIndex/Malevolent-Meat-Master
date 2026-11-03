@@ -1,0 +1,62 @@
+{
+ "grease_ideal": {
+  "build": "grease_bomber"
+ },
+ "grease_malr05": {
+  "build": "grease_bomber",
+  "roll": 0.5
+ },
+ "grease_opt62": {
+  "build": "grease_bomber",
+  "roll": 0.5,
+  "slot_quality": {
+   "pump": 3,
+   "igniter": 3
+  }
+ },
+ "grease_allmut": {
+  "build": "grease_bomber",
+  "roll": 0.5,
+  "quality": 3
+ },
+ "foundry_ideal": {
+  "build": "foundry_furnace"
+ },
+ "foundry_malr05": {
+  "build": "foundry_furnace",
+  "roll": 0.5
+ },
+ "foundry_opt62": {
+  "build": "foundry_furnace",
+  "roll": 0.5,
+  "slot_quality": {
+   "pump": 3,
+   "igniter": 3
+  }
+ },
+ "foundry_allmut": {
+  "build": "foundry_furnace",
+  "roll": 0.5,
+  "quality": 3
+ },
+ "frost_ideal": {
+  "build": "frost_miser"
+ },
+ "frost_malr05": {
+  "build": "frost_miser",
+  "roll": 0.5
+ },
+ "frost_opt62": {
+  "build": "frost_miser",
+  "roll": 0.5,
+  "slot_quality": {
+   "pump": 3,
+   "igniter": 3
+  }
+ },
+ "frost_allmut": {
+  "build": "frost_miser",
+  "roll": 0.5,
+  "quality": 3
+ }
+}

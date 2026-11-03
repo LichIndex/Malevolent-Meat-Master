@@ -337,7 +337,7 @@ func _process(delta: float) -> void:
 	if _cooker_t > 0.0:
 		_cooker_t -= delta
 		if _cooker_t <= 0.0:
-			heat = 0.0               # Pressure Cooker: the window ends with the gun cold
+			heat *= 1.0 - Balance.COOKER_VENT   # Pressure Cooker: the window ends with the gun vented (v0.5: cold)
 	if firing:
 		_store = maxf(0.0, _store - delta)
 	# regeneration: the active tank only while idle (Siphon: also while firing), inactive tanks always.
@@ -419,14 +419,14 @@ func _flow_mult() -> float:
 	if bm > 0 and crowd >= bm:
 		m *= 1.3
 	if cooker_open():
-		m *= 1.5
+		m *= 1.0 + Balance.COOKER_FLOW
 	return m
 
 
 func _check_cooker() -> void:
 	if mech("pressure_cooker") > 0.0 and _cooker_cd <= 0.0 and overheated():
-		_cooker_t = 3.0
-		_cooker_cd = 10.0
+		_cooker_t = Balance.COOKER_TIME
+		_cooker_cd = Balance.COOKER_CD
 
 
 ## Vent Cowl: letting go above the threshold dumps the heat as a burst around the pig.

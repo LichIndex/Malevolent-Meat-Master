@@ -147,6 +147,8 @@ func _dest_panel(dest: String) -> void:
 	_panel.stat("Health grows", "x%.2f / threat" % GameState.growth(dest, "health"), UITheme.HEALTH)
 	_panel.stat("Armor grows", "x%.2f / threat" % GameState.growth(dest, "armor"), UITheme.ARMOR)
 	_panel.stat("Shields grow", "x%.2f / threat" % GameState.growth(dest, "shield"), UITheme.SHIELD)
+	for line in Balance.curve_notes():          # v0.6: the difficulty curve on top of the growth above
+		_panel.note(line, UITheme.TEXT_DIM)
 	var roster: Dictionary = d["roster"]
 	if not roster.is_empty():
 		var names := []
@@ -169,7 +171,7 @@ func _dest_panel(dest: String) -> void:
 	if unlocked:
 		_targeted_loot(dest)
 	if int(GameState.stats.get("best_threat", 0)) >= 15:
-		_panel.note("PAST THREAT %d THE RUN TURNS INFESTED: SALVAGE IS T4 ONLY, EVERY LEVEL ADDS A MUTATOR, AND QUALITY AND MUTAGEN GO UP." % EndgameDB.INFESTED_FROM, UITheme.MUTAGEN)
+		_panel.note("PAST THREAT %d THE RUN TURNS INFESTED: SALVAGE IS T4 ONLY, MALEVOLENT PARTS DROP, EVERY LEVEL ADDS A MUTATOR, AND QUALITY AND MUTAGEN GO UP." % EndgameDB.INFESTED_FROM, UITheme.MUTAGEN)
 	# heat dial
 	var row := HBoxContainer.new()
 	_panel.add_child(row)

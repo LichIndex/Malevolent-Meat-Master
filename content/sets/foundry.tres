@@ -6,15 +6,15 @@
 
 [sub_resource type="Resource" id="Resource_lop3n"]
 script = ExtResource("1_xgock")
-text = "Thermite stacks +20% damage"
-stat_1 = "potency_pct"
-amount_1 = 0.2
+text = "Thermite burns 10% longer"
+stat_1 = "burn_pct"
+amount_1 = 0.1
 
 [sub_resource type="Resource" id="Resource_my62b"]
 script = ExtResource("1_xgock")
-text = "Thermite stacks +20% more damage"
+text = "Thermite stacks +10% damage"
 stat_1 = "potency_pct"
-amount_1 = 0.2
+amount_1 = 0.1
 
 [sub_resource type="Resource" id="Resource_e40pt"]
 script = ExtResource("1_xgock")

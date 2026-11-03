@@ -67,11 +67,11 @@ func _craft(kit: PanelKit) -> void:
 		tb.disabled = t > top
 		tb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		tb.custom_minimum_size = Vector2(0, 34)
-		tb.tooltip_text = "Tier %d" % t if t <= top else "Tier %d unlocks at best threat %d" % [t, (t - 1) * 3]
+		tb.tooltip_text = "Tier %d" % t if t <= top else "Tier %d unlocks at best threat %d" % [t, int(Balance.TIER_UNLOCK[t])]
 		tb.pressed.connect(_pick_tier.bind(t))
 		tiers.add_child(tb)
 	if top < 4:
-		kit.note("T%d UNLOCKS AT BEST THREAT %d." % [top + 1, top * 3])
+		kit.note("T%d UNLOCKS AT BEST THREAT %d." % [top + 1, int(Balance.TIER_UNLOCK[top + 1])])
 	# the lanes
 	for lane in ItemDB.lanes_for_slot(craft_slot):
 		var a: Dictionary = ItemDB.ARCHETYPES[lane]

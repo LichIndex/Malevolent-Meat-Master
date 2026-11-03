@@ -84,7 +84,7 @@ Example: *Firehose Nozzle*, a nozzle that reaches far and hits hard but runs hot
 6. **Mechanics:** a lane can switch on any [mechanic](#mechanics), e.g. Bloom's close-range bonus or Spool-Up's ramp.
 7. Chassis only: **Mounts Set** fixes the mount count (Saddle Tank: 1); a `mounts_flat` stat line adds mounts (Rack: +1). Fuel lines: **Hose Color** and **Hose Width**. Other slots: **Art** (any `part_<slot>_…` sprite).
 
-Players learn a lane's **blueprint** by scrapping a part of that lane (salvage drops all lanes). The Workbench crafts it at any tier up to the one their best threat allows (T2 at threat 3, T3 at 6, T4 at 9). Saves store parts as `<slot>_<lane>_t<tier>` (`nozzle_firehose_t3`), so don't rename a lane id once players have it.
+Players learn a lane's **blueprint** by scrapping a part of that lane (salvage drops all lanes). The Workbench crafts it at any tier up to the one their best threat allows (T2 at threat 6, T3 at 12, T4 at 16; `Balance.TIER_UNLOCK`). Saves store parts as `<slot>_<lane>_t<tier>` (`nozzle_firehose_t3`), so don't rename a lane id once players have it.
 
 ## Add a keystone (v0.4)
 
@@ -128,7 +128,7 @@ Fuel-only affixes and set bonuses pick the fuel from the **Fuel** dropdown, whic
 
 ## Add a mutator (v0.4)
 
-Mutators make the endgame harder and richer. Infested runs (past threat 25) add one per level; the weekly Gauntlet uses three.
+Mutators make the endgame harder and richer. Infested runs (past threat 21, `EndgameDB.INFESTED_FROM`) add one per level; the weekly Gauntlet uses three.
 
 1. Duplicate a file in `content/mutators/`. Set **Id**, **Display Name**, **Description** and **Weight**.
 2. **Mutants:** extra per-level growth for each pool (`armor_growth` 0.06 turns ×1.24 into ×1.30), **Count Mult**, **Health Mult**, **Elite Mult**, and **Shield Regen Delay** (shields refill after this many seconds unhurt).

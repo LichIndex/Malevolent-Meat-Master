@@ -1,0 +1,154 @@
+{
+ "meltdown@out": {
+  "build": "meltdown_sniper",
+  "dest": "outskirts"
+ },
+ "arc@out": {
+  "build": "arc_lancer",
+  "dest": "outskirts"
+ },
+ "cocktail@out": {
+  "build": "cocktail_juggler",
+  "dest": "outskirts"
+ },
+ "steeple@out": {
+  "build": "steeple_marksman",
+  "dest": "outskirts"
+ },
+ "foundry@out": {
+  "build": "foundry_furnace",
+  "dest": "outskirts"
+ },
+ "bandolier@out": {
+  "build": "bandolier_juggler",
+  "dest": "outskirts"
+ },
+ "fry@out": {
+  "build": "fry_cook",
+  "dest": "outskirts"
+ },
+ "frost@out": {
+  "build": "frost_miser",
+  "dest": "outskirts"
+ },
+ "slow@out": {
+  "build": "slow_cooker",
+  "dest": "outskirts"
+ },
+ "grease@rust": {
+  "build": "grease_bomber",
+  "dest": "rust_flats"
+ },
+ "grease@glow": {
+  "build": "grease_bomber",
+  "dest": "glow_crater"
+ },
+ "grease@sewer": {
+  "build": "grease_bomber",
+  "dest": "sewer_delta"
+ },
+ "hellmouth_base": {
+  "build": "hellmouth_furnace"
+ },
+ "hellmouth_ins16": {
+  "build": "hellmouth_furnace",
+  "overrides": {
+   "archetypes": {
+    "insulated": {
+     "primary_mult": 1.6,
+     "lines": [
+      {
+       "stat": "cool_pct",
+       "amount": -0.1,
+       "step": 0.0,
+       "benefit": false
+      }
+     ],
+     "mechanics": {
+      "cool_delay": 1.0
+     }
+    }
+   }
+  }
+ },
+ "foundry_base": {
+  "build": "foundry_furnace"
+ },
+ "foundry_ins16": {
+  "build": "foundry_furnace",
+  "overrides": {
+   "archetypes": {
+    "insulated": {
+     "primary_mult": 1.6,
+     "lines": [
+      {
+       "stat": "cool_pct",
+       "amount": -0.1,
+       "step": 0.0,
+       "benefit": false
+      }
+     ],
+     "mechanics": {
+      "cool_delay": 1.0
+     }
+    }
+   }
+  }
+ },
+ "boiler_base": {
+  "build": "boiler_furnace"
+ },
+ "boiler_ins16": {
+  "build": "boiler_furnace",
+  "overrides": {
+   "archetypes": {
+    "insulated": {
+     "primary_mult": 1.6,
+     "lines": [
+      {
+       "stat": "cool_pct",
+       "amount": -0.1,
+       "step": 0.0,
+       "benefit": false
+      }
+     ],
+     "mechanics": {
+      "cool_delay": 1.0
+     }
+    }
+   }
+  }
+ },
+ "grease_base": {
+  "build": "grease_bomber"
+ },
+ "grease_bloom22": {
+  "build": "grease_bomber",
+  "overrides": {
+   "archetypes": {
+    "bloom": {
+     "mechanics": {
+      "near_pct": 2.2,
+      "near_range": 280.0
+     }
+    }
+   }
+  }
+ },
+ "fry_base": {
+  "build": "fry_cook"
+ },
+ "fry_bloom22": {
+  "build": "fry_cook",
+  "overrides": {
+   "archetypes": {
+    "bloom": {
+     "mechanics": {
+      "near_pct": 2.2,
+      "near_range": 280.0
+     }
+    }
+   }
+  }
+ }
+}

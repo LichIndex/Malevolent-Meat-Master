@@ -11,15 +11,15 @@ age_speed = 0.25
 
 [sub_resource type="Resource" id="Resource_lasmn"]
 script = ExtResource("1_ohqqs")
-text = "Elites take +25% from Rad Syrup"
-elite_bonus = 0.25
+text = "Elites take +10% from Rad Syrup"
+elite_bonus = 0.1
 
 [sub_resource type="Resource" id="Resource_v1udl"]
 script = ExtResource("1_ohqqs")
-text = "CRITICAL MASS: a mutant carrying 20+ Rad stacks takes +50% from every burn"
+text = "CRITICAL MASS: a mutant carrying 120+ Rad stacks takes +50% from every burn"
 transform_name = "Hot Syrup"
 transform_color = Color(0.7137255, 1, 0.22745098, 1)
-critical_mass = 20
+critical_mass = 120
 
 [sub_resource type="Resource" id="Resource_tif6p"]
 script = ExtResource("2_v3cvp")

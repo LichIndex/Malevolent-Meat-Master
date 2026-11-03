@@ -13,7 +13,7 @@ extends Node
 
 const STRATEGIES := {
 	# "lanes": slot -> lanes it likes, best first (v0.4). A slot left out takes any lane it knows.
-	"lard_grease":      {"fuels": ["fuel_lard"], "set": "grease", "lanes": {"nozzle": ["bloom", "fan"], "line": ["gusher"], "igniter": ["flash", "smoulder"]}, "home": "outskirts", "mounts": 2},
+	"lard_grease":      {"fuels": ["fuel_lard", "fuel_hooch"], "set": "grease", "lanes": {"nozzle": ["bloom", "fan"], "line": ["gusher"], "igniter": ["flash", "smoulder"]}, "home": "outskirts", "mounts": 2},
 	"thermite_foundry": {"fuels": ["fuel_thermite", "fuel_lard"], "set": "foundry", "lanes": {"nozzle": ["lance", "fan"], "pump": ["booster"], "shroud": ["insulated", "heatsink"]}, "home": "rust_flats", "mounts": 2},
 	"ion_tesla":        {"fuels": ["fuel_ion", "fuel_lard"], "set": "tesla", "lanes": {"nozzle": ["lance", "fan"], "filter": ["catalyst", "distiller"], "igniter": ["stoker", "smoulder"]}, "home": "glow_crater", "mounts": 2},
 	"napalm_glacier":   {"fuels": ["fuel_napalm", "fuel_lard"], "set": "glacier", "lanes": {"nozzle": ["fan", "lance"], "igniter": ["smoulder"], "filter": ["mesh", "distiller"]}, "home": "sewer_delta", "mounts": 2},
@@ -25,6 +25,7 @@ const HUB_MINUTES := 4.0             # time spent in the hub between runs
 const BREAK_EVERY := 15              # runs per play session
 const BREAK_HOURS := 10.0            # offline between sessions
 const PUSH_CAP := 30.0               # highest threat the bot pushes to; runs past it only cost lab time
+const HOLD_AFTER_DEATH := 2          # v0.6: extractions at the safer target before pushing again
 
 var strat: Dictionary
 var strat_name := "min_maxer"
@@ -34,12 +35,19 @@ var run: RunController
 var bot: LabBot
 var out: FileAccess
 var push := {}                       # dest -> threat to push to before calling the truck
+var _hold := {}                      # dest -> extractions left before pushing again (v0.6)
 var _called := false
 var _hp_start := 10
 var rng := RandomNumberGenerator.new()
 var hours := 0.0
+var play_hours := 0.0                # v0.6: hours at the controls (runs + hub), without the offline breaks
 var _wall := 0
+var _run_ms := 0                     # v0.6: wall time split between fighting and the hub turn
+var _hub_ms := 0
+var _t_mark := 0
 var _spent := {}
+var _crafted := {}                   # v0.6: base -> workbench level it was last crafted at
+var _mounts_now := 1
 
 
 func _ready() -> void:
@@ -47,6 +55,9 @@ func _ready() -> void:
 	for a in OS.get_cmdline_user_args():
 		var kv := a.split("=", true, 1)
 		args[kv[0]] = kv[1] if kv.size() > 1 else ""
+	if args.has("rules"):                    # v0.6: try balance rules without editing files (Balance.apply_rules)
+		var rf := FileAccess.open(args["rules"], FileAccess.READ)
+		Balance.apply_rules(JSON.parse_string(rf.get_as_text()))
 	strat_name = args.get("strategy", "min_maxer")
 	strat = STRATEGIES[strat_name]
 	runs_total = int(args.get("runs", "120"))
@@ -55,10 +66,11 @@ func _ready() -> void:
 	RunController.sim = true
 	GameState.save_path = "user://career_%d.json" % OS.get_process_id()
 	GameState.new_game()
+	GameState.autosave = false              # v0.6: no save file writes (they were most of the hub turn)
 	GameState.rng.seed = sd * 7919 + 13
 	GameState.time_offset = 0.0
 	out = FileAccess.open(args.get("out", "user://career.csv"), FileAccess.WRITE)
-	out.store_line("strategy,seed,run,hours,dest,dial,end,threat,time,kills,cash,scrap,bits,chem,best_threat,best_here,flow,cone,range,power,fuels,sets,behaviors,quality_avg,tier_avg,stills,upgrades,stash,spent_gear,spent_stills,spent_upgrades,spent_kitchen,sales_cash,cats,shards,set_blueprints,still_blueprints,cat_cash,shoggoth_cash,cuts_sold,run_cuts,cooked_stock,sauced_stock,smoker_cap,counter,kitchen")
+	out.store_line("strategy,seed,run,hours,play_h,t4_slots,kit_slots,tier_min,tier_mean,q_mean,mal_slots,mut_slots,sal_n,sal_t4,sal_t4mut,sal_mal,low_slots,dest,dial,end,threat,time,kills,cash,scrap,bits,chem,best_threat,best_here,flow,cone,range,power,fuels,sets,behaviors,quality_avg,tier_avg,stills,upgrades,stash,spent_gear,spent_stills,spent_upgrades,spent_kitchen,sales_cash,cats,shards,set_blueprints,still_blueprints,cat_cash,shoggoth_cash,cuts_sold,run_cuts,cooked_stock,sauced_stock,smoker_cap,counter,kitchen")
 	_wall = Time.get_ticks_msec()
 	_hub_turn()
 	_start_run()
@@ -75,6 +87,7 @@ func _start_run() -> void:
 	run = load("res://scenes/run.tscn").instantiate()
 	add_child(run)
 	bot = LabBot.new(run)
+	_t_mark = Time.get_ticks_msec()
 	_called = false
 	_hp_start = 10
 	if not push.has(dest):
@@ -106,30 +119,41 @@ func _should_extract() -> bool:
 
 
 func _after_run() -> void:
+	_run_ms += Time.get_ticks_msec() - _t_mark
 	var r: Dictionary = GameState.last_run
 	var dest: String = r["dest"]
 	if r["extracted"]:
-		# an untouched pig pushes harder next time; capped at PUSH_CAP (the career is won by then)
+		# an untouched pig pushes harder next time; capped at PUSH_CAP (the career is won by then).
+		# v0.6: after a death the bot farms two runs at the safer target before pushing again
+		# (a death loses the run's salvage and meat, so dying every other run halves a career's pace)
 		var step := 2.0 if run.player.hp >= Balance.PLAYER_MAX_HP else 1.0
+		if int(_hold.get(dest, 0)) > 0:
+			_hold[dest] = int(_hold[dest]) - 1
+			step = 0.0
 		push[dest] = minf(PUSH_CAP, maxf(float(push[dest]), float(r["threat"])) + step)
 	else:
 		push[dest] = maxf(3.0, float(r["threat"]) - 2.0)
+		_hold[dest] = HOLD_AFTER_DEATH
 	run_i += 1
 	_pass_time(float(r["time"]) / 3600.0)       # the counter sells while you fight
+	play_hours += float(r["time"]) / 3600.0
 	_record(r)
 	var old := run
 	run = null
 	old.queue_free()
 	if run_i >= runs_total:
 		out.close()
-		print("career %s done: %d runs, %.1f game hours, best threat %d, wall %.0fs" % [strat_name, run_i, hours,
-			int(GameState.stats["best_threat"]), (Time.get_ticks_msec() - _wall) / 1000.0])
+		print("career %s done: %d runs, %.1f game hours (%.1f played), best threat %d, wall %.0fs (runs %.0fs, hub %.0fs)" % [strat_name, run_i, hours,
+			play_hours, int(GameState.stats["best_threat"]), (Time.get_ticks_msec() - _wall) / 1000.0, _run_ms / 1000.0, _hub_ms / 1000.0])
 		get_tree().quit()
 		return
 	_pass_time(HUB_MINUTES / 60.0)
+	play_hours += HUB_MINUTES / 60.0
 	if run_i % BREAK_EVERY == 0:
 		_pass_time(BREAK_HOURS)
+	var th := Time.get_ticks_msec()
 	_hub_turn()
+	_hub_ms += Time.get_ticks_msec() - th
 	_start_run.call_deferred()
 
 
@@ -164,7 +188,18 @@ func _record(r: Dictionary) -> void:
 	var up := 0
 	for k in GameState.upgrades:
 		up += int(GameState.upgrades[k])
-	var row := [strat_name, rng.seed, run_i, "%.2f" % hours, r["dest"], GameState.dial(r["dest"]),
+	var km := kit_metrics()
+	var sal: Array = r.get("salvage", [])          # v0.6: what the run found (lost again on a death)
+	var s_t4 := 0
+	var s_t4m := 0
+	var s_mal := 0
+	for it in sal:
+		var t4 := GameState.item_tier(it) >= 4
+		s_t4 += 1 if t4 else 0
+		s_t4m += 1 if t4 and int(it["quality"]) >= 3 else 0
+		s_mal += 1 if int(it["quality"]) >= 4 else 0
+	var row := [strat_name, rng.seed, run_i, "%.2f" % hours, "%.3f" % play_hours, km["t4"], km["slots"], km["tier_min"],
+		"%.2f" % km["tier_mean"], "%.2f" % km["q_mean"], km["mal"], km["mut"], sal.size(), s_t4, s_t4m, s_mal, km["low"], r["dest"], GameState.dial(r["dest"]),
 		"extracted" if r["extracted"] else "dead", "%.2f" % (float(r["time"]) / Balance.THREAT_INTERVAL), "%.0f" % float(r["time"]),
 		r["kills"], GameState.cash, int(GameState.mats["scrap"]), int(GameState.mats["bits"]), int(GameState.mats["chem"]),
 		GameState.stats["best_threat"], GameState.best_threat_at.get(r["dest"], 0), "%.1f" % float(lo["flow"]), int(lo["cone"]), int(lo["range"]),
@@ -178,6 +213,45 @@ func _record(r: Dictionary) -> void:
 		GameState.upgrades["counter"], GameState.upgrades["kitchen"]]
 	out.store_line(",".join(PackedStringArray(row.map(func(v): return str(v)))))
 	out.flush()
+
+
+## v0.6: the equipped kit by real tier (set pieces keep the tier they dropped at)
+## and quality: the seven gun slots plus every mounted tank's mod.
+func kit_metrics() -> Dictionary:
+	var gs := GameState
+	var items := []
+	var names := []
+	for slot in ItemDB.SLOTS:
+		items.append(gs.find_item(int(gs.equipped.get(slot, 0))))
+		names.append(slot)
+	for t in gs.tanks:
+		if String(t["fuel"]) != "":
+			items.append(gs.find_item(int(t["mod"])))
+			names.append("mod_" + String(t["fuel"]).trim_prefix("fuel_"))
+	var low := []
+	var t4 := 0
+	var tmin := 4
+	var tsum := 0.0
+	var qsum := 0.0
+	var mal := 0
+	var mut := 0
+	for it in items:
+		var tier := gs.item_tier(it) if not it.is_empty() else -1
+		var q := int(it.get("quality", 0)) if not it.is_empty() else 0
+		if tier >= 4:
+			t4 += 1
+		else:
+			low.append("%s:T%d" % [names[items.find(it)], tier])
+		tmin = mini(tmin, tier)
+		tsum += float(maxi(tier, 0))
+		qsum += float(q)
+		if q >= 4:
+			mal += 1
+		if q >= 3:
+			mut += 1
+	var n := maxi(1, items.size())
+	return {"t4": t4, "slots": items.size(), "tier_min": tmin, "tier_mean": tsum / n, "q_mean": qsum / n, "mal": mal, "mut": mut,
+		"low": "|".join(PackedStringArray(low))}
 
 
 # ======================================================================= power estimate
@@ -222,7 +296,7 @@ func _pool_mix(dest: String, threat: float) -> Dictionary:
 	var tot := {"shield": 0.0, "armor": 0.0, "health": 0.0}
 	for id in w:
 		for pool in tot:
-			tot[pool] += float(w[id]) * float(EnemyDB.TYPES[id][pool]) * pow(float(d["growth"][pool]) + Balance.HEAT_DIAL_GROWTH * GameState.dial(dest), threat)
+			tot[pool] += float(w[id]) * float(EnemyDB.TYPES[id][pool]) * pow(GameState.growth(dest, pool), threat)
 	var s: float = tot["shield"] + tot["armor"] + tot["health"]
 	for pool in tot:
 		tot[pool] = tot[pool] / maxf(s, 0.001)
@@ -255,9 +329,96 @@ func _pay_tag(kind: String, cost: Dictionary) -> void:
 
 
 ## Every affordable thing worth buying, cheapest per unit of priority first.
+## v0.6: crafting is only considered when the crafted part (at the Workbench's
+## most likely quality, tier nudge included) would actually be put on; v0.5's bot
+## crafted, scrapped and re-crafted T4 parts in a loop.
+const POWER_WEIGHT := 30.0
+var _p0 := 0.0
+var _pdest := ""
+var _pthreat := 5.0
+
+
+func _kit_power() -> float:
+	return power(GameState.compute_loadout(), _pdest, _pthreat) * _tier_nudge()
+
+
+func _gain_prio(g: float) -> float:
+	return POWER_WEIGHT * log(g) if g > 1.002 else 0.0
+
+
+func _gain_plot(i: int, key: String) -> float:
+	var p: Dictionary = GameState.plots[i]
+	p[key] = int(p[key]) + 1
+	var g := _kit_power() / maxf(_p0, 1e-6)
+	p[key] = int(p[key]) - 1
+	return g
+
+
+func _gain_attach(i: int, sub: int, aid: String) -> float:
+	var p: Dictionary = GameState.plots[i]
+	var old = p["attach"][sub]
+	p["attach"][sub] = {"id": aid, "lvl": 1} if old == null else {"id": old["id"], "lvl": int(old["lvl"]) + 1}
+	var g := _kit_power() / maxf(_p0, 1e-6)
+	p["attach"][sub] = old
+	return g
+
+
+func _gain_quality(it: Dictionary) -> float:
+	it["quality"] = int(it["quality"]) + 1
+	var g := _kit_power() / maxf(_p0, 1e-6)
+	it["quality"] = int(it["quality"]) - 1
+	return g
+
+
+## What crafting `base` is worth: the part at the Workbench's most likely quality, put on.
+func _gain_craft(base: String) -> float:
+	var gs := GameState
+	var slot := String(ItemDB.part_def(base)["slot"])
+	var lvl := float(gs.upgrades["workbench"])
+	var q := 1
+	var best_w := -1.0
+	for i in ItemDB.QUALITIES.size():
+		var w := maxf(0.0, float(ItemDB.QUALITIES[i]["weight"]) + float(ItemDB.QUALITIES[i]["shift"]) * lvl)
+		if w > best_w:
+			best_w = w
+			q = i
+	var cur := int(gs.equipped.get(slot, 0))
+	# v0.6: a player raises a new tier's part to at least the quality of the one it replaces,
+	# so it is judged at that quality (it is worn once it wins; _grow_parts raises it)
+	var worn := gs.find_item(cur) if slot != "tankmod" else {}
+	if slot == "tankmod":
+		for t in gs.tanks:
+			var mi := gs.find_item(int(t["mod"]))
+			if not mi.is_empty():
+				worn = mi if worn.is_empty() or int(mi["quality"]) < int(worn["quality"]) else worn
+	if not worn.is_empty():
+		q = maxi(q, int(worn["quality"]))
+	var uid0 := gs.next_uid
+	# ...and with affixes like the worn part's (raising quality adds affixes; Refine tunes them),
+	# otherwise a bare T4 always loses to a T3 with three affixes and the slot never moves up
+	var affs: Array = worn.get("affixes", []).duplicate(true) if not worn.is_empty() else []
+	var it := gs.make_item(base, q, affs, "")
+	gs.stash.append(it)
+	if slot != "tankmod":
+		gs.equipped[slot] = it["uid"]
+		gs._fix_tanks()
+	_assign_tanks()
+	var g := _kit_power() / maxf(_p0, 1e-6)
+	if slot != "tankmod":
+		gs.equipped[slot] = cur
+		gs._fix_tanks()
+	gs.stash.erase(it)
+	gs.next_uid = uid0
+	_assign_tanks()
+	return g
+
+
 func _buy_one() -> bool:
 	var opts := []                   # [priority, cost, kind, callable]
 	var gs := GameState
+	_pdest = _choose_dest()
+	_pthreat = float(push.get(_pdest, 5.0))
+	_p0 = _kit_power()
 	# stills for preferred fuels (min_maxer: every fuel)
 	for fid in gs.still_blueprints:
 		if gs.fuel_built(fid) or not _wants_fuel(fid):
@@ -271,7 +432,8 @@ func _buy_one() -> bool:
 			opts.append([10.0, gs.build_still_cost(fid), "stills", gs.build_still.bind(plot, fid)])
 		elif not gs.expansion_cost().is_empty():
 			opts.append([8.0, gs.expansion_cost(), "stills", gs.expand])
-	# still and tank levels, attachments for fuels that are mounted
+	# still and tank levels, attachments for fuels that are mounted (fixed tastes: the power
+	# estimate is too coarse to price fuel economy, see BALANCE_LAB.md)
 	var mounted := []
 	for t in gs.tanks:
 		if t["fuel"] != "":
@@ -300,13 +462,13 @@ func _buy_one() -> bool:
 	if ai >= 0 and ai < armor_order.size() - 1:
 		var nxt: String = armor_order[ai + 1]
 		opts.append([2.5, {"cash": int(ItemDB.ARMORS[nxt]["cost"])}, "gear", gs.buy_or_select_armor.bind(nxt)])
-	# crafting: the next tier for each slot
+	# crafting: the next tier for each slot, only if it would be put on (no craft-and-scrap loops)
 	for slot in ItemDB.SLOTS:
 		var base := _next_part(slot)
-		if base != "":
+		if base != "" and _gain_craft(base) > 1.0:
 			opts.append([4.0, gs.craft_cost(base), "gear", _craft.bind(base)])
 	var mod := _next_part("tankmod")
-	if mod != "":
+	if mod != "" and _gain_craft(mod) > 1.0:
 		opts.append([2.0, gs.craft_cost(mod), "gear", _craft.bind(mod)])
 	# set pieces: blueprints with shards, then craft
 	var want_set := _target_set()
@@ -317,11 +479,22 @@ func _buy_one() -> bool:
 					opts.append([6.0, {"shards": Balance.SET_BLUEPRINT_COST}, "gear", gs.buy_set_blueprint.bind(pid)])
 			elif not _owns(pid):
 				opts.append([5.0, gs.craft_cost(pid), "gear", _craft_set.bind(pid)])
-	# quality upgrades on equipped parts
+			elif _best_owned_tier(pid) < gs.max_craft_tier() and int(_crafted.get("%s@%d" % [pid, gs.max_craft_tier()], -1)) < 0:
+				# v0.6: re-craft a set piece at the new tier once it opens (set pieces keep the tier they were made at)
+				opts.append([4.0, gs.craft_cost(pid), "gear", _craft_set.bind(pid)])
+	_grow_parts(want_set, opts)
+	# quality upgrades on equipped parts and mounted tank mods (v0.6: once Infested is open the
+	# endgame is the gear, so these come first; before, they wait behind facilities and stills)
+	var q_w := 10.0 if _farming() else 1.2
+	var upq := []
 	for slot in ItemDB.SLOTS:
-		var it := gs.find_item(int(gs.equipped.get(slot, 0)))
+		upq.append(gs.find_item(int(gs.equipped.get(slot, 0))))
+	for t in gs.tanks:
+		if String(t["fuel"]) != "":
+			upq.append(gs.find_item(int(t["mod"])))
+	for it in upq:
 		if not it.is_empty() and int(it["quality"]) < 4:
-			opts.append([1.2, gs.upgrade_quality_cost(it), "gear", gs.upgrade_quality.bind(int(it["uid"]))])
+			opts.append([q_w, gs.upgrade_quality_cost(it), "gear", gs.upgrade_quality.bind(int(it["uid"]))])
 	# facility upgrades
 	var weights := {"smoker": 3.0, "counter": 3.0, "kitchen": 1.5, "workbench": 2.0, "engine": 0.0, "shed": 0.8,
 		"vat_scrap": 1.0, "vat_bits": 1.0, "vat_chem": 1.0, "catnip": 0.8, "cat_queue": 0.4, "freezer": 0.6, "pantry": 0.5,
@@ -339,7 +512,7 @@ func _buy_one() -> bool:
 	var best_score := INF
 	for o in opts:
 		var cost: Dictionary = o[1]
-		if not _mats_ok(cost):
+		if float(o[0]) <= 0.0 or not _mats_ok(cost):
 			continue
 		var score := float(cost.get("cash", 0)) / maxf(0.01, float(o[0]))
 		if cost.has("shards"):
@@ -434,24 +607,119 @@ func _next_part(slot: String) -> String:
 	for l in ItemDB.lanes_for_slot(slot):
 		if not order.has(l):
 			order.append(l)
-	for tier in range(cur_tier + 1, top + 1):
+	for tier in range(top, cur_tier, -1):         # v0.6: the highest open tier first, as a player would
 		for lane in order:
 			if not gs.can_craft_lane(lane, tier):
 				continue
 			if slot == "chassis" and int(ItemDB.ARCHETYPES[lane].get("mounts_set", 0)) == 1 and int(strat["mounts"]) > 1:
 				continue                             # one-fuel chassis don't suit multi-tank tastes
 			var base := ItemDB.lane_part(lane, tier)
-			if not _owns(base):
-				return base
+			if _owns(base):
+				continue
+			if int(_crafted.get(base, -1)) == int(gs.upgrades["workbench"]):
+				continue                             # v0.6: crafted at this Workbench and not kept: don't loop
+			return base
 	return ""
 
 
 func _craft(base: String) -> bool:
+	_crafted[base] = int(GameState.upgrades["workbench"])
 	return not GameState.craft(base).is_empty()
 
 
 func _craft_set(pid: String) -> bool:
+	_crafted["%s@%d" % [pid, GameState.max_craft_tier()]] = 1
 	return not GameState.craft_set_piece(pid).is_empty()
+
+
+## v0.6 (final bot fix): a part made or found at a higher tier than the one worn in
+## its slot sits in the stash while it has the wrong lane or a lower quality, so careers
+## kept a T2 or T3 part for hours. Like a player, the bot re-forges a set piece into the
+## lane it likes and raises the new part's quality until it wins the slot.
+func _grow_parts(want_set: String, opts: Array) -> void:
+	var gs := GameState
+	for slot in ItemDB.SLOTS + ["tankmod"]:
+		var cand := _growth_candidate(slot, want_set)
+		if cand.is_empty():
+			continue
+		var liked: Array = strat.get("lanes", {}).get(slot, [])
+		var lane := ""
+		for l in liked:
+			if gs.lane_blueprints.has(l):
+				lane = l
+				break
+		var cur := gs.find_item(int(gs.equipped.get(slot, 0))) if slot != "tankmod" else {}
+		if lane == "" and not cur.is_empty():
+			lane = gs.item_lane(cur)
+		if slot == "chassis" and int(strat["mounts"]) > 1 and (lane == "" or int(ItemDB.ARCHETYPES.get(lane, {}).get("mounts_set", 0)) == 1):
+			lane = ""
+			for l in ItemDB.lanes_for_slot("chassis"):
+				if gs.lane_blueprints.has(l) and int(ItemDB.ARCHETYPES[l].get("mounts_set", 0)) != 1:
+					lane = l
+					break
+		if gs.item_set(cand) != "" and lane != "" and lane != gs.item_lane(cand) and gs.can_reforge(cand, lane):
+			opts.append([4.0, gs.reforge_cost(cand), "gear", gs.reforge.bind(int(cand["uid"]), lane)])
+		elif int(cand["quality"]) < 4:
+			opts.append([8.0 if _farming() else 3.0, gs.upgrade_quality_cost(cand), "gear", gs.upgrade_quality.bind(int(cand["uid"]))])
+
+
+## v0.6: once the Infested levels are open the endgame is the gear (the farm phase):
+## quality upgrades on the kit come before facilities and stills.
+func _farming() -> bool:
+	return int(GameState.stats["best_threat"]) >= EndgameDB.INFESTED_FROM + 1
+
+
+## The best stash part above the tier worn in a slot (for tank mods: the lowest mounted
+## mod), in a lane the strategy likes (or the worn part's lane), or a target-set piece.
+func _growth_candidate(slot: String, want_set: String) -> Dictionary:
+	var gs := GameState
+	var worn_tier := 99
+	var worn_uids := {}
+	var worn_lane := ""
+	if slot == "tankmod":
+		for t in gs.tanks:
+			if String(t["fuel"]) == "":
+				continue
+			var mi := gs.find_item(int(t["mod"]))
+			worn_tier = mini(worn_tier, gs.item_tier(mi) if not mi.is_empty() else -1)
+			if not mi.is_empty():
+				worn_uids[int(mi["uid"])] = true
+	else:
+		var cur := gs.find_item(int(gs.equipped.get(slot, 0)))
+		worn_tier = gs.item_tier(cur)
+		worn_uids[int(cur.get("uid", -1))] = true
+		worn_lane = gs.item_lane(cur)
+	if worn_tier == 99:
+		return {}
+	var liked: Array = strat.get("lanes", {}).get(slot, [])
+	var worn_set := ""
+	if slot != "tankmod":
+		worn_set = gs.item_set(gs.find_item(int(gs.equipped.get(slot, 0))))
+	var cand := {}
+	for it in gs.stash:
+		if gs.item_slot(it) != slot or worn_uids.has(int(it["uid"])) or gs.item_tier(it) <= worn_tier:
+			continue
+		var sid := gs.item_set(it)
+		if sid != "":
+			if sid != want_set:
+				continue
+		elif worn_set != "" and worn_set == want_set:
+			continue                                 # a target-set piece is replaced by a better one, not a lane part
+		elif not liked.is_empty() and not liked.has(gs.item_lane(it)) and gs.item_lane(it) != worn_lane:
+			continue
+		if sid == "" and slot == "chassis" and int(gs.item_archetype(it).get("mounts_set", 0)) == 1 and int(strat["mounts"]) > 1:
+			continue                                 # (a one-mount set chassis gets re-forged instead)
+		if cand.is_empty() or gs.item_tier(it) > gs.item_tier(cand) or (gs.item_tier(it) == gs.item_tier(cand) and int(it["quality"]) > int(cand["quality"])):
+			cand = it
+	return cand
+
+
+func _best_owned_tier(base: String) -> int:
+	var t := -1
+	for it in GameState.stash:
+		if it["base"] == base:
+			t = maxi(t, GameState.item_tier(it))
+	return t
 
 
 ## Equip the best item per slot by the power estimate; set pieces get a nudge
@@ -463,15 +731,22 @@ func _equip_best() -> void:
 	for pass_i in 2:
 		for slot in ItemDB.SLOTS:
 			var cur := int(GameState.equipped.get(slot, 0))
+			_mounts_now = GameState.mount_count()
 			var best_uid := cur
-			var best_p := power(GameState.compute_loadout(), dest, threat) * _set_nudge(want_set)
+			var best_p := power(GameState.compute_loadout(), dest, threat) * _set_nudge(want_set) * _tier_nudge()
 			for it in GameState.stash:
 				if GameState.item_slot(it) != slot or int(it["uid"]) == cur:
 					continue
+				if slot == "chassis" and int(GameState.item_archetype(it).get("mounts_set", 0)) == 1 and int(strat["mounts"]) > 1:
+					continue                         # v0.6: one-fuel chassis don't suit multi-tank tastes (as in crafting)
 				GameState.equipped[slot] = it["uid"]
 				GameState._fix_tanks()
+				if slot == "chassis" and GameState.mount_count() < mini(2, int(strat["mounts"])) and _mounts_now >= 2:
+					GameState.equipped[slot] = cur        # v0.6: never trade the second tank for a set piece
+					GameState._fix_tanks()
+					continue
 				_assign_tanks()
-				var p := power(GameState.compute_loadout(), dest, threat) * _set_nudge(want_set)
+				var p := power(GameState.compute_loadout(), dest, threat) * _set_nudge(want_set) * _tier_nudge()
 				if p > best_p * 1.001:
 					best_p = p
 					best_uid = int(it["uid"])
@@ -481,6 +756,16 @@ func _equip_best() -> void:
 			GameState._fix_tanks()
 			_assign_tanks()
 	GameState.save_game()
+
+
+## v0.6: a player chasing the endgame moves up a tier when it is close: a T4 part is
+## the base every later upgrade (quality, affixes, Infested farming) builds on.
+## Each tier counts 6% on top of the power estimate.
+func _tier_nudge() -> float:
+	var t := 0
+	for slot in ItemDB.SLOTS:
+		t += GameState.item_tier(GameState.find_item(int(GameState.equipped.get(slot, 0))))
+	return pow(1.06, t)
 
 
 func _set_nudge(want_set: String) -> float:
@@ -538,6 +823,10 @@ func _tidy_stash() -> void:
 		keep[int(gs.equipped.get(slot, 0))] = true
 	for t in gs.tanks:
 		keep[int(t["mod"])] = true
+	for slot in ItemDB.SLOTS + ["tankmod"]:          # v0.6: and the part being grown into each slot
+		var c := _growth_candidate(slot, want_set)
+		if not c.is_empty():
+			keep[int(c["uid"])] = true
 	var by_slot := {}
 	for it in gs.stash:
 		if keep.has(int(it["uid"])):
@@ -587,12 +876,20 @@ func _choose_dest() -> String:
 	return best
 
 
+## v0.6: the heat dial makes every level harder (+0.03 growth per notch) for more
+## drops. A player climbing for depth leaves it at 0; the v0.5 bot turned it up
+## from best threat 12, which put a wall at ~21 in every career. DIAL_FROM is the
+## best threat (anywhere) from which this bot farms with the dial up.
+const DIAL_FROM := 99
+
+
 func _set_dial(dest: String) -> void:
-	# turn the heat up once the push target outruns the destination's best by a margin
 	var best := int(GameState.best_threat_at.get(dest, 0))
 	var d := GameState.dial(dest)
-	if best >= 12 + 3 * d and d < Balance.HEAT_DIAL_MAX:
+	if int(GameState.stats["best_threat"]) >= DIAL_FROM and best >= 12 + 3 * d and d < Balance.HEAT_DIAL_MAX:
 		GameState.set_dial(dest, d + 1)
+	elif int(GameState.stats["best_threat"]) < DIAL_FROM and d > 0:
+		GameState.set_dial(dest, 0)
 
 
 # ======================================================================= kitchen

@@ -82,7 +82,7 @@ func _tiers(md: PackedStringArray) -> void:
 	md.append("")
 	md.append("## Tier baselines (`content/tiers.tres`)")
 	md.append("")
-	md.append("Every lane part starts from its slot's baseline at its tier; the lane then multiplies the main stat and adds its lines. Crafting T2 needs best threat 3, T3 6, T4 9.")
+	md.append("Every lane part starts from its slot's baseline at its tier; the lane then multiplies the main stat and adds its lines. Crafting (and finding) T2 needs best threat %d, T3 %d, T4 %d." % [Balance.TIER_UNLOCK[2], Balance.TIER_UNLOCK[3], Balance.TIER_UNLOCK[4]])
 	md.append("")
 	md.append("| Slot | T1 | T2 | T3 | T4 |")
 	md.append("|---|---|---|---|---|")

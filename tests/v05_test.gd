@@ -62,6 +62,12 @@ func _ready() -> void:
 	var backup := ""
 	if FileAccess.file_exists(p04):
 		backup = FileAccess.get_file_as_string(p04)
+	# v0.6 looks for a v0.5 save first: hide one while this test runs
+	var p05: String = OS.get_user_data_dir().get_base_dir().path_join("MalevolentMeatMaster_v05").path_join("meatmaster_v05_save.json")
+	var backup05 := ""
+	if FileAccess.file_exists(p05):
+		backup05 = FileAccess.get_file_as_string(p05)
+		DirAccess.remove_absolute(p05)
 	DirAccess.make_dir_recursive_absolute(p04.get_base_dir())
 	G.new_game()
 	G.cash = 123456
@@ -78,12 +84,15 @@ func _ready() -> void:
 	check(G.import_older(), "imports the v0.4 save")
 	check(G.cash == 123456 and int(G.stats["runs"]) == 7 and G.mutagen == 11, "cash, runs and mutagen came over")
 	check(G.loadouts.size() >= 1 and str(G.loadouts[-1]["name"]) == "Import me", "loadouts came over")
-	check(FileAccess.file_exists("user://v05_test_save.json"), "imported game saved in v0.5's own folder")
+	check(FileAccess.file_exists("user://v05_test_save.json"), "imported game saved in this version's own folder")
 	if backup != "":
 		var f := FileAccess.open(p04, FileAccess.WRITE)
 		f.store_string(backup)
 	else:
 		DirAccess.remove_absolute(p04)
+	if backup05 != "":
+		var f5 := FileAccess.open(p05, FileAccess.WRITE)
+		f5.store_string(backup05)
 	DirAccess.remove_absolute(ProjectSettings.globalize_path("user://v05_test_save.json"))
 	print("%d passed, %d failed" % [passed, failed])
 	get_tree().quit(1 if failed > 0 else 0)

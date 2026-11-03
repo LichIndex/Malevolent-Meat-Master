@@ -1,0 +1,180 @@
+extends Node
+## v0.6 checks (no display needed): the FPS counter setting, the balance-pass
+## rules (difficulty curve, tier unlocks, Infested from 22, Malevolent only in
+## Infested salvage, map growth, retuned lanes/keystones/sets and their texts),
+## the lab's rules hook, and importing a v0.5 save.
+##   godot --headless --path . res://tests/v06_test.tscn
+
+var passed := 0
+var failed := 0
+
+
+func check(cond: bool, what: String) -> void:
+	if cond:
+		passed += 1
+		print("PASS ", what)
+	else:
+		failed += 1
+		print("FAIL ", what)
+
+
+func _ready() -> void:
+	var G := GameState
+	G.save_path = "user://v06_test_save.json"
+	G.new_game()
+	_fps()
+	_curve_and_tiers()
+	_drops()
+	_content()
+	_rules_hook()
+	_import_v05()
+	DirAccess.remove_absolute(ProjectSettings.globalize_path("user://v06_test_save.json"))
+	print("%d passed, %d failed" % [passed, failed])
+	get_tree().quit(1 if failed > 0 else 0)
+
+
+func _fps() -> void:
+	var before := Settings.show_fps
+	var label: Label = Settings.find_child("FpsCounter", true, false)
+	check(label != null, "the FPS counter exists")
+	Settings.set_value("show_fps", false)
+	check(not Settings._fps_layer.visible, "SHOW FPS off hides it")
+	var cf := ConfigFile.new()
+	cf.load(Settings.PATH)
+	check(bool(cf.get_value("video", "show_fps", true)) == false, "the FPS setting is saved")
+	Settings.set_value("show_fps", true)
+	check(Settings._fps_layer.visible, "SHOW FPS on shows it")
+	Settings._update_fps()
+	check(label.text.ends_with("MS") and label.text.contains("FPS"), "it reads frames per second and frame time (%s)" % label.text)
+	Settings.set_value("show_fps", before)
+
+
+func _curve_and_tiers() -> void:
+	check(absf(Balance.curve_mult(0.0) - 1.0) < 1e-6, "curve: x1 at threat 0")
+	var c11 := Balance.curve_mult(11.0)
+	check(absf(c11 - pow(1.19, 11.0)) < 1e-3, "curve: x1.19 a level up to 11 (%.2f)" % c11)
+	check(absf(Balance.curve_mult(15.0) - c11 * pow(1.10, 4.0)) < 1e-2, "curve: x1.10 a level past 11")
+	check(Balance.curve_notes().size() == 2, "the map panel explains the curve (%s)" % str(Balance.curve_notes()))
+	var t := []
+	for th in [0.0, 5.9, 6.0, 11.9, 12.0, 15.9, 16.0, 30.0]:
+		t.append(Balance.tier_for_threat(th))
+	check(t == [1, 1, 2, 2, 3, 3, 4, 4], "tiers unlock at threat 6 / 12 / 16 (%s)" % str(t))
+	var G := GameState
+	G.stats["best_threat"] = 11
+	check(G.max_craft_tier() == 2, "best threat 11 crafts up to T2")
+	G.stats["best_threat"] = 16
+	check(G.max_craft_tier() == 4, "best threat 16 crafts T4")
+	check(G.salvage_tiers(3.0) == Vector2i(0, 1), "threat 3 salvage: T0-T1")
+	check(G.salvage_tiers(8.0) == Vector2i(1, 2), "threat 8 salvage: T1-T2")
+	check(G.salvage_tiers(13.0) == Vector2i(2, 3), "threat 13 salvage: T2-T3")
+	check(G.salvage_tiers(18.0) == Vector2i(3, 4), "threat 18 salvage: T3-T4")
+	check(EndgameDB.INFESTED_FROM == 21 and G.salvage_tiers(22.0) == Vector2i(4, 4), "Infested from threat 22: T4 only")
+	check(absf(G.growth("glow_crater", "health") - 1.18) < 1e-6, "Glow Crater health grows x1.18")
+	check(absf(G.growth("sewer_delta", "health") - 1.20) < 1e-6, "Sewer Delta health grows x1.20")
+	check(absf(G.growth("rust_flats", "armor") - 1.28) < 1e-6, "Rust Flats armor grows x1.28")
+	check(absf(G.growth("outskirts", "health") - 1.17) < 1e-6, "Outskirts unchanged")
+	G.stats["best_threat"] = 0
+	G.still_blueprints = ["fuel_lard"]
+	check(str(G.blueprint_for_dest("sewer_delta").get("fuel", "")) == "fuel_napalm", "Sewer Delta offers Napalm (threat 4) before Fryer Oil (12)")
+	G.still_blueprints = ["fuel_lard", "fuel_napalm"]
+	check(str(G.blueprint_for_dest("sewer_delta").get("fuel", "")) == "fuel_fryer", "then Fryer Oil")
+	G.still_blueprints = ["fuel_lard"]
+
+
+func _drops() -> void:
+	var G := GameState
+	G.upgrades["workbench"] = 8
+	var mal_pre := 0
+	var mal_inf := 0
+	var t4_pre := 0
+	for i in 400:
+		var a := G.random_salvage(20.0, 6.0)
+		if int(a["quality"]) >= 4:
+			mal_pre += 1
+		if G.item_tier(a) >= 4:
+			t4_pre += 1
+		var b := G.random_salvage(26.0, 6.0)
+		if int(b["quality"]) >= 4:
+			mal_inf += 1
+	check(mal_pre == 0, "no Malevolent salvage before the Infested levels (%d of 400)" % mal_pre)
+	check(mal_inf > 0, "Malevolent salvage in Infested runs (%d of 400)" % mal_inf)
+	check(absf(G.infested_quality(24.0) - 3.0 * Balance.INFESTED_QUALITY_PER_LEVEL) < 1e-6 and G.infested_quality(20.0) == 0.0, "salvage quality climbs with every Infested level")
+	check(t4_pre > 0, "T4 salvage drops from threat 16 on (%d of 400 at threat 20)" % t4_pre)
+	var sp_mal := 0
+	for i in 200:
+		if int(G.random_set_piece("outskirts", 18.0, 6.0)["quality"]) >= 4:
+			sp_mal += 1
+	check(sp_mal == 0, "set pieces follow the same rule (%d)" % sp_mal)
+	check(absf(G.gear_taper(6.0) - 1.0) < 1e-6 and absf(G.gear_taper(16.0) - pow(0.88, 10.0)) < 1e-6, "gear drops taper x0.88 a level from threat 6")
+	G.upgrades["workbench"] = 0
+
+
+func _content() -> void:
+	var a: Dictionary = ItemDB.ARCHETYPES
+	check(absf(float(a["lance"]["primary_mult"]) - 1.04) < 1e-6, "Lance range x1.04")
+	check(String(a["lance"]["benefit"]).contains("1.04"), "Lance text matches")
+	check(absf(float(a["insulated"]["primary_mult"]) - 1.6) < 1e-6 and absf(float(a["insulated"]["mechanics"]["cool_delay"]) - 1.0) < 1e-6, "Insulated: x1.6 cap, 1 s delay")
+	check(String(a["insulated"]["drawback"]).contains("0.9"), "Insulated text matches")
+	check(absf(float(a["bloom"]["mechanics"]["near_pct"]) - 2.2) < 1e-6 and String(a["bloom"]["benefit"]).contains("220%"), "Bloom +220% within 280 px")
+	check(absf(float(a["stoker"]["mechanics"]["stoker_cap"]) - 0.2) < 1e-6 and String(a["stoker"]["benefit"]).contains("20%"), "Stoker caps at +20%")
+	var k: Dictionary = ItemDB.KEYSTONES
+	check(absf(float(k["fever_grip"]["mechanics"]["fever"]) - 0.25) < 1e-6 and String(k["fever_grip"]["rule"]).contains("4%"), "Fever Grip +1% per 4% heat")
+	check(absf(float(k["backdraft_ring"]["mechanics"]["ring_radius"]) - 390.0) < 1e-6 and String(k["backdraft_ring"]["rule"]).contains("390"), "Backdraft Ring 390 px")
+	check(absf(float(FuelDB.FUELS["fuel_rad"]["dmg"]) - 0.18) < 1e-6, "Rad Syrup damage 0.18")
+	check(absf(float(FuelDB.FUELS["fuel_thermite"]["dmg"]) - 1.0) < 1e-6, "Thermite Slurry damage 1.0")
+	# every set bonus text quotes its own numbers
+	var s := SetDB.SETS
+	check(absf(float(s["grease"]["bonus"][2]["stats"]["potency_pct"]) - 0.85) < 1e-6 and String(s["grease"]["bonus"][2]["text"]).contains("85%"), "Grease Fire 2pc +85%")
+	check(int(s["grease"]["bonus"][4]["mechanics"]["explode_stacks"]) == 2 and String(s["grease"]["bonus"][4]["text"]).contains("2 stacks"), "Grease Bomb 2 stacks")
+	check(int(s["tesla"]["bonus"][4]["mechanics"]["chain"]) == 2 and String(s["tesla"]["bonus"][4]["text"]).contains("2 nearby"), "Arc Gel chains to 2")
+	check(int(s["meltdown"]["bonus"][4]["mechanics"]["critical_mass"]) == 120 and String(s["meltdown"]["bonus"][4]["text"]).contains("120+"), "Critical Mass at 120 stacks")
+	check(absf(float(s["deep_fryer"]["bonus"][4]["mechanics"]["battered_cap"]) - 0.6) < 1e-6 and String(s["deep_fryer"]["bonus"][4]["text"]).contains("+60%"), "Battered caps at +60%")
+	check(absf(float(s["thrift_shop"]["bonus"][4]["stats"]["potency_pct"]) - 1.4) < 1e-6 and String(s["thrift_shop"]["bonus"][4]["text"]).contains("140%"), "Leftovers: Lard +140%")
+	check(absf(float(s["cocktail_hour"]["bonus"][4]["stats"]["potency_pct"]) - 1.2) < 1e-6 and String(s["cocktail_hour"]["bonus"][4]["text"]).contains("120%"), "Molotov Mix: +120%")
+	check(String(s["boiler_room"]["bonus"][4]["text"]).contains("once per %d s" % int(Balance.COOKER_CD)) and String(s["boiler_room"]["bonus"][4]["text"]).contains("%d s with" % int(Balance.COOKER_TIME)) and String(s["boiler_room"]["bonus"][4]["text"]).contains("+%d%% flow" % int(round(Balance.COOKER_FLOW * 100.0))), "Pressure Cooker text matches its numbers")
+	check(String(EffectMechanics.MECHANICS["pressure_cooker"]["desc"]).contains("once per %d s" % int(Balance.COOKER_CD)), "and so does its tooltip")
+	check(not s["glacier"]["bonus"][4]["mechanics"].has("shatter") and not String(s["glacier"]["bonus"][4]["text"]).contains("shatter"), "Frost Napalm no longer shatters")
+	check(not s["bandolier"]["bonus"][4]["stats"].has("potency_pct") and absf(float(s["bandolier"]["bonus"][3]["mechanics"]["inactive_regen"]) - 2.0) < 1e-6, "Bandolier: idle tanks regen +200%, Quick Draw as before")
+	check(absf(float(s["hellmouth"]["bonus"][3]["stats"]["heat_pct"]) + 0.3) < 1e-6 and String(s["hellmouth"]["bonus"][3]["text"]).contains("30%"), "Hellmouth 3pc runs 30% cooler")
+	var all_ok := true
+	for sid in s:
+		for tier in [2, 3, 4]:
+			var b: Dictionary = s[sid]["bonus"][tier]
+			if String(b.get("text", "")) == "" or (b.get("stats", {}).is_empty() and b.get("mechanics", {}).is_empty() and not b.has("transform")):
+				all_ok = false
+				print("  empty bonus: %s %d" % [sid, tier])
+	check(all_ok, "no set bonus is left empty")
+
+
+func _rules_hook() -> void:
+	var old_curve: Array = Balance.CURVE.duplicate(true)
+	var old_inf := EndgameDB.INFESTED_FROM
+	Balance.apply_rules({"CURVE": [[5, 2.0]], "EndgameDB.INFESTED_FROM": 30})
+	check(absf(Balance.curve_mult(6.0) - 32.0) < 1e-6 and EndgameDB.INFESTED_FROM == 30, "the lab's rules hook sets static vars")
+	Balance.apply_rules({"CURVE": old_curve, "EndgameDB.INFESTED_FROM": old_inf})
+	check(Balance.CURVE == old_curve and EndgameDB.INFESTED_FROM == old_inf, "and puts them back")
+
+
+func _import_v05() -> void:
+	var G := GameState
+	var p05: String = OS.get_user_data_dir().get_base_dir().path_join("MalevolentMeatMaster_v05").path_join("meatmaster_v05_save.json")
+	var backup := ""
+	if FileAccess.file_exists(p05):
+		backup = FileAccess.get_file_as_string(p05)
+	DirAccess.make_dir_recursive_absolute(p05.get_base_dir())
+	G.new_game()
+	G.cash = 65432
+	G.stats["runs"] = 9
+	G.save_path = p05
+	G.save_game()
+	G.save_path = "user://v06_test_save.json"
+	G.new_game()
+	var o := G.older_save()
+	check(str(o.get("label", "")) == "v0.5", "finds the v0.5 save first")
+	check(G.import_older() and G.cash == 65432 and int(G.stats["runs"]) == 9, "imports the v0.5 save")
+	check(FileAccess.file_exists("user://v06_test_save.json"), "imported game saved in v0.6's own folder")
+	if backup != "":
+		var f := FileAccess.open(p05, FileAccess.WRITE)
+		f.store_string(backup)
+	else:
+		DirAccess.remove_absolute(p05)

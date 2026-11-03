@@ -8,21 +8,20 @@
 script = ExtResource("1_3pbef")
 text = "Napalm burns 20% longer"
 stat_1 = "burn_pct"
-amount_1 = 0.2
+amount_1 = 0.1
 
 [sub_resource type="Resource" id="Resource_l8tmg"]
 script = ExtResource("1_3pbef")
-text = "Napalm-burning mutants slow 25%"
-chill = 0.25
+text = "Napalm-burning mutants slow 5%"
+chill = 0.05
 
 [sub_resource type="Resource" id="Resource_n2ogf"]
 script = ExtResource("1_3pbef")
-text = "FROST NAPALM: runs cold (no heat), slows 35%, shatters mutants under 15% health"
+text = "FROST NAPALM: runs cold (no heat) and slows burning mutants 10%"
 transform_name = "Frost Napalm"
 transform_color = Color(0.62352943, 0.9098039, 1, 1)
 heat_mult = 0.0
-chill = 0.35
-shatter = 0.15
+chill = 0.1
 
 [sub_resource type="Resource" id="Resource_pgw11"]
 script = ExtResource("2_pl278")

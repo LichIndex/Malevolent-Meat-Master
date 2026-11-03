@@ -38,6 +38,11 @@ var effects: RunEffects
 var fire_sim: FireSim
 var enemies: Array[Enemy] = []
 var rng := RandomNumberGenerator.new()
+## v0.6: spawns and Infested mutators draw from their own generators, so two
+## builds on the same seed meet the same horde (the lab compares builds on
+## common seeds). Loot and everything else stay on rng.
+var spawn_rng := RandomNumberGenerator.new()
+var mut_rng := RandomNumberGenerator.new()
 
 var elapsed := 0.0
 var clock := 0.0
@@ -76,6 +81,8 @@ func _ready() -> void:
 		seed(sim_seed)               # enemy speed jitter uses the global generator
 	else:
 		rng.randomize()
+	spawn_rng.seed = rng.seed ^ 0x5eed5
+	mut_rng.seed = rng.seed ^ 0x3a7a7
 	lo = GameState.compute_loadout()
 	dest_id = GameState.destination
 	dest = WorldDB.DESTINATIONS[dest_id]
@@ -198,7 +205,7 @@ func _combat(delta: float) -> void:
 		_spawn_wave()
 		var interval := maxf(Balance.SPAWN_INTERVAL_MIN,
 			Balance.SPAWN_INTERVAL_START * pow(Balance.SPAWN_INTERVAL_DECAY, threat))
-		_spawn_timer = interval * rng.randf_range(0.7, 1.3)
+		_spawn_timer = interval * spawn_rng.randf_range(0.7, 1.3)
 
 	_tick_acc += delta
 	while _tick_acc >= Balance.TICK_INTERVAL:
@@ -225,24 +232,24 @@ func _spawn_wave() -> void:
 	if enemies.size() >= Balance.MAX_ENEMIES:
 		return
 	var count := 1
-	if rng.randf() < minf(Balance.PACK_CHANCE_MAX, Balance.PACK_CHANCE_PER_THREAT * threat):
-		count = rng.randi_range(2, mini(6, 2 + floori(threat_level / 3.0)))
+	if spawn_rng.randf() < minf(Balance.PACK_CHANCE_MAX, Balance.PACK_CHANCE_PER_THREAT * threat):
+		count = spawn_rng.randi_range(2, mini(6, 2 + floori(threat_level / 3.0)))
 	if _count_mult != 1.0:
 		var c := float(count) * _count_mult
-		count = maxi(1, int(floor(c)) + (1 if rng.randf() < c - floor(c) else 0))
+		count = maxi(1, int(floor(c)) + (1 if spawn_rng.randf() < c - floor(c) else 0))
 	var speed_mult := minf(Balance.SPEED_GROWTH_CAP, 1.0 + Balance.SPEED_GROWTH_PER_THREAT * threat)
 	var elite_chance := (Balance.ELITE_CHANCE_BASE + Balance.ELITE_CHANCE_PER_THREAT * threat + Balance.ELITE_CHANCE_PER_HEAT * dial) * _elite_mult
-	var base_y := rng.randf_range(Balance.ARENA_TOP, Balance.ARENA_BOTTOM)
+	var base_y := spawn_rng.randf_range(Balance.ARENA_TOP, Balance.ARENA_BOTTOM)
 	for i in count:
 		var e := Enemy.new()
-		var type_id := EnemyDB.pick(threat, rng, dest["roster"])
-		e.setup(type_id, growth, threat, speed_mult, rng.randf() < elite_chance, EnemyDB.pick_art(type_id, rng))
+		var type_id := EnemyDB.pick(threat, spawn_rng, dest["roster"])
+		e.setup(type_id, growth, threat, speed_mult, spawn_rng.randf() < elite_chance, EnemyDB.pick_art(type_id, spawn_rng))
 		if _health_mult != 1.0:
 			e.max_pools["health"] *= _health_mult
 			e.pools["health"] = e.max_pools["health"]
-		var y := clampf(base_y + rng.randf_range(-50, 50), Balance.ARENA_TOP, Balance.ARENA_BOTTOM)
-		e.position = Vector2(Balance.SPAWN_X + rng.randf_range(0, 40) + i * 28.0, y)
-		e.target = Balance.ENEMY_TARGET + Vector2(e.radius * 0.6 + rng.randf_range(0, 20), rng.randf_range(-36, 36))
+		var y := clampf(base_y + spawn_rng.randf_range(-50, 50), Balance.ARENA_TOP, Balance.ARENA_BOTTOM)
+		e.position = Vector2(Balance.SPAWN_X + spawn_rng.randf_range(0, 40) + i * 28.0, y)
+		e.target = Balance.ENEMY_TARGET + Vector2(e.radius * 0.6 + spawn_rng.randf_range(0, 20), spawn_rng.randf_range(-36, 36))
 		world.add_child(e)
 		enemies.append(e)
 
@@ -571,7 +578,15 @@ func _pick_mutator() -> String:
 	var w := {}
 	for id in pool:
 		w[id] = float(EndgameDB.MUTATORS[id]["weight"])
-	return _pick_weighted(w)
+	var total := 0.0
+	for k in w:
+		total += float(w[k])
+	var r := mut_rng.randf() * total
+	for k in w:
+		r -= float(w[k])
+		if r <= 0.0:
+			return k
+	return w.keys()[-1]
 
 
 func _add_mutator(id: String) -> void:
@@ -607,6 +622,8 @@ func _mutagen_mult() -> float:
 func _start_gauntlet() -> void:
 	var g: Dictionary = GameState.gauntlet_week()
 	rng.seed = int(g["seed"])
+	spawn_rng.seed = rng.seed ^ 0x5eed5
+	mut_rng.seed = rng.seed ^ 0x3a7a7
 	elapsed = EndgameDB.GAUNTLET_START_THREAT * Balance.THREAT_INTERVAL
 	threat = elapsed / Balance.THREAT_INTERVAL
 	threat_level = int(threat)

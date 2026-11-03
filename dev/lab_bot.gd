@@ -12,7 +12,9 @@ extends RefCounted
 ##    or the active one runs dry,
 ##  - vents before the 80% heat warning (it costs 30% flow) and resumes at
 ##    45%; only when a mutant is about to reach the pig does it push on to 97%.
-##    It never overheats,
+##    It never overheats, except on purpose: v0.6 rides the heat when the build
+##    pays for it (Afterburner and Fever Grip keep it in the 80-95% band, a ready
+##    Pressure Cooker is allowed to hit 100%, Running Hot stays above 50%),
 ##  - with one tank, lets it refill to 40% before firing again unless a
 ##    mutant is about to reach the pig.
 ## Call step() every frame from a node that processes before the run.
@@ -29,6 +31,7 @@ var reload_frac := 0.40
 var panic_burst := 0.15              # in a panic, fire once the tank holds this share (a 5-unit trickle wastes the regen delay)
 var panic_dist := 220.0              # px from the pig's contact point
 var candidates := 30
+var adaptive_heat := true            # v0.6: heat policy follows the build (see the header)
 
 var run: RunController
 var _aim_t := 0.0
@@ -76,9 +79,28 @@ func step(delta: float) -> void:
 		_choose_tank(th)
 	# heat: vent before the warning; push on only in a panic; never overheat
 	var panic := _nearest_dist() < panic_dist
-	if th.heat >= th.heat_cap * (heat_panic_stop if panic else heat_stop):
+	var stop := heat_stop
+	var resume := heat_resume
+	var panic_stop := heat_panic_stop
+	if adaptive_heat:
+		if th.mech("afterburner") > 0.0:
+			stop = 0.95
+			resume = 0.82
+		elif th.mech("fever") > 0.0:
+			stop = 0.93
+			resume = 0.7
+		elif th.mech("hot_bonus") > 0.0:
+			resume = 0.55
+		if th.mech("pressure_cooker") > 0.0:
+			if th.cooker_open():
+				stop = 9.0                    # the window: no overheat damage, +50% flow
+				panic_stop = 9.0
+			elif th._cooker_cd <= 0.0:
+				stop = 1.01                   # let it hit 100% and open the window
+				panic_stop = 1.01
+	if th.heat >= th.heat_cap * (panic_stop if panic else stop):
 		_cooling = true
-	elif th.heat <= th.heat_cap * heat_resume or (panic and th.heat < th.heat_cap * heat_panic_stop * 0.9):
+	elif th.heat <= th.heat_cap * resume or (panic and th.heat < th.heat_cap * panic_stop * 0.9):
 		_cooling = false
 	# fuel
 	var fuel: float = th.fuel[th.active]

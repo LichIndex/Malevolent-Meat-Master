@@ -45,6 +45,7 @@ var _wall := 0
 var _started := 0
 var _ran := 0
 var _orig := {}                      # pristine copies of the content tables overrides may touch
+var _rules_orig := {}                # v0.6: original values of Balance rules a job changed
 
 
 func _ready() -> void:
@@ -53,6 +54,7 @@ func _ready() -> void:
 		var kv := a.split("=", true, 1)
 		args[kv[0]] = kv[1] if kv.size() > 1 else ""
 	GameState.save_path = "user://lab_save_%d.json" % OS.get_process_id()
+	GameState.autosave = false               # v0.6: lab runs never write a save file
 	if args.has("dump"):
 		_dump(args["dump"])
 		get_tree().quit()
@@ -248,6 +250,7 @@ func _setup_state(j: Dictionary) -> void:
 
 
 func _apply_overrides(ov: Dictionary) -> void:
+	_apply_rules(ov.get("rules", {}))
 	ItemDB.BEHAVIORS = _orig["behaviors"].duplicate(true)
 	ItemDB.AFFIXES = _orig["affixes"].duplicate(true)
 	SetDB.SETS = _orig["sets"].duplicate(true)
@@ -306,3 +309,21 @@ func _dump(path: String) -> void:
 	f.store_string(JSON.stringify(d, "  ", false))
 	f.close()
 	print("balance_lab: content written to ", path)
+
+
+## v0.6: "overrides": {"rules": {"GROWTH_BONUS": 0.03, "EndgameDB.INFESTED_FROM": 21}} sets Balance /
+## EndgameDB static vars for that job; the next job gets the originals back first.
+func _apply_rules(rules: Dictionary) -> void:
+	if not _rules_orig.is_empty():
+		Balance.apply_rules(_rules_orig)
+	_rules_orig = {}
+	if rules.is_empty():
+		return
+	var bal: GDScript = load("res://scripts/data/balance.gd")
+	var eg: GDScript = load("res://scripts/data/endgame_db.gd")
+	for k in rules:
+		var key := String(k)
+		var src: GDScript = eg if key.begins_with("EndgameDB.") else bal
+		var v = src.get(key.trim_prefix("EndgameDB.").trim_prefix("Balance."))
+		_rules_orig[key] = v.duplicate() if v is Array else v
+	Balance.apply_rules(rules)

@@ -8,7 +8,7 @@ extends RefCounted
 static var MUTATORS: Dictionary = {}
 
 ## Infested runs start above this threat: drops are T4 only, one mutator per level above it.
-const INFESTED_FROM := 25
+static var INFESTED_FROM := 21
 ## Featured (targeted) slot drops this many times as often.
 const TARGET_WEIGHT := 4.0
 ## Shards to pick the featured slot yourself for the rest of the day.

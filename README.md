@@ -1,8 +1,22 @@
-# Malevolent Meat Master: v0.5 (live fire)
+# Malevolent Meat Master: v0.6 (the balance pass)
 
-The fifth build of the pig-with-a-flamethrower extraction game. It is v0.4 with **live fire**: a small fluid simulation now draws every flame. Everything else, including balance, is v0.4's (see **What came in v0.4** below).
+The sixth build of the pig-with-a-flamethrower extraction game. It is v0.5 (live fire) with a full balance pass and an FPS counter. **BALANCE_REPORT.md** has every number behind it; **BALANCE_LAB.md** the method.
 
-## What's new in v0.5
+## What's new in v0.6
+
+- **FPS counter** (Settings → **SHOW FPS**, on by default): frames per second and frame time, top-right in runs and menus, next to the tabs in the Smokehouse. Green at 55+, amber at 30+, red below.
+- **A ~6 hour career to the top tier of gear**, measured by bots that play whole careers from a fresh save on each map with the build made for it (a full T4 kit and threat 22 in **6.0 hours** on average, 4.2–8.1 h across careers; threat 22 alone in 3.9–7.5 h on every map). From threat 22, about **2.4 hours (1.0–4.3 h)** of farming assembles an optimized kit (every slot Malevolent, about 90% of an ideal kit's power).
+- **A difficulty curve.** On v0.5 numbers a T1 kit with two tanks could reach threat ~22, so careers were over in 1.5–2 hours and gear tiers barely mattered. Now mutants toughen **19% faster per level up to threat 11** and **10% faster per level after that**, on top of each map's own growth (the map panel says so). Spawns reach full speed by threat ~12 instead of ~19.
+- **Tiers follow the curve:** crafting and salvage open **T2 at threat 6, T3 at 12, T4 at 16** (was 3 / 6 / 9).
+- **Infested runs start at threat 22** (was 26): T4-only salvage, a mutator per level, and **the only place Malevolent parts drop**, two quality levels better with every Infested level. Before 22, salvage tops out at Mutated; crafting and quality upgrades can still make Malevolent. Gear drops thin out from threat 6 (×0.88 a level) instead of piling up mid-game.
+- **The farm is affordable:** the last quality step (Mutated → Malevolent) costs 40% of what it did.
+- **Fifteen distinct endgame builds**, one per set, across all five archetypes, seven fuels, four maps and eight keystones, now land within **×1.24 of each other in power, all within ±15% of the median and 12 of 15 within ±10%** (the first measurement on the new curve was ×13.7). The builds and their loadouts are in BALANCE_REPORT.md section 2; they make good starting points for your own.
+- **Maps are fairer to the builds made for them.** Glow Crater was much easier for Ion Gel builds and Sewer Delta much harder for Napalm and Fryer builds, and Rust Flats favoured Thermite Lancers: Glow Crater health now grows ×1.18 a level (was 1.12), Sewer Delta health ×1.20 (was 1.24), Rust Flats armor ×1.28 and health ×1.13 (were 1.24 and 1.12).
+- **Retuned lanes, keystones and sets** (full list in the report): Lance range ×1.04 (was ×1.15; reach was still king), Bloom +220% close-range damage, Insulated is no longer a trap (heat cap ×1.6, cooling ×0.9, 1 s delay), Stoker caps at +20%, Fever Grip +1% per 4% heat, Backdraft Ring 390 px, Rad Syrup and Thermite Slurry weaker; Meltdown (Critical Mass at 120 stacks), Tesla, Steeple, Foundry, Glacier and Boiler Room (Pressure Cooker once per 45 s) toned down; Grease Fire, Bandolier, Thrift Shop, Slow Cooker, Moonshine Run, Cocktail Hour, Hellmouth and Deep Fryer stronger. Every set bonus text quotes its new numbers.
+- **Fixed: Swamp Napalm's still blueprint.** Sewer Delta offered Fryer Oil's blueprint (threat 12) before Napalm's (threat 4), so a Napalm player got nothing there until they extracted from threat 12. The easiest blueprint now comes first (the bug was in v0.4 and v0.5 too).
+- **Import your v0.5 save** from the main menu (shown while this version has no progress). Older saves (v0.4, v0.3) still import too. An imported save keeps its gear; the new tiers and curve apply from your next run.
+
+## What came in v0.5
 
 - **Live fire.** Every flame in a run is a fluid simulation running on the graphics chip, in the game's own (Compatibility) renderer:
   - the jet **splashes off mutants and wraps around them**, and **bends like a hose** when you sweep;
@@ -38,7 +52,7 @@ Art: the HD post-apocalyptic art pack, fitted to the game by `tools/art_pipeline
   - Chassis: **Rack** (+1 mount), **Saddle Tank** (one big tank), **Carousel** (near-instant swaps with a damage rush).
 
   **Quality multiplies the benefit only**, never the drawback, so a Malevolent part has a stronger upside, not a smaller downside.
-- **Lane blueprints.** Every new game knows one lane per slot. You learn the rest by **scrapping a part of that lane**; salvage drops all of them. The Workbench crafts any lane you know at any tier your best threat allows (T2 at threat 3, T3 at 6, T4 at 9). **Re-forge** turns a part into another lane of its slot, keeping tier, quality, affixes and behavior.
+- **Lane blueprints.** Every new game knows one lane per slot. You learn the rest by **scrapping a part of that lane**; salvage drops all of them. The Workbench crafts any lane you know at any tier your best threat allows (v0.6: T2 at threat 6, T3 at 12, T4 at 16). **Re-forge** turns a part into another lane of its slot, keeping tier, quality, affixes and behavior.
 - **Keystones:** eight rare T4 parts (drops from threat 15, never crafted) that each break one rule at a hard cost. Examples: Blood Line keeps firing on an empty tank by spending your armor and HP; Gatling Drum fires every mounted tank at once; Flashpoint makes a stack's whole burn land instantly.
 - **Sets: three per build, 15 in all.** The five builds (Brawler, Lancer, Furnace, Miser, Juggler) each have three sets; the ten new ones have 4-piece rules like Deep Fryer's *Battered*, Meltdown's *Critical Mass*, Boiler Room's *Pressure Cooker* and Bandolier's *Quick Draw*. Set pieces roll a random lane of their slot and scale with the tier they dropped at.
 - **Two new fuels.** **Rad Syrup** (Glow Crater, threat 12): its stacks get stronger the longer they burn. **Fryer Oil** (Sewer Delta, threat 12): its kills drop cuts already fried, which skip the smoker and sell for more.
@@ -49,7 +63,7 @@ Art: the HD post-apocalyptic art pack, fitted to the game by `tools/art_pipeline
   - **Recalibrate** copies the best roll your **Library** has seen for that slot (scrapping records every affix), for twice the reroll price.
   - **Mutate** rerolls or adds a behavior on Mutated and Malevolent parts, paid with **Mutagen**, a new rare resource from elites past threat 15 and from scrapping Mutated (1) and Malevolent (5) parts.
 - **The endgame.**
-  - **Infested runs:** past threat 25, salvage is T4 only, and every level adds a **mutator** (Armored Season, Heat Wave, Swarm, Elite Pack, Static Front) along with better quality and more Mutagen. The HUD lists them.
+  - **Infested runs:** past threat 21 (v0.6; was 25), salvage is T4 only, and every level adds a **mutator** (Armored Season, Heat Wave, Swarm, Elite Pack, Static Front) along with better quality and more Mutagen. The HUD lists them.
   - **Targeted loot:** each destination features one slot a day (4× drops). For 60 Shards you can pick it yourself.
   - **The weekly Gauntlet** (Map → WEEKLY GAUNTLET): the same seed, destination and three mutators for everyone that week. It starts at threat 20, and the score is the deepest threat, ties broken by time. There's a local board, overall and per fuel; each entry keeps its build code.
 - **Loadouts** (Loadout tab → LOADOUTS):
@@ -62,23 +76,19 @@ Art: the HD post-apocalyptic art pack, fitted to the game by `tools/art_pipeline
 - **Up to four tank mounts** (key **4** picks the fourth).
 - **Import your v0.3 save** from the main menu (shown when this version has no progress yet). Old parts become their nearest lane part with quality and affixes kept, and you learn the lanes they belong to. The v0.3 save itself is only read.
 
-**Balance (BALANCE_REPORT.md):**
-- Every lane sits within ±1.7 threat levels of the reference on an endgame kit, and every keystone within −0.9 to +2.2. The proposal's first numbers spread from −11.6 to +1.9.
-- An optimal build (every slot in its lane, all Malevolent) takes about **1.8 hours of Infested farming** (median 22 runs).
-- Careers reach threat 20 in 1.6 hours (v0.3: 1.8), and 6 of 7 reach threat 25 (v0.3: 2 of 14).
-- Gear drops taper off past threat 18 so the top end isn't flooded.
+**Balance in v0.4** (superseded by v0.6's pass, see BALANCE_REPORT_v04.md): lanes within ±1.7 threat levels of a reference kit, keystones −0.9 to +2.2, and gear drops tapering off past threat 18.
 
 **Adding content:** lanes, keystones, fuels, mutators, effects and sets are all resource files you edit in the Inspector. See **CONTENT_GUIDE.md**; **CONTENT_CATALOG.md** lists everything in the game.
 
 ## Opening it
 
 1. Install **Godot 4.7.2**, the current stable release (standard build). The project is saved in Godot 4.7 format and is tested on 4.7.2. Older 4.x editors will warn that it was made with a newer version.
-2. In the Project Manager choose **Import** and select `project.godot` **in this folder** (`v0.5_live_fire`).
-3. The first open imports the art. Press **F5** to play. To keep your v0.4 progress, press **IMPORT v0.4 SAVE** on the main menu before starting.
+2. In the Project Manager choose **Import** and select `project.godot` **in this folder** (`v0.6_balance`).
+3. The first open imports the art. Press **F5** to play. To keep your v0.5 progress, press **IMPORT v0.5 SAVE** on the main menu before starting.
 
-**It is completely separate from v0.1 to v0.4.** This build has its own project name (*Malevolent Meat Master v0.5*), its own save folder (`MalevolentMeatMaster_v05`) and its own save file (`meatmaster_v05_save.json`). Your older games and saves are never touched (importing only reads them). Godot also skips any sub-folder that holds its own `project.godot`, so keeping this folder inside the v0.1 folder doesn't affect v0.1.
+**It is completely separate from v0.1 to v0.5.** This build has its own project name (*Malevolent Meat Master v0.6*), its own save folder (`MalevolentMeatMaster_v06`) and its own save file (`meatmaster_v06_save.json`). Your older games and saves are never touched (importing only reads them). Godot also skips any sub-folder that holds its own `project.godot`, so keeping this folder inside the v0.1 folder doesn't affect v0.1.
 
-On Windows the save is in `%APPDATA%\MalevolentMeatMaster_v05\`. **NEW GAME** on the main menu clears it (after asking).
+On Windows the save is in `%APPDATA%\MalevolentMeatMaster_v06\`. **NEW GAME** on the main menu clears it (after asking).
 
 ## Controls
 
@@ -183,8 +193,10 @@ The spec marks some numbers as *proposed*, and a few details only came up while 
 | **Elites** | 1% chance, +0.2% per threat level and +1% per heat-dial level. Elites have triple pools, always drop meat, and have a 40% chance to drop a set piece. |
 | **Smoker and counter** | The smoker cooks 40 cuts per run, +40 per level. The counter sells one cut every 10 s, 50% faster per level. |
 | **Scrapping** | Salvage gives parts, not money: scrapping a part returns half its crafting materials (times quality) plus 1 + 2 per tier Scrap Metal, and can overfill storage like run loot. It also teaches the part's lane, records its affixes in the Library, and gives Mutagen for Mutated (1) and Malevolent (5) parts. |
-| **Tiers** | Crafting and salvage follow your best threat: T2 from threat 3, T3 from 6, T4 from 9. Past threat 6, salvage only drops the top two tiers you've reached; Infested runs drop T4 only. |
-| **Gear drops at the top end** | Kills per minute explode past threat 20, so gear drops (salvage crates, set pieces, keystones, elite Mutagen) taper off past threat 18: ×0.75 per level, about ×0.05 by threat 28. Materials, meat and ingredients don't taper. Without it, one Infested run brought home ~390 T4 parts. |
+| **Difficulty curve (v0.6)** | On top of each map's growth, every mutant pool toughens ×1.19 a level up to threat 11 and ×1.10 a level after it (`CURVE`). Spawns reach full speed around threat 12. |
+| **Tiers** | Crafting follows your best threat and salvage the run's threat: T2 from threat 6, T3 from 12, T4 from 16 (v0.6; was 3 / 6 / 9). Once T3 is open, salvage only drops the top two tiers; Infested runs drop T4 only. |
+| **Malevolent drops (v0.6)** | Salvage and set pieces top out at Mutated before the Infested levels (22+), and roll 2 quality levels higher per Infested level there (`INFESTED_QUALITY_PER_LEVEL`). Crafting and quality upgrades can still make Malevolent parts; the last step, Mutated → Malevolent, costs ×0.4 (`MAL_UPGRADE_MULT`), so the endgame farm takes about two hours. |
+| **Gear drops** | Kills per minute explode as threat rises, so gear drops (salvage crates, set pieces, keystones, elite Mutagen) thin out from threat 6: ×0.88 per level (v0.6; v0.4 tapered from 18 at ×0.75). Materials, meat and ingredients don't taper. |
 | **Keystones** | About 0.15% of salvage crates from threat 15 and 0.4% in Infested runs (three times that from elites), on top of the gear taper. |
 | **Rerolls** | One affix at a time. Prices: Sprinkles at half the part's cost; the second affix you touch adds 10× its tier's material, the third adds 3× in Shards. +30% per try on the same affix, capped at 2×. Optimize: 5× tier material for +10% of the range. Recalibrate: 2× the reroll price. Mutate: Mutagen 1 (T1–T2), 2 (T3), 4 (T4). |
 | **Offline time** | Brewing, vats, spoilage, fatigue recovery, cats and sales all run on real time and catch up in 5-minute steps when you return. |
@@ -196,6 +208,7 @@ The spec marks some numbers as *proposed*, and a few details only came up while 
 
 All numbers live in `scripts/data/balance.gd` unless noted.
 
+* **The career clock (v0.6):** `CURVE` is the difficulty curve (`[[up to threat, factor per level], ...]` on every mutant pool), `TIER_UNLOCK` the threats that open T2/T3/T4, `EndgameDB.INFESTED_FROM` where Infested starts, `PRE_INFESTED_MAX_QUALITY` the best salvage before it, `GEAR_TAPER_*` how drops thin out, `INFESTED_QUALITY_PER_LEVEL` how much better Infested salvage is, and `GEAR_COST_MULT` / `STILL_COST_MULT` / `UPGRADE_COST_MULT` / `QUALITY_UPGRADE_MULT` / `MAL_UPGRADE_MULT` (the Malevolent step alone, the farm's price) scale prices. The Pressure Cooker's window is `COOKER_TIME` / `COOKER_FLOW` / `COOKER_CD` / `COOKER_VENT`. They are static vars, so the lab can try new values without editing files (`Balance.apply_rules`, see BALANCE_LAB.md section 8); check a change with `tools/balance/careers.py` and `timeline.py`.
 * **Runs too easy or too hard:** `MUTANT_POOL_MULT` scales every mutant; destination `growth` in `world_db.gd`, `THREAT_INTERVAL` and the spawn settings shape the curve.
 * **Income (all of it is meat):** `MEAT_VALUE_PER_THREAT`, the cut `base` values in `world_db.gd`, `SMOKER_BASE`/`SMOKER_PER_LEVEL`, `BATCH_PORTIONS`, `SELL_INTERVAL`/`COUNTER_SPEED_PER_LEVEL`, the `FIT_BEST`/`FIT_WORST` taste-fit range, `FATIGUE_*` and `SHOGGOTH_MULT`. Check a change with `tools/balance/careers.py` and `economy.py` (BALANCE_LAB.md).
 * **Fuel or heat too tight:** change the `STILL_REGEN_*` and `STILL_TANK_*` values, `HEAT_PER_UNIT_SCALE`, the shroud `heat_cap`/`cool` values in `item_db.gd`, and `EXTRA_TANK_*`.
@@ -279,6 +292,7 @@ The test scenes write to their own save files and never touch your real save.
   - loadouts (no cap, scrap locks, missing parts) and build codes;
   - Infested salvage, targeted loot, the Gauntlet board, and save/load of everything new;
   - then a sweep of short headless runs, one per lane, keystone, new fuel and new set, plus an Infested and a Gauntlet run, so every new combat rule runs. `-- quick` skips the sweep.
+* `v06_test.tscn` (57 checks) covers v0.6: the FPS counter setting; the difficulty curve, tier unlocks, Infested from 22, no Malevolent salvage before it and better salvage with every Infested level, the still blueprint order, the gear taper and the new map growth; the retuned lanes, keystones and sets (and that every bonus text, the Pressure Cooker tooltip included, quotes its numbers and no bonus is empty); the lab's rules hook; and importing a v0.5 save.
 * `v05_test.tscn` (44 checks) covers v0.5: every fuel's fire recipe (and that the fuels really differ), the colour-only fallback for new fuels, the FIRE EFFECTS setting, and importing a v0.4 save.
 * `fire_demo.tscn` plays a real run with a scripted pig (can't die, never runs dry, sweeps its aim, swaps tanks) and, with `-- check`, checks the live fire: the nozzle is hot, the flame reaches its range, values stay finite, mutants are in the mask, old burn sprites are hidden, the fuel mix adds up. Options: `fuels=fuel_lard,fuel_napalm`, `key=key_gatling_drum`, `quality=0|1|2`, `threat=10`, `swap=2.5`, `aim=sweep|still|up`, `caption=TEXT`, `shot=<png> at=<seconds>`. It needs a display and `--fixed-fps 60`. It also made the demo video.
 * `hub_test.tscn` tours every tab, spot and sub-tab, then clicks random enabled buttons, including the game menu, status sheet and settings (default 600; add `-- clicks=1500` for more) to catch UI errors.
@@ -294,6 +308,7 @@ godot --headless --path . res://tests/hub_test.tscn
 godot --headless --path . --fixed-fps 60 res://tests/v04_test.tscn
 godot --headless --path . --fixed-fps 60 res://tests/smoke_test.tscn -- strong dest=rust_flats
 godot --headless --path . res://tests/v05_test.tscn
+godot --headless --path . res://tests/v06_test.tscn
 godot --path . --fixed-fps 60 res://tests/fire_demo.tscn -- check key=key_backdraft_ring fuels=fuel_rad
 ```
 
@@ -309,4 +324,4 @@ godot --path . --fixed-fps 60 res://tests/fire_demo.tscn -- check key=key_backdr
 * Still attachments keep their v0.3 linear upgrades; archetype lanes cover gun parts and tank mods only (decision 1).
 * There is no tutorial. Toasts and panel notes do the explaining.
 * There is no music yet; the volume slider covers the sound effects.
-* Balance and the economy have been checked by bots (thousands of lab runs and long-play careers), not yet by human long play. See **BALANCE_REPORT.md**.
+* Balance and the economy have been checked by bots (thousands of lab runs and long-play careers), not yet by human long play. The career clock assumes a player who extracts sensibly and spends steadily; a careful player will be slower, a daring one faster. See **BALANCE_REPORT.md** for what is still outside the targets.

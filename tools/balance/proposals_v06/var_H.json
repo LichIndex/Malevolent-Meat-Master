@@ -1,0 +1,1 @@
+{"bandolier_juggler": {"build": "bandolier_juggler", "dest": "outskirts", "overrides": {"sets": {"bandolier": {"4": {"stats": {"potency_pct": 0.9}}}}}}}

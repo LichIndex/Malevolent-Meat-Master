@@ -17,6 +17,7 @@ ROOT = Path(__file__).resolve().parents[2]          # the Godot project
 GODOT = os.environ.get("GODOT", "/opt/godot/Godot_v4.7.2-stable_linux.x86_64")
 PROCS = int(os.environ.get("LAB_PROCS", str(max(1, (os.cpu_count() or 2)))))
 WORK = Path(os.environ.get("LAB_WORK", ROOT / "tools" / "balance" / "work"))
+FPS = os.environ.get("LAB_FPS", "60")                # v0.6: the sim's fixed frame rate (30 halves wall time; see BALANCE_LAB.md)
 
 SLOTS = ["line", "nozzle", "chassis", "pump", "igniter", "filter", "shroud"]
 FUELS = ["fuel_lard", "fuel_napalm", "fuel_thermite", "fuel_ion", "fuel_hooch", "fuel_rad", "fuel_fryer"]
@@ -107,7 +108,7 @@ def run_jobs(jobs: list, name: str, procs: int = PROCS, quiet=False) -> list[dic
         op = WORK / f"{name}.part{k}.csv"
         jp.write_text(json.dumps(ch))
         log = open(WORK / f"{name}.log{k}.txt", "a")
-        cmd = [GODOT, "--headless", "--path", str(ROOT), "--fixed-fps", "60", "res://dev/balance_lab.tscn", "--",
+        cmd = [GODOT, "--headless", "--path", str(ROOT), "--fixed-fps", FPS, "res://dev/balance_lab.tscn", "--",
                f"jobs={jp}", f"out={op}", f"save=user://lab_save_{name}_{k}.json"]
         running.append((subprocess.Popen(cmd, stdout=log, stderr=subprocess.STDOUT), op, len(ch)))
     while any(p.poll() is None for p, _, _ in running):

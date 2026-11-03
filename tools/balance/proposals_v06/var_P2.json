@@ -1,0 +1,156 @@
+{
+ "st_r128": {
+  "build": "steeple_marksman",
+  "overrides": {
+   "rules": {
+    "DEST_GROWTH": {
+     "rust_flats": {
+      "armor": 1.28,
+      "health": 1.13
+     }
+    }
+   }
+  }
+ },
+ "fo_r128": {
+  "build": "foundry_furnace",
+  "overrides": {
+   "rules": {
+    "DEST_GROWTH": {
+     "rust_flats": {
+      "armor": 1.28,
+      "health": 1.13
+     }
+    }
+   }
+  }
+ },
+ "fo_r128_p20": {
+  "build": "foundry_furnace",
+  "overrides": {
+   "rules": {
+    "DEST_GROWTH": {
+     "rust_flats": {
+      "armor": 1.28,
+      "health": 1.13
+     }
+    }
+   },
+   "sets": {
+    "foundry": {
+     "3": {
+      "stats": {
+       "potency_pct": 0.2
+      }
+     }
+    }
+   }
+  }
+ },
+ "fo_r128_p30": {
+  "build": "foundry_furnace",
+  "overrides": {
+   "rules": {
+    "DEST_GROWTH": {
+     "rust_flats": {
+      "armor": 1.28,
+      "health": 1.13
+     }
+    }
+   },
+   "sets": {
+    "foundry": {
+     "3": {
+      "stats": {
+       "potency_pct": 0.3
+      }
+     }
+    }
+   }
+  }
+ },
+ "bo_noset": {
+  "build": "boiler_furnace",
+  "overrides": {
+   "sets": {
+    "boiler_room": {
+     "2": {
+      "stats": {
+       "heat_cap_pct": 0.0
+      }
+     },
+     "3": {
+      "mechanics": {
+       "hot_bonus": 0.0
+      }
+     },
+     "4": {
+      "mechanics": {
+       "pressure_cooker": 0.0
+      }
+     }
+    }
+   }
+  }
+ },
+ "bo_fan": {
+  "build": "boiler_furnace",
+  "overrides": {},
+  "swap": {
+   "nozzle": "fan"
+  }
+ },
+ "bo_gusher": {
+  "build": "boiler_furnace",
+  "overrides": {},
+  "swap": {
+   "line": "gusher"
+  }
+ },
+ "bo_heatsink": {
+  "build": "boiler_furnace",
+  "overrides": {},
+  "swap": {
+   "shroud": "heatsink"
+  }
+ },
+ "bo_nokey": {
+  "build": "boiler_furnace",
+  "overrides": {},
+  "key": null
+ },
+ "fr_sum": {
+  "build": "fry_cook",
+  "overrides": {}
+ },
+ "fr_sum_b50": {
+  "build": "fry_cook",
+  "overrides": {
+   "sets": {
+    "deep_fryer": {
+     "4": {
+      "mechanics": {
+       "battered": 0.01,
+       "battered_cap": 0.5
+      }
+     }
+    }
+   }
+  }
+ },
+ "fr_sum_b60": {
+  "build": "fry_cook",
+  "overrides": {
+   "sets": {
+    "deep_fryer": {
+     "4": {
+      "mechanics": {
+       "battered": 0.01,
+       "battered_cap": 0.6
+      }
+     }
+    }
+   }
+  }
+ }
+}

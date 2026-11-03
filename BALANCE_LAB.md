@@ -154,6 +154,57 @@ python3 tools/balance/archetypes.py report         # tables from the saved CSVs,
 
 Job keys added for v0.4: `start_threat`, `gauntlet`, `upgrades` (e.g. `{"workbench": 5}`), and a 5th item-spec entry `{"lane": "fan", "tier": 4}` for set pieces. New result columns: `mutagen`, `mutators`, `sal_q`, `sal_t4`, `sal_keys`, `sal_sets`, `fried`, `lanes`.
 
+### 8. v0.6: whole builds, the difficulty curve and the career clock
+
+v0.6 tuned the game against two specs: **a ~6 hour career to the top tier of gear plus ~2 hours of 22+ farming to a 90%-of-ideal loadout**, and **every distinct build's optimal loadout within 20% power of the others**. That needed three new tools, a way to try any balance number without editing files, and fixes to both bots.
+
+**Rules overrides.** The numbers the pass tuned are `static var`s in `scripts/data/balance.gd` (plus `EndgameDB.INFESTED_FROM`), so `Balance.apply_rules({...})` changes them in memory. Lab jobs take them as `"overrides": {"rules": {...}}`; the career bot takes `rules=/abs/rules.json`; `careers.py runs seeds tag strategies rules.json` passes it on. `tools/balance/proposals_v06/` holds every rules file and proposal this pass ran (`rules_v1a` ... `rules_v7`, `rules_farm_k2`, `prop_A` ... `prop_F`, and the `var_*` local searches).
+
+| Rule | What it does |
+|---|---|
+| `CURVE` | the difficulty curve: `[[up to threat, factor per level], ...]` on every mutant pool, on top of the map's growth |
+| `TIER_UNLOCK` | best threat (crafting) and run threat (salvage) that open T2, T3 and T4 |
+| `DEST_GROWTH` | per-map growth overrides (the shipped values are baked into `world_db.gd`) |
+| `GROWTH_BONUS` | added to every map's growth |
+| `SPAWN_INTERVAL_*`, `PACK_CHANCE_*`, `ELITE_*` | the waves |
+| `GEAR_TAPER_*`, `SALVAGE_*`, `PRE_INFESTED_MAX_QUALITY`, `INFESTED_QUALITY_PER_LEVEL` | drops (the last: extra salvage quality per Infested level) |
+| `COOKER_TIME`, `COOKER_FLOW`, `COOKER_CD` | the Boiler Room 4-piece's Pressure Cooker window |
+| `GEAR_COST_MULT`, `STILL_COST_MULT`, `UPGRADE_COST_MULT`, `QUALITY_UPGRADE_MULT` | Energy Sprinkle prices |
+
+`python3 tools/balance/bake_v06.py proposal.json` writes a proposal (rules, sets, lanes, keystones, fuels, and the player-facing `texts`) into the game files and keeps `.bak` copies.
+
+**`builds.py`: whole builds.** A *build* is a complete endgame loadout around one set: four set pieces on the lanes the build wants, lane parts in the other three slots, one keystone, tank mods, fuels and a home map. Every part is T4 Malevolent with three chosen affixes at 90% of their range, and every build gets the same infrastructure (stills 8/8, attachments at level 3, Fridge-Door Cuirass), so builds differ only in what they are. The 15 builds (one per set) cover all five archetypes, all seven fuels, all four maps and all eight keystones; they are the `BUILDS` table.
+
+```
+python3 tools/balance/builds.py builds final 6 - all 16          # 15 builds x 6 seeds, from threat 16 to death
+python3 tools/balance/builds.py calib final - 16 grease_bomber    # damage x0.83 / x1.2 / x1.44 on one build
+python3 tools/balance/builds.py variants r1 proposals_v06/var_r1.json - 16 6   # local search (overrides file or -)
+python3 tools/balance/builds.py ladder k123 proposals_v06/ladder_k123.json v06            # stage kits
+python3 tools/balance/report_v06.py builds results/builds_final.csv results/calib_final.csv
+```
+
+- **Power.** Threat reached is a log scale of power. `calib` measures how many levels x1.2 damage buys at the depth the builds die at; the report turns each build's paired gap to the per-seed median into a power ratio. Past threat 22 every level adds a mutator, so the endgame is steep: on the shipped curve **2.42 levels per doubling of damage** (`results/calib_final.csv`), so x1.2 power is 0.64 levels and +-10% about +-0.33. The runs are deterministic for a given seed and content, so a build whose content didn't change keeps its numbers, and a tuning round only reruns the builds it touched.
+- **Common random numbers.** Spawns and Infested mutators now draw from their own seeded generators (`spawn_rng`, `mut_rng` in `run.gd`), so every build meets the same horde and the same mutators on a seed. Gameplay is unchanged; paired gaps got about twice as precise.
+- **Variants** swap a slot's lane (`"swap": {"nozzle": "lance"}`), drop or change the keystone (`"key": null`), change fuels, map (`"dest"`), roll (`"roll": 0.5`), quality (`"quality": 3`, `"slot_quality": {...}`) or add overrides. That is how the local searches (is this build's keystone helping? is Insulated a trap?) and the 90%-of-ideal check were run.
+- **The ladder** runs fixed stage kits (starter, T1 Tuned, T2, T3, T3 Mutated, T4, T4 Mutated, ideal) to death under candidate rules: the fastest way to see what a difficulty curve does to each stage of a career.
+
+**`timeline.py`: the career clock.** Milestones in **play hours** (runs plus hub time, without the 10-hour offline breaks between sessions): best threat 6 / 12 / 18 / 22, **T4 kit** (every gun slot and every mounted tank's mod T4), **top tier** (T4 kit and threat 22), **optimized** (top tier, every slot Mutated or better and all but two Malevolent; the lab measured that kit at about 90% of the ideal's power) and **farm** (optimized minus top tier). The career CSV gained `play_h`, `t4_slots`, `kit_slots`, `tier_mean`, `q_mean`, `mal_slots`, `mut_slots`, `low_slots` (the slots still below T4), and what each run found (`sal_n`, `sal_t4`, `sal_t4mut`, `sal_mal`).
+
+**Bot fixes (they changed the measurements).**
+
+- **Heat dial.** The career bot turned the destination heat dial up from best threat 12 (+0.03 growth per notch). At dial 4 every pool grew x1.29 a level instead of x1.17, which put a wall at about threat 21 in every career, in v0.4/v0.5 too. A player climbing for depth leaves the dial at 0, so now does the bot (`DIAL_FROM`).
+- **Crafting loop.** It crafted T4 parts that its power estimate then rated below the T3 Malevolent part already worn, scrapped them and crafted them again: up to ◆475,000 per career. It now only crafts a part that would be put on (at the Workbench's most likely quality), and never re-crafts a base at the same Workbench level.
+- **Tier nudge.** Each tier counts 6% on top of the power estimate, so the bot moves to T4 when it is close, as a player chasing the endgame does.
+- **Pushing.** After a death it farms two extractions at the safer target before pushing again (a death loses the run's salvage and meat).
+- **One-fuel chassis** are never put on by multi-tank strategies (the power estimate liked Saddle Tank; the lab says two tanks win), and the bot never trades its second tank mount for a set piece (a one-mount set chassis cost one career ~2 hours).
+- **Set pieces keep the tier they were made at**, so the bot now re-crafts each piece of its target set once a new tier opens (it used to wear a T2 Grease Gun at threat 21).
+- **Growing new parts (the last fix of the pass).** A new T4 part arrives at the Workbench's quality, below the Mutated or Malevolent T3 part it should replace, and a re-crafted set piece rolls a random lane, so every career kept one or two T2/T3 slots for hours (one wore a T1 set chassis at hour 6 because its T4 copy rolled a one-tank lane). The bot now crafts the highest open tier first, judges a new part at the quality it will be raised to, re-forges set pieces into the lane it likes (a two-tank lane for chassis), raises the new part's quality until it wins the slot, and never scraps it meanwhile (`_grow_parts`). With this, threat 22 came 1–3 hours sooner in three of four careers and the "T4 kit" milestone started to mean what it says.
+- **A game bug the careers found.** One Napalm career sat at threat 12 for four hours on Lard alone: Sewer Delta offered Fryer Oil's still blueprint (threat 12) before Swamp Napalm's (threat 4) because fuels load in file order. `GameState.blueprint_for_dest` now offers the easiest one first.
+- **Gear first in the farm phase.** Once Infested is open (best threat 22), quality upgrades on the kit (and on parts being grown) outrank facilities and stills (`_farming`). Before this the bot spent ~◆15,000 on gear in two hours of 22+ play and the rest on the Smokehouse, which is not how anyone farms an endgame loadout.
+- **lard_grease** now runs Lard + Rocket Hooch: with one tank it stalls well short of the endgame.
+- **Heat riding (LabBot).** Afterburner and Fever Grip keep the gun in the 80-95% band, a ready Pressure Cooker may hit 100%, Running Hot stays above 50%. Before, the bot stopped at 79% and these effects never fired.
+- **Speed.** The career bot no longer writes the save file on every purchase (`GameState.autosave = false`): careers run about 10x faster. Chain and spread now find neighbours with a set instead of array scans (Tesla 4-piece runs went from 140 s to normal).
+
 ## Files
 
 | File | What it does |
@@ -166,6 +217,11 @@ Job keys added for v0.4: `start_threat`, `gauntlet`, `upgrades` (e.g. `{"workben
 | `tools/balance/experiments.py` | Isolation, three-tank, random-sample and verify suites. |
 | `tools/balance/careers.py` | Long-play careers. |
 | `tools/balance/archetypes.py` | v0.4: the lane and keystone suite, tuning rounds, and the endgame farm with its runs-to-optimal model. |
+| `tools/balance/builds.py` | v0.6: the 15-build roster, damage calibration, variants (local search), the stage ladder. |
+| `tools/balance/timeline.py` | v0.6: career milestones in play hours. |
+| `tools/balance/report_v06.py` | v0.6: the report's markdown tables from the CSVs. |
+| `tools/balance/bake_v06.py` | v0.6: writes a proposal into the game files. |
+| `tools/balance/proposals_v06/` | v0.6: every rules file, proposal and variant set this pass ran. |
 | `tools/balance/analyze.py` | Calibration, paired statistics, flags, regression. |
 | `tools/balance/tune.py` | score / try / sweep / apply. |
 | `tools/balance/economy.py` | Income sources, milestones and the meat pipeline for career runs. |

@@ -1,0 +1,27 @@
+{
+ "bo_cd60": {
+  "build": "boiler_furnace",
+  "overrides": {
+   "rules": {
+    "COOKER_CD": 60.0
+   }
+  }
+ },
+ "bo_t05": {
+  "build": "boiler_furnace",
+  "overrides": {
+   "rules": {
+    "COOKER_TIME": 0.5
+   }
+  }
+ },
+ "bo_t05_cd30": {
+  "build": "boiler_furnace",
+  "overrides": {
+   "rules": {
+    "COOKER_TIME": 0.5,
+    "COOKER_CD": 30.0
+   }
+  }
+ }
+}

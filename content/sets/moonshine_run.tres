@@ -6,21 +6,23 @@
 
 [sub_resource type="Resource" id="Resource_mvmpr"]
 script = ExtResource("1_2uj43")
-text = "Hooch tanks +30% capacity"
+text = "Hooch tanks +50% capacity"
 stat_1 = "capacity_pct"
-amount_1 = 0.3
+amount_1 = 0.5
 
 [sub_resource type="Resource" id="Resource_wjuiv"]
 script = ExtResource("1_2uj43")
-text = "Swapping to Hooch fires +40% flow for 2 s"
-swap_flow = 0.4
+text = "Swapping to Hooch fires +60% flow for 2 s"
+swap_flow = 0.6
 
 [sub_resource type="Resource" id="Resource_lfmn5"]
 script = ExtResource("1_2uj43")
-text = "STILL HOT: Hooch units also apply a stack of the fuel fired before them"
+text = "STILL HOT: Hooch units also apply a stack of the fuel fired before them; Hooch stacks +60% damage"
 transform_name = "Smuggler's Hooch"
 transform_color = Color(0.9098039, 0.8784314, 0.6901961, 1)
 still_hot = true
+stat_1 = "potency_pct"
+amount_1 = 0.6
 
 [sub_resource type="Resource" id="Resource_425fr"]
 script = ExtResource("2_3yo1x")

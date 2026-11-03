@@ -1,0 +1,156 @@
+{
+ "rules": {
+  "DEST_GROWTH": {
+   "rust_flats": {
+    "armor": 1.26,
+    "health": 1.13
+   }
+  }
+ },
+ "keystones": {
+  "backdraft_ring": {
+   "mechanics": {
+    "ring_radius": 390.0
+   }
+  }
+ },
+ "fuels": {
+  "fuel_rad": {
+   "dmg": 0.18,
+   "mechanics": {
+    "age_bonus": 0.12,
+    "age_cap": 0.8
+   }
+  },
+  "fuel_thermite": {
+   "dmg": 1.0
+  }
+ },
+ "sets": {
+  "meltdown": {
+   "3": {
+    "mechanics": {
+     "elite_bonus": 0.1
+    }
+   },
+   "4": {
+    "mechanics": {
+     "critical_mass": 60.0
+    }
+   }
+  },
+  "glacier": {
+   "3": {
+    "mechanics": {
+     "chill": 0.05
+    }
+   },
+   "4": {
+    "mechanics": {
+     "chill": 0.1
+    }
+   }
+  },
+  "boiler_room": {
+   "2": {
+    "stats": {
+     "heat_cap_pct": 0.1
+    }
+   },
+   "3": {
+    "mechanics": {
+     "hot_bonus": 0.05
+    }
+   }
+  },
+  "bandolier": {
+   "3": {
+    "mechanics": {
+     "inactive_regen": 2.0
+    }
+   },
+   "4": {
+    "stats": {
+     "potency_pct": 1.5
+    }
+   }
+  },
+  "thrift_shop": {
+   "4": {
+    "stats": {
+     "potency_pct": 0.78
+    }
+   }
+  },
+  "slow_cooker": {
+   "4": {
+    "stats": {
+     "potency_pct": 0.57
+    }
+   }
+  },
+  "cocktail_hour": {
+   "4": {
+    "stats": {
+     "potency_pct": 0.75
+    }
+   }
+  },
+  "hellmouth": {
+   "3": {
+    "stats": {
+     "burn_pct": 0.2,
+     "heat_pct": -0.3
+    }
+   }
+  },
+  "steeple": {
+   "2": {
+    "stats": {
+     "range_pct": 0.0,
+     "burn_pct": 0.1
+    }
+   }
+  }
+ },
+ "texts": {
+  "sets": {
+   "meltdown": {
+    "3": "Elites take +10% from Rad Syrup",
+    "4": "CRITICAL MASS: a mutant carrying 60+ Rad stacks takes +50% from every burn"
+   },
+   "steeple": {
+    "2": "+10% burn duration"
+   },
+   "glacier": {
+    "3": "Napalm-burning mutants slow 5%",
+    "4": "FROST NAPALM: runs cold (no heat) and slows burning mutants 10%"
+   },
+   "boiler_room": {
+    "2": "Heat cap +10%",
+    "3": "Above 50% heat, Hooch stacks +5% damage"
+   },
+   "bandolier": {
+    "3": "Inactive tanks regen 200% faster",
+    "4": "QUICK DRAW: a swap within 1 s of the last costs no swap time and refunds 10 units to the tank you left; all fuels +150% stack damage"
+   },
+   "thrift_shop": {
+    "4": "LEFTOVERS: an empty Lard tank refills 40% at once (once every 20 s); Lard stacks +78% damage"
+   },
+   "slow_cooker": {
+    "4": "SIMMER: every 5th unit is free and every 10th applies 2 stacks; all fuels +57% stack damage"
+   },
+   "cocktail_hour": {
+    "4": "MOLOTOV MIX: each swap leaves a 120 px pool of the last fuel, burning 1 stack per tick for 2 s; all fuels +75% stack damage"
+   },
+   "hellmouth": {
+    "3": "All fuels +20% burn duration and 30% less heat"
+   }
+  },
+  "keystones": {
+   "backdraft_ring": {
+    "rule": "A 360-degree ring of fire, 390 px out: no aiming, nothing slips past the sides"
+   }
+  }
+ }
+}

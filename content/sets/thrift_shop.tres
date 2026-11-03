@@ -6,21 +6,23 @@
 
 [sub_resource type="Resource" id="Resource_hub6u"]
 script = ExtResource("1_6u57r")
-text = "Lard tank regen +2 units/s"
+text = "Lard tank regen +3.5 units/s"
 stat_1 = "regen_flat"
-amount_1 = 2.0
+amount_1 = 3.5
 
 [sub_resource type="Resource" id="Resource_ma44j"]
 script = ExtResource("1_6u57r")
-text = "15% of Lard units cost no fuel"
-free_unit = 0.15
+text = "20% of Lard units cost no fuel"
+free_unit = 0.2
 
 [sub_resource type="Resource" id="Resource_vtwmx"]
 script = ExtResource("1_6u57r")
-text = "LEFTOVERS: an empty Lard tank refills 40% at once (once every 20 s)"
+text = "LEFTOVERS: an empty Lard tank refills 40% at once (once every 20 s); Lard stacks +140% damage"
 transform_name = "Leftover Lard"
 transform_color = Color(0.64705884, 0.6039216, 0.45490196, 1)
 leftovers = 0.4
+stat_1 = "potency_pct"
+amount_1 = 1.4
 
 [sub_resource type="Resource" id="Resource_1as7b"]
 script = ExtResource("2_yyk57")
