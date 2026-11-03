@@ -84,12 +84,16 @@ const SPRITES := {
 	"tank_thermite": {"path": "res://assets/sprites/tanks/tank_thermite.png", "size": Vector2(36, 78), "scale": S, "origin": Vector2(18, 75), "points": {"outlet": Vector2(18, 3)}},
 	"tank_ion":      {"path": "res://assets/sprites/tanks/tank_ion.png", "size": Vector2(36, 78), "scale": S, "origin": Vector2(18, 75), "points": {"outlet": Vector2(18, 3)}},
 	"tank_hooch":    {"path": "res://assets/sprites/tanks/tank_hooch.png", "size": Vector2(36, 78), "scale": S, "origin": Vector2(18, 75), "points": {"outlet": Vector2(18, 6)}},
+	"tank_rad":      {"path": "res://assets/sprites/tanks/tank_rad.png", "size": Vector2(36, 78), "scale": S, "origin": Vector2(18, 75), "points": {"outlet": Vector2(18, 3)}},      # v0.4 placeholder (recoloured Ion)
+	"tank_fryer":    {"path": "res://assets/sprites/tanks/tank_fryer.png", "size": Vector2(36, 78), "scale": S, "origin": Vector2(18, 75), "points": {"outlet": Vector2(18, 3)}},    # v0.4 placeholder (recoloured Lard)
 	# ------------------------------------------------------------- stills (production yard)
 	"still_lard":     {"path": "res://assets/sprites/stills/still_lard.png", "size": Vector2(108, 120), "scale": 0.6667, "origin": Vector2(54, 117)},
 	"still_napalm":   {"path": "res://assets/sprites/stills/still_napalm.png", "size": Vector2(108, 120), "scale": 0.6667, "origin": Vector2(54, 117)},
 	"still_thermite": {"path": "res://assets/sprites/stills/still_thermite.png", "size": Vector2(108, 120), "scale": 0.6667, "origin": Vector2(54, 117)},
 	"still_ion":      {"path": "res://assets/sprites/stills/still_ion.png", "size": Vector2(108, 120), "scale": 0.6667, "origin": Vector2(54, 117)},
 	"still_hooch":    {"path": "res://assets/sprites/stills/still_hooch.png", "size": Vector2(108, 120), "scale": 0.6667, "origin": Vector2(54, 117)},
+	"still_rad":      {"path": "res://assets/sprites/stills/still_rad.png", "size": Vector2(108, 120), "scale": 0.6667, "origin": Vector2(54, 117)},      # v0.4 placeholder
+	"still_fryer":    {"path": "res://assets/sprites/stills/still_fryer.png", "size": Vector2(108, 120), "scale": 0.6667, "origin": Vector2(54, 117)},    # v0.4 placeholder
 	# ------------------------------------------------------------- cats (frame 0 sit, frame 1 high five)
 	"cat_long":     {"path": "res://assets/sprites/cats/cat_long.png", "size": Vector2(156, 78), "hframes": 2, "scale": S, "origin": Vector2(39, 75)},
 	"cat_short":    {"path": "res://assets/sprites/cats/cat_short.png", "size": Vector2(156, 78), "hframes": 2, "scale": S, "origin": Vector2(39, 75)},
@@ -285,6 +289,7 @@ const SPRITES := {
 	"icon_chem": {"path": "res://assets/sprites/ui/icon_chem.png", "size": Vector2(32, 32)},
 	"icon_sprinkles": {"path": "res://assets/sprites/ui/icon_sprinkles.png", "size": Vector2(32, 32)},   # Energy Sprinkles (money)
 	"icon_shards": {"path": "res://assets/sprites/ui/icon_shards.png", "size": Vector2(32, 32)},         # Blueprint Shards (sets); placeholder
+	"icon_mutagen": {"path": "res://assets/sprites/ui/icon_mutagen.png", "size": Vector2(32, 32)},       # v0.4 Mutagen; placeholder (recoloured shards)
 	"icon_ingredient": {"path": "res://assets/sprites/ui/icon_ingredient.png", "size": Vector2(32, 32)},
 	"icon_kitchen": {"path": "res://assets/sprites/ui/icon_kitchen.png", "size": Vector2(32, 32)},
 	"icon_freezer": {"path": "res://assets/sprites/ui/icon_freezer.png", "size": Vector2(32, 32)},

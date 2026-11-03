@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="MutatorDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/content/mutator_def.gd" id="1_yj161"]
+
+[resource]
+script = ExtResource("1_yj161")
+id = "elite_pack"
+display_name = "Elite Pack"
+description = "Three times as many elites."
+elite_mult = 3.0

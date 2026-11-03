@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="ArchetypeDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/content/archetype_def.gd" id="1_esgcj"]
+
+[resource]
+script = ExtResource("1_esgcj")
+id = "booster"
+order = 1
+slot = "pump"
+display_name = "Booster"
+feeds = PackedStringArray("Brawler", "Furnace")
+plays_like = "More pressure"
+benefit = "Pressure x1.5, +10% range"
+drawback = "+20% heat"
+tier_names = PackedStringArray("Bike Booster", "Car Booster", "Truck Booster", "Jet Booster")
+art = "part_pump_turbo"
+primary_mult = 1.5
+stat_1 = "range_pct"
+amount_1 = 0.1
+stat_3 = "heat_pct"
+amount_3 = 0.2

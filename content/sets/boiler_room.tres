@@ -1,0 +1,75 @@
+[gd_resource type="Resource" script_class="SetDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/content/set_bonus_def.gd" id="1_2reyx"]
+[ext_resource type="Script" path="res://scripts/content/set_piece_def.gd" id="2_0ieea"]
+[ext_resource type="Script" path="res://scripts/content/set_def.gd" id="3_rm7mt"]
+
+[sub_resource type="Resource" id="Resource_dcn1f"]
+script = ExtResource("1_2reyx")
+text = "Heat cap +25%"
+stat_1 = "heat_cap_pct"
+amount_1 = 0.25
+
+[sub_resource type="Resource" id="Resource_gmu7r"]
+script = ExtResource("1_2reyx")
+text = "Above 50% heat, Hooch stacks +20% damage"
+hot_bonus = 0.2
+
+[sub_resource type="Resource" id="Resource_dl2v6"]
+script = ExtResource("1_2reyx")
+text = "PRESSURE COOKER: reaching 100% heat starts 3 s with no overheat damage and +50% flow, then heat drops to 0 (once per 10 s)"
+transform_name = "Pressure Hooch"
+transform_color = Color(0.7607843, 0.4862745, 0.22745098, 1)
+pressure_cooker = true
+
+[sub_resource type="Resource" id="Resource_0bvwr"]
+script = ExtResource("2_0ieea")
+id = "boiler_room_shroud"
+display_name = "Boiler Jacket"
+slot = "shroud"
+description = "Asbestos, probably."
+cost = 1800
+tier = 3
+art = "part_shroud_radiator"
+
+[sub_resource type="Resource" id="Resource_tr6ey"]
+script = ExtResource("2_0ieea")
+id = "boiler_room_pump"
+display_name = "Boiler Feed"
+slot = "pump"
+description = "Clanks every third stroke."
+cost = 1800
+tier = 3
+art = "part_pump_bilge"
+
+[sub_resource type="Resource" id="Resource_3pkr4"]
+script = ExtResource("2_0ieea")
+id = "boiler_room_line"
+display_name = "Boiler Pipe"
+description = "Rated for twice the pressure. Once."
+cost = 1800
+tier = 3
+hose_color = Color(0.7607843, 0.4862745, 0.22745098, 1)
+
+[sub_resource type="Resource" id="Resource_2u3gj"]
+script = ExtResource("2_0ieea")
+id = "boiler_room_filter"
+display_name = "Scale Trap"
+slot = "filter"
+description = "Full of boiler scale and regret."
+cost = 1800
+tier = 3
+art = "part_filter_charcoal"
+
+[resource]
+script = ExtResource("3_rm7mt")
+id = "boiler_room"
+display_name = "Boiler Room"
+color = Color(0.7607843, 0.4862745, 0.22745098, 1)
+fuel = "fuel_hooch"
+drops_at = "outskirts"
+build = "Furnace"
+pieces = Array[ExtResource("2_0ieea")]([SubResource("Resource_0bvwr"), SubResource("Resource_tr6ey"), SubResource("Resource_3pkr4"), SubResource("Resource_2u3gj")])
+bonus_2 = SubResource("Resource_dcn1f")
+bonus_3 = SubResource("Resource_gmu7r")
+bonus_4 = SubResource("Resource_dl2v6")

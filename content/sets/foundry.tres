@@ -66,6 +66,7 @@ art = "part_nozzle_pinhole"
 
 [resource]
 script = ExtResource("3_wtmxw")
+build = "Furnace"
 id = "foundry"
 display_name = "Foundry Rig"
 color = Color(1, 0.5411765, 0.22745098, 1)

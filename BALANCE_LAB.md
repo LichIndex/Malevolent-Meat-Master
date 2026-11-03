@@ -134,6 +134,26 @@ It prints, per career, the income shares and the hours to threat 10/15/20/25, th
 
 The knobs are in the README's tuning cheatsheet (Income). `SMOKER_*`, `BATCH_PORTIONS` and the counter speed decide how much of the raw meat becomes money; `MEAT_VALUE_PER_THREAT` decides how fast income grows as you push deeper.
 
+### 7. v0.4: lanes, keystones and the endgame farm
+
+`tools/balance/archetypes.py` measures the archetype system against an endgame reference:
+
+```
+python3 tools/balance/archetypes.py lanes          # every lane and keystone swapped into the reference, run to death
+python3 tools/balance/archetypes.py tune tune_v04c  # a tuning round (variants with overrides, no files changed)
+python3 tools/balance/archetypes.py farm           # Infested runs with a farming build
+python3 tools/balance/archetypes.py report         # tables from the saved CSVs, plus the farm model
+```
+
+- **The reference** is an all-T4 Tuned kit with no affixes, on the first lane of every slot (Gusher, Lance, Rack, Booster, Smoulder, Distiller, Heatsink, Jerrycan), two tanks (Rendered Lard + Thermite Slurry), Fridge-Door Cuirass, at the Outskirts. Runs start at threat 12 (`start_threat`) and play until the pig dies.
+- **Each variant swaps one slot** to another lane or a keystone, so its depth compares straight against the reference.
+- **Target:** every lane within ±1.5 threat levels of the reference (about ×1.4 damage either way). Keystones may sit up to +2 above, since they're rare, but never far below.
+- **The bite test** reads the same rows: a drawback should show in `uptime`, `cooling` or `dry` (for example Insulated's slow cooling shows as time spent cooling).
+- **Tuning rounds** use overrides. `"archetypes"` and `"keystones"` overrides replace a lane's `primary_mult`, `lines` or `mechanics` for that job only. The `TUNE*` tables at the top of the script are the rounds this pass ran.
+- **The farm** starts a Mutated T4 build at threat 24 and plays into Infested levels. It records salvage per run, the quality mix (`sal_q`), T4 drops, keystones and Mutagen. `farm_model()` turns that into a Monte Carlo of "Infested runs until every slot has its lane at Mutated or better, three of them Malevolent", with the player picking the featured slot each day.
+
+Job keys added for v0.4: `start_threat`, `gauntlet`, `upgrades` (e.g. `{"workbench": 5}`), and a 5th item-spec entry `{"lane": "fan", "tier": 4}` for set pieces. New result columns: `mutagen`, `mutators`, `sal_q`, `sal_t4`, `sal_keys`, `sal_sets`, `fried`, `lanes`.
+
 ## Files
 
 | File | What it does |
@@ -145,6 +165,7 @@ The knobs are in the README's tuning cheatsheet (Income). `SMOKER_*`, `BATCH_POR
 | `tools/balance/labcore.py` | Content dump, build helpers and the parallel runner (one Godot process per CPU; `LAB_PROCS` to change). |
 | `tools/balance/experiments.py` | Isolation, three-tank, random-sample and verify suites. |
 | `tools/balance/careers.py` | Long-play careers. |
+| `tools/balance/archetypes.py` | v0.4: the lane and keystone suite, tuning rounds, and the endgame farm with its runs-to-optimal model. |
 | `tools/balance/analyze.py` | Calibration, paired statistics, flags, regression. |
 | `tools/balance/tune.py` | score / try / sweep / apply. |
 | `tools/balance/economy.py` | Income sources, milestones and the meat pipeline for career runs. |

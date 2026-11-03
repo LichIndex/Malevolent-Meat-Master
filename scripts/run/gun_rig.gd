@@ -41,7 +41,7 @@ func build(parts: Dictionary, tank_fuels: Array) -> void:
 		if fid == "":
 			continue
 		var t := Art.make_static(FuelDB.FUELS[fid]["art_tank"])
-		t.position = Art.point("player_body", "tank_%d" % mini(i, 2))
+		t.position = Art.point("player_body", "tank_%d" % mini(i, 2)) + Vector2(-18.0, -3.0) * float(maxi(0, i - 2))
 		t.set_meta("index", i)
 		t.set_meta("fuel", fid)
 		add_child(t)

@@ -1,0 +1,75 @@
+[gd_resource type="Resource" script_class="SetDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/content/set_bonus_def.gd" id="1_2uj43"]
+[ext_resource type="Script" path="res://scripts/content/set_piece_def.gd" id="2_3yo1x"]
+[ext_resource type="Script" path="res://scripts/content/set_def.gd" id="3_la38c"]
+
+[sub_resource type="Resource" id="Resource_mvmpr"]
+script = ExtResource("1_2uj43")
+text = "Hooch tanks +30% capacity"
+stat_1 = "capacity_pct"
+amount_1 = 0.3
+
+[sub_resource type="Resource" id="Resource_wjuiv"]
+script = ExtResource("1_2uj43")
+text = "Swapping to Hooch fires +40% flow for 2 s"
+swap_flow = 0.4
+
+[sub_resource type="Resource" id="Resource_lfmn5"]
+script = ExtResource("1_2uj43")
+text = "STILL HOT: Hooch units also apply a stack of the fuel fired before them"
+transform_name = "Smuggler's Hooch"
+transform_color = Color(0.9098039, 0.8784314, 0.6901961, 1)
+still_hot = true
+
+[sub_resource type="Resource" id="Resource_425fr"]
+script = ExtResource("2_3yo1x")
+id = "moonshine_run_line"
+display_name = "Moonshine Coil"
+description = "Copper, sweating."
+cost = 1800
+tier = 3
+hose_color = Color(0.9098039, 0.8784314, 0.6901961, 1)
+
+[sub_resource type="Resource" id="Resource_7wf0d"]
+script = ExtResource("2_3yo1x")
+id = "moonshine_run_pump"
+display_name = "Moonshine Thumper"
+slot = "pump"
+description = "Thumps like a heartbeat."
+cost = 1800
+tier = 3
+art = "part_pump_bilge"
+
+[sub_resource type="Resource" id="Resource_h3ad0"]
+script = ExtResource("2_3yo1x")
+id = "moonshine_run_filter"
+display_name = "Moonshine Charcoal"
+slot = "filter"
+description = "Smells of oak and sin."
+cost = 1800
+tier = 3
+art = "part_filter_charcoal"
+
+[sub_resource type="Resource" id="Resource_mcfjw"]
+script = ExtResource("2_3yo1x")
+id = "moonshine_run_nozzle"
+display_name = "Jug Spout"
+slot = "nozzle"
+description = "XXX on the side."
+cost = 1800
+tier = 3
+art = "part_nozzle_fan"
+
+[resource]
+script = ExtResource("3_la38c")
+id = "moonshine_run"
+display_name = "Moonshine Run"
+color = Color(0.9098039, 0.8784314, 0.6901961, 1)
+fuel = "fuel_hooch"
+drops_at = "outskirts"
+build = "Juggler"
+pieces = Array[ExtResource("2_3yo1x")]([SubResource("Resource_425fr"), SubResource("Resource_7wf0d"), SubResource("Resource_h3ad0"), SubResource("Resource_mcfjw")])
+bonus_2 = SubResource("Resource_mvmpr")
+bonus_3 = SubResource("Resource_wjuiv")
+bonus_4 = SubResource("Resource_lfmn5")

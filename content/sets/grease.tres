@@ -71,6 +71,7 @@ art = "part_chassis_twin"
 
 [resource]
 script = ExtResource("3_sfk2i")
+build = "Brawler"
 id = "grease"
 display_name = "Grease Fire"
 color = Color(1, 0.8156863, 0.3764706, 1)

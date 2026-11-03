@@ -8,23 +8,31 @@ extends Node
 ##
 ## Jobs are made by tools/balance/lab.py (see BALANCE_LAB.md). One job:
 ##   {"id": "...", "seed": 7, "dest": "outskirts", "dial": 0, "cap": 900, "extract_at": 0,
-##    "parts": {"line": ["line_firehose", 3, [["sticky", 0.2]], "toxic"], ...},   # base, quality, affixes, behavior
-##    "tanks": [["fuel_lard", ["tankmod_barrel", 2, []]], ["fuel_ion", null]],
+##    "parts": {"line": ["line_gusher_t2", 3, [["sticky", 0.2]], "toxic"], ...},   # base, quality, affixes, behavior
+##    "tanks": [["fuel_lard", ["tankmod_jerrycan_t3", 2, []]], ["fuel_ion", null]],
 ##    "stills": {"fuel_lard": [6, 5, [["drip_feeder", 3], null, ["potency_mixer", 2], null]]},
 ##    "armor": "armor_tire"}
 ## A row is appended as soon as its run ends, and ids already in the CSV are
 ## skipped, so an interrupted batch picks up where it stopped.
 ##
+## v0.4 job keys: "start_threat": 26 (start there, Infested mutators included),
+## "gauntlet": true (this week's Gauntlet), "upgrades": {"workbench": 5},
+## and an item spec may carry a 5th entry {"lane": "fan", "tier": 4} for set pieces.
+## "overrides" also takes "archetypes": {"gusher": {"primary_mult": 1.3}} and
+## "keystones": {"gatling_drum": {"mechanics": {...}}}.
+##
 ## "overrides" tries a content change without editing any file (the tuning loop):
 ##   {"behaviors": {"volatile": {"explode_stacks": 5}},
 ##    "affixes": {"recycling": {"min": 0.4, "max": 1.0}},
 ##    "sets": {"grease": {"4": {"mechanics": {"explode_stacks": 8}, "stats": {"potency_pct": 0.1}}}},
-##    "parts": {"nozzle_blower": {"range": 380.0}}, "fuels": {"fuel_hooch": {"dmg": 1.4}}}
+##    "parts": {"nozzle_bloom_t2": {"range": 380.0}}, "fuels": {"fuel_hooch": {"dmg": 1.4}}}
 ## Values merge into the loaded content for that job only.
 
 const COLUMNS := ["id", "seed", "dest", "dial", "end", "time", "threat", "kills", "raw", "scrap", "bits", "chem",
 	"salvage", "uptime", "dry", "cooling", "swaps", "peak_enemies", "flow", "cone", "range", "peak_dps",
-	"fuels", "sets", "behaviors", "wall_ms"]
+	"fuels", "sets", "behaviors", "wall_ms",
+	# v0.4: endgame loot and modifiers
+	"mutagen", "mutators", "sal_q", "sal_t4", "sal_keys", "sal_sets", "fried", "lanes"]
 
 var jobs: Array = []
 var job_i := -1
@@ -52,7 +60,8 @@ func _ready() -> void:
 	RunController.sim = true
 	_orig = {"behaviors": ItemDB.BEHAVIORS.duplicate(true), "affixes": ItemDB.AFFIXES.duplicate(true),
 		"sets": SetDB.SETS.duplicate(true), "parts": ItemDB.PARTS.duplicate(true), "fuels": FuelDB.FUELS.duplicate(true),
-		"pieces": SetDB.PIECES.duplicate(true)}
+		"pieces": SetDB.PIECES.duplicate(true), "archetypes": ItemDB.ARCHETYPES.duplicate(true),
+		"keystones": ItemDB.KEYSTONES.duplicate(true)}
 	var f := FileAccess.open(args.get("jobs", ""), FileAccess.READ)
 	if f == null:
 		push_error("balance_lab: cannot read jobs file " + args.get("jobs", ""))
@@ -91,6 +100,7 @@ func _next_job() -> void:
 	_apply_overrides(job.get("overrides", {}))
 	_setup_state(job)
 	RunController.sim_seed = int(job.get("seed", 1))
+	RunController.sim_start_threat = float(job.get("start_threat", 0.0))
 	run = load("res://scenes/run.tscn").instantiate()
 	add_child(run)
 	bot = LabBot.new(run, job.get("bot", {}))
@@ -129,6 +139,23 @@ func _record(end: String) -> void:
 		"%.2f" % float(run.lo["flow"]), int(run.lo["cone"]), int(run.lo["range"]), int(run.lo["peak_dps"]),
 		"|".join(PackedStringArray(fuels)), "|".join(PackedStringArray(sets)),
 		"|".join(PackedStringArray(run.lo["behavior_ids"])), Time.get_ticks_msec() - _wall]
+	var q := [0, 0, 0, 0, 0]
+	var t4 := 0
+	var keys := 0
+	var sp := 0
+	for it in run.salvage:
+		q[clampi(int(it["quality"]), 0, 4)] += 1
+		if GameState.item_tier(it) >= 4:
+			t4 += 1
+		if ItemDB.part_def(it["base"]).has("keystone"):
+			keys += 1
+		if GameState.item_set(it) != "":
+			sp += 1
+	var fried := 0
+	for k in run.fried:
+		fried += int(run.fried[k][0])
+	row.append_array([run.mutagen, run.mutators.size(), "|".join(PackedStringArray(q.map(func(v): return str(v)))), t4, keys, sp, fried,
+		"|".join(PackedStringArray(run.lo.get("lanes", [])))])
 	out.store_line(",".join(PackedStringArray(row.map(func(v): return str(v)))))
 	out.flush()
 	_ran += 1
@@ -147,6 +174,13 @@ func _item(spec: Array) -> Dictionary:
 		affixes.append({"id": String(a[0]), "value": float(a[1])})
 	var beh: String = spec[3] if spec.size() > 3 and spec[3] != null else ""
 	var it := GameState.make_item(String(spec[0]), int(spec[1]), affixes, beh)
+	if spec.size() > 4 and spec[4] is Dictionary:        # a set piece's lane and tier
+		if spec[4].has("lane"):
+			it["lane"] = String(spec[4]["lane"])
+		if spec[4].has("tier"):
+			it["tier"] = int(spec[4]["tier"])
+	elif GameState.item_set(it) != "":
+		GameState._shape_set_piece(it, int(ItemDB.part_def(it["base"]).get("tier", 3)))
 	GameState.stash.append(it)
 	return it
 
@@ -203,6 +237,14 @@ func _setup_state(j: Dictionary) -> void:
 	GameState.destination = String(j.get("dest", "outskirts"))
 	GameState.heat_dial = {GameState.destination: int(j.get("dial", 0))}
 	GameState.smoker = []
+	for u in j.get("upgrades", {}):
+		if GameState.upgrades.has(u):
+			GameState.upgrades[u] = int(j["upgrades"][u])
+	GameState.stats["best_threat"] = maxi(int(GameState.stats.get("best_threat", 0)), int(j.get("best_threat", 0)))
+	GameState.gauntlet_armed = false
+	if bool(j.get("gauntlet", false)):
+		GameState.stats["best_threat"] = maxi(int(GameState.stats["best_threat"]), EndgameDB.GAUNTLET_START_THREAT)
+		GameState.gauntlet_armed = true
 
 
 func _apply_overrides(ov: Dictionary) -> void:
@@ -212,6 +254,17 @@ func _apply_overrides(ov: Dictionary) -> void:
 	ItemDB.PARTS = _orig["parts"].duplicate(true)
 	FuelDB.FUELS = _orig["fuels"].duplicate(true)
 	SetDB.PIECES = _orig["pieces"].duplicate(true)
+	ItemDB.ARCHETYPES = _orig["archetypes"].duplicate(true)
+	ItemDB.KEYSTONES = _orig["keystones"].duplicate(true)
+	for tbl in ["archetypes", "keystones"]:
+		var target: Dictionary = ItemDB.ARCHETYPES if tbl == "archetypes" else ItemDB.KEYSTONES
+		for id in ov.get(tbl, {}):
+			for k in ov[tbl][id]:
+				if k == "mechanics" and target[id].has("mechanics"):
+					for mk in ov[tbl][id]["mechanics"]:
+						target[id]["mechanics"][mk] = ov[tbl][id]["mechanics"][mk]
+				else:
+					target[id][k] = ov[tbl][id][k]
 	for pid in ov.get("parts", {}):            # a part or a set piece
 		var target: Dictionary = ItemDB.PARTS[pid] if ItemDB.PARTS.has(pid) else SetDB.PIECES[pid]
 		for k in ov["parts"][pid]:
@@ -246,6 +299,8 @@ func _dump(path: String) -> void:
 		"fuels": FuelDB.FUELS, "attachments": FuelDB.ATTACHMENTS, "subslot_kinds": FuelDB.SUBSLOT_KINDS,
 		"armors": ItemDB.ARMORS, "destinations": WorldDB.DESTINATIONS, "enemies": EnemyDB.TYPES,
 		"balance": {"threat_interval": Balance.THREAT_INTERVAL, "behavior_chance": Balance.BEHAVIOR_CHANCE},
+		"archetypes": ItemDB.ARCHETYPES, "keystones": ItemDB.KEYSTONES, "mutators": EndgameDB.MUTATORS,
+		"tier_material_cost": ItemDB.TIER_MATERIAL_COST, "slot_material": ItemDB.SLOT_MATERIAL,
 	}
 	var f := FileAccess.open(path, FileAccess.WRITE)
 	f.store_string(JSON.stringify(d, "  ", false))

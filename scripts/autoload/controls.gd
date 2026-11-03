@@ -15,6 +15,7 @@ func _ready() -> void:
 	_add("tank_1", [_key(KEY_1)])
 	_add("tank_2", [_key(KEY_2)])
 	_add("tank_3", [_key(KEY_3)])
+	_add("tank_4", [_key(KEY_4)])                         # v0.4: up to four mounts
 	_set_cursor()
 
 

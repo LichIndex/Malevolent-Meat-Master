@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="ArchetypeDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/content/archetype_def.gd" id="1_fypkg"]
+
+[resource]
+script = ExtResource("1_fypkg")
+id = "gusher"
+order = 1
+display_name = "Gusher"
+feeds = PackedStringArray("Juggler", "Brawler")
+plays_like = "Big bore, big bursts"
+benefit = "Flow x1.35"
+drawback = "+15% heat per unit, and the tank empties 35% sooner"
+tier_names = PackedStringArray("Fat Hose", "Storm Drain Line", "Burst Main", "Hydrant Trunk")
+hose_color = Color(0.72156864, 0.20784314, 0.16470589, 1)
+primary_mult = 1.35
+stat_3 = "heat_pct"
+amount_3 = 0.15

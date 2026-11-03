@@ -23,6 +23,8 @@ var elite := false
 var burns := {}                      # tank index -> BurnStacks
 var frozen := 0.0                    # Hellmouth: local clock offset while held in the cone
 var last_hit := -99.0
+var last_damage := -99.0             # Static Front: shields refill after a quiet spell
+var deadeye_t := -99.0               # Deadeye: last time an elite took the bonus stacks
 var slow := 0.0
 var stun := 0.0
 
@@ -103,10 +105,10 @@ func local_clock(clock: float) -> float:
 	return clock - frozen
 
 
-func add_stacks(key: int, damage_per_stack: float, stacks: int, expires_at: float) -> void:
+func add_stacks(key: int, damage_per_stack: float, stacks: int, expires_at: float, born := -1.0) -> void:
 	if not burns.has(key):
 		burns[key] = BurnStacks.new()
-	burns[key].add(damage_per_stack, stacks, expires_at)
+	burns[key].add(damage_per_stack, stacks, expires_at, born)
 
 
 func stack_count() -> int:

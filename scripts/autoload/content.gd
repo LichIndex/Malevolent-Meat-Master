@@ -7,6 +7,11 @@ extends Node
 
 const EFFECTS_DIR := "res://content/effects"
 const SETS_DIR := "res://content/sets"
+const FUELS_DIR := "res://content/fuels"
+const ARCHETYPES_DIR := "res://content/archetypes"
+const KEYSTONES_DIR := "res://content/keystones"
+const MUTATORS_DIR := "res://content/mutators"
+const TIERS_FILE := "res://content/tiers.tres"
 const ID_PATTERN := "^[a-z0-9_]+$"
 const _SPRITES: Dictionary = preload("res://data/art_manifest.gd").SPRITES
 
@@ -30,6 +35,9 @@ func load_all() -> void:
 	_loaded = true
 	problems = PackedStringArray()
 	files = {}
+	_load_fuels()
+	_load_lanes()
+	_load_mutators()
 	var affixes := {}
 	var behaviors := {}
 	for path in list_files(EFFECTS_DIR):
@@ -84,6 +92,171 @@ func list_files(dir: String) -> PackedStringArray:
 			out.append(dir.path_join(f))
 	out.sort()
 	return out
+
+
+# ======================================================================= fuels
+func _load_fuels() -> void:
+	var fuels := {}
+	for path in list_files(FUELS_DIR):
+		var r := ResourceLoader.load(path)
+		if not (r is FuelDef):
+			_problem(path, "is not a FuelDef resource, skipped")
+			continue
+		var id := _id_of((r as FuelDef).id, path)
+		if id == "" or fuels.has(id):
+			if id != "":
+				_problem(path, "uses the id '%s' twice. Skipped." % id)
+			continue
+		var e: Dictionary = (r as FuelDef).to_entry()
+		if String(e["name"]).strip_edges() == "":
+			e["name"] = id.capitalize()
+		var bp: Dictionary = e["blueprint"]
+		if not bp.is_empty() and not WorldDB.DESTINATIONS.has(bp["dest"]):
+			_problem(path, "blueprint drops at unknown destination '%s'; it will never drop" % bp["dest"])
+		fuels[id] = e
+		files[id] = path
+	if fuels.is_empty():
+		problems.append("No fuels loaded from %s" % FUELS_DIR)
+	FuelDB.FUELS = fuels
+	var order := fuels.keys()
+	order.sort_custom(func(a, b): return int(fuels[a]["order"]) < int(fuels[b]["order"]) if int(fuels[a]["order"]) != int(fuels[b]["order"]) else String(a) < String(b))
+	FuelDB.ORDER = order
+
+
+# ======================================================================= lanes and keystones
+func _load_lanes() -> void:
+	# drop parts built on an earlier load (the lab reloads content)
+	for pid in ItemDB.PARTS.keys():
+		if ItemDB.PARTS[pid].has("lane") or ItemDB.PARTS[pid].has("keystone"):
+			ItemDB.PARTS.erase(pid)
+	var tiers: TierTable = null
+	if ResourceLoader.exists(TIERS_FILE):
+		tiers = ResourceLoader.load(TIERS_FILE) as TierTable
+	if tiers == null:
+		problems.append("%s is missing; using the built-in tier baselines" % TIERS_FILE)
+		tiers = TierTable.new()
+	ItemDB.TIERS = tiers
+	var lanes := {}
+	for path in list_files(ARCHETYPES_DIR):
+		var r := ResourceLoader.load(path)
+		if not (r is ArchetypeDef):
+			_problem(path, "is not an ArchetypeDef resource, skipped")
+			continue
+		var a := r as ArchetypeDef
+		var id := _id_of(a.id, path)
+		if id == "":
+			continue
+		if lanes.has(id) or files.has(id):
+			_problem(path, "uses the id '%s', already used. Skipped." % id)
+			continue
+		if not (a.slot in ItemDB.SLOTS + ["tankmod"]):
+			_problem(path, "has unknown slot '%s'. Skipped." % a.slot)
+			continue
+		var lines := _checked_lines(a.lines(), path)
+		var names := a.tier_names
+		var entry := {"slot": a.slot, "name": a.display_name.strip_edges() if a.display_name.strip_edges() != "" else id.capitalize(),
+			"feeds": Array(a.feeds), "plays_like": a.plays_like, "benefit": a.benefit.strip_edges(), "drawback": a.drawback.strip_edges(),
+			"art": a.art, "primary_mult": a.primary_mult, "mounts_set": a.mounts_set, "lines": lines, "mechanics": a.mechanics(),
+			"order": a.order}
+		lanes[id] = entry
+		files[id] = path
+		for t in [1, 2, 3, 4]:
+			var part := tiers.baseline(a.slot, t)
+			var nm: String = names[t - 1] if names.size() >= t else ""
+			part["name"] = nm.strip_edges() if nm.strip_edges() != "" else "%s Mk %d" % [entry["name"], t]
+			part["lane"] = id
+			part["desc"] = a.plays_like
+			if a.slot == "line":
+				part["hose"] = a.hose_color.to_html(false)
+				part["hose_w"] = a.hose_width
+			else:
+				part["art"] = a.art if _SPRITES.has(a.art) else _default_art(a.slot)
+			ItemDB.PARTS["%s_%s_t%d" % [a.slot, id, t]] = part
+	# slot order, then each file's `order`, then id: lanes_for_slot() lists them this way
+	var ids := lanes.keys()
+	var slot_order := ItemDB.SLOTS + ["tankmod"]
+	ids.sort_custom(func(x, y):
+		var sx := slot_order.find(lanes[x]["slot"])
+		var sy := slot_order.find(lanes[y]["slot"])
+		if sx != sy:
+			return sx < sy
+		if int(lanes[x]["order"]) != int(lanes[y]["order"]):
+			return int(lanes[x]["order"]) < int(lanes[y]["order"])
+		return String(x) < String(y))
+	var sorted := {}
+	for id in ids:
+		sorted[id] = lanes[id]
+	ItemDB.ARCHETYPES = sorted
+	var keys := {}
+	for path in list_files(KEYSTONES_DIR):
+		var r := ResourceLoader.load(path)
+		if not (r is KeystoneDef):
+			_problem(path, "is not a KeystoneDef resource, skipped")
+			continue
+		var k := r as KeystoneDef
+		var id := _id_of(k.id, path)
+		if id == "" or keys.has(id):
+			continue
+		if not (k.slot in ItemDB.SLOTS + ["tankmod"]):
+			_problem(path, "has unknown slot '%s'. Skipped." % k.slot)
+			continue
+		var mech := k.mechanics()
+		if mech.is_empty() and k.lines().is_empty():
+			_problem(path, "changes nothing (no mechanics or stat lines). Skipped.")
+			continue
+		var part := tiers.baseline(k.slot, 4)
+		part["name"] = k.display_name.strip_edges() if k.display_name.strip_edges() != "" else id.capitalize()
+		part["keystone"] = id
+		part["desc"] = k.rule
+		part["cost"] = 0
+		if k.slot == "line":
+			part["hose"] = k.hose_color.to_html(false)
+			part["hose_w"] = 6.0
+		else:
+			part["art"] = k.art if _SPRITES.has(k.art) else _default_art(k.slot)
+		keys[id] = {"slot": k.slot, "name": part["name"], "rule": k.rule.strip_edges(), "cost_text": k.cost_text.strip_edges(),
+			"feeds": Array(k.feeds), "primary_mult": k.primary_mult, "lines": _checked_lines(k.lines(), path), "mechanics": mech,
+			"min_threat": k.min_threat, "weight": maxf(0.0, k.weight), "part": "key_" + id}
+		ItemDB.PARTS["key_" + id] = part
+		files["key_" + id] = path
+	ItemDB.KEYSTONES = keys
+	for slot in ItemDB.SLOTS + ["tankmod"]:
+		if ItemDB.lanes_for_slot(slot).is_empty():
+			problems.append("No archetype lanes for the %s slot in %s" % [slot, ARCHETYPES_DIR])
+
+
+func _checked_lines(raw: Array, path: String) -> Array:
+	var out := []
+	for l in raw:
+		if not ItemDB.STATS.has(l["stat"]):
+			_problem(path, "raises unknown stat '%s'; ignored" % l["stat"])
+			continue
+		out.append(l)
+	return out
+
+
+func _default_art(slot: String) -> String:
+	var choices := SetPieceDef.art_choices(slot)
+	return choices[0] if not choices.is_empty() else ""
+
+
+# ======================================================================= mutators
+func _load_mutators() -> void:
+	var muts := {}
+	for path in list_files(MUTATORS_DIR):
+		var r := ResourceLoader.load(path)
+		if not (r is MutatorDef):
+			_problem(path, "is not a MutatorDef resource, skipped")
+			continue
+		var id := _id_of((r as MutatorDef).id, path)
+		if id == "" or muts.has(id):
+			continue
+		var e: Dictionary = (r as MutatorDef).to_entry()
+		if String(e["name"]).strip_edges() == "":
+			e["name"] = id.capitalize()
+		muts[id] = e
+		files[id] = path
+	EndgameDB.MUTATORS = muts
 
 
 # ======================================================================= effects
@@ -194,7 +367,7 @@ func set_entry(r: SetDef, path: String, sets: Dictionary, pieces: Dictionary) ->
 		bonus[tier] = _bonus_entry(r.get("bonus_%d" % tier), tier, fuel, path)
 	pieces.merge(new_pieces)
 	return {"id": id, "name": shown_name, "fuel": fuel, "color": r.color.to_html(false), "dest": dest, "rare": r.rare,
-			"pieces": piece_ids, "bonus": bonus}
+			"build": r.build.strip_edges(), "pieces": piece_ids, "bonus": bonus}
 
 
 func _bonus_entry(b, tier: int, fuel: String, path: String) -> Dictionary:
@@ -207,10 +380,8 @@ func _bonus_entry(b, tier: int, fuel: String, path: String) -> Dictionary:
 	for k in raw:
 		if not ItemDB.STATS.has(k):
 			_problem(path, "%d-piece bonus raises unknown stat '%s'; ignored" % [tier, k])
-		elif fuel != "" and not ItemDB.STATS[k]["per_fuel"]:
-			_problem(path, "%d-piece bonus raises %s, which only works on sets for all fuels; ignored" % [tier, k])
 		else:
-			stats[k] = raw[k]
+			stats[k] = raw[k]          # stats that can't be per fuel (heat cap, swap time...) apply to the whole gun
 	var e := {"text": bd.text.strip_edges(), "stats": stats, "mechanics": bd.mechanics()}
 	if e["text"] == "":
 		e["text"] = "(%d-piece bonus)" % tier
@@ -273,6 +444,7 @@ func _check_references() -> void:
 ## One line per problem, or "OK".
 func report() -> String:
 	if problems.is_empty():
-		return "Content OK: %d affixes, %d behaviors, %d sets, %d set pieces" % [
-			ItemDB.AFFIXES.size(), ItemDB.BEHAVIORS.size(), SetDB.SETS.size(), SetDB.PIECES.size()]
+		return "Content OK: %d fuels, %d lanes, %d keystones, %d affixes, %d behaviors, %d sets, %d set pieces, %d mutators" % [
+			FuelDB.FUELS.size(), ItemDB.ARCHETYPES.size(), ItemDB.KEYSTONES.size(), ItemDB.AFFIXES.size(),
+			ItemDB.BEHAVIORS.size(), SetDB.SETS.size(), SetDB.PIECES.size(), EndgameDB.MUTATORS.size()]
 	return "\n".join(problems)

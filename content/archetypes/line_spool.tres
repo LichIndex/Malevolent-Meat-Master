@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="ArchetypeDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/content/archetype_def.gd" id="1_cpqjl"]
+
+[resource]
+script = ExtResource("1_cpqjl")
+id = "spool"
+order = 3
+display_name = "Spool-Up Coil"
+feeds = PackedStringArray("Furnace")
+plays_like = "Starts slow, ends hot"
+benefit = "Flow climbs from x0.6 to x1.6 over 3 s of held fire"
+drawback = "Drops back to x0.6 whenever you let go or swap"
+tier_names = PackedStringArray("Coiled Hose", "Spring Coil", "Turbine Coil", "Reactor Coil")
+hose_color = Color(0.6039216, 0.63529414, 0.67058825, 1)
+spool_max = 1.6

@@ -110,17 +110,40 @@ func _on_overheating(delta: float) -> void:
 	if not alive:
 		return
 	_overheat_acc += delta
-	var interval := Balance.OVERHEAT_ARMOR_INTERVAL if temp_hp >= 1.0 else Balance.OVERHEAT_CORE_INTERVAL
+	var fever := thrower.mech("fever") > 0.0          # Fever Grip: overheating skips armor
+	var interval := Balance.OVERHEAT_ARMOR_INTERVAL if temp_hp >= 1.0 and not fever else Balance.OVERHEAT_CORE_INTERVAL
+	if thrower.mech("afterburner") > 0.0:
+		interval *= 0.5                                  # Afterburner: overheat damage x2
 	if _overheat_acc >= interval:
 		_overheat_acc = 0.0
-		var soaked := _absorb(1)
+		var soaked := false
+		if fever:
+			hp -= 1
+			_armor_wait = Balance.ARMOR_REGEN_DELAY
+			if hp <= 0:
+				hp = 0
+				call_deferred("_die")
+		else:
+			soaked = _absorb(1)
 		heat_damaged.emit(soaked)
 		_flash(soaked)
+
+
+## Blood Line: firing on an empty tank costs armor, then HP.
+func blood(points: int) -> void:
+	if not alive or points <= 0:
+		return
+	var soaked := _absorb(points)
+	heat_damaged.emit(soaked)
+	_flash(soaked)
 
 
 func take_hit(amount: int) -> void:
 	if not alive:
 		return
+	var bm := int(thrower.mech("burning_man"))
+	if bm > 0 and thrower.crowd >= bm and randf() < 0.3:
+		return                                           # Burning Man: 30% less damage in a crowd
 	var soaked := _absorb(amount)
 	damaged.emit(soaked)
 	_flash(soaked)

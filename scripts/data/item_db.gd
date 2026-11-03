@@ -28,44 +28,39 @@ const TIER_MATERIAL_COST := [1, 6, 15, 35, 80]
 ## cost = cash; tier sets the material cost and salvage depth.
 ## (A static var rather than a const so the balance lab can try new numbers in memory.)
 static var PARTS: Dictionary = {
-	# fuel lines: flow (units/s)
+	# T0 starters. Every other part is built at load time from an archetype lane
+	# (res://content/archetypes/) and the tier table (res://content/tiers.tres):
+	# id "<slot>_<lane>_t<tier>", e.g. line_gusher_t3. Keystones are "key_<id>".
 	"line_hose":      {"slot": "line", "name": "Garden Hose", "flow": 8.0, "cost": 60, "tier": 0, "hose": "5f8a3a", "hose_w": 3.0, "desc": "Green, cracked, smells like the old world."},
-	"line_braided":   {"slot": "line", "name": "Braided Steel Line", "flow": 12.0, "cost": 300, "tier": 1, "hose": "9aa2ab", "hose_w": 3.0, "desc": "Stripped off a crashed gyrocopter."},
-	"line_firehose":  {"slot": "line", "name": "Firehose Main", "flow": 18.0, "cost": 1100, "tier": 2, "hose": "b8352a", "hose_w": 5.0, "desc": "Irony is lost on the pig."},
-	"line_artery":    {"slot": "line", "name": "Mutant Aorta", "flow": 27.0, "cost": 4000, "tier": 3, "hose": "c94a6a", "hose_w": 5.0, "desc": "Still pulses. Pumps fuel like it pumped blood."},
-	"line_sewer":     {"slot": "line", "name": "Sewer Main", "flow": 40.0, "cost": 13000, "tier": 4, "hose": "4a3a2a", "hose_w": 7.0, "desc": "A whole city's worth of pipe."},
-	# nozzles: cone (deg, fixed) + range (px, scaled by quality)
-	"nozzle_pinhole": {"slot": "nozzle", "name": "Pinhole Jet", "cone": 12.0, "range": 390.0, "cost": 140, "tier": 0, "art": "part_nozzle_pinhole", "desc": "A needle of fire. Hits few, but keeps them burning."},
 	"nozzle_bell":    {"slot": "nozzle", "name": "Rusty Bell", "cone": 24.0, "range": 360.0, "cost": 40, "tier": 0, "art": "part_nozzle_bell", "desc": "A trumpet bell, mostly."},
-	"nozzle_fan":     {"slot": "nozzle", "name": "Fan Spreader", "cone": 40.0, "range": 380.0, "cost": 380, "tier": 1, "art": "part_nozzle_fan", "desc": "Flattened exhaust pipe."},
-	"nozzle_blower":  {"slot": "nozzle", "name": "Leaf Blower Horn", "cone": 62.0, "range": 420.0, "near_pct": 0.8, "near_range": 220.0, "heat_pct": -0.2, "cost": 1300, "tier": 2, "art": "part_nozzle_blower", "desc": "For when they are very, very close."},
-	"nozzle_shower":  {"slot": "nozzle", "name": "Shower Rose", "cone": 90.0, "range": 410.0, "near_pct": 1.0, "near_range": 240.0, "heat_pct": -0.3, "cost": 3800, "tier": 3, "art": "part_nozzle_shower", "desc": "Hot water was a luxury. This is hotter."},
-	# chassis: tank mounts. Quality shrinks the extra-tank flow penalty.
 	"chassis_strap":  {"slot": "chassis", "name": "Strap Frame", "mounts": 1, "cost": 50, "tier": 0, "art": "part_chassis_strap", "desc": "Belts and hope. One tank."},
-	"chassis_twin":   {"slot": "chassis", "name": "Twin Rack", "mounts": 2, "cost": 900, "tier": 2, "art": "part_chassis_twin", "desc": "Two tanks, welded from bedframe."},
-	"chassis_triple": {"slot": "chassis", "name": "Triple Cradle", "mounts": 3, "cost": 5000, "tier": 3, "art": "part_chassis_triple", "desc": "Three tanks. The pig's back complains."},
-	# pumps: pressure = flow bonus
 	"pump_hand":      {"slot": "pump", "name": "Hand Pump", "pressure": 0.0, "cost": 40, "tier": 0, "art": "part_pump_hand", "desc": "You squeeze, it squirts."},
-	"pump_bilge":     {"slot": "pump", "name": "Bilge Pump", "pressure": 0.12, "cost": 600, "tier": 1, "art": "part_pump_bilge", "desc": "Pulled from a boat that sank in a desert."},
-	"pump_turbo":     {"slot": "pump", "name": "Turbo Pump", "pressure": 0.25, "cost": 3000, "tier": 3, "art": "part_pump_turbo", "desc": "Whines like a jet. Makes fire go faster."},
-	# igniters: burn duration
 	"igniter_spark":  {"slot": "igniter", "name": "Spark Plug", "burn_pct": 0.05, "cost": 40, "tier": 0, "art": "part_igniter_spark", "desc": "Click. Click. Whoomph."},
-	"igniter_flare":  {"slot": "igniter", "name": "Road Flare", "burn_pct": 0.15, "cost": 500, "tier": 1, "art": "part_igniter_flare", "desc": "Burns red, burns long."},
-	"igniter_arc":    {"slot": "igniter", "name": "Arc Lighter", "burn_pct": 0.28, "cost": 2500, "tier": 3, "art": "part_igniter_arc", "desc": "A captive lightning bolt."},
-	# filters: stack damage
 	"filter_sock":    {"slot": "filter", "name": "Sock Filter", "potency_pct": 0.03, "cost": 40, "tier": 0, "art": "part_filter_sock", "desc": "It was a sock. It is still a sock."},
-	"filter_charcoal":{"slot": "filter", "name": "Charcoal Filter", "potency_pct": 0.12, "cost": 550, "tier": 1, "art": "part_filter_charcoal", "desc": "Purer fuel, meaner fire."},
-	"filter_centrifuge": {"slot": "filter", "name": "Centrifuge", "potency_pct": 0.24, "cost": 2800, "tier": 3, "art": "part_filter_centrifuge", "desc": "Spins the weak molecules out."},
-	# shroud + grip: heat capacity (scaled by quality) + cooling (fixed)
 	"shroud_tape":    {"slot": "shroud", "name": "Duct-Tape Grip", "heat_cap": 100.0, "cool": 25.0, "cost": 40, "tier": 0, "art": "part_shroud_tape", "desc": "Insulation, technically."},
-	"shroud_radiator":{"slot": "shroud", "name": "Radiator Shroud", "heat_cap": 130.0, "cool": 32.0, "cost": 650, "tier": 1, "art": "part_shroud_radiator", "desc": "A car radiator bolted round the barrel."},
-	"shroud_cryo":    {"slot": "shroud", "name": "Cryo Jacket", "heat_cap": 170.0, "cool": 42.0, "cost": 3200, "tier": 3, "art": "part_shroud_cryo", "desc": "Frost forms on it. Somehow."},
-	# tank mods: the old crafted tanks, bolted onto a still's signature tank
 	"tankmod_jug":    {"slot": "tankmod", "name": "Propane Jug Mod", "capacity_pct": 0.10, "cost": 50, "tier": 0, "desc": "Strapped on the side."},
-	"tankmod_scuba":  {"slot": "tankmod", "name": "Scuba Twins Mod", "capacity_pct": 0.30, "cost": 260, "tier": 1, "desc": "Extra bottles, extra fuel."},
-	"tankmod_heater": {"slot": "tankmod", "name": "Water-Heater Mod", "capacity_pct": 0.60, "cost": 950, "tier": 2, "desc": "Heavy. The pig does not care."},
-	"tankmod_barrel": {"slot": "tankmod", "name": "Oil Barrel Mod", "capacity_pct": 1.00, "cost": 3600, "tier": 3, "desc": "Doubles the tank. Spine optional."},
-	"tankmod_tanker": {"slot": "tankmod", "name": "Tanker Cell Mod", "capacity_pct": 1.60, "cost": 11500, "tier": 4, "desc": "Cut from a fuel truck."},
+}
+const STARTER_IDS := ["line_hose", "nozzle_bell", "chassis_strap", "pump_hand", "igniter_spark", "filter_sock", "shroud_tape", "tankmod_jug"]
+
+## Archetype lanes and keystones, filled by the Content autoload:
+##   ARCHETYPES[lane id] = {slot, name, feeds, plays_like, benefit, drawback, tier_names, art, primary_mult,
+##                          mounts_set, lines: [{stat, amount, step, benefit}], mechanics}
+##   KEYSTONES[id] = {slot, name, rule, cost_text, lines, mechanics, min_threat, weight, part}
+static var ARCHETYPES: Dictionary = {}
+static var KEYSTONES: Dictionary = {}
+## The tier table (res://content/tiers.tres): every slot's baseline numbers at T1-T4.
+static var TIERS: TierTable = null
+
+## v0.3 part ids and the v0.4 part each one becomes when an old save loads (decision 10).
+const RETIRED := {
+	"line_braided": "line_gusher_t1", "line_firehose": "line_gusher_t2", "line_artery": "line_gusher_t3", "line_sewer": "line_gusher_t4",
+	"nozzle_pinhole": "nozzle_lance_t1", "nozzle_fan": "nozzle_fan_t1", "nozzle_blower": "nozzle_bloom_t2", "nozzle_shower": "nozzle_bloom_t3",
+	"chassis_twin": "chassis_carousel_t2", "chassis_triple": "chassis_rack_t3",
+	"pump_bilge": "pump_booster_t1", "pump_turbo": "pump_booster_t3",
+	"igniter_flare": "igniter_smoulder_t1", "igniter_arc": "igniter_smoulder_t3",
+	"filter_charcoal": "filter_distiller_t1", "filter_centrifuge": "filter_distiller_t3",
+	"shroud_radiator": "shroud_heatsink_t1", "shroud_cryo": "shroud_insulated_t3",
+	"tankmod_scuba": "tankmod_jerrycan_t1", "tankmod_heater": "tankmod_jerrycan_t2", "tankmod_barrel": "tankmod_jerrycan_t3", "tankmod_tanker": "tankmod_jerrycan_t4",
 }
 
 const ARMORS := {
@@ -97,6 +92,15 @@ const STATS := {
 	"mult_armor_pct":  {"label": "Vs armor", "fmt": "+%d%% vs armor", "pct": true, "per_fuel": true, "desc": "Damage multiplier against armor."},
 	"mult_shield_pct": {"label": "Vs shields", "fmt": "+%d%% vs shields", "pct": true, "per_fuel": true, "desc": "Damage multiplier against shields."},
 	"breaker_pct":     {"label": "Vs shields + armor", "fmt": "+%d%% vs shields and armor", "pct": true, "per_fuel": true, "desc": "Damage multiplier against both shields and armor."},
+	# v0.4: lane stats
+	"mult_health_pct": {"label": "Vs health", "fmt": "%+d%% vs health", "pct": true, "per_fuel": true, "desc": "Damage multiplier against health."},
+	"cone_pct":        {"label": "Cone", "fmt": "%+d%% cone width", "pct": true, "per_fuel": false, "desc": "Wider (or narrower) flame cone."},
+	"range_pct":       {"label": "Range", "fmt": "%+d%% range", "pct": true, "per_fuel": false, "desc": "Longer (or shorter) flame reach."},
+	"heat_cap_pct":    {"label": "Heat cap", "fmt": "%+d%% heat cap", "pct": true, "per_fuel": false, "desc": "How much heat the gun holds before it overheats."},
+	"cool_pct":        {"label": "Cooling", "fmt": "%+d%% cooling", "pct": true, "per_fuel": false, "desc": "Heat shed per second."},
+	"regen_pct":       {"label": "Fuel regen", "fmt": "%+d%% fuel regen", "pct": true, "per_fuel": true, "desc": "Multiplies the tank's refill rate."},
+	"swap_pct":        {"label": "Swap time", "fmt": "%+d%% swap time", "pct": true, "per_fuel": false, "desc": "Time to swap tanks. Negative = faster."},
+	"mounts_flat":     {"label": "Tank mounts", "fmt": "+%d tank mount", "pct": false, "per_fuel": false, "desc": "Extra tank mounts on any chassis (up to 4)."},
 }
 
 ## Part effects are content files in res://content/effects/ (see
@@ -117,16 +121,50 @@ static func part_def(base: String) -> Dictionary:
 		return PARTS[base]
 	if SetDB.PIECES.has(base):
 		return SetDB.PIECES[base]
+	if RETIRED.has(base) and PARTS.has(RETIRED[base]):
+		return PARTS[RETIRED[base]]
 	return {}
+
+
+## Lane ids for a slot, in file order.
+static func lanes_for_slot(slot: String) -> Array:
+	var out := []
+	for id in ARCHETYPES:
+		if ARCHETYPES[id]["slot"] == slot:
+			out.append(id)
+	return out
+
+
+## The part id of a lane at a tier (1-4).
+static func lane_part(lane: String, tier: int) -> String:
+	if not ARCHETYPES.has(lane):
+		return ""
+	return "%s_%s_t%d" % [ARCHETYPES[lane]["slot"], lane, clampi(tier, 1, 4)]
 
 
 static func parts_for_slot(slot: String) -> Array:
 	var out := []
 	for id in PARTS:
-		if PARTS[id]["slot"] == slot:
+		if PARTS[id]["slot"] == slot and not PARTS[id].has("keystone"):
 			out.append(id)
-	out.sort_custom(func(a, b): return PARTS[a]["cost"] < PARTS[b]["cost"])
+	out.sort_custom(func(a, b): return int(PARTS[a]["tier"]) < int(PARTS[b]["tier"]) if int(PARTS[a]["tier"]) != int(PARTS[b]["tier"]) else String(PARTS[a].get("lane", "")) < String(PARTS[b].get("lane", "")))
 	return out
+
+
+## The strong end of an affix's roll range: max for "+x%" affixes, min for
+## "-x% heat" style ones whose min is the bigger reduction.
+static func affix_best(id: String) -> float:
+	var ad: Dictionary = AFFIXES.get(id, {})
+	if ad.is_empty():
+		return 0.0
+	return float(ad["min"]) if absf(float(ad["min"])) > absf(float(ad["max"])) else float(ad["max"])
+
+
+static func affix_worst(id: String) -> float:
+	var ad: Dictionary = AFFIXES.get(id, {})
+	if ad.is_empty():
+		return 0.0
+	return float(ad["max"]) if absf(float(ad["min"])) > absf(float(ad["max"])) else float(ad["min"])
 
 
 static func quality_color(q: int) -> Color:

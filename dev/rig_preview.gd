@@ -6,10 +6,10 @@ extends Node2D
 
 const BUILDS := [
 	{"parts": ["line_hose", "nozzle_bell", "chassis_strap", "pump_hand", "igniter_spark", "filter_sock", "shroud_tape"], "tanks": ["fuel_lard"], "aim": 0.0},
-	{"parts": ["line_braided", "nozzle_fan", "chassis_twin", "pump_bilge", "igniter_flare", "filter_charcoal", "shroud_radiator"], "tanks": ["fuel_lard", "fuel_thermite"], "aim": -15.0},
-	{"parts": ["line_artery", "nozzle_blower", "chassis_triple", "pump_turbo", "igniter_arc", "filter_centrifuge", "shroud_cryo"], "tanks": ["fuel_napalm", "fuel_ion", "fuel_hooch"], "aim": 10.0},
-	{"parts": ["line_sewer", "nozzle_pinhole", "chassis_twin", "pump_turbo", "igniter_arc", "filter_centrifuge", "shroud_cryo"], "tanks": ["fuel_ion", "fuel_napalm"], "aim": -30.0},
-	{"parts": ["line_firehose", "nozzle_shower", "chassis_triple", "pump_bilge", "igniter_flare", "filter_sock", "shroud_radiator"], "tanks": ["fuel_hooch", "fuel_lard", "fuel_thermite"], "aim": 25.0},
+	{"parts": ["line_gusher_t1", "nozzle_fan_t1", "chassis_carousel_t2", "pump_booster_t1", "igniter_smoulder_t1", "filter_distiller_t1", "shroud_heatsink_t1"], "tanks": ["fuel_lard", "fuel_thermite"], "aim": -15.0},
+	{"parts": ["line_gusher_t3", "nozzle_bloom_t2", "chassis_rack_t3", "pump_booster_t3", "igniter_smoulder_t3", "filter_distiller_t3", "shroud_insulated_t3"], "tanks": ["fuel_napalm", "fuel_ion", "fuel_hooch"], "aim": 10.0},
+	{"parts": ["line_gusher_t4", "nozzle_lance_t1", "chassis_carousel_t2", "pump_booster_t3", "igniter_smoulder_t3", "filter_distiller_t3", "shroud_insulated_t3"], "tanks": ["fuel_ion", "fuel_napalm"], "aim": -30.0},
+	{"parts": ["line_gusher_t2", "nozzle_bloom_t3", "chassis_rack_t3", "pump_booster_t1", "igniter_smoulder_t1", "filter_sock", "shroud_heatsink_t1"], "tanks": ["fuel_hooch", "fuel_lard", "fuel_thermite"], "aim": 25.0},
 	{"parts": ["glacier_line", "glacier_bell", "foundry_cradle", "tesla_pump", "hellmouth_spark", "grease_trap", "hellmouth_hood"], "tanks": ["fuel_napalm", "fuel_lard"], "aim": 0.0},
 ]
 

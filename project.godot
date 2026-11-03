@@ -10,11 +10,11 @@ config_version=5
 
 [application]
 
-config/name="Malevolent Meat Master v0.3"
-config/description="v0.3: main menu, flamethrower status screen, balance pass, meat-first economy, Energy Sprinkles."
+config/name="Malevolent Meat Master v0.4"
+config/description="v0.4: archetype lanes, keystones, loadouts, new sets and fuels, rerolling ladder, Infested endgame and the Gauntlet board."
 run/main_scene="res://scenes/main_menu.tscn"
 config/use_custom_user_dir=true
-config/custom_user_dir_name="MalevolentMeatMaster_v03"
+config/custom_user_dir_name="MalevolentMeatMaster_v04"
 config/features=PackedStringArray("4.7", "GL Compatibility")
 config/icon="res://icon.png"
 

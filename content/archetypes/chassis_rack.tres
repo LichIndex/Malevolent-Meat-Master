@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="ArchetypeDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/content/archetype_def.gd" id="1_04jxj"]
+
+[resource]
+script = ExtResource("1_04jxj")
+id = "rack"
+order = 1
+slot = "chassis"
+display_name = "Rack"
+feeds = PackedStringArray("Juggler")
+plays_like = "More tanks"
+benefit = "+1 tank mount"
+drawback = "-15% flow per extra tank, swaps take 0.6 s"
+tier_names = PackedStringArray("Pipe Rack", "Bed-Frame Rack", "Scaffold Rack", "Gantry Rack")
+art = "part_chassis_triple"
+stat_1 = "mounts_flat"
+amount_1 = 1.0
+stat_3 = "swap_pct"
+amount_3 = 0.5

@@ -35,11 +35,11 @@ func _ready() -> void:
 	check(is_equal_approx(lo0["tanks"][0]["capacity"], Balance.STILL_TANK_BASE), "starter tank capacity = still base")
 
 	# ------------------------------------------------------------------ crafting
-	check(G.craft("line_braided").is_empty(), "cannot craft without cash/materials")
+	check(G.craft("line_gusher_t1").is_empty(), "cannot craft without cash/materials")
 	G.cash = 500000
 	G.mats = {"scrap": 400.0, "bits": 400.0, "chem": 400.0}
-	var line := G.craft("line_braided")
-	check(not line.is_empty() and G.cash == 500000 - 300 and int(G.mats["bits"]) == 400 - 6, "craft spends cash + bits")
+	var line := G.craft("line_gusher_t1")
+	check(not line.is_empty() and G.cash == 500000 - 450 and int(G.mats["bits"]) == 400 - 6, "craft spends cash + bits")
 	G.equip(line["uid"])
 	check(G.compute_loadout()["flow"] > 8.0, "braided line raises flow")
 	var hose_uid := 0
@@ -53,7 +53,7 @@ func _ready() -> void:
 	check(G.scrap(line["uid"]) == 0, "cannot scrap equipped part")
 
 	# ------------------------------------------------------------------ stills + tanks
-	var twin := G.craft("chassis_twin")
+	var twin := G.craft("chassis_carousel_t2")
 	G.equip(twin["uid"])
 	check(G.mount_count() == 2 and G.tanks.size() == 2, "twin rack gives 2 tank mounts")
 	G.set_tank_fuel(1, "fuel_thermite")
@@ -69,7 +69,7 @@ func _ready() -> void:
 	check(lo2["tanks"].size() == 2 and lo2["tank_malus"] > 0.0, "two tanks mounted with a flow malus")
 	check(lo2["tanks"][1]["mult_armor"] >= 2.0, "thermite tank keeps its armor multiplier")
 	check(lo2["tanks"][0]["heat"] > lo0["tanks"][0]["heat"], "extra tank adds heat per unit")
-	var mod := G.craft("tankmod_scuba")
+	var mod := G.craft("tankmod_jerrycan_t1")
 	G.set_tank_mod(0, mod["uid"])
 	check(G.compute_loadout()["tanks"][0]["capacity"] > lo2["tanks"][0]["capacity"], "tank mod raises capacity")
 	# attachments

@@ -1,4 +1,4 @@
-# Art Swap Guide (v0.2)
+# Art Swap Guide (v0.4)
 
 The game now uses the **HD art pack** (the source art and manifest you uploaded), fitted to the game's sprite spec by `tools/art_pipeline/fit_art.py`. HD art is drawn at native resolution and shown 1:1 (`scale` 1.0). Swapping art never means touching gameplay code.
 
@@ -94,7 +94,9 @@ The pig is assembled from layers at runtime by `scripts/run/gun_rig.gd`, which i
 
 Fuel lines have no sprite; they are the code-drawn hose. **Set pieces** reuse their slot's part art, tinted with the set colour from the set's content file. Give a piece its own look by adding a manifest entry and pointing the piece's `art` field at it.
 
-**Signature tanks** (`tanks/*.png`, 36×78, origin bottom-centre (18,75), with an `outlet` point for the hose): `tank_lard` (greasy oil can), `tank_napalm` (swamp bladder jug), `tank_thermite` (crucible canister), `tank_ion` (glowing battery cell), `tank_hooch` (finned moonshine jug).
+**Signature tanks** (`tanks/*.png`, 36×78, origin bottom-centre (18,75), with an `outlet` point for the hose): `tank_lard` (greasy oil can), `tank_napalm` (swamp bladder jug), `tank_thermite` (crucible canister), `tank_ion` (glowing battery cell), `tank_hooch` (finned moonshine jug), and v0.4's `tank_rad` (leaded syrup flask) and `tank_fryer` (fryer-oil drum). The two v0.4 tanks are **placeholders**: recoloured copies of the Ion and Lard tanks, waiting for real art at the same size.
+
+**v0.4 archetype lanes and keystones reuse the part sprites above.** Each lane file (`content/archetypes/*.tres`) and keystone file names its sprite in **Art**: Lance uses the pinhole nozzle, Fan the fan nozzle, Bloom the shower rose, Rack the triple cradle, and so on; fuel-line lanes are drawn as hoses in the lane's **Hose Color**. To give a lane its own look, add a manifest entry `part_<slot>_<name>` with the same size and origin rules as the parts in its slot, then pick it in the lane's Art dropdown. A fourth tank sits 18 px further back than `tank_2` (the rig adds the offset), so chassis art for 4 tanks only needs to be wider.
 
 ### Enemies (face left, 4-frame walk loop)
 
@@ -142,7 +144,7 @@ Particles stay small (they are scaled by the particle systems), the rest is HD.
 
 | ID | File | Frame | Notes |
 |---|---|---|---|
-| `still_lard`, `still_napalm`, `still_thermite`, `still_ion`, `still_hooch` | `stills/*.png` | 108×120, scale 0.6667 | One themed still per fuel (kettle, bog fermenter, crucible furnace, capacitor stack, copper still), shown on yard plots. Origin = bottom centre (54,117). |
+| `still_lard`, `still_napalm`, `still_thermite`, `still_ion`, `still_hooch`, `still_rad`, `still_fryer` | `stills/*.png` | 108×120, scale 0.6667 | One themed still per fuel (kettle, bog fermenter, crucible furnace, capacitor stack, copper still, glow vat, fry station), shown on yard plots. Origin = bottom centre (54,117). `still_rad` and `still_fryer` are v0.4 placeholders (recoloured Ion and Lard stills). |
 | `cat_long`, `cat_short`, `cat_hairless`, `cat_mutant` | `cats/*.png` | 78×78 ×2 | Frame 0 = sitting, frame 1 = **paw up for the high five**. Origin = feet (39,75). |
 | `ui_spot` | `ui/spot.png` | 36×36 | 9-slice (margin 9) dashed frame for every build spot. The game tints it on hover and selection. |
 
@@ -150,7 +152,7 @@ Particles stay small (they are scaled by the particle systems), the rest is HD.
 
 | ID | File | Notes |
 |---|---|---|
-| `icon_*` | `ui/icon_*.png` | 32×32 icons. line, tank, nozzle, fuel, armor, heart, temp, cash (unused since v0.3), skull, clock, meat, crate, still, bench, cleaver, flame, wagon, chassis, pump, igniter, filter, shroud, scrap, bits, chem, **sprinkles** (Energy Sprinkles, the money), **shards** (Blueprint Shards, a placeholder drawn for v0.3), ingredient, kitchen, freezer, pantry, shed, catnip, smoker, counter, cat, rust, glow, sewer (faction badges), neutral, sauce, heat, expand, lock. |
+| `icon_*` | `ui/icon_*.png` | 32×32 icons. line, tank, nozzle, fuel, armor, heart, temp, cash (unused since v0.3), skull, clock, meat, crate, still, bench, cleaver, flame, wagon, chassis, pump, igniter, filter, shroud, scrap, bits, chem, **sprinkles** (Energy Sprinkles, the money), **shards** (Blueprint Shards, a placeholder drawn for v0.3), **mutagen** (v0.4 Mutagen; a purple recolour of shards, placeholder), ingredient, kitchen, freezer, pantry, shed, catnip, smoker, counter, cat, rust, glow, sewer (faction badges), neutral, sauce, heat, expand, lock. |
 | `ui_panel` | `ui/panel.png` | 9-slice, 54×54, margin 15. |
 | `ui_button_*` | `ui/button_*.png` | normal / hover / pressed / disabled; 9-slice, 36×36, margin 9. |
 | `ui_inset`, `ui_tooltip` | `ui/*.png` | 9-slice, 30×30, margin 6. |

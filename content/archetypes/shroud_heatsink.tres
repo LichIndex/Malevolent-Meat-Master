@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="ArchetypeDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/content/archetype_def.gd" id="1_hullv"]
+
+[resource]
+script = ExtResource("1_hullv")
+id = "heatsink"
+order = 1
+slot = "shroud"
+display_name = "Heatsink"
+feeds = PackedStringArray("Juggler", "Miser", "Lancer")
+plays_like = "Sheds heat"
+benefit = "Cooling x1.6"
+drawback = "Heat cap x0.85"
+tier_names = PackedStringArray("Fin Wrap", "Heatsink Sleeve", "Radiator Stack", "Cooling Tower")
+art = "part_shroud_radiator"
+primary_mult = 0.85
+stat_1 = "cool_pct"
+amount_1 = 0.6

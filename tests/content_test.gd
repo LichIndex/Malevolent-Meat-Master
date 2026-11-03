@@ -29,7 +29,7 @@ func _ready() -> void:
 	print(C.report())
 	check(C.problems.is_empty(), "shipped content has no problems")
 	check(ItemDB.AFFIXES.size() == 11 and ItemDB.BEHAVIORS.size() == 4, "11 affixes + 4 behaviors loaded")
-	check(SetDB.SETS.size() == 5 and SetDB.PIECES.size() == 20, "5 sets + 20 pieces loaded")
+	check(SetDB.SETS.size() == 15 and SetDB.PIECES.size() == 60, "15 sets + 60 pieces loaded (v0.4)")
 	var st: Dictionary = ItemDB.AFFIXES["sticky"]
 	check(is_equal_approx(st["min"], 0.08) and is_equal_approx(st["max"], 0.20) and st["fmt"] == "+%d%% burn duration", "sticky matches the old table")
 	check(ItemDB.AFFIXES["greasy"]["fuel"] == "fuel_lard" and ItemDB.AFFIXES["greasy"]["fmt"].begins_with("Lard:"), "greasy is lard-only with its old text")
@@ -155,7 +155,7 @@ func _ready() -> void:
 		picks[GameState.roll_behavior(0, 1.0)] = true
 	check(picks.has("zz_test_lightning") and not picks.has("spread"), "min_quality 0 lets it roll on low parts; built-ins stay Mutated+")
 	# equip the new behavior and the full new set
-	var it := GameState.make_item("line_braided", 2, [], "zz_test_lightning")
+	var it := GameState.make_item("line_gusher_t1", 2, [], "zz_test_lightning")
 	GameState.stash.append(it)
 	GameState.equip(it["uid"])
 	check(int(GameState.compute_loadout()["tanks"][0]["behaviors"].get("chain", 0)) == 3, "equipped behavior gives its mechanics to the fuel")

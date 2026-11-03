@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="ArchetypeDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/content/archetype_def.gd" id="1_0oue2"]
+
+[resource]
+script = ExtResource("1_0oue2")
+id = "drip"
+order = 2
+slot = "tankmod"
+display_name = "Drip Bottle"
+feeds = PackedStringArray("Miser", "Juggler")
+plays_like = "Small but refills"
+benefit = "This tank regens +2 / +3 / +4 / +5 units/s"
+drawback = "Capacity x0.5"
+tier_names = PackedStringArray("Drip Bottle Mod", "IV Bag Mod", "Drip Keg Mod", "Rain Barrel Mod")
+primary_mult = 0.5
+stat_1 = "regen_flat"
+amount_1 = 2.0
+step_1 = 1.0

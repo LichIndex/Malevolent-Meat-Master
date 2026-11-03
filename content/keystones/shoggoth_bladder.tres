@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="KeystoneDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/content/keystone_def.gd" id="1_1bsql"]
+
+[resource]
+script = ExtResource("1_1bsql")
+id = "shoggoth_bladder"
+slot = "tankmod"
+display_name = "Shoggoth Bladder"
+rule = "Refills 1 unit for every kill its fuel makes"
+cost_text = "No passive regen at all"
+feeds = PackedStringArray("Brawler")
+stat_1 = "regen_pct"
+amount_1 = -1.0
+kill_refill = 1.0

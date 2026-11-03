@@ -1,0 +1,75 @@
+[gd_resource type="Resource" script_class="SetDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/content/set_bonus_def.gd" id="1_ohqqs"]
+[ext_resource type="Script" path="res://scripts/content/set_piece_def.gd" id="2_v3cvp"]
+[ext_resource type="Script" path="res://scripts/content/set_def.gd" id="3_70eft"]
+
+[sub_resource type="Resource" id="Resource_0mrtw"]
+script = ExtResource("1_ohqqs")
+text = "Rad stacks age 25% faster"
+age_speed = 0.25
+
+[sub_resource type="Resource" id="Resource_lasmn"]
+script = ExtResource("1_ohqqs")
+text = "Elites take +25% from Rad Syrup"
+elite_bonus = 0.25
+
+[sub_resource type="Resource" id="Resource_v1udl"]
+script = ExtResource("1_ohqqs")
+text = "CRITICAL MASS: a mutant carrying 20+ Rad stacks takes +50% from every burn"
+transform_name = "Hot Syrup"
+transform_color = Color(0.7137255, 1, 0.22745098, 1)
+critical_mass = 20
+
+[sub_resource type="Resource" id="Resource_tif6p"]
+script = ExtResource("2_v3cvp")
+id = "meltdown_nozzle"
+display_name = "Meltdown Spire"
+slot = "nozzle"
+description = "Hums at a pitch only mutants hear."
+cost = 1800
+tier = 3
+art = "part_nozzle_fan"
+
+[sub_resource type="Resource" id="Resource_1hug3"]
+script = ExtResource("2_v3cvp")
+id = "meltdown_igniter"
+display_name = "Meltdown Core"
+slot = "igniter"
+description = "Warm to the touch. Always."
+cost = 1800
+tier = 3
+art = "part_igniter_flare"
+
+[sub_resource type="Resource" id="Resource_a62s5"]
+script = ExtResource("2_v3cvp")
+id = "meltdown_filter"
+display_name = "Meltdown Rods"
+slot = "filter"
+description = "Do not lick."
+cost = 1800
+tier = 3
+art = "part_filter_charcoal"
+
+[sub_resource type="Resource" id="Resource_esobt"]
+script = ExtResource("2_v3cvp")
+id = "meltdown_pump"
+display_name = "Coolant Pump"
+slot = "pump"
+description = "Pumps the wrong way, on purpose."
+cost = 1800
+tier = 3
+art = "part_pump_bilge"
+
+[resource]
+script = ExtResource("3_70eft")
+id = "meltdown"
+display_name = "Meltdown"
+color = Color(0.7137255, 1, 0.22745098, 1)
+fuel = "fuel_rad"
+drops_at = "glow_crater"
+build = "Lancer"
+pieces = Array[ExtResource("2_v3cvp")]([SubResource("Resource_tif6p"), SubResource("Resource_1hug3"), SubResource("Resource_a62s5"), SubResource("Resource_esobt")])
+bonus_2 = SubResource("Resource_0mrtw")
+bonus_3 = SubResource("Resource_lasmn")
+bonus_4 = SubResource("Resource_v1udl")

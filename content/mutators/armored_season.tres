@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="MutatorDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/content/mutator_def.gd" id="1_2j7iy"]
+
+[resource]
+script = ExtResource("1_2j7iy")
+id = "armored_season"
+display_name = "Armored Season"
+description = "Armor grows 6% faster per level."
+armor_growth = 0.06

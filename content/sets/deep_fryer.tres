@@ -1,0 +1,76 @@
+[gd_resource type="Resource" script_class="SetDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/content/set_bonus_def.gd" id="1_xxseb"]
+[ext_resource type="Script" path="res://scripts/content/set_piece_def.gd" id="2_qymde"]
+[ext_resource type="Script" path="res://scripts/content/set_def.gd" id="3_fxmlr"]
+
+[sub_resource type="Resource" id="Resource_lrww0"]
+script = ExtResource("1_xxseb")
+text = "Fryer Oil kills drop +25% raw cuts"
+kill_cuts = 0.25
+
+[sub_resource type="Resource" id="Resource_8xdrg"]
+script = ExtResource("1_xxseb")
+text = "+20% stack damage within 220 px"
+near_pct = 0.2
+
+[sub_resource type="Resource" id="Resource_qjxgk"]
+script = ExtResource("1_xxseb")
+text = "BATTERED: mutants within 220 px take +1% per stack on them (up to +40%), and fried cuts sell for +50%"
+transform_name = "Batter"
+transform_color = Color(1, 0.7019608, 0.2784314, 1)
+battered = 0.01
+fried = 0.5
+
+[sub_resource type="Resource" id="Resource_03qcp"]
+script = ExtResource("2_qymde")
+id = "deep_fryer_nozzle"
+display_name = "Fry Basket Spout"
+slot = "nozzle"
+description = "Drips something golden."
+cost = 1800
+tier = 3
+art = "part_nozzle_fan"
+
+[sub_resource type="Resource" id="Resource_eny7n"]
+script = ExtResource("2_qymde")
+id = "deep_fryer_filter"
+display_name = "Grease Strainer"
+slot = "filter"
+description = "Never been emptied."
+cost = 1800
+tier = 3
+art = "part_filter_charcoal"
+
+[sub_resource type="Resource" id="Resource_fixon"]
+script = ExtResource("2_qymde")
+id = "deep_fryer_igniter"
+display_name = "Fryer Element"
+slot = "igniter"
+description = "Glows orange, smells of chips."
+cost = 1800
+tier = 3
+art = "part_igniter_flare"
+
+[sub_resource type="Resource" id="Resource_6gl53"]
+script = ExtResource("2_qymde")
+id = "deep_fryer_shroud"
+display_name = "Splatter Guard"
+slot = "shroud"
+description = "Pockmarked by a decade of spit."
+cost = 1800
+tier = 3
+art = "part_shroud_radiator"
+
+[resource]
+script = ExtResource("3_fxmlr")
+id = "deep_fryer"
+display_name = "Deep Fryer"
+color = Color(1, 0.7019608, 0.2784314, 1)
+fuel = "fuel_fryer"
+drops_at = "sewer_delta"
+build = "Brawler"
+pieces = Array[ExtResource("2_qymde")]([SubResource("Resource_03qcp"), SubResource("Resource_eny7n"), SubResource("Resource_fixon"), SubResource("Resource_6gl53")])
+bonus_2 = SubResource("Resource_lrww0")
+bonus_3 = SubResource("Resource_8xdrg")
+bonus_4 = SubResource("Resource_qjxgk")

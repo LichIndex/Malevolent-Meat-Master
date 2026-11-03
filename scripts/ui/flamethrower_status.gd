@@ -67,7 +67,7 @@ func _fill() -> void:
 	_fill_tanks()
 	_fill_effects()
 	var tanks: Array = lo["tanks"]
-	var effects: int = lo["behavior_ids"].size() + lo["set_lines"].size()
+	var effects: int = lo["behavior_ids"].size() + lo["set_lines"].size() + lo.get("lanes", []).size()
 	summary.text = "PEAK DPS %d  ·  %d TANK%s  ·  RANGE %d  ·  %d EFFECT%s ON" % [
 		int(lo["peak_dps"]), tanks.size(), "" if tanks.size() == 1 else "S", int(lo["range"]),
 		effects, "" if effects == 1 else "S"]
@@ -111,6 +111,11 @@ func _fill_parts() -> void:
 			for a in it.get("affixes", []):
 				bits.append("%s %s" % [String(ItemDB.AFFIXES[a["id"]]["label"]).to_upper(), GameState.affix_text(a).to_upper()])
 			lines.append("[color=%s]%s[/color]" % [DIM, "  ·  ".join(bits)])
+			var arch := GameState.item_archetype(it)
+			if not arch.is_empty():
+				var key := ItemDB.part_def(it["base"]).has("keystone")
+				lines.append("[color=%s]%s %s · T%d[/color]" % ["#ff5a2a" if key else "#ffd27a", "KEYSTONE" if key else "LANE",
+					String(arch.get("name", "")).to_upper(), GameState.item_tier(it)])
 			var bid: String = it.get("behavior", "")
 			if bid != "" and ItemDB.BEHAVIORS.has(bid):
 				lines.append("[color=%s]* %s[/color]" % [PURPLE, String(ItemDB.BEHAVIORS[bid]["label"]).to_upper()])
@@ -165,6 +170,24 @@ func _fill_tanks() -> void:
 
 func _fill_effects() -> void:
 	var lines: Array[String] = []
+	# archetype lanes and keystones
+	var any_lane := false
+	for slot in ItemDB.SLOTS:
+		var it := GameState.find_item(int(GameState.equipped.get(slot, 0)))
+		var arch := GameState.item_archetype(it)
+		if arch.is_empty():
+			continue
+		any_lane = true
+		for l in GameState.item_lane_lines(it):
+			lines.append(l)
+	for t in GameState.tanks:
+		var mi := GameState.find_item(int(t["mod"]))
+		if not GameState.item_archetype(mi).is_empty():
+			any_lane = true
+			for l in GameState.item_lane_lines(mi):
+				lines.append(l)
+	if any_lane:
+		lines.append("")
 	# behaviors
 	var shown := {}
 	for b in lo["behavior_ids"]:

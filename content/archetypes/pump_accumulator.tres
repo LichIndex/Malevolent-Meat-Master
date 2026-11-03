@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="ArchetypeDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/content/archetype_def.gd" id="1_qwqk7"]
+
+[resource]
+script = ExtResource("1_qwqk7")
+id = "accumulator"
+order = 3
+slot = "pump"
+display_name = "Accumulator"
+feeds = PackedStringArray("Juggler", "Lancer")
+plays_like = "Saves it up"
+benefit = "Stores pressure while idle; the first 2 s of a burst fire up to +100% flow"
+drawback = "No pressure once the store is spent"
+tier_names = PackedStringArray("Squeeze Bottle", "Air Tank", "Accumulator", "Pressure Bomb")
+art = "part_pump_bilge"
+primary_mult = 0.0
+accum_bonus = 1.0

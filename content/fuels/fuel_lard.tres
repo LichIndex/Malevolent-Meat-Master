@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="FuelDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/content/fuel_def.gd" id="1_q8v3c"]
+
+[resource]
+script = ExtResource("1_q8v3c")
+id = "fuel_lard"
+display_name = "Rendered Lard"
+order = 10
+description = "Rendered from... best not to ask. Sticks to flesh, slides off metal."
+mult_shield = 0.5
+mult_armor = 0.5
+heat = 0.6
+color = Color(0.9098039, 0.7529412, 0.4392157, 1)
+still_name = "Rendering Kettle"
+tank_name = "Greasy Oil Can"
+blueprint_threat = 0

@@ -19,7 +19,7 @@ PROCS = int(os.environ.get("LAB_PROCS", str(max(1, (os.cpu_count() or 2)))))
 WORK = Path(os.environ.get("LAB_WORK", ROOT / "tools" / "balance" / "work"))
 
 SLOTS = ["line", "nozzle", "chassis", "pump", "igniter", "filter", "shroud"]
-FUELS = ["fuel_lard", "fuel_napalm", "fuel_thermite", "fuel_ion", "fuel_hooch"]
+FUELS = ["fuel_lard", "fuel_napalm", "fuel_thermite", "fuel_ion", "fuel_hooch", "fuel_rad", "fuel_fryer"]
 SHORT = {f: f.replace("fuel_", "") for f in FUELS}
 DESTS = ["outskirts", "rust_flats", "glow_crater", "sewer_delta"]
 THREAT_INTERVAL = 30.0
@@ -69,10 +69,18 @@ def build(parts: dict, tanks: list, stills: dict | None = None, armor="armor_tir
     return {"parts": parts, "tanks": tk, "stills": st, "armor": armor}
 
 
-def job(jid: str, b: dict, seed: int, dest="outskirts", dial=0, cap=900.0, extract_at=0.0, bot=None, tags=None) -> dict:
+def job(jid: str, b: dict, seed: int, dest="outskirts", dial=0, cap=900.0, extract_at=0.0, bot=None, tags=None,
+        start_threat=0.0, gauntlet=False, upgrades=None) -> dict:
+    """cap is in seconds of run clock; a run that starts at start_threat starts its clock there."""
     j = dict(b)
     j.update({"id": jid, "seed": int(seed), "dest": dest, "dial": int(dial), "cap": float(cap),
               "extract_at": float(extract_at)})
+    if start_threat:
+        j["start_threat"] = float(start_threat)
+    if gauntlet:
+        j["gauntlet"] = True
+    if upgrades:
+        j["upgrades"] = dict(upgrades)
     if bot:
         j["bot"] = bot
     if tags:
@@ -122,8 +130,9 @@ def run_jobs(jobs: list, name: str, procs: int = PROCS, quiet=False) -> list[dic
         for k in ("time", "threat", "uptime", "dry", "cooling", "flow"):
             r[k] = float(r[k])
         for k in ("seed", "dial", "kills", "raw", "scrap", "bits", "chem", "salvage", "swaps", "peak_enemies",
-                  "cone", "range", "peak_dps", "wall_ms"):
-            r[k] = int(float(r[k]))
+                  "cone", "range", "peak_dps", "wall_ms", "mutagen", "mutators", "sal_t4", "sal_keys", "sal_sets", "fried"):
+            if k in r and r[k] not in (None, ""):
+                r[k] = int(float(r[k]))
         r["tags"] = by_id[r["id"]].get("tags", {})
         out.append(r)
     missing = len(jobs) - len(out)

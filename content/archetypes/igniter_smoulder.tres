@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="ArchetypeDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/content/archetype_def.gd" id="1_5drhv"]
+
+[resource]
+script = ExtResource("1_5drhv")
+id = "smoulder"
+order = 1
+slot = "igniter"
+display_name = "Smoulder"
+feeds = PackedStringArray("Miser", "Brawler")
+plays_like = "Long, low burns"
+benefit = "Burn duration x1.6"
+drawback = "-15% stack damage"
+tier_names = PackedStringArray("Ember Plug", "Smoulder Wick", "Coal Bed", "Peat Core")
+art = "part_igniter_flare"
+primary_mult = 1.6
+stat_3 = "potency_pct"
+amount_3 = -0.15

@@ -14,7 +14,7 @@ var map_tab: MapTab
 var cat_panel: CatPanel
 var game_menu: GameMenu
 
-const CURRENCY_NAMES := {"cash": "Energy Sprinkles", "shards": "Blueprint Shards"}
+const CURRENCY_NAMES := {"cash": "Energy Sprinkles", "shards": "Blueprint Shards", "mutagen": "Mutagen"}
 
 
 func _ready() -> void:
@@ -38,17 +38,17 @@ func _ready() -> void:
 	title.position = Vector2(14, 12)
 	add_child(title)
 	var res := HBoxContainer.new()
-	res.position = Vector2(300, 14)
-	res.add_theme_constant_override("separation", 6)
+	res.position = Vector2(262, 14)
+	res.add_theme_constant_override("separation", 4)
 	add_child(res)
-	for id in ["cash", "scrap", "bits", "chem", "shards"]:
-		var icon_id: String = "icon_sprinkles" if id == "cash" else ("icon_shards" if id == "shards" else WorldDB.MATERIALS[id]["icon"])
+	for id in ["cash", "scrap", "bits", "chem", "shards", "mutagen"]:
+		var icon_id: String = "icon_sprinkles" if id == "cash" else ("icon_shards" if id == "shards" else ("icon_mutagen" if id == "mutagen" else WorldDB.MATERIALS[id]["icon"]))
 		var tip: String = CURRENCY_NAMES.get(id, WorldDB.MATERIALS.get(id, {}).get("name", id))
 		var ic := UITheme.icon_rect(icon_id, 26)
 		ic.tooltip_text = tip
 		ic.mouse_filter = Control.MOUSE_FILTER_PASS
 		res.add_child(ic)
-		var col := UITheme.CASH if id == "cash" else (UITheme.SHARDS if id == "shards" else Color(WorldDB.MATERIALS[id]["color"]))
+		var col := UITheme.CASH if id == "cash" else (UITheme.SHARDS if id == "shards" else (UITheme.MUTAGEN if id == "mutagen" else Color(WorldDB.MATERIALS[id]["color"])))
 		var l := UITheme.label("0", UITheme.SIZE_NORMAL, col)
 		l.custom_minimum_size = Vector2(76 if id == "cash" else 46, 0)
 		l.tooltip_text = tip
@@ -123,7 +123,8 @@ func _refresh() -> void:
 		_res_labels[m].add_theme_color_override("font_color",
 			UITheme.BAD if v >= GameState.mat_cap() else Color(WorldDB.MATERIALS[m]["color"]))
 	_res_labels["shards"].text = str(GameState.shards)
-	_go.text = "FIGHT: " + String(WorldDB.DESTINATIONS[GameState.destination]["name"]).to_upper()
+	_res_labels["mutagen"].text = str(GameState.mutagen)
+	_go.text = ("GAUNTLET: " if GameState.gauntlet_armed else "FIGHT: ") + String(WorldDB.DESTINATIONS[GameState.destination]["name"]).to_upper()
 
 
 func toast(text: String, color: Color = UITheme.TEXT) -> void:
@@ -157,6 +158,19 @@ func _welcome() -> void:
 		toast("Last run: extracted %d raw cuts. Sauce them in the Kitchen before they spoil." % cuts, UITheme.GOOD)
 		if r.get("blueprint", "") != "":
 			toast("Blueprint found: " + String(FuelDB.FUELS[r["blueprint"]]["still"]) + ". Build it in Production.", UITheme.ACCENT)
+		var unknown := {}
+		for it in r.get("salvage", []):
+			var pd := ItemDB.part_def(String(it.get("base", "")))
+			if pd.has("keystone"):
+				toast("Keystone found: %s! It's in your stash." % pd["name"], Color("ff5a2a"))
+			var ln := GameState.item_lane(it)
+			if ln != "" and not GameState.lane_blueprints.has(ln):
+				unknown[ln] = true
+		if not unknown.is_empty():
+			var names := []
+			for ln in unknown:
+				names.append(ItemDB.ARCHETYPES[ln]["name"])
+			toast("New lanes in your salvage (%s). Scrap one to learn its blueprint." % ", ".join(PackedStringArray(names)), UITheme.ACCENT)
 	else:
 		toast("Last run: roasted at threat %d. Lost %d%% of the materials; the smoker load came out overcooked." % [int(r.get("threat", 0)), int(round(float(r.get("lost_share", 0.0)) * 100))], UITheme.BAD)
 

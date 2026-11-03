@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="MutatorDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/content/mutator_def.gd" id="1_g5vhc"]
+
+[resource]
+script = ExtResource("1_g5vhc")
+id = "heat_wave"
+display_name = "Heat Wave"
+description = "The gun cools 30% slower."
+cool_mult = 0.7

@@ -13,6 +13,7 @@ const ARMOR := Color("b5bcc4")
 const HEALTH := Color("e8433a")
 const CASH := Color("a7e06a")         # Energy Sprinkles (the money currency; "cash" in code)
 const SHARDS := Color("7fc4ff")       # Blueprint Shards (the set currency)
+const MUTAGEN := Color("c070ff")      # Mutagen (v0.4: the rarest crafting resource)
 const SPRINKLE_MARK := "\u25C6"        # ◆, drawn by assets/fonts/sprinkle_mark.ttf when the main font lacks it
 const OUTLINE := Color("1a1012")
 
@@ -154,6 +155,24 @@ static func get_theme() -> Theme:
 	t.set_icon("tick", "HSlider", ImageTexture.new())
 	t.set_stylebox("focus", "Button", _focus_box())
 
+	# Text fields (v0.4: loadout names, notes, build codes)
+	var field := StyleBoxFlat.new()
+	field.bg_color = Color("140e0c")
+	field.border_color = Color("6a4a34")
+	field.set_border_width_all(2)
+	field.set_content_margin_all(6)
+	var field_focus := field.duplicate() as StyleBoxFlat
+	field_focus.border_color = ACCENT
+	t.set_stylebox("normal", "LineEdit", field)
+	t.set_stylebox("focus", "LineEdit", field_focus)
+	t.set_stylebox("read_only", "LineEdit", field)
+	t.set_color("font_color", "LineEdit", TEXT)
+	t.set_color("font_placeholder_color", "LineEdit", Color("6b5f4e"))
+	t.set_color("caret_color", "LineEdit", ACCENT)
+	t.set_color("selection_color", "LineEdit", Color("9a4f2a"))
+	t.set_font("font", "LineEdit", f)
+	t.set_font_size("font_size", "LineEdit", SIZE_SMALL)
+
 	# Tooltips
 	t.set_stylebox("panel", "TooltipPanel", tex_box("ui_tooltip", 10, 8))
 	t.set_color("font_color", "TooltipLabel", TEXT)
@@ -234,6 +253,16 @@ static func button(text: String, art_icon := "") -> Button:
 		b.expand_icon = true
 	b.mouse_entered.connect(func(): Sfx.play("ui_click", -18.0, 0.2, 0.05))
 	return b
+
+
+static func line_edit(placeholder: String, value := "", max_len := 60) -> LineEdit:
+	var e := LineEdit.new()
+	e.placeholder_text = placeholder
+	e.text = value
+	e.max_length = max_len
+	e.custom_minimum_size = Vector2(0, 34)
+	e.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	return e
 
 
 ## Hover click for every button under `root` (buttons made in scene files

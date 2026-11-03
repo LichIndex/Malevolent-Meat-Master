@@ -20,6 +20,8 @@ extends Resource
 @export var drops_at: String = "anywhere"
 ## Rare sets drop much less often, and their blueprints stay locked until a piece is found.
 @export var rare: bool = false
+## Which build the set is made for (Brawler, Lancer, Furnace, Miser, Juggler, or your own).
+@export var build: String = ""
 ## The pieces. Give each a different slot so all of them can be worn at once.
 @export var pieces: Array[SetPieceDef] = []
 ## Bonus with 2 pieces worn (mild).

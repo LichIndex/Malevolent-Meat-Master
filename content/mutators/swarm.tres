@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="MutatorDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/content/mutator_def.gd" id="1_kn51v"]
+
+[resource]
+script = ExtResource("1_kn51v")
+id = "swarm"
+display_name = "Swarm"
+description = "Half again as many mutants, each with 30% less health."
+count_mult = 1.5
+health_mult = 0.7

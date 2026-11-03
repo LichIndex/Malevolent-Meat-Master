@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="FuelDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/content/fuel_def.gd" id="1_yhfgu"]
+
+[resource]
+script = ExtResource("1_yhfgu")
+id = "fuel_fryer"
+display_name = "Fryer Oil"
+order = 70
+description = "Ten thousand batches deep. Whatever it kills comes out crispy."
+dmg = 0.85
+mult_health = 1.2
+mult_shield = 0.5
+mult_armor = 0.6
+burn = 0.8
+heat = 1.3
+color = Color(1, 0.7019608, 0.2784314, 1)
+still_name = "Deep-Fry Drum"
+tank_name = "Fry-Oil Tin"
+art_still = "still_fryer"
+art_tank = "tank_fryer"
+blueprint_dest = "sewer_delta"
+blueprint_threat = 12
+build_cash = 6000
+build_scrap = 60
+build_bits = 40
+build_chem = 40
+fried = 0.25

@@ -9,6 +9,10 @@ signal units_fired(units: int, tank: int)
 signal ran_dry
 signal swapped(tank: int)
 signal overheating(delta: float)     # emitted every frame the gun sits at max heat while firing
+## v0.4 mechanics the Run resolves (it owns the mutants and the pig)
+signal vented(heat_spent: float, radius: float)    # Vent Cowl / Pit Boss: burn everything near the pig
+signal blood_cost(points: int)                     # Blood Line: firing on the pig's blood
+signal swap_pool(tank: int)                        # Molotov Mix: the tank you left leaves a pool
 
 var tanks: Array = []                # profiles from GameState.compute_loadout()
 var fuel: Array = []                 # current fuel per tank
@@ -28,6 +32,25 @@ var bot_trigger := -1                # balance lab bots: 0 or 1 overrides the fi
 
 var _acc := 0.0
 var _since_fire := 99.0
+# v0.4 lane, keystone and set state
+var crowd := 0                       # mutants within close range (set by the Run each tick)
+var _spool_t := 0.0                  # seconds of held fire (Spool-Up Coil)
+var _store := 0.0                    # stored pressure, seconds (Accumulator)
+var _swap_rush := 0.0                # time left on the post-swap bonus (Carousel)
+var _swap_surge := 0.0               # time left on the swap flow surge (Moonshine Run)
+var _last_swap := -99.0
+var _clock := 0.0
+var _mix: Array = []                 # [fuel id, time] of recent swaps (Cocktail Hour)
+var _primed: Array = []              # units left at the primer bonus, per tank (Primer Cell)
+var _leftover_cd: Array = []         # seconds until Leftovers can refill again, per tank
+var _blood_acc := 0.0                # units fired on blood since the last point (Blood Line)
+var _units_total := 0                # every unit fired (Simmer)
+var _cooker_t := 0.0                 # Pressure Cooker window left
+var _cooker_cd := 0.0
+var _prev_tank := -1                 # tank fired before the active one (Still Hot)
+var _venting := 0.0
+var _fuel_units := {}                # fuel id -> units fired this run (the Gauntlet files a run under its main fuel)
+var _rng := RandomNumberGenerator.new()
 var _fire_t := 0.0
 var _flames: CPUParticles2D
 var _smoke: CPUParticles2D
@@ -38,8 +61,13 @@ var _glow: Sprite2D
 func setup(lo: Dictionary) -> void:
 	tanks = lo["tanks"]
 	fuel = []
+	_primed = []
+	_leftover_cd = []
 	for t in tanks:
 		fuel.append(float(t["capacity"]))
+		_primed.append(int(t["behaviors"].get("primer_units", 0)))
+		_leftover_cd.append(0.0)
+	_rng.seed = 12345 if RunController.sim else int(Time.get_ticks_usec())
 	flow = lo["flow"]
 	cone_deg = lo["cone"]
 	range_px = lo["range"]
@@ -57,6 +85,43 @@ func warm() -> bool:
 
 func overheated() -> bool:
 	return heat >= heat_cap - 0.001
+
+
+## A mechanic's value on the active tank (lanes and global sets ride on every tank).
+func mech(key: String, default := 0.0) -> float:
+	if tanks.is_empty():
+		return default
+	return float(profile()["behaviors"].get(key, default))
+
+
+## Overheating can't hurt the pig while a Pressure Cooker window is open.
+func cooker_open() -> bool:
+	return _cooker_t > 0.0
+
+
+## Extra stack damage the gun adds to every unit of a tank right now: swap rush,
+## primer, running hot, fever and cocktail mixes. 0 = none (+0%).
+func unit_bonus(tank: int) -> float:
+	if tank < 0 or tank >= tanks.size():
+		return 0.0
+	var b: Dictionary = tanks[tank]["behaviors"]
+	var bonus := 0.0
+	if _swap_rush > 0.0 and tank == active:
+		bonus += float(b.get("swap_bonus", 0.0))
+	if tank < _primed.size() and int(_primed[tank]) > 0:
+		bonus += float(b.get("primer_bonus", 0.0))
+	var share := heat / maxf(1.0, heat_cap)
+	if share >= 0.5:
+		bonus += float(b.get("hot_bonus", 0.0))
+	bonus += float(b.get("fever", 0.0)) * share
+	var mixv := float(b.get("swap_mix", 0.0))
+	if mixv > 0.0:
+		var seen := {}
+		for m in _mix:
+			if _clock - float(m[1]) <= 4.0:
+				seen[m[0]] = true
+		bonus += mixv * mini(3, seen.size())
+	return bonus
 
 
 func _ready() -> void:
@@ -146,9 +211,23 @@ func _apply_fuel_look() -> void:
 func swap_to(i: int) -> void:
 	if i == active or i < 0 or i >= tanks.size():
 		return
+	var left := active
+	var quick := mech("quick_draw") > 0.0 and _clock - _last_swap <= 1.0
+	if mech("molotov") > 0.0:
+		swap_pool.emit(left)
+	if quick:
+		fuel[left] = minf(float(tanks[left]["capacity"]), fuel[left] + 10.0)
+	_prev_tank = left
 	active = i
-	swap_t = Balance.TANK_SWAP_TIME
+	swap_t = 0.0 if quick else float(tanks[i].get("swap_time", Balance.TANK_SWAP_TIME))
+	_last_swap = _clock
 	_acc = 0.0
+	_spool_t = 0.0
+	_swap_rush = mech("swap_bonus_seconds", 1.0) if mech("swap_bonus") > 0.0 else 0.0
+	_swap_surge = 2.0 if mech("swap_flow") > 0.0 else 0.0
+	_mix.append([String(tanks[i]["fuel"]), _clock])
+	while _mix.size() > 6:
+		_mix.pop_front()
 	_apply_fuel_look()
 	swapped.emit(i)
 
@@ -159,49 +238,126 @@ func _process(delta: float) -> void:
 			swap_to((active + 1) % tanks.size())
 		elif Input.is_action_just_pressed("swap_prev"):
 			swap_to((active - 1 + tanks.size()) % tanks.size())
-		for k in mini(3, tanks.size()):
+		for k in mini(Balance.MAX_MOUNTS, tanks.size()):
 			if Input.is_action_just_pressed("tank_%d" % (k + 1)):
 				swap_to(k)
 	swap_t = maxf(0.0, swap_t - delta)
+	_clock += delta
+	_swap_rush = maxf(0.0, _swap_rush - delta)
+	_swap_surge = maxf(0.0, _swap_surge - delta)
+	_cooker_cd = maxf(0.0, _cooker_cd - delta)
 	trigger = enabled and (Input.is_action_pressed("fire") if bot_trigger < 0 else bot_trigger == 1)
 	var prof: Dictionary = profile() if not tanks.is_empty() else {}
-	if trigger and swap_t <= 0.0 and not tanks.is_empty() and fuel[active] >= 1.0:
+	var cost := maxf(1.0, mech("unit_cost", 1.0))
+	var blood := int(mech("blood_line")) > 0
+	var gatling := mech("gatling") > 0.0
+	var has_fuel: bool = not tanks.is_empty() and (fuel[active] >= cost or blood or (gatling and _any_fuel(cost)))
+	if trigger and swap_t <= 0.0 and has_fuel:
 		if not firing and not RunController.sim:
 			Sfx.play("flame_start", -6.0)
 		firing = true
 		dry = false
 		_since_fire = 0.0
-		var eff_flow := flow * (Balance.HEAT_WARN_FLOW if warm() else 1.0)
+		_spool_t += delta
+		var eff_flow := flow * _flow_mult()
 		_acc += eff_flow * delta
 		var units := 0
-		while _acc >= 1.0 and fuel[active] >= 1.0:
+		var own := 0                 # units the active tank (or the pig's blood) paid for
+		var extra_stacks := 0
+		var on_blood := 0
+		while _acc >= 1.0:
+			if fuel[active] >= cost:
+				if not _unit_is_free():
+					fuel[active] -= cost
+				own += 1
+			elif blood:
+				on_blood += 1
+				own += 1
+			elif not gatling or not _any_fuel(cost):
+				break
 			_acc -= 1.0
-			fuel[active] -= 1.0
 			units += 1
+			_units_total += 1
+			if mech("simmer") > 0.0 and _units_total % 10 == 0:
+				extra_stacks += 1
+			if active < _primed.size() and int(_primed[active]) > 0:
+				_primed[active] = int(_primed[active]) - 1
 		if units > 0:
 			heat = minf(heat_cap, heat + units * float(prof["heat"]))
-			units_fired.emit(units, active)
-		if overheated():
+			if gatling:
+				for i in tanks.size():
+					if i == active:
+						continue
+					if fuel[i] >= cost:
+						fuel[i] -= cost * units
+						fuel[i] = maxf(0.0, fuel[i])
+						heat = minf(heat_cap, heat + units * float(tanks[i]["heat"]))
+						units_fired.emit(units, i)
+			if own > 0:
+				_count_units(active, own)
+				units_fired.emit(own + extra_stacks, active)
+			if mech("still_hot") > 0.0 and _prev_tank >= 0 and _prev_tank < tanks.size() and _prev_tank != active:
+				units_fired.emit(units, _prev_tank)
+		if on_blood > 0:
+			_blood_acc += on_blood
+			var per := float(mech("blood_line"))
+			if _blood_acc >= per:
+				var pts := int(_blood_acc / per)
+				_blood_acc -= pts * per
+				blood_cost.emit(pts)
+		_check_cooker()
+		if overheated() and not cooker_open():
 			overheating.emit(delta)
 	else:
-		if trigger and not tanks.is_empty() and fuel[active] < 1.0 and not dry and swap_t <= 0.0:
+		if trigger and not tanks.is_empty() and fuel[active] < cost and not dry and swap_t <= 0.0:
 			dry = true
 			if not RunController.sim:
 				Sfx.play("sputter", 0.0)
 			ran_dry.emit()
 		if not trigger:
 			dry = false
+		if firing and not trigger:
+			_try_vent()
 		firing = false
 		_acc = 0.0
+		_spool_t = 0.0
 		_since_fire += delta
-		if _since_fire >= Balance.HEAT_COOL_DELAY:
+		_store = minf(mech("accum_seconds", 2.0), _store + delta) if mech("accum_bonus") > 0.0 else 0.0
+		var delay := mech("cool_delay", Balance.HEAT_COOL_DELAY)
+		if _venting > 0.0:
+			_venting -= delta
+			heat = maxf(0.0, heat - heat_cap * 2.0 * delta)
+		elif _since_fire >= delay:
 			heat = maxf(0.0, heat - cool * delta)
-	# regeneration: the active tank only while idle, inactive tanks always
+	if _cooker_t > 0.0:
+		_cooker_t -= delta
+		if _cooker_t <= 0.0:
+			heat = 0.0               # Pressure Cooker: the window ends with the gun cold
+	if firing:
+		_store = maxf(0.0, _store - delta)
+	# regeneration: the active tank only while idle (Siphon: also while firing), inactive tanks always.
+	# Gatling Drum: the drum feeds from every tank, so every tank refills like an idle one.
 	for i in tanks.size():
 		var t: Dictionary = tanks[i]
-		if i == active and (firing or _since_fire < Balance.FUEL_REGEN_DELAY):
-			continue
-		fuel[i] = minf(float(t["capacity"]), fuel[i] + float(t["regen"]) * delta)
+		var rate := float(t["regen"])
+		if i == active and not gatling and (firing or _since_fire < Balance.FUEL_REGEN_DELAY):
+			var fr := float(t["behaviors"].get("fire_regen", 0.0))
+			if fr <= 0.0:
+				continue
+			rate *= fr
+		elif i != active:
+			rate *= 1.0 + float(t["behaviors"].get("inactive_regen", 0.0))
+		var was_full: bool = fuel[i] >= float(t["capacity"]) - 0.001
+		fuel[i] = minf(float(t["capacity"]), fuel[i] + rate * delta)
+		if not was_full and fuel[i] >= float(t["capacity"]) - 0.001 and i < _primed.size():
+			_primed[i] = int(t["behaviors"].get("primer_units", 0))     # a full tank is primed again
+	# Leftovers: an empty tank refills part of itself, once every 20 s
+	for i in tanks.size():
+		_leftover_cd[i] = maxf(0.0, float(_leftover_cd[i]) - delta)
+		var lv := float(tanks[i]["behaviors"].get("leftovers", 0.0))
+		if lv > 0.0 and fuel[i] < 1.0 and float(_leftover_cd[i]) <= 0.0:
+			fuel[i] = float(tanks[i]["capacity"]) * lv
+			_leftover_cd[i] = 20.0
 
 	if _flames == null:
 		return
@@ -213,6 +369,84 @@ func _process(delta: float) -> void:
 	var target_a := 0.55 + 0.1 * sin(_fire_t * 30.0) if firing else 0.0
 	_glow.modulate.a = move_toward(_glow.modulate.a, target_a, delta * 4.0)
 	queue_redraw()
+
+
+func units_by_fuel() -> Dictionary:
+	return _fuel_units.duplicate()
+
+
+func _count_units(tank: int, n: int) -> void:
+	var fid := String(tanks[tank].get("fuel", ""))
+	_fuel_units[fid] = int(_fuel_units.get(fid, 0)) + n
+
+
+func _any_fuel(cost: float) -> bool:
+	for f in fuel:
+		if f >= cost:
+			return true
+	return false
+
+
+func _unit_is_free() -> bool:
+	if mech("simmer") > 0.0 and (_units_total + 1) % 5 == 0:
+		return true
+	var fu := mech("free_unit")
+	return fu > 0.0 and _rng.randf() < fu
+
+
+## Everything that scales flow this frame: heat, spool-up, stored pressure,
+## swap surge, Burning Man, Pressure Cooker and Afterburner.
+func _flow_mult() -> float:
+	var m := 1.0
+	if warm():
+		var ab := mech("afterburner")
+		m *= ab if ab > 0.0 else Balance.HEAT_WARN_FLOW
+	var smax := mech("spool_max")
+	if smax > 0.0:
+		var smin := mech("spool_min", 0.6)
+		m *= lerpf(smin, smax, clampf(_spool_t / maxf(0.1, mech("spool_seconds", 3.0)), 0.0, 1.0))
+	if _store > 0.0:
+		m *= 1.0 + mech("accum_bonus")
+	if _swap_surge > 0.0:
+		m *= 1.0 + mech("swap_flow")
+	var bm := int(mech("burning_man"))
+	if bm > 0 and crowd >= bm:
+		m *= 1.3
+	if cooker_open():
+		m *= 1.5
+	return m
+
+
+func _check_cooker() -> void:
+	if mech("pressure_cooker") > 0.0 and _cooker_cd <= 0.0 and overheated():
+		_cooker_t = 3.0
+		_cooker_cd = 10.0
+
+
+## Vent Cowl: letting go above the threshold dumps the heat as a burst around the pig.
+func _try_vent() -> void:
+	var r := mech("vent_radius")
+	if r <= 0.0:
+		return
+	if heat >= heat_cap * mech("vent_threshold", 0.5):
+		vented.emit(heat, r)
+		_venting = 0.5
+
+
+## Pit Boss 3-piece: a hit on the pig vents some heat as a burst.
+func hit_vent() -> void:
+	var v := mech("hit_vent")
+	if v <= 0.0 or heat < 1.0:
+		return
+	var spent := minf(heat, v)
+	heat -= spent
+	vented.emit(spent, 120.0)
+
+
+## Shoggoth Bladder: kills by a tank's fuel refill it.
+func refill(tank: int, units: float) -> void:
+	if tank >= 0 and tank < tanks.size():
+		fuel[tank] = minf(float(tanks[tank]["capacity"]), fuel[tank] + units)
 
 
 func stop() -> void:
@@ -228,15 +462,19 @@ func _draw() -> void:
 	if not enabled or tanks.is_empty():
 		return
 	var half := deg_to_rad(cone_deg * 0.5)
+	var tint: Color = profile()["color"]
+	var fill := Color(tint.r, tint.g * 0.7, tint.b * 0.4, 0.10 if firing else 0.035)
+	var edge := Color(tint.r, tint.g, tint.b * 0.7, 0.45 if firing else 0.22)
+	if cone_deg >= 359.0:                      # Backdraft Ring: a full circle around the pig
+		draw_circle(Vector2.ZERO, range_px, fill)
+		draw_arc(Vector2.ZERO, range_px, 0.0, TAU, 48, edge, 2.0)
+		return
 	var pts := PackedVector2Array([Vector2.ZERO])
 	var steps := 18
 	for i in steps + 1:
 		var a := -half + (2.0 * half) * i / steps
 		pts.append(Vector2.from_angle(a) * range_px)
-	var tint: Color = profile()["color"]
-	var fill := Color(tint.r, tint.g * 0.7, tint.b * 0.4, 0.10 if firing else 0.035)
 	draw_colored_polygon(pts, fill)
-	var edge := Color(tint.r, tint.g, tint.b * 0.7, 0.45 if firing else 0.22)
 	draw_dashed_line(Vector2.ZERO, Vector2.from_angle(-half) * range_px, edge, 2.0, 8.0)
 	draw_dashed_line(Vector2.ZERO, Vector2.from_angle(half) * range_px, edge, 2.0, 8.0)
 	draw_arc(Vector2.ZERO, range_px, -half, half, steps, edge, 2.0)

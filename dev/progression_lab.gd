@@ -7,18 +7,19 @@ extends Node
 ##   godot --headless --path . --fixed-fps 60 res://dev/progression_lab.tscn -- strategy=ion_tesla seed=3 runs=120 out=/abs/career.csv
 ##
 ## Strategies (STRATEGIES below) only differ in taste: preferred fuels, the set
-## they chase, nozzles they like and where they like to fight. Every decision
+## they chase, archetype lanes they like and where they like to fight. Every decision
 ## about which numbers are better goes through the same power estimate.
 ## Never touches the real save (user://career_<pid>.json).
 
 const STRATEGIES := {
-	"lard_grease":      {"fuels": ["fuel_lard"], "set": "grease", "nozzles": ["nozzle_fan", "nozzle_blower", "nozzle_shower", "nozzle_bell"], "home": "outskirts", "mounts": 2},
-	"thermite_foundry": {"fuels": ["fuel_thermite", "fuel_lard"], "set": "foundry", "nozzles": ["nozzle_bell", "nozzle_fan", "nozzle_pinhole"], "home": "rust_flats", "mounts": 2},
-	"ion_tesla":        {"fuels": ["fuel_ion", "fuel_lard"], "set": "tesla", "nozzles": ["nozzle_fan", "nozzle_bell", "nozzle_blower"], "home": "glow_crater", "mounts": 2},
-	"napalm_glacier":   {"fuels": ["fuel_napalm", "fuel_lard"], "set": "glacier", "nozzles": ["nozzle_bell", "nozzle_fan", "nozzle_blower"], "home": "sewer_delta", "mounts": 2},
-	"hooch_hellmouth":  {"fuels": ["fuel_hooch", "fuel_lard"], "set": "hellmouth", "nozzles": ["nozzle_blower", "nozzle_fan", "nozzle_shower"], "home": "outskirts", "mounts": 2},
-	"three_tanks":      {"fuels": ["fuel_thermite", "fuel_ion", "fuel_napalm", "fuel_lard", "fuel_hooch"], "set": "", "nozzles": ["nozzle_fan", "nozzle_bell", "nozzle_blower"], "home": "auto", "mounts": 3},
-	"min_maxer":        {"fuels": [], "set": "auto", "nozzles": [], "home": "auto", "mounts": 3},
+	# "lanes": slot -> lanes it likes, best first (v0.4). A slot left out takes any lane it knows.
+	"lard_grease":      {"fuels": ["fuel_lard"], "set": "grease", "lanes": {"nozzle": ["bloom", "fan"], "line": ["gusher"], "igniter": ["flash", "smoulder"]}, "home": "outskirts", "mounts": 2},
+	"thermite_foundry": {"fuels": ["fuel_thermite", "fuel_lard"], "set": "foundry", "lanes": {"nozzle": ["lance", "fan"], "pump": ["booster"], "shroud": ["insulated", "heatsink"]}, "home": "rust_flats", "mounts": 2},
+	"ion_tesla":        {"fuels": ["fuel_ion", "fuel_lard"], "set": "tesla", "lanes": {"nozzle": ["lance", "fan"], "filter": ["catalyst", "distiller"], "igniter": ["stoker", "smoulder"]}, "home": "glow_crater", "mounts": 2},
+	"napalm_glacier":   {"fuels": ["fuel_napalm", "fuel_lard"], "set": "glacier", "lanes": {"nozzle": ["fan", "lance"], "igniter": ["smoulder"], "filter": ["mesh", "distiller"]}, "home": "sewer_delta", "mounts": 2},
+	"hooch_hellmouth":  {"fuels": ["fuel_hooch", "fuel_lard"], "set": "hellmouth", "lanes": {"nozzle": ["bloom", "fan"], "shroud": ["insulated"], "pump": ["booster"]}, "home": "outskirts", "mounts": 2},
+	"three_tanks":      {"fuels": ["fuel_thermite", "fuel_ion", "fuel_napalm", "fuel_lard", "fuel_hooch"], "set": "", "lanes": {"chassis": ["rack", "carousel"], "nozzle": ["fan", "lance"]}, "home": "auto", "mounts": 3},
+	"min_maxer":        {"fuels": [], "set": "auto", "lanes": {}, "home": "auto", "mounts": 3},
 }
 const HUB_MINUTES := 4.0             # time spent in the hub between runs
 const BREAK_EVERY := 15              # runs per play session
@@ -413,30 +414,36 @@ func _owns(base: String) -> bool:
 	return false
 
 
-## The next tier up from what is equipped in this slot (nozzles follow the strategy's taste).
+## The next tier up from what is equipped in this slot, in a lane the bot has
+## the blueprint for and the tier its best threat allows (v0.4 Workbench rules),
+## preferring the strategy's lanes. T0 starters are never crafted.
 func _next_part(slot: String) -> String:
+	var gs := GameState
 	var cur_tier := -1
 	if slot == "tankmod":
-		for t in GameState.tanks:
-			var mi := GameState.find_item(int(t["mod"]))
-			cur_tier = maxi(cur_tier, int(ItemDB.part_def(mi.get("base", "")).get("tier", -1)) if not mi.is_empty() else -1)
+		for t in gs.tanks:
+			var mi := gs.find_item(int(t["mod"]))
+			cur_tier = maxi(cur_tier, gs.item_tier(mi) if not mi.is_empty() else -1)
 	else:
-		var it := GameState.find_item(int(GameState.equipped.get(slot, 0)))
-		cur_tier = int(ItemDB.part_def(it.get("base", "")).get("tier", 0))
-	var best := ""
-	var best_tier := 99
-	for id in ItemDB.PARTS:
-		var pd: Dictionary = ItemDB.PARTS[id]
-		if pd["slot"] != slot or int(pd["tier"]) <= cur_tier or _owns(id):
-			continue
-		if slot == "chassis" and int(pd.get("mounts", 1)) > int(strat["mounts"]):
-			continue
-		if slot == "nozzle" and not strat["nozzles"].is_empty() and not strat["nozzles"].has(id):
-			continue
-		if int(pd["tier"]) < best_tier:
-			best_tier = int(pd["tier"])
-			best = id
-	return best
+		cur_tier = gs.item_tier(gs.find_item(int(gs.equipped.get(slot, 0))))
+	var top := gs.max_craft_tier()
+	if cur_tier >= top:
+		return ""
+	var liked: Array = strat.get("lanes", {}).get(slot, [])
+	var order := liked.duplicate()
+	for l in ItemDB.lanes_for_slot(slot):
+		if not order.has(l):
+			order.append(l)
+	for tier in range(cur_tier + 1, top + 1):
+		for lane in order:
+			if not gs.can_craft_lane(lane, tier):
+				continue
+			if slot == "chassis" and int(ItemDB.ARCHETYPES[lane].get("mounts_set", 0)) == 1 and int(strat["mounts"]) > 1:
+				continue                             # one-fuel chassis don't suit multi-tank tastes
+			var base := ItemDB.lane_part(lane, tier)
+			if not _owns(base):
+				return base
+	return ""
 
 
 func _craft(base: String) -> bool:
@@ -515,7 +522,7 @@ func _assign_tanks() -> void:
 	for it in gs.stash:
 		if gs.item_slot(it) == "tankmod":
 			mods.append(it)
-	mods.sort_custom(func(a, b): return gs.item_primary(a) > gs.item_primary(b))
+	mods.sort_custom(func(a, b): return gs.item_primary_lane(a) > gs.item_primary_lane(b))
 	for i in gs.tanks.size():
 		gs.tanks[i]["fuel"] = order[i] if i < order.size() else ""
 		gs.tanks[i]["mod"] = int(mods[i]["uid"]) if i < mods.size() else 0
@@ -542,7 +549,7 @@ func _tidy_stash() -> void:
 		by_slot[slot] = by_slot.get(slot, []) + [it]
 	for slot in by_slot:
 		var items: Array = by_slot[slot]
-		items.sort_custom(func(a, b): return gs.item_primary(a) * (1.0 + 0.1 * a["affixes"].size()) > gs.item_primary(b) * (1.0 + 0.1 * b["affixes"].size()))
+		items.sort_custom(func(a, b): return gs.item_primary_lane(a) * (1.0 + 0.1 * a["affixes"].size()) > gs.item_primary_lane(b) * (1.0 + 0.1 * b["affixes"].size()))
 		var spare := 2 if slot == "tankmod" else 1
 		for k in range(spare, items.size()):
 			gs.scrap(int(items[k]["uid"]))

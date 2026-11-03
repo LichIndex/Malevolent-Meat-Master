@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="FuelDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/content/fuel_def.gd" id="1_unlaq"]
+
+[resource]
+script = ExtResource("1_unlaq")
+id = "fuel_thermite"
+display_name = "Thermite Slurry"
+order = 30
+description = "Eats through scrap plating like it owes money."
+dmg = 1.1
+mult_health = 0.7
+mult_shield = 0.6
+mult_armor = 2.0
+burn = 0.8
+heat = 1.2
+color = Color(1, 0.47843137, 0.22745098, 1)
+still_name = "Crucible Furnace"
+tank_name = "Crucible Canister"
+art_still = "still_thermite"
+art_tank = "tank_thermite"
+blueprint_dest = "rust_flats"
+build_cash = 900
+build_scrap = 25
+build_chem = 20

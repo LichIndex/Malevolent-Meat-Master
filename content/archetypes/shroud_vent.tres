@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="ArchetypeDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/content/archetype_def.gd" id="1_s7dhp"]
+
+[resource]
+script = ExtResource("1_s7dhp")
+id = "vent"
+order = 3
+slot = "shroud"
+display_name = "Vent Cowl"
+feeds = PackedStringArray("Brawler", "Furnace")
+plays_like = "Dumps it all at once"
+benefit = "Letting go above 50% heat vents it, burning everything within 120 px"
+drawback = "Heat cap x0.7"
+tier_names = PackedStringArray("Vent Collar", "Exhaust Cowl", "Blowoff Cowl", "Chimney Cowl")
+art = "part_shroud_tape"
+primary_mult = 0.7
+vent_radius = 120.0

@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="KeystoneDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/content/keystone_def.gd" id="1_qp8dy"]
+
+[resource]
+script = ExtResource("1_qp8dy")
+id = "fever_grip"
+slot = "shroud"
+display_name = "Fever Grip"
+rule = "+1% stack damage per 2% heat"
+cost_text = "Overheating hits the pig's HP directly, skipping armor"
+feeds = PackedStringArray("Furnace")
+art = "part_shroud_cryo"
+fever = 0.5

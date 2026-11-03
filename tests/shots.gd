@@ -49,15 +49,31 @@ func _populate() -> void:
 	g.plots[1]["level"] = 2
 	g.plots[1]["tank_level"] = 0
 	g.plots[1]["attach"] = [null, null, null, null]
-	for b in ["line_braided", "nozzle_fan", "chassis_twin", "pump_bilge"]:
+	g.stats["best_threat"] = 22
+	g.mutagen = 9
+	g.shards = 140
+	g.mats = {"scrap": 620.0, "bits": 410.0, "chem": 380.0}
+	g.cash = 48450
+	g.lane_blueprints = ["gusher", "capillary", "lance", "fan", "bloom", "rack", "carousel", "booster", "smoulder", "stoker", "distiller", "heatsink", "vent", "jerrycan", "drip"]
+	g.library = {"igniter": {"sticky": 0.31, "molten": 0.4}, "nozzle": {"sticky": 0.22}}
+	for b in ["line_gusher_t3", "nozzle_bloom_t3", "chassis_carousel_t2", "pump_booster_t2"]:
 		var it := g.make_item(b, 2, [{"id": "sticky", "value": 0.12}])
 		g.stash.append(it)
 		g.equip(it["uid"])
-	g.stash.append(g.make_item("igniter_flare", 3, [{"id": "sticky", "value": 0.2}, {"id": "molten", "value": 0.25}], "spread"))
+	var ig := g.make_item("igniter_stoker_t3", 4, [{"id": "sticky", "value": 0.2}, {"id": "molten", "value": 0.25}, {"id": "bulging", "value": 0.18}], "spread")
+	ig["touched"] = [1]
+	g.stash.append(ig)
 	g.stash.append(g.make_item("glacier_line", 2, [], ""))
-	g.stash.append(g.make_item("foundry_cradle", 3, [{"id": "molten", "value": 0.3}], ""))
-	g.stash.append(g.make_item("tankmod_scuba", 1, []))
-	g.stash.append(g.make_item("shroud_radiator", 0, []))
+	var fc := g.make_item("foundry_cradle", 3, [{"id": "molten", "value": 0.3}], "")
+	g._shape_set_piece(fc, 3)
+	g.stash.append(fc)
+	g.stash.append(g.make_item("key_backdraft_ring", 3, [{"id": "sticky", "value": 0.2}], ""))
+	g.stash.append(g.make_item("tankmod_drip_t2", 1, []))
+	g.stash.append(g.make_item("shroud_vent_t1", 0, []))
+	g.save_loadout("Bloom Brawler", "close range, thermite")
+	g.save_loadout("Lancer test", "")
+	g.board = [{"week": g.week_index(), "threat": 27, "time": 1260.0, "fuel": "fuel_thermite", "code": g.build_code(), "date": "2026-11-01", "extracted": true},
+		{"week": g.week_index(), "threat": 24, "time": 1180.0, "fuel": "fuel_lard", "code": "", "date": "2026-11-01", "extracted": false}]
 	g.set_tank_fuel(1, "fuel_thermite")
 	g.armor_id = "armor_none"
 	g.raw_meat = [{"cut": "ribs", "qty": 9, "value": 7.4, "fresh": 0.92}, {"cut": "shank", "qty": 14, "value": 4.2, "fresh": 0.61}]
@@ -93,6 +109,14 @@ func _run() -> void:
 	var lt: LoadoutTab = hub.loadout_tab
 	lt._select({"kind": "tank", "mount": 1})
 	await _shot("02_loadout_tank")
+	lt._select({"kind": "loadouts"})
+	lt._lo_sel = 0
+	lt._refresh_details()
+	await _shot("02b_loadouts")
+	for it in GameState.stash:
+		if it["base"] == "key_backdraft_ring":
+			lt._select({"kind": "item", "uid": it["uid"]})
+	await _shot("02c_keystone_item")
 	for it in GameState.stash:
 		if it["base"] == "foundry_cradle":
 			lt._select({"kind": "item", "uid": it["uid"]})
@@ -113,8 +137,15 @@ func _run() -> void:
 	pt.select({"kind": "workbench"})
 	await _shot("09_bench_sets")
 	pt.workbench.sub = "REFINE"
+	for it in GameState.stash:
+		if it["base"] == "igniter_stoker_t3":
+			pt.workbench.refine_uid = int(it["uid"])
+	pt.workbench.recal_index = 0
 	pt.select({"kind": "workbench"})
 	await _shot("10_bench_refine")
+	pt.workbench.sub = "BENCH"
+	pt.select({"kind": "workbench"})
+	await _shot("10b_bench_library")
 	pt.select({"kind": "kitchen"})
 	await _shot("11_kitchen_brew")
 	pt.kitchen.sub = "SAUCES"
@@ -135,6 +166,10 @@ func _run() -> void:
 	await _shot("17_map_sewer")
 	mt._select("outskirts")
 	await _shot("18_map_outskirts")
+	mt._select("gauntlet")
+	mt._board_row = 0
+	mt._rebuild()
+	await _shot("18b_map_gauntlet")
 	hub.cat_panel._high_five()
 	await _wait(2)
 	await _shot("19_cat_highfive")
@@ -157,6 +192,11 @@ func _run() -> void:
 	add_child(run)
 	await _wait(100)
 	await _shot("25_run_hud")
+	run._add_mutator("swarm")
+	run._add_mutator("heat_wave")
+	run.mutagen = 3
+	await _wait(10)
+	await _shot("25b_run_hud_infested")
 	run.hud.toggle_pause()
 	await _shot("26_run_pause")
 	run.hud._menu._open_status()

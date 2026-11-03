@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="ArchetypeDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/content/archetype_def.gd" id="1_bf2fe"]
+
+[resource]
+script = ExtResource("1_bf2fe")
+id = "stoker"
+order = 3
+slot = "igniter"
+display_name = "Stoker"
+feeds = PackedStringArray("Lancer")
+plays_like = "Builds on big targets"
+benefit = "Each stack on a mutant past its 10th adds +2% to all its stacks (up to +60%)"
+drawback = "-20% burn duration, and only x0.8 of the baseline burn"
+tier_names = PackedStringArray("Poker", "Stoker\'s Rod", "Bellows Spark", "Forge Stoker")
+art = "part_igniter_spark"
+stat_3 = "burn_pct"
+amount_3 = -0.2
+stoker = 0.02
+primary_mult = 0.8

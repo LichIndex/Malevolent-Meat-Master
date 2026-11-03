@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="MutatorDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/content/mutator_def.gd" id="1_25be2"]
+
+[resource]
+script = ExtResource("1_25be2")
+id = "static_front"
+display_name = "Static Front"
+description = "Shields refill after 3 s without damage."
+shield_regen_delay = 3.0

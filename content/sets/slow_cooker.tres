@@ -1,0 +1,71 @@
+[gd_resource type="Resource" script_class="SetDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/content/set_bonus_def.gd" id="1_kys14"]
+[ext_resource type="Script" path="res://scripts/content/set_piece_def.gd" id="2_mu3fd"]
+[ext_resource type="Script" path="res://scripts/content/set_def.gd" id="3_y8j7w"]
+
+[sub_resource type="Resource" id="Resource_n73qa"]
+script = ExtResource("1_kys14")
+text = "+25% burn duration"
+stat_1 = "burn_pct"
+amount_1 = 0.25
+
+[sub_resource type="Resource" id="Resource_befx0"]
+script = ExtResource("1_kys14")
+text = "Stacks on mutants outside the cone deal +20% damage"
+outside_bonus = 0.2
+
+[sub_resource type="Resource" id="Resource_6o78o"]
+script = ExtResource("1_kys14")
+text = "SIMMER: every 5th unit is free and every 10th applies 2 stacks"
+simmer = true
+
+[sub_resource type="Resource" id="Resource_sm312"]
+script = ExtResource("2_mu3fd")
+id = "slow_cooker_igniter"
+display_name = "Slow Cooker Element"
+slot = "igniter"
+description = "Set to low. Forever."
+cost = 1800
+tier = 3
+art = "part_igniter_flare"
+
+[sub_resource type="Resource" id="Resource_mb0el"]
+script = ExtResource("2_mu3fd")
+id = "slow_cooker_shroud"
+display_name = "Slow Cooker Lid"
+slot = "shroud"
+description = "Rattles when it's ready."
+cost = 1800
+tier = 3
+art = "part_shroud_radiator"
+
+[sub_resource type="Resource" id="Resource_jhvpe"]
+script = ExtResource("2_mu3fd")
+id = "slow_cooker_pump"
+display_name = "Slow Cooker Valve"
+slot = "pump"
+description = "Lets the steam out, slowly."
+cost = 1800
+tier = 3
+art = "part_pump_bilge"
+
+[sub_resource type="Resource" id="Resource_v6qx8"]
+script = ExtResource("2_mu3fd")
+id = "slow_cooker_line"
+display_name = "Slow Cooker Cord"
+description = "Frayed. Still plugged in."
+cost = 1800
+tier = 3
+hose_color = Color(0.54901963, 0.3529412, 0.23529412, 1)
+
+[resource]
+script = ExtResource("3_y8j7w")
+id = "slow_cooker"
+display_name = "Slow Cooker"
+color = Color(0.54901963, 0.3529412, 0.23529412, 1)
+build = "Miser"
+pieces = Array[ExtResource("2_mu3fd")]([SubResource("Resource_sm312"), SubResource("Resource_mb0el"), SubResource("Resource_jhvpe"), SubResource("Resource_v6qx8")])
+bonus_2 = SubResource("Resource_n73qa")
+bonus_3 = SubResource("Resource_befx0")
+bonus_4 = SubResource("Resource_6o78o")

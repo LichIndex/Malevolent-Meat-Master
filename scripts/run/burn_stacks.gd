@@ -11,23 +11,28 @@ extends RefCounted
 var _expiry := PackedFloat64Array()
 var _damage := PackedFloat32Array()     # total damage per tick for the entry
 var _count := PackedInt32Array()
+var _born := PackedFloat64Array()       # when the entry was applied (aging fuels)
 var _head := 0
 var damage_sum := 0.0                   # sum over live stacks
 var stack_count := 0                    # live stacks
 
 
-func add(damage_per_stack: float, stacks: int, expires_at: float) -> void:
+func add(damage_per_stack: float, stacks: int, expires_at: float, born := -1.0) -> void:
 	var dmg := damage_per_stack * stacks
+	if born < 0.0:
+		born = expires_at
 	var n := _expiry.size()
 	if n == _head or expires_at >= _expiry[n - 1]:
 		_expiry.append(expires_at)
 		_damage.append(dmg)
 		_count.append(stacks)
+		_born.append(born)
 	else:
 		var i := maxi(_expiry.bsearch(expires_at, true), _head)
 		_expiry.insert(i, expires_at)
 		_damage.insert(i, dmg)
 		_count.insert(i, stacks)
+		_born.insert(i, born)
 	damage_sum += dmg
 	stack_count += stacks
 
@@ -43,6 +48,7 @@ func prune(now: float) -> void:
 		_expiry.clear()
 		_damage.clear()
 		_count.clear()
+		_born.clear()
 		_head = 0
 		damage_sum = 0.0
 		stack_count = 0
@@ -50,11 +56,25 @@ func prune(now: float) -> void:
 		_expiry = _expiry.slice(_head)
 		_damage = _damage.slice(_head)
 		_count = _count.slice(_head)
+		_born = _born.slice(_head)
 		_head = 0
 
 
 func clear() -> void:
 	prune(INF)
+
+
+## Damage per tick when every stack deals `rate` more for each second it has
+## burned, up to `cap` (Rad Syrup). Equals damage_sum when rate is 0.
+func aged_damage(now: float, rate: float, cap: float) -> float:
+	if rate <= 0.0:
+		return damage_sum
+	var total := 0.0
+	for i in range(_head, _expiry.size()):
+		if _expiry[i] <= now:
+			continue
+		total += _damage[i] * (1.0 + minf(cap, rate * maxf(0.0, now - _born[i])))
+	return total
 
 
 ## About `share` of the live stacks, taken evenly across expiry times, as

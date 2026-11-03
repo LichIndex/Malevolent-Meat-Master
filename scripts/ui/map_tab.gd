@@ -15,6 +15,9 @@ var _flag: Label
 var _sel: String = ""
 var _scroll: ScrollContainer
 var _panel: PanelKit
+var _gauntlet_btn: Button
+var _board_fuel := ""          # Gauntlet board filter ("" = overall)
+var _board_row := -1           # selected board entry (shows its build code)
 
 
 func _ready() -> void:
@@ -69,6 +72,15 @@ func _ready() -> void:
 	legend.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_scene.add_child(legend)
 
+	_gauntlet_btn = UITheme.button("WEEKLY GAUNTLET", "icon_flame")
+	_gauntlet_btn.toggle_mode = true
+	_gauntlet_btn.add_theme_font_size_override("font_size", UITheme.SIZE_SMALL)
+	_gauntlet_btn.position = Vector2(6, 6)
+	_gauntlet_btn.size = Vector2(210, 40)
+	_gauntlet_btn.tooltip_text = "One seed, one place and three mutators for everyone, every week. How deep can you go?"
+	_gauntlet_btn.pressed.connect(_select.bind("gauntlet"))
+	_scene.add_child(_gauntlet_btn)
+
 	_scroll = ScrollContainer.new()
 	_scroll.position = Vector2(PANEL_X, 0)
 	_scroll.size = Vector2(PANEL_W, SCENE_SIZE.y)
@@ -89,6 +101,9 @@ func _select(dest: String) -> void:
 
 func _rebuild() -> void:
 	var keep := _scroll.scroll_vertical
+	_gauntlet_btn.set_pressed_no_signal(_sel == "gauntlet")
+	_gauntlet_btn.text = "GAUNTLET ARMED" if GameState.gauntlet_armed else "WEEKLY GAUNTLET"
+	_gauntlet_btn.modulate = Color.WHITE if GameState.can_run_gauntlet() else Color(1, 1, 1, 0.65)
 	for dest in _pins:
 		var b: Button = _pins[dest]
 		var unlocked := GameState.dest_unlocked(dest)
@@ -102,7 +117,10 @@ func _rebuild() -> void:
 	_flag.reset_size()
 	_flag.position = fb.position + Vector2(fb.size.x * 0.5 - _flag.size.x * 0.5, -26)
 	_panel.clear()
-	_dest_panel(_sel)
+	if _sel == "gauntlet":
+		_gauntlet_panel()
+	else:
+		_dest_panel(_sel)
 	_restore.call_deferred(keep)
 
 
@@ -148,6 +166,10 @@ func _dest_panel(dest: String) -> void:
 	if not bp.is_empty():
 		_panel.stat("Still blueprint", "%s @ threat %d" % [FuelDB.FUELS[bp["fuel"]]["still"], int(bp["threat"])], FuelDB.color_of(bp["fuel"]))
 	_panel.stat("Your best here", "threat %d" % int(GameState.best_threat_at.get(dest, 0)))
+	if unlocked:
+		_targeted_loot(dest)
+	if int(GameState.stats.get("best_threat", 0)) >= 15:
+		_panel.note("PAST THREAT %d THE RUN TURNS INFESTED: SALVAGE IS T4 ONLY, EVERY LEVEL ADDS A MUTATOR, AND QUALITY AND MUTAGEN GO UP." % EndgameDB.INFESTED_FROM, UITheme.MUTAGEN)
 	# heat dial
 	var row := HBoxContainer.new()
 	_panel.add_child(row)
@@ -172,6 +194,9 @@ func _dest_panel(dest: String) -> void:
 		_panel.note("TURN IT UP FOR TOUGHER MUTANTS AND BETTER LOOT.")
 	var is_dest := GameState.destination == dest
 	_panel.action("⚔ FIGHTING HERE" if is_dest else "⚔ FIGHT HERE", {}, _fight.bind(dest), unlocked and not is_dest, "icon_flame")
+	if is_dest and GameState.gauntlet_armed:
+		_panel.note("THE GAUNTLET IS ARMED: THE NEXT RUN IS THIS WEEK'S GAUNTLET, NOT A NORMAL RUN HERE.", UITheme.HOT)
+	_loadout_picker()
 	# market
 	_panel.sep()
 	var is_parked := GameState.parked == dest
@@ -182,6 +207,157 @@ func _dest_panel(dest: String) -> void:
 	else:
 		_faction_info(fac)
 	_estimate(fac)
+
+
+# ----------------------------------------------------------------------- v0.4: targeted loot, loadouts
+func _targeted_loot(dest: String) -> void:
+	var slot := GameState.featured_slot(dest)
+	var pick: Dictionary = GameState.target_pick.get(dest, {})
+	var picked := not pick.is_empty() and int(pick.get("day", -1)) == GameState.day_index()
+	_panel.stat("Featured today", "%s x%d drops%s" % [ItemDB.SLOT_NAMES[slot], int(EndgameDB.TARGET_WEIGHT), " (your pick)" if picked else ""], UITheme.ACCENT)
+	_panel.note("PICK THE FEATURED SLOT HERE FOR TODAY (%d SHARDS):" % EndgameDB.TARGET_PICK_SHARDS)
+	var flow := HFlowContainer.new()
+	flow.add_theme_constant_override("h_separation", 3)
+	flow.add_theme_constant_override("v_separation", 3)
+	_panel.add_child(flow)
+	for sl in ItemDB.SLOTS + ["tankmod"]:
+		var b := UITheme.button("", ItemDB.SLOT_ICONS[sl])
+		b.custom_minimum_size = Vector2(38, 38)
+		b.toggle_mode = true
+		b.set_pressed_no_signal(sl == slot)
+		b.disabled = sl == slot or GameState.shards < EndgameDB.TARGET_PICK_SHARDS
+		b.tooltip_text = "Feature %s here today" % ItemDB.SLOT_NAMES[sl]
+		b.pressed.connect(_pick_target.bind(dest, sl))
+		flow.add_child(b)
+
+
+func _pick_target(dest: String, slot: String) -> void:
+	if GameState.pick_target(dest, slot):
+		Sfx.play("buy", -6.0)
+		GameState.notify.emit("%s featured at %s today" % [ItemDB.SLOT_NAMES[slot], WorldDB.DESTINATIONS[dest]["name"]], UITheme.ACCENT)
+
+
+## Pick which saved loadout the pig takes on the next run.
+func _loadout_picker() -> void:
+	if GameState.loadouts.is_empty():
+		_panel.note("SAVE LOADOUTS IN THE LOADOUT TAB TO SWAP WHOLE BUILDS HERE.")
+		return
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 4)
+	_panel.add_child(row)
+	row.add_child(UITheme.icon_rect("icon_crate", 26))
+	var ob := OptionButton.new()
+	ob.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	ob.focus_mode = Control.FOCUS_NONE
+	ob.clip_text = true
+	ob.fit_to_longest_item = false
+	ob.add_theme_font_size_override("font_size", UITheme.SIZE_SMALL)
+	ob.add_item("TAKE A SAVED LOADOUT...")
+	for i in GameState.loadouts.size():
+		var l: Dictionary = GameState.loadouts[i]
+		ob.add_item(("%s · %s" % [l["name"], GameState.loadout_tag(l)]).to_upper())
+	ob.select(0)
+	ob.item_selected.connect(_take_loadout)
+	row.add_child(ob)
+
+
+func _take_loadout(idx: int) -> void:
+	if idx <= 0:
+		return
+	var missing := GameState.apply_loadout(idx - 1)
+	Sfx.play("craft", -6.0)
+	var nm := String(GameState.loadouts[idx - 1]["name"])
+	GameState.notify.emit("Taking " + nm + ("" if missing.is_empty() else " (%d part%s missing)" % [missing.size(), "" if missing.size() == 1 else "s"]), UITheme.GOOD if missing.is_empty() else UITheme.ACCENT)
+
+
+# ----------------------------------------------------------------------- v0.4: weekly Gauntlet
+func _gauntlet_panel() -> void:
+	var g := GameState.gauntlet_week()
+	var left := 604800.0 - fmod(Time.get_unix_time_from_system() + GameState.time_offset, 604800.0)
+	_panel.header("Weekly Gauntlet", UITheme.HOT, "icon_flame", "week %d · resets in %dd %dh" % [int(g["week"]), int(left / 86400.0), int(fmod(left, 86400.0) / 3600.0)])
+	_panel.note("SAME SEED, PLACE AND MUTATORS FOR EVERYONE THIS WEEK. STARTS AT THREAT %d. SCORE: THE DEEPEST THREAT YOU REACH, TIES BROKEN BY TIME SURVIVED." % EndgameDB.GAUNTLET_START_THREAT, UITheme.TEXT)
+	_panel.stat("Where", WorldDB.DESTINATIONS[g["dest"]]["name"], UITheme.ACCENT)
+	for mid in g["mutators"]:
+		var m: Dictionary = EndgameDB.MUTATORS.get(mid, {})
+		if m.is_empty():
+			continue
+		_panel.stat("Mutator", m["name"], UITheme.MUTAGEN)
+		_panel.note(String(m["desc"]).to_upper())
+	if not GameState.can_run_gauntlet():
+		_panel.note("REACH THREAT %d ANYWHERE TO ENTER." % EndgameDB.GAUNTLET_START_THREAT, UITheme.BAD)
+	elif GameState.gauntlet_armed:
+		_panel.note("ARMED: YOUR NEXT RUN IS THE GAUNTLET.", UITheme.HOT)
+		_panel.action("DISARM (NEXT RUN IS NORMAL)", {}, _arm.bind(false))
+	else:
+		_panel.action("ARM: MAKE THE NEXT RUN THE GAUNTLET", {}, _arm.bind(true), true, "icon_flame")
+	_loadout_picker()
+	# the board
+	_panel.sep()
+	_panel.header("Board", UITheme.ACCENT, "icon_crate", "this week · this computer")
+	var fuels := [""]
+	for b in GameState.board:
+		if int(b.get("week", -1)) == int(g["week"]) and String(b.get("fuel", "")) != "" and not fuels.has(b["fuel"]):
+			fuels.append(b["fuel"])
+	if fuels.size() > 1:
+		var flow := HFlowContainer.new()
+		flow.add_theme_constant_override("h_separation", 3)
+		flow.add_theme_constant_override("v_separation", 3)
+		_panel.add_child(flow)
+		for f in fuels:
+			var fb := UITheme.button("OVERALL" if f == "" else String(FuelDB.FUELS.get(f, {"name": f})["name"]).to_upper())
+			fb.toggle_mode = true
+			fb.add_theme_font_size_override("font_size", UITheme.SIZE_SMALL)
+			fb.set_pressed_no_signal(f == _board_fuel)
+			fb.custom_minimum_size = Vector2(0, 32)
+			fb.pressed.connect(_board_filter.bind(f))
+			flow.add_child(fb)
+	var rows := GameState.board_rows(int(g["week"]), _board_fuel)
+	if rows.is_empty():
+		_panel.note("NO RUNS YET THIS WEEK.")
+	for i in mini(rows.size(), 20):
+		var r: Dictionary = rows[i]
+		var t := float(r["time"])
+		var fname := String(FuelDB.FUELS.get(r.get("fuel", ""), {"name": "?"})["name"])
+		var label := "#%d  THREAT %d  %d:%02d  %s" % [i + 1, int(r["threat"]), int(t / 60.0), int(fmod(t, 60.0)), fname.to_upper()]
+		_panel.list_button(label, "icon_flame", UITheme.ACCENT if i == 0 else UITheme.TEXT, _pick_board_row.bind(i), i == _board_row)
+		if i == _board_row:
+			_panel.note(("%s · %s" % [String(r.get("date", "")), "EXTRACTED" if bool(r.get("extracted", false)) else "ROASTED"]).to_upper())
+			if String(r.get("code", "")) != "":
+				var row := HBoxContainer.new()
+				row.add_theme_constant_override("separation", 4)
+				_panel.add_child(row)
+				var ce := UITheme.line_edit("", String(r["code"]), 0)
+				ce.select_all_on_focus = true
+				row.add_child(ce)
+				var cb := UITheme.button("COPY CODE")
+				cb.custom_minimum_size = Vector2(0, 34)
+				cb.pressed.connect(_copy_code.bind(String(r["code"])))
+				row.add_child(cb)
+
+
+func _arm(on: bool) -> void:
+	GameState.arm_gauntlet(on)
+	Sfx.play("craft", -6.0)
+	if on:
+		GameState.notify.emit("Gauntlet armed: next run is this week's Gauntlet", UITheme.HOT)
+
+
+func _board_filter(f: String) -> void:
+	_board_fuel = f
+	_board_row = -1
+	Sfx.play("ui_click", -10.0)
+	_rebuild()
+
+
+func _pick_board_row(i: int) -> void:
+	_board_row = -1 if _board_row == i else i
+	Sfx.play("ui_click", -10.0)
+	_rebuild()
+
+
+func _copy_code(code: String) -> void:
+	DisplayServer.clipboard_set(code)
+	GameState.notify.emit("Build code copied", UITheme.GOOD)
 
 
 func _faction_info(fac: String) -> void:
@@ -249,6 +425,8 @@ func _dial(dest: String, d: int) -> void:
 
 
 func _fight(dest: String) -> void:
+	if GameState.gauntlet_armed:
+		GameState.arm_gauntlet(false)
 	GameState.choose_destination(dest)
 	Sfx.play("craft", -8.0)
 

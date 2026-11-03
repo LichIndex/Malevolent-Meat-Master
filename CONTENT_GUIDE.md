@@ -1,13 +1,18 @@
-# Adding part effects and sets
+# Adding content: effects, sets, lanes, keystones, fuels and mutators
 
-Every part effect and every set is a **resource file** you edit in Godot's Inspector. You don't need to write code. Drop a new file into the right folder and the game loads it at startup.
+Everything players collect is a **resource file** you edit in Godot's Inspector. You don't need to write code. Drop a new file into the right folder and the game loads it at startup.
 
 ```
-content/effects/   one .tres file per effect (affix or behavior)
-content/sets/      one .tres file per set (its pieces and bonuses live inside it)
+content/effects/      one .tres per part effect (affix or behavior)
+content/sets/         one .tres per set (its pieces and bonuses live inside it)
+content/archetypes/   one .tres per archetype lane (v0.4): 3 per slot, each made at tiers T1-T4
+content/keystones/    one .tres per keystone (v0.4): rare parts that break one rule
+content/fuels/        one .tres per fuel and its still (v0.4)
+content/mutators/     one .tres per endgame mutator (v0.4): Infested runs and the Gauntlet
+content/tiers.tres    the tier table (v0.4): every slot's baseline numbers at T1-T4, and part costs
 ```
 
-The 15 effects and 5 sets in the game are in those folders already, so you can open any of them as an example. A folder whose name starts with `_` (for example `content/effects/_drafts/`) is ignored, which is handy for work in progress.
+The game ships with 15 effects, 15 sets, 24 lanes, 8 keystones, 7 fuels and 5 mutators in those folders, so you can open any of them as an example. A folder whose name starts with `_` (for example `content/effects/_drafts/`) is ignored, which is handy for work in progress.
 
 For a full list of what's in the game right now, see **CONTENT_CATALOG.md**.
 
@@ -65,6 +70,54 @@ To make it from scratch instead: **Create New → Resource… → SetDef**, then
 
 **Rare sets** (the **Rare** checkbox) come from the 5% "rare set" drop roll, and their blueprints stay locked until the player finds a piece. To also unlock a set's blueprints through faction reputation, add `"set_blueprint": "<set id>"` to a reward in `scripts/data/world_db.gd` (see the Glow Cult's level-4 Hellmouth reward).
 
+## Add an archetype lane (v0.4)
+
+A **lane** is a way to build one slot: a benefit with a drawback (Gusher: flow ×1.35, but +15% heat). Every lane is made at four tiers. The tier sets the baseline numbers (from `content/tiers.tres`); the lane bends them. Each slot has 3 lanes today, but any number works.
+
+Example: *Firehose Nozzle*, a nozzle that reaches far and hits hard but runs hot.
+
+1. In `content/archetypes/`, right-click `nozzle_lance.tres` → **Duplicate…** → `nozzle_firehose.tres`. Set **Id** to `firehose`. Always type the id for lanes: a blank id falls back to the file name, which already includes the slot.
+2. **Slot:** `nozzle`. **Order:** `4` (lists sort by it; the lowest order in a slot is the lane every new game already knows).
+3. **Display Name**, **Feeds** (the builds it suits, e.g. `Lancer`), **Plays Like** (one line), **Benefit** and **Drawback** (what the part card says), and **Tier Names** (the part's name at T1-T4; blank = "Firehose Mk 2").
+4. **Primary Mult:** multiplies the slot's main stat (nozzle range, line flow, pump pressure, igniter burn, filter potency, shroud heat cap, tank mod capacity). `1.3` = 30% more; `0` = none of it (Siphon, Coarse Mesh).
+5. **Stat lines:** lines **1-2 are benefits** and scale with the part's quality; lines **3-4 are drawbacks** and stay fixed (a Malevolent part has a stronger upside, never a smaller downside). Each line is a [stat](#stats), an **Amount**, and a **Step** added per tier above T1. Example: line 1 `potency_pct` 0.15 step 0.03; line 3 `heat_pct` 0.25.
+6. **Mechanics:** a lane can switch on any [mechanic](#mechanics), e.g. Bloom's close-range bonus or Spool-Up's ramp.
+7. Chassis only: **Mounts Set** fixes the mount count (Saddle Tank: 1); a `mounts_flat` stat line adds mounts (Rack: +1). Fuel lines: **Hose Color** and **Hose Width**. Other slots: **Art** (any `part_<slot>_…` sprite).
+
+Players learn a lane's **blueprint** by scrapping a part of that lane (salvage drops all lanes). The Workbench crafts it at any tier up to the one their best threat allows (T2 at threat 3, T3 at 6, T4 at 9). Saves store parts as `<slot>_<lane>_t<tier>` (`nozzle_firehose_t3`), so don't rename a lane id once players have it.
+
+## Add a keystone (v0.4)
+
+A keystone is a rare T4 part that **breaks one rule, with a hard cost**. It drops from salvage at **Min Threat** and up (more often in Infested runs), is never crafted, and can't be re-forged.
+
+1. Duplicate a file in `content/keystones/`, set **Id**, **Slot**, **Display Name**, **Rule** (what it does) and **Cost Text** (what it costs).
+2. Switch on its mechanic under the **Keystone mechanics** group (or any other), and add up to two stat lines (these count as costs: quality doesn't scale them).
+3. **Weight** is how often it drops among keystones. **Primary Mult** works as for lanes.
+
+The part id in saves is `key_<id>`.
+
+## Add a fuel (v0.4)
+
+1. Duplicate `content/fuels/fuel_rad.tres`. Set **Id** (`fuel_<name>`; saves store it), **Display Name**, **Order** (list position) and **Description**.
+2. **Combat:** base **Dmg** per stack per tick, the **Mult Health / Shield / Armor** multipliers, **Burn** (stack duration multiplier), **Heat** per unit and the flame **Color**.
+3. **Still:** **Still Name**, **Tank Name**, **Art Still** and **Art Tank** (sprite ids; add new ones to the art manifest, see ART_GUIDE.md), **Blueprint Dest** and **Blueprint Threat** (where and from which threat the still blueprint drops; blank destination = owned from the start), and the **Still build cost**.
+4. **Fuel mechanics** belong to this fuel only: Rad Syrup ages (`age_bonus`), Fryer Oil fries its kills (`fried`). Any other mechanic works too.
+
+Fuel-only affixes and set bonuses pick the fuel from the **Fuel** dropdown, which lists every fuel file.
+
+## Add a mutator (v0.4)
+
+Mutators make the endgame harder and richer. Infested runs (past threat 25) add one per level; the weekly Gauntlet uses three.
+
+1. Duplicate a file in `content/mutators/`. Set **Id**, **Display Name**, **Description** and **Weight**.
+2. **Mutants:** extra per-level growth for each pool (`armor_growth` 0.06 turns ×1.24 into ×1.30), **Count Mult**, **Health Mult**, **Elite Mult**, and **Shield Regen Delay** (shields refill after this many seconds unhurt).
+3. **Gun:** **Cool Mult** (Heat Wave: 0.7).
+4. **Rewards:** **Quality Bonus** (extra salvage quality per mutator) and **Mutagen Mult**.
+
+## The tier table (v0.4)
+
+`content/tiers.tres` holds every slot's baseline at T1-T4: line flow, nozzle range and cone, chassis mounts, pump pressure, igniter burn, filter potency, shroud heat cap and cooling, tank mod capacity, and the Energy Sprinkles **Cost** to craft each tier. Every lane part is built from it at load, so changing a number here re-tunes all three lanes of that slot at once. T0 starter parts stay in `scripts/data/item_db.gd`.
+
 ---
 
 ## How things combine
@@ -77,13 +130,15 @@ To make it from scratch instead: **Create New → Resource… → SetDef**, then
 - `flow_pct` can't be limited to one fuel, because flow belongs to the whole gun. The loader rejects an affix or bonus that tries.
 - **Transform Name** and **Transform Color** only work on sets for one fuel. **Heat Mult** works on any set.
 - **Endless burn** (Hellmouth) affects every fuel once any tank has it.
+- **Lane and keystone stat lines go to every fuel**, and their mechanics to every tank (a tank mod's lane to its own tank only). They stack with affixes and sets like any other stat.
 - A part never rolls the same affix twice. Junk parts get 0 affixes, Scavenged 0–1, Tuned 1, Mutated 2, Malevolent 3. Affix rolls are multiplied by the part's affix strength: Junk ×0.6 up to Malevolent ×1.6.
 
 ## IDs and old saves
 
-- **Saves store effect, set and piece IDs.** Don't change an ID after players have the item, or they'll lose it. Changing the label or display name is always safe.
+- **Saves store effect, set, piece, lane, keystone, fuel and mutator IDs.** Don't change an ID after players have the item, or they'll lose it. Changing the label or display name is always safe.
 - **Deleting content is safe.** Parts lose an effect that no longer exists, and pieces of a deleted set disappear from the stash.
 - IDs may only contain lowercase letters, digits and `_`.
+- **v0.3 parts:** the 30 old parts were retired. `ItemDB.RETIRED` maps each old id to its nearest lane part (Artery Line → Gusher T3, Leaf Blower → Bloom T2, ...), so v0.3 saves and old lab jobs still load, keeping quality and affixes.
 
 ## Checking your work
 
@@ -126,6 +181,7 @@ To make it from scratch instead: **Create New → Resource… → SetDef**, then
 | Fuel | Fuel the bonuses apply to, or `all`. |
 | Drops At | Home destination: 70% of set-piece drops there come from its home sets. `anywhere` = no home. |
 | Rare | From the 5% rare roll only, and blueprints stay locked until a piece is found. |
+| Build | The build the set is made for (Brawler, Lancer, Furnace, Miser, Juggler). The Workbench groups sets by it. |
 | Pieces | List of SetPieceDef. |
 | Bonus 2 / 3 / 4 | SetBonusDef for 2, 3 and 4 pieces worn. |
 
@@ -138,6 +194,7 @@ To make it from scratch instead: **Create New → Resource… → SetDef**, then
 | Slot | `line`, `nozzle`, `chassis`, `pump`, `igniter`, `filter` or `shroud`. |
 | Cost | Energy Sprinkles to craft it once the blueprint is owned. |
 | Tier | 0–4: material cost (1/6/15/35/80) and salvage depth. |
+| Scales With Tier | On (the default): the piece takes the tier table's baseline at the tier it dropped or was crafted at, and rolls a random lane of its slot, so a set piece is as good as a lane part of its tier. Off: the stats below are used as written. |
 | Flow | Fuel line: units per second (the starter hose is 8). |
 | Cone, Reach | Nozzle: degrees and pixels. |
 | Mounts | Tank chassis: 1–3 tanks. |
@@ -172,6 +229,14 @@ To make it from scratch instead: **Create New → Resource… → SetDef**, then
 | `mult_armor_pct` | More damage against armor. | Yes |
 | `mult_shield_pct` | More damage against shields. | Yes |
 | `breaker_pct` | More damage against both shields and armor. | Yes |
+| `mult_health_pct` | More (or less) damage against health. | Yes |
+| `regen_pct` | Multiplies the tank's refill rate. | Yes |
+| `cone_pct` | Wider (negative: narrower) cone. | No, all fuels only |
+| `range_pct` | Longer (negative: shorter) reach. | No, all fuels only |
+| `heat_cap_pct` | More heat before overheating. | No, all fuels only |
+| `cool_pct` | Faster (negative: slower) cooling. | No, all fuels only |
+| `swap_pct` | Tank swap time (negative = faster). | No, all fuels only |
+| `mounts_flat` | Extra tank mounts, up to 4 (not a percent). | No, all fuels only |
 
 ### Mechanics
 
@@ -188,32 +253,34 @@ All mechanics are off at 0.
 | Explode Stacks / Radius | Burning kills explode, putting N stacks on mutants nearby. Explosions chain through a horde, so small numbers are plenty. | Volatile: 1 / 60; Grease Bomb: 1 / 60 |
 | Endless Burn | Stacks stop expiring while the mutant stays in the cone (all fuels). | Hellmouth 4-piece |
 
+**v0.4 mechanics.** They're grouped in the Inspector (Lane, Keystone, Set and Fuel mechanics) by where the game uses them first, but every content type can switch on any of them. Each field's tooltip in the Inspector says what it does; in short:
+
+| Group | Fields (built-in user) |
+|---|---|
+| Lane | Spool Max/Min/Seconds (Spool-Up), Accum Bonus/Seconds (Accumulator), Fire Regen (Siphon), Free Unit (Coarse Mesh), Swap Bonus/Seconds (Carousel), Primer Units/Bonus (Primer Cell), Stoker/Stoker Cap (Stoker), Vent Radius/Threshold (Vent Cowl), Near Pct/Range (Bloom), Cool Delay (Insulated), Pool Floor (no built-in user: the tank's fuel deals at least this multiplier against every pool) |
+| Keystone | Blood Line, Ring Radius (Backdraft Ring), Gatling, Afterburner, Flashpoint, Fever (Fever Grip), Kill Refill (Shoggoth Bladder), Unit Cost (Double Distill) |
+| Set | Kill Cuts, Battered/Cap/Range (Deep Fryer), Hit Vent, Burning Man (Pit Boss), Age Speed, Elite Bonus, Critical Mass (Meltdown), Far Bonus, Deadeye (Steeple Works), Hot Bonus, Pressure Cooker (Boiler Room), Leftovers (Thrift Shop), Outside Bonus, Simmer (Slow Cooker), Swap Mix, Molotov (Cocktail Hour), Inactive Regen, Quick Draw (Bandolier), Swap Flow, Still Hot (Moonshine Run) |
+| Fuel | Age Bonus/Cap (Rad Syrup), Fried (Fryer Oil) |
+
 ---
 
 ### Death-triggered mechanics need small numbers
 
 Spread, Cloud and Explode fire every time a burning mutant dies, and the new stacks kill more mutants, which fire again. The v0.2 numbers (Volatile 8 stacks, Grease Bomb 12, a 3 s Toxic cloud) were worth ×5 to ×31 damage. Test any new one in the balance lab before shipping it (`python3 tools/balance/tune.py sweep`, see BALANCE_LAB.md).
 
-### Nozzle extras (plain parts in `scripts/data/item_db.gd`)
+### Close-range nozzles
 
-Wide nozzles carry two extra keys that make up for their shorter effective reach:
-
-| Key | Meaning | Leaf Blower / Shower Rose |
-|---|---|---|
-| `near_pct`, `near_range` | Extra stack damage on mutants within `near_range` pixels of the muzzle. | +80% within 220 / +100% within 240 |
-| `heat_pct` | Heat per unit fired (negative = cooler), for every tank. | −20% / −30% |
-
-Any nozzle can use them. They show on the part's tooltip and in the Flamethrower status sheet.
+v0.3's Leaf Blower and Shower Rose bonus is now the **Bloom** lane's `near_pct` / `near_range` mechanic (+80% stack damage within 220 px) and its `heat_pct` −20% benefit line. Any lane, set or keystone can use the same two fields.
 
 ## Advanced: a brand-new mechanic or stat
 
 Content files can only combine the mechanics and stats above. A genuinely new rule, such as lifesteal or burning that spreads along the ground, needs a little code:
 
 1. **`scripts/content/effect_mechanics.gd`:** add an `@export` field, add a row to `MECHANICS`, return it from `mechanics()` when it's switched on, and add a phrase for it in `describe()`. It then appears in the Inspector for behaviors and set bonuses alike.
-2. **`scripts/run/run.gd`:** read it from the fuel profile's `behaviors` dictionary:
+2. **`scripts/run/run.gd`** (hits, ticks, kills) **or `scripts/run/flamethrower.gd`** (flow, fuel, heat, swaps): read it from the fuel profile's `behaviors` dictionary:
    - in `_on_units_fired` (the hit loop) for on-hit effects;
    - in `_dot_tick` for every-tick effects;
    - in `_death_behaviors` for on-kill effects.
-3. **A new stat:** add it to `ItemDB.STATS` and to `_blank_mods()` in `game_state.gd`, then use it where `compute_loadout()` builds each tank's numbers.
+3. **A new stat:** add it to `ItemDB.STATS` (`_blank_mods()` in `game_state.gd` picks it up), then use it where `compute_loadout()` builds the gun's or each tank's numbers.
 
 New sprites for set pieces only need an art-manifest entry named `part_<slot>_<name>` (see ART_GUIDE.md); it then shows up in the piece's Art dropdown.

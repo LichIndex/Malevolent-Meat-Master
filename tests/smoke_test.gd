@@ -23,7 +23,7 @@ func _ready() -> void:
 		if a.begins_with("beh="):
 			beh = a.substr(4)
 	if "strong" in args:
-		for b in ["line_firehose", "nozzle_fan", "chassis_twin", "pump_turbo", "igniter_arc", "filter_centrifuge", "shroud_cryo"]:
+		for b in ["line_gusher_t2", "nozzle_fan_t1", "chassis_carousel_t2", "pump_booster_t3", "igniter_smoulder_t3", "filter_distiller_t3", "shroud_insulated_t3"]:
 			var it := GameState.make_item(b, 4, [{"id": "sticky", "value": 0.3}], beh)
 			GameState.stash.append(it)
 			GameState.equip(it["uid"])

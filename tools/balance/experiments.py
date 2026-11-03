@@ -27,8 +27,8 @@ TUNED, MUTATED, MALEVOLENT = 2, 3, 4
 
 # The reference build: a mid-game kit of Tuned tier 1-2 parts, one tank, still level 5,
 # tank level 4, Tire-Rubber Plate. Every isolation test changes one thing on it.
-REF_PARTS = {"line": "line_firehose", "nozzle": "nozzle_fan", "chassis": "chassis_strap", "pump": "pump_bilge",
-             "igniter": "igniter_flare", "filter": "filter_charcoal", "shroud": "shroud_radiator"}
+REF_PARTS = {"line": "line_gusher_t2", "nozzle": "nozzle_fan_t1", "chassis": "chassis_strap", "pump": "pump_booster_t1",
+             "igniter": "igniter_smoulder_t1", "filter": "filter_distiller_t1", "shroud": "shroud_heatsink_t1"}
 AFFIX_HOSTS = ["line", "filter", "igniter"]       # where stacked affixes go
 
 
@@ -110,7 +110,7 @@ def isolation_jobs() -> list[dict]:
                 add(f"set|{sid}{n}|{f}", ref(f, parts=over), dest, kind="set", effect=f"{sid} {n}pc", set=sid,
                     pieces=n, fuel=f)
     # nozzles (the reference uses the Fan Spreader)
-    for nz in ["nozzle_bell", "nozzle_pinhole", "nozzle_blower", "nozzle_shower"]:
+    for nz in ["nozzle_bell", "nozzle_lance_t1", "nozzle_bloom_t2", "nozzle_bloom_t3"]:
         for f in ("fuel_lard", "fuel_hooch"):
             add(f"nozzle|{nz}|{f}", ref(f, parts={"nozzle": nz}), "outskirts", kind="nozzle", effect=nz, fuel=f)
     # still attachments: both matching sub-slots at level 3
@@ -146,7 +146,7 @@ MULTI_FUELS = ["fuel_hooch", "fuel_thermite", "fuel_lard"]
 def multi_ref(parts=None, affixes=None, behaviors=None):
     """The reference kit on a Triple Cradle with three fuels: the pig rotates
     tanks, so heat and capacity start to matter (they never bind with one tank)."""
-    p = dict(REF_PARTS, chassis="chassis_triple")
+    p = dict(REF_PARTS, chassis="chassis_rack_t3")
     p.update(parts or {})
     spec = {slot: item(p[slot], TUNED, (affixes or {}).get(slot, []), (behaviors or {}).get(slot, "")) for slot in SLOTS}
     return build(spec, MULTI_FUELS)
@@ -231,7 +231,7 @@ def random_build(rng: random.Random) -> tuple[dict, dict]:
     for f in fuels:
         mod = None
         if rng.random() < 0.6:
-            mid = rng.choice(["tankmod_heater", "tankmod_barrel", "tankmod_tanker"])
+            mid = rng.choice(["tankmod_jerrycan_t2", "tankmod_jerrycan_t3", "tankmod_jerrycan_t4"])
             q = _pick_quality(rng)
             mod = item(mid, q, _roll_affixes(rng, q))
         tanks.append((f, mod))

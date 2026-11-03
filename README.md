@@ -1,59 +1,62 @@
-# Malevolent Meat Master: v0.3 (menus, balance pass, meat economy)
+# Malevolent Meat Master: v0.4 (archetypes, endgame and loadouts)
 
-The third build of the pig-with-a-flamethrower extraction game. It is v0.2 plus everything in **What's new in v0.3** below.
+The fourth build of the pig-with-a-flamethrower extraction game. It is v0.3 plus everything in **What's new in v0.4** below: the *Attachment archetypes* proposal (the picks you made), built as designed.
 
-As in v0.2, v0.1's core fight is unchanged: coat the horde in burn stacks, then survive the extraction countdown. Around it, v0.2 adds the lateral progression systems from the *Lateral Progression Spec*: a buildable Smokehouse yard with fuel stills, a seven-part modular flamethrower with multiple tanks and heat, sauces and three factions with their own tastes, a food truck you drive and park, part effects and sets, and the cat high-five counter.
+The core loop is v0.3's: coat the horde in burn stacks, survive the extraction countdown, and run the meat business that pays for everything. What changes is how you build the gun and what you do once it's built.
 
-Art: the HD post-apocalyptic art pack, fitted to the game by `tools/art_pipeline/fit_art.py`, with four cosmetic variants per mutant. Every sprite is swappable; see **ART_GUIDE.md**.
+Art: the HD post-apocalyptic art pack, fitted to the game by `tools/art_pipeline/fit_art.py`. The few new v0.4 sprites are placeholders (see **ART_GUIDE.md**).
 
-**Balance:** a headless balance lab plays thousands of seeded runs with bots and long careers with long-play bots. **BALANCE_REPORT.md** has the latest results, **BALANCE_LAB.md** the tuning method and how to run it.
+**Balance:** the headless balance lab plays seeded runs with bots and long careers with long-play bots. **BALANCE_REPORT.md** has the latest results, **BALANCE_LAB.md** the method.
 
-## What's new in v0.3
+## What's new in v0.4
 
-- **Main menu.** Continue (or Start), New Game (with a confirmation), Settings and Quit. It's a real scene, `scenes/main_menu.tscn`, so you can move and restyle everything in the 2D editor.
-- **In-game menu (Esc).**
-  - In the Smokehouse: Resume, Flamethrower status, Settings, Save & main menu, Save & quit. There's also a **MENU** button next to the tabs.
-  - During a run, Esc pauses the fight and offers Resume, Flamethrower status, Settings and Abandon run.
-- **Flamethrower status sheet (Tab or C, or the FLAMETHROWER button).** It shows everything about the assembled gun in one place:
-  - every part with its rolls;
-  - flow (with what makes it up), cone and range, peak DPS, heat, and how long until it hisses;
-  - each tank: capacity, regen, how long it fires, damage, DPS, and multipliers against health, shields and armor;
-  - active behaviors, set bonuses (on and next), affix totals, and armor.
+- **Archetype lanes replace the linear part ladder.** Every slot (the seven gun parts plus the tank mod) has **three lanes**, each with a benefit and a drawback. Every lane comes at **tiers T1–T4**: the tier sets the baseline numbers, the lane bends them. 24 lanes in all, for example:
+  - Fuel line: **Gusher** (flow ×1.35, hotter, empties sooner), **Capillary** (less flow, each drop meaner), **Spool-Up** (flow ramps while you hold the trigger).
+  - Nozzle: **Lance** (long reach, narrow), **Fan** (wide), **Bloom** (very wide, big close-range bonus, short).
+  - Chassis: **Rack** (+1 mount), **Saddle Tank** (one big tank), **Carousel** (near-instant swaps with a damage rush).
 
-  During a run it shows that run's numbers, and the run HUD now lists the active behaviors and sets.
-- **Settings:** volume, fullscreen, screen shake and damage numbers. They are saved apart from the game (`user://settings.cfg`), so a new game keeps them.
-- **Energy Sprinkles replace Cash.** They work exactly as Cash did and are written **◆**, e.g. ◆1,250. The old set currency is now **Blueprint Shards** (blue icon): blueprints cost 30 shards, and breaking down a set piece gives shards.
-- **The balance pass from the v0.2 report is applied.** The death-triggered effects and the long nozzles were the outliers; see **BALANCE_REPORT.md** for the before/after measurements.
-  - Spreading's copied stacks keep their remaining burn time.
-  - Spreading, Toxic, Volatile, Grease Fire and Foundry Rig were cut, in two rounds, and each now sits inside its budget on most fuels.
-  - Nozzle ranges were pulled together, and the wide nozzles gained a close-range damage bonus and run cooler.
-  - Rocket Hooch was trimmed and Swamp Napalm buffed.
-  - Tank mods' rolls now work (a v0.2 bug).
-  - Every mutant pool is ×0.4 (`MUTANT_POOL_MULT`), so a starter rig still reaches threat 5–6 after the nerfs.
-- **The meat business is the money.**
-  - Scrapping salvaged parts now gives materials only (half the part's crafting materials plus Scrap Metal), never Energy Sprinkles.
-  - The kitchen, smoker and counter were scaled up so cooked meat carries the economy.
-  - Device upgrades got cheaper curves (about ◆293k to max everything, from ◆724k).
-  - The shoggoth pays less for raw meat, so it stays a dump for leftovers.
+  **Quality multiplies the benefit only**, never the drawback, so a Malevolent part has a stronger upside, not a smaller downside.
+- **Lane blueprints.** Every new game knows one lane per slot. You learn the rest by **scrapping a part of that lane**; salvage drops all of them. The Workbench crafts any lane you know at any tier your best threat allows (T2 at threat 3, T3 at 6, T4 at 9). **Re-forge** turns a part into another lane of its slot, keeping tier, quality, affixes and behavior.
+- **Keystones:** eight rare T4 parts (drops from threat 15, never crafted) that each break one rule at a hard cost. Examples: Blood Line keeps firing on an empty tank by spending your armor and HP; Gatling Drum fires every mounted tank at once; Flashpoint makes a stack's whole burn land instantly.
+- **Sets: three per build, 15 in all.** The five builds (Brawler, Lancer, Furnace, Miser, Juggler) each have three sets; the ten new ones have 4-piece rules like Deep Fryer's *Battered*, Meltdown's *Critical Mass*, Boiler Room's *Pressure Cooker* and Bandolier's *Quick Draw*. Set pieces roll a random lane of their slot and scale with the tier they dropped at.
+- **Two new fuels.** **Rad Syrup** (Glow Crater, threat 12): its stacks get stronger the longer they burn. **Fryer Oil** (Sewer Delta, threat 12): its kills drop cuts already fried, which skip the smoker and sell for more.
+- **Perfecting parts: a per-affix reroll ladder** (Workbench → REFINE). You reroll **one affix at a time**; the others stay.
+  - The first affix you touch costs Energy Sprinkles; the second adds materials; the third adds Blueprint Shards.
+  - Each try on the same affix costs 30% more, capped at twice the first price.
+  - **Optimize** raises an affix 10% of its range toward the top, paid in the slot's material.
+  - **Recalibrate** copies the best roll your **Library** has seen for that slot (scrapping records every affix), for twice the reroll price.
+  - **Mutate** rerolls or adds a behavior on Mutated and Malevolent parts, paid with **Mutagen**, a new rare resource from elites past threat 15 and from scrapping Mutated (1) and Malevolent (5) parts.
+- **The endgame.**
+  - **Infested runs:** past threat 25, salvage is T4 only, and every level adds a **mutator** (Armored Season, Heat Wave, Swarm, Elite Pack, Static Front) along with better quality and more Mutagen. The HUD lists them.
+  - **Targeted loot:** each destination features one slot a day (4× drops). For 60 Shards you can pick it yourself.
+  - **The weekly Gauntlet** (Map → WEEKLY GAUNTLET): the same seed, destination and three mutators for everyone that week. It starts at threat 20, and the score is the deepest threat, ties broken by time. There's a local board, overall and per fuel; each entry keeps its build code.
+- **Loadouts** (Loadout tab → LOADOUTS):
+  - unlimited, named, with a note each;
+  - save, put on, overwrite, rename, clone, reorder and delete;
+  - parts in a saved loadout can't be scrapped;
+  - a missing part is flagged;
+  - **build codes** (`MMM4:…`) copy a loadout as text, and importing one shows it as a **wishlist** of what you own and what you still need to farm;
+  - the Map tab can put a saved loadout on before a run.
+- **Up to four tank mounts** (key **4** picks the fourth).
+- **Import your v0.3 save** from the main menu (shown when this version has no progress yet). Old parts become their nearest lane part with quality and affixes kept, and you learn the lanes they belong to. The v0.3 save itself is only read.
 
-  The careers the bots played under the new numbers:
+**Balance (BALANCE_REPORT.md):**
+- Every lane sits within ±1.7 threat levels of the reference on an endgame kit, and every keystone within −0.9 to +2.2. The proposal's first numbers spread from −11.6 to +1.9.
+- An optimal build (every slot in its lane, all Malevolent) takes about **1.8 hours of Infested farming** (median 22 runs).
+- Careers reach threat 20 in 1.6 hours (v0.3: 1.8), and 6 of 7 reach threat 25 (v0.3: 2 of 14).
+- Gear drops taper off past threat 18 so the top end isn't flooded.
 
-  - **Cooked meat brought in 79–96% of all Energy Sprinkles** (median 88%). The shoggoth brought 2–20% and cats about 1%. In v0.2, meat was about 5%; scrapped salvage paid for almost everything.
-  - **The pace matches v0.2.** The median career reached threat 10 at 0.6 h, 15 at 1.2 h and 20 at 1.8 h, against v0.2's 0.6, 1.2 and 1.6 h.
-  - **More careers got there.** 13 of 14 reached threat 20 (v0.2: 10 of 14), and none stalled in the early game. In v0.2, three got stuck at threat 6.
-  - **The late game levels off at threat 21–25.** In v0.2 the broken death-triggered effects carried careers to 28–32. BALANCE_REPORT.md section 5 has the levers.
-
-**Adding part effects and sets:** they're resource files you edit in the Inspector, with no code needed. See **CONTENT_GUIDE.md**. **CONTENT_CATALOG.md** lists every part, effect and set currently in the game.
+**Adding content:** lanes, keystones, fuels, mutators, effects and sets are all resource files you edit in the Inspector. See **CONTENT_GUIDE.md**; **CONTENT_CATALOG.md** lists everything in the game.
 
 ## Opening it
 
 1. Install **Godot 4.7.2**, the current stable release (standard build). The project is saved in Godot 4.7 format and is tested on 4.7.2. Older 4.x editors will warn that it was made with a newer version.
-2. In the Project Manager choose **Import** and select `project.godot` **in this folder** (`v0.3_menus_and_economy`).
+2. In the Project Manager choose **Import** and select `project.godot` **in this folder** (`v0.4_archetypes`).
 3. The first open imports the art. Press **F5** to play.
 
-**It is completely separate from v0.1 and v0.2.** This build has its own project name (*Malevolent Meat Master v0.3*), its own save folder (`MalevolentMeatMaster_v03`) and its own save file (`meatmaster_v03_save.json`). Your v0.1 and v0.2 games and saves are never touched. Godot also skips any sub-folder that holds its own `project.godot`, so keeping this folder inside the v0.1 folder doesn't affect v0.1.
+**It is completely separate from v0.1, v0.2 and v0.3.** This build has its own project name (*Malevolent Meat Master v0.4*), its own save folder (`MalevolentMeatMaster_v04`) and its own save file (`meatmaster_v04_save.json`). Your older games and saves are never touched (importing a v0.3 save only reads it). Godot also skips any sub-folder that holds its own `project.godot`, so keeping this folder inside the v0.1 folder doesn't affect v0.1.
 
-On Windows the save is in `%APPDATA%\MalevolentMeatMaster_v03\`. **NEW GAME** on the main menu clears it (after asking).
+On Windows the save is in `%APPDATA%\MalevolentMeatMaster_v04\`. **NEW GAME** on the main menu clears it (after asking).
 
 ## Controls
 
@@ -62,7 +65,7 @@ On Windows the save is in `%APPDATA%\MalevolentMeatMaster_v03\`. **NEW GAME** on
 | Aim | Mouse (or **W/S**, **↑/↓**) |
 | Burn (hold) | **Left mouse** or **Space** |
 | Next tank | **Q** or **mouse wheel down** (wheel up = previous) |
-| Pick tank 1 / 2 / 3 | **1 / 2 / 3** |
+| Pick tank 1 / 2 / 3 / 4 | **1 / 2 / 3 / 4** |
 | Call the food truck (extract) | **E** |
 | Menu / pause (abandon a run from here) | **Esc** or **P** |
 | Flamethrower status sheet | **Tab** or **C** (Smokehouse and runs) |
@@ -79,16 +82,21 @@ On Windows the save is in `%APPDATA%\MalevolentMeatMaster_v03\`. **NEW GAME** on
 ## The Smokehouse screens
 
 **Loadout.** This shows the assembled pig. The preview rebuilds as you swap parts.
-- **Seven part slots:** Fuel Line (flow), Nozzle (cone and range), Tank Chassis (tank mounts), Pump (pressure), Igniter (burn duration), Filter (stack damage), Shroud & Grip (heat capacity and cooling).
+- **Seven part slots:** Fuel Line (flow), Nozzle (cone and range), Tank Chassis (tank mounts), Pump (pressure), Igniter (burn duration), Filter (stack damage), Shroud & Grip (heat capacity and cooling). Each part card shows its lane and tier, the lane's benefit (▲) and drawback (▼), and this part's actual numbers.
 - **Tank mounts:** load one fuel per mount, and fit a tank mod to each.
 - **Armor.**
-- **Stash,** with a filter, and scrap (for materials) or break-down (for Blueprint Shards) actions.
+- **Loadouts:** save the gun as a named loadout, put one back on, edit, reorder, clone, delete, copy or import build codes.
+- **Stash,** with a filter, and scrap (for materials, Mutagen, lane blueprints and Library entries) or break-down (for Blueprint Shards) actions. **[SAVED]** marks parts locked by a loadout.
 - **Stat panel,** including active set bonuses and behaviors. The full **Flamethrower status sheet** is one click away (FLAMETHROWER button or Tab).
 
 **Production.** This is the yard and the shack, with a detail panel for whatever you click.
 - **8 still plots:** 2 open at the start. The other 6 open in pairs through three yard expansions.
 - **Yard devices:** Storage Shed, Scrap Sifter, Rendering Vat, Sludge Drip (idle material production), Catnip Plant, and the Food Truck garage (smoker, engine, serving counter).
-- **Workbench:** CRAFT parts; SETS (buy blueprints with Blueprint Shards, craft set pieces); REFINE (reroll affixes, raise quality); BENCH (upgrade, quality odds).
+- **Workbench:**
+  - CRAFT: pick a slot and a tier, then craft any lane you know (or a T0 starter).
+  - SETS: blueprints for Blueprint Shards, grouped by build; crafted pieces roll a random lane at your best tier.
+  - REFINE: raise quality; reroll, optimize or recalibrate one affix at a time; mutate the behavior; re-forge into another lane.
+  - BENCH: upgrades, quality odds, the lane blueprints you know, and the Library.
 - **Sauce Kitchen:** BREW (recipe, ingredient slots, taste dials, live price preview per faction); SAUCES (apply to raw meat); MEAT (raw, sauced, smoker, cooked stock, smoker target, shoggoth); UPGRADES.
 - **Freezer:** slows spoilage.
 - **Pantry:** ingredient storage.
@@ -99,6 +107,8 @@ On Windows the save is in `%APPDATA%\MalevolentMeatMaster_v03\`. **NEW GAME** on
 - the common mutants there, its material bias, its signature set and any still blueprint;
 - your best threat there;
 - a **heat dial** (0–5) for tougher mutants and better loot.
+
+Each destination also shows its **featured slot** for today (pick another for 60 Shards), the Infested rule once you're past threat 15, and a picker to put a saved loadout on. The **WEEKLY GAUNTLET** button (top-left of the map) shows this week's Gauntlet, arms it for your next run, and holds the board.
 
 **FIGHT HERE** sets where you fight. **PARK THE TRUCK HERE** sets where you sell. The faction section shows:
 - today's tastes, including any active fad;
@@ -117,10 +127,13 @@ Upgrades: a bigger line (queue size), the catnip plant (faster arrivals) and lur
 
 | | |
 |---|---|
-| Fuels / stills | Rendered Lard (Rendering Kettle, starting still), Swamp Napalm (Bog-Gas Fermenter: Sewer Delta, threat 4), Thermite Slurry (Crucible Furnace: Rust Flats, threat 4), Ion Gel (Capacitor Stack: Glow Crater, threat 4), Rocket Hooch (Copper Moonshine Still: Outskirts, threat 8) |
+| Fuels / stills | Rendered Lard (Rendering Kettle, starting still), Swamp Napalm (Bog-Gas Fermenter: Sewer Delta, threat 4), Thermite Slurry (Crucible Furnace: Rust Flats, threat 4), Ion Gel (Capacitor Stack: Glow Crater, threat 4), Rocket Hooch (Copper Moonshine Still: Outskirts, threat 8), Rad Syrup (Glow Vat: Glow Crater, threat 12), Fryer Oil (Fry Station: Sewer Delta, threat 12) |
+| Archetype lanes (T1–T4 each) | Line: Gusher, Capillary, Spool-Up · Nozzle: Lance, Fan, Bloom · Chassis: Rack, Saddle Tank, Carousel · Pump: Booster, Siphon, Accumulator · Igniter: Smoulder, Flash, Stoker · Filter: Distiller, Catalyst, Coarse Mesh · Shroud: Heatsink, Insulated, Vent Cowl · Tank mod: Jerrycan, Drip Bottle, Primer Cell |
+| Keystones | Blood Line, Backdraft Ring, Gatling Drum, Afterburner, Flashpoint, Double Distill, Fever Grip, Shoggoth Bladder |
+| Mutators | Armored Season, Heat Wave, Swarm, Elite Pack, Static Front |
 | Destinations | Smokehouse Outskirts (neutral, balanced growth), Rust Flats (armor grows fast; unlocks at best threat 3), Glow Crater (shields; needs truck engine 1), Sewer Delta (health; needs Rust Barons reputation 1) |
 | Factions (ideal spicy / sweet / savory) | Rust Barons 4/1/3 (love ribs), Glow Cult 1/4/2 (love belly), Sewer Kings 2/1/5 (love brisket) |
-| Sets | Glacier Works → Frost Napalm, Foundry Rig → Molten Slag, Tesla Coilworks → Arc Gel, Grease Fire → Grease Bomb, Hellmouth (rare: stacks stop expiring in the cone) |
+| Sets (by build) | Brawler: Grease Fire, Deep Fryer, Pit Boss · Lancer: Tesla Coilworks, Meltdown, Steeple Works · Furnace: Foundry Rig, Hellmouth (rare), Boiler Room · Miser: Glacier Works, Thrift Shop, Slow Cooker · Juggler: Cocktail Hour, Bandolier, Moonshine Run |
 | Affixes (numeric part effects) | Sticky, Potent, Recycling, Bulging, Pressurized, Cooled, plus fuel-only Greasy (Lard), Boggy (Napalm), Molten (Thermite), Ionized (Ion Gel), Smooth (Hooch) |
 | Behaviors (rare part effects) | Spreading, Chilling, Toxic, Volatile |
 | Recipes | Basic Rub, Backyard Glaze (starter); Baron's Brimstone Rub, Halo Honey Glaze, Royal Marrow Gravy (faction reputation) |
@@ -133,7 +146,7 @@ The spec marks some numbers as *proposed*, and a few details only came up while 
 |---|---|
 | **Sales during runs** | The truck keeps selling while you fight (the crew minds the counter). Sales made while you were away show as a banner when you return to the Smokehouse. |
 | **Partial cooking** | The smoker cooks `survival time / 90 s` of its load (`COOK_TIME`). The uncooked rest goes back to sauced stock if you extract. |
-| **Multiple tanks** | One tank per built still, with up to 3 mounts (Strap Frame 1, Twin Rack 2, Triple Cradle 3). Each extra tank costs **−15% flow** (scaled by chassis quality) and **+15% heat per unit**. Swapping takes 0.4 s. |
+| **Multiple tanks** | One tank per built still, with up to 4 mounts (chassis T1 1, T2–T3 2, T4 3; the Rack lane and the Bandolier set add one). Each extra tank costs **−15% flow** (scaled by chassis quality) and **+15% heat per unit**. Swapping takes 0.4 s. |
 | **Fuel regen** | The tank in use regenerates only after you stop firing (0.75 s delay); tanks not in use always regenerate. |
 | **Heat** | At 80% the gun hisses and flow drops 30%. At 100% you lose 1 temporary HP per second while firing, and once your armor is gone, 1 core HP every 1.5 s. Heat cools after you stop firing. |
 | **Still attachments** | Each still has 4 sub-slots (2 regen, 2 tuning) that open at still levels 1–4. Swapping an attachment resets that slot to level 1. Attachments only affect that still's fuel. |
@@ -147,7 +160,11 @@ The spec marks some numbers as *proposed*, and a few details only came up while 
 | **Set pity** | A set blueprint costs 30 Blueprint Shards. Breaking down a set piece gives 10 + 2 × quality shards. Hellmouth blueprints need one found Hellmouth piece first, or Glow Cult reputation 4. |
 | **Elites** | 1% chance, +0.2% per threat level and +1% per heat-dial level. Elites have triple pools, always drop meat, and have a 40% chance to drop a set piece. |
 | **Smoker and counter** | The smoker cooks 40 cuts per run, +40 per level. The counter sells one cut every 10 s, 50% faster per level. |
-| **Scrapping** | Salvage gives parts, not money: scrapping a part returns half its crafting materials (times quality) plus 1 + 2 per tier Scrap Metal, and can overfill storage like run loot. |
+| **Scrapping** | Salvage gives parts, not money: scrapping a part returns half its crafting materials (times quality) plus 1 + 2 per tier Scrap Metal, and can overfill storage like run loot. It also teaches the part's lane, records its affixes in the Library, and gives Mutagen for Mutated (1) and Malevolent (5) parts. |
+| **Tiers** | Crafting and salvage follow your best threat: T2 from threat 3, T3 from 6, T4 from 9. Past threat 6, salvage only drops the top two tiers you've reached; Infested runs drop T4 only. |
+| **Gear drops at the top end** | Kills per minute explode past threat 20, so gear drops (salvage crates, set pieces, keystones, elite Mutagen) taper off past threat 18: ×0.75 per level, about ×0.05 by threat 28. Materials, meat and ingredients don't taper. Without it, one Infested run brought home ~390 T4 parts. |
+| **Keystones** | About 0.15% of salvage crates from threat 15 and 0.4% in Infested runs (three times that from elites), on top of the gear taper. |
+| **Rerolls** | One affix at a time. Prices: Sprinkles at half the part's cost; the second affix you touch adds 10× its tier's material, the third adds 3× in Shards. +30% per try on the same affix, capped at 2×. Optimize: 5× tier material for +10% of the range. Recalibrate: 2× the reroll price. Mutate: Mutagen 1 (T1–T2), 2 (T3), 4 (T4). |
 | **Offline time** | Brewing, vats, spoilage, fatigue recovery, cats and sales all run on real time and catch up in 5-minute steps when you return. |
 | **Cat income** | The spec's guardrail is about 5–10% of run income per hour. At the defaults, about 3 cats a minute and roughly ◆5 per long-haired cat around threat 5, cats stay a small side income. The relevant numbers are `CAT_*` in `balance.gd`. |
 
@@ -167,19 +184,27 @@ All numbers live in `scripts/data/balance.gd` unless noted.
 ## Project layout
 
 ```
-project.godot                  name "Malevolent Meat Master v0.3", own user dir
+project.godot                  name "Malevolent Meat Master v0.4", own user dir
 data/art_manifest.gd           every sprite / font / sound path and anchor point (swap art here)
 content/effects/               one .tres per part effect (affix or behavior)   <- add effects here
 content/sets/                  one .tres per set, with its pieces and bonuses  <- add sets here
+content/archetypes/            one .tres per archetype lane (3 per slot)        <- add lanes here
+content/keystones/             one .tres per keystone                           <- add keystones here
+content/fuels/                 one .tres per fuel and its still                 <- add fuels here
+content/mutators/              one .tres per endgame mutator                    <- add mutators here
+content/tiers.tres             every slot's T1-T4 baseline numbers and part costs
 scripts/
   autoload/                    Art, Sfx, Settings (settings.cfg), Content (loads + checks content/),
                                GameState (save, economy, idle time), Controls
-  content/                     EffectDef, SetDef, SetPieceDef, SetBonusDef, EffectMechanics (the resource types)
+  content/                     EffectDef, SetDef, SetPieceDef, SetBonusDef, ArchetypeDef, KeystoneDef, FuelDef,
+                               MutatorDef, TierTable, EffectMechanics (the resource types)
   data/
     balance.gd                 all tunable numbers
-    item_db.gd                 parts, tank mods, armor, qualities, the stat table (effects load from content/)
+    item_db.gd                 T0 starter parts, retired v0.3 ids, armor, qualities, the stat table
+                               (lanes, keystones and effects load from content/)
+    endgame_db.gd              Infested runs, targeted loot, keystone and Mutagen rates, the Gauntlet
     set_db.gd                  set lookups (sets load from content/)
-    fuel_db.gd                 fuels, stills, attachments
+    fuel_db.gd                 fuel lookups (fuels load from content/fuels/), still attachments
     world_db.gd                materials, destinations, factions, cuts, ingredients, recipes,
                                yard expansions, devices (upgrades), lures, cats
     enemy_db.gd                mutant types and spawn weights
@@ -223,6 +248,12 @@ The test scenes write to their own save files and never touch your real save.
   - the loader rejects broken files with a clear message;
   - the Inspector shows the right fields for each kind and slot;
   - a brand-new effect and set written to disk roll, equip, transform, drop at their home, and vanish cleanly from saves when deleted.
+* `v04_test.tscn` (about 270 checks) covers v0.4:
+  - lanes, tiers and quality scaling (benefits only), keystones, retired-id migration and the v0.3 save import;
+  - the reroll ladder, Optimize, Recalibrate and the Library, Mutate, Re-forge and lane blueprints;
+  - loadouts (no cap, scrap locks, missing parts) and build codes;
+  - Infested salvage, targeted loot, the Gauntlet board, and save/load of everything new;
+  - then a sweep of short headless runs, one per lane, keystone, new fuel and new set, plus an Infested and a Gauntlet run, so every new combat rule runs. `-- quick` skips the sweep.
 * `hub_test.tscn` tours every tab, spot and sub-tab, then clicks random enabled buttons, including the game menu, status sheet and settings (default 600; add `-- clicks=1500` for more) to catch UI errors.
 * `smoke_test.tscn` runs a bot through a real run, swapping tanks and managing heat, then extracts. Options: `-- strong`, `-- noextract`, `-- dest=rust_flats`, `-- beh=toxic` (the behavior on every strong part), `-- set=grease` (wear a full set).
 * `shots.tscn` builds a mid-game save and screenshots every screen, including the menus, the status sheet and a run in progress. It needs a display.
@@ -233,12 +264,16 @@ All scripts load and run cleanly under Godot 4.7.2. The `.uid` files next to eac
 ```
 godot --headless --path . res://tests/state_test.tscn
 godot --headless --path . res://tests/hub_test.tscn
+godot --headless --path . --fixed-fps 60 res://tests/v04_test.tscn
 godot --headless --path . --fixed-fps 60 res://tests/smoke_test.tscn -- strong dest=rust_flats
 ```
 
 ## Known limits
 
 * All content is placeholder: the art, the sounds, and the numbers marked *proposed* in the spec.
+* The 24 lanes and 8 keystones reuse the v0.3 part sprites, and Rad Syrup, Fryer Oil and Mutagen have recoloured placeholder sprites (ART_GUIDE.md lists them).
+* The Gauntlet board is local to this computer. Every week's seed, destination and mutators are the same for everyone, so scores and build codes can be compared by hand, but there's no online leaderboard yet.
+* Still attachments keep their v0.3 linear upgrades; archetype lanes cover gun parts and tank mods only (decision 1).
 * There is no tutorial. Toasts and panel notes do the explaining.
 * There is no music yet; the volume slider covers the sound effects.
 * Balance and the economy have been checked by bots (thousands of lab runs and long-play careers), not yet by human long play. See **BALANCE_REPORT.md**.

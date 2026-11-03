@@ -62,6 +62,7 @@ art = "part_filter_charcoal"
 
 [resource]
 script = ExtResource("3_qwqd2")
+build = "Miser"
 id = "glacier"
 display_name = "Glacier Works"
 color = Color(0.62352943, 0.9098039, 1, 1)

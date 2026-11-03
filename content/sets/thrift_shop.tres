@@ -1,0 +1,75 @@
+[gd_resource type="Resource" script_class="SetDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/content/set_bonus_def.gd" id="1_6u57r"]
+[ext_resource type="Script" path="res://scripts/content/set_piece_def.gd" id="2_yyk57"]
+[ext_resource type="Script" path="res://scripts/content/set_def.gd" id="3_ctriq"]
+
+[sub_resource type="Resource" id="Resource_hub6u"]
+script = ExtResource("1_6u57r")
+text = "Lard tank regen +2 units/s"
+stat_1 = "regen_flat"
+amount_1 = 2.0
+
+[sub_resource type="Resource" id="Resource_ma44j"]
+script = ExtResource("1_6u57r")
+text = "15% of Lard units cost no fuel"
+free_unit = 0.15
+
+[sub_resource type="Resource" id="Resource_vtwmx"]
+script = ExtResource("1_6u57r")
+text = "LEFTOVERS: an empty Lard tank refills 40% at once (once every 20 s)"
+transform_name = "Leftover Lard"
+transform_color = Color(0.64705884, 0.6039216, 0.45490196, 1)
+leftovers = 0.4
+
+[sub_resource type="Resource" id="Resource_1as7b"]
+script = ExtResource("2_yyk57")
+id = "thrift_shop_filter"
+display_name = "Thrift Strainer"
+slot = "filter"
+description = "Two for one. The other one broke."
+cost = 1800
+tier = 3
+art = "part_filter_charcoal"
+
+[sub_resource type="Resource" id="Resource_vcgti"]
+script = ExtResource("2_yyk57")
+id = "thrift_shop_line"
+display_name = "Thrift Hose"
+description = "Patched in seven places."
+cost = 1800
+tier = 3
+hose_color = Color(0.64705884, 0.6039216, 0.45490196, 1)
+
+[sub_resource type="Resource" id="Resource_srek0"]
+script = ExtResource("2_yyk57")
+id = "thrift_shop_chassis"
+display_name = "Thrift Rack"
+slot = "chassis"
+description = "Missing a screw. Works anyway."
+cost = 1800
+tier = 3
+art = "part_chassis_twin"
+
+[sub_resource type="Resource" id="Resource_61au5"]
+script = ExtResource("2_yyk57")
+id = "thrift_shop_igniter"
+display_name = "Thrift Pilot"
+slot = "igniter"
+description = "Lit with a coupon."
+cost = 1800
+tier = 3
+art = "part_igniter_flare"
+
+[resource]
+script = ExtResource("3_ctriq")
+id = "thrift_shop"
+display_name = "Thrift Shop"
+color = Color(0.64705884, 0.6039216, 0.45490196, 1)
+fuel = "fuel_lard"
+drops_at = "outskirts"
+build = "Miser"
+pieces = Array[ExtResource("2_yyk57")]([SubResource("Resource_1as7b"), SubResource("Resource_vcgti"), SubResource("Resource_srek0"), SubResource("Resource_61au5")])
+bonus_2 = SubResource("Resource_hub6u")
+bonus_3 = SubResource("Resource_ma44j")
+bonus_4 = SubResource("Resource_vtwmx")

@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="ArchetypeDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/content/archetype_def.gd" id="1_f5ne0"]
+
+[resource]
+script = ExtResource("1_f5ne0")
+id = "capillary"
+order = 2
+display_name = "Capillary"
+feeds = PackedStringArray("Miser", "Lancer")
+plays_like = "Fewer drops, each one meaner"
+benefit = "+35% stack damage, -20% heat"
+drawback = "Flow x0.7: fewer stacks on a crowd per second"
+tier_names = PackedStringArray("Drip Tube", "IV Line", "Capillary Coil", "Mutant Vein")
+hose_color = Color(0.7882353, 0.2901961, 0.41568628, 1)
+primary_mult = 0.7
+stat_1 = "potency_pct"
+amount_1 = 0.35
+stat_2 = "heat_pct"
+amount_2 = -0.2

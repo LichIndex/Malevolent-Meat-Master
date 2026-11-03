@@ -2,6 +2,8 @@ class_name LoadoutTab
 extends Control
 ## Equip the seven flamethrower parts, load fuels and tank mods into the
 ## chassis mounts, pick armour. The preview shows the assembled pig.
+## v0.4: saved loadouts (unlimited, named, with notes and build codes);
+## parts in a saved loadout are locked from scrapping.
 
 var _rig: GunRig
 var _rig_holder: Node2D
@@ -14,6 +16,9 @@ var _sel := {"kind": "slot", "slot": "line"}
 var _filter_ids := ["", "line", "nozzle", "chassis", "pump", "igniter", "filter", "shroud", "tankmod", "set"]
 var _filter_i := 0
 var _kit: PanelKit                   # used only for deferred rebuilds
+var _lo_sel := -1                    # selected saved loadout
+var _lo_confirm := -1                # loadout waiting for a second DELETE press
+var _import_code := ""               # a pasted build code being shown as a wishlist
 
 
 func _ready() -> void:
@@ -157,6 +162,9 @@ func _refresh_slots() -> void:
 		b.tooltip_text = "Tank mount %d" % (i + 1)
 	var asel := {"kind": "armor"}
 	_slots.list_button("ARMOR: " + String(ItemDB.ARMORS[GameState.armor_id]["name"]), "icon_armor", UITheme.TEXT, _select.bind(asel), _is_sel(asel))
+	var lsel := {"kind": "loadouts"}
+	var lb := _slots.list_button("LOADOUTS (%d SAVED)" % GameState.loadouts.size(), "icon_crate", UITheme.ACCENT, _select.bind(lsel), _is_sel(lsel))
+	lb.tooltip_text = "Save, name and swap whole builds. No limit."
 
 
 func _item_matches_filter(it: Dictionary) -> bool:
@@ -181,10 +189,14 @@ func _refresh_stash() -> void:
 		var slot := GameState.item_slot(it)
 		var sid := GameState.item_set(it)
 		var label := GameState.item_name(it)
+		if GameState.item_tier(it) > 0:
+			label += " T%d" % GameState.item_tier(it)
 		if GameState.is_equipped(it["uid"]):
 			label = "• " + label
 		if it.get("behavior", "") != "":
 			label += " *"
+		if GameState.in_loadout(int(it["uid"])):
+			label += " [SAVED]"
 		var col := SetDB.set_color(sid) if sid != "" else ItemDB.quality_color(it["quality"])
 		var sel := {"kind": "item", "uid": it["uid"]}
 		_details.list_button(label, ItemDB.SLOT_ICONS.get(slot, "icon_line"), col, _select.bind(sel), _is_sel(sel), _stash)
@@ -202,9 +214,11 @@ func _sort_items(a: Dictionary, b: Dictionary) -> bool:
 		sb = 99
 	if sa != sb:
 		return sa < sb
+	if GameState.item_tier(a) != GameState.item_tier(b):
+		return GameState.item_tier(a) > GameState.item_tier(b)
 	if int(a["quality"]) != int(b["quality"]):
 		return int(a["quality"]) > int(b["quality"])
-	return GameState.item_primary(a) > GameState.item_primary(b)
+	return GameState.item_primary_lane(a) > GameState.item_primary_lane(b)
 
 
 # ======================================================================= details
@@ -224,6 +238,8 @@ func _refresh_details() -> void:
 			_tank_details(int(_sel["mount"]))
 		"armor":
 			_armor_details()
+		"loadouts":
+			_loadouts_details()
 
 
 func _item_details(it: Dictionary) -> void:
@@ -234,20 +250,23 @@ func _item_details(it: Dictionary) -> void:
 	var slot: String = p["slot"]
 	var sid: String = p.get("set", "")
 	var q: Dictionary = ItemDB.QUALITIES[it["quality"]]
+	var ptier := GameState.item_tier(it)
 	_details.header(GameState.item_name(it), SetDB.set_color(sid) if sid != "" else ItemDB.quality_color(it["quality"]),
-		ItemDB.SLOT_ICONS[slot], "%s · %s quality (x%.2f)" % [ItemDB.SLOT_NAMES[slot], q["name"], q["mult"]])
+		ItemDB.SLOT_ICONS[slot], ("%s · T%d · %s quality (x%.2f)" % [ItemDB.SLOT_NAMES[slot], ptier, q["name"], q["mult"]]) if ptier >= 0 else "")
 	var lines := [GameState.item_primary_text(it)]
 	var eq_uid := int(GameState.equipped.get(slot, 0))
 	if ItemDB.SLOTS.has(slot) and eq_uid != it["uid"]:
 		var eq := GameState.find_item(eq_uid)
-		if not eq.is_empty():
-			var d := GameState.item_primary(it) - GameState.item_primary(eq)
+		var ring := func(x: Dictionary) -> bool: return float(GameState.item_archetype(x).get("mechanics", {}).get("ring_radius", 0.0)) > 0.0
+		if not eq.is_empty() and not ring.call(it) and not ring.call(eq):
+			var d := GameState.item_primary_lane(it) - GameState.item_primary_lane(eq)
 			if absf(d) > 0.001:
 				lines.append("[color=%s]%s %s vs equipped[/color]" % ["#8fe06a" if d > 0 else "#ff4a3a", "▲" if d > 0 else "▼",
 					("%.2f" % absf(d)) if absf(d) < 1.0 else ("%.1f" % absf(d))])
+	lines.append_array(GameState.item_lane_lines(it))
 	for a in it.get("affixes", []):
 		lines.append("[color=#ffb43b]%s:[/color] %s" % [String(ItemDB.AFFIXES[a["id"]]["label"]).to_upper(), GameState.affix_text(a)])
-	if it.get("behavior", "") != "":
+	if it.get("behavior", "") != "" and ItemDB.BEHAVIORS.has(it["behavior"]):
 		var bd: Dictionary = ItemDB.BEHAVIORS[it["behavior"]]
 		lines.append("[color=#c070ff]* %s:[/color] %s" % [String(bd["label"]).to_upper(), bd["desc"]])
 	if sid != "":
@@ -268,11 +287,23 @@ func _item_details(it: Dictionary) -> void:
 				_details.action("PUT ON TANK %d" % (i + 1), {}, _put_mod.bind(i, it["uid"]), int(GameState.tanks[i]["mod"]) != int(it["uid"]))
 	elif not equipped:
 		_details.action("EQUIP", {}, _equip.bind(it["uid"]))
-	if not equipped:
+	var locked := GameState.in_loadout(int(it["uid"]))
+	if not equipped and not locked:
+		var extra := ""
+		var lane := GameState.item_lane(it)
+		if lane != "" and not GameState.lane_blueprints.has(lane):
+			extra += ", LEARN %s LANE" % String(ItemDB.ARCHETYPES[lane]["name"]).to_upper()
+		var mg := int(EndgameDB.MUTAGEN_SCRAP[clampi(int(it["quality"]), 0, 4)])
+		if mg > 0:
+			extra += ", +%d MUTAGEN" % mg
 		if sid != "":
-			_details.action("BREAK DOWN  +%d SHARDS" % GameState.shard_value(it), {}, _scrap.bind(it["uid"]))
+			_details.action("BREAK DOWN  +%d SHARDS%s" % [GameState.shard_value(it), extra], {}, _scrap.bind(it["uid"]))
 		else:
-			_details.action("SCRAP  +" + GameState.scrap_text(it), {}, _scrap.bind(it["uid"]))
+			_details.action("SCRAP  +" + GameState.scrap_text(it) + extra, {}, _scrap.bind(it["uid"]))
+		if not it.get("affixes", []).is_empty():
+			_details.note("SCRAPPING RECORDS ITS AFFIXES IN THE LIBRARY.")
+	elif locked and not equipped:
+		_details.note("IN A SAVED LOADOUT, SO IT CAN'T BE SCRAPPED. EDIT OR DELETE THAT LOADOUT FIRST.", UITheme.ACCENT)
 	else:
 		_details.note("EQUIPPED. REFINE IT AT THE WORKBENCH (PRODUCTION TAB).")
 
@@ -310,7 +341,7 @@ func _tank_details(mount: int) -> void:
 	if mount > 0 and fuel != "":
 		_details.action("EMPTY THIS MOUNT", {}, _load_fuel.bind(mount, ""))
 	if GameState.built_fuels().size() <= 1:
-		_details.note("BUILD MORE STILLS IN PRODUCTION TO UNLOCK FUELS. EXTRA MOUNTS NEED A TWIN RACK OR TRIPLE CRADLE CHASSIS.")
+		_details.note("BUILD MORE STILLS IN PRODUCTION TO UNLOCK FUELS. EXTRA MOUNTS COME FROM THE CHASSIS (HIGHER TIERS, THE RACK LANE).")
 	_details.sep()
 	var mi := GameState.find_item(int(t["mod"]))
 	_details.note("TANK MOD: " + ("NONE" if mi.is_empty() else GameState.item_name(mi) + " (" + GameState.item_primary_text(mi) + ")"), UITheme.ACCENT)
@@ -335,6 +366,212 @@ func _armor_details() -> void:
 			_details.action("BUY " + label, {"cash": int(a["cost"])}, _armor.bind(id))
 
 
+# ======================================================================= loadouts
+func _loadouts_details() -> void:
+	_details.header("Loadouts", UITheme.ACCENT, "icon_crate", "%d saved · no limit · saved parts can't be scrapped" % GameState.loadouts.size())
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 4)
+	_details.add_child(row)
+	var name_edit := UITheme.line_edit("NAME THIS BUILD")
+	row.add_child(name_edit)
+	var save := UITheme.button("SAVE GUN")
+	save.custom_minimum_size = Vector2(0, 34)
+	save.pressed.connect(func(): _save_loadout(name_edit.text))
+	name_edit.text_submitted.connect(func(t): _save_loadout(t))
+	row.add_child(save)
+	for i in GameState.loadouts.size():
+		var l: Dictionary = GameState.loadouts[i]
+		var missing := GameState.loadout_missing(i)
+		var t := "%s · %s" % [l["name"], GameState.loadout_tag(l)]
+		if not missing.is_empty():
+			t += " · MISSING %d" % missing.size()
+		_details.list_button(t, "icon_crate", UITheme.BAD if not missing.is_empty() else UITheme.TEXT, _pick_loadout.bind(i), i == _lo_sel)
+		if i == _lo_sel:
+			_loadout_controls(i)
+	if GameState.loadouts.is_empty():
+		_details.note("NOTHING SAVED YET. NAME THE GUN YOU HAVE ON AND PRESS SAVE GUN.")
+	_details.sep()
+	_import_block()
+
+
+func _loadout_controls(i: int) -> void:
+	var l: Dictionary = GameState.loadouts[i]
+	var box := PanelKit.new()
+	box.add_theme_constant_override("separation", 3)
+	_details.add_child(box)
+	var lines := []
+	for slot in ItemDB.SLOTS:
+		if not l["parts"].has(slot):
+			continue
+		var it := GameState.find_item(int(l["parts"][slot]))
+		var nm := "[color=#ff4a3a]MISSING[/color]" if it.is_empty() else GameState.item_name(it).to_upper() + ((" T%d" % GameState.item_tier(it)) if GameState.item_tier(it) > 0 else "")
+		lines.append("[color=#a8977c]%s:[/color] %s" % [String(ItemDB.SLOT_NAMES[slot]).to_upper(), nm])
+	for j in l["tanks"].size():
+		var tk: Dictionary = l["tanks"][j]
+		var fuel := "(EMPTY)" if tk["fuel"] == "" or not FuelDB.FUELS.has(tk["fuel"]) else String(FuelDB.FUELS[tk["fuel"]]["name"]).to_upper()
+		var mi := GameState.find_item(int(tk["mod"]))
+		lines.append("[color=#a8977c]TANK %d:[/color] %s%s" % [j + 1, fuel, "" if mi.is_empty() else " + " + GameState.item_name(mi).to_upper()])
+	lines.append("[color=#a8977c]ARMOR:[/color] %s" % String(ItemDB.ARMORS.get(l["armor"], {"name": "?"})["name"]).to_upper())
+	if String(l.get("note", "")) != "":
+		lines.append("[color=#ffb43b]NOTE:[/color] " + String(l["note"]))
+	box.text("\n".join(PackedStringArray(lines)))
+	box.action("PUT THIS ON THE GUN", {}, _apply_loadout.bind(i), true, "icon_crate")
+	box.action("SAVE CURRENT GUN OVER IT", {}, _overwrite_loadout.bind(i))
+	var r1 := HBoxContainer.new()
+	r1.add_theme_constant_override("separation", 4)
+	box.add_child(r1)
+	var rn := UITheme.line_edit("NEW NAME", l["name"])
+	r1.add_child(rn)
+	var rb := UITheme.button("RENAME")
+	rb.custom_minimum_size = Vector2(0, 34)
+	rb.pressed.connect(func(): _rename_loadout(i, rn.text))
+	rn.text_submitted.connect(func(t): _rename_loadout(i, t))
+	r1.add_child(rb)
+	var r2 := HBoxContainer.new()
+	r2.add_theme_constant_override("separation", 4)
+	box.add_child(r2)
+	var ne := UITheme.line_edit("NOTE (WHAT IT'S FOR)", l.get("note", ""), 120)
+	r2.add_child(ne)
+	var nb := UITheme.button("NOTE")
+	nb.custom_minimum_size = Vector2(0, 34)
+	nb.pressed.connect(func(): _note_loadout(i, ne.text))
+	ne.text_submitted.connect(func(t): _note_loadout(i, t))
+	r2.add_child(nb)
+	var r3 := HBoxContainer.new()
+	r3.add_theme_constant_override("separation", 4)
+	box.add_child(r3)
+	for spec in [["UP", _move_loadout.bind(i, -1), i > 0], ["DOWN", _move_loadout.bind(i, 1), i < GameState.loadouts.size() - 1],
+			["CLONE", _duplicate_loadout.bind(i), true], [("SURE?" if _lo_confirm == i else "DELETE"), _delete_loadout.bind(i), true]]:
+		var b := UITheme.button(spec[0])
+		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		b.custom_minimum_size = Vector2(0, 34)
+		b.disabled = not spec[2]
+		b.pressed.connect(spec[1])
+		if spec[0] == "SURE?":
+			b.add_theme_color_override("font_color", UITheme.BAD)
+		r3.add_child(b)
+	var code := GameState.build_code(l)
+	var r4 := HBoxContainer.new()
+	r4.add_theme_constant_override("separation", 4)
+	box.add_child(r4)
+	var ce := UITheme.line_edit("", code, 0)
+	ce.editable = true
+	ce.select_all_on_focus = true
+	r4.add_child(ce)
+	var cb := UITheme.button("COPY CODE")
+	cb.custom_minimum_size = Vector2(0, 34)
+	cb.pressed.connect(func(): _copy_code(code))
+	r4.add_child(cb)
+	box.sep()
+
+
+func _import_block() -> void:
+	_details.note("IMPORT A BUILD CODE: SEE WHAT IT ASKS FOR, AND SAVE IT AS A LOADOUT FROM YOUR BEST MATCHING PARTS.", UITheme.TEXT)
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 4)
+	_details.add_child(row)
+	var e := UITheme.line_edit("PASTE MMM4: CODE", _import_code, 0)
+	e.select_all_on_focus = true
+	row.add_child(e)
+	var rb := UITheme.button("READ")
+	rb.custom_minimum_size = Vector2(0, 34)
+	rb.pressed.connect(func(): _read_code(e.text))
+	e.text_submitted.connect(func(t): _read_code(t))
+	row.add_child(rb)
+	if _import_code == "":
+		return
+	var rows := GameState.wishlist(_import_code)
+	if rows.is_empty():
+		_details.note("THAT ISN'T A v0.4 BUILD CODE.", UITheme.BAD)
+		return
+	var lines := []
+	for r in rows:
+		var want := "%s %s" % [String(ItemDB.QUALITIES[clampi(int(r["quality"]), 0, 4)]["name"]), r["want"]]
+		var aff := []
+		for a in r["affixes"]:
+			if ItemDB.AFFIXES.has(String(a[0])):
+				aff.append(GameState.affix_text({"id": String(a[0]), "value": float(a[1])}))
+		var have: Dictionary = r["have"]
+		lines.append("[color=#a8977c]%s:[/color] %s%s\n   [color=%s]%s[/color]" % [String(ItemDB.SLOT_NAMES[r["slot"]]).to_upper(), want.to_upper(),
+			(" (" + ", ".join(PackedStringArray(aff)).to_upper() + ")") if not aff.is_empty() else "",
+			"#8fe06a" if not have.is_empty() else "#ff4a3a",
+			("HAVE: " + GameState.item_name(have).to_upper() + " T%d" % GameState.item_tier(have)) if not have.is_empty() else "NOT OWNED YET: FARM IT"])
+	_details.text("\n".join(PackedStringArray(lines)))
+	_details.action("SAVE AS LOADOUT", {}, _import_loadout)
+
+
+func _pick_loadout(i: int) -> void:
+	_lo_sel = -1 if _lo_sel == i else i
+	_lo_confirm = -1
+	Sfx.play("ui_click", -10.0)
+	_refresh_details()
+
+
+func _save_loadout(nm: String) -> void:
+	_lo_sel = GameState.save_loadout(nm)
+	Sfx.play("craft", -8.0)
+	GameState.notify.emit("Loadout saved: " + String(GameState.loadouts[_lo_sel]["name"]), UITheme.GOOD)
+
+
+func _apply_loadout(i: int) -> void:
+	var missing := GameState.apply_loadout(i)
+	Sfx.play("craft", -6.0)
+	if missing.is_empty():
+		GameState.notify.emit("Loadout on: " + String(GameState.loadouts[i]["name"]), UITheme.GOOD)
+	else:
+		GameState.notify.emit("Loadout on, %d part%s missing (kept what was equipped)" % [missing.size(), "" if missing.size() == 1 else "s"], UITheme.ACCENT)
+
+
+func _overwrite_loadout(i: int) -> void:
+	GameState.overwrite_loadout(i)
+	Sfx.play("craft", -8.0)
+	GameState.notify.emit("Loadout updated: " + String(GameState.loadouts[i]["name"]), UITheme.GOOD)
+
+
+func _rename_loadout(i: int, nm: String) -> void:
+	GameState.rename_loadout(i, nm)
+
+
+func _note_loadout(i: int, t: String) -> void:
+	GameState.set_loadout_note(i, t.strip_edges())
+
+
+func _move_loadout(i: int, step: int) -> void:
+	_lo_sel = GameState.move_loadout(i, step)
+
+
+func _duplicate_loadout(i: int) -> void:
+	_lo_sel = GameState.duplicate_loadout(i)
+
+
+func _delete_loadout(i: int) -> void:
+	if _lo_confirm != i:
+		_lo_confirm = i
+		_refresh_details()
+		return
+	_lo_confirm = -1
+	_lo_sel = -1
+	GameState.delete_loadout(i)
+
+
+func _copy_code(code: String) -> void:
+	DisplayServer.clipboard_set(code)
+	GameState.notify.emit("Build code copied", UITheme.GOOD)
+
+
+func _read_code(code: String) -> void:
+	_import_code = code.strip_edges()
+	_refresh_details()
+
+
+func _import_loadout() -> void:
+	var i := GameState.import_code(_import_code)
+	if i >= 0:
+		_lo_sel = i
+		_import_code = ""
+		GameState.notify.emit("Imported as a loadout", UITheme.GOOD)
+
+
 # ======================================================================= stats
 func _refresh_stats() -> void:
 	_stats.clear()
@@ -346,6 +583,8 @@ func _refresh_stats() -> void:
 	_stats.stat("HP / temp HP", "%d / %d" % [Balance.PLAYER_MAX_HP, int(lo["armor_pool"])], UITheme.SHIELD)
 	for prof in lo["tanks"]:
 		_stats.stat(prof["name"], "%d cap  %.1f/s" % [int(prof["capacity"]), prof["regen"]], prof["color"])
+	if not lo.get("lanes", []).is_empty():
+		_stats.note("LANES: " + ", ".join(PackedStringArray(lo["lanes"])).to_upper(), UITheme.ACCENT)
 	for b in lo["behavior_ids"]:
 		if ItemDB.BEHAVIORS.has(b):
 			_stats.stat("* " + String(ItemDB.BEHAVIORS[b]["label"]), "active", Color("c070ff"))
@@ -377,7 +616,8 @@ func _scrap_junk() -> void:
 	var before := GameState.mats.duplicate()
 	var n := 0
 	for it in GameState.stash.duplicate():
-		if int(it["quality"]) <= 1 and not GameState.is_equipped(it["uid"]) and GameState.item_set(it) == "" and it.get("behavior", "") == "":
+		if int(it["quality"]) <= 1 and not GameState.is_equipped(it["uid"]) and not GameState.in_loadout(int(it["uid"])) \
+				and GameState.item_set(it) == "" and it.get("behavior", "") == "" and not ItemDB.part_def(it["base"]).has("keystone"):
 			if GameState.scrap(it["uid"]) > 0:
 				n += 1
 	Sfx.play("buy", -6.0)

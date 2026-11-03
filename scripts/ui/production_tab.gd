@@ -148,7 +148,7 @@ func _refresh_spots() -> void:
 					l.add_theme_color_override("font_color", UITheme.TEXT_DIM)
 				else:
 					icon.texture = Art.frame_texture(FuelDB.FUELS[p["fuel"]]["art_still"])
-					l.text = "%s\nLV %d" % [SHORT[p["fuel"]], int(p["level"])]
+					l.text = "%s\nLV %d" % [SHORT.get(p["fuel"], String(FuelDB.FUELS[p["fuel"]]["name"]).split(" ")[0].to_upper()), int(p["level"])]
 					l.add_theme_color_override("font_color", FuelDB.color_of(p["fuel"]))
 			"dev":
 				var id: String = sel["id"]

@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="KeystoneDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/content/keystone_def.gd" id="1_n15ym"]
+
+[resource]
+script = ExtResource("1_n15ym")
+id = "afterburner"
+slot = "pump"
+display_name = "Afterburner"
+rule = "Above 75% heat, flow x1.6 instead of the usual slowdown to x0.7"
+cost_text = "Overheat damage x2"
+feeds = PackedStringArray("Furnace")
+art = "part_pump_turbo"
+afterburner = 1.6

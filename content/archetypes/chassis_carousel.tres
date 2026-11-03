@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="ArchetypeDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/content/archetype_def.gd" id="1_16abn"]
+
+[resource]
+script = ExtResource("1_16abn")
+id = "carousel"
+order = 3
+slot = "chassis"
+display_name = "Carousel"
+feeds = PackedStringArray("Juggler")
+plays_like = "Fast hands"
+benefit = "Swaps take 0.1 s; +30% stack damage for 1 s after a swap"
+drawback = "-20% capacity on every tank"
+tier_names = PackedStringArray("Lazy Susan", "Spinner Frame", "Carousel Rig", "Revolver Rig")
+art = "part_chassis_twin"
+stat_1 = "swap_pct"
+amount_1 = -0.75
+stat_3 = "capacity_pct"
+amount_3 = -0.2
+swap_bonus = 0.3

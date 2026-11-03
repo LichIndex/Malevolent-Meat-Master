@@ -1,5 +1,5 @@
 extends Node
-## Persistent state for v0.3: currencies, stash and loadout, the production
+## Persistent state for v0.4: currencies, stash and loadout, the production
 ## facility, the meat pipeline, factions, the food truck and the cat counter.
 ## Real-time systems (brewing, vats, spoilage, sales, cats) advance in
 ## advance_time(), which also catches up offline time on load.
@@ -8,8 +8,8 @@ signal changed                       # structural change: rebuild UI
 signal ticked                        # idle tick: refresh numbers/timers
 signal notify(text: String, color: Color)
 
-const SAVE_PATH := "user://meatmaster_v03_save.json"
-const SAVE_VERSION := 2
+const SAVE_PATH := "user://meatmaster_v04_save.json"
+const SAVE_VERSION := 3            # 3 = v0.4 (loadouts, lanes, Library); 2 = v0.3, still loads
 
 var save_path: String = SAVE_PATH
 var time_offset := 0.0               # tests fast-forward time with this
@@ -60,6 +60,15 @@ var sales_today := 0.0               # cash from truck sales since last hub visi
 # ---- cats
 var cat_queue: Array = []
 var cat_acc := 0.0
+
+# ---- v0.4: builds, perfecting and the endgame
+var mutagen: int = 0                 # rarest crafting resource (elites past threat 15, scrapping Mutated/Malevolent parts)
+var lane_blueprints: Array = []      # archetype lane ids you can craft (decision 4)
+var library := {}                    # slot -> {affix id: best value seen} (decision 17)
+var loadouts: Array = []             # [{name, note, parts {slot: uid}, armor, tanks [{fuel, mod}]}], no cap
+var target_pick := {}                # dest -> {"slot": slot, "day": day}: a paid targeted-loot pick
+var board: Array = []                # local Gauntlet board: [{week, threat, time, fuel, code, date}]
+var gauntlet_armed := false          # the next run is this week's Gauntlet
 
 # ---- progress
 var stats := {}
@@ -167,6 +176,13 @@ func _reset_state() -> void:
 	last_tick = now()
 	in_run = false
 	last_run = {}
+	mutagen = 0
+	lane_blueprints = _starter_lanes()
+	library = {}
+	loadouts = []
+	target_pick = {}
+	board = []
+	gauntlet_armed = false
 	# a starter pinch of ingredients so the kitchen is usable on day one
 	ingredients = {"rad_pepper": 3, "bone_marrow": 3, "glow_honey": 3, "rust_salt": 2}
 	sauces = [{"recipe": "basic_rub", "taste": [2.0, 0.0, 2.0], "portions": Balance.BATCH_PORTIONS, "value_mult": 1.0}]
@@ -185,6 +201,8 @@ func save_game() -> void:
 		"rep_rewards_claimed": rep_rewards_claimed, "sell_acc": sell_acc, "sales_today": sales_today,
 		"cat_queue": cat_queue, "cat_acc": cat_acc, "stats": stats, "best_threat_at": best_threat_at,
 		"last_tick": last_tick, "in_run": in_run,
+		"mutagen": mutagen, "lane_blueprints": lane_blueprints, "library": library, "loadouts": loadouts,
+		"target_pick": target_pick, "board": board,
 	}
 	var f := FileAccess.open(save_path, FileAccess.WRITE)
 	if f:
@@ -198,8 +216,43 @@ func load_game() -> bool:
 	if f == null:
 		return false
 	var d = JSON.parse_string(f.get_as_text())
-	if typeof(d) != TYPE_DICTIONARY or int(d.get("version", 0)) != SAVE_VERSION:
+	if typeof(d) != TYPE_DICTIONARY or int(d.get("version", 0)) < 2 or int(d.get("version", 0)) > SAVE_VERSION:
 		return false
+	return _load_data(d)
+
+
+## Where a v0.3 save would be (its own user folder, next to this version's).
+func v03_save_path() -> String:
+	return OS.get_user_data_dir().get_base_dir().path_join("MalevolentMeatMaster_v03").path_join("meatmaster_v03_save.json")
+
+
+func has_v03_save() -> bool:
+	return FileAccess.file_exists(v03_save_path())
+
+
+## Bring a v0.3 save over (it is only read, never changed): parts turn into
+## their nearest v0.4 lane part, keeping quality and affixes.
+func import_v03() -> bool:
+	if not has_v03_save():
+		return false
+	var f := FileAccess.open(v03_save_path(), FileAccess.READ)
+	if f == null:
+		return false
+	var j := JSON.new()
+	if j.parse(f.get_as_text()) != OK or typeof(j.data) != TYPE_DICTIONARY or int(j.data.get("version", 0)) != 2:
+		return false
+	_reset_state()
+	if not _load_data(j.data):
+		_reset_state()
+		return false
+	save_game()
+	changed.emit()
+	return true
+
+
+## Overlay a parsed save onto a fresh state. v0.3 saves (version 2) load too:
+## their retired parts turn into the nearest v0.4 lane part (decision 10).
+func _load_data(d: Dictionary) -> bool:
 	_reset_state()                   # defaults first, then overlay what was saved
 	cash = int(d.get("cash", 0))
 	for m in mats:
@@ -287,6 +340,34 @@ func load_game() -> bool:
 		best_threat_at[k] = int(d["best_threat_at"][k])
 	last_tick = float(d.get("last_tick", now()))
 	in_run = false                   # a run in progress when the game closed counts as abandoned
+	mutagen = int(d.get("mutagen", 0))
+	lane_blueprints = _valid_list(d.get("lane_blueprints", []), ItemDB.ARCHETYPES, _starter_lanes())
+	for l in _starter_lanes():
+		if not lane_blueprints.has(l):
+			lane_blueprints.append(l)
+	if int(d.get("version", 0)) < 3:             # a v0.3 save: you know the lanes your converted parts belong to
+		for it in stash:
+			var ln := item_lane(it)
+			if ln != "" and not lane_blueprints.has(ln):
+				lane_blueprints.append(ln)
+	library = {}
+	var lib: Dictionary = d.get("library", {})
+	for slot in lib:
+		if not (slot in ItemDB.SLOTS + ["tankmod"]):
+			continue
+		library[slot] = {}
+		for aid in lib[slot]:
+			if ItemDB.AFFIXES.has(aid):
+				library[slot][aid] = float(lib[slot][aid])
+	loadouts = []
+	for l in d.get("loadouts", []):
+		if l is Dictionary:
+			loadouts.append(_clean_loadout(l))
+	target_pick = d.get("target_pick", {}) if d.get("target_pick", {}) is Dictionary else {}
+	board = []
+	for b in d.get("board", []):
+		if b is Dictionary:
+			board.append(b)
 	_repair_loadout()
 	return true
 
@@ -335,6 +416,8 @@ func _sanitize_item(raw) -> Dictionary:
 	if not (raw is Dictionary):
 		return {}
 	var base := str(raw.get("base", ""))
+	if ItemDB.RETIRED.has(base):                  # v0.3 parts become the nearest v0.4 lane part (decision 10)
+		base = ItemDB.RETIRED[base]
 	if ItemDB.part_def(base).is_empty():
 		return {}
 	var affixes := []
@@ -342,9 +425,28 @@ func _sanitize_item(raw) -> Dictionary:
 		if ItemDB.AFFIXES.has(a.get("id", "")):
 			affixes.append({"id": a["id"], "value": float(a["value"])})
 	var beh := str(raw.get("behavior", ""))
-	return {"uid": int(raw["uid"]), "base": base, "quality": clampi(int(raw.get("quality", 1)), 0, 4),
+	var it := {"uid": int(raw["uid"]), "base": base, "quality": clampi(int(raw.get("quality", 1)), 0, 4),
 			"affixes": affixes, "behavior": beh if ItemDB.BEHAVIORS.has(beh) else "",
 			"found": bool(raw.get("found", false))}
+	var p := ItemDB.part_def(base)
+	if p.has("set"):                       # set pieces carry the lane and tier they rolled
+		var lane := str(raw.get("lane", ""))
+		if not ItemDB.ARCHETYPES.has(lane) or ItemDB.ARCHETYPES[lane]["slot"] != p["slot"]:
+			lane = random_lane(p["slot"])
+		it["lane"] = lane
+		it["tier"] = clampi(int(raw.get("tier", p.get("tier", 1))), 1, 4)
+	for k in ["rerolls", "touched", "locked"]:
+		if raw.has(k):
+			it[k] = raw[k]
+	return it
+
+
+## A random lane id for a slot ("" if the slot has none).
+func random_lane(slot: String) -> String:
+	var lanes := ItemDB.lanes_for_slot(slot)
+	if lanes.is_empty():
+		return ""
+	return lanes[rng.randi_range(0, lanes.size() - 1)]
 
 
 func _repair_loadout() -> void:
@@ -405,6 +507,9 @@ func can_afford(cost: Dictionary) -> bool:
 		elif k == "shards":
 			if shards < int(cost[k]):
 				return false
+		elif k == "mutagen":
+			if mutagen < int(cost[k]):
+				return false
 		elif mats.has(k):
 			if mats[k] < float(cost[k]) - 0.0001:
 				return false
@@ -419,6 +524,8 @@ func pay(cost: Dictionary) -> bool:
 			cash -= int(cost[k])
 		elif k == "shards":
 			shards -= int(cost[k])
+		elif k == "mutagen":
+			mutagen -= int(cost[k])
 		elif mats.has(k):
 			mats[k] = maxf(0.0, mats[k] - float(cost[k]))
 	return true
@@ -450,6 +557,8 @@ func add_ingredient(id: String, n: int, respect_cap: bool) -> void:
 
 # ======================================================================= items
 func make_item(base: String, quality: int, affixes: Array, behavior := "", found := false) -> Dictionary:
+	if ItemDB.RETIRED.has(base):                  # old ids (tests, the lab) make their v0.4 part
+		base = ItemDB.RETIRED[base]
 	var it := {"uid": next_uid, "base": base, "quality": quality, "affixes": affixes,
 			   "behavior": behavior, "found": found}
 	next_uid += 1
@@ -465,6 +574,56 @@ func find_item(uid: int) -> Dictionary:
 
 func item_slot(it: Dictionary) -> String:
 	return ItemDB.part_def(it.get("base", "")).get("slot", "")
+
+
+## The archetype lane an item belongs to: a lane part's own lane, or the lane a set piece rolled.
+func item_lane(it: Dictionary) -> String:
+	if it.is_empty():
+		return ""
+	var l: String = it.get("lane", "")
+	if l != "":
+		return l
+	return ItemDB.part_def(it.get("base", "")).get("lane", "")
+
+
+## Tier 0-4: a set piece remembers the tier it dropped at; other parts take their base's tier.
+func item_tier(it: Dictionary) -> int:
+	if it.has("tier"):
+		return clampi(int(it["tier"]), 0, 4)
+	return int(ItemDB.part_def(it.get("base", "")).get("tier", 0))
+
+
+## The lane (or keystone) entry that shapes an item: {primary_mult, lines, mechanics, ...}, or {}.
+func item_archetype(it: Dictionary) -> Dictionary:
+	if it.is_empty():
+		return {}
+	var kid: String = ItemDB.part_def(it.get("base", "")).get("keystone", "")
+	if kid != "" and ItemDB.KEYSTONES.has(kid):
+		return ItemDB.KEYSTONES[kid]
+	var l := item_lane(it)
+	return ItemDB.ARCHETYPES.get(l, {})
+
+
+## A lane stat line's value on this item: amount + step per tier above T1, benefits scaled by quality.
+func lane_amount(l: Dictionary, it: Dictionary) -> float:
+	var amt := float(l["amount"]) + float(l.get("step", 0.0)) * maxf(0.0, float(item_tier(it) - 1))
+	if bool(l.get("benefit", false)):
+		amt *= qmult(it)
+	return amt
+
+
+## The item's base numbers: its part entry, or for a tier-scaling set piece the
+## tier table's baseline at the item's tier with the piece's name and look.
+func part_stats(it: Dictionary) -> Dictionary:
+	if it.is_empty():
+		return {}
+	var p := ItemDB.part_def(it.get("base", ""))
+	if not bool(p.get("scales", false)) or ItemDB.TIERS == null:
+		return p
+	var t := maxi(1, item_tier(it))
+	var d: Dictionary = p.duplicate()
+	d.merge(ItemDB.TIERS.baseline(p["slot"], t), true)
+	return d
 
 
 func item_set(it: Dictionary) -> String:
@@ -547,19 +706,36 @@ func roll_part(base: String, bonus_level: float = 0.0) -> Dictionary:
 	return make_item(base, q, roll_affixes(q), roll_behavior(q))
 
 
-func random_salvage(threat: float) -> Dictionary:
-	var pool := []
+## Tier range salvage can roll at a threat: early on anything up to the cap,
+## from threat 6 the top two tiers, and in Infested runs (past 25) T4 only.
+func salvage_tiers(threat: float) -> Vector2i:
 	var max_tier := clampi(int(threat / 3.0) + 1, 1, 4)
+	if threat > EndgameDB.INFESTED_FROM:
+		return Vector2i(4, 4)
+	if threat >= 6.0:
+		return Vector2i(maxi(1, max_tier - 1), max_tier)
+	return Vector2i(0 if threat < 3.0 else 1, max_tier)
+
+
+func random_salvage(threat: float, quality_bonus := 0.0, dest := "") -> Dictionary:
+	var tiers := salvage_tiers(threat)
+	var feat := featured_slot(dest) if dest != "" else ""
+	var w := {}
 	for id in ItemDB.PARTS:
-		if int(ItemDB.PARTS[id]["tier"]) <= max_tier:
-			pool.append(id)
-	var base: String = pool[rng.randi_range(0, pool.size() - 1)]
-	var it := roll_part(base, threat * Balance.SALVAGE_QUALITY_PER_THREAT)
+		var p: Dictionary = ItemDB.PARTS[id]
+		var t := int(p["tier"])
+		if p.has("keystone") or t < tiers.x or t > tiers.y:
+			continue
+		w[id] = EndgameDB.TARGET_WEIGHT if p["slot"] == feat else 1.0
+	var base := _weighted_pick(w)
+	if base == "":
+		base = "line_hose"
+	var it := roll_part(base, threat * Balance.SALVAGE_QUALITY_PER_THREAT + quality_bonus)
 	it["found"] = true
 	return it
 
 
-func random_set_piece(dest: String, threat: float) -> Dictionary:
+func random_set_piece(dest: String, threat: float, quality_bonus := 0.0) -> Dictionary:
 	# 5% a rare set, 70% one of this destination's sets, otherwise any common set
 	var r := rng.randf()
 	var choices := []
@@ -576,9 +752,19 @@ func random_set_piece(dest: String, threat: float) -> Dictionary:
 	var set_id: String = choices[rng.randi_range(0, choices.size() - 1)]
 	var pieces: Array = SetDB.SETS[set_id]["pieces"]
 	var base: String = pieces[rng.randi_range(0, pieces.size() - 1)]
-	var q := roll_quality(float(upgrades["workbench"]) + threat * Balance.SALVAGE_QUALITY_PER_THREAT + 2.0)
+	var q := roll_quality(float(upgrades["workbench"]) + threat * Balance.SALVAGE_QUALITY_PER_THREAT + 2.0 + quality_bonus)
 	var it := make_item(base, q, roll_affixes(q), roll_behavior(q, 0.1), true)
+	_shape_set_piece(it, salvage_tiers(threat).y)
 	return it
+
+
+## Set pieces roll a random lane of their slot (decision 8) and remember their tier.
+func _shape_set_piece(it: Dictionary, tier: int) -> void:
+	var p := ItemDB.part_def(it["base"])
+	if not p.has("set"):
+		return
+	it["lane"] = random_lane(p["slot"])
+	it["tier"] = clampi(tier, 1, 4)
 
 
 func craft_cost(base: String) -> Dictionary:
@@ -601,6 +787,7 @@ func craft_set_piece(piece: String) -> Dictionary:
 		return {}
 	var q := roll_quality(float(upgrades["workbench"]) + 1.0)
 	var it := make_item(piece, q, roll_affixes(q), roll_behavior(q))
+	_shape_set_piece(it, max_craft_tier())
 	stash.append(it)
 	_commit()
 	return it
@@ -643,9 +830,15 @@ func shard_value(it: Dictionary) -> int:
 
 func scrap(uid: int) -> int:
 	var it := find_item(uid)
-	if it.is_empty() or is_equipped(uid):
+	if it.is_empty() or is_equipped(uid) or in_loadout(uid):
 		return 0
 	stash.erase(it)
+	_record_library(it)
+	mutagen += int(EndgameDB.MUTAGEN_SCRAP[clampi(int(it["quality"]), 0, 4)])
+	var lane := item_lane(it)
+	if lane != "" and not lane_blueprints.has(lane):
+		lane_blueprints.append(lane)
+		notify.emit("Lane blueprint learned: " + String(ItemDB.ARCHETYPES[lane]["name"]), UITheme.GOOD)
 	if item_set(it) != "":
 		var s := shard_value(it)
 		shards += s
@@ -717,7 +910,27 @@ func mount_count() -> int:
 	var ch := find_item(int(equipped.get("chassis", 0)))
 	if ch.is_empty():
 		return 1
-	return int(ItemDB.part_def(ch["base"]).get("mounts", 1))
+	var n := int(part_stats(ch).get("mounts", 1))
+	var arch := item_archetype(ch)
+	if int(arch.get("mounts_set", 0)) > 0:
+		return int(arch["mounts_set"])
+	var extra := 0.0
+	for l in arch.get("lines", []):
+		if l["stat"] == "mounts_flat":
+			extra += float(l["amount"])
+	# set bonuses that add mounts (Bandolier)
+	var counts := {}
+	for slot in ItemDB.SLOTS:
+		var sid := item_set(find_item(int(equipped.get(slot, 0))))
+		if sid != "":
+			counts[sid] = int(counts.get(sid, 0)) + 1
+	for sid in counts:
+		if not SetDB.SETS.has(sid):
+			continue
+		for tier in [2, 3, 4]:
+			if int(counts[sid]) >= tier:
+				extra += float(SetDB.SETS[sid]["bonus"][tier]["stats"].get("mounts_flat", 0.0))
+	return clampi(n + int(round(extra)), 1, Balance.MAX_MOUNTS)
 
 
 func set_tank_fuel(mount: int, fuel: String) -> void:
@@ -754,6 +967,600 @@ func buy_or_select_armor(id: String) -> bool:
 	return true
 
 
+# ======================================================================= v0.4: lanes and crafting
+## The first lane of every slot is known from the start; the rest are learned
+## by scrapping a part of that lane (decision 4: found in salvage).
+func _starter_lanes() -> Array:
+	var out := []
+	for slot in ItemDB.SLOTS + ["tankmod"]:
+		var lanes := ItemDB.lanes_for_slot(slot)
+		if not lanes.is_empty():
+			out.append(lanes[0])
+	return out
+
+
+## The highest tier you can craft: it follows your best threat like salvage does.
+func max_craft_tier() -> int:
+	return clampi(int(int(stats.get("best_threat", 0)) / 3.0) + 1, 1, 4)
+
+
+func can_craft_lane(lane: String, tier: int) -> bool:
+	return lane_blueprints.has(lane) and tier <= max_craft_tier() and ItemDB.PARTS.has(ItemDB.lane_part(lane, tier))
+
+
+func craft_lane(lane: String, tier: int) -> Dictionary:
+	if not can_craft_lane(lane, tier):
+		return {}
+	return craft(ItemDB.lane_part(lane, tier))
+
+
+## Re-forging (decision 5): the same part in another lane of its slot, keeping
+## its tier, quality, affixes and behavior, for twice the tier's material cost.
+func reforge_cost(it: Dictionary) -> Dictionary:
+	var slot := item_slot(it)
+	var amount := int(ItemDB.TIER_MATERIAL_COST[clampi(item_tier(it), 0, 4)]) * 2
+	return {ItemDB.SLOT_MATERIAL.get(slot, "scrap"): amount, "cash": int(float(part_stats(it).get("cost", 100)) * 0.25)}
+
+
+func can_reforge(it: Dictionary, lane: String) -> bool:
+	if it.is_empty() or ItemDB.part_def(it["base"]).has("keystone"):
+		return false
+	var a: Dictionary = ItemDB.ARCHETYPES.get(lane, {})
+	return not a.is_empty() and a["slot"] == item_slot(it) and lane != item_lane(it) and lane_blueprints.has(lane) and item_tier(it) >= 1
+
+
+func reforge(uid: int, lane: String) -> bool:
+	var it := find_item(uid)
+	if not can_reforge(it, lane) or not pay(reforge_cost(it)):
+		return false
+	if ItemDB.part_def(it["base"]).has("set"):
+		it["lane"] = lane
+	else:
+		it["base"] = ItemDB.lane_part(lane, item_tier(it))
+	_fix_tanks()
+	_commit()
+	return true
+
+
+# ======================================================================= v0.4: the Library and the reroll ladder
+func _record_library(it: Dictionary) -> void:
+	var slot := item_slot(it)
+	if slot == "":
+		return
+	if not library.has(slot):
+		library[slot] = {}
+	for a in it.get("affixes", []):
+		var id: String = a["id"]
+		if not ItemDB.AFFIXES.has(id):
+			continue
+		var v := float(a["value"])
+		var neg := ItemDB.affix_best(id) < 0.0                  # "-heat" affixes: lower is better
+		if not library[slot].has(id) or (v < float(library[slot][id]) if neg else v > float(library[slot][id])):
+			library[slot][id] = v
+
+
+func library_for(slot: String) -> Dictionary:
+	return library.get(slot, {})
+
+
+## Rising prices, capped (decision 13): +30% per attempt at a step on one part, up to 200% of the first.
+func _escalation(it: Dictionary, key: String) -> float:
+	var n := int(it.get("rerolls", {}).get(key, 0))
+	return minf(Balance.REROLL_COST_CAP, pow(Balance.REROLL_COST_GROWTH, n))
+
+
+func _bump(it: Dictionary, key: String) -> void:
+	if not it.has("rerolls"):
+		it["rerolls"] = {}
+	it["rerolls"][key] = int(it["rerolls"].get(key, 0)) + 1
+
+
+## Which rung an affix sits on: the first affix you ever reroll on a part is
+## rung 0 (Sprinkles only), the second rung 1 (+ materials), the third rung 2 (+ Shards).
+func affix_rung(it: Dictionary, index: int) -> int:
+	var touched: Array = it.get("touched", [])
+	var at := touched.find(index)
+	return at if at >= 0 else touched.size()
+
+
+func _scaled(cost: Dictionary, mult: float) -> Dictionary:
+	var out := {}
+	for k in cost:
+		out[k] = int(ceil(float(cost[k]) * mult))
+	return out
+
+
+func reroll_affix_cost(it: Dictionary, index: int) -> Dictionary:
+	var part_cost := float(part_stats(it).get("cost", 100))
+	var tm := int(ItemDB.TIER_MATERIAL_COST[clampi(item_tier(it), 0, 4)])
+	var mat: String = ItemDB.SLOT_MATERIAL.get(item_slot(it), "scrap")
+	var rung := affix_rung(it, index)
+	var c := {"cash": int(maxf(20.0, part_cost * 0.5))}
+	if rung >= 1:
+		c[mat] = maxi(5, tm * 10)
+	if rung >= 2:
+		c["shards"] = maxi(3, tm * 3)
+	return _scaled(c, _escalation(it, "r%d" % index))
+
+
+func _mark_touched(it: Dictionary, index: int) -> void:
+	if not it.has("touched"):
+		it["touched"] = []
+	if not it["touched"].has(index):
+		it["touched"].append(index)
+
+
+## Reroll one affix (decision 12): the others stay.
+func reroll_affix(uid: int, index: int) -> bool:
+	var it := find_item(uid)
+	if it.is_empty() or index < 0 or index >= it["affixes"].size():
+		return false
+	var cost := reroll_affix_cost(it, index)
+	if not pay(cost):
+		return false
+	var keep := []
+	for i in it["affixes"].size():
+		if i != index:
+			keep.append(it["affixes"][i]["id"])
+	var fresh := _roll_one_affix(int(it["quality"]), keep)
+	if not fresh.is_empty():
+		it["affixes"][index] = fresh
+	_mark_touched(it, index)
+	_bump(it, "r%d" % index)
+	_commit()
+	return true
+
+
+func _roll_one_affix(quality: int, exclude: Array) -> Dictionary:
+	var qd: Dictionary = ItemDB.QUALITIES[clampi(quality, 0, 4)]
+	var pool := {}
+	for id in ItemDB.AFFIXES:
+		var ad: Dictionary = ItemDB.AFFIXES[id]
+		if int(ad["min_quality"]) <= quality and float(ad["weight"]) > 0.0 and not exclude.has(id):
+			pool[id] = float(ad["weight"])
+	var id := _weighted_pick(pool)
+	if id == "":
+		return {}
+	var ad: Dictionary = ItemDB.AFFIXES[id]
+	return {"id": id, "value": snappedf(lerpf(ad["min"], ad["max"], rng.randf()) * qd["power"], 0.01)}
+
+
+## Recalibrate: set an affix to one your Library holds, at its recorded value
+## (no higher than this part's quality can roll), for twice the reroll price.
+func recalibrate_cost(it: Dictionary, index: int) -> Dictionary:
+	return _scaled(reroll_affix_cost(it, index), 2.0)
+
+
+func recalibrate(uid: int, index: int, affix_id: String) -> bool:
+	var it := find_item(uid)
+	if it.is_empty() or index < 0 or index >= it["affixes"].size():
+		return false
+	var lib := library_for(item_slot(it))
+	if not lib.has(affix_id):
+		return false
+	for i in it["affixes"].size():
+		if i != index and it["affixes"][i]["id"] == affix_id:
+			return false                          # no duplicate affixes on one part
+	if not pay(recalibrate_cost(it, index)):
+		return false
+	it["affixes"][index] = {"id": affix_id, "value": library_value(it, affix_id)}
+	_mark_touched(it, index)
+	_bump(it, "r%d" % index)
+	_commit()
+	return true
+
+
+## The top of an affix's range on a part of this quality (the strong end times the quality's power).
+func affix_cap_for(affix_id: String, quality: int) -> float:
+	return ItemDB.affix_best(affix_id) * float(ItemDB.QUALITIES[clampi(quality, 0, 4)]["power"])
+
+
+func affix_cap(it: Dictionary, index: int) -> float:
+	return affix_cap_for(String(it["affixes"][index]["id"]), int(it["quality"]))
+
+
+## What Recalibrate would set: the Library's best value, no stronger than this part's quality can roll.
+func library_value(it: Dictionary, affix_id: String) -> float:
+	var v := float(library_for(item_slot(it)).get(affix_id, 0.0))
+	var cap := affix_cap_for(affix_id, int(it["quality"]))
+	return minf(v, cap) if cap >= 0.0 else maxf(v, cap)
+
+
+## Optimize: raise an affix by 10% of its range toward the top, paid in the slot's material.
+func optimize_cost(it: Dictionary, index: int) -> Dictionary:
+	var tm := int(ItemDB.TIER_MATERIAL_COST[clampi(item_tier(it), 0, 4)])
+	var mat: String = ItemDB.SLOT_MATERIAL.get(item_slot(it), "scrap")
+	return _scaled({mat: maxi(3, tm * 5)}, _escalation(it, "o%d" % index))
+
+
+func can_optimize(it: Dictionary, index: int) -> bool:
+	if it.is_empty() or index < 0 or index >= it["affixes"].size():
+		return false
+	var cap := affix_cap(it, index)
+	var v := float(it["affixes"][index]["value"])
+	return (cap >= 0.0 and v < cap - 0.0001) or (cap < 0.0 and v > cap + 0.0001)
+
+
+func optimize(uid: int, index: int) -> bool:
+	var it := find_item(uid)
+	if not can_optimize(it, index) or not pay(optimize_cost(it, index)):
+		return false
+	var a: Dictionary = it["affixes"][index]
+	var power := float(ItemDB.QUALITIES[clampi(int(it["quality"]), 0, 4)]["power"])
+	var step := (ItemDB.affix_best(a["id"]) - ItemDB.affix_worst(a["id"])) * power * 0.1
+	var cap := affix_cap(it, index)
+	var v := float(a["value"]) + step
+	var past := v >= cap - 0.0005 if step >= 0.0 else v <= cap + 0.0005
+	a["value"] = cap if past else snappedf(v, 0.001)
+	_bump(it, "o%d" % index)
+	_commit()
+	return true
+
+
+## Mutate: reroll the behavior (or add one at Mutated quality and up), paid with Mutagen.
+func mutate_cost(it: Dictionary) -> Dictionary:
+	var c := reroll_affix_cost(it, 99)
+	c.erase("shards")
+	var t := item_tier(it)
+	c["mutagen"] = 1 if t <= 2 else (2 if t == 3 else 4)
+	return _scaled(c, _escalation(it, "m"))
+
+
+func can_mutate(it: Dictionary) -> bool:
+	return not it.is_empty() and int(it["quality"]) >= 3 and not ItemDB.BEHAVIORS.is_empty()
+
+
+func mutate(uid: int) -> bool:
+	var it := find_item(uid)
+	if not can_mutate(it) or not pay(mutate_cost(it)):
+		return false
+	var pool := {}
+	for id in ItemDB.BEHAVIORS:
+		var bd: Dictionary = ItemDB.BEHAVIORS[id]
+		if int(bd["min_quality"]) <= int(it["quality"]) and float(bd["weight"]) > 0.0 and id != it.get("behavior", ""):
+			pool[id] = float(bd["weight"])
+	var b := _weighted_pick(pool)
+	if b != "":
+		it["behavior"] = b
+	_bump(it, "m")
+	_commit()
+	return true
+
+
+# ======================================================================= v0.4: keystones, targeted loot
+## Share of the usual gear drops still rolled at this threat (1.0 up to GEAR_TAPER_FROM).
+func gear_taper(threat: float) -> float:
+	return pow(Balance.GEAR_TAPER_PER_LEVEL, maxf(0.0, threat - Balance.GEAR_TAPER_FROM))
+
+
+func keystone_chance(threat_level: int) -> float:
+	if threat_level > EndgameDB.INFESTED_FROM:
+		return EndgameDB.KEYSTONE_CHANCE_INFESTED
+	if threat_level >= 15:
+		return EndgameDB.KEYSTONE_CHANCE
+	return 0.0
+
+
+func random_keystone(threat_level: int) -> Dictionary:
+	var w := {}
+	for id in ItemDB.KEYSTONES:
+		var k: Dictionary = ItemDB.KEYSTONES[id]
+		if int(k["min_threat"]) <= threat_level and float(k["weight"]) > 0.0:
+			w[id] = float(k["weight"])
+	var id := _weighted_pick(w)
+	if id == "":
+		return {}
+	var it := roll_part("key_" + id, threat_level * Balance.SALVAGE_QUALITY_PER_THREAT + 2.0)
+	it["found"] = true
+	return it
+
+
+func day_index() -> int:
+	return int((Time.get_unix_time_from_system() + time_offset) / 86400.0)
+
+
+func week_index() -> int:
+	return int((Time.get_unix_time_from_system() + time_offset) / 604800.0)
+
+
+## The slot whose parts drop 4x as often at a destination today: your paid pick, or the daily feature.
+func featured_slot(dest: String) -> String:
+	var pick: Dictionary = target_pick.get(dest, {})
+	if not pick.is_empty() and int(pick.get("day", -1)) == day_index() and String(pick.get("slot", "")) in ItemDB.SLOTS + ["tankmod"]:
+		return pick["slot"]
+	var slots := ItemDB.SLOTS + ["tankmod"]
+	return slots[absi(hash("%s:%d" % [dest, day_index()])) % slots.size()]
+
+
+func pick_target(dest: String, slot: String) -> bool:
+	if not (slot in ItemDB.SLOTS + ["tankmod"]) or not pay({"shards": EndgameDB.TARGET_PICK_SHARDS}):
+		return false
+	target_pick[dest] = {"slot": slot, "day": day_index()}
+	_commit()
+	return true
+
+
+# ======================================================================= v0.4: loadouts and build codes
+func _clean_loadout(l: Dictionary) -> Dictionary:
+	var parts := {}
+	var raw_parts: Dictionary = l.get("parts", {})
+	for slot in ItemDB.SLOTS:
+		if raw_parts.has(slot):
+			parts[slot] = int(raw_parts[slot])
+	var tk := []
+	for t in l.get("tanks", []):
+		if t is Dictionary:
+			tk.append({"fuel": str(t.get("fuel", "")), "mod": int(t.get("mod", 0))})
+	return {"name": str(l.get("name", "Loadout")), "note": str(l.get("note", "")), "parts": parts,
+			"armor": str(l.get("armor", ItemDB.STARTER_ARMOR)), "tanks": tk}
+
+
+func _snapshot(name: String, note := "") -> Dictionary:
+	var tk := []
+	for t in tanks:
+		tk.append({"fuel": t["fuel"], "mod": int(t["mod"])})
+	return {"name": name, "note": note, "parts": equipped.duplicate(), "armor": armor_id, "tanks": tk}
+
+
+## Save the gun as it is now as a new named loadout. No cap on how many.
+func save_loadout(name: String, note := "") -> int:
+	var nm := name.strip_edges() if name.strip_edges() != "" else "Loadout %d" % (loadouts.size() + 1)
+	loadouts.append(_snapshot(nm, note))
+	_commit()
+	return loadouts.size() - 1
+
+
+func overwrite_loadout(i: int) -> void:
+	if i >= 0 and i < loadouts.size():
+		loadouts[i] = _snapshot(loadouts[i]["name"], loadouts[i]["note"])
+		_commit()
+
+
+func rename_loadout(i: int, name: String) -> void:
+	if i >= 0 and i < loadouts.size() and name.strip_edges() != "":
+		loadouts[i]["name"] = name.strip_edges()
+		_commit()
+
+
+func set_loadout_note(i: int, note: String) -> void:
+	if i >= 0 and i < loadouts.size():
+		loadouts[i]["note"] = note
+		_commit()
+
+
+func duplicate_loadout(i: int) -> int:
+	if i < 0 or i >= loadouts.size():
+		return -1
+	var c: Dictionary = loadouts[i].duplicate(true)
+	c["name"] = String(c["name"]) + " (copy)"
+	loadouts.insert(i + 1, c)
+	_commit()
+	return i + 1
+
+
+func move_loadout(i: int, step: int) -> int:
+	var j := i + step
+	if i < 0 or i >= loadouts.size() or j < 0 or j >= loadouts.size():
+		return i
+	var tmp = loadouts[i]
+	loadouts[i] = loadouts[j]
+	loadouts[j] = tmp
+	_commit()
+	return j
+
+
+func delete_loadout(i: int) -> void:
+	if i >= 0 and i < loadouts.size():
+		loadouts.remove_at(i)
+		_commit()
+
+
+## Slots whose saved part no longer exists (scrapped or never owned).
+func loadout_missing(i: int) -> Array:
+	var out := []
+	if i < 0 or i >= loadouts.size():
+		return out
+	for slot in loadouts[i]["parts"]:
+		if find_item(int(loadouts[i]["parts"][slot])).is_empty():
+			out.append(slot)
+	return out
+
+
+## Put a saved loadout on the gun. Missing parts keep whatever is equipped now.
+func apply_loadout(i: int) -> Array:
+	if i < 0 or i >= loadouts.size():
+		return []
+	var l: Dictionary = loadouts[i]
+	var missing := []
+	for slot in l["parts"]:
+		var uid := int(l["parts"][slot])
+		if find_item(uid).is_empty():
+			missing.append(slot)
+		else:
+			equipped[slot] = uid
+	if owned_armors.has(l["armor"]):
+		armor_id = l["armor"]
+	var tk := []
+	for t in l["tanks"]:
+		tk.append({"fuel": t["fuel"], "mod": t["mod"]})
+	tanks = tk
+	_fix_tanks()
+	_commit()
+	return missing
+
+
+func in_loadout(uid: int) -> bool:
+	for l in loadouts:
+		for slot in l["parts"]:
+			if int(l["parts"][slot]) == uid:
+				return true
+		for t in l["tanks"]:
+			if int(t["mod"]) == uid:
+				return true
+	return false
+
+
+## "Lancer, Thermite + Ion": the build its lanes lean toward, and its fuels.
+func loadout_tag(l: Dictionary) -> String:
+	var votes := {}
+	for slot in l.get("parts", {}):
+		var it := find_item(int(l["parts"][slot]))
+		var arch := item_archetype(it)
+		for b in arch.get("feeds", []):
+			votes[b] = int(votes.get(b, 0)) + 1
+		var sid := item_set(it)
+		if sid != "" and String(SetDB.SETS.get(sid, {}).get("build", "")) != "":
+			var sb: String = SetDB.SETS[sid]["build"]
+			votes[sb] = int(votes.get(sb, 0)) + 2
+	var best := ""
+	for b in votes:
+		if best == "" or int(votes[b]) > int(votes[best]):
+			best = b
+	var fuels := []
+	for t in l.get("tanks", []):
+		if FuelDB.FUELS.has(t["fuel"]):
+			fuels.append(String(FuelDB.FUELS[t["fuel"]]["name"]).split(" ")[-1])
+	return "%s%s" % [best if best != "" else "Mixed", (", " + " + ".join(fuels)) if not fuels.is_empty() else ""]
+
+
+func _item_code(it: Dictionary) -> Array:
+	if it.is_empty():
+		return []
+	var aff := []
+	for a in it.get("affixes", []):
+		aff.append([a["id"], float(a["value"])])
+	return [it["base"], item_lane(it), item_tier(it), int(it["quality"]), aff, String(it.get("behavior", ""))]
+
+
+## A loadout (or the gun as it is) as a short text code players can share.
+func build_code(l: Dictionary = {}) -> String:
+	var src := l if not l.is_empty() else _snapshot("")
+	var parts := {}
+	for slot in src["parts"]:
+		parts[slot] = _item_code(find_item(int(src["parts"][slot])))
+	var tk := []
+	for t in src["tanks"]:
+		tk.append([t["fuel"], _item_code(find_item(int(t["mod"])))])
+	var data := {"v": 4, "p": parts, "t": tk, "a": src["armor"]}
+	return "MMM4:" + Marshalls.utf8_to_base64(JSON.stringify(data))
+
+
+func parse_code(code: String) -> Dictionary:
+	var c := code.strip_edges()
+	if not c.begins_with("MMM4:"):
+		return {}
+	var b64 := c.substr(5)
+	var re := RegEx.create_from_string("^[A-Za-z0-9+/]+={0,2}$")
+	if b64.length() % 4 != 0 or re.search(b64) == null:      # pasted junk: no engine errors, just no code
+		return {}
+	var j := JSON.new()
+	if j.parse(Marshalls.base64_to_utf8(b64)) != OK:
+		return {}
+	var d = j.data
+	if typeof(d) != TYPE_DICTIONARY or int(d.get("v", 0)) != 4 or typeof(d.get("p")) != TYPE_DICTIONARY:
+		return {}
+	return d
+
+
+## A build code as a wishlist: per slot, what it asks for and the best part you own that matches.
+func wishlist(code: String) -> Array:
+	var d := parse_code(code)
+	var out := []
+	if d.is_empty():
+		return out
+	for slot in ItemDB.SLOTS:
+		var raw = d["p"].get(slot, [])
+		if typeof(raw) != TYPE_ARRAY or raw.size() < 6 or typeof(raw[4]) != TYPE_ARRAY:
+			continue
+		var want: Array = raw
+		var p := ItemDB.part_def(String(want[0]))
+		var lane := String(want[1])
+		var tier := int(want[2])
+		var best := {}
+		for it in stash:
+			if item_slot(it) != slot or item_lane(it) != lane:
+				continue
+			if item_tier(it) >= tier and (best.is_empty() or int(it["quality"]) > int(best["quality"])):
+				best = it
+		var want_name: String = p.get("name", want[0])
+		if lane != "" and ItemDB.ARCHETYPES.has(lane):
+			want_name = "%s (%s T%d)" % [want_name, ItemDB.ARCHETYPES[lane]["name"], tier]
+		out.append({"slot": slot, "want": want_name, "quality": int(want[3]), "affixes": want[4], "have": best})
+	return out
+
+
+## Import a build code as a new loadout from the best matching parts you own.
+func import_code(code: String, name := "") -> int:
+	var rows := wishlist(code)
+	if rows.is_empty():
+		return -1
+	var l := _snapshot(name if name != "" else "Imported build")
+	for r in rows:
+		if not r["have"].is_empty():
+			l["parts"][r["slot"]] = int(r["have"]["uid"])
+	var d := parse_code(code)
+	var tk := []
+	for t in d.get("t", []):
+		if typeof(t) == TYPE_ARRAY and not t.is_empty():
+			tk.append({"fuel": String(t[0]) if fuel_built(String(t[0])) else "", "mod": 0})
+	if not tk.is_empty():
+		l["tanks"] = tk
+	l["note"] = "Imported. Missing: " + ", ".join(rows.filter(func(r): return r["have"].is_empty()).map(func(r): return r["want"]))
+	loadouts.append(l)
+	_commit()
+	return loadouts.size() - 1
+
+
+# ======================================================================= v0.4: the weekly Gauntlet
+## This week's seed, destination and three mutators: the same for every player.
+func gauntlet_week() -> Dictionary:
+	var wk := week_index()
+	var g := RandomNumberGenerator.new()
+	g.seed = absi(hash("meatmaster-gauntlet-%d" % wk))
+	var dests := WorldDB.DESTINATIONS.keys()
+	dests.sort()
+	var dest: String = dests[g.randi_range(0, dests.size() - 1)]
+	var ids := EndgameDB.MUTATORS.keys()
+	ids.sort()
+	var muts := []
+	while muts.size() < mini(EndgameDB.GAUNTLET_MUTATORS, ids.size()):
+		var id: String = ids[g.randi_range(0, ids.size() - 1)]
+		if not muts.has(id):
+			muts.append(id)
+	return {"week": wk, "seed": g.randi(), "dest": dest, "mutators": muts}
+
+
+func can_run_gauntlet() -> bool:
+	return int(stats.get("best_threat", 0)) >= EndgameDB.GAUNTLET_START_THREAT
+
+
+func arm_gauntlet(on: bool) -> void:
+	gauntlet_armed = on and can_run_gauntlet()
+	if gauntlet_armed:
+		destination = gauntlet_week()["dest"]
+	_commit()
+
+
+## Board rows for a week (and optionally one fuel), best first: deepest threat, then longest survival.
+func board_rows(week: int, fuel := "") -> Array:
+	var rows := board.filter(func(b): return int(b.get("week", -1)) == week and (fuel == "" or String(b.get("fuel", "")) == fuel))
+	rows.sort_custom(func(a, b): return int(a["threat"]) > int(b["threat"]) if int(a["threat"]) != int(b["threat"]) else float(a["time"]) > float(b["time"]))
+	return rows
+
+
+func _submit_gauntlet(result: Dictionary) -> void:
+	var units: Dictionary = result.get("fuel_units", {})
+	var main := ""
+	for f in units:
+		if main == "" or int(units[f]) > int(units[main]):
+			main = f
+	board.append({"week": week_index(), "threat": int(result.get("threat", 0)), "time": float(result.get("time", 0.0)),
+		"fuel": main, "code": String(result.get("loadout_code", "")), "date": Time.get_date_string_from_system(),
+		"extracted": bool(result.get("extracted", false))})
+	if board.size() > 500:
+		board = board.slice(board.size() - 500)
+
+
 # ======================================================================= text helpers
 func item_name(it: Dictionary) -> String:
 	if it.is_empty():
@@ -766,7 +1573,7 @@ func qmult(it: Dictionary) -> float:
 
 
 func item_primary(it: Dictionary) -> float:
-	var p := ItemDB.part_def(it["base"])
+	var p := part_stats(it)
 	var slot: String = p["slot"]
 	var stat: String = ItemDB.SLOT_STAT.get(slot, "")
 	if stat == "mounts":
@@ -774,24 +1581,85 @@ func item_primary(it: Dictionary) -> float:
 	return float(p.get(stat, 0.0)) * qmult(it)
 
 
+## The primary stat as it works on the gun: quality, then the lane's multiplier.
+func item_primary_lane(it: Dictionary) -> float:
+	return item_primary(it) * float(item_archetype(it).get("primary_mult", 1.0))
+
+
 func item_primary_text(it: Dictionary) -> String:
-	var p := ItemDB.part_def(it["base"])
+	var p := part_stats(it)
+	var arch := item_archetype(it)
+	var v := item_primary_lane(it)
 	match p["slot"]:
-		"line": return "Flow %.1f units/s" % item_primary(it)
+		"line": return "Flow %.1f units/s" % v
 		"nozzle":
-			var t := "Cone %d°  Range %d" % [int(p["cone"]), int(item_primary(it))]
+			var cone := float(p["cone"])
+			var reach := v
+			for l in arch.get("lines", []):
+				if l["stat"] == "cone_pct":
+					cone *= 1.0 + lane_amount(l, it)
+				elif l["stat"] == "range_pct":
+					reach *= 1.0 + lane_amount(l, it)
+			if float(arch.get("mechanics", {}).get("ring_radius", 0.0)) > 0.0:
+				return "A 360° ring, %d px out" % int(arch["mechanics"]["ring_radius"])
+			var t := "Cone %d°  Range %d" % [int(clampf(cone, 4.0, 120.0)), int(reach)]
 			if float(p.get("near_pct", 0.0)) > 0.0:
 				t += ", +%d%% stack damage within %d" % [int(round(float(p["near_pct"]) * 100)), int(p.get("near_range", 0.0))]
 			if float(p.get("heat_pct", 0.0)) < 0.0:
 				t += ", %d%% heat" % int(round(float(p["heat_pct"]) * 100))
 			return t
-		"chassis": return "%d tank mount%s, extra-tank penalty x%.2f" % [int(p["mounts"]), "" if int(p["mounts"]) == 1 else "s", 2.0 - qmult(it)]
-		"pump": return "Pressure +%d%% flow" % int(round(item_primary(it) * 100))
-		"igniter": return "+%d%% burn duration" % int(round(item_primary(it) * 100))
-		"filter": return "+%d%% stack damage" % int(round(item_primary(it) * 100))
-		"shroud": return "Heat capacity %d, cools %d/s" % [int(item_primary(it)), int(p["cool"])]
-		"tankmod": return "+%d%% tank capacity" % int(round(item_primary(it) * 100))
+		"chassis":
+			var m := int(arch.get("mounts_set", 0)) if int(arch.get("mounts_set", 0)) > 0 else int(p["mounts"])
+			for l in arch.get("lines", []):
+				if l["stat"] == "mounts_flat":
+					m += int(l["amount"])
+			m = mini(m, Balance.MAX_MOUNTS)
+			return "%d tank mount%s, extra-tank penalty x%.2f" % [m, "" if m == 1 else "s", 2.0 - qmult(it)]
+		"pump": return "Pressure +%d%% flow" % int(round(v * 100)) if v > 0.0001 else "No pressure (the lane's rule instead)"
+		"igniter": return "+%d%% burn duration" % int(round(v * 100)) if v > 0.0001 else "No burn bonus (the lane's rule instead)"
+		"filter": return "+%d%% stack damage" % int(round(v * 100)) if v > 0.0001 else "No stack damage bonus (the lane's rule instead)"
+		"shroud":
+			var cool := float(p["cool"])
+			for l in arch.get("lines", []):
+				if l["stat"] == "cool_pct":
+					cool *= 1.0 + lane_amount(l, it)
+			return "Heat capacity %d, cools %d/s" % [int(v), int(cool)]
+		"tankmod": return "+%d%% tank capacity" % int(round(v * 100)) if v > 0.0001 else "No extra capacity (the lane's rule instead)"
 	return ""
+
+
+## Card lines for an item's lane or keystone, as BBCode: the lane and tier,
+## then each stat line at this item's tier and quality (benefits green,
+## drawbacks red), then the rule text.
+func item_lane_lines(it: Dictionary) -> Array:
+	var out := []
+	var arch := item_archetype(it)
+	if arch.is_empty():
+		return out
+	var is_key := ItemDB.part_def(it.get("base", "")).has("keystone")
+	if is_key:
+		out.append("[color=#ff5a2a]KEYSTONE: %s[/color]" % String(arch.get("name", "")).to_upper())
+		out.append("[color=#ffb43b]▲ %s[/color]" % String(arch.get("rule", "")).to_upper())
+		if String(arch.get("cost_text", "")) != "":
+			out.append("[color=#ff6a4a]▼ %s[/color]" % String(arch["cost_text"]).to_upper())
+	else:
+		out.append("[color=#ffd27a]%s LANE · T%d[/color]" % [String(arch.get("name", "")).to_upper(), item_tier(it)])
+	if not is_key:
+		if String(arch.get("benefit", "")) != "":
+			out.append("[color=#6fd06a]▲ %s[/color]" % String(arch["benefit"]).to_upper())
+		if String(arch.get("drawback", "")) != "":
+			out.append("[color=#ff6a4a]▼ %s[/color]" % String(arch["drawback"]).to_upper())
+	var nums := []
+	for l in arch.get("lines", []):
+		var sd: Dictionary = ItemDB.STATS.get(l["stat"], {})
+		if sd.is_empty():
+			continue
+		var amt := lane_amount(l, it)
+		var txt: String = (sd["fmt"] % (int(round(amt * 100.0)) if sd["pct"] else (int(amt) if l["stat"] == "mounts_flat" else amt))).replace("+-", "-")
+		nums.append("[color=#%s]%s[/color]" % ["6fd06a" if bool(l.get("benefit", false)) else "ff6a4a", txt.to_upper()])
+	if not nums.is_empty():
+		out.append("[color=#a8977c]THIS ONE:[/color] " + ", ".join(PackedStringArray(nums)))
+	return out
 
 
 func affix_text(a: Dictionary) -> String:
@@ -810,6 +1678,8 @@ func cost_text(cost: Dictionary) -> String:
 	for m in WorldDB.MAT_ORDER:
 		if cost.has(m) and int(cost[m]) > 0:
 			parts.append("%d %s" % [int(cost[m]), m.to_upper()])
+	if cost.has("mutagen"):
+		parts.append("%d MUTAGEN" % int(cost["mutagen"]))
 	return " + ".join(PackedStringArray(parts))
 
 
@@ -964,8 +1834,10 @@ func buy_lure(id: String) -> bool:
 
 # ======================================================================= loadout -> combat numbers
 func _blank_mods() -> Dictionary:
-	return {"flow_pct": 0.0, "potency_pct": 0.0, "burn_pct": 0.0, "capacity_pct": 0.0, "regen_flat": 0.0,
-			"heat_pct": 0.0, "mult_armor_pct": 0.0, "mult_shield_pct": 0.0, "breaker_pct": 0.0}
+	var m := {}
+	for k in ItemDB.STATS:
+		m[k] = 0.0
+	return m
 
 
 func compute_loadout() -> Dictionary:
@@ -979,6 +1851,7 @@ func compute_loadout() -> Dictionary:
 	var behavior_ids := []
 	var set_counts := {}
 	var parts := {}
+	var lanes_on := {}                # slot -> [archetype or keystone entry, item]
 	for slot in ItemDB.SLOTS:
 		var it := find_item(int(equipped.get(slot, 0)))
 		parts[slot] = it
@@ -995,6 +1868,9 @@ func compute_loadout() -> Dictionary:
 		var sid := item_set(it)
 		if sid != "":
 			set_counts[sid] = int(set_counts.get(sid, 0)) + 1
+		var arch := item_archetype(it)
+		if not arch.is_empty():
+			lanes_on[slot] = [arch, it]
 	# set bonuses
 	var set_lines := []
 	var transforms := {}
@@ -1011,29 +1887,46 @@ func compute_loadout() -> Dictionary:
 			set_lines.append("%s (%d): %s" % [sd["name"], tier, b["text"]])
 			var stat_target: Dictionary = g if fuel == "" else fm[fuel]
 			for k in b["stats"]:
-				stat_target[k] += float(b["stats"][k])
+				var tgt: Dictionary = stat_target if bool(ItemDB.STATS.get(k, {}).get("per_fuel", true)) else g
+				tgt[k] = float(tgt.get(k, 0.0)) + float(b["stats"][k])
 			EffectMechanics.merge_max(beh if fuel == "" else fbeh[fuel], b["mechanics"])
 			if b.has("transform"):
 				transforms[fuel if fuel != "" else "all"] = b["transform"]
+	# archetype lanes and keystones: stat lines go to every fuel, mechanics to every tank
+	var pmult := {}
+	var lane_lines := []
+	for slot in lanes_on:
+		var arch: Dictionary = lanes_on[slot][0]
+		var li: Dictionary = lanes_on[slot][1]
+		pmult[slot] = float(arch.get("primary_mult", 1.0))
+		for l in arch["lines"]:
+			var amt := lane_amount(l, li)
+			g[l["stat"]] = float(g.get(l["stat"], 0.0)) + amt
+		EffectMechanics.merge_max(beh, arch["mechanics"])
+		lane_lines.append(arch.get("name", ""))
 	# parts
 	var line: Dictionary = parts["line"]
 	var nozzle: Dictionary = parts["nozzle"]
 	var chassis: Dictionary = parts["chassis"]
 	var s := {}
-	var line_flow := item_primary(line) if not line.is_empty() else 8.0
-	var pressure := item_primary(parts["pump"]) if not parts["pump"].is_empty() else 0.0
-	g["burn_pct"] += item_primary(parts["igniter"]) if not parts["igniter"].is_empty() else 0.0
-	g["potency_pct"] += item_primary(parts["filter"]) if not parts["filter"].is_empty() else 0.0
+	var line_flow := item_primary(line) * float(pmult.get("line", 1.0)) if not line.is_empty() else 8.0
+	var pressure := item_primary(parts["pump"]) * float(pmult.get("pump", 1.0)) if not parts["pump"].is_empty() else 0.0
+	g["burn_pct"] += item_primary(parts["igniter"]) * float(pmult.get("igniter", 1.0)) if not parts["igniter"].is_empty() else 0.0
+	g["potency_pct"] += item_primary(parts["filter"]) * float(pmult.get("filter", 1.0)) if not parts["filter"].is_empty() else 0.0
 	var shroud: Dictionary = parts["shroud"]
-	s["heat_cap"] = item_primary(shroud) if not shroud.is_empty() else 100.0
-	s["cool"] = float(ItemDB.part_def(shroud["base"]).get("cool", 25.0)) if not shroud.is_empty() else 25.0
-	var nd: Dictionary = ItemDB.part_def(nozzle["base"]) if not nozzle.is_empty() else ItemDB.PARTS["nozzle_bell"]
-	s["cone"] = float(nd["cone"])
-	s["range"] = item_primary(nozzle) if not nozzle.is_empty() else 500.0
-	# wide nozzles: extra stack damage on mutants close to the muzzle, less heat
-	s["near_pct"] = float(nd.get("near_pct", 0.0))
-	s["near_range"] = float(nd.get("near_range", 0.0))
+	s["heat_cap"] = maxf(20.0, (item_primary(shroud) * float(pmult.get("shroud", 1.0)) if not shroud.is_empty() else 100.0) * (1.0 + g["heat_cap_pct"]))
+	s["cool"] = maxf(1.0, (float(part_stats(shroud).get("cool", 25.0)) if not shroud.is_empty() else 25.0) * (1.0 + g["cool_pct"]))
+	var nd: Dictionary = part_stats(nozzle) if not nozzle.is_empty() else ItemDB.PARTS["nozzle_bell"]
+	s["cone"] = clampf(float(nd["cone"]) * (1.0 + g["cone_pct"]), 4.0, 120.0)
+	s["range"] = maxf(80.0, (item_primary(nozzle) * float(pmult.get("nozzle", 1.0)) if not nozzle.is_empty() else 500.0) * (1.0 + g["range_pct"]))
+	# close-range bonus (Bloom lane, Pit Boss / Deep Fryer sets): the strongest source wins, per tank
+	s["near_pct"] = maxf(float(nd.get("near_pct", 0.0)), float(beh.get("near_pct", 0.0)))
+	s["near_range"] = maxf(float(nd.get("near_range", 0.0)), float(beh.get("near_range", 0.0)) if beh.has("near_pct") else 0.0)
 	g["heat_pct"] += float(nd.get("heat_pct", 0.0))
+	if float(beh.get("ring_radius", 0.0)) > 0.0:      # Backdraft Ring: a full circle around the pig
+		s["cone"] = 360.0
+		s["range"] = float(beh["ring_radius"])
+	s["lanes"] = lane_lines
 	# tanks
 	var mounted := []
 	for t in tanks:
@@ -1065,6 +1958,12 @@ func compute_loadout() -> Dictionary:
 		var mi := find_item(int(t["mod"]))
 		if not mi.is_empty():
 			mod_cap = item_primary(mi)
+			var march := item_archetype(mi)
+			if not march.is_empty():
+				mod_cap *= float(march.get("primary_mult", 1.0))
+				for l in march["lines"]:
+					f[l["stat"]] = float(f.get(l["stat"], 0.0)) + lane_amount(l, mi)
+				mod_beh = march["mechanics"].duplicate()
 			# a tank mod's rolls apply to the tank it is fitted to
 			for a in mi.get("affixes", []):
 				var mad: Dictionary = ItemDB.AFFIXES.get(a["id"], {})
@@ -1073,17 +1972,22 @@ func compute_loadout() -> Dictionary:
 				f[mad["stat"]] += float(a["value"])
 			var mbid: String = mi.get("behavior", "")
 			if mbid != "" and ItemDB.BEHAVIORS.has(mbid):
-				mod_beh = ItemDB.BEHAVIORS[mbid]["mechanics"]
+				EffectMechanics.merge_max(mod_beh, ItemDB.BEHAVIORS[mbid]["mechanics"])
 				if not behavior_ids.has(mbid):
 					behavior_ids.append(mbid)
+		for k in f:            # make sure every stat a lane or set can touch exists for this tank
+			if not g.has(k):
+				g[k] = 0.0
 		var trf: Dictionary = transforms.get(fid, {})
 		var tr_all: Dictionary = transforms.get("all", {})
 		var pb := beh.duplicate()
 		EffectMechanics.merge_max(pb, fbeh[fid])
 		EffectMechanics.merge_max(pb, mod_beh)
+		EffectMechanics.merge_max(pb, fd.get("mechanics", {}))       # the fuel's own rule (aging, fried cuts)
 		if pb.has("endless_burn"):
 			endless = true
 		var heat_mult := float(trf.get("heat_mult", 1.0)) * float(tr_all.get("heat_mult", 1.0))
+		var floor_m := float(pb.get("pool_floor", 0.0))          # Saddle Tank: the one fuel does everything
 		var still_level := int(plot.get("level", 1))
 		var prof := {
 			"fuel": fid,
@@ -1091,12 +1995,14 @@ func compute_loadout() -> Dictionary:
 			"color": Color(trf.get("color", fd["color"])) if trf.get("color", "") != "" else Color(fd["color"]),
 			"capacity": Balance.STILL_TANK_BASE * (1.0 + Balance.STILL_TANK_PER_LEVEL * int(plot.get("tank_level", 0)))
 						* (1.0 + g["capacity_pct"] + f["capacity_pct"] + mod_cap),
-			"regen": Balance.STILL_REGEN_BASE + Balance.STILL_REGEN_PER_LEVEL * (still_level - 1) + g["regen_flat"] + f["regen_flat"],
+			"regen": maxf(0.0, (Balance.STILL_REGEN_BASE + Balance.STILL_REGEN_PER_LEVEL * (still_level - 1) + g["regen_flat"] + f["regen_flat"])
+					* (1.0 + g["regen_pct"] + f["regen_pct"])),
+			"swap_time": Balance.TANK_SWAP_TIME * maxf(0.05, 1.0 + g["swap_pct"] + f["swap_pct"]),
 			"dmg": float(fd["dmg"]) * (1.0 + g["potency_pct"] + f["potency_pct"]),
 			"burn": Balance.BASE_BURN_DURATION * float(fd["burn"]) * (1.0 + g["burn_pct"] + f["burn_pct"]),
-			"mult_health": float(fd["mult_health"]),
-			"mult_shield": float(fd["mult_shield"]) * (1.0 + g["mult_shield_pct"] + f["mult_shield_pct"] + g["breaker_pct"] + f["breaker_pct"]),
-			"mult_armor": float(fd["mult_armor"]) * (1.0 + g["mult_armor_pct"] + f["mult_armor_pct"] + g["breaker_pct"] + f["breaker_pct"]),
+			"mult_health": maxf(float(fd["mult_health"]), floor_m) * maxf(0.0, 1.0 + g["mult_health_pct"] + f["mult_health_pct"]),
+			"mult_shield": maxf(float(fd["mult_shield"]), floor_m) * (1.0 + g["mult_shield_pct"] + f["mult_shield_pct"] + g["breaker_pct"] + f["breaker_pct"]),
+			"mult_armor": maxf(float(fd["mult_armor"]), floor_m) * (1.0 + g["mult_armor_pct"] + f["mult_armor_pct"] + g["breaker_pct"] + f["breaker_pct"]),
 			"heat": float(fd["heat"]) * Balance.HEAT_PER_UNIT_SCALE * (1.0 + Balance.EXTRA_TANK_HEAT * extra)
 					* maxf(0.0, 1.0 + g["heat_pct"] + f["heat_pct"]) * heat_mult,
 			"behaviors": pb,
@@ -1375,6 +2281,13 @@ func bank_run(result: Dictionary) -> void:
 			var e: Array = raw[key]
 			raw_meat.append({"cut": key.split("@")[0], "qty": int(e[0]), "value": float(e[1]), "fresh": 1.0})
 		stash.append_array(result.get("salvage", []))
+		# Fryer Oil cuts come home already cooked: straight onto the counter
+		var fr: Dictionary = result.get("fried", {})
+		for key in fr:
+			var fe: Array = fr[key]
+			cooked_meat.append({"cut": key.split("@")[0], "qty": int(fe[0]), "value": float(fe[1]), "fresh": 1.0,
+				"taste": [1.0, 0.0, 1.0], "value_mult": 1.0, "recipe": "fried"})
+		mutagen += int(result.get("mutagen", 0))
 		var bp: String = result.get("blueprint", "")
 		if bp != "" and not still_blueprints.has(bp):
 			still_blueprints.append(bp)
@@ -1406,6 +2319,11 @@ func bank_run(result: Dictionary) -> void:
 		var n := int(floor(int(ing_gain[ing]) * (1.0 - lost_share)))
 		if n > 0:
 			add_ingredient(ing, n, false)
+	if not extracted:
+		mutagen += int(floor(int(result.get("mutagen", 0)) * (1.0 - lost_share)))
+	if bool(result.get("gauntlet", false)):
+		_submit_gauntlet(result)
+		gauntlet_armed = false
 	result["lost_share"] = lost_share
 	last_run = result
 	_commit()

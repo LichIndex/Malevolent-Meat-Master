@@ -18,6 +18,7 @@ var _threat_label: Label
 var _time_label: Label
 var _extract_label: Label
 var _smoker_label: Label
+var _mut_label: Label                # v0.4: Infested / Gauntlet mutators and Mutagen found
 var _hint_label: Label
 var _loot_panel: Control
 var _loot_icon: TextureRect
@@ -133,7 +134,7 @@ func _build() -> void:
 	_dest_label = UITheme.label("", UITheme.SIZE_SMALL, UITheme.TEXT_DIM)
 	_dest_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	var d: Dictionary = run.dest
-	_dest_label.text = String(d["name"]).to_upper() + ("" if run.dial == 0 else "  ·  HEAT %d" % run.dial)
+	_dest_label.text = ("WEEKLY GAUNTLET  ·  " if run.gauntlet else "") + String(d["name"]).to_upper() + ("" if run.dial == 0 else "  ·  HEAT %d" % run.dial)
 	tc.add_child(_dest_label)
 	var trow := HBoxContainer.new()
 	trow.alignment = BoxContainer.ALIGNMENT_CENTER
@@ -147,6 +148,12 @@ func _build() -> void:
 	_smoker_label = UITheme.label("", UITheme.SIZE_SMALL, UITheme.ACCENT)
 	_smoker_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	tc.add_child(_smoker_label)
+	_mut_label = UITheme.label("", UITheme.SIZE_SMALL, UITheme.MUTAGEN)
+	_mut_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_mut_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_mut_label.custom_minimum_size = Vector2(420, 0)
+	_mut_label.visible = false
+	tc.add_child(_mut_label)
 	_extract_label = UITheme.label("", UITheme.SIZE_BIG, UITheme.ACCENT)
 	_extract_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_extract_label.visible = false
@@ -303,6 +310,16 @@ func _process(_delta: float) -> void:
 		_smoker_label.text = "SMOKER: %d CUTS · %d%% COOKED" % [run.smoker_total, int(run.cook_frac() * 100.0)]
 	else:
 		_smoker_label.text = "SMOKER EMPTY"
+	var mtxt := ""
+	if not run.mutators.is_empty():
+		var names := []
+		for id in run.mutators:
+			names.append(String(EndgameDB.MUTATORS[id]["name"]).to_upper())
+		mtxt = ("GAUNTLET: " if run.gauntlet else "INFESTED: ") + ", ".join(PackedStringArray(names))
+	if run.mutagen > 0:
+		mtxt += ("  ·  " if mtxt != "" else "") + "MUTAGEN +%d" % run.mutagen
+	_mut_label.visible = mtxt != ""
+	_mut_label.text = mtxt
 	_meat_label.text = "%d RAW CUTS" % run.raw_count()
 	for m in _mat_labels:
 		_mat_labels[m].text = str(int(run.mats[m]))
@@ -319,7 +336,7 @@ func _process(_delta: float) -> void:
 		_extract_label.modulate.a = 0.65 + 0.35 * sin(Time.get_ticks_msec() / 120.0)
 	var hint := "HOLD [LMB] BURN   ·   "
 	if th.tanks.size() > 1:
-		hint += "[Q]/[WHEEL]/[1-3] SWAP TANK   ·   "
+		hint += "[Q]/[WHEEL]/[1-%d] SWAP TANK   ·   " % th.tanks.size()
 	if run.state == RunController.State.RUNNING:
 		hint += "[E] CALL THE TRUCK   ·   "
 	_hint_label.text = hint + "[TAB] FLAMETHROWER   ·   [ESC] PAUSE"
@@ -424,6 +441,30 @@ func show_result(r: Dictionary) -> void:
 	if r.get("blueprint", "") != "":
 		lines.append(dim % "BLUEPRINT" + "[color=%s]%s still%s[/color]" % [good if extracted else bad,
 			FuelDB.FUELS[r["blueprint"]]["name"], "" if extracted else " (LOST)"])
+	var mg := int(r.get("mutagen", 0))
+	if mg > 0:
+		lines.append(dim % "MUTAGEN" + "[color=#c070ff]%d[/color]" % (mg if extracted else int(floor(mg * (1.0 - share)))))
+	var fried := 0
+	for c in r.get("fried", {}):
+		fried += int(r["fried"][c][0])
+	if fried > 0:
+		lines.append(dim % "FRIED CUTS" + "[color=%s]%d %s[/color]" % [good if extracted else bad, fried, "ready to sell, no smoker needed" if extracted else "lost"])
+	var muts: Array = r.get("mutators", [])
+	if not muts.is_empty():
+		var mn := []
+		for id in muts:
+			if EndgameDB.MUTATORS.has(id):
+				mn.append(String(EndgameDB.MUTATORS[id]["name"]).to_upper())
+		lines.append(dim % ("GAUNTLET" if r.get("gauntlet", false) else "INFESTED") + "[color=#c070ff]%s[/color]" % ", ".join(PackedStringArray(mn)))
+	if r.get("gauntlet", false):
+		var rows := GameState.board_rows(GameState.week_index())
+		var rank := 0
+		for i in rows.size():
+			if int(rows[i]["threat"]) == int(r["threat"]) and absf(float(rows[i]["time"]) - float(r["time"])) < 0.01:
+				rank = i + 1
+				break
+		if rank > 0:
+			lines.append(dim % "BOARD" + "[color=#ffb43b]#%d of %d this week[/color]" % [rank, rows.size()])
 	var st := int(r.get("smoker_total", 0))
 	if st > 0:
 		if extracted:

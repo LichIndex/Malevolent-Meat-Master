@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="ArchetypeDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/content/archetype_def.gd" id="1_t1do5"]
+
+[resource]
+script = ExtResource("1_t1do5")
+id = "fan"
+order = 2
+slot = "nozzle"
+display_name = "Fan"
+feeds = PackedStringArray("Juggler", "Miser")
+plays_like = "The steady all-rounder"
+benefit = "Cone x1.5, +35% stack damage"
+drawback = "No extra reach, and +10% heat"
+tier_names = PackedStringArray("Flat Spreader", "Fan Spreader", "Wide Fan", "Storm Fan")
+art = "part_nozzle_fan"
+stat_1 = "cone_pct"
+amount_1 = 0.5
+stat_2 = "potency_pct"
+amount_2 = 0.35
+stat_3 = "heat_pct"
+amount_3 = 0.1

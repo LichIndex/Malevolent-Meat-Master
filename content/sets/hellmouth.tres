@@ -69,6 +69,7 @@ art = "part_shroud_cryo"
 
 [resource]
 script = ExtResource("3_yjqjh")
+build = "Furnace"
 id = "hellmouth"
 display_name = "Hellmouth"
 color = Color(1, 0.1882353, 0.3137255, 1)

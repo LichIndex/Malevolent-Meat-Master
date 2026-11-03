@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="ArchetypeDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/content/archetype_def.gd" id="1_48gp2"]
+
+[resource]
+script = ExtResource("1_48gp2")
+id = "bloom"
+order = 3
+slot = "nozzle"
+display_name = "Bloom"
+feeds = PackedStringArray("Brawler")
+plays_like = "Lets them come close"
+benefit = "Cone x2, +150% stack damage within 260 px, -20% heat"
+drawback = "No extra reach, and the bonus only lands on what is already close"
+tier_names = PackedStringArray("Horn Bloom", "Bucket Bloom", "Shower Bloom", "Floodlight Bloom")
+art = "part_nozzle_shower"
+stat_1 = "cone_pct"
+amount_1 = 1.0
+stat_2 = "heat_pct"
+amount_2 = -0.2
+near_pct = 1.5
+near_range = 260.0

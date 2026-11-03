@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="FuelDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/content/fuel_def.gd" id="1_ftosv"]
+
+[resource]
+script = ExtResource("1_ftosv")
+id = "fuel_hooch"
+display_name = "Rocket Hooch"
+order = 50
+description = "Triple-distilled. Do not drink. Okay, maybe a sip."
+dmg = 1.4
+mult_health = 1.1
+mult_shield = 1.1
+mult_armor = 1.1
+burn = 0.6
+heat = 1.5
+color = Color(0.9647059, 0.9411765, 0.8156863, 1)
+still_name = "Copper Moonshine Still"
+tank_name = "Finned Moonshine Jug"
+art_still = "still_hooch"
+art_tank = "tank_hooch"
+blueprint_dest = "outskirts"
+blueprint_threat = 8
+build_cash = 3500
+build_scrap = 40
+build_bits = 40
+build_chem = 60

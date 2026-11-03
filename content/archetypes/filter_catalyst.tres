@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="ArchetypeDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/content/archetype_def.gd" id="1_orar2"]
+
+[resource]
+script = ExtResource("1_orar2")
+id = "catalyst"
+order = 2
+slot = "filter"
+display_name = "Catalyst"
+feeds = PackedStringArray("Juggler", "Lancer")
+plays_like = "Breaks shells"
+benefit = "+35% vs shields and armor"
+drawback = "Three-quarters of the baseline stack damage, and -15% vs health"
+tier_names = PackedStringArray("Rust Catalyst", "Acid Catalyst", "Etching Catalyst", "Shell Cracker")
+art = "part_filter_charcoal"
+primary_mult = 0.75
+stat_1 = "breaker_pct"
+amount_1 = 0.35
+stat_3 = "mult_health_pct"
+amount_3 = -0.15

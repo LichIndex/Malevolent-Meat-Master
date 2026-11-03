@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="FuelDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/content/fuel_def.gd" id="1_f3c7g"]
+
+[resource]
+script = ExtResource("1_f3c7g")
+id = "fuel_ion"
+display_name = "Ion Gel"
+order = 40
+description = "Crackling blue goop. Pops rad-shields like soap bubbles."
+mult_health = 0.7
+mult_shield = 2.2
+mult_armor = 0.6
+burn = 0.9
+color = Color(0.30980393, 0.8784314, 1, 1)
+still_name = "Capacitor Stack"
+tank_name = "Glowing Battery Cell"
+art_still = "still_ion"
+art_tank = "tank_ion"
+blueprint_dest = "glow_crater"
+build_cash = 900
+build_chem = 35

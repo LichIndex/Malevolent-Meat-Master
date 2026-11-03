@@ -31,6 +31,9 @@ const ATTACHMENT_MAX_LEVEL := 5
 const EXTRA_TANK_FLOW_MALUS := 0.15     # -15% flow per mounted tank beyond the first
 const EXTRA_TANK_HEAT := 0.15           # +15% heat per extra tank
 const TANK_SWAP_TIME := 0.4
+const MAX_MOUNTS := 4                   # v0.4: Rack lanes and the Bandolier set can reach four tanks
+const REROLL_COST_GROWTH := 1.3          # v0.4: each attempt at a step on one part costs 30% more...
+const REROLL_COST_CAP := 2.0             # ...up to twice the first price (decision 13)
 const HEAT_PER_UNIT_SCALE := 0.4        # heat per unit = fuel heat rating x this
 const HEAT_COOL_DELAY := 0.5
 const HEAT_WARN := 0.8                  # 80%: warning + flow penalty
@@ -106,6 +109,11 @@ const SALVAGE_DROP_CHANCE := 0.010
 const SALVAGE_CHANCE_PER_THREAT := 0.001
 const SALVAGE_CHANCE_MAX := 0.03
 const SALVAGE_QUALITY_PER_THREAT := 0.35
+## v0.4: gear drops (salvage crates, set pieces, keystones, elite Mutagen) taper off
+## past this threat, x GEAR_TAPER_PER_LEVEL per level, because kills per minute
+## explode at the top end. Materials, meat and ingredients are not tapered.
+const GEAR_TAPER_FROM := 18.0
+const GEAR_TAPER_PER_LEVEL := 0.75
 const SET_CRATE_CHANCE := 0.05
 const SCRAP_MAT_REFUND := 0.5           # scrapping a part returns half its crafting materials (x quality)...
 const SCRAP_METAL_BASE := 1             # ...plus Scrap Metal: 1 + 2 per tier. Never Energy Sprinkles.

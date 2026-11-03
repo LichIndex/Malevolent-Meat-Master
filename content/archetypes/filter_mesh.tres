@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="ArchetypeDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/content/archetype_def.gd" id="1_q0qi2"]
+
+[resource]
+script = ExtResource("1_q0qi2")
+id = "mesh"
+order = 3
+slot = "filter"
+display_name = "Coarse Mesh"
+feeds = PackedStringArray("Miser")
+plays_like = "Cheap fire"
+benefit = "20% of units cost no fuel"
+drawback = "No stack damage bonus"
+tier_names = PackedStringArray("Window Screen", "Chicken Wire", "Grate Mesh", "Sewer Grate")
+art = "part_filter_sock"
+primary_mult = 0.0
+free_unit = 0.2

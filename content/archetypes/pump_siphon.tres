@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="ArchetypeDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/content/archetype_def.gd" id="1_osay0"]
+
+[resource]
+script = ExtResource("1_osay0")
+id = "siphon"
+order = 2
+slot = "pump"
+display_name = "Siphon"
+feeds = PackedStringArray("Miser")
+plays_like = "Refills while it fires"
+benefit = "The active tank regens while firing, at 40% of its idle rate"
+drawback = "No pressure: +0% flow"
+tier_names = PackedStringArray("Siphon Tube", "Siphon Bulb", "Siphon Loop", "Siphon Heart")
+art = "part_pump_hand"
+primary_mult = 0.0
+fire_regen = 0.4

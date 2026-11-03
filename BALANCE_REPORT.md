@@ -1,180 +1,161 @@
-# Balance report, v0.3 (2 November 2026)
+# Balance report, v0.4 (2 November 2026)
 
-**The v0.2 recommendations and two follow-up rounds are in, and the money now comes from the kitchen.**
+**The archetype lanes are a real choice, and the endgame farm takes about two hours.**
 
-- **The outliers are inside budget.** Spreading, Toxic and Volatile went from ×8–15 each to ×1.6–1.8, against a budget of ×1.25–2.0. Behavior pairs went from ×10–130 to ×1.6–2.7, and all four behaviors on one gun from ×430 to ×5. The Grease Fire and Foundry Rig 4-piece bonuses went from ×18 and ×31 to ×2.2 and ×2.9.
-- **The nozzles are a real choice now.** All four sit at ×0.8–1.1 of the Fan Spreader, down from a spread of ×0.3–2.6. The two wide nozzles hit hard up close and run cooler.
-- **Cooked meat earns 88% of all Energy Sprinkles** (median of 14 careers), up from about 5%. Scrapping a part gives materials only.
-- **The pace held up to threat 20.** The median career got there in 1.76 hours (v0.2: 1.59), and 13 of 14 did within 15 runs (v0.2: 10). No career stalled early.
-- **The late game levels off.** Careers top out at threat 21–25 (median 23), and only 2 of 14 reached threat 25 (v0.2: 8, carried by the broken effects). This is the main thing left; section 5 has the levers.
+- **Every lane is within ±1.7 threat levels of the reference** on an all-T4 endgame kit, and every keystone within −0.9 to +2.2. That's ×0.67–×1.5 damage either way. The proposal's first numbers spread from −11.6 to +1.9.
+- **Reach is the strongest stat in this game, and a second tank is the strongest choice.** Those two findings drove most of the tuning (section 2).
+- **Drawbacks bite where they should.** Insulated and Gatling Drum spend about half their time cooling; Capillary, Spool-Up and Siphon fire longer at lower flow (section 3).
+- **The farm:** an optimal build (every slot in its lane, all Malevolent) takes a median of **22 Infested runs, about 1.8 hours** (80th percentile 2.4 h). A playable endgame build takes about 0.6 h. This needed a new rule, the **gear taper**: without it, one Infested run brought home ~390 T4 parts (section 4).
+- **The pace:** careers reach threat 20 in 1.6 hours (v0.3: 1.8), and 6 of 7 reach threat 25 (v0.3: 2 of 14). The late-game ceiling from v0.3 is gone.
+- **Perfecting is the sink.** Copying three Library affixes onto one T4 part costs about ◆36,000, 8,000 materials and 480 Shards. Rerolling blind costs ~◆96,000 per affix. Materials pile up at ~6,000 a run; Sprinkles are the brake.
 
-**How it was tested.** About 2,400 lab runs, two passes of 14 long-play careers (490 runs) and three rounds of economy careers. The method is in **BALANCE_LAB.md**, and all numbers come from `tools/balance/results/`. The v0.2 report is kept as **BALANCE_REPORT_v02.md**, with its results in `results/v02/`.
-
-The same report, with interactive charts, is a shareable doc: https://claude.ai/artifact/U3WcyWQDnWcaVv4Af8fpoK
+**How it was tested.** About 230 lab runs for the lanes, keystones and five tuning rounds, 18 farm runs, the v0.4 test's 46-run sweep, and 7 long-play careers of 20 runs each (section 5). The method is in **BALANCE_LAB.md** (section 7 covers v0.4), and every number comes from `tools/balance/results/`. The v0.3 report is kept as **BALANCE_REPORT_v03.md**.
 
 ## How to read the numbers
 
-- **Threat reached:** a bot plays the run with no extraction until the pig dies. Six paired seeds per test.
-- **×N damage:** threat converted to an equivalent damage multiplier. On v0.3, **2.95 threat levels ≈ ×2 damage**, about the same as v0.2's 2.9.
-- **The reference build** is the same as in v0.2. On Rendered Lard at the Outskirts it now reaches **threat 13.8** (v0.2: 9.9), because mutants are softer (section 1).
-- **Budget:** what one roll or bonus should be worth. ×1.25–2.0 for a behavior, ×1.6–3.0 for a 4-piece set, ×0.85–1.25 for a nozzle against the Fan Spreader.
+- **The reference** is an all-T4 Tuned kit with no affixes, on the first lane of each slot (Gusher, Lance, Rack, Booster, Smoulder, Distiller, Heatsink, Jerrycan). It has two tanks (Rendered Lard + Thermite Slurry) and the Fridge-Door Cuirass, and fights at the Outskirts. Runs start at threat 12 and play until the pig dies. Three paired seeds per variant.
+- **A variant swaps one slot** to another lane or a keystone. The table shows the threat it reached minus the reference's.
+- **2.95 threat levels ≈ ×2 damage** (v0.3's calibration), so ±1.5 levels is about ×1.4 either way: the budget for a lane. Keystones may sit up to about +2 above, since they're rare and come with a hard cost.
+- **Cooling share** is the share of the run the bot spent waiting for heat to drop; **uptime** the share it spent firing.
 
-## 1. What changed
+## 1. Lanes and keystones
 
-| Change | v0.2 | v0.3 |
-|---|---|---|
-| Spreading | 50% of stacks, each with a fresh full duration | 30% of stacks, **keeping their remaining time** |
-| Toxic | 3 s cloud, radius 70 | 0.25 s, radius 35 |
-| Volatile | 8 stacks, radius 80 | 1 stack, radius 60 |
-| Grease Fire 3pc / 4pc | splash 4 stacks / bomb 12 (r 110) | splash 1 (r 30) / bomb 1 (r 60) |
-| Foundry Rig 2pc, 3pc | +25% vs armour, each | +20% Thermite stack damage, each |
-| Foundry Rig 4pc | slag 2 stacks a tick, 3 s, r 60 | 1 stack, 0.25 s, r 40 |
-| Greasy | +15–35% Lard damage | +10–25% |
-| Nozzle ranges | Pinhole 640, Bell 500, Blower 280, Shower 210 | 390, 360, 420, 410 |
-| Wide nozzles (new) | none | Blower +80% damage within 220 and −20% heat; Shower +100% within 240 and −30% heat |
-| Set nozzles | Grease Gun 430, Foundry Spout 580, Glacier Bell 470, Hellmouth Maw 450 | 400, 400, 420, 420 |
-| Fuel damage | Rocket Hooch 1.7, Swamp Napalm 0.85 | 1.4, 1.0 |
-| Mutant toughness (`MUTANT_POOL_MULT`, new) | ×1.0 | **×0.4** on every health, shield and armour pool |
-| Tank-mod rolls | ignored (bug) | apply to the tank the mod sits on |
+Threat reached against the reference. "Before" is the proposal's numbers with the reference on its proposal values (threat 27.2); "after" is the tuned build (reference threat 25.7, since Lance itself was trimmed).
 
-The changes went in over three rounds: the v0.2 proposal, a second round for the nozzles, Spreading and Foundry Rig, and a third for the death-triggered effects (section 4).
-
-The toughness change was not in the v0.2 proposal. With every nerf applied, the starter rig died at threat 4 instead of v0.2's 6.6, and the first runs were a wall. At ×0.4 the starter reaches threat 6.6, the same as v0.2.
-
-## 2. Effects, v0.2 against v0.3
-
-![Every effect alone on the reference build, v0.2 and v0.3](tools/balance/results/charts/effects_v02_v03.png)
-
-| Effect | v0.2 (median, range over fuels) | v0.3 | Budget |
-|---|---|---|---|
-| Spreading | ×14.5 (8.7–19.7) | ×1.58 (1.34–2.32) | ×1.25–2.0 |
-| Toxic | ×9.8 (3.6–11.5) | ×1.76 (1.62–2.19) | ×1.25–2.0 |
-| Volatile | ×7.95 (3.5–10.1) | ×1.79 (1.70–2.63) | ×1.25–2.0 |
-| Chilling | ×1.30 | ×1.29 | ×1.25–2.0 |
-| Two behaviors | ×9.8–130 | ×1.6–2.7 | ×1.5–3.0 |
-| All four behaviors | ×432 | ×5.2 | |
-| Foundry Rig 4pc | ×31 | ×2.92 | ×1.6–3.0 |
-| Grease Fire 4pc / 3pc | ×18.4 / ×5.1 | ×2.16 / ×1.69 | ×1.6–3.0 / ×1.25–1.8 |
-| Glacier Works 2 / 3 / 4pc | ×1.83 / 2.40 / 3.04 | ×1.40 / 1.91 / 2.50 | |
-| Tesla Coilworks 2 / 3 / 4pc | ×1.13 / 1.26 / 1.68 | ×1.46 / 1.60 / 2.48 | |
-| Hellmouth 4pc | ×2.65 | ×1.74 | |
-| Foundry Rig 2 / 3pc | ×0.90 / 1.12 | ×0.92 / 1.11 | |
-| Pinhole Jet / Rusty Bell | ×2.59 / 2.07 | ×0.87 / 1.09 | ×0.85–1.25 |
-| Leaf Blower Horn / Shower Rose | ×0.36 / 0.31 | ×0.77 / 0.83 | ×0.85–1.25 |
-| Greasy (per roll) | ×1.35 | ×1.10 | ×1.05–1.2 |
-
-**What is left over.** Three fuel pairings sit above the band: Volatile and Toxic on Ion Gel (×2.6 and ×2.2) and Spreading on Swamp Napalm (×2.3). On every other fuel all three are inside it. Foundry Rig 4pc is at the top of its band (×2.9).
-
-## 3. The meat economy
-
-**Cooked meat now earns 88% of all Energy Sprinkles (median of 14 careers), up from about 5% in v0.2.** Scrapping parts gives materials only, and the kitchen, smoker and counter were scaled up so the meat business can carry progression.
-
-### Where the money comes from
-
-| Source | v0.2 | v0.3 (median, range over 14 careers) |
-|---|---|---|
-| Truck sales of cooked meat | about 5% | **88%** (79–96%) |
-| Scrapped salvage | about 95% | 0% (scrapping gives materials) |
-| Shoggoth (raw meat) | not tracked | 11% (2–20%) |
-| Long-haired cats | not tracked | about 1% |
-
-v0.2's share is truck sales divided by everything a career earned (spent plus still in the bank); the gap was almost all scrapped salvage.
-
-### Pace
-
-![Every career's best threat over game hours, v0.2 and v0.3](tools/balance/results/charts/careers_v02_v03.png)
-
-| Milestone (best threat) | v0.2: median hours, careers that got there | v0.3 |
-|---|---|---|
-| 10 | 0.62 h, 11 of 14 | 0.60 h, 14 of 14 |
-| 15 | 1.24 h, 11 of 14 | 1.19 h, 14 of 14 |
-| 20 | 1.59 h, 10 of 14 | 1.76 h, 13 of 14 |
-| 25 | 2.04 h, 8 of 14 | 2 of 14 |
-
-Hours are game time including 4 minutes in the Smokehouse between runs. Seed-1 careers played 20 runs, so they include one 10-hour break after run 15. Seed-2 careers played 15 runs.
-
-- **Strategy spread at threat 20:** 1.37 h (Napalm/Glacier) to 2.28 h (the min-maxer), against a median of 1.70 h. That is at most 1.34× the median; the target is 1.5×.
-- **No early stalls:**
-  - v0.2: three seed-2 careers spent 15 runs stuck at threat 6 after the same unlucky opening.
-  - v0.3: every career passed threat 15, and 13 of 14 passed 20. The one that didn't (Napalm/Glacier, seed 2) reached 17.
-- **The late game levels off.** Within 15 runs, careers top out at threat 21–25 (median 23); v0.2's reached 27–32 on broken effects. Only 2 of 14 reached threat 25. The careers that played 20 runs gained one or two levels after the 10-hour break, not more. Section 5 has the lever.
-
-### The pipeline, by how deep the run went
-
-| Threat reached | Raw cuts per run | Smoker size | Meat sales per run | Shoggoth per run | Counter level |
+| Slot | Lane / keystone | Before | After | Cooling share | Uptime |
 |---|---|---|---|---|---|
-| 4–8 | 72 | 40 | ◆316 | ◆0 | 0 |
-| 9–13 | 222 | 80 | ◆1,314 | ◆0 | 1 |
-| 14–18 | 673 | 120 | ◆4,204 | ◆322 | 3 |
-| 19–23 | 1,812 | 260 | ◆11,923 | ◆1,580 | 6 |
-| 24–30 | 2,284 | 280 | ◆25,237 | ◆4,328 | 6 |
+|  | Reference | 27.2 | 25.7 | 0.05 | 0.20 |
+| line | Capillary | +0.3 | +1.4 | 0.03 | 0.35 |
+| line | Spool-Up Coil | −0.3 | +0.1 | 0.04 | 0.37 |
+| line | Blood Line (keystone) | −0.6 | +0.0 | 0.04 | 0.27 |
+| nozzle | Bloom | −5.8 | −0.8 | 0.04 | 0.20 |
+| nozzle | Fan | −4.8 | −1.5 | 0.06 | 0.20 |
+| nozzle | Backdraft Ring (keystone) | −11.4 | −0.9 | 0.07 | 0.20 |
+| chassis | Carousel | +1.3 | +1.3 | 0.18 | 0.21 |
+| chassis | Saddle Tank | −11.6 | −1.7 | 0.02 | 0.26 |
+| chassis | Gatling Drum (keystone) | −11.3 | +2.2 | 0.48 | 0.18 |
+| pump | Accumulator | −1.4 | −0.7 | 0.04 | 0.16 |
+| pump | Siphon | +0.5 | +0.8 | 0.05 | 0.38 |
+| pump | Afterburner (keystone) | −1.0 | −0.7 | 0.04 | 0.23 |
+| igniter | Flash | −1.9 | −1.1 | 0.05 | 0.20 |
+| igniter | Stoker | +1.0 | +1.2 | 0.04 | 0.20 |
+| igniter | Flashpoint (keystone) | +0.3 | +0.6 | 0.04 | 0.20 |
+| filter | Catalyst | −2.4 | −1.5 | 0.05 | 0.20 |
+| filter | Coarse Mesh | −1.8 | −1.6 | 0.08 | 0.26 |
+| filter | Double Distill (keystone) | −2.0 | −0.9 | 0.02 | 0.10 |
+| shroud | Insulated | −1.6 | −1.1 | 0.53 | 0.25 |
+| shroud | Vent Cowl | −0.2 | +0.3 | 0.00 | 0.20 |
+| shroud | Fever Grip (keystone) | −0.2 | +0.2 | 0.08 | 0.20 |
+| tankmod | Drip Bottle | +0.8 | +1.6 | 0.05 | 0.24 |
+| tankmod | Primer Cell | −0.6 | +0.1 | 0.03 | 0.18 |
+| tankmod | Shoggoth Bladder (keystone) | +1.9 | +2.1 | 0.09 | 0.26 |
 
-Medians over the 245 career runs. Raw meat is plentiful; the smoker (cuts cooked per run) and the counter (cuts sold per minute) are what you upgrade to turn more of it into money. Meat value grows +45% of base per threat level, so deeper runs pay far more per cut.
+Outskirts mutants carry all three pools, so lanes built for one pool show their average here. Catalyst (shields and armor) should do better at Rust Flats and Glow Crater, and Coarse Mesh (fuel economy) on long fights. The table is in `results/lanes_v04.csv` (before: `lanes_v04_before.csv`).
 
-### What changed
+## 2. What the tuning changed
 
-| Knob (`balance.gd` / `world_db.gd`) | v0.2 | v0.3 |
+Five rounds of overrides (`results/tune_v04a.csv` to `tune_v04e.csv`), then the winners went into the content files and the whole suite ran again.
+
+| Lane / keystone | Proposal | Tuned |
 |---|---|---|
-| Scrapping a part | ◆ 35% of its cost | half its materials × quality, plus 1 + 2/tier Scrap Metal |
-| `MEAT_VALUE_PER_THREAT` | +20% per level | +45% per level |
-| `SMOKER_BASE` / `SMOKER_PER_LEVEL` | 20 / +10 | 40 / +40 |
-| `BATCH_PORTIONS` (sauce per brew) | 20 | 60 |
-| `SELL_INTERVAL` (counter level 0) | 30 s per cut | 10 s per cut |
-| `FATIGUE_PER_CUT` / `_MAX` / recovery per hour | 2% / 60% / 10% | 1% / 30% / 20% |
-| `SHOGGOTH_MULT` | 0.2× | 0.05× |
-| Device upgrade cost growth | mostly ×1.7–2.5 per level (◆724k to max all) | mostly ×1.5–2.2 per level (◆293k) |
-| `MUTANT_POOL_MULT` (new) | 1.0 | 0.4 |
+| Lance | range ×1.3, +25% burn \| cone ×0.4 | range ×1.15, +15% burn \| cone ×0.4 |
+| Fan | cone ×1.25 \| range ×0.9 | cone ×1.5, +35% stack damage \| no extra reach, +10% heat |
+| Bloom | cone ×2, +80% within 220 px, −20% heat \| range ×0.8 | cone ×2, +150% within 260 px, −20% heat \| no extra reach |
+| Saddle Tank | +60% capacity, +30% regen \| one fuel | +200% capacity, +200% regen \| one fuel |
+| Stoker | full baseline burn \| −20% burn | ×0.8 baseline burn \| −20% burn |
+| Flash | +35% stack damage \| −30% burn | +50% \| −30% burn |
+| Catalyst | +30% vs shields and armor \| half baseline potency, −15% vs health | +35% \| three-quarters baseline potency, −15% vs health |
+| Insulated | heat cap ×1.5 \| cooling ×0.6, 1.5 s delay | heat cap ×1.5 \| cooling ×0.7, 1.5 s delay |
+| Backdraft Ring | 360° ring, 170 px \| +50% heat | 360° ring, 600 px \| +30% heat, lane and set range bonuses don't apply |
+| Gatling Drum | all tanks fire together \| +60% heat, no regen while firing | all tanks fire together and refill like idle tanks \| double heat |
+| Double Distill | +100% stack damage \| 2 fuel per unit, +30% heat | +130% \| same cost |
+| Shoggoth Bladder | 2 units per kill \| no regen | 1 unit per kill \| no regen |
 
-Three rounds were played to get here (`tools/balance/proposals/` has no economy files; the values live in the scripts):
+**What drove it:**
 
-1. Salvage-only plus bigger kitchen numbers: starter runs died at threat 4. The nozzle and behavior nerfs had cut the starting rig's power, so `MUTANT_POOL_MULT` went in. At 0.4 the starter reaches threat 6.6, the same as v0.2's 6.6.
-2. A faster counter fixed the early cash drought.
-3. A bigger smoker and sauce batches, with a cheaper shoggoth, lifted meat from 55–75% to 87% of income.
+- **Reach is king.** Mutants walk in along one band, so a mutant's time in the flame grows with range, and burn stacks build the whole time. Damage grows roughly with the square of range, and cone width buys little against a single file. At range ×1.3, Lance was worth about ×3 the Fan. The fix was a smaller reach bonus for Lance and real damage for the wide nozzles. Human players may value wide cones more than the bot does (aiming is easier), so Fan and Bloom were left slightly below Lance.
+- **A second tank is worth more than anything else at the top end.** One tank of anything tops out at threat 14–16 against 25–27 for two. That holds even for all-round Rocket Hooch: the pig runs dry right when the horde arrives. So Saddle Tank's one big tank needs roughly triple capacity and regen to compete, and Gatling Drum's tanks have to keep refilling.
+- **A 170 px ring can't keep up**, for the same reason as the wide nozzles: everything arrives from one side, so a ring is only as good as its radius.
 
-## 4. The third round: death-triggered effects at the new toughness
+## 3. The bite test
 
-With mutants at ×0.4 toughness, the second round's numbers left the three behaviors at ×2.1–3.0. Softer mutants die faster, so each kill-triggered splash or cloud finishes more neighbours and the chain runs further. (At the old toughness the same numbers measured ×1.65–2.17, `results/try_v3.csv`.)
+Decision 11 kept heat as it is and asked for a check that drawbacks actually bite:
 
-A third round was swept at the new toughness (`proposals/sweep_v4.json` and `sweep_v4_grease3.json`) and applied as `proposals/proposal_v4.json`. "Before" and "after" are both full isolation runs, median over fuels:
+- **Heat drawbacks bite hard when the shroud can't shed heat.** Insulated (slow cooling, 1.5 s delay) spends 53% of the run cooling against the reference's 5%; Gatling Drum (double heat) 48%; Carousel (more swapping, more firing) 18%.
+- **Small heat drawbacks are hidden by a Heatsink.** The reference wears one, so Gusher's +15%, Booster's +20% and Fan's +10% heat don't show here. On an Insulated or Vent Cowl build they will.
+- **Flow drawbacks show as uptime.** Capillary, Spool-Up and Siphon fire 35–38% of the time against the reference's 20%: less flow per second, the same fuel, so longer bursts. Double Distill fires only 10% of the time, because it burns fuel twice as fast.
+- **One-fuel drawbacks show as depth**, not as a stat (section 2).
 
-| Change | Round 2 → round 3 | Before | After |
-|---|---|---|---|
-| Spreading | 50% of stacks → 30% | ×2.10 | ×1.58 |
-| Toxic | 0.5 s cloud, r 40 → 0.25 s, r 35 | ×2.38 | ×1.76 |
-| Volatile | 2 stacks → 1, r 60 | ×3.00 | ×1.79 |
-| Behavior pairs | (follows from the three above) | ×2.6–5.0 | ×1.6–2.7 |
-| All four behaviors | | ×10 | ×5.2 |
-| Grease Fire 3pc | splash r 60 → r 30 | ×2.16 | ×1.69 |
-| Grease Fire 4pc | bomb 2 stacks, r 70 → 1 stack, r 60 | ×3.79 | ×2.16 |
+## 4. The endgame farm
 
-**What it did to the pace.** All 14 careers were played again on the new numbers (`results/careers.csv`; the round-2 careers are kept as `results/careers_v03_pre_v4.csv`):
+**The setup.** A farming build: T4 Mutated parts with two good affixes each, three tanks (Lard, Thermite, Ion), Workbench maxed. Runs start at threat 24 at the Outskirts, so they turn Infested at 26. Each run calls the truck at threat 29 or 32, or plays to death. This build dies at threat 29–31, about three minutes after the start.
 
-| | Round 2 | Round 3 (final) |
+**The problem it found.** Past threat 20 a growing share of mutants are elites (1% + 0.2% per level, ×3 under Elite Pack), and every elite dropped gear. One Infested run brought home **~390 T4 parts and 50 Mutagen**, and the model put an optimal build at **one run**.
+
+**The fix: a gear taper.** From threat 18, salvage crates, set pieces, keystones and elite Mutagen roll at ×0.75 per level (×0.42 at threat 21, ×0.10 at 26, ×0.06 at 28). Materials, meat and ingredients don't taper: they feed the reroll ladder and the kitchen. The knobs are `GEAR_TAPER_FROM` and `GEAR_TAPER_PER_LEVEL` in `balance.gd`.
+
+| Per Infested run | Without the taper | With it |
 |---|---|---|
-| Threat 10 / 15 / 20 (median hours) | 0.67 / 1.22 / 1.70 | 0.60 / 1.19 / 1.76 |
-| Careers that reached threat 20 | 12 of 14 | 13 of 14 |
-| Careers that reached threat 25 | 9 of 14 | 2 of 14 |
-| Best threat within 15 runs (median) | 24 | 23 |
-| Meat share of income | 87% | 88% |
+| T4 parts brought home | 315 | 17 |
+| Quality mix (Tuned / Mutated / Malevolent) | 57 / 31 / 12% | 55 / 35 / 10% |
+| Keystones (9 runs) | 40 | 0 (about one every 14 runs) |
+| Mutagen from elites | 53 | 1 |
+| Materials (loot) | ~7,500 | ~6,400 |
 
-Up to threat 20 nothing moved beyond the noise, so the toughness stays at ×0.4. The top end lost one to two threat levels, about what the behaviors lost: roughly ×1.5 damage, which is worth 1.7 threat levels.
+**Runs until the build is done** (`farm_model()`, 4,000 Monte Carlo farms on the measured drops; the player picks the featured slot every day, and a part only counts in its target lane at T4):
 
-The player-facing texts were updated with it (Toxic: "a quarter second"; Volatile and the Grease Bomb: 1 stack), along with `tests/content_test.gd`. The effect summaries in tooltips and in CONTENT_CATALOG.md now print "1 stack" and "0.25 s" correctly.
+| Target | Median | 80th percentile |
+|---|---|---|
+| Playable: every slot Mutated or better, three Malevolent | 7 runs, 0.6 h | 9 runs, 0.8 h |
+| Optimal: every slot Malevolent | **22 runs, 1.8 h** | 29 runs, 2.4 h |
 
-## 5. Still open
+Runs are counted at five minutes each (three of fighting, two at the Smokehouse). A stronger build survives longer and brings home more per run, but takes longer per run, so the per-minute rate (about six T4 parts a minute of Infested play) is what sets the time.
 
-- **The late-game ceiling.** Mutant pools grow ×1.10–1.24 per threat level, compounding, and past about threat 22 the bots' gear stops keeping up. The effects are no longer the lever. Two that would be:
-  - slow pool growth above threat 20 (for example, half the per-level growth past 20);
-  - make high-tier and high-quality parts drop more often at high threat.
-- **Three fuel spikes** (section 2): Volatile and Toxic on Ion Gel, Spreading on Swamp Napalm.
-- **Dead stats.** Cooled and Smooth still do nothing on a one-tank gun (×1.00), and Pressurized, Bulging and Boggy are worth ×0.93–1.03 a roll. The v0.2 options still apply: make heat and flow matter with one tank, let fuel-line tiers add regen, or retarget the fuel-specific affixes at their fuel's weak layer.
-- **Foundry Rig 2pc and 3pc are weak** (×0.92 and ×1.11). The +20% stack damage does not show on the reference build. Try +35%, or move the 4pc's power down into them.
-- **Long-haired cats earn about 1% of income.** At the moment they are flavour. If they should matter, their payout per cat is the lever.
-- **Same mechanics never stack.** Behaviors and set bonuses still merge by taking the maximum of each mechanic. The new Flamethrower sheet now says so ("strongest counts").
+**Perfecting, the sink.** On a T4 part (◆12,000 to craft):
 
-## 6. How to repeat
+| Step | Price |
+|---|---|
+| Reroll the first affix you touch | ◆6,000 |
+| ... the second | ◆6,000 + 800 of the slot's material |
+| ... the third | ◆6,000 + 800 material + 240 Shards |
+| Each further try on the same affix | +30%, capped at ×2 |
+| Optimize (+10% of the range) | 400 material, +30% per step |
+| Recalibrate from the Library | ×2 the reroll price |
+| Mutate the behavior | the reroll price + 4 Mutagen |
 
-- **Effects:** `python3 tools/balance/experiments.py isolate`, then `python3 tools/balance/tune.py score` (about 40 minutes on 2 cores).
-- **A proposal:** `python3 tools/balance/tune.py try <proposal.json>` measures it in memory. `tune.py apply <proposal.json>` writes it into the game files and keeps `.bak` copies.
-- **Careers and the economy:** `python3 tools/balance/careers.py 20 2`, then `python3 tools/balance/economy.py tools/balance/results/careers.csv tools/balance/results/careers_v02.csv` for income shares, milestones and the pipeline (about 70 minutes).
-- **Charts:** `python3 tools/balance/charts_v03.py`.
+- **Copying three Library affixes onto one part**, with three Optimize steps each, costs about **◆36,000 + 8,000 materials + 480 Shards**.
+- **Rerolling one affix blind** until the wanted one comes up (about 9 tries among 11 affixes) costs about **◆96,000**. The Library is the intended route: scrap what you farm, then copy the best rolls.
+- **Materials pile up** (about 6,400 a run, plus 1,000 from scrapping the run's T4 drops), so the material rungs are cheap at the top end. **Sprinkles are the brake.** Late-game meat income in the v0.3 careers ran ◆40,000–65,000 an hour, so perfecting all eight parts is several hours of play beyond the two-hour farm. That's the leaderboard chase.
+- **Mutagen:** about 16 a run, mostly from scrapping Mutated (1) and Malevolent (5) parts. That's four Mutates of a T4 part per run.
+
+## 5. Careers
+
+Seven long-play careers on the final numbers, one per strategy, 20 runs each (`results/careers.csv`). The bots now craft along lanes they know and learn new ones from salvage. The v0.3 careers are kept as `results/careers_v03.csv`.
+
+| | v0.3 (14 careers) | v0.4 (7 careers) |
+|---|---|---|
+| Threat 10 / 15 / 20 (median hours) | 0.60 / 1.19 / 1.76 | 0.45 / 0.81 / 1.58 |
+| Threat 25 | 2 of 14 (median 8.2 h, after the offline break) | **6 of 7, median 2.55 h** |
+| Best threat (median) | 23 | 26 |
+| Meat share of income | 88% | 87% |
+| Late-game truck sales (runs 10–15) | ◆40,000–65,000 an hour | median ◆63,000 an hour (◆26,000–113,000) |
+
+- **The early game is about 25% faster to threat 15**, mostly because every slot now has T2–T4 parts in salvage from threat 3, 6 and 9. By threat 20 the gap is 10%.
+- **The late-game ceiling is gone.** In v0.3 careers stalled at 21–25; now they reach Infested depths (25+) around 2.5 hours in. Then the two-hour farm of section 4 starts.
+- **Slowest:** min_maxer reached threat 20 only after its offline break (12.6 h), and three_tanks topped out at 23. Both spread their gear over more fuels than the others. The early-game lever, if the old pace is wanted back, is the tier thresholds (`max_craft_tier()` and `salvage_tiers()`, now a tier every 3 threat levels).
+
+## 6. Still open
+
+- **Infested runs are short for bot builds.** The farming build dies three to four levels into Infested. A Malevolent build with perfected affixes and a set should go deeper; the Gauntlet board will show by how much.
+- **Catalyst and Coarse Mesh** sit at −1.5 on the mixed-pool Outskirts. Worth a check at Rust Flats, Glow Crater and Sewer Delta, where their niche is.
+- **Rerolling blind is very expensive** next to Recalibrate. If players feel stuck before their Library fills, lower `REROLL_COST_CAP` or the rung-0 price.
+- **Mutagen may be too easy** at ~16 a run. The lever is `MUTAGEN_SCRAP` in `endgame_db.gd`.
+- **The v0.3 items still open:** dead stats on one-tank guns (Cooled, Smooth), Foundry Rig 2pc/3pc, cat income.
+
+## 7. How to repeat
+
+- **Lanes and keystones:** `python3 tools/balance/archetypes.py lanes` (about 10 minutes on 2 cores), then `archetypes.py report`.
+- **A tuning round:** add a table to `archetypes.py` (the `TUNE*` tables are this pass's rounds) and run `archetypes.py tune <tag>`. Nothing in the game files changes.
+- **After editing a lane file:** `archetypes.py recheck lane_fan,key_gatling_drum` re-runs just those and folds them into `lanes_v04.csv`.
+- **The farm:** `archetypes.py farm`.
+- **Careers and the economy:** `python3 tools/balance/careers.py 20 2`, then `python3 tools/balance/economy.py tools/balance/results/careers.csv tools/balance/results/careers_v03.csv`.

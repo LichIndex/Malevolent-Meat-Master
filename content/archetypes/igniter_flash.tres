@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="ArchetypeDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/content/archetype_def.gd" id="1_5p8ux"]
+
+[resource]
+script = ExtResource("1_5p8ux")
+id = "flash"
+order = 2
+slot = "igniter"
+display_name = "Flash"
+feeds = PackedStringArray("Brawler", "Juggler")
+plays_like = "Hits now"
+benefit = "+50% stack damage"
+drawback = "-30% burn duration"
+tier_names = PackedStringArray("Flash Cap", "Flashbulb", "Magnesium Strip", "Flash Arc")
+art = "part_igniter_arc"
+primary_mult = 0.0
+stat_1 = "potency_pct"
+amount_1 = 0.5
+stat_3 = "burn_pct"
+amount_3 = -0.3

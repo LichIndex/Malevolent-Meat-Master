@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="ArchetypeDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/content/archetype_def.gd" id="1_1aw8x"]
+
+[resource]
+script = ExtResource("1_1aw8x")
+id = "insulated"
+order = 2
+slot = "shroud"
+display_name = "Insulated"
+feeds = PackedStringArray("Furnace")
+plays_like = "Holds heat"
+benefit = "Heat cap x1.5"
+drawback = "Cooling x0.7, and it starts 1.5 s after you stop"
+tier_names = PackedStringArray("Oven Mitt Wrap", "Asbestos Sleeve", "Kiln Jacket", "Furnace Lining")
+art = "part_shroud_cryo"
+primary_mult = 1.5
+stat_3 = "cool_pct"
+amount_3 = -0.3
+cool_delay = 1.5

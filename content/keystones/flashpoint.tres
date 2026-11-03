@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="KeystoneDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/content/keystone_def.gd" id="1_wbcch"]
+
+[resource]
+script = ExtResource("1_wbcch")
+id = "flashpoint"
+slot = "igniter"
+display_name = "Flashpoint"
+rule = "A stack's whole burn damage lands the instant it is applied"
+cost_text = "Nothing lingers: Spreading, Toxic, Hellmouth and burn duration do nothing"
+feeds = PackedStringArray("Lancer", "Brawler")
+art = "part_igniter_arc"
+flashpoint = true

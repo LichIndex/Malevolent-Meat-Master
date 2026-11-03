@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="ArchetypeDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/content/archetype_def.gd" id="1_r7h55"]
+
+[resource]
+script = ExtResource("1_r7h55")
+id = "saddle"
+order = 2
+slot = "chassis"
+display_name = "Saddle Tank"
+feeds = PackedStringArray("Miser", "Lancer", "Furnace")
+plays_like = "One big tank"
+benefit = "One mount with +200% capacity and +200% regen"
+drawback = "One fuel only: nothing to rotate to when it's the wrong one"
+tier_names = PackedStringArray("Saddle Can", "Saddle Drum", "Saddle Keg", "Saddle Tanker")
+art = "part_chassis_strap"
+mounts_set = 1
+stat_1 = "capacity_pct"
+amount_1 = 2.0
+stat_2 = "regen_pct"
+amount_2 = 2.0

@@ -24,6 +24,62 @@ const MECHANICS := {
 	"explode_stacks": {"label": "Explosion", "desc": "Burning kills explode, putting this many stacks on every mutant nearby."},
 	"explode_radius": {"label": "Explosion size", "desc": "Explosion radius in pixels.", "needs": "explode_stacks"},
 	"endless_burn": {"label": "Endless burn", "desc": "Stacks stop expiring while the mutant stays in the cone. Applies to every fuel once any tank has it."},
+	# --- v0.4: archetype lanes ---
+	"spool_max": {"label": "Spool-up", "desc": "Flow climbs from spool_min to this multiplier over spool_seconds of held fire; resets when you let go or swap."},
+	"spool_min": {"label": "Spool-up start", "desc": "Flow multiplier when you start firing.", "needs": "spool_max"},
+	"spool_seconds": {"label": "Spool-up time", "desc": "Seconds of held fire to reach full spool.", "needs": "spool_max"},
+	"accum_bonus": {"label": "Stored pressure", "desc": "Extra flow (1 = +100%) stored while idle and spent in the first seconds of a burst."},
+	"accum_seconds": {"label": "Stored pressure time", "desc": "How long a full store lasts once you fire.", "needs": "accum_bonus"},
+	"fire_regen": {"label": "Regen while firing", "desc": "The active tank refills while firing, at this share of its idle regen."},
+	"free_unit": {"label": "Free units", "desc": "Chance (0-1) that a fired unit costs no fuel."},
+	"swap_bonus": {"label": "Swap rush", "desc": "Extra stack damage for a moment after a tank swap."},
+	"swap_bonus_seconds": {"label": "Swap rush time", "desc": "Seconds the swap rush lasts.", "needs": "swap_bonus"},
+	"primer_units": {"label": "Primer", "desc": "The first this-many units from a full tank deal primer_bonus extra stack damage."},
+	"primer_bonus": {"label": "Primer bonus", "desc": "Extra stack damage of primed units.", "needs": "primer_units"},
+	"stoker": {"label": "Stoker", "desc": "Each stack on a mutant past its 10th adds this much to all its stacks."},
+	"stoker_cap": {"label": "Stoker cap", "desc": "The most the stoker bonus can reach.", "needs": "stoker"},
+	"vent_radius": {"label": "Heat vent", "desc": "Letting go above vent_threshold heat vents it, burning everything within this radius (1 stack per 10 heat)."},
+	"vent_threshold": {"label": "Vent threshold", "desc": "Share of the heat cap needed to vent.", "needs": "vent_radius"},
+	"near_pct": {"label": "Close-range bonus", "desc": "Extra stack damage on mutants within near_range of the muzzle."},
+	"near_range": {"label": "Close range", "desc": "Distance in pixels that counts as close.", "needs": "near_pct"},
+	"cool_delay": {"label": "Cooling delay", "desc": "Seconds after you stop firing before cooling starts (default 0.5)."},
+	"pool_floor": {"label": "All-rounder", "desc": "The tank's fuel deals at least this multiplier against health, shields and armor."},
+	# --- v0.4: keystones ---
+	"blood_line": {"label": "Blood Line", "desc": "With the tank empty, keeps firing; every this-many units cost the pig 1 armor, then 1 HP."},
+	"ring_radius": {"label": "Backdraft Ring", "desc": "Fires a 360-degree ring of fire this many pixels out instead of a cone."},
+	"gatling": {"label": "Gatling Drum", "desc": "Every unit fires from all mounted tanks at once, draining them together; every tank refills like an idle one."},
+	"afterburner": {"label": "Afterburner", "desc": "Above 75% heat, flow is multiplied by this instead of slowing down; overheat damage doubles."},
+	"flashpoint": {"label": "Flashpoint", "desc": "A stack's whole burn damage lands the instant it is applied; nothing lingers."},
+	"fever": {"label": "Fever", "desc": "Extra stack damage per point of heat share (0.5 = +1% per 2% heat); overheating skips armor."},
+	"kill_refill": {"label": "Kill refill", "desc": "Units refilled for every kill this fuel makes."},
+	"unit_cost": {"label": "Unit cost", "desc": "Fuel spent per unit fired (default 1)."},
+	# --- v0.4: set bonuses ---
+	"kill_cuts": {"label": "Extra cuts", "desc": "Kills by this fuel drop this much more raw meat (0.25 = +25%)."},
+	"battered": {"label": "Battered", "desc": "Mutants within battered_range take this much more per stack on them, up to battered_cap."},
+	"battered_cap": {"label": "Battered cap", "desc": "The most the battered bonus can reach.", "needs": "battered"},
+	"battered_range": {"label": "Battered range", "desc": "Distance from the muzzle where battered works.", "needs": "battered"},
+	"hit_vent": {"label": "Hit vent", "desc": "Each hit the pig takes vents this much heat as a burst around the pig."},
+	"burning_man": {"label": "Burning Man", "desc": "With this many mutants close by, flow +30% and the pig takes 30% less damage."},
+	"age_speed": {"label": "Faster aging", "desc": "Aging fuels (Rad Syrup) age this much faster."},
+	"elite_bonus": {"label": "Elite bonus", "desc": "Elites take this much more from this fuel."},
+	"critical_mass": {"label": "Critical Mass", "desc": "A mutant carrying this many of this fuel's stacks takes +50% from every burn."},
+	"far_bonus": {"label": "Long-range bonus", "desc": "Extra stack damage on mutants beyond 300 pixels."},
+	"deadeye": {"label": "Deadeye", "desc": "The first unit to hit an elite each second applies this many stacks."},
+	"hot_bonus": {"label": "Running hot", "desc": "Extra stack damage while above 50% heat."},
+	"pressure_cooker": {"label": "Pressure Cooker", "desc": "Reaching 100% heat starts 3 s with no overheat damage and +50% flow, then heat drops to 0 (once per 10 s)."},
+	"leftovers": {"label": "Leftovers", "desc": "An empty tank of this fuel refills this share at once (once every 20 s)."},
+	"outside_bonus": {"label": "Slow cooking", "desc": "Stacks on mutants outside the cone deal this much more."},
+	"simmer": {"label": "Simmer", "desc": "Every 5th unit is free and every 10th applies 2 stacks."},
+	"swap_mix": {"label": "Cocktail", "desc": "Swapping to a different fuel gives this much extra stack damage for 4 s, once per distinct fuel (up to 3)."},
+	"molotov": {"label": "Molotov Mix", "desc": "Each swap leaves a 120 px pool of the last fuel, burning 1 stack per tick for 2 s."},
+	"quick_draw": {"label": "Quick Draw", "desc": "A swap within 1 s of the last costs no swap time and refunds 10 units to the tank you left."},
+	"swap_flow": {"label": "Swap surge", "desc": "Swapping to this fuel fires this much extra flow for 2 s."},
+	"still_hot": {"label": "Still Hot", "desc": "Units of this fuel also apply a stack of the fuel fired before it."},
+	"inactive_regen": {"label": "Rack regen", "desc": "Inactive tanks refill this much faster."},
+	# --- v0.4: fuels ---
+	"age_bonus": {"label": "Aging", "desc": "Each stack deals this much more for every second it has burned (Rad Syrup)."},
+	"age_cap": {"label": "Aging cap", "desc": "The most aging can add.", "needs": "age_bonus"},
+	"fried": {"label": "Fried cuts", "desc": "Kills by this fuel drop cuts already fried: they skip the smoker and sell for this much more."},
 }
 
 @export_group("Mechanics (0 = off)")
@@ -52,6 +108,78 @@ const MECHANICS := {
 ## Stacks stop expiring while the mutant stays in the cone (every fuel).
 @export var endless_burn: bool = false
 
+@export_group("Lane mechanics (0 = off)")
+@export_range(0.0, 3.0, 0.05) var spool_max: float = 0.0
+@export_range(0.0, 2.0, 0.05) var spool_min: float = 0.6
+@export_range(0.5, 10.0, 0.5) var spool_seconds: float = 3.0
+@export_range(0.0, 3.0, 0.05) var accum_bonus: float = 0.0
+@export_range(0.5, 6.0, 0.5) var accum_seconds: float = 2.0
+@export_range(0.0, 1.0, 0.05) var fire_regen: float = 0.0
+@export_range(0.0, 0.9, 0.01) var free_unit: float = 0.0
+@export_range(0.0, 2.0, 0.05) var swap_bonus: float = 0.0
+@export_range(0.25, 6.0, 0.25) var swap_bonus_seconds: float = 1.0
+@export_range(0, 200) var primer_units: int = 0
+@export_range(0.0, 3.0, 0.05) var primer_bonus: float = 0.6
+@export_range(0.0, 0.1, 0.005) var stoker: float = 0.0
+@export_range(0.0, 3.0, 0.05) var stoker_cap: float = 0.6
+@export_range(0.0, 300.0, 5.0) var vent_radius: float = 0.0
+@export_range(0.0, 1.0, 0.05) var vent_threshold: float = 0.5
+@export_range(0.0, 3.0, 0.05) var near_pct: float = 0.0
+@export_range(0.0, 400.0, 10.0) var near_range: float = 220.0
+@export_range(0.0, 5.0, 0.1) var cool_delay: float = 0.0
+@export_range(0.0, 2.0, 0.05) var pool_floor: float = 0.0
+
+@export_group("Keystone mechanics (0 = off)")
+@export_range(0, 100) var blood_line: int = 0
+@export_range(0.0, 1000.0, 10.0) var ring_radius: float = 0.0
+@export var gatling: bool = false
+@export_range(0.0, 3.0, 0.05) var afterburner: float = 0.0
+@export var flashpoint: bool = false
+@export_range(0.0, 2.0, 0.05) var fever: float = 0.0
+@export_range(0.0, 20.0, 0.5) var kill_refill: float = 0.0
+@export_range(0.0, 5.0, 0.5) var unit_cost: float = 0.0
+
+@export_group("Set mechanics (0 = off)")
+@export_range(0.0, 2.0, 0.05) var kill_cuts: float = 0.0
+@export_range(0.0, 0.1, 0.005) var battered: float = 0.0
+@export_range(0.0, 2.0, 0.05) var battered_cap: float = 0.4
+@export_range(0.0, 400.0, 10.0) var battered_range: float = 220.0
+@export_range(0.0, 100.0, 5.0) var hit_vent: float = 0.0
+@export_range(0, 50) var burning_man: int = 0
+@export_range(0.0, 2.0, 0.05) var age_speed: float = 0.0
+@export_range(0.0, 2.0, 0.05) var elite_bonus: float = 0.0
+@export_range(0, 200) var critical_mass: int = 0
+@export_range(0.0, 2.0, 0.05) var far_bonus: float = 0.0
+@export_range(0, 50) var deadeye: int = 0
+@export_range(0.0, 2.0, 0.05) var hot_bonus: float = 0.0
+@export var pressure_cooker: bool = false
+@export_range(0.0, 1.0, 0.05) var leftovers: float = 0.0
+@export_range(0.0, 2.0, 0.05) var outside_bonus: float = 0.0
+@export var simmer: bool = false
+@export_range(0.0, 1.0, 0.05) var swap_mix: float = 0.0
+@export var molotov: bool = false
+@export var quick_draw: bool = false
+@export_range(0.0, 2.0, 0.05) var swap_flow: float = 0.0
+@export var still_hot: bool = false
+@export_range(0.0, 3.0, 0.05) var inactive_regen: float = 0.0
+
+@export_group("Fuel mechanics (0 = off)")
+@export_range(0.0, 1.0, 0.01) var age_bonus: float = 0.0
+@export_range(0.0, 5.0, 0.1) var age_cap: float = 1.5
+@export_range(0.0, 2.0, 0.05) var fried: float = 0.0
+
+## v0.4 mechanics that are on when their value is non-zero, with the keys that ride along.
+const SIMPLE := {
+	"spool_max": ["spool_min", "spool_seconds"], "accum_bonus": ["accum_seconds"], "fire_regen": [], "free_unit": [],
+	"swap_bonus": ["swap_bonus_seconds"], "primer_units": ["primer_bonus"], "stoker": ["stoker_cap"],
+	"vent_radius": ["vent_threshold"], "near_pct": ["near_range"], "cool_delay": [], "pool_floor": [],
+	"blood_line": [], "ring_radius": [], "gatling": [], "afterburner": [], "flashpoint": [], "fever": [], "kill_refill": [], "unit_cost": [],
+	"kill_cuts": [], "battered": ["battered_cap", "battered_range"], "hit_vent": [], "burning_man": [], "age_speed": [],
+	"elite_bonus": [], "critical_mass": [], "far_bonus": [], "deadeye": [], "hot_bonus": [], "pressure_cooker": [],
+	"leftovers": [], "outside_bonus": [], "simmer": [], "swap_mix": [], "molotov": [], "quick_draw": [], "swap_flow": [],
+	"still_hot": [], "inactive_regen": [], "age_bonus": ["age_cap"], "fried": [],
+}
+
 
 ## Only the mechanics that are switched on, as {key: number}.
 func mechanics() -> Dictionary:
@@ -76,6 +204,12 @@ func mechanics() -> Dictionary:
 		m["explode_radius"] = explode_radius
 	if endless_burn:
 		m["endless_burn"] = 1.0
+	for k in SIMPLE:
+		var v := float(get(k))
+		if v != 0.0:
+			m[k] = v
+			for extra in SIMPLE[k]:
+				m[extra] = float(get(extra))
 	return m
 
 
@@ -104,8 +238,20 @@ static func describe(m: Dictionary) -> String:
 				parts.append("%s %d/tick for %s s (r %d)" % [label, int(v), str(snappedf(float(m.get("cloud_seconds", 3.0)), 0.01)), int(m.get("cloud_radius", 70.0))])
 			"explode_stacks":
 				parts.append("%s %d %s (r %d)" % [label, int(v), "stack" if int(v) == 1 else "stacks", int(m.get("explode_radius", 80.0))])
-			"endless_burn":
+			"endless_burn", "gatling", "flashpoint", "pressure_cooker", "simmer", "molotov", "quick_draw", "still_hot":
 				parts.append(label)
+			"spool_max":
+				parts.append("%s x%s to x%s over %s s" % [label, str(snappedf(float(m.get("spool_min", 0.6)), 0.01)), str(snappedf(v, 0.01)), str(snappedf(float(m.get("spool_seconds", 3.0)), 0.1))])
+			"free_unit", "fire_regen", "swap_bonus", "near_pct", "far_bonus", "hot_bonus", "outside_bonus", "elite_bonus", "kill_cuts", "age_speed", "swap_mix", "swap_flow", "inactive_regen", "leftovers", "fried", "accum_bonus":
+				parts.append("%s %d%%" % [label, int(round(v * 100))])
+			"primer_units", "blood_line", "critical_mass", "deadeye", "burning_man":
+				parts.append("%s %d" % [label, int(v)])
+			"stoker", "battered", "age_bonus":
+				parts.append("%s +%s%%" % [label, str(snappedf(v * 100.0, 0.1))])
+			"afterburner", "unit_cost", "pool_floor":
+				parts.append("%s x%s" % [label, str(snappedf(v, 0.01))])
+			"ring_radius", "vent_radius", "hit_vent", "kill_refill", "cool_delay", "fever":
+				parts.append("%s %s" % [label, str(snappedf(v, 0.01))])
 			_:
 				parts.append("%s %d" % [label, int(v)])
 	return ", ".join(parts)

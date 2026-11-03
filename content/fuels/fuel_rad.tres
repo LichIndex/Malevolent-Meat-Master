@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="FuelDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/content/fuel_def.gd" id="1_4j1sn"]
+
+[resource]
+script = ExtResource("1_4j1sn")
+id = "fuel_rad"
+display_name = "Rad Syrup"
+order = 60
+description = "Sweet, sticky and glowing. The longer it clings, the worse it gets."
+dmg = 0.7
+mult_armor = 0.8
+burn = 1.4
+heat = 0.7
+color = Color(0.7137255, 1, 0.22745098, 1)
+still_name = "Glow Vat"
+tank_name = "Leaded Syrup Flask"
+art_still = "still_rad"
+art_tank = "tank_rad"
+blueprint_dest = "glow_crater"
+blueprint_threat = 12
+build_cash = 6000
+build_scrap = 30
+build_bits = 30
+build_chem = 90
+age_bonus = 0.15

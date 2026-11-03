@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="ArchetypeDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/content/archetype_def.gd" id="1_8douj"]
+
+[resource]
+script = ExtResource("1_8douj")
+id = "distiller"
+order = 1
+slot = "filter"
+display_name = "Distiller"
+feeds = PackedStringArray("Lancer", "Furnace", "Brawler")
+plays_like = "Pure and hungry"
+benefit = "Stack damage x1.5"
+drawback = "-15% tank capacity"
+tier_names = PackedStringArray("Coffee Filter", "Still Coil", "Distiller", "Reflux Column")
+art = "part_filter_centrifuge"
+primary_mult = 1.5
+stat_3 = "capacity_pct"
+amount_3 = -0.15
