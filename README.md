@@ -1,8 +1,17 @@
-# Malevolent Meat Master: v0.6.2 (the balance pass, bug fixes)
+# Malevolent Meat Master: v0.6.3 (the balance pass, bug fixes, any screen size)
 
-The sixth build of the pig-with-a-flamethrower extraction game. It is v0.5 (live fire) with a full balance pass and an FPS counter; v0.6.1 is v0.6 with one map change, and v0.6.2 is v0.6.1 after a bug pass. **BALANCE_REPORT.md** has every number behind it; **BALANCE_LAB.md** the method.
+The sixth build of the pig-with-a-flamethrower extraction game. It is v0.5 (live fire) with a full balance pass and an FPS counter. v0.6.1 is v0.6 with one map change, v0.6.2 is v0.6.1 after a bug pass, and v0.6.3 is v0.6.2 with screen-size options. **BALANCE_REPORT.md** has every number behind it; **BALANCE_LAB.md** the method.
 
-## What's new in v0.6.2 (bug fixes)
+## What's new in v0.6.3 (screen size)
+
+- **The game fills big screens.** Everything is still laid out at 1280 x 720 and scales to fill the window, keeping 16:9 (black bars on other shapes). Text is redrawn at full resolution, so it stays sharp at any size.
+- **Fullscreen with F11 or Alt+Enter**, anywhere in the game, or with **FULLSCREEN** in Settings. On a 2560 x 1440 screen that is exactly twice the original size, so every art pixel is a crisp 2 x 2 block.
+- **WINDOW SIZE in Settings** for windowed play: 1280 x 720, 1600 x 900, 1920 x 1080, 2560 x 1440, 3200 x 1800 or 3840 x 2160, whichever fit your screen. Whole multiples of 1280 x 720 (2560 x 1440, 3840 x 2160) give the sharpest pixels. You can also drag the window's edges or maximize it; the game scales with it.
+- **The first launch opens as big as fits** (1920 x 1080 on a 2560 x 1440 screen, leaving room for the taskbar and title bar) instead of 1280 x 720. Your choice is kept in `settings.cfg`.
+- **Running from the Godot editor:** Godot 4.4 and later can run the game inside the editor's Game tab, and then the editor decides its size. Use **F11**, turn embedding off in the Game tab's menu, or play the exported game for a real window.
+- v0.6.3 has its own save folder and imports a v0.6.2 save from the main menu (shown while it has no progress). With no v0.6.2 save it offers v0.6.1, then older ones. Gameplay and balance are v0.6.2's, unchanged.
+
+## What came in v0.6.2 (bug fixes)
 
 v0.6.2 has its own save folder and imports a v0.6.1 save from the main menu (shown while it has no progress), so `v0.6.1_rust_flats` and its save are untouched. The balance is v0.6.1's: no tuning numbers changed.
 
@@ -123,12 +132,13 @@ Art: the HD post-apocalyptic art pack, fitted to the game by `tools/art_pipeline
 ## Opening it
 
 1. Install **Godot 4.7.2**, the current stable release (standard build). The project is saved in Godot 4.7 format and is tested on 4.7.2. Older 4.x editors will warn that it was made with a newer version.
-2. In the Project Manager choose **Import** and select `project.godot` **in this folder** (`v0.6.2_bugfix`).
-3. The first open imports the art. Press **F5** to play. To keep your v0.6.1 progress, press **IMPORT v0.6.1 SAVE** on the main menu before starting (with no v0.6.1 save it offers v0.6, then v0.5, v0.4 and v0.3).
+2. In the Project Manager choose **Import** and select `project.godot` **in this folder** (`v0.6.3_screen_size`).
+3. The first open imports the art. Press **F5** to play. To keep your progress, press **IMPORT v0.6.2 SAVE** on the main menu before starting (with no v0.6.2 save it offers v0.6.1, then v0.6, v0.5, v0.4 and v0.3).
+4. Press **F11** for fullscreen, or pick a **WINDOW SIZE** in Settings.
 
-**It is completely separate from v0.1 to v0.6.1.** This build has its own project name (*Malevolent Meat Master v0.6.2*), its own save folder (`MalevolentMeatMaster_v062`) and its own save file (`meatmaster_v062_save.json`, with `.bak` the save before it). Your older games and saves are never touched (importing only reads them). Godot also skips any sub-folder that holds its own `project.godot`, so keeping this folder inside the v0.1 folder doesn't affect v0.1.
+**It is completely separate from v0.1 to v0.6.2.** This build has its own project name (*Malevolent Meat Master v0.6.3*), its own save folder (`MalevolentMeatMaster_v063`) and its own save file (`meatmaster_v063_save.json`, with `.bak` the save before it). Your older games and saves are never touched (importing only reads them). Godot also skips any sub-folder that holds its own `project.godot`, so keeping this folder inside the v0.1 folder doesn't affect v0.1.
 
-On Windows the save is in `%APPDATA%\MalevolentMeatMaster_v062\`. **NEW GAME** on the main menu clears it (after asking).
+On Windows the save is in `%APPDATA%\MalevolentMeatMaster_v063\` (settings, including the window size, in `settings.cfg` next to it). **NEW GAME** on the main menu clears it (after asking).
 
 ## Controls
 
@@ -141,6 +151,7 @@ On Windows the save is in `%APPDATA%\MalevolentMeatMaster_v062\`. **NEW GAME** o
 | Call the food truck (extract) | **E** |
 | Menu / pause (abandon a run from here) | **Esc** or **P** |
 | Flamethrower status sheet | **Tab** or **C** (Smokehouse and runs) |
+| Fullscreen on / off | **F11** or **Alt+Enter** (anywhere) |
 
 ## The loop
 
@@ -312,6 +323,18 @@ tools/placeholder_art/         the old placeholder art generators
 
 The test scenes write to their own save files and never touch your real save.
 
+* `v063_test.tscn` (20 checks) covers v0.6.3's screen options without a display:
+  - the 1280 x 720 layout scales to any window and keeps 16:9;
+  - the window sizes on offer, a size that doesn't fit falls back to the biggest that does, and the choice is saved;
+  - F11 and Alt+Enter switch fullscreen (Enter alone doesn't);
+  - the Settings panel row follows fullscreen;
+  - its own save folder, importing a v0.6.2 save first.
+* `display_test.tscn` checks the real window (it needs a display):
+  - the first window is the biggest that fits, and a chosen size applies;
+  - the game is scaled to fill the window (x1.25, x1.5, x2), and mouse clicks land on the right button at every scale;
+  - fullscreen and F11 work, the live fire lines up with the gun, and it saves screenshots.
+
+  Run it as `godot --path . res://tests/display_test.tscn -- /abs/shot/dir`. Its fullscreen check needs a desktop with a window manager.
 * `v062_test.tscn` (54 checks) has at least one check for each v0.6.2 fix. It covers:
   - reroll rungs across saves, the crash-safe save with its `.bak`, and unreadable or newer saves;
   - importing a v0.6.1 save, the drop gates and the keystone cap;
@@ -359,6 +382,8 @@ godot --headless --path . --fixed-fps 60 res://tests/smoke_test.tscn -- strong d
 godot --headless --path . res://tests/v05_test.tscn
 godot --headless --path . res://tests/v06_test.tscn
 godot --headless --path . res://tests/v062_test.tscn
+godot --headless --path . res://tests/v063_test.tscn
+godot --path . res://tests/display_test.tscn -- /abs/shot/dir
 godot --path . --fixed-fps 60 res://tests/fire_demo.tscn -- check key=key_backdraft_ring fuels=fuel_rad
 ```
 

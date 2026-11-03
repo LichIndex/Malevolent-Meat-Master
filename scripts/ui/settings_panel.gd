@@ -1,6 +1,6 @@
 class_name SettingsPanel
 extends PanelContainer
-## Volume, fullscreen, screen shake, damage numbers, fire effects and the FPS counter. The layout lives in
+## Volume, fullscreen and window size, screen shake, damage numbers, fire effects and the FPS counter. The layout lives in
 ## scenes/ui/settings_panel.tscn; this script only wires the controls to the
 ## Settings autoload, which saves them to user://settings.cfg.
 
@@ -14,6 +14,8 @@ signal closed
 @onready var back_button: Button = %BackButton
 var fire_option: OptionButton
 var fps_check: CheckButton
+var size_option: OptionButton        # v0.6.3
+var _size_choices: Array = []
 
 const FIRE_CHOICES := ["CLASSIC", "LIVE LOW", "LIVE HIGH"]
 
@@ -27,13 +29,55 @@ func _ready() -> void:
 		Settings.set_value("volume", v / 100.0)
 		volume_value.text = "%d%%" % int(v)
 		Sfx.play("ui_click", -6.0, 0.05, 0.08))
-	fullscreen_check.toggled.connect(func(on: bool): Settings.set_value("fullscreen", on))
+	fullscreen_check.toggled.connect(func(on: bool):
+		Settings.set_value("fullscreen", on)
+		_sync())
+	fullscreen_check.tooltip_text = "Fill the screen (F11 or Alt+Enter switches it anywhere). The game scales to fit; on a 2560 x 1440 screen everything is exactly twice the size."
 	shake_check.toggled.connect(func(on: bool): Settings.set_value("screen_shake", on))
 	numbers_check.toggled.connect(func(on: bool): Settings.set_value("damage_numbers", on))
+	_add_size_row()
 	_add_fire_row()
 	_add_fps_row()
+	Settings.changed.connect(func():       # F11 / Alt+Enter while the panel is open
+		if is_visible_in_tree():
+			_sync())
 	back_button.pressed.connect(close)
 	UITheme.wire_buttons(self)
+
+
+## v0.6.3: the window's size when not fullscreen. The game is laid out at 1280 x 720
+## and scales to fill the window; only sizes that fit this screen are offered.
+func _add_size_row() -> void:
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 12)
+	row.visible = OS.get_name() != "Web"
+	var l := Label.new()
+	l.text = "WINDOW SIZE"
+	l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	row.add_child(l)
+	size_option = OptionButton.new()
+	size_option.tooltip_text = "The window's size when not fullscreen. Everything scales with it (you can also drag or maximize the window). Whole multiples of 1280 x 720 give the sharpest pixels."
+	size_option.item_selected.connect(func(i: int):
+		if i >= 0 and i < _size_choices.size():
+			Settings.set_window_size(_size_choices[i]))
+	row.add_child(size_option)
+	var box := fullscreen_check.get_parent()
+	box.add_child(row)
+	box.move_child(row, fullscreen_check.get_index() + 1)
+
+
+func _fill_sizes() -> void:
+	if size_option == null:
+		return
+	size_option.clear()
+	_size_choices = Settings.window_sizes()
+	var cur := Settings.window_size()
+	for i in _size_choices.size():
+		var s: Vector2i = _size_choices[i]
+		size_option.add_item("%d x %d" % [s.x, s.y] + ("  (2x)" if s == Settings.BASE * 2 else ""), i)
+		if s == cur:
+			size_option.select(i)
+	size_option.disabled = Settings.fullscreen
 
 
 ## v0.5: fire effects. LIVE runs a small fire simulation; LOW uses bigger fire
@@ -86,6 +130,7 @@ func _sync() -> void:
 	volume_slider.set_value_no_signal(round(Settings.volume * 100.0))
 	volume_value.text = "%d%%" % int(round(Settings.volume * 100.0))
 	fullscreen_check.set_pressed_no_signal(Settings.fullscreen)
+	_fill_sizes()
 	shake_check.set_pressed_no_signal(Settings.screen_shake)
 	numbers_check.set_pressed_no_signal(Settings.damage_numbers)
 	if fire_option:

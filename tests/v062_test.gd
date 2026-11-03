@@ -56,9 +56,10 @@ func _cleanup() -> void:
 
 
 func _identity() -> void:
-	check(String(ProjectSettings.get_setting("application/config/custom_user_dir_name")) == "MalevolentMeatMaster_v062"
-		and GameState.SAVE_PATH == "user://meatmaster_v062_save.json", "v0.6.2 keeps its own save folder and file")
-	check(str(GameState.OLD_SAVES[0][0]) == "v0.6.1", "a v0.6.1 save is the first one offered for import")
+	# (v0.6.3 runs these checks too: it is the build's own folder and file, and the newest older save first)
+	var dir := String(ProjectSettings.get_setting("application/config/custom_user_dir_name"))
+	check(dir.begins_with("MalevolentMeatMaster_v06") and GameState.SAVE_PATH == "user://meatmaster_%s_save.json" % dir.trim_prefix("MalevolentMeatMaster_"), "this build keeps its own save folder and file (%s)" % dir)
+	check(str(GameState.OLD_SAVES[0][0]) in ["v0.6.1", "v0.6.2"] and str(GameState.OLD_SAVES[0][1]) != dir, "the newest older build's save is the first one offered for import (%s)" % str(GameState.OLD_SAVES[0][0]))
 
 
 ## Bug: JSON turns the touched-affix indexes into floats, Array.find is type-strict,
@@ -163,8 +164,9 @@ func _import_v061() -> void:
 	w.store_string(FileAccess.get_file_as_string(TEST_SAVE))
 	w.close()
 	G.new_game()
-	check(str(G.older_save().get("label", "")) == "v0.6.1", "finds the v0.6.1 save first")
-	check(G.import_older() and G.cash == 61061 and int(G.stats["runs"]) == 5, "imports the v0.6.1 save")
+	var label := str(G.OLD_SAVES[0][0])
+	check(str(G.older_save().get("label", "")) == label, "finds the %s save first" % label)
+	check(G.import_older() and G.cash == 61061 and int(G.stats["runs"]) == 5, "imports the %s save" % label)
 	if backup != "":
 		var f := FileAccess.open(p, FileAccess.WRITE)
 		f.store_string(backup)

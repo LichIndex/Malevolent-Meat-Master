@@ -1,0 +1,101 @@
+extends Node
+## v0.6.3 checks (no display needed): the window size setting, its save, the
+## fullscreen hotkey, the scaling project settings and the Settings panel row.
+## tests/display_test.tscn checks the real window (needs a display).
+##   godot --headless --path . res://tests/v063_test.tscn
+
+var passed := 0
+var failed := 0
+
+
+func check(cond: bool, what: String) -> void:
+	if cond:
+		passed += 1
+		print("PASS ", what)
+	else:
+		failed += 1
+		print("FAIL ", what)
+
+
+func _ready() -> void:
+	var had := FileAccess.file_exists(Settings.PATH)
+	var backup := FileAccess.get_file_as_string(Settings.PATH) if had else ""
+	var was_full: bool = Settings.fullscreen
+	var was := Vector2i(Settings.window_w, Settings.window_h)
+	_project()
+	_sizes()
+	_hotkey()
+	_panel()
+	Settings.fullscreen = was_full
+	Settings.window_w = was.x
+	Settings.window_h = was.y
+	if had:
+		var f := FileAccess.open(Settings.PATH, FileAccess.WRITE)
+		f.store_string(backup)
+		f.close()
+	else:
+		DirAccess.remove_absolute(ProjectSettings.globalize_path(Settings.PATH))
+	print("%d passed, %d failed" % [passed, failed])
+	get_tree().quit(1 if failed > 0 else 0)
+
+
+func _project() -> void:
+	check(String(ProjectSettings.get_setting("application/config/custom_user_dir_name")) == "MalevolentMeatMaster_v063"
+		and GameState.SAVE_PATH == "user://meatmaster_v063_save.json", "v0.6.3 keeps its own save folder and file")
+	check(str(GameState.OLD_SAVES[0][0]) == "v0.6.2", "a v0.6.2 save is the first one offered for import")
+	check(int(ProjectSettings.get_setting("display/window/size/viewport_width")) == 1280
+		and int(ProjectSettings.get_setting("display/window/size/viewport_height")) == 720, "the game is still laid out at 1280 x 720")
+	check(String(ProjectSettings.get_setting("display/window/stretch/mode")) == "canvas_items"
+		and String(ProjectSettings.get_setting("display/window/stretch/aspect")) == "keep", "and scales to fill any window, keeping 16:9")
+	check(get_viewport().get_visible_rect().size == Vector2(1280, 720), "every screen still sees a 1280 x 720 canvas")
+
+
+func _sizes() -> void:
+	var S := Settings
+	var all: Array = S.SIZES
+	check(all[0] == S.BASE and all.has(S.BASE * 2) and all.has(S.BASE * 3), "sizes offered include 1280 x 720, 2x (2560 x 1440) and 3x")
+	for s in all:
+		if absf(float(s.x) / s.y - 16.0 / 9.0) > 0.001:
+			check(false, "every size is 16:9 (%s)" % str(s))
+	var fits: Array = S.window_sizes()
+	check(fits.size() >= 1 and fits[0] == S.BASE, "1280 x 720 is always offered (here: %s)" % str(fits))
+	S.set_window_size(Vector2i(1920, 1080))
+	check(S.window_w == 1920 and S.window_h == 1080, "the chosen size is kept")
+	var cf := ConfigFile.new()
+	check(cf.load(S.PATH) == OK and int(cf.get_value("video", "window_w", 0)) == 1920 and int(cf.get_value("video", "window_h", 0)) == 1080,
+		"and saved in settings.cfg")
+	check(S.window_size() == (Vector2i(1920, 1080) if fits.has(Vector2i(1920, 1080)) else fits[-1]),
+		"a size that doesn't fit this screen falls back to the biggest that does (%s)" % str(S.window_size()))
+	S.set_window_size(Vector2i.ZERO)
+	check(S.window_size() == fits[-1], "no choice yet = the biggest size that fits")
+
+
+func _hotkey() -> void:
+	var before: bool = Settings.fullscreen
+	for combo in [[KEY_F11, false], [KEY_ENTER, true]]:
+		var k := InputEventKey.new()
+		k.keycode = combo[0]
+		k.alt_pressed = combo[1]
+		k.pressed = true
+		Settings._input(k)
+		check(Settings.fullscreen != before, "%s switches fullscreen" % ("Alt+Enter" if combo[1] else "F11"))
+		Settings._input(k)
+		check(Settings.fullscreen == before, "and back")
+	var plain := InputEventKey.new()
+	plain.keycode = KEY_ENTER
+	plain.pressed = true
+	Settings._input(plain)
+	check(Settings.fullscreen == before, "Enter alone doesn't")
+
+
+func _panel() -> void:
+	var panel: SettingsPanel = load("res://scenes/ui/settings_panel.tscn").instantiate()
+	add_child(panel)
+	panel.open()
+	check(panel.size_option != null and panel.size_option.item_count == Settings.window_sizes().size(), "the Settings panel lists the window sizes that fit")
+	check(panel.size_option.get_item_text(0).begins_with("1280 x 720"), "starting with 1280 x 720")
+	Settings.set_value("fullscreen", true)
+	check(panel.size_option.disabled and panel.fullscreen_check.button_pressed, "fullscreen greys out the size (and the panel follows F11)")
+	Settings.set_value("fullscreen", false)
+	check(not panel.size_option.disabled and not panel.fullscreen_check.button_pressed, "windowed turns it back on")
+	panel.free()
