@@ -3,6 +3,8 @@ extends Node
 ## colour-only fallback, the fire setting, and importing a v0.4 save.
 ##   godot --headless --path . res://tests/v05_test.tscn
 
+const SaveHider := preload("res://tests/save_hider.gd")
+
 var passed := 0
 var failed := 0
 
@@ -73,6 +75,8 @@ func _ready() -> void:
 	var hidden06 := p06 + ".v05test"
 	if FileAccess.file_exists(p06):
 		DirAccess.rename_absolute(p06, hidden06)
+	# v0.6.2 looks for a v0.6.1 save before both
+	var hidden_newer := SaveHider.hide(["v0.6.1"])
 	DirAccess.make_dir_recursive_absolute(p04.get_base_dir())
 	G.new_game()
 	G.cash = 123456
@@ -100,6 +104,7 @@ func _ready() -> void:
 		f5.store_string(backup05)
 	if FileAccess.file_exists(hidden06):
 		DirAccess.rename_absolute(hidden06, p06)
+	SaveHider.restore(hidden_newer)
 	DirAccess.remove_absolute(ProjectSettings.globalize_path("user://v05_test_save.json"))
 	print("%d passed, %d failed" % [passed, failed])
 	get_tree().quit(1 if failed > 0 else 0)

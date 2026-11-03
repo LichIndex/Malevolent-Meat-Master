@@ -235,6 +235,10 @@ func _refresh_details() -> void:
 				return
 			_item_details(it)
 		"tank":
+			if int(_sel["mount"]) >= GameState.tanks.size():   # v0.6.2: that mount went away (loadout swap, re-forge)
+				_sel = {"kind": "slot", "slot": "line"}
+				_refresh_details()
+				return
 			_tank_details(int(_sel["mount"]))
 		"armor":
 			_armor_details()

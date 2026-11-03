@@ -61,7 +61,7 @@ func _add_fps_row() -> void:
 	fps_check = CheckButton.new()
 	fps_check.custom_minimum_size = Vector2(0, 44)
 	fps_check.text = "SHOW FPS"
-	fps_check.tooltip_text = "Frames per second and frame time in the top-right corner."
+	fps_check.tooltip_text = "Frames per second and frame time: top right in runs and menus, beside the tabs in the Smokehouse."
 	fps_check.button_pressed = Settings.show_fps
 	fps_check.toggled.connect(func(on: bool): Settings.set_value("show_fps", on))
 	var box := numbers_check.get_parent()

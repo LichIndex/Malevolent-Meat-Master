@@ -28,6 +28,7 @@ var _rig: GunRig
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
+	add_to_group("covers_fps")        # v0.6.2: the FPS readout sat on top of the effects column
 	theme = UITheme.get_theme()      # the scene's ui_theme.tres is an editor preview
 	if get_parent() == get_tree().root:
 		open()                       # run on its own (F6 in the editor)

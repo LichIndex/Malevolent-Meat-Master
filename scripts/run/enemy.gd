@@ -44,7 +44,10 @@ var _bar_w := 60.0
 var _t := 0.0
 
 
-func setup(id: String, growth: Dictionary, threat: float, speed_mult: float, is_elite: bool, art := "") -> void:
+## `r` (v0.6.2): the run's jitter generator, so speed jitter is part of the seed
+## (it used the global generator: unseeded in the Gauntlet, and Burning Man's
+## rolls shared it, which put Pit Boss builds' hordes out of step in the lab).
+func setup(id: String, growth: Dictionary, threat: float, speed_mult: float, is_elite: bool, art := "", r: RandomNumberGenerator = null) -> void:
 	type_id = id
 	data = EnemyDB.TYPES[id]
 	art_id = art if art != "" else String(data["art"])   # cosmetic variant; stats come from the type
@@ -54,12 +57,12 @@ func setup(id: String, growth: Dictionary, threat: float, speed_mult: float, is_
 		var mult := pow(float(growth[p]), threat) * Balance.curve_mult(threat) * (Balance.ELITE_POOL_MULT if elite else 1.0) * Balance.MUTANT_POOL_MULT
 		max_pools[p] = float(data[p]) * mult
 		pools[p] = max_pools[p]
-	speed = float(data["speed"]) * speed_mult * randf_range(0.9, 1.1) * (0.85 if elite else 1.0)
+	speed = float(data["speed"]) * speed_mult * (r.randf_range(0.9, 1.1) if r else randf_range(0.9, 1.1)) * (0.85 if elite else 1.0)
 	radius = float(data["radius"]) * (1.2 if elite else 1.0)
 	height = Art.height_above_origin(art_id) * (1.25 if elite else 1.0)
 	hit_offset = Vector2(0, -height * 0.5)
 	_bar_w = clampf(radius * 1.8, 48.0, 130.0)
-	_wobble_phase = randf() * TAU
+	_wobble_phase = (r.randf() if r else randf()) * TAU
 
 
 func _ready() -> void:

@@ -206,15 +206,19 @@ static func curve_mult(threat: float) -> float:
 	return m
 
 
-## Player-facing lines for the map panel, e.g. "THREAT 0-11: MUTANTS TOUGHEN 21% FASTER PER LEVEL".
-static func curve_notes() -> Array:
+## Player-facing lines for the map panel. With a destination's health growth (v0.6.2)
+## they give the combined rate, e.g. "THREAT 0-11: EXTRA x1.19 A LEVEL (HEALTH x1.39 IN ALL)";
+## the v0.6 lines ("MUTANTS TOUGHEN 19% FASTER") read as if 19% were the whole rate.
+static func curve_notes(health_growth := 0.0) -> Array:
 	var out := []
 	var prev := 0.0
 	for seg in CURVE:
 		var top := float(seg[0])
 		var f := float(seg[1])
 		var span := "THREAT %d-%d" % [int(prev), int(top)] if top < 90.0 else "PAST THREAT %d" % int(prev)
-		if f > 1.001:
+		if health_growth > 0.0 and absf(f - 1.0) > 0.001:
+			out.append("%s: EXTRA x%.2f A LEVEL (HEALTH x%.2f IN ALL)" % [span, f, f * health_growth])
+		elif f > 1.001:
 			out.append("%s: MUTANTS TOUGHEN %d%% FASTER PER LEVEL" % [span, int(round((f - 1.0) * 100.0))])
 		elif f < 0.999:
 			out.append("%s: MUTANTS TOUGHEN %d%% SLOWER PER LEVEL" % [span, int(round((1.0 - f) * 100.0))])
@@ -253,6 +257,9 @@ static func apply_rules(rules: Dictionary) -> void:
 			key = key.trim_prefix("Balance.")
 		var v = rules[k]
 		var cur = target.get(key)
+		if cur == null:              # v0.6.2: a misspelt or constant key used to be ignored silently
+			push_warning("apply_rules: %s has no static var %s; ignored" % [target.resource_path.get_file(), key])
+			continue
 		if cur is int and v is float:
 			v = int(v)
 		target.set(key, v)

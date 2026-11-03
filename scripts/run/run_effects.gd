@@ -50,26 +50,73 @@ func spread(from: Enemy, counts: Dictionary, share: float, targets: int, reach: 
 		bursts.append({"pos": e.position + e.hit_offset, "radius": 24.0, "t": 0.0, "color": Color(1, 0.6, 0.2)})
 
 
+const CHAIN_REACH := 120.0
+
+
 func chain(hits: Array, key: int, units: int, links: int) -> void:
+	if links <= 0 or hits.is_empty():
+		return
 	var prof: Dictionary = run.lo["tanks"][key]
 	var taken := {}                  # v0.6: a set, not an array, so big crowds stay fast
 	for e in hits:
 		taken[e] = true
+	# v0.6.2: bucket the live mutants into reach-sized cells once per call, so each
+	# hit only scans its 3x3 neighbourhood (it scanned every mutant for every hit:
+	# about 8 ms a firing frame with 160 hits in a 240-mutant crowd).
+	var grid := chain_grid(taken)
+	if grid.is_empty():
+		return
 	for e in hits:
-		for n in _nearest(e.position, links, 120.0, taken):
+		var pool := chain_pool(grid, e.position)
+		if pool.is_empty():
+			continue
+		for n in _nearest(e.position, links, CHAIN_REACH, taken, pool):
 			n.add_stacks(key, prof["dmg"], units, n.local_clock(run.clock) + prof["burn"])
 			taken[n] = true
 			bursts.append({"pos": n.position + n.hit_offset, "radius": 14.0, "t": 0.0, "color": prof["color"], "from": e.position + e.hit_offset})
 
 
-## The `count` closest live mutants within `reach`, skipping the ones in `exclude` (a set).
-func _nearest(pos: Vector2, count: int, reach: float, exclude: Dictionary) -> Array:
-	var best := []                   # [distance², enemy], closest first, at most `count`
-	var r2 := reach * reach
+## Live mutants not in `exclude`, bucketed into CHAIN_REACH-sized cells.
+func chain_grid(exclude: Dictionary) -> Dictionary:
+	var grid := {}
 	for e in run.enemies:
 		if e.dead or exclude.has(e):
 			continue
-		var d := e.position.distance_squared_to(pos)
+		var c := _cell(e.position)
+		if grid.has(c):
+			grid[c].append(e)
+		else:
+			grid[c] = [e]
+	return grid
+
+
+## Every mutant in the 3x3 cells around `pos`: all that can be within CHAIN_REACH.
+func chain_pool(grid: Dictionary, pos: Vector2) -> Array:
+	var c0 := _cell(pos)
+	var pool := []
+	for dx in [-1, 0, 1]:
+		for dy in [-1, 0, 1]:
+			var cell = grid.get(c0 + Vector2i(dx, dy))
+			if cell != null:
+				pool.append_array(cell)
+	return pool
+
+
+func _cell(p: Vector2) -> Vector2i:
+	return Vector2i(floori(p.x / CHAIN_REACH), floori(p.y / CHAIN_REACH))
+
+
+## The `count` closest live mutants within `reach`, skipping the ones in `exclude` (a set).
+## `among` limits the search to a candidate list (default: every mutant in the run).
+func _nearest(pos: Vector2, count: int, reach: float, exclude: Dictionary, among = null) -> Array:
+	if count <= 0:                   # v0.6.2: best[-1] on an empty list used to error
+		return []
+	var best := []                   # [distance², enemy], closest first, at most `count`
+	var r2 := reach * reach
+	for e in (run.enemies if among == null else among):
+		if e.dead or exclude.has(e):
+			continue
+		var d: float = e.position.distance_squared_to(pos)
 		if d > r2:
 			continue
 		if best.size() == count and d >= float(best[-1][0]):

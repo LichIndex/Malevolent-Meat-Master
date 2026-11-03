@@ -234,7 +234,19 @@ func _ready() -> void:
 	var f := FileAccess.open(G.save_path, FileAccess.WRITE)
 	f.store_string("{not json")
 	f.close()
-	check(not G.load_game(), "corrupt save is rejected")
+	# v0.6.2: the previous save (.bak) is loaded instead, and the bad file is set aside
+	check(G.load_game() and G.load_problem != "", "corrupt save falls back to the previous save")
+	var real := ProjectSettings.globalize_path(G.save_path)
+	for fn in DirAccess.get_files_at(real.get_base_dir()):
+		if fn.begins_with(real.get_file() + "."):
+			DirAccess.remove_absolute(real.get_base_dir().path_join(fn))
+	f = FileAccess.open(G.save_path, FileAccess.WRITE)
+	f.store_string("{not json")
+	f.close()
+	check(not G.load_game(), "corrupt save with no backup is rejected")
+	for fn in DirAccess.get_files_at(real.get_base_dir()):
+		if fn.begins_with(real.get_file() + "."):
+			DirAccess.remove_absolute(real.get_base_dir().path_join(fn))
 
 	print("\n%d passed, %d failed" % [passes, fails])
 	get_tree().quit(1 if fails > 0 else 0)

@@ -13,7 +13,7 @@ var screen_shake := true
 var damage_numbers := true
 ## Fire effects: 0 = CLASSIC (the old particle flame), 1 = LIVE LOW, 2 = LIVE HIGH (v0.5 live fire).
 var fire_quality := 2
-## v0.6: a small frames-per-second readout in the top-right corner, on every screen.
+## v0.6: a small frames-per-second readout on every screen (top right; beside the tabs in the hub).
 var show_fps := true
 
 var _fps_layer: CanvasLayer
@@ -103,6 +103,12 @@ func _update_fps() -> void:
 	var in_hub := cs != null and cs.scene_file_path == "res://scenes/hub.tscn"
 	_fps_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT if in_hub else HORIZONTAL_ALIGNMENT_RIGHT
 	_fps_label.position = Vector2(318, 66) if in_hub else Vector2(1080, 150)
+	var covered := false                 # v0.6.2: full-screen sheets (group "covers_fps") hide it
+	for n in get_tree().get_nodes_in_group("covers_fps"):
+		if n is CanvasItem and n.is_visible_in_tree():
+			covered = true
+			break
+	_fps_label.visible = not covered
 	var fps := Engine.get_frames_per_second()
 	var col := Color("9be564") if fps >= 55.0 else (Color("f6c453") if fps >= 30.0 else Color("ff6b5a"))
 	_fps_label.add_theme_color_override("font_color", col)

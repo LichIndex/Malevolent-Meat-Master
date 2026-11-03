@@ -8,7 +8,7 @@ signal changed                       # structural change: rebuild UI
 signal ticked                        # idle tick: refresh numbers/timers
 signal notify(text: String, color: Color)
 
-const SAVE_PATH := "user://meatmaster_v061_save.json"
+const SAVE_PATH := "user://meatmaster_v062_save.json"
 const SAVE_VERSION := 3            # 3 = v0.4 (loadouts, lanes, Library); 2 = v0.3, still loads
 
 var save_path: String = SAVE_PATH
@@ -71,6 +71,7 @@ var loadouts: Array = []             # [{name, note, parts {slot: uid}, armor, t
 var target_pick := {}                # dest -> {"slot": slot, "day": day}: a paid targeted-loot pick
 var board: Array = []                # local Gauntlet board: [{week, threat, time, fuel, code, date}]
 var gauntlet_armed := false          # the next run is this week's Gauntlet
+var _dest_before_gauntlet := ""      # v0.6.2: where you were headed before arming it
 
 # ---- progress
 var stats := {}
@@ -80,6 +81,10 @@ var in_run := false
 var last_run: Dictionary = {}
 
 var rng := RandomNumberGenerator.new()
+## v0.6.2: what went wrong reading the save at start-up ("" when it loaded fine).
+var load_problem := ""
+## v0.6.2: the save was written mid-run (the game closed during a fight).
+var run_cut_off := false
 var _tick_timer := 0.0
 var _save_timer := 0.0
 
@@ -185,6 +190,7 @@ func _reset_state() -> void:
 	target_pick = {}
 	board = []
 	gauntlet_armed = false
+	_dest_before_gauntlet = ""
 	# a starter pinch of ingredients so the kitchen is usable on day one
 	ingredients = {"rad_pepper": 3, "bone_marrow": 3, "glow_honey": 3, "rust_salt": 2}
 	sauces = [{"recipe": "basic_rub", "taste": [2.0, 0.0, 2.0], "portions": Balance.BATCH_PORTIONS, "value_mult": 1.0}]
@@ -208,26 +214,75 @@ func save_game() -> void:
 		"mutagen": mutagen, "lane_blueprints": lane_blueprints, "library": library, "loadouts": loadouts,
 		"target_pick": target_pick, "board": board,
 	}
-	var f := FileAccess.open(save_path, FileAccess.WRITE)
-	if f:
-		f.store_string(JSON.stringify(data))
+	# v0.6.2: write a temp file, then swap it in, keeping the previous save as .bak.
+	# A crash or power cut mid-write used to leave a cut-off save that the next
+	# start-up replaced with a new game.
+	var tmp := save_path + ".tmp"
+	var f := FileAccess.open(tmp, FileAccess.WRITE)
+	if f == null:
+		return
+	f.store_string(JSON.stringify(data))
+	f.close()
+	var real := ProjectSettings.globalize_path(save_path)
+	if FileAccess.file_exists(save_path):
+		DirAccess.rename_absolute(real, real + ".bak")
+	if DirAccess.rename_absolute(real + ".tmp", real) != OK:
+		DirAccess.copy_absolute(real + ".tmp", real)
 
 
 func load_game() -> bool:
-	if not FileAccess.file_exists(save_path):
+	load_problem = ""
+	if _load_file(save_path):
+		if run_cut_off:
+			save_game()              # write the abandoned run's penalty down once
+		return true
+	var bak := save_path + ".bak"
+	if not FileAccess.file_exists(save_path) and not FileAccess.file_exists(bak):
+		return false                 # first launch: nothing to read
+	# v0.6.2: an unreadable save (cut off, hand-edited, from a newer build) is set
+	# aside instead of being overwritten by a new game, and the backup is tried.
+	var kept := _set_aside(save_path)
+	if _load_file(bak):
+		load_problem = "THE SAVE COULDN'T BE READ, SO THE ONE BEFORE IT WAS LOADED"
+		if kept != "":
+			load_problem += " (THE UNREADABLE FILE IS KEPT AS %s)" % kept.get_file().to_upper()
+		save_game()
+		return true
+	_set_aside(bak)
+	load_problem = "THE SAVE COULDN'T BE READ, SO A NEW GAME STARTED"
+	if kept != "":
+		load_problem += " (THE OLD FILE IS KEPT AS %s)" % kept.get_file().to_upper()
+	return false
+
+
+func _load_file(path: String) -> bool:
+	if not FileAccess.file_exists(path):
 		return false
-	var f := FileAccess.open(save_path, FileAccess.READ)
+	var f := FileAccess.open(path, FileAccess.READ)
 	if f == null:
 		return false
-	var d = JSON.parse_string(f.get_as_text())
+	var j := JSON.new()                 # (JSON.parse_string would print an engine error for a cut-off file)
+	if j.parse(f.get_as_text()) != OK:
+		return false
+	var d = j.data
 	if typeof(d) != TYPE_DICTIONARY or int(d.get("version", 0)) < 2 or int(d.get("version", 0)) > SAVE_VERSION:
 		return false
 	return _load_data(d)
 
 
+## Rename an unreadable save so nothing overwrites it; returns the new path ("" if none).
+func _set_aside(path: String) -> String:
+	if not FileAccess.file_exists(path):
+		return ""
+	var real := ProjectSettings.globalize_path(path)
+	var to := "%s.unreadable_%d" % [real, int(Time.get_unix_time_from_system())]
+	return to if DirAccess.rename_absolute(real, to) == OK else ""
+
+
 ## Saves from earlier versions, newest first: label, user folder, file, save version.
 ## Each version keeps its own user folder, so playing one never touches another.
 const OLD_SAVES := [
+	["v0.6.1", "MalevolentMeatMaster_v061", "meatmaster_v061_save.json", 3],
 	["v0.6", "MalevolentMeatMaster_v06", "meatmaster_v06_save.json", 3],
 	["v0.5", "MalevolentMeatMaster_v05", "meatmaster_v05_save.json", 3],
 	["v0.4", "MalevolentMeatMaster_v04", "meatmaster_v04_save.json", 3],
@@ -263,7 +318,11 @@ func import_older() -> bool:
 
 ## Where a v0.3 save would be (its own user folder, next to this version's).
 func v03_save_path() -> String:
-	return _old_save_path(OLD_SAVES[1])
+	# v0.6.2 fix: was OLD_SAVES[1], which stopped being v0.3 once newer builds joined the list
+	for e in OLD_SAVES:
+		if str(e[0]) == "v0.3":
+			return _old_save_path(e)
+	return ""
 
 
 func has_v03_save() -> bool:
@@ -382,6 +441,10 @@ func _load_data(d: Dictionary) -> bool:
 		best_threat_at[k] = int(d["best_threat_at"][k])
 	last_tick = float(d.get("last_tick", now()))
 	in_run = false                   # a run in progress when the game closed counts as abandoned
+	run_cut_off = bool(d.get("in_run", false))
+	if run_cut_off:                  # v0.6.2: it said so but skipped the penalty (a free escape from a bad run)
+		stats["deaths"] = int(stats["deaths"]) + 1
+		_overcook_smoker()
 	mutagen = int(d.get("mutagen", 0))
 	lane_blueprints = _valid_list(d.get("lane_blueprints", []), ItemDB.ARCHETYPES, _starter_lanes())
 	for l in _starter_lanes():
@@ -410,6 +473,8 @@ func _load_data(d: Dictionary) -> bool:
 	for b in d.get("board", []):
 		if b is Dictionary:
 			board.append(b)
+	if not dest_unlocked(destination):   # v0.6.2: an armed Gauntlet isn't saved; don't wake up somewhere locked
+		destination = "outskirts"
 	_repair_loadout()
 	return true
 
@@ -477,9 +542,22 @@ func _sanitize_item(raw) -> Dictionary:
 			lane = random_lane(p["slot"])
 		it["lane"] = lane
 		it["tier"] = clampi(int(raw.get("tier", p.get("tier", 1))), 1, 4)
-	for k in ["rerolls", "touched", "locked"]:
-		if raw.has(k):
-			it[k] = raw[k]
+	# v0.6.2 fix: JSON turns ints into floats, and Array.find/has are type-strict, so a
+	# loaded part's touched affixes (ints) were never found and every save/load pushed
+	# each rerolled affix one rung up the cost ladder. Restore the types here.
+	if raw.get("rerolls") is Dictionary:
+		var rr := {}
+		for key in raw["rerolls"]:
+			rr[str(key)] = int(raw["rerolls"][key])
+		it["rerolls"] = rr
+	if raw.get("touched") is Array:
+		var tt := []
+		for i in raw["touched"]:
+			if not tt.has(int(i)):
+				tt.append(int(i))
+		it["touched"] = tt
+	if raw.has("locked"):
+		it["locked"] = raw["locked"]
 	return it
 
 
@@ -755,6 +833,9 @@ func infested_quality(threat: float) -> float:
 
 ## v0.6: the best quality salvage can roll at a threat. Malevolent drops only
 ## come from Infested runs; before that salvage tops out at PRE_INFESTED_MAX_QUALITY.
+## The gate is the run's decimal threat ("past threat 21", as the map says), and
+## elite salvage rolls at threat + 2, so elites' Malevolent drops start past 19
+## (v0.6.2 review: kept on purpose, the v0.6 farm timing is tuned with it).
 func salvage_max_quality(threat: float) -> int:
 	return 4 if threat > EndgameDB.INFESTED_FROM else Balance.PRE_INFESTED_MAX_QUALITY
 
@@ -942,10 +1023,15 @@ func upgrade_quality(uid: int) -> bool:
 	it["quality"] = int(it["quality"]) + 1
 	var want: int = ItemDB.QUALITIES[it["quality"]]["affixes"][0]
 	while it["affixes"].size() < want:
-		var extra := roll_affixes(4)
+		# v0.6.2 fix: was roll_affixes(4)[0], a Malevolent-strength roll at any quality
+		# that could also repeat an affix the part already had
+		var have := []
+		for a in it["affixes"]:
+			have.append(a["id"])
+		var extra := _roll_one_affix(int(it["quality"]), have)
 		if extra.is_empty():
 			break
-		it["affixes"].append(extra[0])
+		it["affixes"].append(extra)
 	if it["behavior"] == "":
 		it["behavior"] = roll_behavior(it["quality"])
 	_commit()
@@ -1306,7 +1392,8 @@ func random_keystone(threat_level: int) -> Dictionary:
 	var id := _weighted_pick(w)
 	if id == "":
 		return {}
-	var it := roll_part("key_" + id, threat_level * Balance.SALVAGE_QUALITY_PER_THREAT + 2.0)
+	# v0.6.2 fix: keystones (from threat 15) obey the Malevolent cap like other salvage
+	var it := roll_part("key_" + id, threat_level * Balance.SALVAGE_QUALITY_PER_THREAT + 2.0, salvage_max_quality(threat_level))
 	it["found"] = true
 	return it
 
@@ -1591,10 +1678,26 @@ func can_run_gauntlet() -> bool:
 
 
 func arm_gauntlet(on: bool) -> void:
+	var was := gauntlet_armed
 	gauntlet_armed = on and can_run_gauntlet()
 	if gauntlet_armed:
+		if not was:
+			_dest_before_gauntlet = destination
 		destination = gauntlet_week()["dest"]
+	elif was:
+		_leave_gauntlet()
 	_commit()
+
+
+## v0.6.2 fix: disarming (or finishing) the Gauntlet left you headed for its
+## destination even when you hadn't unlocked it; go back to where you were.
+func _leave_gauntlet() -> void:
+	var back := _dest_before_gauntlet
+	_dest_before_gauntlet = ""
+	if back != "" and WorldDB.DESTINATIONS.has(back) and dest_unlocked(back):
+		destination = back
+	elif not dest_unlocked(destination):
+		destination = "outskirts"
 
 
 ## Board rows for a week (and optionally one fuel), best first: deepest threat, then longest survival.
@@ -2357,8 +2460,10 @@ func bank_run(result: Dictionary) -> void:
 			still_blueprints.append(bp)
 		var frac := clampf(float(result.get("cook_frac", 0.0)), 0.0, 1.0)
 		var leftover := []
+		var cooked_n := 0
 		for l in smoker:
 			var done := int(floor(int(l["qty"]) * frac + 0.0001))
+			cooked_n += done
 			if done > 0:
 				var c: Dictionary = l.duplicate(true)
 				c["qty"] = done
@@ -2369,28 +2474,37 @@ func bank_run(result: Dictionary) -> void:
 				leftover.append(rest)
 		smoker.clear()
 		sauced_meat.append_array(leftover)
+		result["smoker_cooked"] = cooked_n      # v0.6.2: what was really cooked (rounded per batch), for the result screen
 	else:
 		stats["deaths"] = int(stats["deaths"]) + 1
 		lost_share = minf(Balance.MAT_DEATH_LOSS_MAX, Balance.MAT_DEATH_LOSS_BASE + Balance.MAT_DEATH_LOSS_PER_THREAT * threat)
-		for l in smoker:
-			var c: Dictionary = l.duplicate(true)
-			c["over"] = true
-			cooked_meat.append(c)
-		smoker.clear()
+		_overcook_smoker()
 	for m in mat_gain:
 		add_mat(m, floor(float(mat_gain[m]) * (1.0 - lost_share)), false)
+	var ing_n := 0
 	for ing in ing_gain:
 		var n := int(floor(int(ing_gain[ing]) * (1.0 - lost_share)))
 		if n > 0:
 			add_ingredient(ing, n, false)
+			ing_n += n
+	result["ingredients_banked"] = ing_n         # v0.6.2: the screen rounded the total, the bank each kind
 	if not extracted:
 		mutagen += int(floor(int(result.get("mutagen", 0)) * (1.0 - lost_share)))
 	if bool(result.get("gauntlet", false)):
 		_submit_gauntlet(result)
 		gauntlet_armed = false
+		_leave_gauntlet()
 	result["lost_share"] = lost_share
 	last_run = result
 	_commit()
+
+
+func _overcook_smoker() -> void:
+	for l in smoker:
+		var c: Dictionary = l.duplicate(true)
+		c["over"] = true
+		cooked_meat.append(c)
+	smoker.clear()
 
 
 # ======================================================================= sales + reputation

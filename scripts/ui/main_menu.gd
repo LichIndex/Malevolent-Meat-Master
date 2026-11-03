@@ -46,8 +46,9 @@ func _ready() -> void:
 	var older := GameState.older_save()
 	var label := str(older.get("label", "v0.4"))
 	_import_button.text = "IMPORT %s SAVE" % label
-	_import_button.tooltip_text = ("Bring your v0.4 game over as it is. The v0.4 save is not changed." if label == "v0.4"
-			else "Bring your v0.3 game over. Old parts become the nearest lane part, keeping quality and affixes. The v0.3 save is not changed.")
+	# v0.6.2 fix: every build since v0.4 shares the v0.4 save format, so only a v0.3 save gets the conversion text
+	_import_button.tooltip_text = ("Bring your v0.3 game over. Old parts become the nearest lane part, keeping quality and affixes. The v0.3 save is not changed." if int(older.get("version", 3)) < 3
+			else "Bring your %s game over as it is. The %s save is not changed." % [label, label])
 	_import_button.custom_minimum_size = new_game_button.custom_minimum_size
 	_import_button.focus_mode = new_game_button.focus_mode
 	new_game_button.get_parent().add_child(_import_button)
@@ -57,6 +58,14 @@ func _ready() -> void:
 	settings_layer.visible = false
 	UITheme.wire_buttons(self)
 	_refresh()
+	if GameState.load_problem != "":      # v0.6.2: say so when the save on disk couldn't be read
+		save_summary.visible = true
+		save_summary.text = GameState.load_problem
+		save_summary.add_theme_color_override("font_color", UITheme.BAD)
+	elif GameState.run_cut_off:
+		GameState.run_cut_off = false
+		save_summary.visible = true
+		save_summary.text = "THE GAME CLOSED MID-RUN, SO THAT RUN COUNTS AS ABANDONED  ·  " + save_summary.text
 	continue_button.grab_focus()
 
 

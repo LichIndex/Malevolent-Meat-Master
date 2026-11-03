@@ -5,6 +5,8 @@ extends Node
 ## the lab's rules hook, and importing a v0.5 save.
 ##   godot --headless --path . res://tests/v06_test.tscn
 
+const SaveHider := preload("res://tests/save_hider.gd")
+
 var passed := 0
 var failed := 0
 
@@ -161,7 +163,7 @@ func _rules_hook() -> void:
 func _rust_flats_v061() -> void:
 	var G := GameState
 	check(absf(G.growth("rust_flats", "health") - 1.12) < 1e-6 and absf(G.growth("rust_flats", "armor") - 1.28) < 1e-6, "v0.6.1: Rust Flats health x1.12, armor x1.28")
-	check(String(ProjectSettings.get_setting("application/config/custom_user_dir_name")) == "MalevolentMeatMaster_v061" and GameState.SAVE_PATH.contains("v061"), "v0.6.1 keeps its own save folder and file")
+	check(String(ProjectSettings.get_setting("application/config/custom_user_dir_name")) == "MalevolentMeatMaster_v062" and GameState.SAVE_PATH.contains("v062"), "v0.6.2 keeps its own save folder and file")
 
 
 func _p06() -> String:
@@ -171,6 +173,7 @@ func _p06() -> String:
 ## v0.6.1: the v0.6 save is the first one offered for import.
 func _import_v06() -> void:
 	var G := GameState
+	var hidden_newer := SaveHider.hide(["v0.6.1"])     # v0.6.2 offers a v0.6.1 save first
 	var p06 := _p06()
 	var backup := ""
 	if FileAccess.file_exists(p06):
@@ -190,11 +193,13 @@ func _import_v06() -> void:
 		f.store_string(backup)
 	else:
 		DirAccess.remove_absolute(p06)
+	SaveHider.restore(hidden_newer)
 
 
 func _import_v05() -> void:
 	var G := GameState
 	# v0.6.1: a real v0.6 save would be offered first; set it aside for this check
+	var hidden_newer := SaveHider.hide(["v0.6.1"])
 	var p06 := _p06()
 	var hidden06 := p06 + ".v061test"
 	if FileAccess.file_exists(p06):
@@ -222,3 +227,4 @@ func _import_v05() -> void:
 		DirAccess.remove_absolute(p05)
 	if FileAccess.file_exists(hidden06):
 		DirAccess.rename_absolute(hidden06, p06)
+	SaveHider.restore(hidden_newer)

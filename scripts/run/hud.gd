@@ -434,7 +434,7 @@ func show_result(r: Dictionary) -> void:
 	for k in r["ingredients"]:
 		ni += int(r["ingredients"][k])
 	if ni > 0:
-		lines.append(dim % "INGREDIENTS" + "%d" % int(floor(ni * (1.0 - share))))
+		lines.append(dim % "INGREDIENTS" + "%d" % int(r.get("ingredients_banked", floor(ni * (1.0 - share)))))
 	var names: Array = r.get("salvage_names", [])
 	if names.size() > 0:
 		lines.append(dim % "SALVAGE" + ", ".join(PackedStringArray(names)) + ("" if extracted else "  [color=%s](LOST)[/color]" % bad))
@@ -468,7 +468,7 @@ func show_result(r: Dictionary) -> void:
 	var st := int(r.get("smoker_total", 0))
 	if st > 0:
 		if extracted:
-			var done := int(floor(st * float(r.get("cook_frac", 0.0)) + 0.0001))
+			var done := int(r.get("smoker_cooked", floor(st * float(r.get("cook_frac", 0.0)) + 0.0001)))
 			lines.append(dim % "SMOKER" + "%d of %d cuts cooked, now selling from the truck" % [done, st])
 		else:
 			lines.append(dim % "SMOKER" + "[color=%s]%d cuts overcooked (worth %d%%)[/color]" % [bad, st, int(Balance.OVERCOOKED_MULT * 100)])

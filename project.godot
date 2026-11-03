@@ -10,11 +10,11 @@ config_version=5
 
 [application]
 
-config/name="Malevolent Meat Master v0.6.1"
-config/description="v0.6.1: v0.6 with Rust Flats health growth x1.12 (was x1.13). v0.6: the balance pass. A difficulty curve and tier gates for a ~6-hour climb to T4 gear and threat 22, Infested (and Malevolent drops) from threat 22, fifteen distinct endgame builds tuned toward parity, fairer maps, an FPS counter. Everything from v0.5 (live fire, lanes, keystones, loadouts, the Gauntlet)."
+config/name="Malevolent Meat Master v0.6.2"
+config/description="v0.6.2: the bug-fix pass on v0.6.1. v0.6.1: v0.6 with Rust Flats health growth x1.12 (was x1.13). v0.6: the balance pass. A difficulty curve and tier gates for a ~6-hour climb to T4 gear and threat 22, Infested (and Malevolent drops) from threat 22, fifteen distinct endgame builds tuned toward parity, fairer maps, an FPS counter. Everything from v0.5 (live fire, lanes, keystones, loadouts, the Gauntlet)."
 run/main_scene="res://scenes/main_menu.tscn"
 config/use_custom_user_dir=true
-config/custom_user_dir_name="MalevolentMeatMaster_v061"
+config/custom_user_dir_name="MalevolentMeatMaster_v062"
 config/features=PackedStringArray("4.7", "GL Compatibility")
 config/icon="res://icon.png"
 

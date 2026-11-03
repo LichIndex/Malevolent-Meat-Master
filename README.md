@@ -1,8 +1,42 @@
-# Malevolent Meat Master: v0.6.1 (the balance pass, Rust Flats patch)
+# Malevolent Meat Master: v0.6.2 (the balance pass, bug fixes)
 
-The sixth build of the pig-with-a-flamethrower extraction game. It is v0.5 (live fire) with a full balance pass and an FPS counter; v0.6.1 is v0.6 with one map change. **BALANCE_REPORT.md** has every number behind it; **BALANCE_LAB.md** the method.
+The sixth build of the pig-with-a-flamethrower extraction game. It is v0.5 (live fire) with a full balance pass and an FPS counter; v0.6.1 is v0.6 with one map change, and v0.6.2 is v0.6.1 after a bug pass. **BALANCE_REPORT.md** has every number behind it; **BALANCE_LAB.md** the method.
 
-## What's new in v0.6.1
+## What's new in v0.6.2 (bug fixes)
+
+v0.6.2 has its own save folder and imports a v0.6.1 save from the main menu (shown while it has no progress), so `v0.6.1_rust_flats` and its save are untouched. The balance is v0.6.1's: no tuning numbers changed.
+
+**Saves**
+- **Reroll prices no longer climb after a restart.** Every save and load pushed each rerolled affix to the top rung of the reroll ladder (Shards), because the save file stored the "already rerolled" marks as decimals. Saves with the bad marks are repaired when they load.
+- **A damaged save is no longer replaced by a new game.** Saves are written to a temporary file and swapped in, and the previous save is kept as `.bak`. If the save can't be read, it is renamed `.unreadable_<time>`, the backup loads instead, and the main menu says so.
+- **Closing the game mid-run now counts as abandoning the run**, as the pause menu says: a death, and the smoker batch overcooks. The main menu tells you. Before, it skipped the penalty.
+- **The v0.3 import looked in the wrong folder** (a newer build's save folder). Only the tests used it, but the v0.4 test wrote a fake save there and then put it back.
+
+**Workbench and Loadout**
+- **Quality upgrades add a proper affix.** Each upgrade added an affix rolled at Malevolent strength whatever the new quality, and sometimes a second copy of one the part already had. Now it is rolled at the new quality and never repeats.
+- **The Loadout tab no longer errors** when the selected tank mount goes away (switching to a one-mount loadout or re-forging the chassis). It falls back to the line slot.
+
+**Runs and the Gauntlet**
+- **Abandoning during the "EXTRACTED!" exit no longer counts as a death.** The truck already has you, so the haul is banked.
+- **Gauntlet runs start cleanly.** Each start threw 4 script errors, and the Gauntlet banners never showed.
+- **The Gauntlet is the same for everyone.** It always uses this week's destination with the heat dial at 0. Before, it used your own dial, and a week rolling over between arming and starting mixed two weeks.
+- **Disarming the Gauntlet takes you back to where you were headed.** Before, it left you heading for the Gauntlet's destination even if you hadn't unlocked it. A save headed somewhere locked now loads headed for the Outskirts.
+- **The result screen shows what was really banked.** Ingredients and smoker counts were rounded differently from the bank (a death could show 1 ingredient and bank 0).
+- **Keystones before Infested can no longer be Malevolent.** From threat 15 they are capped at Mutated, like all other salvage before Infested.
+- **Chain lightning is faster in big crowds.** The search for chain targets uses a grid now. It used to cost about 8 ms a firing frame with 240 mutants.
+- **Mutant speed jitter and Burning Man's rolls come from the run's seed.** This makes the Gauntlet the same for everyone and keeps the lab's comparisons in step.
+
+**Screens**
+- **"FIGHT: SMOKEHOUSE OUTSKIRTS" no longer runs into the cat panel** (a bug since v0.5). The button is a little wider, and long names shrink to fit.
+- **Big amounts in the Smokehouse's top bar are shortened**, for example 210177 to 210K and ◆98,765 to ◆98.7K. The exact amounts are in the tooltips. Late-game amounts pushed the row under the FIGHT button.
+- **The FPS readout hides under the Flamethrower Status sheet**, where it used to sit on top of the effects column. Its tooltip now says where it is.
+- **The map's difficulty-curve line gives the combined rate,** for example "THREAT 0-11: EXTRA x1.19 A LEVEL (HEALTH x1.39 IN ALL)". The v0.6 wording ("toughen 19% faster") read as if 19% were the whole rate.
+
+**Reviewed and kept: elite loot.** Elites drop loot as if the threat were 2 levels higher, so their drops turn Infested (T4 only, can be Malevolent) past threat 19, while other salvage does past threat 21. The map now says so. The v0.6 farm timing was tuned with this. In a typical farm run (ending around threat 22–23), a strict "level 22" gate would cut Malevolent drops to about 40% of v0.6.1's and push the 2-hour farm well out. Changing it would be a retune, not a bug fix.
+
+**Checked and clean:** every Workbench price shown matches the price charged; loadouts, build codes, scrap locks, settings and the menus; imports of v0.6, v0.5 and v0.4 saves; the Pressure Cooker and blueprint order; and no node build-up in long runs. Godot's "ObjectDB instances leaked" lines when quitting a headless test were there in v0.5 too and are harmless.
+
+## What came in v0.6.1
 
 - **Rust Flats health grows ×1.12 a level** (v0.6: ×1.13; armor stays ×1.28). Its home build, Foundry Furnace, was the weakest endgame build at ×0.93 of the median and is now ×0.98. Steeple Marksman, the other Rust Flats build, edges up from ×1.15 to ×1.16, so the strongest ÷ weakest spread is ×1.26 (v0.6: ×1.24). All 15 builds stay within ±16% of the median, and 12 within ±10%.
 - **The Rust Flats climb didn't measurably change:** Thermite careers reached threat 22 in 5.7 h on average at ×1.12 and 5.6 h at ×1.13 (three seeds each, same bot). Most of v0.6's Rust Flats lag came from the career bot, which kept set pieces it couldn't re-forge (fixed for the lab, see BALANCE_LAB.md section 8).
@@ -89,12 +123,12 @@ Art: the HD post-apocalyptic art pack, fitted to the game by `tools/art_pipeline
 ## Opening it
 
 1. Install **Godot 4.7.2**, the current stable release (standard build). The project is saved in Godot 4.7 format and is tested on 4.7.2. Older 4.x editors will warn that it was made with a newer version.
-2. In the Project Manager choose **Import** and select `project.godot` **in this folder** (`v0.6.1_rust_flats`).
-3. The first open imports the art. Press **F5** to play. To keep your v0.6 progress, press **IMPORT v0.6 SAVE** on the main menu before starting (with no v0.6 save it offers v0.5, then v0.4, then v0.3).
+2. In the Project Manager choose **Import** and select `project.godot` **in this folder** (`v0.6.2_bugfix`).
+3. The first open imports the art. Press **F5** to play. To keep your v0.6.1 progress, press **IMPORT v0.6.1 SAVE** on the main menu before starting (with no v0.6.1 save it offers v0.6, then v0.5, v0.4 and v0.3).
 
-**It is completely separate from v0.1 to v0.6.** This build has its own project name (*Malevolent Meat Master v0.6.1*), its own save folder (`MalevolentMeatMaster_v061`) and its own save file (`meatmaster_v061_save.json`). Your older games and saves are never touched (importing only reads them). Godot also skips any sub-folder that holds its own `project.godot`, so keeping this folder inside the v0.1 folder doesn't affect v0.1.
+**It is completely separate from v0.1 to v0.6.1.** This build has its own project name (*Malevolent Meat Master v0.6.2*), its own save folder (`MalevolentMeatMaster_v062`) and its own save file (`meatmaster_v062_save.json`, with `.bak` the save before it). Your older games and saves are never touched (importing only reads them). Godot also skips any sub-folder that holds its own `project.godot`, so keeping this folder inside the v0.1 folder doesn't affect v0.1.
 
-On Windows the save is in `%APPDATA%\MalevolentMeatMaster_v061\`. **NEW GAME** on the main menu clears it (after asking).
+On Windows the save is in `%APPDATA%\MalevolentMeatMaster_v062\`. **NEW GAME** on the main menu clears it (after asking).
 
 ## Controls
 
@@ -201,7 +235,7 @@ The spec marks some numbers as *proposed*, and a few details only came up while 
 | **Scrapping** | Salvage gives parts, not money: scrapping a part returns half its crafting materials (times quality) plus 1 + 2 per tier Scrap Metal, and can overfill storage like run loot. It also teaches the part's lane, records its affixes in the Library, and gives Mutagen for Mutated (1) and Malevolent (5) parts. |
 | **Difficulty curve (v0.6)** | On top of each map's growth, every mutant pool toughens ×1.19 a level up to threat 11 and ×1.10 a level after it (`CURVE`). Spawns reach full speed around threat 12. |
 | **Tiers** | Crafting follows your best threat and salvage the run's threat: T2 from threat 6, T3 from 12, T4 from 16 (v0.6; was 3 / 6 / 9). Once T3 is open, salvage only drops the top two tiers; Infested runs drop T4 only. |
-| **Malevolent drops (v0.6)** | Salvage and set pieces top out at Mutated before the Infested levels (22+), and roll 2 quality levels higher per Infested level there (`INFESTED_QUALITY_PER_LEVEL`). Crafting and quality upgrades can still make Malevolent parts; the last step, Mutated → Malevolent, costs ×0.4 (`MAL_UPGRADE_MULT`), so the endgame farm takes about two hours. |
+| **Malevolent drops (v0.6)** | Salvage and set pieces top out at Mutated until the run passes threat 21 (elite drops, which roll 2 levels up, past 19), and roll 2 quality levels higher per level past 21 (`INFESTED_QUALITY_PER_LEVEL`). Mutators start at level 22. Keystones stay at Mutated or below until level 22 (v0.6.2). Crafting and quality upgrades can still make Malevolent parts; the last step, Mutated → Malevolent, costs ×0.4 (`MAL_UPGRADE_MULT`), so the endgame farm takes about two hours. |
 | **Gear drops** | Kills per minute explode as threat rises, so gear drops (salvage crates, set pieces, keystones, elite Mutagen) thin out from threat 6: ×0.88 per level (v0.6; v0.4 tapered from 18 at ×0.75). Materials, meat and ingredients don't taper. |
 | **Keystones** | About 0.15% of salvage crates from threat 15 and 0.4% in Infested runs (three times that from elites), on top of the gear taper. |
 | **Rerolls** | One affix at a time. Prices: Sprinkles at half the part's cost; the second affix you touch adds 10× its tier's material, the third adds 3× in Shards. +30% per try on the same affix, capped at 2×. Optimize: 5× tier material for +10% of the range. Recalibrate: 2× the reroll price. Mutate: Mutagen 1 (T1–T2), 2 (T3), 4 (T4). |
@@ -278,7 +312,16 @@ tools/placeholder_art/         the old placeholder art generators
 
 The test scenes write to their own save files and never touch your real save.
 
-* `state_test.tscn` (78 checks) covers:
+* `v062_test.tscn` (54 checks) has at least one check for each v0.6.2 fix. It covers:
+  - reroll rungs across saves, the crash-safe save with its `.bak`, and unreadable or newer saves;
+  - importing a v0.6.1 save, the drop gates and the keystone cap;
+  - seeded jitter and the chain grid against a full scan;
+  - the map curve text, the fight button fit and the shortened amounts;
+  - upgrade affixes, the Loadout tab's lost mount, and Gauntlet arm and disarm;
+  - the banked counts and a run cut off mid-fight;
+  - the FPS readout under the status sheet;
+  - real Gauntlet and abandon-after-extract runs.
+* `state_test.tscn` (79 checks) covers:
   - stills, tanks and mounts, attachments and expansions;
   - crafting and scrapping (materials, never Energy Sprinkles), sets and Blueprint Shards, the Frost Napalm transform;
   - market fit, fads and cut preferences;
@@ -286,7 +329,7 @@ The test scenes write to their own save files and never touch your real save.
   - the smoker, partial cooking, and death penalties;
   - truck sales and reputation unlocks;
   - cats and lures, idle vats and storage caps;
-  - save/load and corrupt-save handling.
+  - save/load and corrupt-save handling (v0.6.2: falls back to the `.bak`).
 * `content_test.tscn` (41 checks) covers:
   - every content file loads cleanly and matches the original tables;
   - the loader rejects broken files with a clear message;
@@ -315,6 +358,7 @@ godot --headless --path . --fixed-fps 60 res://tests/v04_test.tscn
 godot --headless --path . --fixed-fps 60 res://tests/smoke_test.tscn -- strong dest=rust_flats
 godot --headless --path . res://tests/v05_test.tscn
 godot --headless --path . res://tests/v06_test.tscn
+godot --headless --path . res://tests/v062_test.tscn
 godot --path . --fixed-fps 60 res://tests/fire_demo.tscn -- check key=key_backdraft_ring fuels=fuel_rad
 ```
 

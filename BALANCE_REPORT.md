@@ -1,4 +1,4 @@
-# Balance report, v0.6 and v0.6.1 (3 November 2026)
+# Balance report, v0.6 to v0.6.2 (3 November 2026)
 
 **The pass the brief asked for: a ~6 hour career to the top tier of gear, about 2 hours of 22+ farming to an optimized loadout, a similar climb on every map with the build made for it, and every distinct build's optimal loadout within 20% of every other.**
 
@@ -14,6 +14,21 @@
 | no outlier that makes other builds pointless | the top three (Steeple Marksman ×1.15, Boiler Furnace ×1.14, Bandolier Juggler ×1.12) are 11–15% above the median, the bottom three 7% below | met |
 
 **How it was tested.** About 2,000 lab runs (15 builds × 6–8 seeds over nine tuning rounds, damage calibrations, local searches over lanes, keystones, maps, sets and rules, the 90%-of-ideal check, and the stage ladder under eight candidate curves) and 55 long-play careers of 40–60 runs each (8–11 hours of play each) on eleven rule sets and five versions of the career bot. The method is in **BALANCE_LAB.md** (section 8 covers v0.6). Every number comes from `tools/balance/results/`. The v0.4 report is kept as **BALANCE_REPORT_v04.md**.
+
+## 0a. v0.6.2: bug fixes, balance unchanged
+
+v0.6.2 changes no tuning number; it is a bug-fix build (README). Two fixes touch what the lab measures: mutant speed jitter now has its own seeded generator, and Burning Man rolls on the pig's own. Lab runs on a seed therefore meet a slightly different horde than in v0.6.1. Every build was rerun on 16 seeds (601–616, start threat 16), and so was v0.6.1 on the same seeds (`results/builds_v062.csv` and `builds_v062x.csv`; v0.6.1's code on the same seeds is `builds_v061.csv` and `builds_v061x.csv`; Fry Cook's extra seeds are `builds_fry61.csv` and `builds_fry62.csv`):
+
+| | v0.6.1 (16 seeds) | v0.6.2 (16 seeds) |
+|---|---|---|
+| strongest ÷ weakest | ×1.28 (Steeple Marksman 1.18 / Slow Cooker 0.93) | ×1.39 (Steeple Marksman 1.21 / Fry Cook 0.87) |
+| within ±10% of the median | 12 of 15 | 11 of 15 |
+| within ±16% of the median | 14 of 15 | 14 of 15 |
+| mean threat reached | 23.06 | 23.03 |
+
+Per-build changes average −0.03 threat levels (sd 0.10). Fourteen builds moved less than 0.13 levels. Fry Cook moved −0.32 (2.3 standard errors), so it ran 16 more seeds (617–632) in both versions: 22.63 in v0.6.1 against 22.64 in v0.6.2, or −0.16 ± 0.11 over all 32. That is seed noise, not a change. The spread itself is noisy at the extremes: a single run moves by up to ±1.4 levels when only the horde's jitter changes, so ×1.28 against ×1.39 is the same balance measured twice.
+
+**Malevolent drop gates, reviewed and kept.** Salvage turns Infested-grade past threat 21 (decimal), as the map says. Elites drop loot 2 levels up, so theirs turns Infested past threat 19. Farm runs in the v0.6 careers end around threat 22–23 (median 22.8), so most of their Malevolent drops come from the 20–22 stretch. A probe of expected Malevolent drops per kill along a run (workbench 4 and 8) showed what a strict "level 22" gate would do: a farm run ending at threat 23 would get about 40% of v0.6.1's Malevolent drops, and one ending at 25 about 70%. The 2-hour farm was tuned with the current gates, so they stay. Keystones, which ignored the cap, now stay at Mutated or below until level 22; they are about one an hour, so this doesn't move the farm.
 
 ## 0. v0.6.1: Rust Flats health ×1.12
 

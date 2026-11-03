@@ -6,6 +6,7 @@ extends Control
 
 var _res_labels := {}
 var _go: Button
+const GO_WIDTH := 260.0
 var _tabs: TabContainer
 var _toasts: VBoxContainer
 var loadout_tab: LoadoutTab
@@ -50,14 +51,15 @@ func _ready() -> void:
 		res.add_child(ic)
 		var col := UITheme.CASH if id == "cash" else (UITheme.SHARDS if id == "shards" else (UITheme.MUTAGEN if id == "mutagen" else Color(WorldDB.MATERIALS[id]["color"])))
 		var l := UITheme.label("0", UITheme.SIZE_NORMAL, col)
-		l.custom_minimum_size = Vector2(76 if id == "cash" else 46, 0)
+		l.custom_minimum_size = Vector2(66 if id == "cash" else 46, 0)   # v0.6.2: cash 66 (was 76), shortened from 10,000
 		l.tooltip_text = tip
 		l.mouse_filter = Control.MOUSE_FILTER_PASS
 		res.add_child(l)
 		_res_labels[id] = l
 	_go = UITheme.button("ENTER THE WASTES", "icon_flame")
-	_go.position = Vector2(782, 6)
-	_go.size = Vector2(250, 44)
+	_go.position = Vector2(1032.0 - GO_WIDTH, 6)   # v0.6.2: 772 / 260 (was 782 / 250); the shorter cash label makes room
+	_go.size = Vector2(GO_WIDTH, 44)
+	_go.clip_text = true
 	_go.pressed.connect(_on_go)
 	add_child(_go)
 
@@ -116,15 +118,25 @@ func show_tab(i: int) -> void:
 
 
 func _refresh() -> void:
-	_res_labels["cash"].text = UITheme.money(GameState.cash)
+	# v0.6.2: big amounts are shortened (210K) so the row stays clear of the FIGHT button;
+	# the exact amount is in each tooltip
+	var c := int(GameState.cash)
+	_res_labels["cash"].text = UITheme.money(c) if absi(c) < 10000 else UITheme.SPRINKLE_MARK + UITheme.compact(c)
+	_res_labels["cash"].tooltip_text = "%s: %s" % [CURRENCY_NAMES["cash"], UITheme.grouped(c)]
 	for m in WorldDB.MAT_ORDER:
 		var v := int(GameState.mats[m])
-		_res_labels[m].text = str(v)
+		_res_labels[m].text = UITheme.compact(v)
+		_res_labels[m].tooltip_text = "%s: %s (storage %s)" % [WorldDB.MATERIALS[m]["name"], UITheme.grouped(v), UITheme.grouped(GameState.mat_cap())]
 		_res_labels[m].add_theme_color_override("font_color",
 			UITheme.BAD if v >= GameState.mat_cap() else Color(WorldDB.MATERIALS[m]["color"]))
-	_res_labels["shards"].text = str(GameState.shards)
-	_res_labels["mutagen"].text = str(GameState.mutagen)
-	_go.text = ("GAUNTLET: " if GameState.gauntlet_armed else "FIGHT: ") + String(WorldDB.DESTINATIONS[GameState.destination]["name"]).to_upper()
+	_res_labels["shards"].text = UITheme.compact(GameState.shards)
+	_res_labels["shards"].tooltip_text = "%s: %s" % [CURRENCY_NAMES["shards"], UITheme.grouped(GameState.shards)]
+	_res_labels["mutagen"].text = UITheme.compact(GameState.mutagen)
+	_res_labels["mutagen"].tooltip_text = "%s: %s" % [CURRENCY_NAMES["mutagen"], UITheme.grouped(GameState.mutagen)]
+	var go_text := ("GAUNTLET: " if GameState.gauntlet_armed else "FIGHT: ") + String(WorldDB.DESTINATIONS[GameState.destination]["name"]).to_upper()
+	if _go.text != go_text:
+		_go.text = go_text
+		UITheme.fit_button_text(_go, GO_WIDTH, UITheme.SIZE_NORMAL, 11)
 
 
 func toast(text: String, color: Color = UITheme.TEXT) -> void:

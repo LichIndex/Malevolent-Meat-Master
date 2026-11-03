@@ -8,6 +8,7 @@ var hub: Control
 var clicks := 600
 var rng := RandomNumberGenerator.new()
 var pressed_log := {}
+var _settings_backup = null          # v0.6.3: monkey clicks reach the Settings panel; put the player's settings back
 
 
 func _ready() -> void:
@@ -15,6 +16,8 @@ func _ready() -> void:
 		if a.begins_with("clicks="):
 			clicks = int(a.substr(7))
 	rng.seed = 4242
+	if FileAccess.file_exists(Settings.PATH):
+		_settings_backup = FileAccess.get_file_as_string(Settings.PATH)
 	GameState.save_path = "user://test_save.json"
 	GameState.new_game()
 	var g := GameState
@@ -111,6 +114,12 @@ func _run() -> void:
 	var lo := g.compute_loadout()
 	print("loadout ok: flow=%.1f tanks=%d" % [lo["flow"], lo["tanks"].size()])
 	print("HUB TEST DONE")
+	if _settings_backup != null:
+		var f := FileAccess.open(Settings.PATH, FileAccess.WRITE)
+		f.store_string(_settings_backup)
+		f.close()
+	else:
+		DirAccess.remove_absolute(ProjectSettings.globalize_path(Settings.PATH))
 	get_tree().quit()
 
 

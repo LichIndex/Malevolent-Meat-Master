@@ -42,6 +42,7 @@ var rng := RandomNumberGenerator.new()
 ## builds on the same seed meet the same horde (the lab compares builds on
 ## common seeds). Loot and everything else stay on rng.
 var spawn_rng := RandomNumberGenerator.new()
+var jitter_rng := RandomNumberGenerator.new()   # v0.6.2: mutant speed jitter and wobble
 var mut_rng := RandomNumberGenerator.new()
 
 var elapsed := 0.0
@@ -59,7 +60,7 @@ var bp_info := {}
 var smoker_total := 0
 var fried := {}                      # "cut@value" -> [qty, value]: Fryer Oil cuts, already cooked
 var mutagen := 0
-# v0.4 endgame: Infested levels past threat 25 and the weekly Gauntlet add mutators
+# v0.4 endgame: Infested levels (past EndgameDB.INFESTED_FROM) and the weekly Gauntlet add mutators
 var mutators: Array = []
 var gauntlet := false
 var _count_mult := 1.0
@@ -68,6 +69,8 @@ var _elite_mult := 1.0
 var _shield_regen := 0.0
 
 var _spawn_timer := 1.2
+var _hud_ready := false
+var _early_banner: Array = []
 var _tick_acc := 0.0
 var _shake := 0.0
 var _wagon: AnimatedSprite2D
@@ -78,20 +81,25 @@ var _add_mat: CanvasItemMaterial
 func _ready() -> void:
 	if sim:
 		rng.seed = sim_seed
-		seed(sim_seed)               # enemy speed jitter uses the global generator
+		seed(sim_seed)               # cosmetic randomness (v0.6.2: enemy jitter has its own jitter_rng)
 	else:
 		rng.randomize()
 	spawn_rng.seed = rng.seed ^ 0x5eed5
 	mut_rng.seed = rng.seed ^ 0x3a7a7
+	# v0.6.2: mutant speed jitter and wobble, seeded like the global generator they used
+	# (so lab runs keep v0.6.1's hordes), but no longer shared with Burning Man or unseeded
+	jitter_rng.seed = rng.seed
 	lo = GameState.compute_loadout()
-	dest_id = GameState.destination
+	gauntlet = GameState.gauntlet_armed
+	# v0.6.2: a Gauntlet run is this week's place with the dial at 0, the same for everyone
+	# (it used your destination, stale if the week rolled over, and your own heat dial)
+	dest_id = String(GameState.gauntlet_week()["dest"]) if gauntlet else GameState.destination
 	dest = WorldDB.DESTINATIONS[dest_id]
-	dial = GameState.dial(dest_id)
+	dial = 0 if gauntlet else GameState.dial(dest_id)
 	for p in Enemy.POOLS:
 		growth[p] = GameState.growth(dest_id, p)
 	bp_info = GameState.blueprint_for_dest(dest_id)
 	smoker_total = GameState.smoker_count()
-	gauntlet = GameState.gauntlet_armed
 	_add_mat = CanvasItemMaterial.new()
 	_add_mat.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
 
@@ -109,6 +117,7 @@ func _ready() -> void:
 	player = Player.new()
 	player.position = Balance.PLAYER_POS
 	player.setup(lo)
+	player.rng.seed = rng.seed ^ 0xb0b5      # v0.6.2: Burning Man rolls on the run's seed
 	world.add_child(player)
 	player.thrower.units_fired.connect(_on_units_fired)
 	player.thrower.ran_dry.connect(func(): _banner("OUT OF FUEL!", UITheme.BAD, 0.8))
@@ -139,7 +148,11 @@ func _ready() -> void:
 		numbers.process_mode = Node.PROCESS_MODE_DISABLED
 		return
 	hud.setup(self)
-	_banner(String(dest["name"]).to_upper(), UITheme.ACCENT, 1.6)
+	_hud_ready = true
+	if _early_banner.is_empty():
+		_banner(String(dest["name"]).to_upper(), UITheme.ACCENT, 1.6)
+	else:
+		_banner(_early_banner[0], _early_banner[1], _early_banner[2])
 
 
 func _process(delta: float) -> void:
@@ -163,8 +176,12 @@ func cook_frac() -> float:
 
 
 func _banner(text: String, color: Color, duration: float) -> void:
-	if not sim:
-		hud.banner(text, color, duration)
+	if sim:
+		return
+	if not _hud_ready:              # v0.6.2: the Gauntlet set-up banners came before the HUD existed (4 errors a start)
+		_early_banner = [text, color, duration]
+		return
+	hud.banner(text, color, duration)
 
 
 func _sfx(id: String, volume_db := 0.0, pitch_jitter := 0.08, min_gap := 0.03) -> void:
@@ -243,7 +260,7 @@ func _spawn_wave() -> void:
 	for i in count:
 		var e := Enemy.new()
 		var type_id := EnemyDB.pick(threat, spawn_rng, dest["roster"])
-		e.setup(type_id, growth, threat, speed_mult, spawn_rng.randf() < elite_chance, EnemyDB.pick_art(type_id, spawn_rng))
+		e.setup(type_id, growth, threat, speed_mult, spawn_rng.randf() < elite_chance, EnemyDB.pick_art(type_id, spawn_rng), jitter_rng)
 		if _health_mult != 1.0:
 			e.max_pools["health"] *= _health_mult
 			e.pools["health"] = e.max_pools["health"]
@@ -624,6 +641,9 @@ func _start_gauntlet() -> void:
 	rng.seed = int(g["seed"])
 	spawn_rng.seed = rng.seed ^ 0x5eed5
 	mut_rng.seed = rng.seed ^ 0x3a7a7
+	jitter_rng.seed = rng.seed
+	if player:
+		player.rng.seed = rng.seed ^ 0xb0b5
 	elapsed = EndgameDB.GAUNTLET_START_THREAT * Balance.THREAT_INTERVAL
 	threat = elapsed / Balance.THREAT_INTERVAL
 	threat_level = int(threat)
@@ -688,6 +708,9 @@ func abandon() -> void:
 	if _finished:
 		return
 	player.thrower.stop()
+	if state == State.EXTRACTED:     # v0.6.2: the truck already has you; quitting the exit animation keeps the haul
+		_finish(true)
+		return
 	state = State.DEAD
 	_finish(false)
 

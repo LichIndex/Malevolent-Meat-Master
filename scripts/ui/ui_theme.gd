@@ -255,6 +255,27 @@ static func button(text: String, art_icon := "") -> Button:
 	return b
 
 
+## v0.6.2: shrink a fixed-width button's font until its text fits; ellipsis below
+## min_size. (A Button grows to fit its text, so long destination names pushed the
+## FIGHT button into the cat panel.) `width` 0 = the button's current width.
+static func fit_button_text(b: Button, width := 0.0, max_size := SIZE_NORMAL, min_size := 12) -> void:
+	b.clip_text = true                   # stop the button growing with its text
+	b.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	var w := width if width > 0.0 else b.size.x
+	var font := b.get_theme_font("font")
+	var sb := b.get_theme_stylebox("normal")
+	var room := w - sb.get_margin(SIDE_LEFT) - sb.get_margin(SIDE_RIGHT) - 4.0
+	if b.icon != null:
+		var ih := b.size.y - sb.get_margin(SIDE_TOP) - sb.get_margin(SIDE_BOTTOM)
+		room -= ih * b.icon.get_width() / maxf(1.0, b.icon.get_height()) + b.get_theme_constant("h_separation")
+	var fs := max_size
+	while fs > min_size and font.get_string_size(b.text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x > room:
+		fs -= 1
+	b.add_theme_font_size_override("font_size", fs)
+	b.tooltip_text = b.text
+	b.size.x = w
+
+
 static func line_edit(placeholder: String, value := "", max_len := 60) -> LineEdit:
 	var e := LineEdit.new()
 	e.placeholder_text = placeholder
@@ -289,6 +310,24 @@ static func grouped(n: int) -> String:
 		out = "," + s.substr(s.length() - 3) + out
 		s = s.substr(0, s.length() - 3)
 	return ("-" if n < 0 else "") + s + out
+
+
+## v0.6.2: at most five characters for the hub's resource row (late-game
+## amounts like 210177 pushed it under the FIGHT button): 9999, 14.5K, 210K, 1.25M.
+static func compact(n: int) -> String:
+	var a := absi(n)
+	var sign := "-" if n < 0 else ""
+	if a < 10000:
+		return sign + str(a)
+	if a < 100000:
+		return sign + "%.1fK" % (floorf(a / 100.0) / 10.0)
+	if a < 1000000:
+		return sign + "%dK" % (a / 1000)
+	if a < 10000000:
+		return sign + "%.2fM" % (floorf(a / 10000.0) / 100.0)
+	if a < 100000000:
+		return sign + "%.1fM" % (floorf(a / 100000.0) / 10.0)
+	return sign + "%dM" % (a / 1000000)
 
 
 static func time_text(sec: float) -> String:

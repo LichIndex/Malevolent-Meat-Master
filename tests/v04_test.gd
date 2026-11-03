@@ -550,7 +550,7 @@ func _report_sweep() -> void:
 		check(not dead_early, "sim %s survived %d s at threat 6 (%s)" % [r["id"], int(secs), r["end"]])
 	for r in results:
 		if r["id"] == "infested_30":
-			check(int(r["mutators"]) == 5, "Infested at threat 30 runs 5 mutators")
+			check(int(r["mutators"]) == 30 - EndgameDB.INFESTED_FROM, "Infested at threat 30 runs %d mutators (one per level above %d)" % [30 - EndgameDB.INFESTED_FROM, EndgameDB.INFESTED_FROM])
 		if r["id"] == "gauntlet":
 			check(int(r["mutators"]) == 3, "Gauntlet runs 3 mutators")
 		if r["id"] == "lane_rack":

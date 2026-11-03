@@ -2,7 +2,7 @@
 class_name MutatorDef
 extends Resource
 ## One endgame mutator, saved as res://content/mutators/<id>.tres. Infested
-## runs (threat above 25) add one mutator per level, and the weekly Gauntlet
+## runs (threat above EndgameDB.INFESTED_FROM, 21) add one mutator per level, and the weekly Gauntlet
 ## picks three. See CONTENT_GUIDE.md.
 ## NOTE: field defaults are part of the file format. Don't change defaults.
 

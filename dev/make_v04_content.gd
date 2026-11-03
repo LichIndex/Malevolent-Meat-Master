@@ -107,7 +107,7 @@ const SETS := [
 	["boiler_room", "Boiler Room", "Furnace", "fuel_hooch", "outskirts", "c27c3a",
 		[["shroud", "Boiler Jacket", "Asbestos, probably."], ["pump", "Boiler Feed", "Clanks every third stroke."], ["line", "Boiler Pipe", "Rated for twice the pressure. Once."], ["filter", "Scale Trap", "Full of boiler scale and regret."]],
 		[["Heat cap +25%", {"heat_cap_pct": 0.25}, {}, ""], ["Above 50% heat, Hooch stacks +20% damage", {}, {"hot_bonus": 0.2}, ""],
-		 ["PRESSURE COOKER: reaching 100% heat starts 3 s with no overheat damage and +50% flow, then heat drops to 0 (once per 10 s)", {}, {"pressure_cooker": true}, "Pressure Hooch"]]],
+		 ["PRESSURE COOKER: reaching 100% heat starts 3 s with no overheat damage and +50% flow, then heat drops to 0 (once per 45 s)", {}, {"pressure_cooker": true}, "Pressure Hooch"]]],
 	["thrift_shop", "Thrift Shop", "Miser", "fuel_lard", "outskirts", "a59a74",
 		[["filter", "Thrift Strainer", "Two for one. The other one broke."], ["line", "Thrift Hose", "Patched in seven places."], ["chassis", "Thrift Rack", "Missing a screw. Works anyway."], ["igniter", "Thrift Pilot", "Lit with a coupon."]],
 		[["Lard tank regen +2 units/s", {"regen_flat": 2.0}, {}, ""], ["15% of Lard units cost no fuel", {}, {"free_unit": 0.15}, ""],

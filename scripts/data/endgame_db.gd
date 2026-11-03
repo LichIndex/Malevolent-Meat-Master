@@ -15,7 +15,7 @@ const TARGET_WEIGHT := 4.0
 const TARGET_PICK_SHARDS := 60
 ## Keystone chance per salvage crate in an Infested run (tuned for about one an hour).
 const KEYSTONE_CHANCE_INFESTED := 0.004
-## Keystone chance per crate from threat 15 to 25.
+## Keystone chance per crate from threat 15 until the Infested levels.
 const KEYSTONE_CHANCE := 0.0015
 ## Mutagen: from elites past threat 15, and from scrapping Mutated (1) / Malevolent (5) parts.
 const MUTAGEN_ELITE_CHANCE := 0.12
