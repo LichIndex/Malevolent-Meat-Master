@@ -10,11 +10,11 @@ config_version=5
 
 [application]
 
-config/name="Malevolent Meat Master v0.4"
-config/description="v0.4: archetype lanes, keystones, loadouts, new sets and fuels, rerolling ladder, Infested endgame and the Gauntlet board."
+config/name="Malevolent Meat Master v0.5"
+config/description="v0.5: live fire. A fluid simulation draws every flame: it splashes off mutants, bends as you sweep, and spilled fuel keeps burning. Everything from v0.4 (lanes, keystones, loadouts, Infested, the Gauntlet)."
 run/main_scene="res://scenes/main_menu.tscn"
 config/use_custom_user_dir=true
-config/custom_user_dir_name="MalevolentMeatMaster_v04"
+config/custom_user_dir_name="MalevolentMeatMaster_v05"
 config/features=PackedStringArray("4.7", "GL Compatibility")
 config/icon="res://icon.png"
 

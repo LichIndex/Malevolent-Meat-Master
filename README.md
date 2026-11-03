@@ -1,14 +1,36 @@
-# Malevolent Meat Master: v0.4 (archetypes, endgame and loadouts)
+# Malevolent Meat Master: v0.5 (live fire)
 
-The fourth build of the pig-with-a-flamethrower extraction game. It is v0.3 plus everything in **What's new in v0.4** below: the *Attachment archetypes* proposal (the picks you made), built as designed.
+The fifth build of the pig-with-a-flamethrower extraction game. It is v0.4 with **live fire**: a small fluid simulation now draws every flame. Everything else, including balance, is v0.4's (see **What came in v0.4** below).
 
-The core loop is v0.3's: coat the horde in burn stacks, survive the extraction countdown, and run the meat business that pays for everything. What changes is how you build the gun and what you do once it's built.
+## What's new in v0.5
+
+- **Live fire.** Every flame in a run is a fluid simulation running on the graphics chip, in the game's own (Compatibility) renderer:
+  - the jet **splashes off mutants and wraps around them**, and **bends like a hose** when you sweep;
+  - hot gas rises, smoke builds up and drifts, and swirls stay alive;
+  - **fuel that rains out of the stream pools on the ground and keeps burning** (Napalm gel, Lard fat, Thermite slag, Rad Syrup, Fryer Oil);
+  - **burning mutants burn**: flames lick up off their bodies, in the colour of the fuel that's on them;
+  - burning pools from effects, Vent Cowl and Pit Boss vents, and explosions all feed fire into the sim.
+- **Each fuel behaves differently, not just colours differently:** Rocket Hooch is a clean, see-through, fast-rising burn; Rendered Lard sags and throws off black smoke; Swamp Napalm lobs gel that burns for a long time; Thermite Slurry is a long white-hot jet that drips slag; Ion Gel crackles with arcs; Rad Syrup sinks and drips; Fryer Oil spatters and pops.
+- **Tank swaps and the Gatling Drum show each fuel side by side.** The sim remembers which tank's fuel is where, so after a swap the old fuel's fire burns out in its own colours, and the Gatling Drum fires a braided stream of every mounted fuel.
+- **Lanes and keystones shape the fire:** the jet's reach and spread follow the gun's range and cone (Lance, Fan, Bloom and so on), and **Backdraft Ring** throws a spinning burst of flame spokes all round the pig.
+- **Health bars and stack counts are drawn above the fire**, so burning mutants stay readable. The pig is solid to the fire too, so smoke flows round him instead of covering him.
+- **FIRE EFFECTS setting** (Settings): **LIVE HIGH** (default; 2 x 2 pixel fire), **LIVE LOW** (chunkier 4 x 4 pixel fire, about a quarter of the work, for slower graphics chips) or **CLASSIC** (the old particle flame). If LIVE HIGH can't hold 48 fps after a few seconds of firing, the game drops to LIVE LOW once, says so, and remembers it.
+- **Fire looks are content.** Each fuel file has a **Fire look** group (palette, smoke, liquid, speed, spread, swirl, rise, cooling, drips, pops, crackle). A new fuel with only a **Color** still gets a proper flame built from it. See **CONTENT_GUIDE.md**.
+- **Import your v0.4 save** from the main menu (shown while this version has no progress). It loads as it is. If there's no v0.4 save, a v0.3 save can be imported instead, as in v0.4.
+
+The fire is purely visual: damage, burn stacks and pools still come from the cone and the effects exactly as in v0.4, so balance is unchanged.
+
+The fire was chosen from the **fire compare** test project (`fire_compare` next to this folder), which shows a baked-flipbook approach and this live sim side by side.
+
+## What came in v0.4
+
+The core loop is v0.3's: coat the horde in burn stacks, survive the extraction countdown, and run the meat business that pays for everything. v0.4 changed how you build the gun and what you do once it's built.
 
 Art: the HD post-apocalyptic art pack, fitted to the game by `tools/art_pipeline/fit_art.py`. The few new v0.4 sprites are placeholders (see **ART_GUIDE.md**).
 
 **Balance:** the headless balance lab plays seeded runs with bots and long careers with long-play bots. **BALANCE_REPORT.md** has the latest results, **BALANCE_LAB.md** the method.
 
-## What's new in v0.4
+### The v0.4 changes
 
 - **Archetype lanes replace the linear part ladder.** Every slot (the seven gun parts plus the tank mod) has **three lanes**, each with a benefit and a drawback. Every lane comes at **tiers T1–T4**: the tier sets the baseline numbers, the lane bends them. 24 lanes in all, for example:
   - Fuel line: **Gusher** (flow ×1.35, hotter, empties sooner), **Capillary** (less flow, each drop meaner), **Spool-Up** (flow ramps while you hold the trigger).
@@ -51,12 +73,12 @@ Art: the HD post-apocalyptic art pack, fitted to the game by `tools/art_pipeline
 ## Opening it
 
 1. Install **Godot 4.7.2**, the current stable release (standard build). The project is saved in Godot 4.7 format and is tested on 4.7.2. Older 4.x editors will warn that it was made with a newer version.
-2. In the Project Manager choose **Import** and select `project.godot` **in this folder** (`v0.4_archetypes`).
-3. The first open imports the art. Press **F5** to play.
+2. In the Project Manager choose **Import** and select `project.godot` **in this folder** (`v0.5_live_fire`).
+3. The first open imports the art. Press **F5** to play. To keep your v0.4 progress, press **IMPORT v0.4 SAVE** on the main menu before starting.
 
-**It is completely separate from v0.1, v0.2 and v0.3.** This build has its own project name (*Malevolent Meat Master v0.4*), its own save folder (`MalevolentMeatMaster_v04`) and its own save file (`meatmaster_v04_save.json`). Your older games and saves are never touched (importing a v0.3 save only reads it). Godot also skips any sub-folder that holds its own `project.godot`, so keeping this folder inside the v0.1 folder doesn't affect v0.1.
+**It is completely separate from v0.1 to v0.4.** This build has its own project name (*Malevolent Meat Master v0.5*), its own save folder (`MalevolentMeatMaster_v05`) and its own save file (`meatmaster_v05_save.json`). Your older games and saves are never touched (importing only reads them). Godot also skips any sub-folder that holds its own `project.godot`, so keeping this folder inside the v0.1 folder doesn't affect v0.1.
 
-On Windows the save is in `%APPDATA%\MalevolentMeatMaster_v04\`. **NEW GAME** on the main menu clears it (after asking).
+On Windows the save is in `%APPDATA%\MalevolentMeatMaster_v05\`. **NEW GAME** on the main menu clears it (after asking).
 
 ## Controls
 
@@ -184,7 +206,7 @@ All numbers live in `scripts/data/balance.gd` unless noted.
 ## Project layout
 
 ```
-project.godot                  name "Malevolent Meat Master v0.4", own user dir
+project.godot                  name "Malevolent Meat Master v0.5", own user dir
 data/art_manifest.gd           every sprite / font / sound path and anchor point (swap art here)
 content/effects/               one .tres per part effect (affix or behavior)   <- add effects here
 content/sets/                  one .tres per set, with its pieces and bonuses  <- add sets here
@@ -210,7 +232,10 @@ scripts/
     enemy_db.gd                mutant types and spawn weights
   systems/market.gd            taste fit, fads, fatigue, prices, reputation levels
   run/                         run controller, player, gun_rig (modular sprite layers),
-                               flamethrower (tanks + heat), enemy, burn_stacks, run_effects, hud
+                               flamethrower (tanks + heat), enemy, burn_stacks, run_effects, hud,
+                               fire_sim (v0.5 live fire: feeds the sim and draws it)
+shaders/fire/                  the live fire passes: flow (advect, divergence, pressure, gradient),
+                               dye, tint, mask and render, plus the shared include
   ui/                          main_menu, game_menu, flamethrower_status, settings_panel, hub,
                                loadout_tab, production_tab (+ workbench_panel, kitchen_panel),
                                map_tab, cat_panel, panel_kit, theme
@@ -254,6 +279,8 @@ The test scenes write to their own save files and never touch your real save.
   - loadouts (no cap, scrap locks, missing parts) and build codes;
   - Infested salvage, targeted loot, the Gauntlet board, and save/load of everything new;
   - then a sweep of short headless runs, one per lane, keystone, new fuel and new set, plus an Infested and a Gauntlet run, so every new combat rule runs. `-- quick` skips the sweep.
+* `v05_test.tscn` (44 checks) covers v0.5: every fuel's fire recipe (and that the fuels really differ), the colour-only fallback for new fuels, the FIRE EFFECTS setting, and importing a v0.4 save.
+* `fire_demo.tscn` plays a real run with a scripted pig (can't die, never runs dry, sweeps its aim, swaps tanks) and, with `-- check`, checks the live fire: the nozzle is hot, the flame reaches its range, values stay finite, mutants are in the mask, old burn sprites are hidden, the fuel mix adds up. Options: `fuels=fuel_lard,fuel_napalm`, `key=key_gatling_drum`, `quality=0|1|2`, `threat=10`, `swap=2.5`, `aim=sweep|still|up`, `caption=TEXT`, `shot=<png> at=<seconds>`. It needs a display and `--fixed-fps 60`. It also made the demo video.
 * `hub_test.tscn` tours every tab, spot and sub-tab, then clicks random enabled buttons, including the game menu, status sheet and settings (default 600; add `-- clicks=1500` for more) to catch UI errors.
 * `smoke_test.tscn` runs a bot through a real run, swapping tanks and managing heat, then extracts. Options: `-- strong`, `-- noextract`, `-- dest=rust_flats`, `-- beh=toxic` (the behavior on every strong part), `-- set=grease` (wear a full set).
 * `shots.tscn` builds a mid-game save and screenshots every screen, including the menus, the status sheet and a run in progress. It needs a display.
@@ -266,9 +293,15 @@ godot --headless --path . res://tests/state_test.tscn
 godot --headless --path . res://tests/hub_test.tscn
 godot --headless --path . --fixed-fps 60 res://tests/v04_test.tscn
 godot --headless --path . --fixed-fps 60 res://tests/smoke_test.tscn -- strong dest=rust_flats
+godot --headless --path . res://tests/v05_test.tscn
+godot --path . --fixed-fps 60 res://tests/fire_demo.tscn -- check key=key_backdraft_ring fuels=fuel_rad
 ```
 
 ## Known limits
+
+* **Live fire speed has only been measured in a software renderer**, which says nothing about real graphics chips. It should be light for any dedicated graphics card; on a weak laptop chip use LIVE LOW (the game steps down by itself if LIVE HIGH can't keep 48 fps). CLASSIC brings back the old flame.
+* The live fire is visual only. Damage still uses the cone, so with a big horde the fire can look stopped by the front row while the cone still burns the mutants behind it.
+* The main menu's pig still uses the old particle flame.
 
 * All content is placeholder: the art, the sounds, and the numbers marked *proposed* in the spec.
 * The 24 lanes and 8 keystones reuse the v0.3 part sprites, and Rad Syrup, Fryer Oil and Mutagen have recoloured placeholder sprites (ART_GUIDE.md lists them).

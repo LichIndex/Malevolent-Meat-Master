@@ -128,6 +128,11 @@ func _ready() -> void:
 	z_index = 5
 	if RunController.sim:            # balance lab: no particles, glow or pilot light
 		return
+	if RunController.live_fire:      # v0.5: the live fire sim (FireSim) draws the flame
+		_pilot = Art.make_sprite("fx_pilot", "flicker")
+		_pilot.scale *= 0.8
+		add_child(_pilot)
+		return
 	var add := CanvasItemMaterial.new()
 	add.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
 
@@ -359,15 +364,16 @@ func _process(delta: float) -> void:
 			fuel[i] = float(tanks[i]["capacity"]) * lv
 			_leftover_cd[i] = 20.0
 
-	if _flames == null:
+	if _pilot == null:
 		return
-	_flames.emitting = firing
-	_smoke.emitting = firing
 	Sfx.set_flame(firing)
 	_pilot.visible = enabled and not tanks.is_empty() and fuel[active] >= 1.0
-	_fire_t += delta
-	var target_a := 0.55 + 0.1 * sin(_fire_t * 30.0) if firing else 0.0
-	_glow.modulate.a = move_toward(_glow.modulate.a, target_a, delta * 4.0)
+	if _flames:
+		_flames.emitting = firing
+		_smoke.emitting = firing
+		_fire_t += delta
+		var target_a := 0.55 + 0.1 * sin(_fire_t * 30.0) if firing else 0.0
+		_glow.modulate.a = move_toward(_glow.modulate.a, target_a, delta * 4.0)
 	queue_redraw()
 
 
@@ -455,6 +461,7 @@ func stop() -> void:
 	if _flames:
 		_flames.emitting = false
 		_smoke.emitting = false
+	if _pilot:
 		Sfx.set_flame(false)
 
 
@@ -463,7 +470,8 @@ func _draw() -> void:
 		return
 	var half := deg_to_rad(cone_deg * 0.5)
 	var tint: Color = profile()["color"]
-	var fill := Color(tint.r, tint.g * 0.7, tint.b * 0.4, 0.10 if firing else 0.035)
+	var fill_a := (0.03 if RunController.live_fire else 0.10) if firing else 0.035
+	var fill := Color(tint.r, tint.g * 0.7, tint.b * 0.4, fill_a)
 	var edge := Color(tint.r, tint.g, tint.b * 0.7, 0.45 if firing else 0.22)
 	if cone_deg >= 359.0:                      # Backdraft Ring: a full circle around the pig
 		draw_circle(Vector2.ZERO, range_px, fill)

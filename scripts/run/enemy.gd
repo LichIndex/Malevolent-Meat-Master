@@ -37,6 +37,7 @@ var _flames: AnimatedSprite2D
 var _glow: Sprite2D
 var _aura: Sprite2D
 var _bubble: Sprite2D
+var _bars: Node2D                     # health bars and stack count, drawn above the live fire
 var _flash := 0.0
 var _wobble_phase := 0.0
 var _bar_w := 60.0
@@ -99,6 +100,11 @@ func _ready() -> void:
 	_flames.visible = false
 	_flames.modulate = Color(1, 1, 1, 0.9)
 	add_child(_flames)
+	_bars = Node2D.new()
+	_bars.z_as_relative = false
+	_bars.z_index = 12
+	_bars.draw.connect(_draw_bars)
+	add_child(_bars)
 
 
 func local_clock(clock: float) -> float:
@@ -169,8 +175,8 @@ func apply_burn(raw: float, mults: Dictionary) -> bool:
 			remaining = 0.0
 	_flash = 0.08
 	num_acc += dealt_total
-	if _sprite:
-		queue_redraw()
+	if _bars:
+		_bars.queue_redraw()
 	return had_shield and pools["shield"] <= 0.0
 
 
@@ -190,7 +196,8 @@ func die() -> void:
 		return
 	_flames.visible = false
 	_sprite.pause()
-	queue_redraw()
+	if _bars:
+		_bars.queue_redraw()
 	var tw := create_tween()
 	tw.tween_property(_sprite, "modulate", Color(0.08, 0.05, 0.04, 1.0), 0.12)
 	tw.parallel().tween_property(_glow, "modulate:a", 0.0, 0.2)
@@ -209,7 +216,7 @@ func vanish() -> void:
 func _update_visuals(delta: float) -> void:
 	var stacks := stack_count()
 	var heat := clampf(log(1.0 + stacks) / log(60.0), 0.0, 1.0)
-	_flames.visible = stacks > 0
+	_flames.visible = stacks > 0 and not RunController.live_fire
 	if stacks > 0:
 		var size_k := height / 90.0
 		var s := Art.scale_of("fx_burn") * (0.55 + heat * 0.9) * clampf(size_k, 0.7, 2.2)
@@ -231,10 +238,11 @@ func _update_visuals(delta: float) -> void:
 	if _bubble:
 		_bubble.visible = pools["shield"] > 0.0
 		_bubble.modulate.a = 0.5 + 0.5 * pools["shield"] / maxf(1.0, max_pools["shield"])
-	queue_redraw()
+	if _bars:
+		_bars.queue_redraw()
 
 
-func _draw() -> void:
+func _draw_bars() -> void:
 	if dead or _sprite == null:
 		return
 	var y := -height - 8.0
@@ -244,20 +252,20 @@ func _draw() -> void:
 			continue
 		var frac: float = clampf(pools[p] / max_pools[p], 0.0, 1.0)
 		var h := 6.0
-		draw_rect(Rect2(x - 2, y - 2, _bar_w + 4, h + 4), Color("1a1012"))
-		draw_rect(Rect2(x, y, _bar_w, h), Color("2a1a18"))
+		_bars.draw_rect(Rect2(x - 2, y - 2, _bar_w + 4, h + 4), Color("1a1012"))
+		_bars.draw_rect(Rect2(x, y, _bar_w, h), Color("2a1a18"))
 		if frac > 0.0:
-			draw_rect(Rect2(x, y, _bar_w * frac, h), POOL_COLORS[p])
-			draw_rect(Rect2(x, y, _bar_w * frac, 2), POOL_COLORS[p].lightened(0.35))
+			_bars.draw_rect(Rect2(x, y, _bar_w * frac, h), POOL_COLORS[p])
+			_bars.draw_rect(Rect2(x, y, _bar_w * frac, 2), POOL_COLORS[p].lightened(0.35))
 		y -= h + 4.0
 	var f := Art.font()
 	if elite:
 		var ep := Vector2(-_bar_w * 0.5, y - 2.0)
-		draw_string_outline(f, ep, "ELITE", HORIZONTAL_ALIGNMENT_LEFT, -1, 20, 6, Color("1a1012"))
-		draw_string(f, ep, "ELITE", HORIZONTAL_ALIGNMENT_LEFT, -1, 20, Color("9cff4f"))
+		_bars.draw_string_outline(f, ep, "ELITE", HORIZONTAL_ALIGNMENT_LEFT, -1, 20, 6, Color("1a1012"))
+		_bars.draw_string(f, ep, "ELITE", HORIZONTAL_ALIGNMENT_LEFT, -1, 20, Color("9cff4f"))
 	var n := stack_count()
 	if n > 0:
 		var txt := "×%d" % n
 		var pos := Vector2(_bar_w * 0.5 + 6.0, -height - 1.0)
-		draw_string_outline(f, pos, txt, HORIZONTAL_ALIGNMENT_LEFT, -1, 20, 6, Color("1a1012"))
-		draw_string(f, pos, txt, HORIZONTAL_ALIGNMENT_LEFT, -1, 20, Color("ffb43b"))
+		_bars.draw_string_outline(f, pos, txt, HORIZONTAL_ALIGNMENT_LEFT, -1, 20, 6, Color("1a1012"))
+		_bars.draw_string(f, pos, txt, HORIZONTAL_ALIGNMENT_LEFT, -1, 20, Color("ffb43b"))

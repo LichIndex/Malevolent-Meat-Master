@@ -1,4 +1,4 @@
-# Adding content: effects, sets, lanes, keystones, fuels and mutators
+# Adding content: effects, sets, lanes, keystones, fuels (and their fire) and mutators
 
 Everything players collect is a **resource file** you edit in Godot's Inspector. You don't need to write code. Drop a new file into the right folder and the game loads it at startup.
 
@@ -102,6 +102,27 @@ The part id in saves is `key_<id>`.
 2. **Combat:** base **Dmg** per stack per tick, the **Mult Health / Shield / Armor** multipliers, **Burn** (stack duration multiplier), **Heat** per unit and the flame **Color**.
 3. **Still:** **Still Name**, **Tank Name**, **Art Still** and **Art Tank** (sprite ids; add new ones to the art manifest, see ART_GUIDE.md), **Blueprint Dest** and **Blueprint Threat** (where and from which threat the still blueprint drops; blank destination = owned from the start), and the **Still build cost**.
 4. **Fuel mechanics** belong to this fuel only: Rad Syrup ages (`age_bonus`), Fryer Oil fries its kills (`fried`). Any other mechanic works too.
+5. **Fire look (v0.5)** sets how the fuel's flame looks and moves in the live fire. It's purely visual. Leave it alone and the fuel gets an ordinary flame in its **Color**; tune it to give the fuel a personality:
+
+| Field | What it does | Examples |
+|---|---|---|
+| **Fire Palette** | flame colours, coolest to hottest (3-6). Empty = built from **Color** | Hooch: deep blue to cream; Thermite: red to white |
+| **Fire Opacity** | how much light the flame adds; low = see-through | Hooch 0.75 |
+| **Fire Smoke** | smoke colour; alpha = how thick | Lard: near-black, 0.85 |
+| **Fire Liquid Color / Hot** | the liquid thrown out with the flame, cool and burning | Napalm: swamp green / pale lime |
+| **Fire Speed** | muzzle speed in px/s at the base 500 px range (scaled with the gun's range) | Thermite 1640, Rad 920 |
+| **Fire Spread** | jet spread in degrees at the base 24 degree cone (scaled with the gun's cone) | Thermite 12 (needle), Napalm 28 |
+| **Fire Swirl / Turbulence** | how much it curls and churns | Ion 0.4 / 112 |
+| **Fire Rise** | how fast hot gas rises; negative sinks | Hooch 420, Rad -60 |
+| **Fire Cooling** | per second; higher = shorter flame | Thermite 2.76, Rad 1.55 |
+| **Fire Drag** | air drag on the jet | |
+| **Fire Soot / Smoke Fade** | smoke made as it cools / how fast smoke clears | Lard 1.08 / 0.81 |
+| **Fire Liquid / Liquid Pulse** | liquid thrown out (0 = none) and blobs per second | Napalm 1.6 at 3 per second |
+| **Fire Liquid Fall / Weight / Burn / Fade** | how fast it drops out, how hard it drags the flame down, how hot it burns, how fast it burns away. Liquid that lands pools and keeps burning | Napalm burns away slowly (0.22) |
+| **Fire Pops** | droplets that burst into flame | Fryer Oil 1.0 |
+| **Fire Crackle** | electric arcs through the hot part | Ion Gel 1.0 |
+
+Check it in a run, or faster with `tests/fire_demo.tscn` (see README, Tests), for example `-- fuels=fuel_mine,fuel_lard swap=2`.
 
 Fuel-only affixes and set bonuses pick the fuel from the **Fuel** dropdown, which lists every fuel file.
 

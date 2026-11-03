@@ -1,5 +1,5 @@
 extends Node
-## Player settings (volume, window mode, screen shake, damage numbers).
+## Player settings (volume, window mode, screen shake, damage numbers, fire effects).
 ## Stored apart from the game save in user://settings.cfg, so wiping the save
 ## or starting a new game keeps them.
 
@@ -11,6 +11,8 @@ var volume := 0.8                    # master volume, 0..1
 var fullscreen := false
 var screen_shake := true
 var damage_numbers := true
+## Fire effects: 0 = CLASSIC (the old particle flame), 1 = LIVE LOW, 2 = LIVE HIGH (v0.5 live fire).
+var fire_quality := 2
 
 
 func _ready() -> void:
@@ -21,6 +23,7 @@ func _ready() -> void:
 		fullscreen = bool(cf.get_value("video", "fullscreen", fullscreen))
 		screen_shake = bool(cf.get_value("game", "screen_shake", screen_shake))
 		damage_numbers = bool(cf.get_value("game", "damage_numbers", damage_numbers))
+		fire_quality = clampi(int(cf.get_value("video", "fire_quality", fire_quality)), 0, 2)
 	apply()
 
 
@@ -50,4 +53,5 @@ func save() -> void:
 	cf.set_value("video", "fullscreen", fullscreen)
 	cf.set_value("game", "screen_shake", screen_shake)
 	cf.set_value("game", "damage_numbers", damage_numbers)
+	cf.set_value("video", "fire_quality", fire_quality)
 	cf.save(PATH)

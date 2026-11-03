@@ -15,6 +15,9 @@ static var sim_seed := 0
 ## Lab/test only: start the run at this threat (Infested mutators included, as if
 ## the levels had been climbed). 0 = a normal run from threat 0.
 static var sim_start_threat := 0.0
+## v0.5: set at the start of each run. On = the live fire sim (FireSim) draws
+## the flame; off (Settings: CLASSIC, or the balance lab) = the old particles.
+static var live_fire := false
 
 @onready var background: Sprite2D = $Background
 @onready var decals: Node2D = $Decals
@@ -32,6 +35,7 @@ var dial := 0
 var growth := {}
 var player: Player
 var effects: RunEffects
+var fire_sim: FireSim
 var enemies: Array[Enemy] = []
 var rng := RandomNumberGenerator.new()
 
@@ -94,6 +98,7 @@ func _ready() -> void:
 	add_child(effects)
 	move_child(effects, fx.get_index())
 
+	live_fire = not sim and Settings.fire_quality > 0
 	player = Player.new()
 	player.position = Balance.PLAYER_POS
 	player.setup(lo)
@@ -107,6 +112,11 @@ func _ready() -> void:
 	player.thrower.vented.connect(_on_vented)
 	player.thrower.blood_cost.connect(func(pts): player.blood(pts))
 	player.thrower.swap_pool.connect(_on_swap_pool)
+	if live_fire:
+		fire_sim = FireSim.new()
+		fire_sim.setup(self, Settings.fire_quality)
+		add_child(fire_sim)
+		move_child(fire_sim, fx.get_index())
 	if gauntlet:
 		_start_gauntlet()
 	elif sim_start_threat > 0.0:

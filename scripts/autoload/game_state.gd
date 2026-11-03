@@ -8,7 +8,7 @@ signal changed                       # structural change: rebuild UI
 signal ticked                        # idle tick: refresh numbers/timers
 signal notify(text: String, color: Color)
 
-const SAVE_PATH := "user://meatmaster_v04_save.json"
+const SAVE_PATH := "user://meatmaster_v05_save.json"
 const SAVE_VERSION := 3            # 3 = v0.4 (loadouts, lanes, Library); 2 = v0.3, still loads
 
 var save_path: String = SAVE_PATH
@@ -221,25 +221,61 @@ func load_game() -> bool:
 	return _load_data(d)
 
 
+## Saves from earlier versions, newest first: label, user folder, file, save version.
+## Each version keeps its own user folder, so playing one never touches another.
+const OLD_SAVES := [
+	["v0.4", "MalevolentMeatMaster_v04", "meatmaster_v04_save.json", 3],
+	["v0.3", "MalevolentMeatMaster_v03", "meatmaster_v03_save.json", 2],
+]
+
+
+func _old_save_path(entry: Array) -> String:
+	return OS.get_user_data_dir().get_base_dir().path_join(str(entry[1])).path_join(str(entry[2]))
+
+
+## The newest earlier save on this computer: {label, path, version}, or {} if none.
+func older_save() -> Dictionary:
+	for e in OLD_SAVES:
+		var p := _old_save_path(e)
+		if FileAccess.file_exists(p):
+			return {"label": e[0], "path": p, "version": e[3]}
+	return {}
+
+
+func has_older_save() -> bool:
+	return not older_save().is_empty()
+
+
+## Bring the newest earlier save over (it is only read, never changed).
+## A v0.4 save loads as it is; a v0.3 save's parts turn into their nearest lane part.
+func import_older() -> bool:
+	var o := older_save()
+	if o.is_empty():
+		return false
+	return _import_from(str(o["path"]), int(o["version"]))
+
+
 ## Where a v0.3 save would be (its own user folder, next to this version's).
 func v03_save_path() -> String:
-	return OS.get_user_data_dir().get_base_dir().path_join("MalevolentMeatMaster_v03").path_join("meatmaster_v03_save.json")
+	return _old_save_path(OLD_SAVES[1])
 
 
 func has_v03_save() -> bool:
 	return FileAccess.file_exists(v03_save_path())
 
 
-## Bring a v0.3 save over (it is only read, never changed): parts turn into
-## their nearest v0.4 lane part, keeping quality and affixes.
 func import_v03() -> bool:
 	if not has_v03_save():
 		return false
-	var f := FileAccess.open(v03_save_path(), FileAccess.READ)
+	return _import_from(v03_save_path(), 2)
+
+
+func _import_from(path: String, version: int) -> bool:
+	var f := FileAccess.open(path, FileAccess.READ)
 	if f == null:
 		return false
 	var j := JSON.new()
-	if j.parse(f.get_as_text()) != OK or typeof(j.data) != TYPE_DICTIONARY or int(j.data.get("version", 0)) != 2:
+	if j.parse(f.get_as_text()) != OK or typeof(j.data) != TYPE_DICTIONARY or int(j.data.get("version", 0)) != version:
 		return false
 	_reset_state()
 	if not _load_data(j.data):

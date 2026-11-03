@@ -43,8 +43,11 @@ func _ready() -> void:
 		settings_button.grab_focus())
 	quit_button.visible = OS.get_name() != "Web"
 	_import_button = Button.new()
-	_import_button.text = "IMPORT v0.3 SAVE"
-	_import_button.tooltip_text = "Bring your v0.3 game over. Old parts become the nearest v0.4 lane part, keeping quality and affixes. The v0.3 save is not changed."
+	var older := GameState.older_save()
+	var label := str(older.get("label", "v0.4"))
+	_import_button.text = "IMPORT %s SAVE" % label
+	_import_button.tooltip_text = ("Bring your v0.4 game over as it is. The v0.4 save is not changed." if label == "v0.4"
+			else "Bring your v0.3 game over. Old parts become the nearest lane part, keeping quality and affixes. The v0.3 save is not changed.")
 	_import_button.custom_minimum_size = new_game_button.custom_minimum_size
 	_import_button.focus_mode = new_game_button.focus_mode
 	new_game_button.get_parent().add_child(_import_button)
@@ -69,7 +72,7 @@ func _refresh() -> void:
 	save_summary.text = "RUNS %d  ·  BEST THREAT %d  ·  %s ENERGY SPRINKLES" % [
 		int(GameState.stats["runs"]), int(GameState.stats["best_threat"]), UITheme.money(GameState.cash)]
 	if _import_button:
-		_import_button.visible = not progress and GameState.has_v03_save()
+		_import_button.visible = not progress and GameState.has_older_save()
 
 
 func _build_pig() -> void:
@@ -144,16 +147,17 @@ func _on_new_game() -> void:
 
 
 func _on_import() -> void:
-	if GameState.import_v03():
+	var older := GameState.older_save()
+	if GameState.import_older():
 		Sfx.play("buy", -4.0, 0.0)
 		_build_pig()
 		_refresh()
 		save_summary.visible = true
-		save_summary.text = "v0.3 SAVE IMPORTED  ·  " + save_summary.text
+		save_summary.text = "%s SAVE IMPORTED  ·  %s" % [str(older.get("label", "")), save_summary.text]
 		continue_button.grab_focus()
 	else:
 		save_summary.visible = true
-		save_summary.text = "COULDN'T READ THE v0.3 SAVE AT " + GameState.v03_save_path().to_upper()
+		save_summary.text = "COULDN'T READ THE SAVE AT " + str(older.get("path", "?")).to_upper()
 
 
 func _open_settings() -> void:
