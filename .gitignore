@@ -5,3 +5,5 @@ export_presets.cfg
 /android/
 # Python
 __pycache__/
+# Balance lab scratch (job lists, per-process saves)
+tools/balance/work/

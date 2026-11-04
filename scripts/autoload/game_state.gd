@@ -8,7 +8,7 @@ signal changed                       # structural change: rebuild UI
 signal ticked                        # idle tick: refresh numbers/timers
 signal notify(text: String, color: Color)
 
-const SAVE_PATH := "user://meatmaster_v063_save.json"
+const SAVE_PATH := "user://meatmaster_v064_save.json"
 const SAVE_VERSION := 3            # 3 = v0.4 (loadouts, lanes, Library); 2 = v0.3, still loads
 
 var save_path: String = SAVE_PATH
@@ -282,6 +282,7 @@ func _set_aside(path: String) -> String:
 ## Saves from earlier versions, newest first: label, user folder, file, save version.
 ## Each version keeps its own user folder, so playing one never touches another.
 const OLD_SAVES := [
+	["v0.6.3", "MalevolentMeatMaster_v063", "meatmaster_v063_save.json", 3],
 	["v0.6.2", "MalevolentMeatMaster_v062", "meatmaster_v062_save.json", 3],
 	["v0.6.1", "MalevolentMeatMaster_v061", "meatmaster_v061_save.json", 3],
 	["v0.6", "MalevolentMeatMaster_v06", "meatmaster_v06_save.json", 3],
@@ -775,7 +776,8 @@ func roll_quality(level: float) -> int:
 	return weights.size() - 1
 
 
-func roll_affixes(quality: int) -> Array:
+## lean (v0.6.4): affix -> weight multiplier, the salvage lean of the map a part was found on.
+func roll_affixes(quality: int, lean: Dictionary = {}) -> Array:
 	var qd: Dictionary = ItemDB.QUALITIES[quality]
 	var span: Array = qd["affixes"]
 	var n := rng.randi_range(span[0], span[1])
@@ -783,7 +785,7 @@ func roll_affixes(quality: int) -> Array:
 	for id in ItemDB.AFFIXES:
 		var ad: Dictionary = ItemDB.AFFIXES[id]
 		if int(ad["min_quality"]) <= quality and float(ad["weight"]) > 0.0:
-			pool[id] = float(ad["weight"])
+			pool[id] = float(ad["weight"]) * float(lean.get(id, 1.0))
 	var out := []
 	for i in n:
 		var id := _weighted_pick(pool)
@@ -822,9 +824,20 @@ func _weighted_pick(weights: Dictionary) -> String:
 	return weights.keys()[-1]
 
 
-func roll_part(base: String, bonus_level: float = 0.0, max_quality := 4) -> Dictionary:
+func roll_part(base: String, bonus_level: float = 0.0, max_quality := 4, lean: Dictionary = {}) -> Dictionary:
 	var q := mini(roll_quality(float(upgrades["workbench"]) + bonus_level), max_quality)
-	return make_item(base, q, roll_affixes(q), roll_behavior(q))
+	return make_item(base, q, roll_affixes(q, lean), roll_behavior(q))
+
+
+## v0.6.4: how a destination's salvage leans (affix -> weight multiplier; {} = none).
+## Rust Flats leans Molten: the map's armor grows fastest, and Thermite builds lean on
+## Molten to burn through it, which a climbing kit rarely had (BALANCE_REPORT 0b).
+func affix_lean(dest: String) -> Dictionary:
+	if Balance.DEST_AFFIX_LEAN.has(dest):
+		return Balance.DEST_AFFIX_LEAN[dest]
+	if not WorldDB.DESTINATIONS.has(dest):
+		return {}
+	return WorldDB.DESTINATIONS[dest].get("affix_lean", {})
 
 
 ## v0.6: extra salvage quality levels deep in the Infested levels.
@@ -866,7 +879,8 @@ func random_salvage(threat: float, quality_bonus := 0.0, dest := "") -> Dictiona
 	var base := _weighted_pick(w)
 	if base == "":
 		base = "line_hose"
-	var it := roll_part(base, threat * Balance.SALVAGE_QUALITY_PER_THREAT + quality_bonus + infested_quality(threat), salvage_max_quality(threat))
+	var it := roll_part(base, threat * Balance.SALVAGE_QUALITY_PER_THREAT + quality_bonus + infested_quality(threat), salvage_max_quality(threat),
+		affix_lean(dest))
 	it["found"] = true
 	return it
 
@@ -890,7 +904,7 @@ func random_set_piece(dest: String, threat: float, quality_bonus := 0.0) -> Dict
 	var base: String = pieces[rng.randi_range(0, pieces.size() - 1)]
 	var q := mini(roll_quality(float(upgrades["workbench"]) + threat * Balance.SALVAGE_QUALITY_PER_THREAT + 2.0 + quality_bonus + infested_quality(threat)),
 		salvage_max_quality(threat))
-	var it := make_item(base, q, roll_affixes(q), roll_behavior(q, 0.1), true)
+	var it := make_item(base, q, roll_affixes(q, affix_lean(dest)), roll_behavior(q, 0.1), true)
 	_shape_set_piece(it, salvage_tiers(threat).y)
 	return it
 

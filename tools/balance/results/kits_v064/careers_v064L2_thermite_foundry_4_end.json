@@ -1,0 +1,281 @@
+{
+  "armor": "armor_fridge",
+  "career": {
+    "best_threat": 23,
+    "home": "rust_flats",
+    "play_h": 9.43,
+    "run": 50,
+    "seed": 4,
+    "strategy": "thermite_foundry"
+  },
+  "parts": {
+    "chassis": [
+      "foundry_cradle",
+      4,
+      [
+        [
+          "recycling",
+          2.34
+        ],
+        [
+          "cooled",
+          -0.19
+        ],
+        [
+          "greasy",
+          0.23
+        ]
+      ],
+      "spread",
+      {
+        "lane": "rack",
+        "tier": 4
+      }
+    ],
+    "filter": [
+      "filter_distiller_t4",
+      4,
+      [
+        [
+          "molten",
+          0.32
+        ],
+        [
+          "cooled",
+          -0.14
+        ],
+        [
+          "potent",
+          0.17
+        ]
+      ],
+      "chill"
+    ],
+    "igniter": [
+      "hellmouth_spark",
+      4,
+      [
+        [
+          "molten",
+          0.43
+        ],
+        [
+          "bulging",
+          0.15
+        ],
+        [
+          "greasy",
+          0.27
+        ]
+      ],
+      "volatile",
+      {
+        "lane": "smoulder",
+        "tier": 4
+      }
+    ],
+    "line": [
+      "pit_boss_line",
+      4,
+      [
+        [
+          "greasy",
+          0.26
+        ],
+        [
+          "molten",
+          0.32
+        ],
+        [
+          "potent",
+          0.23
+        ]
+      ],
+      "",
+      {
+        "lane": "gusher",
+        "tier": 4
+      }
+    ],
+    "nozzle": [
+      "foundry_spout",
+      4,
+      [
+        [
+          "molten",
+          0.55
+        ],
+        [
+          "bulging",
+          0.28
+        ],
+        [
+          "ionized",
+          0.36
+        ]
+      ],
+      "",
+      {
+        "lane": "lance",
+        "tier": 4
+      }
+    ],
+    "pump": [
+      "foundry_bellows",
+      4,
+      [
+        [
+          "pressurized",
+          0.12
+        ],
+        [
+          "molten",
+          0.51
+        ],
+        [
+          "sticky",
+          0.24
+        ]
+      ],
+      "",
+      {
+        "lane": "booster",
+        "tier": 4
+      }
+    ],
+    "shroud": [
+      "foundry_shroud",
+      4,
+      [
+        [
+          "pressurized",
+          0.12
+        ],
+        [
+          "boggy",
+          0.38
+        ],
+        [
+          "smooth",
+          -0.34
+        ]
+      ],
+      "volatile",
+      {
+        "lane": "insulated",
+        "tier": 4
+      }
+    ]
+  },
+  "stills": {
+    "fuel_lard": [
+      10,
+      10,
+      [
+        [
+          "drip_feeder",
+          5
+        ],
+        [
+          "drip_feeder",
+          5
+        ],
+        [
+          "breaker",
+          5
+        ],
+        [
+          "breaker",
+          5
+        ]
+      ]
+    ],
+    "fuel_thermite": [
+      10,
+      10,
+      [
+        [
+          "drip_feeder",
+          5
+        ],
+        [
+          "drip_feeder",
+          5
+        ],
+        [
+          "cool_runner",
+          5
+        ],
+        [
+          "cool_runner",
+          5
+        ]
+      ]
+    ]
+  },
+  "tanks": [
+    [
+      "fuel_thermite",
+      [
+        "tankmod_jerrycan_t4",
+        4,
+        [
+          [
+            "potent",
+            0.18
+          ],
+          [
+            "smooth",
+            -0.27
+          ],
+          [
+            "cooled",
+            -0.19
+          ]
+        ],
+        ""
+      ]
+    ],
+    [
+      "fuel_lard",
+      [
+        "tankmod_jerrycan_t4",
+        4,
+        [
+          [
+            "recycling",
+            1.22
+          ],
+          [
+            "smooth",
+            -0.31
+          ],
+          [
+            "ionized",
+            0.5
+          ]
+        ],
+        ""
+      ]
+    ]
+  ],
+  "upgrades": {
+    "cap_breaker": 0,
+    "cat_queue": 6,
+    "catnip": 10,
+    "counter": 10,
+    "engine": 1,
+    "freezer": 5,
+    "kitchen": 8,
+    "pantry": 8,
+    "shed": 8,
+    "smoker": 10,
+    "taste_savory": 3,
+    "taste_spicy": 3,
+    "taste_sweet": 3,
+    "vat_bits": 9,
+    "vat_chem": 9,
+    "vat_scrap": 10,
+    "workbench": 8
+  }
+}

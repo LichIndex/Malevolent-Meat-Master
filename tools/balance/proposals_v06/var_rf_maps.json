@@ -1,0 +1,122 @@
+{
+ "foundry_furnace|q3|rf": {
+  "build": "foundry_furnace",
+  "dest": "rust_flats",
+  "quality": 3,
+  "roll": 0.6
+ },
+ "foundry_furnace|q4|rf": {
+  "build": "foundry_furnace",
+  "dest": "rust_flats",
+  "quality": 4,
+  "roll": 0.9
+ },
+ "foundry_furnace|q3|os": {
+  "build": "foundry_furnace",
+  "dest": "outskirts",
+  "quality": 3,
+  "roll": 0.6
+ },
+ "foundry_furnace|q4|os": {
+  "build": "foundry_furnace",
+  "dest": "outskirts",
+  "quality": 4,
+  "roll": 0.9
+ },
+ "steeple_marksman|q3|rf": {
+  "build": "steeple_marksman",
+  "dest": "rust_flats",
+  "quality": 3,
+  "roll": 0.6
+ },
+ "steeple_marksman|q4|rf": {
+  "build": "steeple_marksman",
+  "dest": "rust_flats",
+  "quality": 4,
+  "roll": 0.9
+ },
+ "steeple_marksman|q3|os": {
+  "build": "steeple_marksman",
+  "dest": "outskirts",
+  "quality": 3,
+  "roll": 0.6
+ },
+ "steeple_marksman|q4|os": {
+  "build": "steeple_marksman",
+  "dest": "outskirts",
+  "quality": 4,
+  "roll": 0.9
+ },
+ "grease_bomber|q3|rf": {
+  "build": "grease_bomber",
+  "dest": "rust_flats",
+  "quality": 3,
+  "roll": 0.6
+ },
+ "grease_bomber|q4|rf": {
+  "build": "grease_bomber",
+  "dest": "rust_flats",
+  "quality": 4,
+  "roll": 0.9
+ },
+ "grease_bomber|q3|os": {
+  "build": "grease_bomber",
+  "dest": "outskirts",
+  "quality": 3,
+  "roll": 0.6
+ },
+ "grease_bomber|q4|os": {
+  "build": "grease_bomber",
+  "dest": "outskirts",
+  "quality": 4,
+  "roll": 0.9
+ },
+ "hellmouth_furnace|q3|rf": {
+  "build": "hellmouth_furnace",
+  "dest": "rust_flats",
+  "quality": 3,
+  "roll": 0.6
+ },
+ "hellmouth_furnace|q4|rf": {
+  "build": "hellmouth_furnace",
+  "dest": "rust_flats",
+  "quality": 4,
+  "roll": 0.9
+ },
+ "hellmouth_furnace|q3|os": {
+  "build": "hellmouth_furnace",
+  "dest": "outskirts",
+  "quality": 3,
+  "roll": 0.6
+ },
+ "hellmouth_furnace|q4|os": {
+  "build": "hellmouth_furnace",
+  "dest": "outskirts",
+  "quality": 4,
+  "roll": 0.9
+ },
+ "foundry_furnace|q2|rf": {
+  "build": "foundry_furnace",
+  "dest": "rust_flats",
+  "quality": 2,
+  "roll": 0.5
+ },
+ "foundry_furnace|q2|os": {
+  "build": "foundry_furnace",
+  "dest": "outskirts",
+  "quality": 2,
+  "roll": 0.5
+ },
+ "grease_bomber|q2|rf": {
+  "build": "grease_bomber",
+  "dest": "rust_flats",
+  "quality": 2,
+  "roll": 0.5
+ },
+ "grease_bomber|q2|os": {
+  "build": "grease_bomber",
+  "dest": "outskirts",
+  "quality": 2,
+  "roll": 0.5
+ }
+}

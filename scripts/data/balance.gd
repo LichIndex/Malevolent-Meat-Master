@@ -173,6 +173,9 @@ static var GROWTH_BONUS := 0.0
 static var CURVE := [[11, 1.19], [99, 1.1]]
 ## Lab hook: per-destination growth overrides {"glow_crater": {"health": 1.15}}; the shipped values live in world_db.gd.
 static var DEST_GROWTH := {}
+## Lab hook (v0.6.4): per-destination salvage affix leans {"rust_flats": {"molten": 5.0}}
+## replace that map's affix_lean in world_db.gd ({} for a map = no lean).
+static var DEST_AFFIX_LEAN := {}
 ## Energy Sprinkle price multipliers: crafting parts, stills (levels, tanks,
 ## attachments, new stills, plot expansions) and Smokehouse upgrades.
 ## Best quality salvage and set pieces can drop at before the Infested levels (4 = Malevolent, i.e. no cap).

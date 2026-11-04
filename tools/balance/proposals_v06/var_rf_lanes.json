@@ -1,0 +1,62 @@
+{
+ "ff|q3|lance_insulated": {
+  "build": "foundry_furnace",
+  "quality": 3,
+  "roll": 0.6
+ },
+ "ff|q3|fan_vent": {
+  "build": "foundry_furnace",
+  "quality": 3,
+  "roll": 0.6,
+  "swap": {
+   "nozzle": "fan",
+   "shroud": "vent"
+  }
+ },
+ "ff|q3|fan": {
+  "build": "foundry_furnace",
+  "quality": 3,
+  "roll": 0.6,
+  "swap": {
+   "nozzle": "fan"
+  }
+ },
+ "ff|q3|vent": {
+  "build": "foundry_furnace",
+  "quality": 3,
+  "roll": 0.6,
+  "swap": {
+   "shroud": "vent"
+  }
+ },
+ "ff|q4|lance_insulated": {
+  "build": "foundry_furnace",
+  "quality": 4,
+  "roll": 0.9
+ },
+ "ff|q4|fan_vent": {
+  "build": "foundry_furnace",
+  "quality": 4,
+  "roll": 0.9,
+  "swap": {
+   "nozzle": "fan",
+   "shroud": "vent"
+  }
+ },
+ "ff|q4|fan": {
+  "build": "foundry_furnace",
+  "quality": 4,
+  "roll": 0.9,
+  "swap": {
+   "nozzle": "fan"
+  }
+ },
+ "ff|q4|vent": {
+  "build": "foundry_furnace",
+  "quality": 4,
+  "roll": 0.9,
+  "swap": {
+   "shroud": "vent"
+  }
+ }
+}

@@ -45,7 +45,7 @@ def main(argv):
             log = open(WORK / f"{tag}_{strat}_{seed}.log", "w")
             cmd = [GODOT, "--headless", "--path", str(ROOT), "--fixed-fps", FPS, "res://dev/progression_lab.tscn", "--",
                    f"strategy={strat}", f"seed={seed}", f"runs={runs}", f"out={out}",
-                   f"save=user://career_{strat}_{seed}.json"] + ([f"rules={rules}"] if rules else [])
+                   f"save=user://career_{strat}_{seed}.json", f"kits={WORK / f'{tag}_{strat}_{seed}'}"] + ([f"rules={rules}"] if rules else [])
             running.append((subprocess.Popen(cmd, stdout=log, stderr=subprocess.STDOUT), strat, seed))
         time.sleep(5)
         still = []

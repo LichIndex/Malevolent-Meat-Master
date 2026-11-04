@@ -1,0 +1,257 @@
+{
+  "armor": "armor_fridge",
+  "career": {
+    "best_threat": 21,
+    "home": "rust_flats",
+    "play_h": 9.48,
+    "run": 50,
+    "seed": 1,
+    "strategy": "thermite_foundry"
+  },
+  "parts": {
+    "chassis": [
+      "foundry_cradle",
+      4,
+      [
+        [
+          "molten",
+          0.25
+        ],
+        [
+          "bulging",
+          0.11
+        ],
+        [
+          "smooth",
+          -0.41
+        ]
+      ],
+      "",
+      {
+        "lane": "rack",
+        "tier": 4
+      }
+    ],
+    "filter": [
+      "grease_trap",
+      4,
+      [
+        [
+          "molten",
+          0.44
+        ],
+        [
+          "greasy",
+          0.27
+        ],
+        [
+          "pressurized",
+          0.18
+        ]
+      ],
+      "",
+      {
+        "lane": "distiller",
+        "tier": 4
+      }
+    ],
+    "igniter": [
+      "igniter_smoulder_t4",
+      2,
+      [
+        [
+          "molten",
+          0.39
+        ]
+      ],
+      ""
+    ],
+    "line": [
+      "line_spool_t4",
+      3,
+      [
+        [
+          "cooled",
+          -0.11
+        ],
+        [
+          "boggy",
+          0.52
+        ]
+      ],
+      ""
+    ],
+    "nozzle": [
+      "foundry_spout",
+      4,
+      [
+        [
+          "greasy",
+          0.16
+        ],
+        [
+          "pressurized",
+          0.1
+        ],
+        [
+          "recycling",
+          2.26
+        ]
+      ],
+      "chill",
+      {
+        "lane": "lance",
+        "tier": 4
+      }
+    ],
+    "pump": [
+      "foundry_bellows",
+      4,
+      [
+        [
+          "molten",
+          0.4
+        ],
+        [
+          "boggy",
+          0.43
+        ],
+        [
+          "recycling",
+          1.08
+        ]
+      ],
+      "",
+      {
+        "lane": "booster",
+        "tier": 4
+      }
+    ],
+    "shroud": [
+      "foundry_shroud",
+      4,
+      [
+        [
+          "ionized",
+          0.26
+        ],
+        [
+          "sticky",
+          0.18
+        ],
+        [
+          "pressurized",
+          0.11
+        ]
+      ],
+      "spread",
+      {
+        "lane": "insulated",
+        "tier": 4
+      }
+    ]
+  },
+  "stills": {
+    "fuel_lard": [
+      10,
+      10,
+      [
+        [
+          "drip_feeder",
+          5
+        ],
+        [
+          "drip_feeder",
+          5
+        ],
+        [
+          "breaker",
+          5
+        ],
+        [
+          "breaker",
+          5
+        ]
+      ]
+    ],
+    "fuel_thermite": [
+      10,
+      10,
+      [
+        [
+          "drip_feeder",
+          5
+        ],
+        [
+          "drip_feeder",
+          5
+        ],
+        [
+          "cool_runner",
+          5
+        ],
+        [
+          "cool_runner",
+          5
+        ]
+      ]
+    ]
+  },
+  "tanks": [
+    [
+      "fuel_thermite",
+      [
+        "tankmod_jerrycan_t4",
+        3,
+        [
+          [
+            "greasy",
+            0.15
+          ],
+          [
+            "bulging",
+            0.23
+          ]
+        ],
+        ""
+      ]
+    ],
+    [
+      "fuel_lard",
+      [
+        "tankmod_jerrycan_t4",
+        3,
+        [
+          [
+            "potent",
+            0.17
+          ],
+          [
+            "molten",
+            0.56
+          ]
+        ],
+        "toxic"
+      ]
+    ]
+  ],
+  "upgrades": {
+    "cap_breaker": 0,
+    "cat_queue": 6,
+    "catnip": 10,
+    "counter": 10,
+    "engine": 1,
+    "freezer": 5,
+    "kitchen": 8,
+    "pantry": 8,
+    "shed": 8,
+    "smoker": 10,
+    "taste_savory": 3,
+    "taste_spicy": 3,
+    "taste_sweet": 3,
+    "vat_bits": 10,
+    "vat_chem": 10,
+    "vat_scrap": 10,
+    "workbench": 8
+  }
+}

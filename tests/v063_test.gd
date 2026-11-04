@@ -40,9 +40,11 @@ func _ready() -> void:
 
 
 func _project() -> void:
-	check(String(ProjectSettings.get_setting("application/config/custom_user_dir_name")) == "MalevolentMeatMaster_v063"
-		and GameState.SAVE_PATH == "user://meatmaster_v063_save.json", "v0.6.3 keeps its own save folder and file")
-	check(str(GameState.OLD_SAVES[0][0]) == "v0.6.2", "a v0.6.2 save is the first one offered for import")
+	# (v0.6.4 runs these checks too: the build's own folder and file, the newest older save first)
+	var dir := String(ProjectSettings.get_setting("application/config/custom_user_dir_name"))
+	check(dir.begins_with("MalevolentMeatMaster_v06") and GameState.SAVE_PATH == "user://meatmaster_%s_save.json" % dir.trim_prefix("MalevolentMeatMaster_"),
+		"this build keeps its own save folder and file (%s)" % dir)
+	check(str(GameState.OLD_SAVES[0][0]) in ["v0.6.2", "v0.6.3"] and str(GameState.OLD_SAVES[0][1]) != dir, "the newest older build's save is the first one offered for import (%s)" % str(GameState.OLD_SAVES[0][0]))
 	check(int(ProjectSettings.get_setting("display/window/size/viewport_width")) == 1280
 		and int(ProjectSettings.get_setting("display/window/size/viewport_height")) == 720, "the game is still laid out at 1280 x 720")
 	check(String(ProjectSettings.get_setting("display/window/stretch/mode")) == "canvas_items"

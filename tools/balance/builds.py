@@ -190,7 +190,8 @@ def builds_jobs(seeds=SEEDS, names=None, overrides=None, start=START_THREAT, tag
 
 
 def variant_jobs(variants: dict, seeds=SEEDS, base_ov=None, start=START_THREAT, tag="v") -> list:
-    """variants: name -> {"build": id, "swap": {slot: lane | "key_<id>"}, "fuels": [...], "dest": ..., "overrides": {...}}."""
+    """variants: name -> {"build": id, "swap": {slot: lane | "key_<id>"}, "fuels": [...], "dest": ..., "overrides": {...},
+    "behaviors": {slot: behavior id} (v0.6.4)}."""
     jobs = []
     for name, v in variants.items():
         spec = dict(BUILDS[v["build"]])
@@ -201,7 +202,7 @@ def variant_jobs(variants: dict, seeds=SEEDS, base_ov=None, start=START_THREAT, 
         if "key" in v:
             spec["key"] = tuple(v["key"]) if v["key"] else ("", "")
         b = build_kit(spec, swap=v.get("swap"), roll=float(v.get("roll", ROLL)), slot_quality=v.get("slot_quality"),
-                      quality=int(v.get("quality", 4)))
+                      quality=int(v.get("quality", 4)), behaviors=v.get("behaviors"))   # v0.6.4: {"nozzle": "spread", ...}
         ov = json.loads(json.dumps(base_ov or {}))
         for tbl, entries in (v.get("overrides") or {}).items():
             if tbl == "rules":
@@ -296,6 +297,24 @@ def ladder_jobs(rulesets: dict, seeds=(701, 702, 703, 704), dest="outskirts", st
     return jobs
 
 
+def kit_jobs(paths: list, dests: list, seeds, start: float, tag="k") -> list:
+    """v0.6.4: replay careers' own kits (progression_lab.gd kits=..., careers.py writes them to work/)
+    on any maps, played to death from `start` like the builds."""
+    jobs = []
+    for p in paths:
+        kit = json.loads(Path(p).read_text())
+        name = Path(p).stem
+        b = {k: kit[k] for k in ("parts", "tanks", "stills", "armor")}
+        car = kit.get("career", {})
+        for dest in dests:
+            for seed in seeds:
+                j = job(f"{tag}_{name}_{dest}_{seed}", b, seed, dest=dest, cap=start * THREAT_INTERVAL + 2400.0,
+                        start_threat=start, upgrades=kit.get("upgrades", {"workbench": 8}),
+                        tags={"kit": name, "map": dest, "strategy": car.get("strategy", ""), "home": car.get("home", "")})
+                jobs.append(j)
+    return jobs
+
+
 def ladder_report(path) -> None:
     d = pd.read_csv(path)
     g = d.pivot_table(index="stage", columns="rules", values="threat", aggfunc="mean")
@@ -371,6 +390,16 @@ def main(argv):
         rows = run_jobs(ladder_jobs(rs, starts=LADDER_START_V06 if (len(argv) > 4 and argv[4] == "v06") else None), f"ladder_{tag}")
         save_rows(rows, RESULTS / f"ladder_{tag}.csv")
         ladder_report(RESULTS / f"ladder_{tag}.csv")
+    elif what == "kits":                 # v0.6.4: builds.py kits tag "work/careers_x_*_end.json" outskirts,rust_flats 14 4
+        import glob
+        paths = sorted(glob.glob(argv[3]))
+        dests = argv[4].split(",") if len(argv) > 4 else ["outskirts", "rust_flats"]
+        start = float(argv[5]) if len(argv) > 5 else 14.0
+        nseeds = int(argv[6]) if len(argv) > 6 else 4
+        rows = run_jobs(kit_jobs(paths, dests, [601 + i for i in range(nseeds)], start, tag=tag), f"kits_{tag}")
+        save_rows(rows, RESULTS / f"kits_{tag}.csv")
+        d = pd.read_csv(RESULTS / f"kits_{tag}.csv")
+        print(d.pivot_table(index="kit", columns="map", values="threat", aggfunc="mean").round(2).to_string())
     elif what == "calib":
         ov = json.loads(Path(argv[3]).read_text()) if len(argv) > 3 and argv[3] != "-" else None
         start = float(argv[4]) if len(argv) > 4 else None

@@ -149,6 +149,10 @@ func _dest_panel(dest: String) -> void:
 	_panel.stat("Shields grow", "x%.2f / threat" % GameState.growth(dest, "shield"), UITheme.SHIELD)
 	for line in Balance.curve_notes(GameState.growth(dest, "health")):   # v0.6: the curve on top of the growth above
 		_panel.note(line, UITheme.TEXT_DIM)
+	var lean := GameState.affix_lean(dest)            # v0.6.4
+	for aid in lean:
+		if float(lean[aid]) > 1.0 and ItemDB.AFFIXES.has(aid):
+			_panel.stat("Salvage leans", "%s x%s" % [String(ItemDB.AFFIXES[aid]["label"]), str(snappedf(float(lean[aid]), 0.1)).trim_suffix(".0")], UITheme.GOOD)
 	var roster: Dictionary = d["roster"]
 	if not roster.is_empty():
 		var names := []

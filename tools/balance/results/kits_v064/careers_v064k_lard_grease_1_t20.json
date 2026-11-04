@@ -1,0 +1,215 @@
+{
+  "armor": "armor_tire",
+  "career": {
+    "best_threat": 20,
+    "home": "outskirts",
+    "play_h": 3.87,
+    "run": 24,
+    "seed": 1,
+    "strategy": "lard_grease"
+  },
+  "parts": {
+    "chassis": [
+      "grease_rack",
+      1,
+      [],
+      "",
+      {
+        "lane": "rack",
+        "tier": 4
+      }
+    ],
+    "filter": [
+      "grease_trap",
+      3,
+      [
+        [
+          "recycling",
+          1.86
+        ],
+        [
+          "pressurized",
+          0.1
+        ]
+      ],
+      "",
+      {
+        "lane": "distiller",
+        "tier": 3
+      }
+    ],
+    "igniter": [
+      "igniter_smoulder_t4",
+      2,
+      [
+        [
+          "molten",
+          0.25
+        ]
+      ],
+      ""
+    ],
+    "line": [
+      "boiler_room_line",
+      3,
+      [
+        [
+          "bulging",
+          0.19
+        ],
+        [
+          "pressurized",
+          0.1
+        ]
+      ],
+      "",
+      {
+        "lane": "gusher",
+        "tier": 3
+      }
+    ],
+    "nozzle": [
+      "grease_gun",
+      4,
+      [
+        [
+          "bulging",
+          0.12
+        ],
+        [
+          "greasy",
+          0.28
+        ],
+        [
+          "cooled",
+          -0.18
+        ]
+      ],
+      "",
+      {
+        "lane": "fan",
+        "tier": 4
+      }
+    ],
+    "pump": [
+      "pump_booster_t3",
+      3,
+      [
+        [
+          "sticky",
+          0.17
+        ],
+        [
+          "bulging",
+          0.12
+        ]
+      ],
+      "spread"
+    ],
+    "shroud": [
+      "grease_mitt",
+      1,
+      [
+        [
+          "greasy",
+          0.1
+        ]
+      ],
+      "",
+      {
+        "lane": "heatsink",
+        "tier": 4
+      }
+    ]
+  },
+  "stills": {
+    "fuel_hooch": [
+      6,
+      6,
+      [
+        [
+          "drip_feeder",
+          5
+        ],
+        [
+          "drip_feeder",
+          5
+        ],
+        [
+          "cool_runner",
+          4
+        ],
+        [
+          "cool_runner",
+          4
+        ]
+      ]
+    ],
+    "fuel_lard": [
+      6,
+      6,
+      [
+        [
+          "drip_feeder",
+          5
+        ],
+        [
+          "drip_feeder",
+          5
+        ],
+        [
+          "potency_mixer",
+          4
+        ],
+        [
+          "potency_mixer",
+          4
+        ]
+      ]
+    ]
+  },
+  "tanks": [
+    [
+      "fuel_lard",
+      [
+        "tankmod_jerrycan_t4",
+        2,
+        [
+          [
+            "molten",
+            0.35
+          ]
+        ],
+        ""
+      ]
+    ],
+    [
+      "fuel_hooch",
+      [
+        "tankmod_jerrycan_t4",
+        1,
+        [],
+        ""
+      ]
+    ]
+  ],
+  "upgrades": {
+    "cap_breaker": 0,
+    "cat_queue": 2,
+    "catnip": 5,
+    "counter": 6,
+    "engine": 1,
+    "freezer": 1,
+    "kitchen": 4,
+    "pantry": 3,
+    "shed": 6,
+    "smoker": 6,
+    "taste_savory": 0,
+    "taste_spicy": 0,
+    "taste_sweet": 0,
+    "vat_bits": 3,
+    "vat_chem": 3,
+    "vat_scrap": 3,
+    "workbench": 4
+  }
+}

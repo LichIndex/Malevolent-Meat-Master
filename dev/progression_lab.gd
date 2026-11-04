@@ -13,10 +13,18 @@ extends Node
 
 const STRATEGIES := {
 	# "lanes": slot -> lanes it likes, best first (v0.4). A slot left out takes any lane it knows.
-	"lard_grease":      {"fuels": ["fuel_lard", "fuel_hooch"], "set": "grease", "lanes": {"nozzle": ["bloom", "fan"], "line": ["gusher"], "igniter": ["flash", "smoulder"]}, "home": "outskirts", "mounts": 2},
-	"thermite_foundry": {"fuels": ["fuel_thermite", "fuel_lard"], "set": "foundry", "lanes": {"nozzle": ["lance", "fan"], "pump": ["booster"], "shroud": ["insulated", "heatsink"]}, "home": "rust_flats", "mounts": 2},
-	"ion_tesla":        {"fuels": ["fuel_ion", "fuel_lard"], "set": "tesla", "lanes": {"nozzle": ["lance", "fan"], "filter": ["catalyst", "distiller"], "igniter": ["stoker", "smoulder"]}, "home": "glow_crater", "mounts": 2},
-	"napalm_glacier":   {"fuels": ["fuel_napalm", "fuel_lard"], "set": "glacier", "lanes": {"nozzle": ["fan", "lance"], "igniter": ["smoulder"], "filter": ["mesh", "distiller"]}, "home": "sewer_delta", "mounts": 2},
+	# v0.6.4: the four career strategies take every lane of their endgame build (builds.py BUILDS:
+	# Grease Bomber, Foundry Furnace, Arc Lancer, Frost Miser) first, then their older tastes.
+	# Before, Thermite named three slots and Lard three others, so the careers compared a bot
+	# following half a build guide on Rust Flats with one following most of its guide on the Outskirts.
+	"lard_grease":      {"fuels": ["fuel_lard", "fuel_hooch"], "set": "grease", "lanes": {"nozzle": ["bloom", "fan"], "line": ["gusher"], "igniter": ["flash", "smoulder"],
+		"shroud": ["vent"], "filter": ["distiller"], "chassis": ["rack"], "pump": ["booster"]}, "home": "outskirts", "mounts": 2},
+	"thermite_foundry": {"fuels": ["fuel_thermite", "fuel_lard"], "set": "foundry", "lanes": {"nozzle": ["lance", "fan"], "pump": ["booster"], "shroud": ["insulated", "heatsink"],
+		"chassis": ["rack"], "line": ["spool"], "igniter": ["smoulder"], "filter": ["distiller"]}, "home": "rust_flats", "mounts": 2},
+	"ion_tesla":        {"fuels": ["fuel_ion", "fuel_lard"], "set": "tesla", "lanes": {"nozzle": ["lance", "fan"], "filter": ["distiller", "catalyst"], "igniter": ["stoker", "smoulder"],
+		"pump": ["accumulator"], "line": ["capillary"], "chassis": ["rack"], "shroud": ["heatsink"]}, "home": "glow_crater", "mounts": 2},
+	"napalm_glacier":   {"fuels": ["fuel_napalm", "fuel_lard"], "set": "glacier", "lanes": {"nozzle": ["fan", "lance"], "igniter": ["smoulder"], "filter": ["mesh", "distiller"],
+		"line": ["capillary"], "chassis": ["rack"], "pump": ["siphon"], "shroud": ["heatsink"]}, "home": "sewer_delta", "mounts": 2},
 	"hooch_hellmouth":  {"fuels": ["fuel_hooch", "fuel_lard"], "set": "hellmouth", "lanes": {"nozzle": ["bloom", "fan"], "shroud": ["insulated"], "pump": ["booster"]}, "home": "outskirts", "mounts": 2},
 	"three_tanks":      {"fuels": ["fuel_thermite", "fuel_ion", "fuel_napalm", "fuel_lard", "fuel_hooch"], "set": "", "lanes": {"chassis": ["rack", "carousel"], "nozzle": ["fan", "lance"]}, "home": "auto", "mounts": 3},
 	"min_maxer":        {"fuels": [], "set": "auto", "lanes": {}, "home": "auto", "mounts": 3},
@@ -48,6 +56,9 @@ var _t_mark := 0
 var _spent := {}
 var _crafted := {}                   # v0.6: base -> workbench level it was last crafted at
 var _mounts_now := 1
+var _wore := {}                      # v0.6.4: slot -> uid _wear_build last put on (for the log)
+var _kits := ""                      # v0.6.4: kits=/abs/prefix writes the worn kit at threat 20 and at the end
+var _kit20 := false
 
 
 func _ready() -> void:
@@ -58,6 +69,7 @@ func _ready() -> void:
 	if args.has("rules"):                    # v0.6: try balance rules without editing files (Balance.apply_rules)
 		var rf := FileAccess.open(args["rules"], FileAccess.READ)
 		Balance.apply_rules(JSON.parse_string(rf.get_as_text()))
+	_kits = String(args.get("kits", ""))
 	strat_name = args.get("strategy", "min_maxer")
 	strat = STRATEGIES[strat_name]
 	runs_total = int(args.get("runs", "120"))
@@ -138,10 +150,15 @@ func _after_run() -> void:
 	_pass_time(float(r["time"]) / 3600.0)       # the counter sells while you fight
 	play_hours += float(r["time"]) / 3600.0
 	_record(r)
+	if _kits != "" and not _kit20 and int(GameState.stats["best_threat"]) >= 20:
+		_kit20 = true
+		_dump_kit(_kits + "_t20.json")
 	var old := run
 	run = null
 	old.queue_free()
 	if run_i >= runs_total:
+		if _kits != "":
+			_dump_kit(_kits + "_end.json")
 		out.close()
 		print("career %s done: %d runs, %.1f game hours (%.1f played), best threat %d, wall %.0fs (runs %.0fs, hub %.0fs)" % [strat_name, run_i, hours,
 			play_hours, int(GameState.stats["best_threat"]), (Time.get_ticks_msec() - _wall) / 1000.0, _run_ms / 1000.0, _hub_ms / 1000.0])
@@ -155,6 +172,45 @@ func _after_run() -> void:
 	_hub_turn()
 	_hub_ms += Time.get_ticks_msec() - th
 	_start_run.call_deferred()
+
+
+## v0.6.4: the worn kit in the balance lab's job format (dev/balance_lab.gd), so the lab can
+## replay a career's own kit on any map (tools/balance/builds.py kits).
+func _dump_kit(path: String) -> void:
+	var gs := GameState
+	var spec := func(it: Dictionary) -> Array:
+		var aff := []
+		for a in it.get("affixes", []):
+			aff.append([String(a["id"]), float(a["value"])])
+		var sp := [String(it["base"]), int(it["quality"]), aff, String(it.get("behavior", ""))]
+		if gs.item_set(it) != "":
+			sp.append({"lane": gs.item_lane(it), "tier": gs.item_tier(it)})
+		return sp
+	var parts := {}
+	for slot in ItemDB.SLOTS:
+		var it := gs.find_item(int(gs.equipped.get(slot, 0)))
+		if not it.is_empty():
+			parts[slot] = spec.call(it)
+	var tanks := []
+	for t in gs.tanks:
+		if String(t["fuel"]) == "":
+			continue
+		var mi := gs.find_item(int(t["mod"]))
+		tanks.append([String(t["fuel"]), spec.call(mi) if not mi.is_empty() else null])
+	var stills := {}
+	for p in gs.plots:
+		if String(p["fuel"]) == "":
+			continue
+		var att := []
+		for a in p["attach"]:
+			att.append([String(a["id"]), int(a["lvl"])] if a != null else null)
+		stills[String(p["fuel"])] = [int(p["level"]), int(p["tank_level"]), att]
+	var kit := {"parts": parts, "tanks": tanks, "stills": stills, "armor": gs.armor_id, "upgrades": gs.upgrades.duplicate(),
+		"career": {"strategy": strat_name, "seed": rng.seed, "run": run_i, "play_h": snappedf(play_hours, 0.01),
+			"best_threat": int(gs.stats["best_threat"]), "home": String(strat["home"])}}
+	var f := FileAccess.open(path, FileAccess.WRITE)
+	f.store_string(JSON.stringify(kit, "  "))
+	f.close()
 
 
 func _pass_time(h: float) -> void:
@@ -767,7 +823,70 @@ func _equip_best() -> void:
 			GameState.equipped[slot] = best_uid
 			GameState._fix_tanks()
 			_assign_tanks()
+	_wear_build(want_set)
 	GameState.save_game()
+
+
+## v0.6.4: the bot wears what its build wants once it has it. The power estimate can't
+## see lane mechanics or set bonuses: Foundry careers wore a T3 Fan nozzle and a T3 Vent
+## shroud for hours over the T4 Malevolent Lance and Insulated Foundry pieces they had
+## grown (_grow_parts), so the T4 kit never completed. After the estimate has picked,
+## a stash part replaces the worn one when it is a sure step up for a player following
+## the build: at least the worn part's tier and quality, and either a higher tier in the
+## same lane or a lane the strategy likes better (or as well, one tier up). Target-set
+## pieces stay target-set pieces; a set piece in the wrong lane waits for its re-forge.
+func _wear_build(want_set: String) -> void:
+	var gs := GameState
+	for slot in ItemDB.SLOTS:
+		var cur := gs.find_item(int(gs.equipped.get(slot, 0)))
+		if cur.is_empty():
+			continue
+		var liked: Array = strat.get("lanes", {}).get(slot, [])
+		var w_tier := gs.item_tier(cur)
+		var w_lane := gs.item_lane(cur)
+		var w_rank := liked.find(w_lane) if liked.has(w_lane) else 99
+		var w_set := gs.item_set(cur) == want_set and want_set != ""
+		var best := {}
+		var best_key := []
+		for it in gs.stash:
+			if gs.item_slot(it) != slot or int(it["uid"]) == int(cur["uid"]) or int(it["quality"]) < int(cur["quality"]):
+				continue
+			var tier := gs.item_tier(it)
+			if tier < w_tier:
+				continue
+			var sid := gs.item_set(it)
+			var in_set := sid != "" and sid == want_set
+			if (sid != "" and not in_set) or (w_set and not in_set):
+				continue
+			var lane := gs.item_lane(it)
+			var rank := liked.find(lane) if liked.has(lane) else 99
+			var step := false
+			if lane == w_lane:
+				step = tier > w_tier or (in_set and not w_set)
+			elif rank < 99:
+				step = rank < w_rank or (rank == w_rank and (tier > w_tier or (in_set and not w_set)))
+				step = step and (tier > w_tier or rank < w_rank or in_set)
+			if not step:
+				continue
+			if slot == "chassis" and int(gs.item_archetype(it).get("mounts_set", 0)) == 1 and int(strat["mounts"]) > 1:
+				continue
+			var key := [tier, 1 if in_set else 0, -rank, int(it["quality"])]
+			if best.is_empty() or key > best_key:
+				best = it
+				best_key = key
+		if best.is_empty():
+			continue
+		var before := gs.mount_count()
+		gs.equipped[slot] = best["uid"]
+		gs._fix_tanks()
+		if slot == "chassis" and gs.mount_count() < mini(2, int(strat["mounts"])) and before >= 2:
+			gs.equipped[slot] = cur["uid"]           # never trade the second tank away
+			gs._fix_tanks()
+		elif int(_wore.get(slot, -1)) != int(best["uid"]):
+			_wore[slot] = int(best["uid"])
+			print("WEAR_BUILD run %d %s: %s T%d q%d -> %s T%d q%d%s" % [run_i, slot, w_lane, w_tier, int(cur["quality"]),
+				gs.item_lane(best), gs.item_tier(best), int(best["quality"]), " (set)" if gs.item_set(best) != "" else ""])
+		_assign_tanks()
 
 
 ## v0.6: a player chasing the endgame moves up a tier when it is close: a T4 part is

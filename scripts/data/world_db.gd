@@ -18,6 +18,8 @@ const MAT_ORDER := ["scrap", "bits", "chem"]
 ## ingredients = drop weights (a faction's favourite ingredients are rarer on its own turf).
 ## unlock: {} free | {"threat": n} best threat anywhere | {"engine": n} truck engine level |
 ##         {"rep": [faction, level]}
+## affix_lean (v0.6.4, optional) = affix -> weight multiplier for parts salvaged here
+## (drops, elite drops and set pieces; crafting and upgrades don't care where you fight).
 const DESTINATIONS := {
 	"outskirts": {
 		"name": "Smokehouse Outskirts", "faction": "", "unlock": {},
@@ -30,9 +32,10 @@ const DESTINATIONS := {
 		"name": "Rust Flats", "faction": "rust", "unlock": {"threat": 3},
 		"growth": {"health": 1.12, "armor": 1.28, "shield": 1.10},
 		"roster": {"scrapper": 2.0}, "mats": {"scrap": 2.0, "bits": 0.7, "chem": 0.7},
+		"affix_lean": {"molten": 3.0},
 		"ingredients": {"rad_pepper": 1, "rust_salt": 1, "glow_honey": 3, "sludge_molasses": 3, "bone_marrow": 3, "mushroom_mash": 3},
 		"map_pos": Vector2(120, 150), "tint": "ffcfa8",
-		"desc": "Rust Barons turf. Armor piles up fast; Scrapper country."},
+		"desc": "Rust Barons turf. Armor piles up fast; Scrapper country. Their scrap comes out of the furnace Molten."},
 	"glow_crater": {
 		"name": "Glow Crater", "faction": "glow", "unlock": {"engine": 1},
 		"growth": {"health": 1.18, "armor": 1.10, "shield": 1.24},

@@ -1,4 +1,4 @@
-# Balance report, v0.6 to v0.6.2 (3 November 2026)
+# Balance report, v0.6 to v0.6.4 (3 November 2026)
 
 **The pass the brief asked for: a ~6 hour career to the top tier of gear, about 2 hours of 22+ farming to an optimized loadout, a similar climb on every map with the build made for it, and every distinct build's optimal loadout within 20% of every other.**
 
@@ -9,11 +9,71 @@
 | ~6 h average to the top tier of gear (full T4 kit, threat 22 open) | **6.0 h** mean, 5.6 h median (4.2–8.1 h) in the 6 of 8 careers that completed a T4 kit; the other two reached 22 at 4.9 h and 6.8 h and finished with all-Malevolent kits that kept one or two T3 set pieces (a bot limit, section 1) | on target |
 | ~2 h of 22+ farming to a ~90%-of-ideal kit (every slot Malevolent) | **2.4 h** mean from first reaching threat 22 (1.9 h median, 1.0–4.3 h); 1.7 h mean after the T4 kit is complete | on target |
 | ~8 h in all to that kit | 7.7 h mean, 8.3 h median (5.8–8.6 h) | on target |
-| a similar climb on every map, with the build made for it | threat 22 in 3.9–7.5 h on every map; averages: Outskirts 4.4 h, Glow Crater 5.1 h, Sewer Delta 5.8 h, Rust Flats 6.6 h | close; Rust Flats about 2 h behind the Outskirts (section 6) |
+| a similar climb on every map, with the build made for it | threat 22 in 3.9–7.5 h on every map; averages: Outskirts 4.4 h, Glow Crater 5.1 h, Sewer Delta 5.8 h, Rust Flats 6.6 h. **v0.6.4:** the Rust Flats lag was Foundry's missing Molten, not the map; with Rust Flats salvage leaning Molten, four of six Thermite careers reached threat 22 in 4.6–6.3 h (Lard: 5.0–5.5 h) | close (section 0b) |
 | distinct optimal builds within 20% of each other | 15 builds, one per set; strongest ÷ weakest **×1.24** (was ×1.60 one round earlier and ×13.7 at the start); every build within ±15% of the median, 12 within ±10%. **v0.6.1: ×1.26**, all within ±16% (section 0) | just short of ×1.20; the 0.11-level difference is inside the measurement noise |
 | no outlier that makes other builds pointless | the top three (Steeple Marksman ×1.15, Boiler Furnace ×1.14, Bandolier Juggler ×1.12) are 11–15% above the median, the bottom three 7% below | met |
 
 **How it was tested.** About 2,000 lab runs (15 builds × 6–8 seeds over nine tuning rounds, damage calibrations, local searches over lanes, keystones, maps, sets and rules, the 90%-of-ideal check, and the stage ladder under eight candidate curves) and 55 long-play careers of 40–60 runs each (8–11 hours of play each) on eleven rule sets and five versions of the career bot. The method is in **BALANCE_LAB.md** (section 8 covers v0.6). Every number comes from `tools/balance/results/`. The v0.4 report is kept as **BALANCE_REPORT_v04.md**.
+
+## 0b. v0.6.4: the Rust Flats climb
+
+v0.6.4 changes one thing in the game: **parts salvaged on the Rust Flats roll the Molten affix three times as often** (12% of parts → about 30%; drops, elite drops and set pieces; crafting and upgrades don't lean). Map difficulty, every build number and the endgame are unchanged. The career bot also changed (BALANCE_LAB.md section 8), so the career numbers below can't be compared one to one with older careers.
+
+**1. Rust Flats isn't harder for the same gear.** The same T4 kit at each quality, played to death from threat 14 (4 seeds, `results/var_rf_maps.csv`):
+
+| T4 kit | Foundry Furnace, Rust Flats | Grease Bomber, Outskirts | Steeple Marksman, Rust Flats | Hellmouth Furnace, Outskirts |
+|---|---|---|---|---|
+| Tuned (1 affix) | 18.4 | 18.4 | | |
+| Mutated (2 affixes) | 20.5 | 20.2 | 20.5 | 20.7 |
+| Malevolent (3 affixes) | 23.0 | 23.1 | 23.5 | 23.1 |
+
+They are level at every stage, and Foundry does better at home than on the Outskirts (Mutated: 20.5 against 18.7). But these are lab kits, and every affix slot carries the build's chosen affixes. For both Rust Flats builds, Molten comes first.
+
+**2. The career bot wore the wrong parts.** Its power estimate can't see lanes or set bonuses, and it liked Fan nozzles and Vent shrouds. One Thermite career wore a T3 Fan nozzle and a T3 Vent shroud for hours over a T4 Malevolent Lance and a T4 Insulated Foundry piece it had grown, so its T4 kit never completed. On a Foundry kit a Fan nozzle costs 1.2 levels at Mutated and 1.0 at Malevolent; a Vent shroud costs nothing measurable (`results/var_rf_lanes.csv`). The bot now follows each strategy's endgame build (BALANCE_LAB.md section 8). With that fixed, Thermite careers still reached threat 22 about 2.6 h after Lard careers:
+
+| Careers, fixed bot, no lean (`results/careers_v064_nolean.csv`) | threat 18 | threat 20 | threat 22 | T4 kit | best |
+|---|---|---|---|---|---|
+| Lard + Grease (Outskirts), 3 careers | 3.2 h | 4.0 h | **5.0, 5.1, 5.5 h** | 6.2 h | 24–26 |
+| Thermite + Foundry (Rust Flats), 3 careers | 3.6 h | 4.7 h | **6.8, 7.9, 8.8 h** | 8.0 h | 22–23 |
+
+**3. Why: Molten.** Molten gives Thermite +20–45% damage against armor (×1.6 at Malevolent), and the Rust Flats' armor grows ×1.28 a level, faster than anything else on any map. The lab's Foundry kit carries Molten on all nine parts. Here is what happens when each build's chosen affixes are swapped for generic ones (Potent, Sticky, Recycling; Malevolent, from threat 16; `results/var_rf_ablate.csv`):
+
+| Build | its own affixes | generic affixes | change |
+|---|---|---|---|
+| Foundry Furnace (Molten) | 23.0 | 21.1 | **−1.9** |
+| Arc Lancer (Ionized) | 23.0 | 23.4 | +0.4 |
+| Frost Miser (Boggy) | 23.3 | 23.2 | 0 |
+| Grease Bomber (Greasy) | 23.2 | 24.9 | +1.7 |
+
+No other build depends on one affix like that. A climbing kit rolls its affixes at random, about one in ten of them Molten. The careers' own kits, written out and replayed in the lab (`results/kits_v064_replay.csv`, 4 seeds from threat 14), show the gap and what closes it:
+
+| Career kit | Molten parts | Rust Flats | Outskirts |
+|---|---|---|---|
+| Thermite, when it first reached threat 20 | 2 of 9 | 20.2 | 20.9 |
+| the same kit with Molten on every part | 9 of 9 | **21.5** | 20.5 |
+| Thermite at the end (all Malevolent) | 4 of 9 | 22.6 | 22.8 |
+| the same kit with Molten on every part | 9 of 9 | **23.6** | 22.3 |
+| Lard, when it first reached threat 20 | | 17.8 | 20.9 |
+| Lard at the end (all Malevolent) | | 20.1 | 23.4 |
+
+So a Thermite kit without Molten does no better at home than on the Outskirts, while the Lard kit, whose generic affixes suit it, is ahead on its own map. With Molten everywhere the Thermite kit gains 1.0–1.3 levels on the Rust Flats and passes the Lard kit.
+
+**4. The fix: Rust Flats salvage leans Molten.** It is a map change, as asked. Build numbers and the 22+ endgame don't change, and since the lab's ideal kits already have Molten everywhere, build parity doesn't move. Molten weighs ×3 in the affix roll for parts found there (drops, elite drops, set pieces); the map panel says "SALVAGE LEANS: MOLTEN x3". A lean changes which affix comes up, never how many dice a drop rolls, so lab runs stay paired. The Thermite careers' kits went from 2 of 9 Molten parts at threat 20 to 4–5 of 9 (`results/kits_v064/`). Here are six Thermite careers with the lean (`results/careers_v064_lean.csv`; a machine restart cut two of them at 39 runs):
+
+| Thermite + Foundry careers | threat 22 | T4 kit | best |
+|---|---|---|---|
+| no lean (3) | 6.8, 7.9, 8.8 h | 7.4–8.9 h | 22–23 |
+| Molten lean ×3 (6) | **4.6, 5.2, 5.8, 6.3 h**; two not yet at 7.1 h and 9.5 h | 5.4–8.4 h | 21–24 |
+| Lard + Grease, for reference (3) | 5.0, 5.1, 5.5 h | 5.3–7.6 h | 24–26 |
+
+Four of the six lean careers reached threat 22 sooner than any career without it, three of them within Lard's range. The two that didn't stalled at threat 21 with one or two slots still Tuned or Mutated, because before threat 22 the bot spends on the Smokehouse before raising part quality. That happens on every map; Lard's careers just had enough power without it. One career is good to about ±1.5 h, so read this as "most of the gap closed", not as a measured zero.
+
+**Side findings, not acted on (build tuning is on hold):**
+- **Grease Bomber's lab kit understates it.** Sticky beats its chosen Greasy by about 1.7 levels, so with its best affixes Grease sits well outside the parity band in section 2. Arc Lancer gains 0.4 the same way.
+- **Behaviors aren't in the lab kits.** Five behaviors (two Spreading, Volatile, Chilling, Toxic) add about 2 levels to Foundry, Arc Lancer, Frost Miser and Steeple, and 1.0 to Grease (`results/var_rf_behaviors.csv`). Real Malevolent kits carry 4–7.
+- **The clock moved with the bot.** With the build-following bot, Lard careers reached threat 22 at 5.0–5.5 h (v0.6.2's: 3.7 and 4.7 h). Only one Ion and one Napalm career ran (7.5 h and 4.0 h), so the ~6 h career target needs a full re-measure before anyone trusts it again.
+
+**The v0.6.2 careers, checked.** v0.6.2's eight careers reached threat 22 later than v0.6's (mean 6.2 h against 5.5 h). The suspect was the quality-upgrade fix, because the bot upgrades a lot: an upgrade now rolls a proper affix at the new quality instead of a Malevolent-strength one. Eight careers with the old upgrade put back (`results/careers_v062_oldupg.csv`, v0.6.2's bot) reached threat 22 at a mean 5.5 h. But they reached threat 18 and 20 later than both v0.6 and v0.6.2 (threat 20: 4.8 h against 3.6 and 4.1). Single careers move by 2–3 hours from one version to the next (Napalm #2: 4.0, 6.5 and 7.1 h), so eight careers can't resolve a half-hour change. The fix stays.
 
 ## 0a. v0.6.2: bug fixes, balance unchanged
 
@@ -315,7 +375,7 @@ So **all Malevolent is the 90% loadout**, and the "optimized" milestone counts i
 ## 6. Still open
 
 - **Parity is ×1.24, not ×1.20.** Steeple Marksman (×1.15), Boiler Furnace (×1.14) and Bandolier Juggler (×1.12) lead; Foundry Furnace, Slow Cooker and Fry Cook trail (×0.93). The last nerfs tried (Steeple's 2- and 3-piece halved, the Pressure Cooker once per 60 s; `results/var_P6_not_shipped.csv`) only reached ×1.22, inside the noise, so they weren't shipped. Next knobs: Rust Flats health ×1.12 (lifts Foundry, but Steeple too), a Foundry Rig 2-piece buff, Bandolier's idle-tank regen (+200%).
-- **Rust Flats is the slowest climb**, about 2 hours behind the Outskirts to threat 22 (section 3). The same knobs apply; each would need careers again.
+- **Rust Flats is the slowest climb**, about 2 hours behind the Outskirts to threat 22 (section 3). **v0.6.4:** traced to Foundry Furnace leaning on Molten, which climbing kits rarely have; Rust Flats salvage now leans Molten ×3 (section 0b). A build-side fix (less dependence on one affix) waits until build tuning reopens.
 - **The career bot is the weakest link in the clock.** Every bot fix this pass moved the milestones by hours, more than most rule changes (BALANCE_LAB.md section 8). It still never learns a lane just to re-forge a set piece (two careers kept T3 set pieces), never Refines affixes, and plays heat conservatively unless an effect rewards riding it. Real players will spread wider than the bots, in both directions.
 - **Fixed on the way: Napalm's still blueprint.** Sewer Delta offered Fryer Oil's blueprint (threat 12) before Swamp Napalm's (threat 4), so a Napalm player got nothing from the map until they had extracted from threat 12 there. One career was stuck at threat 12 for four hours with Lard alone (`results/career_trials_v06/blueprint_bug_napalm_1.csv`). The easiest blueprint now comes first. The bug was in v0.4 and v0.5 too.
 - **Some bonuses do nothing in some builds**: the strongest close-range bonus wins, so the Deep Fryer 3-piece adds nothing on a Bloom nozzle. Thrift Miser barely responds to more damage (it is fuel-bound).
