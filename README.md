@@ -1,15 +1,25 @@
-# Malevolent Meat Master: v0.6.4 (the balance pass, bug fixes, any screen size, a quicker Rust Flats)
+# Malevolent Meat Master: v0.6.5 (the balance pass, bug fixes, any screen size, a quicker Rust Flats, a rebuilt flamethrower)
 
-The sixth build of the pig-with-a-flamethrower extraction game. It is v0.5 (live fire) with a full balance pass and an FPS counter. v0.6.1 is v0.6 with one map change, v0.6.2 is v0.6.1 after a bug pass, v0.6.3 is v0.6.2 with screen-size options, and v0.6.4 is v0.6.3 with a quicker Rust Flats climb. **BALANCE_REPORT.md** has every number behind it; **BALANCE_LAB.md** the method.
+The sixth build of the pig-with-a-flamethrower extraction game. It is v0.5 (live fire) with a full balance pass and an FPS counter. v0.6.1 is v0.6 with one map change, v0.6.2 is v0.6.1 after a bug pass, v0.6.3 is v0.6.2 with screen-size options, v0.6.4 is v0.6.3 with a quicker Rust Flats climb, and v0.6.5 is v0.6.4 with the flamethrower's look rebuilt. **BALANCE_REPORT.md** has every number behind it; **BALANCE_LAB.md** the method.
 
-## What's new in v0.6.4 (the Rust Flats climb)
+## What's new in v0.6.5 (the flamethrower's look)
+
+The pig's rig was redesigned from mock-ups and references to real, film and game flamethrowers (the M2 "wand", the *Aliens* M240, Fallout's Flamer). It changes **looks only**: no stat, the muzzle and the flame all stay where they were.
+
+- **The pack rides high on the back, and the frame matches your tanks.** The frame art is picked by how many tanks you carry (strap, 2-bay, 3-bay), and each tank sits in a bay. Before, it came from the chassis lane, so 2 tanks could hang in a 3-bay frame and 3 tanks overflow a 2-bay one. A 4th tank (Rack at T4) steps on past the 3-bay frame until it gets its own art.
+- **The hose comes over the shoulder.** A thick ribbed hose, in the Line part's colour, leaves the loaded tank's top, goes over the back of the shoulder, down its front and tucks under the arm into the gun's fuel port. It no longer disappears into the arm or crosses the face, and it jumps to the new tank when you swap.
+- **The gun has a body.** A receiver housing sits just past the cuff, with a pressure gauge on the back. The pump hangs under it on braces and the filter sits on top. The barrel runs to the nozzle with the shroud as its jacket, and the igniter is a pilot burner under the nozzle's mouth (it used to sit halfway down a bare pole). The gun and hands move with the arm's firing recoil.
+- **Placeholder art:** the receiver, barrel, braces and gauge were drawn for this build. ART_GUIDE.md has their sizes, anchor points and prompts for the real ones (per-tier receivers would make upgrades show).
+- v0.6.5 has its own save folder and imports a v0.6.4 save from the main menu (shown while it has no progress). With no v0.6.4 save it offers v0.6.3, then older ones. The mock-ups that led here are on the *Flamethrower Rig Layouts* design canvas.
+
+## What came in v0.6.4 (the Rust Flats climb)
 
 - **Rust Flats salvage leans Molten.** Parts found there (drops, elite drops and set pieces) roll the **Molten** affix three times as often: about 30% of parts instead of 12%. The map panel shows it as **SALVAGE LEANS: MOLTEN x3**. Crafting and Workbench upgrades don't lean, wherever the truck is parked.
 - **Why:** the Rust Flats climb was about 2.5 hours behind the Outskirts to threat 22. With the same gear the map is no harder (Foundry Furnace there and Grease Bomber on the Outskirts reach the same threat at every quality). The gap was Molten: Foundry Furnace burns through the Rust Flats' fast-growing armor with Molten on every part, and a climbing kit rolls it on about one part in ten. With the lean, four of six Thermite careers reached threat 22 in 4.6–6.3 hours (Lard on the Outskirts: 5.0–5.5 h; Thermite without the lean: 6.8–8.8 h). BALANCE_REPORT.md section 0b has the numbers.
 - **Unchanged on purpose:** map difficulty, every build number (lanes, sets, keystones, fuels), the endgame, crafting, and the Malevolent drop gates (elites from past threat 19, other salvage from past 21).
 - **Playing it:** on the Rust Flats, keep found parts with Molten and raise their quality. Molten only helps Thermite, so it's a wasted affix for other fuels.
 - **The balance lab** (tools only): the career bot now follows each strategy's endgame build and wears a better part it has grown, careers write their kits out, and `builds.py kits` replays them (BALANCE_LAB.md section 8).
-- v0.6.4 has its own save folder and imports a v0.6.3 save from the main menu (shown while it has no progress). With no v0.6.3 save it offers v0.6.2, then older ones.
+- v0.6.4 had its own save folder and imported a v0.6.3 save.
 
 ## What came in v0.6.3 (screen size)
 
@@ -141,13 +151,13 @@ Art: the HD post-apocalyptic art pack, fitted to the game by `tools/art_pipeline
 ## Opening it
 
 1. Install **Godot 4.7.2**, the current stable release (standard build). The project is saved in Godot 4.7 format and is tested on 4.7.2. Older 4.x editors will warn that it was made with a newer version.
-2. In the Project Manager choose **Import** and select `project.godot` **in this folder** (your copy of the repository; the `versions/v0.6.4` branch keeps this build as it shipped).
-3. The first open imports the art. Press **F5** to play. To keep your progress, press **IMPORT v0.6.3 SAVE** on the main menu before starting (with no v0.6.3 save it offers v0.6.2, then v0.6.1, v0.6, v0.5, v0.4 and v0.3).
+2. In the Project Manager choose **Import** and select `project.godot` **in this folder** (your copy of the repository; the `versions/v0.6.5` branch keeps this build as it shipped).
+3. The first open imports the art. Press **F5** to play. To keep your progress, press **IMPORT v0.6.4 SAVE** on the main menu before starting (with no v0.6.4 save it offers v0.6.3, then v0.6.2, v0.6.1, v0.6, v0.5, v0.4 and v0.3).
 4. Press **F11** for fullscreen, or pick a **WINDOW SIZE** in Settings.
 
-**It is completely separate from v0.1 to v0.6.3.** This build has its own project name (*Malevolent Meat Master v0.6.4*), its own save folder (`MalevolentMeatMaster_v064`) and its own save file (`meatmaster_v064_save.json`, with `.bak` the save before it). Your older games and saves are never touched (importing only reads them). Godot also skips any sub-folder that holds its own `project.godot`, so keeping this folder inside the v0.1 folder doesn't affect v0.1.
+**It is completely separate from v0.1 to v0.6.4.** This build has its own project name (*Malevolent Meat Master v0.6.5*), its own save folder (`MalevolentMeatMaster_v065`) and its own save file (`meatmaster_v065_save.json`, with `.bak` the save before it). Your older games and saves are never touched (importing only reads them). Godot also skips any sub-folder that holds its own `project.godot`, so keeping this folder inside the v0.1 folder doesn't affect v0.1.
 
-On Windows the save is in `%APPDATA%\MalevolentMeatMaster_v064\` (settings, including the window size, in `settings.cfg` next to it). **NEW GAME** on the main menu clears it (after asking).
+On Windows the save is in `%APPDATA%\MalevolentMeatMaster_v065\` (settings, including the window size, in `settings.cfg` next to it). **NEW GAME** on the main menu clears it (after asking).
 
 ## Controls
 
@@ -319,7 +329,7 @@ assets/                        HD sprites (fitted from the art pack), fonts and 
 assets/ui/ui_theme.tres        editor preview of the UI theme (the game rebuilds it from the manifest)
 tests/                         headless test scenes (below)
 dev/content_catalog.tscn       press F6 to regenerate CONTENT_CATALOG.md
-dev/rig_preview.tscn           press F6 to check the assembled pig in six builds and aim angles
+dev/rig_preview.tscn           press F6 to check the assembled pig in six builds (1 to 4 tanks) and aim angles
 dev/balance_lab.tscn           headless batch runner: seeded, visuals-off runs played by LabBot (dev/lab_bot.gd)
 dev/progression_lab.tscn       long-play bot: plays a whole career from a fresh save
 dev/build_ui_scenes.tscn       `-- theme` refreshes assets/ui/ui_theme.tres after UI art swaps
@@ -332,8 +342,15 @@ tools/placeholder_art/         the old placeholder art generators
 
 The test scenes write to their own save files and never touch your real save.
 
+* `v065_test.tscn` (51 checks) covers v0.6.5's rig:
+  - its own save folder, importing a v0.6.4 save first; the new gun pieces are in the manifest at their sizes;
+  - 1 to 4 tanks get the strap, twin or triple frame and sit in its bays (none outside a 1-3 bay frame);
+  - the muzzle is exactly where v0.6.4 had it for every nozzle, and it doesn't recoil;
+  - every part is bolted to the gun in the right order (the shroud under the receiver, the pump below it, the filter on top, the igniter under the nozzle, the hands last), and a starter kit leaves empty slots off;
+  - the hose runs from the loaded tank to the gun's port, is drawn over the body and under the arm, follows a tank swap, the aim and the body's bob, stays clear of the face at every normal aim, and hides when the pig dies;
+  - the gun follows the arm's recoil frames, the old wand is cut off every arm frame, and a rebuild leaves no stray nodes.
 * `v064_test.tscn` (18 checks) covers v0.6.4:
-  - its own save folder, importing a v0.6.3 save first;
+  - a build's own save folder, with the newest older save offered first;
   - Rust Flats salvage and set pieces lean Molten (about 2.5x as often as on the Outskirts), no other map leans, crafted parts never do, and Rust Flats difficulty is unchanged;
   - a lean never changes how many dice a drop rolls, and gives Molten at most once per part;
   - the lab can switch a lean off or try one elsewhere (`Balance.DEST_AFFIX_LEAN`, rules files);
@@ -399,6 +416,7 @@ godot --headless --path . res://tests/v06_test.tscn
 godot --headless --path . res://tests/v062_test.tscn
 godot --headless --path . res://tests/v063_test.tscn
 godot --headless --path . res://tests/v064_test.tscn
+godot --headless --path . res://tests/v065_test.tscn
 godot --path . res://tests/display_test.tscn -- /abs/shot/dir
 godot --path . --fixed-fps 60 res://tests/fire_demo.tscn -- check key=key_backdraft_ring fuels=fuel_rad
 ```

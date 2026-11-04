@@ -1,0 +1,199 @@
+extends Node
+## v0.6.5 checks (no display needed): the build's identity and the rebuilt flamethrower rig
+## (the pack by tank count, the hose over the shoulder and under the arm, the receiver gun).
+##   godot --headless --path . res://tests/v065_test.tscn
+
+var passed := 0
+var failed := 0
+const NOZZLES := ["nozzle_bell", "nozzle_lance_t1", "nozzle_fan_t2", "nozzle_bloom_t3", "nozzle_lance_t4"]
+
+
+func check(cond: bool, what: String) -> void:
+	if cond:
+		passed += 1
+		print("PASS ", what)
+	else:
+		failed += 1
+		print("FAIL ", what)
+
+
+func _ready() -> void:
+	_identity()
+	_art()
+	await _pack()
+	await _gun()
+	await _hose()
+	await _recoil()
+	await _rebuild()
+	print("%d passed, %d failed" % [passed, failed])
+	get_tree().quit(1 if failed > 0 else 0)
+
+
+func _kit(n_tanks: int, nozzle := "nozzle_lance_t3") -> Array:
+	var parts := {}
+	for base in ["line_spool_t3", nozzle, "chassis_rack_t4", "pump_booster_t3", "igniter_smoulder_t3", "filter_distiller_t3", "shroud_insulated_t3"]:
+		parts[ItemDB.part_def(base)["slot"]] = {"base": base}
+	var fuels := ["fuel_thermite", "fuel_lard", "fuel_ion", "fuel_napalm"].slice(0, n_tanks)
+	return [parts, fuels]
+
+
+func _rig(n_tanks: int, nozzle := "nozzle_lance_t3") -> GunRig:
+	var rig := GunRig.new()
+	add_child(rig)
+	var k := _kit(n_tanks, nozzle)
+	rig.build(k[0], k[1])
+	return rig
+
+
+func _identity() -> void:
+	check(String(ProjectSettings.get_setting("application/config/custom_user_dir_name")) == "MalevolentMeatMaster_v065"
+		and GameState.SAVE_PATH == "user://meatmaster_v065_save.json", "v0.6.5 keeps its own save folder and file")
+	check(str(GameState.OLD_SAVES[0][0]) == "v0.6.4", "a v0.6.4 save is the first one offered for import")
+
+
+func _art() -> void:
+	for id in ["part_receiver", "part_barrel", "part_brace", "part_gauge"]:
+		var tex := Art.texture(id)
+		check(tex != null and Vector2(tex.get_size()) == Art.def(id)["size"], "%s is in the manifest at its stated size" % id)
+	for p in ["front", "pump", "filter", "gauge", "hose_in"]:
+		if not Art.def("part_receiver")["points"].has(p):
+			check(false, "the receiver names its %s point" % p)
+	for p in ["gun", "shroud", "nozzle"]:
+		if not Art.def("player_arm")["points"].has(p):
+			check(false, "the arm names its %s point" % p)
+	var cut: Array = Art.def("player_arm")["cut"]
+	check(cut.size() == Art.frame_count("player_arm") and Art.def("player_arm")["recoil"].size() == cut.size(), "every arm frame has a cut and a recoil")
+
+
+func _pack() -> void:
+	var want := {1: "part_chassis_strap", 2: "part_chassis_twin", 3: "part_chassis_triple", 4: "part_chassis_triple"}
+	for n in [1, 2, 3, 4]:
+		var rig := _rig(n)
+		var tex_ok: bool = rig.chassis.texture == Art.frame_texture(want[n])
+		check(tex_ok, "%d tank(s) ride in the %s frame, whatever the chassis lane" % [n, want[n]])
+		var seated := true
+		for t in rig.tank_nodes:
+			var i := int(t.get_meta("index"))
+			if t.position.distance_to(rig.chassis.position + GunRig.bay(want[n], i)) > 0.01:
+				seated = false
+		check(seated and rig.tank_nodes.size() == n, "and each tank sits in its bay (%d)" % n)
+		if n <= 3:
+			var fw := Art.frame_size(want[n]).x
+			var left := rig.chassis.position.x - Art.origin_of(want[n]).x
+			var inside := true
+			for t in rig.tank_nodes:
+				if t.position.x < left or t.position.x > left + fw:
+					inside = false
+			check(inside, "no tank hangs outside a %d-bay frame" % n)
+		check(rig.chassis.position + Art.point(want[n], "bay_0") == Art.point("player_body", "pack"), "the nearest bay lands on the body's pack point (%d)" % n)
+		rig.queue_free()
+		await get_tree().process_frame
+
+
+func _gun() -> void:
+	for noz in NOZZLES:
+		var rig := _rig(2, noz)
+		var art: String = ItemDB.part_def(noz)["art"]
+		check(rig.muzzle_local == Art.point("player_arm", "nozzle") + Art.point(art, "tip") and Art.point("player_arm", "nozzle") == Vector2(119, 0),
+			"the muzzle is where v0.6.4 had it (%s: %s)" % [noz, str(rig.muzzle_local)])
+		rig.queue_free()
+	var rig := _rig(2)
+	for slot in GunRig.LAYER_SLOTS:
+		check(rig.part_nodes.has(slot) and rig.part_nodes[slot].get_parent() == rig.gun, "the %s is bolted to the gun" % slot)
+	var order := []
+	for c in rig.gun.get_children():
+		order.append(c)
+	var rec_i := -1
+	for i in order.size():
+		if order[i] is Sprite2D and (order[i] as Sprite2D).texture == Art.frame_texture("part_receiver"):
+			rec_i = i
+	check(rec_i > order.find(rig.part_nodes["shroud"]) and rec_i < order.find(rig.part_nodes["pump"]), "the shroud tucks under the receiver, the pump hangs in front of it")
+	check(order.find(rig.part_nodes["igniter"]) < order.find(rig.part_nodes["nozzle"]), "the igniter sits behind the nozzle (a pilot under the mouth)")
+	var ign: Sprite2D = rig.part_nodes["igniter"]
+	var noz: Sprite2D = rig.part_nodes["nozzle"]
+	check(ign.position.y > noz.position.y + 4.0 and ign.position.x >= noz.position.x - 2.0, "the igniter is under the nozzle, not mid-barrel")
+	var pump: Sprite2D = rig.part_nodes["pump"]
+	var filt: Sprite2D = rig.part_nodes["filter"]
+	var at := Art.point("player_arm", "gun")
+	check(pump.position.y > at.y and filt.position.y < at.y, "the pump hangs under the receiver, the filter sits on top")
+	check(order[-1] is Sprite2D and (order[-1] as Sprite2D).texture == Art.frame_texture("player_hands"), "the hands are drawn last, over the gun")
+	# the starter kit (no filter, no shroud) still builds a whole gun
+	var starter := GunRig.new()
+	add_child(starter)
+	starter.build({"nozzle": {"base": "nozzle_bell"}, "pump": {"base": "pump_hand"}, "igniter": {"base": "igniter_spark"}, "chassis": {"base": "chassis_strap"}}, ["fuel_lard"])
+	check(not starter.part_nodes.has("filter") and not starter.part_nodes.has("shroud") and starter.part_nodes.has("pump"), "a starter kit leaves the empty slots off")
+	starter.queue_free()
+	rig.queue_free()
+	await get_tree().process_frame
+
+
+func _hose() -> void:
+	var rig := _rig(3)
+	var kids := rig.get_children()
+	check(kids.find(rig.body) < kids.find(rig.hose) and kids.find(rig.hose) < kids.find(rig.arm_pivot), "the hose is drawn over the body and under the arm (it can't clip through it)")
+	check(kids.find(rig.chassis) < kids.find(rig.body), "the pack is behind the body")
+	check(rig.hose.points[0].distance_to(rig.hose_start()) < 0.01 and rig.hose.points[-1].distance_to(rig.hose_end()) < 0.01,
+		"the hose runs from the loaded tank's outlet to the receiver's fuel port")
+	var t1: Node2D = null
+	for t in rig.tank_nodes:
+		if int(t.get_meta("index")) == 1:
+			t1 = t
+	rig.set_active_tank(1)
+	check(rig.hose.points[0].distance_to(t1.position + Art.point(FuelDB.FUELS["fuel_lard"]["art_tank"], "outlet")) < 0.01, "a tank swap moves the hose to the new tank")
+	var face_ok := true
+	var under_ok := true
+	for deg in range(-40, 41, 10):
+		rig.set_aim(deg_to_rad(float(deg)))
+		for p in rig.hose.points:
+			if p.x > -5.0 and p.x < 35.0 and p.y < -93.0 and p.y > -122.0:
+				face_ok = false
+		var end := rig.hose_end()
+		var port := rig.arm_pivot.position + Art.point("player_arm", "gun").rotated(rig.arm_pivot.rotation)
+		if end.distance_to(port) > 30.0:
+			under_ok = false
+	check(face_ok, "at any normal aim the hose stays clear of the pig's face")
+	check(under_ok, "and it always ends at the gun")
+	rig.set_bob(2.0)
+	rig._process(0.0)
+	check(rig.hose.points[16].distance_to(Art.point("player_body", "hose_0") + Vector2(0, 2)) < 0.01, "the hose bobs with the body")
+	rig.arm_pivot.visible = false
+	rig._process(0.0)
+	check(not rig.hose.visible, "a dead pig's hose hides with his gun")
+	rig.queue_free()
+	await get_tree().process_frame
+
+
+func _recoil() -> void:
+	var rig := _rig(2)
+	var recoil: Array = Art.def("player_arm")["recoil"]
+	rig.set_firing(true)
+	var ok := true
+	for f in [0, 1, 0, 1]:
+		rig.arm.frame = f
+		var idx := int(Art.def("player_arm")["anims"]["fire"]["frames"][f])
+		if not is_equal_approx(rig.gun.position.x, float(recoil[idx])):
+			ok = false
+	check(ok, "the gun follows the arm's recoil frames")
+	rig.set_firing(false)
+	check(is_equal_approx(rig.gun.position.x, float(recoil[0])), "and settles when the firing stops")
+	var muzzle := rig.muzzle_local
+	rig.set_firing(true)
+	rig.arm.frame = 0
+	check(rig.muzzle_local == muzzle, "the muzzle (and the flame) doesn't recoil")
+	var w := []
+	for idx in Art.frame_count("player_arm"):
+		w.append(rig.arm.sprite_frames.get_frame_texture("fire" if idx > 0 else "idle", maxi(0, idx - 1)).get_size().x)
+	check(w == Art.def("player_arm")["cut"].map(func(v): return float(v)), "the old bare wand is cut off every arm frame (%s)" % str(w))
+	rig.queue_free()
+	await get_tree().process_frame
+
+
+func _rebuild() -> void:
+	var rig := _rig(2)
+	await get_tree().process_frame
+	var before := rig.get_child_count()
+	var k := _kit(3)
+	rig.build(k[0], k[1])
+	await get_tree().process_frame
+	check(rig.get_child_count() == before + 1, "rebuilding with one more tank adds exactly one node (%d -> %d)" % [before, rig.get_child_count()])
+	rig.queue_free()

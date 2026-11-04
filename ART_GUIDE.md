@@ -53,7 +53,7 @@ After fitting, open `dev/rig_preview.tscn` (F6) to check the assembled pig in si
 | `scale` | On-screen scale. HD art uses `S` = 1.0; stills use 0.6667 so they fit their plots. |
 | `origin` | The pixel **inside one frame** that sits on the node's position. That's the **feet** for characters, the **shoulder pivot** for the arm and the **centre** for effects. |
 | `anims` | `name → {frames: [indices], fps, loop}`. Index = `row * hframes + col`. |
-| `points` | Named pixels inside a frame, in source pixels. These are mount points for the modular rig: `shoulder`, `chassis` and `tank_0..2` on the body; `nozzle`, `shroud`, `pump`, `igniter`, `filter` and `hose_in` on the arm; `tip` on nozzles; `outlet` on tanks. |
+| `points` | Named pixels inside a frame, in source pixels. These are mount points for the modular rig: `shoulder`, `pack` and `hose_0..3` on the body; `gun`, `shroud` and `nozzle` on the arm; `front`, `pump`, `filter`, `gauge` and `hose_in` on the receiver; `bay_N` on chassis frames; `tip` on nozzles; `outlet` on tanks. |
 | `margin` | 9-slice border, in texture pixels, for UI skins. |
 | `hotspot` | The click point for the cursor. |
 
@@ -65,21 +65,32 @@ Sizes are for **one frame**, in source pixels (= screen pixels at scale 1).
 
 ### Player and the modular flamethrower
 
-The pig is assembled from layers at runtime by `scripts/run/gun_rig.gd`, which is used in runs, the Loadout preview and the title screen. Draw order, back to front:
+The pig is assembled from layers at runtime by `scripts/run/gun_rig.gd`, which is used in runs, the Loadout preview, the Flamethrower Status sheet and the title screen. **v0.6.5 layout**: the pack rides high on the back, the hose comes over the shoulder and tucks under the arm into the gun, and the gun is a receiver body with the parts bolted to it. Draw order, back to front:
 
-1. **Tanks:** one per mounted fuel, at the body's `tank_0`/`tank_1`/`tank_2` points.
-2. **Chassis:** the frame, at the body's `chassis` point.
-3. **Fuel line:** a hose drawn in code from the active tank's `outlet` to the arm's `hose_in`. Its colour and width come from the line part in `item_db.gd` (`hose`, `hose_w`).
-4. **Body.**
-5. **Arm:** the bare wand, rotated at the shoulder for aiming.
-6. **Parts on the arm,** in this order: pump, filter, shroud, igniter, nozzle.
-7. **Hands:** on top, so the grip covers the parts.
+1. **Frame:** picked by how many tanks you carry, not by the chassis lane: `part_chassis_strap` (1), `_twin` (2), `_triple` (3 and 4). Its `bay_0` point lands on the body's `pack` point.
+2. **Tanks:** one per mounted fuel, each at a frame `bay_N` point (bottom-centre; tank 0 nearest the body). A tank past the last bay steps on by the frame's own bay spacing (the 4th tank on the triple frame).
+3. **Body.**
+4. **Fuel line:** a ribbed hose drawn in code. It runs from the loaded tank's `outlet`, through the body's `hose_0`..`hose_3` points (over the back of the shoulder, down its front, under the arm), to the receiver's `hose_in` port. Its colour and width come from the line part (`hose`, `hose_w`).
+5. **Arm:** rotated at the shoulder for aiming. The sheet still draws the old bare wand, so the rig keeps only each frame's first `cut` columns (up to the cuff).
+6. **Gun,** bolted to the arm and moved by each frame's `recoil`: barrel, shroud (its back end tucked into the receiver), **receiver**, braces and pump (slung underneath), braces and filter (on top), gauge, igniter (a pilot burner under the nozzle), nozzle.
+7. **Hands:** on top, so the cuff covers the back of the receiver.
 
 | ID | File | Frame | Frames / anims | Anchor & points |
 |---|---|---|---|---|
-| `player_body` | `player/pigman_body.png` | 144×144 | 4: `idle` (0, blink 1), `hurt` (2), `dead` (3) | origin = feet (69,141). Points: `shoulder` (75,72), `chassis` (36,84), `tank_0` (18,114), `tank_1` (0,111), `tank_2` (-18,108). **No tanks are drawn on the body.** |
-| `player_arm` | `player/pigman_arm.png` | 144×72 | 3: `idle` (0), `fire` (1,2) | origin = shoulder pivot (21,33). Points where parts bolt on: `nozzle` (140,33), `shroud` (117,33), `pump` (92,37), `igniter` (122,37), `filter` (99,29), `hose_in` (72,38). Draw it pointing **straight right**. |
+| `player_body` | `player/pigman_body.png` | 144×144 | 4: `idle` (0, blink 1), `hurt` (2), `dead` (3) | origin = feet (69,141). Points: `shoulder` (75,72), `pack` (21,101), `hose_0` (41,35), `hose_1` (48,55), `hose_2` (57,77), `hose_3` (87,84). **No tanks are drawn on the body.** |
+| `player_arm` | `player/pigman_arm.png` | 144×72 | 3: `idle` (0), `fire` (1,2) | origin = shoulder pivot (21,33). Points: `gun` (78,34) where the receiver bolts on, `shroud` (125,34) the barrel jacket's centre, `nozzle` (140,33). `cut` (80, 76, 78) and `recoil` (0, -4, -2) per frame. Draw it pointing **straight right**. An arm drawn without the wand can drop `cut`. |
 | `player_hands` | `player/pigman_hands.png` | 144×72 | 1 | Same origin as the arm. |
+| `part_receiver` | `parts/gun_receiver.png` | 36×20 | 1 | **Placeholder.** origin = left end of the centre line (0,10). Points: `front` (35,10) where the barrel starts, `pump` (18,18), `filter` (24,2), `gauge` (7,2), `hose_in` (6,18) the fuel port. |
+| `part_barrel` | `parts/gun_barrel.png` | 96×10 | 1 | **Placeholder** (the old wand's pipe). origin (0,5). The rig shows as much as reaches the nozzle. |
+| `part_brace` | `parts/gun_brace.png` | 5×8 | 1 | **Placeholder.** origin = top centre (2,0). Two hold the pump, two the filter, one the igniter. |
+| `part_gauge` | `parts/gun_gauge.png` | 11×11 | 1 | **Placeholder.** origin = bottom centre (5,10). |
+
+**Final art for the gun body.** The four placeholders were drawn in code for v0.6.5. Prompts for the real ones (add your master style prompt in front, and keep the sizes and anchors above):
+
+- *Receiver*, 36×20: "side view, facing right, of a rusty welded flamethrower receiver housing: a short riveted box, a steel band round its middle, a brass collar on the right end where the barrel screws in, a small brass fuel port underneath at the left end; flat back end on the left (it slides into the wearer's cuff)". Per-tier versions (T1 scrap tin can, T2 riveted steel, T3 brass-trimmed, T4 armoured) would make upgrades show.
+- *Barrel*, 96×10: "a horizontal steel pipe, light top edge, dark bottom edge, a few rust specks, seamless left to right".
+- *Brace*, 5×8: "a short vertical steel strut with a dark outline".
+- *Gauge*, 11×11: "a round brass pressure gauge, cream face, red needle, on a short stem".
 
 **Part sprites** (`parts/*.png`, IDs `part_<base>`). Each part's `origin` is the pixel that sits on its mount point. Nozzles also name a `tip` point, where the flame comes out (the muzzle = arm `nozzle` point + nozzle `tip`).
 
@@ -87,16 +98,16 @@ The pig is assembled from layers at runtime by `scripts/run/gun_rig.gd`, which i
 |---|---|---|
 | Nozzle | `part_nozzle_pinhole`, `_bell`, `_fan`, `_blower`, `_shower` | 39×24, 30×36, 33×42, 42×54, 30×54; origin on the left edge |
 | Shroud & Grip | `part_shroud_tape`, `_radiator`, `_cryo` | 36×24, 42×30, 42×30 |
-| Pump | `part_pump_hand`, `_bilge`, `_turbo` | 24×24, 33×27, 36×33; hangs below the wand (origin on the top edge) |
-| Igniter | `part_igniter_spark`, `_flare`, `_arc` | 21×15, 24×15, 27×21; under the muzzle |
-| Filter | `part_filter_sock`, `_charcoal`, `_centrifuge` | 21×21, 21×27, 30×30; sits on top (origin on the bottom edge) |
-| Chassis | `part_chassis_strap`, `_twin`, `_triple` | 42×78, 66×84, 90×90 (1 / 2 / 3 tank cradles) |
+| Pump | `part_pump_hand`, `_bilge`, `_turbo` | 24×24, 33×27, 36×33; hangs below the receiver on two braces (origin on the top edge) |
+| Igniter | `part_igniter_spark`, `_flare`, `_arc` | 21×15, 24×15, 27×21; a pilot under the nozzle, its tip near the mouth (origin on the left edge) |
+| Filter | `part_filter_sock`, `_charcoal`, `_centrifuge` | 21×21, 21×27, 30×30; sits on top of the receiver on two braces (origin near the bottom edge) |
+| Chassis | `part_chassis_strap`, `_twin`, `_triple` | 42×78, 66×84, 90×90 (1 / 2 / 3 tank cradles, picked by tank count since v0.6.5); `bay_N` points = tank bottom-centres |
 
 Fuel lines have no sprite; they are the code-drawn hose. **Set pieces** reuse their slot's part art, tinted with the set colour from the set's content file. Give a piece its own look by adding a manifest entry and pointing the piece's `art` field at it.
 
 **Signature tanks** (`tanks/*.png`, 36×78, origin bottom-centre (18,75), with an `outlet` point for the hose): `tank_lard` (greasy oil can), `tank_napalm` (swamp bladder jug), `tank_thermite` (crucible canister), `tank_ion` (glowing battery cell), `tank_hooch` (finned moonshine jug), and v0.4's `tank_rad` (leaded syrup flask) and `tank_fryer` (fryer-oil drum). The two v0.4 tanks are **placeholders**: recoloured copies of the Ion and Lard tanks, waiting for real art at the same size.
 
-**v0.4 archetype lanes and keystones reuse the part sprites above.** Each lane file (`content/archetypes/*.tres`) and keystone file names its sprite in **Art**: Lance uses the pinhole nozzle, Fan the fan nozzle, Bloom the shower rose, Rack the triple cradle, and so on; fuel-line lanes are drawn as hoses in the lane's **Hose Color**. To give a lane its own look, add a manifest entry `part_<slot>_<name>` with the same size and origin rules as the parts in its slot, then pick it in the lane's Art dropdown. A fourth tank sits 18 px further back than `tank_2` (the rig adds the offset), so chassis art for 4 tanks only needs to be wider.
+**v0.4 archetype lanes and keystones reuse the part sprites above.** Each lane file (`content/archetypes/*.tres`) and keystone file names its sprite in **Art**: Lance uses the pinhole nozzle, Fan the fan nozzle, Bloom the shower rose, Rack the triple cradle, and so on; fuel-line lanes are drawn as hoses in the lane's **Hose Color**. To give a lane its own look, add a manifest entry `part_<slot>_<name>` with the same size and origin rules as the parts in its slot, then pick it in the lane's Art dropdown. A fourth tank sits one bay-spacing past the triple frame's last bay; a 4-bay frame (`part_chassis_quad` with `bay_0`..`bay_3`, added to `FRAME_ART` in `gun_rig.gd`) would seat it.
 
 ### Enemies (face left, 4-frame walk loop)
 

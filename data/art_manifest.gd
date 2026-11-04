@@ -38,10 +38,11 @@ const SPRITES := {
 			"hurt": {"frames": [2], "fps": 1.0, "loop": false},
 			"dead": {"frames": [3], "fps": 1.0, "loop": false},
 		},
-		# shoulder = arm pivot, chassis = where the tank frame bolts on,
-		# tank_0..2 = bottom-centre of each mounted tank (tank_0 nearest the body)
-		"points": {"shoulder": Vector2(75, 72), "chassis": Vector2(36, 84),
-				   "tank_0": Vector2(18, 114), "tank_1": Vector2(0, 111), "tank_2": Vector2(-18, 108)},
+		# shoulder = arm pivot; pack = bottom-centre of the tank nearest the body (the frame's
+		# bay_0 lands here, v0.6.5); hose_0..3 = where the fuel line runs: over the back of
+		# the shoulder, down its front, and under the arm to the gun
+		"points": {"shoulder": Vector2(75, 72), "pack": Vector2(21, 101),
+				   "hose_0": Vector2(41, 35), "hose_1": Vector2(48, 55), "hose_2": Vector2(57, 77), "hose_3": Vector2(87, 84)},
 	},
 	"player_arm": {
 		"path": "res://assets/sprites/player/pigman_arm.png", "size": Vector2(432, 72),
@@ -51,9 +52,12 @@ const SPRITES := {
 			"idle": {"frames": [0], "fps": 1.0, "loop": true},
 			"fire": {"frames": [1, 2], "fps": 20.0, "loop": true},
 		},
-		# where each modular part bolts onto the bare wand
-		"points": {"nozzle": Vector2(140, 33), "shroud": Vector2(117, 33), "pump": Vector2(92, 37),
-				   "igniter": Vector2(122, 37), "filter": Vector2(99, 29), "hose_in": Vector2(72, 38)},
+		# v0.6.5: gun = where the receiver bolts on (just past the cuff), shroud = centre of the
+		# barrel jacket, nozzle = the nozzle's mount (the muzzle = this + the nozzle's tip)
+		"points": {"gun": Vector2(78, 34), "shroud": Vector2(125, 34), "nozzle": Vector2(140, 33)},
+		# columns of each frame kept: the sheet still draws the old bare wand, the rig cuts it off at
+		# the cuff. recoil = how far each frame's cuff sits from frame 0's (the gun follows it).
+		"cut": [80, 76, 78], "recoil": [0, -4, -2],
 	},
 	"player_hands": {"path": "res://assets/sprites/player/pigman_hands.png", "size": Vector2(144, 72), "scale": S, "origin": Vector2(21, 33)},
 	# ------------------------------------------------------------- modular flamethrower parts
@@ -75,9 +79,24 @@ const SPRITES := {
 	"part_filter_sock":       {"path": "res://assets/sprites/parts/filter_sock.png", "size": Vector2(21, 21), "scale": S, "origin": Vector2(9, 18)},
 	"part_filter_charcoal":   {"path": "res://assets/sprites/parts/filter_charcoal.png", "size": Vector2(21, 27), "scale": S, "origin": Vector2(9, 24)},
 	"part_filter_centrifuge": {"path": "res://assets/sprites/parts/filter_centrifuge.png", "size": Vector2(30, 30), "scale": S, "origin": Vector2(15, 27)},
-	"part_chassis_strap":  {"path": "res://assets/sprites/parts/chassis_strap.png", "size": Vector2(42, 78), "scale": S, "origin": Vector2(39, 39)},
-	"part_chassis_twin":   {"path": "res://assets/sprites/parts/chassis_twin.png", "size": Vector2(66, 84), "scale": S, "origin": Vector2(63, 42)},
-	"part_chassis_triple": {"path": "res://assets/sprites/parts/chassis_triple.png", "size": Vector2(90, 90), "scale": S, "origin": Vector2(87, 45)},
+	# v0.6.5: the rig picks the frame by how many tanks you carry (1 strap, 2 twin, 3-4 triple).
+	# bay_N = bottom-centre of the Nth tank, nearest the body first; a tank past the last bay
+	# steps on by the same spacing.
+	"part_chassis_strap":  {"path": "res://assets/sprites/parts/chassis_strap.png", "size": Vector2(42, 78), "scale": S, "origin": Vector2(39, 39),
+							"points": {"bay_0": Vector2(18, 74)}},
+	"part_chassis_twin":   {"path": "res://assets/sprites/parts/chassis_twin.png", "size": Vector2(66, 84), "scale": S, "origin": Vector2(63, 42),
+							"points": {"bay_0": Vector2(35, 80), "bay_1": Vector2(13, 77)}},
+	"part_chassis_triple": {"path": "res://assets/sprites/parts/chassis_triple.png", "size": Vector2(90, 90), "scale": S, "origin": Vector2(87, 45),
+							"points": {"bay_0": Vector2(52, 86), "bay_1": Vector2(32, 83), "bay_2": Vector2(13, 80)}},
+	# v0.6.5 gun body (PLACEHOLDER art, see ART_GUIDE.md). The receiver bolts on at the arm's
+	# "gun" point: front = where the barrel starts, pump = bottom centre (the pump hangs below on
+	# braces), filter = top (the filter sits above on braces), gauge = top rear, hose_in = the
+	# fuel port underneath. The barrel runs from the receiver's front to the nozzle.
+	"part_receiver": {"path": "res://assets/sprites/parts/gun_receiver.png", "size": Vector2(36, 20), "scale": S, "origin": Vector2(0, 10),
+					  "points": {"front": Vector2(35, 10), "pump": Vector2(18, 18), "filter": Vector2(24, 2), "gauge": Vector2(7, 2), "hose_in": Vector2(6, 18)}},
+	"part_barrel":   {"path": "res://assets/sprites/parts/gun_barrel.png", "size": Vector2(96, 10), "scale": S, "origin": Vector2(0, 5)},
+	"part_brace":    {"path": "res://assets/sprites/parts/gun_brace.png", "size": Vector2(5, 8), "scale": S, "origin": Vector2(2, 0)},
+	"part_gauge":    {"path": "res://assets/sprites/parts/gun_gauge.png", "size": Vector2(11, 11), "scale": S, "origin": Vector2(5, 10)},
 	# ------------------------------------------------------------- signature tanks (origin bottom centre, outlet = hose)
 	"tank_lard":     {"path": "res://assets/sprites/tanks/tank_lard.png", "size": Vector2(36, 78), "scale": S, "origin": Vector2(18, 75), "points": {"outlet": Vector2(18, 3)}},
 	"tank_napalm":   {"path": "res://assets/sprites/tanks/tank_napalm.png", "size": Vector2(36, 78), "scale": S, "origin": Vector2(18, 75), "points": {"outlet": Vector2(18, 6)}},
