@@ -67,7 +67,16 @@ void fragment() {
 		bool air_only;
 		int k = jet_at(cell, dir, core, air_only);
 		if (k >= 0) {
-			v = dir * pick4(stripe_speed, k) * puff;
+			vec2 want = dir * pick4(stripe_speed, k) * puff;
+			// past the nozzle (the spray zone) the push only steers the air, so it keeps its swirls
+			if (air_only && spray_len > 0.0) {
+				vec2 rel = cell - muzzle;
+				float acr = abs(dot(rel, vec2(-sin(aim), cos(aim))));
+				float edge = 1.0 - smoothstep(0.55, 1.0, acr / max(1.0, length(rel) * tan(max(max(stripe_half.x, stripe_half.y), max(stripe_half.z, stripe_half.w))) + nozzle_r));
+				v = mix(v, want * spray_push, 0.25 * edge);
+			} else {
+				v = want;
+			}
 		}
 		for (int i = 0; i < 4; i++) {
 			if (i >= n_bursts) {

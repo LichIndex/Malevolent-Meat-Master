@@ -22,6 +22,9 @@ uniform float nozzle_r = 2.2;   // cells
 uniform float wob = 0.0;
 uniform float puff = 1.0;
 uniform float lead = 0.0;       // cells: when the trigger goes down the jet shoots out as a column this long, then lets go
+uniform float spray_len = 0.0;  // cells: the air is pushed out across the whole cone this far from the nozzle (0 = off)
+uniform float spray_push = 1.0; // how hard (1 = the jet's own speed)
+uniform float reach_cells = 0.0; // cells: the gun's range; heat past it cools off fast (0 = off)
 uniform int n_stripes = 1;      // Gatling Drum: one stripe per firing tank
 uniform vec4 stripe_slot = vec4(0.0);
 uniform vec4 stripe_speed = vec4(400.0);   // cells / s
@@ -95,9 +98,14 @@ int jet_at(vec2 cell, out vec2 dir, out bool core, out bool air_only) {
 	float along = dot(rel, d);
 	float across = dot(rel, vec2(-d.y, d.x));
 	float hmax = max(max(stripe_half.x, stripe_half.y), max(stripe_half.z, stripe_half.w));
-	float wdt = nozzle_r + clamp(along, 0.0, jet_len * 2.0) * tan(hmax) * 0.6;
+	float fan = spray_len > 0.0 ? 1.0 : 0.6;
+	float wdt = nozzle_r + clamp(along, 0.0, max(jet_len * 2.0, spray_len)) * tan(hmax) * fan;
+	if (spray_len > 0.0 && along > jet_len) {
+		// a ragged, shifting edge so the spray doesn't print the cone's outline
+		wdt *= 0.8 + 0.35 * vn(vec2(along * 0.15, t * 6.0) + sign(across) * 7.3);
+	}
 	air_only = along > jet_len;
-	if (along < -0.5 || along > max(jet_len, lead) || abs(across) > wdt) {
+	if (along < -0.5 || along > max(max(jet_len, lead), spray_len) || abs(across) > wdt) {
 		return -1;
 	}
 	float kr = clamp(across / wdt, -1.0, 1.0);

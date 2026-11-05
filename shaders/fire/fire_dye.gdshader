@@ -41,6 +41,9 @@ void fragment() {
 		float S = texture(scr, (cell - v * dt + vec2(0.0, 25.0 / cell_px * dt)) / grid).y;
 		float T = a.x;
 		float Tc = T * exp(-dot(w, cool4) * dt);
+		if (reach_cells > 0.0 && mode == 0 && length(cell - muzzle) > reach_cells) {
+			Tc *= exp(-5.0 * dt);              // past the gun's range the flame dies off fast
+		}
 		S = (S + (T - Tc) * dot(w, soot4)) * exp(-dot(w, smoke_fade4) * dt);
 		S *= pow(0.8, mk.r * dt * 60.0);          // smoke can't build up inside a body
 		T = min(1.0, Tc + dot(w, liquid_burn4) * (M + L * 0.5) * dt);
