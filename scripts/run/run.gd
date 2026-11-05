@@ -508,8 +508,11 @@ func _drop_loot(e: Enemy, center: Vector2, killer := -1) -> void:
 		_fly_pickup("pickup_crate", 0, center)
 		var is_set := GameState.item_set(it) != ""
 		var is_key := ItemDB.part_def(it["base"]).has("keystone")
-		_banner(("KEYSTONE: " if is_key else "SET PIECE: " if is_set else "SALVAGE: ") + GameState.item_name(it).to_upper(),
-			Color("ff5a2a") if is_key else SetDB.set_color(GameState.item_set(it)) if is_set else ItemDB.quality_color(it["quality"]), 2.4 if is_key else 1.6)
+		if not GameState.loot_keeps(it):       # v0.6.7: the loot filter will scrap it on the way home
+			_banner("FILTERED: " + GameState.item_name(it).to_upper(), UITheme.TEXT_DIM, 1.0)
+		else:
+			_banner(("KEYSTONE: " if is_key else "SET PIECE: " if is_set else "SALVAGE: ") + GameState.item_name(it).to_upper(),
+				Color("ff5a2a") if is_key else SetDB.set_color(GameState.item_set(it)) if is_set else ItemDB.quality_color(it["quality"]), 2.4 if is_key else 1.6)
 		_sfx("crate", -4.0, 0.0)
 
 

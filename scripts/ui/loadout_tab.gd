@@ -4,6 +4,7 @@ extends Control
 ## chassis mounts, pick armour. The preview shows the assembled pig.
 ## v0.4: saved loadouts (unlimited, named, with notes and build codes);
 ## parts in a saved loadout are locked from scrapping.
+## v0.6.7: part locks, stash filters (show / slot / tier / lane), SCRAP SHOWN, the loot filter.
 
 var _rig: GunRig
 var _rig_holder: Node2D
@@ -15,6 +16,20 @@ var _stats: PanelKit
 var _sel := {"kind": "slot", "slot": "line"}
 var _filter_ids := ["", "line", "nozzle", "chassis", "pump", "igniter", "filter", "shroud", "tankmod", "set"]
 var _filter_i := 0
+var _show: OptionButton              # v0.6.7: all / unequipped / equipped / locked / fails the loot filter
+var _show_ids := ["all", "unequipped", "equipped", "locked", "filtered"]
+var _show_i := 0
+var _tier: OptionButton
+const TIER_SETS := [[], [0], [1], [2], [3], [4], [0, 1, 2], [0, 1, 2, 3]]
+const TIER_NAMES := ["ANY TIER", "T0", "T1", "T2", "T3", "T4", "T2 & BELOW", "T3 & BELOW"]
+var _tier_i := 0
+var _lane: OptionButton
+var _lane_ids := [""]
+var _lane_f := ""
+var _mass: Button
+var _mass_uids := []                 # what SCRAP SHOWN would take (the list minus protected parts)
+var _mass_armed_at := -100000        # ticks of the first press; a second within 5 s scraps
+var _mass_timer: Timer               # puts the button back when the 5 s run out
 var _kit: PanelKit                   # used only for deferred rebuilds
 var _lo_sel := -1                    # selected saved loadout
 var _lo_confirm := -1                # loadout waiting for a second DELETE press
@@ -47,19 +62,43 @@ func _ready() -> void:
 	mid.add_theme_constant_override("separation", 6)
 	add_child(mid)
 	var mh := HBoxContainer.new()
+	mh.add_theme_constant_override("separation", 3)
 	mid.add_child(mh)
-	mh.add_child(UITheme.label("STASH", UITheme.SIZE_NORMAL, UITheme.ACCENT))
-	_filter = OptionButton.new()
-	_filter.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_filter.focus_mode = Control.FOCUS_NONE
-	_filter.fit_to_longest_item = false
-	_filter.clip_text = true
+	_show = _dropdown(["ALL PARTS", "UNEQUIPPED", "EQUIPPED", "LOCKED", "FAILS LOOT FILTER"], 1.4)
+	_show.tooltip_text = "Which parts the list shows. FAILS LOOT FILTER shows what your loot filter would scrap, to clean the stash with SCRAP SHOWN."
+	_show.item_selected.connect(func(i):
+		_show_i = i
+		_disarm()
+		_refresh_stash())
+	mh.add_child(_show)
+	_tier = _dropdown(TIER_NAMES, 1.0)
+	_tier.tooltip_text = "Show one tier, or a tier and everything below it."
+	_tier.item_selected.connect(func(i):
+		_tier_i = i
+		_disarm()
+		_refresh_stash())
+	mh.add_child(_tier)
+	var mh2 := HBoxContainer.new()
+	mh2.add_theme_constant_override("separation", 3)
+	mid.add_child(mh2)
+	var slot_names := []
 	for f in _filter_ids:
-		_filter.add_item("ALL PARTS" if f == "" else ("SET PIECES" if f == "set" else String(ItemDB.SLOT_NAMES[f]).to_upper()))
+		slot_names.append("ALL SLOTS" if f == "" else ("SET PIECES" if f == "set" else String(ItemDB.SLOT_NAMES[f]).to_upper()))
+	_filter = _dropdown(slot_names, 1.0)
 	_filter.item_selected.connect(func(i):
 		_filter_i = i
+		_lane_f = ""
+		_disarm()
+		_refresh_lane_options()
 		_refresh_stash())
-	mh.add_child(_filter)
+	mh2.add_child(_filter)
+	_lane = _dropdown(["ANY LANE"], 1.0)
+	_lane.item_selected.connect(func(i):
+		_lane_f = _lane_ids[i]
+		_disarm()
+		_refresh_stash())
+	mh2.add_child(_lane)
+	_refresh_lane_options()
 	var sc := ScrollContainer.new()
 	sc.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	sc.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
@@ -68,12 +107,31 @@ func _ready() -> void:
 	_stash.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_stash.add_theme_constant_override("separation", 3)
 	sc.add_child(_stash)
-	var junk := UITheme.button("SCRAP ALL JUNK")
-	junk.tooltip_text = "Scraps every unequipped Junk or Scavenged part that has no set and no special effect. Scrapping gives materials, not Energy Sprinkles."
+	var bottom := HBoxContainer.new()
+	bottom.add_theme_constant_override("separation", 3)
+	mid.add_child(bottom)
+	_mass = UITheme.button("SCRAP SHOWN")
+	_mass.tooltip_text = "Scraps (or breaks down) every part the list shows, except equipped parts, locked parts, parts in a saved loadout and keystones. Press twice."
+	_mass.clip_text = true
+	_mass.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	_mass.custom_minimum_size = Vector2(0, 36)
+	_mass.add_theme_font_size_override("font_size", 16)
+	_mass.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_mass.size_flags_stretch_ratio = 1.5
+	_mass.pressed.connect(_mass_scrap)
+	bottom.add_child(_mass)
+	_mass_timer = Timer.new()
+	_mass_timer.one_shot = true
+	_mass_timer.timeout.connect(_refresh_mass)
+	add_child(_mass_timer)
+	var junk := UITheme.button("SCRAP JUNK")
+	junk.tooltip_text = "Scraps every unequipped Junk or Scavenged part that has no set and no special effect (locked parts are kept). Scrapping gives materials, not Energy Sprinkles."
 	junk.clip_text = true
 	junk.custom_minimum_size = Vector2(0, 36)
+	junk.add_theme_font_size_override("font_size", 16)
+	junk.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	junk.pressed.connect(_scrap_junk)
-	mid.add_child(junk)
+	bottom.add_child(junk)
 
 	var dsc := ScrollContainer.new()
 	dsc.position = Vector2(632, 0)
@@ -125,9 +183,11 @@ func _build_rig() -> void:
 
 func _select(sel: Dictionary) -> void:
 	_sel = sel
-	if sel["kind"] == "slot" and _filter_ids.has(sel["slot"]):
+	if sel["kind"] == "slot" and _filter_ids.has(sel["slot"]) and _filter_ids.find(sel["slot"]) != _filter_i:
 		_filter_i = _filter_ids.find(sel["slot"])
 		_filter.select(_filter_i)
+		_disarm()
+		_refresh_lane_options()
 	_refresh_slots()
 	_refresh_stash()
 	_refresh_details()
@@ -165,15 +225,73 @@ func _refresh_slots() -> void:
 	var lsel := {"kind": "loadouts"}
 	var lb := _slots.list_button("LOADOUTS (%d SAVED)" % GameState.loadouts.size(), "icon_crate", UITheme.ACCENT, _select.bind(lsel), _is_sel(lsel))
 	lb.tooltip_text = "Save, name and swap whole builds. No limit."
+	var fsel := {"kind": "loot"}
+	var on := bool(GameState.loot_filter.get("on", false))
+	var fb := _slots.list_button("LOOT FILTER: %s" % ("ON" if on else "OFF"), "icon_crate", UITheme.GOOD if on else UITheme.TEXT_DIM, _select.bind(fsel), _is_sel(fsel))
+	fb.tooltip_text = "Pick the tiers and lanes of salvage to keep. The rest is scrapped on the way home."
+
+
+func _dropdown(items: Array, ratio: float) -> OptionButton:
+	var o := OptionButton.new()
+	o.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	o.size_flags_stretch_ratio = ratio
+	o.focus_mode = Control.FOCUS_NONE
+	o.fit_to_longest_item = false
+	o.clip_text = true
+	o.custom_minimum_size = Vector2(0, 34)
+	o.add_theme_font_size_override("font_size", 16)
+	for t in items:
+		o.add_item(String(t))
+	return o
+
+
+## The lane list follows the slot filter: that slot's lanes, or every lane.
+func _refresh_lane_options() -> void:
+	var f: String = _filter_ids[_filter_i]
+	_lane_ids = [""]
+	var names := ["ANY LANE"]
+	var slots: Array = [f] if f != "" and f != "set" else ItemDB.SLOTS + ["tankmod"]
+	for slot in slots:
+		for l in ItemDB.lanes_for_slot(slot):
+			_lane_ids.append(l)
+			var nm := String(ItemDB.ARCHETYPES[l]["name"]).to_upper()
+			names.append(nm)
+	_lane.clear()
+	for t in names:
+		_lane.add_item(t)
+	var i := maxi(0, _lane_ids.find(_lane_f))
+	_lane_f = _lane_ids[i]
+	_lane.select(i)
 
 
 func _item_matches_filter(it: Dictionary) -> bool:
 	var f: String = _filter_ids[_filter_i]
-	if f == "":
-		return true
-	if f == "set":
-		return GameState.item_set(it) != ""
-	return GameState.item_slot(it) == f
+	if f == "set" and GameState.item_set(it) == "":
+		return false
+	if f != "" and f != "set" and GameState.item_slot(it) != f:
+		return false
+	var uid := int(it["uid"])
+	match _show_ids[_show_i]:
+		"unequipped":
+			if GameState.is_equipped(uid):
+				return false
+		"equipped":
+			if not GameState.is_equipped(uid):
+				return false
+		"locked":
+			if not GameState.is_locked(it):
+				return false
+		"filtered":
+			var lf: Dictionary = GameState.loot_filter.duplicate()
+			lf["on"] = true
+			if GameState.loot_keeps(it, lf):
+				return false
+	var ts: Array = TIER_SETS[_tier_i]
+	if not ts.is_empty() and not ts.has(GameState.item_tier(it)):
+		return false
+	if _lane_f != "" and GameState.item_lane(it) != _lane_f:
+		return false
+	return true
 
 
 func _refresh_stash() -> void:
@@ -183,9 +301,12 @@ func _refresh_stash() -> void:
 	var items := GameState.stash.duplicate()
 	items.sort_custom(_sort_items)
 	var shown := 0
+	_mass_uids = []
 	for it in items:
 		if not _item_matches_filter(it):
 			continue
+		if GameState.mass_scrap_ok(it):
+			_mass_uids.append(int(it["uid"]))
 		var slot := GameState.item_slot(it)
 		var sid := GameState.item_set(it)
 		var label := GameState.item_name(it)
@@ -197,12 +318,54 @@ func _refresh_stash() -> void:
 			label += " *"
 		if GameState.in_loadout(int(it["uid"])):
 			label += " [SAVED]"
+		if GameState.is_locked(it):
+			label += " [LOCK]"
 		var col := SetDB.set_color(sid) if sid != "" else ItemDB.quality_color(it["quality"])
 		var sel := {"kind": "item", "uid": it["uid"]}
 		_details.list_button(label, ItemDB.SLOT_ICONS.get(slot, "icon_line"), col, _select.bind(sel), _is_sel(sel), _stash)
 		shown += 1
 	if shown == 0:
-		_stash.add_child(UITheme.label("NOTHING HERE YET. CRAFT AT THE WORKBENCH OR FIND SALVAGE.", UITheme.SIZE_SMALL, UITheme.TEXT_DIM))
+		var empty := GameState.stash.is_empty()
+		var l := UITheme.label("NOTHING HERE YET. CRAFT AT THE WORKBENCH OR FIND SALVAGE." if empty else "NO PART MATCHES THESE FILTERS.", UITheme.SIZE_SMALL, UITheme.TEXT_DIM)
+		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		_stash.add_child(l)
+	_refresh_mass()
+
+
+func _armed() -> bool:
+	return Time.get_ticks_msec() - _mass_armed_at < 5000
+
+
+func _disarm() -> void:
+	_mass_armed_at = -100000
+
+
+func _refresh_mass() -> void:
+	var n := _mass_uids.size()
+	_mass.disabled = n == 0
+	if _armed() and n > 0:
+		_mass.text = "CONFIRM: SCRAP %d" % n
+		_mass.add_theme_color_override("font_color", UITheme.BAD)
+	else:
+		_mass.text = "SCRAP SHOWN (%d)" % n
+		_mass.remove_theme_color_override("font_color")
+
+
+## v0.6.7: the first press arms it (5 s), the second scraps everything the list shows that
+## may go: never equipped, locked or loadout parts, nor keystones.
+func _mass_scrap() -> void:
+	if _mass_uids.is_empty():
+		return
+	if not _armed():
+		_mass_armed_at = Time.get_ticks_msec()
+		_refresh_mass()
+		_mass_timer.start(5.1)
+		return
+	_disarm()
+	var sum := GameState.scrap_many(_mass_uids.duplicate())
+	Sfx.play("buy", -6.0)
+	GameState.notify.emit("Scrapped %d part%s for %s" % [int(sum["n"]), "" if int(sum["n"]) == 1 else "s", GameState.gains_text(sum).to_lower()], UITheme.ARMOR)
+	_rebuild()
 
 
 func _sort_items(a: Dictionary, b: Dictionary) -> bool:
@@ -244,6 +407,8 @@ func _refresh_details() -> void:
 			_armor_details()
 		"loadouts":
 			_loadouts_details()
+		"loot":
+			_loot_details()
 
 
 func _item_details(it: Dictionary) -> void:
@@ -289,10 +454,27 @@ func _item_details(it: Dictionary) -> void:
 		for i in GameState.tanks.size():
 			if GameState.tanks[i]["fuel"] != "":
 				_details.action("PUT ON TANK %d" % (i + 1), {}, _put_mod.bind(i, it["uid"]), int(GameState.tanks[i]["mod"]) != int(it["uid"]))
-	elif not equipped:
-		_details.action("EQUIP", {}, _equip.bind(it["uid"]))
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 3)
+	_details.add_child(row)
+	if slot != "tankmod" and not equipped:
+		var eb := UITheme.button("EQUIP")
+		eb.custom_minimum_size = Vector2(0, 38)
+		eb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		eb.size_flags_stretch_ratio = 1.6
+		eb.pressed.connect(_equip.bind(it["uid"]))
+		row.add_child(eb)
+	var user_lock := GameState.is_locked(it)
+	var lk := UITheme.button("UNLOCK" if user_lock else "LOCK")
+	lk.custom_minimum_size = Vector2(0, 38)
+	lk.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	lk.tooltip_text = "A locked part can't be scrapped, broken down or mass-scrapped. You can still wear, refine and re-forge it."
+	lk.pressed.connect(_toggle_lock.bind(int(it["uid"])))
+	row.add_child(lk)
 	var locked := GameState.in_loadout(int(it["uid"]))
-	if not equipped and not locked:
+	if user_lock and not equipped:
+		_details.note("LOCKED: IT CAN'T BE SCRAPPED OR BROKEN DOWN UNTIL YOU UNLOCK IT.", UITheme.ACCENT)
+	elif not equipped and not locked:
 		var extra := ""
 		var lane := GameState.item_lane(it)
 		if lane != "" and not GameState.lane_blueprints.has(lane):
@@ -617,20 +799,79 @@ func _scrap(uid: int) -> void:
 
 
 func _scrap_junk() -> void:
-	var before := GameState.mats.duplicate()
-	var n := 0
-	for it in GameState.stash.duplicate():
-		if int(it["quality"]) <= 1 and not GameState.is_equipped(it["uid"]) and not GameState.in_loadout(int(it["uid"])) \
-				and GameState.item_set(it) == "" and it.get("behavior", "") == "" and not ItemDB.part_def(it["base"]).has("keystone"):
-			if GameState.scrap(it["uid"]) > 0:
-				n += 1
+	var uids := []
+	for it in GameState.stash:
+		if int(it["quality"]) <= 1 and GameState.mass_scrap_ok(it) and GameState.item_set(it) == "" and it.get("behavior", "") == "":
+			uids.append(int(it["uid"]))
+	var sum := GameState.scrap_many(uids)
 	Sfx.play("buy", -6.0)
-	var got := []
-	for m in WorldDB.MAT_ORDER:
-		var d := int(round(float(GameState.mats[m]) - float(before[m])))
-		if d > 0:
-			got.append("%d %s" % [d, String(WorldDB.MATERIALS[m]["name"]).to_lower()])
-	GameState.notify.emit("Scrapped %d junk part%s for %s" % [n, "" if n == 1 else "s", ", ".join(PackedStringArray(got)) if not got.is_empty() else "nothing"], UITheme.ARMOR)
+	var n := int(sum["n"])
+	GameState.notify.emit("Scrapped %d junk part%s for %s" % [n, "" if n == 1 else "s", GameState.gains_text(sum).to_lower() if n > 0 else "nothing"], UITheme.ARMOR)
+
+
+func _toggle_lock(uid: int) -> void:
+	var it := GameState.find_item(uid)
+	GameState.set_locked(uid, not GameState.is_locked(it))
+	Sfx.play("ui_click", -6.0)
+
+
+# ----------------------------------------------------------------------- v0.6.7: loot filter
+func _loot_details() -> void:
+	var f: Dictionary = GameState.loot_filter
+	var on := bool(f.get("on", false))
+	_details.header("Loot filter", UITheme.ACCENT, "icon_crate", "salvage it doesn't keep is scrapped on the way home")
+	var tb := _details.action("FILTER ON: PRESS TO TURN IT OFF" if on else "FILTER OFF: PRESS TO TURN IT ON", {}, func(): GameState.set_loot_filter("on", not on))
+	tb.add_theme_color_override("font_color", UITheme.GOOD if on else UITheme.TEXT_DIM)
+	_details.note("KEEP THESE TIERS", UITheme.ACCENT)
+	var tiers := HBoxContainer.new()
+	tiers.add_theme_constant_override("separation", 3)
+	_details.add_child(tiers)
+	for t in [1, 2, 3, 4]:
+		var b := _chip("T%d" % t, (f.get("tiers", []) as Array).has(t), GameState.toggle_loot_tier.bind(t))
+		tiers.add_child(b)
+	_details.note("KEEP THESE LANES (A SLOT WITH NONE PICKED KEEPS THEM ALL)", UITheme.ACCENT)
+	for slot in ItemDB.SLOTS + ["tankmod"]:
+		var picked := false
+		for l in ItemDB.lanes_for_slot(slot):
+			if (f.get("lanes", []) as Array).has(l):
+				picked = true
+		var nl := UITheme.label(String(ItemDB.SLOT_NAMES.get(slot, slot)).to_upper() + ("" if picked else ": ANY LANE"), 14, UITheme.TEXT if picked else UITheme.TEXT_DIM)
+		_details.add_child(nl)
+		var grid := HBoxContainer.new()
+		grid.add_theme_constant_override("separation", 3)
+		_details.add_child(grid)
+		for l in ItemDB.lanes_for_slot(slot):
+			var c := _chip(String(ItemDB.ARCHETYPES[l]["name"]).to_upper(), (f.get("lanes", []) as Array).has(l), GameState.toggle_loot_lane.bind(l))
+			c.tooltip_text = "%s: keep %s %s salvage" % [ItemDB.SLOT_NAMES.get(slot, slot), ItemDB.ARCHETYPES[l]["name"], "(and the other picked lanes)" if picked else "only"]
+			grid.add_child(c)
+	var keep := HBoxContainer.new()
+	keep.add_theme_constant_override("separation", 3)
+	_details.add_child(keep)
+	keep.add_child(_chip("ALWAYS KEEP SET PIECES", bool(f.get("keep_sets", true)), func(): GameState.set_loot_filter("keep_sets", not bool(f.get("keep_sets", true)))))
+	keep.add_child(_chip("ALWAYS KEEP MALEVOLENT", bool(f.get("keep_mal", true)), func(): GameState.set_loot_filter("keep_mal", not bool(f.get("keep_mal", true)))))
+	_details.note("KEYSTONES ARE ALWAYS KEPT. SCRAPPED SALVAGE STILL GIVES ITS MATERIALS (OR SHARDS) AND MUTAGEN, TEACHES ITS LANE AND FILLS THE LIBRARY. A DEATH LOSES SALVAGE AS ALWAYS.")
+	var lf: Dictionary = f.duplicate()
+	lf["on"] = true
+	var would := 0
+	for it in GameState.stash:
+		if not GameState.loot_keeps(it, lf) and GameState.mass_scrap_ok(it):
+			would += 1
+	_details.stat("Stash parts it wouldn't keep", "%d" % would, UITheme.ACCENT if would > 0 else UITheme.TEXT_DIM)
+	_details.note("IT ONLY SORTS NEW SALVAGE. TO CLEAR THOSE OUT OF THE STASH, SHOW 'FAILS LOOT FILTER' AND PRESS SCRAP SHOWN.")
+	_details.action("RESET: KEEP EVERY TIER AND LANE", {}, GameState.reset_loot_filter)
+
+
+func _chip(t: String, pressed: bool, cb: Callable) -> Button:
+	var b := UITheme.button(t)
+	b.toggle_mode = true
+	b.set_pressed_no_signal(pressed)
+	b.clip_text = true
+	b.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	b.custom_minimum_size = Vector2(0, 30)
+	b.add_theme_font_size_override("font_size", 14)
+	b.pressed.connect(cb)
+	return b
 
 
 func _put_mod(mount: int, uid: int) -> void:

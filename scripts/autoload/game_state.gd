@@ -8,7 +8,7 @@ signal changed                       # structural change: rebuild UI
 signal ticked                        # idle tick: refresh numbers/timers
 signal notify(text: String, color: Color)
 
-const SAVE_PATH := "user://meatmaster_v066_save.json"
+const SAVE_PATH := "user://meatmaster_v067_save.json"
 const SAVE_VERSION := 3            # 3 = v0.4 (loadouts, lanes, Library); 2 = v0.3, still loads
 
 var save_path: String = SAVE_PATH
@@ -46,6 +46,9 @@ var sauced_meat: Array = []          # + taste, value_mult, recipe
 var smoker: Array = []               # sauced lots loaded for the next run
 var smoker_cook: float = 0.0          # v0.6.6: how far the loaded batch has smoked between runs (0-1)
 var smoker_hold := false             # v0.6.6: UNLOAD SMOKER pauses it between runs until you load it (or fight)
+## v0.6.7: what salvage comes home as a part when you extract; the rest is scrapped on the
+## way home. See loot_keeps(). Off by default.
+var loot_filter: Dictionary = {}
 var _smoked_cuts := 0                # v0.6.6: cuts the hub smoker finished this advance_time (one toast for them all)
 var cooked_meat: Array = []          # + over (overcooked)
 var sauces: Array = []               # ready batches {recipe, taste, portions, value_mult}
@@ -172,6 +175,7 @@ func _reset_state() -> void:
 	smoker = []
 	smoker_cook = 0.0
 	smoker_hold = false
+	loot_filter = default_loot_filter()
 	cooked_meat = []
 	sauces = []
 	pots = []
@@ -215,7 +219,7 @@ func save_game() -> void:
 		"lures_owned": lures_owned, "active_lure": active_lure,
 		"raw_meat": raw_meat, "sauced_meat": sauced_meat, "smoker": smoker, "cooked_meat": cooked_meat,
 		"sauces": sauces, "pots": pots, "smoker_target": smoker_target,
-		"smoker_cook": smoker_cook, "smoker_hold": smoker_hold,
+		"smoker_cook": smoker_cook, "smoker_hold": smoker_hold, "loot_filter": loot_filter,
 		"parked": parked, "destination": destination, "heat_dial": heat_dial, "rep": rep, "fatigue": fatigue,
 		"rep_rewards_claimed": rep_rewards_claimed, "sell_acc": sell_acc, "sales_today": sales_today,
 		"cat_queue": cat_queue, "cat_acc": cat_acc, "stats": stats, "best_threat_at": best_threat_at,
@@ -291,6 +295,7 @@ func _set_aside(path: String) -> String:
 ## Saves from earlier versions, newest first: label, user folder, file, save version.
 ## Each version keeps its own user folder, so playing one never touches another.
 const OLD_SAVES := [
+	["v0.6.6", "MalevolentMeatMaster_v066", "meatmaster_v066_save.json", 3],
 	["v0.6.5", "MalevolentMeatMaster_v065", "meatmaster_v065_save.json", 3],
 	["v0.6.4", "MalevolentMeatMaster_v064", "meatmaster_v064_save.json", 3],
 	["v0.6.3", "MalevolentMeatMaster_v063", "meatmaster_v063_save.json", 3],
@@ -426,6 +431,7 @@ func _load_data(d: Dictionary) -> bool:
 	smoker_target = str(d.get("smoker_target", ""))
 	smoker_cook = clampf(float(d.get("smoker_cook", 0.0)), 0.0, 1.0) if not smoker.is_empty() else 0.0
 	smoker_hold = bool(d.get("smoker_hold", false))
+	loot_filter = _sanitize_loot_filter(d.get("loot_filter", {}))
 	parked = str(d.get("parked", "outskirts"))
 	destination = str(d.get("destination", "outskirts"))
 	if not WorldDB.DESTINATIONS.has(parked):
@@ -571,8 +577,9 @@ func _sanitize_item(raw) -> Dictionary:
 			if not tt.has(int(i)):
 				tt.append(int(i))
 		it["touched"] = tt
-	if raw.has("locked"):
-		it["locked"] = raw["locked"]
+	var lk = raw.get("locked", false)        # v0.6.7: the player's lock (a v0.4 placeholder key until now)
+	if lk is bool and lk:
+		it["locked"] = true
 	return it
 
 
@@ -992,13 +999,39 @@ func shard_value(it: Dictionary) -> int:
 	return Balance.SHARDS_PER_BREAKDOWN + 2 * int(it["quality"])
 
 
+## Scraps (or, for a set piece, breaks down) one part. Returns the shards for a set piece,
+## else the materials gained; 0 when the part can't go (equipped, in a saved loadout, locked).
 func scrap(uid: int) -> int:
 	var it := find_item(uid)
-	if it.is_empty() or is_equipped(uid) or in_loadout(uid):
+	if it.is_empty() or not can_scrap(it):
 		return 0
 	stash.erase(it)
+	var got := _scrap_gains(it)
+	_commit()
+	return int(got["shards"]) if item_set(it) != "" else int(got["mat_total"])
+
+
+## Whether a part may be scrapped or broken down: not worn, not in a saved loadout, not locked.
+func can_scrap(it: Dictionary) -> bool:
+	if it.is_empty():
+		return false
+	var uid := int(it["uid"])
+	return not is_equipped(uid) and not in_loadout(uid) and not is_locked(it)
+
+
+## v0.6.7: mass scrap leaves keystones alone too (scrap those one at a time).
+func mass_scrap_ok(it: Dictionary) -> bool:
+	return can_scrap(it) and not ItemDB.part_def(it.get("base", "")).has("keystone")
+
+
+## The part's scrap payout, applied: Library, Mutagen, its lane blueprint, then shards for a
+## set piece or materials for anything else. The part must already be out of the stash.
+func _scrap_gains(it: Dictionary) -> Dictionary:
+	var out := {"n": 1, "mats": {}, "mat_total": 0, "shards": 0, "mutagen": 0}
 	_record_library(it)
-	mutagen += int(EndgameDB.MUTAGEN_SCRAP[clampi(int(it["quality"]), 0, 4)])
+	var mg := int(EndgameDB.MUTAGEN_SCRAP[clampi(int(it["quality"]), 0, 4)])
+	mutagen += mg
+	out["mutagen"] = mg
 	var lane := item_lane(it)
 	if lane != "" and not lane_blueprints.has(lane):
 		lane_blueprints.append(lane)
@@ -1006,15 +1039,162 @@ func scrap(uid: int) -> int:
 	if item_set(it) != "":
 		var s := shard_value(it)
 		shards += s
-		_commit()
-		return s
+		out["shards"] = s
+		return out
 	var v := scrap_value(it)
-	var total := 0
 	for m in v:
 		add_mat(m, float(v[m]), false)          # like run loot, scrapping can overfill storage
-		total += int(v[m])
+		out["mats"][m] = int(v[m])
+		out["mat_total"] = int(out["mat_total"]) + int(v[m])
+	return out
+
+
+static func _add_gains(sum: Dictionary, got: Dictionary) -> void:
+	for k in ["n", "mat_total", "shards", "mutagen"]:
+		sum[k] = int(sum.get(k, 0)) + int(got.get(k, 0))
+	var sm: Dictionary = sum.get("mats", {})
+	for m in got.get("mats", {}):
+		sm[m] = int(sm.get(m, 0)) + int(got["mats"][m])
+	sum["mats"] = sm
+
+
+## v0.6.7: scraps every listed part that mass_scrap_ok allows, with one save at the end.
+## Returns the totals: n, mats {}, mat_total, shards, mutagen, skipped.
+func scrap_many(uids: Array) -> Dictionary:
+	var sum := {"n": 0, "mats": {}, "mat_total": 0, "shards": 0, "mutagen": 0, "skipped": 0}
+	for uid in uids:
+		var it := find_item(int(uid))
+		if not mass_scrap_ok(it):
+			sum["skipped"] = int(sum["skipped"]) + 1
+			continue
+		stash.erase(it)
+		_add_gains(sum, _scrap_gains(it))
+	if int(sum["n"]) > 0:
+		_commit()
+	return sum
+
+
+## "12 SCRAP METAL + 4 MUTANT BITS, 6 SHARDS, 1 MUTAGEN" for scrap totals ("NOTHING" if empty).
+func gains_text(sum: Dictionary) -> String:
+	var parts := []
+	var mp := []
+	for m in WorldDB.MAT_ORDER:
+		if int(sum.get("mats", {}).get(m, 0)) > 0:
+			mp.append("%d %s" % [int(sum["mats"][m]), String(WorldDB.MATERIALS[m]["name"]).to_upper()])
+	if not mp.is_empty():
+		parts.append(" + ".join(PackedStringArray(mp)))
+	if int(sum.get("shards", 0)) > 0:
+		parts.append("%d SHARDS" % int(sum["shards"]))
+	if int(sum.get("mutagen", 0)) > 0:
+		parts.append("%d MUTAGEN" % int(sum["mutagen"]))
+	return ", ".join(PackedStringArray(parts)) if not parts.is_empty() else "NOTHING"
+
+
+# ----------------------------------------------------------------------- v0.6.7: locks
+func is_locked(it: Dictionary) -> bool:
+	return bool(it.get("locked", false))
+
+
+## A locked part can't be scrapped, broken down or mass-scrapped (it can still be worn,
+## refined and re-forged).
+func set_locked(uid: int, on: bool) -> void:
+	var it := find_item(uid)
+	if it.is_empty():
+		return
+	if on:
+		it["locked"] = true
+	else:
+		it.erase("locked")
 	_commit()
-	return total
+
+
+# ----------------------------------------------------------------------- v0.6.7: loot filter
+## tiers: the tiers kept (all four = any tier). lanes: lanes kept, per slot; a slot with none
+## picked keeps every lane. Set pieces and Malevolent parts can be kept whatever they are, and
+## keystones always are.
+static func default_loot_filter() -> Dictionary:
+	return {"on": false, "tiers": [1, 2, 3, 4], "lanes": [], "keep_sets": true, "keep_mal": true}
+
+
+func _sanitize_loot_filter(raw) -> Dictionary:
+	var f := default_loot_filter()
+	if not (raw is Dictionary):
+		return f
+	f["on"] = bool(raw.get("on", false))
+	if raw.get("tiers") is Array:
+		var t := []
+		for x in raw["tiers"]:
+			var n := int(x)
+			if n >= 1 and n <= 4 and not t.has(n):
+				t.append(n)
+		t.sort()
+		f["tiers"] = t
+	if raw.get("lanes") is Array:
+		var l := []
+		for x in raw["lanes"]:
+			if ItemDB.ARCHETYPES.has(str(x)) and not l.has(str(x)):
+				l.append(str(x))
+		f["lanes"] = l
+	f["keep_sets"] = bool(raw.get("keep_sets", true))
+	f["keep_mal"] = bool(raw.get("keep_mal", true))
+	return f
+
+
+## Whether the loot filter keeps this salvage as a part (always true while it's off).
+func loot_keeps(it: Dictionary, f: Dictionary = {}) -> bool:
+	if f.is_empty():
+		f = loot_filter if not loot_filter.is_empty() else default_loot_filter()
+	if not bool(f.get("on", false)) or it.is_empty():
+		return true
+	if ItemDB.part_def(it.get("base", "")).has("keystone"):
+		return true
+	if bool(f.get("keep_sets", true)) and item_set(it) != "":
+		return true
+	if bool(f.get("keep_mal", true)) and int(it.get("quality", 0)) >= 4:
+		return true
+	if not (f.get("tiers", []) as Array).has(maxi(1, item_tier(it))):
+		return false
+	var slot := item_slot(it)
+	var picked := []
+	for l in f.get("lanes", []):
+		if ItemDB.ARCHETYPES.has(l) and ItemDB.ARCHETYPES[l]["slot"] == slot:
+			picked.append(l)
+	if not picked.is_empty() and not picked.has(item_lane(it)):
+		return false
+	return true
+
+
+func set_loot_filter(key: String, value) -> void:
+	if loot_filter.is_empty():
+		loot_filter = default_loot_filter()
+	loot_filter[key] = value
+	loot_filter = _sanitize_loot_filter(loot_filter)
+	_commit()
+
+
+func toggle_loot_tier(t: int) -> void:
+	var tiers: Array = (loot_filter.get("tiers", []) as Array).duplicate()
+	if tiers.has(t):
+		tiers.erase(t)
+	else:
+		tiers.append(t)
+	set_loot_filter("tiers", tiers)
+
+
+func toggle_loot_lane(lane: String) -> void:
+	var lanes: Array = (loot_filter.get("lanes", []) as Array).duplicate()
+	if lanes.has(lane):
+		lanes.erase(lane)
+	else:
+		lanes.append(lane)
+	set_loot_filter("lanes", lanes)
+
+
+func reset_loot_filter() -> void:
+	var on := bool(loot_filter.get("on", false))
+	loot_filter = default_loot_filter()
+	loot_filter["on"] = on
+	_commit()
 
 
 func reroll_cost(it: Dictionary) -> Dictionary:
@@ -2535,7 +2715,17 @@ func bank_run(result: Dictionary) -> void:
 		for key in raw:
 			var e: Array = raw[key]
 			raw_meat.append({"cut": key.split("@")[0], "qty": int(e[0]), "value": float(e[1]), "fresh": 1.0})
-		stash.append_array(result.get("salvage", []))
+		# v0.6.7: the loot filter scraps what it doesn't keep on the way home
+		var scrapped := {"n": 0, "mats": {}, "mat_total": 0, "shards": 0, "mutagen": 0}
+		var scrapped_names := []
+		for it in result.get("salvage", []):
+			if loot_keeps(it):
+				stash.append(it)
+			else:
+				scrapped_names.append(item_name(it))
+				_add_gains(scrapped, _scrap_gains(it))
+		result["filtered"] = scrapped
+		result["filtered_names"] = scrapped_names
 		# Fryer Oil cuts come home already cooked: straight onto the counter
 		var fr: Dictionary = result.get("fried", {})
 		for key in fr:

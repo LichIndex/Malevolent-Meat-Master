@@ -1,8 +1,27 @@
-# Malevolent Meat Master: v0.6.6 (the balance pass, bug fixes, any screen size, a quicker Rust Flats, a rebuilt flamethrower, a smoker that keeps going)
+# Malevolent Meat Master: v0.6.7 (the balance pass, bug fixes, any screen size, a quicker Rust Flats, a rebuilt flamethrower, a smoker that keeps going, locks and a loot filter)
 
-The sixth build of the pig-with-a-flamethrower extraction game. It is v0.5 (live fire) with a full balance pass and an FPS counter. v0.6.1 is v0.6 with one map change, v0.6.2 is v0.6.1 after a bug pass, v0.6.3 is v0.6.2 with screen-size options, v0.6.4 is v0.6.3 with a quicker Rust Flats climb, v0.6.5 is v0.6.4 with the flamethrower's look rebuilt, and v0.6.6 is v0.6.5 with a smoker that also smokes between runs. **BALANCE_REPORT.md** has every number behind it; **BALANCE_LAB.md** the method.
+The sixth build of the pig-with-a-flamethrower extraction game. It is v0.5 (live fire) with a full balance pass and an FPS counter. v0.6.1 is v0.6 with one map change, v0.6.2 is v0.6.1 after a bug pass, v0.6.3 is v0.6.2 with screen-size options, v0.6.4 is v0.6.3 with a quicker Rust Flats climb, v0.6.5 is v0.6.4 with the flamethrower's look rebuilt, v0.6.6 is v0.6.5 with a smoker that also smokes between runs, and v0.6.7 is v0.6.6 with part locks, stash filters, mass scrapping and a loot filter. **BALANCE_REPORT.md** has every number behind it; **BALANCE_LAB.md** the method.
 
-## What's new in v0.6.6 (smoking between runs)
+## What's new in v0.6.7 (locks, stash filters, a loot filter)
+
+All of it is on the **Loadout** tab. Nothing about balance changed.
+
+- **Lock a part.** Every part's panel has a **LOCK** button next to EQUIP. A locked part can't be scrapped, broken down or mass-scrapped until you unlock it; you can still wear, refine and re-forge it. The stash marks it **[LOCK]**. (Parts in a saved loadout were already protected, **[SAVED]**.)
+- **Stash filters.** Four drop-downs over the stash list:
+  - **Show:** all parts, **unequipped**, equipped, locked, or **fails loot filter** (what your loot filter would scrap);
+  - **Slot** (or set pieces);
+  - **Tier:** one tier, or **T2 & below** / **T3 & below**;
+  - **Lane:** one lane (the list follows the slot you picked).
+- **SCRAP SHOWN (n)** scraps everything the list shows (set pieces break down for shards), with one exception list: never equipped parts, locked parts, parts in a saved loadout or keystones; the count only includes what will really go. Press it once to arm it (**CONFIRM: SCRAP n**, 5 seconds), again to scrap; changing a filter disarms it. So *Unequipped + T1* scraps every spare T1 part, *Unequipped + Nozzle + Fan* every spare Fan nozzle. **SCRAP JUNK** still scraps the plain Junk and Scavenged parts, and now skips locked ones too.
+- **The loot filter** (the **LOOT FILTER** entry under LOADOUTS, off by default) decides which salvage comes home as a part:
+  - **keep these tiers:** T1 to T4 toggles;
+  - **keep these lanes:** pick lanes per slot; a slot with none picked keeps every lane, so you can filter nozzles only, say;
+  - tier and lane both have to pass. **Always keep set pieces** and **always keep Malevolent** are on by default, and keystones are always kept.
+  - What it doesn't keep is scrapped on the way home: you still get its materials (or shards for a set piece) and Mutagen, it still teaches its lane and fills the Library. During a run it shows as **FILTERED: name** instead of SALVAGE, and the result screen lists it under LOOT FILTER with what it gave. A death loses salvage as always.
+  - It only sorts new salvage. To clear what's already in the stash, show **FAILS LOOT FILTER** and press SCRAP SHOWN; the panel says how many stash parts that would be.
+- v0.6.7 has its own save folder and imports a v0.6.6 save from the main menu (shown while it has no progress). With no v0.6.6 save it offers v0.6.5, then older ones.
+
+## What came in v0.6.6 (smoking between runs)
 
 Sauced meat no longer waits for a fight. **The smoker keeps smoking between runs, and while the game is closed, at half the in-run speed:** a full batch takes 3:00 in the Smokehouse, against 90 s of survival in a run (`Balance.SMOKER_IDLE_RATE = 0.5`).
 
@@ -13,7 +32,7 @@ Sauced meat no longer waits for a fight. **The smoker keeps smoking between runs
 - **Offline.** Closing the game doesn't stop it: catch-up runs through as many batches as the time allows, and the Smokehouse says how many cuts smoked while you were away. Time between runs doesn't stack with a run's own smoking.
 - **Where to see it.** The kitchen's MEAT panel and the Food Truck panel show a live bar (`SMOKING: 33% · BATCH DONE IN 02:00`), or why it isn't smoking (empty, or paused). The truck's label in the yard shows the percentage. A toast says when a batch is done.
 - **Economy.** This turns sauced meat into sales sooner; it doesn't add meat. The counter's speed is still the cap on what sells (one cut every 10 s at level 0). The career bot's numbers in BALANCE_REPORT.md were not rerun for this (in v0.6.4 careers the smoker was rarely the bottleneck); `SMOKER_IDLE_RATE = 0` switches it off for a comparison.
-- v0.6.6 has its own save folder and imports a v0.6.5 save from the main menu (shown while it has no progress). With no v0.6.5 save it offers v0.6.4, then older ones.
+- v0.6.6 had its own save folder and imported a v0.6.5 save.
 
 ## What came in v0.6.5 (the flamethrower's look)
 
@@ -164,13 +183,13 @@ Art: the HD post-apocalyptic art pack, fitted to the game by `tools/art_pipeline
 ## Opening it
 
 1. Install **Godot 4.7.2**, the current stable release (standard build). The project is saved in Godot 4.7 format and is tested on 4.7.2. Older 4.x editors will warn that it was made with a newer version.
-2. In the Project Manager choose **Import** and select `project.godot` **in this folder** (your copy of the repository; the `versions/v0.6.6` branch keeps this build as it shipped).
-3. The first open imports the art. Press **F5** to play. To keep your progress, press **IMPORT v0.6.5 SAVE** on the main menu before starting (with no v0.6.5 save it offers v0.6.4, then v0.6.3, v0.6.2, v0.6.1, v0.6, v0.5, v0.4 and v0.3).
+2. In the Project Manager choose **Import** and select `project.godot` **in this folder** (your copy of the repository; the `versions/v0.6.7` branch keeps this build as it shipped).
+3. The first open imports the art. Press **F5** to play. To keep your progress, press **IMPORT v0.6.6 SAVE** on the main menu before starting (with no v0.6.6 save it offers v0.6.5, then v0.6.4, v0.6.3, v0.6.2, v0.6.1, v0.6, v0.5, v0.4 and v0.3).
 4. Press **F11** for fullscreen, or pick a **WINDOW SIZE** in Settings.
 
-**It is completely separate from v0.1 to v0.6.5.** This build has its own project name (*Malevolent Meat Master v0.6.6*), its own save folder (`MalevolentMeatMaster_v066`) and its own save file (`meatmaster_v066_save.json`, with `.bak` the save before it). Your older games and saves are never touched (importing only reads them). Godot also skips any sub-folder that holds its own `project.godot`, so keeping this folder inside the v0.1 folder doesn't affect v0.1.
+**It is completely separate from v0.1 to v0.6.6.** This build has its own project name (*Malevolent Meat Master v0.6.7*), its own save folder (`MalevolentMeatMaster_v067`) and its own save file (`meatmaster_v067_save.json`, with `.bak` the save before it). Your older games and saves are never touched (importing only reads them). Godot also skips any sub-folder that holds its own `project.godot`, so keeping this folder inside the v0.1 folder doesn't affect v0.1.
 
-On Windows the save is in `%APPDATA%\MalevolentMeatMaster_v066\` (settings, including the window size, in `settings.cfg` next to it). **NEW GAME** on the main menu clears it (after asking).
+On Windows the save is in `%APPDATA%\MalevolentMeatMaster_v067\` (settings, including the window size, in `settings.cfg` next to it). **NEW GAME** on the main menu clears it (after asking).
 
 ## Controls
 
@@ -201,7 +220,8 @@ On Windows the save is in `%APPDATA%\MalevolentMeatMaster_v066\` (settings, incl
 - **Tank mounts:** load one fuel per mount, and fit a tank mod to each.
 - **Armor.**
 - **Loadouts:** save the gun as a named loadout, put one back on, edit, reorder, clone, delete, copy or import build codes.
-- **Stash,** with a filter, and scrap (for materials, Mutagen, lane blueprints and Library entries) or break-down (for Blueprint Shards) actions. **[SAVED]** marks parts locked by a loadout.
+- **Stash,** with filters (show all, unequipped, equipped, locked or what fails the loot filter; slot; tier; lane), scrap (for materials, Mutagen, lane blueprints and Library entries) or break-down (for Blueprint Shards) actions, **SCRAP SHOWN** for everything the filters show, and **SCRAP JUNK**. **[SAVED]** marks parts in a saved loadout and **[LOCK]** parts you locked; neither can be scrapped.
+- **Loot filter:** the tiers and lanes of salvage to keep; the rest is scrapped on the way home (v0.6.7).
 - **Stat panel,** including active set bonuses and behaviors. The full **Flamethrower status sheet** is one click away (FLAMETHROWER button or Tab).
 
 **Production.** This is the yard and the shack, with a detail panel for whatever you click.
@@ -355,6 +375,12 @@ tools/placeholder_art/         the old placeholder art generators
 
 The test scenes write to their own save files and never touch your real save.
 
+* `v067_test.tscn` (55 checks) covers v0.6.7:
+  - its own save folder, importing a v0.6.6 save first;
+  - locks: a locked part (or set piece) can't be scrapped, broken down or mass-scrapped but can be worn; locks save and load, and an old stray `locked` value isn't read as one;
+  - mass scrap never takes worn, locked or loadout parts or keystones, its totals match what was added, it teaches lanes and breaks set pieces down for shards;
+  - the loot filter by tier, by lane, both (a slot with no lane picked keeps all), the keep-set-pieces and keep-Malevolent toggles, keystones always kept, the toggles and RESET, extraction scrapping what fails (lanes and Library still learned), a death, the filter off, and save/load with bad values dropped;
+  - the stash's show, tier, slot and lane filters, the two-press SCRAP SHOWN (and a filter change disarming it), the lock button, the LOOT FILTER panel and FAILS LOOT FILTER.
 * `v066_test.tscn` (47 checks) covers v0.6.6's smoker:
   - its own save folder, importing a v0.6.5 save first; half speed between runs (180 s a batch, a run still 90 s);
   - between runs it loads itself, is half done at 90 s and puts the whole batch on the counter at 180 s (with a toast); batch after batch, a short last batch, a bigger smoker's bigger batch;
@@ -439,6 +465,7 @@ godot --headless --path . res://tests/v063_test.tscn
 godot --headless --path . res://tests/v064_test.tscn
 godot --headless --path . res://tests/v065_test.tscn
 godot --headless --path . res://tests/v066_test.tscn
+godot --headless --path . res://tests/v067_test.tscn
 godot --path . res://tests/display_test.tscn -- /abs/shot/dir
 godot --path . --fixed-fps 60 res://tests/fire_demo.tscn -- check key=key_backdraft_ring fuels=fuel_rad
 ```

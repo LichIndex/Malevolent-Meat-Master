@@ -76,7 +76,7 @@ func _ready() -> void:
 	if FileAccess.file_exists(p06):
 		DirAccess.rename_absolute(p06, hidden06)
 	# v0.6.2 looks for a v0.6.1 save before both
-	var hidden_newer := SaveHider.hide(["v0.6.1", "v0.6.2", "v0.6.3", "v0.6.4", "v0.6.5"])
+	var hidden_newer := SaveHider.hide(["v0.6.1", "v0.6.2", "v0.6.3", "v0.6.4", "v0.6.5", "v0.6.6"])
 	DirAccess.make_dir_recursive_absolute(p04.get_base_dir())
 	G.new_game()
 	G.cash = 123456

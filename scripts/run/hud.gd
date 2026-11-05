@@ -436,8 +436,17 @@ func show_result(r: Dictionary) -> void:
 	if ni > 0:
 		lines.append(dim % "INGREDIENTS" + "%d" % int(r.get("ingredients_banked", floor(ni * (1.0 - share)))))
 	var names: Array = r.get("salvage_names", [])
+	var filt: Dictionary = r.get("filtered", {})
+	if extracted and int(filt.get("n", 0)) > 0:
+		# v0.6.7: the loot filter scrapped some of it on the way home
+		var kept := names.duplicate()
+		for nm in r.get("filtered_names", []):
+			kept.erase(nm)
+		names = kept
 	if names.size() > 0:
 		lines.append(dim % "SALVAGE" + ", ".join(PackedStringArray(names)) + ("" if extracted else "  [color=%s](LOST)[/color]" % bad))
+	if extracted and int(filt.get("n", 0)) > 0:
+		lines.append(dim % "LOOT FILTER" + "[color=#a8977c]scrapped %d for %s[/color]" % [int(filt["n"]), GameState.gains_text(filt).to_lower()])
 	if r.get("blueprint", "") != "":
 		lines.append(dim % "BLUEPRINT" + "[color=%s]%s still%s[/color]" % [good if extracted else bad,
 			FuelDB.FUELS[r["blueprint"]]["name"], "" if extracted else " (LOST)"])
