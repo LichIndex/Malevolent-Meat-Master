@@ -4,9 +4,11 @@
     python3 tools/release/windows_release.py            # build build/MalevolentMeatMaster_vX_windows.zip
     python3 tools/release/windows_release.py --publish  # ...and make the GitHub release vX with it
     python3 tools/release/windows_release.py --notes build/notes.md   # build, and write the release notes
+    ... --public-readme build/README_public.md   # and the public releases repo's landing page
 
-The GitHub release itself is made by .github/workflows/windows-release.yml (GitHub Actions),
-which runs this script with --notes whenever a versions/v* branch is pushed. (--publish does the
+The GitHub releases themselves are made by .github/workflows/windows-release.yml (GitHub
+Actions), which runs this script whenever a versions/v* branch is pushed: one in this (private)
+repo, and one in the public releases repo (RELEASES_REPO) that testers download from. (--publish does the
 same from a machine whose gh may create releases; Claude's sessions may not.)
 
 What it does:
@@ -166,6 +168,15 @@ if __name__ == "__main__":
         with open(path, "w", encoding="utf-8") as f:
             f.write(notes(v))
         print("notes", path)
+    if "--public-readme" in sys.argv:
+        # the landing page of the public releases repo (tools/release/public_readme.md)
+        path = sys.argv[sys.argv.index("--public-readme") + 1]
+        repo = os.environ.get("RELEASES_REPO", "LichIndex/Malevolent-Meat-Master-Releases")
+        tpl = open(os.path.join(ROOT, "tools", "release", "public_readme.md"), encoding="utf-8").read()
+        with open(path, "w", encoding="utf-8") as f:
+            f.write(tpl.replace("{v}", v).replace("{repo}", repo).replace("{udir}", udir)
+                    .replace("{mb}", "%.0f" % (os.path.getsize(z) / 1e6)))
+        print("public readme", path)
     if os.environ.get("GITHUB_OUTPUT"):
         with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as f:
             f.write("version=%s\nzip=%s\n" % (v, z))
