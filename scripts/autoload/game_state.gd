@@ -8,7 +8,7 @@ signal changed                       # structural change: rebuild UI
 signal ticked                        # idle tick: refresh numbers/timers
 signal notify(text: String, color: Color)
 
-const SAVE_PATH := "user://meatmaster_v065_save.json"
+const SAVE_PATH := "user://meatmaster_v066_save.json"
 const SAVE_VERSION := 3            # 3 = v0.4 (loadouts, lanes, Library); 2 = v0.3, still loads
 
 var save_path: String = SAVE_PATH
@@ -44,6 +44,9 @@ var active_lure: String = ""
 var raw_meat: Array = []             # {cut, qty, value, fresh}
 var sauced_meat: Array = []          # + taste, value_mult, recipe
 var smoker: Array = []               # sauced lots loaded for the next run
+var smoker_cook: float = 0.0          # v0.6.6: how far the loaded batch has smoked between runs (0-1)
+var smoker_hold := false             # v0.6.6: UNLOAD SMOKER pauses it between runs until you load it (or fight)
+var _smoked_cuts := 0                # v0.6.6: cuts the hub smoker finished this advance_time (one toast for them all)
 var cooked_meat: Array = []          # + over (overcooked)
 var sauces: Array = []               # ready batches {recipe, taste, portions, value_mult}
 var pots: Array = []                 # brewing {recipe, taste, portions, value_mult, end}
@@ -87,6 +90,8 @@ var load_problem := ""
 var run_cut_off := false
 var _tick_timer := 0.0
 var _save_timer := 0.0
+## v0.6.6: cuts the smoker finished while the game was closed (the hub says so once).
+var smoked_away := 0
 
 
 func _ready() -> void:
@@ -98,6 +103,7 @@ func _ready() -> void:
 	if not load_game():
 		new_game()
 	advance_time()
+	smoked_away = _smoked_cuts
 
 
 func _process(delta: float) -> void:
@@ -164,6 +170,8 @@ func _reset_state() -> void:
 	raw_meat = []
 	sauced_meat = []
 	smoker = []
+	smoker_cook = 0.0
+	smoker_hold = false
 	cooked_meat = []
 	sauces = []
 	pots = []
@@ -207,6 +215,7 @@ func save_game() -> void:
 		"lures_owned": lures_owned, "active_lure": active_lure,
 		"raw_meat": raw_meat, "sauced_meat": sauced_meat, "smoker": smoker, "cooked_meat": cooked_meat,
 		"sauces": sauces, "pots": pots, "smoker_target": smoker_target,
+		"smoker_cook": smoker_cook, "smoker_hold": smoker_hold,
 		"parked": parked, "destination": destination, "heat_dial": heat_dial, "rep": rep, "fatigue": fatigue,
 		"rep_rewards_claimed": rep_rewards_claimed, "sell_acc": sell_acc, "sales_today": sales_today,
 		"cat_queue": cat_queue, "cat_acc": cat_acc, "stats": stats, "best_threat_at": best_threat_at,
@@ -282,6 +291,7 @@ func _set_aside(path: String) -> String:
 ## Saves from earlier versions, newest first: label, user folder, file, save version.
 ## Each version keeps its own user folder, so playing one never touches another.
 const OLD_SAVES := [
+	["v0.6.5", "MalevolentMeatMaster_v065", "meatmaster_v065_save.json", 3],
 	["v0.6.4", "MalevolentMeatMaster_v064", "meatmaster_v064_save.json", 3],
 	["v0.6.3", "MalevolentMeatMaster_v063", "meatmaster_v063_save.json", 3],
 	["v0.6.2", "MalevolentMeatMaster_v062", "meatmaster_v062_save.json", 3],
@@ -414,6 +424,8 @@ func _load_data(d: Dictionary) -> bool:
 					 "portions": int(s.get("portions", 0)), "value_mult": float(s.get("value_mult", 1.0)),
 					 "end": float(s.get("end", 0.0))})
 	smoker_target = str(d.get("smoker_target", ""))
+	smoker_cook = clampf(float(d.get("smoker_cook", 0.0)), 0.0, 1.0) if not smoker.is_empty() else 0.0
+	smoker_hold = bool(d.get("smoker_hold", false))
 	parked = str(d.get("parked", "outskirts"))
 	destination = str(d.get("destination", "outskirts"))
 	if not WorldDB.DESTINATIONS.has(parked):
@@ -2384,7 +2396,18 @@ func target_faction() -> String:
 
 
 ## Moves sauced meat into the smoker, the cuts worth most to the target faction first.
+## (v0.6.6: a batch that has already smoked a while is settled first, so cuts loaded on top
+## start from raw instead of sharing its head start. Loading by hand also ends a pause.)
 func load_smoker() -> int:
+	smoker_hold = false
+	var moved := _fill_smoker()
+	_commit()
+	return moved
+
+
+func _fill_smoker() -> int:
+	if smoker_cook > 0.0:
+		settle_smoker()
 	var fac := target_faction()
 	var t := now()
 	sauced_meat.sort_custom(func(a, b): return Market.unit_price(a, fac, t) > Market.unit_price(b, fac, t))
@@ -2401,7 +2424,49 @@ func load_smoker() -> int:
 			sauced_meat.remove_at(0)
 		room -= n
 		moved += n
-	_commit()
+	return moved
+
+
+## v0.6.6: the smoker keeps going between runs, at Balance.SMOKER_IDLE_RATE of the in-run
+## speed (half). A batch smokes as one: cook_frac of every cut, as in a run.
+func smoker_idle_time() -> float:
+	return Balance.COOK_TIME / Balance.SMOKER_IDLE_RATE if Balance.SMOKER_IDLE_RATE > 0.0 else INF
+
+
+## Seconds until the loaded batch is done between runs (INF when nothing is smoking).
+func smoker_time_left() -> float:
+	if smoker.is_empty() or Balance.SMOKER_IDLE_RATE <= 0.0:
+		return INF
+	return (1.0 - smoker_cook) * smoker_idle_time()
+
+
+## Whether the smoker is cooking between runs right now (loaded, not paused, not mid-run).
+func smoker_smoking() -> bool:
+	return not in_run and not smoker.is_empty() and Balance.SMOKER_IDLE_RATE > 0.0
+
+
+## Takes what has already smoked out of the smoker and onto the counter: smoker_cook of the
+## batch, rounded down over the whole batch (best cuts first), not lot by lot. The rest stays
+## in, unsmoked, and the batch starts again from 0. Returns the cuts moved.
+func settle_smoker() -> int:
+	var frac := clampf(smoker_cook, 0.0, 1.0)
+	smoker_cook = 0.0
+	var done_left := int(floor(smoker_count() * frac + 0.0001))
+	var moved := 0
+	var keep := []
+	for l in smoker:
+		var n := mini(done_left, int(l["qty"]))
+		if n > 0:
+			var c: Dictionary = l.duplicate(true)
+			c["qty"] = n
+			cooked_meat.append(c)
+			done_left -= n
+			moved += n
+		if int(l["qty"]) - n > 0:
+			var rest: Dictionary = l.duplicate(true)
+			rest["qty"] = int(l["qty"]) - n
+			keep.append(rest)
+	smoker = keep
 	return moved
 
 
@@ -2410,17 +2475,24 @@ func set_smoker_target(fac: String) -> void:
 	_commit()
 
 
+## v0.6.6: what has smoked so far goes onto the counter, the rest back with the sauced meat,
+## and the smoker stays off between runs until you load it again (a run still loads it).
 func unload_smoker() -> void:
+	settle_smoker()
 	for l in smoker:
 		sauced_meat.append(l)
 	smoker.clear()
+	smoker_cook = 0.0
+	smoker_hold = true
 	_commit()
 
 
 # ======================================================================= runs
 func prepare_run() -> void:
-	if smoker.is_empty():
-		load_smoker()
+	# v0.6.6: what smoked in the hub is safe on the counter; the run smokes a fresh, full batch
+	settle_smoker()
+	smoker_hold = false
+	_fill_smoker()
 	in_run = true
 	stats["runs"] = int(stats["runs"]) + 1
 	save_game()
@@ -2489,6 +2561,7 @@ func bank_run(result: Dictionary) -> void:
 				rest["qty"] = int(l["qty"]) - done
 				leftover.append(rest)
 		smoker.clear()
+		smoker_cook = 0.0
 		sauced_meat.append_array(leftover)
 		result["smoker_cooked"] = cooked_n      # v0.6.2: what was really cooked (rounded per batch), for the result screen
 	else:
@@ -2521,6 +2594,7 @@ func _overcook_smoker() -> void:
 		c["over"] = true
 		cooked_meat.append(c)
 	smoker.clear()
+	smoker_cook = 0.0
 
 
 # ======================================================================= sales + reputation
@@ -2652,7 +2726,8 @@ func advance_time() -> void:
 	if dt <= 0.0:
 		last_tick = t
 		return
-	var before := [cash, pots.size(), sauces.size(), cat_queue.size(), cooked_meat.size()]
+	var before := [cash, pots.size(), sauces.size(), cat_queue.size(), cooked_meat.size(), smoker.size()]
+	_smoked_cuts = 0
 	var remaining := dt
 	var clock := last_tick
 	while remaining > 0.0:
@@ -2661,8 +2736,10 @@ func advance_time() -> void:
 		_tick_systems(step, clock)
 		remaining -= step
 	last_tick = t
+	if _smoked_cuts > 0:
+		notify.emit("Smoker: %d cuts smoked and onto the counter" % _smoked_cuts, UITheme.GOOD)
 	ticked.emit()
-	var after := [cash, pots.size(), sauces.size(), cat_queue.size(), cooked_meat.size()]
+	var after := [cash, pots.size(), sauces.size(), cat_queue.size(), cooked_meat.size(), smoker.size()]
 	if before != after:
 		changed.emit()
 
@@ -2700,6 +2777,9 @@ func _tick_systems(dt: float, t: float) -> void:
 			cat_acc -= 1.0
 	else:
 		cat_acc = 0.0
+	# v0.6.6: the smoker keeps smoking between runs, at half speed
+	if not in_run:
+		_smoke_idle(dt)
 	# the truck's counter keeps selling (the crew minds it while you fight)
 	if cooked_meat.is_empty():
 		sell_acc = 0.0
@@ -2708,6 +2788,31 @@ func _tick_systems(dt: float, t: float) -> void:
 		while sell_acc >= 1.0 and not cooked_meat.is_empty():
 			_sell_one(t)
 			sell_acc -= 1.0
+
+
+## v0.6.6: between runs the smoker cooks at SMOKER_IDLE_RATE of the in-run speed. A done
+## batch goes onto the counter and the next one loads itself from the sauced meat (the cuts
+## worth most to the target faction first), the same as at the start of a run, unless the
+## smoker was paused with UNLOAD. Offline catch-up runs through as many batches as fit.
+func _smoke_idle(dt: float) -> void:
+	if Balance.SMOKER_IDLE_RATE <= 0.0:
+		return
+	var left := dt
+	var guard := 0
+	while left > 0.0 and guard < 10000:
+		guard += 1
+		if smoker.is_empty():
+			smoker_cook = 0.0
+			if smoker_hold or sauced_meat.is_empty() or _fill_smoker() <= 0:
+				return
+		var per_s := 1.0 / smoker_idle_time()
+		var need := (1.0 - smoker_cook) / per_s
+		if left < need:
+			smoker_cook = minf(1.0, smoker_cook + left * per_s)
+			return
+		left -= need
+		smoker_cook = 1.0
+		_smoked_cuts += settle_smoker()
 
 
 func _commit() -> void:

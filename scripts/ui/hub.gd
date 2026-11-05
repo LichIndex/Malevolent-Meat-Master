@@ -158,6 +158,9 @@ func _welcome() -> void:
 	if GameState.sales_today >= 1.0:
 		toast("Truck sales while you were away: " + UITheme.money(GameState.sales_today), UITheme.CASH)
 		GameState.sales_today = 0.0
+	if GameState.smoked_away > 0:
+		toast("The smoker kept going while you were away: %d cuts smoked." % GameState.smoked_away, UITheme.GOOD)
+		GameState.smoked_away = 0
 	if r.is_empty():
 		if int(GameState.stats["runs"]) == 0:
 			toast("Welcome! Check PRODUCTION > Kitchen for a ready sauce, then FIGHT.", UITheme.ACCENT)

@@ -1,8 +1,21 @@
-# Malevolent Meat Master: v0.6.5 (the balance pass, bug fixes, any screen size, a quicker Rust Flats, a rebuilt flamethrower)
+# Malevolent Meat Master: v0.6.6 (the balance pass, bug fixes, any screen size, a quicker Rust Flats, a rebuilt flamethrower, a smoker that keeps going)
 
-The sixth build of the pig-with-a-flamethrower extraction game. It is v0.5 (live fire) with a full balance pass and an FPS counter. v0.6.1 is v0.6 with one map change, v0.6.2 is v0.6.1 after a bug pass, v0.6.3 is v0.6.2 with screen-size options, v0.6.4 is v0.6.3 with a quicker Rust Flats climb, and v0.6.5 is v0.6.4 with the flamethrower's look rebuilt. **BALANCE_REPORT.md** has every number behind it; **BALANCE_LAB.md** the method.
+The sixth build of the pig-with-a-flamethrower extraction game. It is v0.5 (live fire) with a full balance pass and an FPS counter. v0.6.1 is v0.6 with one map change, v0.6.2 is v0.6.1 after a bug pass, v0.6.3 is v0.6.2 with screen-size options, v0.6.4 is v0.6.3 with a quicker Rust Flats climb, v0.6.5 is v0.6.4 with the flamethrower's look rebuilt, and v0.6.6 is v0.6.5 with a smoker that also smokes between runs. **BALANCE_REPORT.md** has every number behind it; **BALANCE_LAB.md** the method.
 
-## What's new in v0.6.5 (the flamethrower's look)
+## What's new in v0.6.6 (smoking between runs)
+
+Sauced meat no longer waits for a fight. **The smoker keeps smoking between runs, and while the game is closed, at half the in-run speed:** a full batch takes 3:00 in the Smokehouse, against 90 s of survival in a run (`Balance.SMOKER_IDLE_RATE = 0.5`).
+
+- **It loads itself.** When the smoker is empty it fills from the sauced meat, the cuts worth most to its target faction first (the same rule as the start of a run). A done batch goes onto the counter, which sells it as usual, and the next one loads. A batch is a batch: a small one takes the same 3:00 as a full one, and a bigger smoker smokes more cuts in that time.
+- **It doesn't top itself up mid-batch.** New sauced meat waits for the next batch. Press **LOAD SMOKER** to add it now: the smoked share of the batch goes onto the counter first and the new load starts raw, so nothing borrows a head start.
+- **UNLOAD SMOKER pauses it.** The smoked share goes onto the counter, the rest back to the sauced meat, and the smoker stays off until you load it again. A run still loads it, as a run always loaded an empty smoker.
+- **Runs.** Starting a run puts what smoked in the Smokehouse safely onto the counter and tops the smoker up for a fresh batch, which the run smokes at full speed (the hub doesn't smoke during a run). Die and only that batch comes out overcooked; what smoked before the run is safe.
+- **Offline.** Closing the game doesn't stop it: catch-up runs through as many batches as the time allows, and the Smokehouse says how many cuts smoked while you were away. Time between runs doesn't stack with a run's own smoking.
+- **Where to see it.** The kitchen's MEAT panel and the Food Truck panel show a live bar (`SMOKING: 33% · BATCH DONE IN 02:00`), or why it isn't smoking (empty, or paused). The truck's label in the yard shows the percentage. A toast says when a batch is done.
+- **Economy.** This turns sauced meat into sales sooner; it doesn't add meat. The counter's speed is still the cap on what sells (one cut every 10 s at level 0). The career bot's numbers in BALANCE_REPORT.md were not rerun for this (in v0.6.4 careers the smoker was rarely the bottleneck); `SMOKER_IDLE_RATE = 0` switches it off for a comparison.
+- v0.6.6 has its own save folder and imports a v0.6.5 save from the main menu (shown while it has no progress). With no v0.6.5 save it offers v0.6.4, then older ones.
+
+## What came in v0.6.5 (the flamethrower's look)
 
 The pig's rig was redesigned from mock-ups and references to real, film and game flamethrowers (the M2 "wand", the *Aliens* M240, Fallout's Flamer). It changes **looks only**: no stat, the muzzle and the flame all stay where they were.
 
@@ -10,7 +23,7 @@ The pig's rig was redesigned from mock-ups and references to real, film and game
 - **The hose comes over the shoulder.** A thick ribbed hose, in the Line part's colour, leaves the loaded tank's top, goes over the back of the shoulder, down its front and tucks under the arm into the gun's fuel port. It no longer disappears into the arm or crosses the face, and it jumps to the new tank when you swap.
 - **The gun has a body.** A receiver housing sits just past the cuff, with a pressure gauge on the back. The pump hangs under it on braces and the filter sits on top. The barrel runs to the nozzle with the shroud as its jacket, and the igniter is a pilot burner under the nozzle's mouth (it used to sit halfway down a bare pole). The gun and hands move with the arm's firing recoil.
 - **Placeholder art:** the receiver, barrel, braces and gauge were drawn for this build. ART_GUIDE.md has their sizes, anchor points and prompts for the real ones (per-tier receivers would make upgrades show).
-- v0.6.5 has its own save folder and imports a v0.6.4 save from the main menu (shown while it has no progress). With no v0.6.4 save it offers v0.6.3, then older ones. The mock-ups that led here are on the *Flamethrower Rig Layouts* design canvas.
+- v0.6.5 had its own save folder and imported a v0.6.4 save. The mock-ups that led here are on the *Flamethrower Rig Layouts* design canvas.
 
 ## What came in v0.6.4 (the Rust Flats climb)
 
@@ -151,13 +164,13 @@ Art: the HD post-apocalyptic art pack, fitted to the game by `tools/art_pipeline
 ## Opening it
 
 1. Install **Godot 4.7.2**, the current stable release (standard build). The project is saved in Godot 4.7 format and is tested on 4.7.2. Older 4.x editors will warn that it was made with a newer version.
-2. In the Project Manager choose **Import** and select `project.godot` **in this folder** (your copy of the repository; the `versions/v0.6.5` branch keeps this build as it shipped).
-3. The first open imports the art. Press **F5** to play. To keep your progress, press **IMPORT v0.6.4 SAVE** on the main menu before starting (with no v0.6.4 save it offers v0.6.3, then v0.6.2, v0.6.1, v0.6, v0.5, v0.4 and v0.3).
+2. In the Project Manager choose **Import** and select `project.godot` **in this folder** (your copy of the repository; the `versions/v0.6.6` branch keeps this build as it shipped).
+3. The first open imports the art. Press **F5** to play. To keep your progress, press **IMPORT v0.6.5 SAVE** on the main menu before starting (with no v0.6.5 save it offers v0.6.4, then v0.6.3, v0.6.2, v0.6.1, v0.6, v0.5, v0.4 and v0.3).
 4. Press **F11** for fullscreen, or pick a **WINDOW SIZE** in Settings.
 
-**It is completely separate from v0.1 to v0.6.4.** This build has its own project name (*Malevolent Meat Master v0.6.5*), its own save folder (`MalevolentMeatMaster_v065`) and its own save file (`meatmaster_v065_save.json`, with `.bak` the save before it). Your older games and saves are never touched (importing only reads them). Godot also skips any sub-folder that holds its own `project.godot`, so keeping this folder inside the v0.1 folder doesn't affect v0.1.
+**It is completely separate from v0.1 to v0.6.5.** This build has its own project name (*Malevolent Meat Master v0.6.6*), its own save folder (`MalevolentMeatMaster_v066`) and its own save file (`meatmaster_v066_save.json`, with `.bak` the save before it). Your older games and saves are never touched (importing only reads them). Godot also skips any sub-folder that holds its own `project.godot`, so keeping this folder inside the v0.1 folder doesn't affect v0.1.
 
-On Windows the save is in `%APPDATA%\MalevolentMeatMaster_v065\` (settings, including the window size, in `settings.cfg` next to it). **NEW GAME** on the main menu clears it (after asking).
+On Windows the save is in `%APPDATA%\MalevolentMeatMaster_v066\` (settings, including the window size, in `settings.cfg` next to it). **NEW GAME** on the main menu clears it (after asking).
 
 ## Controls
 
@@ -177,7 +190,7 @@ On Windows the save is in `%APPDATA%\MalevolentMeatMaster_v065\` (settings, incl
 1. **Fight.** Pick a destination on the **Map** tab, then press **FIGHT** at the top. Mutants drop **raw meat cuts**, **materials** (Scrap from armor, Chemicals from shields, Mutant Bits from big health pools) and **sauce ingredients**. Sometimes they drop salvage crates, set pieces or a still blueprint.
 2. **Extract or die.** If you extract, everything comes home. If you die, the run's raw meat and salvage are lost, and you lose 10% + 5% per threat level (up to 75%) of the run's materials and ingredients.
 3. **Sauce.** In **Production → Kitchen**, brew a sauce from a recipe plus ingredients. Each brew makes 60 portions. Put the sauce on raw meat. Raw meat spoils over real time; sauced meat doesn't.
-4. **Smoke.** Sauced meat goes into the **smoker** (on the food truck). It cooks *during your next run*: surviving 90 s cooks the whole load, and a shorter run cooks part of it. Die and the load comes out overcooked (×0.6 value).
+4. **Smoke.** Sauced meat goes into the **smoker** (on the food truck). In a run, surviving 90 s cooks the whole load and a shorter run cooks part of it; die and the load comes out overcooked (×0.6 value). Between runs (v0.6.6), and with the game closed, it smokes at half speed: a batch every 3:00, loading itself from the sauced meat.
 5. **Sell.** The truck sells cooked meat **in real time, including while the game is closed and while you're fighting**, to whichever faction's turf it's parked on. A sauce close to that faction's taste pays up to 1.5×; a bad one pays 0.6×. **This is where Energy Sprinkles come from.** Meat is worth +45% of its base per threat level, so pushing deeper pays.
 6. **Build.** Spend Energy Sprinkles and materials on stills, attachments, parts, sets and devices, then push to tougher destinations. Scrap spare parts for materials.
 
@@ -283,7 +296,7 @@ All numbers live in `scripts/data/balance.gd` unless noted.
 * **Income (all of it is meat):** `MEAT_VALUE_PER_THREAT`, the cut `base` values in `world_db.gd`, `SMOKER_BASE`/`SMOKER_PER_LEVEL`, `BATCH_PORTIONS`, `SELL_INTERVAL`/`COUNTER_SPEED_PER_LEVEL`, the `FIT_BEST`/`FIT_WORST` taste-fit range, `FATIGUE_*` and `SHOGGOTH_MULT`. Check a change with `tools/balance/careers.py` and `economy.py` (BALANCE_LAB.md).
 * **Fuel or heat too tight:** change the `STILL_REGEN_*` and `STILL_TANK_*` values, `HEAT_PER_UNIT_SCALE`, the shroud `heat_cap`/`cool` values in `item_db.gd`, and `EXTRA_TANK_*`.
 * **Loot rates:** change `MAT_DROP_CHANCE`, `INGREDIENT_DROP_CHANCE`, `SALVAGE_*`, `SCRAP_MAT_REFUND`/`SCRAP_METAL_*`, `SET_CRATE_CHANCE`, `ELITE_*` and `HEAT_DIAL_*`.
-* **Kitchen pace:** change `BREW_TIME`, `BATCH_PORTIONS`, `COOK_TIME` and `SMOKER_BASE`.
+* **Kitchen pace:** change `BREW_TIME`, `BATCH_PORTIONS`, `COOK_TIME`, `SMOKER_IDLE_RATE` (the smoker's speed between runs, as a share of the in-run speed; 0 turns it off) and `SMOKER_BASE`.
 * **Costs:** device costs are in `WorldDB.UPGRADES` (`"cash"` is Energy Sprinkles as `[base, growth per level]`; materials are per level), still costs are in `fuel_db.gd`, and part costs are in `item_db.gd`.
 
 ## Project layout
@@ -342,8 +355,16 @@ tools/placeholder_art/         the old placeholder art generators
 
 The test scenes write to their own save files and never touch your real save.
 
+* `v066_test.tscn` (47 checks) covers v0.6.6's smoker:
+  - its own save folder, importing a v0.6.5 save first; half speed between runs (180 s a batch, a run still 90 s);
+  - between runs it loads itself, is half done at 90 s and puts the whole batch on the counter at 180 s (with a toast); batch after batch, a short last batch, a bigger smoker's bigger batch;
+  - settling rounds over the whole batch; the hub doesn't top up mid-batch, and loading on top settles the smoked share first;
+  - UNLOAD settles and pauses it until LOAD; a run settles the hub's share, tops up, smokes nothing in the hub meanwhile, and banks as before; a short run's rest goes back in to smoke; a run loads a paused smoker;
+  - a death overcooks only the run's batch; an hour offline smokes 200 cuts in 5 batches, and 400 s leaves the third batch 22% done;
+  - the part-smoked batch and the pause save and load, an older save loads with the smoker on, a cut-off run still overcooks; rate 0 is the old behaviour and rules files can set it;
+  - the MEAT and Food Truck panels show the live bar, the half-speed note, the truck label's percentage and the paused state.
 * `v065_test.tscn` (51 checks) covers v0.6.5's rig:
-  - its own save folder, importing a v0.6.4 save first; the new gun pieces are in the manifest at their sizes;
+  - a build's own save folder, with the newest older save first; the new gun pieces are in the manifest at their sizes;
   - 1 to 4 tanks get the strap, twin or triple frame and sit in its bays (none outside a 1-3 bay frame);
   - the muzzle is exactly where v0.6.4 had it for every nozzle, and it doesn't recoil;
   - every part is bolted to the gun in the right order (the shroud under the receiver, the pump below it, the filter on top, the igniter under the nozzle, the hands last), and a starter kit leaves empty slots off;
@@ -417,6 +438,7 @@ godot --headless --path . res://tests/v062_test.tscn
 godot --headless --path . res://tests/v063_test.tscn
 godot --headless --path . res://tests/v064_test.tscn
 godot --headless --path . res://tests/v065_test.tscn
+godot --headless --path . res://tests/v066_test.tscn
 godot --path . res://tests/display_test.tscn -- /abs/shot/dir
 godot --path . --fixed-fps 60 res://tests/fire_demo.tscn -- check key=key_backdraft_ring fuels=fuel_rad
 ```

@@ -69,6 +69,7 @@ const FREEZER_DECAY_MULT := 0.5         # each freezer level halves spoilage
 const SHOGGOTH_MULT := 0.05
 const OVERCOOKED_MULT := 0.6
 const COOK_TIME := 90.0                 # seconds of survival to finish a full smoker
+static var SMOKER_IDLE_RATE := 0.5     # v0.6.6: between runs the smoker smokes at this share of the in-run speed (0 = off, as before)
 const SMOKER_BASE := 40
 const SMOKER_PER_LEVEL := 40
 

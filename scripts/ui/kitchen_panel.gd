@@ -197,7 +197,7 @@ func _sauces(kit: PanelKit) -> void:
 		faction_fit_lines(kit, s["taste"])
 		kit.action("SAUCE UP TO %d RAW CUTS" % mini(int(s["portions"]), GameState.raw_count()), {}, _apply.bind(i), GameState.raw_count() > 0, "icon_meat")
 	kit.sep()
-	kit.note("SAUCED MEAT: %d CUTS. LOAD IT INTO THE SMOKER (MEAT TAB OR FOOD TRUCK) BEFORE A RUN." % GameState.sauced_count())
+	kit.note("SAUCED MEAT: %d CUTS. THE SMOKER LOADS ITSELF FROM IT AND SMOKES IT, BETWEEN RUNS AND DURING THEM." % GameState.sauced_count())
 
 
 func _apply(i: int) -> void:
@@ -231,6 +231,7 @@ func _meat(kit: PanelKit) -> void:
 		kit.stat("%d x %s" % [int(g["qty"]), WorldDB.CUTS[lot["cut"]]["name"]], "~%s EA" % UITheme.money(Market.unit_price(lot, tf, now)))
 	kit.sep()
 	kit.note("SMOKER: %d / %d" % [GameState.smoker_count(), GameState.smoker_capacity()], UITheme.ACCENT)
+	host.smoker_status(kit)
 	kit.note("LOADS THE CUTS WORTH MOST TO:")
 	var flow := HFlowContainer.new()
 	flow.add_theme_constant_override("h_separation", 3)

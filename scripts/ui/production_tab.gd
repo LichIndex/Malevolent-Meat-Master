@@ -162,7 +162,8 @@ func _refresh_spots() -> void:
 					l.add_theme_color_override("font_color", UITheme.TEXT_DIM)
 			"garage":
 				icon.texture = Art.frame_texture("food_truck", 0)
-				l.text = "FOOD TRUCK\nSMOKER %d/%d" % [GameState.smoker_count(), GameState.smoker_capacity()]
+				l.text = "FOOD TRUCK\nSMOKER %d/%d%s" % [GameState.smoker_count(), GameState.smoker_capacity(),
+					" · %d%%" % int(GameState.smoker_cook * 100.0) if GameState.smoker_smoking() else ""]
 			"workbench":
 				icon.texture = Art.frame_texture("icon_bench")
 				l.text = "WORKBENCH\nLV %d" % int(GameState.upgrades["workbench"])
@@ -249,6 +250,7 @@ func add_ticker(cb: Callable) -> void:
 func _tick() -> void:
 	if not is_visible_in_tree():
 		return
+	_refresh_spots()                 # v0.6.6: the truck's label shows the smoker's progress
 	for cb in _tickers:
 		if cb.is_valid():
 			cb.call()
@@ -410,7 +412,8 @@ func _garage_panel() -> void:
 	_panel.stat("Sells one every", "%.1f s" % GameState.sell_interval())
 	_panel.sep()
 	_panel.stat("Smoker", "%d / %d cuts" % [GameState.smoker_count(), GameState.smoker_capacity()], UITheme.ACCENT)
-	_panel.note("SAUCED MEAT IN THE SMOKER COOKS DURING YOUR NEXT RUN. DIE AND IT COMES OUT OVERCOOKED (x%.1f)." % Balance.OVERCOOKED_MULT)
+	smoker_status(_panel)
+	_panel.note("DIE IN A RUN AND THE LOAD COMES OUT OVERCOOKED (x%.1f); WHAT SMOKED BEFORE THE RUN IS SAFE ON THE COUNTER." % Balance.OVERCOOKED_MULT)
 	_panel.action("LOAD SMOKER (%d SAUCED)" % GameState.sauced_count(), {}, _load_smoker, GameState.sauced_count() > 0 and GameState.smoker_count() < GameState.smoker_capacity(), "icon_smoker")
 	if GameState.smoker_count() > 0:
 		_panel.action("UNLOAD SMOKER", {}, _unload_smoker)
@@ -445,6 +448,31 @@ func _pantry_panel() -> void:
 	_panel.note("TASTE SHOWN AS SPICY/SWEET/SAVORY. INGREDIENTS DROP IN RUNS AND FROM HAIRLESS OR MUTANT CATS.")
 	_panel.sep()
 	_panel.upgrade_row("pantry")
+
+
+## v0.6.6: the smoker's progress between runs (a live bar), or why it isn't smoking.
+func smoker_status(kit: PanelKit) -> void:
+	var G := GameState
+	if G.smoker.is_empty():
+		if G.smoker_hold and G.sauced_count() > 0:
+			kit.note("PAUSED (UNLOADED). LOAD IT TO START SMOKING AGAIN; A RUN LOADS IT TOO.", UITheme.TEXT_DIM)
+		else:
+			kit.note("EMPTY. SAUCED MEAT LOADS ITSELF AND STARTS SMOKING.", UITheme.TEXT_DIM)
+	else:
+		var bar := kit.bar(0.0, 1.0, UITheme.ACCENT, 12.0)
+		var lbl := kit.note("")
+		var upd := func():
+			bar.set_values(clampf(G.smoker_cook, 0.0, 1.0), 1.0)
+			if G.smoker_smoking():
+				lbl.text = "SMOKING: %d%% · BATCH DONE IN %s" % [int(G.smoker_cook * 100.0), UITheme.time_text(G.smoker_time_left())]
+			else:
+				lbl.text = "SMOKING: %d%%" % int(G.smoker_cook * 100.0)
+		upd.call()
+		add_ticker(upd)
+	if Balance.SMOKER_IDLE_RATE > 0.0:
+		kit.note("BETWEEN RUNS (AND WITH THE GAME CLOSED) IT SMOKES AT %s SPEED: A FULL BATCH IN %s, AGAINST %d S OF SURVIVAL IN A RUN. DONE CUTS GO ONTO THE COUNTER." % [
+			"HALF" if is_equal_approx(Balance.SMOKER_IDLE_RATE, 0.5) else "x%.2f" % Balance.SMOKER_IDLE_RATE,
+			UITheme.time_text(G.smoker_idle_time()), int(Balance.COOK_TIME)])
 
 
 static func raw_lines(kit: PanelKit) -> void:

@@ -132,7 +132,7 @@ It prints, per career, the income shares and the hours to threat 10/15/20/25, th
 - careers reach threat 10, 15 and 20 at roughly the v0.2 pace;
 - no strategy is more than 1.5× slower to threat 20 than the median.
 
-The knobs are in the README's tuning cheatsheet (Income). `SMOKER_*`, `BATCH_PORTIONS` and the counter speed decide how much of the raw meat becomes money; `MEAT_VALUE_PER_THREAT` decides how fast income grows as you push deeper.
+The knobs are in the README's tuning cheatsheet (Income). `SMOKER_*`, `BATCH_PORTIONS` and the counter speed decide how much of the raw meat becomes money (v0.6.6: `SMOKER_IDLE_RATE` is the smoker's speed between runs as a share of the in-run speed, 0.5; the career bot's 4-minute hub turns and 10-hour breaks now smoke too, and a rules file with `{"SMOKER_IDLE_RATE": 0.0}` gives the old behaviour for a comparison); `MEAT_VALUE_PER_THREAT` decides how fast income grows as you push deeper.
 
 ### 7. v0.4: lanes, keystones and the endgame farm
 
