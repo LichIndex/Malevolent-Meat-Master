@@ -78,7 +78,10 @@ jobs:
           fi
           # the landing page: download link, how to run it, how to play
           sha=$(gh api "repos/$RELEASES_REPO/contents/README.md" --jq .sha 2>/dev/null || true)
-          args=(-X PUT "repos/$RELEASES_REPO/contents/README.md" -f "message=$tag" -f "content=$(base64 -w0 build/README_public.md)")
+          # (committed as the Actions bot, so no personal email lands in the public repo)
+          bot="41898282+github-actions[bot]@users.noreply.github.com"
+          args=(-X PUT "repos/$RELEASES_REPO/contents/README.md" -f "message=$tag" -f "content=$(base64 -w0 build/README_public.md)"
+                -f "committer[name]=github-actions[bot]" -f "committer[email]=$bot" -f "author[name]=github-actions[bot]" -f "author[email]=$bot")
           if [ -n "$sha" ]; then args+=(-f "sha=$sha"); fi
           gh api "${args[@]}" --silent
 
