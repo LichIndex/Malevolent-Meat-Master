@@ -260,7 +260,7 @@ The spec marks some numbers as *proposed*, and a few details only came up while 
 | Topic | What this build does |
 |---|---|
 | **Sales during runs** | The truck keeps selling while you fight (the crew minds the counter). Sales made while you were away show as a banner when you return to the Smokehouse. |
-| **Partial cooking** | The smoker cooks `survival time / 90 s` of its load (`COOK_TIME`). The uncooked rest goes back to sauced stock if you extract. |
+| **Partial cooking** | In a run the smoker cooks `survival time / 90 s` of its load (`COOK_TIME`); the uncooked rest goes back to sauced stock if you extract. Between runs (v0.6.6) it smokes at half that speed (`SMOKER_IDLE_RATE`), a batch at a time, loading itself from the sauced stock. |
 | **Multiple tanks** | One tank per built still, with up to 4 mounts (chassis T1 1, T2–T3 2, T4 3; the Rack lane and the Bandolier set add one). Each extra tank costs **−15% flow** (scaled by chassis quality) and **+15% heat per unit**. Swapping takes 0.4 s. |
 | **Fuel regen** | The tank in use regenerates only after you stop firing (0.75 s delay); tanks not in use always regenerate. |
 | **Heat** | At 80% the gun hisses and flow drops 30%. At 100% you lose 1 temporary HP per second while firing, and once your armor is gone, 1 core HP every 1.5 s. Heat cools after you stop firing. |
@@ -274,7 +274,7 @@ The spec marks some numbers as *proposed*, and a few details only came up while 
 | **Storage caps** | Each material caps at 150 (+150 per shed level). Each ingredient caps at 20 (+20 per pantry level). Run loot can overfill the caps; vats and cats stop at them. |
 | **Set pity** | A set blueprint costs 30 Blueprint Shards. Breaking down a set piece gives 10 + 2 × quality shards. Hellmouth blueprints need one found Hellmouth piece first, or Glow Cult reputation 4. |
 | **Elites** | 1% chance, +0.2% per threat level and +1% per heat-dial level. Elites have triple pools, always drop meat, and have a 40% chance to drop a set piece. |
-| **Smoker and counter** | The smoker cooks 40 cuts per run, +40 per level. The counter sells one cut every 10 s, 50% faster per level. |
+| **Smoker and counter** | The smoker holds 40 cuts, +40 per level (one batch per run, or one per 3:00 between runs). The counter sells one cut every 10 s, 50% faster per level. |
 | **Scrapping** | Salvage gives parts, not money: scrapping a part returns half its crafting materials (times quality) plus 1 + 2 per tier Scrap Metal, and can overfill storage like run loot. It also teaches the part's lane, records its affixes in the Library, and gives Mutagen for Mutated (1) and Malevolent (5) parts. |
 | **Difficulty curve (v0.6)** | On top of each map's growth, every mutant pool toughens ×1.19 a level up to threat 11 and ×1.10 a level after it (`CURVE`). Spawns reach full speed around threat 12. |
 | **Tiers** | Crafting follows your best threat and salvage the run's threat: T2 from threat 6, T3 from 12, T4 from 16 (v0.6; was 3 / 6 / 9). Once T3 is open, salvage only drops the top two tiers; Infested runs drop T4 only. |
@@ -282,7 +282,7 @@ The spec marks some numbers as *proposed*, and a few details only came up while 
 | **Gear drops** | Kills per minute explode as threat rises, so gear drops (salvage crates, set pieces, keystones, elite Mutagen) thin out from threat 6: ×0.88 per level (v0.6; v0.4 tapered from 18 at ×0.75). Materials, meat and ingredients don't taper. |
 | **Keystones** | About 0.15% of salvage crates from threat 15 and 0.4% in Infested runs (three times that from elites), on top of the gear taper. |
 | **Rerolls** | One affix at a time. Prices: Sprinkles at half the part's cost; the second affix you touch adds 10× its tier's material, the third adds 3× in Shards. +30% per try on the same affix, capped at 2×. Optimize: 5× tier material for +10% of the range. Recalibrate: 2× the reroll price. Mutate: Mutagen 1 (T1–T2), 2 (T3), 4 (T4). |
-| **Offline time** | Brewing, vats, spoilage, fatigue recovery, cats and sales all run on real time and catch up in 5-minute steps when you return. |
+| **Offline time** | Brewing, vats, spoilage, fatigue recovery, cats, the smoker (v0.6.6) and sales all run on real time and catch up in 5-minute steps when you return. |
 | **Cat income** | The spec's guardrail is about 5–10% of run income per hour. At the defaults, about 3 cats a minute and roughly ◆5 per long-haired cat around threat 5, cats stay a small side income. The relevant numbers are `CAT_*` in `balance.gd`. |
 
 **Retired from v0.1:** the Butcher's Contacts upgrade (sauces replace it), buying fuels with money (stills replace it), the meat wagon (the food truck replaces it) and instant meat sales.
