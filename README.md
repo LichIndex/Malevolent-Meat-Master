@@ -1,8 +1,29 @@
-# Malevolent Meat Master: v0.6.8 (the balance pass, bug fixes, any screen size, a quicker Rust Flats, a rebuilt flamethrower, a smoker that keeps going, locks and a loot filter, clearer part lists)
+# Malevolent Meat Master: v0.6.9 (the balance pass, bug fixes, any screen size, a quicker Rust Flats, a rebuilt flamethrower, a smoker that keeps going, locks and a loot filter, clearer part lists, fire that fills the cone)
 
-The sixth build of the pig-with-a-flamethrower extraction game. It is v0.5 (live fire) with a full balance pass and an FPS counter. v0.6.1 is v0.6 with one map change, v0.6.2 is v0.6.1 after a bug pass, v0.6.3 is v0.6.2 with screen-size options, v0.6.4 is v0.6.3 with a quicker Rust Flats climb, v0.6.5 is v0.6.4 with the flamethrower's look rebuilt, v0.6.6 is v0.6.5 with a smoker that also smokes between runs, v0.6.7 is v0.6.6 with part locks, stash filters, mass scrapping and a loot filter, and v0.6.8 is v0.6.7 with part lists that show whole names and colour parts by tier. **BALANCE_REPORT.md** has every number behind it; **BALANCE_LAB.md** the method.
+The sixth build of the pig-with-a-flamethrower extraction game. It is v0.5 (live fire) with a full balance pass and an FPS counter. v0.6.1 is v0.6 with one map change, v0.6.2 is v0.6.1 after a bug pass, v0.6.3 is v0.6.2 with screen-size options, v0.6.4 is v0.6.3 with a quicker Rust Flats climb, v0.6.5 is v0.6.4 with the flamethrower's look rebuilt, v0.6.6 is v0.6.5 with a smoker that also smokes between runs, v0.6.7 is v0.6.6 with part locks, stash filters, mass scrapping and a loot filter, v0.6.8 is v0.6.7 with part lists that show whole names and colour parts by tier, and v0.6.9 is v0.6.8 with live fire that fills wide cones. **BALANCE_REPORT.md** has every number behind it; **BALANCE_LAB.md** the method.
 
-## What's new in v0.6.8 (part lists you can read)
+## What's new in v0.6.9 (fire that fills the cone)
+
+Damage has always landed in a cone (its width and range are the gun's CONE and RANGE), but the live fire drew one jet whatever the cone, so wide nozzles looked far narrower than they hit. v0.6.9 makes the fire fit the cone better and keeps the fluid look. **Looks only:** damage, the cone and every number are unchanged.
+
+- **Wide nozzles fire several tongues.** A cone of 30° or more fires 2 to 5 tongues of fire fanned across it (about one per 20°: a T1 Fan 3, a T4 Fan 4, a T4 Bloom 5). Each is fed at the nozzle for the first fifth of the range, then only steers the air along its lane for a while, so the tongues part, curl and break up like the old jet and the fluid fills in between them. A fuel's own spread makes its tongues thinner (Thermite) or fatter (Napalm).
+- **How much better:** measured with the new cone probe, the solid flame now covers about half of a wide cone instead of a tenth or so:
+  | Nozzle, fuel | v0.6.8 | v0.6.9 |
+  |---|---|---|
+  | Fan T4 (72°), Lard | 12% | 55% |
+  | Bloom T4 (99°), Lard | 9% | 66% |
+  | Fan T4, Thermite | 5% | 47% |
+  | Fan T4, Rocket Hooch | 6% | 45% |
+  | Fan T2 (66°), Napalm | 20% | 52% |
+  | Bloom T1 (86°), Lard | 13% | 58% |
+
+  and it reaches 100–110% of the range (wide cones used to stop at about 60–90%), with under a tenth of the solid flame outside the cone.
+- **Flames die off past the range.** Heat cools fast once it passes the gun's range, so faint fire no longer drifts a third past where damage stops (burning Napalm, Lard and Fryer Oil can still land a little past it).
+- **Narrow cones** (the starter bell, Lances, anything under 30°) keep the single jet; only the cut-off past the range is new for them. Backdraft Ring is unchanged. The Gatling Drum on a wide nozzle gives the tongues to its tanks in turn, so each fuel shows its own colours.
+- The settings are in `scripts/run/fire_sim.gd` (`TONGUE_*`, `FEED_FRAC`, `STEER_*`, `REACH_*`), and `FireSim.tongues_on = false` brings back the v0.6.8 fire. `dev/fire_cone_probe.tscn` measures any nozzle and fuel against its cone.
+- v0.6.9 has its own save folder and imports a v0.6.8 save from the main menu (shown while it has no progress). With no v0.6.8 save it offers v0.6.7, then older ones.
+
+## What came in v0.6.8 (part lists you can read)
 
 Every list of parts (the Loadout tab's equipped slots and stash, the Workbench's Refine list) uses a new two-line row, so names aren't cut off any more. Nothing about balance changed.
 
@@ -11,7 +32,7 @@ Every list of parts (the Loadout tab's equipped slots and stash, the Workbench's
 - **The second line** gives the quality, in its colour as before (Junk grey, Scavenged cream, Tuned green, Mutated purple, Malevolent red), then the lane, the set and lane, KEYSTONE or STARTER.
 - **Tier pips:** four small pips at the bottom right, as many green as the tier.
 - **Markers instead of text tags**, at the top right where nothing can push them off: • equipped, * a behavior, a crate for a part in a saved loadout, a padlock for a locked part. Hovering a row spells it all out, with the full name.
-- v0.6.8 has its own save folder and imports a v0.6.7 save from the main menu (shown while it has no progress). With no v0.6.7 save it offers v0.6.6, then older ones.
+- v0.6.8 had its own save folder and imported a v0.6.7 save.
 
 ## What came in v0.6.7 (locks, stash filters, a loot filter)
 
@@ -194,13 +215,13 @@ Art: the HD post-apocalyptic art pack, fitted to the game by `tools/art_pipeline
 ## Opening it
 
 1. Install **Godot 4.7.2**, the current stable release (standard build). The project is saved in Godot 4.7 format and is tested on 4.7.2. Older 4.x editors will warn that it was made with a newer version.
-2. In the Project Manager choose **Import** and select `project.godot` **in this folder** (your copy of the repository; the `versions/v0.6.8` branch keeps this build as it shipped).
-3. The first open imports the art. Press **F5** to play. To keep your progress, press **IMPORT v0.6.7 SAVE** on the main menu before starting (with no v0.6.7 save it offers v0.6.6, then v0.6.5, v0.6.4, v0.6.3, v0.6.2, v0.6.1, v0.6, v0.5, v0.4 and v0.3).
+2. In the Project Manager choose **Import** and select `project.godot` **in this folder** (your copy of the repository; the `versions/v0.6.9` branch keeps this build as it shipped).
+3. The first open imports the art. Press **F5** to play. To keep your progress, press **IMPORT v0.6.8 SAVE** on the main menu before starting (with no v0.6.8 save it offers v0.6.7, then v0.6.6, v0.6.5, v0.6.4, v0.6.3, v0.6.2, v0.6.1, v0.6, v0.5, v0.4 and v0.3).
 4. Press **F11** for fullscreen, or pick a **WINDOW SIZE** in Settings.
 
-**It is completely separate from v0.1 to v0.6.7.** This build has its own project name (*Malevolent Meat Master v0.6.8*), its own save folder (`MalevolentMeatMaster_v068`) and its own save file (`meatmaster_v068_save.json`, with `.bak` the save before it). Your older games and saves are never touched (importing only reads them). Godot also skips any sub-folder that holds its own `project.godot`, so keeping this folder inside the v0.1 folder doesn't affect v0.1.
+**It is completely separate from v0.1 to v0.6.8.** This build has its own project name (*Malevolent Meat Master v0.6.9*), its own save folder (`MalevolentMeatMaster_v069`) and its own save file (`meatmaster_v069_save.json`, with `.bak` the save before it). Your older games and saves are never touched (importing only reads them). Godot also skips any sub-folder that holds its own `project.godot`, so keeping this folder inside the v0.1 folder doesn't affect v0.1.
 
-On Windows the save is in `%APPDATA%\MalevolentMeatMaster_v068\` (settings, including the window size, in `settings.cfg` next to it). **NEW GAME** on the main menu clears it (after asking).
+On Windows the save is in `%APPDATA%\MalevolentMeatMaster_v069\` (settings, including the window size, in `settings.cfg` next to it). **NEW GAME** on the main menu clears it (after asking).
 
 ## Controls
 
@@ -325,6 +346,7 @@ All numbers live in `scripts/data/balance.gd` unless noted.
 * **The career clock (v0.6):** `CURVE` is the difficulty curve (`[[up to threat, factor per level], ...]` on every mutant pool), `TIER_UNLOCK` the threats that open T2/T3/T4, `EndgameDB.INFESTED_FROM` where Infested starts, `PRE_INFESTED_MAX_QUALITY` the best salvage before it, `GEAR_TAPER_*` how drops thin out, `INFESTED_QUALITY_PER_LEVEL` how much better Infested salvage is, and `GEAR_COST_MULT` / `STILL_COST_MULT` / `UPGRADE_COST_MULT` / `QUALITY_UPGRADE_MULT` / `MAL_UPGRADE_MULT` (the Malevolent step alone, the farm's price) scale prices. The Pressure Cooker's window is `COOKER_TIME` / `COOKER_FLOW` / `COOKER_CD` / `COOKER_VENT`. They are static vars, so the lab can try new values without editing files (`Balance.apply_rules`, see BALANCE_LAB.md section 8); check a change with `tools/balance/careers.py` and `timeline.py`.
 * **Runs too easy or too hard:** `MUTANT_POOL_MULT` scales every mutant; destination `growth` in `world_db.gd`, `THREAT_INTERVAL` and the spawn settings shape the curve.
 * **Income (all of it is meat):** `MEAT_VALUE_PER_THREAT`, the cut `base` values in `world_db.gd`, `SMOKER_BASE`/`SMOKER_PER_LEVEL`, `BATCH_PORTIONS`, `SELL_INTERVAL`/`COUNTER_SPEED_PER_LEVEL`, the `FIT_BEST`/`FIT_WORST` taste-fit range, `FATIGUE_*` and `SHOGGOTH_MULT`. Check a change with `tools/balance/careers.py` and `economy.py` (BALANCE_LAB.md).
+* **Live fire vs the cone (v0.6.9):** `FireSim.TONGUE_FROM` (the narrowest cone that fires tongues), `TONGUE_DEG` (degrees of cone per tongue), `TONGUE_FILL` (how fat each tongue is), `FEED_FRAC` and `STEER_FRAC`/`STEER_MIX` (how far each tongue is fed and steered), `REACH_CUT`/`REACH_COOL` (the cut-off past the range), in `scripts/run/fire_sim.gd`. Check a change with `dev/fire_cone_probe.tscn`. Each fuel's own look is its Fire look fields (CONTENT_GUIDE.md).
 * **Fuel or heat too tight:** change the `STILL_REGEN_*` and `STILL_TANK_*` values, `HEAT_PER_UNIT_SCALE`, the shroud `heat_cap`/`cool` values in `item_db.gd`, and `EXTRA_TANK_*`.
 * **Loot rates:** change `MAT_DROP_CHANCE`, `INGREDIENT_DROP_CHANCE`, `SALVAGE_*`, `SCRAP_MAT_REFUND`/`SCRAP_METAL_*`, `SET_CRATE_CHANCE`, `ELITE_*` and `HEAT_DIAL_*`.
 * **Kitchen pace:** change `BREW_TIME`, `BATCH_PORTIONS`, `COOK_TIME`, `SMOKER_IDLE_RATE` (the smoker's speed between runs, as a share of the in-run speed; 0 turns it off) and `SMOKER_BASE`.
@@ -374,6 +396,7 @@ assets/ui/ui_theme.tres        editor preview of the UI theme (the game rebuilds
 tests/                         headless test scenes (below)
 dev/content_catalog.tscn       press F6 to regenerate CONTENT_CATALOG.md
 dev/rig_preview.tscn           press F6 to check the assembled pig in six builds (1 to 4 tanks) and aim angles
+dev/fire_cone_probe.tscn       how well the live fire fills a nozzle's cone (needs a display; -- check fails a bad fit)
 dev/balance_lab.tscn           headless batch runner: seeded, visuals-off runs played by LabBot (dev/lab_bot.gd)
 dev/progression_lab.tscn       long-play bot: plays a whole career from a fresh save
 dev/build_ui_scenes.tscn       `-- theme` refreshes assets/ui/ui_theme.tres after UI art swaps
@@ -386,6 +409,8 @@ tools/placeholder_art/         the old placeholder art generators
 
 The test scenes write to their own save files and never touch your real save.
 
+* `v069_test.tscn` (15 checks) covers v0.6.9's tongue fan without a display: its own save folder (importing a v0.6.8 save first), how many tongues each cone fires (none under 30°, 2 to 5 above), that they sit evenly inside the cone with gaps, that a fuel's spread changes their width not their number, and that the sim and shaders are wired up (Backdraft Ring keeps its ring).
+* `dev/fire_cone_probe.tscn` measures how well the live fire fills a cone (it needs a display and `--fixed-fps 60`): `-- nozzle=nozzle_fan_t4 fuel=fuel_lard [q=1] [shot=/abs/f.png] [tongues=0]` prints how much of the cone the solid and faint flame cover, how much spills out, how far it reaches and its width along the range. With `check` it fails unless a wide cone's solid flame covers a third of it or more, spills under 15% and reaches 85–115% of the range.
 * `v068_test.tscn` (26 checks) covers v0.6.8's part rows:
   - its own save folder, importing a v0.6.7 save first; the tier colours (and that they really are white, green, purple and gold), teal set pieces, green pips, and no part list colouring by quality any more;
   - a row's name without the quality word in its tier colour, the quality and lane on the second line, the font sizes, pips for T0 to T4, the four markers and the tooltip, the slot list without the equipped dot, empty slots, set pieces and keystones, and that a row is one clickable button;
@@ -460,7 +485,7 @@ The test scenes write to their own save files and never touch your real save.
   - then a sweep of short headless runs, one per lane, keystone, new fuel and new set, plus an Infested and a Gauntlet run, so every new combat rule runs. `-- quick` skips the sweep.
 * `v06_test.tscn` (61 checks) covers v0.6 and v0.6.1 (Rust Flats growth, its own save folder, importing a v0.6 save): the FPS counter setting; the difficulty curve, tier unlocks, Infested from 22, no Malevolent salvage before it and better salvage with every Infested level, the still blueprint order, the gear taper and the new map growth; the retuned lanes, keystones and sets (and that every bonus text, the Pressure Cooker tooltip included, quotes its numbers and no bonus is empty); the lab's rules hook; and importing a v0.5 save.
 * `v05_test.tscn` (44 checks) covers v0.5: every fuel's fire recipe (and that the fuels really differ), the colour-only fallback for new fuels, the FIRE EFFECTS setting, and importing a v0.4 save.
-* `fire_demo.tscn` plays a real run with a scripted pig (can't die, never runs dry, sweeps its aim, swaps tanks) and, with `-- check`, checks the live fire: the nozzle is hot, the flame reaches its range, values stay finite, mutants are in the mask, old burn sprites are hidden, the fuel mix adds up. Options: `fuels=fuel_lard,fuel_napalm`, `key=key_gatling_drum`, `quality=0|1|2`, `threat=10`, `swap=2.5`, `aim=sweep|still|up`, `caption=TEXT`, `shot=<png> at=<seconds>`. It needs a display and `--fixed-fps 60`. It also made the demo video.
+* `fire_demo.tscn` plays a real run with a scripted pig (can't die, never runs dry, sweeps its aim, swaps tanks) and, with `-- check`, checks the live fire: the nozzle is hot, the flame reaches its range, values stay finite, mutants are in the mask, old burn sprites are hidden, the fuel mix adds up. Options: `fuels=fuel_lard,fuel_napalm`, `key=key_gatling_drum`, `nozzle=nozzle_fan_t4` (v0.6.9), `quality=0|1|2`, `threat=10`, `swap=2.5`, `aim=sweep|still|up`, `caption=TEXT`, `shot=<png> at=<seconds>`. It needs a display and `--fixed-fps 60`. It also made the demo video.
 * `hub_test.tscn` tours every tab, spot and sub-tab, then clicks random enabled buttons, including the game menu, status sheet and settings (default 600; add `-- clicks=1500` for more) to catch UI errors.
 * `smoke_test.tscn` runs a bot through a real run, swapping tanks and managing heat, then extracts. Options: `-- strong`, `-- noextract`, `-- dest=rust_flats`, `-- beh=toxic` (the behavior on every strong part), `-- set=grease` (wear a full set).
 * `shots.tscn` builds a mid-game save and screenshots every screen, including the menus, the status sheet and a run in progress. It needs a display.
@@ -482,6 +507,8 @@ godot --headless --path . res://tests/v065_test.tscn
 godot --headless --path . res://tests/v066_test.tscn
 godot --headless --path . res://tests/v067_test.tscn
 godot --headless --path . res://tests/v068_test.tscn
+godot --headless --path . res://tests/v069_test.tscn
+godot --path . --fixed-fps 60 res://dev/fire_cone_probe.tscn -- nozzle=nozzle_bloom_t4 fuel=fuel_napalm check
 godot --path . res://tests/display_test.tscn -- /abs/shot/dir
 godot --path . --fixed-fps 60 res://tests/fire_demo.tscn -- check key=key_backdraft_ring fuels=fuel_rad
 ```

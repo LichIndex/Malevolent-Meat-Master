@@ -4,11 +4,12 @@ extends Node
 ## sweeps its aim; tanks swap on a timer.
 ##   godot --path . res://tests/fire_demo.tscn -- check
 ##   godot --path . res://tests/fire_demo.tscn --write-movie out.avi --fixed-fps 60 --quit-after 900 -- fuels=fuel_lard,fuel_napalm threat=8
-## Args: fuels=a,b,c  key=<keystone base, e.g. key_gatling_drum>  threat=N  swap=seconds
+## Args: fuels=a,b,c  key=<keystone base, e.g. key_gatling_drum>  nozzle=<base>  threat=N  swap=seconds
 ##       quality=0|1|2  aim=sweep|still|up  check  shot=<png> at=<seconds>
 
 var fuels: Array = ["fuel_lard", "fuel_napalm"]
 var keystone := ""
+var nozzle := ""                     # v0.6.9: e.g. nozzle_fan_t4 (wide cones fire tongues)
 var threat := 8.0
 var swap_every := 0.0
 var quality := 2
@@ -29,6 +30,7 @@ func _ready() -> void:
 		match kv[0]:
 			"fuels": fuels = Array(kv[1].split(","))
 			"key": keystone = kv[1]
+			"nozzle": nozzle = kv[1]
 			"threat": threat = float(kv[1])
 			"swap": swap_every = float(kv[1])
 			"quality": quality = int(kv[1])
@@ -72,6 +74,10 @@ func _loadout() -> void:
 	var ch := g.make_item("chassis_rack_t4", 2, [])
 	g.stash.append(ch)
 	g.equip(ch["uid"])
+	if nozzle != "":
+		var nz := g.make_item(nozzle, 2, [])
+		g.stash.append(nz)
+		g.equip(nz["uid"])
 	if keystone != "":
 		var k := g.make_item(keystone, 2, [])
 		g.stash.append(k)

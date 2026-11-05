@@ -25,11 +25,17 @@ const BURST_LIFE := 0.14
 const SLEEP_AFTER := 5.0
 ## Off for recordings and test runs (a software renderer is always slow).
 static var auto_quality := true
-## v0.6.9 (experiment): how far the air is pushed out across the whole damage cone, as a share
-## of the range (0 = the v0.5 jet), and whether the jet's spread follows the real cone.
-static var spray_frac := 0.0
-static var spray_push := 1.0
-static var true_cone := false
+## v0.6.9: wide nozzles fire several tongues fanned across their cone so the fire fills it.
+## Off = the v0.5-v0.6.8 single jet (and no cut-off past the range).
+static var tongues_on := true
+const TONGUE_FROM := 30.0              # cone degrees: narrower cones keep the single jet
+const TONGUE_DEG := 20.0               # one tongue per this many degrees of cone (2 to 5)
+static var TONGUE_FILL := 0.3          # each tongue's spread, as a share of its slice of the cone
+static var FEED_FRAC := 0.2            # how far out each tongue is fed (share of the range)
+static var STEER_FRAC := 0.5           # how far each tongue's lane steers the air (share of the range)
+static var STEER_MIX := 0.3            # how hard (per frame)
+static var REACH_CUT := 1.0            # heat past this share of the range dies off fast...
+static var REACH_COOL := 10.0          # ...this fast (per second, on top of the fuel's own cooling)
 
 var run: RunController
 var quality := 2                       # 2 = LIVE HIGH, 1 = LIVE LOW
@@ -308,8 +314,6 @@ func _feed(dt: float, ft: Flamethrower) -> void:
 		stripe_slot[k] = float(slots[k])
 		stripe_speed[k] = float(r["speed"]) * range_k * (1.4 if ring else 1.0) / cell_px
 		stripe_half[k] = minf(1.2, deg_to_rad(float(r["cone"])) * 0.5 * (1.0 if ring else cone_k))
-		if true_cone and not ring and ft.cone_deg > 24.0:
-			stripe_half[k] = minf(1.2, deg_to_rad(ft.cone_deg) * 0.5)
 	var mz_world := run.player.muzzle_position()
 	var ring_c := (run.player.position + Vector2(0, -50)) / cell_px
 	var t := _t
@@ -337,14 +341,17 @@ func _feed(dt: float, ft: Flamethrower) -> void:
 		burst_slot[i] = float(b["slot"])
 	while bursts.size() < 4:
 		bursts.append(Vector4(-1000, -1000, 0, 0))
+	# v0.6.9: the tongue fan for wide cones
+	var tg := tongue_setup(ft.cone_deg, float(_recipes[mini(ft.active, SLOTS - 1)]["cone"])) if tongues_on and not ring else {"n": 1, "span": 0.0, "half": 0.1}
 	var r_on := 1.0 if _reset > 0 else 0.0
 	_reset = maxi(0, _reset - 1)
 	var common := {
 		"dt": dt, "t": t, "reset": r_on, "firing": 1 if not slots.is_empty() else 0, "mode": 1 if ring else 0,
 		"muzzle": mz_world / cell_px, "aim": run.player.aim_radians(), "ring_c": ring_c,
 		"ring_r0": 64.0 / cell_px, "lead": lead,
-		"spray_len": 0.0 if ring else spray_frac * clampf((ft.cone_deg - 24.0) / 36.0, 0.0, 1.0) * ft.range_px / cell_px, "spray_push": spray_push,
-		"reach_cells": ft.range_px * 1.05 / cell_px if spray_frac > 0.0 else 0.0, "nozzle_r": maxf(1.1, 4.4 / cell_px), "wob": wob, "puff": puff,
+		"tongues": int(tg["n"]), "tongue_span": float(tg["span"]), "tongue_half": float(tg["half"]),
+		"steer_len": ft.range_px * STEER_FRAC / cell_px, "steer_mix": STEER_MIX, "tongue_feed": ft.range_px * FEED_FRAC / cell_px,
+		"reach_cells": ft.range_px * REACH_CUT / cell_px if tongues_on and not ring else 0.0, "reach_cool": REACH_COOL, "nozzle_r": maxf(1.1, 4.4 / cell_px), "wob": wob, "puff": puff,
 		"n_stripes": maxi(1, slots.size()), "stripe_slot": stripe_slot, "stripe_speed": stripe_speed,
 		"stripe_half": stripe_half, "bursts": bursts, "n_bursts": mini(4, _bursts.size()), "burst_slot": burst_slot,
 	}
@@ -372,6 +379,18 @@ func _feed(dt: float, ft: Flamethrower) -> void:
 		blob[s] = _blob(_recipes[s], t)
 	_dye.set_shader_parameter("blob4", blob)
 	_render_mat.set_shader_parameter("active_slot", active)
+
+
+## v0.6.9: how many tongues a cone fires and how they fan: n, span (the outer tongues' angle
+## off the aim, radians) and half (each tongue's spread). A fuel's own fire spread (24 = an
+## ordinary flame) makes its tongues fatter or thinner.
+static func tongue_setup(cone_deg: float, fuel_spread := 24.0) -> Dictionary:
+	if cone_deg < TONGUE_FROM:
+		return {"n": 1, "span": 0.0, "half": 0.1}
+	var n := clampi(roundi(cone_deg / TONGUE_DEG), 2, 5)
+	var half := deg_to_rad(minf(cone_deg, 150.0)) * 0.5
+	var slice := half / n
+	return {"n": n, "span": half - slice, "half": slice * TONGUE_FILL * clampf(fuel_spread / 24.0, 0.5, 1.3)}
 
 
 ## Mutants, burning halos and pools, drawn in world pixels into the mask.

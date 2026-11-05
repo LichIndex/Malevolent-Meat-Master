@@ -11,6 +11,8 @@ var nozzle := "nozzle_bell"
 var fuel := "fuel_lard"
 var shot := ""
 var tag := ""
+var sim_q := 2
+var check := false                   # fail (exit 1) unless the fire fits the cone (see _report)
 var run: RunController
 var _t := 0.0
 var _samples := 0
@@ -29,10 +31,16 @@ func _ready() -> void:
 			"fuel": fuel = kv[1]
 			"shot": shot = kv[1]
 			"tag": tag = kv[1]
-			"spray": FireSim.spray_frac = float(kv[1])
-			"push": FireSim.spray_push = float(kv[1])
-			"true_cone": FireSim.true_cone = kv[1] == "1"
-	Settings.fire_quality = 2
+			"tongues": FireSim.tongues_on = kv[1] == "1"
+			"fill": FireSim.TONGUE_FILL = float(kv[1])
+			"steer": FireSim.STEER_FRAC = float(kv[1])
+			"mix": FireSim.STEER_MIX = float(kv[1])
+			"feed": FireSim.FEED_FRAC = float(kv[1])
+			"cut": FireSim.REACH_CUT = float(kv[1])
+			"cutrate": FireSim.REACH_COOL = float(kv[1])
+			"q": sim_q = int(kv[1])
+			"check": check = true
+	Settings.fire_quality = sim_q
 	FireSim.auto_quality = false
 	GameState.save_path = "user://fire_probe_save.json"
 	GameState.new_game()
@@ -68,7 +76,9 @@ func _process(delta: float) -> void:
 		shot = ""
 	if _t >= WARM + SPAN:
 		_report()
-		get_tree().quit()
+		if not check:
+			get_tree().quit()
+		set_process(false)
 
 
 func _sample() -> void:
@@ -130,3 +140,13 @@ func _report() -> void:
 		100.0 * out[0.12][0], 100.0 * out[0.12][1], 100.0 * out[0.12][2],
 		100.0 * out[0.35][0], 100.0 * out[0.35][1], 100.0 * out[0.35][2],
 		str(widths), half])
+	if check:
+		# v0.6.9 targets: a wide cone's solid flame covers at least a third of it (today's: 5-12%),
+		# hardly spills out of it and reaches 85-115% of the range; no solid flame past 115%
+		# (faint heat isn't checked: Napalm, Lard and Fryer Oil throw burning liquid past the range)
+		var ok: bool = out[0.35][2] <= 1.15
+		if ft.cone_deg >= FireSim.TONGUE_FROM:
+			ok = ok and out[0.35][0] >= 0.33 and out[0.35][1] <= 0.15 and out[0.35][2] >= 0.85
+		print("PROBE CHECK %s" % ("ok" if ok else "FAIL"))
+		get_tree().quit(0 if ok else 1)
+		return

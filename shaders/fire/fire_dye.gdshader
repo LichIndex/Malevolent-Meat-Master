@@ -42,7 +42,7 @@ void fragment() {
 		float T = a.x;
 		float Tc = T * exp(-dot(w, cool4) * dt);
 		if (reach_cells > 0.0 && mode == 0 && length(cell - muzzle) > reach_cells) {
-			Tc *= exp(-5.0 * dt);              // past the gun's range the flame dies off fast
+			Tc *= exp(-reach_cool * dt);       // v0.6.9: past the gun's range the flame dies off fast
 		}
 		S = (S + (T - Tc) * dot(w, soot4)) * exp(-dot(w, smoke_fade4) * dt);
 		S *= pow(0.8, mk.r * dt * 60.0);          // smoke can't build up inside a body
@@ -69,7 +69,8 @@ void fragment() {
 		bool air_only;
 		int k = jet_at(cell, dir, core, air_only);
 		if (k >= 0 && !air_only) {
-			T = 1.0;
+			// v0.6.9: a tongue is white-hot at the nozzle and feeds in orange further out
+			T = tongues > 1 ? max(T, mix(1.0, 0.72, smoothstep(0.0, max(1.0, tongue_feed), length(cell - muzzle)))) : 1.0;
 			int slot = int(pick4(stripe_slot, k) + 0.5);
 			float b = pick4(blob4, slot);
 			if (b > 0.0 && core) {

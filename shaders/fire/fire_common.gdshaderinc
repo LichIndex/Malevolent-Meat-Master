@@ -22,9 +22,15 @@ uniform float nozzle_r = 2.2;   // cells
 uniform float wob = 0.0;
 uniform float puff = 1.0;
 uniform float lead = 0.0;       // cells: when the trigger goes down the jet shoots out as a column this long, then lets go
-uniform float spray_len = 0.0;  // cells: the air is pushed out across the whole cone this far from the nozzle (0 = off)
-uniform float spray_push = 1.0; // how hard (1 = the jet's own speed)
-uniform float reach_cells = 0.0; // cells: the gun's range; heat past it cools off fast (0 = off)
+// v0.6.9: a wide nozzle fires several tongues fanned across its cone (1 = the single jet)
+uniform int tongues = 1;
+uniform float tongue_span = 0.0;  // radians: the outer tongues' angle off the aim
+uniform float tongue_half = 0.1;  // radians: each tongue's own spread
+uniform float tongue_feed = 0.0;  // cells: how far out each tongue is fed (so they part before the air takes over)
+uniform float steer_len = 0.0;    // cells: how far past the nozzle each tongue's lane steers the air
+uniform float steer_mix = 0.2;    // how hard (per frame, toward the tongue's own speed)
+uniform float reach_cells = 0.0;  // cells: heat past the gun's range cools off fast (0 = off)
+uniform float reach_cool = 10.0;  // per second, on top of the fuel's own cooling
 uniform int n_stripes = 1;      // Gatling Drum: one stripe per firing tank
 uniform vec4 stripe_slot = vec4(0.0);
 uniform vec4 stripe_speed = vec4(400.0);   // cells / s
@@ -63,6 +69,39 @@ float vn(vec2 p) {
 	return mix(mix(h21(i), h21(i + vec2(1.0, 0.0)), u.x), mix(h21(i + vec2(0.0, 1.0)), h21(i + vec2(1.0, 1.0)), u.x), u.y);
 }
 
+// v0.6.9: the tongue fan. A cell belongs to the tongue nearest it in angle. Each tongue is fed
+// at the nozzle like the single jet; past it (air_only) its lane only steers the air along
+// the tongue, softly (dir's length = how hard, falling off to the lane's edge), so the tongues
+// spread across the cone and still curl and break up like the single jet.
+int tongue_at(vec2 rel, float jet_len, out vec2 dir, out bool core, out bool air_only) {
+	float a = atan(rel.y, rel.x) - aim;
+	a = mod(a + 3.14159265, 6.2831853) - 3.14159265;
+	float stp = 2.0 * tongue_span / float(tongues - 1);
+	int j = clamp(int(floor((a + tongue_span) / stp + 0.5)), 0, tongues - 1);
+	float ta = -tongue_span + stp * float(j);
+	ta += tongue_half * (0.5 * sin(t * 6.3 + float(j) * 2.1) + 0.6 * wob);
+	vec2 d = vec2(cos(aim + ta), sin(aim + ta));
+	float along = dot(rel, d);
+	float across = dot(rel, vec2(-d.y, d.x));
+	float feed = max(jet_len, tongue_feed);
+	float wdt = nozzle_r * 0.5 + max(along, 0.0) * tan(tongue_half);
+	if (along < -0.5 || abs(across) > wdt || along > max(max(feed, lead), steer_len)) {
+		return -1;
+	}
+	air_only = along > feed;
+	int k = j % max(1, n_stripes);
+	float kr = clamp(across / wdt, -1.0, 1.0);
+	float ang = aim + ta + kr * tongue_half * 0.9;
+	dir = vec2(cos(ang), sin(ang));
+	if (air_only) {
+		// steer hardest down the lane's middle and fade out with distance, so the tongue lets go
+		float fade = 1.0 - smoothstep(feed, max(feed + 1.0, steer_len), along);
+		dir *= (1.0 - smoothstep(0.4, 1.0, abs(kr))) * fade;
+	}
+	core = abs(across) <= max(0.6, 2.0 / cell_px);
+	return k;
+}
+
 // Where the nozzle is feeding fuel this frame. Returns the stripe (0..3) or -1;
 // dir = the direction it blasts; core = true in the middle of the jet (liquid goes there);
 // air_only = true in the opening column past the nozzle, which only gets the air moving.
@@ -94,18 +133,16 @@ int jet_at(vec2 cell, out vec2 dir, out bool core, out bool air_only) {
 		return k;
 	}
 	vec2 rel = cell - muzzle;
+	if (tongues > 1) {
+		return tongue_at(rel, jet_len, dir, core, air_only);
+	}
 	vec2 d = vec2(cos(aim), sin(aim));
 	float along = dot(rel, d);
 	float across = dot(rel, vec2(-d.y, d.x));
 	float hmax = max(max(stripe_half.x, stripe_half.y), max(stripe_half.z, stripe_half.w));
-	float fan = spray_len > 0.0 ? 1.0 : 0.6;
-	float wdt = nozzle_r + clamp(along, 0.0, max(jet_len * 2.0, spray_len)) * tan(hmax) * fan;
-	if (spray_len > 0.0 && along > jet_len) {
-		// a ragged, shifting edge so the spray doesn't print the cone's outline
-		wdt *= 0.8 + 0.35 * vn(vec2(along * 0.15, t * 6.0) + sign(across) * 7.3);
-	}
+	float wdt = nozzle_r + clamp(along, 0.0, jet_len * 2.0) * tan(hmax) * 0.6;
 	air_only = along > jet_len;
-	if (along < -0.5 || along > max(max(jet_len, lead), spray_len) || abs(across) > wdt) {
+	if (along < -0.5 || along > max(jet_len, lead) || abs(across) > wdt) {
 		return -1;
 	}
 	float kr = clamp(across / wdt, -1.0, 1.0);

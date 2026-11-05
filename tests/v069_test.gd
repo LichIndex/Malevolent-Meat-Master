@@ -1,0 +1,85 @@
+extends Node
+## v0.6.9 checks (no display needed): the build's identity and the tongue fan that makes the
+## live fire fill wide cones. How well it fills them is measured on a display by
+## dev/fire_cone_probe.tscn (-- check), and tests/fire_demo.tscn (-- check nozzle=...) runs it.
+##   godot --headless --path . res://tests/v069_test.tscn
+
+var passed := 0
+var failed := 0
+
+
+func check(cond: bool, what: String) -> void:
+	if cond:
+		passed += 1
+		print("PASS ", what)
+	else:
+		failed += 1
+		print("FAIL ", what)
+
+
+func _ready() -> void:
+	_identity()
+	_fan()
+	_fuels()
+	_wiring()
+	print("%d passed, %d failed" % [passed, failed])
+	get_tree().quit(1 if failed > 0 else 0)
+
+
+func _identity() -> void:
+	check(String(ProjectSettings.get_setting("application/config/custom_user_dir_name")) == "MalevolentMeatMaster_v069"
+		and GameState.SAVE_PATH == "user://meatmaster_v069_save.json", "v0.6.9 keeps its own save folder and file")
+	check(str(GameState.OLD_SAVES[0][0]) == "v0.6.8" and str(GameState.OLD_SAVES[0][2]) == "meatmaster_v068_save.json", "a v0.6.8 save is the first one offered for import")
+
+
+func _fan() -> void:
+	check(FireSim.tongues_on, "tongues are on")
+	var want := {12.0: 1, 18.0: 1, 24.0: 1, 29.0: 1, 36.0: 2, 48.0: 2, 63.0: 3, 72.0: 4, 86.0: 4, 99.0: 5, 140.0: 5}
+	var ok := true
+	var got := {}
+	for c in want:
+		var n := int(FireSim.tongue_setup(c)["n"])
+		got[c] = n
+		if n != want[c]:
+			ok = false
+	check(ok, "narrow cones (the starter bell, Lances) keep the single jet; wider ones fire 2-5 tongues %s" % str(got))
+	var inside := true
+	var even := true
+	for c in [36.0, 63.0, 72.0, 99.0]:
+		var tg := FireSim.tongue_setup(c)
+		var half := deg_to_rad(c) * 0.5
+		var n := int(tg["n"])
+		if float(tg["span"]) + float(tg["half"]) > half + 1e-4:
+			inside = false
+		# the tongues sit at the middles of equal slices of the cone
+		if absf(float(tg["span"]) - half * (1.0 - 1.0 / n)) > 1e-4:
+			even = false
+	check(inside, "every tongue fans out inside its cone")
+	check(even, "and the tongues share the cone evenly")
+	var fan := FireSim.tongue_setup(72.0)
+	var stp := 2.0 * float(fan["span"]) / (int(fan["n"]) - 1)
+	check(2.0 * float(fan["half"]) < stp, "they leave gaps between them (they part, then the fluid fills in)")
+
+
+func _fuels() -> void:
+	var lard := FireSim.tongue_setup(72.0, float(FuelDB.FUELS["fuel_lard"]["fire"]["cone"]))
+	var therm := FireSim.tongue_setup(72.0, float(FuelDB.FUELS["fuel_thermite"]["fire"]["cone"]))
+	var nap := FireSim.tongue_setup(72.0, float(FuelDB.FUELS["fuel_napalm"]["fire"]["cone"]))
+	check(float(therm["half"]) < float(lard["half"]) and float(nap["half"]) > float(lard["half"]) and int(therm["n"]) == int(lard["n"]),
+		"a fuel's own spread makes its tongues thinner (Thermite) or fatter (Napalm), not fewer")
+	var silly := FireSim.tongue_setup(72.0, 200.0)
+	check(float(silly["span"]) + float(silly["half"]) <= deg_to_rad(36.0) + 1e-4, "even a very wide fuel spread stays inside the cone")
+
+
+func _wiring() -> void:
+	var src := FileAccess.get_file_as_string("res://scripts/run/fire_sim.gd")
+	check(src.contains("\"tongues\": int(tg[\"n\"])") and src.contains("if tongues_on and not ring else {\"n\": 1"), "the sim feeds the tongue fan, and Backdraft Ring keeps its ring")
+	var common := FileAccess.get_file_as_string("res://shaders/fire/fire_common.gdshaderinc")
+	check(common.contains("uniform int tongues") and common.contains("int tongue_at(") and common.contains("if (tongues > 1)"), "the shared shader code picks a tongue for each cell")
+	var adv := FileAccess.get_file_as_string("res://shaders/fire/fire_flow_advect.gdshader")
+	check(adv.contains("air_only && tongues > 1") and adv.contains("steer_mix"), "past the nozzle a tongue only steers the air (the fluid keeps its swirls)")
+	var dye := FileAccess.get_file_as_string("res://shaders/fire/fire_dye.gdshader")
+	check(dye.contains("reach_cells") and dye.contains("reach_cool"), "heat past the range dies off fast")
+	check(FireSim.REACH_CUT >= 1.0 and FireSim.REACH_COOL > 0.0, "(from the range itself, not before it)")
+	check(ResourceLoader.exists("res://dev/fire_cone_probe.tscn") and FileAccess.get_file_as_string("res://tests/fire_demo.gd").contains("\"nozzle\": nozzle = kv[1]"),
+		"the cone probe exists and the fire demo can fit any nozzle")
