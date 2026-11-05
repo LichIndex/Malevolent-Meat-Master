@@ -106,7 +106,7 @@ func _fill_parts() -> void:
 			lines.append("[color=%s]%s: EMPTY[/color]" % [DIM, String(ItemDB.SLOT_NAMES[slot]).to_upper()])
 		else:
 			var sid := GameState.item_set(it)
-			var col: Color = SetDB.set_color(sid) if sid != "" else ItemDB.quality_color(it["quality"])
+			var col: Color = GameState.item_color(it)      # v0.6.8: tier colour (sets teal)
 			lines.append("[color=#%s]%s[/color]" % [col.to_html(false), GameState.item_name(it).to_upper()])
 			var bits: Array[String] = [GameState.item_primary_text(it).to_upper()]
 			for a in it.get("affixes", []):

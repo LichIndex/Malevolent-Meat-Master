@@ -1,8 +1,19 @@
-# Malevolent Meat Master: v0.6.7 (the balance pass, bug fixes, any screen size, a quicker Rust Flats, a rebuilt flamethrower, a smoker that keeps going, locks and a loot filter)
+# Malevolent Meat Master: v0.6.8 (the balance pass, bug fixes, any screen size, a quicker Rust Flats, a rebuilt flamethrower, a smoker that keeps going, locks and a loot filter, clearer part lists)
 
-The sixth build of the pig-with-a-flamethrower extraction game. It is v0.5 (live fire) with a full balance pass and an FPS counter. v0.6.1 is v0.6 with one map change, v0.6.2 is v0.6.1 after a bug pass, v0.6.3 is v0.6.2 with screen-size options, v0.6.4 is v0.6.3 with a quicker Rust Flats climb, v0.6.5 is v0.6.4 with the flamethrower's look rebuilt, v0.6.6 is v0.6.5 with a smoker that also smokes between runs, and v0.6.7 is v0.6.6 with part locks, stash filters, mass scrapping and a loot filter. **BALANCE_REPORT.md** has every number behind it; **BALANCE_LAB.md** the method.
+The sixth build of the pig-with-a-flamethrower extraction game. It is v0.5 (live fire) with a full balance pass and an FPS counter. v0.6.1 is v0.6 with one map change, v0.6.2 is v0.6.1 after a bug pass, v0.6.3 is v0.6.2 with screen-size options, v0.6.4 is v0.6.3 with a quicker Rust Flats climb, v0.6.5 is v0.6.4 with the flamethrower's look rebuilt, v0.6.6 is v0.6.5 with a smoker that also smokes between runs, v0.6.7 is v0.6.6 with part locks, stash filters, mass scrapping and a loot filter, and v0.6.8 is v0.6.7 with part lists that show whole names and colour parts by tier. **BALANCE_REPORT.md** has every number behind it; **BALANCE_LAB.md** the method.
 
-## What's new in v0.6.7 (locks, stash filters, a loot filter)
+## What's new in v0.6.8 (part lists you can read)
+
+Every list of parts (the Loadout tab's equipped slots and stash, the Workbench's Refine list) uses a new two-line row, so names aren't cut off any more. Nothing about balance changed.
+
+- **The name stands alone on the first line**, without the quality word, in a smaller font (16 instead of 20). Every part name in the game fits its row, markers and all; a test checks all 186.
+- **Colour means tier now:** T1 white, T2 green, T3 purple, T4 gold, and every set piece a greenish teal (starter T0 parts are grey). The same colours are used for the part's header, the Flamethrower status sheet, crafting and upgrade toasts, and the SALVAGE banner in runs. (Set bonus lines keep each set's own colour.)
+- **The second line** gives the quality, in its colour as before (Junk grey, Scavenged cream, Tuned green, Mutated purple, Malevolent red), then the lane, the set and lane, KEYSTONE or STARTER.
+- **Tier pips:** four small pips at the bottom right, as many green as the tier.
+- **Markers instead of text tags**, at the top right where nothing can push them off: • equipped, * a behavior, a crate for a part in a saved loadout, a padlock for a locked part. Hovering a row spells it all out, with the full name.
+- v0.6.8 has its own save folder and imports a v0.6.7 save from the main menu (shown while it has no progress). With no v0.6.7 save it offers v0.6.6, then older ones.
+
+## What came in v0.6.7 (locks, stash filters, a loot filter)
 
 All of it is on the **Loadout** tab. Nothing about balance changed.
 
@@ -19,7 +30,7 @@ All of it is on the **Loadout** tab. Nothing about balance changed.
   - tier and lane both have to pass. **Always keep set pieces** and **always keep Malevolent** are on by default, and keystones are always kept.
   - What it doesn't keep is scrapped on the way home: you still get its materials (or shards for a set piece) and Mutagen, it still teaches its lane and fills the Library. During a run it shows as **FILTERED: name** instead of SALVAGE, and the result screen lists it under LOOT FILTER with what it gave. A death loses salvage as always.
   - It only sorts new salvage. To clear what's already in the stash, show **FAILS LOOT FILTER** and press SCRAP SHOWN; the panel says how many stash parts that would be.
-- v0.6.7 has its own save folder and imports a v0.6.6 save from the main menu (shown while it has no progress). With no v0.6.6 save it offers v0.6.5, then older ones.
+- v0.6.7 had its own save folder and imported a v0.6.6 save.
 
 ## What came in v0.6.6 (smoking between runs)
 
@@ -183,13 +194,13 @@ Art: the HD post-apocalyptic art pack, fitted to the game by `tools/art_pipeline
 ## Opening it
 
 1. Install **Godot 4.7.2**, the current stable release (standard build). The project is saved in Godot 4.7 format and is tested on 4.7.2. Older 4.x editors will warn that it was made with a newer version.
-2. In the Project Manager choose **Import** and select `project.godot` **in this folder** (your copy of the repository; the `versions/v0.6.7` branch keeps this build as it shipped).
-3. The first open imports the art. Press **F5** to play. To keep your progress, press **IMPORT v0.6.6 SAVE** on the main menu before starting (with no v0.6.6 save it offers v0.6.5, then v0.6.4, v0.6.3, v0.6.2, v0.6.1, v0.6, v0.5, v0.4 and v0.3).
+2. In the Project Manager choose **Import** and select `project.godot` **in this folder** (your copy of the repository; the `versions/v0.6.8` branch keeps this build as it shipped).
+3. The first open imports the art. Press **F5** to play. To keep your progress, press **IMPORT v0.6.7 SAVE** on the main menu before starting (with no v0.6.7 save it offers v0.6.6, then v0.6.5, v0.6.4, v0.6.3, v0.6.2, v0.6.1, v0.6, v0.5, v0.4 and v0.3).
 4. Press **F11** for fullscreen, or pick a **WINDOW SIZE** in Settings.
 
-**It is completely separate from v0.1 to v0.6.6.** This build has its own project name (*Malevolent Meat Master v0.6.7*), its own save folder (`MalevolentMeatMaster_v067`) and its own save file (`meatmaster_v067_save.json`, with `.bak` the save before it). Your older games and saves are never touched (importing only reads them). Godot also skips any sub-folder that holds its own `project.godot`, so keeping this folder inside the v0.1 folder doesn't affect v0.1.
+**It is completely separate from v0.1 to v0.6.7.** This build has its own project name (*Malevolent Meat Master v0.6.8*), its own save folder (`MalevolentMeatMaster_v068`) and its own save file (`meatmaster_v068_save.json`, with `.bak` the save before it). Your older games and saves are never touched (importing only reads them). Godot also skips any sub-folder that holds its own `project.godot`, so keeping this folder inside the v0.1 folder doesn't affect v0.1.
 
-On Windows the save is in `%APPDATA%\MalevolentMeatMaster_v067\` (settings, including the window size, in `settings.cfg` next to it). **NEW GAME** on the main menu clears it (after asking).
+On Windows the save is in `%APPDATA%\MalevolentMeatMaster_v068\` (settings, including the window size, in `settings.cfg` next to it). **NEW GAME** on the main menu clears it (after asking).
 
 ## Controls
 
@@ -375,6 +386,10 @@ tools/placeholder_art/         the old placeholder art generators
 
 The test scenes write to their own save files and never touch your real save.
 
+* `v068_test.tscn` (26 checks) covers v0.6.8's part rows:
+  - its own save folder, importing a v0.6.7 save first; the tier colours (and that they really are white, green, purple and gold), teal set pieces, green pips, and no part list colouring by quality any more;
+  - a row's name without the quality word in its tier colour, the quality and lane on the second line, the font sizes, pips for T0 to T4, the four markers and the tooltip, the slot list without the equipped dot, empty slots, set pieces and keystones, and that a row is one clickable button;
+  - every part in the game (186) fits its row in the real stash and slot list with markers showing; the stash, slot list and Workbench Refine list are built from the rows.
 * `v067_test.tscn` (55 checks) covers v0.6.7:
   - its own save folder, importing a v0.6.6 save first;
   - locks: a locked part (or set piece) can't be scrapped, broken down or mass-scrapped but can be worn; locks save and load, and an old stray `locked` value isn't read as one;
@@ -466,6 +481,7 @@ godot --headless --path . res://tests/v064_test.tscn
 godot --headless --path . res://tests/v065_test.tscn
 godot --headless --path . res://tests/v066_test.tscn
 godot --headless --path . res://tests/v067_test.tscn
+godot --headless --path . res://tests/v068_test.tscn
 godot --path . res://tests/display_test.tscn -- /abs/shot/dir
 godot --path . --fixed-fps 60 res://tests/fire_demo.tscn -- check key=key_backdraft_ring fuels=fuel_rad
 ```

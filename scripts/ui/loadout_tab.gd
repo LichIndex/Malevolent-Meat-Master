@@ -207,9 +207,10 @@ func _refresh_slots() -> void:
 	for slot in ItemDB.SLOTS:
 		var it := GameState.find_item(int(GameState.equipped.get(slot, 0)))
 		var sel := {"kind": "slot", "slot": slot}
-		var col := SetDB.set_color(GameState.item_set(it)) if GameState.item_set(it) != "" else ItemDB.quality_color(it.get("quality", 1))
-		var b := _slots.list_button(GameState.item_name(it), ItemDB.SLOT_ICONS[slot], col, _select.bind(sel), _is_sel(sel))
-		b.tooltip_text = ItemDB.SLOT_NAMES[slot]
+		# v0.6.8: two-line part rows (name in its tier colour, quality and lane below, tier pips)
+		var b := ItemRow.empty(slot, _is_sel(sel)) if it.is_empty() else ItemRow.make(it, _is_sel(sel), {"equipped_mark": false})
+		b.pressed.connect(_select.bind(sel))
+		_slots.add_child(b)
 	for i in GameState.tanks.size():
 		var t: Dictionary = GameState.tanks[i]
 		var fuel: String = t["fuel"]
@@ -307,22 +308,10 @@ func _refresh_stash() -> void:
 			continue
 		if GameState.mass_scrap_ok(it):
 			_mass_uids.append(int(it["uid"]))
-		var slot := GameState.item_slot(it)
-		var sid := GameState.item_set(it)
-		var label := GameState.item_name(it)
-		if GameState.item_tier(it) > 0:
-			label += " T%d" % GameState.item_tier(it)
-		if GameState.is_equipped(it["uid"]):
-			label = "• " + label
-		if it.get("behavior", "") != "":
-			label += " *"
-		if GameState.in_loadout(int(it["uid"])):
-			label += " [SAVED]"
-		if GameState.is_locked(it):
-			label += " [LOCK]"
-		var col := SetDB.set_color(sid) if sid != "" else ItemDB.quality_color(it["quality"])
 		var sel := {"kind": "item", "uid": it["uid"]}
-		_details.list_button(label, ItemDB.SLOT_ICONS.get(slot, "icon_line"), col, _select.bind(sel), _is_sel(sel), _stash)
+		var row := ItemRow.make(it, _is_sel(sel))
+		row.pressed.connect(_select.bind(sel))
+		_stash.add_child(row)
 		shown += 1
 	if shown == 0:
 		var empty := GameState.stash.is_empty()
@@ -420,7 +409,7 @@ func _item_details(it: Dictionary) -> void:
 	var sid: String = p.get("set", "")
 	var q: Dictionary = ItemDB.QUALITIES[it["quality"]]
 	var ptier := GameState.item_tier(it)
-	_details.header(GameState.item_name(it), SetDB.set_color(sid) if sid != "" else ItemDB.quality_color(it["quality"]),
+	_details.header(GameState.item_name(it), GameState.item_color(it),
 		ItemDB.SLOT_ICONS[slot], ("%s · T%d · %s quality (x%.2f)" % [ItemDB.SLOT_NAMES[slot], ptier, q["name"], q["mult"]]) if ptier >= 0 else "")
 	var lines := [GameState.item_primary_text(it)]
 	var eq_uid := int(GameState.equipped.get(slot, 0))

@@ -119,7 +119,7 @@ func _do_craft(base: String) -> void:
 		return
 	Sfx.play("craft", -4.0)
 	refine_uid = int(it["uid"])
-	GameState.notify.emit("Crafted: " + GameState.item_name(it), ItemDB.quality_color(it["quality"]))
+	GameState.notify.emit("Crafted: " + GameState.item_name(it), GameState.item_color(it))
 
 
 # ----------------------------------------------------------------------- sets
@@ -216,21 +216,14 @@ func _refine(kit: PanelKit) -> void:
 	var items := GameState.stash.duplicate()
 	items.sort_custom(_by_slot)
 	for x in items:
-		var sid2 := GameState.item_set(x)
-		var c2 := SetDB.set_color(sid2) if sid2 != "" else ItemDB.quality_color(x["quality"])
-		var t := ("• " if GameState.is_equipped(x["uid"]) else "") + GameState.item_name(x)
-		var tier := GameState.item_tier(x)
-		if tier > 0:
-			t += " T%d" % tier
-		if GameState.in_loadout(int(x["uid"])):
-			t += " [SAVED]"
-		kit.list_button(t, ItemDB.SLOT_ICONS.get(GameState.item_slot(x), "icon_line"), c2, _pick_item.bind(x["uid"]), int(x["uid"]) == refine_uid)
+		var row := ItemRow.make(x, int(x["uid"]) == refine_uid)      # v0.6.8: the shared two-line part row
+		row.pressed.connect(_pick_item.bind(x["uid"]))
+		kit.add_child(row)
 
 
 func _refine_item(kit: PanelKit, it: Dictionary) -> void:
 	var uid := int(it["uid"])
-	var sid := GameState.item_set(it)
-	var col := SetDB.set_color(sid) if sid != "" else ItemDB.quality_color(it["quality"])
+	var col := GameState.item_color(it)
 	var tags := []
 	if GameState.is_equipped(uid):
 		tags.append("EQUIPPED")
@@ -369,7 +362,7 @@ func _upgrade_q(uid: int) -> void:
 	if GameState.upgrade_quality(uid):
 		Sfx.play("craft", -2.0)
 		var it := GameState.find_item(uid)
-		GameState.notify.emit("Upgraded: " + GameState.item_name(it), ItemDB.quality_color(it["quality"]))
+		GameState.notify.emit("Upgraded: " + GameState.item_name(it), GameState.item_color(it))
 
 
 # ----------------------------------------------------------------------- bench

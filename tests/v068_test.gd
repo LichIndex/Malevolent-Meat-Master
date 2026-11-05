@@ -1,0 +1,225 @@
+extends Node
+## v0.6.8 checks (no display needed): the build's identity and the two-line part rows: names
+## without the quality word, in tier colours (sets teal), the quality and lane on a second
+## line, tier pips, markers instead of text tags, and no part name cut off.
+##   godot --headless --path . res://tests/v068_test.tscn
+
+const TEST_SAVE := "user://v068_test_save.json"
+
+var passed := 0
+var failed := 0
+
+
+func check(cond: bool, what: String) -> void:
+	if cond:
+		passed += 1
+		print("PASS ", what)
+	else:
+		failed += 1
+		print("FAIL ", what)
+
+
+func _ready() -> void:
+	var G := GameState
+	G.save_path = TEST_SAVE
+	G.new_game()
+	_identity()
+	_colors()
+	await _rows()
+	await _fit()
+	await _lists()
+	_cleanup()
+	print("%d passed, %d failed" % [passed, failed])
+	get_tree().quit(1 if failed > 0 else 0)
+
+
+func _cleanup() -> void:
+	var real := ProjectSettings.globalize_path(TEST_SAVE)
+	var dir := real.get_base_dir()
+	for f in DirAccess.get_files_at(dir):
+		if f.begins_with(real.get_file()):
+			DirAccess.remove_absolute(dir.path_join(f))
+
+
+func _frames(n := 2) -> void:
+	for i in n:
+		await get_tree().process_frame
+
+
+func _identity() -> void:
+	check(String(ProjectSettings.get_setting("application/config/custom_user_dir_name")) == "MalevolentMeatMaster_v068"
+		and GameState.SAVE_PATH == "user://meatmaster_v068_save.json", "v0.6.8 keeps its own save folder and file")
+	check(str(GameState.OLD_SAVES[0][0]) == "v0.6.7" and str(GameState.OLD_SAVES[0][2]) == "meatmaster_v067_save.json", "a v0.6.7 save is the first one offered for import")
+
+
+func _colors() -> void:
+	var G := GameState
+	var want := {1: "f4f1e8", 2: "6fe06a", 3: "c58cff", 4: "ffc93a"}
+	var ok := true
+	for t in want:
+		if ItemDB.tier_color(t) != Color(want[t]):
+			ok = false
+	check(ok, "tier colours: T1 white, T2 green, T3 purple, T4 gold")
+	var w := ItemDB.tier_color(1)
+	var g := ItemDB.tier_color(2)
+	var p := ItemDB.tier_color(3)
+	var au := ItemDB.tier_color(4)
+	check(w.s < 0.1 and w.v > 0.9 and g.g > g.r and g.g > g.b and p.b > p.g and p.r > p.g and au.r > 0.9 and au.g > 0.7 and au.b < 0.4,
+		"(and they really are white, green, purple and gold)")
+	var teal := Color(ItemDB.SET_PIECE_COLOR)
+	check(teal.g > teal.r and teal.b > teal.r and teal.g >= teal.b and absf(teal.h - 0.46) < 0.08, "set pieces are a greenish teal (hue %.2f)" % teal.h)
+	var lance := G.make_item(ItemDB.lane_part("lance", 3), 4, [])
+	var sp := G.random_set_piece("outskirts", 18.0)
+	check(G.item_color(lance) == ItemDB.tier_color(3) and G.item_color(sp) == teal, "a part's colour is its tier's (a Malevolent T3 is purple, not Malevolent red); a set piece is teal whatever its tier")
+	check(G.item_short_name(lance) == String(ItemDB.part_def(lance["base"])["name"]) and not G.item_short_name(lance).begins_with("Malevolent"), "the short name drops the quality word (%s)" % G.item_short_name(lance))
+	var pon := Color(ItemDB.PIP_ON)
+	check(pon.g > pon.r and pon.g > pon.b, "tier pips are green")
+	# every place that used to colour a part by quality now uses item_color
+	var ok_src := true
+	for path in ["res://scripts/ui/loadout_tab.gd", "res://scripts/ui/workbench_panel.gd", "res://scripts/ui/flamethrower_status.gd", "res://scripts/run/run.gd"]:
+		var src := FileAccess.get_file_as_string(path)
+		if src.contains("else ItemDB.quality_color(it") or src.contains("else ItemDB.quality_color(x"):
+			ok_src = false
+	check(ok_src, "no part list, header, banner or status line colours a part by quality any more")
+
+
+func _rows() -> void:
+	var G := GameState
+	G.new_game()
+	var host := VBoxContainer.new()
+	host.size = Vector2(296, 600)
+	add_child(host)
+	var by_tier := []
+	for t in [1, 2, 3, 4]:
+		var it := G.make_item(ItemDB.lane_part("fan", t), 2, [])
+		G.stash.append(it)
+		var r := ItemRow.make(it)
+		host.add_child(r)
+		by_tier.append(r)
+	var starter := G.find_item(int(G.equipped["nozzle"]))
+	var r0 := ItemRow.make(starter)
+	host.add_child(r0)
+	await _frames()
+	var pips_ok := r0.pips_filled() == 0
+	for i in by_tier.size():
+		if by_tier[i].pips_filled() != i + 1 or by_tier[i].pips.get_child_count() != 4:
+			pips_ok = false
+	check(pips_ok, "four pips, as many green as the tier (a T0 starter none)")
+	var r3: ItemRow = by_tier[2]
+	check(r3.name_label.text == G.item_short_name(G.stash[-2]).to_upper() and not r3.name_label.text.contains("TUNED"), "line 1 is the name without the quality (%s)" % r3.name_label.text)
+	check(r3.name_label.get_theme_color("font_color") == ItemDB.tier_color(3), "in its tier colour")
+	check(r3.quality_label.text == "TUNED" and r3.quality_label.get_theme_color("font_color") == ItemDB.quality_color(2) and r3.sub_label.text.contains("FAN"),
+		"line 2 is the quality (in its colour) and the lane (%s%s)" % [r3.quality_label.text, r3.sub_label.text])
+	check(r3.name_label.get_theme_font_size("font_size") == 16 and r3.quality_label.get_theme_font_size("font_size") == 14 and r3.custom_minimum_size.y >= 44.0,
+		"16 px names, 14 px second line, rows 46 px tall")
+	check(r3.quality_label.size.x > 30.0, "the quality word keeps its width (it never trims to nothing)")
+	check(r0.sub_label.text.contains("STARTER") and r0.marker_ids() == ["equipped"], "a worn starter part says STARTER and shows the equipped dot")
+	# markers
+	var it: Dictionary = G.stash[-1]
+	it["behavior"] = "toxic"
+	it["locked"] = true
+	G.equip(int(it["uid"]))
+	G.save_loadout("m")
+	var rm := ItemRow.make(it)
+	host.add_child(rm)
+	check(rm.marker_ids() == ["equipped", "behavior", "saved", "locked"], "markers for equipped, a behavior, a saved loadout and a lock (%s)" % str(rm.marker_ids()))
+	check(rm.tooltip_text.contains(G.item_name(it)) and rm.tooltip_text.contains("Locked") and rm.tooltip_text.contains("In a saved loadout") and rm.tooltip_text.contains("T4"),
+		"the tooltip spells out the full name, tier and markers")
+	var rn := ItemRow.make(it, false, {"equipped_mark": false})
+	host.add_child(rn)
+	check(not rn.marker_ids().has("equipped"), "the slot list leaves the equipped dot off")
+	var re := ItemRow.empty("filter")
+	host.add_child(re)
+	check(re.name_label.text == "EMPTY" and re.sub_label.text == "FILTER SLOT" and re.pips_filled() == 0, "an empty slot gets a row too")
+	var sp := G.random_set_piece("outskirts", 18.0)
+	var rs := ItemRow.make(sp)
+	host.add_child(rs)
+	check(rs.name_label.get_theme_color("font_color") == Color(ItemDB.SET_PIECE_COLOR) and rs.sub_label.text.contains(String(SetDB.SETS[G.item_set(sp)]["name"]).to_upper()),
+		"a set piece is teal and its second line names the set (%s)" % rs.sub_label.text)
+	var key := G.random_keystone(22)
+	if not key.is_empty():
+		var rk := ItemRow.make(key)
+		host.add_child(rk)
+		check(rk.sub_label.text.contains("KEYSTONE") and rk.pips_filled() == 4, "a keystone says KEYSTONE and has four pips")
+	var clicks := [0]
+	rs.pressed.connect(func(): clicks[0] += 1)
+	rs.pressed.emit()
+	check(clicks[0] == 1 and rs.toggle_mode and rs.name_label.mouse_filter == Control.MOUSE_FILTER_IGNORE, "a row is one button (its labels don't eat the click)")
+	host.queue_free()
+	await _frames()
+
+
+## Every part in the game, in the real stash column: no name is cut off, even with the lock
+## and behavior markers showing.
+func _fit() -> void:
+	var G := GameState
+	G.new_game()
+	var bases := []
+	for b in ItemDB.PARTS:
+		bases.append(b)
+	for b in SetDB.PIECES:
+		if not bases.has(b):
+			bases.append(b)
+	for b in bases:
+		var it := G.make_item(b, 4, [], "toxic")
+		var p := ItemDB.part_def(b)
+		if p.has("set"):
+			it["lane"] = G.random_lane(p["slot"])
+			it["tier"] = 4
+		it["locked"] = true
+		G.stash.append(it)
+	var hub = load("res://scenes/hub.tscn").instantiate()
+	add_child(hub)
+	await _frames(3)
+	hub.show_tab(0)
+	await _frames(3)
+	var tab: LoadoutTab = hub.loadout_tab
+	var rows := 0
+	var cut := []
+	for box in [tab._stash, tab._slots]:
+		for c in box.get_children():
+			if c is ItemRow:
+				rows += 1
+				var l: Label = (c as ItemRow).name_label
+				var w := l.get_theme_font("font").get_string_size(l.text, HORIZONTAL_ALIGNMENT_LEFT, -1, l.get_theme_font_size("font_size")).x
+				if w > l.size.x + 0.5:
+					cut.append("%s (%d > %d)" % [l.text, int(w), int(l.size.x)])
+	check(rows >= bases.size() and cut.is_empty(), "all %d part names fit their rows in the stash and slot list, markers and all %s" % [rows, str(cut)])
+	hub.queue_free()
+	await _frames()
+
+
+func _lists() -> void:
+	var G := GameState
+	G.new_game()
+	G.stash.append(G.make_item(ItemDB.lane_part("lance", 3), 3, []))
+	var hub = load("res://scenes/hub.tscn").instantiate()
+	add_child(hub)
+	await _frames(3)
+	hub.show_tab(0)
+	await _frames(2)
+	var tab: LoadoutTab = hub.loadout_tab
+	var n_items := 0
+	for c in tab._stash.get_children():
+		if c is ItemRow:
+			n_items += 1
+	var n_slots := 0
+	for c in tab._slots.get_children():
+		if c is ItemRow:
+			n_slots += 1
+	check(n_items == G.stash.size() and n_slots == ItemDB.SLOTS.size(), "the stash and the slot list are built from part rows (%d, %d)" % [n_items, n_slots])
+	hub.show_tab(1)
+	var pt: ProductionTab = hub.production_tab
+	pt.workbench.sub = "REFINE"
+	pt.select({"kind": "workbench"})
+	await _frames(2)
+	var refine_rows := 0
+	var stack := [pt]
+	while not stack.is_empty():
+		var n: Node = stack.pop_back()
+		if n is ItemRow:
+			refine_rows += 1
+		stack.append_array(n.get_children())
+	check(refine_rows == G.stash.size(), "the Workbench's Refine list uses them too (%d)" % refine_rows)
+	hub.queue_free()
+	await _frames()

@@ -171,6 +171,19 @@ static func quality_color(q: int) -> Color:
 	return Color(QUALITIES[clampi(q, 0, QUALITIES.size() - 1)]["color"])
 
 
+## v0.6.8: a part's name is coloured by its tier (T0 starter grey, T1 white, T2 green,
+## T3 purple, T4 gold); set pieces are teal whatever their tier. Quality keeps its own
+## colours for the quality word.
+const TIER_COLORS := ["a8a090", "f4f1e8", "6fe06a", "c58cff", "ffc93a"]
+const SET_PIECE_COLOR := "3fd6b4"
+const PIP_ON := "7be05a"                 # tier pips: filled
+const PIP_OFF := "3b3631"                # tier pips: empty
+
+
+static func tier_color(tier: int) -> Color:
+	return Color(TIER_COLORS[clampi(tier, 0, TIER_COLORS.size() - 1)])
+
+
 static func material_cost(base: String) -> Dictionary:
 	var p := part_def(base)
 	var slot: String = p.get("slot", "line")

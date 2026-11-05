@@ -8,7 +8,7 @@ signal changed                       # structural change: rebuild UI
 signal ticked                        # idle tick: refresh numbers/timers
 signal notify(text: String, color: Color)
 
-const SAVE_PATH := "user://meatmaster_v067_save.json"
+const SAVE_PATH := "user://meatmaster_v068_save.json"
 const SAVE_VERSION := 3            # 3 = v0.4 (loadouts, lanes, Library); 2 = v0.3, still loads
 
 var save_path: String = SAVE_PATH
@@ -295,6 +295,7 @@ func _set_aside(path: String) -> String:
 ## Saves from earlier versions, newest first: label, user folder, file, save version.
 ## Each version keeps its own user folder, so playing one never touches another.
 const OLD_SAVES := [
+	["v0.6.7", "MalevolentMeatMaster_v067", "meatmaster_v067_save.json", 3],
 	["v0.6.6", "MalevolentMeatMaster_v066", "meatmaster_v066_save.json", 3],
 	["v0.6.5", "MalevolentMeatMaster_v065", "meatmaster_v065_save.json", 3],
 	["v0.6.4", "MalevolentMeatMaster_v064", "meatmaster_v064_save.json", 3],
@@ -1933,6 +1934,22 @@ func item_name(it: Dictionary) -> String:
 	if it.is_empty():
 		return "(none)"
 	return "%s %s" % [ItemDB.QUALITIES[it["quality"]]["name"], ItemDB.part_def(it["base"])["name"]]
+
+
+## v0.6.8: the part's own name, without the quality word (list rows show quality on a second line).
+func item_short_name(it: Dictionary) -> String:
+	if it.is_empty():
+		return "(none)"
+	return String(ItemDB.part_def(it["base"])["name"])
+
+
+## v0.6.8: the colour a part's name is drawn in: teal for a set piece, else its tier's colour.
+func item_color(it: Dictionary) -> Color:
+	if it.is_empty():
+		return UITheme.TEXT_DIM
+	if item_set(it) != "":
+		return Color(ItemDB.SET_PIECE_COLOR)
+	return ItemDB.tier_color(item_tier(it))
 
 
 func qmult(it: Dictionary) -> float:
