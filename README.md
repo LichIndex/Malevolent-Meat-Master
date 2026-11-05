@@ -214,6 +214,10 @@ Art: the HD post-apocalyptic art pack, fitted to the game by `tools/art_pipeline
 
 ## Opening it
 
+**No Godot? Play the Windows build.** Every version from v0.6.9 has a release on the repository's GitHub **Releases** page with `MalevolentMeatMaster_vX_windows.zip`: unzip it and run the .exe (one file, the game is packed inside). It isn't code-signed, so Windows SmartScreen may say *Windows protected your PC*: *More info* > *Run anyway*. `README_FIRST.txt` in the zip has the controls and where saves go. Saves work exactly as below (`%APPDATA%\MalevolentMeatMaster_v069\` and so on).
+
+To open the project in Godot instead:
+
 1. Install **Godot 4.7.2**, the current stable release (standard build). The project is saved in Godot 4.7 format and is tested on 4.7.2. Older 4.x editors will warn that it was made with a newer version.
 2. In the Project Manager choose **Import** and select `project.godot` **in this folder** (your copy of the repository; the `versions/v0.6.9` branch keeps this build as it shipped).
 3. The first open imports the art. Press **F5** to play. To keep your progress, press **IMPORT v0.6.8 SAVE** on the main menu before starting (with no v0.6.8 save it offers v0.6.7, then v0.6.6, v0.6.5, v0.6.4, v0.6.3, v0.6.2, v0.6.1, v0.6, v0.5, v0.4 and v0.3).
@@ -404,6 +408,10 @@ tools/art_pipeline/            fit_art.py fits new art to the manifest (Godot ig
 tools/balance/                 the balance lab's Python side: experiments, careers, economy, analysis, tune.py
 tools/placeholder_art/         the old placeholder art generators
 ```
+
+## Windows releases
+
+`python3 tools/release/windows_release.py` exports the **Windows Desktop** preset (`export_presets.cfg`: one .exe with the game packed in, x86_64, tests/dev/tools left out), boots the packed game headless to prove nothing is missing, and zips it with a `README_FIRST.txt` into `build/` (ignored by git). `--publish` also makes the GitHub release `vX.Y.Z` at the current commit, with this README's *What's new* section as its notes, and uploads the zip (it uses `gh api`). It needs Godot 4.7.2's Windows export template in `~/.local/share/godot/export_templates/4.7.2.stable/` (in the editor: *Editor > Manage Export Templates*). To export by hand: *Project > Export > Windows Desktop*.
 
 ## Tests
 
