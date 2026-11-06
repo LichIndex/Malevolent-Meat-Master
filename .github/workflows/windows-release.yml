@@ -31,7 +31,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Get Godot and its Windows export template (the debug one: full error logging)
+      - name: Get Godot and its Windows debug export template (full error logging)
         run: |
           set -euo pipefail
           base="https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}-stable"
