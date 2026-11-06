@@ -13,6 +13,8 @@ var loadout_tab: LoadoutTab
 var production_tab: ProductionTab
 var map_tab: MapTab
 var crew_tab: CrewTab
+var _loot_btn: Button                # v0.7.2
+const LOOT_X := 446.0
 var cat_panel: CatPanel
 var game_menu: GameMenu
 
@@ -93,6 +95,17 @@ func _ready() -> void:
 	status_btn.size = Vector2(266, 36)
 	status_btn.pressed.connect(open_status)
 	add_child(status_btn)
+	# v0.7.2: the loot filter, where it's easy to find (it lives in the Loadout tab)
+	_loot_btn = UITheme.button("LOOT FILTER", "icon_crate")
+	_loot_btn.position = Vector2(LOOT_X, 57)
+	_loot_btn.size = Vector2(604 - 6 - LOOT_X, 36)
+	_loot_btn.add_theme_font_size_override("font_size", 15)
+	_loot_btn.clip_text = true
+	_loot_btn.name = "LootFilterButton"
+	_loot_btn.pressed.connect(func():
+		show_tab(0)
+		loadout_tab.show_loot_filter())
+	add_child(_loot_btn)
 	var menu_btn := UITheme.button("MENU  [ESC]")
 	menu_btn.tooltip_text = "Settings, main menu, quit (Esc)"
 	menu_btn.position = Vector2(878, 57)
@@ -138,6 +151,10 @@ func _refresh() -> void:
 	_res_labels["mutagen"].text = UITheme.compact(GameState.mutagen)
 	_res_labels["mutagen"].tooltip_text = "%s: %s" % [CURRENCY_NAMES["mutagen"], UITheme.grouped(GameState.mutagen)]
 	_crew_news()
+	var lf_on := bool(GameState.loot_filter.get("on", false))
+	_loot_btn.text = "LOOT: %s" % ("ON" if lf_on else "OFF")
+	_loot_btn.add_theme_color_override("font_color", UITheme.GOOD if lf_on else UITheme.TEXT)
+	_loot_btn.tooltip_text = "The loot filter (auto-salvage): %s.\nClick to choose what salvage your runs and the crew keep; the rest is scrapped on the way home." % GameState.loot_filter_text()
 	var go_text := ("GAUNTLET: " if GameState.gauntlet_armed else "FIGHT: ") + String(WorldDB.DESTINATIONS[GameState.destination]["name"]).to_upper()
 	if _go.text != go_text:
 		_go.text = go_text

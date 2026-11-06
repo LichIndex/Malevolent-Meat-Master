@@ -476,6 +476,9 @@ func show_result(r: Dictionary) -> void:
 		lines.append(dim % "SALVAGE" + ", ".join(PackedStringArray(names)) + ("" if extracted else "  [color=%s](LOST)[/color]" % bad))
 	if extracted and int(filt.get("n", 0)) > 0:
 		lines.append(dim % "LOOT FILTER" + "[color=#a8977c]scrapped %d for %s[/color]" % [int(filt["n"]), GameState.gains_text(filt).to_lower()])
+	elif extracted and names.size() >= 6 and not bool(GameState.loot_filter.get("on", false)):
+		# v0.7.2: point at the loot filter when the stash is filling up
+		lines.append(dim % "TIP" + "[color=#a8977c]the LOOT button in the Smokehouse sets a loot filter that salvages what you don't want on the way home[/color]")
 	if r.get("blueprint", "") != "":
 		lines.append(dim % "BLUEPRINT" + "[color=%s]%s still%s[/color]" % [good if extracted else bad,
 			FuelDB.FUELS[r["blueprint"]]["name"], "" if extracted else " (LOST)"])

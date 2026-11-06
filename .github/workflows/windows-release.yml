@@ -31,7 +31,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Get Godot and its Windows export template
+      - name: Get Godot and its Windows export template (the debug one: full error logging)
         run: |
           set -euo pipefail
           base="https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}-stable"
@@ -41,7 +41,7 @@ jobs:
           echo "GODOT=$HOME/godot/Godot_v${GODOT_VERSION}-stable_linux.x86_64" >> "$GITHUB_ENV"
           tpl="$HOME/.local/share/godot/export_templates/${GODOT_VERSION}.stable"
           mkdir -p "$tpl"
-          python3 tools/release/fetch_from_zip.py "$base/Godot_v${GODOT_VERSION}-stable_export_templates.tpz" "$tpl" version.txt windows_release_x86_64.exe
+          python3 tools/release/fetch_from_zip.py "$base/Godot_v${GODOT_VERSION}-stable_export_templates.tpz" "$tpl" version.txt windows_debug_x86_64.exe
 
       - name: Build the zip
         id: build

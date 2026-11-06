@@ -8,7 +8,7 @@ signal changed                       # structural change: rebuild UI
 signal ticked                        # idle tick: refresh numbers/timers
 signal notify(text: String, color: Color)
 
-const SAVE_PATH := "user://meatmaster_v071_save.json"
+const SAVE_PATH := "user://meatmaster_v072_save.json"
 const SAVE_VERSION := 3            # 3 = v0.4 (loadouts, lanes, Library); 2 = v0.3, still loads
 
 var save_path: String = SAVE_PATH
@@ -108,22 +108,54 @@ func _ready() -> void:
 	for a in OS.get_cmdline_user_args():   # balance lab and test runs: "-- save=user://x.json" keeps the real save untouched
 		if a.begins_with("save="):
 			save_path = a.substr(5)
+		if a.begins_with("--dump-career="):   # v0.7.2: a career log for any save, then quit
+			_dump_career_and_quit(a.substr(14))
+			return
 	notify.connect(DebugLog.note)       # v0.7.1: every toast goes into the debug log too
 	if not load_game():
 		new_game()
 	else:
-		DebugLog.event("SAVE", "loaded %s: %s" % [ProjectSettings.globalize_path(save_path), save_summary()])
+		_note("SAVE", "loaded %s: %s" % [ProjectSettings.globalize_path(save_path), save_summary()])
 	if load_problem != "":
-		DebugLog.event("SAVE", "problem: " + load_problem)
+		_note("SAVE", "problem: " + load_problem)
 	var away := now() - last_tick
 	advance_time()
 	smoked_away = _smoked_cuts
 	if away > 60.0:
-		DebugLog.event("AWAY", "%s since the last session" % DebugLog.dur(away))
+		_note("AWAY", "%s since the last session" % DebugLog.dur(away))
 		DebugLog.econ("AWAY")
+	_check_milestones(true)
+	journal("SESSION", "%s started (%s away)" % [DebugLog._version(), DebugLog.dur(maxf(0.0, away))], {"v": DebugLog._version(), "away": int(maxf(0.0, away))})
+	journal("ECON", "", econ_data())
+
+
+## v0.7.2: --dump-career=<save .json> [--out=<folder>]: loads that save without writing anything
+## (its journal is read from beside it), writes its career log and quits.
+func _dump_career_and_quit(path: String) -> void:
+	autosave = false
+	set_process(false)
+	var out := ""
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("--out="):
+			out = a.substr(6)
+	save_path = path
+	var ok := _load_file(path)
+	if not ok:
+		printerr("dump-career: couldn't read the save " + path)
+		get_tree().quit.call_deferred(1)
+		return
+	_check_milestones(true)                 # (a save from before v0.7.2: what it had already done)
+	var written := CareerLog.dump(out, ProjectSettings.globalize_path(path))
+	print("career log: " + written)
+	get_tree().quit.call_deferred(0 if written != "" else 1)
 
 
 func _process(delta: float) -> void:
+	stats["play_time"] = float(stats.get("play_time", 0.0)) + delta
+	_journal_econ_t += delta
+	if _journal_econ_t >= JOURNAL_ECON_EVERY:
+		_journal_econ_t = 0.0
+		journal("ECON", "", econ_data())
 	_tick_timer += delta
 	if _tick_timer >= 1.0:
 		_tick_timer = 0.0
@@ -142,13 +174,15 @@ func now() -> float:
 func _default_stats() -> Dictionary:
 	return {"runs": 0, "extractions": 0, "deaths": 0, "best_threat": 0, "best_time": 0.0,
 			"kills": 0, "sales_cash": 0, "cuts_sold": 0, "cats": 0, "best_haul": 0,
-			"cat_cash": 0, "shoggoth_cash": 0}
+			"cat_cash": 0, "shoggoth_cash": 0,
+			"play_time": 0.0, "milestones": {}}     # v0.7.2: seconds of play; first-time events (see _check_milestones)
 
 
 func new_game() -> void:
 	_reset_state()
+	_journal_reset()
 	save_game()
-	DebugLog.event("SAVE", "new game")
+	_note("SAVE", "new game")
 	changed.emit()
 
 
@@ -251,7 +285,7 @@ func save_game() -> void:
 	var tmp := save_path + ".tmp"
 	var f := FileAccess.open(tmp, FileAccess.WRITE)
 	if f == null:
-		DebugLog.event("SAVE", "couldn't write %s (error %d)" % [ProjectSettings.globalize_path(tmp), FileAccess.get_open_error()])
+		_note("SAVE", "couldn't write %s (error %d)" % [ProjectSettings.globalize_path(tmp), FileAccess.get_open_error()])
 		return
 	f.store_string(JSON.stringify(data))
 	f.close()
@@ -314,6 +348,7 @@ func _set_aside(path: String) -> String:
 ## Saves from earlier versions, newest first: label, user folder, file, save version.
 ## Each version keeps its own user folder, so playing one never touches another.
 const OLD_SAVES := [
+	["v0.7.1", "MalevolentMeatMaster_v071", "meatmaster_v071_save.json", 3],
 	["v0.7.0", "MalevolentMeatMaster_v070", "meatmaster_v070_save.json", 3],
 	["v0.6.10", "MalevolentMeatMaster_v0610", "meatmaster_v0610_save.json", 3],
 	["v0.6.9", "MalevolentMeatMaster_v069", "meatmaster_v069_save.json", 3],
@@ -387,10 +422,14 @@ func _import_from(path: String, version: int) -> bool:
 	_reset_state()
 	if not _load_data(j.data):
 		_reset_state()
-		DebugLog.event("SAVE", "import failed: " + path)
+		_note("SAVE", "import failed: " + path)
 		return false
 	save_game()
-	DebugLog.event("SAVE", "imported %s (save version %d): %s" % [path, version, save_summary()])
+	_journal_reset()
+	if FileAccess.file_exists(path + ".career.jsonl"):     # v0.7.2: a journal comes along with its save
+		DirAccess.copy_absolute(ProjectSettings.globalize_path(path + ".career.jsonl"), ProjectSettings.globalize_path(journal_path()))
+	_note("SAVE", "imported %s (save version %d): %s" % [path, version, save_summary()])
+	_check_milestones(true)
 	changed.emit()
 	return true
 
@@ -985,7 +1024,8 @@ func craft(base: String) -> Dictionary:
 		return {}
 	var it := roll_part(base)
 	stash.append(it)
-	DebugLog.event("CRAFT", "%s for %s" % [DebugLog.item(it), cost_text(craft_cost(base))])
+	_note("CRAFT", "%s for %s" % [DebugLog.item(it), cost_text(craft_cost(base))])
+	_check_milestones()
 	_commit()
 	return it
 
@@ -997,7 +1037,8 @@ func craft_set_piece(piece: String) -> Dictionary:
 	var it := make_item(piece, q, roll_affixes(q), roll_behavior(q))
 	_shape_set_piece(it, max_craft_tier())
 	stash.append(it)
-	DebugLog.event("CRAFT", "set piece %s" % DebugLog.item(it))
+	_note("CRAFT", "set piece %s" % DebugLog.item(it))
+	_check_milestones()
 	_commit()
 	return it
 
@@ -1006,7 +1047,7 @@ func buy_set_blueprint(piece: String) -> bool:
 	if set_blueprints.has(piece) or not pay({"shards": Balance.SET_BLUEPRINT_COST}):
 		return false
 	set_blueprints.append(piece)
-	DebugLog.event("BUY", "set blueprint " + piece)
+	_note("BUY", "set blueprint " + piece)
 	_commit()
 	return true
 
@@ -1046,7 +1087,7 @@ func scrap(uid: int) -> int:
 		return 0
 	stash.erase(it)
 	var got := _scrap_gains(it)
-	DebugLog.event("SCRAP", "%s -> %s" % [DebugLog.item(it), gains_text(got)])
+	_note("SCRAP", "%s -> %s" % [DebugLog.item(it), gains_text(got)])
 	_commit()
 	return int(got["shards"]) if item_set(it) != "" else int(got["mat_total"])
 
@@ -1111,7 +1152,7 @@ func scrap_many(uids: Array) -> Dictionary:
 		stash.erase(it)
 		_add_gains(sum, _scrap_gains(it))
 	if int(sum["n"]) > 0:
-		DebugLog.event("SCRAP", "%d parts -> %s (%d skipped)" % [int(sum["n"]), gains_text(sum), int(sum["skipped"])])
+		_note("SCRAP", "%d parts -> %s (%d skipped)" % [int(sum["n"]), gains_text(sum), int(sum["skipped"])])
 		_commit()
 	return sum
 
@@ -1147,7 +1188,7 @@ func set_locked(uid: int, on: bool) -> void:
 		it["locked"] = true
 	else:
 		it.erase("locked")
-	DebugLog.event("LOCK", ("locked " if on else "unlocked ") + DebugLog.item(find_item(uid)))
+	_note("LOCK", ("locked " if on else "unlocked ") + DebugLog.item(find_item(uid)))
 	_commit()
 
 
@@ -1155,8 +1196,93 @@ func set_locked(uid: int, on: bool) -> void:
 ## tiers: the tiers kept (all four = any tier). lanes: lanes kept, per slot; a slot with none
 ## picked keeps every lane. Set pieces and Malevolent parts can be kept whatever they are, and
 ## keystones always are.
+## v0.7.2 adds qualities and slots to keep, "only upgrades" (keep a part only if it beats what
+## you wear in its slot) and "always keep behaviors".
+const LOOT_SLOTS := ["line", "nozzle", "chassis", "pump", "igniter", "filter", "shroud", "tankmod"]
+
+
 static func default_loot_filter() -> Dictionary:
-	return {"on": false, "tiers": [1, 2, 3, 4], "lanes": [], "keep_sets": true, "keep_mal": true}
+	return {"on": false, "tiers": [1, 2, 3, 4], "lanes": [], "keep_sets": true, "keep_mal": true,
+			"qualities": [0, 1, 2, 3, 4], "slots": LOOT_SLOTS.duplicate(), "upgrades": false, "keep_beh": false}
+
+
+## v0.7.2: ready-made filters. light: salvage Junk and Scavenged; tier: also anything below the
+## lowest tier you wear; upgrades: keep only parts that beat what you wear.
+func loot_preset(id: String) -> Dictionary:
+	var f := default_loot_filter()
+	f["on"] = true
+	match id:
+		"light":
+			f["qualities"] = [2, 3, 4]
+		"tier":
+			f["qualities"] = [2, 3, 4]
+			var low := 4
+			for slot in ItemDB.SLOTS:
+				low = mini(low, maxi(1, item_tier(find_item(int(equipped.get(slot, 0))))))
+			f["tiers"] = range(low, 5)
+		"upgrades":
+			f["upgrades"] = true
+			f["keep_beh"] = true
+		_:
+			f["on"] = false
+	return f
+
+
+func apply_loot_preset(id: String) -> void:
+	loot_filter = _sanitize_loot_filter(loot_preset(id))
+	_note("FILTER", "preset %s: %s" % [id, loot_filter_text()])
+	_commit()
+
+
+## "keeps T2-T4, Tuned and up, only upgrades, sets, Malevolent" (or "off").
+func loot_filter_text(f: Dictionary = {}) -> String:
+	if f.is_empty():
+		f = loot_filter if not loot_filter.is_empty() else default_loot_filter()
+	if not bool(f.get("on", false)):
+		return "off (keeps everything)"
+	var bits := []
+	var tiers: Array = f.get("tiers", [])
+	if tiers.size() < 4:
+		bits.append("tiers " + ",".join(PackedStringArray(tiers.map(func(t): return "T%d" % int(t)))) if not tiers.is_empty() else "no tier")
+	var qs: Array = f.get("qualities", [])
+	if qs.size() < 5:
+		bits.append("qualities " + ",".join(PackedStringArray(qs.map(func(q): return String(ItemDB.QUALITIES[int(q)]["name"])))) if not qs.is_empty() else "no quality")
+	var sl: Array = f.get("slots", [])
+	if sl.size() < LOOT_SLOTS.size():
+		bits.append("slots " + ",".join(PackedStringArray(sl)) if not sl.is_empty() else "no slot")
+	if not (f.get("lanes", []) as Array).is_empty():
+		bits.append("lanes " + ",".join(PackedStringArray(f["lanes"])))
+	if bool(f.get("upgrades", false)):
+		bits.append("only upgrades")
+	var always := ["keystones"]
+	if bool(f.get("keep_sets", true)):
+		always.append("sets")
+	if bool(f.get("keep_mal", true)):
+		always.append("Malevolent")
+	if bool(f.get("keep_beh", false)):
+		always.append("behaviors")
+	return "keeps %s; always %s" % ["everything" if bits.is_empty() else "; ".join(PackedStringArray(bits)), ", ".join(PackedStringArray(always))]
+
+
+## Whether a part beats what you wear in its slot (tier, then quality). A tank mod beats the
+## weakest fitted one (or any if a tank has none).
+func is_upgrade(it: Dictionary) -> bool:
+	var slot := item_slot(it)
+	var cur := {}
+	if slot == "tankmod":
+		for t in tanks:
+			var m := find_item(int(t["mod"]))
+			if m.is_empty():
+				return true
+			if cur.is_empty() or _part_better(cur, m):
+				cur = m
+	else:
+		cur = find_item(int(equipped.get(slot, 0)))
+	if cur.is_empty():
+		return true
+	if item_tier(it) != item_tier(cur):
+		return item_tier(it) > item_tier(cur)
+	return int(it.get("quality", 0)) > int(cur.get("quality", 0))
 
 
 func _sanitize_loot_filter(raw) -> Dictionary:
@@ -1180,6 +1306,23 @@ func _sanitize_loot_filter(raw) -> Dictionary:
 		f["lanes"] = l
 	f["keep_sets"] = bool(raw.get("keep_sets", true))
 	f["keep_mal"] = bool(raw.get("keep_mal", true))
+	# v0.7.2 (a v0.6.7-v0.7.1 filter keeps every quality and slot, as it did)
+	if raw.get("qualities") is Array:
+		var q := []
+		for x in raw["qualities"]:
+			var n := int(x)
+			if n >= 0 and n <= 4 and not q.has(n):
+				q.append(n)
+		q.sort()
+		f["qualities"] = q
+	if raw.get("slots") is Array:
+		var sl := []
+		for x in LOOT_SLOTS:
+			if (raw["slots"] as Array).has(x):
+				sl.append(x)
+		f["slots"] = sl
+	f["upgrades"] = bool(raw.get("upgrades", false))
+	f["keep_beh"] = bool(raw.get("keep_beh", false))
 	return f
 
 
@@ -1195,9 +1338,17 @@ func loot_keeps(it: Dictionary, f: Dictionary = {}) -> bool:
 		return true
 	if bool(f.get("keep_mal", true)) and int(it.get("quality", 0)) >= 4:
 		return true
+	if bool(f.get("keep_beh", false)) and String(it.get("behavior", "")) != "":
+		return true
 	if not (f.get("tiers", []) as Array).has(maxi(1, item_tier(it))):
 		return false
+	if not (f.get("qualities", [0, 1, 2, 3, 4]) as Array).has(int(it.get("quality", 1))):
+		return false
 	var slot := item_slot(it)
+	if not (f.get("slots", LOOT_SLOTS) as Array).has(slot):
+		return false
+	if bool(f.get("upgrades", false)) and not is_upgrade(it):
+		return false
 	var picked := []
 	for l in f.get("lanes", []):
 		if ItemDB.ARCHETYPES.has(l) and ItemDB.ARCHETYPES[l]["slot"] == slot:
@@ -1212,6 +1363,7 @@ func set_loot_filter(key: String, value) -> void:
 		loot_filter = default_loot_filter()
 	loot_filter[key] = value
 	loot_filter = _sanitize_loot_filter(loot_filter)
+	_note("FILTER", "%s: %s" % [key, loot_filter_text()])
 	_commit()
 
 
@@ -1222,6 +1374,36 @@ func toggle_loot_tier(t: int) -> void:
 	else:
 		tiers.append(t)
 	set_loot_filter("tiers", tiers)
+
+
+func toggle_loot_quality(q: int) -> void:
+	var qs: Array = (loot_filter.get("qualities", [0, 1, 2, 3, 4]) as Array).duplicate()
+	if qs.has(q):
+		qs.erase(q)
+	else:
+		qs.append(q)
+	set_loot_filter("qualities", qs)
+
+
+func toggle_loot_slot(slot: String) -> void:
+	var sl: Array = (loot_filter.get("slots", LOOT_SLOTS) as Array).duplicate()
+	if sl.has(slot):
+		sl.erase(slot)
+	else:
+		sl.append(slot)
+	set_loot_filter("slots", sl)
+
+
+## v0.7.2: scraps every stash part the filter wouldn't keep (as SCRAP SHOWN would: never one
+## you or the crew wear, a locked one, one in a saved loadout or a keystone).
+func salvage_by_filter() -> Dictionary:
+	var f: Dictionary = loot_filter.duplicate()
+	f["on"] = true
+	var uids := []
+	for it in stash:
+		if not loot_keeps(it, f) and mass_scrap_ok(it):
+			uids.append(int(it["uid"]))
+	return scrap_many(uids)
 
 
 func toggle_loot_lane(lane: String) -> void:
@@ -1253,7 +1435,7 @@ func reroll(uid: int) -> bool:
 	if it.is_empty() or part_out(uid) or not pay(reroll_cost(it)):
 		return false
 	it["affixes"] = roll_affixes(it["quality"])
-	DebugLog.event("REFINE", "reroll -> " + DebugLog.item(it))
+	_note("REFINE", "reroll -> " + DebugLog.item(it))
 	_commit()
 	return true
 
@@ -1286,7 +1468,7 @@ func upgrade_quality(uid: int) -> bool:
 		it["affixes"].append(extra)
 	if it["behavior"] == "":
 		it["behavior"] = roll_behavior(it["quality"])
-	DebugLog.event("REFINE", "quality up -> " + DebugLog.item(it))
+	_note("REFINE", "quality up -> " + DebugLog.item(it))
 	_commit()
 	return true
 
@@ -1300,7 +1482,7 @@ func equip(uid: int) -> void:
 		return
 	equipped[slot] = uid
 	_fix_tanks()
-	DebugLog.event("EQUIP", "%s: %s" % [slot, DebugLog.item(it)])
+	_note("EQUIP", "%s: %s" % [slot, DebugLog.item(it)])
 	_commit()
 
 
@@ -1341,7 +1523,7 @@ func set_tank_fuel(mount: int, fuel: String) -> void:
 			tanks[i]["fuel"] = tanks[mount]["fuel"]      # swap mounts
 	tanks[mount]["fuel"] = fuel
 	_fix_tanks()
-	DebugLog.event("EQUIP", "tank %d fuel: %s" % [mount + 1, fuel if fuel != "" else "(empty)"])
+	_note("EQUIP", "tank %d fuel: %s" % [mount + 1, fuel if fuel != "" else "(empty)"])
 	_commit()
 
 
@@ -1355,7 +1537,7 @@ func set_tank_mod(mount: int, uid: int) -> void:
 			t["mod"] = 0
 	tanks[mount]["mod"] = uid
 	_fix_tanks()
-	DebugLog.event("EQUIP", "tank %d mod: %s" % [mount + 1, DebugLog.item(find_item(uid))])
+	_note("EQUIP", "tank %d mod: %s" % [mount + 1, DebugLog.item(find_item(uid))])
 	_commit()
 
 
@@ -1365,7 +1547,7 @@ func buy_or_select_armor(id: String) -> bool:
 			return false
 		owned_armors.append(id)
 	armor_id = id
-	DebugLog.event("EQUIP", "armor " + id)
+	_note("EQUIP", "armor " + id)
 	_commit()
 	return true
 
@@ -1424,7 +1606,7 @@ func reforge(uid: int, lane: String) -> bool:
 	var wearer := crew_of(uid)                 # v0.7.0: a re-forged chassis can change a cat's mounts too
 	if not wearer.is_empty():
 		_fix_crew_tanks(wearer)
-	DebugLog.event("REFINE", "reforge to %s -> %s" % [lane, DebugLog.item(it)])
+	_note("REFINE", "reforge to %s -> %s" % [lane, DebugLog.item(it)])
 	_commit()
 	return true
 
@@ -1514,7 +1696,7 @@ func reroll_affix(uid: int, index: int) -> bool:
 		it["affixes"][index] = fresh
 	_mark_touched(it, index)
 	_bump(it, "r%d" % index)
-	DebugLog.event("REFINE", "reroll affix %d -> %s" % [index, DebugLog.item(it)])
+	_note("REFINE", "reroll affix %d -> %s" % [index, DebugLog.item(it)])
 	_commit()
 	return true
 
@@ -1554,7 +1736,7 @@ func recalibrate(uid: int, index: int, affix_id: String) -> bool:
 	it["affixes"][index] = {"id": affix_id, "value": library_value(it, affix_id)}
 	_mark_touched(it, index)
 	_bump(it, "r%d" % index)
-	DebugLog.event("REFINE", "recalibrate affix %d to %s -> %s" % [index, affix_id, DebugLog.item(it)])
+	_note("REFINE", "recalibrate affix %d to %s -> %s" % [index, affix_id, DebugLog.item(it)])
 	_commit()
 	return true
 
@@ -1602,7 +1784,7 @@ func optimize(uid: int, index: int) -> bool:
 	var past := v >= cap - 0.0005 if step >= 0.0 else v <= cap + 0.0005
 	a["value"] = cap if past else snappedf(v, 0.001)
 	_bump(it, "o%d" % index)
-	DebugLog.event("REFINE", "optimize affix %d -> %s" % [index, DebugLog.item(it)])
+	_note("REFINE", "optimize affix %d -> %s" % [index, DebugLog.item(it)])
 	_commit()
 	return true
 
@@ -1633,7 +1815,7 @@ func mutate(uid: int) -> bool:
 	if b != "":
 		it["behavior"] = b
 	_bump(it, "m")
-	DebugLog.event("REFINE", "mutate -> " + DebugLog.item(it))
+	_note("REFINE", "mutate -> " + DebugLog.item(it))
 	_commit()
 	return true
 
@@ -1688,7 +1870,7 @@ func pick_target(dest: String, slot: String) -> bool:
 	if not (slot in ItemDB.SLOTS + ["tankmod"]) or not pay({"shards": EndgameDB.TARGET_PICK_SHARDS}):
 		return false
 	target_pick[dest] = {"slot": slot, "day": day_index()}
-	DebugLog.event("TARGET", "%s: %s" % [dest, slot])
+	_note("TARGET", "%s: %s" % [dest, slot])
 	_commit()
 	return true
 
@@ -1719,7 +1901,7 @@ func _snapshot(name: String, note := "") -> Dictionary:
 func save_loadout(name: String, note := "") -> int:
 	var nm := name.strip_edges() if name.strip_edges() != "" else "Loadout %d" % (loadouts.size() + 1)
 	loadouts.append(_snapshot(nm, note))
-	DebugLog.event("LOADOUT", "saved \"%s\"" % name)
+	_note("LOADOUT", "saved \"%s\"" % name)
 	_commit()
 	return loadouts.size() - 1
 
@@ -1766,7 +1948,7 @@ func move_loadout(i: int, step: int) -> int:
 func delete_loadout(i: int) -> void:
 	if i >= 0 and i < loadouts.size():
 		loadouts.remove_at(i)
-		DebugLog.event("LOADOUT", "deleted #%d" % i)
+		_note("LOADOUT", "deleted #%d" % i)
 		_commit()
 
 
@@ -1804,7 +1986,7 @@ func apply_loadout(i: int) -> Array:
 		tk.append({"fuel": t["fuel"], "mod": mod})
 	tanks = tk
 	_fix_tanks()
-	DebugLog.event("LOADOUT", "applied #%d, missing %s" % [i, str(missing)])
+	_note("LOADOUT", "applied #%d, missing %s" % [i, str(missing)])
 	_commit()
 	return missing
 
@@ -1927,7 +2109,7 @@ func import_code(code: String, name := "") -> int:
 		l["tanks"] = tk
 	l["note"] = "Imported. Missing: " + ", ".join(rows.filter(func(r): return r["have"].is_empty()).map(func(r): return r["want"]))
 	loadouts.append(l)
-	DebugLog.event("LOADOUT", "imported a build code: " + code.left(80))
+	_note("LOADOUT", "imported a build code: " + code.left(80))
 	_commit()
 	return loadouts.size() - 1
 
@@ -1964,7 +2146,7 @@ func arm_gauntlet(on: bool) -> void:
 		destination = gauntlet_week()["dest"]
 	elif was:
 		_leave_gauntlet()
-	DebugLog.event("GAUNTLET", "armed" if on else "disarmed")
+	_note("GAUNTLET", "armed" if on else "disarmed")
 	_commit()
 
 
@@ -2180,7 +2362,7 @@ func expand() -> bool:
 		plots[i]["open"] = true
 	expansions += 1
 	notify.emit("Yard expanded: 2 new still plots", UITheme.GOOD)
-	DebugLog.event("BUILD", "expansion %d" % expansions)
+	_note("BUILD", "expansion %d" % expansions)
 	_commit()
 	return true
 
@@ -2201,7 +2383,7 @@ func build_still(plot_i: int, fuel: String) -> bool:
 	p["attach"] = [null, null, null, null]
 	notify.emit("%s built: %s unlocked" % [FuelDB.FUELS[fuel]["still"], FuelDB.FUELS[fuel]["name"]], UITheme.GOOD)
 	_fix_tanks()
-	DebugLog.event("BUILD", "still %d: %s" % [plot_i, fuel])
+	_note("BUILD", "still %d: %s" % [plot_i, fuel])
 	_commit()
 	return true
 
@@ -2215,7 +2397,7 @@ func upgrade_still(plot_i: int) -> bool:
 	if p["fuel"] == "" or int(p["level"]) >= Balance.STILL_MAX_LEVEL or not pay(still_upgrade_cost(plot_i)):
 		return false
 	p["level"] = int(p["level"]) + 1
-	DebugLog.event("BUILD", "still %d level %d" % [plot_i, int(plots[plot_i]["level"])])
+	_note("BUILD", "still %d level %d" % [plot_i, int(plots[plot_i]["level"])])
 	_commit()
 	return true
 
@@ -2229,7 +2411,7 @@ func upgrade_tank(plot_i: int) -> bool:
 	if p["fuel"] == "" or int(p["tank_level"]) >= Balance.TANK_LEVEL_MAX or not pay(tank_upgrade_cost(plot_i)):
 		return false
 	p["tank_level"] = int(p["tank_level"]) + 1
-	DebugLog.event("BUILD", "still %d tank level %d" % [plot_i, int(plots[plot_i].get("tank_level", 0))])
+	_note("BUILD", "still %d tank level %d" % [plot_i, int(plots[plot_i].get("tank_level", 0))])
 	_commit()
 	return true
 
@@ -2252,7 +2434,7 @@ func set_attachment(plot_i: int, sub: int, att_id: String) -> bool:
 	if not pay(attachment_cost(att_id, 0)):
 		return false
 	p["attach"][sub] = {"id": att_id, "lvl": 1}
-	DebugLog.event("BUILD", "still %d slot %d attachment %s" % [plot_i, sub, att_id])
+	_note("BUILD", "still %d slot %d attachment %s" % [plot_i, sub, att_id])
 	_commit()
 	return true
 
@@ -2264,7 +2446,7 @@ func upgrade_attachment(plot_i: int, sub: int) -> bool:
 	if not pay(attachment_cost(a["id"], int(a["lvl"]))):
 		return false
 	a["lvl"] = int(a["lvl"]) + 1
-	DebugLog.event("BUILD", "still %d slot %d attachment up" % [plot_i, sub])
+	_note("BUILD", "still %d slot %d attachment up" % [plot_i, sub])
 	_commit()
 	return true
 
@@ -2281,7 +2463,7 @@ func buy_upgrade(id: String) -> bool:
 	if upgrade_maxed(id) or not pay(upgrade_cost(id)):
 		return false
 	upgrades[id] = int(upgrades[id]) + 1
-	DebugLog.event("BUILD", "%s -> level %d" % [id, int(upgrades.get(id, 0))])
+	_note("BUILD", "%s -> level %d" % [id, int(upgrades.get(id, 0))])
 	_commit()
 	return true
 
@@ -2521,7 +2703,7 @@ func dial(dest: String) -> int:
 
 func set_dial(dest: String, v: int) -> void:
 	heat_dial[dest] = clampi(v, 0, Balance.HEAT_DIAL_MAX)
-	DebugLog.event("MAP", "%s heat dial %d" % [dest, v])
+	_note("MAP", "%s heat dial %d" % [dest, v])
 	_commit()
 
 
@@ -2535,14 +2717,14 @@ func growth(dest: String, pool: String) -> float:
 func park(dest: String) -> void:
 	if dest_unlocked(dest):
 		parked = dest
-		DebugLog.event("MAP", "truck parked: " + dest)
+		_note("MAP", "truck parked: " + dest)
 		_commit()
 
 
 func choose_destination(dest: String) -> void:
 	if dest_unlocked(dest):
 		destination = dest
-		DebugLog.event("MAP", "destination: " + dest)
+		_note("MAP", "destination: " + dest)
 		_commit()
 
 
@@ -2625,7 +2807,7 @@ func brew(recipe: String, slot_ingredients: Array, dial_offsets: Array) -> bool:
 	pots.append({"recipe": recipe, "taste": recipe_taste(recipe, slot_ingredients, dial_offsets),
 				 "portions": Balance.BATCH_PORTIONS, "value_mult": float(WorldDB.RECIPES[recipe].get("value", 1.0)),
 				 "end": now() + brew_time()})
-	DebugLog.event("KITCHEN", "brew %s %s" % [recipe, str(slot_ingredients)])
+	_note("KITCHEN", "brew %s %s" % [recipe, str(slot_ingredients)])
 	_commit()
 	return true
 
@@ -2649,7 +2831,7 @@ func apply_sauce(sauce_i: int) -> int:
 			raw_meat.remove_at(0)
 	if int(sauce["portions"]) <= 0:
 		sauces.remove_at(sauce_i)
-	DebugLog.event("KITCHEN", "sauced %d cuts" % used)
+	_note("KITCHEN", "sauced %d cuts" % used)
 	_commit()
 	return used
 
@@ -2666,7 +2848,7 @@ func feed_shoggoth() -> int:
 	cash += v
 	stats["shoggoth_cash"] = int(stats.get("shoggoth_cash", 0)) + v
 	raw_meat.clear()
-	DebugLog.event("KITCHEN", "fed the shoggoth for %d" % v)
+	_note("KITCHEN", "fed the shoggoth for %d" % v)
 	_commit()
 	return v
 
@@ -2687,7 +2869,7 @@ func target_faction() -> String:
 func load_smoker() -> int:
 	smoker_hold = false
 	var moved := _fill_smoker()
-	DebugLog.event("KITCHEN", "smoker loaded %d" % moved)
+	_note("KITCHEN", "smoker loaded %d" % moved)
 	_commit()
 	return moved
 
@@ -2759,7 +2941,7 @@ func settle_smoker() -> int:
 
 func set_smoker_target(fac: String) -> void:
 	smoker_target = fac
-	DebugLog.event("KITCHEN", "smoker target " + fac)
+	_note("KITCHEN", "smoker target " + fac)
 	_commit()
 
 
@@ -2772,7 +2954,7 @@ func unload_smoker() -> void:
 	smoker.clear()
 	smoker_cook = 0.0
 	smoker_hold = true
-	DebugLog.event("KITCHEN", "smoker unloaded")
+	_note("KITCHEN", "smoker unloaded")
 	_commit()
 
 
@@ -2784,7 +2966,7 @@ func prepare_run() -> void:
 	_fill_smoker()
 	in_run = true
 	stats["runs"] = int(stats["runs"]) + 1
-	DebugLog.event("RUN", "prepared run %d: smoker loaded with %d cuts, %d raw / %d sauced / %d on the counter" % [int(stats["runs"]), smoker_count(), raw_count(), sauced_count(), cooked_count()])
+	_note("RUN", "prepared run %d: smoker loaded with %d cuts, %d raw / %d sauced / %d on the counter" % [int(stats["runs"]), smoker_count(), raw_count(), sauced_count(), cooked_count()])
 	save_game()
 
 
@@ -2885,6 +3067,8 @@ func bank_run(result: Dictionary) -> void:
 		_leave_gauntlet()
 	result["lost_share"] = lost_share
 	last_run = result
+	_journal_run(result)
+	_check_milestones()
 	_commit()
 
 
@@ -2960,7 +3144,7 @@ func buy_rare(ing: String) -> bool:
 	if rare_available(ing) == "" or not pay({"cash": int(WorldDB.INGREDIENTS[ing]["price"])}):
 		return false
 	add_ingredient(ing, 1, false)
-	DebugLog.event("BUY", "rare ingredient " + ing)
+	_note("BUY", "rare ingredient " + ing)
 	_commit()
 	return true
 
@@ -3057,7 +3241,7 @@ func high_five() -> Dictionary:
 			var ing: String = WorldDB.COMMON_INGREDIENTS[rng.randi_range(0, WorldDB.COMMON_INGREDIENTS.size() - 1)]
 			add_ingredient(ing, 1, true)
 			res.merge({"kind": "ingredient", "id": ing, "amount": 1, "text": "+1 %s" % WorldDB.INGREDIENTS[ing]["name"]})
-	DebugLog.event("CAT", "high five %s: %s" % [coat, res.get("text", "")])
+	_note("CAT", "high five %s: %s" % [coat, res.get("text", "")])
 	changed.emit()
 	return res
 
@@ -3173,7 +3357,8 @@ func hire_cat() -> Dictionary:
 	crew.append(e)
 	_fix_crew_tanks(e)
 	notify.emit("%s the %s joins the crew" % [e["name"], String(WorldDB.CATS[coat]["name"]).to_lower()], UITheme.GOOD)
-	DebugLog.event("CREW", "hired %s (%s, id %d) for %s; crew %d" % [e["name"], coat, int(e["id"]), str(Balance.CREW_HIRE_COSTS[clampi(crew.size() - 1, 0, 2)]), crew.size()])
+	_note("CREW", "hired %s (%s, id %d) for %s; crew %d" % [e["name"], coat, int(e["id"]), str(Balance.CREW_HIRE_COSTS[clampi(crew.size() - 1, 0, 2)]), crew.size()])
+	_check_milestones()
 	_commit()
 	return e
 
@@ -3184,7 +3369,7 @@ func dismiss_crew(id: int) -> bool:
 	if e.is_empty() or crew_away(e):
 		return false
 	crew.erase(e)
-	DebugLog.event("CREW", "let %s go" % e["name"])
+	_note("CREW", "let %s go" % e["name"])
 	_commit()
 	return true
 
@@ -3324,7 +3509,7 @@ func crew_assign(id: int, uid: int) -> bool:
 		_crew_drop(other, uid)
 	e["equipped"][slot] = uid
 	_fix_crew_tanks(e)
-	DebugLog.event("CREW", "%s wears %s" % [e["name"], DebugLog.item(it)])
+	_note("CREW", "%s wears %s" % [e["name"], DebugLog.item(it)])
 	_commit()
 	return true
 
@@ -3414,7 +3599,7 @@ func crew_fill(id: int) -> int:
 				t["fuel"] = fid
 				break
 	_fix_crew_tanks(e)
-	DebugLog.event("CREW", "%s: best free parts, %d put on" % [e["name"], n])
+	_note("CREW", "%s: best free parts, %d put on" % [e["name"], n])
 	_commit()
 	return n
 
@@ -3561,7 +3746,7 @@ func crew_send(id: int, dest: String, threat: int, minutes: int) -> bool:
 				 "hold": hold, "odds": crew_odds(hold, threat), "kills": crew_trip_kills(hold, threat, minutes),
 				 "seed": rng.randi()}
 	notify.emit("%s heads out to %s (threat %d)" % [e["name"], WorldDB.DESTINATIONS[dest]["name"], threat], UITheme.ACCENT)
-	DebugLog.event("CREW", "%s sent: %s T%d for %dm; kit holds %.1f, odds %d%%, ~%d kills, kit: %s" % [e["name"], dest, threat, minutes, hold, int(round(float(e["trip"]["odds"]) * 100)), int(e["trip"]["kills"]), _crew_kit_text(e)])
+	_note("CREW", "%s sent: %s T%d for %dm; kit holds %.1f, odds %d%%, ~%d kills, kit: %s" % [e["name"], dest, threat, minutes, hold, int(round(float(e["trip"]["odds"]) * 100)), int(e["trip"]["kills"]), _crew_kit_text(e)])
 	_commit()
 	return true
 
@@ -3572,7 +3757,7 @@ func crew_recall(id: int) -> bool:
 	if e.is_empty() or not crew_away(e):
 		return false
 	_resolve_trip(e, minf(now(), float(e["trip"]["end"])))
-	DebugLog.event("CREW", "%s recalled" % e["name"])
+	_note("CREW", "%s recalled" % e["name"])
 	_commit()
 	return true
 
@@ -3611,9 +3796,11 @@ func _resolve_trip(e: Dictionary, at: float) -> void:
 	rep.merge({"dest": tr["dest"], "threat": int(tr["threat"]), "minutes": int(tr["minutes"]), "ok": ok,
 			   "recalled": frac < 0.999, "at": at, "seen": false, "toasted": false})
 	e["report"] = rep
-	DebugLog.event("CREW", "%s back from %s T%d (%dm%s): %s, %d of %d planned kills (odds were %d%%): %s" % [e.get("name", "a cat"), tr["dest"], int(tr["threat"]),
+	_note("CREW", "%s back from %s T%d (%dm%s): %s, %d of %d planned kills (odds were %d%%): %s" % [e.get("name", "a cat"), tr["dest"], int(tr["threat"]),
 		int(tr["minutes"]), ", recalled" if frac < 0.999 else "", "clean" if ok else "WENT WRONG, resting", n, int(tr["kills"]),
-		int(round(float(tr["odds"]) * 100)), crew_report_text(rep)])
+		int(round(float(tr["odds"]) * 100)), crew_report_text(rep)], {"dest": tr["dest"], "th": int(tr["threat"]), "min": int(tr["minutes"]), "ok": ok,
+		"kills": n, "planned": int(tr["kills"]), "odds": snappedf(float(tr["odds"]), 0.01), "kept": (rep.get("kept", []) as Array).size(), "cuts": int(rep.get("cuts", 0))})
+	_check_milestones()
 
 
 ## The loot of `kills` kills at a destination and threat, rolled like a run's drops (no heat
@@ -3819,6 +4006,164 @@ func crew_mark_seen(id: int) -> void:
 		e["report"]["seen"] = true
 		save_game()
 		changed.emit()
+
+
+# ======================================================================= v0.7.2: the career journal
+## Every save keeps a journal of its career beside it (<save>.career.jsonl: one JSON object a
+## line, only ever appended): each session, each run in full, every hub action and crew trip,
+## first-time milestones and an economy snapshot every JOURNAL_ECON_EVERY seconds of play.
+## Settings > DUMP CAREER LOG (or --dump-career=<save>) turns it, with what the save holds now,
+## into a readable log (CareerLog). A save from before v0.7.2 has no journal: the dump then
+## shows what the save holds and its milestones as "already done".
+const JOURNAL_ECON_EVERY := 600.0
+var _journal_econ_t := 0.0
+
+
+func journal_path(for_save := "") -> String:
+	return (for_save if for_save != "" else save_path) + ".career.jsonl"
+
+
+var journal_force := false           # the career bot's journal=1: keep a journal with saving off
+
+
+## One journal line (a no-op while saving is off: the balance lab, a dump).
+func journal(cat: String, msg: String, data: Dictionary = {}) -> void:
+	if not autosave and not journal_force:
+		return
+	var e := {"t": snappedf(now(), 0.01), "pt": int(stats.get("play_time", 0.0)), "r": int(stats.get("runs", 0)), "c": cat}
+	if msg != "":
+		e["m"] = msg
+	if not data.is_empty():
+		e["d"] = data
+	var p := journal_path()
+	var f := FileAccess.open(p, FileAccess.READ_WRITE) if FileAccess.file_exists(p) else FileAccess.open(p, FileAccess.WRITE)
+	if f == null:
+		return
+	f.seek_end()
+	f.store_line(JSON.stringify(e))
+	f.close()
+
+
+func _journal_reset() -> void:
+	if autosave:
+		_journal_reset_force()
+
+
+func _journal_reset_force() -> void:
+	if FileAccess.file_exists(journal_path()):
+		DirAccess.remove_absolute(ProjectSettings.globalize_path(journal_path()))
+
+
+## A hub action: into the debug log (if it's on) and the career journal.
+func _note(cat: String, msg: String, data: Dictionary = {}) -> void:
+	DebugLog.event(cat, msg)
+	journal(cat, msg, data)
+
+
+## The economy in numbers, for the journal.
+func econ_data() -> Dictionary:
+	var st := []
+	for p in plots:
+		if bool(p.get("open", false)) and String(p.get("fuel", "")) != "":
+			st.append([p["fuel"], int(p.get("level", 0)), int(p.get("tank_level", 0))])
+	var up := {}
+	for k in upgrades:
+		if int(upgrades[k]) > 0:
+			up[k] = int(upgrades[k])
+	return {"cash": int(cash), "sales": int(stats.get("sales_cash", 0)), "sold": int(stats.get("cuts_sold", 0)),
+			"mats": {"scrap": int(mats.get("scrap", 0)), "bits": int(mats.get("bits", 0)), "chem": int(mats.get("chem", 0))},
+			"shards": int(shards), "mutagen": int(mutagen), "stash": stash.size(), "raw": raw_count(), "sauced": sauced_count(),
+			"smoker": smoker_count(), "counter": cooked_count(), "stills": st, "up": up, "crew": crew.size(),
+			"best": int(stats.get("best_threat", 0)), "runs": int(stats.get("runs", 0)), "kills": int(stats.get("kills", 0))}
+
+
+## The kit in a few words a slot: "gusher T3 q2" (lane, tier, quality).
+func kit_words(eq: Dictionary = {}) -> Dictionary:
+	if eq.is_empty():
+		eq = equipped
+	var out := {}
+	for slot in ItemDB.SLOTS:
+		var it := find_item(int(eq.get(slot, 0)))
+		if it.is_empty():
+			out[slot] = "-"
+			continue
+		var lane := item_lane(it)
+		var sid := item_set(it)
+		out[slot] = "%s T%d q%d%s" % [lane if lane != "" else String(it["base"]).get_slice("_", 1), item_tier(it), int(it.get("quality", 0)),
+			(" set:" + sid) if sid != "" else ""]
+	return out
+
+
+func _journal_run(r: Dictionary) -> void:
+	var lo := compute_loadout()
+	var kf := kit_factors(lo)
+	var dest := String(r.get("dest", destination))
+	var kept := []
+	var filt := int((r.get("filtered", {}) as Dictionary).get("n", 0))
+	for it in r.get("salvage", []):
+		kept.append([item_tier(it), int(it.get("quality", 0)), item_slot(it)])
+	var tanks_txt := []
+	for p in lo["tanks"]:
+		tanks_txt.append(String(p["name"]))
+	var d := {"n": int(stats["runs"]), "dest": dest, "dial": int(r.get("dial", 0)), "g": bool(r.get("gauntlet", false)),
+		"x": bool(r.get("extracted", false)), "th": snappedf(float(r.get("threat_f", r.get("threat", 0))), 0.1), "s": int(r.get("time", 0.0)),
+		"kl": int(r.get("kills", 0)), "el": int(r.get("elites", 0)), "hp": int(r.get("hp_left", -1)), "cuts": int(r.get("raw_count", 0)),
+		"salv": kept, "filt": filt, "mats": r.get("mats", {}), "mut": int(r.get("mutagen", 0)), "bp": String(r.get("blueprint", "")),
+		"muts": r.get("mutators", []), "pk": int(lo["peak_dps"]), "pw": int(kf["power"]), "hold": snappedf(hold_for_power(float(kf["power"]), dest), 0.1),
+		"kit": kit_words(), "tanks": tanks_txt, "armor": armor_id, "cash": int(cash), "best": int(stats["best_threat"]), "stash": stash.size()}
+	journal("RUN", "", d)
+
+
+## First-time events, each kept once in stats["milestones"] with when it happened (play time,
+## run count, date). pre = they were already true when the journal started (an older save).
+func _check_milestones(pre := false) -> void:
+	var ms: Dictionary = stats.get("milestones", {})
+	var hits := []
+	if int(stats["runs"]) > 0:
+		hits.append(["first_run", "first run"])
+	if int(stats["extractions"]) > 0:
+		hits.append(["first_extract", "first extraction"])
+	for t in [5, 10, 15, 20, EndgameDB.INFESTED_FROM, 25, 30, 35, 40]:
+		if int(stats["best_threat"]) >= t:
+			hits.append(["threat_%d" % t, "threat %d%s" % [t, " (Infested)" if t == EndgameDB.INFESTED_FROM else ""]])
+	var top_tier := 0
+	var mal := false
+	var setp := false
+	var key := false
+	for it in stash:
+		top_tier = maxi(top_tier, item_tier(it))
+		mal = mal or int(it.get("quality", 0)) >= 4
+		setp = setp or item_set(it) != ""
+		key = key or ItemDB.part_def(it.get("base", "")).has("keystone")
+	for t in [2, 3, 4]:
+		if top_tier >= t:
+			hits.append(["tier_%d" % t, "first T%d part" % t])
+	if mal:
+		hits.append(["malevolent", "first Malevolent part"])
+	if setp:
+		hits.append(["set_piece", "first set piece"])
+	if key:
+		hits.append(["keystone", "first keystone"])
+	for d in WorldDB.DEST_ORDER:
+		if d != "outskirts" and dest_unlocked(d):
+			hits.append(["dest_" + d, "%s opened" % WorldDB.DESTINATIONS[d]["name"]])
+	for n in range(1, crew.size() + 1):
+		hits.append(["crew_%d" % n, "crew of %d" % n])
+	for c in [10000, 100000, 1000000]:
+		if int(stats.get("sales_cash", 0)) >= c:
+			hits.append(["sales_%d" % c, "%s Sprinkles from sales" % UITheme.grouped(c)])
+	var changed_any := false
+	for h in hits:
+		if ms.has(h[0]):
+			continue
+		ms[h[0]] = {"t": int(now()), "pt": int(stats.get("play_time", 0.0)), "runs": int(stats["runs"]), "pre": pre, "name": h[1]}
+		changed_any = true
+		if not pre:
+			_note("MILESTONE", "%s (%s of play, run %d)" % [h[1], DebugLog.dur(float(stats.get("play_time", 0.0))), int(stats["runs"])], {"id": h[0]})
+	if changed_any:
+		stats["milestones"] = ms
+		if pre:
+			journal("MILESTONE", "already done when the journal started: " + ", ".join(PackedStringArray(hits.filter(func(h): return bool(ms[h[0]]["pre"])).map(func(h): return h[1]))))
 
 
 # ======================================================================= real time

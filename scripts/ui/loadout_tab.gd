@@ -111,7 +111,7 @@ func _ready() -> void:
 	bottom.add_theme_constant_override("separation", 3)
 	mid.add_child(bottom)
 	_mass = UITheme.button("SCRAP SHOWN")
-	_mass.tooltip_text = "Scraps (or breaks down) every part the list shows, except equipped parts, locked parts, parts in a saved loadout and keystones. Press twice."
+	_mass.tooltip_text = "Scraps (or breaks down) every part the list shows, except parts you or a crew cat wear, locked parts, parts in a saved loadout and keystones. Press twice."
 	_mass.clip_text = true
 	_mass.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	_mass.custom_minimum_size = Vector2(0, 36)
@@ -181,6 +181,11 @@ func _build_rig() -> void:
 	_rig.set_aim(deg_to_rad(-12))
 
 
+## v0.7.2: open the loot filter (the hub's LOOT FILTER button).
+func show_loot_filter() -> void:
+	_select({"kind": "loot"})
+
+
 func _select(sel: Dictionary) -> void:
 	_sel = sel
 	if sel["kind"] == "slot" and _filter_ids.has(sel["slot"]) and _filter_ids.find(sel["slot"]) != _filter_i:
@@ -228,8 +233,8 @@ func _refresh_slots() -> void:
 	lb.tooltip_text = "Save, name and swap whole builds. No limit."
 	var fsel := {"kind": "loot"}
 	var on := bool(GameState.loot_filter.get("on", false))
-	var fb := _slots.list_button("LOOT FILTER: %s" % ("ON" if on else "OFF"), "icon_crate", UITheme.GOOD if on else UITheme.TEXT_DIM, _select.bind(fsel), _is_sel(fsel))
-	fb.tooltip_text = "Pick the tiers and lanes of salvage to keep. The rest is scrapped on the way home."
+	var fb := _slots.list_button("LOOT FILTER (AUTO-SALVAGE): %s" % ("ON" if on else "OFF"), "icon_crate", UITheme.GOOD if on else UITheme.TEXT_DIM, _select.bind(fsel), _is_sel(fsel))
+	fb.tooltip_text = "Pick what salvage to keep (tiers, qualities, slots, lanes, only upgrades). The rest is scrapped on the way home, from your runs and the crew's."
 
 
 func _dropdown(items: Array, ratio: float) -> OptionButton:
@@ -445,7 +450,8 @@ func _item_details(it: Dictionary) -> void:
 	var cat := GameState.crew_of(int(it["uid"]))     # v0.7.0: worn by a cat on the crew
 	var cat_away := not cat.is_empty() and GameState.crew_away(cat)
 	if not cat.is_empty():
-		_details.note(("OUT WITH %s ON AN EXPEDITION. IT'S BACK WHEN THE TRIP ENDS." if cat_away else "WORN BY %s (CREW TAB). EQUIPPING IT TAKES IT OFF THEM.") % String(cat["name"]).to_upper(), UITheme.ACCENT)
+		_details.note(("OUT WITH %s ON AN EXPEDITION. IT'S BACK WHEN THE TRIP ENDS." if cat_away else "WORN BY %s (CREW TAB). EQUIPPING IT TAKES IT OFF THEM.") % String(cat["name"]).to_upper()
+			+ " A PART A CAT WEARS CAN'T BE SCRAPPED.", UITheme.ACCENT)
 	if slot == "tankmod":
 		for i in GameState.tanks.size():
 			if GameState.tanks[i]["fuel"] != "":
@@ -819,11 +825,26 @@ func _toggle_lock(uid: int) -> void:
 
 # ----------------------------------------------------------------------- v0.6.7: loot filter
 func _loot_details() -> void:
-	var f: Dictionary = GameState.loot_filter
+	var f: Dictionary = GameState.loot_filter if not GameState.loot_filter.is_empty() else GameState.default_loot_filter()
 	var on := bool(f.get("on", false))
-	_details.header("Loot filter", UITheme.ACCENT, "icon_crate", "salvage it doesn't keep is scrapped on the way home")
+	_details.header("Loot filter", UITheme.ACCENT, "icon_crate", "auto-salvage: what it doesn't keep is scrapped on the way home")
 	var tb := _details.action("FILTER ON: PRESS TO TURN IT OFF" if on else "FILTER OFF: PRESS TO TURN IT ON", {}, func(): GameState.set_loot_filter("on", not on))
+	tb.name = "LootOnOff"
 	tb.add_theme_color_override("font_color", UITheme.GOOD if on else UITheme.TEXT_DIM)
+	_details.note(GameState.loot_filter_text().to_upper(), UITheme.GOOD if on else UITheme.TEXT_DIM)
+	# v0.7.2: ready-made filters
+	_details.note("QUICK PICKS", UITheme.ACCENT)
+	var pr := HBoxContainer.new()
+	pr.add_theme_constant_override("separation", 3)
+	_details.add_child(pr)
+	for p in [["light", "NO JUNK", "Salvage Junk and Scavenged parts; keep Tuned and up."],
+			["tier", "NO LOW TIERS", "Also salvage anything below the lowest tier you wear now."],
+			["upgrades", "UPGRADES", "Keep a part only if it beats what you wear in its slot (tier, then quality). Sets, Malevolent, behaviors and keystones are always kept."]]:
+		var b := _chip(p[1], false, GameState.apply_loot_preset.bind(p[0]))
+		b.toggle_mode = false
+		b.tooltip_text = p[2]
+		b.name = "preset_" + p[0]
+		pr.add_child(b)
 	_details.note("KEEP THESE TIERS", UITheme.ACCENT)
 	var tiers := HBoxContainer.new()
 	tiers.add_theme_constant_override("separation", 3)
@@ -831,6 +852,33 @@ func _loot_details() -> void:
 	for t in [1, 2, 3, 4]:
 		var b := _chip("T%d" % t, (f.get("tiers", []) as Array).has(t), GameState.toggle_loot_tier.bind(t))
 		tiers.add_child(b)
+	_details.note("KEEP THESE QUALITIES", UITheme.ACCENT)
+	var qr := HBoxContainer.new()
+	qr.add_theme_constant_override("separation", 3)
+	_details.add_child(qr)
+	for q in [0, 1, 2, 3, 4]:
+		var c := _chip(String(ItemDB.QUALITIES[q]["name"]).to_upper().left(5), (f.get("qualities", []) as Array).has(q), GameState.toggle_loot_quality.bind(q))
+		c.add_theme_color_override("font_color", ItemDB.quality_color(q))
+		c.add_theme_font_size_override("font_size", 13)
+		c.tooltip_text = "Keep %s salvage" % ItemDB.QUALITIES[q]["name"]
+		c.name = "q_%d" % q
+		qr.add_child(c)
+	_details.note("KEEP THESE SLOTS", UITheme.ACCENT)
+	var sr := GridContainer.new()
+	sr.columns = 4
+	sr.add_theme_constant_override("h_separation", 3)
+	sr.add_theme_constant_override("v_separation", 3)
+	_details.add_child(sr)
+	for slot in GameState.LOOT_SLOTS:
+		var c := _chip(String(ItemDB.SLOT_NAMES.get(slot, slot)).to_upper().get_slice(" ", 0).left(7), (f.get("slots", []) as Array).has(slot), GameState.toggle_loot_slot.bind(slot))
+		c.add_theme_font_size_override("font_size", 13)
+		c.tooltip_text = "Keep %s salvage" % ItemDB.SLOT_NAMES.get(slot, slot)
+		c.name = "slot_" + slot
+		sr.add_child(c)
+	var up := _chip("ONLY KEEP UPGRADES (BEATS WHAT YOU WEAR)", bool(f.get("upgrades", false)), func(): GameState.set_loot_filter("upgrades", not bool(f.get("upgrades", false))))
+	up.name = "upgrades"
+	up.tooltip_text = "On top of the rest: keep a part only if its tier (then quality) beats the part you wear in that slot. A tank mod beats your weakest fitted one."
+	_details.add_child(up)
 	_details.note("KEEP THESE LANES (A SLOT WITH NONE PICKED KEEPS THEM ALL)", UITheme.ACCENT)
 	for slot in ItemDB.SLOTS + ["tankmod"]:
 		var picked := false
@@ -846,12 +894,18 @@ func _loot_details() -> void:
 			var c := _chip(String(ItemDB.ARCHETYPES[l]["name"]).to_upper(), (f.get("lanes", []) as Array).has(l), GameState.toggle_loot_lane.bind(l))
 			c.tooltip_text = "%s: keep %s %s salvage" % [ItemDB.SLOT_NAMES.get(slot, slot), ItemDB.ARCHETYPES[l]["name"], "(and the other picked lanes)" if picked else "only"]
 			grid.add_child(c)
-	var keep := HBoxContainer.new()
-	keep.add_theme_constant_override("separation", 3)
+	_details.note("ALWAYS KEEP", UITheme.ACCENT)
+	var keep := GridContainer.new()
+	keep.columns = 2
+	keep.add_theme_constant_override("h_separation", 3)
+	keep.add_theme_constant_override("v_separation", 3)
 	_details.add_child(keep)
-	keep.add_child(_chip("ALWAYS KEEP SET PIECES", bool(f.get("keep_sets", true)), func(): GameState.set_loot_filter("keep_sets", not bool(f.get("keep_sets", true)))))
-	keep.add_child(_chip("ALWAYS KEEP MALEVOLENT", bool(f.get("keep_mal", true)), func(): GameState.set_loot_filter("keep_mal", not bool(f.get("keep_mal", true)))))
-	_details.note("KEYSTONES ARE ALWAYS KEPT. SCRAPPED SALVAGE STILL GIVES ITS MATERIALS (OR SHARDS) AND MUTAGEN, TEACHES ITS LANE AND FILLS THE LIBRARY. A DEATH LOSES SALVAGE AS ALWAYS.")
+	keep.add_child(_chip("SET PIECES", bool(f.get("keep_sets", true)), func(): GameState.set_loot_filter("keep_sets", not bool(f.get("keep_sets", true)))))
+	keep.add_child(_chip("MALEVOLENT", bool(f.get("keep_mal", true)), func(): GameState.set_loot_filter("keep_mal", not bool(f.get("keep_mal", true)))))
+	var kb := _chip("BEHAVIORS (*)", bool(f.get("keep_beh", false)), func(): GameState.set_loot_filter("keep_beh", not bool(f.get("keep_beh", false))))
+	kb.tooltip_text = "Always keep a part with a behavior (the * ones)"
+	keep.add_child(kb)
+	_details.note("KEYSTONES ARE ALWAYS KEPT. SALVAGED PARTS STILL GIVE THEIR MATERIALS (OR SHARDS) AND MUTAGEN, TEACH THEIR LANE AND FILL THE LIBRARY. IT SORTS YOUR RUNS' SALVAGE AND THE CREW'S. A DEATH LOSES SALVAGE AS ALWAYS.")
 	var lf: Dictionary = f.duplicate()
 	lf["on"] = true
 	var would := 0
@@ -859,8 +913,29 @@ func _loot_details() -> void:
 		if not GameState.loot_keeps(it, lf) and GameState.mass_scrap_ok(it):
 			would += 1
 	_details.stat("Stash parts it wouldn't keep", "%d" % would, UITheme.ACCENT if would > 0 else UITheme.TEXT_DIM)
-	_details.note("IT ONLY SORTS NEW SALVAGE. TO CLEAR THOSE OUT OF THE STASH, SHOW 'FAILS LOOT FILTER' AND PRESS SCRAP SHOWN.")
-	_details.action("RESET: KEEP EVERY TIER AND LANE", {}, GameState.reset_loot_filter)
+	# v0.7.2: clean the stash with it now (two presses)
+	var armed := Time.get_ticks_msec() - _salvage_at < 4000
+	var sb := _details.action(("CONFIRM: SALVAGE %d NOW" if armed else "SALVAGE THOSE %d NOW") % would, {}, _salvage_now, would > 0)
+	sb.name = "SalvageNow"
+	sb.tooltip_text = "Scraps the stash parts this filter wouldn't keep (never one you or the crew wear, a locked one, one in a saved loadout or a keystone). Press twice."
+	if armed:
+		sb.add_theme_color_override("font_color", UITheme.BAD)
+	_details.action("RESET: KEEP EVERYTHING", {}, GameState.reset_loot_filter)
+
+
+var _salvage_at := -100000
+
+
+func _salvage_now() -> void:
+	if Time.get_ticks_msec() - _salvage_at >= 4000:
+		_salvage_at = Time.get_ticks_msec()
+		_refresh_details()
+		return
+	_salvage_at = -100000
+	var sum := GameState.salvage_by_filter()
+	Sfx.play("buy", -6.0)
+	var n := int(sum["n"])
+	GameState.notify.emit("Salvaged %d part%s for %s" % [n, "" if n == 1 else "s", GameState.gains_text(sum).to_lower() if n > 0 else "nothing"], UITheme.ARMOR)
 
 
 func _chip(t: String, pressed: bool, cb: Callable) -> Button:

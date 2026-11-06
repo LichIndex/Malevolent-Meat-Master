@@ -35,6 +35,11 @@ func _ready() -> void:
 	continue_button.pressed.connect(_on_continue)
 	new_game_button.pressed.connect(func(): _show_confirm(true))
 	settings_button.pressed.connect(_open_settings)
+	# v0.7.2: the Windows download is a debug build (full error logging); say so
+	var footer := get_node_or_null("Footer") as Label
+	if footer and OS.is_debug_build() and OS.has_feature("template"):
+		footer.text += "\nDEBUG BUILD: FULL ERROR LOGGING, CAN RUN A LITTLE SLOWER (SETTINGS)"
+		footer.position.y -= 24.0
 	quit_button.pressed.connect(func(): get_tree().quit())
 	confirm_yes.pressed.connect(_on_new_game)
 	confirm_no.pressed.connect(func(): _show_confirm(false))

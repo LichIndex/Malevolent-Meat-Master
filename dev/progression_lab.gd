@@ -36,6 +36,7 @@ const PUSH_CAP := 30.0               # highest threat the bot pushes to; runs pa
 const HOLD_AFTER_DEATH := 2          # v0.6: extractions at the safer target before pushing again
 
 var strat: Dictionary
+var _journal_save := ""
 var strat_name := "min_maxer"
 var runs_total := 120
 var run_i := 0
@@ -79,6 +80,13 @@ func _ready() -> void:
 	GameState.save_path = "user://career_%d.json" % OS.get_process_id()
 	GameState.new_game()
 	GameState.autosave = false              # v0.6: no save file writes (they were most of the hub turn)
+	# v0.7.2: journal=<save path> keeps a career journal and writes the save there at the end,
+	# for trying the career log (--dump-career) on a played-out career
+	_journal_save = String(args.get("journal", ""))
+	if _journal_save != "":
+		GameState.save_path = _journal_save
+		GameState.journal_force = true
+		GameState._journal_reset_force()
 	GameState.rng.seed = sd * 7919 + 13
 	GameState.time_offset = 0.0
 	out = FileAccess.open(args.get("out", "user://career.csv"), FileAccess.WRITE)
@@ -160,6 +168,11 @@ func _after_run() -> void:
 		if _kits != "":
 			_dump_kit(_kits + "_end.json")
 		out.close()
+		if _journal_save != "":
+			GameState.autosave = true
+			GameState.save_game()
+			GameState.autosave = false
+			print("career save: ", ProjectSettings.globalize_path(_journal_save))
 		print("career %s done: %d runs, %.1f game hours (%.1f played), best threat %d, wall %.0fs (runs %.0fs, hub %.0fs)" % [strat_name, run_i, hours,
 			play_hours, int(GameState.stats["best_threat"]), (Time.get_ticks_msec() - _wall) / 1000.0, _run_ms / 1000.0, _hub_ms / 1000.0])
 		get_tree().quit()

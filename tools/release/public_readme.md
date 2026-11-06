@@ -34,6 +34,8 @@ Saves are in `%APPDATA%\{udir}\` (paste that into the Explorer address bar). Eac
 
 ## Sending a debug log
 
-The game keeps a log of each session in a **logs** folder next to the .exe (Settings > OPEN LOG FOLDER opens it). After playing, send the newest `mmm_...log` file, or press **COPY RUN LOG** on the result screen after a run and paste it into a message. It records the game only (your runs, the Smokehouse, errors, plus your graphics card and screen size), nothing else from your computer.
+The game keeps a log of each session in a **logs** folder next to the .exe (Settings > OPEN LOG FOLDER opens it). After playing, send the newest `mmm_...log` file, or press **COPY RUN LOG** on the result screen after a run and paste it into a message. **Settings > DUMP CAREER** writes your whole career so far (every run, milestone and crew trip, hour by hour) to a `career_...log` file in the same folder. The logs record the game only (your runs, the Smokehouse, errors, plus your graphics card and screen size), nothing else from your computer.
+
+This download is a debug build so the log can catch every error. That costs about 10% more processor time, which can make it run a little slower on a weaker computer.
 
 This is a test build: the numbers, art and sounds are placeholders and will change.

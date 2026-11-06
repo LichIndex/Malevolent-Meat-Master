@@ -8,12 +8,14 @@ extends Button
 ## text tags are small fixed markers: • equipped, * behavior, crate = in a saved loadout,
 ## padlock = locked (v0.7.0: cat = worn by a cat on the crew). The tooltip spells it all out.
 
+const CREW_PX := 22                  # v0.7.2: the wearing cat's own picture
 const NAME_SIZE := 16
 const SUB_SIZE := 14
 const ROW_H := 46.0
 const PIP := 6.0
 
 var item_uid := 0
+var crew_id := 0                     # v0.7.2: the crew cat wearing this part (0 = none)
 var name_label: Label
 var quality_label: Label
 var sub_label: Label
@@ -128,8 +130,10 @@ func _build(it: Dictionary, pressed: bool, opts: Dictionary) -> void:
 		said.append("Equipped")
 	var cat := GameState.crew_of(uid)          # v0.7.0: worn by a cat on the crew
 	if not cat.is_empty() and bool(opts.get("crew_mark", true)):
-		_mark_icon("crew", "icon_cat")
-		said.append(("Out with %s on an expedition" if GameState.crew_away(cat) else "Worn by %s (crew)") % cat["name"])
+		# v0.7.2: the marker is that cat (its coat), so you can tell whose it is at a glance
+		_mark_icon("crew", String(WorldDB.CATS.get(cat["coat"], {}).get("art", "icon_cat")), CREW_PX)
+		crew_id = int(cat["id"])
+		said.append(("Out with %s on an expedition (can't be scrapped)" if GameState.crew_away(cat) else "Worn by %s (crew; can't be scrapped)") % cat["name"])
 	if String(it.get("behavior", "")) != "":
 		_mark_text("behavior", "*", UITheme.MUTAGEN)
 		said.append("Behavior: %s" % ItemDB.BEHAVIORS.get(it["behavior"], {}).get("label", it["behavior"]))
@@ -184,8 +188,8 @@ func _mark_text(id: String, glyph: String, col: Color) -> void:
 	marks.add_child(l)
 
 
-func _mark_icon(id: String, art: String) -> void:
-	var r := UITheme.icon_rect(art, 16)
+func _mark_icon(id: String, art: String, px := 16) -> void:
+	var r := UITheme.icon_rect(art, px)
 	r.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	r.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	r.name = "mark_" + id

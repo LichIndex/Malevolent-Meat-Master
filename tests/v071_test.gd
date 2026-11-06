@@ -67,9 +67,11 @@ func _text() -> String:
 
 
 func _identity() -> void:
-	check(String(ProjectSettings.get_setting("application/config/custom_user_dir_name")) == "MalevolentMeatMaster_v071"
-		and GameState.SAVE_PATH == "user://meatmaster_v071_save.json", "v0.7.1 keeps its own save folder and file")
-	check(str(GameState.OLD_SAVES[0][0]) == "v0.7.0" and str(GameState.OLD_SAVES[0][2]) == "meatmaster_v070_save.json", "a v0.7.0 save is the first one offered for import")
+	# (v0.7.2 runs these checks too: whichever build this is keeps its own folder and file)
+	var dir := String(ProjectSettings.get_setting("application/config/custom_user_dir_name"))
+	check(dir in ["MalevolentMeatMaster_v071", "MalevolentMeatMaster_v072"] and GameState.SAVE_PATH == "user://meatmaster_%s_save.json" % dir.trim_prefix("MalevolentMeatMaster_"),
+		"this build keeps its own save folder and file (%s)" % dir)
+	check(str(GameState.OLD_SAVES[0][0]) in ["v0.7.0", "v0.7.1"] and str(GameState.OLD_SAVES[0][1]) != dir, "the newest older build's save is the first one offered for import (%s)" % str(GameState.OLD_SAVES[0][0]))
 
 
 # ----------------------------------------------------------------------- the session file
@@ -78,9 +80,9 @@ func _session() -> void:
 	check(DebugLog.begin(log_dir) and DebugLog.enabled and DebugLog.path.begins_with(log_dir) and FileAccess.file_exists(DebugLog.path),
 		"begin() starts a session file (%s)" % DebugLog.path.get_file())
 	var name := DebugLog.path.get_file()
-	check(name.begins_with("mmm_") and name.ends_with("_v0.7.1.log") and name.contains(Time.get_date_string_from_system()), "named for the date, time and version")
+	check(name.begins_with("mmm_") and name.ends_with("_%s.log" % DebugLog._version()) and name.contains(Time.get_date_string_from_system()), "named for the date, time and version")
 	var t := _text()
-	check(t.begins_with("=== Malevolent Meat Master v0.7.1 · debug log") and t.contains("SESSION  start") and t.contains("build: v0.7.1, Godot 4.7")
+	check(t.begins_with("=== Malevolent Meat Master %s · debug log" % DebugLog._version()) and t.contains("SESSION  start") and t.contains("build: %s, Godot 4.7" % DebugLog._version())
 		and t.contains("system: ") and t.contains("settings: volume") and t.contains("save: "), "the header: version, build, system, settings, save folder")
 	DebugLog.event("TEST", "hello")
 	DebugLog.detail("an indented detail")
@@ -196,7 +198,7 @@ func _run() -> void:
 	check(t.contains("===== run 1 END: ABANDONED") and t.contains("gun: firing ") and t.contains("hits taken ") and t.contains("kills by type: ") and t.contains("haul: ")
 		and t.contains("after banking: "), "and the end: how it went, the gun, hits, kills, the haul")
 	var rt := DebugLog.run_text()
-	check(rt.begins_with("Malevolent Meat Master v0.7.1 debug log (") and rt.contains("run 1 START") and rt.contains("run 1 END") and not rt.contains("SESSION  start")
+	check(rt.begins_with("Malevolent Meat Master %s debug log (" % DebugLog._version()) and rt.contains("run 1 START") and rt.contains("run 1 END") and not rt.contains("SESSION  start")
 		and not rt.contains("CRAFT"), "COPY RUN LOG copies just that run (%d lines)" % rt.split("\n").size())
 	check(DebugLog.run_log == null, "(the RunLog lets go when the run is over)")
 	run.queue_free()

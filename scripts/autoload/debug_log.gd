@@ -236,6 +236,26 @@ func copy_run() -> bool:
 	return true
 
 
+## Writes a whole file into the log folder (or out_dir); returns its path ("" on failure).
+func write_file(file_name: String, text: String, out_dir: String = "") -> String:
+	var dirs := [out_dir] if out_dir != "" else [dir if dir != "" else _game_dir(), ProjectSettings.globalize_path("user://logs")]
+	for d in dirs:
+		if DirAccess.make_dir_recursive_absolute(d) != OK and not DirAccess.dir_exists_absolute(d):
+			continue
+		var f := FileAccess.open(String(d).path_join(file_name), FileAccess.WRITE)
+		if f == null:
+			continue
+		f.store_string(text)
+		f.close()
+		return String(d).path_join(file_name)
+	return ""
+
+
+## v0.7.2: whether this is a debug build (the Windows download is one, for full error logging).
+func debug_build() -> bool:
+	return OS.is_debug_build()
+
+
 func open_folder() -> void:
 	var d := dir if dir != "" else _game_dir()
 	DirAccess.make_dir_recursive_absolute(d)
@@ -247,7 +267,8 @@ func _header() -> void:
 	var dt := Time.get_datetime_string_from_system(false, true)
 	_write("=== Malevolent Meat Master %s · debug log · %s ===" % [_version(), dt])
 	event("SESSION", "start: log %s%s" % [path, " (the game folder wasn't writable, so the save folder)" if fallback else ""])
-	detail("build: %s, Godot %s, %s" % [_version(), Engine.get_version_info()["string"], "exported" if OS.has_feature("template") else "run from Godot (%s)" % ProjectSettings.globalize_path("res://")])
+	detail("build: %s, Godot %s, %s%s" % [_version(), Engine.get_version_info()["string"], "exported" if OS.has_feature("template") else "run from Godot (%s)" % ProjectSettings.globalize_path("res://"),
+		" (debug build: every script error is logged)" if OS.is_debug_build() else " (release build: plain script errors aren't reported)"])
 	detail("system: %s %s, %s (%d threads), %d MB RAM, locale %s" % [OS.get_name(), OS.get_version(), OS.get_processor_name(),
 		OS.get_processor_count(), int(OS.get_memory_info().get("physical", 0)) / 1048576, OS.get_locale()])
 	if DisplayServer.get_name() != "headless":

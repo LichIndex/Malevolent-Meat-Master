@@ -51,6 +51,7 @@ var threat := 0.0
 var threat_level := 0
 var extract_timer := 0.0
 var kills := 0
+var elite_kills := 0                 # v0.7.2: for the career journal
 var raw := {}                        # "cut@value" -> [qty, value]
 var mats := {"scrap": 0.0, "bits": 0.0, "chem": 0.0}
 var ings := {}
@@ -406,6 +407,8 @@ func _dot_tick(t: float) -> void:
 
 func _kill(e: Enemy) -> void:
 	kills += 1
+	if e.elite:
+		elite_kills += 1
 	enemies.erase(e)
 	var center := e.position + e.hit_offset
 	var counts := {}
@@ -742,6 +745,7 @@ func _finish(extracted: bool) -> void:
 		"blueprint": blueprint, "cook_frac": cook_frac(), "smoker_total": smoker_total,
 		"fried": fried.duplicate(true), "mutagen": mutagen, "mutators": mutators.duplicate(), "gauntlet": gauntlet,
 		"fuel_units": player.thrower.units_by_fuel(), "loadout_code": GameState.build_code(),
+		"dial": dial, "threat_f": threat, "elites": elite_kills, "hp_left": player.hp if player else 0,     # v0.7.2: the career journal
 	}
 	GameState.bank_run(result)
 	if run_log:

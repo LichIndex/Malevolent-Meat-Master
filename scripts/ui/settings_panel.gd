@@ -1,7 +1,7 @@
 class_name SettingsPanel
 extends PanelContainer
 ## Volume, fullscreen and window size, screen shake, damage numbers, fire effects, the FPS counter and
-## (v0.7.1) the debug log with OPEN LOG FOLDER and COPY LAST RUN LOG. The layout lives in
+## (v0.7.1) the debug log with OPEN LOG FOLDER, COPY RUN LOG and (v0.7.2) DUMP CAREER. The layout lives in
 ## scenes/ui/settings_panel.tscn; this script only wires the controls to the
 ## Settings autoload, which saves them to user://settings.cfg.
 
@@ -19,6 +19,8 @@ var size_option: OptionButton        # v0.6.3
 var log_check: CheckButton           # v0.7.1
 var log_path: Label
 var log_copy: Button
+var log_career: Button               # v0.7.2: DUMP CAREER LOG
+var log_warn: Label
 var _size_choices: Array = []
 
 const FIRE_CHOICES := ["CLASSIC", "LIVE LOW", "LIVE HIGH"]
@@ -140,7 +142,7 @@ func _add_log_rows() -> void:
 	open_b.pressed.connect(DebugLog.open_folder)
 	row.add_child(open_b)
 	log_copy = Button.new()
-	log_copy.text = "COPY LAST RUN LOG"
+	log_copy.text = "COPY RUN LOG"
 	log_copy.name = "CopyRunLog"
 	log_copy.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	log_copy.custom_minimum_size = Vector2(0, 40)
@@ -148,10 +150,35 @@ func _add_log_rows() -> void:
 	log_copy.pressed.connect(func():
 		if DebugLog.copy_run():
 			log_copy.text = "COPIED!"
-			get_tree().create_timer(1.5, true).timeout.connect(func(): log_copy.text = "COPY LAST RUN LOG"))
+			get_tree().create_timer(1.5, true).timeout.connect(func(): log_copy.text = "COPY RUN LOG"))
 	row.add_child(log_copy)
+	log_career = Button.new()
+	log_career.text = "DUMP CAREER"
+	log_career.name = "DumpCareer"
+	log_career.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	log_career.custom_minimum_size = Vector2(0, 40)
+	log_career.tooltip_text = "Writes your whole career (every run, milestone, crew trip, the economy hour by hour and what the save holds now) to a log file in the log folder."
+	log_career.pressed.connect(func():
+		var p := CareerLog.dump()
+		log_career.text = "WRITTEN!" if p != "" else "FAILED"
+		if p != "":
+			log_path.text = "CAREER LOG: " + p
+		get_tree().create_timer(2.0, true).timeout.connect(func(): log_career.text = "DUMP CAREER"))
+	row.add_child(log_career)
+	for b in [open_b, log_copy, log_career]:
+		b.add_theme_font_size_override("font_size", 15)
 	box.add_child(row)
 	box.move_child(row, log_check.get_index() + 1)
+	# v0.7.2: the Windows download is a debug build, for full error logging
+	log_warn = Label.new()
+	log_warn.add_theme_font_size_override("font_size", 13)
+	log_warn.add_theme_color_override("font_color", UITheme.ACCENT)
+	log_warn.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	log_warn.custom_minimum_size = Vector2(300, 0)
+	log_warn.text = "DEBUG BUILD: IT LOGS EVERY ERROR, WHICH CAN SLOW GAMEPLAY A LITTLE (ABOUT 10% MORE WORK FOR THE PROCESSOR). TURNING THE LOG OFF ONLY STOPS THE WRITING."
+	log_warn.visible = OS.is_debug_build() and OS.has_feature("template")
+	box.add_child(log_warn)
+	box.move_child(log_warn, row.get_index() + 1)
 	log_path = Label.new()
 	log_path.add_theme_font_size_override("font_size", 13)
 	log_path.add_theme_color_override("font_color", UITheme.TEXT_DIM)

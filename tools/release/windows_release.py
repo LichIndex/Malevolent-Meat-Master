@@ -36,7 +36,9 @@ import zipfile
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 GODOT = os.environ.get("GODOT", "/opt/godot/Godot_v4.7.2-stable_linux.x86_64")
 REPO = os.environ.get("GITHUB_REPO", "LichIndex/Malevolent-Meat-Master")
-TEMPLATE = os.path.expanduser("~/.local/share/godot/export_templates/4.7.2.stable/windows_release_x86_64.exe")
+# v0.7.2: the download is a debug build, so the debug log catches every script error (Godot's
+# release builds leave plain script errors out). It costs about 10% more processor time.
+TEMPLATE = os.path.expanduser("~/.local/share/godot/export_templates/4.7.2.stable/windows_debug_x86_64.exe")
 
 README_FIRST = """MALEVOLENT MEAT MASTER v{v}  (Windows test build)
 ==================================================
@@ -54,7 +56,14 @@ CONTROLS
 
 IF IT RUNS SLOWLY
   Settings > FIRE EFFECTS > LIVE LOW (or CLASSIC). The game also steps down by itself
-  if the fire can't keep up.
+  if the fire can't keep up. This is a debug build, so it can record every error in its
+  log; that costs about 10% more processor time, which can slow a weaker computer a little.
+
+DEBUG LOGS
+  Each session writes a log to the "logs" folder next to the .exe (Settings > OPEN LOG
+  FOLDER). After a run, COPY RUN LOG on the result screen copies that run to paste in a
+  message. Settings > DUMP CAREER writes your whole career so far to the same folder.
+  Send the newest files to whoever asked. Settings > DEBUG LOG turns logging off.
 
 IF IT WON'T START (black window, or it closes at once)
   Update your graphics driver. It needs 64-bit Windows 10 or 11 and a graphics card with
@@ -62,8 +71,8 @@ IF IT WON'T START (black window, or it closes at once)
 
 YOUR SAVE
   %APPDATA%\\{udir}\\   (paste that into the Explorer address bar)
-  Each version keeps its own save. When you get a newer version, press
-  "IMPORT v{v} SAVE" on its main menu before you start, to bring your progress along.
+  Each version keeps its own save. When you get a newer version, press its main menu's
+  IMPORT button before you start, to bring your progress along.
   NEW GAME on the main menu wipes the save (after asking).
 
 This is a test build: numbers, art and sounds are placeholders and will change.
@@ -103,7 +112,7 @@ def build(v, udir):
     if os.path.exists(exe):
         os.remove(exe)
     run([GODOT, "--headless", "--path", ROOT, "--import"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-    r = subprocess.run([GODOT, "--headless", "--path", ROOT, "--export-release", "Windows Desktop", exe],
+    r = subprocess.run([GODOT, "--headless", "--path", ROOT, "--export-debug", "Windows Desktop", exe],
                        capture_output=True, text=True)
     bad = [l for l in (r.stdout + r.stderr).splitlines() if "ERROR" in l or "SCRIPT ERROR" in l]
     if r.returncode != 0 or not os.path.exists(exe) or bad:
