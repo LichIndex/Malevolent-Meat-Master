@@ -160,6 +160,43 @@ const CAT_SHARDS_MIN := 1               # v0.6.10: a tuxedo cat brings 1-2 Bluep
 const CAT_SHARDS_MAX := 2
 const CAT_MUTAGEN := 1                  # and a radiant cat 1 Mutagen
 
+# ======================================================================= v0.7.0: the cat crew
+## Up to CREW_MAX cats hired off the counter fight on their own, with the parts you give them,
+## on timed expeditions that run in real time (offline too).
+static var CREW_MAX := 3
+static var CREW_HIRE_COSTS := [300, 2000, 8000]   # Energy Sprinkles for the 1st, 2nd and 3rd hire
+static var CREW_TRIP_MINUTES := [15, 60, 240, 480]
+## Kills a minute at an even fight, and how much of that a longer trip keeps up (they tire).
+static var CREW_KILLS_PER_MIN := 12.0
+static var CREW_TRIP_PACE := [1.0, 0.85, 0.65, 0.5]
+## A cat's kit holds the threat where log(toughness) = SLOPE x log(power) + ICPT. Power is the
+## kit's peak DPS x fire time^DUTY x fuel supply^FUEL x fuel mix^MIX x reach^REACH (see
+## GameState.kit_power), fitted on the balance lab: the v0.6.10 ladder kits plus each of S1, S3
+## and S4m with one slot back to a starter part (29 kits, 0.4 threat levels rms, 1.2 at worst).
+static var CREW_HOLD_SLOPE := 0.65
+static var CREW_HOLD_ICPT := -0.12
+static var CREW_EXP_DUTY := 1.13         # share of the time it can fire before the heat stops it
+static var CREW_EXP_FUEL := 1.87         # fuel a minute (tank capacity + regen) against the flow, at most 1
+static var CREW_EXP_MIX := 1.13          # the best fuel against health, shields and armor, against the first tank's
+static var CREW_EXP_REACH := 1.49        # range / CREW_REACH_REF
+static var CREW_REACH_REF := 500.0
+static var CREW_FUEL_WINDOW := 60.0
+## Odds of a clean trip: a logistic in (holdable threat - chosen threat), clamped.
+static var CREW_ODDS_STEEP := 1.1
+static var CREW_ODDS_MIN := 0.03
+static var CREW_ODDS_MAX := 0.97
+## Kill pace by margin (holdable - chosen): an easy fight goes faster, a hard one slower.
+static var CREW_PACE_BASE := 0.75
+static var CREW_PACE_PER_MARGIN := 0.125
+static var CREW_PACE_MIN := 0.5
+static var CREW_PACE_MAX := 1.5
+## A trip that goes wrong: the cat limps home early with 20-60% of the haul and rests a while.
+## Its parts always come back.
+static var CREW_FAIL_HAUL_MIN := 0.2
+static var CREW_FAIL_HAUL_MAX := 0.6
+static var CREW_REST_FRAC := 0.25
+static var CREW_REST_MIN := 600.0
+
 # ======================================================================= arena layout (screen px)
 const PLAYER_POS := Vector2(150, 540)
 const ENEMY_TARGET := Vector2(190, 540)

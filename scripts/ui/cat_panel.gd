@@ -4,6 +4,8 @@ extends Control
 ## counter for a high five. Long-haired cats tip cash, short-haired cats
 ## bring materials, hairless and mutant cats bring sauce ingredients.
 ## Deliberately small rewards: it's a side toy, not a replacement for runs.
+## v0.7.0: HIRE takes the front cat onto the crew (up to three), to fight for you on
+## expeditions from the CREW tab. Its coat is its knack.
 
 
 var _count: Label
@@ -12,6 +14,7 @@ var _queue: HFlowContainer
 var _cat: TextureRect
 var _cat_name: Label
 var _five: Button
+var _hire: Button
 var _log: VBoxContainer
 var _extras: PanelKit
 var _anim := 0.0
@@ -64,6 +67,13 @@ func _ready() -> void:
 	_five.add_theme_font_size_override("font_size", UITheme.SIZE_NORMAL)
 	_five.pressed.connect(_high_five)
 	v.add_child(_five)
+	_hire = UITheme.button("HIRE")
+	_hire.custom_minimum_size = Vector2(0, 36)
+	_hire.add_theme_font_size_override("font_size", 16)
+	_hire.clip_text = true
+	_hire.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	_hire.pressed.connect(_do_hire)
+	v.add_child(_hire)
 	_log = VBoxContainer.new()
 	_log.custom_minimum_size = Vector2(0, 96)
 	_log.add_theme_constant_override("separation", 0)
@@ -93,7 +103,7 @@ func _process(delta: float) -> void:
 func _rebuild() -> void:
 	_refresh()
 	_extras.clear()
-	_extras.note("LONG HAIR: ENERGY SPRINKLES\nSHORT HAIR: MATERIALS\nHAIRLESS/MUTANT: INGREDIENTS")
+	_extras.note("POINT AT A CAT IN LINE TO SEE WHAT IT BRINGS. HIRE ONE TO FIGHT FOR YOU ON EXPEDITIONS (CREW TAB): ITS COAT IS ITS KNACK.")
 	_extras.sep()
 	_extras.upgrade_row("cat_queue")
 	_extras.sep()
@@ -131,6 +141,7 @@ func _refresh() -> void:
 	if q.size() > 13:
 		_queue.add_child(UITheme.label("+%d" % (q.size() - 13), UITheme.SIZE_SMALL, UITheme.TEXT_DIM))
 	_five.disabled = q.is_empty()
+	_refresh_hire()
 	if _anim <= 0.0:
 		_show_front()
 
@@ -165,6 +176,40 @@ func _high_five() -> void:
 		var last := _log.get_child(_log.get_child_count() - 1)
 		_log.remove_child(last)
 		last.queue_free()
+
+
+func _refresh_hire() -> void:
+	var q: Array = GameState.cat_queue
+	var cost := GameState.crew_hire_cost()
+	if cost.is_empty():
+		_hire.text = "CREW FULL (%d/%d)" % [GameState.crew.size(), Balance.CREW_MAX]
+		_hire.disabled = true
+		_hire.tooltip_text = "Three cats is a full crew. Let one go in the CREW tab to hire another."
+		return
+	_hire.text = "HIRE  " + GameState.cost_text(cost)
+	_hire.disabled = not GameState.can_hire()
+	if q.is_empty():
+		_hire.tooltip_text = "Hire the cat on the counter to fight for you on expeditions (CREW tab)."
+	else:
+		var coat: String = q[0]
+		_hire.tooltip_text = "Hire the %s for the crew (%d/%d): it fights for you on expeditions (CREW tab).\nKnack: %s" % [
+			String(WorldDB.CATS[coat]["name"]).to_lower(), GameState.crew.size(), Balance.CREW_MAX, WorldDB.CREW_PERKS[coat]["text"]]
+
+
+func _do_hire() -> void:
+	var e := GameState.hire_cat()
+	if e.is_empty():
+		return
+	Sfx.play("buy", -6.0, 0.15)
+	var l := UITheme.label(("%s JOINS THE CREW" % e["name"]).to_upper(), UITheme.SIZE_SMALL, UITheme.GOOD)
+	l.clip_text = true
+	_log.add_child(l)
+	_log.move_child(l, 0)
+	while _log.get_child_count() > 4:
+		var last := _log.get_child(_log.get_child_count() - 1)
+		_log.remove_child(last)
+		last.queue_free()
+	_show_front()
 
 
 func _lure(id: String) -> void:

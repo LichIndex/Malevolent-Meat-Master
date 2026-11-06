@@ -1,6 +1,6 @@
 extends Control
-## The Smokehouse: a header with every currency and the FIGHT button, three
-## tabs (Loadout, Production, Map), the cat counter docked on the right, and
+## The Smokehouse: a header with every currency and the FIGHT button, four
+## tabs (Loadout, Production, Map, v0.7.0: Crew), the cat counter docked on the right, and
 ## the FLAMETHROWER and MENU buttons (Tab / C and Esc) that open the game menu
 ## scene (scenes/ui/game_menu.tscn).
 
@@ -12,6 +12,7 @@ var _toasts: VBoxContainer
 var loadout_tab: LoadoutTab
 var production_tab: ProductionTab
 var map_tab: MapTab
+var crew_tab: CrewTab
 var cat_panel: CatPanel
 var game_menu: GameMenu
 
@@ -76,6 +77,9 @@ func _ready() -> void:
 	map_tab = MapTab.new()
 	map_tab.name = "MAP"
 	_tabs.add_child(map_tab)
+	crew_tab = CrewTab.new()
+	crew_tab.name = "CREW"
+	_tabs.add_child(crew_tab)
 
 	cat_panel = CatPanel.new()
 	cat_panel.position = Vector2(1040, 8)
@@ -133,10 +137,27 @@ func _refresh() -> void:
 	_res_labels["shards"].tooltip_text = "%s: %s" % [CURRENCY_NAMES["shards"], UITheme.grouped(GameState.shards)]
 	_res_labels["mutagen"].text = UITheme.compact(GameState.mutagen)
 	_res_labels["mutagen"].tooltip_text = "%s: %s" % [CURRENCY_NAMES["mutagen"], UITheme.grouped(GameState.mutagen)]
+	_crew_news()
 	var go_text := ("GAUNTLET: " if GameState.gauntlet_armed else "FIGHT: ") + String(WorldDB.DESTINATIONS[GameState.destination]["name"]).to_upper()
 	if _go.text != go_text:
 		_go.text = go_text
 		UITheme.fit_button_text(_go, GO_WIDTH, UITheme.SIZE_NORMAL, 11)
+
+
+## v0.7.0: a toast for every cat back from a trip (also ones that came home while the game
+## was closed or you were out fighting), and the CREW tab's title counts unread reports.
+func _crew_news() -> void:
+	for e in GameState.crew_news():
+		var rep: Dictionary = e["report"]
+		var where := String(WorldDB.DESTINATIONS.get(rep.get("dest", ""), {}).get("name", "the wastes"))
+		if bool(rep.get("ok", true)):
+			toast("%s is back from %s: %s" % [e["name"], where, GameState.crew_report_brief(rep)], UITheme.GOOD)
+		else:
+			toast("%s limped home early: %s. Resting." % [e["name"], GameState.crew_report_brief(rep)], UITheme.BAD)
+	var n := GameState.crew_unseen()
+	var title := "CREW" if n == 0 else "CREW (%d)" % n
+	if _tabs.get_tab_title(3) != title:
+		_tabs.set_tab_title(3, title)
 
 
 func toast(text: String, color: Color = UITheme.TEXT) -> void:

@@ -6,7 +6,7 @@ extends Button
 ##                QUALITY · lane / set / keystone                    [tier pips]
 ## The quality word moved off the name to the second line; the tier is four pips; the old
 ## text tags are small fixed markers: • equipped, * behavior, crate = in a saved loadout,
-## padlock = locked. The tooltip spells it all out.
+## padlock = locked (v0.7.0: cat = worn by a cat on the crew). The tooltip spells it all out.
 
 const NAME_SIZE := 16
 const SUB_SIZE := 14
@@ -21,7 +21,8 @@ var pips: HBoxContainer
 var marks: HBoxContainer
 
 
-## A row for a part. opts: "equipped_mark" (default true) shows • on worn parts.
+## A row for a part. opts: "equipped_mark" (default true) shows • on parts you wear,
+## "crew_mark" (default true) the cat on parts a crew cat wears.
 static func make(it: Dictionary, pressed := false, opts := {}) -> ItemRow:
 	var r := ItemRow.new()
 	r._build(it, pressed, opts)
@@ -125,6 +126,10 @@ func _build(it: Dictionary, pressed: bool, opts: Dictionary) -> void:
 	if bool(opts.get("equipped_mark", true)) and GameState.is_equipped(uid):
 		_mark_text("equipped", "•", UITheme.ACCENT)
 		said.append("Equipped")
+	var cat := GameState.crew_of(uid)          # v0.7.0: worn by a cat on the crew
+	if not cat.is_empty() and bool(opts.get("crew_mark", true)):
+		_mark_icon("crew", "icon_cat")
+		said.append(("Out with %s on an expedition" if GameState.crew_away(cat) else "Worn by %s (crew)") % cat["name"])
 	if String(it.get("behavior", "")) != "":
 		_mark_text("behavior", "*", UITheme.MUTAGEN)
 		said.append("Behavior: %s" % ItemDB.BEHAVIORS.get(it["behavior"], {}).get("label", it["behavior"]))
@@ -187,7 +192,7 @@ func _mark_icon(id: String, art: String) -> void:
 	marks.add_child(r)
 
 
-## The markers shown, by id: equipped, behavior, saved, locked.
+## The markers shown, by id: equipped, crew, behavior, saved, locked.
 func marker_ids() -> Array:
 	var out := []
 	for c in marks.get_children():

@@ -229,12 +229,18 @@ func _refine_item(kit: PanelKit, it: Dictionary) -> void:
 		tags.append("EQUIPPED")
 	if GameState.in_loadout(uid):
 		tags.append("IN A LOADOUT")
+	var cat := GameState.crew_of(uid)          # v0.7.0
+	if not cat.is_empty():
+		tags.append("WORN BY " + String(cat["name"]).to_upper())
 	kit.note(GameState.item_name(it).to_upper() + ("  (" + ", ".join(PackedStringArray(tags)) + ")" if not tags.is_empty() else ""), col)
 	var lines := [GameState.item_primary_text(it).to_upper()]
 	lines.append_array(GameState.item_lane_lines(it))
 	if it.get("behavior", "") != "" and ItemDB.BEHAVIORS.has(it["behavior"]):
 		lines.append("[color=#c070ff]* %s[/color]" % String(ItemDB.BEHAVIORS[it["behavior"]]["label"]).to_upper())
 	kit.text("\n".join(PackedStringArray(lines)))
+	if GameState.part_out(uid):
+		kit.note("OUT WITH %s ON AN EXPEDITION. REFINE IT WHEN IT'S BACK." % String(cat["name"]).to_upper(), UITheme.ACCENT)
+		return
 	# quality
 	if int(it["quality"]) < 4:
 		var nq: Dictionary = ItemDB.QUALITIES[int(it["quality"]) + 1]

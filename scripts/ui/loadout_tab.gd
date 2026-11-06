@@ -16,8 +16,8 @@ var _stats: PanelKit
 var _sel := {"kind": "slot", "slot": "line"}
 var _filter_ids := ["", "line", "nozzle", "chassis", "pump", "igniter", "filter", "shroud", "tankmod", "set"]
 var _filter_i := 0
-var _show: OptionButton              # v0.6.7: all / unequipped / equipped / locked / fails the loot filter
-var _show_ids := ["all", "unequipped", "equipped", "locked", "filtered"]
+var _show: OptionButton              # v0.6.7: all / unequipped / equipped / locked / fails the loot filter (v0.7.0: / on the crew)
+var _show_ids := ["all", "unequipped", "equipped", "locked", "filtered", "crew"]
 var _show_i := 0
 var _tier: OptionButton
 const TIER_SETS := [[], [0], [1], [2], [3], [4], [0, 1, 2], [0, 1, 2, 3]]
@@ -64,8 +64,8 @@ func _ready() -> void:
 	var mh := HBoxContainer.new()
 	mh.add_theme_constant_override("separation", 3)
 	mid.add_child(mh)
-	_show = _dropdown(["ALL PARTS", "UNEQUIPPED", "EQUIPPED", "LOCKED", "FAILS LOOT FILTER"], 1.4)
-	_show.tooltip_text = "Which parts the list shows. FAILS LOOT FILTER shows what your loot filter would scrap, to clean the stash with SCRAP SHOWN."
+	_show = _dropdown(["ALL PARTS", "UNEQUIPPED", "EQUIPPED", "LOCKED", "FAILS LOOT FILTER", "ON THE CREW"], 1.4)
+	_show.tooltip_text = "Which parts the list shows. UNEQUIPPED: worn by nobody (not you, not the crew). FAILS LOOT FILTER shows what your loot filter would scrap, to clean the stash with SCRAP SHOWN."
 	_show.item_selected.connect(func(i):
 		_show_i = i
 		_disarm()
@@ -274,10 +274,13 @@ func _item_matches_filter(it: Dictionary) -> bool:
 	var uid := int(it["uid"])
 	match _show_ids[_show_i]:
 		"unequipped":
-			if GameState.is_equipped(uid):
+			if GameState.is_equipped(uid) or not GameState.crew_of(uid).is_empty():
 				return false
 		"equipped":
 			if not GameState.is_equipped(uid):
+				return false
+		"crew":
+			if GameState.crew_of(uid).is_empty():
 				return false
 		"locked":
 			if not GameState.is_locked(it):
@@ -439,15 +442,22 @@ func _item_details(it: Dictionary) -> void:
 	lines.append("[color=#a8977c]%s[/color]" % p.get("desc", ""))
 	_details.text("\n".join(PackedStringArray(lines)))
 	var equipped := GameState.is_equipped(it["uid"])
+	var cat := GameState.crew_of(int(it["uid"]))     # v0.7.0: worn by a cat on the crew
+	var cat_away := not cat.is_empty() and GameState.crew_away(cat)
+	if not cat.is_empty():
+		_details.note(("OUT WITH %s ON AN EXPEDITION. IT'S BACK WHEN THE TRIP ENDS." if cat_away else "WORN BY %s (CREW TAB). EQUIPPING IT TAKES IT OFF THEM.") % String(cat["name"]).to_upper(), UITheme.ACCENT)
 	if slot == "tankmod":
 		for i in GameState.tanks.size():
 			if GameState.tanks[i]["fuel"] != "":
-				_details.action("PUT ON TANK %d" % (i + 1), {}, _put_mod.bind(i, it["uid"]), int(GameState.tanks[i]["mod"]) != int(it["uid"]))
+				_details.action("PUT ON TANK %d" % (i + 1), {}, _put_mod.bind(i, it["uid"]), int(GameState.tanks[i]["mod"]) != int(it["uid"]) and not cat_away)
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 3)
 	_details.add_child(row)
 	if slot != "tankmod" and not equipped:
-		var eb := UITheme.button("EQUIP")
+		var eb := UITheme.button("EQUIP" if cat.is_empty() else ("OUT WITH " + String(cat["name"]).to_upper() if cat_away else "TAKE FROM " + String(cat["name"]).to_upper()))
+		eb.disabled = cat_away
+		eb.clip_text = true
+		eb.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 		eb.custom_minimum_size = Vector2(0, 38)
 		eb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		eb.size_flags_stretch_ratio = 1.6
@@ -461,7 +471,9 @@ func _item_details(it: Dictionary) -> void:
 	lk.pressed.connect(_toggle_lock.bind(int(it["uid"])))
 	row.add_child(lk)
 	var locked := GameState.in_loadout(int(it["uid"]))
-	if user_lock and not equipped:
+	if not cat.is_empty():
+		pass                          # (said above: a part on the crew can't be scrapped)
+	elif user_lock and not equipped:
 		_details.note("LOCKED: IT CAN'T BE SCRAPPED OR BROKEN DOWN UNTIL YOU UNLOCK IT.", UITheme.ACCENT)
 	elif not equipped and not locked:
 		var extra := ""
@@ -523,8 +535,9 @@ func _tank_details(mount: int) -> void:
 	if not mi.is_empty():
 		_details.action("REMOVE MOD", {}, _put_mod.bind(mount, 0))
 	for it in GameState.stash:
-		if GameState.item_slot(it) == "tankmod" and not GameState.is_equipped(it["uid"]):
-			_details.action("FIT " + GameState.item_name(it).to_upper(), {}, _put_mod.bind(mount, it["uid"]), fuel != "")
+		if GameState.item_slot(it) == "tankmod" and not GameState.is_equipped(it["uid"]) and not GameState.part_out(int(it["uid"])):
+			var cat := GameState.crew_of(int(it["uid"]))
+			_details.action("FIT " + GameState.item_name(it).to_upper() + ("" if cat.is_empty() else " (FROM %s)" % String(cat["name"]).to_upper()), {}, _put_mod.bind(mount, it["uid"]), fuel != "")
 
 
 func _armor_details() -> void:
@@ -694,7 +707,7 @@ func _apply_loadout(i: int) -> void:
 	if missing.is_empty():
 		GameState.notify.emit("Loadout on: " + String(GameState.loadouts[i]["name"]), UITheme.GOOD)
 	else:
-		GameState.notify.emit("Loadout on, %d part%s missing (kept what was equipped)" % [missing.size(), "" if missing.size() == 1 else "s"], UITheme.ACCENT)
+		GameState.notify.emit("Loadout on, %d part%s missing or out with the crew (kept what was equipped)" % [missing.size(), "" if missing.size() == 1 else "s"], UITheme.ACCENT)
 
 
 func _overwrite_loadout(i: int) -> void:

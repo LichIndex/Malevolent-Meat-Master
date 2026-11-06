@@ -8,7 +8,7 @@ signal changed                       # structural change: rebuild UI
 signal ticked                        # idle tick: refresh numbers/timers
 signal notify(text: String, color: Color)
 
-const SAVE_PATH := "user://meatmaster_v0610_save.json"
+const SAVE_PATH := "user://meatmaster_v070_save.json"
 const SAVE_VERSION := 3            # 3 = v0.4 (loadouts, lanes, Library); 2 = v0.3, still loads
 
 var save_path: String = SAVE_PATH
@@ -95,6 +95,11 @@ var _tick_timer := 0.0
 var _save_timer := 0.0
 ## v0.6.6: cuts the smoker finished while the game was closed (the hub says so once).
 var smoked_away := 0
+
+# v0.7.0: the cat crew (up to Balance.CREW_MAX hired cats, see "the cat crew" below)
+var crew: Array = []                 # [{id, name, coat, equipped {slot: uid}, tanks [{fuel, mod}], trip, rest_until, trips, kills, report}]
+var next_crew_id: int = 1
+var _crew_back := 0                  # cats that came home this advance_time
 
 
 func _ready() -> void:
@@ -203,6 +208,8 @@ func _reset_state() -> void:
 	board = []
 	gauntlet_armed = false
 	_dest_before_gauntlet = ""
+	crew = []
+	next_crew_id = 1
 	# a starter pinch of ingredients so the kitchen is usable on day one
 	ingredients = {"rad_pepper": 3, "bone_marrow": 3, "glow_honey": 3, "rust_salt": 2}
 	sauces = [{"recipe": "basic_rub", "taste": [2.0, 0.0, 2.0], "portions": Balance.BATCH_PORTIONS, "value_mult": 1.0}]
@@ -226,6 +233,7 @@ func save_game() -> void:
 		"last_tick": last_tick, "in_run": in_run,
 		"mutagen": mutagen, "lane_blueprints": lane_blueprints, "library": library, "loadouts": loadouts,
 		"target_pick": target_pick, "board": board,
+		"crew": crew, "next_crew_id": next_crew_id,
 	}
 	# v0.6.2: write a temp file, then swap it in, keeping the previous save as .bak.
 	# A crash or power cut mid-write used to leave a cut-off save that the next
@@ -295,6 +303,7 @@ func _set_aside(path: String) -> String:
 ## Saves from earlier versions, newest first: label, user folder, file, save version.
 ## Each version keeps its own user folder, so playing one never touches another.
 const OLD_SAVES := [
+	["v0.6.10", "MalevolentMeatMaster_v0610", "meatmaster_v0610_save.json", 3],
 	["v0.6.9", "MalevolentMeatMaster_v069", "meatmaster_v069_save.json", 3],
 	["v0.6.8", "MalevolentMeatMaster_v068", "meatmaster_v068_save.json", 3],
 	["v0.6.7", "MalevolentMeatMaster_v067", "meatmaster_v067_save.json", 3],
@@ -508,6 +517,8 @@ func _load_data(d: Dictionary) -> bool:
 	if not dest_unlocked(destination):   # v0.6.2: an armed Gauntlet isn't saved; don't wake up somewhere locked
 		destination = "outskirts"
 	_repair_loadout()
+	next_crew_id = maxi(1, int(d.get("next_crew_id", 1)))
+	crew = _sanitize_crew(d.get("crew", []))
 	return true
 
 
@@ -1022,12 +1033,13 @@ func scrap(uid: int) -> int:
 	return int(got["shards"]) if item_set(it) != "" else int(got["mat_total"])
 
 
-## Whether a part may be scrapped or broken down: not worn, not in a saved loadout, not locked.
+## Whether a part may be scrapped or broken down: not worn (by you or a cat on the crew), not in
+## a saved loadout, not locked.
 func can_scrap(it: Dictionary) -> bool:
 	if it.is_empty():
 		return false
 	var uid := int(it["uid"])
-	return not is_equipped(uid) and not in_loadout(uid) and not is_locked(it)
+	return not is_equipped(uid) and crew_of(uid).is_empty() and not in_loadout(uid) and not is_locked(it)
 
 
 ## v0.6.7: mass scrap leaves keystones alone too (scrap those one at a time).
@@ -1218,7 +1230,7 @@ func reroll_cost(it: Dictionary) -> Dictionary:
 
 func reroll(uid: int) -> bool:
 	var it := find_item(uid)
-	if it.is_empty() or not pay(reroll_cost(it)):
+	if it.is_empty() or part_out(uid) or not pay(reroll_cost(it)):
 		return false
 	it["affixes"] = roll_affixes(it["quality"])
 	_commit()
@@ -1237,7 +1249,7 @@ func upgrade_quality_cost(it: Dictionary) -> Dictionary:
 
 func upgrade_quality(uid: int) -> bool:
 	var it := find_item(uid)
-	if it.is_empty() or int(it["quality"]) >= 4 or not pay(upgrade_quality_cost(it)):
+	if it.is_empty() or part_out(uid) or int(it["quality"]) >= 4 or not pay(upgrade_quality_cost(it)):
 		return false
 	it["quality"] = int(it["quality"]) + 1
 	var want: int = ItemDB.QUALITIES[it["quality"]]["affixes"][0]
@@ -1261,6 +1273,8 @@ func equip(uid: int) -> void:
 	var it := find_item(uid)
 	var slot := item_slot(it)
 	if it.is_empty() or not ItemDB.SLOTS.has(slot):
+		return
+	if not _take_from_crew(uid):              # v0.7.0: out on an expedition with a cat
 		return
 	equipped[slot] = uid
 	_fix_tanks()
@@ -1309,6 +1323,8 @@ func set_tank_fuel(mount: int, fuel: String) -> void:
 
 func set_tank_mod(mount: int, uid: int) -> void:
 	if mount < 0 or mount >= tanks.size():
+		return
+	if uid != 0 and not _take_from_crew(uid):
 		return
 	for t in tanks:
 		if t["mod"] == uid:
@@ -1372,13 +1388,16 @@ func can_reforge(it: Dictionary, lane: String) -> bool:
 
 func reforge(uid: int, lane: String) -> bool:
 	var it := find_item(uid)
-	if not can_reforge(it, lane) or not pay(reforge_cost(it)):
+	if not can_reforge(it, lane) or part_out(uid) or not pay(reforge_cost(it)):
 		return false
 	if ItemDB.part_def(it["base"]).has("set"):
 		it["lane"] = lane
 	else:
 		it["base"] = ItemDB.lane_part(lane, item_tier(it))
 	_fix_tanks()
+	var wearer := crew_of(uid)                 # v0.7.0: a re-forged chassis can change a cat's mounts too
+	if not wearer.is_empty():
+		_fix_crew_tanks(wearer)
 	_commit()
 	return true
 
@@ -1454,7 +1473,7 @@ func _mark_touched(it: Dictionary, index: int) -> void:
 ## Reroll one affix (decision 12): the others stay.
 func reroll_affix(uid: int, index: int) -> bool:
 	var it := find_item(uid)
-	if it.is_empty() or index < 0 or index >= it["affixes"].size():
+	if it.is_empty() or part_out(uid) or index < 0 or index >= it["affixes"].size():
 		return false
 	var cost := reroll_affix_cost(it, index)
 	if not pay(cost):
@@ -1494,7 +1513,7 @@ func recalibrate_cost(it: Dictionary, index: int) -> Dictionary:
 
 func recalibrate(uid: int, index: int, affix_id: String) -> bool:
 	var it := find_item(uid)
-	if it.is_empty() or index < 0 or index >= it["affixes"].size():
+	if it.is_empty() or part_out(uid) or index < 0 or index >= it["affixes"].size():
 		return false
 	var lib := library_for(item_slot(it))
 	if not lib.has(affix_id):
@@ -1544,7 +1563,7 @@ func can_optimize(it: Dictionary, index: int) -> bool:
 
 func optimize(uid: int, index: int) -> bool:
 	var it := find_item(uid)
-	if not can_optimize(it, index) or not pay(optimize_cost(it, index)):
+	if not can_optimize(it, index) or part_out(uid) or not pay(optimize_cost(it, index)):
 		return false
 	var a: Dictionary = it["affixes"][index]
 	var power := float(ItemDB.QUALITIES[clampi(int(it["quality"]), 0, 4)]["power"])
@@ -1573,7 +1592,7 @@ func can_mutate(it: Dictionary) -> bool:
 
 func mutate(uid: int) -> bool:
 	var it := find_item(uid)
-	if not can_mutate(it) or not pay(mutate_cost(it)):
+	if not can_mutate(it) or part_out(uid) or not pay(mutate_cost(it)):
 		return false
 	var pool := {}
 	for id in ItemDB.BEHAVIORS:
@@ -1736,7 +1755,8 @@ func apply_loadout(i: int) -> Array:
 	var missing := []
 	for slot in l["parts"]:
 		var uid := int(l["parts"][slot])
-		if find_item(uid).is_empty():
+		# v0.7.0: a part out on an expedition stays with the cat (a cat at home hands it over)
+		if find_item(uid).is_empty() or not _take_from_crew(uid):
 			missing.append(slot)
 		else:
 			equipped[slot] = uid
@@ -1744,7 +1764,10 @@ func apply_loadout(i: int) -> Array:
 		armor_id = l["armor"]
 	var tk := []
 	for t in l["tanks"]:
-		tk.append({"fuel": t["fuel"], "mod": t["mod"]})
+		var mod := int(t["mod"])
+		if mod != 0 and not _take_from_crew(mod):
+			mod = 0
+		tk.append({"fuel": t["fuel"], "mod": mod})
 	tanks = tk
 	_fix_tanks()
 	_commit()
@@ -2318,7 +2341,7 @@ func compute_loadout() -> Dictionary:
 	s["cool"] = maxf(1.0, (float(part_stats(shroud).get("cool", 25.0)) if not shroud.is_empty() else 25.0) * (1.0 + g["cool_pct"]))
 	var nd: Dictionary = part_stats(nozzle) if not nozzle.is_empty() else ItemDB.PARTS["nozzle_bell"]
 	s["cone"] = clampf(float(nd["cone"]) * (1.0 + g["cone_pct"]), 4.0, 120.0)
-	s["range"] = maxf(80.0, (item_primary(nozzle) * float(pmult.get("nozzle", 1.0)) if not nozzle.is_empty() else 500.0) * (1.0 + g["range_pct"]))
+	s["range"] = maxf(80.0, (item_primary(nozzle) * float(pmult.get("nozzle", 1.0)) if not nozzle.is_empty() else float(nd["range"])) * (1.0 + g["range_pct"]))
 	# close-range bonus (Bloom lane, Pit Boss / Deep Fryer sets): the strongest source wins, per tank
 	s["near_pct"] = maxf(float(nd.get("near_pct", 0.0)), float(beh.get("near_pct", 0.0)))
 	s["near_range"] = maxf(float(nd.get("near_range", 0.0)), float(beh.get("near_range", 0.0)) if beh.has("near_pct") else 0.0)
@@ -2983,6 +3006,738 @@ func high_five() -> Dictionary:
 	return res
 
 
+# ======================================================================= v0.7.0: the cat crew
+## Up to Balance.CREW_MAX cats hired off the counter. Each wears its own parts (a slot with
+## nothing in it fights bare-pawed, about like a starter part) and goes on timed expeditions to
+## a destination and threat you pick. A part is worn by one fighter at a time: you or one cat.
+## A cat at home hands a part over when you equip it; a cat out on an expedition keeps its
+## parts until it's back. Expeditions run in real time, offline too; a trip that goes wrong
+## brings back less and the cat rests a while, but its parts always come home.
+
+func find_crew(id: int) -> Dictionary:
+	for e in crew:
+		if int(e["id"]) == id:
+			return e
+	return {}
+
+
+## The cat wearing this part ({} if none).
+func crew_of(uid: int) -> Dictionary:
+	if uid == 0:
+		return {}
+	for e in crew:
+		for slot in e["equipped"]:
+			if int(e["equipped"][slot]) == uid:
+				return e
+		for t in e["tanks"]:
+			if int(t["mod"]) == uid:
+				return e
+	return {}
+
+
+func crew_away(e: Dictionary) -> bool:
+	return not e.get("trip", {}).is_empty()
+
+
+func crew_rest_left(e: Dictionary) -> float:
+	if crew_away(e):
+		return 0.0
+	return maxf(0.0, float(e.get("rest_until", 0.0)) - now())
+
+
+## "away", "resting" or "home".
+func crew_status(e: Dictionary) -> String:
+	if crew_away(e):
+		return "away"
+	return "resting" if crew_rest_left(e) > 0.0 else "home"
+
+
+## Whether a part is out of reach on an expedition (no equipping, refining or scrapping it).
+func part_out(uid: int) -> bool:
+	var e := crew_of(uid)
+	return not e.is_empty() and crew_away(e)
+
+
+## Frees a part from the cat at home wearing it, so you can wear it. False if the part is out
+## on an expedition.
+func _take_from_crew(uid: int) -> bool:
+	var e := crew_of(uid)
+	if e.is_empty():
+		return true
+	if crew_away(e):
+		notify.emit("%s is out with %s until the trip ends" % [item_name(find_item(uid)), e["name"]], UITheme.BAD)
+		return false
+	_crew_drop(e, uid)
+	notify.emit("Took the %s off %s" % [item_name(find_item(uid)), e["name"]], UITheme.ACCENT)
+	return true
+
+
+func _crew_drop(e: Dictionary, uid: int) -> void:
+	for slot in e["equipped"].keys():
+		if int(e["equipped"][slot]) == uid:
+			e["equipped"].erase(slot)
+	for t in e["tanks"]:
+		if int(t["mod"]) == uid:
+			t["mod"] = 0
+	_fix_crew_tanks(e)
+
+
+# ----------------------------------------------------------------------- hiring
+func crew_hire_cost() -> Dictionary:
+	if crew.size() >= Balance.CREW_MAX:
+		return {}
+	return {"cash": int(Balance.CREW_HIRE_COSTS[clampi(crew.size(), 0, Balance.CREW_HIRE_COSTS.size() - 1)])}
+
+
+func can_hire() -> bool:
+	return crew.size() < Balance.CREW_MAX and not cat_queue.is_empty() and can_afford(crew_hire_cost())
+
+
+func _crew_name() -> String:
+	var taken := []
+	for e in crew:
+		taken.append(e["name"])
+	var free := []
+	for n in WorldDB.CREW_NAMES:
+		if not taken.has(n):
+			free.append(n)
+	if free.is_empty():
+		return "Cat %d" % next_crew_id
+	return free[rng.randi_range(0, free.size() - 1)]
+
+
+## Hires the cat at the front of the counter's line. Returns the new employee ({} if not).
+func hire_cat() -> Dictionary:
+	if cat_queue.is_empty() or crew.size() >= Balance.CREW_MAX or not pay(crew_hire_cost()):
+		return {}
+	var coat: String = cat_queue.pop_front()
+	var e := {"id": next_crew_id, "name": _crew_name(), "coat": coat, "equipped": {}, "tanks": [{"fuel": "", "mod": 0}],
+			  "trip": {}, "rest_until": 0.0, "trips": 0, "kills": 0, "report": {}}
+	next_crew_id += 1
+	crew.append(e)
+	_fix_crew_tanks(e)
+	notify.emit("%s the %s joins the crew" % [e["name"], String(WorldDB.CATS[coat]["name"]).to_lower()], UITheme.GOOD)
+	_commit()
+	return e
+
+
+## Lets a cat at home go. Its parts stay in your stash.
+func dismiss_crew(id: int) -> bool:
+	var e := find_crew(id)
+	if e.is_empty() or crew_away(e):
+		return false
+	crew.erase(e)
+	_commit()
+	return true
+
+
+func _sanitize_crew(raw) -> Array:
+	var out := []
+	if not raw is Array:
+		return out
+	var used := {}
+	for v in equipped.values():
+		used[int(v)] = true
+	for t in tanks:
+		if int(t["mod"]) != 0:
+			used[int(t["mod"])] = true
+	for r in raw:
+		if not r is Dictionary or out.size() >= Balance.CREW_MAX:
+			continue
+		var coat := str(r.get("coat", "short"))
+		if not WorldDB.CATS.has(coat):
+			coat = "short"
+		var e := {"id": int(r.get("id", next_crew_id)), "name": str(r.get("name", "Cat")).left(24), "coat": coat,
+				  "equipped": {}, "tanks": [], "trip": {}, "rest_until": float(r.get("rest_until", 0.0)),
+				  "trips": int(r.get("trips", 0)), "kills": int(r.get("kills", 0)), "report": {}}
+		if int(e["id"]) <= 0 or out.any(func(x): return int(x["id"]) == int(e["id"])):
+			e["id"] = next_crew_id
+		next_crew_id = maxi(next_crew_id, int(e["id"]) + 1)
+		# a part is worn by one fighter: you first, then the cats in order
+		var eq = r.get("equipped", {})
+		if eq is Dictionary:
+			for slot in ItemDB.SLOTS:
+				if not eq.has(slot):
+					continue
+				var uid := int(eq[slot])
+				var it := find_item(uid)
+				if it.is_empty() or used.has(uid) or item_slot(it) != slot:
+					continue
+				e["equipped"][slot] = uid
+				used[uid] = true
+		var tk = r.get("tanks", [])
+		if tk is Array:
+			for t in tk:
+				if not t is Dictionary:
+					continue
+				var mod := int(t.get("mod", 0))
+				var mi := find_item(mod)
+				if mod != 0 and (mi.is_empty() or used.has(mod) or item_slot(mi) != "tankmod"):
+					mod = 0
+				if mod != 0:
+					used[mod] = true
+				e["tanks"].append({"fuel": str(t.get("fuel", "")), "mod": mod})
+		if e["tanks"].is_empty():
+			e["tanks"] = [{"fuel": "", "mod": 0}]
+		var tr = r.get("trip", {})
+		if tr is Dictionary and not tr.is_empty() and WorldDB.DESTINATIONS.has(str(tr.get("dest", ""))):
+			e["trip"] = {"dest": str(tr["dest"]), "threat": int(tr.get("threat", 0)), "minutes": int(tr.get("minutes", 15)),
+						 "start": float(tr.get("start", 0.0)), "end": float(tr.get("end", 0.0)), "hold": float(tr.get("hold", 0.0)),
+						 "odds": clampf(float(tr.get("odds", 0.5)), 0.0, 1.0), "kills": maxi(0, int(tr.get("kills", 0))),
+						 "seed": int(tr.get("seed", 0))}
+		var rp = r.get("report", {})
+		if rp is Dictionary:
+			e["report"] = rp
+		_fix_crew_tanks(e)
+		out.append(e)
+	return out
+
+
+# ----------------------------------------------------------------------- a cat's kit
+## Runs cb with the cat's kit in place of yours (compute_loadout, mount_count and _fix_tanks
+## read the globals), then puts yours back.
+func _with_kit(e: Dictionary, cb: Callable) -> Variant:
+	var keep := [equipped, tanks, armor_id]
+	equipped = e["equipped"]
+	tanks = e["tanks"]
+	armor_id = ItemDB.STARTER_ARMOR
+	var out = cb.call()
+	e["tanks"] = tanks
+	equipped = keep[0]
+	tanks = keep[1]
+	armor_id = keep[2]
+	return out
+
+
+func _fix_crew_tanks(e: Dictionary) -> void:
+	_with_kit(e, _fix_tanks)
+
+
+func crew_loadout(e: Dictionary) -> Dictionary:
+	return _with_kit(e, compute_loadout)
+
+
+func crew_mounts(e: Dictionary) -> int:
+	return int(_with_kit(e, mount_count))
+
+
+## Parts nobody wears (not you, not a cat), best first. slot "" = every slot.
+func crew_free_parts(slot: String) -> Array:
+	var out := []
+	for it in stash:
+		var uid := int(it["uid"])
+		if slot != "" and item_slot(it) != slot:
+			continue
+		if is_equipped(uid) or not crew_of(uid).is_empty():
+			continue
+		out.append(it)
+	out.sort_custom(_part_better)
+	return out
+
+
+## Best first: tier, then quality, then the primary stat.
+func _part_better(a: Dictionary, b: Dictionary) -> bool:
+	if item_tier(a) != item_tier(b):
+		return item_tier(a) > item_tier(b)
+	if int(a["quality"]) != int(b["quality"]):
+		return int(a["quality"]) > int(b["quality"])
+	return item_primary_lane(a) > item_primary_lane(b)
+
+
+## Puts a part on a cat at home. A part you wear stays yours (take it off first); one on
+## another cat at home moves over.
+func crew_assign(id: int, uid: int) -> bool:
+	var e := find_crew(id)
+	var it := find_item(uid)
+	if e.is_empty() or crew_away(e) or it.is_empty() or is_equipped(uid):
+		return false
+	var slot := item_slot(it)
+	if slot == "tankmod":
+		for i in e["tanks"].size():
+			if int(e["tanks"][i]["mod"]) == 0:
+				return crew_set_mod(id, i, uid)
+		return crew_set_mod(id, 0, uid)
+	if not ItemDB.SLOTS.has(slot):
+		return false
+	var other := crew_of(uid)
+	if not other.is_empty() and int(other["id"]) != id:
+		if crew_away(other):
+			return false
+		_crew_drop(other, uid)
+	e["equipped"][slot] = uid
+	_fix_crew_tanks(e)
+	_commit()
+	return true
+
+
+func crew_unassign(id: int, slot: String) -> void:
+	var e := find_crew(id)
+	if e.is_empty() or crew_away(e) or not e["equipped"].has(slot):
+		return
+	e["equipped"].erase(slot)
+	_fix_crew_tanks(e)
+	_commit()
+
+
+func crew_set_fuel(id: int, mount: int, fuel: String) -> void:
+	var e := find_crew(id)
+	if e.is_empty() or crew_away(e) or mount < 0 or mount >= e["tanks"].size():
+		return
+	if fuel != "" and not fuel_built(fuel):
+		return
+	var tk: Array = e["tanks"]
+	for i in tk.size():
+		if i != mount and tk[i]["fuel"] == fuel and fuel != "":
+			tk[i]["fuel"] = tk[mount]["fuel"]      # swap mounts
+	tk[mount]["fuel"] = fuel
+	_fix_crew_tanks(e)
+	_commit()
+
+
+## Fits a tank mod on a cat's mount (uid 0 takes it off).
+func crew_set_mod(id: int, mount: int, uid: int) -> bool:
+	var e := find_crew(id)
+	if e.is_empty() or crew_away(e) or mount < 0 or mount >= e["tanks"].size():
+		return false
+	if uid != 0:
+		var it := find_item(uid)
+		if it.is_empty() or item_slot(it) != "tankmod" or is_equipped(uid):
+			return false
+		var other := crew_of(uid)
+		if not other.is_empty() and int(other["id"]) != id:
+			if crew_away(other):
+				return false
+			_crew_drop(other, uid)
+		for t in e["tanks"]:
+			if int(t["mod"]) == uid:
+				t["mod"] = 0
+	e["tanks"][mount]["mod"] = uid
+	_fix_crew_tanks(e)
+	_commit()
+	return true
+
+
+## Gives a cat at home the best free part for every slot where one beats what it wears (or it
+## has nothing), and a free tank mod for every mount without one. Returns the parts put on.
+func crew_fill(id: int) -> int:
+	var e := find_crew(id)
+	if e.is_empty() or crew_away(e):
+		return 0
+	var n := 0
+	for slot in ["chassis"] + ItemDB.SLOTS:        # the chassis first: it sets the mounts
+		var best: Array = crew_free_parts(slot)
+		if best.is_empty():
+			continue
+		var cur := find_item(int(e["equipped"].get(slot, 0)))
+		if cur.is_empty() or _part_better(best[0], cur):
+			e["equipped"][slot] = int(best[0]["uid"])
+			n += 1
+			if slot == "chassis":
+				_fix_crew_tanks(e)
+	_fix_crew_tanks(e)
+	var mods: Array = crew_free_parts("tankmod")
+	for t in e["tanks"]:
+		if mods.is_empty():
+			break
+		if t["fuel"] != "" and int(t["mod"]) == 0:
+			t["mod"] = int(mods.pop_front()["uid"])
+			n += 1
+	# load a built fuel into every empty mount
+	for t in e["tanks"]:
+		if t["fuel"] != "":
+			continue
+		for fid in FuelDB.ORDER:
+			var used := false
+			for t2 in e["tanks"]:
+				if t2["fuel"] == fid:
+					used = true
+			if fuel_built(fid) and not used:
+				t["fuel"] = fid
+				break
+	_fix_crew_tanks(e)
+	_commit()
+	return n
+
+
+## Takes every part off a cat at home (they go back to the stash, free).
+func crew_strip(id: int) -> void:
+	var e := find_crew(id)
+	if e.is_empty() or crew_away(e):
+		return
+	e["equipped"] = {}
+	for t in e["tanks"]:
+		t["mod"] = 0
+	_fix_crew_tanks(e)
+	_commit()
+
+
+# ----------------------------------------------------------------------- how far a cat can go
+## The kit's fighting strength for an expedition, from its loadout numbers: peak DPS x fire
+## time x fuel supply x fuel mix x reach, each to a power fitted on the balance lab (see
+## Balance.CREW_HOLD_SLOPE). Returns {power, dps, duty, fuel, mix, reach}.
+func kit_factors(lo: Dictionary) -> Dictionary:
+	var dps := maxf(0.0, float(lo.get("peak_dps", 0.0)))
+	var tk: Array = lo.get("tanks", [])
+	if tk.is_empty() or dps <= 0.0:
+		return {"power": 0.0, "dps": 0.0, "duty": 0.0, "fuel": 0.0, "mix": 0.0, "reach": 0.0}
+	var flow := maxf(1.0, float(lo["flow"]))
+	var p0: Dictionary = tk[0]
+	# fire time: seconds of fire to overheat against the seconds to cool back down
+	var cap := maxf(1.0, float(lo["heat_cap"]))
+	var t_on := cap / maxf(0.001, flow * float(p0["heat"]))
+	var t_off := cap / maxf(1.0, float(lo["cool"])) + Balance.HEAT_COOL_DELAY
+	var duty := clampf(t_on / (t_on + t_off), 0.05, 1.0)
+	# fuel: a minute of every tank's capacity plus its regen, against the flow
+	var supply := 0.0
+	for p in tk:
+		supply += float(p["capacity"]) / Balance.CREW_FUEL_WINDOW + float(p["regen"])
+	var fuel := clampf(supply / flow, 0.05, 1.0)
+	# fuel mix: the best tank against each of health, shields and armor (a second fuel that
+	# melts armor counts), against the first tank's own damage
+	var e0 := maxf(0.001, float(p0["dmg"]) * float(p0["burn"]))
+	var mix := 0.0
+	for pool in ["mult_health", "mult_shield", "mult_armor"]:
+		var best := 0.0
+		for p in tk:
+			best = maxf(best, float(p["dmg"]) * float(p["burn"]) * float(p[pool]))
+		mix += best / e0 / 3.0
+	mix = clampf(mix, 0.05, 5.0)
+	var reach := clampf(float(lo.get("range", Balance.CREW_REACH_REF)) / Balance.CREW_REACH_REF, 0.2, 3.0)
+	var power := dps * pow(duty, Balance.CREW_EXP_DUTY) * pow(fuel, Balance.CREW_EXP_FUEL) \
+		* pow(mix, Balance.CREW_EXP_MIX) * pow(reach, Balance.CREW_EXP_REACH)
+	return {"power": power, "dps": dps, "duty": duty, "fuel": fuel, "mix": mix, "reach": reach}
+
+
+func kit_power(lo: Dictionary) -> float:
+	return float(kit_factors(lo)["power"])
+
+
+## Mutants' toughness at a threat, in log: the destination's growth (no heat dial: the crew
+## fights at the base rate) and the difficulty curve.
+func _log_tough(dest: String, threat: float) -> float:
+	var g := 0.0
+	for pool in ["health", "armor", "shield"]:
+		g += log(maxf(1.0001, growth(dest, pool) - Balance.HEAT_DIAL_GROWTH * dial(dest)))
+	return threat * g / 3.0 + log(Balance.curve_mult(threat))
+
+
+## The threat a kit of this power holds at a destination.
+func hold_for_power(power: float, dest: String) -> float:
+	if power <= 0.0 or not WorldDB.DESTINATIONS.has(dest):
+		return 0.0
+	var target := Balance.CREW_HOLD_SLOPE * log(power) + Balance.CREW_HOLD_ICPT
+	if target <= 0.0:
+		return 0.0
+	var lo := 0.0
+	var hi := 120.0
+	if _log_tough(dest, hi) <= target:
+		return hi
+	for i in 40:
+		var mid := (lo + hi) * 0.5
+		if _log_tough(dest, mid) < target:
+			lo = mid
+		else:
+			hi = mid
+	return lo
+
+
+func crew_hold(e: Dictionary, dest: String) -> float:
+	return hold_for_power(kit_power(crew_loadout(e)), dest)
+
+
+## Odds of a clean trip at this threat for a kit that holds `hold`.
+func crew_odds(hold: float, threat: float) -> float:
+	return clampf(1.0 / (1.0 + exp(-(hold - threat) * Balance.CREW_ODDS_STEEP)), Balance.CREW_ODDS_MIN, Balance.CREW_ODDS_MAX)
+
+
+## How fast a trip goes: an easy fight (well under what the kit holds) quicker, a hard one slower.
+func crew_pace(hold: float, threat: float) -> float:
+	return clampf(Balance.CREW_PACE_BASE + Balance.CREW_PACE_PER_MARGIN * (hold - threat), Balance.CREW_PACE_MIN, Balance.CREW_PACE_MAX)
+
+
+func crew_trip_kills(hold: float, threat: float, minutes: int) -> int:
+	var i: int = Balance.CREW_TRIP_MINUTES.find(minutes)
+	var tire := float(Balance.CREW_TRIP_PACE[i]) if i >= 0 and i < Balance.CREW_TRIP_PACE.size() else 1.0
+	return int(round(Balance.CREW_KILLS_PER_MIN * minutes * tire * crew_pace(hold, threat)))
+
+
+## Rough expectations for a trip (for the planner): raw cuts and salvage crates.
+func crew_expect(coat: String, dest: String, threat: int, kills: int) -> Dictionary:
+	var perk: Dictionary = WorldDB.CREW_PERKS.get(coat, {})
+	var tf := float(threat)
+	var elite := Balance.ELITE_CHANCE_BASE + Balance.ELITE_CHANCE_PER_THREAT * tf
+	var meat := Balance.MEAT_DROP_CHANCE * (1.0 + float(perk.get("meat", 0.0)))
+	var taper := gear_taper(tf)
+	var crate := minf(Balance.SALVAGE_CHANCE_MAX, Balance.SALVAGE_DROP_CHANCE + Balance.SALVAGE_CHANCE_PER_THREAT * tf) * taper
+	return {"cuts": int(round(kills * ((1.0 - elite) * meat + elite * 2.0))),
+			"crates": kills * ((1.0 - elite) * crate + elite * minf(1.0, taper))}
+
+
+## The deepest a cat may be sent: as deep as you've been yourself.
+func crew_max_threat() -> int:
+	return maxi(1, int(stats["best_threat"]))
+
+
+## A sensible pick: the highest threat with at least 85% odds (0 if none).
+func crew_safe_threat(hold: float) -> int:
+	var best := 0
+	for t in crew_max_threat() + 1:
+		if crew_odds(hold, t) >= 0.85:
+			best = t
+	return best
+
+
+# ----------------------------------------------------------------------- expeditions
+func crew_send(id: int, dest: String, threat: int, minutes: int) -> bool:
+	var e := find_crew(id)
+	if e.is_empty() or crew_away(e) or crew_rest_left(e) > 0.0:
+		return false
+	if not WorldDB.DESTINATIONS.has(dest) or not dest_unlocked(dest) or not Balance.CREW_TRIP_MINUTES.has(minutes):
+		return false
+	threat = clampi(threat, 0, crew_max_threat())
+	var hold := crew_hold(e, dest)
+	var t := now()
+	e["trip"] = {"dest": dest, "threat": threat, "minutes": minutes, "start": t, "end": t + minutes * 60.0,
+				 "hold": hold, "odds": crew_odds(hold, threat), "kills": crew_trip_kills(hold, threat, minutes),
+				 "seed": rng.randi()}
+	notify.emit("%s heads out to %s (threat %d)" % [e["name"], WorldDB.DESTINATIONS[dest]["name"], threat], UITheme.ACCENT)
+	_commit()
+	return true
+
+
+## Brings a cat home now with what it has so far (the trip's odds still apply).
+func crew_recall(id: int) -> bool:
+	var e := find_crew(id)
+	if e.is_empty() or not crew_away(e):
+		return false
+	_resolve_trip(e, minf(now(), float(e["trip"]["end"])))
+	_commit()
+	return true
+
+
+func crew_trip_left(e: Dictionary) -> float:
+	if not crew_away(e):
+		return 0.0
+	return maxf(0.0, float(e["trip"]["end"]) - now())
+
+
+func crew_trip_progress(e: Dictionary) -> float:
+	if not crew_away(e):
+		return 0.0
+	var tr: Dictionary = e["trip"]
+	return clampf((now() - float(tr["start"])) / maxf(1.0, float(tr["end"]) - float(tr["start"])), 0.0, 1.0)
+
+
+## The trip ends (at `at`): roll it, bank the haul, write the report. The outcome and the kill
+## count come from the trip's own seed, so they're settled when the cat leaves.
+func _resolve_trip(e: Dictionary, at: float) -> void:
+	var tr: Dictionary = e["trip"]
+	var r := RandomNumberGenerator.new()
+	r.seed = int(tr.get("seed", 0))
+	var span := maxf(1.0, float(tr["end"]) - float(tr["start"]))
+	var frac := clampf((at - float(tr["start"])) / span, 0.0, 1.0)
+	var ok := r.randf() < float(tr["odds"])
+	var share := frac if ok else frac * r.randf_range(Balance.CREW_FAIL_HAUL_MIN, Balance.CREW_FAIL_HAUL_MAX)
+	var n := int(round(int(tr["kills"]) * share))
+	var haul := crew_haul(String(e["coat"]), String(tr["dest"]), int(tr["threat"]), n, r)
+	var rep := _bank_crew_haul(haul, int(tr["threat"]))
+	e["trip"] = {}
+	e["trips"] = int(e.get("trips", 0)) + 1
+	e["kills"] = int(e.get("kills", 0)) + n
+	if not ok:
+		e["rest_until"] = at + maxf(Balance.CREW_REST_MIN, Balance.CREW_REST_FRAC * float(tr["minutes"]) * 60.0)
+	rep.merge({"dest": tr["dest"], "threat": int(tr["threat"]), "minutes": int(tr["minutes"]), "ok": ok,
+			   "recalled": frac < 0.999, "at": at, "seen": false, "toasted": false})
+	e["report"] = rep
+
+
+## The loot of `kills` kills at a destination and threat, rolled like a run's drops (no heat
+## dial, no mutators), with the cat's coat perk. Salvage is made here (the loot filter is
+## applied when it's banked).
+func crew_haul(coat: String, dest_id: String, threat: int, kills: int, r: RandomNumberGenerator) -> Dictionary:
+	var dest: Dictionary = WorldDB.DESTINATIONS[dest_id]
+	var perk: Dictionary = WorldDB.CREW_PERKS.get(coat, {})
+	var tf := float(threat)
+	var taper := gear_taper(tf)
+	var elite_chance := Balance.ELITE_CHANCE_BASE + Balance.ELITE_CHANCE_PER_THREAT * tf
+	var meat_chance := Balance.MEAT_DROP_CHANCE * (1.0 + float(perk.get("meat", 0.0)))
+	var set_mult := 1.0 + float(perk.get("sets", 0.0))
+	var ing_mult := 1.0 + float(perk.get("ingredients", 0.0))
+	var rare_share := float(perk.get("rare_share", 0.0))
+	var mut_from := int(perk.get("mutagen_from", 15))
+	var mut_mult := 1.0 + float(perk.get("mutagen", 0.0))
+	var perk_mat := String(perk.get("mat", ""))
+	var mat_bonus := 1.0 + float(perk.get("mat_bonus", 0.0))
+	var rares := []
+	for k in WorldDB.INGREDIENTS:
+		if WorldDB.INGREDIENTS[k].get("rare", false):
+			rares.append(k)
+	var ing_w: Dictionary = dest["ingredients"]
+	var ing_total := 0.0
+	for k in ing_w:
+		ing_total += float(ing_w[k])
+	var crate_chance := minf(Balance.SALVAGE_CHANCE_MAX, Balance.SALVAGE_DROP_CHANCE + Balance.SALVAGE_CHANCE_PER_THREAT * tf) * taper
+	var key_chance := keystone_chance(threat)
+	var out := {"kills": kills, "elites": 0, "raw": {}, "mats": {}, "ingredients": {}, "salvage": [], "mutagen": 0}
+	for i in kills:
+		var type := EnemyDB.pick(tf, r, dest["roster"])
+		var elite := r.randf() < elite_chance
+		if elite:
+			out["elites"] = int(out["elites"]) + 1
+		if elite or r.randf() < meat_chance:
+			var cut: String = EnemyDB.TYPES[type]["cut"]
+			out["raw"][cut] = int(out["raw"].get(cut, 0)) + (2 if elite else 1)
+		if elite and threat >= mut_from and r.randf() < EndgameDB.MUTAGEN_ELITE_CHANCE * mut_mult * taper:
+			out["mutagen"] = int(out["mutagen"]) + 1
+		for m in EnemyDB.material_of(type):
+			if elite or r.randf() < Balance.MAT_DROP_CHANCE * float(dest["mats"].get(m, 1.0)):
+				var amount := (1.0 + floorf(tf / 6.0)) * (3.0 if elite else 1.0) * (mat_bonus if m == perk_mat else 1.0)
+				out["mats"][m] = float(out["mats"].get(m, 0.0)) + amount
+		if r.randf() < Balance.INGREDIENT_DROP_CHANCE * (2.0 if elite else 1.0) * ing_mult:
+			var ing := ""
+			if rare_share > 0.0 and not rares.is_empty() and r.randf() < rare_share:
+				ing = rares[r.randi_range(0, rares.size() - 1)]
+			else:
+				var x := r.randf() * ing_total
+				for k in ing_w:
+					x -= float(ing_w[k])
+					if x <= 0.0:
+						ing = k
+						break
+				if ing == "":
+					ing = ing_w.keys()[-1]
+			out["ingredients"][ing] = int(out["ingredients"].get(ing, 0)) + 1
+		# salvage, set pieces and keystones, as in a run
+		var it := {}
+		var elite_drop := elite and (taper >= 1.0 or r.randf() < taper)
+		var crate := elite_drop or r.randf() < crate_chance
+		if crate and key_chance > 0.0 and r.randf() < key_chance * (3.0 if elite else 1.0):
+			it = random_keystone(threat)
+		if it.is_empty() and elite_drop:
+			if r.randf() < minf(0.95, Balance.ELITE_SET_CHANCE * set_mult):
+				it = random_set_piece(dest_id, tf)
+			else:
+				it = random_salvage(tf + 2.0, 0.0, dest_id)
+		elif it.is_empty() and crate:
+			if r.randf() < Balance.SET_CRATE_CHANCE * set_mult:
+				it = random_set_piece(dest_id, tf)
+			else:
+				it = random_salvage(tf, 0.0, dest_id)
+		if not it.is_empty():
+			out["salvage"].append(it)
+	return out
+
+
+## Banks a crew haul. Unlike a run it leaves your stats, best threat and the smoker alone.
+## Returns the report's numbers.
+func _bank_crew_haul(haul: Dictionary, threat: int) -> Dictionary:
+	var rep := {"kills": int(haul["kills"]), "elites": int(haul.get("elites", 0)), "cuts": 0, "meat_value": 0.0,
+				"mats": {}, "ingredients": 0, "rares": 0, "mutagen": int(haul.get("mutagen", 0)),
+				"kept": [], "kept_sets": 0, "keystones": [], "filtered": 0, "filtered_gains": {}}
+	for cut in haul["raw"]:
+		var qty := int(haul["raw"][cut])
+		var value := snappedf(float(WorldDB.CUTS[cut]["base"]) * (1.0 + Balance.MEAT_VALUE_PER_THREAT * threat), 0.01)
+		raw_meat.append({"cut": cut, "qty": qty, "value": value, "fresh": 1.0})
+		rep["cuts"] = int(rep["cuts"]) + qty
+		rep["meat_value"] = float(rep["meat_value"]) + qty * value
+	for m in haul["mats"]:
+		var amt := floorf(float(haul["mats"][m]))
+		if amt > 0.0:
+			add_mat(m, amt, false)               # fight loot, like a run's: it can overfill storage
+			rep["mats"][m] = int(amt)
+	for ing in haul["ingredients"]:
+		var n := int(haul["ingredients"][ing])
+		add_ingredient(ing, n, false)
+		rep["ingredients"] = int(rep["ingredients"]) + n
+		if WorldDB.INGREDIENTS[ing].get("rare", false):
+			rep["rares"] = int(rep["rares"]) + n
+	mutagen += int(haul.get("mutagen", 0))
+	var scrapped := {"n": 0, "mats": {}, "mat_total": 0, "shards": 0, "mutagen": 0}
+	for it in haul["salvage"]:
+		if loot_keeps(it):
+			stash.append(it)
+			rep["kept"].append(item_name(it))
+			if item_set(it) != "":
+				rep["kept_sets"] = int(rep["kept_sets"]) + 1
+			if ItemDB.part_def(it["base"]).has("keystone"):
+				rep["keystones"].append(item_name(it))
+		else:
+			_add_gains(scrapped, _scrap_gains(it))
+	rep["filtered"] = int(scrapped["n"])
+	rep["filtered_gains"] = scrapped
+	return rep
+
+
+## One line for a report: "612 kills: 281 cuts, 3 parts kept (1 set piece), 40 Scrap Metal ...".
+func crew_report_text(rep: Dictionary) -> String:
+	var bits := ["%d kill%s" % [int(rep.get("kills", 0)), "" if int(rep.get("kills", 0)) == 1 else "s"]]
+	var loot := []
+	if int(rep.get("cuts", 0)) > 0:
+		loot.append("%d raw cuts" % int(rep["cuts"]))
+	var kept: Array = rep.get("kept", [])
+	if not kept.is_empty():
+		var t := "%d part%s kept" % [kept.size(), "" if kept.size() == 1 else "s"]
+		if int(rep.get("kept_sets", 0)) > 0:
+			t += " (%d set piece%s)" % [int(rep["kept_sets"]), "" if int(rep["kept_sets"]) == 1 else "s"]
+		loot.append(t)
+	if int(rep.get("filtered", 0)) > 0:
+		loot.append("%d scrapped by the loot filter" % int(rep["filtered"]))
+	for m in WorldDB.MAT_ORDER:
+		if int(rep.get("mats", {}).get(m, 0)) > 0:
+			loot.append("%d %s" % [int(rep["mats"][m]), WorldDB.MATERIALS[m]["name"]])
+	if int(rep.get("ingredients", 0)) > 0:
+		var t2 := "%d ingredient%s" % [int(rep["ingredients"]), "" if int(rep["ingredients"]) == 1 else "s"]
+		if int(rep.get("rares", 0)) > 0:
+			t2 += " (%d rare)" % int(rep["rares"])
+		loot.append(t2)
+	if int(rep.get("mutagen", 0)) > 0:
+		loot.append("%d Mutagen" % int(rep["mutagen"]))
+	if loot.is_empty():
+		return bits[0]
+	return bits[0] + ": " + ", ".join(PackedStringArray(loot))
+
+
+## A short one for a toast: "582 kills, 279 raw cuts, 24 parts".
+func crew_report_brief(rep: Dictionary) -> String:
+	var bits := ["%d kills" % int(rep.get("kills", 0))]
+	if int(rep.get("cuts", 0)) > 0:
+		bits.append("%d raw cuts" % int(rep["cuts"]))
+	var kept: Array = rep.get("kept", [])
+	if not kept.is_empty():
+		bits.append("%d part%s" % [kept.size(), "" if kept.size() == 1 else "s"])
+	if int(rep.get("mutagen", 0)) > 0:
+		bits.append("%d Mutagen" % int(rep["mutagen"]))
+	return ", ".join(PackedStringArray(bits))
+
+
+## Reports not yet toasted in the Smokehouse (marks them toasted).
+func crew_news() -> Array:
+	var out := []
+	for e in crew:
+		var rep: Dictionary = e.get("report", {})
+		if not rep.is_empty() and not bool(rep.get("toasted", true)):
+			rep["toasted"] = true
+			out.append(e)
+	return out
+
+
+func crew_unseen() -> int:
+	var n := 0
+	for e in crew:
+		var rep: Dictionary = e.get("report", {})
+		if not rep.is_empty() and not bool(rep.get("seen", true)):
+			n += 1
+	return n
+
+
+func crew_mark_seen(id: int) -> void:
+	var e := find_crew(id)
+	if not e.is_empty() and not e.get("report", {}).is_empty() and not bool(e["report"].get("seen", true)):
+		e["report"]["seen"] = true
+		save_game()
+		changed.emit()
+
+
 # ======================================================================= real time
 func advance_time() -> void:
 	var t := now()
@@ -2992,6 +3747,7 @@ func advance_time() -> void:
 		return
 	var before := [cash, pots.size(), sauces.size(), cat_queue.size(), cooked_meat.size(), smoker.size()]
 	_smoked_cuts = 0
+	_crew_back = 0
 	var remaining := dt
 	var clock := last_tick
 	while remaining > 0.0:
@@ -3002,9 +3758,11 @@ func advance_time() -> void:
 	last_tick = t
 	if _smoked_cuts > 0:
 		notify.emit("Smoker: %d cuts smoked and onto the counter" % _smoked_cuts, UITheme.GOOD)
+	if _crew_back > 0:
+		save_game()                  # a haul is banked: write it down now
 	ticked.emit()
 	var after := [cash, pots.size(), sauces.size(), cat_queue.size(), cooked_meat.size(), smoker.size()]
-	if before != after:
+	if before != after or _crew_back > 0:
 		changed.emit()
 
 
@@ -3044,6 +3802,11 @@ func _tick_systems(dt: float, t: float) -> void:
 	# v0.6.6: the smoker keeps smoking between runs, at half speed
 	if not in_run:
 		_smoke_idle(dt)
+	# v0.7.0: cats come home from their expeditions (offline too)
+	for e in crew:
+		if crew_away(e) and float(e["trip"]["end"]) <= t:
+			_resolve_trip(e, float(e["trip"]["end"]))
+			_crew_back += 1
 	# the truck's counter keeps selling (the crew minds it while you fight)
 	if cooked_meat.is_empty():
 		sell_acc = 0.0

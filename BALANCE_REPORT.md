@@ -1,4 +1,4 @@
-# Balance report, v0.6 to v0.6.4 (3 November 2026)
+# Balance report, v0.6 to v0.7.0 (5 November 2026)
 
 **The pass the brief asked for: a ~6 hour career to the top tier of gear, about 2 hours of 22+ farming to an optimized loadout, a similar climb on every map with the build made for it, and every distinct build's optimal loadout within 20% of every other.**
 
@@ -14,6 +14,35 @@
 | no outlier that makes other builds pointless | the top three (Steeple Marksman ×1.15, Boiler Furnace ×1.14, Bandolier Juggler ×1.12) are 11–15% above the median, the bottom three 7% below | met |
 
 **How it was tested.** About 2,000 lab runs (15 builds × 6–8 seeds over nine tuning rounds, damage calibrations, local searches over lanes, keystones, maps, sets and rules, the 90%-of-ideal check, and the stage ladder under eight candidate curves) and 55 long-play careers of 40–60 runs each (8–11 hours of play each) on eleven rule sets and five versions of the career bot. The method is in **BALANCE_LAB.md** (section 8 covers v0.6). Every number comes from `tools/balance/results/`. The v0.4 report is kept as **BALANCE_REPORT_v04.md**.
+
+## 0c. v0.7.0: the cat crew
+
+v0.7.0 adds hired cats that fight for you on timed expeditions (README.md). Nothing in your own runs changed; this section is how a cat's trip is rolled and where its numbers come from.
+
+**How far a kit holds.** A trip isn't simulated: the cat's kit gets a power number and that gives the threat it holds at a destination, which sets the odds and the pace. Peak DPS alone was a poor fit: it says nothing about the shroud, the chassis or a second fuel, and it overrates the fuel line. So the lab played the ladder's stage kits again with one slot at a time put back to its starter part (S1, S3 and S4m, every slot but the filter; 84 runs, `tools/balance/crew_fit.py run`, `results/crew_fit.csv`) to see what each slot is worth in a real fight:
+
+| Slot back to starter | S1 holds | S3 holds | S4m holds |
+|---|---|---|---|
+| (full kit) | 12.0 | 15.7 | 19.2 |
+| chassis (one mount, so one fuel) | 9.8 | 10.8 | 13.7 |
+| fuel line | 10.0 | 11.4 | 14.7 |
+| nozzle (Lance to the bell) | 10.7 | 14.0 | 17.1 |
+| shroud | 11.0 | 13.7 | 17.4 |
+| pump | 11.1 | 14.4 | 18.4 |
+| igniter | 11.7 | 14.7 | 19.4 |
+
+Losing the second mount (and with it the second fuel) costs the most, 2–5 levels; peak DPS predicted almost nothing there. The kit's power is now **peak DPS × fire time^1.13 × fuel supply^1.87 × fuel mix^1.13 × reach^1.49** (`GameState.kit_factors`):
+
+- **fire time:** seconds of solid fire to overheat against seconds of fire plus cooling back down (the shroud's heat cap and cooling, the fuel's heat);
+- **fuel supply:** a minute of every tank's capacity plus its regen against the flow, at most 1 (stills, mounts, tank mods);
+- **fuel mix:** the best tank against each of health, shields and armor, against the first tank's own damage (Lard alone ×0.67, Lard + Thermite ×1.03);
+- **reach:** the range over 500 px.
+
+It holds the threat where log(toughness) = 0.65 × log(power) − 0.12 (toughness: the destination's growth, without your heat dial, times the difficulty curve). Fitted by least squares on those 21 kits and the 8 ladder kits, it misses by **0.4 threat levels rms, 1.2 at worst** (the S1 kit without its chassis); peak DPS alone missed by 1.7 rms and 5.4 at worst. A bare-pawed cat holds 5.6 on the Outskirts (the starter kit 5.8). `python3 tools/balance/crew_fit.py fit` refits it and prints the shipped model against every kit.
+
+**Odds and pace.** A trip's odds of going cleanly are 1 / (1 + e^(−1.1 × (held − chosen threat))), between 3% and 97%: 50% at the threat it holds, 85% about 1.6 levels under, 90% two under. A cat kills 12 mutants a minute on an even 15-minute trip; 0.75 + 0.125 per level of margin times that (0.5 to 1.5), and a longer trip keeps ×0.85 (1 h), ×0.65 (4 h) or ×0.5 (8 h) of the rate. A trip that goes wrong brings back 20–60% of its kills' loot and the cat rests a quarter of the trip (at least 10 minutes). The outcome and the kill count are rolled from the trip's own seed, so reloading doesn't change them.
+
+**The haul** is rolled per kill like a run's drops (the destination's roster, elites, meat, materials, ingredients, salvage crates, set pieces, keystones and Mutagen past 15, the gear taper), without the heat dial or mutators, plus the coat's knack. Against your own runs: you kill about 60 a minute early and 150–200 later, so one cat on 1-hour trips brings about a sixth of your own pace early and a fifteenth late (at the lower threat it holds with spare parts), and three cats overnight on 8-hour trips about four runs' worth. Hire costs (300, 2,000, 8,000) put the first cat about 30 minutes into a career, the third about 2 hours in (careers_v062). Careers weren't rerun with a crew: the bots don't hire.
 
 ## 0b. v0.6.4: the Rust Flats climb
 

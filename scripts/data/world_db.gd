@@ -186,6 +186,23 @@ const CATS := {
 	"radiant":  {"name": "Radiant cat", "reward": "mutagen", "weight": 4.0, "group": "rare", "art": "cat_radiant"},
 }
 
+## v0.7.0: a hired cat's coat is its knack on expeditions.
+## text: the full line (tooltips, the planner); short: the crew card.
+const CREW_PERKS := {
+	"long":     {"text": "Brings home 25% more meat", "short": "+25% meat", "meat": 0.25},
+	"short":    {"text": "+50% Scrap Metal", "short": "+50% Scrap Metal", "mat": "scrap", "mat_bonus": 0.5},
+	"glow":     {"text": "+50% Chemicals", "short": "+50% Chemicals", "mat": "chem", "mat_bonus": 0.5},
+	"mutant":   {"text": "+50% Mutant Bits", "short": "+50% Mutant Bits", "mat": "bits", "mat_bonus": 0.5},
+	"hairless": {"text": "Twice the sauce ingredients", "short": "2x ingredients", "ingredients": 1.0},
+	"calico":   {"text": "1 in 4 ingredients it finds is a rare one", "short": "Rare ingredients", "rare_share": 0.25},
+	"tuxedo":   {"text": "Finds set pieces twice as often", "short": "2x set pieces", "sets": 1.0},
+	"radiant":  {"text": "Mutagen from elites from threat 10 (not 15), twice as often", "short": "Mutagen from threat 10", "mutagen_from": 10, "mutagen": 1.0},
+}
+
+const CREW_NAMES := ["Whiskers", "Mittens", "Biscuit", "Cinder", "Soot", "Ember", "Gristle", "Marrow",
+	"Smudge", "Clawdia", "Pickles", "Rusty", "Chonk", "Sizzle", "Brisket", "Tater", "Ash", "Mr. Bones",
+	"Sarge", "Nugget", "Scorch", "Paws", "Tinder", "Jerky", "Mopsy", "Grill Sergeant", "Baron", "Flicker"]
+
 
 ## cost at a given current level: cash grows geometrically, materials linearly.
 static func cost_at(cost: Dictionary, level: int) -> Dictionary:

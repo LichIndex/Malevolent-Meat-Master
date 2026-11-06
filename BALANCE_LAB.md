@@ -227,6 +227,7 @@ python3 tools/balance/builds.py kits replay "tools/balance/work/careers_x_*_end.
 | `tools/balance/timeline.py` | v0.6: career milestones in play hours. |
 | `tools/balance/report_v06.py` | v0.6: the report's markdown tables from the CSVs. |
 | `tools/balance/bake_v06.py` | v0.6: writes a proposal into the game files. |
+| `tools/balance/crew_fit.py` | v0.7.0: the stage kits with one slot back to starter (`run`), and the fit of the cat crew's hold model on them (`fit`, via `dev/crew_metrics.tscn`). |
 | `tools/balance/proposals_v06/` | v0.6: every rules file, proposal and variant set this pass ran. |
 | `tools/balance/analyze.py` | Calibration, paired statistics, flags, regression. |
 | `tools/balance/tune.py` | score / try / sweep / apply. |

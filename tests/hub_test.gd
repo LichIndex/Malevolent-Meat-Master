@@ -69,13 +69,29 @@ func _run() -> void:
 	for d in WorldDB.DEST_ORDER:
 		hub.map_tab._select(d)
 		await _frames(1)
+	# v0.7.0: the crew tab, with two cats hired so it has buttons to press
+	hub.show_tab(3)
+	await _frames(1)
+	GameState.hire_cat()
+	GameState.hire_cat()
+	await _frames(2)
+	for e in GameState.crew:
+		hub.crew_tab.select(int(e["id"]))
+		await _frames(1)
+		for slot in ItemDB.SLOTS:
+			hub.crew_tab._pick({"slot": slot})
+			await _frames(1)
+		hub.crew_tab._pick({"tank": 0})
+		await _frames(1)
+		hub.crew_tab._pick({})
+		await _frames(1)
 	print("tour ok")
 	# monkey clicking
 	var done := 0
 	var tab_switches := 0
 	while done < clicks:
 		if rng.randf() < 0.08:
-			hub.show_tab(rng.randi_range(0, 2))
+			hub.show_tab(rng.randi_range(0, 3))
 			tab_switches += 1
 			await _frames(2)
 			continue
@@ -113,6 +129,20 @@ func _run() -> void:
 	# loadout sanity after chaos
 	var lo := g.compute_loadout()
 	print("loadout ok: flow=%.1f tanks=%d" % [lo["flow"], lo["tanks"].size()])
+	# v0.7.0: after the chaos no part is worn by two fighters
+	var worn := {}
+	var twice := 0
+	for slot in g.equipped:
+		worn[int(g.equipped[slot])] = true
+	for e in g.crew:
+		for slot in e["equipped"]:
+			var uid := int(e["equipped"][slot])
+			if worn.has(uid):
+				twice += 1
+			worn[uid] = true
+	print("crew ok: %d cats, %d trips, parts worn twice: %d" % [g.crew.size(), g.crew.reduce(func(a, e): return a + int(e["trips"]), 0), twice])
+	if twice > 0:
+		print("FAIL a part is worn by two fighters")
 	print("HUB TEST DONE")
 	if _settings_backup != null:
 		var f := FileAccess.open(Settings.PATH, FileAccess.WRITE)

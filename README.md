@@ -1,8 +1,19 @@
-# Malevolent Meat Master: v0.6.10 (the balance pass, bug fixes, any screen size, a quicker Rust Flats, a rebuilt flamethrower, a smoker that keeps going, locks and a loot filter, clearer part lists, fire that fills the cone, sets in any slot, heat to manage)
+# Malevolent Meat Master: v0.7.0 (the balance pass, bug fixes, any screen size, a quicker Rust Flats, a rebuilt flamethrower, a smoker that keeps going, locks and a loot filter, clearer part lists, fire that fills the cone, sets in any slot, heat to manage, the cat crew)
 
-The sixth build of the pig-with-a-flamethrower extraction game. It is v0.5 (live fire) with a full balance pass and an FPS counter. v0.6.1 is v0.6 with one map change, v0.6.2 is v0.6.1 after a bug pass, v0.6.3 is v0.6.2 with screen-size options, v0.6.4 is v0.6.3 with a quicker Rust Flats climb, v0.6.5 is v0.6.4 with the flamethrower's look rebuilt, v0.6.6 is v0.6.5 with a smoker that also smokes between runs, v0.6.7 is v0.6.6 with part locks, stash filters, mass scrapping and a loot filter, v0.6.8 is v0.6.7 with part lists that show whole names and colour parts by tier, v0.6.9 is v0.6.8 with live fire that fills wide cones, and v0.6.10 is v0.6.9 with sets that roll in any slot, heat you have to manage, a cat for every resource and a Tab fix. **BALANCE_REPORT.md** has every number behind it; **BALANCE_LAB.md** the method.
+The sixth build of the pig-with-a-flamethrower extraction game. It is v0.5 (live fire) with a full balance pass and an FPS counter. v0.6.1 is v0.6 with one map change, v0.6.2 is v0.6.1 after a bug pass, v0.6.3 is v0.6.2 with screen-size options, v0.6.4 is v0.6.3 with a quicker Rust Flats climb, v0.6.5 is v0.6.4 with the flamethrower's look rebuilt, v0.6.6 is v0.6.5 with a smoker that also smokes between runs, v0.6.7 is v0.6.6 with part locks, stash filters, mass scrapping and a loot filter, v0.6.8 is v0.6.7 with part lists that show whole names and colour parts by tier, v0.6.9 is v0.6.8 with live fire that fills wide cones, v0.6.10 is v0.6.9 with sets that roll in any slot, heat you have to manage, a cat for every resource and a Tab fix, and v0.7.0 is v0.6.10 with the cat crew. **BALANCE_REPORT.md** has every number behind it; **BALANCE_LAB.md** the method.
 
-## What's new in v0.6.10 (playtest notes: sets, heat, cats, Tab)
+## What's new in v0.7.0 (the cat crew)
+
+Cats you hire off the counter fight for you while you do something else, even with the game closed.
+
+- **Hire up to three cats.** The cat counter has a **HIRE** button under HIGH FIVE: it takes the cat on the counter onto your crew for 300 Energy Sprinkles (the second costs 2,000, the third 8,000). Each gets a name, and its coat is its knack on expeditions: long-haired +25% meat; short-haired, glowing and mutant +50% Scrap Metal, Chemicals or Mutant Bits; hairless twice the ingredients; calico rare ingredients (1 in 4); tuxedo set pieces twice as often; radiant Mutagen from elites from threat 10 (not 15), twice as often. **LET GO** frees a spot (twice to confirm); its parts stay in your stash.
+- **Give them loadouts.** The new **CREW** tab shows the three spots, the selected cat's kit and the expedition planner. Click a slot to pick its part from the parts nobody wears, best first; each one's tooltip says what it does to the threat the cat can hold. Tanks take any fuel you've built (fuel comes from your stills, so everyone can load the same one) and a tank mod. **BEST FREE PARTS** fills every slot where a free part beats what the cat has; **TAKE ALL OFF** empties it. A slot with nothing in it fights bare-pawed, about like a starter part.
+- **One fighter per part.** A part (or tank mod) is worn by you or by one cat, never two. Parts a cat wears are marked with a cat in every part list (and **ON THE CREW** in the stash's show filter), and can't be scrapped. Equipping one yourself takes it off a cat that's home. A cat out on an expedition keeps its parts until it's back: nobody can equip, refine or scrap them, and a saved loadout skips them.
+- **Timed expeditions.** Pick a destination you've opened, a threat (no deeper than you've been yourself; **SAFE** picks the highest with 85% odds) and **15 minutes, 1, 4 or 8 hours**, then **SEND**. The planner shows the threat the kit holds there, the odds of a clean trip and about how much it'll bring back. Trips run in real time, offline too. When one ends the haul is banked (raw meat to the kitchen, materials, ingredients, Mutagen, and salvage through your loot filter), the Smokehouse toasts it and the CREW tab shows the report. A trip that goes wrong brings back 20–60% of the haul and the cat rests for a quarter of the trip (10 minutes at least); its parts always come home. **RECALL** brings a cat home early with what it has so far. A crew trip doesn't touch your own stats, best threat or smoker.
+- **How far a kit holds** comes from the balance lab, not a guess: the kit's power is its peak DPS times how long it can fire before overheating (the shroud), its fuel supply against its flow (stills, mounts, tank mods), its fuel mix (a second fuel for armor and shields) and its reach (the nozzle's range), fitted on 29 lab kits to within 0.4 threat levels (BALANCE_REPORT.md, section 0c). The odds are even at that threat and about 90% two levels under; an easier fight also goes faster. A cat kills about 12 mutants a minute on an even 15-minute trip, less a minute on longer ones (×0.85 an hour, ×0.65 for 4 hours, ×0.5 for 8): a 1-hour trip is roughly one of your own runs' haul early on, a fraction of it later.
+- v0.7.0 has its own save folder and imports a v0.6.10 save from the main menu (shown while it has no progress). With no v0.6.10 save it offers v0.6.9, then older ones.
+
+## What came in v0.6.10 (playtest notes: sets, heat, cats, Tab)
 
 - **Sets roll in any slot.** Every set now has a piece for all seven gun slots (45 new pieces, 105 in all), and set pieces drop, and can be crafted, in any of them. The 2, 3 and 4-piece bonuses are unchanged: wear any two, three or four pieces of a set, in whichever slots suit your build, and keep your best lane parts in the rest. A reputation reward that gave a set's blueprints gives the new pieces' too (also for older saves). Tank mods aren't set pieces.
 - **Heat you have to manage.** Heat now builds on a curve of the gun's flow and harder, so every gun has to ease off the trigger: a typical kit overheats after **about 5–8 s of solid fire at any tier** (v0.6.9: 52 s for the starter gun, 12–17 s in the early game), hot fuels (Hooch, Thermite, Fryer Oil) after about 3 s, an Insulated shroud after about 10–13 s, and the starter gun after about 13 s. Cooling from full still takes about 3 s (9 s with Insulated). Overheating works as before: at 80% the gun hisses and loses 30% flow, at 100% it burns your armor and then you. The numbers are `Balance.HEAT_GAIN`, `HEAT_FLOW_REF` and `HEAT_FLOW_EXP`; `HEAT_GAIN = 1, HEAT_FLOW_EXP = 0` is the old heat.
@@ -276,7 +287,7 @@ On Windows the save is in `%APPDATA%\MalevolentMeatMaster_v0610\` (settings, inc
 - **Tank mounts:** load one fuel per mount, and fit a tank mod to each.
 - **Armor.**
 - **Loadouts:** save the gun as a named loadout, put one back on, edit, reorder, clone, delete, copy or import build codes.
-- **Stash,** with filters (show all, unequipped, equipped, locked or what fails the loot filter; slot; tier; lane), scrap (for materials, Mutagen, lane blueprints and Library entries) or break-down (for Blueprint Shards) actions, **SCRAP SHOWN** for everything the filters show, and **SCRAP JUNK**. **[SAVED]** marks parts in a saved loadout and **[LOCK]** parts you locked; neither can be scrapped.
+- **Stash,** with filters (show all, unequipped (worn by nobody), equipped, locked, what fails the loot filter or what's on the crew; slot; tier; lane), scrap (for materials, Mutagen, lane blueprints and Library entries) or break-down (for Blueprint Shards) actions, **SCRAP SHOWN** for everything the filters show, and **SCRAP JUNK**. **[SAVED]** marks parts in a saved loadout and **[LOCK]** parts you locked; neither can be scrapped.
 - **Loot filter:** the tiers and lanes of salvage to keep; the rest is scrapped on the way home (v0.6.7).
 - **Stat panel,** including active set bonuses and behaviors. The full **Flamethrower status sheet** is one click away (FLAMETHROWER button or Tab).
 
@@ -307,10 +318,9 @@ Each destination also shows its **featured slot** for today (pick another for 60
 - reputation and its rewards;
 - rare-ingredient purchases.
 
-**Cat counter** (always on the right). Stray cats line up over time and you high-five the one on the counter:
-- long-haired cats give Energy Sprinkles;
-- short-haired cats give materials;
-- hairless and mutant cats give ingredients.
+**Crew** (v0.7.0). Up to three hired cats: their cards (home, out with a countdown, or resting), the selected cat's last trip report, its kit (seven slots and its tanks, BEST FREE PARTS, TAKE ALL OFF), and on the right the part picker for the slot you clicked or the expedition planner (destination, threat, length, the threat the kit holds, the odds, the expected haul, SEND; RECALL while it's out; what the kit is worth: damage, fire time, fuel supply, fuel mix, reach; LET GO).
+
+**Cat counter** (always on the right). Stray cats line up over time and you high-five the one on the counter for what it brings (a cat for each resource: Energy Sprinkles, each material, ingredients, rare ingredients, Blueprint Shards, Mutagen; the rarer ones less often), or **HIRE** it for the crew.
 
 Upgrades: a bigger line (queue size), the catnip plant (faster arrivals) and lures (one active at a time triples one coat group).
 
@@ -375,6 +385,7 @@ All numbers live in `scripts/data/balance.gd` unless noted.
 * **Fuel or heat too tight:** change the `STILL_REGEN_*` and `STILL_TANK_*` values, `HEAT_PER_UNIT_SCALE`, the shroud `heat_cap`/`cool` values in `item_db.gd`, and `EXTRA_TANK_*`.
 * **Loot rates:** change `MAT_DROP_CHANCE`, `INGREDIENT_DROP_CHANCE`, `SALVAGE_*`, `SCRAP_MAT_REFUND`/`SCRAP_METAL_*`, `SET_CRATE_CHANCE`, `ELITE_*` and `HEAT_DIAL_*`.
 * **Kitchen pace:** change `BREW_TIME`, `BATCH_PORTIONS`, `COOK_TIME`, `SMOKER_IDLE_RATE` (the smoker's speed between runs, as a share of the in-run speed; 0 turns it off) and `SMOKER_BASE`.
+* **The cat crew (v0.7.0):** `CREW_MAX`, `CREW_HIRE_COSTS`, `CREW_TRIP_MINUTES` with `CREW_TRIP_PACE` (how much of the kill rate a longer trip keeps), `CREW_KILLS_PER_MIN`, `CREW_PACE_*` (faster when it's easy), `CREW_ODDS_*`, `CREW_FAIL_HAUL_*` and `CREW_REST_*`. The hold model is `CREW_HOLD_SLOPE`/`CREW_HOLD_ICPT` and the `CREW_EXP_*` exponents; refit them with `tools/balance/crew_fit.py` after a balance change. The coats' knacks are `WorldDB.CREW_PERKS`, the names `WorldDB.CREW_NAMES`.
 * **Costs:** device costs are in `WorldDB.UPGRADES` (`"cash"` is Energy Sprinkles as `[base, growth per level]`; materials are per level), still costs are in `fuel_db.gd`, and part costs are in `item_db.gd`.
 
 ## Project layout
@@ -412,7 +423,7 @@ shaders/fire/                  the live fire passes: flow (advect, divergence, p
                                dye, tint, mask and render, plus the shared include
   ui/                          main_menu, game_menu, flamethrower_status, settings_panel, hub,
                                loadout_tab, production_tab (+ workbench_panel, kitchen_panel),
-                               map_tab, cat_panel, panel_kit, theme
+                               map_tab, crew_tab (v0.7.0), cat_panel, item_row, panel_kit, theme
 scenes/                        main_menu.tscn -> hub.tscn -> run.tscn
 scenes/ui/                     game_menu.tscn, flamethrower_status.tscn, settings_panel.tscn
                                (editable in the 2D editor; the scripts only fill them in)
@@ -424,6 +435,7 @@ dev/rig_preview.tscn           press F6 to check the assembled pig in six builds
 dev/fire_cone_probe.tscn       how well the live fire fills a nozzle's cone (needs a display; -- check fails a bad fit)
 dev/balance_lab.tscn           headless batch runner: seeded, visuals-off runs played by LabBot (dev/lab_bot.gd)
 dev/progression_lab.tscn       long-play bot: plays a whole career from a fresh save
+dev/crew_metrics.tscn          a kit's crew power and the threat it holds, for tools/balance/crew_fit.py
 dev/build_ui_scenes.tscn       `-- theme` refreshes assets/ui/ui_theme.tres after UI art swaps
 tools/art_pipeline/            fit_art.py fits new art to the manifest (Godot ignores tools/)
 tools/balance/                 the balance lab's Python side: experiments, careers, economy, analysis, tune.py
@@ -438,6 +450,15 @@ tools/placeholder_art/         the old placeholder art generators
 
 The test scenes write to their own save files and never touch your real save.
 
+* `v070_test.tscn` (101 checks) covers v0.7.0's cat crew:
+  - its own save folder (importing a v0.6.10 save first); hiring the front cat for 300, 2,000 and 8,000, names and ids, a full crew of three, no hire without the Sprinkles or a cat; every coat has a knack;
+  - one fighter per part: a cat's parts can't be scrapped or mass-scrapped and aren't free for anyone else, a cat can't take yours, a part moves between cats at home, equipping one takes it off a cat at home; once the cat is out its parts and tank mod can't be equipped, refined, moved or stripped, a saved loadout skips them, it can't be let go; TAKE ALL OFF and LET GO leave the parts in the stash;
+  - a cat's kit: working it out leaves yours alone, bare paws hold about what the starter does, a shroud, a long nozzle, a bigger chassis and a second fuel each raise the factor they should and the threat held, and a full T3 kit holds far more;
+  - the fitted model gives the lab's holds, more power holds more, the heat dial doesn't count, the odds and pace curves, longer trips bringing more but less a minute, SAFE; BEST FREE PARTS (never yours or another cat's, tank mods too);
+  - expeditions: open destinations, set lengths, no deeper than your best; end, odds and kills set on leaving; a trip finishing offline banks its haul without touching your stats or smoker, toasts once and is read once; the same trip always ends the same way; a trip gone wrong (20–60%, an hour's rest for a 4-hour trip), resting, RECALL with a quarter of the haul;
+  - the knacks over 6,000 kills each (meat, each material, ingredients, rare ingredients, set pieces, Mutagen below 15); the loot filter on crew salvage; the crew saved and loaded with kits and trips, and a broken save cleaned up;
+  - the CREW tab: open spots, the counter's HIRE button with price and knack, the kit list, the picker's free parts and their tooltips, putting a part on, the planner, the length chips, SEND, the countdown and RECALL, the stash's cat marker, the tab title counting new reports, LET GO twice.
+* `hub_test.tscn` now also tours the CREW tab (two cats hired, every slot picker), monkey-clicks it, and fails if any part ends up worn by two fighters.
 * `v0610_test.tscn` (26 checks) covers v0.6.10: its own save folder (importing a v0.6.9 save first); Tab opening and closing the flamethrower sheet even with a button focused (and C not opening it while typing a name); heat (the curve, every tier's two-tank Heatsink kit overheating in 4–9 s, the starter in under 20 s, Insulated longer and hot fuels faster, cooling in a few seconds, and the lab's switch back to the old heat); a cat for each of the eight resources, the rare ones less common, each bringing its own resource, with art, and older saves' cats still valid; every set having a piece for all seven slots (105 in all) with its 2/3/4 bonuses, set pieces dropping in every slot, a set completed in its new slots, and claimed reputation rewards giving the new blueprints.
 * `v069_test.tscn` (15 checks) covers v0.6.9's tongue fan without a display: its own save folder (importing a v0.6.8 save first), how many tongues each cone fires (none under 30°, 2 to 5 above), that they sit evenly inside the cone with gaps, that a fuel's spread changes their width not their number, and that the sim and shaders are wired up (Backdraft Ring keeps its ring).
 * `dev/fire_cone_probe.tscn` measures how well the live fire fills a cone (it needs a display and `--fixed-fps 60`): `-- nozzle=nozzle_fan_t4 fuel=fuel_lard [q=1] [shot=/abs/f.png] [tongues=0]` prints how much of the cone the solid and faint flame cover, how much spills out, how far it reaches and its width along the range. With `check` it fails unless a wide cone's solid flame covers a third of it or more, spills under 15% and reaches 85–115% of the range.
