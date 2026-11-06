@@ -39,6 +39,18 @@ uniform vec4 bursts[4];         // x, y, radius (cells), strength 0..1
 uniform int n_bursts = 0;
 uniform vec4 burst_slot = vec4(0.0);
 
+// LIVE ULTRA (v0.7.5): combustion. The nozzle sprays fuel vapour (fire_fuel pass) that burns
+// wherever the air is hot enough; the dye pass turns what burns into heat and soot. Both passes
+// use burn_of() so they agree on how much burnt.
+uniform float combust = 0.0;
+uniform float burn_rate = 6.0;    // share of the vapour that burns a second at full heat
+uniform float ignite_lo = 0.1;    // heat where vapour starts to catch...
+uniform float ignite_hi = 0.4;    // ...and where it burns flat out
+
+float burn_of(float F, float T) {
+	return combust > 0.5 ? burn_rate * F * smoothstep(ignite_lo, ignite_hi, T) : 0.0;
+}
+
 ivec2 clampc(ivec2 c) {
 	return clamp(c, ivec2(0), ivec2(grid) - 1);
 }

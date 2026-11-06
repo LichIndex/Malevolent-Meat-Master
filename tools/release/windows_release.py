@@ -57,7 +57,8 @@ CONTROLS
   Fullscreen: F11 or Alt+Enter     Window size and FIRE EFFECTS: Settings
 
 IF IT RUNS SLOWLY
-  Settings > FIRE EFFECTS > LIVE LOW (or CLASSIC). The game also steps down by itself
+  Settings > FIRE EFFECTS > LIVE HIGH, LIVE LOW or CLASSIC (it starts on LIVE ULTRA).
+  The game also steps down by itself
   if the fire can't keep up. This is a debug build, so it can record every error in its
   log; that costs about 10% more processor time, which can slow a weaker computer a little.
 

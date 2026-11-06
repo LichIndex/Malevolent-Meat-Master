@@ -23,7 +23,7 @@ var log_career: Button               # v0.7.2: DUMP CAREER LOG
 var log_warn: Label
 var _size_choices: Array = []
 
-const FIRE_CHOICES := ["CLASSIC", "LIVE LOW", "LIVE HIGH"]
+const FIRE_CHOICES := ["CLASSIC", "LIVE LOW", "LIVE HIGH", "LIVE ULTRA"]
 
 
 func _ready() -> void:
@@ -99,7 +99,7 @@ func _add_fire_row() -> void:
 	fire_option = OptionButton.new()
 	for i in FIRE_CHOICES.size():
 		fire_option.add_item(FIRE_CHOICES[i], i)
-	fire_option.tooltip_text = "LIVE HIGH: the full fire simulation. LIVE LOW: chunkier fire, lighter on the graphics chip. CLASSIC: the old particle flame. Takes effect on the next run."
+	fire_option.tooltip_text = "LIVE ULTRA: the fire simulation with burning fuel, fire light on the scene, heat haze, scorch marks and embers. LIVE HIGH: the fire simulation. LIVE LOW: chunkier fire, lighter on the graphics chip. CLASSIC: the old particle flame. Takes effect on the next run."
 	fire_option.item_selected.connect(func(i: int): Settings.set_value("fire_quality", i))
 	row.add_child(fire_option)
 	var box := numbers_check.get_parent()

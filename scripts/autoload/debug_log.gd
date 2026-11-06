@@ -284,9 +284,9 @@ func _header() -> void:
 
 
 func _settings_text() -> String:
-	var fq: Array = ["CLASSIC", "LIVE LOW", "LIVE HIGH"]
+	var fq: Array = ["CLASSIC", "LIVE LOW", "LIVE HIGH", "LIVE ULTRA"]
 	return "volume %d%%, %s, window %dx%d, fire %s, shake %s, numbers %s, fps %s" % [int(Settings.volume * 100), "fullscreen" if Settings.fullscreen else "windowed",
-		Settings.window_w, Settings.window_h, fq[clampi(Settings.fire_quality, 0, 2)], "on" if Settings.screen_shake else "off",
+		Settings.window_w, Settings.window_h, fq[clampi(Settings.fire_quality, 0, 3)], "on" if Settings.screen_shake else "off",
 		"on" if Settings.damage_numbers else "off", "on" if Settings.show_fps else "off"]
 
 

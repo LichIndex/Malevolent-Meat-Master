@@ -383,6 +383,7 @@ static func _runs() -> String:
 	L.append("")
 	L.append("### Getting out, and dying")
 	L.append("- **E** calls the food truck. It arrives in %d s; the fight (and the threat) goes on until it does. Survive and everything comes home." % int(Balance.EXTRACTION_TIME))
+	L.append("- The result screen sums the run up (salvage as a count by tier). **Enter**, **Space** or **E** goes back to the Smokehouse.")
 	L.append("- **If you die** (or abandon the run): the raw meat, fried cuts, salvage and any blueprint are lost, and you lose %s + %s per threat level (up to %s) of the run's materials, ingredients and Mutagen. The smoker's load comes out overcooked (worth %s)." % [
 		_p(Balance.MAT_DEATH_LOSS_BASE, false), _p(Balance.MAT_DEATH_LOSS_PER_THREAT, false), _p(Balance.MAT_DEATH_LOSS_MAX, false), _x(Balance.OVERCOOKED_MULT)])
 	L.append("")
@@ -702,6 +703,11 @@ static func _meat() -> String:
 	L.append("- **Raw meat spoils:** it loses %s of its value an hour, down to %s. Each Freezer level halves that. Sauce it to stop the clock." % [_p(Balance.RAW_DECAY_PER_HOUR, false), _p(Balance.RAW_FLOOR, false)])
 	L.append("- The **Shoggoth Hatch** takes every raw cut at %s of its value: a dump for leftovers, not a business." % _x(Balance.SHOGGOTH_MULT))
 	L.append("")
+	L.append("### The chef cat")
+	L.append("- **Production > Kitchen > CHEF** hires a chef cat to run the kitchen. No fee up front: it takes **%s of every meat sale** for as long as it works there, and you can let it go any time." % _p(Balance.CHEF_CUT, false))
+	L.append("- Whenever a pot is free and there's more raw meat than sauce on the way, it brews the best sauce it can from the recipes and ingredients you have, with the taste dials set as close as your dial upgrades reach, for the faction your smoker target names (or where the truck is parked). It sauces raw meat as sauces finish, the best-fitting sauce and the most valuable cuts first.")
+	L.append("- It works on real time like the rest of the kitchen: while you fight and while the game is closed. You can still brew by hand.")
+	L.append("")
 	L.append("### Sauce")
 	L.append("- **Brew** (Production > Kitchen): pick a recipe, fill its ingredient slots (one of each slotted ingredient per batch) and set the taste dials. A batch makes **%d portions** and takes %d minutes (faster with Kitchen levels, which also add pots). One portion sauces one cut." % [Balance.BATCH_PORTIONS, int(Balance.BREW_TIME / 60.0)])
 	L.append("- A sauce's taste = the recipe's base + its ingredients, then the dials (the Spice Rack, Sugar Press and Stock Pot let you nudge each taste by 1 more per level). Each taste caps at %d (Flavor Overdrive raises the cap for extreme fads)." % Balance.TASTE_CAP)
@@ -820,6 +826,7 @@ static func _cats() -> String:
 	L.append("- The planner shows the threat the cat's kit should hold, the **odds** of a clean trip (%s to %s) and the expected haul. A trip that goes wrong brings home %s to %s of the haul, and the cat rests for a while (%s of the trip, at least %d minutes)." % [
 		_p(Balance.CREW_ODDS_MIN, false), _p(Balance.CREW_ODDS_MAX, false), _p(Balance.CREW_FAIL_HAUL_MIN, false), _p(Balance.CREW_FAIL_HAUL_MAX, false), _p(Balance.CREW_REST_FRAC, false), int(Balance.CREW_REST_MIN / 60.0)])
 	L.append("- **RECALL** brings a cat home early with a quarter of the haul. While it's out, its parts stay with it.")
+	L.append("- The **chef cat** is a separate hire, in Production > Kitchen > CHEF (see Meat, sauce and selling).")
 	return "\n".join(L)
 
 
@@ -854,7 +861,13 @@ static func _help() -> String:
 	var L := PackedStringArray()
 	L.append("### Saves")
 	L.append("- Every version keeps its own save, so updating never breaks your game. The main menu offers to **import** the newest older save while the new one has no progress.")
-	L.append("- The game saves after every change. Settings has the window size, fullscreen, fire effects (LIVE HIGH, LIVE LOW or CLASSIC: lower them if it runs slowly) and an FPS counter.")
+	L.append("- The game saves after every change. Settings has the window size, fullscreen, fire effects and an FPS counter.")
+	L.append("")
+	L.append("### Fire effects")
+	L.append("Every setting fires the same flamethrower: damage comes from the cone and the burn rules, never from how the fire is drawn.")
+	L.append("- **LIVE ULTRA** (the default): the fire simulation plus burning fuel (the jet sprays fuel that catches as it flies, so it rolls and billows), fire light on the ground, the pig and the mutants, heat haze, embers and sparks, scorch marks and glowing coals where things burned, and puddles that keep burning with flames on them.")
+	L.append("- **LIVE HIGH**: the fire simulation (the flame splashes off mutants, bends as you sweep, rains burning fuel). **LIVE LOW**: the same, chunkier and lighter on the graphics chip. **CLASSIC**: the old particle flame.")
+	L.append("- If the game can't keep up it steps down by itself (ULTRA to HIGH, HIGH to LOW), says so, and remembers it.")
 	L.append("")
 	L.append("### Logs (for bug reports)")
 	L.append("- With **Settings > DEBUG LOG** on (the default), each session writes a text file to a **logs** folder next to the game: your kit, every run in detail, hub actions, the crew and any errors. **OPEN LOG FOLDER** opens it.")

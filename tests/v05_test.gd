@@ -53,7 +53,7 @@ func _ready() -> void:
 	check(FireSim.recipe("no_such_fuel")["palette"].size() >= 3, "unknown fuel still gets a default fire")
 	# the setting
 	var before := Settings.fire_quality
-	check(before >= 0 and before <= 2, "fire quality setting in range (%d)" % before)
+	check(before >= 0 and before <= 3, "fire quality setting in range (%d)" % before)          # 3 = LIVE ULTRA since v0.7.5
 	Settings.set_value("fire_quality", 1)
 	var cf := ConfigFile.new()
 	cf.load(Settings.PATH)
@@ -76,7 +76,7 @@ func _ready() -> void:
 	if FileAccess.file_exists(p06):
 		DirAccess.rename_absolute(p06, hidden06)
 	# v0.6.2 looks for a v0.6.1 save before both
-	var hidden_newer := SaveHider.hide(["v0.6.1", "v0.6.2", "v0.6.3", "v0.6.4", "v0.6.5", "v0.6.6", "v0.6.7", "v0.6.8", "v0.6.9", "v0.6.10", "v0.7.0", "v0.7.1", "v0.7.2", "v0.7.3"])
+	var hidden_newer := SaveHider.hide(["v0.6.1", "v0.6.2", "v0.6.3", "v0.6.4", "v0.6.5", "v0.6.6", "v0.6.7", "v0.6.8", "v0.6.9", "v0.6.10", "v0.7.0", "v0.7.1", "v0.7.2", "v0.7.3", "v0.7.4"])
 	DirAccess.make_dir_recursive_absolute(p04.get_base_dir())
 	G.new_game()
 	G.cash = 123456

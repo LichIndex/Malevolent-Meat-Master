@@ -5,7 +5,8 @@ extends Node
 ##   godot --path . res://tests/fire_demo.tscn -- check
 ##   godot --path . res://tests/fire_demo.tscn --write-movie out.avi --fixed-fps 60 --quit-after 900 -- fuels=fuel_lard,fuel_napalm threat=8
 ## Args: fuels=a,b,c  key=<keystone base, e.g. key_gatling_drum>  nozzle=<base>  threat=N  swap=seconds
-##       quality=0|1|2  aim=sweep|still|up  check  shot=<png> at=<seconds>
+##       quality=0|1|2|3  aim=sweep|still|up  check  shot=<png> at=<seconds>
+##       pulse=on,off (seconds: fire in bursts, so fire can linger)  shots=<dir> every=<seconds>  seed=N
 
 var fuels: Array = ["fuel_lard", "fuel_napalm"]
 var keystone := ""
@@ -18,6 +19,10 @@ var check := false
 var shot := ""
 var shot_at := 4.0
 var caption := ""
+var pulse := Vector2.ZERO            # v0.7.5: fire for x s, stop for y s
+var shots_dir := ""
+var shots_every := 0.0
+var _next_shot := 0.0
 var run: RunController
 var _t := 0.0
 var _swap_t := 0.0
@@ -39,6 +44,20 @@ func _ready() -> void:
 			"shot": shot = kv[1]
 			"at": shot_at = float(kv[1])
 			"caption": caption = kv[1].replace("_", " ")
+			"pulse":
+				var pv: PackedStringArray = kv[1].split(",")
+				pulse = Vector2(float(pv[0]), float(pv[1]))
+			"shots": shots_dir = kv[1]
+			"every": shots_every = float(kv[1])
+			"seed":
+				RunController.sim_seed = int(kv[1])
+				RunController.demo_seed = int(kv[1])
+			# v0.7.5 LIVE ULTRA tuning
+			"gain": FireSim.HEAT_GAIN = float(kv[1])
+			"pilot": FireSim.PILOT = float(kv[1])
+			"burn": FireSim.BURN_RATE = float(kv[1])
+			"vfade": FireSim.VAPOUR_FADE = float(kv[1])
+			"light": FireSim.LIGHT_STRENGTH = float(kv[1])
 	Settings.fire_quality = quality
 	FireSim.auto_quality = false
 	GameState.save_path = "user://fire_demo_save.json"
@@ -103,6 +122,11 @@ func _process(delta: float) -> void:
 	for i in ft.tanks.size():
 		ft.fuel[i] = float(ft.tanks[i]["capacity"])
 	ft.bot_trigger = 1
+	if pulse.x > 0.0 and fmod(_t, pulse.x + pulse.y) > pulse.x:
+		ft.bot_trigger = 0
+	if shots_dir != "" and shots_every > 0.0 and _t >= _next_shot:
+		_next_shot += shots_every
+		get_viewport().get_texture().get_image().save_png(shots_dir.path_join("demo_%05.1f.png" % _t))
 	match aim_mode:
 		"sweep":
 			var seg := fmod(_t, 5.0)
@@ -180,7 +204,7 @@ func _run_checks() -> void:
 					hot = maxf(hot, dye.get_pixelv(c).r)
 		_ok(hot > 0.8, "Backdraft Ring: heat all round the pig (%.2f)" % hot)
 	else:
-		_ok(hot > 0.8, "heat at the nozzle (%.2f)" % hot)
+		_ok(hot > (0.55 if quality >= 3 else 0.8), "heat at the nozzle (%.2f)" % hot)
 	if run.player.thrower.cone_deg >= 359.0:
 		var reach := 0.0
 		var rc2 := run.player.position + Vector2(0, -50)
@@ -229,4 +253,28 @@ func _run_checks() -> void:
 	var c0 := Vector2i((mz + dir * 20.0) / cell)
 	var tw := tint.get_pixelv(c0)
 	_ok(absf(tw.r + tw.g + tw.b + tw.a - 1.0) < 0.05, "fuel mix at the nozzle adds up to 1 (%s)" % tw)
+	if quality >= 3:
+		_ultra_checks(fs, mz, dir, cell)
+
+
+## v0.7.5 LIVE ULTRA: every layer is there and has something in it.
+func _ultra_checks(fs: FireSim, mz: Vector2, dir: Vector2, cell: float) -> void:
+	_ok(fs.ultra and fs._fuel_vp and fs._light_vp and fs._glow_vp and fs._scorch_vp and fs.embers and fs._haze, "LIVE ULTRA: every layer is built")
+	var fuel := fs._fuel_vp.get_texture().get_image()
+	var fmax := 0.0
+	for k in range(1, 40):
+		var c := Vector2i((mz + dir * k * 6.0) / cell)
+		if c.x >= 0 and c.y >= 0 and c.x < fs.grid.x and c.y < fs.grid.y:
+			fmax = maxf(fmax, fuel.get_pixelv(c).r)
+	_ok(fmax > 0.3, "LIVE ULTRA: fuel vapour along the jet (%.2f)" % fmax)
+	var glow := fs._glow_vp.get_texture().get_image()
+	var gmax := 0.0
+	for y in glow.get_height():
+		for x in glow.get_width():
+			gmax = maxf(gmax, glow.get_pixel(x, y).a)
+	_ok(gmax > 0.2, "LIVE ULTRA: the fire throws light (%.2f)" % gmax)
+	_ok(fs.embers.count > 5, "LIVE ULTRA: embers in the air (%d)" % fs.embers.count)
+	_ok(fs._scorch_view.get_parent() == run and fs._scorch_view.get_index() < run.decals.get_index() and fs._scorch_view.get_index() > run.background.get_index(),
+		"LIVE ULTRA: the scorch sits on the ground (over the backdrop, under the mutants)")
+	_ok(fs._light_add.visible and fs._light_mul.visible and fs._haze.visible, "LIVE ULTRA: light, dim and haze showing while it burns")
 	print("fire_demo checks done: %d failed" % _fails)

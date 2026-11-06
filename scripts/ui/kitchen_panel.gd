@@ -3,9 +3,10 @@ extends RefCounted
 ## Sauce Kitchen detail panel inside the Production tab.
 ## BREW: recipe + ingredient slots + taste dials, with a live price preview
 ## per faction. SAUCES: put ready sauce on raw meat. MEAT: raw / sauced /
-## smoker / cooked stock and the shoggoth. UPGRADES: kitchen devices.
+## smoker / cooked stock and the shoggoth. CHEF (v0.7.5): hire a chef cat that brews and
+## sauces for you for a cut of meat sales. UPGRADES: kitchen devices.
 
-const SUBS := ["BREW", "SAUCES", "MEAT", "UPGRADES"]
+const SUBS := ["BREW", "SAUCES", "MEAT", "CHEF", "UPGRADES"]
 const TASTE_COLORS := [Color("ff6a3a"), Color("ffd060"), Color("c8a070")]
 
 var sub := "BREW"
@@ -13,6 +14,7 @@ var recipe := "basic_rub"
 var ings := ["", "", ""]
 var dials := [0, 0, 0]
 var host: ProductionTab
+var _chef_confirm := false
 
 
 func build(kit: PanelKit) -> void:
@@ -25,6 +27,8 @@ func build(kit: PanelKit) -> void:
 			_sauces(kit)
 		"MEAT":
 			_meat(kit)
+		"CHEF":
+			_chef(kit)
 		"UPGRADES":
 			_upgrades(kit)
 
@@ -65,6 +69,8 @@ func _brew(kit: PanelKit) -> void:
 		host.add_ticker(upd)
 	if not GameState.pots.is_empty():
 		kit.sep()
+	if not GameState.chef.is_empty():
+		kit.note("CHEF %s KEEPS THE POTS GOING (CHEF TAB). YOU CAN STILL BREW BY HAND." % String(GameState.chef["name"]).to_upper(), UITheme.GOOD)
 	kit.note("RECIPE", UITheme.ACCENT)
 	for rid in WorldDB.RECIPES:
 		var rd: Dictionary = WorldDB.RECIPES[rid]
@@ -182,6 +188,54 @@ func _do_brew() -> void:
 	if GameState.brew(recipe, _slot_ings(), dials):
 		Sfx.play("craft", -4.0)
 		GameState.notify.emit("Brewing %s: ready in %s" % [WorldDB.RECIPES[recipe]["name"], UITheme.time_text(GameState.brew_time())], UITheme.ACCENT)
+
+
+# ----------------------------------------------------------------------- v0.7.5: the chef cat
+func _chef(kit: PanelKit) -> void:
+	var G := GameState
+	var cut := int(round(Balance.CHEF_CUT * 100.0))
+	if G.chef.is_empty():
+		kit.header("Chef cat", UITheme.ACCENT, "icon_cat", "runs the kitchen for %d%% of meat sales" % cut)
+		kit.note("A CHEF CAT RUNS THE KITCHEN FOR YOU. WHENEVER A POT IS FREE AND THERE'S MORE RAW MEAT THAN SAUCE ON THE WAY, IT BREWS THE BEST SAUCE IT CAN FROM YOUR RECIPES AND INGREDIENTS FOR WHOEVER BUYS YOUR MEAT. IT SAUCES RAW MEAT AS SAUCES FINISH, BEFORE IT SPOILS. IT WORKS WHILE YOU FIGHT AND WHILE THE GAME IS CLOSED.", UITheme.TEXT)
+		kit.note("NO FEE UP FRONT. ITS CUT: %d%% OF EVERY MEAT SALE, FOR AS LONG AS IT WORKS HERE." % cut, UITheme.CASH)
+		var b := kit.action("HIRE A CHEF CAT", {}, _hire_chef, true, "icon_cat")
+		b.name = "HireChef"
+		return
+	var c: Dictionary = G.chef
+	var art: String = WorldDB.CATS.get(c["coat"], {}).get("art", "icon_cat")
+	kit.header("Chef " + String(c["name"]), UITheme.GOOD, art, "%s · takes %d%% of meat sales" % [G.chef_status().to_lower(), cut])
+	var fac := G.target_faction()
+	kit.stat("Cooks for", "the neutral market" if fac == "" else String(WorldDB.FACTIONS[fac]["name"]), UITheme.ACCENT)
+	kit.stat("Sauces brewed", str(int(c.get("brews", 0))))
+	kit.stat("Cuts sauced", str(int(c.get("sauced", 0))))
+	kit.stat("Its cut so far", UITheme.money(float(c.get("paid", 0))), UITheme.CASH)
+	kit.stat("Raw meat / sauce on the way", "%d / %d portions" % [G.raw_count(), G.sauce_coming()])
+	var b := G.chef_best_brew(fac)
+	if not b.is_empty():
+		var names := []
+		for ing in b["ings"]:
+			if ing != "":
+				names.append(String(WorldDB.INGREDIENTS[ing]["name"]))
+		kit.note("ITS NEXT BREW: %s%s, TASTE %s, x%.2f FOR %s" % [String(WorldDB.RECIPES[b["recipe"]]["name"]).to_upper(),
+			(" WITH " + ", ".join(PackedStringArray(names)).to_upper()) if not names.is_empty() else "", Market.taste_text(b["taste"]), float(b["fit"]),
+			"THE NEUTRAL MARKET" if fac == "" else String(WorldDB.FACTIONS[fac]["name"]).to_upper()], UITheme.TEXT)
+	kit.note("IT COOKS FOR THE FACTION THE MEAT TAB'S SMOKER TARGET NAMES (OR WHERE THE TRUCK IS PARKED). BUY MORE RECIPES, INGREDIENTS AND TASTE DIALS AND ITS SAUCES GET BETTER.")
+	var lg := kit.action("REALLY LET %s GO?" % String(c["name"]).to_upper() if _chef_confirm else "LET THE CHEF GO", {}, _let_go, true)
+	lg.name = "LetChefGo"
+
+
+func _hire_chef() -> void:
+	GameState.hire_chef()
+	Sfx.play("buy", -4.0)
+
+
+func _let_go() -> void:
+	if not _chef_confirm:
+		_chef_confirm = true
+		host._rebuild()
+		return
+	_chef_confirm = false
+	GameState.let_chef_go()
 
 
 # ----------------------------------------------------------------------- sauces

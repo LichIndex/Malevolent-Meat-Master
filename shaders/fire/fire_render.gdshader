@@ -2,6 +2,8 @@
 // colours, mixed by which tank's fuel is in each cell. Pixel-crisp: hard
 // palette bands, dithered smoke. Premultiplied: smoke and liquid hide what
 // is behind them, flame adds light.
+// LIVE ULTRA (v0.7.5, detail = 1): the sim is read smoothly and drawn at 1 game pixel, with
+// fine flickering licks, so the flame's edges are finer than the sim's 2 x 2 cells.
 shader_type canvas_item;
 render_mode unshaded, blend_premul_alpha;
 
@@ -14,6 +16,8 @@ uniform vec4 gel_hot4[4];
 uniform vec4 opacity4 = vec4(1.0);
 uniform vec4 crackle4 = vec4(0.0);
 uniform int active_slot = 0;
+uniform float detail = 0.0;
+uniform sampler2D dye_lin : filter_linear, repeat_disable;
 
 float fl_hash(vec2 p) {
 	p = fract(p * vec2(123.34, 456.21));
@@ -66,6 +70,12 @@ vec4 look(int s, float T, float S, float M, float L, vec2 cell) {
 void fragment() {
 	vec4 d = texture(TEXTURE, UV);
 	vec2 cell = floor(UV * grid);
+	if (detail > 0.5) {
+		d = texture(dye_lin, UV);
+		cell = floor(UV * grid * 2.0);
+		float n = fl_noise(cell * vec2(0.21, 0.15) + vec2(0.0, TIME * 7.0));
+		d.x = clamp(d.x * (0.8 + 0.42 * n), 0.0, 1.0);
+	}
 	vec4 w = texture(tint_tex, UV);
 	float ws = w.x + w.y + w.z + w.w;
 	if (ws < 0.001) {

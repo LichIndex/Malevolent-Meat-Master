@@ -8,7 +8,7 @@ signal changed                       # structural change: rebuild UI
 signal ticked                        # idle tick: refresh numbers/timers
 signal notify(text: String, color: Color)
 
-const SAVE_PATH := "user://meatmaster_v074_save.json"
+const SAVE_PATH := "user://meatmaster_v075_save.json"
 const SAVE_VERSION := 3            # 3 = v0.4 (loadouts, lanes, Library); 2 = v0.3, still loads
 
 var save_path: String = SAVE_PATH
@@ -104,6 +104,10 @@ var _crew_back := 0                  # cats that came home this advance_time
 # v0.7.3: Shoggoth Remote Control (see scripts/run/shoggoth_remote.gd)
 var remote_on := false               # start runs with the Shoggoth driving
 var remote_truck := -1.0             # when it calls the truck: -1 AUTO, 0 only when hurt, N at threat N
+
+# v0.7.5: the chef cat (Production > Kitchen > CHEF): brews and sauces for a cut of meat sales
+var chef := {}                       # {} = none; {name, coat, since, paid, brews, sauced}
+var _chef_acc := 0.0                 # its share of sales not paid out yet (fractions of a Sprinkle)
 
 
 func _ready() -> void:
@@ -277,6 +281,8 @@ func _reset_state() -> void:
 	next_crew_id = 1
 	remote_on = false
 	remote_truck = -1.0
+	chef = {}
+	_chef_acc = 0.0
 	# a starter pinch of ingredients so the kitchen is usable on day one
 	ingredients = {"rad_pepper": 3, "bone_marrow": 3, "glow_honey": 3, "rust_salt": 2}
 	sauces = [{"recipe": "basic_rub", "taste": [2.0, 0.0, 2.0], "portions": Balance.BATCH_PORTIONS, "value_mult": 1.0}]
@@ -302,6 +308,7 @@ func save_game() -> void:
 		"target_pick": target_pick, "board": board,
 		"crew": crew, "next_crew_id": next_crew_id,
 		"remote_on": remote_on, "remote_truck": remote_truck,
+		"chef": chef, "chef_acc": _chef_acc,
 	}
 	# v0.6.2: write a temp file, then swap it in, keeping the previous save as .bak.
 	# A crash or power cut mid-write used to leave a cut-off save that the next
@@ -372,6 +379,7 @@ func _set_aside(path: String) -> String:
 ## Saves from earlier versions, newest first: label, user folder, file, save version.
 ## Each version keeps its own user folder, so playing one never touches another.
 const OLD_SAVES := [
+	["v0.7.4", "MalevolentMeatMaster_v074", "meatmaster_v074_save.json", 3],
 	["v0.7.3", "MalevolentMeatMaster_v073", "meatmaster_v073_save.json", 3],
 	["v0.7.2", "MalevolentMeatMaster_v072", "meatmaster_v072_save.json", 3],
 	["v0.7.1", "MalevolentMeatMaster_v071", "meatmaster_v071_save.json", 3],
@@ -600,6 +608,8 @@ func _load_data(d: Dictionary) -> bool:
 	crew = _sanitize_crew(d.get("crew", []))
 	remote_on = bool(d.get("remote_on", false))
 	remote_truck = clampf(float(d.get("remote_truck", -1.0)), -1.0, 99.0)
+	chef = _sanitize_chef(d.get("chef", {}))
+	_chef_acc = clampf(float(d.get("chef_acc", 0.0)), 0.0, 1.0)
 	return true
 
 
@@ -2827,6 +2837,15 @@ func can_brew(recipe: String, slot_ingredients: Array) -> bool:
 
 
 func brew(recipe: String, slot_ingredients: Array, dial_offsets: Array) -> bool:
+	if not _brew_at(recipe, slot_ingredients, dial_offsets, now()):
+		return false
+	_note("KITCHEN", "brew %s %s" % [recipe, str(slot_ingredients)])
+	_commit()
+	return true
+
+
+## A brew starting at time `at` (the chef brews during offline catch-up too).
+func _brew_at(recipe: String, slot_ingredients: Array, dial_offsets: Array, at: float) -> bool:
 	if not can_brew(recipe, slot_ingredients):
 		return false
 	for ing in slot_ingredients:
@@ -2834,14 +2853,21 @@ func brew(recipe: String, slot_ingredients: Array, dial_offsets: Array) -> bool:
 			ingredients[ing] = int(ingredients[ing]) - 1
 	pots.append({"recipe": recipe, "taste": recipe_taste(recipe, slot_ingredients, dial_offsets),
 				 "portions": Balance.BATCH_PORTIONS, "value_mult": float(WorldDB.RECIPES[recipe].get("value", 1.0)),
-				 "end": now() + brew_time()})
-	_note("KITCHEN", "brew %s %s" % [recipe, str(slot_ingredients)])
-	_commit()
+				 "end": at + brew_time()})
 	return true
 
 
 ## Applies a ready sauce to raw meat, most valuable cuts first. Locks freshness.
 func apply_sauce(sauce_i: int) -> int:
+	if sauce_i < 0 or sauce_i >= sauces.size():
+		return 0
+	var used := _apply_sauce(sauce_i)
+	_note("KITCHEN", "sauced %d cuts" % used)
+	_commit()
+	return used
+
+
+func _apply_sauce(sauce_i: int) -> int:
 	if sauce_i < 0 or sauce_i >= sauces.size():
 		return 0
 	var sauce: Dictionary = sauces[sauce_i]
@@ -2859,8 +2885,6 @@ func apply_sauce(sauce_i: int) -> int:
 			raw_meat.remove_at(0)
 	if int(sauce["portions"]) <= 0:
 		sauces.remove_at(sauce_i)
-	_note("KITCHEN", "sauced %d cuts" % used)
-	_commit()
 	return used
 
 
@@ -2879,6 +2903,160 @@ func feed_shoggoth() -> int:
 	_note("KITCHEN", "fed the shoggoth for %d" % v)
 	_commit()
 	return v
+
+
+# ======================================================================= v0.7.5: the chef cat
+## A chef cat runs the kitchen: whenever a pot is free and there's more raw meat than sauce
+## coming, it brews the best sauce it can (chef_best_brew) for whoever buys your meat
+## (target_faction), and it sauces raw meat as sauces finish, best fit first. It works on real
+## time like the rest of the kitchen (offline and during runs too). No fee up front: it takes
+## Balance.CHEF_CUT of every meat sale (_sell_one).
+func hire_chef() -> Dictionary:
+	if not chef.is_empty():
+		return chef
+	var used := crew.map(func(e): return String(e.get("name", "")))
+	var names: Array = WorldDB.CREW_NAMES.filter(func(n): return not used.has(n))
+	var nm: String = names[rng.randi_range(0, names.size() - 1)] if not names.is_empty() else "Gristle"
+	var coats := WorldDB.CATS.keys()
+	chef = {"name": nm, "coat": String(coats[rng.randi_range(0, coats.size() - 1)]), "since": now(), "paid": 0, "brews": 0, "sauced": 0}
+	_note("CHEF", "hired Chef %s (takes %d%% of meat sales)" % [nm, int(round(Balance.CHEF_CUT * 100.0))])
+	notify.emit("Chef %s is in the kitchen: brewing and saucing for %d%% of meat sales" % [nm, int(round(Balance.CHEF_CUT * 100.0))], UITheme.GOOD)
+	_chef_work(now())
+	_commit()
+	return chef
+
+
+func let_chef_go() -> void:
+	if chef.is_empty():
+		return
+	_note("CHEF", "let Chef %s go (brewed %d, sauced %d cuts, paid %d)" % [chef["name"], int(chef.get("brews", 0)), int(chef.get("sauced", 0)), int(chef.get("paid", 0))])
+	chef = {}
+	_chef_acc = 0.0
+	_commit()
+
+
+func _sanitize_chef(c) -> Dictionary:
+	if not (c is Dictionary) or String((c as Dictionary).get("name", "")) == "":
+		return {}
+	var d: Dictionary = c
+	var coat := String(d.get("coat", "long"))
+	return {"name": String(d["name"]), "coat": coat if WorldDB.CATS.has(coat) else "long", "since": float(d.get("since", 0.0)),
+		"paid": maxi(0, int(d.get("paid", 0))), "brews": maxi(0, int(d.get("brews", 0))), "sauced": maxi(0, int(d.get("sauced", 0)))}
+
+
+## Portions of sauce on hand or brewing.
+func sauce_coming() -> int:
+	var n := pots.size() * Balance.BATCH_PORTIONS
+	for sc in sauces:
+		n += int(sc["portions"])
+	return n
+
+
+## What the chef is up to, for the kitchen panel.
+func chef_status() -> String:
+	if chef.is_empty():
+		return ""
+	if raw_count() > 0 and not sauces.is_empty():
+		return "SAUCING"
+	if raw_count() <= sauce_coming():
+		return "WAITING FOR RAW MEAT" if pots.is_empty() else "BREWING"
+	if pots.size() >= pot_count():
+		return "BREWING (ALL POTS BUSY)"
+	return "BREWING"
+
+
+## The chef's rounds at time t.
+func _chef_work(t: float) -> void:
+	if chef.is_empty():
+		return
+	var fac := target_faction()
+	var guard := 0
+	while raw_count() > 0 and not sauces.is_empty() and guard < 50:
+		guard += 1
+		var best := 0
+		var best_v := -1.0
+		for i in sauces.size():
+			var v := Market.fit(sauces[i]["taste"], fac, t) * float(sauces[i].get("value_mult", 1.0))
+			if v > best_v:
+				best_v = v
+				best = i
+		var n := _apply_sauce(best)
+		chef["sauced"] = int(chef.get("sauced", 0)) + n
+		if n <= 0:
+			break
+	guard = 0
+	while pots.size() < pot_count() and raw_count() > sauce_coming() and guard < 8:
+		guard += 1
+		var b := chef_best_brew(fac, t)
+		if b.is_empty() or not _brew_at(b["recipe"], b["ings"], b["dials"], t):
+			break
+		chef["brews"] = int(chef.get("brews", 0)) + 1
+		journal("CHEF", "brewed %s %s for %s (x%.2f)" % [b["recipe"], str(b["ings"]), fac if fac != "" else "neutral", float(b["fit"])])
+
+
+## The best sauce that can be brewed now for a faction: every recipe you know, every mix of
+## the ingredients you have (empty slots allowed), the taste dials set as close to what the
+## faction wants as your dial upgrades reach. Score = fit x the recipe's value; ties go to the
+## mix that uses fewer (and fewer rare) ingredients. {recipe, ings, dials, taste, fit} or {}.
+func chef_best_brew(fac: String = "", t: float = -1.0) -> Dictionary:
+	if t < 0.0:
+		t = now()
+	var ideal: Array = Market.ideal(fac, t) if fac != "" else []
+	var have := []
+	for id in WorldDB.INGREDIENTS:
+		if int(ingredients.get(id, 0)) > 0:
+			have.append(id)
+	var best := {}
+	var best_score := -INF
+	for r in recipes:
+		if not WorldDB.RECIPES.has(r):
+			continue
+		var rd: Dictionary = WorldDB.RECIPES[r]
+		for combo in _ing_combos(have, int(rd["slots"])):
+			var dials := [0, 0, 0]
+			if not ideal.is_empty():
+				for i in 3:
+					var v := float(rd["base"][i])
+					for ing in combo:
+						if ing != "":
+							v += float(WorldDB.INGREDIENTS[ing]["taste"][i])
+					var reach := dial_range(i)
+					dials[i] = clampi(int(round(float(ideal[i]) - v)), -reach, reach)
+			var taste := recipe_taste(r, combo, dials)
+			var fit := Market.fit(taste, fac, t)
+			var n_used := 0
+			var n_rare := 0
+			for ing in combo:
+				if ing != "":
+					n_used += 1
+					if bool(WorldDB.INGREDIENTS[ing].get("rare", false)):
+						n_rare += 1
+			var score := fit * float(rd.get("value", 1.0)) - 0.002 * n_used - 0.01 * n_rare
+			if score > best_score:
+				best_score = score
+				best = {"recipe": r, "ings": combo, "dials": dials, "taste": taste, "fit": fit}
+	return best
+
+
+## Every mix of `slots` ingredients from what you have ("" = empty slot), never more of one
+## than you hold, each mix once.
+func _ing_combos(have: Array, slots: int) -> Array:
+	var out := []
+	_ing_combo_rec([""] + have, slots, 0, [], out)
+	return out
+
+
+func _ing_combo_rec(opts: Array, left: int, start: int, cur: Array, out: Array) -> void:
+	if left == 0:
+		out.append(cur.duplicate())
+		return
+	for i in range(start, opts.size()):
+		var id: String = opts[i]
+		if id != "" and cur.count(id) >= int(ingredients.get(id, 0)):
+			continue
+		cur.append(id)
+		_ing_combo_rec(opts, left - 1, i, cur, out)
+		cur.pop_back()
 
 
 func smoker_capacity() -> int:
@@ -3122,6 +3300,15 @@ func _sell_one(t: float) -> float:
 	var price := Market.unit_price(lot, fac, t)
 	cash += int(round(price))
 	stats["sales_cash"] = int(stats["sales_cash"]) + int(round(price))
+	if not chef.is_empty():
+		# v0.7.5: the chef's cut, kept exact over many sales
+		_chef_acc += price * Balance.CHEF_CUT
+		var pay := int(floor(_chef_acc))
+		if pay > 0:
+			_chef_acc -= pay
+			cash -= pay
+			chef["paid"] = int(chef.get("paid", 0)) + pay
+			stats["chef_paid"] = int(stats.get("chef_paid", 0)) + pay
 	stats["cuts_sold"] = int(stats["cuts_sold"]) + 1
 	sales_today += price
 	if fac != "":
@@ -4275,6 +4462,9 @@ func _tick_systems(dt: float, t: float) -> void:
 		else:
 			still_brewing.append(p)
 	pots = still_brewing
+	# v0.7.5: the chef cat sauces what's waiting and keeps the pots going
+	if not chef.is_empty():
+		_chef_work(t)
 	# material vats
 	for m in WorldDB.MAT_ORDER:
 		var lvl := int(upgrades["vat_" + m])

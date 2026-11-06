@@ -274,7 +274,10 @@ func _build_subtabs() -> void:
 		b.set_pressed_no_signal(s == owner_panel.sub)
 		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		b.custom_minimum_size = Vector2(0, 36)
-		b.add_theme_font_size_override("font_size", UITheme.SIZE_SMALL)
+		# v0.7.5: five kitchen tabs (CHEF) must never widen the panel past its frame
+		b.clip_text = true
+		b.size_flags_stretch_ratio = maxf(4.0, float(s.length()))      # longer labels get more of the row
+		b.add_theme_font_size_override("font_size", UITheme.SIZE_SMALL if owner_panel.SUBS.size() <= 4 else 14)
 		b.pressed.connect(_pick_sub.bind(owner_panel, s))
 		_subtabs.add_child(b)
 

@@ -168,6 +168,10 @@ static var REMOTE_AIM_RATE := 720.0     # degrees a second the pig turns at (no 
 static var REMOTE_HURT_HP := 5          # it calls the truck at this many HP or fewer
 static var REMOTE_AUTO_MARGIN := 2.0    # AUTO calls the truck this many threat levels under what the kit holds
 
+## v0.7.5: the chef cat (Production > Kitchen > CHEF) brews and sauces for this share of
+## every meat sale (no fee up front).
+static var CHEF_CUT := 0.06
+
 # ======================================================================= v0.7.0: the cat crew
 ## Up to CREW_MAX cats hired off the counter fight on their own, with the parts you give them,
 ## on timed expeditions that run in real time (offline too).

@@ -88,9 +88,9 @@ func _clock() -> String:
 func _start() -> void:
 	var G := GameState
 	var lo: Dictionary = run.lo
-	var fq: Array = ["CLASSIC", "LIVE LOW", "LIVE HIGH"]
+	var fq: Array = ["CLASSIC", "LIVE LOW", "LIVE HIGH", "LIVE ULTRA"]
 	DebugLog.event("RUN", "===== run %d START: %s (%s), heat dial %d%s%s, fire %s =====" % [int(G.stats["runs"]), run.dest["name"], run.dest_id, run.dial,
-		", GAUNTLET" if run.gauntlet else "", (", starting at threat %.1f" % run.threat) if run.threat > 0.0 else "", fq[clampi(Settings.fire_quality, 0, 2)] if RunController.live_fire else "CLASSIC"])
+		", GAUNTLET" if run.gauntlet else "", (", starting at threat %.1f" % run.threat) if run.threat > 0.0 else "", fq[clampi(Settings.fire_quality, 0, 3)] if RunController.live_fire else "CLASSIC"])
 	var f := G.kit_factors(lo)
 	var hold := G.hold_for_power(float(f["power"]), run.dest_id)
 	DebugLog.detail("kit: peak DPS %s, flow %.1f/s (pressure %.2f), cone %.1f°, range %d, heat cap %d, cooling %.1f/s, armor %d (+%.2f/s), %d tank%s" % [

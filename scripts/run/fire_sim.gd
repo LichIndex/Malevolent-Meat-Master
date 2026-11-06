@@ -16,6 +16,17 @@ extends Node2D
 ##         each fuel's own colour and behaviour
 ## Each fuel's look comes from its content file (FuelDef "Fire look" fields,
 ## FuelDB.FUELS[id]["fire"]). The sim sleeps when nothing is burning.
+##
+## v0.7.5 LIVE ULTRA (quality 3, the LIVE HIGH grid plus, all still visual only):
+##   fuel: the nozzle sprays fuel vapour that burns where the air is hot enough (combustion),
+##         so the jet rolls and billows into fireballs and burns out into smoke
+##   light: the fire lights the arena in its own colours (a wide gather of the heat at 1/8
+##         resolution, added in soft bands), and dims it a touch while a lot is burning
+##   haze: hot air ripples what's behind and above the fire
+##   scorch: burning puddles, pools, mutants and blasts char the ground and leave glowing coals
+##         (kept frame to frame, fading over a minute); puddles burn longer, with flames on them
+##   embers: FireEmbers, sparks and embers off the jet, bodies, pools and blasts
+##   render: the flame is drawn at 1 game pixel from a smooth read of the sim, with fine licks
 
 const ARENA := Vector2(1280, 720)
 const SLOTS := 4
@@ -37,8 +48,20 @@ static var STEER_MIX := 0.3            # how hard (per frame)
 static var REACH_CUT := 1.0            # heat past this share of the range dies off fast...
 static var REACH_COOL := 10.0          # ...this fast (per second, on top of the fuel's own cooling)
 
+const LIGHT_PX := 8.0                  # LIVE ULTRA: the light is worked out at 1/8 resolution
+## LIVE ULTRA combustion, tuned by eye (the shader comments say what each does).
+static var BURN_RATE := 5.0
+static var IGNITE := Vector2(0.1, 0.4)
+static var PILOT := 0.6
+static var HEAT_GAIN := 0.5
+static var VAPOUR_FADE := 2.5
+static var LINGER := 2.5
+static var LIGHT_STRENGTH := 0.8
+static var DIM_MAX := 0.14
+
 var run: RunController
-var quality := 2                       # 2 = LIVE HIGH, 1 = LIVE LOW
+var quality := 2                       # 3 = LIVE ULTRA, 2 = LIVE HIGH, 1 = LIVE LOW
+var ultra := false
 var cell_px := 2.0
 var grid := Vector2i(640, 360)
 var asleep := false
@@ -65,12 +88,39 @@ var _fps_t := 0.0
 var _fps_frames := 0
 var _fps_checked := false
 var _fire_t := 0.0                      # seconds since the trigger went down
+# LIVE ULTRA
+var _fuel_vp: SubViewport
+var _fuel: ShaderMaterial
+var _light_vp: SubViewport
+var _light: ShaderMaterial
+var _glow_vp: SubViewport
+var _glow_mat: ShaderMaterial
+var _light_mul: TextureRect
+var _light_add: TextureRect
+var _light_mul_mat: ShaderMaterial
+var _light_add_mat: ShaderMaterial
+var _scorch_vp: SubViewport
+var _scorch: ShaderMaterial
+var _scorch_stamp: Node2D
+var _scorch_view: TextureRect
+var _haze_copy: BackBufferCopy
+var _haze: ColorRect
+var _haze_mat: ShaderMaterial
+var embers: FireEmbers
+var _stamps: Array = []                 # [world pos, radii, char, coal] drawn into the scorch this frame
+var _burning_last := {}                 # mutant instance id -> [chest, feet, level, slot, height]
+var _glow := 0.0                        # how much is burning, smoothed (the dim)
+var _ember_acc := {}                    # fractional embers owed, by source
+var _erng := RandomNumberGenerator.new()
+var _scorch_reset := 2
+var _ember_cols: Array = []             # per tank slot: [hottest, hot, dark] colours
 
 
 func setup(r: RunController, q: int) -> void:
 	run = r
-	quality = clampi(q, 1, 2)
-	cell_px = 2.0 if quality == 2 else 4.0
+	quality = clampi(q, 1, 3)
+	ultra = quality >= 3
+	cell_px = 2.0 if quality >= 2 else 4.0
 	grid = Vector2i(int(ARENA.x / cell_px), int(ARENA.y / cell_px))
 
 
@@ -82,6 +132,10 @@ func _ready() -> void:
 		var fid := str(tanks[i]["fuel"]) if i < tanks.size() else ""
 		_recipes.append(recipe(fid))
 	_build()
+	for i in SLOTS:
+		var pal: Array = _recipes[i]["palette"]
+		var n := pal.size()
+		_ember_cols.append([Color(str(pal[n - 1])), Color(str(pal[clampi(n - 2, 0, n - 1)])), Color(str(pal[clampi(n - 3, 0, n - 1)]))])
 	run.player.thrower.vented.connect(func(_spent: float, radius: float):
 		add_burst(run.player.position + Vector2(0, -50), radius, run.player.thrower.active))
 
@@ -108,6 +162,11 @@ func add_burst(world_pos: Vector2, radius: float, slot: int) -> void:
 func _build() -> void:
 	for c in get_children():
 		c.queue_free()
+	if _scorch_view:
+		_scorch_view.queue_free()
+		_scorch_view = null
+	_fuel = null
+	_light = null
 	_mask_vp = SubViewport.new()
 	_mask_vp.size = grid
 	_mask_vp.transparent_bg = true
@@ -135,6 +194,12 @@ func _build() -> void:
 	_grad = _pass(_flow_vp, "res://shaders/fire/fire_flow_grad.gdshader", true)
 	_dye = _pass(_dye_vp, "res://shaders/fire/fire_dye.gdshader", false)
 	_tint = _pass(_tint_vp, "res://shaders/fire/fire_tint.gdshader", false)
+	if ultra:
+		_fuel_vp = _sim_vp()
+		_fuel = _pass(_fuel_vp, "res://shaders/fire/fire_fuel.gdshader", false)
+		_fuel.set_shader_parameter("flow_tex", _flow_vp.get_texture())
+		_fuel.set_shader_parameter("dye_tex", _dye_vp.get_texture())
+		_dye.set_shader_parameter("fuel_tex", _fuel_vp.get_texture())
 	_adv.set_shader_parameter("dye_tex", _dye_vp.get_texture())
 	_adv.set_shader_parameter("tint_tex", _tint_vp.get_texture())
 	_dye.set_shader_parameter("flow_tex", _flow_vp.get_texture())
@@ -145,6 +210,8 @@ func _build() -> void:
 		m.set_shader_parameter("cell_px", cell_px)
 		m.set_shader_parameter("mask_tex", _mask_vp.get_texture())
 
+	if ultra:
+		_build_ultra_under()
 	_render = TextureRect.new()
 	_render.texture = _dye_vp.get_texture()
 	_render.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
@@ -159,8 +226,129 @@ func _build() -> void:
 	_apply_looks()
 	_render.material = _render_mat
 	add_child(_render)
+	_render_mat.set_shader_parameter("detail", 1.0 if ultra else 0.0)
+	_render_mat.set_shader_parameter("dye_lin", _dye_vp.get_texture())
+	if ultra:
+		_build_ultra_over()
 	_reset = 2
 	asleep = false
+
+
+# ------------------------------------------------------------------ LIVE ULTRA layers
+## Under the flame: the light worked out at 1/8 resolution, the dim and the coloured light,
+## and the scorch (its own viewport, drawn on the ground under the mutants).
+func _build_ultra_under() -> void:
+	var lsize := Vector2i(int(ARENA.x / LIGHT_PX), int(ARENA.y / LIGHT_PX))
+	_light_vp = _small_vp(lsize)
+	_light = _small_pass(_light_vp, "res://shaders/fire/fire_light.gdshader")
+	_light.set_shader_parameter("dye_tex", _dye_vp.get_texture())
+	_light.set_shader_parameter("tint_tex", _tint_vp.get_texture())
+	_light.set_shader_parameter("dye_grid", Vector2(grid))
+	_light.set_shader_parameter("out_size", Vector2(lsize))
+	_glow_vp = _small_vp(lsize)
+	_glow_mat = _small_pass(_glow_vp, "res://shaders/fire/fire_glow.gdshader")
+	_glow_mat.set_shader_parameter("light_tex", _light_vp.get_texture())
+	_glow_mat.set_shader_parameter("size", Vector2(lsize))
+	_light_mul_mat = _view_mat(0)
+	_light_add_mat = _view_mat(1)
+	_light_add_mat.set_shader_parameter("dye_tex", _dye_vp.get_texture())
+	_light_mul = _layer(_glow_vp.get_texture(), _light_mul_mat, true)
+	_light_mul.name = "FireDim"
+	_light_add = _layer(_glow_vp.get_texture(), _light_add_mat, true)
+	_light_add.name = "FireLight"
+	# scorch: grid-sized, kept frame to frame
+	_scorch_vp = SubViewport.new()
+	_scorch_vp.size = grid
+	_scorch_vp.use_hdr_2d = true
+	_scorch_vp.transparent_bg = true
+	_scorch_vp.disable_3d = true
+	_scorch_vp.render_target_clear_mode = SubViewport.CLEAR_MODE_NEVER
+	_scorch_vp.render_target_update_mode = SubViewport.UPDATE_DISABLED
+	add_child(_scorch_vp)
+	var sr := ColorRect.new()
+	sr.size = Vector2(grid)
+	_scorch = ShaderMaterial.new()
+	_scorch.shader = load("res://shaders/fire/fire_scorch.gdshader")
+	_scorch.set_shader_parameter("dye_tex", _dye_vp.get_texture())
+	_scorch.set_shader_parameter("mask_tex", _mask_vp.get_texture())
+	_scorch.set_shader_parameter("grid", Vector2(grid))
+	sr.material = _scorch
+	_scorch_vp.add_child(sr)
+	_scorch_stamp = Node2D.new()
+	_scorch_stamp.scale = Vector2.ONE / cell_px
+	var am := CanvasItemMaterial.new()
+	am.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
+	_scorch_stamp.material = am
+	_scorch_stamp.draw.connect(_draw_stamps)
+	_scorch_vp.add_child(_scorch_stamp)
+	var vm := ShaderMaterial.new()
+	vm.shader = load("res://shaders/fire/fire_scorch_view.gdshader")
+	_scorch_view = _layer(_scorch_vp.get_texture(), vm, false)
+	_scorch_view.name = "FireScorch"
+	remove_child(_scorch_view)
+	run.add_child(_scorch_view)
+	run.move_child(_scorch_view, run.decals.get_index())    # on the ground: over the backdrop, under the mutants
+
+
+## Over the flame: embers and sparks, then the heat haze (a copy of the screen, rippled).
+func _build_ultra_over() -> void:
+	embers = FireEmbers.new()
+	add_child(embers)
+	_haze_copy = BackBufferCopy.new()
+	_haze_copy.copy_mode = BackBufferCopy.COPY_MODE_VIEWPORT
+	_haze_copy.z_index = 1
+	add_child(_haze_copy)
+	_haze = ColorRect.new()
+	_haze.name = "FireHaze"
+	_haze.size = ARENA
+	_haze.z_index = 1
+	_haze.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_haze_mat = ShaderMaterial.new()
+	_haze_mat.shader = load("res://shaders/fire/fire_haze.gdshader")
+	_haze_mat.set_shader_parameter("light_tex", _glow_vp.get_texture())
+	_haze.material = _haze_mat
+	add_child(_haze)
+
+
+func _small_vp(size: Vector2i) -> SubViewport:
+	var v := SubViewport.new()
+	v.size = size
+	v.use_hdr_2d = true
+	v.transparent_bg = true
+	v.disable_3d = true
+	v.render_target_clear_mode = SubViewport.CLEAR_MODE_ALWAYS
+	v.render_target_update_mode = SubViewport.UPDATE_DISABLED
+	add_child(v)
+	return v
+
+
+func _small_pass(v: SubViewport, path: String) -> ShaderMaterial:
+	var r := ColorRect.new()
+	r.size = Vector2(v.size)
+	var m := ShaderMaterial.new()
+	m.shader = load(path)
+	r.material = m
+	v.add_child(r)
+	return m
+
+
+func _view_mat(mode: int) -> ShaderMaterial:
+	var m := ShaderMaterial.new()
+	m.shader = load("res://shaders/fire/fire_light_dim.gdshader" if mode == 0 else "res://shaders/fire/fire_light_add.gdshader")
+	return m
+
+
+func _layer(tex: Texture2D, mat: Material, smooth: bool) -> TextureRect:
+	var r := TextureRect.new()
+	r.texture = tex
+	r.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	r.stretch_mode = TextureRect.STRETCH_SCALE
+	r.size = ARENA
+	r.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR if smooth else CanvasItem.TEXTURE_FILTER_NEAREST
+	r.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	r.material = mat
+	add_child(r)
+	return r
 
 
 func _sim_vp() -> SubViewport:
@@ -193,7 +381,7 @@ func _pass(v: SubViewport, path: String, copy_first: bool, mat: ShaderMaterial =
 
 
 func _all_mats() -> Array:
-	return [_adv, _div, _jac, _grad, _dye, _tint]
+	return [_adv, _div, _jac, _grad, _dye, _tint] + ([_fuel] if _fuel else [])
 
 
 ## Palettes (one row per tank slot) and the per-slot colours for the render pass.
@@ -225,6 +413,13 @@ func _apply_looks() -> void:
 	_render_mat.set_shader_parameter("gel_hot4", PackedVector4Array(gel_hot))
 	_render_mat.set_shader_parameter("opacity4", opac)
 	_render_mat.set_shader_parameter("crackle4", crack)
+	if _light:
+		var lc := []
+		for s in SLOTS:
+			var pal: Array = _recipes[s]["palette"]
+			var c := Color(str(pal[clampi(pal.size() - 2, 0, pal.size() - 1)]))
+			lc.append(Vector4(c.r, c.g, c.b, 1.0))
+		_light.set_shader_parameter("light4", PackedVector4Array(lc))
 
 
 func _slot_vec(key: String, scale := 1.0) -> Vector4:
@@ -281,15 +476,142 @@ func _process(delta: float) -> void:
 	if sleep != asleep:
 		asleep = sleep
 		_render.visible = not sleep
+		if ultra:
+			for n in [_light_mul, _light_add, _haze]:
+				n.visible = not sleep
 		if not sleep:
 			_reset = 2
+	if ultra:
+		_ultra_frame(dt, ft)            # the scorch keeps fading and embers keep flying while the sim sleeps
 	if asleep:
 		return
 	_check_speed(dt, ft)
 	_feed(dt, ft)
 	_mask_draw.queue_redraw()
-	for v in [_mask_vp, _flow_vp, _dye_vp, _tint_vp]:
+	var vps := [_mask_vp, _flow_vp, _dye_vp, _tint_vp]
+	if ultra:
+		vps += [_fuel_vp, _light_vp, _glow_vp]
+	for v in vps:
 		v.render_target_update_mode = SubViewport.UPDATE_ONCE
+
+
+# ------------------------------------------------------------------ LIVE ULTRA, per frame
+func _ultra_frame(dt: float, ft: Flamethrower) -> void:
+	var live := not asleep
+	_scorch.set_shader_parameter("dt", dt)
+	_scorch.set_shader_parameter("feed", 1.0 if live else 0.0)
+	_scorch.set_shader_parameter("reset", 1.0 if _scorch_reset > 0 else 0.0)
+	_scorch_reset = maxi(0, _scorch_reset - 1)
+	# burning mutants: char and hot coals where they walk, embers off them, and a flare as they die
+	var now_burning := {}
+	for e in run.enemies:
+		if e.dead or e.burns.is_empty():
+			continue
+		var bv := burn_view(e)
+		if bv.x < 0.05:
+			continue
+		var h := e.height
+		var chest := e.position + Vector2(0, -h * 0.47)
+		now_burning[e.get_instance_id()] = [chest, e.position, bv.x, int(bv.y), h]
+		_stamps.append([e.position, Vector2(h * 0.2, h * 0.06), 0.004 * bv.x, 0.3 * bv.x])
+		var col: Array = _ember_cols[int(bv.y)]
+		for i in _owed("e%d" % e.get_instance_id(), 18.0 * bv.x, dt):
+			embers.emit(chest + Vector2(_erng.randf_range(-0.22, 0.22) * h, _erng.randf_range(-0.42, 0.4) * h),
+				Vector2(_erng.randf_range(-25, 25), -_erng.randf_range(40, 110)), _erng.randf_range(0.6, 1.5), _erng.randf_range(1.0, 2.4),
+				-30.0, col[0], col[2])
+	for id in _burning_last:
+		if now_burning.has(id):
+			continue
+		_ember_acc.erase("e%d" % id)
+		var o := instance_from_id(id)
+		if o == null or not is_instance_valid(o) or not (o is Enemy) or (o as Enemy).dead:
+			var v: Array = _burning_last[id]
+			var col: Array = _ember_cols[int(v[3])]
+			var hh: float = v[4]
+			_stamps.append([v[1], Vector2(hh * 0.34, hh * 0.1), 0.45, 1.0])
+			for i in 16:
+				embers.emit(v[0] + Vector2(_erng.randf_range(-0.25, 0.25) * hh, _erng.randf_range(-0.3, 0.3) * hh),
+					Vector2(_erng.randf_range(-70, 70), -_erng.randf_range(60, 170)), _erng.randf_range(0.7, 1.6), _erng.randf_range(1.0, 2.6), -20.0, col[0], col[2])
+			for i in 10:
+				embers.emit(v[0], Vector2.from_angle(_erng.randf_range(-PI, 0.0)) * _erng.randf_range(150, 320), _erng.randf_range(0.25, 0.6), 1.0, 380.0, Color(1, 0.95, 0.8), col[1], true)
+	_burning_last = now_burning
+	# blasts: a shower of sparks and a scorch ring
+	for b in _bursts:
+		if b.has("sparked"):
+			continue
+		b["sparked"] = true
+		var col: Array = _ember_cols[int(b["slot"])]
+		var rad: float = b["radius"]
+		_stamps.append([b["pos"] + Vector2(0, 20), Vector2(rad * 0.8, rad * 0.28), 0.3, 0.8])
+		for i in clampi(int(rad * 0.3), 12, 50):
+			embers.emit(b["pos"], Vector2.from_angle(_erng.randf() * TAU) * _erng.randf_range(120, 420), _erng.randf_range(0.3, 0.8), 1.0, 320.0, Color(1, 0.95, 0.75), col[1], true)
+	# burning pools
+	for a in run.effects.areas:
+		var col: Array = _ember_cols[clampi(int(a["key"]), 0, SLOTS - 1)]
+		var ar: float = a["radius"]
+		for i in _owed("a%d" % int(a.get("id", 0)) if a.has("id") else "a", ar * 0.22, dt):
+			var q := Vector2.from_angle(_erng.randf() * TAU) * sqrt(_erng.randf())
+			embers.emit(a["pos"] + Vector2(q.x * ar * 0.85, q.y * ar * 0.4), Vector2(_erng.randf_range(-20, 20), -_erng.randf_range(30, 90)),
+				_erng.randf_range(0.5, 1.3), _erng.randf_range(1.0, 2.2), -30.0, col[0], col[2])
+	# the jet: embers thrown along it, sparks off the nozzle
+	if live and ft.firing:
+		var slot := mini(ft.active, SLOTS - 1)
+		var r: Dictionary = _recipes[slot]
+		var col: Array = _ember_cols[slot]
+		var mz := run.player.muzzle_position()
+		var aim := run.player.aim_radians()
+		var ring := ft.cone_deg >= 359.0
+		var half := deg_to_rad(minf(ft.cone_deg, 150.0)) * 0.5
+		var mass := clampf(float(r.get("mass", 0.0)), 0.0, 1.5)
+		var crack := float(r.get("crackle", 0.0))
+		var pops := float(r.get("pops", 0.0))
+		for i in _owed("jet", 70.0 * clampf(ft.range_px / BASE_RANGE, 0.6, 1.6), dt):
+			var ang := _erng.randf() * TAU if ring else aim + _erng.randf_range(-half, half)
+			var along := _erng.randf_range(0.12, 1.0) * ft.range_px
+			var from := (run.player.position + Vector2(0, -50)) if ring else mz
+			embers.emit(from + Vector2.from_angle(ang) * along + Vector2(0, -_erng.randf_range(0, 18)), Vector2.from_angle(ang) * _erng.randf_range(40, 180) + Vector2(0, -_erng.randf_range(70, 170)),
+				_erng.randf_range(0.6, 1.4), _erng.randf_range(2.0, 3.0), -60.0, col[0], col[2])
+		for i in _owed("spark", 28.0 * (1.0 + 2.0 * crack + mass * 0.6 + pops), dt):
+			var ang2 := _erng.randf() * TAU if ring else aim + _erng.randf_range(-half, half) * 0.7
+			var c0 := Color(0.85, 0.95, 1.0) if crack > 0.0 else Color(1.0, 0.96, 0.8)
+			embers.emit(mz + Vector2.from_angle(ang2) * _erng.randf_range(4, 30), Vector2.from_angle(ang2) * _erng.randf_range(350, 750),
+				_erng.randf_range(0.12, 0.32), 1.0, 120.0 + 260.0 * mass / 1.5, c0, col[1], true)
+		if pops > 0.0:
+			for i in _owed("pop", 24.0 * pops, dt):
+				var ang3 := aim + _erng.randf_range(-half, half)
+				embers.emit(mz + Vector2.from_angle(ang3) * _erng.randf_range(0.2, 0.8) * ft.range_px,
+					Vector2(_erng.randf_range(-90, 90), -_erng.randf_range(80, 200)), _erng.randf_range(0.4, 0.8), 2.0, 420.0, col[0], col[1])
+	_scorch_stamp.queue_redraw()
+	_scorch_vp.render_target_update_mode = SubViewport.UPDATE_ONCE
+	# the light: flicker, and dim the arena a touch the more is burning
+	var amount := (0.75 if ft.firing else 0.0) + 0.05 * now_burning.size() + 0.12 * run.effects.areas.size()
+	_glow = move_toward(_glow, clampf(amount, 0.0, 1.0), dt * (2.5 if amount > _glow else 0.8))
+	var t := _t
+	var fl := 1.0 + 0.09 * sin(t * 23.0) + 0.06 * sin(t * 37.0 + 1.3) + 0.04 * sin(t * 61.0)
+	_glow_mat.set_shader_parameter("flicker", fl)
+	_light.set_shader_parameter("active_slot", mini(ft.active, SLOTS - 1))
+	_light_add_mat.set_shader_parameter("strength", LIGHT_STRENGTH)
+	_light_mul_mat.set_shader_parameter("dim", DIM_MAX * _glow)
+	# one game pixel in screen UV (the screen is the window, scaled by the stretch)
+	var sc := get_viewport().get_final_transform().get_scale()
+	var win := Vector2(get_window().size) if get_window() else ARENA
+	_haze_mat.set_shader_parameter("game_px_uv", sc / win.max(Vector2.ONE))
+
+
+## Whole embers owed this frame at a rate (per second), keeping the fraction for next time.
+func _owed(key: String, rate: float, dt: float) -> int:
+	var acc: float = float(_ember_acc.get(key, 0.0)) + rate * dt
+	var n := int(acc)
+	_ember_acc[key] = acc - n
+	return n
+
+
+func _draw_stamps() -> void:
+	for st in _stamps:
+		_scorch_stamp.draw_set_transform(st[0], 0.0, st[1])
+		_scorch_stamp.draw_circle(Vector2.ZERO, 1.0, Color(float(st[2]), float(st[3]), 0.0, 1.0))
+	_scorch_stamp.draw_set_transform_matrix(Transform2D.IDENTITY)
+	_stamps.clear()
 
 
 func _feed(dt: float, ft: Flamethrower) -> void:
@@ -354,6 +676,7 @@ func _feed(dt: float, ft: Flamethrower) -> void:
 		"reach_cells": ft.range_px * REACH_CUT / cell_px if tongues_on and not ring else 0.0, "reach_cool": REACH_COOL, "nozzle_r": maxf(1.1, 4.4 / cell_px), "wob": wob, "puff": puff,
 		"n_stripes": maxi(1, slots.size()), "stripe_slot": stripe_slot, "stripe_speed": stripe_speed,
 		"stripe_half": stripe_half, "bursts": bursts, "n_bursts": mini(4, _bursts.size()), "burst_slot": burst_slot,
+		"combust": 1.0 if ultra else 0.0, "burn_rate": BURN_RATE, "ignite_lo": IGNITE.x, "ignite_hi": IGNITE.y,
 	}
 	for m in _all_mats():
 		for k in common:
@@ -378,6 +701,17 @@ func _feed(dt: float, ft: Flamethrower) -> void:
 	for s in SLOTS:
 		blob[s] = _blob(_recipes[s], t)
 	_dye.set_shader_parameter("blob4", blob)
+	_dye.set_shader_parameter("pilot", PILOT)
+	_dye.set_shader_parameter("heat_gain", HEAT_GAIN)
+	_dye.set_shader_parameter("linger", LINGER if ultra else 1.0)
+	if _fuel:
+		# fuels that throw a lot of burning liquid (gel, slag, oil) already burn as they fly:
+		# they spray less vapour, so the flame keeps its colours instead of washing out
+		var rich := Vector4.ONE
+		for i in SLOTS:
+			rich[i] = clampf(1.15 - 0.45 * float(_recipes[i].get("mass", 0.0)), 0.35, 1.0)
+		_fuel.set_shader_parameter("rich4", rich)
+		_fuel.set_shader_parameter("vapour_fade", VAPOUR_FADE)
 	_render_mat.set_shader_parameter("active_slot", active)
 
 
@@ -422,7 +756,8 @@ func _ellipse(n: Node2D, c: Vector2, r: Vector2, col: Color) -> void:
 	n.draw_circle(Vector2.ZERO, 1.0, col)
 
 
-## LIVE HIGH that can't keep up drops to LIVE LOW once, and remembers it.
+## LIVE ULTRA or HIGH that can't keep up drops a step (ULTRA to HIGH, HIGH to LOW) once a run,
+## and remembers it.
 func _check_speed(dt: float, ft: Flamethrower) -> void:
 	if _fps_checked or quality < 2 or not ft.firing or not auto_quality or Engine.get_write_movie_path() != "":
 		return
@@ -433,9 +768,18 @@ func _check_speed(dt: float, ft: Flamethrower) -> void:
 	_fps_checked = true
 	var fps := Engine.get_frames_per_second()
 	if fps > 0.0 and fps < 48.0:
-		quality = 1
-		cell_px = 4.0
-		grid = Vector2i(int(ARENA.x / cell_px), int(ARENA.y / cell_px))
-		_build()
-		Settings.set_value("fire_quality", 1)
-		run.hud.banner("FIRE EFFECTS: LIVE LOW (SEE SETTINGS)", UITheme.ACCENT, 2.0)
+		step_down()
+
+
+## One step down (ULTRA to HIGH, HIGH to LOW), rebuilt at once and remembered in Settings.
+func step_down() -> void:
+	if quality <= 1:
+		return
+	quality -= 1
+	ultra = quality >= 3
+	cell_px = 2.0 if quality >= 2 else 4.0
+	grid = Vector2i(int(ARENA.x / cell_px), int(ARENA.y / cell_px))
+	embers = null                        # (freed with the other layers by _build)
+	_build()
+	Settings.set_value("fire_quality", quality)
+	run.hud.banner("FIRE EFFECTS: %s (SEE SETTINGS)" % ("LIVE HIGH" if quality == 2 else "LIVE LOW"), UITheme.ACCENT, 2.0)

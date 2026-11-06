@@ -12,6 +12,7 @@ enum State { RUNNING, EXTRACTING, EXTRACTED, DEAD }
 ## bot can play many runs quickly and repeatably. Combat rules are unchanged.
 static var sim := false
 static var sim_seed := 0
+static var demo_seed := 0            # v0.7.5: recordings seed a visible run so two of them match
 ## Lab/test only: start the run at this threat (Infested mutators included, as if
 ## the levels had been climbed). 0 = a normal run from threat 0.
 static var sim_start_threat := 0.0
@@ -85,6 +86,9 @@ func _ready() -> void:
 	if sim:
 		rng.seed = sim_seed
 		seed(sim_seed)               # cosmetic randomness (v0.6.2: enemy jitter has its own jitter_rng)
+	elif demo_seed != 0:
+		rng.seed = demo_seed
+		seed(demo_seed)
 	else:
 		rng.randomize()
 	spawn_rng.seed = rng.seed ^ 0x5eed5
@@ -768,8 +772,15 @@ func _finish(extracted: bool) -> void:
 		hud.show_result(GameState.last_run)
 
 
+## v0.7.5: tests set this to see the result screen's keys leave without changing scene.
+static var leave_hook := Callable()
+
+
 func return_to_hub() -> void:
 	get_tree().paused = false
+	if leave_hook.is_valid():
+		leave_hook.call()
+		return
 	get_tree().change_scene_to_file("res://scenes/hub.tscn")
 
 

@@ -2,6 +2,9 @@
 // liquid rains out of the stream and pools on the ground (puddles keep
 // burning); burning mutants and burning pools feed flames back in; the nozzle
 // and any blasts add fire. Channels: R heat, G smoke, B liquid in the air, A puddles.
+// LIVE ULTRA (v0.7.5, combust = 1): the jet leaves the nozzle at a pilot heat and the fuel
+// vapour it sprays (fire_fuel) burns into the rest as it goes; puddles burn longer (linger),
+// with flames dancing on them.
 shader_type canvas_item;
 render_mode unshaded, blend_disabled;
 #include "res://shaders/fire/fire_common.gdshaderinc"
@@ -19,6 +22,10 @@ uniform vec4 liquid_burn4;
 uniform vec4 fall4;                 // cells / s
 uniform vec4 pops4;
 uniform vec4 blob4;                 // liquid each slot's nozzle puts out this frame
+uniform sampler2D fuel_tex : filter_nearest, repeat_disable;   // LIVE ULTRA: fuel vapour
+uniform float heat_gain = 1.2;      // heat from a unit of vapour burnt
+uniform float pilot = 0.7;          // the jet's heat at the nozzle under combustion
+uniform float linger = 1.0;         // puddles last this many times longer
 
 void fragment() {
 	vec2 cell = UV * grid;
@@ -45,10 +52,14 @@ void fragment() {
 			Tc *= exp(-reach_cool * dt);       // v0.6.9: past the gun's range the flame dies off fast
 		}
 		S = (S + (T - Tc) * dot(w, soot4)) * exp(-dot(w, smoke_fade4) * dt);
+		// combustion: vapour burning here adds heat, and a little soot from the rich burn
+		float br = burn_of(combust > 0.5 ? texelFetch(fuel_tex, ci, 0).r : 0.0, T);
+		Tc = min(1.0, Tc + br * heat_gain * dt);
+		S += br * dt * dot(w, soot4) * 0.3;
 		S *= pow(0.8, mk.r * dt * 60.0);          // smoke can't build up inside a body
 		T = min(1.0, Tc + dot(w, liquid_burn4) * (M + L * 0.5) * dt);
 		M *= exp(-dot(w, liquid_fade4) * dt);
-		L *= exp(-dot(w, liquid_fade4) * 0.5 * dt);
+		L *= exp(-dot(w, liquid_fade4) * 0.5 * dt / max(1.0, linger));
 		// liquid that falls below the stream lands on the ground and pools
 		float aim_c = clamp(aim, -0.6, 0.6);
 		float gy = muzzle.y + ground_drop + (vn(vec2(cell.x * 0.7 * cell_px / 2.0, 3.1)) - 0.5) * 10.0 / cell_px;
@@ -70,7 +81,8 @@ void fragment() {
 		int k = jet_at(cell, dir, core, air_only);
 		if (k >= 0 && !air_only) {
 			// v0.6.9: a tongue is white-hot at the nozzle and feeds in orange further out
-			T = tongues > 1 ? max(T, mix(1.0, 0.72, smoothstep(0.0, max(1.0, tongue_feed), length(cell - muzzle)))) : 1.0;
+			float hot = combust > 0.5 ? pilot : 1.0;
+			T = tongues > 1 ? max(T, mix(hot, hot * 0.72, smoothstep(0.0, max(1.0, tongue_feed), length(cell - muzzle)))) : (combust > 0.5 ? max(T, hot) : 1.0);
 			int slot = int(pick4(stripe_slot, k) + 0.5);
 			float b = pick4(blob4, slot);
 			if (b > 0.0 && core) {
@@ -86,6 +98,12 @@ void fragment() {
 		// burning pools on the ground
 		if (mk.b > 0.01) {
 			L = max(L, 0.45 * mk.b);
+		}
+		// LIVE ULTRA: puddles burn with flames dancing on them
+		if (combust > 0.5 && L > 0.1 && mk.r < 0.5) {
+			float pn = vn(cell * cell_px * vec2(0.28, 0.11) + vec2(L * 2.3, t * 5.0));
+			float pl = clamp(L, 0.0, 1.0);
+			T = max(T, 0.9 * pl * smoothstep(0.58 - 0.2 * pl, 0.78 - 0.2 * pl, pn));
 		}
 		// Fryer Oil: droplets burst into flame
 		float pp = dot(w, pops4);

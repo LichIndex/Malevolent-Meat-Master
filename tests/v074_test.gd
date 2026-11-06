@@ -71,9 +71,11 @@ func _press(k: Key) -> void:
 
 
 func _identity() -> void:
+	# (v0.7.5 runs these checks too: whichever build this is keeps its own folder and file)
 	var dir := String(ProjectSettings.get_setting("application/config/custom_user_dir_name"))
-	check(dir == "MalevolentMeatMaster_v074" and GameState.SAVE_PATH == "user://meatmaster_v074_save.json", "v0.7.4 keeps its own save folder and file")
-	check(str(GameState.OLD_SAVES[0][0]) == "v0.7.3" and str(GameState.OLD_SAVES[0][2]) == "meatmaster_v073_save.json", "a v0.7.3 save is the first one offered for import")
+	check(dir in ["MalevolentMeatMaster_v074", "MalevolentMeatMaster_v075"] and GameState.SAVE_PATH == "user://meatmaster_%s_save.json" % dir.trim_prefix("MalevolentMeatMaster_"),
+		"this build keeps its own save folder and file (%s)" % dir)
+	check(str(GameState.OLD_SAVES[0][0]) in ["v0.7.3", "v0.7.4"] and str(GameState.OLD_SAVES[0][1]) != dir, "the newest older build's save is the first one offered for import (%s)" % str(GameState.OLD_SAVES[0][0]))
 
 
 # ----------------------------------------------------------------------- the pages
@@ -188,7 +190,7 @@ func _bbcode() -> void:
 
 func _markdown() -> void:
 	var md := Wiki.markdown()
-	check(md.begins_with("# Malevolent Meat Master v0.7.4: the wiki"), "WIKI.md: titled with the version")
+	check(md.begins_with("# Malevolent Meat Master %s: the wiki" % Wiki._version()) and Wiki._version().begins_with("v0.7."), "WIKI.md: titled with the version")
 	var anchors_ok := true
 	for p in Wiki.pages():
 		var t := String(p["title"])

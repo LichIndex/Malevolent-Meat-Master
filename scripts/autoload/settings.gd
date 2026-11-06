@@ -22,8 +22,10 @@ const SIZES := [Vector2i(1280, 720), Vector2i(1600, 900), Vector2i(1920, 1080), 
 const DECOR := Vector2i(16, 48)
 var screen_shake := true
 var damage_numbers := true
-## Fire effects: 0 = CLASSIC (the old particle flame), 1 = LIVE LOW, 2 = LIVE HIGH (v0.5 live fire).
-var fire_quality := 2
+## Fire effects: 0 = CLASSIC (the old particle flame), 1 = LIVE LOW, 2 = LIVE HIGH (v0.5 live fire),
+## 3 = LIVE ULTRA (v0.7.5: combustion, fire light, heat haze, scorch, embers; the default, and it
+## steps down to LIVE HIGH by itself if the machine can't keep up).
+var fire_quality := 3
 ## v0.6: a small frames-per-second readout on every screen (top right; beside the tabs in the hub).
 var show_fps := true
 ## v0.7.1: write a debug log next to the game (DebugLog).
@@ -44,7 +46,7 @@ func _ready() -> void:
 		window_h = int(cf.get_value("video", "window_h", window_h))
 		screen_shake = bool(cf.get_value("game", "screen_shake", screen_shake))
 		damage_numbers = bool(cf.get_value("game", "damage_numbers", damage_numbers))
-		fire_quality = clampi(int(cf.get_value("video", "fire_quality", fire_quality)), 0, 2)
+		fire_quality = clampi(int(cf.get_value("video", "fire_quality", fire_quality)), 0, 3)
 		show_fps = bool(cf.get_value("video", "show_fps", show_fps))
 		debug_log = bool(cf.get_value("game", "debug_log", debug_log))
 	_make_fps_counter()

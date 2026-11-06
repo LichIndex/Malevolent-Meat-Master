@@ -40,6 +40,10 @@ var _result_body: RichTextLabel
 var _log_copy: Button                # v0.7.1: COPY RUN LOG on the result screen
 var _remote_label: Label             # v0.7.3: "ATE 3 CUTS · TRUCK AT THREAT 8 OR WHEN HURT", beside the button
 var _remote_btn: Button              # v0.7.3: hands the controls back and forth
+var _result_scroll: ScrollContainer  # v0.7.5: the result lines never push the leave button off screen
+var _result_t := 0.0                 # v0.7.5: seconds the result screen has been up (keys wait a moment)
+const RESULT_MAX_H := 330.0
+const RESULT_KEY_DELAY := 0.6
 var _banner_tween: Tween
 
 
@@ -297,7 +301,13 @@ func _build_result() -> void:
 	_result_body.fit_content = true
 	_result_body.scroll_active = false
 	_result_body.custom_minimum_size = Vector2(640, 0)
-	v.add_child(_result_body)
+	_result_body.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_result_scroll = ScrollContainer.new()
+	_result_scroll.name = "ResultScroll"
+	_result_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	_result_scroll.custom_minimum_size = Vector2(660, 0)
+	_result_scroll.add_child(_result_body)
+	v.add_child(_result_scroll)
 	# v0.7.1: the debug log, for sending in a run
 	var lr := HBoxContainer.new()
 	lr.add_theme_constant_override("separation", 8)
@@ -319,14 +329,18 @@ func _build_result() -> void:
 	lf.tooltip_text = "Opens the folder with the session log files."
 	lf.pressed.connect(DebugLog.open_folder)
 	lr.add_child(lf)
-	var back := UITheme.button("BACK TO THE SMOKEHOUSE")
+	var back := UITheme.button("BACK TO THE SMOKEHOUSE  [ENTER]")
+	back.name = "BackButton"
+	back.tooltip_text = "Enter, Space or E"
 	back.custom_minimum_size = Vector2(0, 54)
 	back.pressed.connect(func(): run.return_to_hub())
 	v.add_child(back)
 
 
 # ======================================================================= per-frame
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
+	if _result_panel and _result_panel.visible:
+		_result_t += delta
 	if run == null or run.player == null:
 		return
 	var p: Player = run.player
@@ -436,6 +450,13 @@ func on_remote_toggled(on: bool) -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	# v0.7.5: Enter, Space or E leave the result screen (after a moment, so a key still held
+	# from the fight doesn't skip it)
+	if _result_panel.visible and not _menu.visible and _result_t >= RESULT_KEY_DELAY \
+			and (event.is_action_pressed("ui_accept") or event.is_action_pressed("extract")):
+		get_viewport().set_input_as_handled()
+		run.return_to_hub()
+		return
 	if _menu.visible or _result_panel.visible:
 		return
 	if event.is_action_pressed("pause"):
@@ -512,6 +533,7 @@ func show_result(r: Dictionary) -> void:
 	get_tree().paused = false
 	_menu.visible = false
 	_result_panel.visible = true
+	_result_t = 0.0
 	_log_copy.get_parent().visible = DebugLog.enabled
 	_log_copy.text = "COPY RUN LOG"
 	var extracted: bool = r["extracted"]
@@ -550,7 +572,12 @@ func show_result(r: Dictionary) -> void:
 			kept.erase(nm)
 		names = kept
 	if names.size() > 0:
-		lines.append(dim % "SALVAGE" + ", ".join(PackedStringArray(names)) + ("" if extracted else "  [color=%s](LOST)[/color]" % bad))
+		# v0.7.5: a count by tier, not every part's name (a long haul pushed the leave button off screen)
+		var kept_items: Array = r.get("salvage", [])
+		if extracted and int(filt.get("n", 0)) > 0:
+			kept_items = kept_items.filter(func(it): return GameState.loot_keeps(it))
+		lines.append(dim % "SALVAGE" + salvage_summary(kept_items if not kept_items.is_empty() else r.get("salvage", []), names.size())
+			+ ("" if extracted else "  [color=%s](LOST)[/color]" % bad))
 	if extracted and int(filt.get("n", 0)) > 0:
 		lines.append(dim % "LOOT FILTER" + "[color=#a8977c]scrapped %d for %s[/color]" % [int(filt["n"]), GameState.gains_text(filt).to_lower()])
 	var rshare := float(r.get("remote_share", 0.0))
@@ -597,3 +624,44 @@ func show_result(r: Dictionary) -> void:
 		else:
 			lines.append(dim % "SMOKER" + "[color=%s]%d cuts overcooked (worth %d%%)[/color]" % [bad, st, int(Balance.OVERCOOKED_MULT * 100)])
 	_result_body.text = "\n".join(PackedStringArray(lines))
+	_fit_result.call_deferred()
+
+
+## v0.7.5: the result lines take the room they need, up to RESULT_MAX_H, then scroll, so the
+## COPY RUN LOG and BACK buttons always stay on screen.
+func _fit_result() -> void:
+	var h := _result_body.get_content_height()
+	_result_scroll.custom_minimum_size.y = minf(float(h), RESULT_MAX_H)
+
+
+## v0.7.5: "12 PARTS: 3 T3, 9 T2 · 2 SET PIECES · 1 KEYSTONE" (count = how many to name;
+## items = the parts, for the tiers).
+static func salvage_summary(items: Array, count := -1) -> String:
+	var n := count if count >= 0 else items.size()
+	var tiers := {}
+	var sets := 0
+	var keys := 0
+	var mal := 0
+	for it in items:
+		var t := GameState.item_tier(it)
+		tiers[t] = int(tiers.get(t, 0)) + 1
+		if GameState.item_set(it) != "":
+			sets += 1
+		if ItemDB.part_def(it["base"]).has("keystone"):
+			keys += 1
+		if int(it.get("quality", 0)) >= 4:
+			mal += 1
+	var tl := []
+	for t in range(4, -1, -1):
+		if tiers.has(t):
+			tl.append("%d T%d" % [int(tiers[t]), t])
+	var out := "%d part%s" % [n, "" if n == 1 else "s"]
+	if not tl.is_empty():
+		out += ": " + ", ".join(PackedStringArray(tl))
+	if sets > 0:
+		out += "  ·  %d set piece%s" % [sets, "" if sets == 1 else "s"]
+	if keys > 0:
+		out += "  ·  %d keystone%s" % [keys, "" if keys == 1 else "s"]
+	if mal > 0:
+		out += "  ·  %d Malevolent" % mal
+	return out
