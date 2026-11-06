@@ -22,6 +22,7 @@ extends Control
 @onready var settings: SettingsPanel = %Settings
 
 var _import_button: Button          # v0.4: bring a v0.3 save over
+var guide: GuidePanel                # v0.7.4: the guide (GUIDE or F1)
 var _flame: CPUParticles2D
 var _t := 0.0
 var _title_y := 0.0
@@ -59,6 +60,18 @@ func _ready() -> void:
 	new_game_button.get_parent().add_child(_import_button)
 	new_game_button.get_parent().move_child(_import_button, new_game_button.get_index() + 1)
 	_import_button.pressed.connect(_on_import)
+	var guide_btn := Button.new()
+	guide_btn.name = "GuideButton"
+	guide_btn.text = "GUIDE"
+	guide_btn.tooltip_text = "How to play, and how everything works (F1 anywhere)."
+	guide_btn.custom_minimum_size = settings_button.custom_minimum_size
+	guide_btn.focus_mode = settings_button.focus_mode
+	settings_button.get_parent().add_child(guide_btn)
+	settings_button.get_parent().move_child(guide_btn, settings_button.get_index() + 1)
+	guide = GuidePanel.new()
+	add_child(guide)
+	guide.closed.connect(func(): guide_btn.grab_focus())
+	guide_btn.pressed.connect(func(): guide.open("start"))
 	confirm_layer.visible = false
 	settings_layer.visible = false
 	UITheme.wire_buttons(self)
@@ -180,6 +193,10 @@ func _open_settings() -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	if event.is_action_pressed("guide") and not guide.visible and not settings_layer.visible:
+		guide.open("start")
+		get_viewport().set_input_as_handled()
+		return
 	if event.is_action_pressed("pause") and confirm_layer.visible:
 		_show_confirm(false)
 		get_viewport().set_input_as_handled()

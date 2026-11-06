@@ -5,7 +5,7 @@ extends Control
 ## the fight and offers Resume, Flamethrower status, Settings and Abandon run.
 ##
 ## The layout lives in scenes/ui/game_menu.tscn; buttons are shown or hidden
-## per context by this script.
+## per context by this script. v0.7.4: GUIDE [F1] (the GuidePanel, added here in code).
 
 signal resumed
 signal abandon_requested
@@ -26,6 +26,9 @@ var in_run := false
 var run_loadout := {}                # the run's loadout, for the status sheet
 var _confirm_abandon := false
 var _status_only := false
+var guide: GuidePanel                # v0.7.4
+var guide_button: Button
+var guide_page := ""                 # the page GUIDE opens on ("" = the run page in a run, else the last one)
 
 
 func _ready() -> void:
@@ -42,6 +45,16 @@ func _ready() -> void:
 	quit_button.pressed.connect(_on_quit)
 	settings.closed.connect(_back_to_menu)
 	status.closed.connect(_back_to_menu)
+	guide_button = UITheme.button("GUIDE  [F1]", "icon_bench")
+	guide_button.name = "GuideButton"
+	guide_button.custom_minimum_size = Vector2(0, 46)
+	guide_button.tooltip_text = "How everything works: runs, the flamethrower, every lane, set, fuel and mutant."
+	status_button.get_parent().add_child(guide_button)
+	status_button.get_parent().move_child(guide_button, status_button.get_index() + 1)
+	guide_button.pressed.connect(_open_guide)
+	guide = GuidePanel.new()
+	add_child(guide)
+	guide.closed.connect(_back_to_menu)
 	UITheme.wire_buttons(self)
 
 
@@ -60,6 +73,7 @@ func open(context: String, subtitle := "") -> void:
 	menu_panel.visible = true
 	settings.visible = false
 	status.visible = false
+	guide.visible = false
 	visible = true
 	resume_button.grab_focus()
 
@@ -70,6 +84,7 @@ func close() -> void:
 	visible = false
 	settings.visible = false
 	status.visible = false
+	guide.visible = false
 	resumed.emit()
 
 
@@ -81,7 +96,23 @@ func open_status_only(loadout: Dictionary = {}) -> void:
 	visible = true
 	menu_panel.visible = false
 	settings.visible = false
+	guide.visible = false
 	status.open(run_loadout)
+
+
+## v0.7.4: straight to the guide (F1); closing it closes the whole menu.
+func open_guide_only(page := "") -> void:
+	_status_only = true
+	visible = true
+	menu_panel.visible = false
+	settings.visible = false
+	status.visible = false
+	guide.open(page)
+
+
+func _open_guide() -> void:
+	menu_panel.visible = false
+	guide.open(guide_page if guide_page != "" else ("runs" if in_run else ""))
 
 
 func _open_status() -> void:
@@ -97,7 +128,7 @@ func _open_settings() -> void:
 func _back_to_menu() -> void:
 	if not visible:
 		return
-	if not menu_panel.visible and not settings.visible and not status.visible:
+	if not menu_panel.visible and not settings.visible and not status.visible and not guide.visible:
 		if _status_only:
 			close()
 			return

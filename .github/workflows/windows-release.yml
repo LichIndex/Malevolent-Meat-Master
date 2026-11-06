@@ -3,7 +3,8 @@
 # The release is tagged with the version in project.godot (v0.6.9 and so on); running it again
 # for the same version replaces the zip and the notes.
 # It goes to this (private) repo, and to the public releases repo RELEASES_REPO that testers
-# download from, with its README as the landing page. Publishing there needs the repository
+# download from, with its README as the landing page and WIKI.md (the in-game guide, written by
+# the game: --write-wiki). Publishing there needs the repository
 # secret RELEASES_TOKEN: a fine-grained token with Contents read & write on RELEASES_REPO only.
 # Without it that step is skipped.
 name: Windows release
@@ -45,7 +46,7 @@ jobs:
 
       - name: Build the zip
         id: build
-        run: python3 tools/release/windows_release.py --notes build/notes.md --public-readme build/README_public.md
+        run: python3 tools/release/windows_release.py --notes build/notes.md --public-readme build/README_public.md --wiki build/WIKI.md
 
       - name: Publish the release
         env:
@@ -76,14 +77,18 @@ jobs:
             gh release create "$tag" "$zip" -R "$RELEASES_REPO" \
               --title "Malevolent Meat Master $tag" --notes-file build/notes.md --latest
           fi
-          # the landing page: download link, how to run it, how to play
-          sha=$(gh api "repos/$RELEASES_REPO/contents/README.md" --jq .sha 2>/dev/null || true)
-          # (committed as the Actions bot, so no personal email lands in the public repo)
+          # the landing page (download link, how to run it, how to play) and the wiki,
+          # committed as the Actions bot, so no personal email lands in the public repo
           bot="41898282+github-actions[bot]@users.noreply.github.com"
-          args=(-X PUT "repos/$RELEASES_REPO/contents/README.md" -f "message=$tag" -f "content=$(base64 -w0 build/README_public.md)"
-                -f "committer[name]=github-actions[bot]" -f "committer[email]=$bot" -f "author[name]=github-actions[bot]" -f "author[email]=$bot")
-          if [ -n "$sha" ]; then args+=(-f "sha=$sha"); fi
-          gh api "${args[@]}" --silent
+          put() {
+            sha=$(gh api "repos/$RELEASES_REPO/contents/$1" --jq .sha 2>/dev/null || true)
+            args=(-X PUT "repos/$RELEASES_REPO/contents/$1" -f "message=$tag $1" -f "content=$(base64 -w0 "$2")"
+                  -f "committer[name]=github-actions[bot]" -f "committer[email]=$bot" -f "author[name]=github-actions[bot]" -f "author[email]=$bot")
+            if [ -n "$sha" ]; then args+=(-f "sha=$sha"); fi
+            gh api "${args[@]}" --silent
+          }
+          put README.md build/README_public.md
+          put WIKI.md build/WIKI.md
 
       - name: No public release (RELEASES_TOKEN isn't set)
         if: env.HAS_RELEASES_TOKEN != 'true'

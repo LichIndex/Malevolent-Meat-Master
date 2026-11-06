@@ -14,7 +14,9 @@ var production_tab: ProductionTab
 var map_tab: MapTab
 var crew_tab: CrewTab
 var _loot_btn: Button                # v0.7.2
-const LOOT_X := 446.0
+const LOOT_X := 476.0                # v0.7.4: 476 (was 446), after GUIDE
+const GUIDE_X := 394.0               # v0.7.4: clear of the tabs even with "CREW (3)"
+const STATUS_X := 628.0
 var cat_panel: CatPanel
 var game_menu: GameMenu
 
@@ -91,14 +93,14 @@ func _ready() -> void:
 	# FLAMETHROWER and MENU sit at the right end of the tab row
 	var status_btn := UITheme.button("FLAMETHROWER  [TAB]", "icon_nozzle")
 	status_btn.tooltip_text = "Every stat of the assembled flamethrower (Tab or C)"
-	status_btn.position = Vector2(604, 57)
-	status_btn.size = Vector2(266, 36)
+	status_btn.position = Vector2(STATUS_X, 57)                  # v0.7.4: 628 / 242 (was 604 / 266) for GUIDE
+	status_btn.size = Vector2(870 - STATUS_X, 36)
 	status_btn.pressed.connect(open_status)
 	add_child(status_btn)
 	# v0.7.2: the loot filter, where it's easy to find (it lives in the Loadout tab)
 	_loot_btn = UITheme.button("LOOT FILTER", "icon_crate")
 	_loot_btn.position = Vector2(LOOT_X, 57)
-	_loot_btn.size = Vector2(604 - 6 - LOOT_X, 36)
+	_loot_btn.size = Vector2(STATUS_X - 6 - LOOT_X, 36)
 	_loot_btn.add_theme_font_size_override("font_size", 15)
 	_loot_btn.clip_text = true
 	_loot_btn.name = "LootFilterButton"
@@ -106,6 +108,15 @@ func _ready() -> void:
 		show_tab(0)
 		loadout_tab.show_loot_filter())
 	add_child(_loot_btn)
+	# v0.7.4: the guide (the wiki); F1 does the same
+	var guide_btn := UITheme.button("GUIDE")
+	guide_btn.name = "GuideButton"
+	guide_btn.position = Vector2(GUIDE_X, 57)
+	guide_btn.size = Vector2(LOOT_X - 6 - GUIDE_X, 36)
+	guide_btn.add_theme_font_size_override("font_size", 15)
+	guide_btn.tooltip_text = "The guide: how everything works, every lane, set, fuel and mutant (F1)"
+	guide_btn.pressed.connect(open_guide)
+	add_child(guide_btn)
 	var menu_btn := UITheme.button("MENU  [ESC]")
 	menu_btn.tooltip_text = "Settings, main menu, quit (Esc)"
 	menu_btn.position = Vector2(878, 57)
@@ -232,6 +243,7 @@ func _welcome() -> void:
 
 
 func open_menu() -> void:
+	game_menu.guide_page = guide_page()
 	game_menu.open("hub", "THE SMOKEHOUSE")
 
 
@@ -251,6 +263,10 @@ func _unhandled_input(event: InputEvent) -> void:
 ## control" key: once a tab or button had focus, Tab moved the focus instead of opening the
 ## sheet. (Not while typing a loadout name, where C is just a letter.)
 func _input(event: InputEvent) -> void:
+	if not game_menu.visible and event.is_action_pressed("guide"):
+		open_guide()
+		get_viewport().set_input_as_handled()
+		return
 	if game_menu.visible or not event.is_action_pressed("status"):
 		return
 	var f := get_viewport().gui_get_focus_owner()
@@ -258,6 +274,17 @@ func _input(event: InputEvent) -> void:
 		return
 	open_status()
 	get_viewport().set_input_as_handled()
+
+
+## v0.7.4: the guide, on the page for the tab you're on.
+func open_guide() -> void:
+	game_menu.open_guide_only(guide_page())
+
+
+func guide_page() -> String:
+	var pages := ["parts", "smokehouse", "places", "cats"]
+	var i := _tabs.current_tab
+	return pages[i] if i >= 0 and i < pages.size() else ""
 
 
 func _on_go() -> void:

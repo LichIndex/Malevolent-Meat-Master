@@ -8,7 +8,7 @@ signal changed                       # structural change: rebuild UI
 signal ticked                        # idle tick: refresh numbers/timers
 signal notify(text: String, color: Color)
 
-const SAVE_PATH := "user://meatmaster_v073_save.json"
+const SAVE_PATH := "user://meatmaster_v074_save.json"
 const SAVE_VERSION := 3            # 3 = v0.4 (loadouts, lanes, Library); 2 = v0.3, still loads
 
 var save_path: String = SAVE_PATH
@@ -115,6 +115,9 @@ func _ready() -> void:
 		if a.begins_with("--dump-career="):   # v0.7.2: a career log for any save, then quit
 			_dump_career_and_quit(a.substr(14))
 			return
+		if a.begins_with("--write-wiki="):    # v0.7.4: the guide as WIKI.md (the release workflow publishes it)
+			_write_wiki_and_quit(a.substr(13))
+			return
 	notify.connect(DebugLog.note)       # v0.7.1: every toast goes into the debug log too
 	if not load_game():
 		new_game()
@@ -131,6 +134,20 @@ func _ready() -> void:
 	_check_milestones(true)
 	journal("SESSION", "%s started (%s away)" % [DebugLog._version(), DebugLog.dur(maxf(0.0, away))], {"v": DebugLog._version(), "away": int(maxf(0.0, away))})
 	journal("ECON", "", econ_data())
+
+
+## v0.7.4: --write-wiki=<file>: writes the guide as Markdown (Wiki.markdown()) without touching
+## any save, and quits (code 1 if the file couldn't be written).
+func _write_wiki_and_quit(path: String) -> void:
+	autosave = false
+	set_process(false)
+	_reset_state()                      # (the main menu opens for a frame before the quit; give it an empty game, never saved)
+	var ok := Wiki.write(path)
+	if ok:
+		print("wiki: " + path)
+	else:
+		printerr("write-wiki: couldn't write " + path)
+	get_tree().quit.call_deferred(0 if ok else 1)
 
 
 ## v0.7.2: --dump-career=<save .json> [--out=<folder>]: loads that save without writing anything
@@ -355,6 +372,7 @@ func _set_aside(path: String) -> String:
 ## Saves from earlier versions, newest first: label, user folder, file, save version.
 ## Each version keeps its own user folder, so playing one never touches another.
 const OLD_SAVES := [
+	["v0.7.3", "MalevolentMeatMaster_v073", "meatmaster_v073_save.json", 3],
 	["v0.7.2", "MalevolentMeatMaster_v072", "meatmaster_v072_save.json", 3],
 	["v0.7.1", "MalevolentMeatMaster_v071", "meatmaster_v071_save.json", 3],
 	["v0.7.0", "MalevolentMeatMaster_v070", "meatmaster_v070_save.json", 3],

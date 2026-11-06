@@ -5,6 +5,7 @@
     python3 tools/release/windows_release.py --publish  # ...and make the GitHub release vX with it
     python3 tools/release/windows_release.py --notes build/notes.md   # build, and write the release notes
     ... --public-readme build/README_public.md   # and the public releases repo's landing page
+    ... --wiki build/WIKI.md                     # and the wiki (the in-game guide as Markdown)
 
 The GitHub releases themselves are made by .github/workflows/windows-release.yml (GitHub
 Actions), which runs this script whenever a versions/v* branch is pushed: one in this (private)
@@ -136,6 +137,17 @@ def build(v, udir):
     return z
 
 
+def write_wiki(path):
+    """The in-game guide as Markdown, written by the game itself (Wiki.markdown()), for the public repo."""
+    path = os.path.abspath(path)
+    r = subprocess.run([GODOT, "--headless", "--path", ROOT, "--", "--write-wiki=" + path], capture_output=True, text=True, timeout=300)
+    bad = [l for l in (r.stdout + r.stderr).splitlines() if "ERROR" in l]
+    if r.returncode != 0 or bad or not os.path.exists(path) or "## Start here" not in open(path, encoding="utf-8").read():
+        print(r.stdout[-2000:], r.stderr[-2000:])
+        sys.exit("the wiki didn't build")
+    print("wiki", path, "%d KB" % (os.path.getsize(path) // 1024))
+
+
 def gh(args, **kw):
     r = subprocess.run(["gh", "api"] + args, capture_output=True, text=True, **kw)
     if r.returncode != 0:
@@ -187,6 +199,8 @@ if __name__ == "__main__":
             f.write(tpl.replace("{v}", v).replace("{repo}", repo).replace("{udir}", udir)
                     .replace("{mb}", "%.0f" % (os.path.getsize(z) / 1e6)))
         print("public readme", path)
+    if "--wiki" in sys.argv:
+        write_wiki(sys.argv[sys.argv.index("--wiki") + 1])
     if os.environ.get("GITHUB_OUTPUT"):
         with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as f:
             f.write("version=%s\nzip=%s\n" % (v, z))

@@ -1,0 +1,867 @@
+class_name Wiki
+extends RefCounted
+## v0.7.4: the game's guide, written from the live game data so it always matches the build:
+## every number below comes from Balance, the content files and the data tables, and the
+## prose around them reads those numbers too. Two outputs:
+##   - the in-game GUIDE (GuidePanel: F1, the Smokehouse's GUIDE button, the Esc menu), one page
+##     at a time, through to_bbcode();
+##   - WIKI.md for the public download repo (markdown(); `godot --headless --path . --
+##     --write-wiki=<file>` writes it, and the release workflow publishes it with every build).
+## Pages are a small Markdown subset (### and #### headings, "- " and "  - " bullets, "1. "
+## steps, **bold**, `code`, | tables |) so both outputs come from the same text.
+## The game font has no dashes or curly quotes: plain ASCII, ·, •, ×, ▲, ▼ and → only.
+
+const SITE := "https://github.com/LichIndex/MMM-Malevolent-Meat-Master"
+
+
+## [{id, title, md}] in reading order.
+static func pages() -> Array:
+	Content.ensure_loaded()
+	return [
+		{"id": "start", "title": "Start here", "md": _start()},
+		{"id": "runs", "title": "Runs, threat and drops", "md": _runs()},
+		{"id": "gun", "title": "The flamethrower", "md": _gun()},
+		{"id": "parts", "title": "Parts and loot lanes", "md": _parts()},
+		{"id": "sets", "title": "Sets", "md": _sets()},
+		{"id": "fuels", "title": "Fuels and stills", "md": _fuels()},
+		{"id": "mutants", "title": "Mutants", "md": _mutants()},
+		{"id": "places", "title": "Destinations and factions", "md": _places()},
+		{"id": "meat", "title": "Meat, sauce and selling", "md": _meat()},
+		{"id": "smokehouse", "title": "The Smokehouse", "md": _smokehouse()},
+		{"id": "cats", "title": "Cats and the crew", "md": _cats()},
+		{"id": "endgame", "title": "Endgame", "md": _endgame()},
+		{"id": "help", "title": "Saves, settings and logs", "md": _help()},
+	]
+
+
+static func page(id: String) -> Dictionary:
+	for p in pages():
+		if p["id"] == id:
+			return p
+	return {}
+
+
+## The whole wiki as one Markdown file (the download repo's WIKI.md).
+static func markdown() -> String:
+	var ps := pages()
+	var L := PackedStringArray()
+	L.append("# Malevolent Meat Master %s: the wiki" % _version())
+	L.append("")
+	L.append("Everything in the game, from the game's own data (written by the build you can download, so the numbers match it). The same pages are in the game: press **F1**, or **GUIDE** in the Smokehouse or the Esc menu. [Download the game](%s#readme)." % SITE)
+	L.append("")
+	for p in ps:
+		L.append("- [%s](#%s)" % [p["title"], _anchor(p["title"])])
+	for p in ps:
+		L.append("")
+		L.append("## " + String(p["title"]))
+		L.append("")
+		L.append(String(p["md"]).strip_edges())
+	L.append("")
+	return _squeeze("\n".join(L))
+
+
+## At most one blank line in a row.
+static func _squeeze(s: String) -> String:
+	while s.contains("\n\n\n"):
+		s = s.replace("\n\n\n", "\n\n")
+	return s
+
+
+static func write(path: String) -> bool:
+	var f := FileAccess.open(path, FileAccess.WRITE)
+	if f == null:
+		return false
+	f.store_string(markdown())
+	f.close()
+	return true
+
+
+static func _anchor(title: String) -> String:
+	var out := ""
+	for c in title.to_lower():
+		if c == " ":
+			out += "-"
+		elif (c >= "a" and c <= "z") or (c >= "0" and c <= "9") or c == "-":
+			out += c
+	return out
+
+
+static func _version() -> String:
+	var n := String(ProjectSettings.get_setting("application/config/name", ""))
+	var i := n.rfind(" v")
+	return n.substr(i + 1) if i >= 0 else ""
+
+
+# ======================================================================= BBCode (the in-game GUIDE)
+const H3 := "ffb43b"
+const H4 := "ffd27a"
+const EM := "ffc95a"
+const DIM := "a8977c"
+const TH_BG := "3a2c22"
+const ROW_BG := "241b15"
+const ROW_BG2 := "1c1511"
+
+
+static func to_bbcode(md: String) -> String:
+	var out := PackedStringArray()
+	var lines := _squeeze(md.strip_edges()).split("\n")
+	var i := 0
+	var num := RegEx.create_from_string("^(\\d+)\\. (.*)$")
+	while i < lines.size():
+		var line: String = lines[i]
+		if line.begins_with("|"):
+			var rows := []
+			while i < lines.size() and String(lines[i]).begins_with("|"):
+				rows.append(lines[i])
+				i += 1
+			out.append(_bb_table(rows))
+			continue
+		i += 1
+		var m := num.search(line)
+		if line.begins_with("#### "):
+			out.append("[font_size=19][color=#%s]%s[/color][/font_size]" % [H4, _bb_inline(line.substr(5))])
+		elif line.begins_with("### "):
+			out.append("[font_size=24][color=#%s]%s[/color][/font_size]" % [H3, _bb_inline(line.substr(4))])
+		elif line.begins_with("## "):
+			out.append("[font_size=28][color=#%s]%s[/color][/font_size]" % [H3, _bb_inline(line.substr(3))])
+		elif line.begins_with("  - "):
+			out.append("[indent][indent]· %s[/indent][/indent]" % _bb_inline(line.substr(4)))
+		elif line.begins_with("- "):
+			out.append("[indent]• %s[/indent]" % _bb_inline(line.substr(2)))
+		elif m:
+			out.append("[indent]%s. %s[/indent]" % [m.get_string(1), _bb_inline(m.get_string(2))])
+		else:
+			out.append(_bb_inline(line))
+	return "\n".join(out)
+
+
+static func _bb_cells(row: String) -> Array:
+	var s := row.strip_edges()
+	if s.begins_with("|"):
+		s = s.substr(1)
+	if s.ends_with("|"):
+		s = s.left(s.length() - 1)
+	var cells := []
+	for c in s.split("|"):
+		cells.append(String(c).strip_edges())
+	return cells
+
+
+static func _bb_table(rows: Array) -> String:
+	var head := _bb_cells(rows[0])
+	var t := "[table=%d]" % head.size()
+	for c in head:
+		t += "[cell bg=#%s padding=6,3,6,3][color=#%s]%s[/color][/cell]" % [TH_BG, H4, _bb_inline(c)]
+	var n := 0
+	for r in range(1, rows.size()):
+		var cells := _bb_cells(rows[r])
+		if cells.all(func(c): return String(c).replace("-", "").replace(":", "") == ""):
+			continue
+		n += 1
+		for k in head.size():
+			var c: String = cells[k] if k < cells.size() else ""
+			t += "[cell bg=#%s padding=6,3,6,3]%s[/cell]" % [ROW_BG if n % 2 == 1 else ROW_BG2, _bb_inline(c.replace("<br>", "\n"))]
+	return t + "[/table]"
+
+
+## Inline Markdown to BBCode: escape brackets first, then **bold** and `code`.
+static func _bb_inline(s: String) -> String:
+	s = _plain(s)
+	s = s.replace("[", "\u0001").replace("]", "\u0002")
+	s = s.replace("\u0001", "[lb]").replace("\u0002", "[rb]")
+	var b := RegEx.create_from_string("\\*\\*(.+?)\\*\\*")
+	s = b.sub(s, "[color=#%s]$1[/color]" % EM, true)
+	var c := RegEx.create_from_string("`([^`]+)`")
+	s = c.sub(s, "[color=#%s]$1[/color]" % DIM, true)
+	var link := RegEx.create_from_string("\\[lb\\]([^\\[]+?)\\[rb\\]\\(([^)]+)\\)")
+	s = link.sub(s, "$1", true)
+	return s
+
+
+## Characters the game font doesn't have.
+static func _plain(s: String) -> String:
+	return s.replace("–", "-").replace("—", "-").replace("’", "'").replace("‘", "'").replace("“", "\"").replace("”", "\"") \
+		.replace("…", "...").replace("±", "+/-").replace("≈", "~").replace("≥", ">=").replace("≤", "<=")
+
+
+# ======================================================================= small helpers
+static func _n(v: float) -> String:
+	if is_equal_approx(v, round(v)):
+		return str(int(round(v)))
+	var s := "%.2f" % v
+	while s.ends_with("0"):
+		s = s.left(s.length() - 1)
+	return s
+
+
+static func _p(v: float, signed := true) -> String:
+	var n := int(round(v * 100.0))
+	return ("%+d%%" % n) if signed else ("%d%%" % n)
+
+
+static func _pp(v: float) -> String:
+	## a small percentage with up to two decimals (0.15%)
+	return _n(v * 100.0) + "%"
+
+
+static func _x(v: float) -> String:
+	return "×" + _n(v)
+
+
+static func _money(v: float) -> String:
+	return "◆" + UITheme.grouped(int(round(v)))
+
+
+static func _mat(id: String) -> String:
+	if id == "cash":
+		return "Energy Sprinkles"
+	if id == "shards":
+		return "Blueprint Shards"
+	if id == "mutagen":
+		return "Mutagen"
+	return String(WorldDB.MATERIALS.get(id, {}).get("name", id))
+
+
+static func _cost(c: Dictionary) -> String:
+	var parts := []
+	if c.has("cash"):
+		parts.append(_money(float(c["cash"])))
+	for k in c:
+		if k != "cash":
+			parts.append("%s %s" % [UITheme.grouped(int(c[k])), _mat(k)])
+	return " + ".join(PackedStringArray(parts))
+
+
+static func _table(head: Array, rows: Array) -> String:
+	var L := PackedStringArray()
+	L.append("")              # a table right after a list line would join the list on GitHub
+	L.append("| " + " | ".join(PackedStringArray(head.map(func(h): return str(h)))) + " |")
+	L.append("|" + "---|".repeat(head.size()))
+	for r in rows:
+		L.append("| " + " | ".join(PackedStringArray((r as Array).map(func(c): return str(c).replace("|", "/")))) + " |")
+	return "\n".join(L)
+
+
+static func _dest(id: String) -> String:
+	return String(WorldDB.DESTINATIONS.get(id, {}).get("name", id))
+
+
+static func _fuel(id: String) -> String:
+	return String(FuelDB.FUELS.get(id, {}).get("name", id))
+
+
+static func _slot(id: String) -> String:
+	return String(ItemDB.SLOT_NAMES.get(id, id))
+
+
+static func _q(i: int) -> String:
+	return String(ItemDB.QUALITIES[clampi(i, 0, ItemDB.QUALITIES.size() - 1)]["name"])
+
+
+static func _stat_value(stat: String, v: float) -> String:
+	var sd: Dictionary = ItemDB.STATS.get(stat, {})
+	if sd.is_empty():
+		return _n(v)
+	if bool(sd["pct"]):
+		return _p(v)
+	return ("%+d" % int(round(v))) if is_equal_approx(v, round(v)) else ("%+.1f" % v)
+
+
+static func _line_text(l: Dictionary) -> String:
+	var sd: Dictionary = ItemDB.STATS.get(l["stat"], {})
+	var txt := _stat_value(l["stat"], float(l["amount"])) + " " + String(sd.get("label", l["stat"])).to_lower()
+	if float(l.get("step", 0.0)) != 0.0:
+		txt += " (%s a tier)" % _stat_value(l["stat"], float(l["step"]))
+	return txt
+
+
+static func _main_stat(p: Dictionary) -> String:
+	match String(p["slot"]):
+		"line": return "%s flow/s" % _n(float(p["flow"]))
+		"nozzle": return "%d° cone, %d range" % [int(p["cone"]), int(p["range"])]
+		"chassis": return "%d tank mount%s" % [int(p["mounts"]), "" if int(p["mounts"]) == 1 else "s"]
+		"pump": return "%s flow" % _p(float(p["pressure"]))
+		"igniter": return "%s burn duration" % _p(float(p["burn_pct"]))
+		"filter": return "%s stack damage" % _p(float(p["potency_pct"]))
+		"shroud": return "%d heat cap, cools %d/s" % [int(p["heat_cap"]), int(p["cool"])]
+		"tankmod": return "%s tank capacity" % _p(float(p["capacity_pct"]))
+	return ""
+
+
+static func _sets_at(dest: String) -> Array:
+	var out := []
+	for sid in SetDB.SETS:
+		if String(SetDB.SETS[sid]["dest"]) == dest:
+			out.append(String(SetDB.SETS[sid]["name"]))
+	return out
+
+
+static func _taste(t: Array) -> String:
+	return "%d / %d / %d" % [int(t[0]), int(t[1]), int(t[2])]
+
+
+# ======================================================================= pages
+static func _start() -> String:
+	var L := PackedStringArray()
+	L.append("You're a pig with a flamethrower. You fight mutants for their meat, get out alive, turn the meat into sauced, smoked barbecue and sell it from your food truck. The money and materials you bring home build a better flamethrower, so you can go deeper, where the meat is worth more.")
+	L.append("")
+	L.append("### The loop")
+	L.append("1. **Fight.** Pick a destination on the **Map** tab and press **FIGHT**. Hold the left mouse button to burn: every drop of fuel that lands sets a burn on the mutant, and the burns pile up. The threat climbs a level every %d s, and so does what they drop." % int(Balance.THREAT_INTERVAL))
+	L.append("2. **Get out.** Press **E** to call the food truck. It takes %d s to arrive; survive until then and everything comes home. Die and the run's meat and parts are lost, with part of its materials." % int(Balance.EXTRACTION_TIME))
+	L.append("3. **Sauce.** In **Production > Kitchen**, brew a sauce from a recipe and ingredients and put it on your raw meat. Raw meat spoils over real time; sauced meat doesn't.")
+	L.append("4. **Smoke.** The smoker on the food truck smokes sauced meat: a full load in %d s of a run, and at half that speed between runs, even with the game closed." % int(Balance.COOK_TIME))
+	L.append("5. **Sell.** The truck's counter sells cooked meat in real time (also while you fight or the game is closed) to whoever's turf it's parked on. A sauce that suits their taste pays more. This is where **Energy Sprinkles** (◆, the money) come from.")
+	L.append("6. **Build.** Fuel stills, better parts at the Workbench, sets, yard upgrades. Then push deeper.")
+	L.append("")
+	L.append("### Controls")
+	L.append(_table(["Action", "Key"], [
+		["Aim", "Mouse (or W/S, arrow keys)"],
+		["Burn (hold)", "Left mouse or Space"],
+		["Next tank / pick a tank", "Q or the mouse wheel / 1 to 4"],
+		["Call the food truck", "E"],
+		["Shoggoth Remote Control (it plays for you)", "R"],
+		["Flamethrower sheet", "Tab or C"],
+		["This guide", "F1"],
+		["Pause / menu", "Esc or P"],
+		["Fullscreen", "F11 or Alt+Enter"]]))
+	L.append("")
+	L.append("### What you collect")
+	L.append(_table(["Resource", "Where it comes from", "What it's for"], [
+		["Energy Sprinkles (◆)", "Selling smoked meat; long-haired cats", "Nearly everything"],
+		["Scrap Metal", "Mutants with armor; scrapping parts; the Scrap Sifter", "Chassis, pumps, shrouds, tank mods, the truck"],
+		["Mutant Bits", "Mutants with only health; the Rendering Vat", "Fuel lines, nozzles, the kitchen"],
+		["Chemicals", "Mutants with shields; the Sludge Drip", "Igniters, filters, stills"],
+		["Sauce ingredients", "Mutants (%s a kill), cats, faction shops" % _p(Balance.INGREDIENT_DROP_CHANCE, false), "Sauces"],
+		["Blueprint Shards", "Breaking down set pieces; tuxedo cats", "Set blueprints; picking a destination's featured slot"],
+		["Mutagen", "Elites past threat 15; scrapping Mutated and Malevolent parts; radiant cats", "Mutating a part's behavior"]]))
+	L.append("")
+	L.append("### A first hour")
+	L.append("- Fight at the **Smokehouse Outskirts**, call the truck while you're still comfortable, and bring the meat home. A short run that gets out beats a long one that doesn't.")
+	L.append("- Brew **Basic Rub** or **Backyard Glaze** with whatever ingredients you have, sauce the meat, and let the smoker and counter turn it into ◆.")
+	L.append("- Spend ◆ at the **Workbench** (Production) on better parts, and on **armor** in the Loadout tab. Scrap the salvage you won't wear: it teaches you new lanes.")
+	L.append("- Reach threat %d anywhere to open the **Rust Flats**; threat %d opens tier 2 parts." % [int(WorldDB.DESTINATIONS["rust_flats"]["unlock"]["threat"]), int(Balance.TIER_UNLOCK[2])])
+	L.append("- Watch the heat bar. Let it hit 100% and the gun burns you.")
+	return "\n".join(L)
+
+
+static func _runs() -> String:
+	var L := PackedStringArray()
+	L.append("### Threat")
+	L.append("- The threat rises one level every **%d s**. Each destination grows mutants' health, armor and shields by its own rate a level (see Destinations), and on top of that every pool toughens %s a level up to threat %d and %s a level after it." % [
+		int(Balance.THREAT_INTERVAL), _x(float(Balance.CURVE[0][1])), int(Balance.CURVE[0][0]), _x(float(Balance.CURVE[1][1]))])
+	L.append("- They also come faster (one every %s s at first, %s a level, down to one every %s s), in packs (%s more likely a level, up to %s) and move %s faster a level (up to %s)." % [
+		_n(Balance.SPAWN_INTERVAL_START), _x(Balance.SPAWN_INTERVAL_DECAY), _n(Balance.SPAWN_INTERVAL_MIN), _p(Balance.PACK_CHANCE_PER_THREAT, false),
+		_p(Balance.PACK_CHANCE_MAX, false), _p(Balance.SPEED_GROWTH_PER_THREAT, false), _x(Balance.SPEED_GROWTH_CAP)])
+	L.append("- Meat is worth **%s of its base value per threat level**, so staying longer pays, until it doesn't." % _p(Balance.MEAT_VALUE_PER_THREAT))
+	L.append("- Your best threat anywhere opens part tiers: T2 at %d, T3 at %d, T4 at %d." % [int(Balance.TIER_UNLOCK[2]), int(Balance.TIER_UNLOCK[3]), int(Balance.TIER_UNLOCK[4])])
+	L.append("")
+	L.append("### What mutants drop")
+	L.append(_table(["Drop", "Chance a kill", "Notes"], [
+		["Raw meat", "%s (elites always, 2 cuts)" % _p(Balance.MEAT_DROP_CHANCE, false), "Each mutant has its own cut. Worth its base × (1 + %s × threat level)." % _n(Balance.MEAT_VALUE_PER_THREAT)],
+		["Materials", "%s for each kind it carries, × the destination's bias (elites always, ×3)" % _p(Balance.MAT_DROP_CHANCE, false),
+			"Armor → Scrap Metal, shields → Chemicals, health only → Mutant Bits. 1 each, +1 every 6 threat levels."],
+		["Sauce ingredients", "%s (elites twice that)" % _p(Balance.INGREDIENT_DROP_CHANCE, false), "From the destination's own mix."],
+		["Salvage crate (a part)", "%s + %s a level, up to %s" % [_pp(Balance.SALVAGE_DROP_CHANCE), _pp(Balance.SALVAGE_CHANCE_PER_THREAT), _pp(Balance.SALVAGE_CHANCE_MAX)],
+			"%s of crates hold a set piece instead." % _p(Balance.SET_CRATE_CHANCE, false)],
+		["Keystone", "%s of crates from threat 15, %s in Infested runs (×3 from elites)" % [_pp(EndgameDB.KEYSTONE_CHANCE), _pp(EndgameDB.KEYSTONE_CHANCE_INFESTED)], "Rare parts that break a rule (see Parts)."],
+		["Mutagen", "Elites past threat 15: %s" % _p(EndgameDB.MUTAGEN_ELITE_CHANCE, false), ""],
+		["Still blueprint", "Reach the threat shown on the Map at that destination, then get out", "A new fuel (see Fuels)."]]))
+	L.append("")
+	L.append("- **Gear thins out deeper.** Kills a minute explode as the threat rises, so from threat %d salvage, set pieces, keystones and elite Mutagen drop %s as often each level. Meat, materials and ingredients don't thin out." % [int(Balance.GEAR_TAPER_FROM), _x(Balance.GEAR_TAPER_PER_LEVEL)])
+	L.append("- **Salvage tiers** follow the run's threat (T2 from %d, T3 from %d, T4 from %d). Once T3 is open a crate holds one of the top two tiers; past threat %d (Infested) only T4." % [int(Balance.TIER_UNLOCK[2]), int(Balance.TIER_UNLOCK[3]), int(Balance.TIER_UNLOCK[4]), EndgameDB.INFESTED_FROM])
+	L.append("- **Salvage quality** rises with the threat, but tops out at %s until the run is Infested (past threat %d)." % [_q(Balance.PRE_INFESTED_MAX_QUALITY), EndgameDB.INFESTED_FROM])
+	L.append("- Each destination **features one slot a day**: its parts drop %s as often there (the Map shows which; %d Blueprint Shards picks another for the rest of the day)." % [_x(EndgameDB.TARGET_WEIGHT), EndgameDB.TARGET_PICK_SHARDS])
+	L.append("")
+	L.append("### Elites")
+	L.append("- %s chance a spawn, +%s a threat level and +%s a heat-dial level. They have %s the pools and an ELITE tag." % [_pp(Balance.ELITE_CHANCE_BASE), _pp(Balance.ELITE_CHANCE_PER_THREAT), _pp(Balance.ELITE_CHANCE_PER_HEAT), _x(Balance.ELITE_POOL_MULT)])
+	L.append("- They always drop 2 cuts, triple materials and a part: %s of the time a set piece, otherwise salvage from 2 threat levels higher (gear thinning applies)." % _p(Balance.ELITE_SET_CHANCE, false))
+	L.append("")
+	L.append("### The heat dial")
+	L.append("Each destination has a dial from 0 to %d on the Map. Each level:" % Balance.HEAT_DIAL_MAX)
+	L.append("- adds %s to every growth rate (tougher mutants, faster);" % _n(Balance.HEAT_DIAL_GROWTH))
+	L.append("- %s crates, set pieces, blueprints and elites; %s meat value; %s material drops." % [_p(Balance.HEAT_DIAL_DROPS), _p(Balance.HEAT_DIAL_MEAT), _p(Balance.HEAT_DIAL_MATS)])
+	L.append("")
+	L.append("### Getting out, and dying")
+	L.append("- **E** calls the food truck. It arrives in %d s; the fight (and the threat) goes on until it does. Survive and everything comes home." % int(Balance.EXTRACTION_TIME))
+	L.append("- **If you die** (or abandon the run): the raw meat, fried cuts, salvage and any blueprint are lost, and you lose %s + %s per threat level (up to %s) of the run's materials, ingredients and Mutagen. The smoker's load comes out overcooked (worth %s)." % [
+		_p(Balance.MAT_DEATH_LOSS_BASE, false), _p(Balance.MAT_DEATH_LOSS_PER_THREAT, false), _p(Balance.MAT_DEATH_LOSS_MAX, false), _x(Balance.OVERCOOKED_MULT)])
+	L.append("")
+	L.append("### Health and armor")
+	L.append("- The pig has **%d HP**. A mutant that reaches you does %d damage and is gone." % [Balance.PLAYER_MAX_HP, Balance.CONTACT_DAMAGE])
+	L.append("- **Armor** (Loadout tab) is a pool of extra hit points that takes hits first and refills at its own rate once you've gone %d s without a hit." % int(Balance.ARMOR_REGEN_DELAY))
+	var arm := []
+	for id in ItemDB.ARMORS:
+		var a: Dictionary = ItemDB.ARMORS[id]
+		arm.append([a["name"], _n(float(a["pool"])), "%s/s" % _n(float(a["regen"])), _money(float(a["cost"])) if int(a["cost"]) > 0 else "-", a["desc"]])
+	L.append(_table(["Armor", "Pool", "Refill", "Cost", ""], arm))
+	L.append("")
+	L.append("### Shoggoth Remote Control")
+	L.append("- Press **R** (or the Shoggoth button at the bottom left of a run) and the Shoggoth drives: it aims, burns, vents before the heat warning, swaps tanks and calls the truck. Press R again to take over. It's the same pilot that tests every build.")
+	L.append("- **Its fee:** it eats 1 cut of meat in %d of what drops while it drives. Nothing else." % int(round(1.0 / Balance.REMOTE_TAX)))
+	L.append("- On the Map tab, under the destination: **ON/OFF** (runs start with it driving) and **when it calls the truck**: AUTO (%d threat levels under what your kit should hold there), only when hurt, or at a threat you pick. It always calls it at %d HP or less." % [int(Balance.REMOTE_AUTO_MARGIN), Balance.REMOTE_HURT_HP])
+	return "\n".join(L)
+
+
+static func _gun() -> String:
+	var L := PackedStringArray()
+	L.append("### How fire hurts")
+	L.append("- Every unit of fuel that lands adds a **burn stack** to the mutant. A stack deals the fuel's damage every %s s until it runs out: %d s × the fuel's burn × your burn-duration bonuses. Stacks never cap, so keep the flame on a crowd and they pile up." % [_n(Balance.TICK_INTERVAL), int(Balance.BASE_BURN_DURATION)])
+	L.append("- Damage eats **shields first, then armor, then health**. Each fuel has its own multiplier against each (see Fuels): a fuel weak against armor barely scratches a Scrapper until something else strips it.")
+	L.append("- **Peak DPS** (the Loadout and Tab sheets show it) = flow × burn duration × stack damage / %s s: what the gun does once every unit is landing." % _n(Balance.TICK_INTERVAL))
+	L.append("")
+	L.append("### The seven slots and the tank mod")
+	var rows := []
+	var what := {"line": "Flow: fuel units a second (more stacks, more heat)", "nozzle": "Cone width and range", "chassis": "Tank mounts (how many fuels you carry)",
+		"pump": "Pressure: more flow", "igniter": "Burn duration", "filter": "Stack damage", "shroud": "Heat cap and cooling", "tankmod": "Tank capacity (one per mounted tank)"}
+	for slot in ItemDB.SLOTS + ["tankmod"]:
+		var cells := [_slot(slot), what[slot]]
+		for t in range(1, 5):
+			var b := ItemDB.TIERS.baseline(slot, t)
+			b["slot"] = slot
+			cells.append(_main_stat(b))
+		rows.append(cells)
+	L.append(_table(["Slot", "Sets", "T1", "T2", "T3", "T4"], rows))
+	L.append("")
+	L.append("These are the tier baselines (Scavenged quality, ×1, before the lane). Quality multiplies the main stat (Junk %s up to Malevolent %s), and the lane reshapes it (see Parts)." % [_x(float(ItemDB.QUALITIES[0]["mult"])), _x(float(ItemDB.QUALITIES[4]["mult"]))])
+	L.append("")
+	L.append("### Heat")
+	L.append("- Firing heats the gun; the shroud sets how much heat it holds and how fast it cools. Cooling starts %s s after you let go." % _n(Balance.HEAT_COOL_DELAY))
+	L.append("- At **%s** the gun hisses and flow drops to %s. At **100%%** it burns you while you keep firing: 1 armor a second, and once your armor is gone 1 HP every %s s." % [_p(Balance.HEAT_WARN, false), _x(Balance.HEAT_WARN_FLOW), _n(Balance.OVERHEAT_CORE_INTERVAL)])
+	L.append("- Heat a unit = the fuel's heat × %s × (1 + %s for each tank past the first) × your heat modifiers × %s × (%d / flow)^%s. So heat a second grows with the square root of flow: a typical kit overheats after 5 to 8 s of solid fire at any tier." % [
+		_n(Balance.HEAT_PER_UNIT_SCALE), _p(Balance.EXTRA_TANK_HEAT, false), _n(Balance.HEAT_GAIN), int(Balance.HEAT_FLOW_REF), _n(Balance.HEAT_FLOW_EXP)])
+	L.append("")
+	L.append("### Fuel and tanks")
+	L.append("- Each mounted tank holds one fuel. A tank holds %d units, +%s per tank level of its still, then tank mods and bonuses." % [int(Balance.STILL_TANK_BASE), _p(Balance.STILL_TANK_PER_LEVEL, false)])
+	L.append("- It refills at %s units/s, +%s per still level. The tank you're firing from only refills %s s after you stop; the others always refill." % [_n(Balance.STILL_REGEN_BASE), _n(Balance.STILL_REGEN_PER_LEVEL), _n(Balance.FUEL_REGEN_DELAY)])
+	L.append("- **Mounts:** the chassis sets them (T1 1, T2 and T3 2, T4 3); the Rack lane and the Bandolier set add one, up to %d. Each tank past the first costs %s flow (less on a better chassis) and %s heat. Swapping takes %s s." % [
+		Balance.MAX_MOUNTS, _p(Balance.EXTRA_TANK_FLOW_MALUS, false), _p(Balance.EXTRA_TANK_HEAT, false), _n(Balance.TANK_SWAP_TIME)])
+	L.append("- Carry fuels that cover each other: one for health, one for shields and armor, and swap as the wave changes.")
+	L.append("")
+	L.append("### Stats parts and sets can raise")
+	var st := []
+	var names := {"regen_flat": "Fuel regen (units/s)", "regen_pct": "Fuel regen (%)"}
+	for k in ItemDB.STATS:
+		var s: Dictionary = ItemDB.STATS[k]
+		st.append([names.get(k, s["label"]), s["desc"], "one fuel or all" if bool(s["per_fuel"]) else "all fuels only"])
+	L.append(_table(["Stat", "What it does", "Applies to"], st))
+	return "\n".join(L)
+
+
+const BUILDS := {
+	"Brawler": "Lets them come close: wide cones, big bursts, damage up close.",
+	"Lancer": "A needle at long range: picks apart big, shielded and armored targets.",
+	"Furnace": "Runs hot on purpose: holds heat and gets stronger near the top of the bar.",
+	"Miser": "Makes fuel last: long burns, refills, cheap fire, one big tank.",
+	"Juggler": "Many tanks and fast swaps: the right fuel for every mutant.",
+}
+
+
+static func _parts() -> String:
+	var L := PackedStringArray()
+	L.append("### Tiers")
+	L.append("- Parts come in **T0** (the starter parts) to **T4**. Their names are coloured by tier: T1 white, T2 green, T3 purple, T4 gold; set pieces teal. Pips show the tier too.")
+	L.append("- You can craft (and find) a tier once your best threat reaches it: T2 at %d, T3 at %d, T4 at %d." % [int(Balance.TIER_UNLOCK[2]), int(Balance.TIER_UNLOCK[3]), int(Balance.TIER_UNLOCK[4])])
+	L.append("")
+	L.append("### Qualities")
+	var qs := []
+	for i in ItemDB.QUALITIES.size():
+		var q: Dictionary = ItemDB.QUALITIES[i]
+		var a: Array = q["affixes"]
+		qs.append([q["name"], _x(float(q["mult"])), str(a[0]) if a[0] == a[1] else "%d to %d" % [a[0], a[1]], _x(float(q["power"]))])
+	L.append(_table(["Quality", "Main stat", "Affixes", "Affix strength"], qs))
+	L.append("")
+	L.append("A part also has a %s chance of a **behavior** (one per part, at the behavior's minimum quality and up)." % _p(Balance.BEHAVIOR_CHANCE, false))
+	L.append("")
+	L.append("### Loot lanes")
+	L.append("Every slot has three **lanes**: three ways to build that part, each with a benefit (▲) and a drawback (▼). A lane exists at every tier. The first lane of each slot is known from the start; you learn another by **scrapping** one of its parts, and then you can craft it at the Workbench or **re-forge** a part into it.")
+	for slot in ItemDB.SLOTS + ["tankmod"]:
+		L.append("")
+		L.append("#### " + _slot(slot))
+		var rows := []
+		for lane in ItemDB.lanes_for_slot(slot):
+			var a: Dictionary = ItemDB.ARCHETYPES[lane]
+			rows.append([a["name"], a.get("plays_like", ""), "▲ " + String(a["benefit"]), "▼ " + String(a["drawback"]), ", ".join(PackedStringArray(a["feeds"]))])
+		L.append(_table(["Lane", "Plays like", "Benefit", "Drawback", "Builds"], rows))
+	L.append("")
+	L.append("### Builds")
+	L.append("Lanes, sets and keystones lean toward five ways to play. None is required; mix what works.")
+	var brows := []
+	for b in BUILDS:
+		var lanes := []
+		for lane in ItemDB.ARCHETYPES:
+			if b in ItemDB.ARCHETYPES[lane]["feeds"]:
+				lanes.append(String(ItemDB.ARCHETYPES[lane]["name"]))
+		var sets := []
+		for sid in SetDB.SETS:
+			if String(SetDB.SETS[sid].get("build", "")) == b:
+				sets.append(String(SetDB.SETS[sid]["name"]))
+		brows.append([b, BUILDS[b], ", ".join(PackedStringArray(lanes)), ", ".join(PackedStringArray(sets))])
+	L.append(_table(["Build", "Style", "Lanes", "Sets"], brows))
+	L.append("")
+	L.append("### Affixes")
+	L.append("Numeric rolls on a part. The values are for Tuned quality; multiply by the part's affix strength (Malevolent %s). An affix tied to a fuel only works on that fuel's tank." % _x(float(ItemDB.QUALITIES[4]["power"])))
+	var af := []
+	for id in ItemDB.AFFIXES:
+		var ad: Dictionary = ItemDB.AFFIXES[id]
+		af.append([ad["label"], ItemDB.STATS[ad["stat"]]["label"], _fuel(ad["fuel"]) if ad.has("fuel") else "All fuels",
+			"%s to %s" % [_stat_value(ad["stat"], float(ad["min"])), _stat_value(ad["stat"], float(ad["max"]))], _q(int(ad["min_quality"]))])
+	L.append(_table(["Affix", "Raises", "Fuel", "Roll", "From quality"], af))
+	L.append("")
+	L.append("### Behaviors")
+	var bh := []
+	for id in ItemDB.BEHAVIORS:
+		var bd: Dictionary = ItemDB.BEHAVIORS[id]
+		bh.append([bd["label"], bd["desc"], _q(int(bd["min_quality"]))])
+	L.append(_table(["Behavior", "What it does", "From quality"], bh))
+	L.append("")
+	L.append("### Keystones")
+	L.append("Rare T4 parts that break one rule, at a cost. They only drop (from threat 15; more in Infested runs) and are never crafted.")
+	var ks := []
+	for kid in ItemDB.KEYSTONES:
+		var k: Dictionary = ItemDB.KEYSTONES[kid]
+		ks.append([k["name"], _slot(k["slot"]), k["rule"], k["cost_text"], ", ".join(PackedStringArray(k.get("feeds", []))), "threat %d" % int(k["min_threat"])])
+	L.append(_table(["Keystone", "Slot", "Rule", "Cost", "Builds", "Drops from"], ks))
+	L.append("")
+	L.append("### Malevolent parts")
+	L.append("The top quality. Salvage only rolls it in Infested runs (past threat %d), each level past that adding %s quality steps; until then it tops out at %s. You can still craft one, or upgrade a part's quality at the Workbench (the last step, Mutated to Malevolent, costs %s)." % [
+		EndgameDB.INFESTED_FROM, _n(Balance.INFESTED_QUALITY_PER_LEVEL), _q(Balance.PRE_INFESTED_MAX_QUALITY), _x(Balance.MAL_UPGRADE_MULT)])
+	return "\n".join(L)
+
+
+static func _sets() -> String:
+	var L := PackedStringArray()
+	L.append("- Every set has a piece for each of the seven slots. Wearing **2, 3 and 4 pieces** turns on its three bonuses. A piece is a normal part of its tier and slot (it rolls a lane and affixes too).")
+	L.append("- **Where they drop:** set pieces come from salvage crates (%s of them) and elites (%s). A set piece found at a destination comes %s of the time from a set that drops there; the rest from any common set, and %s from a rare one." % [
+		_p(Balance.SET_CRATE_CHANCE, false), _p(Balance.ELITE_SET_CHANCE, false), _p(Balance.HOME_SET_CHANCE, false), _p(Balance.RARE_SET_CHANCE, false)])
+	L.append("- **Blueprints:** breaking a piece down (Loadout > Stash) gives %d + 2 × its quality Blueprint Shards. A set's blueprint costs %d Shards (Workbench > SETS), then you craft its pieces for ◆ and materials. Faction reputation gives some blueprints too, and Hellmouth's needs one found Hellmouth piece first (or the Glow Cult's top reputation)." % [Balance.SHARDS_PER_BREAKDOWN, Balance.SET_BLUEPRINT_COST])
+	for b in BUILDS:
+		for sid in SetDB.SETS:
+			var sd: Dictionary = SetDB.SETS[sid]
+			if String(sd.get("build", "")) != b:
+				continue
+			L.append("")
+			L.append("### %s%s" % [sd["name"], " (rare)" if bool(sd["rare"]) else ""])
+			var where := ("drops at the " + _dest(sd["dest"])) if String(sd["dest"]) != "" else "drops anywhere"
+			L.append("%s build · %s · %s" % [b, _fuel(sd["fuel"]) if String(sd["fuel"]) != "" else "all fuels", where])
+			for tier in [2, 3, 4]:
+				L.append("- **%d pieces:** %s" % [tier, sd["bonus"][tier]["text"]])
+	return "\n".join(L)
+
+
+static func _fuels() -> String:
+	var L := PackedStringArray()
+	L.append("Each fuel comes from its own **still** in the Production yard. Rendered Lard's still is there from the start; the others need a **blueprint**: reach the threat shown at that destination, then get out alive.")
+	L.append("")
+	var rows := []
+	for fid in FuelDB.ORDER:
+		var fd: Dictionary = FuelDB.FUELS[fid]
+		var bp: Dictionary = fd.get("blueprint", {})
+		var where := "from the start" if bp.is_empty() else "%s, threat %d" % [_dest(bp["dest"]), int(bp["threat"])]
+		rows.append([fd["name"], fd["still"], where, _n(float(fd["dmg"])), "%s / %s / %s" % [_x(float(fd["mult_health"])), _x(float(fd["mult_shield"])), _x(float(fd["mult_armor"]))],
+			_x(float(fd["burn"])), _x(float(fd["heat"])), _fuel_rule(fd), fd.get("desc", "")])
+	L.append(_table(["Fuel", "Still", "Blueprint", "Damage", "vs health / shields / armor", "Burn", "Heat", "Rule", ""], rows))
+	L.append("")
+	L.append("Damage is per stack per tick; burn multiplies the %d s a stack lasts; heat multiplies the heat each unit makes." % int(Balance.BASE_BURN_DURATION))
+	L.append("")
+	L.append("### Stills")
+	L.append("- The yard has %d still plots; %d are open at the start and the rest open in pairs:" % [WorldDB.PLOT_COUNT, WorldDB.OPEN_PLOTS_AT_START])
+	var ex := []
+	for i in WorldDB.EXPANSIONS.size():
+		var e: Dictionary = WorldDB.EXPANSIONS[i]
+		ex.append(["Expansion %d" % (i + 1), "plots %d and %d" % [int(e["plots"][0]) + 1, int(e["plots"][1]) + 1], _cost(e["cost"])])
+	L.append(_table(["", "Opens", "Cost"], ex))
+	L.append("- **Still level** (up to %d): +%s fuel regen a second each. **Tank level** (up to %d): +%s tank capacity each. Both cost ◆ (rising each level) and materials." % [
+		Balance.STILL_MAX_LEVEL, _n(Balance.STILL_REGEN_PER_LEVEL), Balance.TANK_LEVEL_MAX, _p(Balance.STILL_TANK_PER_LEVEL, false)])
+	L.append("- **Attachments:** each still has 4 sub-slots (2 regen, 2 tuning) that open at still levels 1 to 4. An attachment only affects that still's fuel, levels up to %d, and swapping one resets that slot to level 1." % Balance.ATTACHMENT_MAX_LEVEL)
+	var at := []
+	for id in FuelDB.ATTACHMENTS:
+		var a: Dictionary = FuelDB.ATTACHMENTS[id]
+		at.append([a["name"], a["kind"], a["desc"]])
+	L.append(_table(["Attachment", "Sub-slot", "Effect"], at))
+	return "\n".join(L)
+
+
+## A fuel's own rule in words (aging, fried cuts; anything else from the mechanics table).
+static func _fuel_rule(fd: Dictionary) -> String:
+	var m: Dictionary = fd.get("mechanics", {}).duplicate()
+	var bits := []
+	if m.has("age_bonus"):
+		bits.append("each stack deals %s more for every second it has burned (up to %s)" % [_p(float(m["age_bonus"])), _p(float(m.get("age_cap", 0.0)))])
+		m.erase("age_bonus")
+		m.erase("age_cap")
+	if m.has("fried"):
+		bits.append("its kills drop cuts already fried: they skip the smoker and sell for %s" % _p(float(m["fried"])))
+		m.erase("fried")
+	var rest := EffectMechanics.describe(m)
+	if rest != "":
+		bits.append(rest)
+	return "; ".join(PackedStringArray(bits)) if not bits.is_empty() else "-"
+
+
+static func _mutants() -> String:
+	var L := PackedStringArray()
+	L.append("Pools below are at threat 0; they grow with the destination's rates and the difficulty curve every level. Elites have %s." % _x(Balance.ELITE_POOL_MULT))
+	L.append("")
+	var rows := []
+	for id in EnemyDB.TYPES:
+		var t: Dictionary = EnemyDB.TYPES[id]
+		var k := Balance.MUTANT_POOL_MULT
+		var mats := []
+		for m in EnemyDB.material_of(id):
+			mats.append(_mat(m))
+		var common := []
+		for d in WorldDB.DEST_ORDER:
+			if float(WorldDB.DESTINATIONS[d]["roster"].get(id, 1.0)) > 1.0:
+				common.append(_dest(d))
+		rows.append([t["name"], _n(round(float(t["health"]) * k)), _n(round(float(t["shield"]) * k)) if float(t["shield"]) > 0.0 else "-",
+			_n(round(float(t["armor"]) * k)) if float(t["armor"]) > 0.0 else "-", int(t["speed"]), "threat %d" % int(t["min_threat"]),
+			WorldDB.CUTS[t["cut"]]["name"], ", ".join(PackedStringArray(mats)), ", ".join(PackedStringArray(common)) if not common.is_empty() else "-"])
+	L.append(_table(["Mutant", "Health", "Shields", "Armor", "Speed", "Shows up from", "Meat", "Drops", "Common at"], rows))
+	L.append("")
+	L.append("- A destination's favourite mutants show up %d threat levels early and more often." % Balance.ROSTER_LEAN_THREAT_SHIFT)
+	L.append("- Shields and armor come off before health, so fuels and parts that break shells (vs shields, vs armor) matter more as those pools grow.")
+	return "\n".join(L)
+
+
+static func _places() -> String:
+	var L := PackedStringArray()
+	L.append("### Destinations")
+	for d in WorldDB.DEST_ORDER:
+		var dd: Dictionary = WorldDB.DESTINATIONS[d]
+		L.append("")
+		L.append("#### " + String(dd["name"]))
+		L.append(String(dd["desc"]))
+		var u: Dictionary = dd["unlock"]
+		var how := "open from the start"
+		if u.has("threat"):
+			how = "opens at best threat %d" % int(u["threat"])
+		elif u.has("engine"):
+			how = "needs the food truck's engine at level %d" % int(u["engine"])
+		elif u.has("rep"):
+			how = "needs %s reputation %d" % [WorldDB.FACTIONS[u["rep"][0]]["name"], int(u["rep"][1])]
+		var fac: String = dd["faction"]
+		L.append("- **Unlock:** %s. **Market:** %s." % [how, (WorldDB.FACTIONS[fac]["name"] + " turf") if fac != "" else "neutral (a flat %s for any sauce, no reputation)" % _x(Balance.NEUTRAL_FIT)])
+		var g: Dictionary = dd["growth"]
+		L.append("- **Growth a level:** health %s, armor %s, shields %s." % [_x(float(g["health"])), _x(float(g["armor"])), _x(float(g["shield"]))])
+		var ros := []
+		for id in dd["roster"]:
+			ros.append(String(EnemyDB.TYPES[id]["name"]))
+		var mats := []
+		for m in WorldDB.MAT_ORDER:
+			if float(dd["mats"].get(m, 1.0)) > 1.0:
+				mats.append("%s %s" % [_mat(m), _x(float(dd["mats"][m]))])
+		if not ros.is_empty() or not mats.is_empty():
+			L.append("- **Common mutants:** %s. **Extra drops:** %s." % [", ".join(PackedStringArray(ros)) if not ros.is_empty() else "a balanced mix", ", ".join(PackedStringArray(mats)) if not mats.is_empty() else "none"])
+		var sets := _sets_at(d)
+		var bps := []
+		for fid in FuelDB.ORDER:
+			var bp: Dictionary = FuelDB.FUELS[fid].get("blueprint", {})
+			if not bp.is_empty() and String(bp["dest"]) == d:
+				bps.append("%s (threat %d)" % [FuelDB.FUELS[fid]["still"], int(bp["threat"])])
+		L.append("- **Sets:** %s. **Still blueprints:** %s." % [", ".join(PackedStringArray(sets)) if not sets.is_empty() else "none of its own", ", ".join(PackedStringArray(bps)) if not bps.is_empty() else "none"])
+	L.append("")
+	L.append("### Factions")
+	L.append("Each faction owns a destination's market. They like a taste (spicy / sweet / savory, 0 to %d), pay %s for their favourite cut, and reward reputation. Reputation comes only from selling them a sauce that fits better than ×1; it doesn't raise prices, it unlocks things." % [Balance.TASTE_CAP, _x(Balance.FAVORED_CUT_MULT)])
+	var rows := []
+	for f in WorldDB.FACTION_ORDER:
+		var fd: Dictionary = WorldDB.FACTIONS[f]
+		var rw := []
+		for lvl in [1, 2, 3, 4]:
+			rw.append("%d: %s" % [lvl, fd["rewards"][lvl]["text"]])
+		var home := ""
+		for d in WorldDB.DEST_ORDER:
+			if WorldDB.DESTINATIONS[d]["faction"] == f:
+				home = _dest(d)
+		rows.append([fd["name"], fd["who"], home, _taste(fd["ideal"]), WorldDB.CUTS[fd["cut"]]["name"], "<br>".join(PackedStringArray(rw))])
+	L.append(_table(["Faction", "Who", "Turf", "Ideal taste", "Favourite cut", "Reputation rewards"], rows))
+	var lv := []
+	for v in Balance.REP_LEVELS:
+		lv.append(_n(float(v)))
+	L.append("")
+	L.append("Reputation levels 1 to 4 need %s points. A cut sold earns %s × (fit - 1) points when the fit is over ×1." % [", ".join(PackedStringArray(lv)), _n(Balance.REP_PER_GOOD_CUT)])
+	return "\n".join(L)
+
+
+static func _meat() -> String:
+	var L := PackedStringArray()
+	L.append("### Cuts")
+	var cuts := []
+	for c in WorldDB.CUTS:
+		var who := ""
+		for id in EnemyDB.TYPES:
+			if EnemyDB.TYPES[id]["cut"] == c:
+				who = EnemyDB.TYPES[id]["name"]
+		var fans := []
+		for f in WorldDB.FACTION_ORDER:
+			if WorldDB.FACTIONS[f]["cut"] == c:
+				fans.append(String(WorldDB.FACTIONS[f]["name"]))
+		cuts.append([WorldDB.CUTS[c]["name"], who, _money(float(WorldDB.CUTS[c]["base"])), ", ".join(PackedStringArray(fans)) if not fans.is_empty() else "-"])
+	L.append(_table(["Cut", "From", "Base value", "Favourite of"], cuts))
+	L.append("")
+	L.append("- A cut's value is its base × (1 + %s × the threat level it dropped at) (+%s per heat-dial level)." % [_n(Balance.MEAT_VALUE_PER_THREAT), _p(Balance.HEAT_DIAL_MEAT, false)])
+	L.append("- **Raw meat spoils:** it loses %s of its value an hour, down to %s. Each Freezer level halves that. Sauce it to stop the clock." % [_p(Balance.RAW_DECAY_PER_HOUR, false), _p(Balance.RAW_FLOOR, false)])
+	L.append("- The **Shoggoth Hatch** takes every raw cut at %s of its value: a dump for leftovers, not a business." % _x(Balance.SHOGGOTH_MULT))
+	L.append("")
+	L.append("### Sauce")
+	L.append("- **Brew** (Production > Kitchen): pick a recipe, fill its ingredient slots (one of each slotted ingredient per batch) and set the taste dials. A batch makes **%d portions** and takes %d minutes (faster with Kitchen levels, which also add pots). One portion sauces one cut." % [Balance.BATCH_PORTIONS, int(Balance.BREW_TIME / 60.0)])
+	L.append("- A sauce's taste = the recipe's base + its ingredients, then the dials (the Spice Rack, Sugar Press and Stock Pot let you nudge each taste by 1 more per level). Each taste caps at %d (Flavor Overdrive raises the cap for extreme fads)." % Balance.TASTE_CAP)
+	var rec := []
+	for r in WorldDB.RECIPES:
+		var rd: Dictionary = WorldDB.RECIPES[r]
+		var src := "from the start" if bool(rd.get("starter", false)) else ""
+		for f in WorldDB.FACTION_ORDER:
+			for lvl in WorldDB.FACTIONS[f]["rewards"]:
+				if String(WorldDB.FACTIONS[f]["rewards"][lvl].get("recipe", "")) == r:
+					src = "%s reputation %d" % [WorldDB.FACTIONS[f]["name"], int(lvl)]
+		rec.append([rd["name"], _taste(rd["base"]), int(rd["slots"]), _x(float(rd["value"])), src])
+	L.append(_table(["Recipe", "Base taste (spicy / sweet / savory)", "Ingredient slots", "Value", "Where"], rec))
+	L.append("")
+	var ing := []
+	for i in WorldDB.INGREDIENTS:
+		var idd: Dictionary = WorldDB.INGREDIENTS[i]
+		var src := "mutants and cats"
+		if bool(idd.get("rare", false)):
+			src = "sold for %s by " % _money(float(idd["price"]))
+			for f in WorldDB.FACTION_ORDER:
+				for lvl in WorldDB.FACTIONS[f]["rewards"]:
+					if String(WorldDB.FACTIONS[f]["rewards"][lvl].get("rare", "")) == i:
+						src += "%s (reputation %d)" % [WorldDB.FACTIONS[f]["name"], int(lvl)]
+			src += "; calico cats"
+		ing.append([idd["name"], _taste(idd["taste"]), src])
+	L.append(_table(["Ingredient", "Adds (spicy / sweet / savory)", "Where"], ing))
+	L.append("")
+	L.append("### Smoking")
+	L.append("- The smoker holds %d cuts, +%d per Smoker level. In a run it cooks (time survived / %d s) of its load; if you die, the load comes out overcooked (%s)." % [Balance.SMOKER_BASE, Balance.SMOKER_PER_LEVEL, int(Balance.COOK_TIME), _x(Balance.OVERCOOKED_MULT)])
+	L.append("- Between runs (and with the game closed) it smokes at %s that speed, a batch at a time, loading itself from your sauced meat (the cuts worth most to the faction you sell to first)." % _p(Balance.SMOKER_IDLE_RATE, false))
+	L.append("")
+	L.append("### Selling")
+	L.append("- Park the truck on a destination (Map tab) to sell to its faction. The counter sells one cut every %d s, %s faster per Serving Counter level, in real time, also while you fight or the game is closed." % [int(Balance.SELL_INTERVAL), _p(Balance.COUNTER_SPEED_PER_LEVEL, false)])
+	L.append("- **Price of a cut** = its value × the sauce's value × **fit** × favourite cut (%s) × (1 - fatigue)." % _x(Balance.FAVORED_CUT_MULT))
+	L.append("- **Fit** runs from %s (the sauce's taste sits right on the faction's ideal) down to %s (%s or more taste points away, counted straight-line across the three tastes). The neutral Outskirts market pays a flat %s and gives no reputation." % [_x(Balance.FIT_BEST), _x(Balance.FIT_WORST), _n(Balance.FIT_DIST_SCALE), _x(Balance.NEUTRAL_FIT)])
+	L.append("- **Fatigue:** each cut sold adds %s to that faction's fatigue for the sauce's strongest taste, up to %s; it wears off at %s an hour. Rotating sauces pays a little; volume still wins." % [_p(Balance.FATIGUE_PER_CUT, false), _p(Balance.FATIGUE_MAX, false), _p(Balance.FATIGUE_RECOVERY_PER_HOUR, false)])
+	L.append("- **Fads:** every %d hours a new fad shifts one of a faction's tastes up or down by %d for %d hours. The Map shows today's tastes." % [int(Balance.FAD_PERIOD / 3600.0), Balance.FAD_SHIFT, int(Balance.FAD_DURATION / 3600.0)])
+	return "\n".join(L)
+
+
+static func _smokehouse() -> String:
+	var L := PackedStringArray()
+	L.append("The hub between runs. Tabs: **Loadout**, **Production**, **Map**, **Crew**; the cat counter is always on the right.")
+	L.append("")
+	L.append("### Loadout")
+	L.append("- The seven part slots, a tank mod for each mounted tank, the fuel in each tank, and armor. The preview pig rebuilds as you swap.")
+	L.append("- **Loadouts:** save the gun under a name and put it back on later; copy or import a build code to share one.")
+	L.append("- **Stash:** filter by worn, unworn, locked, tier, slot or lane. **Lock** a part to protect it. **Scrap** a part (or SCRAP SHOWN for everything the filters show, or SCRAP JUNK) for materials; a set piece is broken down for Blueprint Shards instead. Parts you or a cat wear, locked parts and parts in a saved loadout are never scrapped.")
+	L.append("- **Scrapping** returns %s of the part's crafting materials (by quality) plus %d + %d per tier Scrap Metal, teaches you its lane, records its affixes in the **Library**, and gives Mutagen for Mutated (%d) and Malevolent (%d) parts." % [
+		_p(Balance.SCRAP_MAT_REFUND, false), Balance.SCRAP_METAL_BASE, Balance.SCRAP_METAL_PER_TIER, int(EndgameDB.MUTAGEN_SCRAP[3]), int(EndgameDB.MUTAGEN_SCRAP[4])])
+	L.append("- **Loot filter** (the LOOT button): choose which salvage to keep (tiers, lanes, qualities, slots, only upgrades over what you wear, behaviors; sets, Malevolent parts and keystones can always be kept). The rest is scrapped on the way home, from your runs and the crew's. SALVAGE NOW applies it to the stash.")
+	L.append("")
+	L.append("### Workbench (Production)")
+	L.append("- **CRAFT:** pick a slot and a tier, then any lane you know. A part costs ◆ plus its slot's material (%s for T1 to T4). Workbench levels raise the odds of a better quality." % ", ".join(PackedStringArray([str(ItemDB.TIER_MATERIAL_COST[1]), str(ItemDB.TIER_MATERIAL_COST[2]), str(ItemDB.TIER_MATERIAL_COST[3]), str(ItemDB.TIER_MATERIAL_COST[4])])))
+	L.append("- **SETS:** buy set blueprints with Shards and craft the pieces (they roll a lane at your best tier).")
+	L.append("- **REFINE:**")
+	L.append("  - **Quality up** one step at a time (◆ and materials; Mutated to Malevolent costs %s)." % _x(Balance.MAL_UPGRADE_MULT))
+	L.append("  - **Reroll** one affix (◆; the second affix you touch on a part adds materials, the third Shards). Each try on the same affix costs %s more, up to %s." % [_p(Balance.REROLL_COST_GROWTH - 1.0, false), _x(Balance.REROLL_COST_CAP)])
+	L.append("  - **Optimize** an affix: +10% of its range toward the top, paid in the slot's material.")
+	L.append("  - **Recalibrate** an affix into one your Library has recorded for that slot, at the recorded value (no stronger than the part's quality allows), for twice the reroll price.")
+	L.append("  - **Mutate** the behavior (or add one at Mutated quality and up) for Mutagen: 1 (T1 and T2), 2 (T3), 4 (T4).")
+	L.append("  - **Re-forge** a part into another lane of its slot that you know, keeping its tier, quality, affixes and behavior, for twice the tier's material and a quarter of the part's price.")
+	L.append("")
+	L.append("### The yard and the shack")
+	var rows := []
+	for id in WorldDB.UPGRADES:
+		var u: Dictionary = WorldDB.UPGRADES[id]
+		rows.append([u["name"], String(u["where"]).capitalize(), u["desc"], int(u["max"]), _cost(WorldDB.cost_at(u["cost"], 0))])
+	L.append(_table(["Upgrade", "Where", "What it does", "Max level", "First level"], rows))
+	L.append("")
+	L.append("Prices in ◆ rise with each level; materials rise a step each level. Each material holds %d, +%d per Storage Shed level, and each ingredient %d, +%d per Pantry level (run loot can overfill these; vats and cats stop at them)." % [
+		Balance.MAT_CAP_BASE, Balance.MAT_CAP_PER_SHED, Balance.ING_CAP_BASE, Balance.ING_CAP_PER_PANTRY])
+	L.append("")
+	L.append("### While you're away")
+	L.append("Brewing, the vats, spoilage, fatigue, cats, the smoker, sales and crew trips all run on real time and catch up when you come back.")
+	return "\n".join(L)
+
+
+static func _cats() -> String:
+	var L := PackedStringArray()
+	L.append("### The cat counter")
+	L.append("- Stray cats line up at the counter, one every %d s (%s faster per Catnip Plant level). Up to %d wait in line, +%d per Bigger Counter level." % [int(Balance.CAT_INTERVAL), _p(Balance.CATNIP_SPEED_PER_LEVEL, false), Balance.CAT_QUEUE_BASE, Balance.CAT_QUEUE_PER_LEVEL])
+	L.append("- **High five** the cat at the front for what it brings, or **hire** it for your crew.")
+	var total := 0.0
+	for c in WorldDB.CATS:
+		total += float(WorldDB.CATS[c]["weight"])
+	var brings := {"cash": "Energy Sprinkles (%s + %s per best threat level)" % [_n(Balance.CAT_CASH_BASE), _n(Balance.CAT_CASH_PER_BEST_THREAT)],
+		"ingredient": "a sauce ingredient", "rare_ingredient": "a rare ingredient", "shards": "%d to %d Blueprint Shards" % [Balance.CAT_SHARDS_MIN, Balance.CAT_SHARDS_MAX],
+		"mutagen": "%d Mutagen" % Balance.CAT_MUTAGEN}
+	var rows := []
+	for c in WorldDB.CATS:
+		var cd: Dictionary = WorldDB.CATS[c]
+		var r: String = cd["reward"]
+		var what: String = brings.get(r, "")
+		if r == "mat":
+			what = _mat(cd["mat"])
+		rows.append([cd["name"], what, _p(float(cd["weight"]) / total, false), WorldDB.CREW_PERKS[c]["text"]])
+	L.append(_table(["Cat", "High five brings", "How often", "Knack on the crew"], rows))
+	L.append("")
+	L.append("**Lures** (bought once, one active at a time) make a group of cats show up %s as often:" % _x(Balance.LURE_WEIGHT))
+	for id in WorldDB.LURES:
+		var lu: Dictionary = WorldDB.LURES[id]
+		L.append("- **%s** (%s): %s" % [lu["name"], _cost(lu["cost"]), lu["desc"]])
+	L.append("")
+	L.append("### The crew")
+	var hc := []
+	for c in Balance.CREW_HIRE_COSTS:
+		hc.append(_money(float(c)))
+	L.append("- Hire up to **%d cats** off the counter: %s for the first, second and third. Its coat is its knack (table above)." % [Balance.CREW_MAX, ", ".join(PackedStringArray(hc))])
+	L.append("- **Kit them** on the Crew tab with your spare parts and fuels: the same seven slots, tanks and tank mods. A part is worn by one fighter at a time, you or one cat. BEST FREE PARTS fills a kit from parts nobody wears.")
+	var mins := []
+	for m in Balance.CREW_TRIP_MINUTES:
+		mins.append(("%d minutes" % int(m)) if int(m) < 60 else ("%d hour%s" % [int(m) / 60, "" if int(m) == 60 else "s"]))
+	L.append("- **Expeditions:** send a cat to an open destination at a threat up to your best, for %s. It fights on its own (also with the game closed) and brings home what a run would: meat, materials, ingredients, salvage (through your loot filter), set pieces and Mutagen. Longer trips bring more, but less a minute." % ", ".join(PackedStringArray(mins)))
+	L.append("- The planner shows the threat the cat's kit should hold, the **odds** of a clean trip (%s to %s) and the expected haul. A trip that goes wrong brings home %s to %s of the haul, and the cat rests for a while (%s of the trip, at least %d minutes)." % [
+		_p(Balance.CREW_ODDS_MIN, false), _p(Balance.CREW_ODDS_MAX, false), _p(Balance.CREW_FAIL_HAUL_MIN, false), _p(Balance.CREW_FAIL_HAUL_MAX, false), _p(Balance.CREW_REST_FRAC, false), int(Balance.CREW_REST_MIN / 60.0)])
+	L.append("- **RECALL** brings a cat home early with a quarter of the haul. While it's out, its parts stay with it.")
+	return "\n".join(L)
+
+
+static func _endgame() -> String:
+	var L := PackedStringArray()
+	L.append("### Infested runs")
+	L.append("Past threat **%d** a run turns Infested:" % EndgameDB.INFESTED_FROM)
+	L.append("- salvage is T4 only, and Malevolent parts drop (each level adds %s quality steps);" % _n(Balance.INFESTED_QUALITY_PER_LEVEL))
+	L.append("- every level adds a **mutator** (below), and each one raises salvage quality and Mutagen;")
+	L.append("- keystones turn up more often (%s of crates); elites drop from 2 levels higher, so theirs turn Infested at threat %d." % [_pp(EndgameDB.KEYSTONE_CHANCE_INFESTED), EndgameDB.INFESTED_FROM - 2])
+	var rows := []
+	for mid in EndgameDB.MUTATORS:
+		var m: Dictionary = EndgameDB.MUTATORS[mid]
+		rows.append([m["name"], m["desc"]])
+	L.append(_table(["Mutator", "What it does"], rows))
+	L.append("")
+	L.append("### The weekly Gauntlet")
+	L.append("- Opens at best threat %d. Each week has one destination and %d mutators, the same for everyone. Arm it with WEEKLY GAUNTLET on the Map and your next run is the Gauntlet: it starts at threat %d with those mutators." % [EndgameDB.GAUNTLET_START_THREAT, EndgameDB.GAUNTLET_MUTATORS, EndgameDB.GAUNTLET_START_THREAT])
+	L.append("- The board keeps your best Gauntlet runs of the week (deepest threat, then longest time), by main fuel, with each run's build code to copy.")
+	L.append("")
+	L.append("### Mutagen and Shards")
+	L.append("- **Mutagen:** elites past threat 15 (%s), scrapping Mutated (%d) and Malevolent (%d) parts, radiant cats. Spend it to mutate behaviors." % [_p(EndgameDB.MUTAGEN_ELITE_CHANCE, false), int(EndgameDB.MUTAGEN_SCRAP[3]), int(EndgameDB.MUTAGEN_SCRAP[4])])
+	L.append("- **Blueprint Shards:** breaking down set pieces, tuxedo cats. Spend them on set blueprints (%d) and a destination's featured slot (%d)." % [Balance.SET_BLUEPRINT_COST, EndgameDB.TARGET_PICK_SHARDS])
+	L.append("")
+	L.append("### Where to push")
+	L.append("- Compare destinations by their growth: the Rust Flats piles on armor, the Glow Crater shields, the Sewer Delta health. Bring fuels and parts that answer the pool that grows fastest there.")
+	L.append("- The Shoggoth's AUTO truck setting and the crew planner both use the same estimate of what your kit holds at a destination: a good guide to how deep to go.")
+	return "\n".join(L)
+
+
+static func _help() -> String:
+	var L := PackedStringArray()
+	L.append("### Saves")
+	L.append("- Every version keeps its own save, so updating never breaks your game. The main menu offers to **import** the newest older save while the new one has no progress.")
+	L.append("- The game saves after every change. Settings has the window size, fullscreen, fire effects (LIVE HIGH, LIVE LOW or CLASSIC: lower them if it runs slowly) and an FPS counter.")
+	L.append("")
+	L.append("### Logs (for bug reports)")
+	L.append("- With **Settings > DEBUG LOG** on (the default), each session writes a text file to a **logs** folder next to the game: your kit, every run in detail, hub actions, the crew and any errors. **OPEN LOG FOLDER** opens it.")
+	L.append("- The result screen's **COPY RUN LOG** copies just that run, ready to paste.")
+	L.append("- **Settings > DUMP CAREER** writes your whole career (every run, milestones, how the kit changed, hour by hour) to one file in the same folder.")
+	L.append("- The Windows download is a debug build so the log catches every error; it can run a little slower than a release build would.")
+	L.append("")
+	L.append("### This guide")
+	L.append("- It's in the game (**F1**) and on the download page as **WIKI.md** (%s/blob/HEAD/WIKI.md), and both are written from the game's data by each build, so they always match the version you have." % SITE)
+	return "\n".join(L)

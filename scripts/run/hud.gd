@@ -444,7 +444,13 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 ## v0.6.10: caught before the GUI (Tab is also the "next control" key), as in the Smokehouse.
+## v0.7.4: F1 pauses the run and opens the guide.
 func _input(event: InputEvent) -> void:
+	if not _menu.visible and not _result_panel.visible and event.is_action_pressed("guide"):
+		_pause_tree()
+		_menu.open_guide_only("runs")
+		get_viewport().set_input_as_handled()
+		return
 	if _menu.visible or _result_panel.visible or not event.is_action_pressed("status"):
 		return
 	_pause_tree()

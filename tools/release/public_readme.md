@@ -2,6 +2,8 @@
 
 A pig with a flamethrower roasts mutants for meat. This page only hosts the Windows test builds.
 
+**[The wiki](WIKI.md)** explains everything: runs and drops, the flamethrower, every loot lane, set, fuel and mutant, the market, cats and the endgame. It's written from the game's data with every release, and the same pages are in the game (**F1**).
+
 ## Download
 
 **[Download v{v} for Windows](https://github.com/{repo}/releases/download/v{v}/MalevolentMeatMaster_v{v}_windows.zip)** ({mb} MB). Older versions are on the [Releases page](https://github.com/{repo}/releases).
@@ -28,6 +30,7 @@ Back at the Smokehouse you turn the meat into money. In the Kitchen, brew a sauc
 | Pause / menu | Esc |
 | Flamethrower sheet | Tab |
 | Fullscreen | F11 or Alt+Enter |
+| The guide (the wiki, in the game) | F1 |
 
 ## Your save
 
