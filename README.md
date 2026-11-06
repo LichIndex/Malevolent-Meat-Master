@@ -1,8 +1,28 @@
-# Malevolent Meat Master: v0.6.9 (the balance pass, bug fixes, any screen size, a quicker Rust Flats, a rebuilt flamethrower, a smoker that keeps going, locks and a loot filter, clearer part lists, fire that fills the cone)
+# Malevolent Meat Master: v0.6.10 (the balance pass, bug fixes, any screen size, a quicker Rust Flats, a rebuilt flamethrower, a smoker that keeps going, locks and a loot filter, clearer part lists, fire that fills the cone, sets in any slot, heat to manage)
 
-The sixth build of the pig-with-a-flamethrower extraction game. It is v0.5 (live fire) with a full balance pass and an FPS counter. v0.6.1 is v0.6 with one map change, v0.6.2 is v0.6.1 after a bug pass, v0.6.3 is v0.6.2 with screen-size options, v0.6.4 is v0.6.3 with a quicker Rust Flats climb, v0.6.5 is v0.6.4 with the flamethrower's look rebuilt, v0.6.6 is v0.6.5 with a smoker that also smokes between runs, v0.6.7 is v0.6.6 with part locks, stash filters, mass scrapping and a loot filter, v0.6.8 is v0.6.7 with part lists that show whole names and colour parts by tier, and v0.6.9 is v0.6.8 with live fire that fills wide cones. **BALANCE_REPORT.md** has every number behind it; **BALANCE_LAB.md** the method.
+The sixth build of the pig-with-a-flamethrower extraction game. It is v0.5 (live fire) with a full balance pass and an FPS counter. v0.6.1 is v0.6 with one map change, v0.6.2 is v0.6.1 after a bug pass, v0.6.3 is v0.6.2 with screen-size options, v0.6.4 is v0.6.3 with a quicker Rust Flats climb, v0.6.5 is v0.6.4 with the flamethrower's look rebuilt, v0.6.6 is v0.6.5 with a smoker that also smokes between runs, v0.6.7 is v0.6.6 with part locks, stash filters, mass scrapping and a loot filter, v0.6.8 is v0.6.7 with part lists that show whole names and colour parts by tier, v0.6.9 is v0.6.8 with live fire that fills wide cones, and v0.6.10 is v0.6.9 with sets that roll in any slot, heat you have to manage, a cat for every resource and a Tab fix. **BALANCE_REPORT.md** has every number behind it; **BALANCE_LAB.md** the method.
 
-## What's new in v0.6.9 (fire that fills the cone)
+## What's new in v0.6.10 (playtest notes: sets, heat, cats, Tab)
+
+- **Sets roll in any slot.** Every set now has a piece for all seven gun slots (45 new pieces, 105 in all), and set pieces drop, and can be crafted, in any of them. The 2, 3 and 4-piece bonuses are unchanged: wear any two, three or four pieces of a set, in whichever slots suit your build, and keep your best lane parts in the rest. A reputation reward that gave a set's blueprints gives the new pieces' too (also for older saves). Tank mods aren't set pieces.
+- **Heat you have to manage.** Heat now builds on a curve of the gun's flow and harder, so every gun has to ease off the trigger: a typical kit overheats after **about 5–8 s of solid fire at any tier** (v0.6.9: 52 s for the starter gun, 12–17 s in the early game), hot fuels (Hooch, Thermite, Fryer Oil) after about 3 s, an Insulated shroud after about 10–13 s, and the starter gun after about 13 s. Cooling from full still takes about 3 s (9 s with Insulated). Overheating works as before: at 80% the gun hisses and loses 30% flow, at 100% it burns your armor and then you. The numbers are `Balance.HEAT_GAIN`, `HEAT_FLOW_REF` and `HEAT_FLOW_EXP`; `HEAT_GAIN = 1, HEAT_FLOW_EXP = 0` is the old heat.
+- **A cat for every resource**, the rarer ones a little less common:
+  | Cat | Brings | Share |
+  |---|---|---|
+  | Long-haired | Energy Sprinkles | 26% |
+  | Short-haired | Scrap Metal (1–2) | 16% |
+  | Glowing (new) | Chemicals (1–2) | 14% |
+  | Mutant | Mutant Bits (1–2) | 14% |
+  | Hairless | a common ingredient | 14% |
+  | Calico (new) | a rare ingredient | 7% |
+  | Tuxedo (new) | Blueprint Shards (1–2) | 5% |
+  | Radiant (new) | Mutagen (1) | 4% |
+
+  The counter says what the front cat brings, and the queue's tooltips name each cat. The Laser Pointer lure now brings all three material cats and the Glowing Fish both ingredient cats. The new cats are recoloured placeholders (ART_GUIDE.md has prompts for real ones).
+- **Tab closes the flamethrower sheet.** Tab is also Godot's "move to the next control" key, so once any tab or button had focus, Tab moved the focus instead of opening or closing the sheet. The sheet's key is now handled before that, in the Smokehouse and in runs (but not while you type a loadout name).
+- v0.6.10 has its own save folder and imports a v0.6.9 save from the main menu (shown while it has no progress). With no v0.6.9 save it offers v0.6.8, then older ones.
+
+## What came in v0.6.9 (fire that fills the cone)
 
 Damage has always landed in a cone (its width and range are the gun's CONE and RANGE), but the live fire drew one jet whatever the cone, so wide nozzles looked far narrower than they hit. v0.6.9 makes the fire fit the cone better and keeps the fluid look. **Looks only:** damage, the cone and every number are unchanged.
 
@@ -21,7 +41,7 @@ Damage has always landed in a cone (its width and range are the gun's CONE and R
 - **Flames die off past the range.** Heat cools fast once it passes the gun's range, so faint fire no longer drifts a third past where damage stops (burning Napalm, Lard and Fryer Oil can still land a little past it).
 - **Narrow cones** (the starter bell, Lances, anything under 30°) keep the single jet; only the cut-off past the range is new for them. Backdraft Ring is unchanged. The Gatling Drum on a wide nozzle gives the tongues to its tanks in turn, so each fuel shows its own colours.
 - The settings are in `scripts/run/fire_sim.gd` (`TONGUE_*`, `FEED_FRAC`, `STEER_*`, `REACH_*`), and `FireSim.tongues_on = false` brings back the v0.6.8 fire. `dev/fire_cone_probe.tscn` measures any nozzle and fuel against its cone.
-- v0.6.9 has its own save folder and imports a v0.6.8 save from the main menu (shown while it has no progress). With no v0.6.8 save it offers v0.6.7, then older ones.
+- v0.6.9 had its own save folder and imported a v0.6.8 save.
 
 ## What came in v0.6.8 (part lists you can read)
 
@@ -214,18 +234,18 @@ Art: the HD post-apocalyptic art pack, fitted to the game by `tools/art_pipeline
 
 ## Opening it
 
-**No Godot? Play the Windows build.** Every version from v0.6.9 has a release with `MalevolentMeatMaster_vX_windows.zip`, on this repository's **Releases** page and, for testers without access to it, on the public [MMM-Malevolent-Meat-Master](https://github.com/LichIndex/MMM-Malevolent-Meat-Master) page (downloads only, no code): unzip it and run the .exe (one file, the game is packed inside). It isn't code-signed, so Windows SmartScreen may say *Windows protected your PC*: *More info* > *Run anyway*. `README_FIRST.txt` in the zip has the controls and where saves go. Saves work exactly as below (`%APPDATA%\MalevolentMeatMaster_v069\` and so on).
+**No Godot? Play the Windows build.** Every version from v0.6.9 has a release with `MalevolentMeatMaster_vX_windows.zip`, on this repository's **Releases** page and, for testers without access to it, on the public [MMM-Malevolent-Meat-Master](https://github.com/LichIndex/MMM-Malevolent-Meat-Master) page (downloads only, no code): unzip it and run the .exe (one file, the game is packed inside). It isn't code-signed, so Windows SmartScreen may say *Windows protected your PC*: *More info* > *Run anyway*. `README_FIRST.txt` in the zip has the controls and where saves go. Saves work exactly as below (`%APPDATA%\MalevolentMeatMaster_v0610\` and so on).
 
 To open the project in Godot instead:
 
 1. Install **Godot 4.7.2**, the current stable release (standard build). The project is saved in Godot 4.7 format and is tested on 4.7.2. Older 4.x editors will warn that it was made with a newer version.
-2. In the Project Manager choose **Import** and select `project.godot` **in this folder** (your copy of the repository; the `versions/v0.6.9` branch keeps this build as it shipped).
-3. The first open imports the art. Press **F5** to play. To keep your progress, press **IMPORT v0.6.8 SAVE** on the main menu before starting (with no v0.6.8 save it offers v0.6.7, then v0.6.6, v0.6.5, v0.6.4, v0.6.3, v0.6.2, v0.6.1, v0.6, v0.5, v0.4 and v0.3).
+2. In the Project Manager choose **Import** and select `project.godot` **in this folder** (your copy of the repository; the `versions/v0.6.10` branch keeps this build as it shipped).
+3. The first open imports the art. Press **F5** to play. To keep your progress, press **IMPORT v0.6.9 SAVE** on the main menu before starting (with no v0.6.9 save it offers v0.6.8, then v0.6.7, v0.6.6, v0.6.5, v0.6.4, v0.6.3, v0.6.2, v0.6.1, v0.6, v0.5, v0.4 and v0.3).
 4. Press **F11** for fullscreen, or pick a **WINDOW SIZE** in Settings.
 
-**It is completely separate from v0.1 to v0.6.8.** This build has its own project name (*Malevolent Meat Master v0.6.9*), its own save folder (`MalevolentMeatMaster_v069`) and its own save file (`meatmaster_v069_save.json`, with `.bak` the save before it). Your older games and saves are never touched (importing only reads them). Godot also skips any sub-folder that holds its own `project.godot`, so keeping this folder inside the v0.1 folder doesn't affect v0.1.
+**It is completely separate from v0.1 to v0.6.9.** This build has its own project name (*Malevolent Meat Master v0.6.10*), its own save folder (`MalevolentMeatMaster_v0610`) and its own save file (`meatmaster_v0610_save.json`, with `.bak` the save before it). Your older games and saves are never touched (importing only reads them). Godot also skips any sub-folder that holds its own `project.godot`, so keeping this folder inside the v0.1 folder doesn't affect v0.1.
 
-On Windows the save is in `%APPDATA%\MalevolentMeatMaster_v069\` (settings, including the window size, in `settings.cfg` next to it). **NEW GAME** on the main menu clears it (after asking).
+On Windows the save is in `%APPDATA%\MalevolentMeatMaster_v0610\` (settings, including the window size, in `settings.cfg` next to it). **NEW GAME** on the main menu clears it (after asking).
 
 ## Controls
 
@@ -329,6 +349,7 @@ The spec marks some numbers as *proposed*, and a few details only came up while 
 | **Spoilage** | Raw meat loses 10% of its value per hour, down to a 20% floor. Each freezer level halves the rate. |
 | **Storage caps** | Each material caps at 150 (+150 per shed level). Each ingredient caps at 20 (+20 per pantry level). Run loot can overfill the caps; vats and cats stop at them. |
 | **Set pity** | A set blueprint costs 30 Blueprint Shards. Breaking down a set piece gives 10 + 2 × quality shards. Hellmouth blueprints need one found Hellmouth piece first, or Glow Cult reputation 4. |
+| **Heat (v0.6.10)** | Heat per fuel unit is the fuel's heat x 0.4 x (extra tanks +15% each) x `HEAT_GAIN` (2) x (30 / flow)^0.5, so heat per second grows with the square root of flow: a typical kit overheats after 5–8 s of solid fire at any tier. |
 | **Elites** | 1% chance, +0.2% per threat level and +1% per heat-dial level. Elites have triple pools, always drop meat, and have a 40% chance to drop a set piece. |
 | **Smoker and counter** | The smoker holds 40 cuts, +40 per level (one batch per run, or one per 3:00 between runs). The counter sells one cut every 10 s, 50% faster per level. |
 | **Scrapping** | Salvage gives parts, not money: scrapping a part returns half its crafting materials (times quality) plus 1 + 2 per tier Scrap Metal, and can overfill storage like run loot. It also teaches the part's lane, records its affixes in the Library, and gives Mutagen for Mutated (1) and Malevolent (5) parts. |
@@ -417,6 +438,7 @@ tools/placeholder_art/         the old placeholder art generators
 
 The test scenes write to their own save files and never touch your real save.
 
+* `v0610_test.tscn` (26 checks) covers v0.6.10: its own save folder (importing a v0.6.9 save first); Tab opening and closing the flamethrower sheet even with a button focused (and C not opening it while typing a name); heat (the curve, every tier's two-tank Heatsink kit overheating in 4–9 s, the starter in under 20 s, Insulated longer and hot fuels faster, cooling in a few seconds, and the lab's switch back to the old heat); a cat for each of the eight resources, the rare ones less common, each bringing its own resource, with art, and older saves' cats still valid; every set having a piece for all seven slots (105 in all) with its 2/3/4 bonuses, set pieces dropping in every slot, a set completed in its new slots, and claimed reputation rewards giving the new blueprints.
 * `v069_test.tscn` (15 checks) covers v0.6.9's tongue fan without a display: its own save folder (importing a v0.6.8 save first), how many tongues each cone fires (none under 30°, 2 to 5 above), that they sit evenly inside the cone with gaps, that a fuel's spread changes their width not their number, and that the sim and shaders are wired up (Backdraft Ring keeps its ring).
 * `dev/fire_cone_probe.tscn` measures how well the live fire fills a cone (it needs a display and `--fixed-fps 60`): `-- nozzle=nozzle_fan_t4 fuel=fuel_lard [q=1] [shot=/abs/f.png] [tongues=0]` prints how much of the cone the solid and faint flame cover, how much spills out, how far it reaches and its width along the range. With `check` it fails unless a wide cone's solid flame covers a third of it or more, spills under 15% and reaches 85–115% of the range.
 * `v068_test.tscn` (26 checks) covers v0.6.8's part rows:
@@ -516,6 +538,7 @@ godot --headless --path . res://tests/v066_test.tscn
 godot --headless --path . res://tests/v067_test.tscn
 godot --headless --path . res://tests/v068_test.tscn
 godot --headless --path . res://tests/v069_test.tscn
+godot --headless --path . res://tests/v0610_test.tscn
 godot --path . --fixed-fps 60 res://dev/fire_cone_probe.tscn -- nozzle=nozzle_bloom_t4 fuel=fuel_napalm check
 godot --path . res://tests/display_test.tscn -- /abs/shot/dir
 godot --path . --fixed-fps 60 res://tests/fire_demo.tscn -- check key=key_backdraft_ring fuels=fuel_rad

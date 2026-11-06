@@ -62,6 +62,35 @@ cost = 1800
 tier = 3
 art = "part_shroud_radiator"
 
+[sub_resource type="Resource" id="Resource_v0610_deep_fryer_line"]
+script = ExtResource("2_qymde")
+id = "deep_fryer_line"
+display_name = "Fryer Hose"
+description = "Slick inside and out."
+cost = 1800
+tier = 3
+hose_color = Color(1, 0.7019608, 0.2784314, 1)
+
+[sub_resource type="Resource" id="Resource_v0610_deep_fryer_chassis"]
+script = ExtResource("2_qymde")
+id = "deep_fryer_chassis"
+display_name = "Fryer Rack"
+slot = "chassis"
+description = "Holds two baskets, or two tanks."
+cost = 1800
+tier = 3
+art = "part_chassis_twin"
+
+[sub_resource type="Resource" id="Resource_v0610_deep_fryer_pump"]
+script = ExtResource("2_qymde")
+id = "deep_fryer_pump"
+display_name = "Oil Skimmer"
+slot = "pump"
+description = "Skims the good stuff off the top."
+cost = 1800
+tier = 3
+art = "part_pump_bilge"
+
 [resource]
 script = ExtResource("3_fxmlr")
 id = "deep_fryer"
@@ -70,7 +99,7 @@ color = Color(1, 0.7019608, 0.2784314, 1)
 fuel = "fuel_fryer"
 drops_at = "sewer_delta"
 build = "Brawler"
-pieces = Array[ExtResource("2_qymde")]([SubResource("Resource_03qcp"), SubResource("Resource_eny7n"), SubResource("Resource_fixon"), SubResource("Resource_6gl53")])
+pieces = Array[ExtResource("2_qymde")]([SubResource("Resource_03qcp"), SubResource("Resource_eny7n"), SubResource("Resource_fixon"), SubResource("Resource_6gl53"), SubResource("Resource_v0610_deep_fryer_line"), SubResource("Resource_v0610_deep_fryer_chassis"), SubResource("Resource_v0610_deep_fryer_pump")])
 bonus_2 = SubResource("Resource_lrww0")
 bonus_3 = SubResource("Resource_8xdrg")
 bonus_4 = SubResource("Resource_qjxgk")

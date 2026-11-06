@@ -61,6 +61,36 @@ cost = 1800
 tier = 3
 art = "part_filter_charcoal"
 
+[sub_resource type="Resource" id="Resource_v0610_boiler_room_nozzle"]
+script = ExtResource("2_0ieea")
+id = "boiler_room_nozzle"
+display_name = "Boiler Whistle"
+slot = "nozzle"
+description = "Shrieks at full pressure."
+cost = 1800
+tier = 3
+art = "part_nozzle_fan"
+
+[sub_resource type="Resource" id="Resource_v0610_boiler_room_chassis"]
+script = ExtResource("2_0ieea")
+id = "boiler_room_chassis"
+display_name = "Boiler Cradle"
+slot = "chassis"
+description = "Bolted to a radiator stand."
+cost = 1800
+tier = 3
+art = "part_chassis_twin"
+
+[sub_resource type="Resource" id="Resource_v0610_boiler_room_igniter"]
+script = ExtResource("2_0ieea")
+id = "boiler_room_igniter"
+display_name = "Boiler Pilot"
+slot = "igniter"
+description = "The pilot light never goes out. Never."
+cost = 1800
+tier = 3
+art = "part_igniter_flare"
+
 [resource]
 script = ExtResource("3_rm7mt")
 id = "boiler_room"
@@ -69,7 +99,7 @@ color = Color(0.7607843, 0.4862745, 0.22745098, 1)
 fuel = "fuel_hooch"
 drops_at = "outskirts"
 build = "Furnace"
-pieces = Array[ExtResource("2_0ieea")]([SubResource("Resource_0bvwr"), SubResource("Resource_tr6ey"), SubResource("Resource_3pkr4"), SubResource("Resource_2u3gj")])
+pieces = Array[ExtResource("2_0ieea")]([SubResource("Resource_0bvwr"), SubResource("Resource_tr6ey"), SubResource("Resource_3pkr4"), SubResource("Resource_2u3gj"), SubResource("Resource_v0610_boiler_room_nozzle"), SubResource("Resource_v0610_boiler_room_chassis"), SubResource("Resource_v0610_boiler_room_igniter")])
 bonus_2 = SubResource("Resource_dcn1f")
 bonus_3 = SubResource("Resource_gmu7r")
 bonus_4 = SubResource("Resource_dl2v6")

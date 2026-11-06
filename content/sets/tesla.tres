@@ -60,6 +60,36 @@ cost = 1200
 flow = 16.0
 hose_color = Color(0.43529412, 0.9411765, 1, 1)
 
+[sub_resource type="Resource" id="Resource_v0610_tesla_nozzle"]
+script = ExtResource("2_o8jcq")
+id = "tesla_nozzle"
+display_name = "Tesla Prong"
+slot = "nozzle"
+description = "Fire jumps the gap."
+cost = 1200
+tier = 2
+art = "part_nozzle_fan"
+
+[sub_resource type="Resource" id="Resource_v0610_tesla_chassis"]
+script = ExtResource("2_o8jcq")
+id = "tesla_chassis"
+display_name = "Tesla Frame"
+slot = "chassis"
+description = "Grounded. Probably."
+cost = 1200
+tier = 2
+art = "part_chassis_twin"
+
+[sub_resource type="Resource" id="Resource_v0610_tesla_shroud"]
+script = ExtResource("2_o8jcq")
+id = "tesla_shroud"
+display_name = "Tesla Cage"
+slot = "shroud"
+description = "Faraday-approved."
+cost = 1200
+tier = 2
+art = "part_shroud_radiator"
+
 [resource]
 script = ExtResource("3_myhwj")
 build = "Lancer"
@@ -68,7 +98,7 @@ display_name = "Tesla Coilworks"
 color = Color(0.43529412, 0.9411765, 1, 1)
 fuel = "fuel_ion"
 drops_at = "glow_crater"
-pieces = Array[ExtResource("2_o8jcq")]([SubResource("Resource_tse51"), SubResource("Resource_mtl1x"), SubResource("Resource_2povr"), SubResource("Resource_0q144")])
+pieces = Array[ExtResource("2_o8jcq")]([SubResource("Resource_tse51"), SubResource("Resource_mtl1x"), SubResource("Resource_2povr"), SubResource("Resource_0q144"), SubResource("Resource_v0610_tesla_nozzle"), SubResource("Resource_v0610_tesla_chassis"), SubResource("Resource_v0610_tesla_shroud")])
 bonus_2 = SubResource("Resource_mos1l")
 bonus_3 = SubResource("Resource_61yvd")
 bonus_4 = SubResource("Resource_38rou")

@@ -169,16 +169,21 @@ const UPGRADES := {
 ## Cat lures: owned once, then pick one to be active.
 const LURES := {
 	"lure_long":  {"name": "Brushed Yarn", "coat": "long", "cost": {"cash": 250}, "desc": "Long-haired cats (Energy Sprinkles) show up 3x as often."},
-	"lure_short": {"name": "Laser Pointer", "coat": "short", "cost": {"cash": 250}, "desc": "Short-haired cats (materials) show up 3x as often."},
-	"lure_odd":   {"name": "Glowing Fish", "coat": "odd", "cost": {"cash": 250}, "desc": "Hairless and mutant cats (ingredients) show up 3x as often."},
+	"lure_short": {"name": "Laser Pointer", "coat": "short", "cost": {"cash": 250}, "desc": "Material cats (short-haired, glowing and mutant) show up 3x as often."},
+	"lure_odd":   {"name": "Glowing Fish", "coat": "odd", "cost": {"cash": 250}, "desc": "Ingredient cats (hairless and calico) show up 3x as often."},
 }
 
 ## coat -> reward. "odd" groups hairless + mutant for lures.
 const CATS := {
-	"long":     {"name": "Long-haired cat", "reward": "cash", "weight": 35.0, "group": "long", "art": "cat_long"},
-	"short":    {"name": "Short-haired cat", "reward": "materials", "weight": 35.0, "group": "short", "art": "cat_short"},
-	"hairless": {"name": "Hairless cat", "reward": "ingredient", "weight": 18.0, "group": "odd", "art": "cat_hairless"},
-	"mutant":   {"name": "Mutant cat", "reward": "ingredient", "weight": 12.0, "group": "odd", "art": "cat_mutant"},
+	# v0.6.10: one cat for each resource; the rarer the resource, the rarer the cat
+	"long":     {"name": "Long-haired cat", "reward": "cash", "weight": 26.0, "group": "long", "art": "cat_long"},
+	"short":    {"name": "Short-haired cat", "reward": "mat", "mat": "scrap", "weight": 16.0, "group": "short", "art": "cat_short"},
+	"glow":     {"name": "Glowing cat", "reward": "mat", "mat": "chem", "weight": 14.0, "group": "short", "art": "cat_glow"},
+	"mutant":   {"name": "Mutant cat", "reward": "mat", "mat": "bits", "weight": 14.0, "group": "short", "art": "cat_mutant"},
+	"hairless": {"name": "Hairless cat", "reward": "ingredient", "weight": 14.0, "group": "odd", "art": "cat_hairless"},
+	"calico":   {"name": "Calico cat", "reward": "rare_ingredient", "weight": 7.0, "group": "odd", "art": "cat_calico"},
+	"tuxedo":   {"name": "Tuxedo cat", "reward": "shards", "weight": 5.0, "group": "rare", "art": "cat_tuxedo"},
+	"radiant":  {"name": "Radiant cat", "reward": "mutagen", "weight": 4.0, "group": "rare", "art": "cat_radiant"},
 }
 
 

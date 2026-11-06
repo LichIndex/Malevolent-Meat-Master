@@ -62,13 +62,42 @@ cost = 1800
 tier = 3
 art = "part_filter_charcoal"
 
+[sub_resource type="Resource" id="Resource_v0610_cocktail_hour_line"]
+script = ExtResource("2_vdy5v")
+id = "cocktail_hour_line"
+display_name = "Cocktail Straw"
+description = "A crazy straw. Crazier fuel."
+cost = 1800
+tier = 3
+hose_color = Color(0.8784314, 0.3529412, 0.60784316, 1)
+
+[sub_resource type="Resource" id="Resource_v0610_cocktail_hour_igniter"]
+script = ExtResource("2_vdy5v")
+id = "cocktail_hour_igniter"
+display_name = "Cocktail Lighter"
+slot = "igniter"
+description = "Flips open with a flourish."
+cost = 1800
+tier = 3
+art = "part_igniter_flare"
+
+[sub_resource type="Resource" id="Resource_v0610_cocktail_hour_shroud"]
+script = ExtResource("2_vdy5v")
+id = "cocktail_hour_shroud"
+display_name = "Cocktail Napkin"
+slot = "shroud"
+description = "Monogrammed. Slightly singed."
+cost = 1800
+tier = 3
+art = "part_shroud_radiator"
+
 [resource]
 script = ExtResource("3_twiwp")
 id = "cocktail_hour"
 display_name = "Cocktail Hour"
 color = Color(0.8784314, 0.3529412, 0.60784316, 1)
 build = "Juggler"
-pieces = Array[ExtResource("2_vdy5v")]([SubResource("Resource_wwa14"), SubResource("Resource_i4uh7"), SubResource("Resource_6d10r"), SubResource("Resource_0gwe4")])
+pieces = Array[ExtResource("2_vdy5v")]([SubResource("Resource_wwa14"), SubResource("Resource_i4uh7"), SubResource("Resource_6d10r"), SubResource("Resource_0gwe4"), SubResource("Resource_v0610_cocktail_hour_line"), SubResource("Resource_v0610_cocktail_hour_igniter"), SubResource("Resource_v0610_cocktail_hour_shroud")])
 bonus_2 = SubResource("Resource_qgt6f")
 bonus_3 = SubResource("Resource_uc64p")
 bonus_4 = SubResource("Resource_hfoxf")

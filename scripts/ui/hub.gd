@@ -204,9 +204,19 @@ func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("pause"):
 		open_menu()
 		get_viewport().set_input_as_handled()
-	elif event.is_action_pressed("status"):
-		open_status()
-		get_viewport().set_input_as_handled()
+
+
+## v0.6.10: the status sheet key is caught before the GUI, because Tab is also Godot's "next
+## control" key: once a tab or button had focus, Tab moved the focus instead of opening the
+## sheet. (Not while typing a loadout name, where C is just a letter.)
+func _input(event: InputEvent) -> void:
+	if game_menu.visible or not event.is_action_pressed("status"):
+		return
+	var f := get_viewport().gui_get_focus_owner()
+	if f is LineEdit or f is TextEdit:
+		return
+	open_status()
+	get_viewport().set_input_as_handled()
 
 
 func _on_go() -> void:

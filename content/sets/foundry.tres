@@ -64,6 +64,35 @@ cone = 20.0
 reach = 400.0
 art = "part_nozzle_pinhole"
 
+[sub_resource type="Resource" id="Resource_v0610_foundry_line"]
+script = ExtResource("2_ivvd5")
+id = "foundry_line"
+display_name = "Foundry Runner"
+description = "A channel for molten anything."
+cost = 1200
+tier = 2
+hose_color = Color(1, 0.5411765, 0.22745098, 1)
+
+[sub_resource type="Resource" id="Resource_v0610_foundry_igniter"]
+script = ExtResource("2_ivvd5")
+id = "foundry_igniter"
+display_name = "Foundry Striker"
+slot = "igniter"
+description = "Struck on an anvil."
+cost = 1200
+tier = 2
+art = "part_igniter_flare"
+
+[sub_resource type="Resource" id="Resource_v0610_foundry_filter"]
+script = ExtResource("2_ivvd5")
+id = "foundry_filter"
+display_name = "Foundry Sieve"
+slot = "filter"
+description = "Slag stays, fire goes."
+cost = 1200
+tier = 2
+art = "part_filter_charcoal"
+
 [resource]
 script = ExtResource("3_wtmxw")
 build = "Furnace"
@@ -72,7 +101,7 @@ display_name = "Foundry Rig"
 color = Color(1, 0.5411765, 0.22745098, 1)
 fuel = "fuel_thermite"
 drops_at = "rust_flats"
-pieces = Array[ExtResource("2_ivvd5")]([SubResource("Resource_blh8u"), SubResource("Resource_hervc"), SubResource("Resource_j162h"), SubResource("Resource_6bdg2")])
+pieces = Array[ExtResource("2_ivvd5")]([SubResource("Resource_blh8u"), SubResource("Resource_hervc"), SubResource("Resource_j162h"), SubResource("Resource_6bdg2"), SubResource("Resource_v0610_foundry_line"), SubResource("Resource_v0610_foundry_igniter"), SubResource("Resource_v0610_foundry_filter")])
 bonus_2 = SubResource("Resource_lop3n")
 bonus_3 = SubResource("Resource_my62b")
 bonus_4 = SubResource("Resource_e40pt")

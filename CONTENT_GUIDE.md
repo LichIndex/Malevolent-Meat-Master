@@ -58,7 +58,7 @@ The easiest way is to **duplicate a set that's close to what you want**:
    - **Clear its Id field.** A duplicated piece keeps the original's ID, and IDs must be unique. With the field blank, the ID is made from the set ID and the piece name (`butcher_cleaver_nozzle`).
    - Pick a **Slot**. The Inspector then shows only that slot's stats: flow for a fuel line, cone and reach for a nozzle, and so on.
    - Pick **Art** from the dropdown (any `part_<slot>_…` sprite in the art manifest). The game tints it with the set colour. Fuel lines are drawn as a hose instead, using **Hose Color** and **Hose Width**.
-   - Give each piece a **different slot**, so all of them can be worn together. A set needs 4 slots for its 4-piece bonus to be reachable.
+   - Give each piece a **different slot**, so all of them can be worn together. A set needs 4 slots for its 4-piece bonus to be reachable. Since v0.6.10 every shipped set has a piece for **all seven gun slots** (line, nozzle, chassis, pump, igniter, filter, shroud), so its pieces drop in any slot and players complete it in whichever slots suit their build; give a new set seven pieces too.
 4. **Bonus 2 / Bonus 3 / Bonus 4:** each bonus has:
    - **Text:** what players read.
    - **Stat 1 / Stat 2** with an amount: for example `burn_pct`, `0.20`.

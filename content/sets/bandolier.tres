@@ -59,13 +59,43 @@ cost = 1800
 tier = 3
 art = "part_igniter_flare"
 
+[sub_resource type="Resource" id="Resource_v0610_bandolier_nozzle"]
+script = ExtResource("2_tlehd")
+id = "bandolier_nozzle"
+display_name = "Bandolier Muzzle"
+slot = "nozzle"
+description = "Clipped on, clipped off, clipped on."
+cost = 1800
+tier = 3
+art = "part_nozzle_fan"
+
+[sub_resource type="Resource" id="Resource_v0610_bandolier_pump"]
+script = ExtResource("2_tlehd")
+id = "bandolier_pump"
+display_name = "Bandolier Squeeze"
+slot = "pump"
+description = "A bulb pump on a shoulder strap."
+cost = 1800
+tier = 3
+art = "part_pump_bilge"
+
+[sub_resource type="Resource" id="Resource_v0610_bandolier_filter"]
+script = ExtResource("2_tlehd")
+id = "bandolier_filter"
+display_name = "Bandolier Pouch"
+slot = "filter"
+description = "Every pocket holds a strainer."
+cost = 1800
+tier = 3
+art = "part_filter_charcoal"
+
 [resource]
 script = ExtResource("3_kajyg")
 id = "bandolier"
 display_name = "Bandolier"
 color = Color(0.49019608, 0.5411765, 0.22745098, 1)
 build = "Juggler"
-pieces = Array[ExtResource("2_tlehd")]([SubResource("Resource_42ygm"), SubResource("Resource_gnha3"), SubResource("Resource_jl7mn"), SubResource("Resource_aty2a")])
+pieces = Array[ExtResource("2_tlehd")]([SubResource("Resource_42ygm"), SubResource("Resource_gnha3"), SubResource("Resource_jl7mn"), SubResource("Resource_aty2a"), SubResource("Resource_v0610_bandolier_nozzle"), SubResource("Resource_v0610_bandolier_pump"), SubResource("Resource_v0610_bandolier_filter")])
 bonus_2 = SubResource("Resource_ofh17")
 bonus_3 = SubResource("Resource_ihcql")
 bonus_4 = SubResource("Resource_jrhhw")

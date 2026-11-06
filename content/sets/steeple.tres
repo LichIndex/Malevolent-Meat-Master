@@ -60,13 +60,42 @@ cost = 1800
 tier = 3
 art = "part_igniter_flare"
 
+[sub_resource type="Resource" id="Resource_v0610_steeple_line"]
+script = ExtResource("2_2a58x")
+id = "steeple_line"
+display_name = "Steeple Rope"
+description = "A bell rope, hollowed out."
+cost = 1800
+tier = 3
+hose_color = Color(0.56078434, 0.654902, 0.78431374, 1)
+
+[sub_resource type="Resource" id="Resource_v0610_steeple_filter"]
+script = ExtResource("2_2a58x")
+id = "steeple_filter"
+display_name = "Steeple Grille"
+slot = "filter"
+description = "Wrought iron, very ornate."
+cost = 1800
+tier = 3
+art = "part_filter_charcoal"
+
+[sub_resource type="Resource" id="Resource_v0610_steeple_shroud"]
+script = ExtResource("2_2a58x")
+id = "steeple_shroud"
+display_name = "Steeple Cassock"
+slot = "shroud"
+description = "Black, heavy, smells of candles."
+cost = 1800
+tier = 3
+art = "part_shroud_radiator"
+
 [resource]
 script = ExtResource("3_u8avl")
 id = "steeple"
 display_name = "Steeple Works"
 color = Color(0.56078434, 0.654902, 0.78431374, 1)
 build = "Lancer"
-pieces = Array[ExtResource("2_2a58x")]([SubResource("Resource_7mdwq"), SubResource("Resource_du07r"), SubResource("Resource_cwgd7"), SubResource("Resource_u4stk")])
+pieces = Array[ExtResource("2_2a58x")]([SubResource("Resource_7mdwq"), SubResource("Resource_du07r"), SubResource("Resource_cwgd7"), SubResource("Resource_u4stk"), SubResource("Resource_v0610_steeple_line"), SubResource("Resource_v0610_steeple_filter"), SubResource("Resource_v0610_steeple_shroud")])
 bonus_2 = SubResource("Resource_w3gvl")
 bonus_3 = SubResource("Resource_bwofq")
 bonus_4 = SubResource("Resource_jjg00")

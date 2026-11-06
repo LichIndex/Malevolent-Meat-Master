@@ -42,6 +42,7 @@ func open(loadout: Dictionary = {}) -> void:
 	lo = loadout if not loadout.is_empty() else GameState.compute_loadout()
 	_fill()
 	visible = true
+	get_viewport().gui_release_focus()        # v0.6.10: a focused button would eat the next Tab
 	Sfx.play("ui_click", -6.0, 0.05)
 
 
@@ -52,7 +53,10 @@ func close() -> void:
 	closed.emit()
 
 
-func _unhandled_input(event: InputEvent) -> void:
+## v0.6.10: _input, not _unhandled_input: Tab is also Godot's "next control" key, and when any
+## control had focus the GUI used it up before the sheet saw it, so Tab opened the sheet but
+## didn't close it. Nothing on the sheet takes typing, so catching it first is safe.
+func _input(event: InputEvent) -> void:
 	if not is_visible_in_tree():
 		return
 	if event.is_action_pressed("pause") or event.is_action_pressed("status"):

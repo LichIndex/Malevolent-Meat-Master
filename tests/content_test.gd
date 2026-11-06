@@ -29,7 +29,7 @@ func _ready() -> void:
 	print(C.report())
 	check(C.problems.is_empty(), "shipped content has no problems")
 	check(ItemDB.AFFIXES.size() == 11 and ItemDB.BEHAVIORS.size() == 4, "11 affixes + 4 behaviors loaded")
-	check(SetDB.SETS.size() == 15 and SetDB.PIECES.size() == 60, "15 sets + 60 pieces loaded (v0.4)")
+	check(SetDB.SETS.size() == 15 and SetDB.PIECES.size() == 105, "15 sets + 105 pieces loaded (v0.6.10: a piece for every slot)")
 	var st: Dictionary = ItemDB.AFFIXES["sticky"]
 	check(is_equal_approx(st["min"], 0.08) and is_equal_approx(st["max"], 0.20) and st["fmt"] == "+%d%% burn duration", "sticky matches the old table")
 	check(ItemDB.AFFIXES["greasy"]["fuel"] == "fuel_lard" and ItemDB.AFFIXES["greasy"]["fmt"].begins_with("Lard:"), "greasy is lard-only with its old text")
@@ -165,7 +165,7 @@ func _ready() -> void:
 		GameState.equip(sp_it["uid"])
 	var lo := GameState.compute_loadout()
 	var lard: Dictionary = lo["tanks"][0]
-	check(lard["name"] == "Butcher's Lard" and is_equal_approx(lard["heat"] * 2.0, _base_heat()), "4-piece transform renames lard and halves its heat")
+	check(lard["name"] == "Butcher's Lard" and is_equal_approx(lard["heat"] * 2.0, _base_heat() * GameState.heat_curve(lo["flow"])), "4-piece transform renames lard and halves its heat")
 	check(int(lard["behaviors"]["explode_stacks"]) == 20 and int(lard["behaviors"].get("chain", 0)) == 0, "set mechanics apply; the line's behavior left with the line")
 	var homes := {}
 	for i in 60:
@@ -189,6 +189,7 @@ func _ready() -> void:
 	get_tree().quit(1 if fails > 0 else 0)
 
 
+## lard's heat per unit before the gun's flow curve (v0.6.10: times GameState.heat_curve(flow))
 func _base_heat() -> float:
 	var fd: Dictionary = FuelDB.FUELS["fuel_lard"]
 	return float(fd["heat"]) * Balance.HEAT_PER_UNIT_SCALE

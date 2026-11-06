@@ -118,6 +118,11 @@ const SPRITES := {
 	"cat_short":    {"path": "res://assets/sprites/cats/cat_short.png", "size": Vector2(156, 78), "hframes": 2, "scale": S, "origin": Vector2(39, 75)},
 	"cat_hairless": {"path": "res://assets/sprites/cats/cat_hairless.png", "size": Vector2(156, 78), "hframes": 2, "scale": S, "origin": Vector2(39, 75)},
 	"cat_mutant":   {"path": "res://assets/sprites/cats/cat_mutant.png", "size": Vector2(156, 78), "hframes": 2, "scale": S, "origin": Vector2(39, 75)},
+	# v0.6.10 placeholders (recoloured from the four above): see ART_GUIDE.md
+	"cat_glow":     {"path": "res://assets/sprites/cats/cat_glow.png", "size": Vector2(156, 78), "hframes": 2, "scale": S, "origin": Vector2(39, 75)},
+	"cat_calico":   {"path": "res://assets/sprites/cats/cat_calico.png", "size": Vector2(156, 78), "hframes": 2, "scale": S, "origin": Vector2(39, 75)},
+	"cat_tuxedo":   {"path": "res://assets/sprites/cats/cat_tuxedo.png", "size": Vector2(156, 78), "hframes": 2, "scale": S, "origin": Vector2(39, 75)},
+	"cat_radiant":  {"path": "res://assets/sprites/cats/cat_radiant.png", "size": Vector2(156, 78), "hframes": 2, "scale": S, "origin": Vector2(39, 75)},
 	# ------------------------------------------------------------- enemies
 	# Each type has cosmetic variants (enemy_<type>_<variant>): same frame layout,
 	# origin and stats; EnemyDB picks one at random per spawn.

@@ -69,6 +69,36 @@ heat_cap = 160.0
 cool = 40.0
 art = "part_shroud_cryo"
 
+[sub_resource type="Resource" id="Resource_v0610_hellmouth_chassis"]
+script = ExtResource("2_ag2g0")
+id = "hellmouth_chassis"
+display_name = "Hellmouth Ribcage"
+slot = "chassis"
+description = "It breathes when you don't."
+cost = 2500
+tier = 3
+art = "part_chassis_twin"
+
+[sub_resource type="Resource" id="Resource_v0610_hellmouth_pump"]
+script = ExtResource("2_ag2g0")
+id = "hellmouth_pump"
+display_name = "Hellmouth Heart"
+slot = "pump"
+description = "Beats out of time with yours."
+cost = 2500
+tier = 3
+art = "part_pump_bilge"
+
+[sub_resource type="Resource" id="Resource_v0610_hellmouth_filter"]
+script = ExtResource("2_ag2g0")
+id = "hellmouth_filter"
+display_name = "Hellmouth Gullet"
+slot = "filter"
+description = "Swallows the impurities. And more."
+cost = 2500
+tier = 3
+art = "part_filter_charcoal"
+
 [resource]
 script = ExtResource("3_yjqjh")
 build = "Furnace"
@@ -76,7 +106,7 @@ id = "hellmouth"
 display_name = "Hellmouth"
 color = Color(1, 0.1882353, 0.3137255, 1)
 rare = true
-pieces = Array[ExtResource("2_ag2g0")]([SubResource("Resource_7j4mb"), SubResource("Resource_psyel"), SubResource("Resource_5iynx"), SubResource("Resource_jqt2f")])
+pieces = Array[ExtResource("2_ag2g0")]([SubResource("Resource_7j4mb"), SubResource("Resource_psyel"), SubResource("Resource_5iynx"), SubResource("Resource_jqt2f"), SubResource("Resource_v0610_hellmouth_chassis"), SubResource("Resource_v0610_hellmouth_pump"), SubResource("Resource_v0610_hellmouth_filter")])
 bonus_2 = SubResource("Resource_7ljqd")
 bonus_3 = SubResource("Resource_o1uur")
 bonus_4 = SubResource("Resource_l2t1y")

@@ -61,13 +61,43 @@ cost = 1800
 tier = 3
 hose_color = Color(0.54901963, 0.3529412, 0.23529412, 1)
 
+[sub_resource type="Resource" id="Resource_v0610_slow_cooker_nozzle"]
+script = ExtResource("2_mu3fd")
+id = "slow_cooker_nozzle"
+display_name = "Slow Cooker Spout"
+slot = "nozzle"
+description = "Pours when it's good and ready."
+cost = 1800
+tier = 3
+art = "part_nozzle_fan"
+
+[sub_resource type="Resource" id="Resource_v0610_slow_cooker_chassis"]
+script = ExtResource("2_mu3fd")
+id = "slow_cooker_chassis"
+display_name = "Slow Cooker Crock"
+slot = "chassis"
+description = "Heavy. Stays hot for hours."
+cost = 1800
+tier = 3
+art = "part_chassis_twin"
+
+[sub_resource type="Resource" id="Resource_v0610_slow_cooker_filter"]
+script = ExtResource("2_mu3fd")
+id = "slow_cooker_filter"
+display_name = "Slow Cooker Liner"
+slot = "filter"
+description = "Disposable. Never disposed of."
+cost = 1800
+tier = 3
+art = "part_filter_charcoal"
+
 [resource]
 script = ExtResource("3_y8j7w")
 id = "slow_cooker"
 display_name = "Slow Cooker"
 color = Color(0.54901963, 0.3529412, 0.23529412, 1)
 build = "Miser"
-pieces = Array[ExtResource("2_mu3fd")]([SubResource("Resource_sm312"), SubResource("Resource_mb0el"), SubResource("Resource_jhvpe"), SubResource("Resource_v6qx8")])
+pieces = Array[ExtResource("2_mu3fd")]([SubResource("Resource_sm312"), SubResource("Resource_mb0el"), SubResource("Resource_jhvpe"), SubResource("Resource_v6qx8"), SubResource("Resource_v0610_slow_cooker_nozzle"), SubResource("Resource_v0610_slow_cooker_chassis"), SubResource("Resource_v0610_slow_cooker_filter")])
 bonus_2 = SubResource("Resource_n73qa")
 bonus_3 = SubResource("Resource_befx0")
 bonus_4 = SubResource("Resource_6o78o")

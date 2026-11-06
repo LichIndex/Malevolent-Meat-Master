@@ -63,6 +63,36 @@ cost = 1800
 tier = 3
 art = "part_nozzle_fan"
 
+[sub_resource type="Resource" id="Resource_v0610_moonshine_run_chassis"]
+script = ExtResource("2_3yo1x")
+id = "moonshine_run_chassis"
+display_name = "Moonshine Crate"
+slot = "chassis"
+description = "Stamped MEDICINAL."
+cost = 1800
+tier = 3
+art = "part_chassis_twin"
+
+[sub_resource type="Resource" id="Resource_v0610_moonshine_run_igniter"]
+script = ExtResource("2_3yo1x")
+id = "moonshine_run_igniter"
+display_name = "Moonshine Wick"
+slot = "igniter"
+description = "A rag in a bottle neck."
+cost = 1800
+tier = 3
+art = "part_igniter_flare"
+
+[sub_resource type="Resource" id="Resource_v0610_moonshine_run_shroud"]
+script = ExtResource("2_3yo1x")
+id = "moonshine_run_shroud"
+display_name = "Moonshine Overalls"
+slot = "shroud"
+description = "One strap. Pockets for jars."
+cost = 1800
+tier = 3
+art = "part_shroud_radiator"
+
 [resource]
 script = ExtResource("3_la38c")
 id = "moonshine_run"
@@ -71,7 +101,7 @@ color = Color(0.9098039, 0.8784314, 0.6901961, 1)
 fuel = "fuel_hooch"
 drops_at = "outskirts"
 build = "Juggler"
-pieces = Array[ExtResource("2_3yo1x")]([SubResource("Resource_425fr"), SubResource("Resource_7wf0d"), SubResource("Resource_h3ad0"), SubResource("Resource_mcfjw")])
+pieces = Array[ExtResource("2_3yo1x")]([SubResource("Resource_425fr"), SubResource("Resource_7wf0d"), SubResource("Resource_h3ad0"), SubResource("Resource_mcfjw"), SubResource("Resource_v0610_moonshine_run_chassis"), SubResource("Resource_v0610_moonshine_run_igniter"), SubResource("Resource_v0610_moonshine_run_shroud")])
 bonus_2 = SubResource("Resource_mvmpr")
 bonus_3 = SubResource("Resource_wjuiv")
 bonus_4 = SubResource("Resource_lfmn5")

@@ -61,6 +61,35 @@ cost = 1800
 tier = 3
 art = "part_pump_bilge"
 
+[sub_resource type="Resource" id="Resource_v0610_meltdown_line"]
+script = ExtResource("2_v3cvp")
+id = "meltdown_line"
+display_name = "Meltdown Conduit"
+description = "The rubber has gone soft and green."
+cost = 1800
+tier = 3
+hose_color = Color(0.7137255, 1, 0.22745098, 1)
+
+[sub_resource type="Resource" id="Resource_v0610_meltdown_chassis"]
+script = ExtResource("2_v3cvp")
+id = "meltdown_chassis"
+display_name = "Meltdown Housing"
+slot = "chassis"
+description = "Lead-lined. Mostly."
+cost = 1800
+tier = 3
+art = "part_chassis_twin"
+
+[sub_resource type="Resource" id="Resource_v0610_meltdown_shroud"]
+script = ExtResource("2_v3cvp")
+id = "meltdown_shroud"
+display_name = "Meltdown Hazmat"
+slot = "shroud"
+description = "The suit is the warning."
+cost = 1800
+tier = 3
+art = "part_shroud_radiator"
+
 [resource]
 script = ExtResource("3_70eft")
 id = "meltdown"
@@ -69,7 +98,7 @@ color = Color(0.7137255, 1, 0.22745098, 1)
 fuel = "fuel_rad"
 drops_at = "glow_crater"
 build = "Lancer"
-pieces = Array[ExtResource("2_v3cvp")]([SubResource("Resource_tif6p"), SubResource("Resource_1hug3"), SubResource("Resource_a62s5"), SubResource("Resource_esobt")])
+pieces = Array[ExtResource("2_v3cvp")]([SubResource("Resource_tif6p"), SubResource("Resource_1hug3"), SubResource("Resource_a62s5"), SubResource("Resource_esobt"), SubResource("Resource_v0610_meltdown_line"), SubResource("Resource_v0610_meltdown_chassis"), SubResource("Resource_v0610_meltdown_shroud")])
 bonus_2 = SubResource("Resource_0mrtw")
 bonus_3 = SubResource("Resource_lasmn")
 bonus_4 = SubResource("Resource_v1udl")

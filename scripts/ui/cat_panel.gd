@@ -5,7 +5,6 @@ extends Control
 ## bring materials, hairless and mutant cats bring sauce ingredients.
 ## Deliberately small rewards: it's a side toy, not a replacement for runs.
 
-const REWARD_TEXT := {"long": "SPRINKLES", "short": "MATERIALS", "hairless": "INGREDIENT", "mutant": "INGREDIENT"}
 
 var _count: Label
 var _timer: Label
@@ -127,7 +126,7 @@ func _refresh() -> void:
 		c.queue_free()
 	for i in range(1, mini(q.size(), 13)):
 		var icon := UITheme.icon_rect(WorldDB.CATS[q[i]]["art"], 30)
-		icon.tooltip_text = WorldDB.CATS[q[i]]["name"]
+		icon.tooltip_text = "%s: %s" % [WorldDB.CATS[q[i]]["name"], GameState.cat_reward_name(q[i]).to_lower()]
 		_queue.add_child(icon)
 	if q.size() > 13:
 		_queue.add_child(UITheme.label("+%d" % (q.size() - 13), UITheme.SIZE_SMALL, UITheme.TEXT_DIM))
@@ -146,8 +145,8 @@ func _show_front() -> void:
 	var coat: String = q[0]
 	_shown_coat = coat
 	_cat.texture = Art.frame_texture(WorldDB.CATS[coat]["art"], 0)
-	_cat_name.text = REWARD_TEXT[coat]
-	_cat_name.add_theme_color_override("font_color", UITheme.CASH if coat == "long" else (UITheme.ARMOR if coat == "short" else Color("e08aa5")))
+	_cat_name.text = GameState.cat_reward_name(coat)
+	_cat_name.add_theme_color_override("font_color", GameState.cat_reward_color(coat))
 
 
 func _high_five() -> void:
@@ -157,7 +156,7 @@ func _high_five() -> void:
 	_cat.texture = Art.frame_texture(WorldDB.CATS[r["coat"]]["art"], 1)
 	_anim = 0.35
 	Sfx.play("buy", -10.0, 0.25)
-	var col := UITheme.CASH if r.get("kind", "") == "cash" else (UITheme.ARMOR if r.get("kind", "") == "mat" else Color("e08aa5"))
+	var col := GameState.cat_reward_color(r["coat"])
 	var l := UITheme.label(String(r.get("text", "")).to_upper(), UITheme.SIZE_SMALL, col)
 	l.clip_text = true
 	_log.add_child(l)

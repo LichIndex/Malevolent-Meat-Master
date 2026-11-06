@@ -63,6 +63,36 @@ cost = 1800
 tier = 3
 art = "part_igniter_flare"
 
+[sub_resource type="Resource" id="Resource_v0610_thrift_shop_nozzle"]
+script = ExtResource("2_yyk57")
+id = "thrift_shop_nozzle"
+display_name = "Thrift Funnel"
+slot = "nozzle"
+description = "A kitchen funnel, 50 cents."
+cost = 1800
+tier = 3
+art = "part_nozzle_fan"
+
+[sub_resource type="Resource" id="Resource_v0610_thrift_shop_pump"]
+script = ExtResource("2_yyk57")
+id = "thrift_shop_pump"
+display_name = "Thrift Pump"
+slot = "pump"
+description = "A bike pump, with feelings."
+cost = 1800
+tier = 3
+art = "part_pump_bilge"
+
+[sub_resource type="Resource" id="Resource_v0610_thrift_shop_shroud"]
+script = ExtResource("2_yyk57")
+id = "thrift_shop_shroud"
+display_name = "Thrift Cardigan"
+slot = "shroud"
+description = "Elbow patches. Scorch patches."
+cost = 1800
+tier = 3
+art = "part_shroud_radiator"
+
 [resource]
 script = ExtResource("3_ctriq")
 id = "thrift_shop"
@@ -71,7 +101,7 @@ color = Color(0.64705884, 0.6039216, 0.45490196, 1)
 fuel = "fuel_lard"
 drops_at = "outskirts"
 build = "Miser"
-pieces = Array[ExtResource("2_yyk57")]([SubResource("Resource_1as7b"), SubResource("Resource_vcgti"), SubResource("Resource_srek0"), SubResource("Resource_61au5")])
+pieces = Array[ExtResource("2_yyk57")]([SubResource("Resource_1as7b"), SubResource("Resource_vcgti"), SubResource("Resource_srek0"), SubResource("Resource_61au5"), SubResource("Resource_v0610_thrift_shop_nozzle"), SubResource("Resource_v0610_thrift_shop_pump"), SubResource("Resource_v0610_thrift_shop_shroud")])
 bonus_2 = SubResource("Resource_hub6u")
 bonus_3 = SubResource("Resource_ma44j")
 bonus_4 = SubResource("Resource_vtwmx")

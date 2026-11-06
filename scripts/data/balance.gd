@@ -38,6 +38,13 @@ const MAX_MOUNTS := 4                   # v0.4: Rack lanes and the Bandolier set
 const REROLL_COST_GROWTH := 1.3          # v0.4: each attempt at a step on one part costs 30% more...
 const REROLL_COST_CAP := 2.0             # ...up to twice the first price (decision 13)
 const HEAT_PER_UNIT_SCALE := 0.4        # heat per unit = fuel heat rating x this
+## v0.6.10: heat builds on a curve of the gun's flow, not straight with it, and harder, so every
+## gun has to ease off the trigger: a typical kit overheats after about 5-8 s of solid fire at any
+## tier (v0.6.9: 50 s for the starter, 12-17 s mid-game). Heat per unit is scaled by
+## HEAT_GAIN x (HEAT_FLOW_REF / flow)^HEAT_FLOW_EXP, so heat per second grows with flow^(1-EXP).
+static var HEAT_GAIN := 2.0
+static var HEAT_FLOW_REF := 30.0
+static var HEAT_FLOW_EXP := 0.5
 const HEAT_COOL_DELAY := 0.5
 const HEAT_WARN := 0.8                  # 80%: warning + flow penalty
 const HEAT_WARN_FLOW := 0.7
@@ -149,6 +156,9 @@ const CAT_QUEUE_PER_LEVEL := 5
 const LURE_WEIGHT := 3.0
 const CAT_CASH_BASE := 2.0
 const CAT_CASH_PER_BEST_THREAT := 0.5
+const CAT_SHARDS_MIN := 1               # v0.6.10: a tuxedo cat brings 1-2 Blueprint Shards
+const CAT_SHARDS_MAX := 2
+const CAT_MUTAGEN := 1                  # and a radiant cat 1 Mutagen
 
 # ======================================================================= arena layout (screen px)
 const PLAYER_POS := Vector2(150, 540)

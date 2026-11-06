@@ -58,13 +58,43 @@ cost = 1800
 tier = 3
 hose_color = Color(0.8156863, 0.2784314, 0.23529412, 1)
 
+[sub_resource type="Resource" id="Resource_v0610_pit_boss_nozzle"]
+script = ExtResource("2_yoxsl")
+id = "pit_boss_nozzle"
+display_name = "Pit Tongs"
+slot = "nozzle"
+description = "Close enough to grab."
+cost = 1800
+tier = 3
+art = "part_nozzle_fan"
+
+[sub_resource type="Resource" id="Resource_v0610_pit_boss_igniter"]
+script = ExtResource("2_yoxsl")
+id = "pit_boss_igniter"
+display_name = "Pit Coals"
+slot = "igniter"
+description = "Banked since last summer."
+cost = 1800
+tier = 3
+art = "part_igniter_flare"
+
+[sub_resource type="Resource" id="Resource_v0610_pit_boss_filter"]
+script = ExtResource("2_yoxsl")
+id = "pit_boss_filter"
+display_name = "Pit Drip Tray"
+slot = "filter"
+description = "Catches the drippings, mostly."
+cost = 1800
+tier = 3
+art = "part_filter_charcoal"
+
 [resource]
 script = ExtResource("3_7xwaa")
 id = "pit_boss"
 display_name = "Pit Boss"
 color = Color(0.8156863, 0.2784314, 0.23529412, 1)
 build = "Brawler"
-pieces = Array[ExtResource("2_yoxsl")]([SubResource("Resource_ooo3b"), SubResource("Resource_jgh4m"), SubResource("Resource_abfux"), SubResource("Resource_conx5")])
+pieces = Array[ExtResource("2_yoxsl")]([SubResource("Resource_ooo3b"), SubResource("Resource_jgh4m"), SubResource("Resource_abfux"), SubResource("Resource_conx5"), SubResource("Resource_v0610_pit_boss_nozzle"), SubResource("Resource_v0610_pit_boss_igniter"), SubResource("Resource_v0610_pit_boss_filter")])
 bonus_2 = SubResource("Resource_wa4f3")
 bonus_3 = SubResource("Resource_q6i56")
 bonus_4 = SubResource("Resource_i3efq")

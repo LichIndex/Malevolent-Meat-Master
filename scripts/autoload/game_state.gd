@@ -8,7 +8,7 @@ signal changed                       # structural change: rebuild UI
 signal ticked                        # idle tick: refresh numbers/timers
 signal notify(text: String, color: Color)
 
-const SAVE_PATH := "user://meatmaster_v069_save.json"
+const SAVE_PATH := "user://meatmaster_v0610_save.json"
 const SAVE_VERSION := 3            # 3 = v0.4 (loadouts, lanes, Library); 2 = v0.3, still loads
 
 var save_path: String = SAVE_PATH
@@ -295,6 +295,7 @@ func _set_aside(path: String) -> String:
 ## Saves from earlier versions, newest first: label, user folder, file, save version.
 ## Each version keeps its own user folder, so playing one never touches another.
 const OLD_SAVES := [
+	["v0.6.9", "MalevolentMeatMaster_v069", "meatmaster_v069_save.json", 3],
 	["v0.6.8", "MalevolentMeatMaster_v068", "meatmaster_v068_save.json", 3],
 	["v0.6.7", "MalevolentMeatMaster_v067", "meatmaster_v067_save.json", 3],
 	["v0.6.6", "MalevolentMeatMaster_v066", "meatmaster_v066_save.json", 3],
@@ -448,6 +449,14 @@ func _load_data(d: Dictionary) -> bool:
 		var fa: Array = d.get("fatigue", {}).get(fac, [0, 0, 0])
 		fatigue[fac] = [float(fa[0]), float(fa[1]), float(fa[2])]
 		rep_rewards_claimed[fac] = int(d.get("rep_rewards_claimed", {}).get(fac, 0))
+		# v0.6.10: sets grew a piece for every slot; a reputation reward that gave a set's
+		# blueprints gives the new pieces' too
+		for lvl in WorldDB.FACTIONS[fac]["rewards"]:
+			var rw: Dictionary = WorldDB.FACTIONS[fac]["rewards"][lvl]
+			if int(lvl) <= int(rep_rewards_claimed[fac]) and SetDB.SETS.has(rw.get("set_blueprint", "")):
+				for piece in SetDB.SETS[rw["set_blueprint"]]["pieces"]:
+					if not set_blueprints.has(piece):
+						set_blueprints.append(piece)
 	sell_acc = float(d.get("sell_acc", 0.0))
 	sales_today = float(d.get("sales_today", 0.0))
 	cat_queue = []
@@ -1931,6 +1940,12 @@ func _submit_gauntlet(result: Dictionary) -> void:
 
 
 # ======================================================================= text helpers
+## v0.6.10: heat per unit scales with the gun's flow on a curve (Balance.HEAT_*), so a slow
+## starter gun heats up too and a fast endgame gun doesn't melt in a second.
+static func heat_curve(flow: float) -> float:
+	return Balance.HEAT_GAIN * pow(Balance.HEAT_FLOW_REF / maxf(1.0, flow), Balance.HEAT_FLOW_EXP)
+
+
 func item_name(it: Dictionary) -> String:
 	if it.is_empty():
 		return "(none)"
@@ -2389,7 +2404,7 @@ func compute_loadout() -> Dictionary:
 			"mult_shield": maxf(float(fd["mult_shield"]), floor_m) * (1.0 + g["mult_shield_pct"] + f["mult_shield_pct"] + g["breaker_pct"] + f["breaker_pct"]),
 			"mult_armor": maxf(float(fd["mult_armor"]), floor_m) * (1.0 + g["mult_armor_pct"] + f["mult_armor_pct"] + g["breaker_pct"] + f["breaker_pct"]),
 			"heat": float(fd["heat"]) * Balance.HEAT_PER_UNIT_SCALE * (1.0 + Balance.EXTRA_TANK_HEAT * extra)
-					* maxf(0.0, 1.0 + g["heat_pct"] + f["heat_pct"]) * heat_mult,
+					* maxf(0.0, 1.0 + g["heat_pct"] + f["heat_pct"]) * heat_mult * heat_curve(s["flow"]),
 			"behaviors": pb,
 			"transformed": not trf.is_empty() and trf.get("name", "") != "",
 		}
@@ -2901,6 +2916,30 @@ func random_coat() -> String:
 	return "short"
 
 
+## v0.6.10: what a cat brings, for its label ("SCRAP METAL", "MUTAGEN" ...).
+static func cat_reward_name(coat: String) -> String:
+	var cd: Dictionary = WorldDB.CATS.get(coat, {})
+	match String(cd.get("reward", "")):
+		"cash": return "SPRINKLES"
+		"mat": return String(WorldDB.MATERIALS[cd.get("mat", "scrap")]["name"]).to_upper()
+		"ingredient": return "INGREDIENT"
+		"rare_ingredient": return "RARE INGREDIENT"
+		"shards": return "BLUEPRINT SHARDS"
+		"mutagen": return "MUTAGEN"
+	return "?"
+
+
+static func cat_reward_color(coat: String) -> Color:
+	var cd: Dictionary = WorldDB.CATS.get(coat, {})
+	match String(cd.get("reward", "")):
+		"cash": return UITheme.CASH
+		"mat": return Color(WorldDB.MATERIALS[cd.get("mat", "scrap")]["color"])
+		"rare_ingredient": return Color("ffd060")
+		"shards": return UITheme.ACCENT
+		"mutagen": return UITheme.MUTAGEN
+	return Color("e08aa5")
+
+
 ## Pops the front cat; returns {coat, kind, amount, id, text}.
 func high_five() -> Dictionary:
 	if cat_queue.is_empty():
@@ -2908,17 +2947,34 @@ func high_five() -> Dictionary:
 	var coat: String = cat_queue.pop_front()
 	stats["cats"] = int(stats["cats"]) + 1
 	var res := {"coat": coat}
-	match WorldDB.CATS[coat]["reward"]:
+	var cd: Dictionary = WorldDB.CATS[coat]
+	match cd["reward"]:
 		"cash":
 			var amt := int(round((Balance.CAT_CASH_BASE + Balance.CAT_CASH_PER_BEST_THREAT * int(stats["best_threat"])) * rng.randf_range(0.8, 1.4)))
 			cash += amt
 			stats["cat_cash"] = int(stats.get("cat_cash", 0)) + amt
 			res.merge({"kind": "cash", "amount": amt, "text": "+" + UITheme.money(amt)})
-		"materials":
-			var m: String = WorldDB.MAT_ORDER[rng.randi_range(0, 2)]
+		"mat":
+			# v0.6.10: each material has its own cat (scrap, chemicals, mutant bits)
+			var m: String = cd.get("mat", "scrap")
 			var n := rng.randi_range(1, 2)
 			add_mat(m, n, true)
 			res.merge({"kind": "mat", "id": m, "amount": n, "text": "+%d %s" % [n, WorldDB.MATERIALS[m]["name"]]})
+		"rare_ingredient":
+			var rares := []
+			for k in WorldDB.INGREDIENTS:
+				if WorldDB.INGREDIENTS[k].get("rare", false):
+					rares.append(k)
+			var ri: String = rares[rng.randi_range(0, rares.size() - 1)]
+			add_ingredient(ri, 1, true)
+			res.merge({"kind": "ingredient", "id": ri, "amount": 1, "text": "+1 %s" % WorldDB.INGREDIENTS[ri]["name"]})
+		"shards":
+			var sn := rng.randi_range(Balance.CAT_SHARDS_MIN, Balance.CAT_SHARDS_MAX)
+			shards += sn
+			res.merge({"kind": "shards", "amount": sn, "text": "+%d Blueprint Shard%s" % [sn, "" if sn == 1 else "s"]})
+		"mutagen":
+			mutagen += Balance.CAT_MUTAGEN
+			res.merge({"kind": "mutagen", "amount": Balance.CAT_MUTAGEN, "text": "+%d Mutagen" % Balance.CAT_MUTAGEN})
 		_:
 			var ing: String = WorldDB.COMMON_INGREDIENTS[rng.randi_range(0, WorldDB.COMMON_INGREDIENTS.size() - 1)]
 			add_ingredient(ing, 1, true)

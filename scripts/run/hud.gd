@@ -348,10 +348,15 @@ func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("pause"):
 		toggle_pause()
 		get_viewport().set_input_as_handled()
-	elif event.is_action_pressed("status"):
-		_pause_tree()
-		_menu.open_status_only(run.lo)
-		get_viewport().set_input_as_handled()
+
+
+## v0.6.10: caught before the GUI (Tab is also the "next control" key), as in the Smokehouse.
+func _input(event: InputEvent) -> void:
+	if _menu.visible or _result_panel.visible or not event.is_action_pressed("status"):
+		return
+	_pause_tree()
+	_menu.open_status_only(run.lo)
+	get_viewport().set_input_as_handled()
 
 
 # ======================================================================= API used by run.gd

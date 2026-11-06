@@ -1,0 +1,290 @@
+extends Node
+## v0.6.10 checks (no display needed): the build's identity, Tab toggling the flamethrower
+## sheet, heat you have to manage, a cat for every resource, and sets that roll in any slot.
+##   godot --headless --path . res://tests/v0610_test.tscn
+
+const TEST_SAVE := "user://v0610_test_save.json"
+const GUN_SLOTS := ["line", "nozzle", "chassis", "pump", "igniter", "filter", "shroud"]
+
+var passed := 0
+var failed := 0
+
+
+func check(cond: bool, what: String) -> void:
+	if cond:
+		passed += 1
+		print("PASS ", what)
+	else:
+		failed += 1
+		print("FAIL ", what)
+
+
+func _ready() -> void:
+	GameState.save_path = TEST_SAVE
+	GameState.new_game()
+	_identity()
+	await _tab()
+	_heat()
+	_cats()
+	_sets()
+	_set_bonus_any_slot()
+	_blueprint_migration()
+	_cleanup()
+	print("%d passed, %d failed" % [passed, failed])
+	get_tree().quit(1 if failed > 0 else 0)
+
+
+func _cleanup() -> void:
+	var real := ProjectSettings.globalize_path(TEST_SAVE)
+	var dir := real.get_base_dir()
+	for f in DirAccess.get_files_at(dir):
+		if f.begins_with(real.get_file()):
+			DirAccess.remove_absolute(dir.path_join(f))
+
+
+func _identity() -> void:
+	check(String(ProjectSettings.get_setting("application/config/custom_user_dir_name")) == "MalevolentMeatMaster_v0610"
+		and GameState.SAVE_PATH == "user://meatmaster_v0610_save.json", "v0.6.10 keeps its own save folder and file")
+	check(str(GameState.OLD_SAVES[0][0]) == "v0.6.9" and str(GameState.OLD_SAVES[0][2]) == "meatmaster_v069_save.json", "a v0.6.9 save is the first one offered for import")
+
+
+# ----------------------------------------------------------------------- Tab
+func _key(k: Key) -> void:
+	for pressed in [true, false]:
+		var e := InputEventKey.new()
+		e.keycode = k
+		e.physical_keycode = k
+		e.pressed = pressed
+		Input.parse_input_event(e)
+		await get_tree().process_frame
+		await get_tree().process_frame
+
+
+func _tab() -> void:
+	var hub = load("res://scenes/hub.tscn").instantiate()
+	add_child(hub)
+	for i in 3:
+		await get_tree().process_frame
+	# a focused control used to swallow Tab (Godot's "next control" key)
+	var b := Button.new()
+	b.focus_mode = Control.FOCUS_ALL
+	hub.add_child(b)
+	var b2 := Button.new()
+	b2.focus_mode = Control.FOCUS_ALL
+	hub.add_child(b2)
+	b.grab_focus()
+	await _key(KEY_TAB)
+	check(hub.game_menu.visible and hub.game_menu.status.visible, "Tab opens the flamethrower sheet even with a button focused")
+	await _key(KEY_TAB)
+	check(not hub.game_menu.visible and not hub.game_menu.status.visible, "and Tab closes it again")
+	await _key(KEY_C)
+	await _key(KEY_TAB)
+	check(not hub.game_menu.visible, "C opens it, Tab closes it (they're the same key)")
+	var le := LineEdit.new()
+	hub.add_child(le)
+	le.grab_focus()
+	await _key(KEY_C)
+	check(not hub.game_menu.visible, "typing a C in a name field doesn't open it")
+	hub.queue_free()
+	await get_tree().process_frame
+
+
+# ----------------------------------------------------------------------- heat
+func _kit(tier: int, shroud: String, fuels: Array) -> Dictionary:
+	var G := GameState
+	G.new_game()
+	if tier > 0:
+		var lanes := {"line": "gusher", "nozzle": "lance", "chassis": "rack", "pump": "booster", "igniter": "smoulder", "filter": "distiller", "shroud": shroud}
+		for slot in lanes:
+			var it := G.make_item(ItemDB.lane_part(lanes[slot], tier), 2, [])
+			G.stash.append(it)
+			G.equip(it["uid"])
+	for i in fuels.size():
+		G.plots[i] = {"open": true, "fuel": fuels[i], "level": 3, "tank_level": 1, "attach": [null, null, null, null]}
+		G.set_tank_fuel(i, fuels[i])
+	return G.compute_loadout()
+
+
+## Seconds of solid fire from cold to overheated.
+static func _to_overheat(lo: Dictionary) -> float:
+	return float(lo["heat_cap"]) / (float(lo["flow"]) * float(lo["tanks"][0]["heat"]))
+
+
+func _heat() -> void:
+	var G := GameState
+	check(is_equal_approx(G.heat_curve(Balance.HEAT_FLOW_REF), Balance.HEAT_GAIN) and G.heat_curve(8.0) > G.heat_curve(80.0), "heat per unit rises for slow guns and eases off for fast ones")
+	var starter := _to_overheat(_kit(0, "", ["fuel_lard"]))
+	var t1 := _to_overheat(_kit(1, "heatsink", ["fuel_lard", "fuel_napalm"]))
+	var t2 := _to_overheat(_kit(2, "heatsink", ["fuel_lard", "fuel_napalm"]))
+	var t4 := _to_overheat(_kit(4, "heatsink", ["fuel_lard", "fuel_napalm"]))
+	check(starter < 20.0, "even the starter gun overheats in under 20 s of solid fire (%.1f s; v0.6.9: 52 s)" % starter)
+	check(t1 > 4.0 and t1 < 9.0 and t2 > 4.0 and t2 < 9.0 and t4 > 4.0 and t4 < 9.0,
+		"a two-tank Heatsink kit overheats after 4-9 s at every tier (T1 %.1f, T2 %.1f, T4 %.1f s)" % [t1, t2, t4])
+	var ins := _to_overheat(_kit(2, "insulated", ["fuel_lard", "fuel_napalm"]))
+	var hot := _to_overheat(_kit(2, "heatsink", ["fuel_hooch"]))
+	check(ins > t2 * 1.5 and hot < t2, "Insulated still holds much longer (%.1f s) and hot fuels still run hotter (Hooch %.1f s)" % [ins, hot])
+	var lo := _kit(2, "heatsink", ["fuel_lard", "fuel_napalm"])
+	var cool_s: float = Balance.HEAT_COOL_DELAY + float(lo["heat_cap"]) / float(lo["cool"])
+	check(cool_s < 5.0, "and cools from full in a few seconds (%.1f s)" % cool_s)
+	Balance.apply_rules({"HEAT_GAIN": 1.0, "HEAT_FLOW_EXP": 0.0})
+	check(is_equal_approx(G.heat_curve(8.0), 1.0) and is_equal_approx(G.heat_curve(140.0), 1.0), "the lab can switch back to v0.6.9's heat (HEAT_GAIN 1, HEAT_FLOW_EXP 0)")
+	var old := _to_overheat(_kit(0, "", ["fuel_lard"]))
+	check(old > 40.0, "(which overheated the starter in %.0f s)" % old)
+	Balance.HEAT_GAIN = 2.0
+	Balance.HEAT_FLOW_EXP = 0.5
+
+
+# ----------------------------------------------------------------------- cats
+func _cats() -> void:
+	var G := GameState
+	var rewards := {}
+	for c in WorldDB.CATS:
+		var cd: Dictionary = WorldDB.CATS[c]
+		var key := String(cd["reward"]) + ("_" + String(cd["mat"]) if cd.has("mat") else "")
+		rewards[key] = c
+	var want := ["cash", "mat_scrap", "mat_chem", "mat_bits", "ingredient", "rare_ingredient", "shards", "mutagen"]
+	var all_there := true
+	for k in want:
+		if not rewards.has(k):
+			all_there = false
+	check(all_there and WorldDB.CATS.size() == want.size(), "a cat for every resource: %s" % str(rewards))
+	var common := 1e9
+	for c in ["long", "short", "glow", "mutant", "hairless"]:
+		common = minf(common, float(WorldDB.CATS[c]["weight"]))
+	var rare_ok: bool = float(WorldDB.CATS["calico"]["weight"]) < common and float(WorldDB.CATS["tuxedo"]["weight"]) < common and float(WorldDB.CATS["radiant"]["weight"]) < common \
+		and float(WorldDB.CATS["radiant"]["weight"]) >= common / 5.0
+	check(rare_ok, "the rarer resources' cats are a little less common (calico, tuxedo, radiant)")
+	var art_ok := true
+	for c in WorldDB.CATS:
+		var tex := Art.texture(WorldDB.CATS[c]["art"])
+		if tex == null or Art.frame_count(WorldDB.CATS[c]["art"]) != 2:
+			art_ok = false
+	check(art_ok, "every cat has a sitting and a high-five frame")
+	G.new_game()
+	G.rng.seed = 610
+	var ok := true
+	var said := []
+	for c in WorldDB.CATS:
+		var before := {"cash": G.cash, "shards": G.shards, "mutagen": G.mutagen, "mats": G.mats.duplicate(), "ings": G.ingredients.duplicate()}
+		G.cat_queue = [c]
+		var r := G.high_five()
+		var cd: Dictionary = WorldDB.CATS[c]
+		match String(cd["reward"]):
+			"cash":
+				ok = ok and G.cash > float(before["cash"])
+			"mat":
+				ok = ok and float(G.mats[cd["mat"]]) > float(before["mats"][cd["mat"]])
+			"ingredient", "rare_ingredient":
+				var ing: String = r.get("id", "")
+				ok = ok and int(G.ingredients.get(ing, 0)) > int(before["ings"].get(ing, 0)) and bool(WorldDB.INGREDIENTS[ing].get("rare", false)) == (cd["reward"] == "rare_ingredient")
+			"shards":
+				ok = ok and G.shards > int(before["shards"])
+			"mutagen":
+				ok = ok and G.mutagen > int(before["mutagen"])
+		said.append("%s: %s" % [c, G.cat_reward_name(c)])
+	check(ok, "each cat brings its own resource (%s)" % ", ".join(PackedStringArray(said)))
+	for old in ["long", "short", "hairless", "mutant"]:
+		if not WorldDB.CATS.has(old):
+			ok = false
+	check(ok, "an older save's cats are still valid")
+
+
+# ----------------------------------------------------------------------- sets
+func _sets() -> void:
+	var every := true
+	var ids_ok := true
+	var bonus_ok := true
+	var seen := {}
+	for sid in SetDB.SETS:
+		var slots := []
+		for pid in SetDB.SETS[sid]["pieces"]:
+			slots.append(String(SetDB.PIECES[pid]["slot"]))
+			if seen.has(pid):
+				ids_ok = false
+			seen[pid] = true
+		slots.sort()
+		var want := GUN_SLOTS.duplicate()
+		want.sort()
+		if slots != want:
+			every = false
+		for n in [2, 3, 4]:
+			if not SetDB.SETS[sid]["bonus"].has(n):
+				bonus_ok = false
+	check(every, "every set has a piece for each of the seven gun slots")
+	check(ids_ok and SetDB.PIECES.size() == 105, "105 pieces with their own ids (60 before)")
+	check(bonus_ok, "and keeps its 2, 3 and 4-piece bonuses")
+	var G := GameState
+	G.new_game()
+	G.rng.seed = 6100
+	var slots_seen := {}
+	for i in 600:
+		var it := G.random_set_piece("outskirts", 14.0)
+		slots_seen[G.item_slot(it)] = true
+	check(slots_seen.size() == 7, "set pieces drop in every slot (%s)" % str(slots_seen.keys()))
+
+
+## Grease Fire used to be nozzle/shroud/filter/chassis; now its line, pump and igniter count too.
+func _set_bonus_any_slot() -> void:
+	var G := GameState
+	G.new_game()
+	var worn := []
+	for slot in ["line", "pump", "igniter"]:
+		var it := G.make_item("grease_" + slot, 2, [])
+		it["tier"] = 2
+		it["lane"] = G.random_lane(slot)
+		G.stash.append(it)
+		G.equip(it["uid"])
+		worn.append(slot)
+	check(_count_set("grease") == 3, "three new-slot Grease Fire pieces (line, pump, igniter) count as three")
+	var nz := G.make_item(_piece_for("grease", "nozzle"), 2, [])
+	nz["tier"] = 2
+	nz["lane"] = G.random_lane("nozzle")
+	G.stash.append(nz)
+	G.equip(nz["uid"])
+	check(_count_set("grease") == 4, "and a fourth in any slot completes the set")
+	var lo4 := G.compute_loadout()
+	check((lo4["set_lines"] as Array).size() >= 3, "all three Grease Fire bonuses are on (%d lines)" % (lo4["set_lines"] as Array).size())
+
+
+func _piece_for(sid: String, slot: String) -> String:
+	for pid in SetDB.SETS[sid]["pieces"]:
+		if SetDB.PIECES[pid]["slot"] == slot:
+			return pid
+	return ""
+
+
+func _count_set(sid: String) -> int:
+	var n := 0
+	for slot in GameState.equipped:
+		var it := GameState.find_item(int(GameState.equipped[slot]))
+		if not it.is_empty() and GameState.item_set(it) == sid:
+			n += 1
+	return n
+
+
+## A reputation reward that gave a set's blueprints before v0.6.10 gives its new pieces too.
+func _blueprint_migration() -> void:
+	var G := GameState
+	G.new_game()
+	var fac := ""
+	var lvl := 0
+	var sid := ""
+	for f in WorldDB.FACTIONS:
+		for l in WorldDB.FACTIONS[f]["rewards"]:
+			if WorldDB.FACTIONS[f]["rewards"][l].has("set_blueprint"):
+				fac = f
+				lvl = int(l)
+				sid = WorldDB.FACTIONS[f]["rewards"][l]["set_blueprint"]
+	if sid == "":
+		check(true, "(no reputation reward gives set blueprints)")
+		return
+	G.rep_rewards_claimed[fac] = lvl
+	var old_four: Array = (SetDB.SETS[sid]["pieces"] as Array).slice(0, 4)
+	G.set_blueprints = old_four.duplicate()
+	G.save_game()
+	G.load_game()
+	var all_in := true
+	for pid in SetDB.SETS[sid]["pieces"]:
+		if not G.set_blueprints.has(pid):
+			all_in = false
+	check(all_in, "a claimed %s reward now gives all seven %s blueprints" % [fac, SetDB.SETS[sid]["name"]])
