@@ -33,6 +33,7 @@ var _result_panel: Control
 var _result_title: Label
 var _result_sub: Label
 var _result_body: RichTextLabel
+var _log_copy: Button                # v0.7.1: COPY RUN LOG on the result screen
 var _banner_tween: Tween
 
 
@@ -266,6 +267,27 @@ func _build_result() -> void:
 	_result_body.scroll_active = false
 	_result_body.custom_minimum_size = Vector2(640, 0)
 	v.add_child(_result_body)
+	# v0.7.1: the debug log, for sending in a run
+	var lr := HBoxContainer.new()
+	lr.add_theme_constant_override("separation", 8)
+	lr.name = "LogRow"
+	v.add_child(lr)
+	_log_copy = UITheme.button("COPY RUN LOG")
+	_log_copy.custom_minimum_size = Vector2(0, 38)
+	_log_copy.add_theme_font_size_override("font_size", 16)
+	_log_copy.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_log_copy.tooltip_text = "Copies this run's debug log (the kit, every few seconds of the fight, hits, overheats, drops, the haul) to paste where you like."
+	_log_copy.pressed.connect(func():
+		if DebugLog.copy_run():
+			_log_copy.text = "COPIED!")
+	lr.add_child(_log_copy)
+	var lf := UITheme.button("OPEN LOG FOLDER")
+	lf.custom_minimum_size = Vector2(0, 38)
+	lf.add_theme_font_size_override("font_size", 16)
+	lf.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	lf.tooltip_text = "Opens the folder with the session log files."
+	lf.pressed.connect(DebugLog.open_folder)
+	lr.add_child(lf)
 	var back := UITheme.button("BACK TO THE SMOKEHOUSE")
 	back.custom_minimum_size = Vector2(0, 54)
 	back.pressed.connect(func(): run.return_to_hub())
@@ -413,6 +435,8 @@ func show_result(r: Dictionary) -> void:
 	get_tree().paused = false
 	_menu.visible = false
 	_result_panel.visible = true
+	_log_copy.get_parent().visible = DebugLog.enabled
+	_log_copy.text = "COPY RUN LOG"
 	var extracted: bool = r["extracted"]
 	if extracted:
 		_result_title.text = "EXTRACTED!"

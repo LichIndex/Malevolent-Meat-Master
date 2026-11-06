@@ -32,4 +32,8 @@ Back at the Smokehouse you turn the meat into money. In the Kitchen, brew a sauc
 
 Saves are in `%APPDATA%\{udir}\` (paste that into the Explorer address bar). Each version keeps its own save: when you get a newer version, press its main menu's **IMPORT** button (it offers your newest older save) before you start, to bring your progress along.
 
+## Sending a debug log
+
+The game keeps a log of each session in a **logs** folder next to the .exe (Settings > OPEN LOG FOLDER opens it). After playing, send the newest `mmm_...log` file, or press **COPY RUN LOG** on the result screen after a run and paste it into a message. It records the game only (your runs, the Smokehouse, errors, plus your graphics card and screen size), nothing else from your computer.
+
 This is a test build: the numbers, art and sounds are placeholders and will change.

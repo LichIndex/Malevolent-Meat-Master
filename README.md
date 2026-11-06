@@ -1,8 +1,25 @@
-# Malevolent Meat Master: v0.7.0 (the balance pass, bug fixes, any screen size, a quicker Rust Flats, a rebuilt flamethrower, a smoker that keeps going, locks and a loot filter, clearer part lists, fire that fills the cone, sets in any slot, heat to manage, the cat crew)
+# Malevolent Meat Master: v0.7.1 (the balance pass, bug fixes, any screen size, a quicker Rust Flats, a rebuilt flamethrower, a smoker that keeps going, locks and a loot filter, clearer part lists, fire that fills the cone, sets in any slot, heat to manage, the cat crew, a debug log)
 
-The sixth build of the pig-with-a-flamethrower extraction game. It is v0.5 (live fire) with a full balance pass and an FPS counter. v0.6.1 is v0.6 with one map change, v0.6.2 is v0.6.1 after a bug pass, v0.6.3 is v0.6.2 with screen-size options, v0.6.4 is v0.6.3 with a quicker Rust Flats climb, v0.6.5 is v0.6.4 with the flamethrower's look rebuilt, v0.6.6 is v0.6.5 with a smoker that also smokes between runs, v0.6.7 is v0.6.6 with part locks, stash filters, mass scrapping and a loot filter, v0.6.8 is v0.6.7 with part lists that show whole names and colour parts by tier, v0.6.9 is v0.6.8 with live fire that fills wide cones, v0.6.10 is v0.6.9 with sets that roll in any slot, heat you have to manage, a cat for every resource and a Tab fix, and v0.7.0 is v0.6.10 with the cat crew. **BALANCE_REPORT.md** has every number behind it; **BALANCE_LAB.md** the method.
+The sixth build of the pig-with-a-flamethrower extraction game. It is v0.5 (live fire) with a full balance pass and an FPS counter. v0.6.1 is v0.6 with one map change, v0.6.2 is v0.6.1 after a bug pass, v0.6.3 is v0.6.2 with screen-size options, v0.6.4 is v0.6.3 with a quicker Rust Flats climb, v0.6.5 is v0.6.4 with the flamethrower's look rebuilt, v0.6.6 is v0.6.5 with a smoker that also smokes between runs, v0.6.7 is v0.6.6 with part locks, stash filters, mass scrapping and a loot filter, v0.6.8 is v0.6.7 with part lists that show whole names and colour parts by tier, v0.6.9 is v0.6.8 with live fire that fills wide cones, v0.6.10 is v0.6.9 with sets that roll in any slot, heat you have to manage, a cat for every resource and a Tab fix, v0.7.0 is v0.6.10 with the cat crew, and v0.7.1 is v0.7.0 with a debug log. **BALANCE_REPORT.md** has every number behind it; **BALANCE_LAB.md** the method.
 
-## What's new in v0.7.0 (the cat crew)
+## What's new in v0.7.1 (a debug log)
+
+The game now writes down what happens while you play, so a session can be sent in and read afterwards.
+
+- **Where:** every session writes one text file, `mmm_<date>_<time>_v0.7.1.log`, to a **logs** folder next to the game: beside the .exe in the Windows build, in the project folder when you run it from Godot. If that folder can't be written to (the game sits somewhere read-only), it goes to the save folder's `logs` instead. The newest 30 are kept. **Settings > OPEN LOG FOLDER** opens it; the path of today's file is shown under it.
+- **Sending a run:** the result screen has **COPY RUN LOG** (and Settings has COPY LAST RUN LOG): it copies just that run's part, ready to paste into a message. Or send the whole file.
+- **What's in it:**
+  - the header: version, system, graphics card and driver, screen and window, settings, where the save is;
+  - loading or importing a save and how long you were away (with the economy when you came back);
+  - every hub action: crafting, refining, scrapping, locks, equipping, loadouts, stills and upgrades, the kitchen and smoker, the map, high fives, the crew (hires, kits, trips sent and back with the haul), and every toast;
+  - an economy line every 5 minutes in the hub;
+  - each run: the destination and your whole kit (every part with tier, quality, lane, affixes and behavior; every tank's numbers; the threat the kit should hold), then a snapshot every 10 seconds (threat, kills, mutants up, health and armor, heat, fuel, how much of the time you fired, damage done, frame rate), then each threat level, mutator, hit taken (by what, and what it cost), overheat, empty tank, elite kill, gear drop and frame hitch, and at the end how it went (firing/cooling/dry share, overheats, hits by mutant, kills by type, frame rate) and what was banked;
+  - every engine and script error and warning, with where it came from.
+- **On or off:** Settings > DEBUG LOG (on by default). Every line is written to disk as it happens, so a crash keeps everything before it.
+- Run from Godot, script errors are logged in full with their backtraces. A Windows build (an exported release) still logs engine errors with the script line that caused them, but Godot leaves out plain script errors (like using something that's null) in release builds.
+- v0.7.1 has its own save folder and imports a v0.7.0 save from the main menu (shown while it has no progress). With no v0.7.0 save it offers v0.6.10, then older ones.
+
+## What came in v0.7.0 (the cat crew)
 
 Cats you hire off the counter fight for you while you do something else, even with the game closed.
 
@@ -436,6 +453,7 @@ dev/fire_cone_probe.tscn       how well the live fire fills a nozzle's cone (nee
 dev/balance_lab.tscn           headless batch runner: seeded, visuals-off runs played by LabBot (dev/lab_bot.gd)
 dev/progression_lab.tscn       long-play bot: plays a whole career from a fresh save
 dev/crew_metrics.tscn          a kit's crew power and the threat it holds, for tools/balance/crew_fit.py
+logs/                          v0.7.1: debug logs when run from the project folder (git-ignored, not exported)
 dev/build_ui_scenes.tscn       `-- theme` refreshes assets/ui/ui_theme.tres after UI art swaps
 tools/art_pipeline/            fit_art.py fits new art to the manifest (Godot ignores tools/)
 tools/balance/                 the balance lab's Python side: experiments, careers, economy, analysis, tune.py
@@ -450,6 +468,7 @@ tools/placeholder_art/         the old placeholder art generators
 
 The test scenes write to their own save files and never touch your real save.
 
+* `v071_test.tscn` (46 checks) covers v0.7.1's debug log: its own save folder (importing a v0.7.0 save first); no log in headless runs unless asked; a session file named for the date, time and version with its header; lines on disk at once, time-stamped to the millisecond; the game folder from Godot; how a part is written; crafting, equipping, scrapping, locks, refining, the map, high fives, hiring, sending and the return of a cat, toasts and the economy line; push_error and push_warning, and a script error with its backtrace; a real run's start (the whole kit), snapshots and end, COPY RUN LOG with just that run; hits, elite kills, empty tanks, overheats and what killed you; the Settings switch, OPEN LOG FOLDER and COPY LAST RUN LOG, the result screen's buttons; the closing line, nothing after it, keeping the newest 30 files, the size cap, turning it off and on, and an unwritable folder.
 * `v070_test.tscn` (101 checks) covers v0.7.0's cat crew:
   - its own save folder (importing a v0.6.10 save first); hiring the front cat for 300, 2,000 and 8,000, names and ids, a full crew of three, no hire without the Sprinkles or a cat; every coat has a knack;
   - one fighter per part: a cat's parts can't be scrapped or mass-scrapped and aren't free for anyone else, a cat can't take yours, a part moves between cats at home, equipping one takes it off a cat at home; once the cat is out its parts and tank mod can't be equipped, refined, moved or stripped, a saved loadout skips them, it can't be let go; TAKE ALL OFF and LET GO leave the parts in the stash;

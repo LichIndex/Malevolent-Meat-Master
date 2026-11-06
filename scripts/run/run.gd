@@ -76,6 +76,7 @@ var _shake := 0.0
 var _wagon: AnimatedSprite2D
 var _finished := false
 var _add_mat: CanvasItemMaterial
+var run_log: RunLog                  # v0.7.1: this run's part of the debug log (null when it's off)
 
 
 func _ready() -> void:
@@ -149,6 +150,10 @@ func _ready() -> void:
 		return
 	hud.setup(self)
 	_hud_ready = true
+	if DebugLog.enabled:
+		run_log = RunLog.new()
+		add_child(run_log)
+		run_log.setup(self)
 	if _early_banner.is_empty():
 		_banner(String(dest["name"]).to_upper(), UITheme.ACCENT, 1.6)
 	else:
@@ -422,6 +427,8 @@ func _kill(e: Enemy) -> void:
 	e.die()
 	_sfx("enemy_die", -8.0, 0.2, 0.05)
 	_drop_loot(e, center, killer)
+	if run_log:
+		run_log.kill(e)
 
 
 func _death_behaviors(e: Enemy, counts: Dictionary, center: Vector2) -> void:
@@ -541,7 +548,11 @@ func _on_contact(e: Enemy) -> void:
 	tw.tween_property(splat, "modulate:a", 0.0, 0.5)
 	tw.tween_callback(splat.queue_free)
 	e.vanish()
+	var hp0 := player.hp
+	var armor0 := player.temp_hp
 	player.take_hit(Balance.CONTACT_DAMAGE)
+	if run_log:
+		run_log.contact(e, hp0, armor0)
 
 
 func _on_player_damaged(soaked: bool) -> void:
@@ -733,6 +744,8 @@ func _finish(extracted: bool) -> void:
 		"fuel_units": player.thrower.units_by_fuel(), "loadout_code": GameState.build_code(),
 	}
 	GameState.bank_run(result)
+	if run_log:
+		run_log.finish(extracted)
 	if not sim:
 		hud.show_result(GameState.last_run)
 

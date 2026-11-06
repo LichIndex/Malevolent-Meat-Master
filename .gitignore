@@ -8,3 +8,5 @@
 __pycache__/
 # Balance lab scratch (job lists, per-process saves)
 tools/balance/work/
+# v0.7.1: debug logs written next to the game when it runs from the project folder
+/logs/

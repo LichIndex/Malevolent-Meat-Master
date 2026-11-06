@@ -1,5 +1,6 @@
 extends Node
-## Player settings (volume, window mode and size, screen shake, damage numbers, fire effects, FPS counter).
+## Player settings (volume, window mode and size, screen shake, damage numbers, fire effects, FPS counter,
+## v0.7.1: the debug log).
 ## Stored apart from the game save in user://settings.cfg, so wiping the save
 ## or starting a new game keeps them.
 
@@ -25,6 +26,8 @@ var damage_numbers := true
 var fire_quality := 2
 ## v0.6: a small frames-per-second readout on every screen (top right; beside the tabs in the hub).
 var show_fps := true
+## v0.7.1: write a debug log next to the game (DebugLog).
+var debug_log := true
 
 var _fps_layer: CanvasLayer
 var _fps_label: Label
@@ -43,6 +46,7 @@ func _ready() -> void:
 		damage_numbers = bool(cf.get_value("game", "damage_numbers", damage_numbers))
 		fire_quality = clampi(int(cf.get_value("video", "fire_quality", fire_quality)), 0, 2)
 		show_fps = bool(cf.get_value("video", "show_fps", show_fps))
+		debug_log = bool(cf.get_value("game", "debug_log", debug_log))
 	_make_fps_counter()
 	apply()
 
@@ -158,6 +162,7 @@ func save() -> void:
 	cf.set_value("game", "damage_numbers", damage_numbers)
 	cf.set_value("video", "fire_quality", fire_quality)
 	cf.set_value("video", "show_fps", show_fps)
+	cf.set_value("game", "debug_log", debug_log)
 	cf.save(PATH)
 
 

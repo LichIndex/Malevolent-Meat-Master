@@ -79,9 +79,11 @@ func _tankmod(tier: int) -> Dictionary:
 
 
 func _identity() -> void:
-	check(String(ProjectSettings.get_setting("application/config/custom_user_dir_name")) == "MalevolentMeatMaster_v070"
-		and GameState.SAVE_PATH == "user://meatmaster_v070_save.json", "v0.7.0 keeps its own save folder and file")
-	check(str(GameState.OLD_SAVES[0][0]) == "v0.6.10" and str(GameState.OLD_SAVES[0][2]) == "meatmaster_v0610_save.json", "a v0.6.10 save is the first one offered for import")
+	# (v0.7.1 runs these checks too: whichever build this is keeps its own folder and file)
+	var dir := String(ProjectSettings.get_setting("application/config/custom_user_dir_name"))
+	check(dir in ["MalevolentMeatMaster_v070", "MalevolentMeatMaster_v071"] and GameState.SAVE_PATH == "user://meatmaster_%s_save.json" % dir.trim_prefix("MalevolentMeatMaster_"),
+		"this build keeps its own save folder and file (%s)" % dir)
+	check(str(GameState.OLD_SAVES[0][0]) in ["v0.6.10", "v0.7.0"] and str(GameState.OLD_SAVES[0][1]) != dir, "the newest older build's save is the first one offered for import (%s)" % str(GameState.OLD_SAVES[0][0]))
 
 
 # ----------------------------------------------------------------------- hiring

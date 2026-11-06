@@ -1,6 +1,7 @@
 class_name SettingsPanel
 extends PanelContainer
-## Volume, fullscreen and window size, screen shake, damage numbers, fire effects and the FPS counter. The layout lives in
+## Volume, fullscreen and window size, screen shake, damage numbers, fire effects, the FPS counter and
+## (v0.7.1) the debug log with OPEN LOG FOLDER and COPY LAST RUN LOG. The layout lives in
 ## scenes/ui/settings_panel.tscn; this script only wires the controls to the
 ## Settings autoload, which saves them to user://settings.cfg.
 
@@ -15,6 +16,9 @@ signal closed
 var fire_option: OptionButton
 var fps_check: CheckButton
 var size_option: OptionButton        # v0.6.3
+var log_check: CheckButton           # v0.7.1
+var log_path: Label
+var log_copy: Button
 var _size_choices: Array = []
 
 const FIRE_CHOICES := ["CLASSIC", "LIVE LOW", "LIVE HIGH"]
@@ -38,6 +42,7 @@ func _ready() -> void:
 	_add_size_row()
 	_add_fire_row()
 	_add_fps_row()
+	_add_log_rows()
 	Settings.changed.connect(func():       # F11 / Alt+Enter while the panel is open
 		if is_visible_in_tree():
 			_sync())
@@ -113,6 +118,52 @@ func _add_fps_row() -> void:
 	box.move_child(fps_check, numbers_check.get_index() + 2)
 
 
+## v0.7.1: the debug log. On, every session writes a file to a logs folder next to the game
+## (see DebugLog); the buttons open that folder and copy the last run's log for pasting.
+func _add_log_rows() -> void:
+	log_check = CheckButton.new()
+	log_check.custom_minimum_size = Vector2(0, 44)
+	log_check.text = "DEBUG LOG"
+	log_check.tooltip_text = "Writes what happens (your runs, hub actions, the crew, errors) to a text file in a logs folder next to the game, one file per session, so you can send it in after playing."
+	log_check.toggled.connect(func(on: bool): Settings.set_value("debug_log", on))
+	var box := numbers_check.get_parent()
+	box.add_child(log_check)
+	box.move_child(log_check, fps_check.get_index() + 1)
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 8)
+	var open_b := Button.new()
+	open_b.text = "OPEN LOG FOLDER"
+	open_b.name = "OpenLogs"
+	open_b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	open_b.custom_minimum_size = Vector2(0, 40)
+	open_b.tooltip_text = "Opens the folder with the log files (newest last)."
+	open_b.pressed.connect(DebugLog.open_folder)
+	row.add_child(open_b)
+	log_copy = Button.new()
+	log_copy.text = "COPY LAST RUN LOG"
+	log_copy.name = "CopyRunLog"
+	log_copy.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	log_copy.custom_minimum_size = Vector2(0, 40)
+	log_copy.tooltip_text = "Copies the last run's part of the log, ready to paste."
+	log_copy.pressed.connect(func():
+		if DebugLog.copy_run():
+			log_copy.text = "COPIED!"
+			get_tree().create_timer(1.5, true).timeout.connect(func(): log_copy.text = "COPY LAST RUN LOG"))
+	row.add_child(log_copy)
+	box.add_child(row)
+	box.move_child(row, log_check.get_index() + 1)
+	log_path = Label.new()
+	log_path.add_theme_font_size_override("font_size", 13)
+	log_path.add_theme_color_override("font_color", UITheme.TEXT_DIM)
+	log_path.autowrap_mode = TextServer.AUTOWRAP_ARBITRARY
+	log_path.custom_minimum_size = Vector2(300, 0)
+	box.add_child(log_path)
+	box.move_child(log_path, row.get_index() + 1)
+	DebugLog.toggled.connect(func():
+		if is_inside_tree():
+			_sync())
+
+
 func open() -> void:
 	_sync()
 	visible = true
@@ -137,6 +188,10 @@ func _sync() -> void:
 		fire_option.select(Settings.fire_quality)
 	if fps_check:
 		fps_check.set_pressed_no_signal(Settings.show_fps)
+	if log_check:
+		log_check.set_pressed_no_signal(Settings.debug_log)
+		log_path.text = ("LOG: " + DebugLog.path) if DebugLog.enabled else "THE DEBUG LOG IS OFF"
+		log_copy.disabled = DebugLog.run_text() == ""
 
 
 func _unhandled_input(event: InputEvent) -> void:
