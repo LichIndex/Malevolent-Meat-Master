@@ -171,7 +171,7 @@ if __name__ == "__main__":
     if "--public-readme" in sys.argv:
         # the landing page of the public releases repo (tools/release/public_readme.md)
         path = sys.argv[sys.argv.index("--public-readme") + 1]
-        repo = os.environ.get("RELEASES_REPO", "LichIndex/Malevolent-Meat-Master-Releases")
+        repo = os.environ.get("RELEASES_REPO", "LichIndex/MMM-Malevolent-Meat-Master")
         tpl = open(os.path.join(ROOT, "tools", "release", "public_readme.md"), encoding="utf-8").read()
         with open(path, "w", encoding="utf-8") as f:
             f.write(tpl.replace("{v}", v).replace("{repo}", repo).replace("{udir}", udir)

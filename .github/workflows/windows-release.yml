@@ -26,7 +26,7 @@ jobs:
     timeout-minutes: 30
     env:
       GODOT_VERSION: 4.7.2
-      RELEASES_REPO: LichIndex/Malevolent-Meat-Master-Releases
+      RELEASES_REPO: LichIndex/MMM-Malevolent-Meat-Master
       HAS_RELEASES_TOKEN: ${{ secrets.RELEASES_TOKEN != '' }}
     steps:
       - uses: actions/checkout@v4
