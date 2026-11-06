@@ -30,6 +30,6 @@ Back at the Smokehouse you turn the meat into money. In the Kitchen, brew a sauc
 
 ## Your save
 
-Saves are in `%APPDATA%\{udir}\` (paste that into the Explorer address bar). Each version keeps its own save: when you get a newer version, press **IMPORT v{v} SAVE** on its main menu before you start to bring your progress along.
+Saves are in `%APPDATA%\{udir}\` (paste that into the Explorer address bar). Each version keeps its own save: when you get a newer version, press its main menu's **IMPORT** button (it offers your newest older save) before you start, to bring your progress along.
 
 This is a test build: the numbers, art and sounds are placeholders and will change.
