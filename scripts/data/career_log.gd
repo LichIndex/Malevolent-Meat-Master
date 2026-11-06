@@ -105,6 +105,18 @@ static func _career(L: PackedStringArray, runs: Array, sessions: Array) -> void:
 		for k in by_dest:
 			parts.append("%s %d runs (%d out, best %.1f)" % [k, by_dest[k][0], by_dest[k][1], by_dest[k][2]])
 		L.append("  runs in the journal by destination: " + ", ".join(PackedStringArray(parts)))
+		# v0.7.3: Shoggoth Remote Control
+		var rn := 0
+		var rt := 0.0
+		var reaten := 0
+		for e in runs:
+			var d: Dictionary = e["d"]
+			if float(d.get("rc", 0.0)) > 0.0:
+				rn += 1
+				rt += float(d["rc"]) * float(d.get("s", 0.0))
+				reaten += int(d.get("eaten", 0))
+		if rn > 0:
+			L.append("  Shoggoth Remote Control: drove in %d runs (%s at the controls), ate %d cuts" % [rn, DebugLog.dur(rt), reaten])
 
 
 static func _milestones(L: PackedStringArray) -> void:
@@ -128,7 +140,7 @@ static func _runs(L: PackedStringArray, runs: Array) -> void:
 	if runs.is_empty():
 		L.append("  none yet")
 		return
-	L.append("  %-5s %-11s %-7s %-12s %-4s %-6s %-6s %-6s %-6s %-9s %-8s %-5s %-6s %-7s %-10s %-4s" % ["run", "date", "played", "destination", "dial", "result", "threat", "time",
+	L.append("  %-5s %-11s %-7s %-12s %-4s %-10s %-6s %-6s %-6s %-9s %-8s %-5s %-6s %-7s %-10s %-4s" % ["run", "date", "played", "destination", "dial", "result", "threat", "time",
 		"kills", "peak DPS", "power", "holds", "parts", "cuts", "Sprinkles", "best"])
 	for e in runs:
 		var d: Dictionary = e["d"]
@@ -136,11 +148,13 @@ static func _runs(L: PackedStringArray, runs: Array) -> void:
 		var res := "out" if bool(d.get("x", false)) else "died"
 		if bool(d.get("g", false)):
 			res += " G"
-		L.append("  %-5d %-11s %-7s %-12s %-4d %-6s %-6.1f %-6s %-6d %-9s %-8s %-5.1f %-6s %-7d %-10s %-4d" % [int(d.get("n", 0)), _date(float(e["t"])).substr(5, 11),
+		if float(d.get("rc", 0.0)) > 0.0:
+			res += " S%d" % int(round(float(d["rc"]) * 100.0))     # v0.7.3: the Shoggoth drove that share
+		L.append("  %-5d %-11s %-7s %-12s %-4d %-10s %-6.1f %-6s %-6d %-9s %-8s %-5.1f %-6s %-7d %-10s %-4d" % [int(d.get("n", 0)), _date(float(e["t"])).substr(5, 11),
 			DebugLog.dur(float(e.get("pt", 0))), String(d.get("dest", "?")).left(12), int(d.get("dial", 0)), res, float(d.get("th", 0.0)), DebugLog.dur(float(d.get("s", 0))),
 			int(d.get("kl", 0)), UITheme.grouped(int(d.get("pk", 0))), UITheme.grouped(int(d.get("pw", 0))), float(d.get("hold", 0.0)),
 			"%d/%d" % [salv.size(), int(d.get("filt", 0))], int(d.get("cuts", 0)), UITheme.grouped(int(d.get("cash", 0))), int(d.get("best", 0))])
-	L.append("  (parts = kept/salvaged by the loot filter; power and holds = the crew model's kit power and the threat it should hold there; G = Gauntlet)")
+	L.append("  (parts = kept/salvaged by the loot filter; power and holds = the crew model's kit power and the threat it should hold there; G = Gauntlet; S80 = the Shoggoth drove 80% of it)")
 	# the kit as it changed: one line each time it differs from the run before
 	L.append("  kit changes:")
 	var last := {}

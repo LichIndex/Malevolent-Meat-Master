@@ -8,7 +8,7 @@ signal changed                       # structural change: rebuild UI
 signal ticked                        # idle tick: refresh numbers/timers
 signal notify(text: String, color: Color)
 
-const SAVE_PATH := "user://meatmaster_v072_save.json"
+const SAVE_PATH := "user://meatmaster_v073_save.json"
 const SAVE_VERSION := 3            # 3 = v0.4 (loadouts, lanes, Library); 2 = v0.3, still loads
 
 var save_path: String = SAVE_PATH
@@ -100,6 +100,10 @@ var smoked_away := 0
 var crew: Array = []                 # [{id, name, coat, equipped {slot: uid}, tanks [{fuel, mod}], trip, rest_until, trips, kills, report}]
 var next_crew_id: int = 1
 var _crew_back := 0                  # cats that came home this advance_time
+
+# v0.7.3: Shoggoth Remote Control (see scripts/run/shoggoth_remote.gd)
+var remote_on := false               # start runs with the Shoggoth driving
+var remote_truck := -1.0             # when it calls the truck: -1 AUTO, 0 only when hurt, N at threat N
 
 
 func _ready() -> void:
@@ -254,6 +258,8 @@ func _reset_state() -> void:
 	_dest_before_gauntlet = ""
 	crew = []
 	next_crew_id = 1
+	remote_on = false
+	remote_truck = -1.0
 	# a starter pinch of ingredients so the kitchen is usable on day one
 	ingredients = {"rad_pepper": 3, "bone_marrow": 3, "glow_honey": 3, "rust_salt": 2}
 	sauces = [{"recipe": "basic_rub", "taste": [2.0, 0.0, 2.0], "portions": Balance.BATCH_PORTIONS, "value_mult": 1.0}]
@@ -278,6 +284,7 @@ func save_game() -> void:
 		"mutagen": mutagen, "lane_blueprints": lane_blueprints, "library": library, "loadouts": loadouts,
 		"target_pick": target_pick, "board": board,
 		"crew": crew, "next_crew_id": next_crew_id,
+		"remote_on": remote_on, "remote_truck": remote_truck,
 	}
 	# v0.6.2: write a temp file, then swap it in, keeping the previous save as .bak.
 	# A crash or power cut mid-write used to leave a cut-off save that the next
@@ -348,6 +355,7 @@ func _set_aside(path: String) -> String:
 ## Saves from earlier versions, newest first: label, user folder, file, save version.
 ## Each version keeps its own user folder, so playing one never touches another.
 const OLD_SAVES := [
+	["v0.7.2", "MalevolentMeatMaster_v072", "meatmaster_v072_save.json", 3],
 	["v0.7.1", "MalevolentMeatMaster_v071", "meatmaster_v071_save.json", 3],
 	["v0.7.0", "MalevolentMeatMaster_v070", "meatmaster_v070_save.json", 3],
 	["v0.6.10", "MalevolentMeatMaster_v0610", "meatmaster_v0610_save.json", 3],
@@ -572,6 +580,8 @@ func _load_data(d: Dictionary) -> bool:
 	_repair_loadout()
 	next_crew_id = maxi(1, int(d.get("next_crew_id", 1)))
 	crew = _sanitize_crew(d.get("crew", []))
+	remote_on = bool(d.get("remote_on", false))
+	remote_truck = clampf(float(d.get("remote_truck", -1.0)), -1.0, 99.0)
 	return true
 
 
@@ -3659,15 +3669,15 @@ func kit_power(lo: Dictionary) -> float:
 
 ## Mutants' toughness at a threat, in log: the destination's growth (no heat dial: the crew
 ## fights at the base rate) and the difficulty curve.
-func _log_tough(dest: String, threat: float) -> float:
+func _log_tough(dest: String, threat: float, with_dial := false) -> float:
 	var g := 0.0
 	for pool in ["health", "armor", "shield"]:
-		g += log(maxf(1.0001, growth(dest, pool) - Balance.HEAT_DIAL_GROWTH * dial(dest)))
+		g += log(maxf(1.0001, growth(dest, pool) - (0.0 if with_dial else Balance.HEAT_DIAL_GROWTH * dial(dest))))
 	return threat * g / 3.0 + log(Balance.curve_mult(threat))
 
 
 ## The threat a kit of this power holds at a destination.
-func hold_for_power(power: float, dest: String) -> float:
+func hold_for_power(power: float, dest: String, with_dial := false) -> float:
 	if power <= 0.0 or not WorldDB.DESTINATIONS.has(dest):
 		return 0.0
 	var target := Balance.CREW_HOLD_SLOPE * log(power) + Balance.CREW_HOLD_ICPT
@@ -3675,11 +3685,11 @@ func hold_for_power(power: float, dest: String) -> float:
 		return 0.0
 	var lo := 0.0
 	var hi := 120.0
-	if _log_tough(dest, hi) <= target:
+	if _log_tough(dest, hi, with_dial) <= target:
 		return hi
 	for i in 40:
 		var mid := (lo + hi) * 0.5
-		if _log_tough(dest, mid) < target:
+		if _log_tough(dest, mid, with_dial) < target:
 			lo = mid
 		else:
 			hi = mid
@@ -4008,6 +4018,47 @@ func crew_mark_seen(id: int) -> void:
 		changed.emit()
 
 
+# ======================================================================= v0.7.3: Shoggoth Remote Control
+func set_remote(on: bool) -> void:
+	remote_on = on
+	_note("REMOTE", "Shoggoth Remote Control %s for runs" % ("ON" if on else "OFF"))
+	_commit()
+
+
+## The truck settings in order: AUTO, only when hurt, then threat 3 up to past your best.
+func remote_truck_choices() -> Array:
+	var out := [-1.0, 0.0]
+	for t in range(3, maxi(10, int(stats.get("best_threat", 0)) + 6)):
+		out.append(float(t))
+	return out
+
+
+func cycle_remote_truck(step: int) -> void:
+	var ch := remote_truck_choices()
+	var i := ch.find(remote_truck)
+	if i < 0:
+		i = 0
+	remote_truck = float(ch[clampi(i + step, 0, ch.size() - 1)])
+	_note("REMOTE", "truck: " + remote_truck_text())
+	_commit()
+
+
+## The threat AUTO calls the truck at, for this kit and destination (heat dial included).
+func remote_auto_threat(dest: String = "") -> float:
+	if dest == "":
+		dest = destination
+	var power := kit_power(compute_loadout())
+	return maxf(2.0, hold_for_power(power, dest, true) - Balance.REMOTE_AUTO_MARGIN)
+
+
+func remote_truck_text(dest: String = "") -> String:
+	if remote_truck < 0.0:
+		return "AUTO (about threat %d here)" % int(remote_auto_threat(dest))
+	if remote_truck == 0.0:
+		return "ONLY WHEN HURT"
+	return "AT THREAT %d" % int(remote_truck)
+
+
 # ======================================================================= v0.7.2: the career journal
 ## Every save keeps a journal of its career beside it (<save>.career.jsonl: one JSON object a
 ## line, only ever appended): each session, each run in full, every hub action and crew trip,
@@ -4110,7 +4161,8 @@ func _journal_run(r: Dictionary) -> void:
 		"kl": int(r.get("kills", 0)), "el": int(r.get("elites", 0)), "hp": int(r.get("hp_left", -1)), "cuts": int(r.get("raw_count", 0)),
 		"salv": kept, "filt": filt, "mats": r.get("mats", {}), "mut": int(r.get("mutagen", 0)), "bp": String(r.get("blueprint", "")),
 		"muts": r.get("mutators", []), "pk": int(lo["peak_dps"]), "pw": int(kf["power"]), "hold": snappedf(hold_for_power(float(kf["power"]), dest), 0.1),
-		"kit": kit_words(), "tanks": tanks_txt, "armor": armor_id, "cash": int(cash), "best": int(stats["best_threat"]), "stash": stash.size()}
+		"kit": kit_words(), "tanks": tanks_txt, "armor": armor_id, "cash": int(cash), "best": int(stats["best_threat"]), "stash": stash.size(),
+		"rc": snappedf(float(r.get("remote_share", 0.0)), 0.01), "eaten": int(r.get("remote_eaten", 0))}
 	journal("RUN", "", d)
 
 

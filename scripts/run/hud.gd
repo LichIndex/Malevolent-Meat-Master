@@ -3,6 +3,10 @@ extends CanvasLayer
 ## In-run interface: HP, armour, every mounted tank (active one marked), heat,
 ## unsecured loot (raw meat, materials, ingredients, crates), smoker progress,
 ## extraction countdown, pause and results.
+## v0.7.3: Shoggoth Remote Control: a button by the pig and [R] hand it the controls; beside
+## it, what it ate and when it calls the truck.
+
+const REMOTE_COLOR := Color("8fe06a")
 
 var run: RunController
 
@@ -34,6 +38,8 @@ var _result_title: Label
 var _result_sub: Label
 var _result_body: RichTextLabel
 var _log_copy: Button                # v0.7.1: COPY RUN LOG on the result screen
+var _remote_label: Label             # v0.7.3: "ATE 3 CUTS · TRUCK AT THREAT 8 OR WHEN HURT", beside the button
+var _remote_btn: Button              # v0.7.3: hands the controls back and forth
 var _banner_tween: Tween
 
 
@@ -193,6 +199,31 @@ func _build() -> void:
 	_crate_label = UITheme.label("0", UITheme.SIZE_SMALL)
 	irow.add_child(_crate_label)
 	lv.add_child(UITheme.label("UNSECURED - EXTRACT!", UITheme.SIZE_SMALL, UITheme.TEXT_DIM))
+
+	# v0.7.3: Shoggoth Remote Control, down by the pig's feet (out of the way of the aim)
+	var rrow := HBoxContainer.new()
+	rrow.name = "RemoteRow"
+	rrow.position = Vector2(10, 640)
+	rrow.add_theme_constant_override("separation", 10)
+	rrow.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_root.add_child(rrow)
+	_remote_btn = UITheme.button("")
+	_remote_btn.name = "RemoteButton"
+	_remote_btn.icon = Art.frame_texture("icon_shoggoth")
+	_remote_btn.custom_minimum_size = Vector2(0, 42)
+	_remote_btn.add_theme_font_size_override("font_size", 16)
+	_remote_btn.focus_mode = Control.FOCUS_NONE         # Space fires; it mustn't press this too
+	_remote_btn.tooltip_text = "Shoggoth Remote Control: the Shoggoth drives the pig (aims, burns, vents, swaps tanks and calls the truck) and eats 1 cut of meat in 5 while it does. [R] does the same."
+	_remote_btn.pressed.connect(func():
+		if run.remote and (run.state == RunController.State.RUNNING or run.state == RunController.State.EXTRACTING):
+			run.remote.toggle())
+	rrow.add_child(_remote_btn)
+	_remote_label = UITheme.label("", UITheme.SIZE_SMALL, REMOTE_COLOR)
+	_remote_label.name = "RemoteLabel"
+	_remote_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	_remote_label.add_theme_constant_override("outline_size", 6)
+	_remote_label.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.85))
+	rrow.add_child(_remote_label)
 
 	_hint_label = UITheme.label("", UITheme.SIZE_SMALL, UITheme.TEXT_DIM)
 	_hint_label.position = Vector2(0, 692)
@@ -361,7 +392,47 @@ func _process(_delta: float) -> void:
 		hint += "[Q]/[WHEEL]/[1-%d] SWAP TANK   ·   " % th.tanks.size()
 	if run.state == RunController.State.RUNNING:
 		hint += "[E] CALL THE TRUCK   ·   "
+	_update_remote()
+	var live := run.state == RunController.State.RUNNING or run.state == RunController.State.EXTRACTING
+	if not live:
+		pass
+	elif run.remote and run.remote.on:
+		hint = "THE SHOGGOTH IS DRIVING   ·   [R] TAKE THE CONTROLS   ·   "
+		if run.state == RunController.State.RUNNING:
+			hint += "[E] CALL THE TRUCK   ·   "
+	else:
+		hint += "[R] SHOGGOTH REMOTE   ·   "
 	_hint_label.text = hint + "[TAB] FLAMETHROWER   ·   [ESC] PAUSE"
+
+
+## v0.7.3: the Shoggoth's line under the clock and its button.
+func _update_remote() -> void:
+	var rc := run.remote
+	var live := rc != null and (run.state == RunController.State.RUNNING or run.state == RunController.State.EXTRACTING)
+	_remote_btn.visible = live
+	if rc == null:
+		_remote_label.visible = false
+		return
+	_remote_btn.text = "SHOGGOTH [R]: DRIVING" if rc.on else "SHOGGOTH [R]: OFF"
+	_remote_btn.modulate = Color(0.75, 1.25, 0.7) if rc.on else Color.WHITE
+	_remote_label.visible = live and (rc.on or rc.eaten > 0)
+	if not _remote_label.visible:
+		return
+	var truck := ""
+	if rc.called != "":
+		truck = "IT CALLED THE TRUCK"
+	elif run.state == RunController.State.RUNNING and rc.on:
+		truck = ("TRUCK AT THREAT %d OR WHEN HURT" % int(ceil(rc.truck_at))) if rc.truck_at > 0.0 else "TRUCK WHEN HURT"
+	var parts := ["ATE %d CUT%s" % [rc.eaten, "" if rc.eaten == 1 else "S"]]
+	if truck != "":
+		parts.append(truck)
+	_remote_label.text = "  ·  ".join(PackedStringArray(parts))
+	_remote_label.modulate.a = (0.75 + 0.25 * sin(Time.get_ticks_msec() / 260.0)) if rc.on else 0.8
+
+
+## v0.7.3: the controls changed hands (not at the start of a run).
+func on_remote_toggled(on: bool) -> void:
+	banner("THE SHOGGOTH TAKES THE CONTROLS" if on else "YOU HAVE THE CONTROLS", REMOTE_COLOR if on else UITheme.ACCENT, 1.0)
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -476,6 +547,12 @@ func show_result(r: Dictionary) -> void:
 		lines.append(dim % "SALVAGE" + ", ".join(PackedStringArray(names)) + ("" if extracted else "  [color=%s](LOST)[/color]" % bad))
 	if extracted and int(filt.get("n", 0)) > 0:
 		lines.append(dim % "LOOT FILTER" + "[color=#a8977c]scrapped %d for %s[/color]" % [int(filt["n"]), GameState.gains_text(filt).to_lower()])
+	var rshare := float(r.get("remote_share", 0.0))
+	if rshare > 0.0:
+		# v0.7.3: what the Shoggoth drove and its fee
+		var eaten := int(r.get("remote_eaten", 0))
+		lines.append(dim % "SHOGGOTH" + "[color=#8fe06a]drove %d%% of the run, ate %d cut%s of meat%s[/color]" % [int(round(rshare * 100.0)), eaten, "" if eaten == 1 else "s",
+			("; it called the truck (%s)" % String(r.get("remote_called", ""))) if String(r.get("remote_called", "")) != "" else ""])
 	elif extracted and names.size() >= 6 and not bool(GameState.loot_filter.get("on", false)):
 		# v0.7.2: point at the loot filter when the stash is filling up
 		lines.append(dim % "TIP" + "[color=#a8977c]the LOOT button in the Smokehouse sets a loot filter that salvages what you don't want on the way home[/color]")

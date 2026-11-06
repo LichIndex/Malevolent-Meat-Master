@@ -6,6 +6,7 @@ extends Node
 func _ready() -> void:
 	_add("fire", [_mouse(MOUSE_BUTTON_LEFT), _key(KEY_SPACE)])
 	_add("extract", [_key(KEY_E)])
+	_add("remote", [_key(KEY_R)])                         # v0.7.3: Shoggoth Remote Control
 	_add("aim_up", [_key(KEY_W), _key(KEY_UP)])
 	_add("aim_down", [_key(KEY_S), _key(KEY_DOWN)])
 	_add("pause", [_key(KEY_ESCAPE), _key(KEY_P)])

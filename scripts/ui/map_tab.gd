@@ -202,6 +202,7 @@ func _dest_panel(dest: String) -> void:
 	_panel.action("⚔ FIGHTING HERE" if is_dest else "⚔ FIGHT HERE", {}, _fight.bind(dest), unlocked and not is_dest, "icon_flame")
 	if is_dest and GameState.gauntlet_armed:
 		_panel.note("THE GAUNTLET IS ARMED: THE NEXT RUN IS THIS WEEK'S GAUNTLET, NOT A NORMAL RUN HERE.", UITheme.HOT)
+	_remote_controls(dest)
 	_loadout_picker()
 	# market
 	_panel.sep()
@@ -423,6 +424,52 @@ static func _hours(sec: float) -> String:
 	var h := int(sec / 3600.0)
 	var m := int(fmod(sec, 3600.0) / 60.0)
 	return "%dH %02dM" % [h, m]
+
+
+## v0.7.3: Shoggoth Remote Control: whether runs start with the Shoggoth driving, and when it
+## calls the truck. [R] in a run hands the controls back and forth either way.
+func _remote_controls(dest: String) -> void:
+	var on := GameState.remote_on
+	var row := HBoxContainer.new()
+	row.name = "RemoteRow"
+	_panel.add_child(row)
+	row.add_child(UITheme.icon_rect("icon_shoggoth", 26))
+	var l := UITheme.label("SHOGGOTH REMOTE CONTROL", UITheme.SIZE_SMALL, RunHUD.REMOTE_COLOR if on else UITheme.TEXT_DIM)
+	l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	row.add_child(l)
+	var b := UITheme.button("ON" if on else "OFF")
+	b.name = "RemoteToggle"
+	b.toggle_mode = true
+	b.set_pressed_no_signal(on)
+	b.custom_minimum_size = Vector2(64, 34)
+	b.tooltip_text = "Start runs with the Shoggoth driving the pig. It eats 1 cut of meat in 5 while it drives."
+	b.pressed.connect(func():
+		GameState.set_remote(not GameState.remote_on)
+		Sfx.play("ui_click", -8.0))
+	row.add_child(b)
+	if not on:
+		_panel.note("THE SHOGGOTH CAN DRIVE THE PIG FOR YOU, FOR 1 CUT OF MEAT IN %d. [R] IN A RUN HANDS IT THE CONTROLS." % int(round(1.0 / Balance.REMOTE_TAX)))
+		return
+	var trow := HBoxContainer.new()
+	trow.name = "RemoteTruckRow"
+	_panel.add_child(trow)
+	var tl := UITheme.label("TRUCK: " + GameState.remote_truck_text(dest), UITheme.SIZE_SMALL, RunHUD.REMOTE_COLOR)
+	tl.name = "RemoteTruck"
+	tl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	tl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART       # never widen the panel
+	trow.add_child(tl)
+	var ch := GameState.remote_truck_choices()
+	var at := ch.find(GameState.remote_truck)
+	for step in [-1, 1]:
+		var sb := UITheme.button("-" if step < 0 else "+")
+		sb.custom_minimum_size = Vector2(40, 34)
+		sb.disabled = (step < 0 and at <= 0) or (step > 0 and at >= ch.size() - 1)
+		sb.pressed.connect(func():
+			GameState.cycle_remote_truck(step)
+			Sfx.play("ui_click", -8.0))
+		trow.add_child(sb)
+	_panel.note("IT AIMS, BURNS, VENTS AND SWAPS TANKS, AND CALLS THE TRUCK AT THAT THREAT OR WHEN THE PIG IS DOWN TO %d HP. ITS FEE: 1 CUT OF MEAT IN %d WHILE IT DRIVES. [R] IN A RUN TAKES THE CONTROLS BACK." % [
+		Balance.REMOTE_HURT_HP, int(round(1.0 / Balance.REMOTE_TAX))], RunHUD.REMOTE_COLOR)
 
 
 func _dial(dest: String, d: int) -> void:

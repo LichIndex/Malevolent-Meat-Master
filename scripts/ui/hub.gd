@@ -156,6 +156,9 @@ func _refresh() -> void:
 	_loot_btn.add_theme_color_override("font_color", UITheme.GOOD if lf_on else UITheme.TEXT)
 	_loot_btn.tooltip_text = "The loot filter (auto-salvage): %s.\nClick to choose what salvage your runs and the crew keep; the rest is scrapped on the way home." % GameState.loot_filter_text()
 	var go_text := ("GAUNTLET: " if GameState.gauntlet_armed else "FIGHT: ") + String(WorldDB.DESTINATIONS[GameState.destination]["name"]).to_upper()
+	_go.icon = Art.frame_texture("icon_shoggoth" if GameState.remote_on else "icon_flame")     # v0.7.3: the Shoggoth will drive (Map tab)
+	_go.tooltip_text = ("Shoggoth Remote Control is on: it drives the pig and eats 1 cut of meat in 5 (Map tab to change it; [R] in the run hands the controls back)." if GameState.remote_on
+		else "Start the run (the Map tab picks where, and can hand the pig to the Shoggoth).")
 	if _go.text != go_text:
 		_go.text = go_text
 		UITheme.fit_button_text(_go, GO_WIDTH, UITheme.SIZE_NORMAL, 11)

@@ -84,9 +84,11 @@ func _part(lane: String, tier: int, q := 2) -> Dictionary:
 
 
 func _identity() -> void:
-	check(String(ProjectSettings.get_setting("application/config/custom_user_dir_name")) == "MalevolentMeatMaster_v072"
-		and GameState.SAVE_PATH == "user://meatmaster_v072_save.json", "v0.7.2 keeps its own save folder and file")
-	check(str(GameState.OLD_SAVES[0][0]) == "v0.7.1" and str(GameState.OLD_SAVES[0][2]) == "meatmaster_v071_save.json", "a v0.7.1 save is the first one offered for import")
+	# (v0.7.3 runs these checks too: whichever build this is keeps its own folder and file)
+	var dir := String(ProjectSettings.get_setting("application/config/custom_user_dir_name"))
+	check(dir in ["MalevolentMeatMaster_v072", "MalevolentMeatMaster_v073"] and GameState.SAVE_PATH == "user://meatmaster_%s_save.json" % dir.trim_prefix("MalevolentMeatMaster_"),
+		"this build keeps its own save folder and file (%s)" % dir)
+	check(str(GameState.OLD_SAVES[0][0]) in ["v0.7.1", "v0.7.2"] and str(GameState.OLD_SAVES[0][1]) != dir, "the newest older build's save is the first one offered for import (%s)" % str(GameState.OLD_SAVES[0][0]))
 
 
 # ----------------------------------------------------------------------- crew parts: their own cat

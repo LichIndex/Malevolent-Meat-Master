@@ -14,7 +14,7 @@ Results of the latest pass are in **BALANCE_REPORT.md**.
 
 ## The bot
 
-`dev/lab_bot.gd` (LabBot) plays every build by the same rules, so differences come from the build and not the pilot:
+`scripts/run/lab_bot.gd` (LabBot; v0.7.3 moved it into the game, where it also drives Shoggoth Remote Control) plays every build by the same rules, so differences come from the build and not the pilot:
 
 - **Aim:** it aims where the cone covers the most urgent mutants. The closest to the pig matter most.
 - **Fire:** it ignores mutants already burning to death and only fires when the cone holds one that isn't. Its pending-damage check covers every stack until the mutant would reach the pig. The effect is tapping instead of wasting fuel.
@@ -216,7 +216,7 @@ python3 tools/balance/builds.py kits replay "tools/balance/work/careers_x_*_end.
 | File | What it does |
 |---|---|
 | `dev/balance_lab.tscn` / `.gd` | Headless batch runner. Reads a JSON job list, writes one CSV row per run, resumes if interrupted, applies `overrides`, and dumps the content tables for the Python side (`-- dump=`). |
-| `dev/lab_bot.gd` | The bot. |
+| `scripts/run/lab_bot.gd` | The bot (also the Shoggoth Remote Control pilot since v0.7.3). |
 | `dev/progression_lab.tscn` / `.gd` | The long-play bot (strategies at the top of the file). |
 | `scripts/run/run.gd` etc. | `RunController.sim` turns off particles, numbers, sounds, banners, decals and shake, and seeds the run. Combat rules are untouched. About 50–150× real time. |
 | `tools/balance/labcore.py` | Content dump, build helpers and the parallel runner (one Godot process per CPU; `LAB_PROCS` to change). |

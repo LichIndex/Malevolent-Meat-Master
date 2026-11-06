@@ -314,6 +314,7 @@ const SPRITES := {
 	"icon_sprinkles": {"path": "res://assets/sprites/ui/icon_sprinkles.png", "size": Vector2(32, 32)},   # Energy Sprinkles (money)
 	"icon_shards": {"path": "res://assets/sprites/ui/icon_shards.png", "size": Vector2(32, 32)},         # Blueprint Shards (sets); placeholder
 	"icon_mutagen": {"path": "res://assets/sprites/ui/icon_mutagen.png", "size": Vector2(32, 32)},       # v0.4 Mutagen; placeholder (recoloured shards)
+	"icon_shoggoth": {"path": "res://assets/sprites/ui/icon_shoggoth.png", "size": Vector2(32, 32)},     # v0.7.3 Shoggoth Remote Control; placeholder (drawn by script)
 	"icon_ingredient": {"path": "res://assets/sprites/ui/icon_ingredient.png", "size": Vector2(32, 32)},
 	"icon_kitchen": {"path": "res://assets/sprites/ui/icon_kitchen.png", "size": Vector2(32, 32)},
 	"icon_freezer": {"path": "res://assets/sprites/ui/icon_freezer.png", "size": Vector2(32, 32)},

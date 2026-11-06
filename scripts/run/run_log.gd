@@ -7,6 +7,7 @@ extends Node
 ## the time the gun was firing, cooling or dry, damage dealt, frame rate); as it happens each
 ## threat level, mutator, hit taken, overheat, empty tank, salvage drop, elite kill, frame
 ## hitch and the truck call; and at the end how it went and what was banked.
+## v0.7.3: Shoggoth Remote Control hand-overs, its truck calls and what it drove and ate.
 
 static var SNAPSHOT_EVERY := 10.0       # seconds between snapshot lines (tests shorten it)
 const HITCH_MS := 120.0               # a frame slower than this, and 3x the recent average, is logged (at most one a second)
@@ -115,8 +116,8 @@ func _start() -> void:
 		DebugLog.detail("gun effects: " + str((lo["behaviors"] as Dictionary).keys()))
 	if not run.mutators.is_empty():
 		DebugLog.detail("mutators: " + str(run.mutators))
-	DebugLog.detail("going in with: %s Sprinkles, %d parts in the stash, smoker %d cuts, loot filter %s" % [UITheme.grouped(int(G.cash)), G.stash.size(),
-		run.smoker_total, "on" if bool(G.loot_filter.get("on", false)) else "off"])
+	DebugLog.detail("going in with: %s Sprinkles, %d parts in the stash, smoker %d cuts, loot filter %s, Shoggoth remote %s (truck: %s)" % [UITheme.grouped(int(G.cash)), G.stash.size(),
+		run.smoker_total, "on" if bool(G.loot_filter.get("on", false)) else "off", "ON" if G.remote_on else "off", G.remote_truck_text(run.dest_id)])
 	_last_level = run.threat_level
 	_last_mut = run.mutators.size()
 	_last_state = run.state
@@ -199,9 +200,10 @@ func _snapshot() -> void:
 	var wt := maxf(0.001, float(_w["t"]))
 	var fps := float(_w["frames"]) / wt
 	_fps_min = minf(_fps_min, fps)
-	_ev("SNAP", "T%.1f kills %d (+%d) up %d hp %d armor %.1f heat %d%% fuel %s | firing %d%% | killed %s hp/s | fps %.0f (worst frame %.0f ms)" % [
+	_ev("SNAP", "T%.1f kills %d (+%d) up %d hp %d armor %.1f heat %d%% fuel %s | firing %d%% | killed %s hp/s | fps %.0f (worst frame %.0f ms)%s" % [
 		run.threat, run.kills, int(_w["kills"]), run.enemies.size(), p.hp, p.temp_hp, int(round(100.0 * th.heat / maxf(1.0, th.heat_cap))),
-		" ".join(PackedStringArray(fuel)), int(round(100.0 * float(_w["fire"]) / wt)), UITheme.grouped(int(float(_w["hp"]) / wt)), fps, float(_w["worst"])])
+		" ".join(PackedStringArray(fuel)), int(round(100.0 * float(_w["fire"]) / wt)), UITheme.grouped(int(float(_w["hp"]) / wt)), fps, float(_w["worst"]),
+		(" | SHOGGOTH driving, ate %d" % run.remote.eaten) if run.remote and run.remote.on else ""])
 	_reset_window()
 
 
@@ -252,6 +254,18 @@ func _on_dry() -> void:
 	_ev("FUEL", "tank %d (%s) ran dry; others %s" % [th.active + 1, th.tanks[th.active]["name"], str(th.fuel.map(func(x): return int(x)))])
 
 
+## v0.7.3: the Shoggoth took the controls or handed them back.
+func remote_toggled(on: bool) -> void:
+	var rc := run.remote
+	_ev("REMOTE", "Shoggoth Remote Control %s%s" % ["ON: it drives, and eats 1 cut in 5" if on else "OFF: you drive",
+		(" (calls the truck %s)" % ("at threat %.1f or when hurt" % rc.truck_at if rc and rc.truck_at > 0.0 else "only when hurt")) if on else ""])
+
+
+## v0.7.3: the Shoggoth called the food truck.
+func remote_truck(why: String) -> void:
+	_ev("REMOTE", "the Shoggoth calls the food truck: " + why)
+
+
 func _on_died() -> void:
 	_ev("DEATH", "killed at threat %.1f by %s (%d mutants up, heat %d%%)" % [run.threat, _last_attacker if _last_attacker != "" else "?",
 		run.enemies.size(), int(round(100.0 * run.player.thrower.heat / maxf(1.0, run.player.thrower.heat_cap)))])
@@ -268,6 +282,10 @@ func finish(extracted: bool) -> void:
 		UITheme.grouped(int(_killed_hp / a))])
 	DebugLog.detail("hits taken %d (%d soaked by armor) by %s; burned by your own gun %d times" % [_hits, _soaked, _sorted(_hit_by), _heat_hits])
 	DebugLog.detail("kills by type: " + _sorted(_kill_types))
+	var rc := run.remote
+	if rc and rc.t_on > 0.0:
+		DebugLog.detail("Shoggoth remote: drove %d%% of the run (%s), ate %d cuts, %s" % [int(round(rc.share() * 100.0)), DebugLog.dur(rc.t_on), rc.eaten,
+			("called the truck: " + rc.called) if rc.called != "" else "didn't call the truck"])
 	DebugLog.detail("most mutants up at once %d; %d frames (%.0f fps average), slowest %.0f ms, %d hitches, lowest %ds average %.0f fps" % [
 		_peak_alive, _frames, _frames / a, _worst_ms, _hitches, int(SNAPSHOT_EVERY), _fps_min if _fps_min < 9999.0 else _frames / a])
 	var mats := []

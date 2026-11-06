@@ -160,6 +160,14 @@ const CAT_SHARDS_MIN := 1               # v0.6.10: a tuxedo cat brings 1-2 Bluep
 const CAT_SHARDS_MAX := 2
 const CAT_MUTAGEN := 1                  # and a radiant cat 1 Mutagen
 
+# ======================================================================= v0.7.3: Shoggoth Remote Control
+## The Shoggoth can drive the pig through a run (the balance lab's pilot, LabBot). Its fee: it
+## eats REMOTE_TAX of the cuts of meat that drop while it's driving.
+static var REMOTE_TAX := 0.2
+static var REMOTE_AIM_RATE := 720.0     # degrees a second the pig turns at (no snapping)
+static var REMOTE_HURT_HP := 5          # it calls the truck at this many HP or fewer
+static var REMOTE_AUTO_MARGIN := 2.0    # AUTO calls the truck this many threat levels under what the kit holds
+
 # ======================================================================= v0.7.0: the cat crew
 ## Up to CREW_MAX cats hired off the counter fight on their own, with the parts you give them,
 ## on timed expeditions that run in real time (offline too).

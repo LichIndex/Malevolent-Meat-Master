@@ -78,6 +78,7 @@ var _wagon: AnimatedSprite2D
 var _finished := false
 var _add_mat: CanvasItemMaterial
 var run_log: RunLog                  # v0.7.1: this run's part of the debug log (null when it's off)
+var remote: ShoggothRemote           # v0.7.3: Shoggoth Remote Control (null in the balance lab)
 
 
 func _ready() -> void:
@@ -155,6 +156,10 @@ func _ready() -> void:
 		run_log = RunLog.new()
 		add_child(run_log)
 		run_log.setup(self)
+	remote = ShoggothRemote.new()
+	add_child(remote)
+	remote.setup(self, GameState.remote_on)
+	remote.toggled.connect(hud.on_remote_toggled)
 	if _early_banner.is_empty():
 		_banner(String(dest["name"]).to_upper(), UITheme.ACCENT, 1.6)
 	else:
@@ -175,6 +180,8 @@ func _process(delta: float) -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("extract") and state == State.RUNNING:
 		start_extraction()
+	elif event.is_action_pressed("remote") and remote and (state == State.RUNNING or state == State.EXTRACTING):
+		remote.toggle()
 
 
 func cook_frac() -> float:
@@ -463,6 +470,11 @@ func _drop_loot(e: Enemy, center: Vector2, killer := -1) -> void:
 		var qty := 2 if e.elite else 1
 		if meat_chance > 1.0 and rng.randf() < meat_chance - 1.0:
 			qty += 1
+		if remote and remote.on:                 # v0.7.3: the Shoggoth's fee, one cut in five
+			var kept := remote.tax(qty)
+			if kept < qty:
+				_num(center + Vector2(0, -50), "SHOGGOTH -%d" % (qty - kept), Color("8fe06a"), 18, 0.8, 30.0)
+			qty = kept
 		var fr := float(kb.get("fried", 0.0))
 		if fr > 0.0:
 			value = snappedf(value * (1.0 + fr), 0.01)
@@ -746,6 +758,8 @@ func _finish(extracted: bool) -> void:
 		"fried": fried.duplicate(true), "mutagen": mutagen, "mutators": mutators.duplicate(), "gauntlet": gauntlet,
 		"fuel_units": player.thrower.units_by_fuel(), "loadout_code": GameState.build_code(),
 		"dial": dial, "threat_f": threat, "elites": elite_kills, "hp_left": player.hp if player else 0,     # v0.7.2: the career journal
+		"remote_share": remote.share() if remote else 0.0, "remote_eaten": remote.eaten if remote else 0,         # v0.7.3
+		"remote_called": remote.called if remote else "",
 	}
 	GameState.bank_run(result)
 	if run_log:
