@@ -6,7 +6,7 @@ extends Node
 var run: RunController
 var out := ""
 var t := 0.0
-var shots := {3.0: "fight", 14.0: "engine", 33.4: "driving", 34.0: "driving2"}
+var shots := {3.0: "fight", 26.5: "engine", 30.5: "driving", 31.0: "driving2"}
 
 
 func _ready() -> void:

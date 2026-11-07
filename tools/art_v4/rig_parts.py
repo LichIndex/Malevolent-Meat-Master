@@ -36,6 +36,7 @@ from PIL import Image, ImageDraw, ImageFont
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 OUT_DIR = os.path.join(ROOT, "assets", "sprites", "rig")
 DATA = os.path.join(ROOT, "data", "rig_art.gd")
+SHEET_TANK_REF = os.path.join(ROOT, "tools", "art_v4", "ref", "pig_sheet_mj.png")
 
 # the four greys and the outline (the shader keys on these)
 SH, BA, LI, HI = 77, 128, 179, 230
@@ -378,6 +379,11 @@ def build_game():
     os.makedirs(OUT_DIR, exist_ok=True)
     lines = []
     for p in all_parts():
+        if p.id == "rig_tank" and os.path.exists(SHEET_TANK_REF):
+            # v0.8.7: the tank comes from Brian's sheet (tools/art_v4/sheet_cut.py writes its PNG)
+            lines.append('\t"rig_tank": {"path": "res://assets/sprites/rig/rig_tank.png", "size": Vector2(36, 104), "scale": 1.0, '
+                         '"origin": Vector2(18, 103), "points": {"valve": Vector2(24, 9)}},')
+            continue
         img = pixelate(render(p.svg()))
         img.save(os.path.join(OUT_DIR, p.id + ".png"))
         # +1: the outline pass grew the canvas by a pixel on each side

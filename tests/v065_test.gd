@@ -50,9 +50,9 @@ func _rig(n_tanks: int, nozzle := "nozzle_lance_t3") -> GunRig:
 func _identity() -> void:
 	# (v0.6.6 runs these checks too: whichever build this is keeps its own folder and file)
 	var dir := String(ProjectSettings.get_setting("application/config/custom_user_dir_name"))
-	check(dir in ["MalevolentMeatMaster_v065", "MalevolentMeatMaster_v066", "MalevolentMeatMaster_v067", "MalevolentMeatMaster_v068", "MalevolentMeatMaster_v069", "MalevolentMeatMaster_v0610", "MalevolentMeatMaster_v070", "MalevolentMeatMaster_v071", "MalevolentMeatMaster_v072", "MalevolentMeatMaster_v073", "MalevolentMeatMaster_v074", "MalevolentMeatMaster_v075", "MalevolentMeatMaster_v076", "MalevolentMeatMaster_v077", "MalevolentMeatMaster_v078", "MalevolentMeatMaster_v079", "MalevolentMeatMaster_v0710", "MalevolentMeatMaster_v0711", "MalevolentMeatMaster_v0712", "MalevolentMeatMaster_v080", "MalevolentMeatMaster_v081", "MalevolentMeatMaster_v082", "MalevolentMeatMaster_v083", "MalevolentMeatMaster_v084", "MalevolentMeatMaster_v085", "MalevolentMeatMaster_v086"] and GameState.SAVE_PATH == "user://meatmaster_%s_save.json" % dir.trim_prefix("MalevolentMeatMaster_"),
+	check(dir in ["MalevolentMeatMaster_v065", "MalevolentMeatMaster_v066", "MalevolentMeatMaster_v067", "MalevolentMeatMaster_v068", "MalevolentMeatMaster_v069", "MalevolentMeatMaster_v0610", "MalevolentMeatMaster_v070", "MalevolentMeatMaster_v071", "MalevolentMeatMaster_v072", "MalevolentMeatMaster_v073", "MalevolentMeatMaster_v074", "MalevolentMeatMaster_v075", "MalevolentMeatMaster_v076", "MalevolentMeatMaster_v077", "MalevolentMeatMaster_v078", "MalevolentMeatMaster_v079", "MalevolentMeatMaster_v0710", "MalevolentMeatMaster_v0711", "MalevolentMeatMaster_v0712", "MalevolentMeatMaster_v080", "MalevolentMeatMaster_v081", "MalevolentMeatMaster_v082", "MalevolentMeatMaster_v083", "MalevolentMeatMaster_v084", "MalevolentMeatMaster_v085", "MalevolentMeatMaster_v086", "MalevolentMeatMaster_v087"] and GameState.SAVE_PATH == "user://meatmaster_%s_save.json" % dir.trim_prefix("MalevolentMeatMaster_"),
 		"this build keeps its own save folder and file (%s)" % dir)
-	check(str(GameState.OLD_SAVES[0][0]) in ["v0.6.4", "v0.6.5", "v0.6.6", "v0.6.7", "v0.6.8", "v0.6.9", "v0.6.10", "v0.7.0", "v0.7.1", "v0.7.2", "v0.7.3", "v0.7.4", "v0.7.5", "v0.7.6", "v0.7.7", "v0.7.8", "v0.7.9", "v0.7.10", "v0.7.11", "v0.7.12", "v0.8.0", "v0.8.1", "v0.8.2", "v0.8.3", "v0.8.4", "v0.8.5"] and str(GameState.OLD_SAVES[0][1]) != dir, "the newest older build's save is the first one offered for import (%s)" % str(GameState.OLD_SAVES[0][0]))
+	check(str(GameState.OLD_SAVES[0][0]) in ["v0.6.4", "v0.6.5", "v0.6.6", "v0.6.7", "v0.6.8", "v0.6.9", "v0.6.10", "v0.7.0", "v0.7.1", "v0.7.2", "v0.7.3", "v0.7.4", "v0.7.5", "v0.7.6", "v0.7.7", "v0.7.8", "v0.7.9", "v0.7.10", "v0.7.11", "v0.7.12", "v0.8.0", "v0.8.1", "v0.8.2", "v0.8.3", "v0.8.4", "v0.8.5", "v0.8.6"] and str(GameState.OLD_SAVES[0][1]) != dir, "the newest older build's save is the first one offered for import (%s)" % str(GameState.OLD_SAVES[0][0]))
 
 
 func _art() -> void:
@@ -118,8 +118,8 @@ func _gun() -> void:
 	for noz in NOZZLES:
 		var rig := _rig(2, noz)
 		var nid := "rig_nozzle_%s" % rig._kind({"base": noz}, "nozzle")
-		# v0.8.7: the gun turns about his hands; the nozzle's mount keeps the muzzle where it was
-		check(rig.muzzle_local == Art.point("player_arm", "nozzle") + Art.point(nid, "tip") and Art.point("player_arm", "nozzle") == Vector2(95, -2),
+		# v0.8.7: the gun turns about the fist at his chest; the nozzle's mount is 84 px down the barrel
+		check(rig.muzzle_local == Art.point("player_arm", "nozzle") + Art.point(nid, "tip") and Art.point("player_arm", "nozzle") == Vector2(82, -10),
 			"the muzzle is the nozzle's mouth, past the arm's nozzle point (%s: %s)" % [noz, str(rig.muzzle_local)])
 		rig.queue_free()
 	var rig := _rig(2)
@@ -141,7 +141,10 @@ func _gun() -> void:
 			past = false
 	check(past and pilot.y > noz_at.y and pilot.y < noz_at.y + 8.0, "the igniter's pilot sits past the mouth, under the stream (%s)" % str(pilot))
 	check(rig.part_nodes["pump"].position == at and grip.position == at, "the pump sits on the grip, at the cuff")
-	check(order[-1] is Sprite2D and (order[-1] as Sprite2D).texture == Art.frame_texture("player_hands"), "the hands are drawn last, over the gun")
+	# v0.8.7: his fists are the arm pivot's last children, over the gun (the hands over the grip last)
+	var top := rig.arm_pivot.get_children()
+	check(top[-1] == rig.hands and rig.hands.texture == Art.frame_texture("player_hands") and top[-2] == rig.forearm
+		and top.find(rig.gun) < top.find(rig.forearm), "the hands are drawn last, over the gun")
 	check(rig.part_nodes["nozzle"].material is ShaderMaterial and rig.tank_nodes[0].material is ShaderMaterial, "parts and tanks are recoloured by the shader")
 	# the starter kit (no filter, no shroud) still builds a whole gun
 	var starter := GunRig.new()
@@ -158,9 +161,10 @@ func _hose() -> void:
 	var kids := rig.get_children()
 	check(kids.find(rig.body) < kids.find(rig.hose) and kids.find(rig.hose) < kids.find(rig.arm_pivot), "the hose is drawn over the body and under the arm (it can't clip through it)")
 	check(kids.find(rig.chassis) < kids.find(rig.body), "the tank rack is behind him")
-	var f: Sprite2D = rig.part_nodes["filter"]
+	# v0.8.7: from the loaded tank's valve (Brian's sheet), not the filter
+	var t0: Node2D = rig.tank_nodes.filter(func(t): return int(t.get_meta("index")) == 0)[0]
 	check(rig.hose.points[0].distance_to(rig.hose_start()) < 0.01 and rig.hose.points[-1].distance_to(rig.hose_end()) < 0.01
-		and rig.hose_start().distance_to(f.position) < 40.0, "the hose runs from the filter's outlet to the pump's fuel port")
+		and rig.hose_start().distance_to(t0.position + Art.point("rig_tank", "valve")) < 0.01, "the hose runs from the loaded tank's valve to the pump's fuel port")
 	rig.set_active_tank(1)
 	var dim_ok := true
 	for t in rig.tank_nodes:

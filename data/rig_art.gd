@@ -8,7 +8,7 @@ const SPRITES := {
 	"rig_chassis_2": {"path": "res://assets/sprites/rig/rig_chassis_2.png", "size": Vector2(74, 46), "scale": 1.0, "origin": Vector2(54, 45), "points": {"bay_0": Vector2(54, 45), "bay_1": Vector2(20, 45), "filter": Vector2(57, 45)}},
 	"rig_chassis_3": {"path": "res://assets/sprites/rig/rig_chassis_3.png", "size": Vector2(108, 46), "scale": 1.0, "origin": Vector2(88, 45), "points": {"bay_0": Vector2(88, 45), "bay_1": Vector2(54, 45), "bay_2": Vector2(20, 45), "filter": Vector2(91, 45)}},
 	"rig_chassis_4": {"path": "res://assets/sprites/rig/rig_chassis_4.png", "size": Vector2(142, 46), "scale": 1.0, "origin": Vector2(122, 45), "points": {"bay_0": Vector2(122, 45), "bay_1": Vector2(88, 45), "bay_2": Vector2(54, 45), "bay_3": Vector2(20, 45), "filter": Vector2(125, 45)}},
-	"rig_tank": {"path": "res://assets/sprites/rig/rig_tank.png", "size": Vector2(32, 104), "scale": 1.0, "origin": Vector2(16, 103), "points": {}},
+	"rig_tank": {"path": "res://assets/sprites/rig/rig_tank.png", "size": Vector2(36, 104), "scale": 1.0, "origin": Vector2(18, 103), "points": {"valve": Vector2(24, 9)}},
 	"rig_mod": {"path": "res://assets/sprites/rig/rig_mod.png", "size": Vector2(36, 10), "scale": 1.0, "origin": Vector2(18, 55), "points": {}},
 	"rig_body": {"path": "res://assets/sprites/rig/rig_body.png", "size": Vector2(36, 32), "scale": 1.0, "origin": Vector2(9, 11), "points": {"hose_in": Vector2(12, 29)}},
 	"rig_filter_sock": {"path": "res://assets/sprites/rig/rig_filter_sock.png", "size": Vector2(16, 24), "scale": 1.0, "origin": Vector2(1, 23), "points": {"out": Vector2(15, 9)}},

@@ -13,12 +13,15 @@ extends Node2D
 ##     in a rack behind him (tank 1 next to him, the rest to the left), the filter on the roof at
 ##     the rack's end, the fuel line from it to the pump. One style, from Brian's image: a dark
 ##     receiver, a long barrel, a rust-red sleeve at the muzzle, tall propane-style tanks.
+##   * v0.8.7 (Brian's sheet, tools/art_v4/sheet_cut.py): the pig in his Holding Pose. The gun turns
+##     about the fist at his chest (its pistol grip in that fist); his reaching arm turns about its
+##     shoulder so its fist stays on the barrel; the hose runs from the loaded tank's valve.
 ##   * Parts are drawn in greys; a shader recolours each from its tier (a set piece from its set,
 ##     an exotic pink), and each tank from its fuel.
 ##
 ## Layers back to front: tanks, bands, the rack, the filter, body, hose, arm, then the gun (igniter,
-## nozzle, grip, shroud, pump) and the hands. The gun and hands move with the arm's recoil frames;
-## the muzzle (and the flame) does not.
+## nozzle, grip, shroud, pump), the reaching arm and the fist at his chest. The gun moves with the
+## arm's recoil frames; the muzzle (and the flame) and his fists do not.
 
 const LAYER_SLOTS := ["pump", "filter", "shroud", "igniter", "nozzle"]
 const RECOLOR := preload("res://shaders/rig/rig_recolor.gdshader")
@@ -37,6 +40,8 @@ const KINDS := {
 }
 
 var body: AnimatedSprite2D
+var forearm: Sprite2D                     # v0.8.7: his reaching arm (turned to keep its fist on the barrel)
+var hands: Sprite2D                       # v0.8.7: the fist at his chest, over the grip
 var arm_pivot: Node2D
 var arm: AnimatedSprite2D
 var gun: Node2D                           # everything bolted to the arm
@@ -53,6 +58,10 @@ var _hose_out := Vector2.ZERO             # the filter's outlet, in rig space
 var _bob := 0.0
 var _recoil: Array = []
 var _anim_frames := {}                    # animation -> sheet frame indexes
+var _arm_shoulder := Vector2.ZERO         # the reaching arm's shoulder, from the pivot (unturned)
+var _arm_len := 0.0                       # its shoulder to its fist
+var _arm_rest := 0.0                      # the angle of that in its sprite
+var _fist_y := 0.0                        # where the fist holds the barrel, below the pivot line
 
 static var _arm_frames_cache: SpriteFrames = null
 
@@ -161,8 +170,19 @@ func build(parts: Dictionary, tank_fuels: Array, tank_mods: Array = []) -> void:
 	gun = Node2D.new()
 	arm_pivot.add_child(gun)
 	var nid := _build_gun(parts)
-	gun.add_child(Art.make_static("player_hands"))
+	# v0.8.7: his fists. The reaching arm turns about its shoulder; the fist at his chest holds the
+	# grip at the pivot and stays upright.
+	forearm = Art.make_static("player_forearm")
+	arm_pivot.add_child(forearm)
+	hands = Art.make_static("player_hands")
+	arm_pivot.add_child(hands)
+	_arm_shoulder = Art.point("player_body", "arm_shoulder") - shoulder
+	var fp := Art.point("player_forearm", "fist")
+	_arm_len = fp.length()
+	_arm_rest = fp.angle()
+	_fist_y = Art.point("player_arm", "fist_line").y
 	muzzle_local = Art.point("player_arm", "nozzle") + Art.point(nid, "tip")
+	_pose_arms()
 	set_active_tank(0)
 	_update_hose()
 
@@ -314,7 +334,22 @@ func set_active_tank(i: int) -> void:
 
 func set_aim(rad: float) -> void:
 	arm_pivot.rotation = rad
+	_pose_arms()
 	_update_hose()
+
+
+## v0.8.7: the reaching arm's fist on the barrel, wherever the gun points. In the pivot's (turned)
+## space the barrel is the line y = _fist_y; the shoulder, fixed to his body, is turned back; the
+## fist goes where that line is an arm's length from the shoulder (the front crossing).
+func _pose_arms() -> void:
+	if forearm == null or arm_pivot == null:
+		return
+	var s := _arm_shoulder.rotated(-arm_pivot.rotation)
+	var dy := _fist_y - s.y
+	var fist := Vector2(s.x + sqrt(maxf(0.0, _arm_len * _arm_len - dy * dy)), _fist_y)
+	forearm.position = s
+	forearm.rotation = (fist - s).angle() - _arm_rest
+	hands.rotation = -arm_pivot.rotation
 
 
 func set_firing(on: bool) -> void:
@@ -331,10 +366,17 @@ func set_bob(offset_y: float) -> void:
 
 func _process(_delta: float) -> void:
 	_update_hose()
+	if forearm != null and body != null and forearm.modulate != body.modulate:
+		forearm.modulate = body.modulate          # his fists flash with him when he's hit
+		hands.modulate = body.modulate
 
 
-## Where the fuel line leaves the pack: the filter's outlet (the frame's bottom without one).
+## Where the fuel line starts: v0.8.7, the loaded tank's valve (Brian's sheet: "Hose to Tank 1",
+## "Hose to Tank 4"); the filter's outlet without tanks.
 func hose_start() -> Vector2:
+	for t in tank_nodes:
+		if int(t.get_meta("index")) == active_tank:
+			return (t as Node2D).position + Art.point("rig_tank", "valve")
 	return _hose_out
 
 
@@ -351,10 +393,11 @@ func _update_hose() -> void:
 		return
 	var start := hose_start()
 	var end := hose_end()
-	# v0.8.7: from the filter on the roof, along the roof past his feet, up to the gun (never below
-	# the roof)
-	var low := minf(maxf(start.y, end.y) + 8.0, -3.0)
-	var way := [start, start + Vector2(8, 3), Vector2(lerpf(start.x, end.x, 0.45), low), end + Vector2(-8, 14), end]
+	# v0.8.7: out of the valve, down the tank's side to the roof, along it and up to the gun (never
+	# below the roof)
+	var low := -28.0
+	var side := Vector2(start.x + 18.0, lerpf(start.y, low, 0.5))
+	var way := [start, start + Vector2(9, -3), side, Vector2(lerpf(side.x, end.x, 0.5), low), end + Vector2(-8, 16), end]
 	hose.points = _spline(way)
 
 

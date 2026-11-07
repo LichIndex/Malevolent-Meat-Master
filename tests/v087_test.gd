@@ -1,0 +1,135 @@
+extends Node
+## v0.8.7 checks: the build's identity; the MEAT truck from Brian's sheet (all of its side on screen
+## under the pig, the engine's smoke on screen too); the new pig (his Holding Pose, Dead and
+## Standing frames); his arms (the gun turns about the fist at his chest, the reaching arm keeps its
+## fist on the barrel at every aim, both hide when he dies); the tanks from the sheet; the hose from
+## the loaded tank's valve, never under the roof.
+##   godot --headless --path . res://tests/v087_test.tscn
+
+const TEST_SAVE := "user://v087_test_save.json"
+
+var passed := 0
+var failed := 0
+
+
+func check(cond: bool, what: String) -> void:
+	if cond:
+		passed += 1
+		print("PASS ", what)
+	else:
+		failed += 1
+		print("FAIL ", what)
+
+
+func _ready() -> void:
+	GameState.save_path = TEST_SAVE
+	GameState.slot_base = TEST_SAVE
+	GameState.new_game()
+	GameState.autosave = false
+	_identity()
+	_truck()
+	_pig()
+	await _arms()
+	await _hose()
+	print("v0.8.7 checks: %d passed, %d failed" % [passed, failed])
+	get_tree().quit(1 if failed > 0 else 0)
+
+
+func _identity() -> void:
+	var dir := String(ProjectSettings.get_setting("application/config/custom_user_dir_name"))
+	check(dir == "MalevolentMeatMaster_v087" and GameState.SAVE_PATH == "user://meatmaster_v087_save.json", "v0.8.7 keeps its own save folder and file")
+	var e: Array = GameState.OLD_SAVES[0]
+	check(str(e[0]) == "v0.8.6" and str(e[2]) == "meatmaster_v086_save.json" and e.size() == 5 and int(e[4]) == 3, "a v0.8.6 save is offered first, slot by slot")
+	check(Wiki._version() == "v0.8.7", "the guide is for v0.8.7")
+	var mm := (load("res://scenes/main_menu.tscn") as PackedScene).instantiate()
+	check((mm.get_node("Footer") as Label).text.begins_with("v0.8.7"), "the main menu says v0.8.7")
+	mm.free()
+
+
+func _truck() -> void:
+	var d := Art.def("meat_truck")
+	var tex := Art.texture("meat_truck")
+	check(tex != null and Vector2(tex.get_size()) == d["size"], "the truck is in the manifest at its stated size")
+	var top_left := Balance.PLAYER_POS - Vector2(d["origin"])
+	var bottom := top_left.y + float(d["size"].y)
+	check(bottom >= 712.0 and bottom <= 722.0, "parked under the pig, the truck's whole side fits on screen, tyres and all (%.0f)" % bottom)
+	var ex := Balance.PLAYER_POS + Art.point("meat_truck", "exhaust")
+	check(Rect2(0, 0, 1280, 720).has_point(ex), "its exhaust is on screen, so the engine's smoke is seen (%s)" % str(ex))
+	var roof := Art.point("meat_truck", "roof")
+	check(roof.y < 0.0 and roof.y > -10.0, "the roof behind him is a few px above the deck he stands on")
+	var img := tex.get_image()
+	var o: Vector2 = d["origin"]
+	check(img.get_pixel(int(o.x), int(o.y) + 3).a > 0.5 and img.get_pixel(int(o.x), int(o.y) - 8).a < 0.5,
+		"he stands on the deck, with nothing of the old roof load above it")
+
+
+func _pig() -> void:
+	check(Art.frame_count("player_body") == 5 and Art.frame_size("player_body") == Vector2(256, 144), "the pig's sheet: idle, blink, hurt, dead, stand")
+	var anims: Dictionary = Art.def("player_body")["anims"]
+	check(anims.has("stand") and anims["dead"]["frames"] == [3], "a Standing frame for later and the Dead render for dying")
+	for id in ["player_hands", "player_forearm"]:
+		var t := Art.texture(id)
+		check(t != null and Vector2(t.get_size()) == Art.def(id)["size"], "%s is in the manifest at its stated size" % id)
+	var tk := Art.texture("rig_tank")
+	check(tk != null and Vector2(tk.get_size()) == Art.def("rig_tank")["size"] and Art.def("rig_tank")["points"].has("valve"), "the sheet's tank, with a valve for the hose")
+
+
+func _rig(n: int) -> GunRig:
+	var rig := GunRig.new()
+	add_child(rig)
+	var fuels := ["fuel_lard", "fuel_thermite", "fuel_ion", "fuel_napalm"].slice(0, n)
+	rig.build({"nozzle": {"base": "nozzle_bell"}, "pump": {"base": "pump_hand"}, "igniter": {"base": "igniter_spark"},
+		"filter": {"base": "filter_sock"}, "shroud": {"base": "shroud_tape"}, "chassis": {"base": "chassis_strap"}}, fuels)
+	return rig
+
+
+func _arms() -> void:
+	var rig := _rig(2)
+	var sh := Art.point("player_body", "arm_shoulder")
+	var fist_y := Art.point("player_arm", "fist_line").y
+	var on_barrel := true
+	var shoulder_fixed := true
+	var upright := true
+	var ahead := true
+	var worst := 0.0
+	for deg in range(-70, 61, 10):
+		rig.set_aim(deg_to_rad(float(deg)))
+		var fist := rig.to_local(rig.forearm.to_global(Art.point("player_forearm", "fist")))
+		# the barrel's line in rig space: the pivot, turned with the gun, fist_y under its centre
+		var local := (fist - rig.arm_pivot.position).rotated(-rig.arm_pivot.rotation)
+		worst = maxf(worst, absf(local.y - fist_y))
+		if absf(local.y - fist_y) > 0.6:
+			on_barrel = false
+		if local.x < 20.0 or local.x > 60.0:
+			ahead = false
+		if rig.to_local(rig.forearm.to_global(Vector2.ZERO)).distance_to(sh) > 0.01:
+			shoulder_fixed = false
+		if absf(rig.hands.global_rotation) > 0.001:
+			upright = false
+	check(on_barrel and ahead, "from -70 to +60 degrees his reaching fist stays on the barrel, ahead of the grip (worst %.2f px)" % worst)
+	check(shoulder_fixed, "and its shoulder stays on his body")
+	check(upright and rig.hands.position == Vector2.ZERO, "the fist at his chest stays upright on the grip (the pivot)")
+	rig.arm_pivot.visible = false
+	check(not rig.forearm.is_visible_in_tree() and not rig.hands.is_visible_in_tree(), "his arms go with the gun when he dies")
+	rig.queue_free()
+	await get_tree().process_frame
+
+
+func _hose() -> void:
+	var rig := _rig(4)
+	var from_valve := true
+	var above_roof := true
+	for i in 4:
+		rig.set_active_tank(i)
+		for deg in [-70, -30, 0, 30, 60]:
+			rig.set_aim(deg_to_rad(float(deg)))
+			var t: Node2D = rig.tank_nodes.filter(func(x): return int(x.get_meta("index")) == i)[0]
+			if rig.hose.points[0].distance_to(t.position + Art.point("rig_tank", "valve")) > 0.01:
+				from_valve = false
+			for p in rig.hose.points:
+				if p.y > 0.5:
+					above_roof = false
+	check(from_valve, "the hose runs from the loaded tank's valve, whichever tank is loaded")
+	check(above_roof, "and never dips under the roof")
+	rig.queue_free()
+	await get_tree().process_frame

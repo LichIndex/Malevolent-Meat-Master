@@ -744,7 +744,7 @@ func start_extraction() -> void:
 	_banner("STARTING THE TRUCK - SURVIVE!", UITheme.ACCENT, 2.0)
 
 
-## v0.8.7: the engine turning over while you hold on: puffs from the stack over the cab, the truck
+## v0.8.7: the engine turning over while you hold on: puffs from low on the truck's back, the truck
 ## shuddering, both quicker as it gets closer; it catches 3 s before it can go.
 func _engine(delta: float) -> void:
 	if sim or truck == null:
@@ -767,12 +767,12 @@ func _puff(at: Vector2, strength: float) -> void:
 	var s := Art.make_static("fx_smoke")
 	s.position = at
 	s.z_index = 2
-	s.modulate = Color(0.25, 0.22, 0.22, lerpf(0.55, 0.85, strength))
-	s.scale *= lerpf(0.5, 0.9, strength)
+	s.modulate = Color(0.5, 0.47, 0.45, lerpf(0.85, 1.0, strength))
+	s.scale *= lerpf(2.4, 3.6, strength)          # the smoke sprite is 10 px: a puff is 24-36 px
 	fx.add_child(s)
 	var tw := s.create_tween()
 	tw.set_parallel(true)
-	tw.tween_property(s, "position", at + Vector2(rng.randf_range(-30, -8), rng.randf_range(-60, -36)), 1.4)
+	tw.tween_property(s, "position", at + Vector2(rng.randf_range(8, 34), rng.randf_range(-60, -36)), 1.4)
 	tw.tween_property(s, "scale", s.scale * 2.2, 1.4)
 	tw.tween_property(s, "modulate:a", 0.0, 1.4)
 	tw.chain().tween_callback(s.queue_free)
