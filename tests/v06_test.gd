@@ -165,7 +165,7 @@ func _rust_flats_v061() -> void:
 	var G := GameState
 	check(absf(G.growth("rust_flats", "health") - 1.12) < 1e-6 and absf(G.growth("rust_flats", "armor") - 1.28) < 1e-6, "v0.6.1: Rust Flats health x1.12, armor x1.28")
 	var dir := String(ProjectSettings.get_setting("application/config/custom_user_dir_name"))
-	check((dir.begins_with("MalevolentMeatMaster_v06") or dir.begins_with("MalevolentMeatMaster_v07") or dir.begins_with("MalevolentMeatMaster_v08")) and GameState.SAVE_PATH == "user://meatmaster_%s_save.json" % dir.trim_prefix("MalevolentMeatMaster_"), "this build keeps its own save folder and file (%s)" % dir)
+	check((dir.begins_with("MalevolentMeatMaster_v06") or dir.begins_with("MalevolentMeatMaster_v07") or dir.begins_with("MalevolentMeatMaster_v08") or dir.begins_with("MalevolentMeatMaster_v09")) and GameState.SAVE_PATH == "user://meatmaster_%s_save.json" % dir.trim_prefix("MalevolentMeatMaster_"), "this build keeps its own save folder and file (%s)" % dir)
 
 
 func _p06() -> String:

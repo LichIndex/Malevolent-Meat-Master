@@ -79,7 +79,7 @@ func _paths() -> void:
 	check(G.SLOT_COUNT == 3, "three slots")
 	check(G.slot_path(1) == BASE and G.slot_path(2) == "user://v0710_test_slots_2.json" and G.slot_path(3) == "user://v0710_test_slots_3.json", "slot 1 is the base file, slots 2 and 3 add _2 and _3")
 	var real_2 := G.SAVE_PATH.trim_suffix(".json") + "_2.json"
-	check((real_2.begins_with("user://meatmaster_v07") or real_2.begins_with("user://meatmaster_v08")) and real_2.ends_with("_save_2.json"), "so the game's own slots are meatmaster_vX_save.json, _2 and _3 (%s)" % real_2)
+	check((real_2.begins_with("user://meatmaster_v07") or real_2.begins_with("user://meatmaster_v08") or real_2.begins_with("user://meatmaster_v09")) and real_2.ends_with("_save_2.json"), "so the game's own slots are meatmaster_vX_save.json, _2 and _3 (%s)" % real_2)
 	check(G.journal_path(G.slot_path(2)) != G.journal_path(G.slot_path(1)), "each slot has its own career journal")
 
 
