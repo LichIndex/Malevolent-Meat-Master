@@ -1,0 +1,2 @@
+id,seed,dest,dial,end,time,threat,kills,raw,scrap,bits,chem,salvage,uptime,dry,cooling,swaps,peak_enemies,flow,cone,range,peak_dps,fuels,sets,behaviors,wall_ms,mutagen,mutators,sal_q,sal_t4,sal_keys,sal_sets,fried,lanes,build,variant
+pr086m40x_deep_fryer_rad__ctl~nozzle~fan_602,602,junk_bazaar,0,dead,648.19,21.606,220,225,76,412,96,2,0.776,0.002,0.039,7,115,99.21,80,733,1512,rad|lard,deep_fryer:6,,750,0,0,0|0|2|0|0,2,0,1,0,Blood Line|Fan|Rack|Booster|Flash|Distiller|Vent Cowl,deep_fryer_rad,ctl~nozzle~fan
