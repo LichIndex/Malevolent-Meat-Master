@@ -1,0 +1,189 @@
+extends Node
+## v0.7.7: the in-game BALANCE menu's numbers (the Tuning autoload). Each knob sets one of
+## Balance's static vars; 1.0 (or the shipped value) is the game as designed. They are saved
+## in user://balance.cfg, apart from the save and the settings, so each build keeps its own;
+## a locked knob can't be changed (or reset) until it's unlocked. Every change is written to
+## the debug log ("BALANCE"), the career journal and each run's start line, so a play
+## session's numbers can be read back.
+
+signal changed
+
+const PATH := "user://balance.cfg"
+const LOG_DELAY := 1.5               # a slider drag logs once, when it stops
+
+## id, label, group, Balance var (craft costs: "CRAFT_COST_TUNE:<currency>"), min, max, step,
+## shipped value, format ("x" multiplier, "pct" share, "min" minutes, "lv" levels), tooltip.
+const KNOBS := [
+	["density", "Enemy density", "ENEMIES", "TUNE_DENSITY", 0.25, 2.0, 0.05, 1.0, "x", "How many mutants spawn (on top of the waves below)."],
+	["tough", "Enemy toughness", "ENEMIES", "TUNE_TOUGH", 0.25, 4.0, 0.05, 1.0, "x", "Every mutant's health, armor and shields."],
+	["speed", "Enemy speed", "ENEMIES", "TUNE_SPEED", 0.5, 2.0, 0.05, 1.0, "x", "How fast mutants walk."],
+	["elites", "Elite chance", "ENEMIES", "TUNE_ELITES", 0.0, 4.0, 0.1, 1.0, "x", "How often a mutant spawns as an elite."],
+	["wave_start", "Early waves: share of spawns", "WAVES", "WAVE_SHARE_START", 0.3, 1.0, 0.05, 0.8, "pct", "Fewer, tougher mutants: the share of the old spawn rate at threat 0."],
+	["wave_end", "Late waves: share of spawns", "WAVES", "WAVE_SHARE_END", 0.3, 1.0, 0.05, 0.6, "pct", "The share of the old spawn rate from threat 12 on."],
+	["wave_exp", "Toughness make-up for fewer mutants", "WAVES", "WAVE_TOUGH_EXP", 0.0, 1.5, 0.05, 0.3, "x1", "How much tougher each mutant gets for the ones that don't spawn: 0 = none, 1 = all of their health. 0.3 kept every kit at the same depth in the lab."],
+	["start_gap", "Start threat: levels below your best", "WAVES", "START_THREAT_GAP", 0.0, 15.0, 1.0, 7.0, "lv", "How far below your best at a destination its START THREAT dial reaches."],
+	["rep", "Reputation rate", "MARKET", "TUNE_REP", 0.25, 5.0, 0.05, 1.0, "x", "Every reputation gain: fights, crew trips and sales."],
+	["sell", "Counter speed", "MARKET", "TUNE_SELL", 0.25, 5.0, 0.05, 1.0, "x", "How fast the truck's counter sells."],
+	["price", "Meat price", "MARKET", "TUNE_PRICE", 0.25, 3.0, 0.05, 1.0, "x", "What every cut sells for."],
+	["glut", "Glut after (minutes of selling)", "MARKET", "GLUT_MINUTES", 1.0, 60.0, 1.0, 10.0, "min", "Past this much selling waiting on the counter, it sells faster at a discount."],
+	["craft_cash", "Crafting cost: Energy Sprinkles", "CRAFTING", "CRAFT_COST_TUNE:cash", 0.0, 4.0, 0.05, 1.0, "x", "Crafting parts and set pieces, and buying blueprints."],
+	["craft_scrap", "Crafting cost: Scrap Metal", "CRAFTING", "CRAFT_COST_TUNE:scrap", 0.0, 4.0, 0.05, 1.0, "x", ""],
+	["craft_bits", "Crafting cost: Mutant Bits", "CRAFTING", "CRAFT_COST_TUNE:bits", 0.0, 4.0, 0.05, 1.0, "x", ""],
+	["craft_chem", "Crafting cost: Chemicals", "CRAFTING", "CRAFT_COST_TUNE:chem", 0.0, 4.0, 0.05, 1.0, "x", ""],
+	["craft_shards", "Crafting cost: Blueprint Shards", "CRAFTING", "CRAFT_COST_TUNE:shards", 0.0, 4.0, 0.05, 1.0, "x", "Includes set blueprints."],
+	["craft_mutagen", "Crafting cost: Mutagen", "CRAFTING", "CRAFT_COST_TUNE:mutagen", 0.0, 4.0, 0.05, 1.0, "x", ""],
+]
+
+var values := {}                     # id -> value
+var locked := {}                     # id -> true
+var _log_timer: Timer
+
+
+func _ready() -> void:
+	process_mode = Node.PROCESS_MODE_ALWAYS
+	for k in KNOBS:
+		values[k[0]] = float(k[7])
+	_log_timer = Timer.new()
+	_log_timer.one_shot = true
+	_log_timer.timeout.connect(_log_now)
+	add_child(_log_timer)
+	var cf := ConfigFile.new()
+	if cf.load(PATH) == OK:
+		read_config(cf)
+	apply()
+
+
+func knob(id: String) -> Array:
+	for k in KNOBS:
+		if k[0] == id:
+			return k
+	return []
+
+
+func read_config(cf: ConfigFile) -> void:
+	for k in KNOBS:
+		values[k[0]] = clampf(float(cf.get_value("balance", k[0], k[7])), float(k[4]), float(k[5]))
+		if bool(cf.get_value("locked", k[0], false)):
+			locked[k[0]] = true
+		else:
+			locked.erase(k[0])
+
+
+func save() -> void:
+	var cf := ConfigFile.new()
+	for k in KNOBS:
+		cf.set_value("balance", k[0], values[k[0]])
+		if locked.has(k[0]):
+			cf.set_value("locked", k[0], true)
+	cf.save(PATH)
+
+
+## Writes every knob into Balance's static vars.
+func apply() -> void:
+	var bal: GDScript = load("res://scripts/data/balance.gd")
+	var craft := {"cash": 1.0, "scrap": 1.0, "bits": 1.0, "chem": 1.0, "shards": 1.0, "mutagen": 1.0}
+	for k in KNOBS:
+		var v := float(values[k[0]])
+		var target: String = k[3]
+		if target.begins_with("CRAFT_COST_TUNE:"):
+			craft[target.get_slice(":", 1)] = v
+		elif bal.get(target) is int:
+			bal.set(target, int(round(v)))
+		else:
+			bal.set(target, v)
+	Balance.CRAFT_COST_TUNE = craft
+
+
+func value(id: String) -> float:
+	return float(values.get(id, 1.0))
+
+
+func is_locked(id: String) -> bool:
+	return locked.has(id)
+
+
+## False when the knob is locked (nothing changes).
+func set_value(id: String, v: float) -> bool:
+	var k := knob(id)
+	if k.is_empty() or is_locked(id):
+		return false
+	v = clampf(snappedf(v, float(k[6])), float(k[4]), float(k[5]))
+	if is_equal_approx(v, float(values[id])):
+		return true
+	values[id] = v
+	apply()
+	save()
+	_log_timer.start(LOG_DELAY)
+	changed.emit()
+	return true
+
+
+func set_locked(id: String, on: bool) -> void:
+	if knob(id).is_empty():
+		return
+	if on:
+		locked[id] = true
+	else:
+		locked.erase(id)
+	save()
+	DebugLog.event("BALANCE", "%s %s" % ["locked" if on else "unlocked", String(knob(id)[1]).to_lower()])
+	changed.emit()
+
+
+func reset(id: String) -> void:
+	var k := knob(id)
+	if not k.is_empty():
+		set_value(id, float(k[7]))
+
+
+## Every unlocked knob back to the shipped value.
+func reset_all() -> void:
+	for k in KNOBS:
+		if not is_locked(k[0]):
+			values[k[0]] = float(k[7])
+	apply()
+	save()
+	_log_timer.start(0.05)
+	changed.emit()
+
+
+func is_default(id: String) -> bool:
+	var k := knob(id)
+	return k.is_empty() or is_equal_approx(float(values[id]), float(k[7]))
+
+
+func all_default() -> bool:
+	for k in KNOBS:
+		if not is_default(k[0]):
+			return false
+	return true
+
+
+static func fmt(k: Array, v: float) -> String:
+	match String(k[8]):
+		"pct":
+			return "%d%%" % int(round(v * 100.0))
+		"min":
+			return "%d MIN" % int(round(v))
+		"lv":
+			return "%d" % int(round(v))
+		"x1":
+			return "%.2f" % v
+	return "x%.2f" % v
+
+
+## "as shipped", or every changed knob: "enemy density x0.80, meat price x1.20 (locked)".
+func text() -> String:
+	if all_default():
+		return "as shipped"
+	var out := PackedStringArray()
+	for k in KNOBS:
+		if not is_default(k[0]):
+			out.append("%s %s%s" % [String(k[1]).to_lower(), fmt(k, value(k[0])), " (locked)" if is_locked(k[0]) else ""])
+	return ", ".join(out)
+
+
+func _log_now() -> void:
+	DebugLog.event("BALANCE", text())
+	if GameState.has_method("journal"):
+		GameState.journal("BALANCE", text())

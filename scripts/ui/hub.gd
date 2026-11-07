@@ -1,6 +1,6 @@
 extends Control
-## The Smokehouse: a header with every currency and the FIGHT button, four
-## tabs (Loadout, Production, Map, v0.7.0: Crew), the cat counter docked on the right, and
+## The Smokehouse: a header with every currency and the FIGHT button, six
+## tabs (Loadout, v0.7.7: Craft and Refine, Production, Map, v0.7.0: Crew), the cat counter docked on the right, and
 ## the FLAMETHROWER and MENU buttons (Tab / C and Esc) that open the game menu
 ## scene (scenes/ui/game_menu.tscn).
 
@@ -13,11 +13,22 @@ var loadout_tab: LoadoutTab
 var production_tab: ProductionTab
 var map_tab: MapTab
 var crew_tab: CrewTab
+var craft_tab: CraftTab              # v0.7.7
+var refine_tab: RefineTab            # v0.7.7
 var _loot_btn: Button                # v0.7.2
-const LOOT_X := 476.0                # v0.7.4: 476 (was 446), after GUIDE
-const GUIDE_X := 394.0               # v0.7.4: clear of the tabs even with "CREW (3)"
-const STATUS_X := 628.0
+## v0.7.7: six tabs; the buttons after them are narrower (GUIDE, LOOT, the flamethrower sheet, MENU)
+const TAB_LOADOUT := 0
+const TAB_CRAFT := 1
+const TAB_REFINE := 2
+const TAB_PRODUCTION := 3
+const TAB_MAP := 4
+const TAB_CREW := 5
+const GUIDE_X := 490.0
+const LOOT_X := 558.0
+const STATUS_X := 712.0
+const MENU_X := 866.0
 var cat_panel: CatPanel
+var _eb_t := 8.0                     # v0.7.7: the Magic 8-Ball's countdown
 var game_menu: GameMenu
 
 const CURRENCY_NAMES := {"cash": "Energy Sprinkles", "shards": "Blueprint Shards", "mutagen": "Mutagen"}
@@ -71,10 +82,17 @@ func _ready() -> void:
 	_tabs = TabContainer.new()
 	_tabs.position = Vector2(8, 56)
 	_tabs.size = Vector2(1024, 656)
+	_tabs.add_theme_font_size_override("font_size", 17)
 	add_child(_tabs)
 	loadout_tab = LoadoutTab.new()
 	loadout_tab.name = "LOADOUT"
 	_tabs.add_child(loadout_tab)
+	craft_tab = CraftTab.new()
+	craft_tab.name = "CRAFT"
+	_tabs.add_child(craft_tab)
+	refine_tab = RefineTab.new()
+	refine_tab.name = "REFINE"
+	_tabs.add_child(refine_tab)
 	production_tab = ProductionTab.new()
 	production_tab.name = "PRODUCTION"
 	_tabs.add_child(production_tab)
@@ -91,10 +109,13 @@ func _ready() -> void:
 	add_child(cat_panel)
 
 	# FLAMETHROWER and MENU sit at the right end of the tab row
-	var status_btn := UITheme.button("FLAMETHROWER  [TAB]", "icon_nozzle")
-	status_btn.tooltip_text = "Every stat of the assembled flamethrower (Tab or C)"
-	status_btn.position = Vector2(STATUS_X, 57)                  # v0.7.4: 628 / 242 (was 604 / 266) for GUIDE
-	status_btn.size = Vector2(870 - STATUS_X, 36)
+	var status_btn := UITheme.button("GUN  [TAB]", "icon_nozzle")
+	status_btn.name = "StatusButton"
+	status_btn.tooltip_text = "The flamethrower sheet: every stat of the assembled flamethrower (Tab or C)"
+	status_btn.position = Vector2(STATUS_X, 57)                  # v0.7.7: 744 (six tabs before it)
+	status_btn.size = Vector2(MENU_X - 6 - STATUS_X, 36)
+	status_btn.add_theme_font_size_override("font_size", 15)
+	status_btn.clip_text = true
 	status_btn.pressed.connect(open_status)
 	add_child(status_btn)
 	# v0.7.2: the loot filter, where it's easy to find (it lives in the Loadout tab)
@@ -118,9 +139,12 @@ func _ready() -> void:
 	guide_btn.pressed.connect(open_guide)
 	add_child(guide_btn)
 	var menu_btn := UITheme.button("MENU  [ESC]")
-	menu_btn.tooltip_text = "Settings, main menu, quit (Esc)"
-	menu_btn.position = Vector2(878, 57)
-	menu_btn.size = Vector2(152, 36)
+	menu_btn.name = "MenuButton"
+	menu_btn.tooltip_text = "Settings, balance, main menu, quit (Esc)"
+	menu_btn.position = Vector2(MENU_X, 57)
+	menu_btn.size = Vector2(1032 - MENU_X, 36)
+	menu_btn.add_theme_font_size_override("font_size", 15)
+	menu_btn.clip_text = true
 	menu_btn.pressed.connect(open_menu)
 	add_child(menu_btn)
 
@@ -145,6 +169,42 @@ func show_tab(i: int) -> void:
 	_tabs.current_tab = i
 
 
+## v0.7.7: the Magic 8-Ball counts down while you're in the Smokehouse with no menu open, then
+## starts a Shoggoth run at the turf of the faction with the lowest reputation.
+func _process(delta: float) -> void:
+	if not GameState.eightball_on() or GameState.gauntlet_armed:
+		_eb_t = Balance.EIGHTBALL_DELAY
+		return
+	if game_menu.visible:
+		return
+	var before := int(ceil(_eb_t))
+	_eb_t -= delta
+	if int(ceil(_eb_t)) != before:
+		_refresh()
+	if _eb_t <= 0.0:
+		_eb_t = Balance.EIGHTBALL_DELAY
+		GameState.eightball_start()
+		_on_go()
+
+
+## B switches the 8-Ball on and off (once it's hired).
+func toggle_eightball() -> void:
+	if GameState.eightball.is_empty():
+		toast("No Magic 8-Ball yet: hire one on the Map tab", UITheme.TEXT_DIM)
+		return
+	GameState.set_eightball(not GameState.eightball_on())
+	_eb_t = Balance.EIGHTBALL_DELAY
+	toast(("Magic 8-Ball on: next run at %s (B stops it)" % WorldDB.DESTINATIONS[GameState.eightball_dest()]["name"]) if GameState.eightball_on() else "Magic 8-Ball off",
+		UITheme.ACCENT if GameState.eightball_on() else UITheme.TEXT)
+	_refresh()
+
+
+## v0.7.7: the REFINE tab, on a part.
+func refine(uid: int) -> void:
+	show_tab(TAB_REFINE)
+	refine_tab.pick(uid)
+
+
 func _refresh() -> void:
 	# v0.6.2: big amounts are shortened (210K) so the row stays clear of the FIGHT button;
 	# the exact amount is in each tooltip
@@ -167,7 +227,13 @@ func _refresh() -> void:
 	_loot_btn.add_theme_color_override("font_color", UITheme.GOOD if lf_on else UITheme.TEXT)
 	_loot_btn.tooltip_text = "The loot filter (auto-salvage): %s.\nClick to choose what salvage your runs and the crew keep; the rest is scrapped on the way home." % GameState.loot_filter_text()
 	var go_text := ("GAUNTLET: " if GameState.gauntlet_armed else "FIGHT: ") + String(WorldDB.DESTINATIONS[GameState.destination]["name"]).to_upper()
-	_go.icon = Art.frame_texture("icon_shoggoth" if GameState.remote_on else "icon_flame")     # v0.7.3: the Shoggoth will drive (Map tab)
+	var st := GameState.start_threat(GameState.destination)
+	if st > 0 and not GameState.gauntlet_armed:
+		go_text += " @%d" % st                  # v0.7.7: the START THREAT dial
+	if GameState.eightball_on() and not GameState.gauntlet_armed:
+		# v0.7.7: the Magic 8-Ball's countdown
+		go_text = "8-BALL: %s IN %d" % [String(WorldDB.DESTINATIONS[GameState.eightball_dest()]["name"]).to_upper(), int(ceil(_eb_t))]
+	_go.icon = Art.frame_texture("icon_shoggoth" if GameState.remote_on or GameState.eightball_on() else "icon_flame")     # v0.7.3: the Shoggoth will drive (Map tab)
 	_go.tooltip_text = ("Shoggoth Remote Control is on: it drives the pig and eats 1 cut of meat in 5 (Map tab to change it; [R] in the run hands the controls back)." if GameState.remote_on
 		else "Start the run (the Map tab picks where, and can hand the pig to the Shoggoth).")
 	if _go.text != go_text:
@@ -187,8 +253,8 @@ func _crew_news() -> void:
 			toast("%s limped home early: %s. Resting." % [e["name"], GameState.crew_report_brief(rep)], UITheme.BAD)
 	var n := GameState.crew_unseen()
 	var title := "CREW" if n == 0 else "CREW (%d)" % n
-	if _tabs.get_tab_title(3) != title:
-		_tabs.set_tab_title(3, title)
+	if _tabs.get_tab_title(TAB_CREW) != title:
+		_tabs.set_tab_title(TAB_CREW, title)
 
 
 func toast(text: String, color: Color = UITheme.TEXT) -> void:
@@ -263,6 +329,12 @@ func _unhandled_input(event: InputEvent) -> void:
 ## control" key: once a tab or button had focus, Tab moved the focus instead of opening the
 ## sheet. (Not while typing a loadout name, where C is just a letter.)
 func _input(event: InputEvent) -> void:
+	if not game_menu.visible and event.is_action_pressed("eightball"):
+		var fo := get_viewport().gui_get_focus_owner()
+		if not (fo is LineEdit or fo is TextEdit):
+			toggle_eightball()
+			get_viewport().set_input_as_handled()
+			return
 	if not game_menu.visible and event.is_action_pressed("guide"):
 		open_guide()
 		get_viewport().set_input_as_handled()
@@ -282,7 +354,7 @@ func open_guide() -> void:
 
 
 func guide_page() -> String:
-	var pages := ["parts", "smokehouse", "places", "cats"]
+	var pages := ["parts", "smokehouse", "smokehouse", "smokehouse", "places", "cats"]
 	var i := _tabs.current_tab
 	return pages[i] if i >= 0 and i < pages.size() else ""
 

@@ -23,6 +23,7 @@ extends Control
 
 var _import_button: Button          # v0.4: bring a v0.3 save over
 var guide: GuidePanel                # v0.7.4: the guide (GUIDE or F1)
+var balance: BalancePanel            # v0.7.7: the BALANCE menu
 var _flame: CPUParticles2D
 var _t := 0.0
 var _title_y := 0.0
@@ -72,6 +73,18 @@ func _ready() -> void:
 	add_child(guide)
 	guide.closed.connect(func(): guide_btn.grab_focus())
 	guide_btn.pressed.connect(func(): guide.open("start"))
+	var bal_btn := Button.new()
+	bal_btn.name = "BalanceButton"
+	bal_btn.text = "BALANCE"
+	bal_btn.tooltip_text = "Tune enemies, waves, reputation, the market and crafting costs (saved with this build, written to the debug log)."
+	bal_btn.custom_minimum_size = settings_button.custom_minimum_size
+	bal_btn.focus_mode = settings_button.focus_mode
+	settings_button.get_parent().add_child(bal_btn)
+	settings_button.get_parent().move_child(bal_btn, guide_btn.get_index() + 1)
+	balance = BalancePanel.new()
+	add_child(balance)
+	balance.closed.connect(func(): bal_btn.grab_focus())
+	bal_btn.pressed.connect(balance.open)
 	confirm_layer.visible = false
 	settings_layer.visible = false
 	UITheme.wire_buttons(self)

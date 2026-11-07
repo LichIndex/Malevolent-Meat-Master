@@ -27,6 +27,7 @@ var last_damage := -99.0             # Static Front: shields refill after a quie
 var deadeye_t := -99.0               # Deadeye: last time an elite took the bonus stacks
 var slow := 0.0
 var stun := 0.0
+var loot_mult := 1.0                 # v0.7.7: drops and reputation it counts for (1 / the wave share)
 
 var num_acc := 0.0
 var num_timer := 0.0

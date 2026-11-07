@@ -8,7 +8,7 @@ signal changed                       # structural change: rebuild UI
 signal ticked                        # idle tick: refresh numbers/timers
 signal notify(text: String, color: Color)
 
-const SAVE_PATH := "user://meatmaster_v076_save.json"
+const SAVE_PATH := "user://meatmaster_v077_save.json"
 const SAVE_VERSION := 3            # 3 = v0.4 (loadouts, lanes, Library); 2 = v0.3, still loads
 
 var save_path: String = SAVE_PATH
@@ -108,6 +108,13 @@ var remote_truck := -1.0             # when it calls the truck: -1 AUTO, 0 only 
 # v0.7.5: the chef cat (Production > Kitchen > CHEF): brews and sauces for a cut of meat sales
 var chef := {}                       # {} = none; {name, coat, since, paid, brews, sauced}
 var _chef_acc := 0.0                 # its share of sales not paid out yet (fractions of a Sprinkle)
+
+# v0.7.7: the Magic 8-Ball (Map tab): when on, it schedules Shoggoth-driven runs at the turf of the
+# faction with the lowest reputation, one after another
+var eightball := {}                  # {} = not hired; {on, since, runs}
+# v0.7.7: a destination's START THREAT dial (up to your best there minus Balance.START_THREAT_GAP)
+var start_dial := {}                 # dest -> threat
+var glut := 1.0                      # v0.7.7: how much faster than normal the counter is selling (1 = no glut)
 
 
 func _ready() -> void:
@@ -283,6 +290,9 @@ func _reset_state() -> void:
 	remote_truck = -1.0
 	chef = {}
 	_chef_acc = 0.0
+	eightball = {}
+	start_dial = {}
+	glut = 1.0
 	# a starter pinch of ingredients so the kitchen is usable on day one
 	ingredients = {"rad_pepper": 3, "bone_marrow": 3, "glow_honey": 3, "rust_salt": 2}
 	sauces = [{"recipe": "basic_rub", "taste": [2.0, 0.0, 2.0], "portions": Balance.BATCH_PORTIONS, "value_mult": 1.0}]
@@ -309,6 +319,7 @@ func save_game() -> void:
 		"crew": crew, "next_crew_id": next_crew_id,
 		"remote_on": remote_on, "remote_truck": remote_truck,
 		"chef": chef, "chef_acc": _chef_acc,
+		"eightball": eightball, "start_dial": start_dial,
 	}
 	# v0.6.2: write a temp file, then swap it in, keeping the previous save as .bak.
 	# A crash or power cut mid-write used to leave a cut-off save that the next
@@ -379,6 +390,7 @@ func _set_aside(path: String) -> String:
 ## Saves from earlier versions, newest first: label, user folder, file, save version.
 ## Each version keeps its own user folder, so playing one never touches another.
 const OLD_SAVES := [
+	["v0.7.6", "MalevolentMeatMaster_v076", "meatmaster_v076_save.json", 3],
 	["v0.7.5", "MalevolentMeatMaster_v075", "meatmaster_v075_save.json", 3],
 	["v0.7.4", "MalevolentMeatMaster_v074", "meatmaster_v074_save.json", 3],
 	["v0.7.3", "MalevolentMeatMaster_v073", "meatmaster_v073_save.json", 3],
@@ -611,6 +623,16 @@ func _load_data(d: Dictionary) -> bool:
 	remote_truck = clampf(float(d.get("remote_truck", -1.0)), -1.0, 99.0)
 	chef = _sanitize_chef(d.get("chef", {}))
 	_chef_acc = clampf(float(d.get("chef_acc", 0.0)), 0.0, 1.0)
+	eightball = {}
+	var eb = d.get("eightball", {})
+	if eb is Dictionary and not (eb as Dictionary).is_empty():
+		eightball = {"on": bool(eb.get("on", false)), "since": float(eb.get("since", 0.0)), "runs": maxi(0, int(eb.get("runs", 0)))}
+	start_dial = {}
+	var sd = d.get("start_dial", {})
+	if sd is Dictionary:
+		for k in sd:
+			if WorldDB.DESTINATIONS.has(k):
+				start_dial[k] = maxi(0, int(sd[k]))
 	return true
 
 
@@ -1055,7 +1077,12 @@ func _shape_set_piece(it: Dictionary, tier: int) -> void:
 func craft_cost(base: String) -> Dictionary:
 	var c := {"cash": int(round(float(ItemDB.part_def(base).get("cost", 0)) * Balance.GEAR_COST_MULT))}
 	c.merge(ItemDB.material_cost(base))
-	return c
+	return Balance.tune_craft_cost(c)
+
+
+## v0.7.7: a set blueprint's price (the BALANCE menu's Shards slider applies).
+func set_blueprint_cost() -> Dictionary:
+	return Balance.tune_craft_cost({"shards": Balance.SET_BLUEPRINT_COST})
 
 
 func craft(base: String) -> Dictionary:
@@ -1083,7 +1110,7 @@ func craft_set_piece(piece: String) -> Dictionary:
 
 
 func buy_set_blueprint(piece: String) -> bool:
-	if set_blueprints.has(piece) or not pay({"shards": Balance.SET_BLUEPRINT_COST}):
+	if set_blueprints.has(piece) or not pay(set_blueprint_cost()):
 		return false
 	set_blueprints.append(piece)
 	_note("BUY", "set blueprint " + piece)
@@ -2746,6 +2773,22 @@ func set_dial(dest: String, v: int) -> void:
 	_commit()
 
 
+## v0.7.7: the highest START THREAT open at a destination: your best there minus the gap.
+func start_dial_max(dest: String) -> int:
+	return maxi(0, int(best_threat_at.get(dest, 0)) - int(Balance.START_THREAT_GAP))
+
+
+## The threat a run here starts at (the dial, kept within what's open).
+func start_threat(dest: String) -> int:
+	return clampi(int(start_dial.get(dest, 0)), 0, start_dial_max(dest))
+
+
+func set_start_dial(dest: String, v: int) -> void:
+	start_dial[dest] = clampi(v, 0, start_dial_max(dest))
+	_note("MAP", "%s start threat %d" % [dest, int(start_dial[dest])])
+	_commit()
+
+
 func growth(dest: String, pool: String) -> float:
 	var g := float(WorldDB.DESTINATIONS[dest]["growth"][pool])
 	if Balance.DEST_GROWTH.has(dest) and Balance.DEST_GROWTH[dest].has(pool):
@@ -2904,6 +2947,75 @@ func feed_shoggoth() -> int:
 	_note("KITCHEN", "fed the shoggoth for %d" % v)
 	_commit()
 	return v
+
+
+# ======================================================================= v0.7.7: the Magic 8-Ball
+## Hire it (no fee) and switch it on: from the Smokehouse it picks the destination of the faction
+## with the lowest reputation, starts a run with the Shoggoth driving after a short countdown,
+## leaves the result screen by itself and goes again. A death switches it off.
+func hire_eightball() -> bool:
+	if not eightball.is_empty():
+		return false
+	eightball = {"on": false, "since": now(), "runs": 0}
+	_note("EIGHTBALL", "hired the Magic 8-Ball")
+	notify.emit("The Magic 8-Ball is on the shelf: switch it on to schedule Shoggoth runs", UITheme.ACCENT)
+	_commit()
+	return true
+
+
+func let_eightball_go() -> void:
+	if eightball.is_empty():
+		return
+	_note("EIGHTBALL", "put the Magic 8-Ball away (it scheduled %d runs)" % int(eightball.get("runs", 0)))
+	eightball = {}
+	_commit()
+
+
+func eightball_on() -> bool:
+	return not eightball.is_empty() and bool(eightball.get("on", false))
+
+
+func set_eightball(on: bool) -> void:
+	if eightball.is_empty() or bool(eightball.get("on", false)) == on:
+		return
+	eightball["on"] = on
+	_note("EIGHTBALL", ("on: next run at %s" % eightball_dest()) if on else "off")
+	_commit()
+
+
+## The unlocked destination of the faction with the lowest reputation (ties: the first on the
+## map). Without a faction's turf open, where you're fighting now.
+func eightball_dest() -> String:
+	var best := ""
+	var best_rep := INF
+	for d in WorldDB.DEST_ORDER:
+		var fac := Market.faction_of_dest(d)
+		if fac == "" or not dest_unlocked(d):
+			continue
+		var r := float(rep.get(fac, 0.0))
+		if r < best_rep:
+			best_rep = r
+			best = d
+	return best if best != "" else destination
+
+
+## Why it picked that place, for the panel and the countdown.
+func eightball_reason() -> String:
+	var d := eightball_dest()
+	var fac := Market.faction_of_dest(d)
+	if fac == "":
+		return "no faction turf open yet: fighting at %s" % WorldDB.DESTINATIONS[d]["name"]
+	return "%s has the lowest reputation (%d, level %d)" % [WorldDB.FACTIONS[fac]["name"], int(float(rep.get(fac, 0.0))), Market.rep_level(fac)]
+
+
+## Called when the 8-Ball starts a run: picks the place.
+func eightball_start() -> String:
+	var d := eightball_dest()
+	if d != destination:
+		choose_destination(d)
+	eightball["runs"] = int(eightball.get("runs", 0)) + 1
+	_note("EIGHTBALL", "run %d at %s: %s" % [int(eightball["runs"]), d, eightball_reason()])
+	return d
 
 
 # ======================================================================= v0.7.5: the chef cat
@@ -3210,6 +3322,14 @@ func bank_run(result: Dictionary) -> void:
 	var lost_share := 0.0
 	if extracted:
 		stats["extractions"] = int(stats["extractions"]) + 1
+		# v0.7.7: the faction whose turf this was hears of every kill (the turf's reputation)
+		var turf := Market.faction_of_dest(dest)
+		var weight := float(result.get("rep_weight", float(result.get("kills", 0))))
+		if turf != "" and weight > 0.0:
+			var pts := weight * Balance.REP_PER_KILL
+			_add_rep(turf, pts)
+			result["rep_gain"] = pts
+			result["rep_fac"] = turf
 		var raw: Dictionary = result.get("raw", {})
 		for key in raw:
 			var e: Array = raw[key]
@@ -3257,6 +3377,11 @@ func bank_run(result: Dictionary) -> void:
 		stats["deaths"] = int(stats["deaths"]) + 1
 		lost_share = minf(Balance.MAT_DEATH_LOSS_MAX, Balance.MAT_DEATH_LOSS_BASE + Balance.MAT_DEATH_LOSS_PER_THREAT * threat)
 		_overcook_smoker()
+		if eightball_on():
+			# v0.7.7: a death stops the 8-Ball rather than throwing run after run away
+			set_eightball(false)
+			result["eightball_stopped"] = true
+			notify.emit("The Magic 8-Ball stopped: the pig died. Switch it on again on the Map tab or with B.", UITheme.BAD)
 	for m in mat_gain:
 		add_mat(m, floor(float(mat_gain[m]) * (1.0 - lost_share)), false)
 	var ing_n := 0
@@ -3290,15 +3415,61 @@ func _overcook_smoker() -> void:
 
 # ======================================================================= sales + reputation
 func sell_interval() -> float:
-	return Balance.SELL_INTERVAL / (1.0 + Balance.COUNTER_SPEED_PER_LEVEL * int(upgrades["counter"]))
+	return Balance.SELL_INTERVAL / (1.0 + Balance.COUNTER_SPEED_PER_LEVEL * int(upgrades["counter"])) / maxf(0.01, Balance.TUNE_SELL)
 
 
-func _sell_one(t: float) -> float:
+## v0.7.7: the market glut. Past GLUT_MINUTES of selling waiting on the counter, the crew sells as
+## fast as it takes to clear it in that time (this factor x the normal speed), at a discount.
+func glut_factor() -> float:
+	var room := Balance.GLUT_MINUTES * 60.0 / sell_interval()
+	if Balance.GLUT_MINUTES <= 0.0 or room <= 0.0:
+		return 1.0
+	return clampf(float(cooked_count()) / room, 1.0, 100.0)
+
+
+## "SELLS ONE EVERY 1.7 S" or, in a glut, "GLUT: 3,400 CUTS WAITING, SELLING x2.6 FASTER AT x0.51 A CUT".
+func market_text() -> String:
+	var g := glut_factor()
+	if g <= 1.0001:
+		return "SELLS ONE EVERY %.1f S (A GLUT STARTS PAST %s CUTS WAITING)" % [sell_interval(), UITheme.grouped(int(Balance.GLUT_MINUTES * 60.0 / sell_interval()))]
+	return "GLUT: %s CUTS WAITING, SELLING x%.1f FASTER AT x%.2f A CUT TILL IT'S DOWN TO %d MINUTES OF SELLING" % [
+		UITheme.grouped(cooked_count()), g, glut_price(g), int(Balance.GLUT_MINUTES)]
+
+
+## The price multiplier at a glut factor: (1 / factor) ^ GLUT_PRICE_EXP.
+func glut_price(factor: float) -> float:
+	return pow(1.0 / maxf(1.0, factor), Balance.GLUT_PRICE_EXP)
+
+
+## Sells what the counter gets through in dt seconds (in steps, so a glut eases as it clears).
+func _sell_for(dt: float, t: float) -> void:
+	if cooked_meat.is_empty():
+		sell_acc = 0.0
+		glut = 1.0
+		return
+	var left := dt
+	var guard := 0
+	while left > 0.0 and not cooked_meat.is_empty() and guard < 200000:
+		guard += 1
+		var step := minf(left, 5.0)
+		glut = glut_factor()
+		sell_acc += step / sell_interval() * glut
+		var mult := glut_price(glut)
+		while sell_acc >= 1.0 and not cooked_meat.is_empty():
+			_sell_one(t, mult)
+			sell_acc -= 1.0
+		left -= step
+	if cooked_meat.is_empty():
+		sell_acc = 0.0
+		glut = 1.0
+
+
+func _sell_one(t: float, mult := 1.0) -> float:
 	if cooked_meat.is_empty():
 		return 0.0
 	var fac := Market.faction_of_dest(parked)
 	var lot: Dictionary = cooked_meat[0]
-	var price := Market.unit_price(lot, fac, t)
+	var price := Market.unit_price(lot, fac, t) * mult
 	cash += int(round(price))
 	stats["sales_cash"] = int(stats["sales_cash"]) + int(round(price))
 	if not chef.is_empty():
@@ -3326,6 +3497,7 @@ func _sell_one(t: float) -> float:
 
 
 func _add_rep(fac: String, pts: float) -> void:
+	pts *= Balance.TUNE_REP                  # v0.7.7: the BALANCE menu
 	var before := Market.rep_level(fac)
 	rep[fac] = float(rep[fac]) + pts
 	var after := Market.rep_level(fac)
@@ -3886,6 +4058,8 @@ func _log_tough(dest: String, threat: float, with_dial := false) -> float:
 func hold_for_power(power: float, dest: String, with_dial := false) -> float:
 	if power <= 0.0 or not WorldDB.DESTINATIONS.has(dest):
 		return 0.0
+	# v0.7.7: the BALANCE menu's toughness and density count as less power
+	power /= Balance.TUNE_TOUGH * sqrt(maxf(0.05, Balance.TUNE_DENSITY))
 	var target := Balance.CREW_HOLD_SLOPE * log(power) + Balance.CREW_HOLD_ICPT
 	if target <= 0.0:
 		return 0.0
@@ -3919,17 +4093,18 @@ func crew_pace(hold: float, threat: float) -> float:
 func crew_trip_kills(hold: float, threat: float, minutes: int) -> int:
 	var i: int = Balance.CREW_TRIP_MINUTES.find(minutes)
 	var tire := float(Balance.CREW_TRIP_PACE[i]) if i >= 0 and i < Balance.CREW_TRIP_PACE.size() else 1.0
-	return int(round(Balance.CREW_KILLS_PER_MIN * minutes * tire * crew_pace(hold, threat)))
+	return int(round(Balance.CREW_KILLS_PER_MIN * minutes * tire * crew_pace(hold, threat) * Balance.wave_share(threat)))     # v0.7.7: fewer, tougher
 
 
 ## Rough expectations for a trip (for the planner): raw cuts and salvage crates.
 func crew_expect(coat: String, dest: String, threat: int, kills: int) -> Dictionary:
 	var perk: Dictionary = WorldDB.CREW_PERKS.get(coat, {})
 	var tf := float(threat)
-	var elite := Balance.ELITE_CHANCE_BASE + Balance.ELITE_CHANCE_PER_THREAT * tf
-	var meat := Balance.MEAT_DROP_CHANCE * (1.0 + float(perk.get("meat", 0.0)))
+	var share := Balance.wave_share(tf)                  # v0.7.7: fewer, tougher mutants drop more each
+	var elite := minf(0.95, (Balance.ELITE_CHANCE_BASE + Balance.ELITE_CHANCE_PER_THREAT * tf) / share)
+	var meat := Balance.MEAT_DROP_CHANCE * (1.0 + float(perk.get("meat", 0.0))) / share
 	var taper := gear_taper(tf)
-	var crate := minf(Balance.SALVAGE_CHANCE_MAX, Balance.SALVAGE_DROP_CHANCE + Balance.SALVAGE_CHANCE_PER_THREAT * tf) * taper
+	var crate := minf(Balance.SALVAGE_CHANCE_MAX, Balance.SALVAGE_DROP_CHANCE + Balance.SALVAGE_CHANCE_PER_THREAT * tf) * taper / share
 	return {"cuts": int(round(kills * ((1.0 - elite) * meat + elite * 2.0))),
 			"crates": kills * ((1.0 - elite) * crate + elite * minf(1.0, taper))}
 
@@ -4004,6 +4179,12 @@ func _resolve_trip(e: Dictionary, at: float) -> void:
 	var n := int(round(int(tr["kills"]) * share))
 	var haul := crew_haul(String(e["coat"]), String(tr["dest"]), int(tr["threat"]), n, r)
 	var rep := _bank_crew_haul(haul, int(tr["threat"]))
+	# v0.7.7: the faction whose turf the cat fought on hears of it
+	var trip_fac := Market.faction_of_dest(String(tr["dest"]))
+	if trip_fac != "" and float(haul.get("rep_weight", 0.0)) > 0.0:
+		var pts := float(haul["rep_weight"]) * Balance.REP_PER_KILL * Balance.CREW_REP_SHARE
+		_add_rep(trip_fac, pts)
+		rep["rep_gain"] = pts
 	e["trip"] = {}
 	e["trips"] = int(e.get("trips", 0)) + 1
 	e["kills"] = int(e.get("kills", 0)) + n
@@ -4027,8 +4208,9 @@ func crew_haul(coat: String, dest_id: String, threat: int, kills: int, r: Random
 	var perk: Dictionary = WorldDB.CREW_PERKS.get(coat, {})
 	var tf := float(threat)
 	var taper := gear_taper(tf)
-	var elite_chance := Balance.ELITE_CHANCE_BASE + Balance.ELITE_CHANCE_PER_THREAT * tf
-	var meat_chance := Balance.MEAT_DROP_CHANCE * (1.0 + float(perk.get("meat", 0.0)))
+	var lm := 1.0 / Balance.wave_share(tf)               # v0.7.7: fewer, tougher mutants drop more each
+	var elite_chance := minf(0.95, (Balance.ELITE_CHANCE_BASE + Balance.ELITE_CHANCE_PER_THREAT * tf) / Balance.wave_share(tf))
+	var meat_chance := Balance.MEAT_DROP_CHANCE * (1.0 + float(perk.get("meat", 0.0))) * lm
 	var set_mult := 1.0 + float(perk.get("sets", 0.0))
 	var ing_mult := 1.0 + float(perk.get("ingredients", 0.0))
 	var rare_share := float(perk.get("rare_share", 0.0))
@@ -4044,24 +4226,29 @@ func crew_haul(coat: String, dest_id: String, threat: int, kills: int, r: Random
 	var ing_total := 0.0
 	for k in ing_w:
 		ing_total += float(ing_w[k])
-	var crate_chance := minf(Balance.SALVAGE_CHANCE_MAX, Balance.SALVAGE_DROP_CHANCE + Balance.SALVAGE_CHANCE_PER_THREAT * tf) * taper
+	var crate_chance := minf(Balance.SALVAGE_CHANCE_MAX, Balance.SALVAGE_DROP_CHANCE + Balance.SALVAGE_CHANCE_PER_THREAT * tf) * taper * lm
 	var key_chance := keystone_chance(threat)
-	var out := {"kills": kills, "elites": 0, "raw": {}, "mats": {}, "ingredients": {}, "salvage": [], "mutagen": 0}
+	var out := {"kills": kills, "elites": 0, "raw": {}, "mats": {}, "ingredients": {}, "salvage": [], "mutagen": 0, "rep_weight": 0.0}
 	for i in kills:
 		var type := EnemyDB.pick(tf, r, dest["roster"])
 		var elite := r.randf() < elite_chance
 		if elite:
 			out["elites"] = int(out["elites"]) + 1
+		out["rep_weight"] = float(out["rep_weight"]) + (Balance.REP_ELITE_KILLS if elite else lm)
 		if elite or r.randf() < meat_chance:
 			var cut: String = EnemyDB.TYPES[type]["cut"]
-			out["raw"][cut] = int(out["raw"].get(cut, 0)) + (2 if elite else 1)
+			var q := 2 if elite else 1
+			if not elite and meat_chance > 1.0:
+				var extra := meat_chance - 1.0
+				q += int(floor(extra)) + (1 if r.randf() < extra - floor(extra) else 0)
+			out["raw"][cut] = int(out["raw"].get(cut, 0)) + q
 		if elite and threat >= mut_from and r.randf() < EndgameDB.MUTAGEN_ELITE_CHANCE * mut_mult * taper:
 			out["mutagen"] = int(out["mutagen"]) + 1
 		for m in EnemyDB.material_of(type):
-			if elite or r.randf() < Balance.MAT_DROP_CHANCE * float(dest["mats"].get(m, 1.0)):
+			if elite or r.randf() < Balance.MAT_DROP_CHANCE * float(dest["mats"].get(m, 1.0)) * lm:
 				var amount := (1.0 + floorf(tf / 6.0)) * (3.0 if elite else 1.0) * (mat_bonus if m == perk_mat else 1.0)
 				out["mats"][m] = float(out["mats"].get(m, 0.0)) + amount
-		if r.randf() < Balance.INGREDIENT_DROP_CHANCE * (2.0 if elite else 1.0) * ing_mult:
+		if r.randf() < Balance.INGREDIENT_DROP_CHANCE * (2.0 if elite else 1.0) * ing_mult * (1.0 if elite else lm):
 			var ing := ""
 			if rare_share > 0.0 and not rares.is_empty() and r.randf() < rare_share:
 				ing = rares[r.randi_range(0, rares.size() - 1)]
@@ -4496,14 +4683,8 @@ func _tick_systems(dt: float, t: float) -> void:
 		if crew_away(e) and float(e["trip"]["end"]) <= t:
 			_resolve_trip(e, float(e["trip"]["end"]))
 			_crew_back += 1
-	# the truck's counter keeps selling (the crew minds it while you fight)
-	if cooked_meat.is_empty():
-		sell_acc = 0.0
-	else:
-		sell_acc += dt / sell_interval()
-		while sell_acc >= 1.0 and not cooked_meat.is_empty():
-			_sell_one(t)
-			sell_acc -= 1.0
+	# the truck's counter keeps selling (the crew minds it while you fight); v0.7.7: a glut sells faster, cheaper
+	_sell_for(dt, t)
 
 
 ## v0.6.6: between runs the smoker cooks at SMOKER_IDLE_RATE of the in-run speed. A done

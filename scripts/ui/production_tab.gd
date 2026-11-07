@@ -4,17 +4,24 @@ extends Control
 ## the left, the shack (workbench, kitchen, freezer, pantry, shoggoth hatch)
 ## on the right of the picture, and a detail panel for whatever is selected.
 ## Every device lives in a fixed spot so the art can be swapped later.
+## v0.7.7: HIDE MAP folds the picture into a compact list of the same buildings (remembered in
+## Settings) and widens the panel; the workbench's crafting and refining moved to their own tabs.
 
 const SCALE := 3.0
 const SCENE_SIZE := Vector2(618, 600)
 const PANEL_X := 626.0
 const PANEL_W := 372.0
+const STRIP_W := 196.0               # v0.7.7: the folded map
 
 const SHORT := {"fuel_lard": "LARD", "fuel_napalm": "NAPALM", "fuel_thermite": "THERMITE",
 				"fuel_ion": "ION GEL", "fuel_hooch": "HOOCH"}
 
 var _scene: Control
-var _spots: Array = []          # {btn, icon, label, sel}
+var _spots: Array = []          # {btn, icon, label, sel, row}
+var _right: VBoxContainer
+var _strip_scroll: ScrollContainer
+var _strip: VBoxContainer
+var map_open := true
 var _sel := {"kind": "plot", "i": 0}
 var _subtabs: HBoxContainer
 var _scroll: ScrollContainer
@@ -39,13 +46,39 @@ func _ready() -> void:
 	bg.size = SCENE_SIZE
 	bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_scene.add_child(bg)
+	_strip_scroll = ScrollContainer.new()
+	_strip_scroll.name = "MapList"
+	_strip_scroll.position = Vector2.ZERO
+	_strip_scroll.size = Vector2(STRIP_W, SCENE_SIZE.y)
+	_strip_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	add_child(_strip_scroll)
+	_strip = VBoxContainer.new()
+	_strip.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_strip.add_theme_constant_override("separation", 2)
+	_strip_scroll.add_child(_strip)
+	var show_b := UITheme.button("SHOW MAP")
+	show_b.name = "ShowMap"
+	show_b.custom_minimum_size = Vector2(0, 34)
+	show_b.add_theme_font_size_override("font_size", 15)
+	show_b.tooltip_text = "Bring the yard and shack picture back."
+	show_b.pressed.connect(set_map_open.bind(true))
+	_strip.add_child(show_b)
 	_build_spots()
+	var hide_b := UITheme.button("HIDE MAP")
+	hide_b.name = "HideMap"
+	hide_b.position = Vector2(6, 6)
+	hide_b.size = Vector2(124, 30)
+	hide_b.add_theme_font_size_override("font_size", 14)
+	hide_b.tooltip_text = "Fold the picture into a short list of the buildings and widen the panel."
+	hide_b.pressed.connect(set_map_open.bind(false))
+	_scene.add_child(hide_b)
 
 	var right := VBoxContainer.new()
 	right.position = Vector2(PANEL_X, 0)
 	right.size = Vector2(PANEL_W, SCENE_SIZE.y)
 	right.add_theme_constant_override("separation", 6)
 	add_child(right)
+	_right = right
 	_subtabs = HBoxContainer.new()
 	_subtabs.add_theme_constant_override("separation", 3)
 	right.add_child(_subtabs)
@@ -58,7 +91,25 @@ func _ready() -> void:
 
 	GameState.changed.connect(func(): _panel.request_rebuild(_rebuild))
 	GameState.ticked.connect(_tick)
+	set_map_open(Settings.production_map, false)
 	_rebuild()
+
+
+## v0.7.7: the picture, or the compact list and a wider panel. Remembered in Settings.
+func set_map_open(on: bool, remember := true) -> void:
+	map_open = on
+	_scene.visible = on
+	_strip_scroll.visible = not on
+	if on:
+		_right.position = Vector2(PANEL_X, 0)
+		_right.size = Vector2(PANEL_W, SCENE_SIZE.y)
+	else:
+		_right.position = Vector2(STRIP_W + 10, 0)
+		_right.size = Vector2(PANEL_X + PANEL_W - STRIP_W - 10, SCENE_SIZE.y)
+	if remember and Settings.production_map != on:
+		Settings.set_value("production_map", on)
+	if remember:
+		Sfx.play("ui_click", -10.0)
 
 
 # ======================================================================= scene spots
@@ -103,6 +154,16 @@ func _spot(rect: Rect2, sel: Dictionary) -> void:
 	b.pressed.connect(_select.bind(sel))
 	b.mouse_entered.connect(func(): Sfx.play("ui_click", -20.0, 0.2, 0.05))
 	_scene.add_child(b)
+	# v0.7.7: the same spot in the folded list
+	var row := UITheme.button("")
+	row.toggle_mode = true
+	row.focus_mode = Control.FOCUS_NONE
+	row.alignment = HORIZONTAL_ALIGNMENT_LEFT
+	row.custom_minimum_size = Vector2(0, 29)
+	row.add_theme_font_size_override("font_size", 14)
+	row.clip_text = true
+	row.pressed.connect(_select.bind(sel))
+	_strip.add_child(row)
 	var icon := TextureRect.new()
 	icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
@@ -121,7 +182,7 @@ func _spot(rect: Rect2, sel: Dictionary) -> void:
 	l.add_theme_color_override("font_outline_color", UITheme.OUTLINE)
 	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	b.add_child(l)
-	_spots.append({"btn": b, "icon": icon, "label": l, "sel": sel})
+	_spots.append({"btn": b, "icon": icon, "label": l, "sel": sel, "row": row})
 
 
 func _refresh_spots() -> void:
@@ -185,6 +246,11 @@ func _refresh_spots() -> void:
 				if GameState.raw_count() > 0:
 					l.add_theme_color_override("font_color", UITheme.ACCENT)
 		UITheme.fit_filter(icon, icon.size)
+		var row: Button = s["row"]
+		row.text = l.text.replace("\n", "  ")
+		row.set_pressed_no_signal(_same(sel, _sel))
+		row.add_theme_color_override("font_color", l.get_theme_color("font_color"))
+		row.modulate = b.modulate
 
 
 func _same(a: Dictionary, b: Dictionary) -> bool:
@@ -229,7 +295,7 @@ func _rebuild() -> void:
 		"garage":
 			_garage_panel()
 		"workbench":
-			workbench.build(_panel)
+			_workbench_panel()
 		"kitchen":
 			kitchen.build(_panel)
 		"freezer":
@@ -261,9 +327,7 @@ func _build_subtabs() -> void:
 		_subtabs.remove_child(c)
 		c.queue_free()
 	var owner_panel = null
-	if _sel["kind"] == "workbench":
-		owner_panel = workbench
-	elif _sel["kind"] == "kitchen":
+	if _sel["kind"] == "kitchen":
 		owner_panel = kitchen
 	_subtabs.visible = owner_panel != null
 	if owner_panel == null:
@@ -287,6 +351,29 @@ func _pick_sub(owner_panel, s: String) -> void:
 	_scroll.scroll_vertical = 0
 	Sfx.play("ui_click", -10.0)
 	_rebuild()
+
+
+# ----------------------------------------------------------------------- workbench
+## v0.7.7: crafting and refining have their own tabs; the workbench here is the bench itself.
+func _workbench_panel() -> void:
+	_panel.header("Workbench", UITheme.ACCENT, "icon_bench", "lv %d · %s" % [int(GameState.upgrades["workbench"]), workbench._wallet_line()])
+	_panel.note("CRAFTING AND REFINING HAVE THEIR OWN TABS.", UITheme.TEXT)
+	var c := _panel.action("CRAFT TAB: PARTS AND SET BLUEPRINTS", {}, _go_tab.bind(1), true, "icon_bench")
+	c.name = "GoCraft"
+	var r := _panel.action("REFINE TAB: QUALITY, AFFIXES, MUTATE", {}, _go_tab.bind(2), true, "icon_shards")
+	r.name = "GoRefine"
+	_panel.sep()
+	workbench.bench_upgrades(_panel)
+	_panel.sep()
+	workbench.bench_library(_panel)
+
+
+func _go_tab(i: int) -> void:
+	var n: Node = get_parent()
+	while n != null and not n.has_method("show_tab"):
+		n = n.get_parent()
+	if n != null:
+		n.show_tab(i)
 
 
 # ----------------------------------------------------------------------- plots
@@ -412,7 +499,7 @@ func _garage_panel() -> void:
 	_panel.note("THE CREW SELLS COOKED MEAT FROM THE COUNTER, EVEN WHILE YOU FIGHT. PARK IT ON THE MAP TAB.", UITheme.TEXT)
 	_panel.stat("Selling to", "Neutral market (x0.9)" if fac == "" else String(WorldDB.FACTIONS[fac]["name"]))
 	_panel.stat("Cooked waiting", "%d cuts" % GameState.cooked_count())
-	_panel.stat("Sells one every", "%.1f s" % GameState.sell_interval())
+	_panel.note(GameState.market_text(), UITheme.HOT if GameState.glut_factor() > 1.0001 else UITheme.TEXT_DIM)      # v0.7.7: the glut
 	_panel.sep()
 	_panel.stat("Smoker", "%d / %d cuts" % [GameState.smoker_count(), GameState.smoker_capacity()], UITheme.ACCENT)
 	smoker_status(_panel)

@@ -121,8 +121,9 @@ func _run() -> void:
 		if it["base"] == "foundry_cradle":
 			lt._select({"kind": "item", "uid": it["uid"]})
 	await _shot("03_loadout_set_item")
-	hub.show_tab(1)
+	hub.show_tab(hub.TAB_PRODUCTION)
 	var pt: ProductionTab = hub.production_tab
+	pt.set_map_open(true, false)
 	pt.select({"kind": "plot", "i": 0})
 	await _shot("04_prod_still")
 	pt.select({"kind": "plot", "i": 2})
@@ -132,20 +133,35 @@ func _run() -> void:
 	pt.select({"kind": "garage"})
 	await _shot("07_prod_garage")
 	pt.select({"kind": "workbench"})
+	await _shot("10b_bench_library")
+	pt.set_map_open(false, false)            # v0.7.7: the folded map
+	await _shot("07b_prod_map_hidden")
+	pt.select({"kind": "garage"})
+	await _shot("07c_prod_hidden_garage")
+	pt.set_map_open(true, false)
+	# v0.7.7: the CRAFT and REFINE tabs
+	hub.show_tab(hub.TAB_CRAFT)
+	var ct: CraftTab = hub.craft_tab
+	ct.show_page("PARTS")
 	await _shot("08_bench_craft")
-	pt.workbench.sub = "SETS"
-	pt.select({"kind": "workbench"})
+	ct.show_page("SETS")
 	await _shot("09_bench_sets")
-	pt.workbench.sub = "REFINE"
+	ct.show_page("BENCH")
+	await _shot("09b_bench_bench")
+	hub.show_tab(hub.TAB_REFINE)
+	var rt: RefineTab = hub.refine_tab
 	for it in GameState.stash:
 		if it["base"] == "igniter_stoker_t3":
-			pt.workbench.refine_uid = int(it["uid"])
-	pt.workbench.recal_index = 0
-	pt.select({"kind": "workbench"})
+			rt.pick(int(it["uid"]))
+	rt.wb.recal_index = 0
+	rt.refresh_panel()
 	await _shot("10_bench_refine")
-	pt.workbench.sub = "BENCH"
-	pt.select({"kind": "workbench"})
-	await _shot("10b_bench_library")
+	rt.slot_i = RefineTab.SLOT_IDS.find("igniter")
+	rt._slot.select(rt.slot_i)
+	rt._fill_lanes()
+	rt.refresh_panel()
+	await _shot("10c_refine_filtered")
+	hub.show_tab(hub.TAB_PRODUCTION)
 	pt.select({"kind": "kitchen"})
 	await _shot("11_kitchen_brew")
 	pt.kitchen.sub = "SAUCES"
@@ -158,10 +174,23 @@ func _run() -> void:
 	await _shot("14_pantry")
 	pt.select({"kind": "dev", "id": "vat_chem"})
 	await _shot("15_vat")
-	hub.show_tab(2)
+	hub.show_tab(hub.TAB_MAP)
 	var mt: MapTab = hub.map_tab
 	mt._select("rust_flats")
 	await _shot("16_map_rust")
+	# v0.7.7: START THREAT and the Magic 8-Ball, further down the panel
+	GameState.best_threat_at["rust_flats"] = 16
+	GameState.hire_eightball()
+	GameState.set_eightball(true)
+	GameState.set_start_dial("rust_flats", 6)
+	mt._select("rust_flats")
+	await _wait(3)
+	var sr: Control = mt.find_child("StartRow", true, false)
+	if sr:
+		mt._scroll.ensure_control_visible(sr)
+	await _shot("16b_map_start_eightball")
+	GameState.set_eightball(false)
+	GameState.set_start_dial("rust_flats", 0)
 	mt._select("sewer_delta")
 	await _shot("17_map_sewer")
 	mt._select("outskirts")
@@ -173,7 +202,7 @@ func _run() -> void:
 	hub.cat_panel._high_five()
 	await _wait(2)
 	await _shot("19_cat_highfive")
-	hub.show_tab(0)
+	hub.show_tab(hub.TAB_LOADOUT)
 	hub.open_status()
 	await _wait(4)
 	await _shot("20_flamethrower_status")
@@ -182,6 +211,13 @@ func _run() -> void:
 	await _shot("21_game_menu")
 	hub.game_menu._open_settings()
 	await _shot("22_settings")
+	hub.game_menu.settings.close()
+	Tuning.set_value("density", 0.8)                 # v0.7.7: the BALANCE menu, one number changed and one locked
+	Tuning.set_locked("tough", true)
+	hub.game_menu._open_balance()
+	await _shot("22b_balance")
+	Tuning.set_locked("tough", false)
+	Tuning.reset_all()
 	hub.game_menu.close()
 	hub.queue_free()
 	await _wait(2)

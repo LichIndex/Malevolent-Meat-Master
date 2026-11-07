@@ -48,7 +48,7 @@ func _run() -> void:
 	await _frames(3)
 	# deterministic tour first
 	var pt: ProductionTab = hub.production_tab
-	hub.show_tab(1)
+	hub.show_tab(hub.TAB_PRODUCTION)
 	var sels := [{"kind": "garage"}, {"kind": "freezer"}, {"kind": "pantry"}, {"kind": "shoggoth"}]
 	for i in WorldDB.PLOT_COUNT:
 		sels.append({"kind": "plot", "i": i})
@@ -65,12 +65,12 @@ func _run() -> void:
 		pt.kitchen.sub = s
 		pt.select({"kind": "kitchen"})
 		await _frames(1)
-	hub.show_tab(2)
+	hub.show_tab(hub.TAB_MAP)
 	for d in WorldDB.DEST_ORDER:
 		hub.map_tab._select(d)
 		await _frames(1)
 	# v0.7.0: the crew tab, with two cats hired so it has buttons to press
-	hub.show_tab(3)
+	hub.show_tab(hub.TAB_CREW)
 	await _frames(1)
 	GameState.hire_cat()
 	GameState.hire_cat()
@@ -91,7 +91,7 @@ func _run() -> void:
 	var tab_switches := 0
 	while done < clicks:
 		if rng.randf() < 0.08:
-			hub.show_tab(rng.randi_range(0, 3))
+			hub.show_tab(rng.randi_range(0, 5))
 			tab_switches += 1
 			await _frames(2)
 			continue

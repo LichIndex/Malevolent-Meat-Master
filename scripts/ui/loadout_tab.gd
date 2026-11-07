@@ -498,7 +498,10 @@ func _item_details(it: Dictionary) -> void:
 	elif locked and not equipped:
 		_details.note("IN A SAVED LOADOUT, SO IT CAN'T BE SCRAPPED. EDIT OR DELETE THAT LOADOUT FIRST.", UITheme.ACCENT)
 	else:
-		_details.note("EQUIPPED. REFINE IT AT THE WORKBENCH (PRODUCTION TAB).")
+		_details.note("EQUIPPED, SO IT CAN'T BE SCRAPPED.")
+	# v0.7.7: refining has its own tab
+	var rb := _details.action("REFINE THIS PART", {}, _refine.bind(int(it["uid"])), true, "icon_bench")
+	rb.name = "RefineThis"
 
 
 func _set_pieces_equipped(sid: String) -> int:
@@ -815,6 +818,14 @@ func _scrap_junk() -> void:
 	Sfx.play("buy", -6.0)
 	var n := int(sum["n"])
 	GameState.notify.emit("Scrapped %d junk part%s for %s" % [n, "" if n == 1 else "s", GameState.gains_text(sum).to_lower() if n > 0 else "nothing"], UITheme.ARMOR)
+
+
+func _refine(uid: int) -> void:
+	var n: Node = get_parent()
+	while n != null and not n.has_method("refine"):
+		n = n.get_parent()
+	if n != null:
+		n.refine(uid)
 
 
 func _toggle_lock(uid: int) -> void:

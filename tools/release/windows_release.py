@@ -54,6 +54,7 @@ CONTROLS
   Aim: mouse        Burn: hold left mouse (or Space)       Swap tanks: Q, mouse wheel, 1-4
   Call the truck (extract): E      Pause / menu: Esc      Flamethrower sheet: Tab
   Shoggoth Remote Control (it plays for you, eats 1 cut of meat in 5): R
+  Magic 8-Ball (Shoggoth runs back to back, once hired on the Map tab): B
   Fullscreen: F11 or Alt+Enter     Window size and FIRE EFFECTS: Settings
 
 IF IT RUNS SLOWLY

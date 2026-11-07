@@ -27,6 +27,7 @@ Back at the Smokehouse you turn the meat into money. In the Kitchen, brew a sauc
 | Swap tanks | Q, mouse wheel, 1–4 |
 | Call the truck (extract) | E |
 | Let the Shoggoth drive (it eats 1 cut of meat in 5) / take the controls back | R |
+| The Magic 8-Ball on / off (back-to-back Shoggoth runs; hire it on the Map tab) | B |
 | Pause / menu | Esc |
 | Flamethrower sheet | Tab |
 | Fullscreen | F11 or Alt+Enter |

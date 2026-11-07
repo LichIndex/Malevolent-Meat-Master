@@ -57,10 +57,10 @@ func _ready() -> void:
 	await _click_check("fullscreen")
 	await _scene("res://scenes/hub.tscn", "hub_fullscreen")
 	var hub := get_tree().current_scene
-	hub.show_tab(2)
+	hub.show_tab(hub.TAB_MAP)
 	await _frames(10)
 	await _shot("hub_map_fullscreen")
-	hub.show_tab(0)
+	hub.show_tab(hub.TAB_LOADOUT)
 	# a run with live fire
 	GameState.prepare_run()
 	await _scene("res://scenes/run.tscn", "")

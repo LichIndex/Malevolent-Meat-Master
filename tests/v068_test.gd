@@ -49,9 +49,9 @@ func _frames(n := 2) -> void:
 func _identity() -> void:
 	# (v0.6.9 runs these checks too: whichever build this is keeps its own folder and file)
 	var dir := String(ProjectSettings.get_setting("application/config/custom_user_dir_name"))
-	check(dir in ["MalevolentMeatMaster_v068", "MalevolentMeatMaster_v069", "MalevolentMeatMaster_v0610", "MalevolentMeatMaster_v070", "MalevolentMeatMaster_v071", "MalevolentMeatMaster_v072", "MalevolentMeatMaster_v073", "MalevolentMeatMaster_v074", "MalevolentMeatMaster_v075", "MalevolentMeatMaster_v076"] and GameState.SAVE_PATH == "user://meatmaster_%s_save.json" % dir.trim_prefix("MalevolentMeatMaster_"),
+	check(dir in ["MalevolentMeatMaster_v068", "MalevolentMeatMaster_v069", "MalevolentMeatMaster_v0610", "MalevolentMeatMaster_v070", "MalevolentMeatMaster_v071", "MalevolentMeatMaster_v072", "MalevolentMeatMaster_v073", "MalevolentMeatMaster_v074", "MalevolentMeatMaster_v075", "MalevolentMeatMaster_v076", "MalevolentMeatMaster_v077"] and GameState.SAVE_PATH == "user://meatmaster_%s_save.json" % dir.trim_prefix("MalevolentMeatMaster_"),
 		"this build keeps its own save folder and file (%s)" % dir)
-	check(str(GameState.OLD_SAVES[0][0]) in ["v0.6.7", "v0.6.8", "v0.6.9", "v0.6.10", "v0.7.0", "v0.7.1", "v0.7.2", "v0.7.3", "v0.7.4", "v0.7.5"] and str(GameState.OLD_SAVES[0][1]) != dir, "the newest older build's save is the first one offered for import (%s)" % str(GameState.OLD_SAVES[0][0]))
+	check(str(GameState.OLD_SAVES[0][0]) in ["v0.6.7", "v0.6.8", "v0.6.9", "v0.6.10", "v0.7.0", "v0.7.1", "v0.7.2", "v0.7.3", "v0.7.4", "v0.7.5", "v0.7.6"] and str(GameState.OLD_SAVES[0][1]) != dir, "the newest older build's save is the first one offered for import (%s)" % str(GameState.OLD_SAVES[0][0]))
 
 
 func _colors() -> void:
@@ -173,7 +173,7 @@ func _fit() -> void:
 	var hub = load("res://scenes/hub.tscn").instantiate()
 	add_child(hub)
 	await _frames(3)
-	hub.show_tab(0)
+	hub.show_tab(hub.TAB_LOADOUT)
 	await _frames(3)
 	var tab: LoadoutTab = hub.loadout_tab
 	var rows := 0
@@ -198,7 +198,7 @@ func _lists() -> void:
 	var hub = load("res://scenes/hub.tscn").instantiate()
 	add_child(hub)
 	await _frames(3)
-	hub.show_tab(0)
+	hub.show_tab(hub.TAB_LOADOUT)
 	await _frames(2)
 	var tab: LoadoutTab = hub.loadout_tab
 	var n_items := 0
@@ -210,10 +210,9 @@ func _lists() -> void:
 		if c is ItemRow:
 			n_slots += 1
 	check(n_items == G.stash.size() and n_slots == ItemDB.SLOTS.size(), "the stash and the slot list are built from part rows (%d, %d)" % [n_items, n_slots])
-	hub.show_tab(1)
-	var pt: ProductionTab = hub.production_tab
-	pt.workbench.sub = "REFINE"
-	pt.select({"kind": "workbench"})
+	hub.show_tab(hub.TAB_REFINE)               # v0.7.7: refining has its own tab
+	var pt: RefineTab = hub.refine_tab
+	pt.clear_filters()
 	await _frames(2)
 	var refine_rows := 0
 	var stack := [pt]

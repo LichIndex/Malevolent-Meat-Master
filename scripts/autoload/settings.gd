@@ -38,6 +38,8 @@ var vsync := true
 ## refresh rate is a limit too.
 var max_fps := 0
 const FPS_LIMITS := [0, 30, 60, 120, 144, 165, 240]
+## v0.7.7: the Production tab shows the yard picture (true) or a compact list of the buildings.
+var production_map := true
 
 var _fps_layer: CanvasLayer
 var _fps_label: Label
@@ -69,6 +71,7 @@ func read_config(cf: ConfigFile) -> void:
 	max_fps = int(cf.get_value("video", "max_fps", max_fps))
 	if not FPS_LIMITS.has(max_fps):
 		max_fps = 0
+	production_map = bool(cf.get_value("ui", "production_map", production_map))
 
 
 func set_value(key: String, value) -> void:
@@ -251,6 +254,7 @@ func save() -> void:
 	cf.set_value("game", "debug_log", debug_log)
 	cf.set_value("video", "vsync", vsync)
 	cf.set_value("video", "max_fps", max_fps)
+	cf.set_value("ui", "production_map", production_map)
 	cf.save(PATH)
 
 

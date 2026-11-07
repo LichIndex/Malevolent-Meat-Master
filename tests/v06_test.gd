@@ -174,7 +174,7 @@ func _p06() -> String:
 ## v0.6.1: the v0.6 save is the first one offered for import.
 func _import_v06() -> void:
 	var G := GameState
-	var hidden_newer := SaveHider.hide(["v0.6.1", "v0.6.2", "v0.6.3", "v0.6.4", "v0.6.5", "v0.6.6", "v0.6.7", "v0.6.8", "v0.6.9", "v0.6.10", "v0.7.0", "v0.7.1", "v0.7.2", "v0.7.3", "v0.7.4", "v0.7.5"])     # v0.6.2 offers a v0.6.1 save first
+	var hidden_newer := SaveHider.hide(["v0.6.1", "v0.6.2", "v0.6.3", "v0.6.4", "v0.6.5", "v0.6.6", "v0.6.7", "v0.6.8", "v0.6.9", "v0.6.10", "v0.7.0", "v0.7.1", "v0.7.2", "v0.7.3", "v0.7.4", "v0.7.5", "v0.7.6"])     # v0.6.2 offers a v0.6.1 save first
 	var p06 := _p06()
 	var backup := ""
 	if FileAccess.file_exists(p06):
@@ -200,7 +200,7 @@ func _import_v06() -> void:
 func _import_v05() -> void:
 	var G := GameState
 	# v0.6.1: a real v0.6 save would be offered first; set it aside for this check
-	var hidden_newer := SaveHider.hide(["v0.6.1", "v0.6.2", "v0.6.3", "v0.6.4", "v0.6.5", "v0.6.6", "v0.6.7", "v0.6.8", "v0.6.9", "v0.6.10", "v0.7.0", "v0.7.1", "v0.7.2", "v0.7.3", "v0.7.4", "v0.7.5"])
+	var hidden_newer := SaveHider.hide(["v0.6.1", "v0.6.2", "v0.6.3", "v0.6.4", "v0.6.5", "v0.6.6", "v0.6.7", "v0.6.8", "v0.6.9", "v0.6.10", "v0.7.0", "v0.7.1", "v0.7.2", "v0.7.3", "v0.7.4", "v0.7.5", "v0.7.6"])
 	var p06 := _p06()
 	var hidden06 := p06 + ".v061test"
 	if FileAccess.file_exists(p06):

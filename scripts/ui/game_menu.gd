@@ -29,6 +29,8 @@ var _status_only := false
 var guide: GuidePanel                # v0.7.4
 var guide_button: Button
 var guide_page := ""                 # the page GUIDE opens on ("" = the run page in a run, else the last one)
+var balance: BalancePanel            # v0.7.7: the BALANCE menu
+var balance_button: Button
 
 
 func _ready() -> void:
@@ -55,6 +57,16 @@ func _ready() -> void:
 	guide = GuidePanel.new()
 	add_child(guide)
 	guide.closed.connect(_back_to_menu)
+	balance_button = UITheme.button("BALANCE")
+	balance_button.name = "BalanceButton"
+	balance_button.custom_minimum_size = Vector2(0, 46)
+	balance_button.tooltip_text = "Tune enemy density, toughness and speed, waves, reputation, the market and crafting costs. Every change goes in the debug log."
+	settings_button.get_parent().add_child(balance_button)
+	settings_button.get_parent().move_child(balance_button, settings_button.get_index() + 1)
+	balance_button.pressed.connect(_open_balance)
+	balance = BalancePanel.new()
+	add_child(balance)
+	balance.closed.connect(_back_to_menu)
 	UITheme.wire_buttons(self)
 
 
@@ -74,6 +86,7 @@ func open(context: String, subtitle := "") -> void:
 	settings.visible = false
 	status.visible = false
 	guide.visible = false
+	balance.visible = false
 	visible = true
 	resume_button.grab_focus()
 
@@ -85,6 +98,7 @@ func close() -> void:
 	settings.visible = false
 	status.visible = false
 	guide.visible = false
+	balance.visible = false
 	resumed.emit()
 
 
@@ -125,10 +139,15 @@ func _open_settings() -> void:
 	settings.open()
 
 
+func _open_balance() -> void:
+	menu_panel.visible = false
+	balance.open()
+
+
 func _back_to_menu() -> void:
 	if not visible:
 		return
-	if not menu_panel.visible and not settings.visible and not status.visible and not guide.visible:
+	if not menu_panel.visible and not settings.visible and not status.visible and not guide.visible and not balance.visible:
 		if _status_only:
 			close()
 			return

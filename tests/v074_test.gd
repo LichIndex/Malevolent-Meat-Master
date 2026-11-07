@@ -73,9 +73,9 @@ func _press(k: Key) -> void:
 func _identity() -> void:
 	# (v0.7.5 runs these checks too: whichever build this is keeps its own folder and file)
 	var dir := String(ProjectSettings.get_setting("application/config/custom_user_dir_name"))
-	check(dir in ["MalevolentMeatMaster_v074", "MalevolentMeatMaster_v075", "MalevolentMeatMaster_v076"] and GameState.SAVE_PATH == "user://meatmaster_%s_save.json" % dir.trim_prefix("MalevolentMeatMaster_"),
+	check(dir in ["MalevolentMeatMaster_v074", "MalevolentMeatMaster_v075", "MalevolentMeatMaster_v076", "MalevolentMeatMaster_v077"] and GameState.SAVE_PATH == "user://meatmaster_%s_save.json" % dir.trim_prefix("MalevolentMeatMaster_"),
 		"this build keeps its own save folder and file (%s)" % dir)
-	check(str(GameState.OLD_SAVES[0][0]) in ["v0.7.3", "v0.7.4", "v0.7.5"] and str(GameState.OLD_SAVES[0][1]) != dir, "the newest older build's save is the first one offered for import (%s)" % str(GameState.OLD_SAVES[0][0]))
+	check(str(GameState.OLD_SAVES[0][0]) in ["v0.7.3", "v0.7.4", "v0.7.5", "v0.7.6"] and str(GameState.OLD_SAVES[0][1]) != dir, "the newest older build's save is the first one offered for import (%s)" % str(GameState.OLD_SAVES[0][0]))
 
 
 # ----------------------------------------------------------------------- the pages
@@ -248,7 +248,7 @@ func _hub() -> void:
 	check(gp.current == "mutants", "Page Down goes to the next page")
 	await _press(KEY_ESCAPE)
 	check(not gp.visible and not gm.visible, "Esc closes it (and the menu it came through)")
-	hub.show_tab(2)
+	hub.show_tab(hub.TAB_MAP)
 	await _frames(2)
 	await _press(KEY_F1)
 	check(gp.visible and gp.current == "places", "F1 opens it on the Map tab's page (destinations and factions)")

@@ -65,6 +65,15 @@ static var SPAWN_INTERVAL_MIN := 0.22
 static var PACK_CHANCE_PER_THREAT := 0.05
 static var PACK_CHANCE_MAX := 0.55
 const MAX_ENEMIES := 240
+## v0.7.7: fewer, tougher mutants. wave_share(threat) is the share of the old spawn rate: from
+## WAVE_SHARE_START at threat 0 down to WAVE_SHARE_END at threat WAVE_SHARE_RAMP and beyond (about a
+## third fewer over a run, more of the cut late). Elites keep their old count (their chance rises to
+## match), every mutant's pools grow by wave_tough(threat) = (1 / share) ^ WAVE_TOUGH_EXP, and each
+## ordinary mutant's drops (and reputation) count 1 / share, so a run's loot holds.
+static var WAVE_SHARE_START := 0.8
+static var WAVE_SHARE_END := 0.6
+static var WAVE_SHARE_RAMP := 12.0
+static var WAVE_TOUGH_EXP := 0.3
 const ROSTER_LEAN_THREAT_SHIFT := 2     # a destination's favoured mutants show up 2 levels early
 
 # ======================================================================= meat
@@ -102,6 +111,12 @@ const SELL_INTERVAL := 10.0             # seconds per cut at counter level 0
 const COUNTER_SPEED_PER_LEVEL := 0.5
 const REP_LEVELS := [20.0, 60.0, 150.0, 400.0]
 const REP_PER_GOOD_CUT := 2.0           # x (fit - 1.0), only when fit > 1
+## v0.7.7: reputation from fighting. Extracting from a faction's destination earns it REP_PER_KILL
+## for every mutant killed there (an ordinary mutant counts its loot weight, 1 / wave_share; an elite
+## REP_ELITE_KILLS); a crew trip there earns CREW_REP_SHARE of the same.
+static var REP_PER_KILL := 0.03
+static var REP_ELITE_KILLS := 3.0
+static var CREW_REP_SHARE := 0.5
 
 # ======================================================================= materials / storage
 static var MAT_DROP_CHANCE := 0.30
@@ -171,6 +186,10 @@ static var REMOTE_AUTO_MARGIN := 2.0    # AUTO calls the truck this many threat 
 ## v0.7.5: the chef cat (Production > Kitchen > CHEF) brews and sauces for this share of
 ## every meat sale (no fee up front).
 static var CHEF_CUT := 0.06
+## v0.7.7: the Magic 8-Ball's countdown in the Smokehouse before it starts a run, and how long it
+## leaves the result screen up.
+static var EIGHTBALL_DELAY := 8.0
+static var EIGHTBALL_RESULT_WAIT := 6.0
 
 # ======================================================================= v0.7.0: the cat crew
 ## Up to CREW_MAX cats hired off the counter fight on their own, with the parts you give them,
@@ -255,6 +274,45 @@ static var UPGRADE_COST_MULT := 1.0
 static var QUALITY_UPGRADE_MULT := 1.0
 ## v0.6: the last step, Mutated to Malevolent, on its own (the farm's price).
 static var MAL_UPGRADE_MULT := 0.4
+
+
+# ======================================================================= v0.7.7: the BALANCE menu
+## The knobs the in-game BALANCE menu sets (the Tuning autoload; saved in user://balance.cfg and
+## written to the debug log). 1.0 = as shipped. WAVE_SHARE_END, WAVE_TOUGH_EXP, GLUT_MINUTES and
+## START_THREAT_GAP are on the menu too.
+static var TUNE_DENSITY := 1.0          # how many mutants spawn
+static var TUNE_TOUGH := 1.0            # every mutant pool
+static var TUNE_ELITES := 1.0           # elite chance
+static var TUNE_SPEED := 1.0            # mutant walking speed
+static var TUNE_REP := 1.0              # every reputation gain
+static var TUNE_SELL := 1.0             # the counter's speed
+static var TUNE_PRICE := 1.0            # what a cut sells for
+## Crafting and blueprint prices, per currency (cash = Energy Sprinkles).
+static var CRAFT_COST_TUNE := {"cash": 1.0, "scrap": 1.0, "bits": 1.0, "chem": 1.0, "shards": 1.0, "mutagen": 1.0}
+## v0.7.7: the market glut. Past GLUT_MINUTES of selling waiting on the counter, the crew sells
+## fast enough to clear it in that time, at x (1 / speed-up) ^ GLUT_PRICE_EXP a cut.
+static var GLUT_MINUTES := 10.0
+static var GLUT_PRICE_EXP := 0.7
+## v0.7.7: a destination's START THREAT dial reaches your best threat there minus this.
+static var START_THREAT_GAP := 7
+
+
+static func tune_craft_cost(c: Dictionary) -> Dictionary:
+	var out := {}
+	for k in c:
+		var v = c[k]
+		var m := float(CRAFT_COST_TUNE.get(k, 1.0))
+		out[k] = int(round(float(v) * m)) if (v is int or v is float) else v
+	return out
+
+
+static func wave_share(threat: float) -> float:
+	return lerpf(WAVE_SHARE_START, WAVE_SHARE_END, clampf(threat / maxf(0.001, WAVE_SHARE_RAMP), 0.0, 1.0))
+
+
+## Pool multiplier for every mutant at a threat (v0.7.7, see WAVE_SHARE_*).
+static func wave_tough(threat: float) -> float:
+	return pow(1.0 / maxf(0.01, wave_share(threat)), WAVE_TOUGH_EXP)
 
 
 static func curve_mult(threat: float) -> float:

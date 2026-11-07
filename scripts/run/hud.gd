@@ -42,6 +42,8 @@ var _remote_label: Label             # v0.7.3: "ATE 3 CUTS · TRUCK AT THREAT 8 
 var _remote_btn: Button              # v0.7.3: hands the controls back and forth
 var _result_scroll: ScrollContainer  # v0.7.5: the result lines never push the leave button off screen
 var _result_t := 0.0                 # v0.7.5: seconds the result screen has been up (keys wait a moment)
+var _back: Button                    # v0.7.7: shows the 8-Ball's countdown
+var _eb_left := false                # v0.7.7: the 8-Ball already left this result screen
 const RESULT_MAX_H := 330.0
 const RESULT_KEY_DELAY := 0.6
 var _banner_tween: Tween
@@ -330,6 +332,7 @@ func _build_result() -> void:
 	lf.pressed.connect(DebugLog.open_folder)
 	lr.add_child(lf)
 	var back := UITheme.button("BACK TO THE SMOKEHOUSE  [ENTER]")
+	_back = back
 	back.name = "BackButton"
 	back.tooltip_text = "Enter, Space or E"
 	back.custom_minimum_size = Vector2(0, 54)
@@ -341,6 +344,13 @@ func _build_result() -> void:
 func _process(delta: float) -> void:
 	if _result_panel and _result_panel.visible:
 		_result_t += delta
+		# v0.7.7: the Magic 8-Ball goes back by itself and starts the next run
+		if GameState.eightball_on() and not _menu.visible and not _eb_left:
+			var left := Balance.EIGHTBALL_RESULT_WAIT - _result_t
+			_back.text = "BACK TO THE SMOKEHOUSE  [ENTER]  ·  8-BALL %d" % int(ceil(maxf(0.0, left)))
+			if left <= 0.0:
+				_eb_left = true
+				run.return_to_hub()
 	if run == null or run.player == null:
 		return
 	var p: Player = run.player
@@ -429,7 +439,7 @@ func _update_remote() -> void:
 		return
 	_remote_btn.text = "SHOGGOTH [R]: DRIVING" if rc.on else "SHOGGOTH [R]: OFF"
 	_remote_btn.modulate = Color(0.75, 1.25, 0.7) if rc.on else Color.WHITE
-	_remote_label.visible = live and (rc.on or rc.eaten > 0)
+	_remote_label.visible = live and (rc.on or rc.eaten > 0 or GameState.eightball_on())
 	if not _remote_label.visible:
 		return
 	var truck := ""
@@ -440,6 +450,8 @@ func _update_remote() -> void:
 	var parts := ["ATE %d CUT%s" % [rc.eaten, "" if rc.eaten == 1 else "S"]]
 	if truck != "":
 		parts.append(truck)
+	if GameState.eightball_on():
+		parts.append("8-BALL [B]: ANOTHER RUN AFTER THIS")
 	_remote_label.text = "  ·  ".join(PackedStringArray(parts))
 	_remote_label.modulate.a = (0.75 + 0.25 * sin(Time.get_ticks_msec() / 260.0)) if rc.on else 0.8
 
@@ -456,6 +468,12 @@ func _unhandled_input(event: InputEvent) -> void:
 			and (event.is_action_pressed("ui_accept") or event.is_action_pressed("extract")):
 		get_viewport().set_input_as_handled()
 		run.return_to_hub()
+		return
+	if not _menu.visible and event.is_action_pressed("eightball") and not GameState.eightball.is_empty():
+		# v0.7.7: B switches the 8-Ball on or off for the runs after this one
+		GameState.set_eightball(not GameState.eightball_on())
+		banner("8-BALL ON: ANOTHER RUN AFTER THIS" if GameState.eightball_on() else "8-BALL OFF", UITheme.ACCENT, 1.2)
+		get_viewport().set_input_as_handled()
 		return
 	if _menu.visible or _result_panel.visible:
 		return
@@ -534,6 +552,8 @@ func show_result(r: Dictionary) -> void:
 	_menu.visible = false
 	_result_panel.visible = true
 	_result_t = 0.0
+	_eb_left = false
+	_back.text = "BACK TO THE SMOKEHOUSE  [ENTER]"
 	_log_copy.get_parent().visible = DebugLog.enabled
 	_log_copy.text = "COPY RUN LOG"
 	var extracted: bool = r["extracted"]
@@ -580,6 +600,17 @@ func show_result(r: Dictionary) -> void:
 			+ ("" if extracted else "  [color=%s](LOST)[/color]" % bad))
 	if extracted and int(filt.get("n", 0)) > 0:
 		lines.append(dim % "LOOT FILTER" + "[color=#a8977c]scrapped %d for %s[/color]" % [int(filt["n"]), GameState.gains_text(filt).to_lower()])
+	# v0.7.7: the turf's reputation, and a START THREAT run
+	if float(r.get("rep_gain", 0.0)) > 0.0 and WorldDB.FACTIONS.has(String(r.get("rep_fac", ""))):
+		var rf := String(r["rep_fac"])
+		var pr := Market.rep_progress(rf)
+		var lvl := Market.rep_level(rf)
+		lines.append(dim % "REPUTATION" + "[color=%s]+%d %s[/color]  [color=#a8977c](level %d%s)[/color]" % [good, int(round(float(r["rep_gain"]))),
+			WorldDB.FACTIONS[rf]["name"], lvl, ("" if lvl >= Balance.REP_LEVELS.size() else ", %d / %d to the next" % [int(pr.x), int(pr.y)])])
+	if int(r.get("start_threat", 0)) > 0:
+		lines.append(dim % "STARTED AT" + "threat %d" % int(r["start_threat"]))
+	if bool(r.get("eightball_stopped", false)):
+		lines.append(dim % "8-BALL" + "[color=%s]stopped: the pig died[/color]" % bad)
 	var rshare := float(r.get("remote_share", 0.0))
 	if rshare > 0.0:
 		# v0.7.3: what the Shoggoth drove and its fee

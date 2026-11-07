@@ -81,9 +81,9 @@ func _tankmod(tier: int) -> Dictionary:
 func _identity() -> void:
 	# (v0.7.1 runs these checks too: whichever build this is keeps its own folder and file)
 	var dir := String(ProjectSettings.get_setting("application/config/custom_user_dir_name"))
-	check(dir in ["MalevolentMeatMaster_v070", "MalevolentMeatMaster_v071", "MalevolentMeatMaster_v072", "MalevolentMeatMaster_v073", "MalevolentMeatMaster_v074", "MalevolentMeatMaster_v075", "MalevolentMeatMaster_v076"] and GameState.SAVE_PATH == "user://meatmaster_%s_save.json" % dir.trim_prefix("MalevolentMeatMaster_"),
+	check(dir in ["MalevolentMeatMaster_v070", "MalevolentMeatMaster_v071", "MalevolentMeatMaster_v072", "MalevolentMeatMaster_v073", "MalevolentMeatMaster_v074", "MalevolentMeatMaster_v075", "MalevolentMeatMaster_v076", "MalevolentMeatMaster_v077"] and GameState.SAVE_PATH == "user://meatmaster_%s_save.json" % dir.trim_prefix("MalevolentMeatMaster_"),
 		"this build keeps its own save folder and file (%s)" % dir)
-	check(str(GameState.OLD_SAVES[0][0]) in ["v0.6.10", "v0.7.0", "v0.7.1", "v0.7.2", "v0.7.3", "v0.7.4", "v0.7.5"] and str(GameState.OLD_SAVES[0][1]) != dir, "the newest older build's save is the first one offered for import (%s)" % str(GameState.OLD_SAVES[0][0]))
+	check(str(GameState.OLD_SAVES[0][0]) in ["v0.6.10", "v0.7.0", "v0.7.1", "v0.7.2", "v0.7.3", "v0.7.4", "v0.7.5", "v0.7.6"] and str(GameState.OLD_SAVES[0][1]) != dir, "the newest older build's save is the first one offered for import (%s)" % str(GameState.OLD_SAVES[0][0]))
 
 
 # ----------------------------------------------------------------------- hiring
@@ -435,7 +435,7 @@ func _ui() -> void:
 	var hub = load("res://scenes/hub.tscn").instantiate()
 	add_child(hub)
 	await _frames(3)
-	hub.show_tab(3)
+	hub.show_tab(hub.TAB_CREW)
 	await _frames(2)
 	var tab: CrewTab = hub.crew_tab
 	check(tab._cards.get_child_count() == Balance.CREW_MAX and _text(tab._side).contains("THE CAT CREW"), "an empty crew: open spots and how hiring works")
@@ -478,7 +478,7 @@ func _ui() -> void:
 		"SEND: the card counts down and RECALL appears")
 	check((tab._kit.get_node("kit_nozzle") as ItemRow).disabled, "the kit is locked while it's out")
 	# the loadout tab marks the part
-	hub.show_tab(0)
+	hub.show_tab(hub.TAB_LOADOUT)
 	await _frames(2)
 	var marked := false
 	for c in hub.loadout_tab._stash.get_children():
@@ -488,12 +488,12 @@ func _ui() -> void:
 	G.time_offset += 16 * 60.0
 	G.advance_time()
 	await _frames(3)
-	check(hub._tabs.get_tab_title(3).begins_with("CREW (1)"), "a new report shows on the CREW tab's title (%s)" % hub._tabs.get_tab_title(3))
-	hub.show_tab(3)
+	check(hub._tabs.get_tab_title(hub.TAB_CREW).begins_with("CREW (1)"), "a new report shows on the CREW tab's title (%s)" % hub._tabs.get_tab_title(hub.TAB_CREW))
+	hub.show_tab(hub.TAB_CREW)
 	await _frames(3)
 	check(_text(tab._report).contains("LAST TRIP") and G.crew_unseen() == 0, "the tab shows the report and marks it read")
 	await _frames(2)
-	check(hub._tabs.get_tab_title(3) == "CREW", "(the title goes back to CREW)")
+	check(hub._tabs.get_tab_title(hub.TAB_CREW) == "CREW", "(the title goes back to CREW)")
 	var dis: Button = tab._side.get_node("dismiss")
 	dis.pressed.emit()
 	await _frames(2)

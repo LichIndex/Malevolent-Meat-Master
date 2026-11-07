@@ -309,9 +309,10 @@ func _meat(kit: PanelKit) -> void:
 			over += int(l["qty"])
 	var pfac := Market.faction_of_dest(GameState.parked)
 	kit.note("COOKED: %d CUTS (%d OVERCOOKED)" % [GameState.cooked_count(), over], UITheme.ACCENT)
-	kit.note("THE TRUCK SELLS ONE EVERY %.0f S TO %s." % [GameState.sell_interval(), "THE NEUTRAL MARKET" if pfac == "" else String(WorldDB.FACTIONS[pfac]["name"]).to_upper()])
+	kit.note("THE TRUCK SELLS TO %s: %s." % ["THE NEUTRAL MARKET" if pfac == "" else String(WorldDB.FACTIONS[pfac]["name"]).to_upper(), GameState.market_text()],
+		UITheme.HOT if GameState.glut_factor() > 1.0001 else UITheme.TEXT_DIM)
 	if not GameState.cooked_meat.is_empty():
-		kit.stat("Next cut sells for", UITheme.money(Market.unit_price(GameState.cooked_meat[0], pfac, now)), UITheme.CASH)
+		kit.stat("Next cut sells for", UITheme.money(Market.unit_price(GameState.cooked_meat[0], pfac, now) * GameState.glut_price(GameState.glut_factor())), UITheme.CASH)
 
 
 func _shoggoth() -> void:

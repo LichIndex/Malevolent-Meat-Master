@@ -280,6 +280,7 @@ func _header() -> void:
 			DisplayServer.screen_get_scale(sc), str(get_tree().root.size), _win_mode()])
 		_last_size = get_tree().root.size
 	detail("settings: " + _settings_text())
+	detail("balance: " + Tuning.text())                        # v0.7.7: the BALANCE menu
 	detail("save: %s" % ProjectSettings.globalize_path("user://"))
 
 

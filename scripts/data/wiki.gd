@@ -338,7 +338,7 @@ static func _start() -> String:
 	L.append("### A first hour")
 	L.append("- Fight at the **Smokehouse Outskirts**, call the truck while you're still comfortable, and bring the meat home. A short run that gets out beats a long one that doesn't.")
 	L.append("- Brew **Basic Rub** or **Backyard Glaze** with whatever ingredients you have, sauce the meat, and let the smoker and counter turn it into ◆.")
-	L.append("- Spend ◆ at the **Workbench** (Production) on better parts, and on **armor** in the Loadout tab. Scrap the salvage you won't wear: it teaches you new lanes.")
+	L.append("- Spend ◆ in the **Craft** tab on better parts, and on **armor** in the Loadout tab. Scrap the salvage you won't wear: it teaches you new lanes.")
 	L.append("- Reach threat %d anywhere to open the **Rust Flats**; threat %d opens tier 2 parts." % [int(WorldDB.DESTINATIONS["rust_flats"]["unlock"]["threat"]), int(Balance.TIER_UNLOCK[2])])
 	L.append("- Watch the heat bar. Let it hit 100% and the gun burns you.")
 	return "\n".join(L)
@@ -349,9 +349,12 @@ static func _runs() -> String:
 	L.append("### Threat")
 	L.append("- The threat rises one level every **%d s**. Each destination grows mutants' health, armor and shields by its own rate a level (see Destinations), and on top of that every pool toughens %s a level up to threat %d and %s a level after it." % [
 		int(Balance.THREAT_INTERVAL), _x(float(Balance.CURVE[0][1])), int(Balance.CURVE[0][0]), _x(float(Balance.CURVE[1][1]))])
-	L.append("- They also come faster (one every %s s at first, %s a level, down to one every %s s), in packs (%s more likely a level, up to %s) and move %s faster a level (up to %s)." % [
+	L.append("- They also come faster (a wave every %s s at first, %s a level, down to one every %s s), in packs (%s more likely a level, up to %s) and move %s faster a level (up to %s)." % [
 		_n(Balance.SPAWN_INTERVAL_START), _x(Balance.SPAWN_INTERVAL_DECAY), _n(Balance.SPAWN_INTERVAL_MIN), _p(Balance.PACK_CHANCE_PER_THREAT, false),
 		_p(Balance.PACK_CHANCE_MAX, false), _p(Balance.SPEED_GROWTH_PER_THREAT, false), _x(Balance.SPEED_GROWTH_CAP)])
+	L.append("- **Fewer, tougher mutants:** waves come at %s of that pace at threat 0, falling to %s from threat %d on. Each mutant is tougher for the ones that don't come (×%s at threat 0, ×%s from threat %d), and as many elites still turn up, so they're a bigger share of a wave deeper in. An ordinary mutant's drops count for the ones it stands in for, so a run brings home about as much as before." % [
+		_p(Balance.WAVE_SHARE_START, false), _p(Balance.WAVE_SHARE_END, false), int(Balance.WAVE_SHARE_RAMP),
+		_n(snappedf(Balance.wave_tough(0.0), 0.01)), _n(snappedf(Balance.wave_tough(Balance.WAVE_SHARE_RAMP), 0.01)), int(Balance.WAVE_SHARE_RAMP)])
 	L.append("- Meat is worth **%s of its base value per threat level**, so staying longer pays, until it doesn't." % _p(Balance.MEAT_VALUE_PER_THREAT))
 	L.append("- Your best threat anywhere opens part tiers: T2 at %d, T3 at %d, T4 at %d." % [int(Balance.TIER_UNLOCK[2]), int(Balance.TIER_UNLOCK[3]), int(Balance.TIER_UNLOCK[4])])
 	L.append("")
@@ -367,6 +370,8 @@ static func _runs() -> String:
 		["Mutagen", "Elites past threat 15: %s" % _p(EndgameDB.MUTAGEN_ELITE_CHANCE, false), ""],
 		["Still blueprint", "Reach the threat shown on the Map at that destination, then get out", "A new fuel (see Fuels)."]]))
 	L.append("")
+	L.append("- Since mutants come fewer and tougher, each ordinary one's chances above count for the ones it stands in for (×%s at threat 0, ×%s from threat %d); elites keep theirs and turn up as often as before." % [
+		_n(snappedf(1.0 / Balance.wave_share(0.0), 0.01)), _n(snappedf(1.0 / Balance.wave_share(Balance.WAVE_SHARE_RAMP), 0.01)), int(Balance.WAVE_SHARE_RAMP)])
 	L.append("- **Gear thins out deeper.** Kills a minute explode as the threat rises, so from threat %d salvage, set pieces, keystones and elite Mutagen drop %s as often each level. Meat, materials and ingredients don't thin out." % [int(Balance.GEAR_TAPER_FROM), _x(Balance.GEAR_TAPER_PER_LEVEL)])
 	L.append("- **Salvage tiers** follow the run's threat (T2 from %d, T3 from %d, T4 from %d). Once T3 is open a crate holds one of the top two tiers; past threat %d (Infested) only T4." % [int(Balance.TIER_UNLOCK[2]), int(Balance.TIER_UNLOCK[3]), int(Balance.TIER_UNLOCK[4]), EndgameDB.INFESTED_FROM])
 	L.append("- **Salvage quality** rises with the threat, but tops out at %s until the run is Infested (past threat %d)." % [_q(Balance.PRE_INFESTED_MAX_QUALITY), EndgameDB.INFESTED_FROM])
@@ -380,6 +385,9 @@ static func _runs() -> String:
 	L.append("Each destination has a dial from 0 to %d on the Map. Each level:" % Balance.HEAT_DIAL_MAX)
 	L.append("- adds %s to every growth rate (tougher mutants, faster);" % _n(Balance.HEAT_DIAL_GROWTH))
 	L.append("- %s crates, set pieces, blueprints and elites; %s meat value; %s material drops." % [_p(Balance.HEAT_DIAL_DROPS), _p(Balance.HEAT_DIAL_MEAT), _p(Balance.HEAT_DIAL_MATS)])
+	L.append("")
+	L.append("### Start threat")
+	L.append("- Beside the heat dial, **START THREAT** lets a run begin at a higher threat, skipping the easy opening waves (and their drops). It reaches up to your best threat at that destination minus %d. The smoker still needs %d s of survival from the start." % [int(Balance.START_THREAT_GAP), int(Balance.COOK_TIME)])
 	L.append("")
 	L.append("### Getting out, and dying")
 	L.append("- **E** calls the food truck. It arrives in %d s; the fight (and the threat) goes on until it does. Survive and everything comes home." % int(Balance.EXTRACTION_TIME))
@@ -400,6 +408,10 @@ static func _runs() -> String:
 	L.append("- Press **R** (or the Shoggoth button at the bottom left of a run) and the Shoggoth drives: it aims, burns, vents before the heat warning, swaps tanks and calls the truck. Press R again to take over. It's the same pilot that tests every build.")
 	L.append("- **Its fee:** it eats 1 cut of meat in %d of what drops while it drives. Nothing else." % int(round(1.0 / Balance.REMOTE_TAX)))
 	L.append("- On the Map tab, under the destination: **ON/OFF** (runs start with it driving) and **when it calls the truck**: AUTO (%d threat levels under what your kit should hold there), only when hurt, or at a threat you pick. It always calls it at %d HP or less." % [int(Balance.REMOTE_AUTO_MARGIN), Balance.REMOTE_HURT_HP])
+	L.append("")
+	L.append("### The Magic 8-Ball")
+	L.append("- Hire it on the Map tab (no fee) and switch it on there or with **B** anywhere. %d s after you're back in the Smokehouse (with no menu open) it starts a run at the turf of the faction with the **lowest reputation**, with the Shoggoth driving (its truck setting and each place's dials apply; the Shoggoth's fee too). The result screen goes back by itself after %d s and it goes again." % [int(Balance.EIGHTBALL_DELAY), int(Balance.EIGHTBALL_RESULT_WAIT)])
+	L.append("- A death switches it off. B in a run switches it for the runs after this one.")
 	return "\n".join(L)
 
 
@@ -679,7 +691,11 @@ static func _places() -> String:
 	for v in Balance.REP_LEVELS:
 		lv.append(_n(float(v)))
 	L.append("")
-	L.append("Reputation levels 1 to 4 need %s points. A cut sold earns %s × (fit - 1) points when the fit is over ×1." % [", ".join(PackedStringArray(lv)), _n(Balance.REP_PER_GOOD_CUT)])
+	L.append("Reputation levels 1 to 4 need %s points. Three things earn it:" % ", ".join(PackedStringArray(lv)))
+	L.append("- **Fighting on their turf:** getting out of a run at a faction's destination earns %s for every mutant killed there (an elite counts %s; an ordinary mutant counts for the ones it stands in for, see Runs). A threat-16 run brings home about %d." % [
+		_n(Balance.REP_PER_KILL), _n(Balance.REP_ELITE_KILLS), int(round(2800.0 * Balance.REP_PER_KILL))])
+	L.append("- **The crew:** a cat's trip there earns %s of the same." % _p(Balance.CREW_REP_SHARE, false))
+	L.append("- **Selling there:** a cut sold earns %s × (fit - 1) points when the fit is over ×1." % _n(Balance.REP_PER_GOOD_CUT))
 	return "\n".join(L)
 
 
@@ -742,6 +758,8 @@ static func _meat() -> String:
 	L.append("")
 	L.append("### Selling")
 	L.append("- Park the truck on a destination (Map tab) to sell to its faction. The counter sells one cut every %d s, %s faster per Serving Counter level, in real time, also while you fight or the game is closed." % [int(Balance.SELL_INTERVAL), _p(Balance.COUNTER_SPEED_PER_LEVEL, false)])
+	L.append("- **Glut:** when more cooked meat waits than the counter sells in %d minutes, the crew sells fast enough to bring it down to that in %d minutes, at a discount: (normal speed / glut speed) ^ %s a cut, so twice as fast sells at ×%s. Meat never piles up for long." % [
+		int(Balance.GLUT_MINUTES), int(Balance.GLUT_MINUTES), _n(Balance.GLUT_PRICE_EXP), _n(snappedf(pow(0.5, Balance.GLUT_PRICE_EXP), 0.01))])
 	L.append("- **Price of a cut** = its value × the sauce's value × **fit** × favourite cut (%s) × (1 - fatigue)." % _x(Balance.FAVORED_CUT_MULT))
 	L.append("- **Fit** runs from %s (the sauce's taste sits right on the faction's ideal) down to %s (%s or more taste points away, counted straight-line across the three tastes). The neutral Outskirts market pays a flat %s and gives no reputation." % [_x(Balance.FIT_BEST), _x(Balance.FIT_WORST), _n(Balance.FIT_DIST_SCALE), _x(Balance.NEUTRAL_FIT)])
 	L.append("- **Fatigue:** each cut sold adds %s to that faction's fatigue for the sauce's strongest taste, up to %s; it wears off at %s an hour. Rotating sauces pays a little; volume still wins." % [_p(Balance.FATIGUE_PER_CUT, false), _p(Balance.FATIGUE_MAX, false), _p(Balance.FATIGUE_RECOVERY_PER_HOUR, false)])
@@ -751,7 +769,7 @@ static func _meat() -> String:
 
 static func _smokehouse() -> String:
 	var L := PackedStringArray()
-	L.append("The hub between runs. Tabs: **Loadout**, **Production**, **Map**, **Crew**; the cat counter is always on the right.")
+	L.append("The hub between runs. Tabs: **Loadout**, **Craft**, **Refine**, **Production**, **Map**, **Crew**; the cat counter is always on the right. **HIDE MAP** in Production folds the yard picture into a short list of the buildings and widens the panel.")
 	L.append("")
 	L.append("### Loadout")
 	L.append("- The seven part slots, a tank mod for each mounted tank, the fuel in each tank, and armor. The preview pig rebuilds as you swap.")
@@ -761,10 +779,10 @@ static func _smokehouse() -> String:
 		_p(Balance.SCRAP_MAT_REFUND, false), Balance.SCRAP_METAL_BASE, Balance.SCRAP_METAL_PER_TIER, int(EndgameDB.MUTAGEN_SCRAP[3]), int(EndgameDB.MUTAGEN_SCRAP[4])])
 	L.append("- **Loot filter** (the LOOT button): choose which salvage to keep (tiers, lanes, qualities, slots, only upgrades over what you wear, behaviors; sets, Malevolent parts and keystones can always be kept). The rest is scrapped on the way home, from your runs and the crew's. SALVAGE NOW applies it to the stash.")
 	L.append("")
-	L.append("### Workbench (Production)")
-	L.append("- **CRAFT:** pick a slot and a tier, then any lane you know. A part costs ◆ plus its slot's material (%s for T1 to T4). Workbench levels raise the odds of a better quality." % ", ".join(PackedStringArray([str(ItemDB.TIER_MATERIAL_COST[1]), str(ItemDB.TIER_MATERIAL_COST[2]), str(ItemDB.TIER_MATERIAL_COST[3]), str(ItemDB.TIER_MATERIAL_COST[4])])))
-	L.append("- **SETS:** buy set blueprints with Shards and craft the pieces (they roll a lane at your best tier).")
-	L.append("- **REFINE:**")
+	L.append("### Craft and Refine (the Workbench)")
+	L.append("- **CRAFT tab, PARTS:** pick a slot and a tier, then any lane you know. A part costs ◆ plus its slot's material (%s for T1 to T4). Workbench levels raise the odds of a better quality." % ", ".join(PackedStringArray([str(ItemDB.TIER_MATERIAL_COST[1]), str(ItemDB.TIER_MATERIAL_COST[2]), str(ItemDB.TIER_MATERIAL_COST[3]), str(ItemDB.TIER_MATERIAL_COST[4])])))
+	L.append("- **CRAFT tab, SET BLUEPRINTS:** buy set blueprints with Shards and craft the pieces (they roll a lane at your best tier). **BENCH & LIBRARY:** Workbench upgrades, quality odds, the lane blueprints you know and the Library.")
+	L.append("- **REFINE tab:** filter the parts on the left (worn, unworn, on the crew, locked, in a loadout, with a behavior, below Malevolent; slot, lane, tier, quality, or an affix the part carries), pick one, and refine it on the right. **REFINE THIS PART** in the Loadout tab opens it there.")
 	L.append("  - **Quality up** one step at a time (◆ and materials; Mutated to Malevolent costs %s)." % _x(Balance.MAL_UPGRADE_MULT))
 	L.append("  - **Reroll** one affix (◆; the second affix you touch on a part adds materials, the third Shards). Each try on the same affix costs %s more, up to %s." % [_p(Balance.REROLL_COST_GROWTH - 1.0, false), _x(Balance.REROLL_COST_CAP)])
 	L.append("  - **Optimize** an affix: +10% of its range toward the top, paid in the slot's material.")
@@ -857,6 +875,13 @@ static func _endgame() -> String:
 	return "\n".join(L)
 
 
+static func _tuning_names() -> String:
+	var out := PackedStringArray()
+	for k in Tuning.KNOBS:
+		out.append(String(k[1]).to_lower())
+	return ", ".join(out)
+
+
 static func _limits_text() -> String:
 	var out := PackedStringArray()
 	for n in Settings.FPS_LIMITS:
@@ -870,6 +895,10 @@ static func _help() -> String:
 	L.append("### Saves")
 	L.append("- Every version keeps its own save, so updating never breaks your game. The main menu offers to **import** the newest older save while the new one has no progress.")
 	L.append("- The game saves after every change. Settings has the window size, fullscreen, fire effects, an FPS counter, VSync and a frame limit.")
+	L.append("")
+	L.append("### The BALANCE menu")
+	L.append("- In the Esc menu and on the main menu: a slider for each of these, to try the game tuned your way: %s." % _tuning_names())
+	L.append("- **LOCK** a number so a stray drag can't move it (RESET and RESET ALL leave it alone). Changes apply at once (mutant changes from the next wave), are saved with this version, and are written to the debug log at the start of every session, whenever they change, and with every run.")
 	L.append("")
 	L.append("### Frame rate")
 	L.append("- **VSYNC** on (the default) draws one frame per screen refresh, so on a 60 Hz screen the FPS counter sits at 60 however much room the machine has to spare. Turn it off to see what each fire setting really costs (the picture may tear while it's off).")

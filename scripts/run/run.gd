@@ -47,12 +47,15 @@ var jitter_rng := RandomNumberGenerator.new()   # v0.6.2: mutant speed jitter an
 var mut_rng := RandomNumberGenerator.new()
 
 var elapsed := 0.0
+var start_elapsed := 0.0             # v0.7.7: where the clock started (a START THREAT dial run)
+var start_threat := 0                # v0.7.7: the dial's threat for this run (0 = from the start)
 var clock := 0.0
 var threat := 0.0
 var threat_level := 0
 var extract_timer := 0.0
 var kills := 0
 var elite_kills := 0                 # v0.7.2: for the career journal
+var rep_weight := 0.0                 # v0.7.7: kills by their loot weight (the turf's reputation)
 var raw := {}                        # "cut@value" -> [qty, value]
 var mats := {"scrap": 0.0, "bits": 0.0, "chem": 0.0}
 var ings := {}
@@ -148,6 +151,17 @@ func _ready() -> void:
 		threat_level = int(threat)
 		for lvl in range(EndgameDB.INFESTED_FROM + 1, threat_level + 1):
 			_add_mutator(_pick_mutator())
+	elif not sim and GameState.start_threat(dest_id) > 0:
+		# v0.7.7: the map's START THREAT dial skips the opening waves (the smoker still needs
+		# COOK_TIME of survival: it counts from here)
+		start_threat = GameState.start_threat(dest_id)
+		elapsed = float(start_threat) * Balance.THREAT_INTERVAL
+		start_elapsed = elapsed
+		threat = float(start_threat)
+		threat_level = start_threat
+		for lvl in range(EndgameDB.INFESTED_FROM + 1, threat_level + 1):
+			_add_mutator(_pick_mutator())
+		_early_banner = ["%s · STARTING AT THREAT %d" % [String(dest["name"]).to_upper(), start_threat], UITheme.HOT, 2.0]
 
 	if sim:
 		hud.visible = false
@@ -162,7 +176,7 @@ func _ready() -> void:
 		run_log.setup(self)
 	remote = ShoggothRemote.new()
 	add_child(remote)
-	remote.setup(self, GameState.remote_on)
+	remote.setup(self, GameState.remote_on or GameState.eightball_on())     # v0.7.7: the 8-Ball's runs are Shoggoth runs
 	remote.toggled.connect(hud.on_remote_toggled)
 	if _early_banner.is_empty():
 		_banner(String(dest["name"]).to_upper(), UITheme.ACCENT, 1.6)
@@ -189,7 +203,7 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func cook_frac() -> float:
-	return clampf(elapsed / Balance.COOK_TIME, 0.0, 1.0)
+	return clampf((elapsed - start_elapsed) / Balance.COOK_TIME, 0.0, 1.0)
 
 
 func _banner(text: String, color: Color, duration: float) -> void:
@@ -239,6 +253,7 @@ func _combat(delta: float) -> void:
 		_spawn_wave()
 		var interval := maxf(Balance.SPAWN_INTERVAL_MIN,
 			Balance.SPAWN_INTERVAL_START * pow(Balance.SPAWN_INTERVAL_DECAY, threat))
+		interval /= Balance.wave_share(threat) * maxf(0.05, Balance.TUNE_DENSITY)   # v0.7.7: fewer waves, tougher mutants (and the BALANCE menu)
 		_spawn_timer = interval * spawn_rng.randf_range(0.7, 1.3)
 
 	_tick_acc += delta
@@ -272,7 +287,11 @@ func _spawn_wave() -> void:
 		var c := float(count) * _count_mult
 		count = maxi(1, int(floor(c)) + (1 if spawn_rng.randf() < c - floor(c) else 0))
 	var speed_mult := minf(Balance.SPEED_GROWTH_CAP, 1.0 + Balance.SPEED_GROWTH_PER_THREAT * threat)
-	var elite_chance := (Balance.ELITE_CHANCE_BASE + Balance.ELITE_CHANCE_PER_THREAT * threat + Balance.ELITE_CHANCE_PER_HEAT * dial) * _elite_mult
+	var share := Balance.wave_share(threat)
+	# v0.7.7: as many elites a minute as before, from fewer spawns
+	var elite_chance := minf(0.95, (Balance.ELITE_CHANCE_BASE + Balance.ELITE_CHANCE_PER_THREAT * threat + Balance.ELITE_CHANCE_PER_HEAT * dial) * _elite_mult / share * Balance.TUNE_ELITES)
+	var tough := Balance.wave_tough(threat) * Balance.TUNE_TOUGH
+	speed_mult *= Balance.TUNE_SPEED
 	var base_y := spawn_rng.randf_range(Balance.ARENA_TOP, Balance.ARENA_BOTTOM)
 	for i in count:
 		var e := Enemy.new()
@@ -281,6 +300,11 @@ func _spawn_wave() -> void:
 		if _health_mult != 1.0:
 			e.max_pools["health"] *= _health_mult
 			e.pools["health"] = e.max_pools["health"]
+		if tough != 1.0:
+			for p in Enemy.POOLS:
+				e.max_pools[p] *= tough
+				e.pools[p] = e.max_pools[p]
+		e.loot_mult = 1.0 if e.elite else 1.0 / share
 		var y := clampf(base_y + spawn_rng.randf_range(-50, 50), Balance.ARENA_TOP, Balance.ARENA_BOTTOM)
 		e.position = Vector2(Balance.SPAWN_X + spawn_rng.randf_range(0, 40) + i * 28.0, y)
 		e.target = Balance.ENEMY_TARGET + Vector2(e.radius * 0.6 + spawn_rng.randf_range(0, 20), spawn_rng.randf_range(-36, 36))
@@ -418,6 +442,7 @@ func _dot_tick(t: float) -> void:
 
 func _kill(e: Enemy) -> void:
 	kills += 1
+	rep_weight += Balance.REP_ELITE_KILLS if e.elite else e.loot_mult      # v0.7.7: the turf's reputation
 	if e.elite:
 		elite_kills += 1
 	enemies.erase(e)
@@ -466,14 +491,16 @@ func _drop_loot(e: Enemy, center: Vector2, killer := -1) -> void:
 	var drops_mult := 1.0 + Balance.HEAT_DIAL_DROPS * dial
 	var kb: Dictionary = lo["tanks"][killer]["behaviors"] if killer >= 0 and killer < lo["tanks"].size() else {}
 	# meat (Fryer Oil kills come out already fried and skip the smoker)
-	var meat_chance := Balance.MEAT_DROP_CHANCE * (1.0 + float(kb.get("kill_cuts", 0.0)))
+	var lm := e.loot_mult                      # v0.7.7: fewer, tougher mutants drop more each
+	var meat_chance := Balance.MEAT_DROP_CHANCE * (1.0 + float(kb.get("kill_cuts", 0.0))) * lm
 	if e.elite or rng.randf() < meat_chance:
 		var cut: String = e.cut
 		var value: float = float(WorldDB.CUTS[cut]["base"]) * (1.0 + Balance.MEAT_VALUE_PER_THREAT * threat_level) \
 			* (1.0 + Balance.HEAT_DIAL_MEAT * dial)
 		var qty := 2 if e.elite else 1
-		if meat_chance > 1.0 and rng.randf() < meat_chance - 1.0:
-			qty += 1
+		if meat_chance > 1.0:
+			var extra := meat_chance - 1.0
+			qty += int(floor(extra)) + (1 if rng.randf() < extra - floor(extra) else 0)
 		if remote and remote.on:                 # v0.7.3: the Shoggoth's fee, one cut in five
 			var kept := remote.tax(qty)
 			if kept < qty:
@@ -500,14 +527,14 @@ func _drop_loot(e: Enemy, center: Vector2, killer := -1) -> void:
 		_num(center + Vector2(0, -30), "+1 MUTAGEN", Color("c070ff"), 20, 1.0, 25.0)
 	# materials, by the pools the mutant carried
 	for m in EnemyDB.material_of(e.type_id):
-		var chance := Balance.MAT_DROP_CHANCE * float(dest["mats"].get(m, 1.0)) * (1.0 + Balance.HEAT_DIAL_MATS * dial)
+		var chance := Balance.MAT_DROP_CHANCE * float(dest["mats"].get(m, 1.0)) * (1.0 + Balance.HEAT_DIAL_MATS * dial) * lm
 		if e.elite or rng.randf() < chance:
 			var amount := (1.0 + floorf(threat_level / 6.0)) * (3.0 if e.elite else 1.0)
 			mats[m] += amount
 			_num(center + Vector2(rng.randf_range(-20, 20), 10), "+%d %s" % [int(amount), m.to_upper()],
 				Color(WorldDB.MATERIALS[m]["color"]), 20, 0.9, 25.0)
 	# ingredients
-	if rng.randf() < Balance.INGREDIENT_DROP_CHANCE * (2.0 if e.elite else 1.0):
+	if rng.randf() < Balance.INGREDIENT_DROP_CHANCE * (2.0 if e.elite else 1.0) * lm:
 		var ing := _pick_weighted(dest["ingredients"])
 		ings[ing] = int(ings.get(ing, 0)) + 1
 		_num(center + Vector2(0, 26), "+1 " + String(WorldDB.INGREDIENTS[ing]["name"]).to_upper(),
@@ -516,7 +543,7 @@ func _drop_loot(e: Enemy, center: Vector2, killer := -1) -> void:
 	var it := {}
 	var qb := _quality_bonus()
 	var elite_drop := e.elite and (taper >= 1.0 or rng.randf() < taper)
-	var crate := elite_drop or rng.randf() < minf(Balance.SALVAGE_CHANCE_MAX, Balance.SALVAGE_DROP_CHANCE + Balance.SALVAGE_CHANCE_PER_THREAT * threat) * drops_mult * taper
+	var crate := elite_drop or rng.randf() < minf(Balance.SALVAGE_CHANCE_MAX, Balance.SALVAGE_DROP_CHANCE + Balance.SALVAGE_CHANCE_PER_THREAT * threat) * drops_mult * taper * lm
 	if crate and rng.randf() < GameState.keystone_chance(threat_level) * (3.0 if e.elite else 1.0):
 		it = GameState.random_keystone(threat_level)
 	if it.is_empty() and elite_drop:
@@ -755,7 +782,8 @@ func _finish(extracted: bool) -> void:
 	if not sim:
 		Sfx.set_flame(false)
 	var result := {
-		"extracted": extracted, "time": elapsed, "threat": threat_level, "kills": kills, "dest": dest_id,
+		"extracted": extracted, "time": elapsed - start_elapsed, "threat": threat_level, "kills": kills, "dest": dest_id,
+		"start_threat": start_threat, "eightball": GameState.eightball_on(),                                  # v0.7.7
 		"raw": raw.duplicate(true), "raw_count": raw_count(), "mats": mats.duplicate(), "ingredients": ings.duplicate(),
 		"salvage": salvage.duplicate(), "salvage_names": salvage.map(func(it): return GameState.item_name(it)),
 		"blueprint": blueprint, "cook_frac": cook_frac(), "smoker_total": smoker_total,
@@ -764,6 +792,7 @@ func _finish(extracted: bool) -> void:
 		"dial": dial, "threat_f": threat, "elites": elite_kills, "hp_left": player.hp if player else 0,     # v0.7.2: the career journal
 		"remote_share": remote.share() if remote else 0.0, "remote_eaten": remote.eaten if remote else 0,         # v0.7.3
 		"remote_called": remote.called if remote else "",
+		"rep_weight": rep_weight,                                                                          # v0.7.7
 	}
 	GameState.bank_run(result)
 	if run_log:

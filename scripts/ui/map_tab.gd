@@ -198,11 +198,13 @@ func _dest_panel(dest: String) -> void:
 			int(Balance.HEAT_DIAL_DROPS * 100 * dl), int(Balance.HEAT_DIAL_MEAT * 100 * dl), int(Balance.HEAT_DIAL_MATS * 100 * dl)], UITheme.HOT)
 	else:
 		_panel.note("TURN IT UP FOR TOUGHER MUTANTS AND BETTER LOOT.")
+	_start_dial(dest)
 	var is_dest := GameState.destination == dest
 	_panel.action("⚔ FIGHTING HERE" if is_dest else "⚔ FIGHT HERE", {}, _fight.bind(dest), unlocked and not is_dest, "icon_flame")
 	if is_dest and GameState.gauntlet_armed:
 		_panel.note("THE GAUNTLET IS ARMED: THE NEXT RUN IS THIS WEEK'S GAUNTLET, NOT A NORMAL RUN HERE.", UITheme.HOT)
 	_remote_controls(dest)
+	_eightball_controls()
 	_loadout_picker()
 	# market
 	_panel.sep()
@@ -470,6 +472,76 @@ func _remote_controls(dest: String) -> void:
 		trow.add_child(sb)
 	_panel.note("IT AIMS, BURNS, VENTS AND SWAPS TANKS, AND CALLS THE TRUCK AT THAT THREAT OR WHEN THE PIG IS DOWN TO %d HP. ITS FEE: 1 CUT OF MEAT IN %d WHILE IT DRIVES. [R] IN A RUN TAKES THE CONTROLS BACK." % [
 		Balance.REMOTE_HURT_HP, int(round(1.0 / Balance.REMOTE_TAX))], RunHUD.REMOTE_COLOR)
+
+
+## v0.7.7: START THREAT, beside the heat dial: skip the opening waves, up to your best here minus 7.
+func _start_dial(dest: String) -> void:
+	var top := GameState.start_dial_max(dest)
+	var v := GameState.start_threat(dest)
+	var row := HBoxContainer.new()
+	row.name = "StartRow"
+	_panel.add_child(row)
+	row.add_child(UITheme.icon_rect("icon_flame", 26))
+	var l := UITheme.label("START THREAT %d/%d" % [v, top], UITheme.SIZE_SMALL, UITheme.ACCENT if v > 0 else UITheme.TEXT_DIM)
+	l.name = "StartLabel"
+	l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	row.add_child(l)
+	for step in [-1, 1]:
+		var b := UITheme.button("-" if step < 0 else "+")
+		b.name = "StartMinus" if step < 0 else "StartPlus"
+		b.custom_minimum_size = Vector2(40, 34)
+		b.disabled = (step < 0 and v <= 0) or (step > 0 and v >= top)
+		b.pressed.connect(_start.bind(dest, step))
+		row.add_child(b)
+	if top <= 0:
+		_panel.note("START THREAT OPENS ONCE YOUR BEST HERE PASSES %d: RUNS CAN THEN START UP TO %d LEVELS BELOW YOUR BEST." % [int(Balance.START_THREAT_GAP), int(Balance.START_THREAT_GAP)])
+	elif v > 0:
+		_panel.note("RUNS HERE START AT THREAT %d: THE EASY OPENING WAVES ARE SKIPPED (AND THEIR DROPS). THE SMOKER STILL NEEDS %d S OF SURVIVAL." % [v, int(Balance.COOK_TIME)], UITheme.ACCENT)
+	else:
+		_panel.note("SKIP THE OPENING WAVES: RUNS CAN START AT UP TO THREAT %d HERE (YOUR BEST HERE MINUS %d)." % [top, int(Balance.START_THREAT_GAP)])
+
+
+func _start(dest: String, step: int) -> void:
+	GameState.set_start_dial(dest, GameState.start_threat(dest) + step)
+	Sfx.play("ui_click", -8.0)
+
+
+## v0.7.7: the Magic 8-Ball.
+func _eightball_controls() -> void:
+	var eb := GameState.eightball
+	if eb.is_empty():
+		_panel.note("MAGIC 8-BALL: IT SCHEDULES SHOGGOTH RUNS, ONE AFTER ANOTHER, AT THE TURF OF THE FACTION WITH THE LOWEST REPUTATION. NO FEE; THE SHOGGOTH TAKES ITS 1 CUT IN %d." % int(round(1.0 / Balance.REMOTE_TAX)), UITheme.TEXT_DIM)
+		var hb := _panel.action("HIRE THE MAGIC 8-BALL", {}, func():
+			GameState.hire_eightball()
+			Sfx.play("buy", -6.0), true, "icon_shoggoth")
+		hb.name = "HireEightBall"
+		return
+	var on := GameState.eightball_on()
+	var row := HBoxContainer.new()
+	row.name = "EightBallRow"
+	_panel.add_child(row)
+	row.add_child(UITheme.icon_rect("icon_shoggoth", 26))
+	var l := UITheme.label("MAGIC 8-BALL [B]", UITheme.SIZE_SMALL, UITheme.ACCENT if on else UITheme.TEXT_DIM)
+	l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	row.add_child(l)
+	var b := UITheme.button("ON" if on else "OFF")
+	b.name = "EightBallToggle"
+	b.toggle_mode = true
+	b.set_pressed_no_signal(on)
+	b.custom_minimum_size = Vector2(64, 34)
+	b.tooltip_text = "On: Shoggoth runs at the lowest-reputation faction's turf, one after another (B does the same anywhere)."
+	b.pressed.connect(func():
+		GameState.set_eightball(not GameState.eightball_on())
+		Sfx.play("ui_click", -8.0))
+	row.add_child(b)
+	var d := GameState.eightball_dest()
+	_panel.note("NEXT: %s. %s." % [String(WorldDB.DESTINATIONS[d]["name"]).to_upper(), GameState.eightball_reason().to_upper()], UITheme.ACCENT if on else UITheme.TEXT)
+	_panel.note("%d S AFTER YOU'RE BACK IN THE SMOKEHOUSE IT STARTS THE RUN WITH THE SHOGGOTH DRIVING (ITS TRUCK SETTING ABOVE AND EACH PLACE'S DIALS APPLY), LEAVES THE RESULT SCREEN BY ITSELF AND GOES AGAIN. A DEATH STOPS IT. RUNS SO FAR: %d." % [
+		int(Balance.EIGHTBALL_DELAY), int(eb.get("runs", 0))])
+	var pb := _panel.action("PUT THE 8-BALL AWAY", {}, func():
+		GameState.let_eightball_go()
+		Sfx.play("ui_click", -8.0))
+	pb.name = "PutEightBallAway"
 
 
 func _dial(dest: String, d: int) -> void:

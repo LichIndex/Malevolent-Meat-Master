@@ -59,12 +59,14 @@ func _frames(n := 2) -> void:
 
 func _identity() -> void:
 	var dir := String(ProjectSettings.get_setting("application/config/custom_user_dir_name"))
-	check(dir == "MalevolentMeatMaster_v076" and GameState.SAVE_PATH == "user://meatmaster_v076_save.json", "v0.7.6 keeps its own save folder and file")
-	check(str(GameState.OLD_SAVES[0][0]) == "v0.7.5" and str(GameState.OLD_SAVES[0][2]) == "meatmaster_v075_save.json", "a v0.7.5 save is the first one offered for import")
-	check(Wiki._version() == "v0.7.6", "the guide is for v0.7.6")
+	# (v0.7.7 runs these checks too: whichever build this is keeps its own folder and file)
+	check(dir in ["MalevolentMeatMaster_v076", "MalevolentMeatMaster_v077"] and GameState.SAVE_PATH == "user://meatmaster_%s_save.json" % dir.trim_prefix("MalevolentMeatMaster_"),
+		"this build keeps its own save folder and file (%s)" % dir)
+	check(str(GameState.OLD_SAVES[0][0]) in ["v0.7.5", "v0.7.6"] and str(GameState.OLD_SAVES[0][1]) != dir, "the newest older build's save is the first one offered for import (%s)" % str(GameState.OLD_SAVES[0][0]))
+	check(Wiki._version() == "v" + dir.trim_prefix("MalevolentMeatMaster_v").insert(1, ".").insert(3, "."), "the guide is for this build (%s)" % Wiki._version())
 	var menu: Node = load("res://scenes/main_menu.tscn").instantiate()
 	var footer := menu.find_child("Footer", true, false) as Label
-	check(footer != null and footer.text.begins_with("v0.7.6"), "the main menu says v0.7.6")
+	check(footer != null and footer.text.begins_with(Wiki._version()), "the main menu says the build's version")
 	menu.free()
 
 

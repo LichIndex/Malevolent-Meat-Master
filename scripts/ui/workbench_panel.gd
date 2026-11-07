@@ -1,6 +1,9 @@
 class_name WorkbenchPanel
 extends RefCounted
-## Workbench detail panel inside the Production tab (v0.4):
+## The workbench's pages (v0.4). v0.7.7: CRAFT, SETS and BENCH fill the CRAFT tab (CraftTab) and
+## REFINE the REFINE tab (RefineTab), which lay these pieces out wide; the Production tab's
+## workbench shows the bench and links to them. host = whatever shows them (refresh_panel()).
+## Workbench detail panel (v0.4):
 ##   CRAFT  - archetype lanes by tier (you need the lane's blueprint, and the
 ##            tier follows your best threat), plus the T0 starter parts.
 ##   SETS   - set blueprints for Blueprint Shards.
@@ -18,7 +21,7 @@ var craft_slot := "line"
 var craft_tier := 0                 # 0 = follow max_craft_tier()
 var refine_uid := 0
 var recal_index := -1               # affix whose Library picker is open
-var host: ProductionTab
+var host                            # v0.7.7: ProductionTab, CraftTab or RefineTab (anything with refresh_panel())
 
 
 func build(kit: PanelKit) -> void:
@@ -74,31 +77,43 @@ func _craft(kit: PanelKit) -> void:
 		kit.note("T%d UNLOCKS AT BEST THREAT %d." % [top + 1, int(Balance.TIER_UNLOCK[top + 1])])
 	# the lanes
 	for lane in ItemDB.lanes_for_slot(craft_slot):
-		var a: Dictionary = ItemDB.ARCHETYPES[lane]
-		var base := ItemDB.lane_part(lane, craft_tier)
-		var sample := {"base": base, "quality": 1, "affixes": [], "behavior": ""}
 		kit.sep()
-		var feeds: Array = a.get("feeds", [])
-		kit.header(String(ItemDB.part_def(base).get("name", a["name"])), UITheme.TEXT, ItemDB.SLOT_ICONS[craft_slot],
-			"%s lane%s" % [a["name"], (" · " + ", ".join(PackedStringArray(feeds))) if not feeds.is_empty() else ""])
-		var lines := [GameState.item_primary_text(sample).to_upper()]
-		lines.append_array(GameState.item_lane_lines(sample).slice(1))
-		kit.text("\n".join(PackedStringArray(lines)))
-		if String(a.get("plays_like", "")) != "":
-			kit.note(String(a["plays_like"]).to_upper())
-		if GameState.lane_blueprints.has(lane):
-			kit.action("CRAFT T%d" % craft_tier, GameState.craft_cost(base), _do_craft.bind(base), GameState.can_craft_lane(lane, craft_tier), ItemDB.SLOT_ICONS[craft_slot])
-		else:
-			kit.note("NO BLUEPRINT YET: FIND A %s PART IN SALVAGE AND SCRAP IT TO LEARN THE LANE." % String(a["name"]).to_upper(), UITheme.HOT)
+		lane_card(kit, lane)
 	# the starter part
-	for base in ItemDB.STARTER_IDS:
-		var p: Dictionary = ItemDB.PARTS[base]
-		if p["slot"] != craft_slot:
-			continue
+	for base in starters_for(craft_slot):
 		kit.sep()
-		kit.header(p["name"], UITheme.TEXT_DIM, ItemDB.SLOT_ICONS[craft_slot], "T0 starter · no lane")
-		kit.note(GameState.item_primary_text({"base": base, "quality": 1, "affixes": [], "behavior": ""}).to_upper(), UITheme.ACCENT)
-		kit.action("CRAFT T0", GameState.craft_cost(base), _do_craft.bind(base), true, ItemDB.SLOT_ICONS[craft_slot])
+		starter_card(kit, base)
+
+
+## v0.7.7: one lane at craft_tier, for the CRAFT tab's cards (and the list above).
+func lane_card(kit: PanelKit, lane: String) -> void:
+	var a: Dictionary = ItemDB.ARCHETYPES[lane]
+	var base := ItemDB.lane_part(lane, craft_tier)
+	var slot := String(ItemDB.part_def(base).get("slot", craft_slot))
+	var sample := {"base": base, "quality": 1, "affixes": [], "behavior": ""}
+	var feeds: Array = a.get("feeds", [])
+	kit.header(String(ItemDB.part_def(base).get("name", a["name"])), UITheme.TEXT, ItemDB.SLOT_ICONS[slot],
+		"%s lane%s" % [a["name"], (" · " + ", ".join(PackedStringArray(feeds))) if not feeds.is_empty() else ""])
+	var lines := [GameState.item_primary_text(sample).to_upper()]
+	lines.append_array(GameState.item_lane_lines(sample).slice(1))
+	kit.text("\n".join(PackedStringArray(lines)))
+	if String(a.get("plays_like", "")) != "":
+		kit.note(String(a["plays_like"]).to_upper())
+	if GameState.lane_blueprints.has(lane):
+		kit.action("CRAFT T%d" % craft_tier, GameState.craft_cost(base), _do_craft.bind(base), GameState.can_craft_lane(lane, craft_tier), ItemDB.SLOT_ICONS[slot])
+	else:
+		kit.note("NO BLUEPRINT YET: FIND A %s PART IN SALVAGE AND SCRAP IT TO LEARN THE LANE." % String(a["name"]).to_upper(), UITheme.HOT)
+
+
+func starters_for(slot: String) -> Array:
+	return ItemDB.STARTER_IDS.filter(func(b): return ItemDB.PARTS[b]["slot"] == slot)
+
+
+func starter_card(kit: PanelKit, base: String) -> void:
+	var p: Dictionary = ItemDB.PARTS[base]
+	kit.header(p["name"], UITheme.TEXT_DIM, ItemDB.SLOT_ICONS[p["slot"]], "T0 starter · no lane")
+	kit.note(GameState.item_primary_text({"base": base, "quality": 1, "affixes": [], "behavior": ""}).to_upper(), UITheme.ACCENT)
+	kit.action("CRAFT T0", GameState.craft_cost(base), _do_craft.bind(base), true, ItemDB.SLOT_ICONS[p["slot"]])
 
 
 func _pick_slot(slot: String) -> void:
@@ -222,6 +237,18 @@ func _refine(kit: PanelKit) -> void:
 
 
 func _refine_item(kit: PanelKit, it: Dictionary) -> void:
+	if not refine_head(kit, it):
+		return
+	refine_quality(kit, it)
+	refine_affixes(kit, it)
+	kit.sep()
+	refine_mutate(kit, it)
+	refine_reforge(kit, it)
+
+
+## v0.7.7: the refine page in pieces, so the REFINE tab can lay them out in two columns.
+## The part's name, tags and lines; false when it's out with the crew (nothing to refine).
+func refine_head(kit: PanelKit, it: Dictionary) -> bool:
 	var uid := int(it["uid"])
 	var col := GameState.item_color(it)
 	var tags := []
@@ -240,14 +267,21 @@ func _refine_item(kit: PanelKit, it: Dictionary) -> void:
 	kit.text("\n".join(PackedStringArray(lines)))
 	if GameState.part_out(uid):
 		kit.note("OUT WITH %s ON AN EXPEDITION. REFINE IT WHEN IT'S BACK." % String(cat["name"]).to_upper(), UITheme.ACCENT)
-		return
-	# quality
+		return false
+	return true
+
+
+func refine_quality(kit: PanelKit, it: Dictionary) -> void:
+	var uid := int(it["uid"])
 	if int(it["quality"]) < 4:
 		var nq: Dictionary = ItemDB.QUALITIES[int(it["quality"]) + 1]
 		kit.action("UPGRADE TO " + String(nq["name"]).to_upper(), GameState.upgrade_quality_cost(it), _upgrade_q.bind(uid))
 	else:
 		kit.note("ALREADY THE BEST QUALITY.", UITheme.GOOD)
-	# the affix ladder
+
+
+func refine_affixes(kit: PanelKit, it: Dictionary) -> void:
+	var uid := int(it["uid"])
 	var affixes: Array = it.get("affixes", [])
 	if not affixes.is_empty():
 		kit.sep()
@@ -275,14 +309,19 @@ func _refine_item(kit: PanelKit, it: Dictionary) -> void:
 				_recal_picker(kit, it, i, lib)
 	if affixes.is_empty() and int(ItemDB.QUALITIES[it["quality"]]["affixes"][1]) == 0:
 		kit.note("JUNK AND PLAIN PARTS CARRY NO AFFIXES. UPGRADE QUALITY TO GET SOME.")
-	# mutate
-	kit.sep()
+
+
+func refine_mutate(kit: PanelKit, it: Dictionary) -> void:
+	var uid := int(it["uid"])
 	if GameState.can_mutate(it):
 		var bl := "MUTATE BEHAVIOR" if it.get("behavior", "") != "" else "MUTATE: ADD A BEHAVIOR"
 		kit.action(bl, GameState.mutate_cost(it), _mutate.bind(uid))
 	else:
 		kit.note("MUTATE (REROLL THE BEHAVIOR WITH MUTAGEN) NEEDS MUTATED QUALITY OR BETTER.")
-	# re-forge
+
+
+func refine_reforge(kit: PanelKit, it: Dictionary) -> void:
+	var uid := int(it["uid"])
 	var slot := GameState.item_slot(it)
 	var here := GameState.item_lane(it)
 	if not ItemDB.part_def(it["base"]).has("keystone") and GameState.item_tier(it) >= 1:
@@ -373,6 +412,13 @@ func _upgrade_q(uid: int) -> void:
 
 # ----------------------------------------------------------------------- bench
 func _bench(kit: PanelKit) -> void:
+	bench_upgrades(kit)
+	kit.sep()
+	bench_library(kit)
+
+
+## v0.7.7: the bench page in two halves (upgrades and odds; blueprints and the Library).
+func bench_upgrades(kit: PanelKit) -> void:
 	kit.header("Workbench upgrades", UITheme.ACCENT, "icon_bench", "better benches roll better parts")
 	kit.upgrade_row("workbench")
 	kit.sep()
@@ -387,7 +433,9 @@ func _bench(kit: PanelKit) -> void:
 	for q in weights.size():
 		if float(weights[q]) > 0.0:
 			kit.stat(ItemDB.QUALITIES[q]["name"], "%.1f%%" % (100.0 * float(weights[q]) / total), ItemDB.quality_color(q))
-	kit.sep()
+
+
+func bench_library(kit: PanelKit) -> void:
 	kit.header("Lane blueprints", UITheme.TEXT, "icon_crate", "%d of %d learned" % [GameState.lane_blueprints.size(), ItemDB.ARCHETYPES.size()])
 	var rows := []
 	for slot in CRAFT_SLOTS:
