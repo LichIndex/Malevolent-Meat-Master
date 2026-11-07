@@ -263,6 +263,9 @@ func save() -> void:
 
 
 ## The FPS readout sits on its own top layer so it shows over the hub, menus and runs.
+const HUB_FPS_POS := Vector2(842, 701)  # v0.9.1, right-aligned to x 1030 (was 318, 66: on the tabs once there were eight)
+
+
 func _make_fps_counter() -> void:
 	_fps_layer = CanvasLayer.new()
 	_fps_layer.layer = 120
@@ -291,12 +294,12 @@ func _process(delta: float) -> void:
 
 
 func _update_fps() -> void:
-	# Hub: the empty strip between the tabs and the FLAMETHROWER button.
-	# Runs and menus: right-aligned under the top-right panel.
+	# Hub: v0.9.1 the strip along the bottom edge, right-aligned under the middle panel (the strip
+	# by the tabs it had used filled up with tabs). Runs and menus: right-aligned under the top-right panel.
 	var cs := get_tree().current_scene if get_tree() else null
 	var in_hub := cs != null and cs.scene_file_path == "res://scenes/hub.tscn"
-	_fps_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT if in_hub else HORIZONTAL_ALIGNMENT_RIGHT
-	_fps_label.position = Vector2(318, 66) if in_hub else Vector2(1080, 150)
+	_fps_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	_fps_label.position = HUB_FPS_POS if in_hub else Vector2(1080, 150)
 	var covered := false                 # v0.6.2: full-screen sheets (group "covers_fps") hide it
 	for n in get_tree().get_nodes_in_group("covers_fps"):
 		if n is CanvasItem and n.is_visible_in_tree():

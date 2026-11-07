@@ -4,7 +4,8 @@ extends CanvasLayer
 ## unsecured loot (raw meat, materials, ingredients, crates), smoker progress,
 ## extraction countdown, pause and results.
 ## v0.7.3: Shoggoth Remote Control: a button by the pig and [R] hand it the controls; beside
-## it, what it ate and when it calls the truck.
+## it, what it ate and when it starts the truck.
+## v0.9.1: the button sits under the top-left panel (it covered the MEAT truck by the pig's feet).
 
 const REMOTE_COLOR := Color("8fe06a")
 
@@ -40,6 +41,8 @@ var _result_body: RichTextLabel
 var _log_copy: Button                # v0.7.1: COPY RUN LOG on the result screen
 var _remote_label: Label             # v0.7.3: "ATE 3 CUTS · TRUCK AT THREAT 8 OR WHEN HURT", beside the button
 var _remote_btn: Button              # v0.7.3: hands the controls back and forth
+var _remote_row: Control             # v0.9.1: under the top-left panel, however tall its tank rows make it
+var _tl: Control
 var _result_scroll: ScrollContainer  # v0.7.5: the result lines never push the leave button off screen
 var _result_t := 0.0                 # v0.7.5: seconds the result screen has been up (keys wait a moment)
 var _back: Button                    # v0.7.7: shows the 8-Ball's countdown
@@ -70,6 +73,7 @@ func _build() -> void:
 	# ---------------------------------------------------------- top-left: HP / armour / tanks / heat
 	var tl := PanelContainer.new()
 	tl.position = Vector2(10, 10)
+	_tl = tl
 	tl.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_root.add_child(tl)
 	var v := VBoxContainer.new()
@@ -206,10 +210,12 @@ func _build() -> void:
 	irow.add_child(_crate_label)
 	lv.add_child(UITheme.label("UNSECURED - EXTRACT!", UITheme.SIZE_SMALL, UITheme.TEXT_DIM))
 
-	# v0.7.3: Shoggoth Remote Control, down by the pig's feet (out of the way of the aim)
+	# v0.7.3: Shoggoth Remote Control. v0.9.1: under the top-left panel, over the sky (by the pig's
+	# feet it covered the truck); _update_remote() keeps it under the panel
 	var rrow := HBoxContainer.new()
 	rrow.name = "RemoteRow"
-	rrow.position = Vector2(10, 640)
+	rrow.position = Vector2(10, 150)
+	_remote_row = rrow
 	rrow.add_theme_constant_override("separation", 10)
 	rrow.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_root.add_child(rrow)
@@ -219,7 +225,7 @@ func _build() -> void:
 	_remote_btn.custom_minimum_size = Vector2(0, 42)
 	_remote_btn.add_theme_font_size_override("font_size", 16)
 	_remote_btn.focus_mode = Control.FOCUS_NONE         # Space fires; it mustn't press this too
-	_remote_btn.tooltip_text = "Shoggoth Remote Control: the Shoggoth drives the pig (aims, burns, vents, swaps tanks and calls the truck) and eats 1 cut of meat in 5 while it does. [R] does the same."
+	_remote_btn.tooltip_text = "Shoggoth Remote Control: the Shoggoth drives the pig (aims, burns, vents, swaps tanks and starts the truck) and eats 1 cut of meat in 5 while it does. [R] does the same."
 	_remote_btn.pressed.connect(func():
 		if run.remote and (run.state == RunController.State.RUNNING or run.state == RunController.State.EXTRACTING):
 			run.remote.toggle())
@@ -409,13 +415,13 @@ func _process(delta: float) -> void:
 	var extracting: bool = run.state == RunController.State.EXTRACTING
 	_extract_label.visible = extracting
 	if extracting:
-		_extract_label.text = "TRUCK ARRIVES IN %d" % int(ceil(run.extract_timer))
+		_extract_label.text = "TRUCK STARTS IN %d" % int(ceil(run.extract_timer))
 		_extract_label.modulate.a = 0.65 + 0.35 * sin(Time.get_ticks_msec() / 120.0)
 	var hint := "HOLD [LMB] BURN   ·   "
 	if th.tanks.size() > 1:
 		hint += "[Q]/[WHEEL]/[1-%d] SWAP TANK   ·   " % th.tanks.size()
 	if run.state == RunController.State.RUNNING:
-		hint += "[E] CALL THE TRUCK   ·   "
+		hint += "[E] START THE TRUCK   ·   "
 	_update_remote()
 	var live := run.state == RunController.State.RUNNING or run.state == RunController.State.EXTRACTING
 	if not live:
@@ -423,7 +429,7 @@ func _process(delta: float) -> void:
 	elif run.remote and run.remote.on:
 		hint = "THE SHOGGOTH IS DRIVING   ·   [R] TAKE THE CONTROLS   ·   "
 		if run.state == RunController.State.RUNNING:
-			hint += "[E] CALL THE TRUCK   ·   "
+			hint += "[E] START THE TRUCK   ·   "
 	else:
 		hint += "[R] SHOGGOTH REMOTE   ·   "
 	_hint_label.text = hint + "[TAB] FLAMETHROWER   ·   [ESC] PAUSE"
@@ -431,6 +437,8 @@ func _process(delta: float) -> void:
 
 ## v0.7.3: the Shoggoth's line under the clock and its button.
 func _update_remote() -> void:
+	if _tl and _remote_row:
+		_remote_row.position = Vector2(_tl.position.x, _tl.get_rect().end.y + 6)
 	var rc := run.remote
 	var live := rc != null and (run.state == RunController.State.RUNNING or run.state == RunController.State.EXTRACTING)
 	_remote_btn.visible = live
@@ -444,7 +452,7 @@ func _update_remote() -> void:
 		return
 	var truck := ""
 	if rc.called != "":
-		truck = "IT CALLED THE TRUCK"
+		truck = "IT STARTED THE TRUCK"
 	elif run.state == RunController.State.RUNNING and rc.on:
 		truck = ("TRUCK AT THREAT %d OR WHEN HURT" % int(ceil(rc.truck_at))) if rc.truck_at > 0.0 else "TRUCK WHEN HURT"
 	var parts := ["ATE %d CUT%s" % [rc.eaten, "" if rc.eaten == 1 else "S"]]
@@ -633,14 +641,27 @@ func show_result(r: Dictionary) -> void:
 		lines.append(dim % "8-BALL ORDER" + "[color=%s]%s[/color]" % [good, "; ".join(PackedStringArray(bits))])
 	if int(r.get("start_threat", 0)) > 0:
 		lines.append(dim % "STARTED AT" + "threat %d" % int(r["start_threat"]))
+	if String(r.get("goal", "")) != "":                  # v0.8.4: the goal this run worked
+		var gtxt := String(r["goal"])
+		if bool(r.get("goal_paused", false)):
+			gtxt += "  [color=%s](paused for %d minutes: on to the next goal)[/color]" % [bad, int(Balance.GOAL_PAUSE / 60.0)]
+		elif int(r.get("goal_lowered", 0)) > 0:
+			gtxt += "  [color=%s](%d deaths in a row: now %d threat lower)[/color]" % [bad, Balance.GOAL_DEATHS, int(r["goal_lowered"])]
+		elif int(r.get("goal_death", 0)) > 0:
+			gtxt += "  [color=%s](died: %d of %d before it lowers the threat)[/color]" % [bad, int(r["goal_death"]), Balance.GOAL_DEATHS]
+		elif int(r.get("goal_fail", 0)) > 0:
+			gtxt += "  [color=%s](didn't move: %d of %d)[/color]" % [bad, int(r["goal_fail"]), Balance.GOAL_FAILS]
+		lines.append(dim % "8-BALL GOAL" + gtxt)
+	elif int(r.get("goal_lowered", 0)) > 0:
+		lines.append(dim % "8-BALL" + "[color=%s]%d deaths in a row: its runs now go %d threat lower[/color]" % [bad, Balance.GOAL_DEATHS, int(r["goal_lowered"])])
 	if bool(r.get("eightball_stopped", false)):
-		lines.append(dim % "8-BALL" + "[color=%s]stopped: the pig died[/color]" % bad)
+		lines.append(dim % "8-BALL" + "[color=%s]stopped: the pig kept dying at the lowest threat[/color]" % bad)
 	var rshare := float(r.get("remote_share", 0.0))
 	if rshare > 0.0:
 		# v0.7.3: what the Shoggoth drove and its fee
 		var eaten := int(r.get("remote_eaten", 0))
 		lines.append(dim % "SHOGGOTH" + "[color=#8fe06a]drove %d%% of the run, ate %d cut%s of meat%s[/color]" % [int(round(rshare * 100.0)), eaten, "" if eaten == 1 else "s",
-			("; it called the truck (%s)" % String(r.get("remote_called", ""))) if String(r.get("remote_called", "")) != "" else ""])
+			("; it started the truck (%s)" % String(r.get("remote_called", ""))) if String(r.get("remote_called", "")) != "" else ""])
 	elif extracted and names.size() >= 6 and not bool(GameState.loot_filter.get("on", false)):
 		# v0.7.2: point at the loot filter when the stash is filling up
 		lines.append(dim % "TIP" + "[color=#a8977c]the LOOT button in the Smokehouse sets a loot filter that salvages what you don't want on the way home[/color]")

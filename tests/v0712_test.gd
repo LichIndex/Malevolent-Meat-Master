@@ -63,10 +63,10 @@ func _frames(n := 2) -> void:
 func _identity() -> void:
 	var dir := String(ProjectSettings.get_setting("application/config/custom_user_dir_name"))
 	# (v0.8.0 runs these checks too)
-	check(dir in ["MalevolentMeatMaster_v0712", "MalevolentMeatMaster_v080", "MalevolentMeatMaster_v081", "MalevolentMeatMaster_v082"] and GameState.SAVE_PATH == "user://meatmaster_%s_save.json" % dir.trim_prefix("MalevolentMeatMaster_"), "this build keeps its own save folder and file")
+	check(dir in ["MalevolentMeatMaster_v0712", "MalevolentMeatMaster_v080", "MalevolentMeatMaster_v081", "MalevolentMeatMaster_v082", "MalevolentMeatMaster_v083", "MalevolentMeatMaster_v084", "MalevolentMeatMaster_v085", "MalevolentMeatMaster_v086", "MalevolentMeatMaster_v087", "MalevolentMeatMaster_v088", "MalevolentMeatMaster_v089", "MalevolentMeatMaster_v090", "MalevolentMeatMaster_v091", "MalevolentMeatMaster_v092", "MalevolentMeatMaster_v093"] and GameState.SAVE_PATH == "user://meatmaster_%s_save.json" % dir.trim_prefix("MalevolentMeatMaster_"), "this build keeps its own save folder and file")
 	var e: Array = GameState.OLD_SAVES.filter(func(x): return str(x[0]) == "v0.7.11")[0]
-	check(str(GameState.OLD_SAVES[0][0]) in ["v0.7.11", "v0.7.12", "v0.8.0", "v0.8.1"] and e.size() == 5 and int(e[4]) == 3, "a v0.7.11 save is offered, slot by slot")
-	check(Wiki._version() in ["v0.7.12", "v0.8.0", "v0.8.1", "v0.8.2"], "the guide is for this build")
+	check(str(GameState.OLD_SAVES[0][0]) in ["v0.7.11", "v0.7.12", "v0.8.0", "v0.8.1", "v0.8.2", "v0.8.3", "v0.8.4", "v0.8.5", "v0.8.6", "v0.8.7", "v0.8.8", "v0.8.9", "v0.9.0", "v0.9.1", "v0.9.2"] and e.size() == 5 and int(e[4]) == 3, "a v0.7.11 save is offered, slot by slot")
+	check(Wiki._version() in ["v0.7.12", "v0.8.0", "v0.8.1", "v0.8.2", "v0.8.3", "v0.8.4", "v0.8.5", "v0.8.6", "v0.8.7", "v0.8.8", "v0.8.9", "v0.9.0", "v0.9.1", "v0.9.2", "v0.9.3"], "the guide is for this build")
 	var mm := (load("res://scenes/main_menu.tscn") as PackedScene).instantiate()
 	check((mm.get_node("Footer") as Label).text.begins_with(Wiki._version()), "the main menu says this build")
 	mm.free()
@@ -171,6 +171,8 @@ func _gb_kit(tier := 4) -> Dictionary:
 			n += 1
 		else:
 			out[slot] = _give("%s_%s_t%d" % [slot, lane, tier], 3)
+	for m in BuildAds.mutations(ad):                 # v0.9.2: the mutation it seeks, on one part of it
+		out["pump"]["behavior"] = m
 	out["mod1"] = _give("tankmod_%s_t%d" % [ad["mod"], tier], 3)
 	out["mod2"] = _give("tankmod_%s_t%d" % [ad["mod"], tier], 2)
 	_build_still("fuel_hooch")
@@ -182,23 +184,26 @@ func _best_ad() -> void:
 	G.new_game()
 	_open_all()
 	var ad := BuildAds.get_ad("grease_bomber")
+	var nzl := String(ad["lanes"]["nozzle"])         # (v0.9.0: the ads follow the lab's pool, so read the lane)
 	var kit := _gb_kit()
 	var off := _give("nozzle_fan_t4", 4)            # a better quality, but off the lane
 	G.order_ad("grease_bomber")
 	var r := G.equip_best()
 	check(String(r["ad"]) == "Grease Bomber 3000", "with an order, EQUIP BEST equips for the ad")
 	check(int(G.equipped["line"]) == int(kit["key"]["uid"]), "its keystone (Blood Line) on the line")
-	check(G.item_lane(G.find_item(int(G.equipped["nozzle"]))) == "bloom" and int(G.equipped["nozzle"]) != int(off["uid"]), "the nozzle on its lane (Bloom), not a better-quality Fan")
+	check(G.item_lane(G.find_item(int(G.equipped["nozzle"]))) == nzl and int(G.equipped["nozzle"]) != int(off["uid"]), "the nozzle on its lane (%s), not a better-quality Fan" % BuildAds.lane_name(nzl))
 	check(int(G._set_counts(G.equipped).get("grease", 0)) >= 4, "4 Grease Fire pieces worn")
 	check(G.tanks.size() >= 2 and G.tanks[0]["fuel"] == "fuel_lard" and G.tanks[1]["fuel"] == "fuel_hooch", "its fuels loaded, in its order (Lard, Rocket Hooch)")
 	check(G.tanks.slice(0, 2).all(func(t): return G.item_lane(G.find_item(int(t["mod"]))) == "jerrycan"), "Jerrycans on both tanks")
 	check(G.ad_matched(ad) and G.ad_match_missing(ad).is_empty(), "the ad is matched %s (tanks %s, mounts %d)" % [str(G.ad_match_missing(ad)), str(G.tanks), G.mount_count()])
-	# the exotic upgrade goes on the igniter (the set keeps 4 pieces elsewhere when the igniter isn't one)
-	var ex := _give("exo_lard_igniter_3", 2)
-	var ig_was := G.find_item(int(G.equipped["igniter"]))
+	# the exotic upgrade goes in its slot (the set keeps 4 pieces elsewhere when that slot's isn't one)
+	var up := BuildAds.upgrade(ad)
+	var xs := String(up["slot"])
+	var ex := _give(String(up["id"]), 2)
+	var was := G.find_item(int(G.equipped[xs]))
 	G.equip_best()
-	var expect_ex := G.item_set(ig_was) != "grease"
-	check((int(G.equipped["igniter"]) == int(ex["uid"])) == expect_ex, "the Schmaltz Crown goes on the igniter unless that would break the set (%s)" % ("on" if expect_ex else "kept off"))
+	var expect_ex := G.item_set(was) != "grease"
+	check((int(G.equipped[xs]) == int(ex["uid"])) == expect_ex, "the %s goes in its slot (%s) unless that would break the set (%s)" % [up["name"], xs, "on" if expect_ex else "kept off"])
 	check(G.ad_matched(ad), "and the ad still counts as matched")
 
 
@@ -207,14 +212,15 @@ func _wants_and_matched() -> void:
 	G.new_game()
 	_open_all()
 	var ad := BuildAds.get_ad("grease_bomber")
-	check(G.ad_wants(G.make_item("nozzle_bloom_t4", 2, [], ""), ad), "the ad wants a T4 Bloom nozzle")
-	check(G.ad_wants(G.make_item("nozzle_bloom_t3", 2, [], ""), ad) and not G.ad_wants(G.make_item("nozzle_bloom_t2", 2, [], ""), ad), "and a T3 (one below the top), not a T2")
+	var nzl := String(ad["lanes"]["nozzle"])
+	check(G.ad_wants(G.make_item("nozzle_%s_t4" % nzl, 2, [], ""), ad), "the ad wants a T4 nozzle on its lane")
+	check(G.ad_wants(G.make_item("nozzle_%s_t3" % nzl, 2, [], ""), ad) and not G.ad_wants(G.make_item("nozzle_%s_t2" % nzl, 2, [], ""), ad), "and a T3 (one below the top), not a T2")
 	check(not G.ad_wants(G.make_item("nozzle_fan_t4", 2, [], ""), ad), "not a Fan nozzle")
 	check(G.ad_wants(G.make_item(String(ItemDB.KEYSTONES["blood_line"]["part"]), 2, [], ""), ad) and not G.ad_wants(G.make_item(String(ItemDB.KEYSTONES["fever_grip"]["part"]), 2, [], ""), ad), "its keystone, not another")
 	var pc := G.make_item(SetDB.SETS["grease"]["pieces"][0], 2, [], "")
 	pc["tier"] = 4
 	check(G.ad_wants(pc, ad), "a Grease Fire piece")
-	check(G.ad_wants(G.make_item("exo_lard_igniter_3", 2, [], ""), ad) and not G.ad_wants(G.make_item("exo_lard_igniter_2", 2, [], ""), ad), "its exotic upgrade, not another exotic")
+	check(G.ad_wants(G.make_item(String(ad["upgrade"]["exotic"]), 2, [], ""), ad) and not G.ad_wants(G.make_item("exo_lard_igniter_2", 2, [], ""), ad), "its exotic upgrade, not another exotic")
 	check(G.ad_wants(G.make_item("tankmod_jerrycan_t4", 2, [], ""), ad), "a Jerrycan tank mod")
 	check(not G.ad_matched(ad) and G.ad_match_missing(ad).size() >= 5, "a new game doesn't match it (%d missing)" % G.ad_match_missing(ad).size())
 
@@ -230,7 +236,7 @@ func _after_run() -> void:
 	G.new_game()
 	_open_all()
 	G.order_ad("grease_bomber")
-	var good := G.make_item("nozzle_bloom_t4", 3, [], "")
+	var good := G.make_item("nozzle_%s_t4" % String(BuildAds.get_ad("grease_bomber")["lanes"]["nozzle"]), 3, [], "")
 	var other := G.make_item("nozzle_fan_t4", 3, [], "")
 	G.apply_loot_preset("light")
 	var junk := G.make_item("pump_booster_t4", 1, [], "")        # Scavenged: the light filter scraps it, but the order wants it
@@ -263,10 +269,12 @@ func _after_run() -> void:
 	var od3: Dictionary = r3.get("order", {})
 	check(bool(od3.get("matched", false)) and String(od3.get("next", "")) == "Frost Miser", "re-equipped, the Grease Bomber is matched and the Frost Miser is next")
 	check(G.eightball_ad()["id"] == "frost_miser" and G.orders().size() == 1 and int(G.eightball["matched"]) == 1, "the order is now the Frost Miser")
-	var fan := _give("nozzle_fan_t4", 3)
-	var siphon := _give("pump_siphon_t4", 3)
+	var fm := BuildAds.get_ad("frost_miser")
+	_give("nozzle_%s_t4" % fm["lanes"]["nozzle"], 3)
+	_give("pump_%s_t4" % fm["lanes"]["pump"], 3)
 	G.bank_run(_result([]))
-	check(int(G.equipped["nozzle"]) == int(fan["uid"]) and int(G.equipped["pump"]) == int(siphon["uid"]), "the next run re-equips for the Frost Miser (Fan nozzle, Siphon pump)")
+	check(G.item_lane(G.find_item(int(G.equipped["nozzle"]))) == fm["lanes"]["nozzle"] and G.item_lane(G.find_item(int(G.equipped["pump"]))) == fm["lanes"]["pump"],
+		"the next run re-equips for the Frost Miser (its nozzle and pump lanes)")
 	check(G.tanks[0]["fuel"] == "fuel_lard", "with no Napalm still it loads what it can (Lard)")
 	# a death: no salvage, nothing equipped
 	var r4 := {"extracted": false, "threat": 5, "dest": "outskirts", "kills": 1, "time": 10.0, "mats": {}, "ingredients": {}, "salvage": [G.make_item("nozzle_bloom_t4", 4, [], "")]}
@@ -309,7 +317,7 @@ func _overseer() -> void:
 	var G := GameState
 	G.new_game()
 	check(G.overseer.is_empty() and not G.overseer_on(), "no Overseer in a new game")
-	check(G.hire_overseer() and G.overseer_on() and is_equal_approx(float(G.overseer["reserve"]), 0.25), "waking it: on, keeping 25%")
+	check(G.hire_overseer() and G.overseer_on() and is_equal_approx(G.auto_reserve, 0.25), "waking it: on, keeping 25%")
 	check(G.OVERSEER_CATS.all(func(c): return bool(G.overseer["cats"][c]) == (c != "kitchen")), "every group on but the kitchen dials")
 	var opts := G.overseer_options()
 	check(opts.any(func(o): return String(o["label"]).begins_with("Workbench level 1")) and opts.any(func(o): return String(o["label"]).contains("level 2") and o["cat"] == "stills"),
@@ -410,14 +418,15 @@ func _ui_showroom_map() -> void:
 	await _frames(3)
 	check(not bool(G.eightball["auto_equip"]), "AUTO-EQUIP switches it off")
 	G.set_eightball_auto_equip(true)
-	hub.show_tab(hub.TAB_MAP)
-	hub.map_tab._select(G.destination)
+	hub.show_tab(hub.TAB_AUTOMATION)              # v0.8.4: the lists and switches moved off the Map
+	var at: AutomationTab = hub.auto_tab
+	at.show_section("workshop")
 	await _frames(3)
-	check(hub.map_tab.find_child("order_1", true, false) != null and hub.map_tab.find_child("EightBallAuto", true, false) != null, "the Map tab lists the queue and the auto-equip switch")
-	(hub.map_tab.find_child("order_1", true, false).find_child("MoveUp", true, false) as Button).pressed.emit()
+	check(at.find_child("goal_1", true, false) != null and at.find_child("EightBallAuto", true, false) != null, "the AUTOMATION tab lists the queue and the auto-equip switch")
+	(at.find_child("goal_1", true, false).find_child("GoalUp", true, false) as Button).pressed.emit()
 	await _frames(3)
 	check(G.eightball_ad()["id"] == "frost_miser", "UP moves it to the top")
-	(hub.map_tab.find_child("order_1", true, false).find_child("Unqueue", true, false) as Button).pressed.emit()
+	(at.find_child("goal_1", true, false).find_child("GoalX", true, false) as Button).pressed.emit()
 	await _frames(3)
 	check(G.order_list() == ["frost_miser"], "X takes it off")
 	hub.queue_free()
@@ -443,15 +452,23 @@ func _ui_production() -> void:
 	G.ticked.emit()
 	await _frames(2)
 	check(eye.state == "on", "its eye opens")
-	check(pt.find_child("OverseerNext", true, false) != null and pt.find_child("cat_stills", true, false) != null and pt.find_child("keep_25", true, false) != null, "its panel: next buy, groups, reserve")
-	(pt.find_child("OverseerToggle", true, false) as Button).pressed.emit()
+	check(pt.find_child("OverseerNext", true, false) != null and pt.find_child("GoAutomation", true, false) != null, "its panel: next buy, and a link to its settings")
+	# v0.8.4: its groups, switch and the reserve are on the AUTOMATION tab
+	var at: AutomationTab = hub.auto_tab
+	hub.show_tab(hub.TAB_AUTOMATION)
+	at.show_section("yard")
 	await _frames(3)
+	check(at.find_child("cat_stills", true, false) != null and at.find_child("keep_25", true, false) != null, "there: groups and the reserve")
+	(at.find_child("OverseerToggle", true, false) as Button).pressed.emit()
+	await _frames(3)
+	(at.find_child("keep_50", true, false) as Button).pressed.emit()
+	await _frames(2)
+	check(is_equal_approx(G.auto_reserve, 0.5), "keep 50%")
+	hub.show_tab(hub.TAB_PRODUCTION)
+	await _frames(2)
 	G.ticked.emit()
 	await _frames(2)
 	check(not G.overseer_on() and eye.state == "off", "OFF: half-lidded")
-	(pt.find_child("keep_50", true, false) as Button).pressed.emit()
-	await _frames(2)
-	check(is_equal_approx(float(G.overseer["reserve"]), 0.5), "keep 50%")
 	pt.set_map_open(false, false)
 	await _frames(2)
 	var row := pt.find_child("OverseerRow", true, false) as Button

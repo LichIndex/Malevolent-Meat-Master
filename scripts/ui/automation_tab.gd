@@ -1,0 +1,692 @@
+class_name AutomationTab
+extends Control
+## v0.8.4: every automation setting in one place.
+##   Left: the goal lists, the 8-Ball's and the crew's, each worked top first, with ADD GOAL.
+##   Right: one reserve for every hand, then the hands: RUNS (the 8-Ball and the Shoggoth), CREW,
+##   WORKSHOP (crafting, equipping, tempering, scrapping), KITCHEN (the chef and feasts), YARD (the
+##   Overseer) and the LOG. Hands are still hired where they live: the chef in the Kitchen, the
+##   Overseer in the yard, the 8-Ball here (or on the Map). High fives stay yours.
+
+const COL_W := 490.0
+const RIGHT_X := 504.0
+const H := 600.0
+const SECTIONS := [["runs", "RUNS"], ["crew", "CREW"], ["workshop", "WORKSHOP"], ["kitchen", "KITCHEN"], ["yard", "YARD"], ["log", "LOG"]]
+const SMALL := 14
+
+var hub: Node
+var which := "eb"                    # the list shown on the left
+var section := "runs"
+var _left_sc: ScrollContainer
+var _right_sc: ScrollContainer
+var _left: PanelKit
+var _right: PanelKit
+var _form := {"kind": "rep", "fac": "", "level": 1, "amount": 100, "dest": "", "mat": "scrap", "fuel": "", "slot": "nozzle",
+	"rank": 1, "count": 1, "threat": 0, "cash": 1000000}
+
+
+func _ready() -> void:
+	_left_sc = ScrollContainer.new()
+	_left_sc.size = Vector2(COL_W, H)
+	_left_sc.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	add_child(_left_sc)
+	_left = PanelKit.new()
+	_left.name = "Goals"
+	_left_sc.add_child(_left)
+	_right_sc = ScrollContainer.new()
+	_right_sc.position = Vector2(RIGHT_X, 0)
+	_right_sc.size = Vector2(COL_W, H)
+	_right_sc.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	add_child(_right_sc)
+	_right = PanelKit.new()
+	_right.name = "Hands"
+	_right_sc.add_child(_right)
+	_left.watch = self
+	_right.watch = self
+	GameState.changed.connect(_request)
+	GameState.wallet_changed.connect(_request_soft)
+	GameState.kitchen_changed.connect(_request_soft)
+	_rebuild()
+
+
+func _request() -> void:
+	_left.request_change(_rebuild)     # v0.8.6: the hands' changes at most every few seconds
+
+
+func _request_soft() -> void:
+	_left.request_soft(_rebuild, 3.0)
+
+
+## Show a list ("eb" or "crew") on the left.
+func show_list(w: String) -> void:
+	which = "crew" if w == "crew" else "eb"
+	_left_sc.scroll_vertical = 0
+	_rebuild()
+
+
+## Show a section of the hands on the right (runs, crew, workshop, kitchen, yard, log).
+func show_section(s: String) -> void:
+	section = s
+	_right_sc.scroll_vertical = 0
+	_rebuild()
+
+
+func _rebuild() -> void:
+	var kl := _left_sc.scroll_vertical
+	var kr := _right_sc.scroll_vertical
+	_left.clear()
+	_right.clear()
+	GameState.memo_begin()                    # v0.8.6: each goal is planned once per rebuild
+	_goals_side()
+	_hands_side()
+	GameState.memo_end()
+	_restore.call_deferred(kl, kr)
+
+
+func _restore(a: int, b: int) -> void:
+	_left_sc.scroll_vertical = a
+	_right_sc.scroll_vertical = b
+
+
+# ======================================================================= small builders
+func _btn(t: String, nm: String, cb: Callable, w := 0.0, on := false, toggle := false) -> Button:
+	var b := UITheme.button(t)
+	b.name = nm
+	b.custom_minimum_size = Vector2(w, 30)
+	b.add_theme_font_size_override("font_size", SMALL)
+	b.clip_text = w > 0.0                     # (a button sized by its text keeps it)
+	if toggle:
+		b.toggle_mode = true
+		b.set_pressed_no_signal(on)
+	b.pressed.connect(func():
+		Sfx.play("ui_click", -8.0)
+		cb.call())
+	return b
+
+
+## A switch row: a label (wrapping) and an ON/OFF button.
+func _switch(kit: PanelKit, row_name: String, text: String, on: bool, cb: Callable, tip := "") -> HBoxContainer:
+	var row := HBoxContainer.new()
+	row.name = row_name
+	row.add_theme_constant_override("separation", 4)
+	kit.add_child(row)
+	var l := UITheme.label(text, 15, UITheme.TEXT if on else UITheme.TEXT_DIM)
+	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	l.tooltip_text = tip
+	l.mouse_filter = Control.MOUSE_FILTER_PASS
+	row.add_child(l)
+	var b := _btn("ON" if on else "OFF", row_name + "Toggle", cb, 64, on, true)
+	b.tooltip_text = tip
+	row.add_child(b)
+	return row
+
+
+## A row of choices, one pressed: [[value, label, tip?], ...].
+func _choices(kit: PanelKit, row_name: String, prefix: String, opts: Array, cur: String, cb: Callable) -> HFlowContainer:
+	var flow := HFlowContainer.new()
+	flow.name = row_name
+	flow.add_theme_constant_override("h_separation", 3)
+	flow.add_theme_constant_override("v_separation", 3)
+	kit.add_child(flow)
+	for o in opts:
+		var v := String(o[0])
+		var b := _btn(String(o[1]), prefix + v, cb.bind(v), 0, v == cur, true)
+		if o.size() > 2:
+			b.tooltip_text = String(o[2])
+		flow.add_child(b)
+	return flow
+
+
+## A note in the tab's smaller print.
+func _small(kit: PanelKit, t: String, color: Color = UITheme.TEXT_DIM) -> Label:
+	var l := kit.note(t, color)
+	l.add_theme_font_size_override("font_size", 15)
+	return l
+
+
+func _option(nm: String, items: Array, selected: int, cb: Callable) -> OptionButton:
+	var ob := OptionButton.new()
+	ob.name = nm
+	ob.focus_mode = Control.FOCUS_NONE
+	ob.clip_text = true
+	ob.fit_to_longest_item = false
+	ob.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	ob.add_theme_font_size_override("font_size", SMALL)
+	for it in items:
+		ob.add_item(String(it).to_upper())
+	ob.select(clampi(selected, 0, maxi(0, items.size() - 1)))
+	ob.item_selected.connect(cb)
+	return ob
+
+
+# ======================================================================= left: the goal lists
+func _goals_side() -> void:
+	var G := GameState
+	var kit := _left
+	if G.eightball.is_empty():
+		kit.header("Automation", UITheme.ACCENT, "icon_shoggoth", "goals for the 8-Ball and the crew")
+		_small(kit, "THE MAGIC 8-BALL WORKS LISTS OF GOALS FOR YOU: REPUTATION, OPENING MAPS, MATERIALS, EXOTICS, CONTRACTS, THREAT, SPRINKLES AND BUILDS FROM THE SHOWROOM. IT RUNS THE PIG WITH THE SHOGGOTH DRIVING, AND SENDS THE CREW OUT FOR THEIR OWN LIST. NO FEE; THE SHOGGOTH TAKES ITS 1 CUT OF MEAT IN %d." % int(round(1.0 / Balance.REMOTE_TAX)), UITheme.TEXT)
+		var hb := kit.action("HIRE THE MAGIC 8-BALL", {}, func():
+			G.hire_eightball()
+			Sfx.play("buy", -6.0), true, "icon_shoggoth")
+		hb.name = "HireEightBall"
+		return
+	# the 8-Ball: on/off and what it does next
+	var on := G.eightball_on()
+	_switch(kit, "EightBall", "MAGIC 8-BALL [B]", on, func(): G.set_eightball(not G.eightball_on()),
+		"On: Shoggoth runs one after another for its list (B does the same anywhere).")
+	var en := G.eightball_next()
+	var p: Dictionary = en["plan"]
+	var nxt := _small(kit, ("NEXT: %s. %s." % [String(WorldDB.DESTINATIONS.get(en["dest"], {}).get("name", "?")).to_upper(), String(en["reason"]).to_upper()]) if not p.is_empty() or not en["goal"].is_empty()
+		else "NEXT: NOTHING. " + String(en["reason"]).to_upper() + ".", UITheme.ACCENT if on else UITheme.TEXT)
+	nxt.name = "EightBallNext"
+	var cp := G.crew_plan()
+	var cf := bool(G.eightball.get("crew_farm", false))
+	var cnote := _small(kit, ("THE CREW: %s, %s." % [String(WorldDB.DESTINATIONS.get(cp.get("dest", ""), {}).get("name", "STAYING HOME")).to_upper(),
+		String(cp.get("why", "nothing to do")).to_upper()]) if cf else "THE CREW: CREW FARMS IS OFF (RIGHT: CREW).", UITheme.TEXT if cf else UITheme.TEXT_DIM)
+	cnote.name = "CrewNext"
+	# which list
+	var tabs := HBoxContainer.new()
+	tabs.name = "ListTabs"
+	tabs.add_theme_constant_override("separation", 4)
+	kit.add_child(tabs)
+	for w in ["eb", "crew"]:
+		var n := G.goal_list(w).size()
+		var b := _btn("%s (%d)" % ["THE 8-BALL'S LIST" if w == "eb" else "THE CREW'S LIST", n], "List_" + w, show_list.bind(w), 0, which == w, true)
+		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		tabs.add_child(b)
+	var list := G.goal_list(which)
+	_small(kit, ("TOP FIRST. A GOAL THAT CAN'T MOVE NOW IS SKIPPED. 2 RUNS IN A ROW THAT DON'T MOVE IT PAUSE IT FOR %d MINUTES; 2 DEATHS IN A ROW LOWER ITS THREAT BY 1." % int(Balance.GOAL_PAUSE / 60.0)) if which == "eb"
+		else "THE CATS' TRIPS WORK THIS LIST, TOP FIRST (WITH CREW FARMS ON). 2 TRIPS IN A ROW THAT GO WRONG PAUSE A GOAL. THEIR TRIPS DON'T RAISE YOUR BEST THREAT.", UITheme.TEXT_DIM)
+	if list.is_empty():
+		var e := String(G.eightball.get("idle", "rep")) if which == "eb" else String(G.eightball.get("crew_idle", "follow"))
+		_small(kit, "EMPTY. %s" % _idle_text(which, e), UITheme.TEXT_DIM)
+	var active: Dictionary = en["goal"] if which == "eb" else G.active_goal("crew")
+	for i in list.size():
+		_goal_card(kit, i, list[i], active)
+	kit.sep()
+	_add_form(kit)
+
+
+func _idle_text(w: String, mode: String) -> String:
+	match mode:
+		"follow": return "THE CREW HELPS THE 8-BALL WITH ITS GOAL (RIGHT: CREW)."
+		"exo_bp": return "IT FARMS MISSING EXOTIC BLUEPRINTS (RIGHT: %s)." % ("RUNS" if w == "eb" else "CREW")
+		"stop": return ("THE 8-BALL STOPS" if w == "eb" else "THE CATS STAY HOME") + " (RIGHT: %s)." % ("RUNS" if w == "eb" else "CREW")
+	return "IT FIGHTS WHERE REPUTATION IS LOWEST (RIGHT: %s)." % ("RUNS" if w == "eb" else "CREW")
+
+
+func _goal_color(g: Dictionary) -> Color:
+	match GameState.goal_kind(g):
+		"gear":
+			return BuildAds.arch_color(BuildAds.get_ad(String(g.get("ad", ""))).get("arch", ""))
+		"rep", "favor", "contract":
+			var f := String(g.get("fac", ""))
+			return Color(WorldDB.FACTIONS[f]["color"]) if WorldDB.FACTIONS.has(f) else UITheme.ACCENT
+		"exo", "bp":
+			return Color(ItemDB.EXOTIC_COLOR)
+		"cash":
+			return UITheme.CASH
+		"threat":
+			return UITheme.HOT
+	return UITheme.ACCENT
+
+
+func _goal_card(kit: PanelKit, i: int, g: Dictionary, active: Dictionary) -> void:
+	var G := GameState
+	var list := G.goal_list(which)
+	var paused := G.goal_paused(g)
+	var status := G.goal_status(g, which)
+	var is_active := is_same(active, g)
+	var box := VBoxContainer.new()
+	box.name = "goal_%d" % i
+	box.add_theme_constant_override("separation", 2)
+	kit.add_child(box)
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 3)
+	box.add_child(row)
+	var col := _goal_color(g)
+	var l := UITheme.label("%s%d. %s" % ["▶ " if is_active else "", i + 1, G.goal_label(g).to_upper()], 15, col if not paused else UITheme.TEXT_DIM)
+	l.name = "GoalLabel"
+	l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	row.add_child(l)
+	var up := _btn("▲", "GoalUp", func(): G.move_goal_at(i, -1, which), 30)
+	up.disabled = i == 0
+	up.tooltip_text = "Move it up the list."
+	row.add_child(up)
+	var dn := _btn("▼", "GoalDown", func(): G.move_goal_at(i, 1, which), 30)
+	dn.disabled = i == list.size() - 1
+	dn.tooltip_text = "Move it down the list."
+	row.add_child(dn)
+	var sw := _btn("<>", "GoalSwap", func(): G.swap_goal_list(i, which), 34)
+	sw.disabled = which == "eb" and not G.crew_can(G.goal_kind(g))
+	sw.tooltip_text = "Hand it to %s list." % ("the crew's" if which == "eb" else "the 8-Ball's")
+	row.add_child(sw)
+	var held := bool(g.get("hold", false)) or paused
+	var hb := _btn("GO" if held else "II", "GoalHold", func(): G.hold_goal_at(i, not held, which), 42)
+	hb.tooltip_text = "Resume it now (a pause after failures and a threat cut after deaths end too)." if held else "Pause it: the list skips it until you resume it."
+	row.add_child(hb)
+	var xb := _btn("X", "GoalX", func(): G.remove_goal_at(i, which), 30)
+	xb.tooltip_text = "Take it off the list."
+	row.add_child(xb)
+	var st := UITheme.label(status.to_upper(), 13, UITheme.BAD if paused or status.begins_with("waiting") else (UITheme.TEXT if is_active else UITheme.TEXT_DIM))
+	st.name = "GoalStatus"
+	st.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	box.add_child(st)
+	var row2 := HBoxContainer.new()
+	row2.add_theme_constant_override("separation", 4)
+	box.add_child(row2)
+	var pb := PixelBar.new()
+	pb.custom_minimum_size = Vector2(0, 10)
+	pb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	pb.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	pb.fill_color = col
+	pb.set_values(G.goal_progress(g), 1.0)
+	row2.add_child(pb)
+	var adj := G.goal_adj(g)
+	if adj > 0:
+		var al := UITheme.label("THREAT -%d" % adj, 13, UITheme.BAD)
+		al.tooltip_text = "After deaths in a row its runs start and start the truck this much lower, until the kit's power is up %d%%." % int(round((Balance.GOAL_RESUME_POWER - 1.0) * 100.0))
+		al.mouse_filter = Control.MOUSE_FILTER_PASS
+		row2.add_child(al)
+	var bb := _btn("BUDGET: " + G.goal_budget_text(g).to_upper(), "GoalBudget", func(): G.cycle_goal_budget(i, which), 0)
+	bb.tooltip_text = "How long it works this goal: until it's done, a number of runs (trips for the crew), minutes of runs, or (a build) until every part it wears is at your top tier. Press to go round them."
+	row2.add_child(bb)
+	if G.goal_kind(g) == "gear":
+		var fb := _btn("FOR: %s" % G.order_for_name(int(g.get("for", 0))), "OrderFor", func(): G.cycle_order_for(G._index_same(G.orders(), g)), 0)
+		fb.disabled = G.crew.is_empty()
+		fb.tooltip_text = "Who gets this build: you, or a cat on the crew (press to go round them)."
+		row2.add_child(fb)
+		var see := _btn("AD", "GoalAd", func():
+			if hub:
+				hub.showroom_ad(String(g["ad"])), 40)
+		see.tooltip_text = "See the ad in the Showroom."
+		row2.add_child(see)
+
+
+# ----------------------------------------------------------------------- ADD GOAL
+const ADD_KINDS := ["rep", "favor", "unlock", "mats", "exo", "bp", "contract", "threat", "cash", "gear"]
+
+
+func _add_form(kit: PanelKit) -> void:
+	var G := GameState
+	_small(kit, "ADD A GOAL TO %s LIST" % ("THE 8-BALL'S" if which == "eb" else "THE CREW'S"), UITheme.ACCENT)
+	var kinds := ADD_KINDS.filter(func(k): return which == "eb" or G.crew_can(k))
+	var names := kinds.map(func(k): return "A build (from the Showroom)" if k == "gear" else String(G.GOAL_KIND_NAMES[k]))
+	if not kinds.has(_form["kind"]):
+		_form["kind"] = "rep"
+	kit.add_child(_option("GoalKind", names, kinds.find(_form["kind"]), func(idx):
+		_form["kind"] = kinds[idx]
+		_rebuild()))
+	var row := HBoxContainer.new()
+	row.name = "GoalTarget"
+	row.add_theme_constant_override("separation", 4)
+	kit.add_child(row)
+	var facs: Array = WorldDB.FACTION_ORDER
+	match String(_form["kind"]):
+		"rep":
+			var opts := [""] + facs
+			row.add_child(_option("GoalFac", opts.map(func(f): return "every open faction" if f == "" else String(WorldDB.FACTIONS[f]["name"])), opts.find(_form["fac"]), func(idx): _form["fac"] = opts[idx]))
+			var lv := range(1, Balance.REP_LEVELS.size() + 1)
+			row.add_child(_option("GoalLevel", lv.map(func(n): return "level %d" % n), int(_form["level"]) - 1, func(idx): _form["level"] = idx + 1))
+		"favor":
+			if String(_form["fac"]) == "":
+				_form["fac"] = facs[0]
+			row.add_child(_option("GoalFac", facs.map(func(f): return String(WorldDB.FACTIONS[f]["name"])), facs.find(_form["fac"]), func(idx): _form["fac"] = facs[idx]))
+			var am := [50, 100, 200, 500, 1000]
+			row.add_child(_option("GoalAmount", am.map(func(n): return "%d favor" % n), maxi(0, am.find(int(_form["amount"]))), func(idx): _form["amount"] = am[idx]))
+		"unlock":
+			var opts := [""] + WorldDB.DEST_ORDER.filter(func(d): return not G.dest_unlocked(d))
+			row.add_child(_option("GoalDest", opts.map(func(d): return "every map" if d == "" else String(WorldDB.DESTINATIONS[d]["name"])), maxi(0, opts.find(_form["dest"])), func(idx): _form["dest"] = opts[idx]))
+		"mats":
+			var ms: Array = WorldDB.MAT_ORDER
+			row.add_child(_option("GoalMat", ms.map(func(m): return String(WorldDB.MATERIALS[m]["name"])), maxi(0, ms.find(_form["mat"])), func(idx): _form["mat"] = ms[idx]))
+			var am := [1000, 5000, 10000, 25000, 50000, 100000].filter(func(n): return n <= G.mat_cap())
+			if am.is_empty():
+				am = [G.mat_cap()]
+			row.add_child(_option("GoalAmount", am.map(func(n): return UITheme.grouped(n)), maxi(0, am.find(int(_form["amount"]))), func(idx): _form["amount"] = am[idx]))
+			if not am.has(int(_form["amount"])):
+				_form["amount"] = am[0]
+		"exo", "bp":
+			if String(_form["fuel"]) == "" or not FuelDB.FUELS.has(_form["fuel"]):
+				_form["fuel"] = String(G.tanks[0]["fuel"]) if not G.tanks.is_empty() and String(G.tanks[0]["fuel"]) != "" else String(FuelDB.ORDER[0])
+			var fuels: Array = FuelDB.ORDER.filter(func(f): return ExoticDB.FUEL_WORDS.has(f))
+			row.add_child(_option("GoalFuel", fuels.map(func(f): return String(FuelDB.FUELS[f]["name"])), maxi(0, fuels.find(_form["fuel"])), func(idx):
+				_form["fuel"] = fuels[idx]
+				_rebuild()))
+			var slots: Array = ExoticDB.SLOTS
+			row.add_child(_option("GoalSlot", slots.map(func(s): return String(ItemDB.SLOT_NAMES.get(s, s))), maxi(0, slots.find(_form["slot"])), func(idx):
+				_form["slot"] = slots[idx]
+				_rebuild()))
+			row.add_child(_option("GoalRank", ["rank I", "rank II", "rank III"], int(_form["rank"]) - 1, func(idx):
+				_form["rank"] = idx + 1
+				_rebuild()))
+			var x := ExoticDB.get_exotic(ExoticDB.id_of(String(_form["fuel"]), String(_form["slot"]), int(_form["rank"])))
+			if not x.is_empty():
+				_small(kit, "%s (%s, REPUTATION LEVEL %d)%s" % [String(x["name"]).to_upper(), String(WorldDB.FACTIONS[x["faction"]]["name"]).to_upper(), int(ExoticDB.RANK_LEVEL[int(x["rank"])]),
+					"  ·  BLUEPRINT OWNED" if G.exotic_blueprints.has(x["id"]) else ""], Color(ItemDB.EXOTIC_COLOR))
+		"contract":
+			var opts := [""] + facs
+			row.add_child(_option("GoalFac", opts.map(func(f): return "every faction" if f == "" else String(WorldDB.FACTIONS[f]["name"])), maxi(0, opts.find(_form["fac"])), func(idx): _form["fac"] = opts[idx]))
+			var cn := [1, 3, 5, 10, 0]
+			row.add_child(_option("GoalCount", cn.map(func(n): return "keep going" if n == 0 else "%d contract%s" % [n, "" if n == 1 else "s"]), maxi(0, cn.find(int(_form["count"]))), func(idx): _form["count"] = cn[idx]))
+		"threat":
+			var best := int(G.stats.get("best_threat", 0))
+			var steps := [1, 2, 3, 5, 10].map(func(n): return best + n)
+			if not steps.has(int(_form["threat"])):
+				_form["threat"] = steps[0]
+			row.add_child(_option("GoalThreat", steps.map(func(n): return "threat %d" % n), maxi(0, steps.find(int(_form["threat"]))), func(idx): _form["threat"] = steps[idx]))
+			var opts := [""] + WorldDB.DEST_ORDER.filter(func(d): return G.dest_unlocked(d))
+			row.add_child(_option("GoalDest", opts.map(func(d): return "anywhere" if d == "" else String(WorldDB.DESTINATIONS[d]["name"])), maxi(0, opts.find(_form["dest"])), func(idx): _form["dest"] = opts[idx]))
+		"cash":
+			var am := [100000, 500000, 1000000, 5000000, 10000000, 50000000]
+			row.add_child(_option("GoalAmount", am.map(func(n): return UITheme.money(n)), maxi(0, am.find(int(_form["cash"]))), func(idx): _form["cash"] = am[idx]))
+		"gear":
+			_small(kit, "BUILDS ARE ORDERED IN THE SHOWROOM: PICK AN AD (OR + CUSTOM ORDER FOR ONE OF YOUR OWN), CHOOSE WHO IT'S FOR AND PRESS ORDER. A BUILD FOR YOU GOES ON THE 8-BALL'S LIST, ONE FOR A CAT ON THE CREW'S (<> MOVES IT). EVERY ORDER KEEPS A LOADOUT OF ITS BEST KIT ON THE LOADOUT TAB.", UITheme.TEXT_DIM)
+			var sb := kit.action("ORDER A BUILD IN THE SHOWROOM", {}, func():
+				if hub:
+					hub.show_tab(hub.TAB_SHOWROOM), true, "icon_flame")
+			sb.name = "GoShowroom"
+			return
+	var add := kit.action("ADD TO %s LIST" % ("THE 8-BALL'S" if which == "eb" else "THE CREW'S"), {}, _add_goal, true)
+	add.name = "GoalAdd"
+
+
+func _form_goal() -> Dictionary:
+	var f := _form
+	match String(f["kind"]):
+		"rep": return {"kind": "rep", "fac": f["fac"], "level": f["level"]}
+		"favor": return {"kind": "favor", "fac": f["fac"], "amount": f["amount"]}
+		"unlock": return {"kind": "unlock", "dest": f["dest"]}
+		"mats": return {"kind": "mats", "mat": f["mat"], "amount": f["amount"]}
+		"exo", "bp": return {"kind": f["kind"], "exo": ExoticDB.id_of(String(f["fuel"]), String(f["slot"]), int(f["rank"])), "count": 1}
+		"contract": return {"kind": "contract", "fac": f["fac"], "count": f["count"]}
+		"threat": return {"kind": "threat", "threat": f["threat"], "dest": f["dest"] if GameState.dest_unlocked(String(f["dest"])) or String(f["dest"]) == "" else ""}
+		"cash": return {"kind": "cash", "amount": f["cash"]}
+	return {}
+
+
+func _add_goal() -> void:
+	if GameState.add_goal(_form_goal(), which):
+		Sfx.play("buy", -8.0)
+	else:
+		GameState.notify.emit("That goal can't go on this list", UITheme.BAD)
+
+
+# ======================================================================= right: the hands
+func _hands_side() -> void:
+	var G := GameState
+	var kit := _right
+	# one reserve for everything
+	var rrow := HBoxContainer.new()
+	rrow.name = "Reserve"
+	rrow.add_theme_constant_override("separation", 3)
+	kit.add_child(rrow)
+	var rl := UITheme.label("THE HANDS KEEP", 15, UITheme.CASH)
+	rl.tooltip_text = "One reserve for every hand: the share of your Energy Sprinkles the 8-Ball (crafting, blueprints, the truck engine, tempering) and the Overseer never spend into."
+	rl.mouse_filter = Control.MOUSE_FILTER_PASS
+	rrow.add_child(rl)
+	for r in Balance.AUTO_RESERVES:
+		var b := _btn("%d%%" % int(round(float(r) * 100.0)), "keep_%d" % int(round(float(r) * 100.0)), func(): G.set_auto_reserve(float(r)), 0,
+			absf(G.auto_reserve - float(r)) < 0.001, true)
+		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		b.tooltip_text = rl.tooltip_text
+		rrow.add_child(b)
+	var tabs := HFlowContainer.new()
+	tabs.name = "Sections"
+	tabs.add_theme_constant_override("h_separation", 3)
+	tabs.add_theme_constant_override("v_separation", 3)
+	kit.add_child(tabs)
+	for s in SECTIONS:
+		var b := _btn(String(s[1]), "Section_" + String(s[0]), show_section.bind(String(s[0])), 0, section == s[0], true)
+		tabs.add_child(b)
+	kit.sep()
+	match section:
+		"runs": _runs(kit)
+		"crew": _crew(kit)
+		"workshop": _workshop(kit)
+		"kitchen": _kitchen(kit)
+		"yard": _yard(kit)
+		"log": _log(kit)
+
+
+func _no_eightball(kit: PanelKit) -> bool:
+	if GameState.eightball.is_empty():
+		_small(kit, "HIRE THE MAGIC 8-BALL (LEFT) FIRST.", UITheme.TEXT_DIM)
+		return true
+	return false
+
+
+# ----------------------------------------------------------------------- RUNS
+func _runs(kit: PanelKit) -> void:
+	var G := GameState
+	kit.header("Runs", UITheme.ACCENT, "icon_shoggoth", "the 8-Ball and the Shoggoth")
+	# the Shoggoth drives (your runs too); the 8-Ball's runs always have it driving
+	var ron := G.remote_on
+	var r := _switch(kit, "RemoteRow", "SHOGGOTH REMOTE CONTROL (YOUR RUNS)", ron, func(): G.set_remote(not G.remote_on),
+		"Start your own runs with the Shoggoth driving the pig. It eats 1 cut of meat in %d while it drives. The 8-Ball's runs always have it driving; [R] in a run hands the controls back and forth." % int(round(1.0 / Balance.REMOTE_TAX)))
+	(r.get_node("RemoteRowToggle") as Button).name = "RemoteToggle"
+	var trow := HBoxContainer.new()
+	trow.name = "RemoteTruckRow"
+	kit.add_child(trow)
+	var tl := UITheme.label("TRUCK: " + G.remote_truck_text(G.destination), 15, RunHUD.REMOTE_COLOR)
+	tl.name = "RemoteTruck"
+	tl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	tl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	trow.add_child(tl)
+	var ch := G.remote_truck_choices()
+	var at := ch.find(G.remote_truck)
+	for step in [-1, 1]:
+		var sb := _btn("-" if step < 0 else "+", "Truck%s" % ("Minus" if step < 0 else "Plus"), func(): G.cycle_remote_truck(step), 40)
+		sb.disabled = (step < 0 and at <= 0) or (step > 0 and at >= ch.size() - 1)
+		trow.add_child(sb)
+	_small(kit, "THE SHOGGOTH AIMS, BURNS, VENTS AND SWAPS TANKS, AND STARTS THE TRUCK AT THAT THREAT OR WHEN THE PIG IS DOWN TO %d HP." % Balance.REMOTE_HURT_HP, UITheme.TEXT_DIM)
+	if _no_eightball(kit):
+		return
+	var eb := G.eightball
+	kit.sep()
+	_small(kit, "WHERE ITS RUNS START", UITheme.ACCENT)
+	_choices(kit, "StartMode", "start_", [["dial", "YOUR DIAL", "Each map's START THREAT dial, as you set it on the Map tab."],
+		["comfort", "COMFORTABLE", "%d levels under where the Shoggoth starts the truck (up to your best there minus %d)." % [Balance.GOAL_START_UNDER, int(Balance.START_THREAT_GAP)]],
+		["push", "PUSH", "As high as the dial may go: your best there minus %d." % int(Balance.START_THREAT_GAP)]], G.start_mode(), func(v): G.set_eightball_start_mode(v))
+	_small(kit, "A BEST-THREAT GOAL ALWAYS STARTS AS HIGH AS IT MAY; EXOTIC MATERIALS NO LOWER THAN THREAT %d. 2 DEATHS IN A ROW LOWER A GOAL'S START AND TRUCK BY 1 UNTIL THE KIT'S POWER IS UP %d%%." % [ExoticDB.DROP_FROM - 2, int(round((Balance.GOAL_RESUME_POWER - 1.0) * 100.0))], UITheme.TEXT_DIM)
+	_small(kit, "WHEN ITS LIST IS EMPTY (OR EVERY GOAL WAITS)", UITheme.ACCENT)
+	_choices(kit, "IdleMode", "idle_", [["rep", "LOWEST REPUTATION", "Fight on the turf of the open faction with the lowest reputation."],
+		["exo_bp", "EXOTIC BLUEPRINTS", "Farm the reputation and favor for the exotic blueprints you don't have (fuels you've built first, lowest rank first), and buy them."],
+		["stop", "STOP", "Switch itself off."]], String(eb.get("idle", "rep")), func(v): G.set_eightball_idle(v))
+	var ad := G.eightball_ad()
+	var o := G.eightball_order()
+	var tgt = G._owner_call(int(o.get("for", 0)), func(): return G.ad_target_slot(ad)) if not ad.is_empty() else ""
+	tgt = String(tgt) if tgt != null else ""
+	var picks := bool(eb.get("picks", true))
+	_switch(kit, "EightBallPicks", ("TARGETED LOOT: BUYS THE %s PICK (%d SHARDS) WHERE IT FIGHTS FOR A BUILD" % [String(ItemDB.SLOT_NAMES[tgt]).to_upper(), EndgameDB.TARGET_PICK_SHARDS]) if tgt != ""
+		else "TARGETED LOOT PICKS FOR ITS BUILDS (%d SHARDS)" % EndgameDB.TARGET_PICK_SHARDS, picks, func(): G.set_eightball_picks(not bool(G.eightball.get("picks", true))),
+		"On: on a run for a build it buys the targeted-loot pick for the slot the build needs (unless it's today's featured slot there already). Picks bought: %d." % int(eb.get("bought", 0)))
+	var gw := bool(eb.get("gauntlet", false))
+	_switch(kit, "EightBallGauntlet", "THE WEEKLY GAUNTLET: ITS FIRST RUN EACH WEEK" + ("" if G.can_run_gauntlet() else " (REACH THREAT %d FIRST)" % EndgameDB.GAUNTLET_START_THREAT), gw,
+		func(): G.set_eightball_gauntlet(not bool(G.eightball.get("gauntlet", false))), "On: once a week, the 8-Ball's first run is this week's Gauntlet (your score goes on the board).")
+	_small(kit, "%d S AFTER YOU'RE BACK IN THE SMOKEHOUSE IT STARTS THE RUN WITH THE SHOGGOTH DRIVING, LEAVES THE RESULT SCREEN BY ITSELF AND GOES AGAIN. RUNS SO FAR: %d." % [int(Balance.EIGHTBALL_DELAY), int(eb.get("runs", 0))], UITheme.TEXT_DIM)
+	var pb := kit.action("PUT THE 8-BALL AWAY", {}, func():
+		G.let_eightball_go()
+		Sfx.play("ui_click", -8.0))
+	pb.name = "PutEightBallAway"
+
+
+# ----------------------------------------------------------------------- CREW
+func _crew(kit: PanelKit) -> void:
+	var G := GameState
+	kit.header("The crew", UITheme.ACCENT, "icon_cat", "trips for the crew's list")
+	if _no_eightball(kit):
+		return
+	var eb := G.eightball
+	var on := bool(eb.get("crew_farm", false))
+	var cp := G.crew_plan()
+	_switch(kit, "CrewFarm", "CREW FARMS: EVERY IDLE, RESTED CAT GOES OUT BY ITSELF", on, func(): G.set_crew_farm(not bool(G.eightball.get("crew_farm", false))),
+		"On: the 8-Ball sends every idle, rested cat out at the highest threat it's safe at (a cat with an order wears it first, the rest take the best free parts), for the crew's list. Cats sent so far: %d." % int(eb.get("crew_sent", 0)))
+	var mins := HBoxContainer.new()
+	mins.name = "CrewMinutes"
+	mins.add_theme_constant_override("separation", 3)
+	kit.add_child(mins)
+	mins.add_child(UITheme.label("TRIPS", 14, UITheme.TEXT_DIM))
+	for m in Balance.CREW_TRIP_MINUTES:
+		var mb := _btn(("%dM" % m) if m < 60 else ("%dH" % (m / 60)), "crew_min_%d" % m, func(): G.set_crew_minutes(m), 0, int(eb.get("crew_minutes", 60)) == m, true)
+		mb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		mins.add_child(mb)
+	_small(kit, "WHEN THE CREW'S LIST IS EMPTY (OR EVERY GOAL WAITS)", UITheme.ACCENT)
+	_choices(kit, "CrewIdle", "crew_idle_", [["follow", "HELP THE 8-BALL", "Work the 8-Ball's current goal (where a trip can), else what the 8-Ball does with an empty list."],
+		["rep", "LOWEST REPUTATION"], ["exo_bp", "EXOTIC BLUEPRINTS"], ["stop", "STAY HOME"]], String(eb.get("crew_idle", "follow")), func(v): G.set_crew_idle(v))
+	var away := 0
+	for e in G.crew:
+		away += 1 if G.crew_away(e) else 0
+	_small(kit, ("CATS: %d OUT, %d HOME." % [away, G.crew.size() - away]) if not G.crew.is_empty() else "NO CATS YET: HIRE THEM AT THE CAT COUNTER.", UITheme.TEXT_DIM)
+	_small(kit, ("NEXT TRIP: %s, %s." % [String(WorldDB.DESTINATIONS[cp["dest"]]["name"]).to_upper(), String(cp.get("why", "")).to_upper()]) if WorldDB.DESTINATIONS.has(String(cp.get("dest", "")))
+		else "NEXT TRIP: NONE (THE CATS STAY HOME).", UITheme.TEXT if on else UITheme.TEXT_DIM)
+
+
+# ----------------------------------------------------------------------- WORKSHOP
+func _workshop(kit: PanelKit) -> void:
+	var G := GameState
+	kit.header("Workshop", UITheme.ACCENT, "icon_bench", "crafting, equipping and the stash")
+	var n := G.stash.size()
+	var sl := _small(kit, "STASH: %d PARTS%s" % [n, ("  ·  PAST %d THE SMOKEHOUSE SLOWS DOWN: SCRAP WHAT YOU DON'T NEED" % Balance.STASH_WARN) if n > Balance.STASH_WARN else ""],
+		UITheme.BAD if n > Balance.STASH_WARN else UITheme.TEXT)
+	sl.name = "StashCount"
+	if _no_eightball(kit):
+		return
+	var eb := G.eightball
+	var ad := G.eightball_ad()
+	var plan := G.eightball_craft_plan(ad)
+	var names := plan.map(func(st): return String(st["label"]).to_upper())
+	var txt := "CRAFT FOR THE ORDERS"
+	if ad.is_empty():
+		txt += ": NO ORDER ON THE 8-BALL'S LIST"
+	elif names.is_empty():
+		txt += ": NOTHING IT CAN CRAFT NOW"
+	else:
+		txt += ": " + ", ".join(PackedStringArray(names.slice(0, 4))) + (" +%d MORE" % (names.size() - 4) if names.size() > 4 else "")
+	_switch(kit, "EightBallCraft", txt, bool(eb.get("craft", false)), func(): G.set_eightball_craft(not bool(G.eightball.get("craft", false))),
+		"On: before and after each 8-Ball run it crafts what the 8-Ball's first order lacks: set pieces up to 4 (buying their blueprints with shards), a lane part at your top tier for each slot below it (lanes you know), and the exotic upgrade. Crafted so far: %d." % int(eb.get("crafted", 0)))
+	var o := G.eightball_order()
+	var miss := G.order_missing(o) if not o.is_empty() else []
+	_switch(kit, "EightBallAuto", "EQUIP BEST AFTER EACH RUN UNTIL MATCHED" + (("  ·  MATCHED" if miss.is_empty() else "  ·  %d TO GO" % miss.size()) if not o.is_empty() else ""),
+		bool(eb.get("auto_equip", true)), func(): G.set_eightball_auto_equip(not bool(G.eightball.get("auto_equip", true))),
+		"On: after each run (and each crew trip) it equips the best you have for each order on whoever it's for (a cat while it's home), until they wear the whole ad; then the order leaves its list. Off: only the new loot for it is put on.")
+	_switch(kit, "EightBallTemper", "TEMPER WORN PARTS (LEAST TEMPERED FIRST, BEFORE EACH RUN)", bool(eb.get("temper", false)), func(): G.set_eightball_temper(not bool(G.eightball.get("temper", false))),
+		"On: before each 8-Ball run it tempers the Malevolent T4 parts you wear, the least tempered first, while it can pay without going under the reserve. Tempered so far: %d." % int(eb.get("tempered", 0)))
+	var sc := bool(eb.get("scrap_unwanted", false))
+	var srow := _switch(kit, "ScrapUnwanted", "SCRAP WHAT NO ORDER WANTS", sc, func(): G.set_scrap_unwanted(not bool(G.eightball.get("scrap_unwanted", false))),
+		"On: loot from runs and crew trips that no order on either list wants is scrapped on the way home (in place of the loot filter). Keystones and exotics are always kept.")
+	(srow.get_node("ScrapUnwantedToggle") as Button).name = "ScrapUnwantedToggle"
+	var n_now := G.unwanted_parts().size()
+	var sn := _btn("SCRAP %d NOW" % n_now, "ScrapUnwantedNow", func():
+		var got := G.scrap_unwanted_now()
+		Sfx.play("scrap", -6.0)
+		G.notify.emit("Scrapped %d parts no order wants: %s" % [int(got.get("n", 0)), G.gains_text(got)], UITheme.ACCENT), 0)
+	sn.disabled = n_now == 0
+	sn.tooltip_text = "Scrap the %d parts in your stash no order wants (not worn, locked, on a cat, in a saved loadout, keystones or exotics)." % n_now
+	srow.add_child(sn)
+	srow.move_child(sn, 1)
+	var old_locks := G.old_order_locks().size()
+	if old_locks > 0:
+		var ub := UITheme.button("UNLOCK %d LOCKED PARTS NO ORDER USES" % old_locks)
+		ub.name = "UnlockOldLocks"
+		ub.custom_minimum_size = Vector2(0, 30)
+		ub.add_theme_font_size_override("font_size", SMALL)
+		ub.tooltip_text = "Locked parts no order uses (not worn, not on a cat, not in a saved loadout, not keystones or exotics).\nParts locked before v0.8.3 don't say whether you or the 8-Ball locked them, so this asks first: it unlocks yours too."
+		ub.pressed.connect(func():
+			if not ub.has_meta("armed"):
+				ub.set_meta("armed", true)
+				ub.text = "CONFIRM: UNLOCK %d (YOURS TOO)" % old_locks
+				ub.add_theme_color_override("font_color", UITheme.BAD)
+				return
+			var k := G.unlock_old_order_locks()
+			Sfx.play("ui_click", -8.0)
+			G.notify.emit("Unlocked %d parts no order uses" % k, UITheme.ACCENT))
+		kit.add_child(ub)
+	_small(kit, "THE LOOT FILTER (LOADOUT TAB) DECIDES WHAT RUNS KEEP WHEN SCRAP WHAT NO ORDER WANTS IS OFF.", UITheme.TEXT_DIM)
+
+
+# ----------------------------------------------------------------------- KITCHEN
+func _kitchen(kit: PanelKit) -> void:
+	var G := GameState
+	kit.header("Kitchen", UITheme.ACCENT, "icon_kitchen", "the chef cat, feasts and the counter")
+	if G.chef.is_empty():
+		_small(kit, "NO CHEF YET. HIRE ONE IN THE KITCHEN (PRODUCTION > KITCHEN > CHEF): IT BREWS AND SAUCES FOR YOU FOR %d%% OF MEAT SALES." % int(round(Balance.CHEF_CUT * 100.0)), UITheme.TEXT_DIM)
+		var gk := kit.action("GO TO THE KITCHEN", {}, func():
+			if hub:
+				hub.show_tab(hub.TAB_PRODUCTION)
+				hub.production_tab.select({"kind": "kitchen"}), true, "icon_cat")
+		gk.name = "GoKitchen"
+	else:
+		var fac := G.target_faction()
+		kit.stat("Chef " + String(G.chef["name"]), G.chef_status().to_lower(), UITheme.GOOD)
+		kit.stat("Cooks for", "the neutral market" if fac == "" else String(WorldDB.FACTIONS[fac]["name"]), UITheme.ACCENT)
+		_small(kit, "IT COOKS FOR THE SMOKER'S TARGET (KITCHEN > MEAT LOCKER) OR WHERE THE TRUCK IS PARKED. A CONTRACT GOAL POINTS IT AT THAT FACTION BY ITSELF.", UITheme.TEXT_DIM)
+	kit.sep()
+	_small(kit, "A FEAST BEFORE EVERY RUN (YOURS AND THE 8-BALL'S), WHENEVER YOU HAVE WHAT IT TAKES:", UITheme.ACCENT)
+	var opts := [["", "NONE"]]
+	for id in WorldDB.FEAST_ORDER:
+		opts.append([id, String(WorldDB.FEASTS[id]["name"]).to_upper(), String(WorldDB.FEASTS[id]["text"])])
+	_choices(kit, "FeastAuto", "Auto_", opts, G.feast_auto, func(v): G.set_feast_auto(v))
+	if G.feast_auto != "":
+		var miss := G.feast_missing(G.feast_auto)
+		_small(kit, ("STILL NEEDS " + ", ".join(PackedStringArray(miss)) + ".") if not miss.is_empty() else "READY TO COOK.", UITheme.TEXT_DIM if not miss.is_empty() else UITheme.GOOD)
+	kit.sep()
+	_small(kit, "THE COUNTER: CATS COME TO THE TRUCK AND THE STOCK SELLS BY ITSELF. HIGH FIVES ARE YOURS.", UITheme.TEXT_DIM)
+
+
+# ----------------------------------------------------------------------- YARD
+func _yard(kit: PanelKit) -> void:
+	var G := GameState
+	var o := G.overseer
+	kit.header("The Overseer", UITheme.ACCENT, "", "it buys Production upgrades")
+	if o.is_empty():
+		_small(kit, "ASLEEP ABOVE THE YARD. WAKE IT FROM THE PRODUCTION TAB (CLICK THE EYE): NO FEE. IT BUYS PRODUCTION UPGRADES FOR YOU, THE CHEAPEST FIRST, ONE EVERY %d S AT MOST, NEVER TOUCHING THE RESERVE ABOVE." % int(Balance.OVERSEER_EVERY), UITheme.TEXT_DIM)
+		var gy := kit.action("GO TO THE YARD", {}, func():
+			if hub:
+				hub.show_tab(hub.TAB_PRODUCTION)
+				hub.production_tab.select({"kind": "overseer"}), true)
+		gy.name = "GoYard"
+		return
+	var on := G.overseer_on()
+	var r := _switch(kit, "OverseerOnRow", "WATCHING" if on else "SWITCHED OFF", on, func(): G.set_overseer(not G.overseer_on()))
+	(r.get_node("OverseerOnRowToggle") as Button).name = "OverseerToggle"
+	var nx := G.overseer_next()
+	var nl := _small(kit, "", UITheme.ACCENT)
+	nl.name = "OverseerNext"
+	if not nx.is_empty():
+		nl.text = "NEXT: %s  ·  %s" % [String(nx["label"]).to_upper(), G.cost_text(nx["cost"])]
+	else:
+		var opts := G.overseer_options()
+		nl.text = ("SAVING UP FOR %s  ·  %s" % [String(opts[0]["label"]).to_upper(), G.cost_text(opts[0]["cost"])]) if not opts.is_empty() else "NOTHING LEFT TO BUY IN ITS GROUPS."
+	_small(kit, "WHAT IT MAY BUY", UITheme.TEXT_DIM)
+	for c in G.OVERSEER_CATS:
+		var cur := bool(o["cats"].get(c, false))
+		var row := _switch(kit, "cat_" + c, String(G.OVERSEER_CAT_NAMES[c]).to_upper(), cur, func(): G.set_overseer_cat(c, not bool(G.overseer["cats"].get(c, false))))
+		(row.get_node("cat_%sToggle" % c) as Button).name = "Toggle"
+	_small(kit, "NEW STILL ATTACHMENTS ARE YOUR CHOICE: IT ONLY LEVELS ONES YOU'VE FITTED. IT WORKS WHILE THE GAME RUNS, NOT WHILE IT'S CLOSED.", UITheme.TEXT_DIM)
+	kit.stat("Bought", "%d upgrades" % int(o.get("bought", 0)))
+	kit.stat("Spent", UITheme.money(int(o.get("spent", 0))), UITheme.CASH)
+	var db := kit.action("CLOSE THE EYE (DISMISS IT)", {}, func():
+		G.dismiss_overseer()
+		Sfx.play("ui_click", -8.0), true)
+	db.name = "DismissOverseer"
+
+
+# ----------------------------------------------------------------------- LOG
+func _log(kit: PanelKit) -> void:
+	var G := GameState
+	kit.header("Log", UITheme.ACCENT, "", "what the hands did, newest first")
+	if G.auto_log.is_empty():
+		_small(kit, "NOTHING YET.", UITheme.TEXT_DIM)
+	var t := G.now()
+	var n := 0
+	for i in range(G.auto_log.size() - 1, -1, -1):
+		var e: Dictionary = G.auto_log[i]
+		var who := String({"EIGHTBALL": "8-BALL", "OVERSEER": "OVERSEER", "CHEF": "CHEF"}.get(String(e["who"]), String(e["who"])))
+		var l := _small(kit, "%s AGO · %s: %s" % [UITheme.time_text(maxf(0.0, t - float(e["t"]))).to_upper(), who, String(e["text"]).to_upper()], UITheme.TEXT if n < 5 else UITheme.TEXT_DIM)
+		l.add_theme_font_size_override("font_size", 14)
+		n += 1
+		if n >= 25:
+			break

@@ -23,6 +23,8 @@ extends RefCounted
 ##   margin    9-slice border (in texture pixels) for UI skins
 ##   hotspot   cursor click point
 ## Missing files fall back to a magenta checker so the game keeps running.
+## v0.8.5: the flamethrower rig's parts ("rig_" ids) are generated into data/rig_art.gd by
+## tools/art_v4/rig_parts.py; Art looks there too.
 ## See ART_GUIDE.md for every sprite's size and intent.
 
 const S := 1.0   # HD art is drawn at native resolution and shown 1:1 (the old low-res placeholders used 3.0)
@@ -30,36 +32,40 @@ const S := 1.0   # HD art is drawn at native resolution and shown 1:1 (the old l
 const SPRITES := {
 	# ------------------------------------------------------------- player
 	"player_body": {
-		"path": "res://assets/sprites/player/pigman_body.png", "size": Vector2(576, 144),
-		"hframes": 4, "vframes": 1, "scale": S,
-		"origin": Vector2(69, 141),
+		"path": "res://assets/sprites/player/pigman_body.png", "size": Vector2(1280, 144),
+		"hframes": 5, "vframes": 1, "scale": S,
+		"origin": Vector2(128, 141),
 		"anims": {
 			"idle": {"frames": [0, 0, 0, 0, 0, 0, 0, 1], "fps": 5.0, "loop": true},
 			"hurt": {"frames": [2], "fps": 1.0, "loop": false},
 			"dead": {"frames": [3], "fps": 1.0, "loop": false},
+			"stand": {"frames": [4], "fps": 1.0, "loop": false},
 		},
-		# shoulder = arm pivot; pack = bottom-centre of the tank nearest the body (the frame's
-		# bay_0 lands here, v0.6.5); hose_0..3 = where the fuel line runs: over the back of
-		# the shoulder, down its front, and under the arm to the gun
-		"points": {"shoulder": Vector2(75, 72), "pack": Vector2(21, 101),
-				   "hose_0": Vector2(41, 35), "hose_1": Vector2(48, 55), "hose_2": Vector2(57, 77), "hose_3": Vector2(87, 84)},
+		# v0.8.7: the pig from Brian's sheet (tools/art_v4/sheet_cut.py): the Holding Pose without his
+		# reaching arm, the Dead render, the Standing render (spare). shoulder = the aim pivot: the fist
+		# at his chest that holds the grip; arm_shoulder = where the reaching arm turns.
+		"points": {"shoulder": Vector2(138.5, 61.9), "arm_shoulder": Vector2(151.8, 57.7), "fist": Vector2(179.1, 57.7)},
 	},
 	"player_arm": {
 		"path": "res://assets/sprites/player/pigman_arm.png", "size": Vector2(432, 72),
 		"hframes": 3, "vframes": 1, "scale": S,
-		"origin": Vector2(21, 33),                       # shoulder pivot
+		"origin": Vector2(21, 33),                       # the aim pivot (the fist at his chest)
 		"anims": {
 			"idle": {"frames": [0], "fps": 1.0, "loop": true},
 			"fire": {"frames": [1, 2], "fps": 20.0, "loop": true},
 		},
-		# v0.6.5: gun = where the receiver bolts on (just past the cuff), shroud = centre of the
-		# barrel jacket, nozzle = the nozzle's mount (the muzzle = this + the nozzle's tip)
-		"points": {"gun": Vector2(78, 34), "shroud": Vector2(125, 34), "nozzle": Vector2(140, 33)},
-		# columns of each frame kept: the sheet still draws the old bare wand, the rig cuts it off at
-		# the cuff. recoil = how far each frame's cuff sits from frame 0's (the gun follows it).
-		"cut": [80, 76, 78], "recoil": [0, -4, -2],
+		# gun = where the receiver bolts on (its pistol grip in the fist at his chest), shroud = the
+		# barrel's middle, nozzle = the nozzle's mount (the muzzle = this + the nozzle's tip).
+		# v0.8.7: the frames are empty (his arms are the body and player_forearm); recoil = how far the
+		# gun kicks back; fist_line = the height (from the pivot) the reaching fist holds the barrel at.
+		"points": {"gun": Vector2(19, 24), "shroud": Vector2(61, 24), "nozzle": Vector2(103, 23), "fist_line": Vector2(40, 27)},
+		"cut": [144, 144, 144], "recoil": [0, -4, -2],
 	},
-	"player_hands": {"path": "res://assets/sprites/player/pigman_hands.png", "size": Vector2(144, 72), "scale": S, "origin": Vector2(21, 33)},
+	# v0.8.7: the fist at his chest, drawn over the gun's grip (origin = the pivot; it doesn't turn)
+	"player_hands": {"path": "res://assets/sprites/player/pigman_hands.png", "size": Vector2(11, 15), "scale": S, "origin": Vector2(5.5, 7.0)},
+	# v0.8.7: his reaching arm (origin = its shoulder): turned so the fist stays on the barrel
+	"player_forearm": {"path": "res://assets/sprites/player/pigman_forearm.png", "size": Vector2(40, 28), "scale": S, "origin": Vector2(3.8, 12.8),
+		"points": {"fist": Vector2(31.1, 12.8)}},
 	# ------------------------------------------------------------- modular flamethrower parts
 	# origin = the pixel that sits on the arm's mount point. Nozzles also name the "tip" (muzzle).
 	"part_nozzle_pinhole": {"path": "res://assets/sprites/parts/nozzle_pinhole.png", "size": Vector2(39, 24), "scale": S, "origin": Vector2(0, 9), "points": {"tip": Vector2(39, 9)}},
@@ -276,6 +282,12 @@ const SPRITES := {
 		"hframes": 3, "vframes": 1, "scale": S, "origin": Vector2(24, 24),
 	},
 	"pickup_crate": {"path": "res://assets/sprites/pickups/crate.png", "size": Vector2(48, 48), "scale": S, "origin": Vector2(24, 24)},
+	# v0.8.7: the MEAT truck (tools/art_v4/truck_cut.py, from Brian's Midjourney render). origin =
+	# the deck, where the pig stands on the roof; exhaust = the stack over the cab (engine smoke);
+	# tail = the tip of the rear spikes; front = the bumper.
+	# v0.8.7: from Brian's sheet (tools/art_v4/sheet_cut.py); origin = where the pig stands on the rear deck
+	"meat_truck": {"path": "res://assets/sprites/env/meat_truck.png", "size": Vector2(508, 205), "scale": S, "origin": Vector2(451, 26),
+		"points": {"exhaust": Vector2(478, 155), "tail": Vector2(480, 170), "front": Vector2(0, 185), "roof": Vector2(451, 21)}},
 	"food_truck": {
 		"path": "res://assets/sprites/env/food_truck.png", "size": Vector2(600, 150),
 		"hframes": 2, "vframes": 1, "scale": S, "origin": Vector2(150, 147),

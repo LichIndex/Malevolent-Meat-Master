@@ -1,0 +1,213 @@
+extends Node
+## v0.9.3 checks: the build's identity; MAP BOSSES (BossDB): one for every place, with a name and a
+## theme; the odds (none below BOSS_FROM, rising with threat, capped, the BALANCE knob, 0 = off);
+## its pools (BOSS_POOL_MULT times an elite's, shared out by the map's theme: nearly all health on a
+## health map, armor on an armor map, shields on a shield map, even on a balanced one), slower and
+## bigger; in a run: it comes at a high threat, one at a time, stays at the truck and hits for
+## BOSS_HIT every BOSS_HIT_EVERY s, and dropping it gives the map's exotic material (a theme-mate's
+## where the map has none) and maybe a keystone; the fuel that answers the theme brings it down
+## faster; the BALANCE menu's boss knobs; the guide.
+##   godot --headless --path . res://tests/v093_test.tscn
+
+const TEST_SAVE := "user://v093_test_save.json"
+
+var passed := 0
+var failed := 0
+
+
+func check(cond: bool, what: String) -> void:
+	if cond:
+		passed += 1
+		print("PASS ", what)
+	else:
+		failed += 1
+		print("FAIL ", what)
+
+
+func _ready() -> void:
+	GameState.save_path = TEST_SAVE
+	GameState.slot_base = TEST_SAVE
+	GameState.new_game()
+	_identity()
+	_db()
+	_pools()
+	await _run_boss()
+	_answers()
+	_knobs()
+	_guide()
+	GameState.autosave = false
+	RunController.sim = false
+	var real := ProjectSettings.globalize_path(TEST_SAVE)
+	for f in DirAccess.get_files_at(real.get_base_dir()):
+		if f.begins_with(real.get_file().trim_suffix(".json")):
+			DirAccess.remove_absolute(real.get_base_dir().path_join(f))
+	print("v0.9.3 checks: %d passed, %d failed" % [passed, failed])
+	get_tree().quit(1 if failed > 0 else 0)
+
+
+func _frames(n := 2) -> void:
+	for i in n:
+		await get_tree().process_frame
+
+
+func _identity() -> void:
+	var dir := String(ProjectSettings.get_setting("application/config/custom_user_dir_name"))
+	check(dir == "MalevolentMeatMaster_v093" and GameState.SAVE_PATH == "user://meatmaster_v093_save.json", "v0.9.3 keeps its own save folder and file")
+	var e: Array = GameState.OLD_SAVES[0]
+	check(str(e[0]) == "v0.9.2" and str(e[2]) == "meatmaster_v092_save.json" and e.size() == 5 and int(e[4]) == 3, "a v0.9.2 save is offered first, slot by slot")
+	check(Wiki._version() == "v0.9.3", "the guide is for v0.9.3")
+	var mm := (load("res://scenes/main_menu.tscn") as PackedScene).instantiate()
+	check((mm.get_node("Footer") as Label).text.begins_with("v0.9.3"), "the main menu says v0.9.3")
+	mm.free()
+
+
+func _db() -> void:
+	check(WorldDB.DESTINATIONS.keys().all(func(d): return BossDB.BOSSES.has(d)), "every place has a boss")
+	var names := {}
+	for d in BossDB.BOSSES:
+		names[BossDB.boss_name(d)] = true
+	check(names.size() == BossDB.BOSSES.size(), "each with its own name")
+	check(WorldDB.DESTINATIONS.keys().all(func(d): return not BossDB.materials(d).is_empty()), "and exotic material to drop at every place")
+	check(BossDB.materials("tank_graveyard").all(func(m): return BossDB.theme_of(String(ExoticDB.MATERIALS[m]["dest"])) == "armor") and BossDB.materials("smelter_pits") == ["exo_slag"],
+		"its own place's material, or its theme-mates' (the Tank Graveyard drops the armor maps')")
+	check(is_zero_approx(BossDB.chance(Balance.BOSS_FROM)) and is_zero_approx(BossDB.chance(1.0)), "no bosses below threat %d" % int(Balance.BOSS_FROM))
+	check(BossDB.chance(10.0) > BossDB.chance(6.0) and BossDB.chance(60.0) <= Balance.BOSS_CHANCE_MAX + 0.0001, "the odds rise with threat, up to a cap")
+	check(BossDB.material_count(20) > BossDB.material_count(4), "deeper bosses drop more material")
+
+
+func _boss_at(dest: String, threat: float) -> Enemy:
+	var e := Enemy.new()
+	var growth := {}
+	for p in Enemy.POOLS:
+		growth[p] = GameState.growth(dest, p)
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 7
+	var tid := EnemyDB.pick(threat, rng, WorldDB.DESTINATIONS[dest]["roster"])
+	e.setup(tid, growth, threat, 1.0, true, "", rng)
+	var total := 0.0
+	for p in Enemy.POOLS:
+		total += e.max_pools[p]
+	e.set_meta("elite_total", total)
+	e.set_meta("speed0", e.speed)
+	e.make_boss(BossDB.boss_name(dest), BossDB.color(dest), BossDB.THEME_POOLS[BossDB.theme_of(dest)], Balance.BOSS_POOL_MULT)
+	return e
+
+
+func _pools() -> void:
+	for pair in [["sewer_delta", "health"], ["rust_flats", "armor"], ["glow_crater", "shield"]]:
+		var e := _boss_at(pair[0], 15.0)
+		var tot := 0.0
+		for p in Enemy.POOLS:
+			tot += e.max_pools[p]
+		var main_share: float = e.max_pools[pair[1]] / tot
+		check(main_share >= 0.7 and absf(tot - float(e.get_meta("elite_total")) * Balance.BOSS_POOL_MULT) < 1.0,
+			"%s's boss: %d%% %s, %d times an elite's pools" % [pair[0], int(main_share * 100.0), pair[1], int(Balance.BOSS_POOL_MULT)])
+		e.free()
+	var b := _boss_at("outskirts", 15.0)
+	check(b.max_pools.values().all(func(v): return v > 0.0) and b.max_pools["health"] / b.max_pools["armor"] < 1.2, "a balanced map's boss: all three alike")
+	check(b.boss and b.elite and b.speed < float(b.get_meta("speed0")) and b.radius > float(EnemyDB.TYPES[b.type_id]["radius"]) * 1.5, "a boss is an elite, slower and much bigger")
+	b.free()
+
+
+func _run_boss() -> void:
+	var G := GameState
+	G.new_game()
+	G.destination = "sewer_delta"
+	RunController.sim = true
+	RunController.sim_seed = 42
+	RunController.sim_start_threat = 14.0
+	var keep := [Balance.BOSS_CHANCE_MAX, Balance.BOSS_CHANCE_PER_THREAT, Balance.BOSS_CHECK]
+	Balance.BOSS_CHANCE_MAX = 1.0
+	Balance.BOSS_CHANCE_PER_THREAT = 1.0
+	Balance.BOSS_CHECK = 0.5
+	G.prepare_run()
+	var run = load("res://scenes/run.tscn").instantiate()
+	add_child(run)
+	var spawned: Enemy = null
+	for i in 200:
+		await get_tree().physics_frame
+		if run.boss != null:
+			spawned = run.boss
+			break
+	check(spawned != null and spawned.boss and spawned.boss_name == "The Bloated Matriarch", "at a high threat, a boss comes to the Sewer Delta: %s" % (spawned.boss_name if spawned else "none"))
+	if spawned == null:
+		run.queue_free()
+		return
+	var n := 0
+	for i in 30:
+		await get_tree().physics_frame
+		n = run.enemies.filter(func(e): return e.boss).size()
+		if n > 1:
+			break
+	check(n == 1, "one at a time")
+	# at the truck: it stays and hits
+	run.player.hp = 10
+	run.player.temp_hp = 0.0
+	spawned.position = spawned.target
+	spawned.blow_t = 0.0
+	var hp0: int = run.player.hp
+	for i in 4:
+		await get_tree().physics_frame
+	check(run.enemies.has(spawned) and not spawned.dead and run.player.hp <= hp0 - Balance.BOSS_HIT, "at the truck it stays and hits for %d (HP %d -> %d)" % [Balance.BOSS_HIT, hp0, run.player.hp])
+	run.player.hp = 10
+	# killed: the hoard
+	var exo_before := 0
+	for m in run.exo:
+		exo_before += int(run.exo[m])
+	var sal_before: int = run.salvage.size()
+	spawned.pools["health"] = 0.0
+	spawned.pools["armor"] = 0.0
+	spawned.pools["shield"] = 0.0
+	run._kill(spawned)
+	var exo_after := 0
+	for m in run.exo:
+		exo_after += int(run.exo[m])
+	check(exo_after - exo_before >= BossDB.material_count(14) and run.exo.keys().any(func(m): return BossDB.materials("sewer_delta").has(m)),
+		"dropped, it gives a pile of the map's exotic material (+%d)" % (exo_after - exo_before))
+	check(run.boss == null and run.boss_kills == 1, "and it's counted; the next can come")
+	Balance.BOSS_CHANCE_MAX = keep[0]
+	Balance.BOSS_CHANCE_PER_THREAT = keep[1]
+	Balance.BOSS_CHECK = keep[2]
+	run.queue_free()
+	await _frames(2)
+	RunController.sim = false
+	RunController.sim_start_threat = 0.0
+
+
+## The fuel that answers the theme: the fewest equal burns to bring each map's boss down.
+func _answers() -> void:
+	var best := {}
+	for pair in [["sewer_delta", "health"], ["rust_flats", "armor"], ["glow_crater", "shield"]]:
+		var top := ""
+		var top_n := 1 << 30
+		for f in ["fuel_lard", "fuel_thermite", "fuel_ion"]:
+			var e := _boss_at(pair[0], 15.0)
+			var fd: Dictionary = FuelDB.FUELS[f]
+			var total := 0.0
+			for p in Enemy.POOLS:
+				total += e.pools[p]
+			var raw := total / 200.0
+			var n := 0
+			while not e.is_dead() and n < 5000:
+				e.apply_burn(raw, {"health": float(fd["mult_health"]), "armor": float(fd["mult_armor"]), "shield": float(fd["mult_shield"])})
+				n += 1
+			if n < top_n:
+				top_n = n
+				top = f
+			e.free()
+		best[pair[1]] = top
+	check(best == {"health": "fuel_lard", "armor": "fuel_thermite", "shield": "fuel_ion"}, "the fuel that answers the map brings its boss down soonest: %s" % str(best))
+
+
+func _knobs() -> void:
+	var ids := Tuning.KNOBS.map(func(k): return k[0])
+	check(ids.has("bosses") and ids.has("boss_tough"), "the BALANCE menu has boss chance and boss toughness")
+	Tuning.set_value("bosses", 0.0)
+	check(is_zero_approx(BossDB.chance(30.0)), "boss chance 0 turns bosses off")
+	Tuning.reset("bosses")
+	check(BossDB.chance(30.0) > 0.0, "and back")
+
+
+func _guide() -> void:
+	var md := Wiki.markdown()
+	check(md.contains("### Map bosses") and BossDB.BOSSES.values().all(func(b): return md.contains(String(b["name"]))), "the guide has the bosses, every one by name")

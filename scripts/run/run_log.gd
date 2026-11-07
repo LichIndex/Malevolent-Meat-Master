@@ -188,7 +188,7 @@ func _poll_state() -> void:
 		_last_state = run.state
 		match run.state:
 			RunController.State.EXTRACTING:
-				_ev("TRUCK", "food truck called at threat %.1f (hp %d, armor %.1f, %d mutants up)" % [run.threat, run.player.hp, run.player.temp_hp, run.enemies.size()])
+				_ev("TRUCK", "truck started at threat %.1f (hp %d, armor %.1f, %d mutants up)" % [run.threat, run.player.hp, run.player.temp_hp, run.enemies.size()])
 			RunController.State.EXTRACTED:
 				_ev("TRUCK", "extracted")
 
@@ -260,12 +260,12 @@ func _on_dry() -> void:
 func remote_toggled(on: bool) -> void:
 	var rc := run.remote
 	_ev("REMOTE", "Shoggoth Remote Control %s%s" % ["ON: it drives, and eats 1 cut in 5" if on else "OFF: you drive",
-		(" (calls the truck %s)" % ("at threat %.1f or when hurt" % rc.truck_at if rc and rc.truck_at > 0.0 else "only when hurt")) if on else ""])
+		(" (starts the truck %s)" % ("at threat %.1f or when hurt" % rc.truck_at if rc and rc.truck_at > 0.0 else "only when hurt")) if on else ""])
 
 
-## v0.7.3: the Shoggoth called the food truck.
+## v0.7.3: the Shoggoth started the truck.
 func remote_truck(why: String) -> void:
-	_ev("REMOTE", "the Shoggoth calls the food truck: " + why)
+	_ev("REMOTE", "the Shoggoth starts the truck: " + why)
 
 
 func _on_died() -> void:
@@ -287,7 +287,7 @@ func finish(extracted: bool) -> void:
 	var rc := run.remote
 	if rc and rc.t_on > 0.0:
 		DebugLog.detail("Shoggoth remote: drove %d%% of the run (%s), ate %d cuts, %s" % [int(round(rc.share() * 100.0)), DebugLog.dur(rc.t_on), rc.eaten,
-			("called the truck: " + rc.called) if rc.called != "" else "didn't call the truck"])
+			("started the truck: " + rc.called) if rc.called != "" else "didn't start the truck"])
 	DebugLog.detail("most mutants up at once %d; %d frames (%.0f fps average), slowest %.0f ms, %d hitches, lowest %ds average %.0f fps (%s)" % [
 		_peak_alive, _frames, _frames / a, _worst_ms, _hitches, int(SNAPSHOT_EVERY), _fps_min if _fps_min < 9999.0 else _frames / a, Settings.pacing_text()])
 	var mats := []

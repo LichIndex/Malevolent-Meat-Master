@@ -97,9 +97,9 @@ func _text_of(path: String) -> String:
 func _identity() -> void:
 	# (v0.7.4 runs these checks too: whichever build this is keeps its own folder and file)
 	var dir := String(ProjectSettings.get_setting("application/config/custom_user_dir_name"))
-	check(dir in ["MalevolentMeatMaster_v073", "MalevolentMeatMaster_v074", "MalevolentMeatMaster_v075", "MalevolentMeatMaster_v076", "MalevolentMeatMaster_v077", "MalevolentMeatMaster_v078", "MalevolentMeatMaster_v079", "MalevolentMeatMaster_v0710", "MalevolentMeatMaster_v0711", "MalevolentMeatMaster_v0712", "MalevolentMeatMaster_v080", "MalevolentMeatMaster_v081", "MalevolentMeatMaster_v082"] and GameState.SAVE_PATH == "user://meatmaster_%s_save.json" % dir.trim_prefix("MalevolentMeatMaster_"),
+	check(dir in ["MalevolentMeatMaster_v073", "MalevolentMeatMaster_v074", "MalevolentMeatMaster_v075", "MalevolentMeatMaster_v076", "MalevolentMeatMaster_v077", "MalevolentMeatMaster_v078", "MalevolentMeatMaster_v079", "MalevolentMeatMaster_v0710", "MalevolentMeatMaster_v0711", "MalevolentMeatMaster_v0712", "MalevolentMeatMaster_v080", "MalevolentMeatMaster_v081", "MalevolentMeatMaster_v082", "MalevolentMeatMaster_v083", "MalevolentMeatMaster_v084", "MalevolentMeatMaster_v085", "MalevolentMeatMaster_v086", "MalevolentMeatMaster_v087", "MalevolentMeatMaster_v088", "MalevolentMeatMaster_v089", "MalevolentMeatMaster_v090", "MalevolentMeatMaster_v091", "MalevolentMeatMaster_v092", "MalevolentMeatMaster_v093"] and GameState.SAVE_PATH == "user://meatmaster_%s_save.json" % dir.trim_prefix("MalevolentMeatMaster_"),
 		"this build keeps its own save folder and file (%s)" % dir)
-	check(str(GameState.OLD_SAVES[0][0]) in ["v0.7.2", "v0.7.3", "v0.7.4", "v0.7.5", "v0.7.6", "v0.7.7", "v0.7.8", "v0.7.9", "v0.7.10", "v0.7.11", "v0.7.12", "v0.8.0", "v0.8.1"] and str(GameState.OLD_SAVES[0][1]) != dir, "the newest older build's save is the first one offered for import (%s)" % str(GameState.OLD_SAVES[0][0]))
+	check(str(GameState.OLD_SAVES[0][0]) in ["v0.7.2", "v0.7.3", "v0.7.4", "v0.7.5", "v0.7.6", "v0.7.7", "v0.7.8", "v0.7.9", "v0.7.10", "v0.7.11", "v0.7.12", "v0.8.0", "v0.8.1", "v0.8.2", "v0.8.3", "v0.8.4", "v0.8.5", "v0.8.6", "v0.8.7", "v0.8.8", "v0.8.9", "v0.9.0", "v0.9.1", "v0.9.2"] and str(GameState.OLD_SAVES[0][1]) != dir, "the newest older build's save is the first one offered for import (%s)" % str(GameState.OLD_SAVES[0][0]))
 
 
 # ----------------------------------------------------------------------- the settings
@@ -222,10 +222,10 @@ func _drive() -> void:
 		"it ate one cut in five of what dropped (%d of %d)" % [eaten, eaten + kept])
 	check(float(r.get("remote_share", 0.0)) > 0.99 and String(r.get("remote_called", "")) == rc.called, "the result says it drove the whole run")
 	var body := run.hud._result_body.get_parsed_text()
-	check(body.contains("SHOGGOTH") and body.contains("drove 100%% of the run, ate %d cut" % eaten) and body.contains("it called the truck"), "and the result screen shows it")
+	check(body.contains("SHOGGOTH") and body.contains("drove 100%% of the run, ate %d cut" % eaten) and body.contains("it started the truck"), "and the result screen shows it")
 	var t := _text_of(DebugLog.path)
 	check(t.contains("Shoggoth remote ON (truck: AT THREAT 1)") and t.contains("REMOTE   00:00 Shoggoth Remote Control ON: it drives, and eats 1 cut in 5")
-		and t.contains("the Shoggoth calls the food truck: threat 1.0") and t.contains("Shoggoth remote: drove 100%") and t.contains("ate %d cuts, called the truck" % eaten),
+		and t.contains("the Shoggoth starts the truck: threat 1.0") and t.contains("Shoggoth remote: drove 100%") and t.contains("ate %d cuts, started the truck" % eaten),
 		"the debug log has the hand-over, its truck call and what it drove and ate")
 	check(t.contains("| SHOGGOTH driving, ate"), "and snapshots say it was driving")
 	DebugLog.end()
@@ -300,7 +300,7 @@ func _hurt() -> void:
 	run.player.hp = Balance.REMOTE_HURT_HP
 	await _frames(2)
 	check(run.state == RunController.State.EXTRACTING and run.remote.called.begins_with("hurt"), "and calls the truck when the pig is down to %d HP (%s)" % [Balance.REMOTE_HURT_HP, run.remote.called])
-	check(run.hud._banner.text == "THE SHOGGOTH CALLS THE TRUCK!", "with a banner of its own")
+	check(run.hud._banner.text == "THE SHOGGOTH STARTS THE TRUCK!", "with a banner of its own")
 	run.queue_free()
 	await _frames(2)
 	# off: it never calls it for you
@@ -321,11 +321,11 @@ func _map_tab() -> void:
 	var hub = load("res://scenes/hub.tscn").instantiate()
 	add_child(hub)
 	await _frames(3)
-	hub.show_tab(hub._tabs.get_tab_idx_from_control(hub.map_tab))
+	hub.show_tab(hub.TAB_AUTOMATION)              # v0.8.4: the Shoggoth's switch is on the AUTOMATION tab (RUNS)
 	await _frames(2)
-	var p: Node = hub.map_tab._panel
+	var p: Node = hub.auto_tab
 	var tg := p.find_child("RemoteToggle", true, false) as Button
-	check(tg != null and tg.text == "OFF" and p.find_child("RemoteTruck", true, false) == null, "the Map tab has the Shoggoth's switch (off, no truck setting yet)")
+	check(tg != null and tg.text == "OFF", "the AUTOMATION tab has the Shoggoth's switch (off)")
 	check(hub._go.icon == Art.frame_texture("icon_flame"), "(the FIGHT button has its flame)")
 	tg.pressed.emit()
 	await _frames(3)

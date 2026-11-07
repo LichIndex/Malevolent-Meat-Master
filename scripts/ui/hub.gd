@@ -16,6 +16,7 @@ var crew_tab: CrewTab
 var craft_tab: CraftTab              # v0.7.7
 var refine_tab: RefineTab            # v0.7.7
 var showroom_tab: ShowroomTab        # v0.7.9
+var auto_tab: AutomationTab          # v0.8.4
 var _loot_btn: Button                # v0.7.2
 ## v0.7.7: six tabs; the buttons after them are narrower (GUIDE, LOOT, the flamethrower sheet, MENU).
 ## v0.7.9: seven (SHOWROOM), with the tab font a size smaller and the buttons narrower again.
@@ -26,10 +27,11 @@ const TAB_PRODUCTION := 3
 const TAB_MAP := 4
 const TAB_CREW := 5
 const TAB_SHOWROOM := 6
-const TAB_FONT := 16
-const GUIDE_X := 560.0
-const LOOT_X := 630.0
-const STATUS_X := 772.0
+const TAB_AUTOMATION := 7            # v0.8.4: every automation setting
+const TAB_FONT := 14                  # v0.8.4: eight tabs
+const GUIDE_X := 598.0                # v0.8.4: eight tabs (AUTOMATION)
+const LOOT_X := 666.0
+const STATUS_X := 790.0
 const MENU_X := 914.0
 var cat_panel: CatPanel
 var _eb_t := 8.0                     # v0.7.7: the Magic 8-Ball's countdown
@@ -111,6 +113,11 @@ func _ready() -> void:
 	showroom_tab.name = "SHOWROOM"
 	showroom_tab.hub = self
 	_tabs.add_child(showroom_tab)
+	auto_tab = AutomationTab.new()
+	auto_tab.name = "AUTOMATION"
+	auto_tab.hub = self
+	_tabs.add_child(auto_tab)
+	production_tab.hub = self
 
 	cat_panel = CatPanel.new()
 	cat_panel.position = Vector2(1040, 8)
@@ -123,7 +130,8 @@ func _ready() -> void:
 	status_btn.tooltip_text = "The flamethrower sheet: every stat of the assembled flamethrower (Tab or C)"
 	status_btn.position = Vector2(STATUS_X, 57)                  # v0.7.7: 744 (six tabs before it)
 	status_btn.size = Vector2(MENU_X - 6 - STATUS_X, 36)
-	status_btn.add_theme_font_size_override("font_size", 15)
+	status_btn.add_theme_font_size_override("font_size", 14)
+	status_btn.add_theme_constant_override("icon_max_width", 20)     # v0.8.4: eight tabs leave less room
 	status_btn.clip_text = true
 	status_btn.pressed.connect(open_status)
 	add_child(status_btn)
@@ -131,7 +139,8 @@ func _ready() -> void:
 	_loot_btn = UITheme.button("LOOT FILTER", "icon_crate")
 	_loot_btn.position = Vector2(LOOT_X, 57)
 	_loot_btn.size = Vector2(STATUS_X - 6 - LOOT_X, 36)
-	_loot_btn.add_theme_font_size_override("font_size", 15)
+	_loot_btn.add_theme_font_size_override("font_size", 14)
+	_loot_btn.add_theme_constant_override("icon_max_width", 20)
 	_loot_btn.clip_text = true
 	_loot_btn.name = "LootFilterButton"
 	_loot_btn.pressed.connect(func():
@@ -168,6 +177,8 @@ func _ready() -> void:
 	add_child(game_menu)
 
 	GameState.changed.connect(_refresh)
+	GameState.wallet_changed.connect(_refresh)            # v0.8.3
+	GameState.kitchen_changed.connect(_refresh)
 	GameState.ticked.connect(_refresh)
 	GameState.notify.connect(toast)
 	_refresh()
@@ -192,14 +203,16 @@ func _process(delta: float) -> void:
 		_refresh()
 	if _eb_t <= 0.0:
 		_eb_t = Balance.EIGHTBALL_DELAY
-		GameState.eightball_start()
+		if GameState.eightball_start() == "":          # v0.8.4: nothing to do (it switched itself off)
+			_refresh()
+			return
 		_on_go()
 
 
 ## B switches the 8-Ball on and off (once it's hired).
 func toggle_eightball() -> void:
 	if GameState.eightball.is_empty():
-		toast("No Magic 8-Ball yet: hire one on the Map tab", UITheme.TEXT_DIM)
+		toast("No Magic 8-Ball yet: hire one on the AUTOMATION tab", UITheme.TEXT_DIM)
 		return
 	GameState.set_eightball(not GameState.eightball_on())
 	_eb_t = Balance.EIGHTBALL_DELAY
@@ -256,10 +269,10 @@ func _refresh() -> void:
 		go_text += " @%d" % st                  # v0.7.7: the START THREAT dial
 	if GameState.eightball_on() and not GameState.gauntlet_armed:
 		# v0.7.7: the Magic 8-Ball's countdown
-		go_text = "8-BALL: %s IN %d" % [String(WorldDB.DESTINATIONS[GameState.eightball_dest()]["name"]).to_upper(), int(ceil(_eb_t))]
+		go_text = "8-BALL: %s IN %d" % [String(WorldDB.DESTINATIONS[GameState.eightball_dest_cached()]["name"]).to_upper(), int(ceil(_eb_t))]     # v0.8.6: cached
 	_go.icon = Art.frame_texture("icon_shoggoth" if GameState.remote_on or GameState.eightball_on() else "icon_flame")     # v0.7.3: the Shoggoth will drive (Map tab)
-	_go.tooltip_text = ("Shoggoth Remote Control is on: it drives the pig and eats 1 cut of meat in 5 (Map tab to change it; [R] in the run hands the controls back)." if GameState.remote_on
-		else "Start the run (the Map tab picks where, and can hand the pig to the Shoggoth).")
+	_go.tooltip_text = ("Shoggoth Remote Control is on: it drives the pig and eats 1 cut of meat in 5 (AUTOMATION tab to change it; [R] in the run hands the controls back)." if GameState.remote_on
+		else "Start the run (the Map tab picks where; the AUTOMATION tab can hand the pig to the Shoggoth).")
 	if _go.text != go_text:
 		_go.text = go_text
 		UITheme.fit_button_text(_go, GO_WIDTH, UITheme.SIZE_NORMAL, 11)
@@ -378,7 +391,7 @@ func open_guide() -> void:
 
 
 func guide_page() -> String:
-	var pages := ["parts", "smokehouse", "smokehouse", "smokehouse", "places", "cats", "showroom"]
+	var pages := ["parts", "smokehouse", "smokehouse", "smokehouse", "places", "cats", "showroom", "automation"]
 	var i := _tabs.current_tab
 	return pages[i] if i >= 0 and i < pages.size() else ""
 

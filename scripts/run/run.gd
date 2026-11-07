@@ -45,6 +45,10 @@ var rng := RandomNumberGenerator.new()
 var spawn_rng := RandomNumberGenerator.new()
 var jitter_rng := RandomNumberGenerator.new()   # v0.6.2: mutant speed jitter and wobble
 var mut_rng := RandomNumberGenerator.new()
+var boss_rng := RandomNumberGenerator.new()   # v0.9.3: map bosses (their own rolls, so the waves stay as they were)
+var boss: Enemy = null                        # the boss alive, if any
+var boss_kills := 0
+var _boss_t := 0.0                            # to the next boss check
 
 var elapsed := 0.0
 var start_elapsed := 0.0             # v0.7.7: where the clock started (a START THREAT dial run)
@@ -79,7 +83,10 @@ var _hud_ready := false
 var _early_banner: Array = []
 var _tick_acc := 0.0
 var _shake := 0.0
-var _wagon: AnimatedSprite2D
+var truck: Sprite2D                  # v0.8.7: the MEAT truck, parked under the pig (null in the lab)
+var _engine_t := 0.0                 # v0.8.7: smoke puffs while the engine starts
+var _engine_caught := false
+var _truck_off := Vector2.ZERO       # the truck sprite's own offset (its origin), shudder added on top
 var _finished := false
 var _add_mat: CanvasItemMaterial
 var run_log: RunLog                  # v0.7.1: this run's part of the debug log (null when it's off)
@@ -97,6 +104,7 @@ func _ready() -> void:
 		rng.randomize()
 	spawn_rng.seed = rng.seed ^ 0x5eed5
 	mut_rng.seed = rng.seed ^ 0x3a7a7
+	boss_rng.seed = rng.seed ^ 0xb0557
 	# v0.6.2: mutant speed jitter and wobble, seeded like the global generator they used
 	# (so lab runs keep v0.6.1's hordes), but no longer shared with Burning Man or unseeded
 	jitter_rng.seed = rng.seed
@@ -127,6 +135,14 @@ func _ready() -> void:
 	move_child(effects, fx.get_index())
 
 	live_fire = not sim and Settings.fire_quality > 0
+	if not sim:
+		# v0.8.7: the truck is parked from the start, the pig on its roof (its deck point is
+		# where he stands), his tanks in their rack behind him
+		truck = Art.make_static("meat_truck")
+		truck.name = "MeatTruck"
+		truck.position = Balance.PLAYER_POS
+		_truck_off = truck.offset
+		world.add_child(truck)
 	player = Player.new()
 	player.position = Balance.PLAYER_POS
 	player.setup(lo)
@@ -154,10 +170,10 @@ func _ready() -> void:
 		threat_level = int(threat)
 		for lvl in range(EndgameDB.INFESTED_FROM + 1, threat_level + 1):
 			_add_mutator(_pick_mutator())
-	elif not sim and GameState.start_threat(dest_id) > 0:
+	elif not sim and GameState.run_start_threat(dest_id) > 0:
 		# v0.7.7: the map's START THREAT dial skips the opening waves (the smoker still needs
-		# COOK_TIME of survival: it counts from here)
-		start_threat = GameState.start_threat(dest_id)
+		# COOK_TIME of survival: it counts from here). v0.8.4: an 8-Ball run may pick it itself.
+		start_threat = GameState.run_start_threat(dest_id)
 		elapsed = float(start_threat) * Balance.THREAT_INTERVAL
 		start_elapsed = elapsed
 		threat = float(start_threat)
@@ -259,6 +275,14 @@ func _combat(delta: float) -> void:
 		interval /= Balance.wave_share(threat) * maxf(0.05, Balance.TUNE_DENSITY)   # v0.7.7: fewer waves, tougher mutants (and the BALANCE menu)
 		_spawn_timer = interval * spawn_rng.randf_range(0.7, 1.3)
 
+	# v0.9.3: a map boss now and then (one at a time)
+	if state == State.RUNNING:
+		_boss_t -= delta
+		if _boss_t <= 0.0:
+			_boss_t = Balance.BOSS_CHECK
+			if (boss == null or boss.dead) and boss_rng.randf() < BossDB.chance(threat):
+				_spawn_boss()
+
 	_tick_acc += delta
 	while _tick_acc >= Balance.TICK_INTERVAL:
 		_tick_acc -= Balance.TICK_INTERVAL
@@ -268,14 +292,16 @@ func _combat(delta: float) -> void:
 	var arrived: Array[Enemy] = []
 	for e in enemies:
 		if e.advance(delta, clock, hell):
-			arrived.append(e)
+			if e.boss:
+				_boss_blow(e, delta)                  # v0.9.3: a boss stays at the truck and keeps hitting
+			else:
+				arrived.append(e)
 	for e in arrived:
 		_on_contact(e)
 
 	if state == State.EXTRACTING:
 		extract_timer -= delta
-		if extract_timer <= 3.2 and _wagon == null:
-			_spawn_wagon()
+		_engine(delta)
 		if extract_timer <= 0.0:
 			_extraction_complete()
 
@@ -313,6 +339,36 @@ func _spawn_wave() -> void:
 		e.target = Balance.ENEMY_TARGET + Vector2(e.radius * 0.6 + spawn_rng.randf_range(0, 20), spawn_rng.randf_range(-36, 36))
 		world.add_child(e)
 		enemies.append(e)
+
+
+## v0.9.3: the map's boss: one of the map's mutants, grown huge, its pools BOSS_POOL_MULT times an
+## elite's, shared out by the map's theme (BossDB).
+func _spawn_boss() -> void:
+	var e := Enemy.new()
+	var type_id := EnemyDB.pick(threat, boss_rng, dest["roster"])
+	var speed_mult := minf(Balance.SPEED_GROWTH_CAP, 1.0 + Balance.SPEED_GROWTH_PER_THREAT * threat) * Balance.TUNE_SPEED
+	e.setup(type_id, growth, threat, speed_mult, true, EnemyDB.pick_art(type_id, boss_rng), boss_rng)
+	var tough := Balance.wave_tough(threat) * Balance.TUNE_TOUGH * _health_mult
+	var th := BossDB.theme_of(dest_id)
+	e.make_boss(BossDB.boss_name(dest_id), BossDB.color(dest_id), BossDB.THEME_POOLS[th], Balance.BOSS_POOL_MULT * Balance.TUNE_BOSS_TOUGH * tough)
+	e.position = Vector2(Balance.SPAWN_X + 30.0, (Balance.ARENA_TOP + Balance.ARENA_BOTTOM) * 0.5 + boss_rng.randf_range(-40, 40))
+	e.target = Balance.ENEMY_TARGET + Vector2(e.radius * 0.6 + 10.0, boss_rng.randf_range(-20, 20))
+	world.add_child(e)
+	enemies.append(e)
+	boss = e
+	DebugLog.detail("boss: %s at threat %.1f (shield %d, armor %d, health %d)" % [e.boss_name, threat, int(e.max_pools["shield"]), int(e.max_pools["armor"]), int(e.max_pools["health"])])
+	_banner("BOSS: %s" % e.boss_name.to_upper(), e.boss_color, 3.0)
+	_sfx("crate", 2.0, 0.0)
+
+
+func _boss_blow(e: Enemy, delta: float) -> void:
+	e.blow_t -= delta
+	if e.blow_t > 0.0:
+		return
+	e.blow_t = Balance.BOSS_HIT_EVERY
+	if not sim:
+		_shake = 22.0
+	player.take_hit(Balance.BOSS_HIT)
 
 
 ## One propellant unit = one stack of the ACTIVE tank's fuel on every mutant in the cone.
@@ -448,6 +504,11 @@ func _kill(e: Enemy) -> void:
 	rep_weight += Balance.REP_ELITE_KILLS if e.elite else e.loot_mult      # v0.7.7: the turf's reputation
 	if e.elite:
 		elite_kills += 1
+	if e.boss:
+		boss_kills += 1
+		if e == boss:
+			boss = null
+		_banner("%s IS DOWN!" % e.boss_name.to_upper(), e.boss_color, 2.5)
 	enemies.erase(e)
 	var center := e.position + e.hit_offset
 	var counts := {}
@@ -549,6 +610,18 @@ func _drop_loot(e: Enemy, center: Vector2, killer := -1) -> void:
 				var xn := 1 + int(floor((threat_level - ExoticDB.DROP_FROM) / 5.0))
 				exo[xm] = int(exo.get(xm, 0)) + xn
 				_num(center + Vector2(0, 40), "+%d %s" % [xn, String(ExoticDB.MATERIALS[xm]["name"]).to_upper()], Color(ExoticDB.MATERIALS[xm]["color"]), 20, 1.1, 25.0)
+	# v0.9.3: a boss's hoard: a pile of the map's exotic material (from any threat) and maybe a keystone
+	if e.boss:
+		var mats := BossDB.materials(dest_id)
+		if not mats.is_empty():
+			var xm: String = mats[rng.randi() % mats.size()]
+			var xn := BossDB.material_count(threat_level)
+			exo[xm] = int(exo.get(xm, 0)) + xn
+			_num(center + Vector2(0, 60), "+%d %s" % [xn, String(ExoticDB.MATERIALS[xm]["name"]).to_upper()], Color(ExoticDB.MATERIALS[xm]["color"]), 24, 1.6, 25.0)
+		if rng.randf() < Balance.BOSS_KEYSTONE_CHANCE:
+			var kit := GameState.random_keystone(threat_level)
+			if not kit.is_empty():
+				salvage.append(kit)
 	# salvage + set pieces
 	var it := {}
 	var qb := _quality_bonus()
@@ -711,6 +784,7 @@ func _start_gauntlet() -> void:
 	rng.seed = int(g["seed"])
 	spawn_rng.seed = rng.seed ^ 0x5eed5
 	mut_rng.seed = rng.seed ^ 0x3a7a7
+	boss_rng.seed = rng.seed ^ 0xb0557
 	jitter_rng.seed = rng.seed
 	if player:
 		player.rng.seed = rng.seed ^ 0xb0b5
@@ -728,22 +802,44 @@ func start_extraction() -> void:
 		return
 	state = State.EXTRACTING
 	extract_timer = Balance.EXTRACTION_TIME
+	_engine_t = 0.0
+	_engine_caught = false
 	_sfx("extract_start", 0.0, 0.0)
-	_banner("FOOD TRUCK CALLED - SURVIVE!", UITheme.ACCENT, 2.0)
+	_banner("STARTING THE TRUCK - SURVIVE!", UITheme.ACCENT, 2.0)
 
 
-func _spawn_wagon() -> void:
-	if sim:
-		_wagon = AnimatedSprite2D.new()   # marker only; never drawn
-		fx.add_child(_wagon)
+## v0.8.7: the engine turning over while you hold on: puffs from low on the truck's back, the truck
+## shuddering, both quicker as it gets closer; it catches 3 s before it can go.
+func _engine(delta: float) -> void:
+	if sim or truck == null:
 		return
-	_wagon = Art.make_sprite("food_truck", "drive")
-	_wagon.position = Vector2(-320, Balance.PLAYER_POS.y + 70)
-	_wagon.z_index = 3
-	fx.add_child(_wagon)
-	var tw := create_tween()
-	tw.tween_property(_wagon, "position:x", Balance.PLAYER_POS.x - 10.0, 2.8).set_trans(Tween.TRANS_QUART).set_ease(Tween.EASE_OUT)
-	_sfx("extract_success", -4.0, 0.0)
+	var left := clampf(extract_timer / Balance.EXTRACTION_TIME, 0.0, 1.0)
+	_engine_t -= delta
+	if _engine_t <= 0.0:
+		_engine_t = lerpf(0.18, 1.1, left) * rng.randf_range(0.7, 1.3)
+		_puff(truck.position + Art.point("meat_truck", "exhaust"), 1.0 - left)
+		truck.offset = _truck_off + Vector2(0, -rng.randf_range(0.0, lerpf(2.0, 0.6, left)))
+		var tw := truck.create_tween()
+		tw.tween_property(truck, "offset", _truck_off, 0.12)
+	if extract_timer <= 3.2 and not _engine_caught:
+		_engine_caught = true
+		_sfx("extract_success", -4.0, 0.0)
+		_banner("THE ENGINE CATCHES!", UITheme.GOOD, 1.6)
+
+
+func _puff(at: Vector2, strength: float) -> void:
+	var s := Art.make_static("fx_smoke")
+	s.position = at
+	s.z_index = 2
+	s.modulate = Color(0.5, 0.47, 0.45, lerpf(0.85, 1.0, strength))
+	s.scale *= lerpf(2.4, 3.6, strength)          # the smoke sprite is 10 px: a puff is 24-36 px
+	fx.add_child(s)
+	var tw := s.create_tween()
+	tw.set_parallel(true)
+	tw.tween_property(s, "position", at + Vector2(rng.randf_range(8, 34), rng.randf_range(-60, -36)), 1.4)
+	tw.tween_property(s, "scale", s.scale * 2.2, 1.4)
+	tw.tween_property(s, "modulate:a", 0.0, 1.4)
+	tw.chain().tween_callback(s.queue_free)
 
 
 func _extraction_complete() -> void:
@@ -753,12 +849,14 @@ func _extraction_complete() -> void:
 		_finish(true)
 		return
 	_banner("EXTRACTED!", UITheme.GOOD, 2.0)
+	# v0.8.7: the truck pulls away left with the pig and his tanks on the roof
 	var tw := create_tween()
-	tw.tween_property(player, "modulate:a", 0.0, 0.35)
-	if _wagon:
-		tw.tween_interval(0.2)
-		tw.tween_property(_wagon, "position:x", -400.0, 1.2).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
-	tw.tween_callback(func(): _finish(true))
+	tw.set_parallel(true)
+	var go := -Balance.PLAYER_POS.x - 520.0
+	if truck:
+		tw.tween_property(truck, "position:x", truck.position.x + go, 1.6).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	tw.tween_property(player, "position:x", player.position.x + go, 1.6).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	tw.chain().tween_callback(func(): _finish(true))
 
 
 func _on_player_died() -> void:
@@ -799,7 +897,7 @@ func _finish(extracted: bool) -> void:
 		"blueprint": blueprint, "cook_frac": cook_frac(), "smoker_total": smoker_total,
 		"fried": fried.duplicate(true), "mutagen": mutagen, "mutators": mutators.duplicate(), "gauntlet": gauntlet,
 		"fuel_units": player.thrower.units_by_fuel(), "loadout_code": GameState.build_code(),
-		"dial": dial, "threat_f": threat, "elites": elite_kills, "hp_left": player.hp if player else 0,     # v0.7.2: the career journal
+		"dial": dial, "threat_f": threat, "elites": elite_kills, "bosses": boss_kills, "hp_left": player.hp if player else 0,     # v0.7.2: the career journal
 		"remote_share": remote.share() if remote else 0.0, "remote_eaten": remote.eaten if remote else 0,         # v0.7.3
 		"remote_called": remote.called if remote else "",
 		"rep_weight": rep_weight,                                                                          # v0.7.7

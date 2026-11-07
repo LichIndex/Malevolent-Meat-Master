@@ -85,7 +85,9 @@ func _ready() -> void:
 	_extras = PanelKit.new()
 	_extras.add_theme_constant_override("separation", 4)
 	sc.add_child(_extras)
-	GameState.changed.connect(func(): _extras.request_rebuild(_rebuild))
+	GameState.changed.connect(func(): _extras.request_change(_rebuild))
+	GameState.kitchen_changed.connect(func(): _extras.request_rebuild(_rebuild))    # v0.8.3: a cat came or went
+	GameState.wallet_changed.connect(func(): _extras.request_soft(_rebuild, 3.0))
 	GameState.ticked.connect(_refresh)
 	_rebuild()
 

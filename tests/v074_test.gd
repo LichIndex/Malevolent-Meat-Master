@@ -73,9 +73,9 @@ func _press(k: Key) -> void:
 func _identity() -> void:
 	# (v0.7.5 runs these checks too: whichever build this is keeps its own folder and file)
 	var dir := String(ProjectSettings.get_setting("application/config/custom_user_dir_name"))
-	check(dir in ["MalevolentMeatMaster_v074", "MalevolentMeatMaster_v075", "MalevolentMeatMaster_v076", "MalevolentMeatMaster_v077", "MalevolentMeatMaster_v078", "MalevolentMeatMaster_v079", "MalevolentMeatMaster_v0710", "MalevolentMeatMaster_v0711", "MalevolentMeatMaster_v0712", "MalevolentMeatMaster_v080", "MalevolentMeatMaster_v081", "MalevolentMeatMaster_v082"] and GameState.SAVE_PATH == "user://meatmaster_%s_save.json" % dir.trim_prefix("MalevolentMeatMaster_"),
+	check(dir in ["MalevolentMeatMaster_v074", "MalevolentMeatMaster_v075", "MalevolentMeatMaster_v076", "MalevolentMeatMaster_v077", "MalevolentMeatMaster_v078", "MalevolentMeatMaster_v079", "MalevolentMeatMaster_v0710", "MalevolentMeatMaster_v0711", "MalevolentMeatMaster_v0712", "MalevolentMeatMaster_v080", "MalevolentMeatMaster_v081", "MalevolentMeatMaster_v082", "MalevolentMeatMaster_v083", "MalevolentMeatMaster_v084", "MalevolentMeatMaster_v085", "MalevolentMeatMaster_v086", "MalevolentMeatMaster_v087", "MalevolentMeatMaster_v088", "MalevolentMeatMaster_v089", "MalevolentMeatMaster_v090", "MalevolentMeatMaster_v091", "MalevolentMeatMaster_v092", "MalevolentMeatMaster_v093"] and GameState.SAVE_PATH == "user://meatmaster_%s_save.json" % dir.trim_prefix("MalevolentMeatMaster_"),
 		"this build keeps its own save folder and file (%s)" % dir)
-	check(str(GameState.OLD_SAVES[0][0]) in ["v0.7.3", "v0.7.4", "v0.7.5", "v0.7.6", "v0.7.7", "v0.7.8", "v0.7.9", "v0.7.10", "v0.7.11", "v0.7.12", "v0.8.0", "v0.8.1"] and str(GameState.OLD_SAVES[0][1]) != dir, "the newest older build's save is the first one offered for import (%s)" % str(GameState.OLD_SAVES[0][0]))
+	check(str(GameState.OLD_SAVES[0][0]) in ["v0.7.3", "v0.7.4", "v0.7.5", "v0.7.6", "v0.7.7", "v0.7.8", "v0.7.9", "v0.7.10", "v0.7.11", "v0.7.12", "v0.8.0", "v0.8.1", "v0.8.2", "v0.8.3", "v0.8.4", "v0.8.5", "v0.8.6", "v0.8.7", "v0.8.8", "v0.8.9", "v0.9.0", "v0.9.1", "v0.9.2"] and str(GameState.OLD_SAVES[0][1]) != dir, "the newest older build's save is the first one offered for import (%s)" % str(GameState.OLD_SAVES[0][0]))
 
 
 # ----------------------------------------------------------------------- the pages
@@ -86,7 +86,7 @@ func _md(id: String) -> String:
 func _pages() -> void:
 	var ps := Wiki.pages()
 	var ids := ps.map(func(p): return String(p["id"]))
-	var core := ids.filter(func(x): return x not in ["exotics", "showroom"])          # (v0.7.8 adds Exotic parts after Sets, v0.7.9 the Showroom)
+	var core := ids.filter(func(x): return x not in ["exotics", "showroom", "automation"])          # (v0.7.8 adds Exotic parts after Sets, v0.7.9 the Showroom, v0.8.4 Automation)
 	check(core == ["start", "runs", "gun", "parts", "sets", "fuels", "mutants", "places", "meat", "smokehouse", "cats", "endgame", "help"], "the thirteen pages, in reading order")
 	check(ps.all(func(p): return String(p["md"]).length() > 600 and String(p["title"]) != ""), "every page has a title and real content")
 	var titles := {}
@@ -151,7 +151,7 @@ func _follows_data() -> void:
 	Balance.TIER_UNLOCK = tu
 	check(p.contains("T2 at 5, T3 at 11, T4 at 17") and _md("parts").contains("T2 at %d, T3 at %d, T4 at %d" % [tu[2], tu[3], tu[4]]), "(and the tier gates)")
 	var r := _md("runs")
-	check(r.contains("every **%d s**" % int(Balance.THREAT_INTERVAL)) and r.contains("arrives in %d s" % int(Balance.EXTRACTION_TIME)) and r.contains("%d HP" % Balance.PLAYER_MAX_HP),
+	check(r.contains("every **%d s**" % int(Balance.THREAT_INTERVAL)) and r.contains("takes %d s to catch" % int(Balance.EXTRACTION_TIME)) and r.contains("%d HP" % Balance.PLAYER_MAX_HP),
 		"the runs page: threat every %d s, the truck in %d s, %d HP" % [int(Balance.THREAT_INTERVAL), int(Balance.EXTRACTION_TIME), Balance.PLAYER_MAX_HP])
 	var f := _md("fuels")
 	var syrup: Dictionary = FuelDB.FUELS["fuel_rad"]
@@ -191,7 +191,7 @@ func _bbcode() -> void:
 
 func _markdown() -> void:
 	var md := Wiki.markdown()
-	check(md.begins_with("# Malevolent Meat Master %s: the wiki" % Wiki._version()) and (Wiki._version().begins_with("v0.7.") or Wiki._version().begins_with("v0.8.")), "WIKI.md: titled with the version")
+	check(md.begins_with("# Malevolent Meat Master %s: the wiki" % Wiki._version()) and (Wiki._version().begins_with("v0.7.") or Wiki._version().begins_with("v0.8.") or Wiki._version().begins_with("v0.9.")), "WIKI.md: titled with the version")
 	var anchors_ok := true
 	for p in Wiki.pages():
 		var t := String(p["title"])

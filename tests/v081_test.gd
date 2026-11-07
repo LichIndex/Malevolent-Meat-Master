@@ -61,10 +61,10 @@ func _frames(n := 2) -> void:
 func _identity() -> void:
 	var dir := String(ProjectSettings.get_setting("application/config/custom_user_dir_name"))
 	# (v0.8.2 runs these checks too)
-	check(dir in ["MalevolentMeatMaster_v081", "MalevolentMeatMaster_v082"] and GameState.SAVE_PATH == "user://meatmaster_%s_save.json" % dir.trim_prefix("MalevolentMeatMaster_"), "this build keeps its own save folder and file")
+	check(dir in ["MalevolentMeatMaster_v081", "MalevolentMeatMaster_v082", "MalevolentMeatMaster_v083", "MalevolentMeatMaster_v084", "MalevolentMeatMaster_v085", "MalevolentMeatMaster_v086", "MalevolentMeatMaster_v087", "MalevolentMeatMaster_v088", "MalevolentMeatMaster_v089", "MalevolentMeatMaster_v090", "MalevolentMeatMaster_v091", "MalevolentMeatMaster_v092", "MalevolentMeatMaster_v093"] and GameState.SAVE_PATH == "user://meatmaster_%s_save.json" % dir.trim_prefix("MalevolentMeatMaster_"), "this build keeps its own save folder and file")
 	var e: Array = GameState.OLD_SAVES.filter(func(x): return str(x[0]) == "v0.8.0")[0]
-	check(str(GameState.OLD_SAVES[0][0]) in ["v0.8.0", "v0.8.1"] and str(e[2]) == "meatmaster_v080_save.json" and e.size() == 5 and int(e[4]) == 3, "a v0.8.0 save is offered, slot by slot")
-	check(Wiki._version() in ["v0.8.1", "v0.8.2"], "the guide is for this build")
+	check(str(GameState.OLD_SAVES[0][0]) in ["v0.8.0", "v0.8.1", "v0.8.2", "v0.8.3", "v0.8.4", "v0.8.5", "v0.8.6", "v0.8.7", "v0.8.8", "v0.8.9", "v0.9.0", "v0.9.1", "v0.9.2"] and str(e[2]) == "meatmaster_v080_save.json" and e.size() == 5 and int(e[4]) == 3, "a v0.8.0 save is offered, slot by slot")
+	check(Wiki._version() in ["v0.8.1", "v0.8.2", "v0.8.3", "v0.8.4", "v0.8.5", "v0.8.6", "v0.8.7", "v0.8.8", "v0.8.9", "v0.9.0", "v0.9.1", "v0.9.2", "v0.9.3"], "the guide is for this build")
 	var mm := (load("res://scenes/main_menu.tscn") as PackedScene).instantiate()
 	check((mm.get_node("Footer") as Label).text.begins_with(Wiki._version()), "the main menu says this build")
 	mm.free()
@@ -128,7 +128,7 @@ func _crew_orders() -> void:
 	G.eightball = {}
 	G._load_file(TEST_SAVE)
 	check(G.crew_order_list() == ["slow_cooker", "frost_miser"], "the crew's orders are saved and loaded (an unknown ad is dropped)")
-	check(bool(G.eightball["crew_farm"]) and int(G.eightball["crew_minutes"]) == 240 and bool(G.eightball["craft"]) and is_equal_approx(float(G.eightball["craft_reserve"]), 0.5), "and so are CREW FARMS TOO, the trip length and the crafting settings")
+	check(bool(G.eightball["crew_farm"]) and int(G.eightball["crew_minutes"]) == 240 and bool(G.eightball["craft"]) and is_equal_approx(G.auto_reserve, 0.5), "and so are CREW FARMS TOO, the trip length and the crafting settings")
 	G.cancel_crew_order()
 	check(G.crew_order_list() == ["frost_miser"], "cancelling moves the crew's list on")
 	# an older 8-Ball (v0.7.12) loads with the new settings off
@@ -139,7 +139,7 @@ func _crew_orders() -> void:
 	G.save_game()
 	G.eightball = {}
 	G._load_file(TEST_SAVE)
-	check(not bool(G.eightball.get("crew_farm", true)) and not bool(G.eightball.get("craft", true)) and is_equal_approx(float(G.eightball["craft_reserve"]), 0.25), "an older 8-Ball loads with crew farming and crafting off")
+	check(not bool(G.eightball.get("crew_farm", true)) and not bool(G.eightball.get("craft", true)) and is_equal_approx(G.auto_reserve, 0.25), "an older 8-Ball loads with crew farming and crafting off")
 
 
 func _crew_farming() -> void:
@@ -186,6 +186,10 @@ func _fill_for(ad: Dictionary) -> void:
 		else:
 			var it := G.make_item(ItemDB.lane_part(String(sp["id"]), top), 2, [], "")
 			G.stash.append(it)
+	for m in BuildAds.mutations(ad):                 # v0.9.2: a part of the build with the mutation it seeks
+		var pump := BuildAds.slot_part(ad, "pump")
+		if pump["kind"] == "lane":
+			G.stash.append(G.make_item(ItemDB.lane_part(String(pump["id"]), top), 3, [], m))
 	var n := 0
 	for piece in SetDB.SETS[ad["set"]]["pieces"]:
 		if n >= 4:
@@ -305,7 +309,7 @@ func _crafting() -> void:
 	check(not (out.get("crafted", []) as Array).is_empty() or G.eightball_craft_plan(ad).is_empty(), "after a run it crafts the rest (%s)" % str(out.get("crafted", [])))
 	check(G.ad_match_missing(ad).size() < miss_before and not (out.get("on", []) as Array).is_empty(), "and with EQUIP BEST AFTER EACH RUN on, the kit wears it (missing %d, was %d: %s)" % [G.ad_match_missing(ad).size(), miss_before, str(G.ad_match_missing(ad))])
 	check(G.stash.any(func(it): return String(it.get("base", "")) == String(BuildAds.upgrade(ad)["id"])), "the exotic upgrade was crafted (blueprint with favor)")
-	check(G.eightball_craft_plan(ad).filter(func(st): return st["kind"] != "set").is_empty(), "nothing left to craft but what it has")
+	check(G.eightball_craft_plan(ad).filter(func(st): return st["kind"] != "set" and st["kind"] != "mutate").is_empty(), "nothing left to craft but what it has (v0.9.2: a mutation may take more rerolls)")
 	# before a run, with the order not yet worn
 	_rich()
 	G.order_ad("grease_bomber")
@@ -342,21 +346,23 @@ func _ui() -> void:
 	check(G.order_index("frost_miser", cat) >= 0, "it orders the ad for the cat")
 	oc = sr.find_child("Order", true, false) as Button
 	check(oc.text == "TAKE OFF THE LIST (#2)", "then reads TAKE OFF THE LIST")
-	hub.show_tab(hub.TAB_MAP)
-	await _frames(2)
-	hub.map_tab._select(G.destination)
+	hub.show_tab(hub.TAB_AUTOMATION)              # v0.8.4: every 8-Ball switch is on the AUTOMATION tab
+	var mt: AutomationTab = hub.auto_tab
+	mt.show_section("workshop")
 	await _frames(3)
-	var mt: MapTab = hub.map_tab
 	var ct := mt.find_child("EightBallCraftToggle", true, false) as Button
-	check(ct != null and mt.find_child("craft_keep_25", true, false) != null, "the Map tab has CRAFT FOR THE ORDER and what it keeps")
+	check(ct != null and mt.find_child("keep_25", true, false) != null, "the AUTOMATION tab has CRAFT FOR THE ORDERS and what the hands keep")
 	ct.pressed.emit()
 	await _frames(3)
 	check(bool(G.eightball["craft"]), "switching it on")
-	(mt.find_child("craft_keep_50", true, false) as Button).pressed.emit()
+	(mt.find_child("keep_50", true, false) as Button).pressed.emit()
 	await _frames(2)
-	check(is_equal_approx(float(G.eightball["craft_reserve"]), 0.5), "keep 50%")
+	check(is_equal_approx(G.auto_reserve, 0.5), "keep 50%")
+	mt.show_section("crew")
+	mt.show_list("crew")
+	await _frames(3)
 	var cf := mt.find_child("CrewFarmToggle", true, false) as Button
-	check(cf != null and mt.find_child("crew_min_60", true, false) != null and mt.find_child("order_1", true, false) != null, "CREW FARMS TOO, the trip lengths and the order for the cat")
+	check(cf != null and mt.find_child("crew_min_60", true, false) != null and mt.find_child("goal_0", true, false) != null, "CREW FARMS, the trip lengths and the order for the cat (on the crew's list)")
 	(mt.find_child("crew_min_240", true, false) as Button).pressed.emit()
 	await _frames(2)
 	check(int(G.eightball["crew_minutes"]) == 240, "a 4-hour trip length")

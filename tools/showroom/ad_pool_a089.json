@@ -1,0 +1,422 @@
+{
+ "arc_lancer": {
+  "lab": 25.93,
+  "upgrade": {
+   "exotic": "exo_lard_filter_2",
+   "gain": 1.53
+  }
+ },
+ "bandolier_ion": {
+  "lab": 27.28,
+  "upgrade": {
+   "exotic": "exo_ion_nozzle_2",
+   "gain": 0.56
+  }
+ },
+ "bandolier_juggler": {
+  "lab": 27.6,
+  "upgrade": {
+   "exotic": "exo_napalm_nozzle_2",
+   "gain": 0.56
+  }
+ },
+ "bandolier_lard": {
+  "lab": 29.81,
+  "upgrade": {
+   "exotic": "exo_napalm_nozzle_2",
+   "gain": 0.66
+  }
+ },
+ "bandolier_napalm": {
+  "lab": 28.28,
+  "upgrade": {
+   "exotic": "exo_napalm_nozzle_2",
+   "gain": 1.34
+  }
+ },
+ "boiler_furnace": {
+  "lab": 24.38,
+  "upgrade": {
+   "exotic": "exo_hooch_shroud_1",
+   "gain": 0.74
+  }
+ },
+ "boiler_room_fryer": {
+  "lab": 24.33,
+  "upgrade": {
+   "exotic": "exo_fryer_line_3",
+   "gain": 0.9
+  }
+ },
+ "boiler_room_lard": {
+  "lab": 22.72,
+  "upgrade": {
+   "exotic": "exo_lard_pump_1",
+   "gain": 1.36
+  }
+ },
+ "boiler_room_rad": {
+  "lab": 22.55,
+  "upgrade": {
+   "exotic": "exo_ion_chassis_3",
+   "gain": 0.62
+  }
+ },
+ "cocktail_hour_fryer": {
+  "lab": 26.51,
+  "upgrade": {
+   "exotic": "exo_thermite_shroud_3",
+   "gain": 1.14
+  }
+ },
+ "cocktail_hour_hooch": {
+  "lab": 26.31,
+  "upgrade": {
+   "exotic": "exo_hooch_nozzle_2",
+   "gain": 0.36
+  }
+ },
+ "cocktail_hour_thermite": {
+  "lab": 25.24,
+  "upgrade": {
+   "exotic": "exo_lard_shroud_3",
+   "gain": 0.48
+  }
+ },
+ "cocktail_juggler": {
+  "lab": 25.93,
+  "upgrade": {
+   "exotic": "exo_ion_nozzle_2",
+   "gain": 2.42
+  }
+ },
+ "deep_fryer_lard": {
+  "lab": 23.23,
+  "upgrade": {
+   "exotic": "exo_lard_nozzle_2",
+   "gain": 1.04
+  }
+ },
+ "deep_fryer_rad": {
+  "lab": 22.2,
+  "upgrade": {
+   "exotic": "exo_rad_igniter_3",
+   "gain": 1.57
+  }
+ },
+ "deep_fryer_thermite": {
+  "lab": 23.1,
+  "upgrade": {
+   "exotic": "exo_lard_shroud_1",
+   "gain": 0.5
+  }
+ },
+ "foundry_fryer": {
+  "lab": 23.98,
+  "upgrade": {
+   "exotic": "exo_lard_filter_2",
+   "gain": 1.49
+  }
+ },
+ "foundry_furnace": {
+  "lab": 23.3,
+  "upgrade": {
+   "exotic": "exo_thermite_chassis_2",
+   "gain": 1.17
+  }
+ },
+ "foundry_hooch": {
+  "lab": 24.1,
+  "upgrade": {
+   "exotic": "exo_hooch_pump_1",
+   "gain": 1.43
+  }
+ },
+ "foundry_rad": {
+  "lab": 23.41,
+  "upgrade": {
+   "exotic": "exo_lard_filter_2",
+   "gain": 1.22
+  }
+ },
+ "frost_miser": {
+  "lab": 25.6,
+  "upgrade": {
+   "exotic": "exo_lard_chassis_3",
+   "gain": 1.1
+  }
+ },
+ "fry_cook": {
+  "lab": 26.08,
+  "upgrade": {
+   "exotic": "exo_fryer_nozzle_2",
+   "gain": 1.01
+  }
+ },
+ "glacier_ion": {
+  "lab": 23.9,
+  "upgrade": {
+   "exotic": "exo_lard_nozzle_3",
+   "gain": 1.22
+  }
+ },
+ "glacier_rad": {
+  "lab": 23.94,
+  "upgrade": {
+   "exotic": "exo_lard_line_3",
+   "gain": 0.64
+  }
+ },
+ "glacier_thermite": {
+  "lab": 24.65,
+  "upgrade": {
+   "exotic": "exo_thermite_line_3",
+   "gain": 0.48
+  }
+ },
+ "grease_bomber": {
+  "lab": 24.79,
+  "upgrade": {
+   "exotic": "exo_lard_filter_2",
+   "gain": 0.59
+  }
+ },
+ "grease_fryer": {
+  "lab": 24.12,
+  "upgrade": {
+   "exotic": "exo_lard_nozzle_3",
+   "gain": 0.8
+  }
+ },
+ "grease_hooch": {
+  "lab": 24.05,
+  "upgrade": {
+   "exotic": "exo_lard_shroud_3",
+   "gain": 2.06
+  }
+ },
+ "grease_napalm": {
+  "lab": 25.73,
+  "upgrade": {
+   "exotic": "exo_napalm_shroud_3",
+   "gain": 1.72
+  }
+ },
+ "hellmouth_furnace": {
+  "lab": 25.54,
+  "upgrade": {
+   "exotic": "exo_thermite_chassis_3",
+   "gain": 1.08
+  }
+ },
+ "hellmouth_ion": {
+  "lab": 25.15,
+  "upgrade": {
+   "exotic": "exo_ion_nozzle_3",
+   "gain": 1.26
+  }
+ },
+ "hellmouth_napalm": {
+  "lab": 25.56,
+  "upgrade": {
+   "exotic": "exo_napalm_filter_2",
+   "gain": 1.38
+  }
+ },
+ "hellmouth_thermite": {
+  "lab": 23.92,
+  "upgrade": {
+   "exotic": "exo_lard_shroud_3",
+   "gain": 2.63
+  }
+ },
+ "meltdown_ion": {
+  "lab": 23.76,
+  "upgrade": {
+   "exotic": "exo_lard_filter_2",
+   "gain": 0.85
+  }
+ },
+ "meltdown_lard": {
+  "lab": 26.26,
+  "upgrade": {
+   "exotic": "exo_lard_shroud_3",
+   "gain": 2.53
+  }
+ },
+ "meltdown_napalm": {
+  "lab": 29.19,
+  "upgrade": {
+   "exotic": "exo_napalm_shroud_3",
+   "gain": 1.47
+  }
+ },
+ "meltdown_sniper": {
+  "lab": 23.35,
+  "upgrade": {
+   "exotic": "exo_ion_chassis_3",
+   "gain": 1.26
+  }
+ },
+ "moonshine_juggler": {
+  "lab": 27.76,
+  "upgrade": {
+   "exotic": "exo_thermite_shroud_3",
+   "gain": 1.9
+  }
+ },
+ "moonshine_run_fryer": {
+  "lab": 27.49,
+  "upgrade": {
+   "exotic": "exo_napalm_igniter_3",
+   "gain": 1.98
+  }
+ },
+ "moonshine_run_lard": {
+  "lab": 26.92,
+  "upgrade": {
+   "exotic": "exo_thermite_nozzle_2",
+   "gain": 0.29
+  }
+ },
+ "moonshine_run_napalm": {
+  "lab": 26.08,
+  "upgrade": {
+   "exotic": "exo_lard_nozzle_2",
+   "gain": 0.88
+  }
+ },
+ "pit_boss_fryer": {
+  "lab": 22.8,
+  "upgrade": {
+   "exotic": "exo_lard_shroud_3",
+   "gain": 1.7
+  }
+ },
+ "pit_boss_ion": {
+  "lab": 24.43,
+  "upgrade": {
+   "exotic": "exo_lard_nozzle_1",
+   "gain": 0.45
+  }
+ },
+ "pit_boss_napalm": {
+  "lab": 23.7,
+  "upgrade": {
+   "exotic": "exo_napalm_shroud_3",
+   "gain": 1.59
+  }
+ },
+ "pit_boss_ring": {
+  "lab": 25.74,
+  "upgrade": {
+   "exotic": "exo_lard_shroud_3",
+   "gain": 0.97
+  }
+ },
+ "slow_cooker": {
+  "lab": 26.18,
+  "upgrade": {
+   "exotic": "exo_napalm_shroud_3",
+   "gain": 1.45
+  }
+ },
+ "slow_cooker_fryer": {
+  "lab": 22.94,
+  "upgrade": {
+   "exotic": "exo_lard_filter_2",
+   "gain": 1.15
+  }
+ },
+ "slow_cooker_ion": {
+  "lab": 24.19,
+  "upgrade": {
+   "exotic": "exo_lard_filter_2",
+   "gain": 0.87
+  }
+ },
+ "slow_cooker_lard": {
+  "lab": 26.29,
+  "upgrade": {
+   "exotic": "exo_napalm_filter_1",
+   "gain": 1.21
+  }
+ },
+ "steeple_hooch": {
+  "lab": 25.18,
+  "upgrade": {
+   "exotic": "exo_thermite_shroud_3",
+   "gain": 0.42
+  }
+ },
+ "steeple_ion": {
+  "lab": 23.91,
+  "upgrade": {
+   "exotic": "exo_lard_chassis_2",
+   "gain": 0.57
+  }
+ },
+ "steeple_marksman": {
+  "lab": 23.44,
+  "upgrade": {
+   "exotic": "exo_thermite_igniter_3",
+   "gain": 0.54
+  }
+ },
+ "steeple_rad": {
+  "lab": 26.26,
+  "upgrade": {
+   "exotic": "exo_rad_igniter_3",
+   "gain": 0.69
+  }
+ },
+ "tesla_fryer": {
+  "lab": 25.29,
+  "upgrade": {
+   "exotic": "exo_lard_filter_2",
+   "gain": 0.48
+  }
+ },
+ "tesla_rad": {
+  "lab": 24.1,
+  "upgrade": {
+   "exotic": "exo_ion_line_3",
+   "gain": 0.46
+  }
+ },
+ "tesla_thermite": {
+  "lab": 25.53,
+  "upgrade": {
+   "exotic": "exo_thermite_shroud_3",
+   "gain": 0.74
+  }
+ },
+ "thrift_miser": {
+  "lab": 24.34,
+  "upgrade": {
+   "exotic": "exo_lard_shroud_3",
+   "gain": 1.55
+  }
+ },
+ "thrift_shop_hooch": {
+  "lab": 25.53,
+  "upgrade": {
+   "exotic": "exo_hooch_igniter_3",
+   "gain": 1.19
+  }
+ },
+ "thrift_shop_napalm": {
+  "lab": 27.74,
+  "upgrade": {
+   "exotic": "exo_napalm_shroud_3",
+   "gain": 1.42
+  }
+ },
+ "thrift_shop_rad": {
+  "lab": 23.41,
+  "upgrade": {
+   "exotic": "exo_lard_filter_2",
+   "gain": 1.4
+  }
+ }
+}

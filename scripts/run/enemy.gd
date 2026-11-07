@@ -28,6 +28,10 @@ var deadeye_t := -99.0               # Deadeye: last time an elite took the bonu
 var slow := 0.0
 var stun := 0.0
 var loot_mult := 1.0                 # v0.7.7: drops and reputation it counts for (1 / the wave share)
+var boss := false                    # v0.9.3: a map boss (also an elite)
+var boss_name := ""
+var boss_color := Color.WHITE
+var blow_t := 0.0                    # to its next blow at the truck
 
 var num_acc := 0.0
 var num_timer := 0.0
@@ -66,6 +70,26 @@ func setup(id: String, growth: Dictionary, threat: float, speed_mult: float, is_
 	_wobble_phase = (r.randf() if r else randf()) * TAU
 
 
+## v0.9.3: make this elite the map's boss: its pools, all together, times `mult`, shared out as
+## `shares` says (BossDB.THEME_POOLS), slower and much bigger.
+func make_boss(nm: String, col: Color, shares: Dictionary, mult: float) -> void:
+	boss = true
+	elite = true
+	boss_name = nm
+	boss_color = col
+	var total := 0.0
+	for p in POOLS:
+		total += max_pools[p]
+	for p in POOLS:
+		max_pools[p] = total * mult * float(shares.get(p, 0.0))
+		pools[p] = max_pools[p]
+	speed *= Balance.BOSS_SPEED_MULT
+	radius = float(data["radius"]) * Balance.BOSS_SIZE
+	height = Art.height_above_origin(art_id) * Balance.BOSS_SIZE
+	hit_offset = Vector2(0, -height * 0.5)
+	_bar_w = 170.0
+
+
 func _ready() -> void:
 	if RunController.sim:            # balance lab: numbers only, no sprites
 		return
@@ -76,7 +100,7 @@ func _ready() -> void:
 		_aura.material = add
 		_aura.position = hit_offset
 		_aura.scale = Vector2.ONE * (height / 26.0)
-		_aura.modulate = Color(0.6, 1.0, 0.3, 0.55)
+		_aura.modulate = Color(boss_color, 0.6) if boss else Color(0.6, 1.0, 0.3, 0.55)
 		add_child(_aura)
 	_glow = Art.make_static("fx_glow")
 	_glow.material = add
@@ -88,7 +112,9 @@ func _ready() -> void:
 	_sprite = Art.make_sprite(art_id, "walk")
 	_sprite.frame = randi() % maxi(1, _sprite.sprite_frames.get_frame_count(_sprite.animation))
 	_sprite.speed_scale = speed / maxf(1.0, float(data["speed"]))
-	if elite:
+	if boss:
+		_sprite.scale *= Balance.BOSS_SIZE
+	elif elite:
 		_sprite.scale *= 1.25
 	add_child(_sprite)
 
@@ -263,7 +289,11 @@ func _draw_bars() -> void:
 			_bars.draw_rect(Rect2(x, y, _bar_w * frac, 2), POOL_COLORS[p].lightened(0.35))
 		y -= h + 4.0
 	var f := Art.font()
-	if elite:
+	if boss:                          # v0.9.3: the boss's name over its bars
+		var bp := Vector2(-_bar_w * 0.5, y - 2.0)
+		_bars.draw_string_outline(f, bp, boss_name.to_upper(), HORIZONTAL_ALIGNMENT_LEFT, -1, 22, 6, Color("1a1012"))
+		_bars.draw_string(f, bp, boss_name.to_upper(), HORIZONTAL_ALIGNMENT_LEFT, -1, 22, boss_color)
+	elif elite:
 		var ep := Vector2(-_bar_w * 0.5, y - 2.0)
 		_bars.draw_string_outline(f, ep, "ELITE", HORIZONTAL_ALIGNMENT_LEFT, -1, 20, 6, Color("1a1012"))
 		_bars.draw_string(f, ep, "ELITE", HORIZONTAL_ALIGNMENT_LEFT, -1, 20, Color("9cff4f"))

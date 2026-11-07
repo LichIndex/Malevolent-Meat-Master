@@ -33,6 +33,7 @@ var _lane_ids: Array = [""]
 var _affix_ids: Array = [""]
 var _count: Label
 var _list: VBoxContainer
+var _rows := RowCache.new()          # v0.8.3
 var _list_scroll: ScrollContainer
 var _part: PanelKit
 var _affixes: PanelKit
@@ -111,7 +112,9 @@ func _ready() -> void:
 	_kit = PanelKit.new()
 	_kit.visible = false
 	add_child(_kit)
-	GameState.changed.connect(func(): _kit.request_rebuild(_rebuild))
+	_kit.watch = self                  # v0.8.3: rebuild only while this tab is open
+	GameState.changed.connect(func(): _kit.request_change(_rebuild))
+	GameState.wallet_changed.connect(func(): _kit.request_soft(_rebuild, 3.0))    # v0.8.3: prices
 	_rebuild()
 
 
@@ -276,19 +279,16 @@ func _sorter(a: Dictionary, b: Dictionary) -> bool:
 
 
 func _refresh_list() -> void:
-	for c in _list.get_children():
-		_list.remove_child(c)
-		c.queue_free()
 	var items := GameState.stash.duplicate()
 	items.sort_custom(_sorter)
 	shown = []
+	var rows := []
 	for it in items:
 		if not matches(it):
 			continue
 		shown.append(int(it["uid"]))
-		var row := ItemRow.make(it, int(it["uid"]) == wb.refine_uid)
-		row.pressed.connect(_pick.bind(int(it["uid"])))
-		_list.add_child(row)
+		rows.append(it)
+	_rows.fill(_list, rows, int(wb.refine_uid), _pick)      # v0.8.3: rows kept between rebuilds
 	_count.text = "%d OF %d PARTS" % [shown.size(), GameState.stash.size()]
 	if shown.is_empty():
 		var l := UITheme.label("NO PART MATCHES THESE FILTERS." if not GameState.stash.is_empty() else "NO PARTS YET.", UITheme.SIZE_SMALL, UITheme.TEXT_DIM)

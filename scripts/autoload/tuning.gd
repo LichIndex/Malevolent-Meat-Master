@@ -14,14 +14,22 @@ const LOG_DELAY := 1.5               # a slider drag logs once, when it stops
 ## id, label, group, Balance var (craft costs: "CRAFT_COST_TUNE:<currency>"), min, max, step,
 ## shipped value, format ("x" multiplier, "pct" share, "min" minutes, "lv" levels), tooltip.
 const KNOBS := [
-	["density", "Enemy density", "ENEMIES", "TUNE_DENSITY", 0.25, 2.0, 0.05, 1.0, "x", "How many mutants spawn (on top of the waves below)."],
+	["density", "Enemy density", "ENEMIES", "TUNE_DENSITY", 0.25, 2.0, 0.05, 1.0, "x", "How many mutants spawn, times this (on top of the wave sizes below)."],
 	["tough", "Enemy toughness", "ENEMIES", "TUNE_TOUGH", 0.25, 4.0, 0.05, 1.0, "x", "Every mutant's health, armor and shields."],
 	["speed", "Enemy speed", "ENEMIES", "TUNE_SPEED", 0.5, 2.0, 0.05, 1.0, "x", "How fast mutants walk."],
 	["elites", "Elite chance", "ENEMIES", "TUNE_ELITES", 0.0, 4.0, 0.1, 1.0, "x", "How often a mutant spawns as an elite."],
-	["wave_start", "Early waves: share of spawns", "WAVES", "WAVE_SHARE_START", 0.3, 1.0, 0.05, 0.8, "pct", "Fewer, tougher mutants: the share of the old spawn rate at threat 0."],
-	["wave_end", "Late waves: share of spawns", "WAVES", "WAVE_SHARE_END", 0.3, 1.0, 0.05, 0.6, "pct", "The share of the old spawn rate from threat 12 on."],
-	["wave_exp", "Toughness make-up for fewer mutants", "WAVES", "WAVE_TOUGH_EXP", 0.0, 1.5, 0.05, 0.3, "x1", "How much tougher each mutant gets for the ones that don't spawn: 0 = none, 1 = all of their health. 0.3 kept every kit at the same depth in the lab."],
-	["start_gap", "Start threat: levels below your best", "WAVES", "START_THREAT_GAP", 0.0, 15.0, 1.0, 7.0, "lv", "How far below your best at a destination its START THREAT dial reaches."],
+	["bosses", "Boss chance (0 = no bosses)", "ENEMIES", "TUNE_BOSSES", 0.0, 4.0, 0.1, 1.0, "x", "How often a map boss comes (v0.9.3). 0 turns bosses off."],
+	["boss_tough", "Boss toughness", "ENEMIES", "TUNE_BOSS_TOUGH", 0.25, 4.0, 0.05, 1.0, "x", "A map boss's health, armor and shields."],
+	# v0.9.2: reworded (the numbers are the same): a wave's size as a share of a full crowd, and how
+	# much of the missing mutants' health the ones that do come carry
+	["wave_start", "Wave size at threat 0 (% of a full crowd)", "WAVES", "WAVE_SHARE_START", 0.3, 1.0, 0.05, 0.8, "pct",
+		"How many mutants a wave sends at threat 0, as a share of a full crowd (100% = everyone). It slides to the next number by threat 12. Fewer mutants come tougher: see the third number."],
+	["wave_end", "Wave size from threat 12 on (% of a full crowd)", "WAVES", "WAVE_SHARE_END", 0.3, 1.0, 0.05, 0.6, "pct",
+		"How many mutants a wave sends from threat 12 up, as a share of a full crowd (100% = everyone)."],
+	["wave_exp", "Fewer mutants, tougher mutants (how much)", "WAVES", "WAVE_TOUGH_EXP", 0.0, 1.5, 0.05, 0.3, "x1",
+		"When a wave is smaller than a full crowd, how much tougher each mutant in it is, on a scale where 0 = not at all and 1.00 = all the missing mutants' health and armor shared out among the ones that came. 0.30 kept every kit at the same depth in the lab."],
+	["start_gap", "START THREAT dial: how far below your best", "WAVES", "START_THREAT_GAP", 0.0, 15.0, 1.0, 7.0, "lv",
+		"How many threat levels below your best at a destination its START THREAT dial lets a run begin."],
 	["rep", "Reputation rate", "MARKET", "TUNE_REP", 0.25, 5.0, 0.05, 1.0, "x", "Every reputation gain: fights, crew trips and sales."],
 	["sell", "Counter speed", "MARKET", "TUNE_SELL", 0.25, 5.0, 0.05, 1.0, "x", "How fast the truck's counter sells."],
 	["price", "Meat price", "MARKET", "TUNE_PRICE", 0.25, 3.0, 0.05, 1.0, "x", "What every cut sells for."],
@@ -137,6 +145,25 @@ func set_locked(id: String, on: bool) -> void:
 	save()
 	DebugLog.event("BALANCE", "%s %s" % ["locked" if on else "unlocked", String(knob(id)[1]).to_lower()])
 	changed.emit()
+
+
+## v0.9.2: lock or unlock every knob at once (LOCK ALL / UNLOCK ALL).
+func set_all_locked(on: bool) -> void:
+	for k in KNOBS:
+		if on:
+			locked[k[0]] = true
+		else:
+			locked.erase(k[0])
+	save()
+	DebugLog.event("BALANCE", "%s every number" % ("locked" if on else "unlocked"))
+	changed.emit()
+
+
+func all_locked() -> bool:
+	for k in KNOBS:
+		if not locked.has(k[0]):
+			return false
+	return true
 
 
 func reset(id: String) -> void:

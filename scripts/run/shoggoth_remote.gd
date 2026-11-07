@@ -4,7 +4,7 @@ extends Node
 ## the flame covers the most urgent mutants, fires only at mutants that aren't already done
 ## for, vents before the heat warning, picks the tank that does most to what's coming and
 ## swaps when one runs dry (the balance lab's pilot, LabBot, the same rules every build is
-## measured with). It calls the food truck when the pig is hurt (Balance.REMOTE_HURT_HP) or
+## measured with). It starts the truck when the pig is hurt (Balance.REMOTE_HURT_HP) or
 ## at the threat you chose (AUTO: a couple of levels under what the kit holds there).
 ##
 ## Its fee: it eats Balance.REMOTE_TAX (20%) of the cuts of meat that drop while it drives,
@@ -19,8 +19,8 @@ var on := false
 var t_on := 0.0                      # seconds it drove
 var t_total := 0.0                   # seconds of the run (not counting pauses)
 var eaten := 0                       # cuts it ate
-var truck_at := -1.0                 # the threat it calls the truck at (0 = only when hurt)
-var called := ""                     # why it called the truck ("" = it didn't)
+var truck_at := -1.0                 # the threat it starts the truck at (0 = only when hurt)
+var called := ""                     # why it started the truck ("" = it didn't)
 var _tax_acc := 0.0
 var _aim := 0.0
 var _target := 0.0
@@ -31,9 +31,7 @@ func setup(r: RunController, start_on: bool) -> void:
 	name = "ShoggothRemote"
 	process_priority = -10           # before the pig and the gun, so they act on its choices this frame
 	bot = LabBot.new(run)
-	truck_at = GameState.remote_truck
-	if truck_at < 0.0:
-		truck_at = GameState.remote_auto_threat(run.dest_id)
+	truck_at = GameState.run_truck_at(run.dest_id)       # v0.8.4: AUTO, less an 8-Ball goal's threat cut
 	if truck_at > 0.0 and run.start_threat > 0:
 		truck_at = maxf(truck_at, float(run.start_threat) + 2.0)      # v0.7.7: never the moment a START THREAT run begins
 	if start_on:
@@ -110,4 +108,4 @@ func _process(delta: float) -> void:
 			if run.run_log:
 				run.run_log.remote_truck(why)
 			run.start_extraction()
-			run._banner("THE SHOGGOTH CALLS THE TRUCK!", Color("8fe06a"), 2.0)
+			run._banner("THE SHOGGOTH STARTS THE TRUCK!", Color("8fe06a"), 2.0)

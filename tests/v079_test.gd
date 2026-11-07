@@ -1,6 +1,7 @@
 extends Node
 ## v0.7.9 checks: the build's identity; the Showroom's ads (fifteen, one per set, three per style,
-## every id real, and every build the same as the balance lab's in tools/balance/builds.py); the
+## every id real, and every build the same as the balance lab's in tools/balance/builds.py; v0.9.0:
+## sixty, four per set, twelve per style, the same as the lab's pool in tools/showroom); the
 ## parts check against the stash (lanes with the best tier, keystones, set pieces in different
 ## slots, stills); the SHOWROOM tab (seventh tab, the tab row still fits, the ad's parts, filters,
 ## the list's counts, the links to Craft and the guide); the guide's Showroom page.
@@ -59,9 +60,9 @@ func _hub() -> Node:
 func _identity() -> void:
 	var dir := String(ProjectSettings.get_setting("application/config/custom_user_dir_name"))
 	# (v0.7.10 runs these checks too)
-	check(dir in ["MalevolentMeatMaster_v079", "MalevolentMeatMaster_v0710", "MalevolentMeatMaster_v0711", "MalevolentMeatMaster_v0712", "MalevolentMeatMaster_v080", "MalevolentMeatMaster_v081", "MalevolentMeatMaster_v082"] and GameState.SAVE_PATH == "user://meatmaster_%s_save.json" % dir.trim_prefix("MalevolentMeatMaster_"), "this build keeps its own save folder and file")
-	check(str(GameState.OLD_SAVES[0][0]) in ["v0.7.8", "v0.7.9", "v0.7.10", "v0.7.11", "v0.7.12", "v0.8.0", "v0.8.1"] and GameState.OLD_SAVES.any(func(e): return str(e[2]) == "meatmaster_v078_save.json"), "the newest older build's save is offered first, and v0.7.8 is on the list")
-	check(Wiki._version() in ["v0.7.9", "v0.7.10", "v0.7.11", "v0.7.12", "v0.8.0", "v0.8.1", "v0.8.2"], "the guide is for this build")
+	check(dir in ["MalevolentMeatMaster_v079", "MalevolentMeatMaster_v0710", "MalevolentMeatMaster_v0711", "MalevolentMeatMaster_v0712", "MalevolentMeatMaster_v080", "MalevolentMeatMaster_v081", "MalevolentMeatMaster_v082", "MalevolentMeatMaster_v083", "MalevolentMeatMaster_v084", "MalevolentMeatMaster_v085", "MalevolentMeatMaster_v086", "MalevolentMeatMaster_v087", "MalevolentMeatMaster_v088", "MalevolentMeatMaster_v089", "MalevolentMeatMaster_v090", "MalevolentMeatMaster_v091", "MalevolentMeatMaster_v092", "MalevolentMeatMaster_v093"] and GameState.SAVE_PATH == "user://meatmaster_%s_save.json" % dir.trim_prefix("MalevolentMeatMaster_"), "this build keeps its own save folder and file")
+	check(str(GameState.OLD_SAVES[0][0]) in ["v0.7.8", "v0.7.9", "v0.7.10", "v0.7.11", "v0.7.12", "v0.8.0", "v0.8.1", "v0.8.2", "v0.8.3", "v0.8.4", "v0.8.5", "v0.8.6", "v0.8.7", "v0.8.8", "v0.8.9", "v0.9.0", "v0.9.1", "v0.9.2"] and GameState.OLD_SAVES.any(func(e): return str(e[2]) == "meatmaster_v078_save.json"), "the newest older build's save is offered first, and v0.7.8 is on the list")
+	check(Wiki._version() in ["v0.7.9", "v0.7.10", "v0.7.11", "v0.7.12", "v0.8.0", "v0.8.1", "v0.8.2", "v0.8.3", "v0.8.4", "v0.8.5", "v0.8.6", "v0.8.7", "v0.8.8", "v0.8.9", "v0.9.0", "v0.9.1", "v0.9.2", "v0.9.3"], "the guide is for this build")
 	var mm := (load("res://scenes/main_menu.tscn") as PackedScene).instantiate()
 	var foot := ""
 	for l in mm.find_children("*", "Label", true, false):
@@ -74,7 +75,7 @@ func _identity() -> void:
 # ----------------------------------------------------------------------- the ads
 func _ads() -> void:
 	var ads := BuildAds.all()
-	check(ads.size() == 15 and BuildAds.ids().size() == 15, "fifteen ads")
+	check(ads.size() == 60 and BuildAds.ids().size() == 60, "sixty ads (fifteen until v0.9.0)")
 	var ids := {}
 	var sets := {}
 	var per_arch := {}
@@ -82,9 +83,9 @@ func _ads() -> void:
 		ids[a["id"]] = true
 		sets[a["set"]] = int(sets.get(a["set"], 0)) + 1
 		per_arch[a["arch"]] = int(per_arch.get(a["arch"], 0)) + 1
-	check(ids.size() == 15, "with unique ids")
-	check(sets.size() == SetDB.SETS.size() and sets.values().all(func(n): return n == 1), "one for every set (%d sets)" % SetDB.SETS.size())
-	check(BuildAds.ARCH_ORDER.all(func(x): return int(per_arch.get(x, 0)) == 3), "three for every style")
+	check(ids.size() == 60, "with unique ids")
+	check(sets.size() == SetDB.SETS.size() and sets.values().all(func(n): return n == 4), "four for every set (%d sets)" % SetDB.SETS.size())
+	check(BuildAds.ARCH_ORDER.all(func(x): return int(per_arch.get(x, 0)) == 12), "twelve for every style")
 	var bad := []
 	for a in ads:
 		var why := ""
@@ -107,7 +108,7 @@ func _ads() -> void:
 				why += " affix:" + x
 		if not WorldDB.DESTINATIONS.has(a["dest"]):
 			why += " dest"
-		if float(a["lab"]) < 20.0 or float(a["lab"]) > 26.0:
+		if float(a["lab"]) < 20.0 or float(a["lab"]) > 32.0:
 			why += " lab"
 		if String(a["product"]) == "" or String(a["tagline"]) == "" or String(a["pitch"]).length() < 40 or a["how"].size() < 3 or a["how"].size() > 6:
 			why += " text"
@@ -115,62 +116,53 @@ func _ads() -> void:
 			bad.append(a["id"] + why)
 	check(bad.is_empty(), "every ad's set (of its style), lanes, tank mod, keystone, fuels, affixes, home and text are real %s" % str(bad))
 	var ups := ads.filter(func(a): return not a["upgrade"].is_empty())
-	check(ups.size() == 7, "seven ads carry an exotic upgrade (the ones the lab tested)")
+	check(ups.size() >= 7, "ads carry an exotic upgrade (seven until v0.9.0; every one the lab found one for since)")
 	check(ups.all(func(a):
 		var u := BuildAds.upgrade(a)
 		var ex := ExoticDB.get_exotic(a["upgrade"]["exotic"])
-		return not u.is_empty() and ex["fuel"] == a["fuels"][0] and ex["slot"] == "igniter" and int(ex["rank"]) == 3 and u["transform"] != ""),
-		"each is its signature fuel's rank III igniter, which transforms the fuel")
+		return not u.is_empty() and (a["fuels"] as Array).has(ex["fuel"]) and ItemDB.SLOTS.has(String(ex["slot"])) and String(ex["slot"]) != BuildAds.key_slot(a)),
+		"each is an exotic of one of its fuels, in a gun slot that isn't its keystone's (until v0.9.0 the signature fuel's rank III igniter)")
 	var gb := BuildAds.get_ad("grease_bomber")
-	check(BuildAds.upgrade(gb)["name"] == "Schmaltz Crown" and BuildAds.upgrade(gb)["transform"] == "Grease Bomb" and absf(float(BuildAds.upgrade(gb)["gain"]) - 1.26) < 0.001,
-		"the Grease Bomber's upgrade is the Schmaltz Crown (Grease Bomb, +1.26 in the lab)")
-	check(BuildAds.slot_part(gb, "line")["kind"] == "keystone" and BuildAds.slot_part(gb, "line")["name"] == "Blood Line" and BuildAds.slot_part(gb, "nozzle")["name"] == "Bloom"
+	var gu := BuildAds.upgrade(gb)
+	check(gu["name"] == ExoticDB.get_exotic(gb["upgrade"]["exotic"])["name"] and is_equal_approx(float(gu["gain"]), float(gb["upgrade"]["gain"])),
+		"the Grease Bomber's upgrade: %s, %+.2f in the lab" % [gu["name"], float(gu["gain"])])
+	check(BuildAds.slot_part(gb, "line")["kind"] == "keystone" and BuildAds.slot_part(gb, "line")["name"] == "Blood Line" and BuildAds.slot_part(gb, "nozzle")["name"] == BuildAds.lane_name(gb["lanes"]["nozzle"])
 		and BuildAds.slot_part(gb, "tankmod")["name"] == "Jerrycan", "slot_part: a keystone in its slot, lanes elsewhere, the tank mod")
-	var fm := BuildAds.get_ad("frost_miser")
-	check(BuildAds.key_slot(fm) == "" and BuildAds.slot_part(fm, "igniter")["kind"] == "lane", "the Frost Miser has no keystone")
+	var fc := BuildAds.get_ad("fry_cook")
+	check(BuildAds.key_slot(fc) == "" and BuildAds.slot_part(fc, "igniter")["kind"] == "lane", "the Fry Cook has no keystone (the Frost Miser had none until v0.9.0)")
 	var bj := BuildAds.get_ad("bandolier_juggler")
 	check(BuildAds.slot_part(bj, "tankmod")["kind"] == "keystone" and BuildAds.slot_part(bj, "tankmod")["name"] == "Shoggoth Bladder", "the Bandolier's keystone is a tank mod")
-	check(BuildAds.of_arch("Miser").size() == 3 and BuildAds.of_arch("").size() == 15, "filtering by style")
+	check(BuildAds.of_arch("Miser").size() == 12 and BuildAds.of_arch("").size() == 60, "filtering by style")
 	check(BuildAds.spec_text(gb).contains("Blood Line (keystone)") and BuildAds.spec_text(gb).contains("Tank Mod Jerrycan"), "a one-line spec")
 
 
-## Every ad is the lab's build of the same name (tools/balance/builds.py BUILDS), part for part.
+## Every ad is the lab's build of the same name, part for part (tools/balance/builds.py BUILDS until
+## v0.9.0; since then the lab's pool, tools/showroom/pool_v089.json).
 func _lab_match() -> void:
-	var src := FileAccess.get_file_as_string("res://tools/balance/builds.py")
-	check(src.contains("BUILDS = {"), "the lab's builds file is there")
-	var re := RegEx.create_from_string("\"(\\w+)\":\\s*dict\\(arch=\"(\\w+)\", set=\"(\\w+)\", dest=\"(\\w+)\", fuels=\\[([^\\]]*)\\],\\s*lanes=dict\\(([^)]*)\\),\\s*key=(None|\\(\"(\\w+)\", \"(\\w+)\"\\)), mod=\"(\\w+)\", aff=\\[([^\\]]*)\\]")
+	var pool = JSON.parse_string(FileAccess.get_file_as_string("res://tools/showroom/pool_v089.json"))
+	check(pool is Dictionary, "the lab's pool is there")
 	var found := 0
 	var bad := []
-	for m in re.search_all(src):
-		var id := m.get_string(1)
+	for id in (pool as Dictionary):
 		var a := BuildAds.get_ad(id)
 		if a.is_empty():
 			bad.append(id + " missing")
 			continue
 		found += 1
-		var fuels := []
-		for f in m.get_string(5).split(","):
-			fuels.append(f.strip_edges().trim_prefix("\"").trim_suffix("\""))
-		var lanes := {}
-		for kv in m.get_string(6).split(","):
-			var p := kv.split("=")
-			lanes[p[0].strip_edges()] = p[1].strip_edges().trim_prefix("\"").trim_suffix("\"")
-		var aff := []
-		for x in m.get_string(11).split(","):
-			aff.append(x.strip_edges().trim_prefix("\"").trim_suffix("\""))
-		var key := [] if m.get_string(7) == "None" else [m.get_string(8), m.get_string(9)]
+		var p: Dictionary = pool[id]
 		var why := ""
-		if a["arch"] != m.get_string(2): why += " arch"
-		if a["set"] != m.get_string(3): why += " set"
-		if a["dest"] != m.get_string(4): why += " dest"
-		if a["fuels"] != fuels: why += " fuels"
-		if a["lanes"] != lanes: why += " lanes"
-		if a["key"] != key: why += " key"
-		if a["mod"] != m.get_string(10): why += " mod"
-		if a["aff"] != aff: why += " aff"
+		if a["arch"] != p["arch"]: why += " arch"
+		if a["set"] != p["set"]: why += " set"
+		if a["dest"] != p["dest"]: why += " dest"
+		if a["fuels"] != p["fuels"]: why += " fuels"
+		for slot in ItemDB.SLOTS:
+			if String(a["lanes"][slot]) != String(p["lanes"][slot]): why += " lanes:" + slot
+		if a["key"] != (p["key"] if p["key"] is Array else []): why += " key"
+		if a["mod"] != p["mod"]: why += " mod"
+		if a["aff"] != p["aff"]: why += " aff"
 		if why != "":
 			bad.append(id + why)
-	check(found == 15 and bad.is_empty(), "every ad is the lab's build of the same name, part for part (%d found) %s" % [found, str(bad)])
+	check(found == 60 and bad.is_empty(), "every ad is the lab's build of the same name, part for part (%d found) %s" % [found, str(bad)])
 
 
 # ----------------------------------------------------------------------- the parts check
@@ -178,18 +170,20 @@ func _check() -> void:
 	var G := GameState
 	G.new_game()
 	var gb := BuildAds.get_ad("grease_bomber")
+	var nzl := String(gb["lanes"]["nozzle"])
 	var ck := BuildAds.check(gb)
-	check(ck["total"] == 8 + 1 + 2, "the Grease Bomber's box: 7 slots and the tank mod, the set, two fuels (%d)" % ck["total"])
+	var nm := BuildAds.mutations(gb).size()                 # (v0.9.2: and the mutations it seeks)
+	check(ck["total"] == 8 + 1 + 2 + nm, "the Grease Bomber's box: 7 slots and the tank mod, the set, two fuels (%d)" % ck["total"])
 	check(ck["fuels"][0]["have"] == G.fuel_built("fuel_lard") and not ck["fuels"][1]["have"], "a fuel counts when you have its still")
 	var noz: Dictionary = ck["lines"].filter(func(l): return l["slot"] == "nozzle")[0]
-	check(not noz["have"] and noz["name"] == "Bloom", "no Bloom nozzle yet: NEED")
-	var it := G.make_item("nozzle_bloom_t3", 2, [], "")
+	check(not noz["have"] and noz["name"] == BuildAds.lane_name(nzl), "no %s nozzle yet: NEED" % BuildAds.lane_name(nzl))
+	var it := G.make_item("nozzle_%s_t3" % nzl, 2, [], "")
 	G.stash.append(it)
-	var t1 := G.make_item("nozzle_bloom_t1", 2, [], "")
+	var t1 := G.make_item("nozzle_%s_t1" % nzl, 2, [], "")
 	G.stash.append(t1)
 	ck = BuildAds.check(gb)
 	noz = ck["lines"].filter(func(l): return l["slot"] == "nozzle")[0]
-	check(noz["have"] and int(noz["tier"]) == 3, "a Bloom nozzle: HAVE, at the best tier owned (T3)")
+	check(noz["have"] and int(noz["tier"]) == 3, "a nozzle on its lane: HAVE, at the best tier owned (T3)")
 	var before := int(ck["have"])
 	var key := G.make_item(String(ItemDB.KEYSTONES["blood_line"]["part"]), 2, [], "")
 	G.stash.append(key)
@@ -216,7 +210,7 @@ func _tab() -> void:
 	var titles := []
 	for i in hub._tabs.get_tab_count():
 		titles.append(hub._tabs.get_tab_title(i))
-	check(titles == ["LOADOUT", "CRAFT", "REFINE", "PRODUCTION", "MAP", "CREW", "SHOWROOM"], "seven tabs, SHOWROOM last: %s" % ", ".join(PackedStringArray(titles)))
+	check(titles.slice(0, 7) == ["LOADOUT", "CRAFT", "REFINE", "PRODUCTION", "MAP", "CREW", "SHOWROOM"], "seven tabs, SHOWROOM seventh (v0.8.4 adds AUTOMATION after it): %s" % ", ".join(PackedStringArray(titles)))
 	check(hub._tabs.get_tab_control(hub.TAB_SHOWROOM) == hub.showroom_tab and hub.showroom_tab.hub == hub, "TAB_SHOWROOM is the Showroom")
 	hub._tabs.set_tab_title(hub.TAB_CREW, "CREW (3)")
 	await _frames(2)
@@ -242,23 +236,26 @@ func _tab() -> void:
 	await _frames(3)
 	var prod := sr.find_child("Product", true, false) as Label
 	check(prod != null and prod.text == "GREASE BOMBER 3000", "the ad's product name")
-	check(sr.find_child("Starburst", true, false) != null and (sr.find_child("Starburst", true, false).find_child("Text", true, false) as Label).text.contains("23"),
+	var gb := BuildAds.get_ad("grease_bomber")
+	var nzl := String(gb["lanes"]["nozzle"])
+	check(sr.find_child("Starburst", true, false) != null and (sr.find_child("Starburst", true, false).find_child("Text", true, false) as Label).text.contains(str(int(floor(float(gb["lab"]))))),
 		"a starburst with the threat it holds")
 	var how := sr.find_child("How", true, false) as RichTextLabel
 	check(how != null and how.get_parsed_text().contains("GREASE FIRE SET") and how.get_parsed_text().contains("BLOOD LINE KEYSTONE"), "HOW IT WORKS explains the set and the keystone")
 	var box := sr.find_child("Box", true, false) as GridContainer
-	check(box != null and box.columns == 3 and box.get_child_count() == 3 * (8 + 1 + 2), "WHAT'S IN THE BOX: 8 slots, the set and 2 fuels, three columns (%d cells)" % (box.get_child_count() if box else -1))
+	check(box != null and box.columns == 3 and box.get_child_count() == 3 * (8 + 1 + 2 + BuildAds.mutations(gb).size()), "WHAT'S IN THE BOX: 8 slots, the set, its mutations and 2 fuels, three columns (%d cells)" % (box.get_child_count() if box else -1))
 	var cells := []
 	for c in box.get_children():
 		if c is Label:
 			cells.append((c as Label).text)
-	check(cells.has("BLOOD LINE (KEYSTONE)") and cells.has("BLOOM LANE") and cells.has("JERRYCAN ON EVERY TANK") and cells.has("4 GREASE FIRE PIECES, IN ANY SLOTS"), "with the keystone, the lanes, the tank mod and the set")
+	check(cells.has("BLOOD LINE (KEYSTONE)") and cells.has("%s LANE" % BuildAds.lane_name(nzl).to_upper()) and cells.has("JERRYCAN ON EVERY TANK") and cells.has("4 GREASE FIRE PIECES, IN ANY SLOTS"), "with the keystone, the lanes, the tank mod and the set")
 	check(cells.has("NEED") and (sr.find_child("SetMark", true, false) as Label).text == "0/4", "marked NEED on a new game, set 0/4")
 	var up := sr.find_child("Upgrade", true, false) as RichTextLabel
-	check(up != null and up.get_parsed_text().contains("SCHMALTZ CROWN") and up.get_parsed_text().contains("GREASE BOMB") and up.get_parsed_text().contains("+1.3"), "the exotic upgrade with its lab gain")
-	check((sr.find_child("Lab", true, false) as Label).text.contains("23.2") and (sr.find_child("FinePrint", true, false) as Label).text.contains("ROBOT PIG"), "the lab line and the fine print")
-	# give a Bloom nozzle: the ad and the list update
-	var it := G.make_item("nozzle_bloom_t2", 2, [], "")
+	var gu := BuildAds.upgrade(gb)
+	check(up != null and up.get_parsed_text().contains(String(gu["name"]).to_upper()) and up.get_parsed_text().contains("%+.1f" % float(gu["gain"])), "the exotic upgrade with its lab gain")
+	check((sr.find_child("Lab", true, false) as Label).text.contains("%.1f" % float(gb["lab"])) and (sr.find_child("FinePrint", true, false) as Label).text.contains("ROBOT PIG"), "the lab line and the fine print")
+	# give a nozzle on its lane: the ad and the list update
+	var it := G.make_item("nozzle_%s_t2" % nzl, 2, [], "")
 	G.stash.append(it)
 	G.changed.emit()
 	await _frames(3)
@@ -266,7 +263,7 @@ func _tab() -> void:
 	for c in (sr.find_child("Box", true, false) as GridContainer).get_children():
 		if c is Label:
 			cells.append((c as Label).text)
-	check(cells.has("HAVE T2"), "a Bloom nozzle in the stash shows HAVE T2")
+	check(cells.has("HAVE T2"), "a nozzle on its lane in the stash shows HAVE T2")
 	var own := sr.find_child("own_grease_bomber", true, false) as Label
 	var ck := BuildAds.check(BuildAds.get_ad("grease_bomber"))
 	check(own != null and own.text == "%d/%d" % [ck["have"], ck["total"]], "the list shows how much of each ad you own (%s)" % (own.text if own else "?"))
@@ -276,7 +273,8 @@ func _tab() -> void:
 	var shown := []
 	for b in sr._left.find_children("ad_*", "Button", true, false):
 		shown.append(String(b.name).trim_prefix("ad_"))
-	check(shown.size() == 3 and shown.has("frost_miser") and sr.current == "frost_miser", "MISER lists its three ads and shows the first (%s)" % str(shown))
+	check(shown.size() == 2 and shown.all(func(id): return BuildAds.get_ad(id)["arch"] == "Miser") and sr.current == BuildAds.shown("Miser")[0]["id"],
+		"MISER lists its ads in stock (two since v0.9.0) and shows the first (%s)" % str(shown))
 	sr.show_ad("arc_lancer")
 	await _frames(2)
 	check(sr.arch == "" and sr.current == "arc_lancer", "showing an ad of another style clears the filter")
@@ -316,5 +314,5 @@ func _guide() -> void:
 	check(not p.is_empty() and p["title"] == "The Showroom (tested builds)", "the guide has a Showroom page")
 	var md: String = p["md"]
 	check(BuildAds.all().all(func(a): return md.contains("### " + a["product"]) and md.contains("%.1f" % float(a["lab"]))), "with every ad and its lab number")
-	check(md.contains("Blood Line (keystone)") and md.contains("Shoggoth Bladder (keystone) on the first tank") and md.contains("**Exotic upgrade:** Swamp-King Crown"), "its parts tables and upgrades")
+	check(md.contains("Blood Line (keystone)") and md.contains("Shoggoth Bladder (keystone) on the first tank") and md.contains("**Exotic upgrade:** %s" % BuildAds.upgrade(BuildAds.get_ad("frost_miser"))["name"]), "its parts tables and upgrades")
 	check(Wiki.markdown().contains("## The Showroom (tested builds)"), "and so does WIKI.md")

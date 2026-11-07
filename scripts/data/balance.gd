@@ -154,6 +154,20 @@ static var ELITE_CHANCE_BASE := 0.01
 static var ELITE_CHANCE_PER_THREAT := 0.002
 const ELITE_CHANCE_PER_HEAT := 0.01
 static var ELITE_POOL_MULT := 3.0
+# v0.9.3: map bosses (BossDB). Every BOSS_CHECK s with none alive, a boss comes with chance
+# (threat - BOSS_FROM) x BOSS_CHANCE_PER_THREAT, at most BOSS_CHANCE_MAX. Its pools are BOSS_POOL_MULT
+# times an elite's of the map (all pools together), shared out by the map's theme.
+static var BOSS_FROM := 4.0
+static var BOSS_CHECK := 10.0
+static var BOSS_CHANCE_PER_THREAT := 0.02
+static var BOSS_CHANCE_MAX := 0.25
+static var BOSS_POOL_MULT := 14.0
+const BOSS_SPEED_MULT := 0.55
+const BOSS_SIZE := 1.9                  # sprite, height and radius
+const BOSS_HIT := 3                     # a blow at the truck: 3 armor or HP
+const BOSS_HIT_EVERY := 2.5             # seconds between blows while it stands at the truck
+const BOSS_MATERIALS := 4               # exotic material: 4, +1 every 4 threat levels
+const BOSS_KEYSTONE_CHANCE := 0.5
 static var MUTANT_POOL_MULT := 0.4             # every mutant pool (v0.3: offsets the nozzle and behavior nerfs so a starter rig reaches threat 5-6 again)
 const ELITE_SET_CHANCE := 0.4
 const BEHAVIOR_CHANCE := 0.3            # chance a part rolls a behavior (each behavior's min_quality gates it; built-ins need Mutated+)
@@ -187,8 +201,8 @@ const CAT_MUTAGEN := 1                  # and a radiant cat 1 Mutagen
 ## eats REMOTE_TAX of the cuts of meat that drop while it's driving.
 static var REMOTE_TAX := 0.2
 static var REMOTE_AIM_RATE := 720.0     # degrees a second the pig turns at (no snapping)
-static var REMOTE_HURT_HP := 5          # it calls the truck at this many HP or fewer
-static var REMOTE_AUTO_MARGIN := 2.0    # AUTO calls the truck this many threat levels under what the kit holds
+static var REMOTE_HURT_HP := 5          # it starts the truck at this many HP or fewer
+static var REMOTE_AUTO_MARGIN := 2.0    # AUTO starts the truck this many threat levels under what the kit holds
 
 ## v0.7.5: the chef cat (Production > Kitchen > CHEF) brews and sauces for this share of
 ## every meat sale (no fee up front).
@@ -196,10 +210,22 @@ static var CHEF_CUT := 0.06
 ## v0.7.7: the Magic 8-Ball's countdown in the Smokehouse before it starts a run, and how long it
 ## leaves the result screen up.
 static var EIGHTBALL_DELAY := 8.0
+## v0.8.4: the automation goals. GOAL_FAILS runs in a row that didn't move a goal pause it for
+## GOAL_PAUSE seconds, or until the kit's power is up GOAL_RESUME_POWER; GOAL_DEATHS deaths in a row
+## lower its threat by 1 (start and truck) until the kit's power is up the same way. With START
+## THREAT on COMFORTABLE, runs start GOAL_START_UNDER levels under where the Shoggoth starts the truck.
+static var GOAL_FAILS := 2
+static var GOAL_DEATHS := 2
+static var GOAL_PAUSE := 1200.0
+static var GOAL_RESUME_POWER := 1.10
+static var GOAL_START_UNDER := 5
+## v0.8.4: the stash has no cap, but past this many parts the hub's lists slow down: a warning.
+static var STASH_WARN := 500
 ## v0.7.12: the Overseer buys one Production upgrade every OVERSEER_EVERY seconds at most, the
 ## cheapest first, keeping its reserve (a share of your Energy Sprinkles) untouched.
 static var OVERSEER_EVERY := 4.0
 const OVERSEER_RESERVES := [0.0, 0.25, 0.5, 0.75]
+const AUTO_RESERVES := [0.0, 0.1, 0.25, 0.5, 0.75]      # v0.8.4: the hands' shared reserve
 static var EIGHTBALL_RESULT_WAIT := 6.0
 
 # ======================================================================= v0.7.0: the cat crew
@@ -240,9 +266,11 @@ static var CREW_REST_FRAC := 0.25
 static var CREW_REST_MIN := 600.0
 
 # ======================================================================= arena layout (screen px)
-const PLAYER_POS := Vector2(150, 540)
-const ENEMY_TARGET := Vector2(190, 540)
-const SPAWN_X := 1350.0
+# v0.8.7: the pig fights from the MEAT truck's roof with his tanks in a rack behind him; the whole
+# fight moved 60 px right to fit them on screen (the same distances: spawn, target and pig alike)
+const PLAYER_POS := Vector2(210, 540)
+const ENEMY_TARGET := Vector2(250, 540)
+const SPAWN_X := 1410.0
 const ARENA_TOP := 400.0
 const ARENA_BOTTOM := 700.0
 const AIM_MIN_DEG := -70.0
@@ -294,6 +322,8 @@ static var MAL_UPGRADE_MULT := 0.4
 static var TUNE_DENSITY := 1.0          # how many mutants spawn
 static var TUNE_TOUGH := 1.0            # every mutant pool
 static var TUNE_ELITES := 1.0           # elite chance
+static var TUNE_BOSSES := 1.0           # v0.9.3: how often bosses come
+static var TUNE_BOSS_TOUGH := 1.0       # v0.9.3: boss pools
 static var TUNE_SPEED := 1.0            # mutant walking speed
 static var TUNE_REP := 1.0              # every reputation gain
 static var TUNE_SELL := 1.0             # the counter's speed

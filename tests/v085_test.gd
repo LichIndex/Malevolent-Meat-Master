@@ -1,0 +1,153 @@
+extends Node
+## v0.8.5 checks: the build's identity and the rebuilt flamethrower (Brian's layout sheet): the
+## style by tank count, every part kind in every style, the colours (tier, set, exotic, fuel), the
+## tank mods' bands, the generated manifest, and the rig in the Loadout tab. (The rig's geometry is
+## checked by v065_test.)
+##   godot --headless --path . res://tests/v085_test.tscn
+
+const TEST_SAVE := "user://v085_test_save.json"
+
+var passed := 0
+var failed := 0
+
+
+func check(cond: bool, what: String) -> void:
+	if cond:
+		passed += 1
+		print("PASS ", what)
+	else:
+		failed += 1
+		print("FAIL ", what)
+
+
+func _ready() -> void:
+	var keep_setting := Settings.save_slot
+	GameState.save_path = TEST_SAVE
+	GameState.slot_base = TEST_SAVE
+	GameState.new_game()
+	_identity()
+	_styles()
+	await _kinds()
+	_colors()
+	await _mods()
+	await _loadout()
+	GameState.autosave = false
+	Settings.save_slot = keep_setting
+	Settings.save()
+	var real := ProjectSettings.globalize_path(TEST_SAVE)
+	for f in DirAccess.get_files_at(real.get_base_dir()):
+		if f.begins_with(real.get_file().trim_suffix(".json")):
+			DirAccess.remove_absolute(real.get_base_dir().path_join(f))
+	print("%d passed, %d failed" % [passed, failed])
+	get_tree().quit(1 if failed > 0 else 0)
+
+
+func _frames(n := 2) -> void:
+	for i in n:
+		await get_tree().process_frame
+
+
+func _identity() -> void:
+	var dir := String(ProjectSettings.get_setting("application/config/custom_user_dir_name"))
+	check(dir in ["MalevolentMeatMaster_v085", "MalevolentMeatMaster_v086", "MalevolentMeatMaster_v087", "MalevolentMeatMaster_v088", "MalevolentMeatMaster_v089", "MalevolentMeatMaster_v090", "MalevolentMeatMaster_v091", "MalevolentMeatMaster_v092", "MalevolentMeatMaster_v093"] and GameState.SAVE_PATH == "user://meatmaster_%s_save.json" % dir.trim_prefix("MalevolentMeatMaster_"), "this build keeps its own save folder and file")
+	var e: Array = GameState.OLD_SAVES[GameState.OLD_SAVES.find_custom(func(x): return str(x[0]) == "v0.8.4")]
+	check(str(GameState.OLD_SAVES[0][0]) in ["v0.8.4", "v0.8.5", "v0.8.6", "v0.8.7", "v0.8.8", "v0.8.9", "v0.9.0", "v0.9.1", "v0.9.2"] and str(e[2]) == "meatmaster_v084_save.json" and e.size() == 5 and int(e[4]) == 3, "a v0.8.4 save is offered, slot by slot")
+	check(Wiki._version() in ["v0.8.5", "v0.8.6", "v0.8.7", "v0.8.8", "v0.8.9", "v0.9.0", "v0.9.1", "v0.9.2", "v0.9.3"], "the guide is for this build")
+	var mm := (load("res://scenes/main_menu.tscn") as PackedScene).instantiate()
+	check((mm.get_node("Footer") as Label).text.begins_with(Wiki._version()), "the main menu says this build")
+	mm.free()
+
+
+func _styles() -> void:
+	# v0.8.7: one style (Brian's truck picture); a rack for each tank count
+	check(GunRig.chassis_id(1) == "rig_chassis_1" and GunRig.chassis_id(2) == "rig_chassis_2" and GunRig.chassis_id(3) == "rig_chassis_3" and GunRig.chassis_id(4) == "rig_chassis_4", "a rack for each tank count")
+	var ok := true
+	for id in ["rig_chassis_1", "rig_chassis_2", "rig_chassis_3", "rig_chassis_4"]:
+		var n := int(id.right(1))
+		for i in n:
+			if not Art.def(id)["points"].has("bay_%d" % i):
+				ok = false
+		if not Art.def(id)["points"].has("filter"):
+			ok = false
+	check(ok, "each rack names a bay for every tank and where the filter stands")
+
+
+func _kinds() -> void:
+	var missing := []
+	for slot in GunRig.KINDS:
+		for k in GunRig.KINDS[slot]:
+			var id := "rig_%s_%s" % [slot, k]
+			if Art.def(id).is_empty():
+				missing.append(id)
+	for id in ["rig_tank", "rig_mod", "rig_body"]:
+		if Art.def(id).is_empty():
+			missing.append(id)
+	check(missing.is_empty(), "every kind of part is in the manifest (%s)" % str(missing))
+	# every part in the game draws as one of the kinds (no fallback where an art name is known)
+	var unknown := []
+	for base in ItemDB.PARTS:
+		var d: Dictionary = ItemDB.PARTS[base]
+		var slot := String(d.get("slot", ""))
+		if not GunRig.KINDS.has(slot):
+			continue
+		var art := String(d.get("art", ""))
+		if art != "" and not GunRig.KINDS[slot].any(func(k): return art.ends_with("_" + k)):
+			unknown.append(base)
+	check(unknown.is_empty(), "every part's art names a kind the rig draws (%s)" % str(unknown.slice(0, 5)))
+	var rig := GunRig.new()
+	add_child(rig)
+	rig.build({"nozzle": {"base": "nozzle_bell"}, "pump": {"base": "pump_hand"}, "igniter": {"base": "igniter_spark"}, "chassis": {"base": "chassis_strap"},
+		"filter": {"base": "filter_sock"}, "shroud": {"base": "shroud_tape"}}, ["fuel_lard"])
+	check(rig.part_nodes["nozzle"].texture == Art.frame_texture("rig_nozzle_bell") and rig.part_nodes["filter"].texture == Art.frame_texture("rig_filter_sock"),
+		"the starter kit: a bell nozzle, a sock filter")
+	rig.queue_free()
+	await _frames(1)
+
+
+func _colors() -> void:
+	var t0 := GunRig.part_color({"base": "nozzle_bell"})
+	var t4 := GunRig.part_color({"base": ItemDB.lane_part("gusher", 4)})
+	check(t0 != t4 and t4.is_equal_approx(GunRig.STEEL.lerp(ItemDB.tier_color(4), 0.45)), "a part takes its tier's colour over steel")
+	var sp := ""
+	for b in SetDB.PIECES:
+		sp = b
+		break
+	var sid := String(ItemDB.part_def(sp).get("set", ""))
+	check(sp != "" and GunRig.part_color({"base": sp}).is_equal_approx(GunRig.STEEL.lerp(SetDB.set_color(sid), 0.6)), "a set piece its set's")
+	var ex: String = ExoticDB.all_ids()[0]
+	check(GunRig.part_color({"base": ex}).is_equal_approx(GunRig.STEEL.lerp(Color(ItemDB.EXOTIC_COLOR), 0.6)), "an exotic pink")
+	var rig := GunRig.new()
+	add_child(rig)
+	rig.build({}, ["fuel_ion", "fuel_thermite"])
+	var m0 := rig.tank_nodes[0].material as ShaderMaterial
+	var m1 := rig.tank_nodes[1].material as ShaderMaterial
+	check(m0 != null and m1 != null and m0 != m1 and Color(m0.get_shader_parameter("light")) != Color(m1.get_shader_parameter("light")), "each tank its fuel's")
+	check(rig.part_nodes.has("body") and rig.part_nodes["nozzle"].texture == Art.frame_texture("rig_nozzle_bell"), "an empty kit still has a grip and a nozzle")
+	rig.queue_free()
+
+
+func _mods() -> void:
+	var G := GameState
+	G.new_game()
+	var jug: Dictionary = G.make_item("tankmod_jug", 1, [], "")
+	G.stash.append(jug)
+	G.tanks = [{"fuel": "fuel_lard", "mod": int(jug["uid"])}, {"fuel": "", "mod": 0}]
+	check(GunRig.kit_mods() == ["tankmod_jug"], "the kit's tank mods, for the mounts with a fuel (%s)" % str(GunRig.kit_mods()))
+	var rig := GunRig.new()
+	add_child(rig)
+	rig.build({}, ["fuel_lard"], GunRig.kit_mods())
+	check(rig.mod_nodes.size() == 1 and rig.mod_nodes[0].position == rig.tank_nodes[0].position, "a band on the modded tank")
+	rig.queue_free()
+	await _frames(1)
+
+
+func _loadout() -> void:
+	var G := GameState
+	G.new_game()
+	var hub: Control = load("res://scenes/hub.tscn").instantiate()
+	add_child(hub)
+	await _frames(4)
+	var rig: GunRig = hub.loadout_tab._rig
+	check(rig != null and rig.tank_nodes.size() == 1 and rig.chassis.texture == Art.frame_texture("rig_chassis_1"), "the Loadout tab shows the new rig")
+	hub.queue_free()
+	await _frames(2)

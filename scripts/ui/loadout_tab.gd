@@ -10,6 +10,7 @@ var _rig: GunRig
 var _rig_holder: Node2D
 var _slots: PanelKit
 var _stash: VBoxContainer
+var _rows := RowCache.new()          # v0.8.3
 var _filter: OptionButton
 var _details: PanelKit
 var _stats: PanelKit
@@ -168,7 +169,8 @@ func _ready() -> void:
 	_kit = PanelKit.new()
 	_kit.visible = false
 	add_child(_kit)
-	GameState.changed.connect(func(): _kit.request_rebuild(_rebuild))
+	_kit.watch = self                  # v0.8.3: rebuild only while this tab is open
+	GameState.changed.connect(func(): _kit.request_change(_rebuild))
 	_rebuild()
 
 
@@ -197,8 +199,9 @@ func _build_rig() -> void:
 			parts[slot] = {"base": it["base"]}
 	var fuels := []
 	for t in GameState.tanks:
-		fuels.append(t["fuel"])
-	_rig.build(parts, fuels)
+		if String(t["fuel"]) != "":              # v0.8.5: the mounts that carry a fuel (as the run draws them)
+			fuels.append(t["fuel"])
+	_rig.build(parts, fuels, GunRig.kit_mods())
 	_rig.set_aim(deg_to_rad(-12))
 
 
@@ -337,23 +340,20 @@ func _item_matches_filter(it: Dictionary) -> bool:
 
 
 func _refresh_stash() -> void:
-	for c in _stash.get_children():
-		_stash.remove_child(c)
-		c.queue_free()
-	var items := GameState.stash.duplicate()
-	items.sort_custom(_sort_items)
+	var items := sorted_stash(GameState.stash)
 	var shown := 0
 	_mass_uids = []
+	var rows := []
 	for it in items:
 		if not _item_matches_filter(it):
 			continue
 		if GameState.mass_scrap_ok(it):
 			_mass_uids.append(int(it["uid"]))
-		var sel := {"kind": "item", "uid": it["uid"]}
-		var row := ItemRow.make(it, _is_sel(sel))
-		row.pressed.connect(_select.bind(sel))
-		_stash.add_child(row)
+		rows.append(it)
 		shown += 1
+	# v0.8.3: rows are kept between rebuilds; only changed parts get a new one
+	var sel_uid := int(_sel.get("uid", 0)) if _sel.get("kind", "") == "item" else 0
+	_rows.fill(_stash, rows, sel_uid, func(uid: int): _select({"kind": "item", "uid": uid}))
 	if shown == 0:
 		var empty := GameState.stash.is_empty()
 		var l := UITheme.label("NOTHING HERE YET. CRAFT AT THE WORKBENCH OR FIND SALVAGE." if empty else "NO PART MATCHES THESE FILTERS.", UITheme.SIZE_SMALL, UITheme.TEXT_DIM)
@@ -396,6 +396,24 @@ func _mass_scrap() -> void:
 	Sfx.play("buy", -6.0)
 	GameState.notify.emit("Scrapped %d part%s for %s" % [int(sum["n"]), "" if int(sum["n"]) == 1 else "s", GameState.gains_text(sum).to_lower()], UITheme.ARMOR)
 	_rebuild()
+
+
+## v0.8.6: the stash in list order (slot, then tier, quality and lane value, best first). The keys
+## are worked out once a part, not twice a comparison (a few hundred parts sorted in ~4 ms, was ~25).
+static func sorted_stash(stash: Array) -> Array:
+	var keyed := []
+	for it in stash:
+		var si := ItemDB.SLOTS.find(GameState.item_slot(it))
+		keyed.append([99 if si == -1 else si, -GameState.item_tier(it), -int(it["quality"]), -GameState.item_primary_lane(it), it])
+	keyed.sort_custom(func(a, b):
+		for k in 4:
+			if a[k] != b[k]:
+				return a[k] < b[k]
+		return false)
+	var out := []
+	for e in keyed:
+		out.append(e[4])
+	return out
 
 
 func _sort_items(a: Dictionary, b: Dictionary) -> bool:

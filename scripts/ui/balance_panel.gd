@@ -4,12 +4,14 @@ extends Control
 ## its value, a LOCK (a locked knob can't be dragged or reset, as a locked part can't be
 ## scrapped) and a reset. RESET ALL puts every unlocked knob back. Changes apply at once (mutant
 ## changes from the next wave); they're saved with this build and written to the debug log.
+## v0.9.2: LOCK ALL / UNLOCK ALL (one button: it unlocks when every number is locked).
 
 signal closed
 
 var _rows := {}                      # id -> {slider, value, lock, reset}
 var last_id := ""                    # the knob last dragged, reset or locked (Space's fallback)
 var _all: Button
+var _lock_all: Button                # v0.9.2
 var _status: Label
 
 
@@ -48,6 +50,12 @@ func _build() -> void:
 	_all.tooltip_text = "Every unlocked number back to the game as shipped."
 	_all.pressed.connect(Tuning.reset_all)
 	head.add_child(_all)
+	_lock_all = UITheme.button("LOCK ALL")
+	_lock_all.name = "LockAll"
+	_lock_all.custom_minimum_size = Vector2(170, 38)
+	_lock_all.tooltip_text = "Lock every number (or, when they're all locked, unlock them all). A locked number can't be dragged or reset."
+	_lock_all.pressed.connect(func(): Tuning.set_all_locked(not Tuning.all_locked()))
+	head.add_child(_lock_all)
 	var back := UITheme.button("BACK  [ESC]")
 	back.name = "Close"
 	back.custom_minimum_size = Vector2(150, 38)
@@ -181,6 +189,7 @@ func _sync() -> void:
 		if not Tuning.is_locked(k[0]) and not Tuning.is_default(k[0]):
 			all_locked = false
 	_all.disabled = all_locked
+	_lock_all.text = "UNLOCK ALL" if Tuning.all_locked() else "LOCK ALL"
 	_status.text = ("AS SHIPPED. " if Tuning.all_default() else "CHANGED: " + Tuning.text().to_upper() + ". ") + \
 		"CHANGES APPLY AT ONCE (MUTANT CHANGES FROM THE NEXT WAVE), ARE SAVED WITH THIS BUILD AND GO IN THE DEBUG LOG. SPACE LOCKS OR UNLOCKS THE NUMBER UNDER THE MOUSE."
 

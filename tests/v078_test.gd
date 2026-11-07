@@ -73,9 +73,9 @@ func _hub() -> Node:
 func _identity() -> void:
 	var dir := String(ProjectSettings.get_setting("application/config/custom_user_dir_name"))
 	# (v0.7.9 runs these checks too)
-	check(dir in ["MalevolentMeatMaster_v078", "MalevolentMeatMaster_v079", "MalevolentMeatMaster_v0710", "MalevolentMeatMaster_v0711", "MalevolentMeatMaster_v0712", "MalevolentMeatMaster_v080", "MalevolentMeatMaster_v081", "MalevolentMeatMaster_v082"] and GameState.SAVE_PATH == "user://meatmaster_%s_save.json" % dir.trim_prefix("MalevolentMeatMaster_"), "this build keeps its own save folder and file")
-	check(str(GameState.OLD_SAVES[0][0]) in ["v0.7.7", "v0.7.8", "v0.7.9", "v0.7.10", "v0.7.11", "v0.7.12", "v0.8.0", "v0.8.1"] and GameState.OLD_SAVES.any(func(e): return str(e[2]) == "meatmaster_v077_save.json"), "the newest older save is the first one offered for import, and v0.7.7 is on the list")
-	check(Wiki._version() in ["v0.7.8", "v0.7.9", "v0.7.10", "v0.7.11", "v0.7.12", "v0.8.0", "v0.8.1", "v0.8.2"], "the guide is for this build")
+	check(dir in ["MalevolentMeatMaster_v078", "MalevolentMeatMaster_v079", "MalevolentMeatMaster_v0710", "MalevolentMeatMaster_v0711", "MalevolentMeatMaster_v0712", "MalevolentMeatMaster_v080", "MalevolentMeatMaster_v081", "MalevolentMeatMaster_v082", "MalevolentMeatMaster_v083", "MalevolentMeatMaster_v084", "MalevolentMeatMaster_v085", "MalevolentMeatMaster_v086", "MalevolentMeatMaster_v087", "MalevolentMeatMaster_v088", "MalevolentMeatMaster_v089", "MalevolentMeatMaster_v090", "MalevolentMeatMaster_v091", "MalevolentMeatMaster_v092", "MalevolentMeatMaster_v093"] and GameState.SAVE_PATH == "user://meatmaster_%s_save.json" % dir.trim_prefix("MalevolentMeatMaster_"), "this build keeps its own save folder and file")
+	check(str(GameState.OLD_SAVES[0][0]) in ["v0.7.7", "v0.7.8", "v0.7.9", "v0.7.10", "v0.7.11", "v0.7.12", "v0.8.0", "v0.8.1", "v0.8.2", "v0.8.3", "v0.8.4", "v0.8.5", "v0.8.6", "v0.8.7", "v0.8.8", "v0.8.9", "v0.9.0", "v0.9.1", "v0.9.2"] and GameState.OLD_SAVES.any(func(e): return str(e[2]) == "meatmaster_v077_save.json"), "the newest older save is the first one offered for import, and v0.7.7 is on the list")
+	check(Wiki._version() in ["v0.7.8", "v0.7.9", "v0.7.10", "v0.7.11", "v0.7.12", "v0.8.0", "v0.8.1", "v0.8.2", "v0.8.3", "v0.8.4", "v0.8.5", "v0.8.6", "v0.8.7", "v0.8.8", "v0.8.9", "v0.9.0", "v0.9.1", "v0.9.2", "v0.9.3"], "the guide is for this build")
 
 
 # ----------------------------------------------------------------------- sets
@@ -159,13 +159,16 @@ func _affixes() -> void:
 	var vals := {}
 	for a in x["affixes"]:
 		vals[a["id"]] = float(a["value"])
-	check(is_equal_approx(vals["molten"], 0.2) and is_equal_approx(vals["smooth"], 0.15) and is_equal_approx(vals["greasy"], 0.2) and is_equal_approx(vals["potent"], 0.2),
-		"an older save's rolls move to the same place in the new ranges (Molten 45%% -> 20%%, Smooth -40%% heat -> +15%% cooling)")
-	check(is_equal_approx(float(G.library["filter"]["ionized"]), 0.2) and is_equal_approx(float(G.library["filter"]["sticky"]), 0.2), "the Library too")
+	# (v0.8.9 re-ranged Molten, Greasy and Ionized again: an old save gets both moves, in order)
+	var m089 := G._affix_rerange("molten", 0.2 / 1.6) * 1.6
+	var g089 := G._affix_rerange("greasy", 0.2 / 1.6) * 1.6
+	check(absf(vals["molten"] - m089) < 0.002 and is_equal_approx(vals["smooth"], 0.15) and absf(vals["greasy"] - g089) < 0.002 and is_equal_approx(vals["potent"], 0.2),
+		"an older save's rolls move to the same place in the new ranges (Molten 45%% -> 20%% -> %.3f, Smooth -40%% heat -> +15%% cooling)" % m089)
+	check(absf(float(G.library["filter"]["ionized"]) - 0.2 * 0.45 / 0.2) < 0.002 and is_equal_approx(float(G.library["filter"]["sticky"]), 0.2), "the Library too")
 	G.save_path = TEST_SAVE
 	G.save_game()
 	G._load_file(TEST_SAVE)
-	check(is_equal_approx(float(G.find_item(int(it["uid"]))["affixes"][0]["value"]), 0.2), "and only once")
+	check(absf(float(G.find_item(int(it["uid"]))["affixes"][0]["value"]) - m089) < 0.002, "and only once")
 
 
 # ----------------------------------------------------------------------- exotics

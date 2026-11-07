@@ -1,8 +1,165 @@
-# Malevolent Meat Master: v0.8.1 (the balance pass, bug fixes, any screen size, a quicker Rust Flats, a rebuilt flamethrower, a smoker that keeps going, locks and a loot filter, clearer part lists, fire that fills the cone, sets in any slot, heat to manage, the cat crew, a debug log, career logs, Shoggoth Remote Control, the guide, LIVE ULTRA fire, a chef cat, VSync and a frame limit, Craft and Refine tabs, the Magic 8-Ball, a BALANCE menu, exotic parts, the Showroom, save slots, orders for the 8-Ball, equip best, order queues, the Overseer, sixteen places and twelve new factions, an economy ledger, crew orders and crafting for the order)
+# Malevolent Meat Master: v0.9.2 (mutations, mixed sets and LOCK ALL, bug fixes, any screen size, a quicker Rust Flats, a rebuilt flamethrower, a smoker that keeps going, locks and a loot filter, clearer part lists, fire that fills the cone, sets in any slot, heat to manage, the cat crew, a debug log, career logs, Shoggoth Remote Control, the guide, LIVE ULTRA fire, a chef cat, VSync and a frame limit, Craft and Refine tabs, the Magic 8-Ball, a BALANCE menu, exotic parts, the Showroom, save slots, orders for the 8-Ball, equip best, order queues, the Overseer, sixteen places and twelve new factions, an economy ledger, crew orders and crafting for the order, contracts, tempering and feasts, a smoother Smokehouse, one AUTOMATION tab with goal lists, a flamethrower rebuilt to the layout sheet, a performance pass, the MEAT truck, custom orders, the balance pass, sixty Showroom ads, layout fixes, and mutations, mixed sets and LOCK ALL)
 
-The sixth build of the pig-with-a-flamethrower extraction game. It is v0.5 (live fire) with a full balance pass and an FPS counter. v0.6.1 is v0.6 with one map change, v0.6.2 is v0.6.1 after a bug pass, v0.6.3 is v0.6.2 with screen-size options, v0.6.4 is v0.6.3 with a quicker Rust Flats climb, v0.6.5 is v0.6.4 with the flamethrower's look rebuilt, v0.6.6 is v0.6.5 with a smoker that also smokes between runs, v0.6.7 is v0.6.6 with part locks, stash filters, mass scrapping and a loot filter, v0.6.8 is v0.6.7 with part lists that show whole names and colour parts by tier, v0.6.9 is v0.6.8 with live fire that fills wide cones, v0.6.10 is v0.6.9 with sets that roll in any slot, heat you have to manage, a cat for every resource and a Tab fix, v0.7.0 is v0.6.10 with the cat crew, v0.7.1 is v0.7.0 with a debug log, v0.7.2 is v0.7.1 with career logs and a stronger loot filter, v0.7.3 is v0.7.2 with Shoggoth Remote Control (the pig can play itself), v0.7.4 is v0.7.3 with the guide (the wiki, in the game and on the download page), v0.7.5 is v0.7.4 with LIVE ULTRA fire, a chef cat and a shorter result screen, v0.7.6 is v0.7.5 with VSync and a frame limit in Settings, v0.7.7 is v0.7.6 with Craft and Refine tabs, the Magic 8-Ball, reputation from fighting, a market glut, fewer but tougher mutants, a START THREAT dial and a BALANCE menu, v0.7.8 is v0.7.7 with sets, affixes and mutations on every fuel and 168 exotic parts, v0.7.9 is v0.7.8 with the SHOWROOM, a tab of tongue-in-cheek flamethrower ads that are really the lab's tested builds, v0.7.10 is v0.7.9 with three save slots, v0.7.11 is v0.7.10 with orders: a Showroom ad handed to the Magic 8-Ball, which then farms for that build, v0.7.12 is v0.7.11 with EQUIP BEST, orders that lock and put on their loot, a queue of orders, and the Overseer, v0.8.0 is v0.7.12 with sixteen places in four themes, twelve new factions and an economy ledger in the career log, and v0.8.1 is v0.8.0 with orders for the cat crew and an 8-Ball that crafts what its order lacks. **BALANCE_REPORT.md** has every number behind it; **BALANCE_LAB.md** the method.
+The sixth build of the pig-with-a-flamethrower extraction game. It is v0.5 (live fire) with a full balance pass and an FPS counter. v0.6.1 is v0.6 with one map change, v0.6.2 is v0.6.1 after a bug pass, v0.6.3 is v0.6.2 with screen-size options, v0.6.4 is v0.6.3 with a quicker Rust Flats climb, v0.6.5 is v0.6.4 with the flamethrower's look rebuilt, v0.6.6 is v0.6.5 with a smoker that also smokes between runs, v0.6.7 is v0.6.6 with part locks, stash filters, mass scrapping and a loot filter, v0.6.8 is v0.6.7 with part lists that show whole names and colour parts by tier, v0.6.9 is v0.6.8 with live fire that fills wide cones, v0.6.10 is v0.6.9 with sets that roll in any slot, heat you have to manage, a cat for every resource and a Tab fix, v0.7.0 is v0.6.10 with the cat crew, v0.7.1 is v0.7.0 with a debug log, v0.7.2 is v0.7.1 with career logs and a stronger loot filter, v0.7.3 is v0.7.2 with Shoggoth Remote Control (the pig can play itself), v0.7.4 is v0.7.3 with the guide (the wiki, in the game and on the download page), v0.7.5 is v0.7.4 with LIVE ULTRA fire, a chef cat and a shorter result screen, v0.7.6 is v0.7.5 with VSync and a frame limit in Settings, v0.7.7 is v0.7.6 with Craft and Refine tabs, the Magic 8-Ball, reputation from fighting, a market glut, fewer but tougher mutants, a START THREAT dial and a BALANCE menu, v0.7.8 is v0.7.7 with sets, affixes and mutations on every fuel and 168 exotic parts, v0.7.9 is v0.7.8 with the SHOWROOM, a tab of tongue-in-cheek flamethrower ads that are really the lab's tested builds, v0.7.10 is v0.7.9 with three save slots, v0.7.11 is v0.7.10 with orders: a Showroom ad handed to the Magic 8-Ball, which then farms for that build, v0.7.12 is v0.7.11 with EQUIP BEST, orders that lock and put on their loot, a queue of orders, and the Overseer, v0.8.0 is v0.7.12 with sixteen places in four themes, twelve new factions and an economy ledger in the career log, v0.8.1 is v0.8.0 with orders for the cat crew and an 8-Ball that crafts what its order lacks, v0.8.2 is v0.8.1 with faction contracts, tempering, feasts, a second band of building levels and one order list for you and the crew, v0.8.3 is v0.8.2 with a smoother Smokehouse and an 8-Ball that lets go of obsolete parts, v0.8.4 is v0.8.3 with one AUTOMATION tab and goal lists for the 8-Ball and the crew, v0.8.5 is v0.8.4 with the flamethrower rebuilt to the layout sheet, v0.8.6 is v0.8.5 with a smoother Smokehouse at hundreds of parts and a smarter 8-Ball, v0.8.7 is v0.8.6 with the MEAT truck: the pig fights from its roof, and the pig, his arms, the tanks and the gun have a new look, v0.8.8 is v0.8.7 with custom orders and order loadouts, and v0.8.9 is v0.8.8 with the balance pass's adopted changes. **BALANCE_REPORT.md** has every number behind it; **BALANCE_LAB.md** the method.
 
-## What's new in v0.8.1 (crew orders, crew farming, crafting for the order)
+## What's new in v0.9.2 (mutations, mixed sets and LOCK ALL)
+
+- **Orders seek mutations.** A mutation is a part behavior: Spreading, Toxic, Chilling or Volatile.
+  - **Showroom ads:** each one now seeks the mutation that helped its build most in the lab, when that added 0.2 threat or more. Its box has a MUTATION line, and the guide gives the lab's number.
+  - **Custom orders:** pick up to 2 mutations to seek.
+  - **One part is enough.** One part of the build carrying a mutation is the whole effect, since mutations don't stack.
+  - **The plan:** the order's plan ends with a step for each mutation. PUT IT ON swaps in a part of the build that carries one, even a tier lower. The order isn't done until it's worn.
+  - **CRAFT FOR THE ORDER:** with it on, the 8-Ball mutates a worn part of the build for Mutagen, one reroll at a time, until it has the mutation. It uses a Mutated or Malevolent part, never the keystone or the exotic.
+- **Mix and match sets.** A custom order picks how many pieces of its set to wear: 2, 3 or 4, each turning on one more bonus. It can also add a **second set** with its own count, such as 4 Grease Fire + 2 Glacier Works.
+  - Both counts together fit in the slots the keystone leaves. When they don't, the second set's count gives way first.
+  - The 8-Ball farms, crafts, re-forges and puts on pieces of both sets, never taking a slot one set needs for the other.
+  - **+ CUSTOM ORDER** from a kit that wears two sets keeps both sets and the mutations you wear.
+- **The BALANCE menu:**
+  - **LOCK ALL** locks every number. It turns into **UNLOCK ALL** once they're all locked.
+  - **Wave numbers, reworded:** the wave numbers now say what they are: *Wave size at threat 0*, *Wave size from threat 12 on* (each a share of a full crowd) and *Fewer mutants, tougher mutants (how much)*. The values haven't changed.
+
+## What's new in v0.9.1 (layout fixes)
+
+- **The Shoggoth button** in a run now sits just under the top-left panel (health, tanks and heat), over the sky. It used to cover the MEAT truck by the pig's feet. With more tanks the panel grows, and the button moves down with it.
+- **The FPS counter** in the Smokehouse sits at the bottom right of the middle panel. It used to be on top of the tabs.
+- **The guide** fits the screen again. With 16 pages, its page list had grown taller than the screen, which pushed the end of every article off the bottom. The page list now scrolls, and it scrolls to the page you open.
+
+## What's new in v0.9.0 (sixty Showroom ads)
+
+- **The Showroom has 60 ads, up from 15.** They are the balance lab's whole build pool: four builds for every set, twelve for every style.
+  - The fifteen older ads are still here, under the same names, but each now has the parts its build had when the lab tested it. Pit Boss Ring of Fire is now **Pit Boss Cage Match**, since its build has no Backdraft Ring.
+  - Every lab number is new, measured under the v0.8.9 balance. They run from threat 22.2 to 29.8.
+  - Every ad's **exotic upgrade** is the best of its build's three strongest exotics in the lab. It can go in any gun slot but the keystone's, not only the igniter. The ad says which piece it replaces and what it added.
+  - Every ad's **HOW IT WORKS** covers its set, its keystone (or none), its fuels and home map, and its parts. Where Flashpoint undoes part of a set (the Hellmouth's 4-piece bonus), the ad says so.
+- **Ten ads in stock at a time,** two of each style. **New stock arrives after every run**, home or not. It shows every ad of a style before it shows one again, so a new game and five runs show all 60.
+  - An ad on order stays on the list until its order is done.
+  - So does the ad you're looking at.
+  - Custom orders are always listed.
+- The guide's Showroom page lists all 60 ads with their parts and lab numbers.
+
+## What's new in v0.8.9 (the balance pass)
+
+The changes adopted from the balance pass. The lab tried every item in the 60-build pool and in builds made for each group of unused items, then re-tested every change.
+
+- **Exotics:**
+  - **Maws:** the burn that jumps to 2 nearby mutants on a death carries a quarter of the stacks, not half. They were the strongest exotics by far: +3.6 threat in a typical build, up to +5.5. Now it's about +1.5.
+  - **Feed, Artery and Aorta** (fuel line) each add stack damage: +15%, +20% and +30%. The Aorta also has a primer: the first 60 units from a full tank deal +40%.
+  - **Wick** (igniter I): its fuel also hits +20% harder while the gun is above half heat. Hooch's and Thermite's Wicks get +10%.
+  - **Mitt** (shroud I): mutants burning with its fuel are also slowed 6%.
+  - **Heart** (pump III): swapping to its fuel fires +100% flow for 2 s (was +80%), and its stacks deal +50% (was +35%).
+  - **Keg** (tank mod II): elites take +45% (was +30%), and 3 stacks a second land on an elite (was 2).
+  - **Fryer Oil and Rad Syrup:** their Feed, Wick and Strainer also raise the gun's flow by 6% while the fuel is loaded. Rad Syrup's Artery raises it 9%, and its Aorta 12%. Rad Syrup's Bellows is now +20% stack damage, +25% more above half heat, and +9% flow.
+- **Affixes:**
+  - **Greasy** is now +5–12% vs health (was +8–20%).
+  - **Molten** is now +10–25% vs armor.
+  - **Ionized** is now +20–45% vs shields.
+  - Parts you already have keep their place in the new range: a top roll stays a top roll.
+  - **Toxic** kills leave a cloud that burns 2 stacks a tick for 2 s, 70 px wide (was 1 stack for a quarter second, 35 px).
+- **Keystones:**
+  - **Shoggoth Bladder:** 2 units refilled per kill, and half the usual passive regen (was 1 unit and none).
+  - **Double Distill:** a unit costs 1.5 fuel and makes 15% more heat (was 2 fuel and 30%).
+  - **Afterburner:** flow is ×1.3 above 75% heat (was ×1.6), so it drains the tank less.
+  - **Blood Line:** costs 1 armor, then 1 HP, every 30 units (was every 15).
+
+## What's new in v0.8.8 (custom orders)
+
+- **Custom orders.** The Showroom tab has **+ CUSTOM ORDER**, which starts a build of your own from the kit you wear. Each ad has **CUSTOMIZE**, which starts one from that ad. In the editor you pick:
+  - its name;
+  - a set, or none;
+  - a keystone, or none;
+  - a lane for every slot;
+  - the tank-mod lane;
+  - up to 3 affixes;
+  - up to 4 fuels (the first is the signature);
+  - one exotic, for any gun slot;
+  - its home map.
+
+  It checks your stash like an ad does. **ORDER IT** hands it to the Magic 8-Ball, for you or a cat, and the 8-Ball farms, crafts and puts it on just as it does for an ad. **DELETE** throws it away, with its orders. Your builds are listed at the top of the Showroom.
+- **Order loadouts.** Every order, for an ad or a build of your own, keeps a saved loadout on the Loadout tab named **ORDER: <NAME>**. It holds the best kit you own for the order right now, which is what the 8-Ball would put on.
+  - It updates by itself as parts come in from runs and crew trips, or are crafted or scrapped.
+  - You can rename it.
+  - When the order is matched, its loadout stays as an ordinary loadout. If you cancel the order, its loadout goes too, unless you renamed it.
+  - If you delete it while the order is still on, that order keeps no loadout.
+  - Like every saved loadout, its parts are never scrapped.
+
+## What's new in v0.8.7 (the MEAT truck)
+
+- **The pig fights from the roof of his food truck.** The rusty MEAT truck is parked at the left of every run, and the pig stands on the deck at its back. The cat chef minds the serving window below him.
+- **His tanks stand on the roof behind him.** Tank 1 is next to him and more tanks fill in to the left. The hose runs from the valve of the loaded tank to the gun, so a tank swap moves it.
+- **CALL THE TRUCK is now START THE TRUCK.** **E** still does it, on the same 30 s timer. The engine turns over, puffs smoke from the back and shudders harder as it gets close. It catches 3 s before the end, then the truck drives off with the pig on the roof. The Shoggoth, the 8-Ball, the AUTOMATION tab and the guide all say "start the truck" now.
+- **A new pig.** He has a new look and a new death pose. One fist holds the gun's grip at his chest, and his other arm turns with every aim so its fist stays on the barrel. The tanks are tall brass cylinders with a sight glass, painted in their fuel's colour, and every gun part shares one darker style.
+
+## What's new in v0.8.6 (a smoother Smokehouse, a smarter 8-Ball)
+
+- **Part lists are much cheaper to build.** The game font has no "…" character. Every part row whose name was cut short used to search the computer's fonts for one, each time it was laid out (about 1 ms a row). It now ends in three of the font's own dots. At 500 parts:
+  - adding rows to a live list is about 4 times faster;
+  - rebuilding the Loadout tab dropped from about 66 ms to about 22 ms.
+- **Faster sorting and checks:**
+  - the stash is sorted on keys worked out once a part, instead of on every comparison;
+  - part rows are told apart by a hash of the part, not its JSON;
+  - the Showroom reads the stash once for all fifteen ads, instead of once an ad (its rebuild dropped from about 62 ms to about 30 ms);
+  - the 8-Ball's planning reuses that read while it plans.
+- **Open tabs rebuild at most every 6 seconds for the hands' work** (the Overseer, the 8-Ball, the crew and the tick). A busy Smokehouse changes something every few seconds. Your own clicks still rebuild at once.
+- **A materials goal past a full Shed:** the 8-Ball builds the Shed up when it can afford to, and says what it costs when it can't. With the biggest Shed full, the goal counts as done. It used to wait forever.
+- **A threat goal past your best:** the 8-Ball calls the truck at the goal's threat, or at what the kit holds if that's lower. AUTO stops two levels under what the kit holds, so those runs could never pass your best. When the kit can't hold more than your best, the goal waits and says it needs more power, instead of spending runs and pausing.
+- **New probes for the next pass** (in `dev/`):
+  - `perf_check` (planning and saving with a big stash);
+  - `ui_profile` (every tab's rebuild);
+  - `idle_probe` (an idle hub frame);
+  - `run_perf` (frame times deep in a run);
+  - `auto_career` (a long career run by the 8-Ball, with checks after every run).
+- v0.8.6 has its own save folder. A v0.8.5 save imports slot by slot.
+
+## What came in v0.8.5 (the flamethrower rebuilt to the layout sheet)
+
+- **The pack:** a frame with the tanks fixed in it, a band across each tank that has a tank mod, and the **filter hanging under the frame**.
+- **The fuel line** runs from the filter, sags across the belly and rises into the pump.
+- **The gun:** the **pump sits on top of the grip** at the back, the **shroud** covers the barrel, the **nozzle**'s barrel runs forward to its mouth, and the **igniter**'s pipe runs under the barrel up to a pilot below the mouth.
+- **The style follows the tank count:** **A Compact** (1 tank, rounded and short), **B Heavy** (2, broad and angular), **C Streamlined** (3 or 4 narrow tanks, a tapered handpiece). Every nozzle, pump, shroud, igniter and filter kind has its own shape in each style.
+- **Colours:** each part is coloured by its tier (a set piece by its set, an exotic pink), each tank by its fuel.
+- **What's next for the art:** these are base shapes, made by a script (`tools/art_v4/rig_parts.py`) that draws them as SVG and pixelates them. A style pass per fuel comes next. **ART_GUIDE.md** explains the pipeline.
+- v0.8.5 has its own save folder. A v0.8.4 save imports slot by slot.
+
+## What came in v0.8.4 (one AUTOMATION tab, goal lists for the 8-Ball and the crew)
+
+- **One AUTOMATION tab** holds every automation setting. The Map keeps one 8-Ball line that links to it.
+- **Two goal lists**, worked top first: the 8-Ball's (its runs) and the crew's (their trips). Goals:
+  - reputation (a faction, or every open faction to a level);
+  - favor;
+  - opening maps;
+  - materials;
+  - exotic parts and blueprints;
+  - contracts;
+  - best threat;
+  - Sprinkles;
+  - builds.
+
+  Each goal plans back through what it needs, and the hands buy, craft and deliver between runs.
+- **Budgets:** until done, a number of runs or minutes, or (for builds) until every part is at your top tier.
+- **When runs go badly:** two runs that don't move a goal pause it for 20 minutes; two deaths in a row lower its threat by 1.
+- **Settings:**
+  - where runs start: your dial, comfortable or push;
+  - what an empty list does: the lowest reputation, missing exotic blueprints, or stop;
+  - one reserve for every hand;
+  - TEMPER WORN PARTS;
+  - the weekly Gauntlet.
+
+## What came in v0.8.3 (a smoother Smokehouse, tidier 8-Ball locks)
+
+- Tabs rebuild only while they're open. The kitchen and the till no longer rebuild every tab each second, and a high five only touches the cat counter.
+- The 8-Ball marks its locks as its own, keeps the best part for each job in an order, and lets go of parts that turn obsolete. **UNLOCK n LOCKED PARTS NO ORDER USES** clears older locks.
+
+## What came in v0.8.2 (contracts, tempering, feasts, one order list)
+
+- **New sinks:**
+  - faction contracts that pay Flux and reputation;
+  - tempering, +1 to +10 on Malevolent T4 parts;
+  - feasts before a run;
+  - a second band of ten levels for nine buildings.
+- **Fewer faucets:** storage caps apply to everything (the overflow is sold), and set-piece shards taper as your blueprints fill in.
+- **One order list** for the 8-Ball and the crew, where each order names who it's for, and **SCRAP WHAT NO ORDER WANTS**.
+
+## What came in v0.8.1 (crew orders, crew farming, crafting for the order)
 
 - **Orders for the cat crew.** Every Showroom ad has **ORDER FOR THE CREW** (then ADD TO THE CREW QUEUE / CANCEL CREW ORDER). The crew gets its own order and queue, apart from the 8-Ball's; the Map tab lists them with UP, DOWN and X.
 - **CREW FARMS TOO** (Map tab, off at first). The 8-Ball sends every idle, rested cat out by itself, every few seconds while the game runs:
@@ -491,7 +648,7 @@ On Windows the save is in `%APPDATA%\MalevolentMeatMaster_v0610\` (settings, inc
 | Burn (hold) | **Left mouse** or **Space** |
 | Next tank | **Q** or **mouse wheel down** (wheel up = previous) |
 | Pick tank 1 / 2 / 3 / 4 | **1 / 2 / 3 / 4** |
-| Call the food truck (extract) | **E** |
+| Start the truck (extract) | **E** |
 | Leave the result screen | **Enter**, **Space** or **E** |
 | Shoggoth Remote Control: let it drive / take the controls back | **R** (or the SHOGGOTH button, bottom left) |
 | The Magic 8-Ball on / off (once hired) | **B** |

@@ -29,6 +29,7 @@ var _panel: PanelKit
 var _tickers: Array = []        # Callables refreshed every idle tick
 var eye: OverseerEye                 # v0.7.12: the Overseer, floating over the yard
 var _eye_row: Button
+var hub: Node                        # v0.8.4: set by the hub (the Overseer's settings live on the AUTOMATION tab)
 var workbench := WorkbenchPanel.new()
 var kitchen := KitchenPanel.new()
 
@@ -107,7 +108,9 @@ func _ready() -> void:
 	_panel = PanelKit.new()
 	_scroll.add_child(_panel)
 
-	GameState.changed.connect(func(): _panel.request_rebuild(_rebuild))
+	GameState.changed.connect(func(): _panel.request_change(_rebuild))
+	GameState.kitchen_changed.connect(func(): _panel.request_soft(_rebuild, 1.0))    # v0.8.3
+	GameState.wallet_changed.connect(func(): _panel.request_soft(_rebuild, 3.0))
 	GameState.ticked.connect(_tick)
 	set_map_open(Settings.production_map, false)
 	_rebuild()
@@ -616,28 +619,14 @@ func _overseer_panel() -> void:
 	var o := GameState.overseer
 	_panel.header("The Overseer", UITheme.ACCENT, "", "A big floating eye")
 	if o.is_empty():
-		_panel.note("SOMETHING VAST WATCHES FROM ABOVE THE YARD. WAKE IT (NO FEE) AND IT BUYS PRODUCTION UPGRADES FOR YOU: THE CHEAPEST ONE YOU CAN AFFORD FIRST, ONE EVERY %d S AT MOST, NEVER TOUCHING THE SHARE OF YOUR ENERGY SPRINKLES IT KEEPS BACK. YOU PICK WHAT IT MAY BUY." % int(Balance.OVERSEER_EVERY), UITheme.TEXT)
+		_panel.note("SOMETHING VAST WATCHES FROM ABOVE THE YARD. WAKE IT (NO FEE) AND IT BUYS PRODUCTION UPGRADES FOR YOU: THE CHEAPEST ONE YOU CAN AFFORD FIRST, ONE EVERY %d S AT MOST, NEVER TOUCHING THE SHARE OF YOUR ENERGY SPRINKLES THE HANDS KEEP BACK. YOU PICK WHAT IT MAY BUY ON THE AUTOMATION TAB." % int(Balance.OVERSEER_EVERY), UITheme.TEXT)
 		var hb := _panel.action("WAKE THE OVERSEER", {}, func():
 			GameState.hire_overseer()
 			Sfx.play("buy", -6.0), true)
 		hb.name = "HireOverseer"
 		return
 	var on := GameState.overseer_on()
-	var row := HBoxContainer.new()
-	row.name = "OverseerOnRow"
-	_panel.add_child(row)
-	var l := UITheme.label("WATCHING" if on else "SWITCHED OFF", UITheme.SIZE_SMALL, UITheme.GOOD if on else UITheme.TEXT_DIM)
-	l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	row.add_child(l)
-	var tb := UITheme.button("ON" if on else "OFF")
-	tb.name = "OverseerToggle"
-	tb.toggle_mode = true
-	tb.set_pressed_no_signal(on)
-	tb.custom_minimum_size = Vector2(64, 34)
-	tb.pressed.connect(func():
-		GameState.set_overseer(not GameState.overseer_on())
-		Sfx.play("ui_click", -8.0))
-	row.add_child(tb)
+	_panel.note("WATCHING" if on else "SWITCHED OFF", UITheme.GOOD if on else UITheme.TEXT_DIM)
 	var nxt := _panel.note("", UITheme.ACCENT)
 	nxt.name = "OverseerNext"
 	var upd := func():
@@ -651,52 +640,16 @@ func _overseer_panel() -> void:
 			nxt.text = ("SAVING UP FOR %s  ·  %s" % [String(opts[0]["label"]).to_upper(), GameState.cost_text(opts[0]["cost"])]) if not opts.is_empty() else "NOTHING LEFT TO BUY IN ITS GROUPS."
 	upd.call()
 	add_ticker(upd)
-	_panel.note("IT KEEPS BACK", UITheme.TEXT_DIM)
-	var rrow := HBoxContainer.new()
-	rrow.name = "OverseerReserve"
-	rrow.add_theme_constant_override("separation", 3)
-	_panel.add_child(rrow)
-	for r in Balance.OVERSEER_RESERVES:
-		var rb := UITheme.button("%d%%" % int(round(float(r) * 100.0)))
-		rb.name = "keep_%d" % int(round(float(r) * 100.0))
-		rb.toggle_mode = true
-		rb.set_pressed_no_signal(absf(float(o.get("reserve", 0.25)) - float(r)) < 0.001)
-		rb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		rb.custom_minimum_size = Vector2(0, 32)
-		rb.tooltip_text = "Of your Energy Sprinkles, untouched by what it buys."
-		rb.pressed.connect(func():
-			GameState.set_overseer_reserve(float(r))
-			Sfx.play("ui_click", -8.0))
-		rrow.add_child(rb)
-	_panel.note("WHAT IT MAY BUY", UITheme.TEXT_DIM)
-	for c in GameState.OVERSEER_CATS:
-		var crow := HBoxContainer.new()
-		crow.name = "cat_" + c
-		_panel.add_child(crow)
-		var cl := UITheme.label(String(GameState.OVERSEER_CAT_NAMES[c]).to_upper(), 15, UITheme.TEXT)
-		cl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		cl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		crow.add_child(cl)
-		var cur := bool(o["cats"].get(c, false))
-		var cb := UITheme.button("ON" if cur else "OFF")
-		cb.name = "Toggle"
-		cb.toggle_mode = true
-		cb.set_pressed_no_signal(cur)
-		cb.custom_minimum_size = Vector2(64, 32)
-		cb.pressed.connect(func():
-			GameState.set_overseer_cat(c, not bool(GameState.overseer["cats"].get(c, false)))
-			Sfx.play("ui_click", -8.0))
-		crow.add_child(cb)
-	_panel.note("NEW STILL ATTACHMENTS ARE YOUR CHOICE: IT ONLY LEVELS ONES YOU'VE FITTED. IT WORKS WHILE THE GAME RUNS (RUNS TOO, QUIETLY), NOT WHILE IT'S CLOSED.", UITheme.TEXT_DIM)
-	_panel.sep()
 	_panel.stat("Bought", "%d upgrades" % int(o.get("bought", 0)))
 	_panel.stat("Spent", UITheme.money(int(o.get("spent", 0))), UITheme.CASH)
 	if String(o.get("last", "")) != "":
 		_panel.stat("Last", String(o["last"]))
-	var db := _panel.action("CLOSE THE EYE (DISMISS IT)", {}, func():
-		GameState.dismiss_overseer()
-		Sfx.play("ui_click", -8.0), true)
-	db.name = "DismissOverseer"
+	# v0.8.4: its switches, groups and the reserve are on the AUTOMATION tab
+	var gb := _panel.action("ITS SETTINGS: AUTOMATION TAB", {}, func():
+		if hub:
+			hub.show_tab(hub.TAB_AUTOMATION)
+			hub.auto_tab.show_section("yard"), true)
+	gb.name = "GoAutomation"
 
 
 func _expand() -> void:

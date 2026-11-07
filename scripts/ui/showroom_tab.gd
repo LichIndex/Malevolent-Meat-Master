@@ -5,10 +5,14 @@ extends Control
 ## Right: the ad. A pitch, how it works in plain words, the parts in the box checked against your
 ## stash, the lab's number and the exotic upgrade, plus links to the set blueprints, the fuel's
 ## exotics and the guide page.
+## v0.8.8: CUSTOM ORDERS. Builds you compose yourself (from the kit you wear, or CUSTOMIZE on an
+## ad), listed at the top on the left; the right side edits one and orders it like an ad.
+## v0.9.0: sixty ads, ten in stock at a time (two of each style), new stock after every run. Ads on
+## order stay listed, and so does the one you're looking at.
 
 var hub: Node                        # set by the hub (for its links to Craft and the guide)
 var arch := ""                       # the style filter ("" = all)
-var current := "grease_bomber"
+var current := ""                    # (the first ad in stock)
 var order_for := 0                   # v0.8.2: who ORDER and PUT IT ON are for (0 = you, else a crew id)
 var _left: PanelKit
 var _scroll: ScrollContainer
@@ -38,7 +42,8 @@ func _ready() -> void:
 	_kit = PanelKit.new()
 	_kit.visible = false
 	add_child(_kit)
-	GameState.changed.connect(func(): _kit.request_rebuild(_rebuild))
+	_kit.watch = self                  # v0.8.3: rebuild only while this tab is open
+	GameState.changed.connect(func(): _kit.request_change(_rebuild))
 	_rebuild()
 
 
@@ -52,7 +57,7 @@ func show_ad(id: String) -> void:
 	if ad.is_empty():
 		return
 	current = id
-	if arch != "" and ad["arch"] != arch:
+	if arch != "" and ad["arch"] != arch and not bool(ad.get("custom", false)):
 		arch = ""
 	_scroll.scroll_vertical = 0
 	_rebuild()
@@ -60,7 +65,7 @@ func show_ad(id: String) -> void:
 
 func set_arch(a: String) -> void:
 	arch = a
-	var shown := BuildAds.of_arch(a)
+	var shown := BuildAds.shown(a)
 	if not shown.is_empty() and not shown.any(func(x): return x["id"] == current):
 		current = shown[0]["id"]
 		_scroll.scroll_vertical = 0
@@ -69,11 +74,19 @@ func set_arch(a: String) -> void:
 
 func _rebuild() -> void:
 	var keep := _scroll.scroll_vertical
+	GameState.memo_begin()                      # v0.8.6: plans and stash reads shared across the page
+	if BuildAds.get_ad(current).is_empty():
+		current = String(BuildAds.shown("")[0]["id"])     # (a custom build that was thrown away)
 	_build_left()
 	for c in _body.get_children():
 		_body.remove_child(c)
 		c.queue_free()
-	_ad(BuildAds.get_ad(current))
+	var cur := BuildAds.get_ad(current)
+	if bool(cur.get("custom", false)):
+		_custom(cur)
+	else:
+		_ad(cur)
+	GameState.memo_end()
 	_restore.call_deferred(keep)
 
 
@@ -83,7 +96,19 @@ func _restore(v: int) -> void:
 
 func _build_left() -> void:
 	_left.clear()
-	_left.header("Showroom", UITheme.ACCENT, "icon_flame", "%d flamethrowers, all lab-tested" % BuildAds.ADS.size())
+	_left.header("Showroom", UITheme.ACCENT, "icon_flame", "%d of %d in stock, new every run" % [GameState.showroom.size(), BuildAds.ADS.size()])
+	var sum := BuildAds.stash_summary()          # v0.8.6: the stash read once for the whole list
+	# v0.8.8: your own builds
+	var nb := UITheme.button("+ CUSTOM ORDER")
+	nb.name = "NewCustom"
+	nb.custom_minimum_size = Vector2(0, 34)
+	nb.add_theme_font_size_override("font_size", 14)
+	nb.add_theme_color_override("font_color", BuildAds.arch_color("Custom"))
+	nb.tooltip_text = "Compose a build of your own, starting from the kit you wear now: a set (or none), a keystone, a lane for every slot, the tank mods, affixes, fuels, an exotic and a home map. Order it like an ad: the 8-Ball farms, crafts and puts it on. (CUSTOMIZE on an ad starts one from that ad.)"
+	nb.pressed.connect(_on_new_custom.bind(""))
+	_left.add_child(nb)
+	for ad in GameState.custom_ads:
+		_ad_row(ad, sum)
 	_left.note("STYLE", UITheme.ACCENT)
 	var choices := [""] + BuildAds.ARCH_ORDER
 	var row: HBoxContainer = null
@@ -107,29 +132,36 @@ func _build_left() -> void:
 		b.pressed.connect(_pick_arch.bind(a))
 		row.add_child(b)
 	_left.sep()
-	for ad in BuildAds.of_arch(arch):
-		var r := HBoxContainer.new()
-		r.add_theme_constant_override("separation", 4)
-		_left.add_child(r)
-		var b := _left.list_button(String(ad["product"]).to_upper(), "", BuildAds.arch_color(ad["arch"]), _pick_ad.bind(ad["id"]), ad["id"] == current, r)
-		b.name = "ad_" + ad["id"]
-		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		b.add_theme_font_size_override("font_size", 14)
-		b.tooltip_text = "%s (%s): %s" % [ad["product"], ad["arch"], ad["tagline"]]
-		var ck := BuildAds.check(ad)
-		if GameState.order_index(ad["id"], 0) >= 0:
-			b.text = "8 · " + b.text                 # v0.7.11: on order with the 8-Ball (for you)
-			b.tooltip_text += " (on order for you: the Magic 8-Ball farms for it)"
-		elif GameState.order_index(ad["id"]) >= 0:
-			b.text = "C · " + b.text                 # v0.8.2: on order for a cat
-			b.tooltip_text += " (on order for a cat on the crew)"
-		var own := UITheme.label("%d/%d" % [ck["have"], ck["total"]], 14, UITheme.GOOD if ck["have"] == ck["total"] else UITheme.TEXT_DIM)
-		own.name = "own_" + ad["id"]
-		own.tooltip_text = "You own %d of the %d things in this box (lanes, keystone, tank mod, 4 set pieces, fuels)." % [ck["have"], ck["total"]]
-		own.mouse_filter = Control.MOUSE_FILTER_PASS
-		own.custom_minimum_size = Vector2(44, 0)
-		own.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-		r.add_child(own)
+	for ad in BuildAds.shown(arch, current):
+		_ad_row(ad, sum)
+
+
+## One ad (or custom build) in the list: its name, on order or not, and how much of it you own.
+func _ad_row(ad: Dictionary, sum: Dictionary) -> void:
+	var r := HBoxContainer.new()
+	r.add_theme_constant_override("separation", 4)
+	_left.add_child(r)
+	var b := _left.list_button(String(ad["product"]).to_upper(), "", BuildAds.arch_color(ad["arch"]), _pick_ad.bind(ad["id"]), ad["id"] == current, r)
+	b.name = "ad_" + ad["id"]
+	b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	b.add_theme_font_size_override("font_size", 14)
+	b.tooltip_text = "%s (%s): %s" % [ad["product"], ad["arch"], ad["tagline"]]
+	var ck := BuildAds.check(ad, sum)
+	if GameState.order_index(ad["id"], 0) >= 0:
+		b.text = "8 · " + b.text                 # v0.7.11: on order with the 8-Ball (for you)
+		b.tooltip_text += " (on order for you: the Magic 8-Ball farms for it)"
+	elif GameState.order_index(ad["id"]) >= 0:
+		b.text = "C · " + b.text                 # v0.8.2: on order for a cat
+		b.tooltip_text += " (on order for a cat on the crew)"
+	var own := UITheme.label("%d/%d" % [ck["have"], ck["total"]], 14, UITheme.GOOD if ck["have"] == ck["total"] else UITheme.TEXT_DIM)
+	own.name = "own_" + ad["id"]
+	own.tooltip_text = "You own %d of the %d things in this box (lanes, keystone, tank mod, 4 set pieces, fuels)." % [ck["have"], ck["total"]]
+	if bool(ad.get("custom", false)):
+		b.tooltip_text = "%s: your own build (custom order)" % ad["product"]
+	own.mouse_filter = Control.MOUSE_FILTER_PASS
+	own.custom_minimum_size = Vector2(44, 0)
+	own.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	r.add_child(own)
 
 
 func _pick_arch(a: String) -> void:
@@ -217,8 +249,8 @@ func _ad(ad: Dictionary) -> void:
 	if not up.is_empty():
 		_head(k, "NOW AVAILABLE: THE EXOTIC UPGRADE", Color(ItemDB.EXOTIC_COLOR))
 		var gain := float(up["gain"])
-		var ut := k.text("[color=#%s]%s[/color] (THE EXOTIC %s IGNITER III%s). %s.\n[color=#%s]LAB: %s%.1f THREAT. %s[/color]" % [
-			ItemDB.EXOTIC_COLOR, String(up["name"]).to_upper(), BuildAds.fuel_name(up["fuel"]).to_upper(),
+		var ut := k.text("[color=#%s]%s[/color] (%s, IN PLACE OF THE %s PIECE%s). %s.\n[color=#%s]LAB: %s%.1f THREAT. %s[/color]" % [
+			ItemDB.EXOTIC_COLOR, String(up["name"]).to_upper(), BuildAds.upgrade_kind(up).to_upper(), String(ItemDB.SLOT_NAMES[up["slot"]]).to_upper(),
 			("; THE FUEL BECOMES " + String(up["transform"]).to_upper()) if up["transform"] != "" else "", String(up["text"]).to_upper(),
 			UITheme.TEXT_DIM.to_html(false), "+" if gain >= 0.0 else "", gain, String(up["quip"]).to_upper()])
 		ut.name = "Upgrade"
@@ -248,6 +280,15 @@ func _ad(ad: Dictionary) -> void:
 	exo.clip_text = true
 	exo.pressed.connect(_go_exotics.bind(f0))
 	links.add_child(exo)
+	var cz := UITheme.button("CUSTOMIZE")
+	cz.name = "Customize"
+	cz.tooltip_text = "Start a custom order from this ad: change any lane, the set, the keystone, the affixes, the fuels, the exotic or the home map, then order it."
+	cz.custom_minimum_size = Vector2(0, 38)
+	cz.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	cz.add_theme_font_size_override("font_size", 15)
+	cz.add_theme_color_override("font_color", BuildAds.arch_color("Custom"))
+	cz.pressed.connect(_on_new_custom.bind(String(ad["id"])))
+	links.add_child(cz)
 	var gd := UITheme.button("ALL ADS IN THE GUIDE")
 	gd.name = "GoGuide"
 	gd.custom_minimum_size = Vector2(0, 38)
@@ -347,6 +388,14 @@ func _order(k: PanelKit, ad: Dictionary, col: Color) -> void:
 	po.tooltip_text = "Equip the best you have for this build on %s now: its keystone, its lanes (highest tier first), 4 of its set's pieces, its exotic upgrade, its fuels and tank mods. Parts someone else wears stay on them." % who.to_lower()
 	po.pressed.connect(_on_put_on.bind(ad["id"]))
 	row.add_child(po)
+	if pos >= 0:                                 # v0.8.8: the order's loadout
+		var li := GameState.order_loadout_index({"ad": ad["id"], "for": order_for})
+		var lt := ("ITS LOADOUT, KEPT UP TO DATE WITH THE BEST YOU OWN FOR IT: \"%s\" (LOADOUT TAB)." % String(GameState.loadouts[li]["name"]).to_upper()) if li >= 0 \
+			else "IT KEEPS NO LOADOUT (YOU DELETED IT)." if bool(GameState.orders()[pos].get("loadout_off", false)) \
+			else "ITS LOADOUT APPEARS ON THE LOADOUT TAB IN A MOMENT."
+		var lw := _wrap(lt, 15, UITheme.TEXT_DIM)
+		lw.name = "OrderLoadout"
+		k.add_child(lw)
 	var row2 := HBoxContainer.new()
 	row2.add_theme_constant_override("separation", 8)
 	k.add_child(row2)
@@ -412,6 +461,170 @@ func _on_filter(id: String) -> void:
 		GameState.notify.emit("Loot filter set for the %s: %s" % [BuildAds.get_ad(id)["product"], GameState.loot_filter_text()], UITheme.ACCENT)
 
 
+# ----------------------------------------------------------------------- v0.8.8: custom orders
+func _on_new_custom(from_id: String) -> void:
+	var id := GameState.new_custom_ad(from_id)
+	Sfx.play("buy", -8.0)
+	show_ad(id)
+
+
+## A custom build: its name, what it wants (pick from lists), what's in the box and ORDER IT.
+func _custom(ad: Dictionary) -> void:
+	var col := BuildAds.arch_color("Custom")
+	var id := String(ad["id"])
+	var frame := PanelContainer.new()
+	frame.name = "Custom"
+	frame.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	var sb := StyleBoxFlat.new()
+	sb.bg_color = Color(0.11, 0.07, 0.05, 0.9)
+	sb.border_color = col
+	sb.set_border_width_all(3)
+	sb.content_margin_left = 16
+	sb.content_margin_right = 16
+	sb.content_margin_top = 12
+	sb.content_margin_bottom = 12
+	frame.add_theme_stylebox_override("panel", sb)
+	_body.add_child(frame)
+	var k := PanelKit.new()
+	k.add_theme_constant_override("separation", 8)
+	frame.add_child(k)
+	var oi := GameState.order_index(id)
+	_title(k, "CUSTOM ORDER%s" % (("  ·  ON ORDER (#%d) FOR %s" % [oi + 1, GameState.order_for_name(int(GameState.orders()[oi]["for"]))]) if oi >= 0 else ""), col)
+	var top := HBoxContainer.new()
+	top.add_theme_constant_override("separation", 8)
+	k.add_child(top)
+	var ne := UITheme.line_edit("NAME YOUR BUILD", String(ad["product"]), GameState.CUSTOM_NAME_MAX)
+	ne.name = "CustomName"
+	ne.add_theme_font_size_override("font_size", 20)
+	ne.text_submitted.connect(func(t): _set_field(id, "product", t))
+	ne.focus_exited.connect(func():
+		if is_instance_valid(ne) and ne.text != String(ad["product"]):
+			_set_field(id, "product", ne.text))
+	top.add_child(ne)
+	var db := UITheme.button("DELETE")
+	db.name = "DeleteCustom"
+	db.custom_minimum_size = Vector2(110, 34)
+	db.add_theme_font_size_override("font_size", 15)
+	db.tooltip_text = "Throw this build away, and every order for it (their loadouts stay on the Loadout tab)."
+	db.pressed.connect(func():
+		GameState.delete_custom_ad(id)
+		Sfx.play("ui_click", -6.0)
+		current = String(BuildAds.shown("")[0]["id"])
+		_rebuild())
+	top.add_child(db)
+	k.add_child(_wrap("PICK WHAT YOU WANT. THE 8-BALL FARMS, CRAFTS AND PUTS IT ON LIKE ANY AD; HOW WELL IT FIGHTS IS UP TO YOU.", 15, UITheme.TEXT_DIM))
+
+	var g := GridContainer.new()
+	g.name = "Spec"
+	g.columns = 4
+	g.add_theme_constant_override("h_separation", 10)
+	g.add_theme_constant_override("v_separation", 4)
+	k.add_child(g)
+	# the set, the keystone, the exotic, the home map
+	var sets := [""] + SetDB.SETS.keys()
+	_pick(g, "SET", "CustomSet", sets.map(func(x): return "NO SET" if x == "" else String(SetDB.SETS[x]["name"])), sets.find(String(ad["set"])),
+		func(i): _set_field(id, "set", sets[i]))
+	# v0.9.2: how many pieces of it, and a second set to mix in
+	var counts := [2, 3, 4]
+	if BuildAds.has_set(ad):
+		_pick(g, "SET PIECES", "CustomSetN", counts.map(func(n): return "%d (UP TO THE %d-PIECE BONUS)" % [n, n]), counts.find(int(ad.get("set_n", BuildAds.SET_NEEDS))),
+			func(i): _set_field(id, "set_n", counts[i]), "How many pieces of the set to wear: 2, 3 and 4 pieces each turn on one more of its bonuses.")
+		var sets2 := [""] + SetDB.SETS.keys().filter(func(x): return x != String(ad["set"]))
+		_pick(g, "SECOND SET", "CustomSet2", sets2.map(func(x): return "NONE" if x == "" else String(SetDB.SETS[x]["name"])), sets2.find(String(ad.get("set2", ""))),
+			func(i): _set_field(id, "set2", sets2[i]), "Mix and match: a second set's 2- or 3-piece bonus beside the first set's. Both counts together can't be more than the slots the keystone leaves.")
+		if String(ad.get("set2", "")) != "":
+			_pick(g, "SECOND SET PIECES", "CustomSet2N", counts.map(func(n): return "%d" % n), counts.find(int(ad.get("set2_n", 2))),
+				func(i): _set_field(id, "set2_n", counts[i]))
+	var keys := [""] + ItemDB.KEYSTONES.keys()
+	_pick(g, "KEYSTONE", "CustomKey", keys.map(func(x): return "NONE" if x == "" else "%s (%s)" % [ItemDB.KEYSTONES[x]["name"], ItemDB.SLOT_NAMES[ItemDB.KEYSTONES[x]["slot"]]]),
+		keys.find(BuildAds.key_id(ad)), func(i): _set_field(id, "key", keys[i]))
+	var cur_x := String(ad["upgrade"].get("exotic", ""))
+	var exos := [""]
+	for f in ad["fuels"]:
+		for slot in ItemDB.SLOTS:
+			for r in range(1, 4):
+				exos.append(ExoticDB.id_of(f, slot, r))
+	if cur_x != "" and not exos.has(cur_x):
+		exos.insert(1, cur_x)
+	_pick(g, "EXOTIC", "CustomExotic", exos.map(func(x):
+		if x == "":
+			return "NONE"
+		var e := ExoticDB.get_exotic(x)
+		return "%s (%s %s)" % [e["name"], ItemDB.SLOT_NAMES[e["slot"]], ExoticDB.RANK_NAMES[int(e["rank"])]]), exos.find(cur_x),
+		func(i): _set_field(id, "exotic", exos[i]))
+	var dests: Array = WorldDB.DEST_ORDER
+	_pick(g, "HOME MAP", "CustomDest", dests.map(func(d): return String(WorldDB.DESTINATIONS[d]["name"]) + ("" if GameState.dest_unlocked(d) else " (LOCKED)")),
+		dests.find(String(ad["dest"])), func(i): _set_field(id, "dest", dests[i]))
+	# a lane for every slot, and the tank mods
+	for slot in ItemDB.SLOTS + ["tankmod"]:
+		var lanes: Array = ItemDB.lanes_for_slot(slot)
+		var cur: String = String(ad["mod"]) if slot == "tankmod" else String(ad["lanes"][slot])
+		var key_here: bool = slot == BuildAds.key_slot(ad)
+		var nm: String = String(ItemDB.SLOT_NAMES.get(slot, "Tank mod"))
+		_pick(g, nm + (" *" if key_here else ""), "CustomLane_" + slot, lanes.map(func(l): return BuildAds.lane_name(l)), lanes.find(cur),
+			func(i): _set_field(id, "mod" if slot == "tankmod" else "lane:" + slot, lanes[i]),
+			"The keystone takes this slot; the lane is for a part if you swap it out." if key_here else "")
+	# affixes and fuels
+	var affs := [""] + ItemDB.AFFIXES.keys()
+	for i in GameState.CUSTOM_MAX_AFFIXES:
+		var cur: String = String(ad["aff"][i]) if i < ad["aff"].size() else ""
+		_pick(g, "AFFIX %d" % (i + 1), "CustomAff%d" % i, affs.map(func(a): return "NONE" if a == "" else String(ItemDB.AFFIXES[a]["label"])), affs.find(cur),
+			func(j): _set_field(id, "aff:%d" % i, affs[j]))
+	# v0.9.2: mutations to seek
+	var mutl := [""] + ItemDB.BEHAVIORS.keys()
+	for i in GameState.CUSTOM_MAX_MUTATIONS:
+		var cur: String = String(ad.get("mut", [])[i]) if i < (ad.get("mut", []) as Array).size() else ""
+		_pick(g, "MUTATION %d" % (i + 1), "CustomMut%d" % i, mutl.map(func(m): return "NONE" if m == "" else BuildAds.mutation_name(m).to_upper()), mutl.find(cur),
+			func(j): _set_field(id, "mut:%d" % i, mutl[j]),
+			"A part behavior to seek on any part of the build (one of each is all a kit uses). Mutated and Malevolent parts roll them; Refine > MUTATE rerolls one for Mutagen, and CRAFT FOR THE ORDER does that for you.")
+	for i in GameState.CUSTOM_MAX_FUELS:
+		var fuels: Array = FuelDB.FUELS.keys() if i == 0 else [""] + FuelDB.FUELS.keys()     # (the first can't be none)
+		var cur: String = String(ad["fuels"][i]) if i < ad["fuels"].size() else ""
+		_pick(g, "FUEL %d" % (i + 1) + (" (SIGNATURE)" if i == 0 else ""), "CustomFuel%d" % i,
+			fuels.map(func(f): return "NONE" if f == "" else String(FuelDB.FUELS[f]["name"])), fuels.find(cur),
+			func(j): _set_field(id, "fuel:%d" % i, fuels[j]))
+
+	_box(k, ad, col)
+	_order(k, ad, col)
+	UITheme.wire_buttons(frame)
+
+
+func _title(k: PanelKit, t: String, col: Color) -> void:
+	var l := UITheme.label(t, UITheme.SIZE_BIG, col)
+	l.name = "CustomTitle"
+	l.add_theme_constant_override("outline_size", 8)
+	l.add_theme_color_override("font_outline_color", UITheme.OUTLINE)
+	k.add_child(l)
+
+
+## A label and a list to pick from, two grid cells.
+func _pick(g: GridContainer, label: String, nm: String, items: Array, selected: int, cb: Callable, tip := "") -> OptionButton:
+	var l := UITheme.label(label.to_upper(), 15, UITheme.TEXT_DIM)
+	l.custom_minimum_size = Vector2(110, 0)
+	g.add_child(l)
+	var ob := OptionButton.new()
+	ob.name = nm
+	ob.focus_mode = Control.FOCUS_NONE
+	ob.clip_text = true
+	ob.fit_to_longest_item = false
+	ob.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	ob.custom_minimum_size = Vector2(200, 32)
+	ob.add_theme_font_size_override("font_size", 14)
+	for it in items:
+		ob.add_item(String(it).to_upper())
+	ob.select(clampi(selected, 0, maxi(0, items.size() - 1)))
+	ob.item_selected.connect(cb)
+	if tip != "":
+		ob.tooltip_text = tip
+	g.add_child(ob)
+	return ob
+
+
+func _set_field(id: String, field: String, value) -> void:
+	if GameState.set_custom_field(id, field, value):
+		Sfx.play("ui_click", -10.0)
+
+
 ## What's in the box: every slot's lane or keystone, the tank mods, the set, the fuels, the affixes
 ## and the home map, each marked HAVE (with your best tier) or NEED.
 func _box(k: PanelKit, ad: Dictionary, col: Color) -> void:
@@ -441,18 +654,47 @@ func _box(k: PanelKit, ad: Dictionary, col: Color) -> void:
 		wl.custom_minimum_size = Vector2(300, 0)
 		g.add_child(wl)
 		g.add_child(_mark(l["have"], int(l["tier"])))
-	# the set
-	g.add_child(UITheme.label("SET", 15, UITheme.TEXT_DIM))
-	var sw := UITheme.label("%d %s PIECES, IN ANY SLOTS" % [BuildAds.SET_NEEDS, BuildAds.set_label(ad).to_upper()], 15, Color(ItemDB.SET_PIECE_COLOR))
-	sw.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	sw.custom_minimum_size = Vector2(300, 0)
-	sw.tooltip_text = "4 pieces turn on all three bonuses. Each piece rolls a lane of its slot: keep the ones on this build's lanes."
-	sw.mouse_filter = Control.MOUSE_FILTER_PASS
-	g.add_child(sw)
-	var s: Dictionary = ck["set"]
-	var sm := UITheme.label("%d/%d" % [s["have"], s["need"]], 15, UITheme.GOOD if s["have"] >= s["need"] else UITheme.BAD)
-	sm.name = "SetMark"
-	g.add_child(sm)
+	# the set (v0.8.8: a custom build may have none; v0.9.2: or two, mixed)
+	var sets: Array = ck["sets"]
+	if sets.is_empty():
+		sets = [{"id": "", "name": "", "have": 0, "need": 0}]
+	for si in sets.size():
+		var st: Dictionary = sets[si]
+		g.add_child(UITheme.label("SET" if si == 0 else "", 15, UITheme.TEXT_DIM))
+		var sw := UITheme.label(("%d %s PIECES, IN ANY SLOTS" % [int(st["need"]), String(st["name"]).to_upper()]) if String(st["id"]) != "" else "NO SET", 15, Color(ItemDB.SET_PIECE_COLOR))
+		sw.name = "SetLine%d" % si
+		sw.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		sw.custom_minimum_size = Vector2(300, 0)
+		sw.tooltip_text = "2, 3 and 4 pieces each turn on one more of the set's bonuses. Each piece rolls a lane of its slot: keep the ones on this build's lanes."
+		sw.mouse_filter = Control.MOUSE_FILTER_PASS
+		g.add_child(sw)
+		var sm := UITheme.label("%d/%d" % [int(st["have"]), int(st["need"])] if String(st["id"]) != "" else "", 15, UITheme.GOOD if int(st["have"]) >= int(st["need"]) else UITheme.BAD)
+		sm.name = "SetMark" if si == 0 else "SetMark%d" % si
+		g.add_child(sm)
+	# v0.9.2: the mutations it seeks
+	for mi in (ck["muts"] as Array).size():
+		var m: Dictionary = ck["muts"][mi]
+		g.add_child(UITheme.label("MUTATION" if mi == 0 else "", 15, UITheme.TEXT_DIM))
+		var gain := float(ad.get("mut_gain", 0.0))
+		var mw := UITheme.label("%s, ON ANY PART OF THE BUILD%s" % [String(m["name"]).to_upper(), ("  (LAB: %+.1f)" % gain) if gain != 0.0 and mi == 0 else ""], 15, Color("c070ff"))
+		mw.name = "MutLine%d" % mi
+		mw.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		mw.custom_minimum_size = Vector2(300, 0)
+		mw.tooltip_text = "%s: %s. One part with it is the whole effect (they don't stack). Mutated and Malevolent parts roll mutations; Refine > MUTATE rerolls one for Mutagen." % [String(m["name"]), String(ItemDB.BEHAVIORS[m["id"]].get("desc", ""))]
+		mw.mouse_filter = Control.MOUSE_FILTER_PASS
+		g.add_child(mw)
+		g.add_child(_mark(bool(m["have"]), 0))
+	var up := BuildAds.upgrade(ad)
+	if bool(ad.get("custom", false)) and not up.is_empty():     # v0.8.8: a custom build's exotic
+		g.add_child(UITheme.label("EXOTIC", 15, UITheme.TEXT_DIM))
+		var xw := UITheme.label("%s (%s)" % [String(up["name"]).to_upper(), String(ItemDB.SLOT_NAMES[up["slot"]]).to_upper()], 15, Color(ItemDB.EXOTIC_COLOR))
+		xw.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		xw.custom_minimum_size = Vector2(300, 0)
+		xw.tooltip_text = String(up["text"])
+		xw.mouse_filter = Control.MOUSE_FILTER_PASS
+		g.add_child(xw)
+		var xh := GameState.stash.any(func(it): return String(it.get("base", "")) == String(up["id"]) and GameState.available_to_owner(it))
+		g.add_child(_mark(xh, 0))
 	# the fuels
 	for f in ck["fuels"]:
 		g.add_child(UITheme.label("FUEL" if f == ck["fuels"][0] else "", 15, UITheme.TEXT_DIM))

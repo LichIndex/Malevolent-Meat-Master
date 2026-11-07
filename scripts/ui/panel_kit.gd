@@ -6,6 +6,16 @@ extends VBoxContainer
 
 var _rebuild_cb: Callable
 var _pending := false
+var _dirty := false              # v0.8.3: a change came while hidden: rebuild when shown
+var _last_ms := -100000          # when it last rebuilt
+var _soft_waiting := false
+## v0.8.3: the node whose visibility counts. A tab's hidden helper kit (only there for deferred
+## rebuilds) watches its tab; a kit on screen watches itself.
+var watch: CanvasItem = null:
+	set(v):
+		watch = v
+		if v != null and not v.visibility_changed.is_connected(_on_watch_shown):
+			v.visibility_changed.connect(_on_watch_shown)
 
 
 func _init() -> void:
@@ -13,17 +23,74 @@ func _init() -> void:
 	size_flags_horizontal = Control.SIZE_EXPAND_FILL
 
 
-## Deferred rebuild: safe to call from inside a button's own pressed signal.
+## Deferred rebuild: safe to call from inside a button's own pressed signal. v0.8.3: a panel
+## that isn't on screen (another tab is open) only notes it, and rebuilds when it's shown.
 func request_rebuild(cb: Callable) -> void:
 	_rebuild_cb = cb
+	if not _shown():
+		_dirty = true
+		return
 	if _pending:
 		return
 	_pending = true
 	call_deferred("_do_rebuild")
 
 
+## v0.8.6: for GameState.changed. A click rebuilds at once; the hands' work (GameState.last_change_bg)
+## at most every BG_GAP seconds, the last change always landing. A rebuild of a busy tab can take a
+## few frames' worth of time, and the hands change something every few seconds.
+const BG_GAP := 6.0
+
+
+func request_change(cb: Callable) -> void:
+	if GameState.last_change_bg:
+		request_soft(cb, BG_GAP)
+	else:
+		request_rebuild(cb)
+
+
+## v0.8.3: for changes that only move numbers (Sprinkles from the counter, the kitchen's stock):
+## at most one rebuild every `gap` seconds, the last one always lands, and none while hidden.
+func request_soft(cb: Callable, gap := 3.0) -> void:
+	_rebuild_cb = cb
+	if not _shown():
+		_dirty = true
+		return
+	if _soft_waiting or _pending:
+		return
+	var wait := gap - (Time.get_ticks_msec() - _last_ms) / 1000.0
+	if wait <= 0.0 or not is_inside_tree():
+		request_rebuild(cb)
+		return
+	_soft_waiting = true
+	get_tree().create_timer(wait).timeout.connect(_soft_fire)
+
+
+func _soft_fire() -> void:
+	_soft_waiting = false
+	request_rebuild(_rebuild_cb)
+
+
+func _shown() -> bool:
+	var w: CanvasItem = watch if watch != null else self
+	return not w.is_inside_tree() or w.is_visible_in_tree()
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_VISIBILITY_CHANGED and watch == null:
+		_on_watch_shown()
+
+
+func _on_watch_shown() -> void:
+	if _dirty and _shown() and _rebuild_cb.is_valid():
+		_dirty = false
+		request_rebuild(_rebuild_cb)
+
+
 func _do_rebuild() -> void:
 	_pending = false
+	_dirty = false
+	_last_ms = Time.get_ticks_msec()
 	if _rebuild_cb.is_valid():
 		_rebuild_cb.call()
 

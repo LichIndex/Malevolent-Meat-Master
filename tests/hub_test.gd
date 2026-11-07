@@ -69,6 +69,17 @@ func _run() -> void:
 	for d in WorldDB.DEST_ORDER:
 		hub.map_tab._select(d)
 		await _frames(1)
+	# v0.8.4: the AUTOMATION tab, every section, both lists, every kind of goal in ADD GOAL
+	hub.show_tab(hub.TAB_AUTOMATION)
+	GameState.hire_eightball()
+	for k in hub.auto_tab.ADD_KINDS:
+		hub.auto_tab._form["kind"] = k
+		for w in ["eb", "crew"]:
+			hub.auto_tab.show_list(w)
+			await _frames(1)
+	for s in hub.auto_tab.SECTIONS:
+		hub.auto_tab.show_section(String(s[0]))
+		await _frames(1)
 	# v0.7.0: the crew tab, with two cats hired so it has buttons to press
 	hub.show_tab(hub.TAB_CREW)
 	await _frames(1)
