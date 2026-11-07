@@ -11,11 +11,15 @@ extends Node2D
 ##   * The gun: the grip (the gun's body) under the pump at the back, the shroud's cover over the
 ##     barrel, the nozzle's barrel forward to its mouth, and the igniter's pipe under the barrel up
 ##     to a pilot below the mouth.
-##   * The style follows the tank count: 1 tank A COMPACT, 2 B HEAVY, 3-4 C STREAMLINED.
+##   * v0.8.6: one house style (the three styles by tank count are gone). The pack is seen from the
+##     side: tank 1 in the middle of the back, tank 2 on the far side (up, away from the body, a shade
+##     darker), tank 3 on the near side (down, toward the body), tank 4 a second row behind
+##     tank 1. The open pipe frame is drawn in front of the tanks. The gun is longer and the
+##     igniter's pilot sits past the nozzle's mouth.
 ##   * Parts are drawn in greys; a shader recolours each from its tier (a set piece from its set,
 ##     an exotic pink), and each tank from its fuel.
 ##
-## Layers back to front: chassis, tanks, bands, filter, body, hose, arm, then the gun (igniter,
+## Layers back to front: tanks (far side first), bands, frame, filter, body, hose, arm, then the gun (igniter,
 ## nozzle, grip, shroud, pump) and the hands. The gun and hands move with the arm's recoil frames;
 ## the muzzle (and the flame) does not.
 
@@ -38,7 +42,6 @@ var arm: AnimatedSprite2D
 var gun: Node2D                           # everything bolted to the arm
 var hose: Line2D
 var chassis: Sprite2D
-var style := "A"
 var tank_nodes: Array = []
 var mod_nodes: Array = []
 var part_nodes := {}
@@ -72,14 +75,26 @@ static func kit_mods() -> Array:
 	return out
 
 
-## The style for a tank count: A (1), B (2), C (3 or more).
-static func style_for(n: int) -> String:
-	return "A" if n <= 1 else ("B" if n == 2 else "C")
+## v0.8.6: each mount's depth in the pack (-1 the far side, 0 the middle, +1 the near side) and
+## how much darker the far side is drawn.
+const DEPTH := [0, -1, 1, 0]
+const FAR_SHADE := 0.82
 
 
+## The frame for a tank count (1-4).
 static func chassis_id(n: int) -> String:
-	var st := style_for(n)
-	return "rig_chassis_%s%d" % [st, clampi(n, 1, 4) if st == "C" else (1 if st == "A" else 2)]
+	return "rig_chassis_%d" % clampi(n, 1, 4)
+
+
+## Mount indexes back to front for n tanks: the far side, then the middle (the second row first),
+## then the near side.
+static func draw_order(n: int) -> Array:
+	var out := range(n)
+	out.sort_custom(func(a, b):
+		var da := int(DEPTH[a]) * 10 - (1 if a == 3 else 0)
+		var db := int(DEPTH[b]) * 10 - (1 if b == 3 else 0)
+		return da < db if da != db else a < b)
+	return out
 
 
 ## parts: slot -> {base}; tank_fuels: [fuel id...] in mount order (the first is loaded);
@@ -92,36 +107,37 @@ func build(parts: Dictionary, tank_fuels: Array, tank_mods: Array = []) -> void:
 	part_nodes.clear()
 	shoulder = Art.point("player_body", "shoulder")
 	var n := clampi(tank_fuels.size(), 1, 4)
-	style = style_for(n)
 
-	# ---- the pack: the frame, its tanks (nearest the body first), their bands, the filter
+	# ---- the pack: the tanks back to front, their bands, the frame in front, the filter
 	var cid := chassis_id(n)
 	chassis = Art.make_static(cid)
 	chassis.position = Art.point("player_body", "pack") - Art.point(cid, "bay_0")
 	_paint(chassis, part_color(parts.get("chassis", {})))
-	add_child(chassis)
-	for i in range(tank_fuels.size() - 1, -1, -1):
+	for i in draw_order(mini(n, tank_fuels.size())):
 		var fid: String = tank_fuels[i]
 		if fid == "":
 			continue
-		var t := Art.make_static("rig_tank_" + style)
+		var t := Art.make_static("rig_tank")
 		t.position = chassis.position + bay(cid, i)
 		t.set_meta("index", i)
 		t.set_meta("fuel", fid)
+		t.set_meta("depth", int(DEPTH[i]))
 		_paint(t, FuelDB.color_of(fid).lerp(STEEL, 0.2))
 		add_child(t)
 		tank_nodes.append(t)
 		var mb := String(tank_mods[i]) if i < tank_mods.size() and tank_mods[i] != null else ""
 		if mb != "":
-			var m := Art.make_static("rig_mod_" + style)
+			var m := Art.make_static("rig_mod")
 			m.position = t.position
+			m.set_meta("depth", int(DEPTH[i]))
 			_paint(m, part_color({"base": mb}))
 			add_child(m)
 			mod_nodes.append(m)
+	add_child(chassis)
 	var fpt := chassis.position + Art.point(cid, "filter")
 	_hose_out = fpt
 	if _has(parts, "filter"):
-		var fid := "rig_filter_%s_%s" % [_kind(parts["filter"], "filter"), style]
+		var fid := "rig_filter_%s" % _kind(parts["filter"], "filter")
 		var f := Art.make_static(fid)
 		f.position = fpt
 		_paint(f, part_color(parts["filter"]))
@@ -175,19 +191,19 @@ func _build_gun(parts: Dictionary) -> String:
 	var at := Art.point("player_arm", "gun")
 	var noz_at := Art.point("player_arm", "nozzle")
 	if _has(parts, "igniter"):
-		_part(parts, "igniter", "rig_igniter_%s_%s" % [_kind(parts["igniter"], "igniter"), style], at)
-	var nid := "rig_nozzle_%s_%s" % [_kind(parts.get("nozzle", {}), "nozzle"), style]
+		_part(parts, "igniter", "rig_igniter_%s" % _kind(parts["igniter"], "igniter"), at)
+	var nid := "rig_nozzle_%s" % _kind(parts.get("nozzle", {}), "nozzle")
 	_part(parts, "nozzle", nid, noz_at)
-	var grip := Art.make_static("rig_body_" + style)
+	var grip := Art.make_static("rig_body")
 	grip.position = at
 	_paint(grip, BODY_STEEL)
 	gun.add_child(grip)
 	part_nodes["body"] = grip
-	_hose_in = at + Art.point("rig_body_" + style, "hose_in")
+	_hose_in = at + Art.point("rig_body", "hose_in")
 	if _has(parts, "shroud"):
-		_part(parts, "shroud", "rig_shroud_%s_%s" % [_kind(parts["shroud"], "shroud"), style], at)
+		_part(parts, "shroud", "rig_shroud_%s" % _kind(parts["shroud"], "shroud"), at)
 	if _has(parts, "pump"):
-		var pid := "rig_pump_%s_%s" % [_kind(parts["pump"], "pump"), style]
+		var pid := "rig_pump_%s" % _kind(parts["pump"], "pump")
 		_part(parts, "pump", pid, at)
 		_hose_in = at + Art.point(pid, "hose_in")
 	return nid
@@ -305,12 +321,16 @@ func _on_arm_frame() -> void:
 	gun.position.x = float(_recoil[idx]) if idx < _recoil.size() else 0.0
 
 
-## The loaded tank looks full; the others are dimmed.
+## The loaded tank looks full; the others are dimmed. The far side is a shade darker.
 func set_active_tank(i: int) -> void:
 	active_tank = i
 	for t in tank_nodes:
 		var on: bool = int(t.get_meta("index")) == i
-		t.modulate = Color.WHITE if on else Color(0.72, 0.72, 0.72)
+		var v := (1.0 if on else 0.72) * (FAR_SHADE if int(t.get_meta("depth", 0)) < 0 else 1.0)
+		t.modulate = Color(v, v, v)
+	for m in mod_nodes:
+		var mv := FAR_SHADE if int(m.get_meta("depth", 0)) < 0 else 1.0
+		m.modulate = Color(mv, mv, mv)
 	_update_hose()
 
 

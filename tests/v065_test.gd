@@ -64,7 +64,7 @@ func _art() -> void:
 		var t := Art.texture(id)
 		if t == null or Vector2(t.get_size()) != Art.def(id)["size"]:
 			bad.append(id)
-	check(bad.is_empty() and GunRig.RIG_IDS().size() >= 60, "every rig part is in the manifest at its stated size (%s)" % str(bad))
+	check(bad.is_empty() and GunRig.RIG_IDS().size() >= 24, "every rig part is in the manifest at its stated size (%s)" % str(bad))
 	for p in ["gun", "shroud", "nozzle"]:
 		if not Art.def("player_arm")["points"].has(p):
 			check(false, "the arm names its %s point" % p)
@@ -76,7 +76,7 @@ func _pack() -> void:
 	for n in [1, 2, 3, 4]:
 		var want := GunRig.chassis_id(n)
 		var rig := _rig(n)
-		check(rig.chassis.texture == Art.frame_texture(want) and rig.style == ["A", "B", "C", "C"][n - 1], "%d tank(s): the %s frame, style %s, whatever the chassis lane" % [n, want, rig.style])
+		check(rig.chassis.texture == Art.frame_texture(want), "%d tank(s): the %s frame, whatever the chassis lane" % [n, want])
 		var seated := true
 		for t in rig.tank_nodes:
 			var i := int(t.get_meta("index"))
@@ -108,8 +108,8 @@ func _pack() -> void:
 func _gun() -> void:
 	for noz in NOZZLES:
 		var rig := _rig(2, noz)
-		var nid := "rig_nozzle_%s_%s" % [rig._kind({"base": noz}, "nozzle"), rig.style]
-		check(rig.muzzle_local == Art.point("player_arm", "nozzle") + Art.point(nid, "tip") and Art.point("player_arm", "nozzle") == Vector2(119, 0),
+		var nid := "rig_nozzle_%s" % rig._kind({"base": noz}, "nozzle")
+		check(rig.muzzle_local == Art.point("player_arm", "nozzle") + Art.point(nid, "tip") and Art.point("player_arm", "nozzle") == Vector2(131, 0),
 			"the muzzle is the nozzle's mouth, past the arm's nozzle point (%s: %s)" % [noz, str(rig.muzzle_local)])
 		rig.queue_free()
 	var rig := _rig(2)
@@ -122,9 +122,14 @@ func _gun() -> void:
 		"back to front: igniter, nozzle, grip, shroud, pump")
 	var at := Art.point("player_arm", "gun")
 	var noz_at := Art.point("player_arm", "nozzle")
-	var ign_id := "rig_igniter_%s_%s" % [rig._kind(_kit(2)[0]["igniter"], "igniter"), rig.style]
+	var ign_id := "rig_igniter_%s" % rig._kind(_kit(2)[0]["igniter"], "igniter")
 	var pilot := at + Art.point(ign_id, "pilot")
-	check(pilot.y > noz_at.y + 2.0 and absf(pilot.x - noz_at.x) < 12.0, "the igniter's pilot sits under the mouth (%s)" % str(pilot))
+	# v0.8.6: the pilot sits past the mouth of every nozzle, a little under the stream
+	var past := true
+	for k in GunRig.KINDS["nozzle"]:
+		if pilot.x <= noz_at.x + Art.point("rig_nozzle_" + k, "tip").x:
+			past = false
+	check(past and pilot.y > noz_at.y and pilot.y < noz_at.y + 8.0, "the igniter's pilot sits past the mouth, under the stream (%s)" % str(pilot))
 	check(rig.part_nodes["pump"].position == at and grip.position == at, "the pump sits on the grip, at the cuff")
 	check(order[-1] is Sprite2D and (order[-1] as Sprite2D).texture == Art.frame_texture("player_hands"), "the hands are drawn last, over the gun")
 	check(rig.part_nodes["nozzle"].material is ShaderMaterial and rig.tank_nodes[0].material is ShaderMaterial, "parts and tanks are recoloured by the shader")
@@ -149,7 +154,9 @@ func _hose() -> void:
 	rig.set_active_tank(1)
 	var dim_ok := true
 	for t in rig.tank_nodes:
-		if (int(t.get_meta("index")) == 1) != (t.modulate == Color.WHITE):
+		# v0.8.6: the far side is a shade darker, lit or not
+		var v := (1.0 if int(t.get_meta("index")) == 1 else 0.72) * (GunRig.FAR_SHADE if int(t.get_meta("depth", 0)) < 0 else 1.0)
+		if not t.modulate.is_equal_approx(Color(v, v, v)):
 			dim_ok = false
 	check(dim_ok, "a tank swap lights the loaded tank and dims the rest")
 	var face_ok := true

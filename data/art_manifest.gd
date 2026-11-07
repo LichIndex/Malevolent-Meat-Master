@@ -56,7 +56,8 @@ const SPRITES := {
 		},
 		# v0.6.5: gun = where the receiver bolts on (just past the cuff), shroud = centre of the
 		# barrel jacket, nozzle = the nozzle's mount (the muzzle = this + the nozzle's tip)
-		"points": {"gun": Vector2(78, 34), "shroud": Vector2(125, 34), "nozzle": Vector2(140, 33)},
+		# v0.8.6: the gun is 12 px longer (the nozzle's mount was 140, 33)
+		"points": {"gun": Vector2(78, 34), "shroud": Vector2(131, 34), "nozzle": Vector2(152, 33)},
 		# columns of each frame kept: the sheet still draws the old bare wand, the rig cuts it off at
 		# the cuff. recoil = how far each frame's cuff sits from frame 0's (the gun follows it).
 		"cut": [80, 76, 78], "recoil": [0, -4, -2],
