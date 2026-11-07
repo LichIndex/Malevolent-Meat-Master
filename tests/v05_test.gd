@@ -39,7 +39,7 @@ func _ready() -> void:
 	var ion := FireSim.recipe("fuel_ion")
 	var nap := FireSim.recipe("fuel_napalm")
 	check(float(lard["soot"]) > float(hooch["soot"]) * 4.0, "lard is far smokier than hooch")
-	check(float(hooch["opacity"]) < 0.8, "hooch burns see-through")
+	check(float(hooch["opacity"]) < 0.9, "hooch burns see-through (v0.9.4: a little less, for its afterburner jet)")
 	check(float(ion["crackle"]) > 0.0 and float(lard["crackle"]) == 0.0, "only ion crackles")
 	check(float(nap["mass"]) > 1.0 and float(nap["mass_decay"]) < 0.5, "napalm throws long-burning gel")
 	check(float(FireSim.recipe("fuel_fryer")["pops"]) > 0.0, "fryer oil pops")

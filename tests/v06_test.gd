@@ -133,7 +133,7 @@ func _content() -> void:
 	check(int(s["grease"]["bonus"][4]["mechanics"]["explode_stacks"]) == 2 and String(s["grease"]["bonus"][4]["text"]).contains("2 stacks"), "Grease Bomb 2 stacks")
 	check(int(s["tesla"]["bonus"][4]["mechanics"]["chain"]) == 2 and String(s["tesla"]["bonus"][4]["text"]).contains("2 nearby"), "Arc Gel chains to 2")
 	check(int(s["meltdown"]["bonus"][4]["mechanics"]["critical_mass"]) == 120 and String(s["meltdown"]["bonus"][4]["text"]).contains("120+"), "Critical Mass at 120 stacks")
-	check(absf(float(s["deep_fryer"]["bonus"][4]["mechanics"]["battered_cap"]) - 0.6) < 1e-6 and String(s["deep_fryer"]["bonus"][4]["text"]).contains("+60%"), "Battered caps at +60%")
+	check(absf(float(s["deep_fryer"]["bonus"][4]["mechanics"]["battered_cap"]) - 1.0) < 1e-6 and String(s["deep_fryer"]["bonus"][4]["text"]).contains("+100%"), "Battered caps at +100% (v0.9.4; was +60%)")
 	check(absf(float(s["thrift_shop"]["bonus"][4]["stats"]["potency_pct"]) - 1.0) < 1e-6 and String(s["thrift_shop"]["bonus"][4]["text"]).contains("100%"), "Thrift Shop 4pc +100% on every fuel (v0.7.8; was Lard +140%)")
 	check(absf(float(s["cocktail_hour"]["bonus"][4]["stats"]["potency_pct"]) - 1.2) < 1e-6 and String(s["cocktail_hour"]["bonus"][4]["text"]).contains("120%"), "Molotov Mix: +120%")
 	check(String(s["boiler_room"]["bonus"][4]["text"]).contains("once per %d s" % int(Balance.COOKER_CD)) and String(s["boiler_room"]["bonus"][4]["text"]).contains("%d s with" % int(Balance.COOKER_TIME)) and String(s["boiler_room"]["bonus"][4]["text"]).contains("+%d%% flow" % int(round(Balance.COOKER_FLOW * 100.0))), "Pressure Cooker text matches its numbers")

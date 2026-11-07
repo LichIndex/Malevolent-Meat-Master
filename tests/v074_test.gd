@@ -86,7 +86,7 @@ func _md(id: String) -> String:
 func _pages() -> void:
 	var ps := Wiki.pages()
 	var ids := ps.map(func(p): return String(p["id"]))
-	var core := ids.filter(func(x): return x not in ["exotics", "showroom", "automation"])          # (v0.7.8 adds Exotic parts after Sets, v0.7.9 the Showroom, v0.8.4 Automation)
+	var core := ids.filter(func(x): return x not in ["exotics", "showroom", "automation", "reactions"])          # (v0.7.8 adds Exotic parts after Sets, v0.7.9 the Showroom, v0.8.4 Automation, v0.9.4 Fuel reactions)
 	check(core == ["start", "runs", "gun", "parts", "sets", "fuels", "mutants", "places", "meat", "smokehouse", "cats", "endgame", "help"], "the thirteen pages, in reading order")
 	check(ps.all(func(p): return String(p["md"]).length() > 600 and String(p["title"]) != ""), "every page has a title and real content")
 	var titles := {}
@@ -246,7 +246,8 @@ func _hub() -> void:
 	await _frames(1)
 	check(gp.current == "fuels" and (gp._buttons["fuels"] as Button).button_pressed and not (gp._buttons["parts"] as Button).button_pressed, "the page buttons switch pages")
 	await _press(KEY_PAGEDOWN)
-	check(gp.current == "mutants", "Page Down goes to the next page")
+	var order: Array = Wiki.pages().map(func(p): return String(p["id"]))
+	check(gp.current == order[order.find("fuels") + 1], "Page Down goes to the next page")
 	await _press(KEY_ESCAPE)
 	check(not gp.visible and not gm.visible, "Esc closes it (and the menu it came through)")
 	hub.show_tab(hub.TAB_MAP)
