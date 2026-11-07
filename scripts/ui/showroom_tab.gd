@@ -1,0 +1,374 @@
+class_name ShowroomTab
+extends Control
+## v0.7.9: the SHOWROOM tab. Advertisements for flamethrowers that are really the lab's fifteen
+## endgame builds (BuildAds). Left: a style filter and the ads, each with how much of it you own.
+## Right: the ad. A pitch, how it works in plain words, the parts in the box checked against your
+## stash, the lab's number and the exotic upgrade, plus links to the set blueprints, the fuel's
+## exotics and the guide page.
+
+var hub: Node                        # set by the hub (for its links to Craft and the guide)
+var arch := ""                       # the style filter ("" = all)
+var current := "grease_bomber"
+var _left: PanelKit
+var _scroll: ScrollContainer
+var _body: VBoxContainer
+var _kit: PanelKit                   # deferred rebuilds only
+
+
+func _ready() -> void:
+	var lsc := ScrollContainer.new()
+	lsc.position = Vector2(0, 0)
+	lsc.size = Vector2(250, 600)
+	lsc.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	add_child(lsc)
+	_left = PanelKit.new()
+	_left.name = "Ads"
+	lsc.add_child(_left)
+	_scroll = ScrollContainer.new()
+	_scroll.position = Vector2(258, 0)
+	_scroll.size = Vector2(740, 600)
+	_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	add_child(_scroll)
+	_body = VBoxContainer.new()
+	_body.name = "Body"
+	_body.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_body.add_theme_constant_override("separation", 8)
+	_scroll.add_child(_body)
+	_kit = PanelKit.new()
+	_kit.visible = false
+	add_child(_kit)
+	GameState.changed.connect(func(): _kit.request_rebuild(_rebuild))
+	_rebuild()
+
+
+func refresh_panel() -> void:
+	_kit.request_rebuild(_rebuild)
+
+
+## Show one ad (and clear a filter that would hide it).
+func show_ad(id: String) -> void:
+	var ad := BuildAds.get_ad(id)
+	if ad.is_empty():
+		return
+	current = id
+	if arch != "" and ad["arch"] != arch:
+		arch = ""
+	_scroll.scroll_vertical = 0
+	_rebuild()
+
+
+func set_arch(a: String) -> void:
+	arch = a
+	var shown := BuildAds.of_arch(a)
+	if not shown.is_empty() and not shown.any(func(x): return x["id"] == current):
+		current = shown[0]["id"]
+		_scroll.scroll_vertical = 0
+	_rebuild()
+
+
+func _rebuild() -> void:
+	var keep := _scroll.scroll_vertical
+	_build_left()
+	for c in _body.get_children():
+		_body.remove_child(c)
+		c.queue_free()
+	_ad(BuildAds.get_ad(current))
+	_restore.call_deferred(keep)
+
+
+func _restore(v: int) -> void:
+	_scroll.scroll_vertical = v
+
+
+func _build_left() -> void:
+	_left.clear()
+	_left.header("Showroom", UITheme.ACCENT, "icon_flame", "%d flamethrowers, all lab-tested" % BuildAds.ADS.size())
+	_left.note("STYLE", UITheme.ACCENT)
+	var choices := [""] + BuildAds.ARCH_ORDER
+	var row: HBoxContainer = null
+	for i in choices.size():
+		if i % 3 == 0:
+			row = HBoxContainer.new()
+			row.add_theme_constant_override("separation", 3)
+			_left.add_child(row)
+		var a: String = choices[i]
+		var b := UITheme.button("ALL" if a == "" else a.to_upper())
+		b.name = "arch_" + (a if a != "" else "all")
+		b.toggle_mode = true
+		b.set_pressed_no_signal(a == arch)
+		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		b.custom_minimum_size = Vector2(0, 32)
+		b.add_theme_font_size_override("font_size", 13)
+		b.clip_text = true
+		if a != "":
+			b.add_theme_color_override("font_color", BuildAds.arch_color(a))
+			b.tooltip_text = "%s: %s" % [a, BuildAds.ARCH_BLURB[a]]
+		b.pressed.connect(_pick_arch.bind(a))
+		row.add_child(b)
+	_left.sep()
+	for ad in BuildAds.of_arch(arch):
+		var r := HBoxContainer.new()
+		r.add_theme_constant_override("separation", 4)
+		_left.add_child(r)
+		var b := _left.list_button(String(ad["product"]).to_upper(), "", BuildAds.arch_color(ad["arch"]), _pick_ad.bind(ad["id"]), ad["id"] == current, r)
+		b.name = "ad_" + ad["id"]
+		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		b.add_theme_font_size_override("font_size", 14)
+		b.tooltip_text = "%s (%s): %s" % [ad["product"], ad["arch"], ad["tagline"]]
+		var ck := BuildAds.check(ad)
+		var own := UITheme.label("%d/%d" % [ck["have"], ck["total"]], 14, UITheme.GOOD if ck["have"] == ck["total"] else UITheme.TEXT_DIM)
+		own.name = "own_" + ad["id"]
+		own.tooltip_text = "You own %d of the %d things in this box (lanes, keystone, tank mod, 4 set pieces, fuels)." % [ck["have"], ck["total"]]
+		own.mouse_filter = Control.MOUSE_FILTER_PASS
+		own.custom_minimum_size = Vector2(44, 0)
+		own.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+		r.add_child(own)
+
+
+func _pick_arch(a: String) -> void:
+	Sfx.play("ui_click", -10.0)
+	set_arch(a)
+
+
+func _pick_ad(id: String) -> void:
+	Sfx.play("ui_click", -10.0)
+	show_ad(id)
+
+
+# ----------------------------------------------------------------------- the ad
+func _ad(ad: Dictionary) -> void:
+	if ad.is_empty():
+		return
+	var col := BuildAds.arch_color(ad["arch"])
+	var frame := PanelContainer.new()
+	frame.name = "Ad"
+	frame.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	var sb := StyleBoxFlat.new()
+	sb.bg_color = Color(0.11, 0.07, 0.05, 0.9)
+	sb.border_color = col
+	sb.set_border_width_all(3)
+	sb.content_margin_left = 16
+	sb.content_margin_right = 16
+	sb.content_margin_top = 12
+	sb.content_margin_bottom = 12
+	frame.add_theme_stylebox_override("panel", sb)
+	_body.add_child(frame)
+	var k := PanelKit.new()
+	k.add_theme_constant_override("separation", 8)
+	frame.add_child(k)
+
+	# the banner: style ribbon, product, tagline, and a starburst with the lab's number
+	var top := HBoxContainer.new()
+	top.add_theme_constant_override("separation", 10)
+	k.add_child(top)
+	var tv := VBoxContainer.new()
+	tv.add_theme_constant_override("separation", 2)
+	tv.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	top.add_child(tv)
+	tv.add_child(_wrap("%s  ·  %s" % [String(ad["arch"]).to_upper(), String(BuildAds.ARCH_BLURB[ad["arch"]]).to_upper()], 15, col))
+	var title := _wrap(String(ad["product"]).to_upper(), UITheme.SIZE_BIG, UITheme.ACCENT)
+	title.name = "Product"
+	title.add_theme_constant_override("outline_size", 8)
+	title.add_theme_color_override("font_outline_color", UITheme.OUTLINE)
+	tv.add_child(title)
+	var tag := _wrap("\"%s\"" % String(ad["tagline"]).to_upper(), UITheme.SIZE_SMALL, UITheme.TEXT_DIM)
+	tag.name = "Tagline"
+	tv.add_child(tag)
+	var star := Starburst.new()
+	star.name = "Starburst"
+	star.custom_minimum_size = Vector2(136, 136)
+	star.color = col
+	star.text = "HOLDS\nTHREAT\n%d*" % int(floor(float(ad["lab"])))
+	top.add_child(star)
+
+	var pitch := _wrap(String(ad["pitch"]).to_upper(), UITheme.SIZE_SMALL, UITheme.TEXT)
+	pitch.name = "Pitch"
+	k.add_child(pitch)
+
+	_head(k, "HOW IT WORKS", col)
+	var how := PackedStringArray()
+	for line in ad["how"]:
+		how.append("[color=#%s]·[/color] %s" % [col.to_html(false), String(line).to_upper()])
+	var ht := k.text("\n".join(how))
+	ht.name = "How"
+	ht.add_theme_font_size_override("normal_font_size", 17)
+	ht.add_theme_constant_override("line_separation", 2)
+
+	_box(k, ad, col)
+
+	# clinically proven, and the upgrade
+	_head(k, "CLINICALLY PROVEN*", col)
+	var lab := _wrap("HELD TO THREAT %.1f AT THE %s IN THE LAB, FROM A START AT THREAT %d." % [float(ad["lab"]), BuildAds.dest_name(ad["dest"]).to_upper(), BuildAds.LAB_START],
+		UITheme.SIZE_SMALL, UITheme.TEXT)
+	lab.name = "Lab"
+	k.add_child(lab)
+	var up := BuildAds.upgrade(ad)
+	if not up.is_empty():
+		_head(k, "NOW AVAILABLE: THE EXOTIC UPGRADE", Color(ItemDB.EXOTIC_COLOR))
+		var gain := float(up["gain"])
+		var ut := k.text("[color=#%s]%s[/color] (THE EXOTIC %s IGNITER III%s). %s.\n[color=#%s]LAB: %s%.1f THREAT. %s[/color]" % [
+			ItemDB.EXOTIC_COLOR, String(up["name"]).to_upper(), BuildAds.fuel_name(up["fuel"]).to_upper(),
+			("; THE FUEL BECOMES " + String(up["transform"]).to_upper()) if up["transform"] != "" else "", String(up["text"]).to_upper(),
+			UITheme.TEXT_DIM.to_html(false), "+" if gain >= 0.0 else "", gain, String(up["quip"]).to_upper()])
+		ut.name = "Upgrade"
+		ut.add_theme_font_size_override("normal_font_size", 17)
+
+	# links
+	var links := HBoxContainer.new()
+	links.add_theme_constant_override("separation", 8)
+	k.add_child(links)
+	var sbp := UITheme.button("SET BLUEPRINTS")
+	sbp.name = "GoSets"
+	sbp.tooltip_text = "Craft > Set Blueprints: buy %s blueprints with Blueprint Shards." % BuildAds.set_label(ad)
+	sbp.custom_minimum_size = Vector2(0, 38)
+	sbp.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	sbp.add_theme_font_size_override("font_size", 15)
+	sbp.pressed.connect(_go_sets)
+	links.add_child(sbp)
+	var f0: String = ad["fuels"][0]
+	var exo := UITheme.button("%s EXOTICS" % BuildAds.fuel_name(f0).to_upper())
+	exo.name = "GoExotics"
+	exo.tooltip_text = "Craft > Exotics for %s." % BuildAds.fuel_name(f0)
+	exo.custom_minimum_size = Vector2(0, 38)
+	exo.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	exo.add_theme_font_size_override("font_size", 15)
+	exo.clip_text = true
+	exo.pressed.connect(_go_exotics.bind(f0))
+	links.add_child(exo)
+	var gd := UITheme.button("ALL ADS IN THE GUIDE")
+	gd.name = "GoGuide"
+	gd.custom_minimum_size = Vector2(0, 38)
+	gd.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	gd.add_theme_font_size_override("font_size", 15)
+	gd.pressed.connect(_go_guide)
+	links.add_child(gd)
+
+	var fine := _wrap((BuildAds.FINE_PRINT % BuildAds.LAB_START).to_upper(), 13, UITheme.TEXT_DIM)
+	fine.name = "FinePrint"
+	k.add_child(fine)
+	UITheme.wire_buttons(frame)
+
+
+## What's in the box: every slot's lane or keystone, the tank mods, the set, the fuels, the affixes
+## and the home map, each marked HAVE (with your best tier) or NEED.
+func _box(k: PanelKit, ad: Dictionary, col: Color) -> void:
+	var ck := BuildAds.check(ad)
+	_head(k, "WHAT'S IN THE BOX  ·  YOU HAVE %d OF %d" % [ck["have"], ck["total"]], col)
+	var g := GridContainer.new()
+	g.name = "Box"
+	g.columns = 3
+	g.add_theme_constant_override("h_separation", 12)
+	g.add_theme_constant_override("v_separation", 3)
+	k.add_child(g)
+	for l in ck["lines"]:
+		var slot: String = l["slot"]
+		var sl := HBoxContainer.new()
+		sl.add_theme_constant_override("separation", 6)
+		sl.add_child(UITheme.icon_rect(ItemDB.SLOT_ICONS[slot], 22))
+		sl.add_child(UITheme.label(String(ItemDB.SLOT_NAMES[slot]).to_upper(), 15, UITheme.TEXT_DIM))
+		sl.custom_minimum_size = Vector2(200, 0)
+		g.add_child(sl)
+		var what: String = String(l["name"]).to_upper() + (" (KEYSTONE)" if l["kind"] == "keystone" else " LANE")
+		if slot == "tankmod":
+			what = (("%s KEYSTONE ON THE FIRST TANK, %s ON THE REST" % [String(l["name"]).to_upper(), BuildAds.lane_name(ad["mod"]).to_upper()])
+				if l["kind"] == "keystone" else "%s ON EVERY TANK" % String(l["name"]).to_upper())
+		var wl := UITheme.label(what, 15, UITheme.ACCENT if l["kind"] == "keystone" else UITheme.TEXT)
+		wl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		wl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		wl.custom_minimum_size = Vector2(300, 0)
+		g.add_child(wl)
+		g.add_child(_mark(l["have"], int(l["tier"])))
+	# the set
+	g.add_child(UITheme.label("SET", 15, UITheme.TEXT_DIM))
+	var sw := UITheme.label("%d %s PIECES, IN ANY SLOTS" % [BuildAds.SET_NEEDS, BuildAds.set_label(ad).to_upper()], 15, Color(ItemDB.SET_PIECE_COLOR))
+	sw.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	sw.custom_minimum_size = Vector2(300, 0)
+	sw.tooltip_text = "4 pieces turn on all three bonuses. Each piece rolls a lane of its slot: keep the ones on this build's lanes."
+	sw.mouse_filter = Control.MOUSE_FILTER_PASS
+	g.add_child(sw)
+	var s: Dictionary = ck["set"]
+	var sm := UITheme.label("%d/%d" % [s["have"], s["need"]], 15, UITheme.GOOD if s["have"] >= s["need"] else UITheme.BAD)
+	sm.name = "SetMark"
+	g.add_child(sm)
+	# the fuels
+	for f in ck["fuels"]:
+		g.add_child(UITheme.label("FUEL" if f == ck["fuels"][0] else "", 15, UITheme.TEXT_DIM))
+		g.add_child(UITheme.label(String(f["name"]).to_upper() + (" (SIGNATURE)" if f == ck["fuels"][0] and ck["fuels"].size() > 1 else ""), 15,
+			Color(FuelDB.FUELS[f["id"]]["color"])))
+		var fm := UITheme.label("STILL" if f["have"] else "NEED", 15, UITheme.GOOD if f["have"] else UITheme.BAD)
+		fm.tooltip_text = "A still for it in Production" if f["have"] else "No still for it yet (Production)"
+		fm.mouse_filter = Control.MOUSE_FILTER_PASS
+		g.add_child(fm)
+	var extra := k.text("[color=#%s]AFFIXES TO HUNT (ON EVERY PART):[/color] %s\n[color=#%s]HOME TURF:[/color] %s" % [
+		UITheme.TEXT_DIM.to_html(false), ", ".join(PackedStringArray(BuildAds.affix_names(ad))).to_upper(),
+		UITheme.TEXT_DIM.to_html(false), BuildAds.dest_name(ad["dest"]).to_upper()])
+	extra.name = "Extras"
+	extra.add_theme_font_size_override("normal_font_size", 16)
+
+
+func _mark(have: bool, tier: int) -> Label:
+	var t := ("HAVE" if tier <= 0 else "HAVE T%d" % tier) if have else "NEED"
+	var l := UITheme.label(t, 15, UITheme.GOOD if have else UITheme.BAD)
+	l.custom_minimum_size = Vector2(90, 0)
+	return l
+
+
+func _head(k: PanelKit, t: String, col: Color) -> void:
+	var l := UITheme.label(t, 17, col)
+	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	k.add_child(l)
+
+
+func _wrap(t: String, size: int, col: Color) -> Label:
+	var l := UITheme.label(t, size, col)
+	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	return l
+
+
+# ----------------------------------------------------------------------- links
+func _go_sets() -> void:
+	if hub:
+		hub.craft_page("SETS")
+
+
+func _go_exotics(fuel: String) -> void:
+	if hub:
+		hub.craft_page("EXOTICS", fuel)
+
+
+func _go_guide() -> void:
+	if hub:
+		hub.game_menu.open_guide_only("showroom")
+
+
+## A starburst sticker, the kind every good ad has.
+class Starburst extends Control:
+	var color := Color("ffc93a")
+	var text := ""
+	var points := 14
+
+	func _ready() -> void:
+		mouse_filter = Control.MOUSE_FILTER_IGNORE
+		var l := UITheme.label(text, 17, Color("1a1012"))
+		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		l.set_anchors_preset(Control.PRESET_FULL_RECT)
+		l.add_theme_constant_override("outline_size", 0)
+		l.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0))
+		l.name = "Text"
+		add_child(l)
+
+	## The star is drawn turned a little; the text stays level (the pixel font blurs when turned).
+	func _draw() -> void:
+		var c := size / 2.0
+		var r1 := minf(size.x, size.y) / 2.0 - 2.0
+		var r0 := r1 * 0.8
+		var pts := PackedVector2Array()
+		for i in points * 2:
+			var a := TAU * float(i) / float(points * 2) - PI / 2.0 + 0.12
+			pts.append(c + Vector2(cos(a), sin(a)) * (r1 if i % 2 == 0 else r0))
+		draw_colored_polygon(pts, color)
+		var loop := pts.duplicate()
+		loop.append(pts[0])
+		draw_polyline(loop, Color("1a1012"), 2.0)

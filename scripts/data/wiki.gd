@@ -31,6 +31,7 @@ static func pages() -> Array:
 		{"id": "smokehouse", "title": "The Smokehouse", "md": _smokehouse()},
 		{"id": "cats", "title": "Cats and the crew", "md": _cats()},
 		{"id": "endgame", "title": "Endgame", "md": _endgame()},
+		{"id": "showroom", "title": "The Showroom (tested builds)", "md": _showroom()},
 		{"id": "help", "title": "Saves, settings and logs", "md": _help()},
 	]
 
@@ -912,6 +913,52 @@ static func _endgame() -> String:
 	L.append("### Where to push")
 	L.append("- Compare destinations by their growth: the Rust Flats piles on armor, the Glow Crater shields, the Sewer Delta health. Bring fuels and parts that answer the pool that grows fastest there.")
 	L.append("- The Shoggoth's AUTO truck setting and the crew planner both use the same estimate of what your kit holds at a destination: a good guide to how deep to go.")
+	return "\n".join(L)
+
+
+## v0.7.9: the SHOWROOM tab's ads (BuildAds): the lab's fifteen endgame builds, one per set.
+static func _showroom() -> String:
+	var L := PackedStringArray()
+	L.append("The Smokehouse's **SHOWROOM** tab sells flamethrowers. The ads are jokes; the builds are real: the balance lab's fifteen endgame builds, one for each set. In the game each ad also checks its parts list against your stash and links to the set blueprints and the fuel's exotics.")
+	L.append("")
+	L.append("**Reading an ad.** A build is a lane for every slot, a keystone (most builds have one), a tank mod, %d pieces of its set in any slots (each piece rolls a lane of its slot, so keep the ones on the build's lanes), its fuels (the first is the signature) and three affixes worth hunting on every part. **Lab** is the threat a robot pig held at the build's home map, starting at threat %d, with every part T4 Malevolent and affixes at 90%% of their range (3 seeds). The exotic upgrade is the signature fuel's rank III igniter in place of the igniter piece." % [BuildAds.SET_NEEDS, BuildAds.LAB_START])
+	L.append("")
+	var rows := []
+	for ad in BuildAds.ADS:
+		var fuels := []
+		for f in ad["fuels"]:
+			fuels.append(_fuel(f))
+		rows.append([ad["product"], ad["arch"], BuildAds.set_label(ad), ", ".join(PackedStringArray(fuels)), _dest(ad["dest"]), "%.1f" % float(ad["lab"])])
+	L.append(_table(["Build", "Style", "Set", "Fuels", "Home", "Lab"], rows))
+	for ad in BuildAds.ADS:
+		L.append("")
+		L.append("### %s" % ad["product"])
+		L.append("**%s** (%s, %s). \"%s\" %s" % [ad["arch"], BuildAds.ARCH_BLURB[ad["arch"]], BuildAds.set_label(ad), ad["tagline"], ad["pitch"]])
+		L.append("")
+		for h in ad["how"]:
+			L.append("- " + String(h))
+		L.append("")
+		var prow := []
+		for slot in ItemDB.SLOTS + ["tankmod"]:
+			var sp := BuildAds.slot_part(ad, slot)
+			var what: String = String(sp["name"]) + (" (keystone)" if sp["kind"] == "keystone" else "")
+			if slot == "tankmod":
+				what = ("%s (keystone) on the first tank, %s on the rest" % [sp["name"], BuildAds.lane_name(ad["mod"])]) if sp["kind"] == "keystone" else "%s on every tank" % sp["name"]
+			prow.append([_slot(slot), what])
+		L.append(_table(["Slot", "Part"], prow))
+		var fuels := []
+		for f in ad["fuels"]:
+			fuels.append(_fuel(f))
+		L.append("")
+		L.append("**Set:** %d %s pieces. **Fuels:** %s. **Affixes:** %s. **Home:** %s. **Lab:** threat %.1f." % [BuildAds.SET_NEEDS, BuildAds.set_label(ad),
+			", ".join(PackedStringArray(fuels)), ", ".join(PackedStringArray(BuildAds.affix_names(ad))), _dest(ad["dest"]), float(ad["lab"])])
+		var up := BuildAds.upgrade(ad)
+		if not up.is_empty():
+			L.append("")
+			L.append("**Exotic upgrade:** %s (the %s igniter III%s). %s. Lab: %+.1f threat." % [up["name"], _fuel(up["fuel"]),
+				("; the fuel becomes " + String(up["transform"])) if up["transform"] != "" else "", up["text"], float(up["gain"])])
+	L.append("")
+	L.append(BuildAds.FINE_PRINT % BuildAds.LAB_START)
 	return "\n".join(L)
 
 

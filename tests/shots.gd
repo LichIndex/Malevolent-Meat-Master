@@ -156,6 +156,18 @@ func _run() -> void:
 	ct.exo_fuel = "fuel_lard"
 	ct.show_page("EXOTICS")
 	await _shot("09c_exotics")
+	# v0.7.9: the SHOWROOM (the first ad, then a filtered list with the Frost Miser)
+	hub.show_tab(hub.TAB_SHOWROOM)
+	var shw: ShowroomTab = hub.showroom_tab
+	shw.set_arch("")
+	shw.show_ad("grease_bomber")
+	await _shot("09d_showroom")
+	shw._scroll.scroll_vertical = 600
+	await _shot("09e_showroom_box")
+	shw.set_arch("Miser")
+	shw.show_ad("frost_miser")
+	await _shot("09f_showroom_miser")
+	shw.set_arch("")
 	hub.show_tab(hub.TAB_REFINE)
 	var rt: RefineTab = hub.refine_tab
 	for it in GameState.stash:

@@ -1,6 +1,6 @@
 extends Control
-## The Smokehouse: a header with every currency and the FIGHT button, six
-## tabs (Loadout, v0.7.7: Craft and Refine, Production, Map, v0.7.0: Crew), the cat counter docked on the right, and
+## The Smokehouse: a header with every currency and the FIGHT button, seven
+## tabs (Loadout, v0.7.7: Craft and Refine, Production, Map, v0.7.0: Crew, v0.7.9: Showroom), the cat counter docked on the right, and
 ## the FLAMETHROWER and MENU buttons (Tab / C and Esc) that open the game menu
 ## scene (scenes/ui/game_menu.tscn).
 
@@ -15,18 +15,22 @@ var map_tab: MapTab
 var crew_tab: CrewTab
 var craft_tab: CraftTab              # v0.7.7
 var refine_tab: RefineTab            # v0.7.7
+var showroom_tab: ShowroomTab        # v0.7.9
 var _loot_btn: Button                # v0.7.2
-## v0.7.7: six tabs; the buttons after them are narrower (GUIDE, LOOT, the flamethrower sheet, MENU)
+## v0.7.7: six tabs; the buttons after them are narrower (GUIDE, LOOT, the flamethrower sheet, MENU).
+## v0.7.9: seven (SHOWROOM), with the tab font a size smaller and the buttons narrower again.
 const TAB_LOADOUT := 0
 const TAB_CRAFT := 1
 const TAB_REFINE := 2
 const TAB_PRODUCTION := 3
 const TAB_MAP := 4
 const TAB_CREW := 5
-const GUIDE_X := 490.0
-const LOOT_X := 558.0
-const STATUS_X := 712.0
-const MENU_X := 866.0
+const TAB_SHOWROOM := 6
+const TAB_FONT := 16
+const GUIDE_X := 560.0
+const LOOT_X := 630.0
+const STATUS_X := 772.0
+const MENU_X := 914.0
 var cat_panel: CatPanel
 var _eb_t := 8.0                     # v0.7.7: the Magic 8-Ball's countdown
 var game_menu: GameMenu
@@ -82,7 +86,7 @@ func _ready() -> void:
 	_tabs = TabContainer.new()
 	_tabs.position = Vector2(8, 56)
 	_tabs.size = Vector2(1024, 656)
-	_tabs.add_theme_font_size_override("font_size", 17)
+	_tabs.add_theme_font_size_override("font_size", TAB_FONT)
 	add_child(_tabs)
 	loadout_tab = LoadoutTab.new()
 	loadout_tab.name = "LOADOUT"
@@ -102,6 +106,10 @@ func _ready() -> void:
 	crew_tab = CrewTab.new()
 	crew_tab.name = "CREW"
 	_tabs.add_child(crew_tab)
+	showroom_tab = ShowroomTab.new()
+	showroom_tab.name = "SHOWROOM"
+	showroom_tab.hub = self
+	_tabs.add_child(showroom_tab)
 
 	cat_panel = CatPanel.new()
 	cat_panel.position = Vector2(1040, 8)
@@ -109,7 +117,7 @@ func _ready() -> void:
 	add_child(cat_panel)
 
 	# FLAMETHROWER and MENU sit at the right end of the tab row
-	var status_btn := UITheme.button("GUN  [TAB]", "icon_nozzle")
+	var status_btn := UITheme.button("GUN [TAB]", "icon_nozzle")
 	status_btn.name = "StatusButton"
 	status_btn.tooltip_text = "The flamethrower sheet: every stat of the assembled flamethrower (Tab or C)"
 	status_btn.position = Vector2(STATUS_X, 57)                  # v0.7.7: 744 (six tabs before it)
@@ -138,7 +146,7 @@ func _ready() -> void:
 	guide_btn.tooltip_text = "The guide: how everything works, every lane, set, fuel and mutant (F1)"
 	guide_btn.pressed.connect(open_guide)
 	add_child(guide_btn)
-	var menu_btn := UITheme.button("MENU  [ESC]")
+	var menu_btn := UITheme.button("MENU [ESC]")
 	menu_btn.name = "MenuButton"
 	menu_btn.tooltip_text = "Settings, balance, main menu, quit (Esc)"
 	menu_btn.position = Vector2(MENU_X, 57)
@@ -197,6 +205,15 @@ func toggle_eightball() -> void:
 	toast(("Magic 8-Ball on: next run at %s (B stops it)" % WorldDB.DESTINATIONS[GameState.eightball_dest()]["name"]) if GameState.eightball_on() else "Magic 8-Ball off",
 		UITheme.ACCENT if GameState.eightball_on() else UITheme.TEXT)
 	_refresh()
+
+
+## v0.7.9: a CRAFT page (from the Showroom's links); EXOTICS can name the fuel.
+func craft_page(p: String, fuel := "") -> void:
+	show_tab(TAB_CRAFT)
+	if fuel != "" and FuelDB.FUELS.has(fuel):
+		craft_tab.exo_fuel = fuel
+		craft_tab.exo_slot = ""
+	craft_tab.show_page(p)
 
 
 ## v0.7.7: the REFINE tab, on a part.
@@ -354,7 +371,7 @@ func open_guide() -> void:
 
 
 func guide_page() -> String:
-	var pages := ["parts", "smokehouse", "smokehouse", "smokehouse", "places", "cats"]
+	var pages := ["parts", "smokehouse", "smokehouse", "smokehouse", "places", "cats", "showroom"]
 	var i := _tabs.current_tab
 	return pages[i] if i >= 0 and i < pages.size() else ""
 

@@ -95,8 +95,8 @@ func _hub() -> Node:
 func _identity() -> void:
 	var dir := String(ProjectSettings.get_setting("application/config/custom_user_dir_name"))
 	# (v0.7.8 runs these checks too)
-	check(dir in ["MalevolentMeatMaster_v077", "MalevolentMeatMaster_v078"] and GameState.SAVE_PATH == "user://meatmaster_%s_save.json" % dir.trim_prefix("MalevolentMeatMaster_"), "this build keeps its own save folder and file")
-	check(str(GameState.OLD_SAVES[0][0]) in ["v0.7.6", "v0.7.7"] and str(GameState.OLD_SAVES[0][1]) != dir, "the newest older build's save is the first one offered for import")
+	check(dir in ["MalevolentMeatMaster_v077", "MalevolentMeatMaster_v078", "MalevolentMeatMaster_v079"] and GameState.SAVE_PATH == "user://meatmaster_%s_save.json" % dir.trim_prefix("MalevolentMeatMaster_"), "this build keeps its own save folder and file")
+	check(str(GameState.OLD_SAVES[0][0]) in ["v0.7.6", "v0.7.7", "v0.7.8"] and str(GameState.OLD_SAVES[0][1]) != dir, "the newest older build's save is the first one offered for import")
 	check(Wiki._version() == "v" + dir.trim_prefix("MalevolentMeatMaster_v").insert(1, ".").insert(3, "."), "the guide is for this build")
 
 
@@ -106,13 +106,13 @@ func _tabs() -> void:
 	var titles := []
 	for i in hub._tabs.get_tab_count():
 		titles.append(hub._tabs.get_tab_title(i))
-	check(titles == ["LOADOUT", "CRAFT", "REFINE", "PRODUCTION", "MAP", "CREW"], "six tabs: %s" % ", ".join(PackedStringArray(titles)))
+	check(titles.slice(0, 6) == ["LOADOUT", "CRAFT", "REFINE", "PRODUCTION", "MAP", "CREW"], "six tabs (v0.7.9 adds SHOWROOM after them): %s" % ", ".join(PackedStringArray(titles)))
 	check(hub._tabs.get_tab_control(hub.TAB_CRAFT) == hub.craft_tab and hub._tabs.get_tab_control(hub.TAB_REFINE) == hub.refine_tab
 		and hub._tabs.get_tab_control(hub.TAB_PRODUCTION) == hub.production_tab and hub._tabs.get_tab_control(hub.TAB_CREW) == hub.crew_tab, "the tab constants point at their tabs")
 	hub._tabs.set_tab_title(hub.TAB_CREW, "CREW (3)")
 	await _frames(2)
 	var tb: TabBar = hub._tabs.get_tab_bar()
-	var end: float = tb.get_tab_rect(hub.TAB_CREW).end.x + hub._tabs.position.x
+	var end: float = tb.get_tab_rect(tb.tab_count - 1).end.x + hub._tabs.position.x     # (the last tab, SHOWROOM since v0.7.9)
 	var guide := hub.find_child("GuideButton", false, false) as Button
 	var loot := hub.find_child("LootFilterButton", false, false) as Button
 	var gun := hub.find_child("StatusButton", false, false) as Button
