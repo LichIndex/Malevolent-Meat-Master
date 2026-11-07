@@ -1,0 +1,1800 @@
+{
+ "builds": {
+  "grease_bomber": {
+   "arch": "Brawler",
+   "set": "grease",
+   "dest": "outskirts",
+   "fuels": [
+    "fuel_lard",
+    "fuel_hooch"
+   ],
+   "lanes": {
+    "nozzle": "bloom",
+    "shroud": "vent",
+    "filter": "distiller",
+    "chassis": "rack",
+    "line": "gusher",
+    "pump": "booster",
+    "igniter": "flash"
+   },
+   "key": [
+    "line",
+    "blood_line"
+   ],
+   "mod": "jerrycan",
+   "aff": [
+    "greasy",
+    "potent",
+    "recycling"
+   ],
+   "origin": "ad",
+   "sig": "lard"
+  },
+  "fry_cook": {
+   "arch": "Brawler",
+   "set": "deep_fryer",
+   "dest": "sewer_delta",
+   "fuels": [
+    "fuel_fryer",
+    "fuel_lard"
+   ],
+   "lanes": {
+    "nozzle": "bloom",
+    "filter": "distiller",
+    "igniter": "flash",
+    "shroud": "vent",
+    "line": "gusher",
+    "pump": "booster",
+    "chassis": "rack"
+   },
+   "key": [
+    "pump",
+    "afterburner"
+   ],
+   "mod": "jerrycan",
+   "aff": [
+    "potent",
+    "sticky",
+    "recycling"
+   ],
+   "origin": "ad",
+   "sig": "fryer"
+  },
+  "pit_boss_ring": {
+   "arch": "Brawler",
+   "set": "pit_boss",
+   "dest": "outskirts",
+   "fuels": [
+    "fuel_lard",
+    "fuel_thermite",
+    "fuel_ion"
+   ],
+   "lanes": {
+    "chassis": "rack",
+    "pump": "booster",
+    "shroud": "vent",
+    "line": "gusher",
+    "nozzle": "bloom",
+    "igniter": "flash",
+    "filter": "distiller"
+   },
+   "key": [
+    "nozzle",
+    "backdraft_ring"
+   ],
+   "mod": "jerrycan",
+   "aff": [
+    "potent",
+    "sticky",
+    "recycling"
+   ],
+   "origin": "ad",
+   "sig": "lard"
+  },
+  "arc_lancer": {
+   "arch": "Lancer",
+   "set": "tesla",
+   "dest": "glow_crater",
+   "fuels": [
+    "fuel_ion",
+    "fuel_lard"
+   ],
+   "lanes": {
+    "filter": "distiller",
+    "igniter": "stoker",
+    "pump": "accumulator",
+    "line": "capillary",
+    "nozzle": "lance",
+    "chassis": "rack",
+    "shroud": "heatsink"
+   },
+   "key": [
+    "shroud",
+    "fever_grip"
+   ],
+   "mod": "primer",
+   "aff": [
+    "ionized",
+    "potent",
+    "recycling"
+   ],
+   "origin": "ad",
+   "sig": "ion"
+  },
+  "meltdown_sniper": {
+   "arch": "Lancer",
+   "set": "meltdown",
+   "dest": "glow_crater",
+   "fuels": [
+    "fuel_rad",
+    "fuel_ion"
+   ],
+   "lanes": {
+    "nozzle": "lance",
+    "igniter": "stoker",
+    "filter": "distiller",
+    "pump": "accumulator",
+    "line": "capillary",
+    "chassis": "rack",
+    "shroud": "heatsink"
+   },
+   "key": [
+    "chassis",
+    "gatling_drum"
+   ],
+   "mod": "primer",
+   "aff": [
+    "potent",
+    "sticky",
+    "recycling"
+   ],
+   "origin": "ad",
+   "sig": "rad"
+  },
+  "steeple_marksman": {
+   "arch": "Lancer",
+   "set": "steeple",
+   "dest": "rust_flats",
+   "fuels": [
+    "fuel_thermite",
+    "fuel_lard"
+   ],
+   "lanes": {
+    "nozzle": "lance",
+    "pump": "accumulator",
+    "chassis": "rack",
+    "igniter": "stoker",
+    "line": "capillary",
+    "filter": "distiller",
+    "shroud": "heatsink"
+   },
+   "key": [
+    "shroud",
+    "fever_grip"
+   ],
+   "mod": "primer",
+   "aff": [
+    "molten",
+    "potent",
+    "recycling"
+   ],
+   "origin": "ad",
+   "sig": "thermite"
+  },
+  "foundry_furnace": {
+   "arch": "Furnace",
+   "set": "foundry",
+   "dest": "rust_flats",
+   "fuels": [
+    "fuel_thermite",
+    "fuel_lard"
+   ],
+   "lanes": {
+    "chassis": "rack",
+    "pump": "booster",
+    "shroud": "insulated",
+    "nozzle": "lance",
+    "line": "spool",
+    "igniter": "smoulder",
+    "filter": "distiller"
+   },
+   "key": [
+    "filter",
+    "double_distill"
+   ],
+   "mod": "jerrycan",
+   "aff": [
+    "molten",
+    "potent",
+    "recycling"
+   ],
+   "origin": "ad",
+   "sig": "thermite"
+  },
+  "hellmouth_furnace": {
+   "arch": "Furnace",
+   "set": "hellmouth",
+   "dest": "outskirts",
+   "fuels": [
+    "fuel_hooch",
+    "fuel_thermite"
+   ],
+   "lanes": {
+    "line": "spool",
+    "nozzle": "fan",
+    "igniter": "smoulder",
+    "shroud": "insulated",
+    "chassis": "rack",
+    "pump": "booster",
+    "filter": "distiller"
+   },
+   "key": [
+    "pump",
+    "afterburner"
+   ],
+   "mod": "jerrycan",
+   "aff": [
+    "potent",
+    "sticky",
+    "recycling"
+   ],
+   "origin": "ad",
+   "sig": "hooch"
+  },
+  "boiler_furnace": {
+   "arch": "Furnace",
+   "set": "boiler_room",
+   "dest": "outskirts",
+   "fuels": [
+    "fuel_hooch",
+    "fuel_lard"
+   ],
+   "lanes": {
+    "shroud": "insulated",
+    "pump": "booster",
+    "line": "spool",
+    "filter": "distiller",
+    "nozzle": "lance",
+    "chassis": "rack",
+    "igniter": "smoulder"
+   },
+   "key": [
+    "igniter",
+    "flashpoint"
+   ],
+   "mod": "jerrycan",
+   "aff": [
+    "potent",
+    "pressurized",
+    "recycling"
+   ],
+   "origin": "ad",
+   "sig": "hooch"
+  },
+  "frost_miser": {
+   "arch": "Miser",
+   "set": "glacier",
+   "dest": "sewer_delta",
+   "fuels": [
+    "fuel_napalm",
+    "fuel_lard"
+   ],
+   "lanes": {
+    "line": "capillary",
+    "nozzle": "fan",
+    "igniter": "smoulder",
+    "filter": "mesh",
+    "chassis": "rack",
+    "pump": "siphon",
+    "shroud": "heatsink"
+   },
+   "key": null,
+   "mod": "drip",
+   "aff": [
+    "boggy",
+    "potent",
+    "recycling"
+   ],
+   "origin": "ad",
+   "sig": "napalm"
+  },
+  "thrift_miser": {
+   "arch": "Miser",
+   "set": "thrift_shop",
+   "dest": "outskirts",
+   "fuels": [
+    "fuel_lard"
+   ],
+   "lanes": {
+    "filter": "mesh",
+    "line": "capillary",
+    "chassis": "saddle",
+    "igniter": "smoulder",
+    "nozzle": "fan",
+    "pump": "siphon",
+    "shroud": "heatsink"
+   },
+   "key": [
+    "shroud",
+    "fever_grip"
+   ],
+   "mod": "drip",
+   "aff": [
+    "greasy",
+    "potent",
+    "recycling"
+   ],
+   "origin": "ad",
+   "sig": "lard"
+  },
+  "slow_cooker": {
+   "arch": "Miser",
+   "set": "slow_cooker",
+   "dest": "sewer_delta",
+   "fuels": [
+    "fuel_napalm",
+    "fuel_lard"
+   ],
+   "lanes": {
+    "igniter": "smoulder",
+    "shroud": "heatsink",
+    "pump": "siphon",
+    "line": "capillary",
+    "nozzle": "fan",
+    "chassis": "rack",
+    "filter": "mesh"
+   },
+   "key": [
+    "filter",
+    "double_distill"
+   ],
+   "mod": "drip",
+   "aff": [
+    "potent",
+    "sticky",
+    "recycling"
+   ],
+   "origin": "ad",
+   "sig": "napalm"
+  },
+  "moonshine_juggler": {
+   "arch": "Juggler",
+   "set": "moonshine_run",
+   "dest": "outskirts",
+   "fuels": [
+    "fuel_hooch",
+    "fuel_lard",
+    "fuel_thermite"
+   ],
+   "lanes": {
+    "line": "gusher",
+    "pump": "accumulator",
+    "filter": "catalyst",
+    "nozzle": "fan",
+    "chassis": "carousel",
+    "igniter": "flash",
+    "shroud": "heatsink"
+   },
+   "key": [
+    "chassis",
+    "gatling_drum"
+   ],
+   "mod": "drip",
+   "aff": [
+    "potent",
+    "sticky",
+    "recycling"
+   ],
+   "origin": "ad",
+   "sig": "hooch"
+  },
+  "bandolier_juggler": {
+   "arch": "Juggler",
+   "set": "bandolier",
+   "dest": "outskirts",
+   "fuels": [
+    "fuel_thermite",
+    "fuel_lard",
+    "fuel_ion",
+    "fuel_napalm"
+   ],
+   "lanes": {
+    "chassis": "rack",
+    "shroud": "heatsink",
+    "line": "gusher",
+    "igniter": "flash",
+    "nozzle": "fan",
+    "pump": "accumulator",
+    "filter": "catalyst"
+   },
+   "key": [
+    "tankmod",
+    "shoggoth_bladder"
+   ],
+   "mod": "drip",
+   "aff": [
+    "potent",
+    "sticky",
+    "recycling"
+   ],
+   "origin": "ad",
+   "sig": "thermite"
+  },
+  "cocktail_juggler": {
+   "arch": "Juggler",
+   "set": "cocktail_hour",
+   "dest": "glow_crater",
+   "fuels": [
+    "fuel_ion",
+    "fuel_lard",
+    "fuel_thermite"
+   ],
+   "lanes": {
+    "chassis": "carousel",
+    "nozzle": "fan",
+    "pump": "accumulator",
+    "filter": "catalyst",
+    "line": "gusher",
+    "igniter": "flash",
+    "shroud": "heatsink"
+   },
+   "key": [
+    "line",
+    "blood_line"
+   ],
+   "mod": "primer",
+   "aff": [
+    "potent",
+    "sticky",
+    "recycling"
+   ],
+   "origin": "ad",
+   "sig": "ion"
+  },
+  "grease_fryer": {
+   "arch": "Brawler",
+   "set": "grease",
+   "dest": "bloat_marsh",
+   "fuels": [
+    "fuel_fryer",
+    "fuel_lard"
+   ],
+   "lanes": {
+    "line": "gusher",
+    "nozzle": "bloom",
+    "chassis": "rack",
+    "pump": "booster",
+    "igniter": "flash",
+    "filter": "distiller",
+    "shroud": "vent"
+   },
+   "key": [
+    "pump",
+    "afterburner"
+   ],
+   "mod": "jerrycan",
+   "aff": [
+    "potent",
+    "greasy",
+    "pressurized"
+   ],
+   "origin": "new",
+   "sig": "fryer"
+  },
+  "grease_napalm": {
+   "arch": "Brawler",
+   "set": "grease",
+   "dest": "sewer_delta",
+   "fuels": [
+    "fuel_napalm",
+    "fuel_lard"
+   ],
+   "lanes": {
+    "line": "gusher",
+    "nozzle": "bloom",
+    "chassis": "rack",
+    "pump": "booster",
+    "igniter": "flash",
+    "filter": "distiller",
+    "shroud": "vent"
+   },
+   "key": [
+    "nozzle",
+    "backdraft_ring"
+   ],
+   "mod": "jerrycan",
+   "aff": [
+    "potent",
+    "greasy",
+    "pressurized"
+   ],
+   "origin": "new",
+   "sig": "napalm"
+  },
+  "grease_hooch": {
+   "arch": "Brawler",
+   "set": "grease",
+   "dest": "food_court",
+   "fuels": [
+    "fuel_hooch",
+    "fuel_lard"
+   ],
+   "lanes": {
+    "line": "gusher",
+    "nozzle": "bloom",
+    "chassis": "rack",
+    "pump": "booster",
+    "igniter": "flash",
+    "filter": "distiller",
+    "shroud": "vent"
+   },
+   "key": [
+    "tankmod",
+    "shoggoth_bladder"
+   ],
+   "mod": "jerrycan",
+   "aff": [
+    "potent",
+    "pressurized",
+    "sticky"
+   ],
+   "origin": "new",
+   "sig": "hooch"
+  },
+  "deep_fryer_lard": {
+   "arch": "Brawler",
+   "set": "deep_fryer",
+   "dest": "outskirts",
+   "fuels": [
+    "fuel_lard",
+    "fuel_thermite"
+   ],
+   "lanes": {
+    "line": "gusher",
+    "nozzle": "bloom",
+    "chassis": "rack",
+    "pump": "booster",
+    "igniter": "flash",
+    "filter": "distiller",
+    "shroud": "vent"
+   },
+   "key": [
+    "line",
+    "blood_line"
+   ],
+   "mod": "jerrycan",
+   "aff": [
+    "potent",
+    "pressurized",
+    "sticky"
+   ],
+   "origin": "new",
+   "sig": "lard"
+  },
+  "deep_fryer_thermite": {
+   "arch": "Brawler",
+   "set": "deep_fryer",
+   "dest": "tank_graveyard",
+   "fuels": [
+    "fuel_thermite",
+    "fuel_lard"
+   ],
+   "lanes": {
+    "line": "gusher",
+    "nozzle": "bloom",
+    "chassis": "rack",
+    "pump": "booster",
+    "igniter": "flash",
+    "filter": "distiller",
+    "shroud": "vent"
+   },
+   "key": [
+    "nozzle",
+    "backdraft_ring"
+   ],
+   "mod": "jerrycan",
+   "aff": [
+    "potent",
+    "molten",
+    "pressurized"
+   ],
+   "origin": "new",
+   "sig": "thermite"
+  },
+  "deep_fryer_rad": {
+   "arch": "Brawler",
+   "set": "deep_fryer",
+   "dest": "junk_bazaar",
+   "fuels": [
+    "fuel_rad",
+    "fuel_lard"
+   ],
+   "lanes": {
+    "line": "gusher",
+    "nozzle": "bloom",
+    "chassis": "rack",
+    "pump": "booster",
+    "igniter": "flash",
+    "filter": "distiller",
+    "shroud": "vent"
+   },
+   "key": [
+    "tankmod",
+    "shoggoth_bladder"
+   ],
+   "mod": "jerrycan",
+   "aff": [
+    "potent",
+    "pressurized",
+    "sticky"
+   ],
+   "origin": "new",
+   "sig": "rad"
+  },
+  "pit_boss_ion": {
+   "arch": "Brawler",
+   "set": "pit_boss",
+   "dest": "static_fields",
+   "fuels": [
+    "fuel_ion",
+    "fuel_lard"
+   ],
+   "lanes": {
+    "line": "gusher",
+    "nozzle": "bloom",
+    "chassis": "rack",
+    "pump": "booster",
+    "igniter": "flash",
+    "filter": "distiller",
+    "shroud": "vent"
+   },
+   "key": [
+    "line",
+    "blood_line"
+   ],
+   "mod": "jerrycan",
+   "aff": [
+    "potent",
+    "ionized",
+    "pressurized"
+   ],
+   "origin": "new",
+   "sig": "ion"
+  },
+  "pit_boss_fryer": {
+   "arch": "Brawler",
+   "set": "pit_boss",
+   "dest": "drive_in",
+   "fuels": [
+    "fuel_fryer",
+    "fuel_lard"
+   ],
+   "lanes": {
+    "line": "gusher",
+    "nozzle": "bloom",
+    "chassis": "rack",
+    "pump": "booster",
+    "igniter": "flash",
+    "filter": "distiller",
+    "shroud": "vent"
+   },
+   "key": [
+    "pump",
+    "afterburner"
+   ],
+   "mod": "jerrycan",
+   "aff": [
+    "potent",
+    "pressurized",
+    "sticky"
+   ],
+   "origin": "new",
+   "sig": "fryer"
+  },
+  "pit_boss_napalm": {
+   "arch": "Brawler",
+   "set": "pit_boss",
+   "dest": "food_court",
+   "fuels": [
+    "fuel_napalm",
+    "fuel_lard"
+   ],
+   "lanes": {
+    "line": "gusher",
+    "nozzle": "bloom",
+    "chassis": "rack",
+    "pump": "booster",
+    "igniter": "flash",
+    "filter": "distiller",
+    "shroud": "vent"
+   },
+   "key": [
+    "tankmod",
+    "shoggoth_bladder"
+   ],
+   "mod": "jerrycan",
+   "aff": [
+    "potent",
+    "pressurized",
+    "sticky"
+   ],
+   "origin": "new",
+   "sig": "napalm"
+  },
+  "tesla_thermite": {
+   "arch": "Lancer",
+   "set": "tesla",
+   "dest": "smelter_pits",
+   "fuels": [
+    "fuel_thermite",
+    "fuel_lard"
+   ],
+   "lanes": {
+    "line": "capillary",
+    "nozzle": "lance",
+    "chassis": "rack",
+    "pump": "accumulator",
+    "igniter": "stoker",
+    "filter": "distiller",
+    "shroud": "heatsink"
+   },
+   "key": [
+    "chassis",
+    "gatling_drum"
+   ],
+   "mod": "primer",
+   "aff": [
+    "potent",
+    "molten",
+    "sticky"
+   ],
+   "origin": "new",
+   "sig": "thermite"
+  },
+  "tesla_rad": {
+   "arch": "Lancer",
+   "set": "tesla",
+   "dest": "glow_crater",
+   "fuels": [
+    "fuel_rad",
+    "fuel_ion"
+   ],
+   "lanes": {
+    "line": "capillary",
+    "nozzle": "lance",
+    "chassis": "rack",
+    "pump": "accumulator",
+    "igniter": "stoker",
+    "filter": "distiller",
+    "shroud": "heatsink"
+   },
+   "key": [
+    "filter",
+    "double_distill"
+   ],
+   "mod": "primer",
+   "aff": [
+    "potent",
+    "ionized",
+    "sticky"
+   ],
+   "origin": "new",
+   "sig": "rad"
+  },
+  "tesla_fryer": {
+   "arch": "Lancer",
+   "set": "tesla",
+   "dest": "flesh_farms",
+   "fuels": [
+    "fuel_fryer",
+    "fuel_lard"
+   ],
+   "lanes": {
+    "line": "capillary",
+    "nozzle": "lance",
+    "chassis": "rack",
+    "pump": "accumulator",
+    "igniter": "stoker",
+    "filter": "distiller",
+    "shroud": "heatsink"
+   },
+   "key": [
+    "igniter",
+    "flashpoint"
+   ],
+   "mod": "primer",
+   "aff": [
+    "potent",
+    "greasy",
+    "sticky"
+   ],
+   "origin": "new",
+   "sig": "fryer"
+  },
+  "meltdown_ion": {
+   "arch": "Lancer",
+   "set": "meltdown",
+   "dest": "reactor_row",
+   "fuels": [
+    "fuel_ion",
+    "fuel_lard"
+   ],
+   "lanes": {
+    "line": "capillary",
+    "nozzle": "lance",
+    "chassis": "rack",
+    "pump": "accumulator",
+    "igniter": "stoker",
+    "filter": "distiller",
+    "shroud": "heatsink"
+   },
+   "key": [
+    "shroud",
+    "fever_grip"
+   ],
+   "mod": "primer",
+   "aff": [
+    "potent",
+    "ionized",
+    "sticky"
+   ],
+   "origin": "new",
+   "sig": "ion"
+  },
+  "meltdown_napalm": {
+   "arch": "Lancer",
+   "set": "meltdown",
+   "dest": "fungal_bog",
+   "fuels": [
+    "fuel_napalm",
+    "fuel_lard"
+   ],
+   "lanes": {
+    "line": "capillary",
+    "nozzle": "lance",
+    "chassis": "rack",
+    "pump": "accumulator",
+    "igniter": "stoker",
+    "filter": "distiller",
+    "shroud": "heatsink"
+   },
+   "key": [
+    "filter",
+    "double_distill"
+   ],
+   "mod": "primer",
+   "aff": [
+    "potent",
+    "greasy",
+    "sticky"
+   ],
+   "origin": "new",
+   "sig": "napalm"
+  },
+  "meltdown_lard": {
+   "arch": "Lancer",
+   "set": "meltdown",
+   "dest": "bloat_marsh",
+   "fuels": [
+    "fuel_lard",
+    "fuel_napalm"
+   ],
+   "lanes": {
+    "line": "capillary",
+    "nozzle": "lance",
+    "chassis": "rack",
+    "pump": "accumulator",
+    "igniter": "stoker",
+    "filter": "distiller",
+    "shroud": "heatsink"
+   },
+   "key": [
+    "igniter",
+    "flashpoint"
+   ],
+   "mod": "primer",
+   "aff": [
+    "potent",
+    "greasy",
+    "sticky"
+   ],
+   "origin": "new",
+   "sig": "lard"
+  },
+  "steeple_rad": {
+   "arch": "Lancer",
+   "set": "steeple",
+   "dest": "sewer_delta",
+   "fuels": [
+    "fuel_rad",
+    "fuel_lard"
+   ],
+   "lanes": {
+    "line": "capillary",
+    "nozzle": "lance",
+    "chassis": "rack",
+    "pump": "accumulator",
+    "igniter": "stoker",
+    "filter": "distiller",
+    "shroud": "heatsink"
+   },
+   "key": [
+    "chassis",
+    "gatling_drum"
+   ],
+   "mod": "primer",
+   "aff": [
+    "potent",
+    "greasy",
+    "sticky"
+   ],
+   "origin": "new",
+   "sig": "rad"
+  },
+  "steeple_hooch": {
+   "arch": "Lancer",
+   "set": "steeple",
+   "dest": "rust_flats",
+   "fuels": [
+    "fuel_hooch",
+    "fuel_thermite"
+   ],
+   "lanes": {
+    "line": "capillary",
+    "nozzle": "lance",
+    "chassis": "rack",
+    "pump": "accumulator",
+    "igniter": "stoker",
+    "filter": "distiller",
+    "shroud": "heatsink"
+   },
+   "key": [
+    "filter",
+    "double_distill"
+   ],
+   "mod": "primer",
+   "aff": [
+    "potent",
+    "molten",
+    "sticky"
+   ],
+   "origin": "new",
+   "sig": "hooch"
+  },
+  "steeple_ion": {
+   "arch": "Lancer",
+   "set": "steeple",
+   "dest": "neon_strip",
+   "fuels": [
+    "fuel_ion",
+    "fuel_lard"
+   ],
+   "lanes": {
+    "line": "capillary",
+    "nozzle": "lance",
+    "chassis": "rack",
+    "pump": "accumulator",
+    "igniter": "stoker",
+    "filter": "distiller",
+    "shroud": "heatsink"
+   },
+   "key": [
+    "igniter",
+    "flashpoint"
+   ],
+   "mod": "primer",
+   "aff": [
+    "potent",
+    "ionized",
+    "sticky"
+   ],
+   "origin": "new",
+   "sig": "ion"
+  },
+  "foundry_hooch": {
+   "arch": "Furnace",
+   "set": "foundry",
+   "dest": "outskirts",
+   "fuels": [
+    "fuel_hooch",
+    "fuel_lard"
+   ],
+   "lanes": {
+    "line": "spool",
+    "nozzle": "lance",
+    "chassis": "rack",
+    "pump": "booster",
+    "igniter": "smoulder",
+    "filter": "distiller",
+    "shroud": "insulated"
+   },
+   "key": [
+    "pump",
+    "afterburner"
+   ],
+   "mod": "jerrycan",
+   "aff": [
+    "potent",
+    "pressurized",
+    "cooled"
+   ],
+   "origin": "new",
+   "sig": "hooch"
+  },
+  "foundry_fryer": {
+   "arch": "Furnace",
+   "set": "foundry",
+   "dest": "junk_bazaar",
+   "fuels": [
+    "fuel_fryer",
+    "fuel_lard"
+   ],
+   "lanes": {
+    "line": "spool",
+    "nozzle": "lance",
+    "chassis": "rack",
+    "pump": "booster",
+    "igniter": "smoulder",
+    "filter": "distiller",
+    "shroud": "insulated"
+   },
+   "key": [
+    "igniter",
+    "flashpoint"
+   ],
+   "mod": "jerrycan",
+   "aff": [
+    "potent",
+    "pressurized",
+    "cooled"
+   ],
+   "origin": "new",
+   "sig": "fryer"
+  },
+  "foundry_rad": {
+   "arch": "Furnace",
+   "set": "foundry",
+   "dest": "drive_in",
+   "fuels": [
+    "fuel_rad",
+    "fuel_lard"
+   ],
+   "lanes": {
+    "line": "spool",
+    "nozzle": "lance",
+    "chassis": "rack",
+    "pump": "booster",
+    "igniter": "smoulder",
+    "filter": "distiller",
+    "shroud": "insulated"
+   },
+   "key": [
+    "shroud",
+    "fever_grip"
+   ],
+   "mod": "jerrycan",
+   "aff": [
+    "potent",
+    "pressurized",
+    "cooled"
+   ],
+   "origin": "new",
+   "sig": "rad"
+  },
+  "hellmouth_thermite": {
+   "arch": "Furnace",
+   "set": "hellmouth",
+   "dest": "scrap_mountain",
+   "fuels": [
+    "fuel_thermite",
+    "fuel_lard"
+   ],
+   "lanes": {
+    "line": "spool",
+    "nozzle": "lance",
+    "chassis": "rack",
+    "pump": "booster",
+    "igniter": "smoulder",
+    "filter": "distiller",
+    "shroud": "insulated"
+   },
+   "key": [
+    "igniter",
+    "flashpoint"
+   ],
+   "mod": "jerrycan",
+   "aff": [
+    "potent",
+    "molten",
+    "cooled"
+   ],
+   "origin": "new",
+   "sig": "thermite"
+  },
+  "hellmouth_napalm": {
+   "arch": "Furnace",
+   "set": "hellmouth",
+   "dest": "food_court",
+   "fuels": [
+    "fuel_napalm",
+    "fuel_lard"
+   ],
+   "lanes": {
+    "line": "spool",
+    "nozzle": "lance",
+    "chassis": "rack",
+    "pump": "booster",
+    "igniter": "smoulder",
+    "filter": "distiller",
+    "shroud": "insulated"
+   },
+   "key": [
+    "filter",
+    "double_distill"
+   ],
+   "mod": "jerrycan",
+   "aff": [
+    "potent",
+    "pressurized",
+    "cooled"
+   ],
+   "origin": "new",
+   "sig": "napalm"
+  },
+  "hellmouth_ion": {
+   "arch": "Furnace",
+   "set": "hellmouth",
+   "dest": "static_fields",
+   "fuels": [
+    "fuel_ion",
+    "fuel_lard"
+   ],
+   "lanes": {
+    "line": "spool",
+    "nozzle": "lance",
+    "chassis": "rack",
+    "pump": "booster",
+    "igniter": "smoulder",
+    "filter": "distiller",
+    "shroud": "insulated"
+   },
+   "key": [
+    "shroud",
+    "fever_grip"
+   ],
+   "mod": "jerrycan",
+   "aff": [
+    "potent",
+    "ionized",
+    "cooled"
+   ],
+   "origin": "new",
+   "sig": "ion"
+  },
+  "boiler_room_lard": {
+   "arch": "Furnace",
+   "set": "boiler_room",
+   "dest": "outskirts",
+   "fuels": [
+    "fuel_lard",
+    "fuel_thermite"
+   ],
+   "lanes": {
+    "line": "spool",
+    "nozzle": "lance",
+    "chassis": "rack",
+    "pump": "booster",
+    "igniter": "smoulder",
+    "filter": "distiller",
+    "shroud": "insulated"
+   },
+   "key": [
+    "pump",
+    "afterburner"
+   ],
+   "mod": "jerrycan",
+   "aff": [
+    "potent",
+    "pressurized",
+    "cooled"
+   ],
+   "origin": "new",
+   "sig": "lard"
+  },
+  "boiler_room_rad": {
+   "arch": "Furnace",
+   "set": "boiler_room",
+   "dest": "glow_crater",
+   "fuels": [
+    "fuel_rad",
+    "fuel_ion"
+   ],
+   "lanes": {
+    "line": "spool",
+    "nozzle": "lance",
+    "chassis": "rack",
+    "pump": "booster",
+    "igniter": "smoulder",
+    "filter": "distiller",
+    "shroud": "insulated"
+   },
+   "key": [
+    "filter",
+    "double_distill"
+   ],
+   "mod": "jerrycan",
+   "aff": [
+    "potent",
+    "ionized",
+    "cooled"
+   ],
+   "origin": "new",
+   "sig": "rad"
+  },
+  "boiler_room_fryer": {
+   "arch": "Furnace",
+   "set": "boiler_room",
+   "dest": "flesh_farms",
+   "fuels": [
+    "fuel_fryer",
+    "fuel_lard"
+   ],
+   "lanes": {
+    "line": "spool",
+    "nozzle": "lance",
+    "chassis": "rack",
+    "pump": "booster",
+    "igniter": "smoulder",
+    "filter": "distiller",
+    "shroud": "insulated"
+   },
+   "key": [
+    "shroud",
+    "fever_grip"
+   ],
+   "mod": "jerrycan",
+   "aff": [
+    "potent",
+    "greasy",
+    "cooled"
+   ],
+   "origin": "new",
+   "sig": "fryer"
+  },
+  "glacier_ion": {
+   "arch": "Miser",
+   "set": "glacier",
+   "dest": "reactor_row",
+   "fuels": [
+    "fuel_ion",
+    "fuel_lard"
+   ],
+   "lanes": {
+    "line": "capillary",
+    "nozzle": "fan",
+    "chassis": "rack",
+    "pump": "siphon",
+    "igniter": "smoulder",
+    "filter": "mesh",
+    "shroud": "heatsink"
+   },
+   "key": [
+    "filter",
+    "double_distill"
+   ],
+   "mod": "drip",
+   "aff": [
+    "potent",
+    "ionized",
+    "sticky"
+   ],
+   "origin": "new",
+   "sig": "ion"
+  },
+  "glacier_thermite": {
+   "arch": "Miser",
+   "set": "glacier",
+   "dest": "tank_graveyard",
+   "fuels": [
+    "fuel_thermite",
+    "fuel_lard"
+   ],
+   "lanes": {
+    "line": "capillary",
+    "nozzle": "fan",
+    "chassis": "rack",
+    "pump": "siphon",
+    "igniter": "smoulder",
+    "filter": "mesh",
+    "shroud": "heatsink"
+   },
+   "key": [
+    "shroud",
+    "fever_grip"
+   ],
+   "mod": "drip",
+   "aff": [
+    "potent",
+    "molten",
+    "sticky"
+   ],
+   "origin": "new",
+   "sig": "thermite"
+  },
+  "glacier_rad": {
+   "arch": "Miser",
+   "set": "glacier",
+   "dest": "fungal_bog",
+   "fuels": [
+    "fuel_rad",
+    "fuel_lard"
+   ],
+   "lanes": {
+    "line": "capillary",
+    "nozzle": "fan",
+    "chassis": "rack",
+    "pump": "siphon",
+    "igniter": "smoulder",
+    "filter": "mesh",
+    "shroud": "heatsink"
+   },
+   "key": [
+    "tankmod",
+    "shoggoth_bladder"
+   ],
+   "mod": "drip",
+   "aff": [
+    "potent",
+    "greasy",
+    "sticky"
+   ],
+   "origin": "new",
+   "sig": "rad"
+  },
+  "thrift_shop_napalm": {
+   "arch": "Miser",
+   "set": "thrift_shop",
+   "dest": "bloat_marsh",
+   "fuels": [
+    "fuel_napalm",
+    "fuel_lard"
+   ],
+   "lanes": {
+    "line": "capillary",
+    "nozzle": "fan",
+    "chassis": "rack",
+    "pump": "siphon",
+    "igniter": "smoulder",
+    "filter": "mesh",
+    "shroud": "heatsink"
+   },
+   "key": [
+    "filter",
+    "double_distill"
+   ],
+   "mod": "drip",
+   "aff": [
+    "potent",
+    "greasy",
+    "sticky"
+   ],
+   "origin": "new",
+   "sig": "napalm"
+  },
+  "thrift_shop_rad": {
+   "arch": "Miser",
+   "set": "thrift_shop",
+   "dest": "junk_bazaar",
+   "fuels": [
+    "fuel_rad",
+    "fuel_lard"
+   ],
+   "lanes": {
+    "line": "capillary",
+    "nozzle": "fan",
+    "chassis": "rack",
+    "pump": "siphon",
+    "igniter": "smoulder",
+    "filter": "mesh",
+    "shroud": "heatsink"
+   },
+   "key": null,
+   "mod": "drip",
+   "aff": [
+    "potent",
+    "pressurized",
+    "sticky"
+   ],
+   "origin": "new",
+   "sig": "rad"
+  },
+  "thrift_shop_hooch": {
+   "arch": "Miser",
+   "set": "thrift_shop",
+   "dest": "smelter_pits",
+   "fuels": [
+    "fuel_hooch",
+    "fuel_thermite"
+   ],
+   "lanes": {
+    "line": "capillary",
+    "nozzle": "fan",
+    "chassis": "rack",
+    "pump": "siphon",
+    "igniter": "smoulder",
+    "filter": "mesh",
+    "shroud": "heatsink"
+   },
+   "key": [
+    "tankmod",
+    "shoggoth_bladder"
+   ],
+   "mod": "drip",
+   "aff": [
+    "potent",
+    "molten",
+    "sticky"
+   ],
+   "origin": "new",
+   "sig": "hooch"
+  },
+  "slow_cooker_fryer": {
+   "arch": "Miser",
+   "set": "slow_cooker",
+   "dest": "drive_in",
+   "fuels": [
+    "fuel_fryer",
+    "fuel_lard"
+   ],
+   "lanes": {
+    "line": "capillary",
+    "nozzle": "fan",
+    "chassis": "rack",
+    "pump": "siphon",
+    "igniter": "smoulder",
+    "filter": "mesh",
+    "shroud": "heatsink"
+   },
+   "key": [
+    "shroud",
+    "fever_grip"
+   ],
+   "mod": "drip",
+   "aff": [
+    "potent",
+    "pressurized",
+    "sticky"
+   ],
+   "origin": "new",
+   "sig": "fryer"
+  },
+  "slow_cooker_lard": {
+   "arch": "Miser",
+   "set": "slow_cooker",
+   "dest": "sewer_delta",
+   "fuels": [
+    "fuel_lard",
+    "fuel_napalm"
+   ],
+   "lanes": {
+    "line": "capillary",
+    "nozzle": "fan",
+    "chassis": "rack",
+    "pump": "siphon",
+    "igniter": "smoulder",
+    "filter": "mesh",
+    "shroud": "heatsink"
+   },
+   "key": null,
+   "mod": "drip",
+   "aff": [
+    "potent",
+    "greasy",
+    "sticky"
+   ],
+   "origin": "new",
+   "sig": "lard"
+  },
+  "slow_cooker_ion": {
+   "arch": "Miser",
+   "set": "slow_cooker",
+   "dest": "neon_strip",
+   "fuels": [
+    "fuel_ion",
+    "fuel_lard"
+   ],
+   "lanes": {
+    "line": "capillary",
+    "nozzle": "fan",
+    "chassis": "rack",
+    "pump": "siphon",
+    "igniter": "smoulder",
+    "filter": "mesh",
+    "shroud": "heatsink"
+   },
+   "key": [
+    "tankmod",
+    "shoggoth_bladder"
+   ],
+   "mod": "drip",
+   "aff": [
+    "potent",
+    "ionized",
+    "sticky"
+   ],
+   "origin": "new",
+   "sig": "ion"
+  },
+  "moonshine_run_lard": {
+   "arch": "Juggler",
+   "set": "moonshine_run",
+   "dest": "food_court",
+   "fuels": [
+    "fuel_lard",
+    "fuel_thermite",
+    "fuel_ion"
+   ],
+   "lanes": {
+    "line": "gusher",
+    "nozzle": "fan",
+    "chassis": "carousel",
+    "pump": "accumulator",
+    "igniter": "flash",
+    "filter": "catalyst",
+    "shroud": "heatsink"
+   },
+   "key": [
+    "tankmod",
+    "shoggoth_bladder"
+   ],
+   "mod": "drip",
+   "aff": [
+    "potent",
+    "pressurized",
+    "sticky"
+   ],
+   "origin": "new",
+   "sig": "lard"
+  },
+  "moonshine_run_napalm": {
+   "arch": "Juggler",
+   "set": "moonshine_run",
+   "dest": "outskirts",
+   "fuels": [
+    "fuel_napalm",
+    "fuel_lard",
+    "fuel_thermite"
+   ],
+   "lanes": {
+    "line": "gusher",
+    "nozzle": "fan",
+    "chassis": "carousel",
+    "pump": "accumulator",
+    "igniter": "flash",
+    "filter": "catalyst",
+    "shroud": "heatsink"
+   },
+   "key": [
+    "line",
+    "blood_line"
+   ],
+   "mod": "drip",
+   "aff": [
+    "potent",
+    "pressurized",
+    "sticky"
+   ],
+   "origin": "new",
+   "sig": "napalm"
+  },
+  "moonshine_run_fryer": {
+   "arch": "Juggler",
+   "set": "moonshine_run",
+   "dest": "flesh_farms",
+   "fuels": [
+    "fuel_fryer",
+    "fuel_lard",
+    "fuel_napalm"
+   ],
+   "lanes": {
+    "line": "gusher",
+    "nozzle": "fan",
+    "chassis": "carousel",
+    "pump": "accumulator",
+    "igniter": "flash",
+    "filter": "catalyst",
+    "shroud": "heatsink"
+   },
+   "key": null,
+   "mod": "drip",
+   "aff": [
+    "potent",
+    "greasy",
+    "sticky"
+   ],
+   "origin": "new",
+   "sig": "fryer"
+  },
+  "bandolier_ion": {
+   "arch": "Juggler",
+   "set": "bandolier",
+   "dest": "static_fields",
+   "fuels": [
+    "fuel_ion",
+    "fuel_lard",
+    "fuel_thermite"
+   ],
+   "lanes": {
+    "line": "gusher",
+    "nozzle": "fan",
+    "chassis": "carousel",
+    "pump": "accumulator",
+    "igniter": "flash",
+    "filter": "catalyst",
+    "shroud": "heatsink"
+   },
+   "key": [
+    "chassis",
+    "gatling_drum"
+   ],
+   "mod": "drip",
+   "aff": [
+    "potent",
+    "ionized",
+    "sticky"
+   ],
+   "origin": "new",
+   "sig": "ion"
+  },
+  "bandolier_napalm": {
+   "arch": "Juggler",
+   "set": "bandolier",
+   "dest": "fungal_bog",
+   "fuels": [
+    "fuel_napalm",
+    "fuel_lard",
+    "fuel_thermite"
+   ],
+   "lanes": {
+    "line": "gusher",
+    "nozzle": "fan",
+    "chassis": "carousel",
+    "pump": "accumulator",
+    "igniter": "flash",
+    "filter": "catalyst",
+    "shroud": "heatsink"
+   },
+   "key": [
+    "line",
+    "blood_line"
+   ],
+   "mod": "drip",
+   "aff": [
+    "potent",
+    "greasy",
+    "sticky"
+   ],
+   "origin": "new",
+   "sig": "napalm"
+  },
+  "bandolier_lard": {
+   "arch": "Juggler",
+   "set": "bandolier",
+   "dest": "bloat_marsh",
+   "fuels": [
+    "fuel_lard",
+    "fuel_napalm",
+    "fuel_thermite"
+   ],
+   "lanes": {
+    "line": "gusher",
+    "nozzle": "fan",
+    "chassis": "carousel",
+    "pump": "accumulator",
+    "igniter": "flash",
+    "filter": "catalyst",
+    "shroud": "heatsink"
+   },
+   "key": null,
+   "mod": "drip",
+   "aff": [
+    "potent",
+    "greasy",
+    "sticky"
+   ],
+   "origin": "new",
+   "sig": "lard"
+  },
+  "cocktail_hour_thermite": {
+   "arch": "Juggler",
+   "set": "cocktail_hour",
+   "dest": "rust_flats",
+   "fuels": [
+    "fuel_thermite",
+    "fuel_lard",
+    "fuel_ion"
+   ],
+   "lanes": {
+    "line": "gusher",
+    "nozzle": "fan",
+    "chassis": "carousel",
+    "pump": "accumulator",
+    "igniter": "flash",
+    "filter": "catalyst",
+    "shroud": "heatsink"
+   },
+   "key": [
+    "chassis",
+    "gatling_drum"
+   ],
+   "mod": "drip",
+   "aff": [
+    "potent",
+    "molten",
+    "sticky"
+   ],
+   "origin": "new",
+   "sig": "thermite"
+  },
+  "cocktail_hour_fryer": {
+   "arch": "Juggler",
+   "set": "cocktail_hour",
+   "dest": "junk_bazaar",
+   "fuels": [
+    "fuel_fryer",
+    "fuel_lard",
+    "fuel_thermite"
+   ],
+   "lanes": {
+    "line": "gusher",
+    "nozzle": "fan",
+    "chassis": "carousel",
+    "pump": "accumulator",
+    "igniter": "flash",
+    "filter": "catalyst",
+    "shroud": "heatsink"
+   },
+   "key": [
+    "tankmod",
+    "shoggoth_bladder"
+   ],
+   "mod": "drip",
+   "aff": [
+    "potent",
+    "pressurized",
+    "sticky"
+   ],
+   "origin": "new",
+   "sig": "fryer"
+  },
+  "cocktail_hour_hooch": {
+   "arch": "Juggler",
+   "set": "cocktail_hour",
+   "dest": "drive_in",
+   "fuels": [
+    "fuel_hooch",
+    "fuel_lard",
+    "fuel_thermite"
+   ],
+   "lanes": {
+    "line": "gusher",
+    "nozzle": "fan",
+    "chassis": "carousel",
+    "pump": "accumulator",
+    "igniter": "flash",
+    "filter": "catalyst",
+    "shroud": "heatsink"
+   },
+   "key": null,
+   "mod": "drip",
+   "aff": [
+    "potent",
+    "pressurized",
+    "sticky"
+   ],
+   "origin": "new",
+   "sig": "hooch"
+  }
+ },
+ "log": []
+}
