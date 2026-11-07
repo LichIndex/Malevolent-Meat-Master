@@ -285,9 +285,15 @@ func _header() -> void:
 
 func _settings_text() -> String:
 	var fq: Array = ["CLASSIC", "LIVE LOW", "LIVE HIGH", "LIVE ULTRA"]
-	return "volume %d%%, %s, window %dx%d, fire %s, shake %s, numbers %s, fps %s" % [int(Settings.volume * 100), "fullscreen" if Settings.fullscreen else "windowed",
+	# v0.7.6: VSync (as set, and as the window really has it if a driver overrides it) and the frame limit
+	var vs := "on" if Settings.vsync else "off"
+	var real := Settings.vsync_actual()
+	if real != "n/a" and real != vs:
+		vs += " (window: %s)" % real
+	return "volume %d%%, %s, window %dx%d, fire %s, shake %s, numbers %s, fps %s, vsync %s, frame limit %s" % [int(Settings.volume * 100), "fullscreen" if Settings.fullscreen else "windowed",
 		Settings.window_w, Settings.window_h, fq[clampi(Settings.fire_quality, 0, 3)], "on" if Settings.screen_shake else "off",
-		"on" if Settings.damage_numbers else "off", "on" if Settings.show_fps else "off"]
+		"on" if Settings.damage_numbers else "off", "on" if Settings.show_fps else "off", vs,
+		("%d" % Settings.max_fps) if Settings.max_fps > 0 else "none"]
 
 
 func _version() -> String:

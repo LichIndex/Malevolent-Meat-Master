@@ -59,7 +59,8 @@ CONTROLS
 IF IT RUNS SLOWLY
   Settings > FIRE EFFECTS > LIVE HIGH, LIVE LOW or CLASSIC (it starts on LIVE ULTRA).
   The game also steps down by itself
-  if the fire can't keep up. This is a debug build, so it can record every error in its
+  if the fire can't keep up. To see your real frame rate, turn VSYNC off in Settings
+  (with it on, the FPS counter stops at your screen's refresh rate). This is a debug build, so it can record every error in its
   log; that costs about 10% more processor time, which can slow a weaker computer a little.
 
 DEBUG LOGS

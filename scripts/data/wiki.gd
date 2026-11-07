@@ -857,17 +857,30 @@ static func _endgame() -> String:
 	return "\n".join(L)
 
 
+static func _limits_text() -> String:
+	var out := PackedStringArray()
+	for n in Settings.FPS_LIMITS:
+		if int(n) > 0:
+			out.append(str(n))
+	return ", ".join(out)
+
+
 static func _help() -> String:
 	var L := PackedStringArray()
 	L.append("### Saves")
 	L.append("- Every version keeps its own save, so updating never breaks your game. The main menu offers to **import** the newest older save while the new one has no progress.")
-	L.append("- The game saves after every change. Settings has the window size, fullscreen, fire effects and an FPS counter.")
+	L.append("- The game saves after every change. Settings has the window size, fullscreen, fire effects, an FPS counter, VSync and a frame limit.")
+	L.append("")
+	L.append("### Frame rate")
+	L.append("- **VSYNC** on (the default) draws one frame per screen refresh, so on a 60 Hz screen the FPS counter sits at 60 however much room the machine has to spare. Turn it off to see what each fire setting really costs (the picture may tear while it's off).")
+	L.append("- **FRAME LIMIT** caps the frames a second (%s); **NONE** with VSync off runs flat out. A limit keeps the graphics card cooler and quieter." % _limits_text())
+	L.append("- The FPS counter is green near the limit, yellow below it and red when slow. A graphics driver set to force VSync on keeps the game at the refresh rate whatever the setting says.")
 	L.append("")
 	L.append("### Fire effects")
 	L.append("Every setting fires the same flamethrower: damage comes from the cone and the burn rules, never from how the fire is drawn.")
 	L.append("- **LIVE ULTRA** (the default): the fire simulation plus burning fuel (the jet sprays fuel that catches as it flies, so it rolls and billows), fire light on the ground, the pig and the mutants, heat haze, embers and sparks, scorch marks and glowing coals where things burned, and puddles that keep burning with flames on them.")
 	L.append("- **LIVE HIGH**: the fire simulation (the flame splashes off mutants, bends as you sweep, rains burning fuel). **LIVE LOW**: the same, chunkier and lighter on the graphics chip. **CLASSIC**: the old particle flame.")
-	L.append("- If the game can't keep up it steps down by itself (ULTRA to HIGH, HIGH to LOW), says so, and remembers it.")
+	L.append("- If the game can't keep up (under 48 frames a second while firing, or under 80% of a lower frame limit) it steps down by itself (ULTRA to HIGH, HIGH to LOW), says so, and remembers it.")
 	L.append("")
 	L.append("### Logs (for bug reports)")
 	L.append("- With **Settings > DEBUG LOG** on (the default), each session writes a text file to a **logs** folder next to the game: your kit, every run in detail, hub actions, the crew and any errors. **OPEN LOG FOLDER** opens it.")

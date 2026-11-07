@@ -1,9 +1,10 @@
 class_name SettingsPanel
 extends PanelContainer
-## Volume, fullscreen and window size, screen shake, damage numbers, fire effects, the FPS counter and
-## (v0.7.1) the debug log with OPEN LOG FOLDER, COPY RUN LOG and (v0.7.2) DUMP CAREER. The layout lives in
-## scenes/ui/settings_panel.tscn; this script only wires the controls to the
-## Settings autoload, which saves them to user://settings.cfg.
+## Volume, fullscreen and window size, screen shake, damage numbers, fire effects, the FPS counter,
+## (v0.7.6) VSync and the frame limit, and (v0.7.1) the debug log with OPEN LOG FOLDER, COPY RUN LOG and
+## (v0.7.2) DUMP CAREER. The base layout lives in scenes/ui/settings_panel.tscn; this script adds the
+## later rows, packs the switches two to a row so it all fits the screen (_arrange), and wires the
+## controls to the Settings autoload, which saves them to user://settings.cfg.
 
 signal closed
 
@@ -21,6 +22,12 @@ var log_path: Label
 var log_copy: Button
 var log_career: Button               # v0.7.2: DUMP CAREER LOG
 var log_warn: Label
+var vsync_check: CheckButton         # v0.7.6
+var limit_option: OptionButton       # v0.7.6
+var _size_row: HBoxContainer
+var _fire_row: HBoxContainer
+var _limit_row: HBoxContainer
+var _log_row: HBoxContainer
 var _size_choices: Array = []
 
 const FIRE_CHOICES := ["CLASSIC", "LIVE LOW", "LIVE HIGH", "LIVE ULTRA"]
@@ -44,7 +51,9 @@ func _ready() -> void:
 	_add_size_row()
 	_add_fire_row()
 	_add_fps_row()
+	_add_pacing_rows()
 	_add_log_rows()
+	_arrange()
 	Settings.changed.connect(func():       # F11 / Alt+Enter while the panel is open
 		if is_visible_in_tree():
 			_sync())
@@ -68,6 +77,7 @@ func _add_size_row() -> void:
 		if i >= 0 and i < _size_choices.size():
 			Settings.set_window_size(_size_choices[i]))
 	row.add_child(size_option)
+	_size_row = row
 	var box := fullscreen_check.get_parent()
 	box.add_child(row)
 	box.move_child(row, fullscreen_check.get_index() + 1)
@@ -102,6 +112,7 @@ func _add_fire_row() -> void:
 	fire_option.tooltip_text = "LIVE ULTRA: the fire simulation with burning fuel, fire light on the scene, heat haze, scorch marks and embers. LIVE HIGH: the fire simulation. LIVE LOW: chunkier fire, lighter on the graphics chip. CLASSIC: the old particle flame. Takes effect on the next run."
 	fire_option.item_selected.connect(func(i: int): Settings.set_value("fire_quality", i))
 	row.add_child(fire_option)
+	_fire_row = row
 	var box := numbers_check.get_parent()
 	box.add_child(row)
 	box.move_child(row, numbers_check.get_index() + 1)
@@ -118,6 +129,40 @@ func _add_fps_row() -> void:
 	var box := numbers_check.get_parent()
 	box.add_child(fps_check)
 	box.move_child(fps_check, numbers_check.get_index() + 2)
+
+
+## v0.7.6: VSync on/off and a frame limit. VSync off with no limit shows what the machine can
+## really do (the FPS counter is held to the refresh rate otherwise).
+func _add_pacing_rows() -> void:
+	var box := fps_check.get_parent()
+	vsync_check = CheckButton.new()
+	vsync_check.name = "VsyncCheck"
+	vsync_check.custom_minimum_size = Vector2(0, 44)
+	vsync_check.text = "VSYNC"
+	vsync_check.tooltip_text = "On: one frame per screen refresh (60 a second on a 60 Hz screen), no tearing.\nOff: as many frames as the machine can draw, up to the frame limit, so the FPS counter shows what each fire setting really costs. The picture may tear.\n(A graphics driver set to force VSync on overrides this.)"
+	vsync_check.button_pressed = Settings.vsync
+	vsync_check.visible = OS.get_name() != "Web"
+	vsync_check.toggled.connect(func(on: bool): Settings.set_value("vsync", on))
+	box.add_child(vsync_check)
+	var row := HBoxContainer.new()
+	row.name = "FrameLimitRow"
+	row.add_theme_constant_override("separation", 12)
+	var l := Label.new()
+	l.text = "FRAME LIMIT"
+	l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	row.add_child(l)
+	limit_option = OptionButton.new()
+	limit_option.name = "FrameLimit"
+	for i in Settings.FPS_LIMITS.size():
+		var n: int = Settings.FPS_LIMITS[i]
+		limit_option.add_item("NONE" if n == 0 else "%d FPS" % n, i)
+	limit_option.tooltip_text = "The most frames a second the game draws. With VSync on, the screen's refresh rate is a limit too.\nNONE with VSync off runs flat out: good for measuring, but a limit keeps the graphics card cooler and quieter."
+	limit_option.item_selected.connect(func(i: int):
+		if i >= 0 and i < Settings.FPS_LIMITS.size():
+			Settings.set_value("max_fps", Settings.FPS_LIMITS[i]))
+	row.add_child(limit_option)
+	_limit_row = row
+	box.add_child(row)
 
 
 ## v0.7.1: the debug log. On, every session writes a file to a logs folder next to the game
@@ -169,6 +214,7 @@ func _add_log_rows() -> void:
 		b.add_theme_font_size_override("font_size", 15)
 	box.add_child(row)
 	box.move_child(row, log_check.get_index() + 1)
+	_log_row = row
 	# v0.7.2: the Windows download is a debug build, for full error logging
 	log_warn = Label.new()
 	log_warn.add_theme_font_size_override("font_size", 13)
@@ -189,6 +235,31 @@ func _add_log_rows() -> void:
 	DebugLog.toggled.connect(func():
 		if is_inside_tree():
 			_sync())
+
+
+## v0.7.6: the switches two to a row and the rows in order, so the panel fits a 720-high screen
+## with the debug-build note showing.
+func _arrange() -> void:
+	var box: VBoxContainer = $Box
+	box.add_theme_constant_override("separation", 9)
+	var a := _pair("ShakeNumbersRow", shake_check, numbers_check)
+	var b := _pair("FpsVsyncRow", fps_check, vsync_check)
+	var order: Array = [$Box/Title, $Box/VolumeRow, fullscreen_check, _size_row, a, _fire_row, b, _limit_row,
+		log_check, _log_row, log_warn, log_path, $Box/Hint, back_button]
+	for i in order.size():
+		box.move_child(order[i], i)
+
+
+func _pair(row_name: String, left: Control, right: Control) -> HBoxContainer:
+	var row := HBoxContainer.new()
+	row.name = row_name
+	row.add_theme_constant_override("separation", 10)
+	$Box.add_child(row)
+	for c in [left, right]:
+		c.reparent(row, false)
+		c.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		c.size_flags_stretch_ratio = 1.0
+	return row
 
 
 func open() -> void:
@@ -215,6 +286,9 @@ func _sync() -> void:
 		fire_option.select(Settings.fire_quality)
 	if fps_check:
 		fps_check.set_pressed_no_signal(Settings.show_fps)
+	if vsync_check:
+		vsync_check.set_pressed_no_signal(Settings.vsync)
+		limit_option.select(maxi(0, Settings.FPS_LIMITS.find(Settings.max_fps)))
 	if log_check:
 		log_check.set_pressed_no_signal(Settings.debug_log)
 		log_path.text = ("LOG: " + DebugLog.path) if DebugLog.enabled else "THE DEBUG LOG IS OFF"

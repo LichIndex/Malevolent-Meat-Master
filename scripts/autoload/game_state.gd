@@ -8,7 +8,7 @@ signal changed                       # structural change: rebuild UI
 signal ticked                        # idle tick: refresh numbers/timers
 signal notify(text: String, color: Color)
 
-const SAVE_PATH := "user://meatmaster_v075_save.json"
+const SAVE_PATH := "user://meatmaster_v076_save.json"
 const SAVE_VERSION := 3            # 3 = v0.4 (loadouts, lanes, Library); 2 = v0.3, still loads
 
 var save_path: String = SAVE_PATH
@@ -379,6 +379,7 @@ func _set_aside(path: String) -> String:
 ## Saves from earlier versions, newest first: label, user folder, file, save version.
 ## Each version keeps its own user folder, so playing one never touches another.
 const OLD_SAVES := [
+	["v0.7.5", "MalevolentMeatMaster_v075", "meatmaster_v075_save.json", 3],
 	["v0.7.4", "MalevolentMeatMaster_v074", "meatmaster_v074_save.json", 3],
 	["v0.7.3", "MalevolentMeatMaster_v073", "meatmaster_v073_save.json", 3],
 	["v0.7.2", "MalevolentMeatMaster_v072", "meatmaster_v072_save.json", 3],

@@ -1,0 +1,257 @@
+extends Node
+## v0.7.6 checks: the build's identity; VSync and the frame limit (defaults, saving and loading,
+## bad values, the ceiling they make, what counts as slow for LIVE ULTRA's step-down, the FPS
+## counter's colours, the debug log's settings line and the run summary); the Settings panel
+## (the new switch and list, switches two to a row, everything fitting a 720-high screen with
+## the debug-build note showing); and the guide. On a display (the suite runs it on Xvfb too)
+## it also checks the window's VSync really changes and a 30 fps limit holds.
+##   godot --headless --path . res://tests/v076_test.tscn
+
+const TEST_SAVE := "user://v076_test_save.json"
+
+var passed := 0
+var failed := 0
+var _keep := {}
+
+
+func check(cond: bool, what: String) -> void:
+	if cond:
+		passed += 1
+		print("PASS ", what)
+	else:
+		failed += 1
+		print("FAIL ", what)
+
+
+func _ready() -> void:
+	GameState.save_path = TEST_SAVE
+	GameState.new_game()
+	_keep = {"vsync": Settings.vsync, "max_fps": Settings.max_fps}
+	_identity()
+	_defaults()
+	_config()
+	_ceiling()
+	_log_lines()
+	await _fast_frames()
+	await _panel()
+	_guide()
+	if DisplayServer.get_name() != "headless":
+		await _display()
+	Settings.set_value("vsync", _keep["vsync"])
+	Settings.set_value("max_fps", _keep["max_fps"])
+	_cleanup()
+	print("%d passed, %d failed" % [passed, failed])
+	get_tree().quit(1 if failed > 0 else 0)
+
+
+func _cleanup() -> void:
+	var real := ProjectSettings.globalize_path(TEST_SAVE)
+	var dir := real.get_base_dir()
+	for f in DirAccess.get_files_at(dir):
+		if f.begins_with(real.get_file()):
+			DirAccess.remove_absolute(dir.path_join(f))
+
+
+func _frames(n := 2) -> void:
+	for i in n:
+		await get_tree().process_frame
+
+
+func _identity() -> void:
+	var dir := String(ProjectSettings.get_setting("application/config/custom_user_dir_name"))
+	check(dir == "MalevolentMeatMaster_v076" and GameState.SAVE_PATH == "user://meatmaster_v076_save.json", "v0.7.6 keeps its own save folder and file")
+	check(str(GameState.OLD_SAVES[0][0]) == "v0.7.5" and str(GameState.OLD_SAVES[0][2]) == "meatmaster_v075_save.json", "a v0.7.5 save is the first one offered for import")
+	check(Wiki._version() == "v0.7.6", "the guide is for v0.7.6")
+	var menu: Node = load("res://scenes/main_menu.tscn").instantiate()
+	var footer := menu.find_child("Footer", true, false) as Label
+	check(footer != null and footer.text.begins_with("v0.7.6"), "the main menu says v0.7.6")
+	menu.free()
+
+
+# ----------------------------------------------------------------------- the settings
+func _defaults() -> void:
+	var fresh = load("res://scripts/autoload/settings.gd").new()
+	check(bool(fresh.vsync) and int(fresh.max_fps) == 0, "VSync on and no frame limit by default")
+	check(fresh.FPS_LIMITS == [0, 30, 60, 120, 144, 165, 240], "the frame limits offered")
+	fresh.free()
+
+
+func _config() -> void:
+	Settings.set_value("vsync", false)
+	Settings.set_value("max_fps", 144)
+	var cf := ConfigFile.new()
+	check(cf.load(Settings.PATH) == OK and cf.get_value("video", "vsync", true) == false and int(cf.get_value("video", "max_fps", 0)) == 144,
+		"VSync and the frame limit are saved with the settings")
+	var fresh = load("res://scripts/autoload/settings.gd").new()
+	fresh.read_config(cf)
+	check(not bool(fresh.vsync) and int(fresh.max_fps) == 144, "and read back")
+	cf.set_value("video", "max_fps", 75)
+	fresh.read_config(cf)
+	check(int(fresh.max_fps) == 0, "a frame limit that isn't offered reads as no limit")
+	fresh.free()
+	fresh = load("res://scripts/autoload/settings.gd").new()
+	fresh.read_config(ConfigFile.new())
+	check(bool(fresh.vsync) and int(fresh.max_fps) == 0 and int(fresh.fire_quality) == 3, "an older settings file without them keeps the defaults")
+	fresh.free()
+	Settings.set_value("vsync", true)
+	Settings.set_value("max_fps", 0)
+
+
+func _ceiling() -> void:
+	var S := Settings
+	S.vsync = true
+	S.max_fps = 0
+	check(is_equal_approx(S.fps_ceiling(60.0), 60.0) and is_equal_approx(S.slow_fps(60.0), 48.0), "VSync on a 60 Hz screen: ceiling 60, slow below 48 (as before)")
+	check(is_equal_approx(S.fps_ceiling(144.0), 144.0) and is_equal_approx(S.slow_fps(144.0), 48.0), "a 144 Hz screen: ceiling 144, slow still below 48")
+	check(is_equal_approx(S.fps_ceiling(0.0), 0.0), "an unknown refresh rate sets no ceiling")
+	S.max_fps = 30
+	check(is_equal_approx(S.fps_ceiling(60.0), 30.0) and is_equal_approx(S.slow_fps(60.0), 24.0), "a 30 fps limit: ceiling 30, slow only below 24 (so LIVE ULTRA doesn't step down for it)")
+	S.max_fps = 240
+	check(is_equal_approx(S.fps_ceiling(60.0), 60.0), "with VSync on the refresh rate caps a higher limit")
+	S.vsync = false
+	check(is_equal_approx(S.fps_ceiling(60.0), 240.0) and is_equal_approx(S.slow_fps(60.0), 48.0), "VSync off: the limit is the ceiling")
+	S.max_fps = 0
+	check(is_equal_approx(S.fps_ceiling(60.0), 0.0) and is_equal_approx(S.slow_fps(60.0), 48.0), "VSync off and no limit: no ceiling, slow below 48")
+	check(S.fps_grade(400.0, 60.0) == 2 and S.fps_grade(40.0, 60.0) == 1 and S.fps_grade(20.0, 60.0) == 0, "uncapped, the FPS counter is green at 55+, yellow at 30+, red below")
+	S.vsync = true
+	check(S.fps_grade(59.0, 60.0) == 2 and S.fps_grade(45.0, 60.0) == 1, "at 60 Hz: 59 is green, 45 yellow")
+	S.max_fps = 30
+	check(S.fps_grade(29.0, 60.0) == 2 and S.fps_grade(20.0, 60.0) == 1 and S.fps_grade(10.0, 60.0) == 0, "with a 30 limit, 29 fps reads green")
+	S.max_fps = 0
+	var src := FileAccess.get_file_as_string("res://scripts/run/fire_sim.gd")
+	check(src.contains("fps < Settings.slow_fps()") and not src.contains("fps < 48.0"), "LIVE ULTRA's step-down uses the slow mark from the settings")
+	src = FileAccess.get_file_as_string("res://scripts/autoload/settings.gd")
+	check(src.contains("[fps_grade(fps)]"), "the FPS counter's colour comes from fps_grade")
+
+
+func _log_lines() -> void:
+	Settings.vsync = true
+	Settings.max_fps = 0
+	var t := DebugLog._settings_text()
+	# (where a driver won't change VSync, as on a test display, the line also says what the window has)
+	var re := RegEx.create_from_string("vsync on( \\(window: \\w+\\))?, frame limit none$")
+	check(re.search(t) != null, "the debug log's settings line has VSync and the limit (%s)" % t)
+	check(Settings.pacing_text() == "vsync on, no frame limit", "the run summary's pacing note")
+	Settings.vsync = false
+	Settings.max_fps = 60
+	t = DebugLog._settings_text()
+	check(t.ends_with("vsync off, frame limit 60") and Settings.pacing_text() == "vsync off, frame limit 60", "and with VSync off and a limit")
+	Settings.vsync = true
+	Settings.max_fps = 0
+	var src := FileAccess.get_file_as_string("res://scripts/run/run_log.gd")
+	check(src.contains("Settings.pacing_text()"), "each run's frame summary says how frames were paced")
+
+
+# ----------------------------------------------------------------------- past 240 fps
+## VSync off can draw hundreds of frames a second: the fire must keep real time (it used to treat
+## any frame as at least 1/240 s, so past 240 fps it would have run fast).
+func _fast_frames() -> void:
+	var G := GameState
+	var before := Settings.fire_quality
+	Settings.fire_quality = 3
+	FireSim.auto_quality = false
+	G.new_game()
+	G.prepare_run()
+	var run: RunController = load("res://scenes/run.tscn").instantiate()
+	add_child(run)
+	await _frames(3)
+	var fs := run.fire_sim
+	run.process_mode = Node.PROCESS_MODE_DISABLED       # step it by hand
+	var t0: float = fs._t
+	for i in 48:
+		fs._process(1.0 / 480.0)
+	check(absf(fs._t - t0 - 0.1) < 0.0005, "48 frames at 480 fps move the fire on 0.1 s (%.4f)" % (fs._t - t0))
+	t0 = fs._t
+	fs._process(0.5)
+	check(absf(fs._t - t0 - 1.0 / 30.0) < 0.0001, "a long stall still counts as 1/30 s")
+	run.process_mode = Node.PROCESS_MODE_INHERIT
+	run.abandon()
+	await _frames(2)
+	run.queue_free()
+	await _frames(2)
+	Settings.set_value("fire_quality", before)
+	FireSim.auto_quality = true
+
+
+# ----------------------------------------------------------------------- the panel
+func _panel() -> void:
+	var p: SettingsPanel = load("res://scenes/ui/settings_panel.tscn").instantiate()
+	add_child(p)
+	await _frames(3)
+	check(p.vsync_check != null and p.vsync_check.text == "VSYNC" and p.vsync_check.button_pressed == Settings.vsync, "a VSYNC switch, showing the setting")
+	var names := []
+	for i in p.limit_option.item_count:
+		names.append(p.limit_option.get_item_text(i))
+	check(names == ["NONE", "30 FPS", "60 FPS", "120 FPS", "144 FPS", "165 FPS", "240 FPS"], "a FRAME LIMIT list (%s)" % ", ".join(names))
+	check(p.limit_option.selected == 0, "on NONE")
+	p.vsync_check.button_pressed = false
+	check(Settings.vsync == false, "switching VSYNC off sets it")
+	p.limit_option.select(3)
+	p.limit_option.item_selected.emit(3)
+	check(Settings.max_fps == 120, "picking 120 FPS sets the limit")
+	Settings.set_value("max_fps", 60)
+	Settings.set_value("vsync", true)
+	p._sync()
+	check(p.limit_option.selected == 2 and p.vsync_check.button_pressed, "the panel follows the settings")
+	var row_a := p.find_child("ShakeNumbersRow", true, false)
+	var row_b := p.find_child("FpsVsyncRow", true, false)
+	check(row_a != null and p.shake_check.get_parent() == row_a and p.numbers_check.get_parent() == row_a, "SCREEN SHAKE and DAMAGE NUMBERS share a row")
+	check(row_b != null and p.fps_check.get_parent() == row_b and p.vsync_check.get_parent() == row_b, "SHOW FPS and VSYNC share a row")
+	var box: VBoxContainer = p.get_node("Box")
+	var order := [p.get_node("Box/Title"), p.get_node("Box/VolumeRow"), p.fullscreen_check, p._size_row, row_a, p._fire_row, row_b, p._limit_row,
+		p.log_check, p._log_row, p.log_warn, p.log_path, p.get_node("Box/Hint"), p.back_button]
+	var idx := order.map(func(n): return n.get_index() if n.get_parent() == box else -1)
+	var sorted := idx.duplicate()
+	sorted.sort()
+	check(not idx.has(-1) and idx == sorted, "the rows are in order, BACK last")
+	p.log_warn.visible = true                  # the exported (debug) build shows its note
+	p.log_path.text = "LOG: C:/Games/MMM/MalevolentMeatMaster_v0.7.6/logs/mmm_2026-11-06_16-21-04_v0.7.6.log"
+	await _frames(2)
+	var h := p.get_combined_minimum_size().y
+	check(h <= 700.0, "the panel fits a 720-high screen with the debug-build note showing (%.0f px)" % h)
+	check(p.fire_option.item_count == 4 and p.size_option != null and p.log_check != null, "the other settings are all still there")
+	p.queue_free()
+	await _frames(1)
+	Settings.set_value("max_fps", 0)
+
+
+func _guide() -> void:
+	var md := Wiki.markdown()
+	check(md.contains("### Frame rate") and md.contains("**VSYNC**") and md.contains("**FRAME LIMIT**"), "the guide explains VSync and the frame limit")
+	check(md.contains("(30, 60, 120, 144, 165, 240)"), "listing the limits from the settings")
+	check(md.contains("under 80% of a lower frame limit"), "and when the fire steps down")
+	var bb := Wiki.to_bbcode(Wiki.page("help")["md"])
+	check(bb.contains("Frame rate"), "on the Saves, settings and logs page")
+
+
+# ----------------------------------------------------------------------- on a display
+func _display() -> void:
+	if Engine.get_write_movie_path() != "":
+		return
+	Settings.set_value("vsync", true)
+	await _frames(2)
+	var driver_ok := DisplayServer.window_get_vsync_mode() == DisplayServer.VSYNC_ENABLED
+	if not driver_ok:
+		# a driver that won't change VSync (Xvfb's software GL): the game must say so, not pretend
+		check(Settings.vsync_actual() == "off" and DebugLog._settings_text().contains("vsync on (window: off)"),
+			"where the driver can't switch VSync, the log says what the window really has")
+	Settings.set_value("vsync", false)
+	await _frames(2)
+	check(DisplayServer.window_get_vsync_mode() == DisplayServer.VSYNC_DISABLED and Settings.vsync_actual() == "off", "VSync off reaches the window")
+	Settings.set_value("max_fps", 30)
+	check(Engine.max_fps == 30, "the frame limit reaches the engine")
+	await _frames(10)
+	var t0 := Time.get_ticks_usec()
+	var f0 := Engine.get_process_frames()
+	while Time.get_ticks_usec() - t0 < 1500000:
+		await get_tree().process_frame
+	var fps := float(Engine.get_process_frames() - f0) / (float(Time.get_ticks_usec() - t0) / 1000000.0)
+	check(fps > 24.0 and fps < 33.0, "and holds the game to about 30 fps (%.1f)" % fps)
+	Settings.set_value("max_fps", 0)
+	check(Engine.max_fps == 0, "NONE lifts it")
+	Settings.set_value("vsync", true)
+	await _frames(2)
+	if driver_ok:
+		check(DisplayServer.window_get_vsync_mode() == DisplayServer.VSYNC_ENABLED and Settings.vsync_actual() == "on", "VSync back on")
+	else:
+		print("(this display's driver can't switch VSync on; the round trip is checked where it can)")

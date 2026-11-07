@@ -452,7 +452,7 @@ static func burn_view(e: Enemy) -> Vector2:
 
 # ------------------------------------------------------------------ per frame
 func _process(delta: float) -> void:
-	var dt := clampf(delta, 1.0 / 240.0, 1.0 / 30.0)
+	var dt := clampf(delta, 0.0005, 1.0 / 30.0)      # v0.7.6: VSync off can run far past 240 fps; the fire keeps real time
 	_t += dt
 	var ft: Flamethrower = run.player.thrower
 	var live_bursts: Array = []
@@ -767,7 +767,7 @@ func _check_speed(dt: float, ft: Flamethrower) -> void:
 		return
 	_fps_checked = true
 	var fps := Engine.get_frames_per_second()
-	if fps > 0.0 and fps < 48.0:
+	if fps > 0.0 and fps < Settings.slow_fps():      # v0.7.6: 48, or 80% of a lower frame limit
 		step_down()
 
 

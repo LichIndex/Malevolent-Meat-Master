@@ -12,7 +12,7 @@ A pig with a flamethrower roasts mutants for meat. This page only hosts the Wind
 2. Double-click `MalevolentMeatMaster_v{v}.exe`. Nothing else to install.
 3. Windows may say *Windows protected your PC*, because the game isn't code-signed. Click **More info**, then **Run anyway**. It only asks the first time.
 
-It needs 64-bit Windows 10 or 11 and a graphics card with OpenGL 3.3 (almost any from the last ten years). If it opens to a black window or closes at once, update the graphics driver. If it runs slowly, set **Settings > FIRE EFFECTS** to LIVE HIGH, LIVE LOW or CLASSIC (it starts on LIVE ULTRA, the richest fire, and steps down by itself if your computer can't keep up).
+It needs 64-bit Windows 10 or 11 and a graphics card with OpenGL 3.3 (almost any from the last ten years). If it opens to a black window or closes at once, update the graphics driver. If it runs slowly, set **Settings > FIRE EFFECTS** to LIVE HIGH, LIVE LOW or CLASSIC (it starts on LIVE ULTRA, the richest fire, and steps down by itself if your computer can't keep up). To see your real frame rate, turn **VSYNC** off in Settings (with it on, the FPS counter stops at your screen's refresh rate).
 
 ## How to play
 

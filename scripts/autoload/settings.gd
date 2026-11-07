@@ -1,6 +1,6 @@
 extends Node
 ## Player settings (volume, window mode and size, screen shake, damage numbers, fire effects, FPS counter,
-## v0.7.1: the debug log).
+## v0.7.1: the debug log, v0.7.6: VSync and a frame limit).
 ## Stored apart from the game save in user://settings.cfg, so wiping the save
 ## or starting a new game keeps them.
 
@@ -30,6 +30,14 @@ var fire_quality := 3
 var show_fps := true
 ## v0.7.1: write a debug log next to the game (DebugLog).
 var debug_log := true
+## v0.7.6: VSync. On (the default), the game draws one frame per screen refresh (60 a second on a
+## 60 Hz screen) with no tearing. Off, it draws as fast as it can, up to the frame limit, so the
+## FPS counter shows what the machine can really do (the picture may tear).
+var vsync := true
+## v0.7.6: the most frames a second the game draws (0 = no limit). With VSync on, the screen's
+## refresh rate is a limit too.
+var max_fps := 0
+const FPS_LIMITS := [0, 30, 60, 120, 144, 165, 240]
 
 var _fps_layer: CanvasLayer
 var _fps_label: Label
@@ -40,17 +48,27 @@ func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	var cf := ConfigFile.new()
 	if cf.load(PATH) == OK:
-		volume = clampf(float(cf.get_value("audio", "volume", volume)), 0.0, 1.0)
-		fullscreen = bool(cf.get_value("video", "fullscreen", fullscreen))
-		window_w = int(cf.get_value("video", "window_w", window_w))
-		window_h = int(cf.get_value("video", "window_h", window_h))
-		screen_shake = bool(cf.get_value("game", "screen_shake", screen_shake))
-		damage_numbers = bool(cf.get_value("game", "damage_numbers", damage_numbers))
-		fire_quality = clampi(int(cf.get_value("video", "fire_quality", fire_quality)), 0, 3)
-		show_fps = bool(cf.get_value("video", "show_fps", show_fps))
-		debug_log = bool(cf.get_value("game", "debug_log", debug_log))
+		read_config(cf)
 	_make_fps_counter()
 	apply()
+
+
+## Takes the values from a loaded settings file (anything missing keeps its current value;
+## anything out of range is pulled back in).
+func read_config(cf: ConfigFile) -> void:
+	volume = clampf(float(cf.get_value("audio", "volume", volume)), 0.0, 1.0)
+	fullscreen = bool(cf.get_value("video", "fullscreen", fullscreen))
+	window_w = int(cf.get_value("video", "window_w", window_w))
+	window_h = int(cf.get_value("video", "window_h", window_h))
+	screen_shake = bool(cf.get_value("game", "screen_shake", screen_shake))
+	damage_numbers = bool(cf.get_value("game", "damage_numbers", damage_numbers))
+	fire_quality = clampi(int(cf.get_value("video", "fire_quality", fire_quality)), 0, 3)
+	show_fps = bool(cf.get_value("video", "show_fps", show_fps))
+	debug_log = bool(cf.get_value("game", "debug_log", debug_log))
+	vsync = bool(cf.get_value("video", "vsync", vsync))
+	max_fps = int(cf.get_value("video", "max_fps", max_fps))
+	if not FPS_LIMITS.has(max_fps):
+		max_fps = 0
 
 
 func set_value(key: String, value) -> void:
@@ -66,6 +84,7 @@ func apply() -> void:
 	var bus := AudioServer.get_bus_index("Master")
 	AudioServer.set_bus_volume_db(bus, linear_to_db(maxf(volume, 0.0001)))
 	AudioServer.set_bus_mute(bus, volume <= 0.001)
+	_apply_frame_pacing()
 	if DisplayServer.get_name() == "headless" or OS.get_name() == "Web":
 		return
 	# v0.6.3: through the root Window, so Godot's own idea of the size (and the
@@ -84,6 +103,71 @@ func apply() -> void:
 
 
 var _applied_size := Vector2i.ZERO
+
+
+## v0.7.6: VSync and the frame limit. Left alone without a window (headless tests) and while
+## recording a movie (which sets its own pace). On the web the browser decides VSync.
+func _apply_frame_pacing() -> void:
+	if DisplayServer.get_name() == "headless" or Engine.get_write_movie_path() != "":
+		return
+	Engine.max_fps = max_fps
+	if OS.get_name() != "Web":
+		DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_ENABLED if vsync else DisplayServer.VSYNC_DISABLED)
+
+
+## The VSync mode the window is in ("on", "off", "adaptive", "mailbox"; "n/a" without one).
+## (A graphics driver set to force VSync can still hold the game to the refresh rate; the game
+## can't see that, but the FPS counter will stay at the refresh rate.)
+func vsync_actual() -> String:
+	if DisplayServer.get_name() == "headless":
+		return "n/a"
+	match DisplayServer.window_get_vsync_mode():
+		DisplayServer.VSYNC_DISABLED:
+			return "off"
+		DisplayServer.VSYNC_ADAPTIVE:
+			return "adaptive"
+		DisplayServer.VSYNC_MAILBOX:
+			return "mailbox"
+	return "on"
+
+
+## The most frames a second the game should manage: the frame limit, and with VSync on the
+## screen's refresh rate, whichever is lower (0 = no ceiling).
+func fps_ceiling(hz := -1.0) -> float:
+	if hz < 0.0:
+		hz = _refresh_rate()
+	var c := float(max_fps)
+	if vsync and hz > 1.0:
+		c = hz if c <= 0.0 else minf(c, hz)
+	return c
+
+
+## "vsync on, no frame limit" and so on, for the run log's frame summary.
+func pacing_text() -> String:
+	return "vsync %s, %s" % ["on" if vsync else "off", ("frame limit %d" % max_fps) if max_fps > 0 else "no frame limit"]
+
+
+## Frames a second below which a run counts as slow (LIVE ULTRA and LIVE HIGH step down): 48, or
+## 80% of a lower ceiling, so a 30 fps limit doesn't count as slow.
+func slow_fps(hz := -1.0) -> float:
+	var c := fps_ceiling(hz)
+	return 48.0 if c <= 0.0 else minf(48.0, c * 0.8)
+
+
+func _refresh_rate() -> float:
+	if DisplayServer.get_name() == "headless":
+		return -1.0
+	var hz := DisplayServer.screen_get_refresh_rate(DisplayServer.window_get_current_screen())
+	return -1.0 if is_nan(hz) else hz
+
+
+## How the FPS counter colours a reading: 2 = good (green), 1 = so-so (yellow), 0 = slow (red),
+## measured against the ceiling so a 30 fps limit reads green at 30.
+func fps_grade(fps: float, hz := -1.0) -> int:
+	var c := fps_ceiling(hz)
+	var good := 55.0 if c <= 0.0 else minf(55.0, c * 0.92)
+	var ok := 30.0 if c <= 0.0 else minf(30.0, c * 0.5)
+	return 2 if fps >= good else (1 if fps >= ok else 0)
 
 
 ## v0.6.3: pick a windowed size (Vector2i.ZERO = the biggest that fits).
@@ -165,6 +249,8 @@ func save() -> void:
 	cf.set_value("video", "fire_quality", fire_quality)
 	cf.set_value("video", "show_fps", show_fps)
 	cf.set_value("game", "debug_log", debug_log)
+	cf.set_value("video", "vsync", vsync)
+	cf.set_value("video", "max_fps", max_fps)
 	cf.save(PATH)
 
 
@@ -210,6 +296,6 @@ func _update_fps() -> void:
 			break
 	_fps_label.visible = not covered
 	var fps := Engine.get_frames_per_second()
-	var col := Color("9be564") if fps >= 55.0 else (Color("f6c453") if fps >= 30.0 else Color("ff6b5a"))
+	var col: Color = [Color("ff6b5a"), Color("f6c453"), Color("9be564")][fps_grade(fps)]
 	_fps_label.add_theme_color_override("font_color", col)
 	_fps_label.text = "%d FPS  %.1f MS" % [int(round(fps)), 1000.0 / maxf(fps, 1.0)]

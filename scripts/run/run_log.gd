@@ -286,8 +286,8 @@ func finish(extracted: bool) -> void:
 	if rc and rc.t_on > 0.0:
 		DebugLog.detail("Shoggoth remote: drove %d%% of the run (%s), ate %d cuts, %s" % [int(round(rc.share() * 100.0)), DebugLog.dur(rc.t_on), rc.eaten,
 			("called the truck: " + rc.called) if rc.called != "" else "didn't call the truck"])
-	DebugLog.detail("most mutants up at once %d; %d frames (%.0f fps average), slowest %.0f ms, %d hitches, lowest %ds average %.0f fps" % [
-		_peak_alive, _frames, _frames / a, _worst_ms, _hitches, int(SNAPSHOT_EVERY), _fps_min if _fps_min < 9999.0 else _frames / a])
+	DebugLog.detail("most mutants up at once %d; %d frames (%.0f fps average), slowest %.0f ms, %d hitches, lowest %ds average %.0f fps (%s)" % [
+		_peak_alive, _frames, _frames / a, _worst_ms, _hitches, int(SNAPSHOT_EVERY), _fps_min if _fps_min < 9999.0 else _frames / a, Settings.pacing_text()])
 	var mats := []
 	for m in WorldDB.MAT_ORDER:
 		mats.append("%d %s" % [int(floor(float(r.get("mats", {}).get(m, 0.0)))), m])
