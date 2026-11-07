@@ -239,7 +239,16 @@ func _refine_tab() -> void:
 			(x as Button).pressed.emit()
 	await _frames(2)
 	check(G.cash < cash, "and they work")
-	# Space locks and unlocks the part being refined
+	# the LOCK button, and Space, lock and unlock the part being refined
+	var rl := rt._part.find_child("LockButton", true, false) as Button
+	check(rl != null and rl.text == "LOCK  [SPACE]", "the Refine tab has LOCK [SPACE]")
+	rl.pressed.emit()
+	await _frames(3)
+	rl = rt._part.find_child("LockButton", true, false) as Button
+	check(G.is_locked(G.find_item(int(a["uid"]))) and rl != null and rl.text == "UNLOCK  [SPACE]", "which locks the part (and turns to UNLOCK)")
+	rl.pressed.emit()
+	await _frames(3)
+	check(not G.is_locked(G.find_item(int(a["uid"]))), "and unlocks it")
 	await _press(KEY_SPACE)
 	check(G.is_locked(G.find_item(int(a["uid"]))), "Space locks the part being refined")
 	await _press(KEY_SPACE)

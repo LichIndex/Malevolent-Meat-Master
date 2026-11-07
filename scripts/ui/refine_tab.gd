@@ -315,7 +315,13 @@ func _refresh_details() -> void:
 		_part.note("PICK A PART ON THE LEFT. THE FILTERS NARROW THE LIST: SLOT, LANE, TIER, QUALITY, AN AFFIX IT CARRIES, OR WHETHER IT'S EQUIPPED, ON THE CREW, LOCKED OR IN A LOADOUT.", UITheme.TEXT)
 		return
 	_part.header("Refine", UITheme.ACCENT, "icon_bench", wb._wallet_line())
-	if wb.refine_head(_part, it):
+	var headed := wb.refine_head(_part, it)
+	# v0.7.7: lock or unlock it here too (Space does the same)
+	var locked := GameState.is_locked(it)
+	var lk := _part.action(("UNLOCK" if locked else "LOCK") + "  [SPACE]", {}, _toggle_lock)
+	lk.name = "LockButton"
+	lk.tooltip_text = "A locked part can't be scrapped, broken down or mass-scrapped. You can still wear, refine and re-forge it. Space does the same."
+	if headed:
 		wb.refine_quality(_part, it)
 		_part.sep()
 		wb.refine_mutate(_part, it)
@@ -323,6 +329,14 @@ func _refresh_details() -> void:
 		_affixes.header("Affixes", UITheme.ACCENT, "icon_shards", "%d on this part" % (it.get("affixes", []) as Array).size())
 		wb.refine_affixes(_affixes, it)
 	_restore.call_deferred(keep_a, keep_b)
+
+
+func _toggle_lock() -> void:
+	var it := GameState.find_item(wb.refine_uid)
+	if it.is_empty():
+		return
+	GameState.set_locked(wb.refine_uid, not GameState.is_locked(it))
+	Sfx.play("ui_click", -6.0)
 
 
 ## v0.7.7: Space locks or unlocks the part being refined.
