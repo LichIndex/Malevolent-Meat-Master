@@ -25,6 +25,7 @@ static func pages() -> Array:
 		{"id": "sets", "title": "Sets", "md": _sets()},
 		{"id": "exotics", "title": "Exotic parts", "md": _exotics()},
 		{"id": "fuels", "title": "Fuels and stills", "md": _fuels()},
+		{"id": "reactions", "title": "Fuel reactions", "md": _reactions()},
 		{"id": "mutants", "title": "Mutants", "md": _mutants()},
 		{"id": "places", "title": "Destinations and factions", "md": _places()},
 		{"id": "meat", "title": "Meat, sauce and selling", "md": _meat()},
@@ -681,6 +682,48 @@ static func _fuels() -> String:
 		var a: Dictionary = FuelDB.ATTACHMENTS[id]
 		at.append([a["name"], a["kind"], a["desc"]])
 	L.append(_table(["Attachment", "Sub-slot", "Effect"], at))
+	return "\n".join(L)
+
+
+## v0.9.4: fuel reactions (RunReactions), with the numbers as they stand.
+static func _reactions() -> String:
+	var B := Balance
+	var L := PackedStringArray()
+	L.append("Swap fuels and they **react**. When stacks of one fuel land on a mutant that's still burning with another, the burning fuel's reaction goes off. A word pops on the mutant and the fire shows it (on LIVE HIGH and ULTRA).")
+	L.append("")
+	L.append("- **It takes a swap.** The fuel that lands has to be a different one from the last fuel that landed on that mutant. Holding one fuel never reacts.")
+	L.append("- **What counts as landing:** the gun's stream and your gear's effects (Gatling Drum, Still Hot, Vent bursts, set pools and blasts, chains). Part mutations (Spreading, Toxic, Volatile, Chilling) don't, and neither does a reaction's own fire.")
+	L.append("- **How often:** each reaction goes off at most once every %s s on one mutant (some wait longer: see the table)." % _n(B.REACT_CD))
+	L.append("- **Flashpoint** burns a stack out the instant it lands, so nothing is left burning to react with.")
+	L.append("")
+	L.append("### The seven reactions (the burning fuel's)")
+	L.append(_table(["Burning fuel", "Reaction", "What it does"], [
+		["Rendered Lard", "Spatter", "Copies of %s of its stacks splash onto the nearest mutant within %d px (the burning one keeps its own). At most every %s s on one mutant." % [_p(B.SPATTER_SHARE, false), int(B.SPATTER_REACH), _n(B.SPATTER_CD)]],
+		["Thermite Slurry", "Breach", "For %s s, every other fuel hits armor at %s, however weak it usually is against armor." % [_n(B.BREACH_SECONDS), "full strength" if B.BREACH_MULT <= 1.0 else _x(B.BREACH_MULT) + " or better"]],
+		["Ion Gel", "Static jolt", "A %s s stun (half on a boss), at most every %s s." % [_n(B.JOLT_STUN), _n(B.JOLT_CD)]],
+		["Swamp Napalm", "Burn-off", "Its stacks burn out %s as fast for %s the damage a tick: %s in all, much sooner. A stack burns off once." % [_x(1.0 / B.BURNOFF_TIME), _x(B.BURNOFF_DMG), _x(B.BURNOFF_DMG * B.BURNOFF_TIME)]],
+		["Rocket Hooch", "Flashover", "Everything its stacks had left lands at once, %s, and they're gone." % _x(B.FLASHOVER_MULT)],
+		["Rad Syrup", "Fallout", "For %s s the arriving fuel's stacks grow with age, like Rad Syrup's." % _n(B.FALLOUT_SECONDS)],
+		["Fryer Oil", "Hot oil", "For %s s every other fuel hits health %s." % [_n(B.HOT_OIL_SECONDS), _p(B.HOT_OIL_BONUS)]],
+	]))
+	L.append("")
+	L.append("### Combos (two fuels together)")
+	L.append(_table(["Fuels", "Combo", "What it does"], [
+		["Thermite + Ion Gel", "Thermal shock", "Shields and armor break together: %s of what's left of each, but no more than %s the damage the Thermite and Ion burns have left on that mutant. At most every %s s." % [_p(B.SHOCK_SHARE, false), _x(B.SHOCK_CAP), _n(B.SHOCK_CD)]],
+		["Swamp Napalm + Rocket Hooch", "Inferno", "A flashover on a mutant burning with Napalm throws %s of its Napalm onto up to %d mutants nearby." % [_p(B.INFERNO_SHARE, false), B.INFERNO_TARGETS]],
+		["Rendered Lard + Swamp Napalm", "Tar", "Slowed %s for %s s, and every burn on it lasts %s s longer (once a stack)." % [_p(B.TAR_SLOW, false), _n(B.TAR_SECONDS), _n(B.TAR_EXTEND)]],
+		["Ion Gel + Rad Syrup", "Isotope arc", "A jolt carries %s of the aged Rad stacks to the nearest mutant within %d px." % [_p(B.ARC_SHARE, false), int(B.ARC_REACH)]],
+	]))
+	L.append("")
+	L.append("### Reaction power")
+	var cat: Dictionary = ItemDB.AFFIXES.get("catalytic", {})
+	if not cat.is_empty():
+		L.append("- The **Catalytic** affix rolls %s to %s **reaction power** on a part (more on better parts). A reaction is as strong as the burning fuel's reaction power; a combo takes the stronger of its two fuels." % [_p(float(cat["min"])), _p(float(cat["max"]))])
+	L.append("- The BALANCE menu's **Fuel reactions** knob scales every reaction (0 turns them off).")
+	L.append("")
+	L.append("### Telling fuels apart")
+	L.append("- On LIVE HIGH and ULTRA each fuel's flame has its own look: Lard's black smoke, Thermite's white-hot core, Ion Gel's arcs, Napalm's bog-gas bubbles, Hooch's afterburner jet with shock diamonds, Rad Syrup's sinking flame and fallout motes, Fryer Oil's popping oil. Where two fuels meet the colours blend, and a bright seam flickers on a mutant that's about to react.")
+	L.append("- The flamethrower wears its fuels too (Settings: **FUEL STYLES**). Each tank wears its own fuel's look; the gun, the hose and the rack wear the loaded tank's, and change when you swap.")
 	return "\n".join(L)
 
 

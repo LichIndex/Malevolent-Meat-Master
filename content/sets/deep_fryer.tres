@@ -6,19 +6,21 @@
 
 [sub_resource type="Resource" id="Resource_lrww0"]
 script = ExtResource("1_xxseb")
-text = "Kills drop +25% raw meat"
+text = "Kills drop +25% raw meat; +30% stack damage"
+stat_1 = "potency_pct"
+amount_1 = 0.3
 kill_cuts = 0.25
 
 [sub_resource type="Resource" id="Resource_8xdrg"]
 script = ExtResource("1_xxseb")
-text = "+40% stack damage within 220 px"
-near_pct = 0.4
+text = "+80% stack damage within 220 px"
+near_pct = 0.8
 
 [sub_resource type="Resource" id="Resource_qjxgk"]
 script = ExtResource("1_xxseb")
-text = "BATTERED: mutants within 220 px take +1% per stack on them (up to +60%)"
-battered = 0.01
-battered_cap = 0.6
+text = "BATTERED: mutants within 220 px take +2% per stack on them (up to +100%)"
+battered = 0.02
+battered_cap = 1.0
 [sub_resource type="Resource" id="Resource_03qcp"]
 script = ExtResource("2_qymde")
 id = "deep_fryer_nozzle"
