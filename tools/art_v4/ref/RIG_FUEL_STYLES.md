@@ -99,3 +99,19 @@ Once every guide is in, it gets built into the game: the parts stay greyscale fo
   - an olive trumpet nozzle;
   - a brass under-rod igniter with a hooked tip.
 - **Feel:** army surplus left in a swamp. Olive drab and brass, with murky green and mud as the fuel's colours (no glow).
+
+## Rendered Lard (`style_fuel_lard_mj.png`)
+- **Only three tanks are shown.** The four-tank layout stays when it's built.
+- **Congealed fat:** each tank's dome is coated in pale yellow-cream lard that has run down the sides in thick drips, like candle wax. It's the bright colour.
+- **Caps:** cheesecloth tied over each valve top like a jam-jar cover, with amber knobs.
+- **Hooks and twine:** black butcher's S-hooks hang off the rack's rail, and twine is wound around the tanks.
+- **Rack:** dark green-black, with a rusty copper riser pipe at the hose end. A dark canister filter sits at the foot.
+- **Hose:** brown and ribbed.
+- **Gun:**
+  - black, with copper and brown fittings;
+  - a pump with a wooden handle, like a tap;
+  - a black tarp draped over the shroud, held on by little hooks;
+  - a heavy black ribbed barrel and a black trumpet nozzle;
+  - a copper under-pipe with a thin igniter rod.
+  - There's a soft drop shadow under it all.
+- **Feel:** a butcher's back room or a rendering plant. Black metal, copper, twine and cheesecloth, with dripping cream-yellow fat.
