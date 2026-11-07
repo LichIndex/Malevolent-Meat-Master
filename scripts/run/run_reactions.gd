@@ -82,7 +82,7 @@ func landed(e: Enemy, key: int) -> void:
 		var pw := power(ka)
 		match String(OF_FUEL.get(fa, "")):
 			"spatter":
-				if _ready(e, "spatter"):
+				if _ready(e, "spatter", Balance.SPATTER_CD):
 					_spatter(e, ka, lc, pw)
 			"breach":
 				if _ready(e, "breach"):
@@ -121,9 +121,23 @@ func landed(e: Enemy, key: int) -> void:
 	if pair.has("fuel_thermite") and pair.has("fuel_ion") and (fb == "fuel_thermite" or fb == "fuel_ion") \
 			and run.clock - float(e.react_t.get("shock", -99.0)) >= Balance.SHOCK_CD:
 		e.react_t["shock"] = run.clock
-		var share := minf(0.9, Balance.SHOCK_SHARE * maxf(cpw["fuel_thermite"], cpw["fuel_ion"]))
-		e.pools["shield"] *= 1.0 - share
-		e.pools["armor"] *= 1.0 - share
+		var spw := maxf(cpw["fuel_thermite"], cpw["fuel_ion"])
+		var share := minf(0.9, Balance.SHOCK_SHARE * spw)
+		var cut_s: float = e.pools["shield"] * share
+		var cut_a: float = e.pools["armor"] * share
+		if Balance.SHOCK_CAP > 0.0:          # it breaks no more than the two fuels' burns had left, x SHOCK_CAP
+			var left := 0.0
+			for k in e.burns:
+				var f := fuel_of(int(k))
+				if f == "fuel_thermite" or f == "fuel_ion":
+					left += (e.burns[k] as BurnStacks).remaining_damage(lc)
+			var cap := Balance.SHOCK_CAP * spw * left
+			if cut_s + cut_a > cap:
+				var k2 := cap / maxf(0.001, cut_s + cut_a)
+				cut_s *= k2
+				cut_a *= k2
+		e.pools["shield"] -= cut_s
+		e.pools["armor"] -= cut_a
 		_went(e, "shock", key)
 	if flashed and (fb == "fuel_napalm" or burning.has("fuel_napalm")):
 		_inferno(e, lc, maxf(cpw.get("fuel_napalm", 0.0), cpw.get("fuel_hooch", 0.0)))
@@ -139,8 +153,8 @@ func landed(e: Enemy, key: int) -> void:
 	_busy = false
 
 
-func _ready(e: Enemy, id: String) -> bool:
-	if run.clock - float(e.react_t.get(id, -99.0)) < Balance.REACT_CD:
+func _ready(e: Enemy, id: String, cd := -1.0) -> bool:
+	if run.clock - float(e.react_t.get(id, -99.0)) < (Balance.REACT_CD if cd < 0.0 else cd):
 		return false
 	e.react_t[id] = run.clock
 	return true
