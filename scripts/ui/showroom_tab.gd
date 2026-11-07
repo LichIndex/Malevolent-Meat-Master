@@ -7,10 +7,12 @@ extends Control
 ## exotics and the guide page.
 ## v0.8.8: CUSTOM ORDERS. Builds you compose yourself (from the kit you wear, or CUSTOMIZE on an
 ## ad), listed at the top on the left; the right side edits one and orders it like an ad.
+## v0.9.0: sixty ads, ten in stock at a time (two of each style), new stock after every run. Ads on
+## order stay listed, and so does the one you're looking at.
 
 var hub: Node                        # set by the hub (for its links to Craft and the guide)
 var arch := ""                       # the style filter ("" = all)
-var current := "grease_bomber"
+var current := ""                    # (the first ad in stock)
 var order_for := 0                   # v0.8.2: who ORDER and PUT IT ON are for (0 = you, else a crew id)
 var _left: PanelKit
 var _scroll: ScrollContainer
@@ -63,7 +65,7 @@ func show_ad(id: String) -> void:
 
 func set_arch(a: String) -> void:
 	arch = a
-	var shown := BuildAds.of_arch(a)
+	var shown := BuildAds.shown(a)
 	if not shown.is_empty() and not shown.any(func(x): return x["id"] == current):
 		current = shown[0]["id"]
 		_scroll.scroll_vertical = 0
@@ -74,7 +76,7 @@ func _rebuild() -> void:
 	var keep := _scroll.scroll_vertical
 	GameState.memo_begin()                      # v0.8.6: plans and stash reads shared across the page
 	if BuildAds.get_ad(current).is_empty():
-		current = String(BuildAds.ADS[0]["id"])     # (a custom build that was thrown away)
+		current = String(BuildAds.shown("")[0]["id"])     # (a custom build that was thrown away)
 	_build_left()
 	for c in _body.get_children():
 		_body.remove_child(c)
@@ -94,7 +96,7 @@ func _restore(v: int) -> void:
 
 func _build_left() -> void:
 	_left.clear()
-	_left.header("Showroom", UITheme.ACCENT, "icon_flame", "%d flamethrowers, all lab-tested" % BuildAds.ADS.size())
+	_left.header("Showroom", UITheme.ACCENT, "icon_flame", "%d of %d in stock, new every run" % [GameState.showroom.size(), BuildAds.ADS.size()])
 	var sum := BuildAds.stash_summary()          # v0.8.6: the stash read once for the whole list
 	# v0.8.8: your own builds
 	var nb := UITheme.button("+ CUSTOM ORDER")
@@ -130,7 +132,7 @@ func _build_left() -> void:
 		b.pressed.connect(_pick_arch.bind(a))
 		row.add_child(b)
 	_left.sep()
-	for ad in BuildAds.of_arch(arch):
+	for ad in BuildAds.shown(arch, current):
 		_ad_row(ad, sum)
 
 
@@ -247,8 +249,8 @@ func _ad(ad: Dictionary) -> void:
 	if not up.is_empty():
 		_head(k, "NOW AVAILABLE: THE EXOTIC UPGRADE", Color(ItemDB.EXOTIC_COLOR))
 		var gain := float(up["gain"])
-		var ut := k.text("[color=#%s]%s[/color] (THE EXOTIC %s IGNITER III%s). %s.\n[color=#%s]LAB: %s%.1f THREAT. %s[/color]" % [
-			ItemDB.EXOTIC_COLOR, String(up["name"]).to_upper(), BuildAds.fuel_name(up["fuel"]).to_upper(),
+		var ut := k.text("[color=#%s]%s[/color] (%s, IN PLACE OF THE %s PIECE%s). %s.\n[color=#%s]LAB: %s%.1f THREAT. %s[/color]" % [
+			ItemDB.EXOTIC_COLOR, String(up["name"]).to_upper(), BuildAds.upgrade_kind(up).to_upper(), String(ItemDB.SLOT_NAMES[up["slot"]]).to_upper(),
 			("; THE FUEL BECOMES " + String(up["transform"]).to_upper()) if up["transform"] != "" else "", String(up["text"]).to_upper(),
 			UITheme.TEXT_DIM.to_html(false), "+" if gain >= 0.0 else "", gain, String(up["quip"]).to_upper()])
 		ut.name = "Upgrade"
@@ -507,7 +509,7 @@ func _custom(ad: Dictionary) -> void:
 	db.pressed.connect(func():
 		GameState.delete_custom_ad(id)
 		Sfx.play("ui_click", -6.0)
-		current = String(BuildAds.ADS[0]["id"])
+		current = String(BuildAds.shown("")[0]["id"])
 		_rebuild())
 	top.add_child(db)
 	k.add_child(_wrap("PICK WHAT YOU WANT. THE 8-BALL FARMS, CRAFTS AND PUTS IT ON LIKE ANY AD; HOW WELL IT FIGHTS IS UP TO YOU.", 15, UITheme.TEXT_DIM))

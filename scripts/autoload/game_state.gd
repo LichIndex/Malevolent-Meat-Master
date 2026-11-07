@@ -10,7 +10,7 @@ signal kitchen_changed               # v0.8.3: pots, sauces, the counter, the sm
 signal wallet_changed                # v0.8.3: only amounts changed (Sprinkles, materials): refresh numbers and prices
 signal notify(text: String, color: Color)
 
-const SAVE_PATH := "user://meatmaster_v089_save.json"
+const SAVE_PATH := "user://meatmaster_v090_save.json"
 ## v0.7.10: three save slots. Slot 1 is SAVE_PATH; slots 2 and 3 add "_2" and "_3" before ".json"
 ## (slot_path). The slot last played is remembered in Settings (save_slot).
 const SLOT_COUNT := 3
@@ -360,6 +360,9 @@ func _reset_state() -> void:
 	loadouts = []
 	custom_ads = []                      # v0.8.8
 	next_custom = 1
+	showroom = []                        # v0.9.0
+	showroom_seen = []
+	restock_showroom()
 	target_pick = {}
 	board = []
 	gauntlet_armed = false
@@ -413,7 +416,7 @@ func save_game() -> void:
 		"cat_queue": cat_queue, "cat_acc": cat_acc, "stats": stats, "best_threat_at": best_threat_at,
 		"last_tick": last_tick, "in_run": in_run,
 		"mutagen": mutagen, "lane_blueprints": lane_blueprints, "library": library, "loadouts": loadouts,
-		"custom_ads": custom_ads, "next_custom": next_custom,
+		"custom_ads": custom_ads, "next_custom": next_custom, "showroom": showroom, "showroom_seen": showroom_seen,
 		"target_pick": target_pick, "board": board,
 		"crew": crew, "next_crew_id": next_crew_id,
 		"remote_on": remote_on, "remote_truck": remote_truck,
@@ -493,6 +496,7 @@ func _set_aside(path: String) -> String:
 ## Saves from earlier versions, newest first: label, user folder, file, save version.
 ## Each version keeps its own user folder, so playing one never touches another.
 const OLD_SAVES := [
+	["v0.8.9", "MalevolentMeatMaster_v089", "meatmaster_v089_save.json", 3, 3],
 	["v0.8.8", "MalevolentMeatMaster_v088", "meatmaster_v088_save.json", 3, 3],
 	["v0.8.7", "MalevolentMeatMaster_v087", "meatmaster_v087_save.json", 3, 3],
 	["v0.8.6", "MalevolentMeatMaster_v086", "meatmaster_v086_save.json", 3, 3],
@@ -844,6 +848,15 @@ func _load_data(d: Dictionary) -> bool:
 			if not ca.is_empty() and _custom_index(String(ca["id"])) < 0:
 				custom_ads.append(ca)
 				next_custom = maxi(next_custom, int(String(ca["id"]).trim_prefix("custom_")) + 1)
+	showroom = []                        # v0.9.0: the Showroom's stock (an older save gets new stock)
+	showroom_seen = []
+	for key in ["showroom", "showroom_seen"]:
+		var into: Array = showroom if key == "showroom" else showroom_seen
+		for sid in (d.get(key, []) if d.get(key, []) is Array else []):
+			if not BuildAds.get_ad(String(sid)).is_empty() and not String(sid).begins_with("custom_") and not into.has(String(sid)):
+				into.append(String(sid))
+	if not _stock_ok():
+		restock_showroom()
 	target_pick = d.get("target_pick", {}) if d.get("target_pick", {}) is Dictionary else {}
 	board = []
 	for b in d.get("board", []):
@@ -4137,7 +4150,7 @@ func plan_for_ad(ad: Dictionary) -> Dictionary:
 					break
 				eq[sw["slot"]] = sw["uid"]
 				have += 1
-	# the exotic upgrade in its slot (an ad's is the igniter; v0.8.8: a custom build's, any gun slot)
+	# the exotic upgrade in its slot (any gun slot: v0.8.8 a custom build's, v0.9.0 an ad's too)
 	var up := BuildAds.upgrade(ad)
 	var xslot := String(up.get("slot", ""))
 	if not up.is_empty() and kslot != xslot and xslot in ItemDB.SLOTS:
@@ -5018,6 +5031,7 @@ func blueprint_for_dest(dest: String) -> Dictionary:
 ## salvage [items], blueprint (fuel id), cook_frac
 func bank_run(result: Dictionary) -> void:
 	in_run = false
+	restock_showroom()                   # v0.9.0: new stock in the Showroom after every run
 	var extracted: bool = result.get("extracted", false)
 	var threat := int(result.get("threat", 0))
 	var dest: String = result.get("dest", destination)
@@ -7129,6 +7143,45 @@ func order_of(for_id: int) -> Dictionary:
 		if int(o["for"]) == for_id:
 			return o
 	return {}
+
+
+# ======================================================================= v0.9.0: the Showroom's stock
+## The Showroom has the lab's 60 builds (BuildAds.ADS) but shows SHOWROOM_PER_ARCH of each style at a
+## time: new stock after every run (bank_run). It goes through each style's ads before showing one
+## again (showroom_seen), so six runs show all sixty, and never stocks the same ad twice running.
+## Ads on order are listed whether in stock or not (BuildAds.shown()).
+const SHOWROOM_PER_ARCH := 2
+var showroom: Array = []             # the ad ids in stock
+var showroom_seen: Array = []        # the ads stocked since each style's round began
+
+
+func restock_showroom() -> void:
+	var last := showroom.duplicate()
+	showroom = []
+	for arch in BuildAds.ARCH_ORDER:
+		var ids: Array = BuildAds.of_arch(arch).map(func(a): return String(a["id"]))
+		var groups := [[], [], [], []]   # not seen, not seen but stocked last time, seen, seen and stocked last time
+		for id in ids:
+			groups[(2 if showroom_seen.has(id) else 0) + (1 if last.has(id) else 0)].append(id)
+		var order := []
+		for g in groups:
+			g.shuffle()
+			order.append_array(g)
+		var pick := order.slice(0, SHOWROOM_PER_ARCH)
+		showroom.append_array(pick)
+		for id in pick:
+			if not showroom_seen.has(id):
+				showroom_seen.append(id)
+		if ids.all(func(id): return showroom_seen.has(id)):
+			showroom_seen = showroom_seen.filter(func(id): return not ids.has(id))     # a new round
+
+
+## Whether the stock is what it should be: SHOWROOM_PER_ARCH real ads of each style.
+func _stock_ok() -> bool:
+	for arch in BuildAds.ARCH_ORDER:
+		if showroom.filter(func(id): return String(BuildAds.get_ad(id).get("arch", "")) == arch).size() != SHOWROOM_PER_ARCH:
+			return false
+	return showroom.size() == SHOWROOM_PER_ARCH * BuildAds.ARCH_ORDER.size()
 
 
 # ======================================================================= v0.8.8: custom orders

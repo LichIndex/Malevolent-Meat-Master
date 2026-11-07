@@ -1012,12 +1012,12 @@ static func _endgame() -> String:
 	return "\n".join(L)
 
 
-## v0.7.9: the SHOWROOM tab's ads (BuildAds): the lab's fifteen endgame builds, one per set.
+## v0.7.9: the SHOWROOM tab's ads (BuildAds). v0.9.0: the lab's sixty-build pool, ten in stock at a time.
 static func _showroom() -> String:
 	var L := PackedStringArray()
-	L.append("The Smokehouse's **SHOWROOM** tab sells flamethrowers. The ads are jokes; the builds are real: the balance lab's fifteen endgame builds, one for each set. In the game each ad also checks its parts list against your stash, links to the set blueprints and the fuel's exotics, and has **ORDER NOW!**: the Magic 8-Ball's plan for the build, what you wear of it, **ORDER IT** (the 8-Ball then farms for it: where to fight and which targeted-loot pick to buy; with an order already in hand, **ADD TO THE LIST**), **FOR:** (you or a cat on the crew, v0.8.2), **PUT IT ON** (equips the best you have for it) and **LOOT FILTER FOR THIS BUILD** (keeps the build's lanes). **CUSTOMIZE** (v0.8.8) starts a custom order from the ad, and **+ CUSTOM ORDER** one from the kit you wear: your own build, ordered like an ad.")
+	L.append("The Smokehouse's **SHOWROOM** tab sells flamethrowers. The ads are jokes; the builds are real: the balance lab's %d endgame builds, four for every set, all tested under the same balance (v0.9.0). It stocks %d at a time, %d of each style, with **new stock after every run**: it shows every ad of a style before it shows one again, so a new game and five runs show all of them; an ad on order stays listed until the order is done, and the guide below has them all. In the game each ad also checks its parts list against your stash, links to the set blueprints and the fuel's exotics, and has **ORDER NOW!**: the Magic 8-Ball's plan for the build, what you wear of it, **ORDER IT** (the 8-Ball then farms for it: where to fight and which targeted-loot pick to buy; with an order already in hand, **ADD TO THE LIST**), **FOR:** (you or a cat on the crew, v0.8.2), **PUT IT ON** (equips the best you have for it) and **LOOT FILTER FOR THIS BUILD** (keeps the build's lanes). **CUSTOMIZE** (v0.8.8) starts a custom order from the ad, and **+ CUSTOM ORDER** one from the kit you wear: your own build, ordered like an ad." % [BuildAds.ADS.size(), GameState.SHOWROOM_PER_ARCH * BuildAds.ARCH_ORDER.size(), GameState.SHOWROOM_PER_ARCH])
 	L.append("")
-	L.append("**Reading an ad.** A build is a lane for every slot, a keystone (most builds have one), a tank mod, %d pieces of its set in any slots (each piece rolls a lane of its slot, so keep the ones on the build's lanes), its fuels (the first is the signature) and three affixes worth hunting on every part. **Lab** is the threat a robot pig held at the build's home map, starting at threat %d, with every part T4 Malevolent and affixes at 90%% of their range (3 seeds). The exotic upgrade is the signature fuel's rank III igniter in place of the igniter piece." % [BuildAds.SET_NEEDS, BuildAds.LAB_START])
+	L.append("**Reading an ad.** A build is a lane for every slot, a keystone (most builds have one), a tank mod, %d pieces of its set in any slots (each piece rolls a lane of its slot, so keep the ones on the build's lanes), its fuels (the first is the signature) and three affixes worth hunting on every part. **Lab** is the threat a robot pig held at the build's home map, starting at threat %d, with every part T4 Malevolent and affixes at 90%% of their range (3 seeds). The **exotic upgrade** is the best of the build's three strongest exotics in the lab (any gun slot but the keystone's), worn in place of that slot's piece, and what it added (2 seeds); a build whose exotics added under 0.1 has none." % [BuildAds.SET_NEEDS, BuildAds.LAB_START])
 	L.append("")
 	var rows := []
 	for ad in BuildAds.ADS:
@@ -1051,7 +1051,7 @@ static func _showroom() -> String:
 		var up := BuildAds.upgrade(ad)
 		if not up.is_empty():
 			L.append("")
-			L.append("**Exotic upgrade:** %s (the %s igniter III%s). %s. Lab: %+.1f threat." % [up["name"], _fuel(up["fuel"]),
+			L.append("**Exotic upgrade:** %s (%s, in place of the %s piece%s). %s. Lab: %+.1f threat." % [up["name"], BuildAds.upgrade_kind(up), String(ItemDB.SLOT_NAMES[up["slot"]]).to_lower(),
 				("; the fuel becomes " + String(up["transform"])) if up["transform"] != "" else "", up["text"], float(up["gain"])])
 	L.append("")
 	L.append(BuildAds.FINE_PRINT % BuildAds.LAB_START)

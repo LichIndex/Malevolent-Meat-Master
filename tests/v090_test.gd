@@ -1,0 +1,313 @@
+extends Node
+## v0.9.0 checks: the build's identity; the Showroom's sixty ads (the lab's build pool, four for
+## every set and twelve for every style, part for part as tools/showroom/pool_v089.json has them,
+## with the lab's numbers and upgrades from tools/showroom/ad_pool_a089.json; the fifteen older ids
+## kept); its stock (two of each style, new stock after every run, the ones not shown last time
+## first, kept in a save, made for an older save); what it lists (the stock, ads on order, the ad
+## you're looking at); an upgrade in any gun slot (the plan, the match, the ad's line); the guide.
+##   godot --headless --path . res://tests/v090_test.tscn
+
+const TEST_SAVE := "user://v090_test_save.json"
+const OLD_IDS := ["grease_bomber", "fry_cook", "pit_boss_ring", "arc_lancer", "meltdown_sniper", "steeple_marksman", "foundry_furnace",
+	"hellmouth_furnace", "boiler_furnace", "frost_miser", "thrift_miser", "slow_cooker", "moonshine_juggler", "bandolier_juggler", "cocktail_juggler"]
+
+var passed := 0
+var failed := 0
+
+
+func check(cond: bool, what: String) -> void:
+	if cond:
+		passed += 1
+		print("PASS ", what)
+	else:
+		failed += 1
+		print("FAIL ", what)
+
+
+func _ready() -> void:
+	var keep_setting := Settings.save_slot
+	GameState.save_path = TEST_SAVE
+	GameState.slot_base = TEST_SAVE
+	GameState.new_game()
+	_identity()
+	_ads()
+	_pool()
+	_stock()
+	_saves()
+	_shown()
+	_upgrade()
+	await _tab()
+	_guide()
+	GameState.autosave = false
+	Settings.save_slot = keep_setting
+	Settings.save()
+	var real := ProjectSettings.globalize_path(TEST_SAVE)
+	for f in DirAccess.get_files_at(real.get_base_dir()):
+		if f.begins_with(real.get_file().trim_suffix(".json")) or f.begins_with("v090_old"):
+			DirAccess.remove_absolute(real.get_base_dir().path_join(f))
+	print("v0.9.0 checks: %d passed, %d failed" % [passed, failed])
+	get_tree().quit(1 if failed > 0 else 0)
+
+
+func _frames(n := 2) -> void:
+	for i in n:
+		await get_tree().process_frame
+
+
+func _identity() -> void:
+	var dir := String(ProjectSettings.get_setting("application/config/custom_user_dir_name"))
+	check(dir == "MalevolentMeatMaster_v090" and GameState.SAVE_PATH == "user://meatmaster_v090_save.json", "v0.9.0 keeps its own save folder and file")
+	var e: Array = GameState.OLD_SAVES[0]
+	check(str(e[0]) == "v0.8.9" and str(e[2]) == "meatmaster_v089_save.json" and e.size() == 5 and int(e[4]) == 3, "a v0.8.9 save is offered first, slot by slot")
+	check(Wiki._version() == "v0.9.0", "the guide is for v0.9.0")
+	var mm := (load("res://scenes/main_menu.tscn") as PackedScene).instantiate()
+	check((mm.get_node("Footer") as Label).text.begins_with("v0.9.0"), "the main menu says v0.9.0")
+	mm.free()
+
+
+func _ads() -> void:
+	var ads := BuildAds.all()
+	var ids := {}
+	var per_set := {}
+	var per_arch := {}
+	for a in ads:
+		ids[a["id"]] = true
+		per_set[a["set"]] = int(per_set.get(a["set"], 0)) + 1
+		per_arch[a["arch"]] = int(per_arch.get(a["arch"], 0)) + 1
+	check(ads.size() == 60 and ids.size() == 60, "sixty ads, unique ids")
+	check(per_set.size() == SetDB.SETS.size() and per_set.values().all(func(n): return n == 4), "four for every set")
+	check(BuildAds.ARCH_ORDER.all(func(x): return int(per_arch.get(x, 0)) == 12), "twelve for every style")
+	check(OLD_IDS.all(func(id): return not BuildAds.get_ad(id).is_empty()), "the fifteen older ads keep their ids (orders in older saves find them)")
+	var products := {}
+	var bad := []
+	for a in ads:
+		products[a["product"]] = true
+		var why := ""
+		if a["how"].size() != 5 or String(a["pitch"]).length() < 60 or String(a["tagline"]) == "":
+			why += " text"
+		var kid := BuildAds.key_id(a)
+		if kid != "" and not String(a["how"][1]).begins_with(BuildAds.keystone_name(kid) + " keystone"):
+			why += " keystone line"
+		if kid == "" and not String(a["how"][1]).begins_with("No keystone"):
+			why += " no-keystone line"
+		if not String(a["how"][0]).begins_with(BuildAds.set_label(a)):
+			why += " set line"
+		if not String(a["how"][2]).contains("Home: "):
+			why += " fuel line"
+		if why != "":
+			bad.append(a["id"] + why)
+	check(bad.is_empty(), "every ad: a tagline, a pitch and five lines of how it works (set, keystone, fuels and home, parts) %s" % str(bad))
+	check(products.size() == 60 and not products.has("Pit Boss Ring of Fire"), "sixty product names (the Pit Boss without its Ring is the Cage Match)")
+	var hm := BuildAds.get_ad("hellmouth_furnace")
+	check(BuildAds.key_id(hm) == "flashpoint" and String(hm["how"][0]).contains("does nothing with Flashpoint"), "an ad says when its keystone undoes part of its set")
+
+
+## Every ad is the pool's build of the same id, with the lab's number and upgrade.
+func _pool() -> void:
+	var pool = JSON.parse_string(FileAccess.get_file_as_string("res://tools/showroom/pool_v089.json"))
+	var lab = JSON.parse_string(FileAccess.get_file_as_string("res://tools/showroom/ad_pool_a089.json"))
+	check(pool is Dictionary and lab is Dictionary and pool.size() == 60 and lab.size() == 60, "the pool and the lab's numbers are there")
+	var bad := []
+	for id in pool:
+		var a := BuildAds.get_ad(id)
+		var p: Dictionary = pool[id]
+		if a.is_empty():
+			bad.append(id + " missing")
+			continue
+		var why := ""
+		for k in ["arch", "set", "dest", "mod"]:
+			if String(a[k]) != String(p[k]):
+				why += " " + k
+		if a["fuels"] != p["fuels"] or a["aff"] != p["aff"]:
+			why += " fuels/aff"
+		if JSON.stringify(a["lanes"], "", true) != JSON.stringify(p["lanes"], "", true):
+			why += " lanes"
+		if a["key"] != (p["key"] if p["key"] is Array else []):
+			why += " key"
+		var l: Dictionary = lab[id]
+		if absf(float(a["lab"]) - float(l["lab"])) > 0.005:
+			why += " lab"
+		if String(a["upgrade"].get("exotic", "")) != String(l["upgrade"]["exotic"]) or absf(float(a["upgrade"].get("gain", 0.0)) - float(l["upgrade"]["gain"])) > 0.005:
+			why += " upgrade"
+		if why != "":
+			bad.append(id + why)
+	check(bad.is_empty(), "every ad is the pool's build, with the lab's number and upgrade %s" % str(bad))
+	var ups := []
+	for a in BuildAds.all():
+		var u := BuildAds.upgrade(a)
+		if u.is_empty() or not (a["fuels"] as Array).has(u["fuel"]) or String(u["slot"]) == BuildAds.key_slot(a) or not ItemDB.SLOTS.has(String(u["slot"])) \
+				or float(u["gain"]) < 0.1 or String(u["quip"]) == "":
+			ups.append(a["id"])
+	check(ups.is_empty(), "every upgrade is a real exotic of one of its fuels, in a gun slot that isn't the keystone's, that added at least 0.1 %s" % str(ups))
+	var slots := {}
+	for a in BuildAds.all():
+		slots[BuildAds.upgrade(a)["slot"]] = true
+	check(slots.size() >= 5, "upgrades in many slots, not just the igniter (%s)" % ", ".join(PackedStringArray(slots.keys())))
+	var labs: Array = BuildAds.all().map(func(a): return float(a["lab"]))
+	check(labs.min() > 21.0 and labs.max() < 31.0, "the lab numbers are in the range the lab saw (%.1f-%.1f)" % [labs.min(), labs.max()])
+	var order_ok := true
+	for i in range(1, BuildAds.ADS.size()):
+		var p: Dictionary = BuildAds.ADS[i - 1]
+		var q: Dictionary = BuildAds.ADS[i]
+		var pa := BuildAds.ARCH_ORDER.find(p["arch"])
+		var qa := BuildAds.ARCH_ORDER.find(q["arch"])
+		if pa > qa or (pa == qa and float(p["lab"]) < float(q["lab"])):
+			order_ok = false
+	check(order_ok, "the catalogue goes by style, then by lab number")
+
+
+func _per_arch(stock: Array) -> Dictionary:
+	var n := {}
+	for id in stock:
+		var arch := String(BuildAds.get_ad(id)["arch"])
+		n[arch] = int(n.get(arch, 0)) + 1
+	return n
+
+
+func _stock() -> void:
+	var G := GameState
+	G.new_game()
+	var s0: Array = G.showroom.duplicate()
+	check(s0.size() == 10 and BuildAds.ARCH_ORDER.all(func(a): return int(_per_arch(s0).get(a, 0)) == 2), "a new game: ten ads in stock, two of each style %s" % str(s0))
+	G.bank_run({"extracted": true, "threat": 3, "dest": "outskirts", "kills": 5})
+	var s1: Array = G.showroom.duplicate()
+	check(s1.size() == 10 and BuildAds.ARCH_ORDER.all(func(a): return int(_per_arch(s1).get(a, 0)) == 2), "after a run: new stock, still two of each style")
+	check(not s1.any(func(id): return s0.has(id)), "none of it what was in stock before (the ones not shown come first)")
+	G.bank_run({"extracted": false, "threat": 2, "dest": "outskirts", "kills": 1})
+	check(G.showroom != s1, "a run that doesn't make it home restocks too")
+	G.new_game()
+	var seen := {}
+	var twice := 0
+	for i in 6:
+		if i > 0:
+			G.restock_showroom()
+		for id in G.showroom:
+			twice += 1 if seen.has(id) else 0
+			seen[id] = true
+	check(seen.size() == 60 and twice == 0, "a new game and five runs show all sixty, none twice (%d seen)" % seen.size())
+	var s6: Array = G.showroom.duplicate()
+	G.restock_showroom()
+	check(not G.showroom.any(func(id): return s6.has(id)) and G.showroom_seen.size() == 10, "then a new round, still not what was just in stock")
+
+
+func _saves() -> void:
+	var G := GameState
+	G.new_game()
+	G.restock_showroom()
+	var s: Array = G.showroom.duplicate()
+	G.save_game()
+	G.showroom = []
+	G.load_game()
+	check(G.showroom == s and G.showroom_seen.size() == 20, "the stock and what's been shown are kept in the save")
+	var data = JSON.parse_string(FileAccess.get_file_as_string(TEST_SAVE))
+	data.erase("showroom")
+	var f := FileAccess.open("user://v090_old_save.json", FileAccess.WRITE)
+	f.store_string(JSON.stringify(data))
+	f.close()
+	G._load_file("user://v090_old_save.json")
+	check(G.showroom.size() == 10 and BuildAds.ARCH_ORDER.all(func(a): return int(_per_arch(G.showroom).get(a, 0)) == 2), "a v0.8.9 save (no stock) gets ten ads")
+	data["showroom"] = ["grease_bomber", "no_such_ad", "custom_1", "grease_bomber"]
+	f = FileAccess.open("user://v090_old_save.json", FileAccess.WRITE)
+	f.store_string(JSON.stringify(data))
+	f.close()
+	G._load_file("user://v090_old_save.json")
+	check(G.showroom.size() == 10 and not G.showroom.has("no_such_ad") and not G.showroom.has("custom_1"), "a stock with junk in it is replaced")
+	G.save_path = TEST_SAVE
+
+
+func _shown() -> void:
+	var G := GameState
+	G.new_game()
+	var all_shown := BuildAds.shown("")
+	check(all_shown.size() == 10 and all_shown.all(func(a): return G.showroom.has(a["id"])), "the Showroom lists its stock")
+	var out := ""
+	for a in BuildAds.ADS:
+		if not G.showroom.has(a["id"]) and a["arch"] == "Miser":
+			out = a["id"]
+			break
+	check(BuildAds.shown("Miser").size() == 2 and BuildAds.shown("Miser").all(func(a): return a["arch"] == "Miser"), "two of a style")
+	check(BuildAds.shown("", out).any(func(a): return a["id"] == out) and BuildAds.shown("", out).size() == 11, "and the ad you're looking at, in stock or not")
+	G.order_ad(out)
+	check(BuildAds.shown("").any(func(a): return a["id"] == out) and BuildAds.shown("Miser").size() == 3, "an ad on order is listed until the order is done")
+	G.bank_run({"extracted": true, "threat": 3, "dest": "outskirts", "kills": 5})
+	check(BuildAds.shown("").any(func(a): return a["id"] == out), "even after the stock changes")
+	G.cancel_order()
+	check(not G.showroom.has(out) or BuildAds.shown("").size() == 10, "cancelled, it goes when the stock doesn't have it")
+
+
+func _upgrade() -> void:
+	var G := GameState
+	G.new_game()
+	var ad := {}
+	for a in BuildAds.ADS:
+		if String(a["upgrade"]["exotic"]).contains("_nozzle_") and BuildAds.key_slot(a) != "nozzle":
+			ad = a
+			break
+	check(not ad.is_empty(), "an ad whose upgrade is a nozzle (%s)" % String(ad.get("id", "")))
+	var up := BuildAds.upgrade(ad)
+	check(BuildAds.upgrade_kind(up).begins_with("the exotic ") and BuildAds.upgrade_kind(up).contains("nozzle"), "upgrade_kind names its slot: %s" % BuildAds.upgrade_kind(up))
+	var ex := G.make_item(String(up["id"]), 4, [], "")
+	G.stash.append(ex)
+	check(G.ad_wants(ex, ad), "the order wants the exotic")
+	var plan := G.plan_for_ad(ad)
+	var eq: Dictionary = plan.get("eq", {})
+	check(int(eq.get("nozzle", 0)) == int(ex["uid"]), "PUT IT ON wears it in the nozzle")
+	G.equipped["nozzle"] = int(ex["uid"])
+	check(not G.ad_match_missing(ad).any(func(m): return String(m).begins_with(BuildAds.lane_name(ad["lanes"]["nozzle"]))), "and the match doesn't ask for the nozzle lane it replaces")
+
+
+func _tab() -> void:
+	var G := GameState
+	G.new_game()
+	var hub = load("res://scenes/hub.tscn").instantiate()
+	add_child(hub)
+	await _frames(4)
+	hub.show_tab(hub.TAB_SHOWROOM)
+	var sr: ShowroomTab = hub.showroom_tab
+	sr.set_arch("")
+	await _frames(3)
+	var listed := []
+	for b in sr._left.find_children("ad_*", "Button", true, false):
+		listed.append(String(b.name).trim_prefix("ad_"))
+	check(listed.size() == 10 and listed.all(func(id): return G.showroom.has(id)), "the tab lists the ten in stock %s" % str(listed))
+	check(G.showroom.has(sr.current), "and shows the first of them")
+	var hdr := false
+	for l in sr._left.find_children("*", "Label", true, false):
+		if (l as Label).text.contains("10 OF 60 IN STOCK") and (l as Label).text.contains("NEW EVERY RUN"):
+			hdr = true
+	check(hdr, "its header: 10 of 60 in stock, new every run")
+	# an upgrade in another slot, on the ad
+	var ad := {}
+	for a in BuildAds.ADS:
+		if not String(a["upgrade"]["exotic"]).contains("_igniter_"):
+			ad = a
+			break
+	sr.show_ad(ad["id"])
+	await _frames(3)
+	var u := sr.find_child("Upgrade", true, false) as RichTextLabel
+	var slot_name := String(ItemDB.SLOT_NAMES[BuildAds.upgrade(ad)["slot"]]).to_upper()
+	check(u != null and u.get_parsed_text().contains("IN PLACE OF THE %s PIECE" % slot_name) and u.get_parsed_text().contains(String(BuildAds.upgrade(ad)["name"]).to_upper()),
+		"the ad names its upgrade and the piece it replaces (%s)" % slot_name)
+	listed = []
+	for b in sr._left.find_children("ad_*", "Button", true, false):
+		listed.append(String(b.name).trim_prefix("ad_"))
+	check(listed.has(ad["id"]), "the ad you're looking at is listed, in stock or not")
+	# a run: new stock
+	var before: Array = G.showroom.duplicate()
+	G.bank_run({"extracted": true, "threat": 3, "dest": "outskirts", "kills": 5})
+	G.changed.emit()
+	sr.refresh_panel()
+	await _frames(4)
+	listed = []
+	for b in sr._left.find_children("ad_*", "Button", true, false):
+		listed.append(String(b.name).trim_prefix("ad_"))
+	check(G.showroom.all(func(id): return listed.has(id)) and not before.all(func(id): return listed.has(id)), "after a run the list has the new stock")
+	hub.queue_free()
+	await _frames(2)
+
+
+func _guide() -> void:
+	var md: String = Wiki.page("showroom")["md"]
+	check(BuildAds.all().all(func(a): return md.contains("### " + a["product"])), "the guide has all sixty")
+	check(md.contains("new stock after every run") and md.contains("stocks 10 at a time, 2 of each style"), "and says how the stock works")
+	check(md.contains("in place of the nozzle piece") and not md.contains("igniter III ("), "and where each upgrade goes")
