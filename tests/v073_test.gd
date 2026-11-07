@@ -222,10 +222,10 @@ func _drive() -> void:
 		"it ate one cut in five of what dropped (%d of %d)" % [eaten, eaten + kept])
 	check(float(r.get("remote_share", 0.0)) > 0.99 and String(r.get("remote_called", "")) == rc.called, "the result says it drove the whole run")
 	var body := run.hud._result_body.get_parsed_text()
-	check(body.contains("SHOGGOTH") and body.contains("drove 100%% of the run, ate %d cut" % eaten) and body.contains("it called the truck"), "and the result screen shows it")
+	check(body.contains("SHOGGOTH") and body.contains("drove 100%% of the run, ate %d cut" % eaten) and body.contains("it started the truck"), "and the result screen shows it")
 	var t := _text_of(DebugLog.path)
 	check(t.contains("Shoggoth remote ON (truck: AT THREAT 1)") and t.contains("REMOTE   00:00 Shoggoth Remote Control ON: it drives, and eats 1 cut in 5")
-		and t.contains("the Shoggoth calls the food truck: threat 1.0") and t.contains("Shoggoth remote: drove 100%") and t.contains("ate %d cuts, called the truck" % eaten),
+		and t.contains("the Shoggoth starts the truck: threat 1.0") and t.contains("Shoggoth remote: drove 100%") and t.contains("ate %d cuts, started the truck" % eaten),
 		"the debug log has the hand-over, its truck call and what it drove and ate")
 	check(t.contains("| SHOGGOTH driving, ate"), "and snapshots say it was driving")
 	DebugLog.end()
@@ -300,7 +300,7 @@ func _hurt() -> void:
 	run.player.hp = Balance.REMOTE_HURT_HP
 	await _frames(2)
 	check(run.state == RunController.State.EXTRACTING and run.remote.called.begins_with("hurt"), "and calls the truck when the pig is down to %d HP (%s)" % [Balance.REMOTE_HURT_HP, run.remote.called])
-	check(run.hud._banner.text == "THE SHOGGOTH CALLS THE TRUCK!", "with a banner of its own")
+	check(run.hud._banner.text == "THE SHOGGOTH STARTS THE TRUCK!", "with a banner of its own")
 	run.queue_free()
 	await _frames(2)
 	# off: it never calls it for you

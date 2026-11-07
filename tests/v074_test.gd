@@ -151,7 +151,7 @@ func _follows_data() -> void:
 	Balance.TIER_UNLOCK = tu
 	check(p.contains("T2 at 5, T3 at 11, T4 at 17") and _md("parts").contains("T2 at %d, T3 at %d, T4 at %d" % [tu[2], tu[3], tu[4]]), "(and the tier gates)")
 	var r := _md("runs")
-	check(r.contains("every **%d s**" % int(Balance.THREAT_INTERVAL)) and r.contains("arrives in %d s" % int(Balance.EXTRACTION_TIME)) and r.contains("%d HP" % Balance.PLAYER_MAX_HP),
+	check(r.contains("every **%d s**" % int(Balance.THREAT_INTERVAL)) and r.contains("takes %d s to catch" % int(Balance.EXTRACTION_TIME)) and r.contains("%d HP" % Balance.PLAYER_MAX_HP),
 		"the runs page: threat every %d s, the truck in %d s, %d HP" % [int(Balance.THREAT_INTERVAL), int(Balance.EXTRACTION_TIME), Balance.PLAYER_MAX_HP])
 	var f := _md("fuels")
 	var syrup: Dictionary = FuelDB.FUELS["fuel_rad"]
