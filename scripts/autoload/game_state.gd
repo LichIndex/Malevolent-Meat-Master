@@ -8,7 +8,7 @@ signal changed                       # structural change: rebuild UI
 signal ticked                        # idle tick: refresh numbers/timers
 signal notify(text: String, color: Color)
 
-const SAVE_PATH := "user://meatmaster_v0712_save.json"
+const SAVE_PATH := "user://meatmaster_v080_save.json"
 ## v0.7.10: three save slots. Slot 1 is SAVE_PATH; slots 2 and 3 add "_2" and "_3" before ".json"
 ## (slot_path). The slot last played is remembered in Settings (save_slot).
 const SLOT_COUNT := 3
@@ -65,9 +65,10 @@ var smoker_target: String = ""       # faction to load for ("" = where the truck
 var parked: String = "outskirts"
 var destination: String = "outskirts"
 var heat_dial := {}                  # dest -> level
-var rep := {"rust": 0.0, "glow": 0.0, "sewer": 0.0}
-var fatigue := {"rust": [0.0, 0.0, 0.0], "glow": [0.0, 0.0, 0.0], "sewer": [0.0, 0.0, 0.0]}
-var rep_rewards_claimed := {"rust": 0, "glow": 0, "sewer": 0}
+# v0.8.0: one entry per faction in WorldDB.FACTIONS (filled by _reset_state)
+var rep := {}
+var fatigue := {}
+var rep_rewards_claimed := {}
 var sell_acc := 0.0
 var sales_today := 0.0               # cash from truck sales since last hub visit (for the hub banner)
 
@@ -131,6 +132,11 @@ var exo_mats := {}                   # exotic material id -> count
 # v0.7.12: the Overseer, a big floating eye over the yard that buys Production upgrades
 var overseer := {}                   # {} = none; {on, since, reserve, cats {cat: bool}, bought, spent, last}
 var _overseer_t := 0.0
+# v0.8.0: the economy ledger: every resource earned and spent since the ledger began, by source and
+# by sink, plus what storage caps turned away. {res: {"in": {tag: n}, "out": {tag: n}, "capped": n}}.
+# res is cash, a material, shards, mutagen, favor, an exotic material or an ingredient id.
+# The career log's ECONOMY section and the economy sims read it.
+var ledger := {}
 
 
 func _ready() -> void:
@@ -299,9 +305,13 @@ func _reset_state() -> void:
 	parked = "outskirts"
 	destination = "outskirts"
 	heat_dial = {}
-	rep = {"rust": 0.0, "glow": 0.0, "sewer": 0.0}
-	fatigue = {"rust": [0.0, 0.0, 0.0], "glow": [0.0, 0.0, 0.0], "sewer": [0.0, 0.0, 0.0]}
-	rep_rewards_claimed = {"rust": 0, "glow": 0, "sewer": 0}
+	rep = {}
+	fatigue = {}
+	rep_rewards_claimed = {}
+	for f in WorldDB.FACTIONS:
+		rep[f] = 0.0
+		fatigue[f] = [0.0, 0.0, 0.0]
+		rep_rewards_claimed[f] = 0
 	sell_acc = 0.0
 	sales_today = 0.0
 	cat_queue = []
@@ -336,6 +346,7 @@ func _reset_state() -> void:
 	for m in ExoticDB.MAT_ORDER:
 		exo_mats[m] = 0
 	overseer = {}
+	ledger = {}
 	# a starter pinch of ingredients so the kitchen is usable on day one
 	ingredients = {"rad_pepper": 3, "bone_marrow": 3, "glow_honey": 3, "rust_salt": 2}
 	sauces = [{"recipe": "basic_rub", "taste": [2.0, 0.0, 2.0], "portions": Balance.BATCH_PORTIONS, "value_mult": 1.0}]
@@ -364,7 +375,7 @@ func save_game() -> void:
 		"chef": chef, "chef_acc": _chef_acc,
 		"eightball": eightball, "start_dial": start_dial,
 		"favor": favor, "exotic_blueprints": exotic_blueprints, "exo_mats": exo_mats, "affix_ver": AFFIX_VER,
-		"overseer": overseer,
+		"overseer": overseer, "ledger": ledger,
 	}
 	# v0.6.2: write a temp file, then swap it in, keeping the previous save as .bak.
 	# A crash or power cut mid-write used to leave a cut-off save that the next
@@ -435,6 +446,7 @@ func _set_aside(path: String) -> String:
 ## Saves from earlier versions, newest first: label, user folder, file, save version.
 ## Each version keeps its own user folder, so playing one never touches another.
 const OLD_SAVES := [
+	["v0.7.12", "MalevolentMeatMaster_v0712", "meatmaster_v0712_save.json", 3, 3],
 	["v0.7.11", "MalevolentMeatMaster_v0711", "meatmaster_v0711_save.json", 3, 3],
 	["v0.7.10", "MalevolentMeatMaster_v0710", "meatmaster_v0710_save.json", 3, 3],     # (three slots: slot n imports into slot n)
 	["v0.7.9", "MalevolentMeatMaster_v079", "meatmaster_v079_save.json", 3],
@@ -814,6 +826,7 @@ func _load_data(d: Dictionary) -> bool:
 	var em = d.get("exo_mats", {})
 	for m in ExoticDB.MAT_ORDER:
 		exo_mats[m] = maxi(0, int(em.get(m, 0))) if em is Dictionary else 0
+	ledger = _sanitize_ledger(d.get("ledger", {}))
 	if int(d.get("affix_ver", 1)) < AFFIX_VER:
 		_migrate_affixes_v078()
 	return true
@@ -980,21 +993,80 @@ func can_afford(cost: Dictionary) -> bool:
 	return true
 
 
-func pay(cost: Dictionary) -> bool:
+## Pays `cost` if you can afford all of it. `why` names the sink in the ledger (v0.8.0).
+func pay(cost: Dictionary, why := "other") -> bool:
 	if not can_afford(cost):
 		return false
 	for k in cost:
 		if k == "cash":
 			cash -= int(cost[k])
+			book("cash", -int(cost[k]), why)
 		elif k == "shards":
 			shards -= int(cost[k])
+			book("shards", -int(cost[k]), why)
 		elif k == "mutagen":
 			mutagen -= int(cost[k])
+			book("mutagen", -int(cost[k]), why)
 		elif mats.has(k):
+			book(k, -minf(mats[k], float(cost[k])), why)
 			mats[k] = maxf(0.0, mats[k] - float(cost[k]))
 		elif ExoticDB.MATERIALS.has(k):
+			book(k, -mini(int(exo_mats.get(k, 0)), int(cost[k])), why)
 			exo_mats[k] = maxi(0, int(exo_mats.get(k, 0)) - int(cost[k]))
 	return true
+
+
+## v0.8.0: the ledger. A positive amount is earned from `tag`, a negative one spent on it.
+func book(res: String, amount: float, tag: String) -> void:
+	if amount == 0.0 or res == "":
+		return
+	var r: Dictionary = ledger.get(res, {})
+	if r.is_empty():
+		r = {"in": {}, "out": {}, "capped": 0.0}
+		ledger[res] = r
+	var side: Dictionary = r["in"] if amount > 0.0 else r["out"]
+	side[tag] = float(side.get(tag, 0.0)) + absf(amount)
+
+
+## v0.8.0: what a storage cap turned away (materials from cats and vats, ingredients).
+func book_capped(res: String, amount: float) -> void:
+	if amount <= 0.0:
+		return
+	if not ledger.has(res):
+		ledger[res] = {"in": {}, "out": {}, "capped": 0.0}
+	ledger[res]["capped"] = float(ledger[res].get("capped", 0.0)) + amount
+
+
+## Totals for one resource: {earned, spent, capped, in {tag: n}, out {tag: n}}.
+func ledger_totals(res: String) -> Dictionary:
+	var r: Dictionary = ledger.get(res, {"in": {}, "out": {}, "capped": 0.0})
+	var e := 0.0
+	var s := 0.0
+	for t in r["in"]:
+		e += float(r["in"][t])
+	for t in r["out"]:
+		s += float(r["out"][t])
+	return {"earned": e, "spent": s, "capped": float(r.get("capped", 0.0)), "in": r["in"], "out": r["out"]}
+
+
+func _sanitize_ledger(v) -> Dictionary:
+	var out := {}
+	if not (v is Dictionary):
+		return out
+	for res in v:
+		var r = v[res]
+		if not (r is Dictionary):
+			continue
+		var clean := {"in": {}, "out": {}, "capped": maxf(0.0, float(r.get("capped", 0.0)))}
+		for side in ["in", "out"]:
+			var sd = r.get(side, {})
+			if sd is Dictionary:
+				for t in sd:
+					var n := float(sd[t])
+					if n > 0.0:
+						clean[side][str(t)] = n
+		out[str(res)] = clean
+	return out
 
 
 func mat_cap() -> int:
@@ -1005,20 +1077,25 @@ func ing_cap() -> int:
 	return Balance.ING_CAP_BASE + Balance.ING_CAP_PER_PANTRY * int(upgrades["pantry"])
 
 
-func add_mat(m: String, amount: float, respect_cap: bool) -> void:
+func add_mat(m: String, amount: float, respect_cap: bool, src := "other") -> void:
+	var before: float = mats[m]
 	if respect_cap:
 		if mats[m] < mat_cap():
 			mats[m] = minf(float(mat_cap()), mats[m] + amount)
 	else:
 		mats[m] += amount
+	book(m, mats[m] - before, src)
+	book_capped(m, amount - (mats[m] - before))
 
 
-func add_ingredient(id: String, n: int, respect_cap: bool) -> void:
+func add_ingredient(id: String, n: int, respect_cap: bool, src := "other") -> void:
 	var have: int = ingredients.get(id, 0)
 	if respect_cap:
 		ingredients[id] = mini(ing_cap(), have + n) if have < ing_cap() else have
 	else:
 		ingredients[id] = have + n
+	book(id, int(ingredients[id]) - have, src)
+	book_capped(id, n - (int(ingredients[id]) - have))
 
 
 # ======================================================================= items
@@ -1283,7 +1360,7 @@ func set_blueprint_cost() -> Dictionary:
 
 
 func craft(base: String) -> Dictionary:
-	if not pay(craft_cost(base)):
+	if not pay(craft_cost(base), "crafting"):
 		return {}
 	var it := roll_part(base)
 	stash.append(it)
@@ -1294,7 +1371,7 @@ func craft(base: String) -> Dictionary:
 
 
 func craft_set_piece(piece: String) -> Dictionary:
-	if not set_blueprints.has(piece) or not pay(craft_cost(piece)):
+	if not set_blueprints.has(piece) or not pay(craft_cost(piece), "crafting set pieces"):
 		return {}
 	var q := roll_quality(float(upgrades["workbench"]) + 1.0)
 	var it := make_item(piece, q, roll_affixes(q), roll_behavior(q))
@@ -1307,7 +1384,7 @@ func craft_set_piece(piece: String) -> Dictionary:
 
 
 func buy_set_blueprint(piece: String) -> bool:
-	if set_blueprints.has(piece) or not pay(set_blueprint_cost()):
+	if set_blueprints.has(piece) or not pay(set_blueprint_cost(), "set blueprints"):
 		return false
 	set_blueprints.append(piece)
 	_note("BUY", "set blueprint " + piece)
@@ -1371,11 +1448,12 @@ func mass_scrap_ok(it: Dictionary) -> bool:
 
 ## The part's scrap payout, applied: Library, Mutagen, its lane blueprint, then shards for a
 ## set piece or materials for anything else. The part must already be out of the stash.
-func _scrap_gains(it: Dictionary) -> Dictionary:
+func _scrap_gains(it: Dictionary, src := "scrapping") -> Dictionary:
 	var out := {"n": 1, "mats": {}, "mat_total": 0, "shards": 0, "mutagen": 0}
 	_record_library(it)
 	var mg := int(EndgameDB.MUTAGEN_SCRAP[clampi(int(it["quality"]), 0, 4)])
 	mutagen += mg
+	book("mutagen", mg, src)
 	out["mutagen"] = mg
 	var lane := item_lane(it)
 	if lane != "" and not lane_blueprints.has(lane):
@@ -1384,6 +1462,7 @@ func _scrap_gains(it: Dictionary) -> Dictionary:
 	if item_set(it) != "":
 		var s := shard_value(it)
 		shards += s
+		book("shards", s, src)
 		out["shards"] = s
 		return out
 	if is_exotic(it):
@@ -1391,10 +1470,11 @@ func _scrap_gains(it: Dictionary) -> Dictionary:
 		var ex := ExoticDB.get_exotic(item_exotic(it))
 		var back := int(floor(float(ExoticDB.RANK_MAT[int(ex["rank"])]) * 0.5))
 		exo_mats[ex["material"]] = int(exo_mats.get(ex["material"], 0)) + back
+		book(ex["material"], back, src)
 		out["exo"] = {ex["material"]: back}
 	var v := scrap_value(it)
 	for m in v:
-		add_mat(m, float(v[m]), false)          # like run loot, scrapping can overfill storage
+		add_mat(m, float(v[m]), false, src)          # like run loot, scrapping can overfill storage
 		out["mats"][m] = int(v[m])
 		out["mat_total"] = int(out["mat_total"]) + int(v[m])
 	return out
@@ -1703,7 +1783,7 @@ func reroll_cost(it: Dictionary) -> Dictionary:
 
 func reroll(uid: int) -> bool:
 	var it := find_item(uid)
-	if it.is_empty() or part_out(uid) or not pay(reroll_cost(it)):
+	if it.is_empty() or part_out(uid) or not pay(reroll_cost(it), "refine: reroll"):
 		return false
 	it["affixes"] = roll_affixes(it["quality"])
 	_note("REFINE", "reroll -> " + DebugLog.item(it))
@@ -1723,7 +1803,7 @@ func upgrade_quality_cost(it: Dictionary) -> Dictionary:
 
 func upgrade_quality(uid: int) -> bool:
 	var it := find_item(uid)
-	if it.is_empty() or part_out(uid) or int(it["quality"]) >= 4 or not pay(upgrade_quality_cost(it)):
+	if it.is_empty() or part_out(uid) or int(it["quality"]) >= 4 or not pay(upgrade_quality_cost(it), "refine: quality up"):
 		return false
 	it["quality"] = int(it["quality"]) + 1
 	var want: int = ItemDB.QUALITIES[it["quality"]]["affixes"][0]
@@ -1814,7 +1894,7 @@ func set_tank_mod(mount: int, uid: int) -> void:
 
 func buy_or_select_armor(id: String) -> bool:
 	if not owned_armors.has(id):
-		if not pay({"cash": int(ItemDB.ARMORS[id]["cost"])}):
+		if not pay({"cash": int(ItemDB.ARMORS[id]["cost"])}, "armor"):
 			return false
 		owned_armors.append(id)
 	armor_id = id
@@ -1867,7 +1947,7 @@ func can_reforge(it: Dictionary, lane: String) -> bool:
 
 func reforge(uid: int, lane: String) -> bool:
 	var it := find_item(uid)
-	if not can_reforge(it, lane) or part_out(uid) or not pay(reforge_cost(it)):
+	if not can_reforge(it, lane) or part_out(uid) or not pay(reforge_cost(it), "refine: re-forge"):
 		return false
 	if ItemDB.part_def(it["base"]).has("set"):
 		it["lane"] = lane
@@ -1956,7 +2036,7 @@ func reroll_affix(uid: int, index: int) -> bool:
 	if it.is_empty() or part_out(uid) or index < 0 or index >= it["affixes"].size():
 		return false
 	var cost := reroll_affix_cost(it, index)
-	if not pay(cost):
+	if not pay(cost, "refine: reroll affix"):
 		return false
 	var keep := []
 	for i in it["affixes"].size():
@@ -2002,7 +2082,7 @@ func recalibrate(uid: int, index: int, affix_id: String) -> bool:
 	for i in it["affixes"].size():
 		if i != index and it["affixes"][i]["id"] == affix_id:
 			return false                          # no duplicate affixes on one part
-	if not pay(recalibrate_cost(it, index)):
+	if not pay(recalibrate_cost(it, index), "refine: recalibrate"):
 		return false
 	it["affixes"][index] = {"id": affix_id, "value": library_value(it, affix_id)}
 	_mark_touched(it, index)
@@ -2045,7 +2125,7 @@ func can_optimize(it: Dictionary, index: int) -> bool:
 
 func optimize(uid: int, index: int) -> bool:
 	var it := find_item(uid)
-	if not can_optimize(it, index) or part_out(uid) or not pay(optimize_cost(it, index)):
+	if not can_optimize(it, index) or part_out(uid) or not pay(optimize_cost(it, index), "refine: optimize"):
 		return false
 	var a: Dictionary = it["affixes"][index]
 	var power := float(ItemDB.QUALITIES[clampi(int(it["quality"]), 0, 4)]["power"])
@@ -2075,7 +2155,7 @@ func can_mutate(it: Dictionary) -> bool:
 
 func mutate(uid: int) -> bool:
 	var it := find_item(uid)
-	if not can_mutate(it) or part_out(uid) or not pay(mutate_cost(it)):
+	if not can_mutate(it) or part_out(uid) or not pay(mutate_cost(it), "refine: mutate"):
 		return false
 	var pool := {}
 	for id in ItemDB.BEHAVIORS:
@@ -2138,7 +2218,7 @@ func featured_slot(dest: String) -> String:
 
 
 func pick_target(dest: String, slot: String) -> bool:
-	if not (slot in ItemDB.SLOTS + ["tankmod"]) or not pay({"shards": EndgameDB.TARGET_PICK_SHARDS}):
+	if not (slot in ItemDB.SLOTS + ["tankmod"]) or not pay({"shards": EndgameDB.TARGET_PICK_SHARDS}, "targeted loot"):
 		return false
 	target_pick[dest] = {"slot": slot, "day": day_index()}
 	_note("TARGET", "%s: %s" % [dest, slot])
@@ -2638,7 +2718,7 @@ func expansion_cost() -> Dictionary:
 
 func expand() -> bool:
 	var c := expansion_cost()
-	if c.is_empty() or not pay(c):
+	if c.is_empty() or not pay(c, "stills: expansion"):
 		return false
 	for i in WorldDB.EXPANSIONS[expansions]["plots"]:
 		plots[i]["open"] = true
@@ -2657,7 +2737,7 @@ func build_still(plot_i: int, fuel: String) -> bool:
 	var p: Dictionary = plots[plot_i]
 	if not p["open"] or p["fuel"] != "" or fuel_built(fuel) or not still_blueprints.has(fuel):
 		return false
-	if not pay(build_still_cost(fuel)):
+	if not pay(build_still_cost(fuel), "stills: build"):
 		return false
 	p["fuel"] = fuel
 	p["level"] = 1
@@ -2676,7 +2756,7 @@ func still_upgrade_cost(plot_i: int) -> Dictionary:
 
 func upgrade_still(plot_i: int) -> bool:
 	var p: Dictionary = plots[plot_i]
-	if p["fuel"] == "" or int(p["level"]) >= Balance.STILL_MAX_LEVEL or not pay(still_upgrade_cost(plot_i)):
+	if p["fuel"] == "" or int(p["level"]) >= Balance.STILL_MAX_LEVEL or not pay(still_upgrade_cost(plot_i), "stills: level"):
 		return false
 	p["level"] = int(p["level"]) + 1
 	_note("BUILD", "still %d level %d" % [plot_i, int(plots[plot_i]["level"])])
@@ -2690,7 +2770,7 @@ func tank_upgrade_cost(plot_i: int) -> Dictionary:
 
 func upgrade_tank(plot_i: int) -> bool:
 	var p: Dictionary = plots[plot_i]
-	if p["fuel"] == "" or int(p["tank_level"]) >= Balance.TANK_LEVEL_MAX or not pay(tank_upgrade_cost(plot_i)):
+	if p["fuel"] == "" or int(p["tank_level"]) >= Balance.TANK_LEVEL_MAX or not pay(tank_upgrade_cost(plot_i), "stills: tank level"):
 		return false
 	p["tank_level"] = int(p["tank_level"]) + 1
 	_note("BUILD", "still %d tank level %d" % [plot_i, int(plots[plot_i].get("tank_level", 0))])
@@ -2713,7 +2793,7 @@ func set_attachment(plot_i: int, sub: int, att_id: String) -> bool:
 	var att: Dictionary = FuelDB.ATTACHMENTS[att_id]
 	if att["kind"] != FuelDB.SUBSLOT_KINDS[sub]:
 		return false
-	if not pay(attachment_cost(att_id, 0)):
+	if not pay(attachment_cost(att_id, 0), "stills: attachments"):
 		return false
 	p["attach"][sub] = {"id": att_id, "lvl": 1}
 	_note("BUILD", "still %d slot %d attachment %s" % [plot_i, sub, att_id])
@@ -2725,7 +2805,7 @@ func upgrade_attachment(plot_i: int, sub: int) -> bool:
 	var a = plots[plot_i]["attach"][sub]
 	if a == null or int(a["lvl"]) >= Balance.ATTACHMENT_MAX_LEVEL:
 		return false
-	if not pay(attachment_cost(a["id"], int(a["lvl"]))):
+	if not pay(attachment_cost(a["id"], int(a["lvl"])), "stills: attachments"):
 		return false
 	a["lvl"] = int(a["lvl"]) + 1
 	_note("BUILD", "still %d slot %d attachment up" % [plot_i, sub])
@@ -2742,7 +2822,7 @@ func upgrade_maxed(id: String) -> bool:
 
 
 func buy_upgrade(id: String) -> bool:
-	if upgrade_maxed(id) or not pay(upgrade_cost(id)):
+	if upgrade_maxed(id) or not pay(upgrade_cost(id), "building: " + id):
 		return false
 	upgrades[id] = int(upgrades[id]) + 1
 	_note("BUILD", "%s -> level %d" % [id, int(upgrades.get(id, 0))])
@@ -2755,7 +2835,7 @@ func buy_lure(id: String) -> bool:
 		active_lure = id if active_lure != id else ""
 		_commit()
 		return true
-	if not pay(WorldDB.LURES[id]["cost"]):
+	if not pay(WorldDB.LURES[id]["cost"], "lures"):
 		return false
 	lures_owned.append(id)
 	active_lure = id
@@ -2992,6 +3072,19 @@ func dest_unlocked(id: String) -> bool:
 	return true
 
 
+## v0.8.0: a faction you can sell to: one of its places is open (fifteen factions, most of them locked early).
+func faction_open(fac: String) -> bool:
+	for d in WorldDB.DEST_ORDER:
+		if String(WorldDB.DESTINATIONS[d]["faction"]) == fac and dest_unlocked(d):
+			return true
+	return false
+
+
+## v0.8.0: the factions you can sell to, in map order.
+func open_factions() -> Array:
+	return WorldDB.FACTION_ORDER.filter(func(f): return faction_open(f))
+
+
 func unlock_text(id: String) -> String:
 	var u: Dictionary = WorldDB.DESTINATIONS[id]["unlock"]
 	if u.has("threat"):
@@ -3135,6 +3228,7 @@ func _brew_at(recipe: String, slot_ingredients: Array, dial_offsets: Array, at: 
 	for ing in slot_ingredients:
 		if ing != "":
 			ingredients[ing] = int(ingredients[ing]) - 1
+			book(ing, -1, "brewing")
 	pots.append({"recipe": recipe, "taste": recipe_taste(recipe, slot_ingredients, dial_offsets),
 				 "portions": Balance.BATCH_PORTIONS, "value_mult": float(WorldDB.RECIPES[recipe].get("value", 1.0)),
 				 "end": at + brew_time()})
@@ -3182,6 +3276,7 @@ func shoggoth_value() -> int:
 func feed_shoggoth() -> int:
 	var v := shoggoth_value()
 	cash += v
+	book("cash", v, "shoggoth")
 	stats["shoggoth_cash"] = int(stats.get("shoggoth_cash", 0)) + v
 	raw_meat.clear()
 	_note("KITCHEN", "fed the shoggoth for %d" % v)
@@ -3217,6 +3312,7 @@ func buy_exotic_blueprint(id: String) -> bool:
 		return false
 	var ex := ExoticDB.get_exotic(id)
 	favor[ex["faction"]] = float(favor[ex["faction"]]) - float(exotic_favor_cost(id))
+	book("favor", -float(exotic_favor_cost(id)), "exotic blueprints")
 	exotic_blueprints.append(id)
 	_note("BUY", "exotic blueprint %s (%s) for %d %s favor" % [id, ex["name"], exotic_favor_cost(id), ex["faction"]])
 	_commit()
@@ -3236,7 +3332,7 @@ func exotic_cost(id: String) -> Dictionary:
 
 func craft_exotic(id: String) -> Dictionary:
 	var ex := ExoticDB.get_exotic(id)
-	if ex.is_empty() or not exotic_blueprints.has(id) or not pay(exotic_cost(id)):
+	if ex.is_empty() or not exotic_blueprints.has(id) or not pay(exotic_cost(id), "exotic crafting"):
 		return {}
 	var q := roll_quality(float(upgrades["workbench"]) + 1.0)
 	var it := make_item(id, q, roll_affixes(q), roll_behavior(q))
@@ -3249,9 +3345,10 @@ func craft_exotic(id: String) -> Dictionary:
 	return it
 
 
-func add_exo_mat(m: String, n: int) -> void:
+func add_exo_mat(m: String, n: int, src := "other") -> void:
 	if ExoticDB.MATERIALS.has(m) and n > 0:
 		exo_mats[m] = int(exo_mats.get(m, 0)) + n
+		book(m, n, src)
 
 
 ## v0.7.8: the five fuel-locked affixes now work on every fuel with new ranges; rolls already on
@@ -4459,7 +4556,7 @@ func bank_run(result: Dictionary) -> void:
 				fresh.append(it)
 			else:
 				scrapped_names.append(item_name(it))
-				_add_gains(scrapped, _scrap_gains(it))
+				_add_gains(scrapped, _scrap_gains(it, "runs: loot filter"))
 		result["filtered"] = scrapped
 		result["filtered_names"] = scrapped_names
 		result["order"] = _order_after_run(fresh)        # v0.7.12
@@ -4470,6 +4567,7 @@ func bank_run(result: Dictionary) -> void:
 			cooked_meat.append({"cut": key.split("@")[0], "qty": int(fe[0]), "value": float(fe[1]), "fresh": 1.0,
 				"taste": [1.0, 0.0, 1.0], "value_mult": 1.0, "recipe": "fried"})
 		mutagen += int(result.get("mutagen", 0))
+		book("mutagen", int(result.get("mutagen", 0)), "runs")
 		var bp: String = result.get("blueprint", "")
 		if bp != "" and not still_blueprints.has(bp):
 			still_blueprints.append(bp)
@@ -4501,12 +4599,12 @@ func bank_run(result: Dictionary) -> void:
 			result["eightball_stopped"] = true
 			notify.emit("The Magic 8-Ball stopped: the pig died. Switch it on again on the Map tab or with B.", UITheme.BAD)
 	for m in mat_gain:
-		add_mat(m, floor(float(mat_gain[m]) * (1.0 - lost_share)), false)
+		add_mat(m, floor(float(mat_gain[m]) * (1.0 - lost_share)), false, "runs")
 	var ing_n := 0
 	for ing in ing_gain:
 		var n := int(floor(int(ing_gain[ing]) * (1.0 - lost_share)))
 		if n > 0:
-			add_ingredient(ing, n, false)
+			add_ingredient(ing, n, false, "runs")
 			ing_n += n
 	result["ingredients_banked"] = ing_n         # v0.6.2: the screen rounded the total, the bank each kind
 	var exo_gain: Dictionary = result.get("exo_mats", {})       # v0.7.8: exotic materials
@@ -4514,11 +4612,12 @@ func bank_run(result: Dictionary) -> void:
 	for xm in exo_gain:
 		var xn := int(floor(int(exo_gain[xm]) * (1.0 - lost_share)))
 		if xn > 0:
-			add_exo_mat(xm, xn)
+			add_exo_mat(xm, xn, "runs")
 			exo_banked[xm] = xn
 	result["exo_banked"] = exo_banked
 	if not extracted:
 		mutagen += int(floor(int(result.get("mutagen", 0)) * (1.0 - lost_share)))
+		book("mutagen", int(floor(int(result.get("mutagen", 0)) * (1.0 - lost_share))), "runs")
 	if bool(result.get("gauntlet", false)):
 		_submit_gauntlet(result)
 		gauntlet_armed = false
@@ -4597,6 +4696,7 @@ func _sell_one(t: float, mult := 1.0) -> float:
 	var lot: Dictionary = cooked_meat[0]
 	var price := Market.unit_price(lot, fac, t) * mult
 	cash += int(round(price))
+	book("cash", int(round(price)), "meat sales")
 	stats["sales_cash"] = int(stats["sales_cash"]) + int(round(price))
 	if not chef.is_empty():
 		# v0.7.5: the chef's cut, kept exact over many sales
@@ -4605,6 +4705,7 @@ func _sell_one(t: float, mult := 1.0) -> float:
 		if pay > 0:
 			_chef_acc -= pay
 			cash -= pay
+			book("cash", -pay, "the chef's cut")
 			chef["paid"] = int(chef.get("paid", 0)) + pay
 			stats["chef_paid"] = int(stats.get("chef_paid", 0)) + pay
 	stats["cuts_sold"] = int(stats["cuts_sold"]) + 1
@@ -4627,6 +4728,7 @@ func _add_rep(fac: String, pts: float) -> void:
 	var before := Market.rep_level(fac)
 	rep[fac] = float(rep[fac]) + pts
 	favor[fac] = float(favor.get(fac, 0.0)) + pts      # v0.7.8: favor to spend on exotic blueprints
+	book("favor", pts, fac)
 	var after := Market.rep_level(fac)
 	for lvl in range(before + 1, after + 1):
 		_grant_rep_reward(fac, lvl)
@@ -4656,9 +4758,9 @@ func rare_available(ing: String) -> String:
 
 
 func buy_rare(ing: String) -> bool:
-	if rare_available(ing) == "" or not pay({"cash": int(WorldDB.INGREDIENTS[ing]["price"])}):
+	if rare_available(ing) == "" or not pay({"cash": int(WorldDB.INGREDIENTS[ing]["price"])}, "rare ingredients"):
 		return false
-	add_ingredient(ing, 1, false)
+	add_ingredient(ing, 1, false, "bought")
 	_note("BUY", "rare ingredient " + ing)
 	_commit()
 	return true
@@ -4729,13 +4831,14 @@ func high_five() -> Dictionary:
 		"cash":
 			var amt := int(round((Balance.CAT_CASH_BASE + Balance.CAT_CASH_PER_BEST_THREAT * int(stats["best_threat"])) * rng.randf_range(0.8, 1.4)))
 			cash += amt
+			book("cash", amt, "cats")
 			stats["cat_cash"] = int(stats.get("cat_cash", 0)) + amt
 			res.merge({"kind": "cash", "amount": amt, "text": "+" + UITheme.money(amt)})
 		"mat":
 			# v0.6.10: each material has its own cat (scrap, chemicals, mutant bits)
 			var m: String = cd.get("mat", "scrap")
 			var n := rng.randi_range(1, 2)
-			add_mat(m, n, true)
+			add_mat(m, n, true, "cats")
 			res.merge({"kind": "mat", "id": m, "amount": n, "text": "+%d %s" % [n, WorldDB.MATERIALS[m]["name"]]})
 		"rare_ingredient":
 			var rares := []
@@ -4743,18 +4846,20 @@ func high_five() -> Dictionary:
 				if WorldDB.INGREDIENTS[k].get("rare", false):
 					rares.append(k)
 			var ri: String = rares[rng.randi_range(0, rares.size() - 1)]
-			add_ingredient(ri, 1, true)
+			add_ingredient(ri, 1, true, "cats")
 			res.merge({"kind": "ingredient", "id": ri, "amount": 1, "text": "+1 %s" % WorldDB.INGREDIENTS[ri]["name"]})
 		"shards":
 			var sn := rng.randi_range(Balance.CAT_SHARDS_MIN, Balance.CAT_SHARDS_MAX)
 			shards += sn
+			book("shards", sn, "cats")
 			res.merge({"kind": "shards", "amount": sn, "text": "+%d Blueprint Shard%s" % [sn, "" if sn == 1 else "s"]})
 		"mutagen":
 			mutagen += Balance.CAT_MUTAGEN
+			book("mutagen", Balance.CAT_MUTAGEN, "cats")
 			res.merge({"kind": "mutagen", "amount": Balance.CAT_MUTAGEN, "text": "+%d Mutagen" % Balance.CAT_MUTAGEN})
 		_:
 			var ing: String = WorldDB.COMMON_INGREDIENTS[rng.randi_range(0, WorldDB.COMMON_INGREDIENTS.size() - 1)]
-			add_ingredient(ing, 1, true)
+			add_ingredient(ing, 1, true, "cats")
 			res.merge({"kind": "ingredient", "id": ing, "amount": 1, "text": "+1 %s" % WorldDB.INGREDIENTS[ing]["name"]})
 	_note("CAT", "high five %s: %s" % [coat, res.get("text", "")])
 	changed.emit()
@@ -4863,7 +4968,7 @@ func _crew_name() -> String:
 
 ## Hires the cat at the front of the counter's line. Returns the new employee ({} if not).
 func hire_cat() -> Dictionary:
-	if cat_queue.is_empty() or crew.size() >= Balance.CREW_MAX or not pay(crew_hire_cost()):
+	if cat_queue.is_empty() or crew.size() >= Balance.CREW_MAX or not pay(crew_hire_cost(), "crew hire"):
 		return {}
 	var coat: String = cat_queue.pop_front()
 	var e := {"id": next_crew_id, "name": _crew_name(), "coat": coat, "equipped": {}, "tanks": [{"fuel": "", "mod": 0}],
@@ -5429,17 +5534,18 @@ func _bank_crew_haul(haul: Dictionary, threat: int) -> Dictionary:
 	for m in haul["mats"]:
 		var amt := floorf(float(haul["mats"][m]))
 		if amt > 0.0:
-			add_mat(m, amt, false)               # fight loot, like a run's: it can overfill storage
+			add_mat(m, amt, false, "crew trips")               # fight loot, like a run's: it can overfill storage
 			rep["mats"][m] = int(amt)
 	for ing in haul["ingredients"]:
 		var n := int(haul["ingredients"][ing])
-		add_ingredient(ing, n, false)
+		add_ingredient(ing, n, false, "crew trips")
 		rep["ingredients"] = int(rep["ingredients"]) + n
 		if WorldDB.INGREDIENTS[ing].get("rare", false):
 			rep["rares"] = int(rep["rares"]) + n
 	mutagen += int(haul.get("mutagen", 0))
+	book("mutagen", int(haul.get("mutagen", 0)), "crew trips")
 	for xm in haul.get("exo", {}):                               # v0.7.8
-		add_exo_mat(xm, int(haul["exo"][xm]))
+		add_exo_mat(xm, int(haul["exo"][xm]), "crew trips")
 	rep["exo"] = (haul.get("exo", {}) as Dictionary).duplicate()
 	var scrapped := {"n": 0, "mats": {}, "mat_total": 0, "shards": 0, "mutagen": 0}
 	for it in haul["salvage"]:
@@ -5451,7 +5557,7 @@ func _bank_crew_haul(haul: Dictionary, threat: int) -> Dictionary:
 			if ItemDB.part_def(it["base"]).has("keystone"):
 				rep["keystones"].append(item_name(it))
 		else:
-			_add_gains(scrapped, _scrap_gains(it))
+			_add_gains(scrapped, _scrap_gains(it, "crew trips: loot filter"))
 	rep["filtered"] = int(scrapped["n"])
 	rep["filtered_gains"] = scrapped
 	return rep
@@ -5652,7 +5758,15 @@ func econ_data() -> Dictionary:
 			"mats": {"scrap": int(mats.get("scrap", 0)), "bits": int(mats.get("bits", 0)), "chem": int(mats.get("chem", 0))},
 			"shards": int(shards), "mutagen": int(mutagen), "stash": stash.size(), "raw": raw_count(), "sauced": sauced_count(),
 			"smoker": smoker_count(), "counter": cooked_count(), "stills": st, "up": up, "crew": crew.size(),
+			"exo": exo_mats.duplicate(), "favor": int(_sum_values(favor)), "ing": int(_sum_values(ingredients)),
 			"best": int(stats.get("best_threat", 0)), "runs": int(stats.get("runs", 0)), "kills": int(stats.get("kills", 0))}
+
+
+static func _sum_values(d: Dictionary) -> float:
+	var t := 0.0
+	for k in d:
+		t += float(d[k])
+	return t
 
 
 ## The kit in a few words a slot: "gusher T3 q2" (lane, tier, quality).
@@ -5791,7 +5905,7 @@ func _tick_systems(dt: float, t: float) -> void:
 	for m in WorldDB.MAT_ORDER:
 		var lvl := int(upgrades["vat_" + m])
 		if lvl > 0:
-			add_mat(m, Balance.VAT_PER_LEVEL_PER_HOUR * lvl * hours, true)
+			add_mat(m, Balance.VAT_PER_LEVEL_PER_HOUR * lvl * hours, true, "vats")
 	# raw meat spoils
 	var rate := Balance.RAW_DECAY_PER_HOUR * pow(Balance.FREEZER_DECAY_MULT, int(upgrades["freezer"]))
 	for l in raw_meat:

@@ -21,13 +21,13 @@ const FACTION_OF := {
 }
 ## Exotic materials: one per fuel, dropping at one destination.
 const MATERIALS := {
-	"exo_tallow":   {"name": "Tallow Brick", "fuel": "fuel_lard", "dest": "outskirts", "color": "f0d090"},
-	"exo_amber":    {"name": "Napalm Amber", "fuel": "fuel_napalm", "dest": "sewer_delta", "color": "a8c84a"},
-	"exo_slag":     {"name": "Slag Heart", "fuel": "fuel_thermite", "dest": "rust_flats", "color": "ff7a3a"},
-	"exo_crystal":  {"name": "Ion Crystal", "fuel": "fuel_ion", "dest": "glow_crater", "color": "4fe0ff"},
-	"exo_copper":   {"name": "Still Copper", "fuel": "fuel_hooch", "dest": "rust_flats", "color": "d89058"},
-	"exo_isotope":  {"name": "Isotope Seed", "fuel": "fuel_rad", "dest": "glow_crater", "color": "b6ff3a"},
-	"exo_crackling": {"name": "Crackling", "fuel": "fuel_fryer", "dest": "sewer_delta", "color": "ffb347"},
+	"exo_tallow":   {"name": "Tallow Brick", "fuel": "fuel_lard", "dest": "bloat_marsh", "color": "f0d090"},
+	"exo_amber":    {"name": "Napalm Amber", "fuel": "fuel_napalm", "dest": "fungal_bog", "color": "a8c84a"},
+	"exo_slag":     {"name": "Slag Heart", "fuel": "fuel_thermite", "dest": "smelter_pits", "color": "ff7a3a"},
+	"exo_crystal":  {"name": "Ion Crystal", "fuel": "fuel_ion", "dest": "static_fields", "color": "4fe0ff"},
+	"exo_copper":   {"name": "Still Copper", "fuel": "fuel_hooch", "dest": "scrap_mountain", "color": "d89058"},
+	"exo_isotope":  {"name": "Isotope Seed", "fuel": "fuel_rad", "dest": "neon_strip", "color": "b6ff3a"},
+	"exo_crackling": {"name": "Crackling", "fuel": "fuel_fryer", "dest": "food_court", "color": "ffb347"},
 }
 const MAT_ORDER := ["exo_tallow", "exo_amber", "exo_slag", "exo_crystal", "exo_copper", "exo_isotope", "exo_crackling"]
 const SLOTS := ["line", "nozzle", "chassis", "pump", "igniter", "filter", "shroud", "tankmod"]

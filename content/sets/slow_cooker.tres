@@ -95,6 +95,7 @@ art = "part_filter_charcoal"
 script = ExtResource("3_y8j7w")
 id = "slow_cooker"
 display_name = "Slow Cooker"
+drops_at = "fungal_bog"
 color = Color(0.54901963, 0.3529412, 0.23529412, 1)
 build = "Miser"
 pieces = Array[ExtResource("2_mu3fd")]([SubResource("Resource_sm312"), SubResource("Resource_mb0el"), SubResource("Resource_jhvpe"), SubResource("Resource_v6qx8"), SubResource("Resource_v0610_slow_cooker_nozzle"), SubResource("Resource_v0610_slow_cooker_chassis"), SubResource("Resource_v0610_slow_cooker_filter")])

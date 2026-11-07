@@ -43,7 +43,7 @@ func _slot_ings() -> Array:
 
 static func faction_fit_lines(kit: PanelKit, taste: Array) -> void:
 	var now := GameState.now()
-	for fac in WorldDB.FACTION_ORDER:
+	for fac in GameState.open_factions():                 # v0.8.0: the ones whose turf is open
 		var f := Market.fit(taste, fac, now)
 		var col := UITheme.GOOD if f >= 1.2 else (UITheme.ACCENT if f >= 0.95 else UITheme.BAD)
 		var ideal := Market.ideal(fac, now)
@@ -291,7 +291,7 @@ func _meat(kit: PanelKit) -> void:
 	flow.add_theme_constant_override("h_separation", 3)
 	flow.add_theme_constant_override("v_separation", 3)
 	kit.add_child(flow)
-	for fac in [""] + WorldDB.FACTION_ORDER:
+	for fac in [""] + GameState.open_factions():
 		var t: String = "WHERE PARKED" if fac == "" else String(WorldDB.FACTIONS[fac]["name"]).to_upper()
 		var b := UITheme.button(t)
 		b.toggle_mode = true

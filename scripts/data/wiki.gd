@@ -683,6 +683,17 @@ static func _mutants() -> String:
 static func _places() -> String:
 	var L := PackedStringArray()
 	L.append("### Destinations")
+	var themes := []
+	for th in WorldDB.THEME_ORDER:
+		var names := []
+		for d in WorldDB.DEST_ORDER:
+			if String(WorldDB.DESTINATIONS[d].get("theme", "")) == th:
+				names.append(String(WorldDB.DESTINATIONS[d]["name"]))
+		themes.append("**%s** (%s): %s" % [WorldDB.THEMES[th]["name"], String(WorldDB.THEMES[th]["desc"]).trim_suffix("."), ", ".join(PackedStringArray(names))])
+	L.append("Sixteen places in four themes, four places each (since v0.8.0). A theme's places grow their mutants at the same rates (the same difficulty), with a different mix of mutants each; every place but the Outskirts is the turf of its own faction, and the new ones open one after another with the reputation of the place before. Each set has one home, each still blueprint and each exotic material drops at one place.")
+	L.append("")
+	for t in themes:
+		L.append("- " + t)
 	for d in WorldDB.DEST_ORDER:
 		var dd: Dictionary = WorldDB.DESTINATIONS[d]
 		L.append("")
@@ -699,7 +710,8 @@ static func _places() -> String:
 		var fac: String = dd["faction"]
 		L.append("- **Unlock:** %s. **Market:** %s." % [how, (WorldDB.FACTIONS[fac]["name"] + " turf") if fac != "" else "neutral (a flat %s for any sauce, no reputation)" % _x(Balance.NEUTRAL_FIT)])
 		var g: Dictionary = dd["growth"]
-		L.append("- **Growth a level:** health %s, armor %s, shields %s." % [_x(float(g["health"])), _x(float(g["armor"])), _x(float(g["shield"]))])
+		var thn := String(WorldDB.THEMES.get(String(dd.get("theme", "")), {}).get("name", ""))
+		L.append("- **Theme:** %s. **Growth a level:** health %s, armor %s, shields %s." % [thn, _x(float(g["health"])), _x(float(g["armor"])), _x(float(g["shield"]))])
 		var ros := []
 		for id in dd["roster"]:
 			ros.append(String(EnemyDB.TYPES[id]["name"]))
@@ -715,7 +727,11 @@ static func _places() -> String:
 			var bp: Dictionary = FuelDB.FUELS[fid].get("blueprint", {})
 			if not bp.is_empty() and String(bp["dest"]) == d:
 				bps.append("%s (threat %d)" % [FuelDB.FUELS[fid]["still"], int(bp["threat"])])
-		L.append("- **Sets:** %s. **Still blueprints:** %s." % [", ".join(PackedStringArray(sets)) if not sets.is_empty() else "none of its own", ", ".join(PackedStringArray(bps)) if not bps.is_empty() else "none"])
+		var exo := []
+		for xm in ExoticDB.materials_at(d):
+			exo.append("%s (threat %d)" % [ExoticDB.MATERIALS[xm]["name"], ExoticDB.DROP_FROM])
+		L.append("- **Sets:** %s. **Still blueprints:** %s. **Exotic material:** %s." % [", ".join(PackedStringArray(sets)) if not sets.is_empty() else "none of its own",
+			", ".join(PackedStringArray(bps)) if not bps.is_empty() else "none", ", ".join(PackedStringArray(exo)) if not exo.is_empty() else "none"])
 	L.append("")
 	L.append("### Factions")
 	L.append("Each faction owns a destination's market. They like a taste (spicy / sweet / savory, 0 to %d), pay %s for their favourite cut, and reward reputation. Reputation comes only from selling them a sauce that fits better than ×1; it doesn't raise prices, it unlocks things." % [Balance.TASTE_CAP, _x(Balance.FAVORED_CUT_MULT)])
@@ -788,12 +804,12 @@ static func _meat() -> String:
 		var idd: Dictionary = WorldDB.INGREDIENTS[i]
 		var src := "mutants and cats"
 		if bool(idd.get("rare", false)):
-			src = "sold for %s by " % _money(float(idd["price"]))
+			var sellers := []
 			for f in WorldDB.FACTION_ORDER:
 				for lvl in WorldDB.FACTIONS[f]["rewards"]:
 					if String(WorldDB.FACTIONS[f]["rewards"][lvl].get("rare", "")) == i:
-						src += "%s (reputation %d)" % [WorldDB.FACTIONS[f]["name"], int(lvl)]
-			src += "; calico cats"
+						sellers.append("%s (reputation %d)" % [WorldDB.FACTIONS[f]["name"], int(lvl)])
+			src = "sold for %s by %s; calico cats" % [_money(float(idd["price"])), ", ".join(PackedStringArray(sellers))]
 		ing.append([idd["name"], _taste(idd["taste"]), src])
 	L.append(_table(["Ingredient", "Adds (spicy / sweet / savory)", "Where"], ing))
 	L.append("")

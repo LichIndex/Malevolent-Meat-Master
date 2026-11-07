@@ -93,6 +93,7 @@ art = "part_shroud_radiator"
 script = ExtResource("3_u8avl")
 id = "steeple"
 display_name = "Steeple Works"
+drops_at = "neon_strip"
 color = Color(0.56078434, 0.654902, 0.78431374, 1)
 build = "Lancer"
 pieces = Array[ExtResource("2_2a58x")]([SubResource("Resource_7mdwq"), SubResource("Resource_du07r"), SubResource("Resource_cwgd7"), SubResource("Resource_u4stk"), SubResource("Resource_v0610_steeple_line"), SubResource("Resource_v0610_steeple_filter"), SubResource("Resource_v0610_steeple_shroud")])

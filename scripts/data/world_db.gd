@@ -18,18 +18,19 @@ const MAT_ORDER := ["scrap", "bits", "chem"]
 ## ingredients = drop weights (a faction's favourite ingredients are rarer on its own turf).
 ## unlock: {} free | {"threat": n} best threat anywhere | {"engine": n} truck engine level |
 ##         {"rep": [faction, level]}
+## short (v0.8.0) = the map pin's label. theme (v0.8.0) = balanced / armor / shield / health (THEMES).
 ## affix_lean (v0.6.4, optional) = affix -> weight multiplier for parts salvaged here
 ## (drops, elite drops and set pieces; crafting and upgrades don't care where you fight).
 const DESTINATIONS := {
 	"outskirts": {
-		"name": "Smokehouse Outskirts", "faction": "", "unlock": {},
+		"name": "Smokehouse Outskirts", "short": "OUTSKIRTS", "faction": "", "theme": "balanced", "unlock": {},
 		"growth": {"health": 1.17, "armor": 1.17, "shield": 1.17},
 		"roster": {}, "mats": {"scrap": 1.0, "bits": 1.0, "chem": 1.0},
 		"ingredients": {"rad_pepper": 2, "glow_honey": 2, "bone_marrow": 2, "rust_salt": 1, "sludge_molasses": 1, "mushroom_mash": 1},
 		"map_pos": Vector2(300, 320), "tint": "ffffff",
 		"desc": "Home turf. Balanced mutants, a neutral market that pays a flat 0.9x."},
 	"rust_flats": {
-		"name": "Rust Flats", "faction": "rust", "unlock": {"threat": 3},
+		"name": "Rust Flats", "short": "RUST FLATS", "faction": "rust", "theme": "armor", "unlock": {"threat": 3},
 		"growth": {"health": 1.12, "armor": 1.28, "shield": 1.10},
 		"roster": {"scrapper": 2.0}, "mats": {"scrap": 2.0, "bits": 0.7, "chem": 0.7},
 		"affix_lean": {"molten": 3.0},
@@ -37,21 +38,123 @@ const DESTINATIONS := {
 		"map_pos": Vector2(120, 150), "tint": "ffcfa8",
 		"desc": "Rust Barons turf. Armor piles up fast; Scrapper country. Their scrap comes out of the furnace Molten."},
 	"glow_crater": {
-		"name": "Glow Crater", "faction": "glow", "unlock": {"engine": 1},
+		"name": "Glow Crater", "short": "GLOW CRATER", "faction": "glow", "theme": "shield", "unlock": {"engine": 1},
 		"growth": {"health": 1.18, "armor": 1.10, "shield": 1.24},
 		"roster": {"glowbag": 2.0}, "mats": {"scrap": 0.7, "bits": 0.7, "chem": 2.0},
 		"ingredients": {"glow_honey": 1, "sludge_molasses": 1, "rad_pepper": 3, "rust_salt": 3, "bone_marrow": 3, "mushroom_mash": 3},
 		"map_pos": Vector2(470, 130), "tint": "c8ffb0",
 		"desc": "Glow Cult turf. Shields everywhere; bring Ion Gel."},
 	"sewer_delta": {
-		"name": "Sewer Delta", "faction": "sewer", "unlock": {"rep": ["rust", 1]},
+		"name": "Sewer Delta", "short": "SEWER DELTA", "faction": "sewer", "theme": "health", "unlock": {"rep": ["rust", 1]},
 		"growth": {"health": 1.20, "armor": 1.12, "shield": 1.10},
 		"roster": {"hulk": 1.8, "skitter": 1.5}, "mats": {"scrap": 0.7, "bits": 2.0, "chem": 0.7},
 		"ingredients": {"bone_marrow": 1, "mushroom_mash": 1, "rad_pepper": 3, "rust_salt": 3, "glow_honey": 3, "sludge_molasses": 3},
 		"map_pos": Vector2(460, 460), "tint": "b8c4ff",
 		"desc": "Sewer Kings turf. Meat-heavy mutants grow huge."},
+	# v0.8.0: twelve more places, three for each theme, each the turf of its own faction. A theme's
+	# places share its growth (same difficulty) and material bias; each has its own mutant mix.
+	"junk_bazaar": {
+		"name": "The Junk Bazaar", "short": "JUNK BAZAAR", "faction": "hagglers", "theme": "balanced", "unlock": {"threat": 6},
+		"growth": {"health": 1.17, "armor": 1.17, "shield": 1.17},
+		"roster": {"skitter": 1.8, "scrapper": 1.3}, "mats": {"scrap": 1.0, "bits": 1.0, "chem": 1.0},
+		"ingredients": {"rad_pepper": 2, "glow_honey": 2, "bone_marrow": 2, "rust_salt": 1, "sludge_molasses": 1, "mushroom_mash": 1},
+		"map_pos": Vector2(110, 300), "tint": "ffe8b0",
+		"desc": "Bazaar Hagglers turf. A swap meet under tarps; skitters steal from the stalls."},
+	"drive_in": {
+		"name": "Dead Drive-In", "short": "DRIVE-IN", "faction": "reels", "theme": "balanced", "unlock": {"rep": ["hagglers", 1]},
+		"growth": {"health": 1.17, "armor": 1.17, "shield": 1.17},
+		"roster": {"shambler": 1.6, "glowbag": 1.4}, "mats": {"scrap": 1.0, "bits": 1.0, "chem": 1.0},
+		"ingredients": {"rad_pepper": 2, "glow_honey": 2, "bone_marrow": 2, "rust_salt": 1, "sludge_molasses": 1, "mushroom_mash": 1},
+		"map_pos": Vector2(130, 420), "tint": "e0c0ff",
+		"desc": "Reel Cult turf. The last film still loops; shamblers shuffle in for the late show."},
+	"food_court": {
+		"name": "The Food Court", "short": "FOOD COURT", "faction": "mallrats", "theme": "balanced", "unlock": {"rep": ["reels", 1]},
+		"growth": {"health": 1.17, "armor": 1.17, "shield": 1.17},
+		"roster": {"hulk": 1.5, "skitter": 1.4}, "mats": {"scrap": 1.0, "bits": 1.0, "chem": 1.0},
+		"ingredients": {"rad_pepper": 2, "glow_honey": 2, "bone_marrow": 2, "rust_salt": 1, "sludge_molasses": 1, "mushroom_mash": 1},
+		"map_pos": Vector2(270, 470), "tint": "ffc8dc",
+		"desc": "Mallrat Gangs turf. A gutted mall; hulks nest in the fry pits."},
+	"scrap_mountain": {
+		"name": "Scrap Mountain", "short": "SCRAP MOUNTAIN", "faction": "tinkers", "theme": "armor", "unlock": {"rep": ["rust", 2]},
+		"growth": {"health": 1.12, "armor": 1.28, "shield": 1.10},
+		"roster": {"scrapper": 1.6, "skitter": 1.6}, "mats": {"scrap": 2.0, "bits": 0.7, "chem": 0.7},
+		"affix_lean": {"molten": 3.0},
+		"ingredients": {"rad_pepper": 1, "rust_salt": 1, "glow_honey": 3, "sludge_molasses": 3, "bone_marrow": 3, "mushroom_mash": 3},
+		"map_pos": Vector2(90, 70), "tint": "e0d4c4",
+		"desc": "Tin Monks turf. A peak of crushed cars; scrappers and skitters climb it in swarms."},
+	"tank_graveyard": {
+		"name": "Tank Graveyard", "short": "TANK GRAVEYARD", "faction": "ironsides", "theme": "armor", "unlock": {"rep": ["tinkers", 1]},
+		"growth": {"health": 1.12, "armor": 1.28, "shield": 1.10},
+		"roster": {"scrapper": 1.5, "hulk": 1.6}, "mats": {"scrap": 2.0, "bits": 0.7, "chem": 0.7},
+		"affix_lean": {"molten": 3.0},
+		"ingredients": {"rad_pepper": 1, "rust_salt": 1, "glow_honey": 3, "sludge_molasses": 3, "bone_marrow": 3, "mushroom_mash": 3},
+		"map_pos": Vector2(270, 120), "tint": "c8d0dc",
+		"desc": "Ironsides turf. Rusted tanks in rows; hulks wear the turrets."},
+	"smelter_pits": {
+		"name": "Smelter Pits", "short": "SMELTER PITS", "faction": "slaggers", "theme": "armor", "unlock": {"rep": ["ironsides", 1]},
+		"growth": {"health": 1.12, "armor": 1.28, "shield": 1.10},
+		"roster": {"scrapper": 1.8, "glowbag": 1.4}, "mats": {"scrap": 2.0, "bits": 0.7, "chem": 0.7},
+		"affix_lean": {"molten": 3.0},
+		"ingredients": {"rad_pepper": 1, "rust_salt": 1, "glow_honey": 3, "sludge_molasses": 3, "bone_marrow": 3, "mushroom_mash": 3},
+		"map_pos": Vector2(200, 220), "tint": "ffb890",
+		"desc": "Slag Brothers turf. Open furnaces; the scrappers come out glowing hot."},
+	"reactor_row": {
+		"name": "Reactor Row", "short": "REACTOR ROW", "faction": "choir", "theme": "shield", "unlock": {"rep": ["glow", 1]},
+		"growth": {"health": 1.18, "armor": 1.10, "shield": 1.24},
+		"roster": {"glowbag": 1.6, "scrapper": 1.4}, "mats": {"scrap": 0.7, "bits": 0.7, "chem": 2.0},
+		"ingredients": {"glow_honey": 1, "sludge_molasses": 1, "rad_pepper": 3, "rust_salt": 3, "bone_marrow": 3, "mushroom_mash": 3},
+		"map_pos": Vector2(510, 50), "tint": "b0fff0",
+		"desc": "Reactor Choir turf. Cooling towers hum hymns; glowbags drift between them."},
+	"neon_strip": {
+		"name": "The Neon Strip", "short": "NEON STRIP", "faction": "neon", "theme": "shield", "unlock": {"rep": ["choir", 1]},
+		"growth": {"health": 1.18, "armor": 1.10, "shield": 1.24},
+		"roster": {"glowbag": 1.7, "skitter": 1.6}, "mats": {"scrap": 0.7, "bits": 0.7, "chem": 2.0},
+		"ingredients": {"glow_honey": 1, "sludge_molasses": 1, "rad_pepper": 3, "rust_salt": 3, "bone_marrow": 3, "mushroom_mash": 3},
+		"map_pos": Vector2(385, 175), "tint": "ffb8f0",
+		"desc": "Neon Saints turf. Casino signs that never went dark; skitters under every one."},
+	"static_fields": {
+		"name": "Static Fields", "short": "STATIC FIELDS", "faction": "storm", "theme": "shield", "unlock": {"rep": ["neon", 1]},
+		"growth": {"health": 1.18, "armor": 1.10, "shield": 1.24},
+		"roster": {"glowbag": 1.5, "hulk": 1.5}, "mats": {"scrap": 0.7, "bits": 0.7, "chem": 2.0},
+		"ingredients": {"glow_honey": 1, "sludge_molasses": 1, "rad_pepper": 3, "rust_salt": 3, "bone_marrow": 3, "mushroom_mash": 3},
+		"map_pos": Vector2(555, 215), "tint": "c8d4ff",
+		"desc": "Storm Callers turf. Lightning rods to the horizon; shielded hulks walk through the strikes."},
+	"flesh_farms": {
+		"name": "The Flesh Farms", "short": "FLESH FARMS", "faction": "ranchers", "theme": "health", "unlock": {"rep": ["sewer", 1]},
+		"growth": {"health": 1.20, "armor": 1.12, "shield": 1.10},
+		"roster": {"hulk": 1.6, "shambler": 1.6}, "mats": {"scrap": 0.7, "bits": 2.0, "chem": 0.7},
+		"ingredients": {"bone_marrow": 1, "mushroom_mash": 1, "rad_pepper": 3, "rust_salt": 3, "glow_honey": 3, "sludge_molasses": 3},
+		"map_pos": Vector2(540, 370), "tint": "ffc0b8",
+		"desc": "Meat Ranchers turf. Pens of mutant cattle that got loose; the hulks are the bulls."},
+	"fungal_bog": {
+		"name": "Fungal Bog", "short": "FUNGAL BOG", "faction": "spores", "theme": "health", "unlock": {"rep": ["ranchers", 1]},
+		"growth": {"health": 1.20, "armor": 1.12, "shield": 1.10},
+		"roster": {"shambler": 1.8, "glowbag": 1.3}, "mats": {"scrap": 0.7, "bits": 2.0, "chem": 0.7},
+		"ingredients": {"bone_marrow": 1, "mushroom_mash": 1, "rad_pepper": 3, "rust_salt": 3, "glow_honey": 3, "sludge_molasses": 3},
+		"map_pos": Vector2(395, 405), "tint": "d8e0a8",
+		"desc": "Spore Mothers turf. Knee-deep mushrooms; shamblers sprout from the mud."},
+	"bloat_marsh": {
+		"name": "Bloat Marsh", "short": "BLOAT MARSH", "faction": "gluttons", "theme": "health", "unlock": {"rep": ["spores", 1]},
+		"growth": {"health": 1.20, "armor": 1.12, "shield": 1.10},
+		"roster": {"hulk": 2.0, "scrapper": 1.3}, "mats": {"scrap": 0.7, "bits": 2.0, "chem": 0.7},
+		"ingredients": {"bone_marrow": 1, "mushroom_mash": 1, "rad_pepper": 3, "rust_salt": 3, "glow_honey": 3, "sludge_molasses": 3},
+		"map_pos": Vector2(520, 520), "tint": "c8e090",
+		"desc": "Gluttons' Court turf. A swamp of rendered fat; the biggest hulks wallow here."},
 }
-const DEST_ORDER := ["outskirts", "rust_flats", "glow_crater", "sewer_delta"]
+## v0.8.0: the order places are listed in: by theme (balanced, armor, shield, health), the old
+## place first, then the new ones in the order they open.
+const DEST_ORDER := ["outskirts", "junk_bazaar", "drive_in", "food_court",
+	"rust_flats", "scrap_mountain", "tank_graveyard", "smelter_pits",
+	"glow_crater", "reactor_row", "neon_strip", "static_fields",
+	"sewer_delta", "flesh_farms", "fungal_bog", "bloat_marsh"]
+## v0.8.0: the four themes: what a place's mutants grow most (its growth), in map order.
+const THEMES := {
+	"balanced": {"name": "Balanced", "desc": "Health, armor and shields grow alike.", "color": "e8d8b0"},
+	"armor":    {"name": "Armor", "desc": "Armor grows fastest: bring something that melts plates.", "color": "e0904a"},
+	"shield":   {"name": "Shield", "desc": "Shields grow fastest: bring something that pops them.", "color": "6ae0ff"},
+	"health":   {"name": "Health", "desc": "Raw health grows fastest: big meaty mutants.", "color": "ff6a6a"},
+}
+const THEME_ORDER := ["balanced", "armor", "shield", "health"]
 
 # ======================================================================= factions
 ## ideal = ideal taste levels [spicy, sweet, savory]. rewards by reputation level.
@@ -80,8 +183,107 @@ const FACTIONS := {
 			3: {"set_blueprint": "glacier", "text": "Glacier Works blueprints"},
 			4: {"set_blueprint": "grease", "text": "Grease Fire blueprints"},
 		}},
+	# v0.8.0: a faction for every new place
+	"hagglers": {
+		"name": "Bazaar Hagglers", "who": "Swap-meet traders", "ideal": [3, 3, 2], "cut": "shank", "color": "e8c86a",
+		"rewards": {
+			1: {"unlock_dest": "drive_in", "text": "Shows you the way to the Dead Drive-In"},
+			2: {"recipe": "haggle_hash", "text": "Recipe: Haggler's Hash Rub"},
+			3: {"rare": "marrow_butter", "text": "Sells Marrow Butter"},
+			4: {"set_blueprint": "thrift_shop", "text": "Thrift Shop blueprints"},
+		}},
+	"reels": {
+		"name": "Reel Cult", "who": "Film-loop preachers", "ideal": [1, 4, 3], "cut": "drumettes", "color": "d08ae8",
+		"rewards": {
+			1: {"unlock_dest": "food_court", "text": "Shows you the way to the Food Court"},
+			2: {"recipe": "popcorn_glaze", "text": "Recipe: Buttered Popcorn Glaze"},
+			3: {"rare": "glowberry_syrup", "text": "Sells Glowberry Syrup"},
+			4: {"set_blueprint": "moonshine_run", "text": "Moonshine Run blueprints"},
+		}},
+	"mallrats": {
+		"name": "Mallrat Gangs", "who": "Escalator raiders", "ideal": [3, 2, 4], "cut": "belly", "color": "ff8ab0",
+		"rewards": {
+			1: {"recipe": "teriyaki_drip", "text": "Recipe: Food Court Teriyaki"},
+			2: {"rare": "ghost_chili_paste", "text": "Sells Ghost Chili Paste"},
+			3: {"rare": "glowberry_syrup", "text": "Sells Glowberry Syrup"},
+			4: {"set_blueprint": "cocktail_hour", "text": "Cocktail Hour blueprints"},
+		}},
+	"tinkers": {
+		"name": "Tin Monks", "who": "Junk-welding hermits", "ideal": [3, 1, 4], "cut": "ribs", "color": "c0b0a0",
+		"rewards": {
+			1: {"unlock_dest": "tank_graveyard", "text": "Shows you the way to the Tank Graveyard"},
+			2: {"recipe": "solder_rub", "text": "Recipe: Solder Salt Rub"},
+			3: {"rare": "marrow_butter", "text": "Sells Marrow Butter"},
+			4: {"set_blueprint": "bandolier", "text": "Bandolier blueprints"},
+		}},
+	"ironsides": {
+		"name": "The Ironsides", "who": "Tread-riding road warriors", "ideal": [5, 1, 2], "cut": "brisket", "color": "98a4b8",
+		"rewards": {
+			1: {"unlock_dest": "smelter_pits", "text": "Shows you the way to the Smelter Pits"},
+			2: {"recipe": "diesel_dust", "text": "Recipe: Diesel Pepper Dust"},
+			3: {"rare": "ghost_chili_paste", "text": "Sells Ghost Chili Paste"},
+			4: {"set_blueprint": "pit_boss", "text": "Pit Boss blueprints"},
+		}},
+	"slaggers": {
+		"name": "Slag Brothers", "who": "Furnace-stoking cultists", "ideal": [4, 2, 3], "cut": "ribs", "color": "ff7a3a",
+		"rewards": {
+			1: {"recipe": "slag_sear", "text": "Recipe: Slag Sear"},
+			2: {"rare": "ghost_chili_paste", "text": "Sells Ghost Chili Paste"},
+			3: {"rare": "marrow_butter", "text": "Sells Marrow Butter"},
+			4: {"set_blueprint": "boiler_room", "text": "Boiler Room blueprints"},
+		}},
+	"choir": {
+		"name": "Reactor Choir", "who": "Hymn-singing technicians", "ideal": [1, 5, 1], "cut": "belly", "color": "6affd8",
+		"rewards": {
+			1: {"unlock_dest": "neon_strip", "text": "Shows you the way to the Neon Strip"},
+			2: {"recipe": "hymn_honey", "text": "Recipe: Hymnal Honey"},
+			3: {"rare": "glowberry_syrup", "text": "Sells Glowberry Syrup"},
+			4: {"set_blueprint": "meltdown", "text": "Meltdown blueprints"},
+		}},
+	"neon": {
+		"name": "Neon Saints", "who": "Casino ghouls", "ideal": [2, 4, 3], "cut": "drumettes", "color": "ff5ae0",
+		"rewards": {
+			1: {"unlock_dest": "static_fields", "text": "Shows you the way to the Static Fields"},
+			2: {"recipe": "neon_candy", "text": "Recipe: Neon Candy Glaze"},
+			3: {"rare": "glowberry_syrup", "text": "Sells Glowberry Syrup"},
+			4: {"set_blueprint": "steeple", "text": "Steeple blueprints"},
+		}},
+	"storm": {
+		"name": "Storm Callers", "who": "Lightning-rod nomads", "ideal": [4, 3, 1], "cut": "shank", "color": "a8b8ff",
+		"rewards": {
+			1: {"recipe": "ozone_rub", "text": "Recipe: Ozone Rub"},
+			2: {"rare": "ghost_chili_paste", "text": "Sells Ghost Chili Paste"},
+			3: {"rare": "glowberry_syrup", "text": "Sells Glowberry Syrup"},
+			4: {"set_blueprint": "tesla", "text": "Tesla Coilworks blueprints"},
+		}},
+	"ranchers": {
+		"name": "Meat Ranchers", "who": "Mutant cattle barons", "ideal": [2, 2, 5], "cut": "brisket", "color": "e05a5a",
+		"rewards": {
+			1: {"unlock_dest": "fungal_bog", "text": "Shows you the way to the Fungal Bog"},
+			2: {"recipe": "rancher_gravy", "text": "Recipe: Rancher's Red-Eye Gravy"},
+			3: {"rare": "marrow_butter", "text": "Sells Marrow Butter"},
+			4: {"set_blueprint": "deep_fryer", "text": "Deep Fryer blueprints"},
+		}},
+	"spores": {
+		"name": "Spore Mothers", "who": "Mushroom matriarchs", "ideal": [1, 3, 4], "cut": "shank", "color": "c8b07a",
+		"rewards": {
+			1: {"unlock_dest": "bloat_marsh", "text": "Shows you the way to Bloat Marsh"},
+			2: {"recipe": "spore_butter", "text": "Recipe: Spore Butter Baste"},
+			3: {"rare": "marrow_butter", "text": "Sells Marrow Butter"},
+			4: {"set_blueprint": "slow_cooker", "text": "Slow Cooker blueprints"},
+		}},
+	"gluttons": {
+		"name": "Gluttons' Court", "who": "Swollen swamp nobles", "ideal": [3, 4, 3], "cut": "brisket", "color": "b0d050",
+		"rewards": {
+			1: {"recipe": "glutton_glaze", "text": "Recipe: Gluttony Glaze"},
+			2: {"rare": "glowberry_syrup", "text": "Sells Glowberry Syrup"},
+			3: {"rare": "marrow_butter", "text": "Sells Marrow Butter"},
+			4: {"set_blueprint": "grease", "text": "Grease Fire blueprints"},
+		}},
 }
-const FACTION_ORDER := ["rust", "glow", "sewer"]
+## v0.8.0: in map order (the Outskirts are neutral ground).
+const FACTION_ORDER := ["hagglers", "reels", "mallrats", "rust", "tinkers", "ironsides", "slaggers",
+	"glow", "choir", "neon", "storm", "sewer", "ranchers", "spores", "gluttons"]
 
 # ======================================================================= meat cuts
 const CUTS := {
@@ -115,6 +317,19 @@ const RECIPES := {
 	"brimstone_rub":  {"name": "Baron's Brimstone Rub", "base": [2, 0, 1], "slots": 3, "value": 1.1},
 	"halo_glaze":     {"name": "Halo Honey Glaze", "base": [0, 2, 1], "slots": 3, "value": 1.1},
 	"royal_gravy":    {"name": "Royal Marrow Gravy", "base": [1, 0, 2], "slots": 3, "value": 1.1},
+	# v0.8.0: one more recipe from each new faction
+	"haggle_hash":    {"name": "Haggler's Hash Rub", "base": [1, 1, 1], "slots": 3, "value": 1.1},
+	"popcorn_glaze":  {"name": "Buttered Popcorn Glaze", "base": [0, 2, 2], "slots": 3, "value": 1.1},
+	"teriyaki_drip":  {"name": "Food Court Teriyaki", "base": [1, 1, 2], "slots": 3, "value": 1.1},
+	"solder_rub":     {"name": "Solder Salt Rub", "base": [1, 0, 3], "slots": 3, "value": 1.1},
+	"diesel_dust":    {"name": "Diesel Pepper Dust", "base": [3, 0, 1], "slots": 3, "value": 1.1},
+	"slag_sear":      {"name": "Slag Sear", "base": [2, 1, 1], "slots": 3, "value": 1.1},
+	"hymn_honey":     {"name": "Hymnal Honey", "base": [0, 3, 0], "slots": 3, "value": 1.1},
+	"neon_candy":     {"name": "Neon Candy Glaze", "base": [1, 2, 1], "slots": 3, "value": 1.1},
+	"ozone_rub":      {"name": "Ozone Rub", "base": [2, 1, 0], "slots": 3, "value": 1.1},
+	"rancher_gravy":  {"name": "Rancher's Red-Eye Gravy", "base": [1, 1, 3], "slots": 3, "value": 1.1},
+	"spore_butter":   {"name": "Spore Butter Baste", "base": [0, 1, 3], "slots": 3, "value": 1.1},
+	"glutton_glaze":  {"name": "Gluttony Glaze", "base": [1, 2, 2], "slots": 3, "value": 1.1},
 }
 
 # ======================================================================= facility

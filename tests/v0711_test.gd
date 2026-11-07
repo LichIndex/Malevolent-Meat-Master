@@ -61,10 +61,10 @@ func _frames(n := 2) -> void:
 func _identity() -> void:
 	var dir := String(ProjectSettings.get_setting("application/config/custom_user_dir_name"))
 	# (v0.7.12 runs these checks too)
-	check(dir in ["MalevolentMeatMaster_v0711", "MalevolentMeatMaster_v0712"] and GameState.SAVE_PATH == "user://meatmaster_%s_save.json" % dir.trim_prefix("MalevolentMeatMaster_"), "this build keeps its own save folder and file")
+	check(dir in ["MalevolentMeatMaster_v0711", "MalevolentMeatMaster_v0712", "MalevolentMeatMaster_v080"] and GameState.SAVE_PATH == "user://meatmaster_%s_save.json" % dir.trim_prefix("MalevolentMeatMaster_"), "this build keeps its own save folder and file")
 	var e: Array = _entry("v0.7.10")
-	check(str(GameState.OLD_SAVES[0][0]) in ["v0.7.10", "v0.7.11"] and str(e[2]) == "meatmaster_v0710_save.json" and e.size() == 5 and int(e[4]) == 3, "the newest older save is offered first; v0.7.10's has its three slots")
-	check(Wiki._version() in ["v0.7.11", "v0.7.12"], "the guide is for this build")
+	check(str(GameState.OLD_SAVES[0][0]) in ["v0.7.10", "v0.7.11", "v0.7.12"] and str(e[2]) == "meatmaster_v0710_save.json" and e.size() == 5 and int(e[4]) == 3, "the newest older save is offered first; v0.7.10's has its three slots")
+	check(Wiki._version() in ["v0.7.11", "v0.7.12", "v0.8.0"], "the guide is for this build")
 	var mm := (load("res://scenes/main_menu.tscn") as PackedScene).instantiate()
 	check((mm.get_node("Footer") as Label).text.begins_with(Wiki._version()), "the main menu says the build's version")
 	mm.free()
@@ -134,7 +134,9 @@ func _order() -> void:
 	G.cancel_order()
 	check(G.eightball_ad().is_empty() and not G.eightball.is_empty(), "CANCEL drops the order and keeps the 8-Ball")
 	# without an order it does what it did
-	G.rep = {"rust": 50.0, "glow": 0.0, "sewer": 80.0}
+	for fk in WorldDB.FACTIONS:            # v0.8.0: the newer factions' turf open, at a high reputation
+		G.rep[fk] = 500.0
+	G.rep.merge({"rust": 50.0, "glow": 0.0, "sewer": 80.0}, true)
 	G.stats["best_threat"] = 30
 	G.upgrades["engine"] = 9
 	var low := G.eightball_dest()
@@ -187,8 +189,11 @@ func _plan() -> void:
 	var turf := G.faction_dest("sewer")
 	check(nx["step"] == 5 and nx["dest"] == turf and String(nx["why"]).contains("favor"), "then the Schmaltz Crown's blueprint: Sewer Kings favor, at their turf (%s)" % turf)
 	G.favor["sewer"] = 500.0
+	var tallow := String(ExoticDB.MATERIALS["exo_tallow"]["dest"])    # v0.8.0: Bloat Marsh, down the health chain
+	for fk in ["sewer", "ranchers", "spores"]:
+		G.rep[fk] = maxf(float(G.rep.get(fk, 0.0)), float(Balance.REP_LEVELS[0]) + 1.0)
 	nx = G.ad_next_step(ad)
-	check(nx["step"] == 5 and nx["dest"] == "outskirts" and String(nx["why"]).contains("tallow brick"), "with the favor: Tallow Bricks, where they drop (the Outskirts)")
+	check(nx["step"] == 5 and nx["dest"] == tallow and String(nx["why"]).contains("tallow brick"), "with the favor: Tallow Bricks, where they drop (%s)" % tallow)
 	G.exo_mats["exo_tallow"] = 99
 	plan = G.ad_plan(ad)
 	nx = G.ad_next_step(ad)

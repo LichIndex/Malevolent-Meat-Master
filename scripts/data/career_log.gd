@@ -7,7 +7,8 @@ extends RefCounted
 ##
 ## Sections: the career in numbers, milestones (with play time, run number and date), every run
 ## in a table, play hour by hour, the crew's trips, what the save holds now (kit, stash, stills,
-## upgrades, blueprints, crew, loot filter) and the whole journal as a timeline.
+## upgrades, blueprints, crew, loot filter), the economy ledger (v0.8.0: every resource earned and
+## spent, by source and sink) and the whole journal as a timeline.
 
 
 ## Reads a journal file into entries (oldest first). Bad lines are skipped.
@@ -56,6 +57,8 @@ static func build(save_label: String = "") -> String:
 	_trips(L, trips)
 	L.append("")
 	_now(L)
+	L.append("")
+	economy(L)
 	L.append("")
 	_timeline(L, J)
 	return "\n".join(L) + "\n"
@@ -291,6 +294,94 @@ static func _now(L: PackedStringArray) -> void:
 	L.append("  loadouts saved: %d; heat dials %s; destination %s" % [G.loadouts.size(), str(G.heat_dial), G.destination])
 
 
+## v0.8.0: the ledger (GameState.ledger): every resource earned and spent since it began (a save from
+## before v0.8.0 starts it at zero, so "now" can be more than earned - spent), where it came from
+## and where it went.
+static func economy(L: PackedStringArray) -> void:
+	var G := GameState
+	L.append("ECONOMY (the ledger: earned and spent since v0.8.0, by source and by sink)")
+	if G.ledger.is_empty():
+		L.append("  nothing booked yet")
+		return
+	L.append("  %-16s %12s %12s %12s %10s %7s  %s" % ["resource", "earned", "spent", "now", "capped", "spent%", "from / to"])
+	var ings := 0.0
+	for res in ledger_order():
+		if not G.ledger.has(res):
+			continue
+		var t := G.ledger_totals(res)
+		var have := resource_now(res)
+		var e := float(t["earned"])
+		var sp := float(t["spent"])
+		L.append("  %-16s %12s %12s %12s %10s %6.0f%%  from %s" % [resource_name(res), UITheme.grouped(int(e)), UITheme.grouped(int(sp)),
+			UITheme.grouped(int(have)), UITheme.grouped(int(t["capped"])), 100.0 * sp / maxf(1.0, e), _shares(t["in"], e)])
+		if sp > 0.0:
+			L.append("  %-16s %12s %12s %12s %10s %7s  to   %s" % ["", "", "", "", "", "", _shares(t["out"], sp)])
+
+
+## The ledger's resources in reading order: money, materials, shards, Mutagen, favor, exotic
+## materials, then ingredients.
+static func ledger_order() -> Array:
+	var out := ["cash"] + WorldDB.MAT_ORDER + ["shards", "mutagen", "favor"] + ExoticDB.MAT_ORDER
+	for k in WorldDB.INGREDIENTS:
+		out.append(k)
+	for k in GameState.ledger:
+		if not out.has(k):
+			out.append(k)
+	return out
+
+
+static func resource_name(res: String) -> String:
+	match res:
+		"cash":
+			return "Sprinkles"
+		"shards":
+			return "shards"
+		"mutagen":
+			return "Mutagen"
+		"favor":
+			return "favor"
+	if WorldDB.MATERIALS.has(res):
+		return String(WorldDB.MATERIALS[res]["name"])
+	if ExoticDB.MATERIALS.has(res):
+		return String(ExoticDB.MATERIALS[res]["name"])
+	if WorldDB.INGREDIENTS.has(res):
+		return String(WorldDB.INGREDIENTS[res]["name"])
+	return res
+
+
+## What the save holds of a ledger resource right now.
+static func resource_now(res: String) -> float:
+	var G := GameState
+	match res:
+		"cash":
+			return float(G.cash)
+		"shards":
+			return float(G.shards)
+		"mutagen":
+			return float(G.mutagen)
+		"favor":
+			var f := 0.0
+			for k in G.favor:
+				f += float(G.favor[k])
+			return f
+	if G.mats.has(res):
+		return float(G.mats[res])
+	if ExoticDB.MATERIALS.has(res):
+		return float(G.exo_mats.get(res, 0))
+	return float(G.ingredients.get(res, 0))
+
+
+static func _shares(d: Dictionary, total: float) -> String:
+	var keys := d.keys()
+	keys.sort_custom(func(a, b): return float(d[a]) > float(d[b]))
+	var parts := []
+	for k in keys.slice(0, 6):
+		parts.append("%s %d%%" % [k, int(round(100.0 * float(d[k]) / maxf(1.0, total)))])
+	if keys.size() > 6:
+		parts.append("+%d more" % (keys.size() - 6))
+	return ", ".join(PackedStringArray(parts))
+
+
 static func _timeline(L: PackedStringArray, J: Array) -> void:
 	L.append("TIMELINE (every journal entry)")
 	if J.is_empty():
@@ -307,8 +398,9 @@ static func _timeline(L: PackedStringArray, J: Array) -> void:
 						"extracted" if bool(d.get("x", false)) else "died", float(d.get("th", 0.0)), DebugLog.dur(float(d.get("s", 0))), int(d.get("kl", 0)),
 						UITheme.grouped(int(d.get("pk", 0))), (d.get("salv", []) as Array).size(), int(d.get("filt", 0)), int(d.get("cuts", 0))]
 				"ECON":
-					msg = "Sprinkles %s, sales %s, stash %d, best %d, mats %s, stills %s" % [UITheme.grouped(int(d.get("cash", 0))), UITheme.grouped(int(d.get("sales", 0))),
-						int(d.get("stash", 0)), int(d.get("best", 0)), str(d.get("mats", {})), str(d.get("stills", []))]
+					msg = "Sprinkles %s, sales %s, stash %d, best %d, mats %s, shards %d, mutagen %d, meat %d/%d/%d/%d, stills %s" % [UITheme.grouped(int(d.get("cash", 0))),
+						UITheme.grouped(int(d.get("sales", 0))), int(d.get("stash", 0)), int(d.get("best", 0)), str(d.get("mats", {})), int(d.get("shards", 0)),
+						int(d.get("mutagen", 0)), int(d.get("raw", 0)), int(d.get("sauced", 0)), int(d.get("smoker", 0)), int(d.get("counter", 0)), str(d.get("stills", []))]
 				_:
 					msg = JSON.stringify(d)
 		L.append("  [%s] %7s  %-9s %s" % [_date(float(e["t"])), DebugLog.dur(float(e.get("pt", 0))), c, msg])

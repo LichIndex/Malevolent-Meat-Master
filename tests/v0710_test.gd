@@ -66,9 +66,9 @@ func _frames(n := 2) -> void:
 func _identity() -> void:
 	var dir := String(ProjectSettings.get_setting("application/config/custom_user_dir_name"))
 	# (v0.7.11 runs these checks too)
-	check(dir in ["MalevolentMeatMaster_v0710", "MalevolentMeatMaster_v0711", "MalevolentMeatMaster_v0712"] and GameState.SAVE_PATH == "user://meatmaster_%s_save.json" % dir.trim_prefix("MalevolentMeatMaster_"), "this build keeps its own save folder and file")
-	check(str(GameState.OLD_SAVES[0][0]) in ["v0.7.9", "v0.7.10", "v0.7.11"] and GameState.OLD_SAVES.any(func(e): return str(e[2]) == "meatmaster_v079_save.json"), "the newest older build's save is offered first, and v0.7.9 is on the list")
-	check(Wiki._version() in ["v0.7.10", "v0.7.11", "v0.7.12"], "the guide is for this build")
+	check(dir in ["MalevolentMeatMaster_v0710", "MalevolentMeatMaster_v0711", "MalevolentMeatMaster_v0712", "MalevolentMeatMaster_v080"] and GameState.SAVE_PATH == "user://meatmaster_%s_save.json" % dir.trim_prefix("MalevolentMeatMaster_"), "this build keeps its own save folder and file")
+	check(str(GameState.OLD_SAVES[0][0]) in ["v0.7.9", "v0.7.10", "v0.7.11", "v0.7.12"] and GameState.OLD_SAVES.any(func(e): return str(e[2]) == "meatmaster_v079_save.json"), "the newest older build's save is offered first, and v0.7.9 is on the list")
+	check(Wiki._version() in ["v0.7.10", "v0.7.11", "v0.7.12", "v0.8.0"], "the guide is for this build")
 	var mm := (load("res://scenes/main_menu.tscn") as PackedScene).instantiate()
 	check((mm.get_node("Footer") as Label).text.begins_with(Wiki._version()), "the main menu says the build's version")
 	mm.free()
@@ -79,7 +79,7 @@ func _paths() -> void:
 	check(G.SLOT_COUNT == 3, "three slots")
 	check(G.slot_path(1) == BASE and G.slot_path(2) == "user://v0710_test_slots_2.json" and G.slot_path(3) == "user://v0710_test_slots_3.json", "slot 1 is the base file, slots 2 and 3 add _2 and _3")
 	var real_2 := G.SAVE_PATH.trim_suffix(".json") + "_2.json"
-	check(real_2.begins_with("user://meatmaster_v07") and real_2.ends_with("_save_2.json"), "so the game's own slots are meatmaster_vX_save.json, _2 and _3 (%s)" % real_2)
+	check((real_2.begins_with("user://meatmaster_v07") or real_2.begins_with("user://meatmaster_v08")) and real_2.ends_with("_save_2.json"), "so the game's own slots are meatmaster_vX_save.json, _2 and _3 (%s)" % real_2)
 	check(G.journal_path(G.slot_path(2)) != G.journal_path(G.slot_path(1)), "each slot has its own career journal")
 
 

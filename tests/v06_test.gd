@@ -81,7 +81,8 @@ func _curve_and_tiers() -> void:
 	G.still_blueprints = ["fuel_lard"]
 	check(str(G.blueprint_for_dest("sewer_delta").get("fuel", "")) == "fuel_napalm", "Sewer Delta offers Napalm (threat 4) before Fryer Oil (12)")
 	G.still_blueprints = ["fuel_lard", "fuel_napalm"]
-	check(str(G.blueprint_for_dest("sewer_delta").get("fuel", "")) == "fuel_fryer", "then Fryer Oil")
+	# v0.8.0: Fryer Oil's blueprint moved to the Flesh Farms
+	check(G.blueprint_for_dest("sewer_delta").is_empty() and str(G.blueprint_for_dest("flesh_farms").get("fuel", "")) == "fuel_fryer", "then Fryer Oil (at the Flesh Farms since v0.8.0)")
 	G.still_blueprints = ["fuel_lard"]
 
 
@@ -164,7 +165,7 @@ func _rust_flats_v061() -> void:
 	var G := GameState
 	check(absf(G.growth("rust_flats", "health") - 1.12) < 1e-6 and absf(G.growth("rust_flats", "armor") - 1.28) < 1e-6, "v0.6.1: Rust Flats health x1.12, armor x1.28")
 	var dir := String(ProjectSettings.get_setting("application/config/custom_user_dir_name"))
-	check((dir.begins_with("MalevolentMeatMaster_v06") or dir.begins_with("MalevolentMeatMaster_v07")) and GameState.SAVE_PATH == "user://meatmaster_%s_save.json" % dir.trim_prefix("MalevolentMeatMaster_"), "this build keeps its own save folder and file (%s)" % dir)
+	check((dir.begins_with("MalevolentMeatMaster_v06") or dir.begins_with("MalevolentMeatMaster_v07") or dir.begins_with("MalevolentMeatMaster_v08")) and GameState.SAVE_PATH == "user://meatmaster_%s_save.json" % dir.trim_prefix("MalevolentMeatMaster_"), "this build keeps its own save folder and file (%s)" % dir)
 
 
 func _p06() -> String:
@@ -174,7 +175,7 @@ func _p06() -> String:
 ## v0.6.1: the v0.6 save is the first one offered for import.
 func _import_v06() -> void:
 	var G := GameState
-	var hidden_newer := SaveHider.hide(["v0.6.1", "v0.6.2", "v0.6.3", "v0.6.4", "v0.6.5", "v0.6.6", "v0.6.7", "v0.6.8", "v0.6.9", "v0.6.10", "v0.7.0", "v0.7.1", "v0.7.2", "v0.7.3", "v0.7.4", "v0.7.5", "v0.7.6", "v0.7.7", "v0.7.8", "v0.7.9", "v0.7.10", "v0.7.11"])     # v0.6.2 offers a v0.6.1 save first
+	var hidden_newer := SaveHider.hide(["v0.6.1", "v0.6.2", "v0.6.3", "v0.6.4", "v0.6.5", "v0.6.6", "v0.6.7", "v0.6.8", "v0.6.9", "v0.6.10", "v0.7.0", "v0.7.1", "v0.7.2", "v0.7.3", "v0.7.4", "v0.7.5", "v0.7.6", "v0.7.7", "v0.7.8", "v0.7.9", "v0.7.10", "v0.7.11", "v0.7.12"])     # v0.6.2 offers a v0.6.1 save first
 	var p06 := _p06()
 	var backup := ""
 	if FileAccess.file_exists(p06):
@@ -200,7 +201,7 @@ func _import_v06() -> void:
 func _import_v05() -> void:
 	var G := GameState
 	# v0.6.1: a real v0.6 save would be offered first; set it aside for this check
-	var hidden_newer := SaveHider.hide(["v0.6.1", "v0.6.2", "v0.6.3", "v0.6.4", "v0.6.5", "v0.6.6", "v0.6.7", "v0.6.8", "v0.6.9", "v0.6.10", "v0.7.0", "v0.7.1", "v0.7.2", "v0.7.3", "v0.7.4", "v0.7.5", "v0.7.6", "v0.7.7", "v0.7.8", "v0.7.9", "v0.7.10", "v0.7.11"])
+	var hidden_newer := SaveHider.hide(["v0.6.1", "v0.6.2", "v0.6.3", "v0.6.4", "v0.6.5", "v0.6.6", "v0.6.7", "v0.6.8", "v0.6.9", "v0.6.10", "v0.7.0", "v0.7.1", "v0.7.2", "v0.7.3", "v0.7.4", "v0.7.5", "v0.7.6", "v0.7.7", "v0.7.8", "v0.7.9", "v0.7.10", "v0.7.11", "v0.7.12"])
 	var p06 := _p06()
 	var hidden06 := p06 + ".v061test"
 	if FileAccess.file_exists(p06):

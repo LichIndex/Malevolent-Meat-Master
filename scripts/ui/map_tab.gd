@@ -7,6 +7,8 @@ extends Control
 const SCENE_SIZE := Vector2(618, 600)
 const PANEL_X := 626.0
 const PANEL_W := 372.0
+const PIN_FONT := 14                 # v0.8.0: sixteen pins need smaller ones
+const PIN_H := 30.0
 
 var hub: Node                # set by the hub (v0.7.11: the 8-Ball's order links to the Showroom)
 var _scene: Control
@@ -37,18 +39,26 @@ func _ready() -> void:
 	_scene.add_child(bg)
 	for dest in WorldDB.DEST_ORDER:
 		var d: Dictionary = WorldDB.DESTINATIONS[dest]
-		var b := UITheme.button(String(d["name"]).to_upper())
+		# v0.8.0: sixteen places: smaller pins with the short name (the full name is the tooltip)
+		var b := UITheme.button(String(d.get("short", d["name"])).to_upper())
+		b.name = "Pin_" + dest
+		b.tooltip_text = String(d["name"])
 		b.toggle_mode = true
-		b.add_theme_font_size_override("font_size", UITheme.SIZE_SMALL)
-		b.custom_minimum_size = Vector2(0, 40)
+		b.add_theme_font_size_override("font_size", PIN_FONT)
+		b.add_theme_constant_override("icon_max_width", 22)
+		b.custom_minimum_size = Vector2(0, PIN_H)
 		b.pressed.connect(_select.bind(dest))
 		b.icon = Art.frame_texture("icon_lock")
 		b.expand_icon = true
+		var tc := Color(WorldDB.THEMES[String(d.get("theme", "balanced"))]["color"])
+		b.add_theme_color_override("font_color", tc)                # v0.8.0: the theme's colour groups the pins
+		b.add_theme_color_override("font_pressed_color", tc.lightened(0.3))
+		b.add_theme_color_override("font_hover_color", tc.lightened(0.3))
 		_scene.add_child(b)
 		b.reset_size()
-		b.size.x += 34
+		b.size = Vector2(b.size.x + 28, PIN_H)
 		var pos: Vector2 = d["map_pos"]
-		b.position = Vector2(clampf(pos.x - b.size.x * 0.5, 6, SCENE_SIZE.x - b.size.x - 6), clampf(pos.y - 20, 6, SCENE_SIZE.y - 46))
+		b.position = Vector2(clampf(pos.x - b.size.x * 0.5, 6, SCENE_SIZE.x - b.size.x - 6), clampf(pos.y - PIN_H * 0.5, 50, SCENE_SIZE.y - 66 - PIN_H))
 		_pins[dest] = b
 	_truck = TextureRect.new()
 	_truck.texture = Art.frame_texture("food_truck", 0)
@@ -139,6 +149,9 @@ func _dest_panel(dest: String) -> void:
 	var unlocked := GameState.dest_unlocked(dest)
 	_panel.header(d["name"], UITheme.ACCENT, _fac_icon(fac), ("Neutral ground" if fac == "" else "%s turf" % WorldDB.FACTIONS[fac]["name"]))
 	_panel.note(String(d["desc"]).to_upper(), UITheme.TEXT)
+	var th := String(d.get("theme", ""))                # v0.8.0
+	if WorldDB.THEMES.has(th):
+		_panel.stat("Theme", String(WorldDB.THEMES[th]["name"]), Color(WorldDB.THEMES[th]["color"]))
 	if not unlocked:
 		_panel.note("LOCKED: " + GameState.unlock_text(dest).to_upper(), UITheme.BAD)
 	# fight info
@@ -172,6 +185,8 @@ func _dest_panel(dest: String) -> void:
 	var bp := GameState.blueprint_for_dest(dest)
 	if not bp.is_empty():
 		_panel.stat("Still blueprint", "%s @ threat %d" % [FuelDB.FUELS[bp["fuel"]]["still"], int(bp["threat"])], FuelDB.color_of(bp["fuel"]))
+	for xm in ExoticDB.materials_at(dest):               # v0.8.0: each exotic material drops at one place
+		_panel.stat("Exotic material", "%s @ threat %d" % [ExoticDB.MATERIALS[xm]["name"], int(ExoticDB.DROP_FROM)], Color(ExoticDB.MATERIALS[xm]["color"]))
 	_panel.stat("Your best here", "threat %d" % int(GameState.best_threat_at.get(dest, 0)))
 	if unlocked:
 		_targeted_loot(dest)

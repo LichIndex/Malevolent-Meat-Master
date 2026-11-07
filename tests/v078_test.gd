@@ -73,9 +73,9 @@ func _hub() -> Node:
 func _identity() -> void:
 	var dir := String(ProjectSettings.get_setting("application/config/custom_user_dir_name"))
 	# (v0.7.9 runs these checks too)
-	check(dir in ["MalevolentMeatMaster_v078", "MalevolentMeatMaster_v079", "MalevolentMeatMaster_v0710", "MalevolentMeatMaster_v0711", "MalevolentMeatMaster_v0712"] and GameState.SAVE_PATH == "user://meatmaster_%s_save.json" % dir.trim_prefix("MalevolentMeatMaster_"), "this build keeps its own save folder and file")
-	check(str(GameState.OLD_SAVES[0][0]) in ["v0.7.7", "v0.7.8", "v0.7.9", "v0.7.10", "v0.7.11"] and GameState.OLD_SAVES.any(func(e): return str(e[2]) == "meatmaster_v077_save.json"), "the newest older save is the first one offered for import, and v0.7.7 is on the list")
-	check(Wiki._version() in ["v0.7.8", "v0.7.9", "v0.7.10", "v0.7.11", "v0.7.12"], "the guide is for this build")
+	check(dir in ["MalevolentMeatMaster_v078", "MalevolentMeatMaster_v079", "MalevolentMeatMaster_v0710", "MalevolentMeatMaster_v0711", "MalevolentMeatMaster_v0712", "MalevolentMeatMaster_v080"] and GameState.SAVE_PATH == "user://meatmaster_%s_save.json" % dir.trim_prefix("MalevolentMeatMaster_"), "this build keeps its own save folder and file")
+	check(str(GameState.OLD_SAVES[0][0]) in ["v0.7.7", "v0.7.8", "v0.7.9", "v0.7.10", "v0.7.11", "v0.7.12"] and GameState.OLD_SAVES.any(func(e): return str(e[2]) == "meatmaster_v077_save.json"), "the newest older save is the first one offered for import, and v0.7.7 is on the list")
+	check(Wiki._version() in ["v0.7.8", "v0.7.9", "v0.7.10", "v0.7.11", "v0.7.12", "v0.8.0"], "the guide is for this build")
 
 
 # ----------------------------------------------------------------------- sets
@@ -309,14 +309,14 @@ func _drops() -> void:
 	var G := GameState
 	G.new_game()
 	G.prepare_run()
-	G.destination = "glow_crater"
+	G.destination = "static_fields"
 	var run: RunController = load("res://scenes/run.tscn").instantiate()
-	run.dest_id = "glow_crater"
+	run.dest_id = "static_fields"
 	add_child(run)
 	await _frames(3)
 	run.process_mode = Node.PROCESS_MODE_DISABLED
-	run.dest_id = "glow_crater"
-	run.dest = WorldDB.DESTINATIONS["glow_crater"]
+	run.dest_id = "static_fields"
+	run.dest = WorldDB.DESTINATIONS["static_fields"]
 	run.remote.set_on(false)
 	var fake := Enemy.new()
 	fake.setup("shambler", run.growth, 12.0, 1.0, true)
@@ -327,8 +327,9 @@ func _drops() -> void:
 	run.threat_level = 16
 	for i in 200:
 		run._drop_loot(fake, Vector2(600, 400))
-	check(int(run.exo.get("exo_crystal", 0)) > 0 and int(run.exo.get("exo_isotope", 0)) > 0 and not run.exo.has("exo_slag"),
-		"the Glow Crater drops Ion Crystals and Isotope Seeds (%s), not Slag Hearts" % str(run.exo))
+	# v0.8.0: one exotic material a place; Ion Crystals moved to the Static Fields
+	check(int(run.exo.get("exo_crystal", 0)) > 0 and not run.exo.has("exo_isotope") and not run.exo.has("exo_slag"),
+		"the Static Fields drop Ion Crystals (%s), not Isotope Seeds or Slag Hearts" % str(run.exo))
 	fake.free()
 	run.process_mode = Node.PROCESS_MODE_INHERIT
 	run.abandon()
@@ -347,8 +348,8 @@ func _crew() -> void:
 	G.new_game()
 	var r := RandomNumberGenerator.new()
 	r.seed = 3
-	var h := G.crew_haul("long", "rust_flats", 16, 800, r)
-	check(int(h["exo"].get("exo_slag", 0)) > 0 and int(h["exo"].get("exo_copper", 0)) > 0, "crew trips bring exotic materials home (%s)" % str(h["exo"]))
+	var h := G.crew_haul("long", "smelter_pits", 16, 800, r)      # v0.8.0: Slag Hearts drop at the Smelter Pits
+	check(int(h["exo"].get("exo_slag", 0)) > 0 and int(h["exo"].get("exo_copper", 0)) == 0, "crew trips bring exotic materials home (%s)" % str(h["exo"]))
 	G._bank_crew_haul(h, 16)
 	check(int(G.exo_mats["exo_slag"]) == int(h["exo"]["exo_slag"]), "and bank them")
 

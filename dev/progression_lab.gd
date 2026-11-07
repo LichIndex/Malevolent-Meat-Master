@@ -60,6 +60,9 @@ var _mounts_now := 1
 var _wore := {}                      # v0.6.4: slot -> uid _wear_build last put on (for the log)
 var _kits := ""                      # v0.6.4: kits=/abs/prefix writes the worn kit at threat 20 and at the end
 var _kit20 := false
+var _econ: FileAccess = null         # v0.8.0: econ=/abs/file.jsonl: every resource and the ledger after each run
+var _spend_full := false             # v0.8.0: spend=full: also hires and sends the crew, refines the worn kit
+                                     # (optimize, mutate) and buys and crafts exotics, like a player with spare money
 
 
 func _ready() -> void:
@@ -91,6 +94,9 @@ func _ready() -> void:
 	GameState.time_offset = 0.0
 	out = FileAccess.open(args.get("out", "user://career.csv"), FileAccess.WRITE)
 	out.store_line("strategy,seed,run,hours,play_h,t4_slots,kit_slots,tier_min,tier_mean,q_mean,mal_slots,mut_slots,sal_n,sal_t4,sal_t4mut,sal_mal,low_slots,dest,dial,end,threat,time,kills,cash,scrap,bits,chem,best_threat,best_here,flow,cone,range,power,fuels,sets,behaviors,quality_avg,tier_avg,stills,upgrades,stash,spent_gear,spent_stills,spent_upgrades,spent_kitchen,sales_cash,cats,shards,set_blueprints,still_blueprints,cat_cash,shoggoth_cash,cuts_sold,run_cuts,cooked_stock,sauced_stock,smoker_cap,counter,kitchen")
+	if String(args.get("econ", "")) != "":
+		_econ = FileAccess.open(String(args["econ"]), FileAccess.WRITE)
+	_spend_full = String(args.get("spend", "")) == "full"
 	_wall = Time.get_ticks_msec()
 	_hub_turn()
 	_start_run()
@@ -168,6 +174,8 @@ func _after_run() -> void:
 		if _kits != "":
 			_dump_kit(_kits + "_end.json")
 		out.close()
+		if _econ != null:
+			_econ.close()
 		if _journal_save != "":
 			GameState.autosave = true
 			GameState.save_game()
@@ -282,6 +290,8 @@ func _record(r: Dictionary) -> void:
 		GameState.upgrades["counter"], GameState.upgrades["kitchen"]]
 	out.store_line(",".join(PackedStringArray(row.map(func(v): return str(v)))))
 	out.flush()
+	if _econ != null:
+		_econ_line(r)
 
 
 ## v0.6: the equipped kit by real tier (set pieces keep the tier they dropped at)
@@ -379,6 +389,8 @@ func _cur_power(dest := "") -> float:
 
 # ======================================================================= hub turn
 func _hub_turn() -> void:
+	if _spend_full:
+		_hire_crew()
 	# cats queue up while the bot is in the hub: high-five them all
 	while not GameState.cat_queue.is_empty():
 		GameState.high_five()
@@ -388,9 +400,137 @@ func _hub_turn() -> void:
 	for i in 60:
 		if not _buy_one():
 			break
+	if _spend_full:
+		_spend_extra()
 	_kitchen()
 	_equip_best()
 	_assign_tanks()
+	if _spend_full:
+		_send_crew()
+
+
+# ======================================================================= v0.8.0: spend=full
+## A cat waiting at the counter is hired (up to the crew limit) when the bot can pay for it.
+func _hire_crew() -> void:
+	var gs := GameState
+	while gs.crew.size() < Balance.CREW_MAX and not gs.cat_queue.is_empty() and gs.can_afford(gs.crew_hire_cost()):
+		if gs.hire_cat().is_empty():
+			break
+
+
+## Idle cats take the best free parts and go out at the highest threat they're safe at: a 60-minute
+## trip between runs, an 8-hour one before the bot's offline break.
+func _send_crew() -> void:
+	var gs := GameState
+	var minutes := 480 if (run_i + 1) % BREAK_EVERY == 0 else 60
+	for e in gs.crew:
+		if gs.crew_away(e) or gs.crew_rest_left(e) > 0.0:
+			continue
+		gs.crew_fill(int(e["id"]))
+		var dest := _choose_dest()
+		var th := gs.crew_safe_threat(gs.crew_hold(e, dest))
+		if th > 0:
+			gs.crew_send(int(e["id"]), dest, th, minutes)
+
+
+## Refining the worn kit (every affix optimized to its cap, a behavior mutated onto Mutated and
+## Malevolent parts that have none) and exotics (the blueprint with favor, then one craft of each
+## exotic for a fuel the strategy uses). The power estimate then decides what's worn.
+func _spend_extra() -> void:
+	var gs := GameState
+	for xid in ExoticDB.all_ids():
+		var ex := ExoticDB.get_exotic(xid)
+		if not _wants_fuel(String(ex["fuel"])):
+			continue
+		if not gs.exotic_blueprints.has(xid) and gs.can_buy_exotic_blueprint(xid):
+			gs.buy_exotic_blueprint(xid)
+		if gs.exotic_blueprints.has(xid) and not _has_base(xid) and gs.can_afford(gs.exotic_cost(xid)):
+			if not gs.craft_exotic(xid).is_empty():
+				_spent["exotics"] = int(_spent.get("exotics", 0)) + int(gs.exotic_cost(xid).get("cash", 0))
+	_equip_best()
+	var worn := []
+	for slot in ItemDB.SLOTS:
+		worn.append(int(gs.equipped.get(slot, 0)))
+	for t in gs.tanks:
+		if String(t["fuel"]) != "":
+			worn.append(int(t["mod"]))
+	for uid in worn:
+		var it := gs.find_item(uid)
+		if it.is_empty():
+			continue
+		for i in it["affixes"].size():
+			var guard := 0
+			while guard < 12 and gs.can_optimize(it, i) and gs.can_afford(gs.optimize_cost(it, i)):
+				if not gs.optimize(uid, i):
+					break
+				guard += 1
+		if gs.can_mutate(it) and String(it.get("behavior", "")) == "" and gs.can_afford(gs.mutate_cost(it)):
+			gs.mutate(uid)
+
+
+func _has_base(base: String) -> bool:
+	for it in GameState.stash:
+		if String(it["base"]) == base:
+			return true
+	return false
+
+
+## v0.8.0: what's left to buy in the Smokehouse at today's prices: every building level, every
+## still level, tank level and attachment level on the stills you have, and the expansions.
+func _sinks_left() -> Dictionary:
+	var gs := GameState
+	var left := {}
+	var add := func(c: Dictionary) -> void:
+		for k in c:
+			left[k] = float(left.get(k, 0.0)) + float(c[k])
+	for id in gs.upgrades:
+		var lvl := int(gs.upgrades[id])
+		while not gs.upgrade_maxed(id):
+			add.call(gs.upgrade_cost(id))
+			gs.upgrades[id] = int(gs.upgrades[id]) + 1
+		gs.upgrades[id] = lvl
+	for i in gs.plots.size():
+		var p: Dictionary = gs.plots[i]
+		if String(p["fuel"]) == "":
+			continue
+		var l0 := int(p["level"])
+		while int(p["level"]) < Balance.STILL_MAX_LEVEL:
+			add.call(gs.still_upgrade_cost(i))
+			p["level"] = int(p["level"]) + 1
+		p["level"] = l0
+		var t0 := int(p["tank_level"])
+		while int(p["tank_level"]) < Balance.TANK_LEVEL_MAX:
+			add.call(gs.tank_upgrade_cost(i))
+			p["tank_level"] = int(p["tank_level"]) + 1
+		p["tank_level"] = t0
+		for sub in 4:
+			var a = p["attach"][sub]
+			if a == null:
+				continue
+			for lv in range(int(a["lvl"]), Balance.ATTACHMENT_MAX_LEVEL):
+				add.call(gs.attachment_cost(a["id"], lv))
+	var ex := gs.expansion_cost()
+	if not ex.is_empty():
+		add.call(ex)
+	return left
+
+
+func _econ_line(r: Dictionary) -> void:
+	var gs := GameState
+	var maxed := 0
+	for id in gs.upgrades:
+		maxed += 1 if gs.upgrade_maxed(id) else 0
+	var d := {"run": run_i, "h": snappedf(hours, 0.001), "ph": snappedf(play_hours, 0.001), "best": int(gs.stats["best_threat"]),
+		"dest": r["dest"], "th": snappedf(float(r["time"]) / Balance.THREAT_INTERVAL, 0.01), "x": bool(r["extracted"]),
+		"cash": int(gs.cash), "mats": gs.mats.duplicate(), "shards": int(gs.shards), "mutagen": int(gs.mutagen),
+		"favor": gs.favor.duplicate(), "exo": gs.exo_mats.duplicate(), "ing": gs.ingredients.duplicate(),
+		"meat": [gs.raw_count(), gs.sauced_count(), gs.smoker_count(), gs.cooked_count()], "stash": gs.stash.size(),
+		"crew": gs.crew.size(), "up": gs.upgrades.duplicate(), "maxed": maxed, "n_up": gs.upgrades.size(),
+		"mat_cap": gs.mat_cap(), "ing_cap": gs.ing_cap(), "left": _sinks_left(), "bot": _spent.duplicate(),
+		"q": kit_metrics()["q_mean"], "tier": kit_metrics()["tier_mean"], "exotics": gs.exotic_blueprints.size(),
+		"ledger": gs.ledger.duplicate(true)}
+	_econ.store_line(JSON.stringify(d))
+	_econ.flush()
 
 
 func _pay_tag(kind: String, cost: Dictionary) -> void:

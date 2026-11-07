@@ -93,6 +93,7 @@ art = "part_filter_charcoal"
 script = ExtResource("3_kajyg")
 id = "bandolier"
 display_name = "Bandolier"
+drops_at = "scrap_mountain"
 color = Color(0.49019608, 0.5411765, 0.22745098, 1)
 build = "Juggler"
 pieces = Array[ExtResource("2_tlehd")]([SubResource("Resource_42ygm"), SubResource("Resource_gnha3"), SubResource("Resource_jl7mn"), SubResource("Resource_aty2a"), SubResource("Resource_v0610_bandolier_nozzle"), SubResource("Resource_v0610_bandolier_pump"), SubResource("Resource_v0610_bandolier_filter")])

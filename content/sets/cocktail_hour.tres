@@ -95,6 +95,7 @@ art = "part_shroud_radiator"
 script = ExtResource("3_twiwp")
 id = "cocktail_hour"
 display_name = "Cocktail Hour"
+drops_at = "food_court"
 color = Color(0.8784314, 0.3529412, 0.60784316, 1)
 build = "Juggler"
 pieces = Array[ExtResource("2_vdy5v")]([SubResource("Resource_wwa14"), SubResource("Resource_i4uh7"), SubResource("Resource_6d10r"), SubResource("Resource_0gwe4"), SubResource("Resource_v0610_cocktail_hour_line"), SubResource("Resource_v0610_cocktail_hour_igniter"), SubResource("Resource_v0610_cocktail_hour_shroud")])
