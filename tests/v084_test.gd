@@ -1,0 +1,723 @@
+extends Node
+## v0.8.4 checks: the build's identity; two goal lists (the 8-Ball's and the crew's) and their goals
+## (orders, reputation for one faction or every open one, favor, maps, materials, exotics and
+## blueprints, contracts, threat, Sprinkles); how each goal plans its next step; what the hands do
+## without a run; budgets; failed runs pausing a goal; deaths lowering its threat; the start threat
+## modes; WHEN THE LIST IS EMPTY; the crew's list and trips; one reserve for every hand; the weekly
+## Gauntlet; tempering worn parts; the stash warning; saves and older saves; the AUTOMATION tab and
+## the Map's one line.
+##   godot --headless --path . res://tests/v084_test.tscn
+
+const TEST_SAVE := "user://v084_test_save.json"
+
+var passed := 0
+var failed := 0
+
+
+func check(cond: bool, what: String) -> void:
+	if cond:
+		passed += 1
+		print("PASS ", what)
+	else:
+		failed += 1
+		print("FAIL ", what)
+
+
+func _ready() -> void:
+	var keep_setting := Settings.save_slot
+	GameState.save_path = TEST_SAVE
+	GameState.slot_base = TEST_SAVE
+	GameState.new_game()
+	_identity()
+	_lists()
+	_plans()
+	_tick()
+	_budgets()
+	_failures()
+	_deaths()
+	_start_threat()
+	_idle()
+	_crew()
+	_reserve()
+	_extras()
+	_saves()
+	await _ui()
+	_cleanup()
+	GameState.autosave = false
+	Settings.save_slot = keep_setting
+	Settings.save()
+	print("%d passed, %d failed" % [passed, failed])
+	get_tree().quit(1 if failed > 0 else 0)
+
+
+func _cleanup() -> void:
+	var real := ProjectSettings.globalize_path(TEST_SAVE)
+	var dir := real.get_base_dir()
+	for f in DirAccess.get_files_at(dir):
+		if f.begins_with(real.get_file().trim_suffix(".json")):
+			DirAccess.remove_absolute(dir.path_join(f))
+
+
+func _frames(n := 2) -> void:
+	for i in n:
+		await get_tree().process_frame
+
+
+func _identity() -> void:
+	var dir := String(ProjectSettings.get_setting("application/config/custom_user_dir_name"))
+	check(dir == "MalevolentMeatMaster_v084" and GameState.SAVE_PATH == "user://meatmaster_v084_save.json", "v0.8.4 keeps its own save folder and file")
+	var e: Array = GameState.OLD_SAVES[0]
+	check(str(e[0]) == "v0.8.3" and str(e[2]) == "meatmaster_v083_save.json" and e.size() == 5 and int(e[4]) == 3, "a v0.8.3 save is offered first, slot by slot")
+	check(Wiki._version() == "v0.8.4", "the guide is for v0.8.4")
+	var mm := (load("res://scenes/main_menu.tscn") as PackedScene).instantiate()
+	check((mm.get_node("Footer") as Label).text.begins_with("v0.8.4"), "the main menu says v0.8.4")
+	mm.free()
+
+
+func _rich() -> void:
+	var G := GameState
+	G.new_game()
+	G.stats["best_threat"] = 12
+	G.cash = 2000000
+	G.shards = 5000
+	for m in G.mats:
+		G.mats[m] = 1000.0
+	G.upgrades["shed"] = 8
+	G.remote_truck = -1.0
+
+
+func _rep(fac: String, level: int) -> void:
+	GameState.rep[fac] = float(Balance.REP_LEVELS[level - 1]) + 1.0 if level > 0 else 0.0
+
+
+func _run(extracted: bool, kills := 40, dest := "rust_flats", time := 100.0) -> Dictionary:
+	var r := {"extracted": extracted, "threat": 5, "time": time, "kills": kills, "dest": dest, "raw": {}, "mats": {}, "ingredients": {}, "salvage": []}
+	GameState.bank_run(r)
+	return r
+
+
+func _cat() -> int:
+	var G := GameState
+	G.cat_queue = ["long"]
+	G.hire_cat()
+	return int(G.crew[-1]["id"])
+
+
+# ----------------------------------------------------------------------- two lists
+func _lists() -> void:
+	var G := GameState
+	_rich()
+	G.hire_eightball()
+	G.order_ad("grease_bomber")
+	check(G.add_goal({"kind": "rep", "fac": "rust", "level": 2}), "a reputation goal goes on the 8-Ball's list")
+	G.order_ad("fry_cook")
+	G.add_goal({"kind": "mats", "mat": "bits", "amount": 5000})
+	check(G.goals().size() == 4 and G.orders().size() == 2 and G.goal_kind(G.goals()[1]) == "rep", "orders are the lists' gear goals, in their order")
+	G.add_goal({"kind": "rep", "fac": "rust", "level": 3})
+	check(G.goals().size() == 4 and int(G.goals()[1]["level"]) == 3, "the same job again takes the new target")
+	check(not G.add_goal({"kind": "rep", "fac": "no_such"}) and not G.add_goal({"kind": "nonsense"}), "bad goals are refused")
+	G.move_goal_at(1, -1)
+	check(G.goal_kind(G.goals()[0]) == "rep" and G.eightball_order().get("ad", "") == "grease_bomber", "goals move; the 8-Ball's order is still its first gear goal")
+	G.move_order_at(0, 1)
+	check(G.orders()[0]["ad"] == "fry_cook" and G.goal_kind(G.goals()[0]) == "rep", "moving an order swaps it with the next order in its list")
+	G.remove_order_at(0)
+	check(G.orders().size() == 1 and G.goals().size() == 3, "removing an order leaves the other goals")
+	# the crew's list
+	var cat := _cat()
+	G.order_ad("thrift_miser", cat)
+	check(G.crew_goals().size() == 1 and G.list_of(G.crew_goals()[0]) == "crew" and G.orders().size() == 2, "a build for a cat goes on the crew's list")
+	check(G.crew_order().get("ad", "") == "thrift_miser" and G.order_of(cat).get("ad", "") == "thrift_miser", "it's the crew's order, and the cat's")
+	check(G.add_goal({"kind": "mats", "mat": "chem", "amount": 3000}, "crew") and G.crew_goals().size() == 2, "goals can go on the crew's list")
+	check(not G.add_goal({"kind": "threat", "threat": 20, "dest": ""}, "crew"), "not a best-threat goal: crew trips don't raise it")
+	G.add_goal({"kind": "threat", "threat": 20, "dest": ""})
+	var ti := G.goals().size() - 1
+	check(not G.swap_goal_list(ti, "eb") and G.goals().size() == 4, "nor can one be handed to the crew")
+	check(G.swap_goal_list(1, "crew") and G.crew_goals().size() == 1 and G.goal_kind(G.goals()[-1]) == "mats", "⇄ hands a goal to the other list")
+	G.remove_goal_at(G.goals().size() - 1)
+	G.dismiss_crew(cat)
+	check(G.crew_goals().is_empty() and G.orders().size() == 1, "letting a cat go drops its orders, not the other goals")
+	G.hold_goal_at(0, true)
+	check(G.goal_paused(G.goals()[0]) and G.goal_status(G.goals()[0]) == "paused by you", "a goal can be paused by hand")
+	G.hold_goal_at(0, false)
+	check(not G.goal_paused(G.goals()[0]), "and resumed")
+	G.remove_goal_at(0)
+	check(G.goals().size() == 3, "and removed")
+
+
+# ----------------------------------------------------------------------- plans
+func _plans() -> void:
+	var G := GameState
+	_rich()
+	G.hire_eightball()
+	_rep("rust", 0)
+	var p := G.goal_plan({"kind": "rep", "fac": "rust", "level": 2})
+	check(String(p.get("dest", "")) == "rust_flats" and String(p["why"]).contains("Rust Barons"), "reputation: fight on the faction's turf")
+	p = G.goal_plan({"kind": "rep", "fac": "gluttons", "level": 1})
+	check(String(p.get("dest", "")) == "rust_flats" and String(p["why"]).contains("to open Sewer Delta"), "a locked turf: it works back to the first map it can open (%s)" % p.get("why", p))
+	_rep("rust", 1)
+	_rep("sewer", 1)
+	_rep("ranchers", 1)
+	p = G.goal_plan({"kind": "rep", "fac": "gluttons", "level": 1})
+	check(String(p.get("dest", "")) == "fungal_bog", "and moves along the chain as maps open")
+	# every open faction
+	for f in WorldDB.FACTIONS:
+		_rep(f, 2)
+	var low: String = G.open_factions()[-1]
+	_rep(low, 0)
+	p = G.goal_plan({"kind": "rep", "fac": "", "level": 2})
+	check(String(p.get("dest", "")) == G.faction_dest(low) and String(p["why"]).contains(String(WorldDB.FACTIONS[low]["name"])), "every open faction: the one furthest behind first")
+	_rep(low, 2)
+	check(G.goal_done({"kind": "rep", "fac": "", "level": 2}), "done when every open faction is there")
+	for f in WorldDB.FACTIONS:
+		_rep(f, 0)
+	_rep("rust", 1)
+	_rep("sewer", 1)
+	_rep("ranchers", 1)
+	G.stats["best_threat"] = 2
+	p = G.goal_plan({"kind": "unlock", "dest": "rust_flats"})
+	check(String(p.get("start", "")) == "push" and String(p["why"]).contains("best threat 2 of 3"), "a map that needs a threat: push the threat")
+	check(String(G.goal_plan({"kind": "unlock", "dest": "rust_flats"}, 0, true).get("blocked", "")).contains("don't raise"), "the crew can't: its trips don't raise your best threat")
+	G.stats["best_threat"] = 12
+	G.upgrades["engine"] = 0
+	p = G.goal_plan({"kind": "unlock", "dest": "glow_crater"})
+	check(String(p.get("act", "")) == "engine", "a map behind the truck engine: buy it")
+	var keep := G.cash
+	G.cash = 0
+	p = G.goal_plan({"kind": "unlock", "dest": "glow_crater"})
+	check(String(p.get("blocked", "")).contains("truck engine"), "can't afford it: the goal waits, saying why")
+	G.cash = keep
+	p = G.goal_plan({"kind": "mats", "mat": "bits", "amount": 999999})
+	var best := ""
+	var bx := -1.0
+	for d in WorldDB.DEST_ORDER:
+		if G.dest_unlocked(d) and float(WorldDB.DESTINATIONS[d]["mats"]["bits"]) > bx:
+			bx = float(WorldDB.DESTINATIONS[d]["mats"]["bits"])
+			best = d
+	check(String(p.get("dest", "")) == best, "materials: the open map that yields most of it")
+	G.mats["bits"] = float(G.mat_cap())
+	check(String(G.goal_plan({"kind": "mats", "mat": "bits", "amount": 999999}).get("blocked", "")).contains("Shed"), "a full Shed: it waits")
+	G.mats["bits"] = 1000.0
+	# exotics and blueprints
+	var xid := "exo_lard_nozzle_3"
+	var ex := ExoticDB.get_exotic(xid)
+	var fac := String(ex["faction"])
+	_rep(fac, 0)
+	G.favor[fac] = 0.0
+	G.exotic_blueprints = []
+	p = G.goal_plan({"kind": "exo", "exo": xid, "count": 1})
+	check(String(p.get("why", "")).contains("blueprint") and (p.has("dest") or p.has("blocked")), "an exotic: first the reputation its blueprint needs")
+	_rep(fac, int(ExoticDB.RANK_LEVEL[3]))
+	G.favor[fac] = 0.0
+	p = G.goal_plan({"kind": "bp", "exo": xid})
+	check(String(p.get("why", p.get("blocked", ""))).contains("favor"), "then the favor (a blueprint goal the same)")
+	G.favor[fac] = 99999.0
+	check(String(G.goal_plan({"kind": "exo", "exo": xid, "count": 1}).get("act", "")) == "exo_bp", "then it buys the blueprint")
+	G.exotic_blueprints = [xid]
+	check(G.goal_done({"kind": "bp", "exo": xid}) and not G.goal_done({"kind": "exo", "exo": xid, "count": 1}), "a blueprint goal is done with the blueprint; the part isn't")
+	var mat := String(ex["material"])
+	G.exo_mats[mat] = 0
+	var md := String(ExoticDB.MATERIALS[mat]["dest"])
+	p = G.goal_plan({"kind": "exo", "exo": xid, "count": 1})
+	check((String(p.get("dest", "")) == md and String(p["start"]) == "drop") or String(p.get("blocked", "")).contains("drops from threat") or String(p.get("why", "")).contains("open"),
+		"then the material, at its home (or the way there): %s" % str(p))
+	G.exo_mats[mat] = 999
+	check(String(G.goal_plan({"kind": "exo", "exo": xid, "count": 1}).get("act", "")) == "exo_craft", "then it crafts it")
+	# contracts
+	_rep("rust", 0)
+	p = G.goal_plan({"kind": "contract", "fac": "rust", "count": 1})
+	check(String(p.get("why", "")).contains("Rust Barons") and p.has("dest"), "contracts with a faction that doesn't deal yet: its reputation first")
+	_rep("rust", 2)
+	var o := G.contract_offer("rust")
+	G.raw_meat = []
+	G.sauced_meat = []
+	G.cooked_meat = []
+	p = G.goal_plan({"kind": "contract", "fac": "rust", "count": 1})
+	var mut := String(G.CUT_MUTANT[o["cut"]])
+	var bd := ""
+	var bw := -1.0
+	for d in WorldDB.DEST_ORDER:
+		if G.dest_unlocked(d) and float(WorldDB.DESTINATIONS[d]["roster"].get(mut, 1.0)) > bw:
+			bw = float(WorldDB.DESTINATIONS[d]["roster"].get(mut, 1.0))
+			bd = d
+	check(String(p.get("dest", "")) == bd and String(p.get("chef", "")) == "rust", "the cut: where its mutant is common, with the chef saucing for them")
+	G.sauced_meat = [{"cut": o["cut"], "qty": int(o["cuts"]), "value": 5.0, "fresh": 1.0, "taste": [5.0, 5.0, 5.0], "value_mult": 1.0, "recipe": "basic_rub"}]
+	G.ingredients[o["ing"]] = 0
+	p = G.goal_plan({"kind": "contract", "fac": "rust", "count": 1})
+	check(String(p.get("why", "")).contains(String(WorldDB.INGREDIENTS[o["ing"]]["name"])), "then the ingredient, where it's found")
+	G.ingredients[o["ing"]] = 999
+	check(String(G.goal_plan({"kind": "contract", "fac": "rust", "count": 1}).get("act", "")) == "deliver", "then it delivers")
+	# threat and Sprinkles
+	p = G.goal_plan({"kind": "threat", "threat": 40, "dest": ""})
+	check(p.has("dest") and String(p["start"]) == "push", "threat: push where the kit holds most")
+	check(G.goal_plan({"kind": "threat", "threat": 5, "dest": ""}).get("done", false), "a reached threat is done")
+	p = G.goal_plan({"kind": "cash", "amount": G.cash * 10})
+	check(String(p.get("dest", "")) == G._deepest_dest() and String(p["start"]) == "farm", "Sprinkles: meat from the deepest place the kit holds")
+	check(G.goal_done({"kind": "cash", "amount": G.cash}), "done with that much in hand")
+
+
+# ----------------------------------------------------------------------- the hands act
+func _tick() -> void:
+	var G := GameState
+	_rich()
+	G.hire_eightball()
+	G.upgrades["engine"] = 0
+	G.add_goal({"kind": "unlock", "dest": "glow_crater"})
+	var did := G.goals_tick()
+	check(int(G.upgrades["engine"]) >= 1 and G.goals().is_empty(), "it buys the truck engine; the goal is done and leaves (%s)" % str(did))
+	var xid := "exo_lard_nozzle_3"
+	var ex := ExoticDB.get_exotic(xid)
+	_rep(String(ex["faction"]), int(ExoticDB.RANK_LEVEL[int(ex["rank"])]))
+	G.favor[ex["faction"]] = 99999.0
+	G.exo_mats[ex["material"]] = 999
+	G.add_goal({"kind": "exo", "exo": xid, "count": 1})
+	G.goals_tick()
+	check(G.exotic_blueprints.has(xid) and G._exo_owned(xid) == 1 and G.goals().is_empty(), "it buys an exotic's blueprint, crafts it, and the goal is done")
+	_rep("rust", 2)
+	G.hire_chef()
+	var o := G.contract_offer("rust")
+	G.sauced_meat = [{"cut": o["cut"], "qty": int(o["cuts"]), "value": 5.0, "fresh": 1.0, "taste": [5.0, 5.0, 5.0], "value_mult": 1.0, "recipe": "basic_rub"}]
+	G.ingredients[o["ing"]] = 999
+	G.add_goal({"kind": "contract", "fac": "rust", "count": 2}, "crew")
+	G.goals_tick()
+	check(int(G.crew_goals()[0]["done"]) == 1 and G.crew_goals().size() == 1, "it delivers a contract for the crew's goal too and counts it (one of two: the goal stays)")
+	G.crew_goals().clear()
+	G.add_goal({"kind": "rep", "fac": "rust", "level": 1})
+	G.goals_tick()
+	check(G.goals().is_empty(), "a reached goal leaves the list")
+	# the chef: a contract goal still short of its cut points the chef at that faction
+	_rep("rust", 2)
+	G.smoker_target = ""
+	G.sauced_meat = []
+	G.raw_meat = []
+	G.add_goal({"kind": "contract", "fac": "rust", "count": 5})
+	var p := G.goal_plan(G.goals()[0])
+	G.goals_tick()
+	check(not p.has("chef") or G.smoker_target == String(p["chef"]), "a contract goal points the chef at its faction")
+
+
+# ----------------------------------------------------------------------- budgets
+func _budgets() -> void:
+	var G := GameState
+	_rich()
+	G.hire_eightball()
+	_rep("rust", 0)
+	G.add_goal({"kind": "rep", "fac": "rust", "level": 4})
+	G.order_ad("grease_bomber")
+	check(G.goal_budget_text(G.goals()[0]) == "until it's done", "a goal works until it's done by default")
+	G.cycle_goal_budget(0)
+	check(String(G.goals()[0]["budget"]) == "runs" and int(G.goals()[0]["budget_n"]) == 5, "BUDGET goes round: 5 runs next")
+	for k in G.BUDGETS.size() - 2:
+		G.cycle_goal_budget(0)
+	check(String(G.goals()[0].get("budget", "done")) == "done", "a reputation goal skips TOP TIER (builds only)")
+	G.set_goal_budget(1, "eb", "top")
+	check(String(G.goals()[1].get("budget", "")) == "top" and G.goal_budget_text(G.goals()[1]).contains("T%d" % G.top_tier()), "a build can work until every part is at your top tier")
+	G.set_goal_budget(0, "eb", "runs", 2)
+	G.set_eightball(true)
+	G.eightball_start()
+	_run(true)
+	check(int(G.goals()[0].get("spent_runs", 0)) == 1 and G.goal_budget_text(G.goals()[0]) == "1 of 2 runs", "each of its runs counts")
+	G.eightball_start()
+	_run(true)
+	check(G.goals().size() == 1 and G.goal_kind(G.goals()[0]) == "gear", "budget spent: it leaves the list")
+	G.add_goal({"kind": "mats", "mat": "scrap", "amount": 999999})
+	G.set_goal_budget(1, "eb", "minutes", 15)
+	G.move_goal_at(1, -1)
+	G.eightball_start()
+	_run(true, 40, "rust_flats", 600.0)
+	check(G.goal_budget_text(G.goals()[0]) == "10 of 15 minutes", "minutes count the runs' time")
+	G.eightball_start()
+	_run(true, 40, "rust_flats", 600.0)
+	check(G.goals().size() == 1, "and run out too")
+
+
+# ----------------------------------------------------------------------- failed runs
+func _failures() -> void:
+	var G := GameState
+	_rich()
+	G.hire_eightball()
+	_rep("rust", 0)
+	G.add_goal({"kind": "rep", "fac": "rust", "level": 4})
+	G.add_goal({"kind": "mats", "mat": "scrap", "amount": 99999})
+	G.set_eightball(true)
+	check(is_same(G.active_goal(), G.goals()[0]) and G.eightball_dest() == "rust_flats", "the top goal gets the runs")
+	G.eightball_start()
+	G.bank_run({"extracted": true, "threat": 5, "time": 100.0, "kills": 0, "rep_weight": 0.0, "dest": "rust_flats", "raw": {}, "mats": {}, "ingredients": {}, "salvage": []})
+	check(int(G.goals()[0].get("fails", 0)) == 1 and String(G.last_run.get("goal", "")) != "", "a run that didn't move it is one failure")
+	G.eightball_start()
+	_run(true)
+	check(not G.goals()[0].has("fails"), "a run that moved it clears the count")
+	for i in Balance.GOAL_FAILS:
+		G.eightball_start()
+		G.bank_run({"extracted": true, "threat": 5, "time": 100.0, "kills": 0, "rep_weight": 0.0, "dest": "rust_flats", "raw": {}, "mats": {}, "ingredients": {}, "salvage": []})
+	check(G.goal_paused(G.goals()[0]) and bool(G.last_run.get("goal_paused", false)), "two runs in a row that didn't move it pause the goal")
+	check(absf(float(G.goals()[0]["paused_until"]) - G.now() - Balance.GOAL_PAUSE) < 5.0 and Balance.GOAL_PAUSE == 1200.0, "for 20 minutes")
+	check(is_same(G.active_goal(), G.goals()[1]) and G.eightball_on(), "the next goal takes over, and the 8-Ball keeps going")
+	G.goals()[0]["paused_until"] = G.now() - 1.0
+	check(not G.goal_paused(G.goals()[0]) and is_same(G.active_goal(), G.goals()[0]), "after the pause it's back")
+	G.goals()[0]["paused_until"] = G.now() + 999.0
+	G.goals()[0]["paused_power"] = G.kit_power(G.compute_loadout()) / 2.0
+	check(not G.goal_paused(G.goals()[0]), "or sooner, once the kit is stronger")
+
+
+# ----------------------------------------------------------------------- deaths
+func _deaths() -> void:
+	var G := GameState
+	_rich()
+	G.hire_eightball()
+	_rep("rust", 0)
+	G.add_goal({"kind": "rep", "fac": "rust", "level": 4})
+	G.set_eightball(true)
+	G.remote_truck = 20.0
+	G.eightball_start()
+	_run(false)
+	check(int(G.goals()[0].get("deaths", 0)) == 1 and G.goal_adj(G.goals()[0]) == 0 and G.eightball_on(), "one death: noted, nothing lowered, the 8-Ball goes on")
+	G.eightball_start()
+	_run(false)
+	check(G.goal_adj(G.goals()[0]) == 1 and int(G.last_run.get("goal_lowered", 0)) == 1 and G.eightball_on(), "two deaths in a row lower its threat by 1")
+	G.eightball_start()
+	check(is_equal_approx(G.run_truck_at("rust_flats"), 19.0), "its runs call the truck 1 lower (19)")
+	_run(true)
+	check(not G.goals()[0].has("deaths") and G.goal_adj(G.goals()[0]) == 1, "a clean run clears the death count; the cut stays")
+	G.goals()[0]["adj_power"] = G.kit_power(G.compute_loadout()) / 2.0
+	check(G.goal_adj(G.goals()[0]) == 0, "until the kit is %d%% stronger" % int(round((Balance.GOAL_RESUME_POWER - 1.0) * 100.0)))
+	# at the lowest threat: pause
+	G.remote_truck = 3.0
+	for i in 2 * Balance.GOAL_DEATHS:
+		G.eightball_start()
+		_run(false)
+	check(G.goal_paused(G.goals()[0]) and String(G.goals()[0].get("why_paused", "")).contains("lowest"), "when it can't go lower, the goal pauses")
+	# no goal: the 8-Ball's own count, and it stops when it can't go lower
+	G.goals().clear()
+	G.remote_truck = 20.0
+	for i in Balance.GOAL_DEATHS:
+		G.eightball_start()
+		_run(false)
+	check(int(G.eightball.get("fb_adj", 0)) == 1 and G.eightball_on(), "with no goal the same rule: two deaths lower its threat")
+	G.remote_truck = 3.0
+	for i in 2 * Balance.GOAL_DEATHS:
+		G.eightball_start()
+		_run(false)
+	check(not G.eightball_on() and bool(G.last_run.get("eightball_stopped", false)), "and when it can't go lower it stops")
+	G.remote_truck = -1.0
+
+
+func _start_threat() -> void:
+	var G := GameState
+	_rich()
+	G.hire_eightball()
+	G.best_threat_at["outskirts"] = 30
+	G.stats["best_threat"] = 30
+	G.add_goal({"kind": "threat", "threat": 40, "dest": "outskirts"})
+	G.eightball_start()
+	check(G.run_start_threat("outskirts") == G.start_dial_max("outskirts"), "a threat goal starts as high as it may")
+	_run(true, 1, "outskirts")
+	check(G.run_start_threat("outskirts") == 0, "after the run the pick is gone")
+	G.goals().clear()
+	G.add_goal({"kind": "mats", "mat": "scrap", "amount": 999999})
+	G.eightball_start()
+	var dest := G.destination
+	var comfy := clampi(int(G.remote_auto_threat(dest)) - Balance.GOAL_START_UNDER, 0, G.start_dial_max(dest))
+	check(G.start_mode() == "comfort" and G.run_start_threat(dest) == comfy, "COMFORTABLE: %d under where the Shoggoth calls the truck (%d)" % [Balance.GOAL_START_UNDER, comfy])
+	_run(true, 1, dest)
+	G.set_eightball_start_mode("push")
+	G.eightball_start()
+	check(G.run_start_threat(G.destination) == G.start_dial_max(G.destination), "PUSH: as high as the dial may go")
+	_run(true, 1, G.destination)
+	G.set_eightball_start_mode("dial")
+	G.set_start_dial(G.destination, 1)
+	G.eightball_start()
+	check(G.run_start_threat(G.destination) == G.start_threat(G.destination), "YOUR DIAL: the map's START THREAT dial")
+	_run(true, 1, G.destination)
+	G.set_start_dial(G.destination, 0)
+	check(G._goal_start({"start": "drop"}, "outskirts") == -1, "(with your dial, it picks nothing)")
+	G.set_eightball_start_mode("comfort")
+	check(G._goal_start({"start": "drop"}, "outskirts") >= mini(ExoticDB.DROP_FROM - 2, G.start_dial_max("outskirts")), "exotic materials: no lower than threat %d" % (ExoticDB.DROP_FROM - 2))
+	check(G._goal_start({"start": "push"}, "outskirts", 2) == G.start_dial_max("outskirts") - 2, "a threat cut lowers the start too")
+
+
+# ----------------------------------------------------------------------- an empty list
+func _idle() -> void:
+	var G := GameState
+	_rich()
+	G.hire_eightball()
+	G.set_eightball(true)
+	check(String(G.eightball["idle"]) == "rep" and G.eightball_dest() == G._lowest_rep_dest(), "empty list: the lowest reputation by default")
+	G.set_eightball_idle("exo_bp")
+	var ip := G.idle_plan("eb")
+	check(ip.has("dest") and String(ip["why"]).contains("exotic blueprint"), "or a missing exotic blueprint (%s)" % ip.get("why", ip))
+	var first: String = G._missing_blueprints()[0]
+	check(G.fuel_built(String(ExoticDB.get_exotic(first)["fuel"])) and int(ExoticDB.get_exotic(first)["rank"]) == 1, "fuels you've built first, the lowest rank first")
+	var ef := String(ExoticDB.get_exotic(first)["faction"])
+	_rep(ef, int(ExoticDB.RANK_LEVEL[1]))
+	G.favor[ef] = 99999.0
+	G.goals_tick()
+	check(G.exotic_blueprints.has(first), "and it buys them when it can")
+	G.set_eightball_idle("stop")
+	check(G.eightball_start() == "" and not G.eightball_on(), "STOP: with nothing to do it switches off")
+	G.set_eightball(true)
+	_rep("rust", 0)
+	G.add_goal({"kind": "rep", "fac": "rust", "level": 2})
+	check(G.eightball_start() == "rust_flats", "with a goal it runs")
+	_run(true)
+	G.hold_goal_at(0, true)
+	check(G.eightball_start() == "" and not G.eightball_on(), "and when every goal waits, an empty list's rule applies")
+	G.set_eightball_idle("rep")
+	G.set_eightball(true)
+	check(String(G.eightball_reason()).begins_with("every goal is waiting"), "it says so")
+
+
+# ----------------------------------------------------------------------- the crew
+func _crew() -> void:
+	var G := GameState
+	_rich()
+	G.hire_eightball()
+	_rep("rust", 0)
+	G.add_goal({"kind": "rep", "fac": "rust", "level": 2})
+	var cp := G.crew_plan()
+	check(String(cp.get("dest", "")) == "rust_flats" and String(cp["why"]).begins_with("helping the 8-Ball") and cp["goal"].is_empty(), "an empty crew list helps the 8-Ball by default")
+	G.add_goal({"kind": "mats", "mat": "chem", "amount": 999999}, "crew")
+	cp = G.crew_plan()
+	check(G.goal_kind(cp["goal"]) == "mats" and String(cp["dest"]) == String(G.goal_plan({"kind": "mats", "mat": "chem", "amount": 999999})["dest"]), "with goals, its own list")
+	G.crew_goals().clear()
+	G.set_crew_idle("stop")
+	check(G.crew_dest() == "", "STAY HOME: no trips with nothing to do")
+	G.set_crew_idle("rep")
+	check(G.crew_dest() == G._lowest_rep_dest(), "LOWEST REPUTATION")
+	G.add_goal({"kind": "mats", "mat": "chem", "amount": 999999}, "crew")
+	G.set_goal_budget(0, "crew", "runs", 2)
+	var tr := {"goal": G._goal_key(G.crew_goals()[0])}
+	G._crew_goal_trip(tr, false, 3600.0)
+	check(int(G.crew_goals()[0]["spent_runs"]) == 1 and int(G.crew_goals()[0]["fails"]) == 1, "a trip for it counts toward its budget; one that went wrong is a failure")
+	G.set_goal_budget(0, "crew", "done")
+	G._crew_goal_trip(tr, false, 3600.0)
+	G._crew_goal_trip(tr, false, 3600.0)
+	check(G.goal_paused(G.crew_goals()[0]) and String(G.crew_goals()[0]["why_paused"]).contains("trips"), "two that went wrong pause it")
+	# a cat sent for the crew's goal carries its key home
+	G.crew_goals()[0].erase("paused_until")
+	var cat := _cat()
+	var e := G.find_crew(cat)
+	G.stash.append(G.make_item(ItemDB.lane_part("gusher", 4), 4, [], ""))
+	G.set_crew_farm(true)
+	G.crew_autosend()
+	check(not G.crew_away(e) or String(e["trip"].get("goal", "")) == G._goal_key(G.crew_goals()[0]), "a cat sent for a crew goal is tagged with it")
+
+
+# ----------------------------------------------------------------------- one reserve
+func _reserve() -> void:
+	var G := GameState
+	_rich()
+	G.hire_eightball()
+	G.hire_overseer()
+	check(is_equal_approx(G.auto_reserve, 0.25) and not G.overseer.has("reserve"), "one reserve for every hand (25%)")
+	G.set_overseer_reserve(0.5)
+	check(is_equal_approx(G.auto_reserve, 0.5) and G._eb_floor() == int(round(G.cash * 0.5)), "the Overseer's KEEPS and the 8-Ball's are the same one")
+	G.set_eightball_craft_reserve(0.1)
+	check(is_equal_approx(G.auto_reserve, 0.1), "either way")
+	check(not G.overseer_affords({"cash": int(G.cash * 0.95)}) and G.overseer_affords({"cash": int(G.cash * 0.85)}), "the Overseer keeps it")
+	# an older save: the larger of the two
+	G.save_game()
+	var d: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(TEST_SAVE))
+	d.erase("auto_reserve")
+	d["overseer"]["reserve"] = 0.75
+	d["eightball"]["craft_reserve"] = 0.25
+	var f := FileAccess.open(TEST_SAVE, FileAccess.WRITE)
+	f.store_string(JSON.stringify(d))
+	f.close()
+	G.load_game()
+	check(is_equal_approx(G.auto_reserve, 0.75), "an older save keeps the larger of its two reserves")
+
+
+# ----------------------------------------------------------------------- Gauntlet, tempering, the stash
+func _extras() -> void:
+	var G := GameState
+	_rich()
+	G.stats["best_threat"] = 30
+	G.hire_eightball()
+	G.set_eightball(true)
+	G.set_eightball_gauntlet(true)
+	var d := G.eightball_start()
+	check(G.gauntlet_armed and d == String(G.gauntlet_week()["dest"]), "THE WEEKLY GAUNTLET: its first run of the week is the Gauntlet")
+	G.bank_run({"extracted": false, "threat": 25, "time": 100.0, "kills": 1, "dest": d, "raw": {}, "mats": {}, "ingredients": {}, "salvage": [], "gauntlet": true})
+	check(G.eightball_on() and not G.eightball.has("fb_deaths"), "a Gauntlet death doesn't count against it")
+	G.arm_gauntlet(false)
+	G.eightball_start()
+	check(not G.gauntlet_armed, "once a week")
+	_run(true, 1, G.destination)
+	# tempering worn parts
+	var line := G.make_item(ItemDB.lane_part("gusher", 4), 4, [], "")
+	G.stash.append(line)
+	G.equip(int(line["uid"]))
+	G.mutagen = 50
+	check(G.auto_temper().is_empty(), "TEMPER WORN PARTS is off by default")
+	G.set_eightball_temper(true)
+	var t := G.auto_temper()
+	check(not t.is_empty() and G.temper_level(line) >= 1, "on: it tempers what you wear (%s)" % str(t))
+	G.cash = 0
+	check(G.auto_temper().is_empty(), "not past the reserve")
+	# the stash warning
+	G._stash_warned = false
+	var keep := G.stash.duplicate()
+	while G.stash.size() <= Balance.STASH_WARN:
+		G.stash.append(G.make_item(ItemDB.lane_part("gusher", 1), 1, [], ""))
+	G._stash_check()
+	check(G._stash_warned, "past %d parts it warns (once)" % Balance.STASH_WARN)
+	G.stash = keep
+	G._stash_check()
+	check(not G._stash_warned, "and again if it goes over again")
+
+
+# ----------------------------------------------------------------------- saves
+func _saves() -> void:
+	var G := GameState
+	_rich()
+	var cat := _cat()
+	G.hire_eightball()
+	G.order_ad("grease_bomber")
+	G.add_goal({"kind": "contract", "fac": "", "count": 0})
+	G.add_goal({"kind": "exo", "exo": "exo_lard_nozzle_3", "count": 2})
+	G.add_goal({"kind": "rep", "fac": "", "level": 3}, "crew")
+	G.order_ad("thrift_miser", cat)
+	G.goals()[0]["paused_until"] = G.now() + 500.0
+	G.goals()[1]["adj"] = 2
+	G.goals()[1]["adj_power"] = 99999.0
+	G.set_goal_budget(2, "eb", "runs", 10)
+	G.set_eightball_start_mode("push")
+	G.set_eightball_idle("exo_bp")
+	G.set_crew_idle("stop")
+	G.set_eightball_gauntlet(true)
+	G.set_eightball_temper(true)
+	G.set_auto_reserve(0.5)
+	G.save_game()
+	G.load_game()
+	check(G.goals().size() == 3 and G.goal_kind(G.goals()[1]) == "contract" and int(G.goals()[2]["count"]) == 2 and G.goal_paused(G.goals()[0]),
+		"the 8-Ball's list, its targets and pauses survive a save")
+	check(int(G.goals()[1]["adj"]) == 2 and String(G.goals()[2]["budget"]) == "runs" and int(G.goals()[2]["budget_n"]) == 10, "and threat cuts and budgets")
+	check(G.crew_goals().size() == 2 and String(G.crew_goals()[0]["fac"]) == "" and G.crew_order().get("ad", "") == "thrift_miser", "so does the crew's list")
+	check(G.start_mode() == "push" and String(G.eightball["idle"]) == "exo_bp" and String(G.eightball["crew_idle"]) == "stop" and bool(G.eightball["gauntlet"])
+		and bool(G.eightball["temper"]) and is_equal_approx(G.auto_reserve, 0.5), "and every setting")
+	# an older 8-Ball: one list; with CREW FARMS on, the cats' orders become the crew's
+	var d: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(TEST_SAVE))
+	var eb: Dictionary = d["eightball"]
+	eb["orders"] = [{"ad": "grease_bomber", "for": 0}, {"ad": "thrift_miser", "for": cat}, {"kind": "mats", "mat": "scrap", "amount": 500}]
+	eb.erase("crew_goals")
+	eb.erase("start_mode")
+	eb["crew_farm"] = true
+	var f := FileAccess.open(TEST_SAVE, FileAccess.WRITE)
+	f.store_string(JSON.stringify(d))
+	f.close()
+	G.load_game()
+	check(G.goals().size() == 2 and G.crew_goals().size() == 1 and int(G.crew_goals()[0]["for"]) == cat, "an older save with CREW FARMS on: the cats' orders move to the crew's list")
+	check(G.start_mode() == "comfort", "and it starts COMFORTABLE")
+	eb["crew_farm"] = false
+	f = FileAccess.open(TEST_SAVE, FileAccess.WRITE)
+	f.store_string(JSON.stringify(d))
+	f.close()
+	G.load_game()
+	check(G.goals().size() == 3 and G.crew_goals().is_empty(), "with it off they stay where the 8-Ball farmed them")
+
+
+# ----------------------------------------------------------------------- UI
+func _ui() -> void:
+	var G := GameState
+	_rich()
+	G.hire_eightball()
+	G.add_goal({"kind": "rep", "fac": "rust", "level": 4})
+	G.order_ad("grease_bomber")
+	var hub: Control = load("res://scenes/hub.tscn").instantiate()
+	add_child(hub)
+	await _frames(3)
+	check(hub._tabs.get_tab_control(hub.TAB_AUTOMATION) == hub.auto_tab and hub._tabs.get_tab_title(hub.TAB_AUTOMATION) == "AUTOMATION", "an AUTOMATION tab")
+	# the Map keeps one line
+	hub.show_tab(hub.TAB_MAP)
+	hub.map_tab._select(G.destination)
+	await _frames(3)
+	var m: Node = hub.map_tab
+	check(m.find_child("AutomationLine", true, false) != null and m.find_child("EightBallToggle", true, false) == null and m.find_child("RemoteToggle", true, false) == null
+		and m.find_child("CrewFarmToggle", true, false) == null, "the Map tab keeps one 8-Ball line; its switches moved")
+	(m.find_child("GoAutomation", true, false) as Button).pressed.emit()
+	await _frames(3)
+	check(hub._tabs.current_tab == hub.TAB_AUTOMATION, "its button opens the AUTOMATION tab")
+	var a: AutomationTab = hub.auto_tab
+	check(a.find_child("goal_0", true, false) != null and a.find_child("goal_1", true, false).find_child("GoalLabel", true, false) != null, "the tab lists the goals")
+	(a.find_child("goal_1", true, false).find_child("GoalUp", true, false) as Button).pressed.emit()
+	await _frames(3)
+	check(G.goal_kind(G.goals()[0]) == "gear", "▲ moves a goal")
+	(a.find_child("goal_0", true, false).find_child("GoalBudget", true, false) as Button).pressed.emit()
+	await _frames(3)
+	check(String(G.goals()[0].get("budget", "")) == "runs", "BUDGET goes round")
+	var kind := a.find_child("GoalKind", true, false) as OptionButton
+	var ci := a.ADD_KINDS.find("cash")
+	kind.select(ci)
+	kind.item_selected.emit(ci)
+	await _frames(3)
+	(a.find_child("GoalAdd", true, false) as Button).pressed.emit()
+	await _frames(3)
+	check(G.goals().size() == 3 and G.goal_kind(G.goals()[2]) == "cash", "ADD GOAL adds one")
+	(a.find_child("goal_2", true, false).find_child("GoalX", true, false) as Button).pressed.emit()
+	await _frames(3)
+	check(G.goals().size() == 2, "X removes one")
+	(a.find_child("goal_1", true, false).find_child("GoalSwap", true, false) as Button).pressed.emit()
+	await _frames(3)
+	check(G.crew_goals().size() == 1, "⇄ hands it to the crew")
+	(a.find_child("List_crew", true, false) as Button).pressed.emit()
+	await _frames(3)
+	check(a.which == "crew" and a.find_child("goal_0", true, false) != null, "the crew's list")
+	var ck := a.find_child("GoalKind", true, false) as OptionButton
+	var names := []
+	for i in ck.get_item_count():
+		names.append(ck.get_item_text(i))
+	check(not names.has(String(G.GOAL_KIND_NAMES["threat"]).to_upper()), "its ADD GOAL has no best-threat goals")
+	(a.find_child("List_eb", true, false) as Button).pressed.emit()
+	await _frames(2)
+	# the hands
+	(a.find_child("EightBallToggle", true, false) as Button).pressed.emit()
+	await _frames(2)
+	check(G.eightball_on(), "the 8-Ball's switch is here")
+	G.set_eightball(false)
+	(a.find_child("keep_50", true, false) as Button).pressed.emit()
+	await _frames(2)
+	check(is_equal_approx(G.auto_reserve, 0.5), "one reserve for every hand")
+	a.show_section("runs")
+	await _frames(2)
+	(a.find_child("start_push", true, false) as Button).pressed.emit()
+	(a.find_child("idle_stop", true, false) as Button).pressed.emit()
+	await _frames(2)
+	check(G.start_mode() == "push" and String(G.eightball["idle"]) == "stop" and a.find_child("RemoteToggle", true, false) != null and a.find_child("EightBallPicksToggle", true, false) != null,
+		"RUNS: start threat, an empty list, the Shoggoth and picks")
+	a.show_section("crew")
+	await _frames(2)
+	(a.find_child("CrewFarmToggle", true, false) as Button).pressed.emit()
+	(a.find_child("crew_idle_exo_bp", true, false) as Button).pressed.emit()
+	await _frames(2)
+	check(bool(G.eightball["crew_farm"]) and String(G.eightball["crew_idle"]) == "exo_bp" and a.find_child("crew_min_60", true, false) != null, "CREW: crew farms, trips, an empty list")
+	G.set_crew_farm(false)
+	a.show_section("workshop")
+	await _frames(2)
+	check(a.find_child("EightBallCraftToggle", true, false) != null and a.find_child("EightBallAutoToggle", true, false) != null and a.find_child("EightBallTemperToggle", true, false) != null
+		and a.find_child("ScrapUnwantedToggle", true, false) != null and a.find_child("StashCount", true, false) != null, "WORKSHOP: crafting, equipping, tempering, scrapping, the stash")
+	a.show_section("kitchen")
+	await _frames(2)
+	var fid: String = WorldDB.FEAST_ORDER[0]
+	(a.find_child("Auto_" + fid, true, false) as Button).pressed.emit()
+	await _frames(2)
+	check(G.feast_auto == fid and a.find_child("GoKitchen", true, false) != null, "KITCHEN: a feast every run; the chef is hired in the Kitchen")
+	a.show_section("yard")
+	await _frames(2)
+	check(a.find_child("GoYard", true, false) != null, "YARD: the Overseer is woken in the yard")
+	G.hire_overseer()
+	await _frames(3)
+	check(a.find_child("OverseerToggle", true, false) != null and a.find_child("cat_stills", true, false) != null and a.find_child("OverseerNext", true, false) != null, "and set here")
+	a.show_section("log")
+	await _frames(2)
+	check(not G.auto_log.is_empty() and a.find_child("Hands", true, false).get_child_count() > 4, "LOG: what the hands did")
+	# the Production tab: the eye still hires; its settings link here
+	hub.show_tab(hub.TAB_PRODUCTION)
+	hub.production_tab.select({"kind": "overseer"})
+	await _frames(3)
+	var gb := hub.production_tab.find_child("GoAutomation", true, false) as Button
+	check(gb != null and hub.production_tab.find_child("cat_stills", true, false) == null, "the yard's Overseer panel links to the AUTOMATION tab")
+	gb.pressed.emit()
+	await _frames(3)
+	check(hub._tabs.current_tab == hub.TAB_AUTOMATION and a.section == "yard", "to its section")
+	hub.queue_free()
+	await _frames(2)

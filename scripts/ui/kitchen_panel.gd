@@ -406,7 +406,7 @@ func _feasts(kit: PanelKit) -> void:
 	var G := GameState
 	var cur := "NONE" if G.feast == "" else String(WorldDB.FEASTS[G.feast]["name"]).to_upper()
 	kit.header("Feasts", UITheme.ACCENT, "icon_kitchen", "for the next run: %s" % cur.to_lower())
-	kit.note("A FEAST COOKED FROM CUTS, TWO INGREDIENTS AND SPRINKLES GIVES THE NEXT RUN AN EDGE (NOT THE GAUNTLET). IT TAKES MORE AS YOUR BEST THREAT GROWS. PICK ONE FOR EVERY RUN AND IT'S COOKED BEFORE EACH RUN WHENEVER YOU HAVE WHAT IT TAKES (THE 8-BALL'S RUNS TOO).", UITheme.TEXT_DIM)
+	kit.note("A FEAST COOKED FROM CUTS, TWO INGREDIENTS AND SPRINKLES GIVES THE NEXT RUN AN EDGE (NOT THE GAUNTLET). IT TAKES MORE AS YOUR BEST THREAT GROWS. PICK ONE FOR EVERY RUN ON THE AUTOMATION TAB (KITCHEN) AND IT'S COOKED BEFORE EACH RUN WHENEVER YOU HAVE WHAT IT TAKES (THE 8-BALL'S RUNS TOO).", UITheme.TEXT_DIM)
 	for id in WorldDB.FEAST_ORDER:
 		var f: Dictionary = WorldDB.FEASTS[id]
 		var c := G.feast_cost(id)
@@ -430,15 +430,11 @@ func _feasts(kit: PanelKit) -> void:
 		b.tooltip_text = "Cook it now for the next run." if G.feast == "" else "A feast is already waiting for the next run."
 		b.pressed.connect(_cook.bind(id))
 		row.add_child(b)
-		var a := UITheme.button("EVERY RUN: %s" % ("ON" if G.feast_auto == id else "OFF"))
-		a.name = "Auto_" + id
-		a.toggle_mode = true
-		a.set_pressed_no_signal(G.feast_auto == id)
-		a.custom_minimum_size = Vector2(0, 34)
-		a.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		a.tooltip_text = "Cook this one before every run (yours and the 8-Ball's) whenever you have what it takes. One feast at a time."
-		a.pressed.connect(_auto.bind(id))
-		row.add_child(a)
+		if G.feast_auto == id:                 # v0.8.4: EVERY RUN is set on the AUTOMATION tab (KITCHEN)
+			var a := UITheme.label("EVERY RUN", 15, UITheme.GOOD)
+			a.tooltip_text = "Cooked before every run whenever you have what it takes (AUTOMATION > KITCHEN)."
+			a.mouse_filter = Control.MOUSE_FILTER_PASS
+			row.add_child(a)
 
 
 func _cook(id: String) -> void:

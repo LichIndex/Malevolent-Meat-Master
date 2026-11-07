@@ -10,7 +10,7 @@ signal kitchen_changed               # v0.8.3: pots, sauces, the counter, the sm
 signal wallet_changed                # v0.8.3: only amounts changed (Sprinkles, materials): refresh numbers and prices
 signal notify(text: String, color: Color)
 
-const SAVE_PATH := "user://meatmaster_v083_save.json"
+const SAVE_PATH := "user://meatmaster_v084_save.json"
 ## v0.7.10: three save slots. Slot 1 is SAVE_PATH; slots 2 and 3 add "_2" and "_3" before ".json"
 ## (slot_path). The slot last played is remembered in Settings (save_slot).
 const SLOT_COUNT := 3
@@ -146,6 +146,8 @@ var flux := 0
 var contracts := {}                  # faction -> {"n": delivered, "offer": {} or an offer, "next": time the next offer appears}
 var feast := ""                      # cooked for the next run ("" = none)
 var feast_auto := ""                 # cooked before every run when you have what it takes ("" = off)
+var auto_reserve := 0.25             # v0.8.4: the share of Sprinkles every hand (8-Ball, Overseer) keeps
+var auto_log := []                   # v0.8.4: the hands' recent doings [{t, who, text}]
 var run_feast := ""                  # what this run eats (prepare_run moves feast here; bank_run clears it)
 var _overflow_acc := 0.0             # fractions of a Sprinkle from overflow sales
 var _overflow_run := 0               # Sprinkles from overflow since the last run was banked (the result screen)
@@ -246,6 +248,11 @@ func _process(delta: float) -> void:
 		if _overseer_t >= Balance.OVERSEER_EVERY:
 			_overseer_t = 0.0
 			overseer_buy()
+	if not eightball.is_empty() and (eightball_on() or bool(eightball.get("crew_farm", false))) and not in_run:
+		_goals_t += delta                  # v0.8.4: buy, craft and deliver for the goals now and then
+		if _goals_t >= 5.0:
+			_goals_t = 0.0
+			goals_tick()
 	if not eightball.is_empty() and bool(eightball.get("crew_farm", false)):   # v0.8.1: the 8-Ball sends idle cats
 		_crew_send_t += delta
 		if _crew_send_t >= 5.0:
@@ -370,6 +377,8 @@ func _reset_state() -> void:
 	contracts = {}
 	feast = ""
 	feast_auto = ""
+	auto_reserve = 0.25
+	auto_log = []
 	run_feast = ""
 	_overflow_acc = 0.0
 	_overflow_run = 0
@@ -403,6 +412,7 @@ func save_game() -> void:
 		"favor": favor, "exotic_blueprints": exotic_blueprints, "exo_mats": exo_mats, "affix_ver": AFFIX_VER,
 		"overseer": overseer, "ledger": ledger,
 		"flux": flux, "contracts": contracts, "feast": feast, "feast_auto": feast_auto,
+		"auto_reserve": auto_reserve, "auto_log": auto_log,
 	}
 	# v0.6.2: write a temp file, then swap it in, keeping the previous save as .bak.
 	# A crash or power cut mid-write used to leave a cut-off save that the next
@@ -473,6 +483,7 @@ func _set_aside(path: String) -> String:
 ## Saves from earlier versions, newest first: label, user folder, file, save version.
 ## Each version keeps its own user folder, so playing one never touches another.
 const OLD_SAVES := [
+	["v0.8.3", "MalevolentMeatMaster_v083", "meatmaster_v083_save.json", 3, 3],
 	["v0.8.2", "MalevolentMeatMaster_v082", "meatmaster_v082_save.json", 3, 3],
 	["v0.8.1", "MalevolentMeatMaster_v081", "meatmaster_v081_save.json", 3, 3],
 	["v0.8.0", "MalevolentMeatMaster_v080", "meatmaster_v080_save.json", 3, 3],
@@ -834,9 +845,37 @@ func _load_data(d: Dictionary) -> bool:
 			"crew_farm": bool(eb.get("crew_farm", false)),
 			"crew_minutes": int(eb.get("crew_minutes", 60)) if Balance.CREW_TRIP_MINUTES.has(int(eb.get("crew_minutes", 60))) else 60,
 			"crew_sent": maxi(0, int(eb.get("crew_sent", 0))),
-			"craft": bool(eb.get("craft", false)), "craft_reserve": clampf(float(eb.get("craft_reserve", 0.25)), 0.0, 0.75),
-			"crafted": maxi(0, int(eb.get("crafted", 0))), "scrap_unwanted": bool(eb.get("scrap_unwanted", false))}
+			"craft": bool(eb.get("craft", false)),
+			"crafted": maxi(0, int(eb.get("crafted", 0))), "scrap_unwanted": bool(eb.get("scrap_unwanted", false)),
+			# v0.8.4: the automation settings
+			"start_mode": String(eb.get("start_mode", "comfort")) if START_MODES.has(String(eb.get("start_mode", ""))) else "comfort",
+			"idle": String(eb.get("idle", "rep")) if IDLE_MODES.has(String(eb.get("idle", ""))) else "rep",
+			"crew_idle": String(eb.get("crew_idle", "follow")) if CREW_IDLE_MODES.has(String(eb.get("crew_idle", ""))) else "follow",
+			"gauntlet": bool(eb.get("gauntlet", false)), "gauntlet_week": int(eb.get("gauntlet_week", -1)),
+			"temper": bool(eb.get("temper", false)), "tempered": maxi(0, int(eb.get("tempered", 0)))}
+		for k in ["fb_adj", "fb_deaths"]:
+			if int(eb.get(k, 0)) > 0:
+				eightball[k] = int(eb[k])
+		if eb.has("fb_adj_power"):
+			eightball["fb_adj_power"] = float(eb["fb_adj_power"])
 	overseer = _sanitize_overseer(d.get("overseer", {}))
+	# v0.8.4: one reserve for every hand (from the 8-Ball's crafting reserve or the Overseer's, the larger)
+	if d.has("auto_reserve"):
+		auto_reserve = clampf(float(d["auto_reserve"]), 0.0, 0.95)
+	else:
+		var keep := -1.0
+		var o = d.get("overseer", {})
+		if o is Dictionary and not (o as Dictionary).is_empty():
+			keep = maxf(keep, float(o.get("reserve", 0.25)))
+		if not eightball.is_empty():
+			keep = maxf(keep, float(eb.get("craft_reserve", 0.25)))
+		auto_reserve = clampf(keep, 0.0, 0.95) if keep >= 0.0 else 0.25
+	auto_log = []
+	var al = d.get("auto_log", [])
+	if al is Array:
+		for x in al.slice(-AUTO_LOG_MAX):
+			if x is Dictionary:
+				auto_log.append({"t": float(x.get("t", 0.0)), "who": String(x.get("who", "")), "text": String(x.get("text", ""))})
 	start_dial = {}
 	var sd = d.get("start_dial", {})
 	if sd is Dictionary:
@@ -3489,8 +3528,9 @@ func hire_eightball() -> bool:
 	if not eightball.is_empty():
 		return false
 	eightball = {"on": false, "since": now(), "runs": 0, "orders": [], "picks": true, "bought": 0, "auto_equip": true, "matched": 0,
-		"crew_farm": false, "crew_minutes": 60, "crew_sent": 0, "craft": false, "craft_reserve": 0.25, "crafted": 0,
-		"scrap_unwanted": false}
+		"crew_farm": false, "crew_minutes": 60, "crew_sent": 0, "craft": false, "crafted": 0,
+		"scrap_unwanted": false, "crew_goals": [], "start_mode": "comfort", "idle": "rep", "crew_idle": "follow",
+		"gauntlet": false, "gauntlet_week": -1, "temper": false, "tempered": 0}
 	_note("EIGHTBALL", "hired the Magic 8-Ball")
 	notify.emit("The Magic 8-Ball is on the shelf: switch it on to schedule Shoggoth runs", UITheme.ACCENT)
 	_commit()
@@ -3521,11 +3561,62 @@ func set_eightball(on: bool) -> void:
 ## map). Without a faction's turf open, where you're fighting now.
 ## v0.7.11: with a Showroom ad on order, where the ad's plan says to farm next (ad_next_step).
 func eightball_dest() -> String:
-	var o := eightball_order()
-	if not o.is_empty():
-		var st := order_next_step(o)
-		if not st.is_empty():
-			return String(st["dest"])
+	if eightball.is_empty():
+		return _lowest_rep_dest()
+	var lp := list_plan("eb")                 # v0.8.4: the top goal it can work, else WHEN THE LIST IS EMPTY
+	if lp["plan"].has("dest"):
+		return String(lp["plan"]["dest"])
+	if not lp["goal"].is_empty():
+		var ip := idle_plan("eb")
+		if ip.has("dest"):
+			return String(ip["dest"])
+	return destination
+
+
+## Why it picked that place, for the panel and the countdown.
+func eightball_reason() -> String:
+	if eightball.is_empty():
+		return _lowest_rep_reason()
+	var lp := list_plan("eb")                 # v0.8.4
+	var g: Dictionary = lp["goal"]
+	var p: Dictionary = lp["plan"]
+	if not g.is_empty():
+		return "%s: %s" % [goal_label(g), String(p.get("why", ""))]
+	if p.is_empty():
+		return "nothing to do: its list is empty (or waiting) and WHEN THE LIST IS EMPTY says stop"
+	return ("every goal is waiting (see the list), so " if not goals().is_empty() else "") + String(p.get("why", ""))
+
+
+## v0.8.4: where it goes next and why, from one look at its list (for the panels): {dest, reason, goal}.
+func eightball_next() -> Dictionary:
+	if eightball.is_empty():
+		return {"dest": _lowest_rep_dest(), "reason": _lowest_rep_reason(), "goal": {}}
+	var lp := list_plan("eb")
+	var g: Dictionary = lp["goal"]
+	var p: Dictionary = lp["plan"]
+	var d := String(p.get("dest", ""))
+	if d == "" and not g.is_empty():
+		var ip := idle_plan("eb")
+		d = String(ip.get("dest", ""))
+	var why := ""
+	if not g.is_empty():
+		why = "%s: %s" % [goal_label(g), String(p.get("why", ""))]
+	elif p.is_empty():
+		why = "nothing to do: its list is empty (or waiting) and WHEN THE LIST IS EMPTY says stop"
+	else:
+		why = ("every goal is waiting (see the list), so " if not goals().is_empty() else "") + String(p.get("why", ""))
+	return {"dest": d if d != "" else destination, "reason": why, "goal": g, "plan": p}
+
+
+func _lowest_rep_reason() -> String:
+	var d := _lowest_rep_dest()
+	var fac := Market.faction_of_dest(d)
+	if fac == "":
+		return "no faction turf open yet: fighting at %s" % WorldDB.DESTINATIONS[d]["name"]
+	return "%s has the lowest reputation (%d, level %d)" % [WorldDB.FACTIONS[fac]["name"], int(float(rep.get(fac, 0.0))), Market.rep_level(fac)]
+
+
+func _lowest_rep_dest() -> String:
 	var best := ""
 	var best_rep := INF
 	for d in WorldDB.DEST_ORDER:
@@ -3539,37 +3630,58 @@ func eightball_dest() -> String:
 	return best if best != "" else destination
 
 
-## Why it picked that place, for the panel and the countdown.
-func eightball_reason() -> String:
-	var o := eightball_order()
-	var ad := eightball_ad()
-	if not ad.is_empty():
-		var for_txt := "" if int(o["for"]) <= 0 else " for %s" % order_for_name(int(o["for"])).capitalize()
-		return "%s%s: %s" % [ad["product"], for_txt, String(order_next_step(o).get("why", ""))]
-	var d := eightball_dest()
-	var fac := Market.faction_of_dest(d)
-	if fac == "":
-		return "no faction turf open yet: fighting at %s" % WorldDB.DESTINATIONS[d]["name"]
-	return "%s has the lowest reputation (%d, level %d)" % [WorldDB.FACTIONS[fac]["name"], int(float(rep.get(fac, 0.0))), Market.rep_level(fac)]
-
-
 ## Called when the 8-Ball starts a run: picks the place (v0.7.11: and, with an ad on order, buys
 ## that place's targeted-loot pick for the slot the build needs, if picks are on).
+## v0.8.4: returns "" when there's nothing to do (WHEN THE LIST IS EMPTY: STOP): it switches off.
 func eightball_start() -> String:
-	var d := eightball_dest()
+	goals_tick()                              # v0.8.4: buy, craft and deliver what's ready first
+	auto_temper()
+	_eb_run = true
+	_run_goal = {}
+	_run_leaf = {}
+	_eb_start = -1
+	_eb_adj = 0
+	if _eightball_gauntlet():                 # v0.8.4: this week's Gauntlet first, when that's on
+		eightball["runs"] = int(eightball.get("runs", 0)) + 1
+		return String(gauntlet_week()["dest"])
+	var lp := list_plan("eb")
+	var g: Dictionary = lp["goal"]
+	var p: Dictionary = lp["plan"]
+	if not p.has("dest"):
+		if not g.is_empty():
+			g = {}
+			p = idle_plan("eb")
+		if not p.has("dest"):
+			_eb_run = false
+			set_eightball(false)
+			notify.emit("The Magic 8-Ball has nothing to do (WHEN THE LIST IS EMPTY: STOP), so it switched off", UITheme.ACCENT)
+			return ""
+	var d := String(p["dest"])
 	if d != destination:
 		choose_destination(d)
 	eightball["runs"] = int(eightball.get("runs", 0)) + 1
 	var bought := ""
 	var o := eightball_order()
 	var ad := eightball_ad()
+	# v0.8.4: the goal this run works, what it stands at now, and where the run starts
+	_run_goal = g
+	if not g.is_empty():
+		_run_leaf = p.get("leaf", g)
+		_run_snap = _goal_metric(_run_leaf)
+		_eb_adj = goal_adj(g)
+		if goal_kind(g) != "gear":
+			ad = {}                               # picks are for gear goals
+	else:
+		_eb_adj = _fallback_adj()
+	_eb_start = _goal_start(p, d, _eb_adj)
 	if not ad.is_empty() and bool(eightball.get("picks", true)):
 		bought = String(_owner_call(int(o["for"]), func(): return _eightball_pick(d, ad)))
 	if not ad.is_empty() and bool(eightball.get("craft", false)):    # v0.8.1: craft what the order lacks, then wear it
 		var made = _owner_call(int(o["for"]), func(): return eightball_craft(ad))
 		if made is Array and not made.is_empty() and bool(eightball.get("auto_equip", true)) and not order_matched(o):
 			equip_order(o)
-	_note("EIGHTBALL", "run %d at %s: %s%s" % [int(eightball["runs"]), d, eightball_reason(), (" (bought the %s pick)" % bought) if bought != "" else ""])
+	_note("EIGHTBALL", "run %d at %s: %s%s%s" % [int(eightball["runs"]), d, eightball_reason(), (" (bought the %s pick)" % bought) if bought != "" else "",
+		(" (starts at threat %d)" % run_start_threat(d)) if run_start_threat(d) > 0 else ""])
 	return d
 
 
@@ -4123,7 +4235,9 @@ func _order_after_run(fresh: Array) -> Dictionary:
 
 func _eightball_defaults() -> void:
 	for k in [["picks", true], ["orders", []], ["auto_equip", true], ["matched", 0], ["crew_farm", false],
-			["crew_minutes", 60], ["crew_sent", 0], ["craft", false], ["craft_reserve", 0.25], ["crafted", 0], ["scrap_unwanted", false]]:
+			["crew_minutes", 60], ["crew_sent", 0], ["craft", false], ["crafted", 0], ["scrap_unwanted", false],
+			["crew_goals", []], ["start_mode", "comfort"], ["idle", "rep"], ["crew_idle", "follow"], ["gauntlet", false],
+			["gauntlet_week", -1], ["temper", false], ["tempered", 0]]:
 		if not eightball.has(k[0]):
 			eightball[k[0]] = k[1]
 
@@ -4147,14 +4261,23 @@ func set_crew_minutes(m: int) -> void:
 	_commit()
 
 
-## Where the 8-Ball sends the cats: the farming ad's next step, else where it would fight itself.
+## Where the 8-Ball sends the cats: the crew's list's plan (v0.8.4), else WHEN THE CREW'S LIST IS
+## EMPTY ("" = stay home).
 func crew_dest() -> String:
-	var o := crew_farming_order()
-	if not o.is_empty():
-		var st := order_next_step(o)
-		if not st.is_empty():
-			return String(st["dest"])
-	return eightball_dest()
+	return String(crew_plan().get("dest", ""))
+
+
+## v0.8.4: what the crew works now: {"dest", "why", "start", ...} plus "goal" (the crew goal, or {}).
+func crew_plan() -> Dictionary:
+	if eightball.is_empty():
+		return {}
+	var lp := list_plan("crew")
+	var p: Dictionary = (lp["plan"] as Dictionary).duplicate()
+	if not p.has("dest") and not lp["goal"].is_empty():
+		p = idle_plan("crew").duplicate()
+		lp["goal"] = {}
+	p["goal"] = lp["goal"]
+	return p
 
 
 ## With crew farming on: every idle, rested cat takes the best free parts and goes out. Returns the
@@ -4165,9 +4288,11 @@ func crew_autosend() -> Array:
 		return sent
 	if not orders().is_empty():
 		_check_orders()
-	var dest := crew_dest()
+	var cp := crew_plan()                            # v0.8.4: the crew's list
+	var dest := String(cp.get("dest", ""))
 	if not WorldDB.DESTINATIONS.has(dest) or not dest_unlocked(dest):
 		return sent
+	var cg: Dictionary = cp.get("goal", {})
 	var minutes := int(eightball.get("crew_minutes", 60))
 	for e in crew:
 		if crew_away(e) or crew_rest_left(e) > 0.0:
@@ -4177,13 +4302,18 @@ func crew_autosend() -> Array:
 			equip_order(mine)
 		crew_fill(int(e["id"]))
 		var th := crew_safe_threat(crew_hold(e, dest))
+		if String(cp.get("start", "")) == "drop" and th < ExoticDB.DROP_FROM:
+			continue                                  # (exotic materials drop from threat 10)
 		if th <= 0:
 			continue
 		if crew_send(int(e["id"]), dest, th, minutes):
 			sent.append(String(e["name"]))
 			eightball["crew_sent"] = int(eightball.get("crew_sent", 0)) + 1
+			if not cg.is_empty():
+				e["trip"]["goal"] = _goal_key(cg)
 	if not sent.is_empty():
-		_note("EIGHTBALL", "sent %s to %s for %dm (%s)" % [", ".join(PackedStringArray(sent)), dest, minutes, String(crew_farming_ad().get("product", "the 8-Ball's pick"))])
+		_note("EIGHTBALL", "sent %s to %s for %dm (%s)" % [", ".join(PackedStringArray(sent)), dest, minutes,
+			goal_label(cg) if not cg.is_empty() else String(cp.get("why", "the 8-Ball's pick"))])
 	return sent
 
 
@@ -4234,10 +4364,7 @@ func set_eightball_craft(on: bool) -> void:
 
 
 func set_eightball_craft_reserve(r: float) -> void:
-	if eightball.is_empty():
-		return
-	eightball["craft_reserve"] = clampf(r, 0.0, 0.75)
-	_commit()
+	set_auto_reserve(r)                      # v0.8.4: one reserve for every hand
 
 
 func _eb_affords(cost: Dictionary, floor_cash: int) -> bool:
@@ -4300,7 +4427,7 @@ func eightball_craft(ad: Dictionary) -> Array:
 	var made := []
 	if ad.is_empty() or eightball.is_empty():
 		return made
-	var floor_cash := int(round(float(cash) * float(eightball.get("craft_reserve", 0.25))))
+	var floor_cash := _eb_floor()
 	for pass_i in 2:                                     # (a second pass re-forges set pieces made in the first)
 		var before := made.size()
 		_eightball_craft_pass(ad, floor_cash, made)
@@ -4372,9 +4499,9 @@ func hire_overseer() -> bool:
 	var cats := {}
 	for c in OVERSEER_CATS:
 		cats[c] = c != "kitchen"
-	overseer = {"on": true, "since": now(), "reserve": 0.25, "cats": cats, "bought": 0, "spent": 0, "last": ""}
+	overseer = {"on": true, "since": now(), "cats": cats, "bought": 0, "spent": 0, "last": ""}
 	_note("OVERSEER", "hired the Overseer")
-	notify.emit("The Overseer opens its eye: it buys Production upgrades, cheapest first, keeping 25% of your Sprinkles", UITheme.ACCENT)
+	notify.emit("The Overseer opens its eye: it buys Production upgrades, cheapest first, keeping %d%% of your Sprinkles (AUTOMATION tab)" % int(round(auto_reserve * 100.0)), UITheme.ACCENT)
 	_commit()
 	return true
 
@@ -4408,11 +4535,7 @@ func set_overseer_cat(cat: String, on: bool) -> void:
 
 
 func set_overseer_reserve(r: float) -> void:
-	if overseer.is_empty():
-		return
-	overseer["reserve"] = clampf(r, 0.0, 0.95)
-	_note("OVERSEER", "keeps %d%%" % int(round(float(overseer["reserve"]) * 100.0)))
-	_commit()
+	set_auto_reserve(r)                      # v0.8.4: one reserve for every hand
 
 
 ## Everything the Overseer could buy now in its groups (affordable or not):
@@ -4460,8 +4583,7 @@ func overseer_options() -> Array:
 func overseer_affords(cost: Dictionary) -> bool:
 	if not can_afford(cost):
 		return false
-	var keep := int(floor(float(cash) * float(overseer.get("reserve", 0.25))))
-	return cash - int(cost.get("cash", 0)) >= keep
+	return cash - int(cost.get("cash", 0)) >= int(floor(float(cash) * auto_reserve))     # v0.8.4: the shared reserve
 
 
 ## The next thing it will buy ({} if nothing it can afford).
@@ -4498,7 +4620,7 @@ func _sanitize_overseer(o) -> Dictionary:
 	var raw_c = o.get("cats", {})
 	for c in OVERSEER_CATS:
 		cats[c] = bool(raw_c.get(c, c != "kitchen")) if raw_c is Dictionary else c != "kitchen"
-	return {"on": bool(o.get("on", true)), "since": float(o.get("since", 0.0)), "reserve": clampf(float(o.get("reserve", 0.25)), 0.0, 0.95),
+	return {"on": bool(o.get("on", true)), "since": float(o.get("since", 0.0)),
 		"cats": cats, "bought": maxi(0, int(o.get("bought", 0))), "spent": maxi(0, int(o.get("spent", 0))), "last": String(o.get("last", ""))}
 
 
@@ -4866,11 +4988,8 @@ func bank_run(result: Dictionary) -> void:
 		stats["deaths"] = int(stats["deaths"]) + 1
 		lost_share = minf(Balance.MAT_DEATH_LOSS_MAX, Balance.MAT_DEATH_LOSS_BASE + Balance.MAT_DEATH_LOSS_PER_THREAT * threat)
 		_overcook_smoker()
-		if eightball_on():
-			# v0.7.7: a death stops the 8-Ball rather than throwing run after run away
-			set_eightball(false)
-			result["eightball_stopped"] = true
-			notify.emit("The Magic 8-Ball stopped: the pig died. Switch it on again on the Map tab or with B.", UITheme.BAD)
+		# v0.8.4: an 8-Ball run's death counts against its goal (_goal_after_run): two in a row lower
+		# that goal's threat by 1, rather than stopping the 8-Ball
 	for m in mat_gain:
 		add_mat(m, floor(float(mat_gain[m]) * (1.0 - lost_share)), true, "runs")     # v0.8.2: storage caps apply
 	var ing_n := 0
@@ -4901,6 +5020,8 @@ func bank_run(result: Dictionary) -> void:
 	if run_feast != "":
 		result["feast"] = String(WorldDB.FEASTS[run_feast]["name"])
 	run_feast = ""
+	_goal_after_run(result)                  # v0.8.4: did the run move its goal?
+	goals_tick()
 	last_run = result
 	_journal_run(result)
 	_check_milestones()
@@ -5269,7 +5390,8 @@ func dismiss_crew(id: int) -> bool:
 		return false
 	crew.erase(e)
 	if not eightball.is_empty():                 # v0.8.2: its orders go too
-		eightball["orders"] = orders().filter(func(o): return int(o["for"]) != id)
+		eightball["orders"] = goals().filter(func(o): return goal_kind(o) != "gear" or int(o["for"]) != id)
+		eightball["crew_goals"] = crew_goals().filter(func(o): return goal_kind(o) != "gear" or int(o["for"]) != id)
 	_note("CREW", "let %s go" % e["name"])
 	_commit()
 	return true
@@ -5701,6 +5823,7 @@ func _resolve_trip(e: Dictionary, at: float) -> void:
 		var pts := float(haul["rep_weight"]) * Balance.REP_PER_KILL * Balance.CREW_REP_SHARE
 		_add_rep(trip_fac, pts)
 		rep["rep_gain"] = pts
+	_crew_goal_trip(tr, ok, span * frac)        # v0.8.4: the crew goal it went for counts the trip
 	e["trip"] = {}
 	e["trips"] = int(e.get("trips", 0)) + 1
 	e["kills"] = int(e.get("kills", 0)) + n
@@ -6029,6 +6152,8 @@ func _journal_reset_force() -> void:
 func _note(cat: String, msg: String, data: Dictionary = {}) -> void:
 	DebugLog.event(cat, msg)
 	journal(cat, msg, data)
+	if cat in ["EIGHTBALL", "OVERSEER", "CHEF"]:      # v0.8.4: the AUTOMATION tab's log
+		_auto_log(cat, msg)
 
 
 ## The economy in numbers, for the journal.
@@ -6431,6 +6556,9 @@ func deliver_contract(fac: String) -> bool:
 		return false
 	if not pay({"cash": int(o["cash"])}, "contracts"):
 		return false
+	for g in all_goals():                     # v0.8.4: contract goals count deliveries
+		if goal_kind(g) == "contract" and (String(g["fac"]) == "" or String(g["fac"]) == fac):
+			g["done"] = int(g.get("done", 0)) + 1
 	ingredients[o["ing"]] = int(ingredients.get(o["ing"], 0)) - int(o["ing_n"])
 	book(String(o["ing"]), -int(o["ing_n"]), "contracts")
 	var left := int(o["cuts"])
@@ -6618,10 +6746,50 @@ func apply_feast(lo: Dictionary) -> void:
 ## (when it's home) or the pig. An order is done when its recipient wears the whole ad; it leaves
 ## the list and the next one moves up. Loot any order wants is locked and kept. With SCRAP WHAT NO
 ## ORDER WANTS on, loot no order wants is scrapped on the way home (keystones and exotics are kept).
+## v0.8.4: every order: the gear goals of both lists, the 8-Ball's first.
 func orders() -> Array:
+	return all_goals().filter(func(g): return goal_kind(g) == "gear")
+
+
+## v0.8.4: the 8-Ball's goal list, top first (saved under "orders": gear goals are the old orders,
+## {ad, for}; every other goal names its "kind").
+func goals() -> Array:
+	return _list_at("orders")
+
+
+## v0.8.4: the crew's goal list (their trips work it, with CREW FARMS on).
+func crew_goals() -> Array:
+	return _list_at("crew_goals")
+
+
+func _list_at(key: String) -> Array:
 	if eightball.is_empty():
 		return []
-	return eightball.get("orders", [])
+	if not eightball.get(key, null) is Array:
+		eightball[key] = []
+	return eightball[key]
+
+
+## "eb" (the 8-Ball's) or "crew".
+func goal_list(which: String) -> Array:
+	return crew_goals() if which == "crew" else goals()
+
+
+func all_goals() -> Array:
+	return goals() + crew_goals()
+
+
+## Which list holds this goal ("eb", "crew" or "").
+func list_of(g: Dictionary) -> String:
+	if _index_same(goals(), g) >= 0:
+		return "eb"
+	if _index_same(crew_goals(), g) >= 0:
+		return "crew"
+	return ""
+
+
+static func goal_kind(g: Dictionary) -> String:
+	return String(g.get("kind", "gear"))
 
 
 func order_list() -> Array:
@@ -6629,8 +6797,10 @@ func order_list() -> Array:
 
 
 func eightball_order() -> Dictionary:
-	var l := orders()
-	return l[0] if not l.is_empty() else {}
+	for o in goals():                        # v0.8.4: its own list's first gear goal that isn't paused
+		if goal_kind(o) == "gear" and not goal_paused(o):
+			return o
+	return {}
 
 
 func eightball_ad() -> Dictionary:
@@ -6666,11 +6836,12 @@ func order_ad(id: String, for_id := 0) -> bool:
 	if eightball.is_empty():
 		hire_eightball()
 	_eightball_defaults()
-	var l: Array = eightball["orders"]
+	var l := orders()
 	for o in l:
 		if String(o["ad"]) == id and int(o["for"]) == for_id:
 			return true
-	l.append({"ad": id, "for": for_id})
+	goal_list("crew" if for_id > 0 else "eb").append({"ad": id, "for": for_id})    # v0.8.4: a cat's build is the crew's
+	l = orders()
 	var who := order_for_name(for_id)
 	if l.size() == 1:
 		_note("EIGHTBALL", "order: %s for %s (%s)" % [ad["product"], who, _owner_call(for_id, func(): return ad_next_step(ad)["why"])])
@@ -6696,7 +6867,8 @@ func remove_order_at(i: int) -> void:
 	if i < 0 or i >= l.size():
 		return
 	_note("EIGHTBALL", "order removed: %s for %s" % [l[i]["ad"], order_for_name(int(l[i]["for"]))])
-	l.remove_at(i)
+	var lst := goal_list(list_of(l[i]))      # v0.8.4: whichever list holds it
+	lst.remove_at(_index_same(lst, l[i]))
 	release_order_locks()                    # v0.8.3: its parts go back unless another order needs them
 	_commit()
 
@@ -6709,15 +6881,22 @@ func unqueue(id: String, for_id := -1) -> void:
 	remove_order_at(order_index(id, for_id))
 
 
-## Move an order up (-1) or down (+1); at the top it's the one the 8-Ball farms.
+## Move an order up (-1) or down (+1) past the next order in its list; at the top it's the one the
+## list farms.
 func move_order_at(i: int, step: int) -> void:
 	var l := orders()
-	var j := i + step
-	if i < 0 or j < 0 or i >= l.size() or j >= l.size():
+	if i < 0 or i >= l.size():
 		return
-	var o = l[i]
-	l[i] = l[j]
-	l[j] = o
+	var st := goal_list(list_of(l[i]))       # v0.8.4: swap places with the next order in its list
+	var gear := st.filter(func(x): return goal_kind(x) == "gear")
+	var k := _index_same(gear, l[i]) + step
+	if k < 0 or k >= gear.size():
+		return
+	var a := _index_same(st, l[i])
+	var b := _index_same(st, gear[k])
+	st[a] = gear[k]
+	st[b] = l[i]
+	l = orders()
 	_note("EIGHTBALL", "order list: %s" % ", ".join(PackedStringArray(l.map(func(x): return "%s>%s" % [x["ad"], order_for_name(int(x["for"]))]))))
 	_commit()
 
@@ -6738,10 +6917,10 @@ func cycle_order_for(i: int) -> void:
 	_commit()
 
 
-## The order the cats farm: the first one for a cat, else the first one ({} if none).
+## The order the cats farm: the first in the crew's list that isn't paused ({} if none).
 func crew_order() -> Dictionary:
-	for o in orders():
-		if int(o["for"]) > 0:
+	for o in crew_goals():
+		if goal_kind(o) == "gear" and not goal_paused(o):
 			return o
 	return {}
 
@@ -6750,11 +6929,15 @@ func crew_order_ad() -> Dictionary:
 	return BuildAds.get_ad(String(crew_order().get("ad", "")))
 
 
+## v0.8.4: the gear goal the crew's trips work now ({} when they work something else).
 func crew_farming_order() -> Dictionary:
-	var o := crew_order()
-	if o.is_empty() and bool(eightball.get("crew_farm", false)):
-		o = eightball_order()
-	return o
+	if eightball.is_empty():
+		return {}
+	var lp := list_plan("crew")
+	var g: Dictionary = lp["goal"]
+	if g.is_empty() and bool(eightball.get("crew_farm", false)) and String(eightball.get("crew_idle", "follow")) == "follow":
+		g = active_goal("eb")
+	return g if not g.is_empty() and goal_kind(g) == "gear" else {}
 
 
 func crew_farming_ad() -> Dictionary:
@@ -7044,18 +7227,18 @@ func order_next_step(o: Dictionary) -> Dictionary:
 	return st if st is Dictionary else {}
 
 
-## Orders whose recipient wears the ad leave the list. Returns the products done.
+## Orders whose recipient wears the ad (v0.8.4: with a TOP TIER budget, every part at your top tier)
+## leave their list. Returns the products done.
 func _check_orders() -> Array:
 	var done := []
-	var keep := []
-	for o in orders():
-		if order_matched(o):
-			done.append("%s for %s" % [BuildAds.get_ad(String(o["ad"]))["product"], order_for_name(int(o["for"])).to_lower()])
-			eightball["matched"] = int(eightball.get("matched", 0)) + 1
-		else:
-			keep.append(o)
+	for which in GOAL_LISTS:
+		var lst := goal_list(which)
+		for o in lst.duplicate():
+			if goal_kind(o) == "gear" and goal_done(o):
+				done.append("%s for %s" % [BuildAds.get_ad(String(o["ad"]))["product"], order_for_name(int(o["for"])).to_lower()])
+				eightball["matched"] = int(eightball.get("matched", 0)) + 1
+				lst.remove_at(_index_same(lst, o))
 	if not done.is_empty():
-		eightball["orders"] = keep
 		_note("EIGHTBALL", "matched: %s" % ", ".join(PackedStringArray(done)))
 	return done
 
@@ -7074,10 +7257,25 @@ func _orders_from(raw: Dictionary) -> void:
 		seen[k] = true
 		l.append({"ad": id, "for": f})
 	var ro = raw.get("orders", null)
+	var crew_l := []
 	if ro is Array:
-		for o in ro:
-			if o is Dictionary:
+		# v0.8.4: two lists; each goal keeps its pause, failures, threat cut and budget
+		var lists := [[ro, l], [raw.get("crew_goals", []) if raw.get("crew_goals", []) is Array else [], crew_l]]
+		for pair in lists:
+			for o in pair[0]:
+				if not o is Dictionary:
+					continue
+				if goal_kind(o) != "gear":
+					var g := _sanitize_goal(o)
+					if not g.is_empty() and not (pair[1] == crew_l and not crew_can(goal_kind(g))):
+						pair[1].append(g)
+					continue
+				var before := l.size()
 				add.call(String(o.get("ad", "")), int(o.get("for", 0)))
+				if l.size() > before:
+					var g: Dictionary = l.pop_back()
+					_goal_common(o, g)
+					pair[1].append(g)
 	else:
 		add.call(String(raw.get("ad", "")), 0)
 		for q in (raw.get("queue", []) if raw.get("queue", []) is Array else []):
@@ -7086,7 +7284,14 @@ func _orders_from(raw: Dictionary) -> void:
 		add.call(String(raw.get("crew_ad", "")), cat)
 		for q in (raw.get("crew_queue", []) if raw.get("crew_queue", []) is Array else []):
 			add.call(String(q), cat)
+	# an older 8-Ball (one list) with CREW FARMS on: the cats' orders become the crew's
+	if not raw.has("crew_goals") and bool(raw.get("crew_farm", false)):
+		for g in l.duplicate():
+			if goal_kind(g) == "gear" and int(g["for"]) > 0:
+				l.erase(g)
+				crew_l.append(g)
 	eightball["orders"] = l
+	eightball["crew_goals"] = crew_l
 	eightball["scrap_unwanted"] = bool(raw.get("scrap_unwanted", false))
 	for k in ["ad", "queue", "crew_ad", "crew_queue", "crew_done"]:
 		eightball.erase(k)
@@ -7116,3 +7321,1155 @@ func unwanted_parts() -> Array:
 
 func scrap_unwanted_now() -> Dictionary:
 	return scrap_many(unwanted_parts().map(func(it): return int(it["uid"])))
+
+
+# ======================================================================= v0.8.4: automation goals
+## Two goal lists, each worked top first: the 8-Ball's (its Shoggoth runs) and the crew's (the
+## cats' trips, with CREW FARMS on). Gear goals are the orders ({ad, for}); the rest name their kind:
+##   rep {fac, level}        a faction's reputation level ("" = every open faction), fought for on its
+##                           turf (a locked turf is opened first)
+##   favor {fac, amount}     favor (for exotic blueprints), the same way
+##   unlock {dest}           open a map ("" = every map): the reputation, threat or truck engine it needs
+##   mats {mat, amount}      Scrap, Bits or Chemicals, at the open map that yields most of it
+##   exo {exo, count}        an exotic part: the blueprint (reputation and favor), its material (at the
+##                           material's home, past the drop threat), then the craft
+##   bp {exo}                just an exotic's blueprint
+##   contract {fac, count}   faction contracts ("" = every faction that deals; count 0 = keep going):
+##                           the cut and the ingredient farmed, the chef sauces for that faction, the
+##                           8-Ball delivers
+##   threat {threat, dest}   a best threat ("" = anywhere; not for the crew: their trips don't count)
+##   cash {amount}           Energy Sprinkles: meat from the deepest place the kit holds
+## Each goal has a budget: until it's done (the default), a number of runs (trips for the crew), a
+## number of minutes of runs (or trips), or, for gear, until every part it wears is at your top tier.
+## The top goal that isn't done, paused or blocked gets the runs. A goal that can't move right now is
+## skipped with its reason. Two runs in a row that didn't move a goal pause it for
+## Balance.GOAL_PAUSE seconds (or until the kit's power is up Balance.GOAL_RESUME_POWER); two deaths
+## in a row lower its threat by 1 (start and truck), until the kit's power is up the same way.
+## With nothing to work, the 8-Ball does what WHEN THE LIST IS EMPTY says (the lowest reputation,
+## a missing exotic blueprint, or stop), and the crew what its own setting says.
+const GOAL_KINDS := ["gear", "rep", "favor", "unlock", "mats", "exo", "bp", "contract", "threat", "cash"]
+const GOAL_KIND_NAMES := {"rep": "Reputation", "favor": "Favor", "unlock": "Open a map", "mats": "Materials", "exo": "An exotic part",
+	"bp": "An exotic blueprint", "contract": "Contracts", "threat": "Best threat", "cash": "Energy Sprinkles"}
+const GOAL_LISTS := ["eb", "crew"]
+const CUT_MUTANT := {"drumettes": "skitter", "shank": "shambler", "belly": "glowbag", "ribs": "scrapper", "brisket": "hulk"}
+const START_MODES := ["dial", "comfort", "push"]
+const IDLE_MODES := ["rep", "exo_bp", "stop"]
+const CREW_IDLE_MODES := ["follow", "rep", "exo_bp", "stop"]
+## The budgets a goal's BUDGET button goes round: [type, n].
+const BUDGETS := [["done", 0], ["runs", 5], ["runs", 10], ["runs", 25], ["minutes", 15], ["minutes", 30], ["minutes", 60], ["minutes", 120], ["top", 0]]
+const AUTO_LOG_MAX := 40
+var _run_goal := {}                      # the goal this 8-Ball run works (and its leaf step)
+var _run_leaf := {}
+var _run_snap := 0.0                     # what the leaf stood at when the run left
+var _eb_start := -1                      # the start threat the 8-Ball picked for this run (-1 = none)
+var _eb_adj := 0                         # threat levels this run is lowered by after deaths
+var _eb_run := false                     # this run was started by the 8-Ball
+var _stash_warned := false
+var _goals_t := 0.0
+
+
+func _sanitize_goal(raw) -> Dictionary:
+	if not raw is Dictionary:
+		return {}
+	var k := goal_kind(raw)
+	var g := {"kind": k}
+	match k:
+		"rep":
+			var f := String(raw.get("fac", ""))
+			if f != "" and not WorldDB.FACTIONS.has(f):
+				return {}
+			g["fac"] = f
+			g["level"] = clampi(int(raw.get("level", 1)), 1, Balance.REP_LEVELS.size())
+		"favor":
+			if not WorldDB.FACTIONS.has(String(raw.get("fac", ""))):
+				return {}
+			g["fac"] = String(raw["fac"])
+			g["amount"] = maxi(1, int(raw.get("amount", 100)))
+		"unlock":
+			var d := String(raw.get("dest", ""))
+			if d != "" and not WorldDB.DESTINATIONS.has(d):
+				return {}
+			g["dest"] = d
+		"mats":
+			if not WorldDB.MATERIALS.has(String(raw.get("mat", ""))):
+				return {}
+			g["mat"] = String(raw["mat"])
+			g["amount"] = maxi(1, int(raw.get("amount", 1000)))
+		"exo", "bp":
+			if ExoticDB.get_exotic(String(raw.get("exo", ""))).is_empty():
+				return {}
+			g["exo"] = String(raw["exo"])
+			if k == "exo":
+				g["count"] = clampi(int(raw.get("count", 1)), 1, 9)
+		"contract":
+			var f := String(raw.get("fac", ""))
+			if f != "" and not WorldDB.FACTIONS.has(f):
+				return {}
+			g["fac"] = f
+			g["count"] = maxi(0, int(raw.get("count", 0)))
+			g["done"] = maxi(0, int(raw.get("done", 0)))
+		"threat":
+			var d := String(raw.get("dest", ""))
+			if d != "" and not WorldDB.DESTINATIONS.has(d):
+				return {}
+			g["threat"] = clampi(int(raw.get("threat", 1)), 1, 99)
+			g["dest"] = d
+		"cash":
+			g["amount"] = maxi(1, int(raw.get("amount", 100000)))
+		_:
+			return {}
+	_goal_common(raw, g)
+	return g
+
+
+## The fields every goal may carry: its pause, failures, deaths and threat cut, and its budget.
+func _goal_common(raw: Dictionary, g: Dictionary) -> void:
+	for key in ["paused_until", "paused_power", "adj_power", "spent_secs"]:
+		if raw.has(key):
+			g[key] = float(raw[key])
+	for key in ["fails", "deaths", "adj", "spent_runs"]:
+		if raw.has(key) and int(raw[key]) > 0:
+			g[key] = int(raw[key])
+	if bool(raw.get("hold", false)):
+		g["hold"] = true
+	if raw.has("why_paused"):
+		g["why_paused"] = String(raw["why_paused"])
+	var b := String(raw.get("budget", "done"))
+	if b in ["runs", "minutes"] and int(raw.get("budget_n", 0)) > 0:
+		g["budget"] = b
+		g["budget_n"] = int(raw["budget_n"])
+	elif b == "top" and goal_kind(g) == "gear":
+		g["budget"] = "top"
+
+
+## The same job for the same thing (a new target replaces the old one).
+func _goal_key(g: Dictionary) -> String:
+	match goal_kind(g):
+		"gear": return "gear:%s:%d" % [g.get("ad", ""), int(g.get("for", 0))]
+		"rep", "favor", "contract": return "%s:%s" % [goal_kind(g), g.get("fac", "")]
+		"unlock", "threat": return "%s:%s" % [goal_kind(g), g.get("dest", "")]
+		"mats": return "mats:" + String(g.get("mat", ""))
+		"exo", "bp": return "%s:%s" % [goal_kind(g), g.get("exo", "")]
+		"cash": return "cash"
+	return ""
+
+
+static func _index_same(list: Array, g) -> int:
+	for i in list.size():
+		if is_same(list[i], g):
+			return i
+	return -1
+
+
+## Whether the crew can work a kind of goal (their trips don't count toward your best threat).
+static func crew_can(kind: String) -> bool:
+	return kind != "threat"
+
+
+## Add a goal at the bottom of a list ("eb" or "crew"; hiring the 8-Ball, free, if needed). The same
+## job again takes the new target instead. Gear goals come from order_ad().
+func add_goal(raw: Dictionary, which := "eb") -> bool:
+	var g := _sanitize_goal(raw)
+	if g.is_empty() or (which == "crew" and not crew_can(goal_kind(g))):
+		return false
+	if eightball.is_empty():
+		hire_eightball()
+	_eightball_defaults()
+	var list := goal_list(which)
+	for o in list:
+		if _goal_key(o) == _goal_key(g):
+			for key in ["paused_until", "paused_power", "hold", "why_paused", "fails", "deaths", "adj", "adj_power", "spent_runs", "spent_secs"]:
+				o.erase(key)
+			for key in g:
+				o[key] = g[key]
+			_note("EIGHTBALL", "%s goal updated: %s" % [list_name(which), goal_label(o)])
+			_commit()
+			return true
+	list.append(g)
+	_note("EIGHTBALL", "%s goal added: %s (number %d)" % [list_name(which), goal_label(g), list.size()])
+	notify.emit("%s goal %d: %s" % [list_name(which).capitalize(), list.size(), goal_label(g)], UITheme.ACCENT)
+	_commit()
+	return true
+
+
+static func list_name(which: String) -> String:
+	return "the crew's" if which == "crew" else "the 8-Ball's"
+
+
+func remove_goal_at(i: int, which := "eb") -> void:
+	var st := goal_list(which)
+	if i < 0 or i >= st.size():
+		return
+	var g: Dictionary = st[i]
+	_note("EIGHTBALL", "%s goal removed: %s" % [list_name(which), goal_label(g)])
+	st.remove_at(i)
+	if goal_kind(g) == "gear":
+		release_order_locks()
+	_commit()
+
+
+## Move a goal up (-1) or down (+1) its list.
+func move_goal_at(i: int, step: int, which := "eb") -> void:
+	var st := goal_list(which)
+	var j := i + step
+	if i < 0 or j < 0 or i >= st.size() or j >= st.size():
+		return
+	var g = st[i]
+	st[i] = st[j]
+	st[j] = g
+	_note("EIGHTBALL", "%s goals: %s" % [list_name(which), ", ".join(PackedStringArray(st.map(func(x): return goal_label(x))))])
+	_commit()
+
+
+## Hand a goal to the other list (at its bottom). A threat goal can't go to the crew.
+func swap_goal_list(i: int, which := "eb") -> bool:
+	var st := goal_list(which)
+	if i < 0 or i >= st.size():
+		return false
+	var g: Dictionary = st[i]
+	var other := "eb" if which == "crew" else "crew"
+	if other == "crew" and not crew_can(goal_kind(g)):
+		return false
+	st.remove_at(i)
+	for key in ["fails", "deaths", "adj", "adj_power"]:
+		g.erase(key)
+	goal_list(other).append(g)
+	_note("EIGHTBALL", "goal moved to %s list: %s" % [list_name(other), goal_label(g)])
+	_commit()
+	return true
+
+
+## Pause a goal by hand (on), or bring a paused one back (off: a pause after failures ends too, and
+## so does a threat cut after deaths).
+func hold_goal_at(i: int, on: bool, which := "eb") -> void:
+	var st := goal_list(which)
+	if i < 0 or i >= st.size():
+		return
+	var g: Dictionary = st[i]
+	if on:
+		g["hold"] = true
+	else:
+		for key in ["hold", "paused_until", "paused_power", "why_paused", "fails", "deaths", "adj", "adj_power"]:
+			g.erase(key)
+	_note("EIGHTBALL", "goal %s: %s" % ["paused" if on else "resumed", goal_label(g)])
+	_commit()
+
+
+## Give a goal a budget: "done" (until it's done), "runs" n, "minutes" n, or "top" (gear: until every
+## part is at your top tier). What it has spent starts again from nothing.
+func set_goal_budget(i: int, which: String, budget: String, n := 0) -> void:
+	var st := goal_list(which)
+	if i < 0 or i >= st.size():
+		return
+	var g: Dictionary = st[i]
+	for key in ["budget", "budget_n", "spent_runs", "spent_secs"]:
+		g.erase(key)
+	if budget in ["runs", "minutes"] and n > 0:
+		g["budget"] = budget
+		g["budget_n"] = n
+	elif budget == "top" and goal_kind(g) == "gear":
+		g["budget"] = "top"
+	_note("EIGHTBALL", "goal budget: %s, %s" % [goal_label(g), goal_budget_text(g)])
+	_commit()
+
+
+## The next budget on the BUDGET button (top tier only for gear goals).
+func cycle_goal_budget(i: int, which := "eb") -> void:
+	var st := goal_list(which)
+	if i < 0 or i >= st.size():
+		return
+	var g: Dictionary = st[i]
+	var at := 0
+	for k in BUDGETS.size():
+		if String(BUDGETS[k][0]) == String(g.get("budget", "done")) and int(BUDGETS[k][1]) == int(g.get("budget_n", 0)):
+			at = k
+	for step in BUDGETS.size():
+		var b: Array = BUDGETS[(at + step + 1) % BUDGETS.size()]
+		if String(b[0]) == "top" and goal_kind(g) != "gear":
+			continue
+		set_goal_budget(i, which, String(b[0]), int(b[1]))
+		return
+
+
+func goal_budget_text(g: Dictionary) -> String:
+	match String(g.get("budget", "done")):
+		"runs":
+			return "%d of %d runs" % [int(g.get("spent_runs", 0)), int(g["budget_n"])]
+		"minutes":
+			return "%d of %d minutes" % [int(float(g.get("spent_secs", 0.0)) / 60.0), int(g["budget_n"])]
+		"top":
+			return "until every part is T%d" % top_tier()
+	return "until it's done"
+
+
+## Whether the goal's budget of runs or minutes is used up.
+func goal_budget_spent(g: Dictionary) -> bool:
+	match String(g.get("budget", "done")):
+		"runs":
+			return int(g.get("spent_runs", 0)) >= int(g.get("budget_n", 0))
+		"minutes":
+			return float(g.get("spent_secs", 0.0)) >= float(g.get("budget_n", 0)) * 60.0
+	return false
+
+
+func goal_label(g: Dictionary) -> String:
+	match goal_kind(g):
+		"gear":
+			var ad := BuildAds.get_ad(String(g.get("ad", "")))
+			return "%s for %s" % [ad.get("product", g.get("ad", "")), order_for_name(int(g.get("for", 0))).capitalize()]
+		"rep":
+			if String(g["fac"]) == "":
+				return "every open faction to reputation level %d" % int(g["level"])
+			return "%s to reputation level %d" % [WorldDB.FACTIONS[g["fac"]]["name"], int(g["level"])]
+		"favor":
+			return "%s favor with %s" % [UITheme.grouped(int(g["amount"])), WorldDB.FACTIONS[g["fac"]]["name"]]
+		"unlock":
+			return "open every map" if String(g["dest"]) == "" else "open %s" % WorldDB.DESTINATIONS[g["dest"]]["name"]
+		"mats":
+			return "%s %s" % [UITheme.grouped(int(g["amount"])), WorldDB.MATERIALS[g["mat"]]["name"]]
+		"exo":
+			var ex := ExoticDB.get_exotic(String(g["exo"]))
+			return "the %s%s" % [ex.get("name", g["exo"]), (" x%d" % int(g["count"])) if int(g["count"]) > 1 else ""]
+		"bp":
+			return "the %s blueprint" % ExoticDB.get_exotic(String(g["exo"])).get("name", g["exo"])
+		"contract":
+			var who := "every faction's contracts" if String(g["fac"]) == "" else "%s contracts" % WorldDB.FACTIONS[g["fac"]]["name"]
+			return "%s (%s)" % [who, ("%d of %d" % [int(g.get("done", 0)), int(g["count"])]) if int(g["count"]) > 0 else "keep going"]
+		"threat":
+			return "best threat %d%s" % [int(g["threat"]), "" if String(g["dest"]) == "" else " at %s" % WorldDB.DESTINATIONS[g["dest"]]["name"]]
+		"cash":
+			return "%s Energy Sprinkles" % UITheme.grouped(int(g["amount"]))
+	return "?"
+
+
+func _exo_owned(xid: String) -> int:
+	var n := 0
+	for it in stash:
+		if String(it.get("base", "")) == xid:
+			n += 1
+	return n
+
+
+## Open factions below a reputation level, lowest reputation first.
+func _factions_below(level: int) -> Array:
+	var out := open_factions().filter(func(f): return Market.rep_level(f) < level)
+	out.sort_custom(func(a, b): return float(rep.get(a, 0.0)) < float(rep.get(b, 0.0)))
+	return out
+
+
+func goal_done(g: Dictionary) -> bool:
+	match goal_kind(g):
+		"gear":
+			if not order_matched(g):
+				return false
+			if String(g.get("budget", "")) == "top":
+				var ad := BuildAds.get_ad(String(g.get("ad", "")))
+				var low = _owner_call(int(g.get("for", 0)), func(): return ad_low_tier(ad))
+				return low is Array and (low as Array).is_empty()
+			return true
+		"rep":
+			if String(g["fac"]) == "":
+				return not open_factions().is_empty() and _factions_below(int(g["level"])).is_empty()
+			return Market.rep_level(String(g["fac"])) >= int(g["level"])
+		"favor":
+			return float(favor.get(g["fac"], 0.0)) >= float(g["amount"])
+		"unlock":
+			if String(g["dest"]) == "":
+				return WorldDB.DEST_ORDER.all(func(d): return dest_unlocked(d))
+			return dest_unlocked(String(g["dest"]))
+		"mats":
+			return float(mats.get(g["mat"], 0.0)) >= float(g["amount"])
+		"exo":
+			return _exo_owned(String(g["exo"])) >= int(g["count"])
+		"bp":
+			return exotic_blueprints.has(String(g["exo"]))
+		"contract":
+			return int(g["count"]) > 0 and int(g.get("done", 0)) >= int(g["count"])
+		"threat":
+			var best := int(best_threat_at.get(g["dest"], 0)) if String(g["dest"]) != "" else int(stats.get("best_threat", 0))
+			return best >= int(g["threat"])
+		"cash":
+			return cash >= int(g["amount"])
+	return false
+
+
+## The worn parts of an ad's build below your top tier (set pieces, lanes and tank mods; not the
+## keystone or the exotic). "Top tier" budgets wait for this to be empty.
+func ad_low_tier(ad: Dictionary) -> Array:
+	var out := []
+	var top := top_tier()
+	var kslot := BuildAds.key_slot(ad)
+	for slot in ItemDB.SLOTS:
+		if slot == kslot:
+			continue
+		var it := find_item(int(equipped.get(slot, 0)))
+		if it.is_empty() or String(it.get("base", "")) == String(ad.get("upgrade", {}).get("exotic", "")):
+			continue
+		if item_tier(it) < top:
+			out.append(item_name(it))
+	for t in tanks:
+		var m := find_item(int(t["mod"]))
+		if not m.is_empty() and item_tier(m) < top and not ItemDB.part_def(String(m.get("base", ""))).has("keystone"):
+			out.append(item_name(m))
+	return out
+
+
+## How far along it is, 0..1, for the goal's bar.
+func goal_progress(g: Dictionary) -> float:
+	match goal_kind(g):
+		"gear":
+			var ck := BuildAds.check(BuildAds.get_ad(String(g.get("ad", ""))))
+			return float(ck.get("have", 0)) / maxf(1.0, float(ck.get("total", 1)))
+		"rep":
+			var top := float(Balance.REP_LEVELS[int(g["level"]) - 1])
+			if String(g["fac"]) == "":
+				var facs := open_factions()
+				if facs.is_empty():
+					return 0.0
+				var s := 0.0
+				for f in facs:
+					s += clampf(float(rep.get(f, 0.0)) / top, 0.0, 1.0)
+				return s / float(facs.size())
+			return clampf(float(rep.get(g["fac"], 0.0)) / top, 0.0, 1.0)
+		"favor":
+			return clampf(float(favor.get(g["fac"], 0.0)) / float(g["amount"]), 0.0, 1.0)
+		"unlock":
+			if String(g["dest"]) == "":
+				return float(WorldDB.DEST_ORDER.filter(func(d): return dest_unlocked(d)).size()) / float(WorldDB.DEST_ORDER.size())
+			return 1.0 if dest_unlocked(String(g["dest"])) else 0.0
+		"mats":
+			return clampf(float(mats.get(g["mat"], 0.0)) / float(g["amount"]), 0.0, 1.0)
+		"exo":
+			return clampf(float(_exo_owned(String(g["exo"]))) / float(g["count"]), 0.0, 1.0)
+		"bp":
+			if exotic_blueprints.has(String(g["exo"])):
+				return 1.0
+			var ex := ExoticDB.get_exotic(String(g["exo"]))
+			var need := float(Balance.REP_LEVELS[maxi(0, int(ExoticDB.RANK_LEVEL[int(ex["rank"])]) - 1)])
+			return 0.5 * clampf(float(rep.get(ex["faction"], 0.0)) / need, 0.0, 1.0) + 0.5 * clampf(float(favor.get(ex["faction"], 0.0)) / maxf(1.0, float(exotic_favor_cost(String(g["exo"])))), 0.0, 1.0)
+		"contract":
+			return clampf(float(g.get("done", 0)) / float(g["count"]), 0.0, 1.0) if int(g["count"]) > 0 else 0.0
+		"threat":
+			var best := int(best_threat_at.get(g["dest"], 0)) if String(g["dest"]) != "" else int(stats.get("best_threat", 0))
+			return clampf(float(best) / float(g["threat"]), 0.0, 1.0)
+		"cash":
+			return clampf(float(cash) / float(g["amount"]), 0.0, 1.0)
+	return 0.0
+
+
+## Paused by hand, or after failed runs (until the pause runs out or the kit gets stronger).
+func goal_paused(g: Dictionary) -> bool:
+	if bool(g.get("hold", false)):
+		return true
+	var pu := float(g.get("paused_until", 0.0))
+	if pu <= 0.0:
+		return false
+	if now() >= pu or kit_power(compute_loadout()) >= float(g.get("paused_power", INF)) * Balance.GOAL_RESUME_POWER:
+		for key in ["paused_until", "paused_power", "why_paused"]:
+			g.erase(key)
+		return false
+	return true
+
+
+## The threat levels a goal's runs are lowered by after deaths (back to 0 once the kit is stronger).
+func goal_adj(g: Dictionary) -> int:
+	var a := int(g.get("adj", 0))
+	if a > 0 and kit_power(compute_loadout()) >= float(g.get("adj_power", INF)) * Balance.GOAL_RESUME_POWER:
+		g.erase("adj")
+		g.erase("adj_power")
+		return 0
+	return a
+
+
+## The Sprinkles the hands never spend into: a share of what you have (AUTOMATION > the reserve).
+func _eb_floor() -> int:
+	return int(round(float(cash) * auto_reserve))
+
+
+## The highest threat any cat on the crew is safe at there.
+func _crew_best_safe(dest: String) -> int:
+	var best := 0
+	for e in crew:
+		best = maxi(best, crew_safe_threat(crew_hold(e, dest)))
+	return best
+
+
+## Where a step leads: {"dest", "why", "leaf", "start"} for a run; {"act", ...} for something the
+## hands can buy, craft or deliver now; {"blocked": reason}; {"done": true}. A step that needs
+## another first (a locked turf, a blueprint's reputation) leads to that one. For the crew's list
+## (crew), steps a trip can't do (pushing your best threat, a material past their threat) are blocked.
+func goal_plan(g: Dictionary, depth := 0, for_crew := false) -> Dictionary:
+	if depth > 30:                              # (a chain of turfs, each opened by the one before)
+		return {"blocked": "too many steps"}
+	if goal_done(g):
+		return {"done": true}
+	match goal_kind(g):
+		"gear":
+			var st := order_next_step(g)
+			if st.is_empty():
+				return {"blocked": "that build is gone"}
+			return {"dest": String(st["dest"]), "why": String(st["why"]), "leaf": g, "start": "farm"}
+		"rep", "favor":
+			var fac := String(g["fac"])
+			if fac == "":
+				var below := _factions_below(int(g["level"]))
+				if below.is_empty():
+					return {"blocked": "no faction open yet"}
+				var first := ""
+				for f in below:
+					var p := goal_plan({"kind": "rep", "fac": f, "level": int(g["level"])}, depth + 1, for_crew)
+					if not p.has("blocked"):
+						return p
+					if first == "":
+						first = String(p["blocked"])
+				return {"blocked": first}
+			var turf := faction_dest(fac)
+			if turf == "":
+				return {"blocked": "%s has no turf" % WorldDB.FACTIONS[fac]["name"]}
+			if not dest_unlocked(turf):
+				return _then(goal_plan({"kind": "unlock", "dest": turf}, depth + 1, for_crew), "to reach %s" % WorldDB.FACTIONS[fac]["name"])
+			var why := ""
+			if goal_kind(g) == "rep":
+				why = "%s reputation %d of %d" % [WorldDB.FACTIONS[fac]["name"], int(float(rep.get(fac, 0.0))), int(Balance.REP_LEVELS[int(g["level"]) - 1])]
+			else:
+				why = "%s favor %d of %d" % [WorldDB.FACTIONS[fac]["name"], int(float(favor.get(fac, 0.0))), int(g["amount"])]
+			return {"dest": turf, "why": why, "leaf": g, "start": "farm"}
+		"unlock":
+			var d := String(g["dest"])
+			if d == "":
+				var first := ""
+				for m in WorldDB.DEST_ORDER:
+					if dest_unlocked(m):
+						continue
+					var p := goal_plan({"kind": "unlock", "dest": m}, depth + 1, for_crew)
+					if not p.has("blocked"):
+						return p
+					if first == "":
+						first = String(p["blocked"])
+				return {"blocked": first if first != "" else "every map is open"}
+			var name := String(WorldDB.DESTINATIONS[d]["name"])
+			var u: Dictionary = WorldDB.DESTINATIONS[d]["unlock"]
+			if u.has("rep") and Market.rep_level(String(u["rep"][0])) < int(u["rep"][1]):
+				return _then(goal_plan({"kind": "rep", "fac": String(u["rep"][0]), "level": int(u["rep"][1])}, depth + 1, for_crew), "to open " + name)
+			if u.has("threat") and int(stats.get("best_threat", 0)) < int(u["threat"]):
+				return _then(goal_plan({"kind": "threat", "threat": int(u["threat"]), "dest": ""}, depth + 1, for_crew), "to open " + name)
+			if u.has("engine") and int(upgrades["engine"]) < int(u["engine"]):
+				var c := upgrade_cost("engine")
+				if _eb_affords(c, _eb_floor()):
+					return {"act": "engine", "why": "the truck engine, to open " + name}
+				return {"blocked": "the truck engine (%s) to open %s" % [cost_text(c), name]}
+			return {"done": true}
+		"mats":
+			var m := String(g["mat"])
+			if float(mats.get(m, 0.0)) >= float(mat_cap()):
+				return {"blocked": "the Shed is full (%s)" % UITheme.grouped(mat_cap())}
+			var best := ""
+			var best_x := -1.0
+			for d in WorldDB.DEST_ORDER:
+				if not dest_unlocked(d):
+					continue
+				var x := float(WorldDB.DESTINATIONS[d].get("mats", {}).get(m, 1.0))
+				if x > best_x:
+					best_x = x
+					best = d
+			if best == "":
+				return {"blocked": "no map open"}
+			return {"dest": best, "why": "%s %s of %s (x%.1f there)" % [WorldDB.MATERIALS[m]["name"], UITheme.grouped(int(mats.get(m, 0.0))),
+				UITheme.grouped(int(g["amount"])), best_x], "leaf": g, "start": "farm"}
+		"exo", "bp":
+			var xid := String(g["exo"])
+			var ex := ExoticDB.get_exotic(xid)
+			var fac := String(ex["faction"])
+			if not exotic_blueprints.has(xid):
+				var lvl := int(ExoticDB.RANK_LEVEL[int(ex["rank"])])
+				if Market.rep_level(fac) < lvl:
+					return _then(goal_plan({"kind": "rep", "fac": fac, "level": lvl}, depth + 1, for_crew), "for the %s blueprint" % ex["name"])
+				if float(favor.get(fac, 0.0)) < float(exotic_favor_cost(xid)):
+					return _then(goal_plan({"kind": "favor", "fac": fac, "amount": exotic_favor_cost(xid)}, depth + 1, for_crew), "for the %s blueprint" % ex["name"])
+				return {"act": "exo_bp", "exo": xid, "why": "the %s blueprint" % ex["name"]}
+			if goal_kind(g) == "bp":
+				return {"done": true}
+			var mat := String(ex["material"])
+			var cost := exotic_cost(xid)
+			var need := int(cost.get(mat, 0))
+			if int(exo_mats.get(mat, 0)) < need:
+				var md := String(ExoticDB.MATERIALS[mat]["dest"])
+				if not dest_unlocked(md):
+					return _then(goal_plan({"kind": "unlock", "dest": md}, depth + 1, for_crew), "for %s" % ExoticDB.MATERIALS[mat]["name"])
+				var hold := float(_crew_best_safe(md)) if for_crew else remote_auto_threat(md) + Balance.REMOTE_AUTO_MARGIN
+				if hold < float(ExoticDB.DROP_FROM):
+					return {"blocked": "%s drops from threat %d at %s; %s about %d there" % [ExoticDB.MATERIALS[mat]["name"],
+						ExoticDB.DROP_FROM, WorldDB.DESTINATIONS[md]["name"], "the crew's kits are safe to" if for_crew else "your kit holds", int(hold)]}
+				return {"dest": md, "why": "%s for the %s: %d of %d" % [ExoticDB.MATERIALS[mat]["name"], ex["name"], int(exo_mats.get(mat, 0)), need],
+					"leaf": g, "start": "drop"}
+			if _eb_affords(cost, _eb_floor()):
+				return {"act": "exo_craft", "exo": xid, "why": "craft the %s" % ex["name"]}
+			for m in WorldDB.MAT_ORDER:
+				if cost.has(m) and float(mats.get(m, 0.0)) < float(cost[m]):
+					return _then(goal_plan({"kind": "mats", "mat": m, "amount": int(cost[m])}, depth + 1, for_crew), "to craft the %s" % ex["name"])
+			return {"blocked": "crafting the %s takes %s" % [ex["name"], cost_text(cost)]}
+		"contract":
+			var fac := String(g["fac"])
+			if fac != "" and not contract_open(fac):
+				return _then(goal_plan({"kind": "rep", "fac": fac, "level": 1}, depth + 1, for_crew), "before %s deal" % WorldDB.FACTIONS[fac]["name"])
+			var facs := [fac] if fac != "" else WorldDB.FACTION_ORDER.filter(func(f): return contract_open(f))
+			var wait := INF
+			var why_blocked := ""
+			for f in facs:
+				var o := contract_offer(f)
+				if o.is_empty():
+					wait = minf(wait, contract_wait(f))
+					continue
+				if contract_missing(f).is_empty():
+					return {"act": "deliver", "fac": f, "why": "deliver the %s contract" % WorldDB.FACTIONS[f]["name"]}
+				var need := int(o["cuts"]) - contract_cuts_have(o)
+				if need > 0:
+					var raw_have := 0
+					for l in raw_meat:
+						if String(l.get("cut", "")) == String(o["cut"]):
+							raw_have += int(l["qty"])
+					if raw_have < need:
+						var mut := String(CUT_MUTANT.get(String(o["cut"]), ""))
+						var best := ""
+						var best_w := -1.0
+						for d in WorldDB.DEST_ORDER:
+							if dest_unlocked(d) and float(WorldDB.DESTINATIONS[d].get("roster", {}).get(mut, 1.0)) > best_w:
+								best_w = float(WorldDB.DESTINATIONS[d].get("roster", {}).get(mut, 1.0))
+								best = d
+						return {"dest": best, "why": "%d more %s for %s" % [need - raw_have, WorldDB.CUTS[o["cut"]]["name"], WorldDB.FACTIONS[f]["name"]],
+							"leaf": g, "start": "farm", "chef": f}
+					if chef.is_empty():
+						why_blocked = "%s needs %d sauced %s: hire the chef cat, or sauce them yourself" % [WorldDB.FACTIONS[f]["name"], need, WorldDB.CUTS[o["cut"]]["name"]]
+					else:
+						why_blocked = "the chef is saucing %s for %s" % [WorldDB.CUTS[o["cut"]]["name"], WorldDB.FACTIONS[f]["name"]]
+					if facs.size() == 1:
+						return {"blocked": why_blocked, "chef": f}
+					continue
+				var ing := String(o["ing"])
+				if int(ingredients.get(ing, 0)) < int(o["ing_n"]):
+					var best := ""
+					var best_w := -1.0
+					for d in WorldDB.DEST_ORDER:
+						if dest_unlocked(d) and float(WorldDB.DESTINATIONS[d].get("ingredients", {}).get(ing, 0)) > best_w:
+							best_w = float(WorldDB.DESTINATIONS[d].get("ingredients", {}).get(ing, 0))
+							best = d
+					return {"dest": best, "why": "%d more %s for %s" % [int(o["ing_n"]) - int(ingredients.get(ing, 0)), WorldDB.INGREDIENTS[ing]["name"],
+						WorldDB.FACTIONS[f]["name"]], "leaf": g, "start": "farm"}
+				why_blocked = "the %s contract's fee (%s)" % [WorldDB.FACTIONS[f]["name"], UITheme.money(int(o["cash"]))]
+			if why_blocked != "":
+				return {"blocked": why_blocked}
+			if facs.is_empty():
+				return _then(goal_plan({"kind": "unlock", "dest": ""}, depth + 1, for_crew), "until a faction deals")
+			return {"blocked": ("the next offer comes in %s" % UITheme.time_text(wait)) if wait < INF else "no offer yet"}
+		"threat":
+			if for_crew:
+				return {"blocked": "the crew's trips don't raise your best threat"}
+			var d := String(g["dest"])
+			if d == "":
+				d = _deepest_dest()
+			elif not dest_unlocked(d):
+				return _then(goal_plan({"kind": "unlock", "dest": d}, depth + 1, for_crew), "first")
+			if d == "":
+				return {"blocked": "no map open"}
+			var best := int(best_threat_at.get(g["dest"], 0)) if String(g["dest"]) != "" else int(stats.get("best_threat", 0))
+			return {"dest": d, "why": "best threat %d of %d" % [best, int(g["threat"])], "leaf": g, "start": "push"}
+		"cash":
+			var d := _deepest_dest()
+			if d == "":
+				return {"blocked": "no map open"}
+			return {"dest": d, "why": "Energy Sprinkles %s of %s (meat from the deepest place the kit holds)" % [UITheme.grouped(cash), UITheme.grouped(int(g["amount"]))],
+				"leaf": g, "start": "farm"}
+	return {"blocked": "unknown goal"}
+
+
+## The open map where the kit holds the highest threat (heat dials included).
+func _deepest_dest() -> String:
+	var best_h := -1.0
+	var out := ""
+	var power := kit_power(compute_loadout())
+	for m in WorldDB.DEST_ORDER:
+		if dest_unlocked(m):
+			var h := hold_for_power(power, m, true)
+			if h > best_h:
+				best_h = h
+				out = m
+	return out
+
+
+## A sub-step's plan, with why it's needed added to its reason.
+func _then(p: Dictionary, why: String) -> Dictionary:
+	if p.has("why"):
+		p["why"] = "%s, %s" % [p["why"], why]
+	if p.has("blocked"):
+		p["blocked"] = "%s, %s" % [p["blocked"], why]
+	return p
+
+
+## The top goal a list can work now ({} = none: it falls back to its WHEN THE LIST IS EMPTY setting).
+func active_goal(which := "eb") -> Dictionary:
+	for g in goal_list(which):
+		if goal_paused(g):
+			continue
+		var p := goal_plan(g, 0, which == "crew")
+		if p.has("dest") or (p.has("act") and which == "eb"):
+			return g
+	return {}
+
+
+## What the list does with nothing to work: {"dest", "why"} or {} (stop / stay home).
+func idle_plan(which := "eb") -> Dictionary:
+	var mode := String(eightball.get("crew_idle" if which == "crew" else "idle", "follow" if which == "crew" else "rep"))
+	if which == "crew" and mode == "follow":
+		var g := active_goal("eb")
+		if not g.is_empty():
+			var p := goal_plan(g, 0, true)
+			if p.has("dest"):
+				p["why"] = "helping the 8-Ball: %s: %s" % [goal_label(g), p["why"]]
+				return p
+		mode = String(eightball.get("idle", "rep"))
+		if mode == "stop":
+			mode = "rep"
+	match mode:
+		"stop":
+			return {}
+		"exo_bp":
+			var p := _next_blueprint_plan(which == "crew")
+			if not p.is_empty():
+				return p
+	var d := _lowest_rep_dest()
+	return {"dest": d, "why": _lowest_rep_reason(), "start": "farm"}
+
+
+## The missing exotic blueprint to farm next: fuels you've built first, then the lowest rank, then
+## the faction you're closest to. {} once every blueprint is yours (or none can move now).
+func _next_blueprint_plan(for_crew := false) -> Dictionary:
+	for x in _missing_blueprints().slice(0, 24):
+		var p := goal_plan({"kind": "bp", "exo": x}, 0, for_crew)
+		if p.has("dest"):
+			p["why"] = "a missing exotic blueprint: %s" % p["why"]
+			return p
+	return {}
+
+
+## The exotic blueprints you don't have, in the order WHEN THE LIST IS EMPTY farms them.
+func _missing_blueprints() -> Array:
+	var ids := ExoticDB.all_ids().filter(func(x): return not exotic_blueprints.has(x))
+	ids.sort_custom(func(a, b):
+		var ea := ExoticDB.get_exotic(a)
+		var eb_ := ExoticDB.get_exotic(b)
+		var ba := 0 if fuel_built(String(ea["fuel"])) else 1
+		var bb := 0 if fuel_built(String(eb_["fuel"])) else 1
+		if ba != bb:
+			return ba < bb
+		if int(ea["rank"]) != int(eb_["rank"]):
+			return int(ea["rank"]) < int(eb_["rank"])
+		return float(rep.get(ea["faction"], 0.0)) > float(rep.get(eb_["faction"], 0.0)))
+	return ids
+
+
+## What a list is doing: {"goal": g or {}, "plan": p} (plan {} = nothing: stop / stay home).
+func list_plan(which := "eb") -> Dictionary:
+	var g := active_goal(which)
+	if not g.is_empty():
+		return {"goal": g, "plan": goal_plan(g, 0, which == "crew")}
+	return {"goal": {}, "plan": idle_plan(which)}
+
+
+## Why a goal is waiting, or what it's doing, for its card.
+func goal_status(g: Dictionary, which := "eb") -> String:
+	if bool(g.get("hold", false)):
+		return "paused by you"
+	if goal_paused(g):
+		return "paused %s: %s" % [UITheme.time_text(maxf(0.0, float(g["paused_until"]) - now())), String(g.get("why_paused", "it kept failing"))]
+	var p := goal_plan(g, 0, which == "crew")
+	if p.get("done", false):
+		return "done"
+	if p.has("blocked"):
+		return "waiting: " + String(p["blocked"])
+	if p.has("act"):
+		return "next: " + String(p["why"])
+	return "%s: %s" % [WorldDB.DESTINATIONS[p["dest"]]["name"], p["why"]]
+
+
+## Do what the goals can do without a run (buy a blueprint or the truck engine, craft an exotic,
+## deliver a contract), drop finished goals and ones whose budget is spent, and point the chef at a
+## contract's faction. Called before each 8-Ball run, after it, and every few seconds while the
+## 8-Ball or the crew works. Returns what it did.
+func goals_tick() -> Array:
+	var did := []
+	if eightball.is_empty():
+		return did
+	var chef_for := ""
+	for which in GOAL_LISTS:
+		for g in goal_list(which):
+			if goal_paused(g):
+				continue
+			var p := goal_plan(g, 0, which == "crew")
+			var guard := 0
+			while p.has("act") and guard < 6:
+				guard += 1
+				var r := _goal_act(p)
+				if r == "":
+					break
+				did.append(r)
+				p = goal_plan(g, 0, which == "crew")
+			if chef_for == "" and p.has("chef"):
+				chef_for = String(p["chef"])
+	for which in GOAL_LISTS:
+		var list := goal_list(which)
+		for g in list.duplicate():
+			var why := ""
+			if goal_kind(g) != "gear" and goal_done(g):
+				why = "done"
+			elif goal_budget_spent(g):
+				why = "its budget (%s) is spent" % goal_budget_text(g)
+			if why == "":
+				continue
+			list.remove_at(_index_same(list, g))
+			did.append("%s: %s" % [why, goal_label(g)])
+			notify.emit("%s goal %s: %s" % [list_name(which).capitalize(), "done" if why == "done" else "finished, " + why, goal_label(g)], UITheme.GOOD)
+			if goal_kind(g) == "gear":
+				release_order_locks()
+	if String(eightball.get("idle", "rep")) == "exo_bp" or String(eightball.get("crew_idle", "follow")) == "exo_bp":
+		for x in _missing_blueprints():           # (WHEN THE LIST IS EMPTY: MISSING EXOTIC BLUEPRINTS)
+			if can_buy_exotic_blueprint(x) and buy_exotic_blueprint(x):
+				did.append("bought the %s blueprint" % ExoticDB.get_exotic(x)["name"])
+	if not orders().is_empty():
+		var matched := _check_orders()
+		for m in matched:
+			did.append("matched: " + String(m))
+	if chef_for != "" and not chef.is_empty() and smoker_target != chef_for:
+		smoker_target = chef_for
+		did.append("the chef saucing for %s" % WorldDB.FACTIONS[chef_for]["name"])
+	_stash_check()
+	for d in did:
+		_note("EIGHTBALL", d)
+	if not did.is_empty():
+		_commit()
+	return did
+
+
+func _goal_act(p: Dictionary) -> String:
+	match String(p.get("act", "")):
+		"engine":
+			if _eb_affords(upgrade_cost("engine"), _eb_floor()) and buy_upgrade("engine"):
+				return "bought the truck engine (%s)" % p["why"]
+		"exo_bp":
+			if buy_exotic_blueprint(String(p["exo"])):
+				return "bought the %s blueprint" % ExoticDB.get_exotic(String(p["exo"]))["name"]
+		"exo_craft":
+			if _eb_affords(exotic_cost(String(p["exo"])), _eb_floor()):
+				var it := craft_exotic(String(p["exo"]))
+				if not it.is_empty():
+					return "crafted %s" % item_name(it)
+		"deliver":
+			if deliver_contract(String(p["fac"])):
+				return "delivered the %s contract" % WorldDB.FACTIONS[p["fac"]]["name"]
+	return ""
+
+
+## The number a goal's run should move (the leaf step's).
+func _goal_metric(g: Dictionary) -> float:
+	match goal_kind(g):
+		"gear":
+			var ad := BuildAds.get_ad(String(g.get("ad", "")))
+			var n := 0.0
+			for it in stash:
+				if ad_wants(it, ad):
+					n += 1.0
+			return n + 100.0 * float(BuildAds.check(ad).get("have", 0))
+		"rep":
+			if String(g["fac"]) == "":
+				var s := 0.0
+				for f in open_factions():
+					s += float(rep.get(f, 0.0))
+				return s
+			return float(rep.get(g["fac"], 0.0))
+		"favor":
+			return float(favor.get(g["fac"], 0.0))
+		"mats":
+			return float(mats.get(g["mat"], 0.0))
+		"exo", "bp":
+			var ex := ExoticDB.get_exotic(String(g["exo"]))
+			return float(exo_mats.get(ex.get("material", ""), 0)) + 1000.0 * _exo_owned(String(g["exo"])) + (500.0 if exotic_blueprints.has(g["exo"]) else 0.0) \
+				+ float(rep.get(ex.get("faction", ""), 0.0)) + float(favor.get(ex.get("faction", ""), 0.0))
+		"contract":
+			var n := 10000.0 * int(g.get("done", 0)) + float(raw_count())
+			for i in ingredients:
+				n += float(ingredients[i])
+			return n
+		"threat":
+			return float(best_threat_at.get(g["dest"], 0)) if String(g["dest"]) != "" else float(stats.get("best_threat", 0))
+		"cash":
+			return float(cash) + 100.0 * float(raw_count())
+	return 0.0
+
+
+## The start threat an 8-Ball run takes: with START THREAT on YOUR DIAL, your dial; otherwise what the
+## 8-Ball picked for the run's goal.
+func run_start_threat(dest: String) -> int:
+	if _eb_start < 0:
+		return start_threat(dest)
+	return clampi(_eb_start, 0, start_dial_max(dest))
+
+
+## Where the Shoggoth calls the truck: the truck setting (AUTO: what the kit holds minus 2), lowered
+## for an 8-Ball run by its goal's threat cut after deaths.
+func run_truck_at(dest: String) -> float:
+	var t := remote_truck
+	if t < 0.0:
+		t = remote_auto_threat(dest)
+	if _eb_run and _eb_adj > 0 and t > 0.0:
+		t = maxf(2.0, t - float(_eb_adj))
+	return t
+
+
+func start_mode() -> String:
+	return String(eightball.get("start_mode", "comfort"))
+
+
+## The start threat for a run at dest by the plan's kind of step: "farm" (comfortably under where the
+## Shoggoth calls the truck, or with PUSH as high as the dial may go), "drop" (no lower than where
+## exotic materials drop, less 2), "push" (a threat goal: as high as the dial may go). -1 = your dial.
+func _goal_start(p: Dictionary, dest: String, adj := 0) -> int:
+	var mode := start_mode()
+	if mode == "dial" or not p.has("start"):
+		return -1
+	var top := start_dial_max(dest)
+	var comfy := int(remote_auto_threat(dest)) - Balance.GOAL_START_UNDER
+	var v := top if mode == "push" else comfy
+	match String(p["start"]):
+		"push":
+			v = top
+		"drop":
+			v = maxi(ExoticDB.DROP_FROM - 2, v)
+	return clampi(v - adj, 0, top)
+
+
+## After an 8-Ball run: did its goal move? Two extracted runs in a row that didn't move it pause it;
+## two deaths in a row lower its threat by 1. Its budget counts the run.
+func _goal_after_run(result: Dictionary) -> void:
+	var was_eb := _eb_run
+	var started := run_start_threat(String(result.get("dest", destination)))
+	_eb_start = -1
+	_eb_run = false
+	var adj := _eb_adj
+	_eb_adj = 0
+	if not was_eb:
+		return
+	var died := not bool(result.get("extracted", false))
+	if bool(result.get("gauntlet", false)):
+		_run_goal = {}
+		return
+	if _run_goal.is_empty():
+		_fallback_after_run(result, died, adj, started)
+		return
+	var g := _run_goal
+	var leaf := _run_leaf
+	_run_goal = {}
+	_run_leaf = {}
+	if _index_same(goals(), g) < 0:
+		return                                   # done and gone (or removed)
+	g["spent_runs"] = int(g.get("spent_runs", 0)) + 1
+	g["spent_secs"] = float(g.get("spent_secs", 0.0)) + float(result.get("time", 0.0))
+	result["goal"] = goal_label(g)
+	if died:
+		g["deaths"] = int(g.get("deaths", 0)) + 1
+		result["goal_death"] = int(g["deaths"])
+		if int(g["deaths"]) >= Balance.GOAL_DEATHS:
+			g.erase("deaths")
+			if _lower_threat(g, adj, started):
+				result["goal_lowered"] = int(g["adj"])
+			else:
+				_pause_goal(g, "the pig died %d runs in a row at the lowest threat" % Balance.GOAL_DEATHS)
+				result["goal_paused"] = true
+		return
+	g.erase("deaths")
+	var moved := goal_done(g) or _goal_metric(leaf) > _run_snap + 0.0001
+	if moved:
+		g.erase("fails")
+		return
+	g["fails"] = int(g.get("fails", 0)) + 1
+	result["goal_fail"] = int(g["fails"])
+	if int(g["fails"]) >= Balance.GOAL_FAILS:
+		_pause_goal(g, "%d runs in a row didn't move it" % Balance.GOAL_FAILS)
+		result["goal_paused"] = true
+
+
+## Lower a goal's threat by one more level (false: it can't go lower: the run started at 0 and the
+## truck was already at its lowest, or only comes when the pig is hurt).
+func _lower_threat(g: Dictionary, adj: int, started: int) -> bool:
+	var truck := remote_truck if remote_truck >= 0.0 else remote_auto_threat(destination)
+	if (truck <= 0.0 or truck - float(adj) <= 2.0) and started <= 0:
+		return false
+	g["adj"] = adj + 1
+	g["adj_power"] = kit_power(compute_loadout())
+	_note("EIGHTBALL", "%s: threat lowered by %d after %d deaths in a row" % [goal_label(g), int(g["adj"]), Balance.GOAL_DEATHS])
+	notify.emit("Magic 8-Ball: the pig died %d runs in a row, so %s now runs %d threat lower" % [Balance.GOAL_DEATHS, goal_label(g), int(g["adj"])], UITheme.ACCENT)
+	return true
+
+
+func _pause_goal(g: Dictionary, why: String) -> void:
+	g.erase("fails")
+	g["paused_until"] = now() + Balance.GOAL_PAUSE
+	g["paused_power"] = kit_power(compute_loadout())
+	g["why_paused"] = why
+	_note("EIGHTBALL", "goal paused: %s (%s)" % [goal_label(g), why])
+	notify.emit("Magic 8-Ball: %s paused (%s); on to the next goal" % [goal_label(g), why], UITheme.ACCENT)
+
+
+## Deaths with no goal (WHEN THE LIST IS EMPTY): the same rule on the 8-Ball's own counter; when
+## even that can't go lower, it stops.
+func _fallback_after_run(result: Dictionary, died: bool, adj: int, started: int) -> void:
+	if not died:
+		eightball.erase("fb_deaths")
+		return
+	eightball["fb_deaths"] = int(eightball.get("fb_deaths", 0)) + 1
+	if int(eightball["fb_deaths"]) < Balance.GOAL_DEATHS:
+		return
+	eightball.erase("fb_deaths")
+	var fake := {"adj": adj}
+	if _lower_threat(fake, adj, started):
+		eightball["fb_adj"] = int(fake["adj"])
+		eightball["fb_adj_power"] = float(fake["adj_power"])
+		result["goal_lowered"] = int(fake["adj"])
+	else:
+		set_eightball(false)
+		result["eightball_stopped"] = true
+		notify.emit("The Magic 8-Ball stopped: the pig kept dying at the lowest threat. Switch it on again with B or on the AUTOMATION tab.", UITheme.BAD)
+
+
+func _fallback_adj() -> int:
+	var a := int(eightball.get("fb_adj", 0))
+	if a > 0 and kit_power(compute_loadout()) >= float(eightball.get("fb_adj_power", INF)) * Balance.GOAL_RESUME_POWER:
+		eightball.erase("fb_adj")
+		eightball.erase("fb_adj_power")
+		return 0
+	return a
+
+
+## A crew trip for a crew goal came home: its budget counts the trip; two trips in a row that went
+## wrong pause the goal.
+func _crew_goal_trip(tr: Dictionary, ok: bool, secs: float) -> void:
+	var key := String(tr.get("goal", ""))
+	if key == "" or eightball.is_empty():
+		return
+	for g in crew_goals():
+		if _goal_key(g) != key:
+			continue
+		g["spent_runs"] = int(g.get("spent_runs", 0)) + 1
+		g["spent_secs"] = float(g.get("spent_secs", 0.0)) + secs
+		if ok:
+			g.erase("fails")
+		else:
+			g["fails"] = int(g.get("fails", 0)) + 1
+			if int(g["fails"]) >= Balance.GOAL_FAILS:
+				_pause_goal(g, "%d trips in a row went wrong" % Balance.GOAL_FAILS)
+		return
+
+
+# ----------------------------------------------------------------------- settings
+func set_eightball_start_mode(mode: String) -> void:
+	if eightball.is_empty() or not START_MODES.has(mode):
+		return
+	eightball["start_mode"] = mode
+	_note("EIGHTBALL", "start threat: %s" % mode)
+	_commit()
+
+
+func set_eightball_idle(mode: String) -> void:
+	if eightball.is_empty() or not IDLE_MODES.has(mode):
+		return
+	eightball["idle"] = mode
+	_note("EIGHTBALL", "when the list is empty: %s" % mode)
+	_commit()
+
+
+func set_crew_idle(mode: String) -> void:
+	if eightball.is_empty() or not CREW_IDLE_MODES.has(mode):
+		return
+	eightball["crew_idle"] = mode
+	_note("EIGHTBALL", "when the crew's list is empty: %s" % mode)
+	_commit()
+
+
+func set_eightball_gauntlet(on: bool) -> void:
+	if eightball.is_empty():
+		return
+	eightball["gauntlet"] = on
+	_note("EIGHTBALL", "weekly Gauntlet %s" % ("on" if on else "off"))
+	_commit()
+
+
+func set_eightball_temper(on: bool) -> void:
+	if eightball.is_empty():
+		return
+	eightball["temper"] = on
+	_note("EIGHTBALL", "temper worn parts %s" % ("on" if on else "off"))
+	_commit()
+
+
+## One reserve for every hand: the share of your Energy Sprinkles the 8-Ball (crafting, blueprints,
+## the truck engine, tempering) and the Overseer never spend into.
+func set_auto_reserve(r: float) -> void:
+	auto_reserve = clampf(r, 0.0, 0.95)
+	_note("EIGHTBALL", "the hands keep %d%% of the Sprinkles" % int(round(auto_reserve * 100.0)))
+	_commit()
+
+
+## With TEMPER WORN PARTS on: before each 8-Ball run it tempers the parts you wear (the least
+## tempered first) while it can pay without going under the reserve. Returns what it tempered.
+func auto_temper() -> Array:
+	var out := []
+	if eightball.is_empty() or not bool(eightball.get("temper", false)):
+		return out
+	for n in 4:
+		var best := {}
+		for slot in equipped:
+			var it := find_item(int(equipped[slot]))
+			if can_temper(it) and _eb_affords(temper_cost(it), _eb_floor()) and (best.is_empty() or temper_level(it) < temper_level(best)):
+				best = it
+		for t in tanks:
+			var m := find_item(int(t["mod"]))
+			if can_temper(m) and _eb_affords(temper_cost(m), _eb_floor()) and (best.is_empty() or temper_level(m) < temper_level(best)):
+				best = m
+		if best.is_empty() or not temper(int(best["uid"])):
+			break
+		out.append("%s +%d" % [item_name(best), temper_level(best)])
+	if not out.is_empty():
+		_note("EIGHTBALL", "tempered %s" % ", ".join(PackedStringArray(out)))
+		eightball["tempered"] = int(eightball.get("tempered", 0)) + out.size()
+	return out
+
+
+## The weekly Gauntlet: with it on, the 8-Ball's first run each week (once you can enter) is the
+## Gauntlet. Returns true when it armed it.
+func _eightball_gauntlet() -> bool:
+	if not bool(eightball.get("gauntlet", false)) or not can_run_gauntlet() or gauntlet_armed:
+		return false
+	var wk := int(gauntlet_week()["week"])
+	if int(eightball.get("gauntlet_week", -1)) == wk:
+		return false
+	eightball["gauntlet_week"] = wk
+	arm_gauntlet(true)
+	_note("EIGHTBALL", "this week's Gauntlet (week %d)" % wk)
+	return gauntlet_armed
+
+
+## A stash past Balance.STASH_WARN parts slows the Smokehouse lists down: say so once each time it
+## goes over.
+func _stash_check() -> void:
+	if stash.size() > Balance.STASH_WARN:
+		if not _stash_warned:
+			_stash_warned = true
+			notify.emit("Your stash holds %d parts. Past %d the Smokehouse gets slower: scrap or sell what you don't need (AUTOMATION > Workshop can scrap what no order wants)." % [stash.size(), Balance.STASH_WARN], UITheme.BAD)
+			_note("STASH", "over %d parts (%d)" % [Balance.STASH_WARN, stash.size()])
+	else:
+		_stash_warned = false
+
+
+## The hands' recent doings, newest last: [{t, who, text}].
+func _auto_log(who: String, text: String) -> void:
+	auto_log.append({"t": now(), "who": who, "text": text})
+	while auto_log.size() > AUTO_LOG_MAX:
+		auto_log.pop_front()

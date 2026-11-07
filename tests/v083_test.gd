@@ -56,12 +56,12 @@ func _frames(n := 2) -> void:
 
 func _identity() -> void:
 	var dir := String(ProjectSettings.get_setting("application/config/custom_user_dir_name"))
-	check(dir == "MalevolentMeatMaster_v083" and GameState.SAVE_PATH == "user://meatmaster_v083_save.json", "v0.8.3 keeps its own save folder and file")
-	var e: Array = GameState.OLD_SAVES[0]
-	check(str(e[0]) == "v0.8.2" and str(e[2]) == "meatmaster_v082_save.json" and e.size() == 5 and int(e[4]) == 3, "a v0.8.2 save is offered first, slot by slot")
-	check(Wiki._version() == "v0.8.3", "the guide is for v0.8.3")
+	check(dir in ["MalevolentMeatMaster_v083", "MalevolentMeatMaster_v084"] and GameState.SAVE_PATH == "user://meatmaster_%s_save.json" % dir.trim_prefix("MalevolentMeatMaster_"), "this build keeps its own save folder and file")
+	var e: Array = GameState.OLD_SAVES[GameState.OLD_SAVES.find_custom(func(x): return str(x[0]) == "v0.8.2")]
+	check(str(GameState.OLD_SAVES[0][0]) in ["v0.8.2", "v0.8.3"] and str(e[2]) == "meatmaster_v082_save.json" and e.size() == 5 and int(e[4]) == 3, "a v0.8.2 save is offered, slot by slot")
+	check(Wiki._version() in ["v0.8.3", "v0.8.4"], "the guide is for this build")
 	var mm := (load("res://scenes/main_menu.tscn") as PackedScene).instantiate()
-	check((mm.get_node("Footer") as Label).text.begins_with("v0.8.3"), "the main menu says v0.8.3")
+	check((mm.get_node("Footer") as Label).text.begins_with(Wiki._version()), "the main menu says this build")
 	mm.free()
 
 
@@ -295,11 +295,11 @@ func _hub() -> void:
 	G.changed.emit()
 	await _frames(2)
 	print("  a full change on the Loadout tab took %.1f ms" % ((Time.get_ticks_usec() - t) / 1000.0))
-	hub.show_tab(hub.TAB_MAP)
-	hub.map_tab._select(G.eightball_dest())
+	hub.show_tab(hub.TAB_AUTOMATION)              # v0.8.4: the AUTOMATION tab's WORKSHOP
+	hub.auto_tab.show_section("workshop")
 	await _frames(3)
-	var ub := hub.map_tab.find_child("UnlockOldLocks", true, false) as Button
-	check(ub != null and ub.text.begins_with("UNLOCK 1"), "the Map tab offers UNLOCK for old locks")
+	var ub := hub.auto_tab.find_child("UnlockOldLocks", true, false) as Button
+	check(ub != null and ub.text.begins_with("UNLOCK 1"), "the AUTOMATION tab offers UNLOCK for old locks")
 	if ub:
 		ub.pressed.emit()
 		check(G.is_locked(old) and ub.text.begins_with("CONFIRM"), "the first press asks")

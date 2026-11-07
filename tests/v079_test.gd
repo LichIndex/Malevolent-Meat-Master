@@ -59,9 +59,9 @@ func _hub() -> Node:
 func _identity() -> void:
 	var dir := String(ProjectSettings.get_setting("application/config/custom_user_dir_name"))
 	# (v0.7.10 runs these checks too)
-	check(dir in ["MalevolentMeatMaster_v079", "MalevolentMeatMaster_v0710", "MalevolentMeatMaster_v0711", "MalevolentMeatMaster_v0712", "MalevolentMeatMaster_v080", "MalevolentMeatMaster_v081", "MalevolentMeatMaster_v082", "MalevolentMeatMaster_v083"] and GameState.SAVE_PATH == "user://meatmaster_%s_save.json" % dir.trim_prefix("MalevolentMeatMaster_"), "this build keeps its own save folder and file")
-	check(str(GameState.OLD_SAVES[0][0]) in ["v0.7.8", "v0.7.9", "v0.7.10", "v0.7.11", "v0.7.12", "v0.8.0", "v0.8.1", "v0.8.2"] and GameState.OLD_SAVES.any(func(e): return str(e[2]) == "meatmaster_v078_save.json"), "the newest older build's save is offered first, and v0.7.8 is on the list")
-	check(Wiki._version() in ["v0.7.9", "v0.7.10", "v0.7.11", "v0.7.12", "v0.8.0", "v0.8.1", "v0.8.2", "v0.8.3"], "the guide is for this build")
+	check(dir in ["MalevolentMeatMaster_v079", "MalevolentMeatMaster_v0710", "MalevolentMeatMaster_v0711", "MalevolentMeatMaster_v0712", "MalevolentMeatMaster_v080", "MalevolentMeatMaster_v081", "MalevolentMeatMaster_v082", "MalevolentMeatMaster_v083", "MalevolentMeatMaster_v084"] and GameState.SAVE_PATH == "user://meatmaster_%s_save.json" % dir.trim_prefix("MalevolentMeatMaster_"), "this build keeps its own save folder and file")
+	check(str(GameState.OLD_SAVES[0][0]) in ["v0.7.8", "v0.7.9", "v0.7.10", "v0.7.11", "v0.7.12", "v0.8.0", "v0.8.1", "v0.8.2", "v0.8.3"] and GameState.OLD_SAVES.any(func(e): return str(e[2]) == "meatmaster_v078_save.json"), "the newest older build's save is offered first, and v0.7.8 is on the list")
+	check(Wiki._version() in ["v0.7.9", "v0.7.10", "v0.7.11", "v0.7.12", "v0.8.0", "v0.8.1", "v0.8.2", "v0.8.3", "v0.8.4"], "the guide is for this build")
 	var mm := (load("res://scenes/main_menu.tscn") as PackedScene).instantiate()
 	var foot := ""
 	for l in mm.find_children("*", "Label", true, false):
@@ -216,7 +216,7 @@ func _tab() -> void:
 	var titles := []
 	for i in hub._tabs.get_tab_count():
 		titles.append(hub._tabs.get_tab_title(i))
-	check(titles == ["LOADOUT", "CRAFT", "REFINE", "PRODUCTION", "MAP", "CREW", "SHOWROOM"], "seven tabs, SHOWROOM last: %s" % ", ".join(PackedStringArray(titles)))
+	check(titles.slice(0, 7) == ["LOADOUT", "CRAFT", "REFINE", "PRODUCTION", "MAP", "CREW", "SHOWROOM"], "seven tabs, SHOWROOM seventh (v0.8.4 adds AUTOMATION after it): %s" % ", ".join(PackedStringArray(titles)))
 	check(hub._tabs.get_tab_control(hub.TAB_SHOWROOM) == hub.showroom_tab and hub.showroom_tab.hub == hub, "TAB_SHOWROOM is the Showroom")
 	hub._tabs.set_tab_title(hub.TAB_CREW, "CREW (3)")
 	await _frames(2)

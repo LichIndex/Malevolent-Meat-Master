@@ -196,10 +196,22 @@ static var CHEF_CUT := 0.06
 ## v0.7.7: the Magic 8-Ball's countdown in the Smokehouse before it starts a run, and how long it
 ## leaves the result screen up.
 static var EIGHTBALL_DELAY := 8.0
+## v0.8.4: the automation goals. GOAL_FAILS runs in a row that didn't move a goal pause it for
+## GOAL_PAUSE seconds, or until the kit's power is up GOAL_RESUME_POWER; GOAL_DEATHS deaths in a row
+## lower its threat by 1 (start and truck) until the kit's power is up the same way. With START
+## THREAT on COMFORTABLE, runs start GOAL_START_UNDER levels under where the Shoggoth calls the truck.
+static var GOAL_FAILS := 2
+static var GOAL_DEATHS := 2
+static var GOAL_PAUSE := 1200.0
+static var GOAL_RESUME_POWER := 1.10
+static var GOAL_START_UNDER := 5
+## v0.8.4: the stash has no cap, but past this many parts the hub's lists slow down: a warning.
+static var STASH_WARN := 500
 ## v0.7.12: the Overseer buys one Production upgrade every OVERSEER_EVERY seconds at most, the
 ## cheapest first, keeping its reserve (a share of your Energy Sprinkles) untouched.
 static var OVERSEER_EVERY := 4.0
 const OVERSEER_RESERVES := [0.0, 0.25, 0.5, 0.75]
+const AUTO_RESERVES := [0.0, 0.1, 0.25, 0.5, 0.75]      # v0.8.4: the hands' shared reserve
 static var EIGHTBALL_RESULT_WAIT := 6.0
 
 # ======================================================================= v0.7.0: the cat crew

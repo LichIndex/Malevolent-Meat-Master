@@ -95,8 +95,8 @@ func _hub() -> Node:
 func _identity() -> void:
 	var dir := String(ProjectSettings.get_setting("application/config/custom_user_dir_name"))
 	# (v0.7.8 runs these checks too)
-	check(dir in ["MalevolentMeatMaster_v077", "MalevolentMeatMaster_v078", "MalevolentMeatMaster_v079", "MalevolentMeatMaster_v0710", "MalevolentMeatMaster_v0711", "MalevolentMeatMaster_v0712", "MalevolentMeatMaster_v080", "MalevolentMeatMaster_v081", "MalevolentMeatMaster_v082", "MalevolentMeatMaster_v083"] and GameState.SAVE_PATH == "user://meatmaster_%s_save.json" % dir.trim_prefix("MalevolentMeatMaster_"), "this build keeps its own save folder and file")
-	check(str(GameState.OLD_SAVES[0][0]) in ["v0.7.6", "v0.7.7", "v0.7.8", "v0.7.9", "v0.7.10", "v0.7.11", "v0.7.12", "v0.8.0", "v0.8.1", "v0.8.2"] and str(GameState.OLD_SAVES[0][1]) != dir, "the newest older build's save is the first one offered for import")
+	check(dir in ["MalevolentMeatMaster_v077", "MalevolentMeatMaster_v078", "MalevolentMeatMaster_v079", "MalevolentMeatMaster_v0710", "MalevolentMeatMaster_v0711", "MalevolentMeatMaster_v0712", "MalevolentMeatMaster_v080", "MalevolentMeatMaster_v081", "MalevolentMeatMaster_v082", "MalevolentMeatMaster_v083", "MalevolentMeatMaster_v084"] and GameState.SAVE_PATH == "user://meatmaster_%s_save.json" % dir.trim_prefix("MalevolentMeatMaster_"), "this build keeps its own save folder and file")
+	check(str(GameState.OLD_SAVES[0][0]) in ["v0.7.6", "v0.7.7", "v0.7.8", "v0.7.9", "v0.7.10", "v0.7.11", "v0.7.12", "v0.8.0", "v0.8.1", "v0.8.2", "v0.8.3"] and str(GameState.OLD_SAVES[0][1]) != dir, "the newest older build's save is the first one offered for import")
 	check(Wiki._version() == "v" + dir.trim_prefix("MalevolentMeatMaster_v").insert(1, ".").insert(3, "."), "the guide is for this build")
 
 
@@ -566,21 +566,24 @@ func _eightball() -> void:
 	RunController.leave_hook = Callable()
 	run.queue_free()
 	await _frames(2)
-	G.bank_run({"extracted": false, "threat": 9, "time": 200.0, "kills": 100, "dest": "rust_flats", "raw": {}, "mats": {}, "ingredients": {}, "salvage": []})
-	check(not G.eightball_on() and bool(G.last_run.get("eightball_stopped", false)), "a death switches it off")
-	# the map panel
+	G.remote_truck = 3.0          # v0.8.4: deaths in a row lower its threat; at the lowest they switch it off
+	for i in 2 * Balance.GOAL_DEATHS:
+		G.eightball_start()
+		G.bank_run({"extracted": false, "threat": 9, "time": 200.0, "kills": 100, "dest": "rust_flats", "raw": {}, "mats": {}, "ingredients": {}, "salvage": []})
+	G.remote_truck = -1.0
+	check(not G.eightball_on() and bool(G.last_run.get("eightball_stopped", false)), "deaths in a row switch it off")
+	# its panel (v0.8.4: the AUTOMATION tab)
 	hub = await _hub()
-	hub.show_tab(hub.TAB_MAP)
-	hub.map_tab._select("rust_flats")
+	hub.show_tab(hub.TAB_AUTOMATION)
 	await _frames(2)
-	var tg := hub.map_tab.find_child("EightBallToggle", true, false) as Button
-	check(tg != null and not tg.button_pressed, "the Map has its ON/OFF")
+	var tg := hub.auto_tab.find_child("EightBallToggle", true, false) as Button
+	check(tg != null and not tg.button_pressed, "the AUTOMATION tab has its ON/OFF")
 	tg.pressed.emit()
 	await _frames(2)
 	check(G.eightball_on(), "which switches it")
-	(hub.map_tab.find_child("PutEightBallAway", true, false) as Button).pressed.emit()
+	(hub.auto_tab.find_child("PutEightBallAway", true, false) as Button).pressed.emit()
 	await _frames(2)
-	check(G.eightball.is_empty() and hub.map_tab.find_child("HireEightBall", true, false) != null, "PUT THE 8-BALL AWAY, and it can be hired again")
+	check(G.eightball.is_empty() and hub.auto_tab.find_child("HireEightBall", true, false) != null, "PUT THE 8-BALL AWAY, and it can be hired again")
 	hub.queue_free()
 	await _frames(2)
 

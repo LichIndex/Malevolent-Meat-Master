@@ -72,11 +72,20 @@ func _run() -> void:
 	print("one rebuild of each part of the hub:")
 	var tabs := {"map (8-Ball, orders, crew)": hub.map_tab, "production (kitchen, buildings)": hub.production_tab,
 		"loadout": hub.loadout_tab, "craft": hub.craft_tab, "refine": hub.refine_tab, "showroom": hub.showroom_tab,
-		"cat panel": hub.cat_panel}
+		"cat panel": hub.cat_panel, "automation (goal lists, hands)": hub.auto_tab}
 	for k in tabs:
 		var t: Object = tabs[k]
 		_time(k, Callable(t, "_rebuild"))
 	_time("crew tab", Callable(hub.crew_tab, "_on_changed"))
+	# v0.8.4: what the hub asks of the 8-Ball every second, and its goal tick
+	GameState.add_goal({"kind": "rep", "fac": "", "level": 3})
+	GameState.add_goal({"kind": "contract", "fac": "", "count": 0})
+	GameState.add_goal({"kind": "exo", "exo": "exo_lard_nozzle_2", "count": 1})
+	_time("8-Ball dest + reason (the FIGHT button, each second when on)", func():
+		GameState.eightball_dest()
+		GameState.eightball_reason())
+	_time("goals tick (every 5 s while it works)", GameState.goals_tick)
+	_time("automation tab with 3 more goals", Callable(hub.auto_tab, "_rebuild"))
 	print("inside the loadout and refine rebuilds:")
 	for f in ["_build_rig", "_refresh_slots", "_refresh_stash", "_refresh_details", "_refresh_stats"]:
 		if hub.loadout_tab.has_method(f):

@@ -60,10 +60,10 @@ func _frames(n := 2) -> void:
 
 func _identity() -> void:
 	var dir := String(ProjectSettings.get_setting("application/config/custom_user_dir_name"))
-	check(dir in ["MalevolentMeatMaster_v082", "MalevolentMeatMaster_v083"] and GameState.SAVE_PATH == "user://meatmaster_%s_save.json" % dir.trim_prefix("MalevolentMeatMaster_"), "this build keeps its own save folder and file")
+	check(dir in ["MalevolentMeatMaster_v082", "MalevolentMeatMaster_v083", "MalevolentMeatMaster_v084"] and GameState.SAVE_PATH == "user://meatmaster_%s_save.json" % dir.trim_prefix("MalevolentMeatMaster_"), "this build keeps its own save folder and file")
 	var e: Array = GameState.OLD_SAVES.filter(func(x): return str(x[0]) == "v0.8.1")[0]
-	check(str(GameState.OLD_SAVES[0][0]) in ["v0.8.1", "v0.8.2"] and str(e[2]) == "meatmaster_v081_save.json" and e.size() == 5 and int(e[4]) == 3, "a v0.8.1 save is offered, slot by slot")
-	check(Wiki._version() in ["v0.8.2", "v0.8.3"], "the guide is for this build")
+	check(str(GameState.OLD_SAVES[0][0]) in ["v0.8.1", "v0.8.2", "v0.8.3"] and str(e[2]) == "meatmaster_v081_save.json" and e.size() == 5 and int(e[4]) == 3, "a v0.8.1 save is offered, slot by slot")
+	check(Wiki._version() in ["v0.8.2", "v0.8.3", "v0.8.4"], "the guide is for this build")
 	var mm := (load("res://scenes/main_menu.tscn") as PackedScene).instantiate()
 	check((mm.get_node("Footer") as Label).text.begins_with("v0.8."), "the main menu says the version")
 	mm.free()
@@ -373,6 +373,7 @@ func _orders() -> void:
 	G.hire_cat()
 	var cat := int(G.crew[0]["id"])
 	G.order_ad("thrift_miser", cat)
+	G.swap_goal_list(0, "crew")                  # v0.8.4: a cat's build goes on the crew's list; hand it to the 8-Ball's
 	var out := G._order_after_run([])
 	check(String(out.get("for", "")) == String(G.crew[0]["name"]).to_upper(), "the 8-Ball's run works the first order for whoever it's for")
 	check(G.eightball_dest() == String(G.order_next_step(G.eightball_order())["dest"]), "and goes where that recipient's plan says")
@@ -443,23 +444,25 @@ func _ui() -> void:
 	pt.kitchen.sub = "FEASTS"
 	pt.select({"kind": "kitchen"})
 	await _frames(3)
-	var ab := pt.find_child("Auto_hulk_roast", true, false) as Button
-	check(pt.find_child("Cook_firebelly_chili", true, false) != null and ab != null, "and the feasts with COOK IT and EVERY RUN")
+	check(pt.find_child("Cook_firebelly_chili", true, false) != null, "and the feasts with COOK IT")
+	# v0.8.4: EVERY RUN, SCRAP WHAT NO ORDER WANTS and the order list are on the AUTOMATION tab
+	hub.show_tab(hub.TAB_AUTOMATION)
+	var mt: AutomationTab = hub.auto_tab
+	mt.show_section("kitchen")
+	await _frames(3)
+	var ab := mt.find_child("Auto_hulk_roast", true, false) as Button
+	check(ab != null, "EVERY RUN: a feast")
 	ab.pressed.emit()
 	await _frames(2)
 	check(G.feast_auto == "hulk_roast", "EVERY RUN picks it")
-	# Map: SCRAP WHAT NO ORDER WANTS, FOR: on the list
-	hub.show_tab(hub.TAB_MAP)
-	await _frames(2)
-	hub.map_tab._select(G.destination)
+	mt.show_section("workshop")
 	await _frames(3)
-	var mt: Node = hub.map_tab
 	var st := mt.find_child("ScrapUnwantedToggle", true, false) as Button
-	check(st != null and mt.find_child("ScrapUnwantedNow", true, false) != null, "the Map tab has SCRAP WHAT NO ORDER WANTS and SCRAP n NOW")
+	check(st != null and mt.find_child("ScrapUnwantedNow", true, false) != null, "SCRAP WHAT NO ORDER WANTS and SCRAP n NOW")
 	st.pressed.emit()
 	await _frames(2)
 	check(bool(G.eightball["scrap_unwanted"]), "switching it on")
-	var row := mt.find_child("order_0", true, false)
+	var row := mt.find_child("goal_0", true, false)
 	var fbt := row.find_child("OrderFor", true, false) as Button if row != null else null
 	check(fbt != null and fbt.text == "FOR: YOU", "each order on the list says FOR: who")
 	fbt.pressed.emit()

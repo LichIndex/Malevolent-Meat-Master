@@ -31,9 +31,7 @@ func setup(r: RunController, start_on: bool) -> void:
 	name = "ShoggothRemote"
 	process_priority = -10           # before the pig and the gun, so they act on its choices this frame
 	bot = LabBot.new(run)
-	truck_at = GameState.remote_truck
-	if truck_at < 0.0:
-		truck_at = GameState.remote_auto_threat(run.dest_id)
+	truck_at = GameState.run_truck_at(run.dest_id)       # v0.8.4: AUTO, less an 8-Ball goal's threat cut
 	if truck_at > 0.0 and run.start_threat > 0:
 		truck_at = maxf(truck_at, float(run.start_threat) + 2.0)      # v0.7.7: never the moment a START THREAT run begins
 	if start_on:

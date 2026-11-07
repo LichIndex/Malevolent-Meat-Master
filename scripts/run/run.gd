@@ -154,10 +154,10 @@ func _ready() -> void:
 		threat_level = int(threat)
 		for lvl in range(EndgameDB.INFESTED_FROM + 1, threat_level + 1):
 			_add_mutator(_pick_mutator())
-	elif not sim and GameState.start_threat(dest_id) > 0:
+	elif not sim and GameState.run_start_threat(dest_id) > 0:
 		# v0.7.7: the map's START THREAT dial skips the opening waves (the smoker still needs
-		# COOK_TIME of survival: it counts from here)
-		start_threat = GameState.start_threat(dest_id)
+		# COOK_TIME of survival: it counts from here). v0.8.4: an 8-Ball run may pick it itself.
+		start_threat = GameState.run_start_threat(dest_id)
 		elapsed = float(start_threat) * Balance.THREAT_INTERVAL
 		start_elapsed = elapsed
 		threat = float(start_threat)

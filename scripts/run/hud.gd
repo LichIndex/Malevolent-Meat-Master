@@ -633,8 +633,21 @@ func show_result(r: Dictionary) -> void:
 		lines.append(dim % "8-BALL ORDER" + "[color=%s]%s[/color]" % [good, "; ".join(PackedStringArray(bits))])
 	if int(r.get("start_threat", 0)) > 0:
 		lines.append(dim % "STARTED AT" + "threat %d" % int(r["start_threat"]))
+	if String(r.get("goal", "")) != "":                  # v0.8.4: the goal this run worked
+		var gtxt := String(r["goal"])
+		if bool(r.get("goal_paused", false)):
+			gtxt += "  [color=%s](paused for %d minutes: on to the next goal)[/color]" % [bad, int(Balance.GOAL_PAUSE / 60.0)]
+		elif int(r.get("goal_lowered", 0)) > 0:
+			gtxt += "  [color=%s](%d deaths in a row: now %d threat lower)[/color]" % [bad, Balance.GOAL_DEATHS, int(r["goal_lowered"])]
+		elif int(r.get("goal_death", 0)) > 0:
+			gtxt += "  [color=%s](died: %d of %d before it lowers the threat)[/color]" % [bad, int(r["goal_death"]), Balance.GOAL_DEATHS]
+		elif int(r.get("goal_fail", 0)) > 0:
+			gtxt += "  [color=%s](didn't move: %d of %d)[/color]" % [bad, int(r["goal_fail"]), Balance.GOAL_FAILS]
+		lines.append(dim % "8-BALL GOAL" + gtxt)
+	elif int(r.get("goal_lowered", 0)) > 0:
+		lines.append(dim % "8-BALL" + "[color=%s]%d deaths in a row: its runs now go %d threat lower[/color]" % [bad, Balance.GOAL_DEATHS, int(r["goal_lowered"])])
 	if bool(r.get("eightball_stopped", false)):
-		lines.append(dim % "8-BALL" + "[color=%s]stopped: the pig died[/color]" % bad)
+		lines.append(dim % "8-BALL" + "[color=%s]stopped: the pig kept dying at the lowest threat[/color]" % bad)
 	var rshare := float(r.get("remote_share", 0.0))
 	if rshare > 0.0:
 		# v0.7.3: what the Shoggoth drove and its fee
