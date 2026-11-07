@@ -351,7 +351,10 @@ func reaction_fx(e: Enemy, id: String, key: int) -> void:
 	if sim:
 		return
 	var col: Color = lo["tanks"][key]["color"] if key >= 0 and key < lo["tanks"].size() else Color.WHITE
-	_num(e.position + e.hit_offset + Vector2(0, -e.height * 0.35), String(RunReactions.NAMES.get(id, id.to_upper())), col.lightened(0.25), 22, 0.9, 30.0)
+	var n := e.word_n if clock - e.word_t < 0.4 else 0
+	e.word_t = clock
+	e.word_n = n + 1
+	_num(e.position + e.hit_offset + Vector2(0, -e.height * 0.35 - 24.0 * n), String(RunReactions.NAMES.get(id, id.to_upper())), col.lightened(0.25), 22, 0.9, 30.0)
 	if fire_sim:
 		fire_sim.reaction(e.position + e.hit_offset, id, key, e.height)
 
@@ -500,7 +503,7 @@ func _dot_tick(t: float) -> void:
 				if e.breach_until > t and String(prof.get("fuel", "")) != "fuel_thermite":      # v0.9.4: Breach
 					mults["armor"] = maxf(float(mults["armor"]), 1.0)
 				if e.hot_oil_until > t and String(prof.get("fuel", "")) != "fuel_fryer":         # v0.9.4: Hot oil
-					mults["health"] = float(mults["health"]) * (1.0 + Balance.HOT_OIL_BONUS * Balance.TUNE_REACTIONS)
+					mults["health"] = float(mults["health"]) * (1.0 + Balance.HOT_OIL_BONUS * e.hot_oil_pow)
 				if e.apply_burn(raw_dmg, mults) and beh.has("stun_on_shield_break"):
 					e.stun = float(beh["stun_on_shield_break"])
 			if beh.has("chill"):
@@ -508,7 +511,7 @@ func _dot_tick(t: float) -> void:
 			if beh.has("shatter"):
 				shatter = maxf(shatter, float(beh["shatter"]))
 		if e.tar_until > t:                                     # v0.9.4: Tar
-			slow = maxf(slow, Balance.TAR_SLOW * minf(1.0, Balance.TUNE_REACTIONS))
+			slow = maxf(slow, Balance.TAR_SLOW * minf(1.0, e.tar_pow))
 		e.slow = slow
 		if _shield_regen > 0.0 and e.max_pools["shield"] > 0.0 and e.pools["shield"] < e.max_pools["shield"] and t - e.last_damage >= _shield_regen:
 			e.pools["shield"] = e.max_pools["shield"]        # Static Front

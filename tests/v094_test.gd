@@ -24,12 +24,14 @@ func check(cond: bool, what: String) -> void:
 func _ready() -> void:
 	GameState.save_path = TEST_SAVE
 	GameState.slot_base = TEST_SAVE
+	await _styles()
 	await _with_fuels(["fuel_lard", "fuel_thermite", "fuel_ion", "fuel_napalm"])
 	_basics()
 	_lard_napalm()
 	_thermite_ion()
 	_jolt()
 	_knob()
+	_power()
 	await _end_run()
 	await _with_fuels(["fuel_hooch", "fuel_rad", "fuel_fryer", "fuel_napalm"])
 	_flashover()
@@ -48,6 +50,44 @@ func _ready() -> void:
 			DirAccess.remove_absolute(real.get_base_dir().path_join(f))
 	print("v0.9.4 checks: %d passed, %d failed" % [passed, failed])
 	get_tree().quit(1 if failed > 0 else 0)
+
+
+## v0.9.4: the rig's fuel styles: each tank its own fuel's, the gun, hose and rack the loaded tank's.
+func _styles() -> void:
+	var parts := {"nozzle": {"base": "nozzle_bell"}, "pump": {"base": "pump_hand"}, "igniter": {"base": "igniter_flare"},
+		"filter": {"base": "filter_sock"}, "shroud": {"base": "shroud_tape"}, "chassis": {"base": "chassis_strap"}, "line": {"base": "line_hose"}}
+	var rig := GunRig.new()
+	add_child(rig)
+	rig.build(parts, ["fuel_rad", "fuel_ion", "fuel_hooch"], [])
+	await _frames(1)
+	var all_have := true
+	for f in FuelDB.ORDER:
+		for part in ["tank", "shroud", "body", "pilot"]:
+			all_have = all_have and GunRig.style_id(part, f) != ""
+		for n in [1, 2, 3, 4]:
+			all_have = all_have and Art.RigStyleArt.SPRITES.has("rig_style_rack_%s_%d" % [String(f).trim_prefix("fuel_"), n])
+	check(all_have, "every fuel has a style for its tanks, the rack (1-4 tanks), the shroud, the receiver and the pilot")
+	var tex_ok := true
+	for id in Art.RigStyleArt.SPRITES:
+		tex_ok = tex_ok and ResourceLoader.exists(String(Art.RigStyleArt.SPRITES[id]["path"]))
+	check(tex_ok, "and every style sprite is there")
+	var kids := 0
+	for t in rig.tank_nodes:
+		kids += (t as Node).get_child_count()
+	check(kids == 3, "each tank wears its own fuel's style")
+	check(rig.style_fuel == "fuel_rad" and (rig._style_nodes["shroud"] as Sprite2D).visible and (rig._style_nodes["rack"] as Sprite2D).texture == Art.texture("rig_style_rack_rad_3"),
+		"the gun and the rack wear the loaded tank's (Rad Syrup)")
+	rig.set_active_tank(1)
+	check(rig.style_fuel == "fuel_ion" and (rig._style_nodes["body"] as Sprite2D).texture == Art.texture("rig_style_body_ion") and rig.hose.texture.get_width() == 48,
+		"swap to the Ion Gel tank: the gun takes its style, and the hose its taped look")
+	Settings.rig_styles = false
+	rig.build(parts, ["fuel_rad", "fuel_ion"], [])
+	await _frames(1)
+	var none := rig.style_fuel == "" and (rig.tank_nodes[0] as Node).get_child_count() == 0 and not (rig._style_nodes["shroud"] as Sprite2D).visible
+	check(none, "FUEL STYLES off: the plain look")
+	Settings.rig_styles = true
+	rig.queue_free()
+	await _frames(1)
 
 
 func _frames(n := 2) -> void:
@@ -236,6 +276,26 @@ func _knob() -> void:
 	_land(e, "fuel_lard")
 	check(run.reactions.counts.is_empty(), "the BALANCE menu's Fuel reactions at 0 turns them off")
 	Tuning.reset("reactions")
+	_clear()
+
+
+## The Catalytic affix raises reaction power, and a reaction's strength follows the burning fuel's.
+func _power() -> void:
+	var ad: Dictionary = ItemDB.AFFIXES.get("catalytic", {})
+	check(not ad.is_empty() and String(ad["stat"]) == "react_pct", "the Catalytic affix rolls reaction power")
+	var G := GameState
+	var it := G.find_item(int(G.equipped["filter"]))
+	it["affixes"] = it.get("affixes", []) + [{"id": "catalytic", "value": 0.3}]
+	var lo := G.compute_loadout()
+	check(float(lo["tanks"][0]["react"]) >= 1.29, "a Catalytic part raises every tank's reaction power (x%.2f)" % float(lo["tanks"][0]["react"]))
+	(it["affixes"] as Array).pop_back()
+	var kt := _key("fuel_thermite")
+	run.lo["tanks"][kt]["react"] = 2.0
+	var e := _mutant()
+	_land(e, "fuel_thermite")
+	_land(e, "fuel_ion")
+	check(absf(e.breach_until - run.clock - Balance.BREACH_SECONDS * 2.0) < 0.01, "twice the reaction power, twice the Breach (%.1f s)" % (e.breach_until - run.clock))
+	run.lo["tanks"][kt]["react"] = 1.0
 	_clear()
 
 

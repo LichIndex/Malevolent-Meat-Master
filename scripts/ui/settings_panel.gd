@@ -18,6 +18,7 @@ var fire_option: OptionButton
 var fps_check: CheckButton
 var size_option: OptionButton        # v0.6.3
 var log_check: CheckButton           # v0.7.1
+var style_check: CheckButton         # v0.9.4: the rig's fuel styles
 var log_path: Label
 var log_copy: Button
 var log_career: Button               # v0.7.2: DUMP CAREER LOG
@@ -53,6 +54,7 @@ func _ready() -> void:
 	_add_fps_row()
 	_add_pacing_rows()
 	_add_log_rows()
+	_add_style_row()
 	_arrange()
 	Settings.changed.connect(func():       # F11 / Alt+Enter while the panel is open
 		if is_visible_in_tree():
@@ -244,10 +246,23 @@ func _arrange() -> void:
 	box.add_theme_constant_override("separation", 9)
 	var a := _pair("ShakeNumbersRow", shake_check, numbers_check)
 	var b := _pair("FpsVsyncRow", fps_check, vsync_check)
+	var c := _pair("LogStylesRow", log_check, style_check)
 	var order: Array = [$Box/Title, $Box/VolumeRow, fullscreen_check, _size_row, a, _fire_row, b, _limit_row,
-		log_check, _log_row, log_warn, log_path, $Box/Hint, back_button]
+		c, _log_row, log_warn, log_path, $Box/Hint, back_button]
 	for i in order.size():
 		box.move_child(order[i], i)
+
+
+## v0.9.4: the rig's fuel styles on/off.
+func _add_style_row() -> void:
+	style_check = CheckButton.new()
+	style_check.name = "RigStyles"
+	style_check.custom_minimum_size = Vector2(0, 44)
+	style_check.text = "FUEL STYLES"
+	style_check.tooltip_text = "The flamethrower wears its fuels' looks: each tank its own fuel's, the gun, hose and rack the loaded tank's (they change when you swap). Off: the plain look."
+	style_check.button_pressed = Settings.rig_styles
+	style_check.toggled.connect(func(on: bool): Settings.set_value("rig_styles", on))
+	numbers_check.get_parent().add_child(style_check)
 
 
 func _pair(row_name: String, left: Control, right: Control) -> HBoxContainer:
@@ -289,6 +304,8 @@ func _sync() -> void:
 	if vsync_check:
 		vsync_check.set_pressed_no_signal(Settings.vsync)
 		limit_option.select(maxi(0, Settings.FPS_LIMITS.find(Settings.max_fps)))
+	if style_check:
+		style_check.set_pressed_no_signal(Settings.rig_styles)
 	if log_check:
 		log_check.set_pressed_no_signal(Settings.debug_log)
 		log_path.text = ("LOG: " + DebugLog.path) if DebugLog.enabled else "THE DEBUG LOG IS OFF"

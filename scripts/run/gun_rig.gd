@@ -19,6 +19,10 @@ extends Node2D
 ##   * Parts are drawn in greys; a shader recolours each from its tier (a set piece from its set,
 ##     an exotic pink), and each tank from its fuel.
 ##
+##   * v0.9.4: FUEL STYLES (tools/art_v4/fuel_styles.py, from the user's style guides). Each tank wears
+##     its own fuel's details; the rack, the shroud, the receiver, the pilot and the hose wear the
+##     LOADED tank's, and change on a swap. Settings.rig_styles off: the neutral look.
+##
 ## Layers back to front: tanks, bands, the rack, the filter, body, hose, arm, then the gun (igniter,
 ## nozzle, grip, shroud, pump), the reaching arm and the fist at his chest. The gun moves with the
 ## arm's recoil frames; the muzzle (and the flame) and his fists do not.
@@ -30,6 +34,11 @@ const BODY_STEEL := Color("5a5662")
 const TANK_BASE := Color("8a8470")         # the tanks' khaki, under their fuel's colour
 ## v0.8.7: tank 1's bottom centre beside the pig's feet (the rack's origin); the others go left.
 const RACK_AT := Vector2(-62, 0)
+## v0.9.4: each fuel style's hose: [colour, pattern] ("" ribbed, "smooth", "tape" bands, "drip").
+const STYLE_HOSE := {
+	"fuel_rad": ["3a4038", ""], "fuel_fryer": ["5a3a44", ""], "fuel_hooch": ["8a4a2a", ""], "fuel_ion": ["2e2c30", "tape"],
+	"fuel_thermite": ["26222a", "drip"], "fuel_napalm": ["9a7a50", "smooth"], "fuel_lard": ["6a4630", ""],
+}
 ## The old part art names the kind of part (bell, hand, tape...); the rig draws that kind.
 const KINDS := {
 	"nozzle": ["bell", "fan", "blower", "pinhole", "shower"],
@@ -62,6 +71,10 @@ var _arm_shoulder := Vector2.ZERO         # the reaching arm's shoulder, from th
 var _arm_len := 0.0                       # its shoulder to its fist
 var _arm_rest := 0.0                      # the angle of that in its sprite
 var _fist_y := 0.0                        # where the fist holds the barrel, below the pivot line
+var style_fuel := ""                      # v0.9.4: the fuel whose style the gun, hose and rack wear
+var _style_nodes := {}                    # "rack", "shroud", "body", "pilot" -> its style sprite
+var _hose_plain: Color                    # the fuel line's own colour (the neutral look)
+var _tank_count := 1
 
 static var _arm_frames_cache: SpriteFrames = null
 
@@ -84,6 +97,14 @@ static func kit_mods() -> Array:
 	return out
 
 
+## v0.9.4: the style sprite id for a part and a fuel, or "" when there's none (or styles are off).
+static func style_id(part: String, fuel: String) -> String:
+	if not Settings.rig_styles or fuel == "":
+		return ""
+	var id := "rig_style_%s_%s" % [part, fuel.trim_prefix("fuel_")]
+	return id if Art.RigStyleArt.SPRITES.has(id) else ""
+
+
 ## The rack for a tank count (1-4).
 static func chassis_id(n: int) -> String:
 	return "rig_chassis_%d" % clampi(n, 1, 4)
@@ -97,6 +118,8 @@ func build(parts: Dictionary, tank_fuels: Array, tank_mods: Array = []) -> void:
 	tank_nodes.clear()
 	mod_nodes.clear()
 	part_nodes.clear()
+	_style_nodes.clear()
+	style_fuel = ""
 	shoulder = Art.point("player_body", "shoulder")
 	var n := clampi(tank_fuels.size(), 1, 4)
 
@@ -114,6 +137,9 @@ func build(parts: Dictionary, tank_fuels: Array, tank_mods: Array = []) -> void:
 		t.set_meta("index", i)
 		t.set_meta("fuel", fid)
 		_paint(t, FuelDB.color_of(fid).lerp(TANK_BASE, 0.3))
+		var sid := style_id("tank", fid)
+		if sid != "":                     # v0.9.4: the fuel's own details, over the tank (and dimmed with it)
+			t.add_child(Art.make_static(sid))
 		add_child(t)
 		tank_nodes.append(t)
 		var mb := String(tank_mods[i]) if i < tank_mods.size() and tank_mods[i] != null else ""
@@ -124,6 +150,8 @@ func build(parts: Dictionary, tank_fuels: Array, tank_mods: Array = []) -> void:
 			add_child(m)
 			mod_nodes.append(m)
 	add_child(chassis)
+	_tank_count = n
+	_style_nodes["rack"] = _style_slot(chassis, Vector2.ZERO)
 	var fpt := chassis.position + Art.point(cid, "filter")
 	_hose_out = fpt
 	if _has(parts, "filter"):
@@ -142,7 +170,8 @@ func build(parts: Dictionary, tank_fuels: Array, tank_mods: Array = []) -> void:
 	hose = Line2D.new()
 	var line_def := ItemDB.part_def(parts.get("line", {}).get("base", "line_hose"))
 	hose.width = maxf(4.0, float(line_def.get("hose_w", 3.0)) * 1.6)
-	hose.texture = hose_texture(Color(line_def.get("hose", "5f8a3a")))
+	_hose_plain = Color(line_def.get("hose", "5f8a3a"))
+	hose.texture = hose_texture(_hose_plain)
 	hose.texture_mode = Line2D.LINE_TEXTURE_TILE
 	hose.texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED
 	hose.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
@@ -200,9 +229,14 @@ func _build_gun(parts: Dictionary) -> String:
 	_paint(grip, BODY_STEEL)
 	gun.add_child(grip)
 	part_nodes["body"] = grip
+	_style_nodes["body"] = _style_slot(grip, Vector2.ZERO)
 	_hose_in = at + Art.point("rig_body", "hose_in")
 	if _has(parts, "shroud"):
 		_part(parts, "shroud", "rig_shroud_%s" % _kind(parts["shroud"], "shroud"), at)
+		_style_nodes["shroud"] = _style_slot(part_nodes["shroud"], Vector2.ZERO)
+	if _has(parts, "igniter"):
+		var iid := "rig_igniter_%s" % _kind(parts["igniter"], "igniter")
+		_style_nodes["pilot"] = _style_slot(part_nodes["igniter"], Art.point(iid, "pilot"))
 	if _has(parts, "pump"):
 		var pid := "rig_pump_%s" % _kind(parts["pump"], "pump")
 		_part(parts, "pump", pid, at)
@@ -269,10 +303,13 @@ static func bay(frame_art: String, i: int) -> Vector2:
 	return Art.point(frame_art, "bay_0")
 
 
-## A ribbed hose: dark edges, a highlight along the top, a darker ring every 6 px.
-static func hose_texture(c: Color) -> ImageTexture:
-	var img := Image.create(6, 8, false, Image.FORMAT_RGBA8)
-	for x in 6:
+## A ribbed hose: dark edges, a highlight along the top, a darker ring every 6 px. v0.9.4: a style's
+## pattern: "smooth" (no rings), "tape" (a band of silver duct tape now and then), "drip" (a glowing
+## drop of molten metal now and then).
+static func hose_texture(c: Color, pattern := "") -> ImageTexture:
+	var w := 48 if pattern == "tape" or pattern == "drip" else 6
+	var img := Image.create(w, 8, false, Image.FORMAT_RGBA8)
+	for x in w:
 		for y in 8:
 			var col := c
 			if y == 0 or y == 7:
@@ -281,8 +318,12 @@ static func hose_texture(c: Color) -> ImageTexture:
 				col = c.lightened(0.25)
 			elif y == 6:
 				col = c.darkened(0.35)
-			if x == 5 and y > 0 and y < 7:
+			if x % 6 == 5 and y > 0 and y < 7 and pattern != "smooth":
 				col = col.darkened(0.4)
+			if pattern == "tape" and x >= 20 and x < 26 and y > 0 and y < 7:
+				col = Color("dfe2e6") if y < 3 else (Color("b8bcc4") if y < 5 else Color("8a8e96"))
+			if pattern == "drip" and x >= 30 and x < 32 and y >= 5 and y < 8:
+				col = Color("ffb02a") if y < 7 else Color("ff7a1a")
 			img.set_pixel(x, y, col)
 	return ImageTexture.create_from_image(img)
 
@@ -323,13 +364,50 @@ func _on_arm_frame() -> void:
 	gun.position.x = float(_recoil[idx]) if idx < _recoil.size() else 0.0
 
 
-## The loaded tank looks full; the others are dimmed.
+## The loaded tank looks full; the others are dimmed. v0.9.4: the gun, hose and rack take its style.
 func set_active_tank(i: int) -> void:
 	active_tank = i
+	var fuel := ""
 	for t in tank_nodes:
 		var on: bool = int(t.get_meta("index")) == i
 		t.modulate = Color.WHITE if on else Color(0.72, 0.72, 0.72)
+		if on:
+			fuel = String(t.get_meta("fuel"))
+	apply_style(fuel)
 	_update_hose()
+
+
+## v0.9.4: an empty sprite on a part for its style (its texture set by apply_style).
+func _style_slot(parent: Node2D, at: Vector2) -> Sprite2D:
+	var s := Sprite2D.new()
+	s.centered = false
+	s.position = at
+	s.visible = false
+	parent.add_child(s)
+	return s
+
+
+## v0.9.4: the rack, the gun's parts and the hose wear this fuel's style ("" or styles off: neutral).
+func apply_style(fuel: String) -> void:
+	style_fuel = fuel if style_id("tank", fuel) != "" else ""
+	for part in _style_nodes:
+		var s: Sprite2D = _style_nodes[part]
+		if not is_instance_valid(s):
+			continue
+		var id := ""
+		if style_fuel != "":
+			id = style_id(part, style_fuel)
+			if part == "rack":
+				id = "rig_style_rack_%s_%d" % [style_fuel.trim_prefix("fuel_"), _tank_count]
+				if not Art.RigStyleArt.SPRITES.has(id):
+					id = ""
+		s.visible = id != ""
+		if id != "":
+			s.texture = Art.texture(id)
+			s.offset = -Art.origin_of(id)
+	if hose != null:
+		var hs: Array = STYLE_HOSE.get(style_fuel, [])
+		hose.texture = hose_texture(Color(hs[0]), String(hs[1])) if not hs.is_empty() else hose_texture(_hose_plain)
 
 
 func set_aim(rad: float) -> void:

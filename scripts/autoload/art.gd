@@ -4,6 +4,7 @@ extends Node
 
 const Manifest := preload("res://data/art_manifest.gd")
 const RigArt := preload("res://data/rig_art.gd")        # v0.8.5: the rig's generated parts ("rig_" ids)
+const RigStyleArt := preload("res://data/rig_style_art.gd")   # v0.9.4: the rig's fuel styles ("rig_style_" ids)
 
 var _textures := {}
 var _frames := {}
@@ -16,6 +17,8 @@ func def(id: String) -> Dictionary:
 		return Manifest.SPRITES[id]
 	if RigArt.SPRITES.has(id):
 		return RigArt.SPRITES[id]
+	if RigStyleArt.SPRITES.has(id):
+		return RigStyleArt.SPRITES[id]
 	push_warning("Art: unknown sprite id '%s'" % id)
 	return {}
 
