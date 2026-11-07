@@ -80,6 +80,7 @@ var _render: TextureRect
 var _render_mat: ShaderMaterial
 var _mask_mat: ShaderMaterial
 var _recipes: Array = []               # per tank slot
+var _fuel_fx: Array = []               # v0.9.4: FuelFx layers (smoke, glow)
 var _bursts: Array = []                # {pos, radius, t, slot}
 var _reset := 2
 var _idle := 0.0
@@ -138,6 +139,16 @@ func _ready() -> void:
 		_ember_cols.append([Color(str(pal[n - 1])), Color(str(pal[clampi(n - 2, 0, n - 1)])), Color(str(pal[clampi(n - 3, 0, n - 1)]))])
 	run.player.thrower.vented.connect(func(_spent: float, radius: float):
 		add_burst(run.player.position + Vector2(0, -50), radius, run.player.thrower.active))
+	# v0.9.4: the fuels' signatures and the reactions' looks, over the fire (LIVE HIGH and ULTRA)
+	if quality >= 2:
+		for g in [false, true]:
+			var fx := FuelFx.new()
+			fx.name = "FuelFxGlow" if g else "FuelFxSmoke"
+			fx.setup(run, self, g)
+			fx.z_as_relative = false
+			fx.z_index = 7
+			run.add_child.call_deferred(fx)        # (on the run: the sim's _build() frees its own children)
+			_fuel_fx.append(fx)
 
 
 ## A fuel's fire recipe, with every field filled in.
@@ -169,12 +180,22 @@ func reaction(world_pos: Vector2, id: String, slot: int, height: float) -> void:
 	if quality < 2:
 		return
 	add_burst(world_pos, float(REACTION_RADIUS.get(id, 30.0)) * clampf(height / 90.0, 0.8, 1.8), slot)
+	var col := _slot_color(slot)
+	for fx in _fuel_fx:
+		fx.reaction(world_pos, id, col, height)
 
 
 func reaction_link(from_pos: Vector2, to_pos: Vector2, id: String, slot: int) -> void:
 	if quality < 2:
 		return
 	add_burst(to_pos, float(REACTION_RADIUS.get(id, 30.0)) * 0.6, slot)
+	for fx in _fuel_fx:
+		fx.reaction_link(from_pos, to_pos, id, _slot_color(slot))
+
+
+func _slot_color(slot: int) -> Color:
+	var tanks: Array = run.lo["tanks"]
+	return Color(tanks[slot]["color"]) if slot >= 0 and slot < tanks.size() else Color.WHITE
 
 
 # ------------------------------------------------------------------ building
@@ -412,6 +433,7 @@ func _apply_looks() -> void:
 	var gel_hot := []
 	var opac := Vector4.ZERO
 	var crack := Vector4.ZERO
+	var core := Vector4.ZERO
 	for s in SLOTS:
 		var r: Dictionary = _recipes[s]
 		var pal: Array = r["palette"]
@@ -426,7 +448,13 @@ func _apply_looks() -> void:
 		gel_hot.append(Vector4(gh.r, gh.g, gh.b, 1.0))
 		opac[s] = float(r["opacity"])
 		crack[s] = float(r["crackle"])
+		core[s] = float(r.get("core", 0.0))
 	_render_mat.set_shader_parameter("palettes", ImageTexture.create_from_image(img))
+	# v0.9.4: the fire flavour (LIVE HIGH and ULTRA): Thermite's white-hot core, and fuels that
+	# blend where they meet, with a seam (LIVE LOW keeps the crisp v0.5 look)
+	_render_mat.set_shader_parameter("core4", core if quality >= 2 else Vector4.ZERO)
+	_render_mat.set_shader_parameter("blend_pow", 2.0 if quality >= 2 else 6.0)
+	_render_mat.set_shader_parameter("seam", 0.8 if quality >= 2 else 0.0)
 	_render_mat.set_shader_parameter("smoke4", PackedVector4Array(smoke))
 	_render_mat.set_shader_parameter("gel4", PackedVector4Array(gel))
 	_render_mat.set_shader_parameter("gel_hot4", PackedVector4Array(gel_hot))

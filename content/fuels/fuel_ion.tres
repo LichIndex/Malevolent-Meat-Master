@@ -32,4 +32,4 @@ fire_rise = 90.0
 fire_cooling = 2.645
 fire_soot = 0.03
 fire_smoke_fade = 3.6
-fire_crackle = 1.0
+fire_crackle = 1.6

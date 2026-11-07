@@ -15,6 +15,9 @@ uniform vec4 gel4[4];
 uniform vec4 gel_hot4[4];
 uniform vec4 opacity4 = vec4(1.0);
 uniform vec4 crackle4 = vec4(0.0);
+uniform vec4 core4 = vec4(0.0);        // v0.9.4: a white-hot core in the hottest flame (Thermite)
+uniform float blend_pow = 6.0;         // v0.9.4: how crisply fuels part where they meet (6 = the v0.5 look)
+uniform float seam = 0.0;              // v0.9.4: a flickering seam where two fuels meet
 uniform int active_slot = 0;
 uniform float detail = 0.0;
 uniform sampler2D dye_lin : filter_linear, repeat_disable;
@@ -56,6 +59,11 @@ vec4 look(int s, float T, float S, float M, float L, vec2 cell) {
 		float tt = clamp((T - lo) / (1.0 - lo), 0.0, 0.999);
 		col += texture(palettes, vec2(tt, (float(s) + 0.5) / 4.0)).rgb * opacity4[s];
 	}
+	float co = core4[s];
+	if (co > 0.0 && T > 0.5) {
+		float k = clamp((T - 0.5) / 0.35, 0.0, 1.0) * co;
+		col = mix(col, vec3(1.0, 0.99, 0.96) * 1.6, clamp(k, 0.0, 1.0));
+	}
 	float cr = crackle4[s];
 	if (cr > 0.0 && T > 0.3) {
 		float tq = floor(TIME * 15.0);
@@ -83,8 +91,18 @@ void fragment() {
 		ws = 1.0;
 	}
 	// pixel-crisp: each patch of fire shows its main fuel, with only a thin blend where fuels meet
-	w = pow(w / ws, vec4(6.0));
+	// (v0.9.4: on LIVE HIGH and ULTRA a softer blend, and a seam that flickers where two meet)
+	vec4 w0 = w / ws;
+	w = pow(w0, vec4(blend_pow));
 	w /= max(0.0001, w.x + w.y + w.z + w.w);
+	float meet = 0.0;
+	if (seam > 0.0) {
+		vec4 s4 = w0;
+		float m1 = max(max(s4.x, s4.y), max(s4.z, s4.w));
+		float sum2 = s4.x + s4.y + s4.z + s4.w - m1;
+		meet = clamp(4.0 * m1 * sum2 - 0.55, 0.0, 1.0) * seam;
+		meet *= 0.6 + 0.4 * sin(TIME * 28.0 + cell.x * 0.35 + cell.y * 0.2);
+	}
 	vec4 outc = vec4(0.0);
 	if (d.x > 0.02 || d.y > 0.02 || d.z > 0.1 || d.w > 0.1) {
 		for (int s = 0; s < 4; s++) {
@@ -92,6 +110,9 @@ void fragment() {
 			if (ww > 0.02) {
 				outc += look(s, d.x, d.y, d.z, d.w, cell) * ww;
 			}
+		}
+		if (meet > 0.0 && d.x > 0.2) {
+			outc.rgb += vec3(1.0, 0.95, 0.8) * meet * clamp(d.x, 0.0, 1.0) * 0.7;
 		}
 	}
 	COLOR = outc;

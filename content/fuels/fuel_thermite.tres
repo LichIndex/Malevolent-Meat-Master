@@ -41,3 +41,4 @@ fire_liquid_pulse = 18.0
 fire_liquid_fall = 90.0
 fire_liquid_burn = 1.8
 fire_liquid_fade = 0.9
+fire_core = 1.0

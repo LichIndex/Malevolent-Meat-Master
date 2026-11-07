@@ -42,4 +42,4 @@ fire_liquid_fall = 90.0
 fire_liquid_weight = 80.0
 fire_liquid_burn = 1.4
 fire_liquid_fade = 0.7
-fire_pops = 1.0
+fire_pops = 2.0

@@ -76,6 +76,8 @@ extends EffectMechanics
 ## Droplets that burst into flame (Fryer Oil), and electric crackle (Ion Gel).
 @export_range(0.0, 3.0, 0.05) var fire_pops: float = 0.0
 @export_range(0.0, 2.0, 0.05) var fire_crackle: float = 0.0
+## v0.9.4: a white-hot core in the hottest part of the flame (Thermite Slurry).
+@export_range(0.0, 2.0, 0.05) var fire_core: float = 0.0
 
 @export_group("Still")
 ## Still name, e.g. "Rendering Kettle".
@@ -125,4 +127,4 @@ func fire_recipe() -> Dictionary:
 			"buoy": fire_rise, "cool": fire_cooling, "drag": fire_drag, "soot": fire_soot,
 			"smoke_decay": fire_smoke_fade, "mass": fire_liquid, "blob_hz": fire_liquid_pulse,
 			"fall": fire_liquid_fall, "weight": fire_liquid_weight, "mass_burn": fire_liquid_burn,
-			"mass_decay": fire_liquid_fade, "pops": fire_pops, "crackle": fire_crackle}
+			"mass_decay": fire_liquid_fade, "pops": fire_pops, "crackle": fire_crackle, "core": fire_core}

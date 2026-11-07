@@ -148,10 +148,10 @@ func local_clock(clock: float) -> float:
 	return clock - frozen
 
 
-func add_stacks(key: int, damage_per_stack: float, stacks: int, expires_at: float, born := -1.0) -> void:
+func add_stacks(key: int, damage_per_stack: float, stacks: int, expires_at: float, born := -1.0, flags := 0) -> void:
 	if not burns.has(key):
 		burns[key] = BurnStacks.new()
-	burns[key].add(damage_per_stack, stacks, expires_at, born)
+	burns[key].add(damage_per_stack, stacks, expires_at, born, flags)
 
 
 func stack_count() -> int:
