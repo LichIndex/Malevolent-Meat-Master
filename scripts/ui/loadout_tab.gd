@@ -10,6 +10,7 @@ var _rig: GunRig
 var _rig_holder: Node2D
 var _slots: PanelKit
 var _stash: VBoxContainer
+var _rows := RowCache.new()          # v0.8.3
 var _filter: OptionButton
 var _details: PanelKit
 var _stats: PanelKit
@@ -168,6 +169,7 @@ func _ready() -> void:
 	_kit = PanelKit.new()
 	_kit.visible = false
 	add_child(_kit)
+	_kit.watch = self                  # v0.8.3: rebuild only while this tab is open
 	GameState.changed.connect(func(): _kit.request_rebuild(_rebuild))
 	_rebuild()
 
@@ -337,23 +339,21 @@ func _item_matches_filter(it: Dictionary) -> bool:
 
 
 func _refresh_stash() -> void:
-	for c in _stash.get_children():
-		_stash.remove_child(c)
-		c.queue_free()
 	var items := GameState.stash.duplicate()
 	items.sort_custom(_sort_items)
 	var shown := 0
 	_mass_uids = []
+	var rows := []
 	for it in items:
 		if not _item_matches_filter(it):
 			continue
 		if GameState.mass_scrap_ok(it):
 			_mass_uids.append(int(it["uid"]))
-		var sel := {"kind": "item", "uid": it["uid"]}
-		var row := ItemRow.make(it, _is_sel(sel))
-		row.pressed.connect(_select.bind(sel))
-		_stash.add_child(row)
+		rows.append(it)
 		shown += 1
+	# v0.8.3: rows are kept between rebuilds; only changed parts get a new one
+	var sel_uid := int(_sel.get("uid", 0)) if _sel.get("kind", "") == "item" else 0
+	_rows.fill(_stash, rows, sel_uid, func(uid: int): _select({"kind": "item", "uid": uid}))
 	if shown == 0:
 		var empty := GameState.stash.is_empty()
 		var l := UITheme.label("NOTHING HERE YET. CRAFT AT THE WORKBENCH OR FIND SALVAGE." if empty else "NO PART MATCHES THESE FILTERS.", UITheme.SIZE_SMALL, UITheme.TEXT_DIM)

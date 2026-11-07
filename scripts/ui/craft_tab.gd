@@ -42,7 +42,9 @@ func _ready() -> void:
 	_kit = PanelKit.new()
 	_kit.visible = false
 	add_child(_kit)
+	_kit.watch = self                  # v0.8.3: rebuild only while this tab is open
 	GameState.changed.connect(func(): _kit.request_rebuild(_rebuild))
+	GameState.wallet_changed.connect(func(): _kit.request_soft(_rebuild, 3.0))    # v0.8.3: prices
 	_rebuild()
 
 

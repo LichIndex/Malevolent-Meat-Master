@@ -6,9 +6,11 @@ extends Node
 
 signal changed                       # structural change: rebuild UI
 signal ticked                        # idle tick: refresh numbers/timers
+signal kitchen_changed               # v0.8.3: pots, sauces, the counter, the smoker or the cats on it changed
+signal wallet_changed                # v0.8.3: only amounts changed (Sprinkles, materials): refresh numbers and prices
 signal notify(text: String, color: Color)
 
-const SAVE_PATH := "user://meatmaster_v082_save.json"
+const SAVE_PATH := "user://meatmaster_v083_save.json"
 ## v0.7.10: three save slots. Slot 1 is SAVE_PATH; slots 2 and 3 add "_2" and "_3" before ".json"
 ## (slot_path). The slot last played is remembered in Settings (save_slot).
 const SLOT_COUNT := 3
@@ -471,6 +473,7 @@ func _set_aside(path: String) -> String:
 ## Saves from earlier versions, newest first: label, user folder, file, save version.
 ## Each version keeps its own user folder, so playing one never touches another.
 const OLD_SAVES := [
+	["v0.8.2", "MalevolentMeatMaster_v082", "meatmaster_v082_save.json", 3, 3],
 	["v0.8.1", "MalevolentMeatMaster_v081", "meatmaster_v081_save.json", 3, 3],
 	["v0.8.0", "MalevolentMeatMaster_v080", "meatmaster_v080_save.json", 3, 3],
 	["v0.7.12", "MalevolentMeatMaster_v0712", "meatmaster_v0712_save.json", 3, 3],
@@ -946,6 +949,8 @@ func _sanitize_item(raw) -> Dictionary:
 	var lk = raw.get("locked", false)        # v0.6.7: the player's lock (a v0.4 placeholder key until now)
 	if lk is bool and lk:
 		it["locked"] = true
+		if raw.get("eb_lock", false) is bool and bool(raw.get("eb_lock", false)):
+			it["eb_lock"] = true             # v0.8.3: locked by the 8-Ball for an order (it lets go when obsolete)
 	var tp := clampi(int(raw.get("temper", 0)), 0, Balance.TEMPER_MAX)   # v0.8.2: tempering
 	if tp > 0:
 		it["temper"] = tp
@@ -1618,6 +1623,7 @@ func set_locked(uid: int, on: bool) -> void:
 		it["locked"] = true
 	else:
 		it.erase("locked")
+	it.erase("eb_lock")                      # v0.8.3: your lock (or unlock) is yours, not the 8-Ball's
 	_note("LOCK", ("locked " if on else "unlocked ") + DebugLog.item(find_item(uid)))
 	_commit()
 
@@ -4093,7 +4099,7 @@ func _order_after_run(fresh: Array) -> Dictionary:
 	for it in fresh:
 		if any_order_wants(it):                         # v0.8.2: loot for any order is locked
 			if not is_locked(it):
-				it["locked"] = true
+				_eb_lock(it)
 				out["locked"] = int(out["locked"]) + 1
 			if ad_wants(it, ad):
 				wanted.append(int(it["uid"]))
@@ -4111,6 +4117,7 @@ func _order_after_run(fresh: Array) -> Dictionary:
 			out["next"] += " for " + order_for_name(int(eightball_order()["for"])).capitalize()
 		notify.emit(("%s matched! Next order: %s" % [", ".join(PackedStringArray(done)), out["next"]]) if out["next"] != ""
 			else "%s matched! The 8-Ball's orders are done" % ", ".join(PackedStringArray(done)), UITheme.GOOD)
+	release_order_locks()                               # v0.8.3: obsolete parts it locked go back
 	return out
 
 
@@ -4187,7 +4194,7 @@ func _crew_order_loot(kept: Array) -> void:
 	var n := 0
 	for it in kept:
 		if any_order_wants(it) and not is_locked(it):
-			it["locked"] = true
+			_eb_lock(it)
 			n += 1
 	if n > 0:
 		_note("LOCK", "%d crew-found part(s) for the orders" % n)
@@ -4200,6 +4207,7 @@ func _crew_order_loot(kept: Array) -> void:
 			continue
 		equip_order(o, [] if bool(eightball.get("auto_equip", true)) else mine)
 	_check_orders()
+	release_order_locks()                    # v0.8.3
 
 
 # ----------------------------------------------------------------------- v0.8.1: crafting for the order
@@ -4317,7 +4325,8 @@ func _eightball_craft_pass(ad: Dictionary, floor_cash: int, made: Array) -> void
 					continue
 				if reforge(int(step["id"]), String(step["lane"])):
 					done_reforge[int(step["id"])] = true
-					rit["locked"] = true
+					if not is_locked(rit):
+						_eb_lock(rit)
 					made.append("%s re-forged" % item_name(rit))
 				continue
 			"set":
@@ -4338,7 +4347,7 @@ func _eightball_craft_pass(ad: Dictionary, floor_cash: int, made: Array) -> void
 				if exotic_blueprints.has(xid) and _eb_affords(exotic_cost(xid), floor_cash):
 					it = craft_exotic(xid)
 		if not it.is_empty():
-			it["locked"] = true
+			_eb_lock(it)
 			made.append(item_name(it))
 
 
@@ -5131,7 +5140,8 @@ func high_five() -> Dictionary:
 			add_ingredient(ing, 1, true, "cats")
 			res.merge({"kind": "ingredient", "id": ing, "amount": 1, "text": "+1 %s" % WorldDB.INGREDIENTS[ing]["name"]})
 	_note("CAT", "high five %s: %s" % [coat, res.get("text", "")])
-	changed.emit()
+	kitchen_changed.emit()             # v0.8.3: the cat queue and amounts, not the whole hub
+	wallet_changed.emit()
 	return res
 
 
@@ -6160,8 +6170,15 @@ func advance_time() -> void:
 		save_game()                  # a haul is banked: write it down now
 	ticked.emit()
 	var after := [cash, pots.size(), sauces.size(), cat_queue.size(), cooked_meat.size(), smoker.size()]
-	if before != after or _crew_back > 0:
+	# v0.8.3: a crew haul is a real change (parts, kits); the kitchen and the till only move numbers,
+	# so they no longer rebuild every tab every second (the counter sells all the time)
+	if _crew_back > 0:
 		changed.emit()
+	else:
+		if before.slice(1) != after.slice(1):
+			kitchen_changed.emit()
+		if before[0] != after[0]:
+			wallet_changed.emit()
 
 
 func _tick_systems(dt: float, t: float) -> void:
@@ -6680,6 +6697,7 @@ func remove_order_at(i: int) -> void:
 		return
 	_note("EIGHTBALL", "order removed: %s for %s" % [l[i]["ad"], order_for_name(int(l[i]["for"]))])
 	l.remove_at(i)
+	release_order_locks()                    # v0.8.3: its parts go back unless another order needs them
 	_commit()
 
 
@@ -6836,8 +6854,153 @@ func reserved_for_other(it: Dictionary, for_id: int) -> bool:
 func any_order_wants(it: Dictionary, worth := true) -> bool:
 	for o in orders():
 		if ad_wants(it, BuildAds.get_ad(String(o["ad"])), worth):
-			return true
+			return not order_obsolete(it)          # v0.8.3: a worse copy of a job already covered isn't wanted
 	return false
+
+
+# ----------------------------------------------------------------------- v0.8.3: obsolete order parts
+## Every order wants parts for jobs: a slot's lane, a set piece in a slot, its keystone, its exotic,
+## a tank mod for each fuel. For each job the 8-Ball keeps the best parts you have (one per order
+## that needs the job; a tank mod per fuel) and the rest are obsolete: worse copies of a job already
+## covered. Obsolete parts it locked are let go (and scrapped, with SCRAP WHAT NO ORDER WANTS on).
+var _keep_key := ""
+var _keep := {}                          # {"uids": {uid: true}, "roles": {role: {"need": n, "ranks": [rank...] best first}}}
+
+
+func _order_role(it: Dictionary, ad: Dictionary) -> String:
+	var base := String(it.get("base", ""))
+	var pd := ItemDB.part_def(base)
+	if pd.has("keystone"):
+		return "key:" + String(pd["keystone"])
+	if base.begins_with("exo_"):
+		return "exo:" + base
+	var slot := item_slot(it)
+	if item_set(it) == String(ad["set"]):
+		return "set:%s:%s" % [ad["set"], slot]
+	if slot == "tankmod":
+		return "mod:" + String(ad["mod"])
+	return "lane:%s:%s" % [slot, String(ad["lanes"].get(slot, ""))]
+
+
+## Bigger is better: on the ad's lane, tier, quality, temper, then the newer part.
+func _order_rank(it: Dictionary, ad: Dictionary) -> int:
+	var slot := item_slot(it)
+	var lane := String(ad["mod"]) if slot == "tankmod" else String(ad["lanes"].get(slot, ""))
+	var on_lane := 1 if item_lane(it) == lane else 0
+	return ((on_lane * 10 + item_tier(it)) * 10 + int(it.get("quality", 0))) * 100 + temper_level(it)
+
+
+func _order_keep() -> Dictionary:
+	# worked out at most once a frame (a list rebuild asks for every part), and again whenever the
+	# stash or the orders change size
+	var key := "%d|%d|%d|%d" % [Engine.get_process_frames(), stash.size(), next_uid, orders().size()]
+	if key == _keep_key:
+		return _keep
+	var need := {}
+	var cands := {}                      # role -> {uid: rank}
+	for o in orders():
+		var ad := BuildAds.get_ad(String(o.get("ad", "")))
+		if ad.is_empty():
+			continue
+		var mine := {}
+		for it in stash:
+			if not ad_wants(it, ad, false):
+				continue
+			var r := _order_role(it, ad)
+			if not mine.has(r):
+				mine[r] = true
+				need[r] = int(need.get(r, 0)) + (maxi(1, (ad["fuels"] as Array).size()) if r.begins_with("mod:") else 1)
+			if not cands.has(r):
+				cands[r] = {}
+			cands[r][int(it["uid"])] = maxi(int(cands[r].get(int(it["uid"]), 0)), _order_rank(it, ad))
+	var uids := {}
+	var roles := {}
+	for r in cands:
+		var ids: Array = cands[r].keys()
+		ids.sort_custom(func(a, b): return cands[r][a] > cands[r][b] or (cands[r][a] == cands[r][b] and a > b))
+		var n := int(need[r])
+		for i in mini(n, ids.size()):
+			uids[ids[i]] = true
+		roles[r] = {"need": n, "ranks": ids.map(func(u): return cands[r][u])}
+	var have := {}
+	for it in stash:
+		have[int(it["uid"])] = true
+	_keep = {"uids": uids, "roles": roles, "have": have}
+	_keep_key = key
+	return _keep
+
+
+## Whether a part an order wants is a worse copy of a job the orders already have covered. A part
+## you wear (or a cat wears) never is; a new one (not in the stash yet) is judged against what's there.
+func order_obsolete(it: Dictionary) -> bool:
+	var uid := int(it.get("uid", 0))
+	if is_equipped(uid) or not crew_of(uid).is_empty():
+		return false
+	var k := _order_keep()
+	if not k["have"].has(uid):
+		for o in orders():
+			var ad := BuildAds.get_ad(String(o.get("ad", "")))
+			if ad.is_empty() or not ad_wants(it, ad, false):
+				continue
+			var role: Dictionary = k["roles"].get(_order_role(it, ad), {})
+			var ranks: Array = role.get("ranks", [])
+			if ranks.size() < int(role.get("need", 1)) or _order_rank(it, ad) > int(ranks[int(role.get("need", 1)) - 1]):
+				return false
+		return true
+	return not k["uids"].has(uid)
+
+
+func _eb_lock(it: Dictionary) -> void:
+	it["locked"] = true
+	it["eb_lock"] = true
+
+
+## Let go of the 8-Ball's locks on parts no order needs any more (obsolete, or their order is gone),
+## and with SCRAP WHAT NO ORDER WANTS on, scrap them (never keystones or exotics). Returns the uids.
+func release_order_locks() -> Array:
+	var freed := []
+	for it in stash:
+		if not bool(it.get("eb_lock", false)):
+			continue
+		var uid := int(it["uid"])
+		if is_equipped(uid) or not crew_of(uid).is_empty() or any_order_wants(it, false):
+			continue
+		it.erase("locked")
+		it.erase("eb_lock")
+		freed.append(uid)
+	if freed.is_empty():
+		return freed
+	var scrap := []
+	if scrap_unwanted_on():
+		for uid in freed:
+			if mass_scrap_ok(find_item(uid)):
+				scrap.append(uid)
+	_note("LOCK", "the 8-Ball let go of %d part(s) no order needs any more%s" % [freed.size(),
+		(", scrapped %d" % scrap.size()) if not scrap.is_empty() else ""])
+	if not scrap.is_empty():
+		scrap_many(scrap)
+	return freed
+
+
+## Parts locked before v0.8.3 don't say who locked them. These are the locked ones no order uses now
+## (not worn, not on a cat, not in a saved loadout, not keystones or exotics): the 8-Ball tab's
+## UNLOCK button frees them after asking.
+func old_order_locks() -> Array:
+	return stash.filter(func(it):
+		var uid := int(it["uid"])
+		return is_locked(it) and not bool(it.get("eb_lock", false)) and not is_equipped(uid) and crew_of(uid).is_empty() \
+			and not in_loadout(uid) and not ItemDB.part_def(it.get("base", "")).has("keystone") and not is_exotic(it) \
+			and not any_order_wants(it, false))
+
+
+func unlock_old_order_locks() -> int:
+	var l := old_order_locks()
+	for it in l:
+		it.erase("locked")
+	if not l.is_empty():
+		_note("LOCK", "unlocked %d locked part(s) no order uses" % l.size())
+		_commit()
+	return l.size()
 
 
 ## Put the order's best on its recipient (a cat only while it's home). Returns what went on.

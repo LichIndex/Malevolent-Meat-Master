@@ -57,6 +57,7 @@ func _ready() -> void:
 	_rebuilder = PanelKit.new()
 	_rebuilder.visible = false
 	add_child(_rebuilder)
+	_rebuilder.watch = self             # v0.8.3: rebuild only while this tab is open
 	GameState.changed.connect(_on_changed)
 	GameState.ticked.connect(_tick)
 	visibility_changed.connect(func():

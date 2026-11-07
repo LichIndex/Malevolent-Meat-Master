@@ -100,6 +100,8 @@ func _ready() -> void:
 	_panel = PanelKit.new()
 	_scroll.add_child(_panel)
 	GameState.changed.connect(func(): _panel.request_rebuild(_rebuild))
+	GameState.kitchen_changed.connect(func(): _panel.request_soft(_rebuild, 10.0))    # v0.8.3: numbers only, now and then
+	GameState.wallet_changed.connect(func(): _panel.request_soft(_rebuild, 10.0))
 	_rebuild()
 
 
@@ -689,6 +691,24 @@ func _eightball_order() -> void:
 		GameState.set_scrap_unwanted(not bool(GameState.eightball.get("scrap_unwanted", false)))
 		Sfx.play("ui_click", -8.0))
 	srow.add_child(sb2)
+	# v0.8.3: parts locked before the 8-Ball marked its own locks, that no order uses now
+	var old_locks := GameState.old_order_locks().size()
+	if old_locks > 0:
+		var ub := UITheme.button("UNLOCK %d LOCKED PARTS NO ORDER USES" % old_locks)
+		ub.name = "UnlockOldLocks"
+		ub.custom_minimum_size = Vector2(0, 34)
+		ub.add_theme_font_size_override("font_size", 13)
+		ub.tooltip_text = "Locked parts no order on the list uses (not worn, not on a cat, not in a saved loadout, not keystones or exotics).\nParts locked before v0.8.3 don't say whether you or the 8-Ball locked them, so this asks first: it unlocks yours too. From v0.8.3 the 8-Ball lets go of its own locks by itself."
+		ub.pressed.connect(func():
+			if not ub.has_meta("armed"):
+				ub.set_meta("armed", true)
+				ub.text = "CONFIRM: UNLOCK %d (YOURS TOO)" % old_locks
+				ub.add_theme_color_override("font_color", UITheme.BAD)
+				return
+			var n := GameState.unlock_old_order_locks()
+			Sfx.play("ui_click", -8.0)
+			GameState.notify.emit("Unlocked %d parts no order uses" % n, UITheme.ACCENT))
+		_panel.add_child(ub)
 	# the list: every order, who it's for, UP / DOWN / X
 	var list := GameState.orders()
 	_panel.note("ORDERS (THE 8-BALL FARMS THE FIRST; THE CREW THE FIRST FOR A CAT). FOR: CHANGES WHO GETS IT:", UITheme.TEXT_DIM)

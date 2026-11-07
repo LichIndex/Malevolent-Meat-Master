@@ -108,6 +108,8 @@ func _ready() -> void:
 	_scroll.add_child(_panel)
 
 	GameState.changed.connect(func(): _panel.request_rebuild(_rebuild))
+	GameState.kitchen_changed.connect(func(): _panel.request_soft(_rebuild, 1.0))    # v0.8.3
+	GameState.wallet_changed.connect(func(): _panel.request_soft(_rebuild, 3.0))
 	GameState.ticked.connect(_tick)
 	set_map_open(Settings.production_map, false)
 	_rebuild()

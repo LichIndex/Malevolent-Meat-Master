@@ -168,6 +168,8 @@ func _ready() -> void:
 	add_child(game_menu)
 
 	GameState.changed.connect(_refresh)
+	GameState.wallet_changed.connect(_refresh)            # v0.8.3
+	GameState.kitchen_changed.connect(_refresh)
 	GameState.ticked.connect(_refresh)
 	GameState.notify.connect(toast)
 	_refresh()
