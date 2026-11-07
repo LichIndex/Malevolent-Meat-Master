@@ -47,11 +47,8 @@
     "pump": "booster",
     "chassis": "rack"
    },
-   "key": [
-    "pump",
-    "afterburner"
-   ],
-   "mod": "jerrycan",
+   "key": null,
+   "mod": "drip",
    "aff": [
     "potent",
     "sticky",
@@ -78,11 +75,8 @@
     "igniter": "flash",
     "filter": "distiller"
    },
-   "key": [
-    "nozzle",
-    "backdraft_ring"
-   ],
-   "mod": "jerrycan",
+   "key": null,
+   "mod": "primer",
    "aff": [
     "potent",
     "sticky",
@@ -109,8 +103,8 @@
     "shroud": "heatsink"
    },
    "key": [
-    "shroud",
-    "fever_grip"
+    "chassis",
+    "gatling_drum"
    ],
    "mod": "primer",
    "aff": [
@@ -139,8 +133,8 @@
     "shroud": "heatsink"
    },
    "key": [
-    "chassis",
-    "gatling_drum"
+    "igniter",
+    "flashpoint"
    ],
    "mod": "primer",
    "aff": [
@@ -199,8 +193,8 @@
     "filter": "distiller"
    },
    "key": [
-    "filter",
-    "double_distill"
+    "shroud",
+    "fever_grip"
    ],
    "mod": "jerrycan",
    "aff": [
@@ -229,10 +223,10 @@
     "filter": "distiller"
    },
    "key": [
-    "pump",
-    "afterburner"
+    "igniter",
+    "flashpoint"
    ],
-   "mod": "jerrycan",
+   "mod": "primer",
    "aff": [
     "potent",
     "sticky",
@@ -288,8 +282,11 @@
     "pump": "siphon",
     "shroud": "heatsink"
    },
-   "key": null,
-   "mod": "drip",
+   "key": [
+    "filter",
+    "double_distill"
+   ],
+   "mod": "primer",
    "aff": [
     "boggy",
     "potent",
@@ -315,10 +312,10 @@
     "shroud": "heatsink"
    },
    "key": [
-    "shroud",
-    "fever_grip"
+    "filter",
+    "double_distill"
    ],
-   "mod": "drip",
+   "mod": "primer",
    "aff": [
     "greasy",
     "potent",
@@ -376,10 +373,10 @@
     "shroud": "heatsink"
    },
    "key": [
-    "chassis",
-    "gatling_drum"
+    "tankmod",
+    "shoggoth_bladder"
    ],
-   "mod": "drip",
+   "mod": "primer",
    "aff": [
     "potent",
     "sticky",
@@ -439,8 +436,8 @@
     "shroud": "heatsink"
    },
    "key": [
-    "line",
-    "blood_line"
+    "chassis",
+    "gatling_drum"
    ],
    "mod": "primer",
    "aff": [
@@ -469,10 +466,10 @@
     "shroud": "vent"
    },
    "key": [
-    "pump",
-    "afterburner"
+    "line",
+    "blood_line"
    ],
-   "mod": "jerrycan",
+   "mod": "drip",
    "aff": [
     "potent",
     "greasy",
@@ -498,11 +495,8 @@
     "filter": "distiller",
     "shroud": "vent"
    },
-   "key": [
-    "nozzle",
-    "backdraft_ring"
-   ],
-   "mod": "jerrycan",
+   "key": null,
+   "mod": "drip",
    "aff": [
     "potent",
     "greasy",
@@ -528,11 +522,8 @@
     "filter": "distiller",
     "shroud": "vent"
    },
-   "key": [
-    "tankmod",
-    "shoggoth_bladder"
-   ],
-   "mod": "jerrycan",
+   "key": null,
+   "mod": "drip",
    "aff": [
     "potent",
     "pressurized",
@@ -589,8 +580,8 @@
     "shroud": "vent"
    },
    "key": [
-    "nozzle",
-    "backdraft_ring"
+    "line",
+    "blood_line"
    ],
    "mod": "jerrycan",
    "aff": [
@@ -619,8 +610,8 @@
     "shroud": "vent"
    },
    "key": [
-    "tankmod",
-    "shoggoth_bladder"
+    "line",
+    "blood_line"
    ],
    "mod": "jerrycan",
    "aff": [
@@ -679,10 +670,10 @@
     "shroud": "vent"
    },
    "key": [
-    "pump",
-    "afterburner"
+    "line",
+    "blood_line"
    ],
-   "mod": "jerrycan",
+   "mod": "drip",
    "aff": [
     "potent",
     "pressurized",
@@ -709,10 +700,10 @@
     "shroud": "vent"
    },
    "key": [
-    "tankmod",
-    "shoggoth_bladder"
+    "line",
+    "blood_line"
    ],
-   "mod": "jerrycan",
+   "mod": "drip",
    "aff": [
     "potent",
     "pressurized",
@@ -769,8 +760,8 @@
     "shroud": "heatsink"
    },
    "key": [
-    "filter",
-    "double_distill"
+    "igniter",
+    "flashpoint"
    ],
    "mod": "primer",
    "aff": [
@@ -829,8 +820,8 @@
     "shroud": "heatsink"
    },
    "key": [
-    "shroud",
-    "fever_grip"
+    "igniter",
+    "flashpoint"
    ],
    "mod": "primer",
    "aff": [
@@ -859,10 +850,10 @@
     "shroud": "heatsink"
    },
    "key": [
-    "filter",
-    "double_distill"
+    "chassis",
+    "gatling_drum"
    ],
-   "mod": "primer",
+   "mod": "drip",
    "aff": [
     "potent",
     "greasy",
@@ -889,8 +880,8 @@
     "shroud": "heatsink"
    },
    "key": [
-    "igniter",
-    "flashpoint"
+    "chassis",
+    "gatling_drum"
    ],
    "mod": "primer",
    "aff": [
@@ -949,10 +940,10 @@
     "shroud": "heatsink"
    },
    "key": [
-    "filter",
-    "double_distill"
+    "chassis",
+    "gatling_drum"
    ],
-   "mod": "primer",
+   "mod": "jerrycan",
    "aff": [
     "potent",
     "molten",
@@ -1009,8 +1000,8 @@
     "shroud": "insulated"
    },
    "key": [
-    "pump",
-    "afterburner"
+    "igniter",
+    "flashpoint"
    ],
    "mod": "jerrycan",
    "aff": [
@@ -1042,7 +1033,7 @@
     "igniter",
     "flashpoint"
    ],
-   "mod": "jerrycan",
+   "mod": "drip",
    "aff": [
     "potent",
     "pressurized",
@@ -1098,10 +1089,7 @@
     "filter": "distiller",
     "shroud": "insulated"
    },
-   "key": [
-    "igniter",
-    "flashpoint"
-   ],
+   "key": null,
    "mod": "jerrycan",
    "aff": [
     "potent",
@@ -1129,10 +1117,10 @@
     "shroud": "insulated"
    },
    "key": [
-    "filter",
-    "double_distill"
+    "igniter",
+    "flashpoint"
    ],
-   "mod": "jerrycan",
+   "mod": "drip",
    "aff": [
     "potent",
     "pressurized",
@@ -1162,7 +1150,7 @@
     "shroud",
     "fever_grip"
    ],
-   "mod": "jerrycan",
+   "mod": "drip",
    "aff": [
     "potent",
     "ionized",
@@ -1189,8 +1177,8 @@
     "shroud": "insulated"
    },
    "key": [
-    "pump",
-    "afterburner"
+    "igniter",
+    "flashpoint"
    ],
    "mod": "jerrycan",
    "aff": [
@@ -1219,8 +1207,8 @@
     "shroud": "insulated"
    },
    "key": [
-    "filter",
-    "double_distill"
+    "igniter",
+    "flashpoint"
    ],
    "mod": "jerrycan",
    "aff": [
@@ -1252,7 +1240,7 @@
     "shroud",
     "fever_grip"
    ],
-   "mod": "jerrycan",
+   "mod": "drip",
    "aff": [
     "potent",
     "greasy",
@@ -1339,10 +1327,10 @@
     "shroud": "heatsink"
    },
    "key": [
-    "tankmod",
-    "shoggoth_bladder"
+    "shroud",
+    "fever_grip"
    ],
-   "mod": "drip",
+   "mod": "jerrycan",
    "aff": [
     "potent",
     "greasy",
@@ -1456,8 +1444,8 @@
     "shroud": "heatsink"
    },
    "key": [
-    "shroud",
-    "fever_grip"
+    "tankmod",
+    "shoggoth_bladder"
    ],
    "mod": "drip",
    "aff": [
@@ -1543,10 +1531,7 @@
     "filter": "catalyst",
     "shroud": "heatsink"
    },
-   "key": [
-    "tankmod",
-    "shoggoth_bladder"
-   ],
+   "key": null,
    "mod": "drip",
    "aff": [
     "potent",
@@ -1605,7 +1590,10 @@
     "filter": "catalyst",
     "shroud": "heatsink"
    },
-   "key": null,
+   "key": [
+    "tankmod",
+    "shoggoth_bladder"
+   ],
    "mod": "drip",
    "aff": [
     "potent",
@@ -1633,11 +1621,8 @@
     "filter": "catalyst",
     "shroud": "heatsink"
    },
-   "key": [
-    "chassis",
-    "gatling_drum"
-   ],
-   "mod": "drip",
+   "key": null,
+   "mod": "primer",
    "aff": [
     "potent",
     "ionized",
@@ -1723,11 +1708,8 @@
     "filter": "catalyst",
     "shroud": "heatsink"
    },
-   "key": [
-    "chassis",
-    "gatling_drum"
-   ],
-   "mod": "drip",
+   "key": null,
+   "mod": "primer",
    "aff": [
     "potent",
     "molten",
@@ -1786,7 +1768,7 @@
     "shroud": "heatsink"
    },
    "key": null,
-   "mod": "drip",
+   "mod": "primer",
    "aff": [
     "potent",
     "pressurized",
@@ -1796,5 +1778,141 @@
    "sig": "hooch"
   }
  },
- "log": []
+ "log": [
+  {
+   "round": "key",
+   "tag": "pool_key0",
+   "fps": "30",
+   "changed": {
+    "fry_cook": [
+     "key_none",
+     "mod_drip"
+    ],
+    "pit_boss_ring": [
+     "key_none",
+     "mod_primer"
+    ],
+    "arc_lancer": [
+     "key_gatling_drum"
+    ],
+    "meltdown_sniper": [
+     "key_flashpoint"
+    ],
+    "foundry_furnace": [
+     "key_fever_grip"
+    ],
+    "hellmouth_furnace": [
+     "key_flashpoint",
+     "mod_primer"
+    ],
+    "frost_miser": [
+     "key_double_distill",
+     "mod_primer"
+    ],
+    "thrift_miser": [
+     "key_double_distill",
+     "mod_primer"
+    ],
+    "moonshine_juggler": [
+     "key_shoggoth_bladder",
+     "mod_primer"
+    ],
+    "cocktail_juggler": [
+     "key_gatling_drum"
+    ],
+    "grease_fryer": [
+     "key_blood_line",
+     "mod_drip"
+    ],
+    "grease_napalm": [
+     "key_none",
+     "mod_drip"
+    ],
+    "grease_hooch": [
+     "key_none",
+     "mod_drip"
+    ],
+    "deep_fryer_thermite": [
+     "key_blood_line"
+    ],
+    "deep_fryer_rad": [
+     "key_blood_line"
+    ],
+    "pit_boss_fryer": [
+     "key_blood_line",
+     "mod_drip"
+    ],
+    "pit_boss_napalm": [
+     "key_blood_line",
+     "mod_drip"
+    ],
+    "tesla_rad": [
+     "key_flashpoint"
+    ],
+    "meltdown_ion": [
+     "key_flashpoint"
+    ],
+    "meltdown_napalm": [
+     "key_gatling_drum",
+     "mod_drip"
+    ],
+    "meltdown_lard": [
+     "key_gatling_drum"
+    ],
+    "steeple_hooch": [
+     "key_gatling_drum",
+     "mod_jerrycan"
+    ],
+    "foundry_hooch": [
+     "key_flashpoint"
+    ],
+    "foundry_fryer": [
+     "mod_drip"
+    ],
+    "hellmouth_thermite": [
+     "key_none"
+    ],
+    "hellmouth_napalm": [
+     "key_flashpoint",
+     "mod_drip"
+    ],
+    "hellmouth_ion": [
+     "mod_drip"
+    ],
+    "boiler_room_lard": [
+     "key_flashpoint"
+    ],
+    "boiler_room_rad": [
+     "key_flashpoint"
+    ],
+    "boiler_room_fryer": [
+     "mod_drip"
+    ],
+    "glacier_rad": [
+     "key_fever_grip",
+     "mod_jerrycan"
+    ],
+    "slow_cooker_fryer": [
+     "key_shoggoth_bladder"
+    ],
+    "moonshine_run_lard": [
+     "key_none"
+    ],
+    "moonshine_run_fryer": [
+     "key_shoggoth_bladder"
+    ],
+    "bandolier_ion": [
+     "key_none",
+     "mod_primer"
+    ],
+    "cocktail_hour_thermite": [
+     "key_none",
+     "mod_primer"
+    ],
+    "cocktail_hour_hooch": [
+     "mod_primer"
+    ]
+   }
+  }
+ ]
 }
