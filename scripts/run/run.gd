@@ -351,7 +351,10 @@ func reaction_fx(e: Enemy, id: String, key: int) -> void:
 	if sim:
 		return
 	var col: Color = lo["tanks"][key]["color"] if key >= 0 and key < lo["tanks"].size() else Color.WHITE
-	_num(e.position + e.hit_offset + Vector2(0, -e.height * 0.35), String(RunReactions.NAMES.get(id, id.to_upper())), col.lightened(0.25), 22, 0.9, 30.0)
+	var n := e.word_n if clock - e.word_t < 0.4 else 0
+	e.word_t = clock
+	e.word_n = n + 1
+	_num(e.position + e.hit_offset + Vector2(0, -e.height * 0.35 - 24.0 * n), String(RunReactions.NAMES.get(id, id.to_upper())), col.lightened(0.25), 22, 0.9, 30.0)
 	if fire_sim:
 		fire_sim.reaction(e.position + e.hit_offset, id, key, e.height)
 

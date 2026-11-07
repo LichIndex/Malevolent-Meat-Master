@@ -41,6 +41,8 @@ var hot_oil_pow := 1.0               # (its strength: TUNE_REACTIONS x the Fryer
 var fallout := {}                    # Fallout: tank key -> until when its stacks age like Rad Syrup's
 var tar_until := -99.0               # Tar: slowed hard
 var tar_pow := 1.0
+var word_t := -99.0                  # when a reaction's word last popped here, and how many are up
+var word_n := 0                      # (two at once stack, one above the other)
 
 var num_acc := 0.0
 var num_timer := 0.0
