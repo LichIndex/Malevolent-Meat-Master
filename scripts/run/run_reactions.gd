@@ -143,7 +143,7 @@ func _spatter(e: Enemy, ka: int, lc: float) -> void:
 	var n: Enemy = near[0]
 	var now: float = n.local_clock(run.clock)
 	for lot in (e.burns[ka] as BurnStacks).sample(minf(1.0, Balance.SPATTER_SHARE * Balance.TUNE_REACTIONS), lc):
-		n.add_stacks(ka, float(lot[1]), int(lot[2]), now + float(lot[0]))
+		n.add_stacks(ka, float(lot[1]), int(lot[2]), now + float(lot[0]), -1.0, int(lot[3]))
 	_went(e, "spatter", ka)
 	run.reaction_link(e, n, "spatter", ka)
 
@@ -171,7 +171,7 @@ func _inferno(e: Enemy, lc: float) -> void:
 	for n in run.effects._nearest(e.position, Balance.INFERNO_TARGETS, Balance.SPATTER_REACH, {e: true}):
 		var now: float = n.local_clock(run.clock)
 		for lot in lots:
-			n.add_stacks(kn, float(lot[1]), int(lot[2]), now + float(lot[0]))
+			n.add_stacks(kn, float(lot[1]), int(lot[2]), now + float(lot[0]), -1.0, int(lot[3]))
 		run.reaction_link(e, n, "inferno", kn)
 	_went(e, "inferno", kn)
 
@@ -189,6 +189,6 @@ func _arc(e: Enemy, lc: float) -> void:
 	var n: Enemy = near[0]
 	var now: float = n.local_clock(run.clock)
 	for lot in (e.burns[kr] as BurnStacks).sample_aged(minf(1.0, Balance.ARC_SHARE * Balance.TUNE_REACTIONS), lc):
-		n.add_stacks(kr, float(lot[1]), int(lot[2]), now + float(lot[0]), now - float(lot[3]))
+		n.add_stacks(kr, float(lot[1]), int(lot[2]), now + float(lot[0]), now - float(lot[3]), int(lot[4]))
 	_went(e, "arc", kr)
 	run.reaction_link(e, n, "arc", kr)

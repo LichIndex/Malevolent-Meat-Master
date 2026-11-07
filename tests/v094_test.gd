@@ -169,6 +169,17 @@ func _lard_napalm() -> void:
 		"Napalm on Lard: SPATTER, Lard jumps to the mutant next door")
 	_land(e, "fuel_lard")
 	check(int(run.reactions.counts.get("burnoff", 0)) == 1, "a reaction waits out its cooldown (%.1f s) on the same mutant" % Balance.REACT_CD)
+	# a stack burns off once: later burn-offs only take the stacks that came after
+	_clear()
+	e = _mutant()
+	_land(e, "fuel_napalm")
+	_land(e, "fuel_lard")
+	b = e.burns[_key("fuel_napalm")]
+	var d1 := b.damage_sum
+	run.clock += 0.6
+	_land(e, "fuel_napalm", 0)
+	_land(e, "fuel_lard")
+	check(int(run.reactions.counts.get("burnoff", 0)) == 2 and is_equal_approx(b.damage_sum, d1), "and a stack burns off only once (no runaway: %.1f -> %.1f)" % [d1, b.damage_sum])
 	_clear()
 
 
