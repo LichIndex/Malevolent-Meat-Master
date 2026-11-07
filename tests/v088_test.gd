@@ -193,7 +193,17 @@ func _loadouts() -> void:
 	check(String(G.loadouts[G.order_loadout_index(o)]["name"]) == "My Grease", "you can rename it; it stays the order's")
 	G.remove_order_at(G.order_index("custom_2", 0))
 	var kept := G.loadouts.filter(func(l): return String(l["name"]) == "My Grease")
-	check(kept.size() == 1 and not kept[0].has("order") and String(kept[0]["note"]) == G.ORDER_LOADOUT_DONE, "when the order goes, its loadout stays as a plain one")
+	check(kept.size() == 1 and not kept[0].has("order") and String(kept[0]["note"]) == G.ORDER_LOADOUT_DONE, "cancel the order and a loadout you renamed stays, as a plain one")
+	var t := G.new_custom_ad()
+	G.order_ad(t, 0)
+	var to: Dictionary = G.orders()[G.order_index(t, 0)]
+	check(G.order_loadout_index(to) >= 0, "(another order, with its loadout)")
+	G._order_loadout_left(to, true)
+	var kept2 := G.loadouts.filter(func(l): return String(l["name"]).begins_with("ORDER: MY BUILD") and not l.has("order"))
+	check(kept2.size() == 1, "a matched order's loadout stays, as a plain one")
+	G.loadouts.erase(kept2[0])
+	G.remove_order_at(G.order_index(t, 0))
+	G.delete_custom_ad(t)
 	G.order_ad("grease_bomber", 0)
 	o = G.orders()[G.order_index("grease_bomber", 0)]
 	li = G.order_loadout_index(o)
@@ -216,7 +226,7 @@ func _delete() -> void:
 	check(G.order_index(id) >= 0, "a custom build on order")
 	G.delete_custom_ad(id)
 	check(G.custom_ad(id).is_empty() and G.order_index(id) < 0 and BuildAds.get_ad(id).is_empty(), "thrown away with its orders")
-	check(G.loadouts.any(func(l): return String(l["name"]).begins_with("ORDER: MY BUILD") and not l.has("order")), "its order's loadout stays, as a plain one")
+	check(not G.loadouts.any(func(l): return String(l["name"]).begins_with("ORDER: MY BUILD")), "and a cancelled order's loadout goes with it (you didn't rename it)")
 
 
 func _editor() -> void:

@@ -6996,9 +6996,9 @@ func remove_order_at(i: int) -> void:
 		return
 	_note("EIGHTBALL", "order removed: %s for %s" % [l[i]["ad"], order_for_name(int(l[i]["for"]))])
 	var lst := goal_list(list_of(l[i]))      # v0.8.4: whichever list holds it
+	_order_loadout_left(l[i], false)         # v0.8.8: its loadout goes too, unless you renamed it
 	lst.remove_at(_index_same(lst, l[i]))
 	release_order_locks()                    # v0.8.3: its parts go back unless another order needs them
-	sync_order_loadouts()                    # v0.8.8: its loadout stays, as a plain one
 	_commit()
 
 
@@ -7302,10 +7302,27 @@ func delete_custom_ad(id: String) -> void:
 # ----------------------------------------------------------------------- v0.8.8: order loadouts
 ## Every order keeps a saved loadout: the best kit you own for it right now (what the 8-Ball would
 ## put on its recipient), kept up to date as parts come in, are crafted or go. Its "order" names the
-## order ({ad, for}); you can rename it. When the order leaves the list its loadout stays, as an
-## ordinary loadout. Delete an order's loadout and that order keeps none.
+## order ({ad, for}); you can rename it. When the order is matched its loadout stays, as an ordinary
+## loadout; cancel the order and its loadout goes too (so SCRAP WHAT NO ORDER WANTS can clear its
+## parts), unless you renamed it. Delete an order's loadout and that order keeps none.
 const ORDER_LOADOUT_NOTE := "Kept up to date by the 8-Ball: the best you own for this order."
 const ORDER_LOADOUT_DONE := "The order's kit when it left the 8-Ball's list."
+
+
+## An order left the list: matched, its loadout stays (a plain one); cancelled, it goes too, unless
+## you renamed it (then it's yours).
+func _order_loadout_left(o: Dictionary, matched: bool) -> void:
+	var i := order_loadout_index(o)
+	if i < 0:
+		return
+	var l: Dictionary = loadouts[i]
+	var ad := BuildAds.get_ad(String(o.get("ad", "")))
+	if not matched and String(l["name"]) == order_loadout_name(ad, order_for_name(int(o.get("for", 0)))):
+		loadouts.remove_at(i)
+		_note("LOADOUT", "dropped with its order: %s" % l["name"])
+		return
+	l.erase("order")
+	l["note"] = ORDER_LOADOUT_DONE
 const ORDER_LOADOUT_EVERY := 2.0          # seconds between checks (only after a change)
 var _ol_rev := -1
 var _ol_t := 0.0
@@ -7361,16 +7378,19 @@ func sync_order_loadouts() -> bool:
 
 
 ## What the 8-Ball would put on for the ad, as a loadout's parts and tanks (the current owner's).
+## Only parts the build wants go in: a slot with nothing for it is left out (putting the loadout on
+## keeps what's worn there), so a stand-in part isn't kept from scrapping by an order's loadout.
 func _order_snapshot(ad: Dictionary) -> Dictionary:
 	var plan := plan_for_ad(ad)
 	var parts := {}
 	for slot in ItemDB.SLOTS:
-		var uid := int(plan["eq"].get(slot, 0))
-		if uid != 0 and not find_item(uid).is_empty():
-			parts[slot] = uid
+		var it := find_item(int(plan["eq"].get(slot, 0)))
+		if not it.is_empty() and ad_wants(it, ad, false):
+			parts[slot] = int(it["uid"])
 	var tk := []
 	for t in plan["tanks"]:
-		tk.append({"fuel": String(t["fuel"]), "mod": int(t["mod"])})
+		var m := find_item(int(t["mod"]))
+		tk.append({"fuel": String(t["fuel"]), "mod": int(t["mod"]) if not m.is_empty() and ad_wants(m, ad, false) else 0})
 	return {"parts": parts, "tanks": tk}
 
 
@@ -7683,6 +7703,7 @@ func _check_orders() -> Array:
 			if goal_kind(o) == "gear" and goal_done(o):
 				done.append("%s for %s" % [BuildAds.get_ad(String(o["ad"]))["product"], order_for_name(int(o["for"])).to_lower()])
 				eightball["matched"] = int(eightball.get("matched", 0)) + 1
+				_order_loadout_left(o, true)            # v0.8.8: the finished kit stays, as a plain loadout
 				lst.remove_at(_index_same(lst, o))
 	if not done.is_empty():
 		_note("EIGHTBALL", "matched: %s" % ", ".join(PackedStringArray(done)))

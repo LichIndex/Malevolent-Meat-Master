@@ -19,7 +19,7 @@ The sixth build of the pig-with-a-flamethrower extraction game. It is v0.5 (live
 - **Order loadouts.** Every order, for an ad or a build of your own, keeps a saved loadout on the Loadout tab named **ORDER: <NAME>**. It holds the best kit you own for the order right now, which is what the 8-Ball would put on.
   - It updates by itself as parts come in from runs and crew trips, or are crafted or scrapped.
   - You can rename it.
-  - When the order leaves the list, its loadout stays as an ordinary loadout.
+  - When the order is matched, its loadout stays as an ordinary loadout. If you cancel the order, its loadout goes too, unless you renamed it.
   - If you delete it while the order is still on, that order keeps no loadout.
   - Like every saved loadout, its parts are never scrapped.
 
