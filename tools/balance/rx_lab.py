@@ -4,8 +4,9 @@ another tank is clearly better or dry), with reactions on and the bot rotating i
 ROT s (as a player leaning on reactions would), and with reactions off and rotating (what rotating
 costs by itself). Reactions off with the usual bot is the re-lab (b093 base, same seeds).
 
-    python3 tools/balance/rx_lab.py run proposals/adopted_v089.json tag [rules.json]
-    python3 tools/balance/rx_lab.py report tag
+    python3 tools/balance/rx_lab.py run proposals/adopted_v089.json tag [rules.json] [on,on_rot]
+    python3 tools/balance/rx_lab.py report tag [rot_from]
+(a run of only some variants takes the rest, off_rot, from rot_from's runs: reactions off don't change)
 """
 from __future__ import annotations
 
@@ -29,13 +30,15 @@ ROT = 1.0
 BASE = "b093"
 
 
-def run(prop_path: str, tag: str, rules_path: str = "") -> None:
+def run(prop_path: str, tag: str, rules_path: str = "", only: str = "") -> None:
     L.FPS = "30"
     prop = json.loads(Path(prop_path).read_text())
     rules = json.loads(Path(rules_path).read_text()) if rules_path else {}
     state = P.load()["builds"]
     jobs = []
     variants = [("on", {}, {}), ("on_rot", {"rotate_every": ROT}, {}), ("off_rot", {"rotate_every": ROT}, {"TUNE_REACTIONS": 0.0})]
+    if only:
+        variants = [v for v in variants if v[0] in only.split(",")]
     with R._AffixRanges(prop):
         for bid, raw in state.items():
             if len(raw["fuels"]) < 2:
@@ -63,8 +66,13 @@ def _base() -> pd.DataFrame:
     return c[(c["variant"] == "base") & c["seed"].isin(["601", "602"])]
 
 
-def report(tag: str) -> pd.DataFrame:
+def report(tag: str, rot_from: str = "") -> pd.DataFrame:
     d = pd.read_csv(RESULTS / f"rx_{tag}_runs.csv")
+    if rot_from:
+        o = pd.read_csv(RESULTS / f"rx_{rot_from}_runs.csv")
+        o = o[o["id"].str.contains("__off_rot_")].copy()
+        o["id"] = o["id"].str.replace(f"{rot_from}_", f"{tag}_", n=1, regex=False)
+        d = pd.concat([d, o], ignore_index=True)
     d["build"] = d["id"].str.replace(f"{tag}_", "", n=1, regex=False).str.split("__").str[0]
     d["variant"] = d["id"].str.split("__").str[1].str.rsplit("_", n=1).str[0]
     base = _base().groupby("build")["threat"].mean()
@@ -97,6 +105,6 @@ def report(tag: str) -> pd.DataFrame:
 
 if __name__ == "__main__":
     if sys.argv[1] == "run":
-        run(sys.argv[2], sys.argv[3], sys.argv[4] if len(sys.argv) > 4 else "")
+        run(sys.argv[2], sys.argv[3], sys.argv[4] if len(sys.argv) > 4 else "", sys.argv[5] if len(sys.argv) > 5 else "")
     else:
-        report(sys.argv[2])
+        report(sys.argv[2], sys.argv[3] if len(sys.argv) > 3 else "")
