@@ -980,8 +980,9 @@ static func _limits_text() -> String:
 static func _help() -> String:
 	var L := PackedStringArray()
 	L.append("### Saves")
-	L.append("- Every version keeps its own save, so updating never breaks your game. The main menu offers to **import** the newest older save while the new one has no progress.")
-	L.append("- The game saves after every change. Settings has the window size, fullscreen, fire effects, an FPS counter, VSync and a frame limit.")
+	L.append("- **%d save slots.** The main menu's **SAVE SLOTS** shows what each holds (runs, best threat, Energy Sprinkles, time played, cats, parts, when it was saved) and has **PLAY**, **NEW GAME**, **IMPORT** and **DELETE** for each. Starting over or deleting a slot that holds a game asks first; deleting takes its backup and career journal too. The game opens on the slot you played last, and the Esc menu names it. Settings and the BALANCE menu are shared by every slot." % GameState.SLOT_COUNT)
+	L.append("- Every version keeps its own saves, so updating never breaks your game. **IMPORT** brings the newest older version's save into a slot (that save itself isn't changed); the main menu also offers it while the slot in use has no progress.")
+	L.append("- The game saves after every change, keeping the save before as a backup. Settings has the window size, fullscreen, fire effects, an FPS counter, VSync and a frame limit.")
 	L.append("")
 	L.append("### The BALANCE menu")
 	L.append("- In the Esc menu and on the main menu: a slider for each of these, to try the game tuned your way: %s." % _tuning_names())

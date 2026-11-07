@@ -21,7 +21,7 @@ var current := ""
 func _ready() -> void:
 	name = "Guide"
 	process_mode = Node.PROCESS_MODE_ALWAYS      # opens over a paused run
-	set_anchors_preset(Control.PRESET_FULL_RECT)
+	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)   # v0.7.10: and the offsets (it had no size on the main menu, so its dim and click-block did nothing)
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	theme = UITheme.get_theme()
 	visible = false

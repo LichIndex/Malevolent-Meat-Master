@@ -8,10 +8,16 @@ signal changed                       # structural change: rebuild UI
 signal ticked                        # idle tick: refresh numbers/timers
 signal notify(text: String, color: Color)
 
-const SAVE_PATH := "user://meatmaster_v079_save.json"
+const SAVE_PATH := "user://meatmaster_v0710_save.json"
+## v0.7.10: three save slots. Slot 1 is SAVE_PATH; slots 2 and 3 add "_2" and "_3" before ".json"
+## (slot_path). The slot last played is remembered in Settings (save_slot).
+const SLOT_COUNT := 3
 const SAVE_VERSION := 3            # 3 = v0.4 (loadouts, lanes, Library); 2 = v0.3, still loads
 
 var save_path: String = SAVE_PATH
+var slot := 1                        # v0.7.10: the save slot in use
+var slot_base: String = SAVE_PATH    # slot 1's file; tests point it elsewhere
+var slot_live := true                # false once the slot in use is deleted: nothing is saved until a new game, a load or an import
 ## v0.6: the career bot turns this off; every change otherwise writes the save file.
 var autosave := true
 var time_offset := 0.0               # tests fast-forward time with this
@@ -125,6 +131,8 @@ var exo_mats := {}                   # exotic material id -> count
 func _ready() -> void:
 	Content.ensure_loaded()            # effects and sets must exist before the save is read
 	rng.randomize()
+	slot = clampi(Settings.save_slot, 1, SLOT_COUNT)
+	save_path = slot_path(slot)
 	for a in OS.get_cmdline_user_args():   # balance lab and test runs: "-- save=user://x.json" keeps the real save untouched
 		if a.begins_with("save="):
 			save_path = a.substr(5)
@@ -135,10 +143,21 @@ func _ready() -> void:
 			_write_wiki_and_quit(a.substr(13))
 			return
 	notify.connect(DebugLog.note)       # v0.7.1: every toast goes into the debug log too
+	_open_slot_file()
+	_start_session()
+
+
+## Load the slot's file, or start a new game in it if there's none (or it can't be read).
+func _open_slot_file() -> void:
+	slot_live = true
 	if not load_game():
 		new_game()
 	else:
 		_note("SAVE", "loaded %s: %s" % [ProjectSettings.globalize_path(save_path), save_summary()])
+
+
+## What happens once a save is in place: the time away, milestones and the journal's session line.
+func _start_session() -> void:
 	if load_problem != "":
 		_note("SAVE", "problem: " + load_problem)
 	var away := now() - last_tick
@@ -216,6 +235,7 @@ func _default_stats() -> Dictionary:
 
 
 func new_game() -> void:
+	slot_live = true
 	_reset_state()
 	_journal_reset()
 	save_game()
@@ -311,7 +331,7 @@ func _reset_state() -> void:
 
 
 func save_game() -> void:
-	if not autosave:
+	if not autosave or not slot_live:
 		return
 	var data := {
 		"version": SAVE_VERSION, "cash": cash, "mats": mats, "shards": shards, "ingredients": ingredients,
@@ -403,6 +423,7 @@ func _set_aside(path: String) -> String:
 ## Saves from earlier versions, newest first: label, user folder, file, save version.
 ## Each version keeps its own user folder, so playing one never touches another.
 const OLD_SAVES := [
+	["v0.7.9", "MalevolentMeatMaster_v079", "meatmaster_v079_save.json", 3],
 	["v0.7.8", "MalevolentMeatMaster_v078", "meatmaster_v078_save.json", 3],
 	["v0.7.7", "MalevolentMeatMaster_v077", "meatmaster_v077_save.json", 3],
 	["v0.7.6", "MalevolentMeatMaster_v076", "meatmaster_v076_save.json", 3],
@@ -429,14 +450,21 @@ const OLD_SAVES := [
 ]
 
 
-func _old_save_path(entry: Array) -> String:
-	return OS.get_user_data_dir().get_base_dir().path_join(str(entry[1])).path_join(str(entry[2]))
+## v0.7.10: an entry may carry a 5th number, its build's slot count; slot n of such a build adds
+## "_n" before ".json". A build with one save offers it to every slot.
+func _old_save_path(entry: Array, n := 1) -> String:
+	var file := str(entry[2])
+	if n > 1 and entry.size() > 4 and n <= int(entry[4]):
+		file = file.trim_suffix(".json") + "_%d.json" % n
+	return OS.get_user_data_dir().get_base_dir().path_join(str(entry[1])).path_join(file)
 
 
-## The newest earlier save on this computer: {label, path, version}, or {} if none.
-func older_save() -> Dictionary:
+## The newest earlier save on this computer for slot n: {label, path, version}, or {} if none.
+func older_save(n := -1) -> Dictionary:
+	if n < 1:
+		n = slot
 	for e in OLD_SAVES:
-		var p := _old_save_path(e)
+		var p := _old_save_path(e, n)
 		if FileAccess.file_exists(p):
 			return {"label": e[0], "path": p, "version": e[3]}
 	return {}
@@ -453,6 +481,108 @@ func import_older() -> bool:
 	if o.is_empty():
 		return false
 	return _import_from(str(o["path"]), int(o["version"]))
+
+
+# ======================================================================= v0.7.10: save slots
+## Slot n's file (1 is slot_base, the others add "_n" before ".json").
+func slot_path(n: int) -> String:
+	if n <= 1:
+		return slot_base
+	return slot_base.trim_suffix(".json") + "_%d.json" % n
+
+
+## What slot n holds, without loading it: {slot, exists, current, runs, best_threat, cash,
+## play_time, crew, parts, saved (unix time)}, or {slot, exists: false}. "problem" if it can't be read.
+## The slot in use reports what's in memory.
+func slot_info(n: int) -> Dictionary:
+	var p := slot_path(n)
+	var out := {"slot": n, "exists": false, "current": n == slot and save_path == p}
+	if n == slot and save_path == p and slot_live:
+		out.merge({"exists": true, "runs": int(stats["runs"]), "best_threat": int(stats["best_threat"]), "cash": cash,
+			"play_time": float(stats.get("play_time", 0.0)), "crew": crew.size(), "parts": stash.size(), "saved": now()}, true)
+		return out
+	var src := p if FileAccess.file_exists(p) else (p + ".bak" if FileAccess.file_exists(p + ".bak") else "")
+	if src == "":
+		return out
+	out["exists"] = true
+	out["saved"] = FileAccess.get_modified_time(src)
+	var j := JSON.new()
+	if j.parse(FileAccess.get_file_as_string(src)) != OK or typeof(j.data) != TYPE_DICTIONARY:
+		out["problem"] = "CAN'T BE READ"
+		return out
+	var d: Dictionary = j.data
+	var st: Dictionary = d.get("stats", {}) if typeof(d.get("stats", {})) == TYPE_DICTIONARY else {}
+	out.merge({"runs": int(st.get("runs", 0)), "best_threat": int(st.get("best_threat", 0)), "cash": int(d.get("cash", 0)),
+		"play_time": float(st.get("play_time", 0.0)), "crew": (d.get("crew", []) as Array).size() if d.get("crew", []) is Array else 0,
+		"parts": (d.get("stash", []) as Array).size() if d.get("stash", []) is Array else 0}, true)
+	return out
+
+
+## Switch to slot n: the slot in use is saved first, then n is loaded (a new game if it's empty),
+## with its time away counted. Remembered for the next start.
+func use_slot(n: int) -> void:
+	n = clampi(n, 1, SLOT_COUNT)
+	if n == slot and save_path == slot_path(n) and slot_live:
+		return
+	_leave_slot(n)
+	_open_slot_file()
+	_start_session()
+	changed.emit()
+
+
+## A new game in slot n (whatever it held is replaced).
+func new_game_in(n: int) -> void:
+	n = clampi(n, 1, SLOT_COUNT)
+	_leave_slot(n)
+	new_game()
+	_start_session()
+
+
+## The newest earlier build's save into slot n (replacing what it held). False if there's none
+## or it can't be read; then the slot keeps what it had.
+func import_older_into(n: int) -> bool:
+	n = clampi(n, 1, SLOT_COUNT)
+	var o := older_save(n)
+	if o.is_empty():
+		return false
+	_leave_slot(n)
+	slot_live = true
+	if _import_from(str(o["path"]), int(o["version"])):
+		_start_session()
+		return true
+	if not load_game():
+		_reset_state()
+		slot_live = false
+	changed.emit()
+	return false
+
+
+## Delete slot n's save, its backup and its career journal. Deleting the slot in use leaves an
+## empty game that isn't saved until a new game, a load or an import.
+func delete_slot(n: int) -> void:
+	n = clampi(n, 1, SLOT_COUNT)
+	var p := slot_path(n)
+	DebugLog.event("SAVE", "deleted slot %d (%s)" % [n, ProjectSettings.globalize_path(p)])
+	if n == slot and save_path == p:
+		slot_live = false
+		_reset_state()
+	for f in [p, p + ".bak", p + ".tmp", journal_path(p)]:
+		if FileAccess.file_exists(f):
+			DirAccess.remove_absolute(ProjectSettings.globalize_path(f))
+	changed.emit()
+
+
+func _leave_slot(n: int) -> void:
+	save_game()
+	slot = n
+	save_path = slot_path(n)
+	load_problem = ""
+	run_cut_off = false
+	_save_timer = 0.0
+	_tick_timer = 0.0
+	Settings.save_slot = n
+	if autosave:
+		Settings.save()
 
 
 ## Where a v0.3 save would be (its own user folder, next to this version's).
@@ -4563,7 +4693,7 @@ func _crew_kit_text(e: Dictionary) -> String:
 
 ## v0.7.1: what a save holds, in one line for the debug log.
 func save_summary() -> String:
-	return "%d runs, best threat %d, %s Sprinkles, %d parts, %d still plots, crew %d, %d kills" % [int(stats["runs"]), int(stats["best_threat"]),
+	return "slot %d, %d runs, best threat %d, %s Sprinkles, %d parts, %d still plots, crew %d, %d kills" % [slot, int(stats["runs"]), int(stats["best_threat"]),
 		UITheme.grouped(int(cash)), stash.size(), plots.size(), crew.size(), int(stats["kills"])]
 
 
@@ -4656,7 +4786,7 @@ var journal_force := false           # the career bot's journal=1: keep a journa
 
 ## One journal line (a no-op while saving is off: the balance lab, a dump).
 func journal(cat: String, msg: String, data: Dictionary = {}) -> void:
-	if not autosave and not journal_force:
+	if (not autosave and not journal_force) or not slot_live:
 		return
 	var e := {"t": snappedf(now(), 0.01), "pt": int(stats.get("play_time", 0.0)), "r": int(stats.get("runs", 0)), "c": cat}
 	if msg != "":

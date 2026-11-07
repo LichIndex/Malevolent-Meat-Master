@@ -1,6 +1,7 @@
 extends Control
-## Main menu: Continue (or Start), New Game, Settings, Quit. The pig poses
-## with whatever flamethrower the save has equipped.
+## Main menu: Continue (or Start), Save Slots (v0.7.10: three games; new games and imports happen
+## there), Settings, Guide, Balance, Quit. The pig poses with whatever flamethrower the slot in
+## use has equipped.
 ##
 ## The layout lives in scenes/main_menu.tscn and can be edited in the 2D
 ## editor (move the panel, restyle buttons, change texts). The background and
@@ -21,7 +22,9 @@ extends Control
 @onready var settings_layer: Control = %SettingsLayer
 @onready var settings: SettingsPanel = %Settings
 
-var _import_button: Button          # v0.4: bring a v0.3 save over
+var _import_button: Button          # v0.4: bring an older build's save over (into the slot in use)
+var slots: SaveSlotsPanel            # v0.7.10: SAVE SLOTS
+var leave_for_hub := true            # tests turn this off so CONTINUE doesn't change the scene
 var guide: GuidePanel                # v0.7.4: the guide (GUIDE or F1)
 var balance: BalancePanel            # v0.7.7: the BALANCE menu
 var _flame: CPUParticles2D
@@ -35,7 +38,19 @@ func _ready() -> void:
 	_build_pig()
 	_title_y = title_box.position.y
 	continue_button.pressed.connect(_on_continue)
-	new_game_button.pressed.connect(func(): _show_confirm(true))
+	# v0.7.10: NEW GAME became SAVE SLOTS (a new game is started in a slot there)
+	new_game_button.text = "SAVE SLOTS"
+	new_game_button.tooltip_text = "Three games, each in its own save: play, start over, import an older build's save or delete."
+	new_game_button.pressed.connect(_open_slots)
+	slots = SaveSlotsPanel.new()
+	add_child(slots)
+	slots.closed.connect(func():
+		_refresh()
+		new_game_button.grab_focus())
+	slots.slots_changed.connect(func():
+		_build_pig()
+		_refresh())
+	slots.play.connect(_play_slot)
 	settings_button.pressed.connect(_open_settings)
 	# v0.7.2: the Windows download is a debug build (full error logging); say so
 	var footer := get_node_or_null("Footer") as Label
@@ -105,14 +120,16 @@ func _has_progress() -> bool:
 
 
 func _refresh() -> void:
-	var progress := _has_progress()
+	var progress := _has_progress() and GameState.slot_live
 	continue_button.text = "CONTINUE" if progress else "START"
-	new_game_button.visible = progress
-	save_summary.visible = progress
-	save_summary.text = "RUNS %d  ·  BEST THREAT %d  ·  %s ENERGY SPRINKLES" % [
-		int(GameState.stats["runs"]), int(GameState.stats["best_threat"]), UITheme.money(GameState.cash)]
+	save_summary.visible = true
+	save_summary.text = ("SLOT %d  ·  RUNS %d  ·  BEST THREAT %d  ·  %s ENERGY SPRINKLES" % [GameState.slot,
+		int(GameState.stats["runs"]), int(GameState.stats["best_threat"]), UITheme.money(GameState.cash)]) if progress else "SLOT %d  ·  A NEW GAME" % GameState.slot
+	save_summary.add_theme_color_override("font_color", Color(0.659, 0.592, 0.486))
 	if _import_button:
-		_import_button.visible = not progress and GameState.has_older_save()
+		var older := GameState.older_save()
+		_import_button.visible = not progress and not older.is_empty()
+		_import_button.text = "IMPORT %s SAVE" % str(older.get("label", ""))
 
 
 func _build_pig() -> void:
@@ -166,7 +183,24 @@ func _process(delta: float) -> void:
 
 func _on_continue() -> void:
 	Sfx.play("ui_click", 0.0, 0.0)
-	get_tree().change_scene_to_file("res://scenes/hub.tscn")
+	if not GameState.slot_live:            # the slot in use was deleted: a new game there
+		GameState.use_slot(GameState.slot)
+	if leave_for_hub:
+		get_tree().change_scene_to_file("res://scenes/hub.tscn")
+
+
+func _open_slots() -> void:
+	Sfx.play("ui_click", -6.0, 0.0)
+	slots.open()
+
+
+## SAVE SLOTS > PLAY (or NEW GAME): load that slot and go in.
+func _play_slot(n: int) -> void:
+	GameState.use_slot(n)
+	slots.close()
+	_build_pig()
+	_refresh()
+	_on_continue()
 
 
 func _show_confirm(on: bool) -> void:
@@ -178,7 +212,7 @@ func _show_confirm(on: bool) -> void:
 
 
 func _on_new_game() -> void:
-	GameState.new_game()
+	GameState.new_game_in(GameState.slot)
 	Sfx.play("death", -6.0, 0.0)
 	confirm_layer.visible = false
 	_build_pig()
@@ -188,12 +222,13 @@ func _on_new_game() -> void:
 
 func _on_import() -> void:
 	var older := GameState.older_save()
-	if GameState.import_older():
+	if GameState.import_older_into(GameState.slot):
 		Sfx.play("buy", -4.0, 0.0)
 		_build_pig()
 		_refresh()
 		save_summary.visible = true
 		save_summary.text = "%s SAVE IMPORTED  ·  %s" % [str(older.get("label", "")), save_summary.text]
+		_import_button.visible = false
 		continue_button.grab_focus()
 	else:
 		save_summary.visible = true
@@ -206,7 +241,7 @@ func _open_settings() -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if event.is_action_pressed("guide") and not guide.visible and not settings_layer.visible:
+	if event.is_action_pressed("guide") and not guide.visible and not settings_layer.visible and not slots.visible:
 		guide.open("start")
 		get_viewport().set_input_as_handled()
 		return

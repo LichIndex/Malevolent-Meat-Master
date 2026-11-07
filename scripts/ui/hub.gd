@@ -327,7 +327,7 @@ func _welcome() -> void:
 
 func open_menu() -> void:
 	game_menu.guide_page = guide_page()
-	game_menu.open("hub", "THE SMOKEHOUSE")
+	game_menu.open("hub", "THE SMOKEHOUSE  ·  SAVE SLOT %d" % GameState.slot)
 
 
 func open_status() -> void:
