@@ -263,7 +263,7 @@ func save() -> void:
 
 
 ## The FPS readout sits on its own top layer so it shows over the hub, menus and runs.
-const HUB_FPS_POS := Vector2(842, 699)  # v0.9.1, right-aligned to x 1030 (was 318, 66: on the tabs once there were eight)
+const HUB_FPS_POS := Vector2(842, 701)  # v0.9.1, right-aligned to x 1030 (was 318, 66: on the tabs once there were eight)
 
 
 func _make_fps_counter() -> void:

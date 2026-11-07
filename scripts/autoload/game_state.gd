@@ -10,7 +10,7 @@ signal kitchen_changed               # v0.8.3: pots, sauces, the counter, the sm
 signal wallet_changed                # v0.8.3: only amounts changed (Sprinkles, materials): refresh numbers and prices
 signal notify(text: String, color: Color)
 
-const SAVE_PATH := "user://meatmaster_v091_save.json"
+const SAVE_PATH := "user://meatmaster_v092_save.json"
 ## v0.7.10: three save slots. Slot 1 is SAVE_PATH; slots 2 and 3 add "_2" and "_3" before ".json"
 ## (slot_path). The slot last played is remembered in Settings (save_slot).
 const SLOT_COUNT := 3
@@ -496,6 +496,7 @@ func _set_aside(path: String) -> String:
 ## Saves from earlier versions, newest first: label, user folder, file, save version.
 ## Each version keeps its own user folder, so playing one never touches another.
 const OLD_SAVES := [
+	["v0.9.1", "MalevolentMeatMaster_v091", "meatmaster_v091_save.json", 3, 3],
 	["v0.9.0", "MalevolentMeatMaster_v090", "meatmaster_v090_save.json", 3, 3],
 	["v0.8.9", "MalevolentMeatMaster_v089", "meatmaster_v089_save.json", 3, 3],
 	["v0.8.8", "MalevolentMeatMaster_v088", "meatmaster_v088_save.json", 3, 3],
@@ -3837,14 +3838,14 @@ func ad_plan(ad: Dictionary) -> Array:
 				"dest": bd, "done": false, "farm": bd != ""})
 		else:
 			out.append({"kind": "fuel", "text": "BUILD A %s STILL (PRODUCTION)" % fname, "dest": "", "done": false, "farm": false})
-	# the set (v0.8.8: a custom build may have none)
+	# the set (v0.8.8: a custom build may have none; v0.9.2: or two)
 	var ck := BuildAds.check(ad)
-	if BuildAds.has_set(ad):
-		var sd := String(SetDB.SETS.get(ad["set"], {}).get("dest", ""))
+	for st in ck["sets"]:
+		var sd := String(SetDB.SETS.get(st["id"], {}).get("dest", ""))
 		if sd == "":
 			sd = home                       # a rare set drops anywhere
-		out.append({"kind": "set", "text": "%d OF %d %s PIECES (THEY DROP MOST AT %s)" % [int(ck["set"]["have"]), BuildAds.SET_NEEDS, BuildAds.set_label(ad), BuildAds.dest_name(sd)],
-			"dest": sd, "done": int(ck["set"]["have"]) >= BuildAds.SET_NEEDS, "farm": true})
+		out.append({"kind": "set", "text": "%d OF %d %s PIECES (THEY DROP MOST AT %s)" % [int(st["have"]), int(st["need"]), String(st["name"]).to_upper(), BuildAds.dest_name(sd)],
+			"dest": sd, "done": int(st["have"]) >= int(st["need"]), "farm": true})
 	# lanes at the top tier
 	var top := top_tier()
 	var missing := []
@@ -3889,6 +3890,11 @@ func ad_plan(ad: Dictionary) -> Array:
 		else:
 			out.append({"kind": "exotic", "text": "%s: %s (CRAFT > EXOTICS)" % [up["name"], "BUY THE BLUEPRINT AND CRAFT IT" if not exotic_blueprints.has(xid) else "CRAFT IT"],
 				"dest": "", "done": false, "farm": false})
+	# v0.9.2: the mutations it seeks: Mutated and Malevolent parts roll them (deeper runs drop more of
+	# those), and Refine > MUTATE rerolls one for Mutagen
+	for m in ck["muts"]:
+		out.append({"kind": "mutation", "text": "A PART OF THE BUILD WITH %s (MUTATED AND MALEVOLENT PARTS ROLL ONE; REFINE > MUTATE REROLLS ONE FOR MUTAGEN)" % String(m["name"]).to_upper(),
+			"dest": home, "done": bool(m["have"]), "farm": true})
 	return out
 
 
@@ -4077,14 +4083,15 @@ func plan_best_power() -> Dictionary:
 
 
 ## Rank a part for an ad's slot: on the ad's lane first, then tier, then a piece of the ad's set,
-## then quality, then how many of the ad's affixes it has.
+## then quality, then a mutation it seeks (v0.9.2), then how many of the ad's affixes it has.
 func _ad_rank(it: Dictionary, ad: Dictionary, lane: String) -> int:
 	var aff := 0
 	for a in it.get("affixes", []):
 		if (ad["aff"] as Array).has(String(a.get("id", ""))):
 			aff += 1
-	return (100000 if item_lane(it) == lane else 0) + item_tier(it) * 1000 + (100 if BuildAds.has_set(ad) and item_set(it) == String(ad["set"]) else 0) \
-		+ int(it.get("quality", 0)) * 10 + aff
+	var mut := 5 if (ad.get("mut", []) as Array).has(String(it.get("behavior", ""))) and String(it.get("behavior", "")) != "" else 0
+	return (100000 if item_lane(it) == lane else 0) + item_tier(it) * 1000 + (100 if BuildAds.set_need(ad, item_set(it)) > 0 else 0) \
+		+ int(it.get("quality", 0)) * 10 + mut + aff
 
 
 ## EQUIP BEST for an ad: its keystone, then for every other slot the best part on the ad's lane
@@ -4126,15 +4133,38 @@ func plan_for_ad(ad: Dictionary) -> Dictionary:
 				best_p = pw
 				best_it = it
 		eq[slot] = int(best_it["uid"])
-	# the set: swap pieces in (cheapest first) until 4 are worn
-	var sid := String(ad["set"])
-	var have := int(_set_counts(eq).get(sid, 0)) if sid != "" else BuildAds.SET_NEEDS
-	if have < BuildAds.SET_NEEDS:
+	# the set: swap pieces in (cheapest first) until 4 are worn (v0.9.2: each set it wants, in
+	# order, never taking a slot from a piece of another set it wants)
+	for sw_set in BuildAds.set_wants(ad):
+		_plan_set_swaps(ad, eq, kslot, String(sw_set[0]), int(sw_set[1]))
+	# the exotic upgrade in its slot (any gun slot: v0.8.8 a custom build's, v0.9.0 an ad's too)
+	var up := BuildAds.upgrade(ad)
+	var xslot := String(up.get("slot", ""))
+	if not up.is_empty() and kslot != xslot and xslot in ItemDB.SLOTS:
+		var exs := _wearable(xslot).filter(func(it): return String(it["base"]) == String(up["id"]))
+		if not exs.is_empty():
+			var cur_ig := find_item(int(eq.get(xslot, 0)))
+			var cs := item_set(cur_ig)
+			if BuildAds.set_need(ad, cs) == 0 or int(_set_counts(eq).get(cs, 0)) > BuildAds.set_need(ad, cs):
+				exs.sort_custom(func(a, b): return int(a["quality"]) > int(b["quality"]))
+				eq[xslot] = int(exs[0]["uid"])
+	_plan_mutations(ad, eq, kslot, xslot)
+	return _plan_tanks(ad, eq, tk, kslot, before)
+
+
+## v0.9.2: swap pieces of one set the ad wants into the planned kit (cheapest first) until `need`
+## are worn. Slots holding the keystone are left alone, and so are pieces of another set the ad
+## wants, unless that set has more on than it needs.
+func _plan_set_swaps(ad: Dictionary, eq: Dictionary, kslot: String, sid: String, need: int) -> void:
+	var counts := _set_counts(eq)
+	var have := int(counts.get(sid, 0))
+	if have < need:
 		var swaps := []
 		for slot in ItemDB.SLOTS:
 			if slot == kslot and _is_keystone(find_item(int(eq.get(slot, 0)))):
 				continue
-			if item_set(find_item(int(eq.get(slot, 0)))) == sid:
+			var cur_set := item_set(find_item(int(eq.get(slot, 0))))
+			if cur_set == sid or BuildAds.set_need(ad, cur_set) > 0 and int(counts.get(cur_set, 0)) <= BuildAds.set_need(ad, cur_set):
 				continue
 			var lane := String(ad["lanes"][slot])
 			var pieces := _wearable(slot).filter(func(it): return item_set(it) == sid)
@@ -4147,21 +4177,58 @@ func plan_for_ad(ad: Dictionary) -> Dictionary:
 		swaps.sort_custom(func(a, b): return int(a["cost"]) < int(b["cost"]))
 		if have + swaps.size() >= 2:
 			for sw in swaps:
-				if have >= BuildAds.SET_NEEDS:
+				if have >= need:
 					break
+				var was := item_set(find_item(int(eq.get(sw["slot"], 0))))
+				if BuildAds.set_need(ad, was) > 0:
+					if int(counts.get(was, 0)) <= BuildAds.set_need(ad, was):
+						continue                     # (another set's surplus ran out)
+					counts[was] = int(counts[was]) - 1
 				eq[sw["slot"]] = sw["uid"]
 				have += 1
-	# the exotic upgrade in its slot (any gun slot: v0.8.8 a custom build's, v0.9.0 an ad's too)
-	var up := BuildAds.upgrade(ad)
-	var xslot := String(up.get("slot", ""))
-	if not up.is_empty() and kslot != xslot and xslot in ItemDB.SLOTS:
-		var exs := _wearable(xslot).filter(func(it): return String(it["base"]) == String(up["id"]))
-		if not exs.is_empty():
-			var cur_ig := find_item(int(eq.get(xslot, 0)))
-			if sid == "" or item_set(cur_ig) != sid or have > BuildAds.SET_NEEDS:
-				exs.sort_custom(func(a, b): return int(a["quality"]) > int(b["quality"]))
-				eq[xslot] = int(exs[0]["uid"])
-	# tanks: the ad's fuels first, then the mods on its lane
+
+
+## v0.9.2: a mutation the ad seeks that no planned part has: swap in a part that has it, on the same
+## footing (the same set's piece for a set piece, else on the ad's lane, at most a tier lower), in a
+## slot that isn't the keystone's or the exotic's and doesn't hold another mutation it seeks.
+func _plan_mutations(ad: Dictionary, eq: Dictionary, kslot: String, xslot: String) -> void:
+	var muts := BuildAds.mutations(ad)
+	if muts.is_empty():
+		return
+	var worn := {}
+	for slot in ItemDB.SLOTS:
+		worn[String(find_item(int(eq.get(slot, 0))).get("behavior", ""))] = true
+	for m in muts:
+		if worn.has(m):
+			continue
+		var pick := {}
+		var pick_slot := ""
+		var pick_r := -1
+		for slot in ItemDB.SLOTS:
+			var cur := find_item(int(eq.get(slot, 0)))
+			if slot == kslot and _is_keystone(cur) or slot == xslot and String(cur.get("base", "")).begins_with("exo_"):
+				continue
+			if muts.has(String(cur.get("behavior", ""))):
+				continue
+			var lane := String(ad["lanes"].get(slot, ""))
+			var cset := item_set(cur)
+			for it in _wearable(slot):
+				if String(it.get("behavior", "")) != m or _is_keystone(it) or String(it["base"]).begins_with("exo_"):
+					continue
+				var ok := item_set(it) == cset if BuildAds.set_need(ad, cset) > 0 else (item_lane(it) == lane and item_tier(it) >= item_tier(cur) - 1)
+				var r := _ad_rank(it, ad, lane)
+				if ok and r > pick_r:
+					pick = it
+					pick_slot = slot
+					pick_r = r
+		if not pick.is_empty():
+			eq[pick_slot] = int(pick["uid"])
+			worn[m] = true
+
+
+## plan_for_ad's tanks: the ad's fuels first, then the mods on its lane.
+func _plan_tanks(ad: Dictionary, eq: Dictionary, tk: Array, kslot: String, before: float) -> Dictionary:
+	var kid := BuildAds.key_id(ad)
 	var probe := equipped
 	equipped = eq
 	var mounts := mount_count()
@@ -4248,7 +4315,7 @@ func ad_wants(it: Dictionary, ad: Dictionary, worth := true) -> bool:
 	if worth:
 		var tier := clampi(int(it["tier"]), 0, 4) if it.has("tier") else int(pd.get("tier", 0))
 		t_ok = tier >= maxi(1, top_tier() - 1)
-	if BuildAds.has_set(ad) and String(pd.get("set", "")) == String(ad["set"]):
+	if BuildAds.set_need(ad, String(pd.get("set", ""))) > 0:      # v0.9.2: a piece of any set it wants
 		return t_ok
 	if not t_ok:
 		return false
@@ -4281,8 +4348,17 @@ func ad_match_missing(ad: Dictionary) -> Array:
 			continue                       # (the exotic upgrade, in whichever slot it goes)
 		if item_lane(it) != String(ad["lanes"][slot]) or item_tier(it) < top:
 			miss.append("%s T%d" % [BuildAds.lane_name(ad["lanes"][slot]), top])
-	if BuildAds.has_set(ad) and int(_set_counts(equipped).get(String(ad["set"]), 0)) < BuildAds.SET_NEEDS:
-		miss.append("%d %s pieces" % [BuildAds.SET_NEEDS, BuildAds.set_label(ad)])
+	for w in BuildAds.set_wants(ad):                    # v0.9.2: each set it wants
+		if int(_set_counts(equipped).get(String(w[0]), 0)) < int(w[1]):
+			miss.append("%d %s pieces" % [int(w[1]), BuildAds.set_name(String(w[0]))])
+	var worn_b := {}                                     # v0.9.2: the mutations it seeks, anywhere in the kit
+	for slot in ItemDB.SLOTS:
+		worn_b[String(find_item(int(equipped.get(slot, 0))).get("behavior", ""))] = true
+	for t in tanks:
+		worn_b[String(find_item(int(t["mod"])).get("behavior", ""))] = true
+	for m in BuildAds.mutations(ad):
+		if not worn_b.has(m):
+			miss.append("%s mutation" % BuildAds.mutation_name(m))
 	var loaded := tanks.map(func(t): return String(t["fuel"]))
 	for f in ad["fuels"]:
 		if not loaded.has(f):
@@ -4493,27 +4569,34 @@ func eightball_craft_plan(ad: Dictionary) -> Array:
 		return out
 	var top := top_tier()
 	var ck := BuildAds.check(ad)
-	# 1. set pieces
-	var sid := String(ad["set"])
-	var have := int(ck["set"]["have"])
-	if SetDB.SETS.has(sid) and have < BuildAds.SET_NEEDS:
+	# 1. set pieces (v0.9.2: of each set it wants; a slot the first set's pieces take isn't
+	# offered to the second)
+	var kslot := BuildAds.key_slot(ad)
+	var taken := {}
+	for st in ck["sets"]:
+		var sid := String(st["id"])
+		var have := int(st["have"])
 		var owned_slots := {}
 		for it in stash:
 			if item_set(it) == sid and available_to_owner(it):
 				owned_slots[item_slot(it)] = true
-		var kslot := BuildAds.key_slot(ad)
+		for sl in owned_slots:
+			taken[sl] = true
+		if not SetDB.SETS.has(sid) or have >= int(st["need"]):
+			continue
 		for piece in SetDB.SETS[sid]["pieces"]:
-			if have >= BuildAds.SET_NEEDS:
+			if have >= int(st["need"]):
 				break
 			var slot := String(ItemDB.part_def(piece).get("slot", ""))
-			if owned_slots.has(slot) or slot == kslot:
+			if owned_slots.has(slot) or slot == kslot or taken.has(slot):
 				continue
-			out.append({"kind": "set", "id": piece, "label": "%s (%s)" % [ItemDB.part_def(piece).get("name", piece), BuildAds.set_label(ad)]})
+			out.append({"kind": "set", "id": piece, "label": "%s (%s)" % [ItemDB.part_def(piece).get("name", piece), String(st["name"])]})
+			taken[slot] = true
 			have += 1
-	# 1b. the set's pieces on the wrong lane, re-forged into the build's lane for their slot
+	# 1b. the sets' pieces on the wrong lane, re-forged into the build's lane for their slot
 	var kslot2 := BuildAds.key_slot(ad)
 	for it in stash:
-		if sid == "" or item_set(it) != sid or part_out(int(it["uid"])) or not available_to_owner(it):
+		if BuildAds.set_need(ad, item_set(it)) == 0 or part_out(int(it["uid"])) or not available_to_owner(it):
 			continue
 		var slot2 := item_slot(it)
 		if slot2 == kslot2 or not ad["lanes"].has(slot2):
@@ -4535,6 +4618,24 @@ func eightball_craft_plan(ad: Dictionary) -> Array:
 		var xid := String(up["id"])
 		if not stash.any(func(it): return String(it.get("base", "")) == xid and available_to_owner(it)) and (exotic_blueprints.has(xid) or can_buy_exotic_blueprint(xid)):
 			out.append({"kind": "exotic", "id": xid, "label": String(up["name"])})
+	# 4. v0.9.2: a mutation it seeks that no part of the build has: MUTATE a worn part of the build
+	# (Mutated or Malevolent, not the keystone or the exotic, not one carrying another it seeks)
+	var muts := BuildAds.mutations(ad)
+	var used_uids := {}
+	for m in ck["muts"]:
+		if bool(m["have"]):
+			continue
+		var best := {}
+		for slot in ItemDB.SLOTS:
+			var it := find_item(int(equipped.get(slot, 0)))
+			if it.is_empty() or used_uids.has(int(it["uid"])) or not can_mutate(it) or _is_keystone(it) or String(it["base"]).begins_with("exo_") \
+					or muts.has(String(it.get("behavior", ""))) or not ad_wants(it, ad, false):
+				continue
+			if best.is_empty() or _ad_rank(it, ad, String(ad["lanes"].get(slot, ""))) > _ad_rank(best, ad, String(ad["lanes"].get(item_slot(best), ""))):
+				best = it
+		if not best.is_empty():
+			used_uids[int(best["uid"])] = true
+			out.append({"kind": "mutate", "id": int(best["uid"]), "beh": String(m["id"]), "label": "%s, MUTATED FOR %s" % [item_name(best), String(m["name"]).to_upper()]})
 	return out
 
 
@@ -4588,6 +4689,14 @@ func _eightball_craft_pass(ad: Dictionary, floor_cash: int, made: Array) -> void
 					buy_exotic_blueprint(xid)
 				if exotic_blueprints.has(xid) and _eb_affords(exotic_cost(xid), floor_cash):
 					it = craft_exotic(xid)
+			"mutate":                                    # v0.9.2: one reroll a go (it may miss)
+				var mit := find_item(int(step["id"]))
+				if mit.is_empty() or not _eb_affords(mutate_cost(mit), floor_cash) or not mutate(int(step["id"])):
+					continue
+				if not is_locked(mit):
+					_eb_lock(mit)
+				made.append("%s mutated (%s)" % [item_name(mit), BuildAds.mutation_name(String(mit.get("behavior", "")))])
+				continue
 		if not it.is_empty():
 			_eb_lock(it)
 			made.append(item_name(it))
@@ -7192,6 +7301,7 @@ func _stock_ok() -> bool:
 ## gun slot (an ad's is always its fuel's igniter).
 const CUSTOM_MAX_FUELS := 4
 const CUSTOM_MAX_AFFIXES := 3
+const CUSTOM_MAX_MUTATIONS := 2      # v0.9.2: mutations a build can seek (one of each is all a kit uses)
 const CUSTOM_NAME_MAX := 32
 var custom_ads: Array = []
 var next_custom := 1
@@ -7234,6 +7344,7 @@ func _kit_as_ad() -> Dictionary:
 	var exo := ""
 	var sets := {}
 	var affs := {}
+	var muts := []
 	for slot in ItemDB.SLOTS:
 		var it := find_item(int(equipped.get(slot, 0)))
 		var base := String(it.get("base", ""))
@@ -7249,10 +7360,17 @@ func _kit_as_ad() -> Dictionary:
 		for a in it.get("affixes", []):
 			var aid := String(a.get("id", ""))
 			affs[aid] = int(affs.get(aid, 0)) + 1
+		var bid := String(it.get("behavior", ""))
+		if bid != "" and not muts.has(bid) and muts.size() < CUSTOM_MAX_MUTATIONS:
+			muts.append(bid)                   # v0.9.2: the mutations you wear
 	var best_set := ""
 	for s in sets:
 		if int(sets[s]) >= 2 and (best_set == "" or int(sets[s]) > int(sets[best_set])):
 			best_set = s
+	var second := ""                          # v0.9.2: and a second set, when 2 or more of it are worn
+	for s in sets:
+		if s != best_set and int(sets[s]) >= 2 and (second == "" or int(sets[s]) > int(sets[second])):
+			second = s
 	var aff_ids := affs.keys()
 	aff_ids.sort_custom(func(a, b): return int(affs[a]) > int(affs[b]) or (int(affs[a]) == int(affs[b]) and String(a) < String(b)))
 	var fuels := []
@@ -7262,8 +7380,14 @@ func _kit_as_ad() -> Dictionary:
 			fuels.append(String(t["fuel"]))
 			if mod == "":
 				mod = item_lane(find_item(int(t["mod"])))
-	return {"set": best_set, "dest": destination, "fuels": fuels, "lanes": lanes, "key": key, "mod": mod,
-		"aff": aff_ids.slice(0, CUSTOM_MAX_AFFIXES), "upgrade": {"exotic": exo} if exo != "" else {}}
+	var out := {"set": best_set, "dest": destination, "fuels": fuels, "lanes": lanes, "key": key, "mod": mod,
+		"aff": aff_ids.slice(0, CUSTOM_MAX_AFFIXES), "upgrade": {"exotic": exo} if exo != "" else {}, "mut": muts}
+	if best_set != "":
+		out["set_n"] = clampi(int(sets[best_set]), 2, BuildAds.SET_NEEDS)
+	if second != "":
+		out["set2"] = second
+		out["set2_n"] = clampi(int(sets[second]), 2, BuildAds.SET_NEEDS)
+	return out
 
 
 ## A custom build made whole: unknown lanes become the slot's first lane, unknown sets none, a
@@ -7312,25 +7436,54 @@ func _sanitize_custom_ad(d: Dictionary) -> Dictionary:
 	var name := String(d.get("product", "")).strip_edges().substr(0, CUSTOM_NAME_MAX)
 	if name == "":
 		name = "MY BUILD"
-	return {"id": id, "custom": true, "product": name, "arch": "Custom", "tagline": "Built to your own spec.", "pitch": "", "how": [],
-		"set": sid, "dest": dest, "fuels": fuels, "lanes": lanes, "key": key, "mod": mod, "aff": aff, "lab": 0.0, "upgrade": up}
+	# v0.9.2: a second set (mix and match) and how many pieces of each: 2-4 apiece, and no more
+	# pieces than the slots the keystone leaves (when there are too many, the second set gives way first)
+	var set_n := clampi(int(d.get("set_n", BuildAds.SET_NEEDS)), 2, BuildAds.SET_NEEDS)
+	var s2 := String(d.get("set2", ""))
+	if not SetDB.SETS.has(s2) or s2 == sid or sid == "":
+		s2 = ""
+	var s2n := clampi(int(d.get("set2_n", 2)), 2, BuildAds.SET_NEEDS)
+	var room := ItemDB.SLOTS.size() - (1 if not key.is_empty() and String(key[0]) in ItemDB.SLOTS else 0)
+	if s2 != "":
+		while set_n + s2n > room and s2n > 2:
+			s2n -= 1
+		while set_n + s2n > room and set_n > 2:
+			set_n -= 1
+	var mut := []
+	for m in (d.get("mut", []) if d.get("mut", []) is Array else []):
+		if ItemDB.BEHAVIORS.has(String(m)) and not mut.has(String(m)) and mut.size() < CUSTOM_MAX_MUTATIONS:
+			mut.append(String(m))
+	var out := {"id": id, "custom": true, "product": name, "arch": "Custom", "tagline": "Built to your own spec.", "pitch": "", "how": [],
+		"set": sid, "dest": dest, "fuels": fuels, "lanes": lanes, "key": key, "mod": mod, "aff": aff, "lab": 0.0, "upgrade": up, "mut": mut}
+	if sid != "":
+		out["set_n"] = set_n
+	if s2 != "":
+		out["set2"] = s2
+		out["set2_n"] = s2n
+	return out
 
 
 ## Change one thing in a custom build. field: "product", "set" ("" none), "key" (a keystone id, ""
 ## none), "mod", "dest", "exotic" ("" none), "lane:<slot>", "aff:<i>" or "fuel:<i>" ("" takes it
 ## out; fuel 0 is the signature). A keystone and an exotic in the same slot: the newer one stays.
+## v0.9.2: "set_n" and "set2_n" (pieces, 2-4), "set2" (a second set, "" none), "mut:<i>" (a mutation
+## to seek, "" takes it out).
 func set_custom_field(id: String, field: String, value) -> bool:
 	var i := _custom_index(id)
 	if i < 0:
 		return false
 	var d: Dictionary = custom_ads[i].duplicate(true)
-	var v := String(value)
+	var v := str(value)
 	var up_slot := String(ExoticDB.get_exotic(String(d["upgrade"].get("exotic", ""))).get("slot", "")) if not d["upgrade"].is_empty() else ""
 	match field:
 		"product":
 			d["product"] = v
 		"set":
 			d["set"] = v
+		"set_n", "set2_n":                       # v0.9.2: pieces of the first or second set
+			d[field] = int(v)
+		"set2":                                  # v0.9.2: a second set ("" none)
+			d["set2"] = v
 		"key":
 			d["key"] = [] if v == "" else ["", v]
 			if v != "" and ItemDB.KEYSTONES.has(v) and String(ItemDB.KEYSTONES[v]["slot"]) == up_slot:
@@ -7350,14 +7503,15 @@ func set_custom_field(id: String, field: String, value) -> bool:
 				return false
 			if parts[0] == "lane":
 				d["lanes"][parts[1]] = v
-			elif parts[0] in ["aff", "fuel"]:
-				var arr: Array = (d["aff"] if parts[0] == "aff" else d["fuels"]).duplicate()
+			elif parts[0] in ["aff", "fuel", "mut"]:
+				var key_f := {"aff": "aff", "fuel": "fuels", "mut": "mut"}[parts[0]] as String
+				var arr: Array = (d.get(key_f, []) as Array).duplicate()
 				var k := int(parts[1])
 				while arr.size() <= k:
 					arr.append("")
 				arr[k] = v
 				arr = arr.filter(func(x): return String(x) != "")
-				d["aff" if parts[0] == "aff" else "fuels"] = arr
+				d[key_f] = arr
 			else:
 				return false
 	custom_ads[i] = _sanitize_custom_ad(d)
@@ -7605,8 +7759,10 @@ func _order_role(it: Dictionary, ad: Dictionary) -> String:
 	if base.begins_with("exo_"):
 		return "exo:" + base
 	var slot := item_slot(it)
-	if BuildAds.has_set(ad) and item_set(it) == String(ad["set"]):
-		return "set:%s:%s" % [ad["set"], slot]
+	if (ad.get("mut", []) as Array).has(String(it.get("behavior", ""))) and String(it.get("behavior", "")) != "":
+		return "mut:%s:%s" % [it["behavior"], slot]      # v0.9.2: the best part with a mutation it seeks is kept too
+	if BuildAds.set_need(ad, item_set(it)) > 0:
+		return "set:%s:%s" % [item_set(it), slot]
 	if slot == "tankmod":
 		return "mod:" + String(ad["mod"])
 	return "lane:%s:%s" % [slot, String(ad["lanes"].get(slot, ""))]

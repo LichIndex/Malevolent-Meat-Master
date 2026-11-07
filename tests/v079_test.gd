@@ -60,9 +60,9 @@ func _hub() -> Node:
 func _identity() -> void:
 	var dir := String(ProjectSettings.get_setting("application/config/custom_user_dir_name"))
 	# (v0.7.10 runs these checks too)
-	check(dir in ["MalevolentMeatMaster_v079", "MalevolentMeatMaster_v0710", "MalevolentMeatMaster_v0711", "MalevolentMeatMaster_v0712", "MalevolentMeatMaster_v080", "MalevolentMeatMaster_v081", "MalevolentMeatMaster_v082", "MalevolentMeatMaster_v083", "MalevolentMeatMaster_v084", "MalevolentMeatMaster_v085", "MalevolentMeatMaster_v086", "MalevolentMeatMaster_v087", "MalevolentMeatMaster_v088", "MalevolentMeatMaster_v089", "MalevolentMeatMaster_v090", "MalevolentMeatMaster_v091"] and GameState.SAVE_PATH == "user://meatmaster_%s_save.json" % dir.trim_prefix("MalevolentMeatMaster_"), "this build keeps its own save folder and file")
-	check(str(GameState.OLD_SAVES[0][0]) in ["v0.7.8", "v0.7.9", "v0.7.10", "v0.7.11", "v0.7.12", "v0.8.0", "v0.8.1", "v0.8.2", "v0.8.3", "v0.8.4", "v0.8.5", "v0.8.6", "v0.8.7", "v0.8.8", "v0.8.9", "v0.9.0"] and GameState.OLD_SAVES.any(func(e): return str(e[2]) == "meatmaster_v078_save.json"), "the newest older build's save is offered first, and v0.7.8 is on the list")
-	check(Wiki._version() in ["v0.7.9", "v0.7.10", "v0.7.11", "v0.7.12", "v0.8.0", "v0.8.1", "v0.8.2", "v0.8.3", "v0.8.4", "v0.8.5", "v0.8.6", "v0.8.7", "v0.8.8", "v0.8.9", "v0.9.0", "v0.9.1"], "the guide is for this build")
+	check(dir in ["MalevolentMeatMaster_v079", "MalevolentMeatMaster_v0710", "MalevolentMeatMaster_v0711", "MalevolentMeatMaster_v0712", "MalevolentMeatMaster_v080", "MalevolentMeatMaster_v081", "MalevolentMeatMaster_v082", "MalevolentMeatMaster_v083", "MalevolentMeatMaster_v084", "MalevolentMeatMaster_v085", "MalevolentMeatMaster_v086", "MalevolentMeatMaster_v087", "MalevolentMeatMaster_v088", "MalevolentMeatMaster_v089", "MalevolentMeatMaster_v090", "MalevolentMeatMaster_v091", "MalevolentMeatMaster_v092"] and GameState.SAVE_PATH == "user://meatmaster_%s_save.json" % dir.trim_prefix("MalevolentMeatMaster_"), "this build keeps its own save folder and file")
+	check(str(GameState.OLD_SAVES[0][0]) in ["v0.7.8", "v0.7.9", "v0.7.10", "v0.7.11", "v0.7.12", "v0.8.0", "v0.8.1", "v0.8.2", "v0.8.3", "v0.8.4", "v0.8.5", "v0.8.6", "v0.8.7", "v0.8.8", "v0.8.9", "v0.9.0", "v0.9.1"] and GameState.OLD_SAVES.any(func(e): return str(e[2]) == "meatmaster_v078_save.json"), "the newest older build's save is offered first, and v0.7.8 is on the list")
+	check(Wiki._version() in ["v0.7.9", "v0.7.10", "v0.7.11", "v0.7.12", "v0.8.0", "v0.8.1", "v0.8.2", "v0.8.3", "v0.8.4", "v0.8.5", "v0.8.6", "v0.8.7", "v0.8.8", "v0.8.9", "v0.9.0", "v0.9.1", "v0.9.2"], "the guide is for this build")
 	var mm := (load("res://scenes/main_menu.tscn") as PackedScene).instantiate()
 	var foot := ""
 	for l in mm.find_children("*", "Label", true, false):
@@ -172,7 +172,8 @@ func _check() -> void:
 	var gb := BuildAds.get_ad("grease_bomber")
 	var nzl := String(gb["lanes"]["nozzle"])
 	var ck := BuildAds.check(gb)
-	check(ck["total"] == 8 + 1 + 2, "the Grease Bomber's box: 7 slots and the tank mod, the set, two fuels (%d)" % ck["total"])
+	var nm := BuildAds.mutations(gb).size()                 # (v0.9.2: and the mutations it seeks)
+	check(ck["total"] == 8 + 1 + 2 + nm, "the Grease Bomber's box: 7 slots and the tank mod, the set, two fuels (%d)" % ck["total"])
 	check(ck["fuels"][0]["have"] == G.fuel_built("fuel_lard") and not ck["fuels"][1]["have"], "a fuel counts when you have its still")
 	var noz: Dictionary = ck["lines"].filter(func(l): return l["slot"] == "nozzle")[0]
 	check(not noz["have"] and noz["name"] == BuildAds.lane_name(nzl), "no %s nozzle yet: NEED" % BuildAds.lane_name(nzl))
@@ -242,7 +243,7 @@ func _tab() -> void:
 	var how := sr.find_child("How", true, false) as RichTextLabel
 	check(how != null and how.get_parsed_text().contains("GREASE FIRE SET") and how.get_parsed_text().contains("BLOOD LINE KEYSTONE"), "HOW IT WORKS explains the set and the keystone")
 	var box := sr.find_child("Box", true, false) as GridContainer
-	check(box != null and box.columns == 3 and box.get_child_count() == 3 * (8 + 1 + 2), "WHAT'S IN THE BOX: 8 slots, the set and 2 fuels, three columns (%d cells)" % (box.get_child_count() if box else -1))
+	check(box != null and box.columns == 3 and box.get_child_count() == 3 * (8 + 1 + 2 + BuildAds.mutations(gb).size()), "WHAT'S IN THE BOX: 8 slots, the set, its mutations and 2 fuels, three columns (%d cells)" % (box.get_child_count() if box else -1))
 	var cells := []
 	for c in box.get_children():
 		if c is Label:

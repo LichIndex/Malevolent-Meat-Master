@@ -61,10 +61,10 @@ func _frames(n := 2) -> void:
 func _identity() -> void:
 	var dir := String(ProjectSettings.get_setting("application/config/custom_user_dir_name"))
 	# (v0.8.2 runs these checks too)
-	check(dir in ["MalevolentMeatMaster_v081", "MalevolentMeatMaster_v082", "MalevolentMeatMaster_v083", "MalevolentMeatMaster_v084", "MalevolentMeatMaster_v085", "MalevolentMeatMaster_v086", "MalevolentMeatMaster_v087", "MalevolentMeatMaster_v088", "MalevolentMeatMaster_v089", "MalevolentMeatMaster_v090", "MalevolentMeatMaster_v091"] and GameState.SAVE_PATH == "user://meatmaster_%s_save.json" % dir.trim_prefix("MalevolentMeatMaster_"), "this build keeps its own save folder and file")
+	check(dir in ["MalevolentMeatMaster_v081", "MalevolentMeatMaster_v082", "MalevolentMeatMaster_v083", "MalevolentMeatMaster_v084", "MalevolentMeatMaster_v085", "MalevolentMeatMaster_v086", "MalevolentMeatMaster_v087", "MalevolentMeatMaster_v088", "MalevolentMeatMaster_v089", "MalevolentMeatMaster_v090", "MalevolentMeatMaster_v091", "MalevolentMeatMaster_v092"] and GameState.SAVE_PATH == "user://meatmaster_%s_save.json" % dir.trim_prefix("MalevolentMeatMaster_"), "this build keeps its own save folder and file")
 	var e: Array = GameState.OLD_SAVES.filter(func(x): return str(x[0]) == "v0.8.0")[0]
-	check(str(GameState.OLD_SAVES[0][0]) in ["v0.8.0", "v0.8.1", "v0.8.2", "v0.8.3", "v0.8.4", "v0.8.5", "v0.8.6", "v0.8.7", "v0.8.8", "v0.8.9", "v0.9.0"] and str(e[2]) == "meatmaster_v080_save.json" and e.size() == 5 and int(e[4]) == 3, "a v0.8.0 save is offered, slot by slot")
-	check(Wiki._version() in ["v0.8.1", "v0.8.2", "v0.8.3", "v0.8.4", "v0.8.5", "v0.8.6", "v0.8.7", "v0.8.8", "v0.8.9", "v0.9.0", "v0.9.1"], "the guide is for this build")
+	check(str(GameState.OLD_SAVES[0][0]) in ["v0.8.0", "v0.8.1", "v0.8.2", "v0.8.3", "v0.8.4", "v0.8.5", "v0.8.6", "v0.8.7", "v0.8.8", "v0.8.9", "v0.9.0", "v0.9.1"] and str(e[2]) == "meatmaster_v080_save.json" and e.size() == 5 and int(e[4]) == 3, "a v0.8.0 save is offered, slot by slot")
+	check(Wiki._version() in ["v0.8.1", "v0.8.2", "v0.8.3", "v0.8.4", "v0.8.5", "v0.8.6", "v0.8.7", "v0.8.8", "v0.8.9", "v0.9.0", "v0.9.1", "v0.9.2"], "the guide is for this build")
 	var mm := (load("res://scenes/main_menu.tscn") as PackedScene).instantiate()
 	check((mm.get_node("Footer") as Label).text.begins_with(Wiki._version()), "the main menu says this build")
 	mm.free()
@@ -186,6 +186,10 @@ func _fill_for(ad: Dictionary) -> void:
 		else:
 			var it := G.make_item(ItemDB.lane_part(String(sp["id"]), top), 2, [], "")
 			G.stash.append(it)
+	for m in BuildAds.mutations(ad):                 # v0.9.2: a part of the build with the mutation it seeks
+		var pump := BuildAds.slot_part(ad, "pump")
+		if pump["kind"] == "lane":
+			G.stash.append(G.make_item(ItemDB.lane_part(String(pump["id"]), top), 3, [], m))
 	var n := 0
 	for piece in SetDB.SETS[ad["set"]]["pieces"]:
 		if n >= 4:
@@ -305,7 +309,7 @@ func _crafting() -> void:
 	check(not (out.get("crafted", []) as Array).is_empty() or G.eightball_craft_plan(ad).is_empty(), "after a run it crafts the rest (%s)" % str(out.get("crafted", [])))
 	check(G.ad_match_missing(ad).size() < miss_before and not (out.get("on", []) as Array).is_empty(), "and with EQUIP BEST AFTER EACH RUN on, the kit wears it (missing %d, was %d: %s)" % [G.ad_match_missing(ad).size(), miss_before, str(G.ad_match_missing(ad))])
 	check(G.stash.any(func(it): return String(it.get("base", "")) == String(BuildAds.upgrade(ad)["id"])), "the exotic upgrade was crafted (blueprint with favor)")
-	check(G.eightball_craft_plan(ad).filter(func(st): return st["kind"] != "set").is_empty(), "nothing left to craft but what it has")
+	check(G.eightball_craft_plan(ad).filter(func(st): return st["kind"] != "set" and st["kind"] != "mutate").is_empty(), "nothing left to craft but what it has (v0.9.2: a mutation may take more rerolls)")
 	# before a run, with the order not yet worn
 	_rich()
 	G.order_ad("grease_bomber")

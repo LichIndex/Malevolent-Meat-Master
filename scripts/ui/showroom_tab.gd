@@ -524,6 +524,17 @@ func _custom(ad: Dictionary) -> void:
 	var sets := [""] + SetDB.SETS.keys()
 	_pick(g, "SET", "CustomSet", sets.map(func(x): return "NO SET" if x == "" else String(SetDB.SETS[x]["name"])), sets.find(String(ad["set"])),
 		func(i): _set_field(id, "set", sets[i]))
+	# v0.9.2: how many pieces of it, and a second set to mix in
+	var counts := [2, 3, 4]
+	if BuildAds.has_set(ad):
+		_pick(g, "SET PIECES", "CustomSetN", counts.map(func(n): return "%d (UP TO THE %d-PIECE BONUS)" % [n, n]), counts.find(int(ad.get("set_n", BuildAds.SET_NEEDS))),
+			func(i): _set_field(id, "set_n", counts[i]), "How many pieces of the set to wear: 2, 3 and 4 pieces each turn on one more of its bonuses.")
+		var sets2 := [""] + SetDB.SETS.keys().filter(func(x): return x != String(ad["set"]))
+		_pick(g, "SECOND SET", "CustomSet2", sets2.map(func(x): return "NONE" if x == "" else String(SetDB.SETS[x]["name"])), sets2.find(String(ad.get("set2", ""))),
+			func(i): _set_field(id, "set2", sets2[i]), "Mix and match: a second set's 2- or 3-piece bonus beside the first set's. Both counts together can't be more than the slots the keystone leaves.")
+		if String(ad.get("set2", "")) != "":
+			_pick(g, "SECOND SET PIECES", "CustomSet2N", counts.map(func(n): return "%d" % n), counts.find(int(ad.get("set2_n", 2))),
+				func(i): _set_field(id, "set2_n", counts[i]))
 	var keys := [""] + ItemDB.KEYSTONES.keys()
 	_pick(g, "KEYSTONE", "CustomKey", keys.map(func(x): return "NONE" if x == "" else "%s (%s)" % [ItemDB.KEYSTONES[x]["name"], ItemDB.SLOT_NAMES[ItemDB.KEYSTONES[x]["slot"]]]),
 		keys.find(BuildAds.key_id(ad)), func(i): _set_field(id, "key", keys[i]))
@@ -559,6 +570,13 @@ func _custom(ad: Dictionary) -> void:
 		var cur: String = String(ad["aff"][i]) if i < ad["aff"].size() else ""
 		_pick(g, "AFFIX %d" % (i + 1), "CustomAff%d" % i, affs.map(func(a): return "NONE" if a == "" else String(ItemDB.AFFIXES[a]["label"])), affs.find(cur),
 			func(j): _set_field(id, "aff:%d" % i, affs[j]))
+	# v0.9.2: mutations to seek
+	var mutl := [""] + ItemDB.BEHAVIORS.keys()
+	for i in GameState.CUSTOM_MAX_MUTATIONS:
+		var cur: String = String(ad.get("mut", [])[i]) if i < (ad.get("mut", []) as Array).size() else ""
+		_pick(g, "MUTATION %d" % (i + 1), "CustomMut%d" % i, mutl.map(func(m): return "NONE" if m == "" else BuildAds.mutation_name(m).to_upper()), mutl.find(cur),
+			func(j): _set_field(id, "mut:%d" % i, mutl[j]),
+			"A part behavior to seek on any part of the build (one of each is all a kit uses). Mutated and Malevolent parts roll them; Refine > MUTATE rerolls one for Mutagen, and CRAFT FOR THE ORDER does that for you.")
 	for i in GameState.CUSTOM_MAX_FUELS:
 		var fuels: Array = FuelDB.FUELS.keys() if i == 0 else [""] + FuelDB.FUELS.keys()     # (the first can't be none)
 		var cur: String = String(ad["fuels"][i]) if i < ad["fuels"].size() else ""
@@ -636,18 +654,36 @@ func _box(k: PanelKit, ad: Dictionary, col: Color) -> void:
 		wl.custom_minimum_size = Vector2(300, 0)
 		g.add_child(wl)
 		g.add_child(_mark(l["have"], int(l["tier"])))
-	# the set (v0.8.8: a custom build may have none)
-	g.add_child(UITheme.label("SET", 15, UITheme.TEXT_DIM))
-	var sw := UITheme.label(("%d %s PIECES, IN ANY SLOTS" % [BuildAds.SET_NEEDS, BuildAds.set_label(ad).to_upper()]) if BuildAds.has_set(ad) else "NO SET", 15, Color(ItemDB.SET_PIECE_COLOR))
-	sw.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	sw.custom_minimum_size = Vector2(300, 0)
-	sw.tooltip_text = "4 pieces turn on all three bonuses. Each piece rolls a lane of its slot: keep the ones on this build's lanes."
-	sw.mouse_filter = Control.MOUSE_FILTER_PASS
-	g.add_child(sw)
-	var s: Dictionary = ck["set"]
-	var sm := UITheme.label("%d/%d" % [s["have"], s["need"]] if BuildAds.has_set(ad) else "", 15, UITheme.GOOD if s["have"] >= s["need"] else UITheme.BAD)
-	sm.name = "SetMark"
-	g.add_child(sm)
+	# the set (v0.8.8: a custom build may have none; v0.9.2: or two, mixed)
+	var sets: Array = ck["sets"]
+	if sets.is_empty():
+		sets = [{"id": "", "name": "", "have": 0, "need": 0}]
+	for si in sets.size():
+		var st: Dictionary = sets[si]
+		g.add_child(UITheme.label("SET" if si == 0 else "", 15, UITheme.TEXT_DIM))
+		var sw := UITheme.label(("%d %s PIECES, IN ANY SLOTS" % [int(st["need"]), String(st["name"]).to_upper()]) if String(st["id"]) != "" else "NO SET", 15, Color(ItemDB.SET_PIECE_COLOR))
+		sw.name = "SetLine%d" % si
+		sw.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		sw.custom_minimum_size = Vector2(300, 0)
+		sw.tooltip_text = "2, 3 and 4 pieces each turn on one more of the set's bonuses. Each piece rolls a lane of its slot: keep the ones on this build's lanes."
+		sw.mouse_filter = Control.MOUSE_FILTER_PASS
+		g.add_child(sw)
+		var sm := UITheme.label("%d/%d" % [int(st["have"]), int(st["need"])] if String(st["id"]) != "" else "", 15, UITheme.GOOD if int(st["have"]) >= int(st["need"]) else UITheme.BAD)
+		sm.name = "SetMark" if si == 0 else "SetMark%d" % si
+		g.add_child(sm)
+	# v0.9.2: the mutations it seeks
+	for mi in (ck["muts"] as Array).size():
+		var m: Dictionary = ck["muts"][mi]
+		g.add_child(UITheme.label("MUTATION" if mi == 0 else "", 15, UITheme.TEXT_DIM))
+		var gain := float(ad.get("mut_gain", 0.0))
+		var mw := UITheme.label("%s, ON ANY PART OF THE BUILD%s" % [String(m["name"]).to_upper(), ("  (LAB: %+.1f)" % gain) if gain != 0.0 and mi == 0 else ""], 15, Color("c070ff"))
+		mw.name = "MutLine%d" % mi
+		mw.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		mw.custom_minimum_size = Vector2(300, 0)
+		mw.tooltip_text = "%s: %s. One part with it is the whole effect (they don't stack). Mutated and Malevolent parts roll mutations; Refine > MUTATE rerolls one for Mutagen." % [String(m["name"]), String(ItemDB.BEHAVIORS[m["id"]].get("desc", ""))]
+		mw.mouse_filter = Control.MOUSE_FILTER_PASS
+		g.add_child(mw)
+		g.add_child(_mark(bool(m["have"]), 0))
 	var up := BuildAds.upgrade(ad)
 	if bool(ad.get("custom", false)) and not up.is_empty():     # v0.8.8: a custom build's exotic
 		g.add_child(UITheme.label("EXOTIC", 15, UITheme.TEXT_DIM))

@@ -1,0 +1,362 @@
+{
+ "arc_lancer": {
+  "chill": 1.01,
+  "spread": 1.24,
+  "toxic": 0.69,
+  "volatile": 0.01
+ },
+ "bandolier_ion": {
+  "chill": 1.23,
+  "spread": 1.57,
+  "toxic": 0.34,
+  "volatile": 0.08
+ },
+ "bandolier_juggler": {
+  "chill": 1.85,
+  "spread": 1.63,
+  "toxic": 1.31,
+  "volatile": 0.04
+ },
+ "bandolier_lard": {
+  "chill": 1.54,
+  "spread": 2.42,
+  "toxic": 0.48,
+  "volatile": 0.01
+ },
+ "bandolier_napalm": {
+  "chill": 1.78,
+  "spread": 2.19,
+  "toxic": 1.36,
+  "volatile": 0.28
+ },
+ "boiler_furnace": {
+  "chill": 0.0,
+  "spread": 0.0,
+  "toxic": 0.0,
+  "volatile": 0.0
+ },
+ "boiler_room_fryer": {
+  "chill": 0.93,
+  "spread": 0.66,
+  "toxic": 1.24,
+  "volatile": 0.03
+ },
+ "boiler_room_lard": {
+  "chill": 0.0,
+  "spread": 0.0,
+  "toxic": 0.0,
+  "volatile": 0.0
+ },
+ "boiler_room_rad": {
+  "chill": 0.0,
+  "spread": 0.0,
+  "toxic": 0.0,
+  "volatile": 0.0
+ },
+ "cocktail_hour_fryer": {
+  "chill": 0.86,
+  "spread": 1.34,
+  "toxic": 0.81,
+  "volatile": 0.07
+ },
+ "cocktail_hour_hooch": {
+  "chill": 1.09,
+  "spread": 1.59,
+  "toxic": 1.24,
+  "volatile": -0.04
+ },
+ "cocktail_hour_thermite": {
+  "chill": 0.48,
+  "spread": 0.49,
+  "toxic": 0.19,
+  "volatile": -0.0
+ },
+ "cocktail_juggler": {
+  "chill": 1.88,
+  "spread": 3.58,
+  "toxic": 1.63,
+  "volatile": 0.05
+ },
+ "deep_fryer_lard": {
+  "chill": 0.69,
+  "spread": 0.67,
+  "toxic": 0.48,
+  "volatile": -0.12
+ },
+ "deep_fryer_rad": {
+  "chill": 1.12,
+  "spread": 0.85,
+  "toxic": 0.92,
+  "volatile": 0.0
+ },
+ "deep_fryer_thermite": {
+  "chill": 0.75,
+  "spread": 0.68,
+  "toxic": 1.17,
+  "volatile": 0.16
+ },
+ "foundry_fryer": {
+  "chill": 0.0,
+  "spread": 0.0,
+  "toxic": 0.0,
+  "volatile": 0.0
+ },
+ "foundry_furnace": {
+  "chill": 0.34,
+  "spread": 0.11,
+  "toxic": 0.78,
+  "volatile": 0.02
+ },
+ "foundry_hooch": {
+  "chill": 0.0,
+  "spread": 0.0,
+  "toxic": 0.0,
+  "volatile": 0.0
+ },
+ "foundry_rad": {
+  "chill": 0.36,
+  "spread": 0.51,
+  "toxic": 0.66,
+  "volatile": -0.0
+ },
+ "frost_miser": {
+  "chill": 0.15,
+  "spread": 0.84,
+  "toxic": 1.6,
+  "volatile": 0.05
+ },
+ "fry_cook": {
+  "chill": 1.29,
+  "spread": 1.63,
+  "toxic": 0.73,
+  "volatile": 0.03
+ },
+ "glacier_ion": {
+  "chill": 0.57,
+  "spread": 0.68,
+  "toxic": 1.76,
+  "volatile": 0.28
+ },
+ "glacier_rad": {
+  "chill": 0.31,
+  "spread": 0.39,
+  "toxic": 0.38,
+  "volatile": 0.02
+ },
+ "glacier_thermite": {
+  "chill": 0.06,
+  "spread": 0.3,
+  "toxic": 0.62,
+  "volatile": 0.01
+ },
+ "grease_bomber": {
+  "chill": 0.54,
+  "spread": 0.35,
+  "toxic": 0.54,
+  "volatile": -0.01
+ },
+ "grease_fryer": {
+  "chill": 1.01,
+  "spread": 1.07,
+  "toxic": 1.21,
+  "volatile": 0.0
+ },
+ "grease_hooch": {
+  "chill": 1.05,
+  "spread": 1.53,
+  "toxic": 1.29,
+  "volatile": 0.0
+ },
+ "grease_napalm": {
+  "chill": 1.51,
+  "spread": 1.68,
+  "toxic": 1.86,
+  "volatile": 0.0
+ },
+ "hellmouth_furnace": {
+  "chill": 0.0,
+  "spread": 0.0,
+  "toxic": 0.0,
+  "volatile": 0.0
+ },
+ "hellmouth_ion": {
+  "chill": 0.93,
+  "spread": 0.98,
+  "toxic": 1.27,
+  "volatile": 0.23
+ },
+ "hellmouth_napalm": {
+  "chill": 0.0,
+  "spread": 0.0,
+  "toxic": 0.0,
+  "volatile": 0.0
+ },
+ "hellmouth_thermite": {
+  "chill": 0.61,
+  "spread": 1.28,
+  "toxic": 1.11,
+  "volatile": -0.23
+ },
+ "meltdown_ion": {
+  "chill": 0.0,
+  "spread": 0.0,
+  "toxic": 0.0,
+  "volatile": 0.0
+ },
+ "meltdown_lard": {
+  "chill": 1.51,
+  "spread": 1.52,
+  "toxic": 3.31,
+  "volatile": 0.1
+ },
+ "meltdown_napalm": {
+  "chill": 1.23,
+  "spread": 1.8,
+  "toxic": 2.08,
+  "volatile": 0.34
+ },
+ "meltdown_sniper": {
+  "chill": 0.0,
+  "spread": 0.0,
+  "toxic": 0.0,
+  "volatile": 0.0
+ },
+ "moonshine_juggler": {
+  "chill": 1.08,
+  "spread": 2.35,
+  "toxic": 0.79,
+  "volatile": -0.25
+ },
+ "moonshine_run_fryer": {
+  "chill": 1.26,
+  "spread": 1.65,
+  "toxic": 0.85,
+  "volatile": 0.04
+ },
+ "moonshine_run_lard": {
+  "chill": 1.06,
+  "spread": 1.75,
+  "toxic": 0.78,
+  "volatile": -0.07
+ },
+ "moonshine_run_napalm": {
+  "chill": 0.8,
+  "spread": 0.88,
+  "toxic": 0.83,
+  "volatile": -0.08
+ },
+ "pit_boss_fryer": {
+  "chill": 0.48,
+  "spread": 0.62,
+  "toxic": 0.69,
+  "volatile": -0.16
+ },
+ "pit_boss_ion": {
+  "chill": 0.73,
+  "spread": 0.7,
+  "toxic": 0.47,
+  "volatile": -0.02
+ },
+ "pit_boss_napalm": {
+  "chill": 1.05,
+  "spread": 0.96,
+  "toxic": 0.92,
+  "volatile": -0.08
+ },
+ "pit_boss_ring": {
+  "chill": 1.11,
+  "spread": 0.72,
+  "toxic": 1.08,
+  "volatile": 0.08
+ },
+ "slow_cooker": {
+  "chill": 0.95,
+  "spread": 1.88,
+  "toxic": 1.17,
+  "volatile": -0.03
+ },
+ "slow_cooker_fryer": {
+  "chill": 0.54,
+  "spread": 1.22,
+  "toxic": 0.39,
+  "volatile": -0.05
+ },
+ "slow_cooker_ion": {
+  "chill": 0.49,
+  "spread": 1.11,
+  "toxic": 1.49,
+  "volatile": 0.09
+ },
+ "slow_cooker_lard": {
+  "chill": 1.36,
+  "spread": 2.2,
+  "toxic": 1.19,
+  "volatile": 0.06
+ },
+ "steeple_hooch": {
+  "chill": 0.42,
+  "spread": 0.21,
+  "toxic": 0.52,
+  "volatile": 0.01
+ },
+ "steeple_ion": {
+  "chill": 0.0,
+  "spread": 0.0,
+  "toxic": 0.0,
+  "volatile": 0.0
+ },
+ "steeple_marksman": {
+  "chill": 0.48,
+  "spread": 0.17,
+  "toxic": 0.84,
+  "volatile": 0.02
+ },
+ "steeple_rad": {
+  "chill": 0.72,
+  "spread": 0.62,
+  "toxic": 0.45,
+  "volatile": 0.01
+ },
+ "tesla_fryer": {
+  "chill": 0.4,
+  "spread": 0.08,
+  "toxic": 0.8,
+  "volatile": 0.14
+ },
+ "tesla_rad": {
+  "chill": 0.4,
+  "spread": 0.05,
+  "toxic": 0.58,
+  "volatile": 0.02
+ },
+ "tesla_thermite": {
+  "chill": 0.69,
+  "spread": 0.47,
+  "toxic": 0.46,
+  "volatile": 0.01
+ },
+ "thrift_miser": {
+  "chill": 0.55,
+  "spread": 0.92,
+  "toxic": 0.75,
+  "volatile": 0.1
+ },
+ "thrift_shop_hooch": {
+  "chill": 0.71,
+  "spread": 0.6,
+  "toxic": 0.65,
+  "volatile": 0.0
+ },
+ "thrift_shop_napalm": {
+  "chill": 1.2,
+  "spread": 1.86,
+  "toxic": 2.49,
+  "volatile": 0.4
+ },
+ "thrift_shop_rad": {
+  "chill": 0.83,
+  "spread": 0.89,
+  "toxic": 1.06,
+  "volatile": 0.06
+ }
+}

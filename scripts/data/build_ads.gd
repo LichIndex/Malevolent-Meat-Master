@@ -50,6 +50,7 @@ const ADS := [
 		"lanes": {"line": "gusher", "nozzle": "bloom", "chassis": "carousel", "pump": "booster", "igniter": "flash", "filter": "distiller", "shroud": "vent"},
 		"key": [], "mod": "drip", "aff": ["boggy", "sticky", "greasy"],
 		"lab": 26.08, "upgrade": {"exotic": "exo_fryer_nozzle_2", "gain": 1.01, "quip": "Extra crispy, at no extra charge."},
+		"mut": ["spread"], "mut_gain": 1.63,
 	},
 	{
 		"id": "pit_boss_ring", "product": "Pit Boss Cage Match", "arch": "Brawler",
@@ -66,6 +67,7 @@ const ADS := [
 		"lanes": {"line": "gusher", "nozzle": "lance", "chassis": "rack", "pump": "booster", "igniter": "flash", "filter": "distiller", "shroud": "vent"},
 		"key": [], "mod": "primer", "aff": ["potent", "sticky", "recycling"],
 		"lab": 25.74, "upgrade": {"exotic": "exo_lard_shroud_3", "gain": 0.97, "quip": "Sold out at every pit fight in the wasteland."},
+		"mut": ["chill"], "mut_gain": 1.11,
 	},
 	{
 		"id": "grease_napalm", "product": "Swamp Grease Deluxe", "arch": "Brawler",
@@ -82,6 +84,7 @@ const ADS := [
 		"lanes": {"line": "gusher", "nozzle": "lance", "chassis": "carousel", "pump": "siphon", "igniter": "smoulder", "filter": "distiller", "shroud": "vent"},
 		"key": [], "mod": "drip", "aff": ["potent", "greasy", "molten"],
 		"lab": 25.73, "upgrade": {"exotic": "exo_napalm_shroud_3", "gain": 1.72, "quip": "Smells exactly like you'd think."},
+		"mut": ["toxic"], "mut_gain": 1.86,
 	},
 	{
 		"id": "grease_bomber", "product": "Grease Bomber 3000", "arch": "Brawler",
@@ -98,6 +101,7 @@ const ADS := [
 		"lanes": {"line": "gusher", "nozzle": "lance", "chassis": "rack", "pump": "booster", "igniter": "smoulder", "filter": "mesh", "shroud": "vent"},
 		"key": ["line", "blood_line"], "mod": "jerrycan", "aff": ["greasy", "potent", "recycling"],
 		"lab": 24.79, "upgrade": {"exotic": "exo_lard_filter_2", "gain": 0.59, "quip": "Now with an even bigger mess!"},
+		"mut": ["chill"], "mut_gain": 0.54,
 	},
 	{
 		"id": "pit_boss_ion", "product": "Static Shock Pit", "arch": "Brawler",
@@ -114,6 +118,7 @@ const ADS := [
 		"lanes": {"line": "gusher", "nozzle": "bloom", "chassis": "rack", "pump": "siphon", "igniter": "flash", "filter": "distiller", "shroud": "vent"},
 		"key": ["line", "blood_line"], "mod": "jerrycan", "aff": ["greasy", "ionized", "sticky"],
 		"lab": 24.43, "upgrade": {"exotic": "exo_lard_nozzle_1", "gain": 0.45, "quip": "Now with 30% more crackle."},
+		"mut": ["chill"], "mut_gain": 0.73,
 	},
 	{
 		"id": "grease_fryer", "product": "Greasy Spoon Special", "arch": "Brawler",
@@ -130,6 +135,7 @@ const ADS := [
 		"lanes": {"line": "gusher", "nozzle": "bloom", "chassis": "rack", "pump": "booster", "igniter": "flash", "filter": "distiller", "shroud": "insulated"},
 		"key": ["line", "blood_line"], "mod": "drip", "aff": ["potent", "greasy", "sticky"],
 		"lab": 24.12, "upgrade": {"exotic": "exo_lard_nozzle_3", "gain": 0.80, "quip": "Comes with a side of shrapnel."},
+		"mut": ["toxic"], "mut_gain": 1.21,
 	},
 	{
 		"id": "grease_hooch", "product": "Food Court Fireball", "arch": "Brawler",
@@ -146,6 +152,7 @@ const ADS := [
 		"lanes": {"line": "capillary", "nozzle": "bloom", "chassis": "carousel", "pump": "siphon", "igniter": "stoker", "filter": "distiller", "shroud": "insulated"},
 		"key": [], "mod": "drip", "aff": ["molten", "pressurized", "sticky"],
 		"lab": 24.05, "upgrade": {"exotic": "exo_lard_shroud_3", "gain": 2.06, "quip": "Chef's kiss. Chef's eyebrows not included."},
+		"mut": ["spread"], "mut_gain": 1.53,
 	},
 	{
 		"id": "pit_boss_napalm", "product": "Bog Brawler", "arch": "Brawler",
@@ -162,6 +169,7 @@ const ADS := [
 		"lanes": {"line": "gusher", "nozzle": "bloom", "chassis": "rack", "pump": "booster", "igniter": "flash", "filter": "distiller", "shroud": "insulated"},
 		"key": ["line", "blood_line"], "mod": "drip", "aff": ["potent", "boggy", "sticky"],
 		"lab": 23.70, "upgrade": {"exotic": "exo_napalm_shroud_3", "gain": 1.59, "quip": "Stickier than ever. Do not touch."},
+		"mut": ["chill"], "mut_gain": 1.05,
 	},
 	{
 		"id": "deep_fryer_lard", "product": "Lard Lad Fry Station", "arch": "Brawler",
@@ -178,6 +186,7 @@ const ADS := [
 		"lanes": {"line": "gusher", "nozzle": "bloom", "chassis": "rack", "pump": "booster", "igniter": "flash", "filter": "distiller", "shroud": "insulated"},
 		"key": ["line", "blood_line"], "mod": "jerrycan", "aff": ["potent", "pressurized", "sticky"],
 		"lab": 23.23, "upgrade": {"exotic": "exo_lard_nozzle_2", "gain": 1.04, "quip": "Now in super-size."},
+		"mut": ["chill"], "mut_gain": 0.69,
 	},
 	{
 		"id": "deep_fryer_thermite", "product": "Armor Fritter", "arch": "Brawler",
@@ -194,6 +203,7 @@ const ADS := [
 		"lanes": {"line": "gusher", "nozzle": "lance", "chassis": "rack", "pump": "siphon", "igniter": "smoulder", "filter": "distiller", "shroud": "insulated"},
 		"key": ["line", "blood_line"], "mod": "jerrycan", "aff": ["potent", "molten", "pressurized"],
 		"lab": 23.10, "upgrade": {"exotic": "exo_lard_shroud_1", "gain": 0.50, "quip": "Batter sticks to steel now. Science!"},
+		"mut": ["toxic"], "mut_gain": 1.17,
 	},
 	{
 		"id": "pit_boss_fryer", "product": "Drive-In Brawler", "arch": "Brawler",
@@ -210,6 +220,7 @@ const ADS := [
 		"lanes": {"line": "gusher", "nozzle": "bloom", "chassis": "rack", "pump": "booster", "igniter": "flash", "filter": "distiller", "shroud": "insulated"},
 		"key": ["line", "blood_line"], "mod": "drip", "aff": ["potent", "recycling", "sticky"],
 		"lab": 22.80, "upgrade": {"exotic": "exo_lard_shroud_3", "gain": 1.70, "quip": "Popcorn sold separately."},
+		"mut": ["toxic"], "mut_gain": 0.69,
 	},
 	{
 		"id": "deep_fryer_rad", "product": "Glow-Fry Combo", "arch": "Brawler",
@@ -226,6 +237,7 @@ const ADS := [
 		"lanes": {"line": "gusher", "nozzle": "bloom", "chassis": "rack", "pump": "booster", "igniter": "flash", "filter": "distiller", "shroud": "vent"},
 		"key": ["line", "blood_line"], "mod": "jerrycan", "aff": ["potent", "boggy", "recycling"],
 		"lab": 22.20, "upgrade": {"exotic": "exo_rad_igniter_3", "gain": 1.57, "quip": "Our lawyers say 'mild glow' is fine."},
+		"mut": ["chill"], "mut_gain": 1.12,
 	},
 	{
 		"id": "meltdown_napalm", "product": "Critical Bog", "arch": "Lancer",
@@ -242,6 +254,7 @@ const ADS := [
 		"lanes": {"line": "capillary", "nozzle": "lance", "chassis": "rack", "pump": "booster", "igniter": "stoker", "filter": "distiller", "shroud": "vent"},
 		"key": ["chassis", "gatling_drum"], "mod": "drip", "aff": ["molten", "greasy", "pressurized"],
 		"lab": 29.19, "upgrade": {"exotic": "exo_napalm_shroud_3", "gain": 1.47, "quip": "Somehow even more critical."},
+		"mut": ["toxic"], "mut_gain": 2.08,
 	},
 	{
 		"id": "meltdown_lard", "product": "Lard Reactor", "arch": "Lancer",
@@ -258,6 +271,7 @@ const ADS := [
 		"lanes": {"line": "capillary", "nozzle": "lance", "chassis": "rack", "pump": "booster", "igniter": "stoker", "filter": "distiller", "shroud": "heatsink"},
 		"key": ["chassis", "gatling_drum"], "mod": "primer", "aff": ["potent", "greasy", "molten"],
 		"lab": 26.26, "upgrade": {"exotic": "exo_lard_shroud_3", "gain": 2.53, "quip": "Now in the fission flavor."},
+		"mut": ["toxic"], "mut_gain": 3.31,
 	},
 	{
 		"id": "steeple_rad", "product": "Steeple Glowscope", "arch": "Lancer",
@@ -274,6 +288,7 @@ const ADS := [
 		"lanes": {"line": "capillary", "nozzle": "lance", "chassis": "rack", "pump": "booster", "igniter": "stoker", "filter": "distiller", "shroud": "vent"},
 		"key": ["chassis", "gatling_drum"], "mod": "primer", "aff": ["potent", "greasy", "boggy"],
 		"lab": 26.26, "upgrade": {"exotic": "exo_rad_igniter_3", "gain": 0.69, "quip": "Sees through walls. Allegedly."},
+		"mut": ["chill"], "mut_gain": 0.72,
 	},
 	{
 		"id": "arc_lancer", "product": "Arc Lancer Pro", "arch": "Lancer",
@@ -290,6 +305,7 @@ const ADS := [
 		"lanes": {"line": "capillary", "nozzle": "bloom", "chassis": "rack", "pump": "booster", "igniter": "stoker", "filter": "distiller", "shroud": "vent"},
 		"key": ["chassis", "gatling_drum"], "mod": "primer", "aff": ["pressurized", "sticky", "recycling"],
 		"lab": 25.93, "upgrade": {"exotic": "exo_lard_filter_2", "gain": 1.53, "quip": "Even more sparks, for even more friends."},
+		"mut": ["spread"], "mut_gain": 1.24,
 	},
 	{
 		"id": "tesla_thermite", "product": "Smelter Spark", "arch": "Lancer",
@@ -306,6 +322,7 @@ const ADS := [
 		"lanes": {"line": "capillary", "nozzle": "lance", "chassis": "rack", "pump": "booster", "igniter": "stoker", "filter": "distiller", "shroud": "vent"},
 		"key": ["chassis", "gatling_drum"], "mod": "primer", "aff": ["boggy", "molten", "sticky"],
 		"lab": 25.53, "upgrade": {"exotic": "exo_thermite_shroud_3", "gain": 0.74, "quip": "Shockingly molten."},
+		"mut": ["chill"], "mut_gain": 0.69,
 	},
 	{
 		"id": "tesla_fryer", "product": "Electric Fryer", "arch": "Lancer",
@@ -322,6 +339,7 @@ const ADS := [
 		"lanes": {"line": "capillary", "nozzle": "lance", "chassis": "rack", "pump": "accumulator", "igniter": "stoker", "filter": "distiller", "shroud": "heatsink"},
 		"key": ["igniter", "flashpoint"], "mod": "primer", "aff": ["potent", "greasy", "sticky"],
 		"lab": 25.29, "upgrade": {"exotic": "exo_lard_filter_2", "gain": 0.48, "quip": "Now cooks in half the time. Do not lick."},
+		"mut": ["toxic"], "mut_gain": 0.80,
 	},
 	{
 		"id": "steeple_hooch", "product": "Bell Tower Bootlegger", "arch": "Lancer",
@@ -338,6 +356,7 @@ const ADS := [
 		"lanes": {"line": "capillary", "nozzle": "lance", "chassis": "rack", "pump": "booster", "igniter": "stoker", "filter": "distiller", "shroud": "vent"},
 		"key": ["chassis", "gatling_drum"], "mod": "jerrycan", "aff": ["potent", "molten", "sticky"],
 		"lab": 25.18, "upgrade": {"exotic": "exo_thermite_shroud_3", "gain": 0.42, "quip": "Now 200 proof."},
+		"mut": ["toxic"], "mut_gain": 0.52,
 	},
 	{
 		"id": "tesla_rad", "product": "Glow Coil 9000", "arch": "Lancer",
@@ -354,6 +373,7 @@ const ADS := [
 		"lanes": {"line": "capillary", "nozzle": "lance", "chassis": "rack", "pump": "booster", "igniter": "stoker", "filter": "distiller", "shroud": "heatsink"},
 		"key": ["igniter", "flashpoint"], "mod": "primer", "aff": ["potent", "greasy", "sticky"],
 		"lab": 24.10, "upgrade": {"exotic": "exo_ion_line_3", "gain": 0.46, "quip": "Glows nine thousand percent more. Probably."},
+		"mut": ["toxic"], "mut_gain": 0.58,
 	},
 	{
 		"id": "steeple_ion", "product": "Neon Deadeye", "arch": "Lancer",
@@ -402,6 +422,7 @@ const ADS := [
 		"lanes": {"line": "capillary", "nozzle": "lance", "chassis": "rack", "pump": "booster", "igniter": "stoker", "filter": "distiller", "shroud": "heatsink"},
 		"key": ["shroud", "fever_grip"], "mod": "primer", "aff": ["molten", "potent", "recycling"],
 		"lab": 23.44, "upgrade": {"exotic": "exo_thermite_igniter_3", "gain": 0.54, "quip": "Now rings the bell twice."},
+		"mut": ["toxic"], "mut_gain": 0.84,
 	},
 	{
 		"id": "meltdown_sniper", "product": "Meltdown Sniper", "arch": "Lancer",
@@ -466,6 +487,7 @@ const ADS := [
 		"lanes": {"line": "spool", "nozzle": "lance", "chassis": "carousel", "pump": "booster", "igniter": "stoker", "filter": "distiller", "shroud": "insulated"},
 		"key": ["shroud", "fever_grip"], "mod": "drip", "aff": ["potent", "greasy", "boggy"],
 		"lab": 25.15, "upgrade": {"exotic": "exo_ion_nozzle_3", "gain": 1.26, "quip": "Now with a thunder sound effect."},
+		"mut": ["toxic"], "mut_gain": 1.27,
 	},
 	{
 		"id": "boiler_furnace", "product": "Boiler Room Pressure Cooker", "arch": "Furnace",
@@ -498,6 +520,7 @@ const ADS := [
 		"lanes": {"line": "spool", "nozzle": "lance", "chassis": "carousel", "pump": "siphon", "igniter": "smoulder", "filter": "distiller", "shroud": "insulated"},
 		"key": ["shroud", "fever_grip"], "mod": "drip", "aff": ["potent", "greasy", "cooled"],
 		"lab": 24.33, "upgrade": {"exotic": "exo_fryer_line_3", "gain": 0.90, "quip": "Now rated to twenty PSI."},
+		"mut": ["toxic"], "mut_gain": 1.24,
 	},
 	{
 		"id": "foundry_hooch", "product": "Still Life", "arch": "Furnace",
@@ -546,6 +569,7 @@ const ADS := [
 		"lanes": {"line": "spool", "nozzle": "lance", "chassis": "carousel", "pump": "booster", "igniter": "smoulder", "filter": "distiller", "shroud": "insulated"},
 		"key": [], "mod": "jerrycan", "aff": ["potent", "molten", "boggy"],
 		"lab": 23.92, "upgrade": {"exotic": "exo_lard_shroud_3", "gain": 2.63, "quip": "Now with extra teeth."},
+		"mut": ["spread"], "mut_gain": 1.28,
 	},
 	{
 		"id": "foundry_rad", "product": "Isotope Forge", "arch": "Furnace",
@@ -562,6 +586,7 @@ const ADS := [
 		"lanes": {"line": "capillary", "nozzle": "lance", "chassis": "carousel", "pump": "booster", "igniter": "smoulder", "filter": "distiller", "shroud": "insulated"},
 		"key": ["shroud", "fever_grip"], "mod": "jerrycan", "aff": ["potent", "greasy", "boggy"],
 		"lab": 23.41, "upgrade": {"exotic": "exo_lard_filter_2", "gain": 1.22, "quip": "Glows in a pleasant forge orange."},
+		"mut": ["toxic"], "mut_gain": 0.66,
 	},
 	{
 		"id": "foundry_furnace", "product": "Foundry Furnace", "arch": "Furnace",
@@ -578,6 +603,7 @@ const ADS := [
 		"lanes": {"line": "gusher", "nozzle": "lance", "chassis": "rack", "pump": "booster", "igniter": "smoulder", "filter": "distiller", "shroud": "insulated"},
 		"key": ["shroud", "fever_grip"], "mod": "jerrycan", "aff": ["molten", "potent", "pressurized"],
 		"lab": 23.30, "upgrade": {"exotic": "exo_thermite_chassis_2", "gain": 1.17, "quip": "Now hotter. Yes, that's possible."},
+		"mut": ["toxic"], "mut_gain": 0.78,
 	},
 	{
 		"id": "boiler_room_lard", "product": "Pot Boiler", "arch": "Furnace",
@@ -626,6 +652,7 @@ const ADS := [
 		"lanes": {"line": "gusher", "nozzle": "lance", "chassis": "rack", "pump": "booster", "igniter": "stoker", "filter": "mesh", "shroud": "vent"},
 		"key": ["filter", "double_distill"], "mod": "drip", "aff": ["boggy", "greasy", "molten"],
 		"lab": 27.74, "upgrade": {"exotic": "exo_napalm_shroud_3", "gain": 1.42, "quip": "Clearance price, premium burn."},
+		"mut": ["toxic"], "mut_gain": 2.49,
 	},
 	{
 		"id": "slow_cooker_lard", "product": "Sunday Roast", "arch": "Miser",
@@ -642,6 +669,7 @@ const ADS := [
 		"lanes": {"line": "gusher", "nozzle": "bloom", "chassis": "rack", "pump": "booster", "igniter": "stoker", "filter": "mesh", "shroud": "vent"},
 		"key": [], "mod": "drip", "aff": ["boggy", "greasy", "molten"],
 		"lab": 26.29, "upgrade": {"exotic": "exo_napalm_filter_1", "gain": 1.21, "quip": "Grandma's secret: more Napalm."},
+		"mut": ["spread"], "mut_gain": 2.20,
 	},
 	{
 		"id": "slow_cooker", "product": "Slow Cooker", "arch": "Miser",
@@ -658,6 +686,7 @@ const ADS := [
 		"lanes": {"line": "gusher", "nozzle": "bloom", "chassis": "rack", "pump": "booster", "igniter": "stoker", "filter": "mesh", "shroud": "vent"},
 		"key": ["filter", "double_distill"], "mod": "drip", "aff": ["potent", "boggy", "recycling"],
 		"lab": 26.18, "upgrade": {"exotic": "exo_napalm_shroud_3", "gain": 1.45, "quip": "Now with a timer that goes ding."},
+		"mut": ["spread"], "mut_gain": 1.88,
 	},
 	{
 		"id": "frost_miser", "product": "Frost Miser", "arch": "Miser",
@@ -674,6 +703,7 @@ const ADS := [
 		"lanes": {"line": "capillary", "nozzle": "bloom", "chassis": "rack", "pump": "booster", "igniter": "stoker", "filter": "mesh", "shroud": "vent"},
 		"key": ["filter", "double_distill"], "mod": "primer", "aff": ["boggy", "potent", "greasy"],
 		"lab": 25.60, "upgrade": {"exotic": "exo_lard_chassis_3", "gain": 1.10, "quip": "Still frosty, now with a bigger bite."},
+		"mut": ["toxic"], "mut_gain": 1.60,
 	},
 	{
 		"id": "thrift_shop_hooch", "product": "Bathtub Special", "arch": "Miser",
@@ -690,6 +720,7 @@ const ADS := [
 		"lanes": {"line": "gusher", "nozzle": "bloom", "chassis": "rack", "pump": "booster", "igniter": "smoulder", "filter": "distiller", "shroud": "vent"},
 		"key": ["tankmod", "shoggoth_bladder"], "mod": "drip", "aff": ["potent", "molten", "sticky"],
 		"lab": 25.53, "upgrade": {"exotic": "exo_hooch_igniter_3", "gain": 1.19, "quip": "Now with a bigger bathtub."},
+		"mut": ["chill"], "mut_gain": 0.71,
 	},
 	{
 		"id": "glacier_thermite", "product": "Cold Forge", "arch": "Miser",
@@ -706,6 +737,7 @@ const ADS := [
 		"lanes": {"line": "capillary", "nozzle": "bloom", "chassis": "rack", "pump": "booster", "igniter": "stoker", "filter": "distiller", "shroud": "heatsink"},
 		"key": ["shroud", "fever_grip"], "mod": "drip", "aff": ["potent", "molten", "sticky"],
 		"lab": 24.65, "upgrade": {"exotic": "exo_thermite_line_3", "gain": 0.48, "quip": "Now forged at absolute zero."},
+		"mut": ["toxic"], "mut_gain": 0.62,
 	},
 	{
 		"id": "thrift_miser", "product": "Thrift Shop Special", "arch": "Miser",
@@ -722,6 +754,7 @@ const ADS := [
 		"lanes": {"line": "capillary", "nozzle": "lance", "chassis": "saddle", "pump": "siphon", "igniter": "smoulder", "filter": "mesh", "shroud": "heatsink"},
 		"key": ["filter", "double_distill"], "mod": "primer", "aff": ["greasy", "molten", "recycling"],
 		"lab": 24.34, "upgrade": {"exotic": "exo_lard_shroud_3", "gain": 1.55, "quip": "Lightly used. Heavily lethal."},
+		"mut": ["spread"], "mut_gain": 0.92,
 	},
 	{
 		"id": "slow_cooker_ion", "product": "Neon Simmer", "arch": "Miser",
@@ -738,6 +771,7 @@ const ADS := [
 		"lanes": {"line": "capillary", "nozzle": "fan", "chassis": "rack", "pump": "booster", "igniter": "smoulder", "filter": "mesh", "shroud": "vent"},
 		"key": ["tankmod", "shoggoth_bladder"], "mod": "drip", "aff": ["potent", "boggy", "greasy"],
 		"lab": 24.19, "upgrade": {"exotic": "exo_lard_filter_2", "gain": 0.87, "quip": "Now simmers in neon pink."},
+		"mut": ["toxic"], "mut_gain": 1.49,
 	},
 	{
 		"id": "glacier_rad", "product": "Glacier Glow", "arch": "Miser",
@@ -754,6 +788,7 @@ const ADS := [
 		"lanes": {"line": "capillary", "nozzle": "lance", "chassis": "rack", "pump": "siphon", "igniter": "smoulder", "filter": "mesh", "shroud": "heatsink"},
 		"key": ["shroud", "fever_grip"], "mod": "jerrycan", "aff": ["potent", "greasy", "sticky"],
 		"lab": 23.94, "upgrade": {"exotic": "exo_lard_line_3", "gain": 0.64, "quip": "Glows a refreshing blue."},
+		"mut": ["spread"], "mut_gain": 0.39,
 	},
 	{
 		"id": "glacier_ion", "product": "Ice Capacitor", "arch": "Miser",
@@ -770,6 +805,7 @@ const ADS := [
 		"lanes": {"line": "capillary", "nozzle": "fan", "chassis": "rack", "pump": "siphon", "igniter": "smoulder", "filter": "mesh", "shroud": "heatsink"},
 		"key": ["filter", "double_distill"], "mod": "drip", "aff": ["potent", "ionized", "greasy"],
 		"lab": 23.90, "upgrade": {"exotic": "exo_lard_nozzle_3", "gain": 1.22, "quip": "Colder. Cracklier."},
+		"mut": ["toxic"], "mut_gain": 1.76,
 	},
 	{
 		"id": "thrift_shop_rad", "product": "Secondhand Isotope", "arch": "Miser",
@@ -786,6 +822,7 @@ const ADS := [
 		"lanes": {"line": "capillary", "nozzle": "fan", "chassis": "rack", "pump": "booster", "igniter": "smoulder", "filter": "mesh", "shroud": "heatsink"},
 		"key": [], "mod": "drip", "aff": ["potent", "pressurized", "greasy"],
 		"lab": 23.41, "upgrade": {"exotic": "exo_lard_filter_2", "gain": 1.40, "quip": "Previous owner's glow included."},
+		"mut": ["toxic"], "mut_gain": 1.06,
 	},
 	{
 		"id": "slow_cooker_fryer", "product": "Crock-Pot Fryer", "arch": "Miser",
@@ -802,6 +839,7 @@ const ADS := [
 		"lanes": {"line": "capillary", "nozzle": "fan", "chassis": "rack", "pump": "siphon", "igniter": "smoulder", "filter": "mesh", "shroud": "heatsink"},
 		"key": ["tankmod", "shoggoth_bladder"], "mod": "drip", "aff": ["potent", "pressurized", "sticky"],
 		"lab": 22.94, "upgrade": {"exotic": "exo_lard_filter_2", "gain": 1.15, "quip": "Keeps warm for up to eight hours."},
+		"mut": ["spread"], "mut_gain": 1.22,
 	},
 	{
 		"id": "bandolier_lard", "product": "Lardolier", "arch": "Juggler",
@@ -818,6 +856,7 @@ const ADS := [
 		"lanes": {"line": "gusher", "nozzle": "bloom", "chassis": "carousel", "pump": "booster", "igniter": "flash", "filter": "catalyst", "shroud": "vent"},
 		"key": [], "mod": "drip", "aff": ["pressurized", "greasy", "sticky"],
 		"lab": 29.81, "upgrade": {"exotic": "exo_napalm_nozzle_2", "gain": 0.66, "quip": "Now 10% more Lard. Somehow."},
+		"mut": ["spread"], "mut_gain": 2.42,
 	},
 	{
 		"id": "bandolier_napalm", "product": "Bog Bandolier", "arch": "Juggler",
@@ -834,6 +873,7 @@ const ADS := [
 		"lanes": {"line": "gusher", "nozzle": "bloom", "chassis": "carousel", "pump": "booster", "igniter": "flash", "filter": "catalyst", "shroud": "vent"},
 		"key": ["line", "blood_line"], "mod": "drip", "aff": ["pressurized", "greasy", "sticky"],
 		"lab": 28.28, "upgrade": {"exotic": "exo_napalm_nozzle_2", "gain": 1.34, "quip": "Holster now 40% stickier."},
+		"mut": ["spread"], "mut_gain": 2.19,
 	},
 	{
 		"id": "moonshine_juggler", "product": "Moonshine Run Express", "arch": "Juggler",
@@ -850,6 +890,7 @@ const ADS := [
 		"lanes": {"line": "gusher", "nozzle": "bloom", "chassis": "carousel", "pump": "booster", "igniter": "flash", "filter": "catalyst", "shroud": "vent"},
 		"key": ["tankmod", "shoggoth_bladder"], "mod": "primer", "aff": ["boggy", "sticky", "recycling"],
 		"lab": 27.76, "upgrade": {"exotic": "exo_thermite_shroud_3", "gain": 1.90, "quip": "Now with a fourth still in the trunk."},
+		"mut": ["spread"], "mut_gain": 2.35,
 	},
 	{
 		"id": "bandolier_juggler", "product": "The Bandolier", "arch": "Juggler",
@@ -866,6 +907,7 @@ const ADS := [
 		"lanes": {"line": "gusher", "nozzle": "bloom", "chassis": "rack", "pump": "booster", "igniter": "flash", "filter": "distiller", "shroud": "vent"},
 		"key": ["tankmod", "shoggoth_bladder"], "mod": "drip", "aff": ["pressurized", "sticky", "molten"],
 		"lab": 27.60, "upgrade": {"exotic": "exo_napalm_nozzle_2", "gain": 0.56, "quip": "Draws even faster. Holster sold separately."},
+		"mut": ["chill"], "mut_gain": 1.85,
 	},
 	{
 		"id": "moonshine_run_fryer", "product": "Fryer Run", "arch": "Juggler",
@@ -882,6 +924,7 @@ const ADS := [
 		"lanes": {"line": "gusher", "nozzle": "bloom", "chassis": "carousel", "pump": "booster", "igniter": "flash", "filter": "catalyst", "shroud": "heatsink"},
 		"key": ["tankmod", "shoggoth_bladder"], "mod": "drip", "aff": ["potent", "greasy", "sticky"],
 		"lab": 27.49, "upgrade": {"exotic": "exo_napalm_igniter_3", "gain": 1.98, "quip": "Now with a drive-through window."},
+		"mut": ["spread"], "mut_gain": 1.65,
 	},
 	{
 		"id": "bandolier_ion", "product": "Static Bandolier", "arch": "Juggler",
@@ -898,6 +941,7 @@ const ADS := [
 		"lanes": {"line": "gusher", "nozzle": "bloom", "chassis": "carousel", "pump": "booster", "igniter": "flash", "filter": "catalyst", "shroud": "vent"},
 		"key": [], "mod": "primer", "aff": ["greasy", "pressurized", "sticky"],
 		"lab": 27.28, "upgrade": {"exotic": "exo_ion_nozzle_2", "gain": 0.56, "quip": "Quick-draw certified. Twice."},
+		"mut": ["spread"], "mut_gain": 1.57,
 	},
 	{
 		"id": "moonshine_run_lard", "product": "Three-Still Special", "arch": "Juggler",
@@ -914,6 +958,7 @@ const ADS := [
 		"lanes": {"line": "gusher", "nozzle": "bloom", "chassis": "carousel", "pump": "booster", "igniter": "flash", "filter": "catalyst", "shroud": "heatsink"},
 		"key": [], "mod": "drip", "aff": ["potent", "pressurized", "sticky"],
 		"lab": 26.92, "upgrade": {"exotic": "exo_thermite_nozzle_2", "gain": 0.29, "quip": "Comes with a commemorative mug."},
+		"mut": ["spread"], "mut_gain": 1.75,
 	},
 	{
 		"id": "cocktail_hour_fryer", "product": "Fry-Up Cocktail", "arch": "Juggler",
@@ -930,6 +975,7 @@ const ADS := [
 		"lanes": {"line": "gusher", "nozzle": "bloom", "chassis": "carousel", "pump": "booster", "igniter": "flash", "filter": "catalyst", "shroud": "vent"},
 		"key": ["tankmod", "shoggoth_bladder"], "mod": "drip", "aff": ["greasy", "boggy", "sticky"],
 		"lab": 26.51, "upgrade": {"exotic": "exo_thermite_shroud_3", "gain": 1.14, "quip": "Garnished with a fried olive."},
+		"mut": ["spread"], "mut_gain": 1.34,
 	},
 	{
 		"id": "cocktail_hour_hooch", "product": "Last Call", "arch": "Juggler",
@@ -946,6 +992,7 @@ const ADS := [
 		"lanes": {"line": "gusher", "nozzle": "bloom", "chassis": "carousel", "pump": "booster", "igniter": "flash", "filter": "catalyst", "shroud": "heatsink"},
 		"key": [], "mod": "primer", "aff": ["potent", "pressurized", "sticky"],
 		"lab": 26.31, "upgrade": {"exotic": "exo_hooch_nozzle_2", "gain": 0.36, "quip": "One more for the road."},
+		"mut": ["spread"], "mut_gain": 1.59,
 	},
 	{
 		"id": "moonshine_run_napalm", "product": "Bog Run", "arch": "Juggler",
@@ -962,6 +1009,7 @@ const ADS := [
 		"lanes": {"line": "gusher", "nozzle": "fan", "chassis": "carousel", "pump": "accumulator", "igniter": "flash", "filter": "catalyst", "shroud": "heatsink"},
 		"key": ["line", "blood_line"], "mod": "drip", "aff": ["potent", "pressurized", "sticky"],
 		"lab": 26.08, "upgrade": {"exotic": "exo_lard_nozzle_2", "gain": 0.88, "quip": "Now runs on spite alone."},
+		"mut": ["spread"], "mut_gain": 0.88,
 	},
 	{
 		"id": "cocktail_juggler", "product": "Cocktail Hour", "arch": "Juggler",
@@ -978,6 +1026,7 @@ const ADS := [
 		"lanes": {"line": "gusher", "nozzle": "bloom", "chassis": "carousel", "pump": "booster", "igniter": "flash", "filter": "catalyst", "shroud": "vent"},
 		"key": ["chassis", "gatling_drum"], "mod": "primer", "aff": ["pressurized", "sticky", "ionized"],
 		"lab": 25.93, "upgrade": {"exotic": "exo_ion_nozzle_2", "gain": 2.42, "quip": "Now comes with a little umbrella."},
+		"mut": ["spread"], "mut_gain": 3.58,
 	},
 	{
 		"id": "cocktail_hour_thermite", "product": "Rust Belt Cocktail", "arch": "Juggler",
@@ -994,6 +1043,7 @@ const ADS := [
 		"lanes": {"line": "gusher", "nozzle": "bloom", "chassis": "carousel", "pump": "booster", "igniter": "flash", "filter": "catalyst", "shroud": "vent"},
 		"key": [], "mod": "primer", "aff": ["potent", "molten", "sticky"],
 		"lab": 25.24, "upgrade": {"exotic": "exo_lard_shroud_3", "gain": 0.48, "quip": "Served on the rocks. The rocks are on fire."},
+		"mut": ["spread"], "mut_gain": 0.49,
 	},
 ]
 
@@ -1056,6 +1106,52 @@ static func has_set(ad: Dictionary) -> bool:
 	return String(ad.get("set", "")) != ""
 
 
+## v0.9.2: the sets a build wants and how many pieces of each: [[set id, pieces], ...]. An ad wants
+## SET_NEEDS of its one set; a custom build may mix two (its second set: "set2", "set2_n").
+static func set_wants(ad: Dictionary) -> Array:
+	var out := []
+	if has_set(ad):
+		out.append([String(ad["set"]), clampi(int(ad.get("set_n", SET_NEEDS)), 2, SET_NEEDS)])
+	var s2 := String(ad.get("set2", ""))
+	if s2 != "" and s2 != String(ad.get("set", "")):
+		out.append([s2, clampi(int(ad.get("set2_n", 2)), 2, SET_NEEDS)])
+	return out
+
+
+## v0.9.2: pieces of a set the build wants (0: not one of its sets).
+static func set_need(ad: Dictionary, sid: String) -> int:
+	for w in set_wants(ad):
+		if String(w[0]) == sid and sid != "":
+			return int(w[1])
+	return 0
+
+
+static func set_name(sid: String) -> String:
+	return String(SetDB.SETS.get(sid, {}).get("name", sid))
+
+
+## v0.9.2: "4 Grease Fire + 2 Glacier Works", or the one set's name, or "No set".
+static func sets_label(ad: Dictionary) -> String:
+	var w := set_wants(ad)
+	if w.size() < 2:
+		return set_label(ad)
+	return " + ".join(PackedStringArray(w.map(func(x): return "%d %s" % [int(x[1]), set_name(x[0])])))
+
+
+## v0.9.2: the mutations (part behaviors) the build seeks, each once anywhere in the kit (they
+## don't stack): ["spread", ...].
+static func mutations(ad: Dictionary) -> Array:
+	var out := []
+	for m in ad.get("mut", []):
+		if ItemDB.BEHAVIORS.has(String(m)) and not out.has(String(m)):
+			out.append(String(m))
+	return out
+
+
+static func mutation_name(m: String) -> String:
+	return String(ItemDB.BEHAVIORS.get(m, {}).get("label", m))
+
+
 static func lane_name(lane: String) -> String:
 	return String(ItemDB.ARCHETYPES.get(lane, {}).get("name", lane))
 
@@ -1113,29 +1209,43 @@ static func stash_summary() -> Dictionary:
 	var best := {}                     # "slot/lane" -> best tier owned
 	var keys := {}
 	var sets := {}                     # set id -> {slot: true}
+	var behs := {}                     # v0.9.2: behavior -> {"slot/lane" | "set:<id>" | "key:<id>" | "exo:<id>": true}
 	for it in GameState.stash:
 		if not GameState.available_to_owner(it):      # v0.8.2: an order for a cat counts what it could wear
 			continue
-		var p := ItemDB.part_def(String(it.get("base", "")))
+		var base := String(it.get("base", ""))
+		var p := ItemDB.part_def(base)
 		var slot := String(p.get("slot", ""))
 		var kid := String(p.get("keystone", ""))
+		var bid := String(it.get("behavior", ""))
+		if bid != "" and not behs.has(bid):
+			behs[bid] = {}
 		if kid != "":
 			keys[kid] = true
+			if bid != "":
+				behs[bid]["key:" + kid] = true
+		if base.begins_with("exo_") and bid != "":
+			behs[bid]["exo:" + base] = true
 		var lane := GameState.item_lane(it)
 		if lane != "":
 			var k := slot + "/" + lane
 			best[k] = maxi(int(best.get(k, 0)), GameState.item_tier(it))
+			if bid != "":
+				behs[bid][k] = true
 		var sid := String(p.get("set", ""))
 		if sid != "":
 			if not sets.has(sid):
 				sets[sid] = {}
 			sets[sid][slot] = true
-	return {"best": best, "keys": keys, "sets": sets}
+			if bid != "":
+				behs[bid]["set:" + sid] = true
+	return {"best": best, "keys": keys, "sets": sets, "behs": behs}
 
 
 ## The parts list checked against what you own (the stash, worn parts included).
 ## Returns {"lines": [{slot, kind, id, name, have, tier}], "set": {have, need}, "fuels": [{id, name, have}],
-##          "have": n, "total": m}. A lane counts when you own a part of that slot on that lane (any tier;
+##          "have": n, "total": m}. v0.9.2: "sets": [{id, name, have, need}] (every set it wants; "set"
+##          is the first), "muts": [{id, name, have}] (a part on the build, owned, with that mutation). A lane counts when you own a part of that slot on that lane (any tier;
 ## "tier" is the best one); the set counts its pieces in different slots, up to SET_NEEDS.
 ## v0.8.6: pass `sum` (stash_summary()) when checking many ads against the same stash: the stash is
 ## read once instead of once an ad (the Showroom's list of 15 ads, ~20 ms at 500 parts, was).
@@ -1144,7 +1254,6 @@ static func check(ad: Dictionary, sum: Dictionary = {}) -> Dictionary:
 		sum = GameState.ad_summary()
 	var best: Dictionary = sum["best"]
 	var keys: Dictionary = sum["keys"]
-	var set_slots: Dictionary = (sum["sets"] as Dictionary).get(String(ad["set"]), {})
 	var lines := []
 	var have := 0
 	for slot in ItemDB.SLOTS + ["tankmod"]:
@@ -1159,17 +1268,38 @@ static func check(ad: Dictionary, sum: Dictionary = {}) -> Dictionary:
 		if sp["have"]:
 			have += 1
 		lines.append(sp)
-	var sh := mini(set_slots.size(), SET_NEEDS) if has_set(ad) else 0
-	if sh >= SET_NEEDS:
-		have += 1
+	var sets := []
+	for w in set_wants(ad):                  # v0.9.2: one set, or two
+		var n := int(w[1])
+		var sh := mini(((sum["sets"] as Dictionary).get(String(w[0]), {}) as Dictionary).size(), n)
+		sets.append({"id": String(w[0]), "name": set_name(String(w[0])), "have": sh, "need": n})
+		if sh >= n:
+			have += 1
+	var muts := []
+	var behs: Dictionary = sum.get("behs", {})
+	for m in mutations(ad):                  # v0.9.2: on any part that belongs to the build
+		var where: Dictionary = behs.get(m, {})
+		var mh := false
+		for l in lines:
+			if where.has(("key:" + String(l["id"])) if l["kind"] == "keystone" else (String(l["slot"]) + "/" + String(l["id"]))):
+				mh = true
+		for w in set_wants(ad):
+			if where.has("set:" + String(w[0])):
+				mh = true
+		var up: Dictionary = ad.get("upgrade", {})
+		if where.has("exo:" + String(up.get("exotic", ""))):
+			mh = true
+		muts.append({"id": m, "name": mutation_name(m), "have": mh})
+		if mh:
+			have += 1
 	var fuels := []
 	for f in ad["fuels"]:
 		var fh := GameState.fuel_built(f)
 		fuels.append({"id": f, "name": fuel_name(f), "have": fh})
 		if fh:
 			have += 1
-	return {"lines": lines, "set": {"have": sh, "need": SET_NEEDS if has_set(ad) else 0}, "fuels": fuels, "have": have,
-		"total": lines.size() + (1 if has_set(ad) else 0) + fuels.size()}
+	return {"lines": lines, "set": sets[0] if not sets.is_empty() else {"have": 0, "need": 0}, "sets": sets, "muts": muts, "fuels": fuels, "have": have,
+		"total": lines.size() + sets.size() + muts.size() + fuels.size()}
 
 
 ## A one-line spec, for logs and the guide.

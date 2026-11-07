@@ -61,10 +61,10 @@ func _frames(n := 2) -> void:
 func _identity() -> void:
 	var dir := String(ProjectSettings.get_setting("application/config/custom_user_dir_name"))
 	# (v0.7.12 runs these checks too)
-	check(dir in ["MalevolentMeatMaster_v0711", "MalevolentMeatMaster_v0712", "MalevolentMeatMaster_v080", "MalevolentMeatMaster_v081", "MalevolentMeatMaster_v082", "MalevolentMeatMaster_v083", "MalevolentMeatMaster_v084", "MalevolentMeatMaster_v085", "MalevolentMeatMaster_v086", "MalevolentMeatMaster_v087", "MalevolentMeatMaster_v088", "MalevolentMeatMaster_v089", "MalevolentMeatMaster_v090", "MalevolentMeatMaster_v091"] and GameState.SAVE_PATH == "user://meatmaster_%s_save.json" % dir.trim_prefix("MalevolentMeatMaster_"), "this build keeps its own save folder and file")
+	check(dir in ["MalevolentMeatMaster_v0711", "MalevolentMeatMaster_v0712", "MalevolentMeatMaster_v080", "MalevolentMeatMaster_v081", "MalevolentMeatMaster_v082", "MalevolentMeatMaster_v083", "MalevolentMeatMaster_v084", "MalevolentMeatMaster_v085", "MalevolentMeatMaster_v086", "MalevolentMeatMaster_v087", "MalevolentMeatMaster_v088", "MalevolentMeatMaster_v089", "MalevolentMeatMaster_v090", "MalevolentMeatMaster_v091", "MalevolentMeatMaster_v092"] and GameState.SAVE_PATH == "user://meatmaster_%s_save.json" % dir.trim_prefix("MalevolentMeatMaster_"), "this build keeps its own save folder and file")
 	var e: Array = _entry("v0.7.10")
-	check(str(GameState.OLD_SAVES[0][0]) in ["v0.7.10", "v0.7.11", "v0.7.12", "v0.8.0", "v0.8.1", "v0.8.2", "v0.8.3", "v0.8.4", "v0.8.5", "v0.8.6", "v0.8.7", "v0.8.8", "v0.8.9", "v0.9.0"] and str(e[2]) == "meatmaster_v0710_save.json" and e.size() == 5 and int(e[4]) == 3, "the newest older save is offered first; v0.7.10's has its three slots")
-	check(Wiki._version() in ["v0.7.11", "v0.7.12", "v0.8.0", "v0.8.1", "v0.8.2", "v0.8.3", "v0.8.4", "v0.8.5", "v0.8.6", "v0.8.7", "v0.8.8", "v0.8.9", "v0.9.0", "v0.9.1"], "the guide is for this build")
+	check(str(GameState.OLD_SAVES[0][0]) in ["v0.7.10", "v0.7.11", "v0.7.12", "v0.8.0", "v0.8.1", "v0.8.2", "v0.8.3", "v0.8.4", "v0.8.5", "v0.8.6", "v0.8.7", "v0.8.8", "v0.8.9", "v0.9.0", "v0.9.1"] and str(e[2]) == "meatmaster_v0710_save.json" and e.size() == 5 and int(e[4]) == 3, "the newest older save is offered first; v0.7.10's has its three slots")
+	check(Wiki._version() in ["v0.7.11", "v0.7.12", "v0.8.0", "v0.8.1", "v0.8.2", "v0.8.3", "v0.8.4", "v0.8.5", "v0.8.6", "v0.8.7", "v0.8.8", "v0.8.9", "v0.9.0", "v0.9.1", "v0.9.2"], "the guide is for this build")
 	var mm := (load("res://scenes/main_menu.tscn") as PackedScene).instantiate()
 	check((mm.get_node("Footer") as Label).text.begins_with(Wiki._version()), "the main menu says the build's version")
 	mm.free()
@@ -160,7 +160,8 @@ func _plan() -> void:
 	check(G.dest_unlocked(String(nx["dest"])), "the next step is always at an open place (%s)" % nx["dest"])
 	var plan := G.ad_plan(ad)
 	check(plan[0]["kind"] == "fuel" and plan[0]["done"] and plan[1]["kind"] == "fuel" and not plan[1]["done"], "the plan starts with the fuels: Lard done, Rocket Hooch not")
-	check(plan.map(func(s): return s["kind"]) == ["fuel", "fuel", "set", "lanes", "keystone", "exotic"], "then the set, the lanes, the keystone and the exotic upgrade")
+	check(plan.map(func(s): return s["kind"]).slice(0, 6) == ["fuel", "fuel", "set", "lanes", "keystone", "exotic"] and plan.slice(6).all(func(s): return s["kind"] == "mutation"),
+		"then the set, the lanes, the keystone and the exotic upgrade (v0.9.2: then any mutation it seeks)")
 	_open_all()
 	var hooch_bp: Dictionary = FuelDB.FUELS["fuel_hooch"]["blueprint"]
 	nx = G.ad_next_step(ad)
@@ -195,6 +196,8 @@ func _plan() -> void:
 	nx = G.ad_next_step(ad)
 	check(nx["step"] == 5 and nx["dest"] == tallow and String(nx["why"]).contains("tallow brick"), "with the favor: Tallow Bricks, where they drop (%s)" % tallow)
 	G.exo_mats["exo_tallow"] = 99
+	for m in BuildAds.mutations(ad):                 # (v0.9.2: and a part of the build with the mutation it seeks)
+		G.stash.append(G.make_item("pump_%s_t4" % ad["lanes"]["pump"], 4, [], m))
 	plan = G.ad_plan(ad)
 	nx = G.ad_next_step(ad)
 	check(not plan[5]["farm"] and String(plan[5]["text"]).contains("CRAFT") and nx["step"] == -1 and nx["dest"] == ad["dest"], "with the bricks: buying and crafting it is yours; the 8-Ball farms the home for rolls")
