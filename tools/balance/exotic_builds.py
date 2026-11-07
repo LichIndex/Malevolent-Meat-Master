@@ -1,19 +1,21 @@
 """v0.8.1: a build for every exotic. Each of the 168 exotics (7 fuels x 8 slots x 3 ranks) is tried in
 every lab build (builds.py BUILDS, the Showroom's fifteen) that loads its fuel, two ways:
 
-  slot - worn in its own slot. When that slot holds one of the build's set pieces, the set piece
-         moves to the build's first plain lane slot (a set has a piece for every slot, on the lane
-         the build wants there), so the build keeps its 4-piece bonus. Not tried in the build's
-         keystone slot (that would drop the keystone).
-  mod  - fitted as the tank mod on the tank that loads its fuel (exotics reshape their fuel
-         wherever it's loaded). Not tried where that tank's mod is the build's keystone.
+  slot - a gun-slot exotic worn in its own slot, in place of the build's part there. The lab builds
+         wear a set piece in every slot but the keystone's (a set has a piece for each slot), so
+         they keep at least 4 pieces. Not tried in the build's keystone slot.
+  mod  - a tank-mod exotic fitted as the mod on the tank that loads its fuel (only tankmod-slot
+         parts can sit on a tank; an exotic reshapes its fuel wherever it's loaded). Not tried
+         where that tank's mod is the build's keystone.
 
 Every part is T4 Malevolent with 90% rolls, as in builds.py; runs start at threat 20 at the build's
 home and play until the pig dies, on paired seeds, so a variant's gain over its build's baseline is
 threat levels on the same hordes.
 
     python3 tools/balance/exotic_builds.py run [tag] [seeds]     # e.g. run x081 601,602
-    python3 tools/balance/exotic_builds.py report [tag]          # best build per exotic -> results/exotic_builds_<tag>.csv/.md
+    python3 tools/balance/exotic_builds.py controls [tag] [seeds] # the same builds with a plain part on each exotic's lane
+    python3 tools/balance/exotic_builds.py report [tag]          # best build per exotic -> results/exotic_builds_<tag>.csv
+(results/exotic_lanes.json, exotic id -> lane, is written from the game by an export script.)
 """
 from __future__ import annotations
 
@@ -56,18 +58,10 @@ def kit(spec: dict, exo: str = "", exo_slot: str = "", how: str = "", fuel: str 
     set_slots = {c["set_pieces"][p]["slot"]: p for p in pieces}
     # the build's own set slots are the first 4 of its lanes that have a set piece (builds.py lists
     # set slots first); keep exactly the set slots build_kit would use
-    if how == "slot":
-        if exo_slot == key_slot or exo_slot == "tankmod":
-            return None
-        if exo_slot in set_slots:
-            free = [s for s in SLOTS if s != key_slot and s not in set_slots and s != exo_slot]
-            if not free:
-                return None
-            moved = set_piece_for(spec["set"], free[0])
-            if not moved:
-                return None
-            del set_slots[exo_slot]
-            set_slots[free[0]] = moved
+    if how == "slot" and (exo_slot == key_slot or exo_slot == "tankmod"):
+        return None
+    if how == "mod" and exo_slot != "tankmod":
+        return None                                   # only tank-mod parts sit on a tank
     parts = {}
     for slot in SLOTS:
         if how == "slot" and slot == exo_slot:
@@ -118,6 +112,38 @@ def jobs_for(seeds, tag) -> list:
     return jobs
 
 
+def lane_of(ex: str) -> str:
+    """The lane an exotic sits on (rank r: its slot's r-th lane), from the game's tables."""
+    return str(content()["parts"].get(ex, {}).get("lane", "")) or EXO_LANES.get(ex, "")
+
+
+EXO_LANES: dict = {}
+
+
+def control_jobs(seeds, tag, exo_lanes: dict) -> list:
+    """The build with a plain T4 Malevolent part on the exotic's lane in that slot (or that tank-mod
+    lane), for every (build, slot, lane) an exotic variant uses: the exotic's own share of a gain is
+    the variant minus this."""
+    from builds import variant_jobs
+    want = {}
+    for name, spec in BUILDS.items():
+        key_slot = (spec.get("key") or ("", ""))[0]
+        for fuel in spec["fuels"]:
+            for slot in EXO_SLOTS:
+                for r in RANKS:
+                    ex = exo_id(fuel, slot, r)
+                    lane = exo_lanes.get(ex, "")
+                    if not lane:
+                        continue
+                    if slot == "tankmod":
+                        if lane == spec["mod"] or (key_slot == "tankmod" and spec["fuels"][0] == fuel):
+                            continue
+                    elif slot == key_slot or lane == spec["lanes"][slot]:
+                        continue
+                    want[f"{name}+{slot}_{lane}"] = {"build": name, "swap": {slot: lane}}
+    return variant_jobs(want, seeds=seeds, tag=tag + "c")
+
+
 def report(tag: str) -> None:
     rows = pd.read_csv(RESULTS / f"exotic_builds_{tag}_runs.csv")
     rows["build"] = rows["id"].str.split("__").str[0].str.replace(f"{tag}_", "", n=1, regex=False)
@@ -128,7 +154,26 @@ def report(tag: str) -> None:
     base = rows[rows["how"] == "base"].set_index(["build", "seed"])["threat"]
     var = rows[rows["how"] != "base"].copy()
     var["gain"] = var.apply(lambda r: r["threat"] - base.get((r["build"], r["seed"]), float("nan")), axis=1)
-    g = var.groupby(["exotic", "build", "how"]).agg(gain=("gain", "mean"), threat=("threat", "mean"), n=("gain", "size")).reset_index()
+    # the exotic's own share: against the same build with a plain part on the exotic's lane there
+    lanes_path = RESULTS / "exotic_lanes.json"
+    ctl_path = RESULTS / f"exotic_builds_{tag}_controls.csv"
+    if lanes_path.exists() and ctl_path.exists():
+        exo_lanes = json.loads(lanes_path.read_text())
+        ctl = pd.read_csv(ctl_path)
+        ctl["key"] = ctl["id"].str.replace(f"{tag}c_", "", n=1, regex=False).str.rsplit("_", n=1).str[0]
+        cmap = ctl.set_index(["key", "seed"])["threat"]
+
+        def own(r):
+            spec = BUILDS[r["build"]]
+            slot = r["exotic"].split("_")[2]
+            lane = exo_lanes.get(r["exotic"], "")
+            same = (spec["mod"] == lane) if slot == "tankmod" else (spec["lanes"].get(slot) == lane)
+            ref = base.get((r["build"], r["seed"]), float("nan")) if same else cmap.get((f"{r['build']}+{slot}_{lane}", r["seed"]), float("nan"))
+            return r["threat"] - ref
+        var["own"] = var.apply(own, axis=1)
+    else:
+        var["own"] = float("nan")
+    g = var.groupby(["exotic", "build", "how"]).agg(gain=("gain", "mean"), own=("own", "mean"), threat=("threat", "mean"), n=("gain", "size")).reset_index()
     g.to_csv(RESULTS / f"exotic_builds_{tag}_all.csv", index=False)
     best = g.sort_values("gain", ascending=False).groupby("exotic").head(1).sort_values("exotic")
     best["fuel"] = best["exotic"].str.split("_").str[1]
@@ -148,6 +193,14 @@ def main(argv):
         print(f"{len(jobs)} runs", flush=True)
         rows = run_jobs(jobs, f"exotic_builds_{tag}")
         save_rows(rows, RESULTS / f"exotic_builds_{tag}_runs.csv")
+        report(tag)
+    elif cmd == "controls":
+        seeds = [int(x) for x in (argv[3] if len(argv) > 3 else "601,602").split(",")]
+        exo_lanes = json.loads((RESULTS / "exotic_lanes.json").read_text())
+        jobs = control_jobs(seeds, tag, exo_lanes)
+        print(f"{len(jobs)} control runs", flush=True)
+        rows = run_jobs(jobs, f"exotic_builds_{tag}_controls")
+        save_rows(rows, RESULTS / f"exotic_builds_{tag}_controls.csv")
         report(tag)
     elif cmd == "report":
         report(tag)
