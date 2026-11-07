@@ -108,7 +108,7 @@ func _ready() -> void:
 	_panel = PanelKit.new()
 	_scroll.add_child(_panel)
 
-	GameState.changed.connect(func(): _panel.request_rebuild(_rebuild))
+	GameState.changed.connect(func(): _panel.request_change(_rebuild))
 	GameState.kitchen_changed.connect(func(): _panel.request_soft(_rebuild, 1.0))    # v0.8.3
 	GameState.wallet_changed.connect(func(): _panel.request_soft(_rebuild, 3.0))
 	GameState.ticked.connect(_tick)

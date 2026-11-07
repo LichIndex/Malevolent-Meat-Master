@@ -269,7 +269,7 @@ func _refresh() -> void:
 		go_text += " @%d" % st                  # v0.7.7: the START THREAT dial
 	if GameState.eightball_on() and not GameState.gauntlet_armed:
 		# v0.7.7: the Magic 8-Ball's countdown
-		go_text = "8-BALL: %s IN %d" % [String(WorldDB.DESTINATIONS[GameState.eightball_dest()]["name"]).to_upper(), int(ceil(_eb_t))]
+		go_text = "8-BALL: %s IN %d" % [String(WorldDB.DESTINATIONS[GameState.eightball_dest_cached()]["name"]).to_upper(), int(ceil(_eb_t))]     # v0.8.6: cached
 	_go.icon = Art.frame_texture("icon_shoggoth" if GameState.remote_on or GameState.eightball_on() else "icon_flame")     # v0.7.3: the Shoggoth will drive (Map tab)
 	_go.tooltip_text = ("Shoggoth Remote Control is on: it drives the pig and eats 1 cut of meat in 5 (AUTOMATION tab to change it; [R] in the run hands the controls back)." if GameState.remote_on
 		else "Start the run (the Map tab picks where; the AUTOMATION tab can hand the pig to the Shoggoth).")

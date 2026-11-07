@@ -49,7 +49,7 @@ func _ready() -> void:
 
 
 func _request() -> void:
-	_left.request_rebuild(_rebuild)
+	_left.request_change(_rebuild)     # v0.8.6: the hands' changes at most every few seconds
 
 
 func _request_soft() -> void:
@@ -75,8 +75,10 @@ func _rebuild() -> void:
 	var kr := _right_sc.scroll_vertical
 	_left.clear()
 	_right.clear()
+	GameState.memo_begin()                    # v0.8.6: each goal is planned once per rebuild
 	_goals_side()
 	_hands_side()
+	GameState.memo_end()
 	_restore.call_deferred(kl, kr)
 
 

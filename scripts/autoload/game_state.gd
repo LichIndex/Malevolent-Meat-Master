@@ -10,7 +10,7 @@ signal kitchen_changed               # v0.8.3: pots, sauces, the counter, the sm
 signal wallet_changed                # v0.8.3: only amounts changed (Sprinkles, materials): refresh numbers and prices
 signal notify(text: String, color: Color)
 
-const SAVE_PATH := "user://meatmaster_v085_save.json"
+const SAVE_PATH := "user://meatmaster_v086_save.json"
 ## v0.7.10: three save slots. Slot 1 is SAVE_PATH; slots 2 and 3 add "_2" and "_3" before ".json"
 ## (slot_path). The slot last played is remembered in Settings (save_slot).
 const SLOT_COUNT := 3
@@ -234,6 +234,12 @@ func _dump_career_and_quit(path: String) -> void:
 
 
 func _process(delta: float) -> void:
+	_bg += 1                               # v0.8.6: changes from here are the hands' work, not a click
+	_hands_work(delta)
+	_bg -= 1
+
+
+func _hands_work(delta: float) -> void:
 	stats["play_time"] = float(stats.get("play_time", 0.0)) + delta
 	_journal_econ_t += delta
 	if _journal_econ_t >= JOURNAL_ECON_EVERY:
@@ -282,7 +288,7 @@ func new_game() -> void:
 	_journal_reset()
 	save_game()
 	_note("SAVE", "new game")
-	changed.emit()
+	_emit_changed()
 
 
 func _reset_state() -> void:
@@ -483,6 +489,7 @@ func _set_aside(path: String) -> String:
 ## Saves from earlier versions, newest first: label, user folder, file, save version.
 ## Each version keeps its own user folder, so playing one never touches another.
 const OLD_SAVES := [
+	["v0.8.5", "MalevolentMeatMaster_v085", "meatmaster_v085_save.json", 3, 3],
 	["v0.8.4", "MalevolentMeatMaster_v084", "meatmaster_v084_save.json", 3, 3],
 	["v0.8.3", "MalevolentMeatMaster_v083", "meatmaster_v083_save.json", 3, 3],
 	["v0.8.2", "MalevolentMeatMaster_v082", "meatmaster_v082_save.json", 3, 3],
@@ -595,7 +602,7 @@ func use_slot(n: int) -> void:
 	_leave_slot(n)
 	_open_slot_file()
 	_start_session()
-	changed.emit()
+	_emit_changed()
 
 
 ## A new game in slot n (whatever it held is replaced).
@@ -621,7 +628,7 @@ func import_older_into(n: int) -> bool:
 	if not load_game():
 		_reset_state()
 		slot_live = false
-	changed.emit()
+	_emit_changed()
 	return false
 
 
@@ -637,7 +644,7 @@ func delete_slot(n: int) -> void:
 	for f in [p, p + ".bak", p + ".tmp", journal_path(p)]:
 		if FileAccess.file_exists(f):
 			DirAccess.remove_absolute(ProjectSettings.globalize_path(f))
-	changed.emit()
+	_emit_changed()
 
 
 func _leave_slot(n: int) -> void:
@@ -690,7 +697,7 @@ func _import_from(path: String, version: int) -> bool:
 		DirAccess.copy_absolute(ProjectSettings.globalize_path(path + ".career.jsonl"), ProjectSettings.globalize_path(journal_path()))
 	_note("SAVE", "imported %s (save version %d): %s" % [path, version, save_summary()])
 	_check_milestones(true)
-	changed.emit()
+	_emit_changed()
 	return true
 
 
@@ -3562,6 +3569,13 @@ func set_eightball(on: bool) -> void:
 ## map). Without a faction's turf open, where you're fighting now.
 ## v0.7.11: with a Showroom ad on order, where the ad's plan says to farm next (ad_next_step).
 func eightball_dest() -> String:
+	memo_begin()                                 # v0.8.6: each goal planned once
+	var out := _eightball_dest()
+	memo_end()
+	return out
+
+
+func _eightball_dest() -> String:
 	if eightball.is_empty():
 		return _lowest_rep_dest()
 	var lp := list_plan("eb")                 # v0.8.4: the top goal it can work, else WHEN THE LIST IS EMPTY
@@ -3576,6 +3590,13 @@ func eightball_dest() -> String:
 
 ## Why it picked that place, for the panel and the countdown.
 func eightball_reason() -> String:
+	memo_begin()                                 # v0.8.6: each goal planned once
+	var out := _eightball_reason()
+	memo_end()
+	return out
+
+
+func _eightball_reason() -> String:
 	if eightball.is_empty():
 		return _lowest_rep_reason()
 	var lp := list_plan("eb")                 # v0.8.4
@@ -3590,6 +3611,13 @@ func eightball_reason() -> String:
 
 ## v0.8.4: where it goes next and why, from one look at its list (for the panels): {dest, reason, goal}.
 func eightball_next() -> Dictionary:
+	memo_begin()                                 # v0.8.6: each goal planned once
+	var out := _eightball_next()
+	memo_end()
+	return out
+
+
+func _eightball_next() -> Dictionary:
 	if eightball.is_empty():
 		return {"dest": _lowest_rep_dest(), "reason": _lowest_rep_reason(), "goal": {}}
 	var lp := list_plan("eb")
@@ -3641,6 +3669,7 @@ func eightball_start() -> String:
 	_run_goal = {}
 	_run_leaf = {}
 	_eb_start = -1
+	_eb_truck = -1.0
 	_eb_adj = 0
 	if _eightball_gauntlet():                 # v0.8.4: this week's Gauntlet first, when that's on
 		eightball["runs"] = int(eightball.get("runs", 0)) + 1
@@ -3675,6 +3704,7 @@ func eightball_start() -> String:
 	else:
 		_eb_adj = _fallback_adj()
 	_eb_start = _goal_start(p, d, _eb_adj)
+	_eb_truck = _goal_truck(p, d)
 	if not ad.is_empty() and bool(eightball.get("picks", true)):
 		bought = String(_owner_call(int(o["for"]), func(): return _eightball_pick(d, ad)))
 	if not ad.is_empty() and bool(eightball.get("craft", false)):    # v0.8.1: craft what the order lacks, then wear it
@@ -4141,18 +4171,27 @@ func equip_best() -> Dictionary:
 func ad_wants(it: Dictionary, ad: Dictionary, worth := true) -> bool:
 	if it.is_empty() or ad.is_empty():
 		return false
+	# v0.8.6: the part's facts read from its def once (the planner asks this of every part, often)
 	var base := String(it.get("base", ""))
 	var pd := ItemDB.part_def(base)
 	if pd.has("keystone"):
 		return String(pd["keystone"]) == BuildAds.key_id(ad)
 	if base.begins_with("exo_"):
 		return String(ad.get("upgrade", {}).get("exotic", "")) == base
-	var t_ok := not worth or item_tier(it) >= maxi(1, top_tier() - 1)
-	if item_set(it) == String(ad["set"]):
+	var t_ok := true
+	if worth:
+		var tier := clampi(int(it["tier"]), 0, 4) if it.has("tier") else int(pd.get("tier", 0))
+		t_ok = tier >= maxi(1, top_tier() - 1)
+	if String(pd.get("set", "")) == String(ad["set"]):
 		return t_ok
-	var slot := item_slot(it)
+	if not t_ok:
+		return false
+	var slot := String(pd.get("slot", ""))
 	var lane := String(ad["mod"]) if slot == "tankmod" else String(ad["lanes"].get(slot, ""))
-	return lane != "" and item_lane(it) == lane and t_ok
+	if lane == "":
+		return false
+	var il := String(it.get("lane", ""))
+	return (il if il != "" else String(pd.get("lane", ""))) == lane
 
 
 ## Whether the pig wears the ad: its keystone, every other slot on the ad's lane at your top tier,
@@ -4270,6 +4309,13 @@ func crew_dest() -> String:
 
 ## v0.8.4: what the crew works now: {"dest", "why", "start", ...} plus "goal" (the crew goal, or {}).
 func crew_plan() -> Dictionary:
+	memo_begin()                                 # v0.8.6: each goal planned once
+	var out := _crew_plan()
+	memo_end()
+	return out
+
+
+func _crew_plan() -> Dictionary:
 	if eightball.is_empty():
 		return {}
 	var lp := list_plan("crew")
@@ -4287,6 +4333,8 @@ func crew_autosend() -> Array:
 	var sent := []
 	if eightball.is_empty() or not bool(eightball.get("crew_farm", false)):
 		return sent
+	if not crew.any(func(e): return not crew_away(e) and crew_rest_left(e) <= 0.0):
+		return sent                                  # v0.8.6: nobody to send (no planning every 5 s)
 	if not orders().is_empty():
 		_check_orders()
 	var cp := crew_plan()                            # v0.8.4: the crew's list
@@ -5287,9 +5335,8 @@ func crew_of(uid: int) -> Dictionary:
 	if uid == 0:
 		return {}
 	for e in crew:
-		for slot in e["equipped"]:
-			if int(e["equipped"][slot]) == uid:
-				return e
+		if (e["equipped"] as Dictionary).values().has(uid):     # v0.8.6: one lookup in C++ per cat
+			return e
 		for t in e["tanks"]:
 			if int(t["mod"]) == uid:
 				return e
@@ -6059,7 +6106,7 @@ func crew_mark_seen(id: int) -> void:
 	if not e.is_empty() and not e.get("report", {}).is_empty() and not bool(e["report"].get("seen", true)):
 		e["report"]["seen"] = true
 		save_game()
-		changed.emit()
+		_emit_changed()
 
 
 # ======================================================================= v0.7.3: Shoggoth Remote Control
@@ -6299,7 +6346,7 @@ func advance_time() -> void:
 	# v0.8.3: a crew haul is a real change (parts, kits); the kitchen and the till only move numbers,
 	# so they no longer rebuild every tab every second (the counter sells all the time)
 	if _crew_back > 0:
-		changed.emit()
+		_emit_changed()
 	else:
 		if before.slice(1) != after.slice(1):
 			kitchen_changed.emit()
@@ -6381,11 +6428,65 @@ func _smoke_idle(dt: float) -> void:
 
 
 func _commit() -> void:
+	_rev += 1                      # v0.8.6: a real change (cached plans are stale)
+	_memo.clear()
 	if _owner > 0:                 # v0.8.2: a cat's kit is swapped in; save once it's swapped back
 		_commit_pending = true
 		return
 	save_game()
+	_emit_changed()
+
+
+## v0.8.6: every `changed` goes through here, marked as the hands' work or a click (last_change_bg).
+func _emit_changed() -> void:
+	last_change_bg = _bg > 0
 	changed.emit()
+
+
+# ----------------------------------------------------------------------- v0.8.6: planning memo
+## Working out a goal's next step can take milliseconds (a build's plan reads the whole stash, a
+## cat's swaps its kit in), and one panel or one tick asks for the same plans again and again.
+## Between memo_begin() and memo_end() goal_plan() answers each goal once; any committed change
+## clears it. Nothing that changes the game may happen inside a memo scope except through _commit().
+var _rev := 0
+## v0.8.6: whether the last committed change came from the hands' work (the tick, the Overseer, the
+## 8-Ball, the crew) rather than a click. Open tabs rebuild at once for a click and at most every
+## PanelKit.BG_GAP seconds for the hands (a busy Smokehouse changes every few seconds).
+var last_change_bg := false
+var _bg := 0
+var _memo := {}
+var _memo_depth := 0
+var _eb_dest_cache := {"rev": -1, "ms": -100000, "dest": ""}
+
+
+## BuildAds.stash_summary() for the current owner, kept while a memo is open (the 8-Ball's planning
+## and the Automation and Showroom rebuilds check the same stash against many ads).
+func ad_summary() -> Dictionary:
+	if _memo_depth <= 0:
+		return BuildAds.stash_summary()
+	var key := "adsum|%d|%d|%d" % [_owner, stash.size(), hash(_avail_block)]
+	if not _memo.has(key):
+		_memo[key] = BuildAds.stash_summary()
+	return _memo[key]
+
+
+func memo_begin() -> void:
+	_memo_depth += 1
+
+
+func memo_end() -> void:
+	_memo_depth = maxi(0, _memo_depth - 1)
+	if _memo_depth == 0:
+		_memo.clear()
+
+
+## Where the 8-Ball goes next, worked out again only after a real change or every 5 s (the hub's
+## FIGHT button asks every second).
+func eightball_dest_cached() -> String:
+	var ms := Time.get_ticks_msec()
+	if int(_eb_dest_cache["rev"]) != _rev or ms - int(_eb_dest_cache["ms"]) > 5000:
+		_eb_dest_cache = {"rev": _rev, "ms": ms, "dest": eightball_dest()}
+	return String(_eb_dest_cache["dest"])
 
 
 # ======================================================================= v0.8.2: tempering
@@ -6986,23 +7087,54 @@ var _commit_pending := false
 
 func _owner_call(for_id: int, cb: Callable) -> Variant:
 	var keep := _owner
+	var keep_block = _avail_block
 	if for_id <= 0:
 		_owner = 0
+		_avail_block = _blocked_for(0)               # v0.8.6: who wears what, looked up once
 		var out0 = cb.call()
 		_owner = keep
+		_avail_block = keep_block
 		return out0
 	var e := find_crew(for_id)
 	if e.is_empty():
 		return null
 	var keep_kit := _pig_kit
+	_avail_block = _blocked_for(for_id)
 	_pig_kit = {"eq": equipped, "tanks": tanks}
 	_owner = for_id
 	var out = _with_kit(e, cb)
 	_owner = keep
 	_pig_kit = keep_kit
+	_avail_block = keep_block
 	if _owner < 1 and _commit_pending:
 		_commit_pending = false
 		_commit()
+	return out
+
+
+## v0.8.6: the parts someone other than this recipient wears (uid -> true), worked out once per
+## _owner_call: for you, what the cats wear; for a cat, what you and the other cats wear. (What the
+## recipient itself puts on during the call doesn't change it.)
+var _avail_block = null
+
+
+func _blocked_for(for_id: int) -> Dictionary:
+	var out := {}
+	if for_id > 0:
+		for v in equipped.values():
+			out[int(v)] = true
+		for t in tanks:
+			if int(t["mod"]) != 0:
+				out[int(t["mod"])] = true
+	for e in crew:
+		if int(e["id"]) == for_id:
+			continue
+		for v in e["equipped"].values():
+			out[int(v)] = true
+		for t in e["tanks"]:
+			if int(t["mod"]) != 0:
+				out[int(t["mod"])] = true
+	out.erase(0)
 	return out
 
 
@@ -7012,6 +7144,8 @@ func available_to_owner(it: Dictionary) -> bool:
 	if _owner < 0 or it.is_empty():
 		return true
 	var uid := int(it["uid"])
+	if _avail_block is Dictionary:
+		return not (_avail_block as Dictionary).has(uid)
 	var c := crew_of(uid)
 	if _owner == 0:
 		return c.is_empty()
@@ -7314,10 +7448,53 @@ func scrap_unwanted_on() -> bool:
 
 ## Stash parts no order wants that mass scrap may take (not worn, locked, on a cat, in a loadout,
 ## a keystone or an exotic).
+var _unwanted_cache := {"key": "", "out": []}
+
+
 func unwanted_parts() -> Array:
 	if orders().is_empty():
 		return []
-	return stash.filter(func(it): return mass_scrap_ok(it) and not any_order_wants(it))
+	# v0.8.6: worked out again only after a change (the Workshop shows the count on every rebuild)
+	var key := "%d|%d|%d|%d" % [_rev, stash.size(), next_uid, orders().size()]
+	if String(_unwanted_cache["key"]) != key:
+		_unwanted_cache = {"key": key, "out": _unwanted_now()}
+	return (_unwanted_cache["out"] as Array).duplicate()
+
+
+func _unwanted_now() -> Array:
+	# v0.8.6: what's worn (by you or a cat) or in a saved loadout, looked up once instead of once a
+	# part (mass_scrap_ok's checks; ~60 ms at 2,000 parts before)
+	var held := _held_uids()
+	var out := []
+	for it in stash:
+		if held.has(int(it["uid"])) or bool(it.get("locked", false)):
+			continue
+		var pd := ItemDB.part_def(String(it.get("base", "")))
+		if pd.has("keystone") or String(pd.get("exotic", "")) != "":
+			continue
+		if not any_order_wants(it):
+			out.append(it)
+	return out
+
+
+## Every part someone wears (you or a cat, tank mods included) or a saved loadout holds: uid -> true.
+func _held_uids() -> Dictionary:
+	var out := {}
+	var kits := [{"equipped": equipped, "tanks": tanks}]
+	for e in crew:
+		kits.append(e)
+	for k in kits:
+		for v in (k["equipped"] as Dictionary).values():
+			out[int(v)] = true
+		for t in k["tanks"]:
+			out[int(t["mod"])] = true
+	for l in loadouts:
+		for v in (l["parts"] as Dictionary).values():
+			out[int(v)] = true
+		for t in l["tanks"]:
+			out[int(t["mod"])] = true
+	out.erase(0)
+	return out
 
 
 func scrap_unwanted_now() -> Dictionary:
@@ -7363,6 +7540,7 @@ var _run_goal := {}                      # the goal this 8-Ball run works (and i
 var _run_leaf := {}
 var _run_snap := 0.0                     # what the leaf stood at when the run left
 var _eb_start := -1                      # the start threat the 8-Ball picked for this run (-1 = none)
+var _eb_truck := -1.0                    # v0.8.6: a threat goal's truck call (-1 = the truck setting)
 var _eb_adj := 0                         # threat levels this run is lowered by after deaths
 var _eb_run := false                     # this run was started by the 8-Ball
 var _stash_warned := false
@@ -7679,7 +7857,8 @@ func goal_done(g: Dictionary) -> bool:
 				return WorldDB.DEST_ORDER.all(func(d): return dest_unlocked(d))
 			return dest_unlocked(String(g["dest"]))
 		"mats":
-			return float(mats.get(g["mat"], 0.0)) >= float(g["amount"])
+			# v0.8.6: past the biggest Shed, a full Shed is as far as it goes
+			return float(mats.get(g["mat"], 0.0)) >= minf(float(g["amount"]), float(mat_cap()) if upgrade_maxed("shed") else INF)
 		"exo":
 			return _exo_owned(String(g["exo"])) >= int(g["count"])
 		"bp":
@@ -7800,6 +7979,15 @@ func _crew_best_safe(dest: String) -> int:
 ## another first (a locked turf, a blueprint's reputation) leads to that one. For the crew's list
 ## (crew), steps a trip can't do (pushing your best threat, a material past their threat) are blocked.
 func goal_plan(g: Dictionary, depth := 0, for_crew := false) -> Dictionary:
+	if depth == 0 and _memo_depth > 0:          # v0.8.6: one answer per goal inside a memo scope
+		var key := "%d%s" % [g.hash(), "c" if for_crew else "e"]
+		if not _memo.has(key):
+			_memo[key] = _goal_plan(g, 0, for_crew)
+		return (_memo[key] as Dictionary).duplicate()
+	return _goal_plan(g, depth, for_crew)
+
+
+func _goal_plan(g: Dictionary, depth := 0, for_crew := false) -> Dictionary:
 	if depth > 30:                              # (a chain of turfs, each opened by the one before)
 		return {"blocked": "too many steps"}
 	if goal_done(g):
@@ -7863,7 +8051,13 @@ func goal_plan(g: Dictionary, depth := 0, for_crew := false) -> Dictionary:
 		"mats":
 			var m := String(g["mat"])
 			if float(mats.get(m, 0.0)) >= float(mat_cap()):
-				return {"blocked": "the Shed is full (%s)" % UITheme.grouped(mat_cap())}
+				# v0.8.6: a goal past what the Shed holds built the Shed up instead of waiting forever
+				if upgrade_maxed("shed"):
+					return {"done": true}
+				var sc := upgrade_cost("shed")
+				if _eb_affords(sc, _eb_floor()):
+					return {"act": "shed", "why": "room for %s %s" % [UITheme.grouped(int(g["amount"])), WorldDB.MATERIALS[m]["name"]]}
+				return {"blocked": "the Shed is full (%s): a bigger Shed costs %s" % [UITheme.grouped(mat_cap()), cost_text(sc)]}
 			var best := ""
 			var best_x := -1.0
 			for d in WorldDB.DEST_ORDER:
@@ -7973,6 +8167,10 @@ func goal_plan(g: Dictionary, depth := 0, for_crew := false) -> Dictionary:
 			if d == "":
 				return {"blocked": "no map open"}
 			var best := int(best_threat_at.get(g["dest"], 0)) if String(g["dest"]) != "" else int(stats.get("best_threat", 0))
+			# v0.8.6: runs that can't pass your best only pause the goal; say what it needs instead
+			var hold := int(floor(hold_for_power(kit_power(compute_loadout()), d, true)))
+			if remote_truck < 0.0 and hold <= best:
+				return {"blocked": "the kit holds about threat %d at %s: it needs more power to pass %d" % [hold, WorldDB.DESTINATIONS[d]["name"], best]}
 			return {"dest": d, "why": "best threat %d of %d" % [best, int(g["threat"])], "leaf": g, "start": "push"}
 		"cash":
 			var d := _deepest_dest()
@@ -8100,6 +8298,7 @@ func goals_tick() -> Array:
 	var did := []
 	if eightball.is_empty():
 		return did
+	memo_begin()                                 # v0.8.6
 	var chef_for := ""
 	for which in GOAL_LISTS:
 		for g in goal_list(which):
@@ -8143,6 +8342,7 @@ func goals_tick() -> Array:
 		smoker_target = chef_for
 		did.append("the chef saucing for %s" % WorldDB.FACTIONS[chef_for]["name"])
 	_stash_check()
+	memo_end()
 	for d in did:
 		_note("EIGHTBALL", d)
 	if not did.is_empty():
@@ -8155,6 +8355,9 @@ func _goal_act(p: Dictionary) -> String:
 		"engine":
 			if _eb_affords(upgrade_cost("engine"), _eb_floor()) and buy_upgrade("engine"):
 				return "bought the truck engine (%s)" % p["why"]
+		"shed":                                         # v0.8.6
+			if _eb_affords(upgrade_cost("shed"), _eb_floor()) and buy_upgrade("shed"):
+				return "built the Shed up (%s)" % p["why"]
 		"exo_bp":
 			if buy_exotic_blueprint(String(p["exo"])):
 				return "bought the %s blueprint" % ExoticDB.get_exotic(String(p["exo"]))["name"]
@@ -8220,6 +8423,8 @@ func run_truck_at(dest: String) -> float:
 	var t := remote_truck
 	if t < 0.0:
 		t = remote_auto_threat(dest)
+		if _eb_run and _eb_truck > t:         # v0.8.6: a threat goal pushes past AUTO's margin
+			t = _eb_truck
 	if _eb_run and _eb_adj > 0 and t > 0.0:
 		t = maxf(2.0, t - float(_eb_adj))
 	return t
@@ -8227,6 +8432,18 @@ func run_truck_at(dest: String) -> float:
 
 func start_mode() -> String:
 	return String(eightball.get("start_mode", "comfort"))
+
+
+## v0.8.6: a threat goal's run calls the truck at its target, or at what the kit holds there if
+## that's lower; AUTO alone stops two under what the kit holds, which a goal past your best may
+## never reach. -1 for any other step.
+func _goal_truck(p: Dictionary, dest: String) -> float:
+	if String(p.get("start", "")) != "push":
+		return -1.0
+	var target := int((p.get("leaf", {}) as Dictionary).get("threat", 0))
+	if target <= 0:
+		return -1.0
+	return float(mini(target, int(floor(hold_for_power(kit_power(compute_loadout()), dest, true)))))
 
 
 ## The start threat for a run at dest by the plan's kind of step: "farm" (comfortably under where the
@@ -8253,6 +8470,7 @@ func _goal_after_run(result: Dictionary) -> void:
 	var was_eb := _eb_run
 	var started := run_start_threat(String(result.get("dest", destination)))
 	_eb_start = -1
+	_eb_truck = -1.0
 	_eb_run = false
 	var adj := _eb_adj
 	_eb_adj = 0

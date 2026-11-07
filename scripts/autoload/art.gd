@@ -156,6 +156,11 @@ func font() -> Font:
 			f.hinting = TextServer.HINTING_NONE
 			f.subpixel_positioning = TextServer.SUBPIXEL_POSITIONING_DISABLED
 			f.generate_mipmaps = false
+			# v0.8.6: never ask the OS for a glyph. The font has no ellipsis, so every trimmed label
+			# (most part rows) went looking through the system's fonts for one each time it was
+			# laid out: about 1 ms a label, most of a hub rebuild. Without it, trimmed text ends in
+			# three of the font's own dots.
+			f.allow_system_fallback = false
 		_font = f
 	if _font == null:
 		_font = ThemeDB.fallback_font
@@ -167,6 +172,7 @@ func font() -> Font:
 			fb.antialiasing = TextServer.FONT_ANTIALIASING_NONE
 			fb.hinting = TextServer.HINTING_NONE
 			fb.subpixel_positioning = TextServer.SUBPIXEL_POSITIONING_DISABLED
+			fb.allow_system_fallback = false
 			var list: Array[Font] = _font.fallbacks.duplicate()
 			list.append(fb)
 			_font.fallbacks = list

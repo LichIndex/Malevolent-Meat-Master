@@ -65,10 +65,10 @@ func _frames(n := 2) -> void:
 
 func _identity() -> void:
 	var dir := String(ProjectSettings.get_setting("application/config/custom_user_dir_name"))
-	check(dir in ["MalevolentMeatMaster_v084", "MalevolentMeatMaster_v085"] and GameState.SAVE_PATH == "user://meatmaster_%s_save.json" % dir.trim_prefix("MalevolentMeatMaster_"), "this build keeps its own save folder and file")
+	check(dir in ["MalevolentMeatMaster_v084", "MalevolentMeatMaster_v085", "MalevolentMeatMaster_v086"] and GameState.SAVE_PATH == "user://meatmaster_%s_save.json" % dir.trim_prefix("MalevolentMeatMaster_"), "this build keeps its own save folder and file")
 	var e: Array = GameState.OLD_SAVES[GameState.OLD_SAVES.find_custom(func(x): return str(x[0]) == "v0.8.3")]
-	check(str(GameState.OLD_SAVES[0][0]) in ["v0.8.3", "v0.8.4"] and str(e[2]) == "meatmaster_v083_save.json" and e.size() == 5 and int(e[4]) == 3, "a v0.8.3 save is offered, slot by slot")
-	check(Wiki._version() in ["v0.8.4", "v0.8.5"], "the guide is for this build")
+	check(str(GameState.OLD_SAVES[0][0]) in ["v0.8.3", "v0.8.4", "v0.8.5"] and str(e[2]) == "meatmaster_v083_save.json" and e.size() == 5 and int(e[4]) == 3, "a v0.8.3 save is offered, slot by slot")
+	check(Wiki._version() in ["v0.8.4", "v0.8.5", "v0.8.6"], "the guide is for this build")
 	var mm := (load("res://scenes/main_menu.tscn") as PackedScene).instantiate()
 	check((mm.get_node("Footer") as Label).text.begins_with(Wiki._version()), "the main menu says this build")
 	mm.free()
@@ -195,7 +195,12 @@ func _plans() -> void:
 			best = d
 	check(String(p.get("dest", "")) == best, "materials: the open map that yields most of it")
 	G.mats["bits"] = float(G.mat_cap())
-	check(String(G.goal_plan({"kind": "mats", "mat": "bits", "amount": 999999}).get("blocked", "")).contains("Shed"), "a full Shed: it waits")
+	# v0.8.6: a full Shed is built up when the 8-Ball can afford it, else the goal waits for it
+	check(String(G.goal_plan({"kind": "mats", "mat": "bits", "amount": 999999}).get("act", "")) == "shed", "a full Shed: it builds the Shed up")
+	var keep_cash := G.cash
+	G.cash = 0
+	check(String(G.goal_plan({"kind": "mats", "mat": "bits", "amount": 999999}).get("blocked", "")).contains("Shed"), "a full Shed it can't afford: it waits")
+	G.cash = keep_cash
 	G.mats["bits"] = 1000.0
 	# exotics and blueprints
 	var xid := "exo_lard_nozzle_3"
@@ -247,8 +252,12 @@ func _plans() -> void:
 	G.ingredients[o["ing"]] = 999
 	check(String(G.goal_plan({"kind": "contract", "fac": "rust", "count": 1}).get("act", "")) == "deliver", "then it delivers")
 	# threat and Sprinkles
+	# v0.8.6: only while the kit holds more than your best (else it says it needs power)
+	var keep_best := int(G.stats["best_threat"])
+	G.stats["best_threat"] = 1
 	p = G.goal_plan({"kind": "threat", "threat": 40, "dest": ""})
 	check(p.has("dest") and String(p["start"]) == "push", "threat: push where the kit holds most")
+	G.stats["best_threat"] = keep_best
 	check(G.goal_plan({"kind": "threat", "threat": 5, "dest": ""}).get("done", false), "a reached threat is done")
 	p = G.goal_plan({"kind": "cash", "amount": G.cash * 10})
 	check(String(p.get("dest", "")) == G._deepest_dest() and String(p["start"]) == "farm", "Sprinkles: meat from the deepest place the kit holds")
@@ -405,8 +414,10 @@ func _start_threat() -> void:
 	var G := GameState
 	_rich()
 	G.hire_eightball()
-	G.best_threat_at["outskirts"] = 30
-	G.stats["best_threat"] = 30
+	# v0.8.6: a best under what the kit holds (past it, a threat goal waits for power)
+	var hold := int(floor(G.hold_for_power(G.kit_power(G.compute_loadout()), "outskirts", true)))
+	G.best_threat_at["outskirts"] = maxi(1, hold - 2)
+	G.stats["best_threat"] = maxi(1, hold - 2)
 	G.add_goal({"kind": "threat", "threat": 40, "dest": "outskirts"})
 	G.eightball_start()
 	check(G.run_start_threat("outskirts") == G.start_dial_max("outskirts"), "a threat goal starts as high as it may")
@@ -432,7 +443,7 @@ func _start_threat() -> void:
 	check(G._goal_start({"start": "drop"}, "outskirts") == -1, "(with your dial, it picks nothing)")
 	G.set_eightball_start_mode("comfort")
 	check(G._goal_start({"start": "drop"}, "outskirts") >= mini(ExoticDB.DROP_FROM - 2, G.start_dial_max("outskirts")), "exotic materials: no lower than threat %d" % (ExoticDB.DROP_FROM - 2))
-	check(G._goal_start({"start": "push"}, "outskirts", 2) == G.start_dial_max("outskirts") - 2, "a threat cut lowers the start too")
+	check(G._goal_start({"start": "push"}, "outskirts", 2) == maxi(0, G.start_dial_max("outskirts") - 2), "a threat cut lowers the start too")
 
 
 # ----------------------------------------------------------------------- an empty list

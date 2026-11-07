@@ -70,7 +70,7 @@ func _ready() -> void:
 ## seconds, and a rebuild would close an open dropdown).
 func _on_changed() -> void:
 	if _signature() != _sig:
-		_rebuilder.request_rebuild(rebuild)
+		_rebuilder.request_change(rebuild)
 
 
 func _signature() -> String:

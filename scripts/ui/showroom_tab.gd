@@ -39,7 +39,7 @@ func _ready() -> void:
 	_kit.visible = false
 	add_child(_kit)
 	_kit.watch = self                  # v0.8.3: rebuild only while this tab is open
-	GameState.changed.connect(func(): _kit.request_rebuild(_rebuild))
+	GameState.changed.connect(func(): _kit.request_change(_rebuild))
 	_rebuild()
 
 
@@ -70,11 +70,13 @@ func set_arch(a: String) -> void:
 
 func _rebuild() -> void:
 	var keep := _scroll.scroll_vertical
+	GameState.memo_begin()                      # v0.8.6: plans and stash reads shared across the page
 	_build_left()
 	for c in _body.get_children():
 		_body.remove_child(c)
 		c.queue_free()
 	_ad(BuildAds.get_ad(current))
+	GameState.memo_end()
 	_restore.call_deferred(keep)
 
 
@@ -108,6 +110,7 @@ func _build_left() -> void:
 		b.pressed.connect(_pick_arch.bind(a))
 		row.add_child(b)
 	_left.sep()
+	var sum := BuildAds.stash_summary()          # v0.8.6: the stash read once for the whole list
 	for ad in BuildAds.of_arch(arch):
 		var r := HBoxContainer.new()
 		r.add_theme_constant_override("separation", 4)
@@ -117,7 +120,7 @@ func _build_left() -> void:
 		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		b.add_theme_font_size_override("font_size", 14)
 		b.tooltip_text = "%s (%s): %s" % [ad["product"], ad["arch"], ad["tagline"]]
-		var ck := BuildAds.check(ad)
+		var ck := BuildAds.check(ad, sum)
 		if GameState.order_index(ad["id"], 0) >= 0:
 			b.text = "8 · " + b.text                 # v0.7.11: on order with the 8-Ball (for you)
 			b.tooltip_text += " (on order for you: the Magic 8-Ball farms for it)"

@@ -348,14 +348,12 @@ static func upgrade(ad: Dictionary) -> Dictionary:
 		"gain": float(u["gain"]), "quip": String(u.get("quip", "")), "fuel": ex["fuel"], "slot": ex["slot"]}
 
 
-## The parts list checked against what you own (the stash, worn parts included).
-## Returns {"lines": [{slot, kind, id, name, have, tier}], "set": {have, need}, "fuels": [{id, name, have}],
-##          "have": n, "total": m}. A lane counts when you own a part of that slot on that lane (any tier;
-## "tier" is the best one); the set counts its pieces in different slots, up to SET_NEEDS.
-static func check(ad: Dictionary) -> Dictionary:
+## What the stash holds, for check(): the best tier owned on each slot/lane, the keystones, and the
+## slots each set has a piece in. Counts only what the current owner could wear (an order for a cat).
+static func stash_summary() -> Dictionary:
 	var best := {}                     # "slot/lane" -> best tier owned
 	var keys := {}
-	var set_slots := {}
+	var sets := {}                     # set id -> {slot: true}
 	for it in GameState.stash:
 		if not GameState.available_to_owner(it):      # v0.8.2: an order for a cat counts what it could wear
 			continue
@@ -368,8 +366,26 @@ static func check(ad: Dictionary) -> Dictionary:
 		if lane != "":
 			var k := slot + "/" + lane
 			best[k] = maxi(int(best.get(k, 0)), GameState.item_tier(it))
-		if String(p.get("set", "")) == String(ad["set"]):
-			set_slots[slot] = true
+		var sid := String(p.get("set", ""))
+		if sid != "":
+			if not sets.has(sid):
+				sets[sid] = {}
+			sets[sid][slot] = true
+	return {"best": best, "keys": keys, "sets": sets}
+
+
+## The parts list checked against what you own (the stash, worn parts included).
+## Returns {"lines": [{slot, kind, id, name, have, tier}], "set": {have, need}, "fuels": [{id, name, have}],
+##          "have": n, "total": m}. A lane counts when you own a part of that slot on that lane (any tier;
+## "tier" is the best one); the set counts its pieces in different slots, up to SET_NEEDS.
+## v0.8.6: pass `sum` (stash_summary()) when checking many ads against the same stash: the stash is
+## read once instead of once an ad (the Showroom's list of 15 ads, ~20 ms at 500 parts, was).
+static func check(ad: Dictionary, sum: Dictionary = {}) -> Dictionary:
+	if sum.is_empty():
+		sum = GameState.ad_summary()
+	var best: Dictionary = sum["best"]
+	var keys: Dictionary = sum["keys"]
+	var set_slots: Dictionary = (sum["sets"] as Dictionary).get(String(ad["set"]), {})
 	var lines := []
 	var have := 0
 	for slot in ItemDB.SLOTS + ["tankmod"]:

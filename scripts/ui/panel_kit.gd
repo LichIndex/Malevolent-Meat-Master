@@ -36,6 +36,19 @@ func request_rebuild(cb: Callable) -> void:
 	call_deferred("_do_rebuild")
 
 
+## v0.8.6: for GameState.changed. A click rebuilds at once; the hands' work (GameState.last_change_bg)
+## at most every BG_GAP seconds, the last change always landing. A rebuild of a busy tab can take a
+## few frames' worth of time, and the hands change something every few seconds.
+const BG_GAP := 6.0
+
+
+func request_change(cb: Callable) -> void:
+	if GameState.last_change_bg:
+		request_soft(cb, BG_GAP)
+	else:
+		request_rebuild(cb)
+
+
 ## v0.8.3: for changes that only move numbers (Sprinkles from the counter, the kitchen's stock):
 ## at most one rebuild every `gap` seconds, the last one always lands, and none while hidden.
 func request_soft(cb: Callable, gap := 3.0) -> void:
