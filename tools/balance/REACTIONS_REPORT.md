@@ -95,3 +95,21 @@ Per the tuning rule ("bring the rest in line rather than nerf reactions into the
 
 ## Gear
 The Catalytic affix is in: +15% to +35% reaction power on a part (Tuned ×1.0, Malevolent ×1.6). Each reaction's strength follows the burning fuel's reaction power, and a combo takes the stronger of its two fuels. It isn't in the lab builds yet, so the numbers above are without it.
+
+## Outcome (v0.9.4)
+**Approved and shipped:** the three trims, as proposed.
+
+**Two lifts were chosen:** raise the weak styles, and buff the quiet reactions. Both were measured on all 60 builds (lab: `tools/balance/lift_lab.py`):
+- **Lane buffs (l1, l2) lifted the wrong builds.** The Showroom's five styles are groups of sets, and parts are shared between them.
+  - The Bloom nozzle, Booster pump and Vent Cowl are the Brawler style's parts, but the top Bandolier builds (Juggler style) use them too. Buffing those parts made the Bandolier builds 4 to 5 threat stronger.
+  - The Brawler and Furnace builds gained under half a threat.
+  - None of the lane buffs shipped.
+- **Set buffs (l3) went in instead.** Only Brawler and Furnace builds wear these sets: Grease, Pit Boss, Deep Fryer, Hellmouth, Foundry and Boiler Room, each up to +60% stack damage.
+  - Brawler and Furnace builds each gained about +0.3 threat, and no other build changed.
+- **The quiet reactions were buffed:** Breach 4 s, Flashover ×1.75, Fallout 6 s, Hot oil +50% for 4 s. Each adds a little.
+- **The gap is still large:**
+  - Against the Juggler style, Brawler is about 3.3 threat behind and Furnace about 4.5.
+  - Most of those builds die within a minute of the lab's threat-22 start.
+  - Their damage per second is often a tenth of the top builds', so stat bumps can't close it. Closing it means changing how those builds work, in a balance pass of its own.
+
+**The Showroom was measured again (b094).** On average the 60 builds hold 0.7 threat more (from no change up to +3.3), and the best (the Lard Bandolier) holds 31.7.
