@@ -11,6 +11,7 @@ costs by itself). Reactions off with the usual bot is the re-lab (b093 base, sam
 from __future__ import annotations
 
 import json
+import os
 import sys
 from pathlib import Path
 
@@ -40,8 +41,9 @@ def run(prop_path: str, tag: str, rules_path: str = "", only: str = "") -> None:
     if only:
         variants = [v for v in variants if v[0] in only.split(",")]
     with R._AffixRanges(prop):
+        keep = [x for x in os.environ.get("RX_BUILDS", "").split(",") if x]
         for bid, raw in state.items():
-            if len(raw["fuels"]) < 2:
+            if len(raw["fuels"]) < 2 or (keep and bid not in keep):
                 continue
             kit = B.build_kit(X._spec(raw))
             for name, bot, extra in variants:
