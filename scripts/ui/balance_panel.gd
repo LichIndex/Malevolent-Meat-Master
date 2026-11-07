@@ -8,6 +8,7 @@ extends Control
 signal closed
 
 var _rows := {}                      # id -> {slider, value, lock, reset}
+var last_id := ""                    # the knob last dragged, reset or locked (Space's fallback)
 var _all: Button
 var _status: Label
 
@@ -94,7 +95,9 @@ func _row(k: Array) -> HBoxContainer:
 	s.custom_minimum_size = Vector2(0, 26)
 	s.focus_mode = Control.FOCUS_NONE
 	s.tooltip_text = l.tooltip_text
-	s.value_changed.connect(func(x: float): Tuning.set_value(id, x))
+	s.value_changed.connect(func(x: float):
+		last_id = id
+		Tuning.set_value(id, x))
 	row.add_child(s)
 	var val := UITheme.label("", 15, UITheme.TEXT)
 	val.name = "Value"
@@ -107,17 +110,40 @@ func _row(k: Array) -> HBoxContainer:
 	lock.custom_minimum_size = Vector2(92, 30)
 	lock.add_theme_font_size_override("font_size", 14)
 	lock.tooltip_text = "A locked number can't be dragged or reset (RESET ALL skips it). Press again to unlock."
-	lock.toggled.connect(func(on: bool): Tuning.set_locked(id, on))
+	lock.toggled.connect(func(on: bool):
+		last_id = id
+		Tuning.set_locked(id, on))
 	row.add_child(lock)
 	var reset := UITheme.button("RESET")
 	reset.name = "Reset"
 	reset.custom_minimum_size = Vector2(86, 30)
 	reset.add_theme_font_size_override("font_size", 14)
 	reset.tooltip_text = "Back to %s (as shipped)." % Tuning.fmt(k, float(k[7]))
-	reset.pressed.connect(func(): Tuning.reset(id))
+	reset.pressed.connect(func():
+		last_id = id
+		Tuning.reset(id))
 	row.add_child(reset)
-	_rows[id] = {"slider": s, "value": val, "lock": lock, "reset": reset, "label": l}
+	_rows[id] = {"slider": s, "value": val, "lock": lock, "reset": reset, "label": l, "row": row}
 	return row
+
+
+## v0.7.7: Space locks or unlocks the number under the mouse, else the last one touched.
+func space_target() -> String:
+	var at := get_global_mouse_position()
+	for id in _rows:
+		var row: Control = _rows[id]["row"]
+		if row.is_visible_in_tree() and row.get_global_rect().has_point(at):
+			return id
+	return last_id
+
+
+func toggle_lock_key() -> void:
+	var id := space_target()
+	if id == "":
+		return
+	last_id = id
+	Tuning.set_locked(id, not Tuning.is_locked(id))
+	Sfx.play("ui_click", -6.0)
 
 
 func open() -> void:
@@ -156,7 +182,7 @@ func _sync() -> void:
 			all_locked = false
 	_all.disabled = all_locked
 	_status.text = ("AS SHIPPED. " if Tuning.all_default() else "CHANGED: " + Tuning.text().to_upper() + ". ") + \
-		"CHANGES APPLY AT ONCE (MUTANT CHANGES FROM THE NEXT WAVE), ARE SAVED WITH THIS BUILD AND GO IN THE DEBUG LOG AND EACH RUN'S LOG."
+		"CHANGES APPLY AT ONCE (MUTANT CHANGES FROM THE NEXT WAVE), ARE SAVED WITH THIS BUILD AND GO IN THE DEBUG LOG. SPACE LOCKS OR UNLOCKS THE NUMBER UNDER THE MOUSE."
 
 
 func _input(event: InputEvent) -> void:
@@ -164,4 +190,7 @@ func _input(event: InputEvent) -> void:
 		return
 	if event.is_action_pressed("pause"):
 		close()
+		get_viewport().set_input_as_handled()
+	elif event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_SPACE:
+		toggle_lock_key()
 		get_viewport().set_input_as_handled()

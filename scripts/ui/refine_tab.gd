@@ -325,6 +325,20 @@ func _refresh_details() -> void:
 	_restore.call_deferred(keep_a, keep_b)
 
 
+## v0.7.7: Space locks or unlocks the part being refined.
+func _input(event: InputEvent) -> void:
+	if not is_visible_in_tree() or wb.refine_uid == 0:
+		return
+	if not (event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_SPACE):
+		return
+	var it := GameState.find_item(wb.refine_uid)
+	if it.is_empty():
+		return
+	GameState.set_locked(wb.refine_uid, not GameState.is_locked(it))
+	Sfx.play("ui_click", -6.0)
+	get_viewport().set_input_as_handled()
+
+
 func _restore(a: int, b: int) -> void:
 	_part_scroll.scroll_vertical = a
 	_affix_scroll.scroll_vertical = b

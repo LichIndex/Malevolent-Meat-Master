@@ -259,6 +259,8 @@ func refine_head(kit: PanelKit, it: Dictionary) -> bool:
 	var cat := GameState.crew_of(uid)          # v0.7.0
 	if not cat.is_empty():
 		tags.append("WORN BY " + String(cat["name"]).to_upper())
+	if GameState.is_locked(it):
+		tags.append("LOCKED")
 	kit.note(GameState.item_name(it).to_upper() + ("  (" + ", ".join(PackedStringArray(tags)) + ")" if not tags.is_empty() else ""), col)
 	var lines := [GameState.item_primary_text(it).to_upper()]
 	lines.append_array(GameState.item_lane_lines(it))

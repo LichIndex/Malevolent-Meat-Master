@@ -470,10 +470,12 @@ func _item_details(it: Dictionary) -> void:
 		eb.pressed.connect(_equip.bind(it["uid"]))
 		row.add_child(eb)
 	var user_lock := GameState.is_locked(it)
-	var lk := UITheme.button("UNLOCK" if user_lock else "LOCK")
+	var lk := UITheme.button(("UNLOCK" if user_lock else "LOCK") + "  [SPACE]")
+	lk.name = "LockButton"
 	lk.custom_minimum_size = Vector2(0, 38)
 	lk.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	lk.tooltip_text = "A locked part can't be scrapped, broken down or mass-scrapped. You can still wear, refine and re-forge it."
+	lk.clip_text = true
+	lk.tooltip_text = "A locked part can't be scrapped, broken down or mass-scrapped. You can still wear, refine and re-forge it. Space does the same."
 	lk.pressed.connect(_toggle_lock.bind(int(it["uid"])))
 	row.add_child(lk)
 	var locked := GameState.in_loadout(int(it["uid"]))
@@ -826,6 +828,21 @@ func _refine(uid: int) -> void:
 		n = n.get_parent()
 	if n != null:
 		n.refine(uid)
+
+
+## v0.7.7: Space locks or unlocks the selected part (not while typing a loadout name).
+func _input(event: InputEvent) -> void:
+	if not is_visible_in_tree() or _sel.get("kind", "") != "item":
+		return
+	if not (event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_SPACE):
+		return
+	var f := get_viewport().gui_get_focus_owner()
+	if f is LineEdit or f is TextEdit or get_viewport().gui_get_hovered_control() is LineEdit:
+		return
+	if GameState.find_item(int(_sel["uid"])).is_empty():
+		return
+	_toggle_lock(int(_sel["uid"]))
+	get_viewport().set_input_as_handled()
 
 
 func _toggle_lock(uid: int) -> void:
