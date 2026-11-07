@@ -1,0 +1,64 @@
+{
+ "exotics": {
+  "exo_napalm_line_3": {
+   "text": "Napalm kills refill 3 units, an empty Napalm tank refills 40% at once (every 20 s), and the first 60 Napalm units from a full tank deal +40%; Napalm stacks +30% damage",
+   "stats": {
+    "potency_pct": 0.3
+   },
+   "mechanics": {
+    "kill_refill": 3.0,
+    "leftovers": 0.4,
+    "primer_units": 60,
+    "primer_bonus": 0.4
+   }
+  },
+  "exo_thermite_line_3": {
+   "text": "Thermite kills refill 3 units, an empty Thermite tank refills 40% at once (every 20 s), and the first 60 Thermite units from a full tank deal +40%; Thermite stacks +30% damage",
+   "stats": {
+    "potency_pct": 0.3
+   },
+   "mechanics": {
+    "kill_refill": 3.0,
+    "leftovers": 0.4,
+    "primer_units": 60,
+    "primer_bonus": 0.4
+   }
+  },
+  "exo_ion_line_3": {
+   "text": "Ion Gel kills refill 3 units, an empty Ion Gel tank refills 40% at once (every 20 s), and the first 60 Ion Gel units from a full tank deal +40%; Ion Gel stacks +30% damage",
+   "stats": {
+    "potency_pct": 0.3
+   },
+   "mechanics": {
+    "kill_refill": 3.0,
+    "leftovers": 0.4,
+    "primer_units": 60,
+    "primer_bonus": 0.4
+   }
+  },
+  "exo_hooch_line_3": {
+   "text": "Hooch kills refill 3 units, an empty Hooch tank refills 40% at once (every 20 s), and the first 60 Hooch units from a full tank deal +40%; Hooch stacks +30% damage",
+   "stats": {
+    "potency_pct": 0.3
+   },
+   "mechanics": {
+    "kill_refill": 3.0,
+    "leftovers": 0.4,
+    "primer_units": 60,
+    "primer_bonus": 0.4
+   }
+  },
+  "exo_rad_line_3": {
+   "text": "Rad Syrup kills refill 3 units, an empty Rad Syrup tank refills 40% at once (every 20 s), and the first 60 Rad Syrup units from a full tank deal +40%; Rad Syrup stacks +30% damage",
+   "stats": {
+    "potency_pct": 0.3
+   },
+   "mechanics": {
+    "kill_refill": 3.0,
+    "leftovers": 0.4,
+    "primer_units": 60,
+    "primer_bonus": 0.4
+   }
+  }
+ }
+}
