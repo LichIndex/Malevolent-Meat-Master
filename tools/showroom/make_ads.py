@@ -3,7 +3,8 @@
     python3 tools/showroom/make_ads.py <lab results json> [mutations json] [re-lab json]
         # the lab's results/ad_pool_a089.json (copied here) and, v0.9.2, ad_mut_m089.json; v0.9.3,
         # ad_relab_b093.json: the same picks measured again with map bosses in the game (its lab
-        # number and gains replace the others; a pick that no longer clears its bar is dropped)
+        # number and gains replace the others; a pick that no longer clears its bar is dropped);
+        # v0.9.4, ad_relab_b094.json: again, with fuel reactions and the lifted sets
 
 Each ad: the pool build's parts (tools/showroom/pool_v089.json, from the lab's pool_builds state),
 its copy (ad_copy.py), its lab number and its exotic upgrade (the lab's ad_pool report: the threat
@@ -27,15 +28,15 @@ MIN_GAIN = 0.1              # an upgrade the lab saw add less than this isn't ad
 MIN_MUT_GAIN = 0.2          # v0.9.2: nor a mutation that added less than this
 
 SET_LINE = {
-    "grease": "Grease Fire set: +60% stack damage, burning kills splash a stack nearby, and with 4 pieces they explode for 2 stacks in a wide blast. One kill lights the next.",
-    "deep_fryer": "Deep Fryer set: kills drop more raw meat, +40% stack damage within 220 px, and with 4 pieces BATTERED: every stack on a close mutant makes it take more (up to +60%).",
-    "pit_boss": "Pit Boss set: more stack damage close in, every hit you take vents heat as a burst around you, and with 4 pieces BURNING MAN: with 10 or more mutants close, +30% flow and 30% less damage taken.",
+    "grease": "Grease Fire set: +60% stack damage, burning kills splash a stack nearby, and with 4 pieces they explode for 2 stacks in a wide blast and stacks deal +40% more. One kill lights the next.",
+    "deep_fryer": "Deep Fryer set: kills drop more raw meat and +30% stack damage, +80% within 220 px, and with 4 pieces BATTERED: every stack on a close mutant makes it take 2% more (up to +100%).",
+    "pit_boss": "Pit Boss set: +40% stack damage within 260 px, every hit you take vents heat as a burst around you (and +30% stack damage), and with 4 pieces BURNING MAN: with 10 or more mutants close, +30% flow and 30% less damage taken, and +50% stack damage.",
     "tesla": "Tesla Coilworks set: longer burns, breaking a shield stuns for a second, and with 4 pieces ARC: every hit chains to 2 nearby mutants.",
     "meltdown": "Meltdown set: longer burns (and Rad Syrup ages faster), elites take +10% from every fuel, and with 4 pieces CRITICAL MASS: a mutant carrying 120+ stacks of one fuel takes +50% from every burn.",
     "steeple": "Steeple Works set: longer burns, more damage beyond 300 px, and with 4 pieces DEADEYE: the first unit to hit an elite each second applies 2 stacks.",
-    "foundry": "Foundry Rig set: longer burns, +10% stack damage, and with 4 pieces SLAG POOLS: kills leave a brief burning pool.",
-    "hellmouth": "Hellmouth set (rare, drops anywhere): all fuels +90% stack damage, longer burns and 30% less heat, and with 4 pieces stacks stop expiring while the mutant stays in the cone.",
-    "boiler_room": "Boiler Room set: a bigger heat cap, more damage above half heat, and with 4 pieces PRESSURE COOKER: reaching 100% heat starts 3 s with no overheat damage and +50% flow, then the heat drops to zero (once every 45 s).",
+    "foundry": "Foundry Rig set: +25% burn duration, +40% stack damage, and with 4 pieces SLAG POOLS: kills leave a burning pool for a second, and +40% more.",
+    "hellmouth": "Hellmouth set (rare, drops anywhere): all fuels +120% stack damage, longer burns and 30% less heat, and with 4 pieces stacks stop expiring while the mutant stays in the cone.",
+    "boiler_room": "Boiler Room set: a bigger heat cap and +20% stack damage, +25% more above half heat, and with 4 pieces PRESSURE COOKER: reaching 100% heat starts 3 s with no overheat damage and +50% flow, then the heat drops to zero (once every 45 s), and +60% stack damage.",
     "glacier": "Glacier Works set: longer burns, burning mutants slow down, and with 4 pieces GLACIER: every fuel runs 40% cooler.",
     "thrift_shop": "Thrift Shop set: faster regen, one unit in five free, and with 4 pieces LEFTOVERS: an empty tank refills 40% at once (every 20 s), and +100% stack damage.",
     "slow_cooker": "Slow Cooker set: +25% burn duration, stacks on mutants outside the cone deal +45%, and with 4 pieces SIMMER: every 5th unit is free, every 10th applies 2 stacks, and all fuels deal +57%.",
@@ -45,7 +46,7 @@ SET_LINE = {
 }
 # Flashpoint lands a stack's whole burn at once, so nothing that lasts does anything with it
 SET_LINE_FLASHPOINT = {
-    "hellmouth": "Hellmouth set (rare, drops anywhere): all fuels +90% stack damage and 30% less heat. (Its 4-piece does nothing with Flashpoint; the +90% is what the lab wore it for.)",
+    "hellmouth": "Hellmouth set (rare, drops anywhere): all fuels +120% stack damage and 30% less heat. (Its 4-piece does nothing with Flashpoint; the +120% is what the lab wore it for.)",
 }
 SET_NAME = {"grease": "Grease Fire", "deep_fryer": "Deep Fryer", "pit_boss": "Pit Boss", "tesla": "Tesla Coilworks",
             "meltdown": "Meltdown", "steeple": "Steeple Works", "foundry": "Foundry Rig", "hellmouth": "Hellmouth",

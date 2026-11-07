@@ -24,6 +24,10 @@ func check(cond: bool, what: String) -> void:
 func _ready() -> void:
 	GameState.save_path = TEST_SAVE
 	GameState.slot_base = TEST_SAVE
+	var keep_locked: Dictionary = Tuning.locked.duplicate()    # (knobs left locked by an earlier session)
+	for id in ["bosses", "density", "reactions"]:
+		Tuning.set_locked(id, false)
+	_identity()
 	await _styles()
 	await _with_fuels(["fuel_lard", "fuel_thermite", "fuel_ion", "fuel_napalm"])
 	_basics()
@@ -42,6 +46,8 @@ func _ready() -> void:
 	await _with_fuels(["fuel_ion", "fuel_rad", "fuel_lard", "fuel_napalm"])
 	_arc()
 	await _end_run()
+	for id in keep_locked:
+		Tuning.set_locked(id, true)
 	GameState.autosave = false
 	RunController.sim = false
 	var real := ProjectSettings.globalize_path(TEST_SAVE)
@@ -50,6 +56,17 @@ func _ready() -> void:
 			DirAccess.remove_absolute(real.get_base_dir().path_join(f))
 	print("v0.9.4 checks: %d passed, %d failed" % [passed, failed])
 	get_tree().quit(1 if failed > 0 else 0)
+
+
+func _identity() -> void:
+	var dir := String(ProjectSettings.get_setting("application/config/custom_user_dir_name"))
+	check(dir == "MalevolentMeatMaster_v094" and GameState.SAVE_PATH == "user://meatmaster_v094_save.json", "v0.9.4 keeps its own save folder and file")
+	var e: Array = GameState.OLD_SAVES[0]
+	check(str(e[0]) == "v0.9.3" and str(e[2]) == "meatmaster_v093_save.json" and e.size() == 5 and int(e[4]) == 3, "a v0.9.3 save is offered first, slot by slot")
+	check(Wiki._version() == "v0.9.4", "the guide is for v0.9.4")
+	var mm := (load("res://scenes/main_menu.tscn") as PackedScene).instantiate()
+	check((mm.get_node("Footer") as Label).text.begins_with("v0.9.4"), "the main menu says v0.9.4")
+	mm.free()
 
 
 ## v0.9.4: the rig's fuel styles: each tank its own fuel's, the gun, hose and rack the loaded tank's.
@@ -276,6 +293,7 @@ func _jolt() -> void:
 
 
 func _knob() -> void:
+	Tuning.set_locked("reactions", false)
 	Tuning.set_value("reactions", 0.0)
 	var e := _mutant()
 	_land(e, "fuel_napalm")
