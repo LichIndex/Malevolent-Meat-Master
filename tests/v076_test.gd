@@ -60,9 +60,9 @@ func _frames(n := 2) -> void:
 func _identity() -> void:
 	var dir := String(ProjectSettings.get_setting("application/config/custom_user_dir_name"))
 	# (v0.7.7 runs these checks too: whichever build this is keeps its own folder and file)
-	check(dir in ["MalevolentMeatMaster_v076", "MalevolentMeatMaster_v077", "MalevolentMeatMaster_v078", "MalevolentMeatMaster_v079", "MalevolentMeatMaster_v0710", "MalevolentMeatMaster_v0711", "MalevolentMeatMaster_v0712", "MalevolentMeatMaster_v080", "MalevolentMeatMaster_v081"] and GameState.SAVE_PATH == "user://meatmaster_%s_save.json" % dir.trim_prefix("MalevolentMeatMaster_"),
+	check(dir in ["MalevolentMeatMaster_v076", "MalevolentMeatMaster_v077", "MalevolentMeatMaster_v078", "MalevolentMeatMaster_v079", "MalevolentMeatMaster_v0710", "MalevolentMeatMaster_v0711", "MalevolentMeatMaster_v0712", "MalevolentMeatMaster_v080", "MalevolentMeatMaster_v081", "MalevolentMeatMaster_v082"] and GameState.SAVE_PATH == "user://meatmaster_%s_save.json" % dir.trim_prefix("MalevolentMeatMaster_"),
 		"this build keeps its own save folder and file (%s)" % dir)
-	check(str(GameState.OLD_SAVES[0][0]) in ["v0.7.5", "v0.7.6", "v0.7.7", "v0.7.8", "v0.7.9", "v0.7.10", "v0.7.11", "v0.7.12", "v0.8.0"] and str(GameState.OLD_SAVES[0][1]) != dir, "the newest older build's save is the first one offered for import (%s)" % str(GameState.OLD_SAVES[0][0]))
+	check(str(GameState.OLD_SAVES[0][0]) in ["v0.7.5", "v0.7.6", "v0.7.7", "v0.7.8", "v0.7.9", "v0.7.10", "v0.7.11", "v0.7.12", "v0.8.0", "v0.8.1"] and str(GameState.OLD_SAVES[0][1]) != dir, "the newest older build's save is the first one offered for import (%s)" % str(GameState.OLD_SAVES[0][0]))
 	check(Wiki._version() == "v" + dir.trim_prefix("MalevolentMeatMaster_v").insert(1, ".").insert(3, "."), "the guide is for this build (%s)" % Wiki._version())
 	var menu: Node = load("res://scenes/main_menu.tscn").instantiate()
 	var footer := menu.find_child("Footer", true, false) as Label

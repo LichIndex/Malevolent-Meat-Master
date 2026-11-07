@@ -571,20 +571,23 @@ func _eightball_controls() -> void:
 
 
 ## v0.7.11: the order it's farming for (a Showroom ad), its targeted-loot picks, and links.
+## v0.8.2: one order list for you and the crew: each order names who it's for.
 func _eightball_order() -> void:
+	var o := GameState.eightball_order()
 	var ad := GameState.eightball_ad()
 	if ad.is_empty():
 		var sb := _panel.action("ORDER A BUILD IN THE SHOWROOM", {}, func():
 			if hub:
 				hub.show_tab(hub.TAB_SHOWROOM), true, "icon_flame")
 		sb.name = "GoShowroom"
-		sb.tooltip_text = "Pick an ad in the Showroom and press ORDER IT: the 8-Ball then farms for that build (where its missing parts drop, and the targeted loot it needs)."
+		sb.tooltip_text = "Pick an ad in the Showroom, choose who it's for (you or a cat) and press ORDER: the 8-Ball then farms for that build (where its missing parts drop, and the targeted loot it needs)."
 		return
+	var who := GameState.order_for_name(int(o["for"]))
 	var row := VBoxContainer.new()
 	row.name = "EightBallOrder"
 	row.add_theme_constant_override("separation", 4)
 	_panel.add_child(row)
-	var l := UITheme.label("ORDER: %s" % String(ad["product"]).to_upper(), UITheme.SIZE_SMALL, BuildAds.arch_color(ad["arch"]))
+	var l := UITheme.label("ORDER: %s FOR %s" % [String(ad["product"]).to_upper(), who], UITheme.SIZE_SMALL, BuildAds.arch_color(ad["arch"]))
 	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	row.add_child(l)
 	var btns := HBoxContainer.new()
@@ -609,7 +612,8 @@ func _eightball_order() -> void:
 		Sfx.play("ui_click", -8.0))
 	btns.add_child(cancel)
 	var picks := bool(GameState.eightball.get("picks", true))
-	var tgt := GameState.ad_target_slot(ad)
+	var tgt = GameState._owner_call(int(o["for"]), func(): return GameState.ad_target_slot(ad))
+	tgt = String(tgt) if tgt != null else ""
 	var prow := HBoxContainer.new()
 	prow.name = "EightBallPicks"
 	_panel.add_child(prow)
@@ -623,14 +627,14 @@ func _eightball_order() -> void:
 	pb.toggle_mode = true
 	pb.set_pressed_no_signal(picks)
 	pb.custom_minimum_size = Vector2(64, 34)
-	pb.tooltip_text = "On: each run it buys the targeted-loot pick for the slot the build needs (unless it's today's featured slot there already). Picks bought: %d." % int(GameState.eightball.get("bought", 0))
+	pb.tooltip_text = "On: each run it buys the targeted-loot pick for the slot the order needs (unless it's today's featured slot there already). Picks bought: %d." % int(GameState.eightball.get("bought", 0))
 	pb.pressed.connect(func():
 		GameState.set_eightball_picks(not bool(GameState.eightball.get("picks", true)))
 		Sfx.play("ui_click", -8.0))
 	prow.add_child(pb)
-	# v0.7.12: equip best after each run until the ad is matched
+	# v0.7.12: equip best after each run until the ad is matched (v0.8.2: on whoever the order is for)
 	var auto: bool = bool(GameState.eightball.get("auto_equip", true))
-	var miss := GameState.ad_match_missing(ad)
+	var miss := GameState.order_missing(o)
 	var arow := HBoxContainer.new()
 	arow.name = "EightBallAuto"
 	_panel.add_child(arow)
@@ -646,44 +650,88 @@ func _eightball_order() -> void:
 	ab.toggle_mode = true
 	ab.set_pressed_no_signal(auto)
 	ab.custom_minimum_size = Vector2(64, 34)
-	ab.tooltip_text = "On: after each run it equips the best you have for the order, until you wear the whole ad; then the queue moves on."
+	ab.tooltip_text = "On: after each run (and each crew trip) it equips the best you have for each order on whoever it's for (a cat while it's home), until they wear the whole ad; then the order leaves the list."
 	ab.pressed.connect(func():
 		GameState.set_eightball_auto_equip(not bool(GameState.eightball.get("auto_equip", true)))
 		Sfx.play("ui_click", -8.0))
 	arow.add_child(ab)
-	# the queue
-	var q: Array = GameState.eightball.get("queue", [])
-	if q.is_empty():
-		_panel.note("QUEUE: EMPTY. ADD ADS IN THE SHOWROOM (ADD TO THE QUEUE): WHEN THIS ONE IS MATCHED THE 8-BALL MOVES ON TO THE NEXT.", UITheme.TEXT_DIM)
-		return
-	_panel.note("QUEUE (FARMED IN THIS ORDER ONCE THE ONE ABOVE IS MATCHED):", UITheme.TEXT_DIM)
-	for i in q.size():
-		var qa := BuildAds.get_ad(String(q[i]))
+	# v0.8.2: SCRAP WHAT NO ORDER WANTS
+	var sc := bool(GameState.eightball.get("scrap_unwanted", false))
+	var srow := HBoxContainer.new()
+	srow.name = "ScrapUnwanted"
+	srow.add_theme_constant_override("separation", 4)
+	_panel.add_child(srow)
+	var sl := UITheme.label("SCRAP WHAT NO ORDER WANTS", 15, UITheme.TEXT if sc else UITheme.TEXT_DIM)
+	sl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	sl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	sl.tooltip_text = "On: loot from runs and crew trips that no order on the list wants is scrapped on the way home (in place of the loot filter). Keystones and exotics are always kept."
+	sl.mouse_filter = Control.MOUSE_FILTER_PASS
+	srow.add_child(sl)
+	var n_now := GameState.unwanted_parts().size()
+	var sn := UITheme.button("SCRAP %d NOW" % n_now)
+	sn.name = "ScrapUnwantedNow"
+	sn.custom_minimum_size = Vector2(0, 34)
+	sn.add_theme_font_size_override("font_size", 13)
+	sn.disabled = n_now == 0
+	sn.tooltip_text = "Scrap the %d parts in your stash no order wants (not worn, locked, on a cat, in a saved loadout, keystones or exotics)." % n_now
+	sn.pressed.connect(func():
+		var got := GameState.scrap_unwanted_now()
+		Sfx.play("scrap", -6.0)
+		GameState.notify.emit("Scrapped %d parts no order wants: %s" % [int(got.get("n", 0)), GameState.gains_text(got)], UITheme.ACCENT))
+	srow.add_child(sn)
+	var sb2 := UITheme.button("ON" if sc else "OFF")
+	sb2.name = "ScrapUnwantedToggle"
+	sb2.toggle_mode = true
+	sb2.set_pressed_no_signal(sc)
+	sb2.custom_minimum_size = Vector2(64, 34)
+	sb2.tooltip_text = sl.tooltip_text
+	sb2.pressed.connect(func():
+		GameState.set_scrap_unwanted(not bool(GameState.eightball.get("scrap_unwanted", false)))
+		Sfx.play("ui_click", -8.0))
+	srow.add_child(sb2)
+	# the list: every order, who it's for, UP / DOWN / X
+	var list := GameState.orders()
+	_panel.note("ORDERS (THE 8-BALL FARMS THE FIRST; THE CREW THE FIRST FOR A CAT). FOR: CHANGES WHO GETS IT:", UITheme.TEXT_DIM)
+	for i in list.size():
+		var qa := BuildAds.get_ad(String(list[i]["ad"]))
 		var qr := HBoxContainer.new()
-		qr.name = "queue_%s" % q[i]
+		qr.name = "order_%d" % i
 		qr.add_theme_constant_override("separation", 4)
 		_panel.add_child(qr)
-		var ql := UITheme.label("%d. %s" % [i + 2, String(qa["product"]).to_upper()], 15, BuildAds.arch_color(qa["arch"]))
+		var ql := UITheme.label("%d. %s" % [i + 1, String(qa["product"]).to_upper()], 15, BuildAds.arch_color(qa["arch"]))
 		ql.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		ql.clip_text = true
+		ql.tooltip_text = String(GameState.order_next_step(list[i]).get("why", ""))
+		ql.mouse_filter = Control.MOUSE_FILTER_PASS
 		qr.add_child(ql)
+		var fb := UITheme.button("FOR: %s" % GameState.order_for_name(int(list[i]["for"])))
+		fb.name = "OrderFor"
+		fb.custom_minimum_size = Vector2(96, 30)
+		fb.add_theme_font_size_override("font_size", 13)
+		fb.clip_text = true
+		fb.disabled = GameState.crew.is_empty()
+		fb.tooltip_text = "Who gets this build: you, or a cat on the crew (press to go round them)."
+		fb.pressed.connect(func():
+			GameState.cycle_order_for(i)
+			Sfx.play("ui_click", -8.0))
+		qr.add_child(fb)
 		for spec in [["UP", -1], ["DOWN", 1]]:
 			var mb := UITheme.button(spec[0])
 			mb.name = "Move%s" % String(spec[0]).capitalize()
 			mb.custom_minimum_size = Vector2(56, 30)
 			mb.add_theme_font_size_override("font_size", 13)
-			mb.disabled = spec[1] > 0 and i == q.size() - 1
+			mb.disabled = (spec[1] < 0 and i == 0) or (spec[1] > 0 and i == list.size() - 1)
 			mb.pressed.connect(func():
-				GameState.move_order(String(q[i]), int(spec[1]))
+				GameState.move_order_at(i, int(spec[1]))
 				Sfx.play("ui_click", -8.0))
 			qr.add_child(mb)
 		var xb := UITheme.button("X")
 		xb.name = "Unqueue"
 		xb.custom_minimum_size = Vector2(34, 30)
 		xb.add_theme_font_size_override("font_size", 13)
-		xb.tooltip_text = "Take it off the queue."
+		xb.tooltip_text = "Take it off the list."
 		xb.pressed.connect(func():
-			GameState.unqueue(String(q[i]))
+			GameState.remove_order_at(i)
 			Sfx.play("ui_click", -8.0))
 		qr.add_child(xb)
 
@@ -750,7 +798,7 @@ func _crew_orders() -> void:
 	row.name = "CrewFarm"
 	_panel.add_child(row)
 	var fad := GameState.crew_farming_ad()
-	var what := "THE CREW'S ORDER" if not GameState.crew_order_ad().is_empty() else ("THE 8-BALL'S ORDER" if not fad.is_empty() else "WHERE THE 8-BALL WOULD GO")
+	var what := ("AN ORDER FOR %s" % GameState.order_for_name(int(GameState.crew_order()["for"]))) if not GameState.crew_order().is_empty() else ("THE 8-BALL'S ORDER" if not fad.is_empty() else "WHERE THE 8-BALL WOULD GO")
 	var dest := GameState.crew_dest()
 	var l := UITheme.label("CREW FARMS TOO: %s, AT %s" % [what, String(WorldDB.DESTINATIONS.get(dest, {}).get("name", "?")).to_upper()], 15, UITheme.TEXT if on else UITheme.TEXT_DIM)
 	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -761,7 +809,7 @@ func _crew_orders() -> void:
 	b.toggle_mode = true
 	b.set_pressed_no_signal(on)
 	b.custom_minimum_size = Vector2(64, 34)
-	b.tooltip_text = "On: the 8-Ball sends every idle, rested cat out by itself (best free parts first) at the highest threat it's safe at: for the crew's order, else the 8-Ball's, else where the 8-Ball would fight. Cats sent so far: %d." % int(eb.get("crew_sent", 0))
+	b.tooltip_text = "On: the 8-Ball sends every idle, rested cat out by itself at the highest threat it's safe at (a cat with an order wears it first, the rest take the best free parts): for the first order for a cat, else the 8-Ball's, else where the 8-Ball would fight. Cats sent so far: %d." % int(eb.get("crew_sent", 0))
 	b.pressed.connect(func():
 		GameState.set_crew_farm(not bool(GameState.eightball.get("crew_farm", false)))
 		Sfx.play("ui_click", -8.0))
@@ -787,41 +835,9 @@ func _crew_orders() -> void:
 	for e in GameState.crew:
 		away += 1 if GameState.crew_away(e) else 0
 	_panel.note(("CATS: %d OUT, %d HOME" % [away, GameState.crew.size() - away]) if not GameState.crew.is_empty() else "NO CATS YET: HIRE THEM AT THE CAT COUNTER.", UITheme.TEXT_DIM)
-	var list := GameState.crew_order_list()
-	if list.is_empty():
-		_panel.note("CREW ORDERS: NONE. ORDER FOR THE CREW ON A SHOWROOM AD TO GIVE THE CATS A BUILD OF THEIR OWN.", UITheme.TEXT_DIM)
-		return
-	for i in list.size():
-		var qa := BuildAds.get_ad(String(list[i]))
-		var qr := HBoxContainer.new()
-		qr.name = "crewq_%s" % list[i]
-		qr.add_theme_constant_override("separation", 4)
-		_panel.add_child(qr)
-		var ql := UITheme.label(("CREW ORDER: %s" if i == 0 else ("%d. " % (i + 1)) + "%s") % String(qa["product"]).to_upper(), 15, BuildAds.arch_color(qa["arch"]))
-		ql.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		ql.clip_text = true
-		ql.tooltip_text = String(GameState.ad_next_step(qa)["why"])
-		ql.mouse_filter = Control.MOUSE_FILTER_PASS
-		qr.add_child(ql)
-		for spec in [["UP", -1], ["DOWN", 1]]:
-			var mb := UITheme.button(spec[0])
-			mb.name = "Move%s" % String(spec[0]).capitalize()
-			mb.custom_minimum_size = Vector2(56, 30)
-			mb.add_theme_font_size_override("font_size", 13)
-			mb.disabled = (spec[1] < 0 and i == 0) or (spec[1] > 0 and i == list.size() - 1)
-			mb.pressed.connect(func():
-				GameState.move_crew_order(String(list[i]), int(spec[1]))
-				Sfx.play("ui_click", -8.0))
-			qr.add_child(mb)
-		var xb := UITheme.button("X")
-		xb.name = "Unqueue"
-		xb.custom_minimum_size = Vector2(34, 30)
-		xb.add_theme_font_size_override("font_size", 13)
-		xb.tooltip_text = "Take it off the crew's orders."
-		xb.pressed.connect(func():
-			GameState.unqueue_crew(String(list[i]))
-			Sfx.play("ui_click", -8.0))
-		qr.add_child(xb)
+	var co := GameState.crew_order()
+	_panel.note(("THE CREW'S ORDER: %s FOR %s (THE FIRST ORDER FOR A CAT)." % [String(BuildAds.get_ad(String(co["ad"]))["product"]).to_upper(), GameState.order_for_name(int(co["for"]))]) if not co.is_empty()
+		else "NO ORDER FOR A CAT YET: ORDER A BUILD FOR ONE IN THE SHOWROOM (OR SET FOR: ON AN ORDER ABOVE) TO GIVE IT A KIT OF ITS OWN.", UITheme.TEXT_DIM)
 
 
 func _dial(dest: String, d: int) -> void:

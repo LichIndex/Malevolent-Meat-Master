@@ -599,7 +599,11 @@ func show_result(r: Dictionary) -> void:
 		lines.append(dim % "SALVAGE" + salvage_summary(kept_items if not kept_items.is_empty() else r.get("salvage", []), names.size())
 			+ ("" if extracted else "  [color=%s](LOST)[/color]" % bad))
 	if extracted and int(filt.get("n", 0)) > 0:
-		lines.append(dim % "LOOT FILTER" + "[color=#a8977c]scrapped %d for %s[/color]" % [int(filt["n"]), GameState.gains_text(filt).to_lower()])
+		lines.append(dim % ("NO ORDER WANTED" if GameState.scrap_unwanted_on() else "LOOT FILTER") + "[color=#a8977c]scrapped %d for %s[/color]" % [int(filt["n"]), GameState.gains_text(filt).to_lower()])
+	if int(r.get("overflow", 0)) > 0:                     # v0.8.2: storage caps apply to run loot
+		lines.append(dim % "STORAGE FULL" + "[color=#a8977c]sold what didn't fit for %s (build the Shed and Pantry higher to keep more)[/color]" % UITheme.money(int(r["overflow"])))
+	if String(r.get("feast", "")) != "":                  # v0.8.2
+		lines.append(dim % "FEAST" + "[color=%s]%s[/color]" % [good, String(r["feast"])])
 	# v0.7.7: the turf's reputation, and a START THREAT run
 	if float(r.get("rep_gain", 0.0)) > 0.0 and WorldDB.FACTIONS.has(String(r.get("rep_fac", ""))):
 		var rf := String(r["rep_fac"])
@@ -616,6 +620,8 @@ func show_result(r: Dictionary) -> void:
 	var od: Dictionary = r.get("order", {})                # v0.7.12: the 8-Ball's order: locked, put on, matched
 	if not od.is_empty() and (int(od.get("locked", 0)) > 0 or not (od.get("on", []) as Array).is_empty() or bool(od.get("matched", false)) or not (od.get("crafted", []) as Array).is_empty()):
 		var bits := []
+		if String(od.get("for", "YOU")) != "YOU":               # v0.8.2: the order's recipient
+			bits.append("for " + String(od["for"]).capitalize())
 		if int(od.get("locked", 0)) > 0:
 			bits.append("locked %d new part%s for it" % [int(od["locked"]), "" if int(od["locked"]) == 1 else "s"])
 		if not (od.get("on", []) as Array).is_empty():

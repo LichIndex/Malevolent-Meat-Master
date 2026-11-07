@@ -38,6 +38,7 @@ func _ready() -> void:
 	check(G.craft("line_gusher_t1").is_empty(), "cannot craft without cash/materials")
 	G.cash = 500000
 	G.mats = {"scrap": 400.0, "bits": 400.0, "chem": 400.0}
+	G.upgrades["shed"] = 8                # v0.8.2: storage caps apply to everything coming home; room for these checks
 	var line := G.craft("line_gusher_t1")
 	check(not line.is_empty() and G.cash == 500000 - 450 and int(G.mats["bits"]) == 400 - 6, "craft spends cash + bits")
 	G.equip(line["uid"])

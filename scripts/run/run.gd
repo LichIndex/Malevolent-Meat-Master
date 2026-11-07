@@ -102,6 +102,8 @@ func _ready() -> void:
 	jitter_rng.seed = rng.seed
 	lo = GameState.compute_loadout()
 	gauntlet = GameState.gauntlet_armed
+	if not gauntlet:
+		GameState.apply_feast(lo)          # v0.8.2: the feast eaten before this run
 	# v0.6.2: a Gauntlet run is this week's place with the dial at 0, the same for everyone
 	# (it used your destination, stale if the week rolled over, and your own heat dial)
 	dest_id = String(GameState.gauntlet_week()["dest"]) if gauntlet else GameState.destination

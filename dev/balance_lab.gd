@@ -64,6 +64,8 @@ func _ready() -> void:
 		"sets": SetDB.SETS.duplicate(true), "parts": ItemDB.PARTS.duplicate(true), "fuels": FuelDB.FUELS.duplicate(true),
 		"pieces": SetDB.PIECES.duplicate(true), "archetypes": ItemDB.ARCHETYPES.duplicate(true),
 		"keystones": ItemDB.KEYSTONES.duplicate(true)}
+	ExoticDB.ensure()
+	_orig["exotics"] = ExoticDB.EXOTICS.duplicate(true)      # v0.8.2: exotic reworks can be tried too
 	var f := FileAccess.open(args.get("jobs", ""), FileAccess.READ)
 	if f == null:
 		push_error("balance_lab: cannot read jobs file " + args.get("jobs", ""))
@@ -259,6 +261,21 @@ func _apply_overrides(ov: Dictionary) -> void:
 	SetDB.PIECES = _orig["pieces"].duplicate(true)
 	ItemDB.ARCHETYPES = _orig["archetypes"].duplicate(true)
 	ItemDB.KEYSTONES = _orig["keystones"].duplicate(true)
+	ExoticDB.EXOTICS = _orig["exotics"].duplicate(true)
+	# v0.8.2: "exotics": {"exo_lard_chassis_1": {"text": "...", "stats": {...}, "mechanics": {...}}} replaces
+	# those parts of the exotic's bonus outright (a rework drops what it doesn't list again)
+	for xid in ov.get("exotics", {}):
+		if not ExoticDB.EXOTICS.has(xid):
+			continue
+		var xb: Dictionary = ExoticDB.EXOTICS[xid]["bonus"]
+		for k in ov["exotics"][xid]:
+			if k == "_add_stats":                  # adds to the stats it has instead of replacing them
+				for sk in ov["exotics"][xid][k]:
+					xb["stats"][sk] = float(xb["stats"].get(sk, 0.0)) + float(ov["exotics"][xid][k][sk])
+			elif k == "_add_text":
+				xb["text"] = String(xb["text"]) + String(ov["exotics"][xid][k])
+			else:
+				xb[k] = ov["exotics"][xid][k]
 	for tbl in ["archetypes", "keystones"]:
 		var target: Dictionary = ItemDB.ARCHETYPES if tbl == "archetypes" else ItemDB.KEYSTONES
 		for id in ov.get(tbl, {}):

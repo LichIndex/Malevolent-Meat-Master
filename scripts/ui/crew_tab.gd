@@ -319,6 +319,28 @@ func _kit_buttons(e: Dictionary, away: bool) -> void:
 	strip.clip_text = true
 	strip.pressed.connect(_strip)
 	row2.add_child(strip)
+	# v0.8.2: the cat's own build order (the Magic 8-Ball's list)
+	var o := GameState.order_of(int(e["id"]))
+	if not o.is_empty():
+		var ad := BuildAds.get_ad(String(o["ad"]))
+		var miss := GameState.order_missing(o)
+		var ol := _lbl("ORDER: %s%s" % [String(ad["product"]).to_upper(), "  ·  MATCHED" if miss.is_empty() else "  ·  %d TO GO" % miss.size()], 15, BuildAds.arch_color(ad["arch"]))
+		ol.name = "CatOrder"
+		ol.tooltip_text = "Still missing: " + (", ".join(PackedStringArray(miss)) if not miss.is_empty() else "nothing")
+		ol.mouse_filter = Control.MOUSE_FILTER_PASS
+		_kit.add_child(ol)
+		var wb := UITheme.button("WEAR ITS ORDER")
+		wb.name = "WearOrder"
+		wb.tooltip_text = "Put the best you have for %s on %s (parts others wear stay on them)." % [ad["product"], e["name"]]
+		wb.disabled = away or miss.is_empty()
+		wb.custom_minimum_size = Vector2(0, 34)
+		wb.add_theme_font_size_override("font_size", 14)
+		wb.pressed.connect(func():
+			var on := GameState.equip_order(o)
+			Sfx.play("craft", -8.0, 0.1)
+			if on.is_empty():
+				GameState.notify.emit("Nothing better for %s's order in the stash" % e["name"], UITheme.TEXT_DIM))
+		_kit.add_child(wb)
 
 
 func _pick(p: Dictionary) -> void:

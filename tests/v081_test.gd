@@ -60,12 +60,13 @@ func _frames(n := 2) -> void:
 
 func _identity() -> void:
 	var dir := String(ProjectSettings.get_setting("application/config/custom_user_dir_name"))
-	check(dir == "MalevolentMeatMaster_v081" and GameState.SAVE_PATH == "user://meatmaster_v081_save.json", "v0.8.1 keeps its own save folder and file")
-	var e: Array = GameState.OLD_SAVES[0]
-	check(str(e[0]) == "v0.8.0" and str(e[2]) == "meatmaster_v080_save.json" and e.size() == 5 and int(e[4]) == 3, "a v0.8.0 save is offered first, slot by slot")
-	check(Wiki._version() == "v0.8.1", "the guide is for v0.8.1")
+	# (v0.8.2 runs these checks too)
+	check(dir in ["MalevolentMeatMaster_v081", "MalevolentMeatMaster_v082"] and GameState.SAVE_PATH == "user://meatmaster_%s_save.json" % dir.trim_prefix("MalevolentMeatMaster_"), "this build keeps its own save folder and file")
+	var e: Array = GameState.OLD_SAVES.filter(func(x): return str(x[0]) == "v0.8.0")[0]
+	check(str(GameState.OLD_SAVES[0][0]) in ["v0.8.0", "v0.8.1"] and str(e[2]) == "meatmaster_v080_save.json" and e.size() == 5 and int(e[4]) == 3, "a v0.8.0 save is offered, slot by slot")
+	check(Wiki._version() in ["v0.8.1", "v0.8.2"], "the guide is for this build")
 	var mm := (load("res://scenes/main_menu.tscn") as PackedScene).instantiate()
-	check((mm.get_node("Footer") as Label).text.begins_with("v0.8.1"), "the main menu says v0.8.1")
+	check((mm.get_node("Footer") as Label).text.begins_with(Wiki._version()), "the main menu says this build")
 	mm.free()
 
 
@@ -90,30 +91,37 @@ func _rich() -> void:
 
 
 func _crew_orders() -> void:
+	# v0.8.2: the crew's orders are orders for a cat on the one list
 	var G := GameState
 	G.new_game()
+	G.cash = 100000
+	G.cat_queue = ["long"]
+	G.hire_cat()
+	var cat := int(G.crew[0]["id"])
 	check(G.crew_order_list().is_empty() and G.crew_order_ad().is_empty(), "no crew orders to begin with")
-	check(G.order_crew("grease_bomber") and String(G.eightball["crew_ad"]) == "grease_bomber" and not G.eightball_on(), "ORDER FOR THE CREW hires the 8-Ball (switched off) and gives the crew the ad")
-	check(String(G.eightball.get("ad", "")) == "", "the 8-Ball's own order is left alone")
+	check(G.order_crew("grease_bomber") and String(G.crew_order().get("ad", "")) == "grease_bomber" and int(G.crew_order()["for"]) == cat and not G.eightball_on(), "ORDER FOR THE CREW (v0.8.2: an order for a cat) hires the 8-Ball, switched off")
+	check(G.order_of(0).is_empty(), "nothing is ordered for you")
 	G.order_crew("frost_miser")
 	G.order_crew("slow_cooker")
 	G.order_crew("frost_miser")
-	check(G.crew_order_list() == ["grease_bomber", "frost_miser", "slow_cooker"], "more go into the crew's queue, no doubles")
-	G.move_crew_order("slow_cooker", -1)
-	check(G.crew_order_list() == ["grease_bomber", "slow_cooker", "frost_miser"], "the queue reorders")
-	G.move_crew_order("slow_cooker", -1)
-	check(String(G.eightball["crew_ad"]) == "slow_cooker", "moving one to the top makes it the crew's order")
+	check(G.crew_order_list() == ["grease_bomber", "frost_miser", "slow_cooker"], "more go onto the list, no doubles")
+	G.move_order("slow_cooker", -1)
+	check(G.crew_order_list() == ["grease_bomber", "slow_cooker", "frost_miser"], "the list reorders")
+	G.move_order("slow_cooker", -1)
+	check(String(G.crew_order()["ad"]) == "slow_cooker", "moving one to the top makes it the crew's order")
 	G.unqueue_crew("grease_bomber")
 	check(G.crew_order_list() == ["slow_cooker", "frost_miser"], "X drops one")
 	G.set_crew_farm(true)
 	G.set_crew_minutes(240)
 	G.set_eightball_craft(true)
 	G.set_eightball_craft_reserve(0.5)
+	for e in G.crew:                       # (switching crew farming on sent the cat; bring it home for the save)
+		e.erase("trip")
 	G.save_game()
 	var f := FileAccess.open(TEST_SAVE, FileAccess.READ)
 	var d: Dictionary = JSON.parse_string(f.get_as_text())
 	f.close()
-	d["eightball"]["crew_queue"].append("no_such_ad")
+	d["eightball"]["orders"].append({"ad": "no_such_ad", "for": cat})
 	var w := FileAccess.open(TEST_SAVE, FileAccess.WRITE)
 	w.store_string(JSON.stringify(d))
 	w.close()
@@ -122,7 +130,7 @@ func _crew_orders() -> void:
 	check(G.crew_order_list() == ["slow_cooker", "frost_miser"], "the crew's orders are saved and loaded (an unknown ad is dropped)")
 	check(bool(G.eightball["crew_farm"]) and int(G.eightball["crew_minutes"]) == 240 and bool(G.eightball["craft"]) and is_equal_approx(float(G.eightball["craft_reserve"]), 0.5), "and so are CREW FARMS TOO, the trip length and the crafting settings")
 	G.cancel_crew_order()
-	check(G.crew_order_list() == ["frost_miser"], "cancelling moves the crew's queue on")
+	check(G.crew_order_list() == ["frost_miser"], "cancelling moves the crew's list on")
 	# an older 8-Ball (v0.7.12) loads with the new settings off
 	G.new_game()
 	G.hire_eightball()
@@ -138,18 +146,17 @@ func _crew_farming() -> void:
 	var G := GameState
 	_rich()
 	G.hire_eightball()
-	check(G.crew_farming_ad().is_empty(), "with no orders the cats farm for nothing in particular")
-	G.order_ad("grease_bomber")
-	check(G.crew_farming_ad().is_empty(), "the 8-Ball's order is the crew's only with CREW FARMS TOO on")
-	G.set_crew_farm(true)
-	check(String(G.crew_farming_ad().get("id", "")) == "grease_bomber", "with it on and no crew order, the cats farm for the 8-Ball's order")
-	G.order_crew("frost_miser")
-	check(String(G.crew_farming_ad().get("id", "")) == "frost_miser", "a crew order comes first")
-	check(G.crew_dest() == String(G.ad_next_step(BuildAds.get_ad("frost_miser"))["dest"]), "and the cats go where its plan says")
-	# cats
 	for i in 2:
 		G.cat_queue = ["long"]
 		G.hire_cat()
+	check(G.crew_farming_ad().is_empty(), "with no orders the cats farm for nothing in particular")
+	G.order_ad("grease_bomber")
+	check(G.crew_farming_ad().is_empty(), "the 8-Ball's order is the crew's only with CREW FARMS TOO on")
+	G.eightball["crew_farm"] = true
+	check(String(G.crew_farming_ad().get("id", "")) == "grease_bomber", "with it on and no order for a cat, the cats farm for the 8-Ball's order")
+	G.order_crew("frost_miser")
+	check(String(G.crew_farming_ad().get("id", "")) == "frost_miser", "an order for a cat comes first for the crew")
+	check(G.crew_dest() == String(G.order_next_step(G.crew_order())["dest"]), "and the cats go where its plan says")
 	for i in 6:
 		G.stash.append(G.random_salvage(14.0))
 	G.set_crew_farm(false)
@@ -165,7 +172,7 @@ func _crew_farming() -> void:
 	var worn := 0
 	for slot in G.crew[0]["equipped"]:
 		worn += 1 if int(G.crew[0]["equipped"][slot]) > 0 else 0
-	check(worn > 0, "the cats took free parts first")
+	check(worn > 0, "the cats took parts first")
 
 
 ## Everything the crew's order can farm is in the stash: its plan has nothing left.
@@ -201,22 +208,34 @@ func _fill_for(ad: Dictionary) -> void:
 
 
 func _crew_done() -> void:
+	# v0.8.2: an order for a cat is done when the cat wears it
 	var G := GameState
 	_rich()
-	G.order_crew("grease_bomber")
-	G.order_crew("frost_miser")
+	G.cat_queue = ["long"]
+	G.hire_cat()
+	var cat := int(G.crew[0]["id"])
+	G.order_ad("grease_bomber", cat)
+	G.order_ad("frost_miser", cat)
+	var o := G.crew_order()
+	check(not G.order_matched(o), "a fresh order for a cat isn't matched")
 	var ad := BuildAds.get_ad("grease_bomber")
-	check(not G.crew_order_done(ad), "a fresh crew order isn't done")
 	_fill_for(ad)
-	check(G.crew_order_done(ad), "with every lane at the top tier, 4 set pieces, its keystone, fuels and exotic in the stash, it's done (%s)" % G.ad_next_step(ad)["why"])
-	G.eightball["crew_farm"] = true
-	G.crew_autosend()
-	check(String(G.eightball["crew_ad"]) == "frost_miser" and int(G.eightball["crew_done"]) == 1, "and the crew's queue moves on")
+	G.stash.append(G.make_item(ItemDB.lane_part(String(ad["mod"]), G.top_tier()), 2, [], ""))     # a mod for the second tank
+	for it in G.stash:                     # the set's pieces on the build's lanes, at the top tier
+		if G.item_set(it) == String(ad["set"]) and ad["lanes"].has(G.item_slot(it)):
+			it["lane"] = String(ad["lanes"][G.item_slot(it)])
+			it["tier"] = G.top_tier()
+	G.equip_order(o)
+	check(G.order_matched(o), "with everything in the stash it puts the whole ad on the cat (missing %s)" % str(G.order_missing(o)))
+	G._check_orders()
+	check(String(G.crew_order().get("ad", "")) == "frost_miser" and int(G.eightball["matched"]) == 1, "then the order leaves the list and the next one moves up")
 
 
 func _crew_loot() -> void:
 	var G := GameState
 	_rich()
+	G.cat_queue = ["long"]
+	G.hire_cat()
 	G.order_ad("grease_bomber")
 	G.order_crew("frost_miser")
 	G.loot_filter = G.default_loot_filter()
@@ -309,16 +328,20 @@ func _ui() -> void:
 	await _frames(3)
 	hub.showroom_ad("frost_miser")
 	await _frames(3)
-	var oc := hub.find_child("OrderCrew", true, false) as Button
-	check(oc != null and oc.text == "ORDER FOR THE CREW", "each Showroom ad has ORDER FOR THE CREW")
+	# v0.8.2: FOR: picks the cat, then ORDER
+	var sr: Node = hub.showroom_tab
+	var fb := sr.find_child("OrderFor", true, false) as Button
+	check(fb != null and fb.text == "FOR: YOU", "each Showroom ad has FOR: (who the order is for)")
+	fb.pressed.emit()
+	await _frames(3)
+	var cat := int(G.crew[0]["id"])
+	var oc := sr.find_child("Order", true, false) as Button
+	check((sr.find_child("OrderFor", true, false) as Button).text == "FOR: " + String(G.crew[0]["name"]).to_upper() and oc.text.begins_with("ADD TO THE LIST FOR"), "FOR: goes to the cat; the button orders for it")
 	oc.pressed.emit()
 	await _frames(3)
-	check(String(G.eightball["crew_ad"]) == "frost_miser", "it gives the crew the ad")
-	oc = hub.find_child("OrderCrew", true, false) as Button
-	check(oc.text == "CANCEL CREW ORDER", "then reads CANCEL CREW ORDER")
-	hub.showroom_ad("slow_cooker")
-	await _frames(3)
-	check((hub.find_child("OrderCrew", true, false) as Button).text == "ADD TO THE CREW QUEUE", "another ad: ADD TO THE CREW QUEUE")
+	check(G.order_index("frost_miser", cat) >= 0, "it orders the ad for the cat")
+	oc = sr.find_child("Order", true, false) as Button
+	check(oc.text == "TAKE OFF THE LIST (#2)", "then reads TAKE OFF THE LIST")
 	hub.show_tab(hub.TAB_MAP)
 	await _frames(2)
 	hub.map_tab._select(G.destination)
@@ -333,7 +356,7 @@ func _ui() -> void:
 	await _frames(2)
 	check(is_equal_approx(float(G.eightball["craft_reserve"]), 0.5), "keep 50%")
 	var cf := mt.find_child("CrewFarmToggle", true, false) as Button
-	check(cf != null and mt.find_child("crew_min_60", true, false) != null and mt.find_child("crewq_frost_miser", true, false) != null, "CREW FARMS TOO, the trip lengths and the crew's order")
+	check(cf != null and mt.find_child("crew_min_60", true, false) != null and mt.find_child("order_1", true, false) != null, "CREW FARMS TOO, the trip lengths and the order for the cat")
 	(mt.find_child("crew_min_240", true, false) as Button).pressed.emit()
 	await _frames(2)
 	check(int(G.eightball["crew_minutes"]) == 240, "a 4-hour trip length")
@@ -347,4 +370,4 @@ func _ui() -> void:
 
 func _guide() -> void:
 	var md := Wiki.markdown()
-	check(md.contains("**Crafting for the order**") and md.contains("**The crew's orders**") and md.contains("**CREW FARMS TOO**") and md.contains("**ORDER FOR THE CREW**"), "the guide explains crew orders, crew farming and crafting for the order")
+	check(md.contains("**Crafting for the order**") and md.contains("**Builds for the crew**") and md.contains("**CREW FARMS TOO**") and md.contains("**FOR:**"), "the guide explains crew orders, crew farming and crafting for the order")

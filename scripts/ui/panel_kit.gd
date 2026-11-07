@@ -150,7 +150,7 @@ func upgrade_row(id: String, effect_text := "") -> void:
 	var top := HBoxContainer.new()
 	box.add_child(top)
 	top.add_child(UITheme.icon_rect(u["icon"], 26))
-	var nm := UITheme.label("%s  LV %d/%d" % [String(u["name"]).to_upper(), lvl, int(u["max"])], UITheme.SIZE_SMALL, UITheme.ACCENT)
+	var nm := UITheme.label("%s  LV %d/%d%s" % [String(u["name"]).to_upper(), lvl, GameState.upgrade_max(id), "  (SECOND BAND)" if lvl >= int(u["max"]) and u.has("band") else ""], UITheme.SIZE_SMALL, UITheme.ACCENT)
 	nm.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	nm.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	top.add_child(nm)
@@ -164,6 +164,7 @@ func upgrade_row(id: String, effect_text := "") -> void:
 		b.custom_minimum_size = Vector2(0, 34)
 		b.clip_text = true
 		b.disabled = not GameState.can_afford(GameState.upgrade_cost(id))
+		b.tooltip_text = b.text
 		b.pressed.connect(_buy_upgrade.bind(id))
 		box.add_child(b)
 

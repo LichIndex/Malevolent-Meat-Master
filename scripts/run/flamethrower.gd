@@ -49,6 +49,7 @@ var _cooker_t := 0.0                 # Pressure Cooker window left
 var _cooker_cd := 0.0
 var _prev_tank := -1                 # tank fired before the active one (Still Hot)
 var _venting := 0.0
+var _vent_cd := 0.0                  # v0.8.2: seconds until the Vent Cowl can vent again (its "vent_cd" mechanic; 0 = any time)
 var _fuel_units := {}                # fuel id -> units fired this run (the Gauntlet files a run under its main fuel)
 var _rng := RandomNumberGenerator.new()
 var _fire_t := 0.0
@@ -247,6 +248,7 @@ func _process(delta: float) -> void:
 			if Input.is_action_just_pressed("tank_%d" % (k + 1)):
 				swap_to(k)
 	swap_t = maxf(0.0, swap_t - delta)
+	_vent_cd = maxf(0.0, _vent_cd - delta)
 	_clock += delta
 	_swap_rush = maxf(0.0, _swap_rush - delta)
 	_swap_surge = maxf(0.0, _swap_surge - delta)
@@ -434,9 +436,10 @@ func _try_vent() -> void:
 	var r := mech("vent_radius")
 	if r <= 0.0:
 		return
-	if heat >= heat_cap * mech("vent_threshold", 0.5):
+	if heat >= heat_cap * mech("vent_threshold", 0.5) and _vent_cd <= 0.0:
 		vented.emit(heat, r)
 		_venting = 0.5
+		_vent_cd = mech("vent_cd", 0.0)
 
 
 ## Pit Boss 3-piece: a hit on the pig vents some heat as a burst.

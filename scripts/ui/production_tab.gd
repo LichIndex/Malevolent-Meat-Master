@@ -23,7 +23,7 @@ var _strip_scroll: ScrollContainer
 var _strip: VBoxContainer
 var map_open := true
 var _sel := {"kind": "plot", "i": 0}
-var _subtabs: HBoxContainer
+var _subtabs: GridContainer              # v0.8.2: a grid, so seven kitchen tabs wrap to two rows
 var _scroll: ScrollContainer
 var _panel: PanelKit
 var _tickers: Array = []        # Callables refreshed every idle tick
@@ -96,8 +96,9 @@ func _ready() -> void:
 	right.add_theme_constant_override("separation", 6)
 	add_child(right)
 	_right = right
-	_subtabs = HBoxContainer.new()
-	_subtabs.add_theme_constant_override("separation", 3)
+	_subtabs = GridContainer.new()
+	_subtabs.add_theme_constant_override("h_separation", 3)
+	_subtabs.add_theme_constant_override("v_separation", 3)
 	right.add_child(_subtabs)
 	_scroll = ScrollContainer.new()
 	_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -357,15 +358,18 @@ func _build_subtabs() -> void:
 	_subtabs.visible = owner_panel != null
 	if owner_panel == null:
 		return
+	var n: int = owner_panel.SUBS.size()
+	_subtabs.columns = n if n <= 5 else int(ceil(n / 2.0))
 	for s in owner_panel.SUBS:
-		var b := UITheme.button(s)
+		var b := UITheme.button(String(KitchenPanel.SUB_LABELS.get(s, s)))     # v0.8.2: short labels for seven tabs
+		b.tooltip_text = String(KitchenPanel.SUB_TIPS.get(s, ""))
 		b.toggle_mode = true
 		b.set_pressed_no_signal(s == owner_panel.sub)
 		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		b.custom_minimum_size = Vector2(0, 36)
 		# v0.7.5: five kitchen tabs (CHEF) must never widen the panel past its frame
 		b.clip_text = true
-		b.size_flags_stretch_ratio = maxf(4.0, float(s.length()))      # longer labels get more of the row
+		b.size_flags_stretch_ratio = maxf(4.0, float(b.text.length()))      # longer labels get more of the row
 		b.add_theme_font_size_override("font_size", UITheme.SIZE_SMALL if owner_panel.SUBS.size() <= 4 else 14)
 		b.pressed.connect(_pick_sub.bind(owner_panel, s))
 		_subtabs.add_child(b)
@@ -498,7 +502,7 @@ func _still_panel(i: int) -> void:
 func _device_panel(id: String) -> void:
 	var u: Dictionary = WorldDB.UPGRADES[id]
 	var lvl := int(GameState.upgrades[id])
-	_panel.header(u["name"], UITheme.ACCENT, u["icon"], "level %d/%d" % [lvl, int(u["max"])])
+	_panel.header(u["name"], UITheme.ACCENT, u["icon"], "level %d/%d" % [lvl, GameState.upgrade_max(id)])
 	match id:
 		"shed":
 			_panel.stat("Storage per material", str(GameState.mat_cap()))
@@ -507,7 +511,7 @@ func _device_panel(id: String) -> void:
 			_panel.note("RUN LOOT CAN OVERFILL THE SHED; SIFTERS, VATS AND CATS STOP AT THE CAP.")
 		"vat_scrap", "vat_bits", "vat_chem":
 			var m: String = id.substr(4)
-			_panel.stat("Output", "%d %s / hour" % [Balance.VAT_PER_LEVEL_PER_HOUR * lvl, String(WorldDB.MATERIALS[m]["name"]).to_upper()], Color(WorldDB.MATERIALS[m]["color"]))
+			_panel.stat("Output", "%d %s / hour" % [GameState.vat_rate(lvl), String(WorldDB.MATERIALS[m]["name"]).to_upper()], Color(WorldDB.MATERIALS[m]["color"]))
 			_panel.stat("Stored", "%d / %d" % [int(GameState.mats[m]), GameState.mat_cap()])
 			_panel.note("KEEPS WORKING WHILE THE GAME IS CLOSED.")
 		"catnip":
@@ -552,7 +556,7 @@ func _freezer_panel() -> void:
 
 func _pantry_panel() -> void:
 	var lvl := int(GameState.upgrades["pantry"])
-	_panel.header("Pantry", UITheme.ACCENT, "icon_pantry", "level %d/%d · %d of each ingredient" % [lvl, int(WorldDB.UPGRADES["pantry"]["max"]), GameState.ing_cap()])
+	_panel.header("Pantry", UITheme.ACCENT, "icon_pantry", "level %d/%d · %d of each ingredient" % [lvl, GameState.upgrade_max("pantry"), GameState.ing_cap()])
 	for ing in WorldDB.INGREDIENTS:
 		var d: Dictionary = WorldDB.INGREDIENTS[ing]
 		var n := int(GameState.ingredients.get(ing, 0))

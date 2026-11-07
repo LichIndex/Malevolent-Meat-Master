@@ -419,9 +419,10 @@ static func _runs() -> String:
 	L.append("- **Orders.** Press **ORDER IT** on a Showroom ad and the 8-Ball farms for that build instead (it's hired for free if it wasn't). Each run it goes where the next missing piece drops, in this order: a missing fuel's still blueprint (where it drops), %d set pieces (at the set's home), lane parts below your top tier and the keystone (at the build's home), then the exotic upgrade's faction favor (at that faction's turf) and material (where it drops). With everything in, it farms the build's home for better rolls; a place that isn't open yet is skipped." % BuildAds.SET_NEEDS)
 	L.append("- With an order it also buys that place's **targeted-loot pick** (%d shards) for the slot the build needs most, unless that's already today's featured slot there. Switch picks off on the Map tab. Building stills and crafting stay yours: the ad's plan marks them YOU." % EndgameDB.TARGET_PICK_SHARDS)
 	L.append("- **Its loot.** New salvage the order wants (its keystone, its exotic, its set's pieces and parts on its lanes, from one tier below your top) is **locked** on the way home, kept whatever your loot filter says, and **put on** when it's the best you have for the ad. With **EQUIP BEST AFTER EACH RUN** on (the default) it re-equips the whole kit for the ad after every run until you wear it all (every slot on its lane at your top tier, its keystone, 4 set pieces, its fuels and tank mods): then the ad is **matched**.")
-	L.append("- **The queue.** Order more ads (ADD TO THE QUEUE in the Showroom) and the 8-Ball farms them in turn: when one is matched the next takes over. Reorder or drop them on the Map tab.")
-	L.append("- **Crafting for the order** (since v0.8.1; Map tab, CRAFT FOR THE ORDER, off at first). Before and after each 8-Ball run it crafts what the order still lacks: set pieces up to 4 for the slots the build doesn't fill from its set yet (buying a piece's blueprint with shards first), a lane part at your top tier for every slot and tank mod below it (lanes whose blueprint you know), and the exotic upgrade (its blueprint with favor, then the craft). What it makes is locked. It never spends into the share of your Sprinkles it keeps (0, 25%%, 50%% or 75%%; 25%% at first), makes at most %d things a go, and with EQUIP BEST AFTER EACH RUN on puts them on." % GameState.EIGHTBALL_CRAFTS_PER_GO)
-	L.append("- **The crew's orders** (since v0.8.1). **ORDER FOR THE CREW** on a Showroom ad gives the cat crew a build of its own, with its own queue (ADD TO THE CREW QUEUE; reorder or drop them on the Map tab). With **CREW FARMS TOO** on (Map tab) the 8-Ball sends every idle, rested cat out by itself: it takes the best free parts and goes where the crew's order needs farming next (else where the 8-Ball's order does, so the crew farms the same build side by side with the runs; with no order, where the 8-Ball would fight), at the highest threat it's safe at, for the trip length you pick (15 minutes to 8 hours). Loot an order wants is locked and kept past the loot filter, and loot for the 8-Ball's order is put on when it's the best you have. A crew order is done when everything it can farm is in your stash; then the crew's queue moves on. Cats are only sent while the game runs.")
+	L.append("- **The order list** (v0.8.2: one list for you and the crew). Every order names **who it's for**: you, or a cat on the crew (**FOR:** on the Showroom ad and on each row of the list on the Map tab). Order more ads (ADD TO THE LIST) and the 8-Ball farms them in turn: an order leaves the list when whoever it's for wears the whole ad, and the next takes over. Reorder, re-assign or drop them on the Map tab.")
+	L.append("- **Crafting for the order** (since v0.8.1; Map tab, CRAFT FOR THE ORDER, off at first). Before and after each 8-Ball run it crafts what the first order (for whoever it's for) still lacks: set pieces up to 4 for the slots the build doesn't fill from its set yet (buying a piece's blueprint with shards first), a lane part at your top tier for every slot and tank mod below it (lanes whose blueprint you know), and the exotic upgrade (its blueprint with favor, then the craft). What it makes is locked. It never spends into the share of your Sprinkles it keeps (0, 25%%, 50%% or 75%%; 25%% at first), makes at most %d things a go, and with EQUIP BEST AFTER EACH RUN on puts them on." % GameState.EIGHTBALL_CRAFTS_PER_GO)
+	L.append("- **Builds for the crew** (v0.8.2). Order an ad **FOR:** a cat and the 8-Ball farms, crafts and equips it for that cat just as for you: the plan counts only parts that cat could wear (nothing you or another cat wears), and the parts go onto the cat whenever it's home. The crew tab shows a cat's order and **WEAR ITS ORDER**. With **CREW FARMS TOO** on (Map tab) the 8-Ball sends every idle, rested cat out by itself: a cat with an order wears it first, the others take the best free parts (never ones another order wants), and they go where the first order for a cat needs farming next (else where the 8-Ball's own order does; with no order, where the 8-Ball would fight), at the highest threat they're safe at, for the trip length you pick (15 minutes to 8 hours). Cats are only sent while the game runs.")
+	L.append("- **SCRAP WHAT NO ORDER WANTS** (Map tab, off at first). Loot from runs and crew trips that no order on the list wants is scrapped on the way home, in place of the loot filter (keystones and exotics are always kept). **SCRAP n NOW** does the same to your stash (never parts that are worn, locked, on a cat, in a saved loadout, keystones or exotics).")
 	return "\n".join(L)
 
 
@@ -556,7 +557,7 @@ static func _sets() -> String:
 	L.append("- Every set has a piece for each of the seven slots. Wearing **2, 3 and 4 pieces** turns on its three bonuses, and every bonus works on **every fuel** (since v0.7.8; the fuel transformations moved to exotic parts). A piece is a normal part of its tier and slot (it rolls a lane and affixes too).")
 	L.append("- **Where they drop:** set pieces come from salvage crates (%s of them) and elites (%s). A set piece found at a destination comes %s of the time from a set that drops there; the rest from any common set, and %s from a rare one." % [
 		_p(Balance.SET_CRATE_CHANCE, false), _p(Balance.ELITE_SET_CHANCE, false), _p(Balance.HOME_SET_CHANCE, false), _p(Balance.RARE_SET_CHANCE, false)])
-	L.append("- **Blueprints:** breaking a piece down (Loadout > Stash) gives %d + 2 × its quality Blueprint Shards. A set's blueprint costs %d Shards (Workbench > SETS), then you craft its pieces for ◆ and materials. Faction reputation gives some blueprints too, and Hellmouth's needs one found Hellmouth piece first (or the Glow Cult's top reputation)." % [Balance.SHARDS_PER_BREAKDOWN, Balance.SET_BLUEPRINT_COST])
+	L.append("- **Blueprints:** breaking a piece down (Loadout > Stash) gives %d + 2 × its quality Blueprint Shards, times (1 - %s × the share of set blueprints you own; v0.8.2), so ×%s once you own them all. A set's blueprint costs %d Shards (Workbench > SETS), then you craft its pieces for ◆ and materials. Faction reputation gives some blueprints too, and Hellmouth's needs one found Hellmouth piece first (or the Glow Cult's top reputation)." % [Balance.SHARDS_PER_BREAKDOWN, _n(Balance.SHARD_TAPER), _n(snappedf(1.0 - Balance.SHARD_TAPER, 0.01)), Balance.SET_BLUEPRINT_COST])
 	for b in BUILDS:
 		for sid in SetDB.SETS:
 			var sd: Dictionary = SetDB.SETS[sid]
@@ -819,6 +820,22 @@ static func _meat() -> String:
 	L.append("- The smoker holds %d cuts, +%d per Smoker level. In a run it cooks (time survived / %d s) of its load; if you die, the load comes out overcooked (%s)." % [Balance.SMOKER_BASE, Balance.SMOKER_PER_LEVEL, int(Balance.COOK_TIME), _x(Balance.OVERCOOKED_MULT)])
 	L.append("- Between runs (and with the game closed) it smokes at %s that speed, a batch at a time, loading itself from your sauced meat (the cuts worth most to the faction you sell to first)." % _p(Balance.SMOKER_IDLE_RATE, false))
 	L.append("")
+	L.append("### Faction contracts (v0.8.2)")
+	L.append("- Every faction whose turf is open and whose reputation with you is level 1 or more posts one order at a time (Kitchen, **DEALS**): its favourite cut, sauced or smoked (not overcooked) with its strongest taste at its ideal minus one or more, some of one common ingredient, and a fee. Sizes grow with your best threat T (up to 30): %d + %d × T cuts, %d + %d × T of the ingredient (no more than your Pantry holds), ◆%d × T^1.5." % [
+		Balance.CONTRACT_CUTS_BASE, Balance.CONTRACT_CUTS_PER_THREAT, Balance.CONTRACT_ING_BASE, Balance.CONTRACT_ING_PER_THREAT, int(Balance.CONTRACT_CASH)])
+	L.append("- **DELIVER** pays 1 + T/10 **Flux** (for tempering past +%d) and %d + %d × T reputation (and with it favor). The next order comes %d hours later. **NEW ORDER NOW** swaps the order for another for %d of that faction's favor." % [
+		Balance.TEMPER_FLUX_FROM - 1, int(Balance.CONTRACT_REP_BASE), int(Balance.CONTRACT_REP_PER_THREAT), int(Balance.CONTRACT_HOURS), Balance.CONTRACT_SKIP_FAVOR])
+	L.append("")
+	L.append("### Feasts (v0.8.2)")
+	var frows := []
+	for fid in WorldDB.FEAST_ORDER:
+		var fe: Dictionary = WorldDB.FEASTS[fid]
+		frows.append([fe["name"], WorldDB.CUTS[fe["cut"]]["name"], " + ".join(PackedStringArray((fe["ings"] as Array).map(func(i): return String(WorldDB.INGREDIENTS[i]["name"])))), fe["text"]])
+	L.append(_table(["Feast", "Cut", "Ingredients", "For the next run"], frows))
+	L.append("")
+	L.append("- Cooked in the Kitchen (**FEAST**) from %d + %d × T cuts of its kind (raw, sauced or smoked), %d + T/2 of each ingredient and ◆%d × T^1.5 (T: your best threat, up to 30). The next run eats it (not the Gauntlet). **EVERY RUN** cooks the one you pick before each run, yours and the 8-Ball's, whenever you have what it takes." % [
+		Balance.FEAST_CUTS_BASE, Balance.FEAST_CUTS_PER_THREAT, Balance.FEAST_ING_BASE, int(Balance.FEAST_CASH)])
+	L.append("")
 	L.append("### Selling")
 	L.append("- Park the truck on a destination (Map tab) to sell to its faction. The counter sells one cut every %d s, %s faster per Serving Counter level, in real time, also while you fight or the game is closed." % [int(Balance.SELL_INTERVAL), _p(Balance.COUNTER_SPEED_PER_LEVEL, false)])
 	L.append("- **Glut:** when more cooked meat waits than the counter sells in %d minutes, the crew sells fast enough to bring it down to that in %d minutes, at a discount: (normal speed / glut speed) ^ %s a cut, so twice as fast sells at ×%s. Meat never piles up for long." % [
@@ -853,16 +870,26 @@ static func _smokehouse() -> String:
 	L.append("  - **Recalibrate** an affix into one your Library has recorded for that slot, at the recorded value (no stronger than the part's quality allows), for twice the reroll price.")
 	L.append("  - **Mutate** the behavior (or add one at Mutated quality and up) for Mutagen: 1 (T1 and T2), 2 (T3), 4 (T4).")
 	L.append("  - **Re-forge** a part into another lane of its slot that you know, keeping its tier, quality, affixes and behavior, for twice the tier's material and a quarter of the part's price.")
+	var tg := 0.0
+	for g in Balance.TEMPER_GAIN:
+		tg += float(g)
+	L.append("  - **Temper** (v0.8.2) a Malevolent T4 part, +1 to +%d: each level lifts its primary stat, its lane's benefit lines and its affix rolls (+%s for the first level, a little less each level after, ×%s at +%d). Level n costs ◆%s × %s^(n-1), %d × n of the slot's material, %d × n Shards and n Mutagen, and from +%d also (n - %d) **Flux** (from faction contracts). A tempered part shows +n after its name." % [
+		Balance.TEMPER_MAX, _p(float(Balance.TEMPER_GAIN[0]), false), _n(snappedf(1.0 + tg, 0.001)), Balance.TEMPER_MAX, UITheme.grouped(Balance.TEMPER_CASH), _n(Balance.TEMPER_CASH_STEP),
+		Balance.TEMPER_MAT, Balance.TEMPER_SHARDS, Balance.TEMPER_FLUX_FROM, Balance.TEMPER_FLUX_FROM - 1])
 	L.append("")
 	L.append("### The yard and the shack")
 	var rows := []
 	for id in WorldDB.UPGRADES:
 		var u: Dictionary = WorldDB.UPGRADES[id]
-		rows.append([u["name"], String(u["where"]).capitalize(), u["desc"], int(u["max"]), _cost(WorldDB.cost_at(u["cost"], 0))])
+		rows.append([u["name"], String(u["where"]).capitalize(), u["desc"], ("%d (%d with the second band)" % [int(u["max"]), WorldDB.upgrade_top(id)]) if u.has("band") else str(int(u["max"])), _cost(WorldDB.cost_at(u["cost"], 0))])
 	L.append(_table(["Upgrade", "Where", "What it does", "Max level", "First level"], rows))
 	L.append("")
-	L.append("Prices in ◆ rise with each level; materials rise a step each level. Each material holds %d, +%d per Storage Shed level, and each ingredient %d, +%d per Pantry level (run loot can overfill these; vats and cats stop at them)." % [
-		Balance.MAT_CAP_BASE, Balance.MAT_CAP_PER_SHED, Balance.ING_CAP_BASE, Balance.ING_CAP_PER_PANTRY])
+	L.append("Prices in ◆ rise with each level; materials rise a step each level.")
+	L.append("")
+	L.append("- **The second band** (v0.8.2). The Kitchen, Pantry, Storage Shed, the three vats, the Catnip Plant, the Smoker, the Serving Counter and the Bigger Counter go %d levels past their old top at steep prices: level max+k costs the last old level's ◆ × %s × %s^(k-1), plus %d × k of the building's material and %d × k Shards. Each level does what the building's levels always did (the Shed adds %d storage a level there, the Pantry %d, a vat %d an hour). The Overseer buys them too." % [
+		WorldDB.BAND_LEVELS, _n(WorldDB.BAND_CASH_MULT), _n(WorldDB.BAND_CASH_STEP), WorldDB.BAND_MAT_PER_LEVEL, WorldDB.BAND_SHARDS_PER_LEVEL, Balance.MAT_CAP_PER_SHED_BAND, Balance.ING_CAP_PER_PANTRY_BAND, int(Balance.VAT_PER_BAND_LEVEL)])
+	L.append("- **Storage** (v0.8.2: for everything). Each material holds %d, +%d per Storage Shed level, and each ingredient %d, +%d per Pantry level. Runs, crew trips, scrapping, cats and vats all stop at these: what doesn't fit is **sold** for %s Sprinkles a unit of material and %s an ingredient (the result screen says STORAGE FULL). What you already hold past a cap is kept." % [
+		Balance.MAT_CAP_BASE, Balance.MAT_CAP_PER_SHED, Balance.ING_CAP_BASE, Balance.ING_CAP_PER_PANTRY, _n(Balance.OVERFLOW_MAT_PRICE), _n(Balance.OVERFLOW_ING_PRICE)])
 	L.append("")
 	L.append("### While you're away")
 	L.append("Brewing, the vats, spoilage, fatigue, cats, the smoker, sales and crew trips all run on real time and catch up when you come back.")
@@ -947,7 +974,7 @@ static func _endgame() -> String:
 ## v0.7.9: the SHOWROOM tab's ads (BuildAds): the lab's fifteen endgame builds, one per set.
 static func _showroom() -> String:
 	var L := PackedStringArray()
-	L.append("The Smokehouse's **SHOWROOM** tab sells flamethrowers. The ads are jokes; the builds are real: the balance lab's fifteen endgame builds, one for each set. In the game each ad also checks its parts list against your stash, links to the set blueprints and the fuel's exotics, and has **ORDER NOW!**: the Magic 8-Ball's plan for the build, what you wear of it, **ORDER IT** (the 8-Ball then farms for it: where to fight and which targeted-loot pick to buy; with an order already in hand, **ADD TO THE QUEUE**), **ORDER FOR THE CREW** (the cat crew farms it, v0.8.1), **PUT IT ON** (equips the best you have for it) and **LOOT FILTER FOR THIS BUILD** (keeps the build's lanes).")
+	L.append("The Smokehouse's **SHOWROOM** tab sells flamethrowers. The ads are jokes; the builds are real: the balance lab's fifteen endgame builds, one for each set. In the game each ad also checks its parts list against your stash, links to the set blueprints and the fuel's exotics, and has **ORDER NOW!**: the Magic 8-Ball's plan for the build, what you wear of it, **ORDER IT** (the 8-Ball then farms for it: where to fight and which targeted-loot pick to buy; with an order already in hand, **ADD TO THE LIST**), **FOR:** (you or a cat on the crew, v0.8.2), **PUT IT ON** (equips the best you have for it) and **LOOT FILTER FOR THIS BUILD** (keeps the build's lanes).")
 	L.append("")
 	L.append("**Reading an ad.** A build is a lane for every slot, a keystone (most builds have one), a tank mod, %d pieces of its set in any slots (each piece rolls a lane of its slot, so keep the ones on the build's lanes), its fuels (the first is the signature) and three affixes worth hunting on every part. **Lab** is the threat a robot pig held at the build's home map, starting at threat %d, with every part T4 Malevolent and affixes at 90%% of their range (3 seeds). The exotic upgrade is the signature fuel's rank III igniter in place of the igniter piece." % [BuildAds.SET_NEEDS, BuildAds.LAB_START])
 	L.append("")

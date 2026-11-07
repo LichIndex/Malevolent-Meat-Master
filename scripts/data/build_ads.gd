@@ -357,6 +357,8 @@ static func check(ad: Dictionary) -> Dictionary:
 	var keys := {}
 	var set_slots := {}
 	for it in GameState.stash:
+		if not GameState.available_to_owner(it):      # v0.8.2: an order for a cat counts what it could wear
+			continue
 		var p := ItemDB.part_def(String(it.get("base", "")))
 		var slot := String(p.get("slot", ""))
 		var kid := String(p.get("keystone", ""))

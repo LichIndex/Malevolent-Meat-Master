@@ -181,7 +181,7 @@ func _rebuild() -> void:
 
 
 func _build_rig() -> void:
-	var ad := GameState.eightball_ad()
+	var ad := BuildAds.get_ad(String(GameState.order_of(0).get("ad", "")))     # v0.8.2: the first order for you
 	if _best:
 		_best_for.text = ("FOR THE ORDER: %s" % String(ad["product"]).to_upper()) if not ad.is_empty() else ""
 		_best.tooltip_text = ("Put on the best you have for the 8-Ball's order (%s): its keystone, its lanes (highest tier first), 4 of its set's pieces, its exotic upgrade, its fuels and tank mods. Parts on a cat stay there." % ad["product"]) if not ad.is_empty() \

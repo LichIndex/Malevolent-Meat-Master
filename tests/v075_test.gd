@@ -74,9 +74,9 @@ func _press(k: Key) -> void:
 func _identity() -> void:
 	var dir := String(ProjectSettings.get_setting("application/config/custom_user_dir_name"))
 	# (v0.7.6 runs these checks too: whichever build this is keeps its own folder and file)
-	check(dir in ["MalevolentMeatMaster_v075", "MalevolentMeatMaster_v076", "MalevolentMeatMaster_v077", "MalevolentMeatMaster_v078", "MalevolentMeatMaster_v079", "MalevolentMeatMaster_v0710", "MalevolentMeatMaster_v0711", "MalevolentMeatMaster_v0712", "MalevolentMeatMaster_v080", "MalevolentMeatMaster_v081"] and GameState.SAVE_PATH == "user://meatmaster_%s_save.json" % dir.trim_prefix("MalevolentMeatMaster_"),
+	check(dir in ["MalevolentMeatMaster_v075", "MalevolentMeatMaster_v076", "MalevolentMeatMaster_v077", "MalevolentMeatMaster_v078", "MalevolentMeatMaster_v079", "MalevolentMeatMaster_v0710", "MalevolentMeatMaster_v0711", "MalevolentMeatMaster_v0712", "MalevolentMeatMaster_v080", "MalevolentMeatMaster_v081", "MalevolentMeatMaster_v082"] and GameState.SAVE_PATH == "user://meatmaster_%s_save.json" % dir.trim_prefix("MalevolentMeatMaster_"),
 		"this build keeps its own save folder and file (%s)" % dir)
-	check(str(GameState.OLD_SAVES[0][0]) in ["v0.7.4", "v0.7.5", "v0.7.6", "v0.7.7", "v0.7.8", "v0.7.9", "v0.7.10", "v0.7.11", "v0.7.12", "v0.8.0"] and str(GameState.OLD_SAVES[0][1]) != dir, "the newest older build's save is the first one offered for import (%s)" % str(GameState.OLD_SAVES[0][0]))
+	check(str(GameState.OLD_SAVES[0][0]) in ["v0.7.4", "v0.7.5", "v0.7.6", "v0.7.7", "v0.7.8", "v0.7.9", "v0.7.10", "v0.7.11", "v0.7.12", "v0.8.0", "v0.8.1"] and str(GameState.OLD_SAVES[0][1]) != dir, "the newest older build's save is the first one offered for import (%s)" % str(GameState.OLD_SAVES[0][0]))
 
 
 # ----------------------------------------------------------------------- LIVE ULTRA
@@ -336,7 +336,7 @@ func _chef_ui() -> void:
 	await _frames(3)
 	check(KitchenPanel.SUBS.has("CHEF"), "the Kitchen has a CHEF tab")
 	var tabs: Array = pt._subtabs.get_children()
-	check(tabs.size() == 5 and tabs.all(func(b): return (b as Button).clip_text), "five kitchen tabs that can't widen the panel")
+	check(tabs.size() == KitchenPanel.SUBS.size() and tabs.size() >= 5 and tabs.all(func(b): return (b as Button).clip_text), "the kitchen tabs (v0.8.2: seven, in two rows) can't widen the panel")
 	var hire := pt.find_child("HireChef", true, false) as Button
 	check(hire != null and hire.text == "HIRE A CHEF CAT", "with HIRE A CHEF CAT")
 	hire.pressed.emit()

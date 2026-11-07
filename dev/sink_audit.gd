@@ -14,6 +14,11 @@ extends Node
 ##   sets         every set blueprint (shards)
 ##   exotics      every exotic blueprint (favor) and one craft of each
 ##   crew         three cats hired
+## v0.8.2:
+##   band         every building's second band (levels past the old max)
+##   tempering    the kit's 10 parts tempered to +10
+##   contracts    one contract from each of the 15 factions (at the audit's best threat)
+##   feasts       one of each feast
 ## `kits=N` repeats the kit stage N times (one kit per build a collector might keep).
 
 const BIG := 1.0e12
@@ -39,12 +44,40 @@ func _ready() -> void:
 	gs.ledger = {}
 	_smokehouse()
 	out["smokehouse"] = _take()
+	for id in gs.upgrades:                 # v0.8.2: the second band
+		while gs.buy_upgrade(id):
+			pass
+	out["band"] = _take()
 	var kits := int(args.get("kits", "1"))
 	for k in kits:
 		_kit()
 	out["kit"] = _take()
 	if kits > 1:
 		out["kit"]["kits"] = kits
+	# v0.8.2: temper the last kit's parts to +10
+	for it in gs.stash.slice(gs.stash.size() - 10):
+		while gs.temper(int(it["uid"])):
+			pass
+	out["tempering"] = _take()
+	for fac in WorldDB.FACTION_ORDER:
+		var o := gs.contract_offer(fac)
+		if o.is_empty():
+			continue
+		var taste := [0.0, 0.0, 0.0]
+		taste[int(o["taste"])] = float(o["level"])
+		gs.sauced_meat.append({"cut": o["cut"], "qty": int(o["cuts"]), "value": 4.0, "fresh": 1.0, "taste": taste, "value_mult": 1.0, "recipe": "basic_rub"})
+		gs.ingredients[o["ing"]] = int(gs.ingredients.get(o["ing"], 0)) + int(o["ing_n"])
+		gs.deliver_contract(fac)
+	out["contracts"] = _take()
+	for fid in WorldDB.FEAST_ORDER:
+		var c := gs.feast_cost(fid)
+		gs.raw_meat.append({"cut": c["cut"], "qty": int(c["cuts"]), "value": 4.0, "fresh": 1.0})
+		for ing in c["ings"]:
+			gs.ingredients[ing] = int(gs.ingredients.get(ing, 0)) + int(c["ings"][ing])
+		gs.feast = ""
+		gs.cook_feast(fid)
+	gs.feast = ""
+	out["feasts"] = _take()
 	for sid in SetDB.SETS:
 		for pid in SetDB.SETS[sid]["pieces"]:
 			if not gs.set_blueprints.has(pid):
@@ -79,6 +112,7 @@ func _refill() -> void:
 		gs.exo_mats[m] = int(BIG)
 	for f in WorldDB.FACTIONS:
 		gs.favor[f] = BIG
+	gs.flux = int(BIG)
 
 
 ## The ledger's spending since the last call, {tag: {res: amount}}, and a fresh ledger.
@@ -99,7 +133,7 @@ func _take() -> Dictionary:
 func _smokehouse() -> void:
 	var gs := GameState
 	for id in gs.upgrades:
-		while gs.buy_upgrade(id):
+		while int(gs.upgrades[id]) < int(WorldDB.UPGRADES[id]["max"]) and gs.buy_upgrade(id):
 			pass
 	while gs.expand():
 		pass

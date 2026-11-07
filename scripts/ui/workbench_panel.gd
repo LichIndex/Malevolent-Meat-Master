@@ -37,7 +37,7 @@ func build(kit: PanelKit) -> void:
 
 
 func _wallet_line() -> String:
-	return "%d shards · %d mutagen" % [GameState.shards, GameState.mutagen]
+	return "%d shards · %d mutagen · %d flux" % [GameState.shards, GameState.mutagen, GameState.flux]
 
 
 # ----------------------------------------------------------------------- craft
@@ -320,6 +320,30 @@ func refine_mutate(kit: PanelKit, it: Dictionary) -> void:
 		kit.action(bl, GameState.mutate_cost(it), _mutate.bind(uid))
 	else:
 		kit.note("MUTATE (REROLL THE BEHAVIOR WITH MUTAGEN) NEEDS MUTATED QUALITY OR BETTER.")
+
+
+## v0.8.2: TEMPER (+1 to +10) on Malevolent T4 parts.
+func refine_temper(kit: PanelKit, it: Dictionary) -> void:
+	var uid := int(it["uid"])
+	var lv := GameState.temper_level(it)
+	kit.sep()
+	var block := GameState.temper_block(it)
+	if block != "" and lv < Balance.TEMPER_MAX:
+		kit.note("TEMPER (+1 TO +%d, A SMALL LIFT TO THE PART'S STATS AND ROLLS): %s." % [Balance.TEMPER_MAX, block], UITheme.TEXT_DIM)
+		return
+	if lv >= Balance.TEMPER_MAX:
+		kit.note("TEMPERED +%d: STATS AND ROLLS x%.3f. FULLY TEMPERED." % [lv, GameState.temper_mult(it)], UITheme.GOOD)
+		return
+	kit.note("TEMPERED +%d: STATS AND ROLLS x%.3f. +%d MAKES IT x%.3f.%s" % [lv, GameState.temper_mult(it), lv + 1, GameState.temper_next_mult(it),
+		(" FROM +%d IT ALSO TAKES FLUX (FACTION CONTRACTS: KITCHEN, DEALS)." % Balance.TEMPER_FLUX_FROM) if lv + 1 < Balance.TEMPER_FLUX_FROM else ""], UITheme.TEXT)
+	var b := kit.action("TEMPER TO +%d" % (lv + 1), GameState.temper_cost(it), _temper.bind(uid))
+	b.name = "TemperButton"
+
+
+func _temper(uid: int) -> void:
+	if GameState.temper(uid):
+		Sfx.play("craft", -2.0)
+		GameState.notify.emit("Tempered: " + GameState.item_name(GameState.find_item(uid)), UITheme.GOOD)
 
 
 func refine_reforge(kit: PanelKit, it: Dictionary) -> void:

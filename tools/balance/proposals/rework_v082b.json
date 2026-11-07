@@ -1,0 +1,322 @@
+{
+ "exotics": {
+  "exo_lard_chassis_1": {
+   "text": "+45% Lard tank capacity, and swapping to Lard fires +60% flow for 2 s",
+   "stats": {
+    "capacity_pct": 0.45
+   },
+   "mechanics": {
+    "swap_flow": 0.6
+   }
+  },
+  "exo_napalm_chassis_1": {
+   "text": "+45% Napalm tank capacity, and swapping to Napalm fires +60% flow for 2 s",
+   "stats": {
+    "capacity_pct": 0.45
+   },
+   "mechanics": {
+    "swap_flow": 0.6
+   }
+  },
+  "exo_thermite_chassis_1": {
+   "text": "+45% Thermite tank capacity, and swapping to Thermite fires +60% flow for 2 s",
+   "stats": {
+    "capacity_pct": 0.45
+   },
+   "mechanics": {
+    "swap_flow": 0.6
+   }
+  },
+  "exo_ion_chassis_1": {
+   "text": "+45% Ion Gel tank capacity, and swapping to Ion Gel fires +60% flow for 2 s",
+   "stats": {
+    "capacity_pct": 0.45
+   },
+   "mechanics": {
+    "swap_flow": 0.6
+   }
+  },
+  "exo_hooch_chassis_1": {
+   "text": "+45% Hooch tank capacity, and swapping to Hooch fires +60% flow for 2 s",
+   "stats": {
+    "capacity_pct": 0.45
+   },
+   "mechanics": {
+    "swap_flow": 0.6
+   }
+  },
+  "exo_rad_chassis_1": {
+   "text": "+45% Rad Syrup tank capacity, and swapping to Rad Syrup fires +60% flow for 2 s",
+   "stats": {
+    "capacity_pct": 0.45
+   },
+   "mechanics": {
+    "swap_flow": 0.6
+   }
+  },
+  "exo_fryer_chassis_1": {
+   "text": "+45% Fryer Oil tank capacity, and swapping to Fryer Oil fires +60% flow for 2 s",
+   "stats": {
+    "capacity_pct": 0.45
+   },
+   "mechanics": {
+    "swap_flow": 0.6
+   }
+  },
+  "exo_lard_tankmod_3": {
+   "text": "Elites take +40% from Lard, and Lard stacks +25% damage",
+   "stats": {
+    "potency_pct": 0.25
+   },
+   "mechanics": {
+    "elite_bonus": 0.4
+   }
+  },
+  "exo_napalm_tankmod_3": {
+   "text": "Elites take +40% from Napalm, and Napalm stacks +25% damage",
+   "stats": {
+    "potency_pct": 0.25
+   },
+   "mechanics": {
+    "elite_bonus": 0.4
+   }
+  },
+  "exo_thermite_tankmod_3": {
+   "text": "Elites take +40% from Thermite, and Thermite stacks +25% damage",
+   "stats": {
+    "potency_pct": 0.25
+   },
+   "mechanics": {
+    "elite_bonus": 0.4
+   }
+  },
+  "exo_ion_tankmod_3": {
+   "text": "Elites take +40% from Ion Gel, and Ion Gel stacks +25% damage",
+   "stats": {
+    "potency_pct": 0.25
+   },
+   "mechanics": {
+    "elite_bonus": 0.4
+   }
+  },
+  "exo_hooch_tankmod_3": {
+   "text": "Elites take +40% from Hooch, and Hooch stacks +25% damage",
+   "stats": {
+    "potency_pct": 0.25
+   },
+   "mechanics": {
+    "elite_bonus": 0.4
+   }
+  },
+  "exo_fryer_tankmod_3": {
+   "text": "Elites take +40% from Fryer Oil, and Fryer Oil stacks +25% damage",
+   "stats": {
+    "potency_pct": 0.25
+   },
+   "mechanics": {
+    "elite_bonus": 0.4
+   }
+  },
+  "exo_rad_line_1": {
+   "text": "+30% Rad Syrup tank capacity and +1 Rad Syrup regen/s; Rad Syrup stacks +15% damage; while Rad Syrup is loaded the gun's flow +6%",
+   "stats": {
+    "capacity_pct": 0.3,
+    "regen_flat": 1.0,
+    "potency_pct": 0.15,
+    "flow_pct": 0.06
+   },
+   "mechanics": {}
+  },
+  "exo_rad_line_2": {
+   "text": "15% of Rad Syrup units cost no fuel, and its tank refills at a quarter speed while it fires; Rad Syrup stacks +20% damage; while Rad Syrup is loaded the gun's flow +9%",
+   "stats": {
+    "potency_pct": 0.2,
+    "flow_pct": 0.09
+   },
+   "mechanics": {
+    "free_unit": 0.15,
+    "fire_regen": 0.25
+   }
+  },
+  "exo_rad_line_3": {
+   "text": "Rad Syrup kills refill 3 units, and an empty Rad Syrup tank refills 40% at once (every 20 s); Rad Syrup stacks +30% damage; while Rad Syrup is loaded the gun's flow +12%",
+   "stats": {
+    "potency_pct": 0.3,
+    "flow_pct": 0.12
+   },
+   "mechanics": {
+    "kill_refill": 3.0,
+    "leftovers": 0.4
+   }
+  },
+  "exo_rad_nozzle_1": {
+   "_add_stats": {
+    "flow_pct": 0.06
+   },
+   "_add_text": "; while Rad Syrup is loaded the gun's flow +6%"
+  },
+  "exo_rad_pump_2": {
+   "text": "Rad Syrup stacks +20% damage, and +25% more while the gun is above 50% heat; while Rad Syrup is loaded the gun's flow +9%",
+   "stats": {
+    "potency_pct": 0.2,
+    "flow_pct": 0.09
+   },
+   "mechanics": {
+    "hot_bonus": 0.25
+   }
+  },
+  "exo_rad_pump_3": {
+   "_add_stats": {
+    "flow_pct": 0.12
+   },
+   "_add_text": "; while Rad Syrup is loaded the gun's flow +12%"
+  },
+  "exo_rad_igniter_1": {
+   "text": "Rad Syrup burns 40% longer, and its stacks deal +15% damage; while Rad Syrup is loaded the gun's flow +6%",
+   "stats": {
+    "burn_pct": 0.4,
+    "potency_pct": 0.15,
+    "flow_pct": 0.06
+   },
+   "mechanics": {}
+  },
+  "exo_rad_igniter_2": {
+   "_add_stats": {
+    "flow_pct": 0.09
+   },
+   "_add_text": "; while Rad Syrup is loaded the gun's flow +9%"
+  },
+  "exo_rad_igniter_3": {
+   "_add_stats": {
+    "flow_pct": 0.12
+   },
+   "_add_text": "; while Rad Syrup is loaded the gun's flow +12%"
+  },
+  "exo_rad_filter_1": {
+   "_add_stats": {
+    "flow_pct": 0.06
+   },
+   "_add_text": "; while Rad Syrup is loaded the gun's flow +6%"
+  },
+  "exo_rad_filter_2": {
+   "_add_stats": {
+    "flow_pct": 0.09
+   },
+   "_add_text": "; while Rad Syrup is loaded the gun's flow +9%"
+  },
+  "exo_rad_filter_3": {
+   "_add_stats": {
+    "flow_pct": 0.12
+   },
+   "_add_text": "; while Rad Syrup is loaded the gun's flow +12%"
+  },
+  "exo_rad_shroud_1": {
+   "_add_stats": {
+    "flow_pct": 0.06
+   },
+   "_add_text": "; while Rad Syrup is loaded the gun's flow +6%"
+  },
+  "exo_rad_shroud_2": {
+   "_add_stats": {
+    "flow_pct": 0.09
+   },
+   "_add_text": "; while Rad Syrup is loaded the gun's flow +9%"
+  },
+  "exo_rad_tankmod_1": {
+   "text": "Rad Syrup stacks +10% damage, and elites take +25% from Rad Syrup; while Rad Syrup is loaded the gun's flow +6%",
+   "stats": {
+    "potency_pct": 0.1,
+    "flow_pct": 0.06
+   },
+   "mechanics": {
+    "elite_bonus": 0.25
+   }
+  },
+  "exo_rad_tankmod_2": {
+   "_add_stats": {
+    "flow_pct": 0.09
+   },
+   "_add_text": "; while Rad Syrup is loaded the gun's flow +9%"
+  },
+  "exo_rad_tankmod_3": {
+   "_add_stats": {
+    "flow_pct": 0.12
+   },
+   "_add_text": "; while Rad Syrup is loaded the gun's flow +12%"
+  },
+  "exo_fryer_line_1": {
+   "text": "+30% Fryer Oil tank capacity and +1 Fryer Oil regen/s; Fryer Oil stacks +15% damage; while Fryer Oil is loaded the gun's flow +6%",
+   "stats": {
+    "capacity_pct": 0.3,
+    "regen_flat": 1.0,
+    "potency_pct": 0.15,
+    "flow_pct": 0.06
+   },
+   "mechanics": {}
+  },
+  "exo_fryer_nozzle_3": {
+   "text": "SPLATTER: Fryer Oil stacks +25% damage, and +80% within 220 px of the muzzle; while Fryer Oil is loaded the gun's flow +12%",
+   "stats": {
+    "potency_pct": 0.25,
+    "flow_pct": 0.12
+   },
+   "mechanics": {
+    "near_pct": 0.8,
+    "near_range": 220.0
+   }
+  },
+  "exo_fryer_chassis_2": {
+   "text": "The Fryer Oil tank refills 50% faster, and swapping to Fryer Oil fires +60% flow for 2 s; while Fryer Oil is loaded the gun's flow +9%",
+   "stats": {
+    "regen_pct": 0.5,
+    "flow_pct": 0.09
+   },
+   "mechanics": {
+    "swap_flow": 0.6
+   }
+  },
+  "exo_fryer_igniter_1": {
+   "text": "Fryer Oil burns 40% longer, and its stacks deal +15% damage; while Fryer Oil is loaded the gun's flow +6%",
+   "stats": {
+    "burn_pct": 0.4,
+    "potency_pct": 0.15,
+    "flow_pct": 0.06
+   },
+   "mechanics": {}
+  },
+  "exo_fryer_igniter_2": {
+   "_add_stats": {
+    "flow_pct": 0.09
+   },
+   "_add_text": "; while Fryer Oil is loaded the gun's flow +9%"
+  },
+  "exo_fryer_igniter_3": {
+   "_add_stats": {
+    "flow_pct": 0.12
+   },
+   "_add_text": "; while Fryer Oil is loaded the gun's flow +12%"
+  },
+  "exo_fryer_filter_1": {
+   "_add_stats": {
+    "flow_pct": 0.06
+   },
+   "_add_text": "; while Fryer Oil is loaded the gun's flow +6%"
+  },
+  "exo_fryer_filter_2": {
+   "_add_stats": {
+    "flow_pct": 0.09
+   },
+   "_add_text": "; while Fryer Oil is loaded the gun's flow +9%"
+  },
+  "exo_fryer_tankmod_1": {
+   "text": "Fryer Oil stacks +10% damage, and elites take +25% from Fryer Oil; while Fryer Oil is loaded the gun's flow +6%",
+   "stats": {
+    "potency_pct": 0.1,
+    "flow_pct": 0.06
+   },
+   "mechanics": {
+    "elite_bonus": 0.25
+   }
+  }
+ }
+}

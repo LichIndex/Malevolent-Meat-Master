@@ -309,6 +309,23 @@ const INGREDIENTS := {
 }
 const COMMON_INGREDIENTS := ["rad_pepper", "rust_salt", "glow_honey", "sludge_molasses", "bone_marrow", "mushroom_mash"]
 
+# ======================================================================= v0.8.2: feasts
+## Cooked in the Kitchen before a run from that run's cuts (raw, sauced or on the counter), two common
+## ingredients and Energy Sprinkles; the buff lasts one run (not the Gauntlet). Amounts grow with your
+## best threat (GameState.feast_cost). buff: dmg (every fuel's stack damage), armor (the armor pool),
+## cool (heat built per unit, as a cut), rep (the turf's reputation from the run).
+const FEASTS := {
+	"firebelly_chili": {"name": "Firebelly Chili", "cut": "ribs", "ings": ["rad_pepper", "rust_salt"], "buff": "dmg", "amount": 0.10,
+		"text": "+10% stack damage for the run"},
+	"hulk_roast":      {"name": "Hulk Roast", "cut": "brisket", "ings": ["bone_marrow", "mushroom_mash"], "buff": "armor", "amount": 0.25,
+		"text": "+25% armor for the run"},
+	"frost_shanks":    {"name": "Frosted Shanks", "cut": "shank", "ings": ["glow_honey", "rust_salt"], "buff": "cool", "amount": 0.15,
+		"text": "15% less heat for the run"},
+	"glowbag_pie":     {"name": "Glowbag Pie", "cut": "belly", "ings": ["glow_honey", "sludge_molasses"], "buff": "rep", "amount": 0.5,
+		"text": "+50% reputation from the run"},
+}
+const FEAST_ORDER := ["firebelly_chili", "hulk_roast", "frost_shanks", "glowbag_pie"]
+
 # ======================================================================= recipes
 ## base taste + ingredient slots. A batch uses one of each slotted ingredient.
 const RECIPES := {
@@ -348,27 +365,27 @@ const UPGRADES := {
 	"workbench":  {"name": "Workbench", "where": "shack", "max": 8, "icon": "icon_bench",
 				   "desc": "Crafted parts roll higher qualities.", "cost": {"cash": [250, 1.7], "scrap": 5}},
 	"kitchen":    {"name": "Sauce Kitchen", "where": "shack", "max": 8, "icon": "icon_kitchen",
-				   "desc": "More brewing pots (1 + level/2) and faster brews.", "cost": {"cash": [200, 1.6], "bits": 6}},
+				   "desc": "More brewing pots (1 + level/2) and faster brews.", "cost": {"cash": [200, 1.6], "bits": 6}, "band": "bits"},
 	"freezer":    {"name": "Freezer", "where": "shack", "max": 5, "icon": "icon_freezer",
 				   "desc": "Each level halves how fast raw meat spoils.", "cost": {"cash": [300, 1.7], "scrap": 8, "chem": 4}},
 	"pantry":     {"name": "Pantry", "where": "shack", "max": 8, "icon": "icon_pantry",
-				   "desc": "+20 ingredient storage per type per level.", "cost": {"cash": [150, 1.55], "bits": 4}},
+				   "desc": "+20 ingredient storage per type per level (+50 a level past 8).", "cost": {"cash": [150, 1.55], "bits": 4}, "band": "bits"},
 	"shed":       {"name": "Storage Shed", "where": "yard", "max": 8, "icon": "icon_shed",
-				   "desc": "+150 storage for each material per level.", "cost": {"cash": [200, 1.55], "scrap": 8}},
+				   "desc": "+150 storage for each material per level (+600 a level past 8).", "cost": {"cash": [200, 1.55], "scrap": 8}, "band": "scrap"},
 	"vat_scrap":  {"name": "Scrap Sifter", "where": "yard", "max": 10, "icon": "icon_scrap",
-				   "desc": "Sifts +6 Scrap Metal per hour per level.", "cost": {"cash": [300, 1.5], "scrap": 6}},
+				   "desc": "Sifts +6 Scrap Metal per hour per level (+18 a level past 10).", "cost": {"cash": [300, 1.5], "scrap": 6}, "band": "scrap"},
 	"vat_bits":   {"name": "Rendering Vat", "where": "yard", "max": 10, "icon": "icon_bits",
-				   "desc": "Renders +6 Mutant Bits per hour per level.", "cost": {"cash": [300, 1.5], "bits": 6}},
+				   "desc": "Renders +6 Mutant Bits per hour per level (+18 a level past 10).", "cost": {"cash": [300, 1.5], "bits": 6}, "band": "bits"},
 	"vat_chem":   {"name": "Sludge Drip", "where": "yard", "max": 10, "icon": "icon_chem",
-				   "desc": "Drips +6 Chemicals per hour per level.", "cost": {"cash": [300, 1.5], "chem": 6}},
+				   "desc": "Drips +6 Chemicals per hour per level (+18 a level past 10).", "cost": {"cash": [300, 1.5], "chem": 6}, "band": "chem"},
 	"catnip":     {"name": "Catnip Plant", "where": "yard", "max": 10, "icon": "icon_catnip",
-				   "desc": "Cats arrive 25% faster per level.", "cost": {"cash": [100, 1.55], "bits": 3}},
+				   "desc": "Cats arrive 25% faster per level.", "cost": {"cash": [100, 1.55], "bits": 3}, "band": "bits"},
 	"smoker":     {"name": "Smoker", "where": "garage", "max": 10, "icon": "icon_smoker",
-				   "desc": "+40 cuts cooked per run per level.", "cost": {"cash": [250, 1.55], "scrap": 6}},
+				   "desc": "+40 cuts cooked per run per level.", "cost": {"cash": [250, 1.55], "scrap": 6}, "band": "scrap"},
 	"engine":     {"name": "Engine", "where": "garage", "max": 5, "icon": "icon_wagon",
 				   "desc": "Range: reach farther destinations.", "cost": {"cash": [500, 2.2], "scrap": 20}},
 	"counter":    {"name": "Serving Counter", "where": "garage", "max": 10, "icon": "icon_counter",
-				   "desc": "Parked truck sells 50% faster per level.", "cost": {"cash": [200, 1.55], "bits": 5}},
+				   "desc": "Parked truck sells 50% faster per level.", "cost": {"cash": [200, 1.55], "bits": 5}, "band": "bits"},
 	"taste_spicy":  {"name": "Spice Rack", "where": "kitchen", "max": 3, "icon": "icon_kitchen",
 				     "desc": "Lets you dial Spicy up or down by 1 more per level.", "cost": {"cash": [300, 1.9], "chem": 5}},
 	"taste_sweet":  {"name": "Sugar Press", "where": "kitchen", "max": 3, "icon": "icon_kitchen",
@@ -378,8 +395,35 @@ const UPGRADES := {
 	"cap_breaker":  {"name": "Flavor Overdrive", "where": "kitchen", "max": 2, "icon": "icon_kitchen",
 				     "desc": "Raises the taste ceiling past 5 for extreme fads.", "cost": {"cash": [4000, 3.0], "chem": 40}},
 	"cat_queue":    {"name": "Bigger Counter", "where": "cats", "max": 6, "icon": "icon_cat",
-				     "desc": "+5 cats can wait in line per level.", "cost": {"cash": [150, 1.6], "scrap": 3}},
+				     "desc": "+5 cats can wait in line per level.", "cost": {"cash": [150, 1.6], "scrap": 3}, "band": "scrap"},
 }
+
+## v0.8.2: the second band. A building with "band" (its material) goes BAND_LEVELS past its max.
+## Level max+k-1 -> max+k costs the last first-band level's Sprinkles x BAND_CASH_MULT x
+## BAND_CASH_STEP^(k-1), plus BAND_MAT_PER_LEVEL x k of its material and BAND_SHARDS_PER_LEVEL x k shards.
+const BAND_LEVELS := 10
+const BAND_CASH_MULT := 2.0
+const BAND_CASH_STEP := 1.25
+const BAND_MAT_PER_LEVEL := 60
+const BAND_SHARDS_PER_LEVEL := 5
+
+
+static func upgrade_top(id: String) -> int:
+	var u: Dictionary = UPGRADES[id]
+	return int(u["max"]) + (BAND_LEVELS if u.has("band") else 0)
+
+
+## The cost of the next level from `level` (>= max) in the second band.
+static func band_cost(id: String, level: int) -> Dictionary:
+	var u: Dictionary = UPGRADES[id]
+	var mx := int(u["max"])
+	var k := level - mx + 1
+	var last: Dictionary = cost_at(u["cost"], mx - 1)
+	var out := {"cash": int(round(float(last.get("cash", 0)) * BAND_CASH_MULT * pow(BAND_CASH_STEP, k - 1)))}
+	out[String(u["band"])] = BAND_MAT_PER_LEVEL * k
+	out["shards"] = BAND_SHARDS_PER_LEVEL * k
+	return out
+
 
 ## Cat lures: owned once, then pick one to be active.
 const LURES := {

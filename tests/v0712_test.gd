@@ -63,10 +63,10 @@ func _frames(n := 2) -> void:
 func _identity() -> void:
 	var dir := String(ProjectSettings.get_setting("application/config/custom_user_dir_name"))
 	# (v0.8.0 runs these checks too)
-	check(dir in ["MalevolentMeatMaster_v0712", "MalevolentMeatMaster_v080", "MalevolentMeatMaster_v081"] and GameState.SAVE_PATH == "user://meatmaster_%s_save.json" % dir.trim_prefix("MalevolentMeatMaster_"), "this build keeps its own save folder and file")
+	check(dir in ["MalevolentMeatMaster_v0712", "MalevolentMeatMaster_v080", "MalevolentMeatMaster_v081", "MalevolentMeatMaster_v082"] and GameState.SAVE_PATH == "user://meatmaster_%s_save.json" % dir.trim_prefix("MalevolentMeatMaster_"), "this build keeps its own save folder and file")
 	var e: Array = GameState.OLD_SAVES.filter(func(x): return str(x[0]) == "v0.7.11")[0]
-	check(str(GameState.OLD_SAVES[0][0]) in ["v0.7.11", "v0.7.12", "v0.8.0"] and e.size() == 5 and int(e[4]) == 3, "a v0.7.11 save is offered, slot by slot")
-	check(Wiki._version() in ["v0.7.12", "v0.8.0", "v0.8.1"], "the guide is for this build")
+	check(str(GameState.OLD_SAVES[0][0]) in ["v0.7.11", "v0.7.12", "v0.8.0", "v0.8.1"] and e.size() == 5 and int(e[4]) == 3, "a v0.7.11 save is offered, slot by slot")
+	check(Wiki._version() in ["v0.7.12", "v0.8.0", "v0.8.1", "v0.8.2"], "the guide is for this build")
 	var mm := (load("res://scenes/main_menu.tscn") as PackedScene).instantiate()
 	check((mm.get_node("Footer") as Label).text.begins_with(Wiki._version()), "the main menu says this build")
 	mm.free()
@@ -262,7 +262,7 @@ func _after_run() -> void:
 	G.bank_run(r3)
 	var od3: Dictionary = r3.get("order", {})
 	check(bool(od3.get("matched", false)) and String(od3.get("next", "")) == "Frost Miser", "re-equipped, the Grease Bomber is matched and the Frost Miser is next")
-	check(G.eightball_ad()["id"] == "frost_miser" and (G.eightball["queue"] as Array).is_empty() and int(G.eightball["matched"]) == 1, "the order is now the Frost Miser")
+	check(G.eightball_ad()["id"] == "frost_miser" and G.orders().size() == 1 and int(G.eightball["matched"]) == 1, "the order is now the Frost Miser")
 	var fan := _give("nozzle_fan_t4", 3)
 	var siphon := _give("pump_siphon_t4", 3)
 	G.bank_run(_result([]))
@@ -294,6 +294,7 @@ func _queue() -> void:
 	G.cancel_order()
 	check(G.order_list() == ["slow_cooker"] and G.eightball_ad()["id"] == "slow_cooker", "cancelling the order: the next takes over")
 	var raw: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(TEST_SAVE))
+	raw["eightball"].erase("orders")             # v0.8.2: an older save's order and queue
 	raw["eightball"]["ad"] = ""
 	raw["eightball"]["queue"] = ["nope", "frost_miser"]
 	var f := FileAccess.open(TEST_SAVE, FileAccess.WRITE)
@@ -398,12 +399,12 @@ func _ui_showroom_map() -> void:
 	await _frames(3)
 	var sr: ShowroomTab = hub.showroom_tab
 	var ob := sr.find_child("Order", true, false) as Button
-	check(ob.text == "ADD TO THE QUEUE", "another ad on order: ADD TO THE QUEUE")
+	check(ob.text == "ADD TO THE LIST", "another ad on order: ADD TO THE LIST (v0.8.2: one list)")
 	check((sr.find_child("Wear", true, false) as Label).text.begins_with("YOU WEAR"), "the ad says what you wear of it")
 	check(sr.find_child("PutOn", true, false) != null and sr.find_child("AutoEquip", true, false) != null, "PUT IT ON and AUTO-EQUIP")
 	ob.pressed.emit()
 	await _frames(3)
-	check(G.order_list() == ["grease_bomber", "frost_miser"] and (sr.find_child("Order", true, false) as Button).text == "TAKE OFF THE QUEUE (#2)", "queued: number 2")
+	check(G.order_list() == ["grease_bomber", "frost_miser"] and (sr.find_child("Order", true, false) as Button).text == "TAKE OFF THE LIST (#2)", "queued: number 2")
 	var ae := sr.find_child("AutoEquip", true, false) as Button
 	ae.pressed.emit()
 	await _frames(3)
@@ -412,11 +413,11 @@ func _ui_showroom_map() -> void:
 	hub.show_tab(hub.TAB_MAP)
 	hub.map_tab._select(G.destination)
 	await _frames(3)
-	check(hub.map_tab.find_child("queue_frost_miser", true, false) != null and hub.map_tab.find_child("EightBallAuto", true, false) != null, "the Map tab lists the queue and the auto-equip switch")
-	(hub.map_tab.find_child("queue_frost_miser", true, false).find_child("MoveUp", true, false) as Button).pressed.emit()
+	check(hub.map_tab.find_child("order_1", true, false) != null and hub.map_tab.find_child("EightBallAuto", true, false) != null, "the Map tab lists the queue and the auto-equip switch")
+	(hub.map_tab.find_child("order_1", true, false).find_child("MoveUp", true, false) as Button).pressed.emit()
 	await _frames(3)
 	check(G.eightball_ad()["id"] == "frost_miser", "UP moves it to the top")
-	(hub.map_tab.find_child("queue_grease_bomber", true, false).find_child("Unqueue", true, false) as Button).pressed.emit()
+	(hub.map_tab.find_child("order_1", true, false).find_child("Unqueue", true, false) as Button).pressed.emit()
 	await _frames(3)
 	check(G.order_list() == ["frost_miser"], "X takes it off")
 	hub.queue_free()
@@ -462,4 +463,4 @@ func _ui_production() -> void:
 
 func _guide() -> void:
 	var md := Wiki.markdown()
-	check(md.contains("**EQUIP BEST**") and md.contains("### The Overseer") and md.contains("**The queue.**") and md.contains("**locked** on the way home"), "the guide explains EQUIP BEST, the order's loot, the queue and the Overseer")
+	check(md.contains("**EQUIP BEST**") and md.contains("### The Overseer") and md.contains("**The order list**") and md.contains("**locked** on the way home"), "the guide explains EQUIP BEST, the order's loot, the order list and the Overseer")

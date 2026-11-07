@@ -61,10 +61,10 @@ func _frames(n := 2) -> void:
 func _identity() -> void:
 	var dir := String(ProjectSettings.get_setting("application/config/custom_user_dir_name"))
 	# (v0.7.12 runs these checks too)
-	check(dir in ["MalevolentMeatMaster_v0711", "MalevolentMeatMaster_v0712", "MalevolentMeatMaster_v080", "MalevolentMeatMaster_v081"] and GameState.SAVE_PATH == "user://meatmaster_%s_save.json" % dir.trim_prefix("MalevolentMeatMaster_"), "this build keeps its own save folder and file")
+	check(dir in ["MalevolentMeatMaster_v0711", "MalevolentMeatMaster_v0712", "MalevolentMeatMaster_v080", "MalevolentMeatMaster_v081", "MalevolentMeatMaster_v082"] and GameState.SAVE_PATH == "user://meatmaster_%s_save.json" % dir.trim_prefix("MalevolentMeatMaster_"), "this build keeps its own save folder and file")
 	var e: Array = _entry("v0.7.10")
-	check(str(GameState.OLD_SAVES[0][0]) in ["v0.7.10", "v0.7.11", "v0.7.12", "v0.8.0"] and str(e[2]) == "meatmaster_v0710_save.json" and e.size() == 5 and int(e[4]) == 3, "the newest older save is offered first; v0.7.10's has its three slots")
-	check(Wiki._version() in ["v0.7.11", "v0.7.12", "v0.8.0", "v0.8.1"], "the guide is for this build")
+	check(str(GameState.OLD_SAVES[0][0]) in ["v0.7.10", "v0.7.11", "v0.7.12", "v0.8.0", "v0.8.1"] and str(e[2]) == "meatmaster_v0710_save.json" and e.size() == 5 and int(e[4]) == 3, "the newest older save is offered first; v0.7.10's has its three slots")
+	check(Wiki._version() in ["v0.7.11", "v0.7.12", "v0.8.0", "v0.8.1", "v0.8.2"], "the guide is for this build")
 	var mm := (load("res://scenes/main_menu.tscn") as PackedScene).instantiate()
 	check((mm.get_node("Footer") as Label).text.begins_with(Wiki._version()), "the main menu says the build's version")
 	mm.free()
@@ -124,7 +124,7 @@ func _order() -> void:
 	G.load_game()
 	check(G.eightball_ad()["id"] == "grease_bomber" and int(G.eightball["bought"]) == 2 and bool(G.eightball["picks"]), "the order saves and loads")
 	var raw: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(TEST_SAVE))
-	raw["eightball"]["ad"] = "gone_build"
+	raw["eightball"]["orders"] = [{"ad": "gone_build", "for": 0}]     # v0.8.2: the order list
 	var f := FileAccess.open(TEST_SAVE, FileAccess.WRITE)
 	f.store_string(JSON.stringify(raw))
 	f.close()
@@ -338,7 +338,7 @@ func _map() -> void:
 	hub.map_tab._select(G.destination)
 	await _frames(3)
 	var row: Node = hub.map_tab.find_child("EightBallOrder", true, false)
-	check(row != null and (row.get_child(0) as Label).text == "ORDER: SLOW COOKER", "the 8-Ball row shows the order")
+	check(row != null and (row.get_child(0) as Label).text == "ORDER: SLOW COOKER FOR YOU", "the 8-Ball row shows the order (v0.8.2: and who it's for)")
 	var pt := hub.map_tab.find_child("EightBallPicksToggle", true, false) as Button
 	check(pt != null and pt.text == "ON", "targeted-loot picks: ON")
 	pt.pressed.emit()

@@ -128,6 +128,12 @@ const MAT_CAP_PER_SHED := 150
 const ING_CAP_BASE := 20
 const ING_CAP_PER_PANTRY := 20
 const VAT_PER_LEVEL_PER_HOUR := 6.0
+# v0.8.2: storage caps apply to everything coming home; the second band of the Shed, Pantry and vats
+const MAT_CAP_PER_SHED_BAND := 600
+const ING_CAP_PER_PANTRY_BAND := 50
+const VAT_PER_BAND_LEVEL := 18.0
+static var OVERFLOW_MAT_PRICE := 0.25          # Sprinkles for each unit of material storage turns away
+static var OVERFLOW_ING_PRICE := 1.0           # ...and each ingredient
 const INGREDIENT_DROP_CHANCE := 0.12
 
 # ======================================================================= loot / elites / sets
@@ -154,6 +160,7 @@ const BEHAVIOR_CHANCE := 0.3            # chance a part rolls a behavior (each b
 const RARE_SET_CHANCE := 0.05           # a set-piece drop comes from a rare set
 const HOME_SET_CHANCE := 0.70           # ...from a set that drops at this destination (else any common set)
 const SHARDS_PER_BREAKDOWN := 10
+static var SHARD_TAPER := 0.75                 # v0.8.2: set pieces break down for x(1 - 0.75 x the share of set blueprints you own)
 const SET_BLUEPRINT_COST := 30
 
 # ======================================================================= destination heat dial
@@ -390,3 +397,37 @@ static func apply_rules(rules: Dictionary) -> void:
 		if cur is int and v is float:
 			v = int(v)
 		target.set(key, v)
+
+
+# ======================================================================= v0.8.2: sinks
+## Tempering (Refine): Malevolent T4 parts only, +1 to +10. Level n adds TEMPER_GAIN[n-1] to the part's
+## primary stat, its lane lines and its affix rolls (a multiplier, x1.155 at +10). The cost of reaching
+## level n: TEMPER_CASH x TEMPER_CASH_STEP^(n-1) Sprinkles, TEMPER_MAT x n of the slot's material,
+## TEMPER_SHARDS x n shards, n Mutagen, and from +6 (n - 5) Flux.
+const TEMPER_MAX := 10
+const TEMPER_GAIN := [0.02, 0.019, 0.018, 0.017, 0.016, 0.015, 0.014, 0.013, 0.012, 0.011]
+static var TEMPER_CASH := 12000
+static var TEMPER_CASH_STEP := 1.4
+static var TEMPER_MAT := 60
+static var TEMPER_SHARDS := 4
+const TEMPER_FLUX_FROM := 6
+
+## Faction contracts: every open faction at reputation 1+ offers one at a time; a new one comes
+## CONTRACT_HOURS after you deliver (or skip) the last. Sizes grow with your best threat T (up to 30).
+static var CONTRACT_HOURS := 4.0
+const CONTRACT_CUTS_BASE := 30
+const CONTRACT_CUTS_PER_THREAT := 4
+const CONTRACT_ING_BASE := 10
+const CONTRACT_ING_PER_THREAT := 2
+const CONTRACT_CASH := 200.0                   # x T^1.5
+const CONTRACT_REP_BASE := 20.0
+const CONTRACT_REP_PER_THREAT := 2.0
+const CONTRACT_SKIP_FAVOR := 20                # a fresh offer now, for this much of that faction's favor
+
+## Feasts: cuts, two ingredients and Sprinkles, growing with your best threat T.
+const FEAST_CUTS_BASE := 20
+const FEAST_CUTS_PER_THREAT := 2
+const FEAST_ING_BASE := 5
+const FEAST_ING_PER_THREAT := 0.5
+const FEAST_CASH := 50.0                       # x T^1.5
+

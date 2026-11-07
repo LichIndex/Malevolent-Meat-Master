@@ -4,9 +4,14 @@ extends RefCounted
 ## BREW: recipe + ingredient slots + taste dials, with a live price preview
 ## per faction. SAUCES: put ready sauce on raw meat. MEAT: raw / sauced /
 ## smoker / cooked stock and the shoggoth. CHEF (v0.7.5): hire a chef cat that brews and
-## sauces for you for a cut of meat sales. UPGRADES: kitchen devices.
+## sauces for you for a cut of meat sales. UPGRADES: kitchen devices. CONTRACTS (v0.8.2): each
+## faction's order for sauced meat, an ingredient and Sprinkles, paid in Flux. FEASTS (v0.8.2):
+## a meal for the next run.
 
-const SUBS := ["BREW", "SAUCES", "MEAT", "CHEF", "UPGRADES"]
+const SUBS := ["BREW", "SAUCES", "MEAT", "CONTRACTS", "FEASTS", "CHEF", "UPGRADES"]
+## v0.8.2: seven tabs: short labels so none is cut off (the ids above stay as they were)
+const SUB_LABELS := {"CONTRACTS": "DEALS", "FEASTS": "FEAST"}
+const SUB_TIPS := {"CONTRACTS": "Faction contracts: deliver meat, an ingredient and a fee for Flux and reputation", "FEASTS": "Feasts: a meal for the next run", "UPGRADES": "Kitchen upgrades", "SAUCES": "Ready sauces"}
 const TASTE_COLORS := [Color("ff6a3a"), Color("ffd060"), Color("c8a070")]
 
 var sub := "BREW"
@@ -27,6 +32,10 @@ func build(kit: PanelKit) -> void:
 			_sauces(kit)
 		"MEAT":
 			_meat(kit)
+		"CONTRACTS":
+			_contracts(kit)
+		"FEASTS":
+			_feasts(kit)
 		"CHEF":
 			_chef(kit)
 		"UPGRADES":
@@ -340,3 +349,105 @@ func _upgrades(kit: PanelKit) -> void:
 	for id in ["kitchen", "taste_spicy", "taste_sweet", "taste_savory", "cap_breaker"]:
 		kit.upgrade_row(id)
 		kit.sep()
+
+
+# ----------------------------------------------------------------------- v0.8.2: contracts
+func _contracts(kit: PanelKit) -> void:
+	var G := GameState
+	kit.header("Faction contracts", UITheme.ACCENT, "icon_meat", "%d flux · %d delivered" % [G.flux, int(G.stats.get("contracts", 0))])
+	kit.note("EVERY FACTION WHOSE TURF IS OPEN AND WHO KNOWS YOU (REPUTATION 1+) ORDERS FROM YOU: ITS FAVOURITE CUT, SAUCED OR SMOKED (NOT OVERCOOKED) WITH ITS STRONGEST TASTE AT A LEVEL, SOME OF ONE INGREDIENT AND A FEE. IT PAYS FLUX (TEMPERING PAST +%d, REFINE TAB) AND REPUTATION. A NEW ORDER COMES %d HOURS AFTER THE LAST." % [Balance.TEMPER_FLUX_FROM - 1, int(Balance.CONTRACT_HOURS)], UITheme.TEXT_DIM)
+	var any := false
+	for fac in WorldDB.FACTION_ORDER:
+		if not G.contract_open(fac):
+			continue
+		any = true
+		kit.sep()
+		var fd: Dictionary = WorldDB.FACTIONS[fac]
+		var o := G.contract_offer(fac)
+		var row := HBoxContainer.new()
+		row.name = "contract_" + fac
+		row.add_theme_constant_override("separation", 6)
+		kit.add_child(row)
+		row.add_child(UITheme.icon_rect(MapTab._fac_icon(fac), 26))
+		var nm := UITheme.label(String(fd["name"]).to_upper(), UITheme.SIZE_SMALL, Color(fd["color"]))
+		nm.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		row.add_child(nm)
+		if o.is_empty():
+			kit.note("NEXT ORDER IN %s." % UITheme.time_text(G.contract_wait(fac)).to_upper(), UITheme.TEXT_DIM)
+			continue
+		var cut := String(WorldDB.CUTS[o["cut"]]["name"]).to_upper()
+		var taste := String(Balance.TASTES[int(o["taste"])]).to_upper()
+		kit.note("WANTS %d %s (%s %d+), %d %s AND %s. PAYS %d FLUX AND %d REPUTATION." % [int(o["cuts"]), cut, taste, int(o["level"]),
+			int(o["ing_n"]), String(WorldDB.INGREDIENTS[o["ing"]]["name"]).to_upper(), UITheme.money(int(o["cash"])), int(o["flux"]), int(o["rep"])], UITheme.TEXT)
+		var miss := G.contract_missing(fac)
+		kit.note(("YOU HAVE %d OF THE CUTS: READY." % G.contract_cuts_have(o)) if miss.is_empty() else "STILL NEEDS " + ", ".join(PackedStringArray(miss)) + ".",
+			UITheme.GOOD if miss.is_empty() else UITheme.TEXT_DIM)
+		var b := kit.action("DELIVER", {}, _deliver.bind(fac), miss.is_empty())
+		b.name = "Deliver_" + fac
+		var sk := kit.action("NEW ORDER NOW", {"favor": Balance.CONTRACT_SKIP_FAVOR}, _skip.bind(fac), float(G.favor.get(fac, 0.0)) >= Balance.CONTRACT_SKIP_FAVOR)
+		sk.name = "Skip_" + fac
+		sk.tooltip_text = "Swap this order for a new one now, for %d of %s's favor (you have %d)." % [Balance.CONTRACT_SKIP_FAVOR, fd["name"], int(float(G.favor.get(fac, 0.0)))]
+	if not any:
+		kit.note("NO FACTION DEALS WITH YOU YET: WIN REPUTATION ON ITS TURF (FIGHTING THERE, OR SELLING IT MEAT IT LIKES) TO REACH LEVEL 1.", UITheme.TEXT_DIM)
+
+
+func _deliver(fac: String) -> void:
+	if GameState.deliver_contract(fac):
+		Sfx.play("buy", -4.0)
+
+
+func _skip(fac: String) -> void:
+	if GameState.skip_contract(fac):
+		Sfx.play("ui_click", -6.0)
+
+
+# ----------------------------------------------------------------------- v0.8.2: feasts
+func _feasts(kit: PanelKit) -> void:
+	var G := GameState
+	var cur := "NONE" if G.feast == "" else String(WorldDB.FEASTS[G.feast]["name"]).to_upper()
+	kit.header("Feasts", UITheme.ACCENT, "icon_kitchen", "for the next run: %s" % cur.to_lower())
+	kit.note("A FEAST COOKED FROM CUTS, TWO INGREDIENTS AND SPRINKLES GIVES THE NEXT RUN AN EDGE (NOT THE GAUNTLET). IT TAKES MORE AS YOUR BEST THREAT GROWS. PICK ONE FOR EVERY RUN AND IT'S COOKED BEFORE EACH RUN WHENEVER YOU HAVE WHAT IT TAKES (THE 8-BALL'S RUNS TOO).", UITheme.TEXT_DIM)
+	for id in WorldDB.FEAST_ORDER:
+		var f: Dictionary = WorldDB.FEASTS[id]
+		var c := G.feast_cost(id)
+		kit.sep()
+		kit.note("%s: %s" % [String(f["name"]).to_upper(), String(f["text"]).to_upper()], UITheme.ACCENT)
+		var ings := PackedStringArray()
+		for ing in c["ings"]:
+			ings.append("%d %s" % [int(c["ings"][ing]), String(WorldDB.INGREDIENTS[ing]["name"]).to_upper()])
+		kit.note("%d %s (RAW, SAUCED OR SMOKED), %s AND %s." % [int(c["cuts"]), String(WorldDB.CUTS[c["cut"]]["name"]).to_upper(), " AND ".join(ings), UITheme.money(int(c["cash"]))], UITheme.TEXT)
+		var miss := G.feast_missing(id)
+		if not miss.is_empty():
+			kit.note("STILL NEEDS " + ", ".join(PackedStringArray(miss)) + ".", UITheme.TEXT_DIM)
+		var row := HBoxContainer.new()
+		row.add_theme_constant_override("separation", 6)
+		kit.add_child(row)
+		var b := UITheme.button("COOK IT")
+		b.name = "Cook_" + id
+		b.custom_minimum_size = Vector2(0, 34)
+		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		b.disabled = G.feast != "" or not miss.is_empty()
+		b.tooltip_text = "Cook it now for the next run." if G.feast == "" else "A feast is already waiting for the next run."
+		b.pressed.connect(_cook.bind(id))
+		row.add_child(b)
+		var a := UITheme.button("EVERY RUN: %s" % ("ON" if G.feast_auto == id else "OFF"))
+		a.name = "Auto_" + id
+		a.toggle_mode = true
+		a.set_pressed_no_signal(G.feast_auto == id)
+		a.custom_minimum_size = Vector2(0, 34)
+		a.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		a.tooltip_text = "Cook this one before every run (yours and the 8-Ball's) whenever you have what it takes. One feast at a time."
+		a.pressed.connect(_auto.bind(id))
+		row.add_child(a)
+
+
+func _cook(id: String) -> void:
+	if GameState.cook_feast(id):
+		Sfx.play("craft", -4.0)
+		GameState.notify.emit("%s is ready for the next run" % WorldDB.FEASTS[id]["name"], UITheme.GOOD)
+
+
+func _auto(id: String) -> void:
+	GameState.set_feast_auto("" if GameState.feast_auto == id else id)
+	Sfx.play("ui_click", -8.0)
+
