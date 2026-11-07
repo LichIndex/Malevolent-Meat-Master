@@ -723,6 +723,20 @@ static func _mutants() -> String:
 	L.append("")
 	L.append("- A destination's favourite mutants show up %d threat levels early and more often." % Balance.ROSTER_LEAN_THREAT_SHIFT)
 	L.append("- Shields and armor come off before health, so fuels and parts that break shells (vs shields, vs armor) matter more as those pools grow.")
+	L.append("")
+	L.append("### Map bosses")
+	L.append("v0.9.3. Now and then a run brings the map's boss: one of its mutants grown huge (%sx the size, %d%% of the speed), with %s times an elite's pools, shared out by the map's theme. Every %s s with no boss alive there's a chance of one: none up to threat %d, then %s more each threat level, up to %s. It counts as an elite. At the truck it doesn't vanish like a mutant: it stays and hits for **%d** armor or HP every %s s until it dies." % [
+		_n(Balance.BOSS_SIZE), int(Balance.BOSS_SPEED_MULT * 100.0), _n(Balance.BOSS_POOL_MULT), _n(Balance.BOSS_CHECK), int(Balance.BOSS_FROM), _pp(Balance.BOSS_CHANCE_PER_THREAT), _pp(Balance.BOSS_CHANCE_MAX), Balance.BOSS_HIT, _n(Balance.BOSS_HIT_EVERY)])
+	L.append("")
+	L.append("- **Its pools follow the map's theme.** Health maps: %d%% health. Armor maps: %d%% armor. Shield maps: %d%% shields. Balanced maps: a third each. Bring the fuel that answers the theme." % [
+		int(BossDB.THEME_POOLS["health"]["health"] * 100.0), int(BossDB.THEME_POOLS["armor"]["armor"] * 100.0), int(BossDB.THEME_POOLS["shield"]["shield"] * 100.0)])
+	L.append("- **Its hoard:** %d of the map's exotic material, +1 every 4 threat levels (at a place with none of its own, one of its theme-mates'), from any threat, and a %s chance of a keystone, on top of an elite's drops." % [Balance.BOSS_MATERIALS, _pp(Balance.BOSS_KEYSTONE_CHANCE)])
+	L.append("- The BALANCE menu's **Boss chance** (0 turns them off) and **Boss toughness** change both.")
+	var brows := []
+	for d in WorldDB.DEST_ORDER:
+		var mats := BossDB.materials(d).map(func(m): return String(ExoticDB.MATERIALS[m]["name"]))
+		brows.append([_dest(d), BossDB.boss_name(d), String(BossDB.BOSSES[d]["line"]), String(WorldDB.THEMES[BossDB.theme_of(d)]["name"]), ", ".join(PackedStringArray(mats))])
+	L.append(_table(["Place", "Boss", "", "Theme", "Drops"], brows))
 	return "\n".join(L)
 
 

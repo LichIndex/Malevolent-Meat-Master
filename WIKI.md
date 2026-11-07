@@ -1,4 +1,4 @@
-# Malevolent Meat Master v0.9.2: the wiki
+# Malevolent Meat Master v0.9.3: the wiki
 
 Everything in the game, from the game's own data (written by the build you can download, so the numbers match it). The same pages are in the game: press **F1**, or **GUIDE** in the Smokehouse or the Esc menu. [Download the game](https://github.com/LichIndex/MMM-Malevolent-Meat-Master#readme).
 
@@ -702,6 +702,32 @@ Pools below are at threat 0; they grow with the destination's rates and the diff
 
 - A destination's favourite mutants show up 2 threat levels early and more often.
 - Shields and armor come off before health, so fuels and parts that break shells (vs shields, vs armor) matter more as those pools grow.
+
+### Map bosses
+v0.9.3. Now and then a run brings the map's boss: one of its mutants grown huge (1.9x the size, 55% of the speed), with 14 times an elite's pools, shared out by the map's theme. Every 10 s with no boss alive there's a chance of one: none up to threat 4, then 2% more each threat level, up to 25%. It counts as an elite. At the truck it doesn't vanish like a mutant: it stays and hits for **3** armor or HP every 2.5 s until it dies.
+
+- **Its pools follow the map's theme.** Health maps: 90% health. Armor maps: 72% armor. Shield maps: 72% shields. Balanced maps: a third each. Bring the fuel that answers the theme.
+- **Its hoard:** 4 of the map's exotic material, +1 every 4 threat levels (at a place with none of its own, one of its theme-mates'), from any threat, and a 50% chance of a keystone, on top of an elite's drops.
+- The BALANCE menu's **Boss chance** (0 turns them off) and **Boss toughness** change both.
+
+| Place | Boss |  | Theme | Drops |
+|---|---|---|---|---|
+| Smokehouse Outskirts | Old Gristle | The Smokehouse's oldest regular | Balanced | Crackling |
+| The Junk Bazaar | The Haggler King | Everything's for sale but him | Balanced | Crackling |
+| Dead Drive-In | The Double Feature | Two heads, no intermission | Balanced | Crackling |
+| The Food Court | The All-You-Can-Eat | It ate the food court | Balanced | Crackling |
+| Rust Flats | The Rust Colossus | A walking scrapyard | Armor | Slag Heart, Still Copper |
+| Scrap Mountain | The Scrapheap Titan | Bolted together from a mountain | Armor | Still Copper |
+| Tank Graveyard | The Iron Hog | Wears a tank. Literally | Armor | Slag Heart, Still Copper |
+| Smelter Pits | The Slag Golem | Cooled on the outside only | Armor | Slag Heart |
+| Glow Crater | The Glowing One | You can see its bones from here | Shield | Ion Crystal, Isotope Seed |
+| Reactor Row | The Choirmaster | Its hum holds the shields up | Shield | Ion Crystal, Isotope Seed |
+| The Neon Strip | The Bouncer | Not on the list | Shield | Isotope Seed |
+| Static Fields | The Storm Caller | Wrapped in its own weather | Shield | Ion Crystal |
+| Sewer Delta | The Bloated Matriarch | Mother of the sewers | Health | Tallow Brick, Napalm Amber |
+| The Flesh Farms | The Prize Steer | First prize at the mutant fair | Health | Tallow Brick, Napalm Amber |
+| Fungal Bog | The Sporemother | More mushroom than mutant | Health | Napalm Amber |
+| Bloat Marsh | The Big Bloat | Don't pop it near the truck | Health | Tallow Brick |
 
 ## Destinations and factions
 
@@ -2718,7 +2744,7 @@ The Smokehouse's **SHOWROOM** tab sells flamethrowers. The ads are jokes; the bu
 - The game saves after every change, keeping the save before as a backup. Settings has the window size, fullscreen, fire effects, an FPS counter, VSync and a frame limit.
 
 ### The BALANCE menu
-- In the Esc menu and on the main menu: a slider for each of these, to try the game tuned your way: enemy density, enemy toughness, enemy speed, elite chance, wave size at threat 0 (% of a full crowd), wave size from threat 12 on (% of a full crowd), fewer mutants, tougher mutants (how much), start threat dial: how far below your best, reputation rate, counter speed, meat price, glut after (minutes of selling), crafting cost: energy sprinkles, crafting cost: scrap metal, crafting cost: mutant bits, crafting cost: chemicals, crafting cost: blueprint shards, crafting cost: mutagen, exotic blueprints: favor price, crafting cost: tallow brick, crafting cost: napalm amber, crafting cost: slag heart, crafting cost: ion crystal, crafting cost: still copper, crafting cost: isotope seed, crafting cost: crackling.
+- In the Esc menu and on the main menu: a slider for each of these, to try the game tuned your way: enemy density, enemy toughness, enemy speed, elite chance, boss chance (0 = no bosses), boss toughness, wave size at threat 0 (% of a full crowd), wave size from threat 12 on (% of a full crowd), fewer mutants, tougher mutants (how much), start threat dial: how far below your best, reputation rate, counter speed, meat price, glut after (minutes of selling), crafting cost: energy sprinkles, crafting cost: scrap metal, crafting cost: mutant bits, crafting cost: chemicals, crafting cost: blueprint shards, crafting cost: mutagen, exotic blueprints: favor price, crafting cost: tallow brick, crafting cost: napalm amber, crafting cost: slag heart, crafting cost: ion crystal, crafting cost: still copper, crafting cost: isotope seed, crafting cost: crackling.
 - **LOCK** a number (or press **Space** over it) so a stray drag can't move it (RESET and RESET ALL leave it alone). Changes apply at once (mutant changes from the next wave), are saved with this version, and are written to the debug log at the start of every session, whenever they change, and with every run.
 
 ### Frame rate

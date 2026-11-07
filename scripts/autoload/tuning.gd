@@ -18,6 +18,8 @@ const KNOBS := [
 	["tough", "Enemy toughness", "ENEMIES", "TUNE_TOUGH", 0.25, 4.0, 0.05, 1.0, "x", "Every mutant's health, armor and shields."],
 	["speed", "Enemy speed", "ENEMIES", "TUNE_SPEED", 0.5, 2.0, 0.05, 1.0, "x", "How fast mutants walk."],
 	["elites", "Elite chance", "ENEMIES", "TUNE_ELITES", 0.0, 4.0, 0.1, 1.0, "x", "How often a mutant spawns as an elite."],
+	["bosses", "Boss chance (0 = no bosses)", "ENEMIES", "TUNE_BOSSES", 0.0, 4.0, 0.1, 1.0, "x", "How often a map boss comes (v0.9.3). 0 turns bosses off."],
+	["boss_tough", "Boss toughness", "ENEMIES", "TUNE_BOSS_TOUGH", 0.25, 4.0, 0.05, 1.0, "x", "A map boss's health, armor and shields."],
 	# v0.9.2: reworded (the numbers are the same): a wave's size as a share of a full crowd, and how
 	# much of the missing mutants' health the ones that do come carry
 	["wave_start", "Wave size at threat 0 (% of a full crowd)", "WAVES", "WAVE_SHARE_START", 0.3, 1.0, 0.05, 0.8, "pct",

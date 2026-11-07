@@ -154,6 +154,20 @@ static var ELITE_CHANCE_BASE := 0.01
 static var ELITE_CHANCE_PER_THREAT := 0.002
 const ELITE_CHANCE_PER_HEAT := 0.01
 static var ELITE_POOL_MULT := 3.0
+# v0.9.3: map bosses (BossDB). Every BOSS_CHECK s with none alive, a boss comes with chance
+# (threat - BOSS_FROM) x BOSS_CHANCE_PER_THREAT, at most BOSS_CHANCE_MAX. Its pools are BOSS_POOL_MULT
+# times an elite's of the map (all pools together), shared out by the map's theme.
+static var BOSS_FROM := 4.0
+static var BOSS_CHECK := 10.0
+static var BOSS_CHANCE_PER_THREAT := 0.02
+static var BOSS_CHANCE_MAX := 0.25
+static var BOSS_POOL_MULT := 14.0
+const BOSS_SPEED_MULT := 0.55
+const BOSS_SIZE := 1.9                  # sprite, height and radius
+const BOSS_HIT := 3                     # a blow at the truck: 3 armor or HP
+const BOSS_HIT_EVERY := 2.5             # seconds between blows while it stands at the truck
+const BOSS_MATERIALS := 4               # exotic material: 4, +1 every 4 threat levels
+const BOSS_KEYSTONE_CHANCE := 0.5
 static var MUTANT_POOL_MULT := 0.4             # every mutant pool (v0.3: offsets the nozzle and behavior nerfs so a starter rig reaches threat 5-6 again)
 const ELITE_SET_CHANCE := 0.4
 const BEHAVIOR_CHANCE := 0.3            # chance a part rolls a behavior (each behavior's min_quality gates it; built-ins need Mutated+)
@@ -308,6 +322,8 @@ static var MAL_UPGRADE_MULT := 0.4
 static var TUNE_DENSITY := 1.0          # how many mutants spawn
 static var TUNE_TOUGH := 1.0            # every mutant pool
 static var TUNE_ELITES := 1.0           # elite chance
+static var TUNE_BOSSES := 1.0           # v0.9.3: how often bosses come
+static var TUNE_BOSS_TOUGH := 1.0       # v0.9.3: boss pools
 static var TUNE_SPEED := 1.0            # mutant walking speed
 static var TUNE_REP := 1.0              # every reputation gain
 static var TUNE_SELL := 1.0             # the counter's speed
