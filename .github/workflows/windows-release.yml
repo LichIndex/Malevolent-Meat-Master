@@ -80,12 +80,15 @@ jobs:
           # the landing page (download link, how to run it, how to play) and the wiki,
           # committed as the Actions bot, so no personal email lands in the public repo
           bot="41898282+github-actions[bot]@users.noreply.github.com"
+          # (the body goes in a file: a big WIKI.md as an argument hit "Argument list too long")
           put() {
             sha=$(gh api "repos/$RELEASES_REPO/contents/$1" --jq .sha 2>/dev/null || true)
-            args=(-X PUT "repos/$RELEASES_REPO/contents/$1" -f "message=$tag $1" -f "content=$(base64 -w0 "$2")"
-                  -f "committer[name]=github-actions[bot]" -f "committer[email]=$bot" -f "author[name]=github-actions[bot]" -f "author[email]=$bot")
-            if [ -n "$sha" ]; then args+=(-f "sha=$sha"); fi
-            gh api "${args[@]}" --silent
+            base64 -w0 "$2" > build/put.b64
+            jq -n --arg message "$tag $1" --rawfile content build/put.b64 --arg sha "$sha" --arg bot "$bot" \
+              '{message: $message, content: $content,
+                committer: {name: "github-actions[bot]", email: $bot}, author: {name: "github-actions[bot]", email: $bot}}
+               + (if $sha != "" then {sha: $sha} else {} end)' > build/put.json
+            gh api -X PUT "repos/$RELEASES_REPO/contents/$1" --input build/put.json --silent
           }
           put README.md build/README_public.md
           put WIKI.md build/WIKI.md
