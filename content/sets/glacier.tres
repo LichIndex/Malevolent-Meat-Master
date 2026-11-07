@@ -6,21 +6,20 @@
 
 [sub_resource type="Resource" id="Resource_dk0cj"]
 script = ExtResource("1_3pbef")
-text = "Napalm burns 20% longer"
+text = "+10% burn duration"
 stat_1 = "burn_pct"
 amount_1 = 0.1
 
 [sub_resource type="Resource" id="Resource_l8tmg"]
 script = ExtResource("1_3pbef")
-text = "Napalm-burning mutants slow 5%"
+text = "Burning mutants slow 5%"
 chill = 0.05
 
 [sub_resource type="Resource" id="Resource_n2ogf"]
 script = ExtResource("1_3pbef")
-text = "FROST NAPALM: runs cold (no heat) and slows burning mutants 10%"
-transform_name = "Frost Napalm"
-transform_color = Color(0.62352943, 0.9098039, 1, 1)
-heat_mult = 0.0
+text = "GLACIER: every fuel runs 40% cooler, and burning mutants slow 10%"
+amount_1 = -0.4
+stat_1 = "heat_pct"
 chill = 0.1
 
 [sub_resource type="Resource" id="Resource_pgw11"]
@@ -95,7 +94,6 @@ build = "Miser"
 id = "glacier"
 display_name = "Glacier Works"
 color = Color(0.62352943, 0.9098039, 1, 1)
-fuel = "fuel_napalm"
 drops_at = "sewer_delta"
 pieces = Array[ExtResource("2_pl278")]([SubResource("Resource_pgw11"), SubResource("Resource_hpc4w"), SubResource("Resource_6k1mb"), SubResource("Resource_myfkq"), SubResource("Resource_v0610_glacier_chassis"), SubResource("Resource_v0610_glacier_pump"), SubResource("Resource_v0610_glacier_shroud")])
 bonus_2 = SubResource("Resource_dk0cj")

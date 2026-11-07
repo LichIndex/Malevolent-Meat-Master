@@ -6,21 +6,19 @@
 
 [sub_resource type="Resource" id="Resource_lop3n"]
 script = ExtResource("1_xgock")
-text = "Thermite burns 10% longer"
+text = "+10% burn duration"
 stat_1 = "burn_pct"
 amount_1 = 0.1
 
 [sub_resource type="Resource" id="Resource_my62b"]
 script = ExtResource("1_xgock")
-text = "Thermite stacks +10% damage"
+text = "+10% stack damage"
 stat_1 = "potency_pct"
 amount_1 = 0.1
 
 [sub_resource type="Resource" id="Resource_e40pt"]
 script = ExtResource("1_xgock")
-text = "MOLTEN SLAG: Thermite kills leave a brief burning pool"
-transform_name = "Molten Slag"
-transform_color = Color(1, 0.3137255, 0.1254902, 1)
+text = "SLAG POOLS: kills leave a brief burning pool"
 cloud_stacks = 1
 cloud_radius = 40.0
 cloud_seconds = 0.25
@@ -99,7 +97,6 @@ build = "Furnace"
 id = "foundry"
 display_name = "Foundry Rig"
 color = Color(1, 0.5411765, 0.22745098, 1)
-fuel = "fuel_thermite"
 drops_at = "rust_flats"
 pieces = Array[ExtResource("2_ivvd5")]([SubResource("Resource_blh8u"), SubResource("Resource_hervc"), SubResource("Resource_j162h"), SubResource("Resource_6bdg2"), SubResource("Resource_v0610_foundry_line"), SubResource("Resource_v0610_foundry_igniter"), SubResource("Resource_v0610_foundry_filter")])
 bonus_2 = SubResource("Resource_lop3n")

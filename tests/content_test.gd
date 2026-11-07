@@ -32,14 +32,14 @@ func _ready() -> void:
 	check(SetDB.SETS.size() == 15 and SetDB.PIECES.size() == 105, "15 sets + 105 pieces loaded (v0.6.10: a piece for every slot)")
 	var st: Dictionary = ItemDB.AFFIXES["sticky"]
 	check(is_equal_approx(st["min"], 0.08) and is_equal_approx(st["max"], 0.20) and st["fmt"] == "+%d%% burn duration", "sticky matches the old table")
-	check(ItemDB.AFFIXES["greasy"]["fuel"] == "fuel_lard" and ItemDB.AFFIXES["greasy"]["fmt"].begins_with("Lard:"), "greasy is lard-only with its old text")
+	check(not ItemDB.AFFIXES["greasy"].has("fuel") and String(ItemDB.AFFIXES["greasy"]["fmt"]).contains("health"), "greasy works on every fuel, vs health (v0.7.8)")
 	check(not ItemDB.AFFIXES["sticky"].has("fuel"), "sticky applies to every fuel")
 	check(int(ItemDB.BEHAVIORS["volatile"]["mechanics"]["explode_stacks"]) == 1, "volatile explodes for 1 stack (v0.3 balance pass)")
 	check(int(ItemDB.BEHAVIORS["spread"]["mechanics"]["spread_targets"]) == 2, "spread jumps to 2 mutants")
 	check(int(ItemDB.BEHAVIORS["spread"]["min_quality"]) == 3, "behaviors need Mutated quality")
 	var grease: Dictionary = SetDB.SETS["grease"]
-	check(int(grease["bonus"][4]["mechanics"]["explode_stacks"]) == 2 and is_equal_approx(grease["bonus"][4]["mechanics"]["explode_radius"], 60.0), "Grease Bomb: 2 stacks, radius 60 (v0.6 balance pass)")
-	check(grease["bonus"][4]["transform"]["name"] == "Grease Bomb", "Grease Bomb renames lard")
+	check(int(grease["bonus"][4]["mechanics"]["explode_stacks"]) == 2 and is_equal_approx(grease["bonus"][4]["mechanics"]["explode_radius"], 60.0), "GREASE FIRE (the 4-piece): 2 stacks, radius 60")
+	check(not grease["bonus"][4].has("transform") and ExoticDB.get_exotic("exo_lard_igniter_3")["bonus"]["transform"]["name"] == "Grease Bomb", "Grease Bomb moved from the set to the lard rank III igniter (v0.7.8)")
 	check(SetDB.SETS["hellmouth"]["bonus"][4]["mechanics"].has("endless_burn") and SetDB.SETS["hellmouth"]["rare"], "Hellmouth 4-piece = endless burn, rare")
 	check(SetDB.SETS["glacier"]["dest"] == "sewer_delta" and SetDB.SETS["hellmouth"]["dest"] == "", "set homes come from the set files")
 	var gl: Dictionary = SetDB.PIECES["glacier_line"]

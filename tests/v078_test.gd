@@ -1,0 +1,405 @@
+extends Node
+## v0.7.8 checks: the build's identity; sets on every fuel (no fuel left on a set, the old
+## transformations gone, a set bonus reaching a second fuel's tank); the five fuel-locked
+## affixes on every fuel (their new stats, older rolls rescaled on load, the Library too);
+## exotic parts (168 of them, unique names, three per fuel and slot on the slot's three lanes,
+## their effect reaching their fuel in a slot or as any tank's mod, a top-rank igniter
+## transforming the fuel, the crew's kits); favor (earned with reputation, older saves seeded
+## from reputation, saved); blueprints (level gates, favor price and the BALANCE slider);
+## crafting (cost, the exotic material, T4 on its lane, no re-forge, SCRAP SHOWN leaves it,
+## scrapping gives half the material back); exotic material drops (destination, threat, crew,
+## lost on death like materials); the CRAFT tab's EXOTICS page; the Map's favor; the guide.
+##   godot --headless --path . res://tests/v078_test.tscn
+
+const TEST_SAVE := "user://v078_test_save.json"
+
+var passed := 0
+var failed := 0
+
+
+func check(cond: bool, what: String) -> void:
+	if cond:
+		passed += 1
+		print("PASS ", what)
+	else:
+		failed += 1
+		print("FAIL ", what)
+
+
+func _ready() -> void:
+	GameState.save_path = TEST_SAVE
+	GameState.new_game()
+	for k in Tuning.KNOBS:
+		Tuning.set_locked(k[0], false)
+	Tuning.reset_all()
+	_identity()
+	_sets()
+	_affixes()
+	_exotic_table()
+	_exotic_loadout()
+	_favor()
+	_blueprints_and_crafting()
+	await _drops()
+	_crew()
+	await _craft_page()
+	await _map_favor()
+	_guide()
+	Tuning.reset_all()
+	_cleanup()
+	print("%d passed, %d failed" % [passed, failed])
+	get_tree().quit(1 if failed > 0 else 0)
+
+
+func _cleanup() -> void:
+	var real := ProjectSettings.globalize_path(TEST_SAVE)
+	var dir := real.get_base_dir()
+	for f in DirAccess.get_files_at(dir):
+		if f.begins_with(real.get_file()) or f.begins_with("v078_old"):
+			DirAccess.remove_absolute(dir.path_join(f))
+
+
+func _frames(n := 2) -> void:
+	for i in n:
+		await get_tree().process_frame
+
+
+func _hub() -> Node:
+	var hub = load("res://scenes/hub.tscn").instantiate()
+	add_child(hub)
+	await _frames(4)
+	return hub
+
+
+func _identity() -> void:
+	var dir := String(ProjectSettings.get_setting("application/config/custom_user_dir_name"))
+	check(dir == "MalevolentMeatMaster_v078" and GameState.SAVE_PATH == "user://meatmaster_v078_save.json", "v0.7.8 keeps its own save folder and file")
+	check(str(GameState.OLD_SAVES[0][0]) == "v0.7.7" and str(GameState.OLD_SAVES[0][2]) == "meatmaster_v077_save.json", "a v0.7.7 save is the first one offered for import")
+	check(Wiki._version() == "v0.7.8", "the guide is for v0.7.8")
+
+
+# ----------------------------------------------------------------------- sets
+func _sets() -> void:
+	var fuel_sets := []
+	var transforms := []
+	for sid in SetDB.SETS:
+		if String(SetDB.SETS[sid]["fuel"]) != "":
+			fuel_sets.append(sid)
+		for tier in [2, 3, 4]:
+			if SetDB.SETS[sid]["bonus"][tier].has("transform"):
+				transforms.append(sid)
+	check(fuel_sets.is_empty(), "every set works on every fuel (%s)" % ", ".join(PackedStringArray(fuel_sets)))
+	check(transforms.is_empty(), "the fuel transformations left the sets (they're on exotic parts now)")
+	var G := GameState
+	G.new_game()
+	_two_tanks()
+	var base_lo := G.compute_loadout()
+	for p in SetDB.SETS["grease"]["pieces"].slice(0, 2):
+		var it := G.make_item(p, 2, [], "")
+		G._shape_set_piece(it, 3)
+		G.stash.append(it)
+		G.equip(int(it["uid"]))
+	var lo := G.compute_loadout()
+	var t_th := _tank(lo, "fuel_thermite")
+	var b_th := _tank(base_lo, "fuel_thermite")
+	check(not t_th.is_empty() and float(t_th["dmg"]) > float(b_th["dmg"]) * 1.4, "Grease's 2 pieces raise Thermite's stack damage too (%.1f -> %.1f)" % [float(b_th.get("dmg", 0)), float(t_th.get("dmg", 0))])
+
+
+func _two_tanks() -> void:
+	var G := GameState
+	G.plots[1]["open"] = true
+	G.plots[1]["fuel"] = "fuel_thermite"
+	G.plots[1]["level"] = 1
+	var ch := G.make_item(ItemDB.lane_part("rack", 3), 2, [], "")
+	G.stash.append(ch)
+	G.equip(int(ch["uid"]))
+	G._fix_tanks()
+	if G.tanks.size() < 2:
+		G.tanks.append({"fuel": "fuel_thermite", "mod": 0})
+	G.tanks[0]["fuel"] = "fuel_lard"
+	G.tanks[1]["fuel"] = "fuel_thermite"
+
+
+func _tank(lo: Dictionary, fid: String) -> Dictionary:
+	for t in lo["tanks"]:
+		if t["fuel"] == fid:
+			return t
+	return {}
+
+
+# ----------------------------------------------------------------------- affixes
+func _affixes() -> void:
+	var locked := []
+	for id in ItemDB.AFFIXES:
+		if ItemDB.AFFIXES[id].has("fuel"):
+			locked.append(id)
+	check(locked.is_empty(), "no affix is tied to one fuel any more (%s)" % ", ".join(PackedStringArray(locked)))
+	check(ItemDB.AFFIXES["greasy"]["stat"] == "mult_health_pct" and ItemDB.AFFIXES["boggy"]["stat"] == "regen_pct" and ItemDB.AFFIXES["smooth"]["stat"] == "cool_pct"
+		and ItemDB.AFFIXES["molten"]["stat"] == "mult_armor_pct" and ItemDB.AFFIXES["ionized"]["stat"] == "mult_shield_pct",
+		"Greasy is vs health, Boggy fuel regen, Smooth cooling, Molten vs armor, Ionized vs shields")
+	var behs := []
+	for id in ItemDB.BEHAVIORS:
+		if ItemDB.BEHAVIORS[id].has("fuel"):
+			behs.append(id)
+	check(behs.is_empty(), "no behavior is tied to one fuel")
+	# an older save's rolls are rescaled
+	var G := GameState
+	G.new_game()
+	var it := G.make_item(ItemDB.lane_part("fan", 3), 4, [{"id": "molten", "value": 0.45}, {"id": "smooth", "value": -0.4}, {"id": "greasy", "value": 0.25}, {"id": "potent", "value": 0.2}], "")
+	G.stash.append(it)
+	G.library["filter"] = {"ionized": 0.45, "sticky": 0.2}
+	G.save_game()
+	var data = JSON.parse_string(FileAccess.get_file_as_string(TEST_SAVE))
+	data["affix_ver"] = 1
+	var f := FileAccess.open("user://v078_old_save.json", FileAccess.WRITE)
+	f.store_string(JSON.stringify(data))
+	f.close()
+	G._load_file("user://v078_old_save.json")
+	var x := G.find_item(int(it["uid"]))
+	var vals := {}
+	for a in x["affixes"]:
+		vals[a["id"]] = float(a["value"])
+	check(is_equal_approx(vals["molten"], 0.2) and is_equal_approx(vals["smooth"], 0.15) and is_equal_approx(vals["greasy"], 0.2) and is_equal_approx(vals["potent"], 0.2),
+		"an older save's rolls move to the same place in the new ranges (Molten 45%% -> 20%%, Smooth -40%% heat -> +15%% cooling)")
+	check(is_equal_approx(float(G.library["filter"]["ionized"]), 0.2) and is_equal_approx(float(G.library["filter"]["sticky"]), 0.2), "the Library too")
+	G.save_path = TEST_SAVE
+	G.save_game()
+	G._load_file(TEST_SAVE)
+	check(is_equal_approx(float(G.find_item(int(it["uid"]))["affixes"][0]["value"]), 0.2), "and only once")
+
+
+# ----------------------------------------------------------------------- exotics
+func _exotic_table() -> void:
+	var ids := ExoticDB.all_ids()
+	check(ids.size() == 168, "168 exotic parts (7 fuels x 8 slots x 3)")
+	var names := {}
+	for id in ids:
+		names[ExoticDB.get_exotic(id)["name"]] = true
+	check(names.size() == ids.size(), "every one has its own name")
+	var ok := true
+	for fid in ExoticDB.FUEL_WORDS:
+		for slot in ExoticDB.SLOTS:
+			var lanes := []
+			for r in range(1, 4):
+				var ex := ExoticDB.get_exotic(ExoticDB.id_of(fid, slot, r))
+				if ex.is_empty() or ex["fuel"] != fid or ex["slot"] != slot or String(ex["bonus"]["text"]) == "":
+					ok = false
+				lanes.append(ex.get("lane", ""))
+			if lanes != ItemDB.lanes_for_slot(slot):
+				ok = false
+	check(ok, "three for every fuel in every slot, on the slot's three lanes, each with an effect")
+	var p := ItemDB.part_def("exo_lard_igniter_3")
+	check(p.get("exotic", "") == "exo_lard_igniter_3" and p["slot"] == "igniter" and int(p["tier"]) == 4, "an exotic is a T4 part of its slot")
+	var all_fuels_signature := true
+	for fid in ExoticDB.FUEL_WORDS:
+		if not ExoticDB.get_exotic(ExoticDB.id_of(fid, "igniter", 3))["bonus"].has("transform"):
+			all_fuels_signature = false
+	check(all_fuels_signature, "every fuel's top igniter transforms it")
+
+
+func _exotic_loadout() -> void:
+	var G := GameState
+	G.new_game()
+	_two_tanks()
+	var it := _give("exo_lard_igniter_3")
+	G.equip(int(it["uid"]))
+	var lo := G.compute_loadout()
+	var lard := _tank(lo, "fuel_lard")
+	var therm := _tank(lo, "fuel_thermite")
+	check(lard["name"] == "Grease Bomb" and int(lard["behaviors"].get("explode_stacks", 0)) == 3, "the Schmaltz Crown turns Lard into Grease Bomb (kills explode for 3)")
+	check(int(therm["behaviors"].get("explode_stacks", 0)) == 0 and therm["name"] != "Grease Bomb", "and leaves Thermite alone")
+	check(lo["exotic_lines"].size() == 1 and String(lo["exotic_lines"][0]).begins_with("Schmaltz Crown"), "the sheet lists it")
+	var st: Node = load("res://scenes/ui/flamethrower_status.tscn").instantiate()
+	add_child(st)
+	st.open(lo)
+	var tank_text := ""
+	for n in st.tank_list.find_children("*", "RichTextLabel", true, false):
+		tank_text += (n as RichTextLabel).text + "\n"
+	check(tank_text.contains("GREASE BOMB") and tank_text.contains("(TRANSFORMED)") and not tank_text.contains("SET FUEL"), "the gun sheet marks Grease Bomb (TRANSFORMED), not SET FUEL")
+	st.queue_free()
+	# as a tank mod, on the other tank
+	var mod := _give("exo_lard_tankmod_1")
+	G.set_tank_mod(1, int(mod["uid"]))
+	lo = G.compute_loadout()
+	check(float(_tank(lo, "fuel_lard")["behaviors"].get("kill_cuts", 0.0)) >= 0.2, "an exotic tank mod reshapes its fuel even on another fuel's tank")
+	# the crew
+	G.crew.append({"id": 9, "name": "Ash", "coat": "long", "equipped": {"igniter": int(it["uid"])}, "tanks": [{"fuel": "fuel_lard", "mod": 0}], "trip": {}, "trips": 0, "kills": 0})
+	G.equipped["igniter"] = 0                  # (a part is worn by one fighter at a time)
+	var clo := G.crew_loadout(G.crew[-1])
+	check(_tank(clo, "fuel_lard")["name"] == "Grease Bomb", "a cat wearing it gets it too")
+	G.crew.clear()
+	var cm := {"critical_mass": 120.0, "chain": 2.0}
+	EffectMechanics.merge_max(cm, {"critical_mass": 100.0, "chain": 3.0})
+	var cm2 := {"critical_mass": 100.0}
+	EffectMechanics.merge_max(cm2, {"critical_mass": 120.0})
+	var cm3 := {}
+	EffectMechanics.merge_max(cm3, {"critical_mass": 120.0})
+	check(int(cm["critical_mass"]) == 100 and int(cm2["critical_mass"]) == 100 and int(cm3["critical_mass"]) == 120 and int(cm["chain"]) == 3,
+		"the stronger mechanic counts: the lower Critical Mass (Hot Syrup's 100 beats the Meltdown set's 120), the higher chain")
+
+
+func _give(id: String) -> Dictionary:
+	var G := GameState
+	var ex := ExoticDB.get_exotic(id)
+	var it := G.make_item(id, 2, [], "")
+	it["lane"] = ex["lane"]
+	it["tier"] = 4
+	G.stash.append(it)
+	return it
+
+
+func _favor() -> void:
+	var G := GameState
+	G.new_game()
+	check(is_equal_approx(float(G.favor["sewer"]), 0.0), "favor starts at nothing")
+	G._add_rep("sewer", 50.0)
+	check(is_equal_approx(float(G.favor["sewer"]), 50.0) and is_equal_approx(float(G.rep["sewer"]), 50.0), "every reputation point earns a point of favor")
+	G.save_game()
+	var data = JSON.parse_string(FileAccess.get_file_as_string(TEST_SAVE))
+	check(is_equal_approx(float(data["favor"]["sewer"]), 50.0), "favor is saved")
+	data.erase("favor")
+	data["rep"]["glow"] = 222.0
+	var f := FileAccess.open("user://v078_old_save.json", FileAccess.WRITE)
+	f.store_string(JSON.stringify(data))
+	f.close()
+	G._load_file("user://v078_old_save.json")
+	check(is_equal_approx(float(G.favor["glow"]), 222.0), "an older save starts with favor equal to its reputation")
+	G.save_path = TEST_SAVE
+
+
+func _blueprints_and_crafting() -> void:
+	var G := GameState
+	G.new_game()
+	var id := "exo_ion_filter_2"
+	check(not G.exotic_open(id) and not G.can_buy_exotic_blueprint(id), "a rank II blueprint needs reputation level 3")
+	G.rep["glow"] = float(Balance.REP_LEVELS[2])
+	G.favor["glow"] = 10.0
+	check(G.exotic_open(id) and not G.can_buy_exotic_blueprint(id), "and enough favor (%d)" % G.exotic_favor_cost(id))
+	G.favor["glow"] = 500.0
+	check(G.buy_exotic_blueprint(id) and is_equal_approx(float(G.favor["glow"]), 500.0 - ExoticDB.RANK_FAVOR[2]) and Market.rep_level("glow") == 3,
+		"buying it spends favor and keeps the level")
+	check(not G.buy_exotic_blueprint(id), "a blueprint is bought once")
+	Tuning.set_value("exotic_favor", 0.5)
+	check(G.exotic_favor_cost("exo_ion_filter_1") == int(round(ExoticDB.RANK_FAVOR[1] * 0.5)), "the BALANCE menu's favor slider sets the price")
+	Tuning.reset("exotic_favor")
+	var cost := G.exotic_cost(id)
+	check(int(cost["exo_crystal"]) == ExoticDB.RANK_MAT[2] and int(cost["shards"]) == ExoticDB.RANK_SHARDS[2] and int(cost["cash"]) == ExoticDB.RANK_CASH[2]
+		and int(cost[ItemDB.SLOT_MATERIAL["filter"]]) == ItemDB.TIER_MATERIAL_COST[4], "crafting costs Sprinkles, Shards, the slot's T4 material and Ion Crystals")
+	check(G.craft_exotic(id).is_empty(), "no crafting without the materials")
+	G.cash = 999999
+	G.shards = 999
+	for m in G.mats:
+		G.mats[m] = 9999.0
+	G.exo_mats["exo_crystal"] = 30
+	var it := G.craft_exotic(id)
+	check(not it.is_empty() and G.item_exotic(it) == id and G.item_tier(it) == 4 and G.item_lane(it) == ItemDB.lanes_for_slot("filter")[1] and int(G.exo_mats["exo_crystal"]) == 30 - ExoticDB.RANK_MAT[2],
+		"crafting makes a T4 %s on the slot's second lane and spends the crystals" % G.item_name(it))
+	check(G.is_exotic(it) and G.item_color(it) == Color(ItemDB.EXOTIC_COLOR) and G.item_lane_lines(it)[0].contains("EXOTIC II"), "it shows as exotic")
+	check(not G.can_reforge(it, ItemDB.lanes_for_slot("filter")[0]), "it can't be re-forged into another lane")
+	check(not G.mass_scrap_ok(it), "SCRAP SHOWN leaves it alone")
+	Tuning.set_value("craft_exo_crystal", 2.0)
+	check(int(G.exotic_cost(id)["exo_crystal"]) == ExoticDB.RANK_MAT[2] * 2, "each exotic material has its BALANCE slider")
+	Tuning.reset_all()
+	var before := int(G.exo_mats["exo_crystal"])
+	G.scrap(int(it["uid"]))
+	check(int(G.exo_mats["exo_crystal"]) == before + ExoticDB.RANK_MAT[2] / 2 and G.find_item(int(it["uid"])).is_empty(), "scrapping one gives back half its material")
+
+
+func _drops() -> void:
+	var G := GameState
+	G.new_game()
+	G.prepare_run()
+	G.destination = "glow_crater"
+	var run: RunController = load("res://scenes/run.tscn").instantiate()
+	run.dest_id = "glow_crater"
+	add_child(run)
+	await _frames(3)
+	run.process_mode = Node.PROCESS_MODE_DISABLED
+	run.dest_id = "glow_crater"
+	run.dest = WorldDB.DESTINATIONS["glow_crater"]
+	run.remote.set_on(false)
+	var fake := Enemy.new()
+	fake.setup("shambler", run.growth, 12.0, 1.0, true)
+	run.threat_level = 9
+	for i in 50:
+		run._drop_loot(fake, Vector2(600, 400))
+	check(run.exo.is_empty(), "no exotic materials under threat %d" % ExoticDB.DROP_FROM)
+	run.threat_level = 16
+	for i in 200:
+		run._drop_loot(fake, Vector2(600, 400))
+	check(int(run.exo.get("exo_crystal", 0)) > 0 and int(run.exo.get("exo_isotope", 0)) > 0 and not run.exo.has("exo_slag"),
+		"the Glow Crater drops Ion Crystals and Isotope Seeds (%s), not Slag Hearts" % str(run.exo))
+	fake.free()
+	run.process_mode = Node.PROCESS_MODE_INHERIT
+	run.abandon()
+	await _frames(2)
+	run.queue_free()
+	await _frames(2)
+	G.new_game()
+	G.bank_run({"extracted": true, "threat": 16, "time": 400.0, "kills": 500, "dest": "glow_crater", "raw": {}, "mats": {}, "ingredients": {}, "salvage": [], "exo_mats": {"exo_crystal": 10}})
+	check(int(G.exo_mats["exo_crystal"]) == 10 and int(G.last_run["exo_banked"]["exo_crystal"]) == 10, "getting out banks them")
+	G.bank_run({"extracted": false, "threat": 16, "time": 400.0, "kills": 500, "dest": "glow_crater", "raw": {}, "mats": {}, "ingredients": {}, "salvage": [], "exo_mats": {"exo_crystal": 10}})
+	check(int(G.exo_mats["exo_crystal"]) < 20 and int(G.exo_mats["exo_crystal"]) > 10, "a death loses a share, like materials (%d)" % (int(G.exo_mats["exo_crystal"]) - 10))
+
+
+func _crew() -> void:
+	var G := GameState
+	G.new_game()
+	var r := RandomNumberGenerator.new()
+	r.seed = 3
+	var h := G.crew_haul("long", "rust_flats", 16, 800, r)
+	check(int(h["exo"].get("exo_slag", 0)) > 0 and int(h["exo"].get("exo_copper", 0)) > 0, "crew trips bring exotic materials home (%s)" % str(h["exo"]))
+	G._bank_crew_haul(h, 16)
+	check(int(G.exo_mats["exo_slag"]) == int(h["exo"]["exo_slag"]), "and bank them")
+
+
+func _craft_page() -> void:
+	var G := GameState
+	G.new_game()
+	G.rep["sewer"] = float(Balance.REP_LEVELS[3])
+	G.favor["sewer"] = 1000.0
+	var hub = await _hub()
+	hub.show_tab(hub.TAB_CRAFT)
+	var ct: CraftTab = hub.craft_tab
+	ct.show_page("EXOTICS")
+	ct.exo_fuel = "fuel_napalm"
+	ct.exo_slot = ""
+	ct.refresh_panel()
+	await _frames(3)
+	var grid := ct._body.find_children("*", "GridContainer", true, false)[0] as GridContainer
+	check(grid.get_child_count() == 24, "the EXOTICS page shows a fuel's 24 exotics")
+	check(ct._left.find_child("fuel_fuel_rad", true, false) != null and ct._left.find_child("ExoSlot", true, false) != null, "with a fuel and slot picker")
+	var buy := ct._body.find_child("BuyExotic", true, false) as Button
+	check(buy != null and buy.text.contains("FAVOR"), "BLUEPRINT buttons ask for favor")
+	buy.pressed.emit()
+	await _frames(3)
+	check(G.exotic_blueprints.size() == 1, "and buy the blueprint")
+	ct.exo_slot = "nozzle"
+	ct.refresh_panel()
+	await _frames(2)
+	grid = ct._body.find_children("*", "GridContainer", true, false)[0] as GridContainer
+	check(grid.get_child_count() == 3, "the slot picker narrows it to a slot's three")
+	hub.queue_free()
+	await _frames(2)
+
+
+func _map_favor() -> void:
+	var G := GameState
+	G.new_game()
+	G.stats["best_threat"] = 12
+	G.favor["rust"] = 77.0
+	var hub = await _hub()
+	hub.show_tab(hub.TAB_MAP)
+	hub.map_tab._select("rust_flats")
+	await _frames(3)
+	var txt := ""
+	for l in hub.map_tab.find_children("*", "Label", true, false):
+		txt += (l as Label).text + "\n"
+	check(txt.contains("FAVOR BUYS EXOTIC BLUEPRINTS FOR THERMITE SLURRY AND ROCKET HOOCH") and txt.contains("77"), "the Map shows a faction's favor and which fuels it deals in")
+	hub.queue_free()
+	await _frames(2)
+
+
+func _guide() -> void:
+	var md := Wiki.markdown()
+	check(Wiki.page("exotics")["md"].contains("### Getting one") and md.contains("Schmaltz Crown") and md.contains("GREASE BOMB"), "the guide has an Exotic parts page listing every exotic")
+	check(md.contains("works on **every fuel**") and md.contains("**favor**"), "and says sets work on every fuel, and what favor is")

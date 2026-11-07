@@ -108,8 +108,15 @@ func _ready() -> void:
 		if prof["fuel"] == "fuel_napalm":
 			nap = prof
 	check(lo3["set_counts"].get("glacier", 0) == 4, "4 glacier pieces equipped")
-	check(not nap.is_empty() and nap["name"] == "Frost Napalm" and is_equal_approx(nap["heat"], 0.0), "4-piece transforms napalm into Frost Napalm (no heat)")
-	check(not nap.is_empty() and nap["behaviors"].has("chill"), "Frost Napalm carries its chill (v0.6: no more shatter)")
+	check(not nap.is_empty() and nap["name"] != "Frost Napalm" and nap["behaviors"].has("chill"), "v0.7.8: the Glacier 4-piece chills on every fuel but no longer renames napalm")
+	var frost := G.make_item("exo_napalm_igniter_3", 2, [], "")
+	G.stash.append(frost)
+	G.equip(frost["uid"])
+	for prof in G.compute_loadout()["tanks"]:
+		if prof["fuel"] == "fuel_napalm":
+			nap = prof
+	check(nap["name"] == "Frost Napalm" and is_equal_approx(nap["heat"], 0.0), "the napalm rank III igniter (exotic) makes it Frost Napalm (no heat)")
+	check(nap["behaviors"].has("chill"), "Frost Napalm carries its chill (v0.6: no more shatter)")
 
 	# ------------------------------------------------------------------ market
 	var t := G.now()

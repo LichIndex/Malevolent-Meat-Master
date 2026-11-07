@@ -12,14 +12,12 @@ amount_1 = 0.1
 
 [sub_resource type="Resource" id="Resource_gmu7r"]
 script = ExtResource("1_2reyx")
-text = "Above 50% heat, Hooch stacks +5% damage"
+text = "Above 50% heat, stacks +5% damage"
 hot_bonus = 0.05
 
 [sub_resource type="Resource" id="Resource_dl2v6"]
 script = ExtResource("1_2reyx")
 text = "PRESSURE COOKER: reaching 100% heat starts 3 s with no overheat damage and +50% flow, then heat drops to 0 (once per 45 s)"
-transform_name = "Pressure Hooch"
-transform_color = Color(0.7607843, 0.4862745, 0.22745098, 1)
 pressure_cooker = true
 
 [sub_resource type="Resource" id="Resource_0bvwr"]
@@ -96,7 +94,6 @@ script = ExtResource("3_rm7mt")
 id = "boiler_room"
 display_name = "Boiler Room"
 color = Color(0.7607843, 0.4862745, 0.22745098, 1)
-fuel = "fuel_hooch"
 drops_at = "outskirts"
 build = "Furnace"
 pieces = Array[ExtResource("2_0ieea")]([SubResource("Resource_0bvwr"), SubResource("Resource_tr6ey"), SubResource("Resource_3pkr4"), SubResource("Resource_2u3gj"), SubResource("Resource_v0610_boiler_room_nozzle"), SubResource("Resource_v0610_boiler_room_chassis"), SubResource("Resource_v0610_boiler_room_igniter")])

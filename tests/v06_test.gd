@@ -128,12 +128,12 @@ func _content() -> void:
 	check(absf(float(FuelDB.FUELS["fuel_thermite"]["dmg"]) - 1.0) < 1e-6, "Thermite Slurry damage 1.0")
 	# every set bonus text quotes its own numbers
 	var s := SetDB.SETS
-	check(absf(float(s["grease"]["bonus"][2]["stats"]["potency_pct"]) - 0.85) < 1e-6 and String(s["grease"]["bonus"][2]["text"]).contains("85%"), "Grease Fire 2pc +85%")
+	check(absf(float(s["grease"]["bonus"][2]["stats"]["potency_pct"]) - 0.6) < 1e-6 and String(s["grease"]["bonus"][2]["text"]).contains("60%"), "Grease 2pc +60% on every fuel (v0.7.8; was Lard +85%)")
 	check(int(s["grease"]["bonus"][4]["mechanics"]["explode_stacks"]) == 2 and String(s["grease"]["bonus"][4]["text"]).contains("2 stacks"), "Grease Bomb 2 stacks")
 	check(int(s["tesla"]["bonus"][4]["mechanics"]["chain"]) == 2 and String(s["tesla"]["bonus"][4]["text"]).contains("2 nearby"), "Arc Gel chains to 2")
 	check(int(s["meltdown"]["bonus"][4]["mechanics"]["critical_mass"]) == 120 and String(s["meltdown"]["bonus"][4]["text"]).contains("120+"), "Critical Mass at 120 stacks")
 	check(absf(float(s["deep_fryer"]["bonus"][4]["mechanics"]["battered_cap"]) - 0.6) < 1e-6 and String(s["deep_fryer"]["bonus"][4]["text"]).contains("+60%"), "Battered caps at +60%")
-	check(absf(float(s["thrift_shop"]["bonus"][4]["stats"]["potency_pct"]) - 1.4) < 1e-6 and String(s["thrift_shop"]["bonus"][4]["text"]).contains("140%"), "Leftovers: Lard +140%")
+	check(absf(float(s["thrift_shop"]["bonus"][4]["stats"]["potency_pct"]) - 1.0) < 1e-6 and String(s["thrift_shop"]["bonus"][4]["text"]).contains("100%"), "Thrift Shop 4pc +100% on every fuel (v0.7.8; was Lard +140%)")
 	check(absf(float(s["cocktail_hour"]["bonus"][4]["stats"]["potency_pct"]) - 1.2) < 1e-6 and String(s["cocktail_hour"]["bonus"][4]["text"]).contains("120%"), "Molotov Mix: +120%")
 	check(String(s["boiler_room"]["bonus"][4]["text"]).contains("once per %d s" % int(Balance.COOKER_CD)) and String(s["boiler_room"]["bonus"][4]["text"]).contains("%d s with" % int(Balance.COOKER_TIME)) and String(s["boiler_room"]["bonus"][4]["text"]).contains("+%d%% flow" % int(round(Balance.COOKER_FLOW * 100.0))), "Pressure Cooker text matches its numbers")
 	check(String(EffectMechanics.MECHANICS["pressure_cooker"]["desc"]).contains("once per %d s" % int(Balance.COOKER_CD)), "and so does its tooltip")
@@ -174,7 +174,7 @@ func _p06() -> String:
 ## v0.6.1: the v0.6 save is the first one offered for import.
 func _import_v06() -> void:
 	var G := GameState
-	var hidden_newer := SaveHider.hide(["v0.6.1", "v0.6.2", "v0.6.3", "v0.6.4", "v0.6.5", "v0.6.6", "v0.6.7", "v0.6.8", "v0.6.9", "v0.6.10", "v0.7.0", "v0.7.1", "v0.7.2", "v0.7.3", "v0.7.4", "v0.7.5", "v0.7.6"])     # v0.6.2 offers a v0.6.1 save first
+	var hidden_newer := SaveHider.hide(["v0.6.1", "v0.6.2", "v0.6.3", "v0.6.4", "v0.6.5", "v0.6.6", "v0.6.7", "v0.6.8", "v0.6.9", "v0.6.10", "v0.7.0", "v0.7.1", "v0.7.2", "v0.7.3", "v0.7.4", "v0.7.5", "v0.7.6", "v0.7.7"])     # v0.6.2 offers a v0.6.1 save first
 	var p06 := _p06()
 	var backup := ""
 	if FileAccess.file_exists(p06):
@@ -200,7 +200,7 @@ func _import_v06() -> void:
 func _import_v05() -> void:
 	var G := GameState
 	# v0.6.1: a real v0.6 save would be offered first; set it aside for this check
-	var hidden_newer := SaveHider.hide(["v0.6.1", "v0.6.2", "v0.6.3", "v0.6.4", "v0.6.5", "v0.6.6", "v0.6.7", "v0.6.8", "v0.6.9", "v0.6.10", "v0.7.0", "v0.7.1", "v0.7.2", "v0.7.3", "v0.7.4", "v0.7.5", "v0.7.6"])
+	var hidden_newer := SaveHider.hide(["v0.6.1", "v0.6.2", "v0.6.3", "v0.6.4", "v0.6.5", "v0.6.6", "v0.6.7", "v0.6.8", "v0.6.9", "v0.6.10", "v0.7.0", "v0.7.1", "v0.7.2", "v0.7.3", "v0.7.4", "v0.7.5", "v0.7.6", "v0.7.7"])
 	var p06 := _p06()
 	var hidden06 := p06 + ".v061test"
 	if FileAccess.file_exists(p06):

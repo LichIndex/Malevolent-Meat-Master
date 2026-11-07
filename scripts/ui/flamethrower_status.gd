@@ -160,7 +160,7 @@ func _fill_tanks() -> void:
 		var col: Color = p["color"]
 		var lines: Array[String] = []
 		lines.append("[color=#%s]%d  %s[/color]%s" % [col.to_html(false), i + 1, String(p["name"]).to_upper(),
-			"  [color=#9fe8ff](SET FUEL)[/color]" if p.get("transformed", false) else ""])
+			"  [color=#%s](TRANSFORMED)[/color]" % ItemDB.EXOTIC_COLOR if p.get("transformed", false) else ""])   # v0.7.8: exotics transform fuels now
 		lines.append("CAPACITY %d  ·  REGEN %.1f/S" % [int(p["capacity"]), float(p["regen"])])
 		lines.append("EMPTY AFTER %.0f S OF FIRE" % fire_s)
 		lines.append("DMG %.2f/TICK  ·  BURN %.1f S" % [float(p["dmg"]), float(p["burn"])])

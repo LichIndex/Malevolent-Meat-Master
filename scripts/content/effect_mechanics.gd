@@ -214,9 +214,18 @@ func mechanics() -> Dictionary:
 
 
 ## Merges mechanics so the strongest value of each one wins.
+## Mechanics where a smaller number is stronger (a threshold): merge_max keeps the lowest one set.
+const LOWER_IS_STRONGER := ["critical_mass"]
+
+
 static func merge_max(into: Dictionary, from: Dictionary) -> void:
 	for k in from:
-		into[k] = maxf(float(into.get(k, 0.0)), float(from[k]))
+		var have := float(into.get(k, 0.0))
+		var v := float(from[k])
+		if k in LOWER_IS_STRONGER and have > 0.0 and v > 0.0:
+			into[k] = minf(have, v)        # v0.7.8: Critical Mass 100 (an exotic) beats 120 (the Meltdown set)
+		else:
+			into[k] = maxf(have, v)
 
 
 ## Plain-English summary, e.g. "Spread 2 (50%), Chill 25%".

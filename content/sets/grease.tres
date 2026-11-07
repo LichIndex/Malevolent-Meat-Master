@@ -6,21 +6,19 @@
 
 [sub_resource type="Resource" id="Resource_4odny"]
 script = ExtResource("1_vwmgy")
-text = "Lard stacks +85% damage"
+text = "Stacks +60% damage"
 stat_1 = "potency_pct"
-amount_1 = 0.85
+amount_1 = 0.6
 
 [sub_resource type="Resource" id="Resource_o7p2j"]
 script = ExtResource("1_vwmgy")
-text = "Lard kills splash 1 stack nearby"
+text = "Burning kills splash 1 stack nearby"
 explode_stacks = 1
 explode_radius = 30.0
 
 [sub_resource type="Resource" id="Resource_e0bhg"]
 script = ExtResource("1_vwmgy")
-text = "GREASE BOMB: burning Lard kills explode for 2 stacks in a wide blast"
-transform_name = "Grease Bomb"
-transform_color = Color(1, 0.8784314, 0.5019608, 1)
+text = "GREASE FIRE: burning kills explode for 2 stacks in a wide blast"
 explode_stacks = 2
 explode_radius = 60.0
 
@@ -104,7 +102,6 @@ build = "Brawler"
 id = "grease"
 display_name = "Grease Fire"
 color = Color(1, 0.8156863, 0.3764706, 1)
-fuel = "fuel_lard"
 drops_at = "outskirts"
 pieces = Array[ExtResource("2_3krw3")]([SubResource("Resource_4m16h"), SubResource("Resource_4sqcl"), SubResource("Resource_6v1fu"), SubResource("Resource_hofge"), SubResource("Resource_v0610_grease_line"), SubResource("Resource_v0610_grease_pump"), SubResource("Resource_v0610_grease_igniter")])
 bonus_2 = SubResource("Resource_4odny")

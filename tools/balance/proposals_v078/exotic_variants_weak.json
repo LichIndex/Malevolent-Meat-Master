@@ -1,0 +1,5 @@
+{
+  "arc_lancer+arc_gel":            {"build": "arc_lancer",        "swap": {"igniter": "exo_ion_igniter_3"}},
+  "meltdown_sniper+hot_syrup":     {"build": "meltdown_sniper",   "swap": {"igniter": "exo_rad_igniter_3"}},
+  "fry_cook+batter":               {"build": "fry_cook",          "swap": {"igniter": "exo_fryer_igniter_3"}}
+}

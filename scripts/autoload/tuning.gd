@@ -32,6 +32,15 @@ const KNOBS := [
 	["craft_chem", "Crafting cost: Chemicals", "CRAFTING", "CRAFT_COST_TUNE:chem", 0.0, 4.0, 0.05, 1.0, "x", ""],
 	["craft_shards", "Crafting cost: Blueprint Shards", "CRAFTING", "CRAFT_COST_TUNE:shards", 0.0, 4.0, 0.05, 1.0, "x", "Includes set blueprints."],
 	["craft_mutagen", "Crafting cost: Mutagen", "CRAFTING", "CRAFT_COST_TUNE:mutagen", 0.0, 4.0, 0.05, 1.0, "x", ""],
+	# v0.7.8: exotic parts
+	["exotic_favor", "Exotic blueprints: favor price", "EXOTICS", "EXOTIC_FAVOR_TUNE", 0.0, 4.0, 0.05, 1.0, "x", "What an exotic blueprint costs in faction favor."],
+	["craft_exo_tallow", "Crafting cost: Tallow Brick", "EXOTICS", "CRAFT_COST_TUNE:exo_tallow", 0.0, 4.0, 0.05, 1.0, "x", "Rendered Lard's exotic material (the Outskirts)."],
+	["craft_exo_amber", "Crafting cost: Napalm Amber", "EXOTICS", "CRAFT_COST_TUNE:exo_amber", 0.0, 4.0, 0.05, 1.0, "x", "Swamp Napalm's exotic material (the Sewer Delta)."],
+	["craft_exo_slag", "Crafting cost: Slag Heart", "EXOTICS", "CRAFT_COST_TUNE:exo_slag", 0.0, 4.0, 0.05, 1.0, "x", "Thermite Slurry's exotic material (the Rust Flats)."],
+	["craft_exo_crystal", "Crafting cost: Ion Crystal", "EXOTICS", "CRAFT_COST_TUNE:exo_crystal", 0.0, 4.0, 0.05, 1.0, "x", "Ion Gel's exotic material (the Glow Crater)."],
+	["craft_exo_copper", "Crafting cost: Still Copper", "EXOTICS", "CRAFT_COST_TUNE:exo_copper", 0.0, 4.0, 0.05, 1.0, "x", "Rocket Hooch's exotic material (the Rust Flats)."],
+	["craft_exo_isotope", "Crafting cost: Isotope Seed", "EXOTICS", "CRAFT_COST_TUNE:exo_isotope", 0.0, 4.0, 0.05, 1.0, "x", "Rad Syrup's exotic material (the Glow Crater)."],
+	["craft_exo_crackling", "Crafting cost: Crackling", "EXOTICS", "CRAFT_COST_TUNE:exo_crackling", 0.0, 4.0, 0.05, 1.0, "x", "Fryer Oil's exotic material (the Sewer Delta)."],
 ]
 
 var values := {}                     # id -> value
@@ -81,7 +90,7 @@ func save() -> void:
 ## Writes every knob into Balance's static vars.
 func apply() -> void:
 	var bal: GDScript = load("res://scripts/data/balance.gd")
-	var craft := {"cash": 1.0, "scrap": 1.0, "bits": 1.0, "chem": 1.0, "shards": 1.0, "mutagen": 1.0}
+	var craft := {}
 	for k in KNOBS:
 		var v := float(values[k[0]])
 		var target: String = k[3]

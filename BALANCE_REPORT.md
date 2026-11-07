@@ -15,6 +15,38 @@
 
 **How it was tested.** About 2,000 lab runs (15 builds × 6–8 seeds over nine tuning rounds, damage calibrations, local searches over lanes, keystones, maps, sets and rules, the 90%-of-ideal check, and the stage ladder under eight candidate curves) and 55 long-play careers of 40–60 runs each (8–11 hours of play each) on eleven rule sets and five versions of the career bot. The method is in **BALANCE_LAB.md** (section 8 covers v0.6). Every number comes from `tools/balance/results/`. The v0.4 report is kept as **BALANCE_REPORT_v04.md**.
 
+## 0d. v0.7.8: sets on every fuel, and exotic parts
+
+v0.7.8 takes the fuel lock off the nine fuel sets and the five fuel affixes (README.md) and moves the old set transformations onto exotic parts. Endgame builds from threat 20, 3 seeds each (`results/builds_w077old.csv` against `builds_w078new.csv`; no exotics worn):
+
+| Build | v0.7.7 | v0.7.8 | Change |
+|---|---|---|---|
+| Frost Miser | 23.09 | 21.76 | −1.33 (Frost Napalm is now an exotic) |
+| Steeple Marksman | 23.52 | 22.98 | −0.54 |
+| Arc Lancer | 22.37 | 22.66 | +0.29 |
+| Fry Cook | 22.53 | 22.77 | +0.24 |
+| Grease Bomber | 23.14 | 23.25 | +0.11 |
+| the other ten | | | within ±0.15 |
+
+Power spread (strongest ÷ weakest) ×1.57 → ×1.52.
+
+**Exotics.** The same builds with their fuel's rank III igniter in place of the igniter set piece (the set keeps 5 pieces, so its bonuses stay on; `proposals_v078/exotic_variants*.json`, `results/var_w078exo*.csv`):
+
+| Build + exotic | Without | With | Change |
+|---|---|---|---|
+| Frost Miser + Frost Napalm | 21.76 | 23.45 | +1.69 |
+| Hellmouth Furnace + Smuggler's Hooch | 22.02 | 23.56 | +1.54 |
+| Grease Bomber + Grease Bomb | 23.25 | 24.51 | +1.26 |
+| Steeple Marksman + Molten Slag | 22.98 | 23.84 | +0.86 |
+| Fry Cook + Batter | 22.77 | 22.98 | +0.21 |
+| Arc Lancer + Arc Gel | 22.66 | 22.54 | −0.12 |
+| Meltdown Sniper + Hot Syrup | 21.96 | 21.98 | +0.02 |
+| Grease Bomber, six Lard rank III exotics (no set) | 23.25 | 25.00 | +1.75 |
+
+- Arc Gel, Batter and Hot Syrup give their builds little, because each build's own set already has the same mechanic (Tesla chains, Deep Fryer's Battered, Meltdown's Critical Mass). Where a set and an exotic give the same mechanic, the stronger one counts. For Critical Mass that's the lower stack count, so Hot Syrup's 100 now beats the Meltdown set's 120.
+- After the first run those three igniters got +30–40% stack damage. On these builds that's about +9% peak DPS, because their stack damage is already large and the bonus adds to it.
+- The Meltdown Sniper is short of fuel (uptime 0.24), so more damage per unit barely moves it.
+
 ## 0c. v0.7.0: the cat crew
 
 v0.7.0 adds hired cats that fight for you on timed expeditions (README.md). Nothing in your own runs changed; this section is how a cat's trip is rolled and where its numbers come from.

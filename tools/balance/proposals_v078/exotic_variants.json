@@ -1,0 +1,11 @@
+{
+  "grease_bomber+grease_bomb":     {"build": "grease_bomber",     "swap": {"igniter": "exo_lard_igniter_3"}},
+  "frost_miser+frost_napalm":      {"build": "frost_miser",       "swap": {"igniter": "exo_napalm_igniter_3"}},
+  "steeple_marksman+molten_slag":  {"build": "steeple_marksman",  "swap": {"igniter": "exo_thermite_igniter_3"}},
+  "arc_lancer+arc_gel":            {"build": "arc_lancer",        "swap": {"igniter": "exo_ion_igniter_3"}},
+  "hellmouth_furnace+smugglers":   {"build": "hellmouth_furnace", "swap": {"igniter": "exo_hooch_igniter_3"}},
+  "meltdown_sniper+hot_syrup":     {"build": "meltdown_sniper",   "swap": {"igniter": "exo_rad_igniter_3"}},
+  "fry_cook+batter":               {"build": "fry_cook",          "swap": {"igniter": "exo_fryer_igniter_3"}},
+  "grease_bomber+all_exotic":      {"build": "grease_bomber",     "swap": {"nozzle": "exo_lard_nozzle_3", "chassis": "exo_lard_chassis_3", "pump": "exo_lard_pump_3",
+                                                                          "igniter": "exo_lard_igniter_3", "filter": "exo_lard_filter_3", "shroud": "exo_lard_shroud_3"}}
+}

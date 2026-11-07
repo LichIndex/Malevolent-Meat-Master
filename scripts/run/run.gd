@@ -59,6 +59,7 @@ var rep_weight := 0.0                 # v0.7.7: kills by their loot weight (the 
 var raw := {}                        # "cut@value" -> [qty, value]
 var mats := {"scrap": 0.0, "bits": 0.0, "chem": 0.0}
 var ings := {}
+var exo := {}                        # v0.7.8: exotic materials (at their own destinations)
 var salvage: Array = []
 var blueprint := ""
 var bp_info := {}
@@ -539,6 +540,13 @@ func _drop_loot(e: Enemy, center: Vector2, killer := -1) -> void:
 		ings[ing] = int(ings.get(ing, 0)) + 1
 		_num(center + Vector2(0, 26), "+1 " + String(WorldDB.INGREDIENTS[ing]["name"]).to_upper(),
 			Color(WorldDB.INGREDIENTS[ing]["color"]), 20, 1.0, 25.0)
+	# v0.7.8: exotic materials, each at its own destination, from threat ExoticDB.DROP_FROM
+	if threat_level >= ExoticDB.DROP_FROM:
+		for xm in ExoticDB.materials_at(dest_id):
+			if rng.randf() < (ExoticDB.ELITE_CHANCE if e.elite else ExoticDB.DROP_CHANCE * lm):
+				var xn := 1 + int(floor((threat_level - ExoticDB.DROP_FROM) / 5.0))
+				exo[xm] = int(exo.get(xm, 0)) + xn
+				_num(center + Vector2(0, 40), "+%d %s" % [xn, String(ExoticDB.MATERIALS[xm]["name"]).to_upper()], Color(ExoticDB.MATERIALS[xm]["color"]), 20, 1.1, 25.0)
 	# salvage + set pieces
 	var it := {}
 	var qb := _quality_bonus()
@@ -793,6 +801,7 @@ func _finish(extracted: bool) -> void:
 		"remote_share": remote.share() if remote else 0.0, "remote_eaten": remote.eaten if remote else 0,         # v0.7.3
 		"remote_called": remote.called if remote else "",
 		"rep_weight": rep_weight,                                                                          # v0.7.7
+		"exo_mats": exo.duplicate(),                                                                       # v0.7.8
 	}
 	GameState.bank_run(result)
 	if run_log:

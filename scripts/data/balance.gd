@@ -295,6 +295,8 @@ static var GLUT_MINUTES := 10.0
 static var GLUT_PRICE_EXP := 0.7
 ## v0.7.7: a destination's START THREAT dial reaches your best threat there minus this.
 static var START_THREAT_GAP := 7
+## v0.7.8: the price of exotic blueprints in favor, times this (the BALANCE menu).
+static var EXOTIC_FAVOR_TUNE := 1.0
 
 
 static func tune_craft_cost(c: Dictionary) -> Dictionary:

@@ -395,7 +395,14 @@ func _faction_info(fac: String) -> void:
 	var prog := Market.rep_progress(fac)
 	_panel.stat("Reputation", "level %d/%d" % [lvl, Balance.REP_LEVELS.size()], col)
 	_panel.bar(prog.x, prog.y, col, 12.0)
-	_panel.note("GOOD-FIT SAUCES EARN REPUTATION WHEN THE TRUCK SELLS HERE.")
+	_panel.note("GETTING OUT OF A RUN HERE EARNS REPUTATION FOR EVERY KILL; SO DO THE CREW'S TRIPS AND GOOD-FIT SAUCES SOLD HERE.")
+	# v0.7.8: favor, for exotic blueprints
+	var fuels := []
+	for fid in FuelDB.ORDER:
+		if ExoticDB.FACTION_OF.get(fid, "") == fac:
+			fuels.append(String(FuelDB.FUELS[fid]["name"]).to_upper())
+	_panel.stat("Favor", UITheme.grouped(int(GameState.favor.get(fac, 0.0))), Color(ItemDB.EXOTIC_COLOR))
+	_panel.note("FAVOR BUYS EXOTIC BLUEPRINTS FOR %s (CRAFT TAB > EXOTICS). YOU EARN IT WITH REPUTATION; SPENDING IT KEEPS YOUR LEVEL." % " AND ".join(PackedStringArray(fuels)), UITheme.TEXT_DIM)
 	var rewards: Dictionary = fd["rewards"]
 	for rl in rewards:
 		var r: Dictionary = rewards[rl]

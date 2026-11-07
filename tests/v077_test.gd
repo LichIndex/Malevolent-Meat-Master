@@ -94,9 +94,10 @@ func _hub() -> Node:
 
 func _identity() -> void:
 	var dir := String(ProjectSettings.get_setting("application/config/custom_user_dir_name"))
-	check(dir == "MalevolentMeatMaster_v077" and GameState.SAVE_PATH == "user://meatmaster_v077_save.json", "v0.7.7 keeps its own save folder and file")
-	check(str(GameState.OLD_SAVES[0][0]) == "v0.7.6" and str(GameState.OLD_SAVES[0][2]) == "meatmaster_v076_save.json", "a v0.7.6 save is the first one offered for import")
-	check(Wiki._version() == "v0.7.7", "the guide is for v0.7.7")
+	# (v0.7.8 runs these checks too)
+	check(dir in ["MalevolentMeatMaster_v077", "MalevolentMeatMaster_v078"] and GameState.SAVE_PATH == "user://meatmaster_%s_save.json" % dir.trim_prefix("MalevolentMeatMaster_"), "this build keeps its own save folder and file")
+	check(str(GameState.OLD_SAVES[0][0]) in ["v0.7.6", "v0.7.7"] and str(GameState.OLD_SAVES[0][1]) != dir, "the newest older build's save is the first one offered for import")
+	check(Wiki._version() == "v" + dir.trim_prefix("MalevolentMeatMaster_v").insert(1, ".").insert(3, "."), "the guide is for this build")
 
 
 # ----------------------------------------------------------------------- tabs

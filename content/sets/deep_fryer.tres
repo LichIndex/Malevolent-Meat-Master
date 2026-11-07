@@ -6,7 +6,7 @@
 
 [sub_resource type="Resource" id="Resource_lrww0"]
 script = ExtResource("1_xxseb")
-text = "Fryer Oil kills drop +25% raw cuts"
+text = "Kills drop +25% raw meat"
 kill_cuts = 0.25
 
 [sub_resource type="Resource" id="Resource_8xdrg"]
@@ -16,11 +16,8 @@ near_pct = 0.4
 
 [sub_resource type="Resource" id="Resource_qjxgk"]
 script = ExtResource("1_xxseb")
-text = "BATTERED: mutants within 220 px take +1% per stack on them (up to +60%), and fried cuts sell for +50%"
-transform_name = "Batter"
-transform_color = Color(1, 0.7019608, 0.2784314, 1)
+text = "BATTERED: mutants within 220 px take +1% per stack on them (up to +60%)"
 battered = 0.01
-fried = 0.5
 battered_cap = 0.6
 [sub_resource type="Resource" id="Resource_03qcp"]
 script = ExtResource("2_qymde")
@@ -96,7 +93,6 @@ script = ExtResource("3_fxmlr")
 id = "deep_fryer"
 display_name = "Deep Fryer"
 color = Color(1, 0.7019608, 0.2784314, 1)
-fuel = "fuel_fryer"
 drops_at = "sewer_delta"
 build = "Brawler"
 pieces = Array[ExtResource("2_qymde")]([SubResource("Resource_03qcp"), SubResource("Resource_eny7n"), SubResource("Resource_fixon"), SubResource("Resource_6gl53"), SubResource("Resource_v0610_deep_fryer_line"), SubResource("Resource_v0610_deep_fryer_chassis"), SubResource("Resource_v0610_deep_fryer_pump")])

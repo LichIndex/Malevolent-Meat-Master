@@ -607,6 +607,12 @@ func show_result(r: Dictionary) -> void:
 		var lvl := Market.rep_level(rf)
 		lines.append(dim % "REPUTATION" + "[color=%s]+%d %s[/color]  [color=#a8977c](level %d%s)[/color]" % [good, int(round(float(r["rep_gain"]))),
 			WorldDB.FACTIONS[rf]["name"], lvl, ("" if lvl >= Balance.REP_LEVELS.size() else ", %d / %d to the next" % [int(pr.x), int(pr.y)])])
+	var xb: Dictionary = r.get("exo_banked", {})          # v0.7.8: exotic materials (a death keeps what materials keep)
+	if not (r.get("exo_mats", {}) as Dictionary).is_empty():
+		var xs := []
+		for xm in r["exo_mats"]:
+			xs.append("%d %s" % [int(xb.get(xm, 0)), String(ExoticDB.MATERIALS[xm]["name"]).to_upper()])
+		lines.append(dim % "EXOTIC" + "[color=#%s]%s[/color]%s" % [ItemDB.EXOTIC_COLOR, ", ".join(PackedStringArray(xs)), "" if extracted else "  [color=%s](THE REST LOST)[/color]" % bad])
 	if int(r.get("start_threat", 0)) > 0:
 		lines.append(dim % "STARTED AT" + "threat %d" % int(r["start_threat"]))
 	if bool(r.get("eightball_stopped", false)):

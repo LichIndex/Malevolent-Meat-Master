@@ -148,6 +148,14 @@ func _run() -> void:
 	await _shot("09_bench_sets")
 	ct.show_page("BENCH")
 	await _shot("09b_bench_bench")
+	# v0.7.8: exotic parts (Sewer Kings at level 3 with favor, one blueprint owned)
+	GameState.rep["sewer"] = 200.0
+	GameState.favor["sewer"] = 340.0
+	GameState.exotic_blueprints = ["exo_lard_igniter_1"]
+	GameState.exo_mats["exo_tallow"] = 14
+	ct.exo_fuel = "fuel_lard"
+	ct.show_page("EXOTICS")
+	await _shot("09c_exotics")
 	hub.show_tab(hub.TAB_REFINE)
 	var rt: RefineTab = hub.refine_tab
 	for it in GameState.stash:

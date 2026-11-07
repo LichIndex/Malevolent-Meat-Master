@@ -45,7 +45,7 @@ func _identity() -> void:
 	var dir := String(ProjectSettings.get_setting("application/config/custom_user_dir_name"))
 	check((dir.begins_with("MalevolentMeatMaster_v06") or dir.begins_with("MalevolentMeatMaster_v07")) and GameState.SAVE_PATH == "user://meatmaster_%s_save.json" % dir.trim_prefix("MalevolentMeatMaster_"),
 		"this build keeps its own save folder and file (%s)" % dir)
-	check(str(GameState.OLD_SAVES[0][0]) in ["v0.6.3", "v0.6.4", "v0.6.5", "v0.6.6", "v0.6.7", "v0.6.8", "v0.6.9", "v0.6.10", "v0.7.0", "v0.7.1", "v0.7.2", "v0.7.3", "v0.7.4", "v0.7.5", "v0.7.6"] and str(GameState.OLD_SAVES[0][1]) != dir, "the newest older build's save is the first one offered for import (%s)" % str(GameState.OLD_SAVES[0][0]))
+	check(str(GameState.OLD_SAVES[0][0]) in ["v0.6.3", "v0.6.4", "v0.6.5", "v0.6.6", "v0.6.7", "v0.6.8", "v0.6.9", "v0.6.10", "v0.7.0", "v0.7.1", "v0.7.2", "v0.7.3", "v0.7.4", "v0.7.5", "v0.7.6", "v0.7.7"] and str(GameState.OLD_SAVES[0][1]) != dir, "the newest older build's save is the first one offered for import (%s)" % str(GameState.OLD_SAVES[0][0]))
 
 
 func _lean_data() -> void:
@@ -58,7 +58,7 @@ func _lean_data() -> void:
 	check(others and G.affix_lean("nowhere").is_empty(), "no other map leans (and an unknown map is no lean)")
 	check(absf(G.growth("rust_flats", "health") - 1.12) < 1e-6 and absf(G.growth("rust_flats", "armor") - 1.28) < 1e-6
 		and absf(G.growth("rust_flats", "shield") - 1.10) < 1e-6, "Rust Flats difficulty is unchanged (health x1.12, armor x1.28, shields x1.10)")
-	check(ItemDB.AFFIXES.has("molten") and String(ItemDB.AFFIXES["molten"]["fuel"]) == "fuel_thermite", "Molten is the Thermite affix the lean names")
+	check(ItemDB.AFFIXES.has("molten") and not ItemDB.AFFIXES["molten"].has("fuel"), "Molten, the affix the lean names, works on every fuel (v0.7.8)")
 
 
 func _molten_share(dest: String, set_pieces: bool) -> float:

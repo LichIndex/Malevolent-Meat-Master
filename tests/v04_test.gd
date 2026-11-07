@@ -444,8 +444,10 @@ func _make_jobs() -> void:
 	for sid in ["deep_fryer", "pit_boss", "meltdown", "steeple", "boiler_room", "thrift_shop", "slow_cooker", "cocktail_hour", "bandolier", "moonshine_run"]:
 		var j := _base_job("set_" + sid)
 		j["sets"] = [sid]
-		var sf := String(SetDB.SETS[sid]["fuel"])
-		j["fuels"] = [sf] if sf != "" else ["fuel_lard"]
+		# v0.7.8: sets work on every fuel; run each on the fuel it used to be tied to
+		var home := {"deep_fryer": "fuel_fryer", "meltdown": "fuel_rad", "boiler_room": "fuel_hooch", "moonshine_run": "fuel_hooch"}
+		var sf := String(SetDB.SETS[sid].get("fuel", ""))
+		j["fuels"] = [sf] if sf not in ["", "all"] else [String(home.get(sid, "fuel_lard"))]
 		if sid in ["cocktail_hour", "bandolier", "moonshine_run"]:
 			j["fuels"].append("fuel_napalm" if not j["fuels"].has("fuel_napalm") else "fuel_ion")
 		jobs.append(j)

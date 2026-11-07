@@ -6,20 +6,18 @@
 
 [sub_resource type="Resource" id="Resource_mvmpr"]
 script = ExtResource("1_2uj43")
-text = "Hooch tanks +50% capacity"
+text = "Tanks +50% capacity"
 stat_1 = "capacity_pct"
 amount_1 = 0.5
 
 [sub_resource type="Resource" id="Resource_wjuiv"]
 script = ExtResource("1_2uj43")
-text = "Swapping to Hooch fires +60% flow for 2 s"
+text = "Swapping tanks fires +60% flow for 2 s"
 swap_flow = 0.6
 
 [sub_resource type="Resource" id="Resource_lfmn5"]
 script = ExtResource("1_2uj43")
-text = "STILL HOT: Hooch units also apply a stack of the fuel fired before them; Hooch stacks +60% damage"
-transform_name = "Smuggler's Hooch"
-transform_color = Color(0.9098039, 0.8784314, 0.6901961, 1)
+text = "STILL HOT: every unit also applies a stack of the fuel fired before it; +60% stack damage"
 still_hot = true
 stat_1 = "potency_pct"
 amount_1 = 0.6
@@ -98,7 +96,6 @@ script = ExtResource("3_la38c")
 id = "moonshine_run"
 display_name = "Moonshine Run"
 color = Color(0.9098039, 0.8784314, 0.6901961, 1)
-fuel = "fuel_hooch"
 drops_at = "outskirts"
 build = "Juggler"
 pieces = Array[ExtResource("2_3yo1x")]([SubResource("Resource_425fr"), SubResource("Resource_7wf0d"), SubResource("Resource_h3ad0"), SubResource("Resource_mcfjw"), SubResource("Resource_v0610_moonshine_run_chassis"), SubResource("Resource_v0610_moonshine_run_igniter"), SubResource("Resource_v0610_moonshine_run_shroud")])

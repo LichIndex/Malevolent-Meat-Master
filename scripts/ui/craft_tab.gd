@@ -1,16 +1,18 @@
 class_name CraftTab
 extends Control
 ## v0.7.7: the CRAFT tab (the Workbench's crafting pages, which used to share a narrow column
-## of the Production tab). Left: the page (PARTS, SET BLUEPRINTS, BENCH & LIBRARY), and for
-## PARTS the slot and tier. Right: the page laid out in two columns of cards. The actions and
-## texts are WorkbenchPanel's.
+## of the Production tab). Left: the page (PARTS, SET BLUEPRINTS, EXOTICS, BENCH & LIBRARY), and
+## for PARTS the slot and tier, for EXOTICS (v0.7.8) the fuel and slot. Right: the page laid out
+## in two columns of cards. The actions and texts are WorkbenchPanel's (exotics: GameState's).
 
-const PAGES := ["PARTS", "SETS", "BENCH"]
-const PAGE_NAMES := {"PARTS": "PARTS", "SETS": "SET BLUEPRINTS", "BENCH": "BENCH & LIBRARY"}
+const PAGES := ["PARTS", "SETS", "EXOTICS", "BENCH"]
+const PAGE_NAMES := {"PARTS": "PARTS", "SETS": "SET BLUEPRINTS", "EXOTICS": "EXOTICS", "BENCH": "BENCH & LIBRARY"}
 const CARD_W := 356.0
 
 var wb := WorkbenchPanel.new()
 var page := "PARTS"
+var exo_fuel := "fuel_lard"          # v0.7.8: the EXOTICS page's fuel
+var exo_slot := ""                   # "" = every slot
 var _left: PanelKit
 var _scroll: ScrollContainer
 var _body: VBoxContainer
@@ -66,6 +68,8 @@ func _rebuild() -> void:
 			_parts()
 		"SETS":
 			_sets()
+		"EXOTICS":
+			_exotics()
 		"BENCH":
 			_bench()
 	_restore.call_deferred(keep)
@@ -87,6 +91,9 @@ func _build_left() -> void:
 		b.add_theme_font_size_override("font_size", 16)
 		b.pressed.connect(_pick_page.bind(p))
 		_left.add_child(b)
+	if page == "EXOTICS":
+		_exotic_left()
+		return
 	if page != "PARTS":
 		return
 	_left.sep()
@@ -205,6 +212,105 @@ func _sets() -> void:
 		var g := _grid()
 		for sid in by_build[build_name]:
 			wb._set_block(_card(g), sid)
+
+
+# ----------------------------------------------------------------------- v0.7.8: exotics
+func _exotic_left() -> void:
+	_left.sep()
+	_left.note("FUEL", UITheme.ACCENT)
+	for fid in FuelDB.ORDER:
+		if not ExoticDB.FACTION_OF.has(fid):
+			continue
+		var b := UITheme.button(String(FuelDB.FUELS[fid]["name"]).to_upper())
+		b.name = "fuel_" + fid
+		b.toggle_mode = true
+		b.set_pressed_no_signal(fid == exo_fuel)
+		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
+		b.custom_minimum_size = Vector2(0, 32)
+		b.add_theme_font_size_override("font_size", 15)
+		b.add_theme_color_override("font_color", FuelDB.color_of(fid))
+		b.clip_text = true
+		b.pressed.connect(_pick_exo_fuel.bind(fid))
+		_left.add_child(b)
+	_left.note("SLOT", UITheme.ACCENT)
+	var opt := OptionButton.new()
+	opt.name = "ExoSlot"
+	opt.focus_mode = Control.FOCUS_NONE
+	opt.add_theme_font_size_override("font_size", 15)
+	opt.custom_minimum_size = Vector2(0, 32)
+	opt.add_item("EVERY SLOT")
+	var ids := [""]
+	for slot in ExoticDB.SLOTS:
+		opt.add_item(String(ItemDB.SLOT_NAMES[slot]).to_upper())
+		ids.append(slot)
+	opt.select(maxi(0, ids.find(exo_slot)))
+	opt.item_selected.connect(func(i):
+		exo_slot = ids[i]
+		_scroll.scroll_vertical = 0
+		_rebuild())
+	_left.add_child(opt)
+
+
+func _pick_exo_fuel(fid: String) -> void:
+	exo_fuel = fid
+	Sfx.play("ui_click", -10.0)
+	_scroll.scroll_vertical = 0
+	_rebuild()
+
+
+func _exotics() -> void:
+	var G := GameState
+	var fac: String = ExoticDB.FACTION_OF[exo_fuel]
+	var mat := ExoticDB.material_of(exo_fuel)
+	var md: Dictionary = ExoticDB.MATERIALS[mat]
+	_note("EXOTIC %s PARTS RESHAPE %s WHEREVER IT'S LOADED: WORN IN THEIR SLOT, OR AS THE MOD ON ANY TANK. THE %s SELL THEIR BLUEPRINTS FOR FAVOR (EARNED WITH REPUTATION; SPENDING IT KEEPS YOUR LEVEL): RANK I AT LEVEL %d, II AT %d, III AT %d." % [
+		String(FuelDB.FUELS[exo_fuel]["name"]).to_upper(), String(FuelDB.FUELS[exo_fuel]["name"]).to_upper(), String(WorldDB.FACTIONS[fac]["name"]).to_upper(),
+		int(ExoticDB.RANK_LEVEL[1]), int(ExoticDB.RANK_LEVEL[2]), int(ExoticDB.RANK_LEVEL[3])], UITheme.TEXT)
+	_note("%s: LEVEL %d, %s FAVOR.  %s: %d (DROPS AT %s FROM THREAT %d)." % [String(WorldDB.FACTIONS[fac]["name"]).to_upper(), Market.rep_level(fac),
+		UITheme.grouped(int(G.favor.get(fac, 0.0))), String(md["name"]).to_upper(), int(G.exo_mats.get(mat, 0)),
+		String(WorldDB.DESTINATIONS[md["dest"]]["name"]).to_upper(), ExoticDB.DROP_FROM], Color(ItemDB.EXOTIC_COLOR))
+	var g := _grid()
+	for id in ExoticDB.for_fuel(exo_fuel):
+		var ex := ExoticDB.get_exotic(id)
+		if exo_slot != "" and ex["slot"] != exo_slot:
+			continue
+		_exotic_card(_card(g), id)
+
+
+func _exotic_card(k: PanelKit, id: String) -> void:
+	var G := GameState
+	var ex := ExoticDB.get_exotic(id)
+	var r := int(ex["rank"])
+	k.name = "exo_" + id
+	k.header(ex["name"], Color(ItemDB.EXOTIC_COLOR), ItemDB.SLOT_ICONS[ex["slot"]], "exotic %s · %s · %s lane" % [ExoticDB.RANK_NAMES[r],
+		ItemDB.SLOT_NAMES[ex["slot"]], ItemDB.ARCHETYPES.get(ex["lane"], {}).get("name", "")])
+	k.text("[color=#ffd27a]%s[/color]" % String(ex["bonus"]["text"]).to_upper())
+	var owned := G.stash.filter(func(it): return G.item_exotic(it) == id).size()
+	if G.exotic_blueprints.has(id):
+		var b := k.action("CRAFT", G.exotic_cost(id), _craft_exotic.bind(id), G.can_afford(G.exotic_cost(id)), ItemDB.SLOT_ICONS[ex["slot"]])
+		b.name = "CraftExotic"
+		if owned > 0:
+			k.note("YOU HAVE %d." % owned, UITheme.GOOD)
+	elif not G.exotic_open(id):
+		k.note("BLUEPRINT: NEEDS %s REPUTATION LEVEL %d." % [String(WorldDB.FACTIONS[ex["faction"]]["name"]).to_upper(), int(ExoticDB.RANK_LEVEL[r])], UITheme.BAD)
+	else:
+		var b := k.action("BLUEPRINT", {"favor": G.exotic_favor_cost(id)}, _buy_exotic.bind(id), G.can_buy_exotic_blueprint(id), "icon_shards")
+		b.name = "BuyExotic"
+		b.tooltip_text = "%d %s favor (you have %d)" % [G.exotic_favor_cost(id), WorldDB.FACTIONS[ex["faction"]]["name"], int(G.favor.get(ex["faction"], 0.0))]
+
+
+func _buy_exotic(id: String) -> void:
+	if GameState.buy_exotic_blueprint(id):
+		Sfx.play("buy", -6.0)
+		GameState.notify.emit("Exotic blueprint: " + String(ExoticDB.get_exotic(id)["name"]), Color(ItemDB.EXOTIC_COLOR))
+
+
+func _craft_exotic(id: String) -> void:
+	var it := GameState.craft_exotic(id)
+	if it.is_empty():
+		return
+	Sfx.play("craft", -2.0)
+	GameState.notify.emit("Crafted: " + GameState.item_name(it), Color(ItemDB.EXOTIC_COLOR))
 
 
 func _bench() -> void:

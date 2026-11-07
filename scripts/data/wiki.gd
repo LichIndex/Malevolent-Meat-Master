@@ -23,6 +23,7 @@ static func pages() -> Array:
 		{"id": "gun", "title": "The flamethrower", "md": _gun()},
 		{"id": "parts", "title": "Parts and loot lanes", "md": _parts()},
 		{"id": "sets", "title": "Sets", "md": _sets()},
+		{"id": "exotics", "title": "Exotic parts", "md": _exotics()},
 		{"id": "fuels", "title": "Fuels and stills", "md": _fuels()},
 		{"id": "mutants", "title": "Mutants", "md": _mutants()},
 		{"id": "places", "title": "Destinations and factions", "md": _places()},
@@ -219,6 +220,8 @@ static func _mat(id: String) -> String:
 		return "Blueprint Shards"
 	if id == "mutagen":
 		return "Mutagen"
+	if ExoticDB.MATERIALS.has(id):
+		return String(ExoticDB.MATERIALS[id]["name"])
 	return String(WorldDB.MATERIALS.get(id, {}).get("name", id))
 
 
@@ -543,7 +546,7 @@ static func _parts() -> String:
 
 static func _sets() -> String:
 	var L := PackedStringArray()
-	L.append("- Every set has a piece for each of the seven slots. Wearing **2, 3 and 4 pieces** turns on its three bonuses. A piece is a normal part of its tier and slot (it rolls a lane and affixes too).")
+	L.append("- Every set has a piece for each of the seven slots. Wearing **2, 3 and 4 pieces** turns on its three bonuses, and every bonus works on **every fuel** (since v0.7.8; the fuel transformations moved to exotic parts). A piece is a normal part of its tier and slot (it rolls a lane and affixes too).")
 	L.append("- **Where they drop:** set pieces come from salvage crates (%s of them) and elites (%s). A set piece found at a destination comes %s of the time from a set that drops there; the rest from any common set, and %s from a rare one." % [
 		_p(Balance.SET_CRATE_CHANCE, false), _p(Balance.ELITE_SET_CHANCE, false), _p(Balance.HOME_SET_CHANCE, false), _p(Balance.RARE_SET_CHANCE, false)])
 	L.append("- **Blueprints:** breaking a piece down (Loadout > Stash) gives %d + 2 × its quality Blueprint Shards. A set's blueprint costs %d Shards (Workbench > SETS), then you craft its pieces for ◆ and materials. Faction reputation gives some blueprints too, and Hellmouth's needs one found Hellmouth piece first (or the Glow Cult's top reputation)." % [Balance.SHARDS_PER_BREAKDOWN, Balance.SET_BLUEPRINT_COST])
@@ -558,6 +561,42 @@ static func _sets() -> String:
 			L.append("%s build · %s · %s" % [b, _fuel(sd["fuel"]) if String(sd["fuel"]) != "" else "all fuels", where])
 			for tier in [2, 3, 4]:
 				L.append("- **%d pieces:** %s" % [tier, sd["bonus"][tier]["text"]])
+	return "\n".join(L)
+
+
+## v0.7.8: exotic parts, from ExoticDB.
+static func _exotics() -> String:
+	var L := PackedStringArray()
+	L.append("Three exotic parts for every fuel in every slot (%d in all). Each one **reshapes its fuel wherever that fuel is loaded**: worn in its slot, or fitted as the tank mod on any tank. The top rank's igniter transforms the fuel (Grease Bomb, Frost Napalm, Molten Slag, Arc Gel, Smuggler's Hooch, Hot Syrup, Batter)." % ExoticDB.all_ids().size())
+	L.append("")
+	L.append("### Getting one")
+	L.append("- **Blueprint:** bought from the faction that deals in the fuel (CRAFT tab > EXOTICS) with **favor**. Every reputation point you earn also earns a point of favor; spending favor never lowers your reputation level. Rank I needs reputation level %d, rank II level %d, rank III level %d." % [int(ExoticDB.RANK_LEVEL[1]), int(ExoticDB.RANK_LEVEL[2]), int(ExoticDB.RANK_LEVEL[3])])
+	L.append("- **Crafting:** Energy Sprinkles, Blueprint Shards, the slot's T4 material and the fuel's **exotic material**. It's always T4, on the slot's lane for its rank (rank 1 the slot's first lane, and so on), and rolls quality, affixes and a behavior like a set piece. Exotics can be refined, but not re-forged into another lane, and SCRAP SHOWN leaves them alone; scrapping one gives back half its exotic material.")
+	L.append("- **Exotic materials** drop only at their destination, from threat %d: %s a kill (an ordinary mutant counts its loot weight), %s from elites; one each, +1 for every 5 threat levels past %d. Crew trips bring them home too." % [
+		ExoticDB.DROP_FROM, _pp(ExoticDB.DROP_CHANCE), _p(ExoticDB.ELITE_CHANCE, false), ExoticDB.DROP_FROM])
+	L.append("")
+	var mrows := []
+	for m in ExoticDB.MAT_ORDER:
+		var md: Dictionary = ExoticDB.MATERIALS[m]
+		mrows.append([md["name"], _fuel(md["fuel"]), _dest(md["dest"]), WorldDB.FACTIONS[ExoticDB.FACTION_OF[md["fuel"]]]["name"]])
+	L.append(_table(["Material", "Fuel", "Drops at", "Blueprints from"], mrows))
+	L.append("")
+	var rrows := []
+	for r in range(1, 4):
+		rrows.append([ExoticDB.RANK_NAMES[r], "level %d" % int(ExoticDB.RANK_LEVEL[r]), "%d favor" % int(ExoticDB.RANK_FAVOR[r]),
+			"%s + %d Blueprint Shards + %d exotic material + the slot's T4 material" % [_money(float(ExoticDB.RANK_CASH[r])), int(ExoticDB.RANK_SHARDS[r]), int(ExoticDB.RANK_MAT[r])]])
+	L.append(_table(["Rank", "Reputation", "Blueprint", "Crafting"], rrows))
+	for fid in FuelDB.ORDER:
+		if not ExoticDB.FACTION_OF.has(fid):
+			continue
+		L.append("")
+		L.append("### %s" % _fuel(fid))
+		L.append("Blueprints from the %s; crafted with %s (%s)." % [WorldDB.FACTIONS[ExoticDB.FACTION_OF[fid]]["name"], ExoticDB.MATERIALS[ExoticDB.material_of(fid)]["name"], _dest(ExoticDB.MATERIALS[ExoticDB.material_of(fid)]["dest"])])
+		var rows := []
+		for id in ExoticDB.for_fuel(fid):
+			var ex := ExoticDB.get_exotic(id)
+			rows.append([_slot(ex["slot"]), ExoticDB.RANK_NAMES[int(ex["rank"])], ex["name"], ItemDB.ARCHETYPES.get(ex["lane"], {}).get("name", ""), ex["bonus"]["text"]])
+		L.append(_table(["Slot", "Rank", "Part", "Lane", "Effect"], rows))
 	return "\n".join(L)
 
 
@@ -696,6 +735,7 @@ static func _places() -> String:
 		_n(Balance.REP_PER_KILL), _n(Balance.REP_ELITE_KILLS), int(round(2800.0 * Balance.REP_PER_KILL))])
 	L.append("- **The crew:** a cat's trip there earns %s of the same." % _p(Balance.CREW_REP_SHARE, false))
 	L.append("- **Selling there:** a cut sold earns %s × (fit - 1) points when the fit is over ×1." % _n(Balance.REP_PER_GOOD_CUT))
+	L.append("- Every point also earns a point of **favor** with that faction, to spend on exotic blueprints (see Exotic parts) without losing reputation.")
 	return "\n".join(L)
 
 

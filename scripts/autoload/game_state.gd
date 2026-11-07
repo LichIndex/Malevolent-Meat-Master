@@ -8,7 +8,7 @@ signal changed                       # structural change: rebuild UI
 signal ticked                        # idle tick: refresh numbers/timers
 signal notify(text: String, color: Color)
 
-const SAVE_PATH := "user://meatmaster_v077_save.json"
+const SAVE_PATH := "user://meatmaster_v078_save.json"
 const SAVE_VERSION := 3            # 3 = v0.4 (loadouts, lanes, Library); 2 = v0.3, still loads
 
 var save_path: String = SAVE_PATH
@@ -115,6 +115,11 @@ var eightball := {}                  # {} = not hired; {on, since, runs}
 # v0.7.7: a destination's START THREAT dial (up to your best there minus Balance.START_THREAT_GAP)
 var start_dial := {}                 # dest -> threat
 var glut := 1.0                      # v0.7.7: how much faster than normal the counter is selling (1 = no glut)
+# v0.7.8: exotic parts (ExoticDB): favor to buy their blueprints (earned with reputation, spent
+# without losing levels), the blueprints you own, and the exotic materials they're crafted from
+var favor := {}                      # faction -> points
+var exotic_blueprints: Array = []    # exotic ids
+var exo_mats := {}                   # exotic material id -> count
 
 
 func _ready() -> void:
@@ -293,6 +298,13 @@ func _reset_state() -> void:
 	eightball = {}
 	start_dial = {}
 	glut = 1.0
+	favor = {}
+	for f in WorldDB.FACTIONS:
+		favor[f] = 0.0
+	exotic_blueprints = []
+	exo_mats = {}
+	for m in ExoticDB.MAT_ORDER:
+		exo_mats[m] = 0
 	# a starter pinch of ingredients so the kitchen is usable on day one
 	ingredients = {"rad_pepper": 3, "bone_marrow": 3, "glow_honey": 3, "rust_salt": 2}
 	sauces = [{"recipe": "basic_rub", "taste": [2.0, 0.0, 2.0], "portions": Balance.BATCH_PORTIONS, "value_mult": 1.0}]
@@ -320,6 +332,7 @@ func save_game() -> void:
 		"remote_on": remote_on, "remote_truck": remote_truck,
 		"chef": chef, "chef_acc": _chef_acc,
 		"eightball": eightball, "start_dial": start_dial,
+		"favor": favor, "exotic_blueprints": exotic_blueprints, "exo_mats": exo_mats, "affix_ver": AFFIX_VER,
 	}
 	# v0.6.2: write a temp file, then swap it in, keeping the previous save as .bak.
 	# A crash or power cut mid-write used to leave a cut-off save that the next
@@ -390,6 +403,7 @@ func _set_aside(path: String) -> String:
 ## Saves from earlier versions, newest first: label, user folder, file, save version.
 ## Each version keeps its own user folder, so playing one never touches another.
 const OLD_SAVES := [
+	["v0.7.7", "MalevolentMeatMaster_v077", "meatmaster_v077_save.json", 3],
 	["v0.7.6", "MalevolentMeatMaster_v076", "meatmaster_v076_save.json", 3],
 	["v0.7.5", "MalevolentMeatMaster_v075", "meatmaster_v075_save.json", 3],
 	["v0.7.4", "MalevolentMeatMaster_v074", "meatmaster_v074_save.json", 3],
@@ -633,6 +647,21 @@ func _load_data(d: Dictionary) -> bool:
 		for k in sd:
 			if WorldDB.DESTINATIONS.has(k):
 				start_dial[k] = maxi(0, int(sd[k]))
+	# v0.7.8: favor starts at the reputation you already had (so nothing earned is lost)
+	favor = {}
+	var fv = d.get("favor", null)
+	for f in WorldDB.FACTIONS:
+		favor[f] = maxf(0.0, float(fv.get(f, 0.0))) if fv is Dictionary else float(rep.get(f, 0.0))
+	exotic_blueprints = []
+	for x in d.get("exotic_blueprints", []):
+		if not ExoticDB.get_exotic(str(x)).is_empty() and not exotic_blueprints.has(str(x)):
+			exotic_blueprints.append(str(x))
+	exo_mats = {}
+	var em = d.get("exo_mats", {})
+	for m in ExoticDB.MAT_ORDER:
+		exo_mats[m] = maxi(0, int(em.get(m, 0))) if em is Dictionary else 0
+	if int(d.get("affix_ver", 1)) < AFFIX_VER:
+		_migrate_affixes_v078()
 	return true
 
 
@@ -791,6 +820,9 @@ func can_afford(cost: Dictionary) -> bool:
 		elif mats.has(k):
 			if mats[k] < float(cost[k]) - 0.0001:
 				return false
+		elif ExoticDB.MATERIALS.has(k):
+			if int(exo_mats.get(k, 0)) < int(cost[k]):
+				return false
 	return true
 
 
@@ -806,6 +838,8 @@ func pay(cost: Dictionary) -> bool:
 			mutagen -= int(cost[k])
 		elif mats.has(k):
 			mats[k] = maxf(0.0, mats[k] - float(cost[k]))
+		elif ExoticDB.MATERIALS.has(k):
+			exo_mats[k] = maxi(0, int(exo_mats.get(k, 0)) - int(cost[k]))
 	return true
 
 
@@ -906,6 +940,15 @@ func part_stats(it: Dictionary) -> Dictionary:
 
 func item_set(it: Dictionary) -> String:
 	return ItemDB.part_def(it.get("base", "")).get("set", "")
+
+
+## v0.7.8: the exotic id of an exotic part ("" otherwise).
+func item_exotic(it: Dictionary) -> String:
+	return String(ItemDB.part_def(it.get("base", "")).get("exotic", ""))
+
+
+func is_exotic(it: Dictionary) -> bool:
+	return item_exotic(it) != ""
 
 
 func is_equipped(uid: int) -> bool:
@@ -1169,7 +1212,7 @@ func can_scrap(it: Dictionary) -> bool:
 
 ## v0.6.7: mass scrap leaves keystones alone too (scrap those one at a time).
 func mass_scrap_ok(it: Dictionary) -> bool:
-	return can_scrap(it) and not ItemDB.part_def(it.get("base", "")).has("keystone")
+	return can_scrap(it) and not ItemDB.part_def(it.get("base", "")).has("keystone") and not is_exotic(it)
 
 
 ## The part's scrap payout, applied: Library, Mutagen, its lane blueprint, then shards for a
@@ -1189,6 +1232,12 @@ func _scrap_gains(it: Dictionary) -> Dictionary:
 		shards += s
 		out["shards"] = s
 		return out
+	if is_exotic(it):
+		# v0.7.8: half its exotic material back
+		var ex := ExoticDB.get_exotic(item_exotic(it))
+		var back := int(floor(float(ExoticDB.RANK_MAT[int(ex["rank"])]) * 0.5))
+		exo_mats[ex["material"]] = int(exo_mats.get(ex["material"], 0)) + back
+		out["exo"] = {ex["material"]: back}
 	var v := scrap_value(it)
 	for m in v:
 		add_mat(m, float(v[m]), false)          # like run loot, scrapping can overfill storage
@@ -1654,7 +1703,7 @@ func reforge_cost(it: Dictionary) -> Dictionary:
 
 
 func can_reforge(it: Dictionary, lane: String) -> bool:
-	if it.is_empty() or ItemDB.part_def(it["base"]).has("keystone"):
+	if it.is_empty() or ItemDB.part_def(it["base"]).has("keystone") or is_exotic(it):
 		return false
 	var a: Dictionary = ItemDB.ARCHETYPES.get(lane, {})
 	return not a.is_empty() and a["slot"] == item_slot(it) and lane != item_lane(it) and lane_blueprints.has(lane) and item_tier(it) >= 1
@@ -2271,6 +2320,8 @@ func item_short_name(it: Dictionary) -> String:
 func item_color(it: Dictionary) -> Color:
 	if it.is_empty():
 		return UITheme.TEXT_DIM
+	if is_exotic(it):
+		return Color(ItemDB.EXOTIC_COLOR)
 	if item_set(it) != "":
 		return Color(ItemDB.SET_PIECE_COLOR)
 	return ItemDB.tier_color(item_tier(it))
@@ -2345,6 +2396,10 @@ func item_lane_lines(it: Dictionary) -> Array:
 	if arch.is_empty():
 		return out
 	var is_key := ItemDB.part_def(it.get("base", "")).has("keystone")
+	if is_exotic(it):
+		var ex := ExoticDB.get_exotic(item_exotic(it))
+		out.append("[color=#%s]EXOTIC %s · %s · %s[/color]" % [ItemDB.EXOTIC_COLOR, ExoticDB.RANK_NAMES[int(ex["rank"])], String(FuelDB.FUELS[ex["fuel"]]["name"]).to_upper(),
+			String(ex["bonus"]["text"]).to_upper()])
 	if is_key:
 		out.append("[color=#ff5a2a]KEYSTONE: %s[/color]" % String(arch.get("name", "")).to_upper())
 		out.append("[color=#ffb43b]▲ %s[/color]" % String(arch.get("rule", "")).to_upper())
@@ -2388,6 +2443,11 @@ func cost_text(cost: Dictionary) -> String:
 			parts.append("%d %s" % [int(cost[m]), m.to_upper()])
 	if cost.has("mutagen"):
 		parts.append("%d MUTAGEN" % int(cost["mutagen"]))
+	for m in ExoticDB.MAT_ORDER:
+		if cost.has(m) and int(cost[m]) > 0:
+			parts.append("%d %s" % [int(cost[m]), String(ExoticDB.MATERIALS[m]["name"]).to_upper()])
+	if cost.has("favor"):
+		parts.append("%d FAVOR" % int(cost["favor"]))
 	return " + ".join(PackedStringArray(parts))
 
 
@@ -2607,6 +2667,29 @@ func compute_loadout() -> Dictionary:
 			EffectMechanics.merge_max(beh if fuel == "" else fbeh[fuel], b["mechanics"])
 			if b.has("transform"):
 				transforms[fuel if fuel != "" else "all"] = b["transform"]
+	# v0.7.8: exotic parts reshape their fuel wherever it's loaded (worn, or as any tank's mod)
+	var exo_items := []
+	for slot in parts:
+		if is_exotic(parts[slot]):
+			exo_items.append(parts[slot])
+	for t in tanks:
+		var mi := find_item(int(t.get("mod", 0)))
+		if is_exotic(mi):
+			exo_items.append(mi)
+	var exotic_lines := []
+	for xi in exo_items:
+		var ex := ExoticDB.get_exotic(item_exotic(xi))
+		if ex.is_empty():
+			continue
+		var xf: String = ex["fuel"]
+		var xb: Dictionary = ex["bonus"]
+		exotic_lines.append("%s: %s" % [ex["name"], xb["text"]])
+		for k in xb["stats"]:
+			var tgt: Dictionary = fm[xf] if bool(ItemDB.STATS.get(k, {}).get("per_fuel", true)) else g
+			tgt[k] = float(tgt.get(k, 0.0)) + float(xb["stats"][k])
+		EffectMechanics.merge_max(fbeh[xf], xb["mechanics"])
+		if xb.has("transform"):
+			transforms[xf] = xb["transform"]
 	# archetype lanes and keystones: stat lines go to every fuel, mechanics to every tank
 	var pmult := {}
 	var lane_lines := []
@@ -2730,6 +2813,7 @@ func compute_loadout() -> Dictionary:
 	s["armor_regen"] = minf(float(armor["regen"]), Balance.ARMOR_REGEN_CAP)
 	s["set_counts"] = set_counts
 	s["set_lines"] = set_lines
+	s["exotic_lines"] = exotic_lines
 	s["behaviors"] = beh
 	s["behavior_ids"] = behavior_ids
 	s["hellmouth"] = endless
@@ -2947,6 +3031,89 @@ func feed_shoggoth() -> int:
 	_note("KITCHEN", "fed the shoggoth for %d" % v)
 	_commit()
 	return v
+
+
+# ======================================================================= v0.7.8: exotic parts
+const AFFIX_VER := 2                 # v0.7.8: the five fuel-locked affixes became all-fuel (rescaled on load)
+
+
+## The rep level an exotic's blueprint needs, and whether you have it.
+func exotic_open(id: String) -> bool:
+	var ex := ExoticDB.get_exotic(id)
+	return not ex.is_empty() and Market.rep_level(ex["faction"]) >= int(ExoticDB.RANK_LEVEL[int(ex["rank"])])
+
+
+func exotic_favor_cost(id: String) -> int:
+	var ex := ExoticDB.get_exotic(id)
+	if ex.is_empty():
+		return 0
+	return int(round(float(ExoticDB.RANK_FAVOR[int(ex["rank"])]) * Balance.EXOTIC_FAVOR_TUNE))
+
+
+func can_buy_exotic_blueprint(id: String) -> bool:
+	var ex := ExoticDB.get_exotic(id)
+	return not ex.is_empty() and not exotic_blueprints.has(id) and exotic_open(id) \
+		and float(favor.get(ex["faction"], 0.0)) >= float(exotic_favor_cost(id)) - 0.0001
+
+
+func buy_exotic_blueprint(id: String) -> bool:
+	if not can_buy_exotic_blueprint(id):
+		return false
+	var ex := ExoticDB.get_exotic(id)
+	favor[ex["faction"]] = float(favor[ex["faction"]]) - float(exotic_favor_cost(id))
+	exotic_blueprints.append(id)
+	_note("BUY", "exotic blueprint %s (%s) for %d %s favor" % [id, ex["name"], exotic_favor_cost(id), ex["faction"]])
+	_commit()
+	return true
+
+
+## Crafting an exotic: Sprinkles, the slot's T4 material, Shards and the fuel's exotic material.
+func exotic_cost(id: String) -> Dictionary:
+	var ex := ExoticDB.get_exotic(id)
+	if ex.is_empty():
+		return {}
+	var r := int(ex["rank"])
+	var c := {"cash": int(round(float(ExoticDB.RANK_CASH[r]) * Balance.GEAR_COST_MULT)), "shards": int(ExoticDB.RANK_SHARDS[r]), ex["material"]: int(ExoticDB.RANK_MAT[r])}
+	c[ItemDB.SLOT_MATERIAL.get(ex["slot"], "scrap")] = int(ItemDB.TIER_MATERIAL_COST[4])
+	return Balance.tune_craft_cost(c)
+
+
+func craft_exotic(id: String) -> Dictionary:
+	var ex := ExoticDB.get_exotic(id)
+	if ex.is_empty() or not exotic_blueprints.has(id) or not pay(exotic_cost(id)):
+		return {}
+	var q := roll_quality(float(upgrades["workbench"]) + 1.0)
+	var it := make_item(id, q, roll_affixes(q), roll_behavior(q))
+	it["lane"] = ex["lane"]
+	it["tier"] = 4
+	stash.append(it)
+	_note("CRAFT", "exotic %s" % DebugLog.item(it))
+	_check_milestones()
+	_commit()
+	return it
+
+
+func add_exo_mat(m: String, n: int) -> void:
+	if ExoticDB.MATERIALS.has(m) and n > 0:
+		exo_mats[m] = int(exo_mats.get(m, 0)) + n
+
+
+## v0.7.8: the five fuel-locked affixes now work on every fuel with new ranges; rolls already on
+## parts (and in the Library) are rescaled to the same place in the new range.
+const _AFFIX_V078 := {"greasy": 0.8, "molten": 0.4444, "ionized": 0.4444, "boggy": 0.4444, "smooth": -0.375}
+
+
+func _migrate_affixes_v078() -> void:
+	var items: Array = stash.duplicate()
+	for it in items:
+		for a in it.get("affixes", []):
+			if _AFFIX_V078.has(a["id"]):
+				a["value"] = snappedf(float(a["value"]) * float(_AFFIX_V078[a["id"]]), 0.01)
+	for slot in library:
+		var lib: Dictionary = library[slot]
+		for id in lib:
+			if _AFFIX_V078.has(id):
+				lib[id] = snappedf(float(lib[id]) * float(_AFFIX_V078[id]), 0.01)
 
 
 # ======================================================================= v0.7.7: the Magic 8-Ball
@@ -3391,6 +3558,14 @@ func bank_run(result: Dictionary) -> void:
 			add_ingredient(ing, n, false)
 			ing_n += n
 	result["ingredients_banked"] = ing_n         # v0.6.2: the screen rounded the total, the bank each kind
+	var exo_gain: Dictionary = result.get("exo_mats", {})       # v0.7.8: exotic materials
+	var exo_banked := {}
+	for xm in exo_gain:
+		var xn := int(floor(int(exo_gain[xm]) * (1.0 - lost_share)))
+		if xn > 0:
+			add_exo_mat(xm, xn)
+			exo_banked[xm] = xn
+	result["exo_banked"] = exo_banked
 	if not extracted:
 		mutagen += int(floor(int(result.get("mutagen", 0)) * (1.0 - lost_share)))
 	if bool(result.get("gauntlet", false)):
@@ -3500,6 +3675,7 @@ func _add_rep(fac: String, pts: float) -> void:
 	pts *= Balance.TUNE_REP                  # v0.7.7: the BALANCE menu
 	var before := Market.rep_level(fac)
 	rep[fac] = float(rep[fac]) + pts
+	favor[fac] = float(favor.get(fac, 0.0)) + pts      # v0.7.8: favor to spend on exotic blueprints
 	var after := Market.rep_level(fac)
 	for lvl in range(before + 1, after + 1):
 		_grant_rep_reward(fac, lvl)
@@ -4228,13 +4404,17 @@ func crew_haul(coat: String, dest_id: String, threat: int, kills: int, r: Random
 		ing_total += float(ing_w[k])
 	var crate_chance := minf(Balance.SALVAGE_CHANCE_MAX, Balance.SALVAGE_DROP_CHANCE + Balance.SALVAGE_CHANCE_PER_THREAT * tf) * taper * lm
 	var key_chance := keystone_chance(threat)
-	var out := {"kills": kills, "elites": 0, "raw": {}, "mats": {}, "ingredients": {}, "salvage": [], "mutagen": 0, "rep_weight": 0.0}
+	var out := {"kills": kills, "elites": 0, "raw": {}, "mats": {}, "ingredients": {}, "salvage": [], "mutagen": 0, "rep_weight": 0.0, "exo": {}}
+	var exo_here := ExoticDB.materials_at(dest_id) if threat >= ExoticDB.DROP_FROM else []
 	for i in kills:
 		var type := EnemyDB.pick(tf, r, dest["roster"])
 		var elite := r.randf() < elite_chance
 		if elite:
 			out["elites"] = int(out["elites"]) + 1
 		out["rep_weight"] = float(out["rep_weight"]) + (Balance.REP_ELITE_KILLS if elite else lm)
+		for xm in exo_here:                               # v0.7.8: exotic materials
+			if r.randf() < (ExoticDB.ELITE_CHANCE if elite else ExoticDB.DROP_CHANCE * lm):
+				out["exo"][xm] = int(out["exo"].get(xm, 0)) + 1 + int(floor((threat - ExoticDB.DROP_FROM) / 5.0))
 		if elite or r.randf() < meat_chance:
 			var cut: String = EnemyDB.TYPES[type]["cut"]
 			var q := 2 if elite else 1
@@ -4307,6 +4487,9 @@ func _bank_crew_haul(haul: Dictionary, threat: int) -> Dictionary:
 		if WorldDB.INGREDIENTS[ing].get("rare", false):
 			rep["rares"] = int(rep["rares"]) + n
 	mutagen += int(haul.get("mutagen", 0))
+	for xm in haul.get("exo", {}):                               # v0.7.8
+		add_exo_mat(xm, int(haul["exo"][xm]))
+	rep["exo"] = (haul.get("exo", {}) as Dictionary).duplicate()
 	var scrapped := {"n": 0, "mats": {}, "mat_total": 0, "shards": 0, "mutagen": 0}
 	for it in haul["salvage"]:
 		if loot_keeps(it):

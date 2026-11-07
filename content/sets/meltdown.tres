@@ -6,19 +6,19 @@
 
 [sub_resource type="Resource" id="Resource_0mrtw"]
 script = ExtResource("1_ohqqs")
-text = "Rad stacks age 25% faster"
+text = "+10% burn duration, and aging fuels (Rad Syrup) age 25% faster"
+amount_1 = 0.1
+stat_1 = "burn_pct"
 age_speed = 0.25
 
 [sub_resource type="Resource" id="Resource_lasmn"]
 script = ExtResource("1_ohqqs")
-text = "Elites take +10% from Rad Syrup"
+text = "Elites take +10% from every fuel"
 elite_bonus = 0.1
 
 [sub_resource type="Resource" id="Resource_v1udl"]
 script = ExtResource("1_ohqqs")
-text = "CRITICAL MASS: a mutant carrying 120+ Rad stacks takes +50% from every burn"
-transform_name = "Hot Syrup"
-transform_color = Color(0.7137255, 1, 0.22745098, 1)
+text = "CRITICAL MASS: a mutant carrying 120+ stacks of one fuel takes +50% from every burn"
 critical_mass = 120
 
 [sub_resource type="Resource" id="Resource_tif6p"]
@@ -95,7 +95,6 @@ script = ExtResource("3_70eft")
 id = "meltdown"
 display_name = "Meltdown"
 color = Color(0.7137255, 1, 0.22745098, 1)
-fuel = "fuel_rad"
 drops_at = "glow_crater"
 build = "Lancer"
 pieces = Array[ExtResource("2_v3cvp")]([SubResource("Resource_tif6p"), SubResource("Resource_1hug3"), SubResource("Resource_a62s5"), SubResource("Resource_esobt"), SubResource("Resource_v0610_meltdown_line"), SubResource("Resource_v0610_meltdown_chassis"), SubResource("Resource_v0610_meltdown_shroud")])

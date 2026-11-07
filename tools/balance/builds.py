@@ -140,7 +140,7 @@ def build_kit(spec: dict, quality=4, roll=ROLL, tier=4, behaviors=None, still=No
             base_it = _slot_item(spec, slot, want, key_slot, key_id, set_slots := {content()["set_pieces"][p]["slot"]: p for p in (content()["sets"][spec["set"]]["pieces"] if spec.get("set") else [])}, lanes, q, aff_s, beh, tier)
             parts[slot] = base_it
             continue
-        if want and want.startswith("key_"):
+        if want and want.startswith(("key_", "exo_")):   # v0.7.8: exotics too
             parts[slot] = item(want, quality, aff, beh)
             continue
         lane = want or lanes[slot]
@@ -163,7 +163,7 @@ def build_kit(spec: dict, quality=4, roll=ROLL, tier=4, behaviors=None, still=No
 
 
 def _slot_item(spec, slot, want, key_slot, key_id, set_slots, lanes, quality, aff, beh, tier):
-    if want and want.startswith("key_"):
+    if want and want.startswith(("key_", "exo_")):   # v0.7.8: exotics too
         return item(want, quality, aff, beh)
     lane = want or lanes[slot]
     if slot == key_slot and not want:

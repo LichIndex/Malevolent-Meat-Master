@@ -1,0 +1,238 @@
+class_name ExoticDB
+extends RefCounted
+## v0.7.8: exotic parts. Three for every fuel in every slot (7 fuels x 8 slots x 3 = 168). Each one
+## reshapes its fuel wherever that fuel is loaded: worn in a slot, or as the tank mod on any tank.
+## Its effect is a fuel bonus like a set bonus (stats, mechanics, and on the top rank's igniter a
+## fuel transformation such as Grease Bomb or Frost Napalm).
+##
+## Getting one: buy its blueprint from the faction that deals in its fuel, with favor (earned with
+## reputation; rank I needs reputation level 2, II level 3, III level 4), then craft it at the
+## workbench from Energy Sprinkles, the slot's material, Blueprint Shards and the fuel's exotic
+## material, which drops only at one destination (target farming).
+##
+## Rank r of a slot is built on that slot's r-th lane at T4, so the three exotics of a slot play
+## like its three lanes. Ids: "exo_<fuel short>_<slot>_<rank>", e.g. exo_lard_igniter_3.
+
+## The faction that sells a fuel's exotic blueprints.
+const FACTION_OF := {
+	"fuel_thermite": "rust", "fuel_hooch": "rust",
+	"fuel_ion": "glow", "fuel_rad": "glow",
+	"fuel_napalm": "sewer", "fuel_fryer": "sewer", "fuel_lard": "sewer",
+}
+## Exotic materials: one per fuel, dropping at one destination.
+const MATERIALS := {
+	"exo_tallow":   {"name": "Tallow Brick", "fuel": "fuel_lard", "dest": "outskirts", "color": "f0d090"},
+	"exo_amber":    {"name": "Napalm Amber", "fuel": "fuel_napalm", "dest": "sewer_delta", "color": "a8c84a"},
+	"exo_slag":     {"name": "Slag Heart", "fuel": "fuel_thermite", "dest": "rust_flats", "color": "ff7a3a"},
+	"exo_crystal":  {"name": "Ion Crystal", "fuel": "fuel_ion", "dest": "glow_crater", "color": "4fe0ff"},
+	"exo_copper":   {"name": "Still Copper", "fuel": "fuel_hooch", "dest": "rust_flats", "color": "d89058"},
+	"exo_isotope":  {"name": "Isotope Seed", "fuel": "fuel_rad", "dest": "glow_crater", "color": "b6ff3a"},
+	"exo_crackling": {"name": "Crackling", "fuel": "fuel_fryer", "dest": "sewer_delta", "color": "ffb347"},
+}
+const MAT_ORDER := ["exo_tallow", "exo_amber", "exo_slag", "exo_crystal", "exo_copper", "exo_isotope", "exo_crackling"]
+const SLOTS := ["line", "nozzle", "chassis", "pump", "igniter", "filter", "shroud", "tankmod"]
+const RANK_NAMES := ["", "I", "II", "III"]
+## Reputation level a rank's blueprint needs, and its price in favor.
+const RANK_LEVEL := [0, 2, 3, 4]
+static var RANK_FAVOR := [0, 30, 60, 120]
+## Crafting: Energy Sprinkles, Blueprint Shards and the fuel's exotic material, per rank (plus the slot's T4 material).
+static var RANK_CASH := [0, 6000, 12000, 24000]
+static var RANK_SHARDS := [0, 10, 20, 40]
+static var RANK_MAT := [0, 6, 12, 24]
+## Exotic material drops: from this threat, at the material's destination, each kill (by its loot
+## weight) has this chance, elites ELITE_CHANCE; one each, +1 per 5 threat levels past the start.
+static var DROP_FROM := 10
+static var DROP_CHANCE := 0.015
+static var ELITE_CHANCE := 0.3
+
+## fuel -> [short id, the name used in effect texts, three name words by rank]
+const FUEL_WORDS := {
+	"fuel_lard":     ["lard", "Lard", ["Tallow", "Drippings", "Schmaltz"]],
+	"fuel_napalm":   ["napalm", "Napalm", ["Bog", "Jelly", "Swamp-King"]],
+	"fuel_thermite": ["thermite", "Thermite", ["Slag", "Crucible", "Forge-Heart"]],
+	"fuel_ion":      ["ion", "Ion Gel", ["Static", "Capacitor", "Storm"]],
+	"fuel_hooch":    ["hooch", "Hooch", ["Mash", "Moonshine", "Rocket"]],
+	"fuel_rad":      ["rad", "Rad Syrup", ["Glowing", "Isotope", "Half-Life"]],
+	"fuel_fryer":    ["fryer", "Fryer Oil", ["Batter", "Crackling", "Deep-Fry"]],
+}
+const SLOT_NOUNS := {
+	"line": ["Feed", "Artery", "Aorta"], "nozzle": ["Spout", "Maw", "Throat"], "chassis": ["Cradle", "Rack", "Altar"],
+	"pump": ["Plunger", "Bellows", "Heart"], "igniter": ["Wick", "Striker", "Crown"], "filter": ["Strainer", "Sieve", "Kidney"],
+	"shroud": ["Mitt", "Mantle", "Shroud"], "tankmod": ["Jug", "Keg", "Reliquary"],
+}
+
+static var EXOTICS := {}             # id -> {id, name, fuel, slot, rank, lane, faction, material, bonus {text, stats, mechanics, transform?}}
+static var PARTS := {}               # id -> part entry (the lane's T4 part, renamed, with "exotic")
+
+
+static func ensure() -> void:
+	if EXOTICS.is_empty() and not ItemDB.ARCHETYPES.is_empty():
+		_build()
+
+
+static func all_ids() -> Array:
+	ensure()
+	return EXOTICS.keys()
+
+
+static func get_exotic(id: String) -> Dictionary:
+	ensure()
+	return EXOTICS.get(id, {})
+
+
+static func part(id: String) -> Dictionary:
+	ensure()
+	return PARTS.get(id, {})
+
+
+static func id_of(fuel: String, slot: String, rank: int) -> String:
+	return "exo_%s_%s_%d" % [FUEL_WORDS[fuel][0], slot, rank]
+
+
+static func for_fuel(fuel: String) -> Array:
+	ensure()
+	var out := []
+	for slot in SLOTS:
+		for r in range(1, 4):
+			out.append(id_of(fuel, slot, r))
+	return out
+
+
+static func material_of(fuel: String) -> String:
+	for m in MATERIALS:
+		if MATERIALS[m]["fuel"] == fuel:
+			return m
+	return ""
+
+
+## Exotic materials that drop at a destination.
+static func materials_at(dest: String) -> Array:
+	var out := []
+	for m in MAT_ORDER:
+		if MATERIALS[m]["dest"] == dest:
+			out.append(m)
+	return out
+
+
+static func _build() -> void:
+	for fid in FUEL_WORDS:
+		var w: Array = FUEL_WORDS[fid]
+		for slot in SLOTS:
+			var lanes := ItemDB.lanes_for_slot(slot)
+			for r in range(1, 4):
+				var id := id_of(fid, slot, r)
+				var lane: String = lanes[mini(r - 1, lanes.size() - 1)] if not lanes.is_empty() else ""
+				var e := {"id": id, "name": "%s %s" % [w[2][r - 1], SLOT_NOUNS[slot][r - 1]], "fuel": fid, "slot": slot, "rank": r,
+					"lane": lane, "faction": FACTION_OF[fid], "material": material_of(fid), "bonus": _bonus(fid, slot, r)}
+				EXOTICS[id] = e
+				var base := ItemDB.part_def(ItemDB.lane_part(lane, 4)) if lane != "" else {}
+				var p: Dictionary = base.duplicate(true)
+				p["name"] = e["name"]
+				p["slot"] = slot
+				p["tier"] = 4
+				p["exotic"] = id
+				p["fuel"] = fid
+				p["cost"] = int(RANK_CASH[r])
+				p["desc"] = "Exotic %s. %s" % [RANK_NAMES[r], e["bonus"]["text"]]
+				PARTS[id] = p
+
+
+## A fuel bonus: {text, stats, mechanics, transform?}. F is the fuel's name in the text.
+static func _bonus(fid: String, slot: String, r: int) -> Dictionary:
+	var F: String = FUEL_WORDS[fid][1]
+	var sig := _signature(fid, slot, r)
+	if not sig.is_empty():
+		return sig
+	match slot:
+		"line":
+			match r:
+				1: return _b("+30%% %s tank capacity and +1 %s regen/s" % [F, F], {"capacity_pct": 0.3, "regen_flat": 1.0})
+				2: return _b("15%% of %s units cost no fuel, and its tank refills at a quarter speed while it fires" % F, {}, {"free_unit": 0.15, "fire_regen": 0.25})
+				3: return _b("%s kills refill 3 units, and an empty %s tank refills 40%% at once (every 20 s)" % [F, F], {}, {"kill_refill": 3.0, "leftovers": 0.4})
+		"nozzle":
+			match r:
+				1: return _b("Every %s hit also coats 1 nearby mutant" % F, {}, {"chain": 1})
+				2: return _b("When a mutant burning with %s dies, its burn jumps to 2 nearby mutants (half its stacks)" % F, {}, {"spread_targets": 2, "spread_share": 0.5})
+				3: return _b("%s stacks deal +50%% on mutants outside the cone and +30%% beyond 300 px" % F, {}, {"outside_bonus": 0.5, "far_bonus": 0.3})
+		"chassis":
+			match r:
+				1: return _b("+45%% %s tank capacity" % F, {"capacity_pct": 0.45})
+				2: return _b("The %s tank refills 50%% faster" % F, {"regen_pct": 0.5})
+				3: return _b("The first 80 %s units from a full tank deal +100%%, and its tank refills twice as fast while another fires" % F, {}, {"primer_units": 80, "primer_bonus": 1.0, "inactive_regen": 1.0})
+		"pump":
+			match r:
+				1: return _b("%s stacks +15%% damage" % F, {"potency_pct": 0.15})
+				2: return _b("%s stacks +40%% damage while the gun is above 50%% heat" % F, {}, {"hot_bonus": 0.4})
+				3: return _b("Swapping to %s fires +80%% flow for 2 s; %s stacks +35%% damage" % [F, F], {"potency_pct": 0.35}, {"swap_flow": 0.8})
+		"igniter":
+			match r:
+				1: return _b("%s burns 25%% longer" % F, {"burn_pct": 0.25})
+				2: return _b("Burning %s kills explode for 2 stacks (80 px)" % F, {}, {"explode_stacks": 2, "explode_radius": 80.0})
+		"filter":
+			match r:
+				1: return _b("%s +25%% vs shields and armor" % F, {"breaker_pct": 0.25})
+				2: return _b("%s deals at least x1.0 against health, shields and armor, and +25%% vs health" % F, {"mult_health_pct": 0.25}, {"pool_floor": 1.0})
+				3: return _b("%s stacks +40%% damage, and mutants burning with it die at once under 8%% health" % F, {"potency_pct": 0.4}, {"shatter": 0.08})
+		"shroud":
+			match r:
+				1: return _b("%s runs 25%% cooler" % F, {"heat_pct": -0.25})
+				2: return _b("%s runs 40%% cooler, and mutants burning with it slow 10%%" % F, {"heat_pct": -0.4}, {"chill": 0.1})
+				3: return _b("%s runs 80%% cooler, and mutants burning with it slow 20%%" % F, {"heat_pct": -0.8}, {"chill": 0.2})
+		"tankmod":
+			match r:
+				1: return _b("%s kills drop +20%% raw meat" % F, {}, {"kill_cuts": 0.2})
+				2: return _b("Elites take +30%% from %s, and the first %s unit to hit an elite each second applies 2 stacks" % [F, F], {}, {"elite_bonus": 0.3, "deadeye": 2})
+				3: return _b("A mutant carrying 100+ %s stacks takes +50%% from every burn, and %s stacks deal +1%% for every second they've burned (up to +100%%)" % [F, F], {}, {"critical_mass": 100, "age_bonus": 0.01, "age_cap": 1.0})
+	return _b("", {})
+
+
+## Each fuel's own top-rank effects (its old 4-piece transformation, and one more).
+static func _signature(fid: String, slot: String, r: int) -> Dictionary:
+	if r != 3:
+		return {}
+	match [fid, slot]:
+		["fuel_lard", "igniter"]:
+			return _b("GREASE BOMB: burning Lard kills explode for 3 stacks in a wide blast (100 px); Lard stacks +40% damage", {"potency_pct": 0.4},
+				{"explode_stacks": 3, "explode_radius": 100.0}, {"name": "Grease Bomb", "color": "ffe080", "heat_mult": 1.0})
+		["fuel_lard", "line"]:
+			return _b("LEFTOVERS: an empty Lard tank refills 50% at once (every 20 s); Lard stacks +50% damage", {"potency_pct": 0.5}, {"leftovers": 0.5})
+		["fuel_napalm", "igniter"]:
+			return _b("FROST NAPALM: Napalm runs cold (no heat) and mutants burning with it slow 15%", {}, {"chill": 0.15},
+				{"name": "Frost Napalm", "color": "9fe8ff", "heat_mult": 0.0})
+		["fuel_napalm", "nozzle"]:
+			return _b("STICKY RAIN: Napalm kills leave a burning puddle (1 stack a tick for 2 s, 70 px); Napalm stacks +40% outside the cone", {},
+				{"cloud_stacks": 1, "cloud_seconds": 2.0, "cloud_radius": 70.0, "outside_bonus": 0.4})
+		["fuel_thermite", "igniter"]:
+			return _b("MOLTEN SLAG: Thermite kills leave a burning pool (2 stacks a tick for 1.5 s, 60 px); Thermite +30% vs armor", {"mult_armor_pct": 0.3},
+				{"cloud_stacks": 2, "cloud_seconds": 1.5, "cloud_radius": 60.0}, {"name": "Molten Slag", "color": "ff5020", "heat_mult": 1.0})
+		["fuel_thermite", "filter"]:
+			return _b("SLAG CUTTER: Thermite +60% vs shields and armor, and mutants burning with it die at once under 10% health", {"breaker_pct": 0.6}, {"shatter": 0.1})
+		["fuel_ion", "igniter"]:
+			return _b("ARC GEL: every Ion Gel hit chains to 3 nearby mutants, and breaking a shield stuns for 1 s; Ion Gel stacks +40% damage", {"potency_pct": 0.4},
+				{"chain": 3, "stun_on_shield_break": 1.0}, {"name": "Arc Gel", "color": "b8f8ff", "heat_mult": 1.0})
+		["fuel_ion", "filter"]:
+			return _b("OVERLOAD: Ion Gel +80% vs shields, and breaking a shield stuns for 1.5 s", {"mult_shield_pct": 0.8}, {"stun_on_shield_break": 1.5})
+		["fuel_hooch", "igniter"]:
+			return _b("STILL HOT: Hooch units also apply a stack of the fuel fired before them; Hooch stacks +60% damage", {"potency_pct": 0.6},
+				{"still_hot": 1.0}, {"name": "Smuggler's Hooch", "color": "e8e0b0", "heat_mult": 1.0})
+		["fuel_hooch", "shroud"]:
+			return _b("PRESSURE COOKER: with Hooch loaded, reaching 100% heat starts 3 s with no overheat damage and +50% flow, then heat drops to 0 (once per 45 s); Hooch runs 20% cooler", {"heat_pct": -0.2},
+				{"pressure_cooker": 1.0})
+		["fuel_rad", "igniter"]:
+			return _b("CRITICAL MASS: a mutant carrying 100+ Rad stacks takes +50% from every burn, and Rad Syrup ages 50% faster; Rad Syrup stacks +40% damage", {"potency_pct": 0.4},
+				{"critical_mass": 100, "age_speed": 0.5}, {"name": "Hot Syrup", "color": "b6ff3a", "heat_mult": 1.0})
+		["fuel_rad", "tankmod"]:
+			return _b("HALF-LIFE: Rad Syrup ages 60% faster, and elites take +50% from it", {}, {"age_speed": 0.6, "elite_bonus": 0.5})
+		["fuel_fryer", "igniter"]:
+			return _b("BATTERED: mutants within 220 px take +1.2% per stack on them (up to +70%), and Fryer Oil's fried cuts sell for +50% (not +25%); Fryer Oil stacks +30% damage", {"potency_pct": 0.3},
+				{"battered": 0.012, "battered_cap": 0.7, "battered_range": 220.0, "fried": 0.5}, {"name": "Batter", "color": "ffb347", "heat_mult": 1.0})
+		["fuel_fryer", "nozzle"]:
+			return _b("SPLATTER: Fryer Oil stacks +80% within 220 px of the muzzle", {}, {"near_pct": 0.8, "near_range": 220.0})
+	return {}
+
+
+static func _b(text: String, stats: Dictionary, mechanics: Dictionary = {}, transform: Dictionary = {}) -> Dictionary:
+	var d := {"text": text, "stats": stats, "mechanics": mechanics}
+	if not transform.is_empty():
+		d["transform"] = transform
+	return d

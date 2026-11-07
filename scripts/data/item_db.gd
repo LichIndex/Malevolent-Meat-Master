@@ -121,6 +121,8 @@ static func part_def(base: String) -> Dictionary:
 		return PARTS[base]
 	if SetDB.PIECES.has(base):
 		return SetDB.PIECES[base]
+	if base.begins_with("exo_"):                 # v0.7.8: exotic parts
+		return ExoticDB.part(base)
 	if RETIRED.has(base) and PARTS.has(RETIRED[base]):
 		return PARTS[RETIRED[base]]
 	return {}
@@ -176,6 +178,7 @@ static func quality_color(q: int) -> Color:
 ## colours for the quality word.
 const TIER_COLORS := ["a8a090", "f4f1e8", "6fe06a", "c58cff", "ffc93a"]
 const SET_PIECE_COLOR := "3fd6b4"
+const EXOTIC_COLOR := "ff6ad5"              # v0.7.8: exotic parts
 const PIP_ON := "7be05a"                 # tier pips: filled
 const PIP_OFF := "3b3631"                # tier pips: empty
 
