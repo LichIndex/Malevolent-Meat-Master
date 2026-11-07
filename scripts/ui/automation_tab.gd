@@ -383,7 +383,7 @@ func _add_form(kit: PanelKit) -> void:
 			var am := [100000, 500000, 1000000, 5000000, 10000000, 50000000]
 			row.add_child(_option("GoalAmount", am.map(func(n): return UITheme.money(n)), maxi(0, am.find(int(_form["cash"]))), func(idx): _form["cash"] = am[idx]))
 		"gear":
-			_small(kit, "BUILDS ARE ORDERED IN THE SHOWROOM: PICK AN AD, CHOOSE WHO IT'S FOR AND PRESS ORDER. A BUILD FOR YOU GOES ON THE 8-BALL'S LIST, ONE FOR A CAT ON THE CREW'S (<> MOVES IT).", UITheme.TEXT_DIM)
+			_small(kit, "BUILDS ARE ORDERED IN THE SHOWROOM: PICK AN AD (OR + CUSTOM ORDER FOR ONE OF YOUR OWN), CHOOSE WHO IT'S FOR AND PRESS ORDER. A BUILD FOR YOU GOES ON THE 8-BALL'S LIST, ONE FOR A CAT ON THE CREW'S (<> MOVES IT). EVERY ORDER KEEPS A LOADOUT OF ITS BEST KIT ON THE LOADOUT TAB.", UITheme.TEXT_DIM)
 			var sb := kit.action("ORDER A BUILD IN THE SHOWROOM", {}, func():
 				if hub:
 					hub.show_tab(hub.TAB_SHOWROOM), true, "icon_flame")

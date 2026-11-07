@@ -17,6 +17,7 @@ extends RefCounted
 const ARCH_ORDER := ["Brawler", "Lancer", "Furnace", "Miser", "Juggler"]
 const ARCH_COLOR := {
 	"Brawler": "ff6a2a", "Lancer": "4fe0ff", "Furnace": "ffc93a", "Miser": "8fe06a", "Juggler": "d08cff",
+	"Custom": "ffb0d8",                  # v0.8.8: your own builds
 }
 const ARCH_BLURB := {
 	"Brawler": "up close and in the crowd",
@@ -24,6 +25,7 @@ const ARCH_BLURB := {
 	"Furnace": "runs hot and holds the trigger",
 	"Miser": "cheap fuel, long burns, cool head",
 	"Juggler": "many tanks, many swaps",
+	"Custom": "built to your own spec",
 }
 const SET_NEEDS := 4                 # pieces that turn on all three bonuses
 const LAB_START := 20                # the lab runs start at this threat
@@ -268,6 +270,8 @@ static func all() -> Array:
 
 
 static func get_ad(id: String) -> Dictionary:
+	if id.begins_with("custom_"):            # v0.8.8: a build you composed yourself
+		return GameState.custom_ad(id)
 	for a in ADS:
 		if a["id"] == id:
 			return a
@@ -301,7 +305,14 @@ static func key_id(ad: Dictionary) -> String:
 
 
 static func set_label(ad: Dictionary) -> String:
+	if String(ad["set"]) == "":
+		return "No set"                      # v0.8.8: a custom build may have none
 	return String(SetDB.SETS.get(ad["set"], {}).get("name", ad["set"]))
+
+
+## v0.8.8: whether the build wants a set (a custom build may not).
+static func has_set(ad: Dictionary) -> bool:
+	return String(ad.get("set", "")) != ""
 
 
 static func lane_name(lane: String) -> String:
@@ -345,7 +356,7 @@ static func upgrade(ad: Dictionary) -> Dictionary:
 		return {}
 	var tf: Dictionary = ex["bonus"].get("transform", {})
 	return {"id": u["exotic"], "name": ex["name"], "transform": String(tf.get("name", "")), "text": String(ex["bonus"]["text"]),
-		"gain": float(u["gain"]), "quip": String(u.get("quip", "")), "fuel": ex["fuel"], "slot": ex["slot"]}
+		"gain": float(u.get("gain", 0.0)), "quip": String(u.get("quip", "")), "fuel": ex["fuel"], "slot": ex["slot"]}
 
 
 ## What the stash holds, for check(): the best tier owned on each slot/lane, the keystones, and the
@@ -400,7 +411,7 @@ static func check(ad: Dictionary, sum: Dictionary = {}) -> Dictionary:
 		if sp["have"]:
 			have += 1
 		lines.append(sp)
-	var sh := mini(set_slots.size(), SET_NEEDS)
+	var sh := mini(set_slots.size(), SET_NEEDS) if has_set(ad) else 0
 	if sh >= SET_NEEDS:
 		have += 1
 	var fuels := []
@@ -409,8 +420,8 @@ static func check(ad: Dictionary, sum: Dictionary = {}) -> Dictionary:
 		fuels.append({"id": f, "name": fuel_name(f), "have": fh})
 		if fh:
 			have += 1
-	return {"lines": lines, "set": {"have": sh, "need": SET_NEEDS}, "fuels": fuels, "have": have,
-		"total": lines.size() + 1 + fuels.size()}
+	return {"lines": lines, "set": {"have": sh, "need": SET_NEEDS if has_set(ad) else 0}, "fuels": fuels, "have": have,
+		"total": lines.size() + (1 if has_set(ad) else 0) + fuels.size()}
 
 
 ## A one-line spec, for logs and the guide.

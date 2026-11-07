@@ -1,0 +1,258 @@
+extends Node
+## v0.8.8 checks: the build's identity; custom orders (a build from the kit you wear or from an ad,
+## every field kept whole, a build with no set, an exotic in any gun slot, ordered, saved and
+## loaded, thrown away with its orders); order loadouts (made when ordered, kept up to date as parts
+## come in, let go of when the order goes, none again once you delete it); the Showroom's editor.
+##   godot --headless --path . res://tests/v088_test.tscn
+
+const TEST_SAVE := "user://v088_test_save.json"
+
+var passed := 0
+var failed := 0
+
+
+func check(cond: bool, what: String) -> void:
+	if cond:
+		passed += 1
+		print("PASS ", what)
+	else:
+		failed += 1
+		print("FAIL ", what)
+
+
+func _ready() -> void:
+	var keep_setting := Settings.save_slot
+	GameState.save_path = TEST_SAVE
+	GameState.slot_base = TEST_SAVE
+	GameState.new_game()
+	_identity()
+	_from_kit()
+	_from_ad()
+	_fields()
+	_no_set()
+	_exotic_slot()
+	_save_load()
+	_loadouts()
+	_delete()
+	await _editor()
+	GameState.autosave = false
+	Settings.save_slot = keep_setting
+	Settings.save()
+	var real := ProjectSettings.globalize_path(TEST_SAVE)
+	for f in DirAccess.get_files_at(real.get_base_dir()):
+		if f.begins_with(real.get_file().trim_suffix(".json")):
+			DirAccess.remove_absolute(real.get_base_dir().path_join(f))
+	print("v0.8.8 checks: %d passed, %d failed" % [passed, failed])
+	get_tree().quit(1 if failed > 0 else 0)
+
+
+func _identity() -> void:
+	var dir := String(ProjectSettings.get_setting("application/config/custom_user_dir_name"))
+	check(dir == "MalevolentMeatMaster_v088" and GameState.SAVE_PATH == "user://meatmaster_v088_save.json", "v0.8.8 keeps its own save folder and file")
+	var e: Array = GameState.OLD_SAVES[0]
+	check(str(e[0]) == "v0.8.7" and str(e[2]) == "meatmaster_v087_save.json" and e.size() == 5 and int(e[4]) == 3, "a v0.8.7 save is offered first, slot by slot")
+	check(Wiki._version() == "v0.8.8", "the guide is for v0.8.8")
+	var mm := (load("res://scenes/main_menu.tscn") as PackedScene).instantiate()
+	check((mm.get_node("Footer") as Label).text.begins_with("v0.8.8"), "the main menu says v0.8.8")
+	mm.free()
+
+
+func _give(base: String, q := 2, tier := 0, lane := "") -> Dictionary:
+	var it := GameState.make_item(base, q, [], "")
+	if tier > 0:
+		it["tier"] = tier
+	if lane != "":
+		it["lane"] = lane
+	GameState.stash.append(it)
+	return it
+
+
+func _from_kit() -> void:
+	var G := GameState
+	var id := G.new_custom_ad()
+	var ad := BuildAds.get_ad(id)
+	check(id == "custom_1" and not ad.is_empty() and bool(ad["custom"]) and ad["arch"] == "Custom", "a custom build from the kit you wear: an ad BuildAds finds")
+	var lanes_ok := true
+	for slot in ItemDB.SLOTS:
+		var it := G.find_item(int(G.equipped.get(slot, 0)))
+		if not it.is_empty() and ItemDB.lanes_for_slot(slot).has(G.item_lane(it)) and String(ad["lanes"][slot]) != G.item_lane(it):
+			lanes_ok = false
+	check(lanes_ok and ad["fuels"] == G.tanks.filter(func(t): return String(t["fuel"]) != "").map(func(t): return String(t["fuel"])),
+		"with the lanes you wear and the fuels you have loaded")
+	check(ad["product"] == "MY BUILD 1" and ad["dest"] == G.destination and float(ad["lab"]) == 0.0, "named MY BUILD 1, homed where you are, no lab number")
+
+
+func _from_ad() -> void:
+	var G := GameState
+	var src := BuildAds.get_ad("grease_bomber")
+	var id := G.new_custom_ad("grease_bomber")
+	var ad := BuildAds.get_ad(id)
+	check(id == "custom_2" and ad["lanes"] == src["lanes"] and ad["set"] == src["set"] and ad["key"] == src["key"] and ad["aff"] == src["aff"]
+		and ad["fuels"] == src["fuels"] and ad["mod"] == src["mod"] and ad["dest"] == src["dest"], "CUSTOMIZE copies the ad whole")
+	check(ad["product"] == "Grease Bomber 3000 (MINE)" and src["product"] == "Grease Bomber 3000" and not src.has("custom"), "under a name of its own; the ad is untouched")
+
+
+func _fields() -> void:
+	var G := GameState
+	var id := "custom_2"
+	check(G.set_custom_field(id, "lane:nozzle", "lance") and BuildAds.get_ad(id)["lanes"]["nozzle"] == "lance", "a slot's lane changes")
+	G.set_custom_field(id, "lane:nozzle", "no_such_lane")
+	check(ItemDB.lanes_for_slot("nozzle").has(String(BuildAds.get_ad(id)["lanes"]["nozzle"])), "an unknown lane becomes one of the slot's")
+	G.set_custom_field(id, "aff:3", "molten")
+	G.set_custom_field(id, "aff:1", "greasy")
+	var aff: Array = BuildAds.get_ad(id)["aff"]
+	check(aff.size() <= 3 and aff.count("greasy") == 1, "three affixes at most, none twice (%s)" % str(aff))
+	G.set_custom_field(id, "fuel:0", "")
+	G.set_custom_field(id, "fuel:0", "")
+	check(not BuildAds.get_ad(id)["fuels"].is_empty(), "there's always a fuel")
+	for i in 6:
+		G.set_custom_field(id, "fuel:%d" % i, FuelDB.FUELS.keys()[i])
+	check(BuildAds.get_ad(id)["fuels"].size() == 4, "four fuels at most")
+	G.set_custom_field(id, "exotic", "exo_lard_igniter_3")
+	G.set_custom_field(id, "key", "flashpoint")
+	var ad := BuildAds.get_ad(id)
+	check(BuildAds.key_id(ad) == "flashpoint" and ad["upgrade"].is_empty(), "a keystone in the exotic's slot takes its place")
+	G.set_custom_field(id, "exotic", "exo_lard_igniter_3")
+	ad = BuildAds.get_ad(id)
+	check(BuildAds.key_slot(ad) == "" and String(ad["upgrade"]["exotic"]) == "exo_lard_igniter_3", "and an exotic in the keystone's slot takes its place")
+	G.set_custom_field(id, "exotic", "exo_lard_tankmod_1")
+	check(BuildAds.get_ad(id)["upgrade"].is_empty(), "a tank-mod exotic isn't a gun part: none")
+	G.set_custom_field(id, "product", "  The Big Grease  ")
+	check(BuildAds.get_ad(id)["product"] == "The Big Grease", "renamed")
+
+
+func _no_set() -> void:
+	var G := GameState
+	var id := G.new_custom_ad("grease_bomber")
+	G.set_custom_field(id, "set", "")
+	var ad := BuildAds.get_ad(id)
+	var ck := BuildAds.check(ad)
+	check(not BuildAds.has_set(ad) and int(ck["total"]) == (ck["lines"] as Array).size() + (ck["fuels"] as Array).size(), "a build with no set counts no set in its box")
+	check(not G.ad_plan(ad).any(func(st): return st["kind"] == "set"), "its plan has no set step")
+	var piece := String(SetDB.SETS["grease"]["pieces"][0])
+	var it := G.make_item(piece, 2, [], "")
+	it["lane"] = "bloom" if ItemDB.part_def(piece)["slot"] != String(ItemDB.part_def(piece)["slot"]) else ""
+	check(not G.ad_match_missing(ad).any(func(m): return String(m).contains("pieces")), "it never asks for set pieces")
+	var plain := G.make_item("nozzle_fan_t4", 2, [], "")
+	check(not G.ad_wants(plain, ad), "and a part off its lanes isn't wanted just for having no set")
+	G.delete_custom_ad(id)
+
+
+func _exotic_slot() -> void:
+	var G := GameState
+	var id := G.new_custom_ad("grease_bomber")
+	G.set_custom_field(id, "exotic", "exo_lard_pump_3")
+	var ad := BuildAds.get_ad(id)
+	check(String(BuildAds.upgrade(ad)["slot"]) == "pump", "a custom build's exotic can go in any gun slot (the pump)")
+	var ex := _give("exo_lard_pump_3", 3)
+	check(G.ad_wants(ex, ad), "the 8-Ball wants it")
+	var plan := G.plan_for_ad(ad)
+	check(int(plan["eq"]["pump"]) == int(ex["uid"]), "and puts it on the pump")
+	G.equipped["pump"] = int(ex["uid"])
+	check(not G.ad_match_missing(ad).any(func(m): return String(m).contains(BuildAds.lane_name(ad["lanes"]["pump"]))), "where it counts as the pump, not a missing lane")
+	G.delete_custom_ad(id)
+
+
+func _save_load() -> void:
+	var G := GameState
+	G.order_ad("custom_2", 0)
+	G.save_game()
+	var n := G.custom_ads.size()
+	var nxt := G.next_custom
+	G.custom_ads = []
+	G.load_game()
+	check(G.custom_ads.size() == n and G.next_custom == nxt and BuildAds.get_ad("custom_2")["product"] == "The Big Grease", "custom builds come back from the save")
+	check(G.order_index("custom_2", 0) >= 0, "and so does an order for one")
+
+
+func _loadouts() -> void:
+	var G := GameState
+	var o: Dictionary = G.orders()[G.order_index("custom_2", 0)]
+	var li := G.order_loadout_index(o)
+	check(li >= 0 and String(G.loadouts[li]["name"]) == "ORDER: THE BIG GREASE" and G.loadouts[li]["order"] == {"ad": "custom_2", "for": 0},
+		"an order keeps a loadout named after it")
+	var ad := BuildAds.get_ad("custom_2")
+	var want := G._order_snapshot(ad)
+	check(G.loadouts[li]["parts"] == want["parts"] and G.loadouts[li]["tanks"] == want["tanks"], "holding what the 8-Ball would put on for it")
+	var lane: String = ad["lanes"]["chassis"]
+	var better := _give(ItemDB.lane_part(lane, 4), 3)
+	G._commit()
+	G._ol_t = 99.0
+	G._tick_order_loadouts(0.1)
+	li = G.order_loadout_index(o)
+	check(int(G.loadouts[li]["parts"]["chassis"]) == int(better["uid"]), "a better part for it goes into the loadout on the next tick")
+	check(G.in_loadout(int(better["uid"])), "so it's kept safe from scrapping, like any loadout's part")
+	var rev := G._rev
+	G._ol_t = 99.0
+	G._tick_order_loadouts(0.1)
+	check(G._rev == rev, "with nothing new, the tick changes nothing")
+	G.rename_loadout(li, "My Grease")
+	G._commit()
+	G._ol_t = 99.0
+	G._tick_order_loadouts(0.1)
+	check(String(G.loadouts[G.order_loadout_index(o)]["name"]) == "My Grease", "you can rename it; it stays the order's")
+	G.remove_order_at(G.order_index("custom_2", 0))
+	var kept := G.loadouts.filter(func(l): return String(l["name"]) == "My Grease")
+	check(kept.size() == 1 and not kept[0].has("order") and String(kept[0]["note"]) == G.ORDER_LOADOUT_DONE, "when the order goes, its loadout stays as a plain one")
+	G.order_ad("grease_bomber", 0)
+	o = G.orders()[G.order_index("grease_bomber", 0)]
+	li = G.order_loadout_index(o)
+	check(li >= 0 and String(G.loadouts[li]["name"]) == "ORDER: GREASE BOMBER 3000", "an ad's order keeps one too")
+	G.delete_loadout(li)
+	G._commit()
+	G._ol_t = 99.0
+	G._tick_order_loadouts(0.1)
+	check(G.order_loadout_index(o) < 0 and bool(G.orders()[G.order_index("grease_bomber", 0)].get("loadout_off", false)), "delete it and that order keeps none")
+	G.save_game()
+	G.load_game()
+	check(bool(G.orders()[G.order_index("grease_bomber", 0)].get("loadout_off", false)), "even after a reload")
+	G.remove_order_at(G.order_index("grease_bomber", 0))
+
+
+func _delete() -> void:
+	var G := GameState
+	var id := G.new_custom_ad()
+	G.order_ad(id, 0)
+	check(G.order_index(id) >= 0, "a custom build on order")
+	G.delete_custom_ad(id)
+	check(G.custom_ad(id).is_empty() and G.order_index(id) < 0 and BuildAds.get_ad(id).is_empty(), "thrown away with its orders")
+	check(G.loadouts.any(func(l): return String(l["name"]).begins_with("ORDER: MY BUILD") and not l.has("order")), "its order's loadout stays, as a plain one")
+
+
+func _editor() -> void:
+	var G := GameState
+	var tab := ShowroomTab.new()
+	tab.size = Vector2(1000, 600)
+	add_child(tab)
+	await get_tree().process_frame
+	var nb := tab.find_child("NewCustom", true, false) as Button
+	check(nb != null, "the Showroom has + CUSTOM ORDER")
+	var before := G.custom_ads.size()
+	nb.pressed.emit()
+	await get_tree().process_frame
+	var id: String = G.custom_ads[-1]["id"]
+	check(G.custom_ads.size() == before + 1 and tab.current == id, "which makes one from your kit and shows it")
+	for nm in ["CustomName", "CustomSet", "CustomKey", "CustomExotic", "CustomDest", "CustomLane_nozzle", "CustomLane_tankmod", "CustomAff0", "CustomFuel0", "Box", "Order"]:
+		if tab.find_child(nm, true, false) == null:
+			check(false, "the editor has %s" % nm)
+	var ob := tab.find_child("CustomLane_nozzle", true, false) as OptionButton
+	var lanes := ItemDB.lanes_for_slot("nozzle")
+	var pick := (lanes.find(String(BuildAds.get_ad(id)["lanes"]["nozzle"])) + 1) % lanes.size()
+	ob.item_selected.emit(pick)
+	await get_tree().process_frame
+	check(String(BuildAds.get_ad(id)["lanes"]["nozzle"]) == String(lanes[pick]), "picking a lane in the editor changes the build")
+	check(tab.find_child("ad_" + id, true, false) != null, "and it's listed on the left")
+	tab.show_ad("grease_bomber")
+	await get_tree().process_frame
+	var cz := tab.find_child("Customize", true, false) as Button
+	check(cz != null, "an ad has CUSTOMIZE")
+	cz.pressed.emit()
+	await get_tree().process_frame
+	check(bool(BuildAds.get_ad(tab.current).get("custom", false)) and BuildAds.get_ad(tab.current)["set"] == "grease", "which starts a custom build from that ad")
+	var dbt := tab.find_child("DeleteCustom", true, false) as Button
+	var n := G.custom_ads.size()
+	dbt.pressed.emit()
+	await get_tree().process_frame
+	check(G.custom_ads.size() == n - 1 and not bool(BuildAds.get_ad(tab.current).get("custom", false)), "DELETE throws it away and shows an ad")
+	tab.queue_free()
+	await get_tree().process_frame

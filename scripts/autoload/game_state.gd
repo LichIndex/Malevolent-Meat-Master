@@ -10,7 +10,7 @@ signal kitchen_changed               # v0.8.3: pots, sauces, the counter, the sm
 signal wallet_changed                # v0.8.3: only amounts changed (Sprinkles, materials): refresh numbers and prices
 signal notify(text: String, color: Color)
 
-const SAVE_PATH := "user://meatmaster_v087_save.json"
+const SAVE_PATH := "user://meatmaster_v088_save.json"
 ## v0.7.10: three save slots. Slot 1 is SAVE_PATH; slots 2 and 3 add "_2" and "_3" before ".json"
 ## (slot_path). The slot last played is remembered in Settings (save_slot).
 const SLOT_COUNT := 3
@@ -264,6 +264,7 @@ func _hands_work(delta: float) -> void:
 		if _crew_send_t >= 5.0:
 			_crew_send_t = 0.0
 			crew_autosend()
+	_tick_order_loadouts(delta)              # v0.8.8: every order's loadout kept up to date
 	_save_timer += delta
 	if _save_timer >= 30.0:
 		_save_timer = 0.0
@@ -357,6 +358,8 @@ func _reset_state() -> void:
 	lane_blueprints = _starter_lanes()
 	library = {}
 	loadouts = []
+	custom_ads = []                      # v0.8.8
+	next_custom = 1
 	target_pick = {}
 	board = []
 	gauntlet_armed = false
@@ -410,6 +413,7 @@ func save_game() -> void:
 		"cat_queue": cat_queue, "cat_acc": cat_acc, "stats": stats, "best_threat_at": best_threat_at,
 		"last_tick": last_tick, "in_run": in_run,
 		"mutagen": mutagen, "lane_blueprints": lane_blueprints, "library": library, "loadouts": loadouts,
+		"custom_ads": custom_ads, "next_custom": next_custom,
 		"target_pick": target_pick, "board": board,
 		"crew": crew, "next_crew_id": next_crew_id,
 		"remote_on": remote_on, "remote_truck": remote_truck,
@@ -489,6 +493,7 @@ func _set_aside(path: String) -> String:
 ## Saves from earlier versions, newest first: label, user folder, file, save version.
 ## Each version keeps its own user folder, so playing one never touches another.
 const OLD_SAVES := [
+	["v0.8.7", "MalevolentMeatMaster_v087", "meatmaster_v087_save.json", 3, 3],
 	["v0.8.6", "MalevolentMeatMaster_v086", "meatmaster_v086_save.json", 3, 3],
 	["v0.8.5", "MalevolentMeatMaster_v085", "meatmaster_v085_save.json", 3, 3],
 	["v0.8.4", "MalevolentMeatMaster_v084", "meatmaster_v084_save.json", 3, 3],
@@ -830,6 +835,14 @@ func _load_data(d: Dictionary) -> bool:
 	for l in d.get("loadouts", []):
 		if l is Dictionary:
 			loadouts.append(_clean_loadout(l))
+	custom_ads = []                      # v0.8.8: before the orders, which look their builds up
+	next_custom = maxi(1, int(d.get("next_custom", 1)))
+	for c in (d.get("custom_ads", []) if d.get("custom_ads", []) is Array else []):
+		if c is Dictionary:
+			var ca := _sanitize_custom_ad(c)
+			if not ca.is_empty() and _custom_index(String(ca["id"])) < 0:
+				custom_ads.append(ca)
+				next_custom = maxi(next_custom, int(String(ca["id"]).trim_prefix("custom_")) + 1)
 	target_pick = d.get("target_pick", {}) if d.get("target_pick", {}) is Dictionary else {}
 	board = []
 	for b in d.get("board", []):
@@ -2376,8 +2389,12 @@ func _clean_loadout(l: Dictionary) -> Dictionary:
 	for t in l.get("tanks", []):
 		if t is Dictionary:
 			tk.append({"fuel": str(t.get("fuel", "")), "mod": int(t.get("mod", 0))})
-	return {"name": str(l.get("name", "Loadout")), "note": str(l.get("note", "")), "parts": parts,
+	var out := {"name": str(l.get("name", "Loadout")), "note": str(l.get("note", "")), "parts": parts,
 			"armor": str(l.get("armor", ItemDB.STARTER_ARMOR)), "tanks": tk}
+	var lo = l.get("order", null)                # v0.8.8: an order's loadout
+	if lo is Dictionary and String(lo.get("ad", "")) != "":
+		out["order"] = {"ad": String(lo["ad"]), "for": int(lo.get("for", 0))}
+	return out
 
 
 func _snapshot(name: String, note := "") -> Dictionary:
@@ -2437,6 +2454,11 @@ func move_loadout(i: int, step: int) -> int:
 
 func delete_loadout(i: int) -> void:
 	if i >= 0 and i < loadouts.size():
+		var lo = loadouts[i].get("order", null)
+		if lo is Dictionary:                     # v0.8.8: the order keeps no loadout from now on
+			for o in orders():
+				if String(o["ad"]) == String(lo["ad"]) and int(o["for"]) == int(lo["for"]):
+					o["loadout_off"] = true
 		loadouts.remove_at(i)
 		_note("LOADOUT", "deleted #%d" % i)
 		_commit()
@@ -3774,13 +3796,14 @@ func ad_plan(ad: Dictionary) -> Array:
 				"dest": bd, "done": false, "farm": bd != ""})
 		else:
 			out.append({"kind": "fuel", "text": "BUILD A %s STILL (PRODUCTION)" % fname, "dest": "", "done": false, "farm": false})
-	# the set
+	# the set (v0.8.8: a custom build may have none)
 	var ck := BuildAds.check(ad)
-	var sd := String(SetDB.SETS.get(ad["set"], {}).get("dest", ""))
-	if sd == "":
-		sd = home                       # a rare set drops anywhere
-	out.append({"kind": "set", "text": "%d OF %d %s PIECES (THEY DROP MOST AT %s)" % [int(ck["set"]["have"]), BuildAds.SET_NEEDS, BuildAds.set_label(ad), BuildAds.dest_name(sd)],
-		"dest": sd, "done": int(ck["set"]["have"]) >= BuildAds.SET_NEEDS, "farm": true})
+	if BuildAds.has_set(ad):
+		var sd := String(SetDB.SETS.get(ad["set"], {}).get("dest", ""))
+		if sd == "":
+			sd = home                       # a rare set drops anywhere
+		out.append({"kind": "set", "text": "%d OF %d %s PIECES (THEY DROP MOST AT %s)" % [int(ck["set"]["have"]), BuildAds.SET_NEEDS, BuildAds.set_label(ad), BuildAds.dest_name(sd)],
+			"dest": sd, "done": int(ck["set"]["have"]) >= BuildAds.SET_NEEDS, "farm": true})
 	# lanes at the top tier
 	var top := top_tier()
 	var missing := []
@@ -4019,7 +4042,7 @@ func _ad_rank(it: Dictionary, ad: Dictionary, lane: String) -> int:
 	for a in it.get("affixes", []):
 		if (ad["aff"] as Array).has(String(a.get("id", ""))):
 			aff += 1
-	return (100000 if item_lane(it) == lane else 0) + item_tier(it) * 1000 + (100 if item_set(it) == String(ad["set"]) else 0) \
+	return (100000 if item_lane(it) == lane else 0) + item_tier(it) * 1000 + (100 if BuildAds.has_set(ad) and item_set(it) == String(ad["set"]) else 0) \
 		+ int(it.get("quality", 0)) * 10 + aff
 
 
@@ -4064,7 +4087,7 @@ func plan_for_ad(ad: Dictionary) -> Dictionary:
 		eq[slot] = int(best_it["uid"])
 	# the set: swap pieces in (cheapest first) until 4 are worn
 	var sid := String(ad["set"])
-	var have := int(_set_counts(eq).get(sid, 0))
+	var have := int(_set_counts(eq).get(sid, 0)) if sid != "" else BuildAds.SET_NEEDS
 	if have < BuildAds.SET_NEEDS:
 		var swaps := []
 		for slot in ItemDB.SLOTS:
@@ -4087,15 +4110,16 @@ func plan_for_ad(ad: Dictionary) -> Dictionary:
 					break
 				eq[sw["slot"]] = sw["uid"]
 				have += 1
-	# the exotic upgrade on the igniter
+	# the exotic upgrade in its slot (an ad's is the igniter; v0.8.8: a custom build's, any gun slot)
 	var up := BuildAds.upgrade(ad)
-	if not up.is_empty() and kslot != "igniter":
-		var exs := _wearable("igniter").filter(func(it): return String(it["base"]) == String(up["id"]))
+	var xslot := String(up.get("slot", ""))
+	if not up.is_empty() and kslot != xslot and xslot in ItemDB.SLOTS:
+		var exs := _wearable(xslot).filter(func(it): return String(it["base"]) == String(up["id"]))
 		if not exs.is_empty():
-			var cur_ig := find_item(int(eq.get("igniter", 0)))
-			if item_set(cur_ig) != sid or have > BuildAds.SET_NEEDS:
+			var cur_ig := find_item(int(eq.get(xslot, 0)))
+			if sid == "" or item_set(cur_ig) != sid or have > BuildAds.SET_NEEDS:
 				exs.sort_custom(func(a, b): return int(a["quality"]) > int(b["quality"]))
-				eq["igniter"] = int(exs[0]["uid"])
+				eq[xslot] = int(exs[0]["uid"])
 	# tanks: the ad's fuels first, then the mods on its lane
 	var probe := equipped
 	equipped = eq
@@ -4183,7 +4207,7 @@ func ad_wants(it: Dictionary, ad: Dictionary, worth := true) -> bool:
 	if worth:
 		var tier := clampi(int(it["tier"]), 0, 4) if it.has("tier") else int(pd.get("tier", 0))
 		t_ok = tier >= maxi(1, top_tier() - 1)
-	if String(pd.get("set", "")) == String(ad["set"]):
+	if BuildAds.has_set(ad) and String(pd.get("set", "")) == String(ad["set"]):
 		return t_ok
 	if not t_ok:
 		return false
@@ -4212,11 +4236,11 @@ func ad_match_missing(ad: Dictionary) -> Array:
 			if String(ItemDB.part_def(String(it.get("base", ""))).get("keystone", "")) != BuildAds.key_id(ad):
 				miss.append(BuildAds.keystone_name(BuildAds.key_id(ad)))
 			continue
-		if String(it.get("base", "")) == String(ad.get("upgrade", {}).get("exotic", "")) and slot == "igniter":
-			continue
+		if String(it.get("base", "")) == String(ad.get("upgrade", {}).get("exotic", "")):
+			continue                       # (the exotic upgrade, in whichever slot it goes)
 		if item_lane(it) != String(ad["lanes"][slot]) or item_tier(it) < top:
 			miss.append("%s T%d" % [BuildAds.lane_name(ad["lanes"][slot]), top])
-	if int(_set_counts(equipped).get(String(ad["set"]), 0)) < BuildAds.SET_NEEDS:
+	if BuildAds.has_set(ad) and int(_set_counts(equipped).get(String(ad["set"]), 0)) < BuildAds.SET_NEEDS:
 		miss.append("%d %s pieces" % [BuildAds.SET_NEEDS, BuildAds.set_label(ad)])
 	var loaded := tanks.map(func(t): return String(t["fuel"]))
 	for f in ad["fuels"]:
@@ -4448,7 +4472,7 @@ func eightball_craft_plan(ad: Dictionary) -> Array:
 	# 1b. the set's pieces on the wrong lane, re-forged into the build's lane for their slot
 	var kslot2 := BuildAds.key_slot(ad)
 	for it in stash:
-		if item_set(it) != sid or part_out(int(it["uid"])) or not available_to_owner(it):
+		if sid == "" or item_set(it) != sid or part_out(int(it["uid"])) or not available_to_owner(it):
 			continue
 		var slot2 := item_slot(it)
 		if slot2 == kslot2 or not ad["lanes"].has(slot2):
@@ -6952,6 +6976,7 @@ func order_ad(id: String, for_id := 0) -> bool:
 	else:
 		_note("EIGHTBALL", "queued: %s for %s (number %d)" % [ad["product"], who, l.size()])
 		notify.emit("Queued for the Magic 8-Ball: %s for %s (number %d)" % [ad["product"], who.capitalize(), l.size()], UITheme.ACCENT)
+	sync_order_loadouts()                    # v0.8.8: its loadout, at once
 	_commit()
 	return true
 
@@ -6973,6 +6998,7 @@ func remove_order_at(i: int) -> void:
 	var lst := goal_list(list_of(l[i]))      # v0.8.4: whichever list holds it
 	lst.remove_at(_index_same(lst, l[i]))
 	release_order_locks()                    # v0.8.3: its parts go back unless another order needs them
+	sync_order_loadouts()                    # v0.8.8: its loadout stays, as a plain one
 	_commit()
 
 
@@ -7076,6 +7102,290 @@ func order_of(for_id: int) -> Dictionary:
 		if int(o["for"]) == for_id:
 			return o
 	return {}
+
+
+# ======================================================================= v0.8.8: custom orders
+## Builds you compose yourself (Showroom > CUSTOM ORDER), ordered, farmed, crafted for and put on
+## exactly like an ad's: BuildAds.get_ad() finds them. Each is an ad with id "custom_<n>",
+## "custom": true and no lab number. A custom build may have no set, and its exotic may go in any
+## gun slot (an ad's is always its fuel's igniter).
+const CUSTOM_MAX_FUELS := 4
+const CUSTOM_MAX_AFFIXES := 3
+const CUSTOM_NAME_MAX := 32
+var custom_ads: Array = []
+var next_custom := 1
+
+
+func custom_ad(id: String) -> Dictionary:
+	for a in custom_ads:
+		if String(a["id"]) == id:
+			return a
+	return {}
+
+
+func _custom_index(id: String) -> int:
+	for i in custom_ads.size():
+		if String(custom_ads[i]["id"]) == id:
+			return i
+	return -1
+
+
+## A new custom build: a copy of an ad (from_id), or the kit you wear now (from_id ""). Its id.
+func new_custom_ad(from_id := "") -> String:
+	var src := BuildAds.get_ad(from_id) if from_id != "" else {}
+	var d := _kit_as_ad() if src.is_empty() else src.duplicate(true)
+	var id := "custom_%d" % next_custom
+	next_custom += 1
+	d["id"] = id
+	d["product"] = ("%s (MINE)" % String(src["product"])) if not src.is_empty() else "MY BUILD %d" % (next_custom - 1)
+	var ad := _sanitize_custom_ad(d)
+	custom_ads.append(ad)
+	_note("ORDER", "custom build %s: %s (%s)" % [id, ad["product"], BuildAds.spec_text(ad)])
+	_commit()
+	return id
+
+
+## The worn kit as a build: each slot's lane (a keystone or exotic counts on its slot), the set you
+## wear most of (2+ pieces), the affixes worn most, the loaded fuels, tank 1's mod lane, this map.
+func _kit_as_ad() -> Dictionary:
+	var lanes := {}
+	var key := []
+	var exo := ""
+	var sets := {}
+	var affs := {}
+	for slot in ItemDB.SLOTS:
+		var it := find_item(int(equipped.get(slot, 0)))
+		var base := String(it.get("base", ""))
+		var kid := String(ItemDB.part_def(base).get("keystone", ""))
+		if kid != "":
+			key = [slot, kid]
+		elif base.begins_with("exo_") and exo == "":
+			exo = base
+		lanes[slot] = item_lane(it) if not it.is_empty() else ""
+		var s := item_set(it)
+		if s != "":
+			sets[s] = int(sets.get(s, 0)) + 1
+		for a in it.get("affixes", []):
+			var aid := String(a.get("id", ""))
+			affs[aid] = int(affs.get(aid, 0)) + 1
+	var best_set := ""
+	for s in sets:
+		if int(sets[s]) >= 2 and (best_set == "" or int(sets[s]) > int(sets[best_set])):
+			best_set = s
+	var aff_ids := affs.keys()
+	aff_ids.sort_custom(func(a, b): return int(affs[a]) > int(affs[b]) or (int(affs[a]) == int(affs[b]) and String(a) < String(b)))
+	var fuels := []
+	var mod := ""
+	for t in tanks:
+		if String(t["fuel"]) != "":
+			fuels.append(String(t["fuel"]))
+			if mod == "":
+				mod = item_lane(find_item(int(t["mod"])))
+	return {"set": best_set, "dest": destination, "fuels": fuels, "lanes": lanes, "key": key, "mod": mod,
+		"aff": aff_ids.slice(0, CUSTOM_MAX_AFFIXES), "upgrade": {"exotic": exo} if exo != "" else {}}
+
+
+## A custom build made whole: unknown lanes become the slot's first lane, unknown sets none, a
+## keystone takes its own slot, the exotic must be a gun part (and not in the keystone's slot), at
+## least one fuel (Lard), at most four fuels and three affixes, no repeats. {} for a bad id.
+func _sanitize_custom_ad(d: Dictionary) -> Dictionary:
+	var id := String(d.get("id", ""))
+	if not id.begins_with("custom_"):
+		return {}
+	var lanes := {}
+	var raw_l: Dictionary = d.get("lanes", {}) if d.get("lanes", {}) is Dictionary else {}
+	for slot in ItemDB.SLOTS:
+		var ok := ItemDB.lanes_for_slot(slot)
+		var l := String(raw_l.get(slot, ""))
+		lanes[slot] = l if ok.has(l) else (String(ok[0]) if not ok.is_empty() else "")
+	var sid := String(d.get("set", ""))
+	if not SetDB.SETS.has(sid):
+		sid = ""
+	var key := []
+	var rk = d.get("key", [])
+	if rk is Array and rk.size() == 2 and ItemDB.KEYSTONES.has(String(rk[1])):
+		key = [String(ItemDB.KEYSTONES[String(rk[1])]["slot"]), String(rk[1])]
+	var mods := ItemDB.lanes_for_slot("tankmod")
+	var mod := String(d.get("mod", ""))
+	if not mods.has(mod):
+		mod = String(mods[0]) if not mods.is_empty() else ""
+	var aff := []
+	for a in (d.get("aff", []) if d.get("aff", []) is Array else []):
+		if ItemDB.AFFIXES.has(String(a)) and not aff.has(String(a)) and aff.size() < CUSTOM_MAX_AFFIXES:
+			aff.append(String(a))
+	var fuels := []
+	for f in (d.get("fuels", []) if d.get("fuels", []) is Array else []):
+		if FuelDB.FUELS.has(String(f)) and not fuels.has(String(f)) and fuels.size() < CUSTOM_MAX_FUELS:
+			fuels.append(String(f))
+	if fuels.is_empty():
+		fuels = ["fuel_lard"]
+	var dest := String(d.get("dest", ""))
+	if not WorldDB.DESTINATIONS.has(dest):
+		dest = "outskirts"
+	var up := {}
+	var ru = d.get("upgrade", {})
+	var x := String(ru.get("exotic", "")) if ru is Dictionary else ""
+	var ex := ExoticDB.get_exotic(x) if x != "" else {}
+	if not ex.is_empty() and String(ex["slot"]) in ItemDB.SLOTS and (key.is_empty() or String(key[0]) != String(ex["slot"])):
+		up = {"exotic": x, "gain": 0.0, "quip": ""}
+	var name := String(d.get("product", "")).strip_edges().substr(0, CUSTOM_NAME_MAX)
+	if name == "":
+		name = "MY BUILD"
+	return {"id": id, "custom": true, "product": name, "arch": "Custom", "tagline": "Built to your own spec.", "pitch": "", "how": [],
+		"set": sid, "dest": dest, "fuels": fuels, "lanes": lanes, "key": key, "mod": mod, "aff": aff, "lab": 0.0, "upgrade": up}
+
+
+## Change one thing in a custom build. field: "product", "set" ("" none), "key" (a keystone id, ""
+## none), "mod", "dest", "exotic" ("" none), "lane:<slot>", "aff:<i>" or "fuel:<i>" ("" takes it
+## out; fuel 0 is the signature). A keystone and an exotic in the same slot: the newer one stays.
+func set_custom_field(id: String, field: String, value) -> bool:
+	var i := _custom_index(id)
+	if i < 0:
+		return false
+	var d: Dictionary = custom_ads[i].duplicate(true)
+	var v := String(value)
+	var up_slot := String(ExoticDB.get_exotic(String(d["upgrade"].get("exotic", ""))).get("slot", "")) if not d["upgrade"].is_empty() else ""
+	match field:
+		"product":
+			d["product"] = v
+		"set":
+			d["set"] = v
+		"key":
+			d["key"] = [] if v == "" else ["", v]
+			if v != "" and ItemDB.KEYSTONES.has(v) and String(ItemDB.KEYSTONES[v]["slot"]) == up_slot:
+				d["upgrade"] = {}
+		"mod":
+			d["mod"] = v
+		"dest":
+			d["dest"] = v
+		"exotic":
+			d["upgrade"] = {} if v == "" else {"exotic": v}
+			var es := String(ExoticDB.get_exotic(v).get("slot", ""))
+			if v != "" and BuildAds.key_slot(d) == es:
+				d["key"] = []
+		_:
+			var parts := field.split(":")
+			if parts.size() != 2:
+				return false
+			if parts[0] == "lane":
+				d["lanes"][parts[1]] = v
+			elif parts[0] in ["aff", "fuel"]:
+				var arr: Array = (d["aff"] if parts[0] == "aff" else d["fuels"]).duplicate()
+				var k := int(parts[1])
+				while arr.size() <= k:
+					arr.append("")
+				arr[k] = v
+				arr = arr.filter(func(x): return String(x) != "")
+				d["aff" if parts[0] == "aff" else "fuels"] = arr
+			else:
+				return false
+	custom_ads[i] = _sanitize_custom_ad(d)
+	_note("ORDER", "custom build %s: %s = %s" % [id, field, v])
+	_commit()
+	return true
+
+
+## Throw a custom build away, and every order for it (their loadouts stay, as plain loadouts).
+func delete_custom_ad(id: String) -> void:
+	var i := _custom_index(id)
+	if i < 0:
+		return
+	for k in range(orders().size() - 1, -1, -1):
+		if String(orders()[k]["ad"]) == id:
+			remove_order_at(k)
+	custom_ads.remove_at(i)
+	_note("ORDER", "custom build %s deleted" % id)
+	sync_order_loadouts()
+	_commit()
+
+
+# ----------------------------------------------------------------------- v0.8.8: order loadouts
+## Every order keeps a saved loadout: the best kit you own for it right now (what the 8-Ball would
+## put on its recipient), kept up to date as parts come in, are crafted or go. Its "order" names the
+## order ({ad, for}); you can rename it. When the order leaves the list its loadout stays, as an
+## ordinary loadout. Delete an order's loadout and that order keeps none.
+const ORDER_LOADOUT_NOTE := "Kept up to date by the 8-Ball: the best you own for this order."
+const ORDER_LOADOUT_DONE := "The order's kit when it left the 8-Ball's list."
+const ORDER_LOADOUT_EVERY := 2.0          # seconds between checks (only after a change)
+var _ol_rev := -1
+var _ol_t := 0.0
+
+
+func order_loadout_index(o: Dictionary) -> int:
+	for i in loadouts.size():
+		var lo = loadouts[i].get("order", null)
+		if lo is Dictionary and String(lo.get("ad", "")) == String(o.get("ad", "")) and int(lo.get("for", 0)) == int(o.get("for", 0)):
+			return i
+	return -1
+
+
+static func order_loadout_name(ad: Dictionary, who: String) -> String:
+	return "ORDER: %s%s" % [String(ad.get("product", "")).to_upper(), "" if who == "YOU" else " (%s)" % who]
+
+
+## Bring every order's loadout up to date (and let go of those whose order is gone). Whether any
+## loadout changed. The caller commits.
+func sync_order_loadouts() -> bool:
+	var any := false
+	var live := {}
+	for o in orders():
+		var fid := int(o["for"])
+		live["%s/%d" % [o["ad"], fid]] = true
+		if bool(o.get("loadout_off", false)):
+			continue
+		var ad := BuildAds.get_ad(String(o["ad"]))
+		if ad.is_empty():
+			continue
+		var snap = _owner_call(fid, func(): return _order_snapshot(ad))
+		if not snap is Dictionary:
+			continue
+		var i := order_loadout_index(o)
+		if i < 0:
+			loadouts.append({"name": order_loadout_name(ad, order_for_name(fid)), "note": ORDER_LOADOUT_NOTE, "parts": snap["parts"],
+				"armor": armor_id, "tanks": snap["tanks"], "order": {"ad": String(o["ad"]), "for": fid}})
+			_note("LOADOUT", "order loadout for %s (%s)" % [ad["product"], order_for_name(fid)])
+			any = true
+			continue
+		var l: Dictionary = loadouts[i]
+		if JSON.stringify(l["parts"]) != JSON.stringify(snap["parts"]) or JSON.stringify(l["tanks"]) != JSON.stringify(snap["tanks"]):
+			l["parts"] = snap["parts"]
+			l["tanks"] = snap["tanks"]
+			any = true
+	for l in loadouts:
+		var lo = l.get("order", null)
+		if lo is Dictionary and not live.has("%s/%d" % [lo.get("ad", ""), int(lo.get("for", 0))]):
+			l.erase("order")
+			l["note"] = ORDER_LOADOUT_DONE
+			any = true
+	return any
+
+
+## What the 8-Ball would put on for the ad, as a loadout's parts and tanks (the current owner's).
+func _order_snapshot(ad: Dictionary) -> Dictionary:
+	var plan := plan_for_ad(ad)
+	var parts := {}
+	for slot in ItemDB.SLOTS:
+		var uid := int(plan["eq"].get(slot, 0))
+		if uid != 0 and not find_item(uid).is_empty():
+			parts[slot] = uid
+	var tk := []
+	for t in plan["tanks"]:
+		tk.append({"fuel": String(t["fuel"]), "mod": int(t["mod"])})
+	return {"parts": parts, "tanks": tk}
+
+
+## The hands' tick: after a change, bring the order loadouts up to date (not in a run).
+func _tick_order_loadouts(delta: float) -> void:
+	_ol_t += delta
+	if _ol_t < ORDER_LOADOUT_EVERY or _ol_rev == _rev or in_run:
+		return
+	_ol_t = 0.0
+	if orders().is_empty() and not loadouts.any(func(l): return l.has("order")):
+		_ol_rev = _rev
+		return
+	if sync_order_loadouts():
+		_commit()
+	_ol_rev = _rev
 
 
 # ----------------------------------------------------------------------- whose kit the order functions see
@@ -7194,7 +7504,7 @@ func _order_role(it: Dictionary, ad: Dictionary) -> String:
 	if base.begins_with("exo_"):
 		return "exo:" + base
 	var slot := item_slot(it)
-	if item_set(it) == String(ad["set"]):
+	if BuildAds.has_set(ad) and item_set(it) == String(ad["set"]):
 		return "set:%s:%s" % [ad["set"], slot]
 	if slot == "tankmod":
 		return "mod:" + String(ad["mod"])
@@ -7612,6 +7922,8 @@ func _goal_common(raw: Dictionary, g: Dictionary) -> void:
 			g[key] = int(raw[key])
 	if bool(raw.get("hold", false)):
 		g["hold"] = true
+	if bool(raw.get("loadout_off", false)):      # v0.8.8
+		g["loadout_off"] = true
 	if raw.has("why_paused"):
 		g["why_paused"] = String(raw["why_paused"])
 	var b := String(raw.get("budget", "done"))
