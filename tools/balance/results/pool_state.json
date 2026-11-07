@@ -9,13 +9,13 @@
     "fuel_hooch"
    ],
    "lanes": {
-    "nozzle": "bloom",
+    "nozzle": "lance",
     "shroud": "vent",
-    "filter": "distiller",
+    "filter": "mesh",
     "chassis": "rack",
     "line": "gusher",
     "pump": "booster",
-    "igniter": "flash"
+    "igniter": "smoulder"
    },
    "key": [
     "line",
@@ -45,14 +45,14 @@
     "shroud": "vent",
     "line": "gusher",
     "pump": "booster",
-    "chassis": "rack"
+    "chassis": "carousel"
    },
    "key": null,
    "mod": "drip",
    "aff": [
-    "potent",
+    "boggy",
     "sticky",
-    "recycling"
+    "greasy"
    ],
    "origin": "ad",
    "sig": "fryer"
@@ -71,7 +71,7 @@
     "pump": "booster",
     "shroud": "vent",
     "line": "gusher",
-    "nozzle": "bloom",
+    "nozzle": "lance",
     "igniter": "flash",
     "filter": "distiller"
    },
@@ -96,11 +96,11 @@
    "lanes": {
     "filter": "distiller",
     "igniter": "stoker",
-    "pump": "accumulator",
+    "pump": "booster",
     "line": "capillary",
-    "nozzle": "lance",
+    "nozzle": "bloom",
     "chassis": "rack",
-    "shroud": "heatsink"
+    "shroud": "vent"
    },
    "key": [
     "chassis",
@@ -108,8 +108,8 @@
    ],
    "mod": "primer",
    "aff": [
-    "ionized",
-    "potent",
+    "pressurized",
+    "sticky",
     "recycling"
    ],
    "origin": "ad",
@@ -124,13 +124,13 @@
     "fuel_ion"
    ],
    "lanes": {
-    "nozzle": "lance",
+    "nozzle": "bloom",
     "igniter": "stoker",
     "filter": "distiller",
-    "pump": "accumulator",
-    "line": "capillary",
+    "pump": "booster",
+    "line": "gusher",
     "chassis": "rack",
-    "shroud": "heatsink"
+    "shroud": "vent"
    },
    "key": [
     "igniter",
@@ -155,7 +155,7 @@
    ],
    "lanes": {
     "nozzle": "lance",
-    "pump": "accumulator",
+    "pump": "booster",
     "chassis": "rack",
     "igniter": "stoker",
     "line": "capillary",
@@ -188,7 +188,7 @@
     "pump": "booster",
     "shroud": "insulated",
     "nozzle": "lance",
-    "line": "spool",
+    "line": "gusher",
     "igniter": "smoulder",
     "filter": "distiller"
    },
@@ -200,7 +200,7 @@
    "aff": [
     "molten",
     "potent",
-    "recycling"
+    "pressurized"
    ],
    "origin": "ad",
    "sig": "thermite"
@@ -215,9 +215,9 @@
    ],
    "lanes": {
     "line": "spool",
-    "nozzle": "fan",
+    "nozzle": "lance",
     "igniter": "smoulder",
-    "shroud": "insulated",
+    "shroud": "vent",
     "chassis": "rack",
     "pump": "booster",
     "filter": "distiller"
@@ -259,7 +259,7 @@
    "mod": "jerrycan",
    "aff": [
     "potent",
-    "pressurized",
+    "sticky",
     "recycling"
    ],
    "origin": "ad",
@@ -275,12 +275,12 @@
    ],
    "lanes": {
     "line": "capillary",
-    "nozzle": "fan",
-    "igniter": "smoulder",
+    "nozzle": "bloom",
+    "igniter": "stoker",
     "filter": "mesh",
     "chassis": "rack",
-    "pump": "siphon",
-    "shroud": "heatsink"
+    "pump": "booster",
+    "shroud": "vent"
    },
    "key": [
     "filter",
@@ -290,7 +290,7 @@
    "aff": [
     "boggy",
     "potent",
-    "recycling"
+    "greasy"
    ],
    "origin": "ad",
    "sig": "napalm"
@@ -307,7 +307,7 @@
     "line": "capillary",
     "chassis": "saddle",
     "igniter": "smoulder",
-    "nozzle": "fan",
+    "nozzle": "lance",
     "pump": "siphon",
     "shroud": "heatsink"
    },
@@ -318,7 +318,7 @@
    "mod": "primer",
    "aff": [
     "greasy",
-    "potent",
+    "molten",
     "recycling"
    ],
    "origin": "ad",
@@ -333,11 +333,11 @@
     "fuel_lard"
    ],
    "lanes": {
-    "igniter": "smoulder",
-    "shroud": "heatsink",
-    "pump": "siphon",
-    "line": "capillary",
-    "nozzle": "fan",
+    "igniter": "stoker",
+    "shroud": "vent",
+    "pump": "booster",
+    "line": "gusher",
+    "nozzle": "bloom",
     "chassis": "rack",
     "filter": "mesh"
    },
@@ -348,7 +348,7 @@
    "mod": "drip",
    "aff": [
     "potent",
-    "sticky",
+    "boggy",
     "recycling"
    ],
    "origin": "ad",
@@ -365,12 +365,12 @@
    ],
    "lanes": {
     "line": "gusher",
-    "pump": "accumulator",
+    "pump": "booster",
     "filter": "catalyst",
-    "nozzle": "fan",
+    "nozzle": "bloom",
     "chassis": "carousel",
     "igniter": "flash",
-    "shroud": "heatsink"
+    "shroud": "vent"
    },
    "key": [
     "tankmod",
@@ -378,7 +378,7 @@
    ],
    "mod": "primer",
    "aff": [
-    "potent",
+    "boggy",
     "sticky",
     "recycling"
    ],
@@ -397,12 +397,12 @@
    ],
    "lanes": {
     "chassis": "rack",
-    "shroud": "heatsink",
+    "shroud": "vent",
     "line": "gusher",
     "igniter": "flash",
-    "nozzle": "fan",
-    "pump": "accumulator",
-    "filter": "catalyst"
+    "nozzle": "bloom",
+    "pump": "booster",
+    "filter": "distiller"
    },
    "key": [
     "tankmod",
@@ -410,9 +410,9 @@
    ],
    "mod": "drip",
    "aff": [
-    "potent",
+    "pressurized",
     "sticky",
-    "recycling"
+    "molten"
    ],
    "origin": "ad",
    "sig": "thermite"
@@ -428,12 +428,12 @@
    ],
    "lanes": {
     "chassis": "carousel",
-    "nozzle": "fan",
-    "pump": "accumulator",
+    "nozzle": "bloom",
+    "pump": "booster",
     "filter": "catalyst",
     "line": "gusher",
     "igniter": "flash",
-    "shroud": "heatsink"
+    "shroud": "vent"
    },
    "key": [
     "chassis",
@@ -441,9 +441,9 @@
    ],
    "mod": "primer",
    "aff": [
-    "potent",
+    "pressurized",
     "sticky",
-    "recycling"
+    "ionized"
    ],
    "origin": "ad",
    "sig": "ion"
@@ -463,7 +463,7 @@
     "pump": "booster",
     "igniter": "flash",
     "filter": "distiller",
-    "shroud": "vent"
+    "shroud": "insulated"
    },
    "key": [
     "line",
@@ -473,7 +473,7 @@
    "aff": [
     "potent",
     "greasy",
-    "pressurized"
+    "sticky"
    ],
    "origin": "new",
    "sig": "fryer"
@@ -488,10 +488,10 @@
    ],
    "lanes": {
     "line": "gusher",
-    "nozzle": "bloom",
-    "chassis": "rack",
-    "pump": "booster",
-    "igniter": "flash",
+    "nozzle": "lance",
+    "chassis": "carousel",
+    "pump": "siphon",
+    "igniter": "smoulder",
     "filter": "distiller",
     "shroud": "vent"
    },
@@ -500,7 +500,7 @@
    "aff": [
     "potent",
     "greasy",
-    "pressurized"
+    "molten"
    ],
    "origin": "new",
    "sig": "napalm"
@@ -514,18 +514,18 @@
     "fuel_lard"
    ],
    "lanes": {
-    "line": "gusher",
+    "line": "capillary",
     "nozzle": "bloom",
-    "chassis": "rack",
-    "pump": "booster",
-    "igniter": "flash",
+    "chassis": "carousel",
+    "pump": "siphon",
+    "igniter": "stoker",
     "filter": "distiller",
-    "shroud": "vent"
+    "shroud": "insulated"
    },
    "key": null,
    "mod": "drip",
    "aff": [
-    "potent",
+    "molten",
     "pressurized",
     "sticky"
    ],
@@ -547,7 +547,7 @@
     "pump": "booster",
     "igniter": "flash",
     "filter": "distiller",
-    "shroud": "vent"
+    "shroud": "insulated"
    },
    "key": [
     "line",
@@ -572,12 +572,12 @@
    ],
    "lanes": {
     "line": "gusher",
-    "nozzle": "bloom",
+    "nozzle": "lance",
     "chassis": "rack",
-    "pump": "booster",
-    "igniter": "flash",
+    "pump": "siphon",
+    "igniter": "smoulder",
     "filter": "distiller",
-    "shroud": "vent"
+    "shroud": "insulated"
    },
    "key": [
     "line",
@@ -616,8 +616,8 @@
    "mod": "jerrycan",
    "aff": [
     "potent",
-    "pressurized",
-    "sticky"
+    "boggy",
+    "recycling"
    ],
    "origin": "new",
    "sig": "rad"
@@ -634,7 +634,7 @@
     "line": "gusher",
     "nozzle": "bloom",
     "chassis": "rack",
-    "pump": "booster",
+    "pump": "siphon",
     "igniter": "flash",
     "filter": "distiller",
     "shroud": "vent"
@@ -645,9 +645,9 @@
    ],
    "mod": "jerrycan",
    "aff": [
-    "potent",
+    "greasy",
     "ionized",
-    "pressurized"
+    "sticky"
    ],
    "origin": "new",
    "sig": "ion"
@@ -667,7 +667,7 @@
     "pump": "booster",
     "igniter": "flash",
     "filter": "distiller",
-    "shroud": "vent"
+    "shroud": "insulated"
    },
    "key": [
     "line",
@@ -676,7 +676,7 @@
    "mod": "drip",
    "aff": [
     "potent",
-    "pressurized",
+    "recycling",
     "sticky"
    ],
    "origin": "new",
@@ -697,7 +697,7 @@
     "pump": "booster",
     "igniter": "flash",
     "filter": "distiller",
-    "shroud": "vent"
+    "shroud": "insulated"
    },
    "key": [
     "line",
@@ -706,7 +706,7 @@
    "mod": "drip",
    "aff": [
     "potent",
-    "pressurized",
+    "boggy",
     "sticky"
    ],
    "origin": "new",
@@ -724,10 +724,10 @@
     "line": "capillary",
     "nozzle": "lance",
     "chassis": "rack",
-    "pump": "accumulator",
+    "pump": "booster",
     "igniter": "stoker",
     "filter": "distiller",
-    "shroud": "heatsink"
+    "shroud": "vent"
    },
    "key": [
     "chassis",
@@ -735,7 +735,7 @@
    ],
    "mod": "primer",
    "aff": [
-    "potent",
+    "boggy",
     "molten",
     "sticky"
    ],
@@ -754,7 +754,7 @@
     "line": "capillary",
     "nozzle": "lance",
     "chassis": "rack",
-    "pump": "accumulator",
+    "pump": "booster",
     "igniter": "stoker",
     "filter": "distiller",
     "shroud": "heatsink"
@@ -766,7 +766,7 @@
    "mod": "primer",
    "aff": [
     "potent",
-    "ionized",
+    "greasy",
     "sticky"
    ],
    "origin": "new",
@@ -826,7 +826,7 @@
    "mod": "primer",
    "aff": [
     "potent",
-    "ionized",
+    "greasy",
     "sticky"
    ],
    "origin": "new",
@@ -844,10 +844,10 @@
     "line": "capillary",
     "nozzle": "lance",
     "chassis": "rack",
-    "pump": "accumulator",
+    "pump": "booster",
     "igniter": "stoker",
     "filter": "distiller",
-    "shroud": "heatsink"
+    "shroud": "vent"
    },
    "key": [
     "chassis",
@@ -855,9 +855,9 @@
    ],
    "mod": "drip",
    "aff": [
-    "potent",
+    "molten",
     "greasy",
-    "sticky"
+    "pressurized"
    ],
    "origin": "new",
    "sig": "napalm"
@@ -874,7 +874,7 @@
     "line": "capillary",
     "nozzle": "lance",
     "chassis": "rack",
-    "pump": "accumulator",
+    "pump": "booster",
     "igniter": "stoker",
     "filter": "distiller",
     "shroud": "heatsink"
@@ -887,7 +887,7 @@
    "aff": [
     "potent",
     "greasy",
-    "sticky"
+    "molten"
    ],
    "origin": "new",
    "sig": "lard"
@@ -904,10 +904,10 @@
     "line": "capillary",
     "nozzle": "lance",
     "chassis": "rack",
-    "pump": "accumulator",
+    "pump": "booster",
     "igniter": "stoker",
     "filter": "distiller",
-    "shroud": "heatsink"
+    "shroud": "vent"
    },
    "key": [
     "chassis",
@@ -917,7 +917,7 @@
    "aff": [
     "potent",
     "greasy",
-    "sticky"
+    "boggy"
    ],
    "origin": "new",
    "sig": "rad"
@@ -934,10 +934,10 @@
     "line": "capillary",
     "nozzle": "lance",
     "chassis": "rack",
-    "pump": "accumulator",
+    "pump": "booster",
     "igniter": "stoker",
     "filter": "distiller",
-    "shroud": "heatsink"
+    "shroud": "vent"
    },
    "key": [
     "chassis",
@@ -976,7 +976,7 @@
    "mod": "primer",
    "aff": [
     "potent",
-    "ionized",
+    "greasy",
     "sticky"
    ],
    "origin": "new",
@@ -991,10 +991,10 @@
     "fuel_lard"
    ],
    "lanes": {
-    "line": "spool",
+    "line": "capillary",
     "nozzle": "lance",
     "chassis": "rack",
-    "pump": "booster",
+    "pump": "siphon",
     "igniter": "smoulder",
     "filter": "distiller",
     "shroud": "insulated"
@@ -1005,8 +1005,8 @@
    ],
    "mod": "jerrycan",
    "aff": [
-    "potent",
-    "pressurized",
+    "sticky",
+    "boggy",
     "cooled"
    ],
    "origin": "new",
@@ -1021,10 +1021,10 @@
     "fuel_lard"
    ],
    "lanes": {
-    "line": "spool",
+    "line": "capillary",
     "nozzle": "lance",
-    "chassis": "rack",
-    "pump": "booster",
+    "chassis": "carousel",
+    "pump": "siphon",
     "igniter": "smoulder",
     "filter": "distiller",
     "shroud": "insulated"
@@ -1036,7 +1036,7 @@
    "mod": "drip",
    "aff": [
     "potent",
-    "pressurized",
+    "sticky",
     "cooled"
    ],
    "origin": "new",
@@ -1051,9 +1051,9 @@
     "fuel_lard"
    ],
    "lanes": {
-    "line": "spool",
+    "line": "capillary",
     "nozzle": "lance",
-    "chassis": "rack",
+    "chassis": "carousel",
     "pump": "booster",
     "igniter": "smoulder",
     "filter": "distiller",
@@ -1066,8 +1066,8 @@
    "mod": "jerrycan",
    "aff": [
     "potent",
-    "pressurized",
-    "cooled"
+    "greasy",
+    "boggy"
    ],
    "origin": "new",
    "sig": "rad"
@@ -1083,7 +1083,7 @@
    "lanes": {
     "line": "spool",
     "nozzle": "lance",
-    "chassis": "rack",
+    "chassis": "carousel",
     "pump": "booster",
     "igniter": "smoulder",
     "filter": "distiller",
@@ -1094,7 +1094,7 @@
    "aff": [
     "potent",
     "molten",
-    "cooled"
+    "boggy"
    ],
    "origin": "new",
    "sig": "thermite"
@@ -1123,8 +1123,8 @@
    "mod": "drip",
    "aff": [
     "potent",
-    "pressurized",
-    "cooled"
+    "sticky",
+    "boggy"
    ],
    "origin": "new",
    "sig": "napalm"
@@ -1140,9 +1140,9 @@
    "lanes": {
     "line": "spool",
     "nozzle": "lance",
-    "chassis": "rack",
+    "chassis": "carousel",
     "pump": "booster",
-    "igniter": "smoulder",
+    "igniter": "stoker",
     "filter": "distiller",
     "shroud": "insulated"
    },
@@ -1153,8 +1153,8 @@
    "mod": "drip",
    "aff": [
     "potent",
-    "ionized",
-    "cooled"
+    "greasy",
+    "boggy"
    ],
    "origin": "new",
    "sig": "ion"
@@ -1168,10 +1168,10 @@
     "fuel_thermite"
    ],
    "lanes": {
-    "line": "spool",
+    "line": "capillary",
     "nozzle": "lance",
-    "chassis": "rack",
-    "pump": "booster",
+    "chassis": "carousel",
+    "pump": "siphon",
     "igniter": "smoulder",
     "filter": "distiller",
     "shroud": "insulated"
@@ -1182,9 +1182,9 @@
    ],
    "mod": "jerrycan",
    "aff": [
-    "potent",
-    "pressurized",
-    "cooled"
+    "recycling",
+    "boggy",
+    "sticky"
    ],
    "origin": "new",
    "sig": "lard"
@@ -1198,7 +1198,7 @@
     "fuel_ion"
    ],
    "lanes": {
-    "line": "spool",
+    "line": "capillary",
     "nozzle": "lance",
     "chassis": "rack",
     "pump": "booster",
@@ -1230,8 +1230,8 @@
    "lanes": {
     "line": "spool",
     "nozzle": "lance",
-    "chassis": "rack",
-    "pump": "booster",
+    "chassis": "carousel",
+    "pump": "siphon",
     "igniter": "smoulder",
     "filter": "distiller",
     "shroud": "insulated"
@@ -1274,7 +1274,7 @@
    "aff": [
     "potent",
     "ionized",
-    "sticky"
+    "greasy"
    ],
    "origin": "new",
    "sig": "ion"
@@ -1289,11 +1289,11 @@
    ],
    "lanes": {
     "line": "capillary",
-    "nozzle": "fan",
+    "nozzle": "bloom",
     "chassis": "rack",
-    "pump": "siphon",
-    "igniter": "smoulder",
-    "filter": "mesh",
+    "pump": "booster",
+    "igniter": "stoker",
+    "filter": "distiller",
     "shroud": "heatsink"
    },
    "key": [
@@ -1319,7 +1319,7 @@
    ],
    "lanes": {
     "line": "capillary",
-    "nozzle": "fan",
+    "nozzle": "lance",
     "chassis": "rack",
     "pump": "siphon",
     "igniter": "smoulder",
@@ -1348,13 +1348,13 @@
     "fuel_lard"
    ],
    "lanes": {
-    "line": "capillary",
-    "nozzle": "fan",
+    "line": "gusher",
+    "nozzle": "lance",
     "chassis": "rack",
-    "pump": "siphon",
-    "igniter": "smoulder",
+    "pump": "booster",
+    "igniter": "stoker",
     "filter": "mesh",
-    "shroud": "heatsink"
+    "shroud": "vent"
    },
    "key": [
     "filter",
@@ -1362,9 +1362,9 @@
    ],
    "mod": "drip",
    "aff": [
-    "potent",
+    "boggy",
     "greasy",
-    "sticky"
+    "molten"
    ],
    "origin": "new",
    "sig": "napalm"
@@ -1381,7 +1381,7 @@
     "line": "capillary",
     "nozzle": "fan",
     "chassis": "rack",
-    "pump": "siphon",
+    "pump": "booster",
     "igniter": "smoulder",
     "filter": "mesh",
     "shroud": "heatsink"
@@ -1391,7 +1391,7 @@
    "aff": [
     "potent",
     "pressurized",
-    "sticky"
+    "greasy"
    ],
    "origin": "new",
    "sig": "rad"
@@ -1405,13 +1405,13 @@
     "fuel_thermite"
    ],
    "lanes": {
-    "line": "capillary",
-    "nozzle": "fan",
+    "line": "gusher",
+    "nozzle": "bloom",
     "chassis": "rack",
-    "pump": "siphon",
+    "pump": "booster",
     "igniter": "smoulder",
-    "filter": "mesh",
-    "shroud": "heatsink"
+    "filter": "distiller",
+    "shroud": "vent"
    },
    "key": [
     "tankmod",
@@ -1465,20 +1465,20 @@
     "fuel_napalm"
    ],
    "lanes": {
-    "line": "capillary",
-    "nozzle": "fan",
+    "line": "gusher",
+    "nozzle": "bloom",
     "chassis": "rack",
-    "pump": "siphon",
-    "igniter": "smoulder",
+    "pump": "booster",
+    "igniter": "stoker",
     "filter": "mesh",
-    "shroud": "heatsink"
+    "shroud": "vent"
    },
    "key": null,
    "mod": "drip",
    "aff": [
-    "potent",
+    "boggy",
     "greasy",
-    "sticky"
+    "molten"
    ],
    "origin": "new",
    "sig": "lard"
@@ -1495,10 +1495,10 @@
     "line": "capillary",
     "nozzle": "fan",
     "chassis": "rack",
-    "pump": "siphon",
+    "pump": "booster",
     "igniter": "smoulder",
     "filter": "mesh",
-    "shroud": "heatsink"
+    "shroud": "vent"
    },
    "key": [
     "tankmod",
@@ -1507,8 +1507,8 @@
    "mod": "drip",
    "aff": [
     "potent",
-    "ionized",
-    "sticky"
+    "boggy",
+    "greasy"
    ],
    "origin": "new",
    "sig": "ion"
@@ -1524,9 +1524,9 @@
    ],
    "lanes": {
     "line": "gusher",
-    "nozzle": "fan",
+    "nozzle": "bloom",
     "chassis": "carousel",
-    "pump": "accumulator",
+    "pump": "booster",
     "igniter": "flash",
     "filter": "catalyst",
     "shroud": "heatsink"
@@ -1583,9 +1583,9 @@
    ],
    "lanes": {
     "line": "gusher",
-    "nozzle": "fan",
+    "nozzle": "bloom",
     "chassis": "carousel",
-    "pump": "accumulator",
+    "pump": "booster",
     "igniter": "flash",
     "filter": "catalyst",
     "shroud": "heatsink"
@@ -1614,18 +1614,18 @@
    ],
    "lanes": {
     "line": "gusher",
-    "nozzle": "fan",
+    "nozzle": "bloom",
     "chassis": "carousel",
-    "pump": "accumulator",
+    "pump": "booster",
     "igniter": "flash",
     "filter": "catalyst",
-    "shroud": "heatsink"
+    "shroud": "vent"
    },
    "key": null,
    "mod": "primer",
    "aff": [
-    "potent",
-    "ionized",
+    "greasy",
+    "pressurized",
     "sticky"
    ],
    "origin": "new",
@@ -1642,12 +1642,12 @@
    ],
    "lanes": {
     "line": "gusher",
-    "nozzle": "fan",
+    "nozzle": "bloom",
     "chassis": "carousel",
-    "pump": "accumulator",
+    "pump": "booster",
     "igniter": "flash",
     "filter": "catalyst",
-    "shroud": "heatsink"
+    "shroud": "vent"
    },
    "key": [
     "line",
@@ -1655,7 +1655,7 @@
    ],
    "mod": "drip",
    "aff": [
-    "potent",
+    "pressurized",
     "greasy",
     "sticky"
    ],
@@ -1673,17 +1673,17 @@
    ],
    "lanes": {
     "line": "gusher",
-    "nozzle": "fan",
+    "nozzle": "bloom",
     "chassis": "carousel",
-    "pump": "accumulator",
+    "pump": "booster",
     "igniter": "flash",
     "filter": "catalyst",
-    "shroud": "heatsink"
+    "shroud": "vent"
    },
    "key": null,
    "mod": "drip",
    "aff": [
-    "potent",
+    "pressurized",
     "greasy",
     "sticky"
    ],
@@ -1701,12 +1701,12 @@
    ],
    "lanes": {
     "line": "gusher",
-    "nozzle": "fan",
+    "nozzle": "bloom",
     "chassis": "carousel",
-    "pump": "accumulator",
+    "pump": "booster",
     "igniter": "flash",
     "filter": "catalyst",
-    "shroud": "heatsink"
+    "shroud": "vent"
    },
    "key": null,
    "mod": "primer",
@@ -1729,12 +1729,12 @@
    ],
    "lanes": {
     "line": "gusher",
-    "nozzle": "fan",
+    "nozzle": "bloom",
     "chassis": "carousel",
-    "pump": "accumulator",
+    "pump": "booster",
     "igniter": "flash",
     "filter": "catalyst",
-    "shroud": "heatsink"
+    "shroud": "vent"
    },
    "key": [
     "tankmod",
@@ -1742,8 +1742,8 @@
    ],
    "mod": "drip",
    "aff": [
-    "potent",
-    "pressurized",
+    "greasy",
+    "boggy",
     "sticky"
    ],
    "origin": "new",
@@ -1760,9 +1760,9 @@
    ],
    "lanes": {
     "line": "gusher",
-    "nozzle": "fan",
+    "nozzle": "bloom",
     "chassis": "carousel",
-    "pump": "accumulator",
+    "pump": "booster",
     "igniter": "flash",
     "filter": "catalyst",
     "shroud": "heatsink"
@@ -1911,6 +1911,446 @@
     ],
     "cocktail_hour_hooch": [
      "mod_primer"
+    ]
+   }
+  },
+  {
+   "round": "lanes",
+   "tag": "pool_lanes1",
+   "fps": "30",
+   "changed": {
+    "grease_bomber": [
+     "lane_nozzle_lance",
+     "lane_igniter_smoulder",
+     "lane_filter_mesh"
+    ],
+    "fry_cook": [
+     "lane_chassis_carousel (the combination did worse)"
+    ],
+    "pit_boss_ring": [
+     "lane_nozzle_lance"
+    ],
+    "arc_lancer": [
+     "lane_nozzle_bloom",
+     "lane_pump_booster",
+     "lane_shroud_vent"
+    ],
+    "meltdown_sniper": [
+     "lane_line_gusher",
+     "lane_nozzle_bloom",
+     "lane_pump_booster",
+     "lane_shroud_vent"
+    ],
+    "steeple_marksman": [
+     "lane_pump_booster"
+    ],
+    "foundry_furnace": [
+     "lane_line_gusher"
+    ],
+    "hellmouth_furnace": [
+     "lane_nozzle_lance",
+     "lane_shroud_vent"
+    ],
+    "frost_miser": [
+     "lane_nozzle_bloom",
+     "lane_pump_booster",
+     "lane_igniter_stoker",
+     "lane_shroud_vent"
+    ],
+    "thrift_miser": [
+     "lane_nozzle_lance"
+    ],
+    "slow_cooker": [
+     "lane_line_gusher",
+     "lane_nozzle_bloom",
+     "lane_pump_booster",
+     "lane_igniter_stoker",
+     "lane_shroud_vent"
+    ],
+    "moonshine_juggler": [
+     "lane_nozzle_bloom",
+     "lane_pump_booster",
+     "lane_shroud_vent"
+    ],
+    "bandolier_juggler": [
+     "lane_nozzle_bloom",
+     "lane_pump_booster",
+     "lane_filter_distiller",
+     "lane_shroud_vent"
+    ],
+    "cocktail_juggler": [
+     "lane_nozzle_bloom",
+     "lane_pump_booster",
+     "lane_shroud_vent"
+    ],
+    "grease_fryer": [
+     "lane_shroud_insulated (the combination did worse)"
+    ],
+    "grease_napalm": [
+     "lane_nozzle_lance",
+     "lane_chassis_carousel",
+     "lane_pump_siphon",
+     "lane_igniter_smoulder"
+    ],
+    "grease_hooch": [
+     "lane_line_capillary",
+     "lane_chassis_carousel",
+     "lane_pump_siphon",
+     "lane_igniter_stoker",
+     "lane_shroud_insulated"
+    ],
+    "deep_fryer_lard": [
+     "lane_shroud_insulated (the combination did worse)"
+    ],
+    "deep_fryer_thermite": [
+     "lane_nozzle_lance",
+     "lane_pump_siphon",
+     "lane_igniter_smoulder",
+     "lane_shroud_insulated"
+    ],
+    "pit_boss_ion": [
+     "lane_pump_siphon (the combination did worse)"
+    ],
+    "pit_boss_fryer": [
+     "lane_shroud_insulated (the combination did worse)"
+    ],
+    "pit_boss_napalm": [
+     "lane_shroud_insulated (the combination did worse)"
+    ],
+    "tesla_thermite": [
+     "lane_pump_booster",
+     "lane_shroud_vent"
+    ],
+    "tesla_rad": [
+     "lane_pump_booster"
+    ],
+    "meltdown_napalm": [
+     "lane_pump_booster",
+     "lane_shroud_vent"
+    ],
+    "meltdown_lard": [
+     "lane_pump_booster"
+    ],
+    "steeple_rad": [
+     "lane_pump_booster",
+     "lane_shroud_vent"
+    ],
+    "steeple_hooch": [
+     "lane_pump_booster",
+     "lane_shroud_vent"
+    ],
+    "foundry_hooch": [
+     "lane_line_capillary",
+     "lane_pump_siphon"
+    ],
+    "foundry_fryer": [
+     "lane_line_capillary",
+     "lane_chassis_carousel",
+     "lane_pump_siphon"
+    ],
+    "foundry_rad": [
+     "lane_line_capillary",
+     "lane_chassis_carousel"
+    ],
+    "hellmouth_thermite": [
+     "lane_chassis_carousel"
+    ],
+    "hellmouth_ion": [
+     "lane_chassis_carousel",
+     "lane_igniter_stoker"
+    ],
+    "boiler_room_lard": [
+     "lane_line_capillary",
+     "lane_chassis_carousel",
+     "lane_pump_siphon"
+    ],
+    "boiler_room_rad": [
+     "lane_line_capillary"
+    ],
+    "boiler_room_fryer": [
+     "lane_chassis_carousel",
+     "lane_pump_siphon"
+    ],
+    "glacier_thermite": [
+     "lane_nozzle_bloom",
+     "lane_pump_booster",
+     "lane_igniter_stoker",
+     "lane_filter_distiller"
+    ],
+    "glacier_rad": [
+     "lane_nozzle_lance"
+    ],
+    "thrift_shop_napalm": [
+     "lane_line_gusher",
+     "lane_nozzle_lance",
+     "lane_pump_booster",
+     "lane_igniter_stoker",
+     "lane_shroud_vent"
+    ],
+    "thrift_shop_rad": [
+     "lane_pump_booster"
+    ],
+    "thrift_shop_hooch": [
+     "lane_line_gusher",
+     "lane_nozzle_bloom",
+     "lane_pump_booster",
+     "lane_filter_distiller",
+     "lane_shroud_vent"
+    ],
+    "slow_cooker_lard": [
+     "lane_line_gusher",
+     "lane_nozzle_bloom",
+     "lane_pump_booster",
+     "lane_igniter_stoker",
+     "lane_shroud_vent"
+    ],
+    "slow_cooker_ion": [
+     "lane_pump_booster",
+     "lane_shroud_vent"
+    ],
+    "moonshine_run_lard": [
+     "lane_nozzle_bloom",
+     "lane_pump_booster"
+    ],
+    "moonshine_run_fryer": [
+     "lane_nozzle_bloom",
+     "lane_pump_booster"
+    ],
+    "bandolier_ion": [
+     "lane_nozzle_bloom",
+     "lane_pump_booster",
+     "lane_shroud_vent"
+    ],
+    "bandolier_napalm": [
+     "lane_nozzle_bloom",
+     "lane_pump_booster",
+     "lane_shroud_vent"
+    ],
+    "bandolier_lard": [
+     "lane_nozzle_bloom",
+     "lane_pump_booster",
+     "lane_shroud_vent"
+    ],
+    "cocktail_hour_thermite": [
+     "lane_nozzle_bloom",
+     "lane_pump_booster",
+     "lane_shroud_vent"
+    ],
+    "cocktail_hour_fryer": [
+     "lane_nozzle_bloom",
+     "lane_pump_booster",
+     "lane_shroud_vent"
+    ],
+    "cocktail_hour_hooch": [
+     "lane_nozzle_bloom",
+     "lane_pump_booster"
+    ]
+   }
+  },
+  {
+   "round": "aff",
+   "tag": "pool_aff2",
+   "fps": "30",
+   "changed": {
+    "fry_cook": [
+     "boggy:+1.47",
+     "sticky:+1.66",
+     "greasy:+1.40"
+    ],
+    "arc_lancer": [
+     "pressurized:+1.78",
+     "sticky:+1.96",
+     "recycling:+1.82"
+    ],
+    "foundry_furnace": [
+     "molten:+1.75",
+     "potent:+1.05",
+     "pressurized:+0.55"
+    ],
+    "boiler_furnace": [
+     "potent:+0.64",
+     "sticky:+1.54",
+     "recycling:+0.68"
+    ],
+    "frost_miser": [
+     "boggy:+1.92",
+     "potent:+1.15",
+     "greasy:+1.10"
+    ],
+    "thrift_miser": [
+     "greasy:+0.53",
+     "molten:+0.79",
+     "recycling:+0.49"
+    ],
+    "slow_cooker": [
+     "potent:+1.85",
+     "boggy:+2.81",
+     "recycling:+1.07"
+    ],
+    "moonshine_juggler": [
+     "boggy:+2.97",
+     "sticky:+2.90",
+     "recycling:+1.47"
+    ],
+    "bandolier_juggler": [
+     "pressurized:+0.93",
+     "sticky:+1.24",
+     "molten:+1.50"
+    ],
+    "cocktail_juggler": [
+     "pressurized:+1.68",
+     "sticky:+2.39",
+     "ionized:+2.28"
+    ],
+    "grease_fryer": [
+     "potent:+0.91",
+     "greasy:+1.46",
+     "sticky:+1.36"
+    ],
+    "grease_napalm": [
+     "potent:+0.97",
+     "greasy:+1.74",
+     "molten:+0.94"
+    ],
+    "grease_hooch": [
+     "molten:+0.97",
+     "pressurized:+1.31",
+     "sticky:+1.42"
+    ],
+    "deep_fryer_rad": [
+     "potent:+0.55",
+     "boggy:+2.16",
+     "recycling:+0.96"
+    ],
+    "pit_boss_ion": [
+     "greasy:+1.33",
+     "ionized:+0.48",
+     "sticky:+0.67"
+    ],
+    "pit_boss_fryer": [
+     "potent:+0.89",
+     "recycling:+0.78",
+     "sticky:+1.68"
+    ],
+    "pit_boss_napalm": [
+     "potent:+0.93",
+     "boggy:+1.51",
+     "sticky:+1.63"
+    ],
+    "tesla_thermite": [
+     "boggy:+1.11",
+     "molten:+1.24",
+     "sticky:+0.74"
+    ],
+    "tesla_rad": [
+     "potent:+1.11",
+     "greasy:+1.26",
+     "sticky:+1.59"
+    ],
+    "meltdown_ion": [
+     "potent:+1.12",
+     "greasy:+0.99",
+     "sticky:+1.71"
+    ],
+    "meltdown_napalm": [
+     "molten:+2.98",
+     "greasy:+1.30",
+     "pressurized:+1.38"
+    ],
+    "meltdown_lard": [
+     "potent:+0.90",
+     "greasy:+1.73",
+     "molten:+1.68"
+    ],
+    "steeple_rad": [
+     "potent:+1.08",
+     "greasy:+2.06",
+     "boggy:+2.16"
+    ],
+    "steeple_ion": [
+     "potent:+1.13",
+     "greasy:+1.07",
+     "sticky:+1.55"
+    ],
+    "foundry_hooch": [
+     "sticky:+0.95",
+     "boggy:+1.17",
+     "cooled:+0.64"
+    ],
+    "foundry_fryer": [
+     "potent:+0.59",
+     "sticky:+1.25",
+     "cooled:+0.99"
+    ],
+    "foundry_rad": [
+     "potent:+0.65",
+     "greasy:+0.99",
+     "boggy:+1.93"
+    ],
+    "hellmouth_thermite": [
+     "potent:+0.67",
+     "molten:+1.75",
+     "boggy:+1.08"
+    ],
+    "hellmouth_napalm": [
+     "potent:+0.57",
+     "sticky:+1.09",
+     "boggy:+1.96"
+    ],
+    "hellmouth_ion": [
+     "potent:+1.03",
+     "greasy:+2.03",
+     "boggy:+3.38"
+    ],
+    "boiler_room_lard": [
+     "recycling:+0.95",
+     "boggy:+1.06",
+     "sticky:+1.24"
+    ],
+    "glacier_ion": [
+     "potent:+1.36",
+     "ionized:+1.13",
+     "greasy:+1.66"
+    ],
+    "thrift_shop_napalm": [
+     "boggy:+1.76",
+     "greasy:+1.59",
+     "molten:+1.30"
+    ],
+    "thrift_shop_rad": [
+     "potent:+1.01",
+     "pressurized:+1.35",
+     "greasy:+0.92"
+    ],
+    "slow_cooker_lard": [
+     "boggy:+2.05",
+     "greasy:+1.46",
+     "molten:+2.37"
+    ],
+    "slow_cooker_ion": [
+     "potent:+0.51",
+     "boggy:+0.95",
+     "greasy:+1.38"
+    ],
+    "bandolier_ion": [
+     "greasy:+3.45",
+     "pressurized:+4.74",
+     "sticky:+1.64"
+    ],
+    "bandolier_napalm": [
+     "pressurized:+3.30",
+     "greasy:+3.19",
+     "sticky:+2.96"
+    ],
+    "bandolier_lard": [
+     "pressurized:+4.23",
+     "greasy:+3.52",
+     "sticky:+2.85"
+    ],
+    "cocktail_hour_fryer": [
+     "greasy:+1.76",
+     "boggy:+4.50",
+     "sticky:+1.58"
     ]
    }
   }
