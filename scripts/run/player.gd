@@ -46,7 +46,7 @@ func _ready() -> void:
 	var fuels := []
 	for t in loadout["tanks"]:
 		fuels.append(t["fuel"])
-	rig.build(parts, fuels)
+	rig.build(parts, fuels, GunRig.kit_mods())
 	thrower = Flamethrower.new()
 	thrower.position = rig.muzzle_local
 	thrower.setup(loadout)

@@ -91,7 +91,7 @@ func _fill_rig() -> void:
 	var fuels := []
 	for prof in lo["tanks"]:
 		fuels.append(prof["fuel"])
-	_rig.build(parts, fuels)
+	_rig.build(parts, fuels, GunRig.kit_mods())
 	_rig.set_aim(deg_to_rad(-12))
 
 

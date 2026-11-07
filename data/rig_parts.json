@@ -1,0 +1,1061 @@
+{
+ "noz_x": 62.0,
+ "noz_y": -1.0,
+ "parts": {
+  "rig_body_A": {
+   "origin": [
+    7,
+    11
+   ],
+   "path": "res://assets/sprites/rig/rig_body_A.png",
+   "points": {
+    "hose_in": [
+     4,
+     14
+    ]
+   },
+   "size": [
+    28,
+    32
+   ]
+  },
+  "rig_body_B": {
+   "origin": [
+    7,
+    11
+   ],
+   "path": "res://assets/sprites/rig/rig_body_B.png",
+   "points": {
+    "hose_in": [
+     4,
+     14
+    ]
+   },
+   "size": [
+    28,
+    32
+   ]
+  },
+  "rig_body_C": {
+   "origin": [
+    7,
+    11
+   ],
+   "path": "res://assets/sprites/rig/rig_body_C.png",
+   "points": {
+    "hose_in": [
+     4,
+     14
+    ]
+   },
+   "size": [
+    28,
+    32
+   ]
+  },
+  "rig_chassis_A1": {
+   "origin": [
+    18.0,
+    69
+   ],
+   "path": "res://assets/sprites/rig/rig_chassis_A1.png",
+   "points": {
+    "bay_0": [
+     18.0,
+     69
+    ],
+    "filter": [
+     18.0,
+     73
+    ]
+   },
+   "size": [
+    36,
+    74
+   ]
+  },
+  "rig_chassis_B2": {
+   "origin": [
+    43.0,
+    72
+   ],
+   "path": "res://assets/sprites/rig/rig_chassis_B2.png",
+   "points": {
+    "bay_0": [
+     43.0,
+     72
+    ],
+    "bay_1": [
+     17.0,
+     72
+    ],
+    "filter": [
+     30.0,
+     77
+    ]
+   },
+   "size": [
+    60,
+    78
+   ]
+  },
+  "rig_chassis_C3": {
+   "origin": [
+    46.0,
+    83
+   ],
+   "path": "res://assets/sprites/rig/rig_chassis_C3.png",
+   "points": {
+    "bay_0": [
+     46.0,
+     83
+    ],
+    "bay_1": [
+     29.0,
+     83
+    ],
+    "bay_2": [
+     12.0,
+     83
+    ],
+    "filter": [
+     29.0,
+     87
+    ]
+   },
+   "size": [
+    58,
+    88
+   ]
+  },
+  "rig_chassis_C4": {
+   "origin": [
+    63.0,
+    83
+   ],
+   "path": "res://assets/sprites/rig/rig_chassis_C4.png",
+   "points": {
+    "bay_0": [
+     63.0,
+     83
+    ],
+    "bay_1": [
+     46.0,
+     83
+    ],
+    "bay_2": [
+     29.0,
+     83
+    ],
+    "bay_3": [
+     12.0,
+     83
+    ],
+    "filter": [
+     37.5,
+     87
+    ]
+   },
+   "size": [
+    75,
+    88
+   ]
+  },
+  "rig_filter_centrifuge_A": {
+   "origin": [
+    13.0,
+    1
+   ],
+   "path": "res://assets/sprites/rig/rig_filter_centrifuge_A.png",
+   "points": {
+    "out": [
+     25,
+     12.0
+    ]
+   },
+   "size": [
+    26,
+    20
+   ]
+  },
+  "rig_filter_centrifuge_B": {
+   "origin": [
+    21.0,
+    1
+   ],
+   "path": "res://assets/sprites/rig/rig_filter_centrifuge_B.png",
+   "points": {
+    "out": [
+     41,
+     12.0
+    ]
+   },
+   "size": [
+    42,
+    20
+   ]
+  },
+  "rig_filter_centrifuge_C": {
+   "origin": [
+    13.0,
+    1
+   ],
+   "path": "res://assets/sprites/rig/rig_filter_centrifuge_C.png",
+   "points": {
+    "out": [
+     25,
+     12.0
+    ]
+   },
+   "size": [
+    26,
+    20
+   ]
+  },
+  "rig_filter_charcoal_A": {
+   "origin": [
+    14.0,
+    1
+   ],
+   "path": "res://assets/sprites/rig/rig_filter_charcoal_A.png",
+   "points": {
+    "out": [
+     27,
+     11.0
+    ]
+   },
+   "size": [
+    28,
+    18
+   ]
+  },
+  "rig_filter_charcoal_B": {
+   "origin": [
+    22.0,
+    1
+   ],
+   "path": "res://assets/sprites/rig/rig_filter_charcoal_B.png",
+   "points": {
+    "out": [
+     43,
+     11.0
+    ]
+   },
+   "size": [
+    44,
+    18
+   ]
+  },
+  "rig_filter_charcoal_C": {
+   "origin": [
+    14.0,
+    1
+   ],
+   "path": "res://assets/sprites/rig/rig_filter_charcoal_C.png",
+   "points": {
+    "out": [
+     27,
+     11.0
+    ]
+   },
+   "size": [
+    28,
+    18
+   ]
+  },
+  "rig_filter_sock_A": {
+   "origin": [
+    13.0,
+    1
+   ],
+   "path": "res://assets/sprites/rig/rig_filter_sock_A.png",
+   "points": {
+    "out": [
+     25,
+     10.5
+    ]
+   },
+   "size": [
+    26,
+    17
+   ]
+  },
+  "rig_filter_sock_B": {
+   "origin": [
+    21.0,
+    1
+   ],
+   "path": "res://assets/sprites/rig/rig_filter_sock_B.png",
+   "points": {
+    "out": [
+     41,
+     10.5
+    ]
+   },
+   "size": [
+    42,
+    17
+   ]
+  },
+  "rig_filter_sock_C": {
+   "origin": [
+    13.0,
+    1
+   ],
+   "path": "res://assets/sprites/rig/rig_filter_sock_C.png",
+   "points": {
+    "out": [
+     25,
+     10.5
+    ]
+   },
+   "size": [
+    26,
+    17
+   ]
+  },
+  "rig_igniter_arc_A": {
+   "origin": [
+    -10.0,
+    5
+   ],
+   "path": "res://assets/sprites/rig/rig_igniter_arc_A.png",
+   "points": {
+    "pilot": [
+     56.0,
+     9.5
+    ]
+   },
+   "size": [
+    64,
+    22
+   ]
+  },
+  "rig_igniter_arc_B": {
+   "origin": [
+    -12.0,
+    5
+   ],
+   "path": "res://assets/sprites/rig/rig_igniter_arc_B.png",
+   "points": {
+    "pilot": [
+     54.0,
+     10.5
+    ]
+   },
+   "size": [
+    62,
+    24
+   ]
+  },
+  "rig_igniter_arc_C": {
+   "origin": [
+    -14.0,
+    5
+   ],
+   "path": "res://assets/sprites/rig/rig_igniter_arc_C.png",
+   "points": {
+    "pilot": [
+     52.0,
+     9.0
+    ]
+   },
+   "size": [
+    60,
+    22
+   ]
+  },
+  "rig_igniter_flare_A": {
+   "origin": [
+    -10.0,
+    5
+   ],
+   "path": "res://assets/sprites/rig/rig_igniter_flare_A.png",
+   "points": {
+    "pilot": [
+     56.0,
+     9.5
+    ]
+   },
+   "size": [
+    64,
+    22
+   ]
+  },
+  "rig_igniter_flare_B": {
+   "origin": [
+    -12.0,
+    5
+   ],
+   "path": "res://assets/sprites/rig/rig_igniter_flare_B.png",
+   "points": {
+    "pilot": [
+     54.0,
+     10.5
+    ]
+   },
+   "size": [
+    62,
+    24
+   ]
+  },
+  "rig_igniter_flare_C": {
+   "origin": [
+    -14.0,
+    5
+   ],
+   "path": "res://assets/sprites/rig/rig_igniter_flare_C.png",
+   "points": {
+    "pilot": [
+     52.0,
+     9.0
+    ]
+   },
+   "size": [
+    60,
+    22
+   ]
+  },
+  "rig_igniter_spark_A": {
+   "origin": [
+    -10.0,
+    5
+   ],
+   "path": "res://assets/sprites/rig/rig_igniter_spark_A.png",
+   "points": {
+    "pilot": [
+     56.0,
+     9.5
+    ]
+   },
+   "size": [
+    64,
+    22
+   ]
+  },
+  "rig_igniter_spark_B": {
+   "origin": [
+    -12.0,
+    5
+   ],
+   "path": "res://assets/sprites/rig/rig_igniter_spark_B.png",
+   "points": {
+    "pilot": [
+     54.0,
+     10.5
+    ]
+   },
+   "size": [
+    62,
+    24
+   ]
+  },
+  "rig_igniter_spark_C": {
+   "origin": [
+    -14.0,
+    5
+   ],
+   "path": "res://assets/sprites/rig/rig_igniter_spark_C.png",
+   "points": {
+    "pilot": [
+     52.0,
+     9.0
+    ]
+   },
+   "size": [
+    60,
+    22
+   ]
+  },
+  "rig_mod_A": {
+   "origin": [
+    16.0,
+    35.2
+   ],
+   "path": "res://assets/sprites/rig/rig_mod_A.png",
+   "points": {},
+   "size": [
+    32,
+    11
+   ]
+  },
+  "rig_mod_B": {
+   "origin": [
+    14.0,
+    36.04
+   ],
+   "path": "res://assets/sprites/rig/rig_mod_B.png",
+   "points": {},
+   "size": [
+    28,
+    11
+   ]
+  },
+  "rig_mod_C": {
+   "origin": [
+    4.0,
+    58.68
+   ],
+   "path": "res://assets/sprites/rig/rig_mod_C.png",
+   "points": {},
+   "size": [
+    8,
+    46
+   ]
+  },
+  "rig_nozzle_bell_A": {
+   "origin": [
+    49.0,
+    10.0
+   ],
+   "path": "res://assets/sprites/rig/rig_nozzle_bell_A.png",
+   "points": {
+    "tip": [
+     61.0,
+     10.0
+    ]
+   },
+   "size": [
+    64,
+    20
+   ]
+  },
+  "rig_nozzle_bell_B": {
+   "origin": [
+    47.0,
+    10.0
+   ],
+   "path": "res://assets/sprites/rig/rig_nozzle_bell_B.png",
+   "points": {
+    "tip": [
+     59.0,
+     10.0
+    ]
+   },
+   "size": [
+    62,
+    20
+   ]
+  },
+  "rig_nozzle_bell_C": {
+   "origin": [
+    45.0,
+    10.0
+   ],
+   "path": "res://assets/sprites/rig/rig_nozzle_bell_C.png",
+   "points": {
+    "tip": [
+     57.0,
+     10.0
+    ]
+   },
+   "size": [
+    60,
+    20
+   ]
+  },
+  "rig_nozzle_blower_A": {
+   "origin": [
+    49.0,
+    14.0
+   ],
+   "path": "res://assets/sprites/rig/rig_nozzle_blower_A.png",
+   "points": {
+    "tip": [
+     63.0,
+     14.0
+    ]
+   },
+   "size": [
+    66,
+    28
+   ]
+  },
+  "rig_nozzle_blower_B": {
+   "origin": [
+    47.0,
+    14.0
+   ],
+   "path": "res://assets/sprites/rig/rig_nozzle_blower_B.png",
+   "points": {
+    "tip": [
+     61.0,
+     14.0
+    ]
+   },
+   "size": [
+    64,
+    28
+   ]
+  },
+  "rig_nozzle_blower_C": {
+   "origin": [
+    45.0,
+    14.0
+   ],
+   "path": "res://assets/sprites/rig/rig_nozzle_blower_C.png",
+   "points": {
+    "tip": [
+     59.0,
+     14.0
+    ]
+   },
+   "size": [
+    62,
+    28
+   ]
+  },
+  "rig_nozzle_fan_A": {
+   "origin": [
+    49.0,
+    12.0
+   ],
+   "path": "res://assets/sprites/rig/rig_nozzle_fan_A.png",
+   "points": {
+    "tip": [
+     59.0,
+     12.0
+    ]
+   },
+   "size": [
+    62,
+    24
+   ]
+  },
+  "rig_nozzle_fan_B": {
+   "origin": [
+    47.0,
+    12.0
+   ],
+   "path": "res://assets/sprites/rig/rig_nozzle_fan_B.png",
+   "points": {
+    "tip": [
+     57.0,
+     12.0
+    ]
+   },
+   "size": [
+    60,
+    24
+   ]
+  },
+  "rig_nozzle_fan_C": {
+   "origin": [
+    45.0,
+    12.0
+   ],
+   "path": "res://assets/sprites/rig/rig_nozzle_fan_C.png",
+   "points": {
+    "tip": [
+     55.0,
+     12.0
+    ]
+   },
+   "size": [
+    58,
+    24
+   ]
+  },
+  "rig_nozzle_pinhole_A": {
+   "origin": [
+    49.0,
+    6.5
+   ],
+   "path": "res://assets/sprites/rig/rig_nozzle_pinhole_A.png",
+   "points": {
+    "tip": [
+     65.0,
+     6.5
+    ]
+   },
+   "size": [
+    68,
+    13
+   ]
+  },
+  "rig_nozzle_pinhole_B": {
+   "origin": [
+    47.0,
+    7.5
+   ],
+   "path": "res://assets/sprites/rig/rig_nozzle_pinhole_B.png",
+   "points": {
+    "tip": [
+     63.0,
+     7.5
+    ]
+   },
+   "size": [
+    66,
+    15
+   ]
+  },
+  "rig_nozzle_pinhole_C": {
+   "origin": [
+    45.0,
+    6.0
+   ],
+   "path": "res://assets/sprites/rig/rig_nozzle_pinhole_C.png",
+   "points": {
+    "tip": [
+     61.0,
+     6.0
+    ]
+   },
+   "size": [
+    64,
+    12
+   ]
+  },
+  "rig_nozzle_shower_A": {
+   "origin": [
+    49.0,
+    11.0
+   ],
+   "path": "res://assets/sprites/rig/rig_nozzle_shower_A.png",
+   "points": {
+    "tip": [
+     59.0,
+     11.0
+    ]
+   },
+   "size": [
+    62,
+    22
+   ]
+  },
+  "rig_nozzle_shower_B": {
+   "origin": [
+    47.0,
+    11.0
+   ],
+   "path": "res://assets/sprites/rig/rig_nozzle_shower_B.png",
+   "points": {
+    "tip": [
+     57.0,
+     11.0
+    ]
+   },
+   "size": [
+    60,
+    22
+   ]
+  },
+  "rig_nozzle_shower_C": {
+   "origin": [
+    45.0,
+    11.0
+   ],
+   "path": "res://assets/sprites/rig/rig_nozzle_shower_C.png",
+   "points": {
+    "tip": [
+     55.0,
+     11.0
+    ]
+   },
+   "size": [
+    58,
+    22
+   ]
+  },
+  "rig_pump_bilge_A": {
+   "origin": [
+    7.0,
+    11.0
+   ],
+   "path": "res://assets/sprites/rig/rig_pump_bilge_A.png",
+   "points": {
+    "hose_in": [
+     4,
+     16
+    ]
+   },
+   "size": [
+    28,
+    22
+   ]
+  },
+  "rig_pump_bilge_B": {
+   "origin": [
+    7.0,
+    12.0
+   ],
+   "path": "res://assets/sprites/rig/rig_pump_bilge_B.png",
+   "points": {
+    "hose_in": [
+     4,
+     18
+    ]
+   },
+   "size": [
+    30,
+    24
+   ]
+  },
+  "rig_pump_bilge_C": {
+   "origin": [
+    7.0,
+    10.0
+   ],
+   "path": "res://assets/sprites/rig/rig_pump_bilge_C.png",
+   "points": {
+    "hose_in": [
+     4,
+     14
+    ]
+   },
+   "size": [
+    32,
+    20
+   ]
+  },
+  "rig_pump_hand_A": {
+   "origin": [
+    7.0,
+    11.0
+   ],
+   "path": "res://assets/sprites/rig/rig_pump_hand_A.png",
+   "points": {
+    "hose_in": [
+     4,
+     16
+    ]
+   },
+   "size": [
+    28,
+    22
+   ]
+  },
+  "rig_pump_hand_B": {
+   "origin": [
+    7.0,
+    12.0
+   ],
+   "path": "res://assets/sprites/rig/rig_pump_hand_B.png",
+   "points": {
+    "hose_in": [
+     4,
+     18
+    ]
+   },
+   "size": [
+    30,
+    24
+   ]
+  },
+  "rig_pump_hand_C": {
+   "origin": [
+    7.0,
+    10.0
+   ],
+   "path": "res://assets/sprites/rig/rig_pump_hand_C.png",
+   "points": {
+    "hose_in": [
+     4,
+     14
+    ]
+   },
+   "size": [
+    32,
+    20
+   ]
+  },
+  "rig_pump_turbo_A": {
+   "origin": [
+    7.0,
+    11.0
+   ],
+   "path": "res://assets/sprites/rig/rig_pump_turbo_A.png",
+   "points": {
+    "hose_in": [
+     4,
+     16
+    ]
+   },
+   "size": [
+    28,
+    22
+   ]
+  },
+  "rig_pump_turbo_B": {
+   "origin": [
+    7.0,
+    12.0
+   ],
+   "path": "res://assets/sprites/rig/rig_pump_turbo_B.png",
+   "points": {
+    "hose_in": [
+     4,
+     18
+    ]
+   },
+   "size": [
+    30,
+    24
+   ]
+  },
+  "rig_pump_turbo_C": {
+   "origin": [
+    7.0,
+    10.0
+   ],
+   "path": "res://assets/sprites/rig/rig_pump_turbo_C.png",
+   "points": {
+    "hose_in": [
+     4,
+     14
+    ]
+   },
+   "size": [
+    32,
+    20
+   ]
+  },
+  "rig_shroud_cryo_A": {
+   "origin": [
+    6.0,
+    17.0
+   ],
+   "path": "res://assets/sprites/rig/rig_shroud_cryo_A.png",
+   "points": {},
+   "size": [
+    65,
+    18
+   ]
+  },
+  "rig_shroud_cryo_B": {
+   "origin": [
+    6.0,
+    17.0
+   ],
+   "path": "res://assets/sprites/rig/rig_shroud_cryo_B.png",
+   "points": {},
+   "size": [
+    65,
+    18
+   ]
+  },
+  "rig_shroud_cryo_C": {
+   "origin": [
+    6.0,
+    17.0
+   ],
+   "path": "res://assets/sprites/rig/rig_shroud_cryo_C.png",
+   "points": {},
+   "size": [
+    65,
+    18
+   ]
+  },
+  "rig_shroud_radiator_A": {
+   "origin": [
+    6.0,
+    17.0
+   ],
+   "path": "res://assets/sprites/rig/rig_shroud_radiator_A.png",
+   "points": {},
+   "size": [
+    65,
+    18
+   ]
+  },
+  "rig_shroud_radiator_B": {
+   "origin": [
+    6.0,
+    17.0
+   ],
+   "path": "res://assets/sprites/rig/rig_shroud_radiator_B.png",
+   "points": {},
+   "size": [
+    65,
+    18
+   ]
+  },
+  "rig_shroud_radiator_C": {
+   "origin": [
+    6.0,
+    17.0
+   ],
+   "path": "res://assets/sprites/rig/rig_shroud_radiator_C.png",
+   "points": {},
+   "size": [
+    65,
+    18
+   ]
+  },
+  "rig_shroud_tape_A": {
+   "origin": [
+    6.0,
+    17.0
+   ],
+   "path": "res://assets/sprites/rig/rig_shroud_tape_A.png",
+   "points": {},
+   "size": [
+    65,
+    18
+   ]
+  },
+  "rig_shroud_tape_B": {
+   "origin": [
+    6.0,
+    17.0
+   ],
+   "path": "res://assets/sprites/rig/rig_shroud_tape_B.png",
+   "points": {},
+   "size": [
+    65,
+    18
+   ]
+  },
+  "rig_shroud_tape_C": {
+   "origin": [
+    6.0,
+    17.0
+   ],
+   "path": "res://assets/sprites/rig/rig_shroud_tape_C.png",
+   "points": {},
+   "size": [
+    65,
+    18
+   ]
+  },
+  "rig_tank_A": {
+   "origin": [
+    14.0,
+    63
+   ],
+   "path": "res://assets/sprites/rig/rig_tank_A.png",
+   "points": {},
+   "size": [
+    28,
+    64
+   ]
+  },
+  "rig_tank_B": {
+   "origin": [
+    12.0,
+    65
+   ],
+   "path": "res://assets/sprites/rig/rig_tank_B.png",
+   "points": {},
+   "size": [
+    24,
+    66
+   ]
+  },
+  "rig_tank_C": {
+   "origin": [
+    8.0,
+    75
+   ],
+   "path": "res://assets/sprites/rig/rig_tank_C.png",
+   "points": {},
+   "size": [
+    16,
+    76
+   ]
+  }
+ },
+ "pump_x": -4.0,
+ "version": 1
+}

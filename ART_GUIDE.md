@@ -65,15 +65,47 @@ Sizes are for **one frame**, in source pixels (= screen pixels at scale 1).
 
 ### Player and the modular flamethrower
 
-The pig is assembled from layers at runtime by `scripts/run/gun_rig.gd`, which is used in runs, the Loadout preview, the Flamethrower Status sheet and the title screen. **v0.6.5 layout**: the pack rides high on the back, the hose comes over the shoulder and tucks under the arm into the gun, and the gun is a receiver body with the parts bolted to it. Draw order, back to front:
+The pig is assembled from layers at runtime by `scripts/run/gun_rig.gd`, which is used in runs, the Loadout preview, the Flamethrower Status sheet and the title screen.
 
-1. **Frame:** picked by how many tanks you carry, not by the chassis lane: `part_chassis_strap` (1), `_twin` (2), `_triple` (3 and 4). Its `bay_0` point lands on the body's `pack` point.
-2. **Tanks:** one per mounted fuel, each at a frame `bay_N` point (bottom-centre; tank 0 nearest the body). A tank past the last bay steps on by the frame's own bay spacing (the 4th tank on the triple frame).
-3. **Body.**
-4. **Fuel line:** a ribbed hose drawn in code. It runs from the loaded tank's `outlet`, through the body's `hose_0`..`hose_3` points (over the back of the shoulder, down its front, under the arm), to the receiver's `hose_in` port. Its colour and width come from the line part (`hose`, `hose_w`).
-5. **Arm:** rotated at the shoulder for aiming. The sheet still draws the old bare wand, so the rig keeps only each frame's first `cut` columns (up to the cuff).
-6. **Gun,** bolted to the arm and moved by each frame's `recoil`: barrel, shroud (its back end tucked into the receiver), **receiver**, braces and pump (slung underneath), braces and filter (on top), gauge, igniter (a pilot burner under the nozzle), nozzle.
-7. **Hands:** on top, so the cuff covers the back of the receiver.
+**v0.8.5 layout** (Brian's layout sheet). The pack rides on the back: a frame with the tanks fixed in it, a band across each tank that has a tank mod, and the filter hanging under the frame. The fuel line runs from the filter's outlet, sags across the belly and rises into the pump. The gun has the pump on top of the grip at the back, the shroud's cover over the barrel, the nozzle's barrel forward to its mouth, and the igniter's pipe under the barrel up to a pilot below the mouth.
+
+The **layout style** follows the tank count: **A Compact** (1 tank, rounded and short), **B Heavy** (2, broad and angular), **C Streamlined** (3 or 4 narrow tanks, a tapered handpiece). Draw order, back to front:
+
+1. **Frame** `rig_chassis_A1`, `_B2`, `_C3`, `_C4`, picked by tank count; its `bay_0` lands on the body's `pack` point.
+2. **Tanks** `rig_tank_<style>` at the frame's `bay_N` points (bottom-centre; tank 0 nearest the body), and **bands** `rig_mod_<style>` on tanks with a mod.
+3. **Filter** `rig_filter_<kind>_<style>` at the frame's `filter` point; its `out` point is where the fuel line starts.
+4. **Body.**
+5. **Fuel line:** the ribbed hose drawn in code, from the filter's `out` to the pump's `hose_in` (the grip's without a pump). Its colour and width come from the line part (`hose`, `hose_w`).
+6. **Arm**, rotated at the shoulder; the rig keeps each frame's first `cut` columns (up to the cuff).
+7. **Gun,** moved by each frame's `recoil`:
+   - `rig_igniter_<kind>_<style>` (its `pilot` point under the mouth);
+   - `rig_nozzle_<kind>_<style>` (barrel and mouth: origin at the arm's `nozzle` point, `tip` = the muzzle);
+   - `rig_body_<style>` (the grip; always there);
+   - `rig_shroud_<kind>_<style>`;
+   - `rig_pump_<kind>_<style>` (its `hose_in` the fuel port).
+8. **Hands.**
+
+Kinds come from the part's old `art` name:
+
+| Part | Kinds |
+|---|---|
+| Nozzle | bell, fan, blower, pinhole, shower |
+| Pump | hand, bilge, turbo |
+| Shroud | tape, radiator, cryo |
+| Igniter | spark, flare, arc |
+| Filter | sock, charcoal, centrifuge |
+
+**How the rig art is made.** `tools/art_v4/rig_parts.py` draws every rig part as SVG (1 unit = 1 pixel), renders it with `rsvg-convert`, cuts the alpha at 50%, snaps the greys to four levels and adds a 1 px outline. It writes:
+- the PNGs to `assets/sprites/rig/`;
+- their manifest entries to `data/rig_art.gd` (generated: Art looks there for `rig_` ids).
+
+The parts are drawn in four greys (77 shadow, 128 base, 179 light, 230 highlight) and recoloured by `shaders/rig/rig_recolor.gdshader`:
+- the greys map onto a ramp made from one colour (a part's tier colour, a set piece's set colour, pink for an exotic, a tank's fuel colour);
+- any other colour (the outline, sight glass, pilot flames) is kept as drawn.
+
+To restyle the rig, change the shapes or details in the script and run it, then `godot --import`. `--sheet out.png` and `--assembled dir` make the reference images for a style pass: **claude/flamethrower-art-prompts.md** in the project has the Midjourney prompts, one per fuel.
+
+The v0.6.5 sprites below (`part_receiver`, `part_barrel`, the old `part_*` parts and `tank_*`) stay in the manifest. The rig no longer draws them.
 
 | ID | File | Frame | Frames / anims | Anchor & points |
 |---|---|---|---|---|

@@ -1,8 +1,57 @@
-# Malevolent Meat Master: v0.8.1 (the balance pass, bug fixes, any screen size, a quicker Rust Flats, a rebuilt flamethrower, a smoker that keeps going, locks and a loot filter, clearer part lists, fire that fills the cone, sets in any slot, heat to manage, the cat crew, a debug log, career logs, Shoggoth Remote Control, the guide, LIVE ULTRA fire, a chef cat, VSync and a frame limit, Craft and Refine tabs, the Magic 8-Ball, a BALANCE menu, exotic parts, the Showroom, save slots, orders for the 8-Ball, equip best, order queues, the Overseer, sixteen places and twelve new factions, an economy ledger, crew orders and crafting for the order)
+# Malevolent Meat Master: v0.8.5 (the balance pass, bug fixes, any screen size, a quicker Rust Flats, a rebuilt flamethrower, a smoker that keeps going, locks and a loot filter, clearer part lists, fire that fills the cone, sets in any slot, heat to manage, the cat crew, a debug log, career logs, Shoggoth Remote Control, the guide, LIVE ULTRA fire, a chef cat, VSync and a frame limit, Craft and Refine tabs, the Magic 8-Ball, a BALANCE menu, exotic parts, the Showroom, save slots, orders for the 8-Ball, equip best, order queues, the Overseer, sixteen places and twelve new factions, an economy ledger, crew orders and crafting for the order, contracts, tempering and feasts, a smoother Smokehouse, one AUTOMATION tab with goal lists, and a flamethrower rebuilt to the layout sheet)
 
-The sixth build of the pig-with-a-flamethrower extraction game. It is v0.5 (live fire) with a full balance pass and an FPS counter. v0.6.1 is v0.6 with one map change, v0.6.2 is v0.6.1 after a bug pass, v0.6.3 is v0.6.2 with screen-size options, v0.6.4 is v0.6.3 with a quicker Rust Flats climb, v0.6.5 is v0.6.4 with the flamethrower's look rebuilt, v0.6.6 is v0.6.5 with a smoker that also smokes between runs, v0.6.7 is v0.6.6 with part locks, stash filters, mass scrapping and a loot filter, v0.6.8 is v0.6.7 with part lists that show whole names and colour parts by tier, v0.6.9 is v0.6.8 with live fire that fills wide cones, v0.6.10 is v0.6.9 with sets that roll in any slot, heat you have to manage, a cat for every resource and a Tab fix, v0.7.0 is v0.6.10 with the cat crew, v0.7.1 is v0.7.0 with a debug log, v0.7.2 is v0.7.1 with career logs and a stronger loot filter, v0.7.3 is v0.7.2 with Shoggoth Remote Control (the pig can play itself), v0.7.4 is v0.7.3 with the guide (the wiki, in the game and on the download page), v0.7.5 is v0.7.4 with LIVE ULTRA fire, a chef cat and a shorter result screen, v0.7.6 is v0.7.5 with VSync and a frame limit in Settings, v0.7.7 is v0.7.6 with Craft and Refine tabs, the Magic 8-Ball, reputation from fighting, a market glut, fewer but tougher mutants, a START THREAT dial and a BALANCE menu, v0.7.8 is v0.7.7 with sets, affixes and mutations on every fuel and 168 exotic parts, v0.7.9 is v0.7.8 with the SHOWROOM, a tab of tongue-in-cheek flamethrower ads that are really the lab's tested builds, v0.7.10 is v0.7.9 with three save slots, v0.7.11 is v0.7.10 with orders: a Showroom ad handed to the Magic 8-Ball, which then farms for that build, v0.7.12 is v0.7.11 with EQUIP BEST, orders that lock and put on their loot, a queue of orders, and the Overseer, v0.8.0 is v0.7.12 with sixteen places in four themes, twelve new factions and an economy ledger in the career log, and v0.8.1 is v0.8.0 with orders for the cat crew and an 8-Ball that crafts what its order lacks. **BALANCE_REPORT.md** has every number behind it; **BALANCE_LAB.md** the method.
+The sixth build of the pig-with-a-flamethrower extraction game. It is v0.5 (live fire) with a full balance pass and an FPS counter. v0.6.1 is v0.6 with one map change, v0.6.2 is v0.6.1 after a bug pass, v0.6.3 is v0.6.2 with screen-size options, v0.6.4 is v0.6.3 with a quicker Rust Flats climb, v0.6.5 is v0.6.4 with the flamethrower's look rebuilt, v0.6.6 is v0.6.5 with a smoker that also smokes between runs, v0.6.7 is v0.6.6 with part locks, stash filters, mass scrapping and a loot filter, v0.6.8 is v0.6.7 with part lists that show whole names and colour parts by tier, v0.6.9 is v0.6.8 with live fire that fills wide cones, v0.6.10 is v0.6.9 with sets that roll in any slot, heat you have to manage, a cat for every resource and a Tab fix, v0.7.0 is v0.6.10 with the cat crew, v0.7.1 is v0.7.0 with a debug log, v0.7.2 is v0.7.1 with career logs and a stronger loot filter, v0.7.3 is v0.7.2 with Shoggoth Remote Control (the pig can play itself), v0.7.4 is v0.7.3 with the guide (the wiki, in the game and on the download page), v0.7.5 is v0.7.4 with LIVE ULTRA fire, a chef cat and a shorter result screen, v0.7.6 is v0.7.5 with VSync and a frame limit in Settings, v0.7.7 is v0.7.6 with Craft and Refine tabs, the Magic 8-Ball, reputation from fighting, a market glut, fewer but tougher mutants, a START THREAT dial and a BALANCE menu, v0.7.8 is v0.7.7 with sets, affixes and mutations on every fuel and 168 exotic parts, v0.7.9 is v0.7.8 with the SHOWROOM, a tab of tongue-in-cheek flamethrower ads that are really the lab's tested builds, v0.7.10 is v0.7.9 with three save slots, v0.7.11 is v0.7.10 with orders: a Showroom ad handed to the Magic 8-Ball, which then farms for that build, v0.7.12 is v0.7.11 with EQUIP BEST, orders that lock and put on their loot, a queue of orders, and the Overseer, v0.8.0 is v0.7.12 with sixteen places in four themes, twelve new factions and an economy ledger in the career log, v0.8.1 is v0.8.0 with orders for the cat crew and an 8-Ball that crafts what its order lacks, v0.8.2 is v0.8.1 with faction contracts, tempering, feasts, a second band of building levels and one order list for you and the crew, v0.8.3 is v0.8.2 with a smoother Smokehouse and an 8-Ball that lets go of obsolete parts, v0.8.4 is v0.8.3 with one AUTOMATION tab and goal lists for the 8-Ball and the crew, and v0.8.5 is v0.8.4 with the flamethrower rebuilt to the layout sheet. **BALANCE_REPORT.md** has every number behind it; **BALANCE_LAB.md** the method.
 
-## What's new in v0.8.1 (crew orders, crew farming, crafting for the order)
+## What's new in v0.8.5 (the flamethrower rebuilt to the layout sheet)
+
+- **The pack:** a frame with the tanks fixed in it, a band across each tank that has a tank mod, and the **filter hanging under the frame**.
+- **The fuel line** runs from the filter, sags across the belly and rises into the pump.
+- **The gun:** the **pump sits on top of the grip** at the back, the **shroud** covers the barrel, the **nozzle**'s barrel runs forward to its mouth, and the **igniter**'s pipe runs under the barrel up to a pilot below the mouth.
+- **The style follows the tank count:** **A Compact** (1 tank, rounded and short), **B Heavy** (2, broad and angular), **C Streamlined** (3 or 4 narrow tanks, a tapered handpiece). Every nozzle, pump, shroud, igniter and filter kind has its own shape in each style.
+- **Colours:** each part is coloured by its tier (a set piece by its set, an exotic pink), each tank by its fuel.
+- **What's next for the art:** these are base shapes, made by a script (`tools/art_v4/rig_parts.py`) that draws them as SVG and pixelates them. A style pass per fuel comes next. **ART_GUIDE.md** explains the pipeline.
+- v0.8.5 has its own save folder. A v0.8.4 save imports slot by slot.
+
+## What came in v0.8.4 (one AUTOMATION tab, goal lists for the 8-Ball and the crew)
+
+- **One AUTOMATION tab** holds every automation setting. The Map keeps one 8-Ball line that links to it.
+- **Two goal lists**, worked top first: the 8-Ball's (its runs) and the crew's (their trips). Goals:
+  - reputation (a faction, or every open faction to a level);
+  - favor;
+  - opening maps;
+  - materials;
+  - exotic parts and blueprints;
+  - contracts;
+  - best threat;
+  - Sprinkles;
+  - builds.
+
+  Each goal plans back through what it needs, and the hands buy, craft and deliver between runs.
+- **Budgets:** until done, a number of runs or minutes, or (for builds) until every part is at your top tier.
+- **When runs go badly:** two runs that don't move a goal pause it for 20 minutes; two deaths in a row lower its threat by 1.
+- **Settings:**
+  - where runs start: your dial, comfortable or push;
+  - what an empty list does: the lowest reputation, missing exotic blueprints, or stop;
+  - one reserve for every hand;
+  - TEMPER WORN PARTS;
+  - the weekly Gauntlet.
+
+## What came in v0.8.3 (a smoother Smokehouse, tidier 8-Ball locks)
+
+- Tabs rebuild only while they're open. The kitchen and the till no longer rebuild every tab each second, and a high five only touches the cat counter.
+- The 8-Ball marks its locks as its own, keeps the best part for each job in an order, and lets go of parts that turn obsolete. **UNLOCK n LOCKED PARTS NO ORDER USES** clears older locks.
+
+## What came in v0.8.2 (contracts, tempering, feasts, one order list)
+
+- **New sinks:**
+  - faction contracts that pay Flux and reputation;
+  - tempering, +1 to +10 on Malevolent T4 parts;
+  - feasts before a run;
+  - a second band of ten levels for nine buildings.
+- **Fewer faucets:** storage caps apply to everything (the overflow is sold), and set-piece shards taper as your blueprints fill in.
+- **One order list** for the 8-Ball and the crew, where each order names who it's for, and **SCRAP WHAT NO ORDER WANTS**.
+
+## What came in v0.8.1 (crew orders, crew farming, crafting for the order)
 
 - **Orders for the cat crew.** Every Showroom ad has **ORDER FOR THE CREW** (then ADD TO THE CREW QUEUE / CANCEL CREW ORDER). The crew gets its own order and queue, apart from the 8-Ball's; the Map tab lists them with UP, DOWN and X.
 - **CREW FARMS TOO** (Map tab, off at first). The 8-Ball sends every idle, rested cat out by itself, every few seconds while the game runs:

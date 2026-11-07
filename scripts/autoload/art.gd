@@ -3,6 +3,7 @@ extends Node
 ## so placeholder graphics can be replaced without touching gameplay code.
 
 const Manifest := preload("res://data/art_manifest.gd")
+const RigArt := preload("res://data/rig_art.gd")        # v0.8.5: the rig's generated parts ("rig_" ids)
 
 var _textures := {}
 var _frames := {}
@@ -13,6 +14,8 @@ var _font: Font
 func def(id: String) -> Dictionary:
 	if Manifest.SPRITES.has(id):
 		return Manifest.SPRITES[id]
+	if RigArt.SPRITES.has(id):
+		return RigArt.SPRITES[id]
 	push_warning("Art: unknown sprite id '%s'" % id)
 	return {}
 

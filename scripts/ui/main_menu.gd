@@ -144,8 +144,9 @@ func _build_pig() -> void:
 			parts[slot] = {"base": it["base"]}
 	var fuels := []
 	for tk in GameState.tanks:
-		fuels.append(tk["fuel"])
-	rig.build(parts, fuels)
+		if String(tk["fuel"]) != "":
+			fuels.append(tk["fuel"])
+	rig.build(parts, fuels, GunRig.kit_mods())
 	rig.set_aim(deg_to_rad(-18))
 	rig.set_firing(true)
 	_flame = CPUParticles2D.new()

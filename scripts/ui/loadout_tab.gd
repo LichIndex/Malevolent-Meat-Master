@@ -199,8 +199,9 @@ func _build_rig() -> void:
 			parts[slot] = {"base": it["base"]}
 	var fuels := []
 	for t in GameState.tanks:
-		fuels.append(t["fuel"])
-	_rig.build(parts, fuels)
+		if String(t["fuel"]) != "":              # v0.8.5: the mounts that carry a fuel (as the run draws them)
+			fuels.append(t["fuel"])
+	_rig.build(parts, fuels, GunRig.kit_mods())
 	_rig.set_aim(deg_to_rad(-12))
 
 

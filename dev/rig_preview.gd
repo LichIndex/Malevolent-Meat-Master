@@ -29,7 +29,10 @@ func _ready() -> void:
 		var parts := {}
 		for base in b["parts"]:
 			parts[ItemDB.part_def(base)["slot"]] = {"base": base}
-		rig.build(parts, b["tanks"])
+		var mods := []                        # v0.8.5: a tank mod on every other mount
+		for k in b["tanks"].size():
+			mods.append(["tankmod_jug", "tankmod_jerrycan_t2", "", "tankmod_jerrycan_t4"][(i + k) % 4])
+		rig.build(parts, b["tanks"], mods)
 		rig.set_aim(deg_to_rad(b["aim"]))
 		var mark := Polygon2D.new()          # muzzle marker
 		mark.polygon = PackedVector2Array([Vector2(-2, -2), Vector2(2, -2), Vector2(2, 2), Vector2(-2, 2)])

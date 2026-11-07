@@ -23,6 +23,8 @@ extends RefCounted
 ##   margin    9-slice border (in texture pixels) for UI skins
 ##   hotspot   cursor click point
 ## Missing files fall back to a magenta checker so the game keeps running.
+## v0.8.5: the flamethrower rig's parts ("rig_" ids) are generated into data/rig_art.gd by
+## tools/art_v4/rig_parts.py; Art looks there too.
 ## See ART_GUIDE.md for every sprite's size and intent.
 
 const S := 1.0   # HD art is drawn at native resolution and shown 1:1 (the old low-res placeholders used 3.0)
