@@ -9,6 +9,7 @@ Everything in the game, from the game's own data (written by the build you can d
 - [Sets](#sets)
 - [Exotic parts](#exotic-parts)
 - [Fuels and stills](#fuels-and-stills)
+- [Fuel reactions](#fuel-reactions)
 - [Mutants](#mutants)
 - [Destinations and factions](#destinations-and-factions)
 - [Meat, sauce and selling](#meat-sauce-and-selling)
@@ -182,6 +183,7 @@ These are the tier baselines (Scavenged quality, ×1, before the lane). Quality 
 | Fuel regen (%) | Multiplies the tank's refill rate. | one fuel or all |
 | Swap time | Time to swap tanks. Negative = faster. | all fuels only |
 | Tank mounts | Extra tank mounts on any chassis (up to 4). | all fuels only |
+| Reaction power | Fuel reactions are stronger: the reaction a burning fuel sets off when another fuel lands, and the combos. | one fuel or all |
 
 ## Parts and loot lanes
 
@@ -286,6 +288,7 @@ Numeric rolls on a part. The values are for Tuned quality; multiply by the part'
 |---|---|---|---|---|
 | Boggy | Fuel regen | All fuels | +8% to +20% | Junk |
 | Bulging | Tank capacity | All fuels | +8% to +20% | Junk |
+| Catalytic | Reaction power | All fuels | +15% to +35% | Junk |
 | Cooled | Heat | All fuels | -15% to -6% | Junk |
 | Greasy | Vs health | All fuels | +5% to +12% | Junk |
 | Ionized | Vs shields | All fuels | +20% to +45% | Junk |
@@ -687,6 +690,44 @@ Damage is per stack per tick; burn multiplies the 3 s a stack lasts; heat multip
 | Gel Thickener | tuning | +10% burn duration per level |
 | Breaker Catalyst | tuning | +10% vs shields and armor per level |
 | Cool Runner | tuning | -8% heat per level |
+
+## Fuel reactions
+
+Swap fuels and they **react**. When stacks of one fuel land on a mutant that's still burning with another, the burning fuel's reaction goes off. A word pops on the mutant and the fire shows it (on LIVE HIGH and ULTRA).
+
+- **It takes a swap.** The fuel that lands has to be a different one from the last fuel that landed on that mutant. Holding one fuel never reacts.
+- **What counts as landing:** the gun's stream and your gear's effects (Gatling Drum, Still Hot, Vent bursts, set pools and blasts, chains). Part mutations (Spreading, Toxic, Volatile, Chilling) don't, and neither does a reaction's own fire.
+- **How often:** each reaction goes off at most once every 0.5 s on one mutant (some wait longer: see the table).
+- **Flashpoint** burns a stack out the instant it lands, so nothing is left burning to react with.
+
+### The seven reactions (the burning fuel's)
+
+| Burning fuel | Reaction | What it does |
+|---|---|---|
+| Rendered Lard | Spatter | 30% of its stacks jump onto the nearest mutant within 150 px (at most every 2 s on one mutant). |
+| Thermite Slurry | Breach | For 3 s, every other fuel hits armor at least ×1, however weak it usually is against armor. |
+| Ion Gel | Static jolt | A 0.5 s stun (half on a boss), at most every 3 s. |
+| Swamp Napalm | Burn-off | Its stacks burn out ×2 as fast for ×2.4 the damage a tick: ×1.2 in all, much sooner. A stack burns off once. |
+| Rocket Hooch | Flashover | Everything its stacks had left lands at once, ×1.25, and they're gone. |
+| Rad Syrup | Fallout | For 4 s the arriving fuel's stacks grow with age, like Rad Syrup's. |
+| Fryer Oil | Hot oil | For 3 s every other fuel hits health +35%. |
+
+### Combos (two fuels together)
+
+| Fuels | Combo | What it does |
+|---|---|---|
+| Thermite + Ion Gel | Thermal shock | Shields and armor break together: 20% of what's left of each, but no more than ×4 the damage the Thermite and Ion burns have left on that mutant. At most every 4 s. |
+| Swamp Napalm + Rocket Hooch | Inferno | A flashover on a mutant burning with Napalm throws 50% of its Napalm onto up to 3 mutants nearby. |
+| Rendered Lard + Swamp Napalm | Tar | Slowed 30% for 3 s, and every burn on it lasts 0.5 s longer (once a stack). |
+| Ion Gel + Rad Syrup | Isotope arc | A jolt carries 50% of the aged Rad stacks to the nearest mutant within 170 px. |
+
+### Reaction power
+- The **Catalytic** affix rolls +15% to +35% **reaction power** on a part (more on better parts). A reaction is as strong as the burning fuel's reaction power; a combo takes the stronger of its two fuels.
+- The BALANCE menu's **Fuel reactions** knob scales every reaction (0 turns them off).
+
+### Telling fuels apart
+- On LIVE HIGH and ULTRA each fuel's flame has its own look: Lard's black smoke, Thermite's white-hot core, Ion Gel's arcs, Napalm's bog-gas bubbles, Hooch's afterburner jet with shock diamonds, Rad Syrup's sinking flame and fallout motes, Fryer Oil's popping oil. Where two fuels meet the colours blend, and a bright seam flickers on a mutant that's about to react.
+- The flamethrower wears its fuels too (Settings: **FUEL STYLES**). Each tank wears its own fuel's look; the gun, the hose and the rack wear the loaded tank's, and change when you swap.
 
 ## Mutants
 
@@ -2718,7 +2759,7 @@ The Smokehouse's **SHOWROOM** tab sells flamethrowers. The ads are jokes; the bu
 - The game saves after every change, keeping the save before as a backup. Settings has the window size, fullscreen, fire effects, an FPS counter, VSync and a frame limit.
 
 ### The BALANCE menu
-- In the Esc menu and on the main menu: a slider for each of these, to try the game tuned your way: enemy density, enemy toughness, enemy speed, elite chance, boss chance (0 = no bosses), boss toughness, wave size at threat 0 (% of a full crowd), wave size from threat 12 on (% of a full crowd), fewer mutants, tougher mutants (how much), start threat dial: how far below your best, reputation rate, counter speed, meat price, glut after (minutes of selling), crafting cost: energy sprinkles, crafting cost: scrap metal, crafting cost: mutant bits, crafting cost: chemicals, crafting cost: blueprint shards, crafting cost: mutagen, exotic blueprints: favor price, crafting cost: tallow brick, crafting cost: napalm amber, crafting cost: slag heart, crafting cost: ion crystal, crafting cost: still copper, crafting cost: isotope seed, crafting cost: crackling.
+- In the Esc menu and on the main menu: a slider for each of these, to try the game tuned your way: enemy density, enemy toughness, enemy speed, elite chance, boss chance (0 = no bosses), boss toughness, fuel reactions (0 = off), wave size at threat 0 (% of a full crowd), wave size from threat 12 on (% of a full crowd), fewer mutants, tougher mutants (how much), start threat dial: how far below your best, reputation rate, counter speed, meat price, glut after (minutes of selling), crafting cost: energy sprinkles, crafting cost: scrap metal, crafting cost: mutant bits, crafting cost: chemicals, crafting cost: blueprint shards, crafting cost: mutagen, exotic blueprints: favor price, crafting cost: tallow brick, crafting cost: napalm amber, crafting cost: slag heart, crafting cost: ion crystal, crafting cost: still copper, crafting cost: isotope seed, crafting cost: crackling.
 - **LOCK** a number (or press **Space** over it) so a stray drag can't move it (RESET and RESET ALL leave it alone). Changes apply at once (mutant changes from the next wave), are saved with this version, and are written to the debug log at the start of every session, whenever they change, and with every run.
 
 ### Frame rate
