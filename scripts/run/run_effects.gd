@@ -13,9 +13,11 @@ func _ready() -> void:
 
 
 ## A patch of ground that keeps putting stacks on mutants standing in it.
-func add_area(pos: Vector2, radius: float, key: int, stacks_per_tick: int, duration: float, color: Color) -> void:
+## v0.9.4: `reacts`: its stacks can set off fuel reactions (gear like Molotov pools: yes; a dying
+## mutant's clouds: no).
+func add_area(pos: Vector2, radius: float, key: int, stacks_per_tick: int, duration: float, color: Color, reacts := false) -> void:
 	areas.append({"pos": pos, "radius": radius, "key": key, "stacks": stacks_per_tick,
-				  "until": run.clock + duration, "born": run.clock, "color": color})
+				  "until": run.clock + duration, "born": run.clock, "color": color, "reacts": reacts})
 	if areas.size() > 40:
 		areas.pop_front()
 
@@ -72,6 +74,8 @@ func chain(hits: Array, key: int, units: int, links: int) -> void:
 			continue
 		for n in _nearest(e.position, links, CHAIN_REACH, taken, pool):
 			n.add_stacks(key, prof["dmg"], units, n.local_clock(run.clock) + prof["burn"])
+			if run.reactions:
+				run.reactions.landed(n, key)          # v0.9.4: a chain is gear: it can set off a reaction
 			taken[n] = true
 			bursts.append({"pos": n.position + n.hit_offset, "radius": 14.0, "t": 0.0, "color": prof["color"], "from": e.position + e.hit_offset})
 
@@ -146,6 +150,8 @@ func tick() -> void:
 				continue
 			if e.position.distance_to(a["pos"]) <= float(a["radius"]) + e.radius * 0.5:
 				e.add_stacks(a["key"], prof["dmg"], a["stacks"], e.local_clock(run.clock) + prof["burn"])
+				if bool(a.get("reacts", false)) and run.reactions:
+					run.reactions.landed(e, int(a["key"]))
 	areas = keep
 
 

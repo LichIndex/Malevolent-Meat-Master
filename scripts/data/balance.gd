@@ -168,6 +168,31 @@ const BOSS_HIT := 3                     # a blow at the truck: 3 armor or HP
 const BOSS_HIT_EVERY := 2.5             # seconds between blows while it stands at the truck
 const BOSS_MATERIALS := 4               # exotic material: 4, +1 every 4 threat levels
 const BOSS_KEYSTONE_CHANCE := 0.5
+# v0.9.4: FUEL REACTIONS (RunReactions). A stack of one fuel landing on a mutant burning with
+# another sets off the burning fuel's reaction, when the landing fuel isn't the last one that landed
+# there. REACT_CD: the least time between two of the same reaction on one mutant. The numbers below
+# are each reaction's strength (the lab tunes them; TUNE_REACTIONS scales them all, 0 = off).
+static var REACT_CD := 0.5
+static var SPATTER_SHARE := 0.3         # Lard: this share of its stacks jumps to the nearest mutant
+static var SPATTER_REACH := 150.0
+static var BREACH_SECONDS := 3.0        # Thermite: for this long other fuels ignore their armor weakness
+static var JOLT_STUN := 0.5             # Ion: a stun this long (half on a boss)...
+static var JOLT_CD := 3.0               # ...at most this often
+static var BURNOFF_TIME := 0.5          # Napalm: its stacks' time left x this...
+static var BURNOFF_DMG := 2.4           # ...and their damage x this (1.2x the total, twice as fast)
+static var FLASHOVER_MULT := 1.25       # Hooch: everything its stacks had left, x this, at once
+static var FALLOUT_SECONDS := 4.0       # Rad: the arriving fuel's stacks age like Rad Syrup's this long
+static var HOT_OIL_BONUS := 0.35        # Fryer: other fuels +35% against health...
+static var HOT_OIL_SECONDS := 3.0       # ...this long
+static var SHOCK_SHARE := 0.2           # Thermite + Ion: this share of the shields and armor left, at once...
+static var SHOCK_CD := 4.0              # ...at most this often
+static var INFERNO_SHARE := 0.5         # Napalm + Hooch: a flashover throws this share of the Napalm...
+static var INFERNO_TARGETS := 3         # ...onto this many mutants nearby
+static var TAR_SLOW := 0.4              # Lard + Napalm: slowed this much...
+static var TAR_SECONDS := 3.0           # ...this long, and every burn on it lasts...
+static var TAR_EXTEND := 1.0            # ...this much longer
+static var ARC_SHARE := 0.5             # Ion + Rad: a jolt carries this share of the Rad stacks...
+static var ARC_REACH := 170.0           # ...to the nearest mutant this close
 static var MUTANT_POOL_MULT := 0.4             # every mutant pool (v0.3: offsets the nozzle and behavior nerfs so a starter rig reaches threat 5-6 again)
 const ELITE_SET_CHANCE := 0.4
 const BEHAVIOR_CHANCE := 0.3            # chance a part rolls a behavior (each behavior's min_quality gates it; built-ins need Mutated+)
@@ -324,6 +349,7 @@ static var TUNE_TOUGH := 1.0            # every mutant pool
 static var TUNE_ELITES := 1.0           # elite chance
 static var TUNE_BOSSES := 1.0           # v0.9.3: how often bosses come
 static var TUNE_BOSS_TOUGH := 1.0       # v0.9.3: boss pools
+static var TUNE_REACTIONS := 1.0        # v0.9.4: every fuel reaction's strength (0 = no reactions)
 static var TUNE_SPEED := 1.0            # mutant walking speed
 static var TUNE_REP := 1.0              # every reputation gain
 static var TUNE_SELL := 1.0             # the counter's speed

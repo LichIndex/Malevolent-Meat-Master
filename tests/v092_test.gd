@@ -67,6 +67,7 @@ func _identity() -> void:
 func _ad_mutations() -> void:
 	var lab = JSON.parse_string(FileAccess.get_file_as_string("res://tools/showroom/ad_mut_m089.json"))
 	check(lab is Dictionary and lab.size() == 60, "the lab's mutation numbers for the sixty ads are there")
+	var re = JSON.parse_string(FileAccess.get_file_as_string("res://tools/showroom/ad_relab_b093.json")) if FileAccess.file_exists("res://tools/showroom/ad_relab_b093.json") else {}
 	var bad := []
 	var n := 0
 	for a in BuildAds.all():
@@ -75,8 +76,11 @@ func _ad_mutations() -> void:
 		for m in g:
 			if best == "" or float(g[m]) > float(g[best]):
 				best = m
-		var want: Array = [best] if best != "" and float(g[best]) >= 0.2 else []
-		if BuildAds.mutations(a) != want or (not want.is_empty() and absf(float(a.get("mut_gain", 0.0)) - float(g[best])) > 0.005):
+		var gain := float(g[best]) if best != "" else 0.0
+		if not re.is_empty() and re.has(a["id"]) and best != "" and gain >= 0.2:
+			gain = float(re[a["id"]].get("mut_gain", -9.0))       # v0.9.3: measured again with bosses
+		var want: Array = [best] if best != "" and gain >= 0.2 else []
+		if BuildAds.mutations(a) != want or (not want.is_empty() and absf(float(a.get("mut_gain", 0.0)) - gain) > 0.005):
 			bad.append(a["id"])
 		n += want.size()
 	check(bad.is_empty() and n >= 20, "every ad seeks the mutation that helped it most in the lab, when it added 0.2 or more (%d ads) %s" % [n, str(bad)])

@@ -32,6 +32,13 @@ var boss := false                    # v0.9.3: a map boss (also an elite)
 var boss_name := ""
 var boss_color := Color.WHITE
 var blow_t := 0.0                    # to its next blow at the truck
+# v0.9.4: fuel reactions (RunReactions)
+var last_fuel := ""                  # the fuel of the last stacks that landed (a reaction needs a change)
+var react_t := {}                    # reaction id -> when it last went off here (cooldowns)
+var breach_until := -99.0            # Breach: other fuels ignore their weakness to armor
+var hot_oil_until := -99.0           # Hot oil: other fuels hit harder against health
+var fallout := {}                    # Fallout: tank key -> until when its stacks age like Rad Syrup's
+var tar_until := -99.0               # Tar: slowed hard
 
 var num_acc := 0.0
 var num_timer := 0.0

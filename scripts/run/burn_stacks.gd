@@ -107,3 +107,42 @@ func pending_damage(now: float, until: float) -> float:
 		if left > 0.0:
 			total += _damage[i] * floorf(left / Balance.TICK_INTERVAL)
 	return total
+
+
+## v0.9.4 (fuel reactions): what every live stack will still deal from `now` until it expires.
+func remaining_damage(now: float) -> float:
+	return pending_damage(now, INF)
+
+
+## v0.9.4 (Burn-off): every live stack's time left times `time_mult` and its damage times
+## `dmg_mult` (the order by expiry holds: every expiry moves the same way).
+func rescale(now: float, time_mult: float, dmg_mult: float) -> void:
+	damage_sum = 0.0
+	for i in range(_head, _expiry.size()):
+		if _expiry[i] > now:
+			_expiry[i] = now + (_expiry[i] - now) * time_mult
+			_damage[i] *= dmg_mult
+		damage_sum += _damage[i]
+
+
+## v0.9.4 (Tar): every live stack lasts `seconds` longer.
+func extend(now: float, seconds: float) -> void:
+	for i in range(_head, _expiry.size()):
+		if _expiry[i] > now:
+			_expiry[i] += seconds
+
+
+## v0.9.4 (Isotope arc): like sample(), with each lot's age kept: [seconds_left, damage_per_stack,
+## count, seconds_burned].
+func sample_aged(share: float, now: float) -> Array:
+	var out := []
+	var acc := 0.0
+	for i in range(_head, _expiry.size()):
+		if _expiry[i] <= now:
+			continue
+		acc += _count[i] * share
+		var n := int(floor(acc + 0.0001))
+		if n > 0:
+			acc -= n
+			out.append([_expiry[i] - now, _damage[i] / maxf(1.0, float(_count[i])), n, maxf(0.0, now - _born[i])])
+	return out

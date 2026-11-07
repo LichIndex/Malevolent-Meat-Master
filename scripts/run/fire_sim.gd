@@ -158,6 +158,25 @@ func add_burst(world_pos: Vector2, radius: float, slot: int) -> void:
 	_bursts.append({"pos": world_pos, "radius": radius, "t": 0.0, "slot": clampi(slot, 0, SLOTS - 1)})
 
 
+## v0.9.4: a fuel reaction in the fire (LIVE HIGH and ULTRA only): a burst of the reacting fuel's
+## fire on the mutant, sized by the reaction. (The fuels' own reaction looks come with the fire
+## flavour work: claude/fire-flavour-spec.md.)
+const REACTION_RADIUS := {"spatter": 26.0, "breach": 34.0, "jolt": 30.0, "burnoff": 58.0, "flashover": 64.0, "fallout": 30.0,
+	"hot_oil": 30.0, "shock": 60.0, "inferno": 72.0, "tar": 40.0, "arc": 34.0}
+
+
+func reaction(world_pos: Vector2, id: String, slot: int, height: float) -> void:
+	if quality < 2:
+		return
+	add_burst(world_pos, float(REACTION_RADIUS.get(id, 30.0)) * clampf(height / 90.0, 0.8, 1.8), slot)
+
+
+func reaction_link(from_pos: Vector2, to_pos: Vector2, id: String, slot: int) -> void:
+	if quality < 2:
+		return
+	add_burst(to_pos, float(REACTION_RADIUS.get(id, 30.0)) * 0.6, slot)
+
+
 # ------------------------------------------------------------------ building
 func _build() -> void:
 	for c in get_children():

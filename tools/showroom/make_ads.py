@@ -1,7 +1,9 @@
 """v0.9.0: writes the Showroom's 60 ads into scripts/data/build_ads.gd (the const ADS block).
 
-    python3 tools/showroom/make_ads.py <lab results json> [mutations json]
-        # the lab's results/ad_pool_a089.json (copied here) and, v0.9.2, ad_mut_m089.json
+    python3 tools/showroom/make_ads.py <lab results json> [mutations json] [re-lab json]
+        # the lab's results/ad_pool_a089.json (copied here) and, v0.9.2, ad_mut_m089.json; v0.9.3,
+        # ad_relab_b093.json: the same picks measured again with map bosses in the game (its lab
+        # number and gains replace the others; a pick that no longer clears its bar is dropped)
 
 Each ad: the pool build's parts (tools/showroom/pool_v089.json, from the lab's pool_builds state),
 its copy (ad_copy.py), its lab number and its exotic upgrade (the lab's ad_pool report: the threat
@@ -160,10 +162,15 @@ def best_mutation(gains: dict) -> tuple[str, float]:
     return (m, float(gains[m])) if float(gains[m]) >= MIN_MUT_GAIN else ("", 0.0)
 
 
-def ad_block(bid: str, b: dict, lab: dict, muts: dict) -> str:
+def ad_block(bid: str, b: dict, lab: dict, muts: dict, relab: dict) -> str:
     product, tagline, pitch, quip = ad_copy.COPY[bid]
-    L = lab[bid]
-    up = L.get("upgrade") or {}
+    L = dict(lab[bid])
+    up = dict(L.get("upgrade") or {})
+    R = relab.get(bid)
+    if R:
+        L["lab"] = R["lab"]
+        if up:
+            up["gain"] = R.get("upgrade_gain", -9.0)
     upgrade = "{}"
     if up.get("exotic") and float(up["gain"]) >= MIN_GAIN:
         upgrade = '{"exotic": %s, "gain": %.2f, "quip": %s}' % (_gd(up["exotic"]), float(up["gain"]), _gd(quip))
@@ -185,6 +192,9 @@ def ad_block(bid: str, b: dict, lab: dict, muts: dict) -> str:
         f'{t}"lab": {float(L["lab"]):.2f}, "upgrade": {upgrade},',
     ]
     m, g = best_mutation(muts.get(bid, {}))
+    if m and R:
+        g = float(R.get("mut_gain", -9.0))
+        m = m if g >= MIN_MUT_GAIN else ""
     if m:
         lines.append(f'{t}"mut": ["{m}"], "mut_gain": {g:.2f},')
     lines += [
@@ -193,22 +203,24 @@ def ad_block(bid: str, b: dict, lab: dict, muts: dict) -> str:
     return "\n".join(lines)
 
 
-def main(lab_path: str, mut_path: str = "") -> None:
+def main(lab_path: str, mut_path: str = "", relab_path: str = "") -> None:
     pool = json.loads((HERE / "pool_v089.json").read_text())
     lab = json.loads(Path(lab_path).read_text())
     muts = json.loads(Path(mut_path).read_text()) if mut_path else {}
+    relab = json.loads(Path(relab_path).read_text()) if relab_path else {}
     assert set(pool) == set(ad_copy.COPY) == set(lab), (set(pool) ^ set(ad_copy.COPY), set(pool) ^ set(lab))
-    order = sorted(pool, key=lambda k: (ARCH_ORDER.index(pool[k]["arch"]), -float(lab[k]["lab"]), k))
-    block = "const ADS := [\n" + "\n".join(ad_block(k, pool[k], lab, muts) for k in order) + "\n]\n"
+    labn = {k: float(relab[k]["lab"]) if k in relab else float(lab[k]["lab"]) for k in pool}
+    order = sorted(pool, key=lambda k: (ARCH_ORDER.index(pool[k]["arch"]), -labn[k], k))
+    block = "const ADS := [\n" + "\n".join(ad_block(k, pool[k], lab, muts, relab) for k in order) + "\n]\n"
     gd = ROOT / "scripts/data/build_ads.gd"
     src = gd.read_text()
     new, n = re.subn(r"const ADS := \[\n.*?\n\]\n", lambda _: block, src, count=1, flags=re.S)
     assert n == 1
     gd.write_text(new)
-    ups = sum(1 for k in pool if (lab[k].get("upgrade") or {}).get("gain", -9) >= MIN_GAIN)
-    nm = sum(1 for k in pool if best_mutation(muts.get(k, {}))[0])
+    ups = block.count('"upgrade": {"exotic"')
+    nm = block.count('"mut": [')
     print(f"{len(order)} ads written, {ups} with an upgrade, {nm} with a mutation to seek")
 
 
 if __name__ == "__main__":
-    main(sys.argv[1], sys.argv[2] if len(sys.argv) > 2 else "")
+    main(sys.argv[1], sys.argv[2] if len(sys.argv) > 2 else "", sys.argv[3] if len(sys.argv) > 3 else "")

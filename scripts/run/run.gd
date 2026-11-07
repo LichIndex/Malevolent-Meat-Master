@@ -48,6 +48,8 @@ var mut_rng := RandomNumberGenerator.new()
 var boss_rng := RandomNumberGenerator.new()   # v0.9.3: map bosses (their own rolls, so the waves stay as they were)
 var boss: Enemy = null                        # the boss alive, if any
 var boss_kills := 0
+var reactions: RunReactions                   # v0.9.4: fuel reactions
+var _rad_age := [0.12, 0.8]                   # Fallout: Rad Syrup's aging (per second, cap)
 var _boss_t := 0.0                            # to the next boss check
 
 var elapsed := 0.0
@@ -109,6 +111,9 @@ func _ready() -> void:
 	# (so lab runs keep v0.6.1's hordes), but no longer shared with Burning Man or unseeded
 	jitter_rng.seed = rng.seed
 	lo = GameState.compute_loadout()
+	reactions = RunReactions.new(self)
+	var rm: Dictionary = FuelDB.FUELS.get("fuel_rad", {}).get("mechanics", {})
+	_rad_age = [float(rm.get("age_bonus", 0.12)), float(rm.get("age_cap", 0.8))]
 	gauntlet = GameState.gauntlet_armed
 	if not gauntlet:
 		GameState.apply_feast(lo)          # v0.8.2: the feast eaten before this run
@@ -341,6 +346,23 @@ func _spawn_wave() -> void:
 		enemies.append(e)
 
 
+## v0.9.4: a fuel reaction went off on `e` (RunReactions): its word and its colour in the fire.
+func reaction_fx(e: Enemy, id: String, key: int) -> void:
+	if sim:
+		return
+	var col: Color = lo["tanks"][key]["color"] if key >= 0 and key < lo["tanks"].size() else Color.WHITE
+	_num(e.position + e.hit_offset + Vector2(0, -e.height * 0.35), String(RunReactions.NAMES.get(id, id.to_upper())), col.lightened(0.25), 22, 0.9, 30.0)
+	if fire_sim:
+		fire_sim.reaction(e.position + e.hit_offset, id, key, e.height)
+
+
+## v0.9.4: a reaction carried something from `a` to `b` (Spatter, Inferno, Isotope arc).
+func reaction_link(a: Enemy, b: Enemy, id: String, key: int) -> void:
+	if sim or not fire_sim:
+		return
+	fire_sim.reaction_link(a.position + a.hit_offset, b.position + b.hit_offset, id, key)
+
+
 ## v0.9.3: the map's boss: one of the map's mutants, grown huge, its pools BOSS_POOL_MULT times an
 ## elite's, shared out by the map's theme (BossDB).
 func _spawn_boss() -> void:
@@ -421,6 +443,7 @@ func _on_units_fired(units: int, tank: int) -> void:
 		else:
 			var lc := e.local_clock(clock)
 			e.add_stacks(tank, dmg, n, lc + burn, lc)
+			reactions.landed(e, tank)              # v0.9.4: a different fuel on a burning mutant reacts
 		e.last_hit = clock
 		hits.append(e)
 	var links := int(prof["behaviors"].get("chain", 0))
@@ -465,6 +488,8 @@ func _dot_tick(t: float) -> void:
 			var raw_dmg := b.damage_sum
 			if beh.has("age_bonus"):
 				raw_dmg = b.aged_damage(lc, float(beh["age_bonus"]) * (1.0 + float(beh.get("age_speed", 0.0))), float(beh.get("age_cap", 1.5)))
+			elif float(e.fallout.get(key, -99.0)) > t:            # v0.9.4: Fallout: it ages like Rad Syrup
+				raw_dmg = b.aged_damage(lc, _rad_age[0], _rad_age[1])
 			var m := mult
 			if outside:
 				m += float(beh.get("outside_bonus", 0.0))
@@ -472,12 +497,18 @@ func _dot_tick(t: float) -> void:
 			if raw_dmg > 0.0001:
 				e.last_damage = t
 				var mults := {"health": prof["mult_health"], "shield": prof["mult_shield"], "armor": prof["mult_armor"]}
+				if e.breach_until > t and String(prof.get("fuel", "")) != "fuel_thermite":      # v0.9.4: Breach
+					mults["armor"] = maxf(float(mults["armor"]), 1.0)
+				if e.hot_oil_until > t and String(prof.get("fuel", "")) != "fuel_fryer":         # v0.9.4: Hot oil
+					mults["health"] = float(mults["health"]) * (1.0 + Balance.HOT_OIL_BONUS * Balance.TUNE_REACTIONS)
 				if e.apply_burn(raw_dmg, mults) and beh.has("stun_on_shield_break"):
 					e.stun = float(beh["stun_on_shield_break"])
 			if beh.has("chill"):
 				slow = maxf(slow, float(beh["chill"]))
 			if beh.has("shatter"):
 				shatter = maxf(shatter, float(beh["shatter"]))
+		if e.tar_until > t:                                     # v0.9.4: Tar
+			slow = maxf(slow, Balance.TAR_SLOW * minf(1.0, Balance.TUNE_REACTIONS))
 		e.slow = slow
 		if _shield_regen > 0.0 and e.max_pools["shield"] > 0.0 and e.pools["shield"] < e.max_pools["shield"] and t - e.last_damage >= _shield_regen:
 			e.pools["shield"] = e.max_pools["shield"]        # Static Front
@@ -716,6 +747,7 @@ func _on_vented(heat_spent: float, radius: float) -> void:
 			continue
 		var lc := e.local_clock(clock)
 		e.add_stacks(tank, float(prof["dmg"]), stacks, lc + float(prof["burn"]), lc)
+		reactions.landed(e, tank)
 		e.last_hit = clock
 	if not sim:
 		_banner("VENT!", prof["color"], 0.5)
@@ -725,7 +757,7 @@ func _on_vented(heat_spent: float, radius: float) -> void:
 func _on_swap_pool(tank: int) -> void:
 	var prof: Dictionary = lo["tanks"][tank]
 	var pos := player.muzzle_position() + Vector2.from_angle(player.aim_radians()) * float(lo["range"]) * 0.5
-	effects.add_area(pos, 120.0, tank, 1, 2.0, prof["color"])
+	effects.add_area(pos, 120.0, tank, 1, 2.0, prof["color"], true)      # (v0.9.4: a gear pool: it can set off reactions)
 
 
 # ======================================================================= v0.4 endgame: mutators
@@ -897,7 +929,7 @@ func _finish(extracted: bool) -> void:
 		"blueprint": blueprint, "cook_frac": cook_frac(), "smoker_total": smoker_total,
 		"fried": fried.duplicate(true), "mutagen": mutagen, "mutators": mutators.duplicate(), "gauntlet": gauntlet,
 		"fuel_units": player.thrower.units_by_fuel(), "loadout_code": GameState.build_code(),
-		"dial": dial, "threat_f": threat, "elites": elite_kills, "bosses": boss_kills, "hp_left": player.hp if player else 0,     # v0.7.2: the career journal
+		"dial": dial, "threat_f": threat, "elites": elite_kills, "bosses": boss_kills, "reactions": reactions.counts.duplicate() if reactions else {}, "hp_left": player.hp if player else 0,     # v0.7.2: the career journal
 		"remote_share": remote.share() if remote else 0.0, "remote_eaten": remote.eaten if remote else 0,         # v0.7.3
 		"remote_called": remote.called if remote else "",
 		"rep_weight": rep_weight,                                                                          # v0.7.7
