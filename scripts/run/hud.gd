@@ -5,6 +5,7 @@ extends CanvasLayer
 ## extraction countdown, pause and results.
 ## v0.7.3: Shoggoth Remote Control: a button by the pig and [R] hand it the controls; beside
 ## it, what it ate and when it starts the truck.
+## v0.9.1: the button sits under the top-left panel (it covered the MEAT truck by the pig's feet).
 
 const REMOTE_COLOR := Color("8fe06a")
 
@@ -40,6 +41,8 @@ var _result_body: RichTextLabel
 var _log_copy: Button                # v0.7.1: COPY RUN LOG on the result screen
 var _remote_label: Label             # v0.7.3: "ATE 3 CUTS · TRUCK AT THREAT 8 OR WHEN HURT", beside the button
 var _remote_btn: Button              # v0.7.3: hands the controls back and forth
+var _remote_row: Control             # v0.9.1: under the top-left panel, however tall its tank rows make it
+var _tl: Control
 var _result_scroll: ScrollContainer  # v0.7.5: the result lines never push the leave button off screen
 var _result_t := 0.0                 # v0.7.5: seconds the result screen has been up (keys wait a moment)
 var _back: Button                    # v0.7.7: shows the 8-Ball's countdown
@@ -70,6 +73,7 @@ func _build() -> void:
 	# ---------------------------------------------------------- top-left: HP / armour / tanks / heat
 	var tl := PanelContainer.new()
 	tl.position = Vector2(10, 10)
+	_tl = tl
 	tl.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_root.add_child(tl)
 	var v := VBoxContainer.new()
@@ -206,10 +210,12 @@ func _build() -> void:
 	irow.add_child(_crate_label)
 	lv.add_child(UITheme.label("UNSECURED - EXTRACT!", UITheme.SIZE_SMALL, UITheme.TEXT_DIM))
 
-	# v0.7.3: Shoggoth Remote Control, down by the pig's feet (out of the way of the aim)
+	# v0.7.3: Shoggoth Remote Control. v0.9.1: under the top-left panel, over the sky (by the pig's
+	# feet it covered the truck); _update_remote() keeps it under the panel
 	var rrow := HBoxContainer.new()
 	rrow.name = "RemoteRow"
-	rrow.position = Vector2(10, 640)
+	rrow.position = Vector2(10, 150)
+	_remote_row = rrow
 	rrow.add_theme_constant_override("separation", 10)
 	rrow.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_root.add_child(rrow)
@@ -431,6 +437,8 @@ func _process(delta: float) -> void:
 
 ## v0.7.3: the Shoggoth's line under the clock and its button.
 func _update_remote() -> void:
+	if _tl and _remote_row:
+		_remote_row.position = Vector2(_tl.position.x, _tl.get_rect().end.y + 6)
 	var rc := run.remote
 	var live := rc != null and (run.state == RunController.State.RUNNING or run.state == RunController.State.EXTRACTING)
 	_remote_btn.visible = live

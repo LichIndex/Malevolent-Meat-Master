@@ -1,0 +1,167 @@
+extends Node
+## v0.9.1 checks: the build's identity; the layout fixes: in the Smokehouse the FPS counter sits
+## clear of the tabs and the buttons beside them (it was on the tabs); the guide fits the screen with
+## any number of pages (its page list scrolls, so an article's end isn't below the screen); in a run
+## the Shoggoth button sits under the top-left panel, clear of the MEAT truck, the pig and the top
+## panels, with 1 tank or 4.
+##   godot --headless --path . res://tests/v091_test.tscn
+
+const TEST_SAVE := "user://v091_test_save.json"
+
+var passed := 0
+var failed := 0
+
+
+func check(cond: bool, what: String) -> void:
+	if cond:
+		passed += 1
+		print("PASS ", what)
+	else:
+		failed += 1
+		print("FAIL ", what)
+
+
+func _ready() -> void:
+	var keep_fps := Settings.show_fps
+	GameState.save_path = TEST_SAVE
+	GameState.slot_base = TEST_SAVE
+	GameState.new_game()
+	_identity()
+	await _hub_fps()
+	await _guide()
+	await _run(1)
+	await _run(4)
+	GameState.autosave = false
+	Settings.show_fps = keep_fps
+	var real := ProjectSettings.globalize_path(TEST_SAVE)
+	for f in DirAccess.get_files_at(real.get_base_dir()):
+		if f.begins_with(real.get_file().trim_suffix(".json")):
+			DirAccess.remove_absolute(real.get_base_dir().path_join(f))
+	print("v0.9.1 checks: %d passed, %d failed" % [passed, failed])
+	get_tree().quit(1 if failed > 0 else 0)
+
+
+func _frames(n := 2) -> void:
+	for i in n:
+		await get_tree().process_frame
+
+
+func _identity() -> void:
+	var dir := String(ProjectSettings.get_setting("application/config/custom_user_dir_name"))
+	check(dir == "MalevolentMeatMaster_v091" and GameState.SAVE_PATH == "user://meatmaster_v091_save.json", "v0.9.1 keeps its own save folder and file")
+	var e: Array = GameState.OLD_SAVES[0]
+	check(str(e[0]) == "v0.9.0" and str(e[2]) == "meatmaster_v090_save.json" and e.size() == 5 and int(e[4]) == 3, "a v0.9.0 save is offered first, slot by slot")
+	check(Wiki._version() == "v0.9.1", "the guide is for v0.9.1")
+	var mm := (load("res://scenes/main_menu.tscn") as PackedScene).instantiate()
+	check((mm.get_node("Footer") as Label).text.begins_with("v0.9.1"), "the main menu says v0.9.1")
+	mm.free()
+
+
+## The text's own rect: right-aligned, so from the label's right edge back by the text's width.
+func _fps_rect() -> Rect2:
+	var l: Label = Settings._fps_label
+	var w := l.get_theme_font("font").get_string_size(l.text, HORIZONTAL_ALIGNMENT_LEFT, -1, l.get_theme_font_size("font_size")).x
+	var x := l.position.x + l.size.x - w if l.horizontal_alignment == HORIZONTAL_ALIGNMENT_RIGHT else l.position.x
+	return Rect2(x, l.position.y, w, l.size.y)
+
+
+func _hub_fps() -> void:
+	Settings.show_fps = true
+	await _frames(1)                     # (the root is busy while the test's _ready runs)
+	var hub = load("res://scenes/hub.tscn").instantiate()
+	get_tree().root.add_child(hub)
+	var was = get_tree().current_scene
+	get_tree().current_scene = hub
+	await _frames(4)
+	Settings._update_fps()
+	var fr := _fps_rect()
+	var tb: TabBar = hub._tabs.get_tab_bar()
+	var bar := Rect2(hub._tabs.position + tb.position, tb.size)
+	check(not fr.intersects(bar), "the FPS counter is off the tabs (%s vs %s)" % [str(fr), str(bar)])
+	var clear := true
+	for nm in ["GuideButton", "LootFilterButton", "StatusButton", "MenuButton"]:
+		var b := hub.find_child(nm, false, false) as Control
+		if b and fr.intersects(b.get_global_rect()):
+			clear = false
+	check(clear and not fr.intersects(hub.cat_panel.get_global_rect()), "and off the buttons beside them and the cat counter")
+	check(fr.position.y >= 690.0 and fr.end.y <= 724.0 and fr.end.x <= 1032.0, "along the bottom edge, under the middle panel (%s)" % str(fr))
+	get_tree().current_scene = was
+	hub.queue_free()
+	await _frames(2)
+
+
+func _guide() -> void:
+	var hub = load("res://scenes/hub.tscn").instantiate()
+	add_child(hub)
+	await _frames(4)
+	hub.open_guide()
+	var g: GuidePanel = hub.game_menu.guide
+	for p in Wiki.pages():
+		g.show_page(String(p["id"]))
+	await _frames(4)
+	var panel := g.get_child(1) as Control
+	check(Wiki.pages().size() * 44 > 600, "(more pages than fit in a column: %d)" % Wiki.pages().size())
+	check(panel.get_global_rect().end.y <= 720.0, "the guide fits the screen (its bottom at %.0f)" % panel.get_global_rect().end.y)
+	var page := g.find_child("Page", true, false) as Control
+	check(page.get_global_rect().end.y <= 712.0 and page.size.y > 400.0, "and so does the article, all of it on screen to scroll through (%.0f-%.0f)" % [page.get_global_rect().position.y, page.get_global_rect().end.y])
+	var sc := g.find_child("PageScroll", true, false) as ScrollContainer
+	check(sc != null and sc.get_global_rect().end.y <= 712.0, "the page list scrolls")
+	var last := String(Wiki.pages()[-1]["id"])
+	g.show_page(last)
+	await _frames(4)
+	var lb := g.find_child("page_" + last, true, false) as Control
+	check(lb != null and lb.get_global_rect().end.y <= sc.get_global_rect().end.y + 1.0 and lb.get_global_rect().position.y >= sc.get_global_rect().position.y - 1.0,
+		"and scrolls to the page you open, even the last")
+	hub.queue_free()
+	await _frames(2)
+
+
+func _run(tanks: int) -> void:
+	var G := GameState
+	G.new_game()
+	G.remote_on = true
+	if tanks > 1:
+		var bp: Dictionary = SetDB.SETS["bandolier"]
+		for i in 4:
+			var it := G.make_item(bp["pieces"][i], 4, [])
+			G.stash.append(it)
+			G.equip(it["uid"])
+		var rk := G.make_item("chassis_rack_t4", 4, [])
+		G.stash.append(rk)
+		G.equip(rk["uid"])
+		var fuels := ["fuel_lard", "fuel_thermite", "fuel_ion", "fuel_napalm"]
+		for i in G.tanks.size():
+			var fid: String = fuels[i % 4]
+			if not G.fuel_built(fid):
+				if not G.still_blueprints.has(fid):
+					G.still_blueprints.append(fid)
+				for p in G.plots:
+					if p["fuel"] == "":
+						p["open"] = true
+						p["fuel"] = fid
+						p["level"] = 1
+						break
+			G.set_tank_fuel(i, fid)
+	G.prepare_run()
+	var run = load("res://scenes/run.tscn").instantiate()
+	add_child(run)
+	await _frames(20)
+	var row := run.hud.find_child("RemoteRow", true, false) as Control
+	var btn := run.hud.find_child("RemoteButton", true, false) as Control
+	var tl: Control = run.hud._tl
+	check(btn != null and btn.visible and (run.lo["tanks"].size() == 1) == (tanks == 1), "a run with %d tank(s) shows the Shoggoth button" % run.lo["tanks"].size())
+	var br := btn.get_global_rect()
+	check(br.position.y >= tl.get_global_rect().end.y and br.position.y - tl.get_global_rect().end.y < 16.0 and absf(br.position.x - tl.get_global_rect().position.x) < 1.0,
+		"it sits just under the top-left panel (%s under %s)" % [str(br), str(tl.get_global_rect())])
+	var d := Art.def("meat_truck")
+	var truck := Rect2(Balance.PLAYER_POS - Vector2(d["origin"]), Vector2(d["size"]))
+	var pig := Rect2(Balance.PLAYER_POS - Vector2(60, 150), Vector2(160, 150))
+	check(not br.intersects(truck) and not br.intersects(pig), "clear of the MEAT truck and the pig")
+	var lab := run.hud.find_child("RemoteLabel", true, false) as Control
+	var ok := true
+	for c in run.hud._root.get_children():
+		if c is PanelContainer and c != tl and c.visible and (br.intersects(c.get_global_rect()) or lab.get_global_rect().intersects(c.get_global_rect())):
+			ok = false
+	check(ok, "and of the other panels")
+	run.queue_free()
+	await _frames(3)

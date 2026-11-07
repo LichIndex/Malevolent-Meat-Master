@@ -54,10 +54,10 @@ func _frames(n := 2) -> void:
 
 func _identity() -> void:
 	var dir := String(ProjectSettings.get_setting("application/config/custom_user_dir_name"))
-	check(dir in ["MalevolentMeatMaster_v086", "MalevolentMeatMaster_v087", "MalevolentMeatMaster_v088", "MalevolentMeatMaster_v089", "MalevolentMeatMaster_v090"] and GameState.SAVE_PATH == "user://meatmaster_%s_save.json" % dir.trim_prefix("MalevolentMeatMaster_"), "this build keeps its own save folder and file")
+	check(dir in ["MalevolentMeatMaster_v086", "MalevolentMeatMaster_v087", "MalevolentMeatMaster_v088", "MalevolentMeatMaster_v089", "MalevolentMeatMaster_v090", "MalevolentMeatMaster_v091"] and GameState.SAVE_PATH == "user://meatmaster_%s_save.json" % dir.trim_prefix("MalevolentMeatMaster_"), "this build keeps its own save folder and file")
 	var e: Array = GameState.OLD_SAVES[GameState.OLD_SAVES.find_custom(func(x): return str(x[0]) == "v0.8.5")]
-	check(str(GameState.OLD_SAVES[0][0]) in ["v0.8.5", "v0.8.6", "v0.8.7", "v0.8.8", "v0.8.9"] and str(e[2]) == "meatmaster_v085_save.json" and e.size() == 5 and int(e[4]) == 3, "a v0.8.5 save is offered, slot by slot")
-	check(Wiki._version() in ["v0.8.6", "v0.8.7", "v0.8.8", "v0.8.9", "v0.9.0"], "the guide is for this build")
+	check(str(GameState.OLD_SAVES[0][0]) in ["v0.8.5", "v0.8.6", "v0.8.7", "v0.8.8", "v0.8.9", "v0.9.0"] and str(e[2]) == "meatmaster_v085_save.json" and e.size() == 5 and int(e[4]) == 3, "a v0.8.5 save is offered, slot by slot")
+	check(Wiki._version() in ["v0.8.6", "v0.8.7", "v0.8.8", "v0.8.9", "v0.9.0", "v0.9.1"], "the guide is for this build")
 	var mm := (load("res://scenes/main_menu.tscn") as PackedScene).instantiate()
 	check((mm.get_node("Footer") as Label).text.begins_with(Wiki._version()), "the main menu says this build")
 	mm.free()

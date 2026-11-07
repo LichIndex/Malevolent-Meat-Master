@@ -60,11 +60,20 @@ func _build() -> void:
 	body.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	body.add_theme_constant_override("separation", 12)
 	v.add_child(body)
+	# v0.9.1: the page list scrolls (with more pages than fit, it stretched the panel off the bottom
+	# of the screen and hid the end of every article)
+	var lsc := ScrollContainer.new()
+	lsc.name = "PageScroll"
+	lsc.custom_minimum_size = Vector2(274, 0)
+	lsc.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	lsc.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	body.add_child(lsc)
 	_list = VBoxContainer.new()
 	_list.name = "Pages"
 	_list.custom_minimum_size = Vector2(262, 0)
+	_list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_list.add_theme_constant_override("separation", 4)
-	body.add_child(_list)
+	lsc.add_child(_list)
 	_pages = Wiki.pages()
 	for p in _pages:
 		var b := UITheme.button(String(p["title"]).to_upper())
@@ -117,6 +126,9 @@ func show_page(id: String) -> void:
 	last_page = id
 	for k in _buttons:
 		(_buttons[k] as Button).set_pressed_no_signal(k == id)
+	var sc := _list.get_parent() as ScrollContainer
+	if sc:
+		sc.ensure_control_visible.call_deferred(_buttons[id])
 	if not _bb.has(id):
 		for p in _pages:
 			if p["id"] == id:

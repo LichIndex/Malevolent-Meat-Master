@@ -410,7 +410,7 @@ static func _runs() -> String:
 	L.append(_table(["Armor", "Pool", "Refill", "Cost", ""], arm))
 	L.append("")
 	L.append("### Shoggoth Remote Control")
-	L.append("- Press **R** (or the Shoggoth button at the bottom left of a run) and the Shoggoth drives: it aims, burns, vents before the heat warning, swaps tanks and starts the truck. Press R again to take over. It's the same pilot that tests every build.")
+	L.append("- Press **R** (or the Shoggoth button under the top-left panel of a run) and the Shoggoth drives: it aims, burns, vents before the heat warning, swaps tanks and starts the truck. Press R again to take over. It's the same pilot that tests every build.")
 	L.append("- **Its fee:** it eats 1 cut of meat in %d of what drops while it drives. Nothing else." % int(round(1.0 / Balance.REMOTE_TAX)))
 	L.append("- On the AUTOMATION tab (RUNS): **ON/OFF** (your runs start with it driving; the 8-Ball's always do) and **when it starts the truck**: AUTO (%d threat levels under what your kit should hold there), only when hurt, or at a threat you pick. It always calls it at %d HP or less." % [int(Balance.REMOTE_AUTO_MARGIN), Balance.REMOTE_HURT_HP])
 	L.append("")

@@ -10,7 +10,7 @@ signal kitchen_changed               # v0.8.3: pots, sauces, the counter, the sm
 signal wallet_changed                # v0.8.3: only amounts changed (Sprinkles, materials): refresh numbers and prices
 signal notify(text: String, color: Color)
 
-const SAVE_PATH := "user://meatmaster_v090_save.json"
+const SAVE_PATH := "user://meatmaster_v091_save.json"
 ## v0.7.10: three save slots. Slot 1 is SAVE_PATH; slots 2 and 3 add "_2" and "_3" before ".json"
 ## (slot_path). The slot last played is remembered in Settings (save_slot).
 const SLOT_COUNT := 3
@@ -496,6 +496,7 @@ func _set_aside(path: String) -> String:
 ## Saves from earlier versions, newest first: label, user folder, file, save version.
 ## Each version keeps its own user folder, so playing one never touches another.
 const OLD_SAVES := [
+	["v0.9.0", "MalevolentMeatMaster_v090", "meatmaster_v090_save.json", 3, 3],
 	["v0.8.9", "MalevolentMeatMaster_v089", "meatmaster_v089_save.json", 3, 3],
 	["v0.8.8", "MalevolentMeatMaster_v088", "meatmaster_v088_save.json", 3, 3],
 	["v0.8.7", "MalevolentMeatMaster_v087", "meatmaster_v087_save.json", 3, 3],
