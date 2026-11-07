@@ -8,6 +8,7 @@ const SCENE_SIZE := Vector2(618, 600)
 const PANEL_X := 626.0
 const PANEL_W := 372.0
 
+var hub: Node                # set by the hub (v0.7.11: the 8-Ball's order links to the Showroom)
 var _scene: Control
 var _pins := {}               # dest -> Button
 var _truck: TextureRect
@@ -517,7 +518,7 @@ func _start(dest: String, step: int) -> void:
 func _eightball_controls() -> void:
 	var eb := GameState.eightball
 	if eb.is_empty():
-		_panel.note("MAGIC 8-BALL: IT SCHEDULES SHOGGOTH RUNS, ONE AFTER ANOTHER, AT THE TURF OF THE FACTION WITH THE LOWEST REPUTATION. NO FEE; THE SHOGGOTH TAKES ITS 1 CUT IN %d." % int(round(1.0 / Balance.REMOTE_TAX)), UITheme.TEXT_DIM)
+		_panel.note("MAGIC 8-BALL: IT SCHEDULES SHOGGOTH RUNS, ONE AFTER ANOTHER, AT THE TURF OF THE FACTION WITH THE LOWEST REPUTATION, OR FOR A BUILD YOU ORDER IN THE SHOWROOM. NO FEE; THE SHOGGOTH TAKES ITS 1 CUT IN %d." % int(round(1.0 / Balance.REMOTE_TAX)), UITheme.TEXT_DIM)
 		var hb := _panel.action("HIRE THE MAGIC 8-BALL", {}, func():
 			GameState.hire_eightball()
 			Sfx.play("buy", -6.0), true, "icon_shoggoth")
@@ -543,12 +544,73 @@ func _eightball_controls() -> void:
 	row.add_child(b)
 	var d := GameState.eightball_dest()
 	_panel.note("NEXT: %s. %s." % [String(WorldDB.DESTINATIONS[d]["name"]).to_upper(), GameState.eightball_reason().to_upper()], UITheme.ACCENT if on else UITheme.TEXT)
+	_eightball_order()
 	_panel.note("%d S AFTER YOU'RE BACK IN THE SMOKEHOUSE IT STARTS THE RUN WITH THE SHOGGOTH DRIVING (ITS TRUCK SETTING ABOVE AND EACH PLACE'S DIALS APPLY), LEAVES THE RESULT SCREEN BY ITSELF AND GOES AGAIN. A DEATH STOPS IT. RUNS SO FAR: %d." % [
 		int(Balance.EIGHTBALL_DELAY), int(eb.get("runs", 0))])
 	var pb := _panel.action("PUT THE 8-BALL AWAY", {}, func():
 		GameState.let_eightball_go()
 		Sfx.play("ui_click", -8.0))
 	pb.name = "PutEightBallAway"
+
+
+## v0.7.11: the order it's farming for (a Showroom ad), its targeted-loot picks, and links.
+func _eightball_order() -> void:
+	var ad := GameState.eightball_ad()
+	if ad.is_empty():
+		var sb := _panel.action("ORDER A BUILD IN THE SHOWROOM", {}, func():
+			if hub:
+				hub.show_tab(hub.TAB_SHOWROOM), true, "icon_flame")
+		sb.name = "GoShowroom"
+		sb.tooltip_text = "Pick an ad in the Showroom and press ORDER IT: the 8-Ball then farms for that build (where its missing parts drop, and the targeted loot it needs)."
+		return
+	var row := VBoxContainer.new()
+	row.name = "EightBallOrder"
+	row.add_theme_constant_override("separation", 4)
+	_panel.add_child(row)
+	var l := UITheme.label("ORDER: %s" % String(ad["product"]).to_upper(), UITheme.SIZE_SMALL, BuildAds.arch_color(ad["arch"]))
+	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	row.add_child(l)
+	var btns := HBoxContainer.new()
+	btns.add_theme_constant_override("separation", 6)
+	row.add_child(btns)
+	var see := UITheme.button("SEE THE AD")
+	see.name = "SeeAd"
+	see.custom_minimum_size = Vector2(0, 34)
+	see.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	see.add_theme_font_size_override("font_size", 14)
+	see.pressed.connect(func():
+		if hub:
+			hub.showroom_ad(ad["id"]))
+	btns.add_child(see)
+	var cancel := UITheme.button("CANCEL ORDER")
+	cancel.name = "CancelOrder"
+	cancel.custom_minimum_size = Vector2(0, 34)
+	cancel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	cancel.add_theme_font_size_override("font_size", 14)
+	cancel.pressed.connect(func():
+		GameState.cancel_order()
+		Sfx.play("ui_click", -8.0))
+	btns.add_child(cancel)
+	var picks := bool(GameState.eightball.get("picks", true))
+	var tgt := GameState.ad_target_slot(ad)
+	var prow := HBoxContainer.new()
+	prow.name = "EightBallPicks"
+	_panel.add_child(prow)
+	var pl := UITheme.label(("TARGETED LOOT: BUYS THE %s PICK (%d SHARDS) WHERE IT FIGHTS" % [String(ItemDB.SLOT_NAMES[tgt]).to_upper(), EndgameDB.TARGET_PICK_SHARDS]) if tgt != ""
+		else "TARGETED LOOT: EVERY LANE IS IN, NOTHING TO BUY", 15, UITheme.TEXT if picks else UITheme.TEXT_DIM)
+	pl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	pl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	prow.add_child(pl)
+	var pb := UITheme.button("ON" if picks else "OFF")
+	pb.name = "EightBallPicksToggle"
+	pb.toggle_mode = true
+	pb.set_pressed_no_signal(picks)
+	pb.custom_minimum_size = Vector2(64, 34)
+	pb.tooltip_text = "On: each run it buys the targeted-loot pick for the slot the build needs (unless it's today's featured slot there already). Picks bought: %d." % int(GameState.eightball.get("bought", 0))
+	pb.pressed.connect(func():
+		GameState.set_eightball_picks(not bool(GameState.eightball.get("picks", true)))
+		Sfx.play("ui_click", -8.0))
+	prow.add_child(pb)
 
 
 func _dial(dest: String, d: int) -> void:

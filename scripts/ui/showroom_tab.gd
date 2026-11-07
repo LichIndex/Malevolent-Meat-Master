@@ -116,6 +116,9 @@ func _build_left() -> void:
 		b.add_theme_font_size_override("font_size", 14)
 		b.tooltip_text = "%s (%s): %s" % [ad["product"], ad["arch"], ad["tagline"]]
 		var ck := BuildAds.check(ad)
+		if not GameState.eightball.is_empty() and String(GameState.eightball.get("ad", "")) == ad["id"]:
+			b.text = "8 · " + b.text                 # v0.7.11: on order with the 8-Ball
+			b.tooltip_text += " (on order: the Magic 8-Ball farms for it)"
 		var own := UITheme.label("%d/%d" % [ck["have"], ck["total"]], 14, UITheme.GOOD if ck["have"] == ck["total"] else UITheme.TEXT_DIM)
 		own.name = "own_" + ad["id"]
 		own.tooltip_text = "You own %d of the %d things in this box (lanes, keystone, tank mod, 4 set pieces, fuels)." % [ck["have"], ck["total"]]
@@ -165,7 +168,9 @@ func _ad(ad: Dictionary) -> void:
 	tv.add_theme_constant_override("separation", 2)
 	tv.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	top.add_child(tv)
-	tv.add_child(_wrap("%s  ·  %s" % [String(ad["arch"]).to_upper(), String(BuildAds.ARCH_BLURB[ad["arch"]]).to_upper()], 15, col))
+	var ordered: bool = String(GameState.eightball.get("ad", "")) == ad["id"] and not GameState.eightball.is_empty()
+	tv.add_child(_wrap("%s  ·  %s%s" % [String(ad["arch"]).to_upper(), String(BuildAds.ARCH_BLURB[ad["arch"]]).to_upper(),
+		"  ·  ON ORDER WITH THE 8-BALL" if ordered else ""], 15, col))
 	var title := _wrap(String(ad["product"]).to_upper(), UITheme.SIZE_BIG, UITheme.ACCENT)
 	title.name = "Product"
 	title.add_theme_constant_override("outline_size", 8)
@@ -213,6 +218,8 @@ func _ad(ad: Dictionary) -> void:
 		ut.name = "Upgrade"
 		ut.add_theme_font_size_override("normal_font_size", 17)
 
+	_order(k, ad, col)
+
 	# links
 	var links := HBoxContainer.new()
 	links.add_theme_constant_override("separation", 8)
@@ -247,6 +254,77 @@ func _ad(ad: Dictionary) -> void:
 	fine.name = "FinePrint"
 	k.add_child(fine)
 	UITheme.wire_buttons(frame)
+
+
+## v0.7.11: ORDER NOW. The ad as an instruction set: the Magic 8-Ball's plan for this build (what
+## it farms, in order, and what's yours to do in the Smokehouse), ORDER IT / CANCEL ORDER, and a
+## loot filter for the build.
+func _order(k: PanelKit, ad: Dictionary, col: Color) -> void:
+	var ordered: bool = not GameState.eightball.is_empty() and String(GameState.eightball.get("ad", "")) == ad["id"]
+	_head(k, "ORDER NOW! THE MAGIC 8-BALL FARMS IT FOR YOU", UITheme.ACCENT)
+	var plan := GameState.ad_plan(ad)
+	var nxt := GameState.ad_next_step(ad)
+	var lines := PackedStringArray()
+	for i in plan.size():
+		var st: Dictionary = plan[i]
+		var tag := ""
+		if st["done"]:
+			tag = "[color=#%s]DONE[/color]" % UITheme.GOOD.to_html(false)
+		elif i == int(nxt["step"]):
+			tag = "[color=#%s]NEXT[/color]" % UITheme.ACCENT.to_html(false)
+		elif not st["farm"]:
+			tag = "[color=#%s]YOU[/color]" % UITheme.TEXT.to_html(false)
+		elif WorldDB.DESTINATIONS.has(st["dest"]) and not GameState.dest_unlocked(st["dest"]):
+			tag = "[color=#%s]LOCKED[/color]" % UITheme.BAD.to_html(false)
+		else:
+			tag = "[color=#%s]LATER[/color]" % UITheme.TEXT_DIM.to_html(false)
+		lines.append("%s  %s" % [tag, String(st["text"]).to_upper()])
+	if int(nxt["step"]) < 0:
+		lines.append("[color=#%s]THEN[/color]  %s" % [UITheme.ACCENT.to_html(false), String(nxt["why"]).to_upper()])
+	var pt := k.text("\n".join(lines))
+	pt.name = "Plan"
+	pt.add_theme_font_size_override("normal_font_size", 16)
+	var tgt := GameState.ad_target_slot(ad)
+	k.add_child(_wrap(("EACH RUN IT GOES WHERE THE NEXT STEP DROPS AND BUYS THAT PLACE'S TARGETED-LOOT PICK FOR THE %s (%d SHARDS, IF IT ISN'T TODAY'S FEATURED SLOT ALREADY). " % [
+		String(ItemDB.SLOT_NAMES[tgt]).to_upper(), EndgameDB.TARGET_PICK_SHARDS] if tgt != "" else "EVERY LANE IS IN AT YOUR TOP TIER, SO IT BUYS NO TARGETED-LOOT PICKS. ") +
+		"YOUR LOADOUT IS YOURS: IT FIGHTS WITH WHAT YOU WEAR.", 15, UITheme.TEXT_DIM))
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 8)
+	k.add_child(row)
+	var ob := UITheme.button("CANCEL ORDER" if ordered else "ORDER IT")
+	ob.name = "Order"
+	ob.custom_minimum_size = Vector2(0, 42)
+	ob.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	ob.add_theme_font_size_override("font_size", 17)
+	ob.tooltip_text = "Stop farming for this build (the 8-Ball goes back to the lowest-reputation turf)." if ordered else \
+		"Hand this ad to the Magic 8-Ball (hired for free if it isn't yet). Switch it on with B or on the Map tab."
+	ob.pressed.connect(_on_order.bind(ad["id"]))
+	row.add_child(ob)
+	var lf := UITheme.button("LOOT FILTER FOR THIS BUILD")
+	lf.name = "LootFilter"
+	lf.custom_minimum_size = Vector2(0, 42)
+	lf.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	lf.add_theme_font_size_override("font_size", 15)
+	lf.clip_text = true
+	lf.tooltip_text = "Set the loot filter to keep this build's lanes from T%d up (plus set pieces, Malevolent parts and keystones, as always). Your filter changes only when you press this." % maxi(1, GameState.top_tier() - 1)
+	lf.pressed.connect(_on_filter.bind(ad["id"]))
+	row.add_child(lf)
+
+
+func _on_order(id: String) -> void:
+	if String(GameState.eightball.get("ad", "")) == id and not GameState.eightball.is_empty():
+		GameState.cancel_order()
+		Sfx.play("ui_click", -6.0)
+	else:
+		GameState.order_ad(id)
+		Sfx.play("buy", -6.0)
+	_rebuild()
+
+
+func _on_filter(id: String) -> void:
+	if GameState.apply_ad_loot_filter(id):
+		Sfx.play("ui_click", -6.0)
+		GameState.notify.emit("Loot filter set for the %s: %s" % [BuildAds.get_ad(id)["product"], GameState.loot_filter_text()], UITheme.ACCENT)
 
 
 ## What's in the box: every slot's lane or keystone, the tank mods, the set, the fuels, the affixes

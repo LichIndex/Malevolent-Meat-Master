@@ -8,7 +8,7 @@ signal changed                       # structural change: rebuild UI
 signal ticked                        # idle tick: refresh numbers/timers
 signal notify(text: String, color: Color)
 
-const SAVE_PATH := "user://meatmaster_v0710_save.json"
+const SAVE_PATH := "user://meatmaster_v0711_save.json"
 ## v0.7.10: three save slots. Slot 1 is SAVE_PATH; slots 2 and 3 add "_2" and "_3" before ".json"
 ## (slot_path). The slot last played is remembered in Settings (save_slot).
 const SLOT_COUNT := 3
@@ -117,7 +117,9 @@ var _chef_acc := 0.0                 # its share of sales not paid out yet (frac
 
 # v0.7.7: the Magic 8-Ball (Map tab): when on, it schedules Shoggoth-driven runs at the turf of the
 # faction with the lowest reputation, one after another
-var eightball := {}                  # {} = not hired; {on, since, runs}
+var eightball := {}                  # {} = not hired; {on, since, runs, ad, picks, bought}
+                                     # v0.7.11: ad = a Showroom ad it farms for ("" = none); picks = it buys
+                                     # the targeted-loot pick the build needs; bought = picks bought
 # v0.7.7: a destination's START THREAT dial (up to your best there minus Balance.START_THREAT_GAP)
 var start_dial := {}                 # dest -> threat
 var glut := 1.0                      # v0.7.7: how much faster than normal the counter is selling (1 = no glut)
@@ -423,6 +425,7 @@ func _set_aside(path: String) -> String:
 ## Saves from earlier versions, newest first: label, user folder, file, save version.
 ## Each version keeps its own user folder, so playing one never touches another.
 const OLD_SAVES := [
+	["v0.7.10", "MalevolentMeatMaster_v0710", "meatmaster_v0710_save.json", 3, 3],     # (three slots: slot n imports into slot n)
 	["v0.7.9", "MalevolentMeatMaster_v079", "meatmaster_v079_save.json", 3],
 	["v0.7.8", "MalevolentMeatMaster_v078", "meatmaster_v078_save.json", 3],
 	["v0.7.7", "MalevolentMeatMaster_v077", "meatmaster_v077_save.json", 3],
@@ -771,7 +774,9 @@ func _load_data(d: Dictionary) -> bool:
 	eightball = {}
 	var eb = d.get("eightball", {})
 	if eb is Dictionary and not (eb as Dictionary).is_empty():
-		eightball = {"on": bool(eb.get("on", false)), "since": float(eb.get("since", 0.0)), "runs": maxi(0, int(eb.get("runs", 0)))}
+		eightball = {"on": bool(eb.get("on", false)), "since": float(eb.get("since", 0.0)), "runs": maxi(0, int(eb.get("runs", 0))),
+			"ad": String(eb.get("ad", "")) if not BuildAds.get_ad(String(eb.get("ad", ""))).is_empty() else "",
+			"picks": bool(eb.get("picks", true)), "bought": maxi(0, int(eb.get("bought", 0)))}
 	start_dial = {}
 	var sd = d.get("start_dial", {})
 	if sd is Dictionary:
@@ -3254,7 +3259,7 @@ func _migrate_affixes_v078() -> void:
 func hire_eightball() -> bool:
 	if not eightball.is_empty():
 		return false
-	eightball = {"on": false, "since": now(), "runs": 0}
+	eightball = {"on": false, "since": now(), "runs": 0, "ad": "", "picks": true, "bought": 0}
 	_note("EIGHTBALL", "hired the Magic 8-Ball")
 	notify.emit("The Magic 8-Ball is on the shelf: switch it on to schedule Shoggoth runs", UITheme.ACCENT)
 	_commit()
@@ -3283,7 +3288,11 @@ func set_eightball(on: bool) -> void:
 
 ## The unlocked destination of the faction with the lowest reputation (ties: the first on the
 ## map). Without a faction's turf open, where you're fighting now.
+## v0.7.11: with a Showroom ad on order, where the ad's plan says to farm next (ad_next_step).
 func eightball_dest() -> String:
+	var ad := eightball_ad()
+	if not ad.is_empty():
+		return String(ad_next_step(ad)["dest"])
 	var best := ""
 	var best_rep := INF
 	for d in WorldDB.DEST_ORDER:
@@ -3299,6 +3308,9 @@ func eightball_dest() -> String:
 
 ## Why it picked that place, for the panel and the countdown.
 func eightball_reason() -> String:
+	var ad := eightball_ad()
+	if not ad.is_empty():
+		return "%s: %s" % [ad["product"], ad_next_step(ad)["why"]]
 	var d := eightball_dest()
 	var fac := Market.faction_of_dest(d)
 	if fac == "":
@@ -3306,14 +3318,227 @@ func eightball_reason() -> String:
 	return "%s has the lowest reputation (%d, level %d)" % [WorldDB.FACTIONS[fac]["name"], int(float(rep.get(fac, 0.0))), Market.rep_level(fac)]
 
 
-## Called when the 8-Ball starts a run: picks the place.
+## Called when the 8-Ball starts a run: picks the place (v0.7.11: and, with an ad on order, buys
+## that place's targeted-loot pick for the slot the build needs, if picks are on).
 func eightball_start() -> String:
 	var d := eightball_dest()
 	if d != destination:
 		choose_destination(d)
 	eightball["runs"] = int(eightball.get("runs", 0)) + 1
-	_note("EIGHTBALL", "run %d at %s: %s" % [int(eightball["runs"]), d, eightball_reason()])
+	var bought := ""
+	var ad := eightball_ad()
+	if not ad.is_empty() and bool(eightball.get("picks", true)):
+		bought = _eightball_pick(d, ad)
+	_note("EIGHTBALL", "run %d at %s: %s%s" % [int(eightball["runs"]), d, eightball_reason(), (" (bought the %s pick)" % bought) if bought != "" else ""])
 	return d
+
+
+# ----------------------------------------------------------------------- v0.7.11: the 8-Ball takes an order
+## A Showroom ad is an instruction set: ordered, the 8-Ball farms for that build. It works down
+## the ad's plan (ad_plan) to the first thing still missing that a run can get: a missing fuel's
+## still blueprint, 4 set pieces at the set's home, lane parts below your top tier and the
+## keystone at the build's home, then the exotic upgrade's favor and material. Each run it also
+## buys the targeted-loot pick (EndgameDB.TARGET_PICK_SHARDS) for the slot the build needs most,
+## unless that's already today's featured slot there (or picks are switched off).
+func eightball_ad() -> Dictionary:
+	if eightball.is_empty():
+		return {}
+	return BuildAds.get_ad(String(eightball.get("ad", "")))
+
+
+## Hand an ad to the 8-Ball (hiring it, free, if it isn't yet). It doesn't switch it on.
+func order_ad(id: String) -> bool:
+	var ad := BuildAds.get_ad(id)
+	if ad.is_empty():
+		return false
+	if eightball.is_empty():
+		hire_eightball()
+	eightball["ad"] = id
+	if not eightball.has("picks"):
+		eightball["picks"] = true
+	_note("EIGHTBALL", "order: %s (%s)" % [ad["product"], ad_next_step(ad)["why"]])
+	notify.emit("The Magic 8-Ball has your order: %s. Switch it on (B) to start farming" % ad["product"], UITheme.ACCENT)
+	_commit()
+	return true
+
+
+func cancel_order() -> void:
+	if eightball.is_empty() or String(eightball.get("ad", "")) == "":
+		return
+	_note("EIGHTBALL", "order cancelled: %s" % eightball["ad"])
+	eightball["ad"] = ""
+	_commit()
+
+
+func set_eightball_picks(on: bool) -> void:
+	if eightball.is_empty():
+		return
+	eightball["picks"] = on
+	_note("EIGHTBALL", "targeted-loot picks %s" % ("on" if on else "off"))
+	_commit()
+
+
+## The top tier salvage can roll for you now (your best threat).
+func top_tier() -> int:
+	return mini(4, Balance.tier_for_threat(float(stats.get("best_threat", 0))))
+
+
+## The slot the build needs most from salvage: the first slot (tank mods last) whose lane part you
+## don't own at the top tier, worst first. "" when every lane is there (keystone slots don't count:
+## keystones aren't featured).
+func ad_target_slot(ad: Dictionary) -> String:
+	var ck := BuildAds.check(ad)
+	var top := top_tier()
+	var best := ""
+	var low := 99
+	for l in ck["lines"]:
+		if l["kind"] != "lane":
+			continue
+		var t := int(l["tier"])
+		if t < top and t < low:
+			low = t
+			best = l["slot"]
+	return best
+
+
+## The ad's plan, in order: [{kind, text, dest, done, farm}]. farm: a run can get it (dest set);
+## otherwise it's something to do in the Smokehouse (build a still, craft).
+func ad_plan(ad: Dictionary) -> Array:
+	var out := []
+	var home: String = ad["dest"]
+	# fuels: the still blueprint (farmed where it drops), then the still (Production)
+	for f in ad["fuels"]:
+		var fname := BuildAds.fuel_name(f)
+		if fuel_built(f):
+			out.append({"kind": "fuel", "text": "%s STILL" % fname, "dest": "", "done": true, "farm": false})
+		elif not still_blueprints.has(f):
+			var bp: Dictionary = FuelDB.FUELS[f].get("blueprint", {})
+			var bd := String(bp.get("dest", ""))
+			out.append({"kind": "fuel", "text": "%s STILL BLUEPRINT: REACH THREAT %d AT %s" % [fname, int(bp.get("threat", 0)), BuildAds.dest_name(bd)],
+				"dest": bd, "done": false, "farm": bd != ""})
+		else:
+			out.append({"kind": "fuel", "text": "BUILD A %s STILL (PRODUCTION)" % fname, "dest": "", "done": false, "farm": false})
+	# the set
+	var ck := BuildAds.check(ad)
+	var sd := String(SetDB.SETS.get(ad["set"], {}).get("dest", ""))
+	if sd == "":
+		sd = home                       # a rare set drops anywhere
+	out.append({"kind": "set", "text": "%d OF %d %s PIECES (THEY DROP MOST AT %s)" % [int(ck["set"]["have"]), BuildAds.SET_NEEDS, BuildAds.set_label(ad), BuildAds.dest_name(sd)],
+		"dest": sd, "done": int(ck["set"]["have"]) >= BuildAds.SET_NEEDS, "farm": true})
+	# lanes at the top tier
+	var top := top_tier()
+	var missing := []
+	var lanes := 0
+	for l in ck["lines"]:
+		if l["kind"] == "lane":
+			lanes += 1
+			if int(l["tier"]) < top:
+				missing.append("%s %s" % [l["name"], ItemDB.SLOT_NAMES[l["slot"]]])
+	var tgt := ad_target_slot(ad)
+	out.append({"kind": "lanes", "text": "LANE PARTS AT T%d: %d OF %d%s" % [top, lanes - missing.size(), lanes,
+		(" (FEATURING %s)" % ItemDB.SLOT_NAMES[tgt]) if tgt != "" else ""], "dest": home, "done": missing.is_empty(), "farm": true, "missing": missing})
+	# the keystone
+	if BuildAds.key_slot(ad) != "":
+		var kid := BuildAds.key_id(ad)
+		var have := false
+		for l in ck["lines"]:
+			if l["kind"] == "keystone":
+				have = bool(l["have"])
+		out.append({"kind": "keystone", "text": "%s KEYSTONE (DROPS ANYWHERE FROM THREAT %d)" % [BuildAds.keystone_name(kid), int(ItemDB.KEYSTONES[kid]["min_threat"])],
+			"dest": home, "done": have, "farm": true})
+	# the exotic upgrade
+	var up := BuildAds.upgrade(ad)
+	if not up.is_empty():
+		var xid: String = up["id"]
+		var owned := stash.any(func(it): return String(it.get("base", "")) == xid)
+		var ex := ExoticDB.get_exotic(xid)
+		var fac: String = ex["faction"]
+		var turf := faction_dest(fac)
+		var mat: String = ex["material"]
+		var need_mat := int(exotic_cost(xid).get(mat, 0))
+		if owned:
+			out.append({"kind": "exotic", "text": "%s (EXOTIC)" % up["name"], "dest": "", "done": true, "farm": false})
+		elif not exotic_blueprints.has(xid) and not can_buy_exotic_blueprint(xid):
+			out.append({"kind": "exotic", "text": "%s BLUEPRINT: %s LEVEL %d AND %d FAVOR (HAVE LEVEL %d, %d)" % [up["name"], WorldDB.FACTIONS[fac]["name"],
+				int(ExoticDB.RANK_LEVEL[int(ex["rank"])]), exotic_favor_cost(xid), Market.rep_level(fac), int(float(favor.get(fac, 0.0)))],
+				"dest": turf, "done": false, "farm": turf != ""})
+		elif int(exo_mats.get(mat, 0)) < need_mat:
+			var md := String(ExoticDB.MATERIALS[mat]["dest"])
+			out.append({"kind": "exotic", "text": "%s FOR %s: %d OF %d (FROM THREAT %d AT %s)" % [ExoticDB.MATERIALS[mat]["name"], up["name"], int(exo_mats.get(mat, 0)), need_mat,
+				ExoticDB.DROP_FROM, BuildAds.dest_name(md)], "dest": md, "done": false, "farm": true})
+		else:
+			out.append({"kind": "exotic", "text": "%s: %s (CRAFT > EXOTICS)" % [up["name"], "BUY THE BLUEPRINT AND CRAFT IT" if not exotic_blueprints.has(xid) else "CRAFT IT"],
+				"dest": "", "done": false, "farm": false})
+	return out
+
+
+## The step the 8-Ball works on: the first one not done that a run can get at an open
+## destination. {dest, why, step (index or -1), locked: [names skipped]}. With nothing left to farm
+## it farms the build's home for better rolls.
+func ad_next_step(ad: Dictionary) -> Dictionary:
+	var plan := ad_plan(ad)
+	var locked := []
+	for i in plan.size():
+		var st: Dictionary = plan[i]
+		if st["done"] or not st["farm"]:
+			continue
+		var d := String(st["dest"])
+		if not WorldDB.DESTINATIONS.has(d):
+			continue
+		if not dest_unlocked(d):
+			if not locked.has(BuildAds.dest_name(d)):
+				locked.append(BuildAds.dest_name(d))
+			continue
+		return {"dest": d, "why": String(st["text"]).to_lower(), "step": i, "locked": locked}
+	var home: String = ad["dest"] if dest_unlocked(ad["dest"]) else destination
+	var why := "everything it can farm is in, so better rolls at %s" % BuildAds.dest_name(home)
+	if not locked.is_empty():
+		why = "%s isn't open yet, so %s" % [" or ".join(PackedStringArray(locked)), "better rolls at %s" % BuildAds.dest_name(home)]
+	return {"dest": home, "why": why, "step": -1, "locked": locked}
+
+
+## A faction's turf (its destination).
+func faction_dest(fac: String) -> String:
+	for d in WorldDB.DEST_ORDER:
+		if Market.faction_of_dest(d) == fac:
+			return d
+	return ""
+
+
+## Buy today's targeted-loot pick at dest for the slot the ad needs; returns the slot bought ("" if none).
+func _eightball_pick(dest: String, ad: Dictionary) -> String:
+	var slot := ad_target_slot(ad)
+	if slot == "" or featured_slot(dest) == slot or shards < EndgameDB.TARGET_PICK_SHARDS:
+		return ""
+	if pick_target(dest, slot):
+		eightball["bought"] = int(eightball.get("bought", 0)) + 1
+		return slot
+	return ""
+
+
+## v0.7.11: a loot filter for the ad's build: keep its lanes (and set pieces, Malevolent parts,
+## keystones, as always), tiers from one below your top up.
+func ad_loot_filter(ad: Dictionary) -> Dictionary:
+	var f := default_loot_filter()
+	f["on"] = true
+	var lanes := []
+	for slot in ItemDB.SLOTS:
+		lanes.append(String(ad["lanes"][slot]))
+	lanes.append(String(ad["mod"]))
+	f["lanes"] = lanes
+	var top := top_tier()
+	f["tiers"] = range(maxi(1, top - 1), 5)
+	return _sanitize_loot_filter(f)
+
+
+func apply_ad_loot_filter(id: String) -> bool:
+	var ad := BuildAds.get_ad(id)
+	if ad.is_empty():
+		return false
+	loot_filter = ad_loot_filter(ad)
+	_note("FILTER", "for %s: %s" % [ad["product"], loot_filter_text()])
+	_commit()
+	return true
 
 
 # ======================================================================= v0.7.5: the chef cat

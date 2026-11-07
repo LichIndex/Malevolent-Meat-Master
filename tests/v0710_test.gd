@@ -65,11 +65,12 @@ func _frames(n := 2) -> void:
 
 func _identity() -> void:
 	var dir := String(ProjectSettings.get_setting("application/config/custom_user_dir_name"))
-	check(dir == "MalevolentMeatMaster_v0710" and GameState.SAVE_PATH == "user://meatmaster_v0710_save.json", "v0.7.10 keeps its own save folder and file")
-	check(str(GameState.OLD_SAVES[0][0]) == "v0.7.9" and str(GameState.OLD_SAVES[0][2]) == "meatmaster_v079_save.json", "a v0.7.9 save is the first one offered for import")
-	check(Wiki._version() == "v0.7.10", "the guide is for v0.7.10")
+	# (v0.7.11 runs these checks too)
+	check(dir in ["MalevolentMeatMaster_v0710", "MalevolentMeatMaster_v0711"] and GameState.SAVE_PATH == "user://meatmaster_%s_save.json" % dir.trim_prefix("MalevolentMeatMaster_"), "this build keeps its own save folder and file")
+	check(str(GameState.OLD_SAVES[0][0]) in ["v0.7.9", "v0.7.10"] and GameState.OLD_SAVES.any(func(e): return str(e[2]) == "meatmaster_v079_save.json"), "the newest older build's save is offered first, and v0.7.9 is on the list")
+	check(Wiki._version() in ["v0.7.10", "v0.7.11"], "the guide is for this build")
 	var mm := (load("res://scenes/main_menu.tscn") as PackedScene).instantiate()
-	check((mm.get_node("Footer") as Label).text.begins_with("v0.7.10") and (mm.get_node("Footer") as Label).text.contains("SAVE SLOTS"), "the main menu says v0.7.10 and SAVE SLOTS")
+	check((mm.get_node("Footer") as Label).text.begins_with(Wiki._version()), "the main menu says the build's version")
 	mm.free()
 
 
@@ -78,7 +79,7 @@ func _paths() -> void:
 	check(G.SLOT_COUNT == 3, "three slots")
 	check(G.slot_path(1) == BASE and G.slot_path(2) == "user://v0710_test_slots_2.json" and G.slot_path(3) == "user://v0710_test_slots_3.json", "slot 1 is the base file, slots 2 and 3 add _2 and _3")
 	var real_2 := G.SAVE_PATH.trim_suffix(".json") + "_2.json"
-	check(real_2 == "user://meatmaster_v0710_save_2.json", "so the game's own slots are meatmaster_v0710_save.json, _2 and _3")
+	check(real_2.begins_with("user://meatmaster_v07") and real_2.ends_with("_save_2.json"), "so the game's own slots are meatmaster_vX_save.json, _2 and _3 (%s)" % real_2)
 	check(G.journal_path(G.slot_path(2)) != G.journal_path(G.slot_path(1)), "each slot has its own career journal")
 
 
@@ -162,7 +163,8 @@ func _import() -> void:
 	var hidden := SaveHider.hide(labels)
 	check(G.older_save(2).is_empty(), "(no older saves while they're hidden)")
 	# a fake v0.7.9 save: slot 1's file with other numbers
-	var old_path: String = G._old_save_path(G.OLD_SAVES[0])
+	var e079: Array = G.OLD_SAVES.filter(func(e): return str(e[0]) == "v0.7.9")[0]
+	var old_path: String = G._old_save_path(e079)
 	DirAccess.make_dir_recursive_absolute(old_path.get_base_dir())
 	var d: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(BASE))
 	d["cash"] = 4242

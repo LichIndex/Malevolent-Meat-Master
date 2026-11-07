@@ -102,6 +102,7 @@ func _ready() -> void:
 	_tabs.add_child(production_tab)
 	map_tab = MapTab.new()
 	map_tab.name = "MAP"
+	map_tab.hub = self
 	_tabs.add_child(map_tab)
 	crew_tab = CrewTab.new()
 	crew_tab.name = "CREW"
@@ -205,6 +206,12 @@ func toggle_eightball() -> void:
 	toast(("Magic 8-Ball on: next run at %s (B stops it)" % WorldDB.DESTINATIONS[GameState.eightball_dest()]["name"]) if GameState.eightball_on() else "Magic 8-Ball off",
 		UITheme.ACCENT if GameState.eightball_on() else UITheme.TEXT)
 	_refresh()
+
+
+## v0.7.11: the Showroom, on an ad (the Map tab's 8-Ball order links here).
+func showroom_ad(id: String) -> void:
+	show_tab(TAB_SHOWROOM)
+	showroom_tab.show_ad(id)
 
 
 ## v0.7.9: a CRAFT page (from the Showroom's links); EXOTICS can name the fuel.

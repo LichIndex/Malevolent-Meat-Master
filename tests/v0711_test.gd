@@ -1,0 +1,350 @@
+extends Node
+## v0.7.11 checks: the build's identity and importing a v0.7.10 slot into the same slot; orders for
+## the Magic 8-Ball (ORDER IT hires it, doesn't switch it on, saves and loads, CANCEL); an ad's
+## plan step by step (fuel blueprint, still, set pieces at the set's home, lanes at the top tier,
+## the keystone, the exotic upgrade's favor and material, crafting) and where the 8-Ball goes for
+## each, skipping closed places; the targeted-loot pick it buys (and when it doesn't); the build's
+## loot filter; the Showroom's ORDER NOW block and the Map tab's order row; the guide.
+##   godot --headless --path . res://tests/v0711_test.tscn
+
+const TEST_SAVE := "user://v0711_test_save.json"
+const SaveHider := preload("res://tests/save_hider.gd")
+
+var passed := 0
+var failed := 0
+
+
+func check(cond: bool, what: String) -> void:
+	if cond:
+		passed += 1
+		print("PASS ", what)
+	else:
+		failed += 1
+		print("FAIL ", what)
+
+
+func _ready() -> void:
+	var keep_setting := Settings.save_slot
+	GameState.save_path = TEST_SAVE
+	GameState.slot_base = TEST_SAVE
+	GameState.new_game()
+	_identity()
+	_import_slot()
+	_order()
+	_plan()
+	_picks()
+	_filter()
+	await _showroom()
+	await _map()
+	_guide()
+	_cleanup()
+	GameState.autosave = false
+	Settings.save_slot = keep_setting      # (importing into slot 2 remembered slot 2: the next start must not open it)
+	Settings.save()
+	print("%d passed, %d failed" % [passed, failed])
+	get_tree().quit(1 if failed > 0 else 0)
+
+
+func _cleanup() -> void:
+	var real := ProjectSettings.globalize_path(TEST_SAVE)
+	var dir := real.get_base_dir()
+	for f in DirAccess.get_files_at(dir):
+		if f.begins_with(real.get_file().trim_suffix(".json")):
+			DirAccess.remove_absolute(dir.path_join(f))
+
+
+func _frames(n := 2) -> void:
+	for i in n:
+		await get_tree().process_frame
+
+
+func _identity() -> void:
+	var dir := String(ProjectSettings.get_setting("application/config/custom_user_dir_name"))
+	check(dir == "MalevolentMeatMaster_v0711" and GameState.SAVE_PATH == "user://meatmaster_v0711_save.json", "v0.7.11 keeps its own save folder and file")
+	var e: Array = GameState.OLD_SAVES[0]
+	check(str(e[0]) == "v0.7.10" and str(e[2]) == "meatmaster_v0710_save.json" and e.size() == 5 and int(e[4]) == 3, "a v0.7.10 save is offered first, with its three slots")
+	check(Wiki._version() == "v0.7.11", "the guide is for v0.7.11")
+	var mm := (load("res://scenes/main_menu.tscn") as PackedScene).instantiate()
+	check((mm.get_node("Footer") as Label).text.begins_with("v0.7.11") and (mm.get_node("Footer") as Label).text.contains("8-BALL"), "the main menu says v0.7.11")
+	mm.free()
+
+
+## A v0.7.10 slot 2 imports into slot 2 here; slot 1 gets v0.7.10's slot 1.
+func _import_slot() -> void:
+	var G := GameState
+	var labels := []
+	for e in G.OLD_SAVES:
+		labels.append(e[0])
+	var hidden := SaveHider.hide(labels)
+	var e0: Array = G.OLD_SAVES[0]
+	var p1: String = G._old_save_path(e0, 1)
+	var p2: String = G._old_save_path(e0, 2)
+	var real2 := FileAccess.file_exists(p2)
+	if real2:
+		DirAccess.rename_absolute(p2, p2 + ".hidden_by_test")
+	DirAccess.make_dir_recursive_absolute(p2.get_base_dir())
+	G.new_game()
+	G.cash = 2020
+	G.save_game()
+	var d: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(TEST_SAVE))
+	var f := FileAccess.open(p2, FileAccess.WRITE)
+	f.store_string(JSON.stringify(d))
+	f.close()
+	check(p2.ends_with("MalevolentMeatMaster_v0710/meatmaster_v0710_save_2.json") and G.older_save(2).get("path", "") == p2, "slot 2 is offered v0.7.10's slot 2")
+	check(G.older_save(1).get("path", "") != p2, "slot 1 isn't (it looks for v0.7.10's slot 1, then older builds)")
+	G.cash = 0
+	check(G.import_older_into(2) and G.slot == 2 and G.cash == 2020, "IMPORT brings v0.7.10's slot 2 into slot 2")
+	DirAccess.remove_absolute(p2)
+	if real2:
+		DirAccess.rename_absolute(p2 + ".hidden_by_test", p2)
+	SaveHider.restore(hidden)
+	G.delete_slot(2)
+	G.slot = 1
+	G.save_path = TEST_SAVE
+	G.new_game()
+
+
+func _order() -> void:
+	var G := GameState
+	G.new_game()
+	check(G.eightball.is_empty() and G.eightball_ad().is_empty(), "a new game has no 8-Ball and no order")
+	check(G.order_ad("grease_bomber") and not G.eightball.is_empty() and G.eightball_ad()["id"] == "grease_bomber", "ORDER IT hires the 8-Ball (free) and hands it the ad")
+	check(not G.eightball_on() and bool(G.eightball["picks"]), "it isn't switched on; targeted-loot picks are on")
+	check(not G.order_ad("no_such_ad"), "an unknown ad can't be ordered")
+	G.eightball["bought"] = 2
+	G.save_game()
+	G.load_game()
+	check(G.eightball_ad()["id"] == "grease_bomber" and int(G.eightball["bought"]) == 2 and bool(G.eightball["picks"]), "the order saves and loads")
+	var raw: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(TEST_SAVE))
+	raw["eightball"]["ad"] = "gone_build"
+	var f := FileAccess.open(TEST_SAVE, FileAccess.WRITE)
+	f.store_string(JSON.stringify(raw))
+	f.close()
+	G.load_game()
+	check(not G.eightball.is_empty() and G.eightball_ad().is_empty(), "an ad that's no longer in the Showroom loads as no order")
+	G.order_ad("frost_miser")
+	G.cancel_order()
+	check(G.eightball_ad().is_empty() and not G.eightball.is_empty(), "CANCEL drops the order and keeps the 8-Ball")
+	# without an order it does what it did
+	G.rep = {"rust": 50.0, "glow": 0.0, "sewer": 80.0}
+	G.stats["best_threat"] = 30
+	G.upgrades["engine"] = 9
+	var low := G.eightball_dest()
+	check(Market.faction_of_dest(low) == "glow" or not G.dest_unlocked(G.faction_dest("glow")), "without one it goes to the lowest-reputation turf (%s)" % low)
+
+
+func _open_all() -> void:
+	var G := GameState
+	G.stats["best_threat"] = 30
+	G.upgrades["engine"] = 9
+	G.rep = {"rust": 9999.0, "glow": 9999.0, "sewer": 9999.0}
+
+
+func _plan() -> void:
+	var G := GameState
+	G.new_game()
+	var ad := BuildAds.get_ad("grease_bomber")
+	G.order_ad("grease_bomber")
+	# a new game: only the start is open
+	var nx := G.ad_next_step(ad)
+	check(G.dest_unlocked(String(nx["dest"])), "the next step is always at an open place (%s)" % nx["dest"])
+	var plan := G.ad_plan(ad)
+	check(plan[0]["kind"] == "fuel" and plan[0]["done"] and plan[1]["kind"] == "fuel" and not plan[1]["done"], "the plan starts with the fuels: Lard done, Rocket Hooch not")
+	check(plan.map(func(s): return s["kind"]) == ["fuel", "fuel", "set", "lanes", "keystone", "exotic"], "then the set, the lanes, the keystone and the exotic upgrade")
+	_open_all()
+	var hooch_bp: Dictionary = FuelDB.FUELS["fuel_hooch"]["blueprint"]
+	nx = G.ad_next_step(ad)
+	check(nx["step"] == 1 and nx["dest"] == hooch_bp["dest"] and String(nx["why"]).contains("rocket hooch still blueprint"), "with everything open: Rocket Hooch's still blueprint first, where it drops (%s)" % nx["dest"])
+	check(G.eightball_dest() == hooch_bp["dest"] and G.eightball_reason().begins_with("Grease Bomber 3000: "), "that's where the 8-Ball goes, and why")
+	G.still_blueprints.append("fuel_hooch")
+	plan = G.ad_plan(ad)
+	check(not plan[1]["farm"] and String(plan[1]["text"]).begins_with("BUILD A"), "with the blueprint, building the still is yours (not a run's)")
+	var set_home := String(SetDB.SETS["grease"]["dest"])
+	nx = G.ad_next_step(ad)
+	check(nx["step"] == 2 and nx["dest"] == set_home, "next: Grease Fire pieces at the set's home (%s)" % set_home)
+	var pieces: Array = SetDB.SETS["grease"]["pieces"]
+	for i in 4:
+		G.stash.append(G.make_item(pieces[i], 2, [], ""))
+	nx = G.ad_next_step(ad)
+	check(nx["step"] == 3 and nx["dest"] == ad["dest"], "4 pieces: then the lane parts, at the build's home")
+	check(G.top_tier() == 4, "(best threat 30: the top tier is T4)")
+	for slot in ItemDB.SLOTS:
+		if slot != BuildAds.key_slot(ad):
+			G.stash.append(G.make_item("%s_%s_t4" % [slot, ad["lanes"][slot]], 2, [], ""))
+	G.stash.append(G.make_item("tankmod_%s_t4" % ad["mod"], 2, [], ""))
+	nx = G.ad_next_step(ad)
+	check(nx["step"] == 4 and String(nx["why"]).contains("blood line keystone"), "every lane at T4: then the Blood Line keystone")
+	G.stash.append(G.make_item(String(ItemDB.KEYSTONES["blood_line"]["part"]), 2, [], ""))
+	nx = G.ad_next_step(ad)
+	var turf := G.faction_dest("sewer")
+	check(nx["step"] == 5 and nx["dest"] == turf and String(nx["why"]).contains("favor"), "then the Schmaltz Crown's blueprint: Sewer Kings favor, at their turf (%s)" % turf)
+	G.favor["sewer"] = 500.0
+	nx = G.ad_next_step(ad)
+	check(nx["step"] == 5 and nx["dest"] == "outskirts" and String(nx["why"]).contains("tallow brick"), "with the favor: Tallow Bricks, where they drop (the Outskirts)")
+	G.exo_mats["exo_tallow"] = 99
+	plan = G.ad_plan(ad)
+	nx = G.ad_next_step(ad)
+	check(not plan[5]["farm"] and String(plan[5]["text"]).contains("CRAFT") and nx["step"] == -1 and nx["dest"] == ad["dest"], "with the bricks: buying and crafting it is yours; the 8-Ball farms the home for rolls")
+	G.stash.append(G.make_item("exo_lard_igniter_3", 2, [], ""))
+	plan = G.ad_plan(ad)
+	check(plan.all(func(s): return s["done"] or not s["farm"]) and plan[5]["done"], "the Schmaltz Crown in the stash: the plan is done but for the still")
+	# a closed place is skipped
+	G.new_game()
+	G.order_ad("grease_bomber")
+	G.stats["best_threat"] = 30
+	G.upgrades["engine"] = 9
+	G.rep = {"rust": 0.0, "glow": 0.0, "sewer": 0.0}
+	nx = G.ad_next_step(ad)
+	check(G.dest_unlocked(String(nx["dest"])) and (nx["locked"] as Array).size() == ad_plan_locked(ad), "places that aren't open are skipped (and named): %s" % str(nx["locked"]))
+
+
+func ad_plan_locked(ad: Dictionary) -> int:
+	var n := 0
+	var seen := false
+	for st in GameState.ad_plan(ad):
+		if st["done"] or not st["farm"] or not WorldDB.DESTINATIONS.has(st["dest"]):
+			continue
+		if GameState.dest_unlocked(st["dest"]):
+			seen = true
+			break
+		n += 1
+	return n
+
+
+func _picks() -> void:
+	var G := GameState
+	G.new_game()
+	_open_all()
+	var ad := BuildAds.get_ad("grease_bomber")
+	G.order_ad("grease_bomber")
+	G.still_blueprints.append("fuel_hooch")
+	# T4 everything but the pump (a T2) and the nozzle (a T1)
+	for slot in ItemDB.SLOTS:
+		if slot != BuildAds.key_slot(ad) and slot not in ["pump", "nozzle"]:
+			G.stash.append(G.make_item("%s_%s_t4" % [slot, ad["lanes"][slot]], 2, [], ""))
+	G.stash.append(G.make_item("tankmod_%s_t4" % ad["mod"], 2, [], ""))
+	G.stash.append(G.make_item("pump_%s_t2" % ad["lanes"]["pump"], 2, [], ""))
+	G.stash.append(G.make_item("nozzle_%s_t1" % ad["lanes"]["nozzle"], 2, [], ""))
+	check(G.ad_target_slot(ad) == "nozzle", "the slot it targets is the worst one below the top tier (the T1 nozzle over the T2 pump)")
+	G.shards = 100
+	G.eightball["on"] = true
+	var d := G.eightball_start()
+	var want_slot := "nozzle"
+	var already := false
+	check(d == G.destination, "the 8-Ball's run starts at the place it chose (%s)" % d)
+	var pick: Dictionary = G.target_pick.get(d, {})
+	if G.shards == 100:
+		already = true                  # today's free featured slot was the nozzle already
+	check(already or (pick.get("slot", "") == want_slot and G.shards == 100 - EndgameDB.TARGET_PICK_SHARDS and int(G.eightball["bought"]) == 1),
+		"it bought that place's targeted-loot pick for the nozzle (%d shards)" % EndgameDB.TARGET_PICK_SHARDS)
+	check(G.featured_slot(d) == want_slot, "so nozzles drop x%d there today" % int(EndgameDB.TARGET_WEIGHT))
+	var s0 := G.shards
+	G.eightball_start()
+	check(G.shards == s0, "the next run there buys nothing (it's featured already)")
+	# picks off, or not enough shards
+	G.target_pick.clear()
+	G.set_eightball_picks(false)
+	var s1 := G.shards
+	var d2 := G.eightball_start()
+	check(G.shards == s1 and (G.featured_slot(d2) != want_slot or not G.target_pick.has(d2)), "with picks off it buys nothing")
+	G.set_eightball_picks(true)
+	G.shards = EndgameDB.TARGET_PICK_SHARDS - 1
+	G.eightball_start()
+	check(G.shards == EndgameDB.TARGET_PICK_SHARDS - 1, "nor without the shards")
+	# nothing missing: nothing to target
+	G.stash.append(G.make_item("pump_%s_t4" % ad["lanes"]["pump"], 2, [], ""))
+	G.stash.append(G.make_item("nozzle_%s_t4" % ad["lanes"]["nozzle"], 2, [], ""))
+	check(G.ad_target_slot(ad) == "", "with every lane at T4 there's nothing to target")
+
+
+func _filter() -> void:
+	var G := GameState
+	G.new_game()
+	_open_all()
+	var ad := BuildAds.get_ad("arc_lancer")
+	var f := G.ad_loot_filter(ad)
+	check(bool(f["on"]) and (f["lanes"] as Array).size() == 8 and (f["lanes"] as Array).has("lance") and (f["lanes"] as Array).has(ad["mod"]), "the build's loot filter keeps its seven lanes and its tank mod's")
+	check(f["tiers"] == [3, 4] and bool(f["keep_sets"]) and bool(f["keep_mal"]), "from one tier below the top (T3, T4), with sets and Malevolent parts kept")
+	check(G.loot_keeps(G.make_item("nozzle_lance_t4", 2, [], ""), f) and not G.loot_keeps(G.make_item("nozzle_bloom_t4", 2, [], ""), f), "a Lance nozzle is kept, a Bloom one isn't")
+	check(G.loot_keeps(G.make_item("nozzle_bloom_t4", 4, [], ""), f), "(a Malevolent one is, as always)")
+	var before: Dictionary = G.loot_filter.duplicate(true)
+	check(not bool(before.get("on", false)), "(a new game's filter is off)")
+	check(G.apply_ad_loot_filter("arc_lancer") and G.loot_filter == f, "LOOT FILTER FOR THIS BUILD sets it")
+
+
+func _showroom() -> void:
+	var G := GameState
+	G.new_game()
+	var hub = load("res://scenes/hub.tscn").instantiate()
+	add_child(hub)
+	await _frames(4)
+	hub.showroom_ad("frost_miser")
+	await _frames(3)
+	var sr: ShowroomTab = hub.showroom_tab
+	check(hub._tabs.current_tab == hub.TAB_SHOWROOM and sr.current == "frost_miser", "the hub opens the Showroom on an ad")
+	var plan := sr.find_child("Plan", true, false) as RichTextLabel
+	var txt := plan.get_parsed_text() if plan else ""
+	check(plan != null and txt.contains("DONE") and txt.contains("LOCKED") and txt.contains("THEN") and txt.contains("GLACIER WORKS PIECES"), "ORDER NOW shows the 8-Ball's plan: DONE, LOCKED (the Sewer Delta isn't open), THEN (%s)" % txt.replace("\n", " / "))
+	var ob := sr.find_child("Order", true, false) as Button
+	check(ob != null and ob.text == "ORDER IT", "and ORDER IT")
+	ob.pressed.emit()
+	await _frames(3)
+	check(G.eightball_ad().get("id", "") == "frost_miser" and not G.eightball_on(), "ORDER IT hands it to the 8-Ball (not switched on)")
+	ob = sr.find_child("Order", true, false) as Button
+	check(ob.text == "CANCEL ORDER", "the button now cancels")
+	var lb := sr.find_child("ad_frost_miser", true, false) as Button
+	check(lb != null and lb.text.begins_with("8 · "), "the list marks the ad on order")
+	(sr.find_child("LootFilter", true, false) as Button).pressed.emit()
+	await _frames(2)
+	check(bool(G.loot_filter["on"]) and (G.loot_filter["lanes"] as Array).has("siphon"), "LOOT FILTER FOR THIS BUILD sets the Frost Miser's lanes")
+	ob = sr.find_child("Order", true, false) as Button
+	ob.pressed.emit()
+	await _frames(3)
+	check(G.eightball_ad().is_empty(), "CANCEL ORDER drops it")
+	hub.queue_free()
+	await _frames(2)
+
+
+func _map() -> void:
+	var G := GameState
+	G.new_game()
+	G.hire_eightball()
+	var hub = load("res://scenes/hub.tscn").instantiate()
+	add_child(hub)
+	await _frames(4)
+	hub.show_tab(hub.TAB_MAP)
+	hub.map_tab._select(G.destination)
+	await _frames(3)
+	var go := hub.map_tab.find_child("GoShowroom", true, false) as Button
+	check(go != null, "with no order the 8-Ball row offers ORDER A BUILD IN THE SHOWROOM")
+	go.pressed.emit()
+	await _frames(2)
+	check(hub._tabs.current_tab == hub.TAB_SHOWROOM, "which opens the Showroom")
+	G.order_ad("slow_cooker")
+	hub.show_tab(hub.TAB_MAP)
+	hub.map_tab._select(G.destination)
+	await _frames(3)
+	var row: Node = hub.map_tab.find_child("EightBallOrder", true, false)
+	check(row != null and (row.get_child(0) as Label).text == "ORDER: SLOW COOKER", "the 8-Ball row shows the order")
+	var pt := hub.map_tab.find_child("EightBallPicksToggle", true, false) as Button
+	check(pt != null and pt.text == "ON", "targeted-loot picks: ON")
+	pt.pressed.emit()
+	await _frames(3)
+	check(not bool(G.eightball["picks"]), "OFF switches them off")
+	(hub.map_tab.find_child("SeeAd", true, false) as Button).pressed.emit()
+	await _frames(2)
+	check(hub._tabs.current_tab == hub.TAB_SHOWROOM and hub.showroom_tab.current == "slow_cooker", "SEE AD opens its ad")
+	hub.show_tab(hub.TAB_MAP)
+	hub.map_tab._select(G.destination)
+	await _frames(3)
+	(hub.map_tab.find_child("CancelOrder", true, false) as Button).pressed.emit()
+	await _frames(3)
+	check(G.eightball_ad().is_empty() and hub.map_tab.find_child("EightBallOrder", true, false) == null, "CANCEL drops it")
+	hub.queue_free()
+	await _frames(2)
+
+
+func _guide() -> void:
+	var all := Wiki.markdown()
+	check(all.contains("**Orders.** Press **ORDER IT**") and all.contains("**targeted-loot pick**"), "the guide explains orders and the picks")
+	check(String(Wiki.page("showroom")["md"]).contains("**ORDER IT**") and String(Wiki.page("showroom")["md"]).contains("**LOOT FILTER FOR THIS BUILD**"), "the Showroom page mentions ORDER IT and the loot filter")
