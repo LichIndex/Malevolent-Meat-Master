@@ -1,0 +1,597 @@
+{
+ "affixes": {
+  "greasy": {
+   "min": 0.05,
+   "max": 0.12
+  },
+  "molten": {
+   "min": 0.1,
+   "max": 0.25
+  },
+  "ionized": {
+   "min": 0.2,
+   "max": 0.45
+  }
+ },
+ "behaviors": {
+  "toxic": {
+   "cloud_stacks": 2,
+   "cloud_seconds": 2.0,
+   "cloud_radius": 70.0
+  }
+ },
+ "keystones": {
+  "afterburner": {
+   "mechanics": {
+    "afterburner": 1.3
+   }
+  },
+  "shoggoth_bladder": {
+   "lines": [
+    {
+     "stat": "regen_pct",
+     "amount": -0.5,
+     "step": 0.0,
+     "benefit": false
+    }
+   ],
+   "mechanics": {
+    "kill_refill": 2.0
+   }
+  },
+  "double_distill": {
+   "lines": [
+    {
+     "stat": "potency_pct",
+     "amount": 1.3,
+     "step": 0.0,
+     "benefit": false
+    },
+    {
+     "stat": "heat_pct",
+     "amount": 0.15,
+     "step": 0.0,
+     "benefit": false
+    }
+   ],
+   "mechanics": {
+    "unit_cost": 1.5
+   }
+  },
+  "blood_line": {
+   "mechanics": {
+    "blood_line": 30.0
+   }
+  }
+ },
+ "exotics": {
+  "exo_lard_line_1": {
+   "text": "+30% Lard tank capacity and +1 Lard regen/s; Lard stacks +15% damage",
+   "stats": {
+    "capacity_pct": 0.3,
+    "regen_flat": 1.0,
+    "potency_pct": 0.15
+   },
+   "mechanics": {}
+  },
+  "exo_napalm_line_1": {
+   "text": "+30% Napalm tank capacity and +1 Napalm regen/s; Napalm stacks +15% damage",
+   "stats": {
+    "capacity_pct": 0.3,
+    "regen_flat": 1.0,
+    "potency_pct": 0.15
+   },
+   "mechanics": {}
+  },
+  "exo_thermite_line_1": {
+   "text": "+30% Thermite tank capacity and +1 Thermite regen/s; Thermite stacks +15% damage",
+   "stats": {
+    "capacity_pct": 0.3,
+    "regen_flat": 1.0,
+    "potency_pct": 0.15
+   },
+   "mechanics": {}
+  },
+  "exo_ion_line_1": {
+   "text": "+30% Ion Gel tank capacity and +1 Ion Gel regen/s; Ion Gel stacks +15% damage",
+   "stats": {
+    "capacity_pct": 0.3,
+    "regen_flat": 1.0,
+    "potency_pct": 0.15
+   },
+   "mechanics": {}
+  },
+  "exo_hooch_line_1": {
+   "text": "+30% Hooch tank capacity and +1 Hooch regen/s; Hooch stacks +15% damage",
+   "stats": {
+    "capacity_pct": 0.3,
+    "regen_flat": 1.0,
+    "potency_pct": 0.15
+   },
+   "mechanics": {}
+  },
+  "exo_rad_line_1": {
+   "text": "+30% Rad Syrup tank capacity and +1 Rad Syrup regen/s; Rad Syrup stacks +15% damage; while Rad Syrup is loaded the gun's flow +6%",
+   "stats": {
+    "capacity_pct": 0.3,
+    "regen_flat": 1.0,
+    "potency_pct": 0.15,
+    "flow_pct": 0.06
+   },
+   "mechanics": {}
+  },
+  "exo_fryer_line_1": {
+   "text": "+30% Fryer Oil tank capacity and +1 Fryer Oil regen/s; Fryer Oil stacks +15% damage; while Fryer Oil is loaded the gun's flow +6%",
+   "stats": {
+    "capacity_pct": 0.3,
+    "regen_flat": 1.0,
+    "potency_pct": 0.15,
+    "flow_pct": 0.06
+   },
+   "mechanics": {}
+  },
+  "exo_lard_line_2": {
+   "text": "15% of Lard units cost no fuel, and its tank refills at a quarter speed while it fires; Lard stacks +20% damage",
+   "stats": {
+    "potency_pct": 0.2
+   },
+   "mechanics": {
+    "free_unit": 0.15,
+    "fire_regen": 0.25
+   }
+  },
+  "exo_napalm_line_2": {
+   "text": "15% of Napalm units cost no fuel, and its tank refills at a quarter speed while it fires; Napalm stacks +20% damage",
+   "stats": {
+    "potency_pct": 0.2
+   },
+   "mechanics": {
+    "free_unit": 0.15,
+    "fire_regen": 0.25
+   }
+  },
+  "exo_thermite_line_2": {
+   "text": "15% of Thermite units cost no fuel, and its tank refills at a quarter speed while it fires; Thermite stacks +20% damage",
+   "stats": {
+    "potency_pct": 0.2
+   },
+   "mechanics": {
+    "free_unit": 0.15,
+    "fire_regen": 0.25
+   }
+  },
+  "exo_ion_line_2": {
+   "text": "15% of Ion Gel units cost no fuel, and its tank refills at a quarter speed while it fires; Ion Gel stacks +20% damage",
+   "stats": {
+    "potency_pct": 0.2
+   },
+   "mechanics": {
+    "free_unit": 0.15,
+    "fire_regen": 0.25
+   }
+  },
+  "exo_hooch_line_2": {
+   "text": "15% of Hooch units cost no fuel, and its tank refills at a quarter speed while it fires; Hooch stacks +20% damage",
+   "stats": {
+    "potency_pct": 0.2
+   },
+   "mechanics": {
+    "free_unit": 0.15,
+    "fire_regen": 0.25
+   }
+  },
+  "exo_rad_line_2": {
+   "text": "15% of Rad Syrup units cost no fuel, and its tank refills at a quarter speed while it fires; Rad Syrup stacks +20% damage; while Rad Syrup is loaded the gun's flow +9%",
+   "stats": {
+    "potency_pct": 0.2,
+    "flow_pct": 0.09
+   },
+   "mechanics": {
+    "free_unit": 0.15,
+    "fire_regen": 0.25
+   }
+  },
+  "exo_fryer_line_2": {
+   "text": "15% of Fryer Oil units cost no fuel, and its tank refills at a quarter speed while it fires; Fryer Oil stacks +20% damage",
+   "stats": {
+    "potency_pct": 0.2
+   },
+   "mechanics": {
+    "free_unit": 0.15,
+    "fire_regen": 0.25
+   }
+  },
+  "exo_napalm_line_3": {
+   "text": "Napalm kills refill 3 units, an empty Napalm tank refills 40% at once (every 20 s), and the first 60 Napalm units from a full tank deal +40%; Napalm stacks +30% damage",
+   "stats": {
+    "potency_pct": 0.3
+   },
+   "mechanics": {
+    "kill_refill": 3.0,
+    "leftovers": 0.4,
+    "primer_units": 60,
+    "primer_bonus": 0.4
+   }
+  },
+  "exo_thermite_line_3": {
+   "text": "Thermite kills refill 3 units, an empty Thermite tank refills 40% at once (every 20 s), and the first 60 Thermite units from a full tank deal +40%; Thermite stacks +30% damage",
+   "stats": {
+    "potency_pct": 0.3
+   },
+   "mechanics": {
+    "kill_refill": 3.0,
+    "leftovers": 0.4,
+    "primer_units": 60,
+    "primer_bonus": 0.4
+   }
+  },
+  "exo_ion_line_3": {
+   "text": "Ion Gel kills refill 3 units, an empty Ion Gel tank refills 40% at once (every 20 s), and the first 60 Ion Gel units from a full tank deal +40%; Ion Gel stacks +30% damage",
+   "stats": {
+    "potency_pct": 0.3
+   },
+   "mechanics": {
+    "kill_refill": 3.0,
+    "leftovers": 0.4,
+    "primer_units": 60,
+    "primer_bonus": 0.4
+   }
+  },
+  "exo_hooch_line_3": {
+   "text": "Hooch kills refill 3 units, an empty Hooch tank refills 40% at once (every 20 s), and the first 60 Hooch units from a full tank deal +40%; Hooch stacks +30% damage",
+   "stats": {
+    "potency_pct": 0.3
+   },
+   "mechanics": {
+    "kill_refill": 3.0,
+    "leftovers": 0.4,
+    "primer_units": 60,
+    "primer_bonus": 0.4
+   }
+  },
+  "exo_rad_line_3": {
+   "text": "Rad Syrup kills refill 3 units, and an empty Rad Syrup tank refills 40% at once (every 20 s); Rad Syrup stacks +30% damage; while Rad Syrup is loaded the gun's flow +12%",
+   "stats": {
+    "potency_pct": 0.3,
+    "flow_pct": 0.12
+   },
+   "mechanics": {
+    "kill_refill": 3.0,
+    "leftovers": 0.4
+   }
+  },
+  "exo_fryer_line_3": {
+   "text": "Fryer Oil kills refill 3 units, an empty Fryer Oil tank refills 40% at once (every 20 s), and the first 60 Fryer Oil units from a full tank deal +40%",
+   "stats": {},
+   "mechanics": {
+    "kill_refill": 3.0,
+    "leftovers": 0.4,
+    "primer_units": 60,
+    "primer_bonus": 0.4
+   }
+  },
+  "exo_lard_igniter_1": {
+   "text": "Lard burns 25% longer, and Lard stacks +20% damage while the gun is above 50% heat",
+   "stats": {
+    "burn_pct": 0.25
+   },
+   "mechanics": {
+    "hot_bonus": 0.2
+   }
+  },
+  "exo_napalm_igniter_1": {
+   "text": "Napalm burns 25% longer, and Napalm stacks +20% damage while the gun is above 50% heat",
+   "stats": {
+    "burn_pct": 0.25
+   },
+   "mechanics": {
+    "hot_bonus": 0.2
+   }
+  },
+  "exo_thermite_igniter_1": {
+   "text": "Thermite burns 25% longer, and Thermite stacks +10% damage while the gun is above 50% heat",
+   "stats": {
+    "burn_pct": 0.25
+   },
+   "mechanics": {
+    "hot_bonus": 0.1
+   }
+  },
+  "exo_ion_igniter_1": {
+   "text": "Ion Gel burns 25% longer, and Ion Gel stacks +20% damage while the gun is above 50% heat",
+   "stats": {
+    "burn_pct": 0.25
+   },
+   "mechanics": {
+    "hot_bonus": 0.2
+   }
+  },
+  "exo_hooch_igniter_1": {
+   "text": "Hooch burns 25% longer, and Hooch stacks +10% damage while the gun is above 50% heat",
+   "stats": {
+    "burn_pct": 0.25
+   },
+   "mechanics": {
+    "hot_bonus": 0.1
+   }
+  },
+  "exo_rad_igniter_1": {
+   "text": "Rad Syrup burns 40% longer, and its stacks deal +15% damage; while Rad Syrup is loaded the gun's flow +6%",
+   "stats": {
+    "burn_pct": 0.4,
+    "potency_pct": 0.15,
+    "flow_pct": 0.06
+   },
+   "mechanics": {}
+  },
+  "exo_fryer_igniter_1": {
+   "text": "Fryer Oil burns 40% longer, and its stacks deal +15% damage; while Fryer Oil is loaded the gun's flow +6%",
+   "stats": {
+    "burn_pct": 0.4,
+    "potency_pct": 0.15,
+    "flow_pct": 0.06
+   },
+   "mechanics": {}
+  },
+  "exo_rad_pump_2": {
+   "text": "Rad Syrup stacks +20% damage, and +25% more while the gun is above 50% heat; while Rad Syrup is loaded the gun's flow +9%",
+   "stats": {
+    "potency_pct": 0.2,
+    "flow_pct": 0.09
+   },
+   "mechanics": {
+    "hot_bonus": 0.25
+   }
+  },
+  "exo_rad_filter_1": {
+   "_add_stats": {
+    "flow_pct": 0.06
+   },
+   "_add_text": "; while Rad Syrup is loaded the gun's flow +6%"
+  },
+  "exo_fryer_filter_1": {
+   "_add_stats": {
+    "flow_pct": 0.06
+   },
+   "_add_text": "; while Fryer Oil is loaded the gun's flow +6%"
+  },
+  "exo_lard_pump_3": {
+   "text": "Swapping to Lard fires +100% flow for 2 s; Lard stacks +50% damage",
+   "stats": {
+    "potency_pct": 0.5
+   },
+   "mechanics": {
+    "swap_flow": 1.0
+   }
+  },
+  "exo_lard_shroud_1": {
+   "text": "Lard runs 25% cooler, and mutants burning with it slow 6%",
+   "stats": {
+    "heat_pct": -0.25
+   },
+   "mechanics": {
+    "chill": 0.06
+   }
+  },
+  "exo_lard_tankmod_2": {
+   "text": "Elites take +45% from Lard, and the first Lard unit to hit an elite each second applies 3 stacks",
+   "stats": {},
+   "mechanics": {
+    "elite_bonus": 0.45,
+    "deadeye": 3
+   }
+  },
+  "exo_napalm_pump_3": {
+   "text": "Swapping to Napalm fires +100% flow for 2 s; Napalm stacks +50% damage",
+   "stats": {
+    "potency_pct": 0.5
+   },
+   "mechanics": {
+    "swap_flow": 1.0
+   }
+  },
+  "exo_napalm_shroud_1": {
+   "text": "Napalm runs 25% cooler, and mutants burning with it slow 6%",
+   "stats": {
+    "heat_pct": -0.25
+   },
+   "mechanics": {
+    "chill": 0.06
+   }
+  },
+  "exo_napalm_tankmod_2": {
+   "text": "Elites take +45% from Napalm, and the first Napalm unit to hit an elite each second applies 3 stacks",
+   "stats": {},
+   "mechanics": {
+    "elite_bonus": 0.45,
+    "deadeye": 3
+   }
+  },
+  "exo_thermite_pump_3": {
+   "text": "Swapping to Thermite fires +100% flow for 2 s; Thermite stacks +50% damage",
+   "stats": {
+    "potency_pct": 0.5
+   },
+   "mechanics": {
+    "swap_flow": 1.0
+   }
+  },
+  "exo_thermite_shroud_1": {
+   "text": "Thermite runs 25% cooler, and mutants burning with it slow 6%",
+   "stats": {
+    "heat_pct": -0.25
+   },
+   "mechanics": {
+    "chill": 0.06
+   }
+  },
+  "exo_thermite_tankmod_2": {
+   "text": "Elites take +45% from Thermite, and the first Thermite unit to hit an elite each second applies 3 stacks",
+   "stats": {},
+   "mechanics": {
+    "elite_bonus": 0.45,
+    "deadeye": 3
+   }
+  },
+  "exo_ion_pump_3": {
+   "text": "Swapping to Ion Gel fires +100% flow for 2 s; Ion Gel stacks +50% damage",
+   "stats": {
+    "potency_pct": 0.5
+   },
+   "mechanics": {
+    "swap_flow": 1.0
+   }
+  },
+  "exo_ion_shroud_1": {
+   "text": "Ion Gel runs 25% cooler, and mutants burning with it slow 6%",
+   "stats": {
+    "heat_pct": -0.25
+   },
+   "mechanics": {
+    "chill": 0.06
+   }
+  },
+  "exo_ion_tankmod_2": {
+   "text": "Elites take +45% from Ion Gel, and the first Ion Gel unit to hit an elite each second applies 3 stacks",
+   "stats": {},
+   "mechanics": {
+    "elite_bonus": 0.45,
+    "deadeye": 3
+   }
+  },
+  "exo_hooch_pump_3": {
+   "text": "Swapping to Hooch fires +100% flow for 2 s; Hooch stacks +50% damage",
+   "stats": {
+    "potency_pct": 0.5
+   },
+   "mechanics": {
+    "swap_flow": 1.0
+   }
+  },
+  "exo_hooch_shroud_1": {
+   "text": "Hooch runs 25% cooler, and mutants burning with it slow 6%",
+   "stats": {
+    "heat_pct": -0.25
+   },
+   "mechanics": {
+    "chill": 0.06
+   }
+  },
+  "exo_hooch_tankmod_2": {
+   "text": "Elites take +45% from Hooch, and the first Hooch unit to hit an elite each second applies 3 stacks",
+   "stats": {},
+   "mechanics": {
+    "elite_bonus": 0.45,
+    "deadeye": 3
+   }
+  },
+  "exo_rad_pump_3": {
+   "text": "Swapping to Rad Syrup fires +100% flow for 2 s; Rad Syrup stacks +50% damage",
+   "stats": {
+    "potency_pct": 0.5
+   },
+   "mechanics": {
+    "swap_flow": 1.0
+   }
+  },
+  "exo_rad_shroud_1": {
+   "text": "Rad Syrup runs 25% cooler, and mutants burning with it slow 6%",
+   "stats": {
+    "heat_pct": -0.25
+   },
+   "mechanics": {
+    "chill": 0.06
+   }
+  },
+  "exo_rad_tankmod_2": {
+   "text": "Elites take +45% from Rad Syrup, and the first Rad Syrup unit to hit an elite each second applies 3 stacks",
+   "stats": {},
+   "mechanics": {
+    "elite_bonus": 0.45,
+    "deadeye": 3
+   }
+  },
+  "exo_fryer_pump_3": {
+   "text": "Swapping to Fryer Oil fires +100% flow for 2 s; Fryer Oil stacks +50% damage",
+   "stats": {
+    "potency_pct": 0.5
+   },
+   "mechanics": {
+    "swap_flow": 1.0
+   }
+  },
+  "exo_fryer_shroud_1": {
+   "text": "Fryer Oil runs 25% cooler, and mutants burning with it slow 6%",
+   "stats": {
+    "heat_pct": -0.25
+   },
+   "mechanics": {
+    "chill": 0.06
+   }
+  },
+  "exo_fryer_tankmod_2": {
+   "text": "Elites take +45% from Fryer Oil, and the first Fryer Oil unit to hit an elite each second applies 3 stacks",
+   "stats": {},
+   "mechanics": {
+    "elite_bonus": 0.45,
+    "deadeye": 3
+   }
+  },
+  "exo_lard_nozzle_2": {
+   "text": "When a mutant burning with Lard dies, its burn jumps to 2 nearby mutants (25% of its stacks)",
+   "stats": {},
+   "mechanics": {
+    "spread_targets": 2,
+    "spread_share": 0.25
+   }
+  },
+  "exo_napalm_nozzle_2": {
+   "text": "When a mutant burning with Napalm dies, its burn jumps to 2 nearby mutants (25% of its stacks)",
+   "stats": {},
+   "mechanics": {
+    "spread_targets": 2,
+    "spread_share": 0.25
+   }
+  },
+  "exo_thermite_nozzle_2": {
+   "text": "When a mutant burning with Thermite dies, its burn jumps to 2 nearby mutants (25% of its stacks)",
+   "stats": {},
+   "mechanics": {
+    "spread_targets": 2,
+    "spread_share": 0.25
+   }
+  },
+  "exo_ion_nozzle_2": {
+   "text": "When a mutant burning with Ion Gel dies, its burn jumps to 2 nearby mutants (25% of its stacks)",
+   "stats": {},
+   "mechanics": {
+    "spread_targets": 2,
+    "spread_share": 0.25
+   }
+  },
+  "exo_hooch_nozzle_2": {
+   "text": "When a mutant burning with Hooch dies, its burn jumps to 2 nearby mutants (25% of its stacks)",
+   "stats": {},
+   "mechanics": {
+    "spread_targets": 2,
+    "spread_share": 0.25
+   }
+  },
+  "exo_rad_nozzle_2": {
+   "text": "When a mutant burning with Rad Syrup dies, its burn jumps to 2 nearby mutants (25% of its stacks)",
+   "stats": {},
+   "mechanics": {
+    "spread_targets": 2,
+    "spread_share": 0.25
+   }
+  },
+  "exo_fryer_nozzle_2": {
+   "text": "When a mutant burning with Fryer Oil dies, its burn jumps to 2 nearby mutants (25% of its stacks)",
+   "stats": {},
+   "mechanics": {
+    "spread_targets": 2,
+    "spread_share": 0.25
+   }
+  }
+ }
+}

@@ -1,0 +1,9 @@
+{
+ "archetypes": {
+  "vent": {
+   "mechanics": {
+    "vent_cd": 4.0
+   }
+  }
+ }
+}
