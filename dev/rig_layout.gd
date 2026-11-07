@@ -43,7 +43,7 @@ func _ready() -> void:
 	out = args[0] if args.size() > 0 else "user://rig_layout.png"
 	mode = args[1] if args.size() > 1 else "annotated"
 	vp = SubViewport.new()
-	vp.size = Vector2i(W, H) if mode == "annotated" else Vector2i(1456, 816)
+	vp.size = Vector2i(W, H) if mode == "annotated" else (Vector2i(1920, 1020) if mode == "styles" else Vector2i(1456, 816))
 	vp.render_target_update_mode = SubViewport.UPDATE_ALWAYS
 	vp.transparent_bg = false
 	add_child(vp)
@@ -62,6 +62,9 @@ func _go() -> void:
 	bg.size = Vector2(vp.size)
 	bg.z_index = -10
 	board.add_child(bg)
+	if mode == "styles":
+		await _styles()
+		return
 	# --- the assembled rig
 	var holder := Node2D.new()
 	holder.scale = Vector2(BIG, BIG)
@@ -158,6 +161,44 @@ func _go() -> void:
 		xx2 = r2.end.x + 20.0
 		hrow = maxf(hrow, r2.size.y)
 	overlay.queue_redraw()
+	for i in 4:
+		await get_tree().process_frame
+	await RenderingServer.frame_post_draw
+	vp.get_texture().get_image().save_png(out)
+	print("saved ", out)
+	get_tree().quit()
+
+
+## v0.9.4: every fuel style: a rig of four tanks of each fuel (the gun, hose and rack wear tank 1's
+## style), and one of four different fuels, in a 3 x 3 grid with no pig.
+func _styles() -> void:
+	var sets := [["fuel_lard"], ["fuel_thermite"], ["fuel_ion"], ["fuel_napalm"], ["fuel_hooch"], ["fuel_rad"], ["fuel_fryer"],
+		["fuel_rad", "fuel_fryer", "fuel_hooch", "fuel_ion"], ["fuel_thermite", "fuel_napalm", "fuel_lard", "fuel_rad"]]
+	for k in sets.size():
+		var fuels: Array = sets[k]
+		while fuels.size() < 4:
+			fuels.append(fuels[0])
+		var holder := Node2D.new()
+		holder.scale = Vector2(1.95, 1.95)
+		holder.position = Vector2(370 + (k % 3) * 640, 300 + (k / 3) * 340)
+		board.add_child(holder)
+		var r := GunRig.new()
+		holder.add_child(r)
+		r.build({"nozzle": {"base": "nozzle_bell"}, "pump": {"base": "pump_hand"}, "igniter": {"base": "igniter_flare"},
+			"filter": {"base": "filter_sock"}, "shroud": {"base": "shroud_tape"}, "chassis": {"base": "chassis_strap"}, "line": {"base": "line_hose"}},
+			fuels, ["tankmod_jug", "", "tankmod_jug", ""])
+		r.set_aim(0.0)
+		r.arm_pivot.position += Vector2(-20, 0)
+		var lbl := Label.new()
+		lbl.text = " + ".join(fuels.map(func(f): return FuelDB.FUELS[f]["name"])) if k >= 7 else String(FuelDB.FUELS[fuels[0]]["name"])
+		lbl.position = Vector2(20 + (k % 3) * 640, 20 + (k / 3) * 340)
+		lbl.add_theme_font_size_override("font_size", 18)
+		board.add_child(lbl)
+		for i in 2:
+			await get_tree().process_frame
+		r.body.visible = false
+		r.forearm.visible = false
+		r.hands.visible = false
 	for i in 4:
 		await get_tree().process_frame
 	await RenderingServer.frame_post_draw

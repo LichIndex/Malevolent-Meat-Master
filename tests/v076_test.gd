@@ -200,8 +200,9 @@ func _panel() -> void:
 	check(row_a != null and p.shake_check.get_parent() == row_a and p.numbers_check.get_parent() == row_a, "SCREEN SHAKE and DAMAGE NUMBERS share a row")
 	check(row_b != null and p.fps_check.get_parent() == row_b and p.vsync_check.get_parent() == row_b, "SHOW FPS and VSYNC share a row")
 	var box: VBoxContainer = p.get_node("Box")
+	var row_c := p.find_child("LogStylesRow", true, false)        # v0.9.4: DEBUG LOG shares its row with FUEL STYLES
 	var order := [p.get_node("Box/Title"), p.get_node("Box/VolumeRow"), p.fullscreen_check, p._size_row, row_a, p._fire_row, row_b, p._limit_row,
-		p.log_check, p._log_row, p.log_warn, p.log_path, p.get_node("Box/Hint"), p.back_button]
+		row_c, p._log_row, p.log_warn, p.log_path, p.get_node("Box/Hint"), p.back_button]
 	var idx := order.map(func(n): return n.get_index() if n.get_parent() == box else -1)
 	var sorted := idx.duplicate()
 	sorted.sort()

@@ -42,6 +42,9 @@ const FPS_LIMITS := [0, 30, 60, 120, 144, 165, 240]
 var production_map := true
 ## v0.7.10: the save slot last played (1..3), opened at start-up.
 var save_slot := 1
+## v0.9.4: the rig wears its fuels' styles (each tank its own fuel's; the gun, hose and rack the
+## loaded tank's). Off, every part keeps the neutral look.
+var rig_styles := true
 
 var _fps_layer: CanvasLayer
 var _fps_label: Label
@@ -75,6 +78,7 @@ func read_config(cf: ConfigFile) -> void:
 		max_fps = 0
 	production_map = bool(cf.get_value("ui", "production_map", production_map))
 	save_slot = clampi(int(cf.get_value("game", "save_slot", save_slot)), 1, 3)
+	rig_styles = bool(cf.get_value("video", "rig_styles", rig_styles))
 
 
 func set_value(key: String, value) -> void:
@@ -259,6 +263,7 @@ func save() -> void:
 	cf.set_value("video", "max_fps", max_fps)
 	cf.set_value("ui", "production_map", production_map)
 	cf.set_value("game", "save_slot", save_slot)
+	cf.set_value("video", "rig_styles", rig_styles)
 	cf.save(PATH)
 
 
