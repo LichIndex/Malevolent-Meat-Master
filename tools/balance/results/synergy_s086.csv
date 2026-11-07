@@ -1,0 +1,64 @@
+build,item,part,meat_pct,dry,why
+firehose,(the build),24.7165,704.0,0.0115,"capacity and refill items on a gun that drains its tanks: Gusher flow, Booster, Pressurized, three tanks"
+firehose,exo_napalm_chassis_1,0.07399999999999984,0.015034905758798178,0.009000000000000001,
+firehose,exo_napalm_line_1,-0.03950000000000031,-0.013535600032811068,0.010499999999999999,
+firehose,key_double_distill,-0.07350000000000101,-0.029722541975945704,0.0035,
+firehose,bulging,-0.02999999999999936,-0.026807617560851316,0.013,
+firehose,boggy,2.2345000000000006,1.4380973272938555,0.0165,
+firehose,recycling,0.5925000000000011,0.1450127841890677,0.0155,
+one_big_tank,(the build),22.033,220.0,0.0,"one Saddle tank kept firing: Rack refill, Artery's free units, Siphon, Coarse Mesh, Drip, Boggy, Recycling"
+one_big_tank,exo_napalm_chassis_2,0.0,0.0,0.0,
+one_big_tank,exo_napalm_line_2,0.0,0.0,0.0,
+one_big_tank,siphon lane (pump),-0.402000000000001,-0.27428479069015677,0.0,
+one_big_tank,mesh lane (filter),-0.027000000000001023,-0.09704240508457473,0.0,
+one_big_tank,boggy,0.0,0.0,0.0,
+one_big_tank,recycling,0.0,0.0,0.0,
+running_hot,(the build),24.2265,632.0,0.215,"the hot-heat payoffs: Bellows (+40% above 50% heat), the Fever Grip, the Boiler Room set"
+running_hot,key_fever_grip,0.7120000000000015,0.2411457527464026,0.3535,
+running_hot,exo_hooch_pump_2,0.11300000000000132,0.0271681649920677,0.2025,
+afterburner,(the build),22.655,344.5,0.40149999999999997,"the Afterburner kept above 75% heat: Hooch's Pressure Cooker (3 s safe at 100%, +50% flow), Bellows' hot bonus on the igniter side"
+afterburner,key_afterburner,-0.7279999999999998,-0.2636275642284143,0.434,
+afterburner,exo_hooch_shroud_3,0.0,-0.003712871287128716,0.4,
+bottomless,(the build),23.344499999999996,464.0,0.039,"Blood Line fires on blood once dry, one blood unit per unit whatever Double Distill charges: +130% damage that never runs out"
+bottomless,key_blood_line,-0.07600000000000229,-0.012765044679938276,0.056,
+bottomless,key_double_distill,-0.040000000000000924,-0.0030679402563887903,0.0,
+bottomless,exo_thermite_shroud_2,1.017999999999999,0.6969965364989557,0.0,
+ring_of_fire,(the build),22.2255,249.5,0.007,"the Backdraft Ring's 390 px ring: Strikers' kill blasts, a slowing cooler shroud for its +30% heat, Chill, a dense map"
+ring_of_fire,key_backdraft_ring,-1.5465,-0.49562497485617735,0.0235,
+ring_of_fire,exo_lard_igniter_2,-0.03550000000000075,0.003994119088458703,0.0075,
+ring_of_fire,exo_napalm_shroud_2,-0.16999999999999993,-0.12254441671402805,0.005,
+ring_of_fire,chill,0.26449999999999996,0.23577923191922168,0.0075,
+butcher,(the build),24.21,505.5,0.025500000000000002,"meat, not threat: Jug tank mods (+20% raw meat from kills) on every tank of a long-lived, kill-heavy gun"
+butcher,exo_lard_tankmod_1,0.0,0.061129952484411665,0.025500000000000002,
+butcher,exo_napalm_tankmod_1,0.0,0.09254821194532858,0.025500000000000002,
+butcher,exo_fryer_tankmod_1,0.0,0.0,0.025500000000000002,
+butcher,every tank's mod,0.0,0.16610688162412302,0.025500000000000002,
+slow_burn,(the build),22.414,300.5,0.0015,"burns that last and grow: Wick, Smoulder, Half-Life and Reliquary aging, a chilling Insulated shroud, Rad Syrup"
+slow_burn,exo_rad_igniter_1,0.0,0.0,0.0015,
+slow_burn,exo_rad_shroud_2,0.6385000000000005,0.5065476494961378,0.001,
+slow_burn,exo_rad_nozzle_1,0.3620000000000001,0.18262542199890086,0.001,
+slow_burn,exo_rad_tankmod_3,0.15449999999999875,0.10781807125680642,0.001,
+slow_burn,exo_napalm_tankmod_3,0.067499999999999,0.0421260661535261,0.001,
+slow_burn,smooth,0.3025000000000002,0.14419331995751217,0.001,
+chain_reaction,(the build),22.136,247.0,0.0335,"kills that kill: the shatter filter (dies under 8%), Strikers, Volatile, Toxic, on a dense health map"
+chain_reaction,exo_lard_filter_3,0.30049999999999955,0.3958771787815013,0.026500000000000003,
+chain_reaction,exo_napalm_igniter_2,0.01699999999999946,-0.021802186593567696,0.03,
+chain_reaction,volatile,0.0,0.0,0.0335,
+chain_reaction,toxic,-0.03599999999999959,-0.04324060219256726,0.034,
+chain_reaction,key_shoggoth_bladder,-1.2880000000000003,-0.46004621161066717,0.028,
+rotation,(the build),24.7775,720.0,0.3405,"tank rotation: the Carousel primer chassis, swap-flow pumps, Primer Cells, Cocktail Hour; the bot swaps every 4 s"
+rotation,exo_lard_chassis_3,0.3650000000000002,0.07874255924871526,0.3435,
+rotation,exo_napalm_pump_3,-0.0039999999999995595,-0.013026879626022558,0.3055,
+rotation,bulging,-0.0039999999999995595,-0.022523382324871166,0.4065,
+rotation,rotating the tanks,0.0235000000000003,0.00903477042395806,0.34299999999999997,
+elite_hunter,(the build),21.337,103.5,0.001,"elite damage at heat dial 3: the Drip mods' +30% and 2-stack deadeye, the Steeple set's DEADEYE"
+elite_hunter,exo_thermite_tankmod_2,0.05150000000000077,0.1835824809861002,0.001,
+elite_hunter,exo_ion_tankmod_2,0.01699999999999946,0.09234460439683068,0.001,
+breaker,(the build),22.183500000000002,260.0,0.014499999999999999,"shield and armour breaking on Rust Flats: the breaker filter (+25% vs both), Molten, Ionized"
+breaker,exo_thermite_filter_1,0.019000000000000128,0.03407111871061719,0.014499999999999999,
+breaker,molten,0.5870000000000015,0.6032394735855424,0.0065,
+breaker,ionized,0.021500000000001407,0.06106119455233461,0.015,
+cool_running,(the build),21.177,57.5,0.0335,"heat as the limit: Gusher, Fan and Booster all add heat; Cooled, Smooth and the cooler Heatsink shroud"
+cool_running,exo_hooch_shroud_1,0.0,0.0,0.0335,
+cool_running,cooled,-0.16000000000000014,-0.36698079014135554,0.027,
+cool_running,smooth,0.0,0.0,0.0335,
