@@ -10,7 +10,7 @@ signal kitchen_changed               # v0.8.3: pots, sauces, the counter, the sm
 signal wallet_changed                # v0.8.3: only amounts changed (Sprinkles, materials): refresh numbers and prices
 signal notify(text: String, color: Color)
 
-const SAVE_PATH := "user://meatmaster_v088_save.json"
+const SAVE_PATH := "user://meatmaster_v089_save.json"
 ## v0.7.10: three save slots. Slot 1 is SAVE_PATH; slots 2 and 3 add "_2" and "_3" before ".json"
 ## (slot_path). The slot last played is remembered in Settings (save_slot).
 const SLOT_COUNT := 3
@@ -493,6 +493,7 @@ func _set_aside(path: String) -> String:
 ## Saves from earlier versions, newest first: label, user folder, file, save version.
 ## Each version keeps its own user folder, so playing one never touches another.
 const OLD_SAVES := [
+	["v0.8.8", "MalevolentMeatMaster_v088", "meatmaster_v088_save.json", 3, 3],
 	["v0.8.7", "MalevolentMeatMaster_v087", "meatmaster_v087_save.json", 3, 3],
 	["v0.8.6", "MalevolentMeatMaster_v086", "meatmaster_v086_save.json", 3, 3],
 	["v0.8.5", "MalevolentMeatMaster_v085", "meatmaster_v085_save.json", 3, 3],
@@ -925,8 +926,10 @@ func _load_data(d: Dictionary) -> bool:
 	feast_auto = String(d.get("feast_auto", "")) if WorldDB.FEASTS.has(String(d.get("feast_auto", ""))) else ""
 	if not eightball.is_empty():
 		_orders_from(eb)
-	if int(d.get("affix_ver", 1)) < AFFIX_VER:
+	if int(d.get("affix_ver", 1)) < 2:
 		_migrate_affixes_v078()
+	if int(d.get("affix_ver", 1)) < 3:
+		_migrate_affixes_v089()
 	return true
 
 
@@ -3467,7 +3470,31 @@ func feed_shoggoth() -> int:
 
 
 # ======================================================================= v0.7.8: exotic parts
-const AFFIX_VER := 2                 # v0.7.8: the five fuel-locked affixes became all-fuel (rescaled on load)
+const AFFIX_VER := 3                 # v0.7.8: the five fuel-locked affixes became all-fuel; v0.8.9: three re-ranged (rescaled on load)
+## v0.8.9 (the balance pass): the old [min, max] of the affixes whose range changed (Greasy down, Molten
+## and Ionized up). A rolled value keeps its place in the range: a top roll stays a top roll.
+const _AFFIX_V089 := {"greasy": [0.08, 0.2], "molten": [0.08, 0.2], "ionized": [0.08, 0.2]}
+
+
+func _migrate_affixes_v089() -> void:
+	for it in stash:
+		var pw := float(ItemDB.QUALITIES[clampi(int(it.get("quality", 0)), 0, ItemDB.QUALITIES.size() - 1)]["power"])
+		for a in it.get("affixes", []):
+			var id := String(a.get("id", ""))
+			if _AFFIX_V089.has(id) and ItemDB.AFFIXES.has(id) and pw > 0.0:
+				a["value"] = snappedf(_affix_rerange(id, float(a["value"]) / pw) * pw, 0.001)
+	for slot in library:
+		var lib: Dictionary = library[slot]
+		for id in lib:
+			if _AFFIX_V089.has(id) and ItemDB.AFFIXES.has(id):
+				lib[id] = snappedf(float(lib[id]) * float(ItemDB.AFFIXES[id]["max"]) / float(_AFFIX_V089[id][1]), 0.001)
+
+
+## A value of the old range at the same place in the new one.
+func _affix_rerange(id: String, v: float) -> float:
+	var o: Array = _AFFIX_V089[id]
+	var t := clampf((v - float(o[0])) / (float(o[1]) - float(o[0])), 0.0, 1.0)
+	return lerpf(float(ItemDB.AFFIXES[id]["min"]), float(ItemDB.AFFIXES[id]["max"]), t)
 
 
 ## The rep level an exotic's blueprint needs, and whether you have it.

@@ -143,16 +143,22 @@ static func _bonus(fid: String, slot: String, r: int) -> Dictionary:
 	var sig := _signature(fid, slot, r)
 	if not sig.is_empty():
 		return sig
+	var tuned := _tuned(fid, slot, r)
+	if not tuned.is_empty():
+		return tuned
 	match slot:
 		"line":
 			match r:
-				1: return _b("+30%% %s tank capacity and +1 %s regen/s" % [F, F], {"capacity_pct": 0.3, "regen_flat": 1.0})
-				2: return _b("15%% of %s units cost no fuel, and its tank refills at a quarter speed while it fires" % F, {}, {"free_unit": 0.15, "fire_regen": 0.25})
-				3: return _b("%s kills refill 3 units, and an empty %s tank refills 40%% at once (every 20 s)" % [F, F], {}, {"kill_refill": 3.0, "leftovers": 0.4})
+				# v0.8.9 (the balance pass): each with stack damage, the Aorta with a primer too
+				1: return _b("+30%% %s tank capacity and +1 %s regen/s; %s stacks +15%% damage" % [F, F, F], {"capacity_pct": 0.3, "regen_flat": 1.0, "potency_pct": 0.15})
+				2: return _b("15%% of %s units cost no fuel, and its tank refills at a quarter speed while it fires; %s stacks +20%% damage" % [F, F], {"potency_pct": 0.2}, {"free_unit": 0.15, "fire_regen": 0.25})
+				3: return _b("%s kills refill 3 units, an empty %s tank refills 40%% at once (every 20 s), and the first 60 %s units from a full tank deal +40%%; %s stacks +30%% damage" % [F, F, F, F],
+					{"potency_pct": 0.3}, {"kill_refill": 3.0, "leftovers": 0.4, "primer_units": 60, "primer_bonus": 0.4})
 		"nozzle":
 			match r:
 				1: return _b("Every %s hit also coats 1 nearby mutant" % F, {}, {"chain": 1})
-				2: return _b("When a mutant burning with %s dies, its burn jumps to 2 nearby mutants (half its stacks)" % F, {}, {"spread_targets": 2, "spread_share": 0.5})
+				# v0.8.9: a quarter of the stacks (was half: the Maws were the strongest exotics by far)
+				2: return _b("When a mutant burning with %s dies, its burn jumps to 2 nearby mutants (a quarter of its stacks)" % F, {}, {"spread_targets": 2, "spread_share": 0.25})
 				3: return _b("%s stacks deal +50%% on mutants outside the cone and +30%% beyond 300 px" % F, {}, {"outside_bonus": 0.5, "far_bonus": 0.3})
 		"chassis":
 			match r:
@@ -163,10 +169,10 @@ static func _bonus(fid: String, slot: String, r: int) -> Dictionary:
 			match r:
 				1: return _b("%s stacks +15%% damage" % F, {"potency_pct": 0.15})
 				2: return _b("%s stacks +40%% damage while the gun is above 50%% heat" % F, {}, {"hot_bonus": 0.4})
-				3: return _b("Swapping to %s fires +80%% flow for 2 s; %s stacks +35%% damage" % [F, F], {"potency_pct": 0.35}, {"swap_flow": 0.8})
+				3: return _b("Swapping to %s fires +100%% flow for 2 s; %s stacks +50%% damage" % [F, F], {"potency_pct": 0.5}, {"swap_flow": 1.0})     # v0.8.9
 		"igniter":
 			match r:
-				1: return _b("%s burns 25%% longer" % F, {"burn_pct": 0.25})
+				1: return _b("%s burns 25%% longer, and %s stacks +20%% damage while the gun is above 50%% heat" % [F, F], {"burn_pct": 0.25}, {"hot_bonus": 0.2})     # v0.8.9
 				2: return _b("Burning %s kills explode for 2 stacks (80 px)" % F, {}, {"explode_stacks": 2, "explode_radius": 80.0})
 		"filter":
 			match r:
@@ -175,15 +181,46 @@ static func _bonus(fid: String, slot: String, r: int) -> Dictionary:
 				3: return _b("%s stacks +40%% damage, and mutants burning with it die at once under 8%% health" % F, {"potency_pct": 0.4}, {"shatter": 0.08})
 		"shroud":
 			match r:
-				1: return _b("%s runs 25%% cooler" % F, {"heat_pct": -0.25})
+				1: return _b("%s runs 25%% cooler, and mutants burning with it slow 6%%" % F, {"heat_pct": -0.25}, {"chill": 0.06})     # v0.8.9
 				2: return _b("%s runs 40%% cooler, and mutants burning with it slow 10%%" % F, {"heat_pct": -0.4}, {"chill": 0.1})
 				3: return _b("%s runs 80%% cooler, and mutants burning with it slow 20%%" % F, {"heat_pct": -0.8}, {"chill": 0.2})
 		"tankmod":
 			match r:
 				1: return _b("%s kills drop +20%% raw meat" % F, {}, {"kill_cuts": 0.2})
-				2: return _b("Elites take +30%% from %s, and the first %s unit to hit an elite each second applies 2 stacks" % [F, F], {}, {"elite_bonus": 0.3, "deadeye": 2})
+				2: return _b("Elites take +45%% from %s, and the first %s unit to hit an elite each second applies 3 stacks" % [F, F], {}, {"elite_bonus": 0.45, "deadeye": 3})     # v0.8.9
 				3: return _b("A mutant carrying 100+ %s stacks takes +50%% from every burn, and %s stacks deal +1%% for every second they've burned (up to +100%%)" % [F, F], {}, {"critical_mass": 100, "age_bonus": 0.01, "age_cap": 1.0})
 	return _b("", {})
+
+
+## v0.8.9 (the balance pass): one fuel's version of a generic exotic, where the lab tuned it apart
+## (Fryer Oil and Rad Syrup lift the gun's flow while loaded; Hooch and Thermite Wicks run a
+## smaller hot bonus). {} = the generic one.
+static func _tuned(fid: String, slot: String, r: int) -> Dictionary:
+	var F: String = FUEL_WORDS[fid][1]
+	match [fid, slot, r]:
+		["fuel_fryer", "line", 1], ["fuel_rad", "line", 1]:
+			return _b("+30%% %s tank capacity and +1 %s regen/s; %s stacks +15%% damage; while %s is loaded the gun's flow +6%%" % [F, F, F, F],
+				{"capacity_pct": 0.3, "regen_flat": 1.0, "potency_pct": 0.15, "flow_pct": 0.06})
+		["fuel_rad", "line", 2]:
+			return _b("15%% of %s units cost no fuel, and its tank refills at a quarter speed while it fires; %s stacks +20%% damage; while %s is loaded the gun's flow +9%%" % [F, F, F],
+				{"potency_pct": 0.2, "flow_pct": 0.09}, {"free_unit": 0.15, "fire_regen": 0.25})
+		["fuel_fryer", "line", 3]:
+			return _b("%s kills refill 3 units, an empty %s tank refills 40%% at once (every 20 s), and the first 60 %s units from a full tank deal +40%%" % [F, F, F],
+				{}, {"kill_refill": 3.0, "leftovers": 0.4, "primer_units": 60, "primer_bonus": 0.4})
+		["fuel_rad", "line", 3]:
+			return _b("%s kills refill 3 units, and an empty %s tank refills 40%% at once (every 20 s); %s stacks +30%% damage; while %s is loaded the gun's flow +12%%" % [F, F, F, F],
+				{"potency_pct": 0.3, "flow_pct": 0.12}, {"kill_refill": 3.0, "leftovers": 0.4})
+		["fuel_hooch", "igniter", 1], ["fuel_thermite", "igniter", 1]:
+			return _b("%s burns 25%% longer, and %s stacks +10%% damage while the gun is above 50%% heat" % [F, F], {"burn_pct": 0.25}, {"hot_bonus": 0.1})
+		["fuel_fryer", "igniter", 1], ["fuel_rad", "igniter", 1]:
+			return _b("%s burns 40%% longer, and its stacks deal +15%% damage; while %s is loaded the gun's flow +6%%" % [F, F],
+				{"burn_pct": 0.4, "potency_pct": 0.15, "flow_pct": 0.06})
+		["fuel_fryer", "filter", 1], ["fuel_rad", "filter", 1]:
+			return _b("%s +25%% vs shields and armor; while %s is loaded the gun's flow +6%%" % [F, F], {"breaker_pct": 0.25, "flow_pct": 0.06})
+		["fuel_rad", "pump", 2]:
+			return _b("%s stacks +20%% damage, and +25%% more while the gun is above 50%% heat; while %s is loaded the gun's flow +9%%" % [F, F],
+				{"potency_pct": 0.2, "flow_pct": 0.09}, {"hot_bonus": 0.25})
+	return {}
 
 
 ## Each fuel's own top-rank effects (its old 4-piece transformation, and one more).
