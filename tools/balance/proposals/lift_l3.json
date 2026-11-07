@@ -1,0 +1,11 @@
+{
+ "rules": {"HOT_OIL_BONUS": 0.5, "HOT_OIL_SECONDS": 4.0, "FLASHOVER_MULT": 1.75, "FALLOUT_SECONDS": 6.0, "BREACH_SECONDS": 4.0},
+ "sets": {
+  "grease": {"4": {"stats": {"potency_pct": 0.4}}},
+  "pit_boss": {"2": {"mechanics": {"near_pct": 0.4, "near_range": 260.0}}, "3": {"stats": {"potency_pct": 0.3}}, "4": {"stats": {"potency_pct": 0.5}}},
+  "deep_fryer": {"2": {"stats": {"potency_pct": 0.3}}, "3": {"mechanics": {"near_pct": 0.8}}, "4": {"mechanics": {"battered": 0.02, "battered_cap": 1.0}}},
+  "hellmouth": {"3": {"stats": {"potency_pct": 0.3}}},
+  "foundry": {"2": {"stats": {"burn_pct": 0.25}}, "3": {"stats": {"potency_pct": 0.4}}, "4": {"stats": {"potency_pct": 0.4}, "mechanics": {"cloud_stacks": 2, "cloud_seconds": 1.0, "cloud_radius": 60.0}}},
+  "boiler_room": {"2": {"stats": {"heat_cap_pct": 0.25, "potency_pct": 0.2}}, "3": {"mechanics": {"hot_bonus": 0.25}}, "4": {"stats": {"potency_pct": 0.6}}}
+ }
+}

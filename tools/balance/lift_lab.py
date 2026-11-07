@@ -8,6 +8,7 @@ and lane changes from a JSON file). Reports each archetype's average against Jug
 from __future__ import annotations
 
 import json
+import os
 import sys
 from pathlib import Path
 
@@ -42,10 +43,14 @@ def run(prop_path: str, tag: str, lift_path: str, with_base: str = "") -> None:
     jobs = []
     variants = [("lift", _merge(prop, lift))] + ([("base", prop)] if with_base else [])
     with R._AffixRanges(prop):
+        keep = [x for x in os.environ.get("RX_BUILDS", "").split(",") if x]
+        seeds = [int(x) for x in os.environ.get("RX_SEEDS", "601,602").split(",")]
         for bid, raw in state.items():
+            if keep and bid not in keep:
+                continue
             kit = B.build_kit(X._spec(raw))
             for name, ov in variants:
-                for s in (601, 602):
+                for s in seeds:
                     j = job(f"{tag}_{bid}__{name}_{s}", kit, s, dest=raw["dest"], cap=CAP, start_threat=B.START_THREAT,
                             upgrades={"workbench": 8}, tags={"build": bid, "variant": name})
                     j["overrides"] = ov
