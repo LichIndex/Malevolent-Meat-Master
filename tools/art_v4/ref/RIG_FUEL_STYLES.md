@@ -84,3 +84,18 @@ Once every guide is in, it gets built into the game: the parts stay greyscale fo
   - a heavy black bell nozzle that drips molten metal and sheds sparks;
   - an under-rod igniter with an ember at the tip.
 - **Feel:** a foundry. Charred black metal and slag, with molten orange as the bright colour, glowing through cracks and dripping.
+
+## Swamp Napalm (`style_fuel_napalm_mj.png`, a smaller image: 768 x 384)
+- **Only three tanks are shown.** The four-tank layout stays when it's built.
+- **Tanks:** domed tops in dark green, plum and blue-grey. Each tank's middle is a glass section of murky green napalm, with scum and bubbles near the top and brown swamp mud settled at the bottom.
+- **Bands:** riveted olive-drab straps around the tanks, one high and one in the middle (read as the tank mod band).
+- **Rack:** an olive-drab military pipe rack with a clamped riser pipe at the hose end.
+- **Filter:** an olive-drab military canister with a strap, at the foot.
+- **Hose:** a smooth, tan rubber hose.
+- **Gun:**
+  - olive-drab military paint, with a T-handle pump;
+  - the shroud wrapped in a dark rubber sleeve;
+  - brass coil wrapped around the barrel;
+  - an olive trumpet nozzle;
+  - a brass under-rod igniter with a hooked tip.
+- **Feel:** army surplus left in a swamp. Olive drab and brass, with murky green and mud as the fuel's colours (no glow).
