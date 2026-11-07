@@ -6,18 +6,22 @@
 
 [sub_resource type="Resource" id="Resource_dcn1f"]
 script = ExtResource("1_2reyx")
-text = "Heat cap +10%"
+text = "Heat cap +25%, +20% stack damage"
 stat_1 = "heat_cap_pct"
-amount_1 = 0.1
+amount_1 = 0.25
+stat_2 = "potency_pct"
+amount_2 = 0.2
 
 [sub_resource type="Resource" id="Resource_gmu7r"]
 script = ExtResource("1_2reyx")
-text = "Above 50% heat, stacks +5% damage"
-hot_bonus = 0.05
+text = "Above 50% heat, stacks +25% damage"
+hot_bonus = 0.25
 
 [sub_resource type="Resource" id="Resource_dl2v6"]
 script = ExtResource("1_2reyx")
-text = "PRESSURE COOKER: reaching 100% heat starts 3 s with no overheat damage and +50% flow, then heat drops to 0 (once per 45 s)"
+text = "PRESSURE COOKER: reaching 100% heat starts 3 s with no overheat damage and +50% flow, then heat drops to 0 (once per 45 s); +60% stack damage"
+stat_1 = "potency_pct"
+amount_1 = 0.6
 pressure_cooker = true
 
 [sub_resource type="Resource" id="Resource_0bvwr"]
