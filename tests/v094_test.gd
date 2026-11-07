@@ -228,8 +228,14 @@ func _thermite_ion() -> void:
 	_land(e, "fuel_thermite")
 	_land(e, "fuel_ion")
 	check(int(run.reactions.counts.get("breach", 0)) == 1 and e.breach_until > run.clock, "Ion on Thermite: BREACH")
-	check(int(run.reactions.counts.get("shock", 0)) == 1 and e.pools["armor"] < 5000.0 * (1.0 - Balance.SHOCK_SHARE) + 1.0 and e.pools["shield"] < 5000.0 * (1.0 - Balance.SHOCK_SHARE) + 1.0,
+	var left := 0.0
+	for k in e.burns:
+		left += (e.burns[k] as BurnStacks).remaining_damage(e.local_clock(run.clock))
+	var cut: float = 10000.0 - e.pools["armor"] - e.pools["shield"]
+	check(int(run.reactions.counts.get("shock", 0)) == 1 and e.pools["armor"] < 4999.0 and e.pools["shield"] < 4999.0,
 		"and THERMAL SHOCK: shields and armor break together (%d, %d)" % [int(e.pools["shield"]), int(e.pools["armor"])])
+	check(cut <= Balance.SHOCK_CAP * left * 1.05 + 1.0 and cut <= 10000.0 * Balance.SHOCK_SHARE + 1.0,
+		"no more than %d%% of them, or %dx the Thermite and Ion burns left (%.0f of %.0f)" % [int(Balance.SHOCK_SHARE * 100), int(Balance.SHOCK_CAP), cut, Balance.SHOCK_CAP * left])
 	# Breach: the Ion Gel's armor weakness is gone while it lasts
 	e.pools["shield"] = 0.0
 	var a0: float = e.pools["armor"]

@@ -501,7 +501,7 @@ func _dot_tick(t: float) -> void:
 				e.last_damage = t
 				var mults := {"health": prof["mult_health"], "shield": prof["mult_shield"], "armor": prof["mult_armor"]}
 				if e.breach_until > t and String(prof.get("fuel", "")) != "fuel_thermite":      # v0.9.4: Breach
-					mults["armor"] = maxf(float(mults["armor"]), 1.0)
+					mults["armor"] = maxf(float(mults["armor"]), Balance.BREACH_MULT)
 				if e.hot_oil_until > t and String(prof.get("fuel", "")) != "fuel_fryer":         # v0.9.4: Hot oil
 					mults["health"] = float(mults["health"]) * (1.0 + Balance.HOT_OIL_BONUS * e.hot_oil_pow)
 				if e.apply_burn(raw_dmg, mults) and beh.has("stun_on_shield_break"):
