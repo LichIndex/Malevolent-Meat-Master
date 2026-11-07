@@ -312,9 +312,9 @@ static func _start() -> String:
 	L.append("")
 	L.append("### The loop")
 	L.append("1. **Fight.** Pick a destination on the **Map** tab and press **FIGHT**. Hold the left mouse button to burn: every drop of fuel that lands sets a burn on the mutant, and the burns pile up. The threat climbs a level every %d s, and so does what they drop." % int(Balance.THREAT_INTERVAL))
-	L.append("2. **Get out.** Press **E** to call the food truck. It takes %d s to arrive; survive until then and everything comes home. Die and the run's meat and parts are lost, with part of its materials." % int(Balance.EXTRACTION_TIME))
+	L.append("2. **Get out.** Press **E** to start the truck. Its engine takes %d s to catch; survive until then and everything comes home. Die and the run's meat and parts are lost, with part of its materials." % int(Balance.EXTRACTION_TIME))
 	L.append("3. **Sauce.** In **Production > Kitchen**, brew a sauce from a recipe and ingredients and put it on your raw meat. Raw meat spoils over real time; sauced meat doesn't.")
-	L.append("4. **Smoke.** The smoker on the food truck smokes sauced meat: a full load in %d s of a run, and at half that speed between runs, even with the game closed." % int(Balance.COOK_TIME))
+	L.append("4. **Smoke.** The smoker on the truck smokes sauced meat: a full load in %d s of a run, and at half that speed between runs, even with the game closed." % int(Balance.COOK_TIME))
 	L.append("5. **Sell.** The truck's counter sells cooked meat in real time (also while you fight or the game is closed) to whoever's turf it's parked on. A sauce that suits their taste pays more. This is where **Energy Sprinkles** (◆, the money) come from.")
 	L.append("6. **Build.** Fuel stills, better parts at the Workbench, sets, yard upgrades. Then push deeper.")
 	L.append("")
@@ -323,7 +323,7 @@ static func _start() -> String:
 		["Aim", "Mouse (or W/S, arrow keys)"],
 		["Burn (hold)", "Left mouse or Space"],
 		["Next tank / pick a tank", "Q or the mouse wheel / 1 to 4"],
-		["Call the food truck", "E"],
+		["Start the truck", "E"],
 		["Shoggoth Remote Control (it plays for you)", "R"],
 		["Flamethrower sheet", "Tab or C"],
 		["This guide", "F1"],
@@ -341,7 +341,7 @@ static func _start() -> String:
 		["Mutagen", "Elites past threat 15; scrapping Mutated and Malevolent parts; radiant cats", "Mutating a part's behavior"]]))
 	L.append("")
 	L.append("### A first hour")
-	L.append("- Fight at the **Smokehouse Outskirts**, call the truck while you're still comfortable, and bring the meat home. A short run that gets out beats a long one that doesn't.")
+	L.append("- Fight at the **Smokehouse Outskirts**, start the truck while you're still comfortable, and bring the meat home. A short run that gets out beats a long one that doesn't.")
 	L.append("- Brew **Basic Rub** or **Backyard Glaze** with whatever ingredients you have, sauce the meat, and let the smoker and counter turn it into ◆.")
 	L.append("- Spend ◆ in the **Craft** tab on better parts, and on **armor** in the Loadout tab. Scrap the salvage you won't wear: it teaches you new lanes.")
 	L.append("- Reach threat %d anywhere to open the **Rust Flats**; threat %d opens tier 2 parts." % [int(WorldDB.DESTINATIONS["rust_flats"]["unlock"]["threat"]), int(Balance.TIER_UNLOCK[2])])
@@ -395,7 +395,7 @@ static func _runs() -> String:
 	L.append("- Beside the heat dial, **START THREAT** lets a run begin at a higher threat, skipping the easy opening waves (and their drops). It reaches up to your best threat at that destination minus %d. The smoker still needs %d s of survival from the start." % [int(Balance.START_THREAT_GAP), int(Balance.COOK_TIME)])
 	L.append("")
 	L.append("### Getting out, and dying")
-	L.append("- **E** calls the food truck. It arrives in %d s; the fight (and the threat) goes on until it does. Survive and everything comes home." % int(Balance.EXTRACTION_TIME))
+	L.append("- **E** starts the truck under you. Its engine takes %d s to catch; the fight (and the threat) goes on until it does, then it drives you home. Survive and everything comes home." % int(Balance.EXTRACTION_TIME))
 	L.append("- The result screen sums the run up (salvage as a count by tier). **Enter**, **Space** or **E** goes back to the Smokehouse.")
 	L.append("- **If you die** (or abandon the run): the raw meat, fried cuts, salvage and any blueprint are lost, and you lose %s + %s per threat level (up to %s) of the run's materials, ingredients and Mutagen. The smoker's load comes out overcooked (worth %s)." % [
 		_p(Balance.MAT_DEATH_LOSS_BASE, false), _p(Balance.MAT_DEATH_LOSS_PER_THREAT, false), _p(Balance.MAT_DEATH_LOSS_MAX, false), _x(Balance.OVERCOOKED_MULT)])
@@ -410,9 +410,9 @@ static func _runs() -> String:
 	L.append(_table(["Armor", "Pool", "Refill", "Cost", ""], arm))
 	L.append("")
 	L.append("### Shoggoth Remote Control")
-	L.append("- Press **R** (or the Shoggoth button at the bottom left of a run) and the Shoggoth drives: it aims, burns, vents before the heat warning, swaps tanks and calls the truck. Press R again to take over. It's the same pilot that tests every build.")
+	L.append("- Press **R** (or the Shoggoth button at the bottom left of a run) and the Shoggoth drives: it aims, burns, vents before the heat warning, swaps tanks and starts the truck. Press R again to take over. It's the same pilot that tests every build.")
 	L.append("- **Its fee:** it eats 1 cut of meat in %d of what drops while it drives. Nothing else." % int(round(1.0 / Balance.REMOTE_TAX)))
-	L.append("- On the AUTOMATION tab (RUNS): **ON/OFF** (your runs start with it driving; the 8-Ball's always do) and **when it calls the truck**: AUTO (%d threat levels under what your kit should hold there), only when hurt, or at a threat you pick. It always calls it at %d HP or less." % [int(Balance.REMOTE_AUTO_MARGIN), Balance.REMOTE_HURT_HP])
+	L.append("- On the AUTOMATION tab (RUNS): **ON/OFF** (your runs start with it driving; the 8-Ball's always do) and **when it starts the truck**: AUTO (%d threat levels under what your kit should hold there), only when hurt, or at a threat you pick. It always calls it at %d HP or less." % [int(Balance.REMOTE_AUTO_MARGIN), Balance.REMOTE_HURT_HP])
 	L.append("")
 	L.append("### The Magic 8-Ball")
 	L.append("- It runs the pig for you, one Shoggoth run after another, working a list of goals: see **Automation: the 8-Ball and the hands**. Its settings live on the AUTOMATION tab; the Map tab has one line saying what it does next. **B** switches it on and off anywhere.")
@@ -433,11 +433,11 @@ static func _automation() -> String:
 	L.append("- **Goals:** reputation with a faction (or **every open faction** to a level: the one furthest behind first), favor, opening a map (or every map), Scrap, Bits or Chemicals, an exotic part, an exotic blueprint, faction contracts (one faction or all, so many or keep going), a best threat (one place or anywhere), Energy Sprinkles, and builds (orders from the Showroom).")
 	L.append("- **How a goal plans:** reputation and favor are fought for on the faction's turf, and a locked turf is opened first (back along the chain of factions, or by pushing your best threat, or by buying the truck engine). Materials: the open map that yields most of them (with the Shed full, the hands build it up first; past the biggest Shed, a full Shed is as done as it gets). An exotic: the reputation and favor for its blueprint, the blueprint, its material at its home (from threat %d, where your kit holds it), then the craft. Contracts: the cut where its mutant is common (with the chef saucing for that faction), the ingredient where it's found, then the delivery. Sprinkles: meat from the deepest place the kit holds. What the hands can do without a run (buy the truck engine or a blueprint, craft the exotic, deliver a contract) they do between runs." % ExoticDB.DROP_FROM)
 	L.append("- **Budgets** (BUDGET on each goal, going round): until it's done (the default), %s runs (trips for the crew), %s minutes of runs, or for a build **until every part it wears is at your top tier**. A goal whose budget is spent leaves the list." % [", ".join(PackedStringArray(GameState.BUDGETS.filter(func(b): return b[0] == "runs").map(func(b): return str(b[1])))), ", ".join(PackedStringArray(GameState.BUDGETS.filter(func(b): return b[0] == "minutes").map(func(b): return str(b[1]))))])
-	L.append("- **When things go badly:** %d runs in a row that don't move a goal **pause** it for %d minutes (or until your kit's power is up %s), and the next goal takes over. %d deaths in a row **lower its threat by 1** (where the run starts and where the Shoggoth calls the truck) until the kit's power is up the same way; when it can't go lower the goal pauses. %d crew trips in a row that go wrong pause a crew goal. II pauses a goal by hand; GO brings a paused one back now." % [Balance.GOAL_FAILS, int(Balance.GOAL_PAUSE / 60.0), _p(Balance.GOAL_RESUME_POWER - 1.0, false), Balance.GOAL_DEATHS, Balance.GOAL_FAILS])
+	L.append("- **When things go badly:** %d runs in a row that don't move a goal **pause** it for %d minutes (or until your kit's power is up %s), and the next goal takes over. %d deaths in a row **lower its threat by 1** (where the run starts and where the Shoggoth starts the truck) until the kit's power is up the same way; when it can't go lower the goal pauses. %d crew trips in a row that go wrong pause a crew goal. II pauses a goal by hand; GO brings a paused one back now." % [Balance.GOAL_FAILS, int(Balance.GOAL_PAUSE / 60.0), _p(Balance.GOAL_RESUME_POWER - 1.0, false), Balance.GOAL_DEATHS, Balance.GOAL_FAILS])
 	L.append("- **When a list is empty** (or every goal waits): the 8-Ball fights where reputation is **lowest**, farms the **missing exotic blueprints** (fuels you've built first, the lowest rank first; it buys them when it can), or **stops**. The crew **helps the 8-Ball** with its goal (the default), or does one of those, or **stays home**. With no goal, %d deaths in a row lower the 8-Ball's threat too, and when it can't go lower it switches off." % Balance.GOAL_DEATHS)
 	L.append("")
 	L.append("### Runs")
-	L.append("- **Where its runs start:** **YOUR DIAL** (each map's START THREAT dial), **COMFORTABLE** (%d levels under where the Shoggoth calls the truck, the default) or **PUSH** (as high as the dial may go: your best there minus %d). A best-threat goal always starts as high as it may and calls the truck at its target, or at what the kit holds there if that's lower (AUTO stops %d under what the kit holds); when the kit holds no more than your best, the goal waits for more power. Exotic materials start no lower than threat %d." % [Balance.GOAL_START_UNDER, int(Balance.START_THREAT_GAP), int(Balance.REMOTE_AUTO_MARGIN), ExoticDB.DROP_FROM - 2])
+	L.append("- **Where its runs start:** **YOUR DIAL** (each map's START THREAT dial), **COMFORTABLE** (%d levels under where the Shoggoth starts the truck, the default) or **PUSH** (as high as the dial may go: your best there minus %d). A best-threat goal always starts as high as it may and starts the truck at its target, or at what the kit holds there if that's lower (AUTO stops %d under what the kit holds); when the kit holds no more than your best, the goal waits for more power. Exotic materials start no lower than threat %d." % [Balance.GOAL_START_UNDER, int(Balance.START_THREAT_GAP), int(Balance.REMOTE_AUTO_MARGIN), ExoticDB.DROP_FROM - 2])
 	L.append("- **The Shoggoth's settings** (your runs and the 8-Ball's): see Shoggoth Remote Control.")
 	L.append("- With a build to farm it buys that place's **targeted-loot pick** (%d shards) for the slot the build needs most, unless that's already today's featured slot there (PICKS)." % EndgameDB.TARGET_PICK_SHARDS)
 	L.append("- **THE WEEKLY GAUNTLET** (off at first): its first run each week is this week's Gauntlet, once you can enter it. A Gauntlet death doesn't count against it.")
@@ -746,7 +746,7 @@ static func _places() -> String:
 		if u.has("threat"):
 			how = "opens at best threat %d" % int(u["threat"])
 		elif u.has("engine"):
-			how = "needs the food truck's engine at level %d" % int(u["engine"])
+			how = "needs the truck's engine at level %d" % int(u["engine"])
 		elif u.has("rep"):
 			how = "needs %s reputation %d" % [WorldDB.FACTIONS[u["rep"][0]]["name"], int(u["rep"][1])]
 		var fac: String = dd["faction"]

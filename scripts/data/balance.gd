@@ -187,8 +187,8 @@ const CAT_MUTAGEN := 1                  # and a radiant cat 1 Mutagen
 ## eats REMOTE_TAX of the cuts of meat that drop while it's driving.
 static var REMOTE_TAX := 0.2
 static var REMOTE_AIM_RATE := 720.0     # degrees a second the pig turns at (no snapping)
-static var REMOTE_HURT_HP := 5          # it calls the truck at this many HP or fewer
-static var REMOTE_AUTO_MARGIN := 2.0    # AUTO calls the truck this many threat levels under what the kit holds
+static var REMOTE_HURT_HP := 5          # it starts the truck at this many HP or fewer
+static var REMOTE_AUTO_MARGIN := 2.0    # AUTO starts the truck this many threat levels under what the kit holds
 
 ## v0.7.5: the chef cat (Production > Kitchen > CHEF) brews and sauces for this share of
 ## every meat sale (no fee up front).
@@ -199,7 +199,7 @@ static var EIGHTBALL_DELAY := 8.0
 ## v0.8.4: the automation goals. GOAL_FAILS runs in a row that didn't move a goal pause it for
 ## GOAL_PAUSE seconds, or until the kit's power is up GOAL_RESUME_POWER; GOAL_DEATHS deaths in a row
 ## lower its threat by 1 (start and truck) until the kit's power is up the same way. With START
-## THREAT on COMFORTABLE, runs start GOAL_START_UNDER levels under where the Shoggoth calls the truck.
+## THREAT on COMFORTABLE, runs start GOAL_START_UNDER levels under where the Shoggoth starts the truck.
 static var GOAL_FAILS := 2
 static var GOAL_DEATHS := 2
 static var GOAL_PAUSE := 1200.0
@@ -252,9 +252,11 @@ static var CREW_REST_FRAC := 0.25
 static var CREW_REST_MIN := 600.0
 
 # ======================================================================= arena layout (screen px)
-const PLAYER_POS := Vector2(150, 540)
-const ENEMY_TARGET := Vector2(190, 540)
-const SPAWN_X := 1350.0
+# v0.8.7: the pig fights from the MEAT truck's roof with his tanks in a rack behind him; the whole
+# fight moved 60 px right to fit them on screen (the same distances: spawn, target and pig alike)
+const PLAYER_POS := Vector2(210, 540)
+const ENEMY_TARGET := Vector2(250, 540)
+const SPAWN_X := 1410.0
 const ARENA_TOP := 400.0
 const ARENA_BOTTOM := 700.0
 const AIM_MIN_DEG := -70.0

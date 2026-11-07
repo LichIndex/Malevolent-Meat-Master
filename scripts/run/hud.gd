@@ -4,7 +4,7 @@ extends CanvasLayer
 ## unsecured loot (raw meat, materials, ingredients, crates), smoker progress,
 ## extraction countdown, pause and results.
 ## v0.7.3: Shoggoth Remote Control: a button by the pig and [R] hand it the controls; beside
-## it, what it ate and when it calls the truck.
+## it, what it ate and when it starts the truck.
 
 const REMOTE_COLOR := Color("8fe06a")
 
@@ -219,7 +219,7 @@ func _build() -> void:
 	_remote_btn.custom_minimum_size = Vector2(0, 42)
 	_remote_btn.add_theme_font_size_override("font_size", 16)
 	_remote_btn.focus_mode = Control.FOCUS_NONE         # Space fires; it mustn't press this too
-	_remote_btn.tooltip_text = "Shoggoth Remote Control: the Shoggoth drives the pig (aims, burns, vents, swaps tanks and calls the truck) and eats 1 cut of meat in 5 while it does. [R] does the same."
+	_remote_btn.tooltip_text = "Shoggoth Remote Control: the Shoggoth drives the pig (aims, burns, vents, swaps tanks and starts the truck) and eats 1 cut of meat in 5 while it does. [R] does the same."
 	_remote_btn.pressed.connect(func():
 		if run.remote and (run.state == RunController.State.RUNNING or run.state == RunController.State.EXTRACTING):
 			run.remote.toggle())
@@ -409,13 +409,13 @@ func _process(delta: float) -> void:
 	var extracting: bool = run.state == RunController.State.EXTRACTING
 	_extract_label.visible = extracting
 	if extracting:
-		_extract_label.text = "TRUCK ARRIVES IN %d" % int(ceil(run.extract_timer))
+		_extract_label.text = "TRUCK STARTS IN %d" % int(ceil(run.extract_timer))
 		_extract_label.modulate.a = 0.65 + 0.35 * sin(Time.get_ticks_msec() / 120.0)
 	var hint := "HOLD [LMB] BURN   ·   "
 	if th.tanks.size() > 1:
 		hint += "[Q]/[WHEEL]/[1-%d] SWAP TANK   ·   " % th.tanks.size()
 	if run.state == RunController.State.RUNNING:
-		hint += "[E] CALL THE TRUCK   ·   "
+		hint += "[E] START THE TRUCK   ·   "
 	_update_remote()
 	var live := run.state == RunController.State.RUNNING or run.state == RunController.State.EXTRACTING
 	if not live:
@@ -423,7 +423,7 @@ func _process(delta: float) -> void:
 	elif run.remote and run.remote.on:
 		hint = "THE SHOGGOTH IS DRIVING   ·   [R] TAKE THE CONTROLS   ·   "
 		if run.state == RunController.State.RUNNING:
-			hint += "[E] CALL THE TRUCK   ·   "
+			hint += "[E] START THE TRUCK   ·   "
 	else:
 		hint += "[R] SHOGGOTH REMOTE   ·   "
 	_hint_label.text = hint + "[TAB] FLAMETHROWER   ·   [ESC] PAUSE"
@@ -444,7 +444,7 @@ func _update_remote() -> void:
 		return
 	var truck := ""
 	if rc.called != "":
-		truck = "IT CALLED THE TRUCK"
+		truck = "IT STARTED THE TRUCK"
 	elif run.state == RunController.State.RUNNING and rc.on:
 		truck = ("TRUCK AT THREAT %d OR WHEN HURT" % int(ceil(rc.truck_at))) if rc.truck_at > 0.0 else "TRUCK WHEN HURT"
 	var parts := ["ATE %d CUT%s" % [rc.eaten, "" if rc.eaten == 1 else "S"]]
@@ -653,7 +653,7 @@ func show_result(r: Dictionary) -> void:
 		# v0.7.3: what the Shoggoth drove and its fee
 		var eaten := int(r.get("remote_eaten", 0))
 		lines.append(dim % "SHOGGOTH" + "[color=#8fe06a]drove %d%% of the run, ate %d cut%s of meat%s[/color]" % [int(round(rshare * 100.0)), eaten, "" if eaten == 1 else "s",
-			("; it called the truck (%s)" % String(r.get("remote_called", ""))) if String(r.get("remote_called", "")) != "" else ""])
+			("; it started the truck (%s)" % String(r.get("remote_called", ""))) if String(r.get("remote_called", "")) != "" else ""])
 	elif extracted and names.size() >= 6 and not bool(GameState.loot_filter.get("on", false)):
 		# v0.7.2: point at the loot filter when the stash is filling up
 		lines.append(dim % "TIP" + "[color=#a8977c]the LOOT button in the Smokehouse sets a loot filter that salvages what you don't want on the way home[/color]")

@@ -59,31 +59,30 @@ func _identity() -> void:
 
 
 func _styles() -> void:
-	check(GunRig.style_for(1) == "A" and GunRig.style_for(2) == "B" and GunRig.style_for(3) == "C" and GunRig.style_for(4) == "C", "the style follows the tank count: A, B, C, C")
-	check(GunRig.chassis_id(1) == "rig_chassis_A1" and GunRig.chassis_id(2) == "rig_chassis_B2" and GunRig.chassis_id(3) == "rig_chassis_C3" and GunRig.chassis_id(4) == "rig_chassis_C4", "a frame for each")
+	# v0.8.7: one style (Brian's truck picture); a rack for each tank count
+	check(GunRig.chassis_id(1) == "rig_chassis_1" and GunRig.chassis_id(2) == "rig_chassis_2" and GunRig.chassis_id(3) == "rig_chassis_3" and GunRig.chassis_id(4) == "rig_chassis_4", "a rack for each tank count")
 	var ok := true
-	for id in ["rig_chassis_A1", "rig_chassis_B2", "rig_chassis_C3", "rig_chassis_C4"]:
+	for id in ["rig_chassis_1", "rig_chassis_2", "rig_chassis_3", "rig_chassis_4"]:
 		var n := int(id.right(1))
 		for i in n:
 			if not Art.def(id)["points"].has("bay_%d" % i):
 				ok = false
 		if not Art.def(id)["points"].has("filter"):
 			ok = false
-	check(ok, "each frame names a bay for every tank and where the filter hangs")
+	check(ok, "each rack names a bay for every tank and where the filter stands")
 
 
 func _kinds() -> void:
 	var missing := []
-	for st in ["A", "B", "C"]:
-		for slot in GunRig.KINDS:
-			for k in GunRig.KINDS[slot]:
-				var id := "rig_%s_%s_%s" % [slot, k, st]
-				if Art.def(id).is_empty():
-					missing.append(id)
-		for id in ["rig_tank_" + st, "rig_mod_" + st, "rig_body_" + st]:
+	for slot in GunRig.KINDS:
+		for k in GunRig.KINDS[slot]:
+			var id := "rig_%s_%s" % [slot, k]
 			if Art.def(id).is_empty():
 				missing.append(id)
-	check(missing.is_empty(), "every kind of part in every style is in the manifest (%s)" % str(missing))
+	for id in ["rig_tank", "rig_mod", "rig_body"]:
+		if Art.def(id).is_empty():
+			missing.append(id)
+	check(missing.is_empty(), "every kind of part is in the manifest (%s)" % str(missing))
 	# every part in the game draws as one of the kinds (no fallback where an art name is known)
 	var unknown := []
 	for base in ItemDB.PARTS:
@@ -99,8 +98,8 @@ func _kinds() -> void:
 	add_child(rig)
 	rig.build({"nozzle": {"base": "nozzle_bell"}, "pump": {"base": "pump_hand"}, "igniter": {"base": "igniter_spark"}, "chassis": {"base": "chassis_strap"},
 		"filter": {"base": "filter_sock"}, "shroud": {"base": "shroud_tape"}}, ["fuel_lard"])
-	check(rig.style == "A" and rig.part_nodes["nozzle"].texture == Art.frame_texture("rig_nozzle_bell_A") and rig.part_nodes["filter"].texture == Art.frame_texture("rig_filter_sock_A"),
-		"the starter kit: style A, a bell nozzle, a sock filter")
+	check(rig.part_nodes["nozzle"].texture == Art.frame_texture("rig_nozzle_bell") and rig.part_nodes["filter"].texture == Art.frame_texture("rig_filter_sock"),
+		"the starter kit: a bell nozzle, a sock filter")
 	rig.queue_free()
 	await _frames(1)
 
@@ -123,7 +122,7 @@ func _colors() -> void:
 	var m0 := rig.tank_nodes[0].material as ShaderMaterial
 	var m1 := rig.tank_nodes[1].material as ShaderMaterial
 	check(m0 != null and m1 != null and m0 != m1 and Color(m0.get_shader_parameter("light")) != Color(m1.get_shader_parameter("light")), "each tank its fuel's")
-	check(rig.part_nodes.has("body") and rig.part_nodes["nozzle"].texture == Art.frame_texture("rig_nozzle_bell_B"), "an empty kit still has a grip and a nozzle")
+	check(rig.part_nodes.has("body") and rig.part_nodes["nozzle"].texture == Art.frame_texture("rig_nozzle_bell"), "an empty kit still has a grip and a nozzle")
 	rig.queue_free()
 
 
@@ -149,6 +148,6 @@ func _loadout() -> void:
 	add_child(hub)
 	await _frames(4)
 	var rig: GunRig = hub.loadout_tab._rig
-	check(rig != null and rig.style == "A" and rig.tank_nodes.size() == 1 and rig.chassis.texture == Art.frame_texture("rig_chassis_A1"), "the Loadout tab shows the new rig")
+	check(rig != null and rig.tank_nodes.size() == 1 and rig.chassis.texture == Art.frame_texture("rig_chassis_1"), "the Loadout tab shows the new rig")
 	hub.queue_free()
 	await _frames(2)

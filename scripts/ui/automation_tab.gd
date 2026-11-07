@@ -287,7 +287,7 @@ func _goal_card(kit: PanelKit, i: int, g: Dictionary, active: Dictionary) -> voi
 	var adj := G.goal_adj(g)
 	if adj > 0:
 		var al := UITheme.label("THREAT -%d" % adj, 13, UITheme.BAD)
-		al.tooltip_text = "After deaths in a row its runs start and call the truck this much lower, until the kit's power is up %d%%." % int(round((Balance.GOAL_RESUME_POWER - 1.0) * 100.0))
+		al.tooltip_text = "After deaths in a row its runs start and start the truck this much lower, until the kit's power is up %d%%." % int(round((Balance.GOAL_RESUME_POWER - 1.0) * 100.0))
 		al.mouse_filter = Control.MOUSE_FILTER_PASS
 		row2.add_child(al)
 	var bb := _btn("BUDGET: " + G.goal_budget_text(g).to_upper(), "GoalBudget", func(): G.cycle_goal_budget(i, which), 0)
@@ -481,14 +481,14 @@ func _runs(kit: PanelKit) -> void:
 		var sb := _btn("-" if step < 0 else "+", "Truck%s" % ("Minus" if step < 0 else "Plus"), func(): G.cycle_remote_truck(step), 40)
 		sb.disabled = (step < 0 and at <= 0) or (step > 0 and at >= ch.size() - 1)
 		trow.add_child(sb)
-	_small(kit, "THE SHOGGOTH AIMS, BURNS, VENTS AND SWAPS TANKS, AND CALLS THE TRUCK AT THAT THREAT OR WHEN THE PIG IS DOWN TO %d HP." % Balance.REMOTE_HURT_HP, UITheme.TEXT_DIM)
+	_small(kit, "THE SHOGGOTH AIMS, BURNS, VENTS AND SWAPS TANKS, AND STARTS THE TRUCK AT THAT THREAT OR WHEN THE PIG IS DOWN TO %d HP." % Balance.REMOTE_HURT_HP, UITheme.TEXT_DIM)
 	if _no_eightball(kit):
 		return
 	var eb := G.eightball
 	kit.sep()
 	_small(kit, "WHERE ITS RUNS START", UITheme.ACCENT)
 	_choices(kit, "StartMode", "start_", [["dial", "YOUR DIAL", "Each map's START THREAT dial, as you set it on the Map tab."],
-		["comfort", "COMFORTABLE", "%d levels under where the Shoggoth calls the truck (up to your best there minus %d)." % [Balance.GOAL_START_UNDER, int(Balance.START_THREAT_GAP)]],
+		["comfort", "COMFORTABLE", "%d levels under where the Shoggoth starts the truck (up to your best there minus %d)." % [Balance.GOAL_START_UNDER, int(Balance.START_THREAT_GAP)]],
 		["push", "PUSH", "As high as the dial may go: your best there minus %d." % int(Balance.START_THREAT_GAP)]], G.start_mode(), func(v): G.set_eightball_start_mode(v))
 	_small(kit, "A BEST-THREAT GOAL ALWAYS STARTS AS HIGH AS IT MAY; EXOTIC MATERIALS NO LOWER THAN THREAT %d. 2 DEATHS IN A ROW LOWER A GOAL'S START AND TRUCK BY 1 UNTIL THE KIT'S POWER IS UP %d%%." % [ExoticDB.DROP_FROM - 2, int(round((Balance.GOAL_RESUME_POWER - 1.0) * 100.0))], UITheme.TEXT_DIM)
 	_small(kit, "WHEN ITS LIST IS EMPTY (OR EVERY GOAL WAITS)", UITheme.ACCENT)

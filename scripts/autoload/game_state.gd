@@ -1,6 +1,6 @@
 extends Node
 ## Persistent state for v0.4: currencies, stash and loadout, the production
-## facility, the meat pipeline, factions, the food truck and the cat counter.
+## facility, the meat pipeline, factions, the truck and the cat counter.
 ## Real-time systems (brewing, vats, spoilage, sales, cats) advance in
 ## advance_time(), which also catches up offline time on load.
 
@@ -112,7 +112,7 @@ var _crew_back := 0                  # cats that came home this advance_time
 
 # v0.7.3: Shoggoth Remote Control (see scripts/run/shoggoth_remote.gd)
 var remote_on := false               # start runs with the Shoggoth driving
-var remote_truck := -1.0             # when it calls the truck: -1 AUTO, 0 only when hurt, N at threat N
+var remote_truck := -1.0             # when it starts the truck: -1 AUTO, 0 only when hurt, N at threat N
 
 # v0.7.5: the chef cat (Production > Kitchen > CHEF): brews and sauces for a cut of meat sales
 var chef := {}                       # {} = none; {name, coat, since, paid, brews, sauced}
@@ -6134,7 +6134,7 @@ func cycle_remote_truck(step: int) -> void:
 	_commit()
 
 
-## The threat AUTO calls the truck at, for this kit and destination (heat dial included).
+## The threat AUTO starts the truck at, for this kit and destination (heat dial included).
 func remote_auto_threat(dest: String = "") -> float:
 	if dest == "":
 		dest = destination
@@ -8417,7 +8417,7 @@ func run_start_threat(dest: String) -> int:
 	return clampi(_eb_start, 0, start_dial_max(dest))
 
 
-## Where the Shoggoth calls the truck: the truck setting (AUTO: what the kit holds minus 2), lowered
+## Where the Shoggoth starts the truck: the truck setting (AUTO: what the kit holds minus 2), lowered
 ## for an 8-Ball run by its goal's threat cut after deaths.
 func run_truck_at(dest: String) -> float:
 	var t := remote_truck
@@ -8434,7 +8434,7 @@ func start_mode() -> String:
 	return String(eightball.get("start_mode", "comfort"))
 
 
-## v0.8.6: a threat goal's run calls the truck at its target, or at what the kit holds there if
+## v0.8.6: a threat goal's run starts the truck at its target, or at what the kit holds there if
 ## that's lower; AUTO alone stops two under what the kit holds, which a goal past your best may
 ## never reach. -1 for any other step.
 func _goal_truck(p: Dictionary, dest: String) -> float:
@@ -8447,7 +8447,7 @@ func _goal_truck(p: Dictionary, dest: String) -> float:
 
 
 ## The start threat for a run at dest by the plan's kind of step: "farm" (comfortably under where the
-## Shoggoth calls the truck, or with PUSH as high as the dial may go), "drop" (no lower than where
+## Shoggoth starts the truck, or with PUSH as high as the dial may go), "drop" (no lower than where
 ## exotic materials drop, less 2), "push" (a threat goal: as high as the dial may go). -1 = your dial.
 func _goal_start(p: Dictionary, dest: String, adj := 0) -> int:
 	var mode := start_mode()

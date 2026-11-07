@@ -79,7 +79,10 @@ var _hud_ready := false
 var _early_banner: Array = []
 var _tick_acc := 0.0
 var _shake := 0.0
-var _wagon: AnimatedSprite2D
+var truck: Sprite2D                  # v0.8.7: the MEAT truck, parked under the pig (null in the lab)
+var _engine_t := 0.0                 # v0.8.7: smoke puffs while the engine starts
+var _engine_caught := false
+var _truck_off := Vector2.ZERO       # the truck sprite's own offset (its origin), shudder added on top
 var _finished := false
 var _add_mat: CanvasItemMaterial
 var run_log: RunLog                  # v0.7.1: this run's part of the debug log (null when it's off)
@@ -127,6 +130,14 @@ func _ready() -> void:
 	move_child(effects, fx.get_index())
 
 	live_fire = not sim and Settings.fire_quality > 0
+	if not sim:
+		# v0.8.7: the truck is parked from the start, the pig on its roof (its deck point is
+		# where he stands), his tanks in their rack behind him
+		truck = Art.make_static("meat_truck")
+		truck.name = "MeatTruck"
+		truck.position = Balance.PLAYER_POS
+		_truck_off = truck.offset
+		world.add_child(truck)
 	player = Player.new()
 	player.position = Balance.PLAYER_POS
 	player.setup(lo)
@@ -274,8 +285,7 @@ func _combat(delta: float) -> void:
 
 	if state == State.EXTRACTING:
 		extract_timer -= delta
-		if extract_timer <= 3.2 and _wagon == null:
-			_spawn_wagon()
+		_engine(delta)
 		if extract_timer <= 0.0:
 			_extraction_complete()
 
@@ -728,22 +738,44 @@ func start_extraction() -> void:
 		return
 	state = State.EXTRACTING
 	extract_timer = Balance.EXTRACTION_TIME
+	_engine_t = 0.0
+	_engine_caught = false
 	_sfx("extract_start", 0.0, 0.0)
-	_banner("FOOD TRUCK CALLED - SURVIVE!", UITheme.ACCENT, 2.0)
+	_banner("STARTING THE TRUCK - SURVIVE!", UITheme.ACCENT, 2.0)
 
 
-func _spawn_wagon() -> void:
-	if sim:
-		_wagon = AnimatedSprite2D.new()   # marker only; never drawn
-		fx.add_child(_wagon)
+## v0.8.7: the engine turning over while you hold on: puffs from the stack over the cab, the truck
+## shuddering, both quicker as it gets closer; it catches 3 s before it can go.
+func _engine(delta: float) -> void:
+	if sim or truck == null:
 		return
-	_wagon = Art.make_sprite("food_truck", "drive")
-	_wagon.position = Vector2(-320, Balance.PLAYER_POS.y + 70)
-	_wagon.z_index = 3
-	fx.add_child(_wagon)
-	var tw := create_tween()
-	tw.tween_property(_wagon, "position:x", Balance.PLAYER_POS.x - 10.0, 2.8).set_trans(Tween.TRANS_QUART).set_ease(Tween.EASE_OUT)
-	_sfx("extract_success", -4.0, 0.0)
+	var left := clampf(extract_timer / Balance.EXTRACTION_TIME, 0.0, 1.0)
+	_engine_t -= delta
+	if _engine_t <= 0.0:
+		_engine_t = lerpf(0.18, 1.1, left) * rng.randf_range(0.7, 1.3)
+		_puff(truck.position + Art.point("meat_truck", "exhaust"), 1.0 - left)
+		truck.offset = _truck_off + Vector2(0, -rng.randf_range(0.0, lerpf(2.0, 0.6, left)))
+		var tw := truck.create_tween()
+		tw.tween_property(truck, "offset", _truck_off, 0.12)
+	if extract_timer <= 3.2 and not _engine_caught:
+		_engine_caught = true
+		_sfx("extract_success", -4.0, 0.0)
+		_banner("THE ENGINE CATCHES!", UITheme.GOOD, 1.6)
+
+
+func _puff(at: Vector2, strength: float) -> void:
+	var s := Art.make_static("fx_smoke")
+	s.position = at
+	s.z_index = 2
+	s.modulate = Color(0.25, 0.22, 0.22, lerpf(0.55, 0.85, strength))
+	s.scale *= lerpf(0.5, 0.9, strength)
+	fx.add_child(s)
+	var tw := s.create_tween()
+	tw.set_parallel(true)
+	tw.tween_property(s, "position", at + Vector2(rng.randf_range(-30, -8), rng.randf_range(-60, -36)), 1.4)
+	tw.tween_property(s, "scale", s.scale * 2.2, 1.4)
+	tw.tween_property(s, "modulate:a", 0.0, 1.4)
+	tw.chain().tween_callback(s.queue_free)
 
 
 func _extraction_complete() -> void:
@@ -753,12 +785,14 @@ func _extraction_complete() -> void:
 		_finish(true)
 		return
 	_banner("EXTRACTED!", UITheme.GOOD, 2.0)
+	# v0.8.7: the truck pulls away left with the pig and his tanks on the roof
 	var tw := create_tween()
-	tw.tween_property(player, "modulate:a", 0.0, 0.35)
-	if _wagon:
-		tw.tween_interval(0.2)
-		tw.tween_property(_wagon, "position:x", -400.0, 1.2).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
-	tw.tween_callback(func(): _finish(true))
+	tw.set_parallel(true)
+	var go := -Balance.PLAYER_POS.x - 520.0
+	if truck:
+		tw.tween_property(truck, "position:x", truck.position.x + go, 1.6).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	tw.tween_property(player, "position:x", player.position.x + go, 1.6).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	tw.chain().tween_callback(func(): _finish(true))
 
 
 func _on_player_died() -> void:

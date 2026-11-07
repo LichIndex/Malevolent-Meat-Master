@@ -40,11 +40,9 @@ const SPRITES := {
 			"hurt": {"frames": [2], "fps": 1.0, "loop": false},
 			"dead": {"frames": [3], "fps": 1.0, "loop": false},
 		},
-		# shoulder = arm pivot; pack = bottom-centre of the tank nearest the body (the frame's
-		# bay_0 lands here, v0.6.5); hose_0..3 = where the fuel line runs: over the back of
-		# the shoulder, down its front, and under the arm to the gun
-		"points": {"shoulder": Vector2(75, 72), "pack": Vector2(21, 101),
-				   "hose_0": Vector2(41, 35), "hose_1": Vector2(48, 55), "hose_2": Vector2(57, 77), "hose_3": Vector2(87, 84)},
+		# v0.8.7: the new pig (tools/art_v4/pig_cut.py, from Brian's truck picture): he holds the gun
+		# level at his chest; shoulder = the aim pivot, now his hands (the gun turns about them)
+		"points": {"shoulder": Vector2(99, 74)},
 	},
 	"player_arm": {
 		"path": "res://assets/sprites/player/pigman_arm.png", "size": Vector2(432, 72),
@@ -54,12 +52,11 @@ const SPRITES := {
 			"idle": {"frames": [0], "fps": 1.0, "loop": true},
 			"fire": {"frames": [1, 2], "fps": 20.0, "loop": true},
 		},
-		# v0.6.5: gun = where the receiver bolts on (just past the cuff), shroud = centre of the
-		# barrel jacket, nozzle = the nozzle's mount (the muzzle = this + the nozzle's tip)
-		"points": {"gun": Vector2(78, 34), "shroud": Vector2(125, 34), "nozzle": Vector2(140, 33)},
-		# columns of each frame kept: the sheet still draws the old bare wand, the rig cuts it off at
-		# the cuff. recoil = how far each frame's cuff sits from frame 0's (the gun follows it).
-		"cut": [80, 76, 78], "recoil": [0, -4, -2],
+		# gun = where the receiver bolts on (v0.8.7: the front of what his hands grip), shroud = the
+		# barrel's middle, nozzle = the nozzle's mount (the muzzle = this + the nozzle's tip). v0.8.7:
+		# the frames are empty (his arms are part of the body); recoil = how far the gun kicks back.
+		"points": {"gun": Vector2(32, 32), "shroud": Vector2(74, 32), "nozzle": Vector2(116, 31)},
+		"cut": [144, 144, 144], "recoil": [0, -4, -2],
 	},
 	"player_hands": {"path": "res://assets/sprites/player/pigman_hands.png", "size": Vector2(144, 72), "scale": S, "origin": Vector2(21, 33)},
 	# ------------------------------------------------------------- modular flamethrower parts
@@ -278,6 +275,11 @@ const SPRITES := {
 		"hframes": 3, "vframes": 1, "scale": S, "origin": Vector2(24, 24),
 	},
 	"pickup_crate": {"path": "res://assets/sprites/pickups/crate.png", "size": Vector2(48, 48), "scale": S, "origin": Vector2(24, 24)},
+	# v0.8.7: the MEAT truck (tools/art_v4/truck_cut.py, from Brian's Midjourney render). origin =
+	# the deck, where the pig stands on the roof; exhaust = the stack over the cab (engine smoke);
+	# tail = the tip of the rear spikes; front = the bumper.
+	"meat_truck": {"path": "res://assets/sprites/env/meat_truck.png", "size": Vector2(622, 217), "scale": S, "origin": Vector2(433, 36),
+		"points": {"exhaust": Vector2(97, 44), "tail": Vector2(618, 133), "front": Vector2(41, 133)}},
 	"food_truck": {
 		"path": "res://assets/sprites/env/food_truck.png", "size": Vector2(600, 150),
 		"hframes": 2, "vframes": 1, "scale": S, "origin": Vector2(150, 147),

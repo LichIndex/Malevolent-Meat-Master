@@ -5,24 +5,28 @@ extends Node2D
 ## Used in runs (Player), the Loadout preview, the status sheet and the title screen.
 ##
 ## v0.8.5 layout (Brian's layout sheet; parts from tools/art_v4/rig_parts.py, data/rig_art.gd):
-##   * The pack rides on the back: a chassis frame with the tanks fixed in it, a band across each
-##     tank that has a tank mod, and the filter hanging under the frame.
-##   * The fuel line runs from the filter, sags across the belly and rises into the pump.
+##   * (v0.8.5-v0.8.6: the pack rode on the back, the filter under it.)
 ##   * The gun: the grip (the gun's body) under the pump at the back, the shroud's cover over the
 ##     barrel, the nozzle's barrel forward to its mouth, and the igniter's pipe under the barrel up
 ##     to a pilot below the mouth.
-##   * The style follows the tank count: 1 tank A COMPACT, 2 B HEAVY, 3-4 C STREAMLINED.
+##   * v0.8.7: the MEAT truck. No backpack: the pig fights from the truck's roof and his tanks stand
+##     in a rack behind him (tank 1 next to him, the rest to the left), the filter on the roof at
+##     the rack's end, the fuel line from it to the pump. One style, from Brian's image: a dark
+##     receiver, a long barrel, a rust-red sleeve at the muzzle, tall propane-style tanks.
 ##   * Parts are drawn in greys; a shader recolours each from its tier (a set piece from its set,
 ##     an exotic pink), and each tank from its fuel.
 ##
-## Layers back to front: chassis, tanks, bands, filter, body, hose, arm, then the gun (igniter,
+## Layers back to front: tanks, bands, the rack, the filter, body, hose, arm, then the gun (igniter,
 ## nozzle, grip, shroud, pump) and the hands. The gun and hands move with the arm's recoil frames;
 ## the muzzle (and the flame) does not.
 
 const LAYER_SLOTS := ["pump", "filter", "shroud", "igniter", "nozzle"]
 const RECOLOR := preload("res://shaders/rig/rig_recolor.gdshader")
-const STEEL := Color("8e959c")
-const BODY_STEEL := Color("6f747a")
+const STEEL := Color("7c7884")             # v0.8.7: darker gunmetal (Brian's image)
+const BODY_STEEL := Color("5a5662")
+const TANK_BASE := Color("8a8470")         # the tanks' khaki, under their fuel's colour
+## v0.8.7: tank 1's bottom centre beside the pig's feet (the rack's origin); the others go left.
+const RACK_AT := Vector2(-62, 0)
 ## The old part art names the kind of part (bell, hand, tape...); the rig draws that kind.
 const KINDS := {
 	"nozzle": ["bell", "fan", "blower", "pinhole", "shower"],
@@ -37,8 +41,7 @@ var arm_pivot: Node2D
 var arm: AnimatedSprite2D
 var gun: Node2D                           # everything bolted to the arm
 var hose: Line2D
-var chassis: Sprite2D
-var style := "A"
+var chassis: Sprite2D                     # v0.8.7: the tank rack (the chassis slot)
 var tank_nodes: Array = []
 var mod_nodes: Array = []
 var part_nodes := {}
@@ -72,14 +75,9 @@ static func kit_mods() -> Array:
 	return out
 
 
-## The style for a tank count: A (1), B (2), C (3 or more).
-static func style_for(n: int) -> String:
-	return "A" if n <= 1 else ("B" if n == 2 else "C")
-
-
+## The rack for a tank count (1-4).
 static func chassis_id(n: int) -> String:
-	var st := style_for(n)
-	return "rig_chassis_%s%d" % [st, clampi(n, 1, 4) if st == "C" else (1 if st == "A" else 2)]
+	return "rig_chassis_%d" % clampi(n, 1, 4)
 
 
 ## parts: slot -> {base}; tank_fuels: [fuel id...] in mount order (the first is loaded);
@@ -92,36 +90,35 @@ func build(parts: Dictionary, tank_fuels: Array, tank_mods: Array = []) -> void:
 	part_nodes.clear()
 	shoulder = Art.point("player_body", "shoulder")
 	var n := clampi(tank_fuels.size(), 1, 4)
-	style = style_for(n)
 
-	# ---- the pack: the frame, its tanks (nearest the body first), their bands, the filter
+	# ---- the roof: the tanks (tank 1 beside him), their bands, the rack in front, the filter
 	var cid := chassis_id(n)
 	chassis = Art.make_static(cid)
-	chassis.position = Art.point("player_body", "pack") - Art.point(cid, "bay_0")
+	chassis.position = RACK_AT
 	_paint(chassis, part_color(parts.get("chassis", {})))
-	add_child(chassis)
-	for i in range(tank_fuels.size() - 1, -1, -1):
+	for i in range(mini(n, tank_fuels.size()) - 1, -1, -1):
 		var fid: String = tank_fuels[i]
 		if fid == "":
 			continue
-		var t := Art.make_static("rig_tank_" + style)
+		var t := Art.make_static("rig_tank")
 		t.position = chassis.position + bay(cid, i)
 		t.set_meta("index", i)
 		t.set_meta("fuel", fid)
-		_paint(t, FuelDB.color_of(fid).lerp(STEEL, 0.2))
+		_paint(t, FuelDB.color_of(fid).lerp(TANK_BASE, 0.3))
 		add_child(t)
 		tank_nodes.append(t)
 		var mb := String(tank_mods[i]) if i < tank_mods.size() and tank_mods[i] != null else ""
 		if mb != "":
-			var m := Art.make_static("rig_mod_" + style)
+			var m := Art.make_static("rig_mod")
 			m.position = t.position
 			_paint(m, part_color({"base": mb}))
 			add_child(m)
 			mod_nodes.append(m)
+	add_child(chassis)
 	var fpt := chassis.position + Art.point(cid, "filter")
 	_hose_out = fpt
 	if _has(parts, "filter"):
-		var fid := "rig_filter_%s_%s" % [_kind(parts["filter"], "filter"), style]
+		var fid := "rig_filter_%s" % _kind(parts["filter"], "filter")
 		var f := Art.make_static(fid)
 		f.position = fpt
 		_paint(f, part_color(parts["filter"]))
@@ -175,19 +172,19 @@ func _build_gun(parts: Dictionary) -> String:
 	var at := Art.point("player_arm", "gun")
 	var noz_at := Art.point("player_arm", "nozzle")
 	if _has(parts, "igniter"):
-		_part(parts, "igniter", "rig_igniter_%s_%s" % [_kind(parts["igniter"], "igniter"), style], at)
-	var nid := "rig_nozzle_%s_%s" % [_kind(parts.get("nozzle", {}), "nozzle"), style]
+		_part(parts, "igniter", "rig_igniter_%s" % _kind(parts["igniter"], "igniter"), at)
+	var nid := "rig_nozzle_%s" % _kind(parts.get("nozzle", {}), "nozzle")
 	_part(parts, "nozzle", nid, noz_at)
-	var grip := Art.make_static("rig_body_" + style)
+	var grip := Art.make_static("rig_body")
 	grip.position = at
 	_paint(grip, BODY_STEEL)
 	gun.add_child(grip)
 	part_nodes["body"] = grip
-	_hose_in = at + Art.point("rig_body_" + style, "hose_in")
+	_hose_in = at + Art.point("rig_body", "hose_in")
 	if _has(parts, "shroud"):
-		_part(parts, "shroud", "rig_shroud_%s_%s" % [_kind(parts["shroud"], "shroud"), style], at)
+		_part(parts, "shroud", "rig_shroud_%s" % _kind(parts["shroud"], "shroud"), at)
 	if _has(parts, "pump"):
-		var pid := "rig_pump_%s_%s" % [_kind(parts["pump"], "pump"), style]
+		var pid := "rig_pump_%s" % _kind(parts["pump"], "pump")
 		_part(parts, "pump", pid, at)
 		_hose_in = at + Art.point(pid, "hose_in")
 	return nid
@@ -235,10 +232,11 @@ static func _paint(spr: CanvasItem, c: Color) -> void:
 	if not _materials.has(key):
 		var m := ShaderMaterial.new()
 		m.shader = RECOLOR
-		m.set_shader_parameter("shadow", c.darkened(0.55))
-		m.set_shader_parameter("base", c.darkened(0.25))
-		m.set_shader_parameter("light", c)
-		m.set_shader_parameter("highlight", c.lightened(0.45))
+		# v0.8.7: a darker ramp (Brian's image: dark metal, light only on the edges)
+		m.set_shader_parameter("shadow", c.darkened(0.68))
+		m.set_shader_parameter("base", c.darkened(0.42))
+		m.set_shader_parameter("light", c.darkened(0.12))
+		m.set_shader_parameter("highlight", c.lightened(0.3))
 		_materials[key] = m
 	spr.material = _materials[key]
 
@@ -353,8 +351,10 @@ func _update_hose() -> void:
 		return
 	var start := hose_start()
 	var end := hose_end()
-	var low := maxf(start.y, end.y) + 14.0
-	var way := [start, start + Vector2(8, 5), Vector2(lerpf(start.x, end.x, 0.5), low), end + Vector2(-10, 12), end]
+	# v0.8.7: from the filter on the roof, along the roof past his feet, up to the gun (never below
+	# the roof)
+	var low := minf(maxf(start.y, end.y) + 8.0, -3.0)
+	var way := [start, start + Vector2(8, 3), Vector2(lerpf(start.x, end.x, 0.45), low), end + Vector2(-8, 14), end]
 	hose.points = _spline(way)
 
 

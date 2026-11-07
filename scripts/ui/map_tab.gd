@@ -1,7 +1,7 @@
 class_name MapTab
 extends Control
 ## The wasteland map: pick where to FIGHT (defense growth, roster, drops)
-## and where to PARK the food truck (which faction buys your cooked meat).
+## and where to PARK the truck (which faction buys your cooked meat).
 ## Faction tastes, fads, fatigue and reputation live on the right.
 
 const SCENE_SIZE := Vector2(618, 600)
