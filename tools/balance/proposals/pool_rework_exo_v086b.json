@@ -1,0 +1,605 @@
+{
+ "exotics": {
+  "exo_lard_chassis_1": {
+   "text": "+30% Lard tank capacity, and the first 40 Lard units from a full tank deal +50%",
+   "stats": {
+    "capacity_pct": 0.3
+   },
+   "mechanics": {
+    "primer_units": 40,
+    "primer_bonus": 0.5
+   }
+  },
+  "exo_lard_chassis_2": {
+   "text": "The Lard tank refills 50% faster (twice as fast while another tank fires), and Lard stacks +20% damage",
+   "stats": {
+    "regen_pct": 0.5,
+    "potency_pct": 0.2
+   },
+   "mechanics": {
+    "inactive_regen": 1.0
+   }
+  },
+  "exo_lard_chassis_3": {
+   "text": "The first 100 Lard units from a full tank deal +120%, and its tank refills twice as fast while another fires",
+   "stats": {},
+   "mechanics": {
+    "primer_units": 100,
+    "primer_bonus": 1.2,
+    "inactive_regen": 1.0
+   }
+  },
+  "exo_lard_pump_1": {
+   "text": "Lard stacks +15% damage, and burning Lard kills splash 1 stack nearby (50 px)",
+   "stats": {
+    "potency_pct": 0.15
+   },
+   "mechanics": {
+    "explode_stacks": 1,
+    "explode_radius": 50.0
+   }
+  },
+  "exo_lard_pump_3": {
+   "text": "Swapping to Lard fires +100% flow for 2 s; Lard stacks +50% damage",
+   "stats": {
+    "potency_pct": 0.5
+   },
+   "mechanics": {
+    "swap_flow": 1.0
+   }
+  },
+  "exo_lard_igniter_2": {
+   "text": "Burning Lard kills explode for 3 stacks (110 px)",
+   "stats": {},
+   "mechanics": {
+    "explode_stacks": 3,
+    "explode_radius": 110.0
+   }
+  },
+  "exo_lard_filter_3": {
+   "text": "Lard stacks +50% damage, and mutants burning with it die at once under 12% health",
+   "stats": {
+    "potency_pct": 0.5
+   },
+   "mechanics": {
+    "shatter": 0.12
+   }
+  },
+  "exo_lard_shroud_1": {
+   "text": "Lard runs 25% cooler, and mutants burning with it slow 6%",
+   "stats": {
+    "heat_pct": -0.25
+   },
+   "mechanics": {
+    "chill": 0.06
+   }
+  },
+  "exo_lard_nozzle_3": {
+   "text": "Lard stacks +30% beyond 300 px, and burning Lard kills splash 2 stacks (70 px)",
+   "stats": {},
+   "mechanics": {
+    "far_bonus": 0.3,
+    "explode_stacks": 2,
+    "explode_radius": 70.0
+   }
+  },
+  "exo_lard_tankmod_2": {
+   "text": "Elites take +60% from Lard, and the first Lard unit to hit an elite each second applies 3 stacks",
+   "stats": {},
+   "mechanics": {
+    "elite_bonus": 0.6,
+    "deadeye": 3
+   }
+  },
+  "exo_napalm_chassis_1": {
+   "text": "+30% Napalm tank capacity, and the first 40 Napalm units from a full tank deal +50%",
+   "stats": {
+    "capacity_pct": 0.3
+   },
+   "mechanics": {
+    "primer_units": 40,
+    "primer_bonus": 0.5
+   }
+  },
+  "exo_napalm_chassis_2": {
+   "text": "The Napalm tank refills 50% faster (twice as fast while another tank fires), and Napalm stacks +20% damage",
+   "stats": {
+    "regen_pct": 0.5,
+    "potency_pct": 0.2
+   },
+   "mechanics": {
+    "inactive_regen": 1.0
+   }
+  },
+  "exo_napalm_chassis_3": {
+   "text": "The first 100 Napalm units from a full tank deal +120%, and its tank refills twice as fast while another fires",
+   "stats": {},
+   "mechanics": {
+    "primer_units": 100,
+    "primer_bonus": 1.2,
+    "inactive_regen": 1.0
+   }
+  },
+  "exo_napalm_pump_1": {
+   "text": "Napalm stacks +15% damage, and burning Napalm kills splash 1 stack nearby (50 px)",
+   "stats": {
+    "potency_pct": 0.15
+   },
+   "mechanics": {
+    "explode_stacks": 1,
+    "explode_radius": 50.0
+   }
+  },
+  "exo_napalm_pump_3": {
+   "text": "Swapping to Napalm fires +100% flow for 2 s; Napalm stacks +50% damage",
+   "stats": {
+    "potency_pct": 0.5
+   },
+   "mechanics": {
+    "swap_flow": 1.0
+   }
+  },
+  "exo_napalm_igniter_2": {
+   "text": "Burning Napalm kills explode for 3 stacks (110 px)",
+   "stats": {},
+   "mechanics": {
+    "explode_stacks": 3,
+    "explode_radius": 110.0
+   }
+  },
+  "exo_napalm_filter_3": {
+   "text": "Napalm stacks +50% damage, and mutants burning with it die at once under 12% health",
+   "stats": {
+    "potency_pct": 0.5
+   },
+   "mechanics": {
+    "shatter": 0.12
+   }
+  },
+  "exo_napalm_shroud_1": {
+   "text": "Napalm runs 25% cooler, and mutants burning with it slow 6%",
+   "stats": {
+    "heat_pct": -0.25
+   },
+   "mechanics": {
+    "chill": 0.06
+   }
+  },
+  "exo_napalm_tankmod_2": {
+   "text": "Elites take +60% from Napalm, and the first Napalm unit to hit an elite each second applies 3 stacks",
+   "stats": {},
+   "mechanics": {
+    "elite_bonus": 0.6,
+    "deadeye": 3
+   }
+  },
+  "exo_thermite_chassis_1": {
+   "text": "+30% Thermite tank capacity, and the first 40 Thermite units from a full tank deal +50%",
+   "stats": {
+    "capacity_pct": 0.3
+   },
+   "mechanics": {
+    "primer_units": 40,
+    "primer_bonus": 0.5
+   }
+  },
+  "exo_thermite_chassis_2": {
+   "text": "The Thermite tank refills 50% faster (twice as fast while another tank fires), and Thermite stacks +20% damage",
+   "stats": {
+    "regen_pct": 0.5,
+    "potency_pct": 0.2
+   },
+   "mechanics": {
+    "inactive_regen": 1.0
+   }
+  },
+  "exo_thermite_chassis_3": {
+   "text": "The first 100 Thermite units from a full tank deal +120%, and its tank refills twice as fast while another fires",
+   "stats": {},
+   "mechanics": {
+    "primer_units": 100,
+    "primer_bonus": 1.2,
+    "inactive_regen": 1.0
+   }
+  },
+  "exo_thermite_pump_1": {
+   "text": "Thermite stacks +15% damage, and burning Thermite kills splash 1 stack nearby (50 px)",
+   "stats": {
+    "potency_pct": 0.15
+   },
+   "mechanics": {
+    "explode_stacks": 1,
+    "explode_radius": 50.0
+   }
+  },
+  "exo_thermite_pump_3": {
+   "text": "Swapping to Thermite fires +100% flow for 2 s; Thermite stacks +50% damage",
+   "stats": {
+    "potency_pct": 0.5
+   },
+   "mechanics": {
+    "swap_flow": 1.0
+   }
+  },
+  "exo_thermite_igniter_2": {
+   "text": "Burning Thermite kills explode for 3 stacks (110 px)",
+   "stats": {},
+   "mechanics": {
+    "explode_stacks": 3,
+    "explode_radius": 110.0
+   }
+  },
+  "exo_thermite_shroud_1": {
+   "text": "Thermite runs 25% cooler, and mutants burning with it slow 6%",
+   "stats": {
+    "heat_pct": -0.25
+   },
+   "mechanics": {
+    "chill": 0.06
+   }
+  },
+  "exo_thermite_nozzle_3": {
+   "text": "Thermite stacks +30% beyond 300 px, and burning Thermite kills splash 2 stacks (70 px)",
+   "stats": {},
+   "mechanics": {
+    "far_bonus": 0.3,
+    "explode_stacks": 2,
+    "explode_radius": 70.0
+   }
+  },
+  "exo_thermite_tankmod_2": {
+   "text": "Elites take +60% from Thermite, and the first Thermite unit to hit an elite each second applies 3 stacks",
+   "stats": {},
+   "mechanics": {
+    "elite_bonus": 0.6,
+    "deadeye": 3
+   }
+  },
+  "exo_ion_chassis_1": {
+   "text": "+30% Ion Gel tank capacity, and the first 40 Ion Gel units from a full tank deal +50%",
+   "stats": {
+    "capacity_pct": 0.3
+   },
+   "mechanics": {
+    "primer_units": 40,
+    "primer_bonus": 0.5
+   }
+  },
+  "exo_ion_chassis_2": {
+   "text": "The Ion Gel tank refills 50% faster (twice as fast while another tank fires), and Ion Gel stacks +20% damage",
+   "stats": {
+    "regen_pct": 0.5,
+    "potency_pct": 0.2
+   },
+   "mechanics": {
+    "inactive_regen": 1.0
+   }
+  },
+  "exo_ion_chassis_3": {
+   "text": "The first 100 Ion Gel units from a full tank deal +120%, and its tank refills twice as fast while another fires",
+   "stats": {},
+   "mechanics": {
+    "primer_units": 100,
+    "primer_bonus": 1.2,
+    "inactive_regen": 1.0
+   }
+  },
+  "exo_ion_pump_1": {
+   "text": "Ion Gel stacks +15% damage, and burning Ion Gel kills splash 1 stack nearby (50 px)",
+   "stats": {
+    "potency_pct": 0.15
+   },
+   "mechanics": {
+    "explode_stacks": 1,
+    "explode_radius": 50.0
+   }
+  },
+  "exo_ion_pump_3": {
+   "text": "Swapping to Ion Gel fires +100% flow for 2 s; Ion Gel stacks +50% damage",
+   "stats": {
+    "potency_pct": 0.5
+   },
+   "mechanics": {
+    "swap_flow": 1.0
+   }
+  },
+  "exo_ion_igniter_2": {
+   "text": "Burning Ion Gel kills explode for 3 stacks (110 px)",
+   "stats": {},
+   "mechanics": {
+    "explode_stacks": 3,
+    "explode_radius": 110.0
+   }
+  },
+  "exo_ion_shroud_1": {
+   "text": "Ion Gel runs 25% cooler, and mutants burning with it slow 6%",
+   "stats": {
+    "heat_pct": -0.25
+   },
+   "mechanics": {
+    "chill": 0.06
+   }
+  },
+  "exo_ion_nozzle_3": {
+   "text": "Ion Gel stacks +30% beyond 300 px, and burning Ion Gel kills splash 2 stacks (70 px)",
+   "stats": {},
+   "mechanics": {
+    "far_bonus": 0.3,
+    "explode_stacks": 2,
+    "explode_radius": 70.0
+   }
+  },
+  "exo_ion_tankmod_2": {
+   "text": "Elites take +60% from Ion Gel, and the first Ion Gel unit to hit an elite each second applies 3 stacks",
+   "stats": {},
+   "mechanics": {
+    "elite_bonus": 0.6,
+    "deadeye": 3
+   }
+  },
+  "exo_hooch_chassis_1": {
+   "text": "+30% Hooch tank capacity, and the first 40 Hooch units from a full tank deal +50%",
+   "stats": {
+    "capacity_pct": 0.3
+   },
+   "mechanics": {
+    "primer_units": 40,
+    "primer_bonus": 0.5
+   }
+  },
+  "exo_hooch_chassis_2": {
+   "text": "The Hooch tank refills 50% faster (twice as fast while another tank fires), and Hooch stacks +20% damage",
+   "stats": {
+    "regen_pct": 0.5,
+    "potency_pct": 0.2
+   },
+   "mechanics": {
+    "inactive_regen": 1.0
+   }
+  },
+  "exo_hooch_chassis_3": {
+   "text": "The first 100 Hooch units from a full tank deal +120%, and its tank refills twice as fast while another fires",
+   "stats": {},
+   "mechanics": {
+    "primer_units": 100,
+    "primer_bonus": 1.2,
+    "inactive_regen": 1.0
+   }
+  },
+  "exo_hooch_pump_1": {
+   "text": "Hooch stacks +15% damage, and burning Hooch kills splash 1 stack nearby (50 px)",
+   "stats": {
+    "potency_pct": 0.15
+   },
+   "mechanics": {
+    "explode_stacks": 1,
+    "explode_radius": 50.0
+   }
+  },
+  "exo_hooch_pump_3": {
+   "text": "Swapping to Hooch fires +100% flow for 2 s; Hooch stacks +50% damage",
+   "stats": {
+    "potency_pct": 0.5
+   },
+   "mechanics": {
+    "swap_flow": 1.0
+   }
+  },
+  "exo_hooch_igniter_2": {
+   "text": "Burning Hooch kills explode for 3 stacks (110 px)",
+   "stats": {},
+   "mechanics": {
+    "explode_stacks": 3,
+    "explode_radius": 110.0
+   }
+  },
+  "exo_hooch_filter_3": {
+   "text": "Hooch stacks +50% damage, and mutants burning with it die at once under 12% health",
+   "stats": {
+    "potency_pct": 0.5
+   },
+   "mechanics": {
+    "shatter": 0.12
+   }
+  },
+  "exo_hooch_shroud_1": {
+   "text": "Hooch runs 25% cooler, and mutants burning with it slow 6%",
+   "stats": {
+    "heat_pct": -0.25
+   },
+   "mechanics": {
+    "chill": 0.06
+   }
+  },
+  "exo_hooch_nozzle_3": {
+   "text": "Hooch stacks +30% beyond 300 px, and burning Hooch kills splash 2 stacks (70 px)",
+   "stats": {},
+   "mechanics": {
+    "far_bonus": 0.3,
+    "explode_stacks": 2,
+    "explode_radius": 70.0
+   }
+  },
+  "exo_hooch_tankmod_2": {
+   "text": "Elites take +60% from Hooch, and the first Hooch unit to hit an elite each second applies 3 stacks",
+   "stats": {},
+   "mechanics": {
+    "elite_bonus": 0.6,
+    "deadeye": 3
+   }
+  },
+  "exo_rad_chassis_1": {
+   "text": "+30% Rad Syrup tank capacity, and the first 40 Rad Syrup units from a full tank deal +50%",
+   "stats": {
+    "capacity_pct": 0.3
+   },
+   "mechanics": {
+    "primer_units": 40,
+    "primer_bonus": 0.5
+   }
+  },
+  "exo_rad_chassis_2": {
+   "text": "The Rad Syrup tank refills 50% faster (twice as fast while another tank fires), and Rad Syrup stacks +20% damage",
+   "stats": {
+    "regen_pct": 0.5,
+    "potency_pct": 0.2
+   },
+   "mechanics": {
+    "inactive_regen": 1.0
+   }
+  },
+  "exo_rad_chassis_3": {
+   "text": "The first 100 Rad Syrup units from a full tank deal +120%, and its tank refills twice as fast while another fires",
+   "stats": {},
+   "mechanics": {
+    "primer_units": 100,
+    "primer_bonus": 1.2,
+    "inactive_regen": 1.0
+   }
+  },
+  "exo_rad_pump_1": {
+   "text": "Rad Syrup stacks +15% damage, and burning Rad Syrup kills splash 1 stack nearby (50 px)",
+   "stats": {
+    "potency_pct": 0.15
+   },
+   "mechanics": {
+    "explode_stacks": 1,
+    "explode_radius": 50.0
+   }
+  },
+  "exo_rad_pump_3": {
+   "text": "Swapping to Rad Syrup fires +100% flow for 2 s; Rad Syrup stacks +50% damage",
+   "stats": {
+    "potency_pct": 0.5
+   },
+   "mechanics": {
+    "swap_flow": 1.0
+   }
+  },
+  "exo_rad_igniter_2": {
+   "text": "Burning Rad Syrup kills explode for 3 stacks (110 px)",
+   "stats": {},
+   "mechanics": {
+    "explode_stacks": 3,
+    "explode_radius": 110.0
+   }
+  },
+  "exo_rad_filter_3": {
+   "text": "Rad Syrup stacks +50% damage, and mutants burning with it die at once under 12% health",
+   "stats": {
+    "potency_pct": 0.5
+   },
+   "mechanics": {
+    "shatter": 0.12
+   }
+  },
+  "exo_rad_shroud_1": {
+   "text": "Rad Syrup runs 25% cooler, and mutants burning with it slow 6%",
+   "stats": {
+    "heat_pct": -0.25
+   },
+   "mechanics": {
+    "chill": 0.06
+   }
+  },
+  "exo_rad_nozzle_3": {
+   "text": "Rad Syrup stacks +30% beyond 300 px, and burning Rad Syrup kills splash 2 stacks (70 px)",
+   "stats": {},
+   "mechanics": {
+    "far_bonus": 0.3,
+    "explode_stacks": 2,
+    "explode_radius": 70.0
+   }
+  },
+  "exo_rad_tankmod_2": {
+   "text": "Elites take +60% from Rad Syrup, and the first Rad Syrup unit to hit an elite each second applies 3 stacks",
+   "stats": {},
+   "mechanics": {
+    "elite_bonus": 0.6,
+    "deadeye": 3
+   }
+  },
+  "exo_fryer_chassis_1": {
+   "text": "+30% Fryer Oil tank capacity, and the first 40 Fryer Oil units from a full tank deal +50%",
+   "stats": {
+    "capacity_pct": 0.3
+   },
+   "mechanics": {
+    "primer_units": 40,
+    "primer_bonus": 0.5
+   }
+  },
+  "exo_fryer_chassis_2": {
+   "text": "The Fryer Oil tank refills 50% faster (twice as fast while another tank fires), and Fryer Oil stacks +20% damage",
+   "stats": {
+    "regen_pct": 0.5,
+    "potency_pct": 0.2
+   },
+   "mechanics": {
+    "inactive_regen": 1.0
+   }
+  },
+  "exo_fryer_chassis_3": {
+   "text": "The first 100 Fryer Oil units from a full tank deal +120%, and its tank refills twice as fast while another fires",
+   "stats": {},
+   "mechanics": {
+    "primer_units": 100,
+    "primer_bonus": 1.2,
+    "inactive_regen": 1.0
+   }
+  },
+  "exo_fryer_pump_1": {
+   "text": "Fryer Oil stacks +15% damage, and burning Fryer Oil kills splash 1 stack nearby (50 px)",
+   "stats": {
+    "potency_pct": 0.15
+   },
+   "mechanics": {
+    "explode_stacks": 1,
+    "explode_radius": 50.0
+   }
+  },
+  "exo_fryer_pump_3": {
+   "text": "Swapping to Fryer Oil fires +100% flow for 2 s; Fryer Oil stacks +50% damage",
+   "stats": {
+    "potency_pct": 0.5
+   },
+   "mechanics": {
+    "swap_flow": 1.0
+   }
+  },
+  "exo_fryer_igniter_2": {
+   "text": "Burning Fryer Oil kills explode for 3 stacks (110 px)",
+   "stats": {},
+   "mechanics": {
+    "explode_stacks": 3,
+    "explode_radius": 110.0
+   }
+  },
+  "exo_fryer_filter_3": {
+   "text": "Fryer Oil stacks +50% damage, and mutants burning with it die at once under 12% health",
+   "stats": {
+    "potency_pct": 0.5
+   },
+   "mechanics": {
+    "shatter": 0.12
+   }
+  },
+  "exo_fryer_shroud_1": {
+   "text": "Fryer Oil runs 25% cooler, and mutants burning with it slow 6%",
+   "stats": {
+    "heat_pct": -0.25
+   },
+   "mechanics": {
+    "chill": 0.06
+   }
+  },
+  "exo_fryer_tankmod_2": {
+   "text": "Elites take +60% from Fryer Oil, and the first Fryer Oil unit to hit an elite each second applies 3 stacks",
+   "stats": {},
+   "mechanics": {
+    "elite_bonus": 0.6,
+    "deadeye": 3
+   }
+  }
+ }
+}

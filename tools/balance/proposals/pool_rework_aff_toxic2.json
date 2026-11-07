@@ -1,0 +1,9 @@
+{
+ "behaviors": {
+  "toxic": {
+   "cloud_stacks": 2,
+   "cloud_seconds": 2.0,
+   "cloud_radius": 70.0
+  }
+ }
+}

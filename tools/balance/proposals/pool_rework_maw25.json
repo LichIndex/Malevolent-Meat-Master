@@ -1,0 +1,60 @@
+{
+ "exotics": {
+  "exo_lard_nozzle_2": {
+   "text": "When a mutant burning with Lard dies, its burn jumps to 2 nearby mutants (25% of its stacks)",
+   "stats": {},
+   "mechanics": {
+    "spread_targets": 2,
+    "spread_share": 0.25
+   }
+  },
+  "exo_napalm_nozzle_2": {
+   "text": "When a mutant burning with Napalm dies, its burn jumps to 2 nearby mutants (25% of its stacks)",
+   "stats": {},
+   "mechanics": {
+    "spread_targets": 2,
+    "spread_share": 0.25
+   }
+  },
+  "exo_thermite_nozzle_2": {
+   "text": "When a mutant burning with Thermite dies, its burn jumps to 2 nearby mutants (25% of its stacks)",
+   "stats": {},
+   "mechanics": {
+    "spread_targets": 2,
+    "spread_share": 0.25
+   }
+  },
+  "exo_ion_nozzle_2": {
+   "text": "When a mutant burning with Ion Gel dies, its burn jumps to 2 nearby mutants (25% of its stacks)",
+   "stats": {},
+   "mechanics": {
+    "spread_targets": 2,
+    "spread_share": 0.25
+   }
+  },
+  "exo_hooch_nozzle_2": {
+   "text": "When a mutant burning with Hooch dies, its burn jumps to 2 nearby mutants (25% of its stacks)",
+   "stats": {},
+   "mechanics": {
+    "spread_targets": 2,
+    "spread_share": 0.25
+   }
+  },
+  "exo_rad_nozzle_2": {
+   "text": "When a mutant burning with Rad Syrup dies, its burn jumps to 2 nearby mutants (25% of its stacks)",
+   "stats": {},
+   "mechanics": {
+    "spread_targets": 2,
+    "spread_share": 0.25
+   }
+  },
+  "exo_fryer_nozzle_2": {
+   "text": "When a mutant burning with Fryer Oil dies, its burn jumps to 2 nearby mutants (25% of its stacks)",
+   "stats": {},
+   "mechanics": {
+    "spread_targets": 2,
+    "spread_share": 0.25
+   }
+  }
+ }
+}
