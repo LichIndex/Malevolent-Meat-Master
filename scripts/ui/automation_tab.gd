@@ -21,7 +21,7 @@ var _right_sc: ScrollContainer
 var _left: PanelKit
 var _right: PanelKit
 var _form := {"kind": "rep", "fac": "", "level": 1, "amount": 100, "dest": "", "mat": "scrap", "fuel": "", "slot": "nozzle",
-	"rank": 1, "count": 1, "threat": 0, "cash": 1000000}
+	"rank": 1, "count": 1, "threat": 0, "cash": 1000000, "xmat": "", "xamount": 50}
 
 
 func _ready() -> void:
@@ -225,6 +225,8 @@ func _goal_color(g: Dictionary) -> Color:
 			return Color(WorldDB.FACTIONS[f]["color"]) if WorldDB.FACTIONS.has(f) else UITheme.ACCENT
 		"exo", "bp":
 			return Color(ItemDB.EXOTIC_COLOR)
+		"exomat":
+			return Color(String(ExoticDB.MATERIALS.get(String(g.get("mat", "")), {}).get("color", "ff5ac8")))
 		"cash":
 			return UITheme.CASH
 		"threat":
@@ -306,7 +308,7 @@ func _goal_card(kit: PanelKit, i: int, g: Dictionary, active: Dictionary) -> voi
 
 
 # ----------------------------------------------------------------------- ADD GOAL
-const ADD_KINDS := ["rep", "favor", "unlock", "mats", "exo", "bp", "contract", "threat", "cash", "gear"]
+const ADD_KINDS := ["rep", "favor", "unlock", "mats", "exomat", "exo", "bp", "contract", "threat", "cash", "gear"]
 
 
 func _add_form(kit: PanelKit) -> void:
@@ -348,6 +350,20 @@ func _add_form(kit: PanelKit) -> void:
 			row.add_child(_option("GoalAmount", am.map(func(n): return UITheme.grouped(n)), maxi(0, am.find(int(_form["amount"]))), func(idx): _form["amount"] = am[idx]))
 			if not am.has(int(_form["amount"])):
 				_form["amount"] = am[0]
+		"exomat":                                         # v0.9.6: stockpile an exotic material
+			var xs: Array = ExoticDB.MAT_ORDER
+			if not xs.has(String(_form["xmat"])):
+				_form["xmat"] = xs[0]
+			row.add_child(_option("GoalExoMat", xs.map(func(m): return "%s (%s)" % [ExoticDB.MATERIALS[m]["name"], WorldDB.DESTINATIONS[ExoticDB.MATERIALS[m]["dest"]]["name"]]),
+				xs.find(_form["xmat"]), func(idx):
+					_form["xmat"] = xs[idx]
+					_rebuild()))
+			var xam := [24, 50, 100, 250, 500, 1000]
+			row.add_child(_option("GoalAmount", xam.map(func(n): return "%d" % n), maxi(0, xam.find(int(_form["xamount"]))), func(idx): _form["xamount"] = xam[idx]))
+			var xm: Dictionary = ExoticDB.MATERIALS[_form["xmat"]]
+			_small(kit, "%s DROPS AT %s FROM THREAT %d (MORE A DROP THE DEEPER YOU START), AND ITS BOSS DROPS A PILE. HAVE %d. AN EXOTIC PART OF RANK I, II, III TAKES %d, %d, %d." % [
+				String(xm["name"]).to_upper(), String(WorldDB.DESTINATIONS[xm["dest"]]["name"]).to_upper(), ExoticDB.DROP_FROM, int(G.exo_mats.get(_form["xmat"], 0)),
+				int(ExoticDB.RANK_MAT[1]), int(ExoticDB.RANK_MAT[2]), int(ExoticDB.RANK_MAT[3])], Color(String(xm["color"])))
 		"exo", "bp":
 			if String(_form["fuel"]) == "" or not FuelDB.FUELS.has(_form["fuel"]):
 				_form["fuel"] = String(G.tanks[0]["fuel"]) if not G.tanks.is_empty() and String(G.tanks[0]["fuel"]) != "" else String(FuelDB.ORDER[0])
@@ -400,6 +416,7 @@ func _form_goal() -> Dictionary:
 		"favor": return {"kind": "favor", "fac": f["fac"], "amount": f["amount"]}
 		"unlock": return {"kind": "unlock", "dest": f["dest"]}
 		"mats": return {"kind": "mats", "mat": f["mat"], "amount": f["amount"]}
+		"exomat": return {"kind": "exomat", "mat": f["xmat"], "amount": f["xamount"]}
 		"exo", "bp": return {"kind": f["kind"], "exo": ExoticDB.id_of(String(f["fuel"]), String(f["slot"]), int(f["rank"])), "count": 1}
 		"contract": return {"kind": "contract", "fac": f["fac"], "count": f["count"]}
 		"threat": return {"kind": "threat", "threat": f["threat"], "dest": f["dest"] if GameState.dest_unlocked(String(f["dest"])) or String(f["dest"]) == "" else ""}

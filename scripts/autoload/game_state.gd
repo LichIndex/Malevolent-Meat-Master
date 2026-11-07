@@ -10,7 +10,7 @@ signal kitchen_changed               # v0.8.3: pots, sauces, the counter, the sm
 signal wallet_changed                # v0.8.3: only amounts changed (Sprinkles, materials): refresh numbers and prices
 signal notify(text: String, color: Color)
 
-const SAVE_PATH := "user://meatmaster_v095_save.json"
+const SAVE_PATH := "user://meatmaster_v096_save.json"
 ## v0.7.10: three save slots. Slot 1 is SAVE_PATH; slots 2 and 3 add "_2" and "_3" before ".json"
 ## (slot_path). The slot last played is remembered in Settings (save_slot).
 const SLOT_COUNT := 3
@@ -496,6 +496,7 @@ func _set_aside(path: String) -> String:
 ## Saves from earlier versions, newest first: label, user folder, file, save version.
 ## Each version keeps its own user folder, so playing one never touches another.
 const OLD_SAVES := [
+	["v0.9.5", "MalevolentMeatMaster_v095", "meatmaster_v095_save.json", 3, 3],
 	["v0.9.4", "MalevolentMeatMaster_v094", "meatmaster_v094_save.json", 3, 3],
 	["v0.9.3", "MalevolentMeatMaster_v093", "meatmaster_v093_save.json", 3, 3],
 	["v0.9.2", "MalevolentMeatMaster_v092", "meatmaster_v092_save.json", 3, 3],
@@ -8098,8 +8099,8 @@ func scrap_unwanted_now() -> Dictionary:
 ## in a row lower its threat by 1 (start and truck), until the kit's power is up the same way.
 ## With nothing to work, the 8-Ball does what WHEN THE LIST IS EMPTY says (the lowest reputation,
 ## a missing exotic blueprint, or stop), and the crew what its own setting says.
-const GOAL_KINDS := ["gear", "rep", "favor", "unlock", "mats", "exo", "bp", "contract", "threat", "cash"]
-const GOAL_KIND_NAMES := {"rep": "Reputation", "favor": "Favor", "unlock": "Open a map", "mats": "Materials", "exo": "An exotic part",
+const GOAL_KINDS := ["gear", "rep", "favor", "unlock", "mats", "exomat", "exo", "bp", "contract", "threat", "cash"]
+const GOAL_KIND_NAMES := {"rep": "Reputation", "favor": "Favor", "unlock": "Open a map", "mats": "Materials", "exomat": "Exotic materials", "exo": "An exotic part",
 	"bp": "An exotic blueprint", "contract": "Contracts", "threat": "Best threat", "cash": "Energy Sprinkles"}
 const GOAL_LISTS := ["eb", "crew"]
 const CUT_MUTANT := {"drumettes": "skitter", "shank": "shambler", "belly": "glowbag", "ribs": "scrapper", "brisket": "hulk"}
@@ -8147,6 +8148,11 @@ func _sanitize_goal(raw) -> Dictionary:
 				return {}
 			g["mat"] = String(raw["mat"])
 			g["amount"] = maxi(1, int(raw.get("amount", 1000)))
+		"exomat":                                 # v0.9.6: stockpile one exotic material
+			if not ExoticDB.MATERIALS.has(String(raw.get("mat", ""))):
+				return {}
+			g["mat"] = String(raw["mat"])
+			g["amount"] = maxi(1, int(raw.get("amount", 50)))
 		"exo", "bp":
 			if ExoticDB.get_exotic(String(raw.get("exo", ""))).is_empty():
 				return {}
@@ -8203,6 +8209,7 @@ func _goal_key(g: Dictionary) -> String:
 		"rep", "favor", "contract": return "%s:%s" % [goal_kind(g), g.get("fac", "")]
 		"unlock", "threat": return "%s:%s" % [goal_kind(g), g.get("dest", "")]
 		"mats": return "mats:" + String(g.get("mat", ""))
+		"exomat": return "exomat:" + String(g.get("mat", ""))
 		"exo", "bp": return "%s:%s" % [goal_kind(g), g.get("exo", "")]
 		"cash": return "cash"
 	return ""
@@ -8381,6 +8388,8 @@ func goal_label(g: Dictionary) -> String:
 			return "open every map" if String(g["dest"]) == "" else "open %s" % WorldDB.DESTINATIONS[g["dest"]]["name"]
 		"mats":
 			return "%s %s" % [UITheme.grouped(int(g["amount"])), WorldDB.MATERIALS[g["mat"]]["name"]]
+		"exomat":
+			return "%s %s" % [UITheme.grouped(int(g["amount"])), ExoticDB.MATERIALS[g["mat"]]["name"]]
 		"exo":
 			var ex := ExoticDB.get_exotic(String(g["exo"]))
 			return "the %s%s" % [ex.get("name", g["exo"]), (" x%d" % int(g["count"])) if int(g["count"]) > 1 else ""]
@@ -8434,6 +8443,8 @@ func goal_done(g: Dictionary) -> bool:
 		"mats":
 			# v0.8.6: past the biggest Shed, a full Shed is as far as it goes
 			return float(mats.get(g["mat"], 0.0)) >= minf(float(g["amount"]), float(mat_cap()) if upgrade_maxed("shed") else INF)
+		"exomat":
+			return int(exo_mats.get(g["mat"], 0)) >= int(g["amount"])
 		"exo":
 			return _exo_owned(String(g["exo"])) >= int(g["count"])
 		"bp":
@@ -8494,6 +8505,8 @@ func goal_progress(g: Dictionary) -> float:
 			return 1.0 if dest_unlocked(String(g["dest"])) else 0.0
 		"mats":
 			return clampf(float(mats.get(g["mat"], 0.0)) / float(g["amount"]), 0.0, 1.0)
+		"exomat":
+			return clampf(float(exo_mats.get(g["mat"], 0)) / float(g["amount"]), 0.0, 1.0)
 		"exo":
 			return clampf(float(_exo_owned(String(g["exo"]))) / float(g["count"]), 0.0, 1.0)
 		"bp":
@@ -8663,21 +8676,21 @@ func _goal_plan(g: Dictionary, depth := 0, for_crew := false) -> Dictionary:
 			var cost := exotic_cost(xid)
 			var need := int(cost.get(mat, 0))
 			if int(exo_mats.get(mat, 0)) < need:
-				var md := String(ExoticDB.MATERIALS[mat]["dest"])
-				if not dest_unlocked(md):
-					return _then(goal_plan({"kind": "unlock", "dest": md}, depth + 1, for_crew), "for %s" % ExoticDB.MATERIALS[mat]["name"])
-				var hold := float(_crew_best_safe(md)) if for_crew else remote_auto_threat(md) + Balance.REMOTE_AUTO_MARGIN
-				if hold < float(ExoticDB.DROP_FROM):
-					return {"blocked": "%s drops from threat %d at %s; %s about %d there" % [ExoticDB.MATERIALS[mat]["name"],
-						ExoticDB.DROP_FROM, WorldDB.DESTINATIONS[md]["name"], "the crew's kits are safe to" if for_crew else "your kit holds", int(hold)]}
-				return {"dest": md, "why": "%s for the %s: %d of %d" % [ExoticDB.MATERIALS[mat]["name"], ex["name"], int(exo_mats.get(mat, 0)), need],
-					"leaf": g, "start": "drop"}
+				return _exomat_plan(mat, need, "for the %s" % ex["name"], g, depth, for_crew)
 			if _eb_affords(cost, _eb_floor()):
 				return {"act": "exo_craft", "exo": xid, "why": "craft the %s" % ex["name"]}
 			for m in WorldDB.MAT_ORDER:
 				if cost.has(m) and float(mats.get(m, 0.0)) < float(cost[m]):
 					return _then(goal_plan({"kind": "mats", "mat": m, "amount": int(cost[m])}, depth + 1, for_crew), "to craft the %s" % ex["name"])
+			# v0.9.6: short of Sprinkles (over the reserve): farm them, rather than wait for ever
+			var want_cash := int(cost.get("cash", 0)) + _eb_floor()
+			if cash < want_cash:
+				return _then(goal_plan({"kind": "cash", "amount": want_cash}, depth + 1, for_crew), "to craft the %s" % ex["name"])
+			if shards < int(cost.get("shards", 0)):
+				return {"blocked": "crafting the %s takes %d Blueprint Shards (have %d): break down set pieces you don't need (Loadout), or a tuxedo cat brings some" % [ex["name"], int(cost["shards"]), shards]}
 			return {"blocked": "crafting the %s takes %s" % [ex["name"], cost_text(cost)]}
+		"exomat":
+			return _exomat_plan(String(g["mat"]), int(g["amount"]), "", g, depth, for_crew)
 		"contract":
 			var fac := String(g["fac"])
 			if fac != "" and not contract_open(fac):
@@ -8754,6 +8767,23 @@ func _goal_plan(g: Dictionary, depth := 0, for_crew := false) -> Dictionary:
 			return {"dest": d, "why": "Energy Sprinkles %s of %s (meat from the deepest place the kit holds)" % [UITheme.grouped(cash), UITheme.grouped(int(g["amount"]))],
 				"leaf": g, "start": "farm"}
 	return {"blocked": "unknown goal"}
+
+
+## v0.9.6: a run for an exotic material: its home map (it drops there from threat ExoticDB.DROP_FROM,
+## more a drop the deeper you start, and the map's boss drops a pile), opening the map first if it's
+## shut. `why_for` says what it's for ("for the Tallow Feed"; "" for a material goal of its own).
+func _exomat_plan(mat: String, need: int, why_for: String, g: Dictionary, depth: int, for_crew: bool) -> Dictionary:
+	var mname := String(ExoticDB.MATERIALS[mat]["name"])
+	var md := String(ExoticDB.MATERIALS[mat]["dest"])
+	if not dest_unlocked(md):
+		return _then(goal_plan({"kind": "unlock", "dest": md}, depth + 1, for_crew), "for %s" % mname)
+	var hold := float(_crew_best_safe(md)) if for_crew else remote_auto_threat(md) + Balance.REMOTE_AUTO_MARGIN
+	if hold < float(ExoticDB.DROP_FROM):
+		return {"blocked": "%s drops from threat %d at %s; %s about %d there" % [mname,
+			ExoticDB.DROP_FROM, WorldDB.DESTINATIONS[md]["name"], "the crew's kits are safe to" if for_crew else "your kit holds", int(hold)]}
+	var have := int(exo_mats.get(mat, 0))
+	var why := ("%s %s: %d of %d" % [mname, why_for, have, need]) if why_for != "" else ("%s at %s: %d of %d" % [mname, WorldDB.DESTINATIONS[md]["name"], have, need])
+	return {"dest": md, "why": why, "leaf": g, "start": "drop"}
 
 
 ## The open map where the kit holds the highest threat (heat dials included).
@@ -8968,6 +8998,8 @@ func _goal_metric(g: Dictionary) -> float:
 			return float(favor.get(g["fac"], 0.0))
 		"mats":
 			return float(mats.get(g["mat"], 0.0))
+		"exomat":
+			return float(exo_mats.get(g["mat"], 0))
 		"exo", "bp":
 			var ex := ExoticDB.get_exotic(String(g["exo"]))
 			return float(exo_mats.get(ex.get("material", ""), 0)) + 1000.0 * _exo_owned(String(g["exo"])) + (500.0 if exotic_blueprints.has(g["exo"]) else 0.0) \
