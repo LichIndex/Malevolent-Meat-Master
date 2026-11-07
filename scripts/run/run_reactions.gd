@@ -1,0 +1,194 @@
+class_name RunReactions
+extends RefCounted
+## v0.9.4: FUEL REACTIONS (claude/fuel-reactions-spec.md). A stack of fuel B landing on a mutant
+## that burns with fuel A sets off A's reaction, when B isn't the last fuel that landed there (so it
+## rewards swapping, and holding one fuel never does it). Gun hits and gear effects count (the
+## active tank, Gatling Drum, Still Hot, Vent bursts, set pools and blasts, chains); part mutations
+## (Spreading, Toxic, Volatile) and the reactions' own products don't.
+##
+##   Lard      Spatter     part of its stacks jumps to the nearest mutant
+##   Thermite  Breach      other fuels ignore their weakness to armor here for a while
+##   Ion Gel   Static jolt a short stun (at most every JOLT_CD s)
+##   Napalm    Burn-off    its stacks burn hotter by more than they shorten
+##   Hooch     Flashover   everything its stacks had left, at once, then they're gone
+##   Rad Syrup Fallout     the arriving fuel's stacks age like Rad Syrup's for a while
+##   Fryer Oil Hot oil     other fuels hit harder against health for a while
+## Combos: Thermite + Ion (Thermal shock: shields and armor break together), Napalm + Hooch (Inferno:
+## a flashover throws Napalm onto mutants nearby), Lard + Napalm (Tar: slowed hard, burns last
+## longer), Ion + Rad (Isotope arc: a jolt carries the aged Rad stacks to the next mutant).
+## Each reaction id has a cooldown per mutant (REACT_CD). Every one is counted (`counts`) for the
+## lab and the run's summary, and shown in the fire (RunController.reaction_fx).
+
+const NAMES := {
+	"spatter": "SPATTER!", "breach": "BREACH!", "jolt": "JOLT!", "burnoff": "BURN-OFF!", "flashover": "FLASHOVER!",
+	"fallout": "FALLOUT!", "hot_oil": "HOT OIL!", "shock": "THERMAL SHOCK!", "inferno": "INFERNO!", "tar": "TAR!", "arc": "ISOTOPE ARC!",
+}
+const OF_FUEL := {
+	"fuel_lard": "spatter", "fuel_thermite": "breach", "fuel_ion": "jolt", "fuel_napalm": "burnoff",
+	"fuel_hooch": "flashover", "fuel_rad": "fallout", "fuel_fryer": "hot_oil",
+}
+
+var run                              # RunController
+var counts := {}                     # reaction id -> times it went off this run
+var _busy := false                   # (a reaction's own stacks never set off another)
+
+
+func _init(r) -> void:
+	run = r
+
+
+func on() -> bool:
+	return Balance.TUNE_REACTIONS > 0.0
+
+
+func fuel_of(key: int) -> String:
+	var tanks: Array = run.lo["tanks"]
+	return String(tanks[key].get("fuel", "")) if key >= 0 and key < tanks.size() else ""
+
+
+## Stacks of tank `key` just landed on `e` (from a source that counts).
+func landed(e: Enemy, key: int) -> void:
+	if _busy or e.dead or not on():
+		return
+	var fb := fuel_of(key)
+	if fb == "":
+		return
+	var changed := e.last_fuel != "" and e.last_fuel != fb
+	e.last_fuel = fb
+	if not changed:
+		return
+	var lc: float = e.local_clock(run.clock)
+	var burning := {}                # fuel -> tank key, for every other fuel burning here
+	for k in e.burns:
+		var f := fuel_of(int(k))
+		if f != "" and f != fb and (e.burns[k] as BurnStacks).stack_count > 0:
+			burning[f] = int(k)
+	if burning.is_empty():
+		return
+	_busy = true
+	var jolted := false
+	var flashed := false
+	for fa in burning:
+		var ka: int = burning[fa]
+		match String(OF_FUEL.get(fa, "")):
+			"spatter":
+				if _ready(e, "spatter"):
+					_spatter(e, ka, lc)
+			"breach":
+				if _ready(e, "breach"):
+					e.breach_until = run.clock + Balance.BREACH_SECONDS * Balance.TUNE_REACTIONS
+					_went(e, "breach", ka)
+			"jolt":
+				if run.clock - float(e.react_t.get("jolt", -99.0)) >= Balance.JOLT_CD:
+					e.react_t["jolt"] = run.clock
+					e.stun = maxf(e.stun, Balance.JOLT_STUN * Balance.TUNE_REACTIONS * (0.5 if e.boss else 1.0))
+					jolted = true
+					_went(e, "jolt", ka)
+			"burnoff":
+				if _ready(e, "burnoff"):
+					var dmg := 1.0 + (Balance.BURNOFF_DMG - 1.0) * Balance.TUNE_REACTIONS
+					(e.burns[ka] as BurnStacks).rescale(lc, Balance.BURNOFF_TIME, dmg)
+					_went(e, "burnoff", ka)
+			"flashover":
+				if _ready(e, "flashover"):
+					flashed = true
+					_flashover(e, ka, lc)
+			"fallout":
+				if _ready(e, "fallout"):
+					e.fallout[key] = run.clock + Balance.FALLOUT_SECONDS * Balance.TUNE_REACTIONS
+					_went(e, "fallout", ka)
+			"hot_oil":
+				if _ready(e, "hot_oil"):
+					e.hot_oil_until = run.clock + Balance.HOT_OIL_SECONDS
+					_went(e, "hot_oil", ka)
+	# the combos: the pair of fuels here, one burning and one landing
+	var pair := {fb: true}
+	for fa in burning:
+		pair[fa] = true
+	if pair.has("fuel_thermite") and pair.has("fuel_ion") and (fb == "fuel_thermite" or fb == "fuel_ion") \
+			and run.clock - float(e.react_t.get("shock", -99.0)) >= Balance.SHOCK_CD:
+		e.react_t["shock"] = run.clock
+		var share := minf(0.9, Balance.SHOCK_SHARE * Balance.TUNE_REACTIONS)
+		e.pools["shield"] *= 1.0 - share
+		e.pools["armor"] *= 1.0 - share
+		_went(e, "shock", key)
+	if flashed and (fb == "fuel_napalm" or burning.has("fuel_napalm")):
+		_inferno(e, lc)
+	if pair.has("fuel_lard") and pair.has("fuel_napalm") and (fb == "fuel_lard" or fb == "fuel_napalm") and _ready(e, "tar"):
+		e.tar_until = run.clock + Balance.TAR_SECONDS
+		for k in e.burns:
+			(e.burns[k] as BurnStacks).extend(lc, Balance.TAR_EXTEND * Balance.TUNE_REACTIONS)
+		_went(e, "tar", key)
+	if jolted and burning.has("fuel_rad") or jolted and fb == "fuel_rad":
+		_arc(e, lc)
+	_busy = false
+
+
+func _ready(e: Enemy, id: String) -> bool:
+	if run.clock - float(e.react_t.get(id, -99.0)) < Balance.REACT_CD:
+		return false
+	e.react_t[id] = run.clock
+	return true
+
+
+func _went(e: Enemy, id: String, key: int) -> void:
+	counts[id] = int(counts.get(id, 0)) + 1
+	run.reaction_fx(e, id, key)
+
+
+func _spatter(e: Enemy, ka: int, lc: float) -> void:
+	var near: Array = run.effects._nearest(e.position, 1, Balance.SPATTER_REACH, {e: true})
+	if near.is_empty():
+		return
+	var n: Enemy = near[0]
+	var now: float = n.local_clock(run.clock)
+	for lot in (e.burns[ka] as BurnStacks).sample(minf(1.0, Balance.SPATTER_SHARE * Balance.TUNE_REACTIONS), lc):
+		n.add_stacks(ka, float(lot[1]), int(lot[2]), now + float(lot[0]))
+	_went(e, "spatter", ka)
+	run.reaction_link(e, n, "spatter", ka)
+
+
+func _flashover(e: Enemy, ka: int, lc: float) -> void:
+	var b: BurnStacks = e.burns[ka]
+	var left := b.remaining_damage(lc)
+	b.clear()
+	var prof: Dictionary = run.lo["tanks"][ka]
+	var mult := 1.0 + (Balance.FLASHOVER_MULT - 1.0) * Balance.TUNE_REACTIONS
+	if left > 0.0:
+		e.apply_burn(left * mult, {"health": prof["mult_health"], "shield": prof["mult_shield"], "armor": prof["mult_armor"]})
+		e.last_damage = run.clock
+	_went(e, "flashover", ka)
+
+
+func _inferno(e: Enemy, lc: float) -> void:
+	var kn := -1
+	for k in e.burns:
+		if fuel_of(int(k)) == "fuel_napalm" and (e.burns[k] as BurnStacks).stack_count > 0:
+			kn = int(k)
+	if kn < 0:
+		return
+	var lots := (e.burns[kn] as BurnStacks).sample(minf(1.0, Balance.INFERNO_SHARE * Balance.TUNE_REACTIONS), lc)
+	for n in run.effects._nearest(e.position, Balance.INFERNO_TARGETS, Balance.SPATTER_REACH, {e: true}):
+		var now: float = n.local_clock(run.clock)
+		for lot in lots:
+			n.add_stacks(kn, float(lot[1]), int(lot[2]), now + float(lot[0]))
+		run.reaction_link(e, n, "inferno", kn)
+	_went(e, "inferno", kn)
+
+
+func _arc(e: Enemy, lc: float) -> void:
+	var kr := -1
+	for k in e.burns:
+		if fuel_of(int(k)) == "fuel_rad" and (e.burns[k] as BurnStacks).stack_count > 0:
+			kr = int(k)
+	if kr < 0:
+		return
+	var near: Array = run.effects._nearest(e.position, 1, Balance.ARC_REACH, {e: true})
+	if near.is_empty():
+		return
+	var n: Enemy = near[0]
+	var now: float = n.local_clock(run.clock)
+	for lot in (e.burns[kr] as BurnStacks).sample_aged(minf(1.0, Balance.ARC_SHARE * Balance.TUNE_REACTIONS), lc):
+		n.add_stacks(kr, float(lot[1]), int(lot[2]), now + float(lot[0]), now - float(lot[3]))
+	_went(e, "arc", kr)
+	run.reaction_link(e, n, "arc", kr)

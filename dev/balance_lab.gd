@@ -32,7 +32,9 @@ const COLUMNS := ["id", "seed", "dest", "dial", "end", "time", "threat", "kills"
 	"salvage", "uptime", "dry", "cooling", "swaps", "peak_enemies", "flow", "cone", "range", "peak_dps",
 	"fuels", "sets", "behaviors", "wall_ms",
 	# v0.4: endgame loot and modifiers
-	"mutagen", "mutators", "sal_q", "sal_t4", "sal_keys", "sal_sets", "fried", "lanes"]
+	"mutagen", "mutators", "sal_q", "sal_t4", "sal_keys", "sal_sets", "fried", "lanes",
+	# v0.9.3: bosses killed; v0.9.4: fuel reactions ("id:n|...")
+	"bosses", "reactions"]
 
 var jobs: Array = []
 var job_i := -1
@@ -159,7 +161,8 @@ func _record(end: String) -> void:
 	for k in run.fried:
 		fried += int(run.fried[k][0])
 	row.append_array([run.mutagen, run.mutators.size(), "|".join(PackedStringArray(q.map(func(v): return str(v)))), t4, keys, sp, fried,
-		"|".join(PackedStringArray(run.lo.get("lanes", [])))])
+		"|".join(PackedStringArray(run.lo.get("lanes", []))), run.boss_kills,
+		"|".join(PackedStringArray(run.reactions.counts.keys().map(func(k): return "%s:%d" % [k, int(run.reactions.counts[k])]))) if run.reactions else ""])
 	out.store_line(",".join(PackedStringArray(row.map(func(v): return str(v)))))
 	out.flush()
 	_ran += 1
