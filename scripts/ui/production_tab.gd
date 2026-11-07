@@ -27,6 +27,8 @@ var _subtabs: HBoxContainer
 var _scroll: ScrollContainer
 var _panel: PanelKit
 var _tickers: Array = []        # Callables refreshed every idle tick
+var eye: OverseerEye                 # v0.7.12: the Overseer, floating over the yard
+var _eye_row: Button
 var workbench := WorkbenchPanel.new()
 var kitchen := KitchenPanel.new()
 
@@ -63,7 +65,22 @@ func _ready() -> void:
 	show_b.tooltip_text = "Bring the yard and shack picture back."
 	show_b.pressed.connect(set_map_open.bind(true))
 	_strip.add_child(show_b)
+	_eye_row = UITheme.button("THE OVERSEER")
+	_eye_row.name = "OverseerRow"
+	_eye_row.toggle_mode = true
+	_eye_row.focus_mode = Control.FOCUS_NONE
+	_eye_row.alignment = HORIZONTAL_ALIGNMENT_LEFT
+	_eye_row.custom_minimum_size = Vector2(0, 29)
+	_eye_row.add_theme_font_size_override("font_size", 14)
+	_eye_row.pressed.connect(_select.bind({"kind": "overseer"}))
+	_strip.add_child(_eye_row)
 	_build_spots()
+	eye = OverseerEye.new()
+	eye.name = "OverseerEye"
+	eye.position = Vector2(206, 0)
+	eye.tooltip_text = "The Overseer"
+	eye.clicked.connect(func(): _select({"kind": "overseer"}))
+	_scene.add_child(eye)
 	var hide_b := UITheme.button("HIDE MAP")
 	hide_b.name = "HideMap"
 	hide_b.position = Vector2(6, 6)
@@ -186,6 +203,12 @@ func _spot(rect: Rect2, sel: Dictionary) -> void:
 
 
 func _refresh_spots() -> void:
+	if eye:
+		eye.state = "asleep" if GameState.overseer.is_empty() else ("on" if GameState.overseer_on() else "off")
+		eye.tooltip_text = "THE OVERSEER: " + ("ASLEEP. CLICK TO WAKE IT (HIRE, FREE)" if GameState.overseer.is_empty() else
+			("WATCHING: IT BUYS PRODUCTION UPGRADES" if GameState.overseer_on() else "DOZING (SWITCHED OFF)"))
+		_eye_row.text = "THE OVERSEER  " + ("ASLEEP" if GameState.overseer.is_empty() else ("WATCHING" if GameState.overseer_on() else "OFF"))
+		_eye_row.set_pressed_no_signal(_sel["kind"] == "overseer")
 	for s in _spots:
 		var sel: Dictionary = s["sel"]
 		var b: Button = s["btn"]
@@ -302,6 +325,8 @@ func _rebuild() -> void:
 			_freezer_panel()
 		"pantry":
 			_pantry_panel()
+		"overseer":
+			_overseer_panel()
 	_restore_scroll.call_deferred(keep)
 
 
@@ -582,6 +607,94 @@ func _raw_list(kit: PanelKit) -> void:
 
 
 # ======================================================================= actions
+# ----------------------------------------------------------------------- v0.7.12: the Overseer
+func _overseer_panel() -> void:
+	var o := GameState.overseer
+	_panel.header("The Overseer", UITheme.ACCENT, "", "A big floating eye")
+	if o.is_empty():
+		_panel.note("SOMETHING VAST WATCHES FROM ABOVE THE YARD. WAKE IT (NO FEE) AND IT BUYS PRODUCTION UPGRADES FOR YOU: THE CHEAPEST ONE YOU CAN AFFORD FIRST, ONE EVERY %d S AT MOST, NEVER TOUCHING THE SHARE OF YOUR ENERGY SPRINKLES IT KEEPS BACK. YOU PICK WHAT IT MAY BUY." % int(Balance.OVERSEER_EVERY), UITheme.TEXT)
+		var hb := _panel.action("WAKE THE OVERSEER", {}, func():
+			GameState.hire_overseer()
+			Sfx.play("buy", -6.0), true)
+		hb.name = "HireOverseer"
+		return
+	var on := GameState.overseer_on()
+	var row := HBoxContainer.new()
+	row.name = "OverseerOnRow"
+	_panel.add_child(row)
+	var l := UITheme.label("WATCHING" if on else "SWITCHED OFF", UITheme.SIZE_SMALL, UITheme.GOOD if on else UITheme.TEXT_DIM)
+	l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	row.add_child(l)
+	var tb := UITheme.button("ON" if on else "OFF")
+	tb.name = "OverseerToggle"
+	tb.toggle_mode = true
+	tb.set_pressed_no_signal(on)
+	tb.custom_minimum_size = Vector2(64, 34)
+	tb.pressed.connect(func():
+		GameState.set_overseer(not GameState.overseer_on())
+		Sfx.play("ui_click", -8.0))
+	row.add_child(tb)
+	var nxt := _panel.note("", UITheme.ACCENT)
+	nxt.name = "OverseerNext"
+	var upd := func():
+		if not is_instance_valid(nxt):
+			return
+		var n := GameState.overseer_next()
+		if not n.is_empty():
+			nxt.text = "NEXT: %s  ·  %s" % [String(n["label"]).to_upper(), GameState.cost_text(n["cost"])]
+		else:
+			var opts := GameState.overseer_options()
+			nxt.text = ("SAVING UP FOR %s  ·  %s" % [String(opts[0]["label"]).to_upper(), GameState.cost_text(opts[0]["cost"])]) if not opts.is_empty() else "NOTHING LEFT TO BUY IN ITS GROUPS."
+	upd.call()
+	add_ticker(upd)
+	_panel.note("IT KEEPS BACK", UITheme.TEXT_DIM)
+	var rrow := HBoxContainer.new()
+	rrow.name = "OverseerReserve"
+	rrow.add_theme_constant_override("separation", 3)
+	_panel.add_child(rrow)
+	for r in Balance.OVERSEER_RESERVES:
+		var rb := UITheme.button("%d%%" % int(round(float(r) * 100.0)))
+		rb.name = "keep_%d" % int(round(float(r) * 100.0))
+		rb.toggle_mode = true
+		rb.set_pressed_no_signal(absf(float(o.get("reserve", 0.25)) - float(r)) < 0.001)
+		rb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		rb.custom_minimum_size = Vector2(0, 32)
+		rb.tooltip_text = "Of your Energy Sprinkles, untouched by what it buys."
+		rb.pressed.connect(func():
+			GameState.set_overseer_reserve(float(r))
+			Sfx.play("ui_click", -8.0))
+		rrow.add_child(rb)
+	_panel.note("WHAT IT MAY BUY", UITheme.TEXT_DIM)
+	for c in GameState.OVERSEER_CATS:
+		var crow := HBoxContainer.new()
+		crow.name = "cat_" + c
+		_panel.add_child(crow)
+		var cl := UITheme.label(String(GameState.OVERSEER_CAT_NAMES[c]).to_upper(), 15, UITheme.TEXT)
+		cl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		cl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		crow.add_child(cl)
+		var cur := bool(o["cats"].get(c, false))
+		var cb := UITheme.button("ON" if cur else "OFF")
+		cb.name = "Toggle"
+		cb.toggle_mode = true
+		cb.set_pressed_no_signal(cur)
+		cb.custom_minimum_size = Vector2(64, 32)
+		cb.pressed.connect(func():
+			GameState.set_overseer_cat(c, not bool(GameState.overseer["cats"].get(c, false)))
+			Sfx.play("ui_click", -8.0))
+		crow.add_child(cb)
+	_panel.note("NEW STILL ATTACHMENTS ARE YOUR CHOICE: IT ONLY LEVELS ONES YOU'VE FITTED. IT WORKS WHILE THE GAME RUNS (RUNS TOO, QUIETLY), NOT WHILE IT'S CLOSED.", UITheme.TEXT_DIM)
+	_panel.sep()
+	_panel.stat("Bought", "%d upgrades" % int(o.get("bought", 0)))
+	_panel.stat("Spent", UITheme.money(int(o.get("spent", 0))), UITheme.CASH)
+	if String(o.get("last", "")) != "":
+		_panel.stat("Last", String(o["last"]))
+	var db := _panel.action("CLOSE THE EYE (DISMISS IT)", {}, func():
+		GameState.dismiss_overseer()
+		Sfx.play("ui_click", -8.0), true)
+	db.name = "DismissOverseer"
+
+
 func _expand() -> void:
 	if GameState.expand():
 		Sfx.play("craft", -4.0)

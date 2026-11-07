@@ -95,8 +95,8 @@ func _hub() -> Node:
 func _identity() -> void:
 	var dir := String(ProjectSettings.get_setting("application/config/custom_user_dir_name"))
 	# (v0.7.8 runs these checks too)
-	check(dir in ["MalevolentMeatMaster_v077", "MalevolentMeatMaster_v078", "MalevolentMeatMaster_v079", "MalevolentMeatMaster_v0710", "MalevolentMeatMaster_v0711"] and GameState.SAVE_PATH == "user://meatmaster_%s_save.json" % dir.trim_prefix("MalevolentMeatMaster_"), "this build keeps its own save folder and file")
-	check(str(GameState.OLD_SAVES[0][0]) in ["v0.7.6", "v0.7.7", "v0.7.8", "v0.7.9", "v0.7.10"] and str(GameState.OLD_SAVES[0][1]) != dir, "the newest older build's save is the first one offered for import")
+	check(dir in ["MalevolentMeatMaster_v077", "MalevolentMeatMaster_v078", "MalevolentMeatMaster_v079", "MalevolentMeatMaster_v0710", "MalevolentMeatMaster_v0711", "MalevolentMeatMaster_v0712"] and GameState.SAVE_PATH == "user://meatmaster_%s_save.json" % dir.trim_prefix("MalevolentMeatMaster_"), "this build keeps its own save folder and file")
+	check(str(GameState.OLD_SAVES[0][0]) in ["v0.7.6", "v0.7.7", "v0.7.8", "v0.7.9", "v0.7.10", "v0.7.11"] and str(GameState.OLD_SAVES[0][1]) != dir, "the newest older build's save is the first one offered for import")
 	check(Wiki._version() == "v" + dir.trim_prefix("MalevolentMeatMaster_v").insert(1, ".").insert(3, "."), "the guide is for this build")
 
 
@@ -278,6 +278,8 @@ func _production_map() -> void:
 	check(not pt.map_open and not pt._scene.visible and pt._strip_scroll.visible and Settings.production_map == false, "HIDE MAP folds it (and Settings remembers)")
 	check(pt._right.size.x > ProductionTab.PANEL_W + 150.0, "the panel widens (%d px)" % int(pt._right.size.x))
 	var rows := pt._strip.get_child_count() - 1
+	if pt._strip.find_child("OverseerRow", false, false) != null:
+		rows -= 1                      # v0.7.12: THE OVERSEER sits under SHOW MAP
 	check(rows == pt._spots.size(), "the list has every building (%d)" % rows)
 	var truck: Button = null
 	for s in pt._spots:

@@ -611,6 +611,64 @@ func _eightball_order() -> void:
 		GameState.set_eightball_picks(not bool(GameState.eightball.get("picks", true)))
 		Sfx.play("ui_click", -8.0))
 	prow.add_child(pb)
+	# v0.7.12: equip best after each run until the ad is matched
+	var auto: bool = bool(GameState.eightball.get("auto_equip", true))
+	var miss := GameState.ad_match_missing(ad)
+	var arow := HBoxContainer.new()
+	arow.name = "EightBallAuto"
+	_panel.add_child(arow)
+	var al := UITheme.label(("EQUIP BEST AFTER EACH RUN UNTIL MATCHED" if auto else "EQUIP BEST AFTER EACH RUN: OFF (NEW LOOT FOR IT IS STILL LOCKED AND PUT ON)") +
+		("  ·  MATCHED" if miss.is_empty() else "  ·  %d TO GO" % miss.size()), 15, UITheme.TEXT if auto else UITheme.TEXT_DIM)
+	al.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	al.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	al.tooltip_text = "Still missing: " + (", ".join(PackedStringArray(miss)) if not miss.is_empty() else "nothing")
+	al.mouse_filter = Control.MOUSE_FILTER_PASS
+	arow.add_child(al)
+	var ab := UITheme.button("ON" if auto else "OFF")
+	ab.name = "EightBallAutoToggle"
+	ab.toggle_mode = true
+	ab.set_pressed_no_signal(auto)
+	ab.custom_minimum_size = Vector2(64, 34)
+	ab.tooltip_text = "On: after each run it equips the best you have for the order, until you wear the whole ad; then the queue moves on."
+	ab.pressed.connect(func():
+		GameState.set_eightball_auto_equip(not bool(GameState.eightball.get("auto_equip", true)))
+		Sfx.play("ui_click", -8.0))
+	arow.add_child(ab)
+	# the queue
+	var q: Array = GameState.eightball.get("queue", [])
+	if q.is_empty():
+		_panel.note("QUEUE: EMPTY. ADD ADS IN THE SHOWROOM (ADD TO THE QUEUE): WHEN THIS ONE IS MATCHED THE 8-BALL MOVES ON TO THE NEXT.", UITheme.TEXT_DIM)
+		return
+	_panel.note("QUEUE (FARMED IN THIS ORDER ONCE THE ONE ABOVE IS MATCHED):", UITheme.TEXT_DIM)
+	for i in q.size():
+		var qa := BuildAds.get_ad(String(q[i]))
+		var qr := HBoxContainer.new()
+		qr.name = "queue_%s" % q[i]
+		qr.add_theme_constant_override("separation", 4)
+		_panel.add_child(qr)
+		var ql := UITheme.label("%d. %s" % [i + 2, String(qa["product"]).to_upper()], 15, BuildAds.arch_color(qa["arch"]))
+		ql.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		ql.clip_text = true
+		qr.add_child(ql)
+		for spec in [["UP", -1], ["DOWN", 1]]:
+			var mb := UITheme.button(spec[0])
+			mb.name = "Move%s" % String(spec[0]).capitalize()
+			mb.custom_minimum_size = Vector2(56, 30)
+			mb.add_theme_font_size_override("font_size", 13)
+			mb.disabled = spec[1] > 0 and i == q.size() - 1
+			mb.pressed.connect(func():
+				GameState.move_order(String(q[i]), int(spec[1]))
+				Sfx.play("ui_click", -8.0))
+			qr.add_child(mb)
+		var xb := UITheme.button("X")
+		xb.name = "Unqueue"
+		xb.custom_minimum_size = Vector2(34, 30)
+		xb.add_theme_font_size_override("font_size", 13)
+		xb.tooltip_text = "Take it off the queue."
+		xb.pressed.connect(func():
+			GameState.unqueue(String(q[i]))
+			Sfx.play("ui_click", -8.0))
+		qr.add_child(xb)
 
 
 func _dial(dest: String, d: int) -> void:

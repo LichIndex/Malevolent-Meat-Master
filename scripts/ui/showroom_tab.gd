@@ -288,18 +288,50 @@ func _order(k: PanelKit, ad: Dictionary, col: Color) -> void:
 	k.add_child(_wrap(("EACH RUN IT GOES WHERE THE NEXT STEP DROPS AND BUYS THAT PLACE'S TARGETED-LOOT PICK FOR THE %s (%d SHARDS, IF IT ISN'T TODAY'S FEATURED SLOT ALREADY). " % [
 		String(ItemDB.SLOT_NAMES[tgt]).to_upper(), EndgameDB.TARGET_PICK_SHARDS] if tgt != "" else "EVERY LANE IS IN AT YOUR TOP TIER, SO IT BUYS NO TARGETED-LOOT PICKS. ") +
 		"YOUR LOADOUT IS YOURS: IT FIGHTS WITH WHAT YOU WEAR.", 15, UITheme.TEXT_DIM))
+	# v0.7.12: what the pig wears against the ad, and PUT IT ON
+	var miss := GameState.ad_match_missing(ad)
+	var wear := _wrap(("YOU WEAR IT: MATCHED." if miss.is_empty() else "YOU WEAR %s: STILL MISSING %s." % ["MOST OF IT" if miss.size() <= 3 else "PART OF IT",
+		", ".join(PackedStringArray(miss)).to_upper()]), 15, UITheme.GOOD if miss.is_empty() else UITheme.TEXT)
+	wear.name = "Wear"
+	k.add_child(wear)
+	var list := GameState.order_list()
+	var pos := list.find(ad["id"])
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 8)
 	k.add_child(row)
-	var ob := UITheme.button("CANCEL ORDER" if ordered else "ORDER IT")
+	var label := "ORDER IT"
+	var tip := "Hand this ad to the Magic 8-Ball (hired for free if it isn't yet). Switch it on with B or on the Map tab."
+	if pos == 0:
+		label = "CANCEL ORDER"
+		tip = "Stop farming for this build (the next ad in the queue takes over, or the 8-Ball goes back to the lowest-reputation turf)."
+	elif pos > 0:
+		label = "TAKE OFF THE QUEUE (#%d)" % (pos + 1)
+		tip = "It's number %d in the 8-Ball's queue: farmed once the ones before it are matched." % (pos + 1)
+	elif not list.is_empty():
+		label = "ADD TO THE QUEUE"
+		tip = "The 8-Ball is farming for %s: this one is farmed after the %d ad(s) in its list are matched." % [BuildAds.get_ad(list[0])["product"], list.size()]
+	var ob := UITheme.button(label)
 	ob.name = "Order"
 	ob.custom_minimum_size = Vector2(0, 42)
 	ob.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	ob.add_theme_font_size_override("font_size", 17)
-	ob.tooltip_text = "Stop farming for this build (the 8-Ball goes back to the lowest-reputation turf)." if ordered else \
-		"Hand this ad to the Magic 8-Ball (hired for free if it isn't yet). Switch it on with B or on the Map tab."
+	ob.add_theme_font_size_override("font_size", 16)
+	ob.clip_text = true
+	ob.tooltip_text = tip
 	ob.pressed.connect(_on_order.bind(ad["id"]))
 	row.add_child(ob)
+	var po := UITheme.button("PUT IT ON")
+	po.name = "PutOn"
+	po.custom_minimum_size = Vector2(0, 42)
+	po.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	po.add_theme_font_size_override("font_size", 16)
+	po.disabled = miss.is_empty()
+	po.tooltip_text = "Equip the best you have for this build now: its keystone, its lanes (highest tier first), 4 of its set's pieces, its exotic upgrade, its fuels and tank mods. Parts on a cat stay there."
+	po.pressed.connect(_on_put_on.bind(ad["id"]))
+	row.add_child(po)
+	var row2 := HBoxContainer.new()
+	row2.add_theme_constant_override("separation", 8)
+	k.add_child(row2)
+	row = row2
 	var lf := UITheme.button("LOOT FILTER FOR THIS BUILD")
 	lf.name = "LootFilter"
 	lf.custom_minimum_size = Vector2(0, 42)
@@ -309,16 +341,41 @@ func _order(k: PanelKit, ad: Dictionary, col: Color) -> void:
 	lf.tooltip_text = "Set the loot filter to keep this build's lanes from T%d up (plus set pieces, Malevolent parts and keystones, as always). Your filter changes only when you press this." % maxi(1, GameState.top_tier() - 1)
 	lf.pressed.connect(_on_filter.bind(ad["id"]))
 	row.add_child(lf)
+	if not GameState.eightball.is_empty():
+		var auto: bool = bool(GameState.eightball.get("auto_equip", true))
+		var ae := UITheme.button("AUTO-EQUIP: %s" % ("ON" if auto else "OFF"))
+		ae.name = "AutoEquip"
+		ae.toggle_mode = true
+		ae.set_pressed_no_signal(auto)
+		ae.custom_minimum_size = Vector2(0, 42)
+		ae.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		ae.add_theme_font_size_override("font_size", 15)
+		ae.tooltip_text = "On: after each run the 8-Ball equips the best you have for its order, until you wear the whole ad. New loot the order wants is always locked, and put on when it's the best for the ad."
+		ae.pressed.connect(func():
+			GameState.set_eightball_auto_equip(not bool(GameState.eightball.get("auto_equip", true)))
+			Sfx.play("ui_click", -8.0)
+			_rebuild())
+		row.add_child(ae)
 
 
 func _on_order(id: String) -> void:
-	if String(GameState.eightball.get("ad", "")) == id and not GameState.eightball.is_empty():
-		GameState.cancel_order()
+	if GameState.order_list().has(id):
+		GameState.unqueue(id)
 		Sfx.play("ui_click", -6.0)
 	else:
 		GameState.order_ad(id)
 		Sfx.play("buy", -6.0)
 	_rebuild()
+
+
+func _on_put_on(id: String) -> void:
+	var ad := BuildAds.get_ad(id)
+	var on := GameState._apply_plan(GameState.plan_for_ad(ad), "put on " + String(ad["product"]))
+	if on.is_empty():
+		GameState.notify.emit("Nothing better for the %s in your stash" % ad["product"], UITheme.TEXT_DIM)
+	else:
+		Sfx.play("craft", -6.0)
+		GameState.notify.emit("Put on for the %s: %s" % [ad["product"], ", ".join(PackedStringArray(on))], UITheme.GOOD)
 
 
 func _on_filter(id: String) -> void:

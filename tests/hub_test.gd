@@ -114,6 +114,10 @@ func _run() -> void:
 				b.button_pressed = not b.button_pressed
 			b.pressed.emit()
 		done += 1
+		# v0.7.12: the 8-Ball (hired and switched on by a click) would start a run on its own and
+		# leave the hub; keep it off so the monkey stays in the Smokehouse
+		if GameState.eightball_on():
+			GameState.set_eightball(false)
 		await _frames(2)
 		if done % 50 == 0:
 			GameState.time_offset += 120.0     # let pots finish, cats arrive, sales tick

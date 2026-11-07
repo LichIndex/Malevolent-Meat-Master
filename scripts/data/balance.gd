@@ -189,6 +189,10 @@ static var CHEF_CUT := 0.06
 ## v0.7.7: the Magic 8-Ball's countdown in the Smokehouse before it starts a run, and how long it
 ## leaves the result screen up.
 static var EIGHTBALL_DELAY := 8.0
+## v0.7.12: the Overseer buys one Production upgrade every OVERSEER_EVERY seconds at most, the
+## cheapest first, keeping its reserve (a share of your Energy Sprinkles) untouched.
+static var OVERSEER_EVERY := 4.0
+const OVERSEER_RESERVES := [0.0, 0.25, 0.5, 0.75]
 static var EIGHTBALL_RESULT_WAIT := 6.0
 
 # ======================================================================= v0.7.0: the cat crew

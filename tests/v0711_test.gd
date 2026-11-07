@@ -60,13 +60,21 @@ func _frames(n := 2) -> void:
 
 func _identity() -> void:
 	var dir := String(ProjectSettings.get_setting("application/config/custom_user_dir_name"))
-	check(dir == "MalevolentMeatMaster_v0711" and GameState.SAVE_PATH == "user://meatmaster_v0711_save.json", "v0.7.11 keeps its own save folder and file")
-	var e: Array = GameState.OLD_SAVES[0]
-	check(str(e[0]) == "v0.7.10" and str(e[2]) == "meatmaster_v0710_save.json" and e.size() == 5 and int(e[4]) == 3, "a v0.7.10 save is offered first, with its three slots")
-	check(Wiki._version() == "v0.7.11", "the guide is for v0.7.11")
+	# (v0.7.12 runs these checks too)
+	check(dir in ["MalevolentMeatMaster_v0711", "MalevolentMeatMaster_v0712"] and GameState.SAVE_PATH == "user://meatmaster_%s_save.json" % dir.trim_prefix("MalevolentMeatMaster_"), "this build keeps its own save folder and file")
+	var e: Array = _entry("v0.7.10")
+	check(str(GameState.OLD_SAVES[0][0]) in ["v0.7.10", "v0.7.11"] and str(e[2]) == "meatmaster_v0710_save.json" and e.size() == 5 and int(e[4]) == 3, "the newest older save is offered first; v0.7.10's has its three slots")
+	check(Wiki._version() in ["v0.7.11", "v0.7.12"], "the guide is for this build")
 	var mm := (load("res://scenes/main_menu.tscn") as PackedScene).instantiate()
-	check((mm.get_node("Footer") as Label).text.begins_with("v0.7.11") and (mm.get_node("Footer") as Label).text.contains("8-BALL"), "the main menu says v0.7.11")
+	check((mm.get_node("Footer") as Label).text.begins_with(Wiki._version()), "the main menu says the build's version")
 	mm.free()
+
+
+func _entry(label: String) -> Array:
+	for e in GameState.OLD_SAVES:
+		if str(e[0]) == label:
+			return e
+	return []
 
 
 ## A v0.7.10 slot 2 imports into slot 2 here; slot 1 gets v0.7.10's slot 1.
@@ -76,7 +84,7 @@ func _import_slot() -> void:
 	for e in G.OLD_SAVES:
 		labels.append(e[0])
 	var hidden := SaveHider.hide(labels)
-	var e0: Array = G.OLD_SAVES[0]
+	var e0: Array = _entry("v0.7.10")
 	var p1: String = G._old_save_path(e0, 1)
 	var p2: String = G._old_save_path(e0, 2)
 	var real2 := FileAccess.file_exists(p2)

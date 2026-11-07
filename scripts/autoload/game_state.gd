@@ -8,7 +8,7 @@ signal changed                       # structural change: rebuild UI
 signal ticked                        # idle tick: refresh numbers/timers
 signal notify(text: String, color: Color)
 
-const SAVE_PATH := "user://meatmaster_v0711_save.json"
+const SAVE_PATH := "user://meatmaster_v0712_save.json"
 ## v0.7.10: three save slots. Slot 1 is SAVE_PATH; slots 2 and 3 add "_2" and "_3" before ".json"
 ## (slot_path). The slot last played is remembered in Settings (save_slot).
 const SLOT_COUNT := 3
@@ -128,6 +128,9 @@ var glut := 1.0                      # v0.7.7: how much faster than normal the c
 var favor := {}                      # faction -> points
 var exotic_blueprints: Array = []    # exotic ids
 var exo_mats := {}                   # exotic material id -> count
+# v0.7.12: the Overseer, a big floating eye over the yard that buys Production upgrades
+var overseer := {}                   # {} = none; {on, since, reserve, cats {cat: bool}, bought, spent, last}
+var _overseer_t := 0.0
 
 
 func _ready() -> void:
@@ -218,6 +221,11 @@ func _process(delta: float) -> void:
 	if _tick_timer >= 1.0:
 		_tick_timer = 0.0
 		advance_time()
+	if overseer_on():                      # v0.7.12: the Overseer (runs too: what it buys counts from the next run)
+		_overseer_t += delta
+		if _overseer_t >= Balance.OVERSEER_EVERY:
+			_overseer_t = 0.0
+			overseer_buy()
 	_save_timer += delta
 	if _save_timer >= 30.0:
 		_save_timer = 0.0
@@ -327,6 +335,7 @@ func _reset_state() -> void:
 	exo_mats = {}
 	for m in ExoticDB.MAT_ORDER:
 		exo_mats[m] = 0
+	overseer = {}
 	# a starter pinch of ingredients so the kitchen is usable on day one
 	ingredients = {"rad_pepper": 3, "bone_marrow": 3, "glow_honey": 3, "rust_salt": 2}
 	sauces = [{"recipe": "basic_rub", "taste": [2.0, 0.0, 2.0], "portions": Balance.BATCH_PORTIONS, "value_mult": 1.0}]
@@ -355,6 +364,7 @@ func save_game() -> void:
 		"chef": chef, "chef_acc": _chef_acc,
 		"eightball": eightball, "start_dial": start_dial,
 		"favor": favor, "exotic_blueprints": exotic_blueprints, "exo_mats": exo_mats, "affix_ver": AFFIX_VER,
+		"overseer": overseer,
 	}
 	# v0.6.2: write a temp file, then swap it in, keeping the previous save as .bak.
 	# A crash or power cut mid-write used to leave a cut-off save that the next
@@ -425,6 +435,7 @@ func _set_aside(path: String) -> String:
 ## Saves from earlier versions, newest first: label, user folder, file, save version.
 ## Each version keeps its own user folder, so playing one never touches another.
 const OLD_SAVES := [
+	["v0.7.11", "MalevolentMeatMaster_v0711", "meatmaster_v0711_save.json", 3, 3],
 	["v0.7.10", "MalevolentMeatMaster_v0710", "meatmaster_v0710_save.json", 3, 3],     # (three slots: slot n imports into slot n)
 	["v0.7.9", "MalevolentMeatMaster_v079", "meatmaster_v079_save.json", 3],
 	["v0.7.8", "MalevolentMeatMaster_v078", "meatmaster_v078_save.json", 3],
@@ -776,7 +787,14 @@ func _load_data(d: Dictionary) -> bool:
 	if eb is Dictionary and not (eb as Dictionary).is_empty():
 		eightball = {"on": bool(eb.get("on", false)), "since": float(eb.get("since", 0.0)), "runs": maxi(0, int(eb.get("runs", 0))),
 			"ad": String(eb.get("ad", "")) if not BuildAds.get_ad(String(eb.get("ad", ""))).is_empty() else "",
-			"picks": bool(eb.get("picks", true)), "bought": maxi(0, int(eb.get("bought", 0)))}
+			"picks": bool(eb.get("picks", true)), "bought": maxi(0, int(eb.get("bought", 0))),
+			"queue": [], "auto_equip": bool(eb.get("auto_equip", true)), "matched": maxi(0, int(eb.get("matched", 0)))}
+		for q in (eb.get("queue", []) if eb.get("queue", []) is Array else []):
+			if not BuildAds.get_ad(String(q)).is_empty() and not eightball["queue"].has(String(q)) and String(q) != eightball["ad"]:
+				eightball["queue"].append(String(q))
+		if eightball["ad"] == "" and not eightball["queue"].is_empty():
+			eightball["ad"] = eightball["queue"].pop_front()
+	overseer = _sanitize_overseer(d.get("overseer", {}))
 	start_dial = {}
 	var sd = d.get("start_dial", {})
 	if sd is Dictionary:
@@ -1584,6 +1602,8 @@ func loot_keeps(it: Dictionary, f: Dictionary = {}) -> bool:
 	if not bool(f.get("on", false)) or it.is_empty():
 		return true
 	if ItemDB.part_def(it.get("base", "")).has("keystone"):
+		return true
+	if not eightball.is_empty() and ad_wants(it, eightball_ad()):      # v0.7.12: what the 8-Ball's order wants
 		return true
 	if bool(f.get("keep_sets", true)) and item_set(it) != "":
 		return true
@@ -3259,7 +3279,7 @@ func _migrate_affixes_v078() -> void:
 func hire_eightball() -> bool:
 	if not eightball.is_empty():
 		return false
-	eightball = {"on": false, "since": now(), "runs": 0, "ad": "", "picks": true, "bought": 0}
+	eightball = {"on": false, "since": now(), "runs": 0, "ad": "", "picks": true, "bought": 0, "queue": [], "auto_equip": true, "matched": 0}
 	_note("EIGHTBALL", "hired the Magic 8-Ball")
 	notify.emit("The Magic 8-Ball is on the shelf: switch it on to schedule Shoggoth runs", UITheme.ACCENT)
 	_commit()
@@ -3347,26 +3367,94 @@ func eightball_ad() -> Dictionary:
 
 
 ## Hand an ad to the 8-Ball (hiring it, free, if it isn't yet). It doesn't switch it on.
+## v0.7.12: with an order already in hand, the ad joins the queue (it's farmed once the ones
+## before it are matched).
 func order_ad(id: String) -> bool:
 	var ad := BuildAds.get_ad(id)
 	if ad.is_empty():
 		return false
 	if eightball.is_empty():
 		hire_eightball()
+	for k in [["picks", true], ["queue", []], ["auto_equip", true], ["matched", 0]]:
+		if not eightball.has(k[0]):
+			eightball[k[0]] = k[1]
+	if String(eightball.get("ad", "")) == id or (eightball["queue"] as Array).has(id):
+		return true
+	if String(eightball.get("ad", "")) != "":
+		eightball["queue"].append(id)
+		_note("EIGHTBALL", "queued: %s (number %d)" % [ad["product"], (eightball["queue"] as Array).size() + 1])
+		notify.emit("Queued for the Magic 8-Ball: %s (number %d)" % [ad["product"], (eightball["queue"] as Array).size() + 1], UITheme.ACCENT)
+		_commit()
+		return true
 	eightball["ad"] = id
-	if not eightball.has("picks"):
-		eightball["picks"] = true
 	_note("EIGHTBALL", "order: %s (%s)" % [ad["product"], ad_next_step(ad)["why"]])
 	notify.emit("The Magic 8-Ball has your order: %s. Switch it on (B) to start farming" % ad["product"], UITheme.ACCENT)
 	_commit()
 	return true
 
 
+## Drop the current order; the next in the queue takes its place.
 func cancel_order() -> void:
 	if eightball.is_empty() or String(eightball.get("ad", "")) == "":
 		return
 	_note("EIGHTBALL", "order cancelled: %s" % eightball["ad"])
 	eightball["ad"] = ""
+	_next_order()
+	_commit()
+
+
+## v0.7.12: the order list: the current ad, then the queue.
+func order_list() -> Array:
+	if eightball.is_empty():
+		return []
+	var out := []
+	if String(eightball.get("ad", "")) != "":
+		out.append(String(eightball["ad"]))
+	out.append_array(eightball.get("queue", []))
+	return out
+
+
+## Remove an ad wherever it is in the list (the current one: as cancel_order).
+func unqueue(id: String) -> void:
+	if eightball.is_empty():
+		return
+	if String(eightball.get("ad", "")) == id:
+		cancel_order()
+		return
+	if (eightball.get("queue", []) as Array).has(id):
+		eightball["queue"].erase(id)
+		_note("EIGHTBALL", "unqueued: %s" % id)
+		_commit()
+
+
+## Move an ad up (-1) or down (+1) the order list; moving one to the top makes it the order.
+func move_order(id: String, step: int) -> void:
+	var l := order_list()
+	var i := l.find(id)
+	var j := i + step
+	if i < 0 or j < 0 or j >= l.size():
+		return
+	l[i] = l[j]
+	l[j] = id
+	eightball["ad"] = l[0]
+	eightball["queue"] = l.slice(1)
+	_note("EIGHTBALL", "order list: %s" % ", ".join(PackedStringArray(l)))
+	_commit()
+
+
+func _next_order() -> void:
+	var q: Array = eightball.get("queue", [])
+	eightball["ad"] = String(q.pop_front()) if not q.is_empty() else ""
+	if eightball["ad"] != "":
+		var ad := BuildAds.get_ad(eightball["ad"])
+		_note("EIGHTBALL", "next order: %s" % ad["product"])
+
+
+func set_eightball_auto_equip(on: bool) -> void:
+	if eightball.is_empty():
+		return
+	eightball["auto_equip"] = on
+	_note("EIGHTBALL", "equip best after each run %s" % ("on" if on else "off"))
 	_commit()
 
 
@@ -3539,6 +3627,510 @@ func apply_ad_loot_filter(id: String) -> bool:
 	_note("FILTER", "for %s: %s" % [ad["product"], loot_filter_text()])
 	_commit()
 	return true
+
+
+# ----------------------------------------------------------------------- v0.7.12: equip best
+## Parts you could put on a slot: yours, not on a cat (at home or away).
+func _wearable(slot: String) -> Array:
+	var out := []
+	for it in stash:
+		if item_slot(it) == slot and crew_of(int(it["uid"])).is_empty():
+			out.append(it)
+	return out
+
+
+func _is_keystone(it: Dictionary) -> bool:
+	return not it.is_empty() and ItemDB.part_def(String(it.get("base", ""))).has("keystone")
+
+
+## The kit's power with these parts and tanks worn (nothing is changed).
+func _power_with(eq: Dictionary, tk: Array) -> float:
+	var se := equipped
+	var st := tanks
+	equipped = eq
+	tanks = tk.duplicate(true)
+	_fix_tanks()
+	var p := kit_power(compute_loadout())
+	equipped = se
+	tanks = st
+	return p
+
+
+## Each set's count worn (slots only).
+func _set_counts(eq: Dictionary) -> Dictionary:
+	var c := {}
+	for slot in ItemDB.SLOTS:
+		var sid := item_set(find_item(int(eq.get(slot, 0))))
+		if sid != "":
+			c[sid] = int(c.get(sid, 0)) + 1
+	return c
+
+
+static func _set_step(n: int) -> int:
+	return 4 if n >= 4 else (3 if n >= 3 else (2 if n >= 2 else 0))
+
+
+## EQUIP BEST with no order: the parts (and tank mods) that give the kit the most power
+## (kit_power, the number the crew and the Shoggoth judge kits by), slot by slot, a few passes.
+## It keeps a worn keystone, never drops a set below the bonus it has reached (power can't see
+## set mechanics), leaves fuels alone and never takes a part from a cat. {eq, tanks, before, after}.
+func plan_best_power() -> Dictionary:
+	var eq := equipped.duplicate()
+	var tk: Array = tanks.duplicate(true)
+	var before := _power_with(eq, tk)
+	var best := before
+	var floor_steps := {}
+	var sc := _set_counts(eq)
+	for sid in sc:
+		floor_steps[sid] = _set_step(int(sc[sid]))
+	for pass_i in 3:
+		var moved := false
+		for slot in ItemDB.SLOTS:
+			if _is_keystone(find_item(int(eq.get(slot, 0)))):
+				continue
+			var keep := int(eq.get(slot, 0))
+			var pick := keep
+			for it in _wearable(slot):
+				var uid := int(it["uid"])
+				if uid == keep or _is_keystone(it):
+					continue
+				eq[slot] = uid
+				var ok := true
+				var c2 := _set_counts(eq)
+				for sid in floor_steps:
+					if _set_step(int(c2.get(sid, 0))) < int(floor_steps[sid]):
+						ok = false
+				if ok:
+					var pw := _power_with(eq, tk)
+					if pw > best * 1.0005:
+						best = pw
+						pick = uid
+				eq[slot] = keep
+			if pick != keep:
+				eq[slot] = pick
+				moved = true
+		# tank mods (the mounts the chassis gives)
+		var probe := equipped
+		equipped = eq
+		var mounts := mount_count()
+		equipped = probe
+		while tk.size() < mounts:
+			tk.append({"fuel": "", "mod": 0})
+		for i in mini(mounts, tk.size()):
+			var keep_m := int(tk[i]["mod"])
+			if _is_keystone(find_item(keep_m)):
+				continue
+			var pick_m := keep_m
+			for it in _wearable("tankmod"):
+				var uid := int(it["uid"])
+				if uid == keep_m or _is_keystone(it) or tk.any(func(t): return int(t["mod"]) == uid):
+					continue
+				tk[i]["mod"] = uid
+				var pw := _power_with(eq, tk)
+				if pw > best * 1.0005:
+					best = pw
+					pick_m = uid
+				tk[i]["mod"] = keep_m
+			if pick_m != keep_m:
+				tk[i]["mod"] = pick_m
+				moved = true
+		if not moved:
+			break
+	return {"eq": eq, "tanks": tk, "before": before, "after": best}
+
+
+## Rank a part for an ad's slot: on the ad's lane first, then tier, then a piece of the ad's set,
+## then quality, then how many of the ad's affixes it has.
+func _ad_rank(it: Dictionary, ad: Dictionary, lane: String) -> int:
+	var aff := 0
+	for a in it.get("affixes", []):
+		if (ad["aff"] as Array).has(String(a.get("id", ""))):
+			aff += 1
+	return (100000 if item_lane(it) == lane else 0) + item_tier(it) * 1000 + (100 if item_set(it) == String(ad["set"]) else 0) \
+		+ int(it.get("quality", 0)) * 10 + aff
+
+
+## EQUIP BEST for an ad: its keystone, then for every other slot the best part on the ad's lane
+## (tier, then a set piece, then quality and the ad's affixes; power breaks ties), enough of its
+## set's pieces swapped in to reach 4 (the cheapest swaps first), its exotic upgrade on the
+## igniter if you own it (unless that would break the set), its fuels in the tanks and the best
+## tank mods on its lane. Never takes a part from a cat. {eq, tanks, before, after}.
+func plan_for_ad(ad: Dictionary) -> Dictionary:
+	var eq := equipped.duplicate()
+	var tk: Array = tanks.duplicate(true)
+	var before := _power_with(eq, tk)
+	var kslot := BuildAds.key_slot(ad)
+	var kid := BuildAds.key_id(ad)
+	for slot in ItemDB.SLOTS:
+		var lane := String(ad["lanes"][slot])
+		var cands := _wearable(slot)
+		if slot == kslot:
+			var keys := cands.filter(func(it): return String(ItemDB.part_def(it["base"]).get("keystone", "")) == kid)
+			if not keys.is_empty():
+				keys.sort_custom(func(a, b): return int(a["quality"]) > int(b["quality"]))
+				eq[slot] = int(keys[0]["uid"])
+				continue
+		cands = cands.filter(func(it): return not _is_keystone(it) and not String(it["base"]).begins_with("exo_"))
+		if cands.is_empty():
+			continue
+		var top_r := -1
+		for it in cands:
+			top_r = maxi(top_r, _ad_rank(it, ad, lane))
+		var best_it: Dictionary = {}
+		var best_p := -1.0
+		for it in cands:
+			if _ad_rank(it, ad, lane) != top_r:
+				continue
+			var keep := int(eq.get(slot, 0))
+			eq[slot] = int(it["uid"])
+			var pw := _power_with(eq, tk)
+			eq[slot] = keep
+			if pw > best_p:
+				best_p = pw
+				best_it = it
+		eq[slot] = int(best_it["uid"])
+	# the set: swap pieces in (cheapest first) until 4 are worn
+	var sid := String(ad["set"])
+	var have := int(_set_counts(eq).get(sid, 0))
+	if have < BuildAds.SET_NEEDS:
+		var swaps := []
+		for slot in ItemDB.SLOTS:
+			if slot == kslot and _is_keystone(find_item(int(eq.get(slot, 0)))):
+				continue
+			if item_set(find_item(int(eq.get(slot, 0)))) == sid:
+				continue
+			var lane := String(ad["lanes"][slot])
+			var pieces := _wearable(slot).filter(func(it): return item_set(it) == sid)
+			if pieces.is_empty():
+				continue
+			pieces.sort_custom(func(a, b): return _ad_rank(a, ad, lane) > _ad_rank(b, ad, lane))
+			var cur := find_item(int(eq.get(slot, 0)))
+			var cost := (_ad_rank(cur, ad, lane) if not cur.is_empty() else 0) - _ad_rank(pieces[0], ad, lane)
+			swaps.append({"slot": slot, "uid": int(pieces[0]["uid"]), "cost": cost})
+		swaps.sort_custom(func(a, b): return int(a["cost"]) < int(b["cost"]))
+		if have + swaps.size() >= 2:
+			for sw in swaps:
+				if have >= BuildAds.SET_NEEDS:
+					break
+				eq[sw["slot"]] = sw["uid"]
+				have += 1
+	# the exotic upgrade on the igniter
+	var up := BuildAds.upgrade(ad)
+	if not up.is_empty() and kslot != "igniter":
+		var exs := _wearable("igniter").filter(func(it): return String(it["base"]) == String(up["id"]))
+		if not exs.is_empty():
+			var cur_ig := find_item(int(eq.get("igniter", 0)))
+			if item_set(cur_ig) != sid or have > BuildAds.SET_NEEDS:
+				exs.sort_custom(func(a, b): return int(a["quality"]) > int(b["quality"]))
+				eq["igniter"] = int(exs[0]["uid"])
+	# tanks: the ad's fuels first, then the mods on its lane
+	var probe := equipped
+	equipped = eq
+	var mounts := mount_count()
+	equipped = probe
+	while tk.size() < mounts:
+		tk.append({"fuel": "", "mod": 0})
+	var want_fuels: Array = (ad["fuels"] as Array).filter(func(f): return fuel_built(f))
+	var others := []
+	for t in tk:
+		if String(t["fuel"]) != "" and not want_fuels.has(String(t["fuel"])):
+			others.append(String(t["fuel"]))
+	var fuels := want_fuels + others
+	for i in mounts:
+		tk[i]["fuel"] = String(fuels[i]) if i < fuels.size() else ""
+	var mods := _wearable("tankmod").filter(func(it): return not String(it["base"]).begins_with("exo_"))
+	var used := []
+	for i in mounts:
+		if i == 0 and kslot == "tankmod":
+			var km := mods.filter(func(it): return String(ItemDB.part_def(it["base"]).get("keystone", "")) == kid)
+			if not km.is_empty():
+				tk[0]["mod"] = int(km[0]["uid"])
+				used.append(int(km[0]["uid"]))
+				continue
+		var lane_m := String(ad["mod"])
+		var pool := mods.filter(func(it): return not used.has(int(it["uid"])) and not _is_keystone(it))
+		if pool.is_empty():
+			continue
+		pool.sort_custom(func(a, b): return _ad_rank(a, ad, lane_m) > _ad_rank(b, ad, lane_m))
+		tk[i]["mod"] = int(pool[0]["uid"])
+		used.append(int(pool[0]["uid"]))
+	return {"eq": eq, "tanks": tk.slice(0, maxi(1, mounts)), "before": before, "after": _power_with(eq, tk)}
+
+
+## Put a plan on. only_uids: put on only the parts in that list (the rest stay as they are).
+## Returns the names of what went on.
+func _apply_plan(plan: Dictionary, why: String, only_uids: Array = []) -> Array:
+	var on := []
+	var eq: Dictionary = plan["eq"]
+	for slot in ItemDB.SLOTS:
+		var uid := int(eq.get(slot, 0))
+		if uid == 0 or uid == int(equipped.get(slot, 0)):
+			continue
+		if not only_uids.is_empty() and not only_uids.has(uid):
+			continue
+		equipped[slot] = uid
+		on.append(item_name(find_item(uid)))
+	if only_uids.is_empty():
+		var tk: Array = plan["tanks"]
+		var before_tanks := JSON.stringify(tanks)
+		tanks = tk.duplicate(true)
+		_fix_tanks()
+		if JSON.stringify(tanks) != before_tanks:
+			on.append("tanks")
+	else:
+		_fix_tanks()
+	if not on.is_empty():
+		_note("EQUIP", "%s: %s" % [why, ", ".join(PackedStringArray(on))])
+		_commit()
+	return on
+
+
+## The Loadout tab's EQUIP BEST: for the 8-Ball's order if there is one, else by power.
+func equip_best() -> Dictionary:
+	var ad := eightball_ad()
+	var plan := plan_for_ad(ad) if not ad.is_empty() else plan_best_power()
+	var on := _apply_plan(plan, "equip best" + (" for " + String(ad["product"]) if not ad.is_empty() else ""))
+	return {"on": on, "before": float(plan["before"]), "after": kit_power(compute_loadout()), "ad": ad.get("product", "")}
+
+
+## v0.7.12: whether a part belongs in an ad's box: its keystone, its exotic upgrade, a piece of its
+## set, or a part on its lane for that slot (tank mods: its mod lane). worth: and at a tier worth
+## keeping (one below your top or better).
+func ad_wants(it: Dictionary, ad: Dictionary, worth := true) -> bool:
+	if it.is_empty() or ad.is_empty():
+		return false
+	var base := String(it.get("base", ""))
+	var pd := ItemDB.part_def(base)
+	if pd.has("keystone"):
+		return String(pd["keystone"]) == BuildAds.key_id(ad)
+	if base.begins_with("exo_"):
+		return String(ad.get("upgrade", {}).get("exotic", "")) == base
+	var t_ok := not worth or item_tier(it) >= maxi(1, top_tier() - 1)
+	if item_set(it) == String(ad["set"]):
+		return t_ok
+	var slot := item_slot(it)
+	var lane := String(ad["mod"]) if slot == "tankmod" else String(ad["lanes"].get(slot, ""))
+	return lane != "" and item_lane(it) == lane and t_ok
+
+
+## Whether the pig wears the ad: its keystone, every other slot on the ad's lane at your top tier,
+## 4 of its set's pieces, its fuels loaded and tank mods on its lane at the top tier.
+func ad_matched(ad: Dictionary) -> bool:
+	return ad_match_missing(ad).is_empty()
+
+
+## What the worn kit still lacks for the ad (short labels).
+func ad_match_missing(ad: Dictionary) -> Array:
+	var miss := []
+	var top := top_tier()
+	var kslot := BuildAds.key_slot(ad)
+	for slot in ItemDB.SLOTS:
+		var it := find_item(int(equipped.get(slot, 0)))
+		if slot == kslot:
+			if String(ItemDB.part_def(String(it.get("base", ""))).get("keystone", "")) != BuildAds.key_id(ad):
+				miss.append(BuildAds.keystone_name(BuildAds.key_id(ad)))
+			continue
+		if String(it.get("base", "")) == String(ad.get("upgrade", {}).get("exotic", "")) and slot == "igniter":
+			continue
+		if item_lane(it) != String(ad["lanes"][slot]) or item_tier(it) < top:
+			miss.append("%s T%d" % [BuildAds.lane_name(ad["lanes"][slot]), top])
+	if int(_set_counts(equipped).get(String(ad["set"]), 0)) < BuildAds.SET_NEEDS:
+		miss.append("%d %s pieces" % [BuildAds.SET_NEEDS, BuildAds.set_label(ad)])
+	var loaded := tanks.map(func(t): return String(t["fuel"]))
+	for f in ad["fuels"]:
+		if not loaded.has(f):
+			miss.append(BuildAds.fuel_name(f))
+	for i in tanks.size():
+		if String(tanks[i]["fuel"]) == "":
+			continue                       # (an empty mount needs no mod)
+		var m := find_item(int(tanks[i]["mod"]))
+		if i == 0 and kslot == "tankmod":
+			continue
+		if item_lane(m) != String(ad["mod"]) or item_tier(m) < top:
+			miss.append("%s T%d on tank %d" % [BuildAds.lane_name(ad["mod"]), top, i + 1])
+	return miss
+
+
+## After a run home: lock the new loot the order wants, put it on where it's the best for the ad
+## (and, with EQUIP BEST AFTER EACH RUN on, re-equip the whole kit until the ad is matched), and
+## when the ad is matched move on to the next in the queue. Returns {locked, on, matched, next}.
+func _order_after_run(fresh: Array) -> Dictionary:
+	var ad := eightball_ad()
+	if ad.is_empty():
+		return {}
+	var out := {"locked": 0, "on": [], "matched": false, "next": ""}
+	var wanted := []
+	for it in fresh:
+		if ad_wants(it, ad):
+			if not is_locked(it):
+				it["locked"] = true
+				out["locked"] = int(out["locked"]) + 1
+			wanted.append(int(it["uid"]))
+	if bool(eightball.get("auto_equip", true)) and not ad_matched(ad):
+		out["on"] = _apply_plan(plan_for_ad(ad), "the 8-Ball's order (%s)" % ad["product"])
+	elif not wanted.is_empty():
+		out["on"] = _apply_plan(plan_for_ad(ad), "the 8-Ball's order (%s), new loot" % ad["product"], wanted)
+	if int(out["locked"]) > 0:
+		_note("LOCK", "%d new part(s) for %s" % [int(out["locked"]), ad["product"]])
+	if ad_matched(ad):
+		out["matched"] = true
+		eightball["matched"] = int(eightball.get("matched", 0)) + 1
+		_note("EIGHTBALL", "matched: %s" % ad["product"])
+		_next_order()
+		out["next"] = String(eightball_ad().get("product", ""))
+		notify.emit(("%s matched! Next order: %s" % [ad["product"], out["next"]]) if out["next"] != "" else "%s matched! The 8-Ball's orders are done" % ad["product"], UITheme.GOOD)
+	return out
+
+
+# ======================================================================= v0.7.12: the Overseer
+## A big floating eye over the yard. Hired (free) on the Production tab and switched on, it buys
+## Production upgrades by itself: the cheapest one you can afford first, at most one every
+## Balance.OVERSEER_EVERY seconds, never spending into its reserve (a share of your Energy
+## Sprinkles you keep). What it may buy is split in groups you switch on and off:
+##   stills  - building a still for a blueprint you own, still levels, tank levels, attachment
+##             levels and yard expansions (it never picks a new attachment: that's your choice)
+##   shack / yard / garage / kitchen / cats - the upgrades that live there (WorldDB.UPGRADES "where")
+## It works while the game runs (not while it's closed).
+const OVERSEER_CATS := ["stills", "shack", "yard", "garage", "kitchen", "cats"]
+const OVERSEER_CAT_NAMES := {"stills": "Stills and the yard's plots", "shack": "The shack (workbench, kitchen, freezer, pantry)",
+	"yard": "The yard (shed, sifter, vat, drip, catnip)", "garage": "The garage (smoker, engine, counter)",
+	"kitchen": "Kitchen dials (spice rack, sugar press, stock pot, overdrive)", "cats": "The cat counter"}
+
+
+func hire_overseer() -> bool:
+	if not overseer.is_empty():
+		return false
+	var cats := {}
+	for c in OVERSEER_CATS:
+		cats[c] = c != "kitchen"
+	overseer = {"on": true, "since": now(), "reserve": 0.25, "cats": cats, "bought": 0, "spent": 0, "last": ""}
+	_note("OVERSEER", "hired the Overseer")
+	notify.emit("The Overseer opens its eye: it buys Production upgrades, cheapest first, keeping 25% of your Sprinkles", UITheme.ACCENT)
+	_commit()
+	return true
+
+
+func dismiss_overseer() -> void:
+	if overseer.is_empty():
+		return
+	_note("OVERSEER", "dismissed the Overseer (it bought %d upgrades for %d Sprinkles)" % [int(overseer.get("bought", 0)), int(overseer.get("spent", 0))])
+	overseer = {}
+	_commit()
+
+
+func overseer_on() -> bool:
+	return not overseer.is_empty() and bool(overseer.get("on", false))
+
+
+func set_overseer(on: bool) -> void:
+	if overseer.is_empty():
+		return
+	overseer["on"] = on
+	_note("OVERSEER", "on" if on else "off")
+	_commit()
+
+
+func set_overseer_cat(cat: String, on: bool) -> void:
+	if overseer.is_empty() or not OVERSEER_CATS.has(cat):
+		return
+	overseer["cats"][cat] = on
+	_note("OVERSEER", "%s %s" % [cat, "on" if on else "off"])
+	_commit()
+
+
+func set_overseer_reserve(r: float) -> void:
+	if overseer.is_empty():
+		return
+	overseer["reserve"] = clampf(r, 0.0, 0.95)
+	_note("OVERSEER", "keeps %d%%" % int(round(float(overseer["reserve"]) * 100.0)))
+	_commit()
+
+
+## Everything the Overseer could buy now in its groups (affordable or not):
+## [{cat, label, cost, act: Callable}], cheapest first.
+func overseer_options() -> Array:
+	var out := []
+	var cats: Dictionary = overseer.get("cats", {})
+	if bool(cats.get("stills", false)):
+		var empty := -1
+		for i in plots.size():
+			var p: Dictionary = plots[i]
+			if not p["open"]:
+				continue
+			if p["fuel"] == "":
+				if empty < 0:
+					empty = i
+				continue
+			var nm := String(FuelDB.FUELS[p["fuel"]]["still"])
+			if int(p["level"]) < Balance.STILL_MAX_LEVEL:
+				out.append({"cat": "stills", "label": "%s level %d" % [nm, int(p["level"]) + 1], "cost": still_upgrade_cost(i), "act": upgrade_still.bind(i)})
+			if int(p["tank_level"]) < Balance.TANK_LEVEL_MAX:
+				out.append({"cat": "stills", "label": "%s tank level %d" % [nm, int(p["tank_level"]) + 1], "cost": tank_upgrade_cost(i), "act": upgrade_tank.bind(i)})
+			for sub in 4:
+				var a = p["attach"][sub]
+				if a != null and int(a["lvl"]) < Balance.ATTACHMENT_MAX_LEVEL:
+					out.append({"cat": "stills", "label": "%s %s level %d" % [nm, FuelDB.ATTACHMENTS[a["id"]]["name"], int(a["lvl"]) + 1],
+						"cost": attachment_cost(a["id"], int(a["lvl"])), "act": upgrade_attachment.bind(i, sub)})
+		if empty >= 0:
+			for fid in FuelDB.ORDER:
+				if still_blueprints.has(fid) and not fuel_built(fid):
+					out.append({"cat": "stills", "label": "build the %s" % FuelDB.FUELS[fid]["still"], "cost": build_still_cost(fid), "act": build_still.bind(empty, fid)})
+		var ex := expansion_cost()
+		if not ex.is_empty():
+			out.append({"cat": "stills", "label": "yard expansion %d" % (expansions + 1), "cost": ex, "act": expand})
+	for id in WorldDB.UPGRADES:
+		var where := String(WorldDB.UPGRADES[id]["where"])
+		if not bool(cats.get(where, false)) or upgrade_maxed(id):
+			continue
+		out.append({"cat": where, "label": "%s level %d" % [WorldDB.UPGRADES[id]["name"], int(upgrades[id]) + 1], "cost": upgrade_cost(id), "act": buy_upgrade.bind(id)})
+	out.sort_custom(func(a, b): return int(a["cost"].get("cash", 0)) < int(b["cost"].get("cash", 0)))
+	return out
+
+
+## Whether the Overseer would pay this now (its reserve kept).
+func overseer_affords(cost: Dictionary) -> bool:
+	if not can_afford(cost):
+		return false
+	var keep := int(floor(float(cash) * float(overseer.get("reserve", 0.25))))
+	return cash - int(cost.get("cash", 0)) >= keep
+
+
+## The next thing it will buy ({} if nothing it can afford).
+func overseer_next() -> Dictionary:
+	for o in overseer_options():
+		if overseer_affords(o["cost"]):
+			return o
+	return {}
+
+
+## Buy one thing (called every Balance.OVERSEER_EVERY seconds while it's on). Returns its label.
+func overseer_buy() -> String:
+	if not overseer_on():
+		return ""
+	var o := overseer_next()
+	if o.is_empty():
+		return ""
+	var spend := int(o["cost"].get("cash", 0))
+	if not bool((o["act"] as Callable).call()):
+		return ""
+	overseer["bought"] = int(overseer.get("bought", 0)) + 1
+	overseer["spent"] = int(overseer.get("spent", 0)) + spend
+	overseer["last"] = String(o["label"])
+	_note("OVERSEER", "bought %s for %s" % [o["label"], cost_text(o["cost"])])
+	if not in_run:                          # (no toasts mid-fight; it's in the log)
+		notify.emit("The Overseer bought %s" % o["label"], UITheme.ACCENT)
+	return String(o["label"])
+
+
+func _sanitize_overseer(o) -> Dictionary:
+	if not (o is Dictionary) or (o as Dictionary).is_empty():
+		return {}
+	var cats := {}
+	var raw_c = o.get("cats", {})
+	for c in OVERSEER_CATS:
+		cats[c] = bool(raw_c.get(c, c != "kitchen")) if raw_c is Dictionary else c != "kitchen"
+	return {"on": bool(o.get("on", true)), "since": float(o.get("since", 0.0)), "reserve": clampf(float(o.get("reserve", 0.25)), 0.0, 0.95),
+		"cats": cats, "bought": maxi(0, int(o.get("bought", 0))), "spent": maxi(0, int(o.get("spent", 0))), "last": String(o.get("last", ""))}
 
 
 # ======================================================================= v0.7.5: the chef cat
@@ -3860,14 +4452,17 @@ func bank_run(result: Dictionary) -> void:
 		# v0.6.7: the loot filter scraps what it doesn't keep on the way home
 		var scrapped := {"n": 0, "mats": {}, "mat_total": 0, "shards": 0, "mutagen": 0}
 		var scrapped_names := []
+		var fresh := []
 		for it in result.get("salvage", []):
 			if loot_keeps(it):
 				stash.append(it)
+				fresh.append(it)
 			else:
 				scrapped_names.append(item_name(it))
 				_add_gains(scrapped, _scrap_gains(it))
 		result["filtered"] = scrapped
 		result["filtered_names"] = scrapped_names
+		result["order"] = _order_after_run(fresh)        # v0.7.12
 		# Fryer Oil cuts come home already cooked: straight onto the counter
 		var fr: Dictionary = result.get("fried", {})
 		for key in fr:

@@ -34,6 +34,8 @@ var _kit: PanelKit                   # used only for deferred rebuilds
 var _lo_sel := -1                    # selected saved loadout
 var _lo_confirm := -1                # loadout waiting for a second DELETE press
 var _import_code := ""               # a pasted build code being shown as a wishlist
+var _best: Button                    # v0.7.12: EQUIP BEST
+var _best_for: Label
 
 
 func _ready() -> void:
@@ -46,6 +48,20 @@ func _ready() -> void:
 	_rig_holder = Node2D.new()
 	_rig_holder.position = Vector2(140, 206)
 	frame.add_child(_rig_holder)
+	# v0.7.12: EQUIP BEST (for the 8-Ball's order if there is one, else by power)
+	_best = UITheme.button("EQUIP BEST")
+	_best.name = "EquipBest"
+	_best.position = Vector2(6, 6)
+	_best.size = Vector2(150, 32)
+	_best.add_theme_font_size_override("font_size", 15)
+	_best.pressed.connect(_equip_best)
+	frame.add_child(_best)
+	_best_for = UITheme.label("", 13, UITheme.ACCENT)
+	_best_for.name = "EquipBestFor"
+	_best_for.position = Vector2(8, 40)
+	_best_for.size = Vector2(300, 18)
+	_best_for.clip_text = true
+	frame.add_child(_best_for)
 
 	var slot_scroll := ScrollContainer.new()
 	slot_scroll.position = Vector2(0, 236)
@@ -165,6 +181,11 @@ func _rebuild() -> void:
 
 
 func _build_rig() -> void:
+	var ad := GameState.eightball_ad()
+	if _best:
+		_best_for.text = ("FOR THE ORDER: %s" % String(ad["product"]).to_upper()) if not ad.is_empty() else ""
+		_best.tooltip_text = ("Put on the best you have for the 8-Ball's order (%s): its keystone, its lanes (highest tier first), 4 of its set's pieces, its exotic upgrade, its fuels and tank mods. Parts on a cat stay there." % ad["product"]) if not ad.is_empty() \
+			else "Put on the parts and tank mods that give the kit the most power (the number the crew and the Shoggoth judge kits by). It keeps a keystone you wear, never breaks a set bonus you have, leaves your fuels alone and never takes a part from a cat."
 	if _rig:
 		_rig.queue_free()
 	_rig = GunRig.new()
@@ -179,6 +200,18 @@ func _build_rig() -> void:
 		fuels.append(t["fuel"])
 	_rig.build(parts, fuels)
 	_rig.set_aim(deg_to_rad(-12))
+
+
+func _equip_best() -> void:
+	var r := GameState.equip_best()
+	var on: Array = r["on"]
+	if on.is_empty():
+		GameState.notify.emit("Already wearing the best you have%s" % ((" for the " + String(r["ad"])) if String(r["ad"]) != "" else ""), UITheme.TEXT_DIM)
+		Sfx.play("ui_click", -8.0)
+		return
+	Sfx.play("craft", -6.0)
+	var gain := float(r["after"]) / maxf(0.001, float(r["before"]))
+	GameState.notify.emit("Equipped %s (power x%.2f)" % [", ".join(PackedStringArray(on)), gain], UITheme.GOOD)
 
 
 ## v0.7.2: open the loot filter (the hub's LOOT FILTER button).
