@@ -28,6 +28,8 @@ func _ready() -> void:
 	_identity()
 	_goal()
 	_exo_shortfalls()
+	_still()
+	_shards()
 	await _tab()
 	var real := ProjectSettings.globalize_path(TEST_SAVE)
 	for f in DirAccess.get_files_at(real.get_base_dir()):
@@ -122,6 +124,66 @@ func _exo_shortfalls() -> void:
 	check(String(G.goal_plan({"kind": "exo", "exo": xid, "count": 1}).get("act", "")) == "exo_craft", "with everything, it crafts")
 
 
+## A new fuel's still: its blueprint, then the still.
+func _still() -> void:
+	var G := GameState
+	G.new_game()
+	var f := "fuel_napalm"
+	var bp: Dictionary = FuelDB.FUELS[f]["blueprint"]
+	check(G.add_goal({"kind": "still", "fuel": f}) and not G.add_goal({"kind": "still", "fuel": f}, "crew") and not G.crew_can("still"), "a still goal goes on the 8-Ball's list only")
+	check(not G.add_goal({"kind": "still", "fuel": "fuel_lard"}), "(not for Lard, built from the start)")
+	var g := {"kind": "still", "fuel": f}
+	check(G.goal_label(g) == "the Swamp Napalm still", "it reads '%s'" % G.goal_label(g))
+	_strong()
+	var keep_tough := Balance.TUNE_TOUGH
+	Balance.TUNE_TOUGH = 0.01
+	var p := G.goal_plan(g)
+	check(String(p.get("dest", "")) == String(bp["dest"]) and String(p.get("start", "")) == "push" and int(p.get("truck_at", 0)) == int(bp["threat"]),
+		"first the blueprint: a run at its map that pushes to threat %d: %s" % [int(bp["threat"]), str(p)])
+	check(int(G._goal_truck(p, String(bp["dest"]))) == int(bp["threat"]), "the truck starts at the blueprint's threat")
+	Balance.TUNE_TOUGH = keep_tough
+	G.still_blueprints.append(f)
+	G.cash = 0
+	p = G.goal_plan(g)
+	check(String(p.get("why", p.get("blocked", ""))).contains("to build the Swamp Napalm still") or String(p.get("why", "")).contains("still plot"), "with the blueprint and no Sprinkles, it farms them: %s" % str(p))
+	G.cash = 100000000
+	for m in WorldDB.MAT_ORDER:
+		G.mats[m] = 99999.0
+	p = G.goal_plan(g)
+	check(String(p.get("act", "")) in ["build_still", "expand"], "then it builds (or opens a plot): %s" % str(p))
+	for i in 3:
+		p = G.goal_plan(g)
+		if p.has("act"):
+			G._goal_act(p)
+	check(G.fuel_built(f) and G.goal_done(g), "and the still is built")
+
+
+## Blueprint Shards: spares broken down first, then elites farmed.
+func _shards() -> void:
+	var G := GameState
+	G.new_game()
+	var g := {"kind": "shards", "amount": 999}
+	check(G.add_goal(g) and G.add_goal(g, "crew") and G.goal_label(g) == "999 Blueprint Shards", "a Blueprint Shards goal, on either list")
+	var piece := String(SetDB.SETS["foundry"]["pieces"][0])
+	var a := G.make_item(piece, 4, [])
+	var b := G.make_item(piece, 2, [])
+	var c := G.make_item(piece, 1, [])
+	c["locked"] = true
+	G.stash.append_array([a, b, c])
+	var sp := G.spare_set_pieces().map(func(it): return int(it["uid"]))
+	check(sp == [int(b["uid"])], "a spare is a worse copy, not locked: the best copy and a locked one stay (%s)" % str(sp))
+	var p := G.goal_plan(g)
+	check(String(p.get("act", "")) == "break_spares", "it breaks the spares down first: %s" % str(p))
+	var before := G.shards
+	G._goal_act(p)
+	check(G.shards > before and G.find_item(int(b["uid"])).is_empty() and not G.find_item(int(a["uid"])).is_empty() and not G.find_item(int(c["uid"])).is_empty(),
+		"for shards (%d -> %d), keeping the best copy and the locked one" % [before, G.shards])
+	p = G.goal_plan(g)
+	check(p.has("dest") and String(p.get("why", "")).contains("Blueprint Shards"), "with no spares, it farms the deepest place the kit holds: %s" % str(p))
+	G.shards = 999
+	check(G.goal_done(g), "done at 999")
+
+
 func _tab() -> void:
 	GameState.new_game()
 	GameState.hire_eightball()
@@ -134,7 +196,7 @@ func _tab() -> void:
 	if kinds:
 		for i in kinds.item_count:
 			names.append(kinds.get_item_text(i))
-	check(names.has("EXOTIC MATERIALS"), "ADD A GOAL offers EXOTIC MATERIALS (%s)" % ", ".join(PackedStringArray(names)))
+	check(names.has("EXOTIC MATERIALS") and names.has("BLUEPRINT SHARDS") and names.has("A NEW FUEL'S STILL"), "ADD A GOAL offers EXOTIC MATERIALS, BLUEPRINT SHARDS and A NEW FUEL'S STILL (%s)" % ", ".join(PackedStringArray(names)))
 	tab.set("_form", (tab.get("_form") as Dictionary).merged({"kind": "exomat"}, true))
 	tab.call("_rebuild")
 	await _frames(3)

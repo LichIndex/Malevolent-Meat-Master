@@ -21,7 +21,7 @@ var _right_sc: ScrollContainer
 var _left: PanelKit
 var _right: PanelKit
 var _form := {"kind": "rep", "fac": "", "level": 1, "amount": 100, "dest": "", "mat": "scrap", "fuel": "", "slot": "nozzle",
-	"rank": 1, "count": 1, "threat": 0, "cash": 1000000, "xmat": "", "xamount": 50}
+	"rank": 1, "count": 1, "threat": 0, "cash": 1000000, "xmat": "", "xamount": 50, "sfuel": "", "shards": 100}
 
 
 func _ready() -> void:
@@ -229,6 +229,10 @@ func _goal_color(g: Dictionary) -> Color:
 			return Color(String(ExoticDB.MATERIALS.get(String(g.get("mat", "")), {}).get("color", "ff5ac8")))
 		"cash":
 			return UITheme.CASH
+		"shards":
+			return UITheme.SHARDS
+		"still":
+			return FuelDB.color_of(String(g.get("fuel", "")))
 		"threat":
 			return UITheme.HOT
 	return UITheme.ACCENT
@@ -308,7 +312,7 @@ func _goal_card(kit: PanelKit, i: int, g: Dictionary, active: Dictionary) -> voi
 
 
 # ----------------------------------------------------------------------- ADD GOAL
-const ADD_KINDS := ["rep", "favor", "unlock", "mats", "exomat", "exo", "bp", "contract", "threat", "cash", "gear"]
+const ADD_KINDS := ["rep", "favor", "unlock", "still", "mats", "exomat", "shards", "exo", "bp", "contract", "threat", "cash", "gear"]
 
 
 func _add_form(kit: PanelKit) -> void:
@@ -350,6 +354,25 @@ func _add_form(kit: PanelKit) -> void:
 			row.add_child(_option("GoalAmount", am.map(func(n): return UITheme.grouped(n)), maxi(0, am.find(int(_form["amount"]))), func(idx): _form["amount"] = am[idx]))
 			if not am.has(int(_form["amount"])):
 				_form["amount"] = am[0]
+		"still":                                          # v0.9.6: a new fuel's still
+			var sf: Array = FuelDB.ORDER.filter(func(f): return not G.fuel_built(f) and not (FuelDB.FUELS[f].get("blueprint", {}) as Dictionary).is_empty())
+			if sf.is_empty():
+				_small(kit, "EVERY FUEL'S STILL IS BUILT.", UITheme.GOOD)
+				return
+			if not sf.has(String(_form["sfuel"])):
+				_form["sfuel"] = sf[0]
+			row.add_child(_option("GoalFuel", sf.map(func(f): return "%s (%s)" % [FuelDB.FUELS[f]["name"], WorldDB.DESTINATIONS[FuelDB.FUELS[f]["blueprint"]["dest"]]["name"]]),
+				sf.find(_form["sfuel"]), func(idx):
+					_form["sfuel"] = sf[idx]
+					_rebuild()))
+			var sbp: Dictionary = FuelDB.FUELS[_form["sfuel"]]["blueprint"]
+			_small(kit, "%s: ITS BLUEPRINT COMES FROM REACHING THREAT %d AT %s AND GETTING OUT%s; THEN THE HANDS BUILD THE STILL (OPENING A PLOT IF THE YARD IS FULL)." % [
+				String(FuelDB.FUELS[_form["sfuel"]]["name"]).to_upper(), int(sbp["threat"]), String(WorldDB.DESTINATIONS[sbp["dest"]]["name"]).to_upper(),
+				" (BLUEPRINT OWNED)" if G.still_blueprints.has(_form["sfuel"]) else ""], UITheme.TEXT_DIM)
+		"shards":                                         # v0.9.6
+			var sam := [30, 100, 250, 500, 1000]
+			row.add_child(_option("GoalAmount", sam.map(func(n): return "%d shards" % n), maxi(0, sam.find(int(_form["shards"]))), func(idx): _form["shards"] = sam[idx]))
+			_small(kit, "HAVE %d. THE HANDS BREAK DOWN SPARE SET PIECES (A COPY OF ONE YOU HAVE AS GOOD OR BETTER, THAT NOBODY WEARS, NO ORDER OR LOADOUT WANTS AND ISN'T LOCKED), THEN FARM ELITES FOR MORE." % G.shards, UITheme.TEXT_DIM)
 		"exomat":                                         # v0.9.6: stockpile an exotic material
 			var xs: Array = ExoticDB.MAT_ORDER
 			if not xs.has(String(_form["xmat"])):
@@ -417,6 +440,8 @@ func _form_goal() -> Dictionary:
 		"unlock": return {"kind": "unlock", "dest": f["dest"]}
 		"mats": return {"kind": "mats", "mat": f["mat"], "amount": f["amount"]}
 		"exomat": return {"kind": "exomat", "mat": f["xmat"], "amount": f["xamount"]}
+		"shards": return {"kind": "shards", "amount": f["shards"]}
+		"still": return {"kind": "still", "fuel": f["sfuel"]}
 		"exo", "bp": return {"kind": f["kind"], "exo": ExoticDB.id_of(String(f["fuel"]), String(f["slot"]), int(f["rank"])), "count": 1}
 		"contract": return {"kind": "contract", "fac": f["fac"], "count": f["count"]}
 		"threat": return {"kind": "threat", "threat": f["threat"], "dest": f["dest"] if GameState.dest_unlocked(String(f["dest"])) or String(f["dest"]) == "" else ""}

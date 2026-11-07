@@ -8099,8 +8099,9 @@ func scrap_unwanted_now() -> Dictionary:
 ## in a row lower its threat by 1 (start and truck), until the kit's power is up the same way.
 ## With nothing to work, the 8-Ball does what WHEN THE LIST IS EMPTY says (the lowest reputation,
 ## a missing exotic blueprint, or stop), and the crew what its own setting says.
-const GOAL_KINDS := ["gear", "rep", "favor", "unlock", "mats", "exomat", "exo", "bp", "contract", "threat", "cash"]
-const GOAL_KIND_NAMES := {"rep": "Reputation", "favor": "Favor", "unlock": "Open a map", "mats": "Materials", "exomat": "Exotic materials", "exo": "An exotic part",
+const GOAL_KINDS := ["gear", "rep", "favor", "unlock", "still", "mats", "exomat", "shards", "exo", "bp", "contract", "threat", "cash"]
+const GOAL_KIND_NAMES := {"rep": "Reputation", "favor": "Favor", "unlock": "Open a map", "still": "A new fuel's still", "mats": "Materials",
+	"exomat": "Exotic materials", "shards": "Blueprint Shards", "exo": "An exotic part",
 	"bp": "An exotic blueprint", "contract": "Contracts", "threat": "Best threat", "cash": "Energy Sprinkles"}
 const GOAL_LISTS := ["eb", "crew"]
 const CUT_MUTANT := {"drumettes": "skitter", "shank": "shambler", "belly": "glowbag", "ribs": "scrapper", "brisket": "hulk"}
@@ -8153,6 +8154,13 @@ func _sanitize_goal(raw) -> Dictionary:
 				return {}
 			g["mat"] = String(raw["mat"])
 			g["amount"] = maxi(1, int(raw.get("amount", 50)))
+		"shards":                                 # v0.9.6
+			g["amount"] = maxi(1, int(raw.get("amount", 100)))
+		"still":                                  # v0.9.6: a fuel's still blueprint, then the still
+			var f := String(raw.get("fuel", ""))
+			if not FuelDB.FUELS.has(f) or (FuelDB.FUELS[f].get("blueprint", {}) as Dictionary).is_empty():
+				return {}
+			g["fuel"] = f
 		"exo", "bp":
 			if ExoticDB.get_exotic(String(raw.get("exo", ""))).is_empty():
 				return {}
@@ -8210,6 +8218,8 @@ func _goal_key(g: Dictionary) -> String:
 		"unlock", "threat": return "%s:%s" % [goal_kind(g), g.get("dest", "")]
 		"mats": return "mats:" + String(g.get("mat", ""))
 		"exomat": return "exomat:" + String(g.get("mat", ""))
+		"shards": return "shards"
+		"still": return "still:" + String(g.get("fuel", ""))
 		"exo", "bp": return "%s:%s" % [goal_kind(g), g.get("exo", "")]
 		"cash": return "cash"
 	return ""
@@ -8224,7 +8234,7 @@ static func _index_same(list: Array, g) -> int:
 
 ## Whether the crew can work a kind of goal (their trips don't count toward your best threat).
 static func crew_can(kind: String) -> bool:
-	return kind != "threat"
+	return kind != "threat" and kind != "still"          # (v0.9.6: a still blueprint comes from your own run)
 
 
 ## Add a goal at the bottom of a list ("eb" or "crew"; hiring the 8-Ball, free, if needed). The same
@@ -8390,6 +8400,10 @@ func goal_label(g: Dictionary) -> String:
 			return "%s %s" % [UITheme.grouped(int(g["amount"])), WorldDB.MATERIALS[g["mat"]]["name"]]
 		"exomat":
 			return "%s %s" % [UITheme.grouped(int(g["amount"])), ExoticDB.MATERIALS[g["mat"]]["name"]]
+		"shards":
+			return "%s Blueprint Shards" % UITheme.grouped(int(g["amount"]))
+		"still":
+			return "the %s still" % FuelDB.FUELS[g["fuel"]]["name"]
 		"exo":
 			var ex := ExoticDB.get_exotic(String(g["exo"]))
 			return "the %s%s" % [ex.get("name", g["exo"]), (" x%d" % int(g["count"])) if int(g["count"]) > 1 else ""]
@@ -8445,6 +8459,10 @@ func goal_done(g: Dictionary) -> bool:
 			return float(mats.get(g["mat"], 0.0)) >= minf(float(g["amount"]), float(mat_cap()) if upgrade_maxed("shed") else INF)
 		"exomat":
 			return int(exo_mats.get(g["mat"], 0)) >= int(g["amount"])
+		"shards":
+			return shards >= int(g["amount"])
+		"still":
+			return fuel_built(String(g["fuel"]))
 		"exo":
 			return _exo_owned(String(g["exo"])) >= int(g["count"])
 		"bp":
@@ -8507,6 +8525,10 @@ func goal_progress(g: Dictionary) -> float:
 			return clampf(float(mats.get(g["mat"], 0.0)) / float(g["amount"]), 0.0, 1.0)
 		"exomat":
 			return clampf(float(exo_mats.get(g["mat"], 0)) / float(g["amount"]), 0.0, 1.0)
+		"shards":
+			return clampf(float(shards) / float(g["amount"]), 0.0, 1.0)
+		"still":
+			return 1.0 if fuel_built(String(g["fuel"])) else (0.5 if still_blueprints.has(String(g["fuel"])) else 0.0)
 		"exo":
 			return clampf(float(_exo_owned(String(g["exo"]))) / float(g["count"]), 0.0, 1.0)
 		"bp":
@@ -8691,6 +8713,45 @@ func _goal_plan(g: Dictionary, depth := 0, for_crew := false) -> Dictionary:
 			return {"blocked": "crafting the %s takes %s" % [ex["name"], cost_text(cost)]}
 		"exomat":
 			return _exomat_plan(String(g["mat"]), int(g["amount"]), "", g, depth, for_crew)
+		"shards":
+			var spare := spare_set_pieces()
+			if not spare.is_empty():
+				return {"act": "break_spares", "why": "break down %d spare set piece%s for Blueprint Shards" % [spare.size(), "" if spare.size() == 1 else "s"]}
+			var sd := _deepest_dest()
+			if sd == "":
+				return {"blocked": "no map open"}
+			return {"dest": sd, "why": "Blueprint Shards %s of %s (set pieces from elites; the spares are broken down after)" % [UITheme.grouped(shards), UITheme.grouped(int(g["amount"]))],
+				"leaf": g, "start": "farm"}
+		"still":
+			var f := String(g["fuel"])
+			var fname := String(FuelDB.FUELS[f]["name"])
+			if not still_blueprints.has(f):
+				var bp: Dictionary = FuelDB.FUELS[f]["blueprint"]
+				var bd := String(bp["dest"])
+				var bt := int(bp["threat"])
+				if not dest_unlocked(bd):
+					return _then(goal_plan({"kind": "unlock", "dest": bd}, depth + 1, for_crew), "for the %s still blueprint" % fname)
+				var hold := int(floor(hold_for_power(kit_power(compute_loadout()), bd, true)))
+				if remote_truck < 0.0 and hold < bt:
+					return {"blocked": "the %s still blueprint needs threat %d at %s; the kit holds about %d there" % [fname, bt, WorldDB.DESTINATIONS[bd]["name"], hold]}
+				return {"dest": bd, "why": "the %s still blueprint: reach threat %d at %s and get out" % [fname, bt, WorldDB.DESTINATIONS[bd]["name"]],
+					"leaf": g, "start": "push", "truck_at": bt}
+			if _free_plot() < 0:
+				var ec := expansion_cost()
+				if ec.is_empty():
+					return {"blocked": "every still plot is taken: knock a still down (Production) to build the %s still" % fname}
+				if _eb_affords(ec, _eb_floor()):
+					return {"act": "expand", "why": "a still plot for the %s still" % fname}
+				return _then(goal_plan({"kind": "cash", "amount": int(ec.get("cash", 0)) + _eb_floor()}, depth + 1, for_crew), "to open a still plot")
+			var sc := build_still_cost(f)
+			if _eb_affords(sc, _eb_floor()):
+				return {"act": "build_still", "fuel": f, "why": "build the %s still" % fname}
+			if cash < int(sc.get("cash", 0)) + _eb_floor():
+				return _then(goal_plan({"kind": "cash", "amount": int(sc.get("cash", 0)) + _eb_floor()}, depth + 1, for_crew), "to build the %s still" % fname)
+			for m in WorldDB.MAT_ORDER:
+				if sc.has(m) and float(mats.get(m, 0.0)) < float(sc[m]):
+					return _then(goal_plan({"kind": "mats", "mat": m, "amount": int(sc[m])}, depth + 1, for_crew), "to build the %s still" % fname)
+			return {"blocked": "building the %s still takes %s" % [fname, cost_text(sc)]}
 		"contract":
 			var fac := String(g["fac"])
 			if fac != "" and not contract_open(fac):
@@ -8974,7 +9035,46 @@ func _goal_act(p: Dictionary) -> String:
 		"deliver":
 			if deliver_contract(String(p["fac"])):
 				return "delivered the %s contract" % WorldDB.FACTIONS[p["fac"]]["name"]
+		"break_spares":                                 # v0.9.6
+			var got := scrap_many(spare_set_pieces().map(func(it): return int(it["uid"])))
+			if int(got["n"]) > 0:
+				return "broke down %d spare set piece%s for %d Blueprint Shards" % [int(got["n"]), "" if int(got["n"]) == 1 else "s", int(got["shards"])]
+		"expand":
+			if _eb_affords(expansion_cost(), _eb_floor()) and expand():
+				return "opened two still plots (%s)" % p["why"]
+		"build_still":
+			var i := _free_plot()
+			if i >= 0 and _eb_affords(build_still_cost(String(p["fuel"])), _eb_floor()) and build_still(i, String(p["fuel"])):
+				return "built the %s still" % FuelDB.FUELS[p["fuel"]]["name"]
 	return ""
+
+
+## v0.9.6: the first open, empty still plot (-1 = none).
+func _free_plot() -> int:
+	for i in plots.size():
+		if bool(plots[i]["open"]) and String(plots[i]["fuel"]) == "":
+			return i
+	return -1
+
+
+## v0.9.6: set pieces a Blueprint Shards goal may break down: copies of a piece you have a better
+## (or as good) copy of, that nobody wears, no loadout or order wants, and that aren't locked.
+func spare_set_pieces() -> Array:
+	var held := _held_uids()
+	var sp := stash.filter(func(it): return item_set(it) != "")
+	sp.sort_custom(func(a, b): return item_tier(a) * 10 + int(a.get("quality", 0)) > item_tier(b) * 10 + int(b.get("quality", 0)))
+	var kept := {}
+	var out := []
+	for it in sp:
+		var b := String(it.get("base", ""))
+		if held.has(int(it["uid"])) or bool(it.get("locked", false)) or any_order_wants(it):
+			kept[b] = true
+			continue
+		if not kept.has(b):
+			kept[b] = true                  # the best spare copy stays
+			continue
+		out.append(it)
+	return out
 
 
 ## The number a goal's run should move (the leaf step's).
@@ -9000,6 +9100,11 @@ func _goal_metric(g: Dictionary) -> float:
 			return float(mats.get(g["mat"], 0.0))
 		"exomat":
 			return float(exo_mats.get(g["mat"], 0))
+		"shards":                    # (set pieces brought home move it too: the hands break the spares down)
+			return float(shards) + 5.0 * float(stash.filter(func(it): return item_set(it) != "").size())
+		"still":
+			var bpd := String((FuelDB.FUELS[g["fuel"]].get("blueprint", {}) as Dictionary).get("dest", ""))
+			return 1000.0 * (int(still_blueprints.has(g["fuel"])) + int(fuel_built(String(g["fuel"])))) + float(best_threat_at.get(bpd, 0))
 		"exo", "bp":
 			var ex := ExoticDB.get_exotic(String(g["exo"]))
 			return float(exo_mats.get(ex.get("material", ""), 0)) + 1000.0 * _exo_owned(String(g["exo"])) + (500.0 if exotic_blueprints.has(g["exo"]) else 0.0) \
@@ -9047,7 +9152,7 @@ func start_mode() -> String:
 func _goal_truck(p: Dictionary, dest: String) -> float:
 	if String(p.get("start", "")) != "push":
 		return -1.0
-	var target := int((p.get("leaf", {}) as Dictionary).get("threat", 0))
+	var target := int(p.get("truck_at", (p.get("leaf", {}) as Dictionary).get("threat", 0)))     # v0.9.6: a still blueprint's threat
 	if target <= 0:
 		return -1.0
 	return float(mini(target, int(floor(hold_for_power(kit_power(compute_loadout()), dest, true)))))
