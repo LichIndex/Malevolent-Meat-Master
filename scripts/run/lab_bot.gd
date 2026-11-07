@@ -32,11 +32,17 @@ var panic_burst := 0.15              # in a panic, fire once the tank holds this
 var panic_dist := 220.0              # px from the pig's contact point
 var candidates := 30
 var adaptive_heat := true            # v0.6: heat policy follows the build (see the header)
+## v0.8.6 (lab only): rotate through the tanks on purpose, as a player would with primer, swap-flow
+## and carousel parts: every rotate_every seconds, swap to the fullest other tank if it's at least
+## rotate_min full. 0 = off (the default: swap only when another tank is clearly better or dry).
+var rotate_every := 0.0
+var rotate_min := 0.6
 
 var run: RunController
 var _aim_t := 0.0
 var _tank_t := 0.0
 var _swap_cd := 0.0
+var _rotate_t := 0.0
 var _cooling := false
 var _reloading := false
 var _has_target := false
@@ -77,6 +83,15 @@ func step(delta: float) -> void:
 	if th.tanks.size() > 1 and _tank_t <= 0.0:
 		_tank_t = tank_check
 		_choose_tank(th)
+	if rotate_every > 0.0 and th.tanks.size() > 1:
+		_rotate_t += delta
+		if _rotate_t >= rotate_every and th.swap_t <= 0.0:
+			var nxt := _fullest_other(th)
+			if nxt >= 0 and float(th.fuel[nxt]) >= float(th.tanks[nxt]["capacity"]) * rotate_min:
+				th.swap_to(nxt)
+				swaps += 1
+				_swap_cd = swap_cooldown
+				_rotate_t = 0.0
 	# heat: vent before the warning; push on only in a panic; never overheat
 	var panic := _nearest_dist() < panic_dist
 	var stop := heat_stop
