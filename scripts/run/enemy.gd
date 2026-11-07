@@ -37,8 +37,10 @@ var last_fuel := ""                  # the fuel of the last stacks that landed (
 var react_t := {}                    # reaction id -> when it last went off here (cooldowns)
 var breach_until := -99.0            # Breach: other fuels ignore their weakness to armor
 var hot_oil_until := -99.0           # Hot oil: other fuels hit harder against health
+var hot_oil_pow := 1.0               # (its strength: TUNE_REACTIONS x the Fryer tank's reaction power)
 var fallout := {}                    # Fallout: tank key -> until when its stacks age like Rad Syrup's
 var tar_until := -99.0               # Tar: slowed hard
+var tar_pow := 1.0
 
 var num_acc := 0.0
 var num_timer := 0.0

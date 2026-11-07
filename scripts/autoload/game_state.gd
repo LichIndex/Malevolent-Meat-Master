@@ -3241,6 +3241,7 @@ func compute_loadout() -> Dictionary:
 			"heat": float(fd["heat"]) * Balance.HEAT_PER_UNIT_SCALE * (1.0 + Balance.EXTRA_TANK_HEAT * extra)
 					* maxf(0.0, 1.0 + g["heat_pct"] + f["heat_pct"]) * heat_mult * heat_curve(s["flow"]),
 			"behaviors": pb,
+			"react": maxf(0.0, 1.0 + g["react_pct"] + f["react_pct"]),      # v0.9.4: this fuel's reaction power
 			"transformed": not trf.is_empty() and trf.get("name", "") != "",
 		}
 		profiles.append(prof)

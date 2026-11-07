@@ -101,6 +101,8 @@ const STATS := {
 	"regen_pct":       {"label": "Fuel regen", "fmt": "%+d%% fuel regen", "pct": true, "per_fuel": true, "desc": "Multiplies the tank's refill rate."},
 	"swap_pct":        {"label": "Swap time", "fmt": "%+d%% swap time", "pct": true, "per_fuel": false, "desc": "Time to swap tanks. Negative = faster."},
 	"mounts_flat":     {"label": "Tank mounts", "fmt": "+%d tank mount", "pct": false, "per_fuel": false, "desc": "Extra tank mounts on any chassis (up to 4)."},
+	# v0.9.4: fuel reactions
+	"react_pct":       {"label": "Reaction power", "fmt": "+%d%% reaction power", "pct": true, "per_fuel": true, "desc": "Fuel reactions are stronger: the reaction a burning fuel sets off when another fuel lands, and the combos."},
 }
 
 ## Part effects are content files in res://content/effects/ (see

@@ -30,6 +30,7 @@ func _ready() -> void:
 	_thermite_ion()
 	_jolt()
 	_knob()
+	_power()
 	await _end_run()
 	await _with_fuels(["fuel_hooch", "fuel_rad", "fuel_fryer", "fuel_napalm"])
 	_flashover()
@@ -236,6 +237,26 @@ func _knob() -> void:
 	_land(e, "fuel_lard")
 	check(run.reactions.counts.is_empty(), "the BALANCE menu's Fuel reactions at 0 turns them off")
 	Tuning.reset("reactions")
+	_clear()
+
+
+## The Catalytic affix raises reaction power, and a reaction's strength follows the burning fuel's.
+func _power() -> void:
+	var ad: Dictionary = ItemDB.AFFIXES.get("catalytic", {})
+	check(not ad.is_empty() and String(ad["stat"]) == "react_pct", "the Catalytic affix rolls reaction power")
+	var G := GameState
+	var it := G.find_item(int(G.equipped["filter"]))
+	it["affixes"] = it.get("affixes", []) + [{"id": "catalytic", "value": 0.3}]
+	var lo := G.compute_loadout()
+	check(float(lo["tanks"][0]["react"]) >= 1.29, "a Catalytic part raises every tank's reaction power (x%.2f)" % float(lo["tanks"][0]["react"]))
+	(it["affixes"] as Array).pop_back()
+	var kt := _key("fuel_thermite")
+	run.lo["tanks"][kt]["react"] = 2.0
+	var e := _mutant()
+	_land(e, "fuel_thermite")
+	_land(e, "fuel_ion")
+	check(absf(e.breach_until - run.clock - Balance.BREACH_SECONDS * 2.0) < 0.01, "twice the reaction power, twice the Breach (%.1f s)" % (e.breach_until - run.clock))
+	run.lo["tanks"][kt]["react"] = 1.0
 	_clear()
 
 
