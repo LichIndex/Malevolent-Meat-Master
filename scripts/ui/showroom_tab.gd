@@ -119,6 +119,9 @@ func _build_left() -> void:
 		if not GameState.eightball.is_empty() and String(GameState.eightball.get("ad", "")) == ad["id"]:
 			b.text = "8 · " + b.text                 # v0.7.11: on order with the 8-Ball
 			b.tooltip_text += " (on order: the Magic 8-Ball farms for it)"
+		elif not GameState.eightball.is_empty() and String(GameState.eightball.get("crew_ad", "")) == ad["id"]:
+			b.text = "C · " + b.text                 # v0.8.1: the crew's order
+			b.tooltip_text += " (the crew's order: the cats farm for it)"
 		var own := UITheme.label("%d/%d" % [ck["have"], ck["total"]], 14, UITheme.GOOD if ck["have"] == ck["total"] else UITheme.TEXT_DIM)
 		own.name = "own_" + ad["id"]
 		own.tooltip_text = "You own %d of the %d things in this box (lanes, keystone, tank mod, 4 set pieces, fuels)." % [ck["have"], ck["total"]]
@@ -170,7 +173,7 @@ func _ad(ad: Dictionary) -> void:
 	top.add_child(tv)
 	var ordered: bool = String(GameState.eightball.get("ad", "")) == ad["id"] and not GameState.eightball.is_empty()
 	tv.add_child(_wrap("%s  ·  %s%s" % [String(ad["arch"]).to_upper(), String(BuildAds.ARCH_BLURB[ad["arch"]]).to_upper(),
-		"  ·  ON ORDER WITH THE 8-BALL" if ordered else ""], 15, col))
+		"  ·  ON ORDER WITH THE 8-BALL" if ordered else ("  ·  THE CREW'S ORDER" if not GameState.eightball.is_empty() and String(GameState.eightball.get("crew_ad", "")) == ad["id"] else "")], 15, col))
 	var title := _wrap(String(ad["product"]).to_upper(), UITheme.SIZE_BIG, UITheme.ACCENT)
 	title.name = "Product"
 	title.add_theme_constant_override("outline_size", 8)
@@ -328,6 +331,32 @@ func _order(k: PanelKit, ad: Dictionary, col: Color) -> void:
 	po.tooltip_text = "Equip the best you have for this build now: its keystone, its lanes (highest tier first), 4 of its set's pieces, its exotic upgrade, its fuels and tank mods. Parts on a cat stay there."
 	po.pressed.connect(_on_put_on.bind(ad["id"]))
 	row.add_child(po)
+	# v0.8.1: an order for the cat crew (its own list)
+	var clist := GameState.crew_order_list()
+	var cpos := clist.find(ad["id"])
+	var clabel := "ORDER FOR THE CREW"
+	var ctip := "Hand this ad to the cat crew: with CREW FARMS TOO on (Map tab), the 8-Ball sends idle cats to farm for it, side by side with its own runs."
+	if cpos == 0:
+		clabel = "CANCEL CREW ORDER"
+		ctip = "Stop the crew farming for this build (the next ad in the crew's queue takes over)."
+	elif cpos > 0:
+		clabel = "OFF THE CREW QUEUE (#%d)" % (cpos + 1)
+		ctip = "It's number %d in the crew's queue: farmed once the ones before it are done." % (cpos + 1)
+	elif not clist.is_empty():
+		clabel = "ADD TO THE CREW QUEUE"
+		ctip = "The crew is farming for %s: this one comes after the %d ad(s) in its list." % [BuildAds.get_ad(clist[0])["product"], clist.size()]
+	var cb := UITheme.button(clabel)
+	cb.name = "OrderCrew"
+	cb.custom_minimum_size = Vector2(0, 42)
+	cb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	cb.add_theme_font_size_override("font_size", 15)
+	cb.clip_text = true
+	cb.tooltip_text = ctip
+	cb.pressed.connect(_on_order_crew.bind(ad["id"]))
+	var crow := HBoxContainer.new()
+	crow.add_theme_constant_override("separation", 8)
+	k.add_child(crow)
+	crow.add_child(cb)
 	var row2 := HBoxContainer.new()
 	row2.add_theme_constant_override("separation", 8)
 	k.add_child(row2)
@@ -364,6 +393,16 @@ func _on_order(id: String) -> void:
 		Sfx.play("ui_click", -6.0)
 	else:
 		GameState.order_ad(id)
+		Sfx.play("buy", -6.0)
+	_rebuild()
+
+
+func _on_order_crew(id: String) -> void:
+	if GameState.crew_order_list().has(id):
+		GameState.unqueue_crew(id)
+		Sfx.play("ui_click", -6.0)
+	else:
+		GameState.order_crew(id)
 		Sfx.play("buy", -6.0)
 	_rebuild()
 

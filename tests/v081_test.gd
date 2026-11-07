@@ -1,0 +1,350 @@
+extends Node
+## v0.8.1 checks: the build's identity; the crew's orders (order, queue, no doubles, move, drop,
+## cancel, save and load, unknown ads dropped); what the cats farm for (the crew's order, else the
+## 8-Ball's with CREW FARMS TOO, else where the 8-Ball would go); the 8-Ball sending idle cats
+## (best free parts, a safe threat, the trip length you picked, never a cat that's out); a crew
+## order done when everything it can farm is in, and its queue moving on; crew loot an order wants
+## (locked, kept past the loot filter, the 8-Ball's put on); CRAFT FOR THE ORDER (its plan: set
+## pieces to 4 with their blueprints, lane parts at the top tier, the exotic; what it makes is
+## locked; its reserve; a cap a go; before a run and after it); the Showroom and Map UI; the guide.
+##   godot --headless --path . res://tests/v081_test.tscn
+
+const TEST_SAVE := "user://v081_test_save.json"
+
+var passed := 0
+var failed := 0
+
+
+func check(cond: bool, what: String) -> void:
+	if cond:
+		passed += 1
+		print("PASS ", what)
+	else:
+		failed += 1
+		print("FAIL ", what)
+
+
+func _ready() -> void:
+	var keep_setting := Settings.save_slot
+	GameState.save_path = TEST_SAVE
+	GameState.slot_base = TEST_SAVE
+	GameState.new_game()
+	_identity()
+	_crew_orders()
+	_crew_farming()
+	_crew_done()
+	_crew_loot()
+	_crafting()
+	await _ui()
+	_guide()
+	_cleanup()
+	GameState.autosave = false
+	Settings.save_slot = keep_setting
+	Settings.save()
+	print("%d passed, %d failed" % [passed, failed])
+	get_tree().quit(1 if failed > 0 else 0)
+
+
+func _cleanup() -> void:
+	var real := ProjectSettings.globalize_path(TEST_SAVE)
+	var dir := real.get_base_dir()
+	for f in DirAccess.get_files_at(dir):
+		if f.begins_with(real.get_file().trim_suffix(".json")):
+			DirAccess.remove_absolute(dir.path_join(f))
+
+
+func _frames(n := 2) -> void:
+	for i in n:
+		await get_tree().process_frame
+
+
+func _identity() -> void:
+	var dir := String(ProjectSettings.get_setting("application/config/custom_user_dir_name"))
+	check(dir == "MalevolentMeatMaster_v081" and GameState.SAVE_PATH == "user://meatmaster_v081_save.json", "v0.8.1 keeps its own save folder and file")
+	var e: Array = GameState.OLD_SAVES[0]
+	check(str(e[0]) == "v0.8.0" and str(e[2]) == "meatmaster_v080_save.json" and e.size() == 5 and int(e[4]) == 3, "a v0.8.0 save is offered first, slot by slot")
+	check(Wiki._version() == "v0.8.1", "the guide is for v0.8.1")
+	var mm := (load("res://scenes/main_menu.tscn") as PackedScene).instantiate()
+	check((mm.get_node("Footer") as Label).text.begins_with("v0.8.1"), "the main menu says v0.8.1")
+	mm.free()
+
+
+## A game that's far along: threat 24, every place open, money, shards, lane blueprints.
+func _rich() -> void:
+	var G := GameState
+	G.new_game()
+	G.stats["best_threat"] = 24
+	G.upgrades["engine"] = 5
+	for f in WorldDB.FACTIONS:
+		G.rep[f] = float(Balance.REP_LEVELS[3]) + 1.0
+		G.favor[f] = 5000.0
+	G.cash = 2000000
+	G.shards = 5000
+	for m in G.mats:
+		G.mats[m] = 100000.0
+	for m in G.exo_mats:
+		G.exo_mats[m] = 500
+	for a in ItemDB.ARCHETYPES:
+		if not G.lane_blueprints.has(a):
+			G.lane_blueprints.append(a)
+
+
+func _crew_orders() -> void:
+	var G := GameState
+	G.new_game()
+	check(G.crew_order_list().is_empty() and G.crew_order_ad().is_empty(), "no crew orders to begin with")
+	check(G.order_crew("grease_bomber") and String(G.eightball["crew_ad"]) == "grease_bomber" and not G.eightball_on(), "ORDER FOR THE CREW hires the 8-Ball (switched off) and gives the crew the ad")
+	check(String(G.eightball.get("ad", "")) == "", "the 8-Ball's own order is left alone")
+	G.order_crew("frost_miser")
+	G.order_crew("slow_cooker")
+	G.order_crew("frost_miser")
+	check(G.crew_order_list() == ["grease_bomber", "frost_miser", "slow_cooker"], "more go into the crew's queue, no doubles")
+	G.move_crew_order("slow_cooker", -1)
+	check(G.crew_order_list() == ["grease_bomber", "slow_cooker", "frost_miser"], "the queue reorders")
+	G.move_crew_order("slow_cooker", -1)
+	check(String(G.eightball["crew_ad"]) == "slow_cooker", "moving one to the top makes it the crew's order")
+	G.unqueue_crew("grease_bomber")
+	check(G.crew_order_list() == ["slow_cooker", "frost_miser"], "X drops one")
+	G.set_crew_farm(true)
+	G.set_crew_minutes(240)
+	G.set_eightball_craft(true)
+	G.set_eightball_craft_reserve(0.5)
+	G.save_game()
+	var f := FileAccess.open(TEST_SAVE, FileAccess.READ)
+	var d: Dictionary = JSON.parse_string(f.get_as_text())
+	f.close()
+	d["eightball"]["crew_queue"].append("no_such_ad")
+	var w := FileAccess.open(TEST_SAVE, FileAccess.WRITE)
+	w.store_string(JSON.stringify(d))
+	w.close()
+	G.eightball = {}
+	G._load_file(TEST_SAVE)
+	check(G.crew_order_list() == ["slow_cooker", "frost_miser"], "the crew's orders are saved and loaded (an unknown ad is dropped)")
+	check(bool(G.eightball["crew_farm"]) and int(G.eightball["crew_minutes"]) == 240 and bool(G.eightball["craft"]) and is_equal_approx(float(G.eightball["craft_reserve"]), 0.5), "and so are CREW FARMS TOO, the trip length and the crafting settings")
+	G.cancel_crew_order()
+	check(G.crew_order_list() == ["frost_miser"], "cancelling moves the crew's queue on")
+	# an older 8-Ball (v0.7.12) loads with the new settings off
+	G.new_game()
+	G.hire_eightball()
+	G.eightball.erase("crew_farm")
+	G.eightball.erase("craft")
+	G.save_game()
+	G.eightball = {}
+	G._load_file(TEST_SAVE)
+	check(not bool(G.eightball.get("crew_farm", true)) and not bool(G.eightball.get("craft", true)) and is_equal_approx(float(G.eightball["craft_reserve"]), 0.25), "an older 8-Ball loads with crew farming and crafting off")
+
+
+func _crew_farming() -> void:
+	var G := GameState
+	_rich()
+	G.hire_eightball()
+	check(G.crew_farming_ad().is_empty(), "with no orders the cats farm for nothing in particular")
+	G.order_ad("grease_bomber")
+	check(G.crew_farming_ad().is_empty(), "the 8-Ball's order is the crew's only with CREW FARMS TOO on")
+	G.set_crew_farm(true)
+	check(String(G.crew_farming_ad().get("id", "")) == "grease_bomber", "with it on and no crew order, the cats farm for the 8-Ball's order")
+	G.order_crew("frost_miser")
+	check(String(G.crew_farming_ad().get("id", "")) == "frost_miser", "a crew order comes first")
+	check(G.crew_dest() == String(G.ad_next_step(BuildAds.get_ad("frost_miser"))["dest"]), "and the cats go where its plan says")
+	# cats
+	for i in 2:
+		G.cat_queue = ["long"]
+		G.hire_cat()
+	for i in 6:
+		G.stash.append(G.random_salvage(14.0))
+	G.set_crew_farm(false)
+	check(G.crew_autosend().is_empty(), "switched off, nobody is sent")
+	G.eightball["crew_farm"] = true
+	G.set_crew_minutes(60)
+	var sent := G.crew_autosend()
+	check(sent.size() == 2 and G.crew.all(func(e): return G.crew_away(e)), "switched on, every idle cat goes out (%s)" % str(sent))
+	var tr: Dictionary = G.crew[0]["trip"]
+	check(String(tr["dest"]) == G.crew_dest() and int(tr["minutes"]) == 60 and int(tr["threat"]) > 0 and float(tr["odds"]) >= 0.85, "to the order's place, for the trip length picked, at a threat it's safe at (T%d, %d%%)" % [int(tr["threat"]), int(round(float(tr["odds"]) * 100))])
+	check(G.crew_autosend().is_empty(), "a cat that's out isn't sent again")
+	check(int(G.eightball["crew_sent"]) == 2, "it counts the cats sent")
+	var worn := 0
+	for slot in G.crew[0]["equipped"]:
+		worn += 1 if int(G.crew[0]["equipped"][slot]) > 0 else 0
+	check(worn > 0, "the cats took free parts first")
+
+
+## Everything the crew's order can farm is in the stash: its plan has nothing left.
+func _fill_for(ad: Dictionary) -> void:
+	var G := GameState
+	var top := G.top_tier()
+	for slot in ItemDB.SLOTS + ["tankmod"]:
+		var sp := BuildAds.slot_part(ad, slot)
+		if sp["kind"] == "keystone":
+			G.stash.append(G.make_item(String(ItemDB.KEYSTONES[sp["id"]]["part"]), 2, [], ""))
+		else:
+			var it := G.make_item(ItemDB.lane_part(String(sp["id"]), top), 2, [], "")
+			G.stash.append(it)
+	var n := 0
+	for piece in SetDB.SETS[ad["set"]]["pieces"]:
+		if n >= 4:
+			break
+		G.stash.append(G.make_item(piece, 2, [], ""))
+		n += 1
+	var i := 0
+	for f in ad["fuels"]:
+		if not G.fuel_built(f):
+			while i < G.plots.size() and (String(G.plots[i]["fuel"]) != "" or not G.plots[i]["open"]):
+				i += 1
+			if i >= G.plots.size():
+				G.plots[G.plots.size() - 1]["open"] = true
+				i = G.plots.size() - 1
+			G.plots[i]["fuel"] = f
+			G.plots[i]["level"] = 1
+	var up := BuildAds.upgrade(ad)
+	if not up.is_empty():
+		G.stash.append(G.make_item(String(up["id"]), 2, [], ""))
+
+
+func _crew_done() -> void:
+	var G := GameState
+	_rich()
+	G.order_crew("grease_bomber")
+	G.order_crew("frost_miser")
+	var ad := BuildAds.get_ad("grease_bomber")
+	check(not G.crew_order_done(ad), "a fresh crew order isn't done")
+	_fill_for(ad)
+	check(G.crew_order_done(ad), "with every lane at the top tier, 4 set pieces, its keystone, fuels and exotic in the stash, it's done (%s)" % G.ad_next_step(ad)["why"])
+	G.eightball["crew_farm"] = true
+	G.crew_autosend()
+	check(String(G.eightball["crew_ad"]) == "frost_miser" and int(G.eightball["crew_done"]) == 1, "and the crew's queue moves on")
+
+
+func _crew_loot() -> void:
+	var G := GameState
+	_rich()
+	G.order_ad("grease_bomber")
+	G.order_crew("frost_miser")
+	G.loot_filter = G.default_loot_filter()
+	G.loot_filter["on"] = true
+	G.loot_filter["tiers"] = [4]
+	G.loot_filter["keep_sets"] = false
+	G.loot_filter["keep_mal"] = false
+	var fm := BuildAds.get_ad("frost_miser")
+	var gb := BuildAds.get_ad("grease_bomber")
+	var top := G.top_tier()
+	var a := G.make_item(ItemDB.lane_part(String(fm["lanes"]["nozzle"]), top - 1), 2, [], "")
+	var b := G.make_item(ItemDB.lane_part(String(gb["lanes"]["nozzle"]), top), 3, [], "")
+	var junk := G.make_item(ItemDB.lane_part("fan" if String(gb["lanes"]["nozzle"]) != "fan" else "lance", 1), 1, [], "")
+	var haul := {"kills": 100, "elites": 0, "raw": {}, "mats": {}, "ingredients": {}, "mutagen": 0, "salvage": [a, b, junk]}
+	var rep := G._bank_crew_haul(haul, 20)
+	check(G.find_item(int(a["uid"])) != {} and G.is_locked(G.find_item(int(a["uid"]))), "a part the crew's order wants is kept past the loot filter and locked")
+	check(G.find_item(int(b["uid"])) != {} and G.is_locked(G.find_item(int(b["uid"]))), "so is one the 8-Ball's order wants")
+	check(int(G.equipped["nozzle"]) == int(b["uid"]), "and that one is put on (it's the best for the 8-Ball's ad)")
+	check(G.find_item(int(junk["uid"])).is_empty() and int(rep["filtered"]) >= 1, "the rest still goes to the loot filter")
+
+
+func _crafting() -> void:
+	var G := GameState
+	_rich()
+	G.order_ad("grease_bomber")
+	var ad := G.eightball_ad()
+	var plan := G.eightball_craft_plan(ad)
+	var sets := plan.filter(func(st): return st["kind"] == "set")
+	var lanes := plan.filter(func(st): return st["kind"] == "lane")
+	var exo := plan.filter(func(st): return st["kind"] == "exotic")
+	check(sets.size() == 4, "the plan: 4 set pieces (%d)" % sets.size())
+	check(not sets.any(func(st): return String(ItemDB.part_def(st["id"]).get("slot", "")) == BuildAds.key_slot(ad)), "none in the keystone's slot")
+	check(lanes.size() == 7, "a lane part for every slot and the tank mod below the top tier, the keystone's slot left out (%d)" % lanes.size())
+	check(exo.size() == 1 and String(exo[0]["id"]) == String(BuildAds.upgrade(ad)["id"]), "and the exotic upgrade")
+	# a set piece the build already has from its set isn't planned again
+	G.stash.append(G.make_item(String(SetDB.SETS["grease"]["pieces"][1]), 2, [], ""))
+	check(G.eightball_craft_plan(ad).filter(func(st): return st["kind"] == "set").size() == 3, "a piece you have counts toward the 4")
+	# off: nothing
+	G.set_eightball_craft(false)
+	var before := G.stash.size()
+	G.eightball_start()
+	check(G.stash.size() == before, "with CRAFT FOR THE ORDER off it crafts nothing")
+	# a reserve it can't spend into (set pieces are cheap: it gets those)
+	var miss_before := G.ad_match_missing(ad).size()
+	var bp_before := G.set_blueprints.size()
+	var shards_before := G.shards
+	G.set_eightball_craft(true)
+	G.set_eightball_craft_reserve(0.75)
+	G.cash = 10000
+	var made := G.eightball_craft(ad)
+	var total := made.size()
+	check(G.cash >= 7500, "it never spends into its reserve (◆%d left)" % G.cash)
+	check(G.set_blueprints.size() > bp_before and G.shards < shards_before, "it buys the set pieces' blueprints with shards")
+	check(G.stash.filter(func(it): return G.item_set(it) == "grease").size() == 4, "and crafts 3 more Grease Fire pieces (4 with the one you had)")
+	check(G.stash.filter(func(it): return G.item_set(it) == "grease").all(func(it): return G.is_locked(it) or int(it["uid"]) == int(G.stash[G.stash.size() - made.size() - 1]["uid"])), "what it makes is locked")
+	G.cash = 2000000
+	G.set_eightball_craft_reserve(0.0)
+	var planned := G.eightball_craft_plan(ad).size()
+	made = G.eightball_craft(ad)
+	total += made.size()
+	check(made.size() == mini(GameState.EIGHTBALL_CRAFTS_PER_GO, planned) and made.size() <= GameState.EIGHTBALL_CRAFTS_PER_GO, "at most %d things a go (%d of %d)" % [GameState.EIGHTBALL_CRAFTS_PER_GO, made.size(), planned])
+	var pieces := G.stash.filter(func(it): return G.item_set(it) == "grease" and G.item_slot(it) != BuildAds.key_slot(ad))
+	check(pieces.all(func(it): return G.item_lane(it) == String(ad["lanes"][G.item_slot(it)])) or made.any(func(m): return String(m).ends_with("re-forged")), "set pieces on another lane are re-forged into the build's lane")
+	check(int(G.eightball["crafted"]) == total, "it counts what it made (%d)" % total)
+	# after a run: the rest, then the plan puts it on
+	var out := G._order_after_run([])
+	check(not (out.get("crafted", []) as Array).is_empty() or G.eightball_craft_plan(ad).is_empty(), "after a run it crafts the rest (%s)" % str(out.get("crafted", [])))
+	check(G.ad_match_missing(ad).size() < miss_before and not (out.get("on", []) as Array).is_empty(), "and with EQUIP BEST AFTER EACH RUN on, the kit wears it (missing %d, was %d: %s)" % [G.ad_match_missing(ad).size(), miss_before, str(G.ad_match_missing(ad))])
+	check(G.stash.any(func(it): return String(it.get("base", "")) == String(BuildAds.upgrade(ad)["id"])), "the exotic upgrade was crafted (blueprint with favor)")
+	check(G.eightball_craft_plan(ad).filter(func(st): return st["kind"] != "set").is_empty(), "nothing left to craft but what it has")
+	# before a run, with the order not yet worn
+	_rich()
+	G.order_ad("grease_bomber")
+	G.set_eightball_craft(true)
+	G.set_eightball_craft_reserve(0.0)
+	var mb := G.ad_match_missing(G.eightball_ad()).size()
+	G.eightball_start()
+	check(int(G.eightball["crafted"]) > 0 and G.ad_match_missing(G.eightball_ad()).size() < mb, "before a run it crafts and puts it on, so the run uses it")
+
+
+func _ui() -> void:
+	var G := GameState
+	_rich()
+	G.hire_eightball()
+	G.order_ad("grease_bomber")
+	G.cat_queue = ["long"]
+	G.hire_cat()
+	var hub: Node = load("res://scenes/hub.tscn").instantiate()
+	add_child(hub)
+	await _frames(3)
+	hub.showroom_ad("frost_miser")
+	await _frames(3)
+	var oc := hub.find_child("OrderCrew", true, false) as Button
+	check(oc != null and oc.text == "ORDER FOR THE CREW", "each Showroom ad has ORDER FOR THE CREW")
+	oc.pressed.emit()
+	await _frames(3)
+	check(String(G.eightball["crew_ad"]) == "frost_miser", "it gives the crew the ad")
+	oc = hub.find_child("OrderCrew", true, false) as Button
+	check(oc.text == "CANCEL CREW ORDER", "then reads CANCEL CREW ORDER")
+	hub.showroom_ad("slow_cooker")
+	await _frames(3)
+	check((hub.find_child("OrderCrew", true, false) as Button).text == "ADD TO THE CREW QUEUE", "another ad: ADD TO THE CREW QUEUE")
+	hub.show_tab(hub.TAB_MAP)
+	await _frames(2)
+	hub.map_tab._select(G.destination)
+	await _frames(3)
+	var mt: MapTab = hub.map_tab
+	var ct := mt.find_child("EightBallCraftToggle", true, false) as Button
+	check(ct != null and mt.find_child("craft_keep_25", true, false) != null, "the Map tab has CRAFT FOR THE ORDER and what it keeps")
+	ct.pressed.emit()
+	await _frames(3)
+	check(bool(G.eightball["craft"]), "switching it on")
+	(mt.find_child("craft_keep_50", true, false) as Button).pressed.emit()
+	await _frames(2)
+	check(is_equal_approx(float(G.eightball["craft_reserve"]), 0.5), "keep 50%")
+	var cf := mt.find_child("CrewFarmToggle", true, false) as Button
+	check(cf != null and mt.find_child("crew_min_60", true, false) != null and mt.find_child("crewq_frost_miser", true, false) != null, "CREW FARMS TOO, the trip lengths and the crew's order")
+	(mt.find_child("crew_min_240", true, false) as Button).pressed.emit()
+	await _frames(2)
+	check(int(G.eightball["crew_minutes"]) == 240, "a 4-hour trip length")
+	cf = mt.find_child("CrewFarmToggle", true, false) as Button
+	cf.pressed.emit()
+	await _frames(3)
+	check(bool(G.eightball["crew_farm"]) and G.crew_away(G.crew[0]), "switching CREW FARMS TOO on sends the idle cat")
+	hub.queue_free()
+	await _frames(2)
+
+
+func _guide() -> void:
+	var md := Wiki.markdown()
+	check(md.contains("**Crafting for the order**") and md.contains("**The crew's orders**") and md.contains("**CREW FARMS TOO**") and md.contains("**ORDER FOR THE CREW**"), "the guide explains crew orders, crew farming and crafting for the order")

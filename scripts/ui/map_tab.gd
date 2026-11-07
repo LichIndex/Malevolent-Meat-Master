@@ -560,6 +560,8 @@ func _eightball_controls() -> void:
 	var d := GameState.eightball_dest()
 	_panel.note("NEXT: %s. %s." % [String(WorldDB.DESTINATIONS[d]["name"]).to_upper(), GameState.eightball_reason().to_upper()], UITheme.ACCENT if on else UITheme.TEXT)
 	_eightball_order()
+	_eightball_craft_controls()
+	_crew_orders()
 	_panel.note("%d S AFTER YOU'RE BACK IN THE SMOKEHOUSE IT STARTS THE RUN WITH THE SHOGGOTH DRIVING (ITS TRUCK SETTING ABOVE AND EACH PLACE'S DIALS APPLY), LEAVES THE RESULT SCREEN BY ITSELF AND GOES AGAIN. A DEATH STOPS IT. RUNS SO FAR: %d." % [
 		int(Balance.EIGHTBALL_DELAY), int(eb.get("runs", 0))])
 	var pb := _panel.action("PUT THE 8-BALL AWAY", {}, func():
@@ -682,6 +684,142 @@ func _eightball_order() -> void:
 		xb.tooltip_text = "Take it off the queue."
 		xb.pressed.connect(func():
 			GameState.unqueue(String(q[i]))
+			Sfx.play("ui_click", -8.0))
+		qr.add_child(xb)
+
+
+## v0.8.1: CRAFT FOR THE ORDER and the share of Sprinkles it keeps.
+func _eightball_craft_controls() -> void:
+	var eb := GameState.eightball
+	var on := bool(eb.get("craft", false))
+	var row := HBoxContainer.new()
+	row.name = "EightBallCraft"
+	_panel.add_child(row)
+	var ad := GameState.eightball_ad()
+	var plan := GameState.eightball_craft_plan(ad)
+	var names := plan.map(func(st): return String(st["label"]).to_upper())
+	var txt := "CRAFT FOR THE ORDER"
+	if ad.is_empty():
+		txt += ": NO ORDER YET"
+	elif names.is_empty():
+		txt += ": NOTHING IT CAN CRAFT NOW"
+	else:
+		txt += ": " + ", ".join(PackedStringArray(names.slice(0, 4))) + (" +%d MORE" % (names.size() - 4) if names.size() > 4 else "")
+	var l := UITheme.label(txt, 15, UITheme.TEXT if on else UITheme.TEXT_DIM)
+	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	row.add_child(l)
+	var b := UITheme.button("ON" if on else "OFF")
+	b.name = "EightBallCraftToggle"
+	b.toggle_mode = true
+	b.set_pressed_no_signal(on)
+	b.custom_minimum_size = Vector2(64, 34)
+	b.tooltip_text = "On: before and after each 8-Ball run it crafts what the order lacks: set pieces up to 4 (buying their blueprints with shards), a lane part at your top tier for each slot below it (lanes you know), and the exotic upgrade. It never spends into the share of Sprinkles it keeps. Crafted so far: %d." % int(eb.get("crafted", 0))
+	b.pressed.connect(func():
+		GameState.set_eightball_craft(not bool(GameState.eightball.get("craft", false)))
+		Sfx.play("ui_click", -8.0))
+	row.add_child(b)
+	var keep := HBoxContainer.new()
+	keep.name = "EightBallCraftKeep"
+	keep.add_theme_constant_override("separation", 4)
+	_panel.add_child(keep)
+	var kl := UITheme.label("KEEPS", 14, UITheme.TEXT_DIM)
+	keep.add_child(kl)
+	for r in [0.0, 0.25, 0.5, 0.75]:
+		var kb := UITheme.button("%d%%" % int(round(r * 100)))
+		kb.name = "craft_keep_%d" % int(round(r * 100))
+		kb.toggle_mode = true
+		kb.set_pressed_no_signal(is_equal_approx(float(eb.get("craft_reserve", 0.25)), r))
+		kb.custom_minimum_size = Vector2(0, 30)
+		kb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		kb.add_theme_font_size_override("font_size", 13)
+		kb.tooltip_text = "The share of your Energy Sprinkles crafting for the order never touches."
+		kb.pressed.connect(func():
+			GameState.set_eightball_craft_reserve(r)
+			Sfx.play("ui_click", -8.0))
+		keep.add_child(kb)
+
+
+## v0.8.1: the crew's orders and CREW FARMS TOO.
+func _crew_orders() -> void:
+	var eb := GameState.eightball
+	_panel.sep()
+	_panel.note("THE CREW", UITheme.ACCENT)
+	var on := bool(eb.get("crew_farm", false))
+	var row := HBoxContainer.new()
+	row.name = "CrewFarm"
+	_panel.add_child(row)
+	var fad := GameState.crew_farming_ad()
+	var what := "THE CREW'S ORDER" if not GameState.crew_order_ad().is_empty() else ("THE 8-BALL'S ORDER" if not fad.is_empty() else "WHERE THE 8-BALL WOULD GO")
+	var dest := GameState.crew_dest()
+	var l := UITheme.label("CREW FARMS TOO: %s, AT %s" % [what, String(WorldDB.DESTINATIONS.get(dest, {}).get("name", "?")).to_upper()], 15, UITheme.TEXT if on else UITheme.TEXT_DIM)
+	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	row.add_child(l)
+	var b := UITheme.button("ON" if on else "OFF")
+	b.name = "CrewFarmToggle"
+	b.toggle_mode = true
+	b.set_pressed_no_signal(on)
+	b.custom_minimum_size = Vector2(64, 34)
+	b.tooltip_text = "On: the 8-Ball sends every idle, rested cat out by itself (best free parts first) at the highest threat it's safe at: for the crew's order, else the 8-Ball's, else where the 8-Ball would fight. Cats sent so far: %d." % int(eb.get("crew_sent", 0))
+	b.pressed.connect(func():
+		GameState.set_crew_farm(not bool(GameState.eightball.get("crew_farm", false)))
+		Sfx.play("ui_click", -8.0))
+	row.add_child(b)
+	var mins := HBoxContainer.new()
+	mins.name = "CrewMinutes"
+	mins.add_theme_constant_override("separation", 4)
+	_panel.add_child(mins)
+	mins.add_child(UITheme.label("TRIPS", 14, UITheme.TEXT_DIM))
+	for m in Balance.CREW_TRIP_MINUTES:
+		var mb := UITheme.button(("%dM" % m) if m < 60 else ("%dH" % (m / 60)))
+		mb.name = "crew_min_%d" % m
+		mb.toggle_mode = true
+		mb.set_pressed_no_signal(int(eb.get("crew_minutes", 60)) == m)
+		mb.custom_minimum_size = Vector2(0, 30)
+		mb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		mb.add_theme_font_size_override("font_size", 13)
+		mb.pressed.connect(func():
+			GameState.set_crew_minutes(m)
+			Sfx.play("ui_click", -8.0))
+		mins.add_child(mb)
+	var away := 0
+	for e in GameState.crew:
+		away += 1 if GameState.crew_away(e) else 0
+	_panel.note(("CATS: %d OUT, %d HOME" % [away, GameState.crew.size() - away]) if not GameState.crew.is_empty() else "NO CATS YET: HIRE THEM AT THE CAT COUNTER.", UITheme.TEXT_DIM)
+	var list := GameState.crew_order_list()
+	if list.is_empty():
+		_panel.note("CREW ORDERS: NONE. ORDER FOR THE CREW ON A SHOWROOM AD TO GIVE THE CATS A BUILD OF THEIR OWN.", UITheme.TEXT_DIM)
+		return
+	for i in list.size():
+		var qa := BuildAds.get_ad(String(list[i]))
+		var qr := HBoxContainer.new()
+		qr.name = "crewq_%s" % list[i]
+		qr.add_theme_constant_override("separation", 4)
+		_panel.add_child(qr)
+		var ql := UITheme.label(("CREW ORDER: %s" if i == 0 else ("%d. " % (i + 1)) + "%s") % String(qa["product"]).to_upper(), 15, BuildAds.arch_color(qa["arch"]))
+		ql.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		ql.clip_text = true
+		ql.tooltip_text = String(GameState.ad_next_step(qa)["why"])
+		ql.mouse_filter = Control.MOUSE_FILTER_PASS
+		qr.add_child(ql)
+		for spec in [["UP", -1], ["DOWN", 1]]:
+			var mb := UITheme.button(spec[0])
+			mb.name = "Move%s" % String(spec[0]).capitalize()
+			mb.custom_minimum_size = Vector2(56, 30)
+			mb.add_theme_font_size_override("font_size", 13)
+			mb.disabled = (spec[1] < 0 and i == 0) or (spec[1] > 0 and i == list.size() - 1)
+			mb.pressed.connect(func():
+				GameState.move_crew_order(String(list[i]), int(spec[1]))
+				Sfx.play("ui_click", -8.0))
+			qr.add_child(mb)
+		var xb := UITheme.button("X")
+		xb.name = "Unqueue"
+		xb.custom_minimum_size = Vector2(34, 30)
+		xb.add_theme_font_size_override("font_size", 13)
+		xb.tooltip_text = "Take it off the crew's orders."
+		xb.pressed.connect(func():
+			GameState.unqueue_crew(String(list[i]))
 			Sfx.play("ui_click", -8.0))
 		qr.add_child(xb)
 

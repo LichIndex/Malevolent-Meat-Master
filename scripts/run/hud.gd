@@ -614,12 +614,14 @@ func show_result(r: Dictionary) -> void:
 			xs.append("%d %s" % [int(xb.get(xm, 0)), String(ExoticDB.MATERIALS[xm]["name"]).to_upper()])
 		lines.append(dim % "EXOTIC" + "[color=#%s]%s[/color]%s" % [ItemDB.EXOTIC_COLOR, ", ".join(PackedStringArray(xs)), "" if extracted else "  [color=%s](THE REST LOST)[/color]" % bad])
 	var od: Dictionary = r.get("order", {})                # v0.7.12: the 8-Ball's order: locked, put on, matched
-	if not od.is_empty() and (int(od.get("locked", 0)) > 0 or not (od.get("on", []) as Array).is_empty() or bool(od.get("matched", false))):
+	if not od.is_empty() and (int(od.get("locked", 0)) > 0 or not (od.get("on", []) as Array).is_empty() or bool(od.get("matched", false)) or not (od.get("crafted", []) as Array).is_empty()):
 		var bits := []
 		if int(od.get("locked", 0)) > 0:
 			bits.append("locked %d new part%s for it" % [int(od["locked"]), "" if int(od["locked"]) == 1 else "s"])
 		if not (od.get("on", []) as Array).is_empty():
 			bits.append("put on " + ", ".join(PackedStringArray(od["on"])))
+		if not (od.get("crafted", []) as Array).is_empty():     # v0.8.1
+			bits.append("crafted " + ", ".join(PackedStringArray(od["crafted"])))
 		if bool(od.get("matched", false)):
 			bits.append("MATCHED" + ((", next: " + String(od["next"])) if String(od.get("next", "")) != "" else ", the queue is done"))
 		lines.append(dim % "8-BALL ORDER" + "[color=%s]%s[/color]" % [good, "; ".join(PackedStringArray(bits))])
