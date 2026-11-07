@@ -9,6 +9,7 @@ var _pending := false
 var _dirty := false              # v0.8.3: a change came while hidden: rebuild when shown
 var _last_ms := -100000          # when it last rebuilt
 var _soft_waiting := false
+var _popup_wait := false         # v0.9.5: a dropdown's list is open: the rebuild waits for it
 ## v0.8.3: the node whose visibility counts. A tab's hidden helper kit (only there for deferred
 ## rebuilds) watches its tab; a kit on screen watches itself.
 var watch: CanvasItem = null:
@@ -87,12 +88,37 @@ func _on_watch_shown() -> void:
 		request_rebuild(_rebuild_cb)
 
 
+## v0.9.5: is a dropdown's list (or any popup menu) open? A rebuild then would free the dropdown
+## under the pointer and close its list before you could pick (the hands change something every
+## few seconds, the kitchen every second).
+static func popup_open(n: Node) -> bool:
+	if n == null or not n.is_inside_tree():
+		return false
+	for w in n.get_tree().root.get_embedded_subwindows():
+		if w is PopupMenu and (w as Window).visible:
+			return true
+	return false
+
+
 func _do_rebuild() -> void:
 	_pending = false
+	if popup_open(self):
+		if not _popup_wait:
+			_popup_wait = true
+			_wait_popup()
+		return
 	_dirty = false
 	_last_ms = Time.get_ticks_msec()
 	if _rebuild_cb.is_valid():
 		_rebuild_cb.call()
+
+
+func _wait_popup() -> void:
+	while is_inside_tree() and popup_open(self):
+		await get_tree().create_timer(0.2, true).timeout
+	_popup_wait = false
+	if is_inside_tree() and _rebuild_cb.is_valid():
+		request_rebuild(_rebuild_cb)
 
 
 func clear() -> void:

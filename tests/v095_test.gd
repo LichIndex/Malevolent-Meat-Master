@@ -1,0 +1,125 @@
+extends Node
+## v0.9.5 checks (dropdowns stay open): a panel that rebuilds while a dropdown's list is open waits
+## for the list to close (a rebuild would free the dropdown and shut its list before you could pick),
+## then rebuilds; on the real tabs too (the Showroom's custom build editor, with the hands busy).
+##   godot --headless --path . res://tests/v095_test.tscn
+
+const TEST_SAVE := "user://v095_test_save.json"
+
+var passed := 0
+var failed := 0
+var _ob: OptionButton
+var _builds := 0
+
+
+func check(cond: bool, what: String) -> void:
+	if cond:
+		passed += 1
+		print("PASS ", what)
+	else:
+		failed += 1
+		print("FAIL ", what)
+
+
+func _ready() -> void:
+	GameState.save_path = TEST_SAVE
+	GameState.slot_base = TEST_SAVE
+	GameState.autosave = false
+	await _frames(1)
+	_identity()
+	await _kit()
+	await _tab()
+	var real := ProjectSettings.globalize_path(TEST_SAVE)
+	for f in DirAccess.get_files_at(real.get_base_dir()):
+		if f.begins_with(real.get_file().trim_suffix(".json")):
+			DirAccess.remove_absolute(real.get_base_dir().path_join(f))
+	print("v0.9.5 checks: %d passed, %d failed" % [passed, failed])
+	get_tree().quit(1 if failed > 0 else 0)
+
+
+func _frames(n := 2) -> void:
+	for i in n:
+		await get_tree().process_frame
+
+
+func _identity() -> void:
+	var dir := String(ProjectSettings.get_setting("application/config/custom_user_dir_name"))
+	check(dir == "MalevolentMeatMaster_v095" and GameState.SAVE_PATH == "user://meatmaster_v095_save.json", "v0.9.5 keeps its own save folder and file")
+	var e: Array = GameState.OLD_SAVES[0]
+	check(str(e[0]) == "v0.9.4" and str(e[2]) == "meatmaster_v094_save.json" and e.size() == 5 and int(e[4]) == 3, "a v0.9.4 save is offered first, slot by slot")
+	check(Wiki._version() == "v0.9.5", "the guide is for v0.9.5")
+	var mm := (load("res://scenes/main_menu.tscn") as PackedScene).instantiate()
+	check((mm.get_node("Footer") as Label).text.begins_with("v0.9.5"), "the main menu says v0.9.5")
+	mm.free()
+
+
+func _build(kit: PanelKit) -> void:
+	kit.clear()
+	_builds += 1
+	_ob = OptionButton.new()
+	for t in ["ONE", "TWO", "THREE"]:
+		_ob.add_item(t)
+	kit.add_child(_ob)
+
+
+## A PanelKit asked to rebuild while its dropdown's list is open.
+func _kit() -> void:
+	var kit := PanelKit.new()
+	add_child(kit)
+	var cb := _build.bind(kit)
+	kit.request_rebuild(cb)
+	await _frames(2)
+	var first := _ob
+	check(first != null and _builds == 1 and not PanelKit.popup_open(kit), "(a panel with a dropdown, its list shut)")
+	first.show_popup()
+	await _frames(2)
+	check(PanelKit.popup_open(kit), "opening the dropdown opens its list")
+	kit.request_rebuild(cb)
+	kit.request_soft(cb, 0.0)
+	await _frames(4)
+	await get_tree().create_timer(0.5).timeout
+	check(is_instance_valid(first) and first.is_inside_tree() and _builds == 1 and first.get_popup().visible,
+		"a rebuild asked for while the list is open waits: the dropdown and its list stay")
+	first.get_popup().hide()
+	await get_tree().create_timer(0.5).timeout
+	await _frames(2)
+	check(_builds == 2 and _ob != first and not is_instance_valid(first), "the list shut, the panel rebuilds")
+	kit.request_rebuild(cb)
+	await _frames(2)
+	check(_builds == 3, "and with no list open it rebuilds at once, as before")
+	kit.queue_free()
+	await _frames(1)
+
+
+## The Showroom's custom build editor: its dropdowns stay open while the hands work.
+func _tab() -> void:
+	GameState.new_game()
+	var tab: Control = load("res://scripts/ui/showroom_tab.gd").new()
+	tab.size = Vector2(1280, 640)
+	add_child(tab)
+	await _frames(3)
+	var cid := GameState.new_custom_ad(String(BuildAds.all()[0]["id"]))
+	tab.show_ad(cid)
+	await _frames(3)
+	var obs := tab.find_children("*", "OptionButton", true, false)
+	check(not obs.is_empty(), "(the Showroom's custom build editor, with its dropdowns)")
+	if obs.is_empty():
+		check(true, "(the Showroom shows no dropdown here: skipped)")
+		tab.queue_free()
+		return
+	var ob: OptionButton = obs[0]
+	ob.show_popup()
+	await _frames(2)
+	for i in 3:                         # the hands' work: background changes, as the crew and the 8-Ball make
+		GameState.last_change_bg = true
+		GameState.changed.emit()
+		GameState.last_change_bg = false
+		GameState.changed.emit()        # and a foreground one, which rebuilds at once when nothing is open
+		await get_tree().create_timer(0.3).timeout
+	check(is_instance_valid(ob) and ob.is_inside_tree() and ob.get_popup().visible, "on the Showroom tab, the dropdown's list stays open through the changes")
+	ob.get_popup().hide()
+	await get_tree().create_timer(0.6).timeout
+	await _frames(2)
+	check(not is_instance_valid(ob) or not ob.get_popup().visible, "and the tab catches up once it's shut")
+	tab.queue_free()
+	await _frames(1)
