@@ -1,0 +1,3 @@
+{"affixes": {"bulging": {"stat": "heat_cap_pct", "min": 0.2, "max": 0.45},
+             "boggy": {"stat": "range_pct", "min": 0.04, "max": 0.09},
+             "greasy": {"min": 0.05, "max": 0.12}}}

@@ -1,0 +1,183 @@
+{
+ "exotics": {
+  "exo_lard_nozzle_2": {
+   "text": "When a mutant burning with Lard dies, its burn jumps to 2 nearby mutants (15% of its stacks)",
+   "stats": {},
+   "mechanics": {
+    "spread_targets": 2,
+    "spread_share": 0.15
+   }
+  },
+  "exo_lard_igniter_1": {
+   "text": "Lard burns 25% longer, and Lard stacks +20% damage while the gun is above 50% heat",
+   "stats": {
+    "burn_pct": 0.25
+   },
+   "mechanics": {
+    "hot_bonus": 0.2
+   }
+  },
+  "exo_napalm_nozzle_2": {
+   "text": "When a mutant burning with Napalm dies, its burn jumps to 2 nearby mutants (15% of its stacks)",
+   "stats": {},
+   "mechanics": {
+    "spread_targets": 2,
+    "spread_share": 0.15
+   }
+  },
+  "exo_napalm_igniter_1": {
+   "text": "Napalm burns 25% longer, and Napalm stacks +20% damage while the gun is above 50% heat",
+   "stats": {
+    "burn_pct": 0.25
+   },
+   "mechanics": {
+    "hot_bonus": 0.2
+   }
+  },
+  "exo_napalm_line_3": {
+   "text": "Napalm kills refill 3 units, an empty Napalm tank refills 40% at once (every 20 s), and the first 60 Napalm units from a full tank deal +40%",
+   "stats": {},
+   "mechanics": {
+    "kill_refill": 3.0,
+    "leftovers": 0.4,
+    "primer_units": 60,
+    "primer_bonus": 0.4
+   }
+  },
+  "exo_thermite_nozzle_2": {
+   "text": "When a mutant burning with Thermite dies, its burn jumps to 2 nearby mutants (15% of its stacks)",
+   "stats": {},
+   "mechanics": {
+    "spread_targets": 2,
+    "spread_share": 0.15
+   }
+  },
+  "exo_thermite_igniter_1": {
+   "text": "Thermite burns 25% longer, and Thermite stacks +20% damage while the gun is above 50% heat",
+   "stats": {
+    "burn_pct": 0.25
+   },
+   "mechanics": {
+    "hot_bonus": 0.2
+   }
+  },
+  "exo_thermite_line_3": {
+   "text": "Thermite kills refill 3 units, an empty Thermite tank refills 40% at once (every 20 s), and the first 60 Thermite units from a full tank deal +40%",
+   "stats": {},
+   "mechanics": {
+    "kill_refill": 3.0,
+    "leftovers": 0.4,
+    "primer_units": 60,
+    "primer_bonus": 0.4
+   }
+  },
+  "exo_ion_nozzle_2": {
+   "text": "When a mutant burning with Ion Gel dies, its burn jumps to 2 nearby mutants (15% of its stacks)",
+   "stats": {},
+   "mechanics": {
+    "spread_targets": 2,
+    "spread_share": 0.15
+   }
+  },
+  "exo_ion_igniter_1": {
+   "text": "Ion Gel burns 25% longer, and Ion Gel stacks +20% damage while the gun is above 50% heat",
+   "stats": {
+    "burn_pct": 0.25
+   },
+   "mechanics": {
+    "hot_bonus": 0.2
+   }
+  },
+  "exo_ion_line_3": {
+   "text": "Ion Gel kills refill 3 units, an empty Ion Gel tank refills 40% at once (every 20 s), and the first 60 Ion Gel units from a full tank deal +40%",
+   "stats": {},
+   "mechanics": {
+    "kill_refill": 3.0,
+    "leftovers": 0.4,
+    "primer_units": 60,
+    "primer_bonus": 0.4
+   }
+  },
+  "exo_hooch_nozzle_2": {
+   "text": "When a mutant burning with Hooch dies, its burn jumps to 2 nearby mutants (15% of its stacks)",
+   "stats": {},
+   "mechanics": {
+    "spread_targets": 2,
+    "spread_share": 0.15
+   }
+  },
+  "exo_hooch_igniter_1": {
+   "text": "Hooch burns 25% longer, and Hooch stacks +20% damage while the gun is above 50% heat",
+   "stats": {
+    "burn_pct": 0.25
+   },
+   "mechanics": {
+    "hot_bonus": 0.2
+   }
+  },
+  "exo_hooch_line_3": {
+   "text": "Hooch kills refill 3 units, an empty Hooch tank refills 40% at once (every 20 s), and the first 60 Hooch units from a full tank deal +40%",
+   "stats": {},
+   "mechanics": {
+    "kill_refill": 3.0,
+    "leftovers": 0.4,
+    "primer_units": 60,
+    "primer_bonus": 0.4
+   }
+  },
+  "exo_rad_nozzle_2": {
+   "text": "When a mutant burning with Rad Syrup dies, its burn jumps to 2 nearby mutants (15% of its stacks)",
+   "stats": {},
+   "mechanics": {
+    "spread_targets": 2,
+    "spread_share": 0.15
+   }
+  },
+  "exo_rad_igniter_1": {
+   "text": "Rad Syrup burns 25% longer, and Rad Syrup stacks +20% damage while the gun is above 50% heat",
+   "stats": {
+    "burn_pct": 0.25
+   },
+   "mechanics": {
+    "hot_bonus": 0.2
+   }
+  },
+  "exo_rad_line_3": {
+   "text": "Rad Syrup kills refill 3 units, an empty Rad Syrup tank refills 40% at once (every 20 s), and the first 60 Rad Syrup units from a full tank deal +40%",
+   "stats": {},
+   "mechanics": {
+    "kill_refill": 3.0,
+    "leftovers": 0.4,
+    "primer_units": 60,
+    "primer_bonus": 0.4
+   }
+  },
+  "exo_fryer_nozzle_2": {
+   "text": "When a mutant burning with Fryer Oil dies, its burn jumps to 2 nearby mutants (15% of its stacks)",
+   "stats": {},
+   "mechanics": {
+    "spread_targets": 2,
+    "spread_share": 0.15
+   }
+  },
+  "exo_fryer_igniter_1": {
+   "text": "Fryer Oil burns 25% longer, and Fryer Oil stacks +20% damage while the gun is above 50% heat",
+   "stats": {
+    "burn_pct": 0.25
+   },
+   "mechanics": {
+    "hot_bonus": 0.2
+   }
+  },
+  "exo_fryer_line_3": {
+   "text": "Fryer Oil kills refill 3 units, an empty Fryer Oil tank refills 40% at once (every 20 s), and the first 60 Fryer Oil units from a full tank deal +40%",
+   "stats": {},
+   "mechanics": {
+    "kill_refill": 3.0,
+    "leftovers": 0.4,
+    "primer_units": 60,
+    "primer_bonus": 0.4
+   }
+  }
+ }
+}
