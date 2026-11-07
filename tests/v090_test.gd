@@ -107,6 +107,8 @@ func _pool() -> void:
 	var pool = JSON.parse_string(FileAccess.get_file_as_string("res://tools/showroom/pool_v089.json"))
 	var lab = JSON.parse_string(FileAccess.get_file_as_string("res://tools/showroom/ad_pool_a089.json"))
 	check(pool is Dictionary and lab is Dictionary and pool.size() == 60 and lab.size() == 60, "the pool and the lab's numbers are there")
+	# v0.9.3: the same picks measured again with map bosses in the game
+	var re = JSON.parse_string(FileAccess.get_file_as_string("res://tools/showroom/ad_relab_b093.json")) if FileAccess.file_exists("res://tools/showroom/ad_relab_b093.json") else {}
 	var bad := []
 	for id in pool:
 		var a := BuildAds.get_ad(id)
@@ -125,9 +127,13 @@ func _pool() -> void:
 		if a["key"] != (p["key"] if p["key"] is Array else []):
 			why += " key"
 		var l: Dictionary = lab[id]
-		if absf(float(a["lab"]) - float(l["lab"])) > 0.005:
+		var r: Dictionary = re.get(id, {})
+		var want_lab := float(r["lab"]) if not r.is_empty() else float(l["lab"])
+		var want_gain := float(r.get("upgrade_gain", -9.0)) if not r.is_empty() else float(l["upgrade"]["gain"])
+		var want_x := String(l["upgrade"]["exotic"]) if want_gain >= 0.1 else ""
+		if absf(float(a["lab"]) - want_lab) > 0.005:
 			why += " lab"
-		if String(a["upgrade"].get("exotic", "")) != String(l["upgrade"]["exotic"]) or absf(float(a["upgrade"].get("gain", 0.0)) - float(l["upgrade"]["gain"])) > 0.005:
+		if String(a["upgrade"].get("exotic", "")) != want_x or (want_x != "" and absf(float(a["upgrade"].get("gain", 0.0)) - want_gain) > 0.005):
 			why += " upgrade"
 		if why != "":
 			bad.append(id + why)
@@ -135,13 +141,16 @@ func _pool() -> void:
 	var ups := []
 	for a in BuildAds.all():
 		var u := BuildAds.upgrade(a)
+		if a["upgrade"].is_empty():
+			continue                     # (v0.9.3: an upgrade that no longer adds 0.1 with bosses isn't advertised)
 		if u.is_empty() or not (a["fuels"] as Array).has(u["fuel"]) or String(u["slot"]) == BuildAds.key_slot(a) or not ItemDB.SLOTS.has(String(u["slot"])) \
 				or float(u["gain"]) < 0.1 or String(u["quip"]) == "":
 			ups.append(a["id"])
 	check(ups.is_empty(), "every upgrade is a real exotic of one of its fuels, in a gun slot that isn't the keystone's, that added at least 0.1 %s" % str(ups))
 	var slots := {}
 	for a in BuildAds.all():
-		slots[BuildAds.upgrade(a)["slot"]] = true
+		if not a["upgrade"].is_empty():
+			slots[BuildAds.upgrade(a)["slot"]] = true
 	check(slots.size() >= 5, "upgrades in many slots, not just the igniter (%s)" % ", ".join(PackedStringArray(slots.keys())))
 	var labs: Array = BuildAds.all().map(func(a): return float(a["lab"]))
 	check(labs.min() > 21.0 and labs.max() < 31.0, "the lab numbers are in the range the lab saw (%.1f-%.1f)" % [labs.min(), labs.max()])
@@ -240,7 +249,7 @@ func _upgrade() -> void:
 	G.new_game()
 	var ad := {}
 	for a in BuildAds.ADS:
-		if String(a["upgrade"]["exotic"]).contains("_nozzle_") and BuildAds.key_slot(a) != "nozzle":
+		if String(a["upgrade"].get("exotic", "")).contains("_nozzle_") and BuildAds.key_slot(a) != "nozzle":
 			ad = a
 			break
 	check(not ad.is_empty(), "an ad whose upgrade is a nozzle (%s)" % String(ad.get("id", "")))
@@ -279,7 +288,7 @@ func _tab() -> void:
 	# an upgrade in another slot, on the ad
 	var ad := {}
 	for a in BuildAds.ADS:
-		if not String(a["upgrade"]["exotic"]).contains("_igniter_"):
+		if a["upgrade"].has("exotic") and not String(a["upgrade"]["exotic"]).contains("_igniter_"):
 			ad = a
 			break
 	sr.show_ad(ad["id"])
