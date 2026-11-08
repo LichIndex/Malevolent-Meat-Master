@@ -436,7 +436,7 @@ static func _automation() -> String:
 	L.append("- **How a goal plans:** reputation and favor are fought for on the faction's turf, and a locked turf is opened first (back along the chain of factions, or by pushing your best threat, or by buying the truck engine). Materials: the open map that yields most of them (with the Shed full, the hands build it up first; past the biggest Shed, a full Shed is as done as it gets). Exotic materials: the material's home map (it drops there from threat %d, where your kit holds it, more a drop the deeper the run starts, and the map's boss drops a pile), opening the map first if it's shut. A new fuel's still: its blueprint (reach its threat at its map and get out: the run pushes there and starts the truck at it), then the still (opening two plots first if the yard is full; Sprinkles farmed first if they're short). Blueprint Shards: the hands break down **spare set pieces** (a copy of a piece you have as good or better that nobody wears, no order or loadout wants and isn't locked), then farm the deepest place the kit holds, where elites drop set pieces. An exotic part: the reputation and favor for its blueprint, the blueprint, its material at its home (as above), then the craft (farming Sprinkles first if they're short; Blueprint Shards come from breaking down set pieces and from tuxedo cats). Contracts: the cut where its mutant is common (with the chef saucing for that faction), the ingredient where it's found, then the delivery. Sprinkles: meat from the deepest place the kit holds. What the hands can do without a run (buy the truck engine or a blueprint, craft the exotic, deliver a contract) they do between runs." % ExoticDB.DROP_FROM)
 	L.append("- **Budgets** (BUDGET on each goal, going round): until it's done (the default), %s runs (trips for the crew), %s minutes of runs, or for a build **until every part it wears is at your top tier**. A goal whose budget is spent leaves the list." % [", ".join(PackedStringArray(GameState.BUDGETS.filter(func(b): return b[0] == "runs").map(func(b): return str(b[1])))), ", ".join(PackedStringArray(GameState.BUDGETS.filter(func(b): return b[0] == "minutes").map(func(b): return str(b[1]))))])
 	L.append("- **When things go badly:** %d runs in a row that don't move a goal **pause** it for %d minutes (or until your kit's power is up %s), and the next goal takes over. %d deaths in a row **lower its threat by 1** (where the run starts and where the Shoggoth starts the truck) until the kit's power is up the same way; when it can't go lower the goal pauses. %d crew trips in a row that go wrong pause a crew goal. II pauses a goal by hand; GO brings a paused one back now." % [Balance.GOAL_FAILS, int(Balance.GOAL_PAUSE / 60.0), _p(Balance.GOAL_RESUME_POWER - 1.0, false), Balance.GOAL_DEATHS, Balance.GOAL_FAILS])
-	L.append("- **When a list is empty** (or every goal waits): the 8-Ball fights where reputation is **lowest**, farms the **missing exotic blueprints** (fuels you've built first, the lowest rank first; it buys them when it can), or **stops**. The crew **helps the 8-Ball** with its goal (the default), or does one of those, or **stays home**. With no goal, %d deaths in a row lower the 8-Ball's threat too, and when it can't go lower it switches off." % Balance.GOAL_DEATHS)
+	L.append("- **When a list is empty** (or every goal waits): the 8-Ball fights where reputation is **lowest**, farms the **missing exotic blueprints** (fuels you've built first; it buys them when it can), or **stops**. The crew **helps the 8-Ball** with its goal (the default), or does one of those, or **stays home**. With no goal, %d deaths in a row lower the 8-Ball's threat too, and when it can't go lower it switches off." % Balance.GOAL_DEATHS)
 	L.append("")
 	L.append("### Runs")
 	L.append("- **Where its runs start:** **YOUR DIAL** (each map's START THREAT dial), **COMFORTABLE** (%d levels under where the Shoggoth starts the truck, the default) or **PUSH** (as high as the dial may go: your best there minus %d). A best-threat goal always starts as high as it may and starts the truck at its target, or at what the kit holds there if that's lower (AUTO stops %d under what the kit holds); when the kit holds no more than your best, the goal waits for more power. Exotic materials start no lower than threat %d." % [Balance.GOAL_START_UNDER, int(Balance.START_THREAT_GAP), int(Balance.REMOTE_AUTO_MARGIN), ExoticDB.DROP_FROM - 2])
@@ -496,7 +496,8 @@ static func _gun() -> String:
 	L.append("")
 	L.append("### Heat")
 	L.append("- Firing heats the gun; the shroud sets how much heat it holds and how fast it cools. Cooling starts %s s after you let go." % _n(Balance.HEAT_COOL_DELAY))
-	L.append("- At **%s** the gun hisses and flow drops to %s. At **100%%** it burns you while you keep firing: 1 armor a second, and once your armor is gone 1 HP every %s s." % [_p(Balance.HEAT_WARN, false), _x(Balance.HEAT_WARN_FLOW), _n(Balance.OVERHEAT_CORE_INTERVAL)])
+	L.append("- At **%s** the gun hisses and flow drops to %s. At **100%%** it **locks out** (v0.9.9): no firing for %s s while it vents to 0. It doesn't hurt the pig any more. Afterburner and Fever Grip double the lockout." % [_p(Balance.HEAT_WARN, false), _x(Balance.HEAT_WARN_FLOW), _n(Balance.LOCKOUT_SECONDS)])
+	L.append("- **Nobody holds the trigger forever** (v0.9.9). Firing heats the gun at least 1/%d of its heat cap a second, so a hold from cold reaches 100%% within %d s whatever the build. Heat cuts (affixes, sets, exotics, a cold fuel) stack to at most %s less heat. The Loadout and the flamethrower sheet (Tab) show how long your gun holds fire." % [int(Balance.HOLD_MAX_SECONDS), int(Balance.HOLD_MAX_SECONDS), _p(1.0 - Balance.HEAT_CUT_FLOOR, false)])
 	L.append("- Heat a unit = the fuel's heat × %s × (1 + %s for each tank past the first) × your heat modifiers × %s × (%d / flow)^%s. So heat a second grows with the square root of flow: a typical kit overheats after 5 to 8 s of solid fire at any tier." % [
 		_n(Balance.HEAT_PER_UNIT_SCALE), _p(Balance.EXTRA_TANK_HEAT, false), _n(Balance.HEAT_GAIN), int(Balance.HEAT_FLOW_REF), _n(Balance.HEAT_FLOW_EXP)])
 	L.append("")
@@ -622,11 +623,11 @@ static func _sets() -> String:
 ## v0.7.8: exotic parts, from ExoticDB.
 static func _exotics() -> String:
 	var L := PackedStringArray()
-	L.append("Three exotic parts for every fuel in every slot (%d in all). Each one **reshapes its fuel wherever that fuel is loaded**. The top rank's igniter transforms the fuel (Grease Bomb, Frost Napalm, Molten Slag, Arc Gel, Smuggler's Hooch, Hot Syrup, Batter)." % ExoticDB.all_ids().size())
+	L.append("One exotic part for every fuel in every slot (%d in all; v0.9.9 cut the three ranks to one). Each one **reshapes its fuel wherever that fuel is loaded**. The igniter transforms the fuel (Grease Bomb, Frost Napalm, Molten Slag, Arc Gel, Smuggler's Hooch, Hot Syrup, Batter)." % ExoticDB.all_ids().size())
 	L.append("")
 	L.append("### Getting one")
-	L.append("- **Blueprint:** bought from the faction that deals in the fuel (CRAFT tab > EXOTICS) with **favor**. Every reputation point you earn also earns a point of favor; spending favor never lowers your reputation level. Rank I needs reputation level %d, rank II level %d, rank III level %d." % [int(ExoticDB.RANK_LEVEL[1]), int(ExoticDB.RANK_LEVEL[2]), int(ExoticDB.RANK_LEVEL[3])])
-	L.append("- **Crafting:** Energy Sprinkles, Blueprint Shards, the slot's T4 material and the fuel's **exotic material**. It's always T4, on the slot's lane for its rank (rank 1 the slot's first lane, and so on), and rolls quality, affixes and a behavior like a set piece. Exotics can be refined, but not re-forged into another lane, and SCRAP SHOWN leaves them alone; scrapping one gives back half its exotic material.")
+	L.append("- **Blueprint:** bought from the faction that deals in the fuel (CRAFT tab > EXOTICS) with **favor**. Every reputation point you earn also earns a point of favor; spending favor never lowers your reputation level. Every blueprint needs reputation level %d and costs %d favor." % [int(ExoticDB.RANK_LEVEL[3]), int(ExoticDB.RANK_FAVOR[3])])
+	L.append("- **Crafting:** Energy Sprinkles, Blueprint Shards, the slot's T4 material and the fuel's **exotic material**. It's always T4, built on whichever of the slot's lanes you choose when you craft it, and rolls quality, affixes and a behavior like a set piece. It costs %s, %d Blueprint Shards, %d exotic material and the slot's T4 material. Exotics can be refined, but not re-forged into another lane, and SCRAP SHOWN leaves them alone; scrapping one gives back half its exotic material." % [_money(float(ExoticDB.RANK_CASH[3])), int(ExoticDB.RANK_SHARDS[3]), int(ExoticDB.RANK_MAT[3])])
 	L.append("- **Exotic materials** drop only at their destination, from threat %d: %s a kill (an ordinary mutant counts its loot weight), %s from elites; one each, +1 for every 5 threat levels past %d. Crew trips bring them home too." % [
 		ExoticDB.DROP_FROM, _pp(ExoticDB.DROP_CHANCE), _p(ExoticDB.ELITE_CHANCE, false), ExoticDB.DROP_FROM])
 	L.append("")
@@ -636,11 +637,6 @@ static func _exotics() -> String:
 		mrows.append([md["name"], _fuel(md["fuel"]), _dest(md["dest"]), WorldDB.FACTIONS[ExoticDB.FACTION_OF[md["fuel"]]]["name"]])
 	L.append(_table(["Material", "Fuel", "Drops at", "Blueprints from"], mrows))
 	L.append("")
-	var rrows := []
-	for r in range(1, 4):
-		rrows.append([ExoticDB.RANK_NAMES[r], "level %d" % int(ExoticDB.RANK_LEVEL[r]), "%d favor" % int(ExoticDB.RANK_FAVOR[r]),
-			"%s + %d Blueprint Shards + %d exotic material + the slot's T4 material" % [_money(float(ExoticDB.RANK_CASH[r])), int(ExoticDB.RANK_SHARDS[r]), int(ExoticDB.RANK_MAT[r])]])
-	L.append(_table(["Rank", "Reputation", "Blueprint", "Crafting"], rrows))
 	for fid in FuelDB.ORDER:
 		if not ExoticDB.FACTION_OF.has(fid):
 			continue
@@ -650,8 +646,8 @@ static func _exotics() -> String:
 		var rows := []
 		for id in ExoticDB.for_fuel(fid):
 			var ex := ExoticDB.get_exotic(id)
-			rows.append([_slot(ex["slot"]), ExoticDB.RANK_NAMES[int(ex["rank"])], ex["name"], ItemDB.ARCHETYPES.get(ex["lane"], {}).get("name", ""), ex["bonus"]["text"]])
-		L.append(_table(["Slot", "Rank", "Part", "Lane", "Effect"], rows))
+			rows.append([_slot(ex["slot"]), ex["name"], ex["bonus"]["text"]])
+		L.append(_table(["Slot", "Part", "Effect"], rows))
 	return "\n".join(L)
 
 
@@ -695,7 +691,7 @@ static func _reactions() -> String:
 	L.append("Swap fuels and they **react**. When stacks of one fuel land on a mutant that's still burning with another, the burning fuel's reaction goes off. A word pops on the mutant and the fire shows it (on LIVE HIGH and ULTRA).")
 	L.append("")
 	L.append("- **It takes a swap.** The fuel that lands has to be a different one from the last fuel that landed on that mutant. Holding one fuel never reacts.")
-	L.append("- **What counts as landing:** the gun's stream and your gear's effects (Gatling Drum, Still Hot, Vent bursts, set pools and blasts, chains). Part mutations (Spreading, Toxic, Volatile, Chilling) don't, and neither does a reaction's own fire.")
+	L.append("- **What counts as landing:** the gun's stream and your gear's effects (Gatling Drum, Still Hot, Vent bursts, set pools and blasts, chains). Part mutations (Spreading, Toxic, Volatile, Chilling, Backfire, Overkill) don't, and neither does a reaction's own fire.")
 	L.append("- **How often:** each reaction goes off at most once every %s s on one mutant (some wait longer: see the table)." % _n(B.REACT_CD))
 	L.append("- **Flashpoint** burns a stack out the instant it lands, so nothing is left burning to react with.")
 	L.append("")

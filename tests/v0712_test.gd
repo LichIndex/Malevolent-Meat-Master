@@ -217,7 +217,7 @@ func _wants_and_matched() -> void:
 	var pc := G.make_item(SetDB.SETS["grease"]["pieces"][0], 2, [], "")
 	pc["tier"] = 4
 	check(G.ad_wants(pc, ad), "a Grease Fire piece")
-	check(G.ad_wants(G.make_item(String(ad["upgrade"]["exotic"]), 2, [], ""), ad) and not G.ad_wants(G.make_item("exo_lard_igniter_2", 2, [], ""), ad), "its exotic upgrade, not another exotic")
+	check(G.ad_wants(G.make_item(String(ad["upgrade"]["exotic"]), 2, [], ""), ad) and not G.ad_wants(G.make_item("exo_hooch_line_3", 2, [], ""), ad), "its exotic upgrade, not another exotic")
 	check(not G.ad_matched(ad) and G.ad_match_missing(ad).size() >= 5, "a new game doesn't match it (%d missing)" % G.ad_match_missing(ad).size())
 
 

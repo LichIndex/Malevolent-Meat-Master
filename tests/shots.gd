@@ -149,7 +149,7 @@ func _run() -> void:
 	# v0.7.8: exotic parts (Sewer Kings at level 3 with favor, one blueprint owned)
 	GameState.rep["sewer"] = 200.0
 	GameState.favor["sewer"] = 340.0
-	GameState.exotic_blueprints = ["exo_lard_igniter_1"]
+	GameState.exotic_blueprints = ["exo_lard_igniter_3"]
 	GameState.exo_mats["exo_tallow"] = 14
 	ct.exo_fuel = "fuel_lard"
 	ct.show_page("EXOTICS")

@@ -91,7 +91,7 @@ func _no_tank_mods() -> void:
 	check(not ItemDB.SLOT_NAMES.has("tankmod") and ItemDB.lanes_for_slot("tankmod").is_empty() and not ItemDB.STARTER_IDS.has("tankmod_jug"), "no tank-mod slot, lanes or starter")
 	check(not ItemDB.PARTS.keys().any(func(b): return String(ItemDB.PARTS[b].get("slot", "")) == "tankmod"), "no tank-mod parts")
 	check(not ItemDB.KEYSTONES.has("shoggoth_bladder") and ItemDB.KEYSTONES.size() == 7, "no Shoggoth Bladder (7 keystones)")
-	check(not ExoticDB.SLOTS.has("tankmod") and ExoticDB.all_ids().size() == 147 and not ExoticDB.all_ids().any(func(x): return String(x).contains("tankmod")), "147 exotics, none for a tank")
+	check(not ExoticDB.SLOTS.has("tankmod") and ExoticDB.all_ids().size() == 49 and not ExoticDB.all_ids().any(func(x): return String(x).contains("tankmod")), "49 exotics (v0.9.9: one per fuel and slot), none for a tank")
 	check(not BuildAds.all().any(func(a): return a.has("mod") or BuildAds.key_slot(a) == "tankmod"), "no ad has a tank mod or a tank keystone")
 	check(G.tanks.all(func(t): return (t as Dictionary).keys() == ["fuel"]), "a tank is just its fuel")
 	check(not G.has_method("set_tank_mod") and not G.has_method("crew_set_mod") and not GunRig.new().has_method("kit_mods"), "nothing fits a tank mod")
@@ -121,7 +121,7 @@ func _old_save() -> void:
 	(d["stash"] as Array).append({"uid": nu + 2, "base": "exo_lard_tankmod_2", "quality": 2, "affixes": [], "behavior": ""})
 	d["next_uid"] = nu + 3
 	d["tanks"] = [{"fuel": "fuel_lard", "mod": nu}]
-	d["exotic_blueprints"] = ["exo_ion_tankmod_1", "exo_lard_igniter_1"]
+	d["exotic_blueprints"] = ["exo_ion_tankmod_1", "exo_lard_igniter_3"]
 	d["library"] = {"line": {"sticky": 0.3}}
 	var before := {"scrap": float(d["mats"]["scrap"]), "mutagen": int(d.get("mutagen", 0)), "cash": int(d["cash"]), "shards": int(d.get("shards", 0)),
 		"tallow": int(d.get("exo_mats", {}).get("exo_tallow", 0)), "glow": float(d.get("favor", {}).get("glow", 0.0))}
@@ -133,10 +133,10 @@ func _old_save() -> void:
 	check(G.tanks.size() >= 1 and not G.tanks[0].has("mod") and G.tanks[0]["fuel"] == "fuel_lard", "its tanks keep their fuels")
 	check(float(G.mats["scrap"]) > before["scrap"] + 15.0, "they're scrapped for Scrap Metal (+%d)" % int(float(G.mats["scrap"]) - before["scrap"]))
 	check(G.mutagen == before["mutagen"] + int(EndgameDB.MUTAGEN_SCRAP[3]) + int(EndgameDB.MUTAGEN_SCRAP[4]) + int(EndgameDB.MUTAGEN_SCRAP[2]), "and Mutagen, by quality")
-	check(G.cash == before["cash"] + int(ExoticDB.RANK_CASH[2]) and G.shards == before["shards"] + int(ExoticDB.RANK_SHARDS[2])
-		and int(G.exo_mats["exo_tallow"]) == before["tallow"] + int(ExoticDB.RANK_MAT[2]), "the tank-mod exotic pays its whole craft back (Sprinkles, shards, Tallow Bricks)")
-	check(is_equal_approx(float(G.favor["glow"]), before["glow"] + float(ExoticDB.RANK_FAVOR[1]) * Balance.EXOTIC_FAVOR_TUNE)
-		and G.exotic_blueprints == ["exo_lard_igniter_1"], "a tank-mod exotic's blueprint pays its favor back; the others stay")
+	check(G.cash == before["cash"] + int(ExoticDB.OLD_RANK_CASH[2]) and G.shards == before["shards"] + int(ExoticDB.OLD_RANK_SHARDS[2])
+		and int(G.exo_mats["exo_tallow"]) == before["tallow"] + int(ExoticDB.OLD_RANK_MAT[2]), "the tank-mod exotic pays its whole craft back (Sprinkles, shards, Tallow Bricks; at its old price)")
+	check(is_equal_approx(float(G.favor["glow"]), before["glow"] + float(ExoticDB.OLD_RANK_FAVOR[1]) * Balance.EXOTIC_FAVOR_TUNE)
+		and G.exotic_blueprints == ["exo_lard_igniter_3"], "a tank-mod exotic's blueprint pays its favor back; the others stay")
 	check(G.load_notes.size() == 1 and String(G.load_notes[0]).begins_with("Tank mods are gone: 3 scrapped and 1 exotic blueprint refunded"), "and the Smokehouse says so (%s)" % str(G.load_notes))
 	check(G.retired_tank_mod_tier("tankmod_primer_t2") == 2 and G.retired_tank_mod_tier("tankmod_jug") == 0 and G.retired_tank_mod_tier("line_gusher_t2") == -1, "(tank-mod ids and their tiers)")
 	G.save_path = TEST_SAVE
@@ -288,7 +288,7 @@ func _loadout_filters() -> void:
 	await _frames(4)
 	var tab: LoadoutTab = hub.loadout_tab
 	var key := _give("key_blood_line", 3)
-	var exo := _give("exo_lard_igniter_1", 3)
+	var exo := _give("exo_lard_igniter_3", 3)
 	var locked := _give("nozzle_fan_t2", 2)
 	G.set_locked(int(locked["uid"]), true)
 	for k in ["unlocked", "exotic", "keystone"]:
@@ -332,7 +332,7 @@ func _editor() -> void:
 	await _frames(2)
 	check(BuildAds.key_id(G.custom_ad(id)) == "afterburner", "and sets it")
 	var ex := tab.find_child("CustomExotic", true, false) as SearchPicker
-	check(ex != null and ex.get_item_count() > 20 and String(ex.choices[1]["desc"]) != "", "the exotic list says what each exotic does")
+	check(ex != null and ex.get_item_count() > 6 and String(ex.choices[1]["desc"]) != "", "the exotic list says what each exotic does")
 	var af := tab.find_child("CustomAff0", true, false) as SearchPicker
 	check(af != null and String(af.choices[1]["desc"]).contains("up to"), "and each affix its range")
 	check(tab.find_child("PicksDo", true, false) != null and (tab.find_child("PicksDo", true, false) as RichTextLabel).get_parsed_text().contains("AFTERBURNER"), "WHAT YOUR PICKS DO lists the keystone's rule")

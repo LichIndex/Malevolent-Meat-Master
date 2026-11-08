@@ -162,6 +162,8 @@ func _ready() -> void:
 	player.thrower.vented.connect(_on_vented)
 	player.thrower.blood_cost.connect(func(pts): player.blood(pts))
 	player.thrower.swap_pool.connect(_on_swap_pool)
+	player.thrower.locked.connect(_on_locked)                  # v0.9.9: the hold limit
+	player.thrower.burst.connect(_on_burst)                    # v0.9.9: Backfire, the Pit Boss set
 	if live_fire:
 		fire_sim = FireSim.new()
 		fire_sim.setup(self, Settings.fire_quality)
@@ -407,11 +409,14 @@ func _on_units_fired(units: int, tank: int) -> void:
 	var base := float(prof["dmg"]) * (1.0 + player.thrower.unit_bonus(tank))
 	var near_pct := maxf(float(beh.get("near_pct", 0.0)), float(lo.get("near_pct", 0.0)))
 	var near_reach := maxf(float(beh.get("near_range", 0.0)) if beh.has("near_pct") else 0.0, float(lo.get("near_range", 0.0)))
-	var far := float(beh.get("far_bonus", 0.0))
+	var far := float(beh.get("far_bonus", 0.0)) + float(prof.get("far_pct", 0.0))      # v0.9.9: + Far-Reaching, Steeple Works
+	var close := float(prof.get("close_pct", 0.0))                                     # v0.9.9: Point-Blank
+	var mix := float(beh.get("mix_bonus", 0.0))                                         # v0.9.9: Cocktail Hour's Molotov Mix
+	var mark := float(beh.get("marked", 0.0))                                           # v0.9.9: Marked
 	var bat := float(beh.get("battered", 0.0))
 	var bat_cap := float(beh.get("battered_cap", 0.4))
 	var bat_range := float(beh.get("battered_range", 220.0))
-	var elite_b := float(beh.get("elite_bonus", 0.0))
+	var elite_b := float(beh.get("elite_bonus", 0.0)) + float(prof.get("elite_pct", 0.0))   # v0.9.9: + Headhunting, Meltdown
 	var dead_n := int(beh.get("deadeye", 0))
 	var flash := beh.has("flashpoint")
 	var burn := float(prof["burn"])
@@ -431,6 +436,17 @@ func _on_units_fired(units: int, tank: int) -> void:
 			dmg *= 1.0 + near_pct
 		if far > 0.0 and dist >= 300.0:
 			dmg *= 1.0 + far
+		if close > 0.0 and dist <= 220.0 + e.radius:
+			dmg *= 1.0 + close
+		if mix > 0.0:
+			var nf := 1                              # the fuel landing, and every other fuel burning on it
+			for k in e.burns:
+				if int(k) != tank and e.burns[k].stack_count > 0:
+					nf += 1
+			dmg *= 1.0 + mix * mini(4, nf)
+		if mark > 0.0 and e.elite:
+			e.mark_until = clock + 5.0
+			e.mark_pow = maxf(e.mark_pow, mark)
 		if bat > 0.0 and dist <= bat_range + e.radius:
 			dmg *= 1.0 + minf(bat_cap, bat * e.stack_count())
 		if elite_b > 0.0 and e.elite:
@@ -441,7 +457,8 @@ func _on_units_fired(units: int, tank: int) -> void:
 			e.deadeye_t = clock
 		if flash:                     # Flashpoint: the whole burn lands now, nothing lingers
 			var ticks := maxf(1.0, floorf(burn / Balance.TICK_INTERVAL))
-			e.apply_burn(dmg * n * ticks, {"health": prof["mult_health"], "shield": prof["mult_shield"], "armor": prof["mult_armor"]})
+			var fm := Balance.FLASHPOINT_MULT * ((1.0 + e.mark_pow) if e.mark_until > clock else 1.0)   # v0.9.9: x1.3
+			e.apply_burn(dmg * n * ticks * fm, {"health": prof["mult_health"], "shield": prof["mult_shield"], "armor": prof["mult_armor"]})
 			e.last_damage = clock
 		else:
 			var lc := e.local_clock(clock)
@@ -496,6 +513,10 @@ func _dot_tick(t: float) -> void:
 			var m := mult
 			if outside:
 				m += float(beh.get("outside_bonus", 0.0))
+			if e.mark_until > t:                                  # v0.9.9: Marked
+				m += e.mark_pow
+			if e.slow > 0.0:                                      # v0.9.9: the shroud exotic: more on the slowed
+				m += float(beh.get("slowed_bonus", 0.0))
 			raw_dmg *= m
 			if raw_dmg > 0.0001:
 				e.last_damage = t
@@ -528,6 +549,7 @@ func _dot_tick(t: float) -> void:
 		if e.is_dead():
 			dying.append(e)
 	player.thrower.crowd = crowd
+	player.thrower.field_live = enemies.size() > dying.size()  # v0.9.9: Pent-Up charges only with mutants about
 	for e in dying:
 		_kill(e)
 	effects.tick()
@@ -571,6 +593,7 @@ func _kill(e: Enemy) -> void:
 func _death_behaviors(e: Enemy, counts: Dictionary, center: Vector2) -> void:
 	var tanks: Array = lo["tanks"]
 	var spread_done := false
+	var volatile_done := false
 	for key in counts:
 		var prof: Dictionary = tanks[key]
 		var beh: Dictionary = prof["behaviors"]
@@ -583,6 +606,26 @@ func _death_behaviors(e: Enemy, counts: Dictionary, center: Vector2) -> void:
 				float(beh.get("cloud_seconds", 3.0)), prof["color"])
 		if int(beh.get("explode_stacks", 0)) > 0:
 			effects.explode(center, float(beh.get("explode_radius", 80.0)), key, int(beh["explode_stacks"]), prof["color"])
+		if float(beh.get("explode_pct", 0.0)) > 0.0 and not volatile_done:      # v0.9.9: Volatile
+			effects.blast(center, float(beh.get("explode_pct_radius", 80.0)), key, float(e.max_pools["health"]) * float(beh["explode_pct"]), prof["color"])
+			volatile_done = true
+	# v0.9.9: Overkill: what landed past the kill carries to the nearest burning mutant
+	var ok := float(lo["behaviors"].get("overkill", 0.0))
+	if ok > 0.0 and e.overkill_raw > 0.0 and not counts.is_empty():
+		var best: Enemy = null
+		var bd := 300.0
+		for o in enemies:
+			if o.dead or o == e or o.stack_count() <= 0:
+				continue
+			var d := center.distance_to(o.position + o.hit_offset)
+			if d < bd:
+				bd = d
+				best = o
+		if best:
+			var k0: int = counts.keys()[0]
+			var p0: Dictionary = tanks[k0]
+			best.apply_burn(e.overkill_raw * ok, {"health": p0["mult_health"], "shield": p0["mult_shield"], "armor": p0["mult_armor"]})
+			best.last_damage = clock
 
 
 func _drop_loot(e: Enemy, center: Vector2, killer := -1) -> void:
@@ -754,6 +797,33 @@ func _on_vented(heat_spent: float, radius: float) -> void:
 		e.last_hit = clock
 	if not sim:
 		_banner("VENT!", prof["color"], 0.5)
+
+
+## v0.9.9: the gun hit 100% heat and locked out.
+func _on_locked(seconds: float) -> void:
+	if run_log and run_log.has_method("lockout"):
+		run_log.lockout(seconds)
+	if not sim:
+		_banner("LOCKED OUT!", UITheme.BAD, minf(1.2, seconds))
+
+
+## v0.9.9: a burst of the active fuel's stacks around the pig (Backfire on a lockout, Pit Boss on a hit).
+func _on_burst(stacks: int, radius: float) -> void:
+	if stacks <= 0 or lo["tanks"].is_empty():
+		return
+	var tank := player.thrower.active
+	var prof: Dictionary = lo["tanks"][tank]
+	var center := player.position + Vector2(0, -40)
+	for e in enemies:
+		if e.dead or center.distance_to(e.position + e.hit_offset) > radius + e.radius:
+			continue
+		var lc := e.local_clock(clock)
+		e.add_stacks(tank, float(prof["dmg"]), stacks, lc + float(prof["burn"]), lc)
+		if radius < 200.0:                     # the Pit Boss set is gear and sets off reactions; Backfire (a mutation) doesn't
+			reactions.landed(e, tank)
+		e.last_hit = clock
+	if not sim:
+		_banner("BACKFIRE!" if radius >= 200.0 else "BURST!", prof["color"], 0.5)
 
 
 ## Molotov Mix: the tank you swapped away from leaves a burning pool where the flame was.

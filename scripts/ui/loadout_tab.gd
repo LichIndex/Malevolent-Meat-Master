@@ -824,6 +824,7 @@ func _refresh_stats() -> void:
 	_stats.stat("Flow" + ("" if lo["tank_malus"] <= 0.0 else " (-%d%% extra tanks)" % int(lo["tank_malus"] * 100)), "%.1f units/s" % lo["flow"])
 	_stats.stat("Cone / range", "%d° / %d" % [int(lo["cone"]), int(lo["range"])])
 	_stats.stat("Heat cap / cooling", "%d / %d/s" % [int(lo["heat_cap"]), int(lo["cool"])], UITheme.HOT)
+	_stats.stat("Holds fire", GameState.hold_text(lo).to_lower(), UITheme.HOT)      # v0.9.9: the hold limit
 	_stats.stat("Peak DPS per target (tank 1)", str(int(lo["peak_dps"])), UITheme.HOT)
 	_stats.stat("HP / temp HP", "%d / %d" % [Balance.PLAYER_MAX_HP, int(lo["armor_pool"])], UITheme.SHIELD)
 	for prof in lo["tanks"]:

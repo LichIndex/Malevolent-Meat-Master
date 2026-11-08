@@ -1,27 +1,29 @@
 [gd_resource type="Resource" script_class="SetDef" format=3]
 
 [ext_resource type="Script" path="res://scripts/content/set_bonus_def.gd" id="1_0pste"]
+
 [ext_resource type="Script" path="res://scripts/content/set_piece_def.gd" id="2_yoxsl"]
+
 [ext_resource type="Script" path="res://scripts/content/set_def.gd" id="3_7xwaa"]
 
 [sub_resource type="Resource" id="Resource_wa4f3"]
 script = ExtResource("1_0pste")
-text = "+40% stack damage within 260 px"
-near_pct = 0.4
+text = "+50% stack damage within 260 px"
+near_pct = 0.5
 near_range = 260.0
 
 [sub_resource type="Resource" id="Resource_q6i56"]
 script = ExtResource("1_0pste")
-text = "Each hit the pig takes vents 30 heat as a burst around him; +30% stack damage"
+text = "Each hit the pig takes bursts 2 stacks onto mutants within 120 px; +30% stack damage"
 stat_1 = "potency_pct"
 amount_1 = 0.3
-hit_vent = 30.0
+hit_burst = 2
 
 [sub_resource type="Resource" id="Resource_i3efq"]
 script = ExtResource("1_0pste")
-text = "BURNING MAN: with 10+ mutants within 220 px, flow +30% and the pig takes 30% less damage; +50% stack damage"
+text = "BURNING MAN: with 10+ mutants within 220 px, flow +30% and the pig takes 30% less damage; +70% stack damage"
 stat_1 = "potency_pct"
-amount_1 = 0.5
+amount_1 = 0.7
 burning_man = 10
 
 [sub_resource type="Resource" id="Resource_ooo3b"]

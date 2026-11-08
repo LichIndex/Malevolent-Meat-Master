@@ -106,7 +106,7 @@ func _goal() -> void:
 func _exo_shortfalls() -> void:
 	var G := GameState
 	_strong()
-	var xid := "exo_lard_nozzle_1"
+	var xid := "exo_lard_nozzle_3"
 	var ex := ExoticDB.get_exotic(xid)
 	G.exotic_blueprints = [xid]
 	G.exo_mats[String(ex["material"])] = 999

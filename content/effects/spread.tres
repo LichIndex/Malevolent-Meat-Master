@@ -10,4 +10,4 @@ kind = "behavior"
 min_quality = 3
 description = "Burns jump to 2 nearby mutants when a burning mutant dies"
 spread_targets = 2
-spread_share = 0.3
+spread_share = 0.2

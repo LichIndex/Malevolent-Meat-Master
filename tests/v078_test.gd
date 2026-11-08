@@ -134,9 +134,9 @@ func _affixes() -> void:
 		if ItemDB.AFFIXES[id].has("fuel"):
 			locked.append(id)
 	check(locked.is_empty(), "no affix is tied to one fuel any more (%s)" % ", ".join(PackedStringArray(locked)))
-	check(ItemDB.AFFIXES["greasy"]["stat"] == "mult_health_pct" and ItemDB.AFFIXES["boggy"]["stat"] == "regen_pct" and ItemDB.AFFIXES["smooth"]["stat"] == "cool_pct"
+	check(ItemDB.AFFIXES["greasy"]["stat"] == "mult_health_pct" and ItemDB.AFFIXES["recycling"]["stat"] == "regen_pct" and ItemDB.AFFIXES["cooled"]["stat"] == "cooled_pct"
 		and ItemDB.AFFIXES["molten"]["stat"] == "mult_armor_pct" and ItemDB.AFFIXES["ionized"]["stat"] == "mult_shield_pct",
-		"Greasy is vs health, Boggy fuel regen, Smooth cooling, Molten vs armor, Ionized vs shields")
+		"Greasy is vs health, Recycling fuel regen, Cooled heat and cooling (v0.9.9 merges), Molten vs armor, Ionized vs shields")
 	var behs := []
 	for id in ItemDB.BEHAVIORS:
 		if ItemDB.BEHAVIORS[id].has("fuel"):
@@ -145,7 +145,7 @@ func _affixes() -> void:
 	# an older save's rolls are rescaled
 	var G := GameState
 	G.new_game()
-	var it := G.make_item(ItemDB.lane_part("fan", 3), 4, [{"id": "molten", "value": 0.45}, {"id": "smooth", "value": -0.4}, {"id": "greasy", "value": 0.25}, {"id": "potent", "value": 0.2}], "")
+	var it := G.make_item(ItemDB.lane_part("fan", 3), 4, [{"id": "molten", "value": 0.45}, {"id": "greasy", "value": 0.25}, {"id": "potent", "value": 0.2}], "")
 	G.stash.append(it)
 	G.save_game()
 	var data = JSON.parse_string(FileAccess.get_file_as_string(TEST_SAVE))
@@ -161,8 +161,8 @@ func _affixes() -> void:
 	# (v0.8.9 re-ranged Molten, Greasy and Ionized again: an old save gets both moves, in order)
 	var m089 := G._affix_rerange("molten", 0.2 / 1.6) * 1.6
 	var g089 := G._affix_rerange("greasy", 0.2 / 1.6) * 1.6
-	check(absf(vals["molten"] - m089) < 0.002 and is_equal_approx(vals["smooth"], 0.15) and absf(vals["greasy"] - g089) < 0.002 and is_equal_approx(vals["potent"], 0.2),
-		"an older save's rolls move to the same place in the new ranges (Molten 45%% -> 20%% -> %.3f, Smooth -40%% heat -> +15%% cooling)" % m089)
+	check(absf(vals["molten"] - m089) < 0.002 and absf(vals["greasy"] - g089) < 0.002 and is_equal_approx(vals["potent"], 0.2),
+		"an older save's rolls move to the same place in the new ranges (Molten 45%% -> 20%% -> %.3f)" % m089)
 	G.save_path = TEST_SAVE
 	G.save_game()
 	G._load_file(TEST_SAVE)
@@ -172,7 +172,7 @@ func _affixes() -> void:
 # ----------------------------------------------------------------------- exotics
 func _exotic_table() -> void:
 	var ids := ExoticDB.all_ids()
-	check(ids.size() == 147, "147 exotic parts (7 fuels x 7 slots x 3; v0.9.7 cut the tank-mod ones)")
+	check(ids.size() == 49, "49 exotic parts (7 fuels x 7 slots; v0.9.9: one rank each)")
 	var names := {}
 	for id in ids:
 		names[ExoticDB.get_exotic(id)["name"]] = true
@@ -180,15 +180,10 @@ func _exotic_table() -> void:
 	var ok := true
 	for fid in ExoticDB.FUEL_WORDS:
 		for slot in ExoticDB.SLOTS:
-			var lanes := []
-			for r in range(1, 4):
-				var ex := ExoticDB.get_exotic(ExoticDB.id_of(fid, slot, r))
-				if ex.is_empty() or ex["fuel"] != fid or ex["slot"] != slot or String(ex["bonus"]["text"]) == "":
-					ok = false
-				lanes.append(ex.get("lane", ""))
-			if lanes != ItemDB.lanes_for_slot(slot):
+			var ex := ExoticDB.get_exotic(ExoticDB.id_for(fid, slot))
+			if ex.is_empty() or ex["fuel"] != fid or ex["slot"] != slot or String(ex["bonus"]["text"]) == "" or not ItemDB.lanes_for_slot(slot).has(ex.get("lane", "")):
 				ok = false
-	check(ok, "three for every fuel in every slot, on the slot's three lanes, each with an effect")
+	check(ok, "one for every fuel in every slot, on a lane of its slot, each with an effect")
 	var p := ItemDB.part_def("exo_lard_igniter_3")
 	check(p.get("exotic", "") == "exo_lard_igniter_3" and p["slot"] == "igniter" and int(p["tier"]) == 4, "an exotic is a T4 part of its slot")
 	var all_fuels_signature := true
@@ -267,16 +262,16 @@ func _blueprints_and_crafting() -> void:
 	var G := GameState
 	G.new_game()
 	var id := "exo_ion_filter_2"
-	check(not G.exotic_open(id) and not G.can_buy_exotic_blueprint(id), "a rank II blueprint needs reputation level 3")
-	G.rep["glow"] = float(Balance.REP_LEVELS[2])
+	check(not G.exotic_open(id) and not G.can_buy_exotic_blueprint(id), "a blueprint needs reputation level 4 (v0.9.9: rank III's)")
+	G.rep["glow"] = float(Balance.REP_LEVELS[3])
 	G.favor["glow"] = 10.0
 	check(G.exotic_open(id) and not G.can_buy_exotic_blueprint(id), "and enough favor (%d)" % G.exotic_favor_cost(id))
 	G.favor["glow"] = 500.0
-	check(G.buy_exotic_blueprint(id) and is_equal_approx(float(G.favor["glow"]), 500.0 - ExoticDB.RANK_FAVOR[2]) and Market.rep_level("glow") == 3,
+	check(G.buy_exotic_blueprint(id) and is_equal_approx(float(G.favor["glow"]), 500.0 - ExoticDB.RANK_FAVOR[2]) and Market.rep_level("glow") == 4,
 		"buying it spends favor and keeps the level")
 	check(not G.buy_exotic_blueprint(id), "a blueprint is bought once")
 	Tuning.set_value("exotic_favor", 0.5)
-	check(G.exotic_favor_cost("exo_ion_filter_1") == int(round(ExoticDB.RANK_FAVOR[1] * 0.5)), "the BALANCE menu's favor slider sets the price")
+	check(G.exotic_favor_cost("exo_ion_line_3") == int(round(ExoticDB.RANK_FAVOR[3] * 0.5)), "the BALANCE menu's favor slider sets the price")
 	Tuning.reset("exotic_favor")
 	var cost := G.exotic_cost(id)
 	check(int(cost["exo_crystal"]) == ExoticDB.RANK_MAT[2] and int(cost["shards"]) == ExoticDB.RANK_SHARDS[2] and int(cost["cash"]) == ExoticDB.RANK_CASH[2]
@@ -290,7 +285,7 @@ func _blueprints_and_crafting() -> void:
 	var it := G.craft_exotic(id)
 	check(not it.is_empty() and G.item_exotic(it) == id and G.item_tier(it) == 4 and G.item_lane(it) == ItemDB.lanes_for_slot("filter")[1] and int(G.exo_mats["exo_crystal"]) == 30 - ExoticDB.RANK_MAT[2],
 		"crafting makes a T4 %s on the slot's second lane and spends the crystals" % G.item_name(it))
-	check(G.is_exotic(it) and G.item_color(it) == Color(ItemDB.EXOTIC_COLOR) and G.item_lane_lines(it)[0].contains("EXOTIC II"), "it shows as exotic")
+	check(G.is_exotic(it) and G.item_color(it) == Color(ItemDB.EXOTIC_COLOR) and G.item_lane_lines(it)[0].contains("EXOTIC"), "it shows as exotic")
 	check(not G.can_reforge(it, ItemDB.lanes_for_slot("filter")[0]), "it can't be re-forged into another lane")
 	check(not G.mass_scrap_ok(it), "SCRAP SHOWN leaves it alone")
 	Tuning.set_value("craft_exo_crystal", 2.0)
@@ -364,7 +359,7 @@ func _craft_page() -> void:
 	ct.refresh_panel()
 	await _frames(3)
 	var grid := ct._body.find_children("*", "GridContainer", true, false)[0] as GridContainer
-	check(grid.get_child_count() == 21, "the EXOTICS page shows a fuel's 21 exotics (v0.9.7: no tank-mod ones)")
+	check(grid.get_child_count() == 7, "the EXOTICS page shows a fuel's 7 exotics (v0.9.9: one per slot)")
 	check(ct._left.find_child("fuel_fuel_rad", true, false) != null and ct._left.find_child("ExoSlot", true, false) != null, "with a fuel and slot picker")
 	var buy := ct._body.find_child("BuyExotic", true, false) as Button
 	check(buy != null and buy.text.contains("FAVOR"), "BLUEPRINT buttons ask for favor")
@@ -375,7 +370,7 @@ func _craft_page() -> void:
 	ct.refresh_panel()
 	await _frames(2)
 	grid = ct._body.find_children("*", "GridContainer", true, false)[0] as GridContainer
-	check(grid.get_child_count() == 3, "the slot picker narrows it to a slot's three")
+	check(grid.get_child_count() == 1, "the slot picker narrows it to the slot's one")
 	hub.queue_free()
 	await _frames(2)
 

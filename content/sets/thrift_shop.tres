@@ -1,26 +1,28 @@
 [gd_resource type="Resource" script_class="SetDef" format=3]
 
 [ext_resource type="Script" path="res://scripts/content/set_bonus_def.gd" id="1_6u57r"]
+
 [ext_resource type="Script" path="res://scripts/content/set_piece_def.gd" id="2_yyk57"]
+
 [ext_resource type="Script" path="res://scripts/content/set_def.gd" id="3_ctriq"]
 
 [sub_resource type="Resource" id="Resource_hub6u"]
 script = ExtResource("1_6u57r")
-text = "Tanks regen +3.5 units/s"
-stat_1 = "regen_flat"
-amount_1 = 3.5
+text = "Tanks regen +1.5 units/s while you aren't firing"
+idle_regen = 1.5
 
 [sub_resource type="Resource" id="Resource_ma44j"]
 script = ExtResource("1_6u57r")
-text = "20% of units cost no fuel"
-free_unit = 0.2
+text = "The last 25% of a tank deals +40% stack damage"
+dregs = 0.4
 
 [sub_resource type="Resource" id="Resource_vtwmx"]
 script = ExtResource("1_6u57r")
-text = "LEFTOVERS: an empty tank refills 40% at once (once every 20 s); +100% stack damage"
-leftovers = 0.4
+text = "LEFTOVERS: an empty tank refills 30% at once (once every 30 s); +100% stack damage"
 stat_1 = "potency_pct"
 amount_1 = 1.0
+leftovers = 0.3
+leftovers_cd = 30.0
 
 [sub_resource type="Resource" id="Resource_1as7b"]
 script = ExtResource("2_yyk57")

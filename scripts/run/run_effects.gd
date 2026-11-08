@@ -33,6 +33,20 @@ func explode(pos: Vector2, radius: float, key: int, stacks: int, color: Color) -
 	bursts.append({"pos": pos, "radius": radius, "t": 0.0, "color": color})
 
 
+## v0.9.9 (Volatile): raw damage that lands at once on every mutant within the radius, with one
+## tank's multipliers.
+func blast(pos: Vector2, radius: float, key: int, raw: float, color: Color) -> void:
+	var prof: Dictionary = run.lo["tanks"][key]
+	var mults := {"health": prof["mult_health"], "shield": prof["mult_shield"], "armor": prof["mult_armor"]}
+	for e in run.enemies:
+		if e.dead:
+			continue
+		if (e.position + e.hit_offset).distance_to(pos) <= radius + e.radius:
+			e.apply_burn(raw, mults)
+			e.last_damage = run.clock
+	bursts.append({"pos": pos, "radius": radius, "t": 0.0, "color": color})
+
+
 ## Copy part of a dying mutant's stacks to its nearest neighbours. Copied
 ## stacks keep the burn time they had left on the dying mutant.
 func spread(from: Enemy, counts: Dictionary, share: float, targets: int, reach: float) -> void:
@@ -59,6 +73,7 @@ func chain(hits: Array, key: int, units: int, links: int) -> void:
 	if links <= 0 or hits.is_empty():
 		return
 	var prof: Dictionary = run.lo["tanks"][key]
+	var cdmg := float(prof["dmg"]) * (1.0 + float(prof["behaviors"].get("chain_bonus", 0.0)))   # v0.9.9: Tesla's ARC
 	var taken := {}                  # v0.6: a set, not an array, so big crowds stay fast
 	for e in hits:
 		taken[e] = true
@@ -73,7 +88,7 @@ func chain(hits: Array, key: int, units: int, links: int) -> void:
 		if pool.is_empty():
 			continue
 		for n in _nearest(e.position, links, CHAIN_REACH, taken, pool):
-			n.add_stacks(key, prof["dmg"], units, n.local_clock(run.clock) + prof["burn"])
+			n.add_stacks(key, cdmg, units, n.local_clock(run.clock) + prof["burn"])
 			if run.reactions:
 				run.reactions.landed(n, key)          # v0.9.4: a chain is gear: it can set off a reaction
 			taken[n] = true

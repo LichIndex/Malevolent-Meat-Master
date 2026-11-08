@@ -100,7 +100,7 @@ func _late_game() -> void:
 		var sp := G.make_item(pc, 3, [])
 		G._shape_set_piece(sp, 4)
 		G.stash.append(sp)
-	for x in ["exo_lard_igniter_3", "exo_ion_nozzle_2", "exo_napalm_pump_1"]:
+	for x in ["exo_lard_igniter_3", "exo_ion_nozzle_3", "exo_napalm_pump_2"]:
 		G.stash.append(G.make_item(x, 4, []))
 	for i in 3:
 		G.save_loadout("A LONG LOADOUT NAME FOR THE LIST %d" % (i + 1))

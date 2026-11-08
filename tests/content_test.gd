@@ -28,13 +28,13 @@ func _ready() -> void:
 	# ------------------------------------------------------------------ shipped content
 	print(C.report())
 	check(C.problems.is_empty(), "shipped content has no problems")
-	check(ItemDB.AFFIXES.size() == 12 and ItemDB.BEHAVIORS.size() == 4, "12 affixes + 4 behaviors loaded (v0.9.4: Catalytic)")
+	check(ItemDB.AFFIXES.size() == 14 and ItemDB.BEHAVIORS.size() == 9, "14 affixes + 9 behaviors loaded (v0.9.9: two merges, four new affixes, five new behaviors)")
 	check(SetDB.SETS.size() == 15 and SetDB.PIECES.size() == 105, "15 sets + 105 pieces loaded (v0.6.10: a piece for every slot)")
 	var st: Dictionary = ItemDB.AFFIXES["sticky"]
 	check(is_equal_approx(st["min"], 0.08) and is_equal_approx(st["max"], 0.20) and st["fmt"] == "+%d%% burn duration", "sticky matches the old table")
 	check(not ItemDB.AFFIXES["greasy"].has("fuel") and String(ItemDB.AFFIXES["greasy"]["fmt"]).contains("health"), "greasy works on every fuel, vs health (v0.7.8)")
 	check(not ItemDB.AFFIXES["sticky"].has("fuel"), "sticky applies to every fuel")
-	check(int(ItemDB.BEHAVIORS["volatile"]["mechanics"]["explode_stacks"]) == 1, "volatile explodes for 1 stack (v0.3 balance pass)")
+	check(is_equal_approx(float(ItemDB.BEHAVIORS["volatile"]["mechanics"]["explode_pct"]), 0.1) and not ItemDB.BEHAVIORS["volatile"]["mechanics"].has("explode_stacks"), "volatile explodes for 10% of max health (v0.9.9)")
 	check(int(ItemDB.BEHAVIORS["spread"]["mechanics"]["spread_targets"]) == 2, "spread jumps to 2 mutants")
 	check(int(ItemDB.BEHAVIORS["spread"]["min_quality"]) == 3, "behaviors need Mutated quality")
 	var grease: Dictionary = SetDB.SETS["grease"]

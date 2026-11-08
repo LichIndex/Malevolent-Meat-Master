@@ -141,10 +141,10 @@ func _no_set() -> void:
 func _exotic_slot() -> void:
 	var G := GameState
 	var id := G.new_custom_ad("grease_bomber")
-	G.set_custom_field(id, "exotic", "exo_lard_pump_3")
+	G.set_custom_field(id, "exotic", "exo_lard_pump_2")
 	var ad := BuildAds.get_ad(id)
 	check(String(BuildAds.upgrade(ad)["slot"]) == "pump", "a custom build's exotic can go in any gun slot (the pump)")
-	var ex := _give("exo_lard_pump_3", 3)
+	var ex := _give("exo_lard_pump_2", 3)
 	check(G.ad_wants(ex, ad), "the 8-Ball wants it")
 	var plan := G.plan_for_ad(ad)
 	check(int(plan["eq"]["pump"]) == int(ex["uid"]), "and puts it on the pump")

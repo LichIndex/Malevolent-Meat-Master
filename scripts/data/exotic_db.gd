@@ -12,6 +12,10 @@ extends RefCounted
 ##
 ## Rank r of a slot is built on that slot's r-th lane at T4, so the three exotics of a slot play
 ## like its three lanes. Ids: "exo_<fuel short>_<slot>_<rank>", e.g. exo_lard_igniter_3.
+##
+## v0.9.9: one exotic per fuel and slot (49, from 147). Each slot keeps one of its ranks (KEEP_RANK;
+## the id keeps that rank's number), every one costs what rank III did, and you choose its lane when
+## you craft it. Older saves' other ranks turn into the kept one (current_id()).
 
 ## The faction that sells a fuel's exotic blueprints.
 const FACTION_OF := {
@@ -32,13 +36,20 @@ const MATERIALS := {
 const MAT_ORDER := ["exo_tallow", "exo_amber", "exo_slag", "exo_crystal", "exo_copper", "exo_isotope", "exo_crackling"]
 const SLOTS := ["line", "nozzle", "chassis", "pump", "igniter", "filter", "shroud"]
 const RANK_NAMES := ["", "I", "II", "III"]
-## Reputation level a rank's blueprint needs, and its price in favor.
-const RANK_LEVEL := [0, 2, 3, 4]
-static var RANK_FAVOR := [0, 30, 60, 120]
-## Crafting: Energy Sprinkles, Blueprint Shards and the fuel's exotic material, per rank (plus the slot's T4 material).
-static var RANK_CASH := [0, 6000, 12000, 24000]
-static var RANK_SHARDS := [0, 10, 20, 40]
-static var RANK_MAT := [0, 6, 12, 24]
+## v0.9.9: the rank each slot keeps (the shroud's rank-I id carries the reworked shroud).
+const KEEP_RANK := {"line": 3, "nozzle": 3, "chassis": 3, "pump": 2, "igniter": 3, "filter": 2, "shroud": 1}
+## Reputation level a blueprint needs, and its price in favor (v0.9.9: every exotic at rank III's).
+const RANK_LEVEL := [0, 4, 4, 4]
+static var RANK_FAVOR := [0, 120, 120, 120]
+## Crafting: Energy Sprinkles, Blueprint Shards and the fuel's exotic material (plus the slot's T4 material).
+static var RANK_CASH := [0, 24000, 24000, 24000]
+static var RANK_SHARDS := [0, 40, 40, 40]
+static var RANK_MAT := [0, 24, 24, 24]
+## What each rank cost before v0.9.9 (refunds for retired ones).
+const OLD_RANK_FAVOR := [0, 30, 60, 120]
+const OLD_RANK_CASH := [0, 6000, 12000, 24000]
+const OLD_RANK_SHARDS := [0, 10, 20, 40]
+const OLD_RANK_MAT := [0, 6, 12, 24]
 ## Exotic material drops: from this threat, at the material's destination, each kill (by its loot
 ## weight) has this chance, elites ELITE_CHANCE; one each, +1 per 5 threat levels past the start.
 static var DROP_FROM := 10
@@ -89,12 +100,37 @@ static func id_of(fuel: String, slot: String, rank: int) -> String:
 	return "exo_%s_%s_%d" % [FUEL_WORDS[fuel][0], slot, rank]
 
 
+## v0.9.9: the one exotic of a fuel and slot.
+static func id_for(fuel: String, slot: String) -> String:
+	return id_of(fuel, slot, int(KEEP_RANK.get(slot, 1)))
+
+
+## v0.9.9: an exotic id as it is now: a retired rank's id becomes its fuel and slot's exotic; "" if
+## it isn't an exotic id at all.
+static func current_id(id: String) -> String:
+	ensure()
+	if EXOTICS.has(id):
+		return id
+	var bits := id.split("_")
+	if bits.size() != 4 or bits[0] != "exo" or not KEEP_RANK.has(bits[2]):
+		return ""
+	for fid in FUEL_WORDS:
+		if FUEL_WORDS[fid][0] == bits[1]:
+			return id_for(fid, bits[2])
+	return ""
+
+
+## The rank a (possibly retired) exotic id was (1-3), 0 if it isn't one.
+static func id_rank(id: String) -> int:
+	var bits := id.split("_")
+	return clampi(int(bits[3]), 1, 3) if bits.size() == 4 and bits[0] == "exo" else 0
+
+
 static func for_fuel(fuel: String) -> Array:
 	ensure()
 	var out := []
 	for slot in SLOTS:
-		for r in range(1, 4):
-			out.append(id_of(fuel, slot, r))
+		out.append(id_for(fuel, slot))
 	return out
 
 
@@ -119,7 +155,7 @@ static func _build() -> void:
 		var w: Array = FUEL_WORDS[fid]
 		for slot in SLOTS:
 			var lanes := ItemDB.lanes_for_slot(slot)
-			for r in range(1, 4):
+			for r in [int(KEEP_RANK[slot])]:
 				var id := id_of(fid, slot, r)
 				var lane: String = lanes[mini(r - 1, lanes.size() - 1)] if not lanes.is_empty() else ""
 				var e := {"id": id, "name": "%s %s" % [w[2][r - 1], SLOT_NOUNS[slot][r - 1]], "fuel": fid, "slot": slot, "rank": r,
@@ -133,7 +169,7 @@ static func _build() -> void:
 				p["exotic"] = id
 				p["fuel"] = fid
 				p["cost"] = int(RANK_CASH[r])
-				p["desc"] = "Exotic %s. %s" % [RANK_NAMES[r], e["bonus"]["text"]]
+				p["desc"] = "Exotic. %s" % e["bonus"]["text"]
 				PARTS[id] = p
 
 
@@ -181,7 +217,8 @@ static func _bonus(fid: String, slot: String, r: int) -> Dictionary:
 				3: return _b("%s stacks +40%% damage, and mutants burning with it die at once under 8%% health" % F, {"potency_pct": 0.4}, {"shatter": 0.08})
 		"shroud":
 			match r:
-				1: return _b("%s runs 25%% cooler, and mutants burning with it slow 6%%" % F, {"heat_pct": -0.25}, {"chill": 0.06})     # v0.8.9
+				# v0.9.9: the one shroud exotic: a little cooler, a harder slow, and its stacks punish the slowed
+				1: return _b("%s runs 25%% cooler, mutants burning with it slow 15%%, and its stacks deal +25%% on slowed mutants" % F, {"heat_pct": -0.25}, {"chill": 0.15, "slowed_bonus": 0.25})
 				2: return _b("%s runs 40%% cooler, and mutants burning with it slow 10%%" % F, {"heat_pct": -0.4}, {"chill": 0.1})
 				3: return _b("%s runs 80%% cooler, and mutants burning with it slow 20%%" % F, {"heat_pct": -0.8}, {"chill": 0.2})
 	return _b("", {})
@@ -202,9 +239,9 @@ static func _tuned(fid: String, slot: String, r: int) -> Dictionary:
 		["fuel_fryer", "line", 3]:
 			return _b("%s kills refill 3 units, an empty %s tank refills 40%% at once (every 20 s), and the first 60 %s units from a full tank deal +40%%" % [F, F, F],
 				{}, {"kill_refill": 3.0, "leftovers": 0.4, "primer_units": 60, "primer_bonus": 0.4})
-		["fuel_rad", "line", 3]:
-			return _b("%s kills refill 3 units, and an empty %s tank refills 40%% at once (every 20 s); %s stacks +30%% damage; while %s is loaded the gun's flow +12%%" % [F, F, F, F],
-				{"potency_pct": 0.3, "flow_pct": 0.12}, {"kill_refill": 3.0, "leftovers": 0.4})
+		["fuel_rad", "line", 3]:      # v0.9.9: the gun-flow extras are gone
+			return _b("%s kills refill 3 units, and an empty %s tank refills 40%% at once (every 20 s); %s stacks +30%% damage" % [F, F, F],
+				{"potency_pct": 0.3}, {"kill_refill": 3.0, "leftovers": 0.4})
 		["fuel_hooch", "igniter", 1], ["fuel_thermite", "igniter", 1]:
 			return _b("%s burns 25%% longer, and %s stacks +10%% damage while the gun is above 50%% heat" % [F, F], {"burn_pct": 0.25}, {"hot_bonus": 0.1})
 		["fuel_fryer", "igniter", 1], ["fuel_rad", "igniter", 1]:
@@ -213,14 +250,14 @@ static func _tuned(fid: String, slot: String, r: int) -> Dictionary:
 		["fuel_fryer", "filter", 1], ["fuel_rad", "filter", 1]:
 			return _b("%s +25%% vs shields and armor; while %s is loaded the gun's flow +6%%" % [F, F], {"breaker_pct": 0.25, "flow_pct": 0.06})
 		["fuel_rad", "pump", 2]:
-			return _b("%s stacks +20%% damage, and +25%% more while the gun is above 50%% heat; while %s is loaded the gun's flow +9%%" % [F, F],
-				{"potency_pct": 0.2, "flow_pct": 0.09}, {"hot_bonus": 0.25})
+			return _b("%s stacks +20%% damage, and +25%% more while the gun is above 50%% heat" % F,
+				{"potency_pct": 0.2}, {"hot_bonus": 0.25})
 	return {}
 
 
 ## Each fuel's own top-rank effects (its old 4-piece transformation, and one more).
 static func _signature(fid: String, slot: String, r: int) -> Dictionary:
-	if r != 3:
+	if r != int(KEEP_RANK.get(slot, 3)) or slot == "shroud":     # v0.9.9: each signature sits on its slot's one exotic
 		return {}
 	match [fid, slot]:
 		["fuel_lard", "igniter"]:
@@ -229,8 +266,8 @@ static func _signature(fid: String, slot: String, r: int) -> Dictionary:
 		["fuel_lard", "line"]:
 			return _b("LEFTOVERS: an empty Lard tank refills 50% at once (every 20 s); Lard stacks +50% damage", {"potency_pct": 0.5}, {"leftovers": 0.5})
 		["fuel_napalm", "igniter"]:
-			return _b("FROST NAPALM: Napalm runs cold (no heat) and mutants burning with it slow 15%", {}, {"chill": 0.15},
-				{"name": "Frost Napalm", "color": "9fe8ff", "heat_mult": 0.0})
+			return _b("FROST NAPALM: Napalm runs 50% cooler, and mutants burning with it slow 15%", {}, {"chill": 0.15},
+				{"name": "Frost Napalm", "color": "9fe8ff", "heat_mult": 0.5})
 		["fuel_napalm", "nozzle"]:
 			return _b("STICKY RAIN: Napalm kills leave a burning puddle (1 stack a tick for 2 s, 70 px); Napalm stacks +40% outside the cone", {},
 				{"cloud_stacks": 1, "cloud_seconds": 2.0, "cloud_radius": 70.0, "outside_bonus": 0.4})

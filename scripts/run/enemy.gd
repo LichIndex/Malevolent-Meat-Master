@@ -41,6 +41,9 @@ var hot_oil_pow := 1.0               # (its strength: TUNE_REACTIONS x the Fryer
 var fallout := {}                    # Fallout: tank key -> until when its stacks age like Rad Syrup's
 var tar_until := -99.0               # Tar: slowed hard
 var tar_pow := 1.0
+var mark_until := -99.0               # v0.9.9: Marked: every stack on it deals more until then
+var mark_pow := 0.0
+var overkill_raw := 0.0               # v0.9.9: raw damage that landed after its health ran out (Overkill)
 var word_t := -99.0                  # when a reaction's word last popped here, and how many are up
 var word_n := 0                      # (two at once stack, one above the other)
 
@@ -214,6 +217,8 @@ func apply_burn(raw: float, mults: Dictionary) -> bool:
 			pools[p] = cur - eff
 			dealt_total += eff
 			remaining = 0.0
+	if remaining > 0.0 and pools["health"] <= 0.0:
+		overkill_raw += remaining
 	_flash = 0.08
 	num_acc += dealt_total
 	if _bars:

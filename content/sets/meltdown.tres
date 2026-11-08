@@ -1,25 +1,28 @@
 [gd_resource type="Resource" script_class="SetDef" format=3]
 
 [ext_resource type="Script" path="res://scripts/content/set_bonus_def.gd" id="1_ohqqs"]
+
 [ext_resource type="Script" path="res://scripts/content/set_piece_def.gd" id="2_v3cvp"]
+
 [ext_resource type="Script" path="res://scripts/content/set_def.gd" id="3_70eft"]
 
 [sub_resource type="Resource" id="Resource_0mrtw"]
 script = ExtResource("1_ohqqs")
-text = "+10% burn duration, and aging fuels (Rad Syrup) age 25% faster"
-amount_1 = 0.1
-stat_1 = "burn_pct"
+text = "Aging fuels (Rad Syrup) age 25% faster, and +20% vs elites and bosses"
+stat_1 = "elite_pct"
+amount_1 = 0.2
 age_speed = 0.25
 
 [sub_resource type="Resource" id="Resource_lasmn"]
 script = ExtResource("1_ohqqs")
-text = "Elites take +10% from every fuel"
-elite_bonus = 0.1
+text = "Elites and bosses take +25% more from every fuel"
+stat_1 = "elite_pct"
+amount_1 = 0.25
 
 [sub_resource type="Resource" id="Resource_v1udl"]
 script = ExtResource("1_ohqqs")
-text = "CRITICAL MASS: a mutant carrying 120+ stacks of one fuel takes +50% from every burn"
-critical_mass = 120
+text = "CRITICAL MASS: a mutant carrying 80+ stacks of one fuel takes +50% from every burn"
+critical_mass = 80
 
 [sub_resource type="Resource" id="Resource_tif6p"]
 script = ExtResource("2_v3cvp")

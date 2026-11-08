@@ -13,6 +13,10 @@ signal overheating(delta: float)     # emitted every frame the gun sits at max h
 signal vented(heat_spent: float, radius: float)    # Vent Cowl / Pit Boss: burn everything near the pig
 signal blood_cost(points: int)                     # Blood Line: firing on the pig's blood
 signal swap_pool(tank: int)                        # Molotov Mix: the tank you left leaves a pool
+## v0.9.9: the hold limit's lockout started (seconds), and a burst of stacks around the pig
+## (Backfire on a lockout, the Pit Boss set on a hit)
+signal locked(seconds: float)
+signal burst(stacks: int, radius: float)
 
 var tanks: Array = []                # profiles from GameState.compute_loadout()
 var fuel: Array = []                 # current fuel per tank
@@ -51,6 +55,19 @@ var _prev_tank := -1                 # tank fired before the active one (Still H
 var _venting := 0.0
 var _vent_cd := 0.0                  # v0.8.2: seconds until the Vent Cowl can vent again (its "vent_cd" mechanic; 0 = any time)
 var _fuel_units := {}                # fuel id -> units fired this run (the Gauntlet files a run under its main fuel)
+# v0.9.9: the hold limit and the new behaviors
+var field_live := false              # mutants on the field (set by the Run each tick): Pent-Up charges only then
+var _lock := 0.0                     # lockout left (s): no firing while the gun vents to 0
+var _lock_total := 0.0
+var _lock_heat := 0.0
+var _streak_t := 0.0                 # this hold: seconds, heat from units, heat added to meet the floor
+var _streak_heat := 0.0
+var _streak_extra := 0.0
+var _focus := 0.0                    # Fixated: the bonus so far, and the fuel it is on
+var _focus_fuel := ""
+var _pent := 0.0                     # Pent-Up: the charge
+var _steady := false                 # Steeple Works: the next unit after a 2 s pause applies more stacks
+var locks := 0                       # lockouts this run (the lab reads it)
 var _rng := RandomNumberGenerator.new()
 var _fire_t := 0.0
 var _flames: CPUParticles2D
@@ -100,6 +117,40 @@ func cooker_open() -> bool:
 	return _cooker_t > 0.0
 
 
+## v0.9.9: the gun is locked out (it hit 100% heat) and venting.
+func locked_out() -> bool:
+	return _lock > 0.0
+
+
+func lock_left() -> float:
+	return _lock
+
+
+## v0.9.9: Fixated's bonus right now (the fuel it's on), and Pent-Up's charge.
+func focus() -> float:
+	return _focus
+
+
+func focus_fuel() -> String:
+	return _focus_fuel
+
+
+func pent() -> float:
+	return _pent
+
+
+func _focus_rate() -> float:
+	var r := mech("fixated")
+	var rs := mech("fixated_set")
+	return maxf(r, rs) * (1.5 if r > 0.0 and rs > 0.0 else 1.0)
+
+
+func _pent_rate() -> float:
+	var r := mech("pent_up")
+	var rs := mech("pent_set")
+	return maxf(r, rs) * (2.0 if r > 0.0 and rs > 0.0 else 1.0)
+
+
 ## Extra stack damage the gun adds to every unit of a tank right now: swap rush,
 ## primer, running hot, fever and cocktail mixes. 0 = none (+0%).
 func unit_bonus(tank: int) -> float:
@@ -113,8 +164,15 @@ func unit_bonus(tank: int) -> float:
 		bonus += float(b.get("primer_bonus", 0.0))
 	var share := heat / maxf(1.0, heat_cap)
 	if share >= 0.5:
-		bonus += float(b.get("hot_bonus", 0.0))
-	bonus += float(b.get("fever", 0.0)) * share
+		bonus += float(b.get("hot_bonus", 0.0)) + float(tanks[tank].get("hot_pct", 0.0))
+	bonus += (float(b.get("fever", 0.0)) + float(b.get("heat_damage", 0.0))) * share
+	# v0.9.9: Fixated (the fuel it's on), Pent-Up (the charge, on whatever fires next), Thrift Shop's dregs
+	if _focus > 0.0 and String(tanks[tank].get("fuel", "")) == _focus_fuel:
+		bonus += _focus
+	bonus += _pent
+	var dregs := float(b.get("dregs", 0.0))
+	if dregs > 0.0 and tank < fuel.size() and fuel[tank] <= float(tanks[tank]["capacity"]) * 0.25:
+		bonus += dregs
 	var mixv := float(b.get("swap_mix", 0.0))
 	if mixv > 0.0:
 		var seen := {}
@@ -221,8 +279,7 @@ func swap_to(i: int) -> void:
 	var quick := mech("quick_draw") > 0.0 and _clock - _last_swap <= 1.0
 	if mech("molotov") > 0.0:
 		swap_pool.emit(left)
-	if quick:
-		fuel[left] = minf(float(tanks[left]["capacity"]), fuel[left] + 10.0)
+	# v0.9.9: Quick Draw keeps the free swap but refunds nothing
 	_prev_tank = left
 	active = i
 	swap_t = 0.0 if quick else float(tanks[i].get("swap_time", Balance.TANK_SWAP_TIME))
@@ -232,6 +289,9 @@ func swap_to(i: int) -> void:
 	_swap_rush = mech("swap_bonus_seconds", 1.0) if mech("swap_bonus") > 0.0 else 0.0
 	_swap_surge = 2.0 if mech("swap_flow") > 0.0 else 0.0
 	_mix.append([String(tanks[i]["fuel"]), _clock])
+	if String(tanks[i]["fuel"]) != _focus_fuel:       # v0.9.9: Fixated starts again on another fuel
+		_focus = 0.0
+		_focus_fuel = String(tanks[i]["fuel"])
 	while _mix.size() > 6:
 		_mix.pop_front()
 	_apply_fuel_look()
@@ -254,6 +314,14 @@ func _process(delta: float) -> void:
 	_swap_surge = maxf(0.0, _swap_surge - delta)
 	_cooker_cd = maxf(0.0, _cooker_cd - delta)
 	trigger = enabled and (Input.is_action_pressed("fire") if bot_trigger < 0 else bot_trigger == 1)
+	if _lock > 0.0:                         # v0.9.9: the lockout: the gun vents to 0 and won't fire
+		_lock -= delta
+		heat = maxf(0.0, heat - _lock_heat / maxf(0.05, _lock_total) * delta)
+		if _lock <= 0.0:
+			_lock = 0.0
+			heat = 0.0
+	if _lock > 0.0:
+		trigger = false
 	var prof: Dictionary = profile() if not tanks.is_empty() else {}
 	var cost := maxf(1.0, mech("unit_cost", 1.0))
 	var blood := int(mech("blood_line")) > 0
@@ -262,6 +330,11 @@ func _process(delta: float) -> void:
 	if trigger and swap_t <= 0.0 and has_fuel:
 		if not firing and not RunController.sim:
 			Sfx.play("flame_start", -6.0)
+		if not firing:
+			_streak_t = 0.0
+			_streak_heat = 0.0
+			_streak_extra = 0.0
+			_steady = mech("deadeye_pause") > 0.0 and _since_fire >= 2.0
 		firing = true
 		dry = false
 		_since_fire = 0.0
@@ -287,10 +360,28 @@ func _process(delta: float) -> void:
 			_units_total += 1
 			if mech("simmer") > 0.0 and _units_total % 10 == 0:
 				extra_stacks += 1
+			if mech("anvil") > 0.0 and _units_total % 10 == 0 and _focus >= mech("fixated_cap", 0.6) - 0.001:
+				extra_stacks += int(mech("anvil")) - 1        # v0.9.9: Foundry Rig's Anvil at full focus
 			if active < _primed.size() and int(_primed[active]) > 0:
 				_primed[active] = int(_primed[active]) - 1
+		if units > 0 and _steady:
+			extra_stacks += int(mech("deadeye_pause")) - 1     # v0.9.9: Steeple Works: a steady first shot
+			_steady = false
+		# v0.9.9 (the hold limit): a hold heats the gun at least heat_cap / HOLD_MAX_SECONDS a second
+		var unit_heat := units * float(prof["heat"])
+		_streak_t += delta
+		_streak_heat += unit_heat
+		var floor_add := maxf(0.0, _streak_t * heat_cap / Balance.HOLD_MAX_SECONDS - _streak_heat - _streak_extra)
+		_streak_extra += floor_add
+		heat = minf(heat_cap, heat + unit_heat + floor_add)
+		var fr := _focus_rate()                 # v0.9.9: Fixated builds while one fuel fires
+		if fr > 0.0:
+			var fid := String(prof.get("fuel", ""))
+			if fid != _focus_fuel:
+				_focus = 0.0
+				_focus_fuel = fid
+			_focus = minf(mech("fixated_cap", 0.6), _focus + fr * delta)
 		if units > 0:
-			heat = minf(heat_cap, heat + units * float(prof["heat"]))
 			if gatling:
 				for i in tanks.size():
 					if i == active:
@@ -305,6 +396,8 @@ func _process(delta: float) -> void:
 				units_fired.emit(own + extra_stacks, active)
 			if mech("still_hot") > 0.0 and _prev_tank >= 0 and _prev_tank < tanks.size() and _prev_tank != active:
 				units_fired.emit(units, _prev_tank)
+			if _pent > 0.0:                    # v0.9.9: Pent-Up: a full charge is spent over 30 units
+				_pent = maxf(0.0, _pent - mech("pent_cap", 1.0) / 30.0 * units)
 		if on_blood > 0:
 			_blood_acc += on_blood
 			var per := float(mech("blood_line"))
@@ -314,7 +407,7 @@ func _process(delta: float) -> void:
 				blood_cost.emit(pts)
 		_check_cooker()
 		if overheated() and not cooker_open():
-			overheating.emit(delta)
+			_start_lock()
 	else:
 		if trigger and not tanks.is_empty() and fuel[active] < cost and not dry and swap_t <= 0.0:
 			dry = true
@@ -329,12 +422,17 @@ func _process(delta: float) -> void:
 		_acc = 0.0
 		_spool_t = 0.0
 		_since_fire += delta
+		if _focus > 0.0:                        # v0.9.9: Fixated drains 2% a second while you aren't firing
+			_focus = maxf(0.0, _focus - 0.02 * delta)
+		var pr := _pent_rate()                  # v0.9.9: Pent-Up charges in real pauses, with mutants about
+		if pr > 0.0 and field_live and swap_t <= 0.0:
+			_pent = minf(mech("pent_cap", 1.0), _pent + pr * delta)
 		_store = minf(mech("accum_seconds", 2.0), _store + delta) if mech("accum_bonus") > 0.0 else 0.0
 		var delay := mech("cool_delay", Balance.HEAT_COOL_DELAY)
 		if _venting > 0.0:
 			_venting -= delta
 			heat = maxf(0.0, heat - heat_cap * 2.0 * delta)
-		elif _since_fire >= delay:
+		elif _since_fire >= delay and _lock <= 0.0:
 			heat = maxf(0.0, heat - cool * delta)
 	if _cooker_t > 0.0:
 		_cooker_t -= delta
@@ -347,6 +445,8 @@ func _process(delta: float) -> void:
 	for i in tanks.size():
 		var t: Dictionary = tanks[i]
 		var rate := float(t["regen"])
+		if not firing:
+			rate += float(t["behaviors"].get("idle_regen", 0.0))   # v0.9.9: Thrift Shop: refills while you aren't firing
 		if i == active and not gatling and (firing or _since_fire < Balance.FUEL_REGEN_DELAY):
 			var fr := float(t["behaviors"].get("fire_regen", 0.0))
 			if fr <= 0.0:
@@ -364,7 +464,8 @@ func _process(delta: float) -> void:
 		var lv := float(tanks[i]["behaviors"].get("leftovers", 0.0))
 		if lv > 0.0 and fuel[i] < 1.0 and float(_leftover_cd[i]) <= 0.0:
 			fuel[i] = float(tanks[i]["capacity"]) * lv
-			_leftover_cd[i] = 20.0
+			var lcd := float(tanks[i]["behaviors"].get("leftovers_cd", 0.0))
+			_leftover_cd[i] = lcd if lcd > 0.0 else 20.0
 
 	if _pilot == null:
 		return
@@ -396,8 +497,6 @@ func _any_fuel(cost: float) -> bool:
 
 
 func _unit_is_free() -> bool:
-	if mech("simmer") > 0.0 and (_units_total + 1) % 5 == 0:
-		return true
 	var fu := mech("free_unit")
 	return fu > 0.0 and _rng.randf() < fu
 
@@ -425,6 +524,25 @@ func _flow_mult() -> float:
 	return m
 
 
+## v0.9.9: 100% heat locks the gun out: it vents to 0 over the lockout (longer with Afterburner or
+## Fever Grip) and won't fire; Backfire blasts the mutants around the pig as it starts.
+func _start_lock() -> void:
+	if _lock > 0.0:
+		return
+	_lock_total = Balance.LOCKOUT_SECONDS * maxf(1.0, mech("lock_mult", 1.0))
+	_lock = _lock_total
+	_lock_heat = heat
+	locks += 1
+	firing = false
+	_acc = 0.0
+	locked.emit(_lock_total)
+	var bf := int(mech("backfire"))
+	if bf > 0:
+		burst.emit(bf, 200.0)
+	if not RunController.sim:
+		Sfx.play("sputter", 0.0)
+
+
 func _check_cooker() -> void:
 	if mech("pressure_cooker") > 0.0 and _cooker_cd <= 0.0 and overheated():
 		_cooker_t = Balance.COOKER_TIME
@@ -442,8 +560,12 @@ func _try_vent() -> void:
 		_vent_cd = mech("vent_cd", 0.0)
 
 
-## Pit Boss 3-piece: a hit on the pig vents some heat as a burst.
+## Pit Boss 3-piece: a hit on the pig vents some heat as a burst. (v0.9.9: the set bursts stacks
+## instead and leaves the heat alone; hit_vent stays for content that still uses it.)
 func hit_vent() -> void:
+	var hb := int(mech("hit_burst"))
+	if hb > 0:
+		burst.emit(hb, 120.0)
 	var v := mech("hit_vent")
 	if v <= 0.0 or heat < 1.0:
 		return

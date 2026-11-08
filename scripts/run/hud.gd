@@ -383,9 +383,15 @@ func _process(delta: float) -> void:
 		r["label"].text = "%s %d" % [r["name"], int(th.fuel[i])]
 		r["label"].add_theme_color_override("font_color", UITheme.TEXT if on else UITheme.TEXT_DIM)
 	_heat_bar.set_values(th.heat, th.heat_cap)
-	_heat_bar.flash = th.overheated()
+	_heat_bar.flash = th.overheated() or th.locked_out()
 	_heat_bar.fill_color = Color("ff3a2a") if th.warm() else Color("ff8a1f")
-	_heat_label.text = "OVERHEAT!" if th.overheated() else ("HOT" if th.warm() else "HEAT %d%%" % int(100.0 * th.heat / th.heat_cap))
+	# v0.9.9: the lockout, and Fixated / Pent-Up when they're building
+	var extra := ""
+	if th.focus() > 0.005:
+		extra += "  FIX +%d%%" % int(round(th.focus() * 100.0))
+	if th.pent() > 0.005:
+		extra += "  PENT +%d%%" % int(round(th.pent() * 100.0))
+	_heat_label.text = ("LOCKED %.1fS" % th.lock_left() if th.locked_out() else ("OVERHEAT!" if th.overheated() else ("HOT" if th.warm() else "HEAT %d%%" % int(100.0 * th.heat / th.heat_cap)))) + extra
 	_heat_label.add_theme_color_override("font_color", UITheme.BAD if th.warm() else UITheme.TEXT_DIM)
 	_threat_label.text = "THREAT %d" % run.threat_level
 	_time_label.text = UITheme.time_text(run.elapsed)
