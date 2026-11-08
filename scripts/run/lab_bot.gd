@@ -37,6 +37,12 @@ var adaptive_heat := true            # v0.6: heat policy follows the build (see 
 ## rotate_min full. 0 = off (the default: swap only when another tank is clearly better or dry).
 var rotate_every := 0.0
 var rotate_min := 0.6
+## v0.9.9 lab (hold limit): every build fills a virtual heat bar in hold_budget seconds of fire from cold
+## and empties it at its own shroud's rate (cool / heat_cap) after the cool delay; the bot stops and
+## resumes on the higher of the real and the virtual bar. 0 = off. A hold reaching 100% locks the gun
+## out for hold_lock seconds (it never should: the bot vents first).
+var hold_budget := 0.0
+var hold_lock := 2.0
 
 var run: RunController
 var _aim_t := 0.0
@@ -55,6 +61,11 @@ var t_dry := 0.0
 var t_cooling := 0.0
 var swaps := 0
 var peak_enemies := 0
+var max_hold := 0.0                  # the longest stretch of fire (s), the trigger never let go
+var _hold := 0.0
+var _vheat := 0.0
+var _vlock := 0.0
+var _vsince := 0.0
 
 
 func _init(r: RunController, knobs: Dictionary = {}) -> void:
@@ -113,10 +124,15 @@ func step(delta: float) -> void:
 			elif th._cooker_cd <= 0.0:
 				stop = 1.01                   # let it hit 100% and open the window
 				panic_stop = 1.01
-	if th.heat >= th.heat_cap * (panic_stop if panic else stop):
+	var hf: float = th.heat / maxf(1.0, th.heat_cap)
+	if hold_budget > 0.0:
+		hf = maxf(hf, _vheat)
+	if hf >= (panic_stop if panic else stop):
 		_cooling = true
-	elif th.heat <= th.heat_cap * resume or (panic and th.heat < th.heat_cap * panic_stop * 0.9):
+	elif hf <= resume or (panic and hf < panic_stop * 0.9):
 		_cooling = false
+	if _vlock > 0.0:
+		_cooling = true
 	# fuel
 	var fuel: float = th.fuel[th.active]
 	var cap: float = th.tanks[th.active]["capacity"]
@@ -137,6 +153,24 @@ func step(delta: float) -> void:
 	th.bot_trigger = 1 if fire else 0
 	if th.firing:
 		t_firing += delta
+		_hold += delta
+		max_hold = maxf(max_hold, _hold)
+	else:
+		_hold = 0.0
+	if hold_budget > 0.0:
+		if _vlock > 0.0:
+			_vlock -= delta
+			_vheat = maxf(0.0, _vheat - delta / hold_lock)
+		elif th.firing:
+			_vsince = 0.0
+			_vheat += delta / hold_budget
+			if _vheat >= 1.0:
+				_vheat = 1.0
+				_vlock = hold_lock
+		else:
+			_vsince += delta
+			if _vsince >= Balance.HEAT_COOL_DELAY:
+				_vheat = maxf(0.0, _vheat - delta * th.cool / maxf(1.0, th.heat_cap))
 	if fuel < 1.0:
 		t_dry += delta
 	if _cooling:
@@ -282,4 +316,5 @@ func _fullest_other(th: Flamethrower) -> int:
 
 func summary() -> Dictionary:
 	var a := maxf(0.001, t_alive)
-	return {"uptime": t_firing / a, "dry": t_dry / a, "cooling": t_cooling / a, "swaps": swaps, "peak_enemies": peak_enemies}
+	return {"uptime": t_firing / a, "dry": t_dry / a, "cooling": t_cooling / a, "swaps": swaps, "peak_enemies": peak_enemies,
+		"max_hold": max_hold}
