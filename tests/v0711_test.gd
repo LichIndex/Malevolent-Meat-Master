@@ -289,7 +289,7 @@ func _filter() -> void:
 	check(G.loot_keeps(G.make_item("nozzle_%s_t4" % nz, 2, [], ""), f) and not G.loot_keeps(G.make_item("nozzle_%s_t4" % other, 2, [], ""), f), "a nozzle on its lane is kept, another isn't")
 	check(G.loot_keeps(G.make_item("nozzle_%s_t4" % other, 4, [], ""), f), "(a Malevolent one is, as always)")
 	var before: Dictionary = G.loot_filter.duplicate(true)
-	check(not bool(before.get("on", false)), "(a new game's filter is off)")
+	check(bool(before.get("on", false)), "(a new game's filter is on, the default one: v0.9.16)")
 	check(G.apply_ad_loot_filter("arc_lancer") and G.loot_filter == f, "LOOT FILTER FOR THIS BUILD sets it")
 
 
