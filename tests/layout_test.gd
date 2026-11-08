@@ -85,6 +85,7 @@ func _late_game() -> void:
 		var fids: Array = FuelDB.FUELS.keys()
 		if i < fids.size() and not G.fuel_built(String(fids[i])):
 			G.build_still(i, String(fids[i]))
+	G.meat_farm = {"acc": 120.0, "grown": 12345, "since": G.now()}       # v0.9.10
 	# a full stash: lane parts of every tier and quality, set pieces, keystones, exotics
 	var q := 0
 	for a in ItemDB.ARCHETYPES:
@@ -300,7 +301,7 @@ func _hub_screens() -> void:
 			sels.append({"kind": "plot", "i": i})
 		for id in ["shed", "vat_scrap", "vat_bits", "vat_chem", "catnip"]:
 			sels.append({"kind": "dev", "id": id})
-		for k in ["garage", "workbench", "freezer", "pantry", "overseer"]:
+		for k in ["garage", "workbench", "freezer", "pantry", "overseer", "farm"]:      # (v0.9.10: the Mystery Meat Farm)
 			sels.append({"kind": k})
 		for s in sels:
 			pt._select(s)

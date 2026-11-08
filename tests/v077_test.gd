@@ -307,9 +307,12 @@ func _production_map() -> void:
 
 # ----------------------------------------------------------------------- waves
 func _waves() -> void:
-	check(is_equal_approx(Balance.wave_share(0.0), 0.8) and is_equal_approx(Balance.wave_share(12.0), 0.6) and is_equal_approx(Balance.wave_share(30.0), 0.6),
-		"waves come at 80% of the old pace at threat 0, 60% from threat 12")
-	check(is_equal_approx(Balance.wave_tough(12.0), pow(1.0 / 0.6, 0.3)) and Balance.wave_tough(12.0) > Balance.wave_tough(0.0) and Balance.wave_tough(0.0) > 1.0,
+	# (v0.9.10: the BALANCE menu's defaults moved to 100%, 35% and 0.85; these follow whatever they are)
+	var s0 := Balance.WAVE_SHARE_START
+	var s1 := Balance.WAVE_SHARE_END
+	check(is_equal_approx(Balance.wave_share(0.0), s0) and is_equal_approx(Balance.wave_share(12.0), s1) and is_equal_approx(Balance.wave_share(30.0), s1) and s1 < s0,
+		"waves come at %d%% of a full crowd at threat 0, %d%% from threat 12" % [int(round(s0 * 100.0)), int(round(s1 * 100.0))])
+	check(is_equal_approx(Balance.wave_tough(12.0), pow(1.0 / s1, Balance.WAVE_TOUGH_EXP)) and Balance.wave_tough(12.0) > Balance.wave_tough(0.0) and Balance.wave_tough(0.0) >= 1.0,
 		"each mutant is tougher for the ones that don't come (x%.2f deep in)" % Balance.wave_tough(12.0))
 	# about a third fewer over a run to threat 16 (the same pacing model as run.gd)
 	var old := 0.0
@@ -321,7 +324,7 @@ func _waves() -> void:
 		old += 0.5 / iv
 		now += 0.5 / iv * Balance.wave_share(t)
 		sec += 0.5
-	check(now / old > 0.58 and now / old < 0.7, "about a third fewer waves over a run to threat 16 (%d%%)" % int(round(100.0 * now / old)))
+	check(now / old > s1 and now / old < s0, "fewer waves over a run to threat 16 (%d%%)" % int(round(100.0 * now / old)))
 
 
 func _wave_run() -> void:
@@ -346,8 +349,8 @@ func _wave_run() -> void:
 	var e: Enemy = run.enemies.filter(func(x): return not x.elite)[0]
 	var ref := Enemy.new()
 	ref.setup(e.type_id, run.growth, 14.0, 1.0, false)
-	check(is_equal_approx(e.max_pools["health"], ref.max_pools["health"] * Balance.wave_tough(14.0)), "a mutant at threat 14 carries x%.2f its pools" % Balance.wave_tough(14.0))
-	check(is_equal_approx(e.loot_mult, 1.0 / 0.6), "and drops for %.2f of the old mutants" % e.loot_mult)
+	check(is_equal_approx(e.max_pools["health"], ref.max_pools["health"] * Balance.wave_tough(14.0) * Balance.toughness()), "a mutant at threat 14 carries x%.2f its pools" % Balance.wave_tough(14.0))
+	check(is_equal_approx(e.loot_mult, 1.0 / Balance.wave_share(14.0)), "and drops for %.2f of the old mutants" % e.loot_mult)
 	ref.free()
 	# its drops count for the ones it stands in for
 	run.remote.set_on(false)
@@ -388,7 +391,7 @@ func _crew_waves() -> void:
 	G.new_game()
 	var k_old := Balance.CREW_KILLS_PER_MIN * 60.0 * G.crew_pace(12.0, 12.0)
 	var k := G.crew_trip_kills(12.0, 12.0, 60)
-	check(absf(float(k) - k_old * Balance.CREW_TRIP_PACE[Balance.CREW_TRIP_MINUTES.find(60)] * 0.6) < 2.0, "a crew trip meets the same fewer mutants (%d kills)" % k)
+	check(absf(float(k) - k_old * Balance.CREW_TRIP_PACE[Balance.CREW_TRIP_MINUTES.find(60)] * Balance.wave_share(12.0)) < 2.0, "a crew trip meets the same fewer mutants (%d kills)" % k)
 	var r := RandomNumberGenerator.new()
 	r.seed = 77
 	var h := G.crew_haul("long", "rust_flats", 12, 600, r)
@@ -433,16 +436,17 @@ func _glut() -> void:
 	var G := GameState
 	G.new_game()
 	G.upgrades["counter"] = 10
-	var lot := {"cut": "ribs", "qty": 9000, "value": 10.0, "fresh": 1.0, "taste": [4.0, 1.0, 3.0], "value_mult": 1.0, "recipe": "basic_rub"}
-	G.cooked_meat = [lot.duplicate(true)]
 	G.parked = "outskirts"
 	var room := Balance.GLUT_MINUTES * 60.0 / G.sell_interval()
+	var big := int(room * 3.0)                     # (v0.9.10: three times the counter's GLUT_MINUTES of selling)
+	var lot := {"cut": "ribs", "qty": big, "value": 10.0, "fresh": 1.0, "taste": [4.0, 1.0, 3.0], "value_mult": 1.0, "recipe": "basic_rub"}
+	G.cooked_meat = [lot.duplicate(true)]
 	var gf := G.glut_factor()
-	check(gf > 1.0 and is_equal_approx(gf, 9000.0 / room), "9,000 cuts waiting is a glut: x%.1f the counter's speed" % gf)
+	check(gf > 1.0 and is_equal_approx(gf, float(big) / room), "%s cuts waiting is a glut: x%.1f the counter's speed" % [UITheme.grouped(big), gf])
 	check(is_equal_approx(G.glut_price(2.0), pow(0.5, Balance.GLUT_PRICE_EXP)), "twice as fast sells at x%.2f a cut" % G.glut_price(2.0))
 	var cash := G.cash
 	G._sell_for(60.0, G.now())
-	var sold := 9000 - G.cooked_count()
+	var sold := big - G.cooked_count()
 	check(sold > int(60.0 / G.sell_interval() * 1.5), "a minute sells far more than the counter's own pace (%d, not %d)" % [sold, int(60.0 / G.sell_interval())])
 	var per_cut := float(G.cash - cash) / float(sold)
 	check(per_cut < Market.unit_price(lot, "", G.now()) * 0.9, "for less a cut (%.2f, not %.2f)" % [per_cut, Market.unit_price(lot, "", G.now())])

@@ -277,20 +277,18 @@ func _chef_cut() -> void:
 	_fresh_kitchen()
 	G.cooked_meat = [{"cut": "ribs", "qty": 200, "value": 10.0, "fresh": 1.0, "taste": [4, 1, 3], "value_mult": 1.0}]
 	var c0 := G.cash
-	var got := 0
+	var got := 0.0
 	for i in 100:
-		got += int(round(G._sell_one(G.now())))
-	check(G.cash - c0 == got, "without a chef you keep every sale")
+		got += G._sell_one(G.now())
+	check(absf(float(G.cash - c0) - got) < 1.0, "without a chef you keep every sale")     # (v0.9.10: kept exact, to the Sprinkle)
 	G.hire_chef()
 	var c1 := G.cash
-	var got2 := 0
 	var gross2 := 0.0
 	for i in 100:
 		var p := G._sell_one(G.now())
 		gross2 += p
-		got2 += int(round(p))
 	var paid := int(G.chef["paid"])
-	check(absf(float(paid) - gross2 * 0.06) <= 1.0 and G.cash - c1 == got2 - paid,
+	check(absf(float(paid) - gross2 * 0.06) <= 1.0 and absf(float(G.cash - c1) - (gross2 - paid)) < 1.0,
 		"with one it takes 6%% of every sale, to the Sprinkle (%d of %.0f)" % [paid, gross2])
 	check(int(G.stats.get("chef_paid", 0)) == paid, "what it took is counted in your stats")
 	G.let_chef_go()

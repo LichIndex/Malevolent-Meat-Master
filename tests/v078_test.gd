@@ -275,7 +275,8 @@ func _blueprints_and_crafting() -> void:
 	Tuning.reset("exotic_favor")
 	var cost := G.exotic_cost(id)
 	check(int(cost["exo_crystal"]) == ExoticDB.RANK_MAT[2] and int(cost["shards"]) == ExoticDB.RANK_SHARDS[2] and int(cost["cash"]) == ExoticDB.RANK_CASH[2]
-		and int(cost[ItemDB.SLOT_MATERIAL["filter"]]) == ItemDB.TIER_MATERIAL_COST[4], "crafting costs Sprinkles, Shards, the slot's T4 material and Ion Crystals")
+		and int(cost[ItemDB.SLOT_MATERIAL["filter"]]) == int(round(ItemDB.TIER_MATERIAL_COST[4] * float(Balance.CRAFT_COST_BASE.get(ItemDB.SLOT_MATERIAL["filter"], 1.0)))),
+		"crafting costs Sprinkles, Shards, the slot's T4 material and Ion Crystals")     # (v0.9.10: materials x5)
 	check(G.craft_exotic(id).is_empty(), "no crafting without the materials")
 	G.cash = 999999
 	G.shards = 999

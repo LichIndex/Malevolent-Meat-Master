@@ -23,6 +23,8 @@ func _ready() -> void:
 	var G := GameState
 	G.save_path = TEST_SAVE
 	G.notify.connect(func(text, _c): _toasts.append(String(text)))
+	var keep_sell := Balance.TUNE_SELL
+	Balance.TUNE_SELL = 1.0 / 25.0           # (v0.9.10: the counter at its old pace, which these checks were written for)
 	_identity()
 	_rate()
 	_hub_smoking()
@@ -37,6 +39,7 @@ func _ready() -> void:
 	_switch_off()
 	await _panels()
 	_cleanup()
+	Balance.TUNE_SELL = keep_sell
 	print("%d passed, %d failed" % [passed, failed])
 	get_tree().quit(1 if failed > 0 else 0)
 

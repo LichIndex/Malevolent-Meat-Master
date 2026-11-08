@@ -40,7 +40,7 @@ func _ready() -> void:
 	G.mats = {"scrap": 400.0, "bits": 400.0, "chem": 400.0}
 	G.upgrades["shed"] = 8                # v0.8.2: storage caps apply to everything coming home; room for these checks
 	var line := G.craft("line_gusher_t1")
-	check(not line.is_empty() and G.cash == 500000 - 450 and int(G.mats["bits"]) == 400 - 6, "craft spends cash + bits")
+	check(not line.is_empty() and G.cash == 500000 - 450 and int(G.mats["bits"]) == 400 - 6 * int(Balance.CRAFT_COST_BASE.get("bits", 1.0)), "craft spends cash + bits")     # (v0.9.10: materials x5)
 	G.equip(line["uid"])
 	check(G.compute_loadout()["flow"] > 8.0, "braided line raises flow")
 	var hose_uid := 0
@@ -195,7 +195,7 @@ func _ready() -> void:
 	check(not G.dest_unlocked("sewer_delta"), "sewer delta needs rust reputation")
 	G.park("rust_flats")
 	var cash0 := G.cash
-	skip_time(G.sell_interval() * 20 + 1.0)
+	skip_time(G.sell_interval() * 20.5)          # (v0.9.10: the counter is fast; half a cut's time to spare)
 	check(G.cooked_count() == 10 and G.cash > cash0 + 20 * 10, "truck sold 20 cuts at a premium (+%d)" % (G.cash - cash0))
 	check(float(G.rep["rust"]) > 0.0 and float(G.fatigue["rust"][dom]) > 0.0, "good sales build rep and fatigue")
 	G._add_rep("rust", 200.0)

@@ -203,7 +203,8 @@ func _exotics() -> void:
 	check(not String(ExoticDB.get_exotic("exo_hooch_shroud_1")["bonus"]["text"]).contains("PRESSURE") and not String(ExoticDB.get_exotic("exo_rad_pump_2")["bonus"]["text"]).contains("flow"), "no Pressure Cooker on the Hooch shroud, no flow extras")
 	var G := GameState
 	G.new_game()
-	check(G.exotic_favor_cost("exo_lard_line_3") == int(round(120 * Balance.EXOTIC_FAVOR_TUNE)) and int(ExoticDB.RANK_LEVEL[2]) == 4, "every blueprint costs rank III's 120 favor at reputation level 4")
+	check(G.exotic_favor_cost("exo_lard_line_3") == int(round(float(ExoticDB.RANK_FAVOR[3]) * Balance.EXOTIC_FAVOR_TUNE)) and ExoticDB.RANK_FAVOR[1] == ExoticDB.RANK_FAVOR[3] and int(ExoticDB.RANK_LEVEL[2]) == 4,
+		"every blueprint costs rank III's favor at reputation level 4")       # (v0.9.10: 360, 3 times 120)
 	G.exotic_blueprints.append("exo_lard_nozzle_3")
 	G.cash = 10000000
 	G.shards = 1000
