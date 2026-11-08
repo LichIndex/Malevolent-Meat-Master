@@ -62,6 +62,8 @@ func play(id: String) -> void:
 	if id == current:
 		return
 	current = id
+	if DisplayServer.get_name() == "headless":   # (tests and the release's boot check: no mixer runs, so a
+		return                                   #  started stream would count as still in use at exit)
 	var into := _a if _target_b else _b          # the free player
 	_target_b = not _target_b
 	var s := _stream(id) if id != "" else null
@@ -97,3 +99,12 @@ func _apply_volume() -> void:
 		for p in [_a, _b]:
 			if p.stream_paused:
 				p.stream_paused = false
+
+
+## Stopped and let go on the way out, so the streams aren't "still in use at exit" (the release's boot check).
+func _exit_tree() -> void:
+	for p in [_a, _b]:
+		if p != null:
+			p.stop()
+			p.stream = null
+	_streams.clear()
