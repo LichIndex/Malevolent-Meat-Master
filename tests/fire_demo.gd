@@ -58,6 +58,21 @@ func _ready() -> void:
 			"burn": FireSim.BURN_RATE = float(kv[1])
 			"vfade": FireSim.VAPOUR_FADE = float(kv[1])
 			"light": FireSim.LIGHT_STRENGTH = float(kv[1])
+			# v0.9.15 look pass: look=old is the v0.7.5 look; each knob on its own too
+			"look":
+				if kv[1] == "old":
+					FireSim.TONE = 0.0
+					FireSim.SMOKE_LIT = 0.0
+					FireSim.SMOKE_DARK = 1.0
+					FireSim.TORCH_LEN_FRAC = 0.0
+					FireSim.LIGHT_STRENGTH = 0.8
+					FireSim.LIGHT_GAIN = 6.0
+					FireSim.DIM_MAX = 0.14
+			"tone": FireSim.TONE = float(kv[1])
+			"torch": FireSim.TORCH_LEN_FRAC = float(kv[1])
+			"smoke_lit": FireSim.SMOKE_LIT = float(kv[1])
+			"smoke_dark": FireSim.SMOKE_DARK = float(kv[1])
+			"lgain": FireSim.LIGHT_GAIN = float(kv[1])
 	Settings.fire_quality = quality
 	FireSim.auto_quality = false
 	GameState.save_path = "user://fire_demo_save.json"

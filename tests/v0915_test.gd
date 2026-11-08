@@ -1,0 +1,140 @@
+extends Node
+## v0.9.15 checks: the build's identity; the chef works a top-level faction's contract while the kit
+## you wear is short of Flux for its next temper; a panel's rebuild waits while a tooltip shows (the
+## High-Five Machine used to take tooltips with it); custom orders have no HOME MAP pick (a build's
+## home is its set's map, or where you fight); the guide.
+##   godot --headless --path . res://tests/v0915_test.tscn
+
+const TEST_SAVE := "user://v0915_test_save.json"
+
+var passed := 0
+var failed := 0
+
+
+func check(cond: bool, what: String) -> void:
+	if cond:
+		passed += 1
+		print("PASS ", what)
+	else:
+		failed += 1
+		print("FAIL ", what)
+
+
+func _frames(n := 3) -> void:
+	for i in n:
+		await get_tree().process_frame
+
+
+func _ready() -> void:
+	GameState.save_path = TEST_SAVE
+	GameState.slot_base = TEST_SAVE
+	_identity()
+	_flux_rule()
+	await _tooltips()
+	await _custom_home()
+	_guide()
+	GameState.autosave = false
+	var real := ProjectSettings.globalize_path(TEST_SAVE)
+	for f in DirAccess.get_files_at(real.get_base_dir()):
+		if f.begins_with(real.get_file().trim_suffix(".json")):
+			DirAccess.remove_absolute(real.get_base_dir().path_join(f))
+	print("v0.9.15 checks: %d passed, %d failed" % [passed, failed])
+	get_tree().quit(1 if failed > 0 else 0)
+
+
+func _identity() -> void:
+	var dir := String(ProjectSettings.get_setting("application/config/custom_user_dir_name"))
+	check(dir == "MalevolentMeatMaster_v0915" and GameState.SAVE_PATH == "user://meatmaster_v0915_save.json", "v0.9.15 keeps its own save folder and file")
+	var e: Array = GameState.OLD_SAVES[0]
+	check(str(e[0]) == "v0.9.14" and str(e[2]) == "meatmaster_v0914_save.json" and e.size() == 5 and int(e[4]) == 3, "a v0.9.14 save is offered first, slot by slot")
+	check(Wiki._version() == "v0.9.15", "the guide is for v0.9.15")
+	var mm := (load("res://scenes/main_menu.tscn") as PackedScene).instantiate()
+	check((mm.get_node("Footer") as Label).text.begins_with("v0.9.15"), "the main menu says v0.9.15")
+	mm.free()
+
+
+func _flux_rule() -> void:
+	var G := GameState
+	G.new_game()
+	G.cash = 1000000
+	G.stats["best_threat"] = 20
+	G.hire_chef()
+	G.set_chef_contracts(true)
+	G.rep["hagglers"] = float(Balance.REP_LEVELS[Balance.REP_LEVELS.size() - 1]) + 1.0
+	check(G.chef_flux_want() == 0 and not G.chef_flux_short(), "with no part to temper, no Flux is wanted")
+	check(not G._chef_offers().map(func(fo): return fo[0]).has("hagglers"), "so a top-level faction's contract is left to you")
+	# a worn Malevolent T4 part at +5: the next temper takes 1 Flux
+	var it := G.make_item(ItemDB.lane_part("gusher", 4), 4, [], "")
+	G.stash.append(it)
+	G.equip(int(it["uid"]))
+	it["temper"] = Balance.TEMPER_FLUX_FROM - 1
+	G.flux = 0
+	check(G.chef_flux_want() == 1 and G.chef_flux_short(), "a worn part at +%d wants 1 Flux for its next temper, and you have none" % (Balance.TEMPER_FLUX_FROM - 1))
+	check(G._chef_offers().map(func(fo): return fo[0]).has("hagglers"), "so the chef works the top-level faction's contract too")
+	G.flux = 1
+	check(not G.chef_flux_short() and not G._chef_offers().map(func(fo): return fo[0]).has("hagglers"), "with the Flux in hand it leaves it again")
+	it["temper"] = Balance.TEMPER_MAX
+	check(G.chef_flux_want() == 0, "a fully tempered part wants nothing")
+
+
+func _tooltips() -> void:
+	var G := GameState
+	G.new_game()
+	var kit := PanelKit.new()
+	add_child(kit)
+	var built := [0]
+	var cb := func(): built[0] += 1
+	kit.request_rebuild(cb)
+	await _frames(2)
+	check(built[0] == 1, "a panel rebuilds when asked")
+	# a tooltip is showing: the viewport's tooltip is a PopupPanel with the TooltipPanel variation
+	var tip := PopupPanel.new()
+	tip.theme_type_variation = "TooltipPanel"
+	get_tree().root.add_child(tip)
+	tip.popup(Rect2i(10, 10, 80, 30))
+	await _frames(2)
+	check(PanelKit.is_tooltip(tip) and PanelKit.popup_open(kit), "a tooltip counts as an open popup")
+	kit.request_rebuild(cb)
+	await _frames(3)
+	check(built[0] == 1, "so a rebuild waits while it shows (the High-Five Machine's tick, the kitchen's numbers)")
+	tip.hide()
+	await get_tree().create_timer(0.5).timeout
+	await _frames(2)
+	check(built[0] == 2, "and lands once it's gone")
+	tip.queue_free()
+	kit.queue_free()
+	await _frames(2)
+
+
+func _custom_home() -> void:
+	var G := GameState
+	G.new_game()
+	G.cash = 1000000
+	G.destination = "rust_flats"
+	var id := G.new_custom_ad()
+	var ad := G.custom_ad(id)
+	check(String(ad.get("set", "")) == "" and String(ad["dest"]) == "rust_flats", "a custom build with no set has its home where you fight (%s)" % ad["dest"])
+	var sid := ""
+	for s in SetDB.SETS:
+		if String(SetDB.SETS[s].get("dest", "")) == "glow_crater":
+			sid = s
+			break
+	check(G.set_custom_field(id, "set", sid) and String(G.custom_ad(id)["dest"]) == "glow_crater", "pick a set and its home is the set's map (%s: %s)" % [sid, G.custom_ad(id)["dest"]])
+	check(G.set_custom_field(id, "set", "") and String(G.custom_ad(id)["dest"]) == "glow_crater", "take the set away and it keeps that home (no jumping maps)")
+	var hub: Node = load("res://scenes/hub.tscn").instantiate()
+	add_child(hub)
+	await _frames(3)
+	hub.show_tab(hub.TAB_SHOWROOM)
+	await _frames(2)
+	hub.showroom_tab.show_ad(id)
+	await _frames(3)
+	var tab = hub.showroom_tab
+	check(tab.find_child("CustomSet", true, false) != null and tab.find_child("CustomDest", true, false) == null, "the editor has no HOME MAP pick")
+	hub.queue_free()
+	await _frames(2)
+
+
+func _guide() -> void:
+	var md := Wiki.markdown()
+	check(md.contains("short of Flux for its next temper") or md.contains("needs more Flux for its next temper"), "the guide has the chef's Flux rule")
+	check(md.contains("its home map is its set's"), "and the custom build's home")

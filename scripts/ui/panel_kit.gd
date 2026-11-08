@@ -90,14 +90,25 @@ func _on_watch_shown() -> void:
 
 ## v0.9.5: is a dropdown's list (or any popup menu) open? A rebuild then would free the dropdown
 ## under the pointer and close its list before you could pick (the hands change something every
-## few seconds, the kitchen every second).
+## few seconds, the kitchen every second). v0.9.15: a tooltip counts too: a rebuild frees the control
+## it hangs on, and the tooltip went with it every time the High-Five Machine or the kitchen moved a
+## number. The tooltip closes as soon as the pointer moves, so the hold is short.
 static func popup_open(n: Node) -> bool:
 	if n == null or not n.is_inside_tree():
 		return false
 	for w in n.get_tree().root.get_embedded_subwindows():
-		if (w is PopupMenu or w.has_meta("holds_rebuild")) and (w as Window).visible:     # v0.9.7: and SearchPicker lists
+		if not (w as Window).visible:
+			continue
+		if w is PopupMenu or w.has_meta("holds_rebuild"):     # v0.9.7: and SearchPicker lists
+			return true
+		if is_tooltip(w):
 			return true
 	return false
+
+
+## v0.9.15: the viewport shows a tooltip as a PopupPanel with the TooltipPanel theme variation.
+static func is_tooltip(w: Window) -> bool:
+	return w is PopupPanel and String(w.theme_type_variation) == "TooltipPanel"
 
 
 func _do_rebuild() -> void:

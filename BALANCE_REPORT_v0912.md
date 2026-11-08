@@ -144,3 +144,19 @@ I'd ship 1 to 6 together as v0.9.13, then rerun the hold lab and the four career
 A. **Meat price.** ×1.0 gives ◆300K to ◆400K an hour late (the ◆14.2M of sinks in about 40 hours of late play). ×0.3 would land near ◆100K an hour (v0.7.12's pace, about 140 hours). ×0.5 is in between.
 B. **The chef's contracts.** Options: (a) leave it (a player can switch COOK AND DELIVER CONTRACTS off); (b) a cap of one delivery every N minutes across all factions (say 15: at most 4 an hour, about ◆100K an hour at threat 25); (c) the chef skips a faction's contract once that faction is at the top reputation level (the fee buys nothing you still need there); (d) a smaller fee (CONTRACT_CASH 200 → 50).
 C. **Favor** needs a sink; it's the resource that piles most now (a design question: cosmetics, trade-ins, or favor pricing on something repeatable).
+
+## Confirmation on v0.9.14 (meat ×0.3, the chef off top-level factions, favor re-rolls)
+
+Four careers (spend=all, 70 runs; the hold lab is unchanged by these, h1 stands):
+
+| At 10 played hours | v0.7.12 | v0.9.12 | v0.9.13 | **v0.9.14** |
+|---|---|---|---|---|
+| Best threat | 24.0 | 16.5 | 24.5 | **23.0** |
+| Sprinkles earned | ◆705K | ◆72K | ◆2,193K | **◆676K** |
+| Favor in stock | 3.6K | 13K | 49K | 41K |
+| Flux earned | – | 6.5 | 153 | **12** |
+
+- Late income ◆100K to ◆175K an hour: v0.7.12's pace, as intended. 70 runs reach 24, 24, 25, 28.
+- Progression is a little slower than v0.9.13 (23.0 at 10 h against 24.5) and a little under v0.7.12; within the usual seed noise for one career each.
+- **The chef's contracts fell to 2 to 10 a career (1% to 10% of income).** The top-level rule bites early: a career's main factions reach the top level within a few hours, and from then on nobody brews for their contracts. **Flux dried up with them** (4 to 18 a career; a kit tempered to +10 needs 105), so the ◆5.9M tempering sink is out of reach again. A possible refinement: the chef keeps working a top-level faction's contract while you're short of Flux for the next temper on the kit you wear.
+- **Favor re-rolls were not exercised:** the career bot spends Sprinkles on refining and doesn't use favor, so favor still piles (82K to 109K at the end on three careers). Measuring the sink needs the bot to re-roll for favor (the worst worn affix by its power estimate); that's a lab change, not a game one.

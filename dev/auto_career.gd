@@ -41,6 +41,9 @@ func _ready() -> void:
 	G.hire_eightball()
 	G.hire_overseer()
 	G.hire_chef()
+	G.set_chef_contracts(true)              # v0.9.15: the chef's contracts, parking and the farm run too
+	G.cash += int(G.meat_farm_cost().get("cash", 0))
+	G.buy_meat_farm()
 	var ads := BuildAds.ids()
 	G.order_ad(String(ads[rng.randi_range(0, ads.size() - 1)]))
 	G.order_ad(String(ads[rng.randi_range(0, ads.size() - 1)]), int(G.crew[0]["id"]))

@@ -11,7 +11,7 @@ signal wallet_changed                # v0.8.3: only amounts changed (Sprinkles, 
 signal notify(text: String, color: Color)
 signal cat_fived(res: Dictionary)          # v0.9.7: the High-Five Machine high-fived a cat
 
-const SAVE_PATH := "user://meatmaster_v0914_save.json"
+const SAVE_PATH := "user://meatmaster_v0915_save.json"
 ## v0.7.10: three save slots. Slot 1 is SAVE_PATH; slots 2 and 3 add "_2" and "_3" before ".json"
 ## (slot_path). The slot last played is remembered in Settings (save_slot).
 const SLOT_COUNT := 3
@@ -507,6 +507,7 @@ func _set_aside(path: String) -> String:
 ## Saves from earlier versions, newest first: label, user folder, file, save version.
 ## Each version keeps its own user folder, so playing one never touches another.
 const OLD_SAVES := [
+	["v0.9.14", "MalevolentMeatMaster_v0914", "meatmaster_v0914_save.json", 3, 3],
 	["v0.9.13", "MalevolentMeatMaster_v0913", "meatmaster_v0913_save.json", 3, 3],
 	["v0.9.12", "MalevolentMeatMaster_v0912", "meatmaster_v0912_save.json", 3, 3],
 	["v0.9.11", "MalevolentMeatMaster_v0911", "meatmaster_v0911_save.json", 3, 3],
@@ -5417,11 +5418,14 @@ func _sauce_fits_contract(taste: Array, o: Dictionary) -> bool:
 
 
 ## Every faction's open offer the chef can work: [[fac, offer], ...].
-## v0.9.14: a faction at the top reputation level is left to you (its fee buys nothing you still need there).
+## v0.9.14: a faction at the top reputation level is left to you (its fee buys nothing you still need
+## there), v0.9.15: unless you're short of Flux for the next temper on the kit you wear (the contracts
+## are where Flux comes from; without them the careers' Flux dried up at 4 to 18).
 func _chef_offers() -> Array:
 	var out := []
+	var short := chef_flux_short()
 	for f in WorldDB.FACTION_ORDER:
-		if Market.rep_level(f) >= Balance.REP_LEVELS.size():
+		if Market.rep_level(f) >= Balance.REP_LEVELS.size() and not short:
 			continue
 		var o := contract_offer(f)
 		if not o.is_empty():
@@ -5431,6 +5435,20 @@ func _chef_offers() -> Array:
 
 ## The chef's contract rounds: deliver what's ready, sauce each contract's cut with a sauce that meets
 ## its taste (brewing one when none is on hand or on the way), and keep the contract's ingredient for it.
+## v0.9.15: the Flux the next temper of every worn part needs, against what you have.
+func chef_flux_want() -> int:
+	var want := 0
+	for slot in ItemDB.SLOTS:
+		var it := find_item(int(equipped.get(slot, 0)))
+		if can_temper(it):
+			want += int(temper_cost(it).get("flux", 0))
+	return want
+
+
+func chef_flux_short() -> bool:
+	return chef_flux_want() > flux
+
+
 ## v0.9.13: the chef pays a contract's fee only when it leaves CHEF_CONTRACT_RESERVE of your Sprinkles.
 func _chef_can_pay(o: Dictionary) -> bool:
 	return float(cash) - float(o.get("cash", 0)) >= Balance.CHEF_CONTRACT_RESERVE * float(cash)
@@ -8221,9 +8239,13 @@ func _sanitize_custom_ad(d: Dictionary) -> Dictionary:
 			fuels.append(String(f))
 	if fuels.is_empty():
 		fuels = ["fuel_lard"]
+	# v0.9.15: a custom build's home map isn't picked any more: its set's map, or where you fight (kept
+	# from the save when it has no set, so a plan doesn't jump maps every time you change destination)
 	var dest := String(d.get("dest", ""))
+	if sid != "" and SetDB.SETS.has(sid) and WorldDB.DESTINATIONS.has(String(SetDB.SETS[sid].get("dest", ""))):
+		dest = String(SetDB.SETS[sid]["dest"])
 	if not WorldDB.DESTINATIONS.has(dest):
-		dest = "outskirts"
+		dest = destination if WorldDB.DESTINATIONS.has(destination) else "outskirts"
 	var up := {}
 	var ru = d.get("upgrade", {})
 	var x := String(ru.get("exotic", "")) if ru is Dictionary else ""

@@ -21,6 +21,15 @@ uniform float seam = 0.0;              // v0.9.4: a flickering seam where two fu
 uniform int active_slot = 0;
 uniform float detail = 0.0;
 uniform sampler2D dye_lin : filter_linear, repeat_disable;
+// v0.9.15 (LIVE ULTRA): the torch root, the tonal range and lit smoke
+uniform vec2 torch_pos = vec2(-1000.0);   // the nozzle, in sim cells
+uniform vec2 torch_dir = vec2(1.0, 0.0);
+uniform float torch_len = 0.0;            // cells: how far from the nozzle the root glows white-hot (0 = off)
+uniform float torch_half = 0.3;           // the root cone's half angle (radians)
+uniform float tone = 0.0;                 // 0 = the v0.7.5 look; 1 = deeper reds at the edges, brighter inside
+uniform float smoke_lit = 0.0;            // how much the fire's own light colours the smoke
+uniform float smoke_dark = 1.0;           // the smoke's colour, scaled
+uniform sampler2D light_tex : filter_linear, repeat_disable;
 
 float fl_hash(vec2 p) {
 	p = fract(p * vec2(123.34, 456.21));
@@ -43,11 +52,15 @@ float bayer4(vec2 px) {
 	return (float(m[i]) + 0.5) / 16.0;
 }
 
-vec4 look(int s, float T, float S, float M, float L, vec2 cell) {
+vec4 look(int s, float T, float S, float M, float L, vec2 cell, vec3 lit, float root) {
 	float sa = clamp(S * smoke4[s].a * 1.6, 0.0, 0.66);
 	float lvl = sa * 3.0;
 	sa = (floor(lvl) + step(bayer4(cell), fract(lvl))) / 3.0;
-	vec3 col = smoke4[s].rgb * sa;
+	// v0.9.15: darker smoke, lit from below by the fire near it (the glow pass), in bands
+	vec3 sc = smoke4[s].rgb * smoke_dark;
+	float lq = floor(clamp(dot(lit, vec3(0.333)) * smoke_lit, 0.0, 1.0) * 3.0 + 0.5) / 3.0;
+	sc = sc * (1.0 + lq * 0.8);          // a touch brighter where the fire lights it (its own colour; never a glow of its own)
+	vec3 col = sc * sa;
 	float a = sa;
 	float liq = max(M, L * 0.8);
 	float ga = step(0.2, liq) * 0.95;
@@ -57,9 +70,15 @@ vec4 look(int s, float T, float S, float M, float L, vec2 cell) {
 	float lo = 0.14;
 	if (T > lo) {
 		float tt = clamp((T - lo) / (1.0 - lo), 0.0, 0.999);
-		col += texture(palettes, vec2(tt, (float(s) + 0.5) / 4.0)).rgb * opacity4[s];
+		// v0.9.15 tone: the edges sit deeper in the palette's reds, the inside climbs to its yellows
+		tt = mix(tt, pow(tt, 1.3), tone);
+		vec3 fc = texture(palettes, vec2(tt, (float(s) + 0.5) / 4.0)).rgb;
+		// the hottest band climbs toward white (a spine down the jet), the coolest edge drops toward ember-red
+		fc = mix(fc, vec3(1.0, 0.97, 0.86), tone * 0.55 * smoothstep(0.86, 1.0, tt));
+		fc = mix(fc, fc * vec3(0.72, 0.42, 0.3), tone * (1.0 - smoothstep(0.0, 0.16, tt)));
+		col += fc * opacity4[s];
 	}
-	float co = core4[s];
+	float co = max(core4[s], root);
 	if (co > 0.0 && T > 0.5) {
 		float k = clamp((T - 0.5) / 0.35, 0.0, 1.0) * co;
 		col = mix(col, vec3(1.0, 0.99, 0.96) * 1.6, clamp(k, 0.0, 1.0));
@@ -105,10 +124,25 @@ void fragment() {
 	}
 	vec4 outc = vec4(0.0);
 	if (d.x > 0.02 || d.y > 0.02 || d.z > 0.1 || d.w > 0.1) {
+		vec3 lit = smoke_lit > 0.0 ? texture(light_tex, UV).rgb : vec3(0.0);
+		// v0.9.15: the torch root: within torch_len of the nozzle, inside the cone, the flame runs white-hot,
+		// fading out along its length (a flicker rides it), so the jet leaves the gun as a torch, not a line
+		float root = 0.0;
+		if (torch_len > 0.0) {
+			vec2 rel = (UV * grid) - torch_pos;
+			float along = dot(rel, torch_dir);
+			float side = abs(rel.x * torch_dir.y - rel.y * torch_dir.x);
+			if (along > -4.0 && along < torch_len) {
+				float cone = side < (6.0 + along * tan(torch_half)) ? 1.0 : 0.0;
+				float fade = 1.0 - smoothstep(torch_len * 0.35, torch_len, along);
+				float flick = 0.8 + 0.2 * sin(TIME * 31.0 + along * 0.25);
+				root = cone * fade * flick * 0.7;
+			}
+		}
 		for (int s = 0; s < 4; s++) {
 			float ww = w[s];
 			if (ww > 0.02) {
-				outc += look(s, d.x, d.y, d.z, d.w, cell) * ww;
+				outc += look(s, d.x, d.y, d.z, d.w, cell, lit, root) * ww;
 			}
 		}
 		if (meet > 0.0 && d.x > 0.2) {

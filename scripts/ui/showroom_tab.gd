@@ -104,7 +104,7 @@ func _build_left() -> void:
 	nb.custom_minimum_size = Vector2(0, 34)
 	nb.add_theme_font_size_override("font_size", 14)
 	nb.add_theme_color_override("font_color", BuildAds.arch_color("Custom"))
-	nb.tooltip_text = "Compose a build of your own, starting from the kit you wear now: a set (or none), a keystone, a lane for every slot, affixes, fuels, an exotic and a home map. Order it like an ad: the 8-Ball farms, crafts and puts it on. (CUSTOMIZE on an ad starts one from that ad.)"
+	nb.tooltip_text = "Compose a build of your own, starting from the kit you wear now: a set (or none), a keystone, a lane for every slot, affixes, fuels and an exotic. Order it like an ad: the 8-Ball farms, crafts and puts it on. (CUSTOMIZE on an ad starts one from that ad.)"
 	nb.pressed.connect(_on_new_custom.bind(""))
 	_left.add_child(nb)
 	for ad in GameState.custom_ads:
@@ -282,7 +282,7 @@ func _ad(ad: Dictionary) -> void:
 	links.add_child(exo)
 	var cz := UITheme.button("CUSTOMIZE")
 	cz.name = "Customize"
-	cz.tooltip_text = "Start a custom order from this ad: change any lane, the set, the keystone, the affixes, the fuels, the exotic or the home map, then order it."
+	cz.tooltip_text = "Start a custom order from this ad: change any lane, the set, the keystone, the affixes, the fuels or the exotic, then order it."
 	cz.custom_minimum_size = Vector2(0, 38)
 	cz.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	cz.add_theme_font_size_override("font_size", 15)
@@ -587,9 +587,7 @@ func _custom(ad: Dictionary) -> void:
 		var e := ExoticDB.get_exotic(x)
 		return "%s (%s)" % [e.get("name", x), ItemDB.SLOT_NAMES.get(e.get("slot", ""), "")]), exos.find(cur_x),
 		func(i): _set_field(id, "exotic", exos[i]), "", exos.map(_exo_desc))
-	var dests: Array = WorldDB.DEST_ORDER
-	_pick(g, "HOME MAP", "CustomDest", dests.map(func(d): return String(WorldDB.DESTINATIONS[d]["name"]) + ("" if GameState.dest_unlocked(d) else " (LOCKED)")),
-		dests.find(String(ad["dest"])), func(i): _set_field(id, "dest", dests[i]), "", dests.map(_dest_desc))
+	# (v0.9.15: no HOME MAP pick: a custom build's home is its set's map, or where you fight when it has no set)
 	# a lane for every slot
 	for slot in ItemDB.SLOTS:
 		var lanes: Array = ItemDB.lanes_for_slot(slot)
@@ -687,19 +685,6 @@ static func _exo_desc(x: String) -> String:
 	var tf := String(e["bonus"].get("transform", {}).get("name", ""))
 	var t := String(e["bonus"]["text"]).strip_edges()
 	return (t if t.ends_with(".") else t + ".") + ((" Turns it into %s." % tf) if tf != "" else "")
-
-
-static func _dest_desc(d: String) -> String:
-	var bits := []
-	var sets := SetDB.sets_at(d).map(func(sid): return String(SetDB.SETS[sid]["name"]))
-	if not sets.is_empty():
-		bits.append("Sets: " + ", ".join(PackedStringArray(sets)))
-	var mats := ExoticDB.materials_at(d).map(func(m): return String(ExoticDB.MATERIALS[m]["name"]))
-	if not mats.is_empty():
-		bits.append("Exotic material: " + ", ".join(PackedStringArray(mats)))
-	if not GameState.dest_unlocked(d):
-		bits.append("Not open yet")
-	return ". ".join(PackedStringArray(bits)) + ("." if not bits.is_empty() else "")
 
 
 static func _lane_desc(lane: String) -> String:

@@ -56,8 +56,17 @@ static var PILOT := 0.6
 static var HEAT_GAIN := 0.5
 static var VAPOUR_FADE := 2.5
 static var LINGER := 2.5
-static var LIGHT_STRENGTH := 0.8
-static var DIM_MAX := 0.14
+static var LIGHT_STRENGTH := 1.1       # v0.9.15: 0.8 before (the fire barely lit the ground)
+static var DIM_MAX := 0.16
+## v0.9.15 LIVE ULTRA look pass: the torch root (a white-hot cone at the nozzle, this share of the range
+## long), the tonal range (0 = the v0.7.5 look), how much the fire's light colours the smoke, and the
+## smoke's darkness. Each is a static so the lab and the fire demo can switch them.
+static var TORCH_LEN_FRAC := 0.18
+static var TORCH_HALF_DEG := 11.0
+static var TONE := 1.0
+static var SMOKE_LIT := 1.2
+static var SMOKE_DARK := 0.7
+static var LIGHT_GAIN := 7.5           # fire_glow's gain (6 before)
 
 var run: RunController
 var quality := 2                       # 3 = LIVE ULTRA, 2 = LIVE HIGH, 1 = LIVE LOW
@@ -268,6 +277,11 @@ func _build() -> void:
 	add_child(_render)
 	_render_mat.set_shader_parameter("detail", 1.0 if ultra else 0.0)
 	_render_mat.set_shader_parameter("dye_lin", _dye_vp.get_texture())
+	_render_mat.set_shader_parameter("tone", TONE if ultra else 0.0)             # v0.9.15: the look pass is ULTRA's
+	_render_mat.set_shader_parameter("smoke_dark", SMOKE_DARK if ultra else 1.0)
+	if ultra:
+		_render_mat.set_shader_parameter("light_tex", _glow_vp.get_texture())     # v0.9.15: lit smoke
+		_render_mat.set_shader_parameter("smoke_lit", SMOKE_LIT)
 	if ultra:
 		_build_ultra_over()
 	_reset = 2
@@ -289,6 +303,7 @@ func _build_ultra_under() -> void:
 	_glow_mat = _small_pass(_glow_vp, "res://shaders/fire/fire_glow.gdshader")
 	_glow_mat.set_shader_parameter("light_tex", _light_vp.get_texture())
 	_glow_mat.set_shader_parameter("size", Vector2(lsize))
+	_glow_mat.set_shader_parameter("gain", LIGHT_GAIN)
 	_light_mul_mat = _view_mat(0)
 	_light_add_mat = _view_mat(1)
 	_light_add_mat.set_shader_parameter("dye_tex", _dye_vp.get_texture())
@@ -760,6 +775,14 @@ func _feed(dt: float, ft: Flamethrower) -> void:
 		_fuel.set_shader_parameter("rich4", rich)
 		_fuel.set_shader_parameter("vapour_fade", VAPOUR_FADE)
 	_render_mat.set_shader_parameter("active_slot", active)
+	# v0.9.15: the torch root follows the nozzle (off between bursts and on ring nozzles)
+	if ultra:
+		var on := ft.firing and ft.cone_deg < 359.0
+		_render_mat.set_shader_parameter("torch_len", (TORCH_LEN_FRAC * ft.range_px / cell_px) if on else 0.0)
+		if on:
+			_render_mat.set_shader_parameter("torch_pos", run.player.muzzle_position() / cell_px)
+			_render_mat.set_shader_parameter("torch_dir", Vector2.from_angle(run.player.aim_radians()))
+			_render_mat.set_shader_parameter("torch_half", deg_to_rad(maxf(TORCH_HALF_DEG, ft.cone_deg * 0.25)))
 
 
 ## v0.6.9: how many tongues a cone fires and how they fan: n, span (the outer tongues' angle
