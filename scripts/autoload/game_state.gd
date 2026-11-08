@@ -11,7 +11,7 @@ signal wallet_changed                # v0.8.3: only amounts changed (Sprinkles, 
 signal notify(text: String, color: Color)
 signal cat_fived(res: Dictionary)          # v0.9.7: the High-Five Machine high-fived a cat
 
-const SAVE_PATH := "user://meatmaster_v0919_save.json"
+const SAVE_PATH := "user://meatmaster_v0920_save.json"
 ## v0.7.10: three save slots. Slot 1 is SAVE_PATH; slots 2 and 3 add "_2" and "_3" before ".json"
 ## (slot_path). The slot last played is remembered in Settings (save_slot).
 const SLOT_COUNT := 3
@@ -286,7 +286,8 @@ func _default_stats() -> Dictionary:
 	return {"runs": 0, "extractions": 0, "deaths": 0, "best_threat": 0, "best_time": 0.0,
 			"kills": 0, "sales_cash": 0, "cuts_sold": 0, "cats": 0, "best_haul": 0,
 			"cat_cash": 0, "shoggoth_cash": 0,
-			"play_time": 0.0, "milestones": {}}     # v0.7.2: seconds of play; first-time events (see _check_milestones)
+			"play_time": 0.0, "milestones": {},     # v0.7.2: seconds of play; first-time events (see _check_milestones)
+			"tabs_open": {}}                        # v0.9.20: the Smokehouse tabs that have opened (see tab_open)
 
 
 func new_game() -> void:
@@ -505,6 +506,7 @@ func _set_aside(path: String) -> String:
 ## Saves from earlier versions, newest first: label, user folder, file, save version.
 ## Each version keeps its own user folder, so playing one never touches another.
 const OLD_SAVES := [
+	["v0.9.19", "MalevolentMeatMaster_v0919", "meatmaster_v0919_save.json", 3, 3],
 	["v0.9.18", "MalevolentMeatMaster_v0918", "meatmaster_v0918_save.json", 3, 3],
 	["v0.9.17", "MalevolentMeatMaster_v0917", "meatmaster_v0917_save.json", 3, 3],
 	["v0.9.16", "MalevolentMeatMaster_v0916", "meatmaster_v0916_save.json", 3, 3],
@@ -5778,6 +5780,69 @@ func settle_smoker() -> int:
 			keep.append(rest)
 	smoker = keep
 	return moved
+
+
+# ----------------------------------------------------------------------- v0.9.20: the first hour
+## The Smokehouse's tabs open in order with what you've done (the audit's B15): LOADOUT and MAP from the
+## start; CRAFT at your first salvage; PRODUCTION at your first raw meat; REFINE at your first Mutated
+## part; CREW at your first hire; SHOWROOM at threat 6; AUTOMATION at the 8-Ball. A tab once open stays
+## open (stats.tabs_open), a link that opens a tab opens it for good, and a game with 12 runs or best
+## threat 8 has them all (an older save loses nothing).
+const TAB_ORDER := ["loadout", "craft", "refine", "production", "map", "crew", "showroom", "automation"]
+const TAB_HINTS := {                 # [the line beside the tabs, the longer note in its tooltip]
+	"craft": ["NEXT: CRAFT, AT YOUR FIRST SALVAGE. FIGHT, GET OUT, BRING IT HOME.", "Fight at the Smokehouse Outskirts, start the truck while you're still comfortable and bring the meat and salvage home. A short run that gets out beats a long one that doesn't. CRAFT opens with your first salvage: spend Sprinkles there on better parts, and scrap what you won't wear (it teaches you new lanes)."],
+	"production": ["NEXT: PRODUCTION, AT YOUR FIRST RAW MEAT. BRING MEAT HOME.", "PRODUCTION opens when you bring raw meat home. There, brew Basic Rub or Backyard Glaze with whatever ingredients you have, sauce the meat, and let the smoker and counter turn it into Sprinkles."],
+	"refine": ["NEXT: REFINE, AT YOUR FIRST MUTATED (PURPLE) PART.", "REFINE opens with your first Mutated part (the purple quality): elites and deeper runs drop them. Refining raises quality and rerolls affixes and mutations."],
+	"crew": ["NEXT: CREW, AT YOUR FIRST HIRE (THE CAT COUNTER).", "CREW opens with your first hire: cats queue at the counter on the right; high-five them for small rewards, and HIRE one onto the crew to fight for you on expeditions."],
+	"showroom": ["NEXT: THE SHOWROOM, AT THREAT 6. PUSH A RUN DEEPER.", "The SHOWROOM opens at threat 6: tested flamethrower builds you can order. Reach threat 3 anywhere to open the Rust Flats. Watch the heat bar: at 100% the gun locks out for 2 s while it vents; a hold from cold lasts about 15 s."],
+	"automation": ["NEXT: AUTOMATION, WITH THE 8-BALL (HIRE IT ON THE MAP).", "AUTOMATION opens when you hire the Magic 8-Ball (the Map tab's line, free): it runs the pig for you, one Shoggoth run after another, working a list of goals, and sends the crew."],
+}
+
+
+func tab_open(tab: String) -> bool:
+	if not TAB_ORDER.has(tab):
+		return true
+	var seen: Dictionary = stats.get("tabs_open", {})
+	if bool(seen.get(tab, false)):
+		return true
+	var open := false
+	match tab:
+		"loadout", "map":
+			open = true
+		"craft":
+			open = int(stats.get("extractions", 0)) > 0 and stash.size() > equipped.size()
+		"production":
+			open = raw_count() > 0 or sauced_count() > 0 or cooked_count() > 0 or int(stats.get("cuts_sold", 0)) > 0
+		"refine":
+			open = stash.any(func(it): return int(it.get("quality", 0)) >= 3)
+		"crew":
+			open = not crew.is_empty() or not chef.is_empty()
+		"showroom":
+			open = int(stats.get("best_threat", 0)) >= 6
+		"automation":
+			open = not eightball.is_empty()
+	if int(stats.get("runs", 0)) >= 12 or int(stats.get("best_threat", 0)) >= 8:
+		open = true
+	if open:
+		open_tab(tab)
+	return open
+
+
+## Opens a tab for good (a link into it, or its condition met).
+func open_tab(tab: String) -> void:
+	if not stats.get("tabs_open", null) is Dictionary:
+		stats["tabs_open"] = {}
+	if not bool(stats["tabs_open"].get(tab, false)):
+		stats["tabs_open"][tab] = true
+		_note("HUB", "the %s tab opens" % tab.to_upper())
+
+
+## The next tab still to open, in order ("" when they're all open).
+func next_tab_to_open() -> String:
+	for t in TAB_ORDER:
+		if not tab_open(t):
+			return t
+	return ""
 
 
 ## v0.9.18 (B8): the threat a best-threat goal on the 8-Ball's list is pushing dest to (0 = none pushing there).

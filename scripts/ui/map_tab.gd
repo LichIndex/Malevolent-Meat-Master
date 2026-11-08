@@ -516,14 +516,18 @@ func _automation_line() -> void:
 	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	row.add_child(l)
-	var b := UITheme.button("AUTOMATION")
-	b.name = "GoAutomation"
+	var hired := not G.eightball.is_empty()
+	var b := UITheme.button("AUTOMATION" if hired else "HIRE THE MAGIC 8-BALL")   # v0.9.20: the hire is here; AUTOMATION opens with it
+	b.name = "GoAutomation" if hired else "HireEightBallMap"
 	b.custom_minimum_size = Vector2(0, 34)
 	b.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	b.add_theme_font_size_override("font_size", 14)
-	b.tooltip_text = "The 8-Ball's and the crew's goals, the Shoggoth, crafting, the chef and the Overseer: every automation setting."
+	b.tooltip_text = "The 8-Ball's and the crew's goals, the Shoggoth, crafting, the chef and the Overseer: every automation setting." if hired \
+		else "The Magic 8-Ball runs the pig for you: one Shoggoth run after another, working a list of goals. Free. Hiring it opens the AUTOMATION tab."
 	b.pressed.connect(func():
 		Sfx.play("ui_click", -10.0)
+		if not hired:
+			G.hire_eightball()
 		if hub:
 			hub.show_tab(hub.TAB_AUTOMATION))
 	row.add_child(b)
