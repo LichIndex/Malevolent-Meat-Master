@@ -1,0 +1,4 @@
+thermite_foundry 1 exit=0 career thermite_foundry done: 70 runs, 54.8 game hours (14.8 played), best threat 24, wall 447s (runs 225s, hub 199s)
+lard_grease 1 exit=0 career lard_grease done: 70 runs, 55.2 game hours (15.2 played), best threat 25, wall 500s (runs 225s, hub 268s)
+ion_tesla 1 exit=0 career ion_tesla done: 70 runs, 55.5 game hours (15.5 played), best threat 28, wall 524s (runs 270s, hub 238s)
+napalm_glacier 1 exit=0 career napalm_glacier done: 70 runs, 54.8 game hours (14.8 played), best threat 24, wall 579s (runs 262s, hub 285s)
