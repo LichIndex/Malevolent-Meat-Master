@@ -87,7 +87,7 @@ const MECHANICS := {
 	"backfire": {"label": "Backfire", "desc": "A lockout blasts this many stacks onto every mutant within 200 px."},
 	"marked": {"label": "Marked", "desc": "Hitting an elite marks it: a marked mutant takes this much more from every stack for 5 s."},
 	"overkill": {"label": "Overkill", "desc": "Damage past a kill carries to the nearest burning mutant (this share of it)."},
-	"explode_pct": {"label": "Volatile blast", "desc": "Burning kills explode for this share of the mutant's max health on every mutant nearby."},
+	"explode_pct": {"label": "Volatile blast", "desc": "Burning kills explode for this share of the mutant's max health on every mutant nearby. A mutant the blast kills doesn't explode in turn."},
 	"explode_pct_radius": {"label": "Volatile blast size", "desc": "Blast radius in pixels.", "needs": "explode_pct"},
 	"lock_mult": {"label": "Long lockout", "desc": "The lockout at 100% heat lasts this many times as long."},
 	"heat_damage": {"label": "Heat is damage", "desc": "Extra stack damage per point of heat share (0.5 = +1% per 2% heat)."},

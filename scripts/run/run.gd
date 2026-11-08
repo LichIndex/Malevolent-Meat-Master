@@ -606,7 +606,7 @@ func _death_behaviors(e: Enemy, counts: Dictionary, center: Vector2) -> void:
 				float(beh.get("cloud_seconds", 3.0)), prof["color"])
 		if int(beh.get("explode_stacks", 0)) > 0:
 			effects.explode(center, float(beh.get("explode_radius", 80.0)), key, int(beh["explode_stacks"]), prof["color"])
-		if float(beh.get("explode_pct", 0.0)) > 0.0 and not volatile_done:      # v0.9.9: Volatile
+		if float(beh.get("explode_pct", 0.0)) > 0.0 and not volatile_done and not e.blast_killed:      # v0.9.9: Volatile (no chains)
 			effects.blast(center, float(beh.get("explode_pct_radius", 80.0)), key, float(e.max_pools["health"]) * float(beh["explode_pct"]), prof["color"])
 			volatile_done = true
 	# v0.9.9: Overkill: what landed past the kill carries to the nearest burning mutant

@@ -13,6 +13,7 @@ PROP is a lab overrides file applied to every run (base and variants alike).
 from __future__ import annotations
 
 import json
+import os
 import sys
 from pathlib import Path
 
@@ -30,7 +31,12 @@ RESULTS = Path(__file__).resolve().parent / "results"
 CAP = B.START_THREAT * B.THREAT_INTERVAL + 2400.0
 GUN = ["line", "nozzle", "chassis", "pump", "igniter", "filter", "shroud"]
 KEEP = {"line": 3, "nozzle": 3, "chassis": 3, "pump": 2, "igniter": 3, "filter": 2, "shroud": 1}
+LANES = {"nozzle": ["bloom", "lance", "fan"], "line": ["gusher", "capillary", "spool"], "igniter": ["flash", "smoulder", "stoker"],
+         "filter": ["distiller", "mesh", "catalyst"], "pump": ["booster", "siphon", "accumulator"],
+         "shroud": ["vent", "heatsink", "insulated"], "chassis": ["rack", "carousel", "saddle"]}
 BEHAVIORS = ["chill", "spread", "toxic", "volatile", "fixated", "pent_up", "backfire", "marked", "overkill"]
+if os.environ.get("LAB_BEH"):                    # a re-screen of a few behaviors (LAB_BEH=volatile,backfire)
+    BEHAVIORS = os.environ["LAB_BEH"].split(",")
 
 
 def exo_id(fuel: str, slot: str) -> str:
@@ -97,6 +103,19 @@ def variants(state: dict, what: str) -> list:
             ks = _key_slot(spec)
             if ks:
                 out.append((bid, raw, "nokey", B.build_kit(spec, swap={ks: spec["lanes"][ks]})))
+        elif what == "lane":                         # the lane pass: each slot's other two lanes (not the keystone's slot)
+            for slot in GUN:
+                if slot == _key_slot(spec):
+                    continue
+                for lane in LANES[slot]:
+                    if lane != spec["lanes"][slot]:
+                        out.append((bid, raw, f"lane_{slot}_{lane}", B.build_kit(spec, swap={slot: lane})))
+        elif what == "keyalt":                       # another keystone on a style's builds (LAB_KEY=nozzle,backdraft_ring,Brawler)
+            ks, kid, arch = os.environ["LAB_KEY"].split(",")
+            if raw["arch"] == arch:
+                s2 = dict(spec)
+                s2["key"] = [ks, kid]
+                out.append((bid, raw, "key_" + kid, B.build_kit(s2)))
         elif what == "affdrop":                      # each of its own affixes taken off every part
             for a in spec["aff"]:
                 k = B.build_kit(spec)
@@ -105,7 +124,10 @@ def variants(state: dict, what: str) -> list:
                 out.append((bid, raw, "drop_" + a, k))
         elif what == "aff":
             content = L.content()["affixes"]
+            only = os.environ.get("LAB_AFF", "")          # a re-screen of a few affixes (LAB_AFF=searing,far_reaching)
             for a in sorted(content):
+                if only and a not in only.split(","):
+                    continue
                 if a not in spec["aff"]:
                     out.append((bid, raw, "aff_" + a, kit_affix(spec, a)))
     return out
@@ -121,7 +143,7 @@ def run(what: str, prop_path: str, tag: str, seeds: str = "601,602,603") -> None
             for s in [int(x) for x in seeds.split(",")]:
                 for bid, raw in state.items():
                     kits.append((bid, raw, "base", B.build_kit(X._spec(raw)), s))
-        elif what == "keyctl":
+        elif what in ("keyctl", "keyalt"):
             for bid, raw, name, k in variants(state, what):
                 for s in [int(x) for x in seeds.split(",")]:
                     kits.append((bid, raw, name, k, s))
@@ -178,7 +200,7 @@ def gains(tag: str, base_tag: str, seeds=(601, 602)) -> pd.DataFrame:
 
 if __name__ == "__main__":
     cmd = sys.argv[1]
-    if cmd in ("base", "exo", "mut", "aff", "keyctl", "affdrop"):
+    if cmd in ("base", "exo", "mut", "aff", "keyctl", "affdrop", "keyalt", "lane"):
         run(cmd, sys.argv[2], sys.argv[3], *(sys.argv[4:5]))
     elif cmd == "confirm":
         confirm(sys.argv[2], sys.argv[3], sys.argv[4], sys.argv[5])

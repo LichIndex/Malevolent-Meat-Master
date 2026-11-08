@@ -1,6 +1,6 @@
 """v0.9.9: the Showroom's ads from the lab099 runs.
 
-    python3 tools/balance/ads099.py  BASE EXO MUT AFF AFFDROP OUTDIR
+    python3 tools/balance/ads099.py  BASE EXO MUT AFF AFFDROP OUTDIR      # MUT: a screen, or several (mu,mv)
 
 Writes into OUTDIR (tools/showroom of the game repo):
   ad_pool_a099.json   {build: {"lab", "upgrade": {"exotic", "gain"}}}   the best exotic (confirmed on 2 seeds)
@@ -31,7 +31,9 @@ def main(base: str, exo: str, mut: str, aff: str, affdrop: str, outdir: str) -> 
     lab = b.groupby("build")["threat"].mean()
     old = json.loads((RESULTS / "ad_relab_b097.json").read_text())
     ge = X.gains(exo, base)
-    gm = X.gains(mut, base)
+    # MUT can list several screens (mu,mv,...): a later one's behaviors replace the earlier ones' (a re-screen)
+    gm = pd.concat([X.gains(t, base).assign(_o=i) for i, t in enumerate(mut.split(","))])
+    gm = gm.sort_values("_o").drop_duplicates(["build", "variant"], keep="last").drop(columns="_o")
     ga = X.gains(aff, base, seeds=(601,))
     gd = X.gains(affdrop, base, seeds=(601,))
     pool, muts, relab, affs = {}, {}, {}, {}

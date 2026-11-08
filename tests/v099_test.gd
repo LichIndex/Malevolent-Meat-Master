@@ -293,6 +293,18 @@ func _in_run() -> void:
 	# Volatile hits b for 10% of a's max health (5000) too; the overkill is 100
 	var mh := float(run.lo["tanks"][0]["mult_health"])
 	check(absf((hb - ha) - (100.0 + 500.0) * mh) < 1.0, "Overkill carries 100 and Volatile blasts 10%% of max health (took %d, x%.2f)" % [int(hb - ha), mh])
+	# no chain reactions: a mutant the blast kills doesn't explode in turn
+	var c := _mutant(Vector2(1100, 300))
+	var d := _mutant(Vector2(1160, 300))
+	var far := _mutant(Vector2(1240, 300))
+	c.add_stacks(k, 1.0, 1, c.local_clock(run.clock) + 4.0, c.local_clock(run.clock))
+	d.pools = {"shield": 0.0, "armor": 0.0, "health": 100.0}
+	d.add_stacks(k, 1.0, 1, d.local_clock(run.clock) + 4.0, d.local_clock(run.clock))
+	var hf: float = far.pools["health"] + far.pools["armor"] + far.pools["shield"]
+	run._kill(c)
+	check(d.is_dead() and d.blast_killed, "the blast kills the mutant next to it")
+	run._kill(d)
+	check(is_equal_approx(far.pools["health"] + far.pools["armor"] + far.pools["shield"], hf), "a blast's own kill doesn't explode")
 	Tuning.reset("bosses")
 	Tuning.reset("density")
 	run.queue_free()

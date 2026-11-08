@@ -34,7 +34,7 @@ func explode(pos: Vector2, radius: float, key: int, stacks: int, color: Color) -
 
 
 ## v0.9.9 (Volatile): raw damage that lands at once on every mutant within the radius, with one
-## tank's multipliers.
+## tank's multipliers. A mutant the blast kills doesn't explode in turn.
 func blast(pos: Vector2, radius: float, key: int, raw: float, color: Color) -> void:
 	var prof: Dictionary = run.lo["tanks"][key]
 	var mults := {"health": prof["mult_health"], "shield": prof["mult_shield"], "armor": prof["mult_armor"]}
@@ -42,8 +42,11 @@ func blast(pos: Vector2, radius: float, key: int, raw: float, color: Color) -> v
 		if e.dead:
 			continue
 		if (e.position + e.hit_offset).distance_to(pos) <= radius + e.radius:
+			var alive := not e.is_dead()
 			e.apply_burn(raw, mults)
 			e.last_damage = run.clock
+			if alive and e.is_dead():
+				e.blast_killed = true          # no chain reactions: a mutant a blast kills doesn't explode
 	bursts.append({"pos": pos, "radius": radius, "t": 0.0, "color": color})
 
 

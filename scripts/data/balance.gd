@@ -61,6 +61,10 @@ static var HOLD_MAX_SECONDS := 15.0
 static var LOCKOUT_SECONDS := 2.0
 ## v0.9.9: Flashpoint lands a stack's whole burn at once, at this many times its total.
 static var FLASHPOINT_MULT := 1.8
+## v0.9.9: the conditional stack damage affixes (Searing, Far-Reaching, Headhunting, Point-Blank) add to
+## the same sum as Potent and the other stack damage when true (so a set's +200% dilutes them too); when
+## false they multiply on top of it.
+static var COND_AFFIX_POOLED := false
 const HEAT_WARN := 0.8                  # 80%: warning + flow penalty
 const HEAT_WARN_FLOW := 0.7
 const OVERHEAT_ARMOR_INTERVAL := 1.0    # at 100%: 1 temp HP per second while firing
