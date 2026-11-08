@@ -211,7 +211,7 @@ func _goals_side() -> void:
 	_small(kit, ("TOP FIRST. A GOAL THAT CAN'T MOVE NOW IS SKIPPED. 2 RUNS IN A ROW THAT DON'T MOVE IT PAUSE IT FOR %d MINUTES; 2 DEATHS IN A ROW LOWER ITS THREAT BY 1." % int(Balance.GOAL_PAUSE / 60.0)) if which == "eb"
 		else "%s TRIPS WORK THIS LIST, TOP FIRST (WITH CREW FARMS ON). 2 TRIPS IN A ROW THAT GO WRONG PAUSE A GOAL. TRIPS DON'T RAISE YOUR BEST THREAT." % G.list_name(which).to_upper(), UITheme.TEXT_DIM)
 	if list.is_empty():
-		var e := String(G.eightball.get("idle", "rep")) if which == "eb" else String(G.eightball.get("crew_idle", "follow"))
+		var e := String(G.eightball.get("idle", "help")) if which == "eb" else String(G.eightball.get("crew_idle", "help"))
 		_small(kit, "EMPTY. %s" % _idle_text(which, e), UITheme.TEXT_DIM)
 	var active: Dictionary = en["goal"] if which == "eb" else G.active_goal(which)
 	for i in list.size():
@@ -221,12 +221,11 @@ func _goals_side() -> void:
 
 
 func _idle_text(w: String, mode: String) -> String:
-	match mode:
-		"follow": return "IT HELPS THE 8-BALL WITH ITS GOAL OR ORDER (RIGHT: CREW)."
-		"crew": return "THE 8-BALL FARMS THE CREW'S UNMET ORDERS (RIGHT: RUNS)."
-		"exo_bp": return "IT FARMS MISSING EXOTIC BLUEPRINTS (RIGHT: %s)." % ("RUNS" if w == "eb" else "CREW")
-		"stop": return ("THE 8-BALL STOPS" if w == "eb" else "THE CATS STAY HOME") + " (RIGHT: %s)." % ("RUNS" if w == "eb" else "CREW")
-	return "IT FIGHTS WHERE REPUTATION IS LOWEST (RIGHT: %s)." % ("RUNS" if w == "eb" else "CREW")
+	if mode == "stop":
+		return ("THE 8-BALL STOPS" if w == "eb" else "THE CATS STAY HOME") + " (RIGHT: %s)." % ("RUNS" if w == "eb" else "CREW")
+	if w == "eb":
+		return "IT FARMS THE CREW'S UNMET ORDERS, OTHERWISE WHERE REPUTATION IS LOWEST (RIGHT: RUNS)."
+	return "IT HELPS THE 8-BALL WITH ITS GOAL, OTHERWISE WHERE REPUTATION IS LOWEST (RIGHT: CREW)."
 
 
 func _goal_color(g: Dictionary) -> Color:
@@ -236,7 +235,7 @@ func _goal_color(g: Dictionary) -> Color:
 		"rep", "favor", "contract":
 			var f := String(g.get("fac", ""))
 			return Color(WorldDB.FACTIONS[f]["color"]) if WorldDB.FACTIONS.has(f) else UITheme.ACCENT
-		"exo", "bp":
+		"exo", "bp", "exo_all":
 			return Color(ItemDB.EXOTIC_COLOR)
 		"exomat":
 			return Color(String(ExoticDB.MATERIALS.get(String(g.get("mat", "")), {}).get("color", "ff5ac8")))
@@ -338,7 +337,7 @@ func _goal_card(kit: PanelKit, i: int, g: Dictionary, active: Dictionary) -> voi
 
 
 # ----------------------------------------------------------------------- ADD GOAL
-const ADD_KINDS := ["rep", "favor", "unlock", "still", "mats", "exomat", "shards", "exo", "bp", "contract", "threat", "cash", "gear"]
+const ADD_KINDS := ["rep", "favor", "unlock", "still", "mats", "exomat", "shards", "exo", "exo_all", "bp", "contract", "threat", "cash", "gear"]
 
 
 func _add_form(kit: PanelKit) -> void:
@@ -413,6 +412,14 @@ func _add_form(kit: PanelKit) -> void:
 			_small(kit, "%s DROPS AT %s FROM THREAT %d (MORE A DROP THE DEEPER YOU START), AND ITS BOSS DROPS A PILE. HAVE %d. AN EXOTIC PART TAKES %d." % [
 				String(xm["name"]).to_upper(), String(WorldDB.DESTINATIONS[xm["dest"]]["name"]).to_upper(), ExoticDB.DROP_FROM, int(G.exo_mats.get(_form["xmat"], 0)),
 				int(ExoticDB.RANK_MAT[3])], Color(String(xm["color"])))
+		"exo_all":                                        # v0.9.18
+			var nx := G.next_exotic_to_make()
+			var owned := G._exo_owned_ids().size()
+			if nx == "":
+				_small(kit, "YOU OWN ONE OF EVERY EXOTIC ALREADY.", UITheme.TEXT_DIM)
+			else:
+				_small(kit, "ONE OF EVERY EXOTIC, START TO FINISH (%d OF %d OWNED): THE NEAREST TO CRAFTED FIRST, EXOTICS FOR THE FUELS YOU AND THE CREW HAVE LOADED BEFORE THE REST. NEXT: THE %s (REPUTATION, FAVOR, BLUEPRINT, MATERIALS, THEN THE CRAFT)." % [
+					owned, ExoticDB.all_ids().size(), String(ExoticDB.get_exotic(nx)["name"]).to_upper()], UITheme.TEXT_DIM)
 		"exo", "bp":
 			if String(_form["fuel"]) == "" or not FuelDB.FUELS.has(_form["fuel"]):
 				_form["fuel"] = String(G.tanks[0]["fuel"]) if not G.tanks.is_empty() and String(G.tanks[0]["fuel"]) != "" else String(FuelDB.ORDER[0])
@@ -464,6 +471,7 @@ func _form_goal() -> Dictionary:
 		"mats": return {"kind": "mats", "mat": f["mat"], "amount": f["amount"]}
 		"exomat": return {"kind": "exomat", "mat": f["xmat"], "amount": f["xamount"]}
 		"shards": return {"kind": "shards", "amount": f["shards"]}
+		"exo_all": return {"kind": "exo_all"}
 		"still": return {"kind": "still", "fuel": f["sfuel"]}
 		"exo", "bp": return {"kind": f["kind"], "exo": ExoticDB.id_for(String(f["fuel"]), String(f["slot"])), "count": 1}
 		"contract": return {"kind": "contract", "fac": f["fac"], "count": f["count"]}
@@ -554,10 +562,8 @@ func _runs(kit: PanelKit) -> void:
 	_small(kit, "WHERE ITS RUNS START", UITheme.ACCENT)
 	_small(kit, "AS HIGH AS THE MAP'S START THREAT DIAL MAY GO: YOUR BEST THERE MINUS %d. 2 DEATHS IN A ROW LOWER A GOAL'S START AND TRUCK BY 1 UNTIL THE KIT'S POWER IS UP %d%%." % [int(Balance.START_THREAT_GAP), int(round((Balance.GOAL_RESUME_POWER - 1.0) * 100.0))], UITheme.TEXT)
 	_small(kit, "WHEN ITS LIST IS EMPTY (OR EVERY GOAL WAITS)", UITheme.ACCENT)
-	_choices(kit, "IdleMode", "idle_", [["rep", "LOWEST REPUTATION", "Fight on the turf of the open faction with the lowest reputation."],
-		["exo_bp", "EXOTIC BLUEPRINTS", "Farm the reputation and favor for the exotic blueprints you don't have (fuels you've built first, lowest rank first), and buy them."],
-		["crew", "HELP THE CREW", "Farm the crew's first unmet order (a build for a cat), where a run can; with none, the lowest reputation."],
-		["stop", "STOP", "Switch itself off."]], String(eb.get("idle", "rep")), func(v): G.set_eightball_idle(v))
+	_choices(kit, "IdleMode", "idle_", [["help", "HELP THE CREW", "Farm the crew's first unmet order (a build for a cat), where a run can; with none, the turf of the open faction with the lowest reputation. Reputation, favor and exotics are goals you add above."],
+		["stop", "STOP", "Switch itself off."]], String(eb.get("idle", "help")), func(v): G.set_eightball_idle(v))
 	var ad := G.eightball_ad()
 	var o := G.eightball_order()
 	var tgt = G._owner_call(int(o.get("for", 0)), func(): return G.ad_target_slot(ad)) if not ad.is_empty() else ""
@@ -596,8 +602,8 @@ func _crew(kit: PanelKit) -> void:
 		mb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		mins.add_child(mb)
 	_small(kit, "WHEN A CAT'S LIST IS EMPTY (OR EVERY GOAL WAITS)", UITheme.ACCENT)
-	_choices(kit, "CrewIdle", "crew_idle_", [["follow", "HELP THE 8-BALL", "Work the 8-Ball's current goal or order (where a trip can), else what the 8-Ball does with an empty list."],
-		["rep", "LOWEST REPUTATION"], ["exo_bp", "EXOTIC BLUEPRINTS"], ["stop", "STAY HOME"]], String(eb.get("crew_idle", "follow")), func(v): G.set_crew_idle(v))
+	_choices(kit, "CrewIdle", "crew_idle_", [["help", "HELP THE 8-BALL", "Work the 8-Ball's current goal or order (where a trip can), else the turf of the open faction with the lowest reputation."],
+		["stop", "STAY HOME"]], String(eb.get("crew_idle", "help")), func(v): G.set_crew_idle(v))
 	var away := 0
 	for e in G.crew:
 		away += 1 if G.crew_away(e) else 0
