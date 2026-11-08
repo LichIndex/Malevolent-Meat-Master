@@ -552,8 +552,8 @@ func _hands_row(kit: PanelKit) -> void:
 			G.hire_chef()
 			Sfx.play("buy", -6.0)
 	var ch := _btn("CHEF: %s" % ("WORKING" if not G.chef.is_empty() else "HIRE"), "Hand_chef", ch_cb, 0, not G.chef.is_empty(), true)
-	ch.tooltip_text = ("Chef %s runs the kitchen for %d%% of meat sales; its mode and parking are in Kitchen > CHEF." % [String(G.chef.get("name", "")), int(round(Balance.CHEF_CUT * 100.0))]) if not G.chef.is_empty() \
-		else "A chef cat brews, sauces and (in CONTRACTS FIRST) delivers contracts, for %d%% of meat sales. No fee up front. Click to hire one." % int(round(Balance.CHEF_CUT * 100.0))
+	ch.tooltip_text = ("Chef %s runs the kitchen for %d%% of meat sales; its mode and parking are in Kitchen > CHEF." % [String(G.chef.get("name", "")), int(round(G.chef_cut() * 100.0))]) if not G.chef.is_empty() \
+		else "A chef cat brews, sauces and (in CONTRACTS FIRST) delivers contracts, for %d%% of meat sales. No fee up front. Click to hire one." % int(round(G.chef_cut() * 100.0))
 	row.add_child(ch)
 	# the Overseer
 	var ov_hired := not G.overseer.is_empty()
@@ -747,7 +747,7 @@ func _kitchen(kit: PanelKit) -> void:
 	var G := GameState
 	kit.header("Kitchen", UITheme.ACCENT, "icon_kitchen", "the chef cat, feasts and the counter")
 	if G.chef.is_empty():
-		_small(kit, "NO CHEF YET. HIRE ONE IN THE KITCHEN (PRODUCTION > KITCHEN > CHEF): IT BREWS AND SAUCES FOR YOU FOR %d%% OF MEAT SALES." % int(round(Balance.CHEF_CUT * 100.0)), UITheme.TEXT_DIM)
+		_small(kit, "NO CHEF YET. HIRE ONE IN THE KITCHEN (PRODUCTION > KITCHEN > CHEF): IT BREWS AND SAUCES FOR YOU FOR %d%% OF MEAT SALES." % int(round(G.chef_cut() * 100.0)), UITheme.TEXT_DIM)
 		var gk := kit.action("GO TO THE KITCHEN", {}, func():
 			if hub:
 				hub.show_tab(hub.TAB_PRODUCTION)

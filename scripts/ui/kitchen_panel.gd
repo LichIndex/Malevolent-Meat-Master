@@ -202,7 +202,7 @@ func _do_brew() -> void:
 # ----------------------------------------------------------------------- v0.7.5: the chef cat
 func _chef(kit: PanelKit) -> void:
 	var G := GameState
-	var cut := int(round(Balance.CHEF_CUT * 100.0))
+	var cut := int(round(GameState.chef_cut() * 100.0))
 	if G.chef.is_empty():
 		kit.header("Chef cat", UITheme.ACCENT, "icon_cat", "runs the kitchen for %d%% of meat sales" % cut)
 		kit.note("A CHEF CAT RUNS THE KITCHEN FOR YOU. WHENEVER A POT IS FREE AND THERE'S MORE RAW MEAT THAN SAUCE ON THE WAY, IT BREWS THE BEST SAUCE IT CAN FROM YOUR RECIPES AND INGREDIENTS FOR WHOEVER BUYS YOUR MEAT. IT SAUCES RAW MEAT AS SAUCES FINISH, BEFORE IT SPOILS. IT WORKS WHILE YOU FIGHT AND WHILE THE GAME IS CLOSED.", UITheme.TEXT)

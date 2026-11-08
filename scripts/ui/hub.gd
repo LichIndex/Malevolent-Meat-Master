@@ -124,6 +124,16 @@ func _ready() -> void:
 
 	# GUIDE and MENU sit at the right end of the tab row (v0.9.8: LOOT and GUN [TAB] are gone)
 	# v0.7.4: the guide (the wiki); F1 does the same
+	# v0.9.21: the Emporium, once you've sold a truck (Harry Berries in hand shown on it)
+	_emporium_btn = UITheme.button("EMPORIUM", "icon_cat")
+	_emporium_btn.name = "EmporiumButton"
+	_emporium_btn.position = Vector2(GUIDE_X - 196, 57)
+	_emporium_btn.size = Vector2(190, 36)
+	_emporium_btn.add_theme_font_size_override("font_size", 14)
+	_emporium_btn.visible = false
+	_emporium_btn.tooltip_text = "The Needless Complexity Emporium: spend Harry Berries on lasting buffs."
+	_emporium_btn.pressed.connect(func(): game_menu.open_prestige("shop"))
+	add_child(_emporium_btn)
 	var guide_btn := UITheme.button("GUIDE  [F1]")
 	guide_btn.name = "GuideButton"
 	guide_btn.position = Vector2(GUIDE_X, 57)
@@ -177,6 +187,7 @@ func show_tab(i: int) -> void:
 
 ## v0.9.20: the tabs open in order with what you've done; a line beside them says what opens the next.
 var _first_hour: Label
+var _emporium_btn: Button
 
 
 func _refresh_tabs() -> void:
@@ -196,6 +207,9 @@ func _refresh_tabs() -> void:
 		_first_hour.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 		_first_hour.mouse_filter = Control.MOUSE_FILTER_PASS
 		add_child(_first_hour)
+	if _emporium_btn:
+		_emporium_btn.visible = not GameState.legacy.is_empty()
+		_emporium_btn.text = "EMPORIUM  %d" % GameState.berries() if GameState.berries() > 0 else "EMPORIUM"
 	var nxt := GameState.next_tab_to_open()
 	_first_hour.visible = nxt != ""
 	if nxt != "":
