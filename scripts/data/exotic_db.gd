@@ -40,7 +40,7 @@ const RANK_NAMES := ["", "I", "II", "III"]
 const KEEP_RANK := {"line": 3, "nozzle": 3, "chassis": 3, "pump": 2, "igniter": 3, "filter": 2, "shroud": 1}
 ## Reputation level a blueprint needs, and its price in favor (v0.9.9: every exotic at rank III's).
 const RANK_LEVEL := [0, 4, 4, 4]
-static var RANK_FAVOR := [0, 120, 120, 120]
+static var RANK_FAVOR := [0, 360, 360, 360]       # v0.9.10: 3 times rank III's 120
 ## Crafting: Energy Sprinkles, Blueprint Shards and the fuel's exotic material (plus the slot's T4 material).
 static var RANK_CASH := [0, 24000, 24000, 24000]
 static var RANK_SHARDS := [0, 40, 40, 40]

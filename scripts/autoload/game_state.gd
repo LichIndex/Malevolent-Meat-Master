@@ -11,7 +11,7 @@ signal wallet_changed                # v0.8.3: only amounts changed (Sprinkles, 
 signal notify(text: String, color: Color)
 signal cat_fived(res: Dictionary)          # v0.9.7: the High-Five Machine high-fived a cat
 
-const SAVE_PATH := "user://meatmaster_v099_save.json"
+const SAVE_PATH := "user://meatmaster_v0910_save.json"
 ## v0.7.10: three save slots. Slot 1 is SAVE_PATH; slots 2 and 3 add "_2" and "_3" before ".json"
 ## (slot_path). The slot last played is remembered in Settings (save_slot).
 const SLOT_COUNT := 3
@@ -121,6 +121,7 @@ var remote_truck := -1.0             # when it starts the truck: -1 AUTO, 0 only
 # v0.7.5: the chef cat (Production > Kitchen > CHEF): brews and sauces for a cut of meat sales
 var chef := {}                       # {} = none; {name, coat, since, paid, brews, sauced}
 var _chef_acc := 0.0                 # its share of sales not paid out yet (fractions of a Sprinkle)
+var _sale_acc := 0.0                 # v0.9.10: sales not banked yet (fractions of a Sprinkle: a cut can sell for under one)
 
 # v0.7.7: the Magic 8-Ball (Map tab): when on, it schedules Shoggoth-driven runs at the turf of the
 # faction with the lowest reputation, one after another
@@ -381,6 +382,7 @@ func _reset_state() -> void:
 	remote_truck = -1.0
 	chef = {}
 	_chef_acc = 0.0
+	_sale_acc = 0.0
 	eightball = {}
 	start_dial = {}
 	glut = 1.0
@@ -428,9 +430,9 @@ func save_game() -> void:
 		"target_pick": target_pick, "board": board,
 		"crew": crew, "next_crew_id": next_crew_id,
 		"remote_on": remote_on, "remote_truck": remote_truck,
-		"chef": chef, "chef_acc": _chef_acc,
+		"chef": chef, "chef_acc": _chef_acc, "sale_acc": _sale_acc,
 		"eightball": eightball, "start_dial": start_dial,
-		"favor": favor, "exotic_blueprints": exotic_blueprints, "exo_mats": exo_mats, "affix_ver": AFFIX_VER,
+		"favor": favor, "exotic_blueprints": exotic_blueprints, "exo_mats": exo_mats, "affix_ver": AFFIX_VER, "econ_ver": ECON_VER,
 		"overseer": overseer, "ledger": ledger,
 		"flux": flux, "contracts": contracts, "feast": feast, "feast_auto": feast_auto,
 		"auto_reserve": auto_reserve, "auto_log": auto_log,
@@ -504,6 +506,7 @@ func _set_aside(path: String) -> String:
 ## Saves from earlier versions, newest first: label, user folder, file, save version.
 ## Each version keeps its own user folder, so playing one never touches another.
 const OLD_SAVES := [
+	["v0.9.9", "MalevolentMeatMaster_v099", "meatmaster_v099_save.json", 3, 3],
 	["v0.9.8", "MalevolentMeatMaster_v098", "meatmaster_v098_save.json", 3, 3],
 	["v0.9.7", "MalevolentMeatMaster_v097", "meatmaster_v097_save.json", 3, 3],
 	["v0.9.6", "MalevolentMeatMaster_v096", "meatmaster_v096_save.json", 3, 3],
@@ -781,6 +784,10 @@ func _load_data(d: Dictionary) -> bool:
 	sauced_meat = _lots(d.get("sauced_meat", []))
 	smoker = _lots(d.get("smoker", []))
 	cooked_meat = _lots(d.get("cooked_meat", []))
+	if int(d.get("econ_ver", 0)) < 1:          # v0.9.10: meat from an older save is worth what new meat is
+		for lots in [raw_meat, sauced_meat, smoker, cooked_meat]:
+			for l in lots:
+				l["value"] = snappedf(float(l["value"]) * Balance.MEAT_VALUE_BASE, 0.001)
 	sauces = []
 	for s in d.get("sauces", []):
 		sauces.append({"recipe": str(s.get("recipe", "basic_rub")), "taste": _taste(s.get("taste", [0, 0, 0])),
@@ -889,6 +896,7 @@ func _load_data(d: Dictionary) -> bool:
 	remote_truck = clampf(float(d.get("remote_truck", -1.0)), -1.0, 99.0)
 	chef = _sanitize_chef(d.get("chef", {}))
 	_chef_acc = clampf(float(d.get("chef_acc", 0.0)), 0.0, 1.0)
+	_sale_acc = clampf(float(d.get("sale_acc", 0.0)), 0.0, 1.0)
 	eightball = {}
 	var eb = d.get("eightball", {})
 	if eb is Dictionary and not (eb as Dictionary).is_empty():
@@ -3617,6 +3625,7 @@ func feed_shoggoth() -> int:
 
 
 # ======================================================================= v0.7.8: exotic parts
+const ECON_VER := 1                  # v0.9.10: cuts worth a tenth (meat in an older save is rescaled on load)
 const AFFIX_VER := 4                 # v0.7.8: the five fuel-locked affixes became all-fuel; v0.8.9: three re-ranged (rescaled on load); v0.9.9: two merges
 var _load_affix_ver := AFFIX_VER       # the save being loaded's affix version (sanitizing its parts)
 var _exo_converted := {}               # v0.9.9: uid -> the old rank of an exotic converted as the save loaded
@@ -5418,9 +5427,12 @@ func _sell_one(t: float, mult := 1.0) -> float:
 	var fac := Market.faction_of_dest(parked)
 	var lot: Dictionary = cooked_meat[0]
 	var price := Market.unit_price(lot, fac, t) * mult
-	cash += int(round(price))
-	book("cash", int(round(price)), "meat sales")
-	stats["sales_cash"] = int(stats["sales_cash"]) + int(round(price))
+	_sale_acc += price                         # v0.9.10: kept exact (a cut can sell for under a Sprinkle)
+	var got := int(floor(_sale_acc))
+	_sale_acc -= got
+	cash += got
+	book("cash", got, "meat sales")
+	stats["sales_cash"] = int(stats["sales_cash"]) + got
 	if not chef.is_empty():
 		# v0.7.5: the chef's cut, kept exact over many sales
 		_chef_acc += price * Balance.CHEF_CUT
@@ -6101,7 +6113,7 @@ func hold_for_power(power: float, dest: String, with_dial := false) -> float:
 	if power <= 0.0 or not WorldDB.DESTINATIONS.has(dest):
 		return 0.0
 	# v0.7.7: the BALANCE menu's toughness and density count as less power
-	power /= Balance.TUNE_TOUGH * sqrt(maxf(0.05, Balance.TUNE_DENSITY))
+	power /= Balance.toughness() * sqrt(Balance.density())    # (v0.9.10: the model was fitted at v0.9.9's 1.0, so the new defaults count)
 	var target := Balance.CREW_HOLD_SLOPE * log(power) + Balance.CREW_HOLD_ICPT
 	if target <= 0.0:
 		return 0.0
@@ -6339,7 +6351,7 @@ func _bank_crew_haul(haul: Dictionary, threat: int) -> Dictionary:
 				"kept": [], "kept_sets": 0, "keystones": [], "filtered": 0, "filtered_gains": {}}
 	for cut in haul["raw"]:
 		var qty := int(haul["raw"][cut])
-		var value := snappedf(float(WorldDB.CUTS[cut]["base"]) * (1.0 + Balance.MEAT_VALUE_PER_THREAT * threat), 0.01)
+		var value := snappedf(float(WorldDB.CUTS[cut]["base"]) * Balance.MEAT_VALUE_BASE * (1.0 + Balance.MEAT_VALUE_PER_THREAT * threat), 0.01)
 		raw_meat.append({"cut": cut, "qty": qty, "value": value, "fresh": 1.0})
 		rep["cuts"] = int(rep["cuts"]) + qty
 		rep["meat_value"] = float(rep["meat_value"]) + qty * value

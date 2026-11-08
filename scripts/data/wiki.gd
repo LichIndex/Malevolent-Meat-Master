@@ -875,7 +875,7 @@ static func _meat() -> String:
 		for f in WorldDB.FACTION_ORDER:
 			if WorldDB.FACTIONS[f]["cut"] == c:
 				fans.append(String(WorldDB.FACTIONS[f]["name"]))
-		cuts.append([WorldDB.CUTS[c]["name"], who, _money(float(WorldDB.CUTS[c]["base"])), ", ".join(PackedStringArray(fans)) if not fans.is_empty() else "-"])
+		cuts.append([WorldDB.CUTS[c]["name"], who, "◆" + _n(float(WorldDB.CUTS[c]["base"]) * Balance.MEAT_VALUE_BASE), ", ".join(PackedStringArray(fans)) if not fans.is_empty() else "-"])
 	L.append(_table(["Cut", "From", "Base value", "Favourite of"], cuts))
 	L.append("")
 	L.append("- A cut's value is its base × (1 + %s × the threat level it dropped at) (+%s per heat-dial level)." % [_n(Balance.MEAT_VALUE_PER_THREAT), _p(Balance.HEAT_DIAL_MEAT, false)])
@@ -936,7 +936,7 @@ static func _meat() -> String:
 		Balance.FEAST_CUTS_BASE, Balance.FEAST_CUTS_PER_THREAT, Balance.FEAST_ING_BASE, int(Balance.FEAST_CASH)])
 	L.append("")
 	L.append("### Selling")
-	L.append("- Park the truck on a destination (Map tab) to sell to its faction. The counter sells one cut every %d s, %s faster per Serving Counter level, in real time, also while you fight or the game is closed." % [int(Balance.SELL_INTERVAL), _p(Balance.COUNTER_SPEED_PER_LEVEL, false)])
+	L.append("- Park the truck on a destination (Map tab) to sell to its faction. The counter sells one cut every %s s, %s faster per Serving Counter level, in real time, also while you fight or the game is closed." % [_n(Balance.SELL_INTERVAL), _p(Balance.COUNTER_SPEED_PER_LEVEL, false)])
 	L.append("- **Glut:** when more cooked meat waits than the counter sells in %d minutes, the crew sells fast enough to bring it down to that in %d minutes, at a discount: (normal speed / glut speed) ^ %s a cut, so twice as fast sells at ×%s. Meat never piles up for long." % [
 		int(Balance.GLUT_MINUTES), int(Balance.GLUT_MINUTES), _n(Balance.GLUT_PRICE_EXP), _n(snappedf(pow(0.5, Balance.GLUT_PRICE_EXP), 0.01))])
 	L.append("- **Price of a cut** = its value × the sauce's value × **fit** × favourite cut (%s) × (1 - fatigue)." % _x(Balance.FAVORED_CUT_MULT))

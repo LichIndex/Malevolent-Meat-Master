@@ -89,15 +89,20 @@ const MAX_ENEMIES := 240
 ## third fewer over a run, more of the cut late). Elites keep their old count (their chance rises to
 ## match), every mutant's pools grow by wave_tough(threat) = (1 / share) ^ WAVE_TOUGH_EXP, and each
 ## ordinary mutant's drops (and reputation) count 1 / share, so a run's loot holds.
-static var WAVE_SHARE_START := 0.8
-static var WAVE_SHARE_END := 0.6
+## v0.9.10 (the economy defaults): a full crowd at threat 0, 35% of one from threat 12, and the
+## missing mutants' pools carried at ^0.85 (v0.9.9: 80%, 60% and 0.3)
+static var WAVE_SHARE_START := 1.0
+static var WAVE_SHARE_END := 0.35
 static var WAVE_SHARE_RAMP := 12.0
-static var WAVE_TOUGH_EXP := 0.3
+static var WAVE_TOUGH_EXP := 0.85
 const ROSTER_LEAN_THREAT_SHIFT := 2     # a destination's favoured mutants show up 2 levels early
 
 # ======================================================================= meat
 const MEAT_DROP_CHANCE := 0.45
 static var MEAT_VALUE_PER_THREAT := 0.45
+## v0.9.10 (the economy defaults): every cut is worth a tenth of its WorldDB base (with the counter
+## 25 times as fast, so meat pays 2.5 times as much a second while the counter is what holds it back)
+static var MEAT_VALUE_BASE := 0.1
 const RAW_DECAY_PER_HOUR := 0.10
 const RAW_FLOOR := 0.2
 const FREEZER_DECAY_MULT := 0.5         # each freezer level halves spoilage
@@ -126,7 +131,7 @@ const FATIGUE_RECOVERY_PER_HOUR := 0.2
 const FAD_PERIOD := 4.0 * 3600.0
 const FAD_DURATION := 12.0 * 3600.0
 const FAD_SHIFT := 2
-const SELL_INTERVAL := 10.0             # seconds per cut at counter level 0
+const SELL_INTERVAL := 0.4              # seconds per cut at counter level 0 (v0.9.10: 25 times as fast; was 10)
 const COUNTER_SPEED_PER_LEVEL := 0.5
 const REP_LEVELS := [20.0, 60.0, 150.0, 400.0]
 const REP_PER_GOOD_CUT := 2.0           # x (fit - 1.0), only when fit > 1
@@ -371,6 +376,12 @@ static var MAL_UPGRADE_MULT := 0.4
 ## START_THREAT_GAP are on the menu too.
 static var TUNE_DENSITY := 1.0          # how many mutants spawn
 static var TUNE_TOUGH := 1.0            # every mutant pool
+## v0.9.10 (the economy defaults): what the menu's 1.0 means now. Half as many mutants, each twice as
+## tough (v0.9.9's 1.0 is 2.0 on density and 0.5 on toughness), and the three materials cost 5 times
+## as much to craft with (Energy Sprinkles, Shards and Mutagen unchanged).
+const BASE_DENSITY := 0.5
+const BASE_TOUGH := 2.0
+const CRAFT_COST_BASE := {"scrap": 5.0, "bits": 5.0, "chem": 5.0}
 static var TUNE_ELITES := 1.0           # elite chance
 static var TUNE_BOSSES := 1.0           # v0.9.3: how often bosses come
 static var TUNE_BOSS_TOUGH := 1.0       # v0.9.3: boss pools
@@ -398,9 +409,18 @@ static func tune_craft_cost(c: Dictionary) -> Dictionary:
 	var out := {}
 	for k in c:
 		var v = c[k]
-		var m := float(CRAFT_COST_TUNE.get(k, 1.0))
+		var m := float(CRAFT_COST_TUNE.get(k, 1.0)) * float(CRAFT_COST_BASE.get(k, 1.0))
 		out[k] = int(round(float(v) * m)) if (v is int or v is float) else v
 	return out
+
+
+## v0.9.10: how many mutants spawn and how tough they are (the menu's knob times its default).
+static func density() -> float:
+	return BASE_DENSITY * maxf(0.05, TUNE_DENSITY)
+
+
+static func toughness() -> float:
+	return BASE_TOUGH * TUNE_TOUGH
 
 
 static func wave_share(threat: float) -> float:
