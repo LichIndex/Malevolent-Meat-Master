@@ -569,7 +569,9 @@ func _eightball() -> void:
 	run.queue_free()
 	await _frames(2)
 	G.remote_truck = 3.0          # v0.8.4: deaths in a row lower its threat; at the lowest they switch it off
-	for i in 2 * Balance.GOAL_DEATHS:
+	for i in 40 * Balance.GOAL_DEATHS:           # (v0.9.11: it starts as high as it may, so it lowers further first)
+		if not G.eightball_on():
+			break
 		G.eightball_start()
 		G.bank_run({"extracted": false, "threat": 9, "time": 200.0, "kills": 100, "dest": "rust_flats", "raw": {}, "mats": {}, "ingredients": {}, "salvage": []})
 	G.remote_truck = -1.0

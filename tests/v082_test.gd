@@ -323,8 +323,10 @@ func _orders() -> void:
 	G.cycle_order_for(0)
 	G.cycle_order_for(0)
 	check(int(G.orders()[0]["for"]) == 0, "and round again")
-	G.move_order_at(2, -1)
-	check(G.order_list() == ["grease_bomber", "grease_bomber", "frost_miser"], "orders move")
+	G.order_ad("frost_miser", b)                # (v0.9.11: every cat has its own list; an order moves within it)
+	G.move_order_at(3, -1)
+	check(G.order_list() == ["grease_bomber", "frost_miser", "frost_miser", "grease_bomber"], "orders move")
+	G.remove_order_at(2)                        # (the extra order goes again)
 	# a part you wear isn't the cat's to take
 	var nozzle := G.make_item(ItemDB.lane_part("fan", 4), 3, [], "")
 	G.stash.append(nozzle)

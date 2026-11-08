@@ -6697,7 +6697,7 @@ func _resolve_trip(e: Dictionary, at: float) -> void:
 		var pts := float(haul["rep_weight"]) * Balance.REP_PER_KILL * Balance.CREW_REP_SHARE
 		_add_rep(trip_fac, pts)
 		rep["rep_gain"] = pts
-	_crew_goal_trip(tr, ok, span * frac, int(e["id"]))        # v0.8.4: the crew goal it went for counts the trip
+	_crew_goal_trip(tr, ok, span * frac, int(e.get("id", -1)))        # v0.8.4: the crew goal it went for counts the trip
 	e["trip"] = {}
 	e["trips"] = int(e.get("trips", 0)) + 1
 	e["kills"] = int(e.get("kills", 0)) + n
