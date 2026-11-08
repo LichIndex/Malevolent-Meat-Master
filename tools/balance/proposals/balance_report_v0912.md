@@ -160,3 +160,18 @@ Four careers (spend=all, 70 runs; the hold lab is unchanged by these, h1 stands)
 - Progression is a little slower than v0.9.13 (23.0 at 10 h against 24.5) and a little under v0.7.12; within the usual seed noise for one career each.
 - **The chef's contracts fell to 2 to 10 a career (1% to 10% of income).** The top-level rule bites early: a career's main factions reach the top level within a few hours, and from then on nobody brews for their contracts. **Flux dried up with them** (4 to 18 a career; a kit tempered to +10 needs 105), so the ◆5.9M tempering sink is out of reach again. A possible refinement: the chef keeps working a top-level faction's contract while you're short of Flux for the next temper on the kit you wear.
 - **Favor re-rolls were not exercised:** the career bot spends Sprinkles on refining and doesn't use favor, so favor still piles (82K to 109K at the end on three careers). Measuring the sink needs the bot to re-roll for favor (the worst worn affix by its power estimate); that's a lab change, not a game one.
+
+## Confirmation on v0.9.15 (the chef's Flux rule; the career bot re-rolls for favor)
+
+Four careers (spend=all; the bot now re-rolls its worst worn affix for favor, up to 6 a hub turn):
+
+| At 12 played hours | v0.9.13 | v0.9.14 | **v0.9.15** |
+|---|---|---|---|
+| Best threat | 24.5 | 23.8 | **24.2** |
+| Sprinkles earned | ◆2.75M | ◆833K | **◆934K** |
+| Favor in stock | 58K | 47K | **14K** (46K spent on re-rolls) |
+| Flux earned | 195 | 12 | **6** |
+
+- **Favor re-rolls are a real sink.** Three careers spent 61K to 103K favor on 123 to 207 re-rolls each (the fourth, Lard on the Outskirts, earns little favor at all: its home turf has no faction). Favor in stock fell from 47K to 14K at 12 hours.
+- **Flux is still dry (2 to 17 a career, 2 to 8 contracts).** The Flux rule fires (the kits reach +5 and want Flux) but the chef still can't pay: the career bot spends everything each hub turn, so a ◆20K fee never leaves 20% of nothing. A player who holds cash will see the rule work; the bot can't. Either way Flux hangs on one thread (contracts, the chef, your cash at the moment the chef looks), which is the audit's B11.
+- Income and progression as v0.9.14 (◆100K to ◆140K an hour late; 24, 25, 25, 29 in 70 runs).
