@@ -97,6 +97,12 @@ def variants(state: dict, what: str) -> list:
             ks = _key_slot(spec)
             if ks:
                 out.append((bid, raw, "nokey", B.build_kit(spec, swap={ks: spec["lanes"][ks]})))
+        elif what == "affdrop":                      # each of its own affixes taken off every part
+            for a in spec["aff"]:
+                k = B.build_kit(spec)
+                for slot in GUN:
+                    k["parts"][slot][2] = [x for x in k["parts"][slot][2] if x[0] != a]
+                out.append((bid, raw, "drop_" + a, k))
         elif what == "aff":
             content = L.content()["affixes"]
             for a in sorted(content):
@@ -172,7 +178,7 @@ def gains(tag: str, base_tag: str, seeds=(601, 602)) -> pd.DataFrame:
 
 if __name__ == "__main__":
     cmd = sys.argv[1]
-    if cmd in ("base", "exo", "mut", "aff", "keyctl"):
+    if cmd in ("base", "exo", "mut", "aff", "keyctl", "affdrop"):
         run(cmd, sys.argv[2], sys.argv[3], *(sys.argv[4:5]))
     elif cmd == "confirm":
         confirm(sys.argv[2], sys.argv[3], sys.argv[4], sys.argv[5])
