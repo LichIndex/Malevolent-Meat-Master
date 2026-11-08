@@ -1,0 +1,240 @@
+{
+  "band": {
+    "building: cat_queue": {
+      "cash": 104616.0,
+      "scrap": 3300.0,
+      "shards": 275.0
+    },
+    "building: catnip": {
+      "bits": 3300.0,
+      "cash": 343438.0,
+      "shards": 275.0
+    },
+    "building: counter": {
+      "bits": 3300.0,
+      "cash": 686871.0,
+      "shards": 275.0
+    },
+    "building: kitchen": {
+      "bits": 3300.0,
+      "cash": 357070.0,
+      "shards": 275.0
+    },
+    "building: pantry": {
+      "bits": 3300.0,
+      "cash": 214414.0,
+      "shards": 275.0
+    },
+    "building: shed": {
+      "cash": 285908.0,
+      "scrap": 3300.0,
+      "shards": 275.0
+    },
+    "building: smoker": {
+      "cash": 858589.0,
+      "scrap": 3300.0,
+      "shards": 275.0
+    },
+    "building: vat_bits": {
+      "bits": 3300.0,
+      "cash": 767012.0,
+      "shards": 275.0
+    },
+    "building: vat_chem": {
+      "cash": 767012.0,
+      "chem": 3300.0,
+      "shards": 275.0
+    },
+    "building: vat_scrap": {
+      "cash": 767012.0,
+      "scrap": 3300.0,
+      "shards": 275.0
+    }
+  },
+  "contracts": {
+    "contracts": {
+      "bone_marrow": 70.0,
+      "cash": 492945.0,
+      "cuts": 2250.0,
+      "glow_honey": 280.0,
+      "mushroom_mash": 280.0,
+      "rad_pepper": 350.0,
+      "sludge_molasses": 70.0
+    }
+  },
+  "crew": {
+    "crew hire": {
+      "cash": 10300.0
+    }
+  },
+  "exotics": {
+    "exotic blueprints": {
+      "favor": 17640.0
+    },
+    "exotic crafting": {
+      "bits": 5600.0,
+      "cash": 1176000.0,
+      "chem": 5600.0,
+      "exo_amber": 168.0,
+      "exo_copper": 168.0,
+      "exo_crackling": 168.0,
+      "exo_crystal": 168.0,
+      "exo_isotope": 168.0,
+      "exo_slag": 168.0,
+      "exo_tallow": 168.0,
+      "scrap": 8400.0,
+      "shards": 1960.0
+    }
+  },
+  "feasts": {
+    "feasts": {
+      "bone_marrow": 20.0,
+      "cash": 32864.0,
+      "cuts": 320.0,
+      "glow_honey": 40.0,
+      "mushroom_mash": 20.0,
+      "rad_pepper": 20.0,
+      "rust_salt": 40.0,
+      "sludge_molasses": 20.0
+    }
+  },
+  "kit": {
+    "crafting": {
+      "bits": 800.0,
+      "cash": 84000.0,
+      "chem": 800.0,
+      "scrap": 1200.0
+    },
+    "refine: mutate": {
+      "cash": 42000.0,
+      "mutagen": 28.0
+    },
+    "refine: optimize": {
+      "bits": 35182.0,
+      "chem": 38382.0,
+      "scrap": 45573.0
+    },
+    "refine: quality up": {
+      "bits": 1386.0,
+      "cash": 339810.0,
+      "chem": 1468.0,
+      "scrap": 1876.0
+    }
+  },
+  "sets": {
+    "set blueprints": {
+      "shards": 3150.0
+    }
+  },
+  "smokehouse": {
+    "building: cap_breaker": {
+      "cash": 16000.0,
+      "chem": 120.0
+    },
+    "building: cat_queue": {
+      "cash": 3944.0,
+      "scrap": 63.0
+    },
+    "building: catnip": {
+      "bits": 165.0,
+      "cash": 14371.0
+    },
+    "building: counter": {
+      "bits": 275.0,
+      "cash": 28742.0
+    },
+    "building: engine": {
+      "cash": 21057.0,
+      "scrap": 300.0
+    },
+    "building: five_machine": {
+      "bits": 20.0,
+      "cash": 3000.0,
+      "scrap": 40.0
+    },
+    "building: freezer": {
+      "cash": 5657.0,
+      "chem": 60.0,
+      "scrap": 120.0
+    },
+    "building: kitchen": {
+      "bits": 216.0,
+      "cash": 13983.0
+    },
+    "building: pantry": {
+      "bits": 144.0,
+      "cash": 8814.0
+    },
+    "building: shed": {
+      "cash": 11751.0,
+      "scrap": 288.0
+    },
+    "building: smoker": {
+      "cash": 35930.0,
+      "scrap": 330.0
+    },
+    "building: taste_savory": {
+      "cash": 1953.0,
+      "scrap": 30.0
+    },
+    "building: taste_spicy": {
+      "cash": 1953.0,
+      "chem": 30.0
+    },
+    "building: taste_sweet": {
+      "bits": 30.0,
+      "cash": 1953.0
+    },
+    "building: vat_bits": {
+      "bits": 330.0,
+      "cash": 34000.0
+    },
+    "building: vat_chem": {
+      "cash": 34000.0,
+      "chem": 330.0
+    },
+    "building: vat_scrap": {
+      "cash": 34000.0,
+      "scrap": 330.0
+    },
+    "building: workbench": {
+      "cash": 24555.0,
+      "scrap": 180.0
+    },
+    "stills: attachments": {
+      "cash": 117880.0,
+      "chem": 2100.0
+    },
+    "stills: build": {
+      "bits": 120.0,
+      "cash": 17900.0,
+      "chem": 260.0,
+      "scrap": 155.0
+    },
+    "stills: expansion": {
+      "bits": 70.0,
+      "cash": 9400.0,
+      "chem": 95.0,
+      "scrap": 205.0
+    },
+    "stills: level": {
+      "cash": 259035.0,
+      "chem": 1575.0
+    },
+    "stills: tank level": {
+      "cash": 300601.0,
+      "scrap": 1925.0
+    }
+  },
+  "tempering": {
+    "tempering": {
+      "bits": 6600.0,
+      "cash": 5864348.0,
+      "chem": 6600.0,
+      "flux": 105.0,
+      "mutagen": 385.0,
+      "scrap": 9900.0,
+      "shards": 1540.0
+    }
+  }
+}

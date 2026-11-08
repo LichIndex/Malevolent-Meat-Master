@@ -63,6 +63,9 @@ var _kit20 := false
 var _econ: FileAccess = null         # v0.8.0: econ=/abs/file.jsonl: every resource and the ledger after each run
 var _spend_full := false             # v0.8.0: spend=full: also hires and sends the crew, refines the worn kit
                                      # (optimize, mutate) and buys and crafts exotics, like a player with spare money
+var _spend_all := false              # v0.9.12 lab: spend=all: spend=full plus every later sink: the chef (contracts,
+                                     # parking, overflow on), the Mystery Meat Farm, delivering contracts, tempering
+                                     # the worn kit, and a feast before every run
 
 
 func _ready() -> void:
@@ -96,7 +99,8 @@ func _ready() -> void:
 	out.store_line("strategy,seed,run,hours,play_h,t4_slots,kit_slots,tier_min,tier_mean,q_mean,mal_slots,mut_slots,sal_n,sal_t4,sal_t4mut,sal_mal,low_slots,dest,dial,end,threat,time,kills,cash,scrap,bits,chem,best_threat,best_here,flow,cone,range,power,fuels,sets,behaviors,quality_avg,tier_avg,stills,upgrades,stash,spent_gear,spent_stills,spent_upgrades,spent_kitchen,sales_cash,cats,shards,set_blueprints,still_blueprints,cat_cash,shoggoth_cash,cuts_sold,run_cuts,cooked_stock,sauced_stock,smoker_cap,counter,kitchen")
 	if String(args.get("econ", "")) != "":
 		_econ = FileAccess.open(String(args["econ"]), FileAccess.WRITE)
-	_spend_full = String(args.get("spend", "")) == "full"
+	_spend_all = String(args.get("spend", "")) == "all"
+	_spend_full = String(args.get("spend", "")) == "full" or _spend_all
 	_wall = Time.get_ticks_msec()
 	_hub_turn()
 	_start_run()
@@ -386,10 +390,13 @@ func _cur_power(dest := "") -> float:
 func _hub_turn() -> void:
 	if _spend_full:
 		_hire_crew()
+	if _spend_all:
+		_spend_later_sinks()
 	# cats queue up while the bot is in the hub: high-five them all
 	while not GameState.cat_queue.is_empty():
 		GameState.high_five()
-	_kitchen()
+	if GameState.chef.is_empty():
+		_kitchen()                           # (with a chef hired, the chef brews, sauces and feeds the surplus)
 	_tidy_stash()
 	_equip_best()
 	for i in 60:
@@ -397,7 +404,10 @@ func _hub_turn() -> void:
 			break
 	if _spend_full:
 		_spend_extra()
-	_kitchen()
+	if _spend_all:
+		_temper_worn()
+	if GameState.chef.is_empty():
+		_kitchen()
 	_equip_best()
 	_assign_tanks()
 	if _spend_full:
@@ -460,6 +470,45 @@ func _spend_extra() -> void:
 			gs.mutate(uid)
 
 
+## v0.9.12 lab: the sinks that came after v0.8.0. The chef is free (a cut of sales): hired at once, with
+## contracts, parking and the surplus on. The farm is bought when affordable. Every contract that's ready
+## is delivered. A feast (the damage one first) is set for EVERY RUN, so prepare_run cooks it when it can.
+func _spend_later_sinks() -> void:
+	var gs := GameState
+	if gs.chef.is_empty():
+		gs.hire_chef()
+		gs.set_chef_contracts(true)
+	if not gs.meat_farm_built() and gs.can_afford(gs.meat_farm_cost()):
+		gs.buy_meat_farm()
+		_pay_tag("farm", gs.meat_farm_cost())
+	for fac in gs.contracts_ready():
+		var o := gs.contract_offer(fac)
+		if gs.deliver_contract(fac):
+			_spent["contracts"] = int(_spent.get("contracts", 0)) + int(o.get("cash", 0))
+	if gs.feast_auto == "":
+		for fid in WorldDB.FEASTS:
+			if String(WorldDB.FEASTS[fid].get("buff", "")) == "dmg":
+				gs.set_feast_auto(fid)
+				break
+		if gs.feast_auto == "":
+			gs.set_feast_auto(WorldDB.FEASTS.keys()[0])
+
+
+## v0.9.12 lab: temper the worn Malevolent T4 parts, a level at a time, while it can be paid for.
+func _temper_worn() -> void:
+	var gs := GameState
+	for slot in ItemDB.SLOTS:
+		var uid := int(gs.equipped.get(slot, 0))
+		var it := gs.find_item(uid)
+		var guard := 0
+		while guard < Balance.TEMPER_MAX and not it.is_empty() and gs.can_temper(it) and gs.can_afford(gs.temper_cost(it)):
+			var c := gs.temper_cost(it)
+			if not gs.temper(uid):
+				break
+			_spent["temper"] = int(_spent.get("temper", 0)) + int(c.get("cash", 0))
+			guard += 1
+
+
 func _has_base(base: String) -> bool:
 	for it in GameState.stash:
 		if String(it["base"]) == base:
@@ -514,7 +563,8 @@ func _econ_line(r: Dictionary) -> void:
 		maxed += 1 if gs.upgrade_maxed(id) else 0
 	var d := {"run": run_i, "h": snappedf(hours, 0.001), "ph": snappedf(play_hours, 0.001), "best": int(gs.stats["best_threat"]),
 		"dest": r["dest"], "th": snappedf(float(r["time"]) / Balance.THREAT_INTERVAL, 0.01), "x": bool(r["extracted"]),
-		"cash": int(gs.cash), "mats": gs.mats.duplicate(), "shards": int(gs.shards), "mutagen": int(gs.mutagen),
+		"cash": int(gs.cash), "mats": gs.mats.duplicate(), "shards": int(gs.shards), "mutagen": int(gs.mutagen), "flux": int(gs.flux),
+		"contracts": int(gs.stats.get("contracts", 0)), "farm": gs.meat_farm_built(), "chef": gs.chef.duplicate(true) if not gs.chef.is_empty() else {},
 		"favor": gs.favor.duplicate(), "exo": gs.exo_mats.duplicate(), "ing": gs.ingredients.duplicate(),
 		"meat": [gs.raw_count(), gs.sauced_count(), gs.smoker_count(), gs.cooked_count()], "stash": gs.stash.size(),
 		"crew": gs.crew.size(), "up": gs.upgrades.duplicate(), "maxed": maxed, "n_up": gs.upgrades.size(),
