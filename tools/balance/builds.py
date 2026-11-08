@@ -126,6 +126,8 @@ def build_kit(spec: dict, quality=4, roll=ROLL, tier=4, behaviors=None, still=No
     slot_quality: slot -> quality for some slots (their affixes follow that quality's count and strength)."""
     lanes = dict(spec["lanes"])
     key_slot, key_id = spec.get("key") or ("", "")
+    if key_slot == "tankmod":          # v0.9.7: tank mods are gone; a keystone that sat on a tank is dropped
+        key_slot, key_id = "", ""
     swap = swap or {}
     aff = [[x, affix_value(x, roll, QPOWER[quality])] for x in spec["aff"][:QAFFIXES[quality]]] if quality >= 2 else []
     nset = content()["sets"][spec["set"]]["pieces"] if spec.get("set") else []
@@ -150,14 +152,7 @@ def build_kit(spec: dict, quality=4, roll=ROLL, tier=4, behaviors=None, still=No
             parts[slot] = item(set_slots[slot], quality, aff, beh) + [{"lane": lane, "tier": tier}]
         else:
             parts[slot] = item(f"{slot}_{lane}_t{tier}", quality, aff, beh)
-    mod_aff = [[x, affix_value(x, roll, QPOWER[quality])] for x in MOD_AFF[:QAFFIXES[quality]]] if quality >= 2 else []
-    mod_lane = swap.get("tankmod", spec["mod"])
-    tanks = []
-    for i, f in enumerate(spec["fuels"]):
-        if i == 0 and key_slot == "tankmod" and "tankmod" not in swap:
-            tanks.append((f, item("key_" + key_id, quality, mod_aff)))
-        else:
-            tanks.append((f, item(f"tankmod_{mod_lane}_t{tier}", quality, mod_aff)))
+    tanks = [(f, None) for f in spec["fuels"]]          # v0.9.7: tank mods are gone (the chassis gives the capacity)
     stills = {f: list(still or STILL) for f in spec["fuels"]}
     return build(parts, tanks, stills, armor=armor)
 
@@ -267,7 +262,7 @@ def ladder_kit(stage: str) -> tuple:
     if tier > 0:
         for slot in SLOTS:
             parts[slot] = item(f"{slot}_{REF_LANES[slot]}_t{tier}", q, aff)
-    mods = [(f, item(f"tankmod_jerrycan_t{tier}", q, aff) if tier > 0 else None) for f in fuels]
+    mods = [(f, None) for f in fuels]                    # v0.9.7: no tank mods
     if tier == 0:
         mods = [fuels[0]]
     return build(parts, mods, {f: list(still) for f in fuels}, armor=armor), start
