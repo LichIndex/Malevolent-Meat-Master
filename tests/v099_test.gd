@@ -177,8 +177,19 @@ func _affixes() -> void:
 	G.equip(int(line["uid"]))
 	var lo := G.compute_loadout()
 	var p0: Dictionary = lo["tanks"][0]
-	check(absf(float(p0["hot_pct"]) - 0.2) < 0.001 and absf(float(p0["elite_pct"]) - 0.15) < 0.001, "the new stats reach the tank")
+	# they join the stack damage sum (Balance.COND_AFFIX_POOLED): x(1 + P + 0.2) = dmg x (1 + 0.2 / (1 + P))
+	var share := float(FuelDB.FUELS[String(p0["fuel"])]["dmg"]) / float(p0["dmg"])
+	check(Balance.COND_AFFIX_POOLED and absf(float(p0["hot_pct"]) - 0.2 * share) < 0.001 and absf(float(p0["elite_pct"]) - 0.15 * share) < 0.001,
+		"the new stats reach the tank, pooled with stack damage (x%.3f)" % share)
+	Balance.COND_AFFIX_POOLED = false
+	lo = G.compute_loadout()
+	check(absf(float(lo["tanks"][0]["hot_pct"]) - 0.2) < 0.001, "unpooled they multiply on top")
+	Balance.COND_AFFIX_POOLED = true
 	G.equipped.erase("line")
+	# the lab's numbers: Catalytic a third as strong, Fixated +8% a second up to +160%
+	check(is_equal_approx(float(ItemDB.AFFIXES["catalytic"]["min"]), 0.05) and is_equal_approx(float(ItemDB.AFFIXES["catalytic"]["max"]), 0.12), "Catalytic rolls +5% to +12%")
+	var fx: Dictionary = ItemDB.BEHAVIORS["fixated"]["mechanics"]
+	check(is_equal_approx(float(fx["fixated"]), 0.08) and is_equal_approx(float(fx["fixated_cap"]), 1.6), "Fixated: +8% a second, up to +160%")
 
 
 func _exotics() -> void:
@@ -244,7 +255,7 @@ func _old_save() -> void:
 		{"uid": uid, "base": ItemDB.lane_part("gusher", 2), "quality": 2, "affixes": [{"id": "boggy", "value": 0.2}, {"id": "recycling", "value": 1.6}, {"id": "smooth", "value": 0.15}], "behavior": ""},
 		{"uid": uid + 1, "base": "exo_lard_shroud_3", "quality": 3, "affixes": [{"id": "cooled", "value": -0.15}], "behavior": "", "lane": "vent"},
 		{"uid": uid + 2, "base": "exo_lard_shroud_2", "quality": 1, "affixes": [], "behavior": ""},
-		{"uid": uid + 3, "base": "exo_ion_pump_3", "quality": 2, "affixes": [], "behavior": ""},
+		{"uid": uid + 3, "base": "exo_ion_pump_3", "quality": 2, "affixes": [{"id": "catalytic", "value": 0.5}], "behavior": ""},
 	]
 	d["equipped"] = {"shroud": uid + 2}
 	d["exotic_blueprints"] = ["exo_lard_shroud_3", "exo_lard_shroud_2", "exo_ion_pump_1"]
@@ -257,6 +268,8 @@ func _old_save() -> void:
 	check(not worn.is_empty() and String(worn["base"]) == "exo_lard_shroud_1", "the worn old shroud became the new one")
 	check(G.find_item(uid + 1).is_empty() and int(G.exo_mats.get("exo_tallow", 0)) == 12, "the extra copy was scrapped for half its old rank's material (12)")
 	check(String(G.find_item(uid + 3).get("base", "")) == "exo_ion_pump_2", "rank III pump became the kept pump")
+	var ca: Array = G.find_item(uid + 3).get("affixes", [])
+	check(ca.size() == 1 and absf(float(ca[0]["value"]) - 0.17) < 0.001, "an old Catalytic roll shrinks to a third (%s)" % str(ca))
 	check(G.exotic_blueprints == ["exo_lard_shroud_1", "exo_ion_pump_2"], "blueprints map too (%s)" % str(G.exotic_blueprints))
 	check(G.load_notes.size() >= 1 and String(G.load_notes[-1]).begins_with("Exotics are one per fuel and slot now"), "and it says so")
 

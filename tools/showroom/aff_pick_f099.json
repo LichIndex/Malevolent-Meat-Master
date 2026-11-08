@@ -1,0 +1,302 @@
+{
+ "grease_bomber": [
+  "greasy",
+  "potent",
+  "recycling"
+ ],
+ "fry_cook": [
+  "recycling",
+  "sticky",
+  "greasy"
+ ],
+ "pit_boss_ring": [
+  "potent",
+  "sticky",
+  "recycling"
+ ],
+ "arc_lancer": [
+  "pressurized",
+  "sticky",
+  "recycling"
+ ],
+ "meltdown_sniper": [
+  "potent",
+  "sticky",
+  "recycling"
+ ],
+ "steeple_marksman": [
+  "molten",
+  "potent",
+  "recycling"
+ ],
+ "foundry_furnace": [
+  "recycling",
+  "molten",
+  "sticky"
+ ],
+ "hellmouth_furnace": [
+  "sticky",
+  "recycling",
+  "molten"
+ ],
+ "boiler_furnace": [
+  "potent",
+  "sticky",
+  "recycling"
+ ],
+ "frost_miser": [
+  "recycling",
+  "potent",
+  "greasy"
+ ],
+ "thrift_miser": [
+  "greasy",
+  "molten",
+  "pressurized"
+ ],
+ "slow_cooker": [
+  "recycling",
+  "catalytic",
+  "sticky"
+ ],
+ "moonshine_juggler": [
+  "recycling",
+  "sticky",
+  "potent"
+ ],
+ "bandolier_juggler": [
+  "pressurized",
+  "catalytic",
+  "sticky"
+ ],
+ "cocktail_juggler": [
+  "pressurized",
+  "sticky",
+  "ionized"
+ ],
+ "grease_fryer": [
+  "potent",
+  "greasy",
+  "sticky"
+ ],
+ "grease_napalm": [
+  "potent",
+  "greasy",
+  "molten"
+ ],
+ "grease_hooch": [
+  "molten",
+  "pressurized",
+  "sticky"
+ ],
+ "deep_fryer_lard": [
+  "potent",
+  "pressurized",
+  "sticky"
+ ],
+ "deep_fryer_thermite": [
+  "potent",
+  "molten",
+  "pressurized"
+ ],
+ "deep_fryer_rad": [
+  "potent",
+  "recycling",
+  "sticky"
+ ],
+ "pit_boss_ion": [
+  "greasy",
+  "ionized",
+  "sticky"
+ ],
+ "pit_boss_fryer": [
+  "pressurized",
+  "sticky",
+  "potent"
+ ],
+ "pit_boss_napalm": [
+  "potent",
+  "recycling",
+  "sticky"
+ ],
+ "tesla_thermite": [
+  "recycling",
+  "molten",
+  "sticky"
+ ],
+ "tesla_rad": [
+  "potent",
+  "greasy",
+  "sticky"
+ ],
+ "tesla_fryer": [
+  "potent",
+  "greasy",
+  "sticky"
+ ],
+ "meltdown_ion": [
+  "potent",
+  "greasy",
+  "sticky"
+ ],
+ "meltdown_napalm": [
+  "greasy",
+  "recycling",
+  "catalytic"
+ ],
+ "meltdown_lard": [
+  "potent",
+  "greasy",
+  "molten"
+ ],
+ "steeple_rad": [
+  "potent",
+  "greasy",
+  "recycling"
+ ],
+ "steeple_hooch": [
+  "potent",
+  "molten",
+  "sticky"
+ ],
+ "steeple_ion": [
+  "potent",
+  "greasy",
+  "sticky"
+ ],
+ "foundry_hooch": [
+  "sticky",
+  "recycling",
+  "cooled"
+ ],
+ "foundry_fryer": [
+  "potent",
+  "sticky",
+  "cooled"
+ ],
+ "foundry_rad": [
+  "potent",
+  "greasy",
+  "recycling"
+ ],
+ "hellmouth_thermite": [
+  "potent",
+  "molten",
+  "recycling"
+ ],
+ "hellmouth_napalm": [
+  "molten",
+  "sticky",
+  "searing"
+ ],
+ "hellmouth_ion": [
+  "potent",
+  "greasy",
+  "recycling"
+ ],
+ "boiler_room_lard": [
+  "recycling",
+  "potent",
+  "sticky"
+ ],
+ "boiler_room_rad": [
+  "greasy",
+  "recycling",
+  "sticky"
+ ],
+ "boiler_room_fryer": [
+  "potent",
+  "greasy",
+  "cooled"
+ ],
+ "glacier_ion": [
+  "potent",
+  "ionized",
+  "greasy"
+ ],
+ "glacier_thermite": [
+  "potent",
+  "molten",
+  "sticky"
+ ],
+ "glacier_rad": [
+  "potent",
+  "greasy",
+  "sticky"
+ ],
+ "thrift_shop_napalm": [
+  "sticky",
+  "catalytic",
+  "recycling"
+ ],
+ "thrift_shop_rad": [
+  "potent",
+  "pressurized",
+  "greasy"
+ ],
+ "thrift_shop_hooch": [
+  "potent",
+  "molten",
+  "sticky"
+ ],
+ "slow_cooker_fryer": [
+  "potent",
+  "pressurized",
+  "sticky"
+ ],
+ "slow_cooker_lard": [
+  "recycling",
+  "greasy",
+  "molten"
+ ],
+ "slow_cooker_ion": [
+  "potent",
+  "recycling",
+  "greasy"
+ ],
+ "moonshine_run_lard": [
+  "sticky",
+  "searing",
+  "potent"
+ ],
+ "moonshine_run_napalm": [
+  "potent",
+  "pressurized",
+  "sticky"
+ ],
+ "moonshine_run_fryer": [
+  "potent",
+  "greasy",
+  "sticky"
+ ],
+ "bandolier_ion": [
+  "recycling",
+  "sticky",
+  "greasy"
+ ],
+ "bandolier_napalm": [
+  "pressurized",
+  "greasy",
+  "sticky"
+ ],
+ "bandolier_lard": [
+  "pressurized",
+  "greasy",
+  "sticky"
+ ],
+ "cocktail_hour_thermite": [
+  "potent",
+  "molten",
+  "sticky"
+ ],
+ "cocktail_hour_fryer": [
+  "greasy",
+  "recycling",
+  "sticky"
+ ],
+ "cocktail_hour_hooch": [
+  "potent",
+  "pressurized",
+  "sticky"
+ ]
+}

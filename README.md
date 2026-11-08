@@ -14,7 +14,7 @@ Two surveys decided this build, part by part. Then the lab measured it and tuned
   - Afterburner and Fever Grip pay for their bonus with a lockout twice as long.
   - The Loadout and the flamethrower sheet show how long your gun holds fire.
 - **Five new behaviors** (Mutated parts and up, like the others; Mutagen can put them on, orders can seek them):
-  - **Fixated:** +3% stack damage for each second you fire one fuel, up to +60%. A swap to another fuel starts it again, and it drains 2% a second while you aren't firing. The HUD shows it.
+  - **Fixated:** +8% stack damage for each second you fire one fuel, up to +160%. A swap to another fuel starts it again, and it drains 2% a second while you aren't firing. The HUD shows it.
   - **Pent-Up:** each second you aren't firing with mutants about charges +20%, up to +100%, spent over your next 30 units.
   - **Backfire:** a lockout blasts 3 stacks onto every mutant in the flame.
   - **Marked:** hitting an elite marks it for 5 s; every stack on it deals +25%.
@@ -22,7 +22,8 @@ Two surveys decided this build, part by part. Then the lab measured it and tuned
   - **Volatile** now blasts 10% of the mutant's max health (a blast's own kills don't explode). **Spreading** carries a fifth of the stacks.
 - **Affixes:**
   - Boggy and Recycling are one regen affix (**Recycling**, +10% to +25% fuel regen). Cooled and Smooth are one heat affix (**Cooled**, less heat and more cooling).
-  - Four new affixes: **Searing** (stack damage above 50% heat), **Far-Reaching** (beyond 300 px), **Headhunting** (vs elites and bosses), **Point-Blank** (within 220 px).
+  - Four new affixes: **Searing** (stack damage above 50% heat), **Far-Reaching** (beyond 300 px), **Headhunting** (vs elites and bosses), **Point-Blank** (within 220 px). They add to the same stack damage as Potent, so a set's big bonus dilutes them too.
+  - **Catalytic** rolls +5% to +12% reaction power (was +15% to +35%). Seven Catalytic parts ran reactions away, up to +10 threat.
 - **One exotic per fuel and slot** (49, from 147).
   - Each slot kept one rank's effect, and each fuel kept its signatures. SLAG CUTTER and OVERLOAD moved onto the filter.
   - The shroud is new: 25% cooler, a 15% slow, and +25% on slowed mutants.
@@ -46,10 +47,11 @@ Two surveys decided this build, part by part. Then the lab measured it and tuned
   - The Carousel's swap bonus is +20%.
   - Rad Syrup deals +6%.
   - The Juggler sets were trimmed and the Furnace sets lifted.
-  - The pilot (and the Shoggoth) stays on one fuel for Fixated. In the lab, it fires each build with the fuel habit that build plays best.
+  - The pilot (and the Shoggoth) stays on one fuel for Fixated, and rides the heat into the lockout with Backfire. In the lab, it fires each build with the fuel habit that build plays best.
+- **The Showroom's ads** were measured again on this build. 12 builds took new affixes where the lab's re-pick measured better (the other 48 keep theirs).
 - **Old saves:**
   - An exotic of a retired rank becomes its fuel and slot's exotic, keeping quality, affixes, behavior, temper and lane. An extra copy is scrapped for half its exotic material. Blueprints and order goals follow.
-  - Boggy, Smooth and the old Recycling and Cooled rolls move to the merged affixes at the same place in their range.
+  - Boggy, Smooth and the old Recycling and Cooled rolls move to the merged affixes at the same place in their range. Catalytic rolls shrink to a third (×0.34).
 - Burn duration does count under Flashpoint (a longer burn lands more); the guide said otherwise.
 
 ## What's new in v0.9.8 (everything on screen)
@@ -124,7 +126,7 @@ Three new automation goals, from an audit of what automation can and can't farm.
   - **Lard + Napalm, Tar:** slowed 30% for 3 s, and every burn on it lasts 0.5 s longer.
   - **Ion + Rad, Isotope arc:** a jolt carries half the aged Rad stacks to the next mutant.
 - **Tuned in the lab first.** As built, reactions pushed the best Showroom build from 28 to 36 threat; Tar, Thermal shock and Spatter did most of it. Those three were trimmed (Spatter every 2 s, not every 0.5 s; Thermal shock capped; Tar +0.5 s and 30%, not +1 s and 40%). Swap builds now lead the field by about 3 threat (the best near 31) instead of 8.
-- **Reaction power:** a new affix, **Catalytic**, rolls +15% to +35% reaction power on a part. A reaction is as strong as the burning fuel's reaction power; a combo takes the stronger of its two fuels.
+- **Reaction power:** a new affix, **Catalytic**, rolls +15% to +35% reaction power on a part (v0.9.9: +5% to +12%). A reaction is as strong as the burning fuel's reaction power; a combo takes the stronger of its two fuels.
 - **The quieter reactions are stronger:**
   - Breach lasts 4 s (was 3);
   - Flashover lands ×1.75 (was ×1.25);

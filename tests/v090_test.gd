@@ -1,7 +1,7 @@
 extends Node
 ## v0.9.0 checks: the build's identity; the Showroom's sixty ads (the lab's build pool, four for
 ## every set and twelve for every style, part for part as tools/showroom/pool_v089.json has them,
-## with the lab's numbers and upgrades from tools/showroom/ad_pool_a089.json; the fifteen older ids
+## with the lab's numbers and upgrades from tools/showroom/ad_pool_a099.json (v0.9.9; ad_pool_a089.json before); the fifteen older ids
 ## kept); its stock (two of each style, new stock after every run, the ones not shown last time
 ## first, kept in a save, made for an older save); what it lists (the stock, ads on order, the ad
 ## you're looking at); an upgrade in any gun slot (the plan, the match, the ad's line); the guide.
@@ -105,10 +105,10 @@ func _ads() -> void:
 ## Every ad is the pool's build of the same id, with the lab's number and upgrade.
 func _pool() -> void:
 	var pool = JSON.parse_string(FileAccess.get_file_as_string("res://tools/showroom/pool_v089.json"))
-	var lab = JSON.parse_string(FileAccess.get_file_as_string("res://tools/showroom/ad_pool_a089.json"))
+	var lab = JSON.parse_string(FileAccess.get_file_as_string("res://tools/showroom/ad_pool_a099.json"))      # v0.9.9: measured again
 	check(pool is Dictionary and lab is Dictionary and pool.size() == 60 and lab.size() == 60, "the pool and the lab's numbers are there")
 	# v0.9.3: the same picks measured again with map bosses in the game
-	var re = JSON.parse_string(FileAccess.get_file_as_string("res://tools/showroom/ad_relab_b097.json")) if FileAccess.file_exists("res://tools/showroom/ad_relab_b097.json") else {}
+	var re = JSON.parse_string(FileAccess.get_file_as_string("res://tools/showroom/ad_relab_b099.json")) if FileAccess.file_exists("res://tools/showroom/ad_relab_b099.json") else {}
 	var bad := []
 	for id in pool:
 		var a := BuildAds.get_ad(id)

@@ -47,7 +47,7 @@
   "key": null,
   "mod": "drip",
   "aff": [
-   "boggy",
+   "recycling",
    "sticky",
    "greasy"
   ]
@@ -185,9 +185,9 @@
   ],
   "mod": "jerrycan",
   "aff": [
+   "recycling",
    "molten",
-   "potent",
-   "pressurized"
+   "sticky"
   ]
  },
  "hellmouth_furnace": {
@@ -213,9 +213,9 @@
   ],
   "mod": "primer",
   "aff": [
-   "potent",
    "sticky",
-   "recycling"
+   "recycling",
+   "molten"
   ]
  },
  "boiler_furnace": {
@@ -269,7 +269,7 @@
   ],
   "mod": "primer",
   "aff": [
-   "boggy",
+   "recycling",
    "potent",
    "greasy"
   ]
@@ -298,7 +298,7 @@
   "aff": [
    "greasy",
    "molten",
-   "recycling"
+   "pressurized"
   ]
  },
  "slow_cooker": {
@@ -324,9 +324,9 @@
   ],
   "mod": "drip",
   "aff": [
-   "potent",
-   "boggy",
-   "recycling"
+   "recycling",
+   "catalytic",
+   "sticky"
   ]
  },
  "moonshine_juggler": {
@@ -353,9 +353,9 @@
   ],
   "mod": "primer",
   "aff": [
-   "boggy",
+   "recycling",
    "sticky",
-   "recycling"
+   "potent"
   ]
  },
  "bandolier_juggler": {
@@ -384,8 +384,8 @@
   "mod": "drip",
   "aff": [
    "pressurized",
-   "sticky",
-   "molten"
+   "catalytic",
+   "sticky"
   ]
  },
  "cocktail_juggler": {
@@ -575,8 +575,8 @@
   "mod": "jerrycan",
   "aff": [
    "potent",
-   "boggy",
-   "recycling"
+   "recycling",
+   "sticky"
   ]
  },
  "pit_boss_ion": {
@@ -630,9 +630,9 @@
   ],
   "mod": "drip",
   "aff": [
-   "potent",
-   "recycling",
-   "sticky"
+   "pressurized",
+   "sticky",
+   "potent"
   ]
  },
  "pit_boss_napalm": {
@@ -659,7 +659,7 @@
   "mod": "drip",
   "aff": [
    "potent",
-   "boggy",
+   "recycling",
    "sticky"
   ]
  },
@@ -686,7 +686,7 @@
   ],
   "mod": "primer",
   "aff": [
-   "boggy",
+   "recycling",
    "molten",
    "sticky"
   ]
@@ -798,9 +798,9 @@
   ],
   "mod": "drip",
   "aff": [
-   "molten",
    "greasy",
-   "pressurized"
+   "recycling",
+   "catalytic"
   ]
  },
  "meltdown_lard": {
@@ -856,7 +856,7 @@
   "aff": [
    "potent",
    "greasy",
-   "boggy"
+   "recycling"
   ]
  },
  "steeple_hooch": {
@@ -939,7 +939,7 @@
   "mod": "jerrycan",
   "aff": [
    "sticky",
-   "boggy",
+   "recycling",
    "cooled"
   ]
  },
@@ -996,7 +996,7 @@
   "aff": [
    "potent",
    "greasy",
-   "boggy"
+   "recycling"
   ]
  },
  "hellmouth_thermite": {
@@ -1021,7 +1021,7 @@
   "aff": [
    "potent",
    "molten",
-   "boggy"
+   "recycling"
   ]
  },
  "hellmouth_napalm": {
@@ -1047,9 +1047,9 @@
   ],
   "mod": "drip",
   "aff": [
-   "potent",
+   "molten",
    "sticky",
-   "boggy"
+   "searing"
   ]
  },
  "hellmouth_ion": {
@@ -1077,7 +1077,7 @@
   "aff": [
    "potent",
    "greasy",
-   "boggy"
+   "recycling"
   ]
  },
  "boiler_room_lard": {
@@ -1104,7 +1104,7 @@
   "mod": "jerrycan",
   "aff": [
    "recycling",
-   "boggy",
+   "potent",
    "sticky"
   ]
  },
@@ -1131,9 +1131,9 @@
   ],
   "mod": "jerrycan",
   "aff": [
-   "potent",
-   "ionized",
-   "cooled"
+   "greasy",
+   "recycling",
+   "sticky"
   ]
  },
  "boiler_room_fryer": {
@@ -1271,9 +1271,9 @@
   ],
   "mod": "drip",
   "aff": [
-   "boggy",
-   "greasy",
-   "molten"
+   "sticky",
+   "catalytic",
+   "recycling"
   ]
  },
  "thrift_shop_rad": {
@@ -1377,7 +1377,7 @@
   "key": null,
   "mod": "drip",
   "aff": [
-   "boggy",
+   "recycling",
    "greasy",
    "molten"
   ]
@@ -1406,7 +1406,7 @@
   "mod": "drip",
   "aff": [
    "potent",
-   "boggy",
+   "recycling",
    "greasy"
   ]
  },
@@ -1431,9 +1431,9 @@
   "key": null,
   "mod": "drip",
   "aff": [
-   "potent",
-   "pressurized",
-   "sticky"
+   "sticky",
+   "searing",
+   "potent"
   ]
  },
  "moonshine_run_napalm": {
@@ -1515,9 +1515,9 @@
   "key": null,
   "mod": "primer",
   "aff": [
-   "greasy",
-   "pressurized",
-   "sticky"
+   "recycling",
+   "sticky",
+   "greasy"
   ]
  },
  "bandolier_napalm": {
@@ -1626,7 +1626,7 @@
   "mod": "drip",
   "aff": [
    "greasy",
-   "boggy",
+   "recycling",
    "sticky"
   ]
  },

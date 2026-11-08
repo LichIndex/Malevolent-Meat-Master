@@ -7,6 +7,8 @@
         # v0.9.4, ad_relab_b094.json: again, with fuel reactions and the lifted sets
         # v0.9.7, ad_relab_b097.json: again, with tank mods gone (no "mod" lane; the seven builds
         # with the Shoggoth Bladder keystone on a tank have no keystone)
+        # v0.9.9: ad_pool_a099.json ad_mut_m099.json ad_relab_b099.json (the lab's ads099.py), with the
+        # affixes in pool_v089.json from aff_pick_f099.json
 
 Each ad: the pool build's parts (tools/showroom/pool_v089.json, from the lab's pool_builds state),
 its copy (ad_copy.py), its lab number and its exotic upgrade (the lab's ad_pool report: the threat

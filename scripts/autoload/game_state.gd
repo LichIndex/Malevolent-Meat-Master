@@ -1188,6 +1188,8 @@ func _affixes_v099(raw_aff: Array) -> Array:
 				id = "cooled"
 				rel = v / 0.15
 				v *= 0.1 / 0.15
+			"catalytic":                      # the v0.9.9 lab: +15% to +35% became +5% to +12%
+				v *= 0.34
 		if seen.has(id) and rel >= 0.0:
 			id = "potent"
 			v = 0.15 * rel
