@@ -21,7 +21,7 @@ heat_damage = 0.5
 
 [sub_resource type="Resource" id="Resource_dl2v6"]
 script = ExtResource("1_2reyx")
-text = "PRESSURE COOKER: reaching 100% heat starts 3 s without a lockout and +50% flow, then the gun vents to 0 (once per 45 s); +60% stack damage"
+text = "PRESSURE COOKER: reaching 100% heat starts 3 s without a lockout and +50% flow, then the gun locks out and vents to 0 (once per 45 s); +60% stack damage"
 stat_1 = "potency_pct"
 amount_1 = 0.6
 pressure_cooker = true
