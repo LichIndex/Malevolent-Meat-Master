@@ -158,3 +158,9 @@ B1 __ B2 __ B3 __ B4 __ B5 __ B6 __ B7 __ B8 __ B9 __ B10 __ B11 __ B12 __ B13 _
 C1 __ C2 __ C3 __ C4 __ C5 __ C6 __ C7 __ C8 __ C9 __ C10 __ C11 __ C12 __
 E1 __ E2 __ E3 __ E4 __ E5 __
 Order of work (F): __
+
+## Answers (8 November 2026)
+
+Every item took the recommendation: A1 all; B1 one sell-to; B2 the contracts goal plans the cut; B3 goals buy the Shed; B4 one reserve; B5 counter levels become price (+5% a cut a level; answered in chat); B6 the farm follows the pots; B7 the chef's two modes; B8 the goal's target on the dial; B9 one idle mode; B10 favor left at the re-rolls; B11 Flux from bosses; B12 bosses on a beat; B13 death's cost left; B14 the loot filter's default; B15 tabs unlock in order; C1 to C8 all consolidated; D1 heat text and the `%%` fixed; E1 to E5 all, in the order E1, E5, E3, then E2 and E4; F1 the five builds in the proposed order.
+
+The survey method (an artifact page with selectable options, the recommendation marked, notes per item, answers saved to the page's database) is the standing way to confirm the details of a change.
