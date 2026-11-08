@@ -3311,7 +3311,7 @@ func compute_loadout() -> Dictionary:
 		mounted = [{"fuel": "fuel_lard"}]
 	var extra := mounted.size() - 1
 	var chassis_q := qmult(chassis) if not chassis.is_empty() else 1.0
-	var malus := clampf(Balance.EXTRA_TANK_FLOW_MALUS * extra * (2.0 - chassis_q), 0.0, 0.9)
+	var malus := clampf((Balance.EXTRA_TANK_FLOW_MALUS * mini(extra, 1) + Balance.EXTRA_TANK_FLOW_MALUS_3 * maxi(0, extra - 1)) * (2.0 - chassis_q), 0.0, 0.9)
 	s["tank_malus"] = malus
 	s["flow"] = maxf(1.0, line_flow * (1.0 + g["flow_pct"]) * (1.0 + pressure) * (1.0 - malus))
 	s["base_flow"] = line_flow

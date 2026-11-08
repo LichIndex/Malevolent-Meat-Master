@@ -52,7 +52,7 @@ func fuel_of(key: int) -> String:
 func power(key: int) -> float:
 	var tanks: Array = run.lo["tanks"]
 	var r := float(tanks[key].get("react", 1.0)) if key >= 0 and key < tanks.size() else 1.0
-	return Balance.TUNE_REACTIONS * r
+	return Balance.TUNE_REACTIONS * Balance.REACT_POWER * r
 
 
 ## Stacks of tank `key` just landed on `e` (from a source that counts).

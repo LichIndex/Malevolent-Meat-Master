@@ -8,9 +8,9 @@
 
 [sub_resource type="Resource" id="Resource_7ljqd"]
 script = ExtResource("1_880bu")
-text = "All fuels +150% stack damage"
+text = "All fuels +220% stack damage"
 stat_1 = "potency_pct"
-amount_1 = 1.5
+amount_1 = 2.2
 
 [sub_resource type="Resource" id="Resource_o1uur"]
 script = ExtResource("1_880bu")

@@ -6,8 +6,10 @@
 script = ExtResource("1_44gad")
 id = "blood_line"
 display_name = "Blood Line"
-rule = "With the tank empty, keeps firing at full flow"
-cost_text = "Every 45 units cost the pig 1 armor, then 1 HP; it will kill you"
+rule = "With the tank empty, keeps firing at full flow; +15% flow"
+cost_text = "Every 60 units cost the pig 1 armor, then 1 HP; it will kill you"
 feeds = PackedStringArray("Furnace", "Brawler")
 hose_color = Color(0.47843137, 0.050980393, 0.07058824, 1)
-blood_line = 45
+blood_line = 60
+stat_1 = "flow_pct"
+amount_1 = 0.15

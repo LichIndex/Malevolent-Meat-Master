@@ -8,16 +8,16 @@
 
 [sub_resource type="Resource" id="Resource_dcn1f"]
 script = ExtResource("1_2reyx")
-text = "Heat cap +25%, +20% stack damage"
+text = "Heat cap +25%, +35% stack damage"
 stat_1 = "heat_cap_pct"
 amount_1 = 0.25
 stat_2 = "potency_pct"
-amount_2 = 0.2
+amount_2 = 0.35
 
 [sub_resource type="Resource" id="Resource_gmu7r"]
 script = ExtResource("1_2reyx")
-text = "Stacks +1% for every 2% of heat (up to +50% at full heat)"
-heat_damage = 0.5
+text = "Stacks +1.2% for every 1% of heat (up to +120% at full heat)"
+heat_damage = 1.2
 
 [sub_resource type="Resource" id="Resource_dl2v6"]
 script = ExtResource("1_2reyx")

@@ -253,6 +253,7 @@ func _choose_tank(th: Flamethrower) -> void:
 	if _swap_cd > 0.0 or th.swap_t > 0.0:
 		return
 	var cur := _tank_value(th.tanks[th.active]) if float(th.fuel[th.active]) >= 1.0 else 0.0
+	var gain := swap_gain * (2.0 if th._focus_rate() > 0.0 else 1.0)    # v0.9.9: Fixated: stay on one fuel unless another is far better
 	var best := th.active
 	var best_v := cur
 	for i in th.tanks.size():
@@ -262,7 +263,7 @@ func _choose_tank(th: Flamethrower) -> void:
 		if float(th.fuel[i]) < cap * 0.25:
 			continue
 		var v := _tank_value(th.tanks[i])
-		if v > best_v * swap_gain:
+		if v > best_v * gain:
 			best_v = v
 			best = i
 	if best != th.active:

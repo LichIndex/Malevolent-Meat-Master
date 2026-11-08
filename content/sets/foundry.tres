@@ -14,15 +14,15 @@ amount_1 = 0.25
 
 [sub_resource type="Resource" id="Resource_my62b"]
 script = ExtResource("1_xgock")
-text = "FOCUS: Fixated without the behavior (+3% a second on one fuel, up to +60%), and 50% faster with it"
-fixated_set = 0.03
-fixated_cap = 0.6
+text = "FOCUS: Fixated without the behavior (+5% a second on one fuel, up to +100%), and 50% faster with it"
+fixated_set = 0.05
+fixated_cap = 1.0
 
 [sub_resource type="Resource" id="Resource_e40pt"]
 script = ExtResource("1_xgock")
-text = "ANVIL: at full focus, every 10th unit applies 3 stacks; +40% stack damage"
+text = "ANVIL: at full focus, every 10th unit applies 3 stacks; +200% stack damage"
 stat_1 = "potency_pct"
-amount_1 = 0.4
+amount_1 = 2.0
 anvil = 3
 
 [sub_resource type="Resource" id="Resource_blh8u"]

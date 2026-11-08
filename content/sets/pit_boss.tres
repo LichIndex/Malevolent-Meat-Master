@@ -8,8 +8,8 @@
 
 [sub_resource type="Resource" id="Resource_wa4f3"]
 script = ExtResource("1_0pste")
-text = "+50% stack damage within 260 px"
-near_pct = 0.5
+text = "+70% stack damage within 260 px"
+near_pct = 0.7
 near_range = 260.0
 
 [sub_resource type="Resource" id="Resource_q6i56"]
