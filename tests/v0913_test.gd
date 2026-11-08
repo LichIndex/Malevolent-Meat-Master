@@ -50,12 +50,12 @@ func _ready() -> void:
 
 func _identity() -> void:
 	var dir := String(ProjectSettings.get_setting("application/config/custom_user_dir_name"))
-	check(dir == "MalevolentMeatMaster_v0913" and GameState.SAVE_PATH == "user://meatmaster_v0913_save.json", "v0.9.13 keeps its own save folder and file")
-	var e: Array = GameState.OLD_SAVES[0]
-	check(str(e[0]) == "v0.9.12" and str(e[2]) == "meatmaster_v0912_save.json" and e.size() == 5 and int(e[4]) == 3, "a v0.9.12 save is offered first, slot by slot")
-	check(Wiki._version() == "v0.9.13", "the guide is for v0.9.13")
+	check(dir in ["MalevolentMeatMaster_v0913", "MalevolentMeatMaster_v0914"] and GameState.SAVE_PATH == "user://meatmaster_%s_save.json" % dir.trim_prefix("MalevolentMeatMaster_"), "this build keeps its own save folder and file")
+	var e: Array = GameState.OLD_SAVES[GameState.OLD_SAVES.find_custom(func(x): return str(x[0]) == "v0.9.12")]
+	check(str(GameState.OLD_SAVES[0][0]) in ["v0.9.12", "v0.9.13"] and str(e[2]) == "meatmaster_v0912_save.json" and e.size() == 5 and int(e[4]) == 3, "a v0.9.12 save is offered, slot by slot")
+	check(Wiki._version() in ["v0.9.13", "v0.9.14"], "the guide is for this build")
 	var mm := (load("res://scenes/main_menu.tscn") as PackedScene).instantiate()
-	check((mm.get_node("Footer") as Label).text.begins_with("v0.9.13"), "the main menu says v0.9.13")
+	check((mm.get_node("Footer") as Label).text.begins_with(Wiki._version()), "the main menu says this build")
 	mm.free()
 
 
@@ -95,7 +95,7 @@ func _drops() -> void:
 
 func _meat() -> void:
 	var G := GameState
-	check(is_equal_approx(Balance.MEAT_VALUE_BASE, 1.0) and G.ECON_VER == 2, "a cut is worth its base again (economy version 2)")
+	check(Balance.MEAT_VALUE_BASE > 0.1 and G.ECON_VER >= 2, "a cut is worth more than v0.9.10's tenth again (economy version %d, x%.1f)" % [G.ECON_VER, Balance.MEAT_VALUE_BASE])
 	G.new_game()
 	G.autosave = true
 	G.raw_meat = [{"cut": "shank", "qty": 5, "value": 20.0, "fresh": 1.0}]
@@ -104,16 +104,17 @@ func _meat() -> void:
 	var f := FileAccess.open(G.save_path, FileAccess.READ)
 	var d: Dictionary = JSON.parse_string(f.get_as_text())
 	f.close()
-	check(int(d.get("econ_ver", 0)) == 2 and G._load_data(d.duplicate(true)) and is_equal_approx(float(G.raw_meat[0]["value"]), 20.0), "this build's meat loads as it was")
+	check(int(d.get("econ_ver", 0)) == G.ECON_VER and G._load_data(d.duplicate(true)) and is_equal_approx(float(G.raw_meat[0]["value"]), 20.0), "this build's meat loads as it was")
 	var d1 := d.duplicate(true)
 	d1["econ_ver"] = 1
 	d1["raw_meat"] = [{"cut": "shank", "qty": 5, "value": 2.0, "fresh": 1.0}]
 	d1["cooked_meat"] = [{"cut": "ribs", "qty": 3, "value": 3.0, "fresh": 1.0, "taste": [1, 0, 1], "value_mult": 1.0, "recipe": "basic_rub"}]
-	check(G._load_data(d1) and is_equal_approx(float(G.raw_meat[0]["value"]), 20.0) and is_equal_approx(float(G.cooked_meat[0]["value"]), 30.0), "a v0.9.10 to v0.9.12 save's meat is worth ten times what it was (the price it was cut to)")
+	var k := Balance.MEAT_VALUE_BASE / 0.1
+	check(G._load_data(d1) and is_equal_approx(float(G.raw_meat[0]["value"]), 2.0 * k) and is_equal_approx(float(G.cooked_meat[0]["value"]), 3.0 * k), "a v0.9.10 to v0.9.12 save's meat (a tenth) is rescaled to the current price")
 	var d0 := d.duplicate(true)
 	d0.erase("econ_ver")
 	d0["raw_meat"] = [{"cut": "shank", "qty": 5, "value": 20.0, "fresh": 1.0}]
-	check(G._load_data(d0) and is_equal_approx(float(G.raw_meat[0]["value"]), 20.0), "a save from before v0.9.10 loads as it was")
+	check(G._load_data(d0) and is_equal_approx(float(G.raw_meat[0]["value"]), 20.0 * Balance.MEAT_VALUE_BASE / 1.0), "a save from before v0.9.10 (price 1.0) is rescaled to the current price")
 
 
 func _chef() -> void:

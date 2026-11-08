@@ -854,7 +854,7 @@ static func _places() -> String:
 		_n(Balance.REP_PER_KILL), _n(Balance.REP_ELITE_KILLS), int(round(2800.0 * Balance.REP_PER_KILL))])
 	L.append("- **The crew:** a cat's trip there earns %s of the same." % _p(Balance.CREW_REP_SHARE, false))
 	L.append("- **Selling there:** a cut sold earns %s × (fit - 1) points when the fit is over ×1." % _n(Balance.REP_PER_GOOD_CUT))
-	L.append("- Every point also earns a point of **favor** with that faction, to spend on exotic blueprints (see Exotic parts) without losing reputation.")
+	L.append("- Every point also earns a point of **favor** with that faction, to spend on exotic blueprints (see Exotic parts) and on re-rolls at the Refine tab (v0.9.14, with the truck parked on its turf) without losing reputation.")
 	return "\n".join(L)
 
 
@@ -886,7 +886,7 @@ static func _meat() -> String:
 	L.append("- **PARKS THE TRUCK** (v0.9.11, on at first): the chef picks where the truck sells. A reputation or favor goal's faction comes first (sales earn reputation); otherwise the open faction that pays the most for what's cooked and coming, after taste fit, its favourite cut and fatigue. It moves for 10% more, at most once a minute, and brews for whoever the truck sells to, with the fatigue on a taste counted, so it rotates tastes.")
 	L.append("- **Ingredient care** (v0.9.11): it never brews with rare ingredients, or with what an open contract or your every-run feast needs, and it says once when it has nothing left it may use.")
 	L.append("- **FEEDS THE SURPLUS TO THE SHOGGOTH** (v0.9.11, on at first): raw meat past what the pots can sauce in an hour (v0.9.13; before, before it reached its spoilage floor, about 8 hours' worth) goes to the Shoggoth Hatch, the least valuable first.")
-	L.append("- **COOK AND DELIVER CONTRACTS** (v0.9.10, off at first): for every faction's open contract it brews a sauce that meets the contract's taste, sauces that faction's cut with it, keeps those cuts out of the smoker and the contract's ingredient out of its other brews, and delivers the contract (paying its fee) as soon as everything is there, as long as the fee leaves %d%% of your Sprinkles (v0.9.13). The cuts have to come from somewhere: runs, the crew or the Mystery Meat Farm." % int(round(Balance.CHEF_CONTRACT_RESERVE * 100.0)))
+	L.append("- **COOK AND DELIVER CONTRACTS** (v0.9.10, off at first): for every faction's open contract it brews a sauce that meets the contract's taste, sauces that faction's cut with it, keeps those cuts out of the smoker and the contract's ingredient out of its other brews, and delivers the contract (paying its fee) as soon as everything is there, as long as the fee leaves %d%% of your Sprinkles (v0.9.13). A faction at the top reputation level is left to you (v0.9.14). The cuts have to come from somewhere: runs, the crew or the Mystery Meat Farm." % int(round(Balance.CHEF_CONTRACT_RESERVE * 100.0)))
 	L.append("")
 	L.append("### Sauce")
 	L.append("- **Brew** (Production > Kitchen): pick a recipe, fill its ingredient slots (one of each slotted ingredient per batch) and set the taste dials. A batch makes **%d portions** and takes %d minutes (faster with Kitchen levels, which also add pots). One portion sauces one cut." % [Balance.BATCH_PORTIONS, int(Balance.BREW_TIME / 60.0)])
@@ -964,7 +964,7 @@ static func _smokehouse() -> String:
 	L.append("### Craft and Refine (the Workbench)")
 	L.append("- **CRAFT tab, PARTS:** pick a slot and a tier, then any lane you know. A part costs ◆ plus its slot's material (%s for T1 to T4). Workbench levels raise the odds of a better quality." % ", ".join(PackedStringArray([str(ItemDB.TIER_MATERIAL_COST[1]), str(ItemDB.TIER_MATERIAL_COST[2]), str(ItemDB.TIER_MATERIAL_COST[3]), str(ItemDB.TIER_MATERIAL_COST[4])])))
 	L.append("- **CRAFT tab, SET BLUEPRINTS:** buy set blueprints with Shards and craft the pieces (they roll a lane at your best tier). **BENCH:** Workbench upgrades, quality odds and the lane blueprints you know.")
-	L.append("- **REFINE tab:** filter the parts on the left (worn, unworn, on the crew, locked, in a loadout, with a behavior, below Malevolent; slot, lane, tier, quality, or an affix the part carries), pick one, and refine it on the right. **REFINE THIS PART** in the Loadout tab opens it there.")
+	L.append("- **REFINE tab:** filter the parts on the left (worn, unworn, on the crew, locked, in a loadout, with a behavior, below Malevolent; slot, lane, tier, quality, or an affix the part carries), pick one, and refine it on the right. **REFINE THIS PART** in the Loadout tab opens it there. **Favor re-rolls** (v0.9.14): next to REROLL and MUTATE, the same roll for the favor of the faction whose turf the truck is parked on: %d × (1 + tier) favor for an affix (a T4 one: %d), twice that for the behavior; flat, with no escalation." % [Balance.FAVOR_REROLL_BASE, Balance.FAVOR_REROLL_BASE * 5])
 	L.append("  - **Quality up** one step at a time (◆ and materials; Mutated to Malevolent costs %s)." % _x(Balance.MAL_UPGRADE_MULT))
 	L.append("  - **Reroll** one affix (◆; the second affix you touch on a part adds materials, the third Shards). Each try on the same affix costs %s more, up to %s." % [_p(Balance.REROLL_COST_GROWTH - 1.0, false), _x(Balance.REROLL_COST_CAP)])
 	L.append("  - **Optimize** an affix: +10% of its range toward the top, paid in the slot's material.")
