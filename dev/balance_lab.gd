@@ -279,6 +279,8 @@ func _apply_overrides(ov: Dictionary) -> void:
 	for tbl in ["archetypes", "keystones"]:
 		var target: Dictionary = ItemDB.ARCHETYPES if tbl == "archetypes" else ItemDB.KEYSTONES
 		for id in ov.get(tbl, {}):
+			if not target.has(id):             # v0.9.7: content that's gone (the Shoggoth Bladder, the tank-mod lanes)
+				continue
 			for k in ov[tbl][id]:
 				if k == "mechanics" and target[id].has("mechanics"):
 					for mk in ov[tbl][id]["mechanics"]:
