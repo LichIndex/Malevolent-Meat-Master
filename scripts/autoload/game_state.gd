@@ -11,7 +11,7 @@ signal wallet_changed                # v0.8.3: only amounts changed (Sprinkles, 
 signal notify(text: String, color: Color)
 signal cat_fived(res: Dictionary)          # v0.9.7: the High-Five Machine high-fived a cat
 
-const SAVE_PATH := "user://meatmaster_v097_save.json"
+const SAVE_PATH := "user://meatmaster_v098_save.json"
 ## v0.7.10: three save slots. Slot 1 is SAVE_PATH; slots 2 and 3 add "_2" and "_3" before ".json"
 ## (slot_path). The slot last played is remembered in Settings (save_slot).
 const SLOT_COUNT := 3
@@ -80,6 +80,8 @@ var cat_queue: Array = []
 var cat_acc := 0.0
 var five_acc := 0.0                  # v0.9.7: the High-Five Machine's progress to its next high five
 var five_on := true                  # and whether it's switched on (it is once built)
+var five_keep: Array = []            # v0.9.8: coats it stops at (it waits while one is at the front)
+var _five_told := ""                 # (the coat it last said it stopped for, so it says so once)
 
 # ---- v0.4: builds, perfecting and the endgame
 var mutagen: int = 0                 # rarest crafting resource (elites past threat 15, scrapping Mutated/Malevolent parts)
@@ -354,6 +356,8 @@ func _reset_state() -> void:
 	cat_acc = 0.0
 	five_acc = 0.0
 	five_on = true
+	five_keep = []
+	_five_told = ""
 	stats = _default_stats()
 	best_threat_at = {}
 	last_tick = now()
@@ -417,7 +421,7 @@ func save_game() -> void:
 		"smoker_cook": smoker_cook, "smoker_hold": smoker_hold, "loot_filter": loot_filter,
 		"parked": parked, "destination": destination, "heat_dial": heat_dial, "rep": rep, "fatigue": fatigue,
 		"rep_rewards_claimed": rep_rewards_claimed, "sell_acc": sell_acc, "sales_today": sales_today,
-		"cat_queue": cat_queue, "cat_acc": cat_acc, "five_acc": five_acc, "five_on": five_on, "stats": stats, "best_threat_at": best_threat_at,
+		"cat_queue": cat_queue, "cat_acc": cat_acc, "five_acc": five_acc, "five_on": five_on, "five_keep": five_keep, "stats": stats, "best_threat_at": best_threat_at,
 		"last_tick": last_tick, "in_run": in_run,
 		"mutagen": mutagen, "lane_blueprints": lane_blueprints, "loadouts": loadouts,
 		"custom_ads": custom_ads, "next_custom": next_custom, "showroom": showroom, "showroom_seen": showroom_seen,
@@ -500,6 +504,7 @@ func _set_aside(path: String) -> String:
 ## Saves from earlier versions, newest first: label, user folder, file, save version.
 ## Each version keeps its own user folder, so playing one never touches another.
 const OLD_SAVES := [
+	["v0.9.7", "MalevolentMeatMaster_v097", "meatmaster_v097_save.json", 3, 3],
 	["v0.9.6", "MalevolentMeatMaster_v096", "meatmaster_v096_save.json", 3, 3],
 	["v0.9.5", "MalevolentMeatMaster_v095", "meatmaster_v095_save.json", 3, 3],
 	["v0.9.4", "MalevolentMeatMaster_v094", "meatmaster_v094_save.json", 3, 3],
@@ -817,6 +822,11 @@ func _load_data(d: Dictionary) -> bool:
 	cat_acc = float(d.get("cat_acc", 0.0))
 	five_acc = clampf(float(d.get("five_acc", 0.0)), 0.0, 1.0)
 	five_on = bool(d.get("five_on", true))
+	five_keep = []
+	for c in d.get("five_keep", []):
+		if WorldDB.CATS.has(String(c)) and not five_keep.has(String(c)):
+			five_keep.append(String(c))
+	_five_told = ""
 	var st: Dictionary = d.get("stats", {})
 	for k in stats:
 		if st.has(k):
@@ -5335,6 +5345,26 @@ func set_five_machine(on: bool) -> void:
 	_commit()
 
 
+## v0.9.8: the coat at the front of the line that the machine stops at ("" when it doesn't).
+func five_kept() -> String:
+	if cat_queue.is_empty():
+		return ""
+	var c := String(cat_queue[0])
+	return c if five_keep.has(c) else ""
+
+
+## Keep (or stop keeping) a coat: the machine waits while one is at the front of the line.
+func set_five_keep(coat: String, keep: bool) -> void:
+	if not WorldDB.CATS.has(coat):
+		return
+	if keep and not five_keep.has(coat):
+		five_keep.append(coat)
+	elif not keep:
+		five_keep.erase(coat)
+	_note("CAT", "High-Five Machine %s %s" % ["keeps" if keep else "doesn't keep", coat])
+	_commit()
+
+
 ## Seconds to the machine's next high five (0 when it's off).
 func five_machine_next() -> float:
 	if not five_machine_running():
@@ -6560,14 +6590,21 @@ func _tick_systems(dt: float, t: float) -> void:
 	# v0.9.7: the High-Five Machine high-fives the cat on the counter, at half the rate cats arrive
 	if five_machine_running():
 		five_acc += dt * Balance.FIVE_MACHINE_RATE / cat_interval()
-		while five_acc >= 1.0 and not cat_queue.is_empty():
+		while five_acc >= 1.0 and not cat_queue.is_empty() and five_kept() == "":
 			five_acc -= 1.0
 			var fr := high_five()
 			if not fr.is_empty():
 				fr["machine"] = true
 				cat_fived.emit(fr)
-		if cat_queue.is_empty():
-			five_acc = minf(five_acc, 1.0)       # (no banking high fives while the line is empty)
+		var kept := five_kept()                  # v0.9.8: it stops at a cat you keep, and says so once
+		if kept != "" and _five_told != kept:
+			_five_told = kept
+			var cn := String(WorldDB.CATS[kept]["name"])
+			notify.emit("The High-Five Machine stopped: %s %s is at the front of the line. Hire it or high-five it yourself to start the machine again." % ["an" if "aeiou".contains(cn.left(1).to_lower()) else "a", cn], UITheme.ACCENT)
+		elif kept == "":
+			_five_told = ""
+		if cat_queue.is_empty() or kept != "":
+			five_acc = minf(five_acc, 1.0)       # (no banking high fives while the line is empty or it waits)
 	# v0.6.6: the smoker keeps smoking between runs, at half speed
 	if not in_run:
 		_smoke_idle(dt)

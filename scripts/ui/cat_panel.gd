@@ -45,6 +45,7 @@ func _ready() -> void:
 	v.add_child(_queue)
 	_timer = UITheme.label("", UITheme.SIZE_SMALL, UITheme.TEXT_DIM)
 	_timer.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_timer.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART      # v0.9.8: it wraps, never widens the counter past the screen
 	v.add_child(_timer)
 	# the countertop
 	var counter := Panel.new()
@@ -119,6 +120,31 @@ func _rebuild() -> void:
 		if on:
 			mb.add_theme_color_override("font_color", UITheme.GOOD)
 		mb.tooltip_text = "The High-Five Machine high-fives the cat on the counter every %ds (half the rate cats arrive). Switch it off to keep cats in line for hiring." % int(round(GameState.cat_interval() / Balance.FIVE_MACHINE_RATE))
+		# v0.9.8: the coats it stops at, to hire them
+		_extras.note("THE MACHINE STOPS AT:", UITheme.ACCENT)
+		var g := GridContainer.new()
+		g.name = "MachineKeeps"
+		g.columns = 2
+		g.add_theme_constant_override("h_separation", 4)
+		g.add_theme_constant_override("v_separation", 4)
+		_extras.add_child(g)
+		for coat in WorldDB.CATS:
+			var cd: Dictionary = WorldDB.CATS[coat]
+			var kb := UITheme.button(String(cd["name"]).trim_suffix(" cat").to_upper())
+			kb.name = "Keep_" + coat
+			kb.toggle_mode = true
+			kb.set_pressed_no_signal(GameState.five_keep.has(coat))
+			kb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			kb.custom_minimum_size = Vector2(0, 30)
+			kb.clip_text = true
+			kb.add_theme_font_size_override("font_size", 13)
+			kb.add_theme_color_override("font_color", GameState.cat_reward_color(coat))
+			kb.add_theme_color_override("font_pressed_color", UITheme.GOOD)
+			kb.tooltip_text = "%s: brings %s.\n%s" % [cd["name"], GameState.cat_reward_name(coat).to_lower(),
+				"The machine stops while one is at the front of the line, so you can hire it. Click to let the machine high-five it." if GameState.five_keep.has(coat)
+				else "Click to make the machine stop while one is at the front of the line, so you can hire it."]
+			kb.toggled.connect(func(on): GameState.set_five_keep(coat, on))
+			g.add_child(kb)
 	_extras.sep()
 	_extras.note("LURES (ONE ACTIVE)", UITheme.ACCENT)
 	for id in WorldDB.LURES:
@@ -137,6 +163,16 @@ func _rebuild() -> void:
 	_extras.note("THE CATNIP PLANT IN THE YARD BRINGS CATS FASTER.")
 
 
+## v0.9.8: what the High-Five Machine is doing, for the line under the queue.
+func _machine_state(q: Array) -> String:
+	var kept := GameState.five_kept()
+	if kept != "":
+		return "STOPPED AT THE %s" % String(WorldDB.CATS[kept]["name"]).to_upper()
+	if q.is_empty():
+		return "WAITING FOR A CAT"
+	return "NEXT IN %dS" % int(ceil(GameState.five_machine_next()))
+
+
 func _refresh() -> void:
 	var q: Array = GameState.cat_queue
 	_count.text = "%d / %d WAITING" % [q.size(), GameState.cat_queue_cap()]
@@ -145,7 +181,7 @@ func _refresh() -> void:
 	else:
 		_timer.text = "NEXT CAT IN %ds" % int(ceil((1.0 - GameState.cat_acc) * GameState.cat_interval()))
 	if GameState.five_machine_running():               # v0.9.7
-		_timer.text += "  ·  MACHINE: " + ("%ds" % int(ceil(GameState.five_machine_next())) if not q.is_empty() else "WAITING")
+		_timer.text += "\nMACHINE: " + _machine_state(q)
 	for c in _queue.get_children():
 		_queue.remove_child(c)
 		c.queue_free()

@@ -1,0 +1,150 @@
+extends Node
+## v0.9.8 checks (everything on screen): the build's identity; the Smokehouse's tab row without the
+## LOOT and GUN [TAB] buttons (the loot filter on the Loadout tab, Tab still opening the flamethrower
+## sheet); the High-Five Machine stopping at the cats you keep (once, with a message; saved; the
+## counter's toggles and timer); the cat counter on the screen with long lines; messages that wrap;
+## the tab pages' room. (The layout audit of every screen is tests/layout_test.tscn.)
+##   godot --headless --path . res://tests/v098_test.tscn
+
+const TEST_SAVE := "user://v098_test_save.json"
+
+var passed := 0
+var failed := 0
+var _toasts: Array = []
+
+
+func check(cond: bool, what: String) -> void:
+	if cond:
+		passed += 1
+		print("PASS ", what)
+	else:
+		failed += 1
+		print("FAIL ", what)
+
+
+func _ready() -> void:
+	var keep_setting := Settings.save_slot
+	GameState.save_path = TEST_SAVE
+	GameState.slot_base = TEST_SAVE
+	GameState.autosave = true
+	GameState.notify.connect(func(t, _c): _toasts.append(String(t)))
+	await _frames(1)
+	_identity()
+	_machine_keeps()
+	await _hub()
+	GameState.autosave = false
+	Settings.save_slot = keep_setting
+	Settings.save()
+	var real := ProjectSettings.globalize_path(TEST_SAVE)
+	for f in DirAccess.get_files_at(real.get_base_dir()):
+		if f.begins_with(real.get_file().trim_suffix(".json")):
+			DirAccess.remove_absolute(real.get_base_dir().path_join(f))
+	print("v0.9.8 checks: %d passed, %d failed" % [passed, failed])
+	get_tree().quit(1 if failed > 0 else 0)
+
+
+func _frames(n := 2) -> void:
+	for i in n:
+		await get_tree().process_frame
+
+
+func _identity() -> void:
+	var dir := String(ProjectSettings.get_setting("application/config/custom_user_dir_name"))
+	check(dir == "MalevolentMeatMaster_v098" and GameState.SAVE_PATH == "user://meatmaster_v098_save.json", "v0.9.8 keeps its own save folder and file")
+	var e: Array = GameState.OLD_SAVES[0]
+	check(str(e[0]) == "v0.9.7" and str(e[2]) == "meatmaster_v097_save.json" and e.size() == 5 and int(e[4]) == 3, "a v0.9.7 save is offered first, slot by slot")
+	check(Wiki._version() == "v0.9.8", "the guide is for v0.9.8")
+	var mm := (load("res://scenes/main_menu.tscn") as PackedScene).instantiate()
+	check((mm.get_node("Footer") as Label).text.begins_with("v0.9.8"), "the main menu says v0.9.8")
+	mm.free()
+
+
+func _machine_keeps() -> void:
+	var G := GameState
+	G.new_game()
+	G.upgrades["five_machine"] = 1
+	var fived := []
+	var cb := func(r): fived.append(r)
+	G.cat_fived.connect(cb)
+	check(G.five_keep.is_empty(), "the machine keeps no cats to begin with")
+	G.set_five_keep("eldritch", true)
+	G.set_five_keep("nonsense", true)
+	check(G.five_keep == ["eldritch"], "you choose the coats it stops at")
+	G.cat_queue = ["eldritch", "long", "long"]
+	G.five_acc = 0.0
+	G.cat_acc = 0.0
+	_toasts.clear()
+	var step := G.cat_interval() / Balance.FIVE_MACHINE_RATE + 0.01
+	G._tick_systems(step, G.now())
+	check(fived.is_empty() and G.cat_queue[0] == "eldritch" and G.five_kept() == "eldritch", "with a kept cat at the front, it stops")
+	check(_toasts.size() == 1 and String(_toasts[0]).begins_with("The High-Five Machine stopped: an Eldritch cat"), "and says so (%s)" % str(_toasts))
+	G._tick_systems(step * 3.0, G.now())
+	check(fived.is_empty() and _toasts.size() == 1 and G.five_acc <= 1.0, "once, and it banks no high fives while it waits")
+	G.save_game()
+	G._reset_state()
+	G.load_game()
+	check(G.five_keep == ["eldritch"], "what it keeps is saved")
+	G.cash = 100000
+	var e := G.hire_cat()
+	check(not e.is_empty() and String(e["coat"]) == "eldritch", "you hire the kept cat")
+	G._tick_systems(0.01, G.now())
+	check(fived.size() == 1 and String(fived[0]["coat"]) == "long", "then the machine starts again at once (it was ready)")
+	G.cat_queue.push_front("eldritch")
+	G._tick_systems(step, G.now())
+	check(fived.size() == 1 and _toasts.filter(func(t): return String(t).begins_with("The High-Five Machine stopped")).size() == 2, "the next kept cat stops it again, with a new message (%s)" % str(_toasts))
+	G.set_five_keep("eldritch", false)
+	G._tick_systems(0.01, G.now())
+	check(fived.size() == 2 and String(fived[1]["coat"]) == "eldritch", "let go, it high-fives that coat too")
+	G.cat_fived.disconnect(cb)
+	G.crew.clear()
+
+
+func _hub() -> void:
+	var G := GameState
+	G.new_game()
+	G.cash = 100000
+	G.upgrades["five_machine"] = 1
+	G.cat_queue = ["eldritch", "long", "short", "hoarder"]
+	G.five_keep = ["eldritch"]
+	var hub = load("res://scenes/hub.tscn").instantiate()
+	add_child(hub)
+	await _frames(4)
+	# the tab row
+	check(hub.find_child("LootFilterButton", false, false) == null and hub.find_child("StatusButton", false, false) == null, "no LOOT or GUN [TAB] button in the Smokehouse")
+	var guide := hub.find_child("GuideButton", false, false) as Button
+	var menu := hub.find_child("MenuButton", false, false) as Button
+	check(guide != null and menu != null and guide.get_rect().end.x < menu.position.x and menu.get_rect().end.x <= 1032.0, "GUIDE and MENU share the end of the tab row")
+	check(InputMap.has_action("status") and hub.has_method("open_status"), "Tab (or C) still opens the flamethrower sheet")
+	hub.show_tab(0)
+	hub.loadout_tab.show_loot_filter()
+	await _frames(2)
+	check(hub.loadout_tab._sel.get("kind", "") == "loot", "the loot filter is on the Loadout tab")
+	# the tab pages' room
+	var page: Control = hub._tabs.get_current_tab_control()
+	check(page.size.x >= 1000.0 and page.size.y >= 600.0, "a tab page has its 1000 x 600 (%s)" % str(page.size))
+	# the cat counter: its toggles, its timer, on the screen
+	var cp: CatPanel = hub.cat_panel
+	var grid := cp.find_child("MachineKeeps", true, false) as GridContainer
+	check(grid != null and grid.get_child_count() == WorldDB.CATS.size(), "the counter has a toggle for every coat")
+	var kb := grid.get_node("Keep_eldritch") as Button
+	var kl := grid.get_node("Keep_long") as Button
+	check(kb.button_pressed and not kl.button_pressed, "pressed for the coats it keeps")
+	kl.toggled.emit(true)
+	check(G.five_keep.has("long"), "pressing one keeps that coat")
+	G.five_keep.erase("long")
+	G._tick_systems(1.0, G.now())
+	cp._refresh()
+	check(cp._timer.text.contains("MACHINE: STOPPED AT THE ELDRITCH CAT"), "the counter says the machine stopped, and at what")
+	var r := cp.get_global_rect()
+	var v: Control = cp.get_child(1)
+	check(r.end.x <= 1280.0 and v.get_global_rect().end.x <= r.end.x + 1.0, "the cat counter stays on the screen with its longest lines (%s)" % str(v.get_global_rect()))
+	# messages wrap
+	for i in 3:
+		hub.toast("Kept off: the Steeple Rope (Flicker wears it), the Spire Lance (out with Biscuit), the Forge Stoker (Clawdia wears it). A part is worn by one fighter at a time.", UITheme.BAD)
+	await _frames(2)
+	var tb: Control = hub._toasts
+	var last := tb.get_child(tb.get_child_count() - 1) as Label
+	check(last.autowrap_mode != TextServer.AUTOWRAP_OFF and tb.get_global_rect().end.x <= 1032.0 and tb.get_global_rect().end.y <= 720.0 and last.get_line_count() >= 2,
+		"long messages wrap and stay on the screen (%s)" % str(tb.get_global_rect()))
+	hub.queue_free()
+	await _frames(2)

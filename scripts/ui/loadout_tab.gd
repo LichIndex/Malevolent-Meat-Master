@@ -66,7 +66,7 @@ func _ready() -> void:
 
 	var slot_scroll := ScrollContainer.new()
 	slot_scroll.position = Vector2(0, 236)
-	slot_scroll.size = Vector2(320, 368)
+	slot_scroll.size = Vector2(320, 364)         # v0.9.8: 364 (was 368: it ran past the page)
 	slot_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	add_child(slot_scroll)
 	_slots = PanelKit.new()
@@ -219,7 +219,7 @@ func _equip_best() -> void:
 		GameState.blocked(String(r["held"]))
 
 
-## v0.7.2: open the loot filter (the hub's LOOT FILTER button).
+## v0.7.2: open the loot filter (its row on this tab; v0.9.8: the hub has no LOOT button any more).
 func show_loot_filter() -> void:
 	_select({"kind": "loot"})
 
