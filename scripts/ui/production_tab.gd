@@ -573,7 +573,7 @@ func _buy_farm() -> void:
 func _garage_panel() -> void:
 	_panel.header("Food truck", UITheme.ACCENT, "icon_wagon", "parked at %s" % WorldDB.DESTINATIONS[GameState.parked]["name"])
 	var fac := Market.faction_of_dest(GameState.parked)
-	_panel.note("THE CREW SELLS COOKED MEAT FROM THE COUNTER, EVEN WHILE YOU FIGHT. PARK IT ON THE MAP TAB.", UITheme.TEXT)
+	_panel.note("THE CREW SELLS COOKED MEAT FROM THE COUNTER, EVEN WHILE YOU FIGHT. " + ("THE CHEF PARKS IT (KITCHEN > CHEF)." if GameState.chef_parks() else "PARK IT ON THE MAP TAB."), UITheme.TEXT)
 	_panel.stat("Selling to", "Neutral market (x0.9)" if fac == "" else String(WorldDB.FACTIONS[fac]["name"]))
 	_panel.stat("Cooked waiting", "%d cuts" % GameState.cooked_count())
 	_panel.note(GameState.market_text(), UITheme.HOT if GameState.glut_factor() > 1.0001 else UITheme.TEXT_DIM)      # v0.7.7: the glut

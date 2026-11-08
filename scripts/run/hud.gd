@@ -151,7 +151,7 @@ func _build() -> void:
 	_dest_label = UITheme.label("", UITheme.SIZE_SMALL, UITheme.TEXT_DIM)
 	_dest_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	var d: Dictionary = run.dest
-	_dest_label.text = ("WEEKLY GAUNTLET  ·  " if run.gauntlet else "") + String(d["name"]).to_upper() + ("" if run.dial == 0 else "  ·  HEAT %d" % run.dial)
+	_dest_label.text = ("WEEKLY GAUNTLET  ·  " if run.gauntlet else "") + String(d["name"]).to_upper()
 	tc.add_child(_dest_label)
 	var trow := HBoxContainer.new()
 	trow.alignment = BoxContainer.ALIGNMENT_CENTER

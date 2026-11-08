@@ -181,7 +181,6 @@ const SCRAP_METAL_BASE := 1             # ...plus Scrap Metal: 1 + 2 per tier. N
 const SCRAP_METAL_PER_TIER := 2
 static var ELITE_CHANCE_BASE := 0.01
 static var ELITE_CHANCE_PER_THREAT := 0.002
-const ELITE_CHANCE_PER_HEAT := 0.01
 static var ELITE_POOL_MULT := 3.0
 # v0.9.3: map bosses (BossDB). Every BOSS_CHECK s with none alive, a boss comes with chance
 # (threat - BOSS_FROM) x BOSS_CHANCE_PER_THREAT, at most BOSS_CHANCE_MAX. Its pools are BOSS_POOL_MULT
@@ -234,12 +233,7 @@ const SHARDS_PER_BREAKDOWN := 10
 static var SHARD_TAPER := 0.75                 # v0.8.2: set pieces break down for x(1 - 0.75 x the share of set blueprints you own)
 const SET_BLUEPRINT_COST := 30
 
-# ======================================================================= destination heat dial
-const HEAT_DIAL_MAX := 5
-const HEAT_DIAL_GROWTH := 0.03          # added to every growth rate per level
-const HEAT_DIAL_DROPS := 0.25           # set/blueprint/crate chance +25% per level
-const HEAT_DIAL_MEAT := 0.15
-const HEAT_DIAL_MATS := 0.20
+# (v0.9.11: the destination heat dial is gone)
 
 # ======================================================================= cats
 const CAT_INTERVAL := 20.0

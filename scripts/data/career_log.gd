@@ -290,7 +290,7 @@ static func _now(L: PackedStringArray) -> void:
 	L.append("  blueprints: stills %s; set pieces %d; lanes %d" % [str(G.still_blueprints), G.set_blueprints.size(), G.lane_blueprints.size()])
 	for e in G.crew:
 		L.append("  crew: %s (%s, %s): %d trips, %d kills; kit %s" % [e["name"], e["coat"], G.crew_status(e), int(e.get("trips", 0)), int(e.get("kills", 0)), G._crew_kit_text(e)])
-	L.append("  loadouts saved: %d; heat dials %s; destination %s" % [G.loadouts.size(), str(G.heat_dial), G.destination])
+	L.append("  loadouts saved: %d; destination %s" % [G.loadouts.size(), G.destination])
 
 
 ## v0.8.0: the ledger (GameState.ledger): every resource earned and spent since it began (a save from

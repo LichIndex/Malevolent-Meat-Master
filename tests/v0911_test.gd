@@ -1,0 +1,241 @@
+extends Node
+## v0.9.11 checks: the build's identity; the heat dial is gone; every 8-Ball run starts as high as the
+## dial may go; every cat has its own goal list (and an older save's crew list splits up); the chef
+## parks the truck (a reputation goal's faction first, then the best price), brews for whoever it sells
+## to, keeps rare and needed ingredients, and feeds the surplus to the Shoggoth; the guide.
+##   godot --headless --path . res://tests/v0911_test.tscn
+
+const TEST_SAVE := "user://v0911_test_save.json"
+
+var passed := 0
+var failed := 0
+
+
+func check(cond: bool, what: String) -> void:
+	if cond:
+		passed += 1
+		print("PASS ", what)
+	else:
+		failed += 1
+		print("FAIL ", what)
+
+
+func _ready() -> void:
+	GameState.save_path = TEST_SAVE
+	GameState.slot_base = TEST_SAVE
+	_identity()
+	_no_heat_dial()
+	_start_high()
+	_cat_lists()
+	_chef_parks()
+	_chef_care()
+	_guide()
+	GameState.autosave = false
+	var real := ProjectSettings.globalize_path(TEST_SAVE)
+	for f in DirAccess.get_files_at(real.get_base_dir()):
+		if f.begins_with(real.get_file().trim_suffix(".json")):
+			DirAccess.remove_absolute(real.get_base_dir().path_join(f))
+	print("v0.9.11 checks: %d passed, %d failed" % [passed, failed])
+	get_tree().quit(1 if failed > 0 else 0)
+
+
+func _identity() -> void:
+	var dir := String(ProjectSettings.get_setting("application/config/custom_user_dir_name"))
+	check(dir == "MalevolentMeatMaster_v0911" and GameState.SAVE_PATH == "user://meatmaster_v0911_save.json", "v0.9.11 keeps its own save folder and file")
+	var e: Array = GameState.OLD_SAVES[0]
+	check(str(e[0]) == "v0.9.10" and str(e[2]) == "meatmaster_v0910_save.json" and e.size() == 5 and int(e[4]) == 3, "a v0.9.10 save is offered first, slot by slot")
+	check(Wiki._version() == "v0.9.11", "the guide is for v0.9.11")
+	var mm := (load("res://scenes/main_menu.tscn") as PackedScene).instantiate()
+	check((mm.get_node("Footer") as Label).text.begins_with("v0.9.11"), "the main menu says v0.9.11")
+	mm.free()
+
+
+func _save_dict() -> Dictionary:
+	var G := GameState
+	G.autosave = true
+	G.save_game()
+	G.autosave = false
+	var f := FileAccess.open(G.save_path, FileAccess.READ)
+	return JSON.parse_string(f.get_as_text()) if f else {}
+
+
+func _no_heat_dial() -> void:
+	var G := GameState
+	G.new_game()
+	G.set_dial("outskirts", 3)
+	check(G.dial("outskirts") == 0, "the heat dial is gone: setting it does nothing")
+	var g0 := G.growth("outskirts", "health")
+	var d := _save_dict()
+	check(not d.has("heat_dial"), "and the save has no dials")
+	d["heat_dial"] = {"outskirts": 5, "rust_flats": 3}
+	check(G._load_data(d) and G.dial("outskirts") == 0 and is_equal_approx(G.growth("outskirts", "health"), g0), "an older save's dials are ignored (growth as at 0)")
+	check(not Wiki.markdown().contains("heat dial") and not Wiki.markdown().contains("heat-dial"), "and the guide no longer mentions it")
+
+
+func _start_high() -> void:
+	var G := GameState
+	G.new_game()
+	G.hire_eightball()
+	G.best_threat_at["outskirts"] = 20
+	G.stats["best_threat"] = 20
+	var top := G.start_dial_max("outskirts")
+	check(top == 20 - int(Balance.START_THREAT_GAP), "the dial's top is your best minus %d (%d)" % [int(Balance.START_THREAT_GAP), top])
+	check(G.start_mode() == "push" and G._goal_start({"start": "farm"}, "outskirts") == top and G._goal_start({}, "outskirts") == top, "every 8-Ball run starts as high as it may")
+	check(G._goal_start({"start": "farm"}, "outskirts", 2) == top - 2, "2 deaths in a row still lower it")
+
+
+func _cat_lists() -> void:
+	var G := GameState
+	G.new_game()
+	G.cash = 1000000
+	G.hire_eightball()
+	G.add_goal({"kind": "mats", "mat": "chem", "amount": 999999}, "crew")
+	check(G.goal_list("crew").size() == 1 and G.goal_lists() == ["eb", "cat:0"], "with no cats, the crew's goals wait on one list")
+	G.cat_queue = ["long", "short", "mutant"]
+	var a := G.hire_cat()
+	var b := G.hire_cat()
+	var ia := int(a["id"])
+	var ib := int(b["id"])
+	check(G.goal_lists() == ["eb", "cat:%d" % ia, "cat:%d" % ib], "then the 8-Ball's list and one for every cat")
+	check(G.cat_goals(ia).size() == 1 and G.cat_goals(ib).is_empty(), "the first cat hired takes the goals set before")
+	G.add_goal({"kind": "mats", "mat": "bits", "amount": 999999}, "cat:%d" % ib)
+	G.order_ad("grease_bomber", ib)
+	check(G.cat_goals(ib).size() == 2 and G.list_of(G.cat_goals(ib)[1]) == "cat:%d" % ib and G.goals().is_empty(), "an order for a cat goes on its own list")
+	check(G.crew_goals().size() == 3, "crew_goals() is every cat's list")
+	var pa := G.crew_plan(ia)
+	var pb := G.crew_plan(ib)
+	check(G.goal_kind(pa["goal"]) == "mats" and String(pa["goal"]["mat"]) == "chem" and G.goal_kind(pb["goal"]) == "mats" and String(pb["goal"]["mat"]) == "bits",
+		"each cat works its own list (%s, %s)" % [G.goal_label(pa["goal"]), G.goal_label(pb["goal"])])
+	check(G.list_name("cat:%d" % ia) == "%s's" % a["name"], "a list has its cat's name")
+	check(G.swap_goal_list(0, "cat:%d" % ia) and G.cat_goals(ib).size() == 3 and G.cat_goals(ia).is_empty(), "<> hands a goal to the next list")
+	check(G.swap_goal_list(2, "cat:%d" % ib) and G.goals().size() == 1, "and from the last cat back to the 8-Ball's")
+	# saved, and an older save's one crew list
+	var d := _save_dict()
+	check(G._load_data(d.duplicate(true)) and G.cat_goals(ib).size() == 2 and G.goals().size() == 1, "every cat's list is saved")
+	var eb: Dictionary = d["eightball"]
+	eb.erase("cat_goals")
+	eb["crew_goals"] = [{"kind": "mats", "mat": "scrap", "amount": 500}, {"ad": "fry_cook", "for": ia}]
+	check(G._load_data(d) and G.cat_goals(ia).size() == 2 and G.cat_goals(ib).size() == 1 and G.goal_kind(G.cat_goals(ib)[0]) == "mats",
+		"an older save's crew list splits: a cat's order to its list, the other goals to every cat")
+	G.dismiss_crew(ib)
+	check(G.goal_lists() == ["eb", "cat:%d" % ia], "letting a cat go takes its list")
+
+
+func _fresh_chef() -> void:
+	var G := GameState
+	G.new_game()
+	G.cash = 1000000
+	G.stats["best_threat"] = 30
+	G.upgrades["engine"] = 9
+	for f in WorldDB.FACTIONS:
+		G.rep[f] = 200.0
+	G.recipes = WorldDB.RECIPES.keys()
+	G.hire_chef()
+	G.sauces = []
+	G.pots = []
+
+
+func _chef_parks() -> void:
+	var G := GameState
+	_fresh_chef()
+	check(G.chef_parks() and G.chef_overflow(), "a new chef parks the truck and feeds the surplus")
+	# the best price: cooked lots of one faction's favourite cut and taste
+	var fav := ""
+	for f in WorldDB.FACTION_ORDER:
+		if G.faction_dest(f) != "outskirts" and G.dest_unlocked(G.faction_dest(f)):
+			fav = f
+			break
+	var t := G.now()
+	G.cooked_meat = [{"cut": WorldDB.FACTIONS[fav]["cut"], "qty": 100, "value": 5.0, "fresh": 1.0, "taste": Market.ideal(fav, t), "value_mult": 1.0, "recipe": "basic_rub"}]
+	G.parked = "outskirts"
+	var pick := G.chef_park_pick(t)
+	check(pick != "outskirts" and Market.faction_of_dest(pick) != "", "it parks where its meat pays most (%s, made for %s)" % [pick, fav])
+	G.chef.erase("park_at")
+	G._chef_work(t)
+	check(G.parked == pick, "and moves the truck there")
+	# a reputation goal's faction first
+	G.hire_eightball()
+	var low := ""
+	for f in WorldDB.FACTION_ORDER:
+		if f != Market.faction_of_dest(pick) and G.dest_unlocked(G.faction_dest(f)):
+			low = f
+			break
+	G.rep[low] = 0.0
+	G.add_goal({"kind": "rep", "fac": low, "level": 2})
+	check(G.chef_park_pick(t) == G.faction_dest(low), "a reputation goal's faction comes first (%s)" % low)
+	G.set_chef_parks(false)
+	G.parked = "outskirts"
+	G._chef_work(t + 600.0)
+	check(G.parked == "outskirts", "switched off, it leaves the truck alone")
+
+
+func _chef_care() -> void:
+	var G := GameState
+	_fresh_chef()
+	G.chef["parks"] = false
+	for ing in WorldDB.INGREDIENTS:
+		G.ingredients[ing] = 0
+	var rare := ""
+	var common := ""
+	for ing in WorldDB.INGREDIENTS:
+		if bool(WorldDB.INGREDIENTS[ing].get("rare", false)):
+			rare = ing if rare == "" else rare
+		elif common == "":
+			common = ing
+	G.ingredients[rare] = 5
+	G.ingredients[common] = 5
+	G.raw_meat = [{"cut": "shank", "qty": 200, "value": 1.0, "fresh": 1.0}]
+	G._chef_work(G.now())
+	check(G.pots.size() >= 1 and int(G.ingredients[rare]) == 5, "it never brews with a rare ingredient")
+	# a feast's ingredients are kept
+	G.pots = []
+	G.ingredients[rare] = 0
+	var fid: String = WorldDB.FEASTS.keys()[0]
+	G.feast_auto = fid
+	var need: Dictionary = G.feast_cost(fid)["ings"]
+	for ing in need:
+		G.ingredients[ing] = int(need[ing])
+	var r := G._chef_ing_reserve()
+	check(need.keys().all(func(ing): return int(r.get(ing, 0)) >= int(need[ing])), "what the every-run feast needs is kept")
+	G.feast_auto = ""
+	# out of ingredients: it says so once
+	for ing in WorldDB.INGREDIENTS:
+		G.ingredients[ing] = 0
+	G.chef.erase("out_told")                     # (the brews above may have used the last of them already)
+	var told := []
+	var cb := func(text, _c): told.append(String(text))
+	G.notify.connect(cb)
+	G._chef_work(G.now())
+	G._chef_work(G.now() + 1.0)
+	G.notify.disconnect(cb)
+	check(told.filter(func(x): return x.contains("out of ingredients")).size() == 1, "out of ingredients: it says so once")
+	# the surplus goes to the Shoggoth
+	G.pots = []
+	G.sauces = []
+	var keep := G.chef_raw_keep()
+	G.raw_meat = [{"cut": "shank", "qty": keep + 500, "value": 2.0, "fresh": 0.5}]
+	var c0 := G.cash
+	G._chef_feed_surplus({})
+	check(G.raw_count() == keep and int(G.chef.get("fed", 0)) == 500 and G.cash > c0,
+		"raw meat past what the pots can sauce before it spoils (%d) goes to the Shoggoth Hatch (%d left, %d fed, +$%d)" % [keep, G.raw_count(), int(G.chef.get("fed", 0)), G.cash - c0])
+	G.chef["overflow"] = false
+	G.raw_meat = [{"cut": "shank", "qty": keep + 500, "value": 2.0, "fresh": 0.5}]
+	G._chef_work(G.now())
+	check(G.raw_count() >= keep + 500 - 60 * G.pot_count(), "switched off, it keeps it")
+	# fatigue counts in its brew
+	G.chef["overflow"] = true
+	var fac: String = WorldDB.FACTION_ORDER[0]
+	G.ingredients[common] = 5
+	var b0 := G.chef_best_brew(fac)
+	var dom := Market.dominant_taste(b0["taste"])
+	G.fatigue[fac][dom] = Balance.FATIGUE_MAX
+	var b1 := G.chef_best_brew(fac)
+	check(not b0.is_empty() and not b1.is_empty() and (b1["taste"] != b0["taste"] or is_equal_approx(Market.fatigue_mult(b1["taste"], fac), Market.fatigue_mult(b0["taste"], fac))),
+		"a tired taste counts against a brew (it rotates when another taste pays more)")
+	G.fatigue[fac][dom] = 0.0
+
+
+func _guide() -> void:
+	var md := Wiki.markdown()
+	check(md.contains("Every cat has its own list") and md.contains("PARKS THE TRUCK") and md.contains("FEEDS THE SURPLUS TO THE SHOGGOTH") and md.contains("as high as the map's START THREAT dial may go"),
+		"the guide has the cats' lists, the chef's parking and surplus, and the 8-Ball's start")

@@ -11,7 +11,7 @@ signal wallet_changed                # v0.8.3: only amounts changed (Sprinkles, 
 signal notify(text: String, color: Color)
 signal cat_fived(res: Dictionary)          # v0.9.7: the High-Five Machine high-fived a cat
 
-const SAVE_PATH := "user://meatmaster_v0910_save.json"
+const SAVE_PATH := "user://meatmaster_v0911_save.json"
 ## v0.7.10: three save slots. Slot 1 is SAVE_PATH; slots 2 and 3 add "_2" and "_3" before ".json"
 ## (slot_path). The slot last played is remembered in Settings (save_slot).
 const SLOT_COUNT := 3
@@ -68,7 +68,6 @@ var meat_farm := {}                  # v0.9.10: the Mystery Meat Farm ({} = not 
 # ---- truck + world
 var parked: String = "outskirts"
 var destination: String = "outskirts"
-var heat_dial := {}                  # dest -> level
 # v0.8.0: one entry per faction in WorldDB.FACTIONS (filled by _reset_state)
 var rep := {}
 var fatigue := {}
@@ -346,7 +345,6 @@ func _reset_state() -> void:
 	smoker_target = ""
 	parked = "outskirts"
 	destination = "outskirts"
-	heat_dial = {}
 	rep = {}
 	fatigue = {}
 	rep_rewards_claimed = {}
@@ -424,7 +422,7 @@ func save_game() -> void:
 		"raw_meat": raw_meat, "sauced_meat": sauced_meat, "smoker": smoker, "cooked_meat": cooked_meat,
 		"sauces": sauces, "pots": pots, "smoker_target": smoker_target,
 		"smoker_cook": smoker_cook, "smoker_hold": smoker_hold, "loot_filter": loot_filter,
-		"parked": parked, "destination": destination, "heat_dial": heat_dial, "rep": rep, "fatigue": fatigue,
+		"parked": parked, "destination": destination, "rep": rep, "fatigue": fatigue,
 		"rep_rewards_claimed": rep_rewards_claimed, "sell_acc": sell_acc, "sales_today": sales_today,
 		"cat_queue": cat_queue, "cat_acc": cat_acc, "five_acc": five_acc, "five_on": five_on, "five_keep": five_keep, "stats": stats, "best_threat_at": best_threat_at,
 		"last_tick": last_tick, "in_run": in_run,
@@ -509,6 +507,7 @@ func _set_aside(path: String) -> String:
 ## Saves from earlier versions, newest first: label, user folder, file, save version.
 ## Each version keeps its own user folder, so playing one never touches another.
 const OLD_SAVES := [
+	["v0.9.10", "MalevolentMeatMaster_v0910", "meatmaster_v0910_save.json", 3, 3],
 	["v0.9.9", "MalevolentMeatMaster_v099", "meatmaster_v099_save.json", 3, 3],
 	["v0.9.8", "MalevolentMeatMaster_v098", "meatmaster_v098_save.json", 3, 3],
 	["v0.9.7", "MalevolentMeatMaster_v097", "meatmaster_v097_save.json", 3, 3],
@@ -828,9 +827,7 @@ func _load_data(d: Dictionary) -> bool:
 		parked = "outskirts"
 	if not WorldDB.DESTINATIONS.has(destination):
 		destination = "outskirts"
-	heat_dial = {}
-	for k in d.get("heat_dial", {}):
-		heat_dial[k] = int(d["heat_dial"][k])
+	# (v0.9.11: an older save's heat dials are ignored: the dial is gone)
 	for fac in rep:
 		rep[fac] = float(d.get("rep", {}).get(fac, 0.0))
 		var fa: Array = d.get("fatigue", {}).get(fac, [0, 0, 0])
@@ -3458,14 +3455,14 @@ func unlock_text(id: String) -> String:
 	return ""
 
 
-func dial(dest: String) -> int:
-	return int(heat_dial.get(dest, 0))
+## v0.9.11: the heat dial is gone (it got in the way of farming): every run plays as at the old dial 0.
+## Kept for older callers (the lab, older tests): always 0, and setting it does nothing.
+func dial(_dest: String) -> int:
+	return 0
 
 
-func set_dial(dest: String, v: int) -> void:
-	heat_dial[dest] = clampi(v, 0, Balance.HEAT_DIAL_MAX)
-	_note("MAP", "%s heat dial %d" % [dest, v])
-	_commit()
+func set_dial(_dest: String, _v: int) -> void:
+	pass
 
 
 ## v0.7.7: the highest START THREAT open at a destination: your best there minus the gap.
@@ -3488,7 +3485,7 @@ func growth(dest: String, pool: String) -> float:
 	var g := float(WorldDB.DESTINATIONS[dest]["growth"][pool])
 	if Balance.DEST_GROWTH.has(dest) and Balance.DEST_GROWTH[dest].has(pool):
 		g = float(Balance.DEST_GROWTH[dest][pool])
-	return g + Balance.GROWTH_BONUS + Balance.HEAT_DIAL_GROWTH * dial(dest)
+	return g + Balance.GROWTH_BONUS
 
 
 func park(dest: String) -> void:
@@ -3765,7 +3762,7 @@ func hire_eightball() -> bool:
 		return false
 	eightball = {"on": false, "since": now(), "runs": 0, "orders": [], "picks": true, "bought": 0, "auto_equip": true, "matched": 0,
 		"crew_farm": false, "crew_minutes": 60, "crew_sent": 0, "craft": false, "crafted": 0,
-		"scrap_unwanted": false, "crew_goals": [], "start_mode": "comfort", "idle": "rep", "crew_idle": "follow",
+		"scrap_unwanted": false, "cat_goals": {}, "start_mode": "comfort", "idle": "rep", "crew_idle": "follow",
 		"gauntlet": false, "gauntlet_week": -1, "temper": false, "tempered": 0}
 	_note("EIGHTBALL", "hired the Magic 8-Ball")
 	notify.emit("The Magic 8-Ball is on the shelf: switch it on to schedule Shoggoth runs", UITheme.ACCENT)
@@ -4529,7 +4526,7 @@ func _order_after_run(fresh: Array) -> Dictionary:
 func _eightball_defaults() -> void:
 	for k in [["picks", true], ["orders", []], ["auto_equip", true], ["matched", 0], ["crew_farm", false],
 			["crew_minutes", 60], ["crew_sent", 0], ["craft", false], ["crafted", 0], ["scrap_unwanted", false],
-			["crew_goals", []], ["start_mode", "comfort"], ["idle", "rep"], ["crew_idle", "follow"], ["gauntlet", false],
+			["cat_goals", {}], ["start_mode", "comfort"], ["idle", "rep"], ["crew_idle", "follow"], ["gauntlet", false],
 			["gauntlet_week", -1], ["temper", false], ["tempered", 0]]:
 		if not eightball.has(k[0]):
 			eightball[k[0]] = k[1]
@@ -4560,21 +4557,23 @@ func crew_dest() -> String:
 	return String(crew_plan().get("dest", ""))
 
 
-## v0.8.4: what the crew works now: {"dest", "why", "start", ...} plus "goal" (the crew goal, or {}).
-func crew_plan() -> Dictionary:
+## v0.8.4: what a cat works now: {"dest", "why", "start", ...} plus "goal" (its goal, or {}).
+## v0.9.11: each cat from its own list (cat_id -1: the first cat's, for the panels).
+func crew_plan(cat_id := -1) -> Dictionary:
 	memo_begin()                                 # v0.8.6: each goal planned once
-	var out := _crew_plan()
+	var out := _crew_plan(cat_id)
 	memo_end()
 	return out
 
 
-func _crew_plan() -> Dictionary:
+func _crew_plan(cat_id := -1) -> Dictionary:
 	if eightball.is_empty():
 		return {}
-	var lp := list_plan("crew")
+	var which := ("cat:%d" % cat_id) if cat_id >= 0 else "crew"
+	var lp := list_plan(which)
 	var p: Dictionary = (lp["plan"] as Dictionary).duplicate()
 	if not p.has("dest") and not lp["goal"].is_empty():
-		p = idle_plan("crew").duplicate()
+		p = idle_plan(which).duplicate()
 		lp["goal"] = {}
 	p["goal"] = lp["goal"]
 	return p
@@ -4590,15 +4589,16 @@ func crew_autosend() -> Array:
 		return sent                                  # v0.8.6: nobody to send (no planning every 5 s)
 	if not orders().is_empty():
 		_check_orders()
-	var cp := crew_plan()                            # v0.8.4: the crew's list
-	var dest := String(cp.get("dest", ""))
-	if not WorldDB.DESTINATIONS.has(dest) or not dest_unlocked(dest):
-		return sent
-	var cg: Dictionary = cp.get("goal", {})
 	var minutes := int(eightball.get("crew_minutes", 60))
+	var where := []
 	for e in crew:
 		if crew_away(e) or crew_rest_left(e) > 0.0:
 			continue
+		var cp := crew_plan(int(e["id"]))            # v0.9.11: each cat works its own list
+		var dest := String(cp.get("dest", ""))
+		if not WorldDB.DESTINATIONS.has(dest) or not dest_unlocked(dest):
+			continue
+		var cg: Dictionary = cp.get("goal", {})
 		var mine := order_of(int(e["id"]))           # v0.8.2: a cat with an order wears it first
 		if not mine.is_empty() and bool(eightball.get("auto_equip", true)):
 			equip_order(mine)
@@ -4610,12 +4610,12 @@ func crew_autosend() -> Array:
 			continue
 		if crew_send(int(e["id"]), dest, th, minutes):
 			sent.append(String(e["name"]))
+			where.append("%s to %s (%s)" % [String(e["name"]), dest, goal_label(cg) if not cg.is_empty() else String(cp.get("why", "the 8-Ball's pick"))])
 			eightball["crew_sent"] = int(eightball.get("crew_sent", 0)) + 1
 			if not cg.is_empty():
 				e["trip"]["goal"] = _goal_key(cg)
 	if not sent.is_empty():
-		_note("EIGHTBALL", "sent %s to %s for %dm (%s)" % [", ".join(PackedStringArray(sent)), dest, minutes,
-			goal_label(cg) if not cg.is_empty() else String(cp.get("why", "the 8-Ball's pick"))])
+		_note("EIGHTBALL", "sent %s for %dm" % ["; ".join(PackedStringArray(where)), minutes])
 	return sent
 
 
@@ -5022,7 +5022,9 @@ func _sanitize_chef(c) -> Dictionary:
 	var coat := String(d.get("coat", "long"))
 	return {"name": String(d["name"]), "coat": coat if WorldDB.CATS.has(coat) else "long", "since": float(d.get("since", 0.0)),
 		"paid": maxi(0, int(d.get("paid", 0))), "brews": maxi(0, int(d.get("brews", 0))), "sauced": maxi(0, int(d.get("sauced", 0))),
-		"contracts": bool(d.get("contracts", false)), "contracts_done": maxi(0, int(d.get("contracts_done", 0)))}     # v0.9.10
+		"contracts": bool(d.get("contracts", false)), "contracts_done": maxi(0, int(d.get("contracts_done", 0))),     # v0.9.10
+		"parks": bool(d.get("parks", true)), "overflow": bool(d.get("overflow", true)), "moves": maxi(0, int(d.get("moves", 0))),     # v0.9.11
+		"fed": maxi(0, int(d.get("fed", 0)))}
 
 
 ## Portions of sauce on hand or brewing.
@@ -5126,10 +5128,13 @@ func _chef_work(t: float) -> void:
 	if chef.is_empty():
 		return
 	var hold_cuts := {}
-	_ing_reserve = {}
+	_ing_reserve = _chef_ing_reserve()            # v0.9.11: rare ingredients, a contract's and the feast's are kept
+	if chef_parks():
+		_chef_park(t)
 	if chef_contracts_on():
 		hold_cuts = _chef_contracts(t)
-	var fac := target_faction()
+	# v0.9.11: it brews for whoever the truck sells to (its own parking spot), unless it doesn't park
+	var fac := Market.faction_of_dest(parked) if chef_parks() else target_faction()
 	var guard := 0
 	while _raw_free(hold_cuts) > 0 and not sauces.is_empty() and guard < 50:
 		guard += 1
@@ -5152,7 +5157,164 @@ func _chef_work(t: float) -> void:
 			break
 		chef["brews"] = int(chef.get("brews", 0)) + 1
 		journal("CHEF", "brewed %s %s for %s (x%.2f)" % [b["recipe"], str(b["ings"]), fac if fac != "" else "neutral", float(b["fit"])])
+	# v0.9.11: it says once when it has nothing left to brew with (ingredients it may use)
+	var any_ing := false
+	for id in WorldDB.INGREDIENTS:
+		if int(ingredients.get(id, 0)) - int(_ing_reserve.get(id, 0)) > 0:
+			any_ing = true
+			break
+	if not any_ing and not bool(chef.get("out_told", false)):
+		chef["out_told"] = true
+		notify.emit("Chef %s is out of ingredients it may use: its sauces are bare recipes until you bring more" % String(chef["name"]), UITheme.BAD)
+		journal("CHEF", "out of ingredients")
+	elif any_ing:
+		chef.erase("out_told")
+	if chef_overflow():
+		_chef_feed_surplus(hold_cuts)
 	_ing_reserve = {}
+
+
+# ----------------------------------------------------------------------- v0.9.11: a more careful chef
+func chef_parks() -> bool:
+	return not chef.is_empty() and bool(chef.get("parks", true))
+
+
+func chef_overflow() -> bool:
+	return not chef.is_empty() and bool(chef.get("overflow", true))
+
+
+func set_chef_parks(on: bool) -> void:
+	if chef.is_empty():
+		return
+	chef["parks"] = on
+	chef.erase("park_at")
+	_note("CHEF", "parks the truck %s" % ("on" if on else "off"))
+	if on:
+		_chef_park(now())
+	_commit()
+
+
+func set_chef_overflow(on: bool) -> void:
+	if chef.is_empty():
+		return
+	chef["overflow"] = on
+	_note("CHEF", "feeds the surplus to the Shoggoth %s" % ("on" if on else "off"))
+	_commit()
+
+
+## Ingredients the chef never brews with: every rare one (they're yours), what open contracts need, and
+## what the feast cooked before every run needs.
+func _chef_ing_reserve() -> Dictionary:
+	var r := {}
+	for id in WorldDB.INGREDIENTS:
+		if bool(WorldDB.INGREDIENTS[id].get("rare", false)):
+			r[id] = int(ingredients.get(id, 0))
+	for fo in _chef_offers():
+		var o: Dictionary = fo[1]
+		r[o["ing"]] = int(r.get(o["ing"], 0)) + int(o["ing_n"])
+	if feast_auto != "":
+		var fc: Dictionary = feast_cost(feast_auto)["ings"]
+		for ing in fc:
+			r[ing] = int(r.get(ing, 0)) + int(fc[ing])
+	return r
+
+
+## Where the chef parks the truck: a reputation or favor goal's faction first (sales earn reputation),
+## otherwise the faction that pays the most for what's cooked and coming (it moves for 10% more).
+## Looks at most once a minute.
+func chef_park_pick(t: float) -> String:
+	for which in goal_lists():
+		for g in goal_list(which):
+			var k := goal_kind(g)
+			if (k != "rep" and k != "favor") or goal_paused(g) or bool(g.get("hold", false)) or goal_done(g):
+				continue
+			var f := String(g.get("fac", ""))
+			if f == "" and k == "rep":
+				var below := _factions_below(int(g.get("level", 1)))
+				f = String(below[0]) if not below.is_empty() else ""
+			var d := faction_dest(f) if f != "" else ""
+			if d != "" and dest_unlocked(d):
+				return d
+	var lots := []
+	for l in cooked_meat + smoker + sauced_meat:
+		lots.append(l)
+	if lots.is_empty():
+		return parked
+	var best := parked
+	var here := _park_value(parked, lots, t)
+	var best_v := here
+	for d in WorldDB.DEST_ORDER:
+		if not dest_unlocked(d) or d == parked:
+			continue
+		var f := Market.faction_of_dest(d)
+		if f != "" and faction_dest(f) != d:
+			continue                               # (one place a faction)
+		var v := _park_value(d, lots, t)
+		if v > best_v:
+			best_v = v
+			best = d
+	return best if best_v > here * 1.1 else parked
+
+
+func _park_value(dest: String, lots: Array, t: float) -> float:
+	var f := Market.faction_of_dest(dest)
+	var v := 0.0
+	for l in lots:
+		if l.has("taste"):
+			v += Market.unit_price(l, f, t) * int(l["qty"])
+	return v
+
+
+func _chef_park(t: float) -> void:
+	if t - float(chef.get("park_at", -INF)) < 60.0:
+		return
+	chef["park_at"] = t
+	var d := chef_park_pick(t)
+	if d != "" and d != parked and dest_unlocked(d):
+		parked = d
+		chef["moves"] = int(chef.get("moves", 0)) + 1
+		_note("CHEF", "parked the truck at %s" % d)
+
+
+## Raw meat past what the pots can sauce before it reaches its spoilage floor goes to the Shoggoth Hatch
+## (the least valuable first), so it isn't left to rot.
+func chef_raw_keep() -> int:
+	var per_hour := float(pot_count() * Balance.BATCH_PORTIONS) * 3600.0 / maxf(1.0, brew_time())
+	var rate := Balance.RAW_DECAY_PER_HOUR * pow(Balance.FREEZER_DECAY_MULT, int(upgrades["freezer"]))
+	var hours := (1.0 - Balance.RAW_FLOOR) / maxf(0.001, rate)
+	return int(per_hour * hours) + sauce_coming()
+
+
+func _chef_feed_surplus(hold_cuts: Dictionary) -> void:
+	var excess := _raw_free(hold_cuts) - chef_raw_keep()
+	if excess <= 0:
+		return
+	raw_meat.sort_custom(func(a, b): return float(a["value"]) * float(a["fresh"]) < float(b["value"]) * float(b["fresh"]))
+	var paid := 0.0
+	var fed := 0
+	var i := 0
+	while excess > 0 and i < raw_meat.size():
+		var l: Dictionary = raw_meat[i]
+		if hold_cuts.has(String(l["cut"])):
+			i += 1
+			continue
+		var n := mini(excess, int(l["qty"]))
+		paid += float(l["value"]) * Balance.SHOGGOTH_MULT * n
+		l["qty"] = int(l["qty"]) - n
+		excess -= n
+		fed += n
+		if int(l["qty"]) <= 0:
+			raw_meat.remove_at(i)
+		else:
+			i += 1
+	_sale_acc += paid
+	var got := int(floor(_sale_acc))
+	_sale_acc -= got
+	cash += got
+	book("cash", got, "the shoggoth hatch")
+	book("cuts", -fed, "the shoggoth hatch")
+	chef["fed"] = int(chef.get("fed", 0)) + fed
+	journal("CHEF", "fed %d surplus raw cuts to the Shoggoth" % fed)
 
 
 # ----------------------------------------------------------------------- v0.9.10: the chef's contracts
@@ -5206,7 +5368,6 @@ func _chef_contracts(t: float) -> Dictionary:
 				chef["contracts_done"] = int(chef.get("contracts_done", 0)) + 1
 				journal("CHEF", "delivered the %s contract" % f)
 			continue
-		_ing_reserve[o["ing"]] = int(_ing_reserve.get(o["ing"], 0)) + int(o["ing_n"])
 		var need := int(o["cuts"]) - contract_cuts_have(o)
 		if need <= 0:
 			continue
@@ -5342,7 +5503,8 @@ func chef_best_brew(fac: String = "", t: float = -1.0) -> Dictionary:
 					n_used += 1
 					if bool(WorldDB.INGREDIENTS[ing].get("rare", false)):
 						n_rare += 1
-			var score := fit * float(rd.get("value", 1.0)) - 0.002 * n_used - 0.01 * n_rare
+			# v0.9.11: what it will sell for: the faction's fatigue with that taste counts (so it rotates)
+			var score := fit * float(rd.get("value", 1.0)) * (Market.fatigue_mult(taste, fac) if fac != "" else 1.0) - 0.002 * n_used - 0.01 * n_rare
 			if score > best_score:
 				best_score = score
 				best = {"recipe": r, "ings": combo, "dials": dials, "taste": taste, "fit": fit}
@@ -6102,6 +6264,11 @@ func hire_cat() -> Dictionary:
 			  "trip": {}, "rest_until": 0.0, "trips": 0, "kills": 0, "report": {}}
 	next_crew_id += 1
 	crew.append(e)
+	if crew.size() == 1 and not eightball.is_empty() and eightball.get("cat_goals", null) is Dictionary:
+		var lists: Dictionary = eightball["cat_goals"]       # v0.9.11: goals set for the crew before any cat: the first cat's
+		if lists.has("0"):
+			lists[str(e["id"])] = lists["0"]
+			lists.erase("0")
 	_fix_crew_tanks(e)
 	notify.emit("%s the %s joins the crew" % [e["name"], String(WorldDB.CATS[coat]["name"]).to_lower()], UITheme.GOOD)
 	_note("CREW", "hired %s (%s, id %d) for %s; crew %d" % [e["name"], coat, int(e["id"]), str(Balance.CREW_HIRE_COSTS[clampi(crew.size() - 1, 0, 2)]), crew.size()])
@@ -6121,7 +6288,10 @@ func dismiss_crew(id: int) -> bool:
 	crew.erase(e)
 	if not eightball.is_empty():                 # v0.8.2: its orders go too
 		eightball["orders"] = goals().filter(func(o): return goal_kind(o) != "gear" or int(o["for"]) != id)
-		eightball["crew_goals"] = crew_goals().filter(func(o): return goal_kind(o) != "gear" or int(o["for"]) != id)
+		var lists: Dictionary = eightball.get("cat_goals", {})     # v0.9.11: its own list goes, and orders for it on the others
+		lists.erase(str(id))
+		for k in lists:
+			lists[k] = (lists[k] as Array).filter(func(o): return goal_kind(o) != "gear" or int(o["for"]) != id)
 	_note("CREW", "let %s go" % e["name"])
 	_commit()
 	return true
@@ -6392,7 +6562,7 @@ func kit_power(lo: Dictionary) -> float:
 func _log_tough(dest: String, threat: float, with_dial := false) -> float:
 	var g := 0.0
 	for pool in ["health", "armor", "shield"]:
-		g += log(maxf(1.0001, growth(dest, pool) - (0.0 if with_dial else Balance.HEAT_DIAL_GROWTH * dial(dest))))
+		g += log(maxf(1.0001, growth(dest, pool)))
 	return threat * g / 3.0 + log(Balance.curve_mult(threat))
 
 
@@ -6527,7 +6697,7 @@ func _resolve_trip(e: Dictionary, at: float) -> void:
 		var pts := float(haul["rep_weight"]) * Balance.REP_PER_KILL * Balance.CREW_REP_SHARE
 		_add_rep(trip_fac, pts)
 		rep["rep_gain"] = pts
-	_crew_goal_trip(tr, ok, span * frac)        # v0.8.4: the crew goal it went for counts the trip
+	_crew_goal_trip(tr, ok, span * frac, int(e["id"]))        # v0.8.4: the crew goal it went for counts the trip
 	e["trip"] = {}
 	e["trips"] = int(e.get("trips", 0)) + 1
 	e["kills"] = int(e.get("kills", 0)) + n
@@ -6791,7 +6961,7 @@ func cycle_remote_truck(step: int) -> void:
 	_commit()
 
 
-## The threat AUTO starts the truck at, for this kit and destination (heat dial included).
+## The threat AUTO starts the truck at, for this kit and destination.
 func remote_auto_threat(dest: String = "") -> float:
 	if dest == "":
 		dest = destination
@@ -7536,9 +7706,53 @@ func goals() -> Array:
 	return _list_at("orders")
 
 
-## v0.8.4: the crew's goal list (their trips work it, with CREW FARMS on).
+## v0.8.4: the crew's goals. v0.9.11: every cat has its own list ("cat:<id>"); this is all of them,
+## the crew's order (read only: change a cat's list through goal_list()).
 func crew_goals() -> Array:
-	return _list_at("crew_goals")
+	var out := []
+	for id in _cat_list_ids():
+		out.append_array(cat_goals(id))
+	return out
+
+
+## v0.9.11: a cat's own goal list (its trips work it). Id 0 holds goals set for the crew before any
+## cat is hired; the first cat hired takes them.
+func cat_goals(id: int) -> Array:
+	if eightball.is_empty():
+		return []
+	if not eightball.get("cat_goals", null) is Dictionary:
+		eightball["cat_goals"] = {}
+	var lists: Dictionary = eightball["cat_goals"]
+	var k := str(id)
+	if not lists.get(k, null) is Array:
+		lists[k] = []
+	return lists[k]
+
+
+func _cat_list_ids() -> Array:
+	var ids := crew.map(func(e): return int(e["id"]))
+	return ids if not ids.is_empty() else [0]
+
+
+## The lists in the order they're worked: the 8-Ball's, then each cat's.
+func goal_lists() -> Array:
+	var out := ["eb"]
+	for id in _cat_list_ids():
+		out.append("cat:%d" % id)
+	return out
+
+
+## A list id is a cat's ("cat:<id>"; "crew", the v0.8.4 name, is the first cat's).
+static func is_cat_list(which: String) -> bool:
+	return which == "crew" or which.begins_with("cat:")
+
+
+func list_cat(which: String) -> int:
+	if which.begins_with("cat:"):
+		return int(which.trim_prefix("cat:"))
+	if which == "crew":
+		return int(_cat_list_ids()[0])
+	return -1
 
 
 func _list_at(key: String) -> Array:
@@ -7549,21 +7763,22 @@ func _list_at(key: String) -> Array:
 	return eightball[key]
 
 
-## "eb" (the 8-Ball's) or "crew".
+## "eb" (the 8-Ball's) or a cat's ("cat:<id>"; "crew" = the first cat's).
 func goal_list(which: String) -> Array:
-	return crew_goals() if which == "crew" else goals()
+	return cat_goals(list_cat(which)) if is_cat_list(which) else goals()
 
 
 func all_goals() -> Array:
 	return goals() + crew_goals()
 
 
-## Which list holds this goal ("eb", "crew" or "").
+## Which list holds this goal ("eb", "cat:<id>" or "").
 func list_of(g: Dictionary) -> String:
 	if _index_same(goals(), g) >= 0:
 		return "eb"
-	if _index_same(crew_goals(), g) >= 0:
-		return "crew"
+	for id in _cat_list_ids():
+		if _index_same(cat_goals(id), g) >= 0:
+			return "cat:%d" % id
 	return ""
 
 
@@ -7619,7 +7834,7 @@ func order_ad(id: String, for_id := 0) -> bool:
 	for o in l:
 		if String(o["ad"]) == id and int(o["for"]) == for_id:
 			return true
-	goal_list("crew" if for_id > 0 else "eb").append({"ad": id, "for": for_id})    # v0.8.4: a cat's build is the crew's
+	goal_list(("cat:%d" % for_id) if for_id > 0 else "eb").append({"ad": id, "for": for_id})    # v0.8.4: a cat's build is the crew's (v0.9.11: that cat's own list)
 	l = orders()
 	var who := order_for_name(for_id)
 	if l.size() == 1:
@@ -7710,11 +7925,12 @@ func crew_order_ad() -> Dictionary:
 	return BuildAds.get_ad(String(crew_order().get("ad", "")))
 
 
-## v0.8.4: the gear goal the crew's trips work now ({} when they work something else).
-func crew_farming_order() -> Dictionary:
+## v0.8.4: the gear goal a cat's trips work now ({} when they work something else; v0.9.11: each cat
+## its own list, the first cat by default).
+func crew_farming_order(cat_id := -1) -> Dictionary:
 	if eightball.is_empty():
 		return {}
-	var lp := list_plan("crew")
+	var lp := list_plan(("cat:%d" % cat_id) if cat_id >= 0 else "crew")
 	var g: Dictionary = lp["goal"]
 	if g.is_empty() and bool(eightball.get("crew_farm", false)) and String(eightball.get("crew_idle", "follow")) == "follow":
 		g = active_goal("eb")
@@ -8414,7 +8630,7 @@ func order_next_step(o: Dictionary) -> Dictionary:
 ## leave their list. Returns the products done.
 func _check_orders() -> Array:
 	var done := []
-	for which in GOAL_LISTS:
+	for which in goal_lists():
 		var lst := goal_list(which)
 		for o in lst.duplicate():
 			if goal_kind(o) == "gear" and goal_done(o):
@@ -8442,16 +8658,26 @@ func _orders_from(raw: Dictionary) -> void:
 		l.append({"ad": id, "for": f})
 	var ro = raw.get("orders", null)
 	var crew_l := []
+	var cat_l := {}                               # v0.9.11: each cat's own list
 	if ro is Array:
-		# v0.8.4: two lists; each goal keeps its pause, failures, threat cut and budget
+		# v0.8.4: two lists; each goal keeps its pause, failures, threat cut and budget (v0.9.11: and a list
+		# for every cat)
 		var lists := [[ro, l], [raw.get("crew_goals", []) if raw.get("crew_goals", []) is Array else [], crew_l]]
+		var rc = raw.get("cat_goals", {})
+		if rc is Dictionary:
+			for k in rc:
+				var cid := int(k)
+				if (cid != 0 and find_crew(cid).is_empty()) or not rc[k] is Array:
+					continue
+				cat_l[str(cid)] = []
+				lists.append([rc[k], cat_l[str(cid)]])
 		for pair in lists:
 			for o in pair[0]:
 				if not o is Dictionary:
 					continue
 				if goal_kind(o) != "gear":
 					var g := _sanitize_goal(o)
-					if not g.is_empty() and not (pair[1] == crew_l and not crew_can(goal_kind(g))):
+					if not g.is_empty() and not (pair[1] != l and not crew_can(goal_kind(g))):
 						pair[1].append(g)
 					continue
 				var before := l.size()
@@ -8469,13 +8695,29 @@ func _orders_from(raw: Dictionary) -> void:
 		for q in (raw.get("crew_queue", []) if raw.get("crew_queue", []) is Array else []):
 			add.call(String(q), cat)
 	# an older 8-Ball (one list) with CREW FARMS on: the cats' orders become the crew's
-	if not raw.has("crew_goals") and bool(raw.get("crew_farm", false)):
+	if not raw.has("crew_goals") and not raw.has("cat_goals") and bool(raw.get("crew_farm", false)):
 		for g in l.duplicate():
 			if goal_kind(g) == "gear" and int(g["for"]) > 0:
 				l.erase(g)
 				crew_l.append(g)
 	eightball["orders"] = l
-	eightball["crew_goals"] = crew_l
+	# v0.9.11: the one crew list of v0.8.4 to v0.9.10 splits up: a cat's order goes on its own list, and
+	# every other goal on every cat's (they all worked it); with no cats yet, list 0 holds them
+	var ids := crew.map(func(e): return int(e["id"]))
+	for g in crew_l:
+		if goal_kind(g) == "gear":
+			var f := int(g["for"])
+			var k := str(f) if ids.has(f) else (str(ids[0]) if not ids.is_empty() else "0")
+			if not cat_l.has(k):
+				cat_l[k] = []
+			cat_l[k].append(g)
+		else:
+			for id in (ids if not ids.is_empty() else [0]):
+				if not cat_l.has(str(id)):
+					cat_l[str(id)] = []
+				cat_l[str(id)].append(g.duplicate(true))
+	eightball.erase("crew_goals")
+	eightball["cat_goals"] = cat_l
 	eightball["scrap_unwanted"] = bool(raw.get("scrap_unwanted", false))
 	for k in ["ad", "queue", "crew_ad", "crew_queue", "crew_done"]:
 		eightball.erase(k)
@@ -8574,7 +8816,7 @@ const GOAL_KINDS := ["gear", "rep", "favor", "unlock", "still", "mats", "exomat"
 const GOAL_KIND_NAMES := {"rep": "Reputation", "favor": "Favor", "unlock": "Open a map", "still": "A new fuel's still", "mats": "Materials",
 	"exomat": "Exotic materials", "shards": "Blueprint Shards", "exo": "An exotic part",
 	"bp": "An exotic blueprint", "contract": "Contracts", "threat": "Best threat", "cash": "Energy Sprinkles"}
-const GOAL_LISTS := ["eb", "crew"]
+const GOAL_LISTS := ["eb", "crew"]     # (v0.8.4 names; v0.9.11: goal_lists() has the 8-Ball's and each cat's)
 const CUT_MUTANT := {"drumettes": "skitter", "shank": "shambler", "belly": "glowbag", "ribs": "scrapper", "brisket": "hulk"}
 const START_MODES := ["dial", "comfort", "push"]
 const IDLE_MODES := ["rep", "exo_bp", "crew", "stop"]     # v0.9.10: "crew" = help the crew with its orders
@@ -8713,7 +8955,7 @@ static func crew_can(kind: String) -> bool:
 ## job again takes the new target instead. Gear goals come from order_ad().
 func add_goal(raw: Dictionary, which := "eb") -> bool:
 	var g := _sanitize_goal(raw)
-	if g.is_empty() or (which == "crew" and not crew_can(goal_kind(g))):
+	if g.is_empty() or (is_cat_list(which) and not crew_can(goal_kind(g))):
 		return false
 	if eightball.is_empty():
 		hire_eightball()
@@ -8735,8 +8977,12 @@ func add_goal(raw: Dictionary, which := "eb") -> bool:
 	return true
 
 
-static func list_name(which: String) -> String:
-	return "the crew's" if which == "crew" else "the 8-Ball's"
+## v0.9.11: "the 8-Ball's", or the cat's: "Tabby's".
+func list_name(which: String) -> String:
+	if not is_cat_list(which):
+		return "the 8-Ball's"
+	var e := find_crew(list_cat(which))
+	return ("%s's" % String(e["name"])) if not e.is_empty() else "the crew's"
 
 
 func remove_goal_at(i: int, which := "eb") -> void:
@@ -8764,14 +9010,25 @@ func move_goal_at(i: int, step: int, which := "eb") -> void:
 	_commit()
 
 
-## Hand a goal to the other list (at its bottom). A threat goal can't go to the crew.
+## Hand a goal to the next list (at its bottom): the 8-Ball's, then each cat's in turn (v0.9.11), skipping
+## the cats for a goal they can't work (a threat goal, a still blueprint).
 func swap_goal_list(i: int, which := "eb") -> bool:
 	var st := goal_list(which)
 	if i < 0 or i >= st.size():
 		return false
 	var g: Dictionary = st[i]
-	var other := "eb" if which == "crew" else "crew"
-	if other == "crew" and not crew_can(goal_kind(g)):
+	var lists := goal_lists()
+	if which == "crew":
+		which = "cat:%d" % list_cat(which)
+	var at := lists.find(which)
+	var other := ""
+	for k in range(1, lists.size()):
+		var cand: String = lists[(at + k) % lists.size()]
+		if is_cat_list(cand) and (not crew_can(goal_kind(g)) or (list_cat(cand) > 0 and find_crew(list_cat(cand)).is_empty())):
+			continue
+		other = cand
+		break
+	if other == "" or other == which:
 		return false
 	st.remove_at(i)
 	for key in ["fails", "deaths", "adj", "adj_power"]:
@@ -9315,7 +9572,7 @@ func _exomat_plan(mat: String, need: int, why_for: String, g: Dictionary, depth:
 	return {"dest": md, "why": why, "leaf": g, "start": "drop"}
 
 
-## The open map where the kit holds the highest threat (heat dials included).
+## The open map where the kit holds the highest threat.
 func _deepest_dest() -> String:
 	var best_h := -1.0
 	var out := ""
@@ -9343,7 +9600,7 @@ func active_goal(which := "eb") -> Dictionary:
 	for g in goal_list(which):
 		if goal_paused(g):
 			continue
-		var p := goal_plan(g, 0, which == "crew")
+		var p := goal_plan(g, 0, is_cat_list(which))
 		if p.has("dest") or (p.has("act") and which == "eb"):
 			return g
 	return {}
@@ -9351,8 +9608,8 @@ func active_goal(which := "eb") -> Dictionary:
 
 ## What the list does with nothing to work: {"dest", "why"} or {} (stop / stay home).
 func idle_plan(which := "eb") -> Dictionary:
-	var mode := String(eightball.get("crew_idle" if which == "crew" else "idle", "follow" if which == "crew" else "rep"))
-	if which == "crew" and mode == "follow":
+	var mode := String(eightball.get("crew_idle" if is_cat_list(which) else "idle", "follow" if is_cat_list(which) else "rep"))
+	if is_cat_list(which) and mode == "follow":
 		var g := active_goal("eb")
 		if not g.is_empty():
 			var p := goal_plan(g, 0, true)
@@ -9373,7 +9630,7 @@ func idle_plan(which := "eb") -> Dictionary:
 		"stop":
 			return {}
 		"exo_bp":
-			var p := _next_blueprint_plan(which == "crew")
+			var p := _next_blueprint_plan(is_cat_list(which))
 			if not p.is_empty():
 				return p
 	var d := _lowest_rep_dest()
@@ -9382,7 +9639,7 @@ func idle_plan(which := "eb") -> Dictionary:
 
 ## v0.9.10: the crew's first order (a build for a cat) that isn't met and that a run can farm ({} if none).
 func crew_unmet_order() -> Dictionary:
-	for g in goal_list("crew"):
+	for g in crew_goals():                        # (v0.9.11: every cat's list, the crew's order)
 		if goal_kind(g) != "gear" or goal_paused(g):
 			continue
 		if goal_plan(g, 0, false).has("dest"):
@@ -9421,7 +9678,7 @@ func _missing_blueprints() -> Array:
 func list_plan(which := "eb") -> Dictionary:
 	var g := active_goal(which)
 	if not g.is_empty():
-		return {"goal": g, "plan": goal_plan(g, 0, which == "crew")}
+		return {"goal": g, "plan": goal_plan(g, 0, is_cat_list(which))}
 	return {"goal": {}, "plan": idle_plan(which)}
 
 
@@ -9431,7 +9688,7 @@ func goal_status(g: Dictionary, which := "eb") -> String:
 		return "paused by you"
 	if goal_paused(g):
 		return "paused %s: %s" % [UITheme.time_text(maxf(0.0, float(g["paused_until"]) - now())), String(g.get("why_paused", "it kept failing"))]
-	var p := goal_plan(g, 0, which == "crew")
+	var p := goal_plan(g, 0, is_cat_list(which))
 	if p.get("done", false):
 		return "done"
 	if p.has("blocked"):
@@ -9451,11 +9708,11 @@ func goals_tick() -> Array:
 		return did
 	memo_begin()                                 # v0.8.6
 	var chef_for := ""
-	for which in GOAL_LISTS:
+	for which in goal_lists():
 		for g in goal_list(which):
 			if goal_paused(g):
 				continue
-			var p := goal_plan(g, 0, which == "crew")
+			var p := goal_plan(g, 0, is_cat_list(which))
 			var guard := 0
 			while p.has("act") and guard < 6:
 				guard += 1
@@ -9463,10 +9720,10 @@ func goals_tick() -> Array:
 				if r == "":
 					break
 				did.append(r)
-				p = goal_plan(g, 0, which == "crew")
+				p = goal_plan(g, 0, is_cat_list(which))
 			if chef_for == "" and p.has("chef"):
 				chef_for = String(p["chef"])
-	for which in GOAL_LISTS:
+	for which in goal_lists():
 		var list := goal_list(which)
 		for g in list.duplicate():
 			var why := ""
@@ -9627,8 +9884,9 @@ func run_truck_at(dest: String) -> float:
 	return t
 
 
+## v0.9.11: every 8-Ball run starts as high as it may ("push"); the old choice is gone.
 func start_mode() -> String:
-	return String(eightball.get("start_mode", "comfort"))
+	return "push"
 
 
 ## v0.8.6: a threat goal's run starts the truck at its target, or at what the kit holds there if
@@ -9643,22 +9901,11 @@ func _goal_truck(p: Dictionary, dest: String) -> float:
 	return float(mini(target, int(floor(hold_for_power(kit_power(compute_loadout()), dest, true)))))
 
 
-## The start threat for a run at dest by the plan's kind of step: "farm" (comfortably under where the
-## Shoggoth starts the truck, or with PUSH as high as the dial may go), "drop" (no lower than where
-## exotic materials drop, less 2), "push" (a threat goal: as high as the dial may go). -1 = your dial.
-func _goal_start(p: Dictionary, dest: String, adj := 0) -> int:
-	var mode := start_mode()
-	if mode == "dial" or not p.has("start"):
-		return -1
+## The start threat for an 8-Ball run at dest. v0.9.11: as high as the map's START THREAT dial may go
+## (your best there minus Balance.START_THREAT_GAP), whatever the step; 2 deaths in a row lower it (adj).
+func _goal_start(_p: Dictionary, dest: String, adj := 0) -> int:
 	var top := start_dial_max(dest)
-	var comfy := int(remote_auto_threat(dest)) - Balance.GOAL_START_UNDER
-	var v := top if mode == "push" else comfy
-	match String(p["start"]):
-		"push":
-			v = top
-		"drop":
-			v = maxi(ExoticDB.DROP_FROM - 2, v)
-	return clampi(v - adj, 0, top)
+	return clampi(top - adj, 0, top)
 
 
 ## After an 8-Ball run: did its goal move? Two extracted runs in a row that didn't move it pause it;
@@ -9766,11 +10013,11 @@ func _fallback_adj() -> int:
 
 ## A crew trip for a crew goal came home: its budget counts the trip; two trips in a row that went
 ## wrong pause the goal.
-func _crew_goal_trip(tr: Dictionary, ok: bool, secs: float) -> void:
+func _crew_goal_trip(tr: Dictionary, ok: bool, secs: float, cat_id := -1) -> void:
 	var key := String(tr.get("goal", ""))
 	if key == "" or eightball.is_empty():
 		return
-	for g in crew_goals():
+	for g in (cat_goals(cat_id) if cat_id >= 0 else crew_goals()):      # (v0.9.11: the cat's own list)
 		if _goal_key(g) != key:
 			continue
 		g["spent_runs"] = int(g.get("spent_runs", 0)) + 1

@@ -69,9 +69,9 @@ func _text() -> String:
 func _identity() -> void:
 	# (v0.7.2 runs these checks too: whichever build this is keeps its own folder and file)
 	var dir := String(ProjectSettings.get_setting("application/config/custom_user_dir_name"))
-	check(dir in ["MalevolentMeatMaster_v071", "MalevolentMeatMaster_v072", "MalevolentMeatMaster_v073", "MalevolentMeatMaster_v074", "MalevolentMeatMaster_v075", "MalevolentMeatMaster_v076", "MalevolentMeatMaster_v077", "MalevolentMeatMaster_v078", "MalevolentMeatMaster_v079", "MalevolentMeatMaster_v0710", "MalevolentMeatMaster_v0711", "MalevolentMeatMaster_v0712", "MalevolentMeatMaster_v080", "MalevolentMeatMaster_v081", "MalevolentMeatMaster_v082", "MalevolentMeatMaster_v083", "MalevolentMeatMaster_v084", "MalevolentMeatMaster_v085", "MalevolentMeatMaster_v086", "MalevolentMeatMaster_v087", "MalevolentMeatMaster_v088", "MalevolentMeatMaster_v089", "MalevolentMeatMaster_v090", "MalevolentMeatMaster_v091", "MalevolentMeatMaster_v092", "MalevolentMeatMaster_v093", "MalevolentMeatMaster_v094", "MalevolentMeatMaster_v095", "MalevolentMeatMaster_v096", "MalevolentMeatMaster_v097", "MalevolentMeatMaster_v098", "MalevolentMeatMaster_v099", "MalevolentMeatMaster_v0910"] and GameState.SAVE_PATH == "user://meatmaster_%s_save.json" % dir.trim_prefix("MalevolentMeatMaster_"),
+	check(dir in ["MalevolentMeatMaster_v071", "MalevolentMeatMaster_v072", "MalevolentMeatMaster_v073", "MalevolentMeatMaster_v074", "MalevolentMeatMaster_v075", "MalevolentMeatMaster_v076", "MalevolentMeatMaster_v077", "MalevolentMeatMaster_v078", "MalevolentMeatMaster_v079", "MalevolentMeatMaster_v0710", "MalevolentMeatMaster_v0711", "MalevolentMeatMaster_v0712", "MalevolentMeatMaster_v080", "MalevolentMeatMaster_v081", "MalevolentMeatMaster_v082", "MalevolentMeatMaster_v083", "MalevolentMeatMaster_v084", "MalevolentMeatMaster_v085", "MalevolentMeatMaster_v086", "MalevolentMeatMaster_v087", "MalevolentMeatMaster_v088", "MalevolentMeatMaster_v089", "MalevolentMeatMaster_v090", "MalevolentMeatMaster_v091", "MalevolentMeatMaster_v092", "MalevolentMeatMaster_v093", "MalevolentMeatMaster_v094", "MalevolentMeatMaster_v095", "MalevolentMeatMaster_v096", "MalevolentMeatMaster_v097", "MalevolentMeatMaster_v098", "MalevolentMeatMaster_v099", "MalevolentMeatMaster_v0910", "MalevolentMeatMaster_v0911"] and GameState.SAVE_PATH == "user://meatmaster_%s_save.json" % dir.trim_prefix("MalevolentMeatMaster_"),
 		"this build keeps its own save folder and file (%s)" % dir)
-	check(str(GameState.OLD_SAVES[0][0]) in ["v0.7.0", "v0.7.1", "v0.7.2", "v0.7.3", "v0.7.4", "v0.7.5", "v0.7.6", "v0.7.7", "v0.7.8", "v0.7.9", "v0.7.10", "v0.7.11", "v0.7.12", "v0.8.0", "v0.8.1", "v0.8.2", "v0.8.3", "v0.8.4", "v0.8.5", "v0.8.6", "v0.8.7", "v0.8.8", "v0.8.9", "v0.9.0", "v0.9.1", "v0.9.2", "v0.9.3", "v0.9.4", "v0.9.5", "v0.9.6", "v0.9.7", "v0.9.8", "v0.9.9"] and str(GameState.OLD_SAVES[0][1]) != dir, "the newest older build's save is the first one offered for import (%s)" % str(GameState.OLD_SAVES[0][0]))
+	check(str(GameState.OLD_SAVES[0][0]) in ["v0.7.0", "v0.7.1", "v0.7.2", "v0.7.3", "v0.7.4", "v0.7.5", "v0.7.6", "v0.7.7", "v0.7.8", "v0.7.9", "v0.7.10", "v0.7.11", "v0.7.12", "v0.8.0", "v0.8.1", "v0.8.2", "v0.8.3", "v0.8.4", "v0.8.5", "v0.8.6", "v0.8.7", "v0.8.8", "v0.8.9", "v0.9.0", "v0.9.1", "v0.9.2", "v0.9.3", "v0.9.4", "v0.9.5", "v0.9.6", "v0.9.7", "v0.9.8", "v0.9.9", "v0.9.10"] and str(GameState.OLD_SAVES[0][1]) != dir, "the newest older build's save is the first one offered for import (%s)" % str(GameState.OLD_SAVES[0][0]))
 
 
 # ----------------------------------------------------------------------- the session file
@@ -116,8 +116,7 @@ func _hooks() -> void:
 	G.scrap(int(junk["uid"]))
 	G.set_locked(int(made["uid"]), true)
 	G.upgrade_quality(int(made["uid"]))
-	G.set_dial("outskirts", 1)
-	G.set_dial("outskirts", 0)
+	G.park("outskirts")                        # (v0.9.11: the heat dial is gone; parking the truck logs a map line)
 	G.cat_queue = ["calico", "long"]
 	G.high_five()
 	var e := G.hire_cat()
@@ -130,7 +129,7 @@ func _hooks() -> void:
 	check(t.contains("EQUIP    nozzle: "), "equipping")
 	check(t.contains("SCRAP    ") and t.contains("#%d ->" % int(junk["uid"])), "scrapping, with what it gave")
 	check(t.contains("LOCK     locked") and t.contains("REFINE   quality up"), "locks and refining")
-	check(t.contains("MAP      outskirts heat dial 1"), "the map")
+	check(t.contains("MAP      truck parked: outskirts"), "the map")
 	check(t.contains("CAT      high five calico"), "high fives")
 	check(t.contains("CREW     hired %s (long" % e["name"]) and t.contains("CREW     %s sent: outskirts T2 for 15m; kit holds" % e["name"]) and t.contains("kit: line=bare"),
 		"hiring and sending a cat, with its kit")
@@ -191,7 +190,7 @@ func _run() -> void:
 	run.abandon()
 	await _frames(3)
 	var t := _text()
-	check(t.contains("RUN      ===== run 1 START: Smokehouse Outskirts (outskirts), heat dial 0"), "the run's start line")
+	check(t.contains("RUN      ===== run 1 START: Smokehouse Outskirts (outskirts)"), "the run's start line")
 	check(t.contains("kit: peak DPS") and t.contains("crew model: fire time") and t.contains("line:    ") and t.contains("shroud:  ") and t.contains("tank 1:  Rendered Lard"),
 		"the whole kit: numbers, every slot, every tank")
 	check(t.contains("SNAP     00:0") and t.contains("| firing ") and t.contains("hp/s | fps "), "snapshots every few seconds")

@@ -239,7 +239,7 @@ func _setup_state(j: Dictionary) -> void:
 	GameState._fix_tanks()
 	GameState.armor_id = String(j.get("armor", "armor_tire"))
 	GameState.destination = String(j.get("dest", "outskirts"))
-	GameState.heat_dial = {GameState.destination: int(j.get("dial", 0))}
+	# (v0.9.11: the heat dial is gone; a job's "dial" is ignored)
 	GameState.smoker = []
 	for u in j.get("upgrades", {}):
 		if GameState.upgrades.has(u):

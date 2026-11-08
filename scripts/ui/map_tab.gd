@@ -159,7 +159,6 @@ func _dest_panel(dest: String) -> void:
 	# fight info
 	_panel.sep()
 	_panel.note("FIGHTING HERE", UITheme.HOT)
-	var dl := GameState.dial(dest)
 	_panel.stat("Health grows", "x%.2f / threat" % GameState.growth(dest, "health"), UITheme.HEALTH)
 	_panel.stat("Armor grows", "x%.2f / threat" % GameState.growth(dest, "armor"), UITheme.ARMOR)
 	_panel.stat("Shields grow", "x%.2f / threat" % GameState.growth(dest, "shield"), UITheme.SHIELD)
@@ -194,29 +193,7 @@ func _dest_panel(dest: String) -> void:
 		_targeted_loot(dest)
 	if int(GameState.stats.get("best_threat", 0)) >= 15:
 		_panel.note("PAST THREAT %d THE RUN TURNS INFESTED: SALVAGE IS T4 ONLY, MALEVOLENT PARTS DROP, EVERY LEVEL ADDS A MUTATOR, AND QUALITY AND MUTAGEN GO UP. ELITES DROP LOOT FROM 2 LEVELS HIGHER, SO THEIRS TURNS INFESTED PAST THREAT %d." % [EndgameDB.INFESTED_FROM, EndgameDB.INFESTED_FROM - 2], UITheme.MUTAGEN)
-	# heat dial
-	var row := HBoxContainer.new()
-	_panel.add_child(row)
-	row.add_child(UITheme.icon_rect("icon_heat", 26))
-	var hl := UITheme.label("HEAT DIAL %d/%d" % [dl, Balance.HEAT_DIAL_MAX], UITheme.SIZE_SMALL, UITheme.HOT)
-	hl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	row.add_child(hl)
-	var minus := UITheme.button("-")
-	minus.custom_minimum_size = Vector2(40, 34)
-	minus.disabled = dl <= 0
-	minus.pressed.connect(_dial.bind(dest, -1))
-	row.add_child(minus)
-	var plus := UITheme.button("+")
-	plus.custom_minimum_size = Vector2(40, 34)
-	plus.disabled = dl >= Balance.HEAT_DIAL_MAX
-	plus.pressed.connect(_dial.bind(dest, 1))
-	row.add_child(plus)
-	if dl > 0:
-		_panel.note("+%.2f GROWTH, +%d%% CRATES/SETS/ELITES, +%d%% MEAT, +%d%% MATERIALS" % [Balance.HEAT_DIAL_GROWTH * dl,
-			int(Balance.HEAT_DIAL_DROPS * 100 * dl), int(Balance.HEAT_DIAL_MEAT * 100 * dl), int(Balance.HEAT_DIAL_MATS * 100 * dl)], UITheme.HOT)
-	else:
-		_panel.note("TURN IT UP FOR TOUGHER MUTANTS AND BETTER LOOT.")
-	_start_dial(dest)
+	_start_dial(dest)                                   # (v0.9.11: the heat dial is gone)
 	var is_dest := GameState.destination == dest
 	_panel.action("⚔ FIGHTING HERE" if is_dest else "⚔ FIGHT HERE", {}, _fight.bind(dest), unlocked and not is_dest, "icon_flame")
 	if is_dest and GameState.gauntlet_armed:
@@ -452,7 +429,7 @@ static func _hours(sec: float) -> String:
 	return "%dH %02dM" % [h, m]
 
 
-## v0.7.7: START THREAT, beside the heat dial: skip the opening waves, up to your best here minus 7.
+## v0.7.7: START THREAT: skip the opening waves, up to your best here minus 7.
 func _start_dial(dest: String) -> void:
 	var top := GameState.start_dial_max(dest)
 	var v := GameState.start_threat(dest)
@@ -523,11 +500,6 @@ func _automation_line() -> void:
 		if hub:
 			hub.show_tab(hub.TAB_AUTOMATION))
 	row.add_child(b)
-
-
-func _dial(dest: String, d: int) -> void:
-	GameState.set_dial(dest, GameState.dial(dest) + d)
-	Sfx.play("ui_click", -8.0)
 
 
 func _fight(dest: String) -> void:
