@@ -74,9 +74,9 @@ func _press(k: Key) -> void:
 func _identity() -> void:
 	var dir := String(ProjectSettings.get_setting("application/config/custom_user_dir_name"))
 	# (v0.7.6 runs these checks too: whichever build this is keeps its own folder and file)
-	check(dir in ["MalevolentMeatMaster_v075", "MalevolentMeatMaster_v076", "MalevolentMeatMaster_v077", "MalevolentMeatMaster_v078", "MalevolentMeatMaster_v079", "MalevolentMeatMaster_v0710", "MalevolentMeatMaster_v0711", "MalevolentMeatMaster_v0712", "MalevolentMeatMaster_v080", "MalevolentMeatMaster_v081", "MalevolentMeatMaster_v082", "MalevolentMeatMaster_v083", "MalevolentMeatMaster_v084", "MalevolentMeatMaster_v085", "MalevolentMeatMaster_v086", "MalevolentMeatMaster_v087", "MalevolentMeatMaster_v088", "MalevolentMeatMaster_v089", "MalevolentMeatMaster_v090", "MalevolentMeatMaster_v091", "MalevolentMeatMaster_v092", "MalevolentMeatMaster_v093", "MalevolentMeatMaster_v094", "MalevolentMeatMaster_v095", "MalevolentMeatMaster_v096", "MalevolentMeatMaster_v097", "MalevolentMeatMaster_v098"] and GameState.SAVE_PATH == "user://meatmaster_%s_save.json" % dir.trim_prefix("MalevolentMeatMaster_"),
+	check(dir in ["MalevolentMeatMaster_v075", "MalevolentMeatMaster_v076", "MalevolentMeatMaster_v077", "MalevolentMeatMaster_v078", "MalevolentMeatMaster_v079", "MalevolentMeatMaster_v0710", "MalevolentMeatMaster_v0711", "MalevolentMeatMaster_v0712", "MalevolentMeatMaster_v080", "MalevolentMeatMaster_v081", "MalevolentMeatMaster_v082", "MalevolentMeatMaster_v083", "MalevolentMeatMaster_v084", "MalevolentMeatMaster_v085", "MalevolentMeatMaster_v086", "MalevolentMeatMaster_v087", "MalevolentMeatMaster_v088", "MalevolentMeatMaster_v089", "MalevolentMeatMaster_v090", "MalevolentMeatMaster_v091", "MalevolentMeatMaster_v092", "MalevolentMeatMaster_v093", "MalevolentMeatMaster_v094", "MalevolentMeatMaster_v095", "MalevolentMeatMaster_v096", "MalevolentMeatMaster_v097", "MalevolentMeatMaster_v098", "MalevolentMeatMaster_v099", "MalevolentMeatMaster_v0910", "MalevolentMeatMaster_v0911", "MalevolentMeatMaster_v0912"] and GameState.SAVE_PATH == "user://meatmaster_%s_save.json" % dir.trim_prefix("MalevolentMeatMaster_"),
 		"this build keeps its own save folder and file (%s)" % dir)
-	check(str(GameState.OLD_SAVES[0][0]) in ["v0.7.4", "v0.7.5", "v0.7.6", "v0.7.7", "v0.7.8", "v0.7.9", "v0.7.10", "v0.7.11", "v0.7.12", "v0.8.0", "v0.8.1", "v0.8.2", "v0.8.3", "v0.8.4", "v0.8.5", "v0.8.6", "v0.8.7", "v0.8.8", "v0.8.9", "v0.9.0", "v0.9.1", "v0.9.2", "v0.9.3", "v0.9.4", "v0.9.5", "v0.9.6", "v0.9.7"] and str(GameState.OLD_SAVES[0][1]) != dir, "the newest older build's save is the first one offered for import (%s)" % str(GameState.OLD_SAVES[0][0]))
+	check(str(GameState.OLD_SAVES[0][0]) in ["v0.7.4", "v0.7.5", "v0.7.6", "v0.7.7", "v0.7.8", "v0.7.9", "v0.7.10", "v0.7.11", "v0.7.12", "v0.8.0", "v0.8.1", "v0.8.2", "v0.8.3", "v0.8.4", "v0.8.5", "v0.8.6", "v0.8.7", "v0.8.8", "v0.8.9", "v0.9.0", "v0.9.1", "v0.9.2", "v0.9.3", "v0.9.4", "v0.9.5", "v0.9.6", "v0.9.7", "v0.9.8", "v0.9.9", "v0.9.10", "v0.9.11"] and str(GameState.OLD_SAVES[0][1]) != dir, "the newest older build's save is the first one offered for import (%s)" % str(GameState.OLD_SAVES[0][0]))
 
 
 # ----------------------------------------------------------------------- LIVE ULTRA
@@ -277,20 +277,18 @@ func _chef_cut() -> void:
 	_fresh_kitchen()
 	G.cooked_meat = [{"cut": "ribs", "qty": 200, "value": 10.0, "fresh": 1.0, "taste": [4, 1, 3], "value_mult": 1.0}]
 	var c0 := G.cash
-	var got := 0
+	var got := 0.0
 	for i in 100:
-		got += int(round(G._sell_one(G.now())))
-	check(G.cash - c0 == got, "without a chef you keep every sale")
+		got += G._sell_one(G.now())
+	check(absf(float(G.cash - c0) - got) < 1.0, "without a chef you keep every sale")     # (v0.9.10: kept exact, to the Sprinkle)
 	G.hire_chef()
 	var c1 := G.cash
-	var got2 := 0
 	var gross2 := 0.0
 	for i in 100:
 		var p := G._sell_one(G.now())
 		gross2 += p
-		got2 += int(round(p))
 	var paid := int(G.chef["paid"])
-	check(absf(float(paid) - gross2 * 0.06) <= 1.0 and G.cash - c1 == got2 - paid,
+	check(absf(float(paid) - gross2 * 0.06) <= 1.0 and absf(float(G.cash - c1) - (gross2 - paid)) < 1.0,
 		"with one it takes 6%% of every sale, to the Sprinkle (%d of %.0f)" % [paid, gross2])
 	check(int(G.stats.get("chef_paid", 0)) == paid, "what it took is counted in your stats")
 	G.let_chef_go()

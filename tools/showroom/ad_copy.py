@@ -1,6 +1,6 @@
 """v0.9.0: the Showroom's 60 ads. The jokes: each pool build's product name, tagline, pitch and the
 quip on its exotic upgrade. The parts, the lab numbers and the upgrades come from the lab
-(pool_v089.json, ad_pool_a089.json); tools/showroom/make_ads.py writes them into
+(pool_v089.json, ad_pool_a099.json since v0.9.9); tools/showroom/make_ads.py writes them into
 scripts/data/build_ads.gd. The ids are the pool's; the fifteen that shipped before keep theirs, so
 orders in older saves still find them.
 """

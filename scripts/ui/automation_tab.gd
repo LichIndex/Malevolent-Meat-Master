@@ -57,9 +57,9 @@ func _request_soft() -> void:
 	_left.request_soft(_rebuild, 3.0)
 
 
-## Show a list ("eb" or "crew") on the left.
+## Show a list ("eb", or a cat's: "cat:<id>"; "crew" = the first cat's) on the left.
 func show_list(w: String) -> void:
-	which = "crew" if w == "crew" else "eb"
+	which = ("cat:%d" % GameState.list_cat(w)) if GameState.is_cat_list(w) else "eb"
 	_left_sc.scroll_vertical = 0
 	_rebuild()
 
@@ -181,28 +181,39 @@ func _goals_side() -> void:
 	var nxt := _small(kit, ("NEXT: %s. %s." % [String(WorldDB.DESTINATIONS.get(en["dest"], {}).get("name", "?")).to_upper(), String(en["reason"]).to_upper()]) if not p.is_empty() or not en["goal"].is_empty()
 		else "NEXT: NOTHING. " + String(en["reason"]).to_upper() + ".", UITheme.ACCENT if on else UITheme.TEXT)
 	nxt.name = "EightBallNext"
-	var cp := G.crew_plan()
 	var cf := bool(G.eightball.get("crew_farm", false))
-	var cnote := _small(kit, ("THE CREW: %s, %s." % [String(WorldDB.DESTINATIONS.get(cp.get("dest", ""), {}).get("name", "STAYING HOME")).to_upper(),
-		String(cp.get("why", "nothing to do")).to_upper()]) if cf else "THE CREW: CREW FARMS IS OFF (RIGHT: CREW).", UITheme.TEXT if cf else UITheme.TEXT_DIM)
-	cnote.name = "CrewNext"
-	# which list
+	if not cf:
+		_small(kit, "THE CREW: CREW FARMS IS OFF (RIGHT: CREW).", UITheme.TEXT_DIM).name = "CrewNext"
+	else:
+		var lines := []
+		for e in G.crew:                             # v0.9.11: each cat works its own list
+			var cp := G.crew_plan(int(e["id"]))
+			lines.append("%s: %s, %s" % [String(e["name"]).to_upper(), String(WorldDB.DESTINATIONS.get(cp.get("dest", ""), {}).get("name", "STAYING HOME")).to_upper(),
+				String(cp.get("why", "nothing to do")).to_upper()])
+		_small(kit, ("THE CREW: " + ". ".join(PackedStringArray(lines)) + ".") if not lines.is_empty() else "THE CREW: NO CATS YET.", UITheme.TEXT).name = "CrewNext"
+	# which list (v0.9.11: the 8-Ball's and one for every cat)
+	if G.is_cat_list(which) and G.goal_lists().find(which) < 0:
+		which = "eb"
 	var tabs := HBoxContainer.new()
 	tabs.name = "ListTabs"
 	tabs.add_theme_constant_override("separation", 4)
 	kit.add_child(tabs)
-	for w in ["eb", "crew"]:
+	for w in G.goal_lists():
 		var n := G.goal_list(w).size()
-		var b := _btn("%s (%d)" % ["THE 8-BALL'S LIST" if w == "eb" else "THE CREW'S LIST", n], "List_" + w, show_list.bind(w), 0, which == w, true)
+		var e := G.find_crew(G.list_cat(w)) if G.is_cat_list(w) else {}
+		var nm := "8-BALL" if w == "eb" else (String(e["name"]).to_upper() if not e.is_empty() else "THE CREW")
+		var b := _btn("%s (%d)" % [nm, n], "List_" + w.replace(":", "_"), show_list.bind(w), 0, which == w, true)
 		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		b.clip_text = true
+		b.tooltip_text = "The 8-Ball's list: its runs work it." if w == "eb" else ("%s's list: its trips work it." % String(e.get("name", "The crew")))
 		tabs.add_child(b)
 	var list := G.goal_list(which)
 	_small(kit, ("TOP FIRST. A GOAL THAT CAN'T MOVE NOW IS SKIPPED. 2 RUNS IN A ROW THAT DON'T MOVE IT PAUSE IT FOR %d MINUTES; 2 DEATHS IN A ROW LOWER ITS THREAT BY 1." % int(Balance.GOAL_PAUSE / 60.0)) if which == "eb"
-		else "THE CATS' TRIPS WORK THIS LIST, TOP FIRST (WITH CREW FARMS ON). 2 TRIPS IN A ROW THAT GO WRONG PAUSE A GOAL. THEIR TRIPS DON'T RAISE YOUR BEST THREAT.", UITheme.TEXT_DIM)
+		else "%s TRIPS WORK THIS LIST, TOP FIRST (WITH CREW FARMS ON). 2 TRIPS IN A ROW THAT GO WRONG PAUSE A GOAL. TRIPS DON'T RAISE YOUR BEST THREAT." % G.list_name(which).to_upper(), UITheme.TEXT_DIM)
 	if list.is_empty():
 		var e := String(G.eightball.get("idle", "rep")) if which == "eb" else String(G.eightball.get("crew_idle", "follow"))
 		_small(kit, "EMPTY. %s" % _idle_text(which, e), UITheme.TEXT_DIM)
-	var active: Dictionary = en["goal"] if which == "eb" else G.active_goal("crew")
+	var active: Dictionary = en["goal"] if which == "eb" else G.active_goal(which)
 	for i in list.size():
 		_goal_card(kit, i, list[i], active)
 	kit.sep()
@@ -211,7 +222,8 @@ func _goals_side() -> void:
 
 func _idle_text(w: String, mode: String) -> String:
 	match mode:
-		"follow": return "THE CREW HELPS THE 8-BALL WITH ITS GOAL (RIGHT: CREW)."
+		"follow": return "IT HELPS THE 8-BALL WITH ITS GOAL OR ORDER (RIGHT: CREW)."
+		"crew": return "THE 8-BALL FARMS THE CREW'S UNMET ORDERS (RIGHT: RUNS)."
 		"exo_bp": return "IT FARMS MISSING EXOTIC BLUEPRINTS (RIGHT: %s)." % ("RUNS" if w == "eb" else "CREW")
 		"stop": return ("THE 8-BALL STOPS" if w == "eb" else "THE CATS STAY HOME") + " (RIGHT: %s)." % ("RUNS" if w == "eb" else "CREW")
 	return "IT FIGHTS WHERE REPUTATION IS LOWEST (RIGHT: %s)." % ("RUNS" if w == "eb" else "CREW")
@@ -267,8 +279,8 @@ func _goal_card(kit: PanelKit, i: int, g: Dictionary, active: Dictionary) -> voi
 	dn.tooltip_text = "Move it down the list."
 	row.add_child(dn)
 	var sw := _btn("<>", "GoalSwap", func(): G.swap_goal_list(i, which), 34)
-	sw.disabled = which == "eb" and not G.crew_can(G.goal_kind(g))
-	sw.tooltip_text = "Hand it to %s list." % ("the crew's" if which == "eb" else "the 8-Ball's")
+	sw.disabled = G.goal_lists().size() < 2 or (which == "eb" and not G.crew_can(G.goal_kind(g)))
+	sw.tooltip_text = "Hand it to the next list (the 8-Ball's, then each cat's)."
 	row.add_child(sw)
 	var held := bool(g.get("hold", false)) or paused
 	var hb := _btn("GO" if held else "II", "GoalHold", func(): G.hold_goal_at(i, not held, which), 42)
@@ -329,7 +341,7 @@ const ADD_KINDS := ["rep", "favor", "unlock", "still", "mats", "exomat", "shards
 
 func _add_form(kit: PanelKit) -> void:
 	var G := GameState
-	_small(kit, "ADD A GOAL TO %s LIST" % ("THE 8-BALL'S" if which == "eb" else "THE CREW'S"), UITheme.ACCENT)
+	_small(kit, "ADD A GOAL TO %s LIST" % G.list_name(which).to_upper(), UITheme.ACCENT)
 	var kinds := ADD_KINDS.filter(func(k): return which == "eb" or G.crew_can(k))
 	var names := kinds.map(func(k): return "A build (from the Showroom)" if k == "gear" else String(G.GOAL_KIND_NAMES[k]))
 	if not kinds.has(_form["kind"]):
@@ -437,7 +449,7 @@ func _add_form(kit: PanelKit) -> void:
 					hub.show_tab(hub.TAB_SHOWROOM), true, "icon_flame")
 			sb.name = "GoShowroom"
 			return
-	var add := kit.action("ADD TO %s LIST" % ("THE 8-BALL'S" if which == "eb" else "THE CREW'S"), {}, _add_goal, true)
+	var add := kit.action("ADD TO %s LIST" % GameState.list_name(which).to_upper(), {}, _add_goal, true)
 	add.name = "GoalAdd"
 
 
@@ -538,13 +550,11 @@ func _runs(kit: PanelKit) -> void:
 	var eb := G.eightball
 	kit.sep()
 	_small(kit, "WHERE ITS RUNS START", UITheme.ACCENT)
-	_choices(kit, "StartMode", "start_", [["dial", "YOUR DIAL", "Each map's START THREAT dial, as you set it on the Map tab."],
-		["comfort", "COMFORTABLE", "%d levels under where the Shoggoth starts the truck (up to your best there minus %d)." % [Balance.GOAL_START_UNDER, int(Balance.START_THREAT_GAP)]],
-		["push", "PUSH", "As high as the dial may go: your best there minus %d." % int(Balance.START_THREAT_GAP)]], G.start_mode(), func(v): G.set_eightball_start_mode(v))
-	_small(kit, "A BEST-THREAT GOAL ALWAYS STARTS AS HIGH AS IT MAY; EXOTIC MATERIALS NO LOWER THAN THREAT %d. 2 DEATHS IN A ROW LOWER A GOAL'S START AND TRUCK BY 1 UNTIL THE KIT'S POWER IS UP %d%%." % [ExoticDB.DROP_FROM - 2, int(round((Balance.GOAL_RESUME_POWER - 1.0) * 100.0))], UITheme.TEXT_DIM)
+	_small(kit, "AS HIGH AS THE MAP'S START THREAT DIAL MAY GO: YOUR BEST THERE MINUS %d. 2 DEATHS IN A ROW LOWER A GOAL'S START AND TRUCK BY 1 UNTIL THE KIT'S POWER IS UP %d%%." % [int(Balance.START_THREAT_GAP), int(round((Balance.GOAL_RESUME_POWER - 1.0) * 100.0))], UITheme.TEXT)
 	_small(kit, "WHEN ITS LIST IS EMPTY (OR EVERY GOAL WAITS)", UITheme.ACCENT)
 	_choices(kit, "IdleMode", "idle_", [["rep", "LOWEST REPUTATION", "Fight on the turf of the open faction with the lowest reputation."],
 		["exo_bp", "EXOTIC BLUEPRINTS", "Farm the reputation and favor for the exotic blueprints you don't have (fuels you've built first, lowest rank first), and buy them."],
+		["crew", "HELP THE CREW", "Farm the crew's first unmet order (a build for a cat), where a run can; with none, the lowest reputation."],
 		["stop", "STOP", "Switch itself off."]], String(eb.get("idle", "rep")), func(v): G.set_eightball_idle(v))
 	var ad := G.eightball_ad()
 	var o := G.eightball_order()
@@ -567,14 +577,13 @@ func _runs(kit: PanelKit) -> void:
 # ----------------------------------------------------------------------- CREW
 func _crew(kit: PanelKit) -> void:
 	var G := GameState
-	kit.header("The crew", UITheme.ACCENT, "icon_cat", "trips for the crew's list")
+	kit.header("The crew", UITheme.ACCENT, "icon_cat", "each cat's trips for its own list")
 	if _no_eightball(kit):
 		return
 	var eb := G.eightball
 	var on := bool(eb.get("crew_farm", false))
-	var cp := G.crew_plan()
 	_switch(kit, "CrewFarm", "CREW FARMS: EVERY IDLE, RESTED CAT GOES OUT BY ITSELF", on, func(): G.set_crew_farm(not bool(G.eightball.get("crew_farm", false))),
-		"On: the 8-Ball sends every idle, rested cat out at the highest threat it's safe at (a cat with an order wears it first, the rest take the best free parts), for the crew's list. Cats sent so far: %d." % int(eb.get("crew_sent", 0)))
+		"On: the 8-Ball sends every idle, rested cat out at the highest threat it's safe at (a cat with an order wears it first, the rest take the best free parts), each for its own list. Cats sent so far: %d." % int(eb.get("crew_sent", 0)))
 	var mins := HBoxContainer.new()
 	mins.name = "CrewMinutes"
 	mins.add_theme_constant_override("separation", 3)
@@ -584,15 +593,17 @@ func _crew(kit: PanelKit) -> void:
 		var mb := _btn(("%dM" % m) if m < 60 else ("%dH" % (m / 60)), "crew_min_%d" % m, func(): G.set_crew_minutes(m), 0, int(eb.get("crew_minutes", 60)) == m, true)
 		mb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		mins.add_child(mb)
-	_small(kit, "WHEN THE CREW'S LIST IS EMPTY (OR EVERY GOAL WAITS)", UITheme.ACCENT)
-	_choices(kit, "CrewIdle", "crew_idle_", [["follow", "HELP THE 8-BALL", "Work the 8-Ball's current goal (where a trip can), else what the 8-Ball does with an empty list."],
+	_small(kit, "WHEN A CAT'S LIST IS EMPTY (OR EVERY GOAL WAITS)", UITheme.ACCENT)
+	_choices(kit, "CrewIdle", "crew_idle_", [["follow", "HELP THE 8-BALL", "Work the 8-Ball's current goal or order (where a trip can), else what the 8-Ball does with an empty list."],
 		["rep", "LOWEST REPUTATION"], ["exo_bp", "EXOTIC BLUEPRINTS"], ["stop", "STAY HOME"]], String(eb.get("crew_idle", "follow")), func(v): G.set_crew_idle(v))
 	var away := 0
 	for e in G.crew:
 		away += 1 if G.crew_away(e) else 0
 	_small(kit, ("CATS: %d OUT, %d HOME." % [away, G.crew.size() - away]) if not G.crew.is_empty() else "NO CATS YET: HIRE THEM AT THE CAT COUNTER.", UITheme.TEXT_DIM)
-	_small(kit, ("NEXT TRIP: %s, %s." % [String(WorldDB.DESTINATIONS[cp["dest"]]["name"]).to_upper(), String(cp.get("why", "")).to_upper()]) if WorldDB.DESTINATIONS.has(String(cp.get("dest", "")))
-		else "NEXT TRIP: NONE (THE CATS STAY HOME).", UITheme.TEXT if on else UITheme.TEXT_DIM)
+	for e in G.crew:                                 # v0.9.11: each cat's next trip, from its own list
+		var cp := G.crew_plan(int(e["id"]))
+		_small(kit, ("%s'S NEXT TRIP: %s, %s." % [String(e["name"]).to_upper(), String(WorldDB.DESTINATIONS[cp["dest"]]["name"]).to_upper(), String(cp.get("why", "")).to_upper()])
+			if WorldDB.DESTINATIONS.has(String(cp.get("dest", ""))) else "%s'S NEXT TRIP: NONE (IT STAYS HOME)." % String(e["name"]).to_upper(), UITheme.TEXT if on else UITheme.TEXT_DIM)
 
 
 # ----------------------------------------------------------------------- WORKSHOP

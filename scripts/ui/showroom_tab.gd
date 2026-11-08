@@ -402,7 +402,8 @@ func _order(k: PanelKit, ad: Dictionary, col: Color) -> void:
 	row.add_child(cb)
 	if pos >= 0:                                 # v0.8.8: the order's loadout
 		var li := GameState.order_loadout_index({"ad": ad["id"], "for": order_for})
-		var lt := ("ITS LOADOUT, KEPT UP TO DATE WITH THE BEST YOU OWN FOR IT: \"%s\" (LOADOUT TAB)." % String(GameState.loadouts[li]["name"]).to_upper()) if li >= 0 \
+		var lt := "AN ORDER FOR A CAT KEEPS NO LOADOUT." if order_for > 0 \
+			else ("ITS LOADOUT, KEPT UP TO DATE WITH THE BEST YOU OWN FOR IT: \"%s\" (LOADOUT TAB)." % String(GameState.loadouts[li]["name"]).to_upper()) if li >= 0 \
 			else "IT KEEPS NO LOADOUT (YOU DELETED IT)." if bool(GameState.orders()[pos].get("loadout_off", false)) \
 			else "ITS LOADOUT APPEARS ON THE LOADOUT TAB IN A MOMENT."
 		var lw := _wrap(lt, 15, UITheme.TEXT_DIM)

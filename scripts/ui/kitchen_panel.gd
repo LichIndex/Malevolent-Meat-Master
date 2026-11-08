@@ -213,8 +213,9 @@ func _chef(kit: PanelKit) -> void:
 	var c: Dictionary = G.chef
 	var art: String = WorldDB.CATS.get(c["coat"], {}).get("art", "icon_cat")
 	kit.header("Chef " + String(c["name"]), UITheme.GOOD, art, "%s · takes %d%% of meat sales" % [G.chef_status().to_lower(), cut])
-	var fac := G.target_faction()
+	var fac := Market.faction_of_dest(G.parked) if G.chef_parks() else G.target_faction()
 	kit.stat("Cooks for", "the neutral market" if fac == "" else String(WorldDB.FACTIONS[fac]["name"]), UITheme.ACCENT)
+	kit.stat("The truck", "parked at %s%s" % [WorldDB.DESTINATIONS[G.parked]["name"], " (the chef's pick)" if G.chef_parks() else ""])
 	kit.stat("Sauces brewed", str(int(c.get("brews", 0))))
 	kit.stat("Cuts sauced", str(int(c.get("sauced", 0))))
 	kit.stat("Its cut so far", UITheme.money(float(c.get("paid", 0))), UITheme.CASH)
@@ -228,9 +229,46 @@ func _chef(kit: PanelKit) -> void:
 		kit.note("ITS NEXT BREW: %s%s, TASTE %s, x%.2f FOR %s" % [String(WorldDB.RECIPES[b["recipe"]]["name"]).to_upper(),
 			(" WITH " + ", ".join(PackedStringArray(names)).to_upper()) if not names.is_empty() else "", Market.taste_text(b["taste"]), float(b["fit"]),
 			"THE NEUTRAL MARKET" if fac == "" else String(WorldDB.FACTIONS[fac]["name"]).to_upper()], UITheme.TEXT)
-	kit.note("IT COOKS FOR THE FACTION THE MEAT TAB'S SMOKER TARGET NAMES (OR WHERE THE TRUCK IS PARKED). BUY MORE RECIPES, INGREDIENTS AND TASTE DIALS AND ITS SAUCES GET BETTER.")
+	kit.note(("IT COOKS FOR WHOEVER THE TRUCK SELLS TO, AND THE FATIGUE WITH A TASTE COUNTS, SO IT ROTATES. " if G.chef_parks()
+		else "IT COOKS FOR THE FACTION THE MEAT TAB'S SMOKER TARGET NAMES (OR WHERE THE TRUCK IS PARKED). ") +
+		"IT NEVER USES RARE INGREDIENTS, OR WHAT AN OPEN CONTRACT OR YOUR EVERY-RUN FEAST NEEDS. BUY MORE RECIPES, INGREDIENTS AND TASTE DIALS AND ITS SAUCES GET BETTER.")
+	# v0.9.11: it parks the truck, and the surplus goes to the Shoggoth
+	kit.sep()
+	var pk := G.chef_parks()
+	var pb := kit.action("PARKS THE TRUCK: %s" % ("ON" if pk else "OFF"), {}, _toggle_parks, true, "icon_wagon")
+	pb.name = "ChefParks"
+	kit.note("ON: A REPUTATION OR FAVOR GOAL'S FACTION FIRST (SALES EARN REPUTATION), OTHERWISE WHOEVER PAYS THE MOST FOR WHAT'S COOKED AND COMING. IT MOVES FOR 10% MORE, AT MOST ONCE A MINUTE. MOVES SO FAR: %d." % int(c.get("moves", 0)), UITheme.TEXT if pk else UITheme.TEXT_DIM)
+	var ov := G.chef_overflow()
+	var ob := kit.action("FEEDS THE SURPLUS TO THE SHOGGOTH: %s" % ("ON" if ov else "OFF"), {}, _toggle_overflow, true, "icon_meat")
+	ob.name = "ChefOverflow"
+	kit.note("ON: RAW MEAT PAST WHAT THE POTS CAN SAUCE BEFORE IT SPOILS (%s CUTS NOW) GOES TO THE SHOGGOTH HATCH, THE LEAST VALUABLE FIRST. FED SO FAR: %s CUTS." % [UITheme.grouped(G.chef_raw_keep()), UITheme.grouped(int(c.get("fed", 0)))], UITheme.TEXT if ov else UITheme.TEXT_DIM)
+	# v0.9.10: contracts
+	kit.sep()
+	var con := G.chef_contracts_on()
+	var cb := kit.action("COOK AND DELIVER CONTRACTS: %s" % ("ON" if con else "OFF"), {}, _toggle_contracts, true, "icon_meat")
+	cb.name = "ChefContracts"
+	kit.note("ON: FOR EVERY FACTION'S OPEN CONTRACT IT BREWS A SAUCE THAT MEETS THE TASTE, SAUCES THAT FACTION'S CUT WITH IT, KEEPS THOSE CUTS OUT OF THE SMOKER AND THE CONTRACT'S INGREDIENT OUT OF ITS POTS, AND DELIVERS THE CONTRACT (PAYING ITS FEE) AS SOON AS IT'S ALL THERE.", UITheme.TEXT if con else UITheme.TEXT_DIM)
+	kit.stat("Contracts delivered", str(int(c.get("contracts_done", 0))))
 	var lg := kit.action("REALLY LET %s GO?" % String(c["name"]).to_upper() if _chef_confirm else "LET THE CHEF GO", {}, _let_go, true)
 	lg.name = "LetChefGo"
+
+
+func _toggle_parks() -> void:
+	GameState.set_chef_parks(not GameState.chef_parks())
+	Sfx.play("ui_click", -8.0)
+	host._rebuild()
+
+
+func _toggle_overflow() -> void:
+	GameState.set_chef_overflow(not GameState.chef_overflow())
+	Sfx.play("ui_click", -8.0)
+	host._rebuild()
+
+
+func _toggle_contracts() -> void:
+	GameState.set_chef_contracts(not GameState.chef_contracts_on())
+	Sfx.play("ui_click", -8.0)
+	host._rebuild()
 
 
 func _hire_chef() -> void:
@@ -355,7 +393,7 @@ func _upgrades(kit: PanelKit) -> void:
 func _contracts(kit: PanelKit) -> void:
 	var G := GameState
 	kit.header("Faction contracts", UITheme.ACCENT, "icon_meat", "%d flux · %d delivered" % [G.flux, int(G.stats.get("contracts", 0))])
-	kit.note("EVERY FACTION WHOSE TURF IS OPEN AND WHO KNOWS YOU (REPUTATION 1+) ORDERS FROM YOU: ITS FAVOURITE CUT, SAUCED OR SMOKED (NOT OVERCOOKED) WITH ITS STRONGEST TASTE AT A LEVEL, SOME OF ONE INGREDIENT AND A FEE. IT PAYS FLUX (TEMPERING PAST +%d, REFINE TAB) AND REPUTATION. A NEW ORDER COMES %d HOURS AFTER THE LAST." % [Balance.TEMPER_FLUX_FROM - 1, int(Balance.CONTRACT_HOURS)], UITheme.TEXT_DIM)
+	kit.note("EVERY FACTION WHOSE TURF IS OPEN AND WHO KNOWS YOU (REPUTATION 1+) ORDERS FROM YOU: ITS FAVOURITE CUT, SAUCED OR SMOKED (NOT OVERCOOKED) WITH ITS STRONGEST TASTE AT A LEVEL, SOME OF ONE INGREDIENT AND A FEE. IT PAYS FLUX (TEMPERING PAST +%d, REFINE TAB) AND REPUTATION. A NEW ORDER COMES %d MINUTES AFTER THE LAST." % [Balance.TEMPER_FLUX_FROM - 1, int(Balance.CONTRACT_MINUTES)], UITheme.TEXT_DIM)
 	var any := false
 	for fac in WorldDB.FACTION_ORDER:
 		if not G.contract_open(fac):

@@ -65,10 +65,10 @@ func _frames(n := 2) -> void:
 
 func _identity() -> void:
 	var dir := String(ProjectSettings.get_setting("application/config/custom_user_dir_name"))
-	check(dir in ["MalevolentMeatMaster_v084", "MalevolentMeatMaster_v085", "MalevolentMeatMaster_v086", "MalevolentMeatMaster_v087", "MalevolentMeatMaster_v088", "MalevolentMeatMaster_v089", "MalevolentMeatMaster_v090", "MalevolentMeatMaster_v091", "MalevolentMeatMaster_v092", "MalevolentMeatMaster_v093", "MalevolentMeatMaster_v094", "MalevolentMeatMaster_v095", "MalevolentMeatMaster_v096", "MalevolentMeatMaster_v097", "MalevolentMeatMaster_v098"] and GameState.SAVE_PATH == "user://meatmaster_%s_save.json" % dir.trim_prefix("MalevolentMeatMaster_"), "this build keeps its own save folder and file")
+	check(dir in ["MalevolentMeatMaster_v084", "MalevolentMeatMaster_v085", "MalevolentMeatMaster_v086", "MalevolentMeatMaster_v087", "MalevolentMeatMaster_v088", "MalevolentMeatMaster_v089", "MalevolentMeatMaster_v090", "MalevolentMeatMaster_v091", "MalevolentMeatMaster_v092", "MalevolentMeatMaster_v093", "MalevolentMeatMaster_v094", "MalevolentMeatMaster_v095", "MalevolentMeatMaster_v096", "MalevolentMeatMaster_v097", "MalevolentMeatMaster_v098", "MalevolentMeatMaster_v099", "MalevolentMeatMaster_v0910", "MalevolentMeatMaster_v0911", "MalevolentMeatMaster_v0912"] and GameState.SAVE_PATH == "user://meatmaster_%s_save.json" % dir.trim_prefix("MalevolentMeatMaster_"), "this build keeps its own save folder and file")
 	var e: Array = GameState.OLD_SAVES[GameState.OLD_SAVES.find_custom(func(x): return str(x[0]) == "v0.8.3")]
-	check(str(GameState.OLD_SAVES[0][0]) in ["v0.8.3", "v0.8.4", "v0.8.5", "v0.8.6", "v0.8.7", "v0.8.8", "v0.8.9", "v0.9.0", "v0.9.1", "v0.9.2", "v0.9.3", "v0.9.4", "v0.9.5", "v0.9.6", "v0.9.7"] and str(e[2]) == "meatmaster_v083_save.json" and e.size() == 5 and int(e[4]) == 3, "a v0.8.3 save is offered, slot by slot")
-	check(Wiki._version() in ["v0.8.4", "v0.8.5", "v0.8.6", "v0.8.7", "v0.8.8", "v0.8.9", "v0.9.0", "v0.9.1", "v0.9.2", "v0.9.3", "v0.9.4", "v0.9.5", "v0.9.6", "v0.9.7", "v0.9.8"], "the guide is for this build")
+	check(str(GameState.OLD_SAVES[0][0]) in ["v0.8.3", "v0.8.4", "v0.8.5", "v0.8.6", "v0.8.7", "v0.8.8", "v0.8.9", "v0.9.0", "v0.9.1", "v0.9.2", "v0.9.3", "v0.9.4", "v0.9.5", "v0.9.6", "v0.9.7", "v0.9.8", "v0.9.9", "v0.9.10", "v0.9.11"] and str(e[2]) == "meatmaster_v083_save.json" and e.size() == 5 and int(e[4]) == 3, "a v0.8.3 save is offered, slot by slot")
+	check(Wiki._version() in ["v0.8.4", "v0.8.5", "v0.8.6", "v0.8.7", "v0.8.8", "v0.8.9", "v0.9.0", "v0.9.1", "v0.9.2", "v0.9.3", "v0.9.4", "v0.9.5", "v0.9.6", "v0.9.7", "v0.9.8", "v0.9.9", "v0.9.10", "v0.9.11", "v0.9.12"], "the guide is for this build")
 	var mm := (load("res://scenes/main_menu.tscn") as PackedScene).instantiate()
 	check((mm.get_node("Footer") as Label).text.begins_with(Wiki._version()), "the main menu says this build")
 	mm.free()
@@ -125,7 +125,7 @@ func _lists() -> void:
 	# the crew's list
 	var cat := _cat()
 	G.order_ad("thrift_miser", cat)
-	check(G.crew_goals().size() == 1 and G.list_of(G.crew_goals()[0]) == "crew" and G.orders().size() == 2, "a build for a cat goes on the crew's list")
+	check(G.crew_goals().size() == 1 and G.list_of(G.crew_goals()[0]) == "cat:%d" % cat and G.orders().size() == 2, "a build for a cat goes on its own list (v0.9.11)")
 	check(G.crew_order().get("ad", "") == "thrift_miser" and G.order_of(cat).get("ad", "") == "thrift_miser", "it's the crew's order, and the cat's")
 	check(G.add_goal({"kind": "mats", "mat": "chem", "amount": 3000}, "crew") and G.crew_goals().size() == 2, "goals can go on the crew's list")
 	check(not G.add_goal({"kind": "threat", "threat": 20, "dest": ""}, "crew"), "not a best-threat goal: crew trips don't raise it")
@@ -289,7 +289,7 @@ func _tick() -> void:
 	G.add_goal({"kind": "contract", "fac": "rust", "count": 2}, "crew")
 	G.goals_tick()
 	check(int(G.crew_goals()[0]["done"]) == 1 and G.crew_goals().size() == 1, "it delivers a contract for the crew's goal too and counts it (one of two: the goal stays)")
-	G.crew_goals().clear()
+	G.goal_list("crew").clear()
 	G.add_goal({"kind": "rep", "fac": "rust", "level": 1})
 	G.goals_tick()
 	check(G.goals().is_empty(), "a reached goal leaves the list")
@@ -427,22 +427,10 @@ func _start_threat() -> void:
 	G.add_goal({"kind": "mats", "mat": "scrap", "amount": 999999})
 	G.eightball_start()
 	var dest := G.destination
-	var comfy := clampi(int(G.remote_auto_threat(dest)) - Balance.GOAL_START_UNDER, 0, G.start_dial_max(dest))
-	check(G.start_mode() == "comfort" and G.run_start_threat(dest) == comfy, "COMFORTABLE: %d under where the Shoggoth calls the truck (%d)" % [Balance.GOAL_START_UNDER, comfy])
+	# v0.9.11: every 8-Ball run starts as high as the dial may go (the old YOUR DIAL / COMFORTABLE / PUSH choice is gone)
+	check(G.start_mode() == "push" and G.run_start_threat(dest) == G.start_dial_max(dest), "a farming run starts as high as the dial may go too (%d)" % G.start_dial_max(dest))
 	_run(true, 1, dest)
-	G.set_eightball_start_mode("push")
-	G.eightball_start()
-	check(G.run_start_threat(G.destination) == G.start_dial_max(G.destination), "PUSH: as high as the dial may go")
-	_run(true, 1, G.destination)
-	G.set_eightball_start_mode("dial")
-	G.set_start_dial(G.destination, 1)
-	G.eightball_start()
-	check(G.run_start_threat(G.destination) == G.start_threat(G.destination), "YOUR DIAL: the map's START THREAT dial")
-	_run(true, 1, G.destination)
-	G.set_start_dial(G.destination, 0)
-	check(G._goal_start({"start": "drop"}, "outskirts") == -1, "(with your dial, it picks nothing)")
-	G.set_eightball_start_mode("comfort")
-	check(G._goal_start({"start": "drop"}, "outskirts") >= mini(ExoticDB.DROP_FROM - 2, G.start_dial_max("outskirts")), "exotic materials: no lower than threat %d" % (ExoticDB.DROP_FROM - 2))
+	check(G._goal_start({"start": "drop"}, "outskirts") == G.start_dial_max("outskirts") and G._goal_start({}, "outskirts") == G.start_dial_max("outskirts"), "whatever the step")
 	check(G._goal_start({"start": "push"}, "outskirts", 2) == maxi(0, G.start_dial_max("outskirts") - 2), "a threat cut lowers the start too")
 
 
@@ -489,7 +477,7 @@ func _crew() -> void:
 	G.add_goal({"kind": "mats", "mat": "chem", "amount": 999999}, "crew")
 	cp = G.crew_plan()
 	check(G.goal_kind(cp["goal"]) == "mats" and String(cp["dest"]) == String(G.goal_plan({"kind": "mats", "mat": "chem", "amount": 999999})["dest"]), "with goals, its own list")
-	G.crew_goals().clear()
+	G.goal_list("crew").clear()
 	G.set_crew_idle("stop")
 	check(G.crew_dest() == "", "STAY HOME: no trips with nothing to do")
 	G.set_crew_idle("rep")
@@ -611,6 +599,7 @@ func _saves() -> void:
 	var eb: Dictionary = d["eightball"]
 	eb["orders"] = [{"ad": "grease_bomber", "for": 0}, {"ad": "thrift_miser", "for": cat}, {"kind": "mats", "mat": "scrap", "amount": 500}]
 	eb.erase("crew_goals")
+	eb.erase("cat_goals")
 	eb.erase("start_mode")
 	eb["crew_farm"] = true
 	var f := FileAccess.open(TEST_SAVE, FileAccess.WRITE)
@@ -618,7 +607,7 @@ func _saves() -> void:
 	f.close()
 	G.load_game()
 	check(G.goals().size() == 2 and G.crew_goals().size() == 1 and int(G.crew_goals()[0]["for"]) == cat, "an older save with CREW FARMS on: the cats' orders move to the crew's list")
-	check(G.start_mode() == "comfort", "and it starts COMFORTABLE")
+	check(G.start_mode() == "push", "and it starts as high as it may (v0.9.11)")
 	eb["crew_farm"] = false
 	f = FileAccess.open(TEST_SAVE, FileAccess.WRITE)
 	f.store_string(JSON.stringify(d))
@@ -670,9 +659,9 @@ func _ui() -> void:
 	(a.find_child("goal_1", true, false).find_child("GoalSwap", true, false) as Button).pressed.emit()
 	await _frames(3)
 	check(G.crew_goals().size() == 1, "⇄ hands it to the crew")
-	(a.find_child("List_crew", true, false) as Button).pressed.emit()
+	(a.find_child("List_cat_%d" % G.list_cat("crew"), true, false) as Button).pressed.emit()
 	await _frames(3)
-	check(a.which == "crew" and a.find_child("goal_0", true, false) != null, "the crew's list")
+	check(a.which == "cat:%d" % G.list_cat("crew") and a.find_child("goal_0", true, false) != null, "the crew's list")
 	var ck := a.find_child("GoalKind", true, false) as OptionButton
 	var names := []
 	for i in ck.get_item_count():
@@ -690,10 +679,9 @@ func _ui() -> void:
 	check(is_equal_approx(G.auto_reserve, 0.5), "one reserve for every hand")
 	a.show_section("runs")
 	await _frames(2)
-	(a.find_child("start_push", true, false) as Button).pressed.emit()
 	(a.find_child("idle_stop", true, false) as Button).pressed.emit()
 	await _frames(2)
-	check(G.start_mode() == "push" and String(G.eightball["idle"]) == "stop" and a.find_child("RemoteToggle", true, false) != null and a.find_child("EightBallPicksToggle", true, false) != null,
+	check(a.find_child("start_push", true, false) == null and String(G.eightball["idle"]) == "stop" and a.find_child("RemoteToggle", true, false) != null and a.find_child("EightBallPicksToggle", true, false) != null,
 		"RUNS: start threat, an empty list, the Shoggoth and picks")
 	a.show_section("crew")
 	await _frames(2)

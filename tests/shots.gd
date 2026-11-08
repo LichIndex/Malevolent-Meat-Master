@@ -83,7 +83,6 @@ func _populate() -> void:
 	g.cat_queue = ["long", "mutant", "short", "short", "hairless", "long", "long"]
 	g.parked = "rust_flats"
 	g.destination = "rust_flats"
-	g.heat_dial["rust_flats"] = 2
 	g.save_game()
 
 

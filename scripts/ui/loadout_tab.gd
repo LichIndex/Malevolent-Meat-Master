@@ -128,7 +128,7 @@ func _ready() -> void:
 	bottom.add_theme_constant_override("separation", 3)
 	mid.add_child(bottom)
 	_mass = UITheme.button("SCRAP SHOWN")
-	_mass.tooltip_text = "Scraps (or breaks down) every part the list shows, except parts you or a crew cat wear, locked parts, parts in a saved loadout and keystones. Press twice."
+	_mass.tooltip_text = "Scraps (or breaks down) every part the list shows, except parts you or a crew cat wear, locked parts, parts in a saved loadout and exotics. Keystones go too (lock one to keep it). Press twice."
 	_mass.clip_text = true
 	_mass.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	_mass.custom_minimum_size = Vector2(0, 36)
@@ -355,7 +355,7 @@ func _refresh_stash() -> void:
 	for it in items:
 		if not _item_matches_filter(it):
 			continue
-		if GameState.mass_scrap_ok(it):
+		if GameState.shown_scrap_ok(it):            # v0.9.12: keystones too
 			_mass_uids.append(int(it["uid"]))
 		rows.append(it)
 		shown += 1
@@ -390,7 +390,7 @@ func _refresh_mass() -> void:
 
 
 ## v0.6.7: the first press arms it (5 s), the second scraps everything the list shows that
-## may go: never equipped, locked or loadout parts, nor keystones.
+## may go: never equipped, locked or loadout parts, nor exotics (v0.9.12: keystones may go).
 func _mass_scrap() -> void:
 	if _mass_uids.is_empty():
 		return
@@ -400,7 +400,7 @@ func _mass_scrap() -> void:
 		_mass_timer.start(5.1)
 		return
 	_disarm()
-	var sum := GameState.scrap_many(_mass_uids.duplicate())
+	var sum := GameState.scrap_many(_mass_uids.duplicate(), true)
 	Sfx.play("buy", -6.0)
 	GameState.notify.emit("Scrapped %d part%s for %s" % [int(sum["n"]), "" if int(sum["n"]) == 1 else "s", GameState.gains_text(sum).to_lower()], UITheme.ARMOR)
 	_rebuild()

@@ -84,7 +84,7 @@ const MECHANICS := {
 	"pent_up": {"label": "Pent-Up", "desc": "Each second you aren't firing (with mutants about) charges this much stack damage, up to pent_cap, spent over your next 30 units."},
 	"pent_cap": {"label": "Pent-Up cap", "desc": "The most the charge can hold.", "needs": "pent_up"},
 	"pent_set": {"label": "Cold start", "desc": "Pent-Up without the behavior, at this much a second; with the behavior too, it charges twice as fast."},
-	"backfire": {"label": "Backfire", "desc": "A lockout blasts this many stacks onto every mutant within 200 px."},
+	"backfire": {"label": "Backfire", "desc": "A lockout blasts this many stacks onto every mutant in the flame's cone."},
 	"marked": {"label": "Marked", "desc": "Hitting an elite marks it: a marked mutant takes this much more from every stack for 5 s."},
 	"overkill": {"label": "Overkill", "desc": "Damage past a kill carries to the nearest burning mutant (this share of it)."},
 	"explode_pct": {"label": "Volatile blast", "desc": "Burning kills explode for this share of the mutant's max health on every mutant nearby. A mutant the blast kills doesn't explode in turn."},

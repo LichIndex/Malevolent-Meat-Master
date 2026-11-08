@@ -121,7 +121,7 @@ func _ready() -> void:
 	# (it used your destination, stale if the week rolled over, and your own heat dial)
 	dest_id = String(GameState.gauntlet_week()["dest"]) if gauntlet else GameState.destination
 	dest = WorldDB.DESTINATIONS[dest_id]
-	dial = 0 if gauntlet else GameState.dial(dest_id)
+	dial = 0                                     # (v0.9.11: the heat dial is gone)
 	for p in Enemy.POOLS:
 		growth[p] = GameState.growth(dest_id, p)
 	bp_info = GameState.blueprint_for_dest(dest_id)
@@ -279,7 +279,7 @@ func _combat(delta: float) -> void:
 		_spawn_wave()
 		var interval := maxf(Balance.SPAWN_INTERVAL_MIN,
 			Balance.SPAWN_INTERVAL_START * pow(Balance.SPAWN_INTERVAL_DECAY, threat))
-		interval /= Balance.wave_share(threat) * maxf(0.05, Balance.TUNE_DENSITY)   # v0.7.7: fewer waves, tougher mutants (and the BALANCE menu)
+		interval /= Balance.wave_share(threat) * Balance.density()   # v0.7.7: fewer waves, tougher mutants (and the BALANCE menu; v0.9.10: its default)
 		_spawn_timer = interval * spawn_rng.randf_range(0.7, 1.3)
 
 	# v0.9.3: a map boss now and then (one at a time)
@@ -325,8 +325,8 @@ func _spawn_wave() -> void:
 	var speed_mult := minf(Balance.SPEED_GROWTH_CAP, 1.0 + Balance.SPEED_GROWTH_PER_THREAT * threat)
 	var share := Balance.wave_share(threat)
 	# v0.7.7: as many elites a minute as before, from fewer spawns
-	var elite_chance := minf(0.95, (Balance.ELITE_CHANCE_BASE + Balance.ELITE_CHANCE_PER_THREAT * threat + Balance.ELITE_CHANCE_PER_HEAT * dial) * _elite_mult / share * Balance.TUNE_ELITES)
-	var tough := Balance.wave_tough(threat) * Balance.TUNE_TOUGH
+	var elite_chance := minf(0.95, (Balance.ELITE_CHANCE_BASE + Balance.ELITE_CHANCE_PER_THREAT * threat) * _elite_mult / share * Balance.TUNE_ELITES)
+	var tough := Balance.wave_tough(threat) * Balance.toughness()
 	speed_mult *= Balance.TUNE_SPEED
 	var base_y := spawn_rng.randf_range(Balance.ARENA_TOP, Balance.ARENA_BOTTOM)
 	for i in count:
@@ -375,7 +375,7 @@ func _spawn_boss() -> void:
 	var type_id := EnemyDB.pick(threat, boss_rng, dest["roster"])
 	var speed_mult := minf(Balance.SPEED_GROWTH_CAP, 1.0 + Balance.SPEED_GROWTH_PER_THREAT * threat) * Balance.TUNE_SPEED
 	e.setup(type_id, growth, threat, speed_mult, true, EnemyDB.pick_art(type_id, boss_rng), boss_rng)
-	var tough := Balance.wave_tough(threat) * Balance.TUNE_TOUGH * _health_mult
+	var tough := Balance.wave_tough(threat) * Balance.toughness() * _health_mult
 	var th := BossDB.theme_of(dest_id)
 	e.make_boss(BossDB.boss_name(dest_id), BossDB.color(dest_id), BossDB.THEME_POOLS[th], Balance.BOSS_POOL_MULT * Balance.TUNE_BOSS_TOUGH * tough)
 	e.position = Vector2(Balance.SPAWN_X + 30.0, (Balance.ARENA_TOP + Balance.ARENA_BOTTOM) * 0.5 + boss_rng.randf_range(-40, 40))
@@ -629,15 +629,14 @@ func _death_behaviors(e: Enemy, counts: Dictionary, center: Vector2) -> void:
 
 
 func _drop_loot(e: Enemy, center: Vector2, killer := -1) -> void:
-	var drops_mult := 1.0 + Balance.HEAT_DIAL_DROPS * dial
+	var drops_mult := 1.0
 	var kb: Dictionary = lo["tanks"][killer]["behaviors"] if killer >= 0 and killer < lo["tanks"].size() else {}
 	# meat (Fryer Oil kills come out already fried and skip the smoker)
 	var lm := e.loot_mult                      # v0.7.7: fewer, tougher mutants drop more each
 	var meat_chance := Balance.MEAT_DROP_CHANCE * (1.0 + float(kb.get("kill_cuts", 0.0))) * lm
 	if e.elite or rng.randf() < meat_chance:
 		var cut: String = e.cut
-		var value: float = float(WorldDB.CUTS[cut]["base"]) * (1.0 + Balance.MEAT_VALUE_PER_THREAT * threat_level) \
-			* (1.0 + Balance.HEAT_DIAL_MEAT * dial)
+		var value: float = float(WorldDB.CUTS[cut]["base"]) * Balance.MEAT_VALUE_BASE * (1.0 + Balance.MEAT_VALUE_PER_THREAT * threat_level)
 		var qty := 2 if e.elite else 1
 		if meat_chance > 1.0:
 			var extra := meat_chance - 1.0
@@ -668,7 +667,7 @@ func _drop_loot(e: Enemy, center: Vector2, killer := -1) -> void:
 		_num(center + Vector2(0, -30), "+1 MUTAGEN", Color("c070ff"), 20, 1.0, 25.0)
 	# materials, by the pools the mutant carried
 	for m in EnemyDB.material_of(e.type_id):
-		var chance := Balance.MAT_DROP_CHANCE * float(dest["mats"].get(m, 1.0)) * (1.0 + Balance.HEAT_DIAL_MATS * dial) * lm
+		var chance := Balance.MAT_DROP_CHANCE * float(dest["mats"].get(m, 1.0)) * lm
 		if e.elite or rng.randf() < chance:
 			var amount := (1.0 + floorf(threat_level / 6.0)) * (3.0 if e.elite else 1.0)
 			mats[m] += amount

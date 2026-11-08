@@ -548,7 +548,7 @@ func _start_lock() -> void:
 	locked.emit(_lock_total)
 	var bf := int(mech("backfire"))
 	if bf > 0:
-		burst.emit(bf, 200.0)
+		burst.emit(bf, 200.0)              # (200 marks Backfire: it lands on every mutant in the cone)
 	if not RunController.sim:
 		Sfx.play("sputter", 0.0)
 

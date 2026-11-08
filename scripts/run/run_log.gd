@@ -89,7 +89,7 @@ func _start() -> void:
 	var G := GameState
 	var lo: Dictionary = run.lo
 	var fq: Array = ["CLASSIC", "LIVE LOW", "LIVE HIGH", "LIVE ULTRA"]
-	DebugLog.event("RUN", "===== run %d START: %s (%s), heat dial %d%s%s, fire %s%s =====" % [int(G.stats["runs"]), run.dest["name"], run.dest_id, run.dial,
+	DebugLog.event("RUN", "===== run %d START: %s (%s)%s%s, fire %s%s =====" % [int(G.stats["runs"]), run.dest["name"], run.dest_id,
 		", GAUNTLET" if run.gauntlet else "", (", starting at threat %.1f" % run.threat) if run.threat > 0.0 else "", fq[clampi(Settings.fire_quality, 0, 3)] if RunController.live_fire else "CLASSIC",
 		", MAGIC 8-BALL" if G.eightball_on() else ""])
 	DebugLog.detail("balance: " + Tuning.text())                 # v0.7.7: the BALANCE menu's numbers for this run

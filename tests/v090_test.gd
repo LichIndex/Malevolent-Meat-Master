@@ -1,7 +1,7 @@
 extends Node
 ## v0.9.0 checks: the build's identity; the Showroom's sixty ads (the lab's build pool, four for
 ## every set and twelve for every style, part for part as tools/showroom/pool_v089.json has them,
-## with the lab's numbers and upgrades from tools/showroom/ad_pool_a089.json; the fifteen older ids
+## with the lab's numbers and upgrades from tools/showroom/ad_pool_a099.json (v0.9.9; ad_pool_a089.json before); the fifteen older ids
 ## kept); its stock (two of each style, new stock after every run, the ones not shown last time
 ## first, kept in a save, made for an older save); what it lists (the stock, ads on order, the ad
 ## you're looking at); an upgrade in any gun slot (the plan, the match, the ad's line); the guide.
@@ -56,10 +56,10 @@ func _frames(n := 2) -> void:
 
 func _identity() -> void:
 	var dir := String(ProjectSettings.get_setting("application/config/custom_user_dir_name"))
-	check(dir in ["MalevolentMeatMaster_v090", "MalevolentMeatMaster_v091", "MalevolentMeatMaster_v092", "MalevolentMeatMaster_v093", "MalevolentMeatMaster_v094", "MalevolentMeatMaster_v095", "MalevolentMeatMaster_v096", "MalevolentMeatMaster_v097", "MalevolentMeatMaster_v098"] and GameState.SAVE_PATH == "user://meatmaster_%s_save.json" % dir.trim_prefix("MalevolentMeatMaster_"), "this build keeps its own save folder and file")
+	check(dir in ["MalevolentMeatMaster_v090", "MalevolentMeatMaster_v091", "MalevolentMeatMaster_v092", "MalevolentMeatMaster_v093", "MalevolentMeatMaster_v094", "MalevolentMeatMaster_v095", "MalevolentMeatMaster_v096", "MalevolentMeatMaster_v097", "MalevolentMeatMaster_v098", "MalevolentMeatMaster_v099", "MalevolentMeatMaster_v0910", "MalevolentMeatMaster_v0911", "MalevolentMeatMaster_v0912"] and GameState.SAVE_PATH == "user://meatmaster_%s_save.json" % dir.trim_prefix("MalevolentMeatMaster_"), "this build keeps its own save folder and file")
 	var e: Array = GameState.OLD_SAVES[GameState.OLD_SAVES.find_custom(func(x): return str(x[0]) == "v0.8.9")]
-	check(str(GameState.OLD_SAVES[0][0]) in ["v0.8.9", "v0.9.0", "v0.9.1", "v0.9.2", "v0.9.3", "v0.9.4", "v0.9.5", "v0.9.6", "v0.9.7"] and str(e[2]) == "meatmaster_v089_save.json" and e.size() == 5 and int(e[4]) == 3, "a v0.8.9 save is offered, slot by slot")
-	check(Wiki._version() in ["v0.9.0", "v0.9.1", "v0.9.2", "v0.9.3", "v0.9.4", "v0.9.5", "v0.9.6", "v0.9.7", "v0.9.8"], "the guide is for this build")
+	check(str(GameState.OLD_SAVES[0][0]) in ["v0.8.9", "v0.9.0", "v0.9.1", "v0.9.2", "v0.9.3", "v0.9.4", "v0.9.5", "v0.9.6", "v0.9.7", "v0.9.8", "v0.9.9", "v0.9.10", "v0.9.11"] and str(e[2]) == "meatmaster_v089_save.json" and e.size() == 5 and int(e[4]) == 3, "a v0.8.9 save is offered, slot by slot")
+	check(Wiki._version() in ["v0.9.0", "v0.9.1", "v0.9.2", "v0.9.3", "v0.9.4", "v0.9.5", "v0.9.6", "v0.9.7", "v0.9.8", "v0.9.9", "v0.9.10", "v0.9.11", "v0.9.12"], "the guide is for this build")
 	var mm := (load("res://scenes/main_menu.tscn") as PackedScene).instantiate()
 	check((mm.get_node("Footer") as Label).text.begins_with(Wiki._version()), "the main menu says this build")
 	mm.free()
@@ -105,10 +105,10 @@ func _ads() -> void:
 ## Every ad is the pool's build of the same id, with the lab's number and upgrade.
 func _pool() -> void:
 	var pool = JSON.parse_string(FileAccess.get_file_as_string("res://tools/showroom/pool_v089.json"))
-	var lab = JSON.parse_string(FileAccess.get_file_as_string("res://tools/showroom/ad_pool_a089.json"))
+	var lab = JSON.parse_string(FileAccess.get_file_as_string("res://tools/showroom/ad_pool_a099.json"))      # v0.9.9: measured again
 	check(pool is Dictionary and lab is Dictionary and pool.size() == 60 and lab.size() == 60, "the pool and the lab's numbers are there")
 	# v0.9.3: the same picks measured again with map bosses in the game
-	var re = JSON.parse_string(FileAccess.get_file_as_string("res://tools/showroom/ad_relab_b097.json")) if FileAccess.file_exists("res://tools/showroom/ad_relab_b097.json") else {}
+	var re = JSON.parse_string(FileAccess.get_file_as_string("res://tools/showroom/ad_relab_b099.json")) if FileAccess.file_exists("res://tools/showroom/ad_relab_b099.json") else {}
 	var bad := []
 	for id in pool:
 		var a := BuildAds.get_ad(id)

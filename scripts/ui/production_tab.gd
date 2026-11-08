@@ -135,11 +135,12 @@ func set_map_open(on: bool, remember := true) -> void:
 
 # ======================================================================= scene spots
 func _build_spots() -> void:
-	# eight still plots behind the fence: 4 x 2
+	# seven still plots behind the fence (4 x 2), and in the eighth the Mystery Meat Farm (v0.9.10)
 	for i in WorldDB.PLOT_COUNT:
 		var c := i % 4
 		var r := floori(i / 4.0)
 		_spot(Rect2(10 + c * 92, 84 + r * 124, 86, 118), {"kind": "plot", "i": i})
+	_spot(Rect2(10 + 3 * 92, 84 + 124, 86, 118), {"kind": "farm"})
 	_spot(Rect2(10, 338, 86, 100), {"kind": "dev", "id": "shed"})
 	_spot(Rect2(102, 338, 86, 100), {"kind": "dev", "id": "vat_scrap"})
 	_spot(Rect2(194, 338, 86, 100), {"kind": "dev", "id": "vat_bits"})
@@ -248,6 +249,16 @@ func _refresh_spots() -> void:
 				if lvl == 0:
 					icon.modulate = Color(1, 1, 1, 0.4)
 					l.add_theme_color_override("font_color", UITheme.TEXT_DIM)
+			"farm":
+				icon.texture = Art.frame_texture("icon_meat")
+				if GameState.meat_farm_built():
+					var nx := GameState.meat_farm_next()
+					l.text = "MEAT FARM\n%s" % (UITheme.time_text(nx).to_upper() if nx < INF else "IDLE")
+					l.add_theme_color_override("font_color", UITheme.GOOD)
+				else:
+					icon.modulate = Color(1, 1, 1, 0.4)
+					l.text = "MEAT FARM\nBUY"
+					l.add_theme_color_override("font_color", UITheme.TEXT_DIM)
 			"garage":
 				icon.texture = Art.frame_texture("food_truck", 0)
 				l.text = "FOOD TRUCK\nSMOKER %d/%d%s" % [GameState.smoker_count(), GameState.smoker_capacity(),
@@ -319,6 +330,8 @@ func _rebuild() -> void:
 			_plot_panel(int(_sel["i"]))
 		"dev":
 			_device_panel(_sel["id"])
+		"farm":
+			_farm_panel()
 		"garage":
 			_garage_panel()
 		"workbench":
@@ -428,7 +441,8 @@ func _locked_plot_panel(i: int) -> void:
 	var next: Dictionary = WorldDB.EXPANSIONS[n]
 	var plots: Array = next["plots"]
 	if plots.has(i):
-		_panel.note("PUSH THE FENCE BACK TO OPEN TWO MORE STILL PLOTS (%d AND %d)." % [int(plots[0]) + 1, int(plots[1]) + 1], UITheme.TEXT)
+		_panel.note(("PUSH THE FENCE BACK TO OPEN TWO MORE STILL PLOTS (%d AND %d)." % [int(plots[0]) + 1, int(plots[1]) + 1]) if plots.size() > 1
+			else "PUSH THE FENCE BACK TO OPEN THE LAST STILL PLOT (%d)." % (int(plots[0]) + 1), UITheme.TEXT)
 		_panel.action("EXPAND THE YARD", GameState.expansion_cost(), _expand, true, "icon_expand")
 	else:
 		_panel.note("OPEN THE NEARER PLOTS FIRST (EXPANSION %d OF %d)." % [n + 1, WorldDB.EXPANSIONS.size()])
@@ -525,10 +539,41 @@ func _device_panel(id: String) -> void:
 	_panel.upgrade_row(id)
 
 
+## v0.9.10: the Mystery Meat Farm, in the yard's eighth plot.
+func _farm_panel() -> void:
+	var G := GameState
+	_panel.header("Mystery Meat Farm", UITheme.GOOD if G.meat_farm_built() else UITheme.ACCENT, "icon_meat", "the eighth plot · grows raw cuts")
+	_panel.note("DON'T ASK WHAT'S IN IT. IT GROWS %d RAW (UNSAUCED) CUTS EVERY %s, A RANDOM MIX OF EVERY CUT, WORTH WHAT A THREAT-0 DROP IS. THEY GO TO THE KITCHEN'S RAW MEAT: SAUCE THEM (OR LET THE CHEF). IT KEEPS GROWING WHILE YOU FIGHT AND WHILE THE GAME IS CLOSED." % [
+		Balance.MEAT_FARM_CUTS, UITheme.time_text(G.meat_farm_interval()).to_upper()], UITheme.TEXT)
+	if not G.meat_farm_built():
+		var b := _panel.action("BUY THE FARM", G.meat_farm_cost(), _buy_farm, true, "icon_meat")
+		b.name = "BuyMeatFarm"
+		_panel.note("THE BALANCE MENU SETS HOW MANY CUTS A HARVEST AND HOW OFTEN (MEAT FARM).", UITheme.TEXT_DIM)
+		return
+	_panel.stat("A harvest", "%d cuts every %s" % [Balance.MEAT_FARM_CUTS, UITheme.time_text(G.meat_farm_interval())], UITheme.GOOD)
+	_panel.stat("Grown so far", "%s cuts" % UITheme.grouped(int(G.meat_farm.get("grown", 0))))
+	_panel.stat("Raw meat waiting", "%d cuts" % G.raw_count())
+	var bar := _panel.bar(0.0, 1.0, UITheme.GOOD, 12.0)
+	var lbl := _panel.note("")
+	var upd := func():
+		var nx := G.meat_farm_next()
+		bar.set_values(clampf(1.0 - nx / G.meat_farm_interval(), 0.0, 1.0) if nx < INF else 0.0, 1.0)
+		lbl.text = ("NEXT HARVEST IN %s" % UITheme.time_text(nx).to_upper()) if nx < INF else "IT GROWS NOTHING: THE BALANCE MENU HAS IT AT 0 CUTS."
+	upd.call()
+	add_ticker(upd)
+	_panel.note("RAW MEAT SPOILS (THE FREEZER SLOWS IT). THE BALANCE MENU SETS HOW MANY CUTS A HARVEST AND HOW OFTEN (MEAT FARM).", UITheme.TEXT_DIM)
+
+
+func _buy_farm() -> void:
+	if GameState.buy_meat_farm():
+		Sfx.play("buy", -4.0)
+	_rebuild()
+
+
 func _garage_panel() -> void:
 	_panel.header("Food truck", UITheme.ACCENT, "icon_wagon", "parked at %s" % WorldDB.DESTINATIONS[GameState.parked]["name"])
 	var fac := Market.faction_of_dest(GameState.parked)
-	_panel.note("THE CREW SELLS COOKED MEAT FROM THE COUNTER, EVEN WHILE YOU FIGHT. PARK IT ON THE MAP TAB.", UITheme.TEXT)
+	_panel.note("THE CREW SELLS COOKED MEAT FROM THE COUNTER, EVEN WHILE YOU FIGHT. " + ("THE CHEF PARKS IT (KITCHEN > CHEF)." if GameState.chef_parks() else "PARK IT ON THE MAP TAB."), UITheme.TEXT)
 	_panel.stat("Selling to", "Neutral market (x0.9)" if fac == "" else String(WorldDB.FACTIONS[fac]["name"]))
 	_panel.stat("Cooked waiting", "%d cuts" % GameState.cooked_count())
 	_panel.note(GameState.market_text(), UITheme.HOT if GameState.glut_factor() > 1.0001 else UITheme.TEXT_DIM)      # v0.7.7: the glut

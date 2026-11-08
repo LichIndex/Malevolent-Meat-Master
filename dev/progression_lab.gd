@@ -1122,7 +1122,7 @@ const DIAL_FROM := 99
 func _set_dial(dest: String) -> void:
 	var best := int(GameState.best_threat_at.get(dest, 0))
 	var d := GameState.dial(dest)
-	if int(GameState.stats["best_threat"]) >= DIAL_FROM and best >= 12 + 3 * d and d < Balance.HEAT_DIAL_MAX:
+	if int(GameState.stats["best_threat"]) >= DIAL_FROM and best >= 12 + 3 * d and d < 5:      # (v0.9.11: the dial is gone; set_dial does nothing)
 		GameState.set_dial(dest, d + 1)
 	elif int(GameState.stats["best_threat"]) < DIAL_FROM and d > 0:
 		GameState.set_dial(dest, 0)

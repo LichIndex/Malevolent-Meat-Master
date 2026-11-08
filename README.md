@@ -1,6 +1,90 @@
-# Malevolent Meat Master: v0.9.8 (everything on screen, bug fixes, any screen size, a quicker Rust Flats, a rebuilt flamethrower, a smoker that keeps going, locks and a loot filter, clearer part lists, fire that fills the cone, sets in any slot, heat to manage, the cat crew, a debug log, career logs, Shoggoth Remote Control, the guide, LIVE ULTRA fire, a chef cat, VSync and a frame limit, Craft and Refine tabs, the Magic 8-Ball, a BALANCE menu, exotic parts, the Showroom, save slots, orders for the 8-Ball, equip best, order queues, the Overseer, sixteen places and twelve new factions, an economy ledger, crew orders and crafting for the order, contracts, tempering and feasts, a smoother Smokehouse, one AUTOMATION tab with goal lists, a flamethrower rebuilt to the layout sheet, a performance pass, the MEAT truck, custom orders, the balance pass, sixty Showroom ads, layout fixes, mutations, mixed sets and LOCK ALL, map bosses, fuel reactions, dropdowns that stay open, new automation goals, fewer moving parts, and everything on screen)
+# Malevolent Meat Master: v0.9.12 (everything on screen, bug fixes, any screen size, a quicker Rust Flats, a rebuilt flamethrower, a smoker that keeps going, locks and a loot filter, clearer part lists, fire that fills the cone, sets in any slot, heat to manage, the cat crew, a debug log, career logs, Shoggoth Remote Control, the guide, LIVE ULTRA fire, a chef cat, VSync and a frame limit, Craft and Refine tabs, the Magic 8-Ball, a BALANCE menu, exotic parts, the Showroom, save slots, orders for the 8-Ball, equip best, order queues, the Overseer, sixteen places and twelve new factions, an economy ledger, crew orders and crafting for the order, contracts, tempering and feasts, a smoother Smokehouse, one AUTOMATION tab with goal lists, a flamethrower rebuilt to the layout sheet, a performance pass, the MEAT truck, custom orders, the balance pass, sixty Showroom ads, layout fixes, mutations, mixed sets and LOCK ALL, map bosses, fuel reactions, dropdowns that stay open, new automation goals, fewer moving parts, everything on screen, itemization, the economy defaults, a list for every cat, and contracts every five minutes)
 
 The sixth build of the pig-with-a-flamethrower extraction game. It is v0.5 (live fire) with a full balance pass and an FPS counter. v0.6.1 is v0.6 with one map change, v0.6.2 is v0.6.1 after a bug pass, v0.6.3 is v0.6.2 with screen-size options, v0.6.4 is v0.6.3 with a quicker Rust Flats climb, v0.6.5 is v0.6.4 with the flamethrower's look rebuilt, v0.6.6 is v0.6.5 with a smoker that also smokes between runs, v0.6.7 is v0.6.6 with part locks, stash filters, mass scrapping and a loot filter, v0.6.8 is v0.6.7 with part lists that show whole names and colour parts by tier, v0.6.9 is v0.6.8 with live fire that fills wide cones, v0.6.10 is v0.6.9 with sets that roll in any slot, heat you have to manage, a cat for every resource and a Tab fix, v0.7.0 is v0.6.10 with the cat crew, v0.7.1 is v0.7.0 with a debug log, v0.7.2 is v0.7.1 with career logs and a stronger loot filter, v0.7.3 is v0.7.2 with Shoggoth Remote Control (the pig can play itself), v0.7.4 is v0.7.3 with the guide (the wiki, in the game and on the download page), v0.7.5 is v0.7.4 with LIVE ULTRA fire, a chef cat and a shorter result screen, v0.7.6 is v0.7.5 with VSync and a frame limit in Settings, v0.7.7 is v0.7.6 with Craft and Refine tabs, the Magic 8-Ball, reputation from fighting, a market glut, fewer but tougher mutants, a START THREAT dial and a BALANCE menu, v0.7.8 is v0.7.7 with sets, affixes and mutations on every fuel and 168 exotic parts, v0.7.9 is v0.7.8 with the SHOWROOM, a tab of tongue-in-cheek flamethrower ads that are really the lab's tested builds, v0.7.10 is v0.7.9 with three save slots, v0.7.11 is v0.7.10 with orders: a Showroom ad handed to the Magic 8-Ball, which then farms for that build, v0.7.12 is v0.7.11 with EQUIP BEST, orders that lock and put on their loot, a queue of orders, and the Overseer, v0.8.0 is v0.7.12 with sixteen places in four themes, twelve new factions and an economy ledger in the career log, v0.8.1 is v0.8.0 with orders for the cat crew and an 8-Ball that crafts what its order lacks, v0.8.2 is v0.8.1 with faction contracts, tempering, feasts, a second band of building levels and one order list for you and the crew, v0.8.3 is v0.8.2 with a smoother Smokehouse and an 8-Ball that lets go of obsolete parts, v0.8.4 is v0.8.3 with one AUTOMATION tab and goal lists for the 8-Ball and the crew, v0.8.5 is v0.8.4 with the flamethrower rebuilt to the layout sheet, v0.8.6 is v0.8.5 with a smoother Smokehouse at hundreds of parts and a smarter 8-Ball, v0.8.7 is v0.8.6 with the MEAT truck: the pig fights from its roof, and the pig, his arms, the tanks and the gun have a new look, v0.8.8 is v0.8.7 with custom orders and order loadouts, and v0.8.9 is v0.8.8 with the balance pass's adopted changes. **BALANCE_REPORT.md** has every number behind it; **BALANCE_LAB.md** the method.
+
+## What's new in v0.9.12 (contracts every five minutes)
+
+- **Faction contracts come back fast.** A faction's next contract comes **5 minutes** after you deliver the last (it was 4 hours). The BALANCE menu's MARKET group has the number (1 to 240 minutes), and a change applies at once, even to a wait already running. An older save's 4-hour waits convert: a delivery more than 5 minutes ago has its next offer ready.
+- **SCRAP SHOWN takes keystones.** The Loadout tab's SCRAP SHOWN now scraps the keystones the list shows (show KEYSTONES to clear them out). Lock one to keep it. Worn, locked and saved-loadout parts and exotics are still never taken. The loot filter, SCRAP JUNK and the 8-Ball still never scrap a keystone.
+- **Orders for a cat keep no loadout.** Only your own orders keep an **ORDER: <NAME>** loadout, so a cat's build no longer holds parts back from scrapping. An older save's loadouts for the crew's orders go: those still kept by their order and those a matched order left behind. One you renamed stays, as an ordinary loadout.
+
+## What's new in v0.9.11 (a list for every cat)
+
+- **The heat dial is gone.** It made a farming run's mutants tougher and its loot better in a way the automation fought against. Mutants, loot and growth are now what the threat level says; an older save's dials are ignored.
+- **The 8-Ball always starts its runs as high as it can.** Every run it picks starts at the top of the map's START THREAT dial for that destination (your best there minus 7), less a level for each death in a row. The AUTOMATION tab's start choice is gone.
+- **Every cat has its own goal list.** The AUTOMATION tab has a list tab for the 8-Ball and one for each cat, named for it. A cat's order goes on its list, each cat works its own list, and **<>** hands a goal to the next list. Letting a cat go takes its list. With no cats hired, the crew's goals wait on one list, and the first cat hired takes them.
+  - **Old saves:** the one crew list splits. A cat's order goes to that cat; every other goal goes to every cat.
+- **A more careful chef** (Kitchen > CHEF, each switch on at first):
+  - **PARKS THE TRUCK.** Once a minute it parks where sales help most: a reputation or favor goal's faction first (sales earn reputation), then wherever the cooked, smoking and sauced meat pays most. It moves for 10% more, and brews for whoever the truck sells to there.
+  - **FEEDS THE SURPLUS TO THE SHOGGOTH.** Raw meat past what the pots can sauce before it spoils goes to the Shoggoth Hatch, the least valuable first, instead of rotting.
+  - **Ingredient care.** It never brews with a rare ingredient, an open contract's ingredient or what the every-run feast needs. A taste the faction is tired of counts against a brew, so it rotates. When it runs out of ingredients it may use, it says so once.
+
+## What's new in v0.9.10 (the economy defaults)
+
+- **The BALANCE menu's 1.0 moved.** No balance pass came with it; every number below is the new default, and each knob still scales on top of it.
+  - **Counter speed:** the truck's counter sells 25 times as fast (a cut every 0.4 s at level 0).
+  - **Meat price:** every cut is worth a tenth of what it was. Meat already in an older save's stock is rescaled to match. A sale under a Sprinkle a cut is no longer rounded away: the fractions add up.
+  - **Crafting costs:** Scrap Metal, Mutant Bits and Chemicals cost 5 times as much. Energy Sprinkles, Blueprint Shards and Mutagen are unchanged.
+  - **Favor price:** an exotic blueprint costs 360 favor (3 times 120).
+  - **Enemy density:** half as many mutants. **Enemy toughness:** each twice as tough. The crew's and the Shoggoth's estimate of what a kit holds counts both.
+  - **Waves:** a full crowd at threat 0 (was 80%), 35% of one from threat 12 (was 60%), and fewer mutants come tougher at 0.85 (was 0.30).
+- **The Mystery Meat Farm,** in the yard's eighth plot. Buy it any time (◆500): it grows **100 raw cuts every 5 minutes**, a random mix of every cut worth what a threat-0 drop is, while you fight and while the game is closed. The BALANCE menu has a **MEAT FARM** group for both numbers.
+  - The yard keeps seven still plots, one for each fuel; the third expansion opens the seventh.
+  - **Old saves:** a still on the eighth plot moves to an empty plot, levels and all, and a save that had opened the eighth plot gets the farm built there.
+- **HELP THE CREW** (AUTOMATION, the 8-Ball's "when its list is empty"): its runs farm the crew's first unmet order. The crew's **HELP THE 8-BALL** already works the 8-Ball's goal or order. Either can be on, or both.
+- **The chef cooks and delivers contracts** (Kitchen > CHEF: **COOK AND DELIVER CONTRACTS**, off at first). For every faction's open contract it brews a sauce that meets the taste, sauces that faction's cut with it, keeps those cuts out of the smoker and the contract's ingredient out of its other brews, and delivers the contract (paying its fee) once everything is there.
+
+## What's new in v0.9.9 (itemization)
+
+Two surveys decided this build, part by part. Then the lab measured it and tuned it toward the targets the second survey set: about the same strength overall, the five styles close together, no build far above or below the rest.
+
+- **Nobody holds the trigger forever.**
+  - Firing heats the gun at least 1/15 of its heat cap a second, so a hold from cold reaches 100% within 15 s whatever the build.
+  - At 100% the gun **locks out**: no firing for 2 s while it vents to 0. Overheating no longer hurts the pig.
+  - Heat cuts stack to at most 70% less heat (affixes, sets, exotics, a cold fuel).
+  - Pressure Cooker (Boiler Room) still gives its 3 s at 100%, then locks out.
+  - Afterburner and Fever Grip pay for their bonus with a lockout twice as long.
+  - The Loadout and the flamethrower sheet show how long your gun holds fire.
+- **Five new behaviors** (Mutated parts and up, like the others; Mutagen can put them on, orders can seek them):
+  - **Fixated:** +8% stack damage for each second you fire one fuel, up to +160%. A swap to another fuel starts it again, and it drains 2% a second while you aren't firing. The HUD shows it.
+  - **Pent-Up:** each second you aren't firing with mutants about charges +20%, up to +100%, spent over your next 30 units.
+  - **Backfire:** a lockout blasts 3 stacks onto every mutant in the flame.
+  - **Marked:** hitting an elite marks it for 5 s; every stack on it deals +25%.
+  - **Overkill:** damage past a kill carries to the nearest burning mutant.
+  - **Volatile** now blasts 10% of the mutant's max health (a blast's own kills don't explode). **Spreading** carries a fifth of the stacks.
+- **Affixes:**
+  - Boggy and Recycling are one regen affix (**Recycling**, +10% to +25% fuel regen). Cooled and Smooth are one heat affix (**Cooled**, less heat and more cooling).
+  - Four new affixes: **Searing** (stack damage above 50% heat), **Far-Reaching** (beyond 300 px), **Headhunting** (vs elites and bosses), **Point-Blank** (within 220 px). They add to the same stack damage as Potent, so a set's big bonus dilutes them too.
+  - **Catalytic** rolls +5% to +12% reaction power (was +15% to +35%). Seven Catalytic parts ran reactions away, up to +10 threat.
+- **One exotic per fuel and slot** (49, from 147).
+  - Each slot kept one rank's effect, and each fuel kept its signatures. SLAG CUTTER and OVERLOAD moved onto the filter.
+  - The shroud is new: 25% cooler, a 15% slow, and +25% on slowed mutants.
+  - Frost Napalm runs 50% cooler (not cold). The Hooch shroud's Pressure Cooker and the gun-flow extras are gone.
+  - **You choose the lane an exotic is built on when you craft it.**
+  - Every blueprint costs what rank III did (reputation level 4, 120 favor).
+- **Every set reviewed.** The decisions and every number are in the project's itemization decisions and the balance report. In short:
+  - Foundry Rig is the one-fuel set (Fixated without the behavior, then ANVIL).
+  - Glacier Works is the pause set (Pent-Up without the behavior).
+  - Boiler Room turns heat into damage.
+  - Thrift Shop and Slow Cooker lost their free fuel.
+  - Pit Boss no longer cools the gun.
+  - The filler 2-pieces are gone.
+- **Keystones:**
+  - Flashpoint lands a stack's whole burn at 1.8 times its total.
+  - Fever Grip gives +4% per 5% heat and +40% heat cap.
+  - Blood Line costs a point every 60 units and adds +15% flow.
+- **The lab's tuning:**
+  - Fuel reactions at 60% of their strength.
+  - A third tank costs 30% flow.
+  - The Carousel's swap bonus is +20%.
+  - Rad Syrup deals +6%.
+  - The Juggler sets were trimmed and the Furnace sets lifted.
+  - The pilot (and the Shoggoth) stays on one fuel for Fixated, and rides the heat into the lockout with Backfire. In the lab, it fires each build with the fuel habit that build plays best.
+- **The Showroom's ads** were measured again on this build. 12 builds took new affixes where the lab's re-pick measured better (the other 48 keep theirs).
+- **Old saves:**
+  - An exotic of a retired rank becomes its fuel and slot's exotic, keeping quality, affixes, behavior, temper and lane. An extra copy is scrapped for half its exotic material. Blueprints and order goals follow.
+  - Boggy, Smooth and the old Recycling and Cooled rolls move to the merged affixes at the same place in their range. Catalytic rolls shrink to a third (×0.34).
+- Burn duration does count under Flashpoint (a longer burn lands more); the guide said otherwise.
 
 ## What's new in v0.9.8 (everything on screen)
 
@@ -74,7 +158,7 @@ Three new automation goals, from an audit of what automation can and can't farm.
   - **Lard + Napalm, Tar:** slowed 30% for 3 s, and every burn on it lasts 0.5 s longer.
   - **Ion + Rad, Isotope arc:** a jolt carries half the aged Rad stacks to the next mutant.
 - **Tuned in the lab first.** As built, reactions pushed the best Showroom build from 28 to 36 threat; Tar, Thermal shock and Spatter did most of it. Those three were trimmed (Spatter every 2 s, not every 0.5 s; Thermal shock capped; Tar +0.5 s and 30%, not +1 s and 40%). Swap builds now lead the field by about 3 threat (the best near 31) instead of 8.
-- **Reaction power:** a new affix, **Catalytic**, rolls +15% to +35% reaction power on a part. A reaction is as strong as the burning fuel's reaction power; a combo takes the stronger of its two fuels.
+- **Reaction power:** a new affix, **Catalytic**, rolls +15% to +35% reaction power on a part (v0.9.9: +5% to +12%). A reaction is as strong as the burning fuel's reaction power; a combo takes the stronger of its two fuels.
 - **The quieter reactions are stronger:**
   - Breach lasts 4 s (was 3);
   - Flashover lands ×1.75 (was ×1.25);
@@ -804,7 +888,7 @@ On Windows the save is in `%APPDATA%\MalevolentMeatMaster_v0610\` (settings, inc
 - **Tank mounts:** load one fuel per mount, and fit a tank mod to each.
 - **Armor.**
 - **Loadouts:** save the gun as a named loadout, put one back on, edit, reorder, clone, delete, copy or import build codes.
-- **Stash,** with filters (show all, unequipped (worn by nobody), equipped, locked, what fails the loot filter or what's on the crew; slot; tier; lane), scrap (for materials, Mutagen, lane blueprints and Library entries) or break-down (for Blueprint Shards) actions, **SCRAP SHOWN** for everything the filters show, and **SCRAP JUNK**. **[SAVED]** marks parts in a saved loadout and **[LOCK]** parts you locked; neither can be scrapped.
+- **Stash,** with filters (show all, unequipped (worn by nobody), equipped, locked, what fails the loot filter or what's on the crew; slot; tier; lane), scrap (for materials, Mutagen, lane blueprints and Library entries) or break-down (for Blueprint Shards) actions, **SCRAP SHOWN** for everything the filters show (keystones too, not exotics), and **SCRAP JUNK**. **[SAVED]** marks parts in a saved loadout and **[LOCK]** parts you locked; neither can be scrapped.
 - **Loot filter:** the tiers and lanes of salvage to keep; the rest is scrapped on the way home (v0.6.7).
 - **Stat panel,** including active set bonuses and behaviors. The full **Flamethrower status sheet** is one click away (FLAMETHROWER button or Tab).
 
@@ -825,7 +909,7 @@ On Windows the save is in `%APPDATA%\MalevolentMeatMaster_v0610\` (settings, inc
 - its health, armor and shield growth per threat level;
 - the common mutants there, its material bias, its signature set and any still blueprint;
 - your best threat there;
-- a **heat dial** (0–5) for tougher mutants and better loot.
+- its **START THREAT** dial (up to your best there minus 7).
 
 Each destination also shows its **featured slot** for today (pick another for 60 Shards), the Infested rule once you're past threat 15, and a picker to put a saved loadout on. The **WEEKLY GAUNTLET** button (top-left of the map) shows this week's Gauntlet, arms it for your next run, and holds the board.
 
@@ -900,7 +984,7 @@ All numbers live in `scripts/data/balance.gd` unless noted.
 * **Income (all of it is meat):** `MEAT_VALUE_PER_THREAT`, the cut `base` values in `world_db.gd`, `SMOKER_BASE`/`SMOKER_PER_LEVEL`, `BATCH_PORTIONS`, `SELL_INTERVAL`/`COUNTER_SPEED_PER_LEVEL`, the `FIT_BEST`/`FIT_WORST` taste-fit range, `FATIGUE_*` and `SHOGGOTH_MULT`. Check a change with `tools/balance/careers.py` and `economy.py` (BALANCE_LAB.md).
 * **Live fire vs the cone (v0.6.9):** `FireSim.TONGUE_FROM` (the narrowest cone that fires tongues), `TONGUE_DEG` (degrees of cone per tongue), `TONGUE_FILL` (how fat each tongue is), `FEED_FRAC` and `STEER_FRAC`/`STEER_MIX` (how far each tongue is fed and steered), `REACH_CUT`/`REACH_COOL` (the cut-off past the range), in `scripts/run/fire_sim.gd`. Check a change with `dev/fire_cone_probe.tscn`. Each fuel's own look is its Fire look fields (CONTENT_GUIDE.md).
 * **Fuel or heat too tight:** change the `STILL_REGEN_*` and `STILL_TANK_*` values, `HEAT_PER_UNIT_SCALE`, the shroud `heat_cap`/`cool` values in `item_db.gd`, and `EXTRA_TANK_*`.
-* **Loot rates:** change `MAT_DROP_CHANCE`, `INGREDIENT_DROP_CHANCE`, `SALVAGE_*`, `SCRAP_MAT_REFUND`/`SCRAP_METAL_*`, `SET_CRATE_CHANCE`, `ELITE_*` and `HEAT_DIAL_*`.
+* **Loot rates:** change `MAT_DROP_CHANCE`, `INGREDIENT_DROP_CHANCE`, `SALVAGE_*`, `SCRAP_MAT_REFUND`/`SCRAP_METAL_*`, `SET_CRATE_CHANCE` and `ELITE_*`.
 * **Kitchen pace:** change `BREW_TIME`, `BATCH_PORTIONS`, `COOK_TIME`, `SMOKER_IDLE_RATE` (the smoker's speed between runs, as a share of the in-run speed; 0 turns it off) and `SMOKER_BASE`.
 * **Career journal (v0.7.2):** `GameState.JOURNAL_ECON_EVERY` (seconds of play between economy lines); the milestones are in `GameState._check_milestones`.
 * **The cat crew (v0.7.0):** `CREW_MAX`, `CREW_HIRE_COSTS`, `CREW_TRIP_MINUTES` with `CREW_TRIP_PACE` (how much of the kill rate a longer trip keeps), `CREW_KILLS_PER_MIN`, `CREW_PACE_*` (faster when it's easy), `CREW_ODDS_*`, `CREW_FAIL_HAUL_*` and `CREW_REST_*`. The hold model is `CREW_HOLD_SLOPE`/`CREW_HOLD_ICPT` and the `CREW_EXP_*` exponents; refit them with `tools/balance/crew_fit.py` after a balance change. The coats' knacks are `WorldDB.CREW_PERKS`, the names `WorldDB.CREW_NAMES`.
@@ -986,7 +1070,7 @@ The test scenes write to their own save files and never touch your real save.
 * `v076_test.tscn` (43 checks headless, 48 on a display) covers v0.7.6: its own save folder (importing a v0.7.5 save first); VSync on and no frame limit by default; both saved, read back, a limit that isn't offered and an older settings file; the ceiling they make (refresh rate, limit, VSync off), what counts as slow for the fire's step-down (48, or 80% of a lower limit), the FPS counter's colours; the debug log's settings line and the run summary's pacing note; the fire keeping real time at 480 fps; the Settings panel (the VSYNC switch, the FRAME LIMIT list, switches two to a row, the rows in order, fitting a 720-high screen with the debug-build note); and the guide. On a display it checks VSync reaches the window (or that the log says so when the driver can't switch it) and that a 30 fps limit holds.
 * `v075_test.tscn` (56 checks) covers v0.7.5: its own save folder (importing a v0.7.4 save first); LIVE ULTRA as the default and a choice in Settings; a real run on LIVE ULTRA building every layer (fuel vapour, light, glow, scorch on the ground under the mutants, embers over the flame, the haze last), throwing embers and burning fuel, and stepping down to LIVE HIGH (layers gone, the setting remembered); embers rising, burning out and capped; the result screen's salvage count (no part names), its capped height, the leave button's key, Enter/Space/E (not straight away); the chef cat (free to hire, a pot at once, one at a time, letting it go; its brew the best a brute-force search finds, never more of an ingredient than you have, empty slots, the neutral market, no brewing without raw meat, the best-fitting sauce first, no brewing while sauce covers the meat; an hour offline; exactly 6% of sales; saved, older and broken saves; the CHEF tab, HIRE, LET THE CHEF GO twice); and the guide's new lines. `fire_demo.tscn -- check quality=3` checks the ULTRA layers on a display (fuel vapour along the jet, light, embers, the scorch's place, layers showing).
 * `v074_test.tscn` (59 checks) covers v0.7.4's guide: its own save folder (importing a v0.7.3 save first); thirteen pages; that it names every lane (with how it plays, benefit and drawback), keystone, affix, behavior, quality, build, set (and its 4-piece bonus), fuel, still, attachment, mutant, destination, faction, recipe, ingredient, cut, upgrade, cat, lure, crew knack and mutator in the game; that its numbers follow the data (change the Shoggoth's fee or the tier gates and the pages change); every character in the game font; the BBCode (headings, bullets, steps, escaped brackets, tables) and the Markdown (contents links, blank lines before tables); `--write-wiki` from the command line writing nothing else; the repo's `WIKI.md` matching the game; the GUIDE button clear of the tabs and LOOT, the tab's page, page buttons, Page Down, Esc and F1, the Esc menu's GUIDE, F1 pausing a run, the main menu's GUIDE; the release publishing it and the download page linking it.
-* `v073_test.tscn` (49 checks; run it with `--fixed-fps 60`) covers v0.7.3's Shoggoth Remote Control: its own save folder (importing a v0.7.2 save first); the settings (off and AUTO in a new game, the truck choices and stepper, the words for each, AUTO two levels under what the kit holds and lower with the heat dial, saved and loaded, an older or broken save); the fee (exactly one cut in five, across drops of 2 and 3, nothing while you drive); R; a run it plays alone (kills, the truck at the threat set, one cut in five eaten, the result and its screen, the debug log's lines); the career journal and log; R and the HUD button handing the controls back and forth (your mouse and trigger back, banners, the share it drove, nothing while paused, a run you leave); the truck when hurt and never with it off; the Map tab's switch and truck setting and the FIGHT button's icon; and that the release workflow parses.
+* `v073_test.tscn` (49 checks; run it with `--fixed-fps 60`) covers v0.7.3's Shoggoth Remote Control: its own save folder (importing a v0.7.2 save first); the settings (off and AUTO in a new game, the truck choices and stepper, the words for each, AUTO two levels under what the kit holds, saved and loaded, an older or broken save); the fee (exactly one cut in five, across drops of 2 and 3, nothing while you drive); R; a run it plays alone (kills, the truck at the threat set, one cut in five eaten, the result and its screen, the debug log's lines); the career journal and log; R and the HUD button handing the controls back and forth (your mouse and trigger back, banners, the share it drove, nothing while paused, a run you leave); the truck when hurt and never with it off; the Map tab's switch and truck setting and the FIGHT button's icon; and that the release workflow parses.
 * `v072_test.tscn` (60 checks) covers v0.7.2: its own save folder (importing a v0.7.1 save first); crew parts marked with their own cat (two coats, two pictures) and never scrapped (one at a time, mass, the filter's SALVAGE NOW, SCRAP SHOWN, SCRAP JUNK, the details); the loot filter's defaults and older filters, qualities, slots, only upgrades (and a better quality at the same tier), behaviors, sets, the three quick picks, the filter in words, SALVAGE NOW (not locked parts or what you wear), the crew's salvage, the LOOT button and the panel's controls; the career journal (a new one with a new game, beside the save, play time, hub actions, a run in numbers, milestones, a crew trip, the economy line, nothing with saving off), the career log's sections and numbers, DUMP CAREER's file, an import bringing its journal, an older save's log, `--dump-career` from the command line leaving the save untouched, the Settings button, the debug-build warning, and the debug export.
 * `v071_test.tscn` (46 checks) covers v0.7.1's debug log: its own save folder (importing a v0.7.0 save first); no log in headless runs unless asked; a session file named for the date, time and version with its header; lines on disk at once, time-stamped to the millisecond; the game folder from Godot; how a part is written; crafting, equipping, scrapping, locks, refining, the map, high fives, hiring, sending and the return of a cat, toasts and the economy line; push_error and push_warning, and a script error with its backtrace; a real run's start (the whole kit), snapshots and end, COPY RUN LOG with just that run; hits, elite kills, empty tanks, overheats and what killed you; the Settings switch, OPEN LOG FOLDER and COPY LAST RUN LOG, the result screen's buttons; the closing line, nothing after it, keeping the newest 30 files, the size cap, turning it off and on, and an unwritable folder.
 * `v070_test.tscn` (101 checks) covers v0.7.0's cat crew:

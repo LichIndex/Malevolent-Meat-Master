@@ -12,7 +12,7 @@ const PATH := "user://balance.cfg"
 const LOG_DELAY := 1.5               # a slider drag logs once, when it stops
 
 ## id, label, group, Balance var (craft costs: "CRAFT_COST_TUNE:<currency>"), min, max, step,
-## shipped value, format ("x" multiplier, "pct" share, "min" minutes, "lv" levels), tooltip.
+## shipped value, format ("x" multiplier, "pct" share, "min" minutes, "lv" levels, "n" a count), tooltip.
 const KNOBS := [
 	["density", "Enemy density", "ENEMIES", "TUNE_DENSITY", 0.25, 2.0, 0.05, 1.0, "x", "How many mutants spawn, times this (on top of the wave sizes below)."],
 	["tough", "Enemy toughness", "ENEMIES", "TUNE_TOUGH", 0.25, 4.0, 0.05, 1.0, "x", "Every mutant's health, armor and shields."],
@@ -23,18 +23,23 @@ const KNOBS := [
 	["reactions", "Fuel reactions (0 = off)", "ENEMIES", "TUNE_REACTIONS", 0.0, 3.0, 0.05, 1.0, "x", "How strong every fuel reaction is (v0.9.4): a different fuel landing on a burning mutant sets off the burning fuel's reaction. 0 turns them off."],
 	# v0.9.2: reworded (the numbers are the same): a wave's size as a share of a full crowd, and how
 	# much of the missing mutants' health the ones that do come carry
-	["wave_start", "Wave size at threat 0 (% of a full crowd)", "WAVES", "WAVE_SHARE_START", 0.3, 1.0, 0.05, 0.8, "pct",
+	["wave_start", "Wave size at threat 0 (% of a full crowd)", "WAVES", "WAVE_SHARE_START", 0.3, 1.0, 0.05, 1.0, "pct",
 		"How many mutants a wave sends at threat 0, as a share of a full crowd (100% = everyone). It slides to the next number by threat 12. Fewer mutants come tougher: see the third number."],
-	["wave_end", "Wave size from threat 12 on (% of a full crowd)", "WAVES", "WAVE_SHARE_END", 0.3, 1.0, 0.05, 0.6, "pct",
+	["wave_end", "Wave size from threat 12 on (% of a full crowd)", "WAVES", "WAVE_SHARE_END", 0.3, 1.0, 0.05, 0.35, "pct",
 		"How many mutants a wave sends from threat 12 up, as a share of a full crowd (100% = everyone)."],
-	["wave_exp", "Fewer mutants, tougher mutants (how much)", "WAVES", "WAVE_TOUGH_EXP", 0.0, 1.5, 0.05, 0.3, "x1",
-		"When a wave is smaller than a full crowd, how much tougher each mutant in it is, on a scale where 0 = not at all and 1.00 = all the missing mutants' health and armor shared out among the ones that came. 0.30 kept every kit at the same depth in the lab."],
+	["wave_exp", "Fewer mutants, tougher mutants (how much)", "WAVES", "WAVE_TOUGH_EXP", 0.0, 1.5, 0.05, 0.85, "x1",
+		"When a wave is smaller than a full crowd, how much tougher each mutant in it is, on a scale where 0 = not at all and 1.00 = all the missing mutants' health and armor shared out among the ones that came. 0.30 kept every kit at the same depth in the lab (v0.7.7); the default is 0.85 since v0.9.10."],
 	["start_gap", "START THREAT dial: how far below your best", "WAVES", "START_THREAT_GAP", 0.0, 15.0, 1.0, 7.0, "lv",
 		"How many threat levels below your best at a destination its START THREAT dial lets a run begin."],
 	["rep", "Reputation rate", "MARKET", "TUNE_REP", 0.25, 5.0, 0.05, 1.0, "x", "Every reputation gain: fights, crew trips and sales."],
 	["sell", "Counter speed", "MARKET", "TUNE_SELL", 0.25, 5.0, 0.05, 1.0, "x", "How fast the truck's counter sells."],
 	["price", "Meat price", "MARKET", "TUNE_PRICE", 0.25, 3.0, 0.05, 1.0, "x", "What every cut sells for."],
 	["glut", "Glut after (minutes of selling)", "MARKET", "GLUT_MINUTES", 1.0, 60.0, 1.0, 10.0, "min", "Past this much selling waiting on the counter, it sells faster at a discount."],
+	# v0.9.12: faction contracts
+	["contract_minutes", "Faction contracts: minutes to the next", "MARKET", "CONTRACT_MINUTES", 1.0, 240.0, 1.0, 5.0, "min", "How long after you deliver a faction's contract its next one comes."],
+	# v0.9.10: the Mystery Meat Farm
+	["farm_cuts", "Mystery Meat Farm: cuts a harvest", "MEAT FARM", "MEAT_FARM_CUTS", 0.0, 1000.0, 10.0, 100.0, "n", "How many raw (unsauced) cuts the Mystery Meat Farm grows each harvest. 0 stops it."],
+	["farm_minutes", "Mystery Meat Farm: minutes a harvest", "MEAT FARM", "MEAT_FARM_MINUTES", 1.0, 60.0, 1.0, 5.0, "min", "How long the Mystery Meat Farm takes to grow a harvest."],
 	["craft_cash", "Crafting cost: Energy Sprinkles", "CRAFTING", "CRAFT_COST_TUNE:cash", 0.0, 4.0, 0.05, 1.0, "x", "Crafting parts and set pieces, and buying blueprints."],
 	["craft_scrap", "Crafting cost: Scrap Metal", "CRAFTING", "CRAFT_COST_TUNE:scrap", 0.0, 4.0, 0.05, 1.0, "x", ""],
 	["craft_bits", "Crafting cost: Mutant Bits", "CRAFTING", "CRAFT_COST_TUNE:bits", 0.0, 4.0, 0.05, 1.0, "x", ""],
@@ -202,7 +207,7 @@ static func fmt(k: Array, v: float) -> String:
 			return "%d%%" % int(round(v * 100.0))
 		"min":
 			return "%d MIN" % int(round(v))
-		"lv":
+		"lv", "n":
 			return "%d" % int(round(v))
 		"x1":
 			return "%.2f" % v
