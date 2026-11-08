@@ -8,6 +8,6 @@ id = "volatile"
 label = "Volatile"
 kind = "behavior"
 min_quality = 3
-description = "Burning kills explode for 10% of the mutant's max health on mutants nearby"
+description = "Burning kills explode for 10% of the mutant's max health on mutants nearby (a blast's own kills don't explode)"
 explode_pct = 0.1
 explode_pct_radius = 80.0

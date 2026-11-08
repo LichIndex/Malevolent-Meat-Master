@@ -14,7 +14,8 @@ extends RefCounted
 ##    45%; only when a mutant is about to reach the pig does it push on to 97%.
 ##    It never overheats, except on purpose: v0.6 rides the heat when the build
 ##    pays for it (Afterburner and Fever Grip keep it in the 80-95% band, a ready
-##    Pressure Cooker is allowed to hit 100%, Running Hot stays above 50%),
+##    Pressure Cooker is allowed to hit 100%, Running Hot stays above 50%, and
+##    v0.9.9 Backfire rides into the lockout that sets it off),
 ##  - with one tank, lets it refill to 40% before firing again unless a
 ##    mutant is about to reach the pig.
 ## Call step() every frame from a node that processes before the run.
@@ -33,6 +34,7 @@ var reload_frac := 0.40
 ## low, wait until one is multi_reload full.
 var dry_swap_min := 0.0
 var multi_reload := 0.0
+var ride_backfire := true           # v0.9.9: with Backfire worn, ride the heat into the lockout (that's what sets it off)
 var panic_burst := 0.15              # in a panic, fire once the tank holds this share (a 5-unit trickle wastes the regen delay)
 var panic_dist := 220.0              # px from the pig's contact point
 var candidates := 30
@@ -96,6 +98,8 @@ func step(delta: float) -> void:
 			resume = 0.7
 		elif th.mech("hot_bonus") > 0.0:
 			resume = 0.55
+		if ride_backfire and th.mech("backfire") > 0.0:
+			stop = 1.01                       # Backfire: the lockout at 100% is the blast (not in a panic)
 		if th.mech("pressure_cooker") > 0.0:
 			if th.cooker_open():
 				stop = 9.0                    # the window: no overheat damage, +50% flow

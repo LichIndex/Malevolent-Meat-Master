@@ -44,6 +44,7 @@ var tar_pow := 1.0
 var mark_until := -99.0               # v0.9.9: Marked: every stack on it deals more until then
 var mark_pow := 0.0
 var overkill_raw := 0.0               # v0.9.9: raw damage that landed after its health ran out (Overkill)
+var blast_killed := false            # v0.9.9: a Volatile blast took its last health (it does not explode in turn)
 var word_t := -99.0                  # when a reaction's word last popped here, and how many are up
 var word_n := 0                      # (two at once stack, one above the other)
 
