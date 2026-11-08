@@ -21,6 +21,14 @@ var _log: VBoxContainer
 var _extras: PanelKit
 var _anim := 0.0
 var _shown_coat := ""
+# v0.9.18: the counter cat is alive: it bobs, and now and then turns and pads back and forth
+var _idle_t := 0.0                    # time, for the bob
+var _walk_dir := 0                    # -1 / 0 / 1: padding left, standing, padding right
+var _walk_x := 0.0                    # where it stands, from the middle (px)
+var _decide_t := 1.5                  # until it next decides to stand, turn or walk
+var _idle_rng := RandomNumberGenerator.new()
+const WALK_SPEED := 22.0
+const WALK_RANGE := 46.0
 
 
 func _ready() -> void:
@@ -104,6 +112,38 @@ func _process(delta: float) -> void:
 		if _anim <= 0.0:
 			_cat.scale = Vector2.ONE
 			_show_front()
+	_idle(delta)
+
+
+## v0.9.18: the cat on the counter bobs on its feet; now and then it turns, or pads a few steps the
+## other way and stops (the high-five bounce still plays over it).
+func _idle(delta: float) -> void:
+	if _cat.texture == null:
+		_walk_dir = 0
+		_walk_x = 0.0
+		return
+	_idle_t += delta
+	_decide_t -= delta
+	if _decide_t <= 0.0:
+		var r := _idle_rng.randf()
+		if _walk_dir != 0 or r < 0.45:
+			_walk_dir = 0                                       # stop and stand
+			_decide_t = _idle_rng.randf_range(1.2, 4.0)
+		elif r < 0.65:
+			_cat.flip_h = not _cat.flip_h                       # just look the other way
+			_decide_t = _idle_rng.randf_range(0.8, 2.5)
+		else:
+			_walk_dir = 1 if _idle_rng.randf() < 0.5 else -1     # pad a few steps (back toward the middle from an edge)
+			if absf(_walk_x + _walk_dir * 20.0) > WALK_RANGE:
+				_walk_dir = -_walk_dir
+			_cat.flip_h = _walk_dir > 0                         # (the cats face you: a flip is it turning)
+			_decide_t = _idle_rng.randf_range(0.6, 2.0)
+	if _walk_dir != 0:
+		_walk_x = clampf(_walk_x + _walk_dir * WALK_SPEED * delta, -WALK_RANGE, WALK_RANGE)
+		if absf(_walk_x) >= WALK_RANGE:
+			_walk_dir = 0
+	var bob := (absf(sin(_idle_t * 9.0)) * 3.0) if _walk_dir != 0 else (sin(_idle_t * 2.2) * 1.5)
+	_cat.position = Vector2(4.0 + _walk_x, 4.0 - bob)
 
 
 func _rebuild() -> void:

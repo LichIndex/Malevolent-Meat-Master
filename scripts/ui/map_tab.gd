@@ -189,6 +189,7 @@ func _dest_panel(dest: String) -> void:
 	for xm in ExoticDB.materials_at(dest):               # v0.8.0: each exotic material drops at one place
 		_panel.stat("Exotic material", "%s @ threat %d" % [ExoticDB.MATERIALS[xm]["name"], int(ExoticDB.DROP_FROM)], Color(ExoticDB.MATERIALS[xm]["color"]))
 	_panel.stat("Your best here", "threat %d" % int(GameState.best_threat_at.get(dest, 0)))
+	_hands_here(dest)                                   # v0.9.18 (C8): the 8-Ball's next pick and the cats' next trips
 	if unlocked:
 		_targeted_loot(dest)
 	if int(GameState.stats.get("best_threat", 0)) >= 15:
@@ -441,6 +442,13 @@ func _start_dial(dest: String) -> void:
 	l.name = "StartLabel"
 	l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	row.add_child(l)
+	var gt := GameState.threat_goal_target(dest)         # v0.9.18 (B8): a best-threat goal's target, on the dial
+	if gt > 0:
+		var gl := UITheme.label("▲ GOAL %d" % gt, UITheme.SIZE_SMALL, UITheme.HOT)
+		gl.name = "StartGoal"
+		gl.tooltip_text = "The 8-Ball's best-threat goal is pushing here, to threat %d: its runs start at the dial's top and the truck is set for the push." % gt
+		gl.mouse_filter = Control.MOUSE_FILTER_PASS
+		row.add_child(gl)
 	for step in [-1, 1]:
 		var b := UITheme.button("-" if step < 0 else "+")
 		b.name = "StartMinus" if step < 0 else "StartPlus"
@@ -454,6 +462,25 @@ func _start_dial(dest: String) -> void:
 		_panel.note("RUNS HERE START AT THREAT %d: THE EASY OPENING WAVES ARE SKIPPED (AND THEIR DROPS). THE SMOKER STILL NEEDS %d S OF SURVIVAL." % [v, int(Balance.COOK_TIME)], UITheme.ACCENT)
 	else:
 		_panel.note("SKIP THE OPENING WAVES: RUNS CAN START AT UP TO THREAT %d HERE (YOUR BEST HERE MINUS %d)." % [top, int(Balance.START_THREAT_GAP)])
+
+
+## v0.9.18: what the hands will do here next (the AUTOMATION tab says it too; the Map didn't).
+func _hands_here(dest: String) -> void:
+	var G := GameState
+	if G.eightball.is_empty():
+		return
+	var lines := []
+	if G.eightball_on() and G.eightball_dest_cached() == dest:
+		lines.append("THE 8-BALL'S NEXT RUN")
+	for e in G.crew:
+		var t: Dictionary = e.get("trip", {})
+		if not t.is_empty() and String(t.get("dest", "")) == dest:
+			lines.append("%s IS HERE NOW" % String(e["name"]).to_upper())
+		elif bool(G.eightball.get("crew_farm", false)) and t.is_empty() and String(G.crew_plan(int(e["id"])).get("dest", "")) == dest:
+			lines.append("%s'S NEXT TRIP" % String(e["name"]).to_upper())
+	if not lines.is_empty():
+		var hl := _panel.note("THE HANDS: " + ", ".join(PackedStringArray(lines)) + ".", UITheme.ACCENT)
+		hl.name = "HandsHere"
 
 
 func _start(dest: String, step: int) -> void:

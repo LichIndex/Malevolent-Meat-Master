@@ -543,14 +543,14 @@ func _device_panel(id: String) -> void:
 func _farm_panel() -> void:
 	var G := GameState
 	_panel.header("Mystery Meat Farm", UITheme.GOOD if G.meat_farm_built() else UITheme.ACCENT, "icon_meat", "the eighth plot · grows raw cuts")
-	_panel.note("DON'T ASK WHAT'S IN IT. IT GROWS %d RAW (UNSAUCED) CUTS EVERY %s, A RANDOM MIX OF EVERY CUT, WORTH WHAT A THREAT-0 DROP IS. THEY GO TO THE KITCHEN'S RAW MEAT: SAUCE THEM (OR LET THE CHEF). IT KEEPS GROWING WHILE YOU FIGHT AND WHILE THE GAME IS CLOSED." % [
+	_panel.note("DON'T ASK WHAT'S IN IT. IT GROWS UP TO %d RAW (UNSAUCED) CUTS EVERY %s (NEVER MORE THAN THE POTS CAN SAUCE IN THAT TIME), A RANDOM MIX OF EVERY CUT, WORTH WHAT A THREAT-0 DROP IS. THEY GO TO THE KITCHEN'S RAW MEAT: SAUCE THEM (OR LET THE CHEF). IT KEEPS GROWING WHILE YOU FIGHT AND WHILE THE GAME IS CLOSED." % [
 		Balance.MEAT_FARM_CUTS, UITheme.time_text(G.meat_farm_interval()).to_upper()], UITheme.TEXT)
 	if not G.meat_farm_built():
 		var b := _panel.action("BUY THE FARM", G.meat_farm_cost(), _buy_farm, true, "icon_meat")
 		b.name = "BuyMeatFarm"
 		_panel.note("THE BALANCE MENU SETS HOW MANY CUTS A HARVEST AND HOW OFTEN (MEAT FARM).", UITheme.TEXT_DIM)
 		return
-	_panel.stat("A harvest", "%d cuts every %s" % [Balance.MEAT_FARM_CUTS, UITheme.time_text(G.meat_farm_interval())], UITheme.GOOD)
+	_panel.stat("A harvest", "%d cuts every %s%s" % [G.meat_farm_cuts(), UITheme.time_text(G.meat_farm_interval()), (" (what the pots can sauce; up to %d with more pots)" % Balance.MEAT_FARM_CUTS) if G.meat_farm_cuts() < Balance.MEAT_FARM_CUTS else ""], UITheme.GOOD)
 	_panel.stat("Grown so far", "%s cuts" % UITheme.grouped(int(G.meat_farm.get("grown", 0))))
 	_panel.stat("Raw meat waiting", "%d cuts" % G.raw_count())
 	var bar := _panel.bar(0.0, 1.0, UITheme.GOOD, 12.0)

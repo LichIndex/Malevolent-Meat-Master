@@ -41,10 +41,10 @@ func _ready() -> void:
 
 func _identity() -> void:
 	var dir := String(ProjectSettings.get_setting("application/config/custom_user_dir_name"))
-	check(dir in ["MalevolentMeatMaster_v0911", "MalevolentMeatMaster_v0912", "MalevolentMeatMaster_v0913", "MalevolentMeatMaster_v0914", "MalevolentMeatMaster_v0915", "MalevolentMeatMaster_v0916", "MalevolentMeatMaster_v0917"] and GameState.SAVE_PATH == "user://meatmaster_%s_save.json" % dir.trim_prefix("MalevolentMeatMaster_"), "this build keeps its own save folder and file")
+	check(dir in ["MalevolentMeatMaster_v0911", "MalevolentMeatMaster_v0912", "MalevolentMeatMaster_v0913", "MalevolentMeatMaster_v0914", "MalevolentMeatMaster_v0915", "MalevolentMeatMaster_v0916", "MalevolentMeatMaster_v0917", "MalevolentMeatMaster_v0918"] and GameState.SAVE_PATH == "user://meatmaster_%s_save.json" % dir.trim_prefix("MalevolentMeatMaster_"), "this build keeps its own save folder and file")
 	var e: Array = GameState.OLD_SAVES[GameState.OLD_SAVES.find_custom(func(x): return str(x[0]) == "v0.9.10")]
-	check(str(GameState.OLD_SAVES[0][0]) in ["v0.9.10", "v0.9.11", "v0.9.12", "v0.9.13", "v0.9.14", "v0.9.15", "v0.9.16"] and str(e[2]) == "meatmaster_v0910_save.json" and e.size() == 5 and int(e[4]) == 3, "a v0.9.10 save is offered, slot by slot")
-	check(Wiki._version() in ["v0.9.11", "v0.9.12", "v0.9.13", "v0.9.14", "v0.9.15", "v0.9.16", "v0.9.17"], "the guide is for this build")
+	check(str(GameState.OLD_SAVES[0][0]) in ["v0.9.10", "v0.9.11", "v0.9.12", "v0.9.13", "v0.9.14", "v0.9.15", "v0.9.16", "v0.9.17"] and str(e[2]) == "meatmaster_v0910_save.json" and e.size() == 5 and int(e[4]) == 3, "a v0.9.10 save is offered, slot by slot")
+	check(Wiki._version() in ["v0.9.11", "v0.9.12", "v0.9.13", "v0.9.14", "v0.9.15", "v0.9.16", "v0.9.17", "v0.9.18"], "the guide is for this build")
 	var mm := (load("res://scenes/main_menu.tscn") as PackedScene).instantiate()
 	check((mm.get_node("Footer") as Label).text.begins_with(Wiki._version()), "the main menu says this build")
 	mm.free()
@@ -219,9 +219,7 @@ func _chef_care() -> void:
 	check(G.raw_count() == keep and int(G.chef.get("fed", 0)) == 500 and G.cash > c0,
 		"raw meat past what the pots can sauce before it spoils (%d) goes to the Shoggoth Hatch (%d left, %d fed, +$%d)" % [keep, G.raw_count(), int(G.chef.get("fed", 0)), G.cash - c0])
 	G.chef["overflow"] = false
-	G.raw_meat = [{"cut": "shank", "qty": keep + 500, "value": 2.0, "fresh": 0.5}]
-	G._chef_work(G.now())
-	check(G.raw_count() >= keep + 500 - 60 * G.pot_count(), "switched off, it keeps it")
+	check(G.chef_overflow(), "v0.9.18: the surplus always goes to the Shoggoth (the switch is gone)")
 	# fatigue counts in its brew
 	G.chef["overflow"] = true
 	var fac: String = WorldDB.FACTION_ORDER[0]
@@ -237,5 +235,5 @@ func _chef_care() -> void:
 
 func _guide() -> void:
 	var md := Wiki.markdown()
-	check(md.contains("Every cat has its own list") and md.contains("PARKS THE TRUCK") and md.contains("FEEDS THE SURPLUS TO THE SHOGGOTH") and md.contains("as high as the map's START THREAT dial may go"),
+	check(md.contains("Every cat has its own list") and md.contains("PARKS THE TRUCK") and md.contains("The surplus to the Shoggoth") and md.contains("as high as the map's START THREAT dial may go"),
 		"the guide has the cats' lists, the chef's parking and surplus, and the 8-Ball's start")

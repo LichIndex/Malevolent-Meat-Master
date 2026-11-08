@@ -55,9 +55,27 @@ static func color(dest: String) -> Color:
 	return Color(WorldDB.THEMES.get(theme_of(dest), {}).get("color", "ffffff"))
 
 
-## Chance of a boss at each check (every Balance.BOSS_CHECK s with none alive), by threat.
-static func chance(threat: float) -> float:
-	return clampf((threat - Balance.BOSS_FROM) * Balance.BOSS_CHANCE_PER_THREAT, 0.0, Balance.BOSS_CHANCE_MAX) * Balance.TUNE_BOSSES
+## v0.9.18: how many threat levels apart the bosses come (the "bosses" knob scales it; 0 = never).
+static func every() -> int:
+	if Balance.TUNE_BOSSES <= 0.0:
+		return 0
+	return maxi(1, int(round(float(Balance.BOSS_EVERY) / Balance.TUNE_BOSSES)))
+
+
+## v0.9.18: the first boss beat after threat level `after` (0 = none): a multiple of every(), BOSS_FROM up.
+static func next_beat(after: int) -> int:
+	var ev := every()
+	if ev <= 0:
+		return 0
+	var lvl := (int(floor(float(after) / float(ev))) + 1) * ev
+	while lvl < int(Balance.BOSS_FROM):
+		lvl += ev
+	return lvl
+
+
+## v0.9.18: the Flux a boss drops, like a contract at that threat.
+static func flux(threat_level: int) -> int:
+	return 1 + int(threat_level / 10.0)
 
 
 ## The exotic materials a boss here drops: the map's own, else its theme-mates'.

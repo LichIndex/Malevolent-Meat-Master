@@ -11,7 +11,7 @@ signal wallet_changed                # v0.8.3: only amounts changed (Sprinkles, 
 signal notify(text: String, color: Color)
 signal cat_fived(res: Dictionary)          # v0.9.7: the High-Five Machine high-fived a cat
 
-const SAVE_PATH := "user://meatmaster_v0917_save.json"
+const SAVE_PATH := "user://meatmaster_v0918_save.json"
 ## v0.7.10: three save slots. Slot 1 is SAVE_PATH; slots 2 and 3 add "_2" and "_3" before ".json"
 ## (slot_path). The slot last played is remembered in Settings (save_slot).
 const SLOT_COUNT := 3
@@ -62,7 +62,6 @@ var _smoked_cuts := 0                # v0.6.6: cuts the hub smoker finished this
 var cooked_meat: Array = []          # + over (overcooked)
 var sauces: Array = []               # ready batches {recipe, taste, portions, value_mult}
 var pots: Array = []                 # brewing {recipe, taste, portions, value_mult, end}
-var smoker_target: String = ""       # faction to load for ("" = where the truck is parked)
 var meat_farm := {}                  # v0.9.10: the Mystery Meat Farm ({} = not built): {"acc", "grown", "since"}
 
 # ---- truck + world
@@ -342,7 +341,6 @@ func _reset_state() -> void:
 	cooked_meat = []
 	sauces = []
 	pots = []
-	smoker_target = ""
 	parked = "outskirts"
 	destination = "outskirts"
 	rep = {}
@@ -420,7 +418,7 @@ func save_game() -> void:
 		"still_blueprints": still_blueprints, "set_blueprints": set_blueprints, "recipes": recipes,
 		"lures_owned": lures_owned, "active_lure": active_lure,
 		"raw_meat": raw_meat, "sauced_meat": sauced_meat, "smoker": smoker, "cooked_meat": cooked_meat,
-		"sauces": sauces, "pots": pots, "smoker_target": smoker_target,
+		"sauces": sauces, "pots": pots,
 		"smoker_cook": smoker_cook, "smoker_hold": smoker_hold, "loot_filter": loot_filter,
 		"parked": parked, "destination": destination, "rep": rep, "fatigue": fatigue,
 		"rep_rewards_claimed": rep_rewards_claimed, "sell_acc": sell_acc, "sales_today": sales_today,
@@ -507,6 +505,7 @@ func _set_aside(path: String) -> String:
 ## Saves from earlier versions, newest first: label, user folder, file, save version.
 ## Each version keeps its own user folder, so playing one never touches another.
 const OLD_SAVES := [
+	["v0.9.17", "MalevolentMeatMaster_v0917", "meatmaster_v0917_save.json", 3, 3],
 	["v0.9.16", "MalevolentMeatMaster_v0916", "meatmaster_v0916_save.json", 3, 3],
 	["v0.9.15", "MalevolentMeatMaster_v0915", "meatmaster_v0915_save.json", 3, 3],
 	["v0.9.14", "MalevolentMeatMaster_v0914", "meatmaster_v0914_save.json", 3, 3],
@@ -825,7 +824,6 @@ func _load_data(d: Dictionary) -> bool:
 		pots.append({"recipe": str(s.get("recipe", "basic_rub")), "taste": _taste(s.get("taste", [0, 0, 0])),
 					 "portions": int(s.get("portions", 0)), "value_mult": float(s.get("value_mult", 1.0)),
 					 "end": float(s.get("end", 0.0))})
-	smoker_target = str(d.get("smoker_target", ""))
 	smoker_cook = clampf(float(d.get("smoker_cook", 0.0)), 0.0, 1.0) if not smoker.is_empty() else 0.0
 	smoker_hold = bool(d.get("smoker_hold", false))
 	loot_filter = _sanitize_loot_filter(d.get("loot_filter", {}))
@@ -938,8 +936,8 @@ func _load_data(d: Dictionary) -> bool:
 			"crafted": maxi(0, int(eb.get("crafted", 0))), "scrap_unwanted": bool(eb.get("scrap_unwanted", false)),
 			# v0.8.4: the automation settings
 			"start_mode": String(eb.get("start_mode", "comfort")) if START_MODES.has(String(eb.get("start_mode", ""))) else "comfort",
-			"idle": String(eb.get("idle", "rep")) if IDLE_MODES.has(String(eb.get("idle", ""))) else "rep",
-			"crew_idle": String(eb.get("crew_idle", "follow")) if CREW_IDLE_MODES.has(String(eb.get("crew_idle", ""))) else "follow",
+			"idle": _idle_from_save(String(eb.get("idle", "help"))),             # v0.9.18: one idle (help / stop)
+			"crew_idle": _idle_from_save(String(eb.get("crew_idle", "help"))),
 			"gauntlet": bool(eb.get("gauntlet", false)), "gauntlet_week": int(eb.get("gauntlet_week", -1)),
 			"temper": bool(eb.get("temper", false)), "tempered": maxi(0, int(eb.get("tempered", 0)))}
 		for k in ["fb_adj", "fb_deaths"]:
@@ -947,6 +945,8 @@ func _load_data(d: Dictionary) -> bool:
 				eightball[k] = int(eb[k])
 		if eb.has("fb_adj_power"):
 			eightball["fb_adj_power"] = float(eb["fb_adj_power"])
+		if String(eb.get("idle", "")) == "exo_bp" or String(eb.get("crew_idle", "")) == "exo_bp":
+			eightball["idle_exo_all"] = true      # v0.9.18: an old EXOTIC BLUEPRINTS idle becomes the one-of-every-exotic goal (added once the lists are in)
 	overseer = _sanitize_overseer(d.get("overseer", {}))
 	# v0.8.4: one reserve for every hand (from the 8-Ball's crafting reserve or the Overseer's, the larger)
 	if d.has("auto_reserve"):
@@ -3849,7 +3849,7 @@ func hire_eightball() -> bool:
 		return false
 	eightball = {"on": false, "since": now(), "runs": 0, "orders": [], "picks": true, "bought": 0, "auto_equip": true, "matched": 0,
 		"crew_farm": false, "crew_minutes": 60, "crew_sent": 0, "craft": false, "crafted": 0,
-		"scrap_unwanted": false, "cat_goals": {}, "start_mode": "comfort", "idle": "rep", "crew_idle": "follow",
+		"scrap_unwanted": false, "cat_goals": {}, "start_mode": "comfort", "idle": "help", "crew_idle": "help",
 		"gauntlet": false, "gauntlet_week": -1, "temper": false, "tempered": 0}
 	_note("EIGHTBALL", "hired the Magic 8-Ball")
 	notify.emit("The Magic 8-Ball is on the shelf: switch it on to schedule Shoggoth runs", UITheme.ACCENT)
@@ -4628,7 +4628,7 @@ func _order_after_run(fresh: Array) -> Dictionary:
 func _eightball_defaults() -> void:
 	for k in [["picks", true], ["orders", []], ["auto_equip", true], ["matched", 0], ["crew_farm", false],
 			["crew_minutes", 60], ["crew_sent", 0], ["craft", false], ["crafted", 0], ["scrap_unwanted", false],
-			["cat_goals", {}], ["start_mode", "comfort"], ["idle", "rep"], ["crew_idle", "follow"], ["gauntlet", false],
+			["cat_goals", {}], ["start_mode", "comfort"], ["idle", "help"], ["crew_idle", "help"], ["gauntlet", false],
 			["gauntlet_week", -1], ["temper", false], ["tempered", 0]]:
 		if not eightball.has(k[0]):
 			eightball[k[0]] = k[1]
@@ -5190,6 +5190,13 @@ func _sanitize_farm(f) -> Dictionary:
 	return {"acc": clampf(float(d.get("acc", 0.0)), 0.0, 3600.0), "grown": maxi(0, int(d.get("grown", 0))), "since": float(d.get("since", 0.0))}
 
 
+## v0.9.18 (B6): a harvest is the knob's cuts, or what the pots can sauce in a farm interval if that's
+## less, so the farm never outruns the kitchen (until kitchen 2 it did, and the pile went to the Shoggoth).
+func meat_farm_cuts() -> int:
+	var pots_per_interval := float(pot_count() * Balance.BATCH_PORTIONS) * meat_farm_interval() / maxf(1.0, brew_time())
+	return mini(Balance.MEAT_FARM_CUTS, maxi(1, int(floor(pots_per_interval))))
+
+
 func _farm_tick(dt: float) -> void:
 	if not meat_farm_built() or Balance.MEAT_FARM_CUTS <= 0:
 		return
@@ -5198,7 +5205,7 @@ func _farm_tick(dt: float) -> void:
 	while float(meat_farm["acc"]) >= meat_farm_interval() and guard < 1000:
 		guard += 1
 		meat_farm["acc"] = float(meat_farm["acc"]) - meat_farm_interval()
-		_farm_harvest(Balance.MEAT_FARM_CUTS)
+		_farm_harvest(meat_farm_cuts())
 
 
 ## One harvest: n cuts, each a random cut, added to the raw meat (one lot per cut).
@@ -5281,8 +5288,9 @@ func chef_parks() -> bool:
 	return not chef.is_empty() and bool(chef.get("parks", true))
 
 
+## v0.9.18: the surplus always goes to the Shoggoth (its switch is gone, with the chef's other small ones).
 func chef_overflow() -> bool:
-	return not chef.is_empty() and bool(chef.get("overflow", true))
+	return not chef.is_empty()
 
 
 func set_chef_parks(on: bool) -> void:
@@ -5293,14 +5301,6 @@ func set_chef_parks(on: bool) -> void:
 	_note("CHEF", "parks the truck %s" % ("on" if on else "off"))
 	if on:
 		_chef_park(now())
-	_commit()
-
-
-func set_chef_overflow(on: bool) -> void:
-	if chef.is_empty():
-		return
-	chef["overflow"] = on
-	_note("CHEF", "feeds the surplus to the Shoggoth %s" % ("on" if on else "off"))
 	_commit()
 
 
@@ -5423,11 +5423,17 @@ func chef_contracts_on() -> bool:
 	return not chef.is_empty() and bool(chef.get("contracts", false))
 
 
+## v0.9.18: the chef's one mode switch: MARKET (brew what the turf pays most for) or CONTRACTS FIRST
+## (the contracts, then the market). Ingredient care and the overflow are always on.
+func chef_mode() -> String:
+	return "contracts" if chef_contracts_on() else "market"
+
+
 func set_chef_contracts(on: bool) -> void:
 	if chef.is_empty():
 		return
 	chef["contracts"] = on
-	_note("CHEF", "cook and deliver contracts %s" % ("on" if on else "off"))
+	_note("CHEF", "chef mode %s" % chef_mode())
 	if on:
 		_chef_work(now())
 	_commit()
@@ -5663,9 +5669,9 @@ func smoker_capacity() -> int:
 	return Balance.SMOKER_BASE + Balance.SMOKER_PER_LEVEL * int(upgrades["smoker"])
 
 
+## v0.9.18: one sell-to. The truck sells to, and the smoker loads for, the faction whose turf it is
+## parked on (the smoker's own target picker is gone; the Kitchen's faction buttons park the truck).
 func target_faction() -> String:
-	if smoker_target != "":
-		return smoker_target
 	return Market.faction_of_dest(parked)
 
 
@@ -5773,10 +5779,28 @@ func settle_smoker() -> int:
 	return moved
 
 
-func set_smoker_target(fac: String) -> void:
-	smoker_target = fac
-	_note("KITCHEN", "smoker target " + fac)
-	_commit()
+## v0.9.18 (B8): the threat a best-threat goal on the 8-Ball's list is pushing dest to (0 = none pushing there).
+func threat_goal_target(dest: String) -> int:
+	if eightball.is_empty():
+		return 0
+	for g in goals():
+		if goal_kind(g) != "threat" or goal_paused(g) or goal_done(g):
+			continue
+		var d := String(g.get("dest", ""))
+		if d == "":
+			d = _deepest_dest()
+		if d == dest:
+			return int(g["threat"])
+	return 0
+
+
+## v0.9.18: sell to a faction = park on its turf (the one place the sell-to is set).
+func sell_to(fac: String) -> bool:
+	var d := faction_dest(fac)
+	if d == "" or not dest_unlocked(d):
+		return false
+	park(d)
+	return true
 
 
 ## v0.6.6: what has smoked so far goes onto the counter, the rest back with the sauced meat,
@@ -5917,6 +5941,11 @@ func bank_run(result: Dictionary) -> void:
 			add_exo_mat(xm, xn, "runs")
 			exo_banked[xm] = xn
 	result["exo_banked"] = exo_banked
+	var fx := int(floor(int(result.get("flux", 0)) * (1.0 - lost_share)))     # v0.9.18: a boss's Flux
+	if fx > 0:
+		flux += fx
+		book("flux", fx, "bosses")
+	result["flux_banked"] = fx
 	if not extracted:
 		mutagen += int(floor(int(result.get("mutagen", 0)) * (1.0 - lost_share)))
 		book("mutagen", int(floor(int(result.get("mutagen", 0)) * (1.0 - lost_share))), "runs")
@@ -8070,7 +8099,7 @@ func crew_farming_order(cat_id := -1) -> Dictionary:
 		return {}
 	var lp := list_plan(("cat:%d" % cat_id) if cat_id >= 0 else "crew")
 	var g: Dictionary = lp["goal"]
-	if g.is_empty() and bool(eightball.get("crew_farm", false)) and String(eightball.get("crew_idle", "follow")) == "follow":
+	if g.is_empty() and bool(eightball.get("crew_farm", false)) and String(eightball.get("crew_idle", "help")) == "help":
 		g = active_goal("eb")
 	return g if not g.is_empty() and goal_kind(g) == "gear" else {}
 
@@ -8156,7 +8185,7 @@ func _stock_ok() -> bool:
 ## gun slot (an ad's is always its fuel's igniter).
 const CUSTOM_MAX_FUELS := 4
 const CUSTOM_MAX_AFFIXES := 3
-const CUSTOM_MAX_MUTATIONS := 2      # v0.9.2: mutations a build can seek (one of each is all a kit uses)
+const CUSTOM_MAX_MUTATIONS := 7      # v0.9.2: mutations a build can seek (one of each is all a kit uses); v0.9.18: one a slot
 const CUSTOM_NAME_MAX := 32
 var custom_ads: Array = []
 var next_custom := 1
@@ -8180,10 +8209,24 @@ func _custom_index(id: String) -> int:
 func new_custom_ad(from_id := "") -> String:
 	var src := BuildAds.get_ad(from_id) if from_id != "" else {}
 	var d := _kit_as_ad() if src.is_empty() else src.duplicate(true)
+	return _add_custom_ad(d, ("%s (MINE)" % String(src["product"])) if not src.is_empty() else "MY BUILD %d" % next_custom)
+
+
+## v0.9.18: a new custom build from a saved loadout (its parts, as far as they still exist, and its
+## fuels): ORDER THIS BUILD on the Loadout tab. "" for a bad index.
+func new_custom_ad_from_loadout(i: int) -> String:
+	if i < 0 or i >= loadouts.size():
+		return ""
+	var l: Dictionary = loadouts[i]
+	var d := _kit_as_ad(l.get("parts", {}), l.get("tanks", []))
+	return _add_custom_ad(d, "%s (ORDER)" % String(l["name"]).to_upper())
+
+
+func _add_custom_ad(d: Dictionary, product: String) -> String:
 	var id := "custom_%d" % next_custom
 	next_custom += 1
 	d["id"] = id
-	d["product"] = ("%s (MINE)" % String(src["product"])) if not src.is_empty() else "MY BUILD %d" % (next_custom - 1)
+	d["product"] = product
 	var ad := _sanitize_custom_ad(d)
 	custom_ads.append(ad)
 	_note("ORDER", "custom build %s: %s (%s)" % [id, ad["product"], BuildAds.spec_text(ad)])
@@ -8193,7 +8236,12 @@ func new_custom_ad(from_id := "") -> String:
 
 ## The worn kit as a build: each slot's lane (a keystone or exotic counts on its slot), the set you
 ## wear most of (2+ pieces), the affixes worn most, the loaded fuels, tank 1's mod lane, this map.
-func _kit_as_ad() -> Dictionary:
+## v0.9.18: or any parts {slot: uid} and tanks (a saved loadout's).
+func _kit_as_ad(parts := {}, tks := []) -> Dictionary:
+	if parts.is_empty():
+		parts = equipped
+	if tks.is_empty():
+		tks = tanks
 	var lanes := {}
 	var key := []
 	var exo := ""
@@ -8201,7 +8249,7 @@ func _kit_as_ad() -> Dictionary:
 	var affs := {}
 	var muts := []
 	for slot in ItemDB.SLOTS:
-		var it := find_item(int(equipped.get(slot, 0)))
+		var it := find_item(int(parts.get(slot, 0)))
 		var base := String(it.get("base", ""))
 		var kid := String(ItemDB.part_def(base).get("keystone", ""))
 		if kid != "":
@@ -8229,8 +8277,8 @@ func _kit_as_ad() -> Dictionary:
 	var aff_ids := affs.keys()
 	aff_ids.sort_custom(func(a, b): return int(affs[a]) > int(affs[b]) or (int(affs[a]) == int(affs[b]) and String(a) < String(b)))
 	var fuels := []
-	for t in tanks:
-		if String(t["fuel"]) != "":
+	for t in tks:
+		if String(t.get("fuel", "")) != "" and not fuels.has(String(t["fuel"])):
 			fuels.append(String(t["fuel"]))
 	var out := {"set": best_set, "dest": destination, "fuels": fuels, "lanes": lanes, "key": key,
 		"aff": aff_ids.slice(0, CUSTOM_MAX_AFFIXES), "upgrade": {"exotic": exo} if exo != "" else {}, "mut": muts}
@@ -8890,6 +8938,10 @@ func _orders_from(raw: Dictionary) -> void:
 	eightball["scrap_unwanted"] = bool(raw.get("scrap_unwanted", false))
 	for k in ["ad", "queue", "crew_ad", "crew_queue", "crew_done"]:
 		eightball.erase(k)
+	if bool(eightball.get("idle_exo_all", false)):     # v0.9.18: the old EXOTIC BLUEPRINTS idle, as a goal
+		eightball.erase("idle_exo_all")
+		if _index_same(eightball["orders"], {"kind": "exo_all"}) < 0 and not goal_done({"kind": "exo_all"}):
+			eightball["orders"].append(_sanitize_goal({"kind": "exo_all"}))
 
 
 ## v0.8.2: SCRAP WHAT NO ORDER WANTS.
@@ -8981,15 +9033,22 @@ func scrap_unwanted_now() -> Dictionary:
 ## in a row lower its threat by 1 (start and truck), until the kit's power is up the same way.
 ## With nothing to work, the 8-Ball does what WHEN THE LIST IS EMPTY says (the lowest reputation,
 ## a missing exotic blueprint, or stop), and the crew what its own setting says.
-const GOAL_KINDS := ["gear", "rep", "favor", "unlock", "still", "mats", "exomat", "shards", "exo", "bp", "contract", "threat", "cash"]
+const GOAL_KINDS := ["gear", "rep", "favor", "unlock", "still", "mats", "exomat", "shards", "exo", "exo_all", "bp", "contract", "threat", "cash"]
 const GOAL_KIND_NAMES := {"rep": "Reputation", "favor": "Favor", "unlock": "Open a map", "still": "A new fuel's still", "mats": "Materials",
-	"exomat": "Exotic materials", "shards": "Blueprint Shards", "exo": "An exotic part",
+	"exomat": "Exotic materials", "shards": "Blueprint Shards", "exo": "An exotic part", "exo_all": "One of every exotic",
 	"bp": "An exotic blueprint", "contract": "Contracts", "threat": "Best threat", "cash": "Energy Sprinkles"}
 const GOAL_LISTS := ["eb", "crew"]     # (v0.8.4 names; v0.9.11: goal_lists() has the 8-Ball's and each cat's)
 const CUT_MUTANT := {"drumettes": "skitter", "shank": "shambler", "belly": "glowbag", "ribs": "scrapper", "brisket": "hulk"}
 const START_MODES := ["dial", "comfort", "push"]
-const IDLE_MODES := ["rep", "exo_bp", "crew", "stop"]     # v0.9.10: "crew" = help the crew with its orders
-const CREW_IDLE_MODES := ["follow", "rep", "exo_bp", "stop"]
+## v0.9.18: one idle for the 8-Ball and the crew: HELP EACH OTHER (the 8-Ball farms the crew's unmet
+## orders, a cat works the 8-Ball's goal; with nothing to help, the lowest reputation) or STOP / STAY HOME.
+## Reputation and blueprints are goals you add. (Old saves: rep / exo_bp / crew / follow all become help.)
+const IDLE_MODES := ["help", "stop"]
+const CREW_IDLE_MODES := ["help", "stop"]
+
+
+static func _idle_from_save(v: String) -> String:
+	return "stop" if v == "stop" else "help"
 ## The budgets a goal's BUDGET button goes round: [type, n].
 const BUDGETS := [["done", 0], ["runs", 5], ["runs", 10], ["runs", 25], ["minutes", 15], ["minutes", 30], ["minutes", 60], ["minutes", 120], ["top", 0]]
 const AUTO_LOG_MAX := 40
@@ -9065,6 +9124,8 @@ func _sanitize_goal(raw) -> Dictionary:
 			g["dest"] = d
 		"cash":
 			g["amount"] = maxi(1, int(raw.get("amount", 100000)))
+		"exo_all":                           # v0.9.18: one of every exotic, start to finish, the nearest first
+			pass
 		_:
 			return {}
 	_goal_common(raw, g)
@@ -9104,6 +9165,7 @@ func _goal_key(g: Dictionary) -> String:
 		"shards": return "shards"
 		"still": return "still:" + String(g.get("fuel", ""))
 		"exo", "bp": return "%s:%s" % [goal_kind(g), g.get("exo", "")]
+		"exo_all": return "exo_all"
 		"cash": return "cash"
 	return ""
 
@@ -9310,6 +9372,8 @@ func goal_label(g: Dictionary) -> String:
 			return "the %s%s" % [ex.get("name", g["exo"]), (" x%d" % int(g["count"])) if int(g["count"]) > 1 else ""]
 		"bp":
 			return "the %s blueprint" % ExoticDB.get_exotic(String(g["exo"])).get("name", g["exo"])
+		"exo_all":
+			return "one of every exotic (%d of %d)" % [_exo_owned_ids().size(), ExoticDB.all_ids().size()]
 		"contract":
 			var who := "every faction's contracts" if String(g["fac"]) == "" else "%s contracts" % WorldDB.FACTIONS[g["fac"]]["name"]
 			return "%s (%s)" % [who, ("%d of %d" % [int(g.get("done", 0)), int(g["count"])]) if int(g["count"]) > 0 else "keep going"]
@@ -9326,6 +9390,77 @@ func _exo_owned(xid: String) -> int:
 		if String(it.get("base", "")) == xid:
 			n += 1
 	return n
+
+
+## v0.9.18: the exotics you own at least one of (in the stash, on you or on a cat: every part is in the stash).
+func _exo_owned_ids() -> Array:
+	var have := {}
+	for it in stash:
+		var b := String(it.get("base", ""))
+		if b.begins_with("exo_") and not ExoticDB.get_exotic(b).is_empty():
+			have[b] = true
+	return have.keys()
+
+
+## v0.9.18: the fuels you and the crew have loaded (an exotic for one of them comes first).
+func loaded_fuels() -> Array:
+	var out := {}
+	for t in tanks:
+		if String(t.get("fuel", "")) != "":
+			out[String(t["fuel"])] = true
+	for e in crew:
+		for t in e.get("tanks", []):
+			if String(t.get("fuel", "")) != "":
+				out[String(t["fuel"])] = true
+	return out.keys()
+
+
+## v0.9.18: how far an exotic is from crafted: the stages left (reputation, favor, blueprint, material,
+## other materials, Sprinkles), with the material's missing share added so two at the same stage order.
+func exotic_distance(xid: String) -> float:
+	var ex := ExoticDB.get_exotic(xid)
+	if ex.is_empty():
+		return INF
+	var fac := String(ex["faction"])
+	var d := 0.0
+	if not exotic_blueprints.has(xid):
+		d += 1.0
+		var lvl := int(ExoticDB.RANK_LEVEL[int(ex["rank"])])
+		if Market.rep_level(fac) < lvl:
+			d += 2.0 + float(lvl - Market.rep_level(fac))
+		if float(favor.get(fac, 0.0)) < float(exotic_favor_cost(xid)):
+			d += 1.0 + clampf(1.0 - float(favor.get(fac, 0.0)) / float(maxi(1, exotic_favor_cost(xid))), 0.0, 1.0)
+	var cost := exotic_cost(xid)
+	var mat := String(ex["material"])
+	var need := int(cost.get(mat, 0))
+	if int(exo_mats.get(mat, 0)) < need:
+		d += 1.0 + clampf(1.0 - float(exo_mats.get(mat, 0)) / float(maxi(1, need)), 0.0, 1.0)
+	for m in WorldDB.MAT_ORDER:
+		if cost.has(m) and float(mats.get(m, 0.0)) < float(cost[m]):
+			d += 0.5
+	if cash < int(cost.get("cash", 0)):
+		d += 0.5
+	if shards < int(cost.get("shards", 0)):
+		d += 0.5
+	return d
+
+
+## v0.9.18: the exotic to make next for "one of every exotic": not owned yet; a fuel you or the crew
+## has loaded first; then the nearest to crafted ("" when you own them all).
+func next_exotic_to_make() -> String:
+	var have := _exo_owned_ids()
+	var loaded := loaded_fuels()
+	var best := ""
+	var best_k := [INF, INF]
+	for xid in ExoticDB.all_ids():
+		if have.has(xid):
+			continue
+		var ex := ExoticDB.get_exotic(xid)
+		var k := [0.0 if loaded.has(String(ex["fuel"])) else 1.0, exotic_distance(xid)]
+		if k[0] < best_k[0] or (k[0] == best_k[0] and k[1] < best_k[1]):
+			best_k = k
+			best = xid
+	return best
 
 
 ## Open factions below a reputation level, lowest reputation first.
@@ -9368,6 +9503,8 @@ func goal_done(g: Dictionary) -> bool:
 			return _exo_owned(String(g["exo"])) >= int(g["count"])
 		"bp":
 			return exotic_blueprints.has(String(g["exo"]))
+		"exo_all":
+			return _exo_owned_ids().size() >= ExoticDB.all_ids().size()
 		"contract":
 			return int(g["count"]) > 0 and int(g.get("done", 0)) >= int(g["count"])
 		"threat":
@@ -9428,6 +9565,8 @@ func goal_progress(g: Dictionary) -> float:
 			return 1.0 if fuel_built(String(g["fuel"])) else (0.5 if still_blueprints.has(String(g["fuel"])) else 0.0)
 		"exo":
 			return clampf(float(_exo_owned(String(g["exo"]))) / float(g["count"]), 0.0, 1.0)
+		"exo_all":
+			return clampf(float(_exo_owned_ids().size()) / float(maxi(1, ExoticDB.all_ids().size())), 0.0, 1.0)
 		"bp":
 			if exotic_blueprints.has(String(g["exo"])):
 				return 1.0
@@ -9612,6 +9751,11 @@ func _goal_plan(g: Dictionary, depth := 0, for_crew := false) -> Dictionary:
 			return {"blocked": "crafting the %s takes %s" % [ex["name"], cost_text(cost)]}
 		"exomat":
 			return _exomat_plan(String(g["mat"]), int(g["amount"]), "", g, depth, for_crew)
+		"exo_all":                           # v0.9.18: the nearest missing exotic, as an exo goal
+			var nx := next_exotic_to_make()
+			if nx == "":
+				return {"done": true}
+			return _then(goal_plan({"kind": "exo", "exo": nx, "count": 1}, depth + 1, for_crew), "one of every exotic: the %s next (%d of %d)" % [ExoticDB.get_exotic(nx)["name"], _exo_owned_ids().size(), ExoticDB.all_ids().size()])
 		"shards":
 			var spare := spare_set_pieces()
 			if not spare.is_empty():
@@ -9782,31 +9926,22 @@ func active_goal(which := "eb") -> Dictionary:
 
 ## What the list does with nothing to work: {"dest", "why"} or {} (stop / stay home).
 func idle_plan(which := "eb") -> Dictionary:
-	var mode := String(eightball.get("crew_idle" if is_cat_list(which) else "idle", "follow" if is_cat_list(which) else "rep"))
-	if is_cat_list(which) and mode == "follow":
+	var mode := String(eightball.get("crew_idle" if is_cat_list(which) else "idle", "help"))
+	if mode == "stop":
+		return {}
+	if is_cat_list(which):                          # help: the 8-Ball's goal (where a trip can)
 		var g := active_goal("eb")
 		if not g.is_empty():
 			var p := goal_plan(g, 0, true)
 			if p.has("dest"):
 				p["why"] = "helping the 8-Ball: %s: %s" % [goal_label(g), p["why"]]
 				return p
-		mode = String(eightball.get("idle", "rep"))
-		if mode == "stop" or mode == "crew":
-			mode = "rep"
-	if which == "eb" and mode == "crew":            # v0.9.10: the 8-Ball's runs farm the crew's unmet orders
+	else:                                            # help: the crew's unmet orders (v0.9.10)
 		var co := crew_unmet_order()
 		if not co.is_empty():
 			var p := goal_plan(co, 0, false)
 			p["why"] = "helping the crew: %s: %s" % [goal_label(co), p["why"]]
 			return p
-		mode = "rep"
-	match mode:
-		"stop":
-			return {}
-		"exo_bp":
-			var p := _next_blueprint_plan(is_cat_list(which))
-			if not p.is_empty():
-				return p
 	var d := _lowest_rep_dest()
 	return {"dest": d, "why": _lowest_rep_reason(), "start": "farm"}
 
@@ -9819,33 +9954,6 @@ func crew_unmet_order() -> Dictionary:
 		if goal_plan(g, 0, false).has("dest"):
 			return g
 	return {}
-
-
-## The missing exotic blueprint to farm next: fuels you've built first, then the lowest rank, then
-## the faction you're closest to. {} once every blueprint is yours (or none can move now).
-func _next_blueprint_plan(for_crew := false) -> Dictionary:
-	for x in _missing_blueprints().slice(0, 24):
-		var p := goal_plan({"kind": "bp", "exo": x}, 0, for_crew)
-		if p.has("dest"):
-			p["why"] = "a missing exotic blueprint: %s" % p["why"]
-			return p
-	return {}
-
-
-## The exotic blueprints you don't have, in the order WHEN THE LIST IS EMPTY farms them.
-func _missing_blueprints() -> Array:
-	var ids := ExoticDB.all_ids().filter(func(x): return not exotic_blueprints.has(x))
-	ids.sort_custom(func(a, b):
-		var ea := ExoticDB.get_exotic(a)
-		var eb_ := ExoticDB.get_exotic(b)
-		var ba := 0 if fuel_built(String(ea["fuel"])) else 1
-		var bb := 0 if fuel_built(String(eb_["fuel"])) else 1
-		if ba != bb:
-			return ba < bb
-		if int(ea["rank"]) != int(eb_["rank"]):
-			return int(ea["rank"]) < int(eb_["rank"])
-		return float(rep.get(ea["faction"], 0.0)) > float(rep.get(eb_["faction"], 0.0)))
-	return ids
 
 
 ## What a list is doing: {"goal": g or {}, "plan": p} (plan {} = nothing: stop / stay home).
@@ -9912,17 +10020,12 @@ func goals_tick() -> Array:
 			notify.emit("%s goal %s: %s" % [list_name(which).capitalize(), "done" if why == "done" else "finished, " + why, goal_label(g)], UITheme.GOOD)
 			if goal_kind(g) == "gear":
 				release_order_locks()
-	if String(eightball.get("idle", "rep")) == "exo_bp" or String(eightball.get("crew_idle", "follow")) == "exo_bp":
-		for x in _missing_blueprints():           # (WHEN THE LIST IS EMPTY: MISSING EXOTIC BLUEPRINTS)
-			if can_buy_exotic_blueprint(x) and buy_exotic_blueprint(x):
-				did.append("bought the %s blueprint" % ExoticDB.get_exotic(x)["name"])
 	if not orders().is_empty():
 		var matched := _check_orders()
 		for m in matched:
 			did.append("matched: " + String(m))
-	if chef_for != "" and not chef.is_empty() and smoker_target != chef_for:
-		smoker_target = chef_for
-		did.append("the chef saucing for %s" % WorldDB.FACTIONS[chef_for]["name"])
+	if chef_for != "" and not chef.is_empty() and target_faction() != chef_for and sell_to(chef_for):   # v0.9.18: parks the truck
+		did.append("parked the truck at %s: the chef sauces for %s" % [WorldDB.DESTINATIONS[parked]["name"], WorldDB.FACTIONS[chef_for]["name"]])
 	_stash_check()
 	memo_end()
 	for d in did:
@@ -10025,6 +10128,11 @@ func _goal_metric(g: Dictionary) -> float:
 			var ex := ExoticDB.get_exotic(String(g["exo"]))
 			return float(exo_mats.get(ex.get("material", ""), 0)) + 1000.0 * _exo_owned(String(g["exo"])) + (500.0 if exotic_blueprints.has(g["exo"]) else 0.0) \
 				+ float(rep.get(ex.get("faction", ""), 0.0)) + float(favor.get(ex.get("faction", ""), 0.0))
+		"exo_all":
+			var nx := next_exotic_to_make()
+			if nx == "":
+				return 100000.0 * float(_exo_owned_ids().size())
+			return 100000.0 * float(_exo_owned_ids().size()) + _goal_metric({"kind": "exo", "exo": nx, "count": 1})
 		"contract":
 			var n := 10000.0 * int(g.get("done", 0)) + float(raw_count())
 			for i in ingredients:

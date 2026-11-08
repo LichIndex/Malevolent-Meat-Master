@@ -54,10 +54,10 @@ func _ready() -> void:
 
 func _identity() -> void:
 	var dir := String(ProjectSettings.get_setting("application/config/custom_user_dir_name"))
-	check(dir in ["MalevolentMeatMaster_v0910", "MalevolentMeatMaster_v0911", "MalevolentMeatMaster_v0912", "MalevolentMeatMaster_v0913", "MalevolentMeatMaster_v0914", "MalevolentMeatMaster_v0915", "MalevolentMeatMaster_v0916", "MalevolentMeatMaster_v0917"] and GameState.SAVE_PATH == "user://meatmaster_%s_save.json" % dir.trim_prefix("MalevolentMeatMaster_"), "this build keeps its own save folder and file")
+	check(dir in ["MalevolentMeatMaster_v0910", "MalevolentMeatMaster_v0911", "MalevolentMeatMaster_v0912", "MalevolentMeatMaster_v0913", "MalevolentMeatMaster_v0914", "MalevolentMeatMaster_v0915", "MalevolentMeatMaster_v0916", "MalevolentMeatMaster_v0917", "MalevolentMeatMaster_v0918"] and GameState.SAVE_PATH == "user://meatmaster_%s_save.json" % dir.trim_prefix("MalevolentMeatMaster_"), "this build keeps its own save folder and file")
 	var e: Array = GameState.OLD_SAVES[GameState.OLD_SAVES.find_custom(func(x): return str(x[0]) == "v0.9.9")]
-	check(str(GameState.OLD_SAVES[0][0]) in ["v0.9.9", "v0.9.10", "v0.9.11", "v0.9.12", "v0.9.13", "v0.9.14", "v0.9.15", "v0.9.16"] and str(e[2]) == "meatmaster_v099_save.json" and e.size() == 5 and int(e[4]) == 3, "a v0.9.9 save is offered, slot by slot")
-	check(Wiki._version() in ["v0.9.10", "v0.9.11", "v0.9.12", "v0.9.13", "v0.9.14", "v0.9.15", "v0.9.16", "v0.9.17"], "the guide is for this build")
+	check(str(GameState.OLD_SAVES[0][0]) in ["v0.9.9", "v0.9.10", "v0.9.11", "v0.9.12", "v0.9.13", "v0.9.14", "v0.9.15", "v0.9.16", "v0.9.17"] and str(e[2]) == "meatmaster_v099_save.json" and e.size() == 5 and int(e[4]) == 3, "a v0.9.9 save is offered, slot by slot")
+	check(Wiki._version() in ["v0.9.10", "v0.9.11", "v0.9.12", "v0.9.13", "v0.9.14", "v0.9.15", "v0.9.16", "v0.9.17", "v0.9.18"], "the guide is for this build")
 	var mm := (load("res://scenes/main_menu.tscn") as PackedScene).instantiate()
 	check((mm.get_node("Footer") as Label).text.begins_with(Wiki._version()), "the main menu says this build")
 	mm.free()
@@ -146,16 +146,16 @@ func _help_crew() -> void:
 	G.cat_queue = ["long"]
 	G.hire_cat()
 	var cat := int(G.crew[0]["id"])
-	G.set_eightball_idle("crew")
-	check(String(G.eightball["idle"]) == "crew", "the 8-Ball's empty list can help the crew")
+	G.set_eightball_idle("help")
+	check(String(G.eightball["idle"]) == "help", "the 8-Ball's empty list helps the crew (v0.9.18: the one idle)")
 	check(not String(G.idle_plan("eb").get("why", "")).begins_with("helping the crew"), "with no crew order it fights where reputation is lowest")
 	G.order_ad("grease_bomber", cat)
 	check(G.goal_list("eb").is_empty() and not G.crew_unmet_order().is_empty(), "an order for the cat is on the crew's list")
 	var p := G.idle_plan("eb")
 	check(String(p.get("why", "")).begins_with("helping the crew") and WorldDB.DESTINATIONS.has(String(p.get("dest", ""))), "then its runs farm the crew's order (%s)" % String(p.get("why", "")))
 	check(G.eightball_dest() == String(p["dest"]), "and that's where the 8-Ball goes")
-	G.set_crew_idle("follow")
-	G.set_eightball_idle("crew")
+	G.set_crew_idle("help")
+	G.set_eightball_idle("help")
 	check(WorldDB.DESTINATIONS.has(String(G.idle_plan("crew").get("dest", ""))), "both helping each other doesn't loop")
 
 
@@ -243,7 +243,8 @@ func _meat_farm() -> void:
 	G.raw_meat = []
 	G.meat_farm["acc"] = 0.0
 	G._tick_systems(121.0, t + 4000.0)
-	check(G.raw_count() == 250 and is_equal_approx(G.meat_farm_interval(), 120.0), "250 every 2 minutes from the menu")
+	check(G.raw_count() == G.meat_farm_cuts() and G.meat_farm_cuts() == mini(250, int(floor(float(G.pot_count() * Balance.BATCH_PORTIONS) * 120.0 / G.brew_time()))) and is_equal_approx(G.meat_farm_interval(), 120.0),
+		"250 every 2 minutes from the menu, capped at what the pots sauce in 2 minutes (v0.9.18: %d)" % G.meat_farm_cuts())
 	Tuning.reset("farm_cuts")
 	Tuning.reset("farm_minutes")
 	# saved, and an older save's 8th plot
@@ -270,4 +271,4 @@ func _guide() -> void:
 	var md := Wiki.markdown()
 	check(md.contains("one cut every 0.4 s"), "the guide gives the counter's new speed")
 	check(md.contains("| Shambler Shank |") and md.contains("◆" + Wiki._n(float(WorldDB.CUTS["shank"]["base"]) * Balance.MEAT_VALUE_BASE)), "and the cuts' values at the current price")
-	check(md.contains("Mystery Meat Farm") and md.contains("helps the crew") and md.contains("COOK AND DELIVER CONTRACTS"), "and the farm, HELP THE CREW and the chef's contracts")
+	check(md.contains("Mystery Meat Farm") and md.contains("farms the crew's first unmet order") and md.contains("CONTRACTS FIRST"), "and the farm, HELP (the crew's orders) and the chef's contracts")
