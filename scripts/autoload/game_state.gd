@@ -11,7 +11,7 @@ signal wallet_changed                # v0.8.3: only amounts changed (Sprinkles, 
 signal notify(text: String, color: Color)
 signal cat_fived(res: Dictionary)          # v0.9.7: the High-Five Machine high-fived a cat
 
-const SAVE_PATH := "user://meatmaster_v0911_save.json"
+const SAVE_PATH := "user://meatmaster_v0912_save.json"
 ## v0.7.10: three save slots. Slot 1 is SAVE_PATH; slots 2 and 3 add "_2" and "_3" before ".json"
 ## (slot_path). The slot last played is remembered in Settings (save_slot).
 const SLOT_COUNT := 3
@@ -507,6 +507,7 @@ func _set_aside(path: String) -> String:
 ## Saves from earlier versions, newest first: label, user folder, file, save version.
 ## Each version keeps its own user folder, so playing one never touches another.
 const OLD_SAVES := [
+	["v0.9.11", "MalevolentMeatMaster_v0911", "meatmaster_v0911_save.json", 3, 3],
 	["v0.9.10", "MalevolentMeatMaster_v0910", "meatmaster_v0910_save.json", 3, 3],
 	["v0.9.9", "MalevolentMeatMaster_v099", "meatmaster_v099_save.json", 3, 3],
 	["v0.9.8", "MalevolentMeatMaster_v098", "meatmaster_v098_save.json", 3, 3],
@@ -883,6 +884,7 @@ func _load_data(d: Dictionary) -> bool:
 	for l in d.get("loadouts", []):
 		if l is Dictionary:
 			loadouts.append(_clean_loadout(l))
+	_drop_cat_order_loadouts()               # v0.9.12: orders for a cat keep no loadout
 	custom_ads = []                      # v0.8.8: before the orders, which look their builds up
 	next_custom = maxi(1, int(d.get("next_custom", 1)))
 	for c in (d.get("custom_ads", []) if d.get("custom_ads", []) is Array else []):
@@ -1833,9 +1835,15 @@ func can_scrap(it: Dictionary) -> bool:
 	return not is_equipped(uid) and crew_of(uid).is_empty() and not in_loadout(uid) and not is_locked(it)
 
 
-## v0.6.7: mass scrap leaves keystones alone too (scrap those one at a time).
+## v0.6.7: mass scrap leaves keystones alone too (scrap those one at a time). This is the rule for
+## what scraps by itself (the loot filter, SCRAP JUNK, the 8-Ball): it never takes a keystone.
 func mass_scrap_ok(it: Dictionary) -> bool:
 	return can_scrap(it) and not ItemDB.part_def(it.get("base", "")).has("keystone") and not is_exotic(it)
+
+
+## v0.9.12: SCRAP SHOWN (the Loadout tab, two presses, the list in front of you) also takes keystones.
+func shown_scrap_ok(it: Dictionary) -> bool:
+	return can_scrap(it) and not is_exotic(it)
 
 
 ## The part's scrap payout, applied: Mutagen, its lane blueprint, then shards for a
@@ -1880,13 +1888,14 @@ static func _add_gains(sum: Dictionary, got: Dictionary) -> void:
 	sum["mats"] = sm
 
 
-## v0.6.7: scraps every listed part that mass_scrap_ok allows, with one save at the end.
+## v0.6.7: scraps every listed part that mass_scrap_ok allows, with one save at the end
+## (v0.9.12: keystones too when `keystones` is set: SCRAP SHOWN's shown_scrap_ok).
 ## Returns the totals: n, mats {}, mat_total, shards, mutagen, skipped.
-func scrap_many(uids: Array) -> Dictionary:
+func scrap_many(uids: Array, keystones := false) -> Dictionary:
 	var sum := {"n": 0, "mats": {}, "mat_total": 0, "shards": 0, "mutagen": 0, "skipped": 0}
 	for uid in uids:
 		var it := find_item(int(uid))
-		if not mass_scrap_ok(it):
+		if not (shown_scrap_ok(it) if keystones else mass_scrap_ok(it)):
 			sum["skipped"] = int(sum["skipped"]) + 1
 			continue
 		stash.erase(it)
@@ -7399,14 +7408,15 @@ func temper(uid: int) -> bool:
 ## time: so many of its favourite cut, sauced or smoked (not overcooked) with its strongest taste at
 ## a level or more, some of one common ingredient, and an Energy Sprinkles fee. Delivered, it pays
 ## Flux (tempering past +5) and reputation (and with it favor). The next offer comes
-## Balance.CONTRACT_HOURS later; SKIP trades the offer for a new one now, for some of that faction's favor.
+## Balance.CONTRACT_MINUTES later (v0.9.12: counted from the delivery, so the BALANCE knob applies at
+## once); SKIP trades the offer for a new one now, for some of that faction's favor.
 func contract_open(fac: String) -> bool:
 	return WorldDB.FACTIONS.has(fac) and faction_open(fac) and Market.rep_level(fac) >= 1
 
 
 func _contract_state(fac: String) -> Dictionary:
 	if not contracts.has(fac):
-		contracts[fac] = {"n": 0, "offer": {}, "next": 0.0}
+		contracts[fac] = {"n": 0, "offer": {}, "since": 0.0}
 	return contracts[fac]
 
 
@@ -7451,9 +7461,14 @@ func contract_offer(fac: String) -> Dictionary:
 	if not contract_open(fac):
 		return {}
 	var st := _contract_state(fac)
-	if (st["offer"] as Dictionary).is_empty() and now() >= float(st["next"]):
+	if (st["offer"] as Dictionary).is_empty() and now() >= _contract_next(st):
 		st["offer"] = _make_offer(fac)
 	return st["offer"]
+
+
+## v0.9.12: when the next offer comes: CONTRACT_MINUTES after the last delivery.
+func _contract_next(st: Dictionary) -> float:
+	return float(st.get("since", 0.0)) + Balance.CONTRACT_MINUTES * 60.0
 
 
 ## Seconds until the next offer (0 when one is waiting).
@@ -7463,7 +7478,7 @@ func contract_wait(fac: String) -> float:
 	var st := _contract_state(fac)
 	if not (st["offer"] as Dictionary).is_empty():
 		return 0.0
-	return maxf(0.0, float(st["next"]) - now())
+	return maxf(0.0, _contract_next(st) - now())
 
 
 ## Cuts that fill the offer: [lots in sauced_meat, lots in cooked_meat] that are the cut with the taste at its level.
@@ -7529,7 +7544,7 @@ func deliver_contract(fac: String) -> bool:
 	var st := _contract_state(fac)
 	st["n"] = int(st["n"]) + 1
 	st["offer"] = {}
-	st["next"] = now() + Balance.CONTRACT_HOURS * 3600.0
+	st["since"] = now()                         # v0.9.12: the next comes CONTRACT_MINUTES from now
 	stats["contracts"] = int(stats.get("contracts", 0)) + 1
 	_note("CONTRACT", "%s: delivered %d %s, %d %s and %s for %d Flux" % [fac, int(o["cuts"]), o["cut"], int(o["ing_n"]), o["ing"], UITheme.money(int(o["cash"])), int(o["flux"])])
 	notify.emit("%s contract delivered: +%d Flux" % [WorldDB.FACTIONS[fac]["name"], int(o["flux"])], UITheme.GOOD)
@@ -7575,7 +7590,9 @@ func _sanitize_contracts(raw) -> Dictionary:
 			offer = {"cut": String(o["cut"]), "cuts": maxi(1, int(o.get("cuts", 1))), "taste": clampi(int(o.get("taste", 0)), 0, 2),
 				"level": clampi(int(o.get("level", 2)), 0, 9), "ing": String(o["ing"]), "ing_n": maxi(0, int(o.get("ing_n", 0))),
 				"cash": maxi(0, int(o.get("cash", 0))), "flux": maxi(0, int(o.get("flux", 1))), "rep": maxf(0.0, float(o.get("rep", 0.0)))}
-		out[String(fac)] = {"n": maxi(0, int(c.get("n", 0))), "offer": offer, "next": float(c.get("next", 0.0)), "skips": maxi(0, int(c.get("skips", 0)))}
+		# v0.9.12: saved as the last delivery's time; an older save's "next" (4 hours after it) converts
+		var since := float(c["since"]) if c.has("since") and c["since"] != null else float(c.get("next", 0.0)) - 4.0 * 3600.0
+		out[String(fac)] = {"n": maxi(0, int(c.get("n", 0))), "offer": offer, "since": since, "skips": maxi(0, int(c.get("skips", 0)))}
 	return out
 
 
@@ -8243,8 +8260,8 @@ func delete_custom_ad(id: String) -> void:
 
 
 # ----------------------------------------------------------------------- v0.8.8: order loadouts
-## Every order keeps a saved loadout: the best kit you own for it right now (what the 8-Ball would
-## put on its recipient), kept up to date as parts come in, are crafted or go. Its "order" names the
+## Every order for you keeps a saved loadout (v0.9.12: an order for a cat keeps none): the best kit
+## you own for it right now (what the 8-Ball would put on), kept up to date as parts come in, are crafted or go. Its "order" names the
 ## order ({ad, for}); you can rename it. When the order is matched its loadout stays, as an ordinary
 ## loadout; cancel the order and its loadout goes too (so SCRAP WHAT NO ORDER WANTS can clear its
 ## parts), unless you renamed it. Delete an order's loadout and that order keeps none.
@@ -8290,6 +8307,8 @@ func sync_order_loadouts() -> bool:
 	var live := {}
 	for o in orders():
 		var fid := int(o["for"])
+		if fid > 0:
+			continue                              # v0.9.12: an order for a cat keeps no loadout
 		live["%s/%d" % [o["ad"], fid]] = true
 		if bool(o.get("loadout_off", false)):
 			continue
@@ -8318,6 +8337,31 @@ func sync_order_loadouts() -> bool:
 			l["note"] = ORDER_LOADOUT_DONE
 			any = true
 	return any
+
+
+## v0.9.12: orders for a cat keep no loadout. An older save's loadouts for them go: one still kept by
+## its order, and one a matched order left behind ("ORDER: <BUILD> (<CAT>)"), unless you renamed it
+## (then it stays, as an ordinary loadout of yours).
+func _drop_cat_order_loadouts() -> void:
+	var keep := []
+	var dropped := 0
+	for l in loadouts:
+		var lo = l.get("order", null)
+		var nm := String(l.get("name", ""))
+		var auto := nm.begins_with("ORDER: ")
+		if lo is Dictionary and int(lo.get("for", 0)) > 0:
+			if auto:
+				dropped += 1
+				continue
+			l.erase("order")
+			l["note"] = ORDER_LOADOUT_DONE
+		elif not (lo is Dictionary) and auto and nm.ends_with(")") and String(l.get("note", "")) == ORDER_LOADOUT_DONE:
+			dropped += 1
+			continue
+		keep.append(l)
+	if dropped > 0:
+		loadouts = keep
+		_note("LOADOUT", "dropped %d loadout(s) kept for the crew's orders (orders for a cat keep none)" % dropped)
 
 
 ## What the 8-Ball would put on for the ad, as a loadout's parts and tanks (the current owner's).

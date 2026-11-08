@@ -1,0 +1,203 @@
+extends Node
+## v0.9.12 checks: the build's identity; a faction's next contract comes 5 minutes after the last
+## delivery (a BALANCE knob, applied at once); an older save's 4-hour wait converts; SCRAP SHOWN takes
+## keystones (the loot filter still never does); orders for a cat keep no loadout; the guide.
+##   godot --headless --path . res://tests/v0912_test.tscn
+
+const TEST_SAVE := "user://v0912_test_save.json"
+
+var passed := 0
+var failed := 0
+
+
+func check(cond: bool, what: String) -> void:
+	if cond:
+		passed += 1
+		print("PASS ", what)
+	else:
+		failed += 1
+		print("FAIL ", what)
+
+
+func _ready() -> void:
+	GameState.save_path = TEST_SAVE
+	GameState.slot_base = TEST_SAVE
+	var keep_locked: Dictionary = Tuning.locked.duplicate()
+	var keep: Dictionary = Tuning.values.duplicate()
+	for k in Tuning.KNOBS:
+		Tuning.set_locked(String(k[0]), false)
+		Tuning.reset(String(k[0]))
+	Tuning.apply()
+	_identity()
+	_knob()
+	_five_minutes()
+	_old_save()
+	await _scrap_shown()
+	_cat_loadouts()
+	_guide()
+	for id in keep:
+		Tuning.set_value(id, keep[id])
+	for id in keep_locked:
+		Tuning.set_locked(id, true)
+	GameState.autosave = false
+	var real := ProjectSettings.globalize_path(TEST_SAVE)
+	for f in DirAccess.get_files_at(real.get_base_dir()):
+		if f.begins_with(real.get_file().trim_suffix(".json")):
+			DirAccess.remove_absolute(real.get_base_dir().path_join(f))
+	print("v0.9.12 checks: %d passed, %d failed" % [passed, failed])
+	get_tree().quit(1 if failed > 0 else 0)
+
+
+func _identity() -> void:
+	var dir := String(ProjectSettings.get_setting("application/config/custom_user_dir_name"))
+	check(dir == "MalevolentMeatMaster_v0912" and GameState.SAVE_PATH == "user://meatmaster_v0912_save.json", "v0.9.12 keeps its own save folder and file")
+	var e: Array = GameState.OLD_SAVES[0]
+	check(str(e[0]) == "v0.9.11" and str(e[2]) == "meatmaster_v0911_save.json" and e.size() == 5 and int(e[4]) == 3, "a v0.9.11 save is offered first, slot by slot")
+	check(Wiki._version() == "v0.9.12", "the guide is for v0.9.12")
+	var mm := (load("res://scenes/main_menu.tscn") as PackedScene).instantiate()
+	check((mm.get_node("Footer") as Label).text.begins_with("v0.9.12"), "the main menu says v0.9.12")
+	mm.free()
+
+
+func _knob() -> void:
+	var k := Tuning.knob("contract_minutes")
+	check(not k.is_empty() and String(k[2]) == "MARKET" and String(k[3]) == "CONTRACT_MINUTES" and is_equal_approx(float(k[7]), 5.0) and String(k[8]) == "min",
+		"the BALANCE menu's MARKET group has the contracts' wait, shipped at 5 minutes")
+	check(is_equal_approx(Balance.CONTRACT_MINUTES, 5.0), "and the game uses 5 minutes")
+
+
+func _deal() -> String:
+	var G := GameState
+	G.new_game()
+	G.stats["best_threat"] = 20
+	G.cash = 1000000
+	G.rep["hagglers"] = float(Balance.REP_LEVELS[1]) + 1.0
+	var o := G.contract_offer("hagglers")
+	var taste := [0.0, 0.0, 0.0]
+	taste[int(o["taste"])] = float(o["level"])
+	G.sauced_meat.append({"cut": o["cut"], "qty": int(o["cuts"]), "value": 4.0, "fresh": 1.0, "taste": taste, "value_mult": 1.0, "recipe": "basic_rub"})
+	G.ingredients[o["ing"]] = int(o["ing_n"])
+	return "hagglers"
+
+
+func _five_minutes() -> void:
+	var G := GameState
+	var fac := _deal()
+	check(not G.contract_offer(fac).is_empty() and G.contract_wait(fac) == 0.0, "a faction that knows you has an offer at once")
+	check(G.deliver_contract(fac), "DELIVER")
+	var w := G.contract_wait(fac)
+	check(G.contract_offer(fac).is_empty() and w > 295.0 and w <= 300.0, "the next comes 5 minutes later (%.0f s)" % w)
+	G.contracts[fac]["since"] = G.now() - 299.0
+	check(G.contract_offer(fac).is_empty(), "not a second early")
+	G.contracts[fac]["since"] = G.now() - 301.0
+	check(not G.contract_offer(fac).is_empty() and int(G.contracts[fac]["n"]) == 1, "then a new one")
+	# the knob applies at once, to a wait already running
+	_deal()
+	G.deliver_contract(fac)
+	Tuning.set_value("contract_minutes", 1.0)
+	w = G.contract_wait(fac)
+	check(w > 55.0 and w <= 60.0, "set to 1 minute, a wait already running follows it (%.0f s)" % w)
+	Tuning.set_value("contract_minutes", 60.0)
+	check(G.contract_wait(fac) > 3500.0, "and to an hour (%.0f s)" % G.contract_wait(fac))
+	Tuning.reset("contract_minutes")
+	# saved and loaded
+	G.contracts[fac]["since"] = G.now() - 120.0
+	G.autosave = true
+	G.save_game()
+	G.autosave = false
+	G.load_game()
+	w = G.contract_wait(fac)
+	check(w > 170.0 and w <= 180.0, "the wait saves and loads (%.0f s left)" % w)
+
+
+func _old_save() -> void:
+	var G := GameState
+	_deal()
+	G.autosave = true
+	G.save_game()
+	G.autosave = false
+	var f := FileAccess.open(G.save_path, FileAccess.READ)
+	var d: Dictionary = JSON.parse_string(f.get_as_text())
+	f.close()
+	var c: Dictionary = d["contracts"]
+	# an older save: delivered 10 minutes ago (next was 3 h 50 m away), and 1 minute ago (3 h 59 m away)
+	c["hagglers"] = {"n": 3, "offer": {}, "next": G.now() + 4.0 * 3600.0 - 600.0, "skips": 0}
+	c["reels"] = {"n": 1, "offer": {}, "next": G.now() + 4.0 * 3600.0 - 60.0, "skips": 0}
+	check(G._load_data(d), "an older save loads")
+	G.rep["hagglers"] = float(Balance.REP_LEVELS[1]) + 1.0
+	check(not G.contract_offer("hagglers").is_empty(), "a 4-hour wait from 10 minutes ago is over: a new offer")
+	var st: Dictionary = G.contracts.get("reels", {})
+	var w := float(st.get("since", 0.0)) + 300.0 - G.now()
+	check(not st.is_empty() and w > 230.0 and w <= 240.0 and not st.has("next"), "one from 1 minute ago has 4 minutes left (%.0f s)" % w)
+
+
+func _frames(n := 3) -> void:
+	for i in n:
+		await get_tree().process_frame
+
+
+func _scrap_shown() -> void:
+	var G := GameState
+	G.new_game()
+	var key := G.random_keystone(20)
+	var key2 := G.random_keystone(20)
+	var key3 := G.random_keystone(20)
+	for k in [key, key2, key3]:
+		G.stash.append(k)
+	G.set_locked(int(key2["uid"]), true)
+	check(not G.mass_scrap_ok(key) and G.shown_scrap_ok(key) and not G.shown_scrap_ok(key2), "SCRAP SHOWN may take a keystone (not a locked one); what scraps by itself still may not")
+	var hub = load("res://scenes/hub.tscn").instantiate()
+	add_child(hub)
+	await _frames()
+	hub.show_tab(hub.TAB_LOADOUT)
+	var tab: LoadoutTab = hub.loadout_tab
+	var ki: int = tab._show_ids.find("keystone")
+	tab._show.select(ki)
+	tab._show.item_selected.emit(ki)
+	await _frames()
+	check(tab._mass.text == "SCRAP SHOWN (2)" and not tab._mass.disabled, "KEYSTONES: SCRAP SHOWN offers the two unlocked ones (%s)" % tab._mass.text)
+	tab._mass.pressed.emit()
+	await _frames()
+	tab._mass.pressed.emit()
+	await _frames()
+	check(G.find_item(int(key["uid"])).is_empty() and G.find_item(int(key3["uid"])).is_empty() and not G.find_item(int(key2["uid"])).is_empty(),
+		"and scraps them, keeping the locked one")
+	hub.queue_free()
+	await _frames()
+
+
+func _cat_loadouts() -> void:
+	var G := GameState
+	G.new_game()
+	G.cash = 1000000
+	G.hire_eightball()
+	G.cat_queue = ["long"]
+	var cat := G.hire_cat()
+	var cid := int(cat["id"])
+	G.order_ad("grease_bomber", 0)
+	G.order_ad("frost_miser", cid)
+	G.sync_order_loadouts()
+	check(G.order_loadout_index({"ad": "grease_bomber", "for": 0}) >= 0, "your order still keeps its loadout")
+	check(G.order_loadout_index({"ad": "frost_miser", "for": cid}) < 0 and not G.loadouts.any(func(l): return String(l["name"]).contains("(%s)" % G.order_for_name(cid))),
+		"an order for a cat keeps none")
+	# an older save's loadouts for the crew's orders
+	var who := G.order_for_name(cid)
+	G.loadouts.append({"name": "ORDER: FROST MISER (%s)" % who, "note": G.ORDER_LOADOUT_NOTE, "parts": {}, "armor": G.armor_id, "tanks": [], "order": {"ad": "frost_miser", "for": cid}})
+	G.loadouts.append({"name": "Tabby's frost", "note": G.ORDER_LOADOUT_NOTE, "parts": {}, "armor": G.armor_id, "tanks": [], "order": {"ad": "fry_cook", "for": cid}})
+	G.loadouts.append({"name": "ORDER: GREASE BOMBER 3000 (%s)" % who, "note": G.ORDER_LOADOUT_DONE, "parts": {}, "armor": G.armor_id, "tanks": []})
+	G.loadouts.append({"name": "ORDER: OLD THING", "note": G.ORDER_LOADOUT_DONE, "parts": {}, "armor": G.armor_id, "tanks": []})
+	G.autosave = true
+	G.save_game()
+	G.autosave = false
+	G.load_game()
+	var names := G.loadouts.map(func(l): return String(l["name"]))
+	check(not names.has("ORDER: FROST MISER (%s)" % who) and not names.has("ORDER: GREASE BOMBER 3000 (%s)" % who), "an older save's loadouts for a cat's orders go (%s)" % str(names))
+	var ren := G.loadouts.filter(func(l): return String(l["name"]) == "Tabby's frost")
+	check(ren.size() == 1 and not ren[0].has("order"), "one you renamed stays, as a plain loadout")
+	check(names.has("ORDER: OLD THING") and G.order_loadout_index({"ad": "grease_bomber", "for": 0}) >= 0, "yours stay")
+
+
+func _guide() -> void:
+	var md := Wiki.markdown()
+	check(md.contains("The next order comes 5 minutes later"), "the guide says 5 minutes")
+	check(md.contains("SCRAP SHOWN takes keystones") and md.contains("an order for a cat keeps none"), "and that SCRAP SHOWN takes keystones and a cat's order keeps no loadout")

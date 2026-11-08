@@ -60,10 +60,10 @@ func _frames(n := 2) -> void:
 
 func _identity() -> void:
 	var dir := String(ProjectSettings.get_setting("application/config/custom_user_dir_name"))
-	check(dir in ["MalevolentMeatMaster_v082", "MalevolentMeatMaster_v083", "MalevolentMeatMaster_v084", "MalevolentMeatMaster_v085", "MalevolentMeatMaster_v086", "MalevolentMeatMaster_v087", "MalevolentMeatMaster_v088", "MalevolentMeatMaster_v089", "MalevolentMeatMaster_v090", "MalevolentMeatMaster_v091", "MalevolentMeatMaster_v092", "MalevolentMeatMaster_v093", "MalevolentMeatMaster_v094", "MalevolentMeatMaster_v095", "MalevolentMeatMaster_v096", "MalevolentMeatMaster_v097", "MalevolentMeatMaster_v098", "MalevolentMeatMaster_v099", "MalevolentMeatMaster_v0910", "MalevolentMeatMaster_v0911"] and GameState.SAVE_PATH == "user://meatmaster_%s_save.json" % dir.trim_prefix("MalevolentMeatMaster_"), "this build keeps its own save folder and file")
+	check(dir in ["MalevolentMeatMaster_v082", "MalevolentMeatMaster_v083", "MalevolentMeatMaster_v084", "MalevolentMeatMaster_v085", "MalevolentMeatMaster_v086", "MalevolentMeatMaster_v087", "MalevolentMeatMaster_v088", "MalevolentMeatMaster_v089", "MalevolentMeatMaster_v090", "MalevolentMeatMaster_v091", "MalevolentMeatMaster_v092", "MalevolentMeatMaster_v093", "MalevolentMeatMaster_v094", "MalevolentMeatMaster_v095", "MalevolentMeatMaster_v096", "MalevolentMeatMaster_v097", "MalevolentMeatMaster_v098", "MalevolentMeatMaster_v099", "MalevolentMeatMaster_v0910", "MalevolentMeatMaster_v0911", "MalevolentMeatMaster_v0912"] and GameState.SAVE_PATH == "user://meatmaster_%s_save.json" % dir.trim_prefix("MalevolentMeatMaster_"), "this build keeps its own save folder and file")
 	var e: Array = GameState.OLD_SAVES.filter(func(x): return str(x[0]) == "v0.8.1")[0]
-	check(str(GameState.OLD_SAVES[0][0]) in ["v0.8.1", "v0.8.2", "v0.8.3", "v0.8.4", "v0.8.5", "v0.8.6", "v0.8.7", "v0.8.8", "v0.8.9", "v0.9.0", "v0.9.1", "v0.9.2", "v0.9.3", "v0.9.4", "v0.9.5", "v0.9.6", "v0.9.7", "v0.9.8", "v0.9.9", "v0.9.10"] and str(e[2]) == "meatmaster_v081_save.json" and e.size() == 5 and int(e[4]) == 3, "a v0.8.1 save is offered, slot by slot")
-	check(Wiki._version() in ["v0.8.2", "v0.8.3", "v0.8.4", "v0.8.5", "v0.8.6", "v0.8.7", "v0.8.8", "v0.8.9", "v0.9.0", "v0.9.1", "v0.9.2", "v0.9.3", "v0.9.4", "v0.9.5", "v0.9.6", "v0.9.7", "v0.9.8", "v0.9.9", "v0.9.10", "v0.9.11"], "the guide is for this build")
+	check(str(GameState.OLD_SAVES[0][0]) in ["v0.8.1", "v0.8.2", "v0.8.3", "v0.8.4", "v0.8.5", "v0.8.6", "v0.8.7", "v0.8.8", "v0.8.9", "v0.9.0", "v0.9.1", "v0.9.2", "v0.9.3", "v0.9.4", "v0.9.5", "v0.9.6", "v0.9.7", "v0.9.8", "v0.9.9", "v0.9.10", "v0.9.11"] and str(e[2]) == "meatmaster_v081_save.json" and e.size() == 5 and int(e[4]) == 3, "a v0.8.1 save is offered, slot by slot")
+	check(Wiki._version() in ["v0.8.2", "v0.8.3", "v0.8.4", "v0.8.5", "v0.8.6", "v0.8.7", "v0.8.8", "v0.8.9", "v0.9.0", "v0.9.1", "v0.9.2", "v0.9.3", "v0.9.4", "v0.9.5", "v0.9.6", "v0.9.7", "v0.9.8", "v0.9.9", "v0.9.10", "v0.9.11", "v0.9.12"], "the guide is for this build")
 	var mm := (load("res://scenes/main_menu.tscn") as PackedScene).instantiate()
 	check((mm.get_node("Footer") as Label).text.begins_with(Wiki._version()), "the main menu says the version")
 	mm.free()
@@ -233,8 +233,8 @@ func _contracts() -> void:
 	check(G.deliver_contract("hagglers"), "DELIVER")
 	check(G.flux == 3 and G.cash == cash0 - int(o["cash"]) and int(G.ingredients[o["ing"]]) == 3 and float(G.rep["hagglers"]) > rep0, "pays 3 Flux and reputation, takes the fee and the ingredient")
 	check(G.sauced_count() == 0 and G.cooked_count() == 55, "and the cuts that fit (sauced first): 5 smoked ones and the wrong-taste ones stay")
-	check(G.contract_offer("hagglers").is_empty() and G.contract_wait("hagglers") > Balance.CONTRACT_HOURS * 3600.0 - 60.0, "the next order comes %d hours later" % int(Balance.CONTRACT_HOURS))
-	G.contracts["hagglers"]["next"] = G.now() - 1.0
+	check(G.contract_offer("hagglers").is_empty() and G.contract_wait("hagglers") > Balance.CONTRACT_MINUTES * 60.0 - 5.0, "the next order comes %d minutes later" % int(Balance.CONTRACT_MINUTES))
+	G.contracts["hagglers"]["since"] = G.now() - Balance.CONTRACT_MINUTES * 60.0 - 1.0
 	var o2 := G.contract_offer("hagglers")
 	check(not o2.is_empty(), "then a new one")
 	G.favor["hagglers"] = 30.0

@@ -516,8 +516,9 @@ static var TEMPER_SHARDS := 4
 const TEMPER_FLUX_FROM := 6
 
 ## Faction contracts: every open faction at reputation 1+ offers one at a time; a new one comes
-## CONTRACT_HOURS after you deliver (or skip) the last. Sizes grow with your best threat T (up to 30).
-static var CONTRACT_HOURS := 4.0
+## CONTRACT_MINUTES after you deliver the last (v0.9.12: 5 minutes, was 4 hours; a BALANCE knob).
+## Sizes grow with your best threat T (up to 30).
+static var CONTRACT_MINUTES := 5.0
 const CONTRACT_CUTS_BASE := 30
 const CONTRACT_CUTS_PER_THREAT := 4
 const CONTRACT_ING_BASE := 10

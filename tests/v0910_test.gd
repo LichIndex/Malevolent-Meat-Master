@@ -53,10 +53,10 @@ func _ready() -> void:
 
 func _identity() -> void:
 	var dir := String(ProjectSettings.get_setting("application/config/custom_user_dir_name"))
-	check(dir in ["MalevolentMeatMaster_v0910", "MalevolentMeatMaster_v0911"] and GameState.SAVE_PATH == "user://meatmaster_%s_save.json" % dir.trim_prefix("MalevolentMeatMaster_"), "this build keeps its own save folder and file")
+	check(dir in ["MalevolentMeatMaster_v0910", "MalevolentMeatMaster_v0911", "MalevolentMeatMaster_v0912"] and GameState.SAVE_PATH == "user://meatmaster_%s_save.json" % dir.trim_prefix("MalevolentMeatMaster_"), "this build keeps its own save folder and file")
 	var e: Array = GameState.OLD_SAVES[GameState.OLD_SAVES.find_custom(func(x): return str(x[0]) == "v0.9.9")]
-	check(str(GameState.OLD_SAVES[0][0]) in ["v0.9.9", "v0.9.10"] and str(e[2]) == "meatmaster_v099_save.json" and e.size() == 5 and int(e[4]) == 3, "a v0.9.9 save is offered, slot by slot")
-	check(Wiki._version() in ["v0.9.10", "v0.9.11"], "the guide is for this build")
+	check(str(GameState.OLD_SAVES[0][0]) in ["v0.9.9", "v0.9.10", "v0.9.11"] and str(e[2]) == "meatmaster_v099_save.json" and e.size() == 5 and int(e[4]) == 3, "a v0.9.9 save is offered, slot by slot")
+	check(Wiki._version() in ["v0.9.10", "v0.9.11", "v0.9.12"], "the guide is for this build")
 	var mm := (load("res://scenes/main_menu.tscn") as PackedScene).instantiate()
 	check((mm.get_node("Footer") as Label).text.begins_with(Wiki._version()), "the main menu says this build")
 	mm.free()
@@ -181,7 +181,7 @@ func _chef_contracts() -> void:
 	var o := G.contract_offer(fac)
 	for f in WorldDB.FACTION_ORDER:              # (one contract at a time: the rest wait)
 		if f != fac:
-			G.contracts[f] = {"n": 0, "offer": {}, "next": G.now() + 99999.0}
+			G.contracts[f] = {"n": 0, "offer": {}, "since": G.now() + 99999.0}
 	G.ingredients[o["ing"]] = int(o["ing_n"]) + 3
 	G.raw_meat = [{"cut": o["cut"], "qty": int(o["cuts"]) + 20, "value": 1.0, "fresh": 1.0},
 		{"cut": "drumettes" if o["cut"] != "drumettes" else "shank", "qty": 40, "value": 1.0, "fresh": 1.0}]
@@ -205,7 +205,7 @@ func _chef_contracts() -> void:
 			break
 	check(G.flux > before_flux and int(G.chef.get("contracts_done", 0)) == 1, "it sauces the cuts and delivers the contract (+%d Flux)" % (G.flux - before_flux))
 	# the smoker leaves a contract's cuts alone
-	G.contracts[fac] = {"n": 5, "offer": {}, "next": 0.0}
+	G.contracts[fac] = {"n": 5, "offer": {}, "since": 0.0}
 	var o2 := G.contract_offer(fac)
 	G.sauced_meat = [{"cut": o2["cut"], "qty": 10, "value": 1.0, "fresh": 1.0, "taste": [5.0, 5.0, 5.0], "value_mult": 1.0, "recipe": "basic_rub"}]
 	G.smoker = []
