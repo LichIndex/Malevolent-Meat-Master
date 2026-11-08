@@ -67,7 +67,7 @@ func _identity() -> void:
 func _ad_mutations() -> void:
 	var lab = JSON.parse_string(FileAccess.get_file_as_string("res://tools/showroom/ad_mut_m089.json"))
 	check(lab is Dictionary and lab.size() == 60, "the lab's mutation numbers for the sixty ads are there")
-	var re = JSON.parse_string(FileAccess.get_file_as_string("res://tools/showroom/ad_relab_b094.json")) if FileAccess.file_exists("res://tools/showroom/ad_relab_b094.json") else {}
+	var re = JSON.parse_string(FileAccess.get_file_as_string("res://tools/showroom/ad_relab_b097.json")) if FileAccess.file_exists("res://tools/showroom/ad_relab_b097.json") else {}
 	var bad := []
 	var n := 0
 	for a in BuildAds.all():
@@ -90,7 +90,7 @@ func _ad_mutations() -> void:
 			ad = a
 			break
 	var ck := BuildAds.check(ad)
-	check((ck["muts"] as Array).size() == 1 and not ck["muts"][0]["have"] and int(ck["total"]) == 8 + (ck["sets"] as Array).size() + 1 + (ad["fuels"] as Array).size(),
+	check((ck["muts"] as Array).size() == 1 and not ck["muts"][0]["have"] and int(ck["total"]) == 7 + (ck["sets"] as Array).size() + 1 + (ad["fuels"] as Array).size(),
 		"its box has a line for the mutation, counted in the total")
 	var G := GameState
 	G.new_game()

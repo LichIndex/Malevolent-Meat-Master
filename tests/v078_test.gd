@@ -364,7 +364,7 @@ func _craft_page() -> void:
 	ct.refresh_panel()
 	await _frames(3)
 	var grid := ct._body.find_children("*", "GridContainer", true, false)[0] as GridContainer
-	check(grid.get_child_count() == 24, "the EXOTICS page shows a fuel's 24 exotics")
+	check(grid.get_child_count() == 21, "the EXOTICS page shows a fuel's 21 exotics (v0.9.7: no tank-mod ones)")
 	check(ct._left.find_child("fuel_fuel_rad", true, false) != null and ct._left.find_child("ExoSlot", true, false) != null, "with a fuel and slot picker")
 	var buy := ct._body.find_child("BuyExotic", true, false) as Button
 	check(buy != null and buy.text.contains("FAVOR"), "BLUEPRINT buttons ask for favor")

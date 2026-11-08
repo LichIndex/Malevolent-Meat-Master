@@ -75,7 +75,7 @@ func _styles() -> void:
 		"filter": {"base": "filter_sock"}, "shroud": {"base": "shroud_tape"}, "chassis": {"base": "chassis_strap"}, "line": {"base": "line_hose"}}
 	var rig := GunRig.new()
 	add_child(rig)
-	rig.build(parts, ["fuel_rad", "fuel_ion", "fuel_hooch"], [])
+	rig.build(parts, ["fuel_rad", "fuel_ion", "fuel_hooch"])
 	await _frames(1)
 	var all_have := true
 	for f in FuelDB.ORDER:
@@ -98,7 +98,7 @@ func _styles() -> void:
 	check(rig.style_fuel == "fuel_ion" and (rig._style_nodes["body"] as Sprite2D).texture == Art.texture("rig_style_body_ion") and rig.hose.texture.get_width() == 48,
 		"swap to the Ion Gel tank: the gun takes its style, and the hose its taped look")
 	Settings.rig_styles = false
-	rig.build(parts, ["fuel_rad", "fuel_ion"], [])
+	rig.build(parts, ["fuel_rad", "fuel_ion"])
 	await _frames(1)
 	var none := rig.style_fuel == "" and (rig.tank_nodes[0] as Node).get_child_count() == 0 and not (rig._style_nodes["shroud"] as Sprite2D).visible
 	check(none, "FUEL STYLES off: the plain look")

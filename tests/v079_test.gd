@@ -108,13 +108,13 @@ func _ads() -> void:
 				why += " affix:" + x
 		if not WorldDB.DESTINATIONS.has(a["dest"]):
 			why += " dest"
-		if float(a["lab"]) < 20.0 or float(a["lab"]) > 32.0:
+		if float(a["lab"]) < 20.0 or float(a["lab"]) > 34.0:
 			why += " lab"
 		if String(a["product"]) == "" or String(a["tagline"]) == "" or String(a["pitch"]).length() < 40 or a["how"].size() < 3 or a["how"].size() > 6:
 			why += " text"
 		if why != "":
 			bad.append(a["id"] + why)
-	check(bad.is_empty(), "every ad's set (of its style), lanes, tank mod, keystone, fuels, affixes, home and text are real %s" % str(bad))
+	check(bad.is_empty(), "every ad's set (of its style), lanes, keystone, fuels, affixes, home and text are real %s" % str(bad))
 	var ups := ads.filter(func(a): return not a["upgrade"].is_empty())
 	check(ups.size() >= 7, "ads carry an exotic upgrade (seven until v0.9.0; every one the lab found one for since)")
 	check(ups.all(func(a):

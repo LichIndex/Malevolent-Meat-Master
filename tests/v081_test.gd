@@ -271,7 +271,7 @@ func _crafting() -> void:
 	var exo := plan.filter(func(st): return st["kind"] == "exotic")
 	check(sets.size() == 4, "the plan: 4 set pieces (%d)" % sets.size())
 	check(not sets.any(func(st): return String(ItemDB.part_def(st["id"]).get("slot", "")) == BuildAds.key_slot(ad)), "none in the keystone's slot")
-	check(lanes.size() == 7, "a lane part for every slot and the tank mod below the top tier, the keystone's slot left out (%d)" % lanes.size())
+	check(lanes.size() == 6, "a lane part for every slot below the top tier, the keystone's slot left out (%d)" % lanes.size())
 	check(exo.size() == 1 and String(exo[0]["id"]) == String(BuildAds.upgrade(ad)["id"]), "and the exotic upgrade")
 	# a set piece the build already has from its set isn't planned again
 	G.stash.append(G.make_item(String(SetDB.SETS["grease"]["pieces"][1]), 2, [], ""))

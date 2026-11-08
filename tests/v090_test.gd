@@ -108,7 +108,7 @@ func _pool() -> void:
 	var lab = JSON.parse_string(FileAccess.get_file_as_string("res://tools/showroom/ad_pool_a089.json"))
 	check(pool is Dictionary and lab is Dictionary and pool.size() == 60 and lab.size() == 60, "the pool and the lab's numbers are there")
 	# v0.9.3: the same picks measured again with map bosses in the game
-	var re = JSON.parse_string(FileAccess.get_file_as_string("res://tools/showroom/ad_relab_b094.json")) if FileAccess.file_exists("res://tools/showroom/ad_relab_b094.json") else {}
+	var re = JSON.parse_string(FileAccess.get_file_as_string("res://tools/showroom/ad_relab_b097.json")) if FileAccess.file_exists("res://tools/showroom/ad_relab_b097.json") else {}
 	var bad := []
 	for id in pool:
 		var a := BuildAds.get_ad(id)

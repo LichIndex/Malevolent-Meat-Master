@@ -135,7 +135,7 @@ func _coverage() -> void:
 		counts.append("%s %d" % [id, n])
 		check(miss.is_empty(), "the %s page names everything there is (%d names) %s" % [id, n, str(miss)])
 	var g := _md("gun")
-	check(g.contains("| Fuel Line |") and g.contains("| Tank Mod |") and g.contains("### Heat") and g.contains("Fuel regen (units/s)") and g.contains("Fuel regen (%)"),
+	check(g.contains("| Fuel Line |") and g.contains("| Tank Chassis |") and g.contains("+160% capacity") and not g.contains("| Tank Mod |") and g.contains("### Heat") and g.contains("Fuel regen (units/s)") and g.contains("Fuel regen (%)"),
 		"the flamethrower page: every slot's tier baselines, heat, and every stat")
 
 
@@ -160,7 +160,10 @@ func _follows_data() -> void:
 	var hulk: Dictionary = EnemyDB.TYPES["hulk"]
 	check(m.contains("| Tumor Hulk | %d |" % int(round(float(hulk["health"]) * Balance.MUTANT_POOL_MULT))), "mutant pools as they are at threat 0 (Tumor Hulk health %d)" % int(round(float(hulk["health"]) * Balance.MUTANT_POOL_MULT)))
 	var c := _md("cats")
-	check(c.contains("| Long-haired cat | Energy Sprinkles") and c.contains("26%") and c.contains("◆300, ◆2,000, ◆8,000"), "cats: what each brings, how often, the crew's prices")
+	var cw := 0.0
+	for k in WorldDB.CATS:
+		cw += float(WorldDB.CATS[k]["weight"])
+	check(c.contains("| Long-haired cat | Energy Sprinkles") and c.contains("%d%%" % int(round(float(WorldDB.CATS["long"]["weight"]) / cw * 100.0))) and c.contains("◆300, ◆2,000, ◆8,000"), "cats: what each brings, how often, the crew's prices")
 
 
 ## Every character the guide shows must be one the game font (or its ◆ fallback) can draw.
