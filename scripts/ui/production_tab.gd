@@ -397,7 +397,7 @@ func _workbench_panel() -> void:
 	_panel.sep()
 	workbench.bench_upgrades(_panel)
 	_panel.sep()
-	workbench.bench_library(_panel)
+	workbench.bench_blueprints(_panel)
 
 
 func _go_tab(i: int) -> void:

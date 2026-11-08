@@ -95,7 +95,7 @@ static func popup_open(n: Node) -> bool:
 	if n == null or not n.is_inside_tree():
 		return false
 	for w in n.get_tree().root.get_embedded_subwindows():
-		if w is PopupMenu and (w as Window).visible:
+		if (w is PopupMenu or w.has_meta("holds_rebuild")) and (w as Window).visible:     # v0.9.7: and SearchPicker lists
 			return true
 	return false
 

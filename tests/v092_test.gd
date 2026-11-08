@@ -55,10 +55,10 @@ func _frames(n := 2) -> void:
 
 func _identity() -> void:
 	var dir := String(ProjectSettings.get_setting("application/config/custom_user_dir_name"))
-	check(dir in ["MalevolentMeatMaster_v092", "MalevolentMeatMaster_v093", "MalevolentMeatMaster_v094", "MalevolentMeatMaster_v095", "MalevolentMeatMaster_v096"] and GameState.SAVE_PATH == "user://meatmaster_%s_save.json" % dir.trim_prefix("MalevolentMeatMaster_"), "this build keeps its own save folder and file")
+	check(dir in ["MalevolentMeatMaster_v092", "MalevolentMeatMaster_v093", "MalevolentMeatMaster_v094", "MalevolentMeatMaster_v095", "MalevolentMeatMaster_v096", "MalevolentMeatMaster_v097"] and GameState.SAVE_PATH == "user://meatmaster_%s_save.json" % dir.trim_prefix("MalevolentMeatMaster_"), "this build keeps its own save folder and file")
 	var e: Array = GameState.OLD_SAVES[GameState.OLD_SAVES.find_custom(func(x): return str(x[0]) == "v0.9.1")]
-	check(str(GameState.OLD_SAVES[0][0]) in ["v0.9.1", "v0.9.2", "v0.9.3", "v0.9.4", "v0.9.5"] and str(e[2]) == "meatmaster_v091_save.json" and e.size() == 5 and int(e[4]) == 3, "a v0.9.1 save is offered, slot by slot")
-	check(Wiki._version() in ["v0.9.2", "v0.9.3", "v0.9.4", "v0.9.5", "v0.9.6"], "the guide is for this build")
+	check(str(GameState.OLD_SAVES[0][0]) in ["v0.9.1", "v0.9.2", "v0.9.3", "v0.9.4", "v0.9.5", "v0.9.6"] and str(e[2]) == "meatmaster_v091_save.json" and e.size() == 5 and int(e[4]) == 3, "a v0.9.1 save is offered, slot by slot")
+	check(Wiki._version() in ["v0.9.2", "v0.9.3", "v0.9.4", "v0.9.5", "v0.9.6", "v0.9.7"], "the guide is for this build")
 	var mm := (load("res://scenes/main_menu.tscn") as PackedScene).instantiate()
 	check((mm.get_node("Footer") as Label).text.begins_with(Wiki._version()), "the main menu says this build")
 	mm.free()
@@ -316,7 +316,7 @@ func _editor() -> void:
 		check(sr.find_child(nm, true, false) != null, "the editor has %s" % nm)
 	check(sr.find_child("SetLine1", true, false) != null and (sr.find_child("SetLine1", true, false) as Label).text.contains("GLACIER WORKS"), "the box lists the second set")
 	check(sr.find_child("MutLine0", true, false) != null and (sr.find_child("MutLine0", true, false) as Label).text.contains("SPREADING"), "and the mutation")
-	var opt := sr.find_child("CustomSet2N", true, false) as OptionButton
+	var opt := sr.find_child("CustomSet2N", true, false) as SearchPicker
 	opt.select(1)
 	opt.item_selected.emit(1)
 	await _frames(3)

@@ -243,8 +243,7 @@ static func _now(L: PackedStringArray) -> void:
 		L.append("    %-8s %s" % [slot + ":", DebugLog.item(G.find_item(int(G.equipped.get(slot, 0))))])
 	for i in lo["tanks"].size():
 		var p: Dictionary = lo["tanks"][i]
-		var mod := G.find_item(int(G.tanks[i]["mod"])) if i < G.tanks.size() else {}
-		L.append("    tank %d:  %s (capacity %d, regen %.1f/s)%s" % [i + 1, p["name"], int(p["capacity"]), float(p["regen"]), "" if mod.is_empty() else ", mod " + DebugLog.item(mod)])
+		L.append("    tank %d:  %s (capacity %d, regen %.1f/s)" % [i + 1, p["name"], int(p["capacity"]), float(p["regen"])])
 	L.append("    armor:   %s" % G.armor_id)
 	# stash
 	var by_tier := {}
@@ -288,7 +287,7 @@ static func _now(L: PackedStringArray) -> void:
 		if int(G.upgrades[k]) > 0:
 			up.append("%s %d" % [k, int(G.upgrades[k])])
 	L.append("  upgrades: " + ", ".join(PackedStringArray(up)))
-	L.append("  blueprints: stills %s; set pieces %d; lanes %d; library %d affixes" % [str(G.still_blueprints), G.set_blueprints.size(), G.lane_blueprints.size(), G.library.size()])
+	L.append("  blueprints: stills %s; set pieces %d; lanes %d" % [str(G.still_blueprints), G.set_blueprints.size(), G.lane_blueprints.size()])
 	for e in G.crew:
 		L.append("  crew: %s (%s, %s): %d trips, %d kills; kit %s" % [e["name"], e["coat"], G.crew_status(e), int(e.get("trips", 0)), int(e.get("kills", 0)), G._crew_kit_text(e)])
 	L.append("  loadouts saved: %d; heat dials %s; destination %s" % [G.loadouts.size(), str(G.heat_dial), G.destination])

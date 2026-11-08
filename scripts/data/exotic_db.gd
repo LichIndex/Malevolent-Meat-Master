@@ -1,7 +1,7 @@
 class_name ExoticDB
 extends RefCounted
-## v0.7.8: exotic parts. Three for every fuel in every slot (7 fuels x 8 slots x 3 = 168). Each one
-## reshapes its fuel wherever that fuel is loaded: worn in a slot, or as the tank mod on any tank.
+## v0.7.8: exotic parts. Three for every fuel in every slot (7 fuels x 7 slots x 3 = 147; v0.9.7 cut
+## the tank-mod ones). Each one reshapes its fuel wherever that fuel is loaded.
 ## Its effect is a fuel bonus like a set bonus (stats, mechanics, and on the top rank's igniter a
 ## fuel transformation such as Grease Bomb or Frost Napalm).
 ##
@@ -30,7 +30,7 @@ const MATERIALS := {
 	"exo_crackling": {"name": "Crackling", "fuel": "fuel_fryer", "dest": "food_court", "color": "ffb347"},
 }
 const MAT_ORDER := ["exo_tallow", "exo_amber", "exo_slag", "exo_crystal", "exo_copper", "exo_isotope", "exo_crackling"]
-const SLOTS := ["line", "nozzle", "chassis", "pump", "igniter", "filter", "shroud", "tankmod"]
+const SLOTS := ["line", "nozzle", "chassis", "pump", "igniter", "filter", "shroud"]
 const RANK_NAMES := ["", "I", "II", "III"]
 ## Reputation level a rank's blueprint needs, and its price in favor.
 const RANK_LEVEL := [0, 2, 3, 4]
@@ -58,7 +58,7 @@ const FUEL_WORDS := {
 const SLOT_NOUNS := {
 	"line": ["Feed", "Artery", "Aorta"], "nozzle": ["Spout", "Maw", "Throat"], "chassis": ["Cradle", "Rack", "Altar"],
 	"pump": ["Plunger", "Bellows", "Heart"], "igniter": ["Wick", "Striker", "Crown"], "filter": ["Strainer", "Sieve", "Kidney"],
-	"shroud": ["Mitt", "Mantle", "Shroud"], "tankmod": ["Jug", "Keg", "Reliquary"],
+	"shroud": ["Mitt", "Mantle", "Shroud"],
 }
 
 static var EXOTICS := {}             # id -> {id, name, fuel, slot, rank, lane, faction, material, bonus {text, stats, mechanics, transform?}}
@@ -184,11 +184,6 @@ static func _bonus(fid: String, slot: String, r: int) -> Dictionary:
 				1: return _b("%s runs 25%% cooler, and mutants burning with it slow 6%%" % F, {"heat_pct": -0.25}, {"chill": 0.06})     # v0.8.9
 				2: return _b("%s runs 40%% cooler, and mutants burning with it slow 10%%" % F, {"heat_pct": -0.4}, {"chill": 0.1})
 				3: return _b("%s runs 80%% cooler, and mutants burning with it slow 20%%" % F, {"heat_pct": -0.8}, {"chill": 0.2})
-		"tankmod":
-			match r:
-				1: return _b("%s kills drop +20%% raw meat" % F, {}, {"kill_cuts": 0.2})
-				2: return _b("Elites take +45%% from %s, and the first %s unit to hit an elite each second applies 3 stacks" % [F, F], {}, {"elite_bonus": 0.45, "deadeye": 3})     # v0.8.9
-				3: return _b("A mutant carrying 100+ %s stacks takes +50%% from every burn, and %s stacks deal +1%% for every second they've burned (up to +100%%)" % [F, F], {}, {"critical_mass": 100, "age_bonus": 0.01, "age_cap": 1.0})
 	return _b("", {})
 
 
@@ -258,8 +253,6 @@ static func _signature(fid: String, slot: String, r: int) -> Dictionary:
 		["fuel_rad", "igniter"]:
 			return _b("CRITICAL MASS: a mutant carrying 100+ Rad stacks takes +50% from every burn, and Rad Syrup ages 50% faster; Rad Syrup stacks +40% damage", {"potency_pct": 0.4},
 				{"critical_mass": 100, "age_speed": 0.5}, {"name": "Hot Syrup", "color": "b6ff3a", "heat_mult": 1.0})
-		["fuel_rad", "tankmod"]:
-			return _b("HALF-LIFE: Rad Syrup ages 60% faster, and elites take +50% from it", {}, {"age_speed": 0.6, "elite_bonus": 0.5})
 		["fuel_fryer", "igniter"]:
 			return _b("BATTERED: mutants within 220 px take +1.2% per stack on them (up to +70%), and Fryer Oil's fried cuts sell for +50% (not +25%); Fryer Oil stacks +30% damage", {"potency_pct": 0.3},
 				{"battered": 0.012, "battered_cap": 0.7, "battered_range": 220.0, "fried": 0.5}, {"name": "Batter", "color": "ffb347", "heat_mult": 1.0})

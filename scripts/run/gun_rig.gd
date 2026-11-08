@@ -57,7 +57,6 @@ var gun: Node2D                           # everything bolted to the arm
 var hose: Line2D
 var chassis: Sprite2D                     # v0.8.7: the tank rack (the chassis slot)
 var tank_nodes: Array = []
-var mod_nodes: Array = []
 var part_nodes := {}
 var muzzle_local := Vector2.ZERO          # muzzle position in arm_pivot space
 var active_tank := 0
@@ -85,18 +84,6 @@ static func RIG_IDS() -> Array:
 static var _materials := {}
 
 
-## The tank mods on your mounts that carry a fuel, in order (their part bases, "" for none): what
-## build() wants beside the fuels.
-static func kit_mods() -> Array:
-	var out := []
-	for t in GameState.tanks:
-		if String(t.get("fuel", "")) == "":
-			continue
-		var m := GameState.find_item(int(t.get("mod", 0)))
-		out.append(String(m.get("base", "")) if not m.is_empty() else "")
-	return out
-
-
 ## v0.9.4: the style sprite id for a part and a fuel, or "" when there's none (or styles are off).
 static func style_id(part: String, fuel: String) -> String:
 	if not Settings.rig_styles or fuel == "":
@@ -110,20 +97,18 @@ static func chassis_id(n: int) -> String:
 	return "rig_chassis_%d" % clampi(n, 1, 4)
 
 
-## parts: slot -> {base}; tank_fuels: [fuel id...] in mount order (the first is loaded);
-## tank_mods: the tank mod's part base for each mount ("" = none).
-func build(parts: Dictionary, tank_fuels: Array, tank_mods: Array = []) -> void:
+## parts: slot -> {base}; tank_fuels: [fuel id...] in mount order (the first is loaded).
+func build(parts: Dictionary, tank_fuels: Array) -> void:
 	for c in get_children():
 		c.queue_free()
 	tank_nodes.clear()
-	mod_nodes.clear()
 	part_nodes.clear()
 	_style_nodes.clear()
 	style_fuel = ""
 	shoulder = Art.point("player_body", "shoulder")
 	var n := clampi(tank_fuels.size(), 1, 4)
 
-	# ---- the roof: the tanks (tank 1 beside him), their bands, the rack in front, the filter
+	# ---- the roof: the tanks (tank 1 beside him), the rack in front, the filter
 	var cid := chassis_id(n)
 	chassis = Art.make_static(cid)
 	chassis.position = RACK_AT
@@ -142,13 +127,6 @@ func build(parts: Dictionary, tank_fuels: Array, tank_mods: Array = []) -> void:
 			t.add_child(Art.make_static(sid))
 		add_child(t)
 		tank_nodes.append(t)
-		var mb := String(tank_mods[i]) if i < tank_mods.size() and tank_mods[i] != null else ""
-		if mb != "":
-			var m := Art.make_static("rig_mod")
-			m.position = t.position
-			_paint(m, part_color({"base": mb}))
-			add_child(m)
-			mod_nodes.append(m)
 	add_child(chassis)
 	_tank_count = n
 	_style_nodes["rack"] = _style_slot(chassis, Vector2.ZERO)

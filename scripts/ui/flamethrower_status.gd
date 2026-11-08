@@ -91,7 +91,7 @@ func _fill_rig() -> void:
 	var fuels := []
 	for prof in lo["tanks"]:
 		fuels.append(prof["fuel"])
-	_rig.build(parts, fuels, GunRig.kit_mods())
+	_rig.build(parts, fuels)
 	_rig.set_aim(deg_to_rad(-12))
 
 
@@ -167,9 +167,6 @@ func _fill_tanks() -> void:
 		lines.append("DPS %d  ·  HEAT %.2f/UNIT" % [int(dps), float(p["heat"])])
 		lines.append("[color=%s]HEALTH ×%.1f  SHIELD ×%.1f  ARMOR ×%.1f[/color]" % [
 			DIM, float(p["mult_health"]), float(p["mult_shield"]), float(p["mult_armor"])])
-		var mod := _tank_mod(String(p["fuel"]))
-		if not mod.is_empty():
-			lines.append("[color=%s]MOD: %s (%s)[/color]" % [DIM, GameState.item_name(mod).to_upper(), GameState.item_primary_text(mod).to_upper()])
 		tank_list.add_child(_rich("\n".join(lines)))
 
 
@@ -185,12 +182,6 @@ func _fill_effects() -> void:
 		any_lane = true
 		for l in GameState.item_lane_lines(it):
 			lines.append(l)
-	for t in GameState.tanks:
-		var mi := GameState.find_item(int(t["mod"]))
-		if not GameState.item_archetype(mi).is_empty():
-			any_lane = true
-			for l in GameState.item_lane_lines(mi):
-				lines.append(l)
 	if any_lane:
 		lines.append("")
 	# behaviors
@@ -282,10 +273,4 @@ func _clear(c: Node) -> void:
 		c.remove_child(ch)
 		ch.queue_free()
 
-
-func _tank_mod(fuel: String) -> Dictionary:
-	for t in GameState.tanks:
-		if t["fuel"] == fuel:
-			return GameState.find_item(int(t["mod"]))
-	return {}
 

@@ -63,10 +63,10 @@ func _frames(n := 2) -> void:
 func _identity() -> void:
 	var dir := String(ProjectSettings.get_setting("application/config/custom_user_dir_name"))
 	# (v0.8.0 runs these checks too)
-	check(dir in ["MalevolentMeatMaster_v0712", "MalevolentMeatMaster_v080", "MalevolentMeatMaster_v081", "MalevolentMeatMaster_v082", "MalevolentMeatMaster_v083", "MalevolentMeatMaster_v084", "MalevolentMeatMaster_v085", "MalevolentMeatMaster_v086", "MalevolentMeatMaster_v087", "MalevolentMeatMaster_v088", "MalevolentMeatMaster_v089", "MalevolentMeatMaster_v090", "MalevolentMeatMaster_v091", "MalevolentMeatMaster_v092", "MalevolentMeatMaster_v093", "MalevolentMeatMaster_v094", "MalevolentMeatMaster_v095", "MalevolentMeatMaster_v096"] and GameState.SAVE_PATH == "user://meatmaster_%s_save.json" % dir.trim_prefix("MalevolentMeatMaster_"), "this build keeps its own save folder and file")
+	check(dir in ["MalevolentMeatMaster_v0712", "MalevolentMeatMaster_v080", "MalevolentMeatMaster_v081", "MalevolentMeatMaster_v082", "MalevolentMeatMaster_v083", "MalevolentMeatMaster_v084", "MalevolentMeatMaster_v085", "MalevolentMeatMaster_v086", "MalevolentMeatMaster_v087", "MalevolentMeatMaster_v088", "MalevolentMeatMaster_v089", "MalevolentMeatMaster_v090", "MalevolentMeatMaster_v091", "MalevolentMeatMaster_v092", "MalevolentMeatMaster_v093", "MalevolentMeatMaster_v094", "MalevolentMeatMaster_v095", "MalevolentMeatMaster_v096", "MalevolentMeatMaster_v097"] and GameState.SAVE_PATH == "user://meatmaster_%s_save.json" % dir.trim_prefix("MalevolentMeatMaster_"), "this build keeps its own save folder and file")
 	var e: Array = GameState.OLD_SAVES.filter(func(x): return str(x[0]) == "v0.7.11")[0]
-	check(str(GameState.OLD_SAVES[0][0]) in ["v0.7.11", "v0.7.12", "v0.8.0", "v0.8.1", "v0.8.2", "v0.8.3", "v0.8.4", "v0.8.5", "v0.8.6", "v0.8.7", "v0.8.8", "v0.8.9", "v0.9.0", "v0.9.1", "v0.9.2", "v0.9.3", "v0.9.4", "v0.9.5"] and e.size() == 5 and int(e[4]) == 3, "a v0.7.11 save is offered, slot by slot")
-	check(Wiki._version() in ["v0.7.12", "v0.8.0", "v0.8.1", "v0.8.2", "v0.8.3", "v0.8.4", "v0.8.5", "v0.8.6", "v0.8.7", "v0.8.8", "v0.8.9", "v0.9.0", "v0.9.1", "v0.9.2", "v0.9.3", "v0.9.4", "v0.9.5", "v0.9.6"], "the guide is for this build")
+	check(str(GameState.OLD_SAVES[0][0]) in ["v0.7.11", "v0.7.12", "v0.8.0", "v0.8.1", "v0.8.2", "v0.8.3", "v0.8.4", "v0.8.5", "v0.8.6", "v0.8.7", "v0.8.8", "v0.8.9", "v0.9.0", "v0.9.1", "v0.9.2", "v0.9.3", "v0.9.4", "v0.9.5", "v0.9.6"] and e.size() == 5 and int(e[4]) == 3, "a v0.7.11 save is offered, slot by slot")
+	check(Wiki._version() in ["v0.7.12", "v0.8.0", "v0.8.1", "v0.8.2", "v0.8.3", "v0.8.4", "v0.8.5", "v0.8.6", "v0.8.7", "v0.8.8", "v0.8.9", "v0.9.0", "v0.9.1", "v0.9.2", "v0.9.3", "v0.9.4", "v0.9.5", "v0.9.6", "v0.9.7"], "the guide is for this build")
 	var mm := (load("res://scenes/main_menu.tscn") as PackedScene).instantiate()
 	check((mm.get_node("Footer") as Label).text.begins_with(Wiki._version()), "the main menu says this build")
 	mm.free()
@@ -173,8 +173,6 @@ func _gb_kit(tier := 4) -> Dictionary:
 			out[slot] = _give("%s_%s_t%d" % [slot, lane, tier], 3)
 	for m in BuildAds.mutations(ad):                 # v0.9.2: the mutation it seeks, on one part of it
 		out["pump"]["behavior"] = m
-	out["mod1"] = _give("tankmod_%s_t%d" % [ad["mod"], tier], 3)
-	out["mod2"] = _give("tankmod_%s_t%d" % [ad["mod"], tier], 2)
 	_build_still("fuel_hooch")
 	return out
 
@@ -194,7 +192,6 @@ func _best_ad() -> void:
 	check(G.item_lane(G.find_item(int(G.equipped["nozzle"]))) == nzl and int(G.equipped["nozzle"]) != int(off["uid"]), "the nozzle on its lane (%s), not a better-quality Fan" % BuildAds.lane_name(nzl))
 	check(int(G._set_counts(G.equipped).get("grease", 0)) >= 4, "4 Grease Fire pieces worn")
 	check(G.tanks.size() >= 2 and G.tanks[0]["fuel"] == "fuel_lard" and G.tanks[1]["fuel"] == "fuel_hooch", "its fuels loaded, in its order (Lard, Rocket Hooch)")
-	check(G.tanks.slice(0, 2).all(func(t): return G.item_lane(G.find_item(int(t["mod"]))) == "jerrycan"), "Jerrycans on both tanks")
 	check(G.ad_matched(ad) and G.ad_match_missing(ad).is_empty(), "the ad is matched %s (tanks %s, mounts %d)" % [str(G.ad_match_missing(ad)), str(G.tanks), G.mount_count()])
 	# the exotic upgrade goes in its slot (the set keeps 4 pieces elsewhere when that slot's isn't one)
 	var up := BuildAds.upgrade(ad)
@@ -221,7 +218,6 @@ func _wants_and_matched() -> void:
 	pc["tier"] = 4
 	check(G.ad_wants(pc, ad), "a Grease Fire piece")
 	check(G.ad_wants(G.make_item(String(ad["upgrade"]["exotic"]), 2, [], ""), ad) and not G.ad_wants(G.make_item("exo_lard_igniter_2", 2, [], ""), ad), "its exotic upgrade, not another exotic")
-	check(G.ad_wants(G.make_item("tankmod_jerrycan_t4", 2, [], ""), ad), "a Jerrycan tank mod")
 	check(not G.ad_matched(ad) and G.ad_match_missing(ad).size() >= 5, "a new game doesn't match it (%d missing)" % G.ad_match_missing(ad).size())
 
 

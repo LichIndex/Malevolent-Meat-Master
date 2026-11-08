@@ -58,12 +58,6 @@ const LANES := [
 		["Oven Mitt Wrap", "Asbestos Sleeve", "Kiln Jacket", "Furnace Lining"], "part_shroud_cryo", "", 1.5, 0, [[], [], ["cool_pct", -0.3, 0.0], []], {"cool_delay": 1.5}],
 	["shroud", "vent", "Vent Cowl", ["Brawler", "Furnace"], "Dumps it all at once", "Letting go above 50% heat vents it, burning everything within 120 px", "Heat cap x0.7",
 		["Vent Collar", "Exhaust Cowl", "Blowoff Cowl", "Chimney Cowl"], "part_shroud_tape", "", 0.7, 0, [[], [], [], []], {"vent_radius": 120.0, "vent_threshold": 0.5}],
-	["tankmod", "jerrycan", "Jerrycan", ["Miser", "Lancer"], "Just more", "Capacity x1.4", "Swapping onto this tank takes 50% longer",
-		["Jerrycan Mod", "Twin Jerrycan Mod", "Drum Mod", "Tanker Belly Mod"], "", "", 1.4, 0, [[], [], ["swap_pct", 0.5, 0.0], []], {}],
-	["tankmod", "drip", "Drip Bottle", ["Miser", "Juggler"], "Small but refills", "This tank regens +2 / +3 / +4 / +5 units/s", "Capacity x0.5",
-		["Drip Bottle Mod", "IV Bag Mod", "Drip Keg Mod", "Rain Barrel Mod"], "", "", 0.5, 0, [["regen_flat", 2.0, 1.0], [], [], []], {}],
-	["tankmod", "primer", "Primer Cell", ["Juggler", "Lancer"], "First shots hit hardest", "The first 25 units from a full tank deal +60% stack damage", "Capacity x0.7",
-		["Primer Cell Mod", "Shot Glass Mod", "Primer Bank Mod", "Primer Reactor Mod"], "", "", 0.7, 0, [[], [], [], []], {"primer_units": 25, "primer_bonus": 0.6}],
 ]
 
 # keystone: [slot, id, name, rule, cost, feeds, art, hose, lines [[stat, amount]x2], mechanics]
@@ -75,7 +69,6 @@ const KEYS := [
 	["igniter", "flashpoint", "Flashpoint", "A stack's whole burn damage lands the instant it is applied", "Nothing lingers: Spreading, Toxic, Hellmouth and burn duration do nothing", ["Lancer", "Brawler"], "part_igniter_arc", "", [[], []], {"flashpoint": true}],
 	["filter", "double_distill", "Double Distill", "+130% stack damage", "Each unit costs 2 fuel and makes 30% more heat", ["Lancer", "Furnace"], "part_filter_centrifuge", "", [["potency_pct", 1.3], ["heat_pct", 0.3]], {"unit_cost": 2.0}],
 	["shroud", "fever_grip", "Fever Grip", "+1% stack damage per 2% heat", "Overheating hits the pig's HP directly, skipping armor", ["Furnace"], "part_shroud_cryo", "", [[], []], {"fever": 0.5}],
-	["tankmod", "shoggoth_bladder", "Shoggoth Bladder", "Refills 1 unit for every kill its fuel makes", "No passive regen at all", ["Brawler"], "", "", [["regen_pct", -1.0], []], {"kill_refill": 1.0}],
 ]
 
 const MUTATORS := [

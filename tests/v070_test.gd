@@ -68,22 +68,12 @@ func _part(lane: String, tier: int, q := 2) -> Dictionary:
 	return it
 
 
-func _tankmod(tier: int) -> Dictionary:
-	for b in ItemDB.PARTS:
-		var p: Dictionary = ItemDB.PARTS[b]
-		if p.get("slot", "") == "tankmod" and int(p.get("tier", 0)) == tier:
-			var it := GameState.make_item(b, 2, [])
-			GameState.stash.append(it)
-			return it
-	return {}
-
-
 func _identity() -> void:
 	# (v0.7.1 runs these checks too: whichever build this is keeps its own folder and file)
 	var dir := String(ProjectSettings.get_setting("application/config/custom_user_dir_name"))
-	check(dir in ["MalevolentMeatMaster_v070", "MalevolentMeatMaster_v071", "MalevolentMeatMaster_v072", "MalevolentMeatMaster_v073", "MalevolentMeatMaster_v074", "MalevolentMeatMaster_v075", "MalevolentMeatMaster_v076", "MalevolentMeatMaster_v077", "MalevolentMeatMaster_v078", "MalevolentMeatMaster_v079", "MalevolentMeatMaster_v0710", "MalevolentMeatMaster_v0711", "MalevolentMeatMaster_v0712", "MalevolentMeatMaster_v080", "MalevolentMeatMaster_v081", "MalevolentMeatMaster_v082", "MalevolentMeatMaster_v083", "MalevolentMeatMaster_v084", "MalevolentMeatMaster_v085", "MalevolentMeatMaster_v086", "MalevolentMeatMaster_v087", "MalevolentMeatMaster_v088", "MalevolentMeatMaster_v089", "MalevolentMeatMaster_v090", "MalevolentMeatMaster_v091", "MalevolentMeatMaster_v092", "MalevolentMeatMaster_v093", "MalevolentMeatMaster_v094", "MalevolentMeatMaster_v095", "MalevolentMeatMaster_v096"] and GameState.SAVE_PATH == "user://meatmaster_%s_save.json" % dir.trim_prefix("MalevolentMeatMaster_"),
+	check(dir in ["MalevolentMeatMaster_v070", "MalevolentMeatMaster_v071", "MalevolentMeatMaster_v072", "MalevolentMeatMaster_v073", "MalevolentMeatMaster_v074", "MalevolentMeatMaster_v075", "MalevolentMeatMaster_v076", "MalevolentMeatMaster_v077", "MalevolentMeatMaster_v078", "MalevolentMeatMaster_v079", "MalevolentMeatMaster_v0710", "MalevolentMeatMaster_v0711", "MalevolentMeatMaster_v0712", "MalevolentMeatMaster_v080", "MalevolentMeatMaster_v081", "MalevolentMeatMaster_v082", "MalevolentMeatMaster_v083", "MalevolentMeatMaster_v084", "MalevolentMeatMaster_v085", "MalevolentMeatMaster_v086", "MalevolentMeatMaster_v087", "MalevolentMeatMaster_v088", "MalevolentMeatMaster_v089", "MalevolentMeatMaster_v090", "MalevolentMeatMaster_v091", "MalevolentMeatMaster_v092", "MalevolentMeatMaster_v093", "MalevolentMeatMaster_v094", "MalevolentMeatMaster_v095", "MalevolentMeatMaster_v096", "MalevolentMeatMaster_v097"] and GameState.SAVE_PATH == "user://meatmaster_%s_save.json" % dir.trim_prefix("MalevolentMeatMaster_"),
 		"this build keeps its own save folder and file (%s)" % dir)
-	check(str(GameState.OLD_SAVES[0][0]) in ["v0.6.10", "v0.7.0", "v0.7.1", "v0.7.2", "v0.7.3", "v0.7.4", "v0.7.5", "v0.7.6", "v0.7.7", "v0.7.8", "v0.7.9", "v0.7.10", "v0.7.11", "v0.7.12", "v0.8.0", "v0.8.1", "v0.8.2", "v0.8.3", "v0.8.4", "v0.8.5", "v0.8.6", "v0.8.7", "v0.8.8", "v0.8.9", "v0.9.0", "v0.9.1", "v0.9.2", "v0.9.3", "v0.9.4", "v0.9.5"] and str(GameState.OLD_SAVES[0][1]) != dir, "the newest older build's save is the first one offered for import (%s)" % str(GameState.OLD_SAVES[0][0]))
+	check(str(GameState.OLD_SAVES[0][0]) in ["v0.6.10", "v0.7.0", "v0.7.1", "v0.7.2", "v0.7.3", "v0.7.4", "v0.7.5", "v0.7.6", "v0.7.7", "v0.7.8", "v0.7.9", "v0.7.10", "v0.7.11", "v0.7.12", "v0.8.0", "v0.8.1", "v0.8.2", "v0.8.3", "v0.8.4", "v0.8.5", "v0.8.6", "v0.8.7", "v0.8.8", "v0.8.9", "v0.9.0", "v0.9.1", "v0.9.2", "v0.9.3", "v0.9.4", "v0.9.5", "v0.9.6"] and str(GameState.OLD_SAVES[0][1]) != dir, "the newest older build's save is the first one offered for import (%s)" % str(GameState.OLD_SAVES[0][0]))
 
 
 # ----------------------------------------------------------------------- hiring
@@ -132,24 +122,16 @@ func _exclusive() -> void:
 	check(G.is_equipped(uid) and G.crew_of(uid).is_empty() and not e2["equipped"].has("nozzle"), "equipping it yourself takes it off a cat at home")
 	G.equip(my_nozzle)
 	check(G.crew_assign(id, uid), "(back on the first cat)")
-	var mod := _tankmod(2)
-	var muid := int(mod["uid"])
-	check(G.crew_set_mod(id, 0, muid) and int(e["tanks"][0]["mod"]) == muid and not G.can_scrap(mod), "a tank mod goes on a cat's tank the same way")
 	G.loadouts = []
 	G.equip(uid)
-	G.set_tank_mod(0, muid)
 	G.save_loadout("with the lance")
 	G.equip(my_nozzle)
-	G.set_tank_mod(0, 0)
 	G.crew_assign(id, uid)
-	G.crew_set_mod(id, 0, muid)
-	check(G.crew_send(id, "outskirts", 3, 15) and G.crew_away(e), "the cat heads out wearing them")
+	check(G.crew_send(id, "outskirts", 3, 15) and G.crew_away(e), "the cat heads out wearing it")
 	G.equip(uid)
 	check(not G.is_equipped(uid) and int(G.equipped["nozzle"]) == my_nozzle and G.part_out(uid), "a part out on an expedition can't be equipped")
-	G.set_tank_mod(0, muid)
-	check(int(G.tanks[0]["mod"]) == 0 and int(e["tanks"][0]["mod"]) == muid, "nor its tank mod fitted")
 	var missing := G.apply_loadout(0)
-	check(missing.has("nozzle") and int(G.equipped["nozzle"]) == my_nozzle and int(G.tanks[0]["mod"]) == 0 and int(e["tanks"][0]["mod"]) == muid,
+	check(missing.has("nozzle") and int(G.equipped["nozzle"]) == my_nozzle,
 		"a saved loadout skips the parts that are out (%s)" % str(missing))
 	check(not G.crew_assign(id2, uid) and int(G.crew_of(uid)["id"]) == id, "another cat can't take it either")
 	var cash0 := G.cash
@@ -161,7 +143,7 @@ func _exclusive() -> void:
 	G.crew_recall(id)
 	check(not G.crew_away(e) and int(G.crew_of(uid)["id"]) == id, "back home it still wears them")
 	G.crew_strip(id)
-	check(e["equipped"].is_empty() and int(e["tanks"][0]["mod"]) == 0 and G.crew_of(uid).is_empty() and not G.find_item(uid).is_empty(), "TAKE ALL OFF puts them back in the stash, free")
+	check(e["equipped"].is_empty() and G.crew_of(uid).is_empty() and not G.find_item(uid).is_empty(), "TAKE ALL OFF puts them back in the stash, free")
 	G.crew_assign(id2, uid)
 	check(G.dismiss_crew(id2) and G.find_crew(id2).is_empty() and G.crew_of(uid).is_empty() and not G.find_item(uid).is_empty(), "a cat let go leaves its parts in the stash")
 
@@ -249,7 +231,6 @@ func _fill() -> void:
 	var t3 := _part("lance", 3)
 	var t1 := _part("lance", 1)
 	var sh := _part("heatsink", 2)
-	var mod := _tankmod(1)
 	G.crew_assign(int(e2["id"]), int(t3["uid"]))
 	var n := G.crew_fill(int(e["id"]))
 	check(int(e["equipped"].get("nozzle", 0)) == int(t2["uid"]) and int(e["equipped"].get("shroud", 0)) == int(sh["uid"]),
@@ -258,7 +239,7 @@ func _fill() -> void:
 	for s in G.equipped:
 		mine.append(int(G.equipped[s]))
 	check(not e["equipped"].values().any(func(u): return mine.has(int(u))) and int(G.crew_of(int(t3["uid"]))["id"]) == int(e2["id"]), "and never yours or another cat's")
-	check(int(e["tanks"][0]["mod"]) == int(mod["uid"]) and n >= 3, "it fits a free tank mod too (%d parts)" % n)
+	check(n >= 2, "(%d parts)" % n)
 	check(G.crew_fill(int(e["id"])) == 0 and G.crew_free_parts("nozzle").has(t1), "a second press finds nothing better")
 
 
@@ -401,9 +382,7 @@ func _saving() -> void:
 	var e := G.hire_cat()
 	var e2 := G.hire_cat()
 	var lance := _part("lance", 3)
-	var mod := _tankmod(2)
 	G.crew_assign(int(e["id"]), int(lance["uid"]))
-	G.crew_set_mod(int(e["id"]), 0, int(mod["uid"]))
 	G.crew_send(int(e2["id"]), "outskirts", 3, 240)
 	var end := float(e2["trip"]["end"])
 	G.save_game()
@@ -412,13 +391,13 @@ func _saving() -> void:
 	check(G.load_game() and G.crew.size() == 2, "the crew is saved and loaded")
 	var a := G.find_crew(int(e["id"]))
 	var b := G.find_crew(int(e2["id"]))
-	check(a["name"] == e["name"] and a["coat"] == e["coat"] and int(a["equipped"]["nozzle"]) == int(lance["uid"]) and int(a["tanks"][0]["mod"]) == int(mod["uid"]),
+	check(a["name"] == e["name"] and a["coat"] == e["coat"] and int(a["equipped"]["nozzle"]) == int(lance["uid"]),
 		"with its kit")
 	check(G.crew_away(b) and absf(float(b["trip"]["end"]) - end) < 0.01 and G.next_crew_id == 3, "and its trip")
 	# a broken save: a part on you and a cat, one on two cats, one that's gone
 	var mine := int(G.equipped["line"])
 	var raw := [
-		{"id": 7, "name": "A", "coat": "long", "equipped": {"line": mine, "nozzle": int(lance["uid"]), "pump": 99999}, "tanks": [{"fuel": "fuel_lard", "mod": 0}]},
+		{"id": 7, "name": "A", "coat": "long", "equipped": {"line": mine, "nozzle": int(lance["uid"]), "pump": 99999}, "tanks": [{"fuel": "fuel_lard"}]},
 		{"id": 7, "name": "B", "coat": "nonsense", "equipped": {"nozzle": int(lance["uid"])}, "tanks": "bad", "trip": {"dest": "nowhere"}},
 		"junk", {"id": 9, "name": "C", "coat": "glow"}, {"id": 10, "name": "D", "coat": "glow"}]
 	var out := G._sanitize_crew(raw)

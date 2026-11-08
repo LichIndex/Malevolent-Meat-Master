@@ -129,6 +129,9 @@ const SPRITES := {
 	"cat_calico":   {"path": "res://assets/sprites/cats/cat_calico.png", "size": Vector2(156, 78), "hframes": 2, "scale": S, "origin": Vector2(39, 75)},
 	"cat_tuxedo":   {"path": "res://assets/sprites/cats/cat_tuxedo.png", "size": Vector2(156, 78), "hframes": 2, "scale": S, "origin": Vector2(39, 75)},
 	"cat_radiant":  {"path": "res://assets/sprites/cats/cat_radiant.png", "size": Vector2(156, 78), "hframes": 2, "scale": S, "origin": Vector2(39, 75)},
+	# v0.9.7 placeholders (tools/placeholder_art/cats_v097.py)
+	"cat_hoarder":  {"path": "res://assets/sprites/cats/cat_hoarder.png", "size": Vector2(156, 78), "hframes": 2, "scale": S, "origin": Vector2(39, 75)},
+	"cat_eldritch": {"path": "res://assets/sprites/cats/cat_eldritch.png", "size": Vector2(156, 78), "hframes": 2, "scale": S, "origin": Vector2(39, 75)},
 	# ------------------------------------------------------------- enemies
 	# Each type has cosmetic variants (enemy_<type>_<variant>): same frame layout,
 	# origin and stats; EnemyDB picks one at random per spawn.

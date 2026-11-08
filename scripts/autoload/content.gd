@@ -149,7 +149,7 @@ func _load_lanes() -> void:
 		if lanes.has(id) or files.has(id):
 			_problem(path, "uses the id '%s', already used. Skipped." % id)
 			continue
-		if not (a.slot in ItemDB.SLOTS + ["tankmod"]):
+		if not (a.slot in ItemDB.SLOTS):
 			_problem(path, "has unknown slot '%s'. Skipped." % a.slot)
 			continue
 		var lines := _checked_lines(a.lines(), path)
@@ -174,7 +174,7 @@ func _load_lanes() -> void:
 			ItemDB.PARTS["%s_%s_t%d" % [a.slot, id, t]] = part
 	# slot order, then each file's `order`, then id: lanes_for_slot() lists them this way
 	var ids := lanes.keys()
-	var slot_order := ItemDB.SLOTS + ["tankmod"]
+	var slot_order := ItemDB.SLOTS
 	ids.sort_custom(func(x, y):
 		var sx := slot_order.find(lanes[x]["slot"])
 		var sy := slot_order.find(lanes[y]["slot"])
@@ -197,7 +197,7 @@ func _load_lanes() -> void:
 		var id := _id_of(k.id, path)
 		if id == "" or keys.has(id):
 			continue
-		if not (k.slot in ItemDB.SLOTS + ["tankmod"]):
+		if not (k.slot in ItemDB.SLOTS):
 			_problem(path, "has unknown slot '%s'. Skipped." % k.slot)
 			continue
 		var mech := k.mechanics()
@@ -220,7 +220,7 @@ func _load_lanes() -> void:
 		ItemDB.PARTS["key_" + id] = part
 		files["key_" + id] = path
 	ItemDB.KEYSTONES = keys
-	for slot in ItemDB.SLOTS + ["tankmod"]:
+	for slot in ItemDB.SLOTS:
 		if ItemDB.lanes_for_slot(slot).is_empty():
 			problems.append("No archetype lanes for the %s slot in %s" % [slot, ARCHETYPES_DIR])
 

@@ -44,10 +44,10 @@ func _ready() -> void:
 
 func _identity() -> void:
 	var dir := String(ProjectSettings.get_setting("application/config/custom_user_dir_name"))
-	check(dir in ["MalevolentMeatMaster_v089", "MalevolentMeatMaster_v090", "MalevolentMeatMaster_v091", "MalevolentMeatMaster_v092", "MalevolentMeatMaster_v093", "MalevolentMeatMaster_v094", "MalevolentMeatMaster_v095", "MalevolentMeatMaster_v096"] and GameState.SAVE_PATH == "user://meatmaster_%s_save.json" % dir.trim_prefix("MalevolentMeatMaster_"), "this build keeps its own save folder and file")
+	check(dir in ["MalevolentMeatMaster_v089", "MalevolentMeatMaster_v090", "MalevolentMeatMaster_v091", "MalevolentMeatMaster_v092", "MalevolentMeatMaster_v093", "MalevolentMeatMaster_v094", "MalevolentMeatMaster_v095", "MalevolentMeatMaster_v096", "MalevolentMeatMaster_v097"] and GameState.SAVE_PATH == "user://meatmaster_%s_save.json" % dir.trim_prefix("MalevolentMeatMaster_"), "this build keeps its own save folder and file")
 	var e: Array = GameState.OLD_SAVES[GameState.OLD_SAVES.find_custom(func(x): return str(x[0]) == "v0.8.8")]
-	check(str(GameState.OLD_SAVES[0][0]) in ["v0.8.8", "v0.8.9", "v0.9.0", "v0.9.1", "v0.9.2", "v0.9.3", "v0.9.4", "v0.9.5"] and str(e[2]) == "meatmaster_v088_save.json" and e.size() == 5 and int(e[4]) == 3, "a v0.8.8 save is offered, slot by slot")
-	check(Wiki._version() in ["v0.8.9", "v0.9.0", "v0.9.1", "v0.9.2", "v0.9.3", "v0.9.4", "v0.9.5", "v0.9.6"], "the guide is for this build")
+	check(str(GameState.OLD_SAVES[0][0]) in ["v0.8.8", "v0.8.9", "v0.9.0", "v0.9.1", "v0.9.2", "v0.9.3", "v0.9.4", "v0.9.5", "v0.9.6"] and str(e[2]) == "meatmaster_v088_save.json" and e.size() == 5 and int(e[4]) == 3, "a v0.8.8 save is offered, slot by slot")
+	check(Wiki._version() in ["v0.8.9", "v0.9.0", "v0.9.1", "v0.9.2", "v0.9.3", "v0.9.4", "v0.9.5", "v0.9.6", "v0.9.7"], "the guide is for this build")
 	var mm := (load("res://scenes/main_menu.tscn") as PackedScene).instantiate()
 	check((mm.get_node("Footer") as Label).text.begins_with(Wiki._version()), "the main menu says this build")
 	mm.free()
@@ -79,8 +79,7 @@ func _exotics() -> void:
 	check(is_equal_approx(float(_b("exo_fryer_filter_1")["stats"]["breaker_pct"]), 0.25) and not _b("exo_fryer_line_3")["stats"].has("potency_pct"), "(keeping what they had)")
 	check(is_equal_approx(float(_b("exo_hooch_shroud_1")["mechanics"]["chill"]), 0.06) and is_equal_approx(float(_b("exo_lard_pump_3")["mechanics"]["swap_flow"]), 1.0)
 		and is_equal_approx(float(_b("exo_lard_pump_3")["stats"]["potency_pct"]), 0.5), "the Mitt slows 6%; the Heart swaps in +100% flow and +50% damage")
-	check(is_equal_approx(float(_b("exo_ion_tankmod_2")["mechanics"]["elite_bonus"]), 0.45) and int(_b("exo_ion_tankmod_2")["mechanics"]["deadeye"]) == 3, "the Keg: elites +45%, 3 stacks")
-	check(String(_b("exo_hooch_shroud_3")["text"]).begins_with("PRESSURE COOKER") and String(_b("exo_rad_tankmod_3")["text"]).begins_with("HALF-LIFE"), "the signatures are untouched")
+	check(String(_b("exo_hooch_shroud_3")["text"]).begins_with("PRESSURE COOKER"), "the signatures are untouched (v0.9.7: the tank-mod Keg and Half-Life are gone)")
 	# what a worn Maw does in the gun
 	var G := GameState
 	var it := G.make_item("exo_lard_nozzle_2", 4, [], "")
@@ -105,8 +104,7 @@ func _affixes() -> void:
 
 func _keystones() -> void:
 	var K := ItemDB.KEYSTONES
-	check(is_equal_approx(float(K["shoggoth_bladder"]["mechanics"]["kill_refill"]), 2.0) and K["shoggoth_bladder"]["lines"].any(func(l): return l["stat"] == "regen_pct" and is_equal_approx(float(l["amount"]), -0.5)),
-		"the Shoggoth Bladder: 2 units a kill, half the regen (was 1, none)")
+	check(not K.has("shoggoth_bladder"), "v0.9.7: the Shoggoth Bladder went with the tank mods")
 	check(is_equal_approx(float(K["double_distill"]["mechanics"]["unit_cost"]), 1.5) and K["double_distill"]["lines"].any(func(l): return l["stat"] == "heat_pct" and is_equal_approx(float(l["amount"]), 0.15)),
 		"Double Distill: 1.5 fuel a unit, 15% more heat (was 2, 30%)")
 	check(is_equal_approx(float(K["afterburner"]["mechanics"]["afterburner"]), 1.3), "the Afterburner: flow x1.3 above 75% heat (was x1.6)")
@@ -121,7 +119,6 @@ func _rescale() -> void:
 	var pw := float(ItemDB.QUALITIES[4]["power"])
 	var it := G.make_item(ItemDB.lane_part("fan", 3), 4, [{"id": "greasy", "value": 0.2 * pw}, {"id": "molten", "value": 0.08 * pw}, {"id": "potent", "value": 0.1}], "")
 	G.stash.append(it)
-	G.library["filter"] = {"ionized": 0.2, "greasy": 0.2}
 	G.save_game()
 	var data = JSON.parse_string(FileAccess.get_file_as_string(TEST_SAVE))
 	data["affix_ver"] = 2
@@ -134,7 +131,6 @@ func _rescale() -> void:
 		vals[a["id"]] = float(a["value"])
 	check(absf(vals["greasy"] - 0.12 * pw) < 0.002 and absf(vals["molten"] - 0.1 * pw) < 0.002 and is_equal_approx(vals["potent"], 0.1),
 		"a v0.8.8 save's rolls keep their place in the new ranges (a top Greasy stays top, a bottom Molten stays bottom)")
-	check(absf(float(G.library["filter"]["ionized"]) - 0.45) < 0.002 and absf(float(G.library["filter"]["greasy"]) - 0.12) < 0.002, "the Library too")
 	G.save_path = TEST_SAVE
 	G.save_game()
 	G._load_file(TEST_SAVE)

@@ -105,10 +105,9 @@ func _start() -> void:
 		DebugLog.detail("%-8s %s" % [slot + ":", DebugLog.item(G.find_item(int(G.equipped.get(slot, 0))))])
 	for i in lo["tanks"].size():
 		var p: Dictionary = lo["tanks"][i]
-		var mod := G.find_item(int(G.tanks[i]["mod"])) if i < G.tanks.size() else {}
-		DebugLog.detail("tank %d:  %s: %.1f dmg x %.2fs burn (x%.2f health, x%.2f shields, x%.2f armor), heat %.2f/unit, capacity %d, regen %.1f/s%s%s" % [
+		DebugLog.detail("tank %d:  %s: %.1f dmg x %.2fs burn (x%.2f health, x%.2f shields, x%.2f armor), heat %.2f/unit, capacity %d, regen %.1f/s%s" % [
 			i + 1, p["name"], float(p["dmg"]), float(p["burn"]), float(p["mult_health"]), float(p["mult_shield"]), float(p["mult_armor"]), float(p["heat"]),
-			int(p["capacity"]), float(p["regen"]), "" if mod.is_empty() else ", mod " + DebugLog.item(mod),
+			int(p["capacity"]), float(p["regen"]),
 			"" if (p["behaviors"] as Dictionary).is_empty() else ", effects " + str((p["behaviors"] as Dictionary).keys())])
 	DebugLog.detail("armor: %s" % G.armor_id)
 	var sets: Array = lo.get("set_lines", [])

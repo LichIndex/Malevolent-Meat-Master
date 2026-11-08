@@ -6,6 +6,8 @@ extends Control
 ## Deliberately small rewards: it's a side toy, not a replacement for runs.
 ## v0.7.0: HIRE takes the front cat onto the crew (up to three), to fight for you on
 ## expeditions from the CREW tab. Its coat is its knack.
+## v0.9.7: the High-Five Machine (an upgrade here) high-fives the front cat by itself, at half the
+## rate cats arrive; its high fives show in the log, marked MACHINE.
 
 
 var _count: Label
@@ -89,6 +91,7 @@ func _ready() -> void:
 	GameState.kitchen_changed.connect(func(): _extras.request_rebuild(_rebuild))    # v0.8.3: a cat came or went
 	GameState.wallet_changed.connect(func(): _extras.request_soft(_rebuild, 3.0))
 	GameState.ticked.connect(_refresh)
+	GameState.cat_fived.connect(_on_machine)
 	_rebuild()
 
 
@@ -108,6 +111,14 @@ func _rebuild() -> void:
 	_extras.note("POINT AT A CAT IN LINE TO SEE WHAT IT BRINGS. HIRE ONE TO FIGHT FOR YOU ON EXPEDITIONS (CREW TAB): ITS COAT IS ITS KNACK.")
 	_extras.sep()
 	_extras.upgrade_row("cat_queue")
+	_extras.upgrade_row("five_machine")               # v0.9.7
+	if int(GameState.upgrades.get("five_machine", 0)) >= 1:
+		var on := GameState.five_on
+		var mb := _extras.action(("✓ MACHINE ON (SWITCH OFF)" if on else "MACHINE OFF (SWITCH ON)"), {}, func(): GameState.set_five_machine(not GameState.five_on))
+		mb.name = "MachineToggle"
+		if on:
+			mb.add_theme_color_override("font_color", UITheme.GOOD)
+		mb.tooltip_text = "The High-Five Machine high-fives the cat on the counter every %ds (half the rate cats arrive). Switch it off to keep cats in line for hiring." % int(round(GameState.cat_interval() / Balance.FIVE_MACHINE_RATE))
 	_extras.sep()
 	_extras.note("LURES (ONE ACTIVE)", UITheme.ACCENT)
 	for id in WorldDB.LURES:
@@ -133,6 +144,8 @@ func _refresh() -> void:
 		_timer.text = "LINE IS FULL"
 	else:
 		_timer.text = "NEXT CAT IN %ds" % int(ceil((1.0 - GameState.cat_acc) * GameState.cat_interval()))
+	if GameState.five_machine_running():               # v0.9.7
+		_timer.text += "  ·  MACHINE: " + ("%ds" % int(ceil(GameState.five_machine_next())) if not q.is_empty() else "WAITING")
 	for c in _queue.get_children():
 		_queue.remove_child(c)
 		c.queue_free()
@@ -171,6 +184,22 @@ func _high_five() -> void:
 	Sfx.play("buy", -10.0, 0.25)
 	var col := GameState.cat_reward_color(r["coat"])
 	var l := UITheme.label(String(r.get("text", "")).to_upper(), UITheme.SIZE_SMALL, col)
+	l.clip_text = true
+	_log.add_child(l)
+	_log.move_child(l, 0)
+	while _log.get_child_count() > 4:
+		var last := _log.get_child(_log.get_child_count() - 1)
+		_log.remove_child(last)
+		last.queue_free()
+
+
+## v0.9.7: the machine high-fived a cat: the same bounce and log line as a high five of yours.
+func _on_machine(r: Dictionary) -> void:
+	if not is_inside_tree() or not is_visible_in_tree():
+		return
+	_cat.texture = Art.frame_texture(WorldDB.CATS[r["coat"]]["art"], 1)
+	_anim = 0.35
+	var l := UITheme.label("MACHINE: " + String(r.get("text", "")).to_upper(), UITheme.SIZE_SMALL, GameState.cat_reward_color(r["coat"]))
 	l.clip_text = true
 	_log.add_child(l)
 	_log.move_child(l, 0)

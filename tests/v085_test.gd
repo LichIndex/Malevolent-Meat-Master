@@ -49,10 +49,10 @@ func _frames(n := 2) -> void:
 
 func _identity() -> void:
 	var dir := String(ProjectSettings.get_setting("application/config/custom_user_dir_name"))
-	check(dir in ["MalevolentMeatMaster_v085", "MalevolentMeatMaster_v086", "MalevolentMeatMaster_v087", "MalevolentMeatMaster_v088", "MalevolentMeatMaster_v089", "MalevolentMeatMaster_v090", "MalevolentMeatMaster_v091", "MalevolentMeatMaster_v092", "MalevolentMeatMaster_v093", "MalevolentMeatMaster_v094", "MalevolentMeatMaster_v095", "MalevolentMeatMaster_v096"] and GameState.SAVE_PATH == "user://meatmaster_%s_save.json" % dir.trim_prefix("MalevolentMeatMaster_"), "this build keeps its own save folder and file")
+	check(dir in ["MalevolentMeatMaster_v085", "MalevolentMeatMaster_v086", "MalevolentMeatMaster_v087", "MalevolentMeatMaster_v088", "MalevolentMeatMaster_v089", "MalevolentMeatMaster_v090", "MalevolentMeatMaster_v091", "MalevolentMeatMaster_v092", "MalevolentMeatMaster_v093", "MalevolentMeatMaster_v094", "MalevolentMeatMaster_v095", "MalevolentMeatMaster_v096", "MalevolentMeatMaster_v097"] and GameState.SAVE_PATH == "user://meatmaster_%s_save.json" % dir.trim_prefix("MalevolentMeatMaster_"), "this build keeps its own save folder and file")
 	var e: Array = GameState.OLD_SAVES[GameState.OLD_SAVES.find_custom(func(x): return str(x[0]) == "v0.8.4")]
-	check(str(GameState.OLD_SAVES[0][0]) in ["v0.8.4", "v0.8.5", "v0.8.6", "v0.8.7", "v0.8.8", "v0.8.9", "v0.9.0", "v0.9.1", "v0.9.2", "v0.9.3", "v0.9.4", "v0.9.5"] and str(e[2]) == "meatmaster_v084_save.json" and e.size() == 5 and int(e[4]) == 3, "a v0.8.4 save is offered, slot by slot")
-	check(Wiki._version() in ["v0.8.5", "v0.8.6", "v0.8.7", "v0.8.8", "v0.8.9", "v0.9.0", "v0.9.1", "v0.9.2", "v0.9.3", "v0.9.4", "v0.9.5", "v0.9.6"], "the guide is for this build")
+	check(str(GameState.OLD_SAVES[0][0]) in ["v0.8.4", "v0.8.5", "v0.8.6", "v0.8.7", "v0.8.8", "v0.8.9", "v0.9.0", "v0.9.1", "v0.9.2", "v0.9.3", "v0.9.4", "v0.9.5", "v0.9.6"] and str(e[2]) == "meatmaster_v084_save.json" and e.size() == 5 and int(e[4]) == 3, "a v0.8.4 save is offered, slot by slot")
+	check(Wiki._version() in ["v0.8.5", "v0.8.6", "v0.8.7", "v0.8.8", "v0.8.9", "v0.9.0", "v0.9.1", "v0.9.2", "v0.9.3", "v0.9.4", "v0.9.5", "v0.9.6", "v0.9.7"], "the guide is for this build")
 	var mm := (load("res://scenes/main_menu.tscn") as PackedScene).instantiate()
 	check((mm.get_node("Footer") as Label).text.begins_with(Wiki._version()), "the main menu says this build")
 	mm.free()
@@ -129,14 +129,11 @@ func _colors() -> void:
 func _mods() -> void:
 	var G := GameState
 	G.new_game()
-	var jug: Dictionary = G.make_item("tankmod_jug", 1, [], "")
-	G.stash.append(jug)
-	G.tanks = [{"fuel": "fuel_lard", "mod": int(jug["uid"])}, {"fuel": "", "mod": 0}]
-	check(GunRig.kit_mods() == ["tankmod_jug"], "the kit's tank mods, for the mounts with a fuel (%s)" % str(GunRig.kit_mods()))
+	G.tanks = [{"fuel": "fuel_lard"}, {"fuel": ""}]
 	var rig := GunRig.new()
 	add_child(rig)
-	rig.build({}, ["fuel_lard"], GunRig.kit_mods())
-	check(rig.mod_nodes.size() == 1 and rig.mod_nodes[0].position == rig.tank_nodes[0].position, "a band on the modded tank")
+	rig.build({}, ["fuel_lard"])
+	check(rig.tank_nodes.size() == 1 and not ("mod_nodes" in rig), "v0.9.7: tanks with no tank-mod bands")
 	rig.queue_free()
 	await _frames(1)
 

@@ -1,0 +1,379 @@
+extends Node
+## v0.9.7 checks (fewer moving parts): the build's identity; tank mods gone (no slot, lanes,
+## keystone, exotics or ad lanes; the chassis gives the capacity; an old save's tank mods are scrapped
+## for what they cost, with a note); the recalibration Library gone; CRAFT WHAT I CAN; a warning,
+## with the reason, whenever a gear change is blocked; the Loadout's unlocked, exotic and keystone
+## filters; the custom order editor's pickers (what each choice does, a filter); set blueprint rows
+## (the slot, and a badge for the piece you own and its tier); the Hoarder and Eldritch cats and the
+## High-Five Machine; the guide.
+##   godot --headless --path . res://tests/v097_test.tscn
+
+const TEST_SAVE := "user://v097_test_save.json"
+
+var passed := 0
+var failed := 0
+var _toasts: Array = []
+
+
+func check(cond: bool, what: String) -> void:
+	if cond:
+		passed += 1
+		print("PASS ", what)
+	else:
+		failed += 1
+		print("FAIL ", what)
+
+
+func _ready() -> void:
+	var keep_setting := Settings.save_slot
+	GameState.save_path = TEST_SAVE
+	GameState.slot_base = TEST_SAVE
+	GameState.autosave = true                # (the save checks read the file)
+	GameState.notify.connect(func(t, _c): _toasts.append(String(t)))
+	await _frames(1)
+	_identity()
+	_no_tank_mods()
+	_chassis_capacity()
+	_old_save()
+	_no_library()
+	_craft_what_i_can()
+	_blocked()
+	_held()
+	_cats()
+	_machine()
+	await _loadout_filters()
+	await _editor()
+	await _set_rows()
+	_guide()
+	GameState.autosave = false
+	Settings.save_slot = keep_setting
+	Settings.save()
+	var real := ProjectSettings.globalize_path(TEST_SAVE)
+	for f in DirAccess.get_files_at(real.get_base_dir()):
+		if f.begins_with(real.get_file().trim_suffix(".json")):
+			DirAccess.remove_absolute(real.get_base_dir().path_join(f))
+	print("v0.9.7 checks: %d passed, %d failed" % [passed, failed])
+	get_tree().quit(1 if failed > 0 else 0)
+
+
+func _frames(n := 2) -> void:
+	for i in n:
+		await get_tree().process_frame
+
+
+func _give(base: String, q := 2, tier := 0) -> Dictionary:
+	var it := GameState.make_item(base, q, [])
+	if tier > 0:
+		GameState._shape_set_piece(it, tier)
+	GameState.stash.append(it)
+	return it
+
+
+func _toasted(part: String) -> bool:
+	return _toasts.any(func(t): return String(t).contains(part))
+
+
+func _identity() -> void:
+	var dir := String(ProjectSettings.get_setting("application/config/custom_user_dir_name"))
+	check(dir == "MalevolentMeatMaster_v097" and GameState.SAVE_PATH == "user://meatmaster_v097_save.json", "v0.9.7 keeps its own save folder and file")
+	var e: Array = GameState.OLD_SAVES[0]
+	check(str(e[0]) == "v0.9.6" and str(e[2]) == "meatmaster_v096_save.json" and e.size() == 5 and int(e[4]) == 3, "a v0.9.6 save is offered first, slot by slot")
+	check(Wiki._version() == "v0.9.7", "the guide is for v0.9.7")
+	var mm := (load("res://scenes/main_menu.tscn") as PackedScene).instantiate()
+	check((mm.get_node("Footer") as Label).text.begins_with("v0.9.7"), "the main menu says v0.9.7")
+	mm.free()
+
+
+# ----------------------------------------------------------------------- tank mods
+func _no_tank_mods() -> void:
+	var G := GameState
+	G.new_game()
+	check(not ItemDB.SLOT_NAMES.has("tankmod") and ItemDB.lanes_for_slot("tankmod").is_empty() and not ItemDB.STARTER_IDS.has("tankmod_jug"), "no tank-mod slot, lanes or starter")
+	check(not ItemDB.PARTS.keys().any(func(b): return String(ItemDB.PARTS[b].get("slot", "")) == "tankmod"), "no tank-mod parts")
+	check(not ItemDB.KEYSTONES.has("shoggoth_bladder") and ItemDB.KEYSTONES.size() == 7, "no Shoggoth Bladder (7 keystones)")
+	check(not ExoticDB.SLOTS.has("tankmod") and ExoticDB.all_ids().size() == 147 and not ExoticDB.all_ids().any(func(x): return String(x).contains("tankmod")), "147 exotics, none for a tank")
+	check(not BuildAds.all().any(func(a): return a.has("mod") or BuildAds.key_slot(a) == "tankmod"), "no ad has a tank mod or a tank keystone")
+	check(G.tanks.all(func(t): return (t as Dictionary).keys() == ["fuel"]), "a tank is just its fuel")
+	check(not G.has_method("set_tank_mod") and not G.has_method("crew_set_mod") and not GunRig.new().has_method("kit_mods"), "nothing fits a tank mod")
+
+
+func _chassis_capacity() -> void:
+	var G := GameState
+	G.new_game()
+	var cap0: float = G.compute_loadout()["tanks"][0]["capacity"]
+	check(is_zero_approx(float(G.compute_loadout()["rack_capacity"])), "the starter strap adds no capacity")
+	var ch := _give("chassis_saddle_t4", 2)
+	G.equip(int(ch["uid"]))
+	var lo := G.compute_loadout()
+	var want := float(Balance.CHASSIS_CAPACITY[4]) * G.qmult(ch) * G.temper_mult(ch)
+	check(is_equal_approx(float(lo["rack_capacity"]), want), "a T4 chassis gives every tank +%d%% capacity (x its quality) (%.2f)" % [int(Balance.CHASSIS_CAPACITY[4] * 100), float(lo["rack_capacity"])])
+	check(float(lo["tanks"][0]["capacity"]) > cap0 * 2.0, "so the tank holds far more (%d vs %d)" % [int(lo["tanks"][0]["capacity"]), int(cap0)])
+
+
+func _old_save() -> void:
+	var G := GameState
+	G.new_game()
+	G.save_game()
+	var d: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(TEST_SAVE))
+	var nu := int(d["next_uid"])
+	(d["stash"] as Array).append({"uid": nu, "base": "tankmod_jerrycan_t3", "quality": 3, "affixes": [], "behavior": ""})
+	(d["stash"] as Array).append({"uid": nu + 1, "base": "key_shoggoth_bladder", "quality": 4, "affixes": [], "behavior": ""})
+	(d["stash"] as Array).append({"uid": nu + 2, "base": "exo_lard_tankmod_2", "quality": 2, "affixes": [], "behavior": ""})
+	d["next_uid"] = nu + 3
+	d["tanks"] = [{"fuel": "fuel_lard", "mod": nu}]
+	d["exotic_blueprints"] = ["exo_ion_tankmod_1", "exo_lard_igniter_1"]
+	d["library"] = {"line": {"sticky": 0.3}}
+	var before := {"scrap": float(d["mats"]["scrap"]), "mutagen": int(d.get("mutagen", 0)), "cash": int(d["cash"]), "shards": int(d.get("shards", 0)),
+		"tallow": int(d.get("exo_mats", {}).get("exo_tallow", 0)), "glow": float(d.get("favor", {}).get("glow", 0.0))}
+	var f := FileAccess.open("user://v097_old_save.json", FileAccess.WRITE)
+	f.store_string(JSON.stringify(d))
+	f.close()
+	check(G._load_file("user://v097_old_save.json"), "an older save with tank mods loads")
+	check(G.find_item(nu).is_empty() and G.find_item(nu + 1).is_empty() and G.find_item(nu + 2).is_empty(), "its tank mods are gone from the stash")
+	check(G.tanks.size() >= 1 and not G.tanks[0].has("mod") and G.tanks[0]["fuel"] == "fuel_lard", "its tanks keep their fuels")
+	check(float(G.mats["scrap"]) > before["scrap"] + 15.0, "they're scrapped for Scrap Metal (+%d)" % int(float(G.mats["scrap"]) - before["scrap"]))
+	check(G.mutagen == before["mutagen"] + int(EndgameDB.MUTAGEN_SCRAP[3]) + int(EndgameDB.MUTAGEN_SCRAP[4]) + int(EndgameDB.MUTAGEN_SCRAP[2]), "and Mutagen, by quality")
+	check(G.cash == before["cash"] + int(ExoticDB.RANK_CASH[2]) and G.shards == before["shards"] + int(ExoticDB.RANK_SHARDS[2])
+		and int(G.exo_mats["exo_tallow"]) == before["tallow"] + int(ExoticDB.RANK_MAT[2]), "the tank-mod exotic pays its whole craft back (Sprinkles, shards, Tallow Bricks)")
+	check(is_equal_approx(float(G.favor["glow"]), before["glow"] + float(ExoticDB.RANK_FAVOR[1]) * Balance.EXOTIC_FAVOR_TUNE)
+		and G.exotic_blueprints == ["exo_lard_igniter_1"], "a tank-mod exotic's blueprint pays its favor back; the others stay")
+	check(G.load_notes.size() == 1 and String(G.load_notes[0]).begins_with("Tank mods are gone: 3 scrapped and 1 exotic blueprint refunded"), "and the Smokehouse says so (%s)" % str(G.load_notes))
+	check(G.retired_tank_mod_tier("tankmod_primer_t2") == 2 and G.retired_tank_mod_tier("tankmod_jug") == 0 and G.retired_tank_mod_tier("line_gusher_t2") == -1, "(tank-mod ids and their tiers)")
+	G.save_path = TEST_SAVE
+	DirAccess.remove_absolute(ProjectSettings.globalize_path("user://v097_old_save.json"))
+
+
+func _no_library() -> void:
+	var G := GameState
+	check(not ("library" in G) and not G.has_method("recalibrate") and not G.has_method("library_for"), "no Library and no recalibrating")
+	var wb := WorkbenchPanel.new()
+	check(not ("recal_index" in wb) and wb.has_method("bench_blueprints"), "the BENCH page keeps the blueprints")
+	G.save_game()
+	var d: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(TEST_SAVE))
+	check(not d.has("library"), "and saves have none")
+
+
+# ----------------------------------------------------------------------- CRAFT WHAT I CAN
+func _craft_what_i_can() -> void:
+	var G := GameState
+	G.new_game()
+	G.stats["best_threat"] = 30
+	G.cash = 10000000
+	G.upgrades["shed"] = 18
+	for m in G.mats:
+		G.mats[m] = 5000.0
+	G.shards = 2000
+	var ad := BuildAds.get_ad("grease_bomber")
+	for slot in ItemDB.SLOTS:
+		if not G.lane_blueprints.has(String(ad["lanes"][slot])):
+			G.lane_blueprints.append(String(ad["lanes"][slot]))
+	var steps := G.craft_for_ad_steps(ad)
+	check(steps > G.EIGHTBALL_CRAFTS_PER_GO, "a build missing most things has more to craft than one 8-Ball go (%d steps)" % steps)
+	var n0 := G.stash.size()
+	var made := G.craft_for_ad(ad)
+	check(made.size() > G.EIGHTBALL_CRAFTS_PER_GO and G.stash.size() > n0, "CRAFT WHAT I CAN makes all of it at once (%d things)" % made.size())
+	check(G.craft_for_ad_steps(ad) < steps, "and leaves less to do (%d)" % G.craft_for_ad_steps(ad))
+
+
+# ----------------------------------------------------------------------- blocked changes
+func _blocked() -> void:
+	var G := GameState
+	G.new_game()
+	_toasts.clear()
+	G.equip(987654)
+	check(_toasted("that part is gone"), "equipping a part that's gone says so")
+	G.set_tank_fuel(0, "fuel_ion")
+	check(_toasted("build its still first"), "loading a fuel with no still says to build it")
+	G.set_tank_fuel(3, "fuel_lard")
+	check(_toasted("your chassis has 1 mount"), "loading a mount you don't have says how many you have")
+	G.cash = 100000
+	G.cat_queue = ["long"]
+	var e := G.hire_cat()
+	var mine := int(G.equipped["nozzle"])
+	_toasts.clear()
+	check(not G.crew_assign(int(e["id"]), mine) and _toasted("you're wearing it"), "giving a cat the part you wear says why it can't")
+	var lance := _give("nozzle_lance_t1", 2)
+	G.crew_assign(int(e["id"]), int(lance["uid"]))
+	G.crew_send(int(e["id"]), "outskirts", 1, 15)
+	_toasts.clear()
+	G.equip(int(lance["uid"]))
+	check(int(G.equipped["nozzle"]) == mine and _toasted("it's out with %s on an expedition" % e["name"]), "equipping a part out on an expedition says where it is")
+	_toasts.clear()
+	G.crew_strip(int(e["id"]))
+	check(_toasted("is out on an expedition: its kit can't change"), "changing an away cat's kit says why")
+	G.crew_recall(int(e["id"]))
+	G.crew.clear()
+
+
+func _held() -> void:
+	var G := GameState
+	G.new_game()
+	G.stats["best_threat"] = 30
+	G.cash = 100000
+	var ad := BuildAds.get_ad("grease_bomber")
+	var nz := String(ad["lanes"]["nozzle"])
+	var good := _give("nozzle_%s_t4" % nz, 3)
+	G.cat_queue = ["long"]
+	var e := G.hire_cat()
+	G.crew_assign(int(e["id"]), int(good["uid"]))
+	var h := G.ad_parts_held(ad, 0)
+	check(h.size() == 1 and String(h[0]).contains("%s wears it" % e["name"]), "the build's best nozzle on a cat is reported as kept off (%s)" % str(h))
+	G.order_ad("grease_bomber")
+	var r := G.equip_best()
+	check(String(r.get("held", "")).begins_with("Kept off: ") and int(G.equipped["nozzle"]) != int(good["uid"]), "EQUIP BEST says what a cat's wearing kept off (and leaves it on the cat)")
+	G.crew_send(int(e["id"]), "outskirts", 1, 15)
+	check(String(G.ad_parts_held(ad, 0)[0]).contains("out with %s" % e["name"]), "out on a trip, it says so")
+	G.crew_recall(int(e["id"]))
+	check(G.ad_parts_held(ad, int(e["id"])).is_empty(), "for the cat itself, nothing is held")
+	G.crew.clear()
+	G.eightball = {}
+
+
+# ----------------------------------------------------------------------- cats
+func _cats() -> void:
+	var G := GameState
+	G.new_game()
+	check(WorldDB.CATS.has("hoarder") and WorldDB.CATS.has("eldritch") and WorldDB.CREW_PERKS.has("hoarder") and WorldDB.CREW_PERKS.has("eldritch"), "two new cats, with knacks")
+	check(ResourceLoader.exists("res://assets/sprites/cats/cat_hoarder.png") and ResourceLoader.exists("res://assets/sprites/cats/cat_eldritch.png") and Art.def("cat_eldritch").size() > 0, "and their pictures")
+	check(float(WorldDB.CATS["eldritch"]["weight"]) < float(WorldDB.CATS["radiant"]["weight"]), "the Eldritch cat is the rarest")
+	var em0 := 0
+	for m in G.exo_mats:
+		em0 += int(G.exo_mats[m])
+	G.cat_queue = ["hoarder"]
+	var r := G.high_five()
+	var em1 := 0
+	for m in G.exo_mats:
+		em1 += int(G.exo_mats[m])
+	check(r["kind"] == "exomat" and em1 - em0 == int(r["amount"]) and int(r["amount"]) >= Balance.CAT_EXO_MIN and int(r["amount"]) <= Balance.CAT_EXO_MAX, "a Hoarder cat brings %s" % r["text"])
+	G.cat_queue = ["eldritch"]
+	var n := G.stash.size()
+	r = G.high_five()
+	check(r["kind"] == "keystone" and G.stash.size() == n + 1 and ItemDB.part_def(String(G.stash[-1]["base"])).has("keystone"), "an Eldritch cat brings a keystone (%s)" % r.get("text", ""))
+	check(G.cat_reward_name("hoarder") == "EXOTIC MATERIAL" and G.cat_reward_name("eldritch") == "A KEYSTONE", "the counter names what they bring")
+
+
+func _machine() -> void:
+	var G := GameState
+	G.new_game()
+	var fived := []
+	var cb := func(res): fived.append(res)
+	G.cat_fived.connect(cb)
+	G.cat_queue = ["long", "long", "long", "long"]
+	G.cat_acc = 0.0
+	G._tick_systems(G.cat_interval() * 2.5, G.now())
+	check(G.cat_queue.size() >= 4 and fived.is_empty(), "without the High-Five Machine, cats wait")
+	G.upgrades["five_machine"] = 1
+	G.cat_queue = ["long", "long", "long", "long"]
+	G.cat_acc = 0.0
+	G.five_acc = 0.0
+	G._tick_systems(G.cat_interval() / Balance.FIVE_MACHINE_RATE + 0.01, G.now())
+	check(fived.size() == 1 and bool(fived[0].get("machine", false)) and String(fived[0]["kind"]) == "cash", "the machine high-fives one cat per two that arrive (%d)" % fived.size())
+	G.set_five_machine(false)
+	G._tick_systems(G.cat_interval() * 4.0, G.now())
+	check(fived.size() == 1 and not G.five_machine_running(), "switched off, it stops")
+	G.set_five_machine(true)
+	G.save_game()
+	G._reset_state()
+	G.load_game()
+	check(G.five_on and int(G.upgrades["five_machine"]) == 1, "it's saved")
+	G.cat_fived.disconnect(cb)
+
+
+# ----------------------------------------------------------------------- the Loadout's filters
+func _loadout_filters() -> void:
+	var G := GameState
+	G.new_game()
+	var hub = load("res://scenes/hub.tscn").instantiate()
+	add_child(hub)
+	await _frames(4)
+	var tab: LoadoutTab = hub.loadout_tab
+	var key := _give("key_blood_line", 3)
+	var exo := _give("exo_lard_igniter_1", 3)
+	var locked := _give("nozzle_fan_t2", 2)
+	G.set_locked(int(locked["uid"]), true)
+	for k in ["unlocked", "exotic", "keystone"]:
+		check(tab._show_ids.has(k), "the Loadout can show %s parts" % k)
+	tab._show_i = tab._show_ids.find("keystone")
+	check(tab._item_matches_filter(key) and not tab._item_matches_filter(exo), "KEYSTONES: keystones only")
+	tab._show_i = tab._show_ids.find("exotic")
+	check(tab._item_matches_filter(exo) and not tab._item_matches_filter(key), "EXOTICS: exotics only")
+	tab._show_i = tab._show_ids.find("unlocked")
+	check(not tab._item_matches_filter(locked) and tab._item_matches_filter(key), "UNLOCKED: everything not locked")
+	tab._show_i = 0
+	hub.queue_free()
+	await _frames(2)
+
+
+# ----------------------------------------------------------------------- the custom order editor
+func _editor() -> void:
+	var G := GameState
+	G.new_game()
+	var tab := ShowroomTab.new()
+	tab.size = Vector2(1000, 600)
+	add_child(tab)
+	await _frames(1)
+	var id := G.new_custom_ad("grease_bomber")
+	tab.show_ad(id)
+	await _frames(2)
+	var kp := tab.find_child("CustomKey", true, false) as SearchPicker
+	check(kp != null and kp.get_item_count() == ItemDB.KEYSTONES.size() + 1, "the keystone list is a SearchPicker with every keystone")
+	var bl := 1 + ItemDB.KEYSTONES.keys().find("blood_line")
+	check(String(kp.choices[bl]["desc"]).contains(String(ItemDB.KEYSTONES["blood_line"]["rule"]).trim_suffix(".")) and kp.tooltip_text.contains("Line slot"), "each keystone shows what it does (and the chosen one's tip)")
+	kp.open()
+	await _frames(1)
+	check(kp.is_open() and kp.shown().size() == kp.get_item_count() and PanelKit.popup_open(kp), "the list opens with every choice, and holds the tab's rebuilds")
+	kp.set_filter("afterburner")
+	check(kp.shown().size() == 1 and String(kp.choices[int(kp.shown()[0])]["text"]).begins_with("AFTERBURNER"), "typing filters the list")
+	kp.set_filter("flow")
+	check(kp.shown().size() >= 1 and kp.shown().size() < kp.get_item_count(), "by what a choice does, too (%d match \"flow\")" % kp.shown().size())
+	var ab := 1 + ItemDB.KEYSTONES.keys().find("afterburner")
+	(kp._list.get_node("Choice%d" % ab) as Button).pressed.emit()
+	check(not kp.is_open() and kp.selected == ab, "picking a row closes the list")
+	await _frames(2)
+	check(BuildAds.key_id(G.custom_ad(id)) == "afterburner", "and sets it")
+	var ex := tab.find_child("CustomExotic", true, false) as SearchPicker
+	check(ex != null and ex.get_item_count() > 20 and String(ex.choices[1]["desc"]) != "", "the exotic list says what each exotic does")
+	var af := tab.find_child("CustomAff0", true, false) as SearchPicker
+	check(af != null and String(af.choices[1]["desc"]).contains("up to"), "and each affix its range")
+	check(tab.find_child("PicksDo", true, false) != null and (tab.find_child("PicksDo", true, false) as RichTextLabel).get_parsed_text().contains("AFTERBURNER"), "WHAT YOUR PICKS DO lists the keystone's rule")
+	G.delete_custom_ad(id)
+	tab.queue_free()
+	await _frames(2)
+
+
+# ----------------------------------------------------------------------- set blueprints
+func _set_rows() -> void:
+	var G := GameState
+	G.new_game()
+	var hub = load("res://scenes/hub.tscn").instantiate()
+	add_child(hub)
+	await _frames(4)
+	var pid: String = SetDB.SETS["grease"]["pieces"][0]
+	G.set_blueprints.append(pid)
+	_give(pid, 2, 3)
+	_give(pid, 2, 2)
+	hub.show_tab(hub.TAB_CRAFT)
+	hub.craft_tab.show_page("SETS")
+	await _frames(3)
+	var row := hub.craft_tab.find_child("Piece_" + pid, true, false) as HBoxContainer
+	check(row != null, "a row for each set piece")
+	var b: Button = null
+	for c in row.get_children():
+		if c is Button:
+			b = c
+	var slot_name := String(ItemDB.SLOT_NAMES[SetDB.PIECES[pid]["slot"]]).to_upper()
+	check(b != null and b.text.begins_with("CRAFT " + slot_name) and not b.text.contains("GREASE"), "its button names the slot, not the set (%s)" % (b.text if b else ""))
+	var badge := row.find_child("Owned", true, false) as Label
+	check(badge != null and badge.text == "✓ T3 ×2", "a badge says you own it, its best tier and how many (%s)" % (badge.text if badge else ""))
+	var other: String = SetDB.SETS["grease"]["pieces"][1]
+	var ob: Node = hub.craft_tab.find_child("Piece_" + other, true, false)
+	check(ob != null and (ob.find_child("Owned", true, false) as Label).text == "—", "and a dash for a piece you don't own")
+	hub.queue_free()
+	await _frames(2)
+
+
+func _guide() -> void:
+	var md := Wiki.markdown()
+	check(not md.contains("Tank Mod") and not md.contains("tank mod,") and not md.contains("Recalibrat"), "the guide has no tank mods and no recalibrating")
+	check(md.contains("High-Five Machine") and md.contains("Hoarder cat") and md.contains("Eldritch cat"), "it has the new cats and the High-Five Machine")
+	check(md.contains("then the chassis (T1"), "and says the chassis gives the capacity")

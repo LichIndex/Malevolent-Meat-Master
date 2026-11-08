@@ -216,8 +216,7 @@ func _dump_kit(path: String) -> void:
 	for t in gs.tanks:
 		if String(t["fuel"]) == "":
 			continue
-		var mi := gs.find_item(int(t["mod"]))
-		tanks.append([String(t["fuel"]), spec.call(mi) if not mi.is_empty() else null])
+		tanks.append([String(t["fuel"]), null])
 	var stills := {}
 	for p in gs.plots:
 		if String(p["fuel"]) == "":
@@ -303,10 +302,6 @@ func kit_metrics() -> Dictionary:
 	for slot in ItemDB.SLOTS:
 		items.append(gs.find_item(int(gs.equipped.get(slot, 0))))
 		names.append(slot)
-	for t in gs.tanks:
-		if String(t["fuel"]) != "":
-			items.append(gs.find_item(int(t["mod"])))
-			names.append("mod_" + String(t["fuel"]).trim_prefix("fuel_"))
 	var low := []
 	var t4 := 0
 	var tmin := 4
@@ -451,9 +446,6 @@ func _spend_extra() -> void:
 	var worn := []
 	for slot in ItemDB.SLOTS:
 		worn.append(int(gs.equipped.get(slot, 0)))
-	for t in gs.tanks:
-		if String(t["fuel"]) != "":
-			worn.append(int(t["mod"]))
 	for uid in worn:
 		var it := gs.find_item(uid)
 		if it.is_empty():
@@ -594,12 +586,7 @@ func _gain_craft(base: String) -> float:
 	var cur := int(gs.equipped.get(slot, 0))
 	# v0.6: a player raises a new tier's part to at least the quality of the one it replaces,
 	# so it is judged at that quality (it is worn once it wins; _grow_parts raises it)
-	var worn := gs.find_item(cur) if slot != "tankmod" else {}
-	if slot == "tankmod":
-		for t in gs.tanks:
-			var mi := gs.find_item(int(t["mod"]))
-			if not mi.is_empty():
-				worn = mi if worn.is_empty() or int(mi["quality"]) < int(worn["quality"]) else worn
+	var worn := gs.find_item(cur)
 	if not worn.is_empty():
 		q = maxi(q, int(worn["quality"]))
 	var uid0 := gs.next_uid
@@ -608,14 +595,12 @@ func _gain_craft(base: String) -> float:
 	var affs: Array = worn.get("affixes", []).duplicate(true) if not worn.is_empty() else []
 	var it := gs.make_item(base, q, affs, "")
 	gs.stash.append(it)
-	if slot != "tankmod":
-		gs.equipped[slot] = it["uid"]
-		gs._fix_tanks()
+	gs.equipped[slot] = it["uid"]
+	gs._fix_tanks()
 	_assign_tanks()
 	var g := _kit_power() / maxf(_p0, 1e-6)
-	if slot != "tankmod":
-		gs.equipped[slot] = cur
-		gs._fix_tanks()
+	gs.equipped[slot] = cur
+	gs._fix_tanks()
 	gs.stash.erase(it)
 	gs.next_uid = uid0
 	_assign_tanks()
@@ -676,9 +661,6 @@ func _buy_one() -> bool:
 		var base := _next_part(slot)
 		if base != "" and _gain_craft(base) > 1.0:
 			opts.append([4.0, gs.craft_cost(base), "gear", _craft.bind(base)])
-	var mod := _next_part("tankmod")
-	if mod != "" and _gain_craft(mod) > 1.0:
-		opts.append([2.0, gs.craft_cost(mod), "gear", _craft.bind(mod)])
 	# set pieces: blueprints with shards, then craft
 	var want_set := _target_set()
 	if want_set != "":
@@ -692,15 +674,12 @@ func _buy_one() -> bool:
 				# v0.6: re-craft a set piece at the new tier once it opens (set pieces keep the tier they were made at)
 				opts.append([4.0, gs.craft_cost(pid), "gear", _craft_set.bind(pid)])
 	_grow_parts(want_set, opts)
-	# quality upgrades on equipped parts and mounted tank mods (v0.6: once Infested is open the
+	# quality upgrades on equipped parts (v0.6: once Infested is open the
 	# endgame is the gear, so these come first; before, they wait behind facilities and stills)
 	var q_w := 10.0 if _farming() else 1.2
 	var upq := []
 	for slot in ItemDB.SLOTS:
 		upq.append(gs.find_item(int(gs.equipped.get(slot, 0))))
-	for t in gs.tanks:
-		if String(t["fuel"]) != "":
-			upq.append(gs.find_item(int(t["mod"])))
 	for it in upq:
 		if not it.is_empty() and int(it["quality"]) < 4:
 			opts.append([q_w, gs.upgrade_quality_cost(it), "gear", gs.upgrade_quality.bind(int(it["uid"]))])
@@ -801,13 +780,7 @@ func _owns(base: String) -> bool:
 ## preferring the strategy's lanes. T0 starters are never crafted.
 func _next_part(slot: String) -> String:
 	var gs := GameState
-	var cur_tier := -1
-	if slot == "tankmod":
-		for t in gs.tanks:
-			var mi := gs.find_item(int(t["mod"]))
-			cur_tier = maxi(cur_tier, gs.item_tier(mi) if not mi.is_empty() else -1)
-	else:
-		cur_tier = gs.item_tier(gs.find_item(int(gs.equipped.get(slot, 0))))
+	var cur_tier := gs.item_tier(gs.find_item(int(gs.equipped.get(slot, 0))))
 	var top := gs.max_craft_tier()
 	if cur_tier >= top:
 		return ""
@@ -847,7 +820,7 @@ func _craft_set(pid: String) -> bool:
 ## lane it likes and raises the new part's quality until it wins the slot.
 func _grow_parts(want_set: String, opts: Array) -> void:
 	var gs := GameState
-	for slot in ItemDB.SLOTS + ["tankmod"]:
+	for slot in ItemDB.SLOTS:
 		var cand := _growth_candidate(slot, want_set)
 		if cand.is_empty():
 			continue
@@ -873,7 +846,7 @@ func _reforge_lane(slot: String, cand: Dictionary) -> String:
 	if liked.has(own) or (liked.is_empty() and ok.call(own)):
 		return ""
 	var order := liked.duplicate()
-	var cur := gs.find_item(int(gs.equipped.get(slot, 0))) if slot != "tankmod" else {}
+	var cur := gs.find_item(int(gs.equipped.get(slot, 0)))
 	if not cur.is_empty():
 		order.append(gs.item_lane(cur))
 	for l in ItemDB.lanes_for_slot(slot):
@@ -890,32 +863,20 @@ func _farming() -> bool:
 	return int(GameState.stats["best_threat"]) >= EndgameDB.INFESTED_FROM + 1
 
 
-## The best stash part above the tier worn in a slot (for tank mods: the lowest mounted
-## mod), in a lane the strategy likes (or the worn part's lane), or a target-set piece.
+## The best stash part above the tier worn in a slot, in a lane the strategy likes (or the worn part's lane), or a target-set piece.
 func _growth_candidate(slot: String, want_set: String) -> Dictionary:
 	var gs := GameState
 	var worn_tier := 99
 	var worn_uids := {}
 	var worn_lane := ""
-	if slot == "tankmod":
-		for t in gs.tanks:
-			if String(t["fuel"]) == "":
-				continue
-			var mi := gs.find_item(int(t["mod"]))
-			worn_tier = mini(worn_tier, gs.item_tier(mi) if not mi.is_empty() else -1)
-			if not mi.is_empty():
-				worn_uids[int(mi["uid"])] = true
-	else:
-		var cur := gs.find_item(int(gs.equipped.get(slot, 0)))
-		worn_tier = gs.item_tier(cur)
-		worn_uids[int(cur.get("uid", -1))] = true
-		worn_lane = gs.item_lane(cur)
+	var cur := gs.find_item(int(gs.equipped.get(slot, 0)))
+	worn_tier = gs.item_tier(cur)
+	worn_uids[int(cur.get("uid", -1))] = true
+	worn_lane = gs.item_lane(cur)
 	if worn_tier == 99:
 		return {}
 	var liked: Array = strat.get("lanes", {}).get(slot, [])
-	var worn_set := ""
-	if slot != "tankmod":
-		worn_set = gs.item_set(gs.find_item(int(gs.equipped.get(slot, 0))))
+	var worn_set := gs.item_set(gs.find_item(int(gs.equipped.get(slot, 0))))
 	var cand := {}
 	for it in gs.stash:
 		if gs.item_slot(it) != slot or worn_uids.has(int(it["uid"])) or gs.item_tier(it) <= worn_tier:
@@ -1062,7 +1023,7 @@ func _set_nudge(want_set: String) -> float:
 	return 1.0 + 0.04 * n
 
 
-## Mount fuels by preference (min_maxer: whatever estimates best) and the biggest tank mods.
+## Mount fuels by preference (min_maxer: whatever estimates best).
 func _assign_tanks() -> void:
 	var gs := GameState
 	var built := gs.built_fuels()
@@ -1087,14 +1048,8 @@ func _assign_tanks() -> void:
 		for fid in built:
 			if not order.has(fid):
 				order.append(fid)
-	var mods := []
-	for it in gs.stash:
-		if gs.item_slot(it) == "tankmod":
-			mods.append(it)
-	mods.sort_custom(func(a, b): return gs.item_primary_lane(a) > gs.item_primary_lane(b))
 	for i in gs.tanks.size():
 		gs.tanks[i]["fuel"] = order[i] if i < order.size() else ""
-		gs.tanks[i]["mod"] = int(mods[i]["uid"]) if i < mods.size() else 0
 	gs._fix_tanks()
 
 
@@ -1105,9 +1060,7 @@ func _tidy_stash() -> void:
 	var keep := {}
 	for slot in ItemDB.SLOTS:
 		keep[int(gs.equipped.get(slot, 0))] = true
-	for t in gs.tanks:
-		keep[int(t["mod"])] = true
-	for slot in ItemDB.SLOTS + ["tankmod"]:          # v0.6: and the part being grown into each slot
+	for slot in ItemDB.SLOTS:          # v0.6: and the part being grown into each slot
 		var c := _growth_candidate(slot, want_set)
 		if not c.is_empty():
 			keep[int(c["uid"])] = true
@@ -1123,8 +1076,7 @@ func _tidy_stash() -> void:
 	for slot in by_slot:
 		var items: Array = by_slot[slot]
 		items.sort_custom(func(a, b): return gs.item_primary_lane(a) * (1.0 + 0.1 * a["affixes"].size()) > gs.item_primary_lane(b) * (1.0 + 0.1 * b["affixes"].size()))
-		var spare := 2 if slot == "tankmod" else 1
-		for k in range(spare, items.size()):
+		for k in range(1, items.size()):
 			gs.scrap(int(items[k]["uid"]))
 
 

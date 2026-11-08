@@ -12,7 +12,7 @@ extends EffectMechanics
 
 ## Saved in player saves (part ids are "<slot>_<id>_t<tier>"). Empty = the file name.
 @export var id: String = ""
-## Which gun slot: line, nozzle, chassis, pump, igniter, filter, shroud, tankmod.
+## Which gun slot: line, nozzle, chassis, pump, igniter, filter, shroud.
 @export var slot: String = "line"
 ## Sort order within the slot (lists, the Workbench). The lowest is the lane
 ## every new game already has the blueprint for.
@@ -64,7 +64,7 @@ func _validate_property(p: Dictionary) -> void:
 		p["hint_string"] = ",".join(PackedStringArray(["none"] + ItemDB.STATS.keys()))
 	elif p["name"] == "slot":
 		p["hint"] = PROPERTY_HINT_ENUM
-		p["hint_string"] = ",".join(PackedStringArray(ItemDB.SLOTS + ["tankmod"]))
+		p["hint_string"] = ",".join(PackedStringArray(ItemDB.SLOTS))
 
 
 func lines() -> Array:

@@ -5,6 +5,8 @@
         # ad_relab_b093.json: the same picks measured again with map bosses in the game (its lab
         # number and gains replace the others; a pick that no longer clears its bar is dropped);
         # v0.9.4, ad_relab_b094.json: again, with fuel reactions and the lifted sets
+        # v0.9.7, ad_relab_b097.json: again, with tank mods gone (no "mod" lane; the seven builds
+        # with the Shoggoth Bladder keystone on a tank have no keystone)
 
 Each ad: the pool build's parts (tools/showroom/pool_v089.json, from the lab's pool_builds state),
 its copy (ad_copy.py), its lab number and its exotic upgrade (the lab's ad_pool report: the threat
@@ -60,7 +62,6 @@ KEY_LINE = {
     "flashpoint": "Flashpoint keystone: a stack's whole burn lands the instant it hits. Nothing lingers, so longer burns do nothing here.",
     "fever_grip": "Fever Grip keystone: +1% stack damage for every 4% heat. Keep it warm, but overheating skips your armor.",
     "double_distill": "Double Distill keystone: +130% stack damage, for 1.5 fuel a unit and a little more heat.",
-    "shoggoth_bladder": "Shoggoth Bladder keystone on the first tank: every kill its fuel makes refills 2 units.",
     "afterburner": "Afterburner keystone: above 75% heat the flow goes up instead of down. Run hot.",
     "backdraft_ring": "Backdraft Ring keystone: a 360-degree ring of fire 390 px out. No aiming.",
 }
@@ -109,9 +110,6 @@ LANE = {
     "rack": ("a Rack", "+1 tank mount"),
     "carousel": ("a Carousel", "0.1 s swaps that hit harder right after"),
     "saddle": ("a Saddle Tank", "one mount, triple the capacity and regen"),
-    "jerrycan": ("Jerrycans", "+40% capacity"),
-    "drip": ("Drip Bottles", "small tanks that refill fast"),
-    "primer": ("Primer Cells", "the first 25 units from a full tank hit +60% harder"),
 }
 
 
@@ -145,11 +143,19 @@ def how(b: dict) -> list[str]:
     shape = [_part(b["lanes"][s]) for s in ("nozzle", "line", "igniter") if s != key_slot]
     out.append(_and(shape)[0].upper() + _and(shape)[1:] + ".")
     rig = [_part(b["lanes"][s]) for s in ("pump", "filter", "shroud") if s != key_slot]
-    tanks = [_part(b["lanes"]["chassis"])] if key_slot != "chassis" else []
-    if key_slot != "tankmod":
-        tanks.append(_part(b["mod"]))
-    out.append(_and(rig)[0].upper() + _and(rig)[1:] + ". Tanks: " + _and(tanks) + ".")
+    line = _and(rig)[0].upper() + _and(rig)[1:] + "."
+    if key_slot != "chassis":
+        line += " Tanks: " + _part(b["lanes"]["chassis"]) + "."
+    out.append(line)
     return out
+
+
+def _retire_tank_mods(pool: dict) -> None:
+    """v0.9.7: tank mods are gone: no tank-mod lane, and a keystone that sat on a tank is dropped."""
+    for b in pool.values():
+        b.pop("mod", None)
+        if b.get("key") and b["key"][0] == "tankmod":
+            b["key"] = None
 
 
 def _gd(v) -> str:
@@ -189,7 +195,7 @@ def ad_block(bid: str, b: dict, lab: dict, muts: dict, relab: dict) -> str:
         f"{t}],",
         f'{t}"set": {_gd(b["set"])}, "dest": {_gd(b["dest"])}, "fuels": {_gd(b["fuels"])},',
         f"{t}\"lanes\": {{{lanes}}},",
-        f'{t}"key": {_gd(b["key"] or [])}, "mod": {_gd(b["mod"])}, "aff": {_gd(b["aff"])},',
+        f'{t}"key": {_gd(b["key"] or [])}, "aff": {_gd(b["aff"])},',
         f'{t}"lab": {float(L["lab"]):.2f}, "upgrade": {upgrade},',
     ]
     m, g = best_mutation(muts.get(bid, {}))
@@ -206,6 +212,7 @@ def ad_block(bid: str, b: dict, lab: dict, muts: dict, relab: dict) -> str:
 
 def main(lab_path: str, mut_path: str = "", relab_path: str = "") -> None:
     pool = json.loads((HERE / "pool_v089.json").read_text())
+    _retire_tank_mods(pool)
     lab = json.loads(Path(lab_path).read_text())
     muts = json.loads(Path(mut_path).read_text()) if mut_path else {}
     relab = json.loads(Path(relab_path).read_text()) if relab_path else {}

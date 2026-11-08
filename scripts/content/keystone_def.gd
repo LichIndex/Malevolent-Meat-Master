@@ -39,7 +39,7 @@ func _validate_property(p: Dictionary) -> void:
 		p["hint_string"] = ",".join(PackedStringArray(["none"] + ItemDB.STATS.keys()))
 	elif p["name"] == "slot":
 		p["hint"] = PROPERTY_HINT_ENUM
-		p["hint_string"] = ",".join(PackedStringArray(ItemDB.SLOTS + ["tankmod"]))
+		p["hint_string"] = ",".join(PackedStringArray(ItemDB.SLOTS))
 
 
 func lines() -> Array:

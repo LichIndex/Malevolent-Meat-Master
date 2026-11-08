@@ -1,5 +1,5 @@
 extends Node
-## v0.4 test: archetype lanes, keystones, the reroll ladder, the Library,
+## v0.4 test: archetype lanes, keystones, the reroll ladder,
 ## re-forging, loadouts and build codes, Infested salvage, targeted loot, the
 ## weekly Gauntlet, save/load, then a sweep of short headless runs (one per
 ## lane, keystone, new fuel, new set, plus Infested and Gauntlet runs) so
@@ -41,7 +41,7 @@ func _ready() -> void:
 	_lanes()
 	_keystones()
 	_ladder()
-	_reforge_and_library()
+	_reforge()
 	_loadouts()
 	_endgame()
 	_save_roundtrip()
@@ -92,16 +92,16 @@ func _build_fuel(fid: String, plot := 1) -> void:
 
 # ======================================================================= content
 func _content() -> void:
-	check(ItemDB.ARCHETYPES.size() == 24, "24 archetype lanes loaded (%d)" % ItemDB.ARCHETYPES.size())
+	check(ItemDB.ARCHETYPES.size() == 21, "21 archetype lanes loaded (%d; v0.9.7 cut the tank mods' 3)" % ItemDB.ARCHETYPES.size())
 	var missing := []
 	for lane in ItemDB.ARCHETYPES:
 		for t in range(1, 5):
 			if not ItemDB.PARTS.has(ItemDB.lane_part(lane, t)):
 				missing.append(ItemDB.lane_part(lane, t))
 	check(missing.is_empty(), "every lane has T1-T4 parts %s" % str(missing))
-	for slot in ItemDB.SLOTS + ["tankmod"]:
+	for slot in ItemDB.SLOTS:
 		check(ItemDB.lanes_for_slot(slot).size() == 3, "%s has 3 lanes" % slot)
-	check(ItemDB.KEYSTONES.size() == 8, "8 keystones")
+	check(ItemDB.KEYSTONES.size() == 7, "7 keystones (v0.9.7: the Shoggoth Bladder went with the tank mods)")
 	for k in ItemDB.KEYSTONES:
 		check(ItemDB.PARTS.has("key_" + k), "keystone part key_%s" % k)
 	check(FuelDB.FUELS.has("fuel_rad") and FuelDB.FUELS.has("fuel_fryer") and FuelDB.FUELS.size() == 7, "7 fuels incl. Rad Syrup and Fryer Oil")
@@ -121,7 +121,7 @@ func _content() -> void:
 	var it: Dictionary = G._sanitize_item(old)
 	check(it["base"] == "line_gusher_t3" and int(it["quality"]) == 3 and it["affixes"].size() == 1, "retired line_artery -> line_gusher_t3 (%s)" % it.get("base", ""))
 	var old2: Dictionary = G._sanitize_item({"uid": 6, "base": "tankmod_tanker", "quality": 1, "affixes": [], "behavior": ""})
-	check(old2["base"] == "tankmod_jerrycan_t4", "retired tankmod_tanker -> tankmod_jerrycan_t4")
+	check(old2.is_empty() and G.retired_tank_mod_tier("tankmod_tanker") == 4, "v0.9.7: an old tank mod loads as nothing (it's scrapped as a T4)")
 	check(G.make_item("chassis_twin", 1, [])["base"] == "chassis_carousel_t2", "make_item migrates old ids")
 
 
@@ -158,14 +158,6 @@ func _lanes() -> void:
 		var lo: Dictionary = G.compute_loadout()
 		sh[lane] = [float(lo["heat_cap"]), float(lo["cool"])]
 	check(sh["heatsink"][1] > sh["insulated"][1] and sh["insulated"][0] > sh["heatsink"][0], "shroud: Heatsink cools faster, Insulated holds more %s" % str(sh))
-	_fresh()
-	var tm := {}
-	for lane in ItemDB.lanes_for_slot("tankmod"):
-		var m := _give(ItemDB.lane_part(lane, 3))
-		G.set_tank_mod(0, m["uid"])
-		var lo: Dictionary = G.compute_loadout()
-		tm[lane] = [float(lo["tanks"][0]["capacity"]), float(lo["tanks"][0]["regen"])]
-	check(tm["jerrycan"][0] > tm["drip"][0] and tm["drip"][1] > tm["jerrycan"][1], "tank mod: Jerrycan holds more, Drip refills faster %s" % str(tm))
 	# quality scales benefits only (decision 3)
 	var cap_arch: Dictionary = ItemDB.ARCHETYPES["capillary"]
 	var lo_q := _give("line_capillary_t3", 0)
@@ -190,10 +182,7 @@ func _keystones() -> void:
 	for k in ItemDB.KEYSTONES:
 		_fresh()
 		var it := _give("key_" + k, 3)
-		if ItemDB.KEYSTONES[k]["slot"] == "tankmod":
-			G.set_tank_mod(0, it["uid"])
-		else:
-			G.equip(it["uid"])
+		G.equip(it["uid"])
 		var lo: Dictionary = G.compute_loadout()
 		var beh: Dictionary = lo["tanks"][0]["behaviors"]
 		check(not ItemDB.KEYSTONES[k]["mechanics"].is_empty() and beh.has(ItemDB.KEYSTONES[k]["mechanics"].keys()[0]), "keystone %s puts its rule on the gun" % k)
@@ -247,7 +236,7 @@ func _ladder() -> void:
 	check(int(G.mutate_cost(_give("pump_booster_t4", 4))["mutagen"]) == 4 and int(G.mutate_cost(_give("pump_booster_t1", 4))["mutagen"]) == 1, "Mutagen cost 1 at T1, 4 at T4")
 
 
-func _reforge_and_library() -> void:
+func _reforge() -> void:
 	_fresh()
 	G.lane_blueprints = G._starter_lanes()
 	var it := _give("nozzle_lance_t3", 3, [{"id": ItemDB.AFFIXES.keys()[0], "value": 0.1}], "")
@@ -256,7 +245,7 @@ func _reforge_and_library() -> void:
 	var mats_before: float = float(G.mats["bits"])
 	check(G.reforge(it["uid"], "fan") and it["base"] == "nozzle_fan_t3" and int(it["quality"]) == 3 and it["affixes"].size() == 1, "re-forge Lance -> Fan keeps tier, quality, affixes")
 	check(float(G.mats["bits"]) < mats_before, "re-forge costs materials")
-	# scrapping teaches the lane and fills the Library
+	# scrapping teaches the lane (v0.9.7: the Library is gone)
 	var aid: String = ItemDB.AFFIXES.keys()[1]
 	var ad: Dictionary = ItemDB.AFFIXES[aid]
 	var big := _give("nozzle_bloom_t2", 4, [{"id": aid, "value": ItemDB.affix_best(aid) * 1.6}])
@@ -265,10 +254,7 @@ func _reforge_and_library() -> void:
 	G.scrap(big["uid"])
 	check(G.lane_blueprints.has("bloom"), "scrapping a Bloom part teaches the Bloom lane")
 	check(G.mutagen == mg + 5, "scrapping a Malevolent part gives 5 Mutagen")
-	check(G.library_for("nozzle").has(aid), "Library records the scrapped affix")
-	var tuned := _give("nozzle_fan_t3", 2, [{"id": ItemDB.AFFIXES.keys()[0], "value": 0.01}])
-	check(G.recalibrate(tuned["uid"], 0, aid), "recalibrate from the Library")
-	check(absf(float(tuned["affixes"][0]["value"])) <= absf(ItemDB.affix_best(aid)) * 1.0 + 0.0001, "recalibrated value capped at the part's quality")
+	check(not ("library" in G) and not G.has_method("recalibrate"), "no Library, no recalibrating")
 	check(G.craft_lane("bloom", 1).size() > 0, "craft a learned lane")
 	check(G.craft_lane("vent", 1).is_empty(), "can't craft an unknown lane")
 
@@ -367,7 +353,6 @@ func _endgame() -> void:
 func _save_roundtrip() -> void:
 	_fresh()
 	G.lane_blueprints = ["gusher", "fan"]
-	G.library = {"line": {ItemDB.AFFIXES.keys()[0]: 0.33}}
 	G.mutagen = 17
 	G.save_loadout("Keep me", "note")
 	G.board = [{"week": 1, "threat": 30, "time": 1.0, "fuel": "fuel_lard", "code": "", "date": "x"}]
@@ -377,7 +362,7 @@ func _save_roundtrip() -> void:
 	check(G.loadouts.is_empty(), "a reset clears loadouts")
 	check(G.load_game(), "load the saved game")
 	check(G.loadouts.size() == 1 and G.loadouts[0]["name"] == "Keep me", "loadouts survive save/load")
-	check(G.mutagen == 17 and G.lane_blueprints.has("fan") and is_equal_approx(float(G.library["line"].values()[0]), 0.33), "Mutagen, blueprints and Library survive save/load")
+	check(G.mutagen == 17 and G.lane_blueprints.has("fan"), "Mutagen and blueprints survive save/load")
 	check(G.board.size() == 1 and G.featured_slot("outskirts") == "pump", "board and target pick survive save/load")
 	# a v0.3 save (version 2, retired part ids) imports into v0.4
 	var f := FileAccess.open(G.save_path, FileAccess.READ)
@@ -404,7 +389,7 @@ func _save_roundtrip() -> void:
 		check(G.has_v03_save() and G.import_v03(), "import a v0.3 save")
 		check(G.find_item(1)["base"] == "line_gusher_t3" and G.find_item(2)["base"] == "nozzle_bloom_t3" and int(G.find_item(1)["quality"]) == 3, "v0.3 parts became lane parts")
 		check(G.lane_blueprints.has("bloom") and G.lane_blueprints.has("gusher"), "imported parts teach their lanes")
-		check(int(G.tanks[0]["mod"]) == 3 and G.find_item(3)["base"] == "tankmod_jerrycan_t3", "tank mods carried over")
+		check(G.find_item(3).is_empty() and not G.tanks[0].has("mod") and String(G.load_notes[0]).begins_with("Tank mods are gone: 1 scrapped"), "v0.9.7: its tank mod is scrapped, and you're told")
 		if had:                                 # put the real v0.3 save back exactly as it was
 			var r := FileAccess.open(path, FileAccess.WRITE)
 			r.store_string(backup)
@@ -417,17 +402,14 @@ func _save_roundtrip() -> void:
 
 # ======================================================================= sim sweep
 func _base_job(id: String) -> Dictionary:
-	return {"id": id, "parts": {}, "tankmods": [], "fuels": ["fuel_lard"], "start": 6.0, "sets": [], "keystone": ""}
+	return {"id": id, "parts": {}, "fuels": ["fuel_lard"], "start": 6.0, "sets": [], "keystone": ""}
 
 
 func _make_jobs() -> void:
-	for slot in ItemDB.SLOTS + ["tankmod"]:
+	for slot in ItemDB.SLOTS:
 		for lane in ItemDB.lanes_for_slot(slot):
 			var j := _base_job("lane_" + lane)
-			if slot == "tankmod":
-				j["tankmods"] = [ItemDB.lane_part(lane, 3)]
-			else:
-				j["parts"][slot] = ItemDB.lane_part(lane, 3)
+			j["parts"][slot] = ItemDB.lane_part(lane, 3)
 			if slot == "chassis" and lane != "saddle":
 				j["fuels"] = ["fuel_lard", "fuel_thermite"]
 			jobs.append(j)
@@ -468,11 +450,7 @@ func _setup_job(j: Dictionary) -> void:
 		_wear(base, 3)
 	if j["keystone"] != "":
 		var kit := _give("key_" + String(j["keystone"]), 3)
-		if ItemDB.KEYSTONES[j["keystone"]]["slot"] == "tankmod":
-			j["tankmods"] = ["key_" + String(j["keystone"])]
-			G.stash.erase(kit)
-		else:
-			G.equip(kit["uid"])
+		G.equip(kit["uid"])
 	for sid in j["sets"]:
 		for pid in SetDB.SETS[sid]["pieces"]:
 			var sp := _give(pid, 3)
@@ -487,9 +465,6 @@ func _setup_job(j: Dictionary) -> void:
 	G._fix_tanks()
 	for i in mini(j["fuels"].size(), G.tanks.size()):
 		G.set_tank_fuel(i, j["fuels"][i])
-	for i in mini(j["tankmods"].size(), G.tanks.size()):
-		var m := _give(j["tankmods"][i], 3)
-		G.set_tank_mod(i, m["uid"])
 	G.destination = "outskirts"
 	G.stats["best_threat"] = 30
 	G.gauntlet_armed = bool(j.get("gauntlet", false))

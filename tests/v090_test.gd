@@ -56,10 +56,10 @@ func _frames(n := 2) -> void:
 
 func _identity() -> void:
 	var dir := String(ProjectSettings.get_setting("application/config/custom_user_dir_name"))
-	check(dir in ["MalevolentMeatMaster_v090", "MalevolentMeatMaster_v091", "MalevolentMeatMaster_v092", "MalevolentMeatMaster_v093", "MalevolentMeatMaster_v094", "MalevolentMeatMaster_v095", "MalevolentMeatMaster_v096"] and GameState.SAVE_PATH == "user://meatmaster_%s_save.json" % dir.trim_prefix("MalevolentMeatMaster_"), "this build keeps its own save folder and file")
+	check(dir in ["MalevolentMeatMaster_v090", "MalevolentMeatMaster_v091", "MalevolentMeatMaster_v092", "MalevolentMeatMaster_v093", "MalevolentMeatMaster_v094", "MalevolentMeatMaster_v095", "MalevolentMeatMaster_v096", "MalevolentMeatMaster_v097"] and GameState.SAVE_PATH == "user://meatmaster_%s_save.json" % dir.trim_prefix("MalevolentMeatMaster_"), "this build keeps its own save folder and file")
 	var e: Array = GameState.OLD_SAVES[GameState.OLD_SAVES.find_custom(func(x): return str(x[0]) == "v0.8.9")]
-	check(str(GameState.OLD_SAVES[0][0]) in ["v0.8.9", "v0.9.0", "v0.9.1", "v0.9.2", "v0.9.3", "v0.9.4", "v0.9.5"] and str(e[2]) == "meatmaster_v089_save.json" and e.size() == 5 and int(e[4]) == 3, "a v0.8.9 save is offered, slot by slot")
-	check(Wiki._version() in ["v0.9.0", "v0.9.1", "v0.9.2", "v0.9.3", "v0.9.4", "v0.9.5", "v0.9.6"], "the guide is for this build")
+	check(str(GameState.OLD_SAVES[0][0]) in ["v0.8.9", "v0.9.0", "v0.9.1", "v0.9.2", "v0.9.3", "v0.9.4", "v0.9.5", "v0.9.6"] and str(e[2]) == "meatmaster_v089_save.json" and e.size() == 5 and int(e[4]) == 3, "a v0.8.9 save is offered, slot by slot")
+	check(Wiki._version() in ["v0.9.0", "v0.9.1", "v0.9.2", "v0.9.3", "v0.9.4", "v0.9.5", "v0.9.6", "v0.9.7"], "the guide is for this build")
 	var mm := (load("res://scenes/main_menu.tscn") as PackedScene).instantiate()
 	check((mm.get_node("Footer") as Label).text.begins_with(Wiki._version()), "the main menu says this build")
 	mm.free()
@@ -117,14 +117,14 @@ func _pool() -> void:
 			bad.append(id + " missing")
 			continue
 		var why := ""
-		for k in ["arch", "set", "dest", "mod"]:
+		for k in ["arch", "set", "dest"]:
 			if String(a[k]) != String(p[k]):
 				why += " " + k
 		if a["fuels"] != p["fuels"] or a["aff"] != p["aff"]:
 			why += " fuels/aff"
 		if JSON.stringify(a["lanes"], "", true) != JSON.stringify(p["lanes"], "", true):
 			why += " lanes"
-		if a["key"] != (p["key"] if p["key"] is Array else []):
+		if a["key"] != (p["key"] if p["key"] is Array and String(p["key"][0]) != "tankmod" else []):     # v0.9.7: a tank keystone is dropped
 			why += " key"
 		var l: Dictionary = lab[id]
 		var r: Dictionary = re.get(id, {})

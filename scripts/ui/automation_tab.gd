@@ -5,7 +5,8 @@ extends Control
 ##   Right: one reserve for every hand, then the hands: RUNS (the 8-Ball and the Shoggoth), CREW,
 ##   WORKSHOP (crafting, equipping, tempering, scrapping), KITCHEN (the chef and feasts), YARD (the
 ##   Overseer) and the LOG. Hands are still hired where they live: the chef in the Kitchen, the
-##   Overseer in the yard, the 8-Ball here (or on the Map). High fives stay yours.
+##   Overseer in the yard, the 8-Ball here (or on the Map). High fives are yours (or, v0.9.7, the
+##   High-Five Machine's, at the cat counter).
 
 const COL_W := 490.0
 const RIGHT_X := 504.0
@@ -309,6 +310,17 @@ func _goal_card(kit: PanelKit, i: int, g: Dictionary, active: Dictionary) -> voi
 				hub.showroom_ad(String(g["ad"])), 40)
 		see.tooltip_text = "See the ad in the Showroom."
 		row2.add_child(see)
+		var gad := BuildAds.get_ad(String(g["ad"]))            # v0.9.7: CRAFT WHAT I CAN, from the list too
+		var gfor := int(g.get("for", 0))
+		var n_craft := G.craft_for_ad_steps(gad, gfor)
+		var cr := _btn("CRAFT (%d)" % n_craft if n_craft > 0 else "CRAFT", "GoalCraft", func():
+			var made := G.craft_for_ad(gad, gfor)
+			Sfx.play("craft" if not made.is_empty() else "ui_click", -6.0)
+			G.notify.emit(("Crafted for the %s: %s" % [gad["product"], ", ".join(PackedStringArray(made))]) if not made.is_empty() else "Nothing you can craft for the %s right now" % gad["product"],
+				UITheme.GOOD if not made.is_empty() else UITheme.TEXT_DIM), 0)
+		cr.disabled = n_craft == 0
+		cr.tooltip_text = "CRAFT WHAT I CAN: everything this build still lacks that you can make and afford now (set pieces, lane parts, re-forges, the exotic upgrade, mutations). Spends freely, no reserve."
+		row2.add_child(cr)
 
 
 # ----------------------------------------------------------------------- ADD GOAL
@@ -675,7 +687,7 @@ func _kitchen(kit: PanelKit) -> void:
 		var miss := G.feast_missing(G.feast_auto)
 		_small(kit, ("STILL NEEDS " + ", ".join(PackedStringArray(miss)) + ".") if not miss.is_empty() else "READY TO COOK.", UITheme.TEXT_DIM if not miss.is_empty() else UITheme.GOOD)
 	kit.sep()
-	_small(kit, "THE COUNTER: CATS COME TO THE TRUCK AND THE STOCK SELLS BY ITSELF. HIGH FIVES ARE YOURS.", UITheme.TEXT_DIM)
+	_small(kit, "THE COUNTER: CATS COME TO THE TRUCK AND THE STOCK SELLS BY ITSELF. HIGH FIVES ARE YOURS, OR THE HIGH-FIVE MACHINE'S (BUILT AT THE CAT COUNTER): %s." % ("ON" if GameState.five_machine_running() else ("OFF" if int(GameState.upgrades.get("five_machine", 0)) >= 1 else "NOT BUILT")), UITheme.TEXT_DIM)
 
 
 # ----------------------------------------------------------------------- YARD

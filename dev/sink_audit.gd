@@ -167,7 +167,7 @@ func _smokehouse() -> void:
 
 func _kit() -> void:
 	var gs := GameState
-	var slots: Array = ItemDB.SLOTS + ["tankmod", "tankmod", "tankmod"]
+	var slots: Array = ItemDB.SLOTS
 	for slot in slots:
 		var lanes := ItemDB.lanes_for_slot(slot)
 		if lanes.is_empty():
