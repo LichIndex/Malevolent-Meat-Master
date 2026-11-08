@@ -838,7 +838,9 @@ func _refresh_stats() -> void:
 	_stats.stat("Heat cap / cooling", "%d / %d/s" % [int(lo["heat_cap"]), int(lo["cool"])], UITheme.HOT)
 	_stats.stat("Holds fire", GameState.hold_text(lo).to_lower(), UITheme.HOT)      # v0.9.9: the hold limit
 	_stats.stat("Peak DPS per target (tank 1)", str(int(lo["peak_dps"])), UITheme.HOT)
-	_stats.stat("HP / temp HP", "%d / %d" % [Balance.PLAYER_MAX_HP, int(lo["armor_pool"])], UITheme.SHIELD)
+	_stats.stat("HP / temp HP", "%d / %d" % [Balance.PLAYER_MAX_HP + int(lo.get("bonus_hp", 0)), int(lo["armor_pool"])], UITheme.SHIELD)
+	if not (lo.get("capped", []) as Array).is_empty():                  # v0.9.21
+		_stats.stat("Capped", ", ".join(PackedStringArray((lo["capped"] as Array).map(func(c): return String(ItemDB.STATS.get(c, {}).get("label", c))))), UITheme.HOT)
 	for prof in lo["tanks"]:
 		_stats.stat(prof["name"], "%d cap  %.1f/s" % [int(prof["capacity"]), prof["regen"]], prof["color"])
 	if not lo.get("lanes", []).is_empty():

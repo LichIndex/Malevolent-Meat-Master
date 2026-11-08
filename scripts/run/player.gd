@@ -30,6 +30,7 @@ var _overheat_acc := 0.0
 
 func setup(lo: Dictionary) -> void:
 	loadout = lo
+	hp = Balance.PLAYER_MAX_HP + int(lo.get("bonus_hp", 0))     # v0.9.21: the Emporium's hit points
 	temp_max = lo["armor_pool"]
 	temp_hp = temp_max
 	temp_regen = lo["armor_regen"]

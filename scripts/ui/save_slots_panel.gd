@@ -211,7 +211,7 @@ func refresh() -> void:
 			l1.add_theme_color_override("font_color", UITheme.BAD)
 			l2.text = "PLAY TRIES ITS BACKUP; AN UNREADABLE FILE IS KEPT ASIDE, NEVER OVERWRITTEN."
 		else:
-			l1.text = "RUNS %d  ·  BEST THREAT %d  ·  %s ENERGY SPRINKLES" % [int(info["runs"]), int(info["best_threat"]), UITheme.money(int(info["cash"]))]
+			l1.text = "RUNS %d  ·  BEST THREAT %d  ·  %s ENERGY SPRINKLES%s" % [int(info["runs"]), int(info["best_threat"]), UITheme.money(int(info["cash"])), ("  ·  SPICY LEVEL %d" % int(info.get("spicy", 0))) if int(info.get("spicy", 0)) > 0 else ""]
 			l1.add_theme_color_override("font_color", UITheme.TEXT)
 			l2.text = "%s PLAYED  ·  %d CATS  ·  %d PARTS  ·  %s" % [DebugLog.dur(float(info["play_time"])).to_upper(), int(info["crew"]), int(info["parts"]),
 				("PLAYING NOW" if cur else "SAVED " + _when(int(info["saved"])))]

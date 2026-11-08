@@ -31,6 +31,9 @@ var guide_button: Button
 var guide_page := ""                 # the page GUIDE opens on ("" = the run page in a run, else the last one)
 var balance: BalancePanel            # v0.7.7: the BALANCE menu
 var balance_button: Button
+var prestige: PrestigePanels         # v0.9.21: NEW TRUCK and the Emporium
+var truck_button: Button
+var shop_button: Button
 
 
 func _ready() -> void:
@@ -67,6 +70,24 @@ func _ready() -> void:
 	balance = BalancePanel.new()
 	add_child(balance)
 	balance.closed.connect(_back_to_menu)
+	# v0.9.21: the prestige
+	truck_button = UITheme.button("NEW TRUCK", "icon_wagon")
+	truck_button.name = "NewTruckButton"
+	truck_button.custom_minimum_size = Vector2(0, 46)
+	truck_button.tooltip_text = "Sell the truck and start the Smokehouse over, keeping what you've learned, for Harry Berries (from best threat %d)." % PrestigeDB.UNLOCK_THREAT
+	main_menu_button.get_parent().add_child(truck_button)
+	main_menu_button.get_parent().move_child(truck_button, main_menu_button.get_index())
+	truck_button.pressed.connect(func(): open_prestige("truck"))
+	shop_button = UITheme.button("NEEDLESS COMPLEXITY EMPORIUM", "icon_cat")
+	shop_button.name = "EmporiumButton"
+	shop_button.custom_minimum_size = Vector2(0, 46)
+	shop_button.tooltip_text = "Spend Harry Berries on lasting buffs for the flamethrower and the economy."
+	main_menu_button.get_parent().add_child(shop_button)
+	main_menu_button.get_parent().move_child(shop_button, truck_button.get_index() + 1)
+	shop_button.pressed.connect(func(): open_prestige("shop"))
+	prestige = PrestigePanels.new()
+	add_child(prestige)
+	prestige.closed.connect(_back_to_menu)
 	UITheme.wire_buttons(self)
 
 
@@ -80,6 +101,8 @@ func open(context: String, subtitle := "") -> void:
 	subheading.text = subtitle
 	subheading.visible = subtitle != ""
 	abandon_button.visible = in_run
+	truck_button.visible = not in_run                        # v0.9.21
+	shop_button.visible = not in_run
 	main_menu_button.visible = not in_run
 	quit_button.visible = not in_run and OS.get_name() != "Web"
 	menu_panel.visible = true
@@ -87,6 +110,7 @@ func open(context: String, subtitle := "") -> void:
 	status.visible = false
 	guide.visible = false
 	balance.visible = false
+	prestige.visible = false
 	visible = true
 	resume_button.grab_focus()
 
@@ -99,6 +123,7 @@ func close() -> void:
 	status.visible = false
 	guide.visible = false
 	balance.visible = false
+	prestige.visible = false
 	resumed.emit()
 
 
@@ -144,10 +169,24 @@ func _open_balance() -> void:
 	balance.open()
 
 
+## v0.9.21: NEW TRUCK or the Emporium, from the menu or straight from the Smokehouse's top bar.
+func open_prestige(which: String) -> void:
+	if not visible:
+		visible = true
+		in_run = false
+		_status_only = true                 # (closing the sheet closes the menu, like the flamethrower sheet)
+		settings.visible = false
+		status.visible = false
+		guide.visible = false
+		balance.visible = false
+	menu_panel.visible = false
+	prestige.open(which)
+
+
 func _back_to_menu() -> void:
 	if not visible:
 		return
-	if not menu_panel.visible and not settings.visible and not status.visible and not guide.visible and not balance.visible:
+	if not menu_panel.visible and not settings.visible and not status.visible and not guide.visible and not balance.visible and not prestige.visible:
 		if _status_only:
 			close()
 			return

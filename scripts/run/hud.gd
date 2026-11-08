@@ -82,7 +82,7 @@ func _build() -> void:
 	var hrow := HBoxContainer.new()
 	hrow.add_theme_constant_override("separation", 2)
 	v.add_child(hrow)
-	for i in Balance.PLAYER_MAX_HP:
+	for i in Balance.PLAYER_MAX_HP + int(run.lo.get("bonus_hp", 0)):     # v0.9.21: the Emporium's hit points
 		var h := UITheme.icon_rect("icon_heart", 24)
 		hrow.add_child(h)
 		_hearts.append(h)

@@ -33,6 +33,7 @@ static func pages() -> Array:
 		{"id": "cats", "title": "Cats and the crew", "md": _cats()},
 		{"id": "automation", "title": "Automation: the 8-Ball and the hands", "md": _automation()},
 		{"id": "endgame", "title": "Endgame", "md": _endgame()},
+		{"id": "prestige", "title": "A New Truck (the prestige)", "md": _prestige()},
 		{"id": "showroom", "title": "The Showroom (tested builds)", "md": _showroom()},
 		{"id": "help", "title": "Saves, settings and logs", "md": _help()},
 	]
@@ -497,6 +498,9 @@ static func _gun() -> String:
 	L.append("- Firing heats the gun; the shroud sets how much heat it holds and how fast it cools. Cooling starts %s s after you let go." % _n(Balance.HEAT_COOL_DELAY))
 	L.append("- At **%s** the gun hisses and flow drops to %s. At **100%%** it **locks out** (v0.9.9): no firing for %s s while it vents to 0. It doesn't hurt the pig any more. Afterburner and Fever Grip double the lockout." % [_p(Balance.HEAT_WARN, false), _x(Balance.HEAT_WARN_FLOW), _n(Balance.LOCKOUT_SECONDS)])
 	L.append("- **Nobody holds the trigger forever** (v0.9.9). Firing heats the gun at least 1/%d of its heat cap a second, so a hold from cold reaches 100%% within %d s whatever the build. Heat cuts (affixes, sets, exotics, a cold fuel) stack to at most %s less heat. The Loadout and the flamethrower sheet (Tab) show how long your gun holds fire." % [int(Balance.HOLD_MAX_SECONDS), int(Balance.HOLD_MAX_SECONDS), _p(1.0 - Balance.HEAT_CUT_FLOOR, false)])
+	L.append("- **Hard caps** (v0.9.21). Every multiplier has a ceiling for the total from every source (parts, sets, keystones, tempers, feasts and the Emporium): flow +%d%%, stack damage +%d%%, each conditional stack line (hot, far, close, elites) +%d%%, burn duration +%d%%, tank capacity +%d%%, fuel regen +%d%%, cooling +%d%%, heat cap +%d%%, range %sx the nozzle's own, a cone %d degrees (a ring nozzle is its own thing), swap time never under %s s, and the economy's multipliers (meat value, counter price, reputation, drops, Shards, hauls) x%d, with Flux from one contract or boss at most %d. A stat sitting on its cap says **CAPPED** on the flamethrower sheet and the Loadout tab: more of it from any source does nothing, like the heat floor." % [
+		int(Balance.CAP_FLOW_PCT * 100), int(Balance.CAP_POTENCY_PCT * 100), int(Balance.CAP_COND_PCT * 100), int(Balance.CAP_BURN_PCT * 100), int(Balance.CAP_CAPACITY_PCT * 100), int(Balance.CAP_REGEN_PCT * 100),
+		int(Balance.CAP_COOL_PCT * 100), int(Balance.CAP_HEAT_CAP_PCT * 100), _n(Balance.CAP_RANGE_MULT), int(Balance.CAP_CONE_DEG), _n(Balance.SWAP_TIME_FLOOR), int(Balance.CAP_ECON_MULT), Balance.CAP_FLUX])
 	L.append("- Heat a unit = the fuel's heat × %s × (1 + %s for each tank past the first) × your heat modifiers × %s × (%d / flow)^%s. So heat a second grows with the square root of flow: a typical kit overheats after 5 to 8 s of solid fire at any tier." % [
 		_n(Balance.HEAT_PER_UNIT_SCALE), _p(Balance.EXTRA_TANK_HEAT, false), _n(Balance.HEAT_GAIN), int(Balance.HEAT_FLOW_REF), _n(Balance.HEAT_FLOW_EXP)])
 	L.append("")
@@ -1138,6 +1142,38 @@ static func _limits_text() -> String:
 		if int(n) > 0:
 			out.append(str(n))
 	return ", ".join(out)
+
+
+## v0.9.21: the prestige.
+static func _prestige() -> String:
+	var L := PackedStringArray()
+	L.append("v0.9.21. A **New Truck** sells the truck and starts the Smokehouse over, keeping what you've learned and paying **Harry Berries** for how deep this truck went. Berries buy lasting buffs in the **Needless Complexity Emporium**. Each New Truck is a **Spicy Level**.")
+	L.append("")
+	L.append("### Selling the truck")
+	L.append("- **Esc > NEW TRUCK**, offered from best threat %d (and not during a run). The sheet lists exactly what goes and what stays, with counts, and the Berries it pays; you type SELL to confirm. There's no undo (the slot's backup is the save before)." % PrestigeDB.UNLOCK_THREAT)
+	L.append("- **It pays** 1 Berry a threat level past %d at your best map, 1 per 2 levels past %d at every other map, and this week's Gauntlet score's levels past 20. A 26 / 18 / 14 career pays 22. The same career pays the same every time: the Emporium's rising prices are the brake." % [PrestigeDB.BERRIES_FROM, PrestigeDB.BERRIES_FROM])
+	L.append("- **What stays:** your recipes, the lane blueprints you've learned, your still blueprints (the stills themselves are rebuilt), the first %d saved loadouts **as custom orders** (their lanes, set, keystone, affixes, mutations and fuels; no parts cross: a new truck starts from an empty stash), your custom orders, the cats **bare** (their names and coats; their gear and fuel go), every setting (the loot filter, THE HANDS KEEP, the idle modes, the Shoggoth's truck setting, the every-run feast, the High-Five Machine's coats; the 8-Ball's settings come back when it's hired again), the journal, the milestones, the Gauntlet board and the tabs you had open." % PrestigeDB.LOADOUTS_KEPT)
+	L.append("- **What goes:** every part, Sprinkles, Shards, Mutagen, Flux, favor, reputation, best threat and map unlocks, set and exotic blueprints, the buildings and plots, the stills, the meat, the goal lists, and the 8-Ball, the chef and the Overseer (hired again, free).")
+	L.append("")
+	L.append("### The Needless Complexity Emporium")
+	L.append("- On the Esc menu, and on the Smokehouse's top bar once you've sold a truck. Two trees, each line with %d levels, a cost that climbs x1.5 a level (the first level of most lines is 1 Berry) and a **hard cap** shared with every other source (above). Every line is a multiplier on top of your parts, sets, keystones and feasts; the flamethrower sheet shows the lines you own as a HARRY BERRIES line. The whole Emporium is %d Berries." % [10, PrestigeDB.shop_total()])
+	var gun := []
+	for id in PrestigeDB.ids("gun"):
+		gun.append("%s (%s)" % [PrestigeDB.LINES[id]["name"], PrestigeDB.bonus_text(id, int(PrestigeDB.LINES[id]["levels"]))])
+	var eco := []
+	for id in PrestigeDB.ids("eco"):
+		eco.append("%s (%s)" % [PrestigeDB.LINES[id]["name"], PrestigeDB.bonus_text(id, int(PrestigeDB.LINES[id]["levels"]))])
+	L.append("- **The flamethrower**, at the top of each line: " + "; ".join(PackedStringArray(gun)) + ".")
+	L.append("- **The economy**, at the top of each line: " + "; ".join(PackedStringArray(eco)) + ".")
+	var ones := []
+	for id in PrestigeDB.ONE_OFFS:
+		ones.append("%s (%d Berries%s)" % [PrestigeDB.ONE_OFFS[id]["name"], int(PrestigeDB.ONE_OFFS[id]["cost"]), (", %d times" % int(PrestigeDB.ONE_OFFS[id]["times"])) if int(PrestigeDB.ONE_OFFS[id].get("times", 1)) > 1 else ""])
+	L.append("- **One-offs**, applied when a new truck starts: " + "; ".join(PackedStringArray(ones)) + ".")
+	L.append("- **RESPEC**, free once a Spicy Level: every line back to 0 and the Berries back in hand (the one-offs stay).")
+	L.append("")
+	L.append("### The Eldritch cat")
+	L.append("- v0.9.21: it brings keystones you don't own yet; with every keystone in the stash it brings a double haul of exotic material instead.")
+	return "\n".join(L)
 
 
 static func _help() -> String:
