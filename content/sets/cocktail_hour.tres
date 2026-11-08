@@ -14,14 +14,14 @@ amount_1 = -0.5
 
 [sub_resource type="Resource" id="Resource_uc64p"]
 script = ExtResource("1_vmv8j")
-text = "Swapping to a different fuel gives +10% stack damage for 4 s, once per distinct fuel (up to +30%)"
-swap_mix = 0.1
+text = "Swapping to a different fuel gives +5% stack damage for 4 s, once per distinct fuel (up to +15%)"
+swap_mix = 0.05
 
 [sub_resource type="Resource" id="Resource_hfoxf"]
 script = ExtResource("1_vmv8j")
-text = "MOLOTOV MIX: each swap leaves a 120 px pool of the last fuel, burning 1 stack per tick for 2 s; stacks deal +30% for every fuel burning on the mutant (up to +120%)"
+text = "MOLOTOV MIX: each swap leaves a 120 px pool of the last fuel, burning 1 stack per tick for 2 s; stacks deal +5% for every fuel burning on the mutant (up to +20%)"
 molotov = true
-mix_bonus = 0.3
+mix_bonus = 0.05
 
 [sub_resource type="Resource" id="Resource_wwa14"]
 script = ExtResource("2_vdy5v")

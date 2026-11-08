@@ -36,7 +36,7 @@ const ATTACHMENT_MAX_LEVEL := 5
 # ======================================================================= flamethrower / heat
 const EXTRA_TANK_FLOW_MALUS := 0.15     # -15% flow for the second mounted tank
 ## v0.9.9: each tank past the second costs this much flow (a third tank was worth about +2 threat)
-static var EXTRA_TANK_FLOW_MALUS_3 := 0.15
+static var EXTRA_TANK_FLOW_MALUS_3 := 0.3
 const EXTRA_TANK_HEAT := 0.15           # +15% heat per extra tank
 const TANK_SWAP_TIME := 0.4
 const MAX_MOUNTS := 4                   # v0.4: Rack lanes and the Bandolier set can reach four tanks
@@ -60,7 +60,7 @@ static var HEAT_CUT_FLOOR := 0.3
 static var HOLD_MAX_SECONDS := 15.0
 static var LOCKOUT_SECONDS := 2.0
 ## v0.9.9: Flashpoint lands a stack's whole burn at once, at this many times its total.
-static var FLASHPOINT_MULT := 1.3
+static var FLASHPOINT_MULT := 1.8
 const HEAT_WARN := 0.8                  # 80%: warning + flow penalty
 const HEAT_WARN_FLOW := 0.7
 const OVERHEAT_ARMOR_INTERVAL := 1.0    # at 100%: 1 temp HP per second while firing
@@ -371,6 +371,9 @@ static var TUNE_ELITES := 1.0           # elite chance
 static var TUNE_BOSSES := 1.0           # v0.9.3: how often bosses come
 static var TUNE_BOSS_TOUGH := 1.0       # v0.9.3: boss pools
 static var TUNE_REACTIONS := 1.0        # v0.9.4: every fuel reaction's strength (0 = no reactions)
+## v0.9.9 (the lab): every reaction at 60% of its v0.9.4 strength (juggling fuels led every style); the
+## BALANCE menu's reactions knob scales on top of it
+static var REACT_POWER := 0.6
 static var TUNE_SPEED := 1.0            # mutant walking speed
 static var TUNE_REP := 1.0              # every reputation gain
 static var TUNE_SELL := 1.0             # the counter's speed
