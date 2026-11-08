@@ -16,10 +16,10 @@ Two surveys decided this build, part by part. Then the lab measured it and tuned
 - **Five new behaviors** (Mutated parts and up, like the others; Mutagen can put them on, orders can seek them):
   - **Fixated:** +3% stack damage for each second you fire one fuel, up to +60%. A swap to another fuel starts it again, and it drains 2% a second while you aren't firing. The HUD shows it.
   - **Pent-Up:** each second you aren't firing with mutants about charges +20%, up to +100%, spent over your next 30 units.
-  - **Backfire:** a lockout blasts 3 stacks onto every mutant within 200 px.
+  - **Backfire:** a lockout blasts 3 stacks onto every mutant in the flame.
   - **Marked:** hitting an elite marks it for 5 s; every stack on it deals +25%.
   - **Overkill:** damage past a kill carries to the nearest burning mutant.
-  - **Volatile** now blasts 10% of the mutant's max health. **Spreading** carries a fifth of the stacks.
+  - **Volatile** now blasts 10% of the mutant's max health (a blast's own kills don't explode). **Spreading** carries a fifth of the stacks.
 - **Affixes:**
   - Boggy and Recycling are one regen affix (**Recycling**, +10% to +25% fuel regen). Cooled and Smooth are one heat affix (**Cooled**, less heat and more cooling).
   - Four new affixes: **Searing** (stack damage above 50% heat), **Far-Reaching** (beyond 300 px), **Headhunting** (vs elites and bosses), **Point-Blank** (within 220 px).
