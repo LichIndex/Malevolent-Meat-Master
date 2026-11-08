@@ -245,7 +245,8 @@ func _filter_ui() -> void:
 		"with quick picks, qualities, slots, ONLY KEEP UPGRADES and SALVAGE NOW")
 	(d.find_child("preset_light", true, false) as Button).pressed.emit()
 	await _frames(3)
-	check(bool(G.loot_filter["on"]) and btn.text == "LOOT: ON", "a quick pick turns it on (and the button says so)")
+	var row_on := tab._slots.find_children("*", "Button", true, false).any(func(x): return String((x as Button).text).contains("LOOT FILTER (AUTO-SALVAGE): ON"))
+	check(bool(G.loot_filter["on"]) and row_on, "a quick pick turns it on (and the Loadout's LOOT FILTER row says so)")
 	for i in 3:
 		_part("lance", 1, 1)
 	G.changed.emit()
