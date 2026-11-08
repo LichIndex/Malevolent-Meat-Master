@@ -60,10 +60,10 @@ func _frames(n := 2) -> void:
 
 func _identity() -> void:
 	var dir := String(ProjectSettings.get_setting("application/config/custom_user_dir_name"))
-	check(dir in ["MalevolentMeatMaster_v082", "MalevolentMeatMaster_v083", "MalevolentMeatMaster_v084", "MalevolentMeatMaster_v085", "MalevolentMeatMaster_v086", "MalevolentMeatMaster_v087", "MalevolentMeatMaster_v088", "MalevolentMeatMaster_v089", "MalevolentMeatMaster_v090", "MalevolentMeatMaster_v091", "MalevolentMeatMaster_v092", "MalevolentMeatMaster_v093", "MalevolentMeatMaster_v094", "MalevolentMeatMaster_v095", "MalevolentMeatMaster_v096", "MalevolentMeatMaster_v097", "MalevolentMeatMaster_v098", "MalevolentMeatMaster_v099", "MalevolentMeatMaster_v0910", "MalevolentMeatMaster_v0911", "MalevolentMeatMaster_v0912", "MalevolentMeatMaster_v0913", "MalevolentMeatMaster_v0914", "MalevolentMeatMaster_v0915"] and GameState.SAVE_PATH == "user://meatmaster_%s_save.json" % dir.trim_prefix("MalevolentMeatMaster_"), "this build keeps its own save folder and file")
+	check(dir in ["MalevolentMeatMaster_v082", "MalevolentMeatMaster_v083", "MalevolentMeatMaster_v084", "MalevolentMeatMaster_v085", "MalevolentMeatMaster_v086", "MalevolentMeatMaster_v087", "MalevolentMeatMaster_v088", "MalevolentMeatMaster_v089", "MalevolentMeatMaster_v090", "MalevolentMeatMaster_v091", "MalevolentMeatMaster_v092", "MalevolentMeatMaster_v093", "MalevolentMeatMaster_v094", "MalevolentMeatMaster_v095", "MalevolentMeatMaster_v096", "MalevolentMeatMaster_v097", "MalevolentMeatMaster_v098", "MalevolentMeatMaster_v099", "MalevolentMeatMaster_v0910", "MalevolentMeatMaster_v0911", "MalevolentMeatMaster_v0912", "MalevolentMeatMaster_v0913", "MalevolentMeatMaster_v0914", "MalevolentMeatMaster_v0915", "MalevolentMeatMaster_v0916", "MalevolentMeatMaster_v0917", "MalevolentMeatMaster_v0918", "MalevolentMeatMaster_v0919", "MalevolentMeatMaster_v0920", "MalevolentMeatMaster_v0921"] and GameState.SAVE_PATH == "user://meatmaster_%s_save.json" % dir.trim_prefix("MalevolentMeatMaster_"), "this build keeps its own save folder and file")
 	var e: Array = GameState.OLD_SAVES.filter(func(x): return str(x[0]) == "v0.8.1")[0]
-	check(str(GameState.OLD_SAVES[0][0]) in ["v0.8.1", "v0.8.2", "v0.8.3", "v0.8.4", "v0.8.5", "v0.8.6", "v0.8.7", "v0.8.8", "v0.8.9", "v0.9.0", "v0.9.1", "v0.9.2", "v0.9.3", "v0.9.4", "v0.9.5", "v0.9.6", "v0.9.7", "v0.9.8", "v0.9.9", "v0.9.10", "v0.9.11", "v0.9.12", "v0.9.13", "v0.9.14"] and str(e[2]) == "meatmaster_v081_save.json" and e.size() == 5 and int(e[4]) == 3, "a v0.8.1 save is offered, slot by slot")
-	check(Wiki._version() in ["v0.8.2", "v0.8.3", "v0.8.4", "v0.8.5", "v0.8.6", "v0.8.7", "v0.8.8", "v0.8.9", "v0.9.0", "v0.9.1", "v0.9.2", "v0.9.3", "v0.9.4", "v0.9.5", "v0.9.6", "v0.9.7", "v0.9.8", "v0.9.9", "v0.9.10", "v0.9.11", "v0.9.12", "v0.9.13", "v0.9.14", "v0.9.15"], "the guide is for this build")
+	check(str(GameState.OLD_SAVES[0][0]) in ["v0.8.1", "v0.8.2", "v0.8.3", "v0.8.4", "v0.8.5", "v0.8.6", "v0.8.7", "v0.8.8", "v0.8.9", "v0.9.0", "v0.9.1", "v0.9.2", "v0.9.3", "v0.9.4", "v0.9.5", "v0.9.6", "v0.9.7", "v0.9.8", "v0.9.9", "v0.9.10", "v0.9.11", "v0.9.12", "v0.9.13", "v0.9.14", "v0.9.15", "v0.9.16", "v0.9.17", "v0.9.18", "v0.9.19", "v0.9.20"] and str(e[2]) == "meatmaster_v081_save.json" and e.size() == 5 and int(e[4]) == 3, "a v0.8.1 save is offered, slot by slot")
+	check(Wiki._version() in ["v0.8.2", "v0.8.3", "v0.8.4", "v0.8.5", "v0.8.6", "v0.8.7", "v0.8.8", "v0.8.9", "v0.9.0", "v0.9.1", "v0.9.2", "v0.9.3", "v0.9.4", "v0.9.5", "v0.9.6", "v0.9.7", "v0.9.8", "v0.9.9", "v0.9.10", "v0.9.11", "v0.9.12", "v0.9.13", "v0.9.14", "v0.9.15", "v0.9.16", "v0.9.17", "v0.9.18", "v0.9.19", "v0.9.20", "v0.9.21"], "the guide is for this build")
 	var mm := (load("res://scenes/main_menu.tscn") as PackedScene).instantiate()
 	check((mm.get_node("Footer") as Label).text.begins_with(Wiki._version()), "the main menu says the version")
 	mm.free()
@@ -318,15 +318,17 @@ func _orders() -> void:
 	check(not G.order_ad("frost_miser", 9999), "not for a cat that isn't on the crew")
 	check(G.order_for_name(0) == "YOU" and G.order_for_name(a) == String(G.crew[0]["name"]).to_upper(), "each order names who it's for")
 	check(int(G.crew_order()["for"]) == a and String(G.crew_farming_ad()["id"]) == "frost_miser", "the crew farms the first order for a cat")
-	G.cycle_order_for(0)
-	check(int(G.orders()[0]["for"]) == a, "FOR: hands an order to the next one (you -> the first cat)")
-	G.cycle_order_for(0)
-	G.cycle_order_for(0)
-	check(int(G.orders()[0]["for"]) == 0, "and round again")
+	G.cycle_order_for(0)                        # (v0.9.17: the same move as <>: the order goes to the next list, for that cat)
+	var moved := G.orders().filter(func(o): return String(o["ad"]) == "grease_bomber" and int(o["for"]) == a)
+	check(moved.size() == 1 and G.list_of(moved[0]) == "cat:%d" % a and G.goals().is_empty(), "FOR: hands an order to the next list (you -> the first cat), and it's for that cat")
+	G.cycle_order_for(G.orders().find(moved[0]))
+	G.cycle_order_for(G.orders().find(G.orders().filter(func(o): return String(o["ad"]) == "grease_bomber" and int(o["for"]) == b)[0]))
+	check(G.goals().size() == 1 and int(G.goals()[0]["for"]) == 0, "and round again, back to you")
 	G.order_ad("frost_miser", b)                # (v0.9.11: every cat has its own list; an order moves within it)
-	G.move_order_at(3, -1)
-	check(G.order_list() == ["grease_bomber", "frost_miser", "frost_miser", "grease_bomber"], "orders move")
-	G.remove_order_at(2)                        # (the extra order goes again)
+	var bl := G.goal_list("cat:%d" % b)
+	G.move_order_at(G.orders().find(bl[1]), -1)
+	check(bl.size() == 2 and String(G.goal_list("cat:%d" % b)[0]["ad"]) == "frost_miser", "orders move within a list")
+	G.remove_order_at(G.orders().find(G.goal_list("cat:%d" % b)[0]))      # (the extra order goes again)
 	# a part you wear isn't the cat's to take
 	var nozzle := G.make_item(ItemDB.lane_part("fan", 4), 3, [], "")
 	G.stash.append(nozzle)
@@ -375,10 +377,10 @@ func _orders() -> void:
 	G.hire_cat()
 	var cat := int(G.crew[0]["id"])
 	G.order_ad("thrift_miser", cat)
-	G.swap_goal_list(0, "crew")                  # v0.8.4: a cat's build goes on the crew's list; hand it to the 8-Ball's
-	var out := G._order_after_run([])
-	check(String(out.get("for", "")) == String(G.crew[0]["name"]).to_upper(), "the 8-Ball's run works the first order for whoever it's for")
-	check(G.eightball_dest() == String(G.order_next_step(G.eightball_order())["dest"]), "and goes where that recipient's plan says")
+	G._order_after_run([])                      # (v0.9.17: a cat's build on its list is the cat's; <> would make it yours)
+	check(G.orders().size() == 1 and int(G.orders()[0]["for"]) == cat and G.list_of(G.orders()[0]) == "cat:%d" % cat, "a cat's order stays the cat's on its list")
+	G.swap_goal_list(0, "cat:%d" % cat)
+	check(G.goals().size() == 1 and int(G.goals()[0]["for"]) == 0 and String(G._order_after_run([]).get("for", "")) == "YOU", "<> to the 8-Ball's list makes it yours, and its run works it for you")
 
 
 # ----------------------------------------------------------------------- SCRAP WHAT NO ORDER WANTS
@@ -447,27 +449,27 @@ func _ui() -> void:
 	pt.select({"kind": "kitchen"})
 	await _frames(3)
 	check(pt.find_child("Cook_firebelly_chili", true, false) != null, "and the feasts with COOK IT")
-	# v0.8.4: EVERY RUN, SCRAP WHAT NO ORDER WANTS and the order list are on the AUTOMATION tab
+	var ab := pt.find_child("Auto_hulk_roast", true, false) as Button      # (v0.9.17: EVERY RUN is picked here, beside COOK IT)
+	check(ab != null, "EVERY RUN: a feast")
+	ab.pressed.emit()
+	await _frames(2)
+	# v0.8.4: SCRAP WHAT NO ORDER WANTS and the order list are on the AUTOMATION tab
 	hub.show_tab(hub.TAB_AUTOMATION)
 	var mt: AutomationTab = hub.auto_tab
 	mt.show_section("kitchen")
 	await _frames(3)
-	var ab := mt.find_child("Auto_hulk_roast", true, false) as Button
-	check(ab != null, "EVERY RUN: a feast")
-	ab.pressed.emit()
-	await _frames(2)
 	check(G.feast_auto == "hulk_roast", "EVERY RUN picks it")
 	mt.show_section("workshop")
 	await _frames(3)
 	var st := mt.find_child("ScrapUnwantedToggle", true, false) as Button
-	check(st != null and mt.find_child("ScrapUnwantedNow", true, false) != null, "SCRAP WHAT NO ORDER WANTS and SCRAP n NOW")
+	check(st != null and mt.find_child("ScrapUnwantedNow", true, false) != null, "SCRAP WHAT NO ORDER WANTS and SHOW THE n IN THE STASH")
 	st.pressed.emit()
 	await _frames(2)
 	check(bool(G.eightball["scrap_unwanted"]), "switching it on")
 	var row := mt.find_child("goal_0", true, false)
-	var fbt := row.find_child("OrderFor", true, false) as Button if row != null else null
+	var fbt := row.find_child("OrderFor", true, false) as Label if row != null else null      # (v0.9.17: a label; <> moves it)
 	check(fbt != null and fbt.text == "FOR: YOU", "each order on the list says FOR: who")
-	fbt.pressed.emit()
+	G.cycle_order_for(0)
 	await _frames(3)
 	check(int(G.orders()[0]["for"]) == int(G.crew[0]["id"]), "and FOR: hands it to the cat")
 	# the crew tab shows the cat's order

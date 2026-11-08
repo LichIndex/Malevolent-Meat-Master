@@ -385,7 +385,7 @@ const UPGRADES := {
 	"engine":     {"name": "Engine", "where": "garage", "max": 5, "icon": "icon_wagon",
 				   "desc": "Range: reach farther destinations.", "cost": {"cash": [500, 2.2], "scrap": 20}},
 	"counter":    {"name": "Serving Counter", "where": "garage", "max": 10, "icon": "icon_counter",
-				   "desc": "Parked truck sells 50% faster per level.", "cost": {"cash": [200, 1.55], "bits": 5}, "band": "bits"},
+				   "desc": "Every cut sells for 5% more per level.", "cost": {"cash": [200, 1.55], "bits": 5}, "band": "bits"},
 	"taste_spicy":  {"name": "Spice Rack", "where": "kitchen", "max": 3, "icon": "icon_kitchen",
 				     "desc": "Lets you dial Spicy up or down by 1 more per level.", "cost": {"cash": [300, 1.9], "chem": 5}},
 	"taste_sweet":  {"name": "Sugar Press", "where": "kitchen", "max": 3, "icon": "icon_kitchen",

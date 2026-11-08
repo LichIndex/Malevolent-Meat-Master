@@ -82,7 +82,7 @@ func _build() -> void:
 	var hrow := HBoxContainer.new()
 	hrow.add_theme_constant_override("separation", 2)
 	v.add_child(hrow)
-	for i in Balance.PLAYER_MAX_HP:
+	for i in Balance.PLAYER_MAX_HP + int(run.lo.get("bonus_hp", 0)):     # v0.9.21: the Emporium's hit points
 		var h := UITheme.icon_rect("icon_heart", 24)
 		hrow.add_child(h)
 		_hearts.append(h)
@@ -631,6 +631,8 @@ func show_result(r: Dictionary) -> void:
 		for xm in r["exo_mats"]:
 			xs.append("%d %s" % [int(xb.get(xm, 0)), String(ExoticDB.MATERIALS[xm]["name"]).to_upper()])
 		lines.append(dim % "EXOTIC" + "[color=#%s]%s[/color]%s" % [ItemDB.EXOTIC_COLOR, ", ".join(PackedStringArray(xs)), "" if extracted else "  [color=%s](THE REST LOST)[/color]" % bad])
+	if int(r.get("flux_banked", 0)) > 0:                   # v0.9.18: bosses drop Flux
+		lines.append(dim % "FLUX" + "[color=%s]+%d[/color]  [color=#a8977c](from %d boss%s)[/color]" % [good, int(r["flux_banked"]), int(r.get("bosses", 0)), "" if int(r.get("bosses", 0)) == 1 else "es"])
 	var od: Dictionary = r.get("order", {})                # v0.7.12: the 8-Ball's order: locked, put on, matched
 	if not od.is_empty() and (int(od.get("locked", 0)) > 0 or not (od.get("on", []) as Array).is_empty() or bool(od.get("matched", false)) or not (od.get("crafted", []) as Array).is_empty()):
 		var bits := []

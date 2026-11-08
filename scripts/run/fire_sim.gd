@@ -67,6 +67,9 @@ static var TONE := 1.0
 static var SMOKE_LIT := 1.2
 static var SMOKE_DARK := 0.7
 static var LIGHT_GAIN := 7.5           # fire_glow's gain (6 before)
+## v0.9.19 (E1): the drawn flame core: its reach (share of the range) and heat (0 = off, the v0.9.15 look).
+static var CORE_LEN_FRAC := 0.32
+static var CORE_GAIN := 0.9
 
 var run: RunController
 var quality := 2                       # 3 = LIVE ULTRA, 2 = LIVE HIGH, 1 = LIVE LOW
@@ -117,6 +120,12 @@ var _haze_copy: BackBufferCopy
 var _haze: ColorRect
 var _haze_mat: ShaderMaterial
 var embers: FireEmbers
+var puffs: FirePuffs                    # v0.9.19 (E3): smoke puffs, under the embers
+var _smoke_cols: Array = []             # per tank slot: the fuel's smoke colour
+static var PUFFS := 1.0                 # v0.9.19: how many puffs (0 = none, the sim's wash alone)
+static var SOOT := 0.8                  # v0.9.19 (E2): how dark burnt-out heat reads (0 = off)
+static var RIM := 1.0                   # v0.9.19 (E4): the fire's rim light on nearby sprites (0 = off)
+const RIM_RANGE := 150.0
 var _stamps: Array = []                 # [world pos, radii, char, coal] drawn into the scorch this frame
 var _burning_last := {}                 # mutant instance id -> [chest, feet, level, slot, height]
 var _glow := 0.0                        # how much is burning, smoothed (the dim)
@@ -281,6 +290,8 @@ func _build() -> void:
 	_render_mat.set_shader_parameter("smoke_dark", SMOKE_DARK if ultra else 1.0)
 	if ultra:
 		_render_mat.set_shader_parameter("light_tex", _glow_vp.get_texture())     # v0.9.15: lit smoke
+		_render_mat.set_shader_parameter("fuel_tex", _fuel_vp.get_texture())      # v0.9.19: soot
+		_render_mat.set_shader_parameter("soot", SOOT)
 		_render_mat.set_shader_parameter("smoke_lit", SMOKE_LIT)
 	if ultra:
 		_build_ultra_over()
@@ -347,6 +358,8 @@ func _build_ultra_under() -> void:
 
 ## Over the flame: embers and sparks, then the heat haze (a copy of the screen, rippled).
 func _build_ultra_over() -> void:
+	puffs = FirePuffs.new()
+	add_child(puffs)
 	embers = FireEmbers.new()
 	add_child(embers)
 	_haze_copy = BackBufferCopy.new()
@@ -456,7 +469,10 @@ func _apply_looks() -> void:
 			var i := clampi(int(float(x) / w * pal.size()), 0, pal.size() - 1)
 			img.set_pixel(x, s, Color(str(pal[i])))
 		var sm: Array = r["smoke"]
-		smoke.append(Vector4(sm[0], sm[1], sm[2], sm[3]))
+		smoke.append(Vector4(sm[0], sm[1], sm[2], float(sm[3]) * (0.7 if ultra and PUFFS > 0.0 else 1.0)))   # v0.9.19: a thinner wash under the puffs
+		if _smoke_cols.size() <= s:
+			_smoke_cols.resize(SLOTS)
+		_smoke_cols[s] = Color(float(sm[0]), float(sm[1]), float(sm[2]))
 		var g := Color(str(r["gel"]))
 		var gh := Color(str(r["gel_hot"]))
 		gel.append(Vector4(g.r, g.g, g.b, 1.0))
@@ -581,6 +597,41 @@ func _ultra_frame(dt: float, ft: Flamethrower) -> void:
 			embers.emit(chest + Vector2(_erng.randf_range(-0.22, 0.22) * h, _erng.randf_range(-0.42, 0.4) * h),
 				Vector2(_erng.randf_range(-25, 25), -_erng.randf_range(40, 110)), _erng.randf_range(0.6, 1.5), _erng.randf_range(1.0, 2.4),
 				-30.0, col[0], col[2])
+		for i in _owed("pe%d" % e.get_instance_id(), 2.2 * bv.x * PUFFS, dt):      # v0.9.19: smoke off its shoulders
+			_puff(chest + Vector2(_erng.randf_range(-0.2, 0.2) * h, -h * 0.35), Vector2(_erng.randf_range(-10, 10), -_erng.randf_range(20, 40)),
+				_erng.randf_range(1.4, 2.4), _erng.randf_range(5.0, 8.0) + h * 0.06, int(bv.y))
+	# v0.9.19 (E4): the fire's rim light on the mutants near it: the jet (while firing), burning pools and
+	# burning mutants are the lights; each mutant takes the nearest within RIM_RANGE, from its direction
+	if RIM > 0.0:
+		var lights := []                        # [pos, radius-ish strength]
+		if live and ft.firing and ft.cone_deg < 359.0:
+			var mz0 := run.player.muzzle_position()
+			var dir0 := Vector2.from_angle(run.player.aim_radians())
+			for k in 5:
+				lights.append([mz0 + dir0 * ft.range_px * (0.1 + 0.2 * k), 1.0 - 0.12 * k])
+		for a in run.effects.areas:
+			lights.append([a["pos"], 0.8])
+		for id in now_burning:
+			lights.append([now_burning[id][0], 0.5 + 0.5 * float(now_burning[id][2])])
+		var fl0 := 0.85 + 0.15 * sin(_t * 19.0)
+		for e in run.enemies:
+			if e.dead:
+				continue
+			var body := e.position + e.hit_offset
+			var best := 0.0
+			var toward := Vector2.ZERO
+			for l in lights:
+				var to: Vector2 = l[0] - body
+				var dd := to.length()
+				if dd < 1.0 or dd > RIM_RANGE + e.radius:
+					continue
+				var k2 := (1.0 - (dd - e.radius) / RIM_RANGE) * float(l[1])
+				if now_burning.has(e.get_instance_id()) and dd < e.radius * 1.2:
+					continue                    # (its own fire is the glow sprite's job)
+				if k2 > best:
+					best = k2
+					toward = to / dd
+			e.set_rim(toward, clampf(best, 0.0, 1.0) * RIM * fl0)
 	for id in _burning_last:
 		if now_burning.has(id):
 			continue
@@ -596,6 +647,9 @@ func _ultra_frame(dt: float, ft: Flamethrower) -> void:
 					Vector2(_erng.randf_range(-70, 70), -_erng.randf_range(60, 170)), _erng.randf_range(0.7, 1.6), _erng.randf_range(1.0, 2.6), -20.0, col[0], col[2])
 			for i in 10:
 				embers.emit(v[0], Vector2.from_angle(_erng.randf_range(-PI, 0.0)) * _erng.randf_range(150, 320), _erng.randf_range(0.25, 0.6), 1.0, 380.0, Color(1, 0.95, 0.8), col[1], true)
+			for i in int(4.0 * PUFFS):                                                  # v0.9.19: a last gout of smoke
+				_puff(v[0] + Vector2(_erng.randf_range(-0.3, 0.3) * hh, -hh * 0.2), Vector2(_erng.randf_range(-30, 30), -_erng.randf_range(30, 70)),
+					_erng.randf_range(1.8, 2.8), _erng.randf_range(9.0, 14.0), int(v[3]))
 	_burning_last = now_burning
 	# blasts: a shower of sparks and a scorch ring
 	for b in _bursts:
@@ -607,6 +661,9 @@ func _ultra_frame(dt: float, ft: Flamethrower) -> void:
 		_stamps.append([b["pos"] + Vector2(0, 20), Vector2(rad * 0.8, rad * 0.28), 0.3, 0.8])
 		for i in clampi(int(rad * 0.3), 12, 50):
 			embers.emit(b["pos"], Vector2.from_angle(_erng.randf() * TAU) * _erng.randf_range(120, 420), _erng.randf_range(0.3, 0.8), 1.0, 320.0, Color(1, 0.95, 0.75), col[1], true)
+		for i in int(clampf(rad * 0.08, 3.0, 8.0) * PUFFS):                              # v0.9.19: the blast's smoke ring
+			var q := Vector2.from_angle(_erng.randf() * TAU)
+			_puff(b["pos"] + q * rad * 0.4, q * _erng.randf_range(40, 90) + Vector2(0, -30), _erng.randf_range(1.5, 2.5), _erng.randf_range(8.0, 13.0), int(b["slot"]))
 	# burning pools
 	for a in run.effects.areas:
 		var col: Array = _ember_cols[clampi(int(a["key"]), 0, SLOTS - 1)]
@@ -615,6 +672,10 @@ func _ultra_frame(dt: float, ft: Flamethrower) -> void:
 			var q := Vector2.from_angle(_erng.randf() * TAU) * sqrt(_erng.randf())
 			embers.emit(a["pos"] + Vector2(q.x * ar * 0.85, q.y * ar * 0.4), Vector2(_erng.randf_range(-20, 20), -_erng.randf_range(30, 90)),
 				_erng.randf_range(0.5, 1.3), _erng.randf_range(1.0, 2.2), -30.0, col[0], col[2])
+		for i in _owed("pa%d" % int(a.get("id", 0)) if a.has("id") else "pa", ar * 0.035 * PUFFS, dt):   # v0.9.19: smoke off the pool
+			var q := Vector2.from_angle(_erng.randf() * TAU) * sqrt(_erng.randf())
+			_puff(a["pos"] + Vector2(q.x * ar * 0.8, q.y * ar * 0.35 - 6.0), Vector2(_erng.randf_range(-8, 8), -_erng.randf_range(15, 35)),
+				_erng.randf_range(1.6, 2.6), _erng.randf_range(6.0, 11.0), clampi(int(a["key"]), 0, SLOTS - 1))
 	# the jet: embers thrown along it, sparks off the nozzle
 	if live and ft.firing:
 		var slot := mini(ft.active, SLOTS - 1)
@@ -638,6 +699,13 @@ func _ultra_frame(dt: float, ft: Flamethrower) -> void:
 			var c0 := Color(0.85, 0.95, 1.0) if crack > 0.0 else Color(1.0, 0.96, 0.8)
 			embers.emit(mz + Vector2.from_angle(ang2) * _erng.randf_range(4, 30), Vector2.from_angle(ang2) * _erng.randf_range(350, 750),
 				_erng.randf_range(0.12, 0.32), 1.0, 120.0 + 260.0 * mass / 1.5, c0, col[1], true)
+		# v0.9.19: smoke puffs where the jet burns out (its last third), carried on along the aim
+		for i in _owed("pjet", 7.0 * PUFFS * (0.6 + 0.6 * float(r.get("smoke", [0, 0, 0, 0.5])[3])), dt):
+			var ang4 := _erng.randf() * TAU if ring else aim + _erng.randf_range(-half, half) * 0.8
+			var along4 := _erng.randf_range(0.7, 1.08) * ft.range_px
+			var from4 := (run.player.position + Vector2(0, -50)) if ring else mz
+			_puff(from4 + Vector2.from_angle(ang4) * along4 + Vector2(0, -_erng.randf_range(0, 14)), Vector2.from_angle(ang4) * _erng.randf_range(30, 80) + Vector2(0, -_erng.randf_range(10, 30)),
+				_erng.randf_range(1.2, 2.2), _erng.randf_range(7.0, 12.0), slot)
 		if pops > 0.0:
 			for i in _owed("pop", 24.0 * pops, dt):
 				var ang3 := aim + _erng.randf_range(-half, half)
@@ -783,6 +851,38 @@ func _feed(dt: float, ft: Flamethrower) -> void:
 			_render_mat.set_shader_parameter("torch_pos", run.player.muzzle_position() / cell_px)
 			_render_mat.set_shader_parameter("torch_dir", Vector2.from_angle(run.player.aim_radians()))
 			_render_mat.set_shader_parameter("torch_half", deg_to_rad(maxf(TORCH_HALF_DEG, ft.cone_deg * 0.25)))
+		# v0.9.19: the flame core: as long as CORE_LEN_FRAC of the range (shorter for wide cones, which fan into
+		# tongues sooner), as wide as the cone, capped so a fan nozzle keeps a torch at its root
+		var core_on := on and CORE_GAIN > 0.0
+		_render_mat.set_shader_parameter("core_len", (CORE_LEN_FRAC * ft.range_px / cell_px * clampf(30.0 / maxf(ft.cone_deg, 1.0), 0.55, 1.0)) if core_on else 0.0)
+		if core_on:
+			_render_mat.set_shader_parameter("core_half", deg_to_rad(clampf(ft.cone_deg * 0.5, 5.0, 32.0)))
+			_render_mat.set_shader_parameter("core_gain", CORE_GAIN)
+
+
+## v0.9.19 (E3): one smoke puff in a fuel's smoke colour (nothing without the puff layer).
+func _puff(at: Vector2, vel: Vector2, life: float, size: float, slot: int) -> void:
+	if puffs == null or _smoke_cols.size() <= slot or _smoke_cols[slot] == null:
+		return
+	var c: Color = _smoke_cols[slot]
+	puffs.emit(at, vel, life * 1.2, size * 1.5, c.lerp(Color(0.46, 0.42, 0.4), 0.45))     # (greyer and lighter than the wash)
+
+
+## v0.9.19 (E5): the splash where the cone first touches a mutant: a dozen sparks off the point of impact,
+## most back toward the gun and to the sides (the fuel's own colours), and a few embers that fall.
+func impact_sparks(at: Vector2, dir: Vector2, slot: int, height: float) -> void:
+	if embers == null or _ember_cols.size() < SLOTS:
+		return
+	var col: Array = _ember_cols[clampi(slot, 0, SLOTS - 1)]
+	var back := -dir
+	var n := 10 + int(height / 30.0)
+	for i in n:
+		var ang := back.angle() + _erng.randf_range(-1.3, 1.3)
+		var sp := _erng.randf_range(90.0, 260.0)
+		embers.emit(at + Vector2(_erng.randf_range(-4, 4), _erng.randf_range(-6, 6)), Vector2.from_angle(ang) * sp,
+			_erng.randf_range(0.18, 0.45), _erng.randf_range(1.0, 2.0), 260.0, col[0], col[1], true)
+	for i in 3:
+		embers.emit(at, Vector2(_erng.randf_range(-40, 40), -_erng.randf_range(30, 90)), _erng.randf_range(0.5, 1.1), _erng.randf_range(1.4, 2.4), -20.0, col[1], col[2])
 
 
 ## v0.6.9: how many tongues a cone fires and how they fan: n, span (the outer tongues' angle
@@ -850,6 +950,7 @@ func step_down() -> void:
 	cell_px = 2.0 if quality >= 2 else 4.0
 	grid = Vector2i(int(ARENA.x / cell_px), int(ARENA.y / cell_px))
 	embers = null                        # (freed with the other layers by _build)
+	puffs = null
 	_build()
 	Settings.set_value("fire_quality", quality)
 	run.hud.banner("FIRE EFFECTS: %s (SEE SETTINGS)" % ("LIVE HIGH" if quality == 2 else "LIVE LOW"), UITheme.ACCENT, 2.0)

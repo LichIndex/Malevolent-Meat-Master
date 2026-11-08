@@ -50,7 +50,9 @@ var boss: Enemy = null                        # the boss alive, if any
 var boss_kills := 0
 var reactions: RunReactions                   # v0.9.4: fuel reactions
 var _rad_age := [0.12, 0.8]                   # Fallout: Rad Syrup's aging (per second, cap)
-var _boss_t := 0.0                            # to the next boss check
+var _boss_beat := 0                           # v0.9.18: the threat level the next boss comes at (0 = none)
+var _boss_warned := false                     # its warning line has shown
+var flux_won := 0                             # v0.9.18: Flux from bosses
 
 var elapsed := 0.0
 var start_elapsed := 0.0             # v0.7.7: where the clock started (a START THREAT dial run)
@@ -89,6 +91,14 @@ var truck: Sprite2D                  # v0.8.7: the MEAT truck, parked under the 
 var _engine_t := 0.0                 # v0.8.7: smoke puffs while the engine starts
 var _engine_caught := false
 var _truck_off := Vector2.ZERO       # the truck sprite's own offset (its origin), shudder added on top
+var truck_cat: Sprite2D = null       # v0.9.18: the chef cat in the serving window, cut out of the truck so it can move
+var _cat_t := 0.0
+var _cat_walk := 0                   # -1 / 0 / 1
+var _cat_x := 0.0                    # px from its spot
+var _cat_decide := 2.0
+const TRUCK_CAT_RECT := Rect2i(280, 60, 56, 47)     # the cat's pixels in meat_truck.png (above the sill)
+const TRUCK_CAT_BG_X := 338                          # clean window interior to its right, sampled per row
+const TRUCK_CAT_BG_W := 22
 var _finished := false
 var _add_mat: CanvasItemMaterial
 var run_log: RunLog                  # v0.7.1: this run's part of the debug log (null when it's off)
@@ -148,6 +158,7 @@ func _ready() -> void:
 		truck.position = Balance.PLAYER_POS
 		_truck_off = truck.offset
 		world.add_child(truck)
+		_split_truck_cat()
 	player = Player.new()
 	player.position = Balance.PLAYER_POS
 	player.setup(lo)
@@ -188,6 +199,7 @@ func _ready() -> void:
 		for lvl in range(EndgameDB.INFESTED_FROM + 1, threat_level + 1):
 			_add_mutator(_pick_mutator())
 		_early_banner = ["%s · STARTING AT THREAT %d" % [String(dest["name"]).to_upper(), start_threat], UITheme.HOT, 2.0]
+	_boss_beat = BossDB.next_beat(threat_level)      # v0.9.18: the first boss beat past where the run starts
 
 	if sim:
 		hud.visible = false
@@ -282,13 +294,16 @@ func _combat(delta: float) -> void:
 		interval /= Balance.wave_share(threat) * Balance.density()   # v0.7.7: fewer waves, tougher mutants (and the BALANCE menu; v0.9.10: its default)
 		_spawn_timer = interval * spawn_rng.randf_range(0.7, 1.3)
 
-	# v0.9.3: a map boss now and then (one at a time)
-	if state == State.RUNNING:
-		_boss_t -= delta
-		if _boss_t <= 0.0:
-			_boss_t = Balance.BOSS_CHECK
-			if (boss == null or boss.dead) and boss_rng.randf() < BossDB.chance(threat):
-				_spawn_boss()
+	# v0.9.18: a map boss on a beat: every BossDB.every() threat levels, a warning BOSS_WARN s before
+	if state == State.RUNNING and _boss_beat > 0:
+		if not _boss_warned and threat >= float(_boss_beat) - Balance.BOSS_WARN / Balance.THREAT_INTERVAL:
+			_boss_warned = true
+			_banner("%s IS COMING" % BossDB.boss_name(dest_id).to_upper(), BossDB.color(dest_id), 2.5)
+			_sfx("threat_up", -4.0, -0.3)
+		if threat_level >= _boss_beat and (boss == null or boss.dead):
+			_spawn_boss()
+			_boss_beat = BossDB.next_beat(_boss_beat)
+			_boss_warned = false
 
 	_tick_acc += delta
 	while _tick_acc >= Balance.TICK_INTERVAL:
@@ -311,6 +326,7 @@ func _combat(delta: float) -> void:
 		_engine(delta)
 		if extract_timer <= 0.0:
 			_extraction_complete()
+	_truck_cat_idle(delta)
 
 
 func _spawn_wave() -> void:
@@ -464,11 +480,30 @@ func _on_units_fired(units: int, tank: int) -> void:
 			var lc := e.local_clock(clock)
 			e.add_stacks(tank, dmg, n, lc + burn, lc)
 			reactions.landed(e, tank)              # v0.9.4: a different fuel on a burning mutant reacts
+		if clock - e.last_hit > 0.35:
+			_impact(e, tank, origin)               # v0.9.19 (E5): the cone first touching it: a splash
 		e.last_hit = clock
 		hits.append(e)
 	var links := int(prof["behaviors"].get("chain", 0))
 	if links > 0 and not hits.is_empty():
 		effects.chain(hits, tank, units, links)
+
+
+## v0.9.19 (E5): where the cone first touches a mutant: a short flash on the body and a spray of sparks
+## off the point of impact, back toward the gun and sideways (LIVE ULTRA's embers; the flash on every
+## quality). Impacts so far are counted for the career journal.
+var impacts := 0
+
+
+func _impact(e: Enemy, tank: int, origin: Vector2) -> void:
+	impacts += 1
+	e.flash_hit(0.1)
+	if fire_sim == null or fire_sim.embers == null or sim:
+		return
+	var body := e.position + e.hit_offset
+	var dir := (body - origin).normalized()
+	var at := body - dir * e.radius * 0.7
+	fire_sim.impact_sparks(at, dir, tank, e.height)
 
 
 ## Global tick: every live stack of every fuel deals its damage once.
@@ -565,6 +600,7 @@ func _kill(e: Enemy) -> void:
 		if e == boss:
 			boss = null
 		_banner("%s IS DOWN!" % e.boss_name.to_upper(), e.boss_color, 2.5)
+		flux_won += BossDB.flux(threat_level)                                # v0.9.18: Flux, like a contract
 	enemies.erase(e)
 	var center := e.position + e.hit_offset
 	var counts := {}
@@ -924,6 +960,72 @@ func start_extraction() -> void:
 	_banner("STARTING THE TRUCK - SURVIVE!", UITheme.ACCENT, 2.0)
 
 
+## v0.9.18: the chef cat in the serving window is part of the truck's art. Here it's cut out into its
+## own sprite (its pixels keyed against the window's dark interior) and the window behind it filled from
+## the clean interior beside it, so it can bob, turn and pad back and forth behind the counter.
+func _split_truck_cat() -> void:
+	if truck == null or truck.texture == null:
+		return
+	var src := truck.texture.get_image()
+	if src == null or src.is_empty():
+		return
+	if src.is_compressed():
+		src.decompress()
+	src.convert(Image.FORMAT_RGBA8)
+	var r := TRUCK_CAT_RECT
+	if r.end.x > src.get_width() or r.end.y > src.get_height():
+		return
+	var cat := Image.create(r.size.x, r.size.y, false, Image.FORMAT_RGBA8)
+	var patched := src.duplicate()
+	for y in r.size.y:
+		for x in r.size.x:
+			var p := src.get_pixel(r.position.x + x, r.position.y + y)
+			var bg := src.get_pixel(TRUCK_CAT_BG_X + (x % TRUCK_CAT_BG_W), r.position.y + y)
+			var d := absf(p.r - bg.r) + absf(p.g - bg.g) + absf(p.b - bg.b)
+			cat.set_pixel(x, y, p if d > 0.16 and p.a > 0.5 else Color(0, 0, 0, 0))
+			patched.set_pixel(r.position.x + x, r.position.y + y, bg)
+	truck.texture = ImageTexture.create_from_image(patched)
+	truck_cat = Sprite2D.new()
+	truck_cat.name = "TruckCat"
+	truck_cat.texture = ImageTexture.create_from_image(cat)
+	truck_cat.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	truck_cat.centered = false
+	truck_cat.position = _truck_off + Vector2(r.position) + Vector2(r.size.x * 0.5, r.size.y)   # its feet, mid-sill
+	truck_cat.offset = Vector2(-r.size.x * 0.5, -r.size.y)
+	truck_cat.z_index = 0
+	truck.add_child(truck_cat)
+	truck_cat.show_behind_parent = false
+	_cat_decide = 1.5 + rng.randf() * 2.0
+
+
+func _truck_cat_idle(delta: float) -> void:
+	if truck_cat == null:
+		return
+	_cat_t += delta
+	_cat_decide -= delta
+	if _cat_decide <= 0.0:
+		var k := rng.randf()
+		if _cat_walk != 0 or k < 0.5:
+			_cat_walk = 0
+			_cat_decide = rng.randf_range(1.5, 5.0)
+		elif k < 0.7:
+			truck_cat.flip_h = not truck_cat.flip_h                    # looks the other way
+			_cat_decide = rng.randf_range(1.0, 3.0)
+		else:
+			_cat_walk = 1 if rng.randf() < 0.5 else -1
+			if absf(_cat_x + _cat_walk * 6.0) > 12.0:
+				_cat_walk = -_cat_walk
+			truck_cat.flip_h = _cat_walk > 0
+			_cat_decide = rng.randf_range(0.5, 1.6)
+	if _cat_walk != 0:
+		_cat_x = clampf(_cat_x + _cat_walk * 9.0 * delta, -12.0, 12.0)
+		if absf(_cat_x) >= 12.0:
+			_cat_walk = 0
+	var bob := (absf(sin(_cat_t * 9.0)) * 1.5) if _cat_walk != 0 else (sin(_cat_t * 2.0) * 0.8)
+	var r := TRUCK_CAT_RECT
+	truck_cat.position = _truck_off + Vector2(r.position) + Vector2(r.size.x * 0.5 + _cat_x, r.size.y - bob)
+
+
 ## v0.8.7: the engine turning over while you hold on: puffs from low on the truck's back, the truck
 ## shuddering, both quicker as it gets closer; it catches 3 s before it can go.
 func _engine(delta: float) -> void:
@@ -1018,6 +1120,7 @@ func _finish(extracted: bool) -> void:
 		"remote_called": remote.called if remote else "",
 		"rep_weight": rep_weight,                                                                          # v0.7.7
 		"exo_mats": exo.duplicate(),                                                                       # v0.7.8
+		"flux": flux_won,                                                                                  # v0.9.18: from bosses
 	}
 	GameState.bank_run(result)
 	if run_log:

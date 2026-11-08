@@ -378,7 +378,7 @@ func _order(k: PanelKit, ad: Dictionary, col: Color) -> void:
 	ob.tooltip_text = tip
 	ob.pressed.connect(_on_order.bind(ad["id"]))
 	row.add_child(ob)
-	var po := UITheme.button("PUT IT ON")
+	var po := UITheme.button("EQUIP BEST: THIS BUILD")      # v0.9.17: the one EQUIP BEST
 	po.name = "PutOn"
 	po.custom_minimum_size = Vector2(0, 42)
 	po.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -464,15 +464,15 @@ func _on_put_on(id: String) -> void:
 	if not cat.is_empty() and GameState.crew_away(cat):
 		GameState.blocked("Can't put it on %s: it's out on an expedition." % cat["name"])
 		return
-	var on := GameState.equip_order({"ad": id, "for": order_for})
+	var r := GameState.equip_best(order_for, ad)
+	var on: Array = r["on"]
 	if on.is_empty():
 		GameState.notify.emit("Nothing better for the %s in your stash" % ad["product"], UITheme.TEXT_DIM)
 	else:
 		Sfx.play("craft", -6.0)
 		GameState.notify.emit("Put on for the %s: %s" % [ad["product"], ", ".join(PackedStringArray(on))], UITheme.GOOD)
-	var held := GameState.held_warning(ad, order_for)       # v0.9.7: what someone else's wearing kept off
-	if held != "":
-		GameState.blocked(held)
+	if String(r.get("held", "")) != "":               # v0.9.7: what someone else's wearing kept off
+		GameState.blocked(String(r["held"]))
 
 
 func _on_craft(id: String) -> void:

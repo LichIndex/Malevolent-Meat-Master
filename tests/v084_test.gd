@@ -65,10 +65,10 @@ func _frames(n := 2) -> void:
 
 func _identity() -> void:
 	var dir := String(ProjectSettings.get_setting("application/config/custom_user_dir_name"))
-	check(dir in ["MalevolentMeatMaster_v084", "MalevolentMeatMaster_v085", "MalevolentMeatMaster_v086", "MalevolentMeatMaster_v087", "MalevolentMeatMaster_v088", "MalevolentMeatMaster_v089", "MalevolentMeatMaster_v090", "MalevolentMeatMaster_v091", "MalevolentMeatMaster_v092", "MalevolentMeatMaster_v093", "MalevolentMeatMaster_v094", "MalevolentMeatMaster_v095", "MalevolentMeatMaster_v096", "MalevolentMeatMaster_v097", "MalevolentMeatMaster_v098", "MalevolentMeatMaster_v099", "MalevolentMeatMaster_v0910", "MalevolentMeatMaster_v0911", "MalevolentMeatMaster_v0912", "MalevolentMeatMaster_v0913", "MalevolentMeatMaster_v0914", "MalevolentMeatMaster_v0915"] and GameState.SAVE_PATH == "user://meatmaster_%s_save.json" % dir.trim_prefix("MalevolentMeatMaster_"), "this build keeps its own save folder and file")
+	check(dir in ["MalevolentMeatMaster_v084", "MalevolentMeatMaster_v085", "MalevolentMeatMaster_v086", "MalevolentMeatMaster_v087", "MalevolentMeatMaster_v088", "MalevolentMeatMaster_v089", "MalevolentMeatMaster_v090", "MalevolentMeatMaster_v091", "MalevolentMeatMaster_v092", "MalevolentMeatMaster_v093", "MalevolentMeatMaster_v094", "MalevolentMeatMaster_v095", "MalevolentMeatMaster_v096", "MalevolentMeatMaster_v097", "MalevolentMeatMaster_v098", "MalevolentMeatMaster_v099", "MalevolentMeatMaster_v0910", "MalevolentMeatMaster_v0911", "MalevolentMeatMaster_v0912", "MalevolentMeatMaster_v0913", "MalevolentMeatMaster_v0914", "MalevolentMeatMaster_v0915", "MalevolentMeatMaster_v0916", "MalevolentMeatMaster_v0917", "MalevolentMeatMaster_v0918", "MalevolentMeatMaster_v0919", "MalevolentMeatMaster_v0920", "MalevolentMeatMaster_v0921"] and GameState.SAVE_PATH == "user://meatmaster_%s_save.json" % dir.trim_prefix("MalevolentMeatMaster_"), "this build keeps its own save folder and file")
 	var e: Array = GameState.OLD_SAVES[GameState.OLD_SAVES.find_custom(func(x): return str(x[0]) == "v0.8.3")]
-	check(str(GameState.OLD_SAVES[0][0]) in ["v0.8.3", "v0.8.4", "v0.8.5", "v0.8.6", "v0.8.7", "v0.8.8", "v0.8.9", "v0.9.0", "v0.9.1", "v0.9.2", "v0.9.3", "v0.9.4", "v0.9.5", "v0.9.6", "v0.9.7", "v0.9.8", "v0.9.9", "v0.9.10", "v0.9.11", "v0.9.12", "v0.9.13", "v0.9.14"] and str(e[2]) == "meatmaster_v083_save.json" and e.size() == 5 and int(e[4]) == 3, "a v0.8.3 save is offered, slot by slot")
-	check(Wiki._version() in ["v0.8.4", "v0.8.5", "v0.8.6", "v0.8.7", "v0.8.8", "v0.8.9", "v0.9.0", "v0.9.1", "v0.9.2", "v0.9.3", "v0.9.4", "v0.9.5", "v0.9.6", "v0.9.7", "v0.9.8", "v0.9.9", "v0.9.10", "v0.9.11", "v0.9.12", "v0.9.13", "v0.9.14", "v0.9.15"], "the guide is for this build")
+	check(str(GameState.OLD_SAVES[0][0]) in ["v0.8.3", "v0.8.4", "v0.8.5", "v0.8.6", "v0.8.7", "v0.8.8", "v0.8.9", "v0.9.0", "v0.9.1", "v0.9.2", "v0.9.3", "v0.9.4", "v0.9.5", "v0.9.6", "v0.9.7", "v0.9.8", "v0.9.9", "v0.9.10", "v0.9.11", "v0.9.12", "v0.9.13", "v0.9.14", "v0.9.15", "v0.9.16", "v0.9.17", "v0.9.18", "v0.9.19", "v0.9.20"] and str(e[2]) == "meatmaster_v083_save.json" and e.size() == 5 and int(e[4]) == 3, "a v0.8.3 save is offered, slot by slot")
+	check(Wiki._version() in ["v0.8.4", "v0.8.5", "v0.8.6", "v0.8.7", "v0.8.8", "v0.8.9", "v0.9.0", "v0.9.1", "v0.9.2", "v0.9.3", "v0.9.4", "v0.9.5", "v0.9.6", "v0.9.7", "v0.9.8", "v0.9.9", "v0.9.10", "v0.9.11", "v0.9.12", "v0.9.13", "v0.9.14", "v0.9.15", "v0.9.16", "v0.9.17", "v0.9.18", "v0.9.19", "v0.9.20", "v0.9.21"], "the guide is for this build")
 	var mm := (load("res://scenes/main_menu.tscn") as PackedScene).instantiate()
 	check((mm.get_node("Footer") as Label).text.begins_with(Wiki._version()), "the main menu says this build")
 	mm.free()
@@ -199,7 +199,8 @@ func _plans() -> void:
 	check(String(G.goal_plan({"kind": "mats", "mat": "bits", "amount": 999999}).get("act", "")) == "shed", "a full Shed: it builds the Shed up")
 	var keep_cash := G.cash
 	G.cash = 0
-	check(String(G.goal_plan({"kind": "mats", "mat": "bits", "amount": 999999}).get("blocked", "")).contains("Shed"), "a full Shed it can't afford: it waits")
+	var sp := G.goal_plan({"kind": "mats", "mat": "bits", "amount": 999999})
+	check(String(sp.get("why", "")).contains("bigger Shed") and sp.has("dest"), "a full Shed it can't afford: it farms the Sprinkles for it (v0.9.16; it waited before)")
 	G.cash = keep_cash
 	G.mats["bits"] = 1000.0
 	# exotics and blueprints
@@ -295,13 +296,12 @@ func _tick() -> void:
 	check(G.goals().is_empty(), "a reached goal leaves the list")
 	# the chef: a contract goal still short of its cut points the chef at that faction
 	_rep("rust", 2)
-	G.smoker_target = ""
 	G.sauced_meat = []
 	G.raw_meat = []
 	G.add_goal({"kind": "contract", "fac": "rust", "count": 5})
 	var p := G.goal_plan(G.goals()[0])
 	G.goals_tick()
-	check(not p.has("chef") or G.smoker_target == String(p["chef"]), "a contract goal points the chef at its faction")
+	check(not p.has("chef") or G.target_faction() == String(p["chef"]), "a contract goal parks the truck with its faction (v0.9.18)")
 
 
 # ----------------------------------------------------------------------- budgets
@@ -440,17 +440,9 @@ func _idle() -> void:
 	_rich()
 	G.hire_eightball()
 	G.set_eightball(true)
-	check(String(G.eightball["idle"]) == "rep" and G.eightball_dest() == G._lowest_rep_dest(), "empty list: the lowest reputation by default")
+	check(String(G.eightball["idle"]) == "help" and G.eightball_dest() == G._lowest_rep_dest(), "empty list: HELP by default; with no crew order, the lowest reputation (v0.9.18)")
 	G.set_eightball_idle("exo_bp")
-	var ip := G.idle_plan("eb")
-	check(ip.has("dest") and String(ip["why"]).contains("exotic blueprint"), "or a missing exotic blueprint (%s)" % ip.get("why", ip))
-	var first: String = G._missing_blueprints()[0]
-	check(G.fuel_built(String(ExoticDB.get_exotic(first)["fuel"])) and int(ExoticDB.get_exotic(first)["rank"]) == 1, "fuels you've built first, the lowest rank first")
-	var ef := String(ExoticDB.get_exotic(first)["faction"])
-	_rep(ef, int(ExoticDB.RANK_LEVEL[1]))
-	G.favor[ef] = 99999.0
-	G.goals_tick()
-	check(G.exotic_blueprints.has(first), "and it buys them when it can")
+	check(String(G.eightball["idle"]) == "help", "v0.9.18: EXOTIC BLUEPRINTS is no idle mode any more (it's the one-of-every-exotic goal)")
 	G.set_eightball_idle("stop")
 	check(G.eightball_start() == "" and not G.eightball_on(), "STOP: with nothing to do it switches off")
 	G.set_eightball(true)
@@ -460,7 +452,7 @@ func _idle() -> void:
 	_run(true)
 	G.hold_goal_at(0, true)
 	check(G.eightball_start() == "" and not G.eightball_on(), "and when every goal waits, an empty list's rule applies")
-	G.set_eightball_idle("rep")
+	G.set_eightball_idle("help")
 	G.set_eightball(true)
 	check(String(G.eightball_reason()).begins_with("every goal is waiting"), "it says so")
 
@@ -480,8 +472,12 @@ func _crew() -> void:
 	G.goal_list("crew").clear()
 	G.set_crew_idle("stop")
 	check(G.crew_dest() == "", "STAY HOME: no trips with nothing to do")
-	G.set_crew_idle("rep")
-	check(G.crew_dest() == G._lowest_rep_dest(), "LOWEST REPUTATION")
+	G.set_crew_idle("help")
+	check(G.crew_dest() == "rust_flats", "HELP: the 8-Ball's reputation goal again (v0.9.18)")
+	G.goals().clear()
+	check(G.crew_dest() == G._lowest_rep_dest(), "with nothing to help: the lowest reputation")
+	_rep("rust", 0)
+	G.add_goal({"kind": "rep", "fac": "rust", "level": 2})
 	G.add_goal({"kind": "mats", "mat": "chem", "amount": 999999}, "crew")
 	G.set_goal_budget(0, "crew", "runs", 2)
 	var tr := {"goal": G._goal_key(G.crew_goals()[0])}
@@ -581,7 +577,7 @@ func _saves() -> void:
 	G.goals()[1]["adj_power"] = 99999.0
 	G.set_goal_budget(2, "eb", "runs", 10)
 	G.set_eightball_start_mode("push")
-	G.set_eightball_idle("exo_bp")
+	G.set_eightball_idle("help")
 	G.set_crew_idle("stop")
 	G.set_eightball_gauntlet(true)
 	G.set_eightball_temper(true)
@@ -592,7 +588,7 @@ func _saves() -> void:
 		"the 8-Ball's list, its targets and pauses survive a save")
 	check(int(G.goals()[1]["adj"]) == 2 and String(G.goals()[2]["budget"]) == "runs" and int(G.goals()[2]["budget_n"]) == 10, "and threat cuts and budgets")
 	check(G.crew_goals().size() == 2 and String(G.crew_goals()[0]["fac"]) == "" and G.crew_order().get("ad", "") == "thrift_miser", "so does the crew's list")
-	check(G.start_mode() == "push" and String(G.eightball["idle"]) == "exo_bp" and String(G.eightball["crew_idle"]) == "stop" and bool(G.eightball["gauntlet"])
+	check(G.start_mode() == "push" and String(G.eightball["idle"]) == "help" and String(G.eightball["crew_idle"]) == "stop" and bool(G.eightball["gauntlet"])
 		and bool(G.eightball["temper"]) and is_equal_approx(G.auto_reserve, 0.5), "and every setting")
 	# an older 8-Ball: one list; with CREW FARMS on, the cats' orders become the crew's
 	var d: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(TEST_SAVE))
@@ -634,7 +630,10 @@ func _ui() -> void:
 	var m: Node = hub.map_tab
 	check(m.find_child("AutomationLine", true, false) != null and m.find_child("EightBallToggle", true, false) == null and m.find_child("RemoteToggle", true, false) == null
 		and m.find_child("CrewFarmToggle", true, false) == null, "the Map tab keeps one 8-Ball line; its switches moved")
-	(m.find_child("GoAutomation", true, false) as Button).pressed.emit()
+	var gob = m.find_child("GoAutomation", true, false)
+	if gob == null:
+		gob = m.find_child("HireEightBallMap", true, false)       # v0.9.20: with no 8-Ball the line hires it
+	(gob as Button).pressed.emit()
 	await _frames(3)
 	check(hub._tabs.current_tab == hub.TAB_AUTOMATION, "its button opens the AUTOMATION tab")
 	var a: AutomationTab = hub.auto_tab
@@ -686,9 +685,9 @@ func _ui() -> void:
 	a.show_section("crew")
 	await _frames(2)
 	(a.find_child("CrewFarmToggle", true, false) as Button).pressed.emit()
-	(a.find_child("crew_idle_exo_bp", true, false) as Button).pressed.emit()
+	(a.find_child("crew_idle_help", true, false) as Button).pressed.emit()
 	await _frames(2)
-	check(bool(G.eightball["crew_farm"]) and String(G.eightball["crew_idle"]) == "exo_bp" and a.find_child("crew_min_60", true, false) != null, "CREW: crew farms, trips, an empty list")
+	check(bool(G.eightball["crew_farm"]) and String(G.eightball["crew_idle"]) == "help" and a.find_child("crew_min_60", true, false) != null, "CREW: crew farms, trips, an empty list")
 	G.set_crew_farm(false)
 	a.show_section("workshop")
 	await _frames(2)
@@ -697,9 +696,9 @@ func _ui() -> void:
 	a.show_section("kitchen")
 	await _frames(2)
 	var fid: String = WorldDB.FEAST_ORDER[0]
-	(a.find_child("Auto_" + fid, true, false) as Button).pressed.emit()
+	G.set_feast_auto(fid)                              # v0.9.17: picked in the Kitchen's FEASTS panel; shown here read-only
 	await _frames(2)
-	check(G.feast_auto == fid and a.find_child("GoKitchen", true, false) != null, "KITCHEN: a feast every run; the chef is hired in the Kitchen")
+	check(G.feast_auto == fid and a.find_child("GoFeasts", true, false) != null and a.find_child("Hands", true, false) != null, "KITCHEN: the every-run feast (read-only) and the FEASTS jump; v0.9.18: the HANDS row")
 	a.show_section("yard")
 	await _frames(2)
 	check(a.find_child("GoYard", true, false) != null, "YARD: the Overseer is woken in the yard")

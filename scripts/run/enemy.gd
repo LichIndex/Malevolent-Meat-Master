@@ -59,6 +59,37 @@ var _aura: Sprite2D
 var _bubble: Sprite2D
 var _bars: Node2D                     # health bars and stack count, drawn above the live fire
 var _flash := 0.0
+
+
+## v0.9.19: the flash of the cone first landing (the hit flash, a little longer).
+func flash_hit(t: float) -> void:
+	_flash = maxf(_flash, t)
+
+
+## v0.9.19 (E4): the fire's rim light on this mutant: the direction the light comes from (in sprite
+## pixels; x flips with the sprite) and how strong (0 = off). The material is made on first use.
+var _rim: ShaderMaterial = null
+static var _rim_shader: Shader = null
+
+
+func set_rim(toward: Vector2, strength: float) -> void:
+	if _sprite == null:
+		return
+	if strength <= 0.0:
+		if _rim != null:
+			_rim.set_shader_parameter("strength", 0.0)
+		return
+	if _rim == null:
+		if _rim_shader == null:
+			_rim_shader = load("res://shaders/fire/sprite_rim.gdshader")
+		_rim = ShaderMaterial.new()
+		_rim.shader = _rim_shader
+		_sprite.material = _rim
+	var d := toward
+	if _sprite.flip_h:
+		d.x = -d.x
+	_rim.set_shader_parameter("light_dir", d)
+	_rim.set_shader_parameter("strength", strength)
 var _wobble_phase := 0.0
 var _bar_w := 60.0
 var _t := 0.0
@@ -268,7 +299,10 @@ func _update_visuals(delta: float) -> void:
 		var size_k := height / 90.0
 		var s := Art.scale_of("fx_burn") * (0.55 + heat * 0.9) * clampf(size_k, 0.7, 2.2)
 		_flames.scale = Vector2(s, s)
-	_glow.modulate.a = heat * 0.55
+	# v0.9.19 (E5): a brighter, pulsing glow once it carries 20 or more stacks (a lot of fire on it)
+	var hot := clampf((float(stacks) - 20.0) / 40.0, 0.0, 1.0)
+	_glow.modulate.a = heat * 0.55 + hot * (0.25 + 0.1 * sin(_t * 9.0))
+	_glow.scale = Vector2.ONE * (height / 40.0) * (1.0 + 0.25 * hot)
 	if _aura:
 		_aura.modulate.a = 0.4 + 0.2 * sin(_t * 5.0)
 	var char_tint := Color.WHITE.lerp(Color(0.45, 0.36, 0.32), 1.0 - health_frac())

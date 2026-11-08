@@ -57,6 +57,21 @@ const HEAT_COOL_DELAY := 0.5
 ##    reaches 100% within HOLD_MAX_SECONDS whatever the build.
 ##  - At 100% the gun locks out: no firing for LOCKOUT_SECONDS while it vents to 0 (no overheat damage).
 static var HEAT_CUT_FLOOR := 0.3
+## v0.9.21: hard caps on the total multiplier from every source (parts, sets, keystones, tempers, feasts
+## and the Emporium), applied last; the flamethrower sheet marks a stat sitting on its cap CAPPED.
+const CAP_FLOW_PCT := 1.5              # flow at most +150%
+const CAP_POTENCY_PCT := 2.0           # stack damage at most +200%
+const CAP_COND_PCT := 1.0              # each conditional stack line (hot, far, close, elite) at most +100%
+const CAP_BURN_PCT := 2.0              # burn duration at most +200%
+const CAP_CAPACITY_PCT := 3.0          # tank capacity at most +300%
+const CAP_REGEN_PCT := 3.0             # fuel regen at most +300%
+const CAP_COOL_PCT := 1.5              # cooling at most +150%
+const CAP_HEAT_CAP_PCT := 1.0          # heat cap at most +100%
+const CAP_RANGE_MULT := 2.0            # range at most twice the nozzle's own
+const CAP_CONE_DEG := 150.0            # a cone at most 150 degrees (a ring nozzle is its own thing)
+const SWAP_TIME_FLOOR := 0.25          # s
+const CAP_ECON_MULT := 3.0             # meat value, counter price, reputation, drops, Shards, hauls: at most x3 total
+const CAP_FLUX := 10                   # Flux from one contract or boss
 static var HOLD_MAX_SECONDS := 15.0
 static var LOCKOUT_SECONDS := 2.0
 ## v0.9.9: Flashpoint lands a stack's whole burn at once, at this many times its total.
@@ -143,7 +158,8 @@ const FAD_PERIOD := 4.0 * 3600.0
 const FAD_DURATION := 12.0 * 3600.0
 const FAD_SHIFT := 2
 const SELL_INTERVAL := 0.4              # seconds per cut at counter level 0 (v0.9.10: 25 times as fast; was 10)
-const COUNTER_SPEED_PER_LEVEL := 0.5
+const COUNTER_SPEED_PER_LEVEL := 0.5     # (unused since v0.9.16: the counter's levels raise the price)
+const COUNTER_PRICE_PER_LEVEL := 0.05    # v0.9.16: +5% on every cut sold, a level (the x25 counter was never the limit: the pots are)
 const REP_LEVELS := [20.0, 60.0, 150.0, 400.0]
 const REP_PER_GOOD_CUT := 2.0           # x (fit - 1.0), only when fit > 1
 ## v0.7.7: reputation from fighting. Extracting from a faction's destination earns it REP_PER_KILL
@@ -188,13 +204,15 @@ const SCRAP_METAL_PER_TIER := 2
 static var ELITE_CHANCE_BASE := 0.01
 static var ELITE_CHANCE_PER_THREAT := 0.002
 static var ELITE_POOL_MULT := 3.0
-# v0.9.3: map bosses (BossDB). Every BOSS_CHECK s with none alive, a boss comes with chance
-# (threat - BOSS_FROM) x BOSS_CHANCE_PER_THREAT, at most BOSS_CHANCE_MAX. Its pools are BOSS_POOL_MULT
-# times an elite's of the map (all pools together), shared out by the map's theme.
+# v0.9.3: map bosses (BossDB). v0.9.18: a boss comes on a beat: at every threat level a run reaches
+# that is a multiple of BOSS_EVERY (from BOSS_FROM up), with a warning line BOSS_WARN s before, one
+# at a time (a boss still alive at the next beat holds it until it dies). The BALANCE menu's "bosses"
+# knob scales the beat (x2 = every BOSS_EVERY / 2 levels; 0 = none). Its pools are BOSS_POOL_MULT
+# times an elite's of the map (all pools together), shared out by the map's theme. It drops Flux
+# like a contract: 1 + threat / 10 (v0.9.18).
 static var BOSS_FROM := 4.0
-static var BOSS_CHECK := 10.0
-static var BOSS_CHANCE_PER_THREAT := 0.02
-static var BOSS_CHANCE_MAX := 0.25
+static var BOSS_EVERY := 5
+static var BOSS_WARN := 10.0
 static var BOSS_POOL_MULT := 14.0
 const BOSS_SPEED_MULT := 0.55
 const BOSS_SIZE := 1.9                  # sprite, height and radius
@@ -268,7 +286,7 @@ static var REMOTE_AUTO_MARGIN := 2.0    # AUTO starts the truck this many threat
 ## every meat sale (no fee up front).
 static var CHEF_CUT := 0.06
 const CHEF_RAW_KEEP_HOURS := 1.0         # v0.9.13: raw meat the chef keeps for the pots (hours of saucing); the rest feeds the Shoggoth
-const CHEF_CONTRACT_RESERVE := 0.2       # v0.9.13: the chef's contracts leave at least this share of your Sprinkles
+# (v0.9.16: the chef's contracts respect THE HANDS KEEP, GameState.auto_reserve; CHEF_CONTRACT_RESERVE is gone)
 ## v0.7.7: the Magic 8-Ball's countdown in the Smokehouse before it starts a run, and how long it
 ## leaves the result screen up.
 static var EIGHTBALL_DELAY := 8.0

@@ -68,11 +68,20 @@ func _ready() -> void:
 					FireSim.LIGHT_STRENGTH = 0.8
 					FireSim.LIGHT_GAIN = 6.0
 					FireSim.DIM_MAX = 0.14
+					FireSim.CORE_GAIN = 0.0
+					FireSim.PUFFS = 0.0
+					FireSim.SOOT = 0.0
+					FireSim.RIM = 0.0
 			"tone": FireSim.TONE = float(kv[1])
 			"torch": FireSim.TORCH_LEN_FRAC = float(kv[1])
 			"smoke_lit": FireSim.SMOKE_LIT = float(kv[1])
 			"smoke_dark": FireSim.SMOKE_DARK = float(kv[1])
 			"lgain": FireSim.LIGHT_GAIN = float(kv[1])
+			"core": FireSim.CORE_GAIN = float(kv[1])          # v0.9.19: 0 = no flame core
+			"core_len": FireSim.CORE_LEN_FRAC = float(kv[1])
+			"puffs": FireSim.PUFFS = float(kv[1])             # v0.9.19: 0 = no smoke puffs
+			"soot": FireSim.SOOT = float(kv[1])
+			"rim": FireSim.RIM = float(kv[1])
 	Settings.fire_quality = quality
 	FireSim.auto_quality = false
 	GameState.save_path = "user://fire_demo_save.json"

@@ -202,7 +202,7 @@ func _do_brew() -> void:
 # ----------------------------------------------------------------------- v0.7.5: the chef cat
 func _chef(kit: PanelKit) -> void:
 	var G := GameState
-	var cut := int(round(Balance.CHEF_CUT * 100.0))
+	var cut := int(round(GameState.chef_cut() * 100.0))
 	if G.chef.is_empty():
 		kit.header("Chef cat", UITheme.ACCENT, "icon_cat", "runs the kitchen for %d%% of meat sales" % cut)
 		kit.note("A CHEF CAT RUNS THE KITCHEN FOR YOU. WHENEVER A POT IS FREE AND THERE'S MORE RAW MEAT THAN SAUCE ON THE WAY, IT BREWS THE BEST SAUCE IT CAN FROM YOUR RECIPES AND INGREDIENTS FOR WHOEVER BUYS YOUR MEAT. IT SAUCES RAW MEAT AS SAUCES FINISH, BEFORE IT SPOILS. IT WORKS WHILE YOU FIGHT AND WHILE THE GAME IS CLOSED.", UITheme.TEXT)
@@ -229,38 +229,26 @@ func _chef(kit: PanelKit) -> void:
 		kit.note("ITS NEXT BREW: %s%s, TASTE %s, x%.2f FOR %s" % [String(WorldDB.RECIPES[b["recipe"]]["name"]).to_upper(),
 			(" WITH " + ", ".join(PackedStringArray(names)).to_upper()) if not names.is_empty() else "", Market.taste_text(b["taste"]), float(b["fit"]),
 			"THE NEUTRAL MARKET" if fac == "" else String(WorldDB.FACTIONS[fac]["name"]).to_upper()], UITheme.TEXT)
-	kit.note(("IT COOKS FOR WHOEVER THE TRUCK SELLS TO, AND THE FATIGUE WITH A TASTE COUNTS, SO IT ROTATES. " if G.chef_parks()
-		else "IT COOKS FOR THE FACTION THE MEAT TAB'S SMOKER TARGET NAMES (OR WHERE THE TRUCK IS PARKED). ") +
-		"IT NEVER USES RARE INGREDIENTS, OR WHAT AN OPEN CONTRACT OR YOUR EVERY-RUN FEAST NEEDS. BUY MORE RECIPES, INGREDIENTS AND TASTE DIALS AND ITS SAUCES GET BETTER.")
-	# v0.9.11: it parks the truck, and the surplus goes to the Shoggoth
+	kit.note("IT COOKS FOR WHOEVER THE TRUCK SELLS TO (WHERE IT'S PARKED), AND THE FATIGUE WITH A TASTE COUNTS, SO IT ROTATES. IT NEVER USES RARE INGREDIENTS, OR WHAT AN OPEN CONTRACT OR YOUR EVERY-RUN FEAST NEEDS; RAW MEAT PAST WHAT THE POTS CAN SAUCE IN AN HOUR (%s CUTS NOW) GOES TO THE SHOGGOTH HATCH, THE LEAST VALUABLE FIRST (FED SO FAR: %s). BUY MORE RECIPES, INGREDIENTS AND TASTE DIALS AND ITS SAUCES GET BETTER." % [UITheme.grouped(G.chef_raw_keep()), UITheme.grouped(int(c.get("fed", 0)))])
+	# v0.9.18: two switches: the mode (MARKET / CONTRACTS FIRST) and the parking
 	kit.sep()
+	var con := G.chef_contracts_on()
+	var cb := kit.action("CHEF MODE: %s" % ("CONTRACTS FIRST" if con else "MARKET"), {}, _toggle_contracts, true, "icon_meat")
+	cb.name = "ChefMode"
+	if con:
+		kit.note("CONTRACTS FIRST: FOR EVERY FACTION'S OPEN CONTRACT IT BREWS A SAUCE THAT MEETS THE TASTE, SAUCES THAT FACTION'S CUT WITH IT, KEEPS THOSE CUTS OUT OF THE SMOKER AND THE CONTRACT'S INGREDIENT OUT OF ITS POTS, AND DELIVERS THE CONTRACT (PAYING ITS FEE) AS SOON AS IT'S ALL THERE, AS LONG AS THE FEE LEAVES WHAT THE HANDS KEEP (%d%%, AUTOMATION). THE REST OF THE MEAT GOES TO THE MARKET. A FACTION AT THE TOP REPUTATION LEVEL IS LEFT TO YOU, UNLESS THE KIT YOU WEAR IS SHORT OF FLUX FOR ITS NEXT TEMPER%s. DELIVERED SO FAR: %d." % [int(round(G.auto_reserve * 100.0)), " (IT IS: %d WANTED, %d HELD)" % [G.chef_flux_want(), G.flux] if G.chef_flux_short() else "", int(c.get("contracts_done", 0))], UITheme.TEXT)
+	else:
+		kit.note("MARKET: IT BREWS WHAT THE TURF PAYS MOST FOR AND LEAVES THE CONTRACTS TO YOU. SWITCH TO CONTRACTS FIRST AND IT COOKS AND DELIVERS EVERY OPEN CONTRACT BEFORE THE MARKET (DELIVERED SO FAR: %d)." % int(c.get("contracts_done", 0)), UITheme.TEXT_DIM)
 	var pk := G.chef_parks()
 	var pb := kit.action("PARKS THE TRUCK: %s" % ("ON" if pk else "OFF"), {}, _toggle_parks, true, "icon_wagon")
 	pb.name = "ChefParks"
 	kit.note("ON: A REPUTATION OR FAVOR GOAL'S FACTION FIRST (SALES EARN REPUTATION), OTHERWISE WHOEVER PAYS THE MOST FOR WHAT'S COOKED AND COMING. IT MOVES FOR 10%% MORE, AT MOST ONCE A MINUTE. MOVES SO FAR: %d." % int(c.get("moves", 0)), UITheme.TEXT if pk else UITheme.TEXT_DIM)
-	var ov := G.chef_overflow()
-	var ob := kit.action("FEEDS THE SURPLUS TO THE SHOGGOTH: %s" % ("ON" if ov else "OFF"), {}, _toggle_overflow, true, "icon_meat")
-	ob.name = "ChefOverflow"
-	kit.note("ON: RAW MEAT PAST WHAT THE POTS CAN SAUCE IN AN HOUR (%s CUTS NOW) GOES TO THE SHOGGOTH HATCH, THE LEAST VALUABLE FIRST. FED SO FAR: %s CUTS." % [UITheme.grouped(G.chef_raw_keep()), UITheme.grouped(int(c.get("fed", 0)))], UITheme.TEXT if ov else UITheme.TEXT_DIM)
-	# v0.9.10: contracts
-	kit.sep()
-	var con := G.chef_contracts_on()
-	var cb := kit.action("COOK AND DELIVER CONTRACTS: %s" % ("ON" if con else "OFF"), {}, _toggle_contracts, true, "icon_meat")
-	cb.name = "ChefContracts"
-	kit.note("ON: FOR EVERY FACTION'S OPEN CONTRACT IT BREWS A SAUCE THAT MEETS THE TASTE, SAUCES THAT FACTION'S CUT WITH IT, KEEPS THOSE CUTS OUT OF THE SMOKER AND THE CONTRACT'S INGREDIENT OUT OF ITS POTS, AND DELIVERS THE CONTRACT (PAYING ITS FEE) AS SOON AS IT'S ALL THERE, AS LONG AS THE FEE LEAVES %d%% OF YOUR SPRINKLES. A FACTION AT THE TOP REPUTATION LEVEL IS LEFT TO YOU, UNLESS THE KIT YOU WEAR IS SHORT OF FLUX FOR ITS NEXT TEMPER%s." % [int(round(Balance.CHEF_CONTRACT_RESERVE * 100.0)), " (IT IS: %d WANTED, %d HELD)" % [G.chef_flux_want(), G.flux] if G.chef_flux_short() else ""], UITheme.TEXT if con else UITheme.TEXT_DIM)
-	kit.stat("Contracts delivered", str(int(c.get("contracts_done", 0))))
 	var lg := kit.action("REALLY LET %s GO?" % String(c["name"]).to_upper() if _chef_confirm else "LET THE CHEF GO", {}, _let_go, true)
 	lg.name = "LetChefGo"
 
 
 func _toggle_parks() -> void:
 	GameState.set_chef_parks(not GameState.chef_parks())
-	Sfx.play("ui_click", -8.0)
-	host._rebuild()
-
-
-func _toggle_overflow() -> void:
-	GameState.set_chef_overflow(not GameState.chef_overflow())
 	Sfx.play("ui_click", -8.0)
 	host._rebuild()
 
@@ -333,17 +321,18 @@ func _meat(kit: PanelKit) -> void:
 	kit.sep()
 	kit.note("SMOKER: %d / %d" % [GameState.smoker_count(), GameState.smoker_capacity()], UITheme.ACCENT)
 	host.smoker_status(kit)
-	kit.note("LOADS THE CUTS WORTH MOST TO:")
+	kit.note("LOADS THE CUTS WORTH MOST TO THE FACTION THE TRUCK IS PARKED WITH. SELL TO:")   # v0.9.18: one sell-to
 	var flow := HFlowContainer.new()
 	flow.add_theme_constant_override("h_separation", 3)
 	flow.add_theme_constant_override("v_separation", 3)
 	kit.add_child(flow)
-	for fac in [""] + GameState.open_factions():
-		var t: String = "WHERE PARKED" if fac == "" else String(WorldDB.FACTIONS[fac]["name"]).to_upper()
-		var b := UITheme.button(t)
+	for fac in GameState.open_factions():
+		var b := UITheme.button(String(WorldDB.FACTIONS[fac]["name"]).to_upper())
+		b.name = "SellTo_" + String(fac)
 		b.toggle_mode = true
-		b.set_pressed_no_signal(GameState.smoker_target == fac)
+		b.set_pressed_no_signal(tf == fac)
 		b.custom_minimum_size = Vector2(0, 32)
+		b.tooltip_text = "Parks the truck at %s: the counter sells there and the smoker loads the cuts %s pay most for." % [WorldDB.DESTINATIONS[GameState.faction_dest(fac)]["name"], WorldDB.FACTIONS[fac]["name"]]
 		b.pressed.connect(_target.bind(fac))
 		flow.add_child(b)
 	kit.action("LOAD SMOKER", {}, _load, GameState.sauced_count() > 0 and GameState.smoker_count() < GameState.smoker_capacity(), "icon_smoker")
@@ -369,7 +358,7 @@ func _shoggoth() -> void:
 
 
 func _target(fac: String) -> void:
-	GameState.set_smoker_target(fac)
+	GameState.sell_to(fac)
 
 
 func _load() -> void:
@@ -444,7 +433,7 @@ func _feasts(kit: PanelKit) -> void:
 	var G := GameState
 	var cur := "NONE" if G.feast == "" else String(WorldDB.FEASTS[G.feast]["name"]).to_upper()
 	kit.header("Feasts", UITheme.ACCENT, "icon_kitchen", "for the next run: %s" % cur.to_lower())
-	kit.note("A FEAST COOKED FROM CUTS, TWO INGREDIENTS AND SPRINKLES GIVES THE NEXT RUN AN EDGE (NOT THE GAUNTLET). IT TAKES MORE AS YOUR BEST THREAT GROWS. PICK ONE FOR EVERY RUN ON THE AUTOMATION TAB (KITCHEN) AND IT'S COOKED BEFORE EACH RUN WHENEVER YOU HAVE WHAT IT TAKES (THE 8-BALL'S RUNS TOO).", UITheme.TEXT_DIM)
+	kit.note("A FEAST COOKED FROM CUTS, TWO INGREDIENTS AND SPRINKLES GIVES THE NEXT RUN AN EDGE (NOT THE GAUNTLET). IT TAKES MORE AS YOUR BEST THREAT GROWS. EVERY RUN COOKS IT BEFORE EACH RUN (YOURS AND THE 8-BALL'S) WHENEVER YOU HAVE WHAT IT TAKES, AND IT'S COOKED BEFORE EACH RUN WHENEVER YOU HAVE WHAT IT TAKES (THE 8-BALL'S RUNS TOO).", UITheme.TEXT_DIM)
 	for id in WorldDB.FEAST_ORDER:
 		var f: Dictionary = WorldDB.FEASTS[id]
 		var c := G.feast_cost(id)
@@ -468,11 +457,17 @@ func _feasts(kit: PanelKit) -> void:
 		b.tooltip_text = "Cook it now for the next run." if G.feast == "" else "A feast is already waiting for the next run."
 		b.pressed.connect(_cook.bind(id))
 		row.add_child(b)
-		if G.feast_auto == id:                 # v0.8.4: EVERY RUN is set on the AUTOMATION tab (KITCHEN)
-			var a := UITheme.label("EVERY RUN", 15, UITheme.GOOD)
-			a.tooltip_text = "Cooked before every run whenever you have what it takes (AUTOMATION > KITCHEN)."
-			a.mouse_filter = Control.MOUSE_FILTER_PASS
-			row.add_child(a)
+		# v0.9.17: EVERY RUN is picked here (it was on the AUTOMATION tab, which now only shows it)
+		var on: bool = String(G.feast_auto) == id
+		var a := UITheme.button("EVERY RUN: ON" if on else "EVERY RUN")
+		a.name = "Auto_" + id
+		a.custom_minimum_size = Vector2(0, 34)
+		a.add_theme_font_size_override("font_size", 14)
+		if on:
+			a.add_theme_color_override("font_color", UITheme.GOOD)
+		a.tooltip_text = "Cooked before every run (yours and the 8-Ball's) whenever you have what it takes. Press again to stop." if not on else "Cooked before every run. Press to stop."
+		a.pressed.connect(func(): G.set_feast_auto("" if G.feast_auto == id else id))
+		row.add_child(a)
 
 
 func _cook(id: String) -> void:

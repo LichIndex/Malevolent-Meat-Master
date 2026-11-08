@@ -124,6 +124,16 @@ func _ready() -> void:
 
 	# GUIDE and MENU sit at the right end of the tab row (v0.9.8: LOOT and GUN [TAB] are gone)
 	# v0.7.4: the guide (the wiki); F1 does the same
+	# v0.9.21: the Emporium, once you've sold a truck (Harry Berries in hand shown on it)
+	_emporium_btn = UITheme.button("EMPORIUM", "icon_cat")
+	_emporium_btn.name = "EmporiumButton"
+	_emporium_btn.position = Vector2(GUIDE_X - 196, 57)
+	_emporium_btn.size = Vector2(190, 36)
+	_emporium_btn.add_theme_font_size_override("font_size", 14)
+	_emporium_btn.visible = false
+	_emporium_btn.tooltip_text = "The Needless Complexity Emporium: spend Harry Berries on lasting buffs."
+	_emporium_btn.pressed.connect(func(): game_menu.open_prestige("shop"))
+	add_child(_emporium_btn)
 	var guide_btn := UITheme.button("GUIDE  [F1]")
 	guide_btn.name = "GuideButton"
 	guide_btn.position = Vector2(GUIDE_X, 57)
@@ -161,12 +171,59 @@ func _ready() -> void:
 	GameState.kitchen_changed.connect(_refresh)
 	GameState.ticked.connect(_refresh)
 	GameState.notify.connect(toast)
+	GameState.changed.connect(_refresh_tabs)              # v0.9.20
+	GameState.kitchen_changed.connect(_refresh_tabs)
+	_refresh_tabs()
 	_refresh()
 	_welcome()
 
 
 func show_tab(i: int) -> void:
+	if i >= 0 and i < GameState.TAB_ORDER.size():
+		GameState.open_tab(String(GameState.TAB_ORDER[i]))     # v0.9.20: a link into a tab opens it for good
+		_refresh_tabs()
 	_tabs.current_tab = i
+
+
+## v0.9.20: the tabs open in order with what you've done; a line beside them says what opens the next.
+var _first_hour: Label
+var _emporium_btn: Button
+
+
+func _refresh_tabs() -> void:
+	var any_hidden := false
+	for i in GameState.TAB_ORDER.size():
+		var hidden := not GameState.tab_open(String(GameState.TAB_ORDER[i]))
+		if _tabs.is_tab_hidden(i) != hidden:
+			_tabs.set_tab_hidden(i, hidden)
+		any_hidden = any_hidden or hidden
+	if _tabs.is_tab_hidden(_tabs.current_tab):
+		_tabs.current_tab = TAB_LOADOUT
+	if _first_hour == null:
+		_first_hour = UITheme.label("", 12, UITheme.ACCENT)
+		_first_hour.name = "FirstHour"
+		_first_hour.clip_text = true
+		_first_hour.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+		_first_hour.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		_first_hour.mouse_filter = Control.MOUSE_FILTER_PASS
+		add_child(_first_hour)
+	if _emporium_btn:
+		_emporium_btn.visible = not GameState.legacy.is_empty()
+		_emporium_btn.text = "EMPORIUM  %d" % GameState.berries() if GameState.berries() > 0 else "EMPORIUM"
+	var nxt := GameState.next_tab_to_open()
+	_first_hour.visible = nxt != ""
+	if nxt != "":
+		var hint: Array = GameState.TAB_HINTS.get(nxt, ["", ""])
+		_first_hour.text = String(hint[0])
+		_first_hour.tooltip_text = String(hint[1]) + "\n\nThe Smokehouse's tabs open in order with what you do: CRAFT at your first salvage, PRODUCTION at your first raw meat, REFINE at your first Mutated part, CREW at your first hire, the SHOWROOM at threat 6, AUTOMATION with the 8-Ball."
+		var bar := _tabs.get_tab_bar()
+		var right := 0.0
+		for i in _tabs.get_tab_count():
+			if not _tabs.is_tab_hidden(i):
+				right = maxf(right, bar.get_tab_rect(i).end.x)
+		var x := 8.0 + right + 26.0
+		_first_hour.position = Vector2(x, 57)
+		_first_hour.size = Vector2(maxf(120.0, GUIDE_X - 10.0 - x), 34)
 
 
 ## v0.7.7: the Magic 8-Ball counts down while you're in the Smokehouse with no menu open, then
@@ -298,7 +355,7 @@ func _welcome() -> void:
 		GameState.smoked_away = 0
 	if r.is_empty():
 		if int(GameState.stats["runs"]) == 0:
-			toast("Welcome! Check PRODUCTION > Kitchen for a ready sauce, then FIGHT.", UITheme.ACCENT)
+			toast("Welcome! FIGHT at the Outskirts, start the truck while you're comfortable, and bring the meat home. The other tabs open as you go.", UITheme.ACCENT)   # v0.9.20
 		return
 	var cuts := 0
 	var raw: Dictionary = r.get("raw", {})

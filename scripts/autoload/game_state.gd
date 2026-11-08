@@ -11,7 +11,7 @@ signal wallet_changed                # v0.8.3: only amounts changed (Sprinkles, 
 signal notify(text: String, color: Color)
 signal cat_fived(res: Dictionary)          # v0.9.7: the High-Five Machine high-fived a cat
 
-const SAVE_PATH := "user://meatmaster_v0915_save.json"
+const SAVE_PATH := "user://meatmaster_v0921_save.json"
 ## v0.7.10: three save slots. Slot 1 is SAVE_PATH; slots 2 and 3 add "_2" and "_3" before ".json"
 ## (slot_path). The slot last played is remembered in Settings (save_slot).
 const SLOT_COUNT := 3
@@ -62,7 +62,6 @@ var _smoked_cuts := 0                # v0.6.6: cuts the hub smoker finished this
 var cooked_meat: Array = []          # + over (overcooked)
 var sauces: Array = []               # ready batches {recipe, taste, portions, value_mult}
 var pots: Array = []                 # brewing {recipe, taste, portions, value_mult, end}
-var smoker_target: String = ""       # faction to load for ("" = where the truck is parked)
 var meat_farm := {}                  # v0.9.10: the Mystery Meat Farm ({} = not built): {"acc", "grown", "since"}
 
 # ---- truck + world
@@ -139,6 +138,9 @@ var exotic_blueprints: Array = []    # exotic ids
 var exo_mats := {}                   # exotic material id -> count
 # v0.7.12: the Overseer, a big floating eye over the yard that buys Production upgrades
 var overseer := {}                   # {} = none; {on, since, reserve, cats {cat: bool}, bought, spent, last}
+## v0.9.21: the prestige: {level (Spicy Levels), berries (Harry Berries in hand), spent, shop {line: level},
+## oneoffs {id: count}, respec (a free respec left this level), trucks [{runs, best, berries, when}]}
+var legacy := {}
 var _overseer_t := 0.0
 var _crew_send_t := 0.0
 # v0.8.0: the economy ledger: every resource earned and spent since the ledger began, by source and
@@ -287,7 +289,8 @@ func _default_stats() -> Dictionary:
 	return {"runs": 0, "extractions": 0, "deaths": 0, "best_threat": 0, "best_time": 0.0,
 			"kills": 0, "sales_cash": 0, "cuts_sold": 0, "cats": 0, "best_haul": 0,
 			"cat_cash": 0, "shoggoth_cash": 0,
-			"play_time": 0.0, "milestones": {}}     # v0.7.2: seconds of play; first-time events (see _check_milestones)
+			"play_time": 0.0, "milestones": {},     # v0.7.2: seconds of play; first-time events (see _check_milestones)
+			"tabs_open": {}}                        # v0.9.20: the Smokehouse tabs that have opened (see tab_open)
 
 
 func new_game() -> void:
@@ -342,7 +345,6 @@ func _reset_state() -> void:
 	cooked_meat = []
 	sauces = []
 	pots = []
-	smoker_target = ""
 	parked = "outskirts"
 	destination = "outskirts"
 	rep = {}
@@ -395,6 +397,7 @@ func _reset_state() -> void:
 	for m in ExoticDB.MAT_ORDER:
 		exo_mats[m] = 0
 	overseer = {}
+	legacy = {}                          # v0.9.21 (a new truck restores it after this)
 	ledger = {}
 	flux = 0
 	contracts = {}
@@ -420,7 +423,7 @@ func save_game() -> void:
 		"still_blueprints": still_blueprints, "set_blueprints": set_blueprints, "recipes": recipes,
 		"lures_owned": lures_owned, "active_lure": active_lure,
 		"raw_meat": raw_meat, "sauced_meat": sauced_meat, "smoker": smoker, "cooked_meat": cooked_meat,
-		"sauces": sauces, "pots": pots, "smoker_target": smoker_target,
+		"sauces": sauces, "pots": pots,
 		"smoker_cook": smoker_cook, "smoker_hold": smoker_hold, "loot_filter": loot_filter,
 		"parked": parked, "destination": destination, "rep": rep, "fatigue": fatigue,
 		"rep_rewards_claimed": rep_rewards_claimed, "sell_acc": sell_acc, "sales_today": sales_today,
@@ -437,6 +440,7 @@ func save_game() -> void:
 		"overseer": overseer, "ledger": ledger,
 		"flux": flux, "contracts": contracts, "feast": feast, "feast_auto": feast_auto,
 		"auto_reserve": auto_reserve, "auto_log": auto_log,
+		"legacy": legacy,                                                               # v0.9.21
 	}
 	# v0.6.2: write a temp file, then swap it in, keeping the previous save as .bak.
 	# A crash or power cut mid-write used to leave a cut-off save that the next
@@ -507,6 +511,12 @@ func _set_aside(path: String) -> String:
 ## Saves from earlier versions, newest first: label, user folder, file, save version.
 ## Each version keeps its own user folder, so playing one never touches another.
 const OLD_SAVES := [
+	["v0.9.20", "MalevolentMeatMaster_v0920", "meatmaster_v0920_save.json", 3, 3],
+	["v0.9.19", "MalevolentMeatMaster_v0919", "meatmaster_v0919_save.json", 3, 3],
+	["v0.9.18", "MalevolentMeatMaster_v0918", "meatmaster_v0918_save.json", 3, 3],
+	["v0.9.17", "MalevolentMeatMaster_v0917", "meatmaster_v0917_save.json", 3, 3],
+	["v0.9.16", "MalevolentMeatMaster_v0916", "meatmaster_v0916_save.json", 3, 3],
+	["v0.9.15", "MalevolentMeatMaster_v0915", "meatmaster_v0915_save.json", 3, 3],
 	["v0.9.14", "MalevolentMeatMaster_v0914", "meatmaster_v0914_save.json", 3, 3],
 	["v0.9.13", "MalevolentMeatMaster_v0913", "meatmaster_v0913_save.json", 3, 3],
 	["v0.9.12", "MalevolentMeatMaster_v0912", "meatmaster_v0912_save.json", 3, 3],
@@ -610,7 +620,7 @@ func slot_info(n: int) -> Dictionary:
 	var p := slot_path(n)
 	var out := {"slot": n, "exists": false, "current": n == slot and save_path == p}
 	if n == slot and save_path == p and slot_live:
-		out.merge({"exists": true, "runs": int(stats["runs"]), "best_threat": int(stats["best_threat"]), "cash": cash,
+		out.merge({"exists": true, "runs": int(stats["runs"]), "best_threat": int(stats["best_threat"]), "cash": cash, "spicy": spicy_level(),
 			"play_time": float(stats.get("play_time", 0.0)), "crew": crew.size(), "parts": stash.size(), "saved": now()}, true)
 		return out
 	var src := p if FileAccess.file_exists(p) else (p + ".bak" if FileAccess.file_exists(p + ".bak") else "")
@@ -626,7 +636,8 @@ func slot_info(n: int) -> Dictionary:
 	var st: Dictionary = d.get("stats", {}) if typeof(d.get("stats", {})) == TYPE_DICTIONARY else {}
 	out.merge({"runs": int(st.get("runs", 0)), "best_threat": int(st.get("best_threat", 0)), "cash": int(d.get("cash", 0)),
 		"play_time": float(st.get("play_time", 0.0)), "crew": (d.get("crew", []) as Array).size() if d.get("crew", []) is Array else 0,
-		"parts": (d.get("stash", []) as Array).size() if d.get("stash", []) is Array else 0}, true)
+		"parts": (d.get("stash", []) as Array).size() if d.get("stash", []) is Array else 0,
+		"spicy": int((d.get("legacy", {}) as Dictionary).get("level", 0)) if d.get("legacy", {}) is Dictionary else 0}, true)
 	return out
 
 
@@ -823,7 +834,6 @@ func _load_data(d: Dictionary) -> bool:
 		pots.append({"recipe": str(s.get("recipe", "basic_rub")), "taste": _taste(s.get("taste", [0, 0, 0])),
 					 "portions": int(s.get("portions", 0)), "value_mult": float(s.get("value_mult", 1.0)),
 					 "end": float(s.get("end", 0.0))})
-	smoker_target = str(d.get("smoker_target", ""))
 	smoker_cook = clampf(float(d.get("smoker_cook", 0.0)), 0.0, 1.0) if not smoker.is_empty() else 0.0
 	smoker_hold = bool(d.get("smoker_hold", false))
 	loot_filter = _sanitize_loot_filter(d.get("loot_filter", {}))
@@ -936,8 +946,8 @@ func _load_data(d: Dictionary) -> bool:
 			"crafted": maxi(0, int(eb.get("crafted", 0))), "scrap_unwanted": bool(eb.get("scrap_unwanted", false)),
 			# v0.8.4: the automation settings
 			"start_mode": String(eb.get("start_mode", "comfort")) if START_MODES.has(String(eb.get("start_mode", ""))) else "comfort",
-			"idle": String(eb.get("idle", "rep")) if IDLE_MODES.has(String(eb.get("idle", ""))) else "rep",
-			"crew_idle": String(eb.get("crew_idle", "follow")) if CREW_IDLE_MODES.has(String(eb.get("crew_idle", ""))) else "follow",
+			"idle": _idle_from_save(String(eb.get("idle", "help"))),             # v0.9.18: one idle (help / stop)
+			"crew_idle": _idle_from_save(String(eb.get("crew_idle", "help"))),
 			"gauntlet": bool(eb.get("gauntlet", false)), "gauntlet_week": int(eb.get("gauntlet_week", -1)),
 			"temper": bool(eb.get("temper", false)), "tempered": maxi(0, int(eb.get("tempered", 0)))}
 		for k in ["fb_adj", "fb_deaths"]:
@@ -945,7 +955,10 @@ func _load_data(d: Dictionary) -> bool:
 				eightball[k] = int(eb[k])
 		if eb.has("fb_adj_power"):
 			eightball["fb_adj_power"] = float(eb["fb_adj_power"])
+		if String(eb.get("idle", "")) == "exo_bp" or String(eb.get("crew_idle", "")) == "exo_bp":
+			eightball["idle_exo_all"] = true      # v0.9.18: an old EXOTIC BLUEPRINTS idle becomes the one-of-every-exotic goal (added once the lists are in)
 	overseer = _sanitize_overseer(d.get("overseer", {}))
+	legacy = _sanitize_legacy(d.get("legacy", {}))                   # v0.9.21
 	# v0.8.4: one reserve for every hand (from the 8-Ball's crafting reserve or the Overseer's, the larger)
 	if d.has("auto_reserve"):
 		auto_reserve = clampf(float(d["auto_reserve"]), 0.0, 0.95)
@@ -1864,7 +1877,7 @@ func _scrap_gains(it: Dictionary, src := "scrapping") -> Dictionary:
 		lane_blueprints.append(lane)
 		notify.emit("Lane blueprint learned: " + String(ItemDB.ARCHETYPES[lane]["name"]), UITheme.GOOD)
 	if item_set(it) != "":
-		var s := shard_value(it)
+		var s := int(round(shard_value(it) * econ_mult("shards")))      # v0.9.21: the Emporium
 		shards += s
 		book("shards", s, src)
 		out["shards"] = s
@@ -1956,15 +1969,24 @@ func set_locked(uid: int, on: bool) -> void:
 const LOOT_SLOTS := ["line", "nozzle", "chassis", "pump", "igniter", "filter", "shroud"]
 
 
+## v0.9.16: on from the first run, keeping upgrades over what you wear, set pieces, Malevolent parts and
+## (always) keystones and exotics; the stash stays a stash, not a heap. "blank" is the old keep-everything.
 static func default_loot_filter() -> Dictionary:
-	return {"on": false, "tiers": [1, 2, 3, 4], "lanes": [], "keep_sets": true, "keep_mal": true,
-			"qualities": [0, 1, 2, 3, 4], "slots": LOOT_SLOTS.duplicate(), "upgrades": false, "keep_beh": false}
+	return {"on": true, "tiers": [1, 2, 3, 4], "lanes": [], "keep_sets": true, "keep_mal": true,
+			"qualities": [0, 1, 2, 3, 4], "slots": LOOT_SLOTS.duplicate(), "upgrades": true, "keep_beh": false}
+
+
+static func blank_loot_filter() -> Dictionary:
+	var f := default_loot_filter()
+	f["on"] = false
+	f["upgrades"] = false
+	return f
 
 
 ## v0.7.2: ready-made filters. light: salvage Junk and Scavenged; tier: also anything below the
 ## lowest tier you wear; upgrades: keep only parts that beat what you wear.
 func loot_preset(id: String) -> Dictionary:
-	var f := default_loot_filter()
+	var f := blank_loot_filter()
 	f["on"] = true
 	match id:
 		"light":
@@ -1978,6 +2000,8 @@ func loot_preset(id: String) -> Dictionary:
 		"upgrades":
 			f["upgrades"] = true
 			f["keep_beh"] = true
+		"default":                           # v0.9.16: what a new game starts with
+			f = default_loot_filter()
 		_:
 			f["on"] = false
 	return f
@@ -2034,6 +2058,7 @@ func _sanitize_loot_filter(raw) -> Dictionary:
 	var f := default_loot_filter()
 	if not (raw is Dictionary):
 		return f
+	f = blank_loot_filter()                  # (v0.9.16: a saved filter is read as it was saved, flag by flag)
 	f["on"] = bool(raw.get("on", false))
 	if raw.get("tiers") is Array:
 		var t := []
@@ -2574,11 +2599,23 @@ func keystone_chance(threat_level: int) -> float:
 	return 0.0
 
 
-func random_keystone(threat_level: int) -> Dictionary:
+## v0.9.21: the keystones you own (in the stash, worn or on a cat), by keystone id.
+func owned_keystones() -> Dictionary:
+	var out := {}
+	for it in stash:
+		var kid := String(ItemDB.part_def(String(it.get("base", ""))).get("keystone", ""))
+		if kid != "":
+			out[kid] = true
+	return out
+
+
+## v0.9.21: unowned = true picks only among keystones you don't own yet ({} when you own them all).
+func random_keystone(threat_level: int, unowned := false) -> Dictionary:
 	var w := {}
+	var have := owned_keystones() if unowned else {}
 	for id in ItemDB.KEYSTONES:
 		var k: Dictionary = ItemDB.KEYSTONES[id]
-		if int(k["min_threat"]) <= threat_level and float(k["weight"]) > 0.0:
+		if int(k["min_threat"]) <= threat_level and float(k["weight"]) > 0.0 and not have.has(id):
 			w[id] = float(k["weight"])
 	var id := _weighted_pick(w)
 	if id == "":
@@ -2960,6 +2997,15 @@ static func hold_text(lo: Dictionary) -> String:
 
 ## v0.9.9: the share of a fuel's heat that is left after its cuts: at least Balance.HEAT_CUT_FLOOR
 ## (heat cuts stack to at most 70% less), and never more than the uncut heat times any rise.
+## v0.9.21: a total over its cap comes back at the cap, and the stat's name goes on the list.
+static func _capped(v: float, cap: float, stat: String, into: Array) -> float:
+	if v > cap:
+		if not into.has(stat):
+			into.append(stat)
+		return cap
+	return v
+
+
 static func heat_factor(pct_sum: float, transform_mult := 1.0) -> float:
 	var f := maxf(0.0, pct_sum) * transform_mult
 	return maxf(Balance.HEAT_CUT_FLOOR, f) if f < 1.0 else f
@@ -3382,6 +3428,29 @@ func compute_loadout() -> Dictionary:
 			g[l["stat"]] = float(g.get(l["stat"], 0.0)) + amt
 		EffectMechanics.merge_max(beh, arch["mechanics"])
 		lane_lines.append(arch.get("name", ""))
+	# v0.9.21: the Needless Complexity Emporium's lines, on top of everything (then the caps below)
+	var capped := []
+	if not legacy.is_empty():
+		g["flow_pct"] += shop_bonus("flow")
+		g["potency_pct"] += shop_bonus("potency")
+		g["burn_pct"] += shop_bonus("burn")
+		g["heat_pct"] -= shop_bonus("heat")
+		g["cool_pct"] += shop_bonus("cool")
+		g["heat_cap_pct"] += shop_bonus("cap")
+		g["capacity_pct"] += shop_bonus("capacity")
+		g["regen_pct"] += shop_bonus("regen")
+		g["range_pct"] += shop_bonus("range")
+		g["swap_pct"] -= shop_bonus("swap")
+	# v0.9.21: hard caps on the all-fuel totals (the per-fuel sums are capped where they're summed, below)
+	for pair in [["flow_pct", Balance.CAP_FLOW_PCT], ["potency_pct", Balance.CAP_POTENCY_PCT], ["burn_pct", Balance.CAP_BURN_PCT],
+			["capacity_pct", Balance.CAP_CAPACITY_PCT], ["regen_pct", Balance.CAP_REGEN_PCT], ["heat_cap_pct", Balance.CAP_HEAT_CAP_PCT],
+			["hot_pct", Balance.CAP_COND_PCT], ["far_pct", Balance.CAP_COND_PCT], ["elite_pct", Balance.CAP_COND_PCT], ["close_pct", Balance.CAP_COND_PCT]]:
+		if float(g.get(pair[0], 0.0)) > float(pair[1]):
+			g[pair[0]] = float(pair[1])
+			capped.append(pair[0])
+	if g["cool_pct"] + g["cooled_pct"] > Balance.CAP_COOL_PCT:
+		g["cool_pct"] = Balance.CAP_COOL_PCT - g["cooled_pct"]
+		capped.append("cool_pct")
 	# parts
 	var line: Dictionary = parts["line"]
 	var nozzle: Dictionary = parts["nozzle"]
@@ -3395,8 +3464,13 @@ func compute_loadout() -> Dictionary:
 	s["heat_cap"] = maxf(20.0, (item_primary(shroud) * float(pmult.get("shroud", 1.0)) if not shroud.is_empty() else 100.0) * (1.0 + g["heat_cap_pct"]))
 	s["cool"] = maxf(1.0, (float(part_stats(shroud).get("cool", 25.0)) if not shroud.is_empty() else 25.0) * (1.0 + g["cool_pct"] + g["cooled_pct"]))
 	var nd: Dictionary = part_stats(nozzle) if not nozzle.is_empty() else ItemDB.PARTS["nozzle_bell"]
-	s["cone"] = clampf(float(nd["cone"]) * (1.0 + g["cone_pct"]), 4.0, 120.0)
-	s["range"] = maxf(80.0, (item_primary(nozzle) * float(pmult.get("nozzle", 1.0)) if not nozzle.is_empty() else float(nd["range"])) * (1.0 + g["range_pct"]))
+	s["cone"] = clampf(float(nd["cone"]) * (1.0 + g["cone_pct"]), 4.0, Balance.CAP_CONE_DEG)
+	if float(nd["cone"]) * (1.0 + g["cone_pct"]) > Balance.CAP_CONE_DEG:
+		capped.append("cone_pct")
+	var range_base := (item_primary(nozzle) * float(pmult.get("nozzle", 1.0)) if not nozzle.is_empty() else float(nd["range"]))
+	s["range"] = maxf(80.0, range_base * minf(1.0 + g["range_pct"], Balance.CAP_RANGE_MULT))
+	if 1.0 + g["range_pct"] > Balance.CAP_RANGE_MULT:
+		capped.append("range_pct")
 	# close-range bonus (Bloom lane, Pit Boss / Deep Fryer sets): the strongest source wins, per tank
 	s["near_pct"] = maxf(float(nd.get("near_pct", 0.0)), float(beh.get("near_pct", 0.0)))
 	s["near_range"] = maxf(float(nd.get("near_range", 0.0)), float(beh.get("near_range", 0.0)) if beh.has("near_pct") else 0.0)
@@ -3454,28 +3528,30 @@ func compute_loadout() -> Dictionary:
 			"name": trf.get("name", fd["name"]) if trf.get("name", "") != "" else fd["name"],
 			"color": Color(trf.get("color", fd["color"])) if trf.get("color", "") != "" else Color(fd["color"]),
 			"capacity": Balance.STILL_TANK_BASE * (1.0 + Balance.STILL_TANK_PER_LEVEL * int(plot.get("tank_level", 0)))
-						* (1.0 + g["capacity_pct"] + f["capacity_pct"] + rack_cap),
+						* (1.0 + _capped(g["capacity_pct"] + f["capacity_pct"] + rack_cap, Balance.CAP_CAPACITY_PCT, "capacity_pct", capped)),
 			"regen": maxf(0.0, (Balance.STILL_REGEN_BASE + Balance.STILL_REGEN_PER_LEVEL * (still_level - 1) + g["regen_flat"] + f["regen_flat"])
-					* (1.0 + g["regen_pct"] + f["regen_pct"])),
-			"swap_time": Balance.TANK_SWAP_TIME * maxf(0.05, 1.0 + g["swap_pct"] + f["swap_pct"]),
-			"dmg": float(fd["dmg"]) * (1.0 + g["potency_pct"] + f["potency_pct"]),
-			"burn": Balance.BASE_BURN_DURATION * float(fd["burn"]) * (1.0 + g["burn_pct"] + f["burn_pct"]),
+					* (1.0 + _capped(g["regen_pct"] + f["regen_pct"], Balance.CAP_REGEN_PCT, "regen_pct", capped))),
+			"swap_time": maxf(Balance.SWAP_TIME_FLOOR, Balance.TANK_SWAP_TIME * maxf(0.05, 1.0 + g["swap_pct"] + f["swap_pct"])),
+			"dmg": float(fd["dmg"]) * (1.0 + _capped(g["potency_pct"] + f["potency_pct"], Balance.CAP_POTENCY_PCT, "potency_pct", capped)),
+			"burn": Balance.BASE_BURN_DURATION * float(fd["burn"]) * (1.0 + _capped(g["burn_pct"] + f["burn_pct"], Balance.CAP_BURN_PCT, "burn_pct", capped)),
 			"mult_health": maxf(float(fd["mult_health"]), floor_m) * maxf(0.0, 1.0 + g["mult_health_pct"] + f["mult_health_pct"]),
 			"mult_shield": maxf(float(fd["mult_shield"]), floor_m) * (1.0 + g["mult_shield_pct"] + f["mult_shield_pct"] + g["breaker_pct"] + f["breaker_pct"]),
 			"mult_armor": maxf(float(fd["mult_armor"]), floor_m) * (1.0 + g["mult_armor_pct"] + f["mult_armor_pct"] + g["breaker_pct"] + f["breaker_pct"]),
 			# v0.9.9: every heat cut together (affixes, sets, exotics, a cold fuel) leaves at least 30% of the heat
 			"heat": float(fd["heat"]) * Balance.HEAT_PER_UNIT_SCALE * (1.0 + Balance.EXTRA_TANK_HEAT * extra)
 					* heat_factor(1.0 + g["heat_pct"] + f["heat_pct"] - g["cooled_pct"], heat_mult) * heat_curve(s["flow"]),
-			"hot_pct": (g["hot_pct"] + f["hot_pct"]) * cond_share,              # v0.9.9: the conditional stack damage stats
-			"far_pct": (g["far_pct"] + f["far_pct"]) * cond_share,
-			"elite_pct": (g["elite_pct"] + f["elite_pct"]) * cond_share,
-			"close_pct": (g["close_pct"] + f["close_pct"]) * cond_share,
+			"hot_pct": _capped(g["hot_pct"] + f["hot_pct"], Balance.CAP_COND_PCT, "hot_pct", capped) * cond_share,     # v0.9.9: the conditional stack damage stats
+			"far_pct": _capped(g["far_pct"] + f["far_pct"], Balance.CAP_COND_PCT, "far_pct", capped) * cond_share,
+			"elite_pct": _capped(g["elite_pct"] + f["elite_pct"], Balance.CAP_COND_PCT, "elite_pct", capped) * cond_share,
+			"close_pct": _capped(g["close_pct"] + f["close_pct"], Balance.CAP_COND_PCT, "close_pct", capped) * cond_share,
 			"behaviors": pb,
 			"react": maxf(0.0, 1.0 + g["react_pct"] + f["react_pct"]),      # v0.9.4: this fuel's reaction power
 			"transformed": not trf.is_empty() and trf.get("name", "") != "",
 		}
 		profiles.append(prof)
 	s["tanks"] = profiles
+	s["capped"] = capped                                  # v0.9.21: the stats sitting on a hard cap (the sheet says CAPPED)
+	s["bonus_hp"] = int(round(shop_bonus("start_hp"))) if not legacy.is_empty() else 0
 	var armor: Dictionary = ItemDB.ARMORS[armor_id]
 	s["armor_pool"] = minf(float(armor["pool"]), Balance.ARMOR_POOL_CAP)
 	s["armor_regen"] = minf(float(armor["regen"]), Balance.ARMOR_REGEN_CAP)
@@ -3492,6 +3568,8 @@ func compute_loadout() -> Dictionary:
 
 # ======================================================================= destinations
 func dest_unlocked(id: String) -> bool:
+	if id == "rust_flats" and one_off("rust") > 0:    # v0.9.21: the Emporium's one-off
+		return true
 	var u: Dictionary = WorldDB.DESTINATIONS[id]["unlock"]
 	if u.has("threat") and int(stats["best_threat"]) < int(u["threat"]):
 		return false
@@ -3612,7 +3690,7 @@ func pot_count() -> int:
 
 
 func brew_time() -> float:
-	return Balance.BREW_TIME / (1.0 + 0.15 * int(upgrades["kitchen"]))
+	return Balance.BREW_TIME / ((1.0 + 0.15 * int(upgrades["kitchen"])) * (1.0 + shop_bonus("pots")))   # v0.9.21: the Emporium
 
 
 func recipe_taste(recipe: String, slot_ingredients: Array, dial_offsets: Array) -> Array:
@@ -3835,8 +3913,11 @@ func hire_eightball() -> bool:
 		return false
 	eightball = {"on": false, "since": now(), "runs": 0, "orders": [], "picks": true, "bought": 0, "auto_equip": true, "matched": 0,
 		"crew_farm": false, "crew_minutes": 60, "crew_sent": 0, "craft": false, "crafted": 0,
-		"scrap_unwanted": false, "cat_goals": {}, "start_mode": "comfort", "idle": "rep", "crew_idle": "follow",
+		"scrap_unwanted": false, "cat_goals": {}, "start_mode": "comfort", "idle": "help", "crew_idle": "help",
 		"gauntlet": false, "gauntlet_week": -1, "temper": false, "tempered": 0}
+	for k in _eb_prefs:                               # v0.9.21: the settings from the truck before
+		eightball[k] = _eb_prefs[k]
+	_eb_prefs = {}
 	_note("EIGHTBALL", "hired the Magic 8-Ball")
 	notify.emit("The Magic 8-Ball is on the shelf: switch it on to schedule Shoggoth runs", UITheme.ACCENT)
 	_commit()
@@ -4178,7 +4259,7 @@ func _eightball_pick(dest: String, ad: Dictionary) -> String:
 ## v0.7.11: a loot filter for the ad's build: keep its lanes (and set pieces, Malevolent parts,
 ## keystones, as always), tiers from one below your top up.
 func ad_loot_filter(ad: Dictionary) -> Dictionary:
-	var f := default_loot_filter()
+	var f := blank_loot_filter()
 	f["on"] = true
 	var lanes := []
 	for slot in ItemDB.SLOTS:
@@ -4481,8 +4562,23 @@ func _apply_plan(plan: Dictionary, why: String, only_uids: Array = []) -> Array:
 
 
 ## The Loadout tab's EQUIP BEST: for the 8-Ball's order if there is one, else by power.
-func equip_best() -> Dictionary:
-	var ad := BuildAds.get_ad(String(order_of(0).get("ad", "")))
+## v0.9.17: the one EQUIP BEST. for_id 0 is you, else a cat; `ad` is the build to dress for (an order's,
+## or none: the most power for you, the best free parts for a cat). Every button that dressed somebody
+## (EQUIP BEST, PUT IT ON, WEAR ITS ORDER, BEST FREE PARTS) calls this.
+func equip_best(for_id := 0, ad: Dictionary = {}) -> Dictionary:
+	if ad.is_empty():
+		ad = BuildAds.get_ad(String(order_of(for_id).get("ad", "")))
+	if for_id > 0:
+		var e := find_crew(for_id)
+		if e.is_empty():
+			return {"on": [], "ad": "", "held": ""}
+		if crew_away(e):
+			blocked(_crew_away_why(e))
+			return {"on": [], "ad": ad.get("product", ""), "held": ""}
+		if ad.is_empty():
+			var n := crew_fill(for_id)
+			return {"on": range(n).map(func(_i): return "a free part"), "ad": "", "held": ""}
+		return {"on": equip_order({"ad": String(ad["id"]), "for": for_id}), "ad": ad.get("product", ""), "held": held_warning(ad, for_id)}
 	var plan := plan_for_ad(ad) if not ad.is_empty() else plan_best_power()
 	var on := _apply_plan(plan, "equip best" + (" for " + String(ad["product"]) if not ad.is_empty() else ""))
 	return {"on": on, "before": float(plan["before"]), "after": kit_power(compute_loadout()), "ad": ad.get("product", ""),
@@ -4599,7 +4695,7 @@ func _order_after_run(fresh: Array) -> Dictionary:
 func _eightball_defaults() -> void:
 	for k in [["picks", true], ["orders", []], ["auto_equip", true], ["matched", 0], ["crew_farm", false],
 			["crew_minutes", 60], ["crew_sent", 0], ["craft", false], ["crafted", 0], ["scrap_unwanted", false],
-			["cat_goals", {}], ["start_mode", "comfort"], ["idle", "rep"], ["crew_idle", "follow"], ["gauntlet", false],
+			["cat_goals", {}], ["start_mode", "comfort"], ["idle", "help"], ["crew_idle", "help"], ["gauntlet", false],
 			["gauntlet_week", -1], ["temper", false], ["tempered", 0]]:
 		if not eightball.has(k[0]):
 			eightball[k[0]] = k[1]
@@ -5161,6 +5257,13 @@ func _sanitize_farm(f) -> Dictionary:
 	return {"acc": clampf(float(d.get("acc", 0.0)), 0.0, 3600.0), "grown": maxi(0, int(d.get("grown", 0))), "since": float(d.get("since", 0.0))}
 
 
+## v0.9.18 (B6): a harvest is the knob's cuts, or what the pots can sauce in a farm interval if that's
+## less, so the farm never outruns the kitchen (until kitchen 2 it did, and the pile went to the Shoggoth).
+func meat_farm_cuts() -> int:
+	var pots_per_interval := float(pot_count() * Balance.BATCH_PORTIONS) * meat_farm_interval() / maxf(1.0, brew_time())
+	return mini(Balance.MEAT_FARM_CUTS, maxi(1, int(floor(pots_per_interval))))
+
+
 func _farm_tick(dt: float) -> void:
 	if not meat_farm_built() or Balance.MEAT_FARM_CUTS <= 0:
 		return
@@ -5169,7 +5272,7 @@ func _farm_tick(dt: float) -> void:
 	while float(meat_farm["acc"]) >= meat_farm_interval() and guard < 1000:
 		guard += 1
 		meat_farm["acc"] = float(meat_farm["acc"]) - meat_farm_interval()
-		_farm_harvest(Balance.MEAT_FARM_CUTS)
+		_farm_harvest(meat_farm_cuts())
 
 
 ## One harvest: n cuts, each a random cut, added to the raw meat (one lot per cut).
@@ -5252,8 +5355,9 @@ func chef_parks() -> bool:
 	return not chef.is_empty() and bool(chef.get("parks", true))
 
 
+## v0.9.18: the surplus always goes to the Shoggoth (its switch is gone, with the chef's other small ones).
 func chef_overflow() -> bool:
-	return not chef.is_empty() and bool(chef.get("overflow", true))
+	return not chef.is_empty()
 
 
 func set_chef_parks(on: bool) -> void:
@@ -5264,14 +5368,6 @@ func set_chef_parks(on: bool) -> void:
 	_note("CHEF", "parks the truck %s" % ("on" if on else "off"))
 	if on:
 		_chef_park(now())
-	_commit()
-
-
-func set_chef_overflow(on: bool) -> void:
-	if chef.is_empty():
-		return
-	chef["overflow"] = on
-	_note("CHEF", "feeds the surplus to the Shoggoth %s" % ("on" if on else "off"))
 	_commit()
 
 
@@ -5394,11 +5490,17 @@ func chef_contracts_on() -> bool:
 	return not chef.is_empty() and bool(chef.get("contracts", false))
 
 
+## v0.9.18: the chef's one mode switch: MARKET (brew what the turf pays most for) or CONTRACTS FIRST
+## (the contracts, then the market). Ingredient care and the overflow are always on.
+func chef_mode() -> String:
+	return "contracts" if chef_contracts_on() else "market"
+
+
 func set_chef_contracts(on: bool) -> void:
 	if chef.is_empty():
 		return
 	chef["contracts"] = on
-	_note("CHEF", "cook and deliver contracts %s" % ("on" if on else "off"))
+	_note("CHEF", "chef mode %s" % chef_mode())
 	if on:
 		_chef_work(now())
 	_commit()
@@ -5449,9 +5551,10 @@ func chef_flux_short() -> bool:
 	return chef_flux_want() > flux
 
 
-## v0.9.13: the chef pays a contract's fee only when it leaves CHEF_CONTRACT_RESERVE of your Sprinkles.
+## v0.9.13: the chef pays a contract's fee only when it leaves the hands' reserve (v0.9.16: THE HANDS KEEP,
+## the one reserve the 8-Ball and the Overseer use; it had its own 20% before).
 func _chef_can_pay(o: Dictionary) -> bool:
-	return float(cash) - float(o.get("cash", 0)) >= Balance.CHEF_CONTRACT_RESERVE * float(cash)
+	return float(cash) - float(o.get("cash", 0)) >= auto_reserve * float(cash)
 
 
 ## Returns the cuts still waiting on a contract's sauce (the chef doesn't sauce those for the market).
@@ -5633,9 +5736,9 @@ func smoker_capacity() -> int:
 	return Balance.SMOKER_BASE + Balance.SMOKER_PER_LEVEL * int(upgrades["smoker"])
 
 
+## v0.9.18: one sell-to. The truck sells to, and the smoker loads for, the faction whose turf it is
+## parked on (the smoker's own target picker is gone; the Kitchen's faction buttons park the truck).
 func target_faction() -> String:
-	if smoker_target != "":
-		return smoker_target
 	return Market.faction_of_dest(parked)
 
 
@@ -5743,10 +5846,334 @@ func settle_smoker() -> int:
 	return moved
 
 
-func set_smoker_target(fac: String) -> void:
-	smoker_target = fac
-	_note("KITCHEN", "smoker target " + fac)
+# ----------------------------------------------------------------------- v0.9.21: a new truck (the prestige)
+## See PrestigeDB. legacy = {level, berries, spent, shop {line: level}, oneoffs {id: n}, respec, trucks [...]}.
+func _sanitize_legacy(raw) -> Dictionary:
+	if not (raw is Dictionary) or (raw as Dictionary).is_empty():
+		return {}
+	var d: Dictionary = raw
+	var shop := {}
+	for k in (d.get("shop", {}) if d.get("shop", {}) is Dictionary else {}):
+		if PrestigeDB.LINES.has(String(k)):
+			shop[String(k)] = clampi(int(d["shop"][k]), 0, int(PrestigeDB.LINES[String(k)]["levels"]))
+	var ones := {}
+	for k in (d.get("oneoffs", {}) if d.get("oneoffs", {}) is Dictionary else {}):
+		if PrestigeDB.ONE_OFFS.has(String(k)):
+			ones[String(k)] = clampi(int(d["oneoffs"][k]), 0, int(PrestigeDB.ONE_OFFS[String(k)].get("times", 1)))
+	var trucks := []
+	for t in (d.get("trucks", []) if d.get("trucks", []) is Array else []):
+		if t is Dictionary:
+			trucks.append({"runs": int(t.get("runs", 0)), "best": int(t.get("best", 0)), "berries": int(t.get("berries", 0)), "when": float(t.get("when", 0.0)), "time": float(t.get("time", 0.0))})
+	return {"level": maxi(0, int(d.get("level", 0))), "berries": maxi(0, int(d.get("berries", 0))), "spent": maxi(0, int(d.get("spent", 0))),
+		"shop": shop, "oneoffs": ones, "respec": bool(d.get("respec", false)), "trucks": trucks}
+
+
+func spicy_level() -> int:
+	return int(legacy.get("level", 0))
+
+
+func berries() -> int:
+	return int(legacy.get("berries", 0))
+
+
+## The Emporium's level on a line (0 = none).
+func shop_level(id: String) -> int:
+	return int((legacy.get("shop", {}) as Dictionary).get(id, 0)) if not legacy.is_empty() else 0
+
+
+## A line's whole bonus (per level x levels): +0.06 flow, +3 HP, +◆15,000...
+func shop_bonus(id: String) -> float:
+	return float(PrestigeDB.LINES[id]["per"]) * shop_level(id)
+
+
+func one_off(id: String) -> int:
+	return int((legacy.get("oneoffs", {}) as Dictionary).get(id, 0)) if not legacy.is_empty() else 0
+
+
+## v0.9.21: the Emporium's multiplier on an economy line (1 + its bonus), under the economy cap with the
+## other sources the caller passes (their product).
+func econ_mult(id: String, others := 1.0) -> float:
+	return clampf(others * (1.0 + shop_bonus(id)), 0.0, Balance.CAP_ECON_MULT) / maxf(0.0001, others)
+
+
+## The Harry Berries a new truck would pay now: 1 a threat level past 10 at your best map, 1 per 2 levels
+## past 10 at every other map, and this week's Gauntlet score past 20.
+func berries_now() -> Dictionary:
+	var best_d := ""
+	var best := 0
+	for d in best_threat_at:
+		if int(best_threat_at[d]) > best:
+			best = int(best_threat_at[d])
+			best_d = String(d)
+	var from_best := maxi(0, best - PrestigeDB.BERRIES_FROM)
+	var from_others := 0
+	for d in best_threat_at:
+		if String(d) != best_d:
+			from_others += maxi(0, int(best_threat_at[d]) - PrestigeDB.BERRIES_FROM) / 2
+	var wk := week_index()
+	var gscore := 0
+	for b in board:                                    # this week's best Gauntlet threat
+		if int(b.get("week", -1)) == wk:
+			gscore = maxi(gscore, int(b.get("threat", 0)))
+	var from_gauntlet := maxi(0, gscore - 20)
+	return {"total": from_best + from_others + from_gauntlet, "best": from_best, "best_dest": best_d, "others": from_others, "gauntlet": from_gauntlet, "unlocked": best >= PrestigeDB.UNLOCK_THREAT}
+
+
+func can_new_truck() -> bool:
+	return int(stats.get("best_threat", 0)) >= PrestigeDB.UNLOCK_THREAT and not in_run
+
+
+## What a new truck keeps and what goes, with counts, for the sheet.
+func new_truck_sheet() -> Dictionary:
+	var kept_l := loadouts.slice(0, loadouts_kept())
+	return {
+		"goes": [["parts", stash.size()], ["sprinkles", cash], ["shards", shards], ["mutagen", mutagen], ["flux", flux],
+			["set blueprints", set_blueprints.size()], ["exotic blueprints", exotic_blueprints.size()], ["favor", int(_sum_values(favor))],
+			["buildings and plots", plots.size()], ["cuts of meat", raw_count() + sauced_count() + cooked_count() + smoker_count()]],
+		"stays": [["recipes", recipes.size()], ["lane blueprints", lane_blueprints.size()], ["still blueprints", still_blueprints.size()],
+			["loadouts, as custom orders", kept_l.size()], ["custom orders", custom_ads.size()], ["cats (bare)", crew.size()],
+			["settings and the loot filter", 1], ["the journal and the Gauntlet board", 1]],
+		"berries": berries_now(),
+	}
+
+
+func loadouts_kept() -> int:
+	return PrestigeDB.LOADOUTS_KEPT + one_off("loadout")
+
+
+## Sell the truck. Pays the berries, keeps the keeps, starts the Smokehouse over (one Spicy Level up),
+## and applies the one-offs. False if it isn't offered yet.
+func new_truck() -> bool:
+	if not can_new_truck():
+		return false
+	var pay: Dictionary = berries_now()
+	var lg := legacy.duplicate(true) if not legacy.is_empty() else _sanitize_legacy({"level": 0})
+	lg["level"] = int(lg.get("level", 0)) + 1
+	lg["berries"] = int(lg.get("berries", 0)) + int(pay["total"])
+	lg["respec"] = true
+	var trucks: Array = lg.get("trucks", [])
+	trucks.append({"runs": int(stats.get("runs", 0)), "best": int(stats.get("best_threat", 0)), "berries": int(pay["total"]), "when": now(), "time": float(stats.get("play_time", 0.0))})
+	lg["trucks"] = trucks
+	# the keeps
+	var k_recipes := recipes.duplicate(true)
+	var k_lanes := lane_blueprints.duplicate(true)
+	var k_stills := still_blueprints.duplicate(true)
+	var k_customs := custom_ads.duplicate(true)
+	var k_next_custom := next_custom
+	var k_orders := []                                 # the first loadouts, as custom builds
+	for i in mini(loadouts_kept(), loadouts.size()):
+		var l: Dictionary = loadouts[i]
+		var d := _kit_as_ad(l.get("parts", {}), l.get("tanks", []))
+		d["product"] = "%s (ORDER)" % String(l["name"]).to_upper()
+		k_orders.append(d)
+	var k_cats := []
+	for e in crew:
+		k_cats.append({"id": int(e["id"]), "name": String(e["name"]), "coat": String(e["coat"]), "trips": int(e.get("trips", 0)), "kills": int(e.get("kills", 0))})
+	var k_next_crew := next_crew_id
+	var k_filter := loot_filter.duplicate(true)
+	var k_reserve := auto_reserve
+	var k_feast := feast_auto
+	var k_five := [five_on, five_keep.duplicate()]
+	var k_remote := [remote_on, remote_truck]
+	var k_stats := stats.duplicate(true)
+	var k_board := board.duplicate(true)
+	var k_eb_prefs := {}
+	for key in ["idle", "crew_idle", "crew_farm", "crew_minutes", "craft", "scrap_unwanted", "start_mode", "picks", "auto_equip", "gauntlet", "temper"]:
+		if eightball.has(key):
+			k_eb_prefs[key] = eightball[key]
+	_note("PRESTIGE", "a new truck: Spicy Level %d, +%d Harry Berries (best %d, %d runs)" % [int(lg["level"]), int(pay["total"]), int(stats.get("best_threat", 0)), int(stats.get("runs", 0))])
+	new_game()
+	legacy = lg
+	recipes = k_recipes
+	lane_blueprints = k_lanes
+	still_blueprints = k_stills
+	custom_ads = k_customs
+	next_custom = k_next_custom
+	for d in k_orders:
+		_add_custom_ad(d, String(d["product"]))
+	crew = []
+	for c in k_cats:
+		crew.append({"id": int(c["id"]), "name": String(c["name"]), "coat": String(c["coat"]), "equipped": {}, "tanks": [{"fuel": ""}],
+			"trip": {}, "rest_until": 0.0, "trips": int(c["trips"]), "kills": int(c["kills"]), "report": {}})
+	next_crew_id = k_next_crew
+	loot_filter = k_filter
+	auto_reserve = k_reserve
+	feast_auto = k_feast
+	five_on = bool(k_five[0])
+	five_keep = k_five[1]
+	remote_on = bool(k_remote[0])
+	remote_truck = float(k_remote[1])
+	# the journal and the board stay as history; the new truck's own counters start at 0
+	stats["milestones"] = k_stats.get("milestones", {})
+	stats["trucks_runs"] = int(k_stats.get("trucks_runs", 0)) + int(k_stats.get("runs", 0))
+	stats["tabs_open"] = {}                                 # (every tab is open: a new truck isn't a first hour)
+	for t in TAB_ORDER:
+		stats["tabs_open"][t] = true
+	board = k_board
+	_eb_prefs = k_eb_prefs
+	# the one-offs
+	cash += int(shop_bonus("startcash"))
+	if one_off("farm") > 0:
+		meat_farm = {"acc": 0.0, "grown": 0, "since": now()}
+	if one_off("shed2") > 0:
+		upgrades["shed"] = maxi(int(upgrades.get("shed", 0)), 2)
+		upgrades["pantry"] = maxi(int(upgrades.get("pantry", 0)), 2)
+	if one_off("chef_cat") > 0:
+		hire_chef()
+	if one_off("eightball") > 0:
+		hire_eightball()
+		set_eightball(true)
+	for c in crew:
+		if not eightball.is_empty():
+			cat_goals(int(c["id"]))
+	notify.emit("A new truck. Spicy Level %d: %d Harry Berries in hand (%d in all). The Needless Complexity Emporium is on the top bar." % [spicy_level(), berries(), int(legacy["berries"]) + int(legacy.get("spent", 0))], UITheme.ACCENT)
 	_commit()
+	return true
+
+
+## v0.9.21: the 8-Ball's settings from the truck before, put back when it's hired again.
+var _eb_prefs := {}
+
+
+## Buy a level on a line (or a one-off). False when it can't (no berries, at the cap).
+func buy_shop(id: String) -> bool:
+	if legacy.is_empty():
+		return false
+	if PrestigeDB.LINES.has(id):
+		var lvl := shop_level(id)
+		if lvl >= int(PrestigeDB.LINES[id]["levels"]):
+			return false
+		var c := PrestigeDB.cost(id, lvl)
+		if berries() < c:
+			return false
+		legacy["berries"] = berries() - c
+		legacy["spent"] = int(legacy.get("spent", 0)) + c
+		if not legacy.get("shop", null) is Dictionary:
+			legacy["shop"] = {}
+		legacy["shop"][id] = lvl + 1
+		_note("PRESTIGE", "bought %s level %d for %d berries" % [id, lvl + 1, c])
+		_commit()
+		return true
+	if PrestigeDB.ONE_OFFS.has(id):
+		var have := one_off(id)
+		if have >= int(PrestigeDB.ONE_OFFS[id].get("times", 1)):
+			return false
+		var c2 := int(PrestigeDB.ONE_OFFS[id]["cost"])
+		if berries() < c2:
+			return false
+		legacy["berries"] = berries() - c2
+		legacy["spent"] = int(legacy.get("spent", 0)) + c2
+		if not legacy.get("oneoffs", null) is Dictionary:
+			legacy["oneoffs"] = {}
+		legacy["oneoffs"][id] = have + 1
+		_note("PRESTIGE", "bought %s for %d berries" % [id, c2])
+		_commit()
+		return true
+	return false
+
+
+## The free respec, once a Spicy Level: every line back to 0 and the berries back (the one-offs stay).
+func respec_shop() -> bool:
+	if legacy.is_empty() or not bool(legacy.get("respec", false)):
+		return false
+	var back := 0
+	for id in legacy.get("shop", {}):
+		for i in int(legacy["shop"][id]):
+			back += PrestigeDB.cost(String(id), i)
+	legacy["shop"] = {}
+	legacy["berries"] = berries() + back
+	legacy["spent"] = maxi(0, int(legacy.get("spent", 0)) - back)
+	legacy["respec"] = false
+	_note("PRESTIGE", "respec: %d berries back" % back)
+	_commit()
+	return true
+
+
+# ----------------------------------------------------------------------- v0.9.20: the first hour
+## The Smokehouse's tabs open in order with what you've done (the audit's B15): LOADOUT and MAP from the
+## start; CRAFT at your first salvage; PRODUCTION at your first raw meat; REFINE at your first Mutated
+## part; CREW at your first hire; SHOWROOM at threat 6; AUTOMATION at the 8-Ball. A tab once open stays
+## open (stats.tabs_open), a link that opens a tab opens it for good, and a game with 12 runs or best
+## threat 8 has them all (an older save loses nothing).
+const TAB_ORDER := ["loadout", "craft", "refine", "production", "map", "crew", "showroom", "automation"]
+const TAB_HINTS := {                 # [the line beside the tabs, the longer note in its tooltip]
+	"craft": ["NEXT: CRAFT, AT YOUR FIRST SALVAGE. FIGHT, GET OUT, BRING IT HOME.", "Fight at the Smokehouse Outskirts, start the truck while you're still comfortable and bring the meat and salvage home. A short run that gets out beats a long one that doesn't. CRAFT opens with your first salvage: spend Sprinkles there on better parts, and scrap what you won't wear (it teaches you new lanes)."],
+	"production": ["NEXT: PRODUCTION, AT YOUR FIRST RAW MEAT. BRING MEAT HOME.", "PRODUCTION opens when you bring raw meat home. There, brew Basic Rub or Backyard Glaze with whatever ingredients you have, sauce the meat, and let the smoker and counter turn it into Sprinkles."],
+	"refine": ["NEXT: REFINE, AT YOUR FIRST MUTATED (PURPLE) PART.", "REFINE opens with your first Mutated part (the purple quality): elites and deeper runs drop them. Refining raises quality and rerolls affixes and mutations."],
+	"crew": ["NEXT: CREW, AT YOUR FIRST HIRE (THE CAT COUNTER).", "CREW opens with your first hire: cats queue at the counter on the right; high-five them for small rewards, and HIRE one onto the crew to fight for you on expeditions."],
+	"showroom": ["NEXT: THE SHOWROOM, AT THREAT 6. PUSH A RUN DEEPER.", "The SHOWROOM opens at threat 6: tested flamethrower builds you can order. Reach threat 3 anywhere to open the Rust Flats. Watch the heat bar: at 100% the gun locks out for 2 s while it vents; a hold from cold lasts about 15 s."],
+	"automation": ["NEXT: AUTOMATION, WITH THE 8-BALL (HIRE IT ON THE MAP).", "AUTOMATION opens when you hire the Magic 8-Ball (the Map tab's line, free): it runs the pig for you, one Shoggoth run after another, working a list of goals, and sends the crew."],
+}
+
+
+func tab_open(tab: String) -> bool:
+	if not TAB_ORDER.has(tab):
+		return true
+	var seen: Dictionary = stats.get("tabs_open", {})
+	if bool(seen.get(tab, false)):
+		return true
+	var open := false
+	match tab:
+		"loadout", "map":
+			open = true
+		"craft":
+			open = int(stats.get("extractions", 0)) > 0 and stash.size() > equipped.size()
+		"production":
+			open = raw_count() > 0 or sauced_count() > 0 or cooked_count() > 0 or int(stats.get("cuts_sold", 0)) > 0
+		"refine":
+			open = stash.any(func(it): return int(it.get("quality", 0)) >= 3)
+		"crew":
+			open = not crew.is_empty() or not chef.is_empty()
+		"showroom":
+			open = int(stats.get("best_threat", 0)) >= 6
+		"automation":
+			open = not eightball.is_empty()
+	if int(stats.get("runs", 0)) >= 12 or int(stats.get("best_threat", 0)) >= 8:
+		open = true
+	if open:
+		open_tab(tab)
+	return open
+
+
+## Opens a tab for good (a link into it, or its condition met).
+func open_tab(tab: String) -> void:
+	if not stats.get("tabs_open", null) is Dictionary:
+		stats["tabs_open"] = {}
+	if not bool(stats["tabs_open"].get(tab, false)):
+		stats["tabs_open"][tab] = true
+		_note("HUB", "the %s tab opens" % tab.to_upper())
+
+
+## The next tab still to open, in order ("" when they're all open).
+func next_tab_to_open() -> String:
+	for t in TAB_ORDER:
+		if not tab_open(t):
+			return t
+	return ""
+
+
+## v0.9.18 (B8): the threat a best-threat goal on the 8-Ball's list is pushing dest to (0 = none pushing there).
+func threat_goal_target(dest: String) -> int:
+	if eightball.is_empty():
+		return 0
+	for g in goals():
+		if goal_kind(g) != "threat" or goal_paused(g) or goal_done(g):
+			continue
+		var d := String(g.get("dest", ""))
+		if d == "":
+			d = _deepest_dest()
+		if d == dest:
+			return int(g["threat"])
+	return 0
+
+
+## v0.9.18: sell to a faction = park on its turf (the one place the sell-to is set).
+func sell_to(fac: String) -> bool:
+	var d := faction_dest(fac)
+	if d == "" or not dest_unlocked(d):
+		return false
+	park(d)
+	return true
 
 
 ## v0.6.6: what has smoked so far goes onto the counter, the rest back with the sauced meat,
@@ -5818,9 +6245,10 @@ func bank_run(result: Dictionary) -> void:
 			result["rep_gain"] = pts
 			result["rep_fac"] = turf
 		var raw: Dictionary = result.get("raw", {})
+		var meat_m := econ_mult("meat")                                # v0.9.21: the Emporium's meat value
 		for key in raw:
 			var e: Array = raw[key]
-			raw_meat.append({"cut": key.split("@")[0], "qty": int(e[0]), "value": float(e[1]), "fresh": 1.0})
+			raw_meat.append({"cut": key.split("@")[0], "qty": int(e[0]), "value": snappedf(float(e[1]) * meat_m, 0.001), "fresh": 1.0})
 		# v0.6.7: the loot filter scraps what it doesn't keep on the way home
 		var scrapped := {"n": 0, "mats": {}, "mat_total": 0, "shards": 0, "mutagen": 0}
 		var scrapped_names := []
@@ -5870,8 +6298,9 @@ func bank_run(result: Dictionary) -> void:
 		_overcook_smoker()
 		# v0.8.4: an 8-Ball run's death counts against its goal (_goal_after_run): two in a row lower
 		# that goal's threat by 1, rather than stopping the 8-Ball
+	var drop_m := econ_mult("drops")                                  # v0.9.21: the Emporium's drops
 	for m in mat_gain:
-		add_mat(m, floor(float(mat_gain[m]) * (1.0 - lost_share)), true, "runs")     # v0.8.2: storage caps apply
+		add_mat(m, floor(float(mat_gain[m]) * (1.0 - lost_share) * drop_m), true, "runs")     # v0.8.2: storage caps apply
 	var ing_n := 0
 	for ing in ing_gain:
 		var n := int(floor(int(ing_gain[ing]) * (1.0 - lost_share)))
@@ -5882,11 +6311,16 @@ func bank_run(result: Dictionary) -> void:
 	var exo_gain: Dictionary = result.get("exo_mats", {})       # v0.7.8: exotic materials
 	var exo_banked := {}
 	for xm in exo_gain:
-		var xn := int(floor(int(exo_gain[xm]) * (1.0 - lost_share)))
+		var xn := int(floor(int(exo_gain[xm]) * (1.0 - lost_share) * drop_m))
 		if xn > 0:
 			add_exo_mat(xm, xn, "runs")
 			exo_banked[xm] = xn
 	result["exo_banked"] = exo_banked
+	var fx := int(floor(mini(Balance.CAP_FLUX * int(result.get("bosses", 1)), int(result.get("flux", 0)) + int(shop_bonus("flux")) * int(result.get("bosses", 0))) * (1.0 - lost_share)))     # v0.9.18: a boss's Flux; v0.9.21: the Emporium's, under the cap
+	if fx > 0:
+		flux += fx
+		book("flux", fx, "bosses")
+	result["flux_banked"] = fx
 	if not extracted:
 		mutagen += int(floor(int(result.get("mutagen", 0)) * (1.0 - lost_share)))
 		book("mutagen", int(floor(int(result.get("mutagen", 0)) * (1.0 - lost_share))), "runs")
@@ -5919,7 +6353,18 @@ func _overcook_smoker() -> void:
 
 # ======================================================================= sales + reputation
 func sell_interval() -> float:
-	return Balance.SELL_INTERVAL / (1.0 + Balance.COUNTER_SPEED_PER_LEVEL * int(upgrades["counter"])) / maxf(0.01, Balance.TUNE_SELL)
+	return Balance.SELL_INTERVAL / maxf(0.01, Balance.TUNE_SELL)      # v0.9.16: the counter's levels raise the price, not the speed
+
+
+## v0.9.16: what a Serving Counter level does now: +COUNTER_PRICE_PER_LEVEL on every cut sold.
+func counter_price_mult() -> float:
+	var own := 1.0 + Balance.COUNTER_PRICE_PER_LEVEL * int(upgrades.get("counter", 0))
+	return own * econ_mult("price", own)                                  # v0.9.21: the Emporium, under the x3 cap
+
+
+## v0.9.21: the chef's share of a sale: Balance.CHEF_CUT less the Emporium's line (never under 1%).
+func chef_cut() -> float:
+	return maxf(0.01, Balance.CHEF_CUT - shop_bonus("chef"))
 
 
 ## v0.7.7: the market glut. Past GLUT_MINUTES of selling waiting on the counter, the crew sells as
@@ -5982,7 +6427,7 @@ func _sell_one(t: float, mult := 1.0) -> float:
 	stats["sales_cash"] = int(stats["sales_cash"]) + got
 	if not chef.is_empty():
 		# v0.7.5: the chef's cut, kept exact over many sales
-		_chef_acc += price * Balance.CHEF_CUT
+		_chef_acc += price * chef_cut()
 		var pay := int(floor(_chef_acc))
 		if pay > 0:
 			_chef_acc -= pay
@@ -6007,6 +6452,7 @@ func _sell_one(t: float, mult := 1.0) -> float:
 
 func _add_rep(fac: String, pts: float) -> void:
 	pts *= Balance.TUNE_REP                  # v0.7.7: the BALANCE menu
+	pts *= econ_mult("rep")                  # v0.9.21: the Emporium
 	var before := Market.rep_level(fac)
 	rep[fac] = float(rep[fac]) + pts
 	favor[fac] = float(favor.get(fac, 0.0)) + pts      # v0.7.8: favor to spend on exotic blueprints
@@ -6173,7 +6619,7 @@ func high_five() -> Dictionary:
 			add_ingredient(ri, 1, true, "cats")
 			res.merge({"kind": "ingredient", "id": ri, "amount": 1, "text": "+1 %s" % WorldDB.INGREDIENTS[ri]["name"]})
 		"shards":
-			var sn := rng.randi_range(Balance.CAT_SHARDS_MIN, Balance.CAT_SHARDS_MAX)
+			var sn := int(round(rng.randi_range(Balance.CAT_SHARDS_MIN, Balance.CAT_SHARDS_MAX) * econ_mult("shards")))   # v0.9.21
 			shards += sn
 			book("shards", sn, "cats")
 			res.merge({"kind": "shards", "amount": sn, "text": "+%d Blueprint Shard%s" % [sn, "" if sn == 1 else "s"]})
@@ -6188,17 +6634,26 @@ func high_five() -> Dictionary:
 			book(xm, xn, "cats")
 			res.merge({"kind": "exomat", "id": xm, "amount": xn, "text": "+%d %s" % [xn, ExoticDB.MATERIALS[xm]["name"]]})
 		"keystone":                      # v0.9.7: a keystone, rolled like one from salvage (threat 15 at least)
+			# v0.9.21: one you don't own yet; with every keystone owned it brings exotic material instead
 			var kt := maxi(int(stats["best_threat"]), 15)
-			var it := random_keystone(kt)
-			if it.is_empty() and not ItemDB.KEYSTONES.is_empty():
-				var any: String = ItemDB.KEYSTONES.keys()[rng.randi_range(0, ItemDB.KEYSTONES.size() - 1)]
-				it = roll_part("key_" + any, kt * Balance.SALVAGE_QUALITY_PER_THREAT + 2.0, salvage_max_quality(kt))
-				it["found"] = true
+			var it := random_keystone(kt, true)
+			if it.is_empty():
+				var missing := ItemDB.KEYSTONES.keys().filter(func(k): return not owned_keystones().has(k))
+				if not missing.is_empty():
+					var any: String = missing[rng.randi_range(0, missing.size() - 1)]
+					it = roll_part("key_" + any, kt * Balance.SALVAGE_QUALITY_PER_THREAT + 2.0, salvage_max_quality(kt))
+					it["found"] = true
 			if not it.is_empty():
 				stash.append(it)
 				res.merge({"kind": "keystone", "id": String(it["base"]), "amount": 1, "uid": int(it["uid"]), "text": "Keystone: %s!" % item_name(it)})
 				notify.emit("An Eldritch cat brought a keystone: %s! It's in your stash." % item_name(it), Color("ff5a2a"))
 				_commit()
+			else:
+				var xm: String = ExoticDB.MAT_ORDER[rng.randi_range(0, ExoticDB.MAT_ORDER.size() - 1)]
+				var xn := rng.randi_range(Balance.CAT_EXO_MIN, Balance.CAT_EXO_MAX) * 2
+				exo_mats[xm] = int(exo_mats.get(xm, 0)) + xn
+				book(xm, xn, "cats")
+				res.merge({"kind": "exomat", "id": xm, "amount": xn, "text": "+%d %s (every keystone is yours)" % [xn, ExoticDB.MATERIALS[xm]["name"]]})
 		_:
 			var ing: String = WorldDB.COMMON_INGREDIENTS[rng.randi_range(0, WorldDB.COMMON_INGREDIENTS.size() - 1)]
 			add_ingredient(ing, 1, true, "cats")
@@ -6904,14 +7359,15 @@ func _bank_crew_haul(haul: Dictionary, threat: int) -> Dictionary:
 	var rep := {"kills": int(haul["kills"]), "elites": int(haul.get("elites", 0)), "cuts": 0, "meat_value": 0.0,
 				"mats": {}, "ingredients": 0, "rares": 0, "mutagen": int(haul.get("mutagen", 0)),
 				"kept": [], "kept_sets": 0, "keystones": [], "filtered": 0, "filtered_gains": {}}
+	var haul_m := econ_mult("crew")                                       # v0.9.21: the Emporium's hauls
 	for cut in haul["raw"]:
-		var qty := int(haul["raw"][cut])
-		var value := snappedf(float(WorldDB.CUTS[cut]["base"]) * Balance.MEAT_VALUE_BASE * (1.0 + Balance.MEAT_VALUE_PER_THREAT * threat), 0.01)
+		var qty := int(round(int(haul["raw"][cut]) * haul_m))
+		var value := snappedf(float(WorldDB.CUTS[cut]["base"]) * Balance.MEAT_VALUE_BASE * (1.0 + Balance.MEAT_VALUE_PER_THREAT * threat) * econ_mult("meat"), 0.01)
 		raw_meat.append({"cut": cut, "qty": qty, "value": value, "fresh": 1.0})
 		rep["cuts"] = int(rep["cuts"]) + qty
 		rep["meat_value"] = float(rep["meat_value"]) + qty * value
 	for m in haul["mats"]:
-		var amt := floorf(float(haul["mats"][m]))
+		var amt := floorf(float(haul["mats"][m]) * haul_m)
 		if amt > 0.0:
 			add_mat(m, amt, true, "crew trips")                # v0.8.2: storage caps apply (the overflow is sold)
 			rep["mats"][m] = int(amt)
@@ -7541,7 +7997,7 @@ func _make_offer(fac: String) -> Dictionary:
 		"taste": ti, "level": need_taste, "ing": ing,
 		"ing_n": mini(ing_cap(), Balance.CONTRACT_ING_BASE + int(Balance.CONTRACT_ING_PER_THREAT * t)),
 		"cash": int(round(Balance.CONTRACT_CASH * pow(t, 1.5))),
-		"flux": 1 + int(t / 10.0), "rep": Balance.CONTRACT_REP_BASE + Balance.CONTRACT_REP_PER_THREAT * t}
+		"flux": mini(Balance.CAP_FLUX, 1 + int(t / 10.0) + int(shop_bonus("flux"))), "rep": Balance.CONTRACT_REP_BASE + Balance.CONTRACT_REP_PER_THREAT * t}
 
 
 ## The faction's current offer ({} while the next one is on its way, or if it doesn't deal yet).
@@ -8007,15 +8463,13 @@ func move_order(id: String, step: int) -> void:
 
 
 ## Give an order to the next recipient (you, then each cat in turn).
+## v0.9.17: the same move as <> on the goal: the order goes to the next list, and is for that list's cat.
 func cycle_order_for(i: int) -> void:
 	var l := orders()
 	if i < 0 or i >= l.size():
 		return
-	var r := order_recipients()
-	var at := r.find(int(l[i]["for"]))
-	l[i]["for"] = int(r[(at + 1) % r.size()])
-	_note("EIGHTBALL", "order %s now for %s" % [l[i]["ad"], order_for_name(int(l[i]["for"]))])
-	_commit()
+	var which := list_of(l[i])
+	swap_goal_list(_index_same(goal_list(which), l[i]), which)
 
 
 ## The order the cats farm: the first in the crew's list that isn't paused ({} if none).
@@ -8037,7 +8491,7 @@ func crew_farming_order(cat_id := -1) -> Dictionary:
 		return {}
 	var lp := list_plan(("cat:%d" % cat_id) if cat_id >= 0 else "crew")
 	var g: Dictionary = lp["goal"]
-	if g.is_empty() and bool(eightball.get("crew_farm", false)) and String(eightball.get("crew_idle", "follow")) == "follow":
+	if g.is_empty() and bool(eightball.get("crew_farm", false)) and String(eightball.get("crew_idle", "help")) == "help":
 		g = active_goal("eb")
 	return g if not g.is_empty() and goal_kind(g) == "gear" else {}
 
@@ -8123,7 +8577,7 @@ func _stock_ok() -> bool:
 ## gun slot (an ad's is always its fuel's igniter).
 const CUSTOM_MAX_FUELS := 4
 const CUSTOM_MAX_AFFIXES := 3
-const CUSTOM_MAX_MUTATIONS := 2      # v0.9.2: mutations a build can seek (one of each is all a kit uses)
+const CUSTOM_MAX_MUTATIONS := 7      # v0.9.2: mutations a build can seek (one of each is all a kit uses); v0.9.18: one a slot
 const CUSTOM_NAME_MAX := 32
 var custom_ads: Array = []
 var next_custom := 1
@@ -8147,10 +8601,24 @@ func _custom_index(id: String) -> int:
 func new_custom_ad(from_id := "") -> String:
 	var src := BuildAds.get_ad(from_id) if from_id != "" else {}
 	var d := _kit_as_ad() if src.is_empty() else src.duplicate(true)
+	return _add_custom_ad(d, ("%s (MINE)" % String(src["product"])) if not src.is_empty() else "MY BUILD %d" % next_custom)
+
+
+## v0.9.18: a new custom build from a saved loadout (its parts, as far as they still exist, and its
+## fuels): ORDER THIS BUILD on the Loadout tab. "" for a bad index.
+func new_custom_ad_from_loadout(i: int) -> String:
+	if i < 0 or i >= loadouts.size():
+		return ""
+	var l: Dictionary = loadouts[i]
+	var d := _kit_as_ad(l.get("parts", {}), l.get("tanks", []))
+	return _add_custom_ad(d, "%s (ORDER)" % String(l["name"]).to_upper())
+
+
+func _add_custom_ad(d: Dictionary, product: String) -> String:
 	var id := "custom_%d" % next_custom
 	next_custom += 1
 	d["id"] = id
-	d["product"] = ("%s (MINE)" % String(src["product"])) if not src.is_empty() else "MY BUILD %d" % (next_custom - 1)
+	d["product"] = product
 	var ad := _sanitize_custom_ad(d)
 	custom_ads.append(ad)
 	_note("ORDER", "custom build %s: %s (%s)" % [id, ad["product"], BuildAds.spec_text(ad)])
@@ -8160,7 +8628,12 @@ func new_custom_ad(from_id := "") -> String:
 
 ## The worn kit as a build: each slot's lane (a keystone or exotic counts on its slot), the set you
 ## wear most of (2+ pieces), the affixes worn most, the loaded fuels, tank 1's mod lane, this map.
-func _kit_as_ad() -> Dictionary:
+## v0.9.18: or any parts {slot: uid} and tanks (a saved loadout's).
+func _kit_as_ad(parts := {}, tks := []) -> Dictionary:
+	if parts.is_empty():
+		parts = equipped
+	if tks.is_empty():
+		tks = tanks
 	var lanes := {}
 	var key := []
 	var exo := ""
@@ -8168,7 +8641,7 @@ func _kit_as_ad() -> Dictionary:
 	var affs := {}
 	var muts := []
 	for slot in ItemDB.SLOTS:
-		var it := find_item(int(equipped.get(slot, 0)))
+		var it := find_item(int(parts.get(slot, 0)))
 		var base := String(it.get("base", ""))
 		var kid := String(ItemDB.part_def(base).get("keystone", ""))
 		if kid != "":
@@ -8196,8 +8669,8 @@ func _kit_as_ad() -> Dictionary:
 	var aff_ids := affs.keys()
 	aff_ids.sort_custom(func(a, b): return int(affs[a]) > int(affs[b]) or (int(affs[a]) == int(affs[b]) and String(a) < String(b)))
 	var fuels := []
-	for t in tanks:
-		if String(t["fuel"]) != "":
+	for t in tks:
+		if String(t.get("fuel", "")) != "" and not fuels.has(String(t["fuel"])):
 			fuels.append(String(t["fuel"]))
 	var out := {"set": best_set, "dest": destination, "fuels": fuels, "lanes": lanes, "key": key,
 		"aff": aff_ids.slice(0, CUSTOM_MAX_AFFIXES), "upgrade": {"exotic": exo} if exo != "" else {}, "mut": muts}
@@ -8857,6 +9330,10 @@ func _orders_from(raw: Dictionary) -> void:
 	eightball["scrap_unwanted"] = bool(raw.get("scrap_unwanted", false))
 	for k in ["ad", "queue", "crew_ad", "crew_queue", "crew_done"]:
 		eightball.erase(k)
+	if bool(eightball.get("idle_exo_all", false)):     # v0.9.18: the old EXOTIC BLUEPRINTS idle, as a goal
+		eightball.erase("idle_exo_all")
+		if _index_same(eightball["orders"], {"kind": "exo_all"}) < 0 and not goal_done({"kind": "exo_all"}):
+			eightball["orders"].append(_sanitize_goal({"kind": "exo_all"}))
 
 
 ## v0.8.2: SCRAP WHAT NO ORDER WANTS.
@@ -8948,15 +9425,22 @@ func scrap_unwanted_now() -> Dictionary:
 ## in a row lower its threat by 1 (start and truck), until the kit's power is up the same way.
 ## With nothing to work, the 8-Ball does what WHEN THE LIST IS EMPTY says (the lowest reputation,
 ## a missing exotic blueprint, or stop), and the crew what its own setting says.
-const GOAL_KINDS := ["gear", "rep", "favor", "unlock", "still", "mats", "exomat", "shards", "exo", "bp", "contract", "threat", "cash"]
+const GOAL_KINDS := ["gear", "rep", "favor", "unlock", "still", "mats", "exomat", "shards", "exo", "exo_all", "bp", "contract", "threat", "cash"]
 const GOAL_KIND_NAMES := {"rep": "Reputation", "favor": "Favor", "unlock": "Open a map", "still": "A new fuel's still", "mats": "Materials",
-	"exomat": "Exotic materials", "shards": "Blueprint Shards", "exo": "An exotic part",
+	"exomat": "Exotic materials", "shards": "Blueprint Shards", "exo": "An exotic part", "exo_all": "One of every exotic",
 	"bp": "An exotic blueprint", "contract": "Contracts", "threat": "Best threat", "cash": "Energy Sprinkles"}
 const GOAL_LISTS := ["eb", "crew"]     # (v0.8.4 names; v0.9.11: goal_lists() has the 8-Ball's and each cat's)
 const CUT_MUTANT := {"drumettes": "skitter", "shank": "shambler", "belly": "glowbag", "ribs": "scrapper", "brisket": "hulk"}
 const START_MODES := ["dial", "comfort", "push"]
-const IDLE_MODES := ["rep", "exo_bp", "crew", "stop"]     # v0.9.10: "crew" = help the crew with its orders
-const CREW_IDLE_MODES := ["follow", "rep", "exo_bp", "stop"]
+## v0.9.18: one idle for the 8-Ball and the crew: HELP EACH OTHER (the 8-Ball farms the crew's unmet
+## orders, a cat works the 8-Ball's goal; with nothing to help, the lowest reputation) or STOP / STAY HOME.
+## Reputation and blueprints are goals you add. (Old saves: rep / exo_bp / crew / follow all become help.)
+const IDLE_MODES := ["help", "stop"]
+const CREW_IDLE_MODES := ["help", "stop"]
+
+
+static func _idle_from_save(v: String) -> String:
+	return "stop" if v == "stop" else "help"
 ## The budgets a goal's BUDGET button goes round: [type, n].
 const BUDGETS := [["done", 0], ["runs", 5], ["runs", 10], ["runs", 25], ["minutes", 15], ["minutes", 30], ["minutes", 60], ["minutes", 120], ["top", 0]]
 const AUTO_LOG_MAX := 40
@@ -9032,6 +9516,8 @@ func _sanitize_goal(raw) -> Dictionary:
 			g["dest"] = d
 		"cash":
 			g["amount"] = maxi(1, int(raw.get("amount", 100000)))
+		"exo_all":                           # v0.9.18: one of every exotic, start to finish, the nearest first
+			pass
 		_:
 			return {}
 	_goal_common(raw, g)
@@ -9071,6 +9557,7 @@ func _goal_key(g: Dictionary) -> String:
 		"shards": return "shards"
 		"still": return "still:" + String(g.get("fuel", ""))
 		"exo", "bp": return "%s:%s" % [goal_kind(g), g.get("exo", "")]
+		"exo_all": return "exo_all"
 		"cash": return "cash"
 	return ""
 
@@ -9169,6 +9656,9 @@ func swap_goal_list(i: int, which := "eb") -> bool:
 	st.remove_at(i)
 	for key in ["fails", "deaths", "adj", "adj_power"]:
 		g.erase(key)
+	if goal_kind(g) == "gear":                 # v0.9.17: a build on a cat's list is that cat's (FOR: and <> were one move)
+		_order_loadout_left(g, false)
+		g["for"] = list_cat(other) if is_cat_list(other) else 0
 	goal_list(other).append(g)
 	_note("EIGHTBALL", "goal moved to %s list: %s" % [list_name(other), goal_label(g)])
 	_commit()
@@ -9274,6 +9764,8 @@ func goal_label(g: Dictionary) -> String:
 			return "the %s%s" % [ex.get("name", g["exo"]), (" x%d" % int(g["count"])) if int(g["count"]) > 1 else ""]
 		"bp":
 			return "the %s blueprint" % ExoticDB.get_exotic(String(g["exo"])).get("name", g["exo"])
+		"exo_all":
+			return "one of every exotic (%d of %d)" % [_exo_owned_ids().size(), ExoticDB.all_ids().size()]
 		"contract":
 			var who := "every faction's contracts" if String(g["fac"]) == "" else "%s contracts" % WorldDB.FACTIONS[g["fac"]]["name"]
 			return "%s (%s)" % [who, ("%d of %d" % [int(g.get("done", 0)), int(g["count"])]) if int(g["count"]) > 0 else "keep going"]
@@ -9290,6 +9782,77 @@ func _exo_owned(xid: String) -> int:
 		if String(it.get("base", "")) == xid:
 			n += 1
 	return n
+
+
+## v0.9.18: the exotics you own at least one of (in the stash, on you or on a cat: every part is in the stash).
+func _exo_owned_ids() -> Array:
+	var have := {}
+	for it in stash:
+		var b := String(it.get("base", ""))
+		if b.begins_with("exo_") and not ExoticDB.get_exotic(b).is_empty():
+			have[b] = true
+	return have.keys()
+
+
+## v0.9.18: the fuels you and the crew have loaded (an exotic for one of them comes first).
+func loaded_fuels() -> Array:
+	var out := {}
+	for t in tanks:
+		if String(t.get("fuel", "")) != "":
+			out[String(t["fuel"])] = true
+	for e in crew:
+		for t in e.get("tanks", []):
+			if String(t.get("fuel", "")) != "":
+				out[String(t["fuel"])] = true
+	return out.keys()
+
+
+## v0.9.18: how far an exotic is from crafted: the stages left (reputation, favor, blueprint, material,
+## other materials, Sprinkles), with the material's missing share added so two at the same stage order.
+func exotic_distance(xid: String) -> float:
+	var ex := ExoticDB.get_exotic(xid)
+	if ex.is_empty():
+		return INF
+	var fac := String(ex["faction"])
+	var d := 0.0
+	if not exotic_blueprints.has(xid):
+		d += 1.0
+		var lvl := int(ExoticDB.RANK_LEVEL[int(ex["rank"])])
+		if Market.rep_level(fac) < lvl:
+			d += 2.0 + float(lvl - Market.rep_level(fac))
+		if float(favor.get(fac, 0.0)) < float(exotic_favor_cost(xid)):
+			d += 1.0 + clampf(1.0 - float(favor.get(fac, 0.0)) / float(maxi(1, exotic_favor_cost(xid))), 0.0, 1.0)
+	var cost := exotic_cost(xid)
+	var mat := String(ex["material"])
+	var need := int(cost.get(mat, 0))
+	if int(exo_mats.get(mat, 0)) < need:
+		d += 1.0 + clampf(1.0 - float(exo_mats.get(mat, 0)) / float(maxi(1, need)), 0.0, 1.0)
+	for m in WorldDB.MAT_ORDER:
+		if cost.has(m) and float(mats.get(m, 0.0)) < float(cost[m]):
+			d += 0.5
+	if cash < int(cost.get("cash", 0)):
+		d += 0.5
+	if shards < int(cost.get("shards", 0)):
+		d += 0.5
+	return d
+
+
+## v0.9.18: the exotic to make next for "one of every exotic": not owned yet; a fuel you or the crew
+## has loaded first; then the nearest to crafted ("" when you own them all).
+func next_exotic_to_make() -> String:
+	var have := _exo_owned_ids()
+	var loaded := loaded_fuels()
+	var best := ""
+	var best_k := [INF, INF]
+	for xid in ExoticDB.all_ids():
+		if have.has(xid):
+			continue
+		var ex := ExoticDB.get_exotic(xid)
+		var k := [0.0 if loaded.has(String(ex["fuel"])) else 1.0, exotic_distance(xid)]
+		if k[0] < best_k[0] or (k[0] == best_k[0] and k[1] < best_k[1]):
+			best_k = k
+			best = xid
+	return best
 
 
 ## Open factions below a reputation level, lowest reputation first.
@@ -9332,6 +9895,8 @@ func goal_done(g: Dictionary) -> bool:
 			return _exo_owned(String(g["exo"])) >= int(g["count"])
 		"bp":
 			return exotic_blueprints.has(String(g["exo"]))
+		"exo_all":
+			return _exo_owned_ids().size() >= ExoticDB.all_ids().size()
 		"contract":
 			return int(g["count"]) > 0 and int(g.get("done", 0)) >= int(g["count"])
 		"threat":
@@ -9392,6 +9957,8 @@ func goal_progress(g: Dictionary) -> float:
 			return 1.0 if fuel_built(String(g["fuel"])) else (0.5 if still_blueprints.has(String(g["fuel"])) else 0.0)
 		"exo":
 			return clampf(float(_exo_owned(String(g["exo"]))) / float(g["count"]), 0.0, 1.0)
+		"exo_all":
+			return clampf(float(_exo_owned_ids().size()) / float(maxi(1, ExoticDB.all_ids().size())), 0.0, 1.0)
 		"bp":
 			if exotic_blueprints.has(String(g["exo"])):
 				return 1.0
@@ -9528,6 +10095,8 @@ func _goal_plan(g: Dictionary, depth := 0, for_crew := false) -> Dictionary:
 				var sc := upgrade_cost("shed")
 				if _eb_affords(sc, _eb_floor()):
 					return {"act": "shed", "why": "room for %s %s" % [UITheme.grouped(int(g["amount"])), WorldDB.MATERIALS[m]["name"]]}
+				if int(sc.get("cash", 0)) + _eb_floor() > cash:        # v0.9.16: farm the Sprinkles for it (it waited for ever before)
+					return _then(goal_plan({"kind": "cash", "amount": int(sc.get("cash", 0)) + _eb_floor()}, depth + 1, for_crew), "for a bigger Shed (%s is full at %s)" % [WorldDB.MATERIALS[m]["name"], UITheme.grouped(mat_cap())])
 				return {"blocked": "the Shed is full (%s): a bigger Shed costs %s" % [UITheme.grouped(mat_cap()), cost_text(sc)]}
 			var best := ""
 			var best_x := -1.0
@@ -9574,6 +10143,11 @@ func _goal_plan(g: Dictionary, depth := 0, for_crew := false) -> Dictionary:
 			return {"blocked": "crafting the %s takes %s" % [ex["name"], cost_text(cost)]}
 		"exomat":
 			return _exomat_plan(String(g["mat"]), int(g["amount"]), "", g, depth, for_crew)
+		"exo_all":                           # v0.9.18: the nearest missing exotic, as an exo goal
+			var nx := next_exotic_to_make()
+			if nx == "":
+				return {"done": true}
+			return _then(goal_plan({"kind": "exo", "exo": nx, "count": 1}, depth + 1, for_crew), "one of every exotic: the %s next (%d of %d)" % [ExoticDB.get_exotic(nx)["name"], _exo_owned_ids().size(), ExoticDB.all_ids().size()])
 		"shards":
 			var spare := spare_set_pieces()
 			if not spare.is_empty():
@@ -9744,31 +10318,22 @@ func active_goal(which := "eb") -> Dictionary:
 
 ## What the list does with nothing to work: {"dest", "why"} or {} (stop / stay home).
 func idle_plan(which := "eb") -> Dictionary:
-	var mode := String(eightball.get("crew_idle" if is_cat_list(which) else "idle", "follow" if is_cat_list(which) else "rep"))
-	if is_cat_list(which) and mode == "follow":
+	var mode := String(eightball.get("crew_idle" if is_cat_list(which) else "idle", "help"))
+	if mode == "stop":
+		return {}
+	if is_cat_list(which):                          # help: the 8-Ball's goal (where a trip can)
 		var g := active_goal("eb")
 		if not g.is_empty():
 			var p := goal_plan(g, 0, true)
 			if p.has("dest"):
 				p["why"] = "helping the 8-Ball: %s: %s" % [goal_label(g), p["why"]]
 				return p
-		mode = String(eightball.get("idle", "rep"))
-		if mode == "stop" or mode == "crew":
-			mode = "rep"
-	if which == "eb" and mode == "crew":            # v0.9.10: the 8-Ball's runs farm the crew's unmet orders
+	else:                                            # help: the crew's unmet orders (v0.9.10)
 		var co := crew_unmet_order()
 		if not co.is_empty():
 			var p := goal_plan(co, 0, false)
 			p["why"] = "helping the crew: %s: %s" % [goal_label(co), p["why"]]
 			return p
-		mode = "rep"
-	match mode:
-		"stop":
-			return {}
-		"exo_bp":
-			var p := _next_blueprint_plan(is_cat_list(which))
-			if not p.is_empty():
-				return p
 	var d := _lowest_rep_dest()
 	return {"dest": d, "why": _lowest_rep_reason(), "start": "farm"}
 
@@ -9781,33 +10346,6 @@ func crew_unmet_order() -> Dictionary:
 		if goal_plan(g, 0, false).has("dest"):
 			return g
 	return {}
-
-
-## The missing exotic blueprint to farm next: fuels you've built first, then the lowest rank, then
-## the faction you're closest to. {} once every blueprint is yours (or none can move now).
-func _next_blueprint_plan(for_crew := false) -> Dictionary:
-	for x in _missing_blueprints().slice(0, 24):
-		var p := goal_plan({"kind": "bp", "exo": x}, 0, for_crew)
-		if p.has("dest"):
-			p["why"] = "a missing exotic blueprint: %s" % p["why"]
-			return p
-	return {}
-
-
-## The exotic blueprints you don't have, in the order WHEN THE LIST IS EMPTY farms them.
-func _missing_blueprints() -> Array:
-	var ids := ExoticDB.all_ids().filter(func(x): return not exotic_blueprints.has(x))
-	ids.sort_custom(func(a, b):
-		var ea := ExoticDB.get_exotic(a)
-		var eb_ := ExoticDB.get_exotic(b)
-		var ba := 0 if fuel_built(String(ea["fuel"])) else 1
-		var bb := 0 if fuel_built(String(eb_["fuel"])) else 1
-		if ba != bb:
-			return ba < bb
-		if int(ea["rank"]) != int(eb_["rank"]):
-			return int(ea["rank"]) < int(eb_["rank"])
-		return float(rep.get(ea["faction"], 0.0)) > float(rep.get(eb_["faction"], 0.0)))
-	return ids
 
 
 ## What a list is doing: {"goal": g or {}, "plan": p} (plan {} = nothing: stop / stay home).
@@ -9874,17 +10412,12 @@ func goals_tick() -> Array:
 			notify.emit("%s goal %s: %s" % [list_name(which).capitalize(), "done" if why == "done" else "finished, " + why, goal_label(g)], UITheme.GOOD)
 			if goal_kind(g) == "gear":
 				release_order_locks()
-	if String(eightball.get("idle", "rep")) == "exo_bp" or String(eightball.get("crew_idle", "follow")) == "exo_bp":
-		for x in _missing_blueprints():           # (WHEN THE LIST IS EMPTY: MISSING EXOTIC BLUEPRINTS)
-			if can_buy_exotic_blueprint(x) and buy_exotic_blueprint(x):
-				did.append("bought the %s blueprint" % ExoticDB.get_exotic(x)["name"])
 	if not orders().is_empty():
 		var matched := _check_orders()
 		for m in matched:
 			did.append("matched: " + String(m))
-	if chef_for != "" and not chef.is_empty() and smoker_target != chef_for:
-		smoker_target = chef_for
-		did.append("the chef saucing for %s" % WorldDB.FACTIONS[chef_for]["name"])
+	if chef_for != "" and not chef.is_empty() and target_faction() != chef_for and sell_to(chef_for):   # v0.9.18: parks the truck
+		did.append("parked the truck at %s: the chef sauces for %s" % [WorldDB.DESTINATIONS[parked]["name"], WorldDB.FACTIONS[chef_for]["name"]])
 	_stash_check()
 	memo_end()
 	for d in did:
@@ -9987,6 +10520,11 @@ func _goal_metric(g: Dictionary) -> float:
 			var ex := ExoticDB.get_exotic(String(g["exo"]))
 			return float(exo_mats.get(ex.get("material", ""), 0)) + 1000.0 * _exo_owned(String(g["exo"])) + (500.0 if exotic_blueprints.has(g["exo"]) else 0.0) \
 				+ float(rep.get(ex.get("faction", ""), 0.0)) + float(favor.get(ex.get("faction", ""), 0.0))
+		"exo_all":
+			var nx := next_exotic_to_make()
+			if nx == "":
+				return 100000.0 * float(_exo_owned_ids().size())
+			return 100000.0 * float(_exo_owned_ids().size()) + _goal_metric({"kind": "exo", "exo": nx, "count": 1})
 		"contract":
 			var n := 10000.0 * int(g.get("done", 0)) + float(raw_count())
 			for i in ingredients:

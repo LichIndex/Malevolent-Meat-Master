@@ -30,6 +30,16 @@ uniform float tone = 0.0;                 // 0 = the v0.7.5 look; 1 = deeper red
 uniform float smoke_lit = 0.0;            // how much the fire's own light colours the smoke
 uniform float smoke_dark = 1.0;           // the smoke's colour, scaled
 uniform sampler2D light_tex : filter_linear, repeat_disable;
+// v0.9.19 (LIVE ULTRA): the flame core, a drawn torch shape along the aim for the first part of the
+// range, blended into the sim's heat so the jet leaves the gun as one flame (the sim fed each tongue a
+// thin line for the first ~80 px and the billow took over past it)
+uniform float core_len = 0.0;             // cells: how far the core reaches (0 = off)
+uniform float core_half = 0.2;            // radians: the core cone's half angle
+uniform float core_gain = 1.0;            // how hot the core reads (1 = the palette's top at its spine)
+// v0.9.19 (E2): soot: heat with no fuel vapour left in it is burnt-out and reads darker orange, so the
+// body of the flame has structure that moves with the flow (fresh vapour burns bright)
+uniform sampler2D fuel_tex : filter_linear, repeat_disable;
+uniform float soot = 0.0;                 // 0 = off
 
 float fl_hash(vec2 p) {
 	p = fract(p * vec2(123.34, 456.21));
@@ -52,7 +62,7 @@ float bayer4(vec2 px) {
 	return (float(m[i]) + 0.5) / 16.0;
 }
 
-vec4 look(int s, float T, float S, float M, float L, vec2 cell, vec3 lit, float root) {
+vec4 look(int s, float T, float S, float M, float L, vec2 cell, vec3 lit, float root, float sooty) {
 	float sa = clamp(S * smoke4[s].a * 1.6, 0.0, 0.66);
 	float lvl = sa * 3.0;
 	sa = (floor(lvl) + step(bayer4(cell), fract(lvl))) / 3.0;
@@ -76,6 +86,8 @@ vec4 look(int s, float T, float S, float M, float L, vec2 cell, vec3 lit, float 
 		// the hottest band climbs toward white (a spine down the jet), the coolest edge drops toward ember-red
 		fc = mix(fc, vec3(1.0, 0.97, 0.86), tone * 0.55 * smoothstep(0.86, 1.0, tt));
 		fc = mix(fc, fc * vec3(0.72, 0.42, 0.3), tone * (1.0 - smoothstep(0.0, 0.16, tt)));
+		// v0.9.19 soot: the burnt-out middle of the body drops toward a darker orange, in a band
+		fc = mix(fc, fc * vec3(0.7, 0.5, 0.38), sooty * (1.0 - smoothstep(0.55, 0.9, tt)) * smoothstep(0.05, 0.3, tt));
 		col += fc * opacity4[s];
 	}
 	float co = max(core4[s], root);
@@ -122,6 +134,29 @@ void fragment() {
 		meet = clamp(4.0 * m1 * sum2 - 0.55, 0.0, 1.0) * seam;
 		meet *= 0.6 + 0.4 * sin(TIME * 28.0 + cell.x * 0.35 + cell.y * 0.2);
 	}
+	// v0.9.19: the flame core: hottest down its spine, cooler to the edges, the edges licking outward
+	// and the whole fading along its length into the sim's own heat (max, so the hand-off is seamless)
+	if (core_len > 0.0) {
+		vec2 relc = (UV * grid) - torch_pos;
+		float along = dot(relc, torch_dir);
+		float side = relc.x * torch_dir.y - relc.y * torch_dir.x;
+		if (along > -3.0 && along < core_len) {
+			float u = clamp(along / core_len, 0.0, 1.0);
+			float wdt = 2.5 + max(along, 0.0) * tan(core_half);
+			// licks: noise travelling outward along the jet, a different lane each side, displaces the edge
+			float lane = side > 0.0 ? 7.0 : 19.0;
+			float n1 = fl_noise(vec2(along * 0.10 - TIME * 9.0, lane + along * 0.02));
+			float n2 = fl_noise(vec2(along * 0.27 - TIME * 14.0, lane * 1.7));
+			wdt *= 0.78 + 0.34 * n1 + 0.16 * n2;
+			float across = clamp(1.0 - abs(side) / max(wdt, 0.5), 0.0, 1.0);
+			float fade = 1.0 - smoothstep(0.5, 1.0, u);
+			float flick = 0.9 + 0.1 * sin(TIME * 27.0 + along * 0.3);
+			float coreT = pow(across, 1.15) * fade * flick * core_gain;
+			// the first cells out of the nozzle are the torch's throat: always the full flame
+			coreT = max(coreT, (along < 4.0 && abs(side) < 2.0) ? 0.8 : 0.0);
+			d.x = max(d.x, coreT);
+		}
+	}
 	vec4 outc = vec4(0.0);
 	if (d.x > 0.02 || d.y > 0.02 || d.z > 0.1 || d.w > 0.1) {
 		vec3 lit = smoke_lit > 0.0 ? texture(light_tex, UV).rgb : vec3(0.0);
@@ -133,16 +168,25 @@ void fragment() {
 			float along = dot(rel, torch_dir);
 			float side = abs(rel.x * torch_dir.y - rel.y * torch_dir.x);
 			if (along > -4.0 && along < torch_len) {
-				float cone = side < (6.0 + along * tan(torch_half)) ? 1.0 : 0.0;
+				// v0.9.19: a thin white spine (it was the whole root cone, which read as a white blob once the core drew the cone)
+				float spine_w = core_len > 0.0 ? (1.5 + along * tan(torch_half) * 0.3) : (6.0 + along * tan(torch_half));
+				float cone = side < spine_w ? 1.0 : 0.0;
 				float fade = 1.0 - smoothstep(torch_len * 0.35, torch_len, along);
 				float flick = 0.8 + 0.2 * sin(TIME * 31.0 + along * 0.25);
 				root = cone * fade * flick * 0.7;
 			}
 		}
+		float sooty = 0.0;
+		if (soot > 0.0 && d.x > 0.14) {
+			float vap = texture(fuel_tex, UV).r;
+			float n3 = fl_noise(cell * vec2(0.09, 0.13) + vec2(-TIME * 3.0, TIME * 1.1));
+			sooty = clamp((1.0 - vap * 6.0) * soot, 0.0, 1.0) * (0.55 + 0.45 * n3);
+			sooty = floor(sooty * 3.0 + 0.5) / 3.0;
+		}
 		for (int s = 0; s < 4; s++) {
 			float ww = w[s];
 			if (ww > 0.02) {
-				outc += look(s, d.x, d.y, d.z, d.w, cell, lit, root) * ww;
+				outc += look(s, d.x, d.y, d.z, d.w, cell, lit, root, sooty) * ww;
 			}
 		}
 		if (meet > 0.0 && d.x > 0.2) {

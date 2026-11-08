@@ -148,8 +148,22 @@ func _fill_core() -> void:
 			"TANK 1 · FLOW DROPS 30% AT 80% HEAT")
 	_stat("HOLDS FIRE", GameState.hold_text(lo), UITheme.HOT,
 		"FROM COLD, THEN A %s S LOCKOUT AT 100%% HEAT" % str(snappedf(Balance.LOCKOUT_SECONDS * maxf(1.0, float(lo["behaviors"].get("lock_mult", 1.0))), 0.1)))
-	_stat("HP / TEMP HP", "%d / %d" % [Balance.PLAYER_MAX_HP, int(lo["armor_pool"])], UITheme.SHIELD,
+	_stat("HP / TEMP HP", "%d / %d" % [Balance.PLAYER_MAX_HP + int(lo.get("bonus_hp", 0)), int(lo["armor_pool"])], UITheme.SHIELD,
 		"TEMP HP REGEN %.2f/S" % float(lo["armor_regen"]) if float(lo["armor_pool"]) > 0.0 else "")
+	# v0.9.21: the Emporium's lines on this kit, and the stats sitting on a hard cap
+	var G := GameState
+	if not G.legacy.is_empty():
+		var bits := []
+		for id in PrestigeDB.ids("gun"):
+			if G.shop_level(id) > 0:
+				bits.append(PrestigeDB.bonus_text(id, G.shop_level(id)).to_upper())
+		_stat("HARRY BERRIES", ("; ".join(PackedStringArray(bits))) if not bits.is_empty() else "NO LINES BOUGHT YET", UITheme.CASH, "THE EMPORIUM'S LINES, ON TOP OF EVERYTHING, INSIDE THE CAPS")
+	var capped: Array = lo.get("capped", [])
+	if not capped.is_empty():
+		var names := []
+		for c in capped:
+			names.append(String(ItemDB.STATS.get(c, {}).get("label", c)).to_upper())
+		_stat("CAPPED", ", ".join(PackedStringArray(names)), UITheme.HOT, "AT THE HARD CAP: MORE OF IT FROM ANY SOURCE DOES NOTHING (LIKE THE 70%% HEAT FLOOR)")
 
 
 func _fill_tanks() -> void:
