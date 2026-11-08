@@ -18,7 +18,7 @@ var _sel := {"kind": "slot", "slot": "line"}
 var _filter_ids := ["", "line", "nozzle", "chassis", "pump", "igniter", "filter", "shroud", "set"]
 var _filter_i := 0
 var _show: OptionButton              # v0.6.7: all / unequipped / equipped / locked / fails the loot filter (v0.7.0: / on the crew)
-var _show_ids := ["all", "unequipped", "equipped", "crew", "locked", "unlocked", "exotic", "keystone", "filtered"]     # v0.9.7: + unlocked, exotics, keystones
+var _show_ids := ["all", "unequipped", "equipped", "crew", "locked", "unlocked", "exotic", "keystone", "filtered", "unwanted"]     # v0.9.7: + unlocked, exotics, keystones; v0.9.17: + no order wants
 var _show_i := 0
 var _tier: OptionButton
 const TIER_SETS := [[], [0], [1], [2], [3], [4], [0, 1, 2], [0, 1, 2, 3]]
@@ -50,7 +50,7 @@ func _ready() -> void:
 	_rig_holder.position = Vector2(140, 206)
 	frame.add_child(_rig_holder)
 	# v0.7.12: EQUIP BEST (for the 8-Ball's order if there is one, else by power)
-	_best = UITheme.button("EQUIP BEST")
+	_best = UITheme.button("EQUIP BEST")      # v0.9.17: the one EQUIP BEST (PUT IT ON, WEAR ITS ORDER and BEST FREE PARTS are it too)
 	_best.name = "EquipBest"
 	_best.position = Vector2(6, 6)
 	_best.size = Vector2(150, 32)
@@ -81,8 +81,8 @@ func _ready() -> void:
 	var mh := HBoxContainer.new()
 	mh.add_theme_constant_override("separation", 3)
 	mid.add_child(mh)
-	_show = _dropdown(["ALL PARTS", "UNEQUIPPED", "EQUIPPED", "ON THE CREW", "LOCKED", "UNLOCKED", "EXOTICS", "KEYSTONES", "FAILS LOOT FILTER"], 1.4)
-	_show.tooltip_text = "Which parts the list shows. UNEQUIPPED: worn by nobody (not you, not the crew). UNLOCKED: not locked by you or an order. FAILS LOOT FILTER shows what your loot filter would scrap, to clean the stash with SCRAP SHOWN."
+	_show = _dropdown(["ALL PARTS", "UNEQUIPPED", "EQUIPPED", "ON THE CREW", "LOCKED", "UNLOCKED", "EXOTICS", "KEYSTONES", "FAILS LOOT FILTER", "NO ORDER WANTS"], 1.4)
+	_show.tooltip_text = "Which parts the list shows. UNEQUIPPED: worn by nobody (not you, not the crew). UNLOCKED: not locked by you or an order. FAILS LOOT FILTER shows what your loot filter would scrap, NO ORDER WANTS what no order on any list wants: clean the stash with SCRAP SHOWN."
 	_show.item_selected.connect(func(i):
 		_show_i = i
 		_disarm()
@@ -141,14 +141,7 @@ func _ready() -> void:
 	_mass_timer.one_shot = true
 	_mass_timer.timeout.connect(_refresh_mass)
 	add_child(_mass_timer)
-	var junk := UITheme.button("SCRAP JUNK")
-	junk.tooltip_text = "Scraps every unequipped Junk or Scavenged part that has no set and no special effect (locked parts are kept). Scrapping gives materials, not Energy Sprinkles."
-	junk.clip_text = true
-	junk.custom_minimum_size = Vector2(0, 36)
-	junk.add_theme_font_size_override("font_size", 16)
-	junk.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	junk.pressed.connect(_scrap_junk)
-	bottom.add_child(junk)
+	# (v0.9.17: SCRAP JUNK is gone: show JUNK quality in the filters and press SCRAP SHOWN)
 
 	var dsc := ScrollContainer.new()
 	dsc.position = Vector2(632, 0)
@@ -338,6 +331,9 @@ func _item_matches_filter(it: Dictionary) -> bool:
 			var lf: Dictionary = GameState.loot_filter.duplicate()
 			lf["on"] = true
 			if GameState.loot_keeps(it, lf):
+				return false
+		"unwanted":                              # v0.9.17: what SCRAP WHAT NO ORDER WANTS would take
+			if not GameState.unwanted_parts().any(func(u): return int(u["uid"]) == int(it["uid"])):
 				return false
 	var ts: Array = TIER_SETS[_tier_i]
 	if not ts.is_empty() and not ts.has(GameState.item_tier(it)):
@@ -858,15 +854,14 @@ func _scrap(uid: int) -> void:
 			GameState.notify.emit("Scrapped for " + got.to_lower(), UITheme.ARMOR)
 
 
-func _scrap_junk() -> void:
-	var uids := []
-	for it in GameState.stash:
-		if int(it["quality"]) <= 1 and GameState.mass_scrap_ok(it) and GameState.item_set(it) == "" and it.get("behavior", "") == "":
-			uids.append(int(it["uid"]))
-	var sum := GameState.scrap_many(uids)
-	Sfx.play("buy", -6.0)
-	var n := int(sum["n"])
-	GameState.notify.emit("Scrapped %d junk part%s for %s" % [n, "" if n == 1 else "s", GameState.gains_text(sum).to_lower() if n > 0 else "nothing"], UITheme.ARMOR)
+## v0.9.17: show the stash through one of the show filters (the AUTOMATION tab and the loot filter panel
+## send you here: every bulk scrap is SCRAP SHOWN).
+func show_filter(id: String) -> void:
+	var i := _show_ids.find(id)
+	if i < 0:
+		return
+	_show.select(i)
+	_show.item_selected.emit(i)
 
 
 func _refine(uid: int) -> void:
@@ -988,29 +983,14 @@ func _loot_details() -> void:
 		if not GameState.loot_keeps(it, lf) and GameState.mass_scrap_ok(it):
 			would += 1
 	_details.stat("Stash parts it wouldn't keep", "%d" % would, UITheme.ACCENT if would > 0 else UITheme.TEXT_DIM)
-	# v0.7.2: clean the stash with it now (two presses)
-	var armed := Time.get_ticks_msec() - _salvage_at < 4000
-	var sb := _details.action(("CONFIRM: SALVAGE %d NOW" if armed else "SALVAGE THOSE %d NOW") % would, {}, _salvage_now, would > 0)
+	# v0.9.17: cleaning the stash is SCRAP SHOWN's job: this shows those parts in the list
+	var sb := _details.action("SHOW THOSE %d IN THE STASH" % would, {}, func(): show_filter("filtered"), would > 0)
 	sb.name = "SalvageNow"
-	sb.tooltip_text = "Scraps the stash parts this filter wouldn't keep (never one you or the crew wear, a locked one, one in a saved loadout or a keystone). Press twice."
-	if armed:
-		sb.add_theme_color_override("font_color", UITheme.BAD)
-	_details.action("RESET: KEEP EVERYTHING", {}, GameState.reset_loot_filter)
+	sb.tooltip_text = "Shows the stash parts this filter wouldn't keep (FAILS LOOT FILTER); SCRAP SHOWN takes them, never one you or the crew wear, a locked one, one in a saved loadout, a keystone or an exotic."
+	_details.action("RESET TO THE DEFAULT", {}, GameState.reset_loot_filter)       # v0.9.16: the default keeps upgrades, sets, Malevolent
 
 
-var _salvage_at := -100000
-
-
-func _salvage_now() -> void:
-	if Time.get_ticks_msec() - _salvage_at >= 4000:
-		_salvage_at = Time.get_ticks_msec()
-		_refresh_details()
-		return
-	_salvage_at = -100000
-	var sum := GameState.salvage_by_filter()
-	Sfx.play("buy", -6.0)
-	var n := int(sum["n"])
-	GameState.notify.emit("Salvaged %d part%s for %s" % [n, "" if n == 1 else "s", GameState.gains_text(sum).to_lower() if n > 0 else "nothing"], UITheme.ARMOR)
+# (v0.9.17: SALVAGE NOW is gone: the loot filter panel shows the parts and SCRAP SHOWN takes them)
 
 
 func _chip(t: String, pressed: bool, cb: Callable) -> Button:

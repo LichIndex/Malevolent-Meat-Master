@@ -298,9 +298,9 @@ func _kit_buttons(e: Dictionary, away: bool) -> void:
 	var row2 := HBoxContainer.new()
 	row2.add_theme_constant_override("separation", 3)
 	_kit.add_child(row2)
-	var fill := UITheme.button("BEST FREE PARTS")
+	var fill := UITheme.button("EQUIP BEST: FREE PARTS")      # v0.9.17: the one EQUIP BEST, for a cat with no order
 	fill.name = "fill"
-	fill.tooltip_text = "Puts the best part nobody wears (by tier, then quality) in every slot where it beats what %s has, and a fuel in every empty mount." % e["name"]
+	fill.tooltip_text = "EQUIP BEST for %s: the best part nobody wears (by tier, then quality) in every slot where it beats what it has, and a fuel in every empty mount." % e["name"]
 	fill.disabled = away
 	fill.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	fill.custom_minimum_size = Vector2(0, 36)
@@ -328,20 +328,19 @@ func _kit_buttons(e: Dictionary, away: bool) -> void:
 		ol.tooltip_text = "Still missing: " + (", ".join(PackedStringArray(miss)) if not miss.is_empty() else "nothing")
 		ol.mouse_filter = Control.MOUSE_FILTER_PASS
 		_kit.add_child(ol)
-		var wb := UITheme.button("WEAR ITS ORDER")
+		var wb := UITheme.button("EQUIP BEST: ITS ORDER")        # v0.9.17: the one EQUIP BEST, for the cat's order
 		wb.name = "WearOrder"
-		wb.tooltip_text = "Put the best you have for %s on %s (parts others wear stay on them)." % [ad["product"], e["name"]]
+		wb.tooltip_text = "EQUIP BEST for %s: the best you have for %s (parts others wear stay on them)." % [e["name"], ad["product"]]
 		wb.disabled = away or miss.is_empty()
 		wb.custom_minimum_size = Vector2(0, 34)
 		wb.add_theme_font_size_override("font_size", 14)
 		wb.pressed.connect(func():
-			var on := GameState.equip_order(o)
+			var r := GameState.equip_best(int(e["id"]), ad)
 			Sfx.play("craft", -8.0, 0.1)
-			if on.is_empty():
+			if (r["on"] as Array).is_empty():
 				GameState.notify.emit("Nothing better for %s's order in the stash" % e["name"], UITheme.TEXT_DIM)
-			var held := GameState.held_warning(ad, int(e["id"]))       # v0.9.7
-			if held != "":
-				GameState.blocked(held))
+			if String(r.get("held", "")) != "":
+				GameState.blocked(String(r["held"])))
 		_kit.add_child(wb)
 
 
@@ -351,7 +350,7 @@ func _pick(p: Dictionary) -> void:
 
 
 func _fill() -> void:
-	var n := GameState.crew_fill(sel_id)
+	var n := (GameState.equip_best(sel_id)["on"] as Array).size()      # v0.9.17: the one EQUIP BEST (a cat with an order dresses for it)
 	Sfx.play("craft", -8.0, 0.1)
 	if n == 0:
 		GameState.notify.emit("No free part beats what %s has" % GameState.find_crew(sel_id).get("name", "the cat"), UITheme.TEXT_DIM)

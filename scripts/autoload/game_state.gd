@@ -11,7 +11,7 @@ signal wallet_changed                # v0.8.3: only amounts changed (Sprinkles, 
 signal notify(text: String, color: Color)
 signal cat_fived(res: Dictionary)          # v0.9.7: the High-Five Machine high-fived a cat
 
-const SAVE_PATH := "user://meatmaster_v0916_save.json"
+const SAVE_PATH := "user://meatmaster_v0917_save.json"
 ## v0.7.10: three save slots. Slot 1 is SAVE_PATH; slots 2 and 3 add "_2" and "_3" before ".json"
 ## (slot_path). The slot last played is remembered in Settings (save_slot).
 const SLOT_COUNT := 3
@@ -507,6 +507,7 @@ func _set_aside(path: String) -> String:
 ## Saves from earlier versions, newest first: label, user folder, file, save version.
 ## Each version keeps its own user folder, so playing one never touches another.
 const OLD_SAVES := [
+	["v0.9.16", "MalevolentMeatMaster_v0916", "meatmaster_v0916_save.json", 3, 3],
 	["v0.9.15", "MalevolentMeatMaster_v0915", "meatmaster_v0915_save.json", 3, 3],
 	["v0.9.14", "MalevolentMeatMaster_v0914", "meatmaster_v0914_save.json", 3, 3],
 	["v0.9.13", "MalevolentMeatMaster_v0913", "meatmaster_v0913_save.json", 3, 3],
@@ -4494,8 +4495,23 @@ func _apply_plan(plan: Dictionary, why: String, only_uids: Array = []) -> Array:
 
 
 ## The Loadout tab's EQUIP BEST: for the 8-Ball's order if there is one, else by power.
-func equip_best() -> Dictionary:
-	var ad := BuildAds.get_ad(String(order_of(0).get("ad", "")))
+## v0.9.17: the one EQUIP BEST. for_id 0 is you, else a cat; `ad` is the build to dress for (an order's,
+## or none: the most power for you, the best free parts for a cat). Every button that dressed somebody
+## (EQUIP BEST, PUT IT ON, WEAR ITS ORDER, BEST FREE PARTS) calls this.
+func equip_best(for_id := 0, ad: Dictionary = {}) -> Dictionary:
+	if ad.is_empty():
+		ad = BuildAds.get_ad(String(order_of(for_id).get("ad", "")))
+	if for_id > 0:
+		var e := find_crew(for_id)
+		if e.is_empty():
+			return {"on": [], "ad": "", "held": ""}
+		if crew_away(e):
+			blocked(_crew_away_why(e))
+			return {"on": [], "ad": ad.get("product", ""), "held": ""}
+		if ad.is_empty():
+			var n := crew_fill(for_id)
+			return {"on": range(n).map(func(_i): return "a free part"), "ad": "", "held": ""}
+		return {"on": equip_order({"ad": String(ad["id"]), "for": for_id}), "ad": ad.get("product", ""), "held": held_warning(ad, for_id)}
 	var plan := plan_for_ad(ad) if not ad.is_empty() else plan_best_power()
 	var on := _apply_plan(plan, "equip best" + (" for " + String(ad["product"]) if not ad.is_empty() else ""))
 	return {"on": on, "before": float(plan["before"]), "after": kit_power(compute_loadout()), "ad": ad.get("product", ""),
@@ -8026,15 +8042,13 @@ func move_order(id: String, step: int) -> void:
 
 
 ## Give an order to the next recipient (you, then each cat in turn).
+## v0.9.17: the same move as <> on the goal: the order goes to the next list, and is for that list's cat.
 func cycle_order_for(i: int) -> void:
 	var l := orders()
 	if i < 0 or i >= l.size():
 		return
-	var r := order_recipients()
-	var at := r.find(int(l[i]["for"]))
-	l[i]["for"] = int(r[(at + 1) % r.size()])
-	_note("EIGHTBALL", "order %s now for %s" % [l[i]["ad"], order_for_name(int(l[i]["for"]))])
-	_commit()
+	var which := list_of(l[i])
+	swap_goal_list(_index_same(goal_list(which), l[i]), which)
 
 
 ## The order the cats farm: the first in the crew's list that isn't paused ({} if none).
@@ -9188,6 +9202,9 @@ func swap_goal_list(i: int, which := "eb") -> bool:
 	st.remove_at(i)
 	for key in ["fails", "deaths", "adj", "adj_power"]:
 		g.erase(key)
+	if goal_kind(g) == "gear":                 # v0.9.17: a build on a cat's list is that cat's (FOR: and <> were one move)
+		_order_loadout_left(g, false)
+		g["for"] = list_cat(other) if is_cat_list(other) else 0
 	goal_list(other).append(g)
 	_note("EIGHTBALL", "goal moved to %s list: %s" % [list_name(other), goal_label(g)])
 	_commit()

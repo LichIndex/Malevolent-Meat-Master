@@ -313,10 +313,12 @@ func _goal_card(kit: PanelKit, i: int, g: Dictionary, active: Dictionary) -> voi
 	bb.tooltip_text = "How long it works this goal: until it's done, a number of runs (trips for the crew), minutes of runs, or (a build) until every part it wears is at your top tier. Press to go round them."
 	row2.add_child(bb)
 	if G.goal_kind(g) == "gear":
-		var fb := _btn("FOR: %s" % G.order_for_name(int(g.get("for", 0))), "OrderFor", func(): G.cycle_order_for(G._index_same(G.orders(), g)), 0)
-		fb.disabled = G.crew.is_empty()
-		fb.tooltip_text = "Who gets this build: you, or a cat on the crew (press to go round them)."
-		row2.add_child(fb)
+		# v0.9.17: whose build it is follows its list: <> moves it (FOR: was the same move)
+		var fl := UITheme.label("FOR: %s" % G.order_for_name(int(g.get("for", 0))), 13, UITheme.TEXT_DIM)
+		fl.name = "OrderFor"
+		fl.tooltip_text = "Who gets this build: the list it's on (<> moves it to the next list, the 8-Ball's or a cat's)."
+		fl.mouse_filter = Control.MOUSE_FILTER_PASS
+		row2.add_child(fl)
 		var see := _btn("AD", "GoalAd", func():
 			if hub:
 				hub.showroom_ad(String(g["ad"])), 40)
@@ -640,13 +642,14 @@ func _workshop(kit: PanelKit) -> void:
 	var srow := _switch(kit, "ScrapUnwanted", "SCRAP WHAT NO ORDER WANTS", sc, func(): G.set_scrap_unwanted(not bool(G.eightball.get("scrap_unwanted", false))),
 		"On: loot from runs and crew trips that no order on either list wants is scrapped on the way home (in place of the loot filter). Keystones and exotics are always kept.")
 	(srow.get_node("ScrapUnwantedToggle") as Button).name = "ScrapUnwantedToggle"
+	# v0.9.17: scrapping by hand is one thing, SCRAP SHOWN on the Loadout tab: this shows them there
 	var n_now := G.unwanted_parts().size()
-	var sn := _btn("SCRAP %d NOW" % n_now, "ScrapUnwantedNow", func():
-		var got := G.scrap_unwanted_now()
-		Sfx.play("scrap", -6.0)
-		G.notify.emit("Scrapped %d parts no order wants: %s" % [int(got.get("n", 0)), G.gains_text(got)], UITheme.ACCENT), 0)
+	var sn := _btn("SHOW THE %d IN THE STASH" % n_now, "ScrapUnwantedNow", func():
+		if hub:
+			hub.show_tab(hub.TAB_LOADOUT)
+			hub.loadout_tab.show_filter("unwanted"), 0)
 	sn.disabled = n_now == 0
-	sn.tooltip_text = "Scrap the %d parts in your stash no order wants (not worn, locked, on a cat, in a saved loadout, keystones or exotics)." % n_now
+	sn.tooltip_text = "Shows the %d parts in your stash no order wants on the Loadout tab (NO ORDER WANTS), where SCRAP SHOWN takes them (never worn, locked, loadout parts or exotics)." % n_now
 	srow.add_child(sn)
 	srow.move_child(sn, 1)
 	var old_locks := G.old_order_locks().size()
@@ -686,14 +689,18 @@ func _kitchen(kit: PanelKit) -> void:
 		kit.stat("Cooks for", "the neutral market" if fac == "" else String(WorldDB.FACTIONS[fac]["name"]), UITheme.ACCENT)
 		_small(kit, "IT COOKS FOR THE SMOKER'S TARGET (KITCHEN > MEAT LOCKER) OR WHERE THE TRUCK IS PARKED. A CONTRACT GOAL POINTS IT AT THAT FACTION BY ITSELF.", UITheme.TEXT_DIM)
 	kit.sep()
-	_small(kit, "A FEAST BEFORE EVERY RUN (YOURS AND THE 8-BALL'S), WHENEVER YOU HAVE WHAT IT TAKES:", UITheme.ACCENT)
-	var opts := [["", "NONE"]]
-	for id in WorldDB.FEAST_ORDER:
-		opts.append([id, String(WorldDB.FEASTS[id]["name"]).to_upper(), String(WorldDB.FEASTS[id]["text"])])
-	_choices(kit, "FeastAuto", "Auto_", opts, G.feast_auto, func(v): G.set_feast_auto(v))
+	# v0.9.17: EVERY RUN is picked in the Kitchen's FEASTS panel; here it's shown
+	kit.stat("Feast every run", "none" if G.feast_auto == "" else String(WorldDB.FEASTS[G.feast_auto]["name"]).to_lower(), UITheme.GOOD if G.feast_auto != "" else UITheme.TEXT_DIM)
 	if G.feast_auto != "":
 		var miss := G.feast_missing(G.feast_auto)
 		_small(kit, ("STILL NEEDS " + ", ".join(PackedStringArray(miss)) + ".") if not miss.is_empty() else "READY TO COOK.", UITheme.TEXT_DIM if not miss.is_empty() else UITheme.GOOD)
+	var gf := kit.action("PICK IT IN THE KITCHEN (FEASTS)", {}, func():
+		if hub:
+			hub.show_tab(hub.TAB_PRODUCTION)
+			hub.production_tab.select({"kind": "kitchen"})
+			hub.production_tab.kitchen.sub = "FEASTS"
+			hub.production_tab.select({"kind": "kitchen"}), true)
+	gf.name = "GoFeasts"
 	kit.sep()
 	_small(kit, "THE COUNTER: CATS COME TO THE TRUCK AND THE STOCK SELLS BY ITSELF. HIGH FIVES ARE YOURS, OR THE HIGH-FIVE MACHINE'S (BUILT AT THE CAT COUNTER): %s." % ("ON" if GameState.five_machine_running() else ("OFF" if int(GameState.upgrades.get("five_machine", 0)) >= 1 else "NOT BUILT")), UITheme.TEXT_DIM)
 
