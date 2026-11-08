@@ -354,9 +354,9 @@ const RECIPES := {
 const EXPANSIONS := [
 	{"plots": [2, 3], "cost": {"cash": 400, "scrap": 15}},
 	{"plots": [4, 5], "cost": {"cash": 2000, "scrap": 50, "chem": 25}},
-	{"plots": [6, 7], "cost": {"cash": 7000, "scrap": 140, "chem": 70, "bits": 70}},
+	{"plots": [6], "cost": {"cash": 7000, "scrap": 140, "chem": 70, "bits": 70}},     # (v0.9.10: the 8th plot is the Mystery Meat Farm)
 ]
-const PLOT_COUNT := 8
+const PLOT_COUNT := 7                  # v0.9.10: seven still plots (one for each fuel); the eighth is the Mystery Meat Farm
 const OPEN_PLOTS_AT_START := 2
 
 ## Generic levelled upgrades. cost: {"cash": [base, growth], material: per-level amount}.

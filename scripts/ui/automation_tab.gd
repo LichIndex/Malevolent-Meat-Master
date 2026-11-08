@@ -211,7 +211,8 @@ func _goals_side() -> void:
 
 func _idle_text(w: String, mode: String) -> String:
 	match mode:
-		"follow": return "THE CREW HELPS THE 8-BALL WITH ITS GOAL (RIGHT: CREW)."
+		"follow": return "THE CREW HELPS THE 8-BALL WITH ITS GOAL OR ORDER (RIGHT: CREW)."
+		"crew": return "THE 8-BALL FARMS THE CREW'S UNMET ORDERS (RIGHT: RUNS)."
 		"exo_bp": return "IT FARMS MISSING EXOTIC BLUEPRINTS (RIGHT: %s)." % ("RUNS" if w == "eb" else "CREW")
 		"stop": return ("THE 8-BALL STOPS" if w == "eb" else "THE CATS STAY HOME") + " (RIGHT: %s)." % ("RUNS" if w == "eb" else "CREW")
 	return "IT FIGHTS WHERE REPUTATION IS LOWEST (RIGHT: %s)." % ("RUNS" if w == "eb" else "CREW")
@@ -545,6 +546,7 @@ func _runs(kit: PanelKit) -> void:
 	_small(kit, "WHEN ITS LIST IS EMPTY (OR EVERY GOAL WAITS)", UITheme.ACCENT)
 	_choices(kit, "IdleMode", "idle_", [["rep", "LOWEST REPUTATION", "Fight on the turf of the open faction with the lowest reputation."],
 		["exo_bp", "EXOTIC BLUEPRINTS", "Farm the reputation and favor for the exotic blueprints you don't have (fuels you've built first, lowest rank first), and buy them."],
+		["crew", "HELP THE CREW", "Farm the crew's first unmet order (a build for a cat), where a run can; with none, the lowest reputation."],
 		["stop", "STOP", "Switch itself off."]], String(eb.get("idle", "rep")), func(v): G.set_eightball_idle(v))
 	var ad := G.eightball_ad()
 	var o := G.eightball_order()
@@ -585,7 +587,7 @@ func _crew(kit: PanelKit) -> void:
 		mb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		mins.add_child(mb)
 	_small(kit, "WHEN THE CREW'S LIST IS EMPTY (OR EVERY GOAL WAITS)", UITheme.ACCENT)
-	_choices(kit, "CrewIdle", "crew_idle_", [["follow", "HELP THE 8-BALL", "Work the 8-Ball's current goal (where a trip can), else what the 8-Ball does with an empty list."],
+	_choices(kit, "CrewIdle", "crew_idle_", [["follow", "HELP THE 8-BALL", "Work the 8-Ball's current goal or order (where a trip can), else what the 8-Ball does with an empty list."],
 		["rep", "LOWEST REPUTATION"], ["exo_bp", "EXOTIC BLUEPRINTS"], ["stop", "STAY HOME"]], String(eb.get("crew_idle", "follow")), func(v): G.set_crew_idle(v))
 	var away := 0
 	for e in G.crew:

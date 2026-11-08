@@ -63,6 +63,7 @@ var cooked_meat: Array = []          # + over (overcooked)
 var sauces: Array = []               # ready batches {recipe, taste, portions, value_mult}
 var pots: Array = []                 # brewing {recipe, taste, portions, value_mult, end}
 var smoker_target: String = ""       # faction to load for ("" = where the truck is parked)
+var meat_farm := {}                  # v0.9.10: the Mystery Meat Farm ({} = not built): {"acc", "grown", "since"}
 
 # ---- truck + world
 var parked: String = "outskirts"
@@ -121,6 +122,7 @@ var remote_truck := -1.0             # when it starts the truck: -1 AUTO, 0 only
 # v0.7.5: the chef cat (Production > Kitchen > CHEF): brews and sauces for a cut of meat sales
 var chef := {}                       # {} = none; {name, coat, since, paid, brews, sauced}
 var _chef_acc := 0.0                 # its share of sales not paid out yet (fractions of a Sprinkle)
+var _ing_reserve := {}               # v0.9.10: ingredients the chef keeps for contracts while it brews
 var _sale_acc := 0.0                 # v0.9.10: sales not banked yet (fractions of a Sprinkle: a cut can sell for under one)
 
 # v0.7.7: the Magic 8-Ball (Map tab): when on, it schedules Shoggoth-driven runs at the turf of the
@@ -319,6 +321,7 @@ func _reset_state() -> void:
 					  "attach": [null, null, null, null]})
 	plots[0]["fuel"] = "fuel_lard"
 	plots[0]["level"] = 1
+	meat_farm = {}
 	expansions = 0
 	upgrades = {}
 	for id in WorldDB.UPGRADES:
@@ -432,7 +435,7 @@ func save_game() -> void:
 		"remote_on": remote_on, "remote_truck": remote_truck,
 		"chef": chef, "chef_acc": _chef_acc, "sale_acc": _sale_acc,
 		"eightball": eightball, "start_dial": start_dial,
-		"favor": favor, "exotic_blueprints": exotic_blueprints, "exo_mats": exo_mats, "affix_ver": AFFIX_VER, "econ_ver": ECON_VER,
+		"favor": favor, "exotic_blueprints": exotic_blueprints, "exo_mats": exo_mats, "affix_ver": AFFIX_VER, "econ_ver": ECON_VER, "meat_farm": meat_farm,
 		"overseer": overseer, "ledger": ledger,
 		"flux": flux, "contracts": contracts, "feast": feast, "feast_auto": feast_auto,
 		"auto_reserve": auto_reserve, "auto_log": auto_log,
@@ -736,6 +739,7 @@ func _import_from(path: String, version: int) -> bool:
 ## their retired parts turn into the nearest v0.4 lane part (decision 10).
 func _load_data(d: Dictionary) -> bool:
 	_reset_state()                   # defaults first, then overlay what was saved
+	load_notes = []                  # (v0.9.10: from the start, so every step of the load can add one)
 	cash = int(d.get("cash", 0))
 	for m in mats:
 		mats[m] = float(d.get("mats", {}).get(m, 0.0))
@@ -760,7 +764,20 @@ func _load_data(d: Dictionary) -> bool:
 	owned_armors = _valid_list(d.get("owned_armors", []), ItemDB.ARMORS, [ItemDB.STARTER_ARMOR])
 	if not owned_armors.has(armor_id):
 		armor_id = ItemDB.STARTER_ARMOR
-	var sp: Array = d.get("plots", [])
+	var sp: Array = (d.get("plots", []) as Array).duplicate(true)
+	var farm_plot := false
+	if sp.size() > WorldDB.PLOT_COUNT:            # v0.9.10: the 8th plot is the Mystery Meat Farm now
+		for k in range(WorldDB.PLOT_COUNT, sp.size()):
+			if not (sp[k] is Dictionary):
+				continue
+			farm_plot = farm_plot or bool(sp[k].get("open", false))
+			if str(sp[k].get("fuel", "")) == "":
+				continue
+			for j in WorldDB.PLOT_COUNT:           # its still moves to an empty plot (one is always free: 7 fuels)
+				if sp[j] is Dictionary and bool(sp[j].get("open", false)) and str(sp[j].get("fuel", "")) == "":
+					sp[j] = sp[k]
+					sp[k] = {}
+					break
 	for i in mini(sp.size(), plots.size()):
 		var p: Dictionary = sp[i]
 		var attach := [null, null, null, null]
@@ -772,6 +789,10 @@ func _load_data(d: Dictionary) -> bool:
 		plots[i] = {"open": bool(p.get("open", false)), "fuel": fuel if FuelDB.FUELS.has(fuel) else "",
 					"level": int(p.get("level", 0)), "tank_level": int(p.get("tank_level", 0)), "attach": attach}
 	expansions = int(d.get("expansions", 0))
+	meat_farm = _sanitize_farm(d.get("meat_farm", {}))
+	if farm_plot and meat_farm.is_empty():        # (a save that had opened the 8th plot gets the farm in its place)
+		meat_farm = {"acc": 0.0, "grown": 0, "since": now()}
+		load_notes.append("The yard's 8th plot is the Mystery Meat Farm now, and yours is built: it grows %d raw cuts every %s." % [Balance.MEAT_FARM_CUTS, UITheme.time_text(meat_farm_interval())])
 	var up: Dictionary = d.get("upgrades", {})
 	for k in upgrades:
 		upgrades[k] = int(up.get(k, 0))
@@ -980,7 +1001,6 @@ func _load_data(d: Dictionary) -> bool:
 ## exotic also pays back its whole crafting cost, and a tank-mod exotic blueprint pays back its favor.
 ## Their capacity now comes from the tank chassis (Balance.CHASSIS_CAPACITY).
 func _retire_tank_mods(d: Dictionary) -> void:
-	load_notes = []
 	var n := 0
 	var got := {}                            # resource -> amount paid back
 	for raw in d.get("stash", []):
@@ -1099,6 +1119,8 @@ func _lots(src: Array) -> Array:
 			lot["recipe"] = str(l.get("recipe", ""))
 		if l.get("over", false):
 			lot["over"] = true
+		if l.get("farm", false):           # v0.9.10: the Mystery Meat Farm's growing lot
+			lot["farm"] = true
 		if lot["qty"] > 0:
 			out.append(lot)
 	return out
@@ -3585,22 +3607,29 @@ func apply_sauce(sauce_i: int) -> int:
 	return used
 
 
-func _apply_sauce(sauce_i: int) -> int:
+## (v0.9.10: skip the cuts in `hold`; with `only`, sauce just that cut, at most `most` of it.)
+func _apply_sauce(sauce_i: int, hold := {}, only := "", most := -1) -> int:
 	if sauce_i < 0 or sauce_i >= sauces.size():
 		return 0
 	var sauce: Dictionary = sauces[sauce_i]
 	raw_meat.sort_custom(func(a, b): return float(a["value"]) * float(a["fresh"]) > float(b["value"]) * float(b["fresh"]))
 	var used := 0
-	while sauce["portions"] > 0 and not raw_meat.is_empty():
-		var lot: Dictionary = raw_meat[0]
+	var i := 0
+	while sauce["portions"] > 0 and i < raw_meat.size() and (most < 0 or used < most):
+		var lot: Dictionary = raw_meat[i]
+		if hold.has(String(lot["cut"])) or (only != "" and String(lot["cut"]) != only):
+			i += 1
+			continue
 		var n := mini(int(lot["qty"]), int(sauce["portions"]))
+		if most >= 0:
+			n = mini(n, most - used)
 		sauced_meat.append({"cut": lot["cut"], "qty": n, "value": lot["value"], "fresh": lot["fresh"],
 							"taste": sauce["taste"].duplicate(), "value_mult": sauce["value_mult"], "recipe": sauce["recipe"]})
 		lot["qty"] = int(lot["qty"]) - n
 		sauce["portions"] = int(sauce["portions"]) - n
 		used += n
 		if lot["qty"] <= 0:
-			raw_meat.remove_at(0)
+			raw_meat.remove_at(i)
 	if int(sauce["portions"]) <= 0:
 		sauces.remove_at(sauce_i)
 	return used
@@ -4992,7 +5021,8 @@ func _sanitize_chef(c) -> Dictionary:
 	var d: Dictionary = c
 	var coat := String(d.get("coat", "long"))
 	return {"name": String(d["name"]), "coat": coat if WorldDB.CATS.has(coat) else "long", "since": float(d.get("since", 0.0)),
-		"paid": maxi(0, int(d.get("paid", 0))), "brews": maxi(0, int(d.get("brews", 0))), "sauced": maxi(0, int(d.get("sauced", 0)))}
+		"paid": maxi(0, int(d.get("paid", 0))), "brews": maxi(0, int(d.get("brews", 0))), "sauced": maxi(0, int(d.get("sauced", 0))),
+		"contracts": bool(d.get("contracts", false)), "contracts_done": maxi(0, int(d.get("contracts_done", 0)))}     # v0.9.10
 
 
 ## Portions of sauce on hand or brewing.
@@ -5016,13 +5046,92 @@ func chef_status() -> String:
 	return "BREWING"
 
 
-## The chef's rounds at time t.
+# ======================================================================= v0.9.10: the Mystery Meat Farm
+## The yard's eighth plot: bought any time (Balance.MEAT_FARM_COST), it grows Balance.MEAT_FARM_CUTS raw
+## cuts every Balance.MEAT_FARM_MINUTES, a random mix of every cut, worth what a threat-0 drop is (the
+## BALANCE menu sets both numbers). It works on real time, offline too. Its cuts are raw: sauce them.
+func meat_farm_built() -> bool:
+	return not meat_farm.is_empty()
+
+
+func meat_farm_interval() -> float:
+	return maxf(60.0, Balance.MEAT_FARM_MINUTES * 60.0)
+
+
+func meat_farm_cost() -> Dictionary:
+	return Balance.MEAT_FARM_COST.duplicate()
+
+
+func buy_meat_farm() -> bool:
+	if meat_farm_built() or not pay(meat_farm_cost(), "the mystery meat farm"):
+		return false
+	meat_farm = {"acc": 0.0, "grown": 0, "since": now()}
+	_note("PRODUCTION", "built the Mystery Meat Farm")
+	notify.emit("The Mystery Meat Farm is planted: %d raw cuts every %s" % [Balance.MEAT_FARM_CUTS, UITheme.time_text(meat_farm_interval())], UITheme.GOOD)
+	_commit()
+	return true
+
+
+## Seconds until the next harvest (INF when it isn't built or grows nothing).
+func meat_farm_next() -> float:
+	if not meat_farm_built() or Balance.MEAT_FARM_CUTS <= 0:
+		return INF
+	return maxf(0.0, meat_farm_interval() - float(meat_farm.get("acc", 0.0)))
+
+
+func _sanitize_farm(f) -> Dictionary:
+	if not (f is Dictionary) or (f as Dictionary).is_empty():
+		return {}
+	var d: Dictionary = f
+	return {"acc": clampf(float(d.get("acc", 0.0)), 0.0, 3600.0), "grown": maxi(0, int(d.get("grown", 0))), "since": float(d.get("since", 0.0))}
+
+
+func _farm_tick(dt: float) -> void:
+	if not meat_farm_built() or Balance.MEAT_FARM_CUTS <= 0:
+		return
+	meat_farm["acc"] = float(meat_farm.get("acc", 0.0)) + dt
+	var guard := 0
+	while float(meat_farm["acc"]) >= meat_farm_interval() and guard < 1000:
+		guard += 1
+		meat_farm["acc"] = float(meat_farm["acc"]) - meat_farm_interval()
+		_farm_harvest(Balance.MEAT_FARM_CUTS)
+
+
+## One harvest: n cuts, each a random cut, added to the raw meat (one lot per cut).
+func _farm_harvest(n: int) -> void:
+	var cuts: Array = WorldDB.CUTS.keys()
+	var by := {}
+	for i in n:
+		var c: String = cuts[rng.randi_range(0, cuts.size() - 1)]
+		by[c] = int(by.get(c, 0)) + 1
+	for c in by:
+		var value := snappedf(float(WorldDB.CUTS[c]["base"]) * Balance.MEAT_VALUE_BASE, 0.001)
+		var merged := false
+		for l in raw_meat:                     # (one growing lot per cut: fresh is the cuts' average)
+			if bool(l.get("farm", false)) and String(l["cut"]) == c:
+				var q := int(l["qty"])
+				l["fresh"] = (float(l["fresh"]) * q + float(by[c])) / float(q + int(by[c]))
+				l["qty"] = q + int(by[c])
+				merged = true
+				break
+		if not merged:
+			raw_meat.append({"cut": c, "qty": int(by[c]), "value": value, "fresh": 1.0, "farm": true})
+	meat_farm["grown"] = int(meat_farm.get("grown", 0)) + n
+	book("cuts", n, "the mystery meat farm")
+
+
+## The chef's rounds at time t. (v0.9.10: with COOK AND DELIVER CONTRACTS on, the contracts come first,
+## and the cuts and ingredients they need are kept for them.)
 func _chef_work(t: float) -> void:
 	if chef.is_empty():
 		return
+	var hold_cuts := {}
+	_ing_reserve = {}
+	if chef_contracts_on():
+		hold_cuts = _chef_contracts(t)
 	var fac := target_faction()
 	var guard := 0
-	while raw_count() > 0 and not sauces.is_empty() and guard < 50:
+	while _raw_free(hold_cuts) > 0 and not sauces.is_empty() and guard < 50:
 		guard += 1
 		var best := 0
 		var best_v := -1.0
@@ -5031,18 +5140,169 @@ func _chef_work(t: float) -> void:
 			if v > best_v:
 				best_v = v
 				best = i
-		var n := _apply_sauce(best)
+		var n := _apply_sauce(best, hold_cuts)
 		chef["sauced"] = int(chef.get("sauced", 0)) + n
 		if n <= 0:
 			break
 	guard = 0
-	while pots.size() < pot_count() and raw_count() > sauce_coming() and guard < 8:
+	while pots.size() < pot_count() and _raw_free(hold_cuts) > sauce_coming() and guard < 8:
 		guard += 1
 		var b := chef_best_brew(fac, t)
 		if b.is_empty() or not _brew_at(b["recipe"], b["ings"], b["dials"], t):
 			break
 		chef["brews"] = int(chef.get("brews", 0)) + 1
 		journal("CHEF", "brewed %s %s for %s (x%.2f)" % [b["recipe"], str(b["ings"]), fac if fac != "" else "neutral", float(b["fit"])])
+	_ing_reserve = {}
+
+
+# ----------------------------------------------------------------------- v0.9.10: the chef's contracts
+func chef_contracts_on() -> bool:
+	return not chef.is_empty() and bool(chef.get("contracts", false))
+
+
+func set_chef_contracts(on: bool) -> void:
+	if chef.is_empty():
+		return
+	chef["contracts"] = on
+	_note("CHEF", "cook and deliver contracts %s" % ("on" if on else "off"))
+	if on:
+		_chef_work(now())
+	_commit()
+
+
+## Raw meat the chef may sauce for the market: all but the cuts an open contract is waiting for.
+func _raw_free(hold_cuts: Dictionary) -> int:
+	var n := 0
+	for l in raw_meat:
+		if not hold_cuts.has(String(l["cut"])):
+			n += int(l["qty"])
+	return n
+
+
+func _sauce_fits_contract(taste: Array, o: Dictionary) -> bool:
+	return float(taste[int(o["taste"])]) >= float(o["level"]) - 0.001
+
+
+## Every faction's open offer the chef can work: [[fac, offer], ...].
+func _chef_offers() -> Array:
+	var out := []
+	for f in WorldDB.FACTION_ORDER:
+		var o := contract_offer(f)
+		if not o.is_empty():
+			out.append([f, o])
+	return out
+
+
+## The chef's contract rounds: deliver what's ready, sauce each contract's cut with a sauce that meets
+## its taste (brewing one when none is on hand or on the way), and keep the contract's ingredient for it.
+## Returns the cuts still waiting on a contract's sauce (the chef doesn't sauce those for the market).
+func _chef_contracts(t: float) -> Dictionary:
+	var hold := {}
+	for fo in _chef_offers():
+		var f: String = fo[0]
+		var o: Dictionary = fo[1]
+		if contract_missing(f).is_empty():
+			if deliver_contract(f):
+				chef["contracts_done"] = int(chef.get("contracts_done", 0)) + 1
+				journal("CHEF", "delivered the %s contract" % f)
+			continue
+		_ing_reserve[o["ing"]] = int(_ing_reserve.get(o["ing"], 0)) + int(o["ing_n"])
+		var need := int(o["cuts"]) - contract_cuts_have(o)
+		if need <= 0:
+			continue
+		var raw := 0
+		for l in raw_meat:
+			if String(l["cut"]) == String(o["cut"]):
+				raw += int(l["qty"])
+		if raw <= 0:
+			continue
+		# a sauce on hand that meets the taste
+		var guard := 0
+		while need > 0 and guard < 20:
+			guard += 1
+			var si := -1
+			for i in sauces.size():
+				if _sauce_fits_contract(sauces[i]["taste"], o):
+					si = i
+					break
+			if si < 0:
+				break
+			var n := _apply_sauce(si, {}, String(o["cut"]), need)
+			if n <= 0:
+				break
+			need -= n
+			chef["sauced"] = int(chef.get("sauced", 0)) + n
+		if need <= 0:
+			if contract_missing(f).is_empty() and deliver_contract(f):
+				chef["contracts_done"] = int(chef.get("contracts_done", 0)) + 1
+				journal("CHEF", "delivered the %s contract" % f)
+			continue
+		var still_raw := false
+		for l in raw_meat:
+			if String(l["cut"]) == String(o["cut"]):
+				still_raw = true
+				break
+		if not still_raw:
+			continue
+		hold[String(o["cut"])] = true
+		# one on the way?
+		var coming := false
+		for p in pots:
+			if _sauce_fits_contract(p["taste"], o):
+				coming = true
+				break
+		if coming or pots.size() >= pot_count():
+			continue
+		var b := chef_contract_brew(o, f, t)
+		if not b.is_empty() and _brew_at(b["recipe"], b["ings"], b["dials"], t):
+			chef["brews"] = int(chef.get("brews", 0)) + 1
+			journal("CHEF", "brewed %s %s for the %s contract" % [b["recipe"], str(b["ings"]), f])
+	return hold
+
+
+## The best sauce for a contract: like chef_best_brew for its faction, but only mixes whose taste reaches
+## the contract's level (its taste dial pushed up as far as needed). {} if no mix gets there.
+func chef_contract_brew(o: Dictionary, fac: String, t: float = -1.0) -> Dictionary:
+	if t < 0.0:
+		t = now()
+	var ti := int(o["taste"])
+	var lvl := float(o["level"])
+	var ideal: Array = Market.ideal(fac, t)
+	var have := []
+	for id in WorldDB.INGREDIENTS:
+		if int(ingredients.get(id, 0)) - int(_ing_reserve.get(id, 0)) > 0:
+			have.append(id)
+	var best := {}
+	var best_score := -INF
+	for r in recipes:
+		if not WorldDB.RECIPES.has(r):
+			continue
+		var rd: Dictionary = WorldDB.RECIPES[r]
+		for combo in _ing_combos(have, int(rd["slots"])):
+			var dials := [0, 0, 0]
+			for i in 3:
+				var v := float(rd["base"][i])
+				for ing in combo:
+					if ing != "":
+						v += float(WorldDB.INGREDIENTS[ing]["taste"][i])
+				var reach := dial_range(i)
+				var want := int(round(float(ideal[i]) - v))
+				if i == ti:
+					want = maxi(want, int(ceil(lvl - v - 0.001)))
+				dials[i] = clampi(want, -reach, reach)
+			var taste := recipe_taste(r, combo, dials)
+			if float(taste[ti]) < lvl - 0.001:
+				continue
+			var fit := Market.fit(taste, fac, t)
+			var n_used := 0
+			for ing in combo:
+				if ing != "":
+					n_used += 1
+			var score := fit * float(rd.get("value", 1.0)) - 0.002 * n_used
+			if score > best_score:
+				best_score = score
+				best = {"recipe": r, "ings": combo, "dials": dials, "taste": taste, "fit": fit}
+	return best
 
 
 ## The best sauce that can be brewed now for a faction: every recipe you know, every mix of
@@ -5055,7 +5315,7 @@ func chef_best_brew(fac: String = "", t: float = -1.0) -> Dictionary:
 	var ideal: Array = Market.ideal(fac, t) if fac != "" else []
 	var have := []
 	for id in WorldDB.INGREDIENTS:
-		if int(ingredients.get(id, 0)) > 0:
+		if int(ingredients.get(id, 0)) - int(_ing_reserve.get(id, 0)) > 0:      # (v0.9.10: a contract's ingredient kept for it)
 			have.append(id)
 	var best := {}
 	var best_score := -INF
@@ -5103,7 +5363,7 @@ func _ing_combo_rec(opts: Array, left: int, start: int, cur: Array, out: Array) 
 		return
 	for i in range(start, opts.size()):
 		var id: String = opts[i]
-		if id != "" and cur.count(id) >= int(ingredients.get(id, 0)):
+		if id != "" and cur.count(id) >= int(ingredients.get(id, 0)) - int(_ing_reserve.get(id, 0)):
 			continue
 		cur.append(id)
 		_ing_combo_rec(opts, left - 1, i, cur, out)
@@ -5136,6 +5396,7 @@ func _fill_smoker() -> int:
 		settle_smoker()
 	var fac := target_faction()
 	var t := now()
+	var held := _contract_hold()                 # v0.9.10: the chef keeps a contract's cuts for it
 	sauced_meat.sort_custom(func(a, b): return Market.unit_price(a, fac, t) > Market.unit_price(b, fac, t))
 	var room := smoker_capacity() - smoker_count()
 	var moved := 0
@@ -5150,7 +5411,34 @@ func _fill_smoker() -> int:
 			sauced_meat.remove_at(0)
 		room -= n
 		moved += n
+	sauced_meat.append_array(held)
 	return moved
+
+
+## v0.9.10: with COOK AND DELIVER CONTRACTS on, the sauced cuts each open contract counts (up to its size)
+## stay out of the smoker (and so off the counter) until the chef delivers it. Takes them out of
+## sauced_meat and returns them (the caller puts them back).
+func _contract_hold() -> Array:
+	var held := []
+	if not chef_contracts_on():
+		return held
+	for fo in _chef_offers():
+		var o: Dictionary = fo[1]
+		var left := int(o["cuts"])
+		var keep := []
+		for l in sauced_meat:
+			if left > 0 and _contract_fits(l, o):
+				var h := mini(left, int(l["qty"]))
+				var part: Dictionary = l.duplicate(true)
+				part["qty"] = h
+				held.append(part)
+				left -= h
+				l["qty"] = int(l["qty"]) - h
+			if int(l["qty"]) > 0:
+				keep.append(l)
+		sauced_meat.clear()
+		sauced_meat.append_array(keep)
+	return held
 
 
 ## v0.6.6: the smoker keeps going between runs, at Balance.SMOKER_IDLE_RATE of the in-run
@@ -6737,6 +7025,8 @@ func _tick_systems(dt: float, t: float) -> void:
 	# v0.7.5: the chef cat sauces what's waiting and keeps the pots going
 	if not chef.is_empty():
 		_chef_work(t)
+	# v0.9.10: the Mystery Meat Farm grows raw cuts
+	_farm_tick(dt)
 	# material vats
 	for m in WorldDB.MAT_ORDER:
 		var lvl := int(upgrades["vat_" + m])
@@ -8287,7 +8577,7 @@ const GOAL_KIND_NAMES := {"rep": "Reputation", "favor": "Favor", "unlock": "Open
 const GOAL_LISTS := ["eb", "crew"]
 const CUT_MUTANT := {"drumettes": "skitter", "shank": "shambler", "belly": "glowbag", "ribs": "scrapper", "brisket": "hulk"}
 const START_MODES := ["dial", "comfort", "push"]
-const IDLE_MODES := ["rep", "exo_bp", "stop"]
+const IDLE_MODES := ["rep", "exo_bp", "crew", "stop"]     # v0.9.10: "crew" = help the crew with its orders
 const CREW_IDLE_MODES := ["follow", "rep", "exo_bp", "stop"]
 ## The budgets a goal's BUDGET button goes round: [type, n].
 const BUDGETS := [["done", 0], ["runs", 5], ["runs", 10], ["runs", 25], ["minutes", 15], ["minutes", 30], ["minutes", 60], ["minutes", 120], ["top", 0]]
@@ -9070,8 +9360,15 @@ func idle_plan(which := "eb") -> Dictionary:
 				p["why"] = "helping the 8-Ball: %s: %s" % [goal_label(g), p["why"]]
 				return p
 		mode = String(eightball.get("idle", "rep"))
-		if mode == "stop":
+		if mode == "stop" or mode == "crew":
 			mode = "rep"
+	if which == "eb" and mode == "crew":            # v0.9.10: the 8-Ball's runs farm the crew's unmet orders
+		var co := crew_unmet_order()
+		if not co.is_empty():
+			var p := goal_plan(co, 0, false)
+			p["why"] = "helping the crew: %s: %s" % [goal_label(co), p["why"]]
+			return p
+		mode = "rep"
 	match mode:
 		"stop":
 			return {}
@@ -9081,6 +9378,16 @@ func idle_plan(which := "eb") -> Dictionary:
 				return p
 	var d := _lowest_rep_dest()
 	return {"dest": d, "why": _lowest_rep_reason(), "start": "farm"}
+
+
+## v0.9.10: the crew's first order (a build for a cat) that isn't met and that a run can farm ({} if none).
+func crew_unmet_order() -> Dictionary:
+	for g in goal_list("crew"):
+		if goal_kind(g) != "gear" or goal_paused(g):
+			continue
+		if goal_plan(g, 0, false).has("dest"):
+			return g
+	return {}
 
 
 ## The missing exotic blueprint to farm next: fuels you've built first, then the lowest rank, then

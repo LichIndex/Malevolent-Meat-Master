@@ -100,6 +100,11 @@ const ROSTER_LEAN_THREAT_SHIFT := 2     # a destination's favoured mutants show 
 # ======================================================================= meat
 const MEAT_DROP_CHANCE := 0.45
 static var MEAT_VALUE_PER_THREAT := 0.45
+## v0.9.10: the Mystery Meat Farm (the yard's eighth plot, bought any time) grows MEAT_FARM_CUTS raw cuts
+## every MEAT_FARM_MINUTES (both on the BALANCE menu), a random mix of every cut at threat 0's value, offline too.
+static var MEAT_FARM_CUTS := 100
+static var MEAT_FARM_MINUTES := 5.0
+const MEAT_FARM_COST := {"cash": 500}
 ## v0.9.10 (the economy defaults): every cut is worth a tenth of its WorldDB base (with the counter
 ## 25 times as fast, so meat pays 2.5 times as much a second while the counter is what holds it back)
 static var MEAT_VALUE_BASE := 0.1

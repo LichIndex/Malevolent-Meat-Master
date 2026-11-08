@@ -12,7 +12,7 @@ const PATH := "user://balance.cfg"
 const LOG_DELAY := 1.5               # a slider drag logs once, when it stops
 
 ## id, label, group, Balance var (craft costs: "CRAFT_COST_TUNE:<currency>"), min, max, step,
-## shipped value, format ("x" multiplier, "pct" share, "min" minutes, "lv" levels), tooltip.
+## shipped value, format ("x" multiplier, "pct" share, "min" minutes, "lv" levels, "n" a count), tooltip.
 const KNOBS := [
 	["density", "Enemy density", "ENEMIES", "TUNE_DENSITY", 0.25, 2.0, 0.05, 1.0, "x", "How many mutants spawn, times this (on top of the wave sizes below)."],
 	["tough", "Enemy toughness", "ENEMIES", "TUNE_TOUGH", 0.25, 4.0, 0.05, 1.0, "x", "Every mutant's health, armor and shields."],
@@ -35,6 +35,9 @@ const KNOBS := [
 	["sell", "Counter speed", "MARKET", "TUNE_SELL", 0.25, 5.0, 0.05, 1.0, "x", "How fast the truck's counter sells."],
 	["price", "Meat price", "MARKET", "TUNE_PRICE", 0.25, 3.0, 0.05, 1.0, "x", "What every cut sells for."],
 	["glut", "Glut after (minutes of selling)", "MARKET", "GLUT_MINUTES", 1.0, 60.0, 1.0, 10.0, "min", "Past this much selling waiting on the counter, it sells faster at a discount."],
+	# v0.9.10: the Mystery Meat Farm
+	["farm_cuts", "Mystery Meat Farm: cuts a harvest", "MEAT FARM", "MEAT_FARM_CUTS", 0.0, 1000.0, 10.0, 100.0, "n", "How many raw (unsauced) cuts the Mystery Meat Farm grows each harvest. 0 stops it."],
+	["farm_minutes", "Mystery Meat Farm: minutes a harvest", "MEAT FARM", "MEAT_FARM_MINUTES", 1.0, 60.0, 1.0, 5.0, "min", "How long the Mystery Meat Farm takes to grow a harvest."],
 	["craft_cash", "Crafting cost: Energy Sprinkles", "CRAFTING", "CRAFT_COST_TUNE:cash", 0.0, 4.0, 0.05, 1.0, "x", "Crafting parts and set pieces, and buying blueprints."],
 	["craft_scrap", "Crafting cost: Scrap Metal", "CRAFTING", "CRAFT_COST_TUNE:scrap", 0.0, 4.0, 0.05, 1.0, "x", ""],
 	["craft_bits", "Crafting cost: Mutant Bits", "CRAFTING", "CRAFT_COST_TUNE:bits", 0.0, 4.0, 0.05, 1.0, "x", ""],
@@ -202,7 +205,7 @@ static func fmt(k: Array, v: float) -> String:
 			return "%d%%" % int(round(v * 100.0))
 		"min":
 			return "%d MIN" % int(round(v))
-		"lv":
+		"lv", "n":
 			return "%d" % int(round(v))
 		"x1":
 			return "%.2f" % v
