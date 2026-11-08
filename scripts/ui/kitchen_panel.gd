@@ -241,13 +241,13 @@ func _chef(kit: PanelKit) -> void:
 	var ov := G.chef_overflow()
 	var ob := kit.action("FEEDS THE SURPLUS TO THE SHOGGOTH: %s" % ("ON" if ov else "OFF"), {}, _toggle_overflow, true, "icon_meat")
 	ob.name = "ChefOverflow"
-	kit.note("ON: RAW MEAT PAST WHAT THE POTS CAN SAUCE BEFORE IT SPOILS (%s CUTS NOW) GOES TO THE SHOGGOTH HATCH, THE LEAST VALUABLE FIRST. FED SO FAR: %s CUTS." % [UITheme.grouped(G.chef_raw_keep()), UITheme.grouped(int(c.get("fed", 0)))], UITheme.TEXT if ov else UITheme.TEXT_DIM)
+	kit.note("ON: RAW MEAT PAST WHAT THE POTS CAN SAUCE IN AN HOUR (%s CUTS NOW) GOES TO THE SHOGGOTH HATCH, THE LEAST VALUABLE FIRST. FED SO FAR: %s CUTS." % [UITheme.grouped(G.chef_raw_keep()), UITheme.grouped(int(c.get("fed", 0)))], UITheme.TEXT if ov else UITheme.TEXT_DIM)
 	# v0.9.10: contracts
 	kit.sep()
 	var con := G.chef_contracts_on()
 	var cb := kit.action("COOK AND DELIVER CONTRACTS: %s" % ("ON" if con else "OFF"), {}, _toggle_contracts, true, "icon_meat")
 	cb.name = "ChefContracts"
-	kit.note("ON: FOR EVERY FACTION'S OPEN CONTRACT IT BREWS A SAUCE THAT MEETS THE TASTE, SAUCES THAT FACTION'S CUT WITH IT, KEEPS THOSE CUTS OUT OF THE SMOKER AND THE CONTRACT'S INGREDIENT OUT OF ITS POTS, AND DELIVERS THE CONTRACT (PAYING ITS FEE) AS SOON AS IT'S ALL THERE.", UITheme.TEXT if con else UITheme.TEXT_DIM)
+	kit.note("ON: FOR EVERY FACTION'S OPEN CONTRACT IT BREWS A SAUCE THAT MEETS THE TASTE, SAUCES THAT FACTION'S CUT WITH IT, KEEPS THOSE CUTS OUT OF THE SMOKER AND THE CONTRACT'S INGREDIENT OUT OF ITS POTS, AND DELIVERS THE CONTRACT (PAYING ITS FEE) AS SOON AS IT'S ALL THERE, AS LONG AS THE FEE LEAVES %d%% OF YOUR SPRINKLES." % int(round(Balance.CHEF_CONTRACT_RESERVE * 100.0)), UITheme.TEXT if con else UITheme.TEXT_DIM)
 	kit.stat("Contracts delivered", str(int(c.get("contracts_done", 0))))
 	var lg := kit.action("REALLY LET %s GO?" % String(c["name"]).to_upper() if _chef_confirm else "LET THE CHEF GO", {}, _let_go, true)
 	lg.name = "LetChefGo"

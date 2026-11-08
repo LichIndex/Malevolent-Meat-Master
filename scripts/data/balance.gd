@@ -89,12 +89,13 @@ const MAX_ENEMIES := 240
 ## third fewer over a run, more of the cut late). Elites keep their old count (their chance rises to
 ## match), every mutant's pools grow by wave_tough(threat) = (1 / share) ^ WAVE_TOUGH_EXP, and each
 ## ordinary mutant's drops (and reputation) count 1 / share, so a run's loot holds.
-## v0.9.10 (the economy defaults): a full crowd at threat 0, 35% of one from threat 12, and the
-## missing mutants' pools carried at ^0.85 (v0.9.9: 80%, 60% and 0.3)
-static var WAVE_SHARE_START := 1.0
-static var WAVE_SHARE_END := 0.35
+## v0.9.10 tried a full crowd at threat 0, 35% from threat 12, carried at ^0.85; v0.9.13 (the balance
+## check) went back to 80%, 60% and 0.3: the v0.9.10 numbers cost every build 1.4 levels of hold, halved
+## the kills, and flattened the builds to within a level of each other.
+static var WAVE_SHARE_START := 0.8
+static var WAVE_SHARE_END := 0.6
 static var WAVE_SHARE_RAMP := 12.0
-static var WAVE_TOUGH_EXP := 0.85
+static var WAVE_TOUGH_EXP := 0.3
 const ROSTER_LEAN_THREAT_SHIFT := 2     # a destination's favoured mutants show up 2 levels early
 
 # ======================================================================= meat
@@ -107,7 +108,7 @@ static var MEAT_FARM_MINUTES := 5.0
 const MEAT_FARM_COST := {"cash": 500}
 ## v0.9.10 (the economy defaults): every cut is worth a tenth of its WorldDB base (with the counter
 ## 25 times as fast, so meat pays 2.5 times as much a second while the counter is what holds it back)
-static var MEAT_VALUE_BASE := 0.1
+static var MEAT_VALUE_BASE := 1.0        # v0.9.13: back from 0.1 (the kitchen's pots, not the counter, were the limit)
 const RAW_DECAY_PER_HOUR := 0.10
 const RAW_FLOOR := 0.2
 const FREEZER_DECAY_MULT := 0.5         # each freezer level halves spoilage
@@ -261,6 +262,8 @@ static var REMOTE_AUTO_MARGIN := 2.0    # AUTO starts the truck this many threat
 ## v0.7.5: the chef cat (Production > Kitchen > CHEF) brews and sauces for this share of
 ## every meat sale (no fee up front).
 static var CHEF_CUT := 0.06
+const CHEF_RAW_KEEP_HOURS := 1.0         # v0.9.13: raw meat the chef keeps for the pots (hours of saucing); the rest feeds the Shoggoth
+const CHEF_CONTRACT_RESERVE := 0.2       # v0.9.13: the chef's contracts leave at least this share of your Sprinkles
 ## v0.7.7: the Magic 8-Ball's countdown in the Smokehouse before it starts a run, and how long it
 ## leaves the result screen up.
 static var EIGHTBALL_DELAY := 8.0
@@ -378,8 +381,10 @@ static var TUNE_TOUGH := 1.0            # every mutant pool
 ## v0.9.10 (the economy defaults): what the menu's 1.0 means now. Half as many mutants, each twice as
 ## tough (v0.9.9's 1.0 is 2.0 on density and 0.5 on toughness), and the three materials cost 5 times
 ## as much to craft with (Energy Sprinkles, Shards and Mutagen unchanged).
+## v0.9.13: toughness back to 1 (x2 cost every build 1.4 levels of hold); density stays at half, and
+## each ordinary mutant's drops count 1 / density too, so half the crowd drops the same loot an hour.
 const BASE_DENSITY := 0.5
-const BASE_TOUGH := 2.0
+const BASE_TOUGH := 1.0
 const CRAFT_COST_BASE := {"scrap": 5.0, "bits": 5.0, "chem": 5.0}
 static var TUNE_ELITES := 1.0           # elite chance
 static var TUNE_BOSSES := 1.0           # v0.9.3: how often bosses come

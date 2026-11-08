@@ -325,7 +325,7 @@ func _spawn_wave() -> void:
 	var speed_mult := minf(Balance.SPEED_GROWTH_CAP, 1.0 + Balance.SPEED_GROWTH_PER_THREAT * threat)
 	var share := Balance.wave_share(threat)
 	# v0.7.7: as many elites a minute as before, from fewer spawns
-	var elite_chance := minf(0.95, (Balance.ELITE_CHANCE_BASE + Balance.ELITE_CHANCE_PER_THREAT * threat) * _elite_mult / share * Balance.TUNE_ELITES)
+	var elite_chance := minf(0.95, (Balance.ELITE_CHANCE_BASE + Balance.ELITE_CHANCE_PER_THREAT * threat) * _elite_mult / (share * Balance.density()) * Balance.TUNE_ELITES)      # v0.9.13: elites keep their count at half density too
 	var tough := Balance.wave_tough(threat) * Balance.toughness()
 	speed_mult *= Balance.TUNE_SPEED
 	var base_y := spawn_rng.randf_range(Balance.ARENA_TOP, Balance.ARENA_BOTTOM)
@@ -340,7 +340,7 @@ func _spawn_wave() -> void:
 			for p in Enemy.POOLS:
 				e.max_pools[p] *= tough
 				e.pools[p] = e.max_pools[p]
-		e.loot_mult = 1.0 if e.elite else 1.0 / share
+		e.loot_mult = 1.0 if e.elite else 1.0 / (share * Balance.density())      # v0.9.13: and 1 / density
 		var y := clampf(base_y + spawn_rng.randf_range(-50, 50), Balance.ARENA_TOP, Balance.ARENA_BOTTOM)
 		e.position = Vector2(Balance.SPAWN_X + spawn_rng.randf_range(0, 40) + i * 28.0, y)
 		e.target = Balance.ENEMY_TARGET + Vector2(e.radius * 0.6 + spawn_rng.randf_range(0, 20), spawn_rng.randf_range(-36, 36))
