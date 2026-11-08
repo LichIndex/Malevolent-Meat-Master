@@ -99,6 +99,7 @@ const MECHANICS := {
 	"dregs": {"label": "Dregs", "desc": "The last 25% of a tank deals this much more stack damage."},
 	"leftovers_cd": {"label": "Leftovers wait", "desc": "Seconds between Leftovers refills (default 20).", "needs": "leftovers"},
 	"slowed_bonus": {"label": "Slowed bonus", "desc": "Stacks deal this much more on slowed mutants."},
+	"still_hot_share": {"label": "Still Hot share", "desc": "The share of units that also apply the fuel fired before (0 = all of them).", "needs": "still_hot"},
 	# --- v0.4: fuels ---
 	"age_bonus": {"label": "Aging", "desc": "Each stack deals this much more for every second it has burned (Rad Syrup)."},
 	"age_cap": {"label": "Aging cap", "desc": "The most aging can add.", "needs": "age_bonus"},
@@ -209,6 +210,7 @@ const MECHANICS := {
 @export_range(0.0, 2.0, 0.05) var dregs: float = 0.0
 @export_range(0.0, 120.0, 5.0) var leftovers_cd: float = 0.0
 @export_range(0.0, 2.0, 0.05) var slowed_bonus: float = 0.0
+@export_range(0.0, 1.0, 0.05) var still_hot_share: float = 0.0
 
 @export_group("Fuel mechanics (0 = off)")
 @export_range(0.0, 1.0, 0.01) var age_bonus: float = 0.0
@@ -227,7 +229,7 @@ const SIMPLE := {
 	"still_hot": [], "inactive_regen": [], "age_bonus": ["age_cap"], "fried": [],
 	"fixated": ["fixated_cap"], "fixated_set": ["fixated_cap"], "anvil": [], "pent_up": ["pent_cap"], "pent_set": ["pent_cap"],
 	"backfire": [], "marked": [], "overkill": [], "explode_pct": ["explode_pct_radius"], "lock_mult": [], "heat_damage": [],
-	"mix_bonus": [], "hit_burst": [], "deadeye_pause": [], "chain_bonus": [], "idle_regen": [], "dregs": [], "leftovers_cd": [], "slowed_bonus": [],
+	"mix_bonus": [], "hit_burst": [], "deadeye_pause": [], "chain_bonus": [], "idle_regen": [], "dregs": [], "leftovers_cd": [], "slowed_bonus": [], "still_hot_share": [],
 }
 
 

@@ -61,11 +61,19 @@ def mut_slot(spec: dict) -> str:
     return "line" if _key_slot(spec) == "nozzle" else "nozzle"
 
 
+BOTPICK = RESULTS / "botpick_k2.json"         # each build's fuel discipline (botall099.py: the one it plays best)
+
+
+def _bot(bid: str) -> dict | None:
+    pick = json.loads(BOTPICK.read_text()) if BOTPICK.exists() else {}
+    return pick.get(bid) or None
+
+
 def _jobs(kits: list, prop: dict, tag: str) -> list:
     jobs = []
     for bid, raw, name, k, seed in kits:
         j = job(f"{tag}_{bid}__{name}_{seed}", k, seed, dest=raw["dest"], cap=CAP, start_threat=B.START_THREAT,
-                upgrades={"workbench": 8}, tags={"build": bid, "variant": name})
+                upgrades={"workbench": 8}, bot=_bot(bid), tags={"build": bid, "variant": name})
         j["overrides"] = prop
         jobs.append(j)
     return jobs
@@ -76,7 +84,7 @@ def variants(state: dict, what: str) -> list:
     for bid, raw in state.items():
         spec = X._spec(raw)
         if what == "exo":
-            for fuel in spec["fuels"]:
+            for fuel in spec["fuels"][:2]:              # the signature fuel and the second
                 for slot in GUN:
                     if slot == _key_slot(spec):
                         continue
@@ -85,6 +93,10 @@ def variants(state: dict, what: str) -> list:
         elif what == "mut":
             for b in BEHAVIORS:
                 out.append((bid, raw, "mut_" + b, B.build_kit(spec, behaviors={mut_slot(spec): b})))
+        elif what == "keyctl":                       # the keystone swapped for the slot's own lane (a set piece)
+            ks = _key_slot(spec)
+            if ks:
+                out.append((bid, raw, "nokey", B.build_kit(spec, swap={ks: spec["lanes"][ks]})))
         elif what == "aff":
             content = L.content()["affixes"]
             for a in sorted(content):
@@ -103,6 +115,10 @@ def run(what: str, prop_path: str, tag: str, seeds: str = "601,602,603") -> None
             for s in [int(x) for x in seeds.split(",")]:
                 for bid, raw in state.items():
                     kits.append((bid, raw, "base", B.build_kit(X._spec(raw)), s))
+        elif what == "keyctl":
+            for bid, raw, name, k in variants(state, what):
+                for s in [int(x) for x in seeds.split(",")]:
+                    kits.append((bid, raw, name, k, s))
         else:
             for bid, raw, name, k in variants(state, what):
                 kits.append((bid, raw, name, k, 601))
@@ -156,7 +172,7 @@ def gains(tag: str, base_tag: str, seeds=(601, 602)) -> pd.DataFrame:
 
 if __name__ == "__main__":
     cmd = sys.argv[1]
-    if cmd in ("base", "exo", "mut", "aff"):
+    if cmd in ("base", "exo", "mut", "aff", "keyctl"):
         run(cmd, sys.argv[2], sys.argv[3], *(sys.argv[4:5]))
     elif cmd == "confirm":
         confirm(sys.argv[2], sys.argv[3], sys.argv[4], sys.argv[5])

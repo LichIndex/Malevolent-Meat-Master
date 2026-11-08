@@ -1,0 +1,85 @@
+{
+ "rules": {
+  "FLASHPOINT_MULT": 2.0,
+  "TUNE_REACTIONS": 0.8
+ },
+ "keystones": {
+  "fever_grip": {
+   "mechanics": {
+    "fever": 1.0
+   }
+  },
+  "blood_line": {
+   "mechanics": {
+    "blood_line": 60.0
+   }
+  }
+ },
+ "sets": {
+  "foundry": {
+   "3": {
+    "mechanics": {
+     "fixated_set": 0.04,
+     "fixated_cap": 0.8
+    }
+   },
+   "4": {
+    "stats": {
+     "potency_pct": 1.2
+    }
+   }
+  },
+  "boiler_room": {
+   "2": {
+    "stats": {
+     "potency_pct": 0.35
+    }
+   },
+   "3": {
+    "mechanics": {
+     "heat_damage": 1.2
+    }
+   }
+  },
+  "hellmouth": {
+   "2": {
+    "stats": {
+     "potency_pct": 1.8
+    }
+   }
+  },
+  "moonshine_run": {
+   "4": {
+    "stats": {
+     "potency_pct": 0.3
+    }
+   }
+  },
+  "cocktail_hour": {
+   "4": {
+    "mechanics": {
+     "mix_bonus": 0.2
+    }
+   }
+  },
+  "bandolier": {
+   "3": {
+    "mechanics": {
+     "swap_bonus": 0.15
+    }
+   }
+  }
+ },
+ "fuels": {
+  "fuel_rad": {
+   "dmg": 0.1908
+  }
+ },
+ "archetypes": {
+  "carousel": {
+   "mechanics": {
+    "swap_bonus": 0.2
+   }
+  }
+ }
+}

@@ -34,7 +34,9 @@ const TANK_LEVEL_MAX := 10
 const ATTACHMENT_MAX_LEVEL := 5
 
 # ======================================================================= flamethrower / heat
-const EXTRA_TANK_FLOW_MALUS := 0.15     # -15% flow per mounted tank beyond the first
+const EXTRA_TANK_FLOW_MALUS := 0.15     # -15% flow for the second mounted tank
+## v0.9.9: each tank past the second costs this much flow (a third tank was worth about +2 threat)
+static var EXTRA_TANK_FLOW_MALUS_3 := 0.15
 const EXTRA_TANK_HEAT := 0.15           # +15% heat per extra tank
 const TANK_SWAP_TIME := 0.4
 const MAX_MOUNTS := 4                   # v0.4: Rack lanes and the Bandolier set can reach four tanks

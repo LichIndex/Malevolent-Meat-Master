@@ -68,6 +68,7 @@ var _focus_fuel := ""
 var _pent := 0.0                     # Pent-Up: the charge
 var _steady := false                 # Steeple Works: the next unit after a 2 s pause applies more stacks
 var locks := 0                       # lockouts this run (the lab reads it)
+var _still_acc := 0.0                # Still Hot: units owed to the fuel fired before
 var _rng := RandomNumberGenerator.new()
 var _fire_t := 0.0
 var _flames: CPUParticles2D
@@ -395,7 +396,13 @@ func _process(delta: float) -> void:
 				_count_units(active, own)
 				units_fired.emit(own + extra_stacks, active)
 			if mech("still_hot") > 0.0 and _prev_tank >= 0 and _prev_tank < tanks.size() and _prev_tank != active:
-				units_fired.emit(units, _prev_tank)
+				# v0.9.9: a share of the units (Moonshine Run's: every other unit), all of them by default
+				var sh := mech("still_hot_share")
+				_still_acc += units * (sh if sh > 0.0 else 1.0)
+				var n_still := int(_still_acc)
+				_still_acc -= n_still
+				if n_still > 0:
+					units_fired.emit(n_still, _prev_tank)
 			if _pent > 0.0:                    # v0.9.9: Pent-Up: a full charge is spent over 30 units
 				_pent = maxf(0.0, _pent - mech("pent_cap", 1.0) / 30.0 * units)
 		if on_blood > 0:
