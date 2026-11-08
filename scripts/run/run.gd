@@ -814,8 +814,20 @@ func _on_burst(stacks: int, radius: float) -> void:
 	var tank := player.thrower.active
 	var prof: Dictionary = lo["tanks"][tank]
 	var center := player.position + Vector2(0, -40)
+	var cone := radius >= 200.0                # v0.9.9: Backfire blows out down the flame: every mutant in the cone
+	var origin := player.muzzle_position()
+	var aim := player.aim_radians()
+	var half := deg_to_rad(float(lo["cone"]) * 0.5)
+	var reach: float = lo["range"]
 	for e in enemies:
-		if e.dead or center.distance_to(e.position + e.hit_offset) > radius + e.radius:
+		if e.dead:
+			continue
+		if cone:
+			var to := (e.position + e.hit_offset) - origin
+			var dist := to.length()
+			if dist > reach + e.radius or (dist > e.radius and absf(wrapf(to.angle() - aim, -PI, PI)) > half + atan2(e.radius, dist)):
+				continue
+		elif center.distance_to(e.position + e.hit_offset) > radius + e.radius:
 			continue
 		var lc := e.local_clock(clock)
 		e.add_stacks(tank, float(prof["dmg"]), stacks, lc + float(prof["burn"]), lc)

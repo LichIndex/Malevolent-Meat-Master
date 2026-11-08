@@ -140,8 +140,11 @@ def run(what: str, prop_path: str, tag: str, seeds: str = "601,602,603") -> None
     kits = []
     with R._AffixRanges(prop):
         if what == "base":
+            only = os.environ.get("LAB_ONLY", "")             # some builds only (LAB_ONLY=a,b)
             for s in [int(x) for x in seeds.split(",")]:
                 for bid, raw in state.items():
+                    if only and bid not in only.split(","):
+                        continue
                     kits.append((bid, raw, "base", B.build_kit(X._spec(raw)), s))
         elif what in ("keyctl", "keyalt"):
             for bid, raw, name, k in variants(state, what):

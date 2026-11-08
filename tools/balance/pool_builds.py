@@ -32,7 +32,7 @@ import labcore as L  # noqa: E402
 from labcore import content, job, run_jobs, save_rows  # noqa: E402
 
 RESULTS = Path(__file__).resolve().parent / "results"
-STATE = RESULTS / "pool_state.json"
+STATE = Path(os.environ["POOL_STATE"]) if os.environ.get("POOL_STATE") else RESULTS / "pool_state.json"   # v0.9.9: a variant pool
 SEEDS = [601, 602]
 FINAL_SEEDS = [601, 602, 603]
 CAP = B.START_THREAT * B.THREAT_INTERVAL + 2400.0
