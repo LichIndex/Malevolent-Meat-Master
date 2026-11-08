@@ -1,27 +1,27 @@
 class_name ItemDB
 extends RefCounted
-## Flamethrower parts, tank mods, armour, qualities, affixes and behaviours.
+## Flamethrower parts, armour, qualities, affixes and behaviours.
 ## Set pieces live in set_db.gd but behave like parts (see part_def()).
 
 const SLOTS := ["line", "nozzle", "chassis", "pump", "igniter", "filter", "shroud"]
 const SLOT_NAMES := {
 	"line": "Fuel Line", "nozzle": "Nozzle", "chassis": "Tank Chassis", "pump": "Pump",
-	"igniter": "Igniter", "filter": "Filter", "shroud": "Shroud & Grip", "tankmod": "Tank Mod",
+	"igniter": "Igniter", "filter": "Filter", "shroud": "Shroud & Grip",
 	"armor": "Armor", "tank": "Tank",
 }
 const SLOT_ICONS := {
 	"line": "icon_line", "nozzle": "icon_nozzle", "chassis": "icon_chassis", "pump": "icon_pump",
-	"igniter": "icon_igniter", "filter": "icon_filter", "shroud": "icon_shroud", "tankmod": "icon_tank",
+	"igniter": "icon_igniter", "filter": "icon_filter", "shroud": "icon_shroud",
 	"armor": "icon_armor", "tank": "icon_fuel",
 }
 const SLOT_STAT := {
 	"line": "flow", "nozzle": "range", "chassis": "mounts", "pump": "pressure", "igniter": "burn_pct",
-	"filter": "potency_pct", "shroud": "heat_cap", "tankmod": "capacity_pct",
+	"filter": "potency_pct", "shroud": "heat_cap",
 }
 ## Which material a slot's crafting leans on.
 const SLOT_MATERIAL := {
 	"line": "bits", "nozzle": "bits", "chassis": "scrap", "pump": "scrap", "igniter": "chem",
-	"filter": "chem", "shroud": "scrap", "tankmod": "scrap",
+	"filter": "chem", "shroud": "scrap",
 }
 const TIER_MATERIAL_COST := [1, 6, 15, 35, 80]
 
@@ -38,9 +38,8 @@ static var PARTS: Dictionary = {
 	"igniter_spark":  {"slot": "igniter", "name": "Spark Plug", "burn_pct": 0.05, "cost": 40, "tier": 0, "art": "part_igniter_spark", "desc": "Click. Click. Whoomph."},
 	"filter_sock":    {"slot": "filter", "name": "Sock Filter", "potency_pct": 0.03, "cost": 40, "tier": 0, "art": "part_filter_sock", "desc": "It was a sock. It is still a sock."},
 	"shroud_tape":    {"slot": "shroud", "name": "Duct-Tape Grip", "heat_cap": 100.0, "cool": 25.0, "cost": 40, "tier": 0, "art": "part_shroud_tape", "desc": "Insulation, technically."},
-	"tankmod_jug":    {"slot": "tankmod", "name": "Propane Jug Mod", "capacity_pct": 0.10, "cost": 50, "tier": 0, "desc": "Strapped on the side."},
 }
-const STARTER_IDS := ["line_hose", "nozzle_bell", "chassis_strap", "pump_hand", "igniter_spark", "filter_sock", "shroud_tape", "tankmod_jug"]
+const STARTER_IDS := ["line_hose", "nozzle_bell", "chassis_strap", "pump_hand", "igniter_spark", "filter_sock", "shroud_tape"]
 
 ## Archetype lanes and keystones, filled by the Content autoload:
 ##   ARCHETYPES[lane id] = {slot, name, feeds, plays_like, benefit, drawback, tier_names, art, primary_mult,
@@ -60,7 +59,6 @@ const RETIRED := {
 	"igniter_flare": "igniter_smoulder_t1", "igniter_arc": "igniter_smoulder_t3",
 	"filter_charcoal": "filter_distiller_t1", "filter_centrifuge": "filter_distiller_t3",
 	"shroud_radiator": "shroud_heatsink_t1", "shroud_cryo": "shroud_insulated_t3",
-	"tankmod_scuba": "tankmod_jerrycan_t1", "tankmod_heater": "tankmod_jerrycan_t2", "tankmod_barrel": "tankmod_jerrycan_t3", "tankmod_tanker": "tankmod_jerrycan_t4",
 }
 
 const ARMORS := {

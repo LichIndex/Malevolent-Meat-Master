@@ -2,13 +2,13 @@ class_name RefineTab
 extends Control
 ## v0.7.7: the REFINE tab (it used to be a page of the Workbench in the Production tab).
 ## Left: filters and the parts they let through. Right, in two columns: the picked part (its
-## lines, quality upgrade, Mutate, Re-forge) and its affixes (Reroll, Optimize, Recalibrate).
+## lines, quality upgrade, Mutate, Re-forge) and its affixes (Reroll, Optimize).
 ## The actions are WorkbenchPanel's; the filters are this tab's own and are kept while you
 ## switch tabs.
 
 const SHOW := ["ALL PARTS", "EQUIPPED", "UNEQUIPPED", "ON THE CREW", "LOCKED", "IN A LOADOUT", "HAS A BEHAVIOR", "CAN UPGRADE"]
 const SHOW_IDS := ["all", "equipped", "unequipped", "crew", "locked", "loadout", "behavior", "upgradable"]
-const SLOT_IDS := ["", "line", "nozzle", "chassis", "pump", "igniter", "filter", "shroud", "tankmod", "set"]
+const SLOT_IDS := ["", "line", "nozzle", "chassis", "pump", "igniter", "filter", "shroud", "set"]
 const TIER_SETS := [[], [0], [1], [2], [3], [4], [3, 4]]
 const TIER_NAMES := ["ANY TIER", "T0", "T1", "T2", "T3", "T4", "T3 & T4"]
 const SORTS := ["SORT: SLOT", "SORT: TIER", "SORT: QUALITY", "SORT: NEWEST"]
@@ -167,7 +167,6 @@ func pick(uid: int) -> void:
 	if not matches(it):
 		clear_filters()
 	wb.refine_uid = uid
-	wb.recal_index = -1
 	_rebuild()
 
 
@@ -191,7 +190,7 @@ func _fill_lanes() -> void:
 	var f: String = SLOT_IDS[slot_i]
 	_lane_ids = [""]
 	var names := ["ANY LANE"]
-	var slots: Array = [f] if f != "" and f != "set" else ItemDB.SLOTS + ["tankmod"]
+	var slots: Array = [f] if f != "" and f != "set" else ItemDB.SLOTS
 	for slot in slots:
 		for l in ItemDB.lanes_for_slot(slot):
 			_lane_ids.append(l)
@@ -298,7 +297,6 @@ func _refresh_list() -> void:
 
 func _pick(uid: int) -> void:
 	wb.refine_uid = uid
-	wb.recal_index = -1
 	Sfx.play("ui_click", -10.0)
 	_rebuild()
 

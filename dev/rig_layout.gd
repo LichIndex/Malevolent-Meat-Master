@@ -14,17 +14,17 @@ const SMALL := 2.2
 ## Where each slot's number goes, from its box's centre (screen px), with a leader line.
 const CALLOUT := {
 	"line": Vector2(0, -150), "nozzle": Vector2(120, -110), "chassis": Vector2(-150, 60), "pump": Vector2(-60, -150),
-	"igniter": Vector2(60, 120), "filter": Vector2(60, 110), "shroud": Vector2(10, -120), "tankmod": Vector2(-150, -40),
+	"igniter": Vector2(60, 120), "filter": Vector2(60, 110), "shroud": Vector2(10, -120),
 	"tank": Vector2(-120, -170), "body": Vector2(-90, 140),
 }
 const SLOT_COL := {
 	"line": Color("6fe06a"), "nozzle": Color("ff8a3a"), "chassis": Color("c58cff"), "pump": Color("4fe0ff"),
-	"igniter": Color("ffd23a"), "filter": Color("ff5ac8"), "shroud": Color("f1f1f1"), "tankmod": Color("ff4a4a"),
+	"igniter": Color("ffd23a"), "filter": Color("ff5ac8"), "shroud": Color("f1f1f1"),
 	"tank": Color("9fb4ff"), "body": Color("b0a090"),
 }
 const SLOT_NAME := {
 	"line": "1 FUEL LINE (the hose)", "nozzle": "2 NOZZLE", "chassis": "3 TANK CHASSIS (the rack)", "pump": "4 PUMP",
-	"igniter": "5 IGNITER", "filter": "6 FILTER", "shroud": "7 SHROUD & GRIP", "tankmod": "8 TANK MOD (a band on each tank)",
+	"igniter": "5 IGNITER", "filter": "6 FILTER", "shroud": "7 SHROUD & GRIP",
 	"tank": "TANKS (one per fuel, 1-4)", "body": "GUN BODY (receiver and grip)",
 }
 
@@ -77,7 +77,7 @@ func _go() -> void:
 	holder.add_child(rig)
 	rig.build({"nozzle": {"base": "nozzle_bell"}, "pump": {"base": "pump_hand"}, "igniter": {"base": "igniter_spark"},
 		"filter": {"base": "filter_sock"}, "shroud": {"base": "shroud_tape"}, "chassis": {"base": "chassis_strap"}, "line": {"base": "line_hose"}},
-		["fuel_lard", "fuel_thermite", "fuel_ion", "fuel_napalm"], ["tankmod_jug", "tankmod_jug", "tankmod_jug", "tankmod_jug"])
+		["fuel_lard", "fuel_thermite", "fuel_ion", "fuel_napalm"])
 	rig.set_aim(0.0)
 	for i in 4:
 		await get_tree().process_frame
@@ -101,8 +101,6 @@ func _go() -> void:
 	_boxes.append([_rect(rig.chassis), "chassis"])
 	for t in rig.tank_nodes:
 		_boxes.append([_rect(t), "tank"])
-	for m in rig.mod_nodes:
-		_boxes.append([_rect(m), "tankmod"])
 	var hp := PackedVector2Array()
 	for p in rig.hose.points:
 		hp.append(rig.hose.get_global_transform() * p)
@@ -111,7 +109,7 @@ func _go() -> void:
 	_labels.append([Vector2(40, 96), "The pig on the MEAT truck's roof: the tanks stand in a rack behind him (tank 1, the loaded one, next to him), a hose runs from the loaded tank's valve to the pump.", Color("e8dcc0"), 18])
 	_labels.append([Vector2(40, 120), "Parts are drawn in four greys plus a dark outline; the game recolours the greys to the part's tier (or set, or exotic) colour, and a tank to its fuel's colour.", Color("e8dcc0"), 18])
 	var y := 860.0
-	for slot in ["line", "nozzle", "chassis", "pump", "igniter", "filter", "shroud", "tankmod", "tank", "body"]:
+	for slot in ["line", "nozzle", "chassis", "pump", "igniter", "filter", "shroud", "tank", "body"]:
 		_labels.append([Vector2(60, y), SLOT_NAME[slot] if String(SLOT_NAME[slot]).get_slice(" ", 0).is_valid_int() else ("T " if slot == "tank" else "B ") + String(SLOT_NAME[slot]), SLOT_COL[slot], 22])
 		y += 34.0
 	# --- every variant on its own, unpainted
@@ -143,11 +141,11 @@ func _go() -> void:
 			row_h = maxf(row_h, rr.size.y)
 		yy += row_h + 8.0
 	yy += 36.0
-	_labels.append([Vector2(x0, yy), "GUN BODY, TANK RACK (1-4 tanks), TANK, TANK MOD BAND", SLOT_COL["chassis"], 18])
+	_labels.append([Vector2(x0, yy), "GUN BODY, TANK RACK (1-4 tanks), TANK", SLOT_COL["chassis"], 18])
 	yy += 14.0
 	var xx2 := x0
 	var hrow := 0.0
-	for id in ["rig_body", "rig_tank", "rig_mod", "rig_chassis_1", "rig_chassis_2", "rig_chassis_3", "rig_chassis_4"]:
+	for id in ["rig_body", "rig_tank", "rig_chassis_1", "rig_chassis_2", "rig_chassis_3", "rig_chassis_4"]:
 		if Art.def(id).is_empty():
 			continue
 		var s2 := _solo(id, Vector2(xx2, yy))
@@ -186,7 +184,7 @@ func _styles() -> void:
 		holder.add_child(r)
 		r.build({"nozzle": {"base": "nozzle_bell"}, "pump": {"base": "pump_hand"}, "igniter": {"base": "igniter_flare"},
 			"filter": {"base": "filter_sock"}, "shroud": {"base": "shroud_tape"}, "chassis": {"base": "chassis_strap"}, "line": {"base": "line_hose"}},
-			fuels, ["tankmod_jug", "", "tankmod_jug", ""])
+			fuels)
 		r.set_aim(0.0)
 		r.arm_pivot.position += Vector2(-20, 0)
 		var lbl := Label.new()

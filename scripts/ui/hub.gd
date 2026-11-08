@@ -310,6 +310,9 @@ func toast(text: String, color: Color = UITheme.TEXT) -> void:
 
 func _welcome() -> void:
 	var r := GameState.last_run
+	for note in GameState.load_notes:          # v0.9.7: e.g. an old save's tank mods were scrapped
+		toast(String(note), UITheme.ACCENT)
+	GameState.load_notes = []
 	if GameState.sales_today >= 1.0:
 		toast("Truck sales while you were away: " + UITheme.money(GameState.sales_today), UITheme.CASH)
 		GameState.sales_today = 0.0

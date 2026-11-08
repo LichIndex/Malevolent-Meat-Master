@@ -1,6 +1,6 @@
 class_name LoadoutTab
 extends Control
-## Equip the seven flamethrower parts, load fuels and tank mods into the
+## Equip the seven flamethrower parts, load fuels into the
 ## chassis mounts, pick armour. The preview shows the assembled pig.
 ## v0.4: saved loadouts (unlimited, named, with notes and build codes);
 ## parts in a saved loadout are locked from scrapping.
@@ -15,10 +15,10 @@ var _filter: OptionButton
 var _details: PanelKit
 var _stats: PanelKit
 var _sel := {"kind": "slot", "slot": "line"}
-var _filter_ids := ["", "line", "nozzle", "chassis", "pump", "igniter", "filter", "shroud", "tankmod", "set"]
+var _filter_ids := ["", "line", "nozzle", "chassis", "pump", "igniter", "filter", "shroud", "set"]
 var _filter_i := 0
 var _show: OptionButton              # v0.6.7: all / unequipped / equipped / locked / fails the loot filter (v0.7.0: / on the crew)
-var _show_ids := ["all", "unequipped", "equipped", "locked", "filtered", "crew"]
+var _show_ids := ["all", "unequipped", "equipped", "crew", "locked", "unlocked", "exotic", "keystone", "filtered"]     # v0.9.7: + unlocked, exotics, keystones
 var _show_i := 0
 var _tier: OptionButton
 const TIER_SETS := [[], [0], [1], [2], [3], [4], [0, 1, 2], [0, 1, 2, 3]]
@@ -81,8 +81,8 @@ func _ready() -> void:
 	var mh := HBoxContainer.new()
 	mh.add_theme_constant_override("separation", 3)
 	mid.add_child(mh)
-	_show = _dropdown(["ALL PARTS", "UNEQUIPPED", "EQUIPPED", "LOCKED", "FAILS LOOT FILTER", "ON THE CREW"], 1.4)
-	_show.tooltip_text = "Which parts the list shows. UNEQUIPPED: worn by nobody (not you, not the crew). FAILS LOOT FILTER shows what your loot filter would scrap, to clean the stash with SCRAP SHOWN."
+	_show = _dropdown(["ALL PARTS", "UNEQUIPPED", "EQUIPPED", "ON THE CREW", "LOCKED", "UNLOCKED", "EXOTICS", "KEYSTONES", "FAILS LOOT FILTER"], 1.4)
+	_show.tooltip_text = "Which parts the list shows. UNEQUIPPED: worn by nobody (not you, not the crew). UNLOCKED: not locked by you or an order. FAILS LOOT FILTER shows what your loot filter would scrap, to clean the stash with SCRAP SHOWN."
 	_show.item_selected.connect(func(i):
 		_show_i = i
 		_disarm()
@@ -186,8 +186,8 @@ func _build_rig() -> void:
 	var ad := BuildAds.get_ad(String(GameState.order_of(0).get("ad", "")))     # v0.8.2: the first order for you
 	if _best:
 		_best_for.text = ("FOR THE ORDER: %s" % String(ad["product"]).to_upper()) if not ad.is_empty() else ""
-		_best.tooltip_text = ("Put on the best you have for the 8-Ball's order (%s): its keystone, its lanes (highest tier first), 4 of its set's pieces, its exotic upgrade, its fuels and tank mods. Parts on a cat stay there." % ad["product"]) if not ad.is_empty() \
-			else "Put on the parts and tank mods that give the kit the most power (the number the crew and the Shoggoth judge kits by). It keeps a keystone you wear, never breaks a set bonus you have, leaves your fuels alone and never takes a part from a cat."
+		_best.tooltip_text = ("Put on the best you have for the 8-Ball's order (%s): its keystone, its lanes (highest tier first), 4 of its set's pieces, its exotic upgrade and its fuels. Parts on a cat stay there." % ad["product"]) if not ad.is_empty() \
+			else "Put on the parts that give the kit the most power (the number the crew and the Shoggoth judge kits by). It keeps a keystone you wear, never breaks a set bonus you have, leaves your fuels alone and never takes a part from a cat."
 	if _rig:
 		_rig.queue_free()
 	_rig = GunRig.new()
@@ -201,7 +201,7 @@ func _build_rig() -> void:
 	for t in GameState.tanks:
 		if String(t["fuel"]) != "":              # v0.8.5: the mounts that carry a fuel (as the run draws them)
 			fuels.append(t["fuel"])
-	_rig.build(parts, fuels, GunRig.kit_mods())
+	_rig.build(parts, fuels)
 	_rig.set_aim(deg_to_rad(-12))
 
 
@@ -211,10 +211,12 @@ func _equip_best() -> void:
 	if on.is_empty():
 		GameState.notify.emit("Already wearing the best you have%s" % ((" for the " + String(r["ad"])) if String(r["ad"]) != "" else ""), UITheme.TEXT_DIM)
 		Sfx.play("ui_click", -8.0)
-		return
-	Sfx.play("craft", -6.0)
-	var gain := float(r["after"]) / maxf(0.001, float(r["before"]))
-	GameState.notify.emit("Equipped %s (power x%.2f)" % [", ".join(PackedStringArray(on)), gain], UITheme.GOOD)
+	else:
+		Sfx.play("craft", -6.0)
+		var gain := float(r["after"]) / maxf(0.001, float(r["before"]))
+		GameState.notify.emit("Equipped %s (power x%.2f)" % [", ".join(PackedStringArray(on)), gain], UITheme.GOOD)
+	if String(r.get("held", "")) != "":          # v0.9.7: say what someone else's wearing kept off
+		GameState.blocked(String(r["held"]))
 
 
 ## v0.7.2: open the loot filter (the hub's LOOT FILTER button).
@@ -256,9 +258,6 @@ func _refresh_slots() -> void:
 		var t: Dictionary = GameState.tanks[i]
 		var fuel: String = t["fuel"]
 		var label := "TANK %d: %s" % [i + 1, "(EMPTY)" if fuel == "" else String(FuelDB.FUELS[fuel]["name"])]
-		var mi := GameState.find_item(int(t["mod"]))
-		if not mi.is_empty():
-			label += " + MOD"
 		var sel := {"kind": "tank", "mount": i}
 		var b := _slots.list_button(label, "icon_fuel", FuelDB.color_of(fuel) if fuel != "" else UITheme.TEXT_DIM, _select.bind(sel), _is_sel(sel))
 		b.tooltip_text = "Tank mount %d" % (i + 1)
@@ -292,7 +291,7 @@ func _refresh_lane_options() -> void:
 	var f: String = _filter_ids[_filter_i]
 	_lane_ids = [""]
 	var names := ["ANY LANE"]
-	var slots: Array = [f] if f != "" and f != "set" else ItemDB.SLOTS + ["tankmod"]
+	var slots: Array = [f] if f != "" and f != "set" else ItemDB.SLOTS
 	for slot in slots:
 		for l in ItemDB.lanes_for_slot(slot):
 			_lane_ids.append(l)
@@ -325,6 +324,15 @@ func _item_matches_filter(it: Dictionary) -> bool:
 				return false
 		"locked":
 			if not GameState.is_locked(it):
+				return false
+		"unlocked":
+			if GameState.is_locked(it):
+				return false
+		"exotic":
+			if not GameState.is_exotic(it):
+				return false
+		"keystone":
+			if not ItemDB.part_def(String(it.get("base", ""))).has("keystone"):
 				return false
 		"filtered":
 			var lf: Dictionary = GameState.loot_filter.duplicate()
@@ -503,16 +511,14 @@ func _item_details(it: Dictionary) -> void:
 	if not cat.is_empty():
 		_details.note(("OUT WITH %s ON AN EXPEDITION. IT'S BACK WHEN THE TRIP ENDS." if cat_away else "WORN BY %s (CREW TAB). EQUIPPING IT TAKES IT OFF THEM.") % String(cat["name"]).to_upper()
 			+ " A PART A CAT WEARS CAN'T BE SCRAPPED.", UITheme.ACCENT)
-	if slot == "tankmod":
-		for i in GameState.tanks.size():
-			if GameState.tanks[i]["fuel"] != "":
-				_details.action("PUT ON TANK %d" % (i + 1), {}, _put_mod.bind(i, it["uid"]), int(GameState.tanks[i]["mod"]) != int(it["uid"]) and not cat_away)
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 3)
 	_details.add_child(row)
-	if slot != "tankmod" and not equipped:
+	if not equipped:
 		var eb := UITheme.button("EQUIP" if cat.is_empty() else ("OUT WITH " + String(cat["name"]).to_upper() if cat_away else "TAKE FROM " + String(cat["name"]).to_upper()))
-		eb.disabled = cat_away
+		eb.disabled = false                   # v0.9.7: pressing it says why when it can't (out on a trip)
+		if cat_away:
+			eb.tooltip_text = "Out with %s on an expedition until the trip ends (CREW tab: RECALL brings it home now)." % cat["name"]
 		eb.clip_text = true
 		eb.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 		eb.custom_minimum_size = Vector2(0, 38)
@@ -546,8 +552,6 @@ func _item_details(it: Dictionary) -> void:
 			_details.action("BREAK DOWN  +%d SHARDS%s" % [GameState.shard_value(it), extra], {}, _scrap.bind(it["uid"]))
 		else:
 			_details.action("SCRAP  +" + GameState.scrap_text(it) + extra, {}, _scrap.bind(it["uid"]))
-		if not it.get("affixes", []).is_empty():
-			_details.note("SCRAPPING RECORDS ITS AFFIXES IN THE LIBRARY.")
 	elif locked and not equipped:
 		_details.note("IN A SAVED LOADOUT, SO IT CAN'T BE SCRAPPED. EDIT OR DELETE THAT LOADOUT FIRST.", UITheme.ACCENT)
 	else:
@@ -591,15 +595,6 @@ func _tank_details(mount: int) -> void:
 		_details.action("EMPTY THIS MOUNT", {}, _load_fuel.bind(mount, ""))
 	if GameState.built_fuels().size() <= 1:
 		_details.note("BUILD MORE STILLS IN PRODUCTION TO UNLOCK FUELS. EXTRA MOUNTS COME FROM THE CHASSIS (HIGHER TIERS, THE RACK LANE).")
-	_details.sep()
-	var mi := GameState.find_item(int(t["mod"]))
-	_details.note("TANK MOD: " + ("NONE" if mi.is_empty() else GameState.item_name(mi) + " (" + GameState.item_primary_text(mi) + ")"), UITheme.ACCENT)
-	if not mi.is_empty():
-		_details.action("REMOVE MOD", {}, _put_mod.bind(mount, 0))
-	for it in GameState.stash:
-		if GameState.item_slot(it) == "tankmod" and not GameState.is_equipped(it["uid"]) and not GameState.part_out(int(it["uid"])):
-			var cat := GameState.crew_of(int(it["uid"]))
-			_details.action("FIT " + GameState.item_name(it).to_upper() + ("" if cat.is_empty() else " (FROM %s)" % String(cat["name"]).to_upper()), {}, _put_mod.bind(mount, it["uid"]), fuel != "")
 
 
 func _armor_details() -> void:
@@ -659,8 +654,7 @@ func _loadout_controls(i: int) -> void:
 	for j in l["tanks"].size():
 		var tk: Dictionary = l["tanks"][j]
 		var fuel := "(EMPTY)" if tk["fuel"] == "" or not FuelDB.FUELS.has(tk["fuel"]) else String(FuelDB.FUELS[tk["fuel"]]["name"]).to_upper()
-		var mi := GameState.find_item(int(tk["mod"]))
-		lines.append("[color=#a8977c]TANK %d:[/color] %s%s" % [j + 1, fuel, "" if mi.is_empty() else " + " + GameState.item_name(mi).to_upper()])
+		lines.append("[color=#a8977c]TANK %d:[/color] %s" % [j + 1, fuel])
 	lines.append("[color=#a8977c]ARMOR:[/color] %s" % String(ItemDB.ARMORS.get(l["armor"], {"name": "?"})["name"]).to_upper())
 	if String(l.get("note", "")) != "":
 		lines.append("[color=#ffb43b]NOTE:[/color] " + String(l["note"]))
@@ -769,7 +763,8 @@ func _apply_loadout(i: int) -> void:
 	if missing.is_empty():
 		GameState.notify.emit("Loadout on: " + String(GameState.loadouts[i]["name"]), UITheme.GOOD)
 	else:
-		GameState.notify.emit("Loadout on, %d part%s missing or out with the crew (kept what was equipped)" % [missing.size(), "" if missing.size() == 1 else "s"], UITheme.ACCENT)
+		GameState.blocked("Loadout on, but not its %s: %s (kept what was equipped there)" % [", ".join(PackedStringArray(missing.map(func(s): return String(ItemDB.SLOT_NAMES.get(s, s)).to_lower()))),
+			"gone, or out with the crew" if missing.size() > 1 else "it's gone, or out with the crew"])
 
 
 func _overwrite_loadout(i: int) -> void:
@@ -956,10 +951,10 @@ func _loot_details() -> void:
 		sr.add_child(c)
 	var up := _chip("ONLY KEEP UPGRADES (BEATS WHAT YOU WEAR)", bool(f.get("upgrades", false)), func(): GameState.set_loot_filter("upgrades", not bool(f.get("upgrades", false))))
 	up.name = "upgrades"
-	up.tooltip_text = "On top of the rest: keep a part only if its tier (then quality) beats the part you wear in that slot. A tank mod beats your weakest fitted one."
+	up.tooltip_text = "On top of the rest: keep a part only if its tier (then quality) beats the part you wear in that slot."
 	_details.add_child(up)
 	_details.note("KEEP THESE LANES (A SLOT WITH NONE PICKED KEEPS THEM ALL)", UITheme.ACCENT)
-	for slot in ItemDB.SLOTS + ["tankmod"]:
+	for slot in ItemDB.SLOTS:
 		var picked := false
 		for l in ItemDB.lanes_for_slot(slot):
 			if (f.get("lanes", []) as Array).has(l):
@@ -984,7 +979,7 @@ func _loot_details() -> void:
 	var kb := _chip("BEHAVIORS (*)", bool(f.get("keep_beh", false)), func(): GameState.set_loot_filter("keep_beh", not bool(f.get("keep_beh", false))))
 	kb.tooltip_text = "Always keep a part with a behavior (the * ones)"
 	keep.add_child(kb)
-	_details.note("KEYSTONES ARE ALWAYS KEPT. SALVAGED PARTS STILL GIVE THEIR MATERIALS (OR SHARDS) AND MUTAGEN, TEACH THEIR LANE AND FILL THE LIBRARY. IT SORTS YOUR RUNS' SALVAGE AND THE CREW'S. A DEATH LOSES SALVAGE AS ALWAYS.")
+	_details.note("KEYSTONES ARE ALWAYS KEPT. SALVAGED PARTS STILL GIVE THEIR MATERIALS (OR SHARDS) AND MUTAGEN, AND TEACH THEIR LANE. IT SORTS YOUR RUNS' SALVAGE AND THE CREW'S. A DEATH LOSES SALVAGE AS ALWAYS.")
 	var lf: Dictionary = f.duplicate()
 	lf["on"] = true
 	var would := 0
@@ -1028,11 +1023,6 @@ func _chip(t: String, pressed: bool, cb: Callable) -> Button:
 	b.add_theme_font_size_override("font_size", 14)
 	b.pressed.connect(cb)
 	return b
-
-
-func _put_mod(mount: int, uid: int) -> void:
-	GameState.set_tank_mod(mount, uid)
-	Sfx.play("craft", -10.0)
 
 
 func _load_fuel(mount: int, fid: String) -> void:

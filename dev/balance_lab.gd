@@ -9,7 +9,7 @@ extends Node
 ## Jobs are made by tools/balance/lab.py (see BALANCE_LAB.md). One job:
 ##   {"id": "...", "seed": 7, "dest": "outskirts", "dial": 0, "cap": 900, "extract_at": 0,
 ##    "parts": {"line": ["line_gusher_t2", 3, [["sticky", 0.2]], "toxic"], ...},   # base, quality, affixes, behavior
-##    "tanks": [["fuel_lard", ["tankmod_jerrycan_t3", 2, []]], ["fuel_ion", null]],
+##    "tanks": [["fuel_lard", null], ["fuel_ion", null]],      # (v0.9.7: a tank's 2nd entry, the old tank mod, is ignored)
 ##    "stills": {"fuel_lard": [6, 5, [["drip_feeder", 3], null, ["potency_mixer", 2], null]]},
 ##    "armor": "armor_tire"}
 ## A row is appended as soon as its run ends, and ids already in the CSV are
@@ -235,10 +235,7 @@ func _setup_state(j: Dictionary) -> void:
 			GameState.still_blueprints.append(fid)
 	GameState.tanks = []
 	for t in j.get("tanks", [["fuel_lard", null]]):
-		var mod := 0
-		if t.size() > 1 and t[1] != null:
-			mod = int(_item(t[1])["uid"])
-		GameState.tanks.append({"fuel": String(t[0]), "mod": mod})
+		GameState.tanks.append({"fuel": String(t[0])})
 	GameState._fix_tanks()
 	GameState.armor_id = String(j.get("armor", "armor_tire"))
 	GameState.destination = String(j.get("dest", "outskirts"))

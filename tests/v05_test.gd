@@ -39,7 +39,7 @@ func _ready() -> void:
 	var ion := FireSim.recipe("fuel_ion")
 	var nap := FireSim.recipe("fuel_napalm")
 	check(float(lard["soot"]) > float(hooch["soot"]) * 4.0, "lard is far smokier than hooch")
-	check(float(hooch["opacity"]) < 0.8, "hooch burns see-through")
+	check(float(hooch["opacity"]) < 0.9, "hooch burns see-through (v0.9.4: a little less, for its afterburner jet)")
 	check(float(ion["crackle"]) > 0.0 and float(lard["crackle"]) == 0.0, "only ion crackles")
 	check(float(nap["mass"]) > 1.0 and float(nap["mass_decay"]) < 0.5, "napalm throws long-burning gel")
 	check(float(FireSim.recipe("fuel_fryer")["pops"]) > 0.0, "fryer oil pops")
@@ -76,7 +76,7 @@ func _ready() -> void:
 	if FileAccess.file_exists(p06):
 		DirAccess.rename_absolute(p06, hidden06)
 	# v0.6.2 looks for a v0.6.1 save before both
-	var hidden_newer := SaveHider.hide(["v0.6.1", "v0.6.2", "v0.6.3", "v0.6.4", "v0.6.5", "v0.6.6", "v0.6.7", "v0.6.8", "v0.6.9", "v0.6.10", "v0.7.0", "v0.7.1", "v0.7.2", "v0.7.3", "v0.7.4", "v0.7.5", "v0.7.6", "v0.7.7", "v0.7.8", "v0.7.9", "v0.7.10", "v0.7.11", "v0.7.12", "v0.8.0", "v0.8.1", "v0.8.2", "v0.8.3", "v0.8.4", "v0.8.5", "v0.8.6", "v0.8.7", "v0.8.8", "v0.8.9", "v0.9.0", "v0.9.1", "v0.9.2"])
+	var hidden_newer := SaveHider.hide(["v0.6.1", "v0.6.2", "v0.6.3", "v0.6.4", "v0.6.5", "v0.6.6", "v0.6.7", "v0.6.8", "v0.6.9", "v0.6.10", "v0.7.0", "v0.7.1", "v0.7.2", "v0.7.3", "v0.7.4", "v0.7.5", "v0.7.6", "v0.7.7", "v0.7.8", "v0.7.9", "v0.7.10", "v0.7.11", "v0.7.12", "v0.8.0", "v0.8.1", "v0.8.2", "v0.8.3", "v0.8.4", "v0.8.5", "v0.8.6", "v0.8.7", "v0.8.8", "v0.8.9", "v0.9.0", "v0.9.1", "v0.9.2", "v0.9.3", "v0.9.4", "v0.9.5", "v0.9.6"])
 	DirAccess.make_dir_recursive_absolute(p04.get_base_dir())
 	G.new_game()
 	G.cash = 123456

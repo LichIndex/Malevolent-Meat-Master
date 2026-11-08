@@ -104,7 +104,7 @@ func _build_left() -> void:
 	nb.custom_minimum_size = Vector2(0, 34)
 	nb.add_theme_font_size_override("font_size", 14)
 	nb.add_theme_color_override("font_color", BuildAds.arch_color("Custom"))
-	nb.tooltip_text = "Compose a build of your own, starting from the kit you wear now: a set (or none), a keystone, a lane for every slot, the tank mods, affixes, fuels, an exotic and a home map. Order it like an ad: the 8-Ball farms, crafts and puts it on. (CUSTOMIZE on an ad starts one from that ad.)"
+	nb.tooltip_text = "Compose a build of your own, starting from the kit you wear now: a set (or none), a keystone, a lane for every slot, affixes, fuels, an exotic and a home map. Order it like an ad: the 8-Ball farms, crafts and puts it on. (CUSTOMIZE on an ad starts one from that ad.)"
 	nb.pressed.connect(_on_new_custom.bind(""))
 	_left.add_child(nb)
 	for ad in GameState.custom_ads:
@@ -155,7 +155,7 @@ func _ad_row(ad: Dictionary, sum: Dictionary) -> void:
 		b.tooltip_text += " (on order for a cat on the crew)"
 	var own := UITheme.label("%d/%d" % [ck["have"], ck["total"]], 14, UITheme.GOOD if ck["have"] == ck["total"] else UITheme.TEXT_DIM)
 	own.name = "own_" + ad["id"]
-	own.tooltip_text = "You own %d of the %d things in this box (lanes, keystone, tank mod, 4 set pieces, fuels)." % [ck["have"], ck["total"]]
+	own.tooltip_text = "You own %d of the %d things in this box (lanes, keystone, 4 set pieces, fuels)." % [ck["have"], ck["total"]]
 	if bool(ad.get("custom", false)):
 		b.tooltip_text = "%s: your own build (custom order)" % ad["product"]
 	own.mouse_filter = Control.MOUSE_FILTER_PASS
@@ -385,9 +385,21 @@ func _order(k: PanelKit, ad: Dictionary, col: Color) -> void:
 	po.add_theme_font_size_override("font_size", 16)
 	po.disabled = miss.is_empty()
 	po.disabled = miss.is_empty() or (order_for > 0 and GameState.crew_away(GameState.find_crew(order_for)))
-	po.tooltip_text = "Equip the best you have for this build on %s now: its keystone, its lanes (highest tier first), 4 of its set's pieces, its exotic upgrade, its fuels and tank mods. Parts someone else wears stay on them." % who.to_lower()
+	po.tooltip_text = "Equip the best you have for this build on %s now: its keystone, its lanes (highest tier first), 4 of its set's pieces, its exotic upgrade and its fuels. Parts someone else wears stay on them." % who.to_lower()
 	po.pressed.connect(_on_put_on.bind(ad["id"]))
 	row.add_child(po)
+	# v0.9.7: one click crafts everything the build lacks that you can make and afford now
+	var steps := GameState.craft_for_ad_steps(ad, order_for)
+	var cb := UITheme.button("CRAFT WHAT I CAN" + (" (%d)" % steps if steps > 0 else ""))
+	cb.name = "CraftWhatICan"
+	cb.custom_minimum_size = Vector2(0, 42)
+	cb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	cb.add_theme_font_size_override("font_size", 16)
+	cb.clip_text = true
+	cb.disabled = steps == 0 or (order_for > 0 and GameState.crew_away(GameState.find_crew(order_for)))
+	cb.tooltip_text = "Craft everything this build still lacks for %s that you can make and afford now: set pieces (buying their blueprints with shards), lane parts at your top tier, re-forging set pieces onto the build's lanes, the exotic upgrade and the mutations it seeks. It spends freely (no reserve) and locks what it makes." % who.to_lower()
+	cb.pressed.connect(_on_craft.bind(ad["id"]))
+	row.add_child(cb)
 	if pos >= 0:                                 # v0.8.8: the order's loadout
 		var li := GameState.order_loadout_index({"ad": ad["id"], "for": order_for})
 		var lt := ("ITS LOADOUT, KEPT UP TO DATE WITH THE BEST YOU OWN FOR IT: \"%s\" (LOADOUT TAB)." % String(GameState.loadouts[li]["name"]).to_upper()) if li >= 0 \
@@ -447,12 +459,30 @@ func _cycle_for() -> void:
 
 func _on_put_on(id: String) -> void:
 	var ad := BuildAds.get_ad(id)
+	var cat := GameState.find_crew(order_for)
+	if not cat.is_empty() and GameState.crew_away(cat):
+		GameState.blocked("Can't put it on %s: it's out on an expedition." % cat["name"])
+		return
 	var on := GameState.equip_order({"ad": id, "for": order_for})
 	if on.is_empty():
 		GameState.notify.emit("Nothing better for the %s in your stash" % ad["product"], UITheme.TEXT_DIM)
 	else:
 		Sfx.play("craft", -6.0)
 		GameState.notify.emit("Put on for the %s: %s" % [ad["product"], ", ".join(PackedStringArray(on))], UITheme.GOOD)
+	var held := GameState.held_warning(ad, order_for)       # v0.9.7: what someone else's wearing kept off
+	if held != "":
+		GameState.blocked(held)
+
+
+func _on_craft(id: String) -> void:
+	var ad := BuildAds.get_ad(id)
+	var made := GameState.craft_for_ad(ad, order_for)
+	if made.is_empty():
+		GameState.notify.emit("Nothing you can craft for the %s right now (short of Sprinkles, materials or shards?)" % ad["product"], UITheme.TEXT_DIM)
+	else:
+		Sfx.play("craft", -6.0)
+		GameState.notify.emit("Crafted for the %s: %s" % [ad["product"], ", ".join(PackedStringArray(made))], UITheme.GOOD)
+	_rebuild()
 
 
 func _on_filter(id: String) -> void:
@@ -520,24 +550,29 @@ func _custom(ad: Dictionary) -> void:
 	g.add_theme_constant_override("h_separation", 10)
 	g.add_theme_constant_override("v_separation", 4)
 	k.add_child(g)
-	# the set, the keystone, the exotic, the home map
+	# the set, the keystone, the exotic, the home map (v0.9.7: every list shows what each choice
+	# does, and the long ones filter as you type)
 	var sets := [""] + SetDB.SETS.keys()
 	_pick(g, "SET", "CustomSet", sets.map(func(x): return "NO SET" if x == "" else String(SetDB.SETS[x]["name"])), sets.find(String(ad["set"])),
-		func(i): _set_field(id, "set", sets[i]))
+		func(i): _set_field(id, "set", sets[i]), "", sets.map(_set_desc))
 	# v0.9.2: how many pieces of it, and a second set to mix in
 	var counts := [2, 3, 4]
 	if BuildAds.has_set(ad):
+		var sd: Dictionary = SetDB.SETS.get(String(ad["set"]), {})
 		_pick(g, "SET PIECES", "CustomSetN", counts.map(func(n): return "%d (UP TO THE %d-PIECE BONUS)" % [n, n]), counts.find(int(ad.get("set_n", BuildAds.SET_NEEDS))),
-			func(i): _set_field(id, "set_n", counts[i]), "How many pieces of the set to wear: 2, 3 and 4 pieces each turn on one more of its bonuses.")
+			func(i): _set_field(id, "set_n", counts[i]), "How many pieces of the set to wear: 2, 3 and 4 pieces each turn on one more of its bonuses.",
+			counts.map(func(n): return String(sd.get("bonus", {}).get(n, {}).get("text", ""))))
 		var sets2 := [""] + SetDB.SETS.keys().filter(func(x): return x != String(ad["set"]))
 		_pick(g, "SECOND SET", "CustomSet2", sets2.map(func(x): return "NONE" if x == "" else String(SetDB.SETS[x]["name"])), sets2.find(String(ad.get("set2", ""))),
-			func(i): _set_field(id, "set2", sets2[i]), "Mix and match: a second set's 2- or 3-piece bonus beside the first set's. Both counts together can't be more than the slots the keystone leaves.")
+			func(i): _set_field(id, "set2", sets2[i]), "Mix and match: a second set's 2- or 3-piece bonus beside the first set's. Both counts together can't be more than the slots the keystone leaves.",
+			sets2.map(_set_desc))
 		if String(ad.get("set2", "")) != "":
+			var sd2: Dictionary = SetDB.SETS.get(String(ad["set2"]), {})
 			_pick(g, "SECOND SET PIECES", "CustomSet2N", counts.map(func(n): return "%d" % n), counts.find(int(ad.get("set2_n", 2))),
-				func(i): _set_field(id, "set2_n", counts[i]))
+				func(i): _set_field(id, "set2_n", counts[i]), "", counts.map(func(n): return String(sd2.get("bonus", {}).get(n, {}).get("text", ""))))
 	var keys := [""] + ItemDB.KEYSTONES.keys()
 	_pick(g, "KEYSTONE", "CustomKey", keys.map(func(x): return "NONE" if x == "" else "%s (%s)" % [ItemDB.KEYSTONES[x]["name"], ItemDB.SLOT_NAMES[ItemDB.KEYSTONES[x]["slot"]]]),
-		keys.find(BuildAds.key_id(ad)), func(i): _set_field(id, "key", keys[i]))
+		keys.find(BuildAds.key_id(ad)), func(i): _set_field(id, "key", keys[i]), "", keys.map(_key_desc))
 	var cur_x := String(ad["upgrade"].get("exotic", ""))
 	var exos := [""]
 	for f in ad["fuels"]:
@@ -551,38 +586,40 @@ func _custom(ad: Dictionary) -> void:
 			return "NONE"
 		var e := ExoticDB.get_exotic(x)
 		return "%s (%s %s)" % [e["name"], ItemDB.SLOT_NAMES[e["slot"]], ExoticDB.RANK_NAMES[int(e["rank"])]]), exos.find(cur_x),
-		func(i): _set_field(id, "exotic", exos[i]))
+		func(i): _set_field(id, "exotic", exos[i]), "", exos.map(_exo_desc))
 	var dests: Array = WorldDB.DEST_ORDER
 	_pick(g, "HOME MAP", "CustomDest", dests.map(func(d): return String(WorldDB.DESTINATIONS[d]["name"]) + ("" if GameState.dest_unlocked(d) else " (LOCKED)")),
-		dests.find(String(ad["dest"])), func(i): _set_field(id, "dest", dests[i]))
-	# a lane for every slot, and the tank mods
-	for slot in ItemDB.SLOTS + ["tankmod"]:
+		dests.find(String(ad["dest"])), func(i): _set_field(id, "dest", dests[i]), "", dests.map(_dest_desc))
+	# a lane for every slot
+	for slot in ItemDB.SLOTS:
 		var lanes: Array = ItemDB.lanes_for_slot(slot)
-		var cur: String = String(ad["mod"]) if slot == "tankmod" else String(ad["lanes"][slot])
+		var cur: String = String(ad["lanes"][slot])
 		var key_here: bool = slot == BuildAds.key_slot(ad)
-		var nm: String = String(ItemDB.SLOT_NAMES.get(slot, "Tank mod"))
+		var nm: String = String(ItemDB.SLOT_NAMES.get(slot, slot))
 		_pick(g, nm + (" *" if key_here else ""), "CustomLane_" + slot, lanes.map(func(l): return BuildAds.lane_name(l)), lanes.find(cur),
-			func(i): _set_field(id, "mod" if slot == "tankmod" else "lane:" + slot, lanes[i]),
-			"The keystone takes this slot; the lane is for a part if you swap it out." if key_here else "")
+			func(i): _set_field(id, "lane:" + slot, lanes[i]),
+			"The keystone takes this slot; the lane is for a part if you swap it out." if key_here else "", lanes.map(_lane_desc))
 	# affixes and fuels
 	var affs := [""] + ItemDB.AFFIXES.keys()
 	for i in GameState.CUSTOM_MAX_AFFIXES:
 		var cur: String = String(ad["aff"][i]) if i < ad["aff"].size() else ""
 		_pick(g, "AFFIX %d" % (i + 1), "CustomAff%d" % i, affs.map(func(a): return "NONE" if a == "" else String(ItemDB.AFFIXES[a]["label"])), affs.find(cur),
-			func(j): _set_field(id, "aff:%d" % i, affs[j]))
+			func(j): _set_field(id, "aff:%d" % i, affs[j]), "", affs.map(_aff_desc))
 	# v0.9.2: mutations to seek
 	var mutl := [""] + ItemDB.BEHAVIORS.keys()
 	for i in GameState.CUSTOM_MAX_MUTATIONS:
 		var cur: String = String(ad.get("mut", [])[i]) if i < (ad.get("mut", []) as Array).size() else ""
 		_pick(g, "MUTATION %d" % (i + 1), "CustomMut%d" % i, mutl.map(func(m): return "NONE" if m == "" else BuildAds.mutation_name(m).to_upper()), mutl.find(cur),
 			func(j): _set_field(id, "mut:%d" % i, mutl[j]),
-			"A part behavior to seek on any part of the build (one of each is all a kit uses). Mutated and Malevolent parts roll them; Refine > MUTATE rerolls one for Mutagen, and CRAFT FOR THE ORDER does that for you.")
+			"A part behavior to seek on any part of the build (one of each is all a kit uses). Mutated and Malevolent parts roll them; Refine > MUTATE rerolls one for Mutagen, and CRAFT FOR THE ORDER does that for you.",
+			mutl.map(func(m): return "" if m == "" else String(ItemDB.BEHAVIORS[m].get("desc", ""))))
 	for i in GameState.CUSTOM_MAX_FUELS:
 		var fuels: Array = FuelDB.FUELS.keys() if i == 0 else [""] + FuelDB.FUELS.keys()     # (the first can't be none)
 		var cur: String = String(ad["fuels"][i]) if i < ad["fuels"].size() else ""
 		_pick(g, "FUEL %d" % (i + 1) + (" (SIGNATURE)" if i == 0 else ""), "CustomFuel%d" % i,
 			fuels.map(func(f): return "NONE" if f == "" else String(FuelDB.FUELS[f]["name"])), fuels.find(cur),
-			func(j): _set_field(id, "fuel:%d" % i, fuels[j]))
+			func(j): _set_field(id, "fuel:%d" % i, fuels[j]), "", fuels.map(func(f): return "" if f == "" else String(FuelDB.FUELS[f].get("desc", ""))))
+	_picks_do(k, ad)
 
 	_box(k, ad, col)
 	_order(k, ad, col)
@@ -597,27 +634,112 @@ func _title(k: PanelKit, t: String, col: Color) -> void:
 	k.add_child(l)
 
 
-## A label and a list to pick from, two grid cells.
-func _pick(g: GridContainer, label: String, nm: String, items: Array, selected: int, cb: Callable, tip := "") -> OptionButton:
+## A label and a list to pick from, two grid cells. v0.9.7: a SearchPicker: every choice shows
+## what it does (descs, one per item), and a long list filters as you type.
+func _pick(g: GridContainer, label: String, nm: String, items: Array, selected: int, cb: Callable, tip := "", descs: Array = []) -> SearchPicker:
 	var l := UITheme.label(label.to_upper(), 15, UITheme.TEXT_DIM)
 	l.custom_minimum_size = Vector2(110, 0)
+	if tip != "":
+		l.tooltip_text = tip
+		l.mouse_filter = Control.MOUSE_FILTER_PASS
 	g.add_child(l)
-	var ob := OptionButton.new()
+	var ob := SearchPicker.new()
 	ob.name = nm
-	ob.focus_mode = Control.FOCUS_NONE
-	ob.clip_text = true
-	ob.fit_to_longest_item = false
 	ob.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	ob.custom_minimum_size = Vector2(200, 32)
 	ob.add_theme_font_size_override("font_size", 14)
-	for it in items:
-		ob.add_item(String(it).to_upper())
+	for n in items.size():
+		ob.add_choice(String(items[n]).to_upper(), String(descs[n]) if n < descs.size() else "")
 	ob.select(clampi(selected, 0, maxi(0, items.size() - 1)))
-	ob.item_selected.connect(cb)
-	if tip != "":
+	if tip != "" and ob.tooltip_text == "":
 		ob.tooltip_text = tip
+	ob.item_selected.connect(cb)
 	g.add_child(ob)
 	return ob
+
+
+## v0.9.7: what each kind of choice does, for the pickers.
+static func _set_desc(sid: String) -> String:
+	if sid == "" or not SetDB.SETS.has(sid):
+		return "No set: every slot wears a lane part."
+	var sd: Dictionary = SetDB.SETS[sid]
+	var where := ("Drops at %s" % WorldDB.DESTINATIONS[sd["dest"]]["name"]) if String(sd.get("dest", "")) != "" else "A rare drop anywhere"
+	var bits := []
+	for n in [2, 3, 4]:
+		bits.append("%d: %s" % [n, sd["bonus"][n]["text"]])
+	return "%s. %s" % [where, "  ".join(PackedStringArray(bits))]
+
+
+static func _key_desc(kid: String) -> String:
+	if kid == "" or not ItemDB.KEYSTONES.has(kid):
+		return "No keystone: every slot wears a lane part or set piece."
+	var kd: Dictionary = ItemDB.KEYSTONES[kid]
+	var cost := String(kd.get("cost_text", ""))
+	return "%s slot. %s.%s" % [ItemDB.SLOT_NAMES[kd["slot"]], String(kd["rule"]).trim_suffix("."), (" The cost: %s." % cost.trim_suffix(".")) if cost != "" else ""]
+
+
+static func _exo_desc(x: String) -> String:
+	if x == "":
+		return "No exotic upgrade."
+	var e := ExoticDB.get_exotic(x)
+	if e.is_empty():
+		return ""
+	var tf := String(e["bonus"].get("transform", {}).get("name", ""))
+	return String(e["bonus"]["text"]) + ((" Turns it into %s." % tf) if tf != "" else "")
+
+
+static func _dest_desc(d: String) -> String:
+	var bits := []
+	var sets := SetDB.sets_at(d).map(func(sid): return String(SetDB.SETS[sid]["name"]))
+	if not sets.is_empty():
+		bits.append("Sets: " + ", ".join(PackedStringArray(sets)))
+	var mats := ExoticDB.materials_at(d).map(func(m): return String(ExoticDB.MATERIALS[m]["name"]))
+	if not mats.is_empty():
+		bits.append("Exotic material: " + ", ".join(PackedStringArray(mats)))
+	if not GameState.dest_unlocked(d):
+		bits.append("Not open yet")
+	return ". ".join(PackedStringArray(bits)) + ("." if not bits.is_empty() else "")
+
+
+static func _lane_desc(lane: String) -> String:
+	var a: Dictionary = ItemDB.ARCHETYPES.get(lane, {})
+	if a.is_empty():
+		return ""
+	return "%s. ▲ %s  ▼ %s" % [String(a.get("plays_like", "")), a["benefit"], a["drawback"]]
+
+
+static func _aff_desc(aid: String) -> String:
+	if aid == "" or not ItemDB.AFFIXES.has(aid):
+		return ""
+	var a: Dictionary = ItemDB.AFFIXES[aid]
+	return "%s, up to %s (on a Tuned part; higher qualities roll more)" % [GameState.affix_text({"id": aid, "value": float(a["min"])}), GameState.affix_text({"id": aid, "value": float(a["max"])})]
+
+
+## Under the pickers: the rules your picks bring, in a few lines.
+func _picks_do(k: PanelKit, ad: Dictionary) -> void:
+	var lines := []
+	if BuildAds.key_id(ad) != "":
+		lines.append("[color=#ff5a2a]%s:[/color] %s" % [BuildAds.keystone_name(BuildAds.key_id(ad)).to_upper(), _key_desc(BuildAds.key_id(ad))])
+	for w in BuildAds.set_wants(ad):
+		var sd: Dictionary = SetDB.SETS.get(String(w[0]), {})
+		for n in range(2, int(w[1]) + 1):
+			lines.append("[color=#%s]%s %d:[/color] %s" % [ItemDB.SET_PIECE_COLOR, String(sd.get("name", "")).to_upper(), n, sd["bonus"][n]["text"]])
+	var x := String(ad.get("upgrade", {}).get("exotic", ""))
+	if x != "":
+		lines.append("[color=#%s]%s:[/color] %s" % [ItemDB.EXOTIC_COLOR, String(ExoticDB.get_exotic(x).get("name", x)).to_upper(), _exo_desc(x)])
+	for m in BuildAds.mutations(ad):
+		lines.append("[color=#c070ff]%s:[/color] %s" % [BuildAds.mutation_name(m).to_upper(), ItemDB.BEHAVIORS.get(m, {}).get("desc", "")])
+	if lines.is_empty():
+		return
+	_head(k, "WHAT YOUR PICKS DO", BuildAds.arch_color("Custom"))
+	var rt := RichTextLabel.new()
+	rt.name = "PicksDo"
+	rt.bbcode_enabled = true
+	rt.fit_content = true
+	rt.scroll_active = false
+	rt.add_theme_font_size_override("normal_font_size", 14)
+	rt.text = "\n".join(PackedStringArray(lines))
+	k.add_child(rt)
 
 
 func _set_field(id: String, field: String, value) -> void:
@@ -625,7 +747,7 @@ func _set_field(id: String, field: String, value) -> void:
 		Sfx.play("ui_click", -10.0)
 
 
-## What's in the box: every slot's lane or keystone, the tank mods, the set, the fuels, the affixes
+## What's in the box: every slot's lane or keystone, the set, the fuels, the affixes
 ## and the home map, each marked HAVE (with your best tier) or NEED.
 func _box(k: PanelKit, ad: Dictionary, col: Color) -> void:
 	var ck := BuildAds.check(ad)
@@ -645,9 +767,6 @@ func _box(k: PanelKit, ad: Dictionary, col: Color) -> void:
 		sl.custom_minimum_size = Vector2(200, 0)
 		g.add_child(sl)
 		var what: String = String(l["name"]).to_upper() + (" (KEYSTONE)" if l["kind"] == "keystone" else " LANE")
-		if slot == "tankmod":
-			what = (("%s KEYSTONE ON THE FIRST TANK, %s ON THE REST" % [String(l["name"]).to_upper(), BuildAds.lane_name(ad["mod"]).to_upper()])
-				if l["kind"] == "keystone" else "%s ON EVERY TANK" % String(l["name"]).to_upper())
 		var wl := UITheme.label(what, 15, UITheme.ACCENT if l["kind"] == "keystone" else UITheme.TEXT)
 		wl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		wl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART

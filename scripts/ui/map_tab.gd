@@ -246,7 +246,7 @@ func _targeted_loot(dest: String) -> void:
 	flow.add_theme_constant_override("h_separation", 3)
 	flow.add_theme_constant_override("v_separation", 3)
 	_panel.add_child(flow)
-	for sl in ItemDB.SLOTS + ["tankmod"]:
+	for sl in ItemDB.SLOTS:
 		var b := UITheme.button("", ItemDB.SLOT_ICONS[sl])
 		b.custom_minimum_size = Vector2(38, 38)
 		b.toggle_mode = true

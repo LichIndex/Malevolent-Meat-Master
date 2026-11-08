@@ -26,6 +26,9 @@ const STILL_REGEN_BASE := 5.0           # units/s at still level 1 (matches v0.1
 const STILL_REGEN_PER_LEVEL := 1.5
 const STILL_TANK_BASE := 120.0          # signature tank capacity at tank level 0 (matches v0.1)
 const STILL_TANK_PER_LEVEL := 0.25      # +25% capacity per tank level
+## v0.9.7: every tank's extra capacity from the tank chassis (the rack), by its tier (0-4), times its
+## quality multiplier: what the T1-T4 tank mods gave before they were cut.
+const CHASSIS_CAPACITY := [0.0, 0.30, 0.60, 1.00, 1.60]
 const STILL_MAX_LEVEL := 10
 const TANK_LEVEL_MAX := 10
 const ATTACHMENT_MAX_LEVEL := 5
@@ -223,6 +226,9 @@ const CAT_CASH_PER_BEST_THREAT := 0.5
 const CAT_SHARDS_MIN := 1               # v0.6.10: a tuxedo cat brings 1-2 Blueprint Shards
 const CAT_SHARDS_MAX := 2
 const CAT_MUTAGEN := 1                  # and a radiant cat 1 Mutagen
+const CAT_EXO_MIN := 1                  # v0.9.7: a hoarder cat brings 1-3 of a random exotic material
+const CAT_EXO_MAX := 3
+const FIVE_MACHINE_RATE := 0.5          # v0.9.7: the High-Five Machine's high fives, per cat that arrives
 
 # ======================================================================= v0.7.3: Shoggoth Remote Control
 ## The Shoggoth can drive the pig through a run (the balance lab's pilot, LabBot). Its fee: it

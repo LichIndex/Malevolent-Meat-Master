@@ -86,9 +86,9 @@ func _part(lane: String, tier: int, q := 2) -> Dictionary:
 func _identity() -> void:
 	# (v0.7.3 runs these checks too: whichever build this is keeps its own folder and file)
 	var dir := String(ProjectSettings.get_setting("application/config/custom_user_dir_name"))
-	check(dir in ["MalevolentMeatMaster_v072", "MalevolentMeatMaster_v073", "MalevolentMeatMaster_v074", "MalevolentMeatMaster_v075", "MalevolentMeatMaster_v076", "MalevolentMeatMaster_v077", "MalevolentMeatMaster_v078", "MalevolentMeatMaster_v079", "MalevolentMeatMaster_v0710", "MalevolentMeatMaster_v0711", "MalevolentMeatMaster_v0712", "MalevolentMeatMaster_v080", "MalevolentMeatMaster_v081", "MalevolentMeatMaster_v082", "MalevolentMeatMaster_v083", "MalevolentMeatMaster_v084", "MalevolentMeatMaster_v085", "MalevolentMeatMaster_v086", "MalevolentMeatMaster_v087", "MalevolentMeatMaster_v088", "MalevolentMeatMaster_v089", "MalevolentMeatMaster_v090", "MalevolentMeatMaster_v091", "MalevolentMeatMaster_v092", "MalevolentMeatMaster_v093"] and GameState.SAVE_PATH == "user://meatmaster_%s_save.json" % dir.trim_prefix("MalevolentMeatMaster_"),
+	check(dir in ["MalevolentMeatMaster_v072", "MalevolentMeatMaster_v073", "MalevolentMeatMaster_v074", "MalevolentMeatMaster_v075", "MalevolentMeatMaster_v076", "MalevolentMeatMaster_v077", "MalevolentMeatMaster_v078", "MalevolentMeatMaster_v079", "MalevolentMeatMaster_v0710", "MalevolentMeatMaster_v0711", "MalevolentMeatMaster_v0712", "MalevolentMeatMaster_v080", "MalevolentMeatMaster_v081", "MalevolentMeatMaster_v082", "MalevolentMeatMaster_v083", "MalevolentMeatMaster_v084", "MalevolentMeatMaster_v085", "MalevolentMeatMaster_v086", "MalevolentMeatMaster_v087", "MalevolentMeatMaster_v088", "MalevolentMeatMaster_v089", "MalevolentMeatMaster_v090", "MalevolentMeatMaster_v091", "MalevolentMeatMaster_v092", "MalevolentMeatMaster_v093", "MalevolentMeatMaster_v094", "MalevolentMeatMaster_v095", "MalevolentMeatMaster_v096", "MalevolentMeatMaster_v097"] and GameState.SAVE_PATH == "user://meatmaster_%s_save.json" % dir.trim_prefix("MalevolentMeatMaster_"),
 		"this build keeps its own save folder and file (%s)" % dir)
-	check(str(GameState.OLD_SAVES[0][0]) in ["v0.7.1", "v0.7.2", "v0.7.3", "v0.7.4", "v0.7.5", "v0.7.6", "v0.7.7", "v0.7.8", "v0.7.9", "v0.7.10", "v0.7.11", "v0.7.12", "v0.8.0", "v0.8.1", "v0.8.2", "v0.8.3", "v0.8.4", "v0.8.5", "v0.8.6", "v0.8.7", "v0.8.8", "v0.8.9", "v0.9.0", "v0.9.1", "v0.9.2"] and str(GameState.OLD_SAVES[0][1]) != dir, "the newest older build's save is the first one offered for import (%s)" % str(GameState.OLD_SAVES[0][0]))
+	check(str(GameState.OLD_SAVES[0][0]) in ["v0.7.1", "v0.7.2", "v0.7.3", "v0.7.4", "v0.7.5", "v0.7.6", "v0.7.7", "v0.7.8", "v0.7.9", "v0.7.10", "v0.7.11", "v0.7.12", "v0.8.0", "v0.8.1", "v0.8.2", "v0.8.3", "v0.8.4", "v0.8.5", "v0.8.6", "v0.8.7", "v0.8.8", "v0.8.9", "v0.9.0", "v0.9.1", "v0.9.2", "v0.9.3", "v0.9.4", "v0.9.5", "v0.9.6"] and str(GameState.OLD_SAVES[0][1]) != dir, "the newest older build's save is the first one offered for import (%s)" % str(GameState.OLD_SAVES[0][0]))
 
 
 # ----------------------------------------------------------------------- crew parts: their own cat
@@ -125,14 +125,9 @@ func _no_scrap() -> void:
 	var away := G.hire_cat()
 	var ph := _part("lance", 1, 1)       # junk-ish, so every mass route would take it
 	var pa := _part("fan", 1, 1)
-	var mod: Dictionary = {}
-	for base in ItemDB.PARTS:
-		if ItemDB.PARTS[base].get("slot", "") == "tankmod" and int(ItemDB.PARTS[base].get("tier", 0)) == 1:
-			mod = G.make_item(base, 1, [])
-			G.stash.append(mod)
-			break
+	var mod := _part("gusher", 1, 1)    # (v0.9.7: a second part on the cat at home, where a tank mod was)
 	G.crew_assign(int(home["id"]), int(ph["uid"]))
-	G.crew_set_mod(int(home["id"]), 0, int(mod["uid"]))
+	G.crew_assign(int(home["id"]), int(mod["uid"]))
 	G.crew_assign(int(away["id"]), int(pa["uid"]))
 	G.crew_send(int(away["id"]), "outskirts", 2, 60)
 	var uids := [int(ph["uid"]), int(pa["uid"]), int(mod["uid"])]
@@ -154,8 +149,8 @@ func _no_scrap() -> void:
 	hub.show_tab(hub.TAB_LOADOUT)
 	await _frames(2)
 	var tab: LoadoutTab = hub.loadout_tab
-	tab._show.select(5)
-	tab._show.item_selected.emit(5)        # ON THE CREW
+	tab._show.select(tab._show_ids.find("crew"))
+	tab._show.item_selected.emit(tab._show_ids.find("crew"))        # ON THE CREW
 	await _frames(2)
 	tab._refresh_mass()
 	check(not tab._mass_uids.any(func(u): return uids.has(int(u))) and tab._mass.disabled, "SCRAP SHOWN on the crew's parts has nothing to scrap")
@@ -180,15 +175,11 @@ func _filter() -> void:
 	check(old["qualities"] == [0, 1, 2, 3, 4] and old["slots"] == G.LOOT_SLOTS and old["tiers"] == [2, 3], "an older filter loads keeping every quality and slot, as it did")
 	var scav := G.make_item(ItemDB.lane_part("lance", 2), 1, [])
 	var tuned := G.make_item(ItemDB.lane_part("lance", 2), 2, [])
-	var mod_it := {}
-	for base in ItemDB.PARTS:
-		if ItemDB.PARTS[base].get("slot", "") == "tankmod" and int(ItemDB.PARTS[base].get("tier", 0)) == 2:
-			mod_it = G.make_item(base, 2, [])
-			break
+	var mod_it := G.make_item(ItemDB.lane_part("rack", 2), 2, [])
 	var lf := G._sanitize_loot_filter({"on": true, "qualities": [2, 3, 4]})
 	check(not G.loot_keeps(scav, lf) and G.loot_keeps(tuned, lf), "qualities: salvage Scavenged, keep Tuned")
-	lf = G._sanitize_loot_filter({"on": true, "slots": ["line", "nozzle", "chassis", "pump", "igniter", "filter", "shroud"]})
-	check(not G.loot_keeps(mod_it, lf) and G.loot_keeps(tuned, lf), "slots: salvage every tank mod, keep nozzles")
+	lf = G._sanitize_loot_filter({"on": true, "slots": ["line", "nozzle", "pump", "igniter", "filter", "shroud"]})
+	check(not G.loot_keeps(mod_it, lf) and G.loot_keeps(tuned, lf), "slots: salvage every chassis, keep nozzles")
 	# only upgrades: you wear a starter (T0); a T2 beats it, but not once you wear a T3
 	lf = G._sanitize_loot_filter({"on": true, "upgrades": true})
 	check(G.is_upgrade(tuned) and G.loot_keeps(tuned, lf), "only upgrades: a T2 nozzle beats your starter, so it's kept")
@@ -249,7 +240,7 @@ func _filter_ui() -> void:
 	check(hub._tabs.current_tab == 0 and tab._sel.get("kind", "") == "loot", "it opens the loot filter")
 	var d := tab._details
 	check(d.find_child("preset_light", true, false) != null and d.find_child("preset_upgrades", true, false) != null and d.find_child("q_1", true, false) != null
-		and d.find_child("slot_tankmod", true, false) != null and d.find_child("upgrades", true, false) != null and d.find_child("SalvageNow", true, false) != null,
+		and d.find_child("slot_chassis", true, false) != null and d.find_child("upgrades", true, false) != null and d.find_child("SalvageNow", true, false) != null,
 		"with quick picks, qualities, slots, ONLY KEEP UPGRADES and SALVAGE NOW")
 	(d.find_child("preset_light", true, false) as Button).pressed.emit()
 	await _frames(3)

@@ -54,8 +54,7 @@ func _populate() -> void:
 	g.shards = 140
 	g.mats = {"scrap": 620.0, "bits": 410.0, "chem": 380.0}
 	g.cash = 48450
-	g.lane_blueprints = ["gusher", "capillary", "lance", "fan", "bloom", "rack", "carousel", "booster", "smoulder", "stoker", "distiller", "heatsink", "vent", "jerrycan", "drip"]
-	g.library = {"igniter": {"sticky": 0.31, "molten": 0.4}, "nozzle": {"sticky": 0.22}}
+	g.lane_blueprints = ["gusher", "capillary", "lance", "fan", "bloom", "rack", "carousel", "booster", "smoulder", "stoker", "distiller", "heatsink", "vent"]
 	for b in ["line_gusher_t3", "nozzle_bloom_t3", "chassis_carousel_t2", "pump_booster_t2"]:
 		var it := g.make_item(b, 2, [{"id": "sticky", "value": 0.12}])
 		g.stash.append(it)
@@ -68,7 +67,6 @@ func _populate() -> void:
 	g._shape_set_piece(fc, 3)
 	g.stash.append(fc)
 	g.stash.append(g.make_item("key_backdraft_ring", 3, [{"id": "sticky", "value": 0.2}], ""))
-	g.stash.append(g.make_item("tankmod_drip_t2", 1, []))
 	g.stash.append(g.make_item("shroud_vent_t1", 0, []))
 	g.save_loadout("Bloom Brawler", "close range, thermite")
 	g.save_loadout("Lancer test", "")
@@ -133,7 +131,7 @@ func _run() -> void:
 	pt.select({"kind": "garage"})
 	await _shot("07_prod_garage")
 	pt.select({"kind": "workbench"})
-	await _shot("10b_bench_library")
+	await _shot("10b_bench")
 	pt.set_map_open(false, false)            # v0.7.7: the folded map
 	await _shot("07b_prod_map_hidden")
 	pt.select({"kind": "garage"})
@@ -173,7 +171,6 @@ func _run() -> void:
 	for it in GameState.stash:
 		if it["base"] == "igniter_stoker_t3":
 			rt.pick(int(it["uid"]))
-	rt.wb.recal_index = 0
 	rt.refresh_panel()
 	await _shot("10_bench_refine")
 	rt.slot_i = RefineTab.SLOT_IDS.find("igniter")

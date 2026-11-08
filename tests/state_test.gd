@@ -70,9 +70,16 @@ func _ready() -> void:
 	check(lo2["tanks"].size() == 2 and lo2["tank_malus"] > 0.0, "two tanks mounted with a flow malus")
 	check(lo2["tanks"][1]["mult_armor"] >= 2.0, "thermite tank keeps its armor multiplier")
 	check(lo2["tanks"][0]["heat"] > lo0["tanks"][0]["heat"], "extra tank adds heat per unit")
-	var mod := G.craft("tankmod_jerrycan_t1")
-	G.set_tank_mod(0, mod["uid"])
-	check(G.compute_loadout()["tanks"][0]["capacity"] > lo2["tanks"][0]["capacity"], "tank mod raises capacity")
+	# v0.9.7: the chassis gives every tank the capacity tank mods did (T2: +60% x quality)
+	var strap_uid := 0
+	for x in G.stash:
+		if x["base"] == "chassis_strap":
+			strap_uid = int(x["uid"])
+	G.equip(strap_uid)
+	var cap0: float = G.compute_loadout()["tanks"][0]["capacity"]
+	G.equip(twin["uid"])
+	G.set_tank_fuel(1, "fuel_thermite")
+	check(float(G.compute_loadout()["tanks"][0]["capacity"]) > cap0 * 1.4 and G.tanks[1]["fuel"] == "fuel_thermite", "a T2 chassis raises every tank's capacity")
 	# attachments
 	check(not G.set_attachment(0, 1, "drip_feeder"), "sub-slot 2 is closed at still level 1")
 	var r0: float = G.compute_loadout()["tanks"][0]["regen"]

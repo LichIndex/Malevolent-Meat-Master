@@ -288,8 +288,6 @@ func _build_kit() -> void:
 		var t: Dictionary = e["tanks"][i]
 		var fuel: String = t["fuel"]
 		var label := "TANK %d: %s" % [i + 1, "(EMPTY)" if fuel == "" else String(FuelDB.FUELS[fuel]["name"]).to_upper()]
-		if int(t["mod"]) != 0:
-			label += " + MOD"
 		var b := _kit.list_button(label, "icon_fuel", FuelDB.color_of(fuel) if fuel != "" else UITheme.TEXT_DIM, _pick.bind({"tank": i}), pick.get("tank", -1) == i)
 		b.disabled = away
 		b.name = "kit_tank_%d" % i
@@ -302,7 +300,7 @@ func _kit_buttons(e: Dictionary, away: bool) -> void:
 	_kit.add_child(row2)
 	var fill := UITheme.button("BEST FREE PARTS")
 	fill.name = "fill"
-	fill.tooltip_text = "Puts the best part nobody wears (by tier, then quality) in every slot where it beats what %s has, a free tank mod on every tank, and a fuel in every empty mount." % e["name"]
+	fill.tooltip_text = "Puts the best part nobody wears (by tier, then quality) in every slot where it beats what %s has, and a fuel in every empty mount." % e["name"]
 	fill.disabled = away
 	fill.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	fill.custom_minimum_size = Vector2(0, 36)
@@ -340,7 +338,10 @@ func _kit_buttons(e: Dictionary, away: bool) -> void:
 			var on := GameState.equip_order(o)
 			Sfx.play("craft", -8.0, 0.1)
 			if on.is_empty():
-				GameState.notify.emit("Nothing better for %s's order in the stash" % e["name"], UITheme.TEXT_DIM))
+				GameState.notify.emit("Nothing better for %s's order in the stash" % e["name"], UITheme.TEXT_DIM)
+			var held := GameState.held_warning(ad, int(e["id"]))       # v0.9.7
+			if held != "":
+				GameState.blocked(held))
 		_kit.add_child(wb)
 
 
@@ -407,6 +408,13 @@ func _slot_picker(e: Dictionary, slot: String) -> void:
 		row.pressed.connect(_assign.bind(int(it["uid"])))
 		_side.add_child(row)
 		shown += 1
+	# v0.9.7: say what isn't listed, and why
+	var held := 0
+	for it in GameState.stash:
+		if GameState.item_slot(it) == slot and int(it["uid"]) != int(e["equipped"].get(slot, 0)) and not free.has(it):
+			held += 1
+	if held > 0:
+		_side.note("+%d MORE %s PART%s WORN BY YOU OR ANOTHER CAT (NOT LISTED: TAKE ONE OFF FIRST)." % [held, String(ItemDB.SLOT_NAMES[slot]).to_upper(), "" if held == 1 else "S"], UITheme.TEXT_DIM)
 
 
 ## "Holds threat 12.3 -> 13.1 at Rust Flats" with this part in the slot.
@@ -434,16 +442,6 @@ func _tank_picker(e: Dictionary, mount: int) -> void:
 		_side.action("LOAD " + String(FuelDB.FUELS[fid]["name"]).to_upper(), {}, _fuel.bind(mount, fid))
 	if mount > 0 and fuel != "":
 		_side.action("EMPTY THIS MOUNT", {}, _fuel.bind(mount, ""))
-	_side.sep()
-	var mi := GameState.find_item(int(t["mod"]))
-	_side.note("TANK MOD: " + ("NONE" if mi.is_empty() else GameState.item_name(mi).to_upper()), UITheme.ACCENT)
-	if not mi.is_empty():
-		_side.action("REMOVE MOD", {}, _mod.bind(mount, 0))
-	for it in GameState.crew_free_parts("tankmod"):
-		var row := ItemRow.make(it)
-		row.disabled = fuel == ""
-		row.pressed.connect(_mod.bind(mount, int(it["uid"])))
-		_side.add_child(row)
 
 
 func _planner(e: Dictionary) -> void:
@@ -577,10 +575,6 @@ func _unassign(slot: String) -> void:
 
 func _fuel(mount: int, fid: String) -> void:
 	GameState.crew_set_fuel(sel_id, mount, fid)
-
-
-func _mod(mount: int, uid: int) -> void:
-	GameState.crew_set_mod(sel_id, mount, uid)
 
 
 func _set_threat(t: int) -> void:

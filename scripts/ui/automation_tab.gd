@@ -5,7 +5,8 @@ extends Control
 ##   Right: one reserve for every hand, then the hands: RUNS (the 8-Ball and the Shoggoth), CREW,
 ##   WORKSHOP (crafting, equipping, tempering, scrapping), KITCHEN (the chef and feasts), YARD (the
 ##   Overseer) and the LOG. Hands are still hired where they live: the chef in the Kitchen, the
-##   Overseer in the yard, the 8-Ball here (or on the Map). High fives stay yours.
+##   Overseer in the yard, the 8-Ball here (or on the Map). High fives are yours (or, v0.9.7, the
+##   High-Five Machine's, at the cat counter).
 
 const COL_W := 490.0
 const RIGHT_X := 504.0
@@ -21,7 +22,7 @@ var _right_sc: ScrollContainer
 var _left: PanelKit
 var _right: PanelKit
 var _form := {"kind": "rep", "fac": "", "level": 1, "amount": 100, "dest": "", "mat": "scrap", "fuel": "", "slot": "nozzle",
-	"rank": 1, "count": 1, "threat": 0, "cash": 1000000}
+	"rank": 1, "count": 1, "threat": 0, "cash": 1000000, "xmat": "", "xamount": 50, "sfuel": "", "shards": 100}
 
 
 func _ready() -> void:
@@ -225,8 +226,14 @@ func _goal_color(g: Dictionary) -> Color:
 			return Color(WorldDB.FACTIONS[f]["color"]) if WorldDB.FACTIONS.has(f) else UITheme.ACCENT
 		"exo", "bp":
 			return Color(ItemDB.EXOTIC_COLOR)
+		"exomat":
+			return Color(String(ExoticDB.MATERIALS.get(String(g.get("mat", "")), {}).get("color", "ff5ac8")))
 		"cash":
 			return UITheme.CASH
+		"shards":
+			return UITheme.SHARDS
+		"still":
+			return FuelDB.color_of(String(g.get("fuel", "")))
 		"threat":
 			return UITheme.HOT
 	return UITheme.ACCENT
@@ -303,10 +310,21 @@ func _goal_card(kit: PanelKit, i: int, g: Dictionary, active: Dictionary) -> voi
 				hub.showroom_ad(String(g["ad"])), 40)
 		see.tooltip_text = "See the ad in the Showroom."
 		row2.add_child(see)
+		var gad := BuildAds.get_ad(String(g["ad"]))            # v0.9.7: CRAFT WHAT I CAN, from the list too
+		var gfor := int(g.get("for", 0))
+		var n_craft := G.craft_for_ad_steps(gad, gfor)
+		var cr := _btn("CRAFT (%d)" % n_craft if n_craft > 0 else "CRAFT", "GoalCraft", func():
+			var made := G.craft_for_ad(gad, gfor)
+			Sfx.play("craft" if not made.is_empty() else "ui_click", -6.0)
+			G.notify.emit(("Crafted for the %s: %s" % [gad["product"], ", ".join(PackedStringArray(made))]) if not made.is_empty() else "Nothing you can craft for the %s right now" % gad["product"],
+				UITheme.GOOD if not made.is_empty() else UITheme.TEXT_DIM), 0)
+		cr.disabled = n_craft == 0
+		cr.tooltip_text = "CRAFT WHAT I CAN: everything this build still lacks that you can make and afford now (set pieces, lane parts, re-forges, the exotic upgrade, mutations). Spends freely, no reserve."
+		row2.add_child(cr)
 
 
 # ----------------------------------------------------------------------- ADD GOAL
-const ADD_KINDS := ["rep", "favor", "unlock", "mats", "exo", "bp", "contract", "threat", "cash", "gear"]
+const ADD_KINDS := ["rep", "favor", "unlock", "still", "mats", "exomat", "shards", "exo", "bp", "contract", "threat", "cash", "gear"]
 
 
 func _add_form(kit: PanelKit) -> void:
@@ -348,6 +366,39 @@ func _add_form(kit: PanelKit) -> void:
 			row.add_child(_option("GoalAmount", am.map(func(n): return UITheme.grouped(n)), maxi(0, am.find(int(_form["amount"]))), func(idx): _form["amount"] = am[idx]))
 			if not am.has(int(_form["amount"])):
 				_form["amount"] = am[0]
+		"still":                                          # v0.9.6: a new fuel's still
+			var sf: Array = FuelDB.ORDER.filter(func(f): return not G.fuel_built(f) and not (FuelDB.FUELS[f].get("blueprint", {}) as Dictionary).is_empty())
+			if sf.is_empty():
+				_small(kit, "EVERY FUEL'S STILL IS BUILT.", UITheme.GOOD)
+				return
+			if not sf.has(String(_form["sfuel"])):
+				_form["sfuel"] = sf[0]
+			row.add_child(_option("GoalFuel", sf.map(func(f): return "%s (%s)" % [FuelDB.FUELS[f]["name"], WorldDB.DESTINATIONS[FuelDB.FUELS[f]["blueprint"]["dest"]]["name"]]),
+				sf.find(_form["sfuel"]), func(idx):
+					_form["sfuel"] = sf[idx]
+					_rebuild()))
+			var sbp: Dictionary = FuelDB.FUELS[_form["sfuel"]]["blueprint"]
+			_small(kit, "%s: ITS BLUEPRINT COMES FROM REACHING THREAT %d AT %s AND GETTING OUT%s; THEN THE HANDS BUILD THE STILL (OPENING A PLOT IF THE YARD IS FULL)." % [
+				String(FuelDB.FUELS[_form["sfuel"]]["name"]).to_upper(), int(sbp["threat"]), String(WorldDB.DESTINATIONS[sbp["dest"]]["name"]).to_upper(),
+				" (BLUEPRINT OWNED)" if G.still_blueprints.has(_form["sfuel"]) else ""], UITheme.TEXT_DIM)
+		"shards":                                         # v0.9.6
+			var sam := [30, 100, 250, 500, 1000]
+			row.add_child(_option("GoalAmount", sam.map(func(n): return "%d shards" % n), maxi(0, sam.find(int(_form["shards"]))), func(idx): _form["shards"] = sam[idx]))
+			_small(kit, "HAVE %d. THE HANDS BREAK DOWN SPARE SET PIECES (A COPY OF ONE YOU HAVE AS GOOD OR BETTER, THAT NOBODY WEARS, NO ORDER OR LOADOUT WANTS AND ISN'T LOCKED), THEN FARM ELITES FOR MORE." % G.shards, UITheme.TEXT_DIM)
+		"exomat":                                         # v0.9.6: stockpile an exotic material
+			var xs: Array = ExoticDB.MAT_ORDER
+			if not xs.has(String(_form["xmat"])):
+				_form["xmat"] = xs[0]
+			row.add_child(_option("GoalExoMat", xs.map(func(m): return "%s (%s)" % [ExoticDB.MATERIALS[m]["name"], WorldDB.DESTINATIONS[ExoticDB.MATERIALS[m]["dest"]]["name"]]),
+				xs.find(_form["xmat"]), func(idx):
+					_form["xmat"] = xs[idx]
+					_rebuild()))
+			var xam := [24, 50, 100, 250, 500, 1000]
+			row.add_child(_option("GoalAmount", xam.map(func(n): return "%d" % n), maxi(0, xam.find(int(_form["xamount"]))), func(idx): _form["xamount"] = xam[idx]))
+			var xm: Dictionary = ExoticDB.MATERIALS[_form["xmat"]]
+			_small(kit, "%s DROPS AT %s FROM THREAT %d (MORE A DROP THE DEEPER YOU START), AND ITS BOSS DROPS A PILE. HAVE %d. AN EXOTIC PART OF RANK I, II, III TAKES %d, %d, %d." % [
+				String(xm["name"]).to_upper(), String(WorldDB.DESTINATIONS[xm["dest"]]["name"]).to_upper(), ExoticDB.DROP_FROM, int(G.exo_mats.get(_form["xmat"], 0)),
+				int(ExoticDB.RANK_MAT[1]), int(ExoticDB.RANK_MAT[2]), int(ExoticDB.RANK_MAT[3])], Color(String(xm["color"])))
 		"exo", "bp":
 			if String(_form["fuel"]) == "" or not FuelDB.FUELS.has(_form["fuel"]):
 				_form["fuel"] = String(G.tanks[0]["fuel"]) if not G.tanks.is_empty() and String(G.tanks[0]["fuel"]) != "" else String(FuelDB.ORDER[0])
@@ -400,6 +451,9 @@ func _form_goal() -> Dictionary:
 		"favor": return {"kind": "favor", "fac": f["fac"], "amount": f["amount"]}
 		"unlock": return {"kind": "unlock", "dest": f["dest"]}
 		"mats": return {"kind": "mats", "mat": f["mat"], "amount": f["amount"]}
+		"exomat": return {"kind": "exomat", "mat": f["xmat"], "amount": f["xamount"]}
+		"shards": return {"kind": "shards", "amount": f["shards"]}
+		"still": return {"kind": "still", "fuel": f["sfuel"]}
 		"exo", "bp": return {"kind": f["kind"], "exo": ExoticDB.id_of(String(f["fuel"]), String(f["slot"]), int(f["rank"])), "count": 1}
 		"contract": return {"kind": "contract", "fac": f["fac"], "count": f["count"]}
 		"threat": return {"kind": "threat", "threat": f["threat"], "dest": f["dest"] if GameState.dest_unlocked(String(f["dest"])) or String(f["dest"]) == "" else ""}
@@ -633,7 +687,7 @@ func _kitchen(kit: PanelKit) -> void:
 		var miss := G.feast_missing(G.feast_auto)
 		_small(kit, ("STILL NEEDS " + ", ".join(PackedStringArray(miss)) + ".") if not miss.is_empty() else "READY TO COOK.", UITheme.TEXT_DIM if not miss.is_empty() else UITheme.GOOD)
 	kit.sep()
-	_small(kit, "THE COUNTER: CATS COME TO THE TRUCK AND THE STOCK SELLS BY ITSELF. HIGH FIVES ARE YOURS.", UITheme.TEXT_DIM)
+	_small(kit, "THE COUNTER: CATS COME TO THE TRUCK AND THE STOCK SELLS BY ITSELF. HIGH FIVES ARE YOURS, OR THE HIGH-FIVE MACHINE'S (BUILT AT THE CAT COUNTER): %s." % ("ON" if GameState.five_machine_running() else ("OFF" if int(GameState.upgrades.get("five_machine", 0)) >= 1 else "NOT BUILT")), UITheme.TEXT_DIM)
 
 
 # ----------------------------------------------------------------------- YARD

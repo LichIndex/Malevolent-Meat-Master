@@ -1,12 +1,12 @@
 class_name CraftTab
 extends Control
 ## v0.7.7: the CRAFT tab (the Workbench's crafting pages, which used to share a narrow column
-## of the Production tab). Left: the page (PARTS, SET BLUEPRINTS, EXOTICS, BENCH & LIBRARY), and
+## of the Production tab). Left: the page (PARTS, SET BLUEPRINTS, EXOTICS, BENCH), and
 ## for PARTS the slot and tier, for EXOTICS (v0.7.8) the fuel and slot. Right: the page laid out
 ## in two columns of cards. The actions and texts are WorkbenchPanel's (exotics: GameState's).
 
 const PAGES := ["PARTS", "SETS", "EXOTICS", "BENCH"]
-const PAGE_NAMES := {"PARTS": "PARTS", "SETS": "SET BLUEPRINTS", "EXOTICS": "EXOTICS", "BENCH": "BENCH & LIBRARY"}
+const PAGE_NAMES := {"PARTS": "PARTS", "SETS": "SET BLUEPRINTS", "EXOTICS": "EXOTICS", "BENCH": "BENCH"}
 const CARD_W := 356.0
 
 var wb := WorkbenchPanel.new()
@@ -318,4 +318,4 @@ func _craft_exotic(id: String) -> void:
 func _bench() -> void:
 	var g := _grid()
 	wb.bench_upgrades(_card(g))
-	wb.bench_library(_card(g))
+	wb.bench_blueprints(_card(g))

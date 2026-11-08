@@ -258,6 +258,7 @@ Mutators make the endgame harder and richer. Infested runs (past threat 21, `End
 | `cool_pct` | Faster (negative: slower) cooling. | No, all fuels only |
 | `swap_pct` | Tank swap time (negative = faster). | No, all fuels only |
 | `mounts_flat` | Extra tank mounts, up to 4 (not a percent). | No, all fuels only |
+| `react_pct` | Stronger fuel reactions: the reaction this fuel sets off when another lands on a mutant burning with it (and its share of a combo). | Yes |
 
 ### Mechanics
 

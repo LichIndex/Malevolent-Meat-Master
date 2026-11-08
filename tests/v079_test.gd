@@ -60,9 +60,9 @@ func _hub() -> Node:
 func _identity() -> void:
 	var dir := String(ProjectSettings.get_setting("application/config/custom_user_dir_name"))
 	# (v0.7.10 runs these checks too)
-	check(dir in ["MalevolentMeatMaster_v079", "MalevolentMeatMaster_v0710", "MalevolentMeatMaster_v0711", "MalevolentMeatMaster_v0712", "MalevolentMeatMaster_v080", "MalevolentMeatMaster_v081", "MalevolentMeatMaster_v082", "MalevolentMeatMaster_v083", "MalevolentMeatMaster_v084", "MalevolentMeatMaster_v085", "MalevolentMeatMaster_v086", "MalevolentMeatMaster_v087", "MalevolentMeatMaster_v088", "MalevolentMeatMaster_v089", "MalevolentMeatMaster_v090", "MalevolentMeatMaster_v091", "MalevolentMeatMaster_v092", "MalevolentMeatMaster_v093"] and GameState.SAVE_PATH == "user://meatmaster_%s_save.json" % dir.trim_prefix("MalevolentMeatMaster_"), "this build keeps its own save folder and file")
-	check(str(GameState.OLD_SAVES[0][0]) in ["v0.7.8", "v0.7.9", "v0.7.10", "v0.7.11", "v0.7.12", "v0.8.0", "v0.8.1", "v0.8.2", "v0.8.3", "v0.8.4", "v0.8.5", "v0.8.6", "v0.8.7", "v0.8.8", "v0.8.9", "v0.9.0", "v0.9.1", "v0.9.2"] and GameState.OLD_SAVES.any(func(e): return str(e[2]) == "meatmaster_v078_save.json"), "the newest older build's save is offered first, and v0.7.8 is on the list")
-	check(Wiki._version() in ["v0.7.9", "v0.7.10", "v0.7.11", "v0.7.12", "v0.8.0", "v0.8.1", "v0.8.2", "v0.8.3", "v0.8.4", "v0.8.5", "v0.8.6", "v0.8.7", "v0.8.8", "v0.8.9", "v0.9.0", "v0.9.1", "v0.9.2", "v0.9.3"], "the guide is for this build")
+	check(dir in ["MalevolentMeatMaster_v079", "MalevolentMeatMaster_v0710", "MalevolentMeatMaster_v0711", "MalevolentMeatMaster_v0712", "MalevolentMeatMaster_v080", "MalevolentMeatMaster_v081", "MalevolentMeatMaster_v082", "MalevolentMeatMaster_v083", "MalevolentMeatMaster_v084", "MalevolentMeatMaster_v085", "MalevolentMeatMaster_v086", "MalevolentMeatMaster_v087", "MalevolentMeatMaster_v088", "MalevolentMeatMaster_v089", "MalevolentMeatMaster_v090", "MalevolentMeatMaster_v091", "MalevolentMeatMaster_v092", "MalevolentMeatMaster_v093", "MalevolentMeatMaster_v094", "MalevolentMeatMaster_v095", "MalevolentMeatMaster_v096", "MalevolentMeatMaster_v097"] and GameState.SAVE_PATH == "user://meatmaster_%s_save.json" % dir.trim_prefix("MalevolentMeatMaster_"), "this build keeps its own save folder and file")
+	check(str(GameState.OLD_SAVES[0][0]) in ["v0.7.8", "v0.7.9", "v0.7.10", "v0.7.11", "v0.7.12", "v0.8.0", "v0.8.1", "v0.8.2", "v0.8.3", "v0.8.4", "v0.8.5", "v0.8.6", "v0.8.7", "v0.8.8", "v0.8.9", "v0.9.0", "v0.9.1", "v0.9.2", "v0.9.3", "v0.9.4", "v0.9.5", "v0.9.6"] and GameState.OLD_SAVES.any(func(e): return str(e[2]) == "meatmaster_v078_save.json"), "the newest older build's save is offered first, and v0.7.8 is on the list")
+	check(Wiki._version() in ["v0.7.9", "v0.7.10", "v0.7.11", "v0.7.12", "v0.8.0", "v0.8.1", "v0.8.2", "v0.8.3", "v0.8.4", "v0.8.5", "v0.8.6", "v0.8.7", "v0.8.8", "v0.8.9", "v0.9.0", "v0.9.1", "v0.9.2", "v0.9.3", "v0.9.4", "v0.9.5", "v0.9.6", "v0.9.7"], "the guide is for this build")
 	var mm := (load("res://scenes/main_menu.tscn") as PackedScene).instantiate()
 	var foot := ""
 	for l in mm.find_children("*", "Label", true, false):
@@ -95,8 +95,8 @@ func _ads() -> void:
 			var lane := String(a["lanes"].get(slot, ""))
 			if not ItemDB.ARCHETYPES.has(lane) or ItemDB.ARCHETYPES[lane]["slot"] != slot:
 				why += " lane:" + slot
-		if not ItemDB.ARCHETYPES.has(a["mod"]) or ItemDB.ARCHETYPES[a["mod"]]["slot"] != "tankmod":
-			why += " mod"
+		if a.has("mod"):
+			why += " mod (v0.9.7: tank mods are gone)"
 		var ks := BuildAds.key_slot(a)
 		if ks != "" and (not ItemDB.KEYSTONES.has(BuildAds.key_id(a)) or ItemDB.KEYSTONES[BuildAds.key_id(a)]["slot"] != ks):
 			why += " keystone"
@@ -127,13 +127,13 @@ func _ads() -> void:
 	check(gu["name"] == ExoticDB.get_exotic(gb["upgrade"]["exotic"])["name"] and is_equal_approx(float(gu["gain"]), float(gb["upgrade"]["gain"])),
 		"the Grease Bomber's upgrade: %s, %+.2f in the lab" % [gu["name"], float(gu["gain"])])
 	check(BuildAds.slot_part(gb, "line")["kind"] == "keystone" and BuildAds.slot_part(gb, "line")["name"] == "Blood Line" and BuildAds.slot_part(gb, "nozzle")["name"] == BuildAds.lane_name(gb["lanes"]["nozzle"])
-		and BuildAds.slot_part(gb, "tankmod")["name"] == "Jerrycan", "slot_part: a keystone in its slot, lanes elsewhere, the tank mod")
+		, "slot_part: a keystone in its slot, lanes elsewhere")
 	var fc := BuildAds.get_ad("fry_cook")
 	check(BuildAds.key_slot(fc) == "" and BuildAds.slot_part(fc, "igniter")["kind"] == "lane", "the Fry Cook has no keystone (the Frost Miser had none until v0.9.0)")
 	var bj := BuildAds.get_ad("bandolier_juggler")
-	check(BuildAds.slot_part(bj, "tankmod")["kind"] == "keystone" and BuildAds.slot_part(bj, "tankmod")["name"] == "Shoggoth Bladder", "the Bandolier's keystone is a tank mod")
+	check(BuildAds.key_slot(bj) == "", "v0.9.7: the Bandolier's keystone was a tank mod, so it has none now")
 	check(BuildAds.of_arch("Miser").size() == 12 and BuildAds.of_arch("").size() == 60, "filtering by style")
-	check(BuildAds.spec_text(gb).contains("Blood Line (keystone)") and BuildAds.spec_text(gb).contains("Tank Mod Jerrycan"), "a one-line spec")
+	check(BuildAds.spec_text(gb).contains("Blood Line (keystone)") and not BuildAds.spec_text(gb).contains("Tank Mod"), "a one-line spec")
 
 
 ## Every ad is the lab's build of the same name, part for part (tools/balance/builds.py BUILDS until
@@ -157,8 +157,8 @@ func _lab_match() -> void:
 		if a["fuels"] != p["fuels"]: why += " fuels"
 		for slot in ItemDB.SLOTS:
 			if String(a["lanes"][slot]) != String(p["lanes"][slot]): why += " lanes:" + slot
-		if a["key"] != (p["key"] if p["key"] is Array else []): why += " key"
-		if a["mod"] != p["mod"]: why += " mod"
+		var pk: Array = p["key"] if p["key"] is Array and String(p["key"][0]) != "tankmod" else []     # v0.9.7: a tank keystone is dropped
+		if a["key"] != pk: why += " key"
 		if a["aff"] != p["aff"]: why += " aff"
 		if why != "":
 			bad.append(id + why)
@@ -173,7 +173,7 @@ func _check() -> void:
 	var nzl := String(gb["lanes"]["nozzle"])
 	var ck := BuildAds.check(gb)
 	var nm := BuildAds.mutations(gb).size()                 # (v0.9.2: and the mutations it seeks)
-	check(ck["total"] == 8 + 1 + 2 + nm, "the Grease Bomber's box: 7 slots and the tank mod, the set, two fuels (%d)" % ck["total"])
+	check(ck["total"] == 7 + 1 + 2 + nm, "the Grease Bomber's box: 7 slots, the set, two fuels (%d)" % ck["total"])
 	check(ck["fuels"][0]["have"] == G.fuel_built("fuel_lard") and not ck["fuels"][1]["have"], "a fuel counts when you have its still")
 	var noz: Dictionary = ck["lines"].filter(func(l): return l["slot"] == "nozzle")[0]
 	check(not noz["have"] and noz["name"] == BuildAds.lane_name(nzl), "no %s nozzle yet: NEED" % BuildAds.lane_name(nzl))
@@ -243,12 +243,12 @@ func _tab() -> void:
 	var how := sr.find_child("How", true, false) as RichTextLabel
 	check(how != null and how.get_parsed_text().contains("GREASE FIRE SET") and how.get_parsed_text().contains("BLOOD LINE KEYSTONE"), "HOW IT WORKS explains the set and the keystone")
 	var box := sr.find_child("Box", true, false) as GridContainer
-	check(box != null and box.columns == 3 and box.get_child_count() == 3 * (8 + 1 + 2 + BuildAds.mutations(gb).size()), "WHAT'S IN THE BOX: 8 slots, the set, its mutations and 2 fuels, three columns (%d cells)" % (box.get_child_count() if box else -1))
+	check(box != null and box.columns == 3 and box.get_child_count() == 3 * (7 + 1 + 2 + BuildAds.mutations(gb).size()), "WHAT'S IN THE BOX: 7 slots, the set, its mutations and 2 fuels, three columns (%d cells)" % (box.get_child_count() if box else -1))
 	var cells := []
 	for c in box.get_children():
 		if c is Label:
 			cells.append((c as Label).text)
-	check(cells.has("BLOOD LINE (KEYSTONE)") and cells.has("%s LANE" % BuildAds.lane_name(nzl).to_upper()) and cells.has("JERRYCAN ON EVERY TANK") and cells.has("4 GREASE FIRE PIECES, IN ANY SLOTS"), "with the keystone, the lanes, the tank mod and the set")
+	check(cells.has("BLOOD LINE (KEYSTONE)") and cells.has("%s LANE" % BuildAds.lane_name(nzl).to_upper()) and not cells.any(func(c): return String(c).contains("EVERY TANK")) and cells.has("4 GREASE FIRE PIECES, IN ANY SLOTS"), "with the keystone, the lanes and the set (no tank mod)")
 	check(cells.has("NEED") and (sr.find_child("SetMark", true, false) as Label).text == "0/4", "marked NEED on a new game, set 0/4")
 	var up := sr.find_child("Upgrade", true, false) as RichTextLabel
 	var gu := BuildAds.upgrade(gb)
@@ -314,5 +314,5 @@ func _guide() -> void:
 	check(not p.is_empty() and p["title"] == "The Showroom (tested builds)", "the guide has a Showroom page")
 	var md: String = p["md"]
 	check(BuildAds.all().all(func(a): return md.contains("### " + a["product"]) and md.contains("%.1f" % float(a["lab"]))), "with every ad and its lab number")
-	check(md.contains("Blood Line (keystone)") and md.contains("Shoggoth Bladder (keystone) on the first tank") and md.contains("**Exotic upgrade:** %s" % BuildAds.upgrade(BuildAds.get_ad("frost_miser"))["name"]), "its parts tables and upgrades")
+	check(md.contains("Blood Line (keystone)") and not md.contains("Shoggoth Bladder") and md.contains("**Exotic upgrade:** %s" % BuildAds.upgrade(BuildAds.get_ad("frost_miser"))["name"]), "its parts tables and upgrades")
 	check(Wiki.markdown().contains("## The Showroom (tested builds)"), "and so does WIKI.md")

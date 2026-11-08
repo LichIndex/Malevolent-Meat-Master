@@ -1,0 +1,211 @@
+extends Node
+## v0.9.6 checks (automation audit): an Exotic materials goal stockpiles one exotic material at its
+## home map (opening the map first, from threat ExoticDB.DROP_FROM, on either list); the Automation
+## tab offers it; an exotic part goal short of Sprinkles farms them instead of waiting; a shard
+## shortage says where shards come from.
+##   godot --headless --path . res://tests/v096_test.tscn
+
+const TEST_SAVE := "user://v096_test_save.json"
+
+var passed := 0
+var failed := 0
+
+
+func check(cond: bool, what: String) -> void:
+	if cond:
+		passed += 1
+		print("PASS ", what)
+	else:
+		failed += 1
+		print("FAIL ", what)
+
+
+func _ready() -> void:
+	GameState.save_path = TEST_SAVE
+	GameState.slot_base = TEST_SAVE
+	GameState.autosave = false
+	await _frames(1)
+	_identity()
+	_goal()
+	_exo_shortfalls()
+	_still()
+	_shards()
+	await _tab()
+	var real := ProjectSettings.globalize_path(TEST_SAVE)
+	for f in DirAccess.get_files_at(real.get_base_dir()):
+		if f.begins_with(real.get_file().trim_suffix(".json")):
+			DirAccess.remove_absolute(real.get_base_dir().path_join(f))
+	print("v0.9.6 checks: %d passed, %d failed" % [passed, failed])
+	get_tree().quit(1 if failed > 0 else 0)
+
+
+func _frames(n := 2) -> void:
+	for i in n:
+		await get_tree().process_frame
+
+
+func _identity() -> void:
+	var dir := String(ProjectSettings.get_setting("application/config/custom_user_dir_name"))
+	check(dir in ["MalevolentMeatMaster_v096", "MalevolentMeatMaster_v097"] and GameState.SAVE_PATH == "user://meatmaster_%s_save.json" % dir.trim_prefix("MalevolentMeatMaster_"), "this build keeps its own save folder and file")
+	var e: Array = GameState.OLD_SAVES[GameState.OLD_SAVES.find_custom(func(x): return str(x[0]) == "v0.9.5")]
+	check(str(GameState.OLD_SAVES[0][0]) in ["v0.9.5", "v0.9.6"] and str(e[2]) == "meatmaster_v095_save.json" and e.size() == 5 and int(e[4]) == 3, "a v0.9.5 save is offered, slot by slot")
+	check(Wiki._version() in ["v0.9.6", "v0.9.7"], "the guide is for this build")
+	var mm := (load("res://scenes/main_menu.tscn") as PackedScene).instantiate()
+	check((mm.get_node("Footer") as Label).text.begins_with(Wiki._version()), "the main menu says this build")
+	mm.free()
+
+
+## A strong kit (T4 Malevolent lanes, four tanks) and every map open.
+func _strong() -> void:
+	var G := GameState
+	G.new_game()
+	for id in ["line_gusher_t4", "nozzle_fan_t4", "chassis_rack_t4", "pump_booster_t4", "igniter_flash_t4", "filter_distiller_t4", "shroud_vent_t4"]:
+		var it := G.make_item(id, 4, [])
+		G.stash.append(it)
+		G.equip(it["uid"])
+	G.stats["best_threat"] = 40
+	for d in WorldDB.DEST_ORDER:
+		G.best_threat_at[d] = 30
+	G.upgrades["engine"] = int(WorldDB.UPGRADES["engine"]["max"])
+	for f in WorldDB.FACTIONS:
+		G.rep[f] = float(Balance.REP_LEVELS[Balance.REP_LEVELS.size() - 1])
+
+
+func _goal() -> void:
+	var G := GameState
+	G.new_game()
+	var mat := "exo_tallow"
+	var md := String(ExoticDB.MATERIALS[mat]["dest"])
+	check(G.GOAL_KINDS.has("exomat") and G.GOAL_KIND_NAMES.has("exomat") and G.crew_can("exomat"), "Exotic materials is a goal, on either list")
+	check(G.add_goal({"kind": "exomat", "mat": mat, "amount": 50}) and G.add_goal({"kind": "exomat", "mat": "exo_amber", "amount": 100}, "crew"), "it goes on the 8-Ball's list and the crew's")
+	check(not G.add_goal({"kind": "exomat", "mat": "scrap", "amount": 50}), "but only for an exotic material")
+	var g: Dictionary = G.goals().filter(func(x): return G.goal_kind(x) == "exomat")[0]
+	check(G.goal_label(g) == "50 Tallow Brick", "it reads '%s'" % G.goal_label(g))
+	var p := G.goal_plan(g)
+	check(not G.dest_unlocked(md) and String(p.get("why", p.get("blocked", ""))).contains("Tallow Brick"), "its home map shut: it opens it first (%s)" % str(p))
+	_strong()
+	G.exo_mats[mat] = 10
+	g = {"kind": "exomat", "mat": mat, "amount": 50}
+	p = G.goal_plan(g)
+	check(String(p.get("blocked", "")).contains("drops from threat %d at Bloat Marsh" % ExoticDB.DROP_FROM) or p.has("dest"),
+		"where the kit can't reach threat %d there, it says so: %s" % [ExoticDB.DROP_FROM, str(p)])
+	var keep_tough := Balance.TUNE_TOUGH                 # (a kit that holds far deeper: weaker mutants)
+	Balance.TUNE_TOUGH = 0.01
+	p = G.goal_plan(g)
+	Balance.TUNE_TOUGH = keep_tough
+	check(G.dest_unlocked(md) and String(p.get("dest", "")) == md and String(p.get("start", "")) == "drop" and String(p.get("why", "")).contains("10 of 50"),
+		"open, it farms the home map from where it drops: %s" % str(p))
+	check(is_equal_approx(G.goal_progress(g), 0.2) and not G.goal_done(g), "a fifth of the way there")
+	G.exo_mats[mat] = 50
+	check(G.goal_done(g) and G.goal_plan(g).get("done", false), "done with 50 in the stores")
+	G.exo_mats[mat] = 0
+	G.add_exo_mat(mat, 7, "test")
+	check(G._goal_metric(g) == 7.0, "a run that brings some moves it")
+
+
+func _exo_shortfalls() -> void:
+	var G := GameState
+	_strong()
+	var xid := "exo_lard_nozzle_1"
+	var ex := ExoticDB.get_exotic(xid)
+	G.exotic_blueprints = [xid]
+	G.exo_mats[String(ex["material"])] = 999
+	for m in WorldDB.MAT_ORDER:
+		G.mats[m] = 99999.0
+	G.shards = 999
+	G.cash = 0
+	var p := G.goal_plan({"kind": "exo", "exo": xid, "count": 1})
+	check(String(p.get("why", "")).contains("to craft") and String(p.get("why", "")).contains("Sprinkles"), "an exotic part short of Sprinkles farms them: %s" % str(p))
+	G.cash = 10000000
+	G.shards = 0
+	p = G.goal_plan({"kind": "exo", "exo": xid, "count": 1})
+	check(String(p.get("blocked", "")).contains("Blueprint Shards") and String(p.get("blocked", "")).contains("break down"), "short of shards, it says where they come from: %s" % str(p))
+	G.shards = 999
+	check(String(G.goal_plan({"kind": "exo", "exo": xid, "count": 1}).get("act", "")) == "exo_craft", "with everything, it crafts")
+
+
+## A new fuel's still: its blueprint, then the still.
+func _still() -> void:
+	var G := GameState
+	G.new_game()
+	var f := "fuel_napalm"
+	var bp: Dictionary = FuelDB.FUELS[f]["blueprint"]
+	check(G.add_goal({"kind": "still", "fuel": f}) and not G.add_goal({"kind": "still", "fuel": f}, "crew") and not G.crew_can("still"), "a still goal goes on the 8-Ball's list only")
+	check(not G.add_goal({"kind": "still", "fuel": "fuel_lard"}), "(not for Lard, built from the start)")
+	var g := {"kind": "still", "fuel": f}
+	check(G.goal_label(g) == "the Swamp Napalm still", "it reads '%s'" % G.goal_label(g))
+	_strong()
+	var keep_tough := Balance.TUNE_TOUGH
+	Balance.TUNE_TOUGH = 0.01
+	var p := G.goal_plan(g)
+	check(String(p.get("dest", "")) == String(bp["dest"]) and String(p.get("start", "")) == "push" and int(p.get("truck_at", 0)) == int(bp["threat"]),
+		"first the blueprint: a run at its map that pushes to threat %d: %s" % [int(bp["threat"]), str(p)])
+	check(int(G._goal_truck(p, String(bp["dest"]))) == int(bp["threat"]), "the truck starts at the blueprint's threat")
+	Balance.TUNE_TOUGH = keep_tough
+	G.still_blueprints.append(f)
+	G.cash = 0
+	p = G.goal_plan(g)
+	check(String(p.get("why", p.get("blocked", ""))).contains("to build the Swamp Napalm still") or String(p.get("why", "")).contains("still plot"), "with the blueprint and no Sprinkles, it farms them: %s" % str(p))
+	G.cash = 100000000
+	for m in WorldDB.MAT_ORDER:
+		G.mats[m] = 99999.0
+	p = G.goal_plan(g)
+	check(String(p.get("act", "")) in ["build_still", "expand"], "then it builds (or opens a plot): %s" % str(p))
+	for i in 3:
+		p = G.goal_plan(g)
+		if p.has("act"):
+			G._goal_act(p)
+	check(G.fuel_built(f) and G.goal_done(g), "and the still is built")
+
+
+## Blueprint Shards: spares broken down first, then elites farmed.
+func _shards() -> void:
+	var G := GameState
+	G.new_game()
+	var g := {"kind": "shards", "amount": 999}
+	check(G.add_goal(g) and G.add_goal(g, "crew") and G.goal_label(g) == "999 Blueprint Shards", "a Blueprint Shards goal, on either list")
+	var piece := String(SetDB.SETS["foundry"]["pieces"][0])
+	var a := G.make_item(piece, 4, [])
+	var b := G.make_item(piece, 2, [])
+	var c := G.make_item(piece, 1, [])
+	c["locked"] = true
+	G.stash.append_array([a, b, c])
+	var sp := G.spare_set_pieces().map(func(it): return int(it["uid"]))
+	check(sp == [int(b["uid"])], "a spare is a worse copy, not locked: the best copy and a locked one stay (%s)" % str(sp))
+	var p := G.goal_plan(g)
+	check(String(p.get("act", "")) == "break_spares", "it breaks the spares down first: %s" % str(p))
+	var before := G.shards
+	G._goal_act(p)
+	check(G.shards > before and G.find_item(int(b["uid"])).is_empty() and not G.find_item(int(a["uid"])).is_empty() and not G.find_item(int(c["uid"])).is_empty(),
+		"for shards (%d -> %d), keeping the best copy and the locked one" % [before, G.shards])
+	p = G.goal_plan(g)
+	check(p.has("dest") and String(p.get("why", "")).contains("Blueprint Shards"), "with no spares, it farms the deepest place the kit holds: %s" % str(p))
+	G.shards = 999
+	check(G.goal_done(g), "done at 999")
+
+
+func _tab() -> void:
+	GameState.new_game()
+	GameState.hire_eightball()
+	var tab: Control = load("res://scripts/ui/automation_tab.gd").new()
+	tab.size = Vector2(1280, 640)
+	add_child(tab)
+	await _frames(3)
+	var kinds := tab.find_child("GoalKind", true, false) as OptionButton
+	var names := []
+	if kinds:
+		for i in kinds.item_count:
+			names.append(kinds.get_item_text(i))
+	check(names.has("EXOTIC MATERIALS") and names.has("BLUEPRINT SHARDS") and names.has("A NEW FUEL'S STILL"), "ADD A GOAL offers EXOTIC MATERIALS, BLUEPRINT SHARDS and A NEW FUEL'S STILL (%s)" % ", ".join(PackedStringArray(names)))
+	tab.set("_form", (tab.get("_form") as Dictionary).merged({"kind": "exomat"}, true))
+	tab.call("_rebuild")
+	await _frames(3)
+	var mats := tab.find_child("GoalExoMat", true, false) as OptionButton
+	check(mats != null and mats.item_count == ExoticDB.MAT_ORDER.size() and mats.get_item_text(0).contains("(BLOAT MARSH)"), "with each material and its home map")
+	var add := tab.find_child("GoalAdd", true, false) as Button
+	if add:
+		add.pressed.emit()
+	await _frames(2)
+	check(GameState.goals().any(func(x): return GameState.goal_kind(x) == "exomat"), "and ADD puts it on the list")
+	tab.queue_free()
+	await _frames(1)

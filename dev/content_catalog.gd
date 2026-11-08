@@ -54,12 +54,13 @@ func _main_stat(p: Dictionary) -> String:
 			if float(p.get("heat_pct", 0.0)) != 0.0:
 				t += ", %s heat" % pct(p["heat_pct"])
 			return t
-		"chassis": return "%d tank mount%s" % [int(p["mounts"]), "" if int(p["mounts"]) == 1 else "s"]
+		"chassis":
+			var cap := float(Balance.CHASSIS_CAPACITY[clampi(int(p.get("tier", 0)), 0, 4)])
+			return "%d tank mount%s%s" % [int(p["mounts"]), "" if int(p["mounts"]) == 1 else "s", (", %s tank capacity" % pct(cap)) if cap > 0.0 else ""]
 		"pump": return "%s flow" % pct(p["pressure"])
 		"igniter": return "%s burn duration" % pct(p["burn_pct"])
 		"filter": return "%s stack damage" % pct(p["potency_pct"])
 		"shroud": return "%d heat cap, cools %d/s" % [int(p["heat_cap"]), int(p["cool"])]
-		"tankmod": return "%s tank capacity" % pct(p["capacity_pct"])
 	return ""
 
 
@@ -86,7 +87,7 @@ func _tiers(md: PackedStringArray) -> void:
 	md.append("")
 	md.append("| Slot | T1 | T2 | T3 | T4 |")
 	md.append("|---|---|---|---|---|")
-	for slot in ItemDB.SLOTS + ["tankmod"]:
+	for slot in ItemDB.SLOTS:
 		var cells := PackedStringArray()
 		for t in range(1, 5):
 			var b := ItemDB.TIERS.baseline(slot, t)
@@ -114,7 +115,7 @@ func _lanes(md: PackedStringArray) -> void:
 	md.append("## Archetype lanes")
 	md.append("")
 	md.append("Each lane exists at T1-T4 (part id `<slot>_<lane>_t<tier>`). ▲ lines are benefits and scale with quality; ▼ lines are drawbacks and don't. The first lane of each slot is known from the start; the others are learned by scrapping one of their parts.")
-	for slot in ItemDB.SLOTS + ["tankmod"]:
+	for slot in ItemDB.SLOTS:
 		md.append("")
 		md.append("### %s" % ItemDB.SLOT_NAMES[slot])
 		md.append("")

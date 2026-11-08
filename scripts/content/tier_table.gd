@@ -15,7 +15,6 @@ extends Resource
 @export var filter_potency: PackedFloat32Array = PackedFloat32Array([0.12, 0.18, 0.24, 0.32])
 @export var shroud_heat_cap: PackedFloat32Array = PackedFloat32Array([130, 150, 170, 200])
 @export var shroud_cool: PackedFloat32Array = PackedFloat32Array([32, 36, 42, 50])
-@export var tankmod_capacity: PackedFloat32Array = PackedFloat32Array([0.30, 0.60, 1.00, 1.60])
 ## Cash cost to craft a part of each tier.
 @export var cost: PackedInt32Array = PackedInt32Array([450, 1200, 3200, 12000])
 
@@ -36,5 +35,4 @@ func baseline(slot: String, tier: int) -> Dictionary:
 		"shroud":
 			d["heat_cap"] = float(shroud_heat_cap[i])
 			d["cool"] = float(shroud_cool[i])
-		"tankmod": d["capacity_pct"] = float(tankmod_capacity[i])
 	return d

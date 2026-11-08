@@ -396,6 +396,10 @@ const UPGRADES := {
 				     "desc": "Raises the taste ceiling past 5 for extreme fads.", "cost": {"cash": [4000, 3.0], "chem": 40}},
 	"cat_queue":    {"name": "Bigger Counter", "where": "cats", "max": 6, "icon": "icon_cat",
 				     "desc": "+5 cats can wait in line per level.", "cost": {"cash": [150, 1.6], "scrap": 3}, "band": "scrap"},
+	# v0.9.7: high-fives the cat on the counter by itself, at half the rate cats arrive
+	"five_machine": {"name": "High-Five Machine", "where": "cats", "max": 1, "icon": "icon_cat",
+				     "desc": "A spring-loaded paw high-fives the cat on the counter by itself, at half the rate cats arrive (offline too). Switch it off at the counter to keep cats for hiring.",
+				     "cost": {"cash": [3000, 1.0], "scrap": 40, "bits": 20}},
 }
 
 ## v0.8.2: the second band. A building with "band" (its material) goes BAND_LEVELS past its max.
@@ -443,6 +447,9 @@ const CATS := {
 	"calico":   {"name": "Calico cat", "reward": "rare_ingredient", "weight": 7.0, "group": "odd", "art": "cat_calico"},
 	"tuxedo":   {"name": "Tuxedo cat", "reward": "shards", "weight": 5.0, "group": "rare", "art": "cat_tuxedo"},
 	"radiant":  {"name": "Radiant cat", "reward": "mutagen", "weight": 4.0, "group": "rare", "art": "cat_radiant"},
+	# v0.9.7: an exotic material (any of the seven) and, rarest of all, a keystone
+	"hoarder":  {"name": "Hoarder cat", "reward": "exomat", "weight": 3.0, "group": "rare", "art": "cat_hoarder"},
+	"eldritch": {"name": "Eldritch cat", "reward": "keystone", "weight": 1.0, "group": "rare", "art": "cat_eldritch"},
 }
 
 ## v0.7.0: a hired cat's coat is its knack on expeditions.
@@ -456,6 +463,8 @@ const CREW_PERKS := {
 	"calico":   {"text": "1 in 4 ingredients it finds is a rare one", "short": "Rare ingredients", "rare_share": 0.25},
 	"tuxedo":   {"text": "Finds set pieces twice as often", "short": "2x set pieces", "sets": 1.0},
 	"radiant":  {"text": "Mutagen from elites from threat 10 (not 15), twice as often", "short": "Mutagen from threat 10", "mutagen_from": 10, "mutagen": 1.0},
+	"hoarder":  {"text": "Exotic materials drop twice as often on its trips", "short": "2x exotic materials", "exo": 1.0},
+	"eldritch": {"text": "Finds keystones twice as often", "short": "2x keystones", "keys": 1.0},
 }
 
 const CREW_NAMES := ["Whiskers", "Mittens", "Biscuit", "Cinder", "Soot", "Ember", "Gristle", "Marrow",

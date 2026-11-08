@@ -8,19 +8,18 @@ extends RefCounted
 ##            tier follows your best threat), plus the T0 starter parts.
 ##   SETS   - set blueprints for Blueprint Shards.
 ##   REFINE - perfect one part: raise quality, the per-affix reroll ladder
-##            (Reroll / Optimize / Recalibrate from the Library), Mutate the
+##            (Reroll / Optimize), Mutate the
 ##            behavior with Mutagen, and Re-forge it into another lane.
-##   BENCH  - Workbench upgrades, quality odds, and the Library.
+##   BENCH  - Workbench upgrades, quality odds, and the lane blueprints you know.
 
 const SUBS := ["CRAFT", "SETS", "REFINE", "BENCH"]
-const CRAFT_SLOTS := ["line", "nozzle", "chassis", "pump", "igniter", "filter", "shroud", "tankmod"]
+const CRAFT_SLOTS := ["line", "nozzle", "chassis", "pump", "igniter", "filter", "shroud"]
 const RUNG_NAMES := ["SPRINKLES", "+ MATERIALS", "+ SHARDS"]
 
 var sub := "CRAFT"
 var craft_slot := "line"
 var craft_tier := 0                 # 0 = follow max_craft_tier()
 var refine_uid := 0
-var recal_index := -1               # affix whose Library picker is open
 var host                            # v0.7.7: ProductionTab, CraftTab or RefineTab (anything with refresh_panel())
 
 
@@ -182,14 +181,54 @@ func _set_block(kit: PanelKit, sid: String) -> void:
 	var rare_locked: bool = sd.get("rare", false) and not _owns_piece_of(sid)
 	for piece in sd["pieces"]:
 		var pd: Dictionary = SetDB.PIECES[piece]
-		var label := String(pd["name"]).to_upper()
+		# v0.9.7: the set's name is in the header above, so a button names the slot; a badge on the
+		# right says whether you own one of this piece and its best tier
+		var label := String(ItemDB.SLOT_NAMES[pd["slot"]]).to_upper()
+		var row := HBoxContainer.new()
+		row.name = "Piece_" + piece
+		row.add_theme_constant_override("separation", 4)
+		kit.add_child(row)
 		if GameState.set_blueprints.has(piece):
-			kit.action("CRAFT " + label, GameState.craft_cost(piece), _craft_set.bind(piece), true, ItemDB.SLOT_ICONS[pd["slot"]])
+			var cb := kit.action("CRAFT " + label, GameState.craft_cost(piece), _craft_set.bind(piece), true, ItemDB.SLOT_ICONS[pd["slot"]])
+			cb.tooltip_text = "Craft the %s (%s): it rolls a random %s lane at your best tier (T%d)." % [pd["name"], ItemDB.SLOT_NAMES[pd["slot"]], String(ItemDB.SLOT_NAMES[pd["slot"]]).to_lower(), GameState.max_craft_tier()]
+			cb.reparent(row)
+			cb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		elif rare_locked:
-			kit.note(label + " (%s): FIND ONE PIECE%s FIRST." % [String(ItemDB.SLOT_NAMES[pd["slot"]]).to_upper(), _reward_source(sid)])
+			var n := UITheme.label(label + ": FIND ONE PIECE%s FIRST." % _reward_source(sid), 14, UITheme.TEXT_DIM)
+			n.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+			n.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			row.add_child(n)
 		else:
 			var bb := kit.action("BLUEPRINT " + label, {"shards": Balance.SET_BLUEPRINT_COST}, _buy_bp.bind(piece), true, ItemDB.SLOT_ICONS[pd["slot"]])
-			bb.tooltip_text = "%s for the %s slot" % [pd["name"], ItemDB.SLOT_NAMES[pd["slot"]]]
+			bb.tooltip_text = "The %s blueprint, for the %s slot: craft it forever after." % [pd["name"], ItemDB.SLOT_NAMES[pd["slot"]]]
+			bb.reparent(row)
+			bb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		row.add_child(_owned_badge(piece, pd))
+
+
+## v0.9.7: "✓ T3" in the tier's colour when you own the piece (its best tier; ×n when more than
+## one), or a dim "—" when you don't.
+func _owned_badge(piece: String, pd: Dictionary) -> Label:
+	var best := -1
+	var n := 0
+	for it in GameState.stash:
+		if String(it.get("base", "")) == piece:
+			n += 1
+			best = maxi(best, GameState.item_tier(it))
+	var l := UITheme.label("", 15, UITheme.TEXT_DIM)
+	l.name = "Owned"
+	l.custom_minimum_size = Vector2(62, 0)
+	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	l.mouse_filter = Control.MOUSE_FILTER_PASS
+	if best < 0:
+		l.text = "—"
+		l.tooltip_text = "You don't own a %s." % pd["name"]
+	else:
+		l.text = "✓ T%d%s" % [best, " ×%d" % n if n > 1 else ""]
+		l.add_theme_color_override("font_color", ItemDB.tier_color(best))
+		l.tooltip_text = "You own %d %s (best: T%d)." % [n, pd["name"], best]
+	return l
 
 
 ## " OR EARN <FACTION> REP <N>" when a faction reward unlocks this set's blueprints.
@@ -222,7 +261,6 @@ func _refine(kit: PanelKit) -> void:
 	if it.is_empty():
 		it = GameState.find_item(int(GameState.equipped.get("line", 0)))
 		refine_uid = int(it.get("uid", 0))
-		recal_index = -1
 	kit.header("Refine", UITheme.ACCENT, "icon_bench", _wallet_line())
 	if not it.is_empty():
 		_refine_item(kit, it)
@@ -288,7 +326,6 @@ func refine_affixes(kit: PanelKit, it: Dictionary) -> void:
 	if not affixes.is_empty():
 		kit.sep()
 		kit.note("AFFIXES: REROLL ONE AT A TIME. THE FIRST YOU TOUCH COSTS SPRINKLES, THE SECOND ADDS MATERIALS, THE THIRD ADDS SHARDS. EACH TRY COSTS 30% MORE (UP TO 2X).", UITheme.TEXT)
-	var lib := GameState.library_for(GameState.item_slot(it))
 	for i in affixes.size():
 		var a: Dictionary = affixes[i]
 		var ad: Dictionary = ItemDB.AFFIXES.get(a["id"], {})
@@ -304,11 +341,6 @@ func refine_affixes(kit: PanelKit, it: Dictionary) -> void:
 			kit.action("OPTIMIZE +10%", GameState.optimize_cost(it, i), _optimize.bind(uid, i))
 		else:
 			kit.note("AT THE TOP OF ITS RANGE.", UITheme.GOOD)
-		if not lib.is_empty():
-			var open := recal_index == i
-			kit.action(("CLOSE LIBRARY" if open else "RECALIBRATE FROM LIBRARY"), {}, _toggle_recal.bind(i))
-			if open:
-				_recal_picker(kit, it, i, lib)
 	if affixes.is_empty() and int(ItemDB.QUALITIES[it["quality"]]["affixes"][1]) == 0:
 		kit.note("JUNK AND PLAIN PARTS CARRY NO AFFIXES. UPGRADE QUALITY TO GET SOME.")
 
@@ -363,25 +395,9 @@ func refine_reforge(kit: PanelKit, it: Dictionary) -> void:
 					kit.note(nm + ": NEEDS ITS LANE BLUEPRINT.")
 
 
-func _recal_picker(kit: PanelKit, it: Dictionary, index: int, lib: Dictionary) -> void:
-	var taken := []
-	for j in it["affixes"].size():
-		if j != index:
-			taken.append(it["affixes"][j]["id"])
-	var cost := GameState.recalibrate_cost(it, index)
-	kit.note("LIBRARY (BEST SEEN, CAPPED AT THIS PART'S QUALITY) · " + GameState.cost_text(cost), UITheme.SHARDS)
-	var ids := lib.keys()
-	ids.sort()
-	for id in ids:
-		if not ItemDB.AFFIXES.has(id) or taken.has(id):
-			continue
-		var v := GameState.library_value(it, id)
-		kit.action("SET " + GameState.affix_text({"id": id, "value": v}).to_upper(), cost, _recalibrate.bind(int(it["uid"]), index, id))
-
-
 func _by_slot(a: Dictionary, b: Dictionary) -> bool:
-	var sa := (ItemDB.SLOTS + ["tankmod"]).find(GameState.item_slot(a))
-	var sb := (ItemDB.SLOTS + ["tankmod"]).find(GameState.item_slot(b))
+	var sa := ItemDB.SLOTS.find(GameState.item_slot(a))
+	var sb := ItemDB.SLOTS.find(GameState.item_slot(b))
 	if sa != sb:
 		return (99 if sa < 0 else sa) < (99 if sb < 0 else sb)
 	return GameState.item_tier(a) > GameState.item_tier(b)
@@ -389,13 +405,6 @@ func _by_slot(a: Dictionary, b: Dictionary) -> bool:
 
 func _pick_item(uid: int) -> void:
 	refine_uid = uid
-	recal_index = -1
-	Sfx.play("ui_click", -10.0)
-	host.refresh_panel()
-
-
-func _toggle_recal(i: int) -> void:
-	recal_index = -1 if recal_index == i else i
 	Sfx.play("ui_click", -10.0)
 	host.refresh_panel()
 
@@ -408,12 +417,6 @@ func _reroll_affix(uid: int, i: int) -> void:
 func _optimize(uid: int, i: int) -> void:
 	if GameState.optimize(uid, i):
 		Sfx.play("craft", -6.0)
-
-
-func _recalibrate(uid: int, i: int, id: String) -> void:
-	if GameState.recalibrate(uid, i, id):
-		recal_index = -1
-		Sfx.play("craft", -4.0)
 
 
 func _mutate(uid: int) -> void:
@@ -440,10 +443,10 @@ func _upgrade_q(uid: int) -> void:
 func _bench(kit: PanelKit) -> void:
 	bench_upgrades(kit)
 	kit.sep()
-	bench_library(kit)
+	bench_blueprints(kit)
 
 
-## v0.7.7: the bench page in two halves (upgrades and odds; blueprints and the Library).
+## v0.7.7: the bench page in two halves (upgrades and odds; the lane blueprints you know).
 func bench_upgrades(kit: PanelKit) -> void:
 	kit.header("Workbench upgrades", UITheme.ACCENT, "icon_bench", "better benches roll better parts")
 	kit.upgrade_row("workbench")
@@ -461,7 +464,7 @@ func bench_upgrades(kit: PanelKit) -> void:
 			kit.stat(ItemDB.QUALITIES[q]["name"], "%.1f%%" % (100.0 * float(weights[q]) / total), ItemDB.quality_color(q))
 
 
-func bench_library(kit: PanelKit) -> void:
+func bench_blueprints(kit: PanelKit) -> void:
 	kit.header("Lane blueprints", UITheme.TEXT, "icon_crate", "%d of %d learned" % [GameState.lane_blueprints.size(), ItemDB.ARCHETYPES.size()])
 	var rows := []
 	for slot in CRAFT_SLOTS:
@@ -471,20 +474,3 @@ func bench_library(kit: PanelKit) -> void:
 			names.append(("[color=#8fe06a]%s[/color]" if known else "[color=#6b5f4e]%s[/color]") % String(ItemDB.ARCHETYPES[lane]["name"]).to_upper())
 		rows.append("[color=#a8977c]%s:[/color] %s" % [String(ItemDB.SLOT_NAMES[slot]).to_upper(), "  ".join(PackedStringArray(names))])
 	kit.text("\n".join(PackedStringArray(rows)))
-	kit.sep()
-	kit.header("Library", UITheme.SHARDS, "icon_shards", "best roll of each affix you have scrapped, per slot")
-	var any := false
-	for slot in CRAFT_SLOTS:
-		var lib := GameState.library_for(slot)
-		if lib.is_empty():
-			continue
-		any = true
-		var parts := []
-		var ids := lib.keys()
-		ids.sort()
-		for id in ids:
-			if ItemDB.AFFIXES.has(id):
-				parts.append(GameState.affix_text({"id": id, "value": float(lib[id])}).to_upper())
-		kit.text("[color=#a8977c]%s:[/color] %s" % [String(ItemDB.SLOT_NAMES[slot]).to_upper(), ", ".join(PackedStringArray(parts))])
-	if not any:
-		kit.note("EMPTY. SCRAP PARTS TO RECORD THEIR AFFIXES; RECALIBRATE THEN COPIES THEM ONTO OTHER PARTS OF THE SAME SLOT.")

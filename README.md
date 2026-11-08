@@ -1,6 +1,87 @@
-# Malevolent Meat Master: v0.9.3 (map bosses, bug fixes, any screen size, a quicker Rust Flats, a rebuilt flamethrower, a smoker that keeps going, locks and a loot filter, clearer part lists, fire that fills the cone, sets in any slot, heat to manage, the cat crew, a debug log, career logs, Shoggoth Remote Control, the guide, LIVE ULTRA fire, a chef cat, VSync and a frame limit, Craft and Refine tabs, the Magic 8-Ball, a BALANCE menu, exotic parts, the Showroom, save slots, orders for the 8-Ball, equip best, order queues, the Overseer, sixteen places and twelve new factions, an economy ledger, crew orders and crafting for the order, contracts, tempering and feasts, a smoother Smokehouse, one AUTOMATION tab with goal lists, a flamethrower rebuilt to the layout sheet, a performance pass, the MEAT truck, custom orders, the balance pass, sixty Showroom ads, layout fixes, mutations, mixed sets and LOCK ALL, and map bosses)
+# Malevolent Meat Master: v0.9.6 (new automation goals, bug fixes, any screen size, a quicker Rust Flats, a rebuilt flamethrower, a smoker that keeps going, locks and a loot filter, clearer part lists, fire that fills the cone, sets in any slot, heat to manage, the cat crew, a debug log, career logs, Shoggoth Remote Control, the guide, LIVE ULTRA fire, a chef cat, VSync and a frame limit, Craft and Refine tabs, the Magic 8-Ball, a BALANCE menu, exotic parts, the Showroom, save slots, orders for the 8-Ball, equip best, order queues, the Overseer, sixteen places and twelve new factions, an economy ledger, crew orders and crafting for the order, contracts, tempering and feasts, a smoother Smokehouse, one AUTOMATION tab with goal lists, a flamethrower rebuilt to the layout sheet, a performance pass, the MEAT truck, custom orders, the balance pass, sixty Showroom ads, layout fixes, mutations, mixed sets and LOCK ALL, map bosses, fuel reactions, dropdowns that stay open, and new automation goals)
 
 The sixth build of the pig-with-a-flamethrower extraction game. It is v0.5 (live fire) with a full balance pass and an FPS counter. v0.6.1 is v0.6 with one map change, v0.6.2 is v0.6.1 after a bug pass, v0.6.3 is v0.6.2 with screen-size options, v0.6.4 is v0.6.3 with a quicker Rust Flats climb, v0.6.5 is v0.6.4 with the flamethrower's look rebuilt, v0.6.6 is v0.6.5 with a smoker that also smokes between runs, v0.6.7 is v0.6.6 with part locks, stash filters, mass scrapping and a loot filter, v0.6.8 is v0.6.7 with part lists that show whole names and colour parts by tier, v0.6.9 is v0.6.8 with live fire that fills wide cones, v0.6.10 is v0.6.9 with sets that roll in any slot, heat you have to manage, a cat for every resource and a Tab fix, v0.7.0 is v0.6.10 with the cat crew, v0.7.1 is v0.7.0 with a debug log, v0.7.2 is v0.7.1 with career logs and a stronger loot filter, v0.7.3 is v0.7.2 with Shoggoth Remote Control (the pig can play itself), v0.7.4 is v0.7.3 with the guide (the wiki, in the game and on the download page), v0.7.5 is v0.7.4 with LIVE ULTRA fire, a chef cat and a shorter result screen, v0.7.6 is v0.7.5 with VSync and a frame limit in Settings, v0.7.7 is v0.7.6 with Craft and Refine tabs, the Magic 8-Ball, reputation from fighting, a market glut, fewer but tougher mutants, a START THREAT dial and a BALANCE menu, v0.7.8 is v0.7.7 with sets, affixes and mutations on every fuel and 168 exotic parts, v0.7.9 is v0.7.8 with the SHOWROOM, a tab of tongue-in-cheek flamethrower ads that are really the lab's tested builds, v0.7.10 is v0.7.9 with three save slots, v0.7.11 is v0.7.10 with orders: a Showroom ad handed to the Magic 8-Ball, which then farms for that build, v0.7.12 is v0.7.11 with EQUIP BEST, orders that lock and put on their loot, a queue of orders, and the Overseer, v0.8.0 is v0.7.12 with sixteen places in four themes, twelve new factions and an economy ledger in the career log, v0.8.1 is v0.8.0 with orders for the cat crew and an 8-Ball that crafts what its order lacks, v0.8.2 is v0.8.1 with faction contracts, tempering, feasts, a second band of building levels and one order list for you and the crew, v0.8.3 is v0.8.2 with a smoother Smokehouse and an 8-Ball that lets go of obsolete parts, v0.8.4 is v0.8.3 with one AUTOMATION tab and goal lists for the 8-Ball and the crew, v0.8.5 is v0.8.4 with the flamethrower rebuilt to the layout sheet, v0.8.6 is v0.8.5 with a smoother Smokehouse at hundreds of parts and a smarter 8-Ball, v0.8.7 is v0.8.6 with the MEAT truck: the pig fights from its roof, and the pig, his arms, the tanks and the gun have a new look, v0.8.8 is v0.8.7 with custom orders and order loadouts, and v0.8.9 is v0.8.8 with the balance pass's adopted changes. **BALANCE_REPORT.md** has every number behind it; **BALANCE_LAB.md** the method.
+
+## What's new in v0.9.6 (new automation goals)
+
+Three new automation goals, from an audit of what automation can and can't farm.
+
+- **Exotic materials.** Pick one of the seven (each listed with its home map) and how many, from 24 to 1,000. It goes on the 8-Ball's list or the crew's.
+  - **Where:** the hands farm the material's home map. It drops there from threat 10, more a drop the deeper the run starts, and the map's boss drops a pile.
+  - **If the map is shut:** they open it first.
+  - **If the kit is too weak:** a kit (or a crew) that can't reach threat 10 there says so.
+- **A new fuel's still** (the 8-Ball's list only: a still blueprint comes from your own run). Pick a fuel you haven't built. It runs at the fuel's blueprint map and pushes to the blueprint's threat, with the Shoggoth starting the truck there. Then the hands build the still, opening two plots first if the yard is full. The map is opened first if it's shut, and Sprinkles are farmed first if they're short.
+- **Blueprint Shards**, from 30 to 1,000, on either list.
+  - **Spares first:** the hands break down spare set pieces. A spare is a copy of a piece you have as good or better, that nobody wears, no order or loadout wants, and that isn't locked.
+  - **Then elites:** they farm the deepest place the kit holds, where elites drop set pieces.
+- **An exotic part goal no longer stalls on Sprinkles.** If it's short of them for the craft, it farms them first. If it's short of Blueprint Shards, it says where they come from: breaking down set pieces (Loadout) and tuxedo cats.
+
+## What's new in v0.9.5 (dropdowns that stay open)
+
+- **Dropdown lists no longer close before you can pick.** An open tab rebuilds itself when something changes. The crew and the 8-Ball change something every few seconds, the kitchen every second, and each rebuild shut any dropdown list that was open. Now a tab waits while a list is open and catches up as soon as it shuts. This covers every tab: the Showroom's custom builds, the 8-Ball's goals, the kitchen, the crew, Craft, Refine, the Loadout and the Map.
+
+## What's new in v0.9.4 (fuel reactions)
+
+- **Swap fuels and they react.** When stacks of one fuel land on a mutant that's still burning with another, the burning fuel's reaction goes off. A word pops on the mutant (two at once stack) and the fire shows it.
+  - **It takes a swap:** the fuel that lands must differ from the last fuel that landed on that mutant, so holding one fuel never reacts.
+  - **Gear counts:** your gear's effects count (Gatling Drum, Still Hot, Vent bursts, set pools and blasts, chains). Part mutations don't, and neither does a reaction's own fire.
+  - **Flashpoint** burns a stack out the instant it lands, so it leaves nothing to react with.
+- **The seven reactions** (what a mutant burning with each fuel does when another lands):
+  - **Lard, Spatter:** copies of 30% of its stacks splash onto the nearest mutant (at most every 2 s on one mutant).
+  - **Thermite, Breach:** for 4 s every other fuel hits armor at full strength.
+  - **Ion Gel, Static jolt:** a 0.5 s stun, half on a boss, at most every 3 s.
+  - **Napalm, Burn-off:** its stacks burn out twice as fast for ×1.2 the damage in all.
+  - **Hooch, Flashover:** everything its stacks had left lands at once, ×1.75.
+  - **Rad Syrup, Fallout:** for 6 s the arriving fuel's stacks grow with age like Rad Syrup's.
+  - **Fryer Oil, Hot oil:** for 4 s every other fuel hits health +50%.
+- **Four combos:**
+  - **Thermite + Ion, Thermal shock:** shields and armor break together, 20% of what's left. It's capped at 4× the Thermite and Ion burns left on that mutant, and goes off at most every 4 s.
+  - **Napalm + Hooch, Inferno:** a flashover throws half the Napalm onto 3 mutants nearby.
+  - **Lard + Napalm, Tar:** slowed 30% for 3 s, and every burn on it lasts 0.5 s longer.
+  - **Ion + Rad, Isotope arc:** a jolt carries half the aged Rad stacks to the next mutant.
+- **Tuned in the lab first.** As built, reactions pushed the best Showroom build from 28 to 36 threat; Tar, Thermal shock and Spatter did most of it. Those three were trimmed (Spatter every 2 s, not every 0.5 s; Thermal shock capped; Tar +0.5 s and 30%, not +1 s and 40%). Swap builds now lead the field by about 3 threat (the best near 31) instead of 8.
+- **Reaction power:** a new affix, **Catalytic**, rolls +15% to +35% reaction power on a part. A reaction is as strong as the burning fuel's reaction power; a combo takes the stronger of its two fuels.
+- **The quieter reactions are stronger:**
+  - Breach lasts 4 s (was 3);
+  - Flashover lands ×1.75 (was ×1.25);
+  - Fallout lasts 6 s (was 4);
+  - Hot oil gives +50% for 4 s (was +35% for 3 s).
+- **The Brawler and Furnace sets hit harder:**
+  - **Grease** 4: +40% stack damage.
+  - **Pit Boss**
+    - 2: +40% within 260 px (was +15% within 220);
+    - 3: +30% stack damage;
+    - 4: +50% stack damage.
+  - **Deep Fryer**
+    - 2: +30% stack damage;
+    - 3: +80% within 220 px (was +40%);
+    - 4: BATTERED is +2% a stack, up to +100% (was +1%, up to +60%).
+  - **Hellmouth** 2: +120% (was +90%).
+  - **Foundry**
+    - 2: +25% burn duration (was +10%);
+    - 3: +40% stack damage (was +10%);
+    - 4: slag pools burn 2 stacks for 1 s, and +40% stack damage.
+  - **Boiler Room**
+    - 2: heat cap +25% and +20% stack damage;
+    - 3: +25% when hot (was +5%);
+    - 4: +60% stack damage.
+- **Each fuel's fire has its own look** (LIVE HIGH and ULTRA):
+  - Lard's black smoke, Thermite's white-hot core, Ion Gel's arcs;
+  - Napalm's bog-gas bubbles, Hooch's afterburner jet with shock diamonds;
+  - Rad Syrup's sinking flame and fallout motes, Fryer Oil's popping oil.
+  - Where two fuels meet the colours blend, and a bright seam flickers on a mutant about to react.
+  - Every reaction and combo has its own burst in the fire.
+- **The flamethrower wears its fuels** (Settings: **FUEL STYLES**, on by default). Each tank wears its own fuel's look; the gun, the hose and the rack wear the loaded tank's, and change when you swap.
+  - Rad Syrup: glowing trefoil windows and slime.
+  - Fryer Oil: a fry basket and an oil glass.
+  - Rocket Hooch: corks, twine and a still's coil.
+  - Ion Gel: insulator stacks, duct tape and lightning.
+  - Thermite: slag and molten cracks.
+  - Swamp Napalm: murky windows and olive straps.
+  - Rendered Lard: congealed fat, cheesecloth and butcher's hooks.
+- **The BALANCE menu** has **Fuel reactions** (0 turns them off).
+- **The guide** has a new **Fuel reactions** page with every number.
+- **The Showroom was measured again** with reactions and the lifted sets. On average the 60 builds hold 0.7 threat more (from no change up to +3.3). The best, the Lard Bandolier, holds 31.7. Every upgrade and mutation was measured again too: 50 ads keep an upgrade and 47 a mutation.
 
 ## What's new in v0.9.3 (map bosses)
 

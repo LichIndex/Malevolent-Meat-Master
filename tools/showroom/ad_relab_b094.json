@@ -1,0 +1,352 @@
+{
+ "arc_lancer": {
+  "lab": 26.67,
+  "upgrade_gain": 1.53,
+  "mut_gain": 2.72,
+  "old": 25.67
+ },
+ "bandolier_ion": {
+  "lab": 29.54,
+  "upgrade_gain": -1.39,
+  "mut_gain": 1.27,
+  "old": 27.26
+ },
+ "bandolier_juggler": {
+  "lab": 28.61,
+  "upgrade_gain": 0.01,
+  "mut_gain": 0.69,
+  "old": 27.69
+ },
+ "bandolier_lard": {
+  "lab": 31.68,
+  "upgrade_gain": 3.13,
+  "mut_gain": 4.01,
+  "old": 28.37
+ },
+ "bandolier_napalm": {
+  "lab": 28.98,
+  "upgrade_gain": 0.21,
+  "mut_gain": 1.93,
+  "old": 27.83
+ },
+ "boiler_furnace": {
+  "lab": 24.1,
+  "upgrade_gain": 0.97,
+  "old": 22.77
+ },
+ "boiler_room_fryer": {
+  "lab": 23.48,
+  "upgrade_gain": 0.02,
+  "mut_gain": 1.45,
+  "old": 22.73
+ },
+ "boiler_room_lard": {
+  "lab": 22.63,
+  "upgrade_gain": 0.65,
+  "old": 22.31
+ },
+ "boiler_room_rad": {
+  "lab": 22.39,
+  "upgrade_gain": 0.49,
+  "old": 22.17
+ },
+ "cocktail_hour_fryer": {
+  "lab": 26.81,
+  "upgrade_gain": 0.79,
+  "mut_gain": 0.61,
+  "old": 26.72
+ },
+ "cocktail_hour_hooch": {
+  "lab": 27.63,
+  "upgrade_gain": -0.42,
+  "mut_gain": 0.48,
+  "old": 26.85
+ },
+ "cocktail_hour_thermite": {
+  "lab": 25.76,
+  "upgrade_gain": 0.83,
+  "mut_gain": 0.63,
+  "old": 24.93
+ },
+ "cocktail_juggler": {
+  "lab": 27.58,
+  "upgrade_gain": -0.11,
+  "mut_gain": 4.51,
+  "old": 26.07
+ },
+ "deep_fryer_lard": {
+  "lab": 23.91,
+  "upgrade_gain": 0.52,
+  "mut_gain": 0.26,
+  "old": 23.49
+ },
+ "deep_fryer_rad": {
+  "lab": 22.85,
+  "upgrade_gain": 1.57,
+  "mut_gain": 1.31,
+  "old": 22.64
+ },
+ "deep_fryer_thermite": {
+  "lab": 23.03,
+  "upgrade_gain": 0.47,
+  "mut_gain": 0.87,
+  "old": 22.64
+ },
+ "foundry_fryer": {
+  "lab": 22.76,
+  "upgrade_gain": 1.67,
+  "old": 22.69
+ },
+ "foundry_furnace": {
+  "lab": 23.31,
+  "upgrade_gain": 1.0,
+  "mut_gain": 0.42,
+  "old": 22.85
+ },
+ "foundry_hooch": {
+  "lab": 22.83,
+  "upgrade_gain": 1.75,
+  "old": 22.77
+ },
+ "foundry_rad": {
+  "lab": 22.79,
+  "upgrade_gain": 1.87,
+  "mut_gain": 0.06,
+  "old": 22.58
+ },
+ "frost_miser": {
+  "lab": 27.21,
+  "upgrade_gain": 1.02,
+  "mut_gain": 1.37,
+  "old": 25.91
+ },
+ "fry_cook": {
+  "lab": 27.63,
+  "upgrade_gain": 0.86,
+  "mut_gain": 1.25,
+  "old": 26.59
+ },
+ "glacier_ion": {
+  "lab": 23.27,
+  "upgrade_gain": 1.03,
+  "mut_gain": 1.21,
+  "old": 23.04
+ },
+ "glacier_rad": {
+  "lab": 23.11,
+  "upgrade_gain": 0.06,
+  "mut_gain": 0.91,
+  "old": 23.11
+ },
+ "glacier_thermite": {
+  "lab": 23.95,
+  "upgrade_gain": 0.39,
+  "mut_gain": 0.87,
+  "old": 23.81
+ },
+ "grease_bomber": {
+  "lab": 23.11,
+  "upgrade_gain": 1.73,
+  "mut_gain": 1.5,
+  "old": 22.83
+ },
+ "grease_fryer": {
+  "lab": 24.48,
+  "upgrade_gain": 0.3,
+  "mut_gain": 1.06,
+  "old": 24.26
+ },
+ "grease_hooch": {
+  "lab": 24.88,
+  "upgrade_gain": 3.77,
+  "mut_gain": 1.66,
+  "old": 24.0
+ },
+ "grease_napalm": {
+  "lab": 28.3,
+  "upgrade_gain": -0.17,
+  "mut_gain": 3.01,
+  "old": 24.98
+ },
+ "hellmouth_furnace": {
+  "lab": 24.65,
+  "upgrade_gain": 1.42,
+  "old": 24.0
+ },
+ "hellmouth_ion": {
+  "lab": 23.79,
+  "upgrade_gain": 1.89,
+  "mut_gain": 0.52,
+  "old": 23.71
+ },
+ "hellmouth_napalm": {
+  "lab": 24.82,
+  "upgrade_gain": 1.3,
+  "old": 24.09
+ },
+ "hellmouth_thermite": {
+  "lab": 22.76,
+  "upgrade_gain": 3.57,
+  "mut_gain": 1.89,
+  "old": 22.69
+ },
+ "meltdown_ion": {
+  "lab": 22.79,
+  "upgrade_gain": 1.23,
+  "old": 22.79
+ },
+ "meltdown_lard": {
+  "lab": 27.05,
+  "upgrade_gain": 0.56,
+  "mut_gain": 2.03,
+  "old": 25.33
+ },
+ "meltdown_napalm": {
+  "lab": 29.97,
+  "upgrade_gain": 0.02,
+  "mut_gain": 2.13,
+  "old": 27.53
+ },
+ "meltdown_sniper": {
+  "lab": 23.26,
+  "upgrade_gain": 1.31,
+  "old": 23.26
+ },
+ "moonshine_juggler": {
+  "lab": 28.47,
+  "upgrade_gain": 0.65,
+  "mut_gain": -0.02,
+  "old": 27.53
+ },
+ "moonshine_run_fryer": {
+  "lab": 28.28,
+  "upgrade_gain": 3.52,
+  "mut_gain": 2.58,
+  "old": 27.11
+ },
+ "moonshine_run_lard": {
+  "lab": 28.39,
+  "upgrade_gain": -0.14,
+  "mut_gain": 0.84,
+  "old": 27.05
+ },
+ "moonshine_run_napalm": {
+  "lab": 27.69,
+  "upgrade_gain": 0.36,
+  "mut_gain": 0.81,
+  "old": 25.66
+ },
+ "pit_boss_fryer": {
+  "lab": 22.72,
+  "upgrade_gain": 2.19,
+  "mut_gain": 1.59,
+  "old": 22.68
+ },
+ "pit_boss_ion": {
+  "lab": 25.27,
+  "upgrade_gain": 0.15,
+  "mut_gain": 0.54,
+  "old": 24.79
+ },
+ "pit_boss_napalm": {
+  "lab": 24.66,
+  "upgrade_gain": 2.55,
+  "mut_gain": 0.47,
+  "old": 23.62
+ },
+ "pit_boss_ring": {
+  "lab": 26.7,
+  "upgrade_gain": 1.05,
+  "mut_gain": 1.07,
+  "old": 24.92
+ },
+ "slow_cooker": {
+  "lab": 28.22,
+  "upgrade_gain": 0.81,
+  "mut_gain": 0.81,
+  "old": 26.81
+ },
+ "slow_cooker_fryer": {
+  "lab": 22.52,
+  "upgrade_gain": 1.01,
+  "mut_gain": 0.57,
+  "old": 22.52
+ },
+ "slow_cooker_ion": {
+  "lab": 23.27,
+  "upgrade_gain": 0.9,
+  "mut_gain": 1.17,
+  "old": 23.23
+ },
+ "slow_cooker_lard": {
+  "lab": 28.32,
+  "upgrade_gain": 0.81,
+  "mut_gain": 0.57,
+  "old": 26.43
+ },
+ "steeple_hooch": {
+  "lab": 24.07,
+  "upgrade_gain": 0.4,
+  "mut_gain": 0.6,
+  "old": 23.92
+ },
+ "steeple_ion": {
+  "lab": 22.72,
+  "upgrade_gain": 0.71,
+  "old": 22.72
+ },
+ "steeple_marksman": {
+  "lab": 22.94,
+  "upgrade_gain": 0.25,
+  "mut_gain": 0.94,
+  "old": 22.9
+ },
+ "steeple_rad": {
+  "lab": 26.26,
+  "upgrade_gain": 0.81,
+  "mut_gain": 1.03,
+  "old": 25.66
+ },
+ "tesla_fryer": {
+  "lab": 23.52,
+  "upgrade_gain": 0.02,
+  "mut_gain": 2.4,
+  "old": 23.52
+ },
+ "tesla_rad": {
+  "lab": 22.86,
+  "upgrade_gain": 0.98,
+  "mut_gain": 1.08,
+  "old": 22.87
+ },
+ "tesla_thermite": {
+  "lab": 24.49,
+  "upgrade_gain": 0.69,
+  "mut_gain": 0.61,
+  "old": 24.19
+ },
+ "thrift_miser": {
+  "lab": 22.75,
+  "upgrade_gain": 1.19,
+  "mut_gain": 1.4,
+  "old": 22.75
+ },
+ "thrift_shop_hooch": {
+  "lab": 26.12,
+  "upgrade_gain": 0.78,
+  "mut_gain": 0.54,
+  "old": 25.92
+ },
+ "thrift_shop_napalm": {
+  "lab": 27.02,
+  "upgrade_gain": 0.21,
+  "mut_gain": 1.66,
+  "old": 25.89
+ },
+ "thrift_shop_rad": {
+  "lab": 22.76,
+  "upgrade_gain": 1.85,
+  "mut_gain": 0.1,
+  "old": 22.72
+ }
+}

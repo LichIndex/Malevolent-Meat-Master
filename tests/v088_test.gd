@@ -48,10 +48,10 @@ func _ready() -> void:
 
 func _identity() -> void:
 	var dir := String(ProjectSettings.get_setting("application/config/custom_user_dir_name"))
-	check(dir in ["MalevolentMeatMaster_v088", "MalevolentMeatMaster_v089", "MalevolentMeatMaster_v090", "MalevolentMeatMaster_v091", "MalevolentMeatMaster_v092", "MalevolentMeatMaster_v093"] and GameState.SAVE_PATH == "user://meatmaster_%s_save.json" % dir.trim_prefix("MalevolentMeatMaster_"), "this build keeps its own save folder and file")
+	check(dir in ["MalevolentMeatMaster_v088", "MalevolentMeatMaster_v089", "MalevolentMeatMaster_v090", "MalevolentMeatMaster_v091", "MalevolentMeatMaster_v092", "MalevolentMeatMaster_v093", "MalevolentMeatMaster_v094", "MalevolentMeatMaster_v095", "MalevolentMeatMaster_v096", "MalevolentMeatMaster_v097"] and GameState.SAVE_PATH == "user://meatmaster_%s_save.json" % dir.trim_prefix("MalevolentMeatMaster_"), "this build keeps its own save folder and file")
 	var e: Array = GameState.OLD_SAVES[GameState.OLD_SAVES.find_custom(func(x): return str(x[0]) == "v0.8.7")]
-	check(str(GameState.OLD_SAVES[0][0]) in ["v0.8.7", "v0.8.8", "v0.8.9", "v0.9.0", "v0.9.1", "v0.9.2"] and str(e[2]) == "meatmaster_v087_save.json" and e.size() == 5 and int(e[4]) == 3, "a v0.8.7 save is offered, slot by slot")
-	check(Wiki._version() in ["v0.8.8", "v0.8.9", "v0.9.0", "v0.9.1", "v0.9.2", "v0.9.3"], "the guide is for this build")
+	check(str(GameState.OLD_SAVES[0][0]) in ["v0.8.7", "v0.8.8", "v0.8.9", "v0.9.0", "v0.9.1", "v0.9.2", "v0.9.3", "v0.9.4", "v0.9.5", "v0.9.6"] and str(e[2]) == "meatmaster_v087_save.json" and e.size() == 5 and int(e[4]) == 3, "a v0.8.7 save is offered, slot by slot")
+	check(Wiki._version() in ["v0.8.8", "v0.8.9", "v0.9.0", "v0.9.1", "v0.9.2", "v0.9.3", "v0.9.4", "v0.9.5", "v0.9.6", "v0.9.7"], "the guide is for this build")
 	var mm := (load("res://scenes/main_menu.tscn") as PackedScene).instantiate()
 	check((mm.get_node("Footer") as Label).text.begins_with(Wiki._version()), "the main menu says this build")
 	mm.free()
@@ -88,7 +88,7 @@ func _from_ad() -> void:
 	var id := G.new_custom_ad("grease_bomber")
 	var ad := BuildAds.get_ad(id)
 	check(id == "custom_2" and ad["lanes"] == src["lanes"] and ad["set"] == src["set"] and ad["key"] == src["key"] and ad["aff"] == src["aff"]
-		and ad["fuels"] == src["fuels"] and ad["mod"] == src["mod"] and ad["dest"] == src["dest"], "CUSTOMIZE copies the ad whole")
+		and ad["fuels"] == src["fuels"] and ad["dest"] == src["dest"], "CUSTOMIZE copies the ad whole")
 	check(ad["product"] == "Grease Bomber 3000 (MINE)" and src["product"] == "Grease Bomber 3000" and not src.has("custom"), "under a name of its own; the ad is untouched")
 
 
@@ -116,7 +116,7 @@ func _fields() -> void:
 	ad = BuildAds.get_ad(id)
 	check(BuildAds.key_slot(ad) == "" and String(ad["upgrade"]["exotic"]) == "exo_lard_igniter_3", "and an exotic in the keystone's slot takes its place")
 	G.set_custom_field(id, "exotic", "exo_lard_tankmod_1")
-	check(BuildAds.get_ad(id)["upgrade"].is_empty(), "a tank-mod exotic isn't a gun part: none")
+	check(BuildAds.get_ad(id)["upgrade"].is_empty(), "an old tank-mod exotic id is no exotic: none")
 	G.set_custom_field(id, "product", "  The Big Grease  ")
 	check(BuildAds.get_ad(id)["product"] == "The Big Grease", "renamed")
 
@@ -242,10 +242,10 @@ func _editor() -> void:
 	await get_tree().process_frame
 	var id: String = G.custom_ads[-1]["id"]
 	check(G.custom_ads.size() == before + 1 and tab.current == id, "which makes one from your kit and shows it")
-	for nm in ["CustomName", "CustomSet", "CustomKey", "CustomExotic", "CustomDest", "CustomLane_nozzle", "CustomLane_tankmod", "CustomAff0", "CustomFuel0", "Box", "Order"]:
+	for nm in ["CustomName", "CustomSet", "CustomKey", "CustomExotic", "CustomDest", "CustomLane_nozzle", "CustomLane_chassis", "CustomAff0", "CustomFuel0", "Box", "Order"]:
 		if tab.find_child(nm, true, false) == null:
 			check(false, "the editor has %s" % nm)
-	var ob := tab.find_child("CustomLane_nozzle", true, false) as OptionButton
+	var ob := tab.find_child("CustomLane_nozzle", true, false) as SearchPicker
 	var lanes := ItemDB.lanes_for_slot("nozzle")
 	var pick := (lanes.find(String(BuildAds.get_ad(id)["lanes"]["nozzle"])) + 1) % lanes.size()
 	ob.item_selected.emit(pick)

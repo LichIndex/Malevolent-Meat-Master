@@ -28,7 +28,7 @@ func _ready() -> void:
 	# ------------------------------------------------------------------ shipped content
 	print(C.report())
 	check(C.problems.is_empty(), "shipped content has no problems")
-	check(ItemDB.AFFIXES.size() == 11 and ItemDB.BEHAVIORS.size() == 4, "11 affixes + 4 behaviors loaded")
+	check(ItemDB.AFFIXES.size() == 12 and ItemDB.BEHAVIORS.size() == 4, "12 affixes + 4 behaviors loaded (v0.9.4: Catalytic)")
 	check(SetDB.SETS.size() == 15 and SetDB.PIECES.size() == 105, "15 sets + 105 pieces loaded (v0.6.10: a piece for every slot)")
 	var st: Dictionary = ItemDB.AFFIXES["sticky"]
 	check(is_equal_approx(st["min"], 0.08) and is_equal_approx(st["max"], 0.20) and st["fmt"] == "+%d%% burn duration", "sticky matches the old table")

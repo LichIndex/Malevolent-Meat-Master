@@ -61,10 +61,10 @@ func _frames(n := 2) -> void:
 func _identity() -> void:
 	var dir := String(ProjectSettings.get_setting("application/config/custom_user_dir_name"))
 	# (v0.7.12 runs these checks too)
-	check(dir in ["MalevolentMeatMaster_v0711", "MalevolentMeatMaster_v0712", "MalevolentMeatMaster_v080", "MalevolentMeatMaster_v081", "MalevolentMeatMaster_v082", "MalevolentMeatMaster_v083", "MalevolentMeatMaster_v084", "MalevolentMeatMaster_v085", "MalevolentMeatMaster_v086", "MalevolentMeatMaster_v087", "MalevolentMeatMaster_v088", "MalevolentMeatMaster_v089", "MalevolentMeatMaster_v090", "MalevolentMeatMaster_v091", "MalevolentMeatMaster_v092", "MalevolentMeatMaster_v093"] and GameState.SAVE_PATH == "user://meatmaster_%s_save.json" % dir.trim_prefix("MalevolentMeatMaster_"), "this build keeps its own save folder and file")
+	check(dir in ["MalevolentMeatMaster_v0711", "MalevolentMeatMaster_v0712", "MalevolentMeatMaster_v080", "MalevolentMeatMaster_v081", "MalevolentMeatMaster_v082", "MalevolentMeatMaster_v083", "MalevolentMeatMaster_v084", "MalevolentMeatMaster_v085", "MalevolentMeatMaster_v086", "MalevolentMeatMaster_v087", "MalevolentMeatMaster_v088", "MalevolentMeatMaster_v089", "MalevolentMeatMaster_v090", "MalevolentMeatMaster_v091", "MalevolentMeatMaster_v092", "MalevolentMeatMaster_v093", "MalevolentMeatMaster_v094", "MalevolentMeatMaster_v095", "MalevolentMeatMaster_v096", "MalevolentMeatMaster_v097"] and GameState.SAVE_PATH == "user://meatmaster_%s_save.json" % dir.trim_prefix("MalevolentMeatMaster_"), "this build keeps its own save folder and file")
 	var e: Array = _entry("v0.7.10")
-	check(str(GameState.OLD_SAVES[0][0]) in ["v0.7.10", "v0.7.11", "v0.7.12", "v0.8.0", "v0.8.1", "v0.8.2", "v0.8.3", "v0.8.4", "v0.8.5", "v0.8.6", "v0.8.7", "v0.8.8", "v0.8.9", "v0.9.0", "v0.9.1", "v0.9.2"] and str(e[2]) == "meatmaster_v0710_save.json" and e.size() == 5 and int(e[4]) == 3, "the newest older save is offered first; v0.7.10's has its three slots")
-	check(Wiki._version() in ["v0.7.11", "v0.7.12", "v0.8.0", "v0.8.1", "v0.8.2", "v0.8.3", "v0.8.4", "v0.8.5", "v0.8.6", "v0.8.7", "v0.8.8", "v0.8.9", "v0.9.0", "v0.9.1", "v0.9.2", "v0.9.3"], "the guide is for this build")
+	check(str(GameState.OLD_SAVES[0][0]) in ["v0.7.10", "v0.7.11", "v0.7.12", "v0.8.0", "v0.8.1", "v0.8.2", "v0.8.3", "v0.8.4", "v0.8.5", "v0.8.6", "v0.8.7", "v0.8.8", "v0.8.9", "v0.9.0", "v0.9.1", "v0.9.2", "v0.9.3", "v0.9.4", "v0.9.5", "v0.9.6"] and str(e[2]) == "meatmaster_v0710_save.json" and e.size() == 5 and int(e[4]) == 3, "the newest older save is offered first; v0.7.10's has its three slots")
+	check(Wiki._version() in ["v0.7.11", "v0.7.12", "v0.8.0", "v0.8.1", "v0.8.2", "v0.8.3", "v0.8.4", "v0.8.5", "v0.8.6", "v0.8.7", "v0.8.8", "v0.8.9", "v0.9.0", "v0.9.1", "v0.9.2", "v0.9.3", "v0.9.4", "v0.9.5", "v0.9.6", "v0.9.7"], "the guide is for this build")
 	var mm := (load("res://scenes/main_menu.tscn") as PackedScene).instantiate()
 	check((mm.get_node("Footer") as Label).text.begins_with(Wiki._version()), "the main menu says the build's version")
 	mm.free()
@@ -182,7 +182,6 @@ func _plan() -> void:
 	for slot in ItemDB.SLOTS:
 		if slot != BuildAds.key_slot(ad):
 			G.stash.append(G.make_item("%s_%s_t4" % [slot, ad["lanes"][slot]], 2, [], ""))
-	G.stash.append(G.make_item("tankmod_%s_t4" % ad["mod"], 2, [], ""))
 	nx = G.ad_next_step(ad)
 	check(nx["step"] == 4 and String(nx["why"]).contains("blood line keystone"), "every lane at T4: then the Blood Line keystone")
 	G.stash.append(G.make_item(String(ItemDB.KEYSTONES["blood_line"]["part"]), 2, [], ""))
@@ -238,7 +237,6 @@ func _picks() -> void:
 	for slot in ItemDB.SLOTS:
 		if slot != BuildAds.key_slot(ad) and slot not in ["pump", "nozzle"]:
 			G.stash.append(G.make_item("%s_%s_t4" % [slot, ad["lanes"][slot]], 2, [], ""))
-	G.stash.append(G.make_item("tankmod_%s_t4" % ad["mod"], 2, [], ""))
 	G.stash.append(G.make_item("pump_%s_t2" % ad["lanes"]["pump"], 2, [], ""))
 	G.stash.append(G.make_item("nozzle_%s_t1" % ad["lanes"]["nozzle"], 2, [], ""))
 	check(G.ad_target_slot(ad) == "nozzle", "the slot it targets is the worst one below the top tier (the T1 nozzle over the T2 pump)")
@@ -281,7 +279,7 @@ func _filter() -> void:
 	var f := G.ad_loot_filter(ad)
 	var nz := String(ad["lanes"]["nozzle"])                 # (v0.9.0: whichever nozzle the ad has)
 	var other := "fan" if nz != "fan" else "lance"
-	check(bool(f["on"]) and (f["lanes"] as Array).size() == 8 and (f["lanes"] as Array).has(nz) and (f["lanes"] as Array).has(ad["mod"]), "the build's loot filter keeps its seven lanes and its tank mod's")
+	check(bool(f["on"]) and (f["lanes"] as Array).size() == 7 and (f["lanes"] as Array).has(nz), "the build's loot filter keeps its seven lanes")
 	check(f["tiers"] == [3, 4] and bool(f["keep_sets"]) and bool(f["keep_mal"]), "from one tier below the top (T3, T4), with sets and Malevolent parts kept")
 	check(G.loot_keeps(G.make_item("nozzle_%s_t4" % nz, 2, [], ""), f) and not G.loot_keeps(G.make_item("nozzle_%s_t4" % other, 2, [], ""), f), "a nozzle on its lane is kept, another isn't")
 	check(G.loot_keeps(G.make_item("nozzle_%s_t4" % other, 4, [], ""), f), "(a Malevolent one is, as always)")

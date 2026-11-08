@@ -1,9 +1,9 @@
 extends Node
 ## v0.7.8 checks: the build's identity; sets on every fuel (no fuel left on a set, the old
 ## transformations gone, a set bonus reaching a second fuel's tank); the five fuel-locked
-## affixes on every fuel (their new stats, older rolls rescaled on load, the Library too);
-## exotic parts (168 of them, unique names, three per fuel and slot on the slot's three lanes,
-## their effect reaching their fuel in a slot or as any tank's mod, a top-rank igniter
+## affixes on every fuel (their new stats, older rolls rescaled on load);
+## exotic parts (147 of them since v0.9.7, unique names, three per fuel and slot on the slot's three lanes,
+## their effect reaching their fuel in a slot, a top-rank igniter
 ## transforming the fuel, the crew's kits); favor (earned with reputation, older saves seeded
 ## from reputation, saved); blueprints (level gates, favor price and the BALANCE slider);
 ## crafting (cost, the exotic material, T4 on its lane, no re-forge, SCRAP SHOWN leaves it,
@@ -73,9 +73,9 @@ func _hub() -> Node:
 func _identity() -> void:
 	var dir := String(ProjectSettings.get_setting("application/config/custom_user_dir_name"))
 	# (v0.7.9 runs these checks too)
-	check(dir in ["MalevolentMeatMaster_v078", "MalevolentMeatMaster_v079", "MalevolentMeatMaster_v0710", "MalevolentMeatMaster_v0711", "MalevolentMeatMaster_v0712", "MalevolentMeatMaster_v080", "MalevolentMeatMaster_v081", "MalevolentMeatMaster_v082", "MalevolentMeatMaster_v083", "MalevolentMeatMaster_v084", "MalevolentMeatMaster_v085", "MalevolentMeatMaster_v086", "MalevolentMeatMaster_v087", "MalevolentMeatMaster_v088", "MalevolentMeatMaster_v089", "MalevolentMeatMaster_v090", "MalevolentMeatMaster_v091", "MalevolentMeatMaster_v092", "MalevolentMeatMaster_v093"] and GameState.SAVE_PATH == "user://meatmaster_%s_save.json" % dir.trim_prefix("MalevolentMeatMaster_"), "this build keeps its own save folder and file")
-	check(str(GameState.OLD_SAVES[0][0]) in ["v0.7.7", "v0.7.8", "v0.7.9", "v0.7.10", "v0.7.11", "v0.7.12", "v0.8.0", "v0.8.1", "v0.8.2", "v0.8.3", "v0.8.4", "v0.8.5", "v0.8.6", "v0.8.7", "v0.8.8", "v0.8.9", "v0.9.0", "v0.9.1", "v0.9.2"] and GameState.OLD_SAVES.any(func(e): return str(e[2]) == "meatmaster_v077_save.json"), "the newest older save is the first one offered for import, and v0.7.7 is on the list")
-	check(Wiki._version() in ["v0.7.8", "v0.7.9", "v0.7.10", "v0.7.11", "v0.7.12", "v0.8.0", "v0.8.1", "v0.8.2", "v0.8.3", "v0.8.4", "v0.8.5", "v0.8.6", "v0.8.7", "v0.8.8", "v0.8.9", "v0.9.0", "v0.9.1", "v0.9.2", "v0.9.3"], "the guide is for this build")
+	check(dir in ["MalevolentMeatMaster_v078", "MalevolentMeatMaster_v079", "MalevolentMeatMaster_v0710", "MalevolentMeatMaster_v0711", "MalevolentMeatMaster_v0712", "MalevolentMeatMaster_v080", "MalevolentMeatMaster_v081", "MalevolentMeatMaster_v082", "MalevolentMeatMaster_v083", "MalevolentMeatMaster_v084", "MalevolentMeatMaster_v085", "MalevolentMeatMaster_v086", "MalevolentMeatMaster_v087", "MalevolentMeatMaster_v088", "MalevolentMeatMaster_v089", "MalevolentMeatMaster_v090", "MalevolentMeatMaster_v091", "MalevolentMeatMaster_v092", "MalevolentMeatMaster_v093", "MalevolentMeatMaster_v094", "MalevolentMeatMaster_v095", "MalevolentMeatMaster_v096", "MalevolentMeatMaster_v097"] and GameState.SAVE_PATH == "user://meatmaster_%s_save.json" % dir.trim_prefix("MalevolentMeatMaster_"), "this build keeps its own save folder and file")
+	check(str(GameState.OLD_SAVES[0][0]) in ["v0.7.7", "v0.7.8", "v0.7.9", "v0.7.10", "v0.7.11", "v0.7.12", "v0.8.0", "v0.8.1", "v0.8.2", "v0.8.3", "v0.8.4", "v0.8.5", "v0.8.6", "v0.8.7", "v0.8.8", "v0.8.9", "v0.9.0", "v0.9.1", "v0.9.2", "v0.9.3", "v0.9.4", "v0.9.5", "v0.9.6"] and GameState.OLD_SAVES.any(func(e): return str(e[2]) == "meatmaster_v077_save.json"), "the newest older save is the first one offered for import, and v0.7.7 is on the list")
+	check(Wiki._version() in ["v0.7.8", "v0.7.9", "v0.7.10", "v0.7.11", "v0.7.12", "v0.8.0", "v0.8.1", "v0.8.2", "v0.8.3", "v0.8.4", "v0.8.5", "v0.8.6", "v0.8.7", "v0.8.8", "v0.8.9", "v0.9.0", "v0.9.1", "v0.9.2", "v0.9.3", "v0.9.4", "v0.9.5", "v0.9.6", "v0.9.7"], "the guide is for this build")
 
 
 # ----------------------------------------------------------------------- sets
@@ -115,7 +115,7 @@ func _two_tanks() -> void:
 	G.equip(int(ch["uid"]))
 	G._fix_tanks()
 	if G.tanks.size() < 2:
-		G.tanks.append({"fuel": "fuel_thermite", "mod": 0})
+		G.tanks.append({"fuel": "fuel_thermite"})
 	G.tanks[0]["fuel"] = "fuel_lard"
 	G.tanks[1]["fuel"] = "fuel_thermite"
 
@@ -147,7 +147,6 @@ func _affixes() -> void:
 	G.new_game()
 	var it := G.make_item(ItemDB.lane_part("fan", 3), 4, [{"id": "molten", "value": 0.45}, {"id": "smooth", "value": -0.4}, {"id": "greasy", "value": 0.25}, {"id": "potent", "value": 0.2}], "")
 	G.stash.append(it)
-	G.library["filter"] = {"ionized": 0.45, "sticky": 0.2}
 	G.save_game()
 	var data = JSON.parse_string(FileAccess.get_file_as_string(TEST_SAVE))
 	data["affix_ver"] = 1
@@ -164,7 +163,6 @@ func _affixes() -> void:
 	var g089 := G._affix_rerange("greasy", 0.2 / 1.6) * 1.6
 	check(absf(vals["molten"] - m089) < 0.002 and is_equal_approx(vals["smooth"], 0.15) and absf(vals["greasy"] - g089) < 0.002 and is_equal_approx(vals["potent"], 0.2),
 		"an older save's rolls move to the same place in the new ranges (Molten 45%% -> 20%% -> %.3f, Smooth -40%% heat -> +15%% cooling)" % m089)
-	check(absf(float(G.library["filter"]["ionized"]) - 0.2 * 0.45 / 0.2) < 0.002 and is_equal_approx(float(G.library["filter"]["sticky"]), 0.2), "the Library too")
 	G.save_path = TEST_SAVE
 	G.save_game()
 	G._load_file(TEST_SAVE)
@@ -174,7 +172,7 @@ func _affixes() -> void:
 # ----------------------------------------------------------------------- exotics
 func _exotic_table() -> void:
 	var ids := ExoticDB.all_ids()
-	check(ids.size() == 168, "168 exotic parts (7 fuels x 8 slots x 3)")
+	check(ids.size() == 147, "147 exotic parts (7 fuels x 7 slots x 3; v0.9.7 cut the tank-mod ones)")
 	var names := {}
 	for id in ids:
 		names[ExoticDB.get_exotic(id)["name"]] = true
@@ -220,13 +218,8 @@ func _exotic_loadout() -> void:
 		tank_text += (n as RichTextLabel).text + "\n"
 	check(tank_text.contains("GREASE BOMB") and tank_text.contains("(TRANSFORMED)") and not tank_text.contains("SET FUEL"), "the gun sheet marks Grease Bomb (TRANSFORMED), not SET FUEL")
 	st.queue_free()
-	# as a tank mod, on the other tank
-	var mod := _give("exo_lard_tankmod_1")
-	G.set_tank_mod(1, int(mod["uid"]))
-	lo = G.compute_loadout()
-	check(float(_tank(lo, "fuel_lard")["behaviors"].get("kill_cuts", 0.0)) >= 0.2, "an exotic tank mod reshapes its fuel even on another fuel's tank")
 	# the crew
-	G.crew.append({"id": 9, "name": "Ash", "coat": "long", "equipped": {"igniter": int(it["uid"])}, "tanks": [{"fuel": "fuel_lard", "mod": 0}], "trip": {}, "trips": 0, "kills": 0})
+	G.crew.append({"id": 9, "name": "Ash", "coat": "long", "equipped": {"igniter": int(it["uid"])}, "tanks": [{"fuel": "fuel_lard"}], "trip": {}, "trips": 0, "kills": 0})
 	G.equipped["igniter"] = 0                  # (a part is worn by one fighter at a time)
 	var clo := G.crew_loadout(G.crew[-1])
 	check(_tank(clo, "fuel_lard")["name"] == "Grease Bomb", "a cat wearing it gets it too")
