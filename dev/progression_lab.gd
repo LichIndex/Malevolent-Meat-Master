@@ -406,6 +406,7 @@ func _hub_turn() -> void:
 		_spend_extra()
 	if _spend_all:
 		_temper_worn()
+		_favor_rerolls()
 	if GameState.chef.is_empty():
 		_kitchen()
 	_equip_best()
@@ -492,6 +493,40 @@ func _spend_later_sinks() -> void:
 				break
 		if gs.feast_auto == "":
 			gs.set_feast_auto(WorldDB.FEASTS.keys()[0])
+
+
+## v0.9.15 lab: favor re-rolls. With the truck on a faction's turf and its favor to spare, the bot
+## re-rolls the worn part's affix that adds least to its power estimate, up to FAVOR_TRIES a hub turn
+## (a player chasing a better roll). Each try is one roll of the dice, so it can end worse off too.
+const FAVOR_TRIES := 6
+
+
+func _favor_rerolls() -> void:
+	var gs := GameState
+	if gs.favor_reroll_faction() == "":
+		return
+	var tries := 0
+	while tries < FAVOR_TRIES:
+		var p0 := _kit_power()
+		var worst := {}
+		var worst_gain := INF
+		for slot in ItemDB.SLOTS:
+			var it := gs.find_item(int(gs.equipped.get(slot, 0)))
+			if it.is_empty() or (it.get("affixes", []) as Array).is_empty() or not gs.can_favor_reroll(it):
+				continue
+			for i in it["affixes"].size():
+				var saved: Dictionary = (it["affixes"][i] as Dictionary).duplicate(true)
+				it["affixes"][i] = {"id": saved["id"], "value": 0.0}
+				var without := _kit_power()
+				it["affixes"][i] = saved
+				var gain := p0 - without
+				if gain < worst_gain:
+					worst_gain = gain
+					worst = {"uid": int(it["uid"]), "i": i}
+		if worst.is_empty() or not gs.favor_reroll_affix(int(worst["uid"]), int(worst["i"])):
+			return
+		tries += 1
+		_spent["favor_rerolls"] = int(_spent.get("favor_rerolls", 0)) + 1
 
 
 ## v0.9.12 lab: temper the worn Malevolent T4 parts, a level at a time, while it can be paid for.
