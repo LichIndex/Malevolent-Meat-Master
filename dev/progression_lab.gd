@@ -101,6 +101,25 @@ func _ready() -> void:
 		_econ = FileAccess.open(String(args["econ"]), FileAccess.WRITE)
 	_spend_all = String(args.get("spend", "")) == "all"
 	_spend_full = String(args.get("spend", "")) == "full" or _spend_all
+	# v0.9.21 lab: legacy=none|first|full: the Emporium as a player might hold it on a first truck (about 40
+	# Berries spent across both trees) or the whole shop, to measure how much faster a career goes
+	var lg := String(args.get("legacy", "none"))
+	if lg == "first":
+		GameState.legacy = GameState._sanitize_legacy({"level": 1, "berries": 0, "spent": 40,
+			"shop": {"flow": 4, "potency": 4, "burn": 2, "heat": 2, "meat": 3, "rep": 3, "drops": 2, "startcash": 2}})
+		GameState.cash += int(GameState.shop_bonus("startcash"))
+	elif lg == "full":
+		var shop := {}
+		for id in PrestigeDB.LINES:
+			shop[id] = int(PrestigeDB.LINES[id]["levels"])
+		var ones := {}
+		for id in PrestigeDB.ONE_OFFS:
+			ones[id] = int(PrestigeDB.ONE_OFFS[id].get("times", 1))
+		GameState.legacy = GameState._sanitize_legacy({"level": 5, "berries": 0, "spent": PrestigeDB.shop_total(), "shop": shop, "oneoffs": ones})
+		GameState.cash += int(GameState.shop_bonus("startcash"))
+		GameState.meat_farm = {"acc": 0.0, "grown": 0, "since": GameState.now()}
+		GameState.upgrades["shed"] = 2
+		GameState.upgrades["pantry"] = 2
 	_wall = Time.get_ticks_msec()
 	_hub_turn()
 	_start_run()
