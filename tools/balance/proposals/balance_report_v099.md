@@ -1,6 +1,12 @@
 # v0.9.9 balance report: for approval
 
-v0.9.9 puts both surveys into the game: the hold limit, five new behaviors, the affix merges and four new affixes, 49 exotics with the lane chosen at crafting, and every set and keystone decision. The lab then tuned it toward the targets from the second survey. **Nothing ships until you approve this.**
+v0.9.9 puts both surveys into the game: the hold limit, five new behaviors, the affix merges and four new affixes, 49 exotics with the lane chosen at crafting, and every set and keystone decision. The lab then tuned it toward the targets from the second survey.
+
+**Approved (8 November 2026), every recommendation:**
+- the four conditional affixes join the stack-damage sum, and Catalytic rolls +5% to +12%;
+- Volatile without chains, Backfire down the flame, Fixated +8% a second up to +160%;
+- the keystones accepted as they stand, with Blood Line, Afterburner and Backdraft Ring to be reworked later;
+- the rest accepted (1a to 8a): ship v0.9.9, then the economy defaults in v0.9.10, and a lane round later.
 
 All numbers come from the Showroom lab. A robot pig plays each of the 60 builds' base kits (every part T4 Malevolent) at the build's home map from threat 20, and the number is the threat it holds, over 3 seeds. "Before" is v0.9.8 (relab b097). "After" is v0.9.9 as built (relab f1). Upgrade gains are paired against the same seeds, and each build's best is confirmed on a second seed.
 
@@ -11,7 +17,7 @@ All numbers come from the Showroom lab. A robot pig plays each of the 60 builds'
 | Overall average about 25 (±0.5) | 24.90 | **24.89** | met |
 | Every style within 0.75 of the overall | Juggler +2.94, Furnace −1.77 | Juggler **+0.98**, the rest within 0.45 | Juggler just over |
 | No build more than 2 under or 3.5 over (about 22.9 to 28.4) | 20 outside, 22.1 to 32.2 | **7 outside**, 22.2 to 28.0 | 7 just under |
-| A keystone build within 1 of the no-keystone average | 3 keystones 1.6 to 3.5 under | Fever Grip **−1.58**, the rest within 1 | Fever Grip over |
+| A keystone build within 1 of the no-keystone average | 3 keystones 1.6 to 3.5 under | Fever Grip **−1.58**, the rest within 1; Afterburner and Backdraft Ring (no Showroom build) 2 to 3 under | 3 over |
 | A build's best exotic adds +0.5 to +2.0, in every style | | **+0.72 to +1.29** by style | met |
 | A build's best behavior adds +0.5 to +2.0, in every style | | **+0.84 to +1.60** by style | met |
 | No style gains more than 1.5 times another | | exotics ×1.79, behaviors ×1.90 (×1.50 and ×1.58 without one build) | over, mostly by one build |

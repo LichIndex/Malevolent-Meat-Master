@@ -40,6 +40,8 @@ def main(base: str, exo: str, mut: str, repick: str, repick_state: str, outdir: 
     # MUT can list several screens (mu,mv,...): a later one's behaviors replace the earlier ones' (a re-screen)
     gm = pd.concat([X.gains(t, base).assign(_o=i) for i, t in enumerate(mut.split(","))])
     gm = gm.sort_values("_o").drop_duplicates(["build", "variant"], keep="last").drop(columns="_o")
+    # Backfire's measured gains are the pilot's habit (holding fire into the lockout), not the blast: no ad seeks it
+    gm = gm[gm["variant"] != "mut_backfire"]
     pool, muts, relab, affs = {}, {}, {}, {}
     for bid in st:
         picked = bid in rp and float(rp[bid]) - float(lab[bid]) > KEEP
