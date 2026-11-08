@@ -11,7 +11,7 @@ signal wallet_changed                # v0.8.3: only amounts changed (Sprinkles, 
 signal notify(text: String, color: Color)
 signal cat_fived(res: Dictionary)          # v0.9.7: the High-Five Machine high-fived a cat
 
-const SAVE_PATH := "user://meatmaster_v0915_save.json"
+const SAVE_PATH := "user://meatmaster_v0916_save.json"
 ## v0.7.10: three save slots. Slot 1 is SAVE_PATH; slots 2 and 3 add "_2" and "_3" before ".json"
 ## (slot_path). The slot last played is remembered in Settings (save_slot).
 const SLOT_COUNT := 3
@@ -507,6 +507,7 @@ func _set_aside(path: String) -> String:
 ## Saves from earlier versions, newest first: label, user folder, file, save version.
 ## Each version keeps its own user folder, so playing one never touches another.
 const OLD_SAVES := [
+	["v0.9.15", "MalevolentMeatMaster_v0915", "meatmaster_v0915_save.json", 3, 3],
 	["v0.9.14", "MalevolentMeatMaster_v0914", "meatmaster_v0914_save.json", 3, 3],
 	["v0.9.13", "MalevolentMeatMaster_v0913", "meatmaster_v0913_save.json", 3, 3],
 	["v0.9.12", "MalevolentMeatMaster_v0912", "meatmaster_v0912_save.json", 3, 3],
@@ -1956,15 +1957,24 @@ func set_locked(uid: int, on: bool) -> void:
 const LOOT_SLOTS := ["line", "nozzle", "chassis", "pump", "igniter", "filter", "shroud"]
 
 
+## v0.9.16: on from the first run, keeping upgrades over what you wear, set pieces, Malevolent parts and
+## (always) keystones and exotics; the stash stays a stash, not a heap. "blank" is the old keep-everything.
 static func default_loot_filter() -> Dictionary:
-	return {"on": false, "tiers": [1, 2, 3, 4], "lanes": [], "keep_sets": true, "keep_mal": true,
-			"qualities": [0, 1, 2, 3, 4], "slots": LOOT_SLOTS.duplicate(), "upgrades": false, "keep_beh": false}
+	return {"on": true, "tiers": [1, 2, 3, 4], "lanes": [], "keep_sets": true, "keep_mal": true,
+			"qualities": [0, 1, 2, 3, 4], "slots": LOOT_SLOTS.duplicate(), "upgrades": true, "keep_beh": false}
+
+
+static func blank_loot_filter() -> Dictionary:
+	var f := default_loot_filter()
+	f["on"] = false
+	f["upgrades"] = false
+	return f
 
 
 ## v0.7.2: ready-made filters. light: salvage Junk and Scavenged; tier: also anything below the
 ## lowest tier you wear; upgrades: keep only parts that beat what you wear.
 func loot_preset(id: String) -> Dictionary:
-	var f := default_loot_filter()
+	var f := blank_loot_filter()
 	f["on"] = true
 	match id:
 		"light":
@@ -1978,6 +1988,8 @@ func loot_preset(id: String) -> Dictionary:
 		"upgrades":
 			f["upgrades"] = true
 			f["keep_beh"] = true
+		"default":                           # v0.9.16: what a new game starts with
+			f = default_loot_filter()
 		_:
 			f["on"] = false
 	return f
@@ -2034,6 +2046,7 @@ func _sanitize_loot_filter(raw) -> Dictionary:
 	var f := default_loot_filter()
 	if not (raw is Dictionary):
 		return f
+	f = blank_loot_filter()                  # (v0.9.16: a saved filter is read as it was saved, flag by flag)
 	f["on"] = bool(raw.get("on", false))
 	if raw.get("tiers") is Array:
 		var t := []
@@ -4178,7 +4191,7 @@ func _eightball_pick(dest: String, ad: Dictionary) -> String:
 ## v0.7.11: a loot filter for the ad's build: keep its lanes (and set pieces, Malevolent parts,
 ## keystones, as always), tiers from one below your top up.
 func ad_loot_filter(ad: Dictionary) -> Dictionary:
-	var f := default_loot_filter()
+	var f := blank_loot_filter()
 	f["on"] = true
 	var lanes := []
 	for slot in ItemDB.SLOTS:
@@ -5449,9 +5462,10 @@ func chef_flux_short() -> bool:
 	return chef_flux_want() > flux
 
 
-## v0.9.13: the chef pays a contract's fee only when it leaves CHEF_CONTRACT_RESERVE of your Sprinkles.
+## v0.9.13: the chef pays a contract's fee only when it leaves the hands' reserve (v0.9.16: THE HANDS KEEP,
+## the one reserve the 8-Ball and the Overseer use; it had its own 20% before).
 func _chef_can_pay(o: Dictionary) -> bool:
-	return float(cash) - float(o.get("cash", 0)) >= Balance.CHEF_CONTRACT_RESERVE * float(cash)
+	return float(cash) - float(o.get("cash", 0)) >= auto_reserve * float(cash)
 
 
 ## Returns the cuts still waiting on a contract's sauce (the chef doesn't sauce those for the market).
@@ -5919,7 +5933,12 @@ func _overcook_smoker() -> void:
 
 # ======================================================================= sales + reputation
 func sell_interval() -> float:
-	return Balance.SELL_INTERVAL / (1.0 + Balance.COUNTER_SPEED_PER_LEVEL * int(upgrades["counter"])) / maxf(0.01, Balance.TUNE_SELL)
+	return Balance.SELL_INTERVAL / maxf(0.01, Balance.TUNE_SELL)      # v0.9.16: the counter's levels raise the price, not the speed
+
+
+## v0.9.16: what a Serving Counter level does now: +COUNTER_PRICE_PER_LEVEL on every cut sold.
+func counter_price_mult() -> float:
+	return 1.0 + Balance.COUNTER_PRICE_PER_LEVEL * int(upgrades.get("counter", 0))
 
 
 ## v0.7.7: the market glut. Past GLUT_MINUTES of selling waiting on the counter, the crew sells as
@@ -9528,6 +9547,8 @@ func _goal_plan(g: Dictionary, depth := 0, for_crew := false) -> Dictionary:
 				var sc := upgrade_cost("shed")
 				if _eb_affords(sc, _eb_floor()):
 					return {"act": "shed", "why": "room for %s %s" % [UITheme.grouped(int(g["amount"])), WorldDB.MATERIALS[m]["name"]]}
+				if int(sc.get("cash", 0)) + _eb_floor() > cash:        # v0.9.16: farm the Sprinkles for it (it waited for ever before)
+					return _then(goal_plan({"kind": "cash", "amount": int(sc.get("cash", 0)) + _eb_floor()}, depth + 1, for_crew), "for a bigger Shed (%s is full at %s)" % [WorldDB.MATERIALS[m]["name"], UITheme.grouped(mat_cap())])
 				return {"blocked": "the Shed is full (%s): a bigger Shed costs %s" % [UITheme.grouped(mat_cap()), cost_text(sc)]}
 			var best := ""
 			var best_x := -1.0

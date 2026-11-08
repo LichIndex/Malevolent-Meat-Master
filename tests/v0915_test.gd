@@ -44,12 +44,12 @@ func _ready() -> void:
 
 func _identity() -> void:
 	var dir := String(ProjectSettings.get_setting("application/config/custom_user_dir_name"))
-	check(dir == "MalevolentMeatMaster_v0915" and GameState.SAVE_PATH == "user://meatmaster_v0915_save.json", "v0.9.15 keeps its own save folder and file")
-	var e: Array = GameState.OLD_SAVES[0]
-	check(str(e[0]) == "v0.9.14" and str(e[2]) == "meatmaster_v0914_save.json" and e.size() == 5 and int(e[4]) == 3, "a v0.9.14 save is offered first, slot by slot")
-	check(Wiki._version() == "v0.9.15", "the guide is for v0.9.15")
+	check(dir in ["MalevolentMeatMaster_v0915", "MalevolentMeatMaster_v0916"] and GameState.SAVE_PATH == "user://meatmaster_%s_save.json" % dir.trim_prefix("MalevolentMeatMaster_"), "this build keeps its own save folder and file")
+	var e: Array = GameState.OLD_SAVES[GameState.OLD_SAVES.find_custom(func(x): return str(x[0]) == "v0.9.14")]
+	check(str(GameState.OLD_SAVES[0][0]) in ["v0.9.14", "v0.9.15"] and str(e[2]) == "meatmaster_v0914_save.json" and e.size() == 5 and int(e[4]) == 3, "a v0.9.14 save is offered, slot by slot")
+	check(Wiki._version() in ["v0.9.15", "v0.9.16"], "the guide is for this build")
 	var mm := (load("res://scenes/main_menu.tscn") as PackedScene).instantiate()
-	check((mm.get_node("Footer") as Label).text.begins_with("v0.9.15"), "the main menu says v0.9.15")
+	check((mm.get_node("Footer") as Label).text.begins_with(Wiki._version()), "the main menu says this build")
 	mm.free()
 
 

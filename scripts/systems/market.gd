@@ -75,7 +75,7 @@ static func fatigue_mult(taste: Array, faction: String) -> float:
 
 ## Price of ONE cut from a sauced/cooked lot sold to a faction right now.
 static func unit_price(lot: Dictionary, faction: String, now: float) -> float:
-	var p: float = float(lot["value"]) * float(lot.get("fresh", 1.0)) * float(lot.get("value_mult", 1.0)) * Balance.TUNE_PRICE
+	var p: float = float(lot["value"]) * float(lot.get("fresh", 1.0)) * float(lot.get("value_mult", 1.0)) * Balance.TUNE_PRICE * GameState.counter_price_mult()      # v0.9.16: counter levels
 	var taste: Array = lot.get("taste", [0, 0, 0])
 	p *= fit(taste, faction, now) * cut_pref(lot["cut"], faction) * fatigue_mult(taste, faction)
 	if lot.get("over", false):

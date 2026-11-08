@@ -347,7 +347,7 @@ static func _start() -> String:
 	L.append("- Brew **Basic Rub** or **Backyard Glaze** with whatever ingredients you have, sauce the meat, and let the smoker and counter turn it into ◆.")
 	L.append("- Spend ◆ in the **Craft** tab on better parts, and on **armor** in the Loadout tab. Scrap the salvage you won't wear: it teaches you new lanes.")
 	L.append("- Reach threat %d anywhere to open the **Rust Flats**; threat %d opens tier 2 parts." % [int(WorldDB.DESTINATIONS["rust_flats"]["unlock"]["threat"]), int(Balance.TIER_UNLOCK[2])])
-	L.append("- Watch the heat bar. Let it hit 100% and the gun burns you.")
+	L.append("- Watch the heat bar. At 100% the gun locks out for 2 s while it vents; a hold from cold lasts about 15 s.")
 	return "\n".join(L)
 
 
@@ -457,7 +457,7 @@ static func _automation() -> String:
 	L.append("- **The stash** has no limit, but past %d parts the Smokehouse's lists slow down: you're warned when it goes over." % Balance.STASH_WARN)
 	L.append("")
 	L.append("### One reserve")
-	L.append("- **THE HANDS KEEP** 0%%, 10%%, 25%% (the default), 50%% or 75%% of your Energy Sprinkles: the 8-Ball (crafting, blueprints, the truck engine, tempering) and the Overseer never spend into it.")
+	L.append("- **THE HANDS KEEP** 0%, 10%, 25% (the default), 50% or 75% of your Energy Sprinkles: the 8-Ball (crafting, blueprints, the truck engine, tempering), the Overseer and the chef's contracts (v0.9.16) never spend into it.")
 	L.append("")
 	L.append("### The crew, the kitchen and the yard")
 	L.append("- **CREW FARMS TOO** (CREW): the 8-Ball sends every idle, rested cat out by itself: a cat with an order wears it first, the others take the best free parts (never ones another order wants), and each goes where its own list says, at the highest threat they're safe at, for the trip length you pick (15 minutes to 8 hours). Cats are only sent while the game runs.")
@@ -886,7 +886,7 @@ static func _meat() -> String:
 	L.append("- **PARKS THE TRUCK** (v0.9.11, on at first): the chef picks where the truck sells. A reputation or favor goal's faction comes first (sales earn reputation); otherwise the open faction that pays the most for what's cooked and coming, after taste fit, its favourite cut and fatigue. It moves for 10% more, at most once a minute, and brews for whoever the truck sells to, with the fatigue on a taste counted, so it rotates tastes.")
 	L.append("- **Ingredient care** (v0.9.11): it never brews with rare ingredients, or with what an open contract or your every-run feast needs, and it says once when it has nothing left it may use.")
 	L.append("- **FEEDS THE SURPLUS TO THE SHOGGOTH** (v0.9.11, on at first): raw meat past what the pots can sauce in an hour (v0.9.13; before, before it reached its spoilage floor, about 8 hours' worth) goes to the Shoggoth Hatch, the least valuable first.")
-	L.append("- **COOK AND DELIVER CONTRACTS** (v0.9.10, off at first): for every faction's open contract it brews a sauce that meets the contract's taste, sauces that faction's cut with it, keeps those cuts out of the smoker and the contract's ingredient out of its other brews, and delivers the contract (paying its fee) as soon as everything is there, as long as the fee leaves %d%% of your Sprinkles (v0.9.13). A faction at the top reputation level is left to you (v0.9.14), unless the kit you wear needs more Flux for its next temper than you have (v0.9.15). The cuts have to come from somewhere: runs, the crew or the Mystery Meat Farm." % int(round(Balance.CHEF_CONTRACT_RESERVE * 100.0)))
+	L.append("- **COOK AND DELIVER CONTRACTS** (v0.9.10, off at first): for every faction's open contract it brews a sauce that meets the contract's taste, sauces that faction's cut with it, keeps those cuts out of the smoker and the contract's ingredient out of its other brews, and delivers the contract (paying its fee) as soon as everything is there, as long as the fee leaves what THE HANDS KEEP (v0.9.13; v0.9.16: the one reserve, %d%% today). A faction at the top reputation level is left to you (v0.9.14), unless the kit you wear needs more Flux for its next temper than you have (v0.9.15). The cuts have to come from somewhere: runs, the crew or the Mystery Meat Farm." % int(round(GameState.auto_reserve * 100.0)))
 	L.append("")
 	L.append("### Sauce")
 	L.append("- **Brew** (Production > Kitchen): pick a recipe, fill its ingredient slots (one of each slotted ingredient per batch) and set the taste dials. A batch makes **%d portions** and takes %d minutes (faster with Kitchen levels, which also add pots). One portion sauces one cut." % [Balance.BATCH_PORTIONS, int(Balance.BREW_TIME / 60.0)])
@@ -937,7 +937,7 @@ static func _meat() -> String:
 		Balance.FEAST_CUTS_BASE, Balance.FEAST_CUTS_PER_THREAT, Balance.FEAST_ING_BASE, int(Balance.FEAST_CASH)])
 	L.append("")
 	L.append("### Selling")
-	L.append("- Park the truck on a destination (Map tab) to sell to its faction. The counter sells one cut every %s s, %s faster per Serving Counter level, in real time, also while you fight or the game is closed." % [_n(Balance.SELL_INTERVAL), _p(Balance.COUNTER_SPEED_PER_LEVEL, false)])
+	L.append("- Park the truck on a destination (Map tab) to sell to its faction. The counter sells one cut every %s s, in real time, also while you fight or the game is closed; each Serving Counter level adds %s to every cut's price (v0.9.16; its levels used to sell faster, which bought nothing once the pots, not the counter, set the pace)." % [_n(Balance.SELL_INTERVAL), _p(Balance.COUNTER_PRICE_PER_LEVEL, true)])
 	L.append("- **Glut:** when more cooked meat waits than the counter sells in %d minutes, the crew sells fast enough to bring it down to that in %d minutes, at a discount: (normal speed / glut speed) ^ %s a cut, so twice as fast sells at ×%s. Meat never piles up for long." % [
 		int(Balance.GLUT_MINUTES), int(Balance.GLUT_MINUTES), _n(Balance.GLUT_PRICE_EXP), _n(snappedf(pow(0.5, Balance.GLUT_PRICE_EXP), 0.01))])
 	L.append("- **Price of a cut** = its value × the sauce's value × **fit** × favourite cut (%s) × (1 - fatigue)." % _x(Balance.FAVORED_CUT_MULT))

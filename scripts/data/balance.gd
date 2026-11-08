@@ -143,7 +143,8 @@ const FAD_PERIOD := 4.0 * 3600.0
 const FAD_DURATION := 12.0 * 3600.0
 const FAD_SHIFT := 2
 const SELL_INTERVAL := 0.4              # seconds per cut at counter level 0 (v0.9.10: 25 times as fast; was 10)
-const COUNTER_SPEED_PER_LEVEL := 0.5
+const COUNTER_SPEED_PER_LEVEL := 0.5     # (unused since v0.9.16: the counter's levels raise the price)
+const COUNTER_PRICE_PER_LEVEL := 0.05    # v0.9.16: +5% on every cut sold, a level (the x25 counter was never the limit: the pots are)
 const REP_LEVELS := [20.0, 60.0, 150.0, 400.0]
 const REP_PER_GOOD_CUT := 2.0           # x (fit - 1.0), only when fit > 1
 ## v0.7.7: reputation from fighting. Extracting from a faction's destination earns it REP_PER_KILL
@@ -268,7 +269,7 @@ static var REMOTE_AUTO_MARGIN := 2.0    # AUTO starts the truck this many threat
 ## every meat sale (no fee up front).
 static var CHEF_CUT := 0.06
 const CHEF_RAW_KEEP_HOURS := 1.0         # v0.9.13: raw meat the chef keeps for the pots (hours of saucing); the rest feeds the Shoggoth
-const CHEF_CONTRACT_RESERVE := 0.2       # v0.9.13: the chef's contracts leave at least this share of your Sprinkles
+# (v0.9.16: the chef's contracts respect THE HANDS KEEP, GameState.auto_reserve; CHEF_CONTRACT_RESERVE is gone)
 ## v0.7.7: the Magic 8-Ball's countdown in the Smokehouse before it starts a run, and how long it
 ## leaves the result screen up.
 static var EIGHTBALL_DELAY := 8.0
