@@ -480,11 +480,30 @@ func _on_units_fired(units: int, tank: int) -> void:
 			var lc := e.local_clock(clock)
 			e.add_stacks(tank, dmg, n, lc + burn, lc)
 			reactions.landed(e, tank)              # v0.9.4: a different fuel on a burning mutant reacts
+		if clock - e.last_hit > 0.35:
+			_impact(e, tank, origin)               # v0.9.19 (E5): the cone first touching it: a splash
 		e.last_hit = clock
 		hits.append(e)
 	var links := int(prof["behaviors"].get("chain", 0))
 	if links > 0 and not hits.is_empty():
 		effects.chain(hits, tank, units, links)
+
+
+## v0.9.19 (E5): where the cone first touches a mutant: a short flash on the body and a spray of sparks
+## off the point of impact, back toward the gun and sideways (LIVE ULTRA's embers; the flash on every
+## quality). Impacts so far are counted for the career journal.
+var impacts := 0
+
+
+func _impact(e: Enemy, tank: int, origin: Vector2) -> void:
+	impacts += 1
+	e.flash_hit(0.1)
+	if fire_sim == null or fire_sim.embers == null or sim:
+		return
+	var body := e.position + e.hit_offset
+	var dir := (body - origin).normalized()
+	var at := body - dir * e.radius * 0.7
+	fire_sim.impact_sparks(at, dir, tank, e.height)
 
 
 ## Global tick: every live stack of every fuel deals its damage once.
