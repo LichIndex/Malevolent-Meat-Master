@@ -1,0 +1,150 @@
+extends Node
+## v0.9.13 checks: the build's identity; the enemy numbers after the balance check (the v0.9.9 waves,
+## toughness 1, half density) with the drops and elites counting the density; the meat price back at
+## 1.0, a v0.9.10 save's meat rescaled; the chef keeps an hour of raw meat and pays a contract only
+## within its reserve; the guide.
+##   godot --headless --path . res://tests/v0913_test.tscn
+
+const TEST_SAVE := "user://v0913_test_save.json"
+
+var passed := 0
+var failed := 0
+
+
+func check(cond: bool, what: String) -> void:
+	if cond:
+		passed += 1
+		print("PASS ", what)
+	else:
+		failed += 1
+		print("FAIL ", what)
+
+
+func _ready() -> void:
+	GameState.save_path = TEST_SAVE
+	GameState.slot_base = TEST_SAVE
+	var keep_locked: Dictionary = Tuning.locked.duplicate()
+	var keep: Dictionary = Tuning.values.duplicate()
+	for k in Tuning.KNOBS:
+		Tuning.set_locked(String(k[0]), false)
+		Tuning.reset(String(k[0]))
+	Tuning.apply()
+	_identity()
+	_enemies()
+	_drops()
+	_meat()
+	_chef()
+	_guide()
+	for id in keep:
+		Tuning.set_value(id, keep[id])
+	for id in keep_locked:
+		Tuning.set_locked(id, true)
+	GameState.autosave = false
+	var real := ProjectSettings.globalize_path(TEST_SAVE)
+	for f in DirAccess.get_files_at(real.get_base_dir()):
+		if f.begins_with(real.get_file().trim_suffix(".json")):
+			DirAccess.remove_absolute(real.get_base_dir().path_join(f))
+	print("v0.9.13 checks: %d passed, %d failed" % [passed, failed])
+	get_tree().quit(1 if failed > 0 else 0)
+
+
+func _identity() -> void:
+	var dir := String(ProjectSettings.get_setting("application/config/custom_user_dir_name"))
+	check(dir == "MalevolentMeatMaster_v0913" and GameState.SAVE_PATH == "user://meatmaster_v0913_save.json", "v0.9.13 keeps its own save folder and file")
+	var e: Array = GameState.OLD_SAVES[0]
+	check(str(e[0]) == "v0.9.12" and str(e[2]) == "meatmaster_v0912_save.json" and e.size() == 5 and int(e[4]) == 3, "a v0.9.12 save is offered first, slot by slot")
+	check(Wiki._version() == "v0.9.13", "the guide is for v0.9.13")
+	var mm := (load("res://scenes/main_menu.tscn") as PackedScene).instantiate()
+	check((mm.get_node("Footer") as Label).text.begins_with("v0.9.13"), "the main menu says v0.9.13")
+	mm.free()
+
+
+func _enemies() -> void:
+	check(is_equal_approx(Balance.WAVE_SHARE_START, 0.8) and is_equal_approx(Balance.WAVE_SHARE_END, 0.6) and is_equal_approx(Balance.WAVE_TOUGH_EXP, 0.3), "the v0.9.9 waves: 80%, 60% from threat 12, carried at 0.3")
+	check(is_equal_approx(float(Tuning.knob("wave_start")[7]), 0.8) and is_equal_approx(float(Tuning.knob("wave_end")[7]), 0.6) and is_equal_approx(float(Tuning.knob("wave_exp")[7]), 0.3), "and the BALANCE menu's 1.0 is those")
+	check(is_equal_approx(Balance.toughness(), 1.0) and is_equal_approx(Balance.density(), 0.5), "mutants as tough as v0.9.9's, half as many")
+	check(is_equal_approx(Balance.wave_tough(12.0), pow(1.0 / 0.6, 0.3)), "a mutant from threat 12 carries x%.2f" % Balance.wave_tough(12.0))
+
+
+func _drops() -> void:
+	var G := GameState
+	# the run's loot_mult and elite chance count the density (a mutant spawned by the run)
+	var run_s: GDScript = load("res://scripts/run/run.gd")
+	var src := run_s.source_code
+	check(src.contains("1.0 / (share * Balance.density())") and src.contains("_elite_mult / (share * Balance.density())"), "a run's ordinary mutants drop 1 / (wave share x density) each, and elites keep their count")
+	# the crew's model agrees
+	G.new_game()
+	var k_half := G.crew_trip_kills(10.0, 10.0, 60)
+	Balance.TUNE_DENSITY = 2.0
+	var k_full := G.crew_trip_kills(10.0, 10.0, 60)
+	var ex_full := G.crew_expect("long", "outskirts", 10, 100)
+	Balance.TUNE_DENSITY = 1.0
+	var ex_half := G.crew_expect("long", "outskirts", 10, 100)
+	check(k_half * 2 == k_full or absi(k_half * 2 - k_full) <= 1, "a crew trip at half density kills half as many (%d, %d at full)" % [k_half, k_full])
+	check(float(ex_half.get("cuts", 0)) > float(ex_full.get("cuts", 0)) * 1.8, "and each kill brings about twice the meat (%d against %d cuts per 100 kills)" % [int(ex_half.get("cuts", 0)), int(ex_full.get("cuts", 0))])
+	# the crew's hold: toughness counts, density doesn't (the lab measured half density at +0.2 levels)
+	var pw := 50.0
+	var h_half := G.hold_for_power(pw, "outskirts")
+	Balance.TUNE_DENSITY = 2.0
+	var h_full := G.hold_for_power(pw, "outskirts")
+	Balance.TUNE_TOUGH = 2.0
+	var h_tough := G.hold_for_power(pw, "outskirts")
+	Tuning.apply()
+	check(is_equal_approx(h_half, h_full) and h_tough < h_full, "the crew's hold model: density doesn't count, toughness does (%.1f, %.1f, x2 tough %.1f)" % [h_half, h_full, h_tough])
+
+
+func _meat() -> void:
+	var G := GameState
+	check(is_equal_approx(Balance.MEAT_VALUE_BASE, 1.0) and G.ECON_VER == 2, "a cut is worth its base again (economy version 2)")
+	G.new_game()
+	G.autosave = true
+	G.raw_meat = [{"cut": "shank", "qty": 5, "value": 20.0, "fresh": 1.0}]
+	G.save_game()
+	G.autosave = false
+	var f := FileAccess.open(G.save_path, FileAccess.READ)
+	var d: Dictionary = JSON.parse_string(f.get_as_text())
+	f.close()
+	check(int(d.get("econ_ver", 0)) == 2 and G._load_data(d.duplicate(true)) and is_equal_approx(float(G.raw_meat[0]["value"]), 20.0), "this build's meat loads as it was")
+	var d1 := d.duplicate(true)
+	d1["econ_ver"] = 1
+	d1["raw_meat"] = [{"cut": "shank", "qty": 5, "value": 2.0, "fresh": 1.0}]
+	d1["cooked_meat"] = [{"cut": "ribs", "qty": 3, "value": 3.0, "fresh": 1.0, "taste": [1, 0, 1], "value_mult": 1.0, "recipe": "basic_rub"}]
+	check(G._load_data(d1) and is_equal_approx(float(G.raw_meat[0]["value"]), 20.0) and is_equal_approx(float(G.cooked_meat[0]["value"]), 30.0), "a v0.9.10 to v0.9.12 save's meat is worth ten times what it was (the price it was cut to)")
+	var d0 := d.duplicate(true)
+	d0.erase("econ_ver")
+	d0["raw_meat"] = [{"cut": "shank", "qty": 5, "value": 20.0, "fresh": 1.0}]
+	check(G._load_data(d0) and is_equal_approx(float(G.raw_meat[0]["value"]), 20.0), "a save from before v0.9.10 loads as it was")
+
+
+func _chef() -> void:
+	var G := GameState
+	G.new_game()
+	G.cash = 1000000
+	G.hire_chef()
+	G.upgrades["kitchen"] = 4
+	var per_hour := float(G.pot_count() * Balance.BATCH_PORTIONS) * 3600.0 / G.brew_time()
+	check(G.chef_raw_keep() == int(per_hour * Balance.CHEF_RAW_KEEP_HOURS) + G.sauce_coming() and is_equal_approx(Balance.CHEF_RAW_KEEP_HOURS, 1.0),
+		"the chef keeps an hour of saucing in raw meat (%d cuts with %d pots)" % [G.chef_raw_keep(), G.pot_count()])
+	# a contract within the reserve
+	G.stats["best_threat"] = 20
+	G.rep["hagglers"] = float(Balance.REP_LEVELS[1]) + 1.0
+	G.set_chef_contracts(true)
+	var o := G.contract_offer("hagglers")
+	var taste := [0.0, 0.0, 0.0]
+	taste[int(o["taste"])] = float(o["level"])
+	G.sauced_meat.append({"cut": o["cut"], "qty": int(o["cuts"]), "value": 4.0, "fresh": 1.0, "taste": taste, "value_mult": 1.0, "recipe": "basic_rub"})
+	G.ingredients[o["ing"]] = int(o["ing_n"])
+	var fee := int(o["cash"])
+	G.cash = int(fee / (1.0 - Balance.CHEF_CONTRACT_RESERVE)) - 1         # the fee would dip into the reserve
+	check(G.contract_missing("hagglers").is_empty() and not G._chef_can_pay(o), "the chef won't pay a fee that leaves less than %d%% of your Sprinkles (%s of %s)" % [int(Balance.CHEF_CONTRACT_RESERVE * 100), UITheme.money(fee), UITheme.money(G.cash)])
+	G._chef_contracts(G.now())
+	check(int(G.chef.get("contracts_done", 0)) == 0 and not G.contract_offer("hagglers").is_empty(), "so the contract waits")
+	G.cash = int(fee / (1.0 - Balance.CHEF_CONTRACT_RESERVE)) + 2
+	check(G._chef_can_pay(o), "with a little more it pays")
+	G._chef_contracts(G.now())
+	check(int(G.chef.get("contracts_done", 0)) == 1 and G.contract_offer("hagglers").is_empty(), "and delivers")
+
+
+func _guide() -> void:
+	var md := Wiki.markdown()
+	check(md.contains("the half crowd counts too") and md.contains("in an hour (v0.9.13") and md.contains("leaves 20% of your Sprinkles (v0.9.13)"), "the guide has the drops' density, the chef's hour of raw meat and its contract reserve")

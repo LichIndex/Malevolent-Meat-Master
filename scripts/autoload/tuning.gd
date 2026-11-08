@@ -23,12 +23,12 @@ const KNOBS := [
 	["reactions", "Fuel reactions (0 = off)", "ENEMIES", "TUNE_REACTIONS", 0.0, 3.0, 0.05, 1.0, "x", "How strong every fuel reaction is (v0.9.4): a different fuel landing on a burning mutant sets off the burning fuel's reaction. 0 turns them off."],
 	# v0.9.2: reworded (the numbers are the same): a wave's size as a share of a full crowd, and how
 	# much of the missing mutants' health the ones that do come carry
-	["wave_start", "Wave size at threat 0 (% of a full crowd)", "WAVES", "WAVE_SHARE_START", 0.3, 1.0, 0.05, 1.0, "pct",
+	["wave_start", "Wave size at threat 0 (% of a full crowd)", "WAVES", "WAVE_SHARE_START", 0.3, 1.0, 0.05, 0.8, "pct",
 		"How many mutants a wave sends at threat 0, as a share of a full crowd (100% = everyone). It slides to the next number by threat 12. Fewer mutants come tougher: see the third number."],
-	["wave_end", "Wave size from threat 12 on (% of a full crowd)", "WAVES", "WAVE_SHARE_END", 0.3, 1.0, 0.05, 0.35, "pct",
+	["wave_end", "Wave size from threat 12 on (% of a full crowd)", "WAVES", "WAVE_SHARE_END", 0.3, 1.0, 0.05, 0.6, "pct",
 		"How many mutants a wave sends from threat 12 up, as a share of a full crowd (100% = everyone)."],
-	["wave_exp", "Fewer mutants, tougher mutants (how much)", "WAVES", "WAVE_TOUGH_EXP", 0.0, 1.5, 0.05, 0.85, "x1",
-		"When a wave is smaller than a full crowd, how much tougher each mutant in it is, on a scale where 0 = not at all and 1.00 = all the missing mutants' health and armor shared out among the ones that came. 0.30 kept every kit at the same depth in the lab (v0.7.7); the default is 0.85 since v0.9.10."],
+	["wave_exp", "Fewer mutants, tougher mutants (how much)", "WAVES", "WAVE_TOUGH_EXP", 0.0, 1.5, 0.05, 0.3, "x1",
+		"When a wave is smaller than a full crowd, how much tougher each mutant in it is, on a scale where 0 = not at all and 1.00 = all the missing mutants' health and armor shared out among the ones that came. 0.30 kept every kit at the same depth in the lab (v0.7.7); v0.9.10 tried 0.85 and v0.9.13 went back."],
 	["start_gap", "START THREAT dial: how far below your best", "WAVES", "START_THREAT_GAP", 0.0, 15.0, 1.0, 7.0, "lv",
 		"How many threat levels below your best at a destination its START THREAT dial lets a run begin."],
 	["rep", "Reputation rate", "MARKET", "TUNE_REP", 0.25, 5.0, 0.05, 1.0, "x", "Every reputation gain: fights, crew trips and sales."],

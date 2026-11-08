@@ -11,7 +11,7 @@ signal wallet_changed                # v0.8.3: only amounts changed (Sprinkles, 
 signal notify(text: String, color: Color)
 signal cat_fived(res: Dictionary)          # v0.9.7: the High-Five Machine high-fived a cat
 
-const SAVE_PATH := "user://meatmaster_v0912_save.json"
+const SAVE_PATH := "user://meatmaster_v0913_save.json"
 ## v0.7.10: three save slots. Slot 1 is SAVE_PATH; slots 2 and 3 add "_2" and "_3" before ".json"
 ## (slot_path). The slot last played is remembered in Settings (save_slot).
 const SLOT_COUNT := 3
@@ -507,6 +507,7 @@ func _set_aside(path: String) -> String:
 ## Saves from earlier versions, newest first: label, user folder, file, save version.
 ## Each version keeps its own user folder, so playing one never touches another.
 const OLD_SAVES := [
+	["v0.9.12", "MalevolentMeatMaster_v0912", "meatmaster_v0912_save.json", 3, 3],
 	["v0.9.11", "MalevolentMeatMaster_v0911", "meatmaster_v0911_save.json", 3, 3],
 	["v0.9.10", "MalevolentMeatMaster_v0910", "meatmaster_v0910_save.json", 3, 3],
 	["v0.9.9", "MalevolentMeatMaster_v099", "meatmaster_v099_save.json", 3, 3],
@@ -805,10 +806,10 @@ func _load_data(d: Dictionary) -> bool:
 	sauced_meat = _lots(d.get("sauced_meat", []))
 	smoker = _lots(d.get("smoker", []))
 	cooked_meat = _lots(d.get("cooked_meat", []))
-	if int(d.get("econ_ver", 0)) < 1:          # v0.9.10: meat from an older save is worth what new meat is
+	if int(d.get("econ_ver", 0)) == 1:         # v0.9.13: v0.9.10-v0.9.12 meat (a tenth) is worth what new meat is
 		for lots in [raw_meat, sauced_meat, smoker, cooked_meat]:
 			for l in lots:
-				l["value"] = snappedf(float(l["value"]) * Balance.MEAT_VALUE_BASE, 0.001)
+				l["value"] = snappedf(float(l["value"]) * Balance.MEAT_VALUE_BASE / 0.1, 0.001)
 	sauces = []
 	for s in d.get("sauces", []):
 		sauces.append({"recipe": str(s.get("recipe", "basic_rub")), "taste": _taste(s.get("taste", [0, 0, 0])),
@@ -3660,7 +3661,7 @@ func feed_shoggoth() -> int:
 
 
 # ======================================================================= v0.7.8: exotic parts
-const ECON_VER := 1                  # v0.9.10: cuts worth a tenth (meat in an older save is rescaled on load)
+const ECON_VER := 2                  # v0.9.10: cuts worth a tenth; v0.9.13: back to 1 (meat in an older save is rescaled on load)
 const AFFIX_VER := 4                 # v0.7.8: the five fuel-locked affixes became all-fuel; v0.8.9: three re-ranged (rescaled on load); v0.9.9: two merges
 var _load_affix_ver := AFFIX_VER       # the save being loaded's affix version (sanitizing its parts)
 var _exo_converted := {}               # v0.9.9: uid -> the old rank of an exotic converted as the save loaded
@@ -5285,13 +5286,12 @@ func _chef_park(t: float) -> void:
 		_note("CHEF", "parked the truck at %s" % d)
 
 
-## Raw meat past what the pots can sauce before it reaches its spoilage floor goes to the Shoggoth Hatch
-## (the least valuable first), so it isn't left to rot.
+## Raw meat past what the pots can sauce in an hour goes to the Shoggoth Hatch (the least valuable
+## first), so it isn't left to rot. (v0.9.11 kept everything the pots could reach before the spoilage
+## floor, about 8 hours' worth: the careers held 17,000 cuts losing 10% an hour.)
 func chef_raw_keep() -> int:
 	var per_hour := float(pot_count() * Balance.BATCH_PORTIONS) * 3600.0 / maxf(1.0, brew_time())
-	var rate := Balance.RAW_DECAY_PER_HOUR * pow(Balance.FREEZER_DECAY_MULT, int(upgrades["freezer"]))
-	var hours := (1.0 - Balance.RAW_FLOOR) / maxf(0.001, rate)
-	return int(per_hour * hours) + sauce_coming()
+	return int(per_hour * Balance.CHEF_RAW_KEEP_HOURS) + sauce_coming()
 
 
 func _chef_feed_surplus(hold_cuts: Dictionary) -> void:
@@ -5366,6 +5366,11 @@ func _chef_offers() -> Array:
 
 ## The chef's contract rounds: deliver what's ready, sauce each contract's cut with a sauce that meets
 ## its taste (brewing one when none is on hand or on the way), and keep the contract's ingredient for it.
+## v0.9.13: the chef pays a contract's fee only when it leaves CHEF_CONTRACT_RESERVE of your Sprinkles.
+func _chef_can_pay(o: Dictionary) -> bool:
+	return float(cash) - float(o.get("cash", 0)) >= Balance.CHEF_CONTRACT_RESERVE * float(cash)
+
+
 ## Returns the cuts still waiting on a contract's sauce (the chef doesn't sauce those for the market).
 func _chef_contracts(t: float) -> Dictionary:
 	var hold := {}
@@ -5373,7 +5378,7 @@ func _chef_contracts(t: float) -> Dictionary:
 		var f: String = fo[0]
 		var o: Dictionary = fo[1]
 		if contract_missing(f).is_empty():
-			if deliver_contract(f):
+			if _chef_can_pay(o) and deliver_contract(f):
 				chef["contracts_done"] = int(chef.get("contracts_done", 0)) + 1
 				journal("CHEF", "delivered the %s contract" % f)
 			continue
@@ -5403,7 +5408,7 @@ func _chef_contracts(t: float) -> Dictionary:
 			need -= n
 			chef["sauced"] = int(chef.get("sauced", 0)) + n
 		if need <= 0:
-			if contract_missing(f).is_empty() and deliver_contract(f):
+			if contract_missing(f).is_empty() and _chef_can_pay(o) and deliver_contract(f):
 				chef["contracts_done"] = int(chef.get("contracts_done", 0)) + 1
 				journal("CHEF", "delivered the %s contract" % f)
 			continue
@@ -6580,7 +6585,7 @@ func hold_for_power(power: float, dest: String, with_dial := false) -> float:
 	if power <= 0.0 or not WorldDB.DESTINATIONS.has(dest):
 		return 0.0
 	# v0.7.7: the BALANCE menu's toughness and density count as less power
-	power /= Balance.toughness() * sqrt(Balance.density())    # (v0.9.10: the model was fitted at v0.9.9's 1.0, so the new defaults count)
+	power /= Balance.toughness()         # (fitted at toughness 1; v0.9.13: the density doesn't count, the lab measured half density at +0.2 levels)
 	var target := Balance.CREW_HOLD_SLOPE * log(power) + Balance.CREW_HOLD_ICPT
 	if target <= 0.0:
 		return 0.0
@@ -6614,14 +6619,14 @@ func crew_pace(hold: float, threat: float) -> float:
 func crew_trip_kills(hold: float, threat: float, minutes: int) -> int:
 	var i: int = Balance.CREW_TRIP_MINUTES.find(minutes)
 	var tire := float(Balance.CREW_TRIP_PACE[i]) if i >= 0 and i < Balance.CREW_TRIP_PACE.size() else 1.0
-	return int(round(Balance.CREW_KILLS_PER_MIN * minutes * tire * crew_pace(hold, threat) * Balance.wave_share(threat)))     # v0.7.7: fewer, tougher
+	return int(round(Balance.CREW_KILLS_PER_MIN * minutes * tire * crew_pace(hold, threat) * Balance.wave_share(threat) * Balance.density()))     # v0.7.7: fewer, tougher (v0.9.13: and the density)
 
 
 ## Rough expectations for a trip (for the planner): raw cuts and salvage crates.
 func crew_expect(coat: String, dest: String, threat: int, kills: int) -> Dictionary:
 	var perk: Dictionary = WorldDB.CREW_PERKS.get(coat, {})
 	var tf := float(threat)
-	var share := Balance.wave_share(tf)                  # v0.7.7: fewer, tougher mutants drop more each
+	var share := Balance.wave_share(tf) * Balance.density()      # v0.7.7: fewer, tougher mutants drop more each (v0.9.13: the density too)
 	var elite := minf(0.95, (Balance.ELITE_CHANCE_BASE + Balance.ELITE_CHANCE_PER_THREAT * tf) / share)
 	var meat := Balance.MEAT_DROP_CHANCE * (1.0 + float(perk.get("meat", 0.0))) / share
 	var taper := gear_taper(tf)
@@ -6730,8 +6735,8 @@ func crew_haul(coat: String, dest_id: String, threat: int, kills: int, r: Random
 	var perk: Dictionary = WorldDB.CREW_PERKS.get(coat, {})
 	var tf := float(threat)
 	var taper := gear_taper(tf)
-	var lm := 1.0 / Balance.wave_share(tf)               # v0.7.7: fewer, tougher mutants drop more each
-	var elite_chance := minf(0.95, (Balance.ELITE_CHANCE_BASE + Balance.ELITE_CHANCE_PER_THREAT * tf) / Balance.wave_share(tf))
+	var lm := 1.0 / (Balance.wave_share(tf) * Balance.density())      # v0.7.7: fewer, tougher mutants drop more each (v0.9.13: the density too)
+	var elite_chance := minf(0.95, (Balance.ELITE_CHANCE_BASE + Balance.ELITE_CHANCE_PER_THREAT * tf) / (Balance.wave_share(tf) * Balance.density()))
 	var meat_chance := Balance.MEAT_DROP_CHANCE * (1.0 + float(perk.get("meat", 0.0))) * lm
 	var set_mult := 1.0 + float(perk.get("sets", 0.0))
 	var ing_mult := 1.0 + float(perk.get("ingredients", 0.0))
