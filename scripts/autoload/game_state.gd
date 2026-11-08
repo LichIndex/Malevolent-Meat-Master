@@ -3345,6 +3345,8 @@ func compute_loadout() -> Dictionary:
 		var heat_mult := float(trf.get("heat_mult", 1.0)) * float(tr_all.get("heat_mult", 1.0))
 		var floor_m := float(pb.get("pool_floor", 0.0))          # Saddle Tank: the one fuel does everything
 		var still_level := int(plot.get("level", 1))
+		# v0.9.9: pooled, the conditional affixes join the stack damage sum: x(1 + P + c) = x(1 + P)(1 + c / (1 + P))
+		var cond_share := 1.0 / maxf(0.1, 1.0 + g["potency_pct"] + f["potency_pct"]) if Balance.COND_AFFIX_POOLED else 1.0
 		var prof := {
 			"fuel": fid,
 			"name": trf.get("name", fd["name"]) if trf.get("name", "") != "" else fd["name"],
@@ -3362,10 +3364,10 @@ func compute_loadout() -> Dictionary:
 			# v0.9.9: every heat cut together (affixes, sets, exotics, a cold fuel) leaves at least 30% of the heat
 			"heat": float(fd["heat"]) * Balance.HEAT_PER_UNIT_SCALE * (1.0 + Balance.EXTRA_TANK_HEAT * extra)
 					* heat_factor(1.0 + g["heat_pct"] + f["heat_pct"] - g["cooled_pct"], heat_mult) * heat_curve(s["flow"]),
-			"hot_pct": g["hot_pct"] + f["hot_pct"],              # v0.9.9: the conditional stack damage stats
-			"far_pct": g["far_pct"] + f["far_pct"],
-			"elite_pct": g["elite_pct"] + f["elite_pct"],
-			"close_pct": g["close_pct"] + f["close_pct"],
+			"hot_pct": (g["hot_pct"] + f["hot_pct"]) * cond_share,              # v0.9.9: the conditional stack damage stats
+			"far_pct": (g["far_pct"] + f["far_pct"]) * cond_share,
+			"elite_pct": (g["elite_pct"] + f["elite_pct"]) * cond_share,
+			"close_pct": (g["close_pct"] + f["close_pct"]) * cond_share,
 			"behaviors": pb,
 			"react": maxf(0.0, 1.0 + g["react_pct"] + f["react_pct"]),      # v0.9.4: this fuel's reaction power
 			"transformed": not trf.is_empty() and trf.get("name", "") != "",
