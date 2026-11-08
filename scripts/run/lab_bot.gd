@@ -28,7 +28,11 @@ var heat_stop := 0.79
 var heat_panic_stop := 0.97
 var heat_resume := 0.45
 var reload_frac := 0.40
-var dry_swap_min := 0.25             # v0.9.9: on an empty tank, swap only to one at least this full (else refill)
+## v0.9.9: fuel discipline, off by default (the lab measured the old trickle best on average; it can set
+## these per build): on an empty tank, swap only to one at least dry_swap_min full, and with every tank
+## low, wait until one is multi_reload full.
+var dry_swap_min := 0.0
+var multi_reload := 0.0
 var panic_burst := 0.15              # in a panic, fire once the tank holds this share (a 5-unit trickle wastes the regen delay)
 var panic_dist := 220.0              # px from the pig's contact point
 var candidates := 30
@@ -112,17 +116,17 @@ func step(delta: float) -> void:
 			# v0.9.9 (fuel discipline): swap only to a tank worth swapping to (a quarter full); with every
 			# tank low, let them refill instead of thrashing between near-empty tanks
 			var alt := _fullest_other(th)
-			if alt >= 0 and float(th.fuel[alt]) >= float(th.tanks[alt]["capacity"]) * dry_swap_min:
+			if alt >= 0 and float(th.fuel[alt]) >= maxf(1.0, float(th.tanks[alt]["capacity"]) * dry_swap_min):
 				th.swap_to(alt)
 				swaps += 1
 				_swap_cd = swap_cooldown
-			else:
+			elif multi_reload > 0.0:
 				_reloading = true
-	elif _reloading and fuel >= cap * reload_frac:
+	elif _reloading and fuel >= cap * (reload_frac if th.tanks.size() == 1 else multi_reload):
 		_reloading = false
 	elif _reloading and th.tanks.size() > 1 and th.swap_t <= 0.0:
 		var alt2 := _fullest_other(th)
-		if alt2 >= 0 and float(th.fuel[alt2]) >= float(th.tanks[alt2]["capacity"]) * reload_frac:
+		if alt2 >= 0 and float(th.fuel[alt2]) >= float(th.tanks[alt2]["capacity"]) * multi_reload:
 			th.swap_to(alt2)
 			swaps += 1
 			_swap_cd = swap_cooldown

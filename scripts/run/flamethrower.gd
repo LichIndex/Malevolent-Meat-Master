@@ -437,7 +437,10 @@ func _process(delta: float) -> void:
 	if _cooker_t > 0.0:
 		_cooker_t -= delta
 		if _cooker_t <= 0.0:
-			heat *= 1.0 - Balance.COOKER_VENT   # Pressure Cooker: the window ends with the gun vented (v0.5: cold)
+			# Pressure Cooker: the window ends with the gun vented to 0 (v0.9.9: as a lockout, so no hold
+			# runs on past the window)
+			heat = maxf(heat, heat_cap * Balance.COOKER_VENT)
+			_start_lock()
 	if firing:
 		_store = maxf(0.0, _store - delta)
 	# regeneration: the active tank only while idle (Siphon: also while firing), inactive tanks always.
@@ -527,7 +530,7 @@ func _flow_mult() -> float:
 ## v0.9.9: 100% heat locks the gun out: it vents to 0 over the lockout (longer with Afterburner or
 ## Fever Grip) and won't fire; Backfire blasts the mutants around the pig as it starts.
 func _start_lock() -> void:
-	if _lock > 0.0:
+	if _lock > 0.0 or heat <= 0.0:
 		return
 	_lock_total = Balance.LOCKOUT_SECONDS * maxf(1.0, mech("lock_mult", 1.0))
 	_lock = _lock_total

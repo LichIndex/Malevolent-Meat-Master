@@ -66,7 +66,7 @@ const MECHANICS := {
 	"far_bonus": {"label": "Long-range bonus", "desc": "Extra stack damage on mutants beyond 300 pixels."},
 	"deadeye": {"label": "Deadeye", "desc": "The first unit to hit an elite each second applies this many stacks."},
 	"hot_bonus": {"label": "Running hot", "desc": "Extra stack damage while above 50% heat."},
-	"pressure_cooker": {"label": "Pressure Cooker", "desc": "Reaching 100% heat starts 3 s without a lockout and +50% flow, then the gun vents to 0 (once per 45 s)."},
+	"pressure_cooker": {"label": "Pressure Cooker", "desc": "Reaching 100% heat starts 3 s without a lockout and +50% flow, then the gun locks out and vents to 0 (once per 45 s)."},
 	"leftovers": {"label": "Leftovers", "desc": "An empty tank of this fuel refills this share at once (once every 20 s)."},
 	"outside_bonus": {"label": "Slow cooking", "desc": "Stacks on mutants outside the cone deal this much more."},
 	"simmer": {"label": "Simmer", "desc": "Every 10th unit applies 2 stacks."},
