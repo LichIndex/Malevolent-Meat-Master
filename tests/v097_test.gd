@@ -361,13 +361,19 @@ func _set_rows() -> void:
 	for c in row.get_children():
 		if c is Button:
 			b = c
-	var slot_name := String(ItemDB.SLOT_NAMES[SetDB.PIECES[pid]["slot"]]).to_upper()
+	var slot_name := String(SetDB.PIECES[pid]["slot"]).to_upper()
 	check(b != null and b.text.begins_with("CRAFT " + slot_name) and not b.text.contains("GREASE"), "its button names the slot, not the set (%s)" % (b.text if b else ""))
-	var badge := row.find_child("Owned", true, false) as Label
-	check(badge != null and badge.text == "✓ T3 ×2", "a badge says you own it, its best tier and how many (%s)" % (badge.text if badge else ""))
+	var badge := row.find_child("Owned", true, false)
+	check(badge != null and int(badge.get_meta("tier")) == 3 and int(badge.get_meta("count")) == 2 and badge.tooltip_text.contains("You own 2"), "a badge says you own it, its best tier and how many")
 	var other: String = SetDB.SETS["grease"]["pieces"][1]
 	var ob: Node = hub.craft_tab.find_child("Piece_" + other, true, false)
-	check(ob != null and (ob.find_child("Owned", true, false) as Label).text == "—", "and a dash for a piece you don't own")
+	check(ob != null and int(ob.find_child("Owned", true, false).get_meta("tier")) == -1, "and shows a piece you don't own as empty")
+	var bb: Button = null
+	for c in ob.get_children():
+		if c is Button:
+			bb = c
+	var oslot := String(SetDB.PIECES[other]["slot"]).to_upper()
+	check(bb != null and bb.text.begins_with(oslot) and not bb.text.contains("BLUEPRINT") and bb.text.contains("SHARDS"), "a blueprint to buy names its slot and price, not \"BLUEPRINT\" (%s)" % (bb.text if bb else ""))
 	hub.queue_free()
 	await _frames(2)
 

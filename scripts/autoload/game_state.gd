@@ -2008,22 +2008,7 @@ func reset_loot_filter() -> void:
 	_commit()
 
 
-func reroll_cost(it: Dictionary) -> Dictionary:
-	var c := {"cash": int(round(float(ItemDB.part_def(it["base"]).get("cost", 0)) * 0.5)) + 20}
-	var mc := ItemDB.material_cost(it["base"])
-	for k in mc:
-		c[k] = int(mc[k])
-	return c
-
-
-func reroll(uid: int) -> bool:
-	var it := find_item(uid)
-	if it.is_empty() or part_out(uid) or not pay(reroll_cost(it), "refine: reroll"):
-		return false
-	it["affixes"] = roll_affixes(it["quality"])
-	_note("REFINE", "reroll -> " + DebugLog.item(it))
-	_commit()
-	return true
+# (v0.9.7: the whole-part reroll had no button since the per-affix reroll came in; it's gone)
 
 
 func upgrade_quality_cost(it: Dictionary) -> Dictionary:

@@ -136,7 +136,7 @@ func _exclusive() -> void:
 	check(not G.crew_assign(id2, uid) and int(G.crew_of(uid)["id"]) == id, "another cat can't take it either")
 	var cash0 := G.cash
 	var q0 := int(lance["quality"])
-	check(not G.upgrade_quality(uid) and not G.reroll(uid) and int(lance["quality"]) == q0 and G.cash == cash0, "and it can't be refined while it's out")
+	check(not G.upgrade_quality(uid) and not G.reroll_affix(uid, 0) and int(lance["quality"]) == q0 and G.cash == cash0, "and it can't be refined while it's out")
 	G.crew_unassign(id, "nozzle")
 	G.crew_strip(id)
 	check(int(e["equipped"].get("nozzle", 0)) == uid and not G.dismiss_crew(id), "the kit of a cat that's out is locked, and it can't be let go")

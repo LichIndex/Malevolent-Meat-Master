@@ -114,7 +114,7 @@ func _rebuild() -> void:
 	_extras.upgrade_row("five_machine")               # v0.9.7
 	if int(GameState.upgrades.get("five_machine", 0)) >= 1:
 		var on := GameState.five_on
-		var mb := _extras.action(("✓ MACHINE ON (SWITCH OFF)" if on else "MACHINE OFF (SWITCH ON)"), {}, func(): GameState.set_five_machine(not GameState.five_on))
+		var mb := _extras.action(("MACHINE: ON (SWITCH OFF)" if on else "MACHINE: OFF (SWITCH ON)"), {}, func(): GameState.set_five_machine(not GameState.five_on))
 		mb.name = "MachineToggle"
 		if on:
 			mb.add_theme_color_override("font_color", UITheme.GOOD)

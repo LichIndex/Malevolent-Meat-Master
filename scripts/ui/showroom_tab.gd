@@ -685,7 +685,8 @@ static func _exo_desc(x: String) -> String:
 	if e.is_empty():
 		return ""
 	var tf := String(e["bonus"].get("transform", {}).get("name", ""))
-	return String(e["bonus"]["text"]) + ((" Turns it into %s." % tf) if tf != "" else "")
+	var t := String(e["bonus"]["text"]).strip_edges()
+	return (t if t.ends_with(".") else t + ".") + ((" Turns it into %s." % tf) if tf != "" else "")
 
 
 static func _dest_desc(d: String) -> String:
