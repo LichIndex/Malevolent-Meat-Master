@@ -303,7 +303,8 @@ func _crafting() -> void:
 	var pieces := G.stash.filter(func(it): return G.item_set(it) == "grease" and G.item_slot(it) != BuildAds.key_slot(ad))
 	check(pieces.all(func(it): return G.item_lane(it) == String(ad["lanes"][G.item_slot(it)])) or made.any(func(m): return String(m).ends_with("re-forged")), "set pieces on another lane are re-forged into the build's lane")
 	check(int(G.eightball["crafted"]) == total, "it counts what it made (%d)" % total)
-	# after a run: the rest, then the plan puts it on
+	# after a run: the rest, then the plan puts it on (Mutagen for a mutation step: the first rerolls may have spent it)
+	G.mutagen = maxi(G.mutagen, 99)
 	var out := G._order_after_run([])
 	check(not (out.get("crafted", []) as Array).is_empty() or G.eightball_craft_plan(ad).is_empty(), "after a run it crafts the rest (%s; left %s)" % [str(out.get("crafted", [])), str(G.eightball_craft_plan(ad).map(func(st): return "%s:%s" % [st["kind"], st.get("id", "")]))])
 	check(G.ad_match_missing(ad).size() < miss_before and not (out.get("on", []) as Array).is_empty(), "and with EQUIP BEST AFTER EACH RUN on, the kit wears it (missing %d, was %d: %s)" % [G.ad_match_missing(ad).size(), miss_before, str(G.ad_match_missing(ad))])

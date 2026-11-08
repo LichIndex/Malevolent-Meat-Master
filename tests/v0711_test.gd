@@ -186,15 +186,20 @@ func _plan() -> void:
 	check(nx["step"] == 4 and String(nx["why"]).contains("blood line keystone"), "every lane at T4: then the Blood Line keystone")
 	G.stash.append(G.make_item(String(ItemDB.KEYSTONES["blood_line"]["part"]), 2, [], ""))
 	nx = G.ad_next_step(ad)
-	var turf := G.faction_dest("sewer")
-	check(nx["step"] == 5 and nx["dest"] == turf and String(nx["why"]).contains("favor"), "then the Schmaltz Crown's blueprint: Sewer Kings favor, at their turf (%s)" % turf)
-	G.favor["sewer"] = 500.0
-	var tallow := String(ExoticDB.MATERIALS["exo_tallow"]["dest"])    # v0.8.0: Bloat Marsh, down the health chain
-	for fk in ["sewer", "ranchers", "spores"]:
-		G.rep[fk] = maxf(float(G.rep.get(fk, 0.0)), float(Balance.REP_LEVELS[0]) + 1.0)
+	# (v0.9.9: the ad's upgrade, whatever it is: its faction's favor, then its material)
+	var ex: Dictionary = ExoticDB.EXOTICS[String(ad["upgrade"]["exotic"])]
+	var fac := String(ex["faction"])
+	var mat := String(ex["material"])
+	var turf := G.faction_dest(fac)
+	check(nx["step"] == 5 and nx["dest"] == turf and String(nx["why"]).contains("favor"), "then the %s's blueprint: %s favor, at their turf (%s)" % [ex["name"], fac, turf])
+	G.favor[fac] = 500.0
+	var mdest := String(ExoticDB.MATERIALS[mat]["dest"])
+	for fk in WorldDB.FACTIONS:                      # every place open, down every chain
+		G.rep[fk] = maxf(float(G.rep.get(fk, 0.0)), float(Balance.REP_LEVELS[1]) + 1.0)
 	nx = G.ad_next_step(ad)
-	check(nx["step"] == 5 and nx["dest"] == tallow and String(nx["why"]).contains("tallow brick"), "with the favor: Tallow Bricks, where they drop (%s)" % tallow)
-	G.exo_mats["exo_tallow"] = 99
+	var mname := String(ExoticDB.MATERIALS[mat]["name"]).to_lower()
+	check(nx["step"] == 5 and nx["dest"] == mdest and String(nx["why"]).contains(mname), "with the favor: %s, where it drops (%s)" % [mname, mdest])
+	G.exo_mats[mat] = 99
 	for m in BuildAds.mutations(ad):                 # (v0.9.2: and a part of the build with the mutation it seeks)
 		G.stash.append(G.make_item("pump_%s_t4" % ad["lanes"]["pump"], 4, [], m))
 	plan = G.ad_plan(ad)
