@@ -44,10 +44,10 @@ func _ready() -> void:
 
 func _identity() -> void:
 	var dir := String(ProjectSettings.get_setting("application/config/custom_user_dir_name"))
-	check(dir in ["MalevolentMeatMaster_v089", "MalevolentMeatMaster_v090", "MalevolentMeatMaster_v091", "MalevolentMeatMaster_v092", "MalevolentMeatMaster_v093", "MalevolentMeatMaster_v094", "MalevolentMeatMaster_v095", "MalevolentMeatMaster_v096", "MalevolentMeatMaster_v097"] and GameState.SAVE_PATH == "user://meatmaster_%s_save.json" % dir.trim_prefix("MalevolentMeatMaster_"), "this build keeps its own save folder and file")
+	check(dir in ["MalevolentMeatMaster_v089", "MalevolentMeatMaster_v090", "MalevolentMeatMaster_v091", "MalevolentMeatMaster_v092", "MalevolentMeatMaster_v093", "MalevolentMeatMaster_v094", "MalevolentMeatMaster_v095", "MalevolentMeatMaster_v096", "MalevolentMeatMaster_v097", "MalevolentMeatMaster_v098"] and GameState.SAVE_PATH == "user://meatmaster_%s_save.json" % dir.trim_prefix("MalevolentMeatMaster_"), "this build keeps its own save folder and file")
 	var e: Array = GameState.OLD_SAVES[GameState.OLD_SAVES.find_custom(func(x): return str(x[0]) == "v0.8.8")]
-	check(str(GameState.OLD_SAVES[0][0]) in ["v0.8.8", "v0.8.9", "v0.9.0", "v0.9.1", "v0.9.2", "v0.9.3", "v0.9.4", "v0.9.5", "v0.9.6"] and str(e[2]) == "meatmaster_v088_save.json" and e.size() == 5 and int(e[4]) == 3, "a v0.8.8 save is offered, slot by slot")
-	check(Wiki._version() in ["v0.8.9", "v0.9.0", "v0.9.1", "v0.9.2", "v0.9.3", "v0.9.4", "v0.9.5", "v0.9.6", "v0.9.7"], "the guide is for this build")
+	check(str(GameState.OLD_SAVES[0][0]) in ["v0.8.8", "v0.8.9", "v0.9.0", "v0.9.1", "v0.9.2", "v0.9.3", "v0.9.4", "v0.9.5", "v0.9.6", "v0.9.7"] and str(e[2]) == "meatmaster_v088_save.json" and e.size() == 5 and int(e[4]) == 3, "a v0.8.8 save is offered, slot by slot")
+	check(Wiki._version() in ["v0.8.9", "v0.9.0", "v0.9.1", "v0.9.2", "v0.9.3", "v0.9.4", "v0.9.5", "v0.9.6", "v0.9.7", "v0.9.8"], "the guide is for this build")
 	var mm := (load("res://scenes/main_menu.tscn") as PackedScene).instantiate()
 	check((mm.get_node("Footer") as Label).text.begins_with(Wiki._version()), "the main menu says this build")
 	mm.free()
@@ -58,39 +58,24 @@ func _b(id: String) -> Dictionary:
 
 
 func _exotics() -> void:
-	var maws := true
-	for f in ExoticDB.FUEL_WORDS:
-		var b := _b(ExoticDB.id_of(f, "nozzle", 2))
-		if not is_equal_approx(float(b["mechanics"]["spread_share"]), 0.25) or not String(b["text"]).contains("a quarter of its stacks"):
-			maws = false
-	check(maws, "every Maw spreads a quarter of the stacks (was half)")
-	check(is_equal_approx(float(_b("exo_lard_line_1")["stats"]["potency_pct"]), 0.15) and is_equal_approx(float(_b("exo_ion_line_2")["stats"]["potency_pct"]), 0.2)
-		and int(_b("exo_napalm_line_3")["mechanics"]["primer_units"]) == 60 and is_equal_approx(float(_b("exo_napalm_line_3")["stats"]["potency_pct"]), 0.3),
-		"the Feed, Artery and Aorta add stack damage (the Aorta a 60-unit primer too)")
+	# v0.9.9: one exotic per fuel and slot; what's left of the v0.8.9 pass on the ranks that stayed
+	check(int(_b("exo_napalm_line_3")["mechanics"]["primer_units"]) == 60 and is_equal_approx(float(_b("exo_napalm_line_3")["stats"]["potency_pct"]), 0.3),
+		"the Aorta adds stack damage and a 60-unit primer")
 	check(String(_b("exo_lard_line_3")["text"]).begins_with("LEFTOVERS"), "Lard's Aorta is still its signature")
-	check(is_equal_approx(float(_b("exo_lard_igniter_1")["mechanics"]["hot_bonus"]), 0.2) and is_equal_approx(float(_b("exo_hooch_igniter_1")["mechanics"]["hot_bonus"]), 0.1)
-		and is_equal_approx(float(_b("exo_thermite_igniter_1")["mechanics"]["hot_bonus"]), 0.1), "the Wick runs hot, a little less on Hooch and Thermite")
-	var riders := true
-	for id in ["exo_fryer_line_1", "exo_rad_line_1", "exo_fryer_igniter_1", "exo_rad_igniter_1", "exo_fryer_filter_1", "exo_rad_filter_1"]:
-		if not is_equal_approx(float(_b(id)["stats"].get("flow_pct", 0.0)), 0.06):
-			riders = false
-	check(riders and is_equal_approx(float(_b("exo_rad_line_2")["stats"]["flow_pct"]), 0.09) and is_equal_approx(float(_b("exo_rad_line_3")["stats"]["flow_pct"]), 0.12)
-		and is_equal_approx(float(_b("exo_rad_pump_2")["mechanics"]["hot_bonus"]), 0.25), "Fryer Oil and Rad Syrup exotics lift the gun's flow")
-	check(is_equal_approx(float(_b("exo_fryer_filter_1")["stats"]["breaker_pct"]), 0.25) and not _b("exo_fryer_line_3")["stats"].has("potency_pct"), "(keeping what they had)")
-	check(is_equal_approx(float(_b("exo_hooch_shroud_1")["mechanics"]["chill"]), 0.06) and is_equal_approx(float(_b("exo_lard_pump_3")["mechanics"]["swap_flow"]), 1.0)
-		and is_equal_approx(float(_b("exo_lard_pump_3")["stats"]["potency_pct"]), 0.5), "the Mitt slows 6%; the Heart swaps in +100% flow and +50% damage")
-	check(String(_b("exo_hooch_shroud_3")["text"]).begins_with("PRESSURE COOKER"), "the signatures are untouched (v0.9.7: the tank-mod Keg and Half-Life are gone)")
-	# what a worn Maw does in the gun
+	check(is_equal_approx(float(_b("exo_rad_pump_2")["mechanics"]["hot_bonus"]), 0.25) and not _b("exo_rad_pump_2")["stats"].has("flow_pct")
+		and not _b("exo_rad_line_3")["stats"].has("flow_pct"), "Rad Syrup's pump runs hot (v0.9.9: the flow extras are gone)")
+	check(not _b("exo_fryer_line_3")["stats"].has("potency_pct"), "(the Fryer Oil Aorta keeps what it had)")
+	# what a worn nozzle exotic does in the gun
 	var G := GameState
-	var it := G.make_item("exo_lard_nozzle_2", 4, [], "")
+	var it := G.make_item("exo_lard_nozzle_3", 4, [], "")
 	G.stash.append(it)
 	G.equipped["nozzle"] = int(it["uid"])
 	var lo := G.compute_loadout()
 	var ok := false
 	for p in lo.get("tanks", []):
-		if String(p.get("fuel", "")) == "fuel_lard" and is_equal_approx(float(p.get("behaviors", {}).get("spread_share", 0.0)), 0.25):
+		if String(p.get("fuel", "")) == "fuel_lard" and is_equal_approx(float(p.get("behaviors", {}).get("outside_bonus", 0.0)), 0.5):
 			ok = true
-	check(ok, "a worn Lard Maw spreads a quarter of Lard's stacks in a run")
+	check(ok, "a worn Lard Throat reaches Lard's stacks in a run")
 
 
 func _affixes() -> void:
@@ -108,8 +93,8 @@ func _keystones() -> void:
 	check(is_equal_approx(float(K["double_distill"]["mechanics"]["unit_cost"]), 1.5) and K["double_distill"]["lines"].any(func(l): return l["stat"] == "heat_pct" and is_equal_approx(float(l["amount"]), 0.15)),
 		"Double Distill: 1.5 fuel a unit, 15% more heat (was 2, 30%)")
 	check(is_equal_approx(float(K["afterburner"]["mechanics"]["afterburner"]), 1.3), "the Afterburner: flow x1.3 above 75% heat (was x1.6)")
-	check(int(K["blood_line"]["mechanics"]["blood_line"]) == 30, "Blood Line: 1 armor or HP every 30 units (was 15)")
-	check(String(K["double_distill"]["cost_text"]).contains("1.5 fuel") and String(K["blood_line"]["cost_text"]).contains("30 units") and String(K["afterburner"]["rule"]).contains("x1.3"),
+	check(int(K["blood_line"]["mechanics"]["blood_line"]) == 45, "Blood Line: 1 armor or HP every 45 units (v0.9.9; 30 since v0.8.9, 15 before)")
+	check(String(K["double_distill"]["cost_text"]).contains("1.5 fuel") and String(K["blood_line"]["cost_text"]).contains("45 units") and String(K["afterburner"]["rule"]).contains("x1.3"),
 		"and their cards say so")
 
 

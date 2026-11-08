@@ -1,7 +1,9 @@
 [gd_resource type="Resource" script_class="SetDef" format=3]
 
 [ext_resource type="Script" path="res://scripts/content/set_bonus_def.gd" id="1_vwmgy"]
+
 [ext_resource type="Script" path="res://scripts/content/set_piece_def.gd" id="2_3krw3"]
+
 [ext_resource type="Script" path="res://scripts/content/set_def.gd" id="3_sfk2i"]
 
 [sub_resource type="Resource" id="Resource_4odny"]
@@ -12,15 +14,15 @@ amount_1 = 0.6
 
 [sub_resource type="Resource" id="Resource_o7p2j"]
 script = ExtResource("1_vwmgy")
-text = "Burning kills splash 1 stack nearby"
-explode_stacks = 1
+text = "Burning kills splash 2 stacks nearby"
+explode_stacks = 2
 explode_radius = 30.0
 
 [sub_resource type="Resource" id="Resource_e0bhg"]
 script = ExtResource("1_vwmgy")
-text = "GREASE FIRE: burning kills explode for 2 stacks in a wide blast; +40% stack damage"
+text = "GREASE FIRE: burning kills explode for 2 stacks in a wide blast; +60% stack damage"
 stat_1 = "potency_pct"
-amount_1 = 0.4
+amount_1 = 0.6
 explode_stacks = 2
 explode_radius = 60.0
 

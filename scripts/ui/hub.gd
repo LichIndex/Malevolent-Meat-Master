@@ -1,8 +1,9 @@
 extends Control
 ## The Smokehouse: a header with every currency and the FIGHT button, seven
 ## tabs (Loadout, v0.7.7: Craft and Refine, Production, Map, v0.7.0: Crew, v0.7.9: Showroom), the cat counter docked on the right, and
-## the FLAMETHROWER and MENU buttons (Tab / C and Esc) that open the game menu
-## scene (scenes/ui/game_menu.tscn).
+## the GUIDE and MENU buttons (F1 and Esc) that open the game menu scene (scenes/ui/game_menu.tscn).
+## v0.9.8: the LOOT and GUN [TAB] buttons are gone: the loot filter is on the Loadout tab, and Tab or C
+## still opens the flamethrower sheet.
 
 var _res_labels := {}
 var _go: Button
@@ -17,7 +18,6 @@ var craft_tab: CraftTab              # v0.7.7
 var refine_tab: RefineTab            # v0.7.7
 var showroom_tab: ShowroomTab        # v0.7.9
 var auto_tab: AutomationTab          # v0.8.4
-var _loot_btn: Button                # v0.7.2
 ## v0.7.7: six tabs; the buttons after them are narrower (GUIDE, LOOT, the flamethrower sheet, MENU).
 ## v0.7.9: seven (SHOWROOM), with the tab font a size smaller and the buttons narrower again.
 const TAB_LOADOUT := 0
@@ -30,9 +30,7 @@ const TAB_SHOWROOM := 6
 const TAB_AUTOMATION := 7            # v0.8.4: every automation setting
 const TAB_FONT := 14                  # v0.8.4: eight tabs
 const GUIDE_X := 598.0                # v0.8.4: eight tabs (AUTOMATION)
-const LOOT_X := 666.0
-const STATUS_X := 790.0
-const MENU_X := 914.0
+const MENU_X := 818.0                 # v0.9.8: GUIDE and MENU share the row's end (no LOOT, no GUN)
 var cat_panel: CatPanel
 var _eb_t := 8.0                     # v0.7.7: the Magic 8-Ball's countdown
 var game_menu: GameMenu
@@ -124,41 +122,19 @@ func _ready() -> void:
 	cat_panel.size = Vector2(232, 704)
 	add_child(cat_panel)
 
-	# FLAMETHROWER and MENU sit at the right end of the tab row
-	var status_btn := UITheme.button("GUN [TAB]", "icon_nozzle")
-	status_btn.name = "StatusButton"
-	status_btn.tooltip_text = "The flamethrower sheet: every stat of the assembled flamethrower (Tab or C)"
-	status_btn.position = Vector2(STATUS_X, 57)                  # v0.7.7: 744 (six tabs before it)
-	status_btn.size = Vector2(MENU_X - 6 - STATUS_X, 36)
-	status_btn.add_theme_font_size_override("font_size", 14)
-	status_btn.add_theme_constant_override("icon_max_width", 20)     # v0.8.4: eight tabs leave less room
-	status_btn.clip_text = true
-	status_btn.pressed.connect(open_status)
-	add_child(status_btn)
-	# v0.7.2: the loot filter, where it's easy to find (it lives in the Loadout tab)
-	_loot_btn = UITheme.button("LOOT FILTER", "icon_crate")
-	_loot_btn.position = Vector2(LOOT_X, 57)
-	_loot_btn.size = Vector2(STATUS_X - 6 - LOOT_X, 36)
-	_loot_btn.add_theme_font_size_override("font_size", 14)
-	_loot_btn.add_theme_constant_override("icon_max_width", 20)
-	_loot_btn.clip_text = true
-	_loot_btn.name = "LootFilterButton"
-	_loot_btn.pressed.connect(func():
-		show_tab(0)
-		loadout_tab.show_loot_filter())
-	add_child(_loot_btn)
+	# GUIDE and MENU sit at the right end of the tab row (v0.9.8: LOOT and GUN [TAB] are gone)
 	# v0.7.4: the guide (the wiki); F1 does the same
-	var guide_btn := UITheme.button("GUIDE")
+	var guide_btn := UITheme.button("GUIDE  [F1]")
 	guide_btn.name = "GuideButton"
 	guide_btn.position = Vector2(GUIDE_X, 57)
-	guide_btn.size = Vector2(LOOT_X - 6 - GUIDE_X, 36)
+	guide_btn.size = Vector2(MENU_X - 6 - GUIDE_X, 36)
 	guide_btn.add_theme_font_size_override("font_size", 15)
 	guide_btn.tooltip_text = "The guide: how everything works, every lane, set, fuel and mutant (F1)"
 	guide_btn.pressed.connect(open_guide)
 	add_child(guide_btn)
-	var menu_btn := UITheme.button("MENU [ESC]")
+	var menu_btn := UITheme.button("MENU  [ESC]")
 	menu_btn.name = "MenuButton"
-	menu_btn.tooltip_text = "Settings, balance, main menu, quit (Esc)"
+	menu_btn.tooltip_text = "Settings, balance, the flamethrower sheet (also Tab or C), main menu, quit (Esc)"
 	menu_btn.position = Vector2(MENU_X, 57)
 	menu_btn.size = Vector2(1032 - MENU_X, 36)
 	menu_btn.add_theme_font_size_override("font_size", 15)
@@ -167,8 +143,12 @@ func _ready() -> void:
 	add_child(menu_btn)
 
 	_toasts = VBoxContainer.new()
+	# v0.9.8: messages wrap at the box's width (left of the cat counter), and the box grows upward
+	# from the bottom edge when they're long, so none runs off the screen
 	_toasts.position = Vector2(20, 520)
-	_toasts.custom_minimum_size = Vector2(700, 180)
+	_toasts.size = Vector2(1000, 180)
+	_toasts.custom_minimum_size = Vector2(1000, 180)
+	_toasts.grow_vertical = Control.GROW_DIRECTION_BEGIN
 	_toasts.alignment = BoxContainer.ALIGNMENT_END
 	_toasts.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_toasts)
@@ -259,10 +239,6 @@ func _refresh() -> void:
 	_res_labels["mutagen"].text = UITheme.compact(GameState.mutagen)
 	_res_labels["mutagen"].tooltip_text = "%s: %s" % [CURRENCY_NAMES["mutagen"], UITheme.grouped(GameState.mutagen)]
 	_crew_news()
-	var lf_on := bool(GameState.loot_filter.get("on", false))
-	_loot_btn.text = "LOOT: %s" % ("ON" if lf_on else "OFF")
-	_loot_btn.add_theme_color_override("font_color", UITheme.GOOD if lf_on else UITheme.TEXT)
-	_loot_btn.tooltip_text = "The loot filter (auto-salvage): %s.\nClick to choose what salvage your runs and the crew keep; the rest is scrapped on the way home." % GameState.loot_filter_text()
 	var go_text := ("GAUNTLET: " if GameState.gauntlet_armed else "FIGHT: ") + String(WorldDB.DESTINATIONS[GameState.destination]["name"]).to_upper()
 	var st := GameState.start_threat(GameState.destination)
 	if st > 0 and not GameState.gauntlet_armed:
@@ -297,6 +273,7 @@ func _crew_news() -> void:
 func toast(text: String, color: Color = UITheme.TEXT) -> void:
 	var l := UITheme.label(text.to_upper(), UITheme.SIZE_SMALL, color)
 	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART           # v0.9.8: a long message wraps
 	_toasts.add_child(l)
 	while _toasts.get_child_count() > 6:
 		var old := _toasts.get_child(0)

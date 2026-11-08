@@ -42,7 +42,7 @@ func get_item_text(i: int) -> String:
 
 func select(i: int) -> void:
 	selected = clampi(i, -1, choices.size() - 1)
-	text = ("%s  ▾" % get_item_text(selected)) if selected >= 0 else "▾"
+	text = ("%s  ▼" % get_item_text(selected)) if selected >= 0 else "▼"
 	var d := String(choices[selected]["desc"]) if selected >= 0 else ""
 	tooltip_text = (get_item_text(selected) + ("\n" + d if d != "" else "")) if selected >= 0 else ""
 

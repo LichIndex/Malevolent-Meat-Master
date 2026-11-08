@@ -95,7 +95,9 @@ static func get_theme() -> Theme:
 	t.set_stylebox("tab_unselected", "TabContainer", tab_un)
 	t.set_stylebox("tab_hovered", "TabContainer", tab_hov)
 	t.set_stylebox("tab_focus", "TabContainer", StyleBoxEmpty.new())
-	t.set_stylebox("panel", "TabContainer", tex_box("ui_panel", 16, 14))
+	# v0.9.8: 12 and 11 (were 16 and 14): the Smokehouse's tab pages are laid out for 1000 x 600, and
+	# the frame's border is 7 px, so the pages fit inside it instead of running 6 px over its edge
+	t.set_stylebox("panel", "TabContainer", tex_box("ui_panel", 12, 11))
 	t.set_color("font_selected_color", "TabContainer", ACCENT)
 	t.set_color("font_unselected_color", "TabContainer", TEXT_DIM)
 	t.set_color("font_hovered_color", "TabContainer", TEXT)

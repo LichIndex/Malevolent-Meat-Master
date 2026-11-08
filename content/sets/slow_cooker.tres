@@ -1,7 +1,9 @@
 [gd_resource type="Resource" script_class="SetDef" format=3]
 
 [ext_resource type="Script" path="res://scripts/content/set_bonus_def.gd" id="1_kys14"]
+
 [ext_resource type="Script" path="res://scripts/content/set_piece_def.gd" id="2_mu3fd"]
+
 [ext_resource type="Script" path="res://scripts/content/set_def.gd" id="3_y8j7w"]
 
 [sub_resource type="Resource" id="Resource_n73qa"]
@@ -17,10 +19,11 @@ outside_bonus = 0.45
 
 [sub_resource type="Resource" id="Resource_6o78o"]
 script = ExtResource("1_kys14")
-text = "SIMMER: every 5th unit is free and every 10th applies 2 stacks; all fuels +57% stack damage"
-simmer = true
+text = "SIMMER: every 10th unit applies 2 stacks, and stacks outside the cone deal +25% more; all fuels +57% stack damage"
 stat_1 = "potency_pct"
 amount_1 = 0.57
+simmer = true
+outside_bonus = 0.7
 
 [sub_resource type="Resource" id="Resource_sm312"]
 script = ExtResource("2_mu3fd")

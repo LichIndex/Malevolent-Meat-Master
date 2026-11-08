@@ -49,6 +49,16 @@ static var HEAT_GAIN := 2.0
 static var HEAT_FLOW_REF := 30.0
 static var HEAT_FLOW_EXP := 0.5
 const HEAT_COOL_DELAY := 0.5
+## v0.9.9 (the hold limit): no gun holds the trigger forever.
+##  - Heat cuts stack to at most 70% less heat (the floor is the share left).
+##  - Firing heats the gun at least HOLD_MAX_SECONDS' worth of its cap a second, so a hold from cold
+##    reaches 100% within HOLD_MAX_SECONDS whatever the build.
+##  - At 100% the gun locks out: no firing for LOCKOUT_SECONDS while it vents to 0 (no overheat damage).
+static var HEAT_CUT_FLOOR := 0.3
+static var HOLD_MAX_SECONDS := 15.0
+static var LOCKOUT_SECONDS := 2.0
+## v0.9.9: Flashpoint lands a stack's whole burn at once, at this many times its total.
+static var FLASHPOINT_MULT := 1.3
 const HEAT_WARN := 0.8                  # 80%: warning + flow penalty
 const HEAT_WARN_FLOW := 0.7
 const OVERHEAT_ARMOR_INTERVAL := 1.0    # at 100%: 1 temp HP per second while firing

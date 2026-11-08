@@ -66,7 +66,7 @@ func _ready() -> void:
 
 	var slot_scroll := ScrollContainer.new()
 	slot_scroll.position = Vector2(0, 236)
-	slot_scroll.size = Vector2(320, 368)
+	slot_scroll.size = Vector2(320, 364)         # v0.9.8: 364 (was 368: it ran past the page)
 	slot_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	add_child(slot_scroll)
 	_slots = PanelKit.new()
@@ -219,7 +219,7 @@ func _equip_best() -> void:
 		GameState.blocked(String(r["held"]))
 
 
-## v0.7.2: open the loot filter (the hub's LOOT FILTER button).
+## v0.7.2: open the loot filter (its row on this tab; v0.9.8: the hub has no LOOT button any more).
 func show_loot_filter() -> void:
 	_select({"kind": "loot"})
 
@@ -824,6 +824,7 @@ func _refresh_stats() -> void:
 	_stats.stat("Flow" + ("" if lo["tank_malus"] <= 0.0 else " (-%d%% extra tanks)" % int(lo["tank_malus"] * 100)), "%.1f units/s" % lo["flow"])
 	_stats.stat("Cone / range", "%d° / %d" % [int(lo["cone"]), int(lo["range"])])
 	_stats.stat("Heat cap / cooling", "%d / %d/s" % [int(lo["heat_cap"]), int(lo["cool"])], UITheme.HOT)
+	_stats.stat("Holds fire", GameState.hold_text(lo).to_lower(), UITheme.HOT)      # v0.9.9: the hold limit
 	_stats.stat("Peak DPS per target (tank 1)", str(int(lo["peak_dps"])), UITheme.HOT)
 	_stats.stat("HP / temp HP", "%d / %d" % [Balance.PLAYER_MAX_HP, int(lo["armor_pool"])], UITheme.SHIELD)
 	for prof in lo["tanks"]:

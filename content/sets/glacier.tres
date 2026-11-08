@@ -1,26 +1,29 @@
 [gd_resource type="Resource" script_class="SetDef" format=3]
 
 [ext_resource type="Script" path="res://scripts/content/set_bonus_def.gd" id="1_3pbef"]
+
 [ext_resource type="Script" path="res://scripts/content/set_piece_def.gd" id="2_pl278"]
+
 [ext_resource type="Script" path="res://scripts/content/set_def.gd" id="3_qwqd2"]
 
 [sub_resource type="Resource" id="Resource_dk0cj"]
 script = ExtResource("1_3pbef")
-text = "+10% burn duration"
-stat_1 = "burn_pct"
-amount_1 = 0.1
+text = "The gun cools 50% faster"
+stat_1 = "cool_pct"
+amount_1 = 0.5
 
 [sub_resource type="Resource" id="Resource_l8tmg"]
 script = ExtResource("1_3pbef")
-text = "Burning mutants slow 5%"
-chill = 0.05
+text = "Burning mutants slow 10%"
+chill = 0.1
 
 [sub_resource type="Resource" id="Resource_n2ogf"]
 script = ExtResource("1_3pbef")
-text = "GLACIER: every fuel runs 40% cooler, and burning mutants slow 10%"
-amount_1 = -0.4
-stat_1 = "heat_pct"
-chill = 0.1
+text = "COLD START: Pent-Up without the behavior (+20% a second idle, up to +100%), twice as fast with it; +40% stack damage"
+stat_1 = "potency_pct"
+amount_1 = 0.4
+pent_set = 0.2
+pent_cap = 1.0
 
 [sub_resource type="Resource" id="Resource_pgw11"]
 script = ExtResource("2_pl278")

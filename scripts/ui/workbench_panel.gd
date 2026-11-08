@@ -181,16 +181,17 @@ func _set_block(kit: PanelKit, sid: String) -> void:
 	var rare_locked: bool = sd.get("rare", false) and not _owns_piece_of(sid)
 	for piece in sd["pieces"]:
 		var pd: Dictionary = SetDB.PIECES[piece]
-		# v0.9.7: the set's name is in the header above, so a button names the slot; a badge on the
-		# right says whether you own one of this piece and its best tier
-		var label := String(ItemDB.SLOT_NAMES[pd["slot"]]).to_upper()
+		# v0.9.7: the set's name is in the header above and the page is the blueprints, so a button
+		# names the slot (and its price: Shards to learn it, or CRAFT once known); a badge on the right
+		# says whether you own one of this piece and its best tier
+		var label := String(pd["slot"]).to_upper()          # (short: LINE, NOZZLE, CHASSIS... the card is narrow)
 		var row := HBoxContainer.new()
 		row.name = "Piece_" + piece
 		row.add_theme_constant_override("separation", 4)
 		kit.add_child(row)
 		if GameState.set_blueprints.has(piece):
 			var cb := kit.action("CRAFT " + label, GameState.craft_cost(piece), _craft_set.bind(piece), true, ItemDB.SLOT_ICONS[pd["slot"]])
-			cb.tooltip_text = "Craft the %s (%s): it rolls a random %s lane at your best tier (T%d)." % [pd["name"], ItemDB.SLOT_NAMES[pd["slot"]], String(ItemDB.SLOT_NAMES[pd["slot"]]).to_lower(), GameState.max_craft_tier()]
+			cb.tooltip_text = "Craft the %s (%s) for %s: it rolls a random %s lane at your best tier (T%d)." % [pd["name"], ItemDB.SLOT_NAMES[pd["slot"]], GameState.cost_text(GameState.craft_cost(piece)), String(ItemDB.SLOT_NAMES[pd["slot"]]).to_lower(), GameState.max_craft_tier()]
 			cb.reparent(row)
 			cb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		elif rare_locked:
@@ -199,36 +200,45 @@ func _set_block(kit: PanelKit, sid: String) -> void:
 			n.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 			row.add_child(n)
 		else:
-			var bb := kit.action("BLUEPRINT " + label, {"shards": Balance.SET_BLUEPRINT_COST}, _buy_bp.bind(piece), true, ItemDB.SLOT_ICONS[pd["slot"]])
-			bb.tooltip_text = "The %s blueprint, for the %s slot: craft it forever after." % [pd["name"], ItemDB.SLOT_NAMES[pd["slot"]]]
+			var bb := kit.action(label, {"shards": Balance.SET_BLUEPRINT_COST}, _buy_bp.bind(piece), true, ItemDB.SLOT_ICONS[pd["slot"]])     # (the page is the blueprints: no "BLUEPRINT")
+			bb.tooltip_text = "The %s blueprint, for the %s slot, for %d Blueprint Shards: craft it forever after." % [pd["name"], ItemDB.SLOT_NAMES[pd["slot"]], Balance.SET_BLUEPRINT_COST]
 			bb.reparent(row)
 			bb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		row.add_child(_owned_badge(piece, pd))
 
 
-## v0.9.7: "✓ T3" in the tier's colour when you own the piece (its best tier; ×n when more than
-## one), or a dim "—" when you don't.
-func _owned_badge(piece: String, pd: Dictionary) -> Label:
+## v0.9.7: whether you own the piece, as four tier pips (filled to the best tier you own, in its
+## colour) and "T3" (×n when you own more than one); four dim pips when you own none.
+func _owned_badge(piece: String, pd: Dictionary) -> HBoxContainer:
 	var best := -1
 	var n := 0
 	for it in GameState.stash:
 		if String(it.get("base", "")) == piece:
 			n += 1
 			best = maxi(best, GameState.item_tier(it))
-	var l := UITheme.label("", 15, UITheme.TEXT_DIM)
-	l.name = "Owned"
-	l.custom_minimum_size = Vector2(62, 0)
-	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	l.mouse_filter = Control.MOUSE_FILTER_PASS
-	if best < 0:
-		l.text = "—"
-		l.tooltip_text = "You don't own a %s." % pd["name"]
+	var box := HBoxContainer.new()
+	box.name = "Owned"
+	box.add_theme_constant_override("separation", 2)
+	box.custom_minimum_size = Vector2(58, 0)
+	box.mouse_filter = Control.MOUSE_FILTER_PASS
+	box.set_meta("tier", best)
+	box.set_meta("count", n)
+	var col := ItemDB.tier_color(best) if best >= 0 else UITheme.TEXT_DIM
+	for t in range(1, 5):
+		var pip := ColorRect.new()
+		pip.custom_minimum_size = Vector2(5, 14)
+		pip.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		pip.color = col if best >= t else Color(col, 0.22)
+		pip.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		box.add_child(pip)
+	if best >= 0:
+		var l := UITheme.label("T%d%s" % [best, "×%d" % n if n > 1 else ""], 13, col)
+		l.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		box.add_child(l)
+		box.tooltip_text = "You own %d %s (best: T%d)." % [n, pd["name"], best]
 	else:
-		l.text = "✓ T%d%s" % [best, " ×%d" % n if n > 1 else ""]
-		l.add_theme_color_override("font_color", ItemDB.tier_color(best))
-		l.tooltip_text = "You own %d %s (best: T%d)." % [n, pd["name"], best]
-	return l
+		box.tooltip_text = "You don't own a %s." % pd["name"]
+	return box
 
 
 ## " OR EARN <FACTION> REP <N>" when a faction reward unlocks this set's blueprints.

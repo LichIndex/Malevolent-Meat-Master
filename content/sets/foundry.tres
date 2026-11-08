@@ -1,7 +1,9 @@
 [gd_resource type="Resource" script_class="SetDef" format=3]
 
 [ext_resource type="Script" path="res://scripts/content/set_bonus_def.gd" id="1_xgock"]
+
 [ext_resource type="Script" path="res://scripts/content/set_piece_def.gd" id="2_ivvd5"]
+
 [ext_resource type="Script" path="res://scripts/content/set_def.gd" id="3_wtmxw"]
 
 [sub_resource type="Resource" id="Resource_lop3n"]
@@ -12,18 +14,16 @@ amount_1 = 0.25
 
 [sub_resource type="Resource" id="Resource_my62b"]
 script = ExtResource("1_xgock")
-text = "+40% stack damage"
-stat_1 = "potency_pct"
-amount_1 = 0.4
+text = "FOCUS: Fixated without the behavior (+3% a second on one fuel, up to +60%), and 50% faster with it"
+fixated_set = 0.03
+fixated_cap = 0.6
 
 [sub_resource type="Resource" id="Resource_e40pt"]
 script = ExtResource("1_xgock")
-text = "SLAG POOLS: kills leave a burning pool for 1 s; +40% stack damage"
+text = "ANVIL: at full focus, every 10th unit applies 3 stacks; +40% stack damage"
 stat_1 = "potency_pct"
 amount_1 = 0.4
-cloud_stacks = 2
-cloud_radius = 60.0
-cloud_seconds = 1.0
+anvil = 3
 
 [sub_resource type="Resource" id="Resource_blh8u"]
 script = ExtResource("2_ivvd5")

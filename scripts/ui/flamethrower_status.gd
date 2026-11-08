@@ -144,8 +144,10 @@ func _fill_core() -> void:
 	_stat("HEAT CAP / COOLING", "%d / %d PER S" % [int(lo["heat_cap"]), int(lo["cool"])], UITheme.HOT)
 	var heat_rate := float(lo["flow"]) * float(p0["heat"])
 	if heat_rate > 0.0:
-		_stat("HISSES AFTER", "%.1f S OF FIRE" % (float(lo["heat_cap"]) * Balance.HEAT_WARN / heat_rate), UITheme.HOT,
+		_stat("HISSES AFTER", "%.1f S OF FIRE" % minf(float(lo["heat_cap"]) * Balance.HEAT_WARN / heat_rate, Balance.HOLD_MAX_SECONDS * Balance.HEAT_WARN), UITheme.HOT,
 			"TANK 1 · FLOW DROPS 30% AT 80% HEAT")
+	_stat("HOLDS FIRE", GameState.hold_text(lo), UITheme.HOT,
+		"FROM COLD, THEN A %s S LOCKOUT AT 100%% HEAT" % str(snappedf(Balance.LOCKOUT_SECONDS * maxf(1.0, float(lo["behaviors"].get("lock_mult", 1.0))), 0.1)))
 	_stat("HP / TEMP HP", "%d / %d" % [Balance.PLAYER_MAX_HP, int(lo["armor_pool"])], UITheme.SHIELD,
 		"TEMP HP REGEN %.2f/S" % float(lo["armor_regen"]) if float(lo["armor_pool"]) > 0.0 else "")
 

@@ -576,16 +576,15 @@ func _custom(ad: Dictionary) -> void:
 	var cur_x := String(ad["upgrade"].get("exotic", ""))
 	var exos := [""]
 	for f in ad["fuels"]:
-		for slot in ItemDB.SLOTS:
-			for r in range(1, 4):
-				exos.append(ExoticDB.id_of(f, slot, r))
+		for x in ExoticDB.for_fuel(f):        # v0.9.9: one exotic per fuel and slot
+			exos.append(x)
 	if cur_x != "" and not exos.has(cur_x):
 		exos.insert(1, cur_x)
 	_pick(g, "EXOTIC", "CustomExotic", exos.map(func(x):
 		if x == "":
 			return "NONE"
 		var e := ExoticDB.get_exotic(x)
-		return "%s (%s %s)" % [e["name"], ItemDB.SLOT_NAMES[e["slot"]], ExoticDB.RANK_NAMES[int(e["rank"])]]), exos.find(cur_x),
+		return "%s (%s)" % [e.get("name", x), ItemDB.SLOT_NAMES.get(e.get("slot", ""), "")]), exos.find(cur_x),
 		func(i): _set_field(id, "exotic", exos[i]), "", exos.map(_exo_desc))
 	var dests: Array = WorldDB.DEST_ORDER
 	_pick(g, "HOME MAP", "CustomDest", dests.map(func(d): return String(WorldDB.DESTINATIONS[d]["name"]) + ("" if GameState.dest_unlocked(d) else " (LOCKED)")),
@@ -685,7 +684,8 @@ static func _exo_desc(x: String) -> String:
 	if e.is_empty():
 		return ""
 	var tf := String(e["bonus"].get("transform", {}).get("name", ""))
-	return String(e["bonus"]["text"]) + ((" Turns it into %s." % tf) if tf != "" else "")
+	var t := String(e["bonus"]["text"]).strip_edges()
+	return (t if t.ends_with(".") else t + ".") + ((" Turns it into %s." % tf) if tf != "" else "")
 
 
 static func _dest_desc(d: String) -> String:

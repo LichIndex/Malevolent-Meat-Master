@@ -1,0 +1,313 @@
+extends Node
+## v0.9.9 checks (itemization): the build's identity; the hold limit (the lockout at 100% heat, the
+## 15 s floor, the 70% cap on heat cuts, the hold readout); the new behaviors (Fixated, Pent-Up,
+## Backfire, Marked, Overkill, the reworked Volatile, the trimmed Spreading); the affix merges and
+## the four new affixes (and old saves' affixes); one exotic per fuel and slot (lane at crafting, rank
+## III's price, old saves' ranks converted); the set reworks and the keystone changes.
+##   godot --headless --path . res://tests/v099_test.tscn
+
+const TEST_SAVE := "user://v099_test_save.json"
+
+var passed := 0
+var failed := 0
+var run: RunController
+
+
+func check(cond: bool, what: String) -> void:
+	if cond:
+		passed += 1
+		print("PASS ", what)
+	else:
+		failed += 1
+		print("FAIL ", what)
+
+
+func _ready() -> void:
+	GameState.save_path = TEST_SAVE
+	GameState.slot_base = TEST_SAVE
+	var keep_locked: Dictionary = Tuning.locked.duplicate()
+	for id in ["bosses", "density"]:
+		Tuning.set_locked(id, false)
+	_identity()
+	_heat_rules()
+	_gun()
+	_affixes()
+	_exotics()
+	_sets_and_keys()
+	_old_save()
+	await _in_run()
+	for id in keep_locked:
+		Tuning.set_locked(id, true)
+	GameState.autosave = false
+	RunController.sim = false
+	var real := ProjectSettings.globalize_path(TEST_SAVE)
+	for f in DirAccess.get_files_at(real.get_base_dir()):
+		if f.begins_with(real.get_file().trim_suffix(".json")):
+			DirAccess.remove_absolute(real.get_base_dir().path_join(f))
+	print("v0.9.9 checks: %d passed, %d failed" % [passed, failed])
+	get_tree().quit(1 if failed > 0 else 0)
+
+
+func _frames(n := 2) -> void:
+	for i in n:
+		await get_tree().process_frame
+
+
+func _identity() -> void:
+	var dir := String(ProjectSettings.get_setting("application/config/custom_user_dir_name"))
+	check(dir == "MalevolentMeatMaster_v099" and GameState.SAVE_PATH == "user://meatmaster_v099_save.json", "v0.9.9 keeps its own save folder and file")
+	var e: Array = GameState.OLD_SAVES[0]
+	check(str(e[0]) == "v0.9.8" and str(e[2]) == "meatmaster_v098_save.json", "a v0.9.8 save is offered first")
+	check(Wiki._version() == "v0.9.9", "the guide is for v0.9.9")
+
+
+## A gun for the hold tests: two tanks (Lard, Napalm), the given heat per unit and flow.
+func _make_gun(heat := 0.0, flow := 30.0, beh := {}) -> Flamethrower:
+	var th := Flamethrower.new()
+	var prof := {"fuel": "fuel_lard", "name": "Lard", "color": Color.WHITE, "capacity": 100000.0, "regen": 0.0, "swap_time": 0.1,
+		"dmg": 1.0, "burn": 4.0, "mult_health": 1.0, "mult_shield": 1.0, "mult_armor": 1.0, "heat": heat, "behaviors": beh, "react": 1.0}
+	var prof2 := prof.duplicate(true)
+	prof2["fuel"] = "fuel_napalm"
+	th.setup({"tanks": [prof, prof2], "flow": flow, "cone": 30.0, "range": 400.0, "heat_cap": 100.0, "cool": 25.0})
+	th.bot_trigger = 1
+	return th
+
+
+func _run_for(th: Flamethrower, seconds: float, step := 1.0 / 30.0) -> void:
+	var t := 0.0
+	while t < seconds - 0.0001:
+		th._process(step)
+		t += step
+
+
+func _heat_rules() -> void:
+	check(is_equal_approx(GameState.heat_factor(0.1), 0.3) and is_equal_approx(GameState.heat_factor(1.0, 0.0), 0.3) and is_equal_approx(GameState.heat_factor(0.6), 0.6)
+		and is_equal_approx(GameState.heat_factor(1.2), 1.2), "heat cuts stack to at most 70% less (a cold fuel too); rises are untouched")
+	var lo := {"tanks": [{"heat": 0.0, "behaviors": {}}], "flow": 30.0, "heat_cap": 100.0}
+	check(is_equal_approx(GameState.hold_seconds(lo), Balance.HOLD_MAX_SECONDS), "a gun that makes no heat still holds only 15 s")
+	lo["tanks"][0]["heat"] = 0.5          # 15 heat a second: 80% in 5.3 s, the rest at 70% flow
+	check(absf(GameState.hold_seconds(lo) - (80.0 / 15.0 + 20.0 / 10.5)) < 0.01, "a hot gun holds less (the hold readout)")
+	check(GameState.hold_text(lo) == "ABOUT 7 S", "the readout says so (%s)" % GameState.hold_text(lo))
+
+
+func _gun() -> void:
+	# a gun with no heat of its own: the floor takes it to 100% in 15 s, then a 2 s lockout
+	var th := _make_gun()
+	var locks := []
+	var bursts := []
+	th.locked.connect(func(s): locks.append(s))
+	th.burst.connect(func(n, r): bursts.append([n, r]))
+	_run_for(th, 14.5)
+	check(th.firing and th.heat < th.heat_cap and locks.is_empty(), "14.5 s of fire: still firing (heat %d)" % int(th.heat))
+	_run_for(th, 0.7)
+	check(locks.size() == 1 and th.locked_out() and not th.firing, "by 15 s the gun locks out")
+	_run_for(th, 1.0)
+	check(not th.firing and th.heat > 0.0 and th.heat < 60.0, "no firing while it vents (heat %d)" % int(th.heat))
+	_run_for(th, 1.1)
+	check(not th.locked_out() and th.firing and th.heat < 10.0, "after 2 s it fires again from cold")
+	check(bursts.is_empty(), "no Backfire without the behavior")
+	th.free()
+	# Afterburner / Fever Grip: the lockout lasts twice as long; Backfire bursts as it starts
+	th = _make_gun(0.0, 30.0, {"lock_mult": 2.0, "backfire": 3.0})
+	locks = []
+	bursts = []
+	th.locked.connect(func(s): locks.append(s))
+	th.burst.connect(func(n, r): bursts.append([n, r]))
+	_run_for(th, 15.2)
+	check(locks.size() == 1 and is_equal_approx(float(locks[0]), 4.0), "a long lockout: 4 s")
+	check(bursts.size() == 1 and int(bursts[0][0]) == 3 and is_equal_approx(float(bursts[0][1]), 200.0), "Backfire blasts 3 stacks within 200 px")
+	_run_for(th, 3.0)
+	check(th.locked_out(), "still locked after 3 s")
+	th.free()
+	# Fixated: +3% a second on one fuel, up to +60%; a swap starts again; idle drains 2% a second
+	th = _make_gun(0.0, 30.0, {"fixated": 0.03, "fixated_cap": 0.6})
+	_run_for(th, 5.0)
+	check(absf(th.focus() - 0.15) < 0.01 and absf(th.unit_bonus(0) - 0.15) < 0.01, "Fixated: +15% after 5 s on Lard")
+	_run_for(th, 9.0)
+	check(absf(th.focus() - 0.42) < 0.01, "+42% after 14 s")
+	th.bot_trigger = 0
+	_run_for(th, 5.0)
+	check(absf(th.focus() - 0.32) < 0.01, "5 s idle drains 10%% (%.2f)" % th.focus())
+	th.swap_to(1)
+	check(th.focus() == 0.0 and th.unit_bonus(0) < 0.001, "a swap to Napalm starts it again")
+	th.free()
+	th = _make_gun(0.0, 30.0, {"fixated": 0.03, "fixated_cap": 0.6, "fixated_set": 0.03})
+	_run_for(th, 4.0)
+	check(absf(th.focus() - 0.18) < 0.01, "with Foundry Rig's focus too, it builds 50% faster")
+	th.free()
+	# Pent-Up: +20% a second idle (mutants about), up to +100%, spent over 30 units
+	th = _make_gun(0.0, 30.0, {"pent_up": 0.2, "pent_cap": 1.0})
+	th.bot_trigger = 0
+	_run_for(th, 3.0)
+	check(th.pent() == 0.0, "Pent-Up doesn't charge with no mutants about")
+	th.field_live = true
+	_run_for(th, 6.0)
+	check(is_equal_approx(th.pent(), 1.0) and absf(th.unit_bonus(0) - 1.0) < 0.001, "it charges to +100%")
+	th.bot_trigger = 1
+	_run_for(th, 0.5)
+	check(absf(th.pent() - 0.5) < 0.04, "15 units spend half of it (%.2f)" % th.pent())
+	_run_for(th, 0.6)
+	check(th.pent() == 0.0, "30 units spend it all")
+	th.free()
+
+
+func _affixes() -> void:
+	check(not ItemDB.AFFIXES.has("boggy") and not ItemDB.AFFIXES.has("smooth"), "Boggy and Smooth are merged away")
+	check(ItemDB.AFFIXES["recycling"]["stat"] == "regen_pct" and is_equal_approx(float(ItemDB.AFFIXES["recycling"]["max"]), 0.25), "Recycling: fuel regen +10% to +25%")
+	check(ItemDB.AFFIXES["cooled"]["stat"] == "cooled_pct" and GameState.affix_text({"id": "cooled", "value": 0.08}) == "-8% heat and +8% cooling", "Cooled: less heat and more cooling (%s)" % GameState.affix_text({"id": "cooled", "value": 0.08}))
+	for pair in [["searing", "hot_pct"], ["far_reaching", "far_pct"], ["headhunting", "elite_pct"], ["point_blank", "close_pct"]]:
+		check(ItemDB.AFFIXES.has(pair[0]) and ItemDB.AFFIXES[pair[0]]["stat"] == pair[1] and is_equal_approx(float(ItemDB.AFFIXES[pair[0]]["max"]), 0.25), "new affix %s" % pair[0])
+	check(GameState.affix_text({"id": "searing", "value": 0.2}) == "+20% stack damage above 50% heat", "Searing reads right")
+	var G := GameState
+	G.new_game()
+	var line := G.make_item(ItemDB.lane_part("gusher", 3), 4, [{"id": "searing", "value": 0.2}, {"id": "headhunting", "value": 0.15}, {"id": "cooled", "value": 0.1}])
+	G.stash.append(line)
+	G.equip(int(line["uid"]))
+	var lo := G.compute_loadout()
+	var p0: Dictionary = lo["tanks"][0]
+	check(absf(float(p0["hot_pct"]) - 0.2) < 0.001 and absf(float(p0["elite_pct"]) - 0.15) < 0.001, "the new stats reach the tank")
+	G.equipped.erase("line")
+
+
+func _exotics() -> void:
+	check(ExoticDB.all_ids().size() == 49, "49 exotics, one per fuel and slot")
+	check(ExoticDB.id_for("fuel_lard", "pump") == "exo_lard_pump_2" and ExoticDB.id_for("fuel_ion", "shroud") == "exo_ion_shroud_1", "each slot keeps its rank's id")
+	check(ExoticDB.current_id("exo_lard_shroud_3") == "exo_lard_shroud_1" and ExoticDB.current_id("exo_hooch_filter_3") == "exo_hooch_filter_2" and ExoticDB.current_id("nope") == "", "old ranks map to the kept one")
+	var sh := ExoticDB.get_exotic("exo_lard_shroud_1")
+	check(String(sh["bonus"]["text"]).contains("25% cooler") and is_equal_approx(float(sh["bonus"]["mechanics"]["slowed_bonus"]), 0.25), "the shroud exotic: 25% cooler, slow 15%, +25% on the slowed")
+	check(String(ExoticDB.get_exotic("exo_thermite_filter_2")["bonus"]["text"]).begins_with("SLAG CUTTER") and String(ExoticDB.get_exotic("exo_ion_filter_2")["bonus"]["text"]).begins_with("OVERLOAD"), "SLAG CUTTER and OVERLOAD moved onto the filter exotic")
+	check(is_equal_approx(float(ExoticDB.get_exotic("exo_napalm_igniter_3")["bonus"]["transform"]["heat_mult"]), 0.5), "Frost Napalm runs 50% cooler")
+	check(not String(ExoticDB.get_exotic("exo_hooch_shroud_1")["bonus"]["text"]).contains("PRESSURE") and not String(ExoticDB.get_exotic("exo_rad_pump_2")["bonus"]["text"]).contains("flow"), "no Pressure Cooker on the Hooch shroud, no flow extras")
+	var G := GameState
+	G.new_game()
+	check(G.exotic_favor_cost("exo_lard_line_3") == int(round(120 * Balance.EXOTIC_FAVOR_TUNE)) and int(ExoticDB.RANK_LEVEL[2]) == 4, "every blueprint costs rank III's 120 favor at reputation level 4")
+	G.exotic_blueprints.append("exo_lard_nozzle_3")
+	G.cash = 10000000
+	G.shards = 1000
+	G.exo_mats["exo_tallow"] = 100
+	for m in G.mats:
+		G.mats[m] = 1000.0
+	var it := G.craft_exotic("exo_lard_nozzle_3", "fan")
+	check(not it.is_empty() and String(it["lane"]) == "fan" and G.item_lane(it) == "fan" and G.item_archetype(it).get("name", "") == ItemDB.ARCHETYPES["fan"]["name"], "you choose the lane at crafting")
+	check(String(G.part_stats(it).get("name", "")) == "Schmaltz Throat" and float(G.part_stats(it).get("cone", 0.0)) == float(ItemDB.part_def(ItemDB.lane_part("fan", 4))["cone"]), "it has that lane's T4 numbers and its own name")
+
+
+func _sets_and_keys() -> void:
+	var S: Dictionary = SetDB.SETS
+	check(S["bandolier"]["bonus"][3]["mechanics"].has("swap_bonus") and not S["bandolier"]["bonus"][3]["mechanics"].has("inactive_regen"), "Bandolier: a post-swap bonus, not regen")
+	check(S["boiler_room"]["bonus"][3]["mechanics"].has("heat_damage"), "Boiler Room: heat is damage")
+	check(is_equal_approx(float(S["cocktail_hour"]["bonus"][4]["mechanics"]["mix_bonus"]), 0.3) and not S["cocktail_hour"]["bonus"][4]["stats"].has("potency_pct"), "Cocktail Hour: +30% per fuel on the mutant")
+	check(S["foundry"]["bonus"][3]["mechanics"].has("fixated_set") and int(S["foundry"]["bonus"][4]["mechanics"]["anvil"]) == 3, "Foundry Rig: the one-fuel set")
+	check(S["glacier"]["bonus"][4]["mechanics"].has("pent_set") and not S["glacier"]["bonus"][4]["stats"].has("heat_pct"), "Glacier Works: the pause set, no heat cut")
+	check(not S["hellmouth"]["bonus"][3]["stats"].has("heat_pct") and is_equal_approx(float(S["hellmouth"]["bonus"][2]["stats"]["potency_pct"]), 1.5), "Hellmouth: +150%, no heat cut")
+	check(int(S["meltdown"]["bonus"][4]["mechanics"]["critical_mass"]) == 80 and is_equal_approx(float(S["meltdown"]["bonus"][3]["stats"]["elite_pct"]), 0.25), "Meltdown: elites, Critical Mass at 80")
+	check(not S["pit_boss"]["bonus"][3]["mechanics"].has("hit_vent") and int(S["pit_boss"]["bonus"][3]["mechanics"]["hit_burst"]) == 2, "Pit Boss: no heat vent, a 2-stack burst")
+	check(is_equal_approx(float(S["slow_cooker"]["bonus"][4]["mechanics"]["outside_bonus"]), 0.7), "Slow Cooker: +25% more outside the cone (no faster ticks)")
+	check(S["thrift_shop"]["bonus"][2]["mechanics"].has("idle_regen") and not S["thrift_shop"]["bonus"][3]["mechanics"].has("free_unit"), "Thrift Shop: away from free fuel")
+	for sid in ["glacier", "meltdown", "steeple", "tesla"]:
+		check(not S[sid]["bonus"][2]["stats"].has("burn_pct"), "%s: no filler 2-piece" % sid)
+	var K: Dictionary = ItemDB.KEYSTONES
+	check(is_equal_approx(float(K["fever_grip"]["mechanics"]["lock_mult"]), 2.0) and absf(float(K["fever_grip"]["mechanics"]["fever"]) - 0.333) < 0.001, "Fever Grip: +1% per 3% heat, a double lockout")
+	check(is_equal_approx(float(K["afterburner"]["mechanics"]["lock_mult"]), 2.0) and int(K["blood_line"]["mechanics"]["blood_line"]) == 45, "Afterburner's double lockout; Blood Line every 45 units")
+	check(is_equal_approx(Balance.FLASHPOINT_MULT, 1.3) and is_equal_approx(float(ItemDB.BEHAVIORS["spread"]["mechanics"]["spread_share"]), 0.2), "Flashpoint lands 1.3x; Spreading carries a fifth")
+
+
+## An older save: boggy, smooth, the old Recycling and Cooled, and retired exotic ranks.
+func _old_save() -> void:
+	var G := GameState
+	G.new_game()
+	G.autosave = true
+	G.save_game()
+	G.autosave = false
+	var f := FileAccess.open(G.save_path, FileAccess.READ)
+	var d: Dictionary = JSON.parse_string(f.get_as_text()) if f else {}
+	if d.is_empty():
+		check(false, "(the test can build a save)")
+		return
+	d["affix_ver"] = 3
+	var uid := 900
+	d["stash"] = [
+		{"uid": uid, "base": ItemDB.lane_part("gusher", 2), "quality": 2, "affixes": [{"id": "boggy", "value": 0.2}, {"id": "recycling", "value": 1.6}, {"id": "smooth", "value": 0.15}], "behavior": ""},
+		{"uid": uid + 1, "base": "exo_lard_shroud_3", "quality": 3, "affixes": [{"id": "cooled", "value": -0.15}], "behavior": "", "lane": "vent"},
+		{"uid": uid + 2, "base": "exo_lard_shroud_2", "quality": 1, "affixes": [], "behavior": ""},
+		{"uid": uid + 3, "base": "exo_ion_pump_3", "quality": 2, "affixes": [], "behavior": ""},
+	]
+	d["equipped"] = {"shroud": uid + 2}
+	d["exotic_blueprints"] = ["exo_lard_shroud_3", "exo_lard_shroud_2", "exo_ion_pump_1"]
+	d["exo_mats"] = {"exo_tallow": 0}
+	check(G._load_data(d), "an older save loads")
+	var a: Array = G.find_item(uid)["affixes"]
+	check(a.size() == 3 and a[0]["id"] == "recycling" and is_equal_approx(float(a[0]["value"]), 0.25) and a[1]["id"] == "potent" and is_equal_approx(float(a[1]["value"]), 0.15)
+		and a[2]["id"] == "cooled" and is_equal_approx(float(a[2]["value"]), 0.1), "Boggy, Recycling and Smooth merge (a top roll stays a top roll) (%s)" % str(a))
+	var worn := G.find_item(uid + 2)
+	check(not worn.is_empty() and String(worn["base"]) == "exo_lard_shroud_1", "the worn old shroud became the new one")
+	check(G.find_item(uid + 1).is_empty() and int(G.exo_mats.get("exo_tallow", 0)) == 12, "the extra copy was scrapped for half its old rank's material (12)")
+	check(String(G.find_item(uid + 3).get("base", "")) == "exo_ion_pump_2", "rank III pump became the kept pump")
+	check(G.exotic_blueprints == ["exo_lard_shroud_1", "exo_ion_pump_2"], "blueprints map too (%s)" % str(G.exotic_blueprints))
+	check(G.load_notes.size() >= 1 and String(G.load_notes[-1]).begins_with("Exotics are one per fuel and slot now"), "and it says so")
+
+
+func _in_run() -> void:
+	var G := GameState
+	G.new_game()
+	G.autosave = false
+	RunController.sim = true
+	RunController.sim_seed = 5
+	RunController.sim_start_threat = 0.0
+	Tuning.set_value("bosses", 0.0)
+	Tuning.set_value("density", 0.25)
+	var noz := G.make_item(ItemDB.lane_part("fan", 3), 3, [], "marked")
+	G.stash.append(noz)
+	G.equip(int(noz["uid"]))
+	var line := G.make_item(ItemDB.lane_part("gusher", 3), 3, [], "overkill")
+	G.stash.append(line)
+	G.equip(int(line["uid"]))
+	var ig := G.make_item(ItemDB.lane_part("flash", 3), 3, [], "volatile")
+	G.stash.append(ig)
+	G.equip(int(ig["uid"]))
+	G.prepare_run()
+	run = load("res://scenes/run.tscn").instantiate()
+	add_child(run)
+	await _frames(3)
+	for e in run.enemies.duplicate():
+		e.vanish()
+	run.enemies.clear()
+	# Marked: an elite hit is marked, and its stacks deal +25%
+	var muzzle := run.player.muzzle_position()
+	var el := _mutant(muzzle + Vector2.from_angle(run.player.aim_radians()) * 120.0 - Vector2(0, -45), true)
+	run.player.thrower.bot_trigger = 0
+	run._on_units_fired(1, 0)
+	check(el.mark_until > run.clock and is_equal_approx(el.mark_pow, 0.25), "an elite hit is marked for 5 s")
+	# Overkill: what lands past a kill carries to the nearest burning mutant
+	var a := _mutant(Vector2(900, 300))
+	var b := _mutant(Vector2(960, 300))
+	b.pools = {"shield": 0.0, "armor": 0.0, "health": 5000.0}
+	var k := 0
+	b.add_stacks(k, 1.0, 1, b.local_clock(run.clock) + 4.0, b.local_clock(run.clock))
+	a.pools = {"shield": 0.0, "armor": 0.0, "health": 10.0}
+	a.apply_burn(110.0, {"health": 1.0, "shield": 1.0, "armor": 1.0})
+	a.add_stacks(k, 1.0, 1, a.local_clock(run.clock) + 4.0, a.local_clock(run.clock))
+	var hb: float = b.pools["health"] + b.pools["armor"] + b.pools["shield"]
+	run._kill(a)
+	var ha: float = b.pools["health"] + b.pools["armor"] + b.pools["shield"]
+	# Volatile hits b for 10% of a's max health (5000) too; the overkill is 100
+	var mh := float(run.lo["tanks"][0]["mult_health"])
+	check(absf((hb - ha) - (100.0 + 500.0) * mh) < 1.0, "Overkill carries 100 and Volatile blasts 10%% of max health (took %d, x%.2f)" % [int(hb - ha), mh])
+	Tuning.reset("bosses")
+	Tuning.reset("density")
+	run.queue_free()
+	await _frames(2)
+
+
+func _mutant(pos: Vector2, elite := false) -> Enemy:
+	var e := Enemy.new()
+	var g := {"health": 1.17, "armor": 1.17, "shield": 1.17}
+	e.setup(EnemyDB.TYPES.keys()[0], g, 10.0, 0.0, elite, "", null)
+	for p in Enemy.POOLS:
+		e.max_pools[p] = 5000.0
+		e.pools[p] = 5000.0
+	e.position = pos
+	e.target = pos
+	run.world.add_child(e)
+	run.enemies.append(e)
+	return e

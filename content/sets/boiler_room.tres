@@ -1,7 +1,9 @@
 [gd_resource type="Resource" script_class="SetDef" format=3]
 
 [ext_resource type="Script" path="res://scripts/content/set_bonus_def.gd" id="1_2reyx"]
+
 [ext_resource type="Script" path="res://scripts/content/set_piece_def.gd" id="2_0ieea"]
+
 [ext_resource type="Script" path="res://scripts/content/set_def.gd" id="3_rm7mt"]
 
 [sub_resource type="Resource" id="Resource_dcn1f"]
@@ -14,12 +16,12 @@ amount_2 = 0.2
 
 [sub_resource type="Resource" id="Resource_gmu7r"]
 script = ExtResource("1_2reyx")
-text = "Above 50% heat, stacks +25% damage"
-hot_bonus = 0.25
+text = "Stacks +1% for every 2% of heat (up to +50% at full heat)"
+heat_damage = 0.5
 
 [sub_resource type="Resource" id="Resource_dl2v6"]
 script = ExtResource("1_2reyx")
-text = "PRESSURE COOKER: reaching 100% heat starts 3 s with no overheat damage and +50% flow, then heat drops to 0 (once per 45 s); +60% stack damage"
+text = "PRESSURE COOKER: reaching 100% heat starts 3 s without a lockout and +50% flow, then the gun vents to 0 (once per 45 s); +60% stack damage"
 stat_1 = "potency_pct"
 amount_1 = 0.6
 pressure_cooker = true

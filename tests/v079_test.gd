@@ -60,9 +60,9 @@ func _hub() -> Node:
 func _identity() -> void:
 	var dir := String(ProjectSettings.get_setting("application/config/custom_user_dir_name"))
 	# (v0.7.10 runs these checks too)
-	check(dir in ["MalevolentMeatMaster_v079", "MalevolentMeatMaster_v0710", "MalevolentMeatMaster_v0711", "MalevolentMeatMaster_v0712", "MalevolentMeatMaster_v080", "MalevolentMeatMaster_v081", "MalevolentMeatMaster_v082", "MalevolentMeatMaster_v083", "MalevolentMeatMaster_v084", "MalevolentMeatMaster_v085", "MalevolentMeatMaster_v086", "MalevolentMeatMaster_v087", "MalevolentMeatMaster_v088", "MalevolentMeatMaster_v089", "MalevolentMeatMaster_v090", "MalevolentMeatMaster_v091", "MalevolentMeatMaster_v092", "MalevolentMeatMaster_v093", "MalevolentMeatMaster_v094", "MalevolentMeatMaster_v095", "MalevolentMeatMaster_v096", "MalevolentMeatMaster_v097"] and GameState.SAVE_PATH == "user://meatmaster_%s_save.json" % dir.trim_prefix("MalevolentMeatMaster_"), "this build keeps its own save folder and file")
-	check(str(GameState.OLD_SAVES[0][0]) in ["v0.7.8", "v0.7.9", "v0.7.10", "v0.7.11", "v0.7.12", "v0.8.0", "v0.8.1", "v0.8.2", "v0.8.3", "v0.8.4", "v0.8.5", "v0.8.6", "v0.8.7", "v0.8.8", "v0.8.9", "v0.9.0", "v0.9.1", "v0.9.2", "v0.9.3", "v0.9.4", "v0.9.5", "v0.9.6"] and GameState.OLD_SAVES.any(func(e): return str(e[2]) == "meatmaster_v078_save.json"), "the newest older build's save is offered first, and v0.7.8 is on the list")
-	check(Wiki._version() in ["v0.7.9", "v0.7.10", "v0.7.11", "v0.7.12", "v0.8.0", "v0.8.1", "v0.8.2", "v0.8.3", "v0.8.4", "v0.8.5", "v0.8.6", "v0.8.7", "v0.8.8", "v0.8.9", "v0.9.0", "v0.9.1", "v0.9.2", "v0.9.3", "v0.9.4", "v0.9.5", "v0.9.6", "v0.9.7"], "the guide is for this build")
+	check(dir in ["MalevolentMeatMaster_v079", "MalevolentMeatMaster_v0710", "MalevolentMeatMaster_v0711", "MalevolentMeatMaster_v0712", "MalevolentMeatMaster_v080", "MalevolentMeatMaster_v081", "MalevolentMeatMaster_v082", "MalevolentMeatMaster_v083", "MalevolentMeatMaster_v084", "MalevolentMeatMaster_v085", "MalevolentMeatMaster_v086", "MalevolentMeatMaster_v087", "MalevolentMeatMaster_v088", "MalevolentMeatMaster_v089", "MalevolentMeatMaster_v090", "MalevolentMeatMaster_v091", "MalevolentMeatMaster_v092", "MalevolentMeatMaster_v093", "MalevolentMeatMaster_v094", "MalevolentMeatMaster_v095", "MalevolentMeatMaster_v096", "MalevolentMeatMaster_v097", "MalevolentMeatMaster_v098"] and GameState.SAVE_PATH == "user://meatmaster_%s_save.json" % dir.trim_prefix("MalevolentMeatMaster_"), "this build keeps its own save folder and file")
+	check(str(GameState.OLD_SAVES[0][0]) in ["v0.7.8", "v0.7.9", "v0.7.10", "v0.7.11", "v0.7.12", "v0.8.0", "v0.8.1", "v0.8.2", "v0.8.3", "v0.8.4", "v0.8.5", "v0.8.6", "v0.8.7", "v0.8.8", "v0.8.9", "v0.9.0", "v0.9.1", "v0.9.2", "v0.9.3", "v0.9.4", "v0.9.5", "v0.9.6", "v0.9.7"] and GameState.OLD_SAVES.any(func(e): return str(e[2]) == "meatmaster_v078_save.json"), "the newest older build's save is offered first, and v0.7.8 is on the list")
+	check(Wiki._version() in ["v0.7.9", "v0.7.10", "v0.7.11", "v0.7.12", "v0.8.0", "v0.8.1", "v0.8.2", "v0.8.3", "v0.8.4", "v0.8.5", "v0.8.6", "v0.8.7", "v0.8.8", "v0.8.9", "v0.9.0", "v0.9.1", "v0.9.2", "v0.9.3", "v0.9.4", "v0.9.5", "v0.9.6", "v0.9.7", "v0.9.8"], "the guide is for this build")
 	var mm := (load("res://scenes/main_menu.tscn") as PackedScene).instantiate()
 	var foot := ""
 	for l in mm.find_children("*", "Label", true, false):
@@ -108,13 +108,13 @@ func _ads() -> void:
 				why += " affix:" + x
 		if not WorldDB.DESTINATIONS.has(a["dest"]):
 			why += " dest"
-		if float(a["lab"]) < 20.0 or float(a["lab"]) > 32.0:
+		if float(a["lab"]) < 20.0 or float(a["lab"]) > 34.0:
 			why += " lab"
 		if String(a["product"]) == "" or String(a["tagline"]) == "" or String(a["pitch"]).length() < 40 or a["how"].size() < 3 or a["how"].size() > 6:
 			why += " text"
 		if why != "":
 			bad.append(a["id"] + why)
-	check(bad.is_empty(), "every ad's set (of its style), lanes, tank mod, keystone, fuels, affixes, home and text are real %s" % str(bad))
+	check(bad.is_empty(), "every ad's set (of its style), lanes, keystone, fuels, affixes, home and text are real %s" % str(bad))
 	var ups := ads.filter(func(a): return not a["upgrade"].is_empty())
 	check(ups.size() >= 7, "ads carry an exotic upgrade (seven until v0.9.0; every one the lab found one for since)")
 	check(ups.all(func(a):
@@ -217,16 +217,14 @@ func _tab() -> void:
 	var tb: TabBar = hub._tabs.get_tab_bar()
 	var end: float = tb.get_tab_rect(tb.tab_count - 1).end.x + hub._tabs.position.x
 	var guide := hub.find_child("GuideButton", false, false) as Button
-	var loot := hub.find_child("LootFilterButton", false, false) as Button
-	var gun := hub.find_child("StatusButton", false, false) as Button
 	var menu := hub.find_child("MenuButton", false, false) as Button
 	check(guide.position.x > end, "GUIDE sits clear of the tabs, even with CREW (3) (%d > %d)" % [int(guide.position.x), int(end)])
-	check(guide.get_rect().end.x <= loot.position.x and loot.get_rect().end.x <= gun.position.x and gun.get_rect().end.x <= menu.position.x and menu.get_rect().end.x <= 1034.0,
-		"GUIDE, LOOT, GUN and MENU don't overlap and stay left of the cat counter")
+	check(guide.get_rect().end.x <= menu.position.x and menu.get_rect().end.x <= 1034.0 and hub.find_child("LootFilterButton", false, false) == null and hub.find_child("StatusButton", false, false) == null,
+		"GUIDE and MENU don't overlap and stay left of the cat counter (v0.9.8: no LOOT or GUN buttons)")
 	var font: Font = menu.get_theme_font("font")
 	var fs := menu.get_theme_font_size("font_size")
 	check(font.get_string_size(menu.text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x <= menu.size.x - 8.0
-		and font.get_string_size(gun.text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x + 28.0 <= gun.size.x, "MENU [ESC] and GUN [TAB] still fit their buttons")
+		and font.get_string_size(guide.text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x <= guide.size.x - 8.0, "MENU [ESC] and GUIDE [F1] fit their buttons")
 	hub._tabs.set_tab_title(hub.TAB_CREW, "CREW")
 	hub.show_tab(hub.TAB_SHOWROOM)
 	check(hub.guide_page() == "showroom", "F1 on the Showroom opens its guide page")

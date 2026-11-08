@@ -123,7 +123,7 @@ func _ready() -> void:
 	for prof in G.compute_loadout()["tanks"]:
 		if prof["fuel"] == "fuel_napalm":
 			nap = prof
-	check(nap["name"] == "Frost Napalm" and is_equal_approx(nap["heat"], 0.0), "the napalm rank III igniter (exotic) makes it Frost Napalm (no heat)")
+	check(nap["name"] == "Frost Napalm" and nap["heat"] > 0.0, "the napalm igniter (exotic) makes it Frost Napalm (v0.9.9: 50% cooler, not cold)")
 	check(nap["behaviors"].has("chill"), "Frost Napalm carries its chill (v0.6: no more shatter)")
 
 	# ------------------------------------------------------------------ market

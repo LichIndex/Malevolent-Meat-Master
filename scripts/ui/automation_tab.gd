@@ -396,9 +396,9 @@ func _add_form(kit: PanelKit) -> void:
 			var xam := [24, 50, 100, 250, 500, 1000]
 			row.add_child(_option("GoalAmount", xam.map(func(n): return "%d" % n), maxi(0, xam.find(int(_form["xamount"]))), func(idx): _form["xamount"] = xam[idx]))
 			var xm: Dictionary = ExoticDB.MATERIALS[_form["xmat"]]
-			_small(kit, "%s DROPS AT %s FROM THREAT %d (MORE A DROP THE DEEPER YOU START), AND ITS BOSS DROPS A PILE. HAVE %d. AN EXOTIC PART OF RANK I, II, III TAKES %d, %d, %d." % [
+			_small(kit, "%s DROPS AT %s FROM THREAT %d (MORE A DROP THE DEEPER YOU START), AND ITS BOSS DROPS A PILE. HAVE %d. AN EXOTIC PART TAKES %d." % [
 				String(xm["name"]).to_upper(), String(WorldDB.DESTINATIONS[xm["dest"]]["name"]).to_upper(), ExoticDB.DROP_FROM, int(G.exo_mats.get(_form["xmat"], 0)),
-				int(ExoticDB.RANK_MAT[1]), int(ExoticDB.RANK_MAT[2]), int(ExoticDB.RANK_MAT[3])], Color(String(xm["color"])))
+				int(ExoticDB.RANK_MAT[3])], Color(String(xm["color"])))
 		"exo", "bp":
 			if String(_form["fuel"]) == "" or not FuelDB.FUELS.has(_form["fuel"]):
 				_form["fuel"] = String(G.tanks[0]["fuel"]) if not G.tanks.is_empty() and String(G.tanks[0]["fuel"]) != "" else String(FuelDB.ORDER[0])
@@ -410,10 +410,7 @@ func _add_form(kit: PanelKit) -> void:
 			row.add_child(_option("GoalSlot", slots.map(func(s): return String(ItemDB.SLOT_NAMES.get(s, s))), maxi(0, slots.find(_form["slot"])), func(idx):
 				_form["slot"] = slots[idx]
 				_rebuild()))
-			row.add_child(_option("GoalRank", ["rank I", "rank II", "rank III"], int(_form["rank"]) - 1, func(idx):
-				_form["rank"] = idx + 1
-				_rebuild()))
-			var x := ExoticDB.get_exotic(ExoticDB.id_of(String(_form["fuel"]), String(_form["slot"]), int(_form["rank"])))
+			var x := ExoticDB.get_exotic(ExoticDB.id_for(String(_form["fuel"]), String(_form["slot"])))   # v0.9.9: one per fuel and slot
 			if not x.is_empty():
 				_small(kit, "%s (%s, REPUTATION LEVEL %d)%s" % [String(x["name"]).to_upper(), String(WorldDB.FACTIONS[x["faction"]]["name"]).to_upper(), int(ExoticDB.RANK_LEVEL[int(x["rank"])]),
 					"  ·  BLUEPRINT OWNED" if G.exotic_blueprints.has(x["id"]) else ""], Color(ItemDB.EXOTIC_COLOR))
@@ -454,7 +451,7 @@ func _form_goal() -> Dictionary:
 		"exomat": return {"kind": "exomat", "mat": f["xmat"], "amount": f["xamount"]}
 		"shards": return {"kind": "shards", "amount": f["shards"]}
 		"still": return {"kind": "still", "fuel": f["sfuel"]}
-		"exo", "bp": return {"kind": f["kind"], "exo": ExoticDB.id_of(String(f["fuel"]), String(f["slot"]), int(f["rank"])), "count": 1}
+		"exo", "bp": return {"kind": f["kind"], "exo": ExoticDB.id_for(String(f["fuel"]), String(f["slot"])), "count": 1}
 		"contract": return {"kind": "contract", "fac": f["fac"], "count": f["count"]}
 		"threat": return {"kind": "threat", "threat": f["threat"], "dest": f["dest"] if GameState.dest_unlocked(String(f["dest"])) or String(f["dest"]) == "" else ""}
 		"cash": return {"kind": "cash", "amount": f["cash"]}

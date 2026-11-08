@@ -44,10 +44,10 @@ func _frames(n := 2) -> void:
 
 func _identity() -> void:
 	var dir := String(ProjectSettings.get_setting("application/config/custom_user_dir_name"))
-	check(dir in ["MalevolentMeatMaster_v095", "MalevolentMeatMaster_v096", "MalevolentMeatMaster_v097"] and GameState.SAVE_PATH == "user://meatmaster_%s_save.json" % dir.trim_prefix("MalevolentMeatMaster_"), "this build keeps its own save folder and file")
+	check(dir in ["MalevolentMeatMaster_v095", "MalevolentMeatMaster_v096", "MalevolentMeatMaster_v097", "MalevolentMeatMaster_v098"] and GameState.SAVE_PATH == "user://meatmaster_%s_save.json" % dir.trim_prefix("MalevolentMeatMaster_"), "this build keeps its own save folder and file")
 	var e: Array = GameState.OLD_SAVES[GameState.OLD_SAVES.find_custom(func(x): return str(x[0]) == "v0.9.4")]
-	check(str(GameState.OLD_SAVES[0][0]) in ["v0.9.4", "v0.9.5", "v0.9.6"] and str(e[2]) == "meatmaster_v094_save.json" and e.size() == 5 and int(e[4]) == 3, "a v0.9.4 save is offered, slot by slot")
-	check(Wiki._version() in ["v0.9.5", "v0.9.6", "v0.9.7"], "the guide is for this build")
+	check(str(GameState.OLD_SAVES[0][0]) in ["v0.9.4", "v0.9.5", "v0.9.6", "v0.9.7"] and str(e[2]) == "meatmaster_v094_save.json" and e.size() == 5 and int(e[4]) == 3, "a v0.9.4 save is offered, slot by slot")
+	check(Wiki._version() in ["v0.9.5", "v0.9.6", "v0.9.7", "v0.9.8"], "the guide is for this build")
 	var mm := (load("res://scenes/main_menu.tscn") as PackedScene).instantiate()
 	check((mm.get_node("Footer") as Label).text.begins_with(Wiki._version()), "the main menu says this build")
 	mm.free()
@@ -101,14 +101,15 @@ func _tab() -> void:
 	var cid := GameState.new_custom_ad(String(BuildAds.all()[0]["id"]))
 	tab.show_ad(cid)
 	await _frames(3)
-	var obs := tab.find_children("*", "OptionButton", true, false)
+	# (v0.9.7: the editor's lists are SearchPickers, which hold rebuilds the same way)
+	var obs := tab.find_children("*", "SearchPicker", true, false)
 	check(not obs.is_empty(), "(the Showroom's custom build editor, with its dropdowns)")
 	if obs.is_empty():
 		check(true, "(the Showroom shows no dropdown here: skipped)")
 		tab.queue_free()
 		return
-	var ob: OptionButton = obs[0]
-	ob.show_popup()
+	var ob: SearchPicker = obs[0]
+	ob.open()
 	await _frames(2)
 	for i in 3:                         # the hands' work: background changes, as the crew and the 8-Ball make
 		GameState.last_change_bg = true
@@ -116,10 +117,10 @@ func _tab() -> void:
 		GameState.last_change_bg = false
 		GameState.changed.emit()        # and a foreground one, which rebuilds at once when nothing is open
 		await get_tree().create_timer(0.3).timeout
-	check(is_instance_valid(ob) and ob.is_inside_tree() and ob.get_popup().visible, "on the Showroom tab, the dropdown's list stays open through the changes")
-	ob.get_popup().hide()
+	check(is_instance_valid(ob) and ob.is_inside_tree() and ob.is_open(), "on the Showroom tab, the dropdown's list stays open through the changes")
+	ob._popup.hide()
 	await get_tree().create_timer(0.6).timeout
 	await _frames(2)
-	check(not is_instance_valid(ob) or not ob.get_popup().visible, "and the tab catches up once it's shut")
+	check(not is_instance_valid(ob) or not ob.is_open(), "and the tab catches up once it's shut")
 	tab.queue_free()
 	await _frames(1)

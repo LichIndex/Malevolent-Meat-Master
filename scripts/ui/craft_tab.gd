@@ -13,6 +13,7 @@ var wb := WorkbenchPanel.new()
 var page := "PARTS"
 var exo_fuel := "fuel_lard"          # v0.7.8: the EXOTICS page's fuel
 var exo_slot := ""                   # "" = every slot
+var exo_lane := {}                   # v0.9.9: exotic id -> the lane chosen for its next craft
 var _left: PanelKit
 var _scroll: ScrollContainer
 var _body: VBoxContainer
@@ -265,9 +266,9 @@ func _exotics() -> void:
 	var fac: String = ExoticDB.FACTION_OF[exo_fuel]
 	var mat := ExoticDB.material_of(exo_fuel)
 	var md: Dictionary = ExoticDB.MATERIALS[mat]
-	_note("EXOTIC %s PARTS RESHAPE %s WHEREVER IT'S LOADED: WORN IN THEIR SLOT, OR AS THE MOD ON ANY TANK. THE %s SELL THEIR BLUEPRINTS FOR FAVOR (EARNED WITH REPUTATION; SPENDING IT KEEPS YOUR LEVEL): RANK I AT LEVEL %d, II AT %d, III AT %d." % [
+	_note("EXOTIC %s PARTS (ONE FOR EACH SLOT) RESHAPE %s WHEREVER IT'S LOADED. THE %s SELL THEIR BLUEPRINTS FOR FAVOR (EARNED WITH REPUTATION; SPENDING IT KEEPS YOUR LEVEL) FROM LEVEL %d. CHOOSE THE LANE EACH ONE IS BUILT ON WHEN YOU CRAFT IT." % [
 		String(FuelDB.FUELS[exo_fuel]["name"]).to_upper(), String(FuelDB.FUELS[exo_fuel]["name"]).to_upper(), String(WorldDB.FACTIONS[fac]["name"]).to_upper(),
-		int(ExoticDB.RANK_LEVEL[1]), int(ExoticDB.RANK_LEVEL[2]), int(ExoticDB.RANK_LEVEL[3])], UITheme.TEXT)
+		int(ExoticDB.RANK_LEVEL[3])], UITheme.TEXT)
 	_note("%s: LEVEL %d, %s FAVOR.  %s: %d (DROPS AT %s FROM THREAT %d)." % [String(WorldDB.FACTIONS[fac]["name"]).to_upper(), Market.rep_level(fac),
 		UITheme.grouped(int(G.favor.get(fac, 0.0))), String(md["name"]).to_upper(), int(G.exo_mats.get(mat, 0)),
 		String(WorldDB.DESTINATIONS[md["dest"]]["name"]).to_upper(), ExoticDB.DROP_FROM], Color(ItemDB.EXOTIC_COLOR))
@@ -284,11 +285,20 @@ func _exotic_card(k: PanelKit, id: String) -> void:
 	var ex := ExoticDB.get_exotic(id)
 	var r := int(ex["rank"])
 	k.name = "exo_" + id
-	k.header(ex["name"], Color(ItemDB.EXOTIC_COLOR), ItemDB.SLOT_ICONS[ex["slot"]], "exotic %s · %s · %s lane" % [ExoticDB.RANK_NAMES[r],
-		ItemDB.SLOT_NAMES[ex["slot"]], ItemDB.ARCHETYPES.get(ex["lane"], {}).get("name", "")])
+	var lane: String = exo_lane.get(id, ex["lane"])
+	k.header(ex["name"], Color(ItemDB.EXOTIC_COLOR), ItemDB.SLOT_ICONS[ex["slot"]], "exotic · %s" % ItemDB.SLOT_NAMES[ex["slot"]])
 	k.text("[color=#ffd27a]%s[/color]" % String(ex["bonus"]["text"]).to_upper())
 	var owned := G.stash.filter(func(it): return G.item_exotic(it) == id).size()
 	if G.exotic_blueprints.has(id):
+		var row := HBoxContainer.new()                 # v0.9.9: the lane it's built on, chosen here
+		row.name = "ExoLanes"
+		row.add_theme_constant_override("separation", 4)
+		k.add_child(row)
+		for l in ItemDB.lanes_for_slot(ex["slot"]):
+			var lb := k.list_button(String(ItemDB.ARCHETYPES[l].get("name", l)).to_upper(), "", UITheme.TEXT, _pick_exo_lane.bind(id, l), l == lane, row)
+			lb.name = "Lane_" + l
+			lb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			lb.alignment = HORIZONTAL_ALIGNMENT_CENTER
 		var b := k.action("CRAFT", G.exotic_cost(id), _craft_exotic.bind(id), G.can_afford(G.exotic_cost(id)), ItemDB.SLOT_ICONS[ex["slot"]])
 		b.name = "CraftExotic"
 		if owned > 0:
@@ -307,8 +317,13 @@ func _buy_exotic(id: String) -> void:
 		GameState.notify.emit("Exotic blueprint: " + String(ExoticDB.get_exotic(id)["name"]), Color(ItemDB.EXOTIC_COLOR))
 
 
+func _pick_exo_lane(id: String, lane: String) -> void:
+	exo_lane[id] = lane
+	_rebuild()
+
+
 func _craft_exotic(id: String) -> void:
-	var it := GameState.craft_exotic(id)
+	var it := GameState.craft_exotic(id, String(exo_lane.get(id, "")))
 	if it.is_empty():
 		return
 	Sfx.play("craft", -2.0)

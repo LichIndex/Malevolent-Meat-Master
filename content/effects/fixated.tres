@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="EffectDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/content/effect_def.gd" id="1_eff99"]
+
+[resource]
+script = ExtResource("1_eff99")
+id = "fixated"
+label = "Fixated"
+kind = "behavior"
+min_quality = 3
+description = "Each second you fire one fuel, its stacks deal +3% more (up to +60%); a swap to another fuel starts it again, and it drains 2% a second while you aren't firing"
+fixated = 0.03
+fixated_cap = 0.6

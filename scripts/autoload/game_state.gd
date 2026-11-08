@@ -11,7 +11,7 @@ signal wallet_changed                # v0.8.3: only amounts changed (Sprinkles, 
 signal notify(text: String, color: Color)
 signal cat_fived(res: Dictionary)          # v0.9.7: the High-Five Machine high-fived a cat
 
-const SAVE_PATH := "user://meatmaster_v097_save.json"
+const SAVE_PATH := "user://meatmaster_v098_save.json"
 ## v0.7.10: three save slots. Slot 1 is SAVE_PATH; slots 2 and 3 add "_2" and "_3" before ".json"
 ## (slot_path). The slot last played is remembered in Settings (save_slot).
 const SLOT_COUNT := 3
@@ -80,6 +80,8 @@ var cat_queue: Array = []
 var cat_acc := 0.0
 var five_acc := 0.0                  # v0.9.7: the High-Five Machine's progress to its next high five
 var five_on := true                  # and whether it's switched on (it is once built)
+var five_keep: Array = []            # v0.9.8: coats it stops at (it waits while one is at the front)
+var _five_told := ""                 # (the coat it last said it stopped for, so it says so once)
 
 # ---- v0.4: builds, perfecting and the endgame
 var mutagen: int = 0                 # rarest crafting resource (elites past threat 15, scrapping Mutated/Malevolent parts)
@@ -354,6 +356,8 @@ func _reset_state() -> void:
 	cat_acc = 0.0
 	five_acc = 0.0
 	five_on = true
+	five_keep = []
+	_five_told = ""
 	stats = _default_stats()
 	best_threat_at = {}
 	last_tick = now()
@@ -417,7 +421,7 @@ func save_game() -> void:
 		"smoker_cook": smoker_cook, "smoker_hold": smoker_hold, "loot_filter": loot_filter,
 		"parked": parked, "destination": destination, "heat_dial": heat_dial, "rep": rep, "fatigue": fatigue,
 		"rep_rewards_claimed": rep_rewards_claimed, "sell_acc": sell_acc, "sales_today": sales_today,
-		"cat_queue": cat_queue, "cat_acc": cat_acc, "five_acc": five_acc, "five_on": five_on, "stats": stats, "best_threat_at": best_threat_at,
+		"cat_queue": cat_queue, "cat_acc": cat_acc, "five_acc": five_acc, "five_on": five_on, "five_keep": five_keep, "stats": stats, "best_threat_at": best_threat_at,
 		"last_tick": last_tick, "in_run": in_run,
 		"mutagen": mutagen, "lane_blueprints": lane_blueprints, "loadouts": loadouts,
 		"custom_ads": custom_ads, "next_custom": next_custom, "showroom": showroom, "showroom_seen": showroom_seen,
@@ -500,6 +504,7 @@ func _set_aside(path: String) -> String:
 ## Saves from earlier versions, newest first: label, user folder, file, save version.
 ## Each version keeps its own user folder, so playing one never touches another.
 const OLD_SAVES := [
+	["v0.9.7", "MalevolentMeatMaster_v097", "meatmaster_v097_save.json", 3, 3],
 	["v0.9.6", "MalevolentMeatMaster_v096", "meatmaster_v096_save.json", 3, 3],
 	["v0.9.5", "MalevolentMeatMaster_v095", "meatmaster_v095_save.json", 3, 3],
 	["v0.9.4", "MalevolentMeatMaster_v094", "meatmaster_v094_save.json", 3, 3],
@@ -733,6 +738,8 @@ func _load_data(d: Dictionary) -> bool:
 	shards = int(d.get("shards", 0))
 	ingredients = _int_dict(d.get("ingredients", {}), WorldDB.INGREDIENTS)
 	next_uid = int(d.get("next_uid", 1))
+	_load_affix_ver = int(d.get("affix_ver", 1))
+	_exo_converted = {}
 	stash = []
 	for raw in d.get("stash", []):
 		var it := _sanitize_item(raw)
@@ -817,6 +824,11 @@ func _load_data(d: Dictionary) -> bool:
 	cat_acc = float(d.get("cat_acc", 0.0))
 	five_acc = clampf(float(d.get("five_acc", 0.0)), 0.0, 1.0)
 	five_on = bool(d.get("five_on", true))
+	five_keep = []
+	for c in d.get("five_keep", []):
+		if WorldDB.CATS.has(String(c)) and not five_keep.has(String(c)):
+			five_keep.append(String(c))
+	_five_told = ""
 	var st: Dictionary = d.get("stats", {})
 	for k in stats:
 		if st.has(k):
@@ -930,8 +942,9 @@ func _load_data(d: Dictionary) -> bool:
 		favor[f] = maxf(0.0, float(fv.get(f, 0.0))) if fv is Dictionary else float(rep.get(f, 0.0))
 	exotic_blueprints = []
 	for x in d.get("exotic_blueprints", []):
-		if not ExoticDB.get_exotic(str(x)).is_empty() and not exotic_blueprints.has(str(x)):
-			exotic_blueprints.append(str(x))
+		var xid := ExoticDB.current_id(str(x))           # v0.9.9: a retired rank's blueprint is its exotic's
+		if xid != "" and not exotic_blueprints.has(xid):
+			exotic_blueprints.append(xid)
 	exo_mats = {}
 	var em = d.get("exo_mats", {})
 	for m in ExoticDB.MAT_ORDER:
@@ -949,6 +962,7 @@ func _load_data(d: Dictionary) -> bool:
 	if int(d.get("affix_ver", 1)) < 3:
 		_migrate_affixes_v089()
 	_retire_tank_mods(d)
+	_merge_exotics_v099()
 	return true
 
 
@@ -980,20 +994,20 @@ func _retire_tank_mods(d: Dictionary) -> void:
 		var x := _retired_exotic(base)
 		if not x.is_empty():
 			var r := int(x["rank"])
-			var cash_back := int(ExoticDB.RANK_CASH[r])
+			var cash_back := int(ExoticDB.OLD_RANK_CASH[r])
 			cash += cash_back
-			shards += int(ExoticDB.RANK_SHARDS[r])
-			exo_mats[x["material"]] = int(exo_mats.get(x["material"], 0)) + int(ExoticDB.RANK_MAT[r])
+			shards += int(ExoticDB.OLD_RANK_SHARDS[r])
+			exo_mats[x["material"]] = int(exo_mats.get(x["material"], 0)) + int(ExoticDB.OLD_RANK_MAT[r])
 			got["cash"] = int(got.get("cash", 0)) + cash_back
-			got["shards"] = int(got.get("shards", 0)) + int(ExoticDB.RANK_SHARDS[r])
-			got[x["material"]] = int(got.get(x["material"], 0)) + int(ExoticDB.RANK_MAT[r])
+			got["shards"] = int(got.get("shards", 0)) + int(ExoticDB.OLD_RANK_SHARDS[r])
+			got[x["material"]] = int(got.get(x["material"], 0)) + int(ExoticDB.OLD_RANK_MAT[r])
 	var bps := 0
 	for xid in d.get("exotic_blueprints", []):
 		var x := _retired_exotic(String(xid))
 		if x.is_empty():
 			continue
 		bps += 1
-		var fv := int(round(float(ExoticDB.RANK_FAVOR[int(x["rank"])]) * Balance.EXOTIC_FAVOR_TUNE))
+		var fv := int(round(float(ExoticDB.OLD_RANK_FAVOR[int(x["rank"])]) * Balance.EXOTIC_FAVOR_TUNE))
 		favor[x["faction"]] = float(favor.get(x["faction"], 0.0)) + fv
 		got["favor"] = int(got.get("favor", 0)) + fv
 	if n == 0 and bps == 0:
@@ -1087,10 +1101,17 @@ func _sanitize_item(raw) -> Dictionary:
 	var base := str(raw.get("base", ""))
 	if ItemDB.RETIRED.has(base):                  # v0.3 parts become the nearest v0.4 lane part (decision 10)
 		base = ItemDB.RETIRED[base]
+	var was_exo := ""
+	if base.begins_with("exo_") and ItemDB.part_def(base).is_empty() and ExoticDB.current_id(base) != "":
+		was_exo = base                            # v0.9.9: a retired exotic rank becomes its fuel and slot's exotic
+		base = ExoticDB.current_id(base)
 	if ItemDB.part_def(base).is_empty():
 		return {}
 	var affixes := []
-	for a in raw.get("affixes", []):
+	var raw_aff: Array = raw.get("affixes", []) if raw.get("affixes", []) is Array else []
+	if _load_affix_ver < 4:
+		raw_aff = _affixes_v099(raw_aff)
+	for a in raw_aff:
 		if ItemDB.AFFIXES.has(a.get("id", "")):
 			affixes.append({"id": a["id"], "value": float(a["value"])})
 	var beh := str(raw.get("behavior", ""))
@@ -1126,7 +1147,98 @@ func _sanitize_item(raw) -> Dictionary:
 	var tp := clampi(int(raw.get("temper", 0)), 0, Balance.TEMPER_MAX)   # v0.8.2: tempering
 	if tp > 0:
 		it["temper"] = tp
+	if p.has("exotic"):                    # v0.9.9: an exotic keeps the lane it was built on
+		var xl := str(raw.get("lane", ""))
+		if ItemDB.ARCHETYPES.has(xl) and ItemDB.ARCHETYPES[xl]["slot"] == p["slot"]:
+			it["lane"] = xl
+		it["tier"] = 4
+		if was_exo != "":
+			if not it.has("lane") and ItemDB.lanes_for_slot(p["slot"]).size() >= ExoticDB.id_rank(was_exo):
+				it["lane"] = ItemDB.lanes_for_slot(p["slot"])[ExoticDB.id_rank(was_exo) - 1]
+			_exo_converted[int(it["uid"])] = ExoticDB.id_rank(was_exo)
 	return it
+
+
+## v0.9.9: the affix merges on an older save's part. Boggy and the old Recycling (a flat regen) become
+## the new Recycling (a regen share); the old Cooled (less heat) and Smooth (more cooling) become the new
+## Cooled (both). Each value keeps its place in the new range (roughly: the top of the old range is the
+## top of the new one). A second copy on one part becomes Potent at the same place.
+func _affixes_v099(raw_aff: Array) -> Array:
+	var out := []
+	var seen := {}
+	for a in raw_aff:
+		if not (a is Dictionary):
+			continue
+		var id := String(a.get("id", ""))
+		var v := float(a.get("value", 0.0))
+		var rel := -1.0                      # the value as a share of its old range's top (for a duplicate)
+		match id:
+			"boggy":
+				id = "recycling"
+				rel = v / 0.2
+				v *= 1.25
+			"recycling":
+				rel = v / 1.6
+				v *= 0.15625
+			"cooled":
+				rel = absf(v) / 0.15
+				v = absf(v) * (0.1 / 0.15)
+			"smooth":
+				id = "cooled"
+				rel = v / 0.15
+				v *= 0.1 / 0.15
+		if seen.has(id) and rel >= 0.0:
+			id = "potent"
+			v = 0.15 * rel
+		if seen.has(id):
+			continue
+		seen[id] = true
+		out.append({"id": id, "value": snappedf(v, 0.001)})
+	return out
+
+
+## v0.9.9: exotics that more than one old rank turned into: the one you wear (or the best) stays, and
+## each extra converted copy is scrapped for half the exotic material its old rank cost.
+func _merge_exotics_v099() -> void:
+	if _exo_converted.is_empty():
+		return
+	var by_id := {}
+	for it in stash:
+		var xid := item_exotic(it)
+		if xid != "":
+			if not by_id.has(xid):
+				by_id[xid] = []
+			by_id[xid].append(it)
+	var gone := 0
+	var back := {}
+	for xid in by_id:
+		var group: Array = by_id[xid]
+		if group.size() < 2:
+			continue
+		group.sort_custom(func(a, b):
+			var ea := is_equipped(int(a["uid"]))
+			var eb_ := is_equipped(int(b["uid"]))
+			if ea != eb_:
+				return ea
+			return int(a["quality"]) > int(b["quality"]))
+		for i in range(1, group.size()):
+			var it: Dictionary = group[i]
+			if not _exo_converted.has(int(it["uid"])) or is_equipped(int(it["uid"])):
+				continue
+			var mat: String = ExoticDB.get_exotic(xid)["material"]
+			var n := int(floor(float(ExoticDB.OLD_RANK_MAT[int(_exo_converted[int(it["uid"])])]) * 0.5))
+			exo_mats[mat] = int(exo_mats.get(mat, 0)) + n
+			back[mat] = int(back.get(mat, 0)) + n
+			stash.erase(it)
+			gone += 1
+	var n_conv := _exo_converted.size()
+	var bits := []
+	for m in back:
+		bits.append("%d %s" % [int(back[m]), ExoticDB.MATERIALS[m]["name"]])
+	load_notes.append("Exotics are one per fuel and slot now: %d of yours became the new one%s." % [n_conv,
+		(", and %d extra cop%s scrapped for %s" % [gone, "y was" if gone == 1 else "ies were", ", ".join(PackedStringArray(bits))]) if gone > 0 else ""])
+	_note("SAVE", load_notes[-1])
+	_exo_converted = {}
 
 
 ## A random lane id for a slot ("" if the slot has none).
@@ -1394,6 +1506,15 @@ func part_stats(it: Dictionary) -> Dictionary:
 	if it.is_empty():
 		return {}
 	var p := ItemDB.part_def(it.get("base", ""))
+	if p.has("exotic") and String(it.get("lane", "")) != "" and String(it["lane"]) != String(p.get("lane", "")):
+		# v0.9.9: an exotic built on the lane chosen at crafting: that lane's T4 numbers, the exotic's name
+		var lp := ItemDB.part_def(ItemDB.lane_part(String(it["lane"]), 4))
+		if not lp.is_empty() and lp.get("slot", "") == p.get("slot", ""):
+			var d: Dictionary = lp.duplicate(true)
+			for k in ["name", "exotic", "fuel", "cost", "desc", "tier"]:
+				if p.has(k):
+					d[k] = p[k]
+			return d
 	if not bool(p.get("scales", false)) or ItemDB.TIERS == null:
 		return p
 	var t := maxi(1, item_tier(it))
@@ -2008,22 +2129,7 @@ func reset_loot_filter() -> void:
 	_commit()
 
 
-func reroll_cost(it: Dictionary) -> Dictionary:
-	var c := {"cash": int(round(float(ItemDB.part_def(it["base"]).get("cost", 0)) * 0.5)) + 20}
-	var mc := ItemDB.material_cost(it["base"])
-	for k in mc:
-		c[k] = int(mc[k])
-	return c
-
-
-func reroll(uid: int) -> bool:
-	var it := find_item(uid)
-	if it.is_empty() or part_out(uid) or not pay(reroll_cost(it), "refine: reroll"):
-		return false
-	it["affixes"] = roll_affixes(it["quality"])
-	_note("REFINE", "reroll -> " + DebugLog.item(it))
-	_commit()
-	return true
+# (v0.9.7: the whole-part reroll had no button since the per-affix reroll came in; it's gone)
 
 
 func upgrade_quality_cost(it: Dictionary) -> Dictionary:
@@ -2718,6 +2824,44 @@ func _submit_gauntlet(result: Dictionary) -> void:
 # ======================================================================= text helpers
 ## v0.6.10: heat per unit scales with the gun's flow on a curve (Balance.HEAT_*), so a slow
 ## starter gun heats up too and a fast endgame gun doesn't melt in a second.
+## v0.9.9: how long a tank holds the trigger from cold before the lockout: up to 80% heat at its flow,
+## then the rest at the warning's flow (or Afterburner's), each at least the hold floor's rate.
+static func hold_seconds(lo: Dictionary, tank := 0) -> float:
+	var tanks: Array = lo.get("tanks", [])
+	if tanks.is_empty():
+		return Balance.HOLD_MAX_SECONDS
+	var p: Dictionary = tanks[clampi(tank, 0, tanks.size() - 1)]
+	var cap := float(lo["heat_cap"])
+	var floor_rate := cap / Balance.HOLD_MAX_SECONDS
+	var h := float(lo["flow"]) * float(p["heat"])
+	var ab := float(p["behaviors"].get("afterburner", 0.0))
+	var r1 := maxf(h, floor_rate)
+	var r2 := maxf(h * (ab if ab > 0.0 else Balance.HEAT_WARN_FLOW), floor_rate)
+	return minf(Balance.HOLD_MAX_SECONDS, cap * Balance.HEAT_WARN / r1 + cap * (1.0 - Balance.HEAT_WARN) / r2)
+
+
+## "9 S", or "6-15 S" when the tanks differ.
+static func hold_text(lo: Dictionary) -> String:
+	var lo_s := 999.0
+	var hi_s := 0.0
+	for i in lo.get("tanks", []).size():
+		var t := hold_seconds(lo, i)
+		lo_s = minf(lo_s, t)
+		hi_s = maxf(hi_s, t)
+	if hi_s <= 0.0:
+		return "%d S" % int(Balance.HOLD_MAX_SECONDS)
+	if hi_s - lo_s < 0.5:
+		return "ABOUT %d S" % int(round(hi_s))
+	return "%d-%d S" % [int(round(lo_s)), int(round(hi_s))]
+
+
+## v0.9.9: the share of a fuel's heat that is left after its cuts: at least Balance.HEAT_CUT_FLOOR
+## (heat cuts stack to at most 70% less), and never more than the uncut heat times any rise.
+static func heat_factor(pct_sum: float, transform_mult := 1.0) -> float:
+	var f := maxf(0.0, pct_sum) * transform_mult
+	return maxf(Balance.HEAT_CUT_FLOOR, f) if f < 1.0 else f
+
+
 static func heat_curve(flow: float) -> float:
 	return Balance.HEAT_GAIN * pow(Balance.HEAT_FLOW_REF / maxf(1.0, flow), Balance.HEAT_FLOW_EXP)
 
@@ -2818,7 +2962,7 @@ func item_lane_lines(it: Dictionary) -> Array:
 	var is_key := ItemDB.part_def(it.get("base", "")).has("keystone")
 	if is_exotic(it):
 		var ex := ExoticDB.get_exotic(item_exotic(it))
-		out.append("[color=#%s]EXOTIC %s · %s · %s[/color]" % [ItemDB.EXOTIC_COLOR, ExoticDB.RANK_NAMES[int(ex["rank"])], String(FuelDB.FUELS[ex["fuel"]]["name"]).to_upper(),
+		out.append("[color=#%s]EXOTIC%s · %s · %s[/color]" % [ItemDB.EXOTIC_COLOR, "", String(FuelDB.FUELS[ex["fuel"]]["name"]).to_upper(),
 			String(ex["bonus"]["text"]).to_upper()])
 	if is_key:
 		out.append("[color=#ff5a2a]KEYSTONE: %s[/color]" % String(arch.get("name", "")).to_upper())
@@ -2847,9 +2991,7 @@ func item_lane_lines(it: Dictionary) -> Array:
 
 func affix_text(a: Dictionary) -> String:
 	var ad: Dictionary = ItemDB.AFFIXES[a["id"]]
-	if ad["pct"]:
-		return ad["fmt"] % int(round(a["value"] * 100.0))
-	return ad["fmt"] % a["value"]
+	return ItemDB.affix_fmt(ad, float(a["value"]))
 
 
 func cost_text(cost: Dictionary) -> String:
@@ -3148,7 +3290,7 @@ func compute_loadout() -> Dictionary:
 	g["potency_pct"] += item_primary(parts["filter"]) * float(pmult.get("filter", 1.0)) if not parts["filter"].is_empty() else 0.0
 	var shroud: Dictionary = parts["shroud"]
 	s["heat_cap"] = maxf(20.0, (item_primary(shroud) * float(pmult.get("shroud", 1.0)) if not shroud.is_empty() else 100.0) * (1.0 + g["heat_cap_pct"]))
-	s["cool"] = maxf(1.0, (float(part_stats(shroud).get("cool", 25.0)) if not shroud.is_empty() else 25.0) * (1.0 + g["cool_pct"]))
+	s["cool"] = maxf(1.0, (float(part_stats(shroud).get("cool", 25.0)) if not shroud.is_empty() else 25.0) * (1.0 + g["cool_pct"] + g["cooled_pct"]))
 	var nd: Dictionary = part_stats(nozzle) if not nozzle.is_empty() else ItemDB.PARTS["nozzle_bell"]
 	s["cone"] = clampf(float(nd["cone"]) * (1.0 + g["cone_pct"]), 4.0, 120.0)
 	s["range"] = maxf(80.0, (item_primary(nozzle) * float(pmult.get("nozzle", 1.0)) if not nozzle.is_empty() else float(nd["range"])) * (1.0 + g["range_pct"]))
@@ -3216,8 +3358,13 @@ func compute_loadout() -> Dictionary:
 			"mult_health": maxf(float(fd["mult_health"]), floor_m) * maxf(0.0, 1.0 + g["mult_health_pct"] + f["mult_health_pct"]),
 			"mult_shield": maxf(float(fd["mult_shield"]), floor_m) * (1.0 + g["mult_shield_pct"] + f["mult_shield_pct"] + g["breaker_pct"] + f["breaker_pct"]),
 			"mult_armor": maxf(float(fd["mult_armor"]), floor_m) * (1.0 + g["mult_armor_pct"] + f["mult_armor_pct"] + g["breaker_pct"] + f["breaker_pct"]),
+			# v0.9.9: every heat cut together (affixes, sets, exotics, a cold fuel) leaves at least 30% of the heat
 			"heat": float(fd["heat"]) * Balance.HEAT_PER_UNIT_SCALE * (1.0 + Balance.EXTRA_TANK_HEAT * extra)
-					* maxf(0.0, 1.0 + g["heat_pct"] + f["heat_pct"]) * heat_mult * heat_curve(s["flow"]),
+					* heat_factor(1.0 + g["heat_pct"] + f["heat_pct"] - g["cooled_pct"], heat_mult) * heat_curve(s["flow"]),
+			"hot_pct": g["hot_pct"] + f["hot_pct"],              # v0.9.9: the conditional stack damage stats
+			"far_pct": g["far_pct"] + f["far_pct"],
+			"elite_pct": g["elite_pct"] + f["elite_pct"],
+			"close_pct": g["close_pct"] + f["close_pct"],
 			"behaviors": pb,
 			"react": maxf(0.0, 1.0 + g["react_pct"] + f["react_pct"]),      # v0.9.4: this fuel's reaction power
 			"transformed": not trf.is_empty() and trf.get("name", "") != "",
@@ -3465,7 +3612,9 @@ func feed_shoggoth() -> int:
 
 
 # ======================================================================= v0.7.8: exotic parts
-const AFFIX_VER := 3                 # v0.7.8: the five fuel-locked affixes became all-fuel; v0.8.9: three re-ranged (rescaled on load)
+const AFFIX_VER := 4                 # v0.7.8: the five fuel-locked affixes became all-fuel; v0.8.9: three re-ranged (rescaled on load); v0.9.9: two merges
+var _load_affix_ver := AFFIX_VER       # the save being loaded's affix version (sanitizing its parts)
+var _exo_converted := {}               # v0.9.9: uid -> the old rank of an exotic converted as the save loaded
 ## v0.8.9 (the balance pass): the old [min, max] of the affixes whose range changed (Greasy down, Molten
 ## and Ionized up). A rolled value keeps its place in the range: a top roll stays a top roll.
 const _AFFIX_V089 := {"greasy": [0.08, 0.2], "molten": [0.08, 0.2], "ionized": [0.08, 0.2]}
@@ -3529,13 +3678,14 @@ func exotic_cost(id: String) -> Dictionary:
 	return Balance.tune_craft_cost(c)
 
 
-func craft_exotic(id: String) -> Dictionary:
+## v0.9.9: you choose the lane an exotic is built on ("" = its usual one).
+func craft_exotic(id: String, lane := "") -> Dictionary:
 	var ex := ExoticDB.get_exotic(id)
 	if ex.is_empty() or not exotic_blueprints.has(id) or not pay(exotic_cost(id), "exotic crafting"):
 		return {}
 	var q := roll_quality(float(upgrades["workbench"]) + 1.0)
 	var it := make_item(id, q, roll_affixes(q), roll_behavior(q))
-	it["lane"] = ex["lane"]
+	it["lane"] = lane if ItemDB.ARCHETYPES.has(lane) and ItemDB.ARCHETYPES[lane]["slot"] == ex["slot"] else ex["lane"]
 	it["tier"] = 4
 	stash.append(it)
 	_note("CRAFT", "exotic %s" % DebugLog.item(it))
@@ -5350,6 +5500,26 @@ func set_five_machine(on: bool) -> void:
 	_commit()
 
 
+## v0.9.8: the coat at the front of the line that the machine stops at ("" when it doesn't).
+func five_kept() -> String:
+	if cat_queue.is_empty():
+		return ""
+	var c := String(cat_queue[0])
+	return c if five_keep.has(c) else ""
+
+
+## Keep (or stop keeping) a coat: the machine waits while one is at the front of the line.
+func set_five_keep(coat: String, keep: bool) -> void:
+	if not WorldDB.CATS.has(coat):
+		return
+	if keep and not five_keep.has(coat):
+		five_keep.append(coat)
+	elif not keep:
+		five_keep.erase(coat)
+	_note("CAT", "High-Five Machine %s %s" % ["keeps" if keep else "doesn't keep", coat])
+	_commit()
+
+
 ## Seconds to the machine's next high five (0 when it's off).
 func five_machine_next() -> float:
 	if not five_machine_running():
@@ -6575,14 +6745,21 @@ func _tick_systems(dt: float, t: float) -> void:
 	# v0.9.7: the High-Five Machine high-fives the cat on the counter, at half the rate cats arrive
 	if five_machine_running():
 		five_acc += dt * Balance.FIVE_MACHINE_RATE / cat_interval()
-		while five_acc >= 1.0 and not cat_queue.is_empty():
+		while five_acc >= 1.0 and not cat_queue.is_empty() and five_kept() == "":
 			five_acc -= 1.0
 			var fr := high_five()
 			if not fr.is_empty():
 				fr["machine"] = true
 				cat_fived.emit(fr)
-		if cat_queue.is_empty():
-			five_acc = minf(five_acc, 1.0)       # (no banking high fives while the line is empty)
+		var kept := five_kept()                  # v0.9.8: it stops at a cat you keep, and says so once
+		if kept != "" and _five_told != kept:
+			_five_told = kept
+			var cn := String(WorldDB.CATS[kept]["name"])
+			notify.emit("The High-Five Machine stopped: %s %s is at the front of the line. Hire it or high-five it yourself to start the machine again." % ["an" if "aeiou".contains(cn.left(1).to_lower()) else "a", cn], UITheme.ACCENT)
+		elif kept == "":
+			_five_told = ""
+		if cat_queue.is_empty() or kept != "":
+			five_acc = minf(five_acc, 1.0)       # (no banking high fives while the line is empty or it waits)
 	# v0.6.6: the smoker keeps smoking between runs, at half speed
 	if not in_run:
 		_smoke_idle(dt)
@@ -8149,9 +8326,10 @@ func _sanitize_goal(raw) -> Dictionary:
 				return {}
 			g["fuel"] = f
 		"exo", "bp":
-			if ExoticDB.get_exotic(String(raw.get("exo", ""))).is_empty():
+			var gx := ExoticDB.current_id(String(raw.get("exo", "")))     # v0.9.9: a retired rank's goal is its exotic's
+			if gx == "":
 				return {}
-			g["exo"] = String(raw["exo"])
+			g["exo"] = gx
 			if k == "exo":
 				g["count"] = clampi(int(raw.get("count", 1)), 1, 9)
 		"contract":

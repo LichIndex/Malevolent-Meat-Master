@@ -1,12 +1,11 @@
 [gd_resource type="Resource" script_class="EffectDef" format=3]
 
-[ext_resource type="Script" path="res://scripts/content/effect_def.gd" id="1_lpdtg"]
+[ext_resource type="Script" path="res://scripts/content/effect_def.gd" id="1_aff99"]
 
 [resource]
-script = ExtResource("1_lpdtg")
+script = ExtResource("1_aff99")
 id = "cooled"
 label = "Cooled"
-stat = "heat_pct"
-roll_min = -0.15
-roll_max = -0.06
-text_format = "%d%% heat"
+stat = "cooled_pct"
+roll_min = 0.04
+roll_max = 0.1

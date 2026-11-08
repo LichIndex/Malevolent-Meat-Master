@@ -55,10 +55,10 @@ func _frames(n := 2) -> void:
 
 func _identity() -> void:
 	var dir := String(ProjectSettings.get_setting("application/config/custom_user_dir_name"))
-	check(dir in ["MalevolentMeatMaster_v092", "MalevolentMeatMaster_v093", "MalevolentMeatMaster_v094", "MalevolentMeatMaster_v095", "MalevolentMeatMaster_v096", "MalevolentMeatMaster_v097"] and GameState.SAVE_PATH == "user://meatmaster_%s_save.json" % dir.trim_prefix("MalevolentMeatMaster_"), "this build keeps its own save folder and file")
+	check(dir in ["MalevolentMeatMaster_v092", "MalevolentMeatMaster_v093", "MalevolentMeatMaster_v094", "MalevolentMeatMaster_v095", "MalevolentMeatMaster_v096", "MalevolentMeatMaster_v097", "MalevolentMeatMaster_v098"] and GameState.SAVE_PATH == "user://meatmaster_%s_save.json" % dir.trim_prefix("MalevolentMeatMaster_"), "this build keeps its own save folder and file")
 	var e: Array = GameState.OLD_SAVES[GameState.OLD_SAVES.find_custom(func(x): return str(x[0]) == "v0.9.1")]
-	check(str(GameState.OLD_SAVES[0][0]) in ["v0.9.1", "v0.9.2", "v0.9.3", "v0.9.4", "v0.9.5", "v0.9.6"] and str(e[2]) == "meatmaster_v091_save.json" and e.size() == 5 and int(e[4]) == 3, "a v0.9.1 save is offered, slot by slot")
-	check(Wiki._version() in ["v0.9.2", "v0.9.3", "v0.9.4", "v0.9.5", "v0.9.6", "v0.9.7"], "the guide is for this build")
+	check(str(GameState.OLD_SAVES[0][0]) in ["v0.9.1", "v0.9.2", "v0.9.3", "v0.9.4", "v0.9.5", "v0.9.6", "v0.9.7"] and str(e[2]) == "meatmaster_v091_save.json" and e.size() == 5 and int(e[4]) == 3, "a v0.9.1 save is offered, slot by slot")
+	check(Wiki._version() in ["v0.9.2", "v0.9.3", "v0.9.4", "v0.9.5", "v0.9.6", "v0.9.7", "v0.9.8"], "the guide is for this build")
 	var mm := (load("res://scenes/main_menu.tscn") as PackedScene).instantiate()
 	check((mm.get_node("Footer") as Label).text.begins_with(Wiki._version()), "the main menu says this build")
 	mm.free()
@@ -67,7 +67,7 @@ func _identity() -> void:
 func _ad_mutations() -> void:
 	var lab = JSON.parse_string(FileAccess.get_file_as_string("res://tools/showroom/ad_mut_m089.json"))
 	check(lab is Dictionary and lab.size() == 60, "the lab's mutation numbers for the sixty ads are there")
-	var re = JSON.parse_string(FileAccess.get_file_as_string("res://tools/showroom/ad_relab_b094.json")) if FileAccess.file_exists("res://tools/showroom/ad_relab_b094.json") else {}
+	var re = JSON.parse_string(FileAccess.get_file_as_string("res://tools/showroom/ad_relab_b097.json")) if FileAccess.file_exists("res://tools/showroom/ad_relab_b097.json") else {}
 	var bad := []
 	var n := 0
 	for a in BuildAds.all():
@@ -90,7 +90,7 @@ func _ad_mutations() -> void:
 			ad = a
 			break
 	var ck := BuildAds.check(ad)
-	check((ck["muts"] as Array).size() == 1 and not ck["muts"][0]["have"] and int(ck["total"]) == 8 + (ck["sets"] as Array).size() + 1 + (ad["fuels"] as Array).size(),
+	check((ck["muts"] as Array).size() == 1 and not ck["muts"][0]["have"] and int(ck["total"]) == 7 + (ck["sets"] as Array).size() + 1 + (ad["fuels"] as Array).size(),
 		"its box has a line for the mutation, counted in the total")
 	var G := GameState
 	G.new_game()

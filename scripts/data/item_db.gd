@@ -101,6 +101,12 @@ const STATS := {
 	"mounts_flat":     {"label": "Tank mounts", "fmt": "+%d tank mount", "pct": false, "per_fuel": false, "desc": "Extra tank mounts on any chassis (up to 4)."},
 	# v0.9.4: fuel reactions
 	"react_pct":       {"label": "Reaction power", "fmt": "+%d%% reaction power", "pct": true, "per_fuel": true, "desc": "Fuel reactions are stronger: the reaction a burning fuel sets off when another fuel lands, and the combos."},
+	# v0.9.9: conditional stack damage (affixes and sets), and the merged heat affix
+	"hot_pct":         {"label": "Damage when hot", "fmt": "+%d%% stack damage above 50%% heat", "pct": true, "per_fuel": true, "desc": "Extra stack damage while the gun is above 50% heat."},
+	"far_pct":         {"label": "Long-range damage", "fmt": "+%d%% stack damage beyond 300 px", "pct": true, "per_fuel": true, "desc": "Extra stack damage on mutants beyond 300 px."},
+	"elite_pct":       {"label": "Vs elites", "fmt": "+%d%% vs elites and bosses", "pct": true, "per_fuel": true, "desc": "Extra stack damage on elites and bosses."},
+	"close_pct":       {"label": "Close-range damage", "fmt": "+%d%% stack damage within 220 px", "pct": true, "per_fuel": true, "desc": "Extra stack damage on mutants within 220 px of the muzzle."},
+	"cooled_pct":      {"label": "Cooler", "fmt": "-%d%% heat and +%d%% cooling", "pct": true, "per_fuel": false, "desc": "Less heat per unit, and more heat shed per second (the same share of each)."},
 }
 
 ## Part effects are content files in res://content/effects/ (see
@@ -155,6 +161,15 @@ static func parts_for_slot(slot: String) -> Array:
 
 ## The strong end of an affix's roll range: max for "+x%" affixes, min for
 ## "-x% heat" style ones whose min is the bigger reduction.
+## An affix's text for a value (v0.9.9: a format with two %d, like Cooled's, gets the value twice).
+static func affix_fmt(ad: Dictionary, value: float) -> String:
+	var f: String = ad.get("fmt", "%s")
+	if bool(ad.get("pct", false)):
+		var v := int(round(value * 100.0))
+		return f % [absi(v), absi(v)] if f.count("%d") == 2 else f % v
+	return f % value
+
+
 static func affix_best(id: String) -> float:
 	var ad: Dictionary = AFFIXES.get(id, {})
 	if ad.is_empty():
