@@ -11,7 +11,7 @@ signal wallet_changed                # v0.8.3: only amounts changed (Sprinkles, 
 signal notify(text: String, color: Color)
 signal cat_fived(res: Dictionary)          # v0.9.7: the High-Five Machine high-fived a cat
 
-const SAVE_PATH := "user://meatmaster_v0913_save.json"
+const SAVE_PATH := "user://meatmaster_v0914_save.json"
 ## v0.7.10: three save slots. Slot 1 is SAVE_PATH; slots 2 and 3 add "_2" and "_3" before ".json"
 ## (slot_path). The slot last played is remembered in Settings (save_slot).
 const SLOT_COUNT := 3
@@ -507,6 +507,7 @@ func _set_aside(path: String) -> String:
 ## Saves from earlier versions, newest first: label, user folder, file, save version.
 ## Each version keeps its own user folder, so playing one never touches another.
 const OLD_SAVES := [
+	["v0.9.13", "MalevolentMeatMaster_v0913", "meatmaster_v0913_save.json", 3, 3],
 	["v0.9.12", "MalevolentMeatMaster_v0912", "meatmaster_v0912_save.json", 3, 3],
 	["v0.9.11", "MalevolentMeatMaster_v0911", "meatmaster_v0911_save.json", 3, 3],
 	["v0.9.10", "MalevolentMeatMaster_v0910", "meatmaster_v0910_save.json", 3, 3],
@@ -806,10 +807,12 @@ func _load_data(d: Dictionary) -> bool:
 	sauced_meat = _lots(d.get("sauced_meat", []))
 	smoker = _lots(d.get("smoker", []))
 	cooked_meat = _lots(d.get("cooked_meat", []))
-	if int(d.get("econ_ver", 0)) == 1:         # v0.9.13: v0.9.10-v0.9.12 meat (a tenth) is worth what new meat is
+	var ev := int(d.get("econ_ver", 0))        # v0.9.14: meat saved at another price is worth what new meat is
+	if ev != ECON_VER:
+		var was := float(Balance.ECON_PRICE.get(ev, 1.0))
 		for lots in [raw_meat, sauced_meat, smoker, cooked_meat]:
 			for l in lots:
-				l["value"] = snappedf(float(l["value"]) * Balance.MEAT_VALUE_BASE / 0.1, 0.001)
+				l["value"] = snappedf(float(l["value"]) * Balance.MEAT_VALUE_BASE / was, 0.001)
 	sauces = []
 	for s in d.get("sauces", []):
 		sauces.append({"recipe": str(s.get("recipe", "basic_rub")), "taste": _taste(s.get("taste", [0, 0, 0])),
@@ -2397,6 +2400,14 @@ func reroll_affix(uid: int, index: int) -> bool:
 	var cost := reroll_affix_cost(it, index)
 	if not pay(cost, "refine: reroll affix"):
 		return false
+	_apply_affix_reroll(it, index)
+	_bump(it, "r%d" % index)
+	_note("REFINE", "reroll affix %d -> %s" % [index, DebugLog.item(it)])
+	_commit()
+	return true
+
+
+func _apply_affix_reroll(it: Dictionary, index: int) -> void:
 	var keep := []
 	for i in it["affixes"].size():
 		if i != index:
@@ -2405,8 +2416,55 @@ func reroll_affix(uid: int, index: int) -> bool:
 	if not fresh.is_empty():
 		it["affixes"][index] = fresh
 	_mark_touched(it, index)
-	_bump(it, "r%d" % index)
-	_note("REFINE", "reroll affix %d -> %s" % [index, DebugLog.item(it)])
+
+
+# ----------------------------------------------------------------------- v0.9.14: favor re-rolls
+## The faction whose favor pays for a re-roll: the one whose turf the truck is parked on ("" if none).
+func favor_reroll_faction() -> String:
+	return Market.faction_of_dest(parked)
+
+
+## FAVOR_REROLL_BASE x (1 + tier) favor for an affix, twice that for the behavior. Flat: no escalation.
+func favor_reroll_cost(it: Dictionary, behavior := false) -> Dictionary:
+	var n := Balance.FAVOR_REROLL_BASE * (1 + clampi(item_tier(it), 0, 4)) * (2 if behavior else 1)
+	return {"favor": n}
+
+
+func can_favor_reroll(it: Dictionary, behavior := false) -> bool:
+	var f := favor_reroll_faction()
+	return f != "" and not it.is_empty() and float(favor.get(f, 0.0)) >= float(favor_reroll_cost(it, behavior)["favor"]) and (can_mutate(it) if behavior else not it.get("affixes", []).is_empty())
+
+
+func _pay_favor(f: String, n: int, why: String) -> bool:
+	if f == "" or float(favor.get(f, 0.0)) < float(n):
+		return false
+	favor[f] = float(favor[f]) - float(n)
+	book("favor", -float(n), why)
+	return true
+
+
+func favor_reroll_affix(uid: int, index: int) -> bool:
+	var it := find_item(uid)
+	if it.is_empty() or part_out(uid) or index < 0 or index >= it["affixes"].size() or not can_favor_reroll(it):
+		return false
+	var f := favor_reroll_faction()
+	if not _pay_favor(f, int(favor_reroll_cost(it)["favor"]), "favor re-rolls"):
+		return false
+	_apply_affix_reroll(it, index)
+	_note("REFINE", "favor reroll affix %d (%s) -> %s" % [index, f, DebugLog.item(it)])
+	_commit()
+	return true
+
+
+func favor_mutate(uid: int) -> bool:
+	var it := find_item(uid)
+	if it.is_empty() or part_out(uid) or not can_favor_reroll(it, true):
+		return false
+	var f := favor_reroll_faction()
+	if not _pay_favor(f, int(favor_reroll_cost(it, true)["favor"]), "favor re-rolls"):
+		return false
+	_apply_mutation(it)
+	_note("REFINE", "favor mutate (%s) -> %s" % [f, DebugLog.item(it)])
 	_commit()
 	return true
 
@@ -2483,6 +2541,14 @@ func mutate(uid: int) -> bool:
 	var it := find_item(uid)
 	if not can_mutate(it) or part_out(uid) or not pay(mutate_cost(it), "refine: mutate"):
 		return false
+	_apply_mutation(it)
+	_bump(it, "m")
+	_note("REFINE", "mutate -> " + DebugLog.item(it))
+	_commit()
+	return true
+
+
+func _apply_mutation(it: Dictionary) -> void:
 	var pool := {}
 	for id in ItemDB.BEHAVIORS:
 		var bd: Dictionary = ItemDB.BEHAVIORS[id]
@@ -2491,10 +2557,6 @@ func mutate(uid: int) -> bool:
 	var b := _weighted_pick(pool)
 	if b != "":
 		it["behavior"] = b
-	_bump(it, "m")
-	_note("REFINE", "mutate -> " + DebugLog.item(it))
-	_commit()
-	return true
 
 
 # ======================================================================= v0.4: keystones, targeted loot
@@ -3661,7 +3723,7 @@ func feed_shoggoth() -> int:
 
 
 # ======================================================================= v0.7.8: exotic parts
-const ECON_VER := 2                  # v0.9.10: cuts worth a tenth; v0.9.13: back to 1 (meat in an older save is rescaled on load)
+const ECON_VER := 3                  # v0.9.10: cuts worth a tenth; v0.9.13: 1; v0.9.14: 0.3 (meat in an older save is rescaled on load)
 const AFFIX_VER := 4                 # v0.7.8: the five fuel-locked affixes became all-fuel; v0.8.9: three re-ranged (rescaled on load); v0.9.9: two merges
 var _load_affix_ver := AFFIX_VER       # the save being loaded's affix version (sanitizing its parts)
 var _exo_converted := {}               # v0.9.9: uid -> the old rank of an exotic converted as the save loaded
@@ -5355,9 +5417,12 @@ func _sauce_fits_contract(taste: Array, o: Dictionary) -> bool:
 
 
 ## Every faction's open offer the chef can work: [[fac, offer], ...].
+## v0.9.14: a faction at the top reputation level is left to you (its fee buys nothing you still need there).
 func _chef_offers() -> Array:
 	var out := []
 	for f in WorldDB.FACTION_ORDER:
+		if Market.rep_level(f) >= Balance.REP_LEVELS.size():
+			continue
 		var o := contract_offer(f)
 		if not o.is_empty():
 			out.append([f, o])

@@ -108,7 +108,12 @@ static var MEAT_FARM_MINUTES := 5.0
 const MEAT_FARM_COST := {"cash": 500}
 ## v0.9.10 (the economy defaults): every cut is worth a tenth of its WorldDB base (with the counter
 ## 25 times as fast, so meat pays 2.5 times as much a second while the counter is what holds it back)
-static var MEAT_VALUE_BASE := 1.0        # v0.9.13: back from 0.1 (the kitchen's pots, not the counter, were the limit)
+static var MEAT_VALUE_BASE := 0.3        # v0.9.13 went back to 1.0 from 0.1; v0.9.14: 0.3 (1.0 with the x25 counter earned 3-4 times v0.7.12's pace)
+## v0.9.14: what MEAT_VALUE_BASE was at each ECON_VER (meat in a save is rescaled to today's on load)
+const ECON_PRICE := {0: 1.0, 1: 0.1, 2: 1.0, 3: 0.3}
+## v0.9.14: favor re-rolls at the Refine tab: FAVOR_REROLL_BASE x (1 + tier) of the parked faction's favor for an
+## affix, twice that for the behavior (a T4 affix: 500; a T4 mutation: 1,000).
+const FAVOR_REROLL_BASE := 100
 const RAW_DECAY_PER_HOUR := 0.10
 const RAW_FLOOR := 0.2
 const FREEZER_DECAY_MULT := 0.5         # each freezer level halves spoilage

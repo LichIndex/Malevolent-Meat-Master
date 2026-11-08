@@ -347,6 +347,7 @@ func refine_affixes(kit: PanelKit, it: Dictionary) -> void:
 			String(ad["label"]).to_upper(), GameState.affix_text(a).to_upper(),
 			GameState.affix_text({"id": a["id"], "value": cap}).to_upper(), rung + 1, RUNG_NAMES[mini(rung, 2)]])
 		kit.action("REROLL", GameState.reroll_affix_cost(it, i), _reroll_affix.bind(uid, i))
+		_favor_action(kit, it, "REROLL FOR %s FAVOR", false, _favor_reroll.bind(uid, i))
 		if GameState.can_optimize(it, i):
 			kit.action("OPTIMIZE +10%", GameState.optimize_cost(it, i), _optimize.bind(uid, i))
 		else:
@@ -360,6 +361,7 @@ func refine_mutate(kit: PanelKit, it: Dictionary) -> void:
 	if GameState.can_mutate(it):
 		var bl := "MUTATE BEHAVIOR" if it.get("behavior", "") != "" else "MUTATE: ADD A BEHAVIOR"
 		kit.action(bl, GameState.mutate_cost(it), _mutate.bind(uid))
+		_favor_action(kit, it, "MUTATE FOR %s FAVOR", true, _favor_mutate.bind(uid))
 	else:
 		kit.note("MUTATE (REROLL THE BEHAVIOR WITH MUTAGEN) NEEDS MUTATED QUALITY OR BETTER.")
 
@@ -417,6 +419,30 @@ func _pick_item(uid: int) -> void:
 	refine_uid = uid
 	Sfx.play("ui_click", -10.0)
 	host.refresh_panel()
+
+
+## v0.9.14: the same re-roll for the parked faction's favor (flat, no escalation). Without a faction's
+## turf under the truck there's nobody to pay.
+func _favor_action(kit: PanelKit, it: Dictionary, label: String, behavior: bool, cb: Callable) -> void:
+	var f := GameState.favor_reroll_faction()
+	var cost := GameState.favor_reroll_cost(it, behavior)
+	var who := String(WorldDB.FACTIONS[f]["name"]).to_upper() if f != "" else "A FACTION'S"
+	var b := kit.action(label % who, cost, cb, GameState.can_favor_reroll(it, behavior))
+	b.name = "FavorMutate" if behavior else "FavorReroll"
+	b.tooltip_text = ("%s has %d favor with you. Park the truck on another turf to spend that faction's." % [WorldDB.FACTIONS[f]["name"], int(GameState.favor.get(f, 0.0))]) if f != "" \
+		else "Park the truck on a faction's turf to spend its favor here."
+
+
+func _favor_reroll(uid: int, i: int) -> void:
+	if GameState.favor_reroll_affix(uid, i):
+		Sfx.play("craft", -6.0)
+
+
+func _favor_mutate(uid: int) -> void:
+	if GameState.favor_mutate(uid):
+		Sfx.play("craft", -2.0)
+		var it := GameState.find_item(uid)
+		GameState.notify.emit("Mutated: " + String(ItemDB.BEHAVIORS[it["behavior"]]["label"]), UITheme.MUTAGEN)
 
 
 func _reroll_affix(uid: int, i: int) -> void:

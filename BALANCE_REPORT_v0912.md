@@ -126,3 +126,21 @@ I'd ship 1 to 6 together as v0.9.13, then rerun the hold lab and the four career
 
 - Lab: `tools/balance/chain912.sh` (the careers and the base lab), `chain912b.sh` (the enemy grid), `proposals/grid912_*.json`; `dev/progression_lab.gd` gained `spend=all`.
 - Results: `results/l099_g1_runs.csv` (v0.9.12 base, 3 seeds), `results/l099_grid_*_runs.csv` (the grid), `results/econ912/` (the four careers' CSV and JSONL, `all.json` from `sims912.py`, the sink audit).
+
+## Confirmation on v0.9.13 (shipped with 1 to 6)
+
+**The hold lab** (60 builds, 3 seeds): overall **24.83** (v0.9.9: 24.89). Styles: Brawler 24.4, Furnace 24.5, Miser 24.5, Lancer 24.9, Juggler 25.9 (+1.02 over the mean, as in v0.9.9). Keystones, fuels and sets all within 0.2 of their v0.9.9 numbers; the spread across builds is back. Half the mutants are on screen (peak 76, was 133).
+
+**Four careers (spend=all, 70 runs):** best threat 23, 25, 27, 28; 24.5 at 10 played hours (v0.7.12: 24.0; v0.9.12: 16.5). Progression is back to the v0.7.12 curve, a little quicker early (21.5 at 4 h against 20.2).
+
+**Income overshot the estimate.** The report guessed about ◆100K an hour at ×1.0; the careers earn **◆300K to ◆400K an hour** late, ◆2.2M in the first 10 hours (v0.7.12: ◆705K). The ×25 counter now counts: with the chef saucing everything and the farm feeding it, the truck sells about 5,500 cuts an hour at ◆60 to ◆80 a cut (threat 25 meat, well-fitted sauce, the chef parked at the best price), where v0.7.12's counter sold a fraction of that. That's a 4× miss on my side; the number was never measured at ×1.0 with the ×25 counter.
+
+**The chef's contracts are now the economy.** With the five-minute refresh across 15 factions, the chef delivered 74 to 122 contracts a career and spent **36% to 67% of all income** on their fees (◆1.5M to ◆3.1M; ◆20K to ◆26K a contract at threat 25). The 20% reserve brakes each payment, not the flow. The contracts paid 213 to 333 Flux (a full kit tempered to +10 needs 105) and the reputation behind **75K to 118K favor** in stock at the end (exotics, the only favor sink, took ◆0.6M and 2.5K favor on one career). Shards (1.7K to 2.6K) and Mutagen (1.1K to 2.0K) pile as before.
+
+**The chef's hour of raw meat works:** the pile stays at about an hour's saucing (2.6K to 10K cuts with 7 pots) and the Shoggoth took the surplus (19K to 73K cuts a career).
+
+### Open, for approval
+
+A. **Meat price.** ×1.0 gives ◆300K to ◆400K an hour late (the ◆14.2M of sinks in about 40 hours of late play). ×0.3 would land near ◆100K an hour (v0.7.12's pace, about 140 hours). ×0.5 is in between.
+B. **The chef's contracts.** Options: (a) leave it (a player can switch COOK AND DELIVER CONTRACTS off); (b) a cap of one delivery every N minutes across all factions (say 15: at most 4 an hour, about ◆100K an hour at threat 25); (c) the chef skips a faction's contract once that faction is at the top reputation level (the fee buys nothing you still need there); (d) a smaller fee (CONTRACT_CASH 200 → 50).
+C. **Favor** needs a sink; it's the resource that piles most now (a design question: cosmetics, trade-ins, or favor pricing on something repeatable).
