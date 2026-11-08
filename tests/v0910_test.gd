@@ -146,16 +146,16 @@ func _help_crew() -> void:
 	G.cat_queue = ["long"]
 	G.hire_cat()
 	var cat := int(G.crew[0]["id"])
-	G.set_eightball_idle("crew")
-	check(String(G.eightball["idle"]) == "crew", "the 8-Ball's empty list can help the crew")
+	G.set_eightball_idle("help")
+	check(String(G.eightball["idle"]) == "help", "the 8-Ball's empty list helps the crew (v0.9.18: the one idle)")
 	check(not String(G.idle_plan("eb").get("why", "")).begins_with("helping the crew"), "with no crew order it fights where reputation is lowest")
 	G.order_ad("grease_bomber", cat)
 	check(G.goal_list("eb").is_empty() and not G.crew_unmet_order().is_empty(), "an order for the cat is on the crew's list")
 	var p := G.idle_plan("eb")
 	check(String(p.get("why", "")).begins_with("helping the crew") and WorldDB.DESTINATIONS.has(String(p.get("dest", ""))), "then its runs farm the crew's order (%s)" % String(p.get("why", "")))
 	check(G.eightball_dest() == String(p["dest"]), "and that's where the 8-Ball goes")
-	G.set_crew_idle("follow")
-	G.set_eightball_idle("crew")
+	G.set_crew_idle("help")
+	G.set_eightball_idle("help")
 	check(WorldDB.DESTINATIONS.has(String(G.idle_plan("crew").get("dest", ""))), "both helping each other doesn't loop")
 
 

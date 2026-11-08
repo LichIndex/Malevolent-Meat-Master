@@ -9,6 +9,7 @@ signal changed
 const PATH := "user://settings.cfg"
 
 var volume := 0.8                    # master volume, 0..1
+var music := 0.7                     # v0.9.18: the ambient score, 0..1 (0 = off)
 var fullscreen := false
 ## v0.6.3: the windowed size. 0 x 0 = the largest of SIZES that fits the screen.
 ## The game is laid out at 1280 x 720 and scales to fill the window (16:9 kept);
@@ -64,6 +65,7 @@ func _ready() -> void:
 ## anything out of range is pulled back in).
 func read_config(cf: ConfigFile) -> void:
 	volume = clampf(float(cf.get_value("audio", "volume", volume)), 0.0, 1.0)
+	music = clampf(float(cf.get_value("audio", "music", music)), 0.0, 1.0)
 	fullscreen = bool(cf.get_value("video", "fullscreen", fullscreen))
 	window_w = int(cf.get_value("video", "window_w", window_w))
 	window_h = int(cf.get_value("video", "window_h", window_h))
@@ -251,6 +253,7 @@ func _input(event: InputEvent) -> void:
 func save() -> void:
 	var cf := ConfigFile.new()
 	cf.set_value("audio", "volume", volume)
+	cf.set_value("audio", "music", music)
 	cf.set_value("video", "fullscreen", fullscreen)
 	cf.set_value("video", "window_w", window_w)
 	cf.set_value("video", "window_h", window_h)

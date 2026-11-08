@@ -5190,6 +5190,13 @@ func _sanitize_farm(f) -> Dictionary:
 	return {"acc": clampf(float(d.get("acc", 0.0)), 0.0, 3600.0), "grown": maxi(0, int(d.get("grown", 0))), "since": float(d.get("since", 0.0))}
 
 
+## v0.9.18 (B6): a harvest is the knob's cuts, or what the pots can sauce in a farm interval if that's
+## less, so the farm never outruns the kitchen (until kitchen 2 it did, and the pile went to the Shoggoth).
+func meat_farm_cuts() -> int:
+	var pots_per_interval := float(pot_count() * Balance.BATCH_PORTIONS) * meat_farm_interval() / maxf(1.0, brew_time())
+	return mini(Balance.MEAT_FARM_CUTS, maxi(1, int(floor(pots_per_interval))))
+
+
 func _farm_tick(dt: float) -> void:
 	if not meat_farm_built() or Balance.MEAT_FARM_CUTS <= 0:
 		return
@@ -5198,7 +5205,7 @@ func _farm_tick(dt: float) -> void:
 	while float(meat_farm["acc"]) >= meat_farm_interval() and guard < 1000:
 		guard += 1
 		meat_farm["acc"] = float(meat_farm["acc"]) - meat_farm_interval()
-		_farm_harvest(Balance.MEAT_FARM_CUTS)
+		_farm_harvest(meat_farm_cuts())
 
 
 ## One harvest: n cuts, each a random cut, added to the raw meat (one lot per cut).
@@ -5772,6 +5779,21 @@ func settle_smoker() -> int:
 	return moved
 
 
+## v0.9.18 (B8): the threat a best-threat goal on the 8-Ball's list is pushing dest to (0 = none pushing there).
+func threat_goal_target(dest: String) -> int:
+	if eightball.is_empty():
+		return 0
+	for g in goals():
+		if goal_kind(g) != "threat" or goal_paused(g) or goal_done(g):
+			continue
+		var d := String(g.get("dest", ""))
+		if d == "":
+			d = _deepest_dest()
+		if d == dest:
+			return int(g["threat"])
+	return 0
+
+
 ## v0.9.18: sell to a faction = park on its turf (the one place the sell-to is set).
 func sell_to(fac: String) -> bool:
 	var d := faction_dest(fac)
@@ -5919,6 +5941,11 @@ func bank_run(result: Dictionary) -> void:
 			add_exo_mat(xm, xn, "runs")
 			exo_banked[xm] = xn
 	result["exo_banked"] = exo_banked
+	var fx := int(floor(int(result.get("flux", 0)) * (1.0 - lost_share)))     # v0.9.18: a boss's Flux
+	if fx > 0:
+		flux += fx
+		book("flux", fx, "bosses")
+	result["flux_banked"] = fx
 	if not extracted:
 		mutagen += int(floor(int(result.get("mutagen", 0)) * (1.0 - lost_share)))
 		book("mutagen", int(floor(int(result.get("mutagen", 0)) * (1.0 - lost_share))), "runs")
@@ -8158,7 +8185,7 @@ func _stock_ok() -> bool:
 ## gun slot (an ad's is always its fuel's igniter).
 const CUSTOM_MAX_FUELS := 4
 const CUSTOM_MAX_AFFIXES := 3
-const CUSTOM_MAX_MUTATIONS := 2      # v0.9.2: mutations a build can seek (one of each is all a kit uses)
+const CUSTOM_MAX_MUTATIONS := 7      # v0.9.2: mutations a build can seek (one of each is all a kit uses); v0.9.18: one a slot
 const CUSTOM_NAME_MAX := 32
 var custom_ads: Array = []
 var next_custom := 1
@@ -8182,10 +8209,24 @@ func _custom_index(id: String) -> int:
 func new_custom_ad(from_id := "") -> String:
 	var src := BuildAds.get_ad(from_id) if from_id != "" else {}
 	var d := _kit_as_ad() if src.is_empty() else src.duplicate(true)
+	return _add_custom_ad(d, ("%s (MINE)" % String(src["product"])) if not src.is_empty() else "MY BUILD %d" % next_custom)
+
+
+## v0.9.18: a new custom build from a saved loadout (its parts, as far as they still exist, and its
+## fuels): ORDER THIS BUILD on the Loadout tab. "" for a bad index.
+func new_custom_ad_from_loadout(i: int) -> String:
+	if i < 0 or i >= loadouts.size():
+		return ""
+	var l: Dictionary = loadouts[i]
+	var d := _kit_as_ad(l.get("parts", {}), l.get("tanks", []))
+	return _add_custom_ad(d, "%s (ORDER)" % String(l["name"]).to_upper())
+
+
+func _add_custom_ad(d: Dictionary, product: String) -> String:
 	var id := "custom_%d" % next_custom
 	next_custom += 1
 	d["id"] = id
-	d["product"] = ("%s (MINE)" % String(src["product"])) if not src.is_empty() else "MY BUILD %d" % (next_custom - 1)
+	d["product"] = product
 	var ad := _sanitize_custom_ad(d)
 	custom_ads.append(ad)
 	_note("ORDER", "custom build %s: %s (%s)" % [id, ad["product"], BuildAds.spec_text(ad)])
@@ -8195,7 +8236,12 @@ func new_custom_ad(from_id := "") -> String:
 
 ## The worn kit as a build: each slot's lane (a keystone or exotic counts on its slot), the set you
 ## wear most of (2+ pieces), the affixes worn most, the loaded fuels, tank 1's mod lane, this map.
-func _kit_as_ad() -> Dictionary:
+## v0.9.18: or any parts {slot: uid} and tanks (a saved loadout's).
+func _kit_as_ad(parts := {}, tks := []) -> Dictionary:
+	if parts.is_empty():
+		parts = equipped
+	if tks.is_empty():
+		tks = tanks
 	var lanes := {}
 	var key := []
 	var exo := ""
@@ -8203,7 +8249,7 @@ func _kit_as_ad() -> Dictionary:
 	var affs := {}
 	var muts := []
 	for slot in ItemDB.SLOTS:
-		var it := find_item(int(equipped.get(slot, 0)))
+		var it := find_item(int(parts.get(slot, 0)))
 		var base := String(it.get("base", ""))
 		var kid := String(ItemDB.part_def(base).get("keystone", ""))
 		if kid != "":
@@ -8231,8 +8277,8 @@ func _kit_as_ad() -> Dictionary:
 	var aff_ids := affs.keys()
 	aff_ids.sort_custom(func(a, b): return int(affs[a]) > int(affs[b]) or (int(affs[a]) == int(affs[b]) and String(a) < String(b)))
 	var fuels := []
-	for t in tanks:
-		if String(t["fuel"]) != "":
+	for t in tks:
+		if String(t.get("fuel", "")) != "" and not fuels.has(String(t["fuel"])):
 			fuels.append(String(t["fuel"]))
 	var out := {"set": best_set, "dest": destination, "fuels": fuels, "lanes": lanes, "key": key,
 		"aff": aff_ids.slice(0, CUSTOM_MAX_AFFIXES), "upgrade": {"exotic": exo} if exo != "" else {}, "mut": muts}

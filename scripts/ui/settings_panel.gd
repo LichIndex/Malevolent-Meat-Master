@@ -51,6 +51,7 @@ func _ready() -> void:
 	numbers_check.toggled.connect(func(on: bool): Settings.set_value("damage_numbers", on))
 	_add_size_row()
 	_add_fire_row()
+	_add_music_row()
 	_add_fps_row()
 	_add_pacing_rows()
 	_add_log_rows()
@@ -118,6 +119,43 @@ func _add_fire_row() -> void:
 	var box := numbers_check.get_parent()
 	box.add_child(row)
 	box.move_child(row, numbers_check.get_index() + 1)
+
+
+## v0.9.18: the ambient score's own slider, under VOLUME.
+var music_slider: HSlider
+var music_value: Label
+
+
+func _add_music_row() -> void:
+	var row := HBoxContainer.new()
+	row.name = "MusicRow"
+	row.add_theme_constant_override("separation", 12)
+	var l := Label.new()
+	l.text = "MUSIC"
+	l.custom_minimum_size = Vector2(150, 0)
+	l.add_theme_font_size_override("font_size", 20)
+	l.add_theme_color_override("font_color", Color(0.945, 0.902, 0.8))
+	row.add_child(l)
+	music_slider = HSlider.new()
+	music_slider.name = "MusicSlider"
+	music_slider.custom_minimum_size = Vector2(0, 26)
+	music_slider.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	music_slider.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	music_slider.step = 5.0
+	music_slider.tooltip_text = "The ambient score (the wastes in the Smokehouse, the burn in a run). 0 turns it off."
+	row.add_child(music_slider)
+	music_value = Label.new()
+	music_value.custom_minimum_size = Vector2(70, 0)
+	music_value.add_theme_font_size_override("font_size", 20)
+	row.add_child(music_value)
+	music_slider.value_changed.connect(func(v: float):
+		Settings.set_value("music", v / 100.0)
+		music_value.text = "%d%%" % int(v))
+	var box := volume_slider.get_parent().get_parent()
+	box.add_child(row)
+	box.move_child(row, volume_slider.get_parent().get_index() + 1)
+	music_slider.set_value_no_signal(round(Settings.music * 100.0))
+	music_value.text = "%d%%" % int(round(Settings.music * 100.0))
 
 
 ## v0.6: FPS counter on/off (a CheckButton styled like the others).
@@ -293,6 +331,9 @@ func close() -> void:
 func _sync() -> void:
 	volume_slider.set_value_no_signal(round(Settings.volume * 100.0))
 	volume_value.text = "%d%%" % int(round(Settings.volume * 100.0))
+	if music_slider:
+		music_slider.set_value_no_signal(round(Settings.music * 100.0))
+		music_value.text = "%d%%" % int(round(Settings.music * 100.0))
 	fullscreen_check.set_pressed_no_signal(Settings.fullscreen)
 	_fill_sizes()
 	shake_check.set_pressed_no_signal(Settings.screen_shake)

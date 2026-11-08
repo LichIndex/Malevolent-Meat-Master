@@ -491,6 +491,7 @@ func _add_goal() -> void:
 func _hands_side() -> void:
 	var G := GameState
 	var kit := _right
+	_hands_row(kit)                                   # v0.9.18 (C4): every hand's hire and switch in one row
 	# one reserve for everything
 	var rrow := HBoxContainer.new()
 	rrow.name = "Reserve"
@@ -522,6 +523,69 @@ func _hands_side() -> void:
 		"kitchen": _kitchen(kit)
 		"yard": _yard(kit)
 		"log": _log(kit)
+
+
+## v0.9.18: the HANDS row: the 8-Ball, the chef, the Overseer, the High-Five Machine and the crew, each
+## hired or switched here (the Map line, the Kitchen's CHEF panel, the eye and the cat counter still work).
+func _hands_row(kit: PanelKit) -> void:
+	var G := GameState
+	_small(kit, "THE HANDS", UITheme.ACCENT)
+	var row := HFlowContainer.new()
+	row.name = "Hands"
+	row.add_theme_constant_override("h_separation", 3)
+	row.add_theme_constant_override("v_separation", 3)
+	kit.add_child(row)
+	# the 8-Ball
+	var eb_hired := not G.eightball.is_empty()
+	var eb_cb := func():
+		if G.eightball.is_empty():
+			G.hire_eightball()
+			Sfx.play("buy", -6.0)
+		else:
+			G.set_eightball(not G.eightball_on())
+	var eb := _btn("8-BALL: %s" % ("ON" if G.eightball_on() else ("OFF" if eb_hired else "HIRE")), "Hand_eb", eb_cb, 0, G.eightball_on(), true)
+	eb.tooltip_text = "The Magic 8-Ball schedules Shoggoth runs for its goal list and sends the crew. Free. Click: hire it, or switch it on and off."
+	row.add_child(eb)
+	# the chef
+	var ch_cb := func():
+		if G.chef.is_empty():
+			G.hire_chef()
+			Sfx.play("buy", -6.0)
+	var ch := _btn("CHEF: %s" % ("WORKING" if not G.chef.is_empty() else "HIRE"), "Hand_chef", ch_cb, 0, not G.chef.is_empty(), true)
+	ch.tooltip_text = ("Chef %s runs the kitchen for %d%% of meat sales; its mode and parking are in Kitchen > CHEF." % [String(G.chef.get("name", "")), int(round(Balance.CHEF_CUT * 100.0))]) if not G.chef.is_empty() \
+		else "A chef cat brews, sauces and (in CONTRACTS FIRST) delivers contracts, for %d%% of meat sales. No fee up front. Click to hire one." % int(round(Balance.CHEF_CUT * 100.0))
+	row.add_child(ch)
+	# the Overseer
+	var ov_hired := not G.overseer.is_empty()
+	var ov_cb := func():
+		if G.overseer.is_empty():
+			G.hire_overseer()
+			Sfx.play("buy", -6.0)
+		else:
+			G.set_overseer(not G.overseer_on())
+	var ov := _btn("OVERSEER: %s" % ("ON" if G.overseer_on() else ("OFF" if ov_hired else "HIRE")), "Hand_overseer", ov_cb, 0, G.overseer_on(), true)
+	ov.tooltip_text = "The Overseer buys Production upgrades, cheapest first, within what the hands keep (its groups are under YARD). Free. Click: hire it, or switch it on and off."
+	row.add_child(ov)
+	# the High-Five Machine
+	var built := int(G.upgrades.get("five_machine", 0)) >= 1
+	var fm_cb := func():
+		if int(G.upgrades.get("five_machine", 0)) >= 1:
+			G.set_five_machine(not G.five_on)
+	var fm := _btn("HIGH-FIVE MACHINE: %s" % (("ON" if G.five_machine_running() else "OFF") if built else "NOT BUILT"), "Hand_five", fm_cb, 0, G.five_machine_running(), true)
+	fm.disabled = not built
+	fm.tooltip_text = "The High-Five Machine high-fives the cat on the counter by itself. Built at the cat counter (Production > CATS); click here to switch it on and off."
+	row.add_child(fm)
+	# the crew
+	var hc := G.crew_hire_cost()
+	var can_cat := not G.cat_queue.is_empty() and G.crew.size() < Balance.CREW_MAX and G.cash >= int(hc.get("cash", 0))
+	var cat_cb := func():
+		if not G.hire_cat().is_empty():
+			Sfx.play("buy", -6.0)
+	var cat := _btn(("HIRE A CAT (%s)" % UITheme.money(float(hc.get("cash", 0)))) if G.crew.size() < Balance.CREW_MAX else "CREW: %d / %d" % [G.crew.size(), Balance.CREW_MAX], "Hand_cat", cat_cb)
+	cat.disabled = not can_cat
+	cat.tooltip_text = "Hires the next cat in the counter's line (%d waiting) into the crew (%d of %d). Each cat works its own goal list." % [G.cat_queue.size(), G.crew.size(), Balance.CREW_MAX]
+	row.add_child(cat)
+	kit.sep()
 
 
 func _no_eightball(kit: PanelKit) -> bool:

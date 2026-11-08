@@ -189,13 +189,15 @@ const SCRAP_METAL_PER_TIER := 2
 static var ELITE_CHANCE_BASE := 0.01
 static var ELITE_CHANCE_PER_THREAT := 0.002
 static var ELITE_POOL_MULT := 3.0
-# v0.9.3: map bosses (BossDB). Every BOSS_CHECK s with none alive, a boss comes with chance
-# (threat - BOSS_FROM) x BOSS_CHANCE_PER_THREAT, at most BOSS_CHANCE_MAX. Its pools are BOSS_POOL_MULT
-# times an elite's of the map (all pools together), shared out by the map's theme.
+# v0.9.3: map bosses (BossDB). v0.9.18: a boss comes on a beat: at every threat level a run reaches
+# that is a multiple of BOSS_EVERY (from BOSS_FROM up), with a warning line BOSS_WARN s before, one
+# at a time (a boss still alive at the next beat holds it until it dies). The BALANCE menu's "bosses"
+# knob scales the beat (x2 = every BOSS_EVERY / 2 levels; 0 = none). Its pools are BOSS_POOL_MULT
+# times an elite's of the map (all pools together), shared out by the map's theme. It drops Flux
+# like a contract: 1 + threat / 10 (v0.9.18).
 static var BOSS_FROM := 4.0
-static var BOSS_CHECK := 10.0
-static var BOSS_CHANCE_PER_THREAT := 0.02
-static var BOSS_CHANCE_MAX := 0.25
+static var BOSS_EVERY := 5
+static var BOSS_WARN := 10.0
 static var BOSS_POOL_MULT := 14.0
 const BOSS_SPEED_MULT := 0.55
 const BOSS_SIZE := 1.9                  # sprite, height and radius

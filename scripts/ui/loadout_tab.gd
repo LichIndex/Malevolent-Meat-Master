@@ -657,6 +657,9 @@ func _loadout_controls(i: int) -> void:
 	box.text("\n".join(PackedStringArray(lines)))
 	box.action("PUT THIS ON THE GUN", {}, _apply_loadout.bind(i), true, "icon_crate")
 	box.action("SAVE CURRENT GUN OVER IT", {}, _overwrite_loadout.bind(i))
+	var ob := box.action("ORDER THIS BUILD", {}, _order_loadout.bind(i), true, "icon_shoggoth")   # v0.9.18
+	ob.name = "OrderLoadout"
+	ob.tooltip_text = "Makes a custom order from this loadout (its lanes, set, keystone, affixes, mutations, exotic and fuels) in the Showroom, where you can change it and ORDER IT for the 8-Ball."
 	var r1 := HBoxContainer.new()
 	r1.add_theme_constant_override("separation", 4)
 	box.add_child(r1)
@@ -761,6 +764,19 @@ func _apply_loadout(i: int) -> void:
 	else:
 		GameState.blocked("Loadout on, but not its %s: %s (kept what was equipped there)" % [", ".join(PackedStringArray(missing.map(func(s): return String(ItemDB.SLOT_NAMES.get(s, s)).to_lower()))),
 			"gone, or out with the crew" if missing.size() > 1 else "it's gone, or out with the crew"])
+
+
+## v0.9.18: a custom order from a saved loadout, opened in the Showroom.
+func _order_loadout(i: int) -> void:
+	var id := GameState.new_custom_ad_from_loadout(i)
+	if id == "":
+		return
+	Sfx.play("buy", -8.0)
+	var n: Node = get_parent()
+	while n != null and not n.has_method("showroom_ad"):
+		n = n.get_parent()
+	if n != null:
+		n.showroom_ad(id)
 
 
 func _overwrite_loadout(i: int) -> void:

@@ -219,9 +219,7 @@ func _chef_care() -> void:
 	check(G.raw_count() == keep and int(G.chef.get("fed", 0)) == 500 and G.cash > c0,
 		"raw meat past what the pots can sauce before it spoils (%d) goes to the Shoggoth Hatch (%d left, %d fed, +$%d)" % [keep, G.raw_count(), int(G.chef.get("fed", 0)), G.cash - c0])
 	G.chef["overflow"] = false
-	G.raw_meat = [{"cut": "shank", "qty": keep + 500, "value": 2.0, "fresh": 0.5}]
-	G._chef_work(G.now())
-	check(G.raw_count() >= keep + 500 - 60 * G.pot_count(), "switched off, it keeps it")
+	check(G.chef_overflow(), "v0.9.18: the surplus always goes to the Shoggoth (the switch is gone)")
 	# fatigue counts in its brew
 	G.chef["overflow"] = true
 	var fac: String = WorldDB.FACTION_ORDER[0]
