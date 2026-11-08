@@ -50,7 +50,7 @@
    "key": null,
    "mod": "drip",
    "aff": [
-    "boggy",
+    "recycling",
     "sticky",
     "greasy"
    ],
@@ -288,7 +288,7 @@
    ],
    "mod": "primer",
    "aff": [
-    "boggy",
+    "recycling",
     "potent",
     "greasy"
    ],
@@ -348,8 +348,8 @@
    "mod": "drip",
    "aff": [
     "potent",
-    "boggy",
-    "recycling"
+    "recycling",
+    "sticky"
    ],
    "origin": "ad",
    "sig": "napalm"
@@ -378,9 +378,9 @@
    ],
    "mod": "primer",
    "aff": [
-    "boggy",
+    "recycling",
     "sticky",
-    "recycling"
+    "potent"
    ],
    "origin": "ad",
    "sig": "hooch"
@@ -616,8 +616,8 @@
    "mod": "jerrycan",
    "aff": [
     "potent",
-    "boggy",
-    "recycling"
+    "recycling",
+    "sticky"
    ],
    "origin": "new",
    "sig": "rad"
@@ -706,7 +706,7 @@
    "mod": "drip",
    "aff": [
     "potent",
-    "boggy",
+    "recycling",
     "sticky"
    ],
    "origin": "new",
@@ -735,7 +735,7 @@
    ],
    "mod": "primer",
    "aff": [
-    "boggy",
+    "recycling",
     "molten",
     "sticky"
    ],
@@ -917,7 +917,7 @@
    "aff": [
     "potent",
     "greasy",
-    "boggy"
+    "recycling"
    ],
    "origin": "new",
    "sig": "rad"
@@ -1006,7 +1006,7 @@
    "mod": "jerrycan",
    "aff": [
     "sticky",
-    "boggy",
+    "recycling",
     "cooled"
    ],
    "origin": "new",
@@ -1067,7 +1067,7 @@
    "aff": [
     "potent",
     "greasy",
-    "boggy"
+    "recycling"
    ],
    "origin": "new",
    "sig": "rad"
@@ -1094,7 +1094,7 @@
    "aff": [
     "potent",
     "molten",
-    "boggy"
+    "recycling"
    ],
    "origin": "new",
    "sig": "thermite"
@@ -1124,7 +1124,7 @@
    "aff": [
     "potent",
     "sticky",
-    "boggy"
+    "recycling"
    ],
    "origin": "new",
    "sig": "napalm"
@@ -1154,7 +1154,7 @@
    "aff": [
     "potent",
     "greasy",
-    "boggy"
+    "recycling"
    ],
    "origin": "new",
    "sig": "ion"
@@ -1183,7 +1183,7 @@
    "mod": "jerrycan",
    "aff": [
     "recycling",
-    "boggy",
+    "potent",
     "sticky"
    ],
    "origin": "new",
@@ -1362,7 +1362,7 @@
    ],
    "mod": "drip",
    "aff": [
-    "boggy",
+    "recycling",
     "greasy",
     "molten"
    ],
@@ -1476,7 +1476,7 @@
    "key": null,
    "mod": "drip",
    "aff": [
-    "boggy",
+    "recycling",
     "greasy",
     "molten"
    ],
@@ -1507,7 +1507,7 @@
    "mod": "drip",
    "aff": [
     "potent",
-    "boggy",
+    "recycling",
     "greasy"
    ],
    "origin": "new",
@@ -1743,7 +1743,7 @@
    "mod": "drip",
    "aff": [
     "greasy",
-    "boggy",
+    "recycling",
     "sticky"
    ],
    "origin": "new",

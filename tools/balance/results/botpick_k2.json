@@ -1,0 +1,242 @@
+{
+ "arc_lancer": {
+  "dry_swap_min": 0.1,
+  "multi_reload": 0.1
+ },
+ "bandolier_ion": {
+  "dry_swap_min": 0.0,
+  "multi_reload": 0.0
+ },
+ "bandolier_juggler": {
+  "dry_swap_min": 0.0,
+  "multi_reload": 0.0
+ },
+ "bandolier_lard": {
+  "dry_swap_min": 0.0,
+  "multi_reload": 0.0
+ },
+ "bandolier_napalm": {
+  "dry_swap_min": 0.1,
+  "multi_reload": 0.1
+ },
+ "boiler_furnace": {
+  "dry_swap_min": 0.1,
+  "multi_reload": 0.1
+ },
+ "boiler_room_fryer": {
+  "dry_swap_min": 0.0,
+  "multi_reload": 0.0
+ },
+ "boiler_room_lard": {
+  "dry_swap_min": 0.1,
+  "multi_reload": 0.1
+ },
+ "boiler_room_rad": {
+  "dry_swap_min": 0.0,
+  "multi_reload": 0.0
+ },
+ "cocktail_hour_fryer": {
+  "dry_swap_min": 0.1,
+  "multi_reload": 0.1
+ },
+ "cocktail_hour_hooch": {
+  "dry_swap_min": 0.0,
+  "multi_reload": 0.0
+ },
+ "cocktail_hour_thermite": {
+  "dry_swap_min": 0.0,
+  "multi_reload": 0.0
+ },
+ "cocktail_juggler": {
+  "dry_swap_min": 0.0,
+  "multi_reload": 0.0
+ },
+ "deep_fryer_lard": {
+  "dry_swap_min": 0.1,
+  "multi_reload": 0.1
+ },
+ "deep_fryer_rad": {
+  "dry_swap_min": 0.1,
+  "multi_reload": 0.1
+ },
+ "deep_fryer_thermite": {
+  "dry_swap_min": 0.1,
+  "multi_reload": 0.1
+ },
+ "foundry_fryer": {
+  "dry_swap_min": 0.1,
+  "multi_reload": 0.1
+ },
+ "foundry_furnace": {
+  "dry_swap_min": 0.1,
+  "multi_reload": 0.1
+ },
+ "foundry_hooch": {
+  "dry_swap_min": 0.1,
+  "multi_reload": 0.1
+ },
+ "foundry_rad": {
+  "dry_swap_min": 0.1,
+  "multi_reload": 0.1
+ },
+ "frost_miser": {
+  "dry_swap_min": 0.1,
+  "multi_reload": 0.1
+ },
+ "fry_cook": {
+  "dry_swap_min": 0.0,
+  "multi_reload": 0.0
+ },
+ "glacier_ion": {
+  "dry_swap_min": 0.1,
+  "multi_reload": 0.1
+ },
+ "glacier_rad": {
+  "dry_swap_min": 0.1,
+  "multi_reload": 0.1
+ },
+ "glacier_thermite": {
+  "dry_swap_min": 0.1,
+  "multi_reload": 0.1
+ },
+ "grease_bomber": {
+  "dry_swap_min": 0.1,
+  "multi_reload": 0.1
+ },
+ "grease_fryer": {
+  "dry_swap_min": 0.1,
+  "multi_reload": 0.1
+ },
+ "grease_hooch": {
+  "dry_swap_min": 0.1,
+  "multi_reload": 0.1
+ },
+ "grease_napalm": {
+  "dry_swap_min": 0.0,
+  "multi_reload": 0.0
+ },
+ "hellmouth_furnace": {
+  "dry_swap_min": 0.1,
+  "multi_reload": 0.1
+ },
+ "hellmouth_ion": {
+  "dry_swap_min": 0.1,
+  "multi_reload": 0.1
+ },
+ "hellmouth_napalm": {
+  "dry_swap_min": 0.1,
+  "multi_reload": 0.1
+ },
+ "hellmouth_thermite": {
+  "dry_swap_min": 0.1,
+  "multi_reload": 0.1
+ },
+ "meltdown_ion": {
+  "dry_swap_min": 0.0,
+  "multi_reload": 0.0
+ },
+ "meltdown_lard": {
+  "dry_swap_min": 0.1,
+  "multi_reload": 0.1
+ },
+ "meltdown_napalm": {
+  "dry_swap_min": 0.0,
+  "multi_reload": 0.0
+ },
+ "meltdown_sniper": {
+  "dry_swap_min": 0.1,
+  "multi_reload": 0.1
+ },
+ "moonshine_juggler": {
+  "dry_swap_min": 0.1,
+  "multi_reload": 0.1
+ },
+ "moonshine_run_fryer": {
+  "dry_swap_min": 0.1,
+  "multi_reload": 0.1
+ },
+ "moonshine_run_lard": {
+  "dry_swap_min": 0.0,
+  "multi_reload": 0.0
+ },
+ "moonshine_run_napalm": {
+  "dry_swap_min": 0.1,
+  "multi_reload": 0.1
+ },
+ "pit_boss_fryer": {
+  "dry_swap_min": 0.1,
+  "multi_reload": 0.1
+ },
+ "pit_boss_ion": {
+  "dry_swap_min": 0.0,
+  "multi_reload": 0.0
+ },
+ "pit_boss_napalm": {
+  "dry_swap_min": 0.1,
+  "multi_reload": 0.1
+ },
+ "pit_boss_ring": {
+  "dry_swap_min": 0.1,
+  "multi_reload": 0.1
+ },
+ "slow_cooker": {
+  "dry_swap_min": 0.0,
+  "multi_reload": 0.0
+ },
+ "slow_cooker_fryer": {
+  "dry_swap_min": 0.1,
+  "multi_reload": 0.1
+ },
+ "slow_cooker_ion": {
+  "dry_swap_min": 0.1,
+  "multi_reload": 0.1
+ },
+ "slow_cooker_lard": {
+  "dry_swap_min": 0.1,
+  "multi_reload": 0.1
+ },
+ "steeple_hooch": {
+  "dry_swap_min": 0.0,
+  "multi_reload": 0.0
+ },
+ "steeple_ion": {
+  "dry_swap_min": 0.0,
+  "multi_reload": 0.0
+ },
+ "steeple_marksman": {
+  "dry_swap_min": 0.1,
+  "multi_reload": 0.1
+ },
+ "steeple_rad": {
+  "dry_swap_min": 0.1,
+  "multi_reload": 0.1
+ },
+ "tesla_fryer": {
+  "dry_swap_min": 0.1,
+  "multi_reload": 0.1
+ },
+ "tesla_rad": {
+  "dry_swap_min": 0.1,
+  "multi_reload": 0.1
+ },
+ "tesla_thermite": {
+  "dry_swap_min": 0.1,
+  "multi_reload": 0.1
+ },
+ "thrift_miser": {
+  "dry_swap_min": 0.1,
+  "multi_reload": 0.1
+ },
+ "thrift_shop_hooch": {
+  "dry_swap_min": 0.1,
+  "multi_reload": 0.1
+ },
+ "thrift_shop_napalm": {
+  "dry_swap_min": 0.1,
+  "multi_reload": 0.1
+ },
+ "thrift_shop_rad": {
+  "dry_swap_min": 0.0,
+  "multi_reload": 0.0
+ }
+}
