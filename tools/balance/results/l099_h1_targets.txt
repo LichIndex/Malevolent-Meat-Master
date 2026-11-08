@@ -1,0 +1,57 @@
+overall 24.83 (target 25.0 +-0.5)  was 24.89
+          mean    min    max  size    was   off     ok
+arch                                                  
+Brawler  24.41  22.51  26.88    12  24.44 -0.42   True
+Furnace  24.48  22.83  27.37    12  24.53 -0.35   True
+Miser    24.54  22.40  27.84    12  24.44 -0.29   True
+Lancer   24.89  23.23  26.64    12  25.17  0.06   True
+Juggler  25.85  23.53  27.83    12  25.87  1.02  False
+
+                 mean    min    max  size    was  vs_none
+key                                                      
+fever_grip      23.57  22.64  25.22     7  23.56    -1.61
+blood_line      24.23  22.51  25.60    10  24.21    -0.95
+flashpoint      24.88  23.19  27.37    12  25.07    -0.30
+double_distill  25.11  22.40  27.63     5  25.12    -0.07
+-               25.18  22.58  27.84    19  25.14     0.00
+gatling_drum    25.74  24.06  27.48     7  26.02     0.56
+
+           mean    min    max  size    was
+sig                                       
+rad       24.02  22.64  26.22     8  24.08
+thermite  24.16  23.16  27.83     8  24.04
+ion       24.50  22.86  27.48     9  24.69
+fryer     24.59  22.51  27.15     9  24.70
+lard      25.03  22.40  27.84     9  24.94
+hooch     25.73  23.49  27.37     8  25.61
+napalm    25.74  23.94  27.63     9  26.03
+
+                mean    min    max  size    was
+set                                            
+foundry        23.75  22.83  25.32     4  23.76
+glacier        24.05  22.64  26.40     4  24.01
+steeple        24.06  23.23  25.43     4  24.19
+pit_boss       24.12  22.51  25.46     4  24.33
+grease         24.30  23.49  25.29     4  24.27
+thrift_shop    24.30  22.40  26.25     4  24.06
+boiler_room    24.49  23.19  26.37     4  24.47
+deep_fryer     24.80  23.16  26.88     4  24.71
+tesla          25.02  23.67  26.64     4  25.00
+hellmouth      25.20  23.17  27.37     4  25.36
+slow_cooker    25.28  22.58  27.84     4  25.24
+meltdown       25.59  23.68  26.59     4  26.33
+bandolier      25.63  23.53  27.83     4  25.64
+cocktail_hour  25.80  24.32  27.48     4  25.88
+moonshine_run  26.11  24.91  27.15     4  26.09
+
+builds outside 22.8-28.3: 6
+                      arch          set             key  threat  max_hold
+build                                                                    
+thrift_miser         Miser  thrift_shop  double_distill   22.40      11.9
+pit_boss_fryer     Brawler     pit_boss      blood_line   22.51       6.0
+slow_cooker_fryer    Miser  slow_cooker               -   22.58       4.3
+glacier_rad          Miser      glacier      fever_grip   22.64      14.0
+foundry_rad        Furnace      foundry      fever_grip   22.83      13.0
+thrift_shop_rad      Miser  thrift_shop               -   22.83       4.7
+
+longest hold: 17.6 s (boiler_room_lard)
