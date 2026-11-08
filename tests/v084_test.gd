@@ -199,7 +199,8 @@ func _plans() -> void:
 	check(String(G.goal_plan({"kind": "mats", "mat": "bits", "amount": 999999}).get("act", "")) == "shed", "a full Shed: it builds the Shed up")
 	var keep_cash := G.cash
 	G.cash = 0
-	check(String(G.goal_plan({"kind": "mats", "mat": "bits", "amount": 999999}).get("blocked", "")).contains("Shed"), "a full Shed it can't afford: it waits")
+	var sp := G.goal_plan({"kind": "mats", "mat": "bits", "amount": 999999})
+	check(String(sp.get("why", "")).contains("bigger Shed") and sp.has("dest"), "a full Shed it can't afford: it farms the Sprinkles for it (v0.9.16; it waited before)")
 	G.cash = keep_cash
 	G.mats["bits"] = 1000.0
 	# exotics and blueprints

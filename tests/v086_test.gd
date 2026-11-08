@@ -178,7 +178,8 @@ func _shed() -> void:
 	G.upgrades["shed"] = 0
 	G.mats["bits"] = float(G.mat_cap())
 	G.cash = 0
-	check(String(G.goal_plan(g).get("blocked", "")).contains("bigger Shed costs"), "can't afford it: it waits, saying what it costs")
+	var sp := G.goal_plan(g)
+	check(String(sp.get("why", "")).contains("bigger Shed") and sp.has("dest"), "can't afford it: it farms the Sprinkles for it (v0.9.16; it waited before)")
 
 
 func _threat() -> void:
