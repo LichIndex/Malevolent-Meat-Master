@@ -29,26 +29,26 @@ ARCH_ORDER = ["Brawler", "Lancer", "Furnace", "Miser", "Juggler"]
 MIN_GAIN = 0.1              # an upgrade the lab saw add less than this isn't advertised
 MIN_MUT_GAIN = 0.2          # v0.9.2: nor a mutation that added less than this
 
-SET_LINE = {
-    "grease": "Grease Fire set: +60% stack damage, burning kills splash a stack nearby, and with 4 pieces they explode for 2 stacks in a wide blast and stacks deal +40% more. One kill lights the next.",
-    "deep_fryer": "Deep Fryer set: kills drop more raw meat and +30% stack damage, +80% within 220 px, and with 4 pieces BATTERED: every stack on a close mutant makes it take 2% more (up to +100%).",
-    "pit_boss": "Pit Boss set: +40% stack damage within 260 px, every hit you take vents heat as a burst around you (and +30% stack damage), and with 4 pieces BURNING MAN: with 10 or more mutants close, +30% flow and 30% less damage taken, and +50% stack damage.",
-    "tesla": "Tesla Coilworks set: longer burns, breaking a shield stuns for a second, and with 4 pieces ARC: every hit chains to 2 nearby mutants.",
-    "meltdown": "Meltdown set: longer burns (and Rad Syrup ages faster), elites take +10% from every fuel, and with 4 pieces CRITICAL MASS: a mutant carrying 120+ stacks of one fuel takes +50% from every burn.",
-    "steeple": "Steeple Works set: longer burns, more damage beyond 300 px, and with 4 pieces DEADEYE: the first unit to hit an elite each second applies 2 stacks.",
-    "foundry": "Foundry Rig set: +25% burn duration, +40% stack damage, and with 4 pieces SLAG POOLS: kills leave a burning pool for a second, and +40% more.",
-    "hellmouth": "Hellmouth set (rare, drops anywhere): all fuels +120% stack damage, longer burns and 30% less heat, and with 4 pieces stacks stop expiring while the mutant stays in the cone.",
-    "boiler_room": "Boiler Room set: a bigger heat cap and +20% stack damage, +25% more above half heat, and with 4 pieces PRESSURE COOKER: reaching 100% heat starts 3 s with no overheat damage and +50% flow, then the heat drops to zero (once every 45 s), and +60% stack damage.",
-    "glacier": "Glacier Works set: longer burns, burning mutants slow down, and with 4 pieces GLACIER: every fuel runs 40% cooler.",
-    "thrift_shop": "Thrift Shop set: faster regen, one unit in five free, and with 4 pieces LEFTOVERS: an empty tank refills 40% at once (every 20 s), and +100% stack damage.",
-    "slow_cooker": "Slow Cooker set: +25% burn duration, stacks on mutants outside the cone deal +45%, and with 4 pieces SIMMER: every 5th unit is free, every 10th applies 2 stacks, and all fuels deal +57%.",
-    "moonshine_run": "Moonshine Run set: tanks +50% capacity, swapping fires +60% flow for 2 s, and with 4 pieces STILL HOT: every unit also applies a stack of the fuel fired before it, and +60% stack damage.",
-    "bandolier": "Bandolier set: an extra tank mount (up to 4), idle tanks refill much faster, and with 4 pieces QUICK DRAW: a swap within a second of the last is instant and refunds 10 units.",
-    "cocktail_hour": "Cocktail Hour set: swaps take half the time, each different fuel you swap to adds +10% (up to +30%), and with 4 pieces MOLOTOV MIX: each swap leaves a pool of the last fuel, and all fuels deal +120%.",
+SET_LINE = {     # v0.9.9: the itemization rework's sets
+    "grease": "Grease Fire set: +60% stack damage, burning kills splash 2 stacks nearby, and with 4 pieces they explode for 2 stacks in a wide blast and stacks deal +60% more. One kill lights the next.",
+    "deep_fryer": "Deep Fryer set: kills drop more raw meat and +40% stack damage, +80% within 220 px, and with 4 pieces BATTERED: every stack on a close mutant makes it take 3% more (up to +120%).",
+    "pit_boss": "Pit Boss set: +70% stack damage within 260 px, every hit you take bursts 2 stacks around you (and +30% stack damage), and with 4 pieces BURNING MAN: with 10 or more mutants close, +30% flow and 30% less damage taken, and +70% stack damage.",
+    "tesla": "Tesla Coilworks set: +30% vs shields, breaking a shield stuns for a second, and with 4 pieces ARC: every hit chains to 3 nearby mutants, and chained stacks deal +20%.",
+    "meltdown": "Meltdown set: Rad Syrup ages faster and +20% vs elites and bosses, +25% more on them, and with 4 pieces CRITICAL MASS: a mutant carrying 80+ stacks of one fuel takes +50% from every burn.",
+    "steeple": "Steeple Works set: +20% beyond 300 px, +25% more out there, and with 4 pieces DEADEYE: the first unit to hit an elite each second applies 2 stacks, and after a 2 s pause your next unit applies 4.",
+    "foundry": "Foundry Rig set: +25% burn duration, FOCUS (stay on one fuel: +5% a second, up to +100%), and with 4 pieces ANVIL: at full focus every 10th unit applies 3 stacks, and +200% stack damage.",
+    "hellmouth": "Hellmouth set (rare, drops anywhere): all fuels +220% stack damage, longer burns and +30% more, and with 4 pieces stacks stop expiring while the mutant stays in the cone.",
+    "boiler_room": "Boiler Room set: a bigger heat cap and +35% stack damage, then heat is damage (+1.2% for every 1% of heat), and with 4 pieces PRESSURE COOKER: reaching 100% heat starts 3 s without a lockout and +50% flow, then the gun locks out and vents (once every 45 s), and +60% stack damage.",
+    "glacier": "Glacier Works set: the gun cools 50% faster, burning mutants slow down, and with 4 pieces COLD START: every pause charges your next burst (+20% a second, up to +100%), and +40% stack damage.",
+    "thrift_shop": "Thrift Shop set: tanks refill faster while you aren't firing, the last quarter of a tank hits 40% harder, and with 4 pieces LEFTOVERS: an empty tank refills 30% at once (every 30 s), and +100% stack damage.",
+    "slow_cooker": "Slow Cooker set: +25% burn duration, stacks on mutants outside the cone deal +45%, and with 4 pieces SIMMER: every 10th unit applies 2 stacks, outside the cone they deal +25% more, and all fuels deal +57%.",
+    "moonshine_run": "Moonshine Run set: tanks +25% capacity, swapping fires +25% flow for 2 s, and with 4 pieces STILL HOT: every fourth unit also applies a stack of the fuel fired before it, and +30% stack damage.",
+    "bandolier": "Bandolier set: an extra tank mount (up to 4), +15% stack damage for 3 s after a swap, and with 4 pieces QUICK DRAW: a swap within a second of the last is instant.",
+    "cocktail_hour": "Cocktail Hour set: swaps take half the time, each different fuel you swap to adds +5% (up to +15%), and with 4 pieces MOLOTOV MIX: each swap leaves a pool of the last fuel, and stacks deal +5% for every fuel burning on the mutant.",
 }
 # Flashpoint lands a stack's whole burn at once, so nothing that lasts does anything with it
 SET_LINE_FLASHPOINT = {
-    "hellmouth": "Hellmouth set (rare, drops anywhere): all fuels +120% stack damage and 30% less heat. (Its 4-piece does nothing with Flashpoint; the +120% is what the lab wore it for.)",
+    "hellmouth": "Hellmouth set (rare, drops anywhere): all fuels +220% stack damage and +30% more. (Its 4-piece does nothing with Flashpoint; the damage is what the lab wore it for.)",
 }
 SET_NAME = {"grease": "Grease Fire", "deep_fryer": "Deep Fryer", "pit_boss": "Pit Boss", "tesla": "Tesla Coilworks",
             "meltdown": "Meltdown", "steeple": "Steeple Works", "foundry": "Foundry Rig", "hellmouth": "Hellmouth",
@@ -57,12 +57,12 @@ SET_NAME = {"grease": "Grease Fire", "deep_fryer": "Deep Fryer", "pit_boss": "Pi
             "cocktail_hour": "Cocktail Hour"}
 
 KEY_LINE = {
-    "blood_line": "Blood Line keystone: with the tank empty it keeps firing at full flow, paid for in armor, then HP. Watch the bar.",
+    "blood_line": "Blood Line keystone: +15% flow, and with the tank empty it keeps firing, paid for in armor, then HP (a point every 60 units). Watch the bar.",
     "gatling_drum": "Gatling Drum keystone: every unit fires from every tank at once, each with its own fuel, and every tank refills like an idle one. Double heat, so mind the gauge.",
-    "flashpoint": "Flashpoint keystone: a stack's whole burn lands the instant it hits. Nothing lingers, so longer burns do nothing here.",
-    "fever_grip": "Fever Grip keystone: +1% stack damage for every 4% heat. Keep it warm, but overheating skips your armor.",
+    "flashpoint": "Flashpoint keystone: a stack's whole burn lands the instant it hits, at 1.8 times its total. Nothing lingers, but a longer burn lands more.",
+    "fever_grip": "Fever Grip keystone: +4% stack damage for every 5% heat and a 40% bigger heat cap. Keep it warm, but its lockout lasts twice as long.",
     "double_distill": "Double Distill keystone: +130% stack damage, for 1.5 fuel a unit and a little more heat.",
-    "afterburner": "Afterburner keystone: above 75% heat the flow goes up instead of down. Run hot.",
+    "afterburner": "Afterburner keystone: above 75% heat the flow goes up instead of down. Run hot, but its lockout lasts twice as long.",
     "backdraft_ring": "Backdraft Ring keystone: a 360-degree ring of fire 390 px out. No aiming.",
 }
 
@@ -108,7 +108,7 @@ LANE = {
     "heatsink": ("Heatsink shroud", "sheds heat 60% faster"),
     "insulated": ("Insulated shroud", "holds 60% more heat"),
     "rack": ("a Rack", "+1 tank mount"),
-    "carousel": ("a Carousel", "0.1 s swaps that hit harder right after"),
+    "carousel": ("a Carousel", "0.1 s swaps that hit 20% harder right after"),
     "saddle": ("a Saddle Tank", "one mount, triple the capacity and regen"),
 }
 

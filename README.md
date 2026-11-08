@@ -1,6 +1,56 @@
-# Malevolent Meat Master: v0.9.8 (everything on screen, bug fixes, any screen size, a quicker Rust Flats, a rebuilt flamethrower, a smoker that keeps going, locks and a loot filter, clearer part lists, fire that fills the cone, sets in any slot, heat to manage, the cat crew, a debug log, career logs, Shoggoth Remote Control, the guide, LIVE ULTRA fire, a chef cat, VSync and a frame limit, Craft and Refine tabs, the Magic 8-Ball, a BALANCE menu, exotic parts, the Showroom, save slots, orders for the 8-Ball, equip best, order queues, the Overseer, sixteen places and twelve new factions, an economy ledger, crew orders and crafting for the order, contracts, tempering and feasts, a smoother Smokehouse, one AUTOMATION tab with goal lists, a flamethrower rebuilt to the layout sheet, a performance pass, the MEAT truck, custom orders, the balance pass, sixty Showroom ads, layout fixes, mutations, mixed sets and LOCK ALL, map bosses, fuel reactions, dropdowns that stay open, new automation goals, fewer moving parts, and everything on screen)
+# Malevolent Meat Master: v0.9.9 (everything on screen, bug fixes, any screen size, a quicker Rust Flats, a rebuilt flamethrower, a smoker that keeps going, locks and a loot filter, clearer part lists, fire that fills the cone, sets in any slot, heat to manage, the cat crew, a debug log, career logs, Shoggoth Remote Control, the guide, LIVE ULTRA fire, a chef cat, VSync and a frame limit, Craft and Refine tabs, the Magic 8-Ball, a BALANCE menu, exotic parts, the Showroom, save slots, orders for the 8-Ball, equip best, order queues, the Overseer, sixteen places and twelve new factions, an economy ledger, crew orders and crafting for the order, contracts, tempering and feasts, a smoother Smokehouse, one AUTOMATION tab with goal lists, a flamethrower rebuilt to the layout sheet, a performance pass, the MEAT truck, custom orders, the balance pass, sixty Showroom ads, layout fixes, mutations, mixed sets and LOCK ALL, map bosses, fuel reactions, dropdowns that stay open, new automation goals, fewer moving parts, everything on screen, and itemization)
 
 The sixth build of the pig-with-a-flamethrower extraction game. It is v0.5 (live fire) with a full balance pass and an FPS counter. v0.6.1 is v0.6 with one map change, v0.6.2 is v0.6.1 after a bug pass, v0.6.3 is v0.6.2 with screen-size options, v0.6.4 is v0.6.3 with a quicker Rust Flats climb, v0.6.5 is v0.6.4 with the flamethrower's look rebuilt, v0.6.6 is v0.6.5 with a smoker that also smokes between runs, v0.6.7 is v0.6.6 with part locks, stash filters, mass scrapping and a loot filter, v0.6.8 is v0.6.7 with part lists that show whole names and colour parts by tier, v0.6.9 is v0.6.8 with live fire that fills wide cones, v0.6.10 is v0.6.9 with sets that roll in any slot, heat you have to manage, a cat for every resource and a Tab fix, v0.7.0 is v0.6.10 with the cat crew, v0.7.1 is v0.7.0 with a debug log, v0.7.2 is v0.7.1 with career logs and a stronger loot filter, v0.7.3 is v0.7.2 with Shoggoth Remote Control (the pig can play itself), v0.7.4 is v0.7.3 with the guide (the wiki, in the game and on the download page), v0.7.5 is v0.7.4 with LIVE ULTRA fire, a chef cat and a shorter result screen, v0.7.6 is v0.7.5 with VSync and a frame limit in Settings, v0.7.7 is v0.7.6 with Craft and Refine tabs, the Magic 8-Ball, reputation from fighting, a market glut, fewer but tougher mutants, a START THREAT dial and a BALANCE menu, v0.7.8 is v0.7.7 with sets, affixes and mutations on every fuel and 168 exotic parts, v0.7.9 is v0.7.8 with the SHOWROOM, a tab of tongue-in-cheek flamethrower ads that are really the lab's tested builds, v0.7.10 is v0.7.9 with three save slots, v0.7.11 is v0.7.10 with orders: a Showroom ad handed to the Magic 8-Ball, which then farms for that build, v0.7.12 is v0.7.11 with EQUIP BEST, orders that lock and put on their loot, a queue of orders, and the Overseer, v0.8.0 is v0.7.12 with sixteen places in four themes, twelve new factions and an economy ledger in the career log, v0.8.1 is v0.8.0 with orders for the cat crew and an 8-Ball that crafts what its order lacks, v0.8.2 is v0.8.1 with faction contracts, tempering, feasts, a second band of building levels and one order list for you and the crew, v0.8.3 is v0.8.2 with a smoother Smokehouse and an 8-Ball that lets go of obsolete parts, v0.8.4 is v0.8.3 with one AUTOMATION tab and goal lists for the 8-Ball and the crew, v0.8.5 is v0.8.4 with the flamethrower rebuilt to the layout sheet, v0.8.6 is v0.8.5 with a smoother Smokehouse at hundreds of parts and a smarter 8-Ball, v0.8.7 is v0.8.6 with the MEAT truck: the pig fights from its roof, and the pig, his arms, the tanks and the gun have a new look, v0.8.8 is v0.8.7 with custom orders and order loadouts, and v0.8.9 is v0.8.8 with the balance pass's adopted changes. **BALANCE_REPORT.md** has every number behind it; **BALANCE_LAB.md** the method.
+
+## What's new in v0.9.9 (itemization)
+
+Two surveys decided this build, part by part. Then the lab measured it and tuned it toward the targets the second survey set: about the same strength overall, the five styles close together, no build far above or below the rest.
+
+- **Nobody holds the trigger forever.**
+  - Firing heats the gun at least 1/15 of its heat cap a second, so a hold from cold reaches 100% within 15 s whatever the build.
+  - At 100% the gun **locks out**: no firing for 2 s while it vents to 0. Overheating no longer hurts the pig.
+  - Heat cuts stack to at most 70% less heat (affixes, sets, exotics, a cold fuel).
+  - Pressure Cooker (Boiler Room) still gives its 3 s at 100%, then locks out.
+  - Afterburner and Fever Grip pay for their bonus with a lockout twice as long.
+  - The Loadout and the flamethrower sheet show how long your gun holds fire.
+- **Five new behaviors** (Mutated parts and up, like the others; Mutagen can put them on, orders can seek them):
+  - **Fixated:** +3% stack damage for each second you fire one fuel, up to +60%. A swap to another fuel starts it again, and it drains 2% a second while you aren't firing. The HUD shows it.
+  - **Pent-Up:** each second you aren't firing with mutants about charges +20%, up to +100%, spent over your next 30 units.
+  - **Backfire:** a lockout blasts 3 stacks onto every mutant within 200 px.
+  - **Marked:** hitting an elite marks it for 5 s; every stack on it deals +25%.
+  - **Overkill:** damage past a kill carries to the nearest burning mutant.
+  - **Volatile** now blasts 10% of the mutant's max health. **Spreading** carries a fifth of the stacks.
+- **Affixes:**
+  - Boggy and Recycling are one regen affix (**Recycling**, +10% to +25% fuel regen). Cooled and Smooth are one heat affix (**Cooled**, less heat and more cooling).
+  - Four new affixes: **Searing** (stack damage above 50% heat), **Far-Reaching** (beyond 300 px), **Headhunting** (vs elites and bosses), **Point-Blank** (within 220 px).
+- **One exotic per fuel and slot** (49, from 147).
+  - Each slot kept one rank's effect, and each fuel kept its signatures. SLAG CUTTER and OVERLOAD moved onto the filter.
+  - The shroud is new: 25% cooler, a 15% slow, and +25% on slowed mutants.
+  - Frost Napalm runs 50% cooler (not cold). The Hooch shroud's Pressure Cooker and the gun-flow extras are gone.
+  - **You choose the lane an exotic is built on when you craft it.**
+  - Every blueprint costs what rank III did (reputation level 4, 120 favor).
+- **Every set reviewed.** The decisions and every number are in the project's itemization decisions and the balance report. In short:
+  - Foundry Rig is the one-fuel set (Fixated without the behavior, then ANVIL).
+  - Glacier Works is the pause set (Pent-Up without the behavior).
+  - Boiler Room turns heat into damage.
+  - Thrift Shop and Slow Cooker lost their free fuel.
+  - Pit Boss no longer cools the gun.
+  - The filler 2-pieces are gone.
+- **Keystones:**
+  - Flashpoint lands a stack's whole burn at 1.8 times its total.
+  - Fever Grip gives +4% per 5% heat and +40% heat cap.
+  - Blood Line costs a point every 60 units and adds +15% flow.
+- **The lab's tuning:**
+  - Fuel reactions at 60% of their strength.
+  - A third tank costs 30% flow.
+  - The Carousel's swap bonus is +20%.
+  - Rad Syrup deals +6%.
+  - The Juggler sets were trimmed and the Furnace sets lifted.
+  - The pilot (and the Shoggoth) stays on one fuel for Fixated. In the lab, it fires each build with the fuel habit that build plays best.
+- **Old saves:**
+  - An exotic of a retired rank becomes its fuel and slot's exotic, keeping quality, affixes, behavior, temper and lane. An extra copy is scrapped for half its exotic material. Blueprints and order goals follow.
+  - Boggy, Smooth and the old Recycling and Cooled rolls move to the merged affixes at the same place in their range.
+- Burn duration does count under Flashpoint (a longer burn lands more); the guide said otherwise.
 
 ## What's new in v0.9.8 (everything on screen)
 

@@ -59,6 +59,9 @@ func _identity() -> void:
 	var e: Array = GameState.OLD_SAVES[0]
 	check(str(e[0]) == "v0.9.8" and str(e[2]) == "meatmaster_v098_save.json", "a v0.9.8 save is offered first")
 	check(Wiki._version() == "v0.9.9", "the guide is for v0.9.9")
+	var mm := (load("res://scenes/main_menu.tscn") as PackedScene).instantiate()
+	check((mm.get_node("Footer") as Label).text.begins_with("v0.9.9"), "the main menu says v0.9.9")
+	mm.free()
 
 
 ## A gun for the hold tests: two tanks (Lard, Napalm), the given heat per unit and flow.
@@ -149,6 +152,15 @@ func _gun() -> void:
 	_run_for(th, 0.6)
 	check(th.pent() == 0.0, "30 units spend it all")
 	th.free()
+	# Pressure Cooker: 100% opens 3 s without a lockout, then the gun locks out and vents to 0
+	th = _make_gun(0.0, 30.0, {"pressure_cooker": 1.0})
+	var lk := []
+	th.locked.connect(func(s): lk.append(s))
+	_run_for(th, 15.5)
+	check(th.cooker_open() and th.firing and lk.is_empty(), "Pressure Cooker: at 100% it keeps firing for its window")
+	_run_for(th, 3.0)
+	check(lk.size() == 1 and th.locked_out(), "and the window ends in a lockout (the longest hold is about 18 s)")
+	th.free()
 
 
 func _affixes() -> void:
@@ -196,10 +208,11 @@ func _sets_and_keys() -> void:
 	var S: Dictionary = SetDB.SETS
 	check(S["bandolier"]["bonus"][3]["mechanics"].has("swap_bonus") and not S["bandolier"]["bonus"][3]["mechanics"].has("inactive_regen"), "Bandolier: a post-swap bonus, not regen")
 	check(S["boiler_room"]["bonus"][3]["mechanics"].has("heat_damage"), "Boiler Room: heat is damage")
-	check(is_equal_approx(float(S["cocktail_hour"]["bonus"][4]["mechanics"]["mix_bonus"]), 0.3) and not S["cocktail_hour"]["bonus"][4]["stats"].has("potency_pct"), "Cocktail Hour: +30% per fuel on the mutant")
+	check(is_equal_approx(float(S["cocktail_hour"]["bonus"][4]["mechanics"]["mix_bonus"]), 0.05) and not S["cocktail_hour"]["bonus"][4]["stats"].has("potency_pct"), "Cocktail Hour: +5% per fuel on the mutant (the lab's number)")
+	check(is_equal_approx(float(S["moonshine_run"]["bonus"][4]["mechanics"]["still_hot_share"]), 0.25), "Moonshine Run: Still Hot on every fourth unit")
 	check(S["foundry"]["bonus"][3]["mechanics"].has("fixated_set") and int(S["foundry"]["bonus"][4]["mechanics"]["anvil"]) == 3, "Foundry Rig: the one-fuel set")
 	check(S["glacier"]["bonus"][4]["mechanics"].has("pent_set") and not S["glacier"]["bonus"][4]["stats"].has("heat_pct"), "Glacier Works: the pause set, no heat cut")
-	check(not S["hellmouth"]["bonus"][3]["stats"].has("heat_pct") and is_equal_approx(float(S["hellmouth"]["bonus"][2]["stats"]["potency_pct"]), 1.5), "Hellmouth: +150%, no heat cut")
+	check(not S["hellmouth"]["bonus"][3]["stats"].has("heat_pct") and is_equal_approx(float(S["hellmouth"]["bonus"][2]["stats"]["potency_pct"]), 2.2), "Hellmouth: +220%, no heat cut")
 	check(int(S["meltdown"]["bonus"][4]["mechanics"]["critical_mass"]) == 80 and is_equal_approx(float(S["meltdown"]["bonus"][3]["stats"]["elite_pct"]), 0.25), "Meltdown: elites, Critical Mass at 80")
 	check(not S["pit_boss"]["bonus"][3]["mechanics"].has("hit_vent") and int(S["pit_boss"]["bonus"][3]["mechanics"]["hit_burst"]) == 2, "Pit Boss: no heat vent, a 2-stack burst")
 	check(is_equal_approx(float(S["slow_cooker"]["bonus"][4]["mechanics"]["outside_bonus"]), 0.7), "Slow Cooker: +25% more outside the cone (no faster ticks)")
@@ -207,9 +220,10 @@ func _sets_and_keys() -> void:
 	for sid in ["glacier", "meltdown", "steeple", "tesla"]:
 		check(not S[sid]["bonus"][2]["stats"].has("burn_pct"), "%s: no filler 2-piece" % sid)
 	var K: Dictionary = ItemDB.KEYSTONES
-	check(is_equal_approx(float(K["fever_grip"]["mechanics"]["lock_mult"]), 2.0) and absf(float(K["fever_grip"]["mechanics"]["fever"]) - 0.333) < 0.001, "Fever Grip: +1% per 3% heat, a double lockout")
-	check(is_equal_approx(float(K["afterburner"]["mechanics"]["lock_mult"]), 2.0) and int(K["blood_line"]["mechanics"]["blood_line"]) == 45, "Afterburner's double lockout; Blood Line every 45 units")
-	check(is_equal_approx(Balance.FLASHPOINT_MULT, 1.3) and is_equal_approx(float(ItemDB.BEHAVIORS["spread"]["mechanics"]["spread_share"]), 0.2), "Flashpoint lands 1.3x; Spreading carries a fifth")
+	check(is_equal_approx(float(K["fever_grip"]["mechanics"]["lock_mult"]), 2.0) and absf(float(K["fever_grip"]["mechanics"]["fever"]) - 0.8) < 0.001, "Fever Grip: +4% per 5% heat, a double lockout")
+	check(is_equal_approx(float(K["afterburner"]["mechanics"]["lock_mult"]), 2.0) and int(K["blood_line"]["mechanics"]["blood_line"]) == 60, "Afterburner's double lockout; Blood Line every 60 units")
+	check(is_equal_approx(Balance.FLASHPOINT_MULT, 1.8) and is_equal_approx(float(ItemDB.BEHAVIORS["spread"]["mechanics"]["spread_share"]), 0.2), "Flashpoint lands 1.8x; Spreading carries a fifth")
+	check(is_equal_approx(Balance.REACT_POWER, 0.6) and is_equal_approx(Balance.EXTRA_TANK_FLOW_MALUS_3, 0.3), "reactions at 60%; a third tank costs 30% flow")
 
 
 ## An older save: boggy, smooth, the old Recycling and Cooled, and retired exotic ranks.
