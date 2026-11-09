@@ -69,13 +69,22 @@ const ARMORS := {
 	"armor_fridge": {"name": "Fridge-Door Cuirass", "pool": 10.0, "regen": 0.2, "cost": 2200, "desc": "The maximum. Takes forever to re-seat."},
 }
 
+## v0.9.24 (the parts): a part's power is its tier (T1 to T4, with a half-step "+"); its rarity is how
+## many affixes it rolled (Scavenged 0, Tuned 1, Mutated 2, Malevolent 3) and how strong they roll.
+## Junk is retired (index 0 stays so old saves' numbers still index; it never rolls and loads as
+## Scavenged). mult is 1 everywhere: a Malevolent T3 never beats a plain T4 on main stat.
 const QUALITIES := [
-	{"name": "Junk",       "mult": 0.85, "affixes": [0, 0], "power": 0.6,  "color": "8d8577", "weight": 30.0, "shift": -6.0},
-	{"name": "Scavenged",  "mult": 1.00, "affixes": [0, 1], "power": 0.8,  "color": "d8cfb8", "weight": 45.0, "shift": -3.0},
-	{"name": "Tuned",      "mult": 1.15, "affixes": [1, 1], "power": 1.0,  "color": "6fd06a", "weight": 20.0, "shift": 5.0},
-	{"name": "Mutated",    "mult": 1.30, "affixes": [2, 2], "power": 1.25, "color": "c070ff", "weight": 4.5,  "shift": 3.0},
-	{"name": "Malevolent", "mult": 1.50, "affixes": [3, 3], "power": 1.6,  "color": "ff5a2a", "weight": 0.5,  "shift": 1.0},
+	{"name": "Junk",       "mult": 1.00, "affixes": [0, 0], "power": 0.8,  "color": "8d8577", "weight": 0.0,  "shift": 0.0},
+	{"name": "Scavenged",  "mult": 1.00, "affixes": [0, 0], "power": 0.8,  "color": "d8cfb8", "weight": 75.0, "shift": -9.0},
+	{"name": "Tuned",      "mult": 1.00, "affixes": [1, 1], "power": 1.0,  "color": "6fd06a", "weight": 20.0, "shift": 5.0},
+	{"name": "Mutated",    "mult": 1.00, "affixes": [2, 2], "power": 1.25, "color": "c070ff", "weight": 4.5,  "shift": 3.0},
+	{"name": "Malevolent", "mult": 1.00, "affixes": [3, 3], "power": 1.6,  "color": "ff5a2a", "weight": 0.5,  "shift": 1.0},
 ]
+## The half-step: a "+" part's main stat and lane benefits are this much over its tier's.
+const PLUS_MULT := 1.15
+## A tier's "+" parts drop from this many levels past the tier's unlock, every one of them three
+## levels later; crafting rolls it by the Workbench's level (see GameState._roll_plus).
+const PLUS_FROM := 3
 
 ## Stats that affixes and set bonuses can raise. fmt = automatic text
 ## (%d gets the value as a whole percent for pct stats). per_fuel = false

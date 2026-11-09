@@ -8,9 +8,11 @@
 
 [sub_resource type="Resource" id="Resource_mvmpr"]
 script = ExtResource("1_2uj43")
-text = "Tanks +25% capacity"
+text = "Tanks +25% capacity, swap time -25%"
 stat_1 = "capacity_pct"
 amount_1 = 0.25
+stat_2 = "swap_pct"
+amount_2 = -0.25
 
 [sub_resource type="Resource" id="Resource_wjuiv"]
 script = ExtResource("1_2uj43")
@@ -33,6 +35,7 @@ description = "Copper, sweating."
 cost = 1800
 tier = 3
 hose_color = Color(0.9098039, 0.8784314, 0.6901961, 1)
+lane = "gusher"
 
 [sub_resource type="Resource" id="Resource_7wf0d"]
 script = ExtResource("2_3yo1x")
@@ -43,6 +46,7 @@ description = "Thumps like a heartbeat."
 cost = 1800
 tier = 3
 art = "part_pump_bilge"
+lane = "booster"
 
 [sub_resource type="Resource" id="Resource_h3ad0"]
 script = ExtResource("2_3yo1x")
@@ -53,6 +57,7 @@ description = "Smells of oak and sin."
 cost = 1800
 tier = 3
 art = "part_filter_charcoal"
+lane = "catalyst"
 
 [sub_resource type="Resource" id="Resource_mcfjw"]
 script = ExtResource("2_3yo1x")
@@ -63,6 +68,7 @@ description = "XXX on the side."
 cost = 1800
 tier = 3
 art = "part_nozzle_fan"
+lane = "bloom"
 
 [sub_resource type="Resource" id="Resource_v0610_moonshine_run_chassis"]
 script = ExtResource("2_3yo1x")
@@ -73,6 +79,7 @@ description = "Stamped MEDICINAL."
 cost = 1800
 tier = 3
 art = "part_chassis_twin"
+lane = "carousel"
 
 [sub_resource type="Resource" id="Resource_v0610_moonshine_run_igniter"]
 script = ExtResource("2_3yo1x")
@@ -83,6 +90,7 @@ description = "A rag in a bottle neck."
 cost = 1800
 tier = 3
 art = "part_igniter_flare"
+lane = "flash"
 
 [sub_resource type="Resource" id="Resource_v0610_moonshine_run_shroud"]
 script = ExtResource("2_3yo1x")
@@ -93,6 +101,7 @@ description = "One strap. Pockets for jars."
 cost = 1800
 tier = 3
 art = "part_shroud_radiator"
+lane = "heatsink"
 
 [resource]
 script = ExtResource("3_la38c")

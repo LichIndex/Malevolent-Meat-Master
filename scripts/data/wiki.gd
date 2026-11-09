@@ -934,8 +934,8 @@ static func _meat() -> String:
 	L.append("### Faction contracts (v0.8.2)")
 	L.append("- Every faction whose turf is open and whose reputation with you is level 1 or more posts one order at a time (Kitchen, **DEALS**): its favourite cut, sauced or smoked (not overcooked) with its strongest taste at its ideal minus one or more, some of one common ingredient, and a fee. Sizes grow with your best threat T (up to 30): %d + %d × T cuts, %d + %d × T of the ingredient (no more than your Pantry holds), ◆%d × T^1.5." % [
 		Balance.CONTRACT_CUTS_BASE, Balance.CONTRACT_CUTS_PER_THREAT, Balance.CONTRACT_ING_BASE, Balance.CONTRACT_ING_PER_THREAT, int(Balance.CONTRACT_CASH)])
-	L.append("- **DELIVER** pays 1 + T/10 **Flux** (for tempering past +%d) and %d + %d × T reputation (and with it favor). The next order comes %d minutes later (the BALANCE menu's MARKET group sets it). **NEW ORDER NOW** swaps the order for another for %d of that faction's favor." % [
-		Balance.TEMPER_FLUX_FROM - 1, int(Balance.CONTRACT_REP_BASE), int(Balance.CONTRACT_REP_PER_THREAT), int(Balance.CONTRACT_MINUTES), Balance.CONTRACT_SKIP_FAVOR])
+	L.append("- **DELIVER** pays 1 + T/10 **Flux** (the Gauntlet's board; v0.9.24: tempering no longer takes it) and %d + %d × T reputation (and with it favor). The next order comes %d minutes later (the BALANCE menu's MARKET group sets it). **NEW ORDER NOW** swaps the order for another for %d of that faction's favor." % [
+		int(Balance.CONTRACT_REP_BASE), int(Balance.CONTRACT_REP_PER_THREAT), int(Balance.CONTRACT_MINUTES), Balance.CONTRACT_SKIP_FAVOR])
 	L.append("")
 	L.append("### Feasts (v0.8.2)")
 	var frows := []
@@ -984,9 +984,9 @@ static func _smokehouse() -> String:
 	var tg := 0.0
 	for g in Balance.TEMPER_GAIN:
 		tg += float(g)
-	L.append("  - **Temper** (v0.8.2) a Malevolent T4 part, +1 to +%d: each level lifts its primary stat, its lane's benefit lines and its affix rolls (+%s for the first level, a little less each level after, ×%s at +%d). Level n costs ◆%s × %s^(n-1), %d × n of the slot's material, %d × n Shards and n Mutagen, and from +%d also (n - %d) **Flux** (from faction contracts). A tempered part shows +n after its name." % [
+	L.append("  - **Temper** (v0.8.2) a Malevolent T4 part, +1 to +%d: each level lifts its primary stat, its lane's benefit lines and its affix rolls (+%s for the first level, a little less each level after, ×%s at +%d). Level n costs ◆%s × %s^(n-1), %d × n of the slot's material and %d × %s^(n-1) Mutagen (v0.9.24: no Shards and no Flux any more). A tempered part shows +n after its name." % [
 		Balance.TEMPER_MAX, _p(float(Balance.TEMPER_GAIN[0]), false), _n(snappedf(1.0 + tg, 0.001)), Balance.TEMPER_MAX, UITheme.grouped(Balance.TEMPER_CASH), _n(Balance.TEMPER_CASH_STEP),
-		Balance.TEMPER_MAT, Balance.TEMPER_SHARDS, Balance.TEMPER_FLUX_FROM, Balance.TEMPER_FLUX_FROM - 1])
+		Balance.TEMPER_MAT, Balance.TEMPER_MUTAGEN, _n(Balance.TEMPER_MUTAGEN_STEP)])
 	L.append("")
 	L.append("### The yard and the shack")
 	var rows := []
@@ -1125,7 +1125,7 @@ static func _showroom() -> String:
 				("; the fuel becomes " + String(up["transform"])) if up["transform"] != "" else "", up["text"], float(up["gain"])])
 		for m in BuildAds.mutations(ad):                 # v0.9.2
 			L.append("")
-			L.append("**Mutation to seek:** %s (%s), on any part of the build. Lab: %+.1f threat." % [BuildAds.mutation_name(m), String(ItemDB.BEHAVIORS[m].get("desc", "")).to_lower(), float(ad.get("mut_gain", 0.0))])
+			L.append("**Behavior to seek:** %s (%s), on any part of the build. Lab: %+.1f threat." % [BuildAds.mutation_name(m), String(ItemDB.BEHAVIORS[m].get("desc", "")).to_lower(), float(ad.get("mut_gain", 0.0))])
 	L.append("")
 	L.append(BuildAds.FINE_PRINT % BuildAds.LAB_START)
 	return "\n".join(L)

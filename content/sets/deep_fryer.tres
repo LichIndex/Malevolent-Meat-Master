@@ -33,6 +33,7 @@ description = "Drips something golden."
 cost = 1800
 tier = 3
 art = "part_nozzle_fan"
+lane = "bloom"
 
 [sub_resource type="Resource" id="Resource_eny7n"]
 script = ExtResource("2_qymde")
@@ -43,6 +44,7 @@ description = "Never been emptied."
 cost = 1800
 tier = 3
 art = "part_filter_charcoal"
+lane = "distiller"
 
 [sub_resource type="Resource" id="Resource_fixon"]
 script = ExtResource("2_qymde")
@@ -53,6 +55,7 @@ description = "Glows orange, smells of chips."
 cost = 1800
 tier = 3
 art = "part_igniter_flare"
+lane = "flash"
 
 [sub_resource type="Resource" id="Resource_6gl53"]
 script = ExtResource("2_qymde")
@@ -63,6 +66,7 @@ description = "Pockmarked by a decade of spit."
 cost = 1800
 tier = 3
 art = "part_shroud_radiator"
+lane = "vent"
 
 [sub_resource type="Resource" id="Resource_v0610_deep_fryer_line"]
 script = ExtResource("2_qymde")
@@ -72,6 +76,7 @@ description = "Slick inside and out."
 cost = 1800
 tier = 3
 hose_color = Color(1, 0.7019608, 0.2784314, 1)
+lane = "gusher"
 
 [sub_resource type="Resource" id="Resource_v0610_deep_fryer_chassis"]
 script = ExtResource("2_qymde")
@@ -82,6 +87,7 @@ description = "Holds two baskets, or two tanks."
 cost = 1800
 tier = 3
 art = "part_chassis_twin"
+lane = "rack"
 
 [sub_resource type="Resource" id="Resource_v0610_deep_fryer_pump"]
 script = ExtResource("2_qymde")
@@ -92,6 +98,7 @@ description = "Skims the good stuff off the top."
 cost = 1800
 tier = 3
 art = "part_pump_bilge"
+lane = "booster"
 
 [resource]
 script = ExtResource("3_fxmlr")

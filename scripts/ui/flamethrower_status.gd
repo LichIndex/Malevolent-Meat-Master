@@ -119,8 +119,8 @@ func _fill_parts() -> void:
 			var arch := GameState.item_archetype(it)
 			if not arch.is_empty():
 				var key := ItemDB.part_def(it["base"]).has("keystone")
-				lines.append("[color=%s]%s %s · T%d[/color]" % ["#ff5a2a" if key else "#ffd27a", "KEYSTONE" if key else "LANE",
-					String(arch.get("name", "")).to_upper(), GameState.item_tier(it)])
+				lines.append("[color=%s]%s %s · %s[/color]" % ["#ff5a2a" if key else "#ffd27a", "KEYSTONE" if key else "LANE",
+					String(arch.get("name", "")).to_upper(), GameState.tier_text(it)])
 			var bid: String = it.get("behavior", "")
 			if bid != "" and ItemDB.BEHAVIORS.has(bid):
 				lines.append("[color=%s]* %s[/color]" % [PURPLE, String(ItemDB.BEHAVIORS[bid]["label"]).to_upper()])

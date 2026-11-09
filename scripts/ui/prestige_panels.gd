@@ -107,7 +107,7 @@ func _truck() -> void:
 		var names := []
 		for i in kept:
 			names.append(String(G.loadouts[i]["name"]).to_upper())
-		_kit.note("THE FIRST %d LOADOUTS CROSS AS CUSTOM ORDERS (THEIR LANES, SET, KEYSTONE, AFFIXES, MUTATIONS AND FUELS; NOT THE PARTS): %s. ORDER THEM AND THE 8-BALL FARMS THEM AGAIN." % [kept, ", ".join(PackedStringArray(names))], UITheme.TEXT_DIM)
+		_kit.note("THE FIRST %d LOADOUTS CROSS AS CUSTOM ORDERS (THEIR LANES, SET, KEYSTONE, AFFIXES, BEHAVIORS AND FUELS; NOT THE PARTS): %s. ORDER THEM AND THE 8-BALL FARMS THEM AGAIN." % [kept, ", ".join(PackedStringArray(names))], UITheme.TEXT_DIM)
 	if G.spicy_level() > 0 or G.berries() > 0:
 		var ones := []
 		for id in PrestigeDB.ONE_OFFS:

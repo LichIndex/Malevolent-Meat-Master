@@ -534,14 +534,16 @@ static func apply_rules(rules: Dictionary) -> void:
 ## Tempering (Refine): Malevolent T4 parts only, +1 to +10. Level n adds TEMPER_GAIN[n-1] to the part's
 ## primary stat, its lane lines and its affix rolls (a multiplier, x1.155 at +10). The cost of reaching
 ## level n: TEMPER_CASH x TEMPER_CASH_STEP^(n-1) Sprinkles, TEMPER_MAT x n of the slot's material,
-## TEMPER_SHARDS x n shards, n Mutagen, and from +6 (n - 5) Flux.
+## and TEMPER_MUTAGEN x TEMPER_MUTAGEN_STEP^(n-1) Mutagen.
+## v0.9.24: Flux and Shards are out of tempering (the deep dive's C7: a +10 kit needed 105 Flux that careers
+## never saw); the Sprinkles and Mutagen climb x1.5 a level instead, so the late game's money has a place to go.
 const TEMPER_MAX := 10
 const TEMPER_GAIN := [0.02, 0.019, 0.018, 0.017, 0.016, 0.015, 0.014, 0.013, 0.012, 0.011]
 static var TEMPER_CASH := 12000
-static var TEMPER_CASH_STEP := 1.4
+static var TEMPER_CASH_STEP := 1.5
 static var TEMPER_MAT := 60
-static var TEMPER_SHARDS := 4
-const TEMPER_FLUX_FROM := 6
+static var TEMPER_MUTAGEN := 2
+static var TEMPER_MUTAGEN_STEP := 1.5
 
 ## Faction contracts: every open faction at reputation 1+ offers one at a time; a new one comes
 ## CONTRACT_MINUTES after you deliver the last (v0.9.12: 5 minutes, was 4 hours; a BALANCE knob).

@@ -405,7 +405,7 @@ func _workbench_panel() -> void:
 	_panel.note("CRAFTING AND REFINING HAVE THEIR OWN TABS.", UITheme.TEXT)
 	var c := _panel.action("CRAFT TAB: PARTS AND SET BLUEPRINTS", {}, _go_tab.bind(1), true, "icon_bench")
 	c.name = "GoCraft"
-	var r := _panel.action("REFINE TAB: QUALITY, AFFIXES, MUTATE", {}, _go_tab.bind(2), true, "icon_shards")
+	var r := _panel.action("REFINE TAB: THE HALF-STEP, AFFIXES, BEHAVIORS", {}, _go_tab.bind(2), true, "icon_shards")
 	r.name = "GoRefine"
 	_panel.sep()
 	workbench.bench_upgrades(_panel)

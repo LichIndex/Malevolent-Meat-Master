@@ -323,11 +323,20 @@ func refine_head(kit: PanelKit, it: Dictionary) -> bool:
 
 func refine_quality(kit: PanelKit, it: Dictionary) -> void:
 	var uid := int(it["uid"])
+	# v0.9.24: power is the tier (and its half-step); rarity is the affix count
+	if GameState.can_forge_plus(it):
+		var fb := kit.action("FORGE TO %s+  (MAIN STAT x%.2f)" % [GameState.tier_text(it), ItemDB.PLUS_MULT], GameState.plus_cost(it), _forge_plus.bind(uid))
+		fb.name = "ForgePlus"
 	if int(it["quality"]) < 4:
 		var nq: Dictionary = ItemDB.QUALITIES[int(it["quality"]) + 1]
-		kit.action("UPGRADE TO " + String(nq["name"]).to_upper(), GameState.upgrade_quality_cost(it), _upgrade_q.bind(uid))
+		kit.action("UPGRADE TO %s  (+1 AFFIX)" % String(nq["name"]).to_upper(), GameState.upgrade_quality_cost(it), _upgrade_q.bind(uid))
 	else:
-		kit.note("ALREADY THE BEST QUALITY.", UITheme.GOOD)
+		kit.note("MALEVOLENT: EVERY AFFIX SLOT FILLED.", UITheme.GOOD)
+
+
+func _forge_plus(uid: int) -> void:
+	if GameState.forge_plus(uid):
+		Sfx.play("craft", -4.0)
 
 
 func refine_affixes(kit: PanelKit, it: Dictionary) -> void:
@@ -359,9 +368,9 @@ func refine_affixes(kit: PanelKit, it: Dictionary) -> void:
 func refine_mutate(kit: PanelKit, it: Dictionary) -> void:
 	var uid := int(it["uid"])
 	if GameState.can_mutate(it):
-		var bl := "MUTATE BEHAVIOR" if it.get("behavior", "") != "" else "MUTATE: ADD A BEHAVIOR"
+		var bl := "BEHAVIOR: ROLL ANOTHER" if it.get("behavior", "") != "" else "BEHAVIOR: ROLL ONE"
 		kit.action(bl, GameState.mutate_cost(it), _mutate.bind(uid))
-		_favor_action(kit, it, "MUTATE FOR %s FAVOR", true, _favor_mutate.bind(uid))
+		_favor_action(kit, it, "BEHAVIOR FOR %s FAVOR", true, _favor_mutate.bind(uid))
 	else:
 		kit.note("MUTATE (REROLL THE BEHAVIOR WITH MUTAGEN) NEEDS MUTATED QUALITY OR BETTER.")
 
@@ -378,8 +387,7 @@ func refine_temper(kit: PanelKit, it: Dictionary) -> void:
 	if lv >= Balance.TEMPER_MAX:
 		kit.note("TEMPERED +%d: STATS AND ROLLS x%.3f. FULLY TEMPERED." % [lv, GameState.temper_mult(it)], UITheme.GOOD)
 		return
-	kit.note("TEMPERED +%d: STATS AND ROLLS x%.3f. +%d MAKES IT x%.3f.%s" % [lv, GameState.temper_mult(it), lv + 1, GameState.temper_next_mult(it),
-		(" FROM +%d IT ALSO TAKES FLUX (FACTION CONTRACTS: KITCHEN, DEALS)." % Balance.TEMPER_FLUX_FROM) if lv + 1 < Balance.TEMPER_FLUX_FROM else ""], UITheme.TEXT)
+	kit.note("TEMPERED +%d: STATS AND ROLLS x%.3f. +%d MAKES IT x%.3f. SPRINKLES AND MUTAGEN CLIMB x%.1f A LEVEL." % [lv, GameState.temper_mult(it), lv + 1, GameState.temper_next_mult(it), Balance.TEMPER_CASH_STEP], UITheme.TEXT)
 	var b := kit.action("TEMPER TO +%d" % (lv + 1), GameState.temper_cost(it), _temper.bind(uid))
 	b.name = "TemperButton"
 

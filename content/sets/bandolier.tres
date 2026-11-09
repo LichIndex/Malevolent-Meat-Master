@@ -32,6 +32,7 @@ description = "Loops for everything."
 cost = 1800
 tier = 3
 art = "part_chassis_twin"
+lane = "carousel"
 
 [sub_resource type="Resource" id="Resource_gnha3"]
 script = ExtResource("2_tlehd")
@@ -42,6 +43,7 @@ description = "Worn smooth by shoulders."
 cost = 1800
 tier = 3
 art = "part_shroud_radiator"
+lane = "vent"
 
 [sub_resource type="Resource" id="Resource_jl7mn"]
 script = ExtResource("2_tlehd")
@@ -51,6 +53,7 @@ description = "Feeds from whichever tank is closest."
 cost = 1800
 tier = 3
 hose_color = Color(0.49019608, 0.5411765, 0.22745098, 1)
+lane = "gusher"
 
 [sub_resource type="Resource" id="Resource_aty2a"]
 script = ExtResource("2_tlehd")
@@ -61,6 +64,7 @@ description = "One strike per loop."
 cost = 1800
 tier = 3
 art = "part_igniter_flare"
+lane = "flash"
 
 [sub_resource type="Resource" id="Resource_v0610_bandolier_nozzle"]
 script = ExtResource("2_tlehd")
@@ -71,6 +75,7 @@ description = "Clipped on, clipped off, clipped on."
 cost = 1800
 tier = 3
 art = "part_nozzle_fan"
+lane = "bloom"
 
 [sub_resource type="Resource" id="Resource_v0610_bandolier_pump"]
 script = ExtResource("2_tlehd")
@@ -81,6 +86,7 @@ description = "A bulb pump on a shoulder strap."
 cost = 1800
 tier = 3
 art = "part_pump_bilge"
+lane = "booster"
 
 [sub_resource type="Resource" id="Resource_v0610_bandolier_filter"]
 script = ExtResource("2_tlehd")
@@ -91,6 +97,7 @@ description = "Every pocket holds a strainer."
 cost = 1800
 tier = 3
 art = "part_filter_charcoal"
+lane = "catalyst"
 
 [resource]
 script = ExtResource("3_kajyg")

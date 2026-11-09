@@ -122,6 +122,10 @@ func _build(it: Dictionary, pressed: bool, opts: Dictionary) -> void:
 		p.color = Color(ItemDB.PIP_ON) if i < tier else Color(ItemDB.PIP_OFF)
 		p.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		pips.add_child(p)
+	if GameState.item_plus(it):                 # v0.9.24: the half-step, a "+" after the pips
+		var pl := _label(SUB_SIZE, Color(ItemDB.PIP_ON))
+		pl.text = "+"
+		pips.add_child(pl)
 
 	var uid := item_uid
 	var said := []
@@ -143,7 +147,7 @@ func _build(it: Dictionary, pressed: bool, opts: Dictionary) -> void:
 	if GameState.is_locked(it):
 		_mark_icon("locked", "icon_lock")
 		said.append("Locked")
-	var tip := "%s\n%s · T%d · %s" % [GameState.item_name(it), ItemDB.SLOT_NAMES.get(slot, slot), tier, _detail(it).capitalize()]
+	var tip := "%s\n%s · %s · %s" % [GameState.item_name(it), ItemDB.SLOT_NAMES.get(slot, slot), GameState.tier_text(it), _detail(it).capitalize()]
 	if not said.is_empty():
 		tip += "\n" + " · ".join(PackedStringArray(said))
 	tooltip_text = tip

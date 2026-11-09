@@ -8,9 +8,10 @@
 
 [sub_resource type="Resource" id="Resource_n73qa"]
 script = ExtResource("1_kys14")
-text = "+25% burn duration"
+text = "+25% burn duration; tanks regen +1.5 units/s while you aren't firing"
 stat_1 = "burn_pct"
 amount_1 = 0.25
+idle_regen = 1.5
 
 [sub_resource type="Resource" id="Resource_befx0"]
 script = ExtResource("1_kys14")
@@ -34,6 +35,7 @@ description = "Set to low. Forever."
 cost = 1800
 tier = 3
 art = "part_igniter_flare"
+lane = "stoker"
 
 [sub_resource type="Resource" id="Resource_mb0el"]
 script = ExtResource("2_mu3fd")
@@ -44,6 +46,7 @@ description = "Rattles when it's ready."
 cost = 1800
 tier = 3
 art = "part_shroud_radiator"
+lane = "vent"
 
 [sub_resource type="Resource" id="Resource_jhvpe"]
 script = ExtResource("2_mu3fd")
@@ -54,6 +57,7 @@ description = "Lets the steam out, slowly."
 cost = 1800
 tier = 3
 art = "part_pump_bilge"
+lane = "booster"
 
 [sub_resource type="Resource" id="Resource_v6qx8"]
 script = ExtResource("2_mu3fd")
@@ -63,6 +67,7 @@ description = "Frayed. Still plugged in."
 cost = 1800
 tier = 3
 hose_color = Color(0.54901963, 0.3529412, 0.23529412, 1)
+lane = "gusher"
 
 [sub_resource type="Resource" id="Resource_v0610_slow_cooker_nozzle"]
 script = ExtResource("2_mu3fd")
@@ -73,6 +78,7 @@ description = "Pours when it's good and ready."
 cost = 1800
 tier = 3
 art = "part_nozzle_fan"
+lane = "bloom"
 
 [sub_resource type="Resource" id="Resource_v0610_slow_cooker_chassis"]
 script = ExtResource("2_mu3fd")
@@ -83,6 +89,7 @@ description = "Heavy. Stays hot for hours."
 cost = 1800
 tier = 3
 art = "part_chassis_twin"
+lane = "rack"
 
 [sub_resource type="Resource" id="Resource_v0610_slow_cooker_filter"]
 script = ExtResource("2_mu3fd")
@@ -93,6 +100,7 @@ description = "Disposable. Never disposed of."
 cost = 1800
 tier = 3
 art = "part_filter_charcoal"
+lane = "mesh"
 
 [resource]
 script = ExtResource("3_y8j7w")
