@@ -33,6 +33,7 @@ func _ready() -> void:
 	_score()
 	_hands()
 	_guide()
+	_retune()
 	GameState.autosave = false
 	var real := ProjectSettings.globalize_path(TEST_SAVE)
 	for f in DirAccess.get_files_at(real.get_base_dir()):
@@ -283,3 +284,40 @@ func _hands() -> void:
 func _guide() -> void:
 	var md := Wiki.markdown()
 	check(md.contains("half-step") and md.contains("eight affixes") and md.contains("Ten sets"), "the guide has the parts build")
+
+
+## The lab retune (balance-report-v0924): the cap, Flashpoint, thermite and the keystone redesigns.
+func _retune() -> void:
+	check(is_equal_approx(Balance.CAP_POTENCY_PCT, 3.5), "stack damage caps at +350% (was +200%, which bound on nearly every build)")
+	check(is_equal_approx(Balance.FLASHPOINT_MULT, 1.6), "Flashpoint lands x1.6 (was 1.8)")
+	check(is_equal_approx(float(FuelDB.FUELS["fuel_thermite"]["mult_health"]), 0.85), "thermite x0.85 against health (was 0.7)")
+	var K := ItemDB.KEYSTONES
+	var dd: Dictionary = K["double_distill"]
+	check(is_equal_approx(float(dd["mechanics"].get("stack_mult", 0.0)), 2.2) and not dd["lines"].any(func(l): return l["stat"] == "potency_pct"),
+		"Double Distill is a x2.2 stack multiplier, not a potency line")
+	check(is_equal_approx(float(dd["mechanics"]["unit_cost"]), 1.5) and dd["lines"].any(func(l): return l["stat"] == "heat_pct"), "and keeps its fuel and heat cost")
+	check(is_equal_approx(float(K["afterburner"]["mechanics"]["afterburner"]), 1.8) and is_equal_approx(float(K["afterburner"]["mechanics"]["lock_mult"]), 2.0), "Afterburner climbs to x1.8, lockout x2")
+	var bl: Dictionary = K["blood_line"]
+	check(is_equal_approx(float(bl["mechanics"].get("blood_mult", 0.0)), 1.5) and int(bl["mechanics"]["blood_line"]) == 90 and bl["lines"].any(func(l): return l["stat"] == "flow_pct" and is_equal_approx(float(l["amount"]), 0.3)),
+		"Blood Line: blood hits x1.5, a point every 90 units, +30% flow")
+	check(is_equal_approx(float(K["fever_grip"]["mechanics"]["fever"]), 1.4), "Fever Grip 1.4 (+7% per 5% heat)")
+	check(is_equal_approx(float(K["backdraft_ring"]["mechanics"]["ring_radius"]), 390.0) and String(K["backdraft_ring"]["rule"]).contains("thumb"), "Backdraft Ring unchanged, the keystone for playing by thumb")
+	check(EffectMechanics.MECHANICS.has("stack_mult") and EffectMechanics.MECHANICS.has("blood_mult") and EffectMechanics.SIMPLE.has("stack_mult") and EffectMechanics.SIMPLE.has("blood_mult"), "the two new mechanics are registered")
+	check(EffectMechanics.describe({"stack_mult": 2.2, "blood_mult": 1.5}).contains("x2.2"), "and describe as multipliers: %s" % EffectMechanics.describe({"stack_mult": 2.2, "blood_mult": 1.5}))
+	# the afterburner curve on a live thrower
+	var th = load("res://scripts/run/flamethrower.gd").new()
+	th.tanks = [{"behaviors": {"afterburner": 1.8}, "capacity": 100.0, "heat": 1.0, "fuel": "fuel_lard"}]
+	th.heat_cap = 100.0
+	th.heat = 40.0
+	var m40: float = th._flow_mult()
+	th.heat = 75.0
+	var m75: float = th._flow_mult()
+	th.heat = 100.0
+	var m100: float = th._flow_mult()
+	check(is_equal_approx(m40, 1.0) and absf(m75 - 1.4) < 0.01 and absf(m100 - 1.8) < 0.01, "Afterburner flow x1.0 at 40%%, x1.4 at 75%%, x1.8 at 100%% (%.2f %.2f %.2f)" % [m40, m75, m100])
+	th.tanks = [{"behaviors": {}, "capacity": 100.0, "heat": 1.0, "fuel": "fuel_lard"}]
+	th.heat = 90.0
+	check(is_equal_approx(th._flow_mult(), Balance.HEAT_WARN_FLOW), "without it the warm slowdown still applies")
+	th.free()
+	var md := Wiki.markdown()
+	check(md.contains("playing by touch") and md.contains("x2.2"), "the guide tells the retune")

@@ -232,9 +232,9 @@ func _sets_and_keys() -> void:
 	for sid in ["glacier", "meltdown", "tesla"]:
 		check(not S[sid]["bonus"][2]["stats"].has("burn_pct"), "%s: no filler 2-piece" % sid)
 	var K: Dictionary = ItemDB.KEYSTONES
-	check(is_equal_approx(float(K["fever_grip"]["mechanics"]["lock_mult"]), 2.0) and absf(float(K["fever_grip"]["mechanics"]["fever"]) - 0.8) < 0.001, "Fever Grip: +4% per 5% heat, a double lockout")
-	check(is_equal_approx(float(K["afterburner"]["mechanics"]["lock_mult"]), 2.0) and int(K["blood_line"]["mechanics"]["blood_line"]) == 60, "Afterburner's double lockout; Blood Line every 60 units")
-	check(is_equal_approx(Balance.FLASHPOINT_MULT, 1.8) and is_equal_approx(float(ItemDB.BEHAVIORS["spread"]["mechanics"]["spread_share"]), 0.2), "Flashpoint lands 1.8x; Spreading carries a fifth")
+	check(is_equal_approx(float(K["fever_grip"]["mechanics"]["lock_mult"]), 2.0) and absf(float(K["fever_grip"]["mechanics"]["fever"]) - 1.4) < 0.001, "Fever Grip: +7% per 5% heat (v0.9.24), a double lockout")
+	check(is_equal_approx(float(K["afterburner"]["mechanics"]["lock_mult"]), 2.0) and int(K["blood_line"]["mechanics"]["blood_line"]) == 90, "Afterburner's double lockout; Blood Line every 90 units (v0.9.24)")
+	check(is_equal_approx(Balance.FLASHPOINT_MULT, 1.6) and is_equal_approx(float(ItemDB.BEHAVIORS["spread"]["mechanics"]["spread_share"]), 0.2), "Flashpoint lands 1.6x (v0.9.24; 1.8 from v0.9.9); Spreading carries a fifth")
 	check(is_equal_approx(Balance.REACT_POWER, 0.6) and is_equal_approx(Balance.EXTRA_TANK_FLOW_MALUS_3, 0.3), "reactions at 60%; a third tank costs 30% flow")
 
 
