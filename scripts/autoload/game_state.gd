@@ -11,7 +11,7 @@ signal wallet_changed                # v0.8.3: only amounts changed (Sprinkles, 
 signal notify(text: String, color: Color)
 signal cat_fived(res: Dictionary)          # v0.9.7: the High-Five Machine high-fived a cat
 
-const SAVE_PATH := "user://meatmaster_v0930_save.json"
+const SAVE_PATH := "user://meatmaster_v0931_save.json"
 ## v0.7.10: three save slots. Slot 1 is SAVE_PATH; slots 2 and 3 add "_2" and "_3" before ".json"
 ## (slot_path). The slot last played is remembered in Settings (save_slot).
 const SLOT_COUNT := 3
@@ -517,6 +517,7 @@ func _set_aside(path: String) -> String:
 ## Saves from earlier versions, newest first: label, user folder, file, save version.
 ## Each version keeps its own user folder, so playing one never touches another.
 const OLD_SAVES := [
+	["v0.9.30", "MalevolentMeatMaster_v0930", "meatmaster_v0930_save.json", 3, 3],
 	["v0.9.29", "MalevolentMeatMaster_v0929", "meatmaster_v0929_save.json", 3, 3],
 	["v0.9.28", "MalevolentMeatMaster_v0928", "meatmaster_v0928_save.json", 3, 3],
 	["v0.9.27", "MalevolentMeatMaster_v0927", "meatmaster_v0927_save.json", 3, 3],
@@ -1510,7 +1511,7 @@ func _fold_buildings(up: Dictionary) -> void:
 		cash += refund
 		book("cash", float(refund), "buildings folded (v0.9.27)")
 	if not folded.is_empty():
-		load_notes.append("Buildings folded (v0.9.27): %s. The Freezer is the Pantry's first levels now, the taste dials and Flavor Overdrive are the Sauce Kitchen's levels, and the three vats are one Salvage Yard%s. ◆%s you spent on them came back." % [
+		load_notes.append("Buildings folded (v0.9.27): %s. The Freezer is the Pantry's first levels now, the taste dials and Flavor Overdrive are the Sauce Kitchen's levels, and the three vats are one Salvage Yard%s. %s you spent on them came back." % [
 			", ".join(folded), (" (yours is level %d)" % int(upgrades["yard"])) if int(upgrades["yard"]) > 0 else "", UITheme.money(refund)])
 	if not trimmed.is_empty():
 		load_notes.append("The second band of building levels is six levels now (was ten): %s. The levels past that came back as Sprinkles." % ", ".join(trimmed))
@@ -5512,6 +5513,8 @@ func overseer_options() -> Array:
 	for id in WorldDB.UPGRADES:
 		var where := String(WorldDB.UPGRADES[id]["where"])
 		if not bool(cats.get(where, false)) or upgrade_maxed(id):
+			continue
+		if id == "crew" and crew.is_empty():         # v0.9.31: no training until there's a cat to train
 			continue
 		out.append({"cat": where, "label": "%s level %d" % [WorldDB.UPGRADES[id]["name"], int(upgrades[id]) + 1], "cost": upgrade_cost(id), "act": buy_upgrade.bind(id)})
 	out.sort_custom(func(a, b): return int(a["cost"].get("cash", 0)) < int(b["cost"].get("cash", 0)))
