@@ -32,9 +32,7 @@ const KNOBS := [
 	["start_gap", "START THREAT dial: how far below your best", "WAVES", "START_THREAT_GAP", 0.0, 15.0, 1.0, 3.0, "lv",
 		"How many threat levels below your best at a destination its START THREAT dial lets a run begin (v0.9.25: 3, with a warm-up wave worth double meat for the first level; 7 before)."],
 	["rep", "Reputation rate", "MARKET", "TUNE_REP", 0.25, 5.0, 0.05, 1.0, "x", "Every reputation gain: fights, crew trips and sales."],
-	["sell", "Counter speed", "MARKET", "TUNE_SELL", 0.25, 5.0, 0.05, 1.0, "x", "How fast the truck's counter sells."],
 	["price", "Meat price", "MARKET", "TUNE_PRICE", 0.25, 3.0, 0.05, 1.0, "x", "What every cut sells for."],
-	["glut", "Glut after (minutes of selling)", "MARKET", "GLUT_MINUTES", 1.0, 60.0, 1.0, 10.0, "min", "Past this much selling waiting on the counter, it sells faster at a discount."],
 	# v0.9.12: faction contracts
 	["contract_minutes", "Faction contracts: minutes to the next", "MARKET", "CONTRACT_MINUTES", 1.0, 240.0, 1.0, 5.0, "min", "How long after you deliver a faction's contract its next one comes."],
 	# v0.9.10: the Mystery Meat Farm
@@ -44,8 +42,7 @@ const KNOBS := [
 	["craft_scrap", "Crafting cost: Scrap Metal", "CRAFTING", "CRAFT_COST_TUNE:scrap", 0.0, 4.0, 0.05, 1.0, "x", ""],
 	["craft_bits", "Crafting cost: Mutant Bits", "CRAFTING", "CRAFT_COST_TUNE:bits", 0.0, 4.0, 0.05, 1.0, "x", ""],
 	["craft_chem", "Crafting cost: Chemicals", "CRAFTING", "CRAFT_COST_TUNE:chem", 0.0, 4.0, 0.05, 1.0, "x", ""],
-	["craft_shards", "Crafting cost: Blueprint Shards", "CRAFTING", "CRAFT_COST_TUNE:shards", 0.0, 4.0, 0.05, 1.0, "x", "Includes set blueprints."],
-	["craft_mutagen", "Crafting cost: Mutagen", "CRAFTING", "CRAFT_COST_TUNE:mutagen", 0.0, 4.0, 0.05, 1.0, "x", ""],
+	["craft_shards", "Set blueprints: favor cost", "CRAFTING", "CRAFT_COST_TUNE:shards", 0.0, 4.0, 0.05, 1.0, "x", "What a set blueprint costs in its faction's favor (v0.9.26; it was Blueprint Shards)."],
 	# v0.7.8: exotic parts
 	["exotic_favor", "Exotic blueprints: favor price", "EXOTICS", "EXOTIC_FAVOR_TUNE", 0.0, 4.0, 0.05, 1.0, "x", "What an exotic blueprint costs in faction favor."],
 	["craft_exo_tallow", "Crafting cost: Tallow Brick", "EXOTICS", "CRAFT_COST_TUNE:exo_tallow", 0.0, 4.0, 0.05, 1.0, "x", "Rendered Lard's exotic material (the Outskirts)."],

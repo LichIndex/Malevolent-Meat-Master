@@ -6218,7 +6218,7 @@ func can_new_truck() -> bool:
 func new_truck_sheet() -> Dictionary:
 	var kept_l := loadouts.slice(0, loadouts_kept())
 	return {
-		"goes": [["parts", stash.size()], ["sprinkles", cash], ["shards", shards], ["mutagen", mutagen], ["flux", flux],
+		"goes": [["parts", stash.size()], ["sprinkles", cash], ["materials", int(_sum_values(mats))],
 			["set blueprints", set_blueprints.size()], ["exotic blueprints", exotic_blueprints.size()], ["favor", int(_sum_values(favor))],
 			["buildings and plots", plots.size()], ["cuts of meat", raw_count() + sauced_count() + cooked_count() + smoker_count()]],
 		"stays": [["recipes", recipes.size()], ["lane blueprints", lane_blueprints.size()], ["still blueprints", still_blueprints.size()],

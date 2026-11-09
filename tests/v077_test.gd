@@ -597,8 +597,8 @@ func _balance() -> void:
 	var G := GameState
 	check(Tuning.KNOBS.size() >= 18, "the BALANCE menu has %d numbers" % Tuning.KNOBS.size())
 	var ids := Tuning.KNOBS.map(func(k): return k[0])
-	for want in ["density", "tough", "speed", "elites", "wave_start", "wave_end", "wave_exp", "start_gap", "rep", "sell", "price", "glut",
-			"craft_cash", "craft_scrap", "craft_bits", "craft_chem", "craft_shards", "craft_mutagen"]:
+	for want in ["density", "tough", "speed", "elites", "wave_start", "wave_end", "wave_exp", "start_gap", "rep", "price",
+			"craft_cash", "craft_scrap", "craft_bits", "craft_chem", "craft_shards"]:
 		if not ids.has(want):
 			check(false, "a knob for " + want)
 	check(true, "with enemy density, toughness and speed, elites, the waves, start threat, reputation, the counter, meat price, the glut and a crafting cost for each currency")
