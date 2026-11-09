@@ -776,7 +776,7 @@ func _drop_loot(e: Enemy, center: Vector2, killer := -1) -> void:
 	var taper := GameState.gear_taper(threat)
 	if e.elite and threat_level >= 15 and rng.randf() < EndgameDB.MUTAGEN_ELITE_CHANCE * _mutagen_mult() * taper:
 		mutagen += 1
-		_num(center + Vector2(0, -30), "+1 MUTAGEN", Color("c070ff"), 20, 1.0, 25.0)
+		_num(center + Vector2(0, -30), "+%d CHEM" % Balance.MUTAGEN_CHEM, Color("c070ff"), 20, 1.0, 25.0)
 	# materials, by the pools the mutant carried
 	for m in EnemyDB.material_of(e.type_id):
 		var chance := Balance.MAT_DROP_CHANCE * float(dest["mats"].get(m, 1.0)) * lm * drops_mult

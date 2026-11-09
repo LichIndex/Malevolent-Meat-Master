@@ -220,7 +220,7 @@ func _targeted_loot(dest: String) -> void:
 	var pick: Dictionary = GameState.target_pick.get(dest, {})
 	var picked := not pick.is_empty() and int(pick.get("day", -1)) == GameState.day_index()
 	_panel.stat("Featured today", "%s x%d drops%s" % [ItemDB.SLOT_NAMES[slot], int(EndgameDB.TARGET_WEIGHT), " (your pick)" if picked else ""], UITheme.ACCENT)
-	_panel.note("PICK THE FEATURED SLOT HERE FOR TODAY (%d SHARDS):" % EndgameDB.TARGET_PICK_SHARDS)
+	_panel.note("PICK THE FEATURED SLOT HERE FOR TODAY (%s):" % GameState.cost_text(GameState.pick_cost(dest)))
 	var flow := HFlowContainer.new()
 	flow.add_theme_constant_override("h_separation", 3)
 	flow.add_theme_constant_override("v_separation", 3)
@@ -230,7 +230,7 @@ func _targeted_loot(dest: String) -> void:
 		b.custom_minimum_size = Vector2(38, 38)
 		b.toggle_mode = true
 		b.set_pressed_no_signal(sl == slot)
-		b.disabled = sl == slot or GameState.shards < EndgameDB.TARGET_PICK_SHARDS
+		b.disabled = sl == slot or not GameState.can_afford(GameState.pick_cost(dest))
 		b.tooltip_text = "Feature %s here today" % ItemDB.SLOT_NAMES[sl]
 		b.pressed.connect(_pick_target.bind(dest, sl))
 		flow.add_child(b)

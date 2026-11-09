@@ -73,7 +73,13 @@ static var CAP_RANGE_MULT := 2.0            # range at most twice the nozzle's o
 static var CAP_CONE_DEG := 150.0            # a cone at most 150 degrees (a ring nozzle is its own thing)
 static var SWAP_TIME_FLOOR := 0.25          # s
 static var CAP_ECON_MULT := 3.0             # meat value, counter price, reputation, drops, Shards, hauls: at most x3 total
-static var CAP_FLUX := 10                   # Flux from one contract or boss
+static var CAP_FLUX := 10                   # (v0.9.26: Flux is gone; a contract or boss's old Flux count x FLUX_FAVOR is favor now)
+## v0.9.26 (the meat, D4): three currencies: Energy Sprinkles, favor and Harry Berries. Blueprint Shards
+## fold into favor (set blueprints and targeted picks cost the place's faction's favor; broken-down set
+## pieces and tuxedo cats pay it), Mutagen into Chemicals (MUTAGEN_CHEM a Mutagen, everywhere it was earned
+## or spent), Flux into favor (FLUX_FAVOR a Flux from contracts and bosses). Old saves convert on load.
+const MUTAGEN_CHEM := 10
+const FLUX_FAVOR := 20
 static var HOLD_MAX_SECONDS := 15.0
 static var LOCKOUT_SECONDS := 2.0
 ## v0.9.25 (the fight): holding the trigger at 100% is a choice: the gun keeps firing at REDLINE_FLOW

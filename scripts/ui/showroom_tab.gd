@@ -264,7 +264,7 @@ func _ad(ad: Dictionary) -> void:
 	k.add_child(links)
 	var sbp := UITheme.button("SET BLUEPRINTS")
 	sbp.name = "GoSets"
-	sbp.tooltip_text = "Craft > Set Blueprints: buy %s blueprints with Blueprint Shards." % BuildAds.set_label(ad)
+	sbp.tooltip_text = "Craft > Set Blueprints: buy %s blueprints with its faction's favor." % BuildAds.set_label(ad)
 	sbp.custom_minimum_size = Vector2(0, 38)
 	sbp.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	sbp.add_theme_font_size_override("font_size", 15)
@@ -333,7 +333,7 @@ func _order(k: PanelKit, ad: Dictionary, col: Color) -> void:
 	pt.name = "Plan"
 	pt.add_theme_font_size_override("normal_font_size", 16)
 	var tgt := GameState.ad_target_slot(ad)
-	k.add_child(_wrap(("EACH RUN IT GOES WHERE THE NEXT STEP DROPS AND BUYS THAT PLACE'S TARGETED-LOOT PICK FOR THE %s (%d SHARDS, IF IT ISN'T TODAY'S FEATURED SLOT ALREADY). " % [
+	k.add_child(_wrap(("EACH RUN IT GOES WHERE THE NEXT STEP DROPS AND BUYS THAT PLACE'S TARGETED-LOOT PICK FOR THE %s (%d FAVOR WITH THE PLACE'S FACTION, IF IT ISN'T TODAY'S FEATURED SLOT ALREADY). " % [
 		String(ItemDB.SLOT_NAMES[tgt]).to_upper(), EndgameDB.TARGET_PICK_SHARDS] if tgt != "" else "EVERY LANE IS IN AT YOUR TOP TIER, SO IT BUYS NO TARGETED-LOOT PICKS. ") +
 		"YOUR LOADOUT IS YOURS: IT FIGHTS WITH WHAT YOU WEAR.", 15, UITheme.TEXT_DIM))
 	# v0.7.12: what the pig (v0.8.2: or the chosen cat) wears against the ad, and PUT IT ON
@@ -397,7 +397,7 @@ func _order(k: PanelKit, ad: Dictionary, col: Color) -> void:
 	cb.add_theme_font_size_override("font_size", 16)
 	cb.clip_text = true
 	cb.disabled = steps == 0 or (order_for > 0 and GameState.crew_away(GameState.find_crew(order_for)))
-	cb.tooltip_text = "Craft everything this build still lacks for %s that you can make and afford now: set pieces (buying their blueprints with shards), lane parts at your top tier, re-forging set pieces onto the build's lanes, the exotic upgrade and the mutations it seeks. It spends freely (no reserve) and locks what it makes." % who.to_lower()
+	cb.tooltip_text = "Craft everything this build still lacks for %s that you can make and afford now: set pieces (buying their blueprints with the set's faction's favor), lane parts at your top tier, re-forging set pieces onto the build's lanes, the exotic upgrade and the mutations it seeks. It spends freely (no reserve) and locks what it makes." % who.to_lower()
 	cb.pressed.connect(_on_craft.bind(ad["id"]))
 	row.add_child(cb)
 	if pos >= 0:                                 # v0.8.8: the order's loadout
@@ -479,7 +479,7 @@ func _on_craft(id: String) -> void:
 	var ad := BuildAds.get_ad(id)
 	var made := GameState.craft_for_ad(ad, order_for)
 	if made.is_empty():
-		GameState.notify.emit("Nothing you can craft for the %s right now (short of Sprinkles, materials or shards?)" % ad["product"], UITheme.TEXT_DIM)
+		GameState.notify.emit("Nothing you can craft for the %s right now (short of Sprinkles, materials or favor?)" % ad["product"], UITheme.TEXT_DIM)
 	else:
 		Sfx.play("craft", -6.0)
 		GameState.notify.emit("Crafted for the %s: %s" % [ad["product"], ", ".join(PackedStringArray(made))], UITheme.GOOD)

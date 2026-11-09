@@ -543,9 +543,9 @@ func _item_details(it: Dictionary) -> void:
 			extra += ", LEARN %s LANE" % String(ItemDB.ARCHETYPES[lane]["name"]).to_upper()
 		var mg := int(EndgameDB.MUTAGEN_SCRAP[clampi(int(it["quality"]), 0, 4)])
 		if mg > 0:
-			extra += ", +%d MUTAGEN" % mg
+			extra += ", +%d CHEM" % (mg * Balance.MUTAGEN_CHEM)
 		if sid != "":
-			_details.action("BREAK DOWN  +%d SHARDS%s" % [GameState.shard_value(it), extra], {}, _scrap.bind(it["uid"]))
+			_details.action("BREAK DOWN  +%d FAVOR%s" % [GameState.shard_value(it), extra], {}, _scrap.bind(it["uid"]))
 		else:
 			_details.action("SCRAP  +" + GameState.scrap_text(it) + extra, {}, _scrap.bind(it["uid"]))
 	elif locked and not equipped:
@@ -867,7 +867,7 @@ func _scrap(uid: int) -> void:
 	_sel = {"kind": "slot", "slot": "line"}
 	if v > 0:
 		if is_set:
-			GameState.notify.emit("Broken down for %d Blueprint Shards" % v, UITheme.SHARDS)
+			GameState.notify.emit("Broken down for %d favor with %s" % [v, WorldDB.FACTIONS[GameState.set_faction(GameState.item_set(it))]["name"] if GameState.set_faction(GameState.item_set(it)) != "" else "nobody"], UITheme.SHARDS)
 		else:
 			GameState.notify.emit("Scrapped for " + got.to_lower(), UITheme.ARMOR)
 
@@ -993,7 +993,7 @@ func _loot_details() -> void:
 	var kb := _chip("BEHAVIORS (*)", bool(f.get("keep_beh", false)), func(): GameState.set_loot_filter("keep_beh", not bool(f.get("keep_beh", false))))
 	kb.tooltip_text = "Always keep a part with a behavior (the * ones)"
 	keep.add_child(kb)
-	_details.note("KEYSTONES ARE ALWAYS KEPT. SALVAGED PARTS STILL GIVE THEIR MATERIALS (OR SHARDS) AND MUTAGEN, AND TEACH THEIR LANE. IT SORTS YOUR RUNS' SALVAGE AND THE CREW'S. A DEATH LOSES SALVAGE AS ALWAYS.")
+	_details.note("KEYSTONES ARE ALWAYS KEPT. SALVAGED PARTS STILL GIVE THEIR MATERIALS (OR A SET'S FAVOR) AND CHEMICALS, AND TEACH THEIR LANE. IT SORTS YOUR RUNS' SALVAGE AND THE CREW'S. A DEATH LOSES SALVAGE AS ALWAYS.")
 	var lf: Dictionary = f.duplicate()
 	lf["on"] = true
 	var would := 0

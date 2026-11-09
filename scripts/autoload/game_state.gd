@@ -1016,6 +1016,15 @@ func _load_data(d: Dictionary) -> bool:
 		_migrate_affixes_v089()
 	_retire_tank_mods(d)
 	_merge_exotics_v099()
+	var folded := _fold_currencies()                    # v0.9.26: Shards, Mutagen and Flux into favor and Chemicals
+	if not folded.is_empty():
+		var bits := []
+		if int(folded.get("favor", 0)) > 0:
+			bits.append("%d favor%s" % [int(folded["favor"]), (" with %s" % WorldDB.FACTIONS[folded["favor_fac"]]["name"]) if String(folded.get("favor_fac", "")) != "" else ""])
+		if int(folded.get("chem", 0)) > 0:
+			bits.append("%d Chemicals" % int(folded["chem"]))
+		_note("LOAD", "currencies folded: " + ", ".join(PackedStringArray(bits)))
+		notify.call_deferred("emit", "Three currencies now: your Blueprint Shards, Mutagen and Flux became %s" % " and ".join(PackedStringArray(bits)), UITheme.ACCENT)
 	return true
 
 
@@ -1376,6 +1385,75 @@ func _fix_tanks() -> void:
 	tanks = fixed
 
 
+# ======================================================================= v0.9.26: three currencies
+## Mutagen earned becomes Chemicals (MUTAGEN_CHEM each, under the Shed's cap).
+func _gain_mutagen(n: int, src: String) -> void:
+	if n > 0:
+		add_mat("chem", float(n * Balance.MUTAGEN_CHEM), true, src)
+
+
+## Blueprint Shards earned become favor with a faction: the one given, else the parked one, else the
+## lowest-reputation one. Returns the faction paid.
+func _gain_shards(n: int, src: String, fac: String) -> String:
+	if fac == "" or not WorldDB.FACTIONS.has(fac):
+		fac = favor_reroll_faction()
+	if fac == "":
+		fac = Market.faction_of_dest(_lowest_rep_dest())
+	if fac == "" or n <= 0:
+		return fac
+	favor[fac] = float(favor.get(fac, 0.0)) + float(n)
+	book("favor", float(n), src)
+	return fac
+
+
+## Flux earned becomes favor (FLUX_FAVOR a Flux, plus the Emporium's line) with a faction. Returns the favor.
+func _gain_flux(n: int, src: String, fac: String) -> int:
+	if n <= 0:
+		return 0
+	var fv := n * Balance.FLUX_FAVOR + int(shop_bonus("flux")) * n
+	if fac == "" or not WorldDB.FACTIONS.has(fac):
+		fac = favor_reroll_faction()
+	if fac == "":
+		fac = Market.faction_of_dest(_lowest_rep_dest())
+	if fac == "":
+		return 0
+	favor[fac] = float(favor.get(fac, 0.0)) + float(fv)
+	book("favor", float(fv), src)
+	return fv
+
+
+## A targeted-loot pick costs favor with the place's faction (TARGET_PICK_SHARDS of it).
+func pick_cost(dest: String) -> Dictionary:
+	var fac := Market.faction_of_dest(dest)
+	var c := {"favor": EndgameDB.TARGET_PICK_SHARDS}
+	if fac != "":
+		c["favor_fac"] = fac
+	return c
+
+
+## An old save's Shards, Mutagen and Flux become favor, Chemicals and favor on load.
+func _fold_currencies() -> Dictionary:
+	var got := {}
+	if shards > 0:
+		var sf := _gain_shards(shards, "shards folded (v0.9.26)", "")
+		got["favor"] = int(got.get("favor", 0)) + shards
+		got["favor_fac"] = sf
+		shards = 0
+	if mutagen > 0:
+		got["chem"] = mutagen * Balance.MUTAGEN_CHEM
+		_gain_mutagen(mutagen, "mutagen folded (v0.9.26)")
+		mutagen = 0
+	if flux > 0:
+		var fv := _gain_flux(flux, "flux folded (v0.9.26)", "")
+		got["favor"] = int(got.get("favor", 0)) + fv
+		flux = 0
+	var gl := goals()
+	for i in range(gl.size() - 1, -1, -1):
+		if String(gl[i].get("kind", "")) == "shards":
+			gl.remove_at(i)
+	return got
+
+
 # ======================================================================= costs
 func can_afford(cost: Dictionary) -> bool:
 	for k in cost:
@@ -1391,6 +1469,12 @@ func can_afford(cost: Dictionary) -> bool:
 		elif k == "flux":
 			if flux < int(cost[k]):
 				return false
+		elif k == "favor":                   # v0.9.26: favor with the faction in "favor_fac" (the parked one when none)
+			var ff := String(cost.get("favor_fac", favor_reroll_faction()))
+			if ff == "" or float(favor.get(ff, 0.0)) < float(cost[k]):
+				return false
+		elif k == "favor_fac":
+			pass
 		elif mats.has(k):
 			if mats[k] < float(cost[k]) - 0.0001:
 				return false
@@ -1417,6 +1501,12 @@ func pay(cost: Dictionary, why := "other") -> bool:
 		elif k == "flux":
 			flux -= int(cost[k])
 			book("flux", -int(cost[k]), why)
+		elif k == "favor":
+			var ff := String(cost.get("favor_fac", favor_reroll_faction()))
+			favor[ff] = maxf(0.0, float(favor.get(ff, 0.0)) - float(cost[k]))
+			book("favor", -float(cost[k]), why)
+		elif k == "favor_fac":
+			pass
 		elif mats.has(k):
 			book(k, -minf(mats[k], float(cost[k])), why)
 			mats[k] = maxf(0.0, mats[k] - float(cost[k]))
@@ -1804,9 +1894,24 @@ func craft_cost(base: String) -> Dictionary:
 	return Balance.tune_craft_cost(c)
 
 
-## v0.7.7: a set blueprint's price (the BALANCE menu's Shards slider applies).
-func set_blueprint_cost() -> Dictionary:
-	return Balance.tune_craft_cost({"shards": Balance.SET_BLUEPRINT_COST})
+## v0.7.7: a set blueprint's price. v0.9.26: favor with the set's home faction (Shards are gone); the
+## BALANCE menu's Shards slider still scales it.
+func set_blueprint_cost(piece := "") -> Dictionary:
+	var c := Balance.tune_craft_cost({"shards": Balance.SET_BLUEPRINT_COST})
+	var out := {"favor": int(c["shards"])}
+	var fac := set_faction(item_set({"base": piece}) if piece != "" else "")
+	if fac != "":
+		out["favor_fac"] = fac
+	return out
+
+
+## v0.9.26: the faction a set belongs to: the faction of its home map (Hellmouth, which drops anywhere,
+## is the parked faction's business).
+func set_faction(sid: String) -> String:
+	if sid == "" or not SetDB.SETS.has(sid):
+		return ""
+	var fac := Market.faction_of_dest(String(SetDB.SETS[sid].get("dest", "")))
+	return fac if fac != "" else favor_reroll_faction()
 
 
 func craft(base: String) -> Dictionary:
@@ -1836,7 +1941,7 @@ func craft_set_piece(piece: String) -> Dictionary:
 
 
 func buy_set_blueprint(piece: String) -> bool:
-	if set_blueprints.has(piece) or not pay(set_blueprint_cost(), "set blueprints"):
+	if set_blueprints.has(piece) or not pay(set_blueprint_cost(piece), "set blueprints"):
 		return false
 	set_blueprints.append(piece)
 	_note("BUY", "set blueprint " + piece)
@@ -1922,8 +2027,8 @@ func shown_scrap_ok(it: Dictionary) -> bool:
 func _scrap_gains(it: Dictionary, src := "scrapping") -> Dictionary:
 	var out := {"n": 1, "mats": {}, "mat_total": 0, "shards": 0, "mutagen": 0}
 	var mg := int(EndgameDB.MUTAGEN_SCRAP[clampi(int(it["quality"]), 0, 4)])
-	mutagen += mg
-	book("mutagen", mg, src)
+	if mg > 0:
+		_gain_mutagen(mg, src)             # v0.9.26: Chemicals now
 	out["mutagen"] = mg
 	var lane := item_lane(it)
 	if lane != "" and not lane_blueprints.has(lane):
@@ -1931,8 +2036,7 @@ func _scrap_gains(it: Dictionary, src := "scrapping") -> Dictionary:
 		notify.emit("Lane blueprint learned: " + String(ItemDB.ARCHETYPES[lane]["name"]), UITheme.GOOD)
 	if item_set(it) != "":
 		var s := int(round(shard_value(it) * econ_mult("shards")))      # v0.9.21: the Emporium
-		shards += s
-		book("shards", s, src)
+		_gain_shards(s, src, set_faction(item_set(it)))                  # v0.9.26: favor with the set's faction
 		out["shards"] = s
 		return out
 	if is_exotic(it):
@@ -2487,7 +2591,7 @@ func reroll_affix_cost(it: Dictionary, index: int) -> Dictionary:
 	if rung >= 1:
 		c[mat] = maxi(5, tm * 10)
 	if rung >= 2:
-		c["shards"] = maxi(3, tm * 3)
+		c["favor"] = maxi(3, tm * 3)         # v0.9.26: favor with the parked faction (it was Shards)
 	return _scaled(c, _escalation(it, "r%d" % index))
 
 
@@ -2633,9 +2737,9 @@ func optimize(uid: int, index: int) -> bool:
 ## Mutate: reroll the behavior (or add one at Mutated quality and up), paid with Mutagen.
 func mutate_cost(it: Dictionary) -> Dictionary:
 	var c := reroll_affix_cost(it, 99)
-	c.erase("shards")
+	c.erase("favor")
 	var t := item_tier(it)
-	c["mutagen"] = 1 if t <= 2 else (2 if t == 3 else 4)
+	c["chem"] = float(c.get("chem", 0.0)) + float((1 if t <= 2 else (2 if t == 3 else 4)) * Balance.MUTAGEN_CHEM)     # v0.9.26: Chemicals, not Mutagen
 	return _scaled(c, _escalation(it, "m"))
 
 
@@ -2726,7 +2830,7 @@ func featured_slot(dest: String) -> String:
 
 
 func pick_target(dest: String, slot: String) -> bool:
-	if not (slot in ItemDB.SLOTS) or not pay({"shards": EndgameDB.TARGET_PICK_SHARDS}, "targeted loot"):
+	if not (slot in ItemDB.SLOTS) or not pay(pick_cost(dest), "targeted loot"):
 		return false
 	target_pick[dest] = {"slot": slot, "day": day_index()}
 	_note("TARGET", "%s: %s" % [dest, slot])
@@ -3265,7 +3369,8 @@ func cost_text(cost: Dictionary) -> String:
 		if cost.has(m) and int(cost[m]) > 0:
 			parts.append("%d %s" % [int(cost[m]), String(ExoticDB.MATERIALS[m]["name"]).to_upper()])
 	if cost.has("favor"):
-		parts.append("%d FAVOR" % int(cost["favor"]))
+		var ff := String(cost.get("favor_fac", ""))
+		parts.append("%d FAVOR%s" % [int(cost["favor"]), (" (%s)" % String(WorldDB.FACTIONS[ff]["name"]).to_upper()) if ff != "" and WorldDB.FACTIONS.has(ff) else ""])
 	if cost.has("flux"):
 		parts.append("%d FLUX" % int(cost["flux"]))
 	return " + ".join(PackedStringArray(parts))
@@ -4389,7 +4494,7 @@ func faction_dest(fac: String) -> String:
 ## Buy today's targeted-loot pick at dest for the slot the ad needs; returns the slot bought ("" if none).
 func _eightball_pick(dest: String, ad: Dictionary) -> String:
 	var slot := ad_target_slot(ad)
-	if slot == "" or featured_slot(dest) == slot or shards < EndgameDB.TARGET_PICK_SHARDS:
+	if slot == "" or featured_slot(dest) == slot or not can_afford(pick_cost(dest)):
 		return ""
 	if pick_target(dest, slot):
 		eightball["bought"] = int(eightball.get("bought", 0)) + 1
@@ -5167,7 +5272,7 @@ func _eightball_craft_pass(ad: Dictionary, floor_cash: int, made: Array, cap := 
 			"set":
 				var piece := String(step["id"])
 				if not set_blueprints.has(piece):
-					if not _eb_affords(set_blueprint_cost(), floor_cash) or not buy_set_blueprint(piece):
+					if not _eb_affords(set_blueprint_cost(piece), floor_cash) or not buy_set_blueprint(piece):
 						continue
 				if _eb_affords(craft_cost(piece), floor_cash):
 					it = craft_set_piece(piece)
@@ -6455,8 +6560,7 @@ func bank_run(result: Dictionary) -> void:
 			var fe: Array = fr[key]
 			cooked_meat.append({"cut": key.split("@")[0], "qty": int(fe[0]), "value": float(fe[1]), "fresh": 1.0,
 				"taste": [1.0, 0.0, 1.0], "value_mult": 1.0, "recipe": "fried"})
-		mutagen += int(result.get("mutagen", 0))
-		book("mutagen", int(result.get("mutagen", 0)), "runs")
+		_gain_mutagen(int(result.get("mutagen", 0)), "runs")                 # v0.9.26: Chemicals
 		var bp: String = result.get("blueprint", "")
 		if bp != "" and not still_blueprints.has(bp):
 			still_blueprints.append(bp)
@@ -6502,14 +6606,12 @@ func bank_run(result: Dictionary) -> void:
 			add_exo_mat(xm, xn, "runs")
 			exo_banked[xm] = xn
 	result["exo_banked"] = exo_banked
-	var fx := int(floor(mini(Balance.CAP_FLUX * int(result.get("bosses", 1)), int(result.get("flux", 0)) + int(shop_bonus("flux")) * int(result.get("bosses", 0))) * (1.0 - lost_share)))     # v0.9.18: a boss's Flux; v0.9.21: the Emporium's, under the cap
+	var fx := int(floor(mini(Balance.CAP_FLUX * int(result.get("bosses", 1)), int(result.get("flux", 0))) * (1.0 - lost_share)))     # v0.9.18: a boss's Flux; v0.9.21: the Emporium's, under the cap
 	if fx > 0:
-		flux += fx
-		book("flux", fx, "bosses")
+		_gain_flux(fx, "bosses", Market.faction_of_dest(dest))               # v0.9.26: favor with the map's faction
 	result["flux_banked"] = fx
 	if not extracted:
-		mutagen += int(floor(int(result.get("mutagen", 0)) * (1.0 - lost_share)))
-		book("mutagen", int(floor(int(result.get("mutagen", 0)) * (1.0 - lost_share))), "runs")
+		_gain_mutagen(int(floor(int(result.get("mutagen", 0)) * (1.0 - lost_share))), "runs")
 	if bool(result.get("gauntlet", false)):
 		_submit_gauntlet(result)
 		gauntlet_armed = false
@@ -6800,15 +6902,13 @@ func high_five() -> Dictionary:
 			var ri: String = rares[rng.randi_range(0, rares.size() - 1)]
 			add_ingredient(ri, 1, true, "cats")
 			res.merge({"kind": "ingredient", "id": ri, "amount": 1, "text": "+1 %s" % WorldDB.INGREDIENTS[ri]["name"]})
-		"shards":
+		"shards":                        # v0.9.26: favor with the faction the truck is parked at (the lowest-reputation one when none)
 			var sn := int(round(rng.randi_range(Balance.CAT_SHARDS_MIN, Balance.CAT_SHARDS_MAX) * econ_mult("shards")))   # v0.9.21
-			shards += sn
-			book("shards", sn, "cats")
-			res.merge({"kind": "shards", "amount": sn, "text": "+%d Blueprint Shard%s" % [sn, "" if sn == 1 else "s"]})
-		"mutagen":
-			mutagen += Balance.CAT_MUTAGEN
-			book("mutagen", Balance.CAT_MUTAGEN, "cats")
-			res.merge({"kind": "mutagen", "amount": Balance.CAT_MUTAGEN, "text": "+%d Mutagen" % Balance.CAT_MUTAGEN})
+			var sf := _gain_shards(sn, "cats", "")
+			res.merge({"kind": "shards", "amount": sn, "text": "+%d favor with %s" % [sn, WorldDB.FACTIONS[sf]["name"] if sf != "" else "nobody"]})
+		"mutagen":                       # v0.9.26: Chemicals
+			_gain_mutagen(Balance.CAT_MUTAGEN, "cats")
+			res.merge({"kind": "mutagen", "amount": Balance.CAT_MUTAGEN * Balance.MUTAGEN_CHEM, "text": "+%d Chemicals" % (Balance.CAT_MUTAGEN * Balance.MUTAGEN_CHEM)})
 		"exomat":                        # v0.9.7: one of the seven exotic materials, at random
 			var xm: String = ExoticDB.MAT_ORDER[rng.randi_range(0, ExoticDB.MAT_ORDER.size() - 1)]
 			var xn := rng.randi_range(Balance.CAT_EXO_MIN, Balance.CAT_EXO_MAX)
@@ -7561,8 +7661,7 @@ func _bank_crew_haul(haul: Dictionary, threat: int) -> Dictionary:
 		rep["ingredients"] = int(rep["ingredients"]) + n
 		if WorldDB.INGREDIENTS[ing].get("rare", false):
 			rep["rares"] = int(rep["rares"]) + n
-	mutagen += int(haul.get("mutagen", 0))
-	book("mutagen", int(haul.get("mutagen", 0)), "crew trips")
+	_gain_mutagen(int(haul.get("mutagen", 0)), "crew trips")                  # v0.9.26: Chemicals
 	for xm in haul.get("exo", {}):                               # v0.7.8
 		add_exo_mat(xm, int(haul["exo"][xm]), "crew trips")
 	rep["exo"] = (haul.get("exo", {}) as Dictionary).duplicate()
@@ -8115,7 +8214,7 @@ func temper_cost(it: Dictionary) -> Dictionary:
 	var n := temper_level(it) + 1
 	var mat: String = ItemDB.SLOT_MATERIAL.get(item_slot(it), "scrap")
 	return {"cash": int(round(float(Balance.TEMPER_CASH) * pow(Balance.TEMPER_CASH_STEP, n - 1))),
-		mat: Balance.TEMPER_MAT * n, "mutagen": int(round(float(Balance.TEMPER_MUTAGEN) * pow(Balance.TEMPER_MUTAGEN_STEP, n - 1)))}
+		mat: Balance.TEMPER_MAT * n, "chem": int(round(float(Balance.TEMPER_MUTAGEN) * pow(Balance.TEMPER_MUTAGEN_STEP, n - 1))) * Balance.MUTAGEN_CHEM}     # v0.9.26: Chemicals, not Mutagen
 
 
 func temper(uid: int) -> bool:
@@ -8178,7 +8277,7 @@ func _make_offer(fac: String) -> Dictionary:
 		"taste": ti, "level": need_taste, "ing": ing,
 		"ing_n": mini(ing_cap(), Balance.CONTRACT_ING_BASE + int(Balance.CONTRACT_ING_PER_THREAT * t)),
 		"cash": int(round(Balance.CONTRACT_CASH * pow(t, 1.5))),
-		"flux": mini(Balance.CAP_FLUX, 1 + int(t / 10.0) + int(shop_bonus("flux"))), "rep": Balance.CONTRACT_REP_BASE + Balance.CONTRACT_REP_PER_THREAT * t}
+		"flux": mini(Balance.CAP_FLUX, 1 + int(t / 10.0)), "rep": Balance.CONTRACT_REP_BASE + Balance.CONTRACT_REP_PER_THREAT * t}
 
 
 ## The faction's current offer ({} while the next one is on its way, or if it doesn't deal yet).
@@ -8263,16 +8362,15 @@ func deliver_contract(fac: String) -> bool:
 		lots.clear()
 		lots.append_array(keep)
 	book("cuts", -int(o["cuts"]), "contracts")
-	flux += int(o["flux"])
-	book("flux", int(o["flux"]), "contracts")
+	var fv := _gain_flux(int(o["flux"]), "contracts", fac)                   # v0.9.26: favor, not Flux
 	_add_rep(fac, float(o["rep"]))
 	var st := _contract_state(fac)
 	st["n"] = int(st["n"]) + 1
 	st["offer"] = {}
 	st["since"] = now()                         # v0.9.12: the next comes CONTRACT_MINUTES from now
 	stats["contracts"] = int(stats.get("contracts", 0)) + 1
-	_note("CONTRACT", "%s: delivered %d %s, %d %s and %s for %d Flux" % [fac, int(o["cuts"]), o["cut"], int(o["ing_n"]), o["ing"], UITheme.money(int(o["cash"])), int(o["flux"])])
-	notify.emit("%s contract delivered: +%d Flux" % [WorldDB.FACTIONS[fac]["name"], int(o["flux"])], UITheme.GOOD)
+	_note("CONTRACT", "%s: delivered %d %s, %d %s and %s for %d favor" % [fac, int(o["cuts"]), o["cut"], int(o["ing_n"]), o["ing"], UITheme.money(int(o["cash"])), fv])
+	notify.emit("%s contract delivered: +%d favor" % [WorldDB.FACTIONS[fac]["name"], fv], UITheme.GOOD)
 	_commit()
 	return true
 
@@ -10362,15 +10460,8 @@ func _goal_plan(g: Dictionary, depth := 0, for_crew := false) -> Dictionary:
 			if nx == "":
 				return {"done": true}
 			return _then(goal_plan({"kind": "exo", "exo": nx, "count": 1}, depth + 1, for_crew), "one of every exotic: the %s next (%d of %d)" % [ExoticDB.get_exotic(nx)["name"], _exo_owned_ids().size(), ExoticDB.all_ids().size()])
-		"shards":
-			var spare := spare_set_pieces()
-			if not spare.is_empty():
-				return {"act": "break_spares", "why": "break down %d spare set piece%s for Blueprint Shards" % [spare.size(), "" if spare.size() == 1 else "s"]}
-			var sd := _deepest_dest()
-			if sd == "":
-				return {"blocked": "no map open"}
-			return {"dest": sd, "why": "Blueprint Shards %s of %s (set pieces from elites; the spares are broken down after)" % [UITheme.grouped(shards), UITheme.grouped(int(g["amount"]))],
-				"leaf": g, "start": "farm"}
+		"shards":                                 # v0.9.26: Shards are favor now; an old save's goal is dropped on load
+			return {"blocked": "Blueprint Shards are gone (v0.9.26): set blueprints cost favor with the set's faction"}
 		"still":
 			var f := String(g["fuel"])
 			var fname := String(FuelDB.FUELS[f]["name"])

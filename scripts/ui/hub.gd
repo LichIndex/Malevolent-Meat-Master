@@ -35,7 +35,7 @@ var cat_panel: CatPanel
 var _eb_t := 8.0                     # v0.7.7: the Magic 8-Ball's countdown
 var game_menu: GameMenu
 
-const CURRENCY_NAMES := {"cash": "Energy Sprinkles", "shards": "Blueprint Shards", "mutagen": "Mutagen"}
+const CURRENCY_NAMES := {"cash": "Energy Sprinkles"}      # v0.9.26: Shards and Mutagen are gone (favor and Chemicals)
 
 
 func _ready() -> void:
@@ -62,7 +62,7 @@ func _ready() -> void:
 	res.position = Vector2(262, 14)
 	res.add_theme_constant_override("separation", 4)
 	add_child(res)
-	for id in ["cash", "scrap", "bits", "chem", "shards", "mutagen"]:
+	for id in ["cash", "scrap", "bits", "chem"]:
 		var icon_id: String = "icon_sprinkles" if id == "cash" else ("icon_shards" if id == "shards" else ("icon_mutagen" if id == "mutagen" else WorldDB.MATERIALS[id]["icon"]))
 		var tip: String = CURRENCY_NAMES.get(id, WorldDB.MATERIALS.get(id, {}).get("name", id))
 		var ic := UITheme.icon_rect(icon_id, 26)
@@ -291,10 +291,6 @@ func _refresh() -> void:
 		_res_labels[m].tooltip_text = "%s: %s (storage %s)" % [WorldDB.MATERIALS[m]["name"], UITheme.grouped(v), UITheme.grouped(GameState.mat_cap())]
 		_res_labels[m].add_theme_color_override("font_color",
 			UITheme.BAD if v >= GameState.mat_cap() else Color(WorldDB.MATERIALS[m]["color"]))
-	_res_labels["shards"].text = UITheme.compact(GameState.shards)
-	_res_labels["shards"].tooltip_text = "%s: %s" % [CURRENCY_NAMES["shards"], UITheme.grouped(GameState.shards)]
-	_res_labels["mutagen"].text = UITheme.compact(GameState.mutagen)
-	_res_labels["mutagen"].tooltip_text = "%s: %s" % [CURRENCY_NAMES["mutagen"], UITheme.grouped(GameState.mutagen)]
 	_crew_news()
 	var go_text := ("GAUNTLET: " if GameState.gauntlet_armed else "FIGHT: ") + String(WorldDB.DESTINATIONS[GameState.destination]["name"]).to_upper()
 	var st := GameState.start_threat(GameState.destination)

@@ -381,7 +381,7 @@ func _upgrades(kit: PanelKit) -> void:
 # ----------------------------------------------------------------------- v0.8.2: contracts
 func _contracts(kit: PanelKit) -> void:
 	var G := GameState
-	kit.header("Faction contracts", UITheme.ACCENT, "icon_meat", "%d flux · %d delivered" % [G.flux, int(G.stats.get("contracts", 0))])
+	kit.header("Faction contracts", UITheme.ACCENT, "icon_meat", "%d delivered · they pay favor and reputation" % int(G.stats.get("contracts", 0)))
 	kit.note("EVERY FACTION WHOSE TURF IS OPEN AND WHO KNOWS YOU (REPUTATION 1+) ORDERS FROM YOU: ITS FAVOURITE CUT, SAUCED OR SMOKED (NOT OVERCOOKED) WITH ITS STRONGEST TASTE AT A LEVEL, SOME OF ONE INGREDIENT AND A FEE. IT PAYS FLUX (THE GAUNTLET'S BOARD) AND REPUTATION. A NEW ORDER COMES %d MINUTES AFTER THE LAST." % [int(Balance.CONTRACT_MINUTES)], UITheme.TEXT_DIM)
 	var any := false
 	for fac in WorldDB.FACTION_ORDER:
@@ -404,8 +404,8 @@ func _contracts(kit: PanelKit) -> void:
 			continue
 		var cut := String(WorldDB.CUTS[o["cut"]]["name"]).to_upper()
 		var taste := String(Balance.TASTES[int(o["taste"])]).to_upper()
-		kit.note("WANTS %d %s (%s %d+), %d %s AND %s. PAYS %d FLUX AND %d REPUTATION." % [int(o["cuts"]), cut, taste, int(o["level"]),
-			int(o["ing_n"]), String(WorldDB.INGREDIENTS[o["ing"]]["name"]).to_upper(), UITheme.money(int(o["cash"])), int(o["flux"]), int(o["rep"])], UITheme.TEXT)
+		kit.note("WANTS %d %s (%s %d+), %d %s AND %s. PAYS %d FAVOR AND %d REPUTATION." % [int(o["cuts"]), cut, taste, int(o["level"]),
+			int(o["ing_n"]), String(WorldDB.INGREDIENTS[o["ing"]]["name"]).to_upper(), UITheme.money(int(o["cash"])), int(o["flux"]) * Balance.FLUX_FAVOR + int(G.shop_bonus("flux")) * int(o["flux"]), int(o["rep"])], UITheme.TEXT)
 		var miss := G.contract_missing(fac)
 		kit.note(("YOU HAVE %d OF THE CUTS: READY." % G.contract_cuts_have(o)) if miss.is_empty() else "STILL NEEDS " + ", ".join(PackedStringArray(miss)) + ".",
 			UITheme.GOOD if miss.is_empty() else UITheme.TEXT_DIM)
