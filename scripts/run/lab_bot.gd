@@ -139,6 +139,11 @@ func step(delta: float) -> void:
 	if th.firing and _reloading and panic:
 		hold = _cooling              # a panic burst, once started, empties the tank
 	var fire := _has_target and not hold and fuel >= 1.0
+	# v0.9.24: Blood Line: with the tank dry and nothing worth swapping to, fire on blood while the pig
+	# has armor or more than half its HP (a human would; the keystone is worth nothing otherwise)
+	if not fire and _has_target and not _cooling and fuel < 1.0 and th.mech("blood_line") > 0.0 \
+			and (p.temp_hp >= 1.0 or p.hp > Balance.PLAYER_MAX_HP / 2):
+		fire = true
 	th.bot_trigger = 1 if fire else 0
 	if th.firing:
 		t_firing += delta
