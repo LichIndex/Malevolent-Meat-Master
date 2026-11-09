@@ -308,6 +308,7 @@ func _feasts() -> void:
 
 # ----------------------------------------------------------------------- orders with a recipient
 func _orders() -> void:
+	# v0.8.2: one list, orders for you and for cats; v0.9.29: cats wear no parts, so every order is yours
 	var G := GameState
 	_rich()
 	for i in 2:
@@ -315,51 +316,29 @@ func _orders() -> void:
 		G.hire_cat()
 	var a := int(G.crew[0]["id"])
 	var b := int(G.crew[1]["id"])
-	check(G.order_ad("grease_bomber") and G.order_ad("frost_miser", a) and G.order_ad("grease_bomber", b), "orders for you and for each cat")
-	check(G.orders().size() == 3 and G.order_list() == ["grease_bomber", "frost_miser", "grease_bomber"], "one list (the same ad can be ordered for two)")
-	check(not G.order_ad("frost_miser", 9999), "not for a cat that isn't on the crew")
+	check(G.order_ad("grease_bomber") and G.order_ad("frost_miser", a) and G.order_ad("grease_bomber", b), "orders placed for you and for each cat")
+	check(G.orders().size() == 2 and G.order_list() == ["grease_bomber", "frost_miser"] and G.orders().all(func(o): return int(o["for"]) == 0), "one list, every order yours (the same ad once)")
+	check(G.order_ad("frost_miser", 9999) and G.orders().size() == 2, "an order for a cat that isn't on the crew is yours too")
 	check(G.order_for_name(0) == "YOU" and G.order_for_name(a) == String(G.crew[0]["name"]).to_upper(), "each order names who it's for")
-	check(int(G.crew_order()["for"]) == a and String(G.crew_farming_ad()["id"]) == "frost_miser", "the crew farms the first order for a cat")
-	G.cycle_order_for(0)                        # (v0.9.17: the same move as <>: the order goes to the next list, for that cat)
-	var moved := G.orders().filter(func(o): return String(o["ad"]) == "grease_bomber" and int(o["for"]) == a)
-	check(moved.size() == 1 and G.list_of(moved[0]) == "cat:%d" % a and G.goals().is_empty(), "FOR: hands an order to the next list (you -> the first cat), and it's for that cat")
-	G.cycle_order_for(G.orders().find(moved[0]))
-	G.cycle_order_for(G.orders().find(G.orders().filter(func(o): return String(o["ad"]) == "grease_bomber" and int(o["for"]) == b)[0]))
-	check(G.goals().size() == 1 and int(G.goals()[0]["for"]) == 0, "and round again, back to you")
-	G.order_ad("frost_miser", b)                # (v0.9.11: every cat has its own list; an order moves within it)
-	var bl := G.goal_list("cat:%d" % b)
-	G.move_order_at(G.orders().find(bl[1]), -1)
-	check(bl.size() == 2 and String(G.goal_list("cat:%d" % b)[0]["ad"]) == "frost_miser", "orders move within a list")
-	G.remove_order_at(G.orders().find(G.goal_list("cat:%d" % b)[0]))      # (the extra order goes again)
-	# a part you wear isn't the cat's to take
+	check(G.crew_order().is_empty() and G.crew_farming_ad().is_empty(), "no order is a cat's; the crew farms yours only with CREW FARMS TOO")
+	G.cycle_order_for(0)
+	check(G.goals().size() == 2 and G.goal_list("cat:%d" % a).is_empty(), "FOR: / <> can't hand a build to a cat's list")
+	G.add_goal({"kind": "mats", "mat": "scrap", "amount": 10}, "cat:%d" % a)
+	check(G.goal_list("cat:%d" % a).size() == 1, "a cat's list still takes its own goals (materials)")
+	# a part you wear is yours; the plan is for you
 	var nozzle := G.make_item(ItemDB.lane_part("fan", 4), 3, [], "")
 	G.stash.append(nozzle)
 	G.equip(int(nozzle["uid"]))
-	var o_frost := G.order_of(a)
+	var o_frost: Dictionary = G.orders()[1]
 	var fm := BuildAds.get_ad("frost_miser")
-	var plan = G._owner_call(a, func(): return G.plan_for_ad(fm))
-	check(int(plan["eq"].get("nozzle", 0)) != int(nozzle["uid"]), "a cat's plan never takes a part you wear")
 	var spare := G.make_item(ItemDB.lane_part(String(fm["lanes"]["nozzle"]), 4), 3, [], "")
 	G.stash.append(spare)
 	var on := G.equip_order(o_frost)
-	check(not on.is_empty() and int(G.crew[0]["equipped"].get("nozzle", 0)) == int(spare["uid"]) and int(G.equipped["nozzle"]) == int(nozzle["uid"]), "WEAR ITS ORDER puts a free part on the cat, yours stays on you")
-	var c0 := BuildAds.check(fm)
-	var c_cat = G._owner_call(b, func(): return BuildAds.check(fm))
-	check(int(c0["have"]) >= int(c_cat["have"]), "a recipient's box counts only what it could wear")
-	# crew_fill leaves another order's parts alone
-	var want_a := G.make_item(ItemDB.lane_part(String(fm["lanes"]["igniter"]), 4), 4, [], "")
-	G.stash.append(want_a)
-	G.crew_strip(b)
-	G.crew_fill(b)
-	check(int(G.crew[1]["equipped"].get("igniter", 0)) != int(want_a["uid"]), "BEST FREE PARTS on one cat skips a part another order wants")
-	# away cats aren't re-equipped
-	G.crew[0]["trip"] = {"dest": "outskirts", "threat": 5, "minutes": 60, "start": G.now(), "end": G.now() + 3600.0, "odds": 1.0}
-	check(G.equip_order(o_frost).is_empty(), "a cat out on a trip isn't re-equipped")
-	G.crew[0].erase("trip")
-	# a dismissed cat's orders go
+	check(not on.is_empty() and int(G.equipped["nozzle"]) == int(spare["uid"]) and (G.crew[0]["equipped"] as Dictionary).is_empty(), "WEAR ITS ORDER dresses you; the cat wears nothing")
+	# a dismissed cat's list goes; the orders stay yours
 	G.dismiss_crew(b)
-	check(G.orders().all(func(o): return int(o["for"]) != b), "letting a cat go drops its orders")
-	# an older 8-Ball: its order and queue are yours, the crew's are the first cat's
+	check(G.orders().size() == 2, "letting a cat go leaves your orders alone")
+	# an older 8-Ball: its order and queue are yours, and so are the crew's (v0.9.29)
 	G.save_game()
 	var raw: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(TEST_SAVE))
 	raw["eightball"].erase("orders")
@@ -372,17 +351,15 @@ func _orders() -> void:
 	f.close()
 	G.load_game()
 	var l: Array = G.orders().map(func(o): return "%s/%s" % [o["ad"], "you" if int(o["for"]) == 0 else "cat"])
-	check(l == ["slow_cooker/you", "slow_cooker_lard/you", "frost_miser/cat", "arc_lancer/cat"] and not G.eightball.has("crew_ad"), "a v0.8.1 8-Ball loads as one list (%s)" % str(l))
-	# matched orders leave the list; the result names the recipient
+	check(l == ["slow_cooker/you", "slow_cooker_lard/you", "frost_miser/you", "arc_lancer/you"] and not G.eightball.has("crew_ad"), "a v0.8.1 8-Ball loads as one list, all yours (%s)" % str(l))
+	# matched orders leave the list
 	_rich()
 	G.cat_queue = ["long"]
 	G.hire_cat()
 	var cat := int(G.crew[0]["id"])
 	G.order_ad("slow_cooker_lard", cat)
-	G._order_after_run([])                      # (v0.9.17: a cat's build on its list is the cat's; <> would make it yours)
-	check(G.orders().size() == 1 and int(G.orders()[0]["for"]) == cat and G.list_of(G.orders()[0]) == "cat:%d" % cat, "a cat's order stays the cat's on its list")
-	G.swap_goal_list(0, "cat:%d" % cat)
-	check(G.goals().size() == 1 and int(G.goals()[0]["for"]) == 0 and String(G._order_after_run([]).get("for", "")) == "YOU", "<> to the 8-Ball's list makes it yours, and its run works it for you")
+	check(G.orders().size() == 1 and int(G.orders()[0]["for"]) == 0 and G.list_of(G.orders()[0]) == "eb", "an order placed for a cat is on your list")
+	check(not G.swap_goal_list(0, "eb") and G.goals().size() == 1, "<> finds no other list that takes a build")
 
 
 # ----------------------------------------------------------------------- SCRAP WHAT NO ORDER WANTS
@@ -471,17 +448,17 @@ func _ui() -> void:
 	await _frames(2)
 	check(bool(G.eightball["scrap_unwanted"]), "switching it on")
 	var row := mt.find_child("goal_0", true, false)
-	var fbt := row.find_child("OrderFor", true, false) as Label if row != null else null      # (v0.9.17: a label; <> moves it)
-	check(fbt != null and fbt.text == "FOR: YOU", "each order on the list says FOR: who")
+	var fbt := row.find_child("OrderFor", true, false) as Label if row != null else null
+	check(row != null and fbt == null, "an order on the list has no FOR: line (v0.9.29: every order is yours)")
 	G.cycle_order_for(0)
 	await _frames(3)
-	check(int(G.orders()[0]["for"]) == int(G.crew[0]["id"]), "and FOR: hands it to the cat")
-	# the crew tab shows the cat's order
+	check(int(G.orders()[0]["for"]) == 0, "and FOR: can't hand it to a cat")
+	# the crew tab shows what makes the cat, not an order
 	hub.show_tab(hub.TAB_CREW)
 	await _frames(2)
 	hub.crew_tab.select(int(G.crew[0]["id"]))
 	await _frames(3)
-	check(hub.crew_tab.find_child("CatOrder", true, false) != null and hub.crew_tab.find_child("WearOrder", true, false) != null, "the crew tab shows the cat's order and WEAR ITS ORDER")
+	check(hub.crew_tab.find_child("CatOrder", true, false) == null and hub.crew_tab.find_child("WearOrder", true, false) == null, "the crew tab shows no cat's order and no WEAR ITS ORDER")
 	hub.queue_free()
 	await _frames(2)
 

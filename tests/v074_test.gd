@@ -146,7 +146,7 @@ func _follows_data() -> void:
 	Balance.REMOTE_TAX = tax
 	check(t.contains("1 cut of meat in 4") and _md("runs").contains("1 cut of meat in 5"), "numbers come from the data: change the Shoggoth's fee and the page follows")
 	var tu: Array = Balance.TIER_UNLOCK.duplicate()
-	Balance.TIER_UNLOCK = [0, 0, 5, 11, 17]
+	Balance.TIER_UNLOCK = [0, 0, 5, 11, 17, 24]
 	var p := _md("parts")
 	Balance.TIER_UNLOCK = tu
 	check(p.contains("T2 at 5, T3 at 11, T4 at 17") and _md("parts").contains("T2 at %d, T3 at %d, T4 at %d" % [tu[2], tu[3], tu[4]]), "(and the tier gates)")

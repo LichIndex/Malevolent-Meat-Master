@@ -157,8 +157,9 @@ func _idle(delta: float) -> void:
 func _rebuild() -> void:
 	_refresh()
 	_extras.clear()
-	_extras.note("POINT AT A CAT IN LINE TO SEE WHAT IT BRINGS. HIRE ONE TO FIGHT FOR YOU ON EXPEDITIONS (CREW TAB): ITS COAT IS ITS KNACK.")
+	_extras.note("POINT AT A CAT IN LINE TO SEE WHAT IT BRINGS. HIRE ONE TO FIGHT FOR YOU ON EXPEDITIONS (CREW TAB): ITS COAT IS ITS KNACK, AND IT ROLLS A TRAIT WHEN HIRED.")
 	_extras.sep()
+	_extras.upgrade_row("crew")                       # v0.9.29: cats wear no parts; training is their strength
 	_extras.upgrade_row("cat_queue")
 	_extras.upgrade_row("five_machine")               # v0.9.7
 	if int(GameState.upgrades.get("five_machine", 0)) >= 1:

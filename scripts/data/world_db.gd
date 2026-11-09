@@ -408,6 +408,9 @@ const UPGRADES := {
 				   "desc": "Range: reach farther destinations.", "cost": {"cash": [500, 2.2], "scrap": 20}},
 	"counter":    {"name": "Serving Counter", "where": "garage", "max": 10, "icon": "icon_counter",
 				   "desc": "Every cut sells for 5% more per level.", "cost": {"cash": [200, 1.55], "bits": 5}, "band": "bits"},
+	# v0.9.29 (F1): cats wear no parts; their trip strength is this building's level (and their coat and trait)
+	"crew":         {"name": "Crew Training", "where": "cats", "max": 10, "icon": "icon_cat",
+				     "desc": "Every crew cat holds 2 threat levels more on its expeditions per level.", "cost": {"cash": [400, 1.6], "bits": 6, "scrap": 4}},
 	"cat_queue":    {"name": "Bigger Counter", "where": "cats", "max": 6, "icon": "icon_cat",
 				     "desc": "+5 cats can wait in line per level.", "cost": {"cash": [150, 1.6], "scrap": 3}, "band": "scrap"},
 	# v0.9.7: high-fives the cat on the counter by itself, at half the rate cats arrive
@@ -501,6 +504,21 @@ const CREW_PERKS := {
 	"hoarder":  {"text": "Exotic materials drop twice as often on its trips", "short": "2x exotic materials", "exo": 1.0},
 	"eldritch": {"text": "Finds keystones twice as often", "short": "2x keystones", "keys": 1.0},
 }
+
+## v0.9.29 (F1): a cat rolls one trait when it's hired; with its coat's knack, it's what makes cats differ.
+##   hold: threat levels it holds more (or fewer); hold_theme: more on that theme's maps;
+##   meat / crates: more of those on its trips; pace_short / pace_long: faster 15- and 60-minute / 4- and 8-hour trips.
+const CREW_TRAITS := {
+	"brave":     {"name": "Brave",     "text": "Holds 2 threat levels more", "hold": 2.0},
+	"glutton":   {"name": "Glutton",   "text": "Brings home 50% more meat, holds 1 level less", "meat": 0.5, "hold": -1.0},
+	"scrounger": {"name": "Scrounger", "text": "Finds 50% more salvage crates", "crates": 0.5},
+	"sprinter":  {"name": "Sprinter",  "text": "Short trips (15 and 60 minutes) get half again as many kills", "pace_short": 1.5},
+	"nightcat":  {"name": "Nightcat",  "text": "Long trips (4 and 8 hours) get a third more kills", "pace_long": 1.34},
+	"plated":    {"name": "Plated",    "text": "Holds 3 levels more on the Armor maps", "hold_theme": "armor", "hold_bonus": 3.0},
+	"shielded":  {"name": "Shielded",  "text": "Holds 3 levels more on the Shield maps", "hold_theme": "shield", "hold_bonus": 3.0},
+	"wader":     {"name": "Wader",     "text": "Holds 3 levels more on the Health maps", "hold_theme": "health", "hold_bonus": 3.0},
+}
+const TRAIT_ORDER := ["brave", "glutton", "scrounger", "sprinter", "nightcat", "plated", "shielded", "wader"]
 
 const CREW_NAMES := ["Whiskers", "Mittens", "Biscuit", "Cinder", "Soot", "Ember", "Gristle", "Marrow",
 	"Smudge", "Clawdia", "Pickles", "Rusty", "Chonk", "Sizzle", "Brisket", "Tater", "Ash", "Mr. Bones",

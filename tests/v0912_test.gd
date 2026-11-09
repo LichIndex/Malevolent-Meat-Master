@@ -200,4 +200,4 @@ func _cat_loadouts() -> void:
 func _guide() -> void:
 	var md := Wiki.markdown()
 	check(md.contains("The next order comes 5 minutes later"), "the guide says 5 minutes")
-	check(md.contains("SCRAP SHOWN takes keystones") and md.contains("an order for a cat keeps none"), "and that SCRAP SHOWN takes keystones and a cat's order keeps no loadout")
+	check(md.contains("SCRAP SHOWN takes keystones") and md.contains("every order is yours"), "and that SCRAP SHOWN takes keystones and every order is yours (v0.9.29)")

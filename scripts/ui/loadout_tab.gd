@@ -18,7 +18,7 @@ var _sel := {"kind": "slot", "slot": "line"}
 var _filter_ids := ["", "line", "nozzle", "chassis", "pump", "igniter", "filter", "shroud", "set"]
 var _filter_i := 0
 var _show: OptionButton              # v0.6.7: all / unequipped / equipped / locked / fails the loot filter (v0.7.0: / on the crew)
-var _show_ids := ["all", "unequipped", "equipped", "crew", "locked", "unlocked", "exotic", "keystone", "filtered", "unwanted"]     # v0.9.7: + unlocked, exotics, keystones; v0.9.17: + no order wants
+var _show_ids := ["all", "unequipped", "equipped", "locked", "unlocked", "exotic", "keystone", "filtered", "unwanted"]     # (v0.9.29: ON THE CREW is gone; cats wear no parts)     # v0.9.7: + unlocked, exotics, keystones; v0.9.17: + no order wants
 var _show_i := 0
 var _tier: OptionButton
 const TIER_SETS := [[], [0], [1], [2], [3], [4], [0, 1, 2], [0, 1, 2, 3]]
@@ -81,7 +81,7 @@ func _ready() -> void:
 	var mh := HBoxContainer.new()
 	mh.add_theme_constant_override("separation", 3)
 	mid.add_child(mh)
-	_show = _dropdown(["ALL PARTS", "UNEQUIPPED", "EQUIPPED", "ON THE CREW", "LOCKED", "UNLOCKED", "EXOTICS", "KEYSTONES", "FAILS LOOT FILTER", "NO ORDER WANTS"], 1.4)
+	_show = _dropdown(["ALL PARTS", "UNEQUIPPED", "EQUIPPED", "LOCKED", "UNLOCKED", "EXOTICS", "KEYSTONES", "FAILS LOOT FILTER", "NO ORDER WANTS"], 1.4)
 	_show.tooltip_text = "Which parts the list shows. UNEQUIPPED: worn by nobody (not you, not the crew). UNLOCKED: not locked by you or an order. FAILS LOOT FILTER shows what your loot filter would scrap, NO ORDER WANTS what no order on any list wants: clean the stash with SCRAP SHOWN."
 	_show.item_selected.connect(func(i):
 		_show_i = i
@@ -307,13 +307,10 @@ func _item_matches_filter(it: Dictionary) -> bool:
 	var uid := int(it["uid"])
 	match _show_ids[_show_i]:
 		"unequipped":
-			if GameState.is_equipped(uid) or not GameState.crew_of(uid).is_empty():
+			if GameState.is_equipped(uid):
 				return false
 		"equipped":
 			if not GameState.is_equipped(uid):
-				return false
-		"crew":
-			if GameState.crew_of(uid).is_empty():
 				return false
 		"locked":
 			if not GameState.is_locked(it):

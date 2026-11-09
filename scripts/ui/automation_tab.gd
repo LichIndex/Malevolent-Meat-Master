@@ -311,8 +311,7 @@ func _goal_card(kit: PanelKit, i: int, g: Dictionary, active: Dictionary) -> voi
 	var bb := _btn("BUDGET: " + G.goal_budget_text(g).to_upper(), "GoalBudget", func(): G.cycle_goal_budget(i, which), 0)
 	bb.tooltip_text = "How long it works this goal: until it's done, a number of runs (trips for the crew), minutes of runs, or (a build) until every part it wears is at your top tier. Press to go round them."
 	row2.add_child(bb)
-	if G.goal_kind(g) == "gear":
-		# v0.9.17: whose build it is follows its list: <> moves it (FOR: was the same move)
+	if G.goal_kind(g) == "gear" and int(g.get("for", 0)) > 0:          # (v0.9.29: never; builds are yours. Kept for an odd save)
 		var fl := UITheme.label("FOR: %s" % G.order_for_name(int(g.get("for", 0))), 13, UITheme.TEXT_DIM)
 		fl.name = "OrderFor"
 		fl.tooltip_text = "Who gets this build: the list it's on (<> moves it to the next list, the 8-Ball's or a cat's)."

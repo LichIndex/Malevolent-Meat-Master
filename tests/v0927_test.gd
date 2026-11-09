@@ -60,7 +60,7 @@ func _identity() -> void:
 
 func _buildings() -> void:
 	var U := WorldDB.UPGRADES
-	check(U.size() == 11, "eleven buildings (%d)" % U.size())
+	check(U.size() == 12, "twelve buildings (eleven, and v0.9.29's Crew Training) (%d)" % U.size())
 	for id in ["freezer", "taste_spicy", "taste_sweet", "taste_savory", "cap_breaker", "vat_scrap", "vat_bits", "vat_chem"]:
 		check(not U.has(id) and WorldDB.RETIRED_UPGRADES.has(id), "%s is retired" % id)
 	check(U.has("yard") and String(U["yard"]["where"]) == "yard" and int(U["yard"]["max"]) == 10 and U["yard"]["band"] is Array and U["yard"]["band"].size() == 3, "the Salvage Yard is in the yard, 10 levels and a band of all three materials")
@@ -68,7 +68,7 @@ func _buildings() -> void:
 	check(int(c.get("scrap", 0)) > 0 and int(c.get("bits", 0)) > 0 and int(c.get("chem", 0)) > 0, "it costs all three materials (%s)" % str(c))
 	var G := GameState
 	G.new_game()
-	check(G.upgrades.size() == 11 and G.upgrades.has("yard") and not G.upgrades.has("freezer"), "a new game has the eleven and nothing else")
+	check(G.upgrades.size() == 12 and G.upgrades.has("yard") and not G.upgrades.has("freezer"), "a new game has the twelve and nothing else")
 
 
 func _kitchen() -> void:

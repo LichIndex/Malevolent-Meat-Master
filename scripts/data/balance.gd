@@ -359,6 +359,11 @@ static var CREW_TRIP_PACE := [1.0, 0.85, 0.65, 0.5]
 ## and S4m with one slot back to a starter part (29 kits, 0.4 threat levels rms, 1.2 at worst).
 static var CREW_HOLD_SLOPE := 0.65
 static var CREW_HOLD_ICPT := -0.12
+## v0.9.29 (F1): cats wear no parts. A cat holds CREW_HOLD_BASE + CREW_HOLD_PER_LEVEL x the Crew Training
+## building's level (WorldDB.UPGRADES "crew"), plus its trait (WorldDB.CREW_TRAITS): level 10 holds 24,
+## about what a full T4 kit held in the lab.
+static var CREW_HOLD_BASE := 4.0
+static var CREW_HOLD_PER_LEVEL := 2.0
 static var CREW_EXP_DUTY := 1.13         # share of the time it can fire before the heat stops it
 static var CREW_EXP_FUEL := 1.87         # fuel a minute (tank capacity + regen) against the flow, at most 1
 static var CREW_EXP_MIX := 1.13          # the best fuel against health, shields and armor, against the first tank's

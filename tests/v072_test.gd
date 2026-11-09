@@ -96,69 +96,40 @@ func _crew_marks() -> void:
 	var G := GameState
 	_fresh()
 	var a := G.hire_cat()
-	var b := G.hire_cat()
 	var pa := _part("lance", 2)
-	var pb := _part("fan", 2)
 	G.crew_assign(int(a["id"]), int(pa["uid"]))
-	G.crew_assign(int(b["id"]), int(pb["uid"]))
 	var ra := ItemRow.make(pa)
-	var rb := ItemRow.make(pb)
 	add_child(ra)
-	add_child(rb)
 	await _frames(1)
 	var ma := ra.marks.get_node_or_null("mark_crew") as TextureRect
-	var mb := rb.marks.get_node_or_null("mark_crew") as TextureRect
-	check(ma != null and mb != null and ra.crew_id == int(a["id"]) and rb.crew_id == int(b["id"]), "a part a cat wears is marked with that cat")
-	check(ma.texture == Art.frame_texture(WorldDB.CATS["tuxedo"]["art"], 0) and mb.texture == Art.frame_texture(WorldDB.CATS["calico"]["art"], 0) and ma.texture != mb.texture,
-		"the marker is the wearer's own picture (tuxedo, calico), not one icon for all")
-	check(ma.custom_minimum_size.x >= 20.0, "(and big enough to tell them apart)")
-	check(ra.tooltip_text.contains("Worn by %s" % a["name"]) and ra.tooltip_text.contains("can't be scrapped"), "the tip names the cat and says it can't be scrapped")
+	check(ma == null and ra.crew_id == 0 and not ra.tooltip_text.contains("Worn by"), "v0.9.29: no part is a cat's, so nothing wears the crew mark")
 	ra.queue_free()
-	rb.queue_free()
 
 
-# ----------------------------------------------------------------------- never scrapped
+# ----------------------------------------------------------------------- scrapping (v0.9.29: no cat holds a part back)
 func _no_scrap() -> void:
 	var G := GameState
 	_fresh()
 	var home := G.hire_cat()
 	var away := G.hire_cat()
-	var ph := _part("lance", 1, 1)       # junk-ish, so every mass route would take it
+	var ph := _part("lance", 1, 1)
 	var pa := _part("fan", 1, 1)
-	var mod := _part("gusher", 1, 1)    # (v0.9.7: a second part on the cat at home, where a tank mod was)
 	G.crew_assign(int(home["id"]), int(ph["uid"]))
-	G.crew_assign(int(home["id"]), int(mod["uid"]))
 	G.crew_assign(int(away["id"]), int(pa["uid"]))
 	G.crew_send(int(away["id"]), "outskirts", 2, 60)
-	var uids := [int(ph["uid"]), int(pa["uid"]), int(mod["uid"])]
-	var ok := true
-	for u in uids:
-		var it := G.find_item(u)
-		if G.can_scrap(it) or G.mass_scrap_ok(it) or G.scrap(u) != 0 or G.find_item(u).is_empty():
-			ok = false
-	check(ok, "a part (or tank mod) on a cat at home or away can't be scrapped one at a time")
-	G.scrap_many(uids)
-	check(uids.all(func(u): return not G.find_item(u).is_empty()), "nor mass-scrapped")
-	G.loot_filter = G._sanitize_loot_filter({"on": true, "tiers": [4]})
-	G.salvage_by_filter()
-	check(uids.all(func(u): return not G.find_item(u).is_empty()), "nor salvaged by the loot filter's SALVAGE NOW")
-	G.reset_loot_filter()
+	var uids := [int(ph["uid"]), int(pa["uid"])]
+	check(uids.all(func(u): return G.can_scrap(G.find_item(u)) and G.mass_scrap_ok(G.find_item(u))), "parts offered to cats stay free: they can be scrapped (v0.9.29: cats wear none)")
 	var hub = load("res://scenes/hub.tscn").instantiate()
 	add_child(hub)
 	await _frames(3)
 	hub.show_tab(hub.TAB_LOADOUT)
 	await _frames(2)
 	var tab: LoadoutTab = hub.loadout_tab
-	tab._show.select(tab._show_ids.find("crew"))
-	tab._show.item_selected.emit(tab._show_ids.find("crew"))        # ON THE CREW
-	await _frames(2)
-	tab._refresh_mass()
-	check(not tab._mass_uids.any(func(u): return uids.has(int(u))) and tab._mass.disabled, "SCRAP SHOWN on the crew's parts has nothing to scrap")
-	# (v0.9.17: SCRAP JUNK is gone; SCRAP SHOWN is the one bulk scrap, and the crew's parts are never in its list)
+	check(not tab._show_ids.has("crew") and not RefineTab.SHOW_IDS.has("crew"), "the SHOW filters have no ON THE CREW any more")
 	tab._select({"kind": "item", "uid": int(ph["uid"])})
 	await _frames(2)
 	var txt := _text(tab._details)
-	check(not txt.contains("SCRAP  +") and not txt.contains("BREAK DOWN") and txt.contains("CAN'T BE SCRAPPED"), "its details offer no SCRAP and say why")
+	check(not txt.contains("CAN'T BE SCRAPPED"), "its details don't say a cat holds it")
 	hub.queue_free()
 	await _frames(2)
 	G.crew_recall(int(away["id"]))

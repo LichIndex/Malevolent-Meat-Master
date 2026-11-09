@@ -62,7 +62,7 @@ func _curve_and_tiers() -> void:
 	var t := []
 	for th in [0.0, 5.9, 6.0, 11.9, 12.0, 15.9, 16.0, 30.0]:
 		t.append(Balance.tier_for_threat(th))
-	check(t == [1, 1, 2, 2, 3, 3, 4, 4], "tiers unlock at threat 6 / 12 / 16 (%s)" % str(t))
+	check(t == [1, 1, 2, 2, 3, 3, 4, 5], "tiers unlock at threat 6 / 12 / 16 (and T5 to craft at 24, v0.9.28) (%s)" % str(t))
 	var G := GameState
 	G.stats["best_threat"] = 11
 	check(G.max_craft_tier() == 2, "best threat 11 crafts up to T2")

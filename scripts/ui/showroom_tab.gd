@@ -348,16 +348,8 @@ func _order(k: PanelKit, ad: Dictionary, col: Color) -> void:
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 8)
 	k.add_child(row)
-	# v0.8.2: who it's for (you or a cat on the crew)
-	var fb := UITheme.button("FOR: %s" % who)
-	fb.name = "OrderFor"
-	fb.custom_minimum_size = Vector2(150, 42)
-	fb.add_theme_font_size_override("font_size", 15)
-	fb.clip_text = true
-	fb.disabled = GameState.crew.is_empty()
-	fb.tooltip_text = "Who the build is for: you, or a cat on the crew (press to go round them). The 8-Ball farms, crafts and puts the parts on whoever it's for." if not GameState.crew.is_empty() else "Hire cats at the cat counter to order builds for them too."
-	fb.pressed.connect(_cycle_for)
-	row.add_child(fb)
+	# (v0.8.2's FOR: you / a cat went in v0.9.29: cats wear no parts, so every order is yours)
+	order_for = 0
 	var label := "ORDER IT" if order_for <= 0 else "ORDER IT FOR %s" % who
 	var tip := "Hand this ad to the Magic 8-Ball for %s (hired for free if it isn't yet). Switch it on with B or on the Map tab." % who.to_lower()
 	if pos == 0:
@@ -447,14 +439,6 @@ func _on_order(id: String) -> void:
 	else:
 		GameState.order_ad(id, order_for)
 		Sfx.play("buy", -6.0)
-	_rebuild()
-
-
-## v0.8.2: you, then each cat on the crew.
-func _cycle_for() -> void:
-	var r := GameState.order_recipients()
-	order_for = int(r[(r.find(order_for) + 1) % r.size()])
-	Sfx.play("ui_click", -8.0)
 	_rebuild()
 
 

@@ -125,23 +125,28 @@ func _lists() -> void:
 	# the crew's list
 	var cat := _cat()
 	G.order_ad("slow_cooker_lard", cat)
-	check(G.crew_goals().size() == 1 and G.list_of(G.crew_goals()[0]) == "cat:%d" % cat and G.orders().size() == 2, "a build for a cat goes on its own list (v0.9.11)")
-	check(G.crew_order().get("ad", "") == "slow_cooker_lard" and G.order_of(cat).get("ad", "") == "slow_cooker_lard", "it's the crew's order, and the cat's")
-	check(G.add_goal({"kind": "mats", "mat": "chem", "amount": 3000}, "crew") and G.crew_goals().size() == 2, "goals can go on the crew's list")
+	check(G.crew_goals().is_empty() and G.orders().size() == 2 and G.list_of(G.orders()[1]) == "eb", "a build ordered for a cat goes on your list (v0.9.29: cats wear no parts)")
+	check(G.crew_order().is_empty() and G.order_of(0).get("ad", "") == "grease_bomber", "no order is a cat's")
+	check(G.add_goal({"kind": "mats", "mat": "chem", "amount": 3000}, "crew") and G.crew_goals().size() == 1, "goals can go on the crew's list")
 	check(not G.add_goal({"kind": "threat", "threat": 20, "dest": ""}, "crew"), "not a best-threat goal: crew trips don't raise it")
 	G.add_goal({"kind": "threat", "threat": 20, "dest": ""})
 	var ti := G.goals().size() - 1
-	check(not G.swap_goal_list(ti, "eb") and G.goals().size() == 4, "nor can one be handed to the crew")
-	check(G.swap_goal_list(1, "crew") and G.crew_goals().size() == 1 and G.goal_kind(G.goals()[-1]) == "mats", "⇄ hands a goal to the other list")
+	check(not G.swap_goal_list(ti, "eb") and G.goals().size() == 5, "nor can one be handed to the crew")
+	check(not G.swap_goal_list(G.goals().find(G.orders()[0]), "eb") and G.goals().size() == 5, "nor a build (v0.9.29)")
+	var mi := -1
+	for i in G.crew_goals().size():
+		if G.goal_kind(G.crew_goals()[i]) == "mats":
+			mi = i
+	check(mi >= 0 and G.swap_goal_list(mi, "crew") and G.crew_goals().is_empty() and G.goal_kind(G.goals()[-1]) == "mats", "⇄ hands a goal to the other list")
 	G.remove_goal_at(G.goals().size() - 1)
 	G.dismiss_crew(cat)
-	check(G.crew_goals().is_empty() and G.orders().size() == 1, "letting a cat go drops its orders, not the other goals")
+	check(G.crew_goals().is_empty() and G.orders().size() == 2, "letting a cat go drops its list, not your orders")
 	G.hold_goal_at(0, true)
 	check(G.goal_paused(G.goals()[0]) and G.goal_status(G.goals()[0]) == "paused by you", "a goal can be paused by hand")
 	G.hold_goal_at(0, false)
 	check(not G.goal_paused(G.goals()[0]), "and resumed")
 	G.remove_goal_at(0)
-	check(G.goals().size() == 3, "and removed")
+	check(G.goals().size() == 4, "and removed (v0.9.29: the cat's build is on this list)")
 
 
 # ----------------------------------------------------------------------- plans
@@ -606,10 +611,10 @@ func _saves() -> void:
 	G.set_keep_cash(25000)
 	G.save_game()
 	G.load_game()
-	check(G.goals().size() == 3 and G.goal_kind(G.goals()[1]) == "contract" and int(G.goals()[2]["count"]) == 2 and G.goal_paused(G.goals()[0]),
-		"the 8-Ball's list, its targets and pauses survive a save")
+	check(G.goals().size() == 4 and G.goal_kind(G.goals()[1]) == "contract" and int(G.goals()[2]["count"]) == 2 and G.goal_paused(G.goals()[0]),
+		"the 8-Ball's list, its targets and pauses survive a save (v0.9.29: the cat's build is on it too)")
 	check(int(G.goals()[1]["adj"]) == 2 and String(G.goals()[2]["budget"]) == "runs" and int(G.goals()[2]["budget_n"]) == 10, "and threat cuts and budgets")
-	check(G.crew_goals().size() == 2 and String(G.crew_goals()[0]["fac"]) == "" and G.crew_order().get("ad", "") == "slow_cooker_lard", "so does the crew's list")
+	check(G.crew_goals().size() == 1 and String(G.crew_goals()[0]["fac"]) == "" and G.orders().size() == 2 and G.crew_order().is_empty(), "so does the crew's list (its build is yours, v0.9.29)")
 	check(G.start_mode() == "push" and String(G.eightball["idle"]) == "help" and String(G.eightball["crew_idle"]) == "stop" and bool(G.eightball["gauntlet"])
 		and bool(G.eightball["temper"]) and G.keep_cash == 25000, "and every setting")
 	# an older 8-Ball: one list; with CREW FARMS on, the cats' orders become the crew's
@@ -624,7 +629,7 @@ func _saves() -> void:
 	f.store_string(JSON.stringify(d))
 	f.close()
 	G.load_game()
-	check(G.goals().size() == 2 and G.crew_goals().size() == 1 and int(G.crew_goals()[0]["for"]) == cat, "an older save with CREW FARMS on: the cats' orders move to the crew's list")
+	check(G.goals().size() == 3 and G.crew_goals().is_empty() and G.orders().all(func(o): return int(o["for"]) == 0), "an older save with CREW FARMS on: the cats' orders are yours (v0.9.29)")
 	check(G.start_mode() == "push", "and it starts as high as it may (v0.9.11)")
 	eb["crew_farm"] = false
 	f = FileAccess.open(TEST_SAVE, FileAccess.WRITE)

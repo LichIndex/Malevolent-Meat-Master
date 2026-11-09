@@ -89,13 +89,13 @@ func _equip_best() -> void:
 	var free := G.make_item(ItemDB.lane_part("gusher", 3), 3, [], "")
 	G.stash.append(free)
 	r = G.equip_best(ia)
-	check(not (r["on"] as Array).is_empty() and int(a["equipped"].get("line", 0)) == int(free["uid"]), "EQUIP BEST for a cat with no order takes the best free parts")
+	check((r["on"] as Array).is_empty() and (a["equipped"] as Dictionary).is_empty() and not G.find_item(int(free["uid"])).is_empty(), "EQUIP BEST for a cat dresses nothing (v0.9.29: cats wear no parts)")
 	G.order_ad("frost_miser", ib)
 	var fm := BuildAds.get_ad("frost_miser")
 	var want := G.make_item(ItemDB.lane_part(String(fm["lanes"]["nozzle"]), 4), 3, [], "")
 	G.stash.append(want)
 	r = G.equip_best(ib)
-	check(int(b["equipped"].get("nozzle", 0)) == int(want["uid"]) and String(r["ad"]) == String(fm["product"]), "EQUIP BEST for a cat with an order dresses it for the order")
+	check((b["equipped"] as Dictionary).is_empty() and String(r["ad"]) == "" and G.order_list().has("frost_miser") and G.orders().all(func(o): return int(o["for"]) == 0), "an order for a cat is yours; the cat stays bare (%s)" % str(G.order_list()))
 	b["trip"] = {"dest": "outskirts", "threat": 5, "minutes": 60, "start": G.now(), "end": G.now() + 3600.0, "odds": 1.0}
 	r = G.equip_best(ib)
 	check((r["on"] as Array).is_empty(), "a cat that's away isn't dressed")
@@ -110,12 +110,10 @@ func _lists() -> void:
 	var cat := G.hire_cat()
 	var cid := int(cat["id"])
 	G.order_ad("grease_bomber", 0)
-	var g: Dictionary = G.goals()[0]
-	check(G.swap_goal_list(0, "eb") and G.goals().is_empty() and G.cat_goals(cid).size() == 1 and int(G.cat_goals(cid)[0]["for"]) == cid, "<> moves your build to the cat's list and it becomes the cat's")
-	check(G.order_loadout_index({"ad": "grease_bomber", "for": 0}) < 0, "its order loadout went with it (a cat's order keeps none)")
-	check(G.swap_goal_list(0, "cat:%d" % cid) and G.goals().size() == 1 and int(G.goals()[0]["for"]) == 0, "and back to the 8-Ball's list it's yours again")
+	check(not G.swap_goal_list(0, "eb") and G.goals().size() == 1 and G.cat_goals(cid).is_empty(), "<> can't move a build to a cat's list (v0.9.29: cats wear no parts)")
+	check(G.order_loadout_index({"ad": "grease_bomber", "for": 0}) >= 0, "its order loadout stays")
 	G.cycle_order_for(0)
-	check(G.goals().is_empty() and int(G.cat_goals(cid)[0]["for"]) == cid, "FOR: is the same move")
+	check(G.goals().size() == 1 and int(G.goals()[0]["for"]) == 0 and G.cat_goals(cid).is_empty(), "FOR: is the same move: nowhere to go")
 
 
 func _ui() -> void:
@@ -157,7 +155,7 @@ func _ui() -> void:
 	await _frames(3)
 	var row := mt.find_child("goal_0", true, false)
 	var fl := row.find_child("OrderFor", true, false) if row != null else null
-	check(fl != null and fl is Label, "an order's FOR: is a label (<> moves it)")
+	check(row != null and fl == null, "an order has no FOR: line (v0.9.29: every order is yours)")
 	# Kitchen: EVERY RUN beside COOK IT
 	hub.show_tab(hub.TAB_PRODUCTION)
 	await _frames(2)
@@ -179,7 +177,7 @@ func _ui() -> void:
 	hub.crew_tab.select(int(cat["id"]))
 	await _frames(3)
 	var fill := hub.crew_tab.find_child("fill", true, false) as Button
-	check(fill != null and fill.text == "EQUIP BEST: FREE PARTS", "the Crew tab's fill is EQUIP BEST: FREE PARTS")
+	check(fill == null, "the Crew tab has no EQUIP BEST: FREE PARTS (v0.9.29: cats wear no parts)")
 	hub.show_tab(hub.TAB_SHOWROOM)
 	await _frames(2)
 	hub.showroom_tab.show_ad("grease_bomber")

@@ -2,7 +2,8 @@ extends Node
 ## v0.9.29 checks (the cats and the reset): the build's identity; the counter shows the next three coats
 ## coming and they arrive in that order, a lure re-rolls them (F2); the High-Five Machine has no off
 ## switch, its stops are its setting (F2); the first New Truck is offered from best threat 15 with a
-## smaller purse, full pay from 20, later trucks from 20 (F3); the guide.
+## smaller purse, full pay from 20, later trucks from 20 (F3); cats wear no parts: Crew Training, coats and
+## traits make a cat, orders are yours, an old save's cat kits go back to the stash (F1); the guide.
 ##   godot --headless --path . res://tests/v0929_test.tscn
 
 const TEST_SAVE := "user://v0929_test_save.json"
@@ -32,6 +33,8 @@ func _ready() -> void:
 	_coming()
 	_machine()
 	_first_truck()
+	_bare_cats()
+	_cat_save()
 	await _counter_ui()
 	_guide()
 	GameState.autosave = false
@@ -167,6 +170,86 @@ func _first_truck() -> void:
 	check(G.can_new_truck() and not bool(G.berries_now()["early"]) and int(G.berries_now()["total"]) == 10, "at 20: offered, the full price")
 
 
+func _bare_cats() -> void:
+	var G := GameState
+	G.new_game()
+	check(WorldDB.UPGRADES.has("crew") and String(WorldDB.UPGRADES["crew"]["where"]) == "cats" and int(WorldDB.UPGRADES["crew"]["max"]) == 10 and WorldDB.UPGRADES.size() == 12, "Crew Training at the cat counter, 10 levels; twelve buildings")
+	check(WorldDB.CREW_TRAITS.size() == 8 and WorldDB.TRAIT_ORDER.size() == 8 and WorldDB.TRAIT_ORDER.all(func(t): return WorldDB.CREW_TRAITS.has(t)), "eight traits")
+	G.cash = 100000
+	G.cat_queue = ["short", "long", "tuxedo"]
+	var e := G.hire_cat()
+	check(not e.is_empty() and WorldDB.CREW_TRAITS.has(String(e.get("trait", ""))) and (e["equipped"] as Dictionary).is_empty() and (e["tanks"] as Array).is_empty(), "a hired cat rolls a trait and wears nothing (%s)" % String(e.get("trait", "")))
+	e["trait"] = "brave"
+	check(is_equal_approx(G.crew_hold(e, "outskirts"), Balance.CREW_HOLD_BASE + 2.0), "a Brave cat with no training holds %d + 2" % int(Balance.CREW_HOLD_BASE))
+	G.upgrades["crew"] = 10
+	check(is_equal_approx(G.crew_hold(e, "outskirts"), Balance.CREW_HOLD_BASE + 10.0 * Balance.CREW_HOLD_PER_LEVEL + 2.0), "training 10: +%d" % int(10.0 * Balance.CREW_HOLD_PER_LEVEL))
+	e["trait"] = "plated"
+	check(is_equal_approx(G.crew_hold(e, "rust_flats") - G.crew_hold(e, "outskirts"), 3.0), "a Plated cat holds 3 more on the Armor maps")
+	e["trait"] = "glutton"
+	check(is_equal_approx(G.crew_hold(e, "outskirts"), Balance.CREW_HOLD_BASE + 10.0 * Balance.CREW_HOLD_PER_LEVEL - 1.0), "a Glutton holds 1 less")
+	var k_plain := G.crew_trip_kills(20.0, 18.0, 15)
+	check(G.crew_trip_kills(20.0, 18.0, 15, "sprinter") == int(round(k_plain * 1.5)) and G.crew_trip_kills(20.0, 18.0, 480, "sprinter") == G.crew_trip_kills(20.0, 18.0, 480), "a Sprinter gets half again the kills on a 15-minute trip, none extra on an 8-hour one")
+	check(G.crew_trip_kills(20.0, 18.0, 480, "nightcat") > G.crew_trip_kills(20.0, 18.0, 480) and G.crew_trip_kills(20.0, 18.0, 15, "nightcat") == k_plain, "a Nightcat the long trips")
+	var ex0 := G.crew_expect("short", "outskirts", 18, 500)
+	var exg := G.crew_expect("short", "outskirts", 18, 500, "glutton")
+	var exs := G.crew_expect("short", "outskirts", 18, 500, "scrounger")
+	check(int(exg["cuts"]) > int(ex0["cuts"]) and float(exs["crates"]) > float(ex0["crates"]), "a Glutton expects more meat, a Scrounger more crates")
+	var rr := RandomNumberGenerator.new()
+	rr.seed = 5
+	var h0 := G.crew_haul("short", "outskirts", 18, 2000, rr, "")
+	rr.seed = 5
+	var hs := G.crew_haul("short", "outskirts", 18, 2000, rr, "scrounger")
+	check((hs["salvage"] as Array).size() > (h0["salvage"] as Array).size(), "and a Scrounger's haul has more crates (%d to %d)" % [(hs["salvage"] as Array).size(), (h0["salvage"] as Array).size()])
+	# no kits
+	var it := G.make_item("line_gusher_t3", 2, [])
+	G.stash.append(it)
+	check(not G.crew_assign(int(e["id"]), int(it["uid"])) and G.crew_of(int(it["uid"])).is_empty() and (e["equipped"] as Dictionary).is_empty(), "a part can't be put on a cat")
+	check(G.order_recipients() == [0] and not G.crew_can("gear"), "orders are yours alone; a cat's list takes no builds")
+	var ad_id := String(BuildAds.ids()[0])
+	check(G.order_ad(ad_id, int(e["id"])) and G.orders().any(func(o): return String(o["ad"]) == ad_id and int(o["for"]) == 0), "an order placed for a cat is yours")
+	# the planner's numbers
+	G.cash = 100000
+	check(G.buy_upgrade("crew") == false and int(G.upgrades["crew"]) == 10, "training tops at 10")
+	G.upgrades["crew"] = 0
+	G.mats["bits"] = 500.0
+	G.mats["scrap"] = 500.0
+	check(G.buy_upgrade("crew") and int(G.upgrades["crew"]) == 1, "and is bought like any building")
+	var labels: Array = []
+	G.hire_overseer()
+	for o in G.overseer_options():
+		labels.append(String(o["label"]))
+	check(labels.any(func(l): return String(l).begins_with("Crew Training level")), "the Overseer buys it (the cat counter group)")
+
+
+func _cat_save() -> void:
+	var G := GameState
+	G.new_game()
+	G.cash = 100000
+	G.cat_queue = ["short"]
+	var e := G.hire_cat()
+	var it := G.make_item("line_gusher_t3", 2, [])
+	G.stash.append(it)
+	var n := G.stash.size()
+	G.save_game()
+	var path := G.save_path
+	var d: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(path))
+	d["crew"][0]["equipped"] = {"line": it["uid"]}
+	d["crew"][0]["tanks"] = [{"fuel": "fuel_lard"}]
+	d["crew"][0].erase("trait")
+	d["eightball"] = {"on": true, "since": 0.0, "runs": 0, "orders": [], "cat_goals": {str(int(e["id"])): [{"ad": String(BuildAds.ids()[0]), "for": int(e["id"])}]}}
+	var f := FileAccess.open(path, FileAccess.WRITE)
+	f.store_string(JSON.stringify(d))
+	f.close()
+	G.load_game()
+	var c: Dictionary = G.crew[0]
+	check((c["equipped"] as Dictionary).is_empty() and (c["tanks"] as Array).is_empty() and WorldDB.CREW_TRAITS.has(String(c.get("trait", ""))), "an old save's cat loads bare, with a trait")
+	check(G.stash.size() == n and G.find_item(int(it["uid"])).size() > 0 and G.crew_of(int(it["uid"])).is_empty(), "its part is in the stash, nobody's")
+	check(G.load_notes.any(func(x): return String(x).begins_with("Cats wear no parts now")), "the load says so")
+	var gear := G.orders().filter(func(o): return G.goal_kind(o) == "gear")
+	check(gear.size() == 1 and int(gear[0]["for"]) == 0 and G.cat_goals(int(e["id"])).is_empty(), "its build order became yours (%d orders)" % gear.size())
+	check(G.load_notes.any(func(x): return String(x).contains("build order")), "and the load says that too")
+
+
 func _counter_ui() -> void:
 	var G := GameState
 	G.new_game()
@@ -200,3 +283,4 @@ func _guide() -> void:
 	var md := Wiki.markdown()
 	check(md.contains("Coming next") and md.contains("WORTH THE WAIT"), "the guide has the coming coats")
 	check(md.contains("The first truck comes early") and md.contains("no off switch"), "and the early truck and the machine")
+	check(md.contains("Cats wear no parts") and md.contains("**Nightcat**") and md.contains("Crew Training"), "and bare cats with traits")

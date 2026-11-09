@@ -100,23 +100,23 @@ func _cat_lists() -> void:
 	check(G.cat_goals(ia).size() == 1 and G.cat_goals(ib).is_empty(), "the first cat hired takes the goals set before")
 	G.add_goal({"kind": "mats", "mat": "bits", "amount": 999999}, "cat:%d" % ib)
 	G.order_ad("grease_bomber", ib)
-	check(G.cat_goals(ib).size() == 2 and G.list_of(G.cat_goals(ib)[1]) == "cat:%d" % ib and G.goals().is_empty(), "an order for a cat goes on its own list")
-	check(G.crew_goals().size() == 3, "crew_goals() is every cat's list")
+	check(G.cat_goals(ib).size() == 1 and G.goals().size() == 1 and int(G.goals()[0]["for"]) == 0, "an order for a cat goes on your list (v0.9.29: cats wear no parts)")
+	check(G.crew_goals().size() == 2, "crew_goals() is every cat's list")
 	var pa := G.crew_plan(ia)
 	var pb := G.crew_plan(ib)
 	check(G.goal_kind(pa["goal"]) == "mats" and String(pa["goal"]["mat"]) == "chem" and G.goal_kind(pb["goal"]) == "mats" and String(pb["goal"]["mat"]) == "bits",
 		"each cat works its own list (%s, %s)" % [G.goal_label(pa["goal"]), G.goal_label(pb["goal"])])
 	check(G.list_name("cat:%d" % ia) == "%s's" % a["name"], "a list has its cat's name")
-	check(G.swap_goal_list(0, "cat:%d" % ia) and G.cat_goals(ib).size() == 3 and G.cat_goals(ia).is_empty(), "<> hands a goal to the next list")
-	check(G.swap_goal_list(2, "cat:%d" % ib) and G.goals().size() == 1, "and from the last cat back to the 8-Ball's")
+	check(G.swap_goal_list(0, "cat:%d" % ia) and G.cat_goals(ib).size() == 2 and G.cat_goals(ia).is_empty(), "<> hands a goal to the next list")
+	check(G.swap_goal_list(1, "cat:%d" % ib) and G.goals().size() == 2, "and from the last cat back to the 8-Ball's")
 	# saved, and an older save's one crew list
 	var d := _save_dict()
-	check(G._load_data(d.duplicate(true)) and G.cat_goals(ib).size() == 2 and G.goals().size() == 1, "every cat's list is saved")
+	check(G._load_data(d.duplicate(true)) and G.cat_goals(ib).size() == 1 and G.goals().size() == 2, "every cat's list is saved")
 	var eb: Dictionary = d["eightball"]
 	eb.erase("cat_goals")
 	eb["crew_goals"] = [{"kind": "mats", "mat": "scrap", "amount": 500}, {"ad": "fry_cook", "for": ia}]
-	check(G._load_data(d) and G.cat_goals(ia).size() == 2 and G.cat_goals(ib).size() == 1 and G.goal_kind(G.cat_goals(ib)[0]) == "mats",
-		"an older save's crew list splits: a cat's order to its list, the other goals to every cat")
+	check(G._load_data(d) and G.cat_goals(ia).size() == 1 and G.cat_goals(ib).size() == 1 and G.goal_kind(G.cat_goals(ib)[0]) == "mats" and G.order_list().has("fry_cook"),
+		"an older save's crew list splits: the other goals to every cat, and a cat's order is yours (v0.9.29)")
 	G.dismiss_crew(ib)
 	check(G.goal_lists() == ["eb", "cat:%d" % ia], "letting a cat go takes its list")
 
