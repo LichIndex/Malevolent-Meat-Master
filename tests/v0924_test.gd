@@ -45,10 +45,10 @@ func _ready() -> void:
 
 func _identity() -> void:
 	var dir := String(ProjectSettings.get_setting("application/config/custom_user_dir_name"))
-	check(dir in ["MalevolentMeatMaster_v0924", "MalevolentMeatMaster_v0925", "MalevolentMeatMaster_v0926"] and GameState.SAVE_PATH == "user://meatmaster_%s_save.json" % dir.trim_prefix("MalevolentMeatMaster_"), "this build keeps its own save folder and file")
+	check(dir in ["MalevolentMeatMaster_v0924", "MalevolentMeatMaster_v0925", "MalevolentMeatMaster_v0926", "MalevolentMeatMaster_v0927"] and GameState.SAVE_PATH == "user://meatmaster_%s_save.json" % dir.trim_prefix("MalevolentMeatMaster_"), "this build keeps its own save folder and file")
 	var e: Array = GameState.OLD_SAVES[GameState.OLD_SAVES.find_custom(func(x): return str(x[0]) == "v0.9.23")]
-	check(str(GameState.OLD_SAVES[0][0]) in ["v0.9.23", "v0.9.24", "v0.9.25", "v0.9.26"] and str(e[2]) == "meatmaster_v0923_save.json" and e.size() == 5 and int(e[4]) == 3, "a v0.9.23 save is offered, slot by slot")
-	check(Wiki._version() in ["v0.9.24", "v0.9.25", "v0.9.26"], "the guide is for this build")
+	check(str(GameState.OLD_SAVES[0][0]) in ["v0.9.23", "v0.9.24", "v0.9.25", "v0.9.26", "v0.9.27"] and str(e[2]) == "meatmaster_v0923_save.json" and e.size() == 5 and int(e[4]) == 3, "a v0.9.23 save is offered, slot by slot")
+	check(Wiki._version() in ["v0.9.24", "v0.9.25", "v0.9.26", "v0.9.27"], "the guide is for this build")
 	var mm := (load("res://scenes/main_menu.tscn") as PackedScene).instantiate()
 	check((mm.get_node("Footer") as Label).text.begins_with(Wiki._version()), "the main menu says this build")
 	mm.free()
@@ -210,10 +210,10 @@ func _costs() -> void:
 	check(not c.has("shards") and int(c["exo_tallow"]) == 12, "an exotic costs no Shards and 12 of its material")
 	var line := G.make_item(ItemDB.lane_part("gusher", 4), 4, [], "")
 	var tc := G.temper_cost(line)
-	check(not tc.has("flux") and not tc.has("shards") and int(tc["mutagen"]) == Balance.TEMPER_MUTAGEN, "a temper costs no Flux and no Shards")
+	check(not tc.has("flux") and not tc.has("shards") and not tc.has("mutagen") and int(tc["chem"]) == Balance.TEMPER_MUTAGEN * Balance.MUTAGEN_CHEM, "a temper costs no Flux and no Shards (v0.9.26: Chemicals where Mutagen was)")
 	line["temper"] = 9
 	var t10 := G.temper_cost(line)
-	check(int(t10["cash"]) == int(round(Balance.TEMPER_CASH * pow(1.5, 9))) and int(t10["mutagen"]) == int(round(Balance.TEMPER_MUTAGEN * pow(1.5, 9))), "+10 costs x1.5^9 in Sprinkles and Mutagen (◆%s)" % UITheme.grouped(int(t10["cash"])))
+	check(int(t10["cash"]) == int(round(Balance.TEMPER_CASH * pow(1.5, 9))) and int(t10["chem"]) == int(round(Balance.TEMPER_MUTAGEN * pow(1.5, 9))) * Balance.MUTAGEN_CHEM, "+10 costs x1.5^9 in Sprinkles and Chemicals (◆%s)" % UITheme.grouped(int(t10["cash"])))
 
 
 func _score() -> void:

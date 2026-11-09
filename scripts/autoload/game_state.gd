@@ -11,7 +11,7 @@ signal wallet_changed                # v0.8.3: only amounts changed (Sprinkles, 
 signal notify(text: String, color: Color)
 signal cat_fived(res: Dictionary)          # v0.9.7: the High-Five Machine high-fived a cat
 
-const SAVE_PATH := "user://meatmaster_v0926_save.json"
+const SAVE_PATH := "user://meatmaster_v0927_save.json"
 ## v0.7.10: three save slots. Slot 1 is SAVE_PATH; slots 2 and 3 add "_2" and "_3" before ".json"
 ## (slot_path). The slot last played is remembered in Settings (save_slot).
 const SLOT_COUNT := 3
@@ -513,6 +513,7 @@ func _set_aside(path: String) -> String:
 ## Saves from earlier versions, newest first: label, user folder, file, save version.
 ## Each version keeps its own user folder, so playing one never touches another.
 const OLD_SAVES := [
+	["v0.9.26", "MalevolentMeatMaster_v0926", "meatmaster_v0926_save.json", 3, 3],
 	["v0.9.25", "MalevolentMeatMaster_v0925", "meatmaster_v0925_save.json", 3, 3],
 	["v0.9.24", "MalevolentMeatMaster_v0924", "meatmaster_v0924_save.json", 3, 3],
 	["v0.9.23", "MalevolentMeatMaster_v0923", "meatmaster_v0923_save.json", 3, 3],
@@ -1016,6 +1017,7 @@ func _load_data(d: Dictionary) -> bool:
 		_migrate_affixes_v089()
 	_retire_tank_mods(d)
 	_merge_exotics_v099()
+	_fold_buildings(up)                                 # v0.9.27: the Freezer, taste buildings and vats into the Pantry, Kitchen and Salvage Yard
 	var folded := _fold_currencies()                    # v0.9.26: Shards, Mutagen and Flux into favor and Chemicals
 	if not folded.is_empty():
 		var bits := []
@@ -1450,6 +1452,53 @@ func _fold_currencies() -> Dictionary:
 		if String(gl[i].get("kind", "")) == "shards":
 			gl.remove_at(i)
 	return got
+
+
+## v0.9.27: the buildings that folded away (WorldDB.RETIRED_UPGRADES). The three vats' levels become
+## the Salvage Yard's (the highest of them, at most its top); every Sprinkle spent on a retired building
+## comes back (its materials don't). Levels past a building's new top (the second band is six levels now)
+## come back as their Sprinkles too. Notes go to load_notes.
+func _fold_buildings(up: Dictionary) -> void:
+	var refund := 0
+	var folded := []
+	var yard_lvl := 0
+	for id in WorldDB.RETIRED_UPGRADES:
+		var lvl := int(up.get(id, 0))
+		if lvl <= 0:
+			continue
+		var r: Dictionary = WorldDB.RETIRED_UPGRADES[id]
+		if String(r.get("into", "")) == "yard":
+			yard_lvl = maxi(yard_lvl, lvl)
+		var mx := int(r["max"])
+		for l in lvl:
+			var c: Dictionary
+			if l < mx:
+				c = WorldDB.cost_at(r["cost"], l)
+			else:
+				var k := l - mx + 1
+				var last: Dictionary = WorldDB.cost_at(r["cost"], mx - 1)
+				c = {"cash": int(round(float(last.get("cash", 0)) * WorldDB.BAND_CASH_MULT * pow(WorldDB.BAND_CASH_STEP, k - 1)))}
+			refund += int(Balance.scale_cash(c, Balance.UPGRADE_COST_MULT).get("cash", 0))
+		folded.append("%s %d" % [r["name"], lvl])
+	if yard_lvl > 0 and int(upgrades["yard"]) == 0:
+		upgrades["yard"] = mini(yard_lvl, upgrade_max("yard"))
+	var trimmed := []
+	for id in upgrades:
+		var top := upgrade_max(id)
+		var lvl := int(upgrades[id])
+		if lvl > top:
+			for l in range(top, lvl):
+				refund += int(Balance.scale_cash(WorldDB.band_cost(id, l), Balance.UPGRADE_COST_MULT).get("cash", 0))
+			upgrades[id] = top
+			trimmed.append("%s to %d" % [WorldDB.UPGRADES[id]["name"], top])
+	if refund > 0:
+		cash += refund
+		book("cash", float(refund), "buildings folded (v0.9.27)")
+	if not folded.is_empty():
+		load_notes.append("Buildings folded (v0.9.27): %s. The Freezer is the Pantry's first levels now, the taste dials and Flavor Overdrive are the Sauce Kitchen's levels, and the three vats are one Salvage Yard%s. ◆%s you spent on them came back." % [
+			", ".join(folded), (" (yours is level %d)" % int(upgrades["yard"])) if int(upgrades["yard"]) > 0 else "", UITheme.money(refund)])
+	if not trimmed.is_empty():
+		load_notes.append("The second band of building levels is six levels now (was ten): %s. The levels past that came back as Sprinkles." % ", ".join(trimmed))
 
 
 # ======================================================================= costs
@@ -3531,9 +3580,10 @@ func upgrade_maxed(id: String) -> bool:
 	return int(upgrades[id]) >= upgrade_max(id)
 
 
-## A vat's output an hour at a level (v0.8.2: its second band adds VAT_PER_BAND_LEVEL a level).
+## The Salvage Yard's output an hour of each material at a level (v0.8.2: its second band adds
+## VAT_PER_BAND_LEVEL a level; v0.9.27: one yard for all three materials, where three vats were).
 static func vat_rate(lvl: int) -> float:
-	var m := int(WorldDB.UPGRADES["vat_scrap"]["max"])
+	var m := int(WorldDB.UPGRADES["yard"]["max"])
 	return Balance.VAT_PER_LEVEL_PER_HOUR * mini(lvl, m) + Balance.VAT_PER_BAND_LEVEL * maxi(0, lvl - m)
 
 
@@ -3914,12 +3964,19 @@ func _count(lots: Array) -> int:
 	return n
 
 
+## v0.9.27: the Sauce Kitchen's levels 9 and 10 (its second band) raise the taste ceiling, as Flavor Overdrive did.
 func taste_cap() -> int:
-	return Balance.TASTE_CAP + int(upgrades["cap_breaker"])
+	return Balance.TASTE_CAP + clampi(int(upgrades["kitchen"]) - int(WorldDB.UPGRADES["kitchen"]["max"]), 0, Balance.KITCHEN_CAP_LEVELS)
 
 
-func dial_range(taste_i: int) -> int:
-	return int(upgrades["taste_" + Balance.TASTES[taste_i]])
+## v0.9.27: every taste dial reaches 1 further for every 2 Sauce Kitchen levels, to 3 (the three taste buildings folded).
+func dial_range(_taste_i: int) -> int:
+	return clampi(floori(int(upgrades["kitchen"]) / 2.0), 0, Balance.KITCHEN_DIAL_MAX)
+
+
+## v0.9.27: how much slower raw meat spoils for the Pantry (each of its first PANTRY_CHILL_LEVELS halves it).
+func spoil_mult() -> float:
+	return pow(Balance.FREEZER_DECAY_MULT, mini(int(upgrades["pantry"]), Balance.PANTRY_CHILL_LEVELS))
 
 
 func pot_count() -> int:
@@ -5319,10 +5376,10 @@ func _eightball_craft_pass(ad: Dictionary, floor_cash: int, made: Array, cap := 
 ##             levels and yard expansions (it never picks a new attachment: that's your choice)
 ##   shack / yard / garage / kitchen / cats - the upgrades that live there (WorldDB.UPGRADES "where")
 ## It works while the game runs (not while it's closed).
-const OVERSEER_CATS := ["stills", "shack", "yard", "garage", "kitchen", "cats"]
-const OVERSEER_CAT_NAMES := {"stills": "Stills and the yard's plots", "shack": "The shack (workbench, kitchen, freezer, pantry)",
-	"yard": "The yard (shed, sifter, vat, drip, catnip)", "garage": "The garage (smoker, engine, counter)",
-	"kitchen": "Kitchen dials (spice rack, sugar press, stock pot, overdrive)", "cats": "The cat counter"}
+const OVERSEER_CATS := ["stills", "shack", "yard", "garage", "cats"]     # v0.9.27: the kitchen dials folded into the kitchen
+const OVERSEER_CAT_NAMES := {"stills": "Stills and the yard's plots", "shack": "The shack (workbench, kitchen, pantry)",
+	"yard": "The yard (shed, salvage yard, catnip)", "garage": "The garage (smoker, engine, counter)",
+	"cats": "The cat counter"}
 
 
 func hire_overseer() -> bool:
@@ -5330,7 +5387,7 @@ func hire_overseer() -> bool:
 		return false
 	var cats := {}
 	for c in OVERSEER_CATS:
-		cats[c] = c != "kitchen"
+		cats[c] = true     # v0.9.27: every group on (the kitchen dials, once off by default, folded into the kitchen)
 	overseer = {"on": true, "since": now(), "cats": cats, "bought": 0, "spent": 0, "last": ""}
 	_note("OVERSEER", "hired the Overseer")
 	notify.emit("The Overseer opens its eye: it buys Production upgrades, cheapest first, leaving %s of your Sprinkles (THE HANDS KEEP, AUTOMATION tab)" % UITheme.money(keep_cash), UITheme.ACCENT)
@@ -8044,13 +8101,13 @@ func _tick_systems(dt: float, t: float) -> void:
 		_chef_work(t)
 	# v0.9.10: the Mystery Meat Farm grows raw cuts
 	_farm_tick(dt)
-	# material vats
-	for m in WorldDB.MAT_ORDER:
-		var lvl := int(upgrades["vat_" + m])
-		if lvl > 0:
-			add_mat(m, vat_rate(lvl) * hours, true, "vats")
-	# raw meat spoils
-	var rate := Balance.RAW_DECAY_PER_HOUR * pow(Balance.FREEZER_DECAY_MULT, int(upgrades["freezer"]))
+	# the Salvage Yard (v0.9.27: one building for all three materials)
+	var ylvl := int(upgrades["yard"])
+	if ylvl > 0:
+		for m in WorldDB.MAT_ORDER:
+			add_mat(m, vat_rate(ylvl) * hours, true, "vats")
+	# raw meat spoils (v0.9.27: the Pantry's first levels slow it, as the Freezer did)
+	var rate := Balance.RAW_DECAY_PER_HOUR * spoil_mult()
 	for l in raw_meat:
 		l["fresh"] = maxf(Balance.RAW_FLOOR, float(l["fresh"]) - rate * hours)
 	# fatigue recovers

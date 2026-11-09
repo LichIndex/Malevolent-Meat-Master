@@ -360,20 +360,17 @@ const OPEN_PLOTS_AT_START := 2
 const UPGRADES := {
 	"workbench":  {"name": "Workbench", "where": "shack", "max": 8, "icon": "icon_bench",
 				   "desc": "Crafted parts roll higher qualities.", "cost": {"cash": [250, 1.7], "scrap": 5}},
+	# v0.9.27: the Spice Rack, Sugar Press, Stock Pot and Flavor Overdrive folded into the kitchen's levels
 	"kitchen":    {"name": "Sauce Kitchen", "where": "shack", "max": 8, "icon": "icon_kitchen",
-				   "desc": "More brewing pots (1 + level/2) and faster brews.", "cost": {"cash": [200, 1.6], "bits": 6}, "band": "bits"},
-	"freezer":    {"name": "Freezer", "where": "shack", "max": 5, "icon": "icon_freezer",
-				   "desc": "Each level halves how fast raw meat spoils.", "cost": {"cash": [300, 1.7], "scrap": 8, "chem": 4}},
+				   "desc": "More brewing pots (1 + level/2), faster brews, and the taste dials reach 1 further every 2 levels (to 3). Levels 9 and 10 raise the taste ceiling past 5.", "cost": {"cash": [250, 1.6], "bits": 6, "chem": 3}, "band": "bits"},
+	# v0.9.27: the Freezer folded into the Pantry
 	"pantry":     {"name": "Pantry", "where": "shack", "max": 8, "icon": "icon_pantry",
-				   "desc": "+20 ingredient storage per type per level (+50 a level past 8).", "cost": {"cash": [150, 1.55], "bits": 4}, "band": "bits"},
+				   "desc": "+20 ingredient storage per type per level (+50 a level past 8), and each of the first 5 levels halves how fast raw meat spoils.", "cost": {"cash": [200, 1.6], "bits": 4, "chem": 2}, "band": "bits"},
 	"shed":       {"name": "Storage Shed", "where": "yard", "max": 8, "icon": "icon_shed",
 				   "desc": "+150 storage for each material per level (+600 a level past 8).", "cost": {"cash": [200, 1.55], "scrap": 8}, "band": "scrap"},
-	"vat_scrap":  {"name": "Scrap Sifter", "where": "yard", "max": 10, "icon": "icon_scrap",
-				   "desc": "Sifts +6 Scrap Metal per hour per level (+18 a level past 10).", "cost": {"cash": [300, 1.5], "scrap": 6}, "band": "scrap"},
-	"vat_bits":   {"name": "Rendering Vat", "where": "yard", "max": 10, "icon": "icon_bits",
-				   "desc": "Renders +6 Mutant Bits per hour per level (+18 a level past 10).", "cost": {"cash": [300, 1.5], "bits": 6}, "band": "bits"},
-	"vat_chem":   {"name": "Sludge Drip", "where": "yard", "max": 10, "icon": "icon_chem",
-				   "desc": "Drips +6 Chemicals per hour per level (+18 a level past 10).", "cost": {"cash": [300, 1.5], "chem": 6}, "band": "chem"},
+	# v0.9.27: the Scrap Sifter, Rendering Vat and Sludge Drip folded into one Salvage Yard
+	"yard":       {"name": "Salvage Yard", "where": "yard", "max": 10, "icon": "icon_scrap",
+				   "desc": "Sifts, renders and drips +6 of every material per hour per level (+18 a level past 10).", "cost": {"cash": [700, 1.5], "scrap": 5, "bits": 5, "chem": 5}, "band": ["scrap", "bits", "chem"]},
 	"catnip":     {"name": "Catnip Plant", "where": "yard", "max": 10, "icon": "icon_catnip",
 				   "desc": "Cats arrive 25% faster per level.", "cost": {"cash": [100, 1.55], "bits": 3}, "band": "bits"},
 	"smoker":     {"name": "Smoker", "where": "garage", "max": 10, "icon": "icon_smoker",
@@ -382,14 +379,6 @@ const UPGRADES := {
 				   "desc": "Range: reach farther destinations.", "cost": {"cash": [500, 2.2], "scrap": 20}},
 	"counter":    {"name": "Serving Counter", "where": "garage", "max": 10, "icon": "icon_counter",
 				   "desc": "Every cut sells for 5% more per level.", "cost": {"cash": [200, 1.55], "bits": 5}, "band": "bits"},
-	"taste_spicy":  {"name": "Spice Rack", "where": "kitchen", "max": 3, "icon": "icon_kitchen",
-				     "desc": "Lets you dial Spicy up or down by 1 more per level.", "cost": {"cash": [300, 1.9], "chem": 5}},
-	"taste_sweet":  {"name": "Sugar Press", "where": "kitchen", "max": 3, "icon": "icon_kitchen",
-				     "desc": "Lets you dial Sweet up or down by 1 more per level.", "cost": {"cash": [300, 1.9], "bits": 5}},
-	"taste_savory": {"name": "Stock Pot", "where": "kitchen", "max": 3, "icon": "icon_kitchen",
-				     "desc": "Lets you dial Savory up or down by 1 more per level.", "cost": {"cash": [300, 1.9], "scrap": 5}},
-	"cap_breaker":  {"name": "Flavor Overdrive", "where": "kitchen", "max": 2, "icon": "icon_kitchen",
-				     "desc": "Raises the taste ceiling past 5 for extreme fads.", "cost": {"cash": [4000, 3.0], "chem": 40}},
 	"cat_queue":    {"name": "Bigger Counter", "where": "cats", "max": 6, "icon": "icon_cat",
 				     "desc": "+5 cats can wait in line per level.", "cost": {"cash": [150, 1.6], "scrap": 3}, "band": "scrap"},
 	# v0.9.7: high-fives the cat on the counter by itself, at half the rate cats arrive
@@ -398,19 +387,40 @@ const UPGRADES := {
 				     "cost": {"cash": [3000, 1.0], "scrap": 40, "bits": 20}},
 }
 
-## v0.8.2: the second band. A building with "band" (its material) goes BAND_LEVELS past its max.
-## Level max+k-1 -> max+k costs the last first-band level's Sprinkles x BAND_CASH_MULT x
-## BAND_CASH_STEP^(k-1), plus BAND_MAT_PER_LEVEL x k of its material and BAND_SHARDS_PER_LEVEL x k shards.
-const BAND_LEVELS := 10
+## v0.9.27: buildings folded away. A save that had them gets their Sprinkles back (the materials are
+## spent); the three vats' levels become the Salvage Yard's (the highest of the three).
+const RETIRED_UPGRADES := {
+	"freezer":      {"name": "Freezer", "cost": {"cash": [300, 1.7], "scrap": 8, "chem": 4}, "max": 5, "into": "pantry"},
+	"vat_scrap":    {"name": "Scrap Sifter", "cost": {"cash": [300, 1.5], "scrap": 6}, "max": 10, "band": "scrap", "into": "yard"},
+	"vat_bits":     {"name": "Rendering Vat", "cost": {"cash": [300, 1.5], "bits": 6}, "max": 10, "band": "bits", "into": "yard"},
+	"vat_chem":     {"name": "Sludge Drip", "cost": {"cash": [300, 1.5], "chem": 6}, "max": 10, "band": "chem", "into": "yard"},
+	"taste_spicy":  {"name": "Spice Rack", "cost": {"cash": [300, 1.9], "chem": 5}, "max": 3, "into": "kitchen"},
+	"taste_sweet":  {"name": "Sugar Press", "cost": {"cash": [300, 1.9], "bits": 5}, "max": 3, "into": "kitchen"},
+	"taste_savory": {"name": "Stock Pot", "cost": {"cash": [300, 1.9], "scrap": 5}, "max": 3, "into": "kitchen"},
+	"cap_breaker":  {"name": "Flavor Overdrive", "cost": {"cash": [4000, 3.0], "chem": 40}, "max": 2, "into": "kitchen"},
+}
+
+## v0.8.2: the second band. A building with "band" (its material, or a list of them) goes BAND_LEVELS
+## past its max (v0.9.27: six levels, was ten; no Shards). Level max+k-1 -> max+k costs the last
+## first-band level's Sprinkles x BAND_CASH_MULT x BAND_CASH_STEP^(k-1), plus BAND_MAT_PER_LEVEL x k
+## of each of its materials.
+const BAND_LEVELS := 6
 const BAND_CASH_MULT := 2.0
 const BAND_CASH_STEP := 1.25
 const BAND_MAT_PER_LEVEL := 60
-const BAND_SHARDS_PER_LEVEL := 5
 
 
 static func upgrade_top(id: String) -> int:
 	var u: Dictionary = UPGRADES[id]
 	return int(u["max"]) + (BAND_LEVELS if u.has("band") else 0)
+
+
+## The materials a building's second band asks for.
+static func band_mats(id: String) -> Array:
+	var b = UPGRADES[id].get("band", null)
+	if b == null:
+		return []
+	return b.duplicate() if b is Array else [String(b)]
 
 
 ## The cost of the next level from `level` (>= max) in the second band.
@@ -420,8 +430,8 @@ static func band_cost(id: String, level: int) -> Dictionary:
 	var k := level - mx + 1
 	var last: Dictionary = cost_at(u["cost"], mx - 1)
 	var out := {"cash": int(round(float(last.get("cash", 0)) * BAND_CASH_MULT * pow(BAND_CASH_STEP, k - 1)))}
-	out[String(u["band"])] = BAND_MAT_PER_LEVEL * k
-	out["shards"] = BAND_SHARDS_PER_LEVEL * k
+	for m in band_mats(id):
+		out[String(m)] = BAND_MAT_PER_LEVEL * k
 	return out
 
 

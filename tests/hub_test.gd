@@ -49,10 +49,10 @@ func _run() -> void:
 	# deterministic tour first
 	var pt: ProductionTab = hub.production_tab
 	hub.show_tab(hub.TAB_PRODUCTION)
-	var sels := [{"kind": "garage"}, {"kind": "freezer"}, {"kind": "pantry"}, {"kind": "shoggoth"}, {"kind": "farm"}]
+	var sels := [{"kind": "garage"}, {"kind": "pantry"}, {"kind": "shoggoth"}, {"kind": "farm"}]
 	for i in WorldDB.PLOT_COUNT:
 		sels.append({"kind": "plot", "i": i})
-	for id in ["shed", "vat_scrap", "vat_bits", "vat_chem", "catnip"]:
+	for id in ["shed", "yard", "catnip"]:
 		sels.append({"kind": "dev", "id": id})
 	for s in sels:
 		pt.select(s)

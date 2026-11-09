@@ -146,10 +146,11 @@ func _ready() -> void:
 	check(not G.can_brew("basic_rub", ["rad_pepper", "glow_honey"]), "cannot brew without the ingredients")
 	var taste := G.recipe_taste("basic_rub", ["rad_pepper", "bone_marrow"], [0, 0, 0])
 	check(taste == [3.0, 0.0, 3.0], "recipe taste = base + ingredients (%s)" % str(taste))
-	G.upgrades["taste_spicy"] = 1
+	G.upgrades["kitchen"] = 2       # v0.9.27: the dials reach kitchen/2
 	check(G.recipe_taste("basic_rub", ["rad_pepper", "bone_marrow"], [5, 0, 0])[0] == 4.0, "taste dial clamps to its range")
 	check(G.brew("basic_rub", ["rad_pepper", "bone_marrow"], [1, 0, 0]), "brew a batch")
 	check(int(G.ingredients["rad_pepper"]) == 1 and int(G.ingredients["bone_marrow"]) == 0, "brewing uses ingredients")
+	G.upgrades["kitchen"] = 0
 	check(not G.brew("basic_rub", ["rad_pepper", ""], [0, 0, 0]), "only one pot at kitchen level 0")
 	var n_sauces := G.sauces.size()
 	skip_time(G.brew_time() + 1.0)
@@ -161,9 +162,10 @@ func _ready() -> void:
 	skip_time(3600.0 * 40.0)
 	check(is_equal_approx(float(G.raw_meat[0]["fresh"]), Balance.RAW_FLOOR), "spoilage floors at 20%")
 	G.raw_meat[0]["fresh"] = 1.0
-	G.upgrades["freezer"] = 1
+	G.upgrades["pantry"] = 1
 	skip_time(3600.0 * 2.0)
-	check(float(G.raw_meat[0]["fresh"]) > 0.88, "freezer halves spoilage")
+	check(float(G.raw_meat[0]["fresh"]) > 0.88, "a Pantry level halves spoilage (v0.9.27: the Freezer folded in)")
+	G.upgrades["pantry"] = 0
 	var used := G.apply_sauce(G.sauces.size() - 1)
 	check(used == 15 and G.raw_count() == 0 and G.sauced_count() == 15, "sauce coats raw meat")
 	G.cooked_meat.clear()
@@ -229,9 +231,9 @@ func _ready() -> void:
 	var want := 1000.0 * 3.0 * w_odd / (w_all + 2.0 * w_odd)
 	check(odd > want * 0.85 and odd > 2.0 * 1000.0 * w_odd / w_all, "lure makes its coat group more common (%d/1000, ~%d expected)" % [odd, int(want)])
 	G.mats["chem"] = 0.0
-	G.upgrades["vat_chem"] = 2
+	G.upgrades["yard"] = 2
 	skip_time(3600.0)
-	check(int(G.mats["chem"]) == 2 * Balance.VAT_PER_LEVEL_PER_HOUR, "sludge drip makes chem per hour (%d)" % int(G.mats["chem"]))
+	check(int(G.mats["chem"]) == 2 * Balance.VAT_PER_LEVEL_PER_HOUR, "the Salvage Yard makes chem per hour (%d)" % int(G.mats["chem"]))
 	skip_time(3600.0 * 500)
 	check(int(G.mats["chem"]) == G.mat_cap(), "vats stop at the shed cap")
 

@@ -336,9 +336,9 @@ static func _start() -> String:
 	L.append("### What you collect")
 	L.append(_table(["Resource", "Where it comes from", "What it's for"], [
 		["Energy Sprinkles (◆)", "Selling smoked meat; long-haired cats", "Nearly everything"],
-		["Scrap Metal", "Mutants with armor; scrapping parts; the Scrap Sifter", "Chassis, pumps, shrouds, the truck"],
-		["Mutant Bits", "Mutants with only health; the Rendering Vat", "Fuel lines, nozzles, the kitchen"],
-		["Chemicals", "Mutants with shields; the Sludge Drip", "Igniters, filters, stills"],
+		["Scrap Metal", "Mutants with armor; scrapping parts; the Salvage Yard", "Chassis, pumps, shrouds, the truck"],
+		["Mutant Bits", "Mutants with only health; the Salvage Yard", "Fuel lines, nozzles, the kitchen"],
+		["Chemicals", "Mutants with shields; the Salvage Yard", "Igniters, filters, stills"],
 		["Sauce ingredients", "Mutants (%s a kill), cats, faction shops" % _p(Balance.INGREDIENT_DROP_CHANCE, false), "Sauces"],
 		["Favor (a faction's)", "Fighting on its turf; its contracts; its map's boss; breaking down its set's pieces; tuxedo cats", "Its exotic blueprints, its set's blueprints, its map's featured slot, affix and behavior re-rolls while parked there"],
 		["Harry Berries", "Selling the truck (a New Truck)", "The Needless Complexity Emporium"]]))
@@ -895,7 +895,7 @@ static func _meat() -> String:
 	L.append(_table(["Cut", "From", "Base value", "Favourite of"], cuts))
 	L.append("")
 	L.append("- A cut's value is its base × (1 + %s × the threat level it dropped at)." % _n(Balance.MEAT_VALUE_PER_THREAT))
-	L.append("- **Raw meat spoils:** it loses %s of its value an hour, down to %s. Each Freezer level halves that. Sauce it to stop the clock." % [_p(Balance.RAW_DECAY_PER_HOUR, false), _p(Balance.RAW_FLOOR, false)])
+	L.append("- **Raw meat spoils:** it loses %s of its value an hour, down to %s. Each of the Pantry's first %d levels halves that. Sauce it to stop the clock." % [_p(Balance.RAW_DECAY_PER_HOUR, false), _p(Balance.RAW_FLOOR, false), Balance.PANTRY_CHILL_LEVELS])
 	L.append("- The **Shoggoth Hatch** takes every raw cut at %s of its value: a dump for leftovers, not a business." % _x(Balance.SHOGGOTH_MULT))
 	L.append("- **The Mystery Meat Farm** (v0.9.10, the yard's eighth plot): bought any time for %s, it grows **up to %d raw cuts every %d minutes**, a random mix of every cut worth what a threat-0 drop is, while you fight and while the game is closed. The BALANCE menu sets both numbers (MEAT FARM). v0.9.18: a harvest is never more than the pots can sauce in that time (one pot at kitchen 0: about %d cuts), so the farm follows the kitchen instead of piling raw meat for the Shoggoth." % [_cost(Balance.MEAT_FARM_COST), Balance.MEAT_FARM_CUTS, int(Balance.MEAT_FARM_MINUTES), int(floor(float(Balance.BATCH_PORTIONS) * Balance.MEAT_FARM_MINUTES * 60.0 / Balance.BREW_TIME))])
 	L.append("")
@@ -911,7 +911,7 @@ static func _meat() -> String:
 	L.append("")
 	L.append("### Sauce")
 	L.append("- **Brew** (Production > Kitchen): pick a recipe, fill its ingredient slots (one of each slotted ingredient per batch) and set the taste dials. A batch makes **%d portions** and takes %d minutes (faster with Kitchen levels, which also add pots). One portion sauces one cut." % [Balance.BATCH_PORTIONS, int(Balance.BREW_TIME / 60.0)])
-	L.append("- A sauce's taste = the recipe's base + its ingredients, then the dials (the Spice Rack, Sugar Press and Stock Pot let you nudge each taste by 1 more per level). Each taste caps at %d (Flavor Overdrive raises the cap for extreme fads)." % Balance.TASTE_CAP)
+	L.append("- A sauce's taste = the recipe's base + its ingredients, then the dials (v0.9.27: every 2 Sauce Kitchen levels let you nudge each taste by 1 more, to %d). Each taste caps at %d (the Kitchen's levels 9 and 10 raise it, to %d)." % [Balance.KITCHEN_DIAL_MAX, Balance.TASTE_CAP, Balance.TASTE_CAP + Balance.KITCHEN_CAP_LEVELS])
 	var rec := []
 	for r in WorldDB.RECIPES:
 		var rd: Dictionary = WorldDB.RECIPES[r]
@@ -1004,8 +1004,9 @@ static func _smokehouse() -> String:
 	L.append("")
 	L.append("Prices in ◆ rise with each level; materials rise a step each level.")
 	L.append("")
-	L.append("- **The second band** (v0.8.2). The Kitchen, Pantry, Storage Shed, the three vats, the Catnip Plant, the Smoker, the Serving Counter and the Bigger Counter go %d levels past their old top at steep prices: level max+k costs the last old level's ◆ × %s × %s^(k-1), plus %d × k of the building's material and %d × k Shards. Each level does what the building's levels always did (the Shed adds %d storage a level there, the Pantry %d, a vat %d an hour). The Overseer buys them too." % [
-		WorldDB.BAND_LEVELS, _n(WorldDB.BAND_CASH_MULT), _n(WorldDB.BAND_CASH_STEP), WorldDB.BAND_MAT_PER_LEVEL, WorldDB.BAND_SHARDS_PER_LEVEL, Balance.MAT_CAP_PER_SHED_BAND, Balance.ING_CAP_PER_PANTRY_BAND, int(Balance.VAT_PER_BAND_LEVEL)])
+	L.append("- **The second band** (v0.8.2; v0.9.27: six levels, was ten, and no Shards). The Kitchen, Pantry, Storage Shed, the Salvage Yard, the Catnip Plant, the Smoker, the Serving Counter and the Bigger Counter go %d levels past their old top at steep prices: level max+k costs the last old level's ◆ × %s × %s^(k-1), plus %d × k of each of the building's materials. Each level does what the building's levels always did (the Shed adds %d storage a level there, the Pantry %d, the Salvage Yard %d of each material an hour; the Kitchen's levels 9 and 10 raise the taste ceiling). The Overseer buys them too." % [
+		WorldDB.BAND_LEVELS, _n(WorldDB.BAND_CASH_MULT), _n(WorldDB.BAND_CASH_STEP), WorldDB.BAND_MAT_PER_LEVEL, Balance.MAT_CAP_PER_SHED_BAND, Balance.ING_CAP_PER_PANTRY_BAND, int(Balance.VAT_PER_BAND_LEVEL)])
+	L.append("- **Folded buildings** (v0.9.27). The Freezer is the Pantry's first %d levels (each halves how fast raw meat spoils); the Spice Rack, Sugar Press, Stock Pot and Flavor Overdrive are the Sauce Kitchen's levels; the Scrap Sifter, Rendering Vat and Sludge Drip are one Salvage Yard that makes all three materials. An older save gets the Sprinkles it spent on them back, and its vats' highest level as the Yard's." % Balance.PANTRY_CHILL_LEVELS)
 	L.append("- **Storage** (v0.8.2: for everything). Each material holds %d, +%d per Storage Shed level, and each ingredient %d, +%d per Pantry level. Runs, crew trips, scrapping, cats and vats all stop at these: what doesn't fit is **sold** for %s Sprinkles a unit of material and %s an ingredient (the result screen says STORAGE FULL). What you already hold past a cap is kept." % [
 		Balance.MAT_CAP_BASE, Balance.MAT_CAP_PER_SHED, Balance.ING_CAP_BASE, Balance.ING_CAP_PER_PANTRY, _n(Balance.OVERFLOW_MAT_PRICE), _n(Balance.OVERFLOW_ING_PRICE)])
 	L.append("")

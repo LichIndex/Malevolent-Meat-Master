@@ -151,7 +151,8 @@ const ECON_PRICE := {0: 1.0, 1: 0.1, 2: 1.0, 3: 0.3}
 const FAVOR_REROLL_BASE := 100
 const RAW_DECAY_PER_HOUR := 0.10
 const RAW_FLOOR := 0.2
-const FREEZER_DECAY_MULT := 0.5         # each freezer level halves spoilage
+const FREEZER_DECAY_MULT := 0.5         # v0.9.27: each of the Pantry's first PANTRY_CHILL_LEVELS halves spoilage (the Freezer folded in)
+const PANTRY_CHILL_LEVELS := 5
 const SHOGGOTH_MULT := 0.05
 const OVERCOOKED_MULT := 0.6
 const COOK_TIME := 90.0                 # seconds of survival to finish a full smoker
@@ -163,6 +164,8 @@ const SMOKER_PER_LEVEL := 40
 const BATCH_PORTIONS := 60
 const BREW_TIME := 180.0                # real seconds
 const TASTE_CAP := 5
+const KITCHEN_DIAL_MAX := 3            # v0.9.27: the dials reach kitchen/2 further, to this (the taste buildings folded in)
+const KITCHEN_CAP_LEVELS := 2          # v0.9.27: kitchen levels past its max raise the taste cap, to this many (Flavor Overdrive folded in)
 const TASTES := ["spicy", "sweet", "savory"]
 
 # ======================================================================= market

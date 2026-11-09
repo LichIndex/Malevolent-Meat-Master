@@ -153,7 +153,7 @@ func _brew(kit: PanelKit) -> void:
 		plus.pressed.connect(_dial.bind(ti, 1))
 		row.add_child(plus)
 	if not any_dial:
-		kit.note("BUY THE SPICE RACK, SUGAR PRESS OR STOCK POT (UPGRADES) TO FINE-TUNE TASTES WITHOUT INGREDIENTS.")
+		kit.note("A SAUCE KITCHEN AT LEVEL 2 LETS YOU DIAL EACH TASTE UP OR DOWN BY 1 WITHOUT INGREDIENTS (1 MORE EVERY 2 LEVELS, TO %d)." % Balance.KITCHEN_DIAL_MAX)
 	# preview
 	var taste := GameState.recipe_taste(recipe, slots, dials)
 	kit.sep()
@@ -373,9 +373,11 @@ func _unload() -> void:
 # ----------------------------------------------------------------------- upgrades
 func _upgrades(kit: PanelKit) -> void:
 	kit.header("Kitchen upgrades", UITheme.ACCENT, "icon_kitchen", "")
-	for id in ["kitchen", "taste_spicy", "taste_sweet", "taste_savory", "cap_breaker"]:
-		kit.upgrade_row(id)
-		kit.sep()
+	# v0.9.27: the taste buildings and Flavor Overdrive are the kitchen's levels
+	kit.note("THE DIALS REACH %d EITHER WAY (1 MORE EVERY 2 KITCHEN LEVELS, TO %d). TASTES CAP AT %d (KITCHEN LEVELS 9 AND 10 RAISE IT, TO %d)." % [
+		GameState.dial_range(0), Balance.KITCHEN_DIAL_MAX, GameState.taste_cap(), Balance.TASTE_CAP + Balance.KITCHEN_CAP_LEVELS], UITheme.TEXT_DIM)
+	kit.upgrade_row("kitchen")
+	kit.sep()
 
 
 # ----------------------------------------------------------------------- v0.8.2: contracts

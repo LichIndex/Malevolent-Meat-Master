@@ -299,9 +299,9 @@ func _hub_screens() -> void:
 		var sels := []
 		for i in WorldDB.PLOT_COUNT:
 			sels.append({"kind": "plot", "i": i})
-		for id in ["shed", "vat_scrap", "vat_bits", "vat_chem", "catnip"]:
+		for id in ["shed", "yard", "catnip"]:
 			sels.append({"kind": "dev", "id": id})
-		for k in ["garage", "workbench", "freezer", "pantry", "overseer", "farm"]:      # (v0.9.10: the Mystery Meat Farm)
+		for k in ["garage", "workbench", "pantry", "overseer", "farm"]:      # (v0.9.10: the Mystery Meat Farm)
 			sels.append({"kind": k})
 		for s in sels:
 			pt._select(s)

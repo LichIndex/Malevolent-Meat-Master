@@ -29,8 +29,7 @@ func _populate() -> void:
 	g.upgrades["engine"] = 1
 	g.upgrades["workbench"] = 2
 	g.upgrades["kitchen"] = 2
-	g.upgrades["taste_spicy"] = 1
-	g.upgrades["vat_chem"] = 1
+	g.upgrades["yard"] = 1
 	g.upgrades["catnip"] = 2
 	g.upgrades["smoker"] = 1
 	g.rep["rust"] = 75.0
@@ -188,7 +187,7 @@ func _run() -> void:
 	await _shot("13_kitchen_meat")
 	pt.select({"kind": "pantry"})
 	await _shot("14_pantry")
-	pt.select({"kind": "dev", "id": "vat_chem"})
+	pt.select({"kind": "dev", "id": "yard"})
 	await _shot("15_vat")
 	hub.show_tab(hub.TAB_MAP)
 	var mt: MapTab = hub.map_tab

@@ -685,8 +685,7 @@ func _buy_one() -> bool:
 			opts.append([q_w, gs.upgrade_quality_cost(it), "gear", gs.upgrade_quality.bind(int(it["uid"]))])
 	# facility upgrades
 	var weights := {"smoker": 3.0, "counter": 3.0, "kitchen": 1.5, "workbench": 2.0, "engine": 0.0, "shed": 0.8,
-		"vat_scrap": 1.0, "vat_bits": 1.0, "vat_chem": 1.0, "catnip": 0.8, "cat_queue": 0.4, "freezer": 0.6, "pantry": 0.5,
-		"taste_spicy": 0.3, "taste_sweet": 0.3, "taste_savory": 0.3, "cap_breaker": 0.05}
+		"yard": 1.0, "catnip": 0.8, "cat_queue": 0.4, "pantry": 0.6}
 	if int(gs.upgrades["engine"]) == 0 and int(gs.stats["best_threat"]) >= 5:
 		weights["engine"] = 4.0
 	for m in WorldDB.MAT_ORDER:
