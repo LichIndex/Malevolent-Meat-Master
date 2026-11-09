@@ -1,0 +1,96 @@
+{
+ "control": "ctrl3",
+ "rules": "rules3",
+ "dests": {
+  "outskirts": {
+   "control": 24.81,
+   "rules": 24.74,
+   "delta": -0.07,
+   "sd_rules": 1.4,
+   "n": 30
+  },
+  "rust_flats": {
+   "control": 22.53,
+   "rules": 22.14,
+   "delta": -0.38,
+   "sd_rules": 0.95,
+   "n": 30
+  },
+  "glow_crater": {
+   "control": 23.61,
+   "rules": 23.46,
+   "delta": -0.15,
+   "sd_rules": 1.5,
+   "n": 30
+  },
+  "sewer_delta": {
+   "control": 24.93,
+   "rules": 24.76,
+   "delta": -0.17,
+   "sd_rules": 1.05,
+   "n": 30
+  }
+ },
+ "builds": {
+  "arc_lancer": {
+   "outskirts": 0.03,
+   "rust_flats": -0.01,
+   "glow_crater": -0.05,
+   "sewer_delta": -0.28
+  },
+  "bandolier_juggler": {
+   "outskirts": -0.07,
+   "rust_flats": -0.69,
+   "glow_crater": -0.29,
+   "sewer_delta": -0.16
+  },
+  "boiler_furnace": {
+   "outskirts": -0.11,
+   "rust_flats": -0.12,
+   "glow_crater": 0.46,
+   "sewer_delta": 0.03
+  },
+  "frost_miser": {
+   "outskirts": -0.06,
+   "rust_flats": 0.0,
+   "glow_crater": 0.0,
+   "sewer_delta": -0.22
+  },
+  "fry_cook": {
+   "outskirts": 0.12,
+   "rust_flats": -0.28,
+   "glow_crater": -0.73,
+   "sewer_delta": -0.29
+  },
+  "grease_napalm": {
+   "outskirts": -0.61,
+   "rust_flats": 0.0,
+   "glow_crater": -0.0,
+   "sewer_delta": 0.11
+  },
+  "hellmouth_furnace": {
+   "outskirts": -0.2,
+   "rust_flats": -0.72,
+   "glow_crater": -0.49,
+   "sewer_delta": -0.02
+  },
+  "meltdown_sniper": {
+   "outskirts": 0.13,
+   "rust_flats": -0.53,
+   "glow_crater": -0.17,
+   "sewer_delta": -0.39
+  },
+  "moonshine_juggler": {
+   "outskirts": 0.09,
+   "rust_flats": -0.59,
+   "glow_crater": -0.25,
+   "sewer_delta": -0.2
+  },
+  "slow_cooker": {
+   "outskirts": -0.04,
+   "rust_flats": -0.89,
+   "glow_crater": 0.04,
+   "sewer_delta": -0.28
+  }
+ }
+}

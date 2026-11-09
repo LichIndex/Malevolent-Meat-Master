@@ -21,7 +21,7 @@ from labcore import job, run_jobs, save_rows  # noqa: E402
 RESULTS = Path(__file__).resolve().parent / "results"
 DESTS = ["outskirts", "rust_flats", "glow_crater", "sewer_delta"]
 BUILDS = ["fry_cook", "grease_napalm", "arc_lancer", "meltdown_sniper", "hellmouth_furnace", "boiler_furnace", "frost_miser", "slow_cooker", "bandolier_juggler", "moonshine_juggler"]
-SEEDS = (601,)
+SEEDS = tuple(int(x) for x in __import__("os").environ.get("LAB_SEEDS", "601").split(","))
 
 
 def specs() -> dict:
