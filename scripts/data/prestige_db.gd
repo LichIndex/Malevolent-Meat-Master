@@ -47,7 +47,12 @@ const ONE_OFFS := {
 
 const LOADOUTS_KEPT := 5             # the first five saved loadouts cross as custom orders (plus the one-off)
 const BERRIES_FROM := 10             # a map pays from threat 11 up
-const UNLOCK_THREAT := 20            # a new truck is offered from best threat 20
+const UNLOCK_THREAT := 20            # a new truck is offered from best threat 20 (full pay)
+## v0.9.29 (F3): the FIRST new truck is offered from FIRST_UNLOCK_THREAT with a smaller purse: below
+## UNLOCK_THREAT it pays one Berry per 2 levels past FIRST_BERRIES_FROM at the best map (5 at 15, 7 at 19)
+## and nothing from the other maps; from UNLOCK_THREAT on, the full pay as ever.
+const FIRST_UNLOCK_THREAT := 15
+const FIRST_BERRIES_FROM := 5
 
 
 static func cost(id: String, level: int) -> int:

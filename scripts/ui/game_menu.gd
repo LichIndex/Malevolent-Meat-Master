@@ -74,7 +74,7 @@ func _ready() -> void:
 	truck_button = UITheme.button("NEW TRUCK", "icon_wagon")
 	truck_button.name = "NewTruckButton"
 	truck_button.custom_minimum_size = Vector2(0, 46)
-	truck_button.tooltip_text = "Sell the truck and start the Smokehouse over, keeping what you've learned, for Harry Berries (from best threat %d)." % PrestigeDB.UNLOCK_THREAT
+	truck_button.tooltip_text = "Sell the truck and start the Smokehouse over, keeping what you've learned, for Harry Berries (from best threat %d; the first truck from %d)." % [PrestigeDB.UNLOCK_THREAT, PrestigeDB.FIRST_UNLOCK_THREAT]
 	main_menu_button.get_parent().add_child(truck_button)
 	main_menu_button.get_parent().move_child(truck_button, main_menu_button.get_index())
 	truck_button.pressed.connect(func(): open_prestige("truck"))

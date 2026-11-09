@@ -13,6 +13,7 @@ extends Control
 var _count: Label
 var _timer: Label
 var _queue: HFlowContainer
+var _coming: HBoxContainer            # v0.9.29: the next three coats to arrive
 var _cat: TextureRect
 var _cat_name: Label
 var _five: Button
@@ -51,6 +52,11 @@ func _ready() -> void:
 	_queue.add_theme_constant_override("h_separation", 0)
 	_queue.add_theme_constant_override("v_separation", 0)
 	v.add_child(_queue)
+	_coming = HBoxContainer.new()
+	_coming.name = "Coming"
+	_coming.alignment = BoxContainer.ALIGNMENT_CENTER
+	_coming.add_theme_constant_override("separation", 4)
+	v.add_child(_coming)
 	_timer = UITheme.label("", UITheme.SIZE_SMALL, UITheme.TEXT_DIM)
 	_timer.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_timer.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART      # v0.9.8: it wraps, never widens the counter past the screen
@@ -156,14 +162,8 @@ func _rebuild() -> void:
 	_extras.upgrade_row("cat_queue")
 	_extras.upgrade_row("five_machine")               # v0.9.7
 	if int(GameState.upgrades.get("five_machine", 0)) >= 1:
-		var on := GameState.five_on
-		var mb := _extras.action(("MACHINE: ON (SWITCH OFF)" if on else "MACHINE: OFF (SWITCH ON)"), {}, func(): GameState.set_five_machine(not GameState.five_on))
-		mb.name = "MachineToggle"
-		if on:
-			mb.add_theme_color_override("font_color", UITheme.GOOD)
-		mb.tooltip_text = "The High-Five Machine high-fives the cat on the counter every %ds (half the rate cats arrive). Switch it off to keep cats in line for hiring." % int(round(GameState.cat_interval() / Balance.FIVE_MACHINE_RATE))
-		# v0.9.8: the coats it stops at, to hire them
-		_extras.note("THE MACHINE STOPS AT:", UITheme.ACCENT)
+		# v0.9.29: no off switch; the coats it stops at are its one setting
+		_extras.note("THE MACHINE HIGH-FIVES THE CAT ON THE COUNTER EVERY %dS (HALF THE RATE CATS ARRIVE). IT STOPS AT:" % int(round(GameState.cat_interval() / Balance.FIVE_MACHINE_RATE)), UITheme.ACCENT)
 		var g := GridContainer.new()
 		g.name = "MachineKeeps"
 		g.columns = 2
@@ -233,6 +233,21 @@ func _refresh() -> void:
 		_queue.add_child(icon)
 	if q.size() > 13:
 		_queue.add_child(UITheme.label("+%d" % (q.size() - 13), UITheme.SIZE_SMALL, UITheme.TEXT_DIM))
+	# v0.9.29: the next three coats to arrive
+	for c in _coming.get_children():
+		_coming.remove_child(c)
+		c.queue_free()
+	_coming.add_child(UITheme.label("COMING:", UITheme.SIZE_SMALL, UITheme.TEXT_DIM))
+	var rare := false
+	for coat in GameState.cat_coming:
+		var ic := UITheme.icon_rect(WorldDB.CATS[coat]["art"], 24)
+		ic.tooltip_text = "%s: %s%s" % [WorldDB.CATS[coat]["name"], GameState.cat_reward_name(coat).to_lower(), "\n(worth the wait)" if String(WorldDB.CATS[coat]["group"]) == "rare" else ""]
+		if String(WorldDB.CATS[coat]["group"]) == "rare":
+			ic.modulate = Color(1.2, 1.1, 0.8)
+			rare = true
+		_coming.add_child(ic)
+	if rare:
+		_coming.add_child(UITheme.label("WORTH THE WAIT", UITheme.SIZE_SMALL, UITheme.ACCENT))
 	_five.disabled = q.is_empty()
 	_refresh_hire()
 	if _anim <= 0.0:

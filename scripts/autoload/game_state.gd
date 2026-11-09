@@ -11,7 +11,7 @@ signal wallet_changed                # v0.8.3: only amounts changed (Sprinkles, 
 signal notify(text: String, color: Color)
 signal cat_fived(res: Dictionary)          # v0.9.7: the High-Five Machine high-fived a cat
 
-const SAVE_PATH := "user://meatmaster_v0928_save.json"
+const SAVE_PATH := "user://meatmaster_v0929_save.json"
 ## v0.7.10: three save slots. Slot 1 is SAVE_PATH; slots 2 and 3 add "_2" and "_3" before ".json"
 ## (slot_path). The slot last played is remembered in Settings (save_slot).
 const SLOT_COUNT := 3
@@ -78,7 +78,8 @@ var sales_today := 0.0               # cash from truck sales since last hub visi
 var cat_queue: Array = []
 var cat_acc := 0.0
 var five_acc := 0.0                  # v0.9.7: the High-Five Machine's progress to its next high five
-var five_on := true                  # and whether it's switched on (it is once built)
+var five_on := true                  # (v0.9.29: always on once built; the coats it stops at are its only setting)
+var cat_coming: Array = []           # v0.9.29 (F2): the next CAT_COMING coats to arrive, rolled ahead so a rare one is something to wait for
 var five_keep: Array = []            # v0.9.8: coats it stops at (it waits while one is at the front)
 var _five_told := ""                 # (the coat it last said it stopped for, so it says so once)
 
@@ -358,6 +359,8 @@ func _reset_state() -> void:
 	sell_acc = 0.0
 	sales_today = 0.0
 	cat_queue = []
+	cat_coming = []
+	_fill_coming()
 	cat_acc = 0.0
 	five_acc = 0.0
 	five_on = true
@@ -429,7 +432,7 @@ func save_game() -> void:
 		"smoker_cook": smoker_cook, "smoker_hold": smoker_hold, "loot_filter": loot_filter,
 		"parked": parked, "destination": destination, "rep": rep, "fatigue": fatigue,
 		"rep_rewards_claimed": rep_rewards_claimed, "sell_acc": sell_acc, "sales_today": sales_today,
-		"cat_queue": cat_queue, "cat_acc": cat_acc, "five_acc": five_acc, "five_on": five_on, "five_keep": five_keep, "stats": stats, "best_threat_at": best_threat_at,
+		"cat_queue": cat_queue, "cat_coming": cat_coming, "cat_acc": cat_acc, "five_acc": five_acc, "five_on": five_on, "five_keep": five_keep, "stats": stats, "best_threat_at": best_threat_at,
 		"last_tick": last_tick, "in_run": in_run,
 		"mutagen": mutagen, "lane_blueprints": lane_blueprints, "loadouts": loadouts,
 		"custom_ads": custom_ads, "next_custom": next_custom, "showroom": showroom, "showroom_seen": showroom_seen,
@@ -513,6 +516,7 @@ func _set_aside(path: String) -> String:
 ## Saves from earlier versions, newest first: label, user folder, file, save version.
 ## Each version keeps its own user folder, so playing one never touches another.
 const OLD_SAVES := [
+	["v0.9.28", "MalevolentMeatMaster_v0928", "meatmaster_v0928_save.json", 3, 3],
 	["v0.9.27", "MalevolentMeatMaster_v0927", "meatmaster_v0927_save.json", 3, 3],
 	["v0.9.26", "MalevolentMeatMaster_v0926", "meatmaster_v0926_save.json", 3, 3],
 	["v0.9.25", "MalevolentMeatMaster_v0925", "meatmaster_v0925_save.json", 3, 3],
@@ -876,9 +880,14 @@ func _load_data(d: Dictionary) -> bool:
 	for c in d.get("cat_queue", []):
 		if WorldDB.CATS.has(c):
 			cat_queue.append(c)
+	cat_coming = []
+	for c in (d.get("cat_coming", []) if d.get("cat_coming", []) is Array else []):
+		if WorldDB.CATS.has(c) and cat_coming.size() < Balance.CAT_COMING:
+			cat_coming.append(c)
+	_fill_coming()
 	cat_acc = float(d.get("cat_acc", 0.0))
 	five_acc = clampf(float(d.get("five_acc", 0.0)), 0.0, 1.0)
-	five_on = bool(d.get("five_on", true))
+	five_on = true                          # v0.9.29: the machine is always on once built
 	five_keep = []
 	for c in d.get("five_keep", []):
 		if WorldDB.CATS.has(String(c)) and not five_keep.has(String(c)):
@@ -3601,14 +3610,33 @@ func buy_upgrade(id: String) -> bool:
 func buy_lure(id: String) -> bool:
 	if lures_owned.has(id):
 		active_lure = id if active_lure != id else ""
+		_reroll_coming()                                   # v0.9.29: a lure changes who's coming
 		_commit()
 		return true
 	if not pay(WorldDB.LURES[id]["cost"], "lures"):
 		return false
 	lures_owned.append(id)
 	active_lure = id
+	_reroll_coming()
 	_commit()
 	return true
+
+
+## v0.9.29 (F2): the next CAT_COMING cats, rolled ahead. The counter shows them; a lure re-rolls them.
+func _fill_coming() -> void:
+	while cat_coming.size() < Balance.CAT_COMING:
+		cat_coming.append(random_coat())
+
+
+func _reroll_coming() -> void:
+	cat_coming = []
+	_fill_coming()
+
+
+## The coat of the next cat to arrive (the first of cat_coming).
+func next_coat() -> String:
+	_fill_coming()
+	return String(cat_coming[0])
 
 
 # ======================================================================= loadout -> combat numbers
@@ -6279,8 +6307,24 @@ func econ_mult(id: String, others := 1.0) -> float:
 	return clampf(others * (1.0 + shop_bonus(id)), 0.0, Balance.CAP_ECON_MULT) / maxf(0.0001, others)
 
 
+## v0.9.29 (F3): whether this would be the first new truck, and whether it is the early, smaller offer
+## (the first truck, below UNLOCK_THREAT).
+func first_truck() -> bool:
+	return legacy.is_empty() or (legacy.get("trucks", []) as Array).is_empty()
+
+
+func early_truck() -> bool:
+	return first_truck() and int(stats.get("best_threat", 0)) < PrestigeDB.UNLOCK_THREAT
+
+
+## The threat a new truck is offered from: FIRST_UNLOCK_THREAT for the first, UNLOCK_THREAT after.
+func new_truck_threat() -> int:
+	return PrestigeDB.FIRST_UNLOCK_THREAT if first_truck() else PrestigeDB.UNLOCK_THREAT
+
+
 ## The Harry Berries a new truck would pay now: 1 a threat level past 10 at your best map, 1 per 2 levels
-## past 10 at every other map, and this week's Gauntlet score past 20.
+## past 10 at every other map, and this week's Gauntlet score past 20. v0.9.29: the first truck sold
+## below threat 20 pays 1 per 2 levels past 5 at the best map and nothing from the others.
 func berries_now() -> Dictionary:
 	var best_d := ""
 	var best := 0
@@ -6288,22 +6332,24 @@ func berries_now() -> Dictionary:
 		if int(best_threat_at[d]) > best:
 			best = int(best_threat_at[d])
 			best_d = String(d)
-	var from_best := maxi(0, best - PrestigeDB.BERRIES_FROM)
+	var early := early_truck()
+	var from_best := (maxi(0, best - PrestigeDB.FIRST_BERRIES_FROM) / 2) if early else maxi(0, best - PrestigeDB.BERRIES_FROM)
 	var from_others := 0
-	for d in best_threat_at:
-		if String(d) != best_d:
-			from_others += maxi(0, int(best_threat_at[d]) - PrestigeDB.BERRIES_FROM) / 2
+	if not early:
+		for d in best_threat_at:
+			if String(d) != best_d:
+				from_others += maxi(0, int(best_threat_at[d]) - PrestigeDB.BERRIES_FROM) / 2
 	var wk := week_index()
 	var gscore := 0
 	for b in board:                                    # this week's best Gauntlet threat
 		if int(b.get("week", -1)) == wk:
 			gscore = maxi(gscore, int(b.get("threat", 0)))
 	var from_gauntlet := maxi(0, gscore - 20)
-	return {"total": from_best + from_others + from_gauntlet, "best": from_best, "best_dest": best_d, "others": from_others, "gauntlet": from_gauntlet, "unlocked": best >= PrestigeDB.UNLOCK_THREAT}
+	return {"total": from_best + from_others + from_gauntlet, "best": from_best, "best_dest": best_d, "others": from_others, "gauntlet": from_gauntlet, "unlocked": best >= new_truck_threat(), "early": early}
 
 
 func can_new_truck() -> bool:
-	return int(stats.get("best_threat", 0)) >= PrestigeDB.UNLOCK_THREAT and not in_run
+	return int(stats.get("best_threat", 0)) >= new_truck_threat() and not in_run
 
 
 ## What a new truck keeps and what goes, with counts, for the sheet.
@@ -6611,7 +6657,10 @@ func bank_run(result: Dictionary) -> void:
 	var threat := int(result.get("threat", 0))
 	var dest: String = result.get("dest", destination)
 	stats["kills"] = int(stats["kills"]) + int(result.get("kills", 0))
+	var best_before := int(stats["best_threat"])
 	stats["best_threat"] = maxi(int(stats["best_threat"]), threat)
+	if best_before < new_truck_threat() and int(stats["best_threat"]) >= new_truck_threat():       # v0.9.29 (F3)
+		notify.emit("A NEW TRUCK is offered (Esc > NEW TRUCK): sell this one for Harry Berries and start the Smokehouse over, keeping what you've learned%s." % (" (a smaller purse before best threat %d)" % PrestigeDB.UNLOCK_THREAT if early_truck() else ""), UITheme.ACCENT)
 	best_threat_at[dest] = maxi(int(best_threat_at.get(dest, 0)), threat)
 	stats["best_time"] = maxf(float(stats["best_time"]), float(result.get("time", 0.0)))
 	var mat_gain: Dictionary = result.get("mats", {})
@@ -6900,10 +6949,9 @@ func five_machine_running() -> bool:
 	return int(upgrades.get("five_machine", 0)) >= 1 and five_on
 
 
-func set_five_machine(on: bool) -> void:
-	five_on = on
-	_note("CAT", "High-Five Machine " + ("on" if on else "off"))
-	_commit()
+## v0.9.29: the machine has no off switch; the coats it stops at (five_keep) are its setting. Kept for old callers.
+func set_five_machine(_on: bool) -> void:
+	five_on = true
 
 
 ## v0.9.8: the coat at the front of the line that the machine stops at ("" when it doesn't).
@@ -8164,7 +8212,9 @@ func _tick_systems(dt: float, t: float) -> void:
 	if cat_queue.size() < cat_queue_cap():
 		cat_acc += dt / cat_interval()
 		while cat_acc >= 1.0 and cat_queue.size() < cat_queue_cap():
-			cat_queue.append(random_coat())
+			_fill_coming()
+			cat_queue.append(cat_coming.pop_front())           # v0.9.29: the cat that was coming
+			_fill_coming()
 			cat_acc -= 1.0
 	else:
 		cat_acc = 0.0

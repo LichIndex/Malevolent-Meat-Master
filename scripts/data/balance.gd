@@ -392,6 +392,7 @@ const RULE_RAD_HEAT := 0.08            # Radiation: a popped shield adds this sh
 const RULE_FLOOD_SPREAD := 14.0        # Flood: a wave's lane is this wide (px either way; 50 elsewhere)
 const RULE_FLOOD_EXTRA := 1            # ...and a pack has one mutant more
 const RULE_FRONT_INSET := 30.0         # Two fronts: how far in from the field's top and bottom edges
+const CAT_COMING := 3                  # v0.9.29 (F2): how many coats the counter shows coming
 const PLAYER_POS := Vector2(210, 540)
 const ENEMY_TARGET := Vector2(250, 540)
 const SPAWN_X := 1410.0

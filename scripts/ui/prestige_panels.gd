@@ -87,8 +87,14 @@ func _truck() -> void:
 	_kit.note("SELL THE TRUCK AND START THE SMOKEHOUSE OVER. WHAT YOU'VE LEARNED COMES ALONG; WHAT YOU'VE HOARDED DOESN'T. IT PAYS HARRY BERRIES FOR HOW DEEP THIS TRUCK WENT, TO SPEND IN THE NEEDLESS COMPLEXITY EMPORIUM ON BUFFS THAT LAST FOR EVER. EACH NEW TRUCK IS A SPICY LEVEL.", UITheme.TEXT)
 	_kit.sep()
 	_kit.header("What it pays", UITheme.CASH, "icon_cat", "Harry Berries")
-	_kit.stat("Best map", "%d: %s, 1 a level past %d" % [int(pay["best"]), (String(WorldDB.DESTINATIONS.get(pay["best_dest"], {}).get("name", "none")) if String(pay["best_dest"]) != "" else "none"), PrestigeDB.BERRIES_FROM], UITheme.CASH)
-	_kit.stat("Other maps", "%d: 1 per 2 levels past %d" % [int(pay["others"]), PrestigeDB.BERRIES_FROM], UITheme.CASH)
+	var bd := (String(WorldDB.DESTINATIONS.get(pay["best_dest"], {}).get("name", "none")) if String(pay["best_dest"]) != "" else "none")
+	if bool(pay.get("early", false)):           # v0.9.29: the first truck's smaller purse
+		_kit.stat("Best map", "%d: %s, 1 per 2 levels past %d" % [int(pay["best"]), bd, PrestigeDB.FIRST_BERRIES_FROM], UITheme.CASH)
+		_kit.stat("Other maps", "0: the first truck's early purse counts the best map only", UITheme.TEXT_DIM)
+		_kit.note("YOUR FIRST NEW TRUCK IS OFFERED EARLY, FROM BEST THREAT %d, WITH A SMALLER PURSE. FROM BEST THREAT %d IT PAYS THE FULL PRICE: 1 A LEVEL PAST %d AT THE BEST MAP AND 1 PER 2 LEVELS PAST %d ELSEWHERE." % [PrestigeDB.FIRST_UNLOCK_THREAT, PrestigeDB.UNLOCK_THREAT, PrestigeDB.BERRIES_FROM, PrestigeDB.BERRIES_FROM], UITheme.TEXT_DIM)
+	else:
+		_kit.stat("Best map", "%d: %s, 1 a level past %d" % [int(pay["best"]), bd, PrestigeDB.BERRIES_FROM], UITheme.CASH)
+		_kit.stat("Other maps", "%d: 1 per 2 levels past %d" % [int(pay["others"]), PrestigeDB.BERRIES_FROM], UITheme.CASH)
 	_kit.stat("Gauntlet", "%d: this week's levels past 20" % int(pay["gauntlet"]), UITheme.CASH)
 	_kit.stat("Pays now", "%d HARRY BERRIES" % int(pay["total"]), UITheme.GOOD if int(pay["total"]) > 0 else UITheme.TEXT_DIM)
 	if G.spicy_level() > 0:
@@ -117,7 +123,7 @@ func _truck() -> void:
 			_kit.note("THE EMPORIUM'S ONE-OFFS: " + ", ".join(PackedStringArray(ones)) + ".", UITheme.GOOD)
 	_kit.sep()
 	if not G.can_new_truck():
-		_kit.note("A NEW TRUCK IS OFFERED FROM BEST THREAT %d (YOURS: %d)%s." % [PrestigeDB.UNLOCK_THREAT, int(G.stats.get("best_threat", 0)), " AND NOT DURING A RUN" if G.in_run else ""], UITheme.HOT)
+		_kit.note("A NEW TRUCK IS OFFERED FROM BEST THREAT %d (YOURS: %d)%s." % [G.new_truck_threat(), int(G.stats.get("best_threat", 0)), " AND NOT DURING A RUN" if G.in_run else ""], UITheme.HOT)
 		return
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 8)
@@ -150,7 +156,7 @@ func _shop() -> void:
 	var G := GameState
 	_title.text = "NEEDLESS COMPLEXITY EMPORIUM"
 	if G.legacy.is_empty():
-		_kit.note("THE EMPORIUM OPENS WITH YOUR FIRST NEW TRUCK (ESC > NEW TRUCK, FROM BEST THREAT %d). IT SELLS LASTING BUFFS FOR THE FLAMETHROWER AND THE ECONOMY, FOR HARRY BERRIES." % PrestigeDB.UNLOCK_THREAT, UITheme.TEXT)
+		_kit.note("THE EMPORIUM OPENS WITH YOUR FIRST NEW TRUCK (ESC > NEW TRUCK, FROM BEST THREAT %d; A SMALLER PURSE BELOW %d). IT SELLS LASTING BUFFS FOR THE FLAMETHROWER AND THE ECONOMY, FOR HARRY BERRIES." % [PrestigeDB.FIRST_UNLOCK_THREAT, PrestigeDB.UNLOCK_THREAT], UITheme.TEXT)
 		_lines_preview()
 		return
 	var head := HBoxContainer.new()

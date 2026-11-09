@@ -570,12 +570,9 @@ func _hands_row(kit: PanelKit) -> void:
 	row.add_child(ov)
 	# the High-Five Machine
 	var built := int(G.upgrades.get("five_machine", 0)) >= 1
-	var fm_cb := func():
-		if int(G.upgrades.get("five_machine", 0)) >= 1:
-			G.set_five_machine(not G.five_on)
-	var fm := _btn("HIGH-FIVE MACHINE: %s" % (("ON" if G.five_machine_running() else "OFF") if built else "NOT BUILT"), "Hand_five", fm_cb, 0, G.five_machine_running(), true)
-	fm.disabled = not built
-	fm.tooltip_text = "The High-Five Machine high-fives the cat on the counter by itself. Built at the cat counter (Production > CATS); click here to switch it on and off."
+	var fm := _btn("HIGH-FIVE MACHINE: %s" % ("ON" if built else "NOT BUILT"), "Hand_five", func(): pass, 0, built, true)
+	fm.disabled = true
+	fm.tooltip_text = "The High-Five Machine high-fives the cat on the counter by itself, once built (Production > CATS). v0.9.29: it has no off switch; the coats it stops at, set at the counter, are its one setting."
 	row.add_child(fm)
 	# the crew
 	var hc := G.crew_hire_cost()
