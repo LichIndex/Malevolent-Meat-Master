@@ -15,14 +15,14 @@ kill_cuts = 0.25
 
 [sub_resource type="Resource" id="Resource_8xdrg"]
 script = ExtResource("1_xxseb")
-text = "+100% stack damage within 220 px"
-near_pct = 1.0
+text = "+150% stack damage within 220 px"
+near_pct = 1.5
 
 [sub_resource type="Resource" id="Resource_qjxgk"]
 script = ExtResource("1_xxseb")
-text = "BATTERED: mutants within 220 px take +5% per stack on them (up to +200%)"
-battered = 0.05
-battered_cap = 2.0
+text = "BATTERED: mutants within 220 px take +8% per stack on them (up to +300%)"
+battered = 0.08
+battered_cap = 3.0
 
 [sub_resource type="Resource" id="Resource_03qcp"]
 script = ExtResource("2_qymde")

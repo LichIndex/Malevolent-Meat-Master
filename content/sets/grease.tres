@@ -20,11 +20,11 @@ explode_radius = 30.0
 
 [sub_resource type="Resource" id="Resource_e0bhg"]
 script = ExtResource("1_vwmgy")
-text = "GREASE FIRE: burning kills explode for 4 stacks in a wide blast; +60% stack damage"
+text = "GREASE FIRE: burning kills explode for 6 stacks in a wide blast; +60% stack damage"
 stat_1 = "potency_pct"
 amount_1 = 0.6
-explode_stacks = 4
-explode_radius = 90.0
+explode_stacks = 6
+explode_radius = 120.0
 
 [sub_resource type="Resource" id="Resource_4m16h"]
 script = ExtResource("2_3krw3")

@@ -14,16 +14,16 @@ amount_1 = 0.5
 
 [sub_resource type="Resource" id="Resource_l8tmg"]
 script = ExtResource("1_3pbef")
-text = "Burning mutants slow 20%"
-chill = 0.2
+text = "Burning mutants slow 30%"
+chill = 0.3
 
 [sub_resource type="Resource" id="Resource_n2ogf"]
 script = ExtResource("1_3pbef")
-text = "COLD START: Pent-Up without the behavior (+40% a second idle, up to +150%), twice as fast with it; +40% stack damage"
+text = "COLD START: Pent-Up without the behavior (+60% a second idle, up to +200%), twice as fast with it; +40% stack damage"
 stat_1 = "potency_pct"
 amount_1 = 0.4
-pent_set = 0.4
-pent_cap = 1.5
+pent_set = 0.6
+pent_cap = 2.0
 
 [sub_resource type="Resource" id="Resource_pgw11"]
 script = ExtResource("2_pl278")
