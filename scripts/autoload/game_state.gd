@@ -11,7 +11,7 @@ signal wallet_changed                # v0.8.3: only amounts changed (Sprinkles, 
 signal notify(text: String, color: Color)
 signal cat_fived(res: Dictionary)          # v0.9.7: the High-Five Machine high-fived a cat
 
-const SAVE_PATH := "user://meatmaster_v0923_save.json"
+const SAVE_PATH := "user://meatmaster_v0924_save.json"
 ## v0.7.10: three save slots. Slot 1 is SAVE_PATH; slots 2 and 3 add "_2" and "_3" before ".json"
 ## (slot_path). The slot last played is remembered in Settings (save_slot).
 const SLOT_COUNT := 3
@@ -154,7 +154,7 @@ var flux := 0
 var contracts := {}                  # faction -> {"n": delivered, "offer": {} or an offer, "next": time the next offer appears}
 var feast := ""                      # cooked for the next run ("" = none)
 var feast_auto := ""                 # cooked before every run when you have what it takes ("" = off)
-var auto_reserve := 0.25             # v0.8.4: the share of Sprinkles every hand (8-Ball, Overseer) keeps
+var keep_cash := 5000                # v0.9.24: THE HANDS KEEP, a Sprinkle amount every hand (8-Ball, Overseer, chef) leaves alone (it was a share, 25%, from v0.8.4)
 var auto_log := []                   # v0.8.4: the hands' recent doings [{t, who, text}]
 var run_feast := ""                  # what this run eats (prepare_run moves feast here; bank_run clears it)
 var _overflow_acc := 0.0             # fractions of a Sprinkle from overflow sales
@@ -403,7 +403,7 @@ func _reset_state() -> void:
 	contracts = {}
 	feast = ""
 	feast_auto = ""
-	auto_reserve = 0.25
+	keep_cash = Balance.KEEP_DEFAULT
 	auto_log = []
 	run_feast = ""
 	_overflow_acc = 0.0
@@ -439,7 +439,7 @@ func save_game() -> void:
 		"favor": favor, "exotic_blueprints": exotic_blueprints, "exo_mats": exo_mats, "affix_ver": AFFIX_VER, "econ_ver": ECON_VER, "meat_farm": meat_farm,
 		"overseer": overseer, "ledger": ledger,
 		"flux": flux, "contracts": contracts, "feast": feast, "feast_auto": feast_auto,
-		"auto_reserve": auto_reserve, "auto_log": auto_log,
+		"keep_cash": keep_cash, "auto_log": auto_log,
 		"legacy": legacy,                                                               # v0.9.21
 	}
 	# v0.6.2: write a temp file, then swap it in, keeping the previous save as .bak.
@@ -511,6 +511,7 @@ func _set_aside(path: String) -> String:
 ## Saves from earlier versions, newest first: label, user folder, file, save version.
 ## Each version keeps its own user folder, so playing one never touches another.
 const OLD_SAVES := [
+	["v0.9.23", "MalevolentMeatMaster_v0923", "meatmaster_v0923_save.json", 3, 3],
 	["v0.9.22", "MalevolentMeatMaster_v0922", "meatmaster_v0922_save.json", 3, 3],
 	["v0.9.21", "MalevolentMeatMaster_v0921", "meatmaster_v0921_save.json", 3, 3],
 	["v0.9.20", "MalevolentMeatMaster_v0920", "meatmaster_v0920_save.json", 3, 3],
@@ -813,7 +814,11 @@ func _load_data(d: Dictionary) -> bool:
 	for k in upgrades:
 		upgrades[k] = int(up.get(k, 0))
 	still_blueprints = _valid_list(d.get("still_blueprints", []), FuelDB.FUELS, ["fuel_lard"])
-	set_blueprints = _valid_list(d.get("set_blueprints", []), SetDB.PIECES, [])
+	var sb_raw := []
+	for pid in (d.get("set_blueprints", []) if d.get("set_blueprints", []) is Array else []):
+		var np := SetDB.retired_piece(str(pid))         # v0.9.24: a retired set's blueprint is its survivor's
+		sb_raw.append(np if np != "" else str(pid))
+	set_blueprints = _valid_list(sb_raw, SetDB.PIECES, [])
 	recipes = _valid_list(d.get("recipes", []), WorldDB.RECIPES, recipes)
 	lures_owned = _valid_list(d.get("lures_owned", []), WorldDB.LURES, [])
 	active_lure = str(d.get("active_lure", ""))
@@ -951,7 +956,8 @@ func _load_data(d: Dictionary) -> bool:
 			"idle": _idle_from_save(String(eb.get("idle", "help"))),             # v0.9.18: one idle (help / stop)
 			"crew_idle": _idle_from_save(String(eb.get("crew_idle", "help"))),
 			"gauntlet": bool(eb.get("gauntlet", false)), "gauntlet_week": int(eb.get("gauntlet_week", -1)),
-			"temper": bool(eb.get("temper", false)), "tempered": maxi(0, int(eb.get("tempered", 0)))}
+			"temper": bool(eb.get("temper", false)), "tempered": maxi(0, int(eb.get("tempered", 0))),
+			"rr": maxi(0, int(eb.get("rr", 0)))}                                       # v0.9.24: whose turn
 		for k in ["fb_adj", "fb_deaths"]:
 			if int(eb.get(k, 0)) > 0:
 				eightball[k] = int(eb[k])
@@ -961,17 +967,8 @@ func _load_data(d: Dictionary) -> bool:
 			eightball["idle_exo_all"] = true      # v0.9.18: an old EXOTIC BLUEPRINTS idle becomes the one-of-every-exotic goal (added once the lists are in)
 	overseer = _sanitize_overseer(d.get("overseer", {}))
 	legacy = _sanitize_legacy(d.get("legacy", {}))                   # v0.9.21
-	# v0.8.4: one reserve for every hand (from the 8-Ball's crafting reserve or the Overseer's, the larger)
-	if d.has("auto_reserve"):
-		auto_reserve = clampf(float(d["auto_reserve"]), 0.0, 0.95)
-	else:
-		var keep := -1.0
-		var o = d.get("overseer", {})
-		if o is Dictionary and not (o as Dictionary).is_empty():
-			keep = maxf(keep, float(o.get("reserve", 0.25)))
-		if not eightball.is_empty():
-			keep = maxf(keep, float(eb.get("craft_reserve", 0.25)))
-		auto_reserve = clampf(keep, 0.0, 0.95) if keep >= 0.0 else 0.25
+	# v0.9.24: THE HANDS KEEP is an amount (a save from before it, whatever its share, starts at the default)
+	keep_cash = int(d.get("keep_cash", Balance.KEEP_DEFAULT)) if Balance.KEEP_AMOUNTS.has(int(d.get("keep_cash", -1))) else Balance.KEEP_DEFAULT
 	auto_log = []
 	var al = d.get("auto_log", [])
 	if al is Array:
@@ -1155,25 +1152,29 @@ func _sanitize_item(raw) -> Dictionary:
 	if base.begins_with("exo_") and ItemDB.part_def(base).is_empty() and ExoticDB.current_id(base) != "":
 		was_exo = base                            # v0.9.9: a retired exotic rank becomes its fuel and slot's exotic
 		base = ExoticDB.current_id(base)
+	if ItemDB.part_def(base).is_empty() and SetDB.retired_piece(base) != "":
+		base = SetDB.retired_piece(base)         # v0.9.24: a retired set's piece becomes its survivor's
 	if ItemDB.part_def(base).is_empty():
 		return {}
 	var affixes := []
 	var raw_aff: Array = raw.get("affixes", []) if raw.get("affixes", []) is Array else []
 	if _load_affix_ver < 4:
 		raw_aff = _affixes_v099(raw_aff)
+	if _load_affix_ver < 5:
+		raw_aff = _affixes_v0924(raw_aff)
 	for a in raw_aff:
 		if ItemDB.AFFIXES.has(a.get("id", "")):
 			affixes.append({"id": a["id"], "value": float(a["value"])})
 	var beh := str(raw.get("behavior", ""))
-	var it := {"uid": int(raw["uid"]), "base": base, "quality": clampi(int(raw.get("quality", 1)), 0, 4),
+	var it := {"uid": int(raw["uid"]), "base": base, "quality": clampi(int(raw.get("quality", 1)), 1, 4),
 			"affixes": affixes, "behavior": beh if ItemDB.BEHAVIORS.has(beh) else "",
 			"found": bool(raw.get("found", false))}
+	# v0.9.24: the half-step; a save from before it gives its Mutated and Malevolent parts the "+" (their
+	# old x1.3 / x1.5 main stat is gone, this keeps the kit it wore from dropping a tier's worth)
+	if bool(raw.get("plus", false)) or (_load_affix_ver < 5 and int(raw.get("quality", 1)) >= 3):
+		it["plus"] = true
 	var p := ItemDB.part_def(base)
-	if p.has("set"):                       # set pieces carry the lane and tier they rolled
-		var lane := str(raw.get("lane", ""))
-		if not ItemDB.ARCHETYPES.has(lane) or ItemDB.ARCHETYPES[lane]["slot"] != p["slot"]:
-			lane = random_lane(p["slot"])
-		it["lane"] = lane
+	if p.has("set"):                       # set pieces carry the tier they rolled (v0.9.24: the lane is the piece's own)
 		it["tier"] = clampi(int(raw.get("tier", p.get("tier", 1))), 1, 4)
 	# v0.6.2 fix: JSON turns ints into floats, and Array.find/has are type-strict, so a
 	# loaded part's touched affixes (ints) were never found and every save/load pushed
@@ -1246,6 +1247,36 @@ func _affixes_v099(raw_aff: Array) -> Array:
 			continue
 		seen[id] = true
 		out.append({"id": id, "value": snappedf(v, 0.001)})
+	return out
+
+
+## v0.9.24: eight affixes. The six that went (Greasy, Molten, Ionized: damage against one pool; Point-Blank,
+## Far-Reaching, Headhunting: damage under a condition) become Potent and Searing, and every survivor's
+## range grew x1.5; each value keeps its place in its range. A second copy on one part is dropped.
+const _AFFIX_V0924_OLD := {"greasy": [0.05, 0.12], "molten": [0.1, 0.25], "ionized": [0.2, 0.45], "point_blank": [0.1, 0.25],
+	"far_reaching": [0.1, 0.25], "headhunting": [0.1, 0.25], "potent": [0.06, 0.15], "pressurized": [0.05, 0.12], "sticky": [0.08, 0.2],
+	"recycling": [0.1, 0.25], "cooled": [0.04, 0.1], "bulging": [0.08, 0.2], "catalytic": [0.05, 0.12], "searing": [0.1, 0.25]}
+const _AFFIX_V0924_TO := {"greasy": "potent", "molten": "potent", "ionized": "potent", "point_blank": "searing", "far_reaching": "searing", "headhunting": "searing"}
+
+
+func _affixes_v0924(raw_aff: Array) -> Array:
+	var out := []
+	var seen := {}
+	for a in raw_aff:
+		if not (a is Dictionary):
+			continue
+		var id := String(a.get("id", ""))
+		var v := float(a.get("value", 0.0))
+		if not _AFFIX_V0924_OLD.has(id):
+			continue
+		var old: Array = _AFFIX_V0924_OLD[id]
+		var rel := clampf((absf(v) - float(old[0])) / maxf(0.001, float(old[1]) - float(old[0])), 0.0, 1.5)   # (a rarity's power can sit past the top)
+		id = String(_AFFIX_V0924_TO.get(id, id))
+		if seen.has(id) or not ItemDB.AFFIXES.has(id):
+			continue
+		seen[id] = true
+		var ad: Dictionary = ItemDB.AFFIXES[id]
+		out.append({"id": id, "value": snappedf(lerpf(float(ad["min"]), float(ad["max"]), rel), 0.001)})
 	return out
 
 
@@ -1520,10 +1551,13 @@ func item_slot(it: Dictionary) -> String:
 func item_lane(it: Dictionary) -> String:
 	if it.is_empty():
 		return ""
+	var p := ItemDB.part_def(it.get("base", ""))
+	if p.has("set"):
+		return String(p.get("lane", ""))         # v0.9.24: a set piece's lane is fixed in its definition (an old save's rolled lane is ignored)
 	var l: String = it.get("lane", "")
 	if l != "":
 		return l
-	return ItemDB.part_def(it.get("base", "")).get("lane", "")
+	return String(p.get("lane", ""))
 
 
 ## Tier 0-4: a set piece remembers the tier it dropped at; other parts take their base's tier.
@@ -1603,7 +1637,7 @@ func roll_quality(level: float) -> int:
 	for i in weights.size():
 		r -= weights[i]
 		if r <= 0.0:
-			return i
+			return maxi(1, i)                # (v0.9.24: Junk is retired)
 	return weights.size() - 1
 
 
@@ -1655,9 +1689,13 @@ func _weighted_pick(weights: Dictionary) -> String:
 	return weights.keys()[-1]
 
 
-func roll_part(base: String, bonus_level: float = 0.0, max_quality := 4, lean: Dictionary = {}) -> Dictionary:
+## threat: the run's threat for salvage (the half-step rolls by it); -1 for a crafted part (the Workbench).
+func roll_part(base: String, bonus_level: float = 0.0, max_quality := 4, lean: Dictionary = {}, threat := -1.0) -> Dictionary:
 	var q := mini(roll_quality(float(upgrades["workbench"]) + bonus_level), max_quality)
-	return make_item(base, q, roll_affixes(q, lean), roll_behavior(q))
+	var it := make_item(base, q, roll_affixes(q, lean), roll_behavior(q))
+	if _roll_plus(item_tier(it), threat):
+		it["plus"] = true
+	return it
 
 
 ## v0.6.4: how a destination's salvage leans (affix -> weight multiplier; {} = none).
@@ -1711,7 +1749,7 @@ func random_salvage(threat: float, quality_bonus := 0.0, dest := "") -> Dictiona
 	if base == "":
 		base = "line_hose"
 	var it := roll_part(base, threat * Balance.SALVAGE_QUALITY_PER_THREAT + quality_bonus + infested_quality(threat), salvage_max_quality(threat),
-		affix_lean(dest))
+		affix_lean(dest), threat)
 	it["found"] = true
 	return it
 
@@ -1737,15 +1775,17 @@ func random_set_piece(dest: String, threat: float, quality_bonus := 0.0) -> Dict
 		salvage_max_quality(threat))
 	var it := make_item(base, q, roll_affixes(q, affix_lean(dest)), roll_behavior(q, 0.1), true)
 	_shape_set_piece(it, salvage_tiers(threat).y)
+	if _roll_plus(item_tier(it), threat):
+		it["plus"] = true
 	return it
 
 
-## Set pieces roll a random lane of their slot (decision 8) and remember their tier.
+## Set pieces remember their tier. (v0.9.24: a piece's lane is fixed in its definition; it rolled a
+## random lane of its slot from v0.6.10 to v0.9.23.)
 func _shape_set_piece(it: Dictionary, tier: int) -> void:
 	var p := ItemDB.part_def(it["base"])
 	if not p.has("set"):
 		return
-	it["lane"] = random_lane(p["slot"])
 	it["tier"] = clampi(tier, 1, 4)
 
 
@@ -1777,6 +1817,8 @@ func craft_set_piece(piece: String) -> Dictionary:
 	var q := roll_quality(float(upgrades["workbench"]) + 1.0)
 	var it := make_item(piece, q, roll_affixes(q), roll_behavior(q))
 	_shape_set_piece(it, max_craft_tier())
+	if _roll_plus(item_tier(it)):
+		it["plus"] = true
 	stash.append(it)
 	_note("CRAFT", "set piece %s" % DebugLog.item(it))
 	_check_milestones()
@@ -2213,6 +2255,31 @@ func upgrade_quality_cost(it: Dictionary) -> Dictionary:
 	return c
 
 
+## v0.9.24: forging the half-step onto a part (Refine): a tier craft and a half, in Sprinkles and the
+## slot's material. Not an exotic (its own rank), not a part that has it.
+func plus_cost(it: Dictionary) -> Dictionary:
+	var c := craft_cost(String(it.get("base", "")))
+	var out := {}
+	for k in c:
+		out[k] = int(ceil(float(c[k]) * 1.5))
+	return out
+
+
+func can_forge_plus(it: Dictionary) -> bool:
+	return not it.is_empty() and not item_plus(it) and item_tier(it) >= 1 and not is_exotic(it)
+
+
+func forge_plus(uid: int) -> bool:
+	var it := find_item(uid)
+	if not can_forge_plus(it) or part_out(uid) or not pay(plus_cost(it), "refine: half-step"):
+		return false
+	it["plus"] = true
+	_fix_tanks()
+	_note("REFINE", "forged the half-step -> " + DebugLog.item(it))
+	_commit()
+	return true
+
+
 func upgrade_quality(uid: int) -> bool:
 	var it := find_item(uid)
 	if it.is_empty() or part_out(uid) or int(it["quality"]) >= 4 or not pay(upgrade_quality_cost(it), "refine: quality up"):
@@ -2351,6 +2418,8 @@ func reforge_cost(it: Dictionary) -> Dictionary:
 func can_reforge(it: Dictionary, lane: String) -> bool:
 	if it.is_empty() or ItemDB.part_def(it["base"]).has("keystone") or is_exotic(it):
 		return false
+	if ItemDB.part_def(it["base"]).has("set"):
+		return false                            # v0.9.24: a set piece's lane is its own
 	var a: Dictionary = ItemDB.ARCHETYPES.get(lane, {})
 	return not a.is_empty() and a["slot"] == item_slot(it) and lane != item_lane(it) and lane_blueprints.has(lane) and item_tier(it) >= 1
 
@@ -2561,8 +2630,10 @@ func mutate_cost(it: Dictionary) -> Dictionary:
 	return _scaled(c, _escalation(it, "m"))
 
 
+## v0.9.24: one behavior layer. Any part (T1 up; not an exotic) has one behavior slot, empty on drop unless
+## a Mutated or Malevolent part rolled one; MUTATE fills or changes it for Mutagen.
 func can_mutate(it: Dictionary) -> bool:
-	return not it.is_empty() and int(it["quality"]) >= 3 and not ItemDB.BEHAVIORS.is_empty()
+	return not it.is_empty() and item_tier(it) >= 1 and not is_exotic(it) and not ItemDB.BEHAVIORS.is_empty()
 
 
 func mutate(uid: int) -> bool:
@@ -2580,7 +2651,7 @@ func _apply_mutation(it: Dictionary) -> void:
 	var pool := {}
 	for id in ItemDB.BEHAVIORS:
 		var bd: Dictionary = ItemDB.BEHAVIORS[id]
-		if int(bd["min_quality"]) <= int(it["quality"]) and float(bd["weight"]) > 0.0 and id != it.get("behavior", ""):
+		if float(bd["weight"]) > 0.0 and id != it.get("behavior", ""):     # (v0.9.24: every behavior, whatever the rarity)
 			pool[id] = float(bd["weight"])
 	var b := _weighted_pick(pool)
 	if b != "":
@@ -3043,8 +3114,33 @@ func item_color(it: Dictionary) -> Color:
 	return ItemDB.tier_color(item_tier(it))
 
 
+## v0.9.24: the half-step. A "+" part is ItemDB.PLUS_MULT over its tier; rarity no longer scales the
+## main stat (it names how many affixes a part has).
 func qmult(it: Dictionary) -> float:
-	return float(ItemDB.QUALITIES[clampi(int(it.get("quality", 1)), 0, 4)]["mult"])
+	return ItemDB.half_step(item_slot(it), item_tier(it)) if bool(it.get("plus", false)) else 1.0
+
+
+func item_plus(it: Dictionary) -> bool:
+	return bool(it.get("plus", false))
+
+
+## "T3" or "T3+" (T0 for a starter part).
+func tier_text(it: Dictionary) -> String:
+	return "T%d%s" % [item_tier(it), "+" if item_plus(it) else ""]
+
+
+## Whether a part rolls the half-step: salvage by the run's threat (from PLUS_FROM levels past the tier's
+## unlock, certain three levels later), crafting by the Workbench (25% at level 0, 85% at 8). T0 never.
+func _roll_plus(tier: int, threat := -1.0) -> bool:
+	if tier <= 0:
+		return false
+	var chance: float
+	if threat >= 0.0:
+		var from := float(Balance.TIER_UNLOCK[clampi(tier, 1, 4)] + ItemDB.PLUS_FROM)
+		chance = clampf((threat - from) / 3.0, 0.0, 1.0)
+	else:
+		chance = clampf(0.25 + 0.075 * float(upgrades.get("workbench", 0)), 0.0, 1.0)
+	return rng.randf() < chance
 
 
 func item_primary(it: Dictionary) -> float:
@@ -3121,7 +3217,7 @@ func item_lane_lines(it: Dictionary) -> Array:
 		if String(arch.get("cost_text", "")) != "":
 			out.append("[color=#ff6a4a]▼ %s[/color]" % String(arch["cost_text"]).to_upper())
 	else:
-		out.append("[color=#ffd27a]%s LANE · T%d[/color]" % [String(arch.get("name", "")).to_upper(), item_tier(it)])
+		out.append("[color=#ffd27a]%s LANE · %s[/color]" % [String(arch.get("name", "")).to_upper(), tier_text(it)])
 	if not is_key:
 		if String(arch.get("benefit", "")) != "":
 			out.append("[color=#6fd06a]▲ %s[/color]" % String(arch["benefit"]).to_upper())
@@ -3805,7 +3901,7 @@ func feed_shoggoth() -> int:
 
 # ======================================================================= v0.7.8: exotic parts
 const ECON_VER := 3                  # v0.9.10: cuts worth a tenth; v0.9.13: 1; v0.9.14: 0.3 (meat in an older save is rescaled on load)
-const AFFIX_VER := 4                 # v0.7.8: the five fuel-locked affixes became all-fuel; v0.8.9: three re-ranged (rescaled on load); v0.9.9: two merges
+const AFFIX_VER := 5                 # v0.9.24: eight affixes, the half-step; v0.7.8: the five fuel-locked affixes became all-fuel; v0.8.9: three re-ranged (rescaled on load); v0.9.9: two merges
 var _load_affix_ver := AFFIX_VER       # the save being loaded's affix version (sanitizing its parts)
 var _exo_converted := {}               # v0.9.9: uid -> the old rank of an exotic converted as the save loaded
 ## v0.8.9 (the balance pass): the old [min, max] of the affixes whose range changed (Greasy down, Molten
@@ -3866,7 +3962,9 @@ func exotic_cost(id: String) -> Dictionary:
 	if ex.is_empty():
 		return {}
 	var r := int(ex["rank"])
-	var c := {"cash": int(round(float(ExoticDB.RANK_CASH[r]) * Balance.GEAR_COST_MULT)), "shards": int(ExoticDB.RANK_SHARDS[r]), ex["material"]: int(ExoticDB.RANK_MAT[r])}
+	var c := {"cash": int(round(float(ExoticDB.RANK_CASH[r]) * Balance.GEAR_COST_MULT)), ex["material"]: int(ExoticDB.RANK_MAT[r])}
+	if int(ExoticDB.RANK_SHARDS[r]) > 0:          # (v0.9.24: none; the lab's knob stays)
+		c["shards"] = int(ExoticDB.RANK_SHARDS[r])
 	c[ItemDB.SLOT_MATERIAL.get(ex["slot"], "scrap")] = int(ItemDB.TIER_MATERIAL_COST[4])
 	return Balance.tune_craft_cost(c)
 
@@ -3913,10 +4011,12 @@ func _migrate_affixes_v078() -> void:
 func hire_eightball() -> bool:
 	if not eightball.is_empty():
 		return false
+	# v0.9.24: CRAFT FOR THE ORDERS and SCRAP WHAT NO ORDER WANTS start on (the deep dive's G2: off, the bug
+	# hunt's orders never finished and its stash reached 2,000 parts)
 	eightball = {"on": false, "since": now(), "runs": 0, "orders": [], "picks": true, "bought": 0, "auto_equip": true, "matched": 0,
-		"crew_farm": false, "crew_minutes": 60, "crew_sent": 0, "craft": false, "crafted": 0,
-		"scrap_unwanted": false, "cat_goals": {}, "start_mode": "comfort", "idle": "help", "crew_idle": "help",
-		"gauntlet": false, "gauntlet_week": -1, "temper": false, "tempered": 0}
+		"crew_farm": false, "crew_minutes": 60, "crew_sent": 0, "craft": true, "crafted": 0,
+		"scrap_unwanted": true, "cat_goals": {}, "start_mode": "comfort", "idle": "help", "crew_idle": "help",
+		"gauntlet": false, "gauntlet_week": -1, "temper": false, "tempered": 0, "rr": 0}
 	for k in _eb_prefs:                               # v0.9.21: the settings from the truck before
 		eightball[k] = _eb_prefs[k]
 	_eb_prefs = {}
@@ -4209,7 +4309,7 @@ func ad_plan(ad: Dictionary) -> Array:
 	# v0.9.2: the mutations it seeks: Mutated and Malevolent parts roll them (deeper runs drop more of
 	# those), and Refine > MUTATE rerolls one for Mutagen
 	for m in ck["muts"]:
-		out.append({"kind": "mutation", "text": "A PART OF THE BUILD WITH %s (MUTATED AND MALEVOLENT PARTS ROLL ONE; REFINE > MUTATE REROLLS ONE FOR MUTAGEN)" % String(m["name"]).to_upper(),
+		out.append({"kind": "mutation", "text": "A PART OF THE BUILD WITH %s (REFINE > BEHAVIOR ROLLS ONE ONTO ANY PART FOR MUTAGEN)" % String(m["name"]).to_upper(),
 			"dest": home, "done": bool(m["have"]), "farm": true})
 	return out
 
@@ -4328,6 +4428,43 @@ func _power_with(eq: Dictionary, tk: Array) -> float:
 	equipped = se
 	tanks = st
 	return p
+
+
+## v0.9.24 (the deep dive's C9): what wearing this part instead of the one in its slot does to the kit's
+## power, as a share (+0.12 = 12% more). 0 for the worn part and for anything that isn't a gun part. The
+## number the hands already use (kit_power), worked out once per part per change.
+var _score_cache := {"rev": -1, "base": 0.0, "by": {}}
+
+
+func part_score(it: Dictionary) -> float:
+	if it.is_empty():
+		return 0.0
+	var slot := item_slot(it)
+	if not ItemDB.SLOTS.has(slot):
+		return 0.0
+	var uid := int(it["uid"])
+	if int(equipped.get(slot, 0)) == uid:
+		return 0.0
+	if int(_score_cache["rev"]) != _rev:
+		_score_cache = {"rev": _rev, "base": kit_power(compute_loadout()), "by": {}}
+	var by: Dictionary = _score_cache["by"]
+	if by.has(uid):
+		return float(by[uid])
+	var eq := equipped.duplicate()
+	eq[slot] = uid
+	var base := float(_score_cache["base"])
+	var sc := 0.0 if base <= 0.0 else _power_with(eq, tanks) / base - 1.0
+	by[uid] = sc
+	return sc
+
+
+## "+12%" / "-5%" / "" (the worn part, or no change).
+func part_score_text(it: Dictionary) -> String:
+	var sc := part_score(it)
+	var pct := int(round(sc * 100.0))
+	if pct == 0:
+		return ""
+	return "%+d%%" % pct
 
 
 ## Each set's count worn (slots only).
@@ -4852,8 +4989,8 @@ func set_eightball_craft(on: bool) -> void:
 	_commit()
 
 
-func set_eightball_craft_reserve(r: float) -> void:
-	set_auto_reserve(r)                      # v0.8.4: one reserve for every hand
+func set_eightball_craft_reserve(n: int) -> void:
+	set_keep_cash(n)                         # v0.8.4: one reserve for every hand
 
 
 func _eb_affords(cost: Dictionary, floor_cash: int) -> bool:
@@ -4882,7 +5019,15 @@ func eightball_craft_plan(ad: Dictionary) -> Array:
 			taken[sl] = true
 		if not SetDB.SETS.has(sid) or have >= int(st["need"]):
 			continue
-		for piece in SetDB.SETS[sid]["pieces"]:
+		# v0.9.24: a piece's lane is fixed, so the pieces whose lane is the build's for their slot come first
+		var ordered: Array = (SetDB.SETS[sid]["pieces"] as Array).duplicate()
+		ordered.sort_custom(func(a, b):
+			var sa := String(ItemDB.part_def(a).get("slot", ""))
+			var sb := String(ItemDB.part_def(b).get("slot", ""))
+			var ma := String(ItemDB.part_def(a).get("lane", "")) == String(ad["lanes"].get(sa, ""))
+			var mb := String(ItemDB.part_def(b).get("lane", "")) == String(ad["lanes"].get(sb, ""))
+			return ma and not mb)
+		for piece in ordered:
 			if have >= int(st["need"]):
 				break
 			var slot := String(ItemDB.part_def(piece).get("slot", ""))
@@ -5049,7 +5194,7 @@ func hire_overseer() -> bool:
 		cats[c] = c != "kitchen"
 	overseer = {"on": true, "since": now(), "cats": cats, "bought": 0, "spent": 0, "last": ""}
 	_note("OVERSEER", "hired the Overseer")
-	notify.emit("The Overseer opens its eye: it buys Production upgrades, cheapest first, keeping %d%% of your Sprinkles (AUTOMATION tab)" % int(round(auto_reserve * 100.0)), UITheme.ACCENT)
+	notify.emit("The Overseer opens its eye: it buys Production upgrades, cheapest first, leaving %s of your Sprinkles (THE HANDS KEEP, AUTOMATION tab)" % UITheme.money(keep_cash), UITheme.ACCENT)
 	_commit()
 	return true
 
@@ -5082,8 +5227,8 @@ func set_overseer_cat(cat: String, on: bool) -> void:
 	_commit()
 
 
-func set_overseer_reserve(r: float) -> void:
-	set_auto_reserve(r)                      # v0.8.4: one reserve for every hand
+func set_overseer_reserve(n: int) -> void:
+	set_keep_cash(n)                         # v0.8.4: one reserve for every hand
 
 
 ## Everything the Overseer could buy now in its groups (affordable or not):
@@ -5989,7 +6134,7 @@ func new_truck() -> bool:
 		k_cats.append({"id": int(e["id"]), "name": String(e["name"]), "coat": String(e["coat"]), "trips": int(e.get("trips", 0)), "kills": int(e.get("kills", 0))})
 	var k_next_crew := next_crew_id
 	var k_filter := loot_filter.duplicate(true)
-	var k_reserve := auto_reserve
+	var k_reserve := keep_cash
 	var k_feast := feast_auto
 	var k_five := [five_on, five_keep.duplicate()]
 	var k_remote := [remote_on, remote_truck]
@@ -6015,7 +6160,7 @@ func new_truck() -> bool:
 			"trip": {}, "rest_until": 0.0, "trips": int(c["trips"]), "kills": int(c["kills"]), "report": {}})
 	next_crew_id = k_next_crew
 	loot_filter = k_filter
-	auto_reserve = k_reserve
+	keep_cash = k_reserve
 	feast_auto = k_feast
 	five_on = bool(k_five[0])
 	five_keep = k_five[1]
@@ -7948,11 +8093,8 @@ func temper_block(it: Dictionary) -> String:
 func temper_cost(it: Dictionary) -> Dictionary:
 	var n := temper_level(it) + 1
 	var mat: String = ItemDB.SLOT_MATERIAL.get(item_slot(it), "scrap")
-	var c := {"cash": int(round(float(Balance.TEMPER_CASH) * pow(Balance.TEMPER_CASH_STEP, n - 1))),
-		mat: Balance.TEMPER_MAT * n, "shards": Balance.TEMPER_SHARDS * n, "mutagen": n}
-	if n >= Balance.TEMPER_FLUX_FROM:
-		c["flux"] = n - Balance.TEMPER_FLUX_FROM + 1
-	return c
+	return {"cash": int(round(float(Balance.TEMPER_CASH) * pow(Balance.TEMPER_CASH_STEP, n - 1))),
+		mat: Balance.TEMPER_MAT * n, "mutagen": int(round(float(Balance.TEMPER_MUTAGEN) * pow(Balance.TEMPER_MUTAGEN_STEP, n - 1)))}
 
 
 func temper(uid: int) -> bool:
@@ -8406,6 +8548,7 @@ func order_ad(id: String, for_id := 0) -> bool:
 	var ad := BuildAds.get_ad(id)
 	if ad.is_empty() or (for_id > 0 and find_crew(for_id).is_empty()):
 		return false
+	id = String(ad["id"])                      # (v0.9.24: a retired ad's id is its survivor's)
 	if eightball.is_empty():
 		hire_eightball()
 	_eightball_defaults()
@@ -9278,6 +9421,7 @@ func _orders_from(raw: Dictionary) -> void:
 	var add := func(id: String, f: int):
 		if BuildAds.get_ad(id).is_empty() or (f > 0 and find_crew(f).is_empty()):
 			return
+		id = String(BuildAds.get_ad(id)["id"])            # (v0.9.24: a retired ad loads as its survivor)
 		var k := "%s/%d" % [id, f]
 		if seen.has(k):
 			return
@@ -10019,14 +10163,13 @@ func goal_adj(g: Dictionary) -> int:
 
 ## The Sprinkles the hands never spend into: a share of what you have (AUTOMATION > the reserve).
 func _eb_floor() -> int:
-	return int(round(float(cash) * auto_reserve))
+	return keep_cash                          # (v0.9.24: an amount; it was a share of today's cash)
 
 
 ## v0.9.23: the Sprinkles a cash goal saves up for a cost: enough that paying it leaves THE HANDS KEEP
-## (cost / (1 - share)). It used to be cost + today's reserve, a target that rose with every Sprinkle
-## earned, so the goal chased its own tail.
+## (v0.9.24: cost + the amount kept; it was cost / (1 - share)).
 func _saving_target(cost_cash: int) -> int:
-	return int(ceil(float(cost_cash) / maxf(0.05, 1.0 - auto_reserve)))
+	return cost_cash + keep_cash
 
 
 ## v0.9.23: what the Overseer, the chef and the 8-Ball's picks leave alone: THE HANDS KEEP, or what the
@@ -10356,14 +10499,22 @@ func _then(p: Dictionary, why: String) -> Dictionary:
 
 
 ## The top goal a list can work now ({} = none: it falls back to its WHEN THE LIST IS EMPTY setting).
+## v0.9.24 (the deep dive's G1): with two or more goals it can work, the 8-Ball's list goes round
+## (round-robin, a goal a run; the turn advances after each run), so an order that's waiting on part luck
+## doesn't hold the list and doesn't need pausing. The crew's lists stay top first.
 func active_goal(which := "eb") -> Dictionary:
+	var able := []
 	for g in goal_list(which):
 		if goal_paused(g):
 			continue
 		var p := goal_plan(g, 0, is_cat_list(which))
 		if p.has("dest") or (p.has("act") and which == "eb"):
-			return g
-	return {}
+			if which != "eb":
+				return g
+			able.append(g)
+	if able.is_empty():
+		return {}
+	return able[int(eightball.get("rr", 0)) % able.size()]
 
 
 ## What the list does with nothing to work: {"dest", "why"} or {} (stop / stay home).
@@ -10677,10 +10828,13 @@ func _goal_after_run(result: Dictionary) -> void:
 				result["goal_paused"] = true
 		return
 	g.erase("deaths")
+	eightball["rr"] = int(eightball.get("rr", 0)) + 1          # v0.9.24: the next goal's turn
 	var moved := goal_done(g) or _goal_metric(leaf) > _run_snap + 0.0001
 	if moved:
 		g.erase("fails")
 		return
+	if goal_kind(leaf) == "gear":
+		return                                   # v0.9.24: an order farming parts never pauses on luck (G1)
 	g["fails"] = int(g.get("fails", 0)) + 1
 	result["goal_fail"] = int(g["fails"])
 	if int(g["fails"]) >= Balance.GOAL_FAILS:
@@ -10803,9 +10957,9 @@ func set_eightball_temper(on: bool) -> void:
 
 ## One reserve for every hand: the share of your Energy Sprinkles the 8-Ball (crafting, blueprints,
 ## the truck engine, tempering) and the Overseer never spend into.
-func set_auto_reserve(r: float) -> void:
-	auto_reserve = clampf(r, 0.0, 0.95)
-	_note("EIGHTBALL", "the hands keep %d%% of the Sprinkles" % int(round(auto_reserve * 100.0)))
+func set_keep_cash(n: int) -> void:
+	keep_cash = n if Balance.KEEP_AMOUNTS.has(n) else Balance.KEEP_DEFAULT
+	_note("EIGHTBALL", "the hands keep %s" % UITheme.money(keep_cash))
 	_commit()
 
 

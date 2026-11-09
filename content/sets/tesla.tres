@@ -32,6 +32,7 @@ description = "Hums. Makes your teeth itch."
 cost = 1200
 potency_pct = 0.18
 art = "part_filter_centrifuge"
+lane = "distiller"
 
 [sub_resource type="Resource" id="Resource_mtl1x"]
 script = ExtResource("2_o8jcq")
@@ -42,6 +43,7 @@ description = "Tiny lightning, permanently angry."
 cost = 1200
 burn_pct = 0.2
 art = "part_igniter_arc"
+lane = "stoker"
 
 [sub_resource type="Resource" id="Resource_2povr"]
 script = ExtResource("2_o8jcq")
@@ -51,6 +53,7 @@ slot = "pump"
 description = "Electromagnetic. Allegedly."
 cost = 1200
 art = "part_pump_turbo"
+lane = "booster"
 
 [sub_resource type="Resource" id="Resource_0q144"]
 script = ExtResource("2_o8jcq")
@@ -60,6 +63,7 @@ description = "A fuel line that sparks."
 cost = 1200
 flow = 16.0
 hose_color = Color(0.43529412, 0.9411765, 1, 1)
+lane = "capillary"
 
 [sub_resource type="Resource" id="Resource_v0610_tesla_nozzle"]
 script = ExtResource("2_o8jcq")
@@ -70,6 +74,7 @@ description = "Fire jumps the gap."
 cost = 1200
 tier = 2
 art = "part_nozzle_fan"
+lane = "lance"
 
 [sub_resource type="Resource" id="Resource_v0610_tesla_chassis"]
 script = ExtResource("2_o8jcq")
@@ -80,6 +85,7 @@ description = "Grounded. Probably."
 cost = 1200
 tier = 2
 art = "part_chassis_twin"
+lane = "rack"
 
 [sub_resource type="Resource" id="Resource_v0610_tesla_shroud"]
 script = ExtResource("2_o8jcq")
@@ -90,6 +96,7 @@ description = "Faraday-approved."
 cost = 1200
 tier = 2
 art = "part_shroud_radiator"
+lane = "vent"
 
 [resource]
 script = ExtResource("3_myhwj")

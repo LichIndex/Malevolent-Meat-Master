@@ -55,10 +55,10 @@ func _frames(n := 2) -> void:
 
 func _identity() -> void:
 	var dir := String(ProjectSettings.get_setting("application/config/custom_user_dir_name"))
-	check(dir in ["MalevolentMeatMaster_v099", "MalevolentMeatMaster_v0910", "MalevolentMeatMaster_v0911", "MalevolentMeatMaster_v0912", "MalevolentMeatMaster_v0913", "MalevolentMeatMaster_v0914", "MalevolentMeatMaster_v0915", "MalevolentMeatMaster_v0916", "MalevolentMeatMaster_v0917", "MalevolentMeatMaster_v0918", "MalevolentMeatMaster_v0919", "MalevolentMeatMaster_v0920", "MalevolentMeatMaster_v0921", "MalevolentMeatMaster_v0922", "MalevolentMeatMaster_v0923"] and GameState.SAVE_PATH == "user://meatmaster_%s_save.json" % dir.trim_prefix("MalevolentMeatMaster_"), "this build keeps its own save folder and file")
+	check(dir in ["MalevolentMeatMaster_v099", "MalevolentMeatMaster_v0910", "MalevolentMeatMaster_v0911", "MalevolentMeatMaster_v0912", "MalevolentMeatMaster_v0913", "MalevolentMeatMaster_v0914", "MalevolentMeatMaster_v0915", "MalevolentMeatMaster_v0916", "MalevolentMeatMaster_v0917", "MalevolentMeatMaster_v0918", "MalevolentMeatMaster_v0919", "MalevolentMeatMaster_v0920", "MalevolentMeatMaster_v0921", "MalevolentMeatMaster_v0922", "MalevolentMeatMaster_v0923", "MalevolentMeatMaster_v0924"] and GameState.SAVE_PATH == "user://meatmaster_%s_save.json" % dir.trim_prefix("MalevolentMeatMaster_"), "this build keeps its own save folder and file")
 	var e: Array = GameState.OLD_SAVES[GameState.OLD_SAVES.find_custom(func(x): return str(x[0]) == "v0.9.8")]
-	check(str(GameState.OLD_SAVES[0][0]) in ["v0.9.8", "v0.9.9", "v0.9.10", "v0.9.11", "v0.9.12", "v0.9.13", "v0.9.14", "v0.9.15", "v0.9.16", "v0.9.17", "v0.9.18", "v0.9.19", "v0.9.20", "v0.9.21", "v0.9.22"] and str(e[2]) == "meatmaster_v098_save.json" and e.size() == 5 and int(e[4]) == 3, "a v0.9.8 save is offered, slot by slot")
-	check(Wiki._version() in ["v0.9.9", "v0.9.10", "v0.9.11", "v0.9.12", "v0.9.13", "v0.9.14", "v0.9.15", "v0.9.16", "v0.9.17", "v0.9.18", "v0.9.19", "v0.9.20", "v0.9.21", "v0.9.22", "v0.9.23"], "the guide is for this build")
+	check(str(GameState.OLD_SAVES[0][0]) in ["v0.9.8", "v0.9.9", "v0.9.10", "v0.9.11", "v0.9.12", "v0.9.13", "v0.9.14", "v0.9.15", "v0.9.16", "v0.9.17", "v0.9.18", "v0.9.19", "v0.9.20", "v0.9.21", "v0.9.22", "v0.9.23"] and str(e[2]) == "meatmaster_v098_save.json" and e.size() == 5 and int(e[4]) == 3, "a v0.9.8 save is offered, slot by slot")
+	check(Wiki._version() in ["v0.9.9", "v0.9.10", "v0.9.11", "v0.9.12", "v0.9.13", "v0.9.14", "v0.9.15", "v0.9.16", "v0.9.17", "v0.9.18", "v0.9.19", "v0.9.20", "v0.9.21", "v0.9.22", "v0.9.23", "v0.9.24"], "the guide is for this build")
 	var mm := (load("res://scenes/main_menu.tscn") as PackedScene).instantiate()
 	check((mm.get_node("Footer") as Label).text.begins_with(Wiki._version()), "the main menu says this build")
 	mm.free()
@@ -165,29 +165,29 @@ func _gun() -> void:
 
 func _affixes() -> void:
 	check(not ItemDB.AFFIXES.has("boggy") and not ItemDB.AFFIXES.has("smooth"), "Boggy and Smooth are merged away")
-	check(ItemDB.AFFIXES["recycling"]["stat"] == "regen_pct" and is_equal_approx(float(ItemDB.AFFIXES["recycling"]["max"]), 0.25), "Recycling: fuel regen +10% to +25%")
+	check(ItemDB.AFFIXES["recycling"]["stat"] == "regen_pct" and is_equal_approx(float(ItemDB.AFFIXES["recycling"]["max"]), 0.38), "Recycling: fuel regen +15% to +38% (v0.9.24: x1.5)")
 	check(ItemDB.AFFIXES["cooled"]["stat"] == "cooled_pct" and GameState.affix_text({"id": "cooled", "value": 0.08}) == "-8% heat and +8% cooling", "Cooled: less heat and more cooling (%s)" % GameState.affix_text({"id": "cooled", "value": 0.08}))
-	for pair in [["searing", "hot_pct"], ["far_reaching", "far_pct"], ["headhunting", "elite_pct"], ["point_blank", "close_pct"]]:
-		check(ItemDB.AFFIXES.has(pair[0]) and ItemDB.AFFIXES[pair[0]]["stat"] == pair[1] and is_equal_approx(float(ItemDB.AFFIXES[pair[0]]["max"]), 0.25), "new affix %s" % pair[0])
+	check(ItemDB.AFFIXES.has("searing") and ItemDB.AFFIXES["searing"]["stat"] == "hot_pct" and is_equal_approx(float(ItemDB.AFFIXES["searing"]["max"]), 0.38), "Searing (the one conditional affix left in v0.9.24) rolls to +38%")
+	check(not ItemDB.AFFIXES.has("far_reaching") and not ItemDB.AFFIXES.has("headhunting") and not ItemDB.AFFIXES.has("point_blank"), "Far-Reaching, Headhunting and Point-Blank are gone (v0.9.24)")
 	check(GameState.affix_text({"id": "searing", "value": 0.2}) == "+20% stack damage above 50% heat", "Searing reads right")
 	var G := GameState
 	G.new_game()
-	var line := G.make_item(ItemDB.lane_part("gusher", 3), 4, [{"id": "searing", "value": 0.2}, {"id": "headhunting", "value": 0.15}, {"id": "cooled", "value": 0.1}])
+	var line := G.make_item(ItemDB.lane_part("gusher", 3), 4, [{"id": "searing", "value": 0.2}, {"id": "cooled", "value": 0.1}])
 	G.stash.append(line)
 	G.equip(int(line["uid"]))
 	var lo := G.compute_loadout()
 	var p0: Dictionary = lo["tanks"][0]
 	# they join the stack damage sum (Balance.COND_AFFIX_POOLED): x(1 + P + 0.2) = dmg x (1 + 0.2 / (1 + P))
 	var share := float(FuelDB.FUELS[String(p0["fuel"])]["dmg"]) / float(p0["dmg"])
-	check(Balance.COND_AFFIX_POOLED and absf(float(p0["hot_pct"]) - 0.2 * share) < 0.001 and absf(float(p0["elite_pct"]) - 0.15 * share) < 0.001,
-		"the new stats reach the tank, pooled with stack damage (x%.3f)" % share)
+	check(Balance.COND_AFFIX_POOLED and absf(float(p0["hot_pct"]) - 0.2 * share) < 0.001,
+		"the conditional stat reaches the tank, pooled with stack damage (x%.3f)" % share)
 	Balance.COND_AFFIX_POOLED = false
 	lo = G.compute_loadout()
 	check(absf(float(lo["tanks"][0]["hot_pct"]) - 0.2) < 0.001, "unpooled they multiply on top")
 	Balance.COND_AFFIX_POOLED = true
 	G.equipped.erase("line")
 	# the lab's numbers: Catalytic a third as strong, Fixated +8% a second up to +160%
-	check(is_equal_approx(float(ItemDB.AFFIXES["catalytic"]["min"]), 0.05) and is_equal_approx(float(ItemDB.AFFIXES["catalytic"]["max"]), 0.12), "Catalytic rolls +5% to +12%")
+	check(is_equal_approx(float(ItemDB.AFFIXES["catalytic"]["min"]), 0.08) and is_equal_approx(float(ItemDB.AFFIXES["catalytic"]["max"]), 0.18), "Catalytic rolls +8% to +18% (v0.9.9 cut it to a third; v0.9.24 x1.5)")
 	var fx: Dictionary = ItemDB.BEHAVIORS["fixated"]["mechanics"]
 	check(is_equal_approx(float(fx["fixated"]), 0.08) and is_equal_approx(float(fx["fixated_cap"]), 1.6), "Fixated: +8% a second, up to +160%")
 
@@ -220,16 +220,16 @@ func _sets_and_keys() -> void:
 	var S: Dictionary = SetDB.SETS
 	check(S["bandolier"]["bonus"][3]["mechanics"].has("swap_bonus") and not S["bandolier"]["bonus"][3]["mechanics"].has("inactive_regen"), "Bandolier: a post-swap bonus, not regen")
 	check(S["boiler_room"]["bonus"][3]["mechanics"].has("heat_damage"), "Boiler Room: heat is damage")
-	check(is_equal_approx(float(S["cocktail_hour"]["bonus"][4]["mechanics"]["mix_bonus"]), 0.05) and not S["cocktail_hour"]["bonus"][4]["stats"].has("potency_pct"), "Cocktail Hour: +5% per fuel on the mutant (the lab's number)")
+	check(not S.has("cocktail_hour"), "Cocktail Hour is retired (v0.9.24)")
 	check(is_equal_approx(float(S["moonshine_run"]["bonus"][4]["mechanics"]["still_hot_share"]), 0.25), "Moonshine Run: Still Hot on every fourth unit")
-	check(S["foundry"]["bonus"][3]["mechanics"].has("fixated_set") and int(S["foundry"]["bonus"][4]["mechanics"]["anvil"]) == 3, "Foundry Rig: the one-fuel set")
+	check(not S.has("foundry") and S.has("boiler_room"), "the Foundry Rig is retired into the Boiler Room (v0.9.24)")
 	check(S["glacier"]["bonus"][4]["mechanics"].has("pent_set") and not S["glacier"]["bonus"][4]["stats"].has("heat_pct"), "Glacier Works: the pause set, no heat cut")
 	check(not S["hellmouth"]["bonus"][3]["stats"].has("heat_pct") and is_equal_approx(float(S["hellmouth"]["bonus"][2]["stats"]["potency_pct"]), 2.2), "Hellmouth: +220%, no heat cut")
 	check(int(S["meltdown"]["bonus"][4]["mechanics"]["critical_mass"]) == 80 and is_equal_approx(float(S["meltdown"]["bonus"][3]["stats"]["elite_pct"]), 0.25), "Meltdown: elites, Critical Mass at 80")
-	check(not S["pit_boss"]["bonus"][3]["mechanics"].has("hit_vent") and int(S["pit_boss"]["bonus"][3]["mechanics"]["hit_burst"]) == 2, "Pit Boss: no heat vent, a 2-stack burst")
+	check(not S.has("pit_boss") and S.has("grease"), "Pit Boss is retired into Grease Fire (v0.9.24)")
 	check(is_equal_approx(float(S["slow_cooker"]["bonus"][4]["mechanics"]["outside_bonus"]), 0.7), "Slow Cooker: +25% more outside the cone (no faster ticks)")
-	check(S["thrift_shop"]["bonus"][2]["mechanics"].has("idle_regen") and not S["thrift_shop"]["bonus"][3]["mechanics"].has("free_unit"), "Thrift Shop: away from free fuel")
-	for sid in ["glacier", "meltdown", "steeple", "tesla"]:
+	check(not S.has("thrift_shop") and S["slow_cooker"]["bonus"][2]["mechanics"].has("idle_regen"), "Thrift Shop is retired into Slow Cooker (v0.9.24): its idle regen on the 2-piece")
+	for sid in ["glacier", "meltdown", "tesla"]:
 		check(not S[sid]["bonus"][2]["stats"].has("burn_pct"), "%s: no filler 2-piece" % sid)
 	var K: Dictionary = ItemDB.KEYSTONES
 	check(is_equal_approx(float(K["fever_grip"]["mechanics"]["lock_mult"]), 2.0) and absf(float(K["fever_grip"]["mechanics"]["fever"]) - 0.8) < 0.001, "Fever Grip: +4% per 5% heat, a double lockout")
@@ -263,14 +263,14 @@ func _old_save() -> void:
 	d["exo_mats"] = {"exo_tallow": 0}
 	check(G._load_data(d), "an older save loads")
 	var a: Array = G.find_item(uid)["affixes"]
-	check(a.size() == 3 and a[0]["id"] == "recycling" and is_equal_approx(float(a[0]["value"]), 0.25) and a[1]["id"] == "potent" and is_equal_approx(float(a[1]["value"]), 0.15)
-		and a[2]["id"] == "cooled" and is_equal_approx(float(a[2]["value"]), 0.1), "Boggy, Recycling and Smooth merge (a top roll stays a top roll) (%s)" % str(a))
+	check(a.size() == 3 and a[0]["id"] == "recycling" and is_equal_approx(float(a[0]["value"]), 0.38) and a[1]["id"] == "potent" and is_equal_approx(float(a[1]["value"]), 0.22)
+		and a[2]["id"] == "cooled" and is_equal_approx(float(a[2]["value"]), 0.15), "Boggy, Recycling and Smooth merge (a top roll stays a top roll, through v0.9.24's x1.5 too) (%s)" % str(a))
 	var worn := G.find_item(uid + 2)
 	check(not worn.is_empty() and String(worn["base"]) == "exo_lard_shroud_1", "the worn old shroud became the new one")
 	check(G.find_item(uid + 1).is_empty() and int(G.exo_mats.get("exo_tallow", 0)) == 12, "the extra copy was scrapped for half its old rank's material (12)")
 	check(String(G.find_item(uid + 3).get("base", "")) == "exo_ion_pump_2", "rank III pump became the kept pump")
 	var ca: Array = G.find_item(uid + 3).get("affixes", [])
-	check(ca.size() == 1 and absf(float(ca[0]["value"]) - 0.17) < 0.001, "an old Catalytic roll shrinks to a third (%s)" % str(ca))
+	check(ca.size() == 1 and absf(float(ca[0]["value"]) - 0.23) < 0.002, "an old Catalytic roll shrinks to a third, then takes its place in the x1.5 range (capped at 1.5 of it) (%s)" % str(ca))
 	check(G.exotic_blueprints == ["exo_lard_shroud_1", "exo_ion_pump_2"], "blueprints map too (%s)" % str(G.exotic_blueprints))
 	check(G.load_notes.size() >= 1 and String(G.load_notes[-1]).begins_with("Exotics are one per fuel and slot now"), "and it says so")
 

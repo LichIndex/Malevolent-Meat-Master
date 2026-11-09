@@ -44,10 +44,10 @@ func _ready() -> void:
 
 func _identity() -> void:
 	var dir := String(ProjectSettings.get_setting("application/config/custom_user_dir_name"))
-	check(dir in ["MalevolentMeatMaster_v0915", "MalevolentMeatMaster_v0916", "MalevolentMeatMaster_v0917", "MalevolentMeatMaster_v0918", "MalevolentMeatMaster_v0919", "MalevolentMeatMaster_v0920", "MalevolentMeatMaster_v0921", "MalevolentMeatMaster_v0922", "MalevolentMeatMaster_v0923"] and GameState.SAVE_PATH == "user://meatmaster_%s_save.json" % dir.trim_prefix("MalevolentMeatMaster_"), "this build keeps its own save folder and file")
+	check(dir in ["MalevolentMeatMaster_v0915", "MalevolentMeatMaster_v0916", "MalevolentMeatMaster_v0917", "MalevolentMeatMaster_v0918", "MalevolentMeatMaster_v0919", "MalevolentMeatMaster_v0920", "MalevolentMeatMaster_v0921", "MalevolentMeatMaster_v0922", "MalevolentMeatMaster_v0923", "MalevolentMeatMaster_v0924"] and GameState.SAVE_PATH == "user://meatmaster_%s_save.json" % dir.trim_prefix("MalevolentMeatMaster_"), "this build keeps its own save folder and file")
 	var e: Array = GameState.OLD_SAVES[GameState.OLD_SAVES.find_custom(func(x): return str(x[0]) == "v0.9.14")]
-	check(str(GameState.OLD_SAVES[0][0]) in ["v0.9.14", "v0.9.15", "v0.9.16", "v0.9.17", "v0.9.18", "v0.9.19", "v0.9.20", "v0.9.21", "v0.9.22"] and str(e[2]) == "meatmaster_v0914_save.json" and e.size() == 5 and int(e[4]) == 3, "a v0.9.14 save is offered, slot by slot")
-	check(Wiki._version() in ["v0.9.15", "v0.9.16", "v0.9.17", "v0.9.18", "v0.9.19", "v0.9.20", "v0.9.21", "v0.9.22", "v0.9.23"], "the guide is for this build")
+	check(str(GameState.OLD_SAVES[0][0]) in ["v0.9.14", "v0.9.15", "v0.9.16", "v0.9.17", "v0.9.18", "v0.9.19", "v0.9.20", "v0.9.21", "v0.9.22", "v0.9.23"] and str(e[2]) == "meatmaster_v0914_save.json" and e.size() == 5 and int(e[4]) == 3, "a v0.9.14 save is offered, slot by slot")
+	check(Wiki._version() in ["v0.9.15", "v0.9.16", "v0.9.17", "v0.9.18", "v0.9.19", "v0.9.20", "v0.9.21", "v0.9.22", "v0.9.23", "v0.9.24"], "the guide is for this build")
 	var mm := (load("res://scenes/main_menu.tscn") as PackedScene).instantiate()
 	check((mm.get_node("Footer") as Label).text.begins_with(Wiki._version()), "the main menu says this build")
 	mm.free()
@@ -63,16 +63,14 @@ func _flux_rule() -> void:
 	G.rep["hagglers"] = float(Balance.REP_LEVELS[Balance.REP_LEVELS.size() - 1]) + 1.0
 	check(G.chef_flux_want() == 0 and not G.chef_flux_short(), "with no part to temper, no Flux is wanted")
 	check(not G._chef_offers().map(func(fo): return fo[0]).has("hagglers"), "so a top-level faction's contract is left to you")
-	# a worn Malevolent T4 part at +5: the next temper takes 1 Flux
+	# v0.9.24: tempering takes no Flux any more, so the chef's Flux rule never fires
 	var it := G.make_item(ItemDB.lane_part("gusher", 4), 4, [], "")
 	G.stash.append(it)
 	G.equip(int(it["uid"]))
-	it["temper"] = Balance.TEMPER_FLUX_FROM - 1
+	it["temper"] = 5
 	G.flux = 0
-	check(G.chef_flux_want() == 1 and G.chef_flux_short(), "a worn part at +%d wants 1 Flux for its next temper, and you have none" % (Balance.TEMPER_FLUX_FROM - 1))
-	check(G._chef_offers().map(func(fo): return fo[0]).has("hagglers"), "so the chef works the top-level faction's contract too")
-	G.flux = 1
-	check(not G.chef_flux_short() and not G._chef_offers().map(func(fo): return fo[0]).has("hagglers"), "with the Flux in hand it leaves it again")
+	check(G.chef_flux_want() == 0 and not G.chef_flux_short(), "a worn part at +5 wants no Flux for its next temper (v0.9.24)")
+	check(not G._chef_offers().map(func(fo): return fo[0]).has("hagglers"), "so the chef leaves the top-level faction's contract to you")
 	it["temper"] = Balance.TEMPER_MAX
 	check(G.chef_flux_want() == 0, "a fully tempered part wants nothing")
 
@@ -136,5 +134,5 @@ func _custom_home() -> void:
 
 func _guide() -> void:
 	var md := Wiki.markdown()
-	check(md.contains("short of Flux for its next temper") or md.contains("needs more Flux for its next temper"), "the guide has the chef's Flux rule")
+	check(not md.contains("needs more Flux for its next temper"), "the guide's chef Flux rule is gone (v0.9.24: tempering takes no Flux)")
 	check(md.contains("its home map is its set's"), "and the custom build's home")

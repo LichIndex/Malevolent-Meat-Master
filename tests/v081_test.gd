@@ -61,10 +61,10 @@ func _frames(n := 2) -> void:
 func _identity() -> void:
 	var dir := String(ProjectSettings.get_setting("application/config/custom_user_dir_name"))
 	# (v0.8.2 runs these checks too)
-	check(dir in ["MalevolentMeatMaster_v081", "MalevolentMeatMaster_v082", "MalevolentMeatMaster_v083", "MalevolentMeatMaster_v084", "MalevolentMeatMaster_v085", "MalevolentMeatMaster_v086", "MalevolentMeatMaster_v087", "MalevolentMeatMaster_v088", "MalevolentMeatMaster_v089", "MalevolentMeatMaster_v090", "MalevolentMeatMaster_v091", "MalevolentMeatMaster_v092", "MalevolentMeatMaster_v093", "MalevolentMeatMaster_v094", "MalevolentMeatMaster_v095", "MalevolentMeatMaster_v096", "MalevolentMeatMaster_v097", "MalevolentMeatMaster_v098", "MalevolentMeatMaster_v099", "MalevolentMeatMaster_v0910", "MalevolentMeatMaster_v0911", "MalevolentMeatMaster_v0912", "MalevolentMeatMaster_v0913", "MalevolentMeatMaster_v0914", "MalevolentMeatMaster_v0915", "MalevolentMeatMaster_v0916", "MalevolentMeatMaster_v0917", "MalevolentMeatMaster_v0918", "MalevolentMeatMaster_v0919", "MalevolentMeatMaster_v0920", "MalevolentMeatMaster_v0921", "MalevolentMeatMaster_v0922", "MalevolentMeatMaster_v0923"] and GameState.SAVE_PATH == "user://meatmaster_%s_save.json" % dir.trim_prefix("MalevolentMeatMaster_"), "this build keeps its own save folder and file")
+	check(dir in ["MalevolentMeatMaster_v081", "MalevolentMeatMaster_v082", "MalevolentMeatMaster_v083", "MalevolentMeatMaster_v084", "MalevolentMeatMaster_v085", "MalevolentMeatMaster_v086", "MalevolentMeatMaster_v087", "MalevolentMeatMaster_v088", "MalevolentMeatMaster_v089", "MalevolentMeatMaster_v090", "MalevolentMeatMaster_v091", "MalevolentMeatMaster_v092", "MalevolentMeatMaster_v093", "MalevolentMeatMaster_v094", "MalevolentMeatMaster_v095", "MalevolentMeatMaster_v096", "MalevolentMeatMaster_v097", "MalevolentMeatMaster_v098", "MalevolentMeatMaster_v099", "MalevolentMeatMaster_v0910", "MalevolentMeatMaster_v0911", "MalevolentMeatMaster_v0912", "MalevolentMeatMaster_v0913", "MalevolentMeatMaster_v0914", "MalevolentMeatMaster_v0915", "MalevolentMeatMaster_v0916", "MalevolentMeatMaster_v0917", "MalevolentMeatMaster_v0918", "MalevolentMeatMaster_v0919", "MalevolentMeatMaster_v0920", "MalevolentMeatMaster_v0921", "MalevolentMeatMaster_v0922", "MalevolentMeatMaster_v0923", "MalevolentMeatMaster_v0924"] and GameState.SAVE_PATH == "user://meatmaster_%s_save.json" % dir.trim_prefix("MalevolentMeatMaster_"), "this build keeps its own save folder and file")
 	var e: Array = GameState.OLD_SAVES.filter(func(x): return str(x[0]) == "v0.8.0")[0]
-	check(str(GameState.OLD_SAVES[0][0]) in ["v0.8.0", "v0.8.1", "v0.8.2", "v0.8.3", "v0.8.4", "v0.8.5", "v0.8.6", "v0.8.7", "v0.8.8", "v0.8.9", "v0.9.0", "v0.9.1", "v0.9.2", "v0.9.3", "v0.9.4", "v0.9.5", "v0.9.6", "v0.9.7", "v0.9.8", "v0.9.9", "v0.9.10", "v0.9.11", "v0.9.12", "v0.9.13", "v0.9.14", "v0.9.15", "v0.9.16", "v0.9.17", "v0.9.18", "v0.9.19", "v0.9.20", "v0.9.21", "v0.9.22"] and str(e[2]) == "meatmaster_v080_save.json" and e.size() == 5 and int(e[4]) == 3, "a v0.8.0 save is offered, slot by slot")
-	check(Wiki._version() in ["v0.8.1", "v0.8.2", "v0.8.3", "v0.8.4", "v0.8.5", "v0.8.6", "v0.8.7", "v0.8.8", "v0.8.9", "v0.9.0", "v0.9.1", "v0.9.2", "v0.9.3", "v0.9.4", "v0.9.5", "v0.9.6", "v0.9.7", "v0.9.8", "v0.9.9", "v0.9.10", "v0.9.11", "v0.9.12", "v0.9.13", "v0.9.14", "v0.9.15", "v0.9.16", "v0.9.17", "v0.9.18", "v0.9.19", "v0.9.20", "v0.9.21", "v0.9.22", "v0.9.23"], "the guide is for this build")
+	check(str(GameState.OLD_SAVES[0][0]) in ["v0.8.0", "v0.8.1", "v0.8.2", "v0.8.3", "v0.8.4", "v0.8.5", "v0.8.6", "v0.8.7", "v0.8.8", "v0.8.9", "v0.9.0", "v0.9.1", "v0.9.2", "v0.9.3", "v0.9.4", "v0.9.5", "v0.9.6", "v0.9.7", "v0.9.8", "v0.9.9", "v0.9.10", "v0.9.11", "v0.9.12", "v0.9.13", "v0.9.14", "v0.9.15", "v0.9.16", "v0.9.17", "v0.9.18", "v0.9.19", "v0.9.20", "v0.9.21", "v0.9.22", "v0.9.23"] and str(e[2]) == "meatmaster_v080_save.json" and e.size() == 5 and int(e[4]) == 3, "a v0.8.0 save is offered, slot by slot")
+	check(Wiki._version() in ["v0.8.1", "v0.8.2", "v0.8.3", "v0.8.4", "v0.8.5", "v0.8.6", "v0.8.7", "v0.8.8", "v0.8.9", "v0.9.0", "v0.9.1", "v0.9.2", "v0.9.3", "v0.9.4", "v0.9.5", "v0.9.6", "v0.9.7", "v0.9.8", "v0.9.9", "v0.9.10", "v0.9.11", "v0.9.12", "v0.9.13", "v0.9.14", "v0.9.15", "v0.9.16", "v0.9.17", "v0.9.18", "v0.9.19", "v0.9.20", "v0.9.21", "v0.9.22", "v0.9.23", "v0.9.24"], "the guide is for this build")
 	var mm := (load("res://scenes/main_menu.tscn") as PackedScene).instantiate()
 	check((mm.get_node("Footer") as Label).text.begins_with(Wiki._version()), "the main menu says this build")
 	mm.free()
@@ -114,7 +114,7 @@ func _crew_orders() -> void:
 	G.set_crew_farm(true)
 	G.set_crew_minutes(240)
 	G.set_eightball_craft(true)
-	G.set_eightball_craft_reserve(0.5)
+	G.set_eightball_craft_reserve(25000)
 	for e in G.crew:                       # (switching crew farming on sent the cat; bring it home for the save)
 		e.erase("trip")
 	G.save_game()
@@ -128,7 +128,7 @@ func _crew_orders() -> void:
 	G.eightball = {}
 	G._load_file(TEST_SAVE)
 	check(G.crew_order_list() == ["slow_cooker", "frost_miser"], "the crew's orders are saved and loaded (an unknown ad is dropped)")
-	check(bool(G.eightball["crew_farm"]) and int(G.eightball["crew_minutes"]) == 240 and bool(G.eightball["craft"]) and is_equal_approx(G.auto_reserve, 0.5), "and so are CREW FARMS TOO, the trip length and the crafting settings")
+	check(bool(G.eightball["crew_farm"]) and int(G.eightball["crew_minutes"]) == 240 and bool(G.eightball["craft"]) and G.keep_cash == 25000, "and so are CREW FARMS TOO, the trip length and the crafting settings")
 	G.cancel_crew_order()
 	check(G.crew_order_list() == ["frost_miser"], "cancelling moves the crew's list on")
 	# an older 8-Ball (v0.7.12) loads with the new settings off
@@ -139,7 +139,7 @@ func _crew_orders() -> void:
 	G.save_game()
 	G.eightball = {}
 	G._load_file(TEST_SAVE)
-	check(not bool(G.eightball.get("crew_farm", true)) and not bool(G.eightball.get("craft", true)) and is_equal_approx(G.auto_reserve, 0.25), "an older 8-Ball loads with crew farming and crafting off")
+	check(not bool(G.eightball.get("crew_farm", true)) and not bool(G.eightball.get("craft", true)) and G.keep_cash == Balance.KEEP_DEFAULT, "an older 8-Ball loads with crew farming and crafting off (its keys gone) and the default keep")
 
 
 func _crew_farming() -> void:
@@ -191,9 +191,12 @@ func _fill_for(ad: Dictionary) -> void:
 		if pump["kind"] == "lane":
 			G.stash.append(G.make_item(ItemDB.lane_part(String(pump["id"]), top), 3, [], m))
 	var n := 0
-	for piece in SetDB.SETS[ad["set"]]["pieces"]:
+	for piece in SetDB.SETS[ad["set"]]["pieces"]:     # (v0.9.24: the pieces whose fixed lane is the build's)
 		if n >= 4:
 			break
+		var pslot := String(ItemDB.part_def(piece)["slot"])
+		if pslot == BuildAds.key_slot(ad) or String(SetDB.PIECES[piece]["lane"]) != String(ad["lanes"][pslot]):
+			continue
 		G.stash.append(G.make_item(piece, 2, [], ""))
 		n += 1
 	var i := 0
@@ -224,9 +227,8 @@ func _crew_done() -> void:
 	check(not G.order_matched(o), "a fresh order for a cat isn't matched")
 	var ad := BuildAds.get_ad("grease_bomber")
 	_fill_for(ad)
-	for it in G.stash:                     # the set's pieces on the build's lanes, at the top tier
+	for it in G.stash:                     # the set's pieces at the top tier (v0.9.24: their lanes are their own)
 		if G.item_set(it) == String(ad["set"]) and ad["lanes"].has(G.item_slot(it)):
-			it["lane"] = String(ad["lanes"][G.item_slot(it)])
 			it["tier"] = G.top_tier()
 	G.equip_order(o)
 	check(G.order_matched(o), "with everything in the stash it puts the whole ad on the cat (missing %s)" % str(G.order_missing(o)))
@@ -286,22 +288,22 @@ func _crafting() -> void:
 	var bp_before := G.set_blueprints.size()
 	var shards_before := G.shards
 	G.set_eightball_craft(true)
-	G.set_eightball_craft_reserve(0.75)
+	G.set_eightball_craft_reserve(1000)
 	G.cash = 10000
 	var made := G.eightball_craft(ad)
 	var total := made.size()
-	check(G.cash >= 7500, "it never spends into its reserve (◆%d left)" % G.cash)
+	check(G.cash >= 1000, "it never spends into its reserve (◆%d left)" % G.cash)
 	check(G.set_blueprints.size() > bp_before and G.shards < shards_before, "it buys the set pieces' blueprints with shards")
 	check(G.stash.filter(func(it): return G.item_set(it) == "grease").size() == 4, "and crafts 3 more Grease Fire pieces (4 with the one you had)")
 	check(G.stash.filter(func(it): return G.item_set(it) == "grease").all(func(it): return G.is_locked(it) or int(it["uid"]) == int(G.stash[G.stash.size() - made.size() - 1]["uid"])), "what it makes is locked")
 	G.cash = 2000000
-	G.set_eightball_craft_reserve(0.0)
+	G.set_eightball_craft_reserve(0)
 	var planned := G.eightball_craft_plan(ad).size()
 	made = G.eightball_craft(ad)
 	total += made.size()
 	check(made.size() == mini(GameState.EIGHTBALL_CRAFTS_PER_GO, planned) and made.size() <= GameState.EIGHTBALL_CRAFTS_PER_GO, "at most %d things a go (%d of %d)" % [GameState.EIGHTBALL_CRAFTS_PER_GO, made.size(), planned])
 	var pieces := G.stash.filter(func(it): return G.item_set(it) == "grease" and G.item_slot(it) != BuildAds.key_slot(ad))
-	check(pieces.all(func(it): return G.item_lane(it) == String(ad["lanes"][G.item_slot(it)])) or made.any(func(m): return String(m).ends_with("re-forged")), "set pieces on another lane are re-forged into the build's lane")
+	check(pieces.all(func(it): return G.item_lane(it) == SetDB.PIECES[it["base"]]["lane"]) and not made.any(func(m): return String(m).ends_with("re-forged")), "set pieces sit on their own fixed lane (v0.9.24: no re-forging them)")
 	check(int(G.eightball["crafted"]) == total, "it counts what it made (%d)" % total)
 	# after a run: the rest, then the plan puts it on (Mutagen for a mutation step: the first rerolls may have spent it)
 	G.mutagen = maxi(G.mutagen, 99)
@@ -314,7 +316,7 @@ func _crafting() -> void:
 	_rich()
 	G.order_ad("grease_bomber")
 	G.set_eightball_craft(true)
-	G.set_eightball_craft_reserve(0.0)
+	G.set_eightball_craft_reserve(0)
 	var mb := G.ad_match_missing(G.eightball_ad()).size()
 	G.eightball_start()
 	check(int(G.eightball["crafted"]) > 0 and G.ad_match_missing(G.eightball_ad()).size() < mb, "before a run it crafts and puts it on, so the run uses it")
@@ -351,13 +353,14 @@ func _ui() -> void:
 	mt.show_section("workshop")
 	await _frames(3)
 	var ct := mt.find_child("EightBallCraftToggle", true, false) as Button
-	check(ct != null and mt.find_child("keep_25", true, false) != null, "the AUTOMATION tab has CRAFT FOR THE ORDERS and what the hands keep")
+	check(ct != null and mt.find_child("keep_5000", true, false) != null, "the AUTOMATION tab has CRAFT FOR THE ORDERS and what the hands keep")
+	G.eightball["craft"] = false
 	ct.pressed.emit()
 	await _frames(3)
 	check(bool(G.eightball["craft"]), "switching it on")
-	(mt.find_child("keep_50", true, false) as Button).pressed.emit()
+	(mt.find_child("keep_25000", true, false) as Button).pressed.emit()
 	await _frames(2)
-	check(is_equal_approx(G.auto_reserve, 0.5), "keep 50%")
+	check(G.keep_cash == 25000, "keep 25,000")
 	mt.show_section("crew")
 	mt.show_list("crew")
 	await _frames(3)

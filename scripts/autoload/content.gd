@@ -345,6 +345,13 @@ func set_entry(r: SetDef, path: String, sets: Dictionary, pieces: Dictionary) ->
 		var part := p.to_part(id)
 		if part["name"] == "":
 			part["name"] = pid.capitalize()
+		# v0.9.24: a piece's lane is fixed; one that names no lane (or a lane of another slot) is the slot's first
+		var pl := String(part.get("lane", ""))
+		if not ItemDB.ARCHETYPES.has(pl) or String(ItemDB.ARCHETYPES[pl]["slot"]) != p.slot:
+			var lanes := ItemDB.lanes_for_slot(p.slot)
+			if pl != "":
+				_problem(path, "piece '%s' names lane '%s', which isn't a %s lane; using %s" % [pid, pl, p.slot, lanes[0] if not lanes.is_empty() else "none"])
+			part["lane"] = lanes[0] if not lanes.is_empty() else ""
 		if p.slot != "line" and not _SPRITES.has(String(part["art"])):
 			var choices := SetPieceDef.art_choices(p.slot)
 			_problem(path, "piece '%s' has no valid art; using %s" % [pid, choices[0] if not choices.is_empty() else "the default"])

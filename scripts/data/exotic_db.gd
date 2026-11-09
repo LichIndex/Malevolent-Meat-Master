@@ -43,8 +43,8 @@ const RANK_LEVEL := [0, 4, 4, 4]
 static var RANK_FAVOR := [0, 360, 360, 360]       # v0.9.10: 3 times rank III's 120
 ## Crafting: Energy Sprinkles, Blueprint Shards and the fuel's exotic material (plus the slot's T4 material).
 static var RANK_CASH := [0, 24000, 24000, 24000]
-static var RANK_SHARDS := [0, 40, 40, 40]
-static var RANK_MAT := [0, 24, 24, 24]
+static var RANK_SHARDS := [0, 0, 0, 0]          # v0.9.24: no Shards (the deep dive's C6)
+static var RANK_MAT := [0, 12, 12, 12]          # v0.9.24: half (24 before)
 ## What each rank cost before v0.9.9 (refunds for retired ones).
 const OLD_RANK_FAVOR := [0, 30, 60, 120]
 const OLD_RANK_CASH := [0, 6000, 12000, 24000]

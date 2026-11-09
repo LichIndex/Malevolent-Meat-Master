@@ -37,6 +37,7 @@ tier = 1
 cone = 34.0
 reach = 400.0
 art = "part_nozzle_fan"
+lane = "lance"
 
 [sub_resource type="Resource" id="Resource_4sqcl"]
 script = ExtResource("2_3krw3")
@@ -49,6 +50,7 @@ tier = 1
 heat_cap = 120.0
 cool = 30.0
 art = "part_shroud_tape"
+lane = "vent"
 
 [sub_resource type="Resource" id="Resource_6v1fu"]
 script = ExtResource("2_3krw3")
@@ -60,6 +62,7 @@ cost = 600
 tier = 1
 potency_pct = 0.1
 art = "part_filter_sock"
+lane = "distiller"
 
 [sub_resource type="Resource" id="Resource_hofge"]
 script = ExtResource("2_3krw3")
@@ -70,6 +73,7 @@ description = "A fryer basket, upcycled."
 cost = 600
 tier = 1
 art = "part_chassis_twin"
+lane = "carousel"
 
 [sub_resource type="Resource" id="Resource_v0610_grease_line"]
 script = ExtResource("2_3krw3")
@@ -79,6 +83,7 @@ description = "Leaves a trail wherever you go."
 cost = 600
 tier = 1
 hose_color = Color(1, 0.8156863, 0.3764706, 1)
+lane = "gusher"
 
 [sub_resource type="Resource" id="Resource_v0610_grease_pump"]
 script = ExtResource("2_3krw3")
@@ -89,6 +94,7 @@ description = "Squelches."
 cost = 600
 tier = 1
 art = "part_pump_bilge"
+lane = "siphon"
 
 [sub_resource type="Resource" id="Resource_v0610_grease_igniter"]
 script = ExtResource("2_3krw3")
@@ -99,6 +105,7 @@ description = "One spark is plenty."
 cost = 600
 tier = 1
 art = "part_igniter_flare"
+lane = "smoulder"
 
 [resource]
 script = ExtResource("3_sfk2i")

@@ -40,10 +40,10 @@ func _ready() -> void:
 
 func _identity() -> void:
 	var dir := String(ProjectSettings.get_setting("application/config/custom_user_dir_name"))
-	check(dir in ["MalevolentMeatMaster_v0916", "MalevolentMeatMaster_v0917", "MalevolentMeatMaster_v0918", "MalevolentMeatMaster_v0919", "MalevolentMeatMaster_v0920", "MalevolentMeatMaster_v0921", "MalevolentMeatMaster_v0922", "MalevolentMeatMaster_v0923"] and GameState.SAVE_PATH == "user://meatmaster_%s_save.json" % dir.trim_prefix("MalevolentMeatMaster_"), "this build keeps its own save folder and file")
+	check(dir in ["MalevolentMeatMaster_v0916", "MalevolentMeatMaster_v0917", "MalevolentMeatMaster_v0918", "MalevolentMeatMaster_v0919", "MalevolentMeatMaster_v0920", "MalevolentMeatMaster_v0921", "MalevolentMeatMaster_v0922", "MalevolentMeatMaster_v0923", "MalevolentMeatMaster_v0924"] and GameState.SAVE_PATH == "user://meatmaster_%s_save.json" % dir.trim_prefix("MalevolentMeatMaster_"), "this build keeps its own save folder and file")
 	var e: Array = GameState.OLD_SAVES[GameState.OLD_SAVES.find_custom(func(x): return str(x[0]) == "v0.9.15")]
-	check(str(GameState.OLD_SAVES[0][0]) in ["v0.9.15", "v0.9.16", "v0.9.17", "v0.9.18", "v0.9.19", "v0.9.20", "v0.9.21", "v0.9.22"] and str(e[2]) == "meatmaster_v0915_save.json" and e.size() == 5 and int(e[4]) == 3, "a v0.9.15 save is offered, slot by slot")
-	check(Wiki._version() in ["v0.9.16", "v0.9.17", "v0.9.18", "v0.9.19", "v0.9.20", "v0.9.21", "v0.9.22", "v0.9.23"], "the guide is for this build")
+	check(str(GameState.OLD_SAVES[0][0]) in ["v0.9.15", "v0.9.16", "v0.9.17", "v0.9.18", "v0.9.19", "v0.9.20", "v0.9.21", "v0.9.22", "v0.9.23"] and str(e[2]) == "meatmaster_v0915_save.json" and e.size() == 5 and int(e[4]) == 3, "a v0.9.15 save is offered, slot by slot")
+	check(Wiki._version() in ["v0.9.16", "v0.9.17", "v0.9.18", "v0.9.19", "v0.9.20", "v0.9.21", "v0.9.22", "v0.9.23", "v0.9.24"], "the guide is for this build")
 	var mm := (load("res://scenes/main_menu.tscn") as PackedScene).instantiate()
 	check((mm.get_node("Footer") as Label).text.begins_with(Wiki._version()), "the main menu says this build")
 	mm.free()
@@ -59,22 +59,22 @@ func _reserve() -> void:
 	G.rep["hagglers"] = float(Balance.REP_LEVELS[1]) + 1.0
 	var o := G.contract_offer("hagglers")
 	var fee := int(o["cash"])
-	G.set_auto_reserve(0.5)
-	G.cash = fee * 2 - 1
-	check(not G._chef_can_pay(o), "with THE HANDS KEEP at 50%%, a fee of %s needs %s in hand: the chef waits at %s" % [UITheme.money(fee), UITheme.money(fee * 2), UITheme.money(G.cash)])
-	G.cash = fee * 2 + 1
+	G.set_keep_cash(25000)
+	G.cash = fee + 25000 - 1
+	check(not G._chef_can_pay(o), "with THE HANDS KEEP at ◆25,000, a fee of %s needs %s in hand: the chef waits at %s" % [UITheme.money(fee), UITheme.money(fee + 25000), UITheme.money(G.cash)])
+	G.cash = fee + 25000 + 1
 	check(G._chef_can_pay(o), "and pays with it")
-	G.set_auto_reserve(0.0)
+	G.set_keep_cash(0)
 	G.cash = fee
-	check(G._chef_can_pay(o), "at 0%% it pays down to the last Sprinkle")
-	G.set_auto_reserve(0.25)
+	check(G._chef_can_pay(o), "at ◆0 it pays down to the last Sprinkle")
+	G.set_keep_cash(Balance.KEEP_DEFAULT)
 
 
 func _shed() -> void:
 	var G := GameState
 	G.new_game()
 	G.hire_eightball()
-	G.set_auto_reserve(0.0)
+	G.set_keep_cash(0)
 	G.mats["bits"] = float(G.mat_cap())
 	G.cash = 10
 	G.add_goal({"kind": "mats", "mat": "bits", "amount": 20000})
@@ -133,5 +133,5 @@ func _filter() -> void:
 func _guide() -> void:
 	var md := Wiki.markdown()
 	check(not md.contains("the gun burns you") and md.contains("locks out for 2 s"), "the guide's heat line is the lockout")
-	check(not md.contains("%%") and md.contains("0%, 10%, 25%"), "THE HANDS KEEP prints its percentages")
+	check(not md.contains("%%") and md.contains("◆5,000 (the default)"), "THE HANDS KEEP prints its amounts (v0.9.24)")
 	check(md.contains("adds +5% to every cut's price"), "and the counter's levels say what they do")

@@ -286,7 +286,7 @@ static var REMOTE_AUTO_MARGIN := 2.0    # AUTO starts the truck this many threat
 ## every meat sale (no fee up front).
 static var CHEF_CUT := 0.06
 const CHEF_RAW_KEEP_HOURS := 1.0         # v0.9.13: raw meat the chef keeps for the pots (hours of saucing); the rest feeds the Shoggoth
-# (v0.9.16: the chef's contracts respect THE HANDS KEEP, GameState.auto_reserve; CHEF_CONTRACT_RESERVE is gone)
+# (v0.9.16: the chef's contracts respect THE HANDS KEEP, GameState.keep_cash; CHEF_CONTRACT_RESERVE is gone)
 ## v0.7.7: the Magic 8-Ball's countdown in the Smokehouse before it starts a run, and how long it
 ## leaves the result screen up.
 static var EIGHTBALL_DELAY := 8.0
@@ -305,7 +305,8 @@ static var STASH_WARN := 500
 ## cheapest first, keeping its reserve (a share of your Energy Sprinkles) untouched.
 static var OVERSEER_EVERY := 4.0
 const OVERSEER_RESERVES := [0.0, 0.25, 0.5, 0.75]
-const AUTO_RESERVES := [0.0, 0.1, 0.25, 0.5, 0.75]      # v0.8.4: the hands' shared reserve
+const KEEP_AMOUNTS := [0, 1000, 5000, 25000, 100000, 500000]      # v0.9.24: THE HANDS KEEP, an amount (v0.8.4: a share)
+const KEEP_DEFAULT := 5000
 static var EIGHTBALL_RESULT_WAIT := 6.0
 
 # ======================================================================= v0.7.0: the cat crew
@@ -534,14 +535,16 @@ static func apply_rules(rules: Dictionary) -> void:
 ## Tempering (Refine): Malevolent T4 parts only, +1 to +10. Level n adds TEMPER_GAIN[n-1] to the part's
 ## primary stat, its lane lines and its affix rolls (a multiplier, x1.155 at +10). The cost of reaching
 ## level n: TEMPER_CASH x TEMPER_CASH_STEP^(n-1) Sprinkles, TEMPER_MAT x n of the slot's material,
-## TEMPER_SHARDS x n shards, n Mutagen, and from +6 (n - 5) Flux.
+## and TEMPER_MUTAGEN x TEMPER_MUTAGEN_STEP^(n-1) Mutagen.
+## v0.9.24: Flux and Shards are out of tempering (the deep dive's C7: a +10 kit needed 105 Flux that careers
+## never saw); the Sprinkles and Mutagen climb x1.5 a level instead, so the late game's money has a place to go.
 const TEMPER_MAX := 10
 const TEMPER_GAIN := [0.02, 0.019, 0.018, 0.017, 0.016, 0.015, 0.014, 0.013, 0.012, 0.011]
 static var TEMPER_CASH := 12000
-static var TEMPER_CASH_STEP := 1.4
+static var TEMPER_CASH_STEP := 1.5
 static var TEMPER_MAT := 60
-static var TEMPER_SHARDS := 4
-const TEMPER_FLUX_FROM := 6
+static var TEMPER_MUTAGEN := 2
+static var TEMPER_MUTAGEN_STEP := 1.5
 
 ## Faction contracts: every open faction at reputation 1+ offers one at a time; a new one comes
 ## CONTRACT_MINUTES after you deliver the last (v0.9.12: 5 minutes, was 4 hours; a BALANCE knob).

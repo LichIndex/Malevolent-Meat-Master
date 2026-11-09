@@ -44,10 +44,10 @@ func _ready() -> void:
 
 func _identity() -> void:
 	var dir := String(ProjectSettings.get_setting("application/config/custom_user_dir_name"))
-	check(dir in ["MalevolentMeatMaster_v0914", "MalevolentMeatMaster_v0915", "MalevolentMeatMaster_v0916", "MalevolentMeatMaster_v0917", "MalevolentMeatMaster_v0918", "MalevolentMeatMaster_v0919", "MalevolentMeatMaster_v0920", "MalevolentMeatMaster_v0921", "MalevolentMeatMaster_v0922", "MalevolentMeatMaster_v0923"] and GameState.SAVE_PATH == "user://meatmaster_%s_save.json" % dir.trim_prefix("MalevolentMeatMaster_"), "this build keeps its own save folder and file")
+	check(dir in ["MalevolentMeatMaster_v0914", "MalevolentMeatMaster_v0915", "MalevolentMeatMaster_v0916", "MalevolentMeatMaster_v0917", "MalevolentMeatMaster_v0918", "MalevolentMeatMaster_v0919", "MalevolentMeatMaster_v0920", "MalevolentMeatMaster_v0921", "MalevolentMeatMaster_v0922", "MalevolentMeatMaster_v0923", "MalevolentMeatMaster_v0924"] and GameState.SAVE_PATH == "user://meatmaster_%s_save.json" % dir.trim_prefix("MalevolentMeatMaster_"), "this build keeps its own save folder and file")
 	var e: Array = GameState.OLD_SAVES[GameState.OLD_SAVES.find_custom(func(x): return str(x[0]) == "v0.9.13")]
-	check(str(GameState.OLD_SAVES[0][0]) in ["v0.9.13", "v0.9.14", "v0.9.15", "v0.9.16", "v0.9.17", "v0.9.18", "v0.9.19", "v0.9.20", "v0.9.21", "v0.9.22"] and str(e[2]) == "meatmaster_v0913_save.json" and e.size() == 5 and int(e[4]) == 3, "a v0.9.13 save is offered, slot by slot")
-	check(Wiki._version() in ["v0.9.14", "v0.9.15", "v0.9.16", "v0.9.17", "v0.9.18", "v0.9.19", "v0.9.20", "v0.9.21", "v0.9.22", "v0.9.23"], "the guide is for this build")
+	check(str(GameState.OLD_SAVES[0][0]) in ["v0.9.13", "v0.9.14", "v0.9.15", "v0.9.16", "v0.9.17", "v0.9.18", "v0.9.19", "v0.9.20", "v0.9.21", "v0.9.22", "v0.9.23"] and str(e[2]) == "meatmaster_v0913_save.json" and e.size() == 5 and int(e[4]) == 3, "a v0.9.13 save is offered, slot by slot")
+	check(Wiki._version() in ["v0.9.14", "v0.9.15", "v0.9.16", "v0.9.17", "v0.9.18", "v0.9.19", "v0.9.20", "v0.9.21", "v0.9.22", "v0.9.23", "v0.9.24"], "the guide is for this build")
 	var mm := (load("res://scenes/main_menu.tscn") as PackedScene).instantiate()
 	check((mm.get_node("Footer") as Label).text.begins_with(Wiki._version()), "the main menu says this build")
 	mm.free()
@@ -135,7 +135,7 @@ func _favor_rolls() -> void:
 	check(G.favor_reroll_affix(uid, 0), "a part you wear can be re-rolled")
 	var junk := G.make_item(ItemDB.lane_part("gusher", 1), 0, [], "")
 	G.stash.append(junk)
-	check(not G.can_favor_reroll(junk) and not G.can_favor_reroll(junk, true), "junk has nothing to re-roll")
+	check(not G.can_favor_reroll(junk) and G.can_favor_reroll(junk, true), "a part with no affix has nothing to re-roll, but can take a behavior for favor (v0.9.24)")
 
 
 func _refine_tab() -> void:
@@ -158,7 +158,7 @@ func _refine_tab() -> void:
 	var mb := hub.refine_tab.find_child("FavorMutate", true, false) as Button
 	check(fb != null and fb.text.contains("REROLL FOR %s FAVOR" % String(WorldDB.FACTIONS[f]["name"]).to_upper()) and fb.text.contains("%d FAVOR" % (Balance.FAVOR_REROLL_BASE * 5)) and not fb.disabled,
 		"the Refine tab has REROLL FOR <FACTION> FAVOR with its price (%s)" % (fb.text if fb else "none"))
-	check(mb != null and mb.text.begins_with("MUTATE FOR") and mb.text.contains("%d FAVOR" % (Balance.FAVOR_REROLL_BASE * 10)) and not mb.disabled, "and MUTATE FOR <FACTION> FAVOR (%s)" % (mb.text if mb else "none"))
+	check(mb != null and mb.text.begins_with("BEHAVIOR FOR") and mb.text.contains("%d FAVOR" % (Balance.FAVOR_REROLL_BASE * 10)) and not mb.disabled, "and BEHAVIOR FOR <FACTION> FAVOR (%s)" % (mb.text if mb else "none"))
 	var fav0 := float(G.favor[f])
 	fb.pressed.emit()
 	await _frames(3)

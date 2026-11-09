@@ -79,7 +79,7 @@ func _ready() -> void:
 	var cap0: float = G.compute_loadout()["tanks"][0]["capacity"]
 	G.equip(twin["uid"])
 	G.set_tank_fuel(1, "fuel_thermite")
-	check(float(G.compute_loadout()["tanks"][0]["capacity"]) > cap0 * 1.4 and G.tanks[1]["fuel"] == "fuel_thermite", "a T2 chassis raises every tank's capacity")
+	check(float(G.compute_loadout()["tanks"][0]["capacity"]) > cap0 * 1.3 and G.tanks[1]["fuel"] == "fuel_thermite", "a T2 chassis raises every tank's capacity (+60%, the Carousel's -20%; v0.9.24: no quality multiplier)")
 	# attachments
 	check(not G.set_attachment(0, 1, "drip_feeder"), "sub-slot 2 is closed at still level 1")
 	var r0: float = G.compute_loadout()["tanks"][0]["regen"]

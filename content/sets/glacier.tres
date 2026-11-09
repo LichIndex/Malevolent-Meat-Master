@@ -32,6 +32,7 @@ display_name = "Glacier Line"
 description = "Frosted copper tubing."
 cost = 900
 hose_color = Color(0.62352943, 0.9098039, 1, 1)
+lane = "capillary"
 
 [sub_resource type="Resource" id="Resource_hpc4w"]
 script = ExtResource("2_pl278")
@@ -42,6 +43,7 @@ description = "Icicles hang off the rim."
 cost = 900
 art = "part_nozzle_bell"
 reach = 420.0
+lane = "bloom"
 
 [sub_resource type="Resource" id="Resource_6k1mb"]
 script = ExtResource("2_pl278")
@@ -51,6 +53,7 @@ slot = "igniter"
 description = "Lights with a blue flicker."
 cost = 900
 art = "part_igniter_flare"
+lane = "stoker"
 
 [sub_resource type="Resource" id="Resource_myfkq"]
 script = ExtResource("2_pl278")
@@ -60,6 +63,7 @@ slot = "filter"
 description = "Packed with permafrost."
 cost = 900
 art = "part_filter_charcoal"
+lane = "distiller"
 
 [sub_resource type="Resource" id="Resource_v0610_glacier_chassis"]
 script = ExtResource("2_pl278")
@@ -70,6 +74,7 @@ description = "The tanks ride on runners."
 cost = 900
 tier = 2
 art = "part_chassis_twin"
+lane = "rack"
 
 [sub_resource type="Resource" id="Resource_v0610_glacier_pump"]
 script = ExtResource("2_pl278")
@@ -80,6 +85,7 @@ description = "Every breath fogs the air."
 cost = 900
 tier = 2
 art = "part_pump_bilge"
+lane = "booster"
 
 [sub_resource type="Resource" id="Resource_v0610_glacier_shroud"]
 script = ExtResource("2_pl278")
@@ -90,6 +96,7 @@ description = "Frost-rimed, always."
 cost = 900
 tier = 2
 art = "part_shroud_radiator"
+lane = "vent"
 
 [resource]
 script = ExtResource("3_qwqd2")

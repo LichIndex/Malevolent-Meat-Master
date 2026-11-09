@@ -22,6 +22,9 @@ extends Resource
 @export_range(0, 100000, 50) var cost: int = 1000
 ## 0-4. Sets the material cost (1/6/15/35/80) and how deep salvage it can appear in.
 @export_range(0, 4) var tier: int = 2
+## v0.9.24: the lane the piece is (fixed per piece; it used to roll a random lane of its slot). "" = the
+## slot's first lane.
+@export var lane: String = ""
 ## v0.4: when on, the piece's numbers come from the tier table at the tier it
 ## dropped (or was crafted) at, and the piece rolls a random archetype lane of
 ## its slot. Turn off to use the stats below exactly as written.
@@ -93,7 +96,7 @@ static func art_choices(for_slot: String) -> Array:
 ## The piece in the same shape as ItemDB.PARTS entries.
 func to_part(set_id: String) -> Dictionary:
 	var d := {"slot": slot, "set": set_id, "name": display_name, "cost": cost, "tier": tier, "desc": description,
-			"scales": scales_with_tier}
+			"scales": scales_with_tier, "lane": lane}
 	match slot:
 		"line":
 			d["flow"] = flow

@@ -122,6 +122,20 @@ func _build(it: Dictionary, pressed: bool, opts: Dictionary) -> void:
 		p.color = Color(ItemDB.PIP_ON) if i < tier else Color(ItemDB.PIP_OFF)
 		p.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		pips.add_child(p)
+	if GameState.item_plus(it):                 # v0.9.24: the half-step, a "+" after the pips
+		var pl := _label(SUB_SIZE, Color(ItemDB.PIP_ON))
+		pl.text = "+"
+		pips.add_child(pl)
+	if bool(opts.get("score", true)):           # v0.9.24: the part's worth against the worn one, one number
+		var st := GameState.part_score_text(it)
+		if st != "":
+			var sl := _label(SUB_SIZE, UITheme.GOOD if st.begins_with("+") else UITheme.BAD)
+			sl.text = st
+			sl.custom_minimum_size = Vector2(36, 0)
+			sl.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+			sl.tooltip_text = "Kit power with this part in its slot instead of the worn one (the number the hands and EQUIP BEST use)."
+			sl.mouse_filter = Control.MOUSE_FILTER_PASS
+			pips.add_child(sl)
 
 	var uid := item_uid
 	var said := []
@@ -143,7 +157,7 @@ func _build(it: Dictionary, pressed: bool, opts: Dictionary) -> void:
 	if GameState.is_locked(it):
 		_mark_icon("locked", "icon_lock")
 		said.append("Locked")
-	var tip := "%s\n%s · T%d · %s" % [GameState.item_name(it), ItemDB.SLOT_NAMES.get(slot, slot), tier, _detail(it).capitalize()]
+	var tip := "%s\n%s · %s · %s" % [GameState.item_name(it), ItemDB.SLOT_NAMES.get(slot, slot), GameState.tier_text(it), _detail(it).capitalize()]
 	if not said.is_empty():
 		tip += "\n" + " · ".join(PackedStringArray(said))
 	tooltip_text = tip
@@ -207,6 +221,6 @@ func marker_ids() -> Array:
 func pips_filled() -> int:
 	var n := 0
 	for c in pips.get_children():
-		if (c as ColorRect).color == Color(ItemDB.PIP_ON):
+		if c is ColorRect and (c as ColorRect).color == Color(ItemDB.PIP_ON):
 			n += 1
 	return n

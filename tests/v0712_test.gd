@@ -63,10 +63,10 @@ func _frames(n := 2) -> void:
 func _identity() -> void:
 	var dir := String(ProjectSettings.get_setting("application/config/custom_user_dir_name"))
 	# (v0.8.0 runs these checks too)
-	check(dir in ["MalevolentMeatMaster_v0712", "MalevolentMeatMaster_v080", "MalevolentMeatMaster_v081", "MalevolentMeatMaster_v082", "MalevolentMeatMaster_v083", "MalevolentMeatMaster_v084", "MalevolentMeatMaster_v085", "MalevolentMeatMaster_v086", "MalevolentMeatMaster_v087", "MalevolentMeatMaster_v088", "MalevolentMeatMaster_v089", "MalevolentMeatMaster_v090", "MalevolentMeatMaster_v091", "MalevolentMeatMaster_v092", "MalevolentMeatMaster_v093", "MalevolentMeatMaster_v094", "MalevolentMeatMaster_v095", "MalevolentMeatMaster_v096", "MalevolentMeatMaster_v097", "MalevolentMeatMaster_v098", "MalevolentMeatMaster_v099", "MalevolentMeatMaster_v0910", "MalevolentMeatMaster_v0911", "MalevolentMeatMaster_v0912", "MalevolentMeatMaster_v0913", "MalevolentMeatMaster_v0914", "MalevolentMeatMaster_v0915", "MalevolentMeatMaster_v0916", "MalevolentMeatMaster_v0917", "MalevolentMeatMaster_v0918", "MalevolentMeatMaster_v0919", "MalevolentMeatMaster_v0920", "MalevolentMeatMaster_v0921", "MalevolentMeatMaster_v0922", "MalevolentMeatMaster_v0923"] and GameState.SAVE_PATH == "user://meatmaster_%s_save.json" % dir.trim_prefix("MalevolentMeatMaster_"), "this build keeps its own save folder and file")
+	check(dir in ["MalevolentMeatMaster_v0712", "MalevolentMeatMaster_v080", "MalevolentMeatMaster_v081", "MalevolentMeatMaster_v082", "MalevolentMeatMaster_v083", "MalevolentMeatMaster_v084", "MalevolentMeatMaster_v085", "MalevolentMeatMaster_v086", "MalevolentMeatMaster_v087", "MalevolentMeatMaster_v088", "MalevolentMeatMaster_v089", "MalevolentMeatMaster_v090", "MalevolentMeatMaster_v091", "MalevolentMeatMaster_v092", "MalevolentMeatMaster_v093", "MalevolentMeatMaster_v094", "MalevolentMeatMaster_v095", "MalevolentMeatMaster_v096", "MalevolentMeatMaster_v097", "MalevolentMeatMaster_v098", "MalevolentMeatMaster_v099", "MalevolentMeatMaster_v0910", "MalevolentMeatMaster_v0911", "MalevolentMeatMaster_v0912", "MalevolentMeatMaster_v0913", "MalevolentMeatMaster_v0914", "MalevolentMeatMaster_v0915", "MalevolentMeatMaster_v0916", "MalevolentMeatMaster_v0917", "MalevolentMeatMaster_v0918", "MalevolentMeatMaster_v0919", "MalevolentMeatMaster_v0920", "MalevolentMeatMaster_v0921", "MalevolentMeatMaster_v0922", "MalevolentMeatMaster_v0923", "MalevolentMeatMaster_v0924"] and GameState.SAVE_PATH == "user://meatmaster_%s_save.json" % dir.trim_prefix("MalevolentMeatMaster_"), "this build keeps its own save folder and file")
 	var e: Array = GameState.OLD_SAVES.filter(func(x): return str(x[0]) == "v0.7.11")[0]
-	check(str(GameState.OLD_SAVES[0][0]) in ["v0.7.11", "v0.7.12", "v0.8.0", "v0.8.1", "v0.8.2", "v0.8.3", "v0.8.4", "v0.8.5", "v0.8.6", "v0.8.7", "v0.8.8", "v0.8.9", "v0.9.0", "v0.9.1", "v0.9.2", "v0.9.3", "v0.9.4", "v0.9.5", "v0.9.6", "v0.9.7", "v0.9.8", "v0.9.9", "v0.9.10", "v0.9.11", "v0.9.12", "v0.9.13", "v0.9.14", "v0.9.15", "v0.9.16", "v0.9.17", "v0.9.18", "v0.9.19", "v0.9.20", "v0.9.21", "v0.9.22"] and e.size() == 5 and int(e[4]) == 3, "a v0.7.11 save is offered, slot by slot")
-	check(Wiki._version() in ["v0.7.12", "v0.8.0", "v0.8.1", "v0.8.2", "v0.8.3", "v0.8.4", "v0.8.5", "v0.8.6", "v0.8.7", "v0.8.8", "v0.8.9", "v0.9.0", "v0.9.1", "v0.9.2", "v0.9.3", "v0.9.4", "v0.9.5", "v0.9.6", "v0.9.7", "v0.9.8", "v0.9.9", "v0.9.10", "v0.9.11", "v0.9.12", "v0.9.13", "v0.9.14", "v0.9.15", "v0.9.16", "v0.9.17", "v0.9.18", "v0.9.19", "v0.9.20", "v0.9.21", "v0.9.22", "v0.9.23"], "the guide is for this build")
+	check(str(GameState.OLD_SAVES[0][0]) in ["v0.7.11", "v0.7.12", "v0.8.0", "v0.8.1", "v0.8.2", "v0.8.3", "v0.8.4", "v0.8.5", "v0.8.6", "v0.8.7", "v0.8.8", "v0.8.9", "v0.9.0", "v0.9.1", "v0.9.2", "v0.9.3", "v0.9.4", "v0.9.5", "v0.9.6", "v0.9.7", "v0.9.8", "v0.9.9", "v0.9.10", "v0.9.11", "v0.9.12", "v0.9.13", "v0.9.14", "v0.9.15", "v0.9.16", "v0.9.17", "v0.9.18", "v0.9.19", "v0.9.20", "v0.9.21", "v0.9.22", "v0.9.23"] and e.size() == 5 and int(e[4]) == 3, "a v0.7.11 save is offered, slot by slot")
+	check(Wiki._version() in ["v0.7.12", "v0.8.0", "v0.8.1", "v0.8.2", "v0.8.3", "v0.8.4", "v0.8.5", "v0.8.6", "v0.8.7", "v0.8.8", "v0.8.9", "v0.9.0", "v0.9.1", "v0.9.2", "v0.9.3", "v0.9.4", "v0.9.5", "v0.9.6", "v0.9.7", "v0.9.8", "v0.9.9", "v0.9.10", "v0.9.11", "v0.9.12", "v0.9.13", "v0.9.14", "v0.9.15", "v0.9.16", "v0.9.17", "v0.9.18", "v0.9.19", "v0.9.20", "v0.9.21", "v0.9.22", "v0.9.23", "v0.9.24"], "the guide is for this build")
 	var mm := (load("res://scenes/main_menu.tscn") as PackedScene).instantiate()
 	check((mm.get_node("Footer") as Label).text.begins_with(Wiki._version()), "the main menu says this build")
 	mm.free()
@@ -166,7 +166,8 @@ func _gb_kit(tier := 4) -> Dictionary:
 		if slot == "line":
 			continue
 		var lane := String(ad["lanes"][slot])
-		if n < 4 and by_slot.has(slot):
+		# v0.9.24: a set piece's lane is fixed, so a piece goes where its lane is the ad's
+		if n < 4 and by_slot.has(slot) and String(SetDB.PIECES[by_slot[slot]]["lane"]) == lane:
 			out[slot] = _give(by_slot[slot], 3, tier, lane)
 			n += 1
 		else:
@@ -283,18 +284,18 @@ func _queue() -> void:
 	G.new_game()
 	G.order_ad("arc_lancer")
 	G.order_ad("slow_cooker")
-	G.order_ad("thrift_miser")
+	G.order_ad("slow_cooker_lard")
 	G.order_ad("slow_cooker")
-	check(G.order_list() == ["arc_lancer", "slow_cooker", "thrift_miser"], "orders queue up behind the first (no doubles)")
-	G.move_order("thrift_miser", -1)
-	check(G.order_list() == ["arc_lancer", "thrift_miser", "slow_cooker"], "move one up")
-	G.move_order("thrift_miser", -1)
-	check(G.eightball_ad()["id"] == "thrift_miser" and G.order_list() == ["thrift_miser", "arc_lancer", "slow_cooker"], "moving one to the top makes it the order")
+	check(G.order_list() == ["arc_lancer", "slow_cooker", "slow_cooker_lard"], "orders queue up behind the first (no doubles)")
+	G.move_order("slow_cooker_lard", -1)
+	check(G.order_list() == ["arc_lancer", "slow_cooker_lard", "slow_cooker"], "move one up")
+	G.move_order("slow_cooker_lard", -1)
+	check(G.eightball_ad()["id"] == "slow_cooker_lard" and G.order_list() == ["slow_cooker_lard", "arc_lancer", "slow_cooker"], "moving one to the top makes it the order")
 	G.unqueue("arc_lancer")
-	check(G.order_list() == ["thrift_miser", "slow_cooker"], "take one off the queue")
+	check(G.order_list() == ["slow_cooker_lard", "slow_cooker"], "take one off the queue")
 	G.save_game()
 	G.load_game()
-	check(G.order_list() == ["thrift_miser", "slow_cooker"] and bool(G.eightball["auto_equip"]), "the queue saves and loads")
+	check(G.order_list() == ["slow_cooker_lard", "slow_cooker"] and bool(G.eightball["auto_equip"]), "the queue saves and loads")
 	G.cancel_order()
 	check(G.order_list() == ["slow_cooker"] and G.eightball_ad()["id"] == "slow_cooker", "cancelling the order: the next takes over")
 	var raw: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(TEST_SAVE))
@@ -313,7 +314,7 @@ func _overseer() -> void:
 	var G := GameState
 	G.new_game()
 	check(G.overseer.is_empty() and not G.overseer_on(), "no Overseer in a new game")
-	check(G.hire_overseer() and G.overseer_on() and is_equal_approx(G.auto_reserve, 0.25), "waking it: on, keeping 25%")
+	check(G.hire_overseer() and G.overseer_on() and G.keep_cash == Balance.KEEP_DEFAULT, "waking it: on, keeping the default (v0.9.24: an amount)")
 	check(G.OVERSEER_CATS.all(func(c): return bool(G.overseer["cats"][c]) == (c != "kitchen")), "every group on but the kitchen dials")
 	var opts := G.overseer_options()
 	check(opts.any(func(o): return String(o["label"]).begins_with("Workbench level 1")) and opts.any(func(o): return String(o["label"]).contains("level 2") and o["cat"] == "stills"),
@@ -333,7 +334,7 @@ func _overseer() -> void:
 	var cost := int(cheapest["cost"].get("cash", 0))
 	G.cash = int(ceil(cost / 0.75)) - 2
 	check(not G.overseer_affords(cheapest["cost"]), "it won't dip into its 25%% (cash %d, cost %d)" % [G.cash, cost])
-	G.set_overseer_reserve(0.0)
+	G.set_overseer_reserve(0)
 	check(G.overseer_affords(cheapest["cost"]), "keeping 0% it would")
 	var bought := G.overseer_buy()
 	check(bought == String(cheapest["label"]) and int(G.overseer["bought"]) == 1 and int(G.overseer["spent"]) == cost, "it buys the cheapest: %s" % bought)
@@ -454,12 +455,12 @@ func _ui_production() -> void:
 	hub.show_tab(hub.TAB_AUTOMATION)
 	at.show_section("yard")
 	await _frames(3)
-	check(at.find_child("cat_stills", true, false) != null and at.find_child("keep_25", true, false) != null, "there: groups and the reserve")
+	check(at.find_child("cat_stills", true, false) != null and at.find_child("keep_5000", true, false) != null, "there: groups and the reserve")
 	(at.find_child("OverseerToggle", true, false) as Button).pressed.emit()
 	await _frames(3)
-	(at.find_child("keep_50", true, false) as Button).pressed.emit()
+	(at.find_child("keep_25000", true, false) as Button).pressed.emit()
 	await _frames(2)
-	check(is_equal_approx(G.auto_reserve, 0.5), "keep 50%")
+	check(G.keep_cash == 25000, "keep 25,000 (v0.9.24: an amount)")
 	hub.show_tab(hub.TAB_PRODUCTION)
 	await _frames(2)
 	G.ticked.emit()

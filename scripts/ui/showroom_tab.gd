@@ -607,7 +607,7 @@ func _custom(ad: Dictionary) -> void:
 	var mutl := [""] + ItemDB.BEHAVIORS.keys()
 	for i in GameState.CUSTOM_MAX_MUTATIONS:
 		var cur: String = String(ad.get("mut", [])[i]) if i < (ad.get("mut", []) as Array).size() else ""
-		_pick(g, "MUTATION %d" % (i + 1), "CustomMut%d" % i, mutl.map(func(m): return "NONE" if m == "" else BuildAds.mutation_name(m).to_upper()), mutl.find(cur),
+		_pick(g, "BEHAVIOR %d" % (i + 1), "CustomMut%d" % i, mutl.map(func(m): return "NONE" if m == "" else BuildAds.mutation_name(m).to_upper()), mutl.find(cur),
 			func(j): _set_field(id, "mut:%d" % i, mutl[j]),
 			"A part behavior to seek on any part of the build (one of each is all a kit uses). Mutated and Malevolent parts roll them; Refine > MUTATE rerolls one for Mutagen, and CRAFT FOR THE ORDER does that for you.",
 			mutl.map(func(m): return "" if m == "" else String(ItemDB.BEHAVIORS[m].get("desc", ""))))
@@ -779,13 +779,13 @@ func _box(k: PanelKit, ad: Dictionary, col: Color) -> void:
 	# v0.9.2: the mutations it seeks
 	for mi in (ck["muts"] as Array).size():
 		var m: Dictionary = ck["muts"][mi]
-		g.add_child(UITheme.label("MUTATION" if mi == 0 else "", 15, UITheme.TEXT_DIM))
+		g.add_child(UITheme.label("BEHAVIOR" if mi == 0 else "", 15, UITheme.TEXT_DIM))
 		var gain := float(ad.get("mut_gain", 0.0))
 		var mw := UITheme.label("%s, ON ANY PART OF THE BUILD%s" % [String(m["name"]).to_upper(), ("  (LAB: %+.1f)" % gain) if gain != 0.0 and mi == 0 else ""], 15, Color("c070ff"))
 		mw.name = "MutLine%d" % mi
 		mw.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		mw.custom_minimum_size = Vector2(300, 0)
-		mw.tooltip_text = "%s: %s. One part with it is the whole effect (they don't stack). Mutated and Malevolent parts roll mutations; Refine > MUTATE rerolls one for Mutagen." % [String(m["name"]), String(ItemDB.BEHAVIORS[m["id"]].get("desc", ""))]
+		mw.tooltip_text = "%s: %s. One part with it is the whole effect (they don't stack). Mutated and Malevolent parts roll one; Refine > BEHAVIOR rolls or changes one on any part for Mutagen." % [String(m["name"]), String(ItemDB.BEHAVIORS[m["id"]].get("desc", ""))]
 		mw.mouse_filter = Control.MOUSE_FILTER_PASS
 		g.add_child(mw)
 		g.add_child(_mark(bool(m["have"]), 0))

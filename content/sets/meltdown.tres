@@ -8,9 +8,11 @@
 
 [sub_resource type="Resource" id="Resource_0mrtw"]
 script = ExtResource("1_ohqqs")
-text = "Aging fuels (Rad Syrup) age 25% faster, and +20% vs elites and bosses"
+text = "Aging fuels (Rad Syrup) age 25% faster, +20% vs elites and bosses, and +20% stack damage beyond 300 px"
 stat_1 = "elite_pct"
 amount_1 = 0.2
+stat_2 = "far_pct"
+amount_2 = 0.2
 age_speed = 0.25
 
 [sub_resource type="Resource" id="Resource_lasmn"]
@@ -33,6 +35,7 @@ description = "Hums at a pitch only mutants hear."
 cost = 1800
 tier = 3
 art = "part_nozzle_fan"
+lane = "lance"
 
 [sub_resource type="Resource" id="Resource_1hug3"]
 script = ExtResource("2_v3cvp")
@@ -43,6 +46,7 @@ description = "Warm to the touch. Always."
 cost = 1800
 tier = 3
 art = "part_igniter_flare"
+lane = "stoker"
 
 [sub_resource type="Resource" id="Resource_a62s5"]
 script = ExtResource("2_v3cvp")
@@ -53,6 +57,7 @@ description = "Do not lick."
 cost = 1800
 tier = 3
 art = "part_filter_charcoal"
+lane = "distiller"
 
 [sub_resource type="Resource" id="Resource_esobt"]
 script = ExtResource("2_v3cvp")
@@ -63,6 +68,7 @@ description = "Pumps the wrong way, on purpose."
 cost = 1800
 tier = 3
 art = "part_pump_bilge"
+lane = "booster"
 
 [sub_resource type="Resource" id="Resource_v0610_meltdown_line"]
 script = ExtResource("2_v3cvp")
@@ -72,6 +78,7 @@ description = "The rubber has gone soft and green."
 cost = 1800
 tier = 3
 hose_color = Color(0.7137255, 1, 0.22745098, 1)
+lane = "capillary"
 
 [sub_resource type="Resource" id="Resource_v0610_meltdown_chassis"]
 script = ExtResource("2_v3cvp")
@@ -82,6 +89,7 @@ description = "Lead-lined. Mostly."
 cost = 1800
 tier = 3
 art = "part_chassis_twin"
+lane = "rack"
 
 [sub_resource type="Resource" id="Resource_v0610_meltdown_shroud"]
 script = ExtResource("2_v3cvp")
@@ -92,6 +100,7 @@ description = "The suit is the warning."
 cost = 1800
 tier = 3
 art = "part_shroud_radiator"
+lane = "vent"
 
 [resource]
 script = ExtResource("3_70eft")

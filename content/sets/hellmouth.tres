@@ -35,6 +35,7 @@ tier = 3
 flow = 22.0
 hose_color = Color(1, 0.1882353, 0.3137255, 1)
 hose_width = 6.0
+lane = "spool"
 
 [sub_resource type="Resource" id="Resource_psyel"]
 script = ExtResource("2_ag2g0")
@@ -47,6 +48,7 @@ tier = 3
 cone = 36.0
 reach = 420.0
 art = "part_nozzle_blower"
+lane = "lance"
 
 [sub_resource type="Resource" id="Resource_5iynx"]
 script = ExtResource("2_ag2g0")
@@ -58,6 +60,7 @@ cost = 2500
 tier = 3
 burn_pct = 0.25
 art = "part_igniter_arc"
+lane = "stoker"
 
 [sub_resource type="Resource" id="Resource_jqt2f"]
 script = ExtResource("2_ag2g0")
@@ -70,6 +73,7 @@ tier = 3
 heat_cap = 160.0
 cool = 40.0
 art = "part_shroud_cryo"
+lane = "insulated"
 
 [sub_resource type="Resource" id="Resource_v0610_hellmouth_chassis"]
 script = ExtResource("2_ag2g0")
@@ -80,6 +84,7 @@ description = "It breathes when you don't."
 cost = 2500
 tier = 3
 art = "part_chassis_twin"
+lane = "rack"
 
 [sub_resource type="Resource" id="Resource_v0610_hellmouth_pump"]
 script = ExtResource("2_ag2g0")
@@ -90,6 +95,7 @@ description = "Beats out of time with yours."
 cost = 2500
 tier = 3
 art = "part_pump_bilge"
+lane = "booster"
 
 [sub_resource type="Resource" id="Resource_v0610_hellmouth_filter"]
 script = ExtResource("2_ag2g0")
@@ -100,6 +106,7 @@ description = "Swallows the impurities. And more."
 cost = 2500
 tier = 3
 art = "part_filter_charcoal"
+lane = "distiller"
 
 [resource]
 script = ExtResource("3_yjqjh")

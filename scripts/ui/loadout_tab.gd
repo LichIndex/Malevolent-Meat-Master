@@ -473,7 +473,7 @@ func _item_details(it: Dictionary) -> void:
 	var q: Dictionary = ItemDB.QUALITIES[it["quality"]]
 	var ptier := GameState.item_tier(it)
 	_details.header(GameState.item_name(it), GameState.item_color(it),
-		ItemDB.SLOT_ICONS[slot], ("%s · T%d · %s quality (x%.2f)" % [ItemDB.SLOT_NAMES[slot], ptier, q["name"], q["mult"]]) if ptier >= 0 else "")
+		ItemDB.SLOT_ICONS[slot], ("%s · %s · %s (%d affix%s)" % [ItemDB.SLOT_NAMES[slot], GameState.tier_text(it), q["name"], (it["affixes"] as Array).size(), "" if (it["affixes"] as Array).size() == 1 else "es"]) if ptier >= 0 else "")
 	var lines := [GameState.item_primary_text(it)]
 	var eq_uid := int(GameState.equipped.get(slot, 0))
 	if ItemDB.SLOTS.has(slot) and eq_uid != it["uid"]:
@@ -645,7 +645,7 @@ func _loadout_controls(i: int) -> void:
 		if not l["parts"].has(slot):
 			continue
 		var it := GameState.find_item(int(l["parts"][slot]))
-		var nm := "[color=#ff4a3a]MISSING[/color]" if it.is_empty() else GameState.item_name(it).to_upper() + ((" T%d" % GameState.item_tier(it)) if GameState.item_tier(it) > 0 else "")
+		var nm := "[color=#ff4a3a]MISSING[/color]" if it.is_empty() else GameState.item_name(it).to_upper() + ((" " + GameState.tier_text(it)) if GameState.item_tier(it) > 0 else "")
 		lines.append("[color=#a8977c]%s:[/color] %s" % [String(ItemDB.SLOT_NAMES[slot]).to_upper(), nm])
 	for j in l["tanks"].size():
 		var tk: Dictionary = l["tanks"][j]
@@ -659,7 +659,7 @@ func _loadout_controls(i: int) -> void:
 	box.action("SAVE CURRENT GUN OVER IT", {}, _overwrite_loadout.bind(i))
 	var ob := box.action("ORDER THIS BUILD", {}, _order_loadout.bind(i), true, "icon_shoggoth")   # v0.9.18
 	ob.name = "OrderLoadout"
-	ob.tooltip_text = "Makes a custom order from this loadout (its lanes, set, keystone, affixes, mutations, exotic and fuels) in the Showroom, where you can change it and ORDER IT for the 8-Ball."
+	ob.tooltip_text = "Makes a custom order from this loadout (its lanes, set, keystone, affixes, behaviors, exotic and fuels) in the Showroom, where you can change it and ORDER IT for the 8-Ball."
 	var r1 := HBoxContainer.new()
 	r1.add_theme_constant_override("separation", 4)
 	box.add_child(r1)
@@ -738,7 +738,7 @@ func _import_block() -> void:
 		lines.append("[color=#a8977c]%s:[/color] %s%s\n   [color=%s]%s[/color]" % [String(ItemDB.SLOT_NAMES[r["slot"]]).to_upper(), want.to_upper(),
 			(" (" + ", ".join(PackedStringArray(aff)).to_upper() + ")") if not aff.is_empty() else "",
 			"#8fe06a" if not have.is_empty() else "#ff4a3a",
-			("HAVE: " + GameState.item_name(have).to_upper() + " T%d" % GameState.item_tier(have)) if not have.is_empty() else "NOT OWNED YET: FARM IT"])
+			("HAVE: " + GameState.item_name(have).to_upper() + " " + GameState.tier_text(have)) if not have.is_empty() else "NOT OWNED YET: FARM IT"])
 	_details.text("\n".join(PackedStringArray(lines)))
 	_details.action("SAVE AS LOADOUT", {}, _import_loadout)
 

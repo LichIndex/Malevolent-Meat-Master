@@ -73,9 +73,9 @@ func _hub() -> Node:
 func _identity() -> void:
 	var dir := String(ProjectSettings.get_setting("application/config/custom_user_dir_name"))
 	# (v0.7.9 runs these checks too)
-	check(dir in ["MalevolentMeatMaster_v078", "MalevolentMeatMaster_v079", "MalevolentMeatMaster_v0710", "MalevolentMeatMaster_v0711", "MalevolentMeatMaster_v0712", "MalevolentMeatMaster_v080", "MalevolentMeatMaster_v081", "MalevolentMeatMaster_v082", "MalevolentMeatMaster_v083", "MalevolentMeatMaster_v084", "MalevolentMeatMaster_v085", "MalevolentMeatMaster_v086", "MalevolentMeatMaster_v087", "MalevolentMeatMaster_v088", "MalevolentMeatMaster_v089", "MalevolentMeatMaster_v090", "MalevolentMeatMaster_v091", "MalevolentMeatMaster_v092", "MalevolentMeatMaster_v093", "MalevolentMeatMaster_v094", "MalevolentMeatMaster_v095", "MalevolentMeatMaster_v096", "MalevolentMeatMaster_v097", "MalevolentMeatMaster_v098", "MalevolentMeatMaster_v099", "MalevolentMeatMaster_v0910", "MalevolentMeatMaster_v0911", "MalevolentMeatMaster_v0912", "MalevolentMeatMaster_v0913", "MalevolentMeatMaster_v0914", "MalevolentMeatMaster_v0915", "MalevolentMeatMaster_v0916", "MalevolentMeatMaster_v0917", "MalevolentMeatMaster_v0918", "MalevolentMeatMaster_v0919", "MalevolentMeatMaster_v0920", "MalevolentMeatMaster_v0921", "MalevolentMeatMaster_v0922", "MalevolentMeatMaster_v0923"] and GameState.SAVE_PATH == "user://meatmaster_%s_save.json" % dir.trim_prefix("MalevolentMeatMaster_"), "this build keeps its own save folder and file")
-	check(str(GameState.OLD_SAVES[0][0]) in ["v0.7.7", "v0.7.8", "v0.7.9", "v0.7.10", "v0.7.11", "v0.7.12", "v0.8.0", "v0.8.1", "v0.8.2", "v0.8.3", "v0.8.4", "v0.8.5", "v0.8.6", "v0.8.7", "v0.8.8", "v0.8.9", "v0.9.0", "v0.9.1", "v0.9.2", "v0.9.3", "v0.9.4", "v0.9.5", "v0.9.6", "v0.9.7", "v0.9.8", "v0.9.9", "v0.9.10", "v0.9.11", "v0.9.12", "v0.9.13", "v0.9.14", "v0.9.15", "v0.9.16", "v0.9.17", "v0.9.18", "v0.9.19", "v0.9.20", "v0.9.21", "v0.9.22"] and GameState.OLD_SAVES.any(func(e): return str(e[2]) == "meatmaster_v077_save.json"), "the newest older save is the first one offered for import, and v0.7.7 is on the list")
-	check(Wiki._version() in ["v0.7.8", "v0.7.9", "v0.7.10", "v0.7.11", "v0.7.12", "v0.8.0", "v0.8.1", "v0.8.2", "v0.8.3", "v0.8.4", "v0.8.5", "v0.8.6", "v0.8.7", "v0.8.8", "v0.8.9", "v0.9.0", "v0.9.1", "v0.9.2", "v0.9.3", "v0.9.4", "v0.9.5", "v0.9.6", "v0.9.7", "v0.9.8", "v0.9.9", "v0.9.10", "v0.9.11", "v0.9.12", "v0.9.13", "v0.9.14", "v0.9.15", "v0.9.16", "v0.9.17", "v0.9.18", "v0.9.19", "v0.9.20", "v0.9.21", "v0.9.22", "v0.9.23"], "the guide is for this build")
+	check(dir in ["MalevolentMeatMaster_v078", "MalevolentMeatMaster_v079", "MalevolentMeatMaster_v0710", "MalevolentMeatMaster_v0711", "MalevolentMeatMaster_v0712", "MalevolentMeatMaster_v080", "MalevolentMeatMaster_v081", "MalevolentMeatMaster_v082", "MalevolentMeatMaster_v083", "MalevolentMeatMaster_v084", "MalevolentMeatMaster_v085", "MalevolentMeatMaster_v086", "MalevolentMeatMaster_v087", "MalevolentMeatMaster_v088", "MalevolentMeatMaster_v089", "MalevolentMeatMaster_v090", "MalevolentMeatMaster_v091", "MalevolentMeatMaster_v092", "MalevolentMeatMaster_v093", "MalevolentMeatMaster_v094", "MalevolentMeatMaster_v095", "MalevolentMeatMaster_v096", "MalevolentMeatMaster_v097", "MalevolentMeatMaster_v098", "MalevolentMeatMaster_v099", "MalevolentMeatMaster_v0910", "MalevolentMeatMaster_v0911", "MalevolentMeatMaster_v0912", "MalevolentMeatMaster_v0913", "MalevolentMeatMaster_v0914", "MalevolentMeatMaster_v0915", "MalevolentMeatMaster_v0916", "MalevolentMeatMaster_v0917", "MalevolentMeatMaster_v0918", "MalevolentMeatMaster_v0919", "MalevolentMeatMaster_v0920", "MalevolentMeatMaster_v0921", "MalevolentMeatMaster_v0922", "MalevolentMeatMaster_v0923", "MalevolentMeatMaster_v0924"] and GameState.SAVE_PATH == "user://meatmaster_%s_save.json" % dir.trim_prefix("MalevolentMeatMaster_"), "this build keeps its own save folder and file")
+	check(str(GameState.OLD_SAVES[0][0]) in ["v0.7.7", "v0.7.8", "v0.7.9", "v0.7.10", "v0.7.11", "v0.7.12", "v0.8.0", "v0.8.1", "v0.8.2", "v0.8.3", "v0.8.4", "v0.8.5", "v0.8.6", "v0.8.7", "v0.8.8", "v0.8.9", "v0.9.0", "v0.9.1", "v0.9.2", "v0.9.3", "v0.9.4", "v0.9.5", "v0.9.6", "v0.9.7", "v0.9.8", "v0.9.9", "v0.9.10", "v0.9.11", "v0.9.12", "v0.9.13", "v0.9.14", "v0.9.15", "v0.9.16", "v0.9.17", "v0.9.18", "v0.9.19", "v0.9.20", "v0.9.21", "v0.9.22", "v0.9.23"] and GameState.OLD_SAVES.any(func(e): return str(e[2]) == "meatmaster_v077_save.json"), "the newest older save is the first one offered for import, and v0.7.7 is on the list")
+	check(Wiki._version() in ["v0.7.8", "v0.7.9", "v0.7.10", "v0.7.11", "v0.7.12", "v0.8.0", "v0.8.1", "v0.8.2", "v0.8.3", "v0.8.4", "v0.8.5", "v0.8.6", "v0.8.7", "v0.8.8", "v0.8.9", "v0.9.0", "v0.9.1", "v0.9.2", "v0.9.3", "v0.9.4", "v0.9.5", "v0.9.6", "v0.9.7", "v0.9.8", "v0.9.9", "v0.9.10", "v0.9.11", "v0.9.12", "v0.9.13", "v0.9.14", "v0.9.15", "v0.9.16", "v0.9.17", "v0.9.18", "v0.9.19", "v0.9.20", "v0.9.21", "v0.9.22", "v0.9.23", "v0.9.24"], "the guide is for this build")
 
 
 # ----------------------------------------------------------------------- sets
@@ -134,9 +134,9 @@ func _affixes() -> void:
 		if ItemDB.AFFIXES[id].has("fuel"):
 			locked.append(id)
 	check(locked.is_empty(), "no affix is tied to one fuel any more (%s)" % ", ".join(PackedStringArray(locked)))
-	check(ItemDB.AFFIXES["greasy"]["stat"] == "mult_health_pct" and ItemDB.AFFIXES["recycling"]["stat"] == "regen_pct" and ItemDB.AFFIXES["cooled"]["stat"] == "cooled_pct"
-		and ItemDB.AFFIXES["molten"]["stat"] == "mult_armor_pct" and ItemDB.AFFIXES["ionized"]["stat"] == "mult_shield_pct",
-		"Greasy is vs health, Recycling fuel regen, Cooled heat and cooling (v0.9.9 merges), Molten vs armor, Ionized vs shields")
+	check(ItemDB.AFFIXES["recycling"]["stat"] == "regen_pct" and ItemDB.AFFIXES["cooled"]["stat"] == "cooled_pct"
+		and not ItemDB.AFFIXES.has("greasy") and not ItemDB.AFFIXES.has("molten") and not ItemDB.AFFIXES.has("ionized"),
+		"Recycling is fuel regen, Cooled heat and cooling (v0.9.9 merges); Greasy, Molten and Ionized are gone (v0.9.24: eight affixes)")
 	var behs := []
 	for id in ItemDB.BEHAVIORS:
 		if ItemDB.BEHAVIORS[id].has("fuel"):
@@ -159,14 +159,12 @@ func _affixes() -> void:
 	for a in x["affixes"]:
 		vals[a["id"]] = float(a["value"])
 	# (v0.8.9 re-ranged Molten, Greasy and Ionized again: an old save gets both moves, in order)
-	var m089 := G._affix_rerange("molten", 0.2 / 1.6) * 1.6
-	var g089 := G._affix_rerange("greasy", 0.2 / 1.6) * 1.6
-	check(absf(vals["molten"] - m089) < 0.002 and absf(vals["greasy"] - g089) < 0.002 and is_equal_approx(vals["potent"], 0.2),
-		"an older save's rolls move to the same place in the new ranges (Molten 45%% -> 20%% -> %.3f)" % m089)
+	check(not vals.has("molten") and not vals.has("greasy") and vals.has("potent"),
+		"an older save's rolls move through every rescale: its Molten and Greasy fold into Potent (v0.9.24) %s" % str(vals))
 	G.save_path = TEST_SAVE
 	G.save_game()
 	G._load_file(TEST_SAVE)
-	check(absf(float(G.find_item(int(it["uid"]))["affixes"][0]["value"]) - m089) < 0.002, "and only once")
+	check(absf(float(G.find_item(int(it["uid"]))["affixes"][0]["value"]) - vals["potent"]) < 0.002, "and only once")
 
 
 # ----------------------------------------------------------------------- exotics
@@ -274,9 +272,9 @@ func _blueprints_and_crafting() -> void:
 	check(G.exotic_favor_cost("exo_ion_line_3") == int(round(ExoticDB.RANK_FAVOR[3] * 0.5)), "the BALANCE menu's favor slider sets the price")
 	Tuning.reset("exotic_favor")
 	var cost := G.exotic_cost(id)
-	check(int(cost["exo_crystal"]) == ExoticDB.RANK_MAT[2] and int(cost["shards"]) == ExoticDB.RANK_SHARDS[2] and int(cost["cash"]) == ExoticDB.RANK_CASH[2]
+	check(int(cost["exo_crystal"]) == ExoticDB.RANK_MAT[2] and not cost.has("shards") and int(cost["cash"]) == ExoticDB.RANK_CASH[2]
 		and int(cost[ItemDB.SLOT_MATERIAL["filter"]]) == int(round(ItemDB.TIER_MATERIAL_COST[4] * float(Balance.CRAFT_COST_BASE.get(ItemDB.SLOT_MATERIAL["filter"], 1.0)))),
-		"crafting costs Sprinkles, Shards, the slot's T4 material and Ion Crystals")     # (v0.9.10: materials x5)
+		"crafting costs Sprinkles, the slot's T4 material and Ion Crystals (v0.9.24: no Shards)")     # (v0.9.10: materials x5)
 	check(G.craft_exotic(id).is_empty(), "no crafting without the materials")
 	G.cash = 999999
 	G.shards = 999

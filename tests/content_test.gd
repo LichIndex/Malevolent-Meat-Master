@@ -28,11 +28,11 @@ func _ready() -> void:
 	# ------------------------------------------------------------------ shipped content
 	print(C.report())
 	check(C.problems.is_empty(), "shipped content has no problems")
-	check(ItemDB.AFFIXES.size() == 14 and ItemDB.BEHAVIORS.size() == 9, "14 affixes + 9 behaviors loaded (v0.9.9: two merges, four new affixes, five new behaviors)")
-	check(SetDB.SETS.size() == 15 and SetDB.PIECES.size() == 105, "15 sets + 105 pieces loaded (v0.6.10: a piece for every slot)")
+	check(ItemDB.AFFIXES.size() == 8 and ItemDB.BEHAVIORS.size() == 9, "8 affixes + 9 behaviors loaded (v0.9.24: six affixes retired)")
+	check(SetDB.SETS.size() == 10 and SetDB.PIECES.size() == 70, "10 sets + 70 pieces loaded (v0.9.24: five sets retired; v0.6.10: a piece for every slot)")
 	var st: Dictionary = ItemDB.AFFIXES["sticky"]
-	check(is_equal_approx(st["min"], 0.08) and is_equal_approx(st["max"], 0.20) and st["fmt"] == "+%d%% burn duration", "sticky matches the old table")
-	check(not ItemDB.AFFIXES["greasy"].has("fuel") and String(ItemDB.AFFIXES["greasy"]["fmt"]).contains("health"), "greasy works on every fuel, vs health (v0.7.8)")
+	check(is_equal_approx(st["min"], 0.12) and is_equal_approx(st["max"], 0.30) and st["fmt"] == "+%d%% burn duration", "sticky matches the table (v0.9.24: x1.5)")
+	check(not ItemDB.AFFIXES.has("greasy") and ItemDB.AFFIXES.has("potent") and not ItemDB.AFFIXES["potent"].has("fuel"), "greasy is gone (v0.9.24); potent works on every fuel")
 	check(not ItemDB.AFFIXES["sticky"].has("fuel"), "sticky applies to every fuel")
 	check(is_equal_approx(float(ItemDB.BEHAVIORS["volatile"]["mechanics"]["explode_pct"]), 0.1) and not ItemDB.BEHAVIORS["volatile"]["mechanics"].has("explode_stacks"), "volatile explodes for 10% of max health (v0.9.9)")
 	check(int(ItemDB.BEHAVIORS["spread"]["mechanics"]["spread_targets"]) == 2, "spread jumps to 2 mutants")
@@ -44,7 +44,14 @@ func _ready() -> void:
 	check(SetDB.SETS["glacier"]["dest"] == "sewer_delta" and SetDB.SETS["hellmouth"]["dest"] == "", "set homes come from the set files")
 	var gl: Dictionary = SetDB.PIECES["glacier_line"]
 	check(is_equal_approx(gl["flow"], 14.0) and gl["hose"] == "9fe8ff" and gl["set"] == "glacier", "glacier line keeps flow 14 and its hose colour")
-	check(SetDB.sets_at("rust_flats") == ["foundry"] and SetDB.rare_sets() == ["hellmouth"], "sets_at / rare_sets")
+	check(SetDB.sets_at("smelter_pits") == ["boiler_room"] and SetDB.sets_at("rust_flats") == ["boiler_room"] and SetDB.rare_sets() == ["hellmouth"], "sets_at / rare_sets (v0.9.24: the Foundry Rig is retired, the Boiler Room drops at the Rust Flats too)")
+	check(SetDB.retired_piece("foundry_cradle") == "boiler_room_chassis" and SetDB.retired_piece("pit_boss_pump") == "grease_pump" and SetDB.retired_piece("grease_pump") == "", "a retired set's piece maps to its survivor's piece of the slot")
+	for pid in SetDB.PIECES:
+		var pl := String(SetDB.PIECES[pid].get("lane", ""))
+		if not ItemDB.ARCHETYPES.has(pl) or ItemDB.ARCHETYPES[pl]["slot"] != SetDB.PIECES[pid]["slot"]:
+			check(false, "every set piece has a fixed lane of its slot (%s: '%s')" % [pid, pl])
+			break
+	check(SetDB.PIECES["bandolier_chassis"]["lane"] == "carousel", "set piece lanes are fixed (the Bandolier harness is a Carousel)")
 
 	# ------------------------------------------------------------------ validator catches mistakes
 	C.problems = PackedStringArray()
@@ -159,13 +166,24 @@ func _ready() -> void:
 	GameState.stash.append(it)
 	GameState.equip(it["uid"])
 	check(int(GameState.compute_loadout()["tanks"][0]["behaviors"].get("chain", 0)) == 3, "equipped behavior gives its mechanics to the fuel")
+	# (v0.9.24: a set piece has a fixed lane, so the lanes' heat lines apply too; the transform is checked
+	# against the same kit one piece short)
+	var last_uid := 0
+	var n_on := 0
 	for pid in SetDB.SETS["zz_test_butcher"]["pieces"]:
 		var sp_it := GameState.make_item(pid, 2, [])
 		GameState.stash.append(sp_it)
-		GameState.equip(sp_it["uid"])
+		if n_on < 4:
+			if n_on == 3:
+				last_uid = int(sp_it["uid"])
+			else:
+				GameState.equip(sp_it["uid"])
+			n_on += 1
+	var lo3 := GameState.compute_loadout()
+	GameState.equip(last_uid)
 	var lo := GameState.compute_loadout()
 	var lard: Dictionary = lo["tanks"][0]
-	check(lard["name"] == "Butcher's Lard" and is_equal_approx(lard["heat"] * 2.0, _base_heat() * GameState.heat_curve(lo["flow"])), "4-piece transform renames lard and halves its heat")
+	check(lard["name"] == "Butcher's Lard" and lard["heat"] < float(lo3["tanks"][0]["heat"]) * 0.8, "4-piece transform renames lard and cuts its heat (x%.2f against three pieces)" % (float(lard["heat"]) / float(lo3["tanks"][0]["heat"])))
 	check(int(lard["behaviors"]["explode_stacks"]) == 20 and int(lard["behaviors"].get("chain", 0)) == 0, "set mechanics apply; the line's behavior left with the line")
 	var homes := {}
 	for i in 60:

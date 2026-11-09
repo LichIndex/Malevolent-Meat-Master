@@ -60,10 +60,10 @@ func _frames(n := 2) -> void:
 
 func _identity() -> void:
 	var dir := String(ProjectSettings.get_setting("application/config/custom_user_dir_name"))
-	check(dir in ["MalevolentMeatMaster_v082", "MalevolentMeatMaster_v083", "MalevolentMeatMaster_v084", "MalevolentMeatMaster_v085", "MalevolentMeatMaster_v086", "MalevolentMeatMaster_v087", "MalevolentMeatMaster_v088", "MalevolentMeatMaster_v089", "MalevolentMeatMaster_v090", "MalevolentMeatMaster_v091", "MalevolentMeatMaster_v092", "MalevolentMeatMaster_v093", "MalevolentMeatMaster_v094", "MalevolentMeatMaster_v095", "MalevolentMeatMaster_v096", "MalevolentMeatMaster_v097", "MalevolentMeatMaster_v098", "MalevolentMeatMaster_v099", "MalevolentMeatMaster_v0910", "MalevolentMeatMaster_v0911", "MalevolentMeatMaster_v0912", "MalevolentMeatMaster_v0913", "MalevolentMeatMaster_v0914", "MalevolentMeatMaster_v0915", "MalevolentMeatMaster_v0916", "MalevolentMeatMaster_v0917", "MalevolentMeatMaster_v0918", "MalevolentMeatMaster_v0919", "MalevolentMeatMaster_v0920", "MalevolentMeatMaster_v0921", "MalevolentMeatMaster_v0922", "MalevolentMeatMaster_v0923"] and GameState.SAVE_PATH == "user://meatmaster_%s_save.json" % dir.trim_prefix("MalevolentMeatMaster_"), "this build keeps its own save folder and file")
+	check(dir in ["MalevolentMeatMaster_v082", "MalevolentMeatMaster_v083", "MalevolentMeatMaster_v084", "MalevolentMeatMaster_v085", "MalevolentMeatMaster_v086", "MalevolentMeatMaster_v087", "MalevolentMeatMaster_v088", "MalevolentMeatMaster_v089", "MalevolentMeatMaster_v090", "MalevolentMeatMaster_v091", "MalevolentMeatMaster_v092", "MalevolentMeatMaster_v093", "MalevolentMeatMaster_v094", "MalevolentMeatMaster_v095", "MalevolentMeatMaster_v096", "MalevolentMeatMaster_v097", "MalevolentMeatMaster_v098", "MalevolentMeatMaster_v099", "MalevolentMeatMaster_v0910", "MalevolentMeatMaster_v0911", "MalevolentMeatMaster_v0912", "MalevolentMeatMaster_v0913", "MalevolentMeatMaster_v0914", "MalevolentMeatMaster_v0915", "MalevolentMeatMaster_v0916", "MalevolentMeatMaster_v0917", "MalevolentMeatMaster_v0918", "MalevolentMeatMaster_v0919", "MalevolentMeatMaster_v0920", "MalevolentMeatMaster_v0921", "MalevolentMeatMaster_v0922", "MalevolentMeatMaster_v0923", "MalevolentMeatMaster_v0924"] and GameState.SAVE_PATH == "user://meatmaster_%s_save.json" % dir.trim_prefix("MalevolentMeatMaster_"), "this build keeps its own save folder and file")
 	var e: Array = GameState.OLD_SAVES.filter(func(x): return str(x[0]) == "v0.8.1")[0]
-	check(str(GameState.OLD_SAVES[0][0]) in ["v0.8.1", "v0.8.2", "v0.8.3", "v0.8.4", "v0.8.5", "v0.8.6", "v0.8.7", "v0.8.8", "v0.8.9", "v0.9.0", "v0.9.1", "v0.9.2", "v0.9.3", "v0.9.4", "v0.9.5", "v0.9.6", "v0.9.7", "v0.9.8", "v0.9.9", "v0.9.10", "v0.9.11", "v0.9.12", "v0.9.13", "v0.9.14", "v0.9.15", "v0.9.16", "v0.9.17", "v0.9.18", "v0.9.19", "v0.9.20", "v0.9.21", "v0.9.22"] and str(e[2]) == "meatmaster_v081_save.json" and e.size() == 5 and int(e[4]) == 3, "a v0.8.1 save is offered, slot by slot")
-	check(Wiki._version() in ["v0.8.2", "v0.8.3", "v0.8.4", "v0.8.5", "v0.8.6", "v0.8.7", "v0.8.8", "v0.8.9", "v0.9.0", "v0.9.1", "v0.9.2", "v0.9.3", "v0.9.4", "v0.9.5", "v0.9.6", "v0.9.7", "v0.9.8", "v0.9.9", "v0.9.10", "v0.9.11", "v0.9.12", "v0.9.13", "v0.9.14", "v0.9.15", "v0.9.16", "v0.9.17", "v0.9.18", "v0.9.19", "v0.9.20", "v0.9.21", "v0.9.22", "v0.9.23"], "the guide is for this build")
+	check(str(GameState.OLD_SAVES[0][0]) in ["v0.8.1", "v0.8.2", "v0.8.3", "v0.8.4", "v0.8.5", "v0.8.6", "v0.8.7", "v0.8.8", "v0.8.9", "v0.9.0", "v0.9.1", "v0.9.2", "v0.9.3", "v0.9.4", "v0.9.5", "v0.9.6", "v0.9.7", "v0.9.8", "v0.9.9", "v0.9.10", "v0.9.11", "v0.9.12", "v0.9.13", "v0.9.14", "v0.9.15", "v0.9.16", "v0.9.17", "v0.9.18", "v0.9.19", "v0.9.20", "v0.9.21", "v0.9.22", "v0.9.23"] and str(e[2]) == "meatmaster_v081_save.json" and e.size() == 5 and int(e[4]) == 3, "a v0.8.1 save is offered, slot by slot")
+	check(Wiki._version() in ["v0.8.2", "v0.8.3", "v0.8.4", "v0.8.5", "v0.8.6", "v0.8.7", "v0.8.8", "v0.8.9", "v0.9.0", "v0.9.1", "v0.9.2", "v0.9.3", "v0.9.4", "v0.9.5", "v0.9.6", "v0.9.7", "v0.9.8", "v0.9.9", "v0.9.10", "v0.9.11", "v0.9.12", "v0.9.13", "v0.9.14", "v0.9.15", "v0.9.16", "v0.9.17", "v0.9.18", "v0.9.19", "v0.9.20", "v0.9.21", "v0.9.22", "v0.9.23", "v0.9.24"], "the guide is for this build")
 	var mm := (load("res://scenes/main_menu.tscn") as PackedScene).instantiate()
 	check((mm.get_node("Footer") as Label).text.begins_with(Wiki._version()), "the main menu says the version")
 	mm.free()
@@ -178,7 +178,7 @@ func _tempering() -> void:
 	check(G.can_temper(line) and not G.can_temper(low) and not G.can_temper(mut), "only Malevolent T4 parts can be tempered")
 	var c := G.temper_cost(line)
 	var mat := String(ItemDB.SLOT_MATERIAL.get("line", "scrap"))
-	check(int(c["cash"]) == Balance.TEMPER_CASH and int(c[mat]) == Balance.TEMPER_MAT and int(c["shards"]) == Balance.TEMPER_SHARDS and int(c["mutagen"]) == 1 and not c.has("flux"), "+1 costs ◆%d, %d of the slot's material, %d shards and 1 Mutagen (%s)" % [Balance.TEMPER_CASH, Balance.TEMPER_MAT, Balance.TEMPER_SHARDS, G.cost_text(c)])
+	check(int(c["cash"]) == Balance.TEMPER_CASH and int(c[mat]) == Balance.TEMPER_MAT and not c.has("shards") and int(c["mutagen"]) == Balance.TEMPER_MUTAGEN and not c.has("flux"), "+1 costs ◆%d, %d of the slot's material and %d Mutagen (v0.9.24: no Shards, no Flux)" % [Balance.TEMPER_CASH, Balance.TEMPER_MAT, Balance.TEMPER_MUTAGEN])
 	G.equip(int(line["uid"]))
 	var flow0 := float(G.compute_loadout()["flow"])
 	var pot0 := float(G.compute_loadout()["tanks"][0]["dmg"])
@@ -189,14 +189,16 @@ func _tempering() -> void:
 	check(G.item_name(line).ends_with(" +1"), "the name says +1 (%s)" % G.item_name(line))
 	line["temper"] = 5
 	var c6 := G.temper_cost(line)
-	check(int(c6["flux"]) == 1 and int(c6["mutagen"]) == 6, "+6 also takes 1 Flux")
-	G.flux = 0
-	check(not G.temper(int(line["uid"])), "no Flux, no +6")
+	check(not c6.has("flux") and int(c6["mutagen"]) == int(round(Balance.TEMPER_MUTAGEN * pow(Balance.TEMPER_MUTAGEN_STEP, 5))), "+6 takes no Flux; its Mutagen climbs x%.1f a level (%d)" % [Balance.TEMPER_MUTAGEN_STEP, int(c6["mutagen"])])
+	G.mutagen = 0
+	check(not G.temper(int(line["uid"])), "no Mutagen, no +6")
+	G.mutagen = 500
 	G.flux = 50
 	G.mats[mat] = 10000.0
+	G.cash = 100000000
 	for i in 5:
 		G.temper(int(line["uid"]))
-	check(G.temper_level(line) == Balance.TEMPER_MAX and not G.can_temper(line) and G.flux == 50 - 15, "up to +10 (Flux 1+2+3+4+5)")
+	check(G.temper_level(line) == Balance.TEMPER_MAX and not G.can_temper(line) and G.flux == 50, "up to +10, no Flux spent")
 	var tg := 1.0
 	for g in Balance.TEMPER_GAIN:
 		tg += float(g)
@@ -362,7 +364,7 @@ func _orders() -> void:
 	var raw: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(TEST_SAVE))
 	raw["eightball"].erase("orders")
 	raw["eightball"]["ad"] = "slow_cooker"
-	raw["eightball"]["queue"] = ["thrift_miser", "nope"]
+	raw["eightball"]["queue"] = ["slow_cooker_lard", "nope"]
 	raw["eightball"]["crew_ad"] = "frost_miser"
 	raw["eightball"]["crew_queue"] = ["arc_lancer"]
 	var f := FileAccess.open(TEST_SAVE, FileAccess.WRITE)
@@ -370,13 +372,13 @@ func _orders() -> void:
 	f.close()
 	G.load_game()
 	var l: Array = G.orders().map(func(o): return "%s/%s" % [o["ad"], "you" if int(o["for"]) == 0 else "cat"])
-	check(l == ["slow_cooker/you", "thrift_miser/you", "frost_miser/cat", "arc_lancer/cat"] and not G.eightball.has("crew_ad"), "a v0.8.1 8-Ball loads as one list (%s)" % str(l))
+	check(l == ["slow_cooker/you", "slow_cooker_lard/you", "frost_miser/cat", "arc_lancer/cat"] and not G.eightball.has("crew_ad"), "a v0.8.1 8-Ball loads as one list (%s)" % str(l))
 	# matched orders leave the list; the result names the recipient
 	_rich()
 	G.cat_queue = ["long"]
 	G.hire_cat()
 	var cat := int(G.crew[0]["id"])
-	G.order_ad("thrift_miser", cat)
+	G.order_ad("slow_cooker_lard", cat)
 	G._order_after_run([])                      # (v0.9.17: a cat's build on its list is the cat's; <> would make it yours)
 	check(G.orders().size() == 1 and int(G.orders()[0]["for"]) == cat and G.list_of(G.orders()[0]) == "cat:%d" % cat, "a cat's order stays the cat's on its list")
 	G.swap_goal_list(0, "cat:%d" % cat)
@@ -394,6 +396,7 @@ func _scrap_unwanted() -> void:
 	var other := G.make_item(ItemDB.lane_part("lance" if String(gb["lanes"]["nozzle"]) != "lance" else "fan", top), 4, [], "")
 	var key := G.make_item(String(ItemDB.KEYSTONES[ItemDB.KEYSTONES.keys()[0]]["part"]), 2, [], "")
 	G.loot_filter = G.default_loot_filter()           # (the filter is off)
+	G.set_scrap_unwanted(false)                      # (v0.9.24: on from the hire)
 	check(G.loot_keeps(other), "switched off, the loot filter decides (off: everything is kept)")
 	G.set_scrap_unwanted(true)
 	check(G.loot_keeps(wanted) and not G.loot_keeps(other) and G.loot_keeps(key), "on: loot an order wants is kept, the rest is scrapped, keystones kept")
@@ -463,6 +466,7 @@ func _ui() -> void:
 	await _frames(3)
 	var st := mt.find_child("ScrapUnwantedToggle", true, false) as Button
 	check(st != null and mt.find_child("ScrapUnwantedNow", true, false) != null, "SCRAP WHAT NO ORDER WANTS and SHOW THE n IN THE STASH")
+	G.eightball["scrap_unwanted"] = false            # (v0.9.24: on from the hire)
 	st.pressed.emit()
 	await _frames(2)
 	check(bool(G.eightball["scrap_unwanted"]), "switching it on")

@@ -46,10 +46,10 @@ func _ready() -> void:
 
 func _identity() -> void:
 	var dir := String(ProjectSettings.get_setting("application/config/custom_user_dir_name"))
-	check(dir in ["MalevolentMeatMaster_v0921", "MalevolentMeatMaster_v0922", "MalevolentMeatMaster_v0923"] and GameState.SAVE_PATH == "user://meatmaster_%s_save.json" % dir.trim_prefix("MalevolentMeatMaster_"), "this build keeps its own save folder and file")
+	check(dir in ["MalevolentMeatMaster_v0921", "MalevolentMeatMaster_v0922", "MalevolentMeatMaster_v0923", "MalevolentMeatMaster_v0924"] and GameState.SAVE_PATH == "user://meatmaster_%s_save.json" % dir.trim_prefix("MalevolentMeatMaster_"), "this build keeps its own save folder and file")
 	var e: Array = GameState.OLD_SAVES[GameState.OLD_SAVES.find_custom(func(x): return str(x[0]) == "v0.9.20")]
-	check(str(GameState.OLD_SAVES[0][0]) in ["v0.9.20", "v0.9.21", "v0.9.22", "v0.9.23"] and str(e[2]) == "meatmaster_v0920_save.json" and e.size() == 5 and int(e[4]) == 3, "a v0.9.20 save is offered, slot by slot")
-	check(Wiki._version() in ["v0.9.21", "v0.9.22", "v0.9.23"], "the guide is for this build")
+	check(str(GameState.OLD_SAVES[0][0]) in ["v0.9.20", "v0.9.21", "v0.9.22", "v0.9.23", "v0.9.24"] and str(e[2]) == "meatmaster_v0920_save.json" and e.size() == 5 and int(e[4]) == 3, "a v0.9.20 save is offered, slot by slot")
+	check(Wiki._version() in ["v0.9.21", "v0.9.22", "v0.9.23", "v0.9.24"], "the guide is for this build")
 	var mm := (load("res://scenes/main_menu.tscn") as PackedScene).instantiate()
 	check((mm.get_node("Footer") as Label).text.begins_with(Wiki._version()), "the main menu says this build")
 	mm.free()
@@ -165,7 +165,7 @@ func _truck() -> void:
 	G.set_eightball_idle("stop")
 	G.add_goal({"kind": "cash", "amount": 1000})
 	var cid := G.new_custom_ad()
-	G.set_auto_reserve(0.5)
+	G.set_keep_cash(25000)
 	G.loot_filter["tiers"] = [4]
 	G.set_eightball(true)
 	var sheet: Dictionary = G.new_truck_sheet()
@@ -181,7 +181,7 @@ func _truck() -> void:
 	check(G.goals().is_empty(), "the goal lists are empty")
 	check(G.crew.size() == 1 and String(G.crew[0]["name"]) == cat_name and (G.crew[0]["equipped"] as Dictionary).is_empty() and String(G.crew[0]["tanks"][0]["fuel"]) == "", "the cat crosses bare")
 	check(G.eightball.is_empty() and G.chef.is_empty(), "the 8-Ball and the chef are hired again")
-	check(is_equal_approx(G.auto_reserve, 0.5) and G.loot_filter["tiers"] == [4], "the settings and the loot filter stay")
+	check(G.keep_cash == 25000 and G.loot_filter["tiers"] == [4], "the settings and the loot filter stay")
 	G.hire_eightball()
 	check(String(G.eightball["idle"]) == "stop", "the 8-Ball's settings come back when it's hired again")
 	check(int(G.stats.get("trucks_runs", 0)) == 40, "the runs before are kept as history")

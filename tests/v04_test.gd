@@ -107,12 +107,12 @@ func _content() -> void:
 	check(FuelDB.FUELS.has("fuel_rad") and FuelDB.FUELS.has("fuel_fryer") and FuelDB.FUELS.size() == 7, "7 fuels incl. Rad Syrup and Fryer Oil")
 	check(FuelDB.ORDER.size() == 7 and FuelDB.ORDER[0] == "fuel_lard", "fuel order starts with lard")
 	check(EndgameDB.MUTATORS.size() == 5, "5 mutators")
-	check(SetDB.SETS.size() == 15, "15 sets")
+	check(SetDB.SETS.size() == 10, "10 sets (v0.9.24; 15 before)")
 	var builds := {}
 	for sid in SetDB.SETS:
 		var b := String(SetDB.SETS[sid].get("build", ""))
 		builds[b] = int(builds.get(b, 0)) + 1
-	check(builds.size() == 5 and builds.values().all(func(n): return n == 3), "3 sets per build: %s" % str(builds))
+	check(builds.size() == 5 and builds.values().all(func(n): return n == 2), "2 sets per build (v0.9.24): %s" % str(builds))
 	var manifest: Dictionary = load("res://data/art_manifest.gd").SPRITES
 	for art in ["tank_rad", "tank_fryer", "still_rad", "still_fryer", "icon_mutagen"]:
 		check(manifest.has(art) and ResourceLoader.exists(String(manifest[art]["path"])), "art %s exists" % art)
@@ -158,10 +158,11 @@ func _lanes() -> void:
 		var lo: Dictionary = G.compute_loadout()
 		sh[lane] = [float(lo["heat_cap"]), float(lo["cool"])]
 	check(sh["heatsink"][1] > sh["insulated"][1] and sh["insulated"][0] > sh["heatsink"][0], "shroud: Heatsink cools faster, Insulated holds more %s" % str(sh))
-	# quality scales benefits only (decision 3)
+	# the half-step scales benefits only (decision 3; v0.9.24: it was quality)
 	var cap_arch: Dictionary = ItemDB.ARCHETYPES["capillary"]
-	var lo_q := _give("line_capillary_t3", 0)
+	var lo_q := _give("line_capillary_t3", 1)
 	var hi_q := _give("line_capillary_t3", 4)
+	hi_q["plus"] = true
 	var ok_scale := true
 	for l in cap_arch["lines"]:
 		var a: float = G.lane_amount(l, lo_q)
@@ -170,7 +171,7 @@ func _lanes() -> void:
 			ok_scale = false
 		if not bool(l["benefit"]) and not is_equal_approx(a, b):
 			ok_scale = false
-	check(ok_scale, "quality scales benefit lines, drawback lines stay fixed")
+	check(ok_scale, "the half-step scales benefit lines, drawback lines stay fixed")
 	var t1: float = G.item_primary(_give("line_gusher_t1", 1))
 	var t4: float = G.item_primary(_give("line_gusher_t4", 1))
 	check(t4 > t1 * 2.5, "T4 Gusher flow well above T1 (%.1f vs %.1f)" % [t4, t1])
@@ -231,7 +232,7 @@ func _ladder() -> void:
 	# mutate
 	var m0: int = G.mutagen
 	var plain := _give("pump_booster_t3", 2)
-	check(not G.can_mutate(plain), "Tuned parts can't mutate")
+	check(G.can_mutate(plain), "a Tuned part can take a behavior (v0.9.24: any part can)")
 	check(G.mutate(it["uid"]) and it["behavior"] != "" and G.mutagen < m0, "mutate rolls a behavior and spends Mutagen")
 	check(int(G.mutate_cost(_give("pump_booster_t4", 4))["mutagen"]) == 4 and int(G.mutate_cost(_give("pump_booster_t1", 4))["mutagen"]) == 1, "Mutagen cost 1 at T1, 4 at T4")
 
@@ -325,7 +326,7 @@ func _endgame() -> void:
 	# set pieces roll a lane and tier
 	var sp: Dictionary = G.random_set_piece("rust_flats", 12.0)
 	if not sp.is_empty():
-		check(sp.has("lane") and ItemDB.ARCHETYPES.has(sp["lane"]) and G.item_tier(sp) >= 1, "set pieces roll a lane of their slot and a tier")
+		check(ItemDB.ARCHETYPES.has(G.item_lane(sp)) and G.item_tier(sp) >= 1, "set pieces have a lane of their slot (v0.9.24: fixed per piece) and roll a tier")
 	# Gauntlet
 	var g1: Dictionary = G.gauntlet_week()
 	var g2: Dictionary = G.gauntlet_week()
@@ -423,14 +424,14 @@ func _make_jobs() -> void:
 		var j := _base_job(fid)
 		j["fuels"] = [fid]
 		jobs.append(j)
-	for sid in ["deep_fryer", "pit_boss", "meltdown", "steeple", "boiler_room", "thrift_shop", "slow_cooker", "cocktail_hour", "bandolier", "moonshine_run"]:
+	for sid in ["deep_fryer", "grease", "meltdown", "tesla", "boiler_room", "glacier", "slow_cooker", "hellmouth", "bandolier", "moonshine_run"]:     # (v0.9.24: the ten sets)
 		var j := _base_job("set_" + sid)
 		j["sets"] = [sid]
 		# v0.7.8: sets work on every fuel; run each on the fuel it used to be tied to
 		var home := {"deep_fryer": "fuel_fryer", "meltdown": "fuel_rad", "boiler_room": "fuel_hooch", "moonshine_run": "fuel_hooch"}
 		var sf := String(SetDB.SETS[sid].get("fuel", ""))
 		j["fuels"] = [sf] if sf not in ["", "all"] else [String(home.get(sid, "fuel_lard"))]
-		if sid in ["cocktail_hour", "bandolier", "moonshine_run"]:
+		if sid in ["bandolier", "moonshine_run"]:
 			j["fuels"].append("fuel_napalm" if not j["fuels"].has("fuel_napalm") else "fuel_ion")
 		jobs.append(j)
 	var inf := _base_job("infested_30")

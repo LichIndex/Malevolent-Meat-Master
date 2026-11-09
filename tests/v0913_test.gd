@@ -50,10 +50,10 @@ func _ready() -> void:
 
 func _identity() -> void:
 	var dir := String(ProjectSettings.get_setting("application/config/custom_user_dir_name"))
-	check(dir in ["MalevolentMeatMaster_v0913", "MalevolentMeatMaster_v0914", "MalevolentMeatMaster_v0915", "MalevolentMeatMaster_v0916", "MalevolentMeatMaster_v0917", "MalevolentMeatMaster_v0918", "MalevolentMeatMaster_v0919", "MalevolentMeatMaster_v0920", "MalevolentMeatMaster_v0921", "MalevolentMeatMaster_v0922", "MalevolentMeatMaster_v0923"] and GameState.SAVE_PATH == "user://meatmaster_%s_save.json" % dir.trim_prefix("MalevolentMeatMaster_"), "this build keeps its own save folder and file")
+	check(dir in ["MalevolentMeatMaster_v0913", "MalevolentMeatMaster_v0914", "MalevolentMeatMaster_v0915", "MalevolentMeatMaster_v0916", "MalevolentMeatMaster_v0917", "MalevolentMeatMaster_v0918", "MalevolentMeatMaster_v0919", "MalevolentMeatMaster_v0920", "MalevolentMeatMaster_v0921", "MalevolentMeatMaster_v0922", "MalevolentMeatMaster_v0923", "MalevolentMeatMaster_v0924"] and GameState.SAVE_PATH == "user://meatmaster_%s_save.json" % dir.trim_prefix("MalevolentMeatMaster_"), "this build keeps its own save folder and file")
 	var e: Array = GameState.OLD_SAVES[GameState.OLD_SAVES.find_custom(func(x): return str(x[0]) == "v0.9.12")]
-	check(str(GameState.OLD_SAVES[0][0]) in ["v0.9.12", "v0.9.13", "v0.9.14", "v0.9.15", "v0.9.16", "v0.9.17", "v0.9.18", "v0.9.19", "v0.9.20", "v0.9.21", "v0.9.22"] and str(e[2]) == "meatmaster_v0912_save.json" and e.size() == 5 and int(e[4]) == 3, "a v0.9.12 save is offered, slot by slot")
-	check(Wiki._version() in ["v0.9.13", "v0.9.14", "v0.9.15", "v0.9.16", "v0.9.17", "v0.9.18", "v0.9.19", "v0.9.20", "v0.9.21", "v0.9.22", "v0.9.23"], "the guide is for this build")
+	check(str(GameState.OLD_SAVES[0][0]) in ["v0.9.12", "v0.9.13", "v0.9.14", "v0.9.15", "v0.9.16", "v0.9.17", "v0.9.18", "v0.9.19", "v0.9.20", "v0.9.21", "v0.9.22", "v0.9.23"] and str(e[2]) == "meatmaster_v0912_save.json" and e.size() == 5 and int(e[4]) == 3, "a v0.9.12 save is offered, slot by slot")
+	check(Wiki._version() in ["v0.9.13", "v0.9.14", "v0.9.15", "v0.9.16", "v0.9.17", "v0.9.18", "v0.9.19", "v0.9.20", "v0.9.21", "v0.9.22", "v0.9.23", "v0.9.24"], "the guide is for this build")
 	var mm := (load("res://scenes/main_menu.tscn") as PackedScene).instantiate()
 	check((mm.get_node("Footer") as Label).text.begins_with(Wiki._version()), "the main menu says this build")
 	mm.free()
@@ -136,12 +136,12 @@ func _chef() -> void:
 	G.sauced_meat.append({"cut": o["cut"], "qty": int(o["cuts"]), "value": 4.0, "fresh": 1.0, "taste": taste, "value_mult": 1.0, "recipe": "basic_rub"})
 	G.ingredients[o["ing"]] = int(o["ing_n"])
 	var fee := int(o["cash"])
-	var rsv := G.auto_reserve                                              # (v0.9.16: THE HANDS KEEP, the one reserve)
-	G.cash = int(fee / (1.0 - rsv)) - 1                                    # the fee would dip into the reserve
-	check(G.contract_missing("hagglers").is_empty() and not G._chef_can_pay(o), "the chef won't pay a fee that leaves less than the hands keep, %d%% (%s of %s)" % [int(rsv * 100), UITheme.money(fee), UITheme.money(G.cash)])
+	var rsv := G.keep_cash                                                 # (v0.9.16: THE HANDS KEEP, the one reserve; v0.9.24: an amount)
+	G.cash = fee + rsv - 1                                                 # the fee would dip into the reserve
+	check(G.contract_missing("hagglers").is_empty() and not G._chef_can_pay(o), "the chef won't pay a fee that leaves less than the hands keep, %s (%s of %s)" % [UITheme.money(rsv), UITheme.money(fee), UITheme.money(G.cash)])
 	G._chef_contracts(G.now())
 	check(int(G.chef.get("contracts_done", 0)) == 0 and not G.contract_offer("hagglers").is_empty(), "so the contract waits")
-	G.cash = int(fee / (1.0 - rsv)) + 2
+	G.cash = fee + rsv + 2
 	check(G._chef_can_pay(o), "with a little more it pays")
 	G._chef_contracts(G.now())
 	check(int(G.chef.get("contracts_done", 0)) == 1 and G.contract_offer("hagglers").is_empty(), "and delivers")

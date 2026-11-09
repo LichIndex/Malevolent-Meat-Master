@@ -64,10 +64,10 @@ func _frames(n := 2) -> void:
 func _identity() -> void:
 	var dir := String(ProjectSettings.get_setting("application/config/custom_user_dir_name"))
 	# (v0.8.1 runs these checks too)
-	check(dir in ["MalevolentMeatMaster_v080", "MalevolentMeatMaster_v081", "MalevolentMeatMaster_v082", "MalevolentMeatMaster_v083", "MalevolentMeatMaster_v084", "MalevolentMeatMaster_v085", "MalevolentMeatMaster_v086", "MalevolentMeatMaster_v087", "MalevolentMeatMaster_v088", "MalevolentMeatMaster_v089", "MalevolentMeatMaster_v090", "MalevolentMeatMaster_v091", "MalevolentMeatMaster_v092", "MalevolentMeatMaster_v093", "MalevolentMeatMaster_v094", "MalevolentMeatMaster_v095", "MalevolentMeatMaster_v096", "MalevolentMeatMaster_v097", "MalevolentMeatMaster_v098", "MalevolentMeatMaster_v099", "MalevolentMeatMaster_v0910", "MalevolentMeatMaster_v0911", "MalevolentMeatMaster_v0912", "MalevolentMeatMaster_v0913", "MalevolentMeatMaster_v0914", "MalevolentMeatMaster_v0915", "MalevolentMeatMaster_v0916", "MalevolentMeatMaster_v0917", "MalevolentMeatMaster_v0918", "MalevolentMeatMaster_v0919", "MalevolentMeatMaster_v0920", "MalevolentMeatMaster_v0921", "MalevolentMeatMaster_v0922", "MalevolentMeatMaster_v0923"] and GameState.SAVE_PATH == "user://meatmaster_%s_save.json" % dir.trim_prefix("MalevolentMeatMaster_"), "this build keeps its own save folder and file")
+	check(dir in ["MalevolentMeatMaster_v080", "MalevolentMeatMaster_v081", "MalevolentMeatMaster_v082", "MalevolentMeatMaster_v083", "MalevolentMeatMaster_v084", "MalevolentMeatMaster_v085", "MalevolentMeatMaster_v086", "MalevolentMeatMaster_v087", "MalevolentMeatMaster_v088", "MalevolentMeatMaster_v089", "MalevolentMeatMaster_v090", "MalevolentMeatMaster_v091", "MalevolentMeatMaster_v092", "MalevolentMeatMaster_v093", "MalevolentMeatMaster_v094", "MalevolentMeatMaster_v095", "MalevolentMeatMaster_v096", "MalevolentMeatMaster_v097", "MalevolentMeatMaster_v098", "MalevolentMeatMaster_v099", "MalevolentMeatMaster_v0910", "MalevolentMeatMaster_v0911", "MalevolentMeatMaster_v0912", "MalevolentMeatMaster_v0913", "MalevolentMeatMaster_v0914", "MalevolentMeatMaster_v0915", "MalevolentMeatMaster_v0916", "MalevolentMeatMaster_v0917", "MalevolentMeatMaster_v0918", "MalevolentMeatMaster_v0919", "MalevolentMeatMaster_v0920", "MalevolentMeatMaster_v0921", "MalevolentMeatMaster_v0922", "MalevolentMeatMaster_v0923", "MalevolentMeatMaster_v0924"] and GameState.SAVE_PATH == "user://meatmaster_%s_save.json" % dir.trim_prefix("MalevolentMeatMaster_"), "this build keeps its own save folder and file")
 	var e: Array = GameState.OLD_SAVES.filter(func(x): return str(x[0]) == "v0.7.12")[0]
-	check(str(GameState.OLD_SAVES[0][0]) in ["v0.7.12", "v0.8.0", "v0.8.1", "v0.8.2", "v0.8.3", "v0.8.4", "v0.8.5", "v0.8.6", "v0.8.7", "v0.8.8", "v0.8.9", "v0.9.0", "v0.9.1", "v0.9.2", "v0.9.3", "v0.9.4", "v0.9.5", "v0.9.6", "v0.9.7", "v0.9.8", "v0.9.9", "v0.9.10", "v0.9.11", "v0.9.12", "v0.9.13", "v0.9.14", "v0.9.15", "v0.9.16", "v0.9.17", "v0.9.18", "v0.9.19", "v0.9.20", "v0.9.21", "v0.9.22"] and str(e[2]) == "meatmaster_v0712_save.json" and e.size() == 5 and int(e[4]) == 3, "a v0.7.12 save is offered, slot by slot")
-	check(Wiki._version() in ["v0.8.0", "v0.8.1", "v0.8.2", "v0.8.3", "v0.8.4", "v0.8.5", "v0.8.6", "v0.8.7", "v0.8.8", "v0.8.9", "v0.9.0", "v0.9.1", "v0.9.2", "v0.9.3", "v0.9.4", "v0.9.5", "v0.9.6", "v0.9.7", "v0.9.8", "v0.9.9", "v0.9.10", "v0.9.11", "v0.9.12", "v0.9.13", "v0.9.14", "v0.9.15", "v0.9.16", "v0.9.17", "v0.9.18", "v0.9.19", "v0.9.20", "v0.9.21", "v0.9.22", "v0.9.23"], "the guide is for this build")
+	check(str(GameState.OLD_SAVES[0][0]) in ["v0.7.12", "v0.8.0", "v0.8.1", "v0.8.2", "v0.8.3", "v0.8.4", "v0.8.5", "v0.8.6", "v0.8.7", "v0.8.8", "v0.8.9", "v0.9.0", "v0.9.1", "v0.9.2", "v0.9.3", "v0.9.4", "v0.9.5", "v0.9.6", "v0.9.7", "v0.9.8", "v0.9.9", "v0.9.10", "v0.9.11", "v0.9.12", "v0.9.13", "v0.9.14", "v0.9.15", "v0.9.16", "v0.9.17", "v0.9.18", "v0.9.19", "v0.9.20", "v0.9.21", "v0.9.22", "v0.9.23"] and str(e[2]) == "meatmaster_v0712_save.json" and e.size() == 5 and int(e[4]) == 3, "a v0.7.12 save is offered, slot by slot")
+	check(Wiki._version() in ["v0.8.0", "v0.8.1", "v0.8.2", "v0.8.3", "v0.8.4", "v0.8.5", "v0.8.6", "v0.8.7", "v0.8.8", "v0.8.9", "v0.9.0", "v0.9.1", "v0.9.2", "v0.9.3", "v0.9.4", "v0.9.5", "v0.9.6", "v0.9.7", "v0.9.8", "v0.9.9", "v0.9.10", "v0.9.11", "v0.9.12", "v0.9.13", "v0.9.14", "v0.9.15", "v0.9.16", "v0.9.17", "v0.9.18", "v0.9.19", "v0.9.20", "v0.9.21", "v0.9.22", "v0.9.23", "v0.9.24"], "the guide is for this build")
 	var mm := (load("res://scenes/main_menu.tscn") as PackedScene).instantiate()
 	check((mm.get_node("Footer") as Label).text.begins_with(Wiki._version()), "the main menu says this build")
 	mm.free()
@@ -178,6 +178,8 @@ func _homes() -> void:
 		var d := String(s["dest"])
 		one_each = one_each and D.has(d) and not homes.has(d)
 		homes[d] = sid
+	for d2 in SetDB.SECOND_HOMES:                      # v0.9.24: the retired sets' homes, now their survivors' second homes
+		homes[d2] = SetDB.SECOND_HOMES[d2]
 	check(one_each, "every set has a home of its own (one set a place)")
 	var fuels_ok := true
 	var bp_at := {}
@@ -203,7 +205,7 @@ func _homes() -> void:
 			something = false
 			empty.append(d)
 	check(something, "every place has a set, a still blueprint or an exotic material to farm %s" % str(empty))
-	check(SetDB.sets_at("junk_bazaar") == ["thrift_shop"] and SetDB.sets_at("outskirts") == ["grease"], "sets_at follows the new homes")
+	check(SetDB.sets_at("junk_bazaar") == ["slow_cooker"] and SetDB.sets_at("outskirts") == ["grease"] and SetDB.sets_at("tank_graveyard") == ["grease"], "sets_at follows the homes (v0.9.24: a retired set's home is its survivor's second home)")
 	check(GameState.blueprint_for_dest("reactor_row").get("fuel", "") == "fuel_rad", "the map's blueprint lookup follows them too")
 	check(ExoticDB.materials_at("bloat_marsh") == ["exo_tallow"], "Tallow Brick drops at Bloat Marsh")
 
@@ -245,8 +247,8 @@ func _unlocks_and_rewards() -> void:
 	G._add_rep("hagglers", float(Balance.REP_LEVELS[1]))
 	check(G.recipes.has("haggle_hash"), "reputation 2 teaches their recipe")
 	G._add_rep("hagglers", float(Balance.REP_LEVELS[3]))
-	var pieces: Array = SetDB.SETS["thrift_shop"]["pieces"]
-	check(pieces.all(func(p): return G.set_blueprints.has(p)), "reputation 4 gives the Thrift Shop blueprints")
+	var pieces: Array = SetDB.SETS["slow_cooker"]["pieces"]
+	check(pieces.all(func(p): return G.set_blueprints.has(p)), "reputation 4 gives the Slow Cooker blueprints (v0.9.24: the Thrift Shop's survivor)")
 	check(G.rare_available("marrow_butter") != "", "and reputation 3 sells Marrow Butter")
 	# every place can be reached: open them one by one with the reputation they ask for
 	G.new_game()
