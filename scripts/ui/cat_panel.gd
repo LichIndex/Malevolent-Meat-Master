@@ -64,9 +64,11 @@ func _ready() -> void:
 	_cat.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	_cat.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	_cat.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	_cat.position = Vector2(4, 4)
-	_cat.size = Vector2(size.x - 28, 112)
-	_cat.pivot_offset = Vector2((size.x - 28) * 0.5, 112)
+	# v0.9.25: the cat walks WALK_RANGE either way, so its rect is that much narrower and starts that much in:
+	# it never pokes past the counter (the layout audit caught it a few pixels off the screen's right edge)
+	_cat.position = Vector2(4 + WALK_RANGE, 4)
+	_cat.size = Vector2(size.x - 28 - 2.0 * WALK_RANGE, 112)
+	_cat.pivot_offset = Vector2((size.x - 28 - 2.0 * WALK_RANGE) * 0.5, 112)
 	counter.add_child(_cat)
 	_cat_name = UITheme.label("", UITheme.SIZE_SMALL, UITheme.TEXT)
 	_cat_name.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -143,7 +145,7 @@ func _idle(delta: float) -> void:
 		if absf(_walk_x) >= WALK_RANGE:
 			_walk_dir = 0
 	var bob := (absf(sin(_idle_t * 9.0)) * 3.0) if _walk_dir != 0 else (sin(_idle_t * 2.2) * 1.5)
-	_cat.position = Vector2(4.0 + _walk_x, 4.0 - bob)
+	_cat.position = Vector2(4.0 + WALK_RANGE + _walk_x, 4.0 - bob)
 
 
 func _rebuild() -> void:
