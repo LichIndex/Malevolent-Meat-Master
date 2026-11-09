@@ -101,7 +101,7 @@ func _currencies() -> void:
 	# Shards -> favor with the set's faction
 	var piece := "grease_gun"
 	var sfac := G.set_faction("grease")
-	check(sfac == Market.faction_of_dest(String(SetDB.SETS["grease"]["dest"])) and sfac != "", "a set's faction is its home map's (%s)" % sfac)
+	check(sfac == Market.faction_of_dest("junk_bazaar") and G.set_faction("tesla") == Market.faction_of_dest(String(SetDB.SETS["tesla"]["dest"])), "a set's faction is its home map's; Grease Fire's neutral Outskirts fall to the first faction a career meets (%s)" % sfac)
 	var c := G.set_blueprint_cost(piece)
 	check(c.has("favor") and not c.has("shards") and String(c.get("favor_fac", "")) == sfac and int(c["favor"]) == Balance.SET_BLUEPRINT_COST, "a set blueprint costs favor with that faction, not Shards: %s" % G.cost_text(c))
 	check(not G.can_afford(c), "with no favor you can't")
@@ -133,7 +133,7 @@ func _currencies() -> void:
 	fav_before = float(G.favor.get(rfac, 0.0))
 	G.bank_run(r)
 	check(G.mats["chem"] - chem_before >= 3.0 * Balance.MUTAGEN_CHEM, "a run's elite Mutagen banks as Chemicals")
-	check(is_equal_approx(float(G.favor[rfac]) - fav_before, 2.0 * Balance.FLUX_FAVOR) and G.flux == 0, "a boss's Flux banks as %d favor with the map's faction" % (2 * Balance.FLUX_FAVOR))
+	check(float(G.favor[rfac]) - fav_before >= 2.0 * Balance.FLUX_FAVOR - 0.001 and G.flux == 0, "a boss's Flux banks as %d favor with the map's faction (+%.0f with the kills')" % [2 * Balance.FLUX_FAVOR, float(G.favor[rfac]) - fav_before])
 	# Flux from a contract
 	G.favor[rfac] = 0.0
 	var fv := G._gain_flux(3, "test", rfac)

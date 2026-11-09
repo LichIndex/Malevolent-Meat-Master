@@ -1024,7 +1024,7 @@ func _load_data(d: Dictionary) -> bool:
 		if int(folded.get("chem", 0)) > 0:
 			bits.append("%d Chemicals" % int(folded["chem"]))
 		_note("LOAD", "currencies folded: " + ", ".join(PackedStringArray(bits)))
-		notify.call_deferred("emit", "Three currencies now: your Blueprint Shards, Mutagen and Flux became %s" % " and ".join(PackedStringArray(bits)), UITheme.ACCENT)
+		load_notes.append("Three currencies now: your Blueprint Shards, Mutagen and Flux became %s" % " and ".join(PackedStringArray(bits)))
 	return true
 
 
@@ -1911,7 +1911,15 @@ func set_faction(sid: String) -> String:
 	if sid == "" or not SetDB.SETS.has(sid):
 		return ""
 	var fac := Market.faction_of_dest(String(SetDB.SETS[sid].get("dest", "")))
-	return fac if fac != "" else favor_reroll_faction()
+	if fac == "":
+		fac = favor_reroll_faction()                    # a set from the neutral Outskirts: the parked faction
+	if fac == "":
+		fac = Market.faction_of_dest(_lowest_rep_dest())
+	if fac == "":
+		for d in WorldDB.DEST_ORDER:                     # nothing open yet: the first faction a career meets
+			if Market.faction_of_dest(d) != "":
+				return Market.faction_of_dest(d)
+	return fac
 
 
 func craft(base: String) -> Dictionary:
