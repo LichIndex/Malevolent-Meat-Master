@@ -29,6 +29,8 @@ uniform float tongue_half = 0.1;  // radians: each tongue's own spread
 uniform float tongue_feed = 0.0;  // cells: how far out each tongue is fed (so they part before the air takes over)
 uniform float steer_len = 0.0;    // cells: how far past the nozzle each tongue's lane steers the air
 uniform float steer_mix = 0.2;    // how hard (per frame, toward the tongue's own speed)
+uniform int fan = 0;              // v0.9.22: 1 = a wide cone is one continuous fan (below), not tongues
+uniform float fan_half = 0.3;     // radians: the fan's half angle (the cone's)
 uniform float reach_cells = 0.0;  // cells: heat past the gun's range cools off fast (0 = off)
 uniform float reach_cool = 10.0;  // per second, on top of the fuel's own cooling
 uniform int n_stripes = 1;      // Gatling Drum: one stripe per firing tank
@@ -114,6 +116,48 @@ int tongue_at(vec2 rel, float jet_len, out vec2 dir, out bool core, out bool air
 	return k;
 }
 
+// v0.9.22: the fan. A wide cone used to fire 2 to 5 tongues on fixed lanes, which read as prongs. The
+// fan feeds the whole sector at once: every cell inside the cone within the feed distance gets fuel,
+// blown straight out from the muzzle, with the share across the arc rolling as drifting sheets (value
+// noise over angle and time, never a fixed lane) and thinning toward the edges; past the feed the air
+// is steered radially and lets go with distance, so the sim's billow takes it from there as one flame.
+int fan_at(vec2 rel, float jet_len, out vec2 dir, out bool core, out bool air_only) {
+	float a = atan(rel.y, rel.x) - aim;
+	a = mod(a + 3.14159265, 6.2831853) - 3.14159265;
+	float along = length(rel);
+	float feed = max(jet_len, tongue_feed);
+	if (along < 0.0 || along > max(max(feed, lead), steer_len)) {
+		return -1;
+	}
+	// the mouth: the nozzle's own width right at the muzzle, opening to the cone
+	float edge_r = abs(a) / max(fan_half, 0.02);
+	float mouth = nozzle_r * 1.2;
+	if (abs(rel.y * cos(aim) - rel.x * sin(aim)) > mouth + max(along, 0.0) * tan(fan_half)) {
+		return -1;
+	}
+	if (edge_r > 1.0 && along > mouth * 2.0) {
+		return -1;
+	}
+	air_only = along > feed;
+	// sheets: the fuel share rolls across the arc and along the jet, so the fan is never flat
+	float sheet = vn(vec2(a * 4.0 + t * 1.3, along * 0.07 - t * 7.0)) * 0.65 + vn(vec2(a * 9.0 - t * 2.1, along * 0.18 + t * 3.5)) * 0.35;
+	sheet = pow(clamp(sheet, 0.0, 1.0), 1.7);
+	float edge = 1.0 - smoothstep(0.6, 1.0, edge_r);
+	float share = (0.12 + 0.88 * sheet) * (0.25 + 0.75 * edge);
+	if (!air_only && along > mouth * 2.0 && h21(floor(rel * 0.5) + floor(t * 30.0)) > share) {
+		return -1;                                     // a thinner spray where the sheet is thin
+	}
+	float ang = aim + clamp(a, -fan_half, fan_half) + wob * 0.3 * fan_half;
+	dir = vec2(cos(ang), sin(ang));
+	if (air_only) {
+		float fade = 1.0 - smoothstep(feed, max(feed + 1.0, steer_len), along);
+		dir *= edge * fade * (0.4 + 0.6 * sheet);
+	}
+	core = along < mouth * 3.0 && abs(a) < fan_half * 0.25;
+	int k = clamp(int(floor((clamp(a / max(fan_half, 0.02), -1.0, 1.0) * 0.5 + 0.5) * float(n_stripes))), 0, n_stripes - 1);
+	return k;
+}
+
 // Where the nozzle is feeding fuel this frame. Returns the stripe (0..3) or -1;
 // dir = the direction it blasts; core = true in the middle of the jet (liquid goes there);
 // air_only = true in the opening column past the nozzle, which only gets the air moving.
@@ -145,6 +189,9 @@ int jet_at(vec2 cell, out vec2 dir, out bool core, out bool air_only) {
 		return k;
 	}
 	vec2 rel = cell - muzzle;
+	if (fan == 1) {
+		return fan_at(rel, jet_len, dir, core, air_only);
+	}
 	if (tongues > 1) {
 		return tongue_at(rel, jet_len, dir, core, air_only);
 	}
