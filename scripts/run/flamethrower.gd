@@ -48,6 +48,7 @@ var _mix: Array = []                 # [fuel id, time] of recent swaps (Cocktail
 var _primed: Array = []              # units left at the primer bonus, per tank (Primer Cell)
 var _leftover_cd: Array = []         # seconds until Leftovers can refill again, per tank
 var _blood_acc := 0.0                # units fired on blood since the last point (Blood Line)
+var blood_frac := 0.0                 # share of the units just fired that were paid in blood (v0.9.24)
 var _units_total := 0                # every unit fired (Simmer)
 var _cooker_t := 0.0                 # Pressure Cooker window left
 var _cooker_cd := 0.0
@@ -394,7 +395,9 @@ func _process(delta: float) -> void:
 						units_fired.emit(units, i)
 			if own > 0:
 				_count_units(active, own)
+				blood_frac = float(on_blood) / float(own)      # v0.9.24: Blood Line's units hit harder
 				units_fired.emit(own + extra_stacks, active)
+				blood_frac = 0.0
 			if mech("still_hot") > 0.0 and _prev_tank >= 0 and _prev_tank < tanks.size() and _prev_tank != active:
 				# v0.9.9: a share of the units (Moonshine Run's: every other unit), all of them by default
 				var sh := mech("still_hot_share")
@@ -515,9 +518,13 @@ func _unit_is_free() -> bool:
 ## swap surge, Burning Man, Pressure Cooker and Afterburner.
 func _flow_mult() -> float:
 	var m := 1.0
-	if warm():
-		var ab := mech("afterburner")
-		m *= ab if ab > 0.0 else Balance.HEAT_WARN_FLOW
+	var ab := mech("afterburner")
+	if ab > 0.0:                                   # v0.9.24: Afterburner: flow climbs with heat from 50% up, no slowdown
+		var share := heat / maxf(1.0, heat_cap)
+		if share > 0.5:
+			m *= lerpf(1.0, ab, (share - 0.5) / 0.5)
+	elif warm():
+		m *= Balance.HEAT_WARN_FLOW
 	var smax := mech("spool_max")
 	if smax > 0.0:
 		var smin := mech("spool_min", 0.6)

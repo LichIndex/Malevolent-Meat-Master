@@ -19,9 +19,9 @@ stun_on_shield_break = 1.0
 
 [sub_resource type="Resource" id="Resource_38rou"]
 script = ExtResource("1_56l4s")
-text = "ARC: every hit chains to 3 nearby mutants, and chained stacks deal +20%"
-chain = 3
-chain_bonus = 0.2
+text = "ARC: every hit chains to 5 nearby mutants, and chained stacks deal +50%"
+chain = 5
+chain_bonus = 0.5
 
 [sub_resource type="Resource" id="Resource_tse51"]
 script = ExtResource("2_o8jcq")

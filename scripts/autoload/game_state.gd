@@ -3051,7 +3051,7 @@ static func hold_seconds(lo: Dictionary, tank := 0) -> float:
 	var h := float(lo["flow"]) * float(p["heat"])
 	var ab := float(p["behaviors"].get("afterburner", 0.0))
 	var r1 := maxf(h, floor_rate)
-	var r2 := maxf(h * (ab if ab > 0.0 else Balance.HEAT_WARN_FLOW), floor_rate)
+	var r2 := maxf(h * (lerpf(1.0, ab, 0.8) if ab > 0.0 else Balance.HEAT_WARN_FLOW), floor_rate)   # v0.9.24: Afterburner ramps
 	return minf(Balance.HOLD_MAX_SECONDS, cap * Balance.HEAT_WARN / r1 + cap * (1.0 - Balance.HEAT_WARN) / r2)
 
 

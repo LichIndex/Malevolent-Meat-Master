@@ -21,9 +21,9 @@ swap_flow = 0.25
 
 [sub_resource type="Resource" id="Resource_lfmn5"]
 script = ExtResource("1_2uj43")
-text = "STILL HOT: every fourth unit also applies a stack of the fuel fired before it; +30% stack damage"
+text = "STILL HOT: every other unit also applies a stack of the fuel fired before it; +30% stack damage"
 still_hot = true
-still_hot_share = 0.25
+still_hot_share = 0.5
 stat_1 = "potency_pct"
 amount_1 = 0.3
 

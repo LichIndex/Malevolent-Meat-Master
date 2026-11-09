@@ -90,9 +90,9 @@ func _keystones() -> void:
 	check(not K.has("shoggoth_bladder"), "v0.9.7: the Shoggoth Bladder went with the tank mods")
 	check(is_equal_approx(float(K["double_distill"]["mechanics"]["unit_cost"]), 1.5) and K["double_distill"]["lines"].any(func(l): return l["stat"] == "heat_pct" and is_equal_approx(float(l["amount"]), 0.15)),
 		"Double Distill: 1.5 fuel a unit, 15% more heat (was 2, 30%)")
-	check(is_equal_approx(float(K["afterburner"]["mechanics"]["afterburner"]), 1.3), "the Afterburner: flow x1.3 above 75% heat (was x1.6)")
-	check(int(K["blood_line"]["mechanics"]["blood_line"]) == 60, "Blood Line: 1 armor or HP every 60 units (v0.9.9; 30 since v0.8.9, 15 before)")
-	check(String(K["double_distill"]["cost_text"]).contains("1.5 fuel") and String(K["blood_line"]["cost_text"]).contains("60 units") and String(K["afterburner"]["rule"]).contains("x1.3"),
+	check(is_equal_approx(float(K["afterburner"]["mechanics"]["afterburner"]), 1.8), "the Afterburner: flow x1.8 at 100% heat (v0.9.24; x1.3 above 75% from v0.8.9, x1.6 before)")
+	check(int(K["blood_line"]["mechanics"]["blood_line"]) == 90, "Blood Line: 1 armor or HP every 90 units (v0.9.24; 60 from v0.9.9, 30 since v0.8.9, 15 before)")
+	check(String(K["double_distill"]["cost_text"]).contains("1.5 fuel") and String(K["blood_line"]["cost_text"]).contains("90 units") and String(K["afterburner"]["rule"]).contains("x1.8"),
 		"and their cards say so")
 
 

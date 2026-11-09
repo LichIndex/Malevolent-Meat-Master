@@ -61,7 +61,7 @@ static var HEAT_CUT_FLOOR := 0.3
 ## and the Emporium), applied last; the flamethrower sheet marks a stat sitting on its cap CAPPED.
 ## (v0.9.24: static vars, so the lab can try them.)
 static var CAP_FLOW_PCT := 1.5              # flow at most +150%
-static var CAP_POTENCY_PCT := 2.0           # stack damage at most +200%
+static var CAP_POTENCY_PCT := 3.5           # stack damage at most +350% (v0.9.24: was +200%, which bound on nearly every build)
 static var CAP_COND_PCT := 1.0              # each conditional stack line (hot, far, close, elite) at most +100%
 static var CAP_BURN_PCT := 2.0              # burn duration at most +200%
 static var CAP_CAPACITY_PCT := 3.0          # tank capacity at most +300%
@@ -76,7 +76,7 @@ static var CAP_FLUX := 10                   # Flux from one contract or boss
 static var HOLD_MAX_SECONDS := 15.0
 static var LOCKOUT_SECONDS := 2.0
 ## v0.9.9: Flashpoint lands a stack's whole burn at once, at this many times its total.
-static var FLASHPOINT_MULT := 1.8
+static var FLASHPOINT_MULT := 1.6           # v0.9.24: was 1.8
 ## v0.9.9: the conditional stack damage affixes (Searing, Far-Reaching, Headhunting, Point-Blank) add to
 ## the same sum as Potent and the other stack damage when true (so a set's +200% dilutes them too); when
 ## false they multiply on top of it (the lab measured that at more than Potent's worth: true ships).

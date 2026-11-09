@@ -423,6 +423,12 @@ func _on_units_fired(units: int, tank: int) -> void:
 	var half := deg_to_rad(float(lo["cone"]) * 0.5)
 	var reach: float = lo["range"]
 	var base := float(prof["dmg"]) * (1.0 + player.thrower.unit_bonus(tank))
+	var sm := float(beh.get("stack_mult", 0.0))                                         # v0.9.24: Double Distill, over everything
+	if sm > 0.0:
+		base *= sm
+	var bm := float(beh.get("blood_mult", 0.0))                                         # v0.9.24: Blood Line's blood units
+	if bm > 0.0 and player.thrower.blood_frac > 0.0:
+		base *= 1.0 + (bm - 1.0) * player.thrower.blood_frac
 	var near_pct := maxf(float(beh.get("near_pct", 0.0)), float(lo.get("near_pct", 0.0)))
 	var near_reach := maxf(float(beh.get("near_range", 0.0)) if beh.has("near_pct") else 0.0, float(lo.get("near_range", 0.0)))
 	var far := float(beh.get("far_bonus", 0.0)) + float(prof.get("far_pct", 0.0))      # v0.9.9: + Far-Reaching, Steeple Works

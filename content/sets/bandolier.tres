@@ -14,8 +14,8 @@ amount_1 = 1.0
 
 [sub_resource type="Resource" id="Resource_ihcql"]
 script = ExtResource("1_vu7v3")
-text = "Swapping tanks gives +15% stack damage for 3 s"
-swap_bonus = 0.15
+text = "Swapping tanks gives +30% stack damage for 3 s"
+swap_bonus = 0.3
 swap_bonus_seconds = 3.0
 
 [sub_resource type="Resource" id="Resource_jrhhw"]

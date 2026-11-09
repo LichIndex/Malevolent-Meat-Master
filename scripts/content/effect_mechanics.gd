@@ -48,7 +48,7 @@ const MECHANICS := {
 	"blood_line": {"label": "Blood Line", "desc": "With the tank empty, keeps firing; every this-many units cost the pig 1 armor, then 1 HP."},
 	"ring_radius": {"label": "Backdraft Ring", "desc": "Fires a 360-degree ring of fire this many pixels out instead of a cone."},
 	"gatling": {"label": "Gatling Drum", "desc": "Every unit fires from all mounted tanks at once, draining them together; every tank refills like an idle one."},
-	"afterburner": {"label": "Afterburner", "desc": "Above 75% heat, flow is multiplied by this instead of slowing down."},
+	"afterburner": {"label": "Afterburner", "desc": "Flow climbs with heat from 50% (x1) to 100% (this), and the slowdown above 80% does not apply."},
 	"flashpoint": {"label": "Flashpoint", "desc": "A stack's whole burn damage lands the instant it is applied; nothing lingers."},
 	"fever": {"label": "Fever", "desc": "Extra stack damage per point of heat share (0.5 = +1% per 2% heat)."},
 	"kill_refill": {"label": "Kill refill", "desc": "Units refilled for every kill this fuel makes."},
@@ -90,6 +90,9 @@ const MECHANICS := {
 	"explode_pct": {"label": "Volatile blast", "desc": "Burning kills explode for this share of the mutant's max health on every mutant nearby. A mutant the blast kills doesn't explode in turn."},
 	"explode_pct_radius": {"label": "Volatile blast size", "desc": "Blast radius in pixels.", "needs": "explode_pct"},
 	"lock_mult": {"label": "Long lockout", "desc": "The lockout at 100% heat lasts this many times as long."},
+	# --- v0.9.24: the keystone redesigns ---
+	"stack_mult": {"label": "Stack multiplier", "desc": "Every stack's damage is multiplied by this, after every stat and cap."},
+	"blood_mult": {"label": "Blood burns hotter", "desc": "Units fired on the pig's blood (Blood Line) hit this many times as hard."},
 	"heat_damage": {"label": "Heat is damage", "desc": "Extra stack damage per point of heat share (0.5 = +1% per 2% heat)."},
 	"mix_bonus": {"label": "Molotov mix", "desc": "Stacks deal this much more for every distinct fuel burning on the mutant (up to 4)."},
 	"hit_burst": {"label": "Hit burst", "desc": "Each hit the pig takes bursts this many stacks onto mutants within 120 px."},
@@ -201,6 +204,8 @@ const MECHANICS := {
 @export_range(0.0, 1.0, 0.01) var explode_pct: float = 0.0
 @export_range(20.0, 250.0, 5.0) var explode_pct_radius: float = 80.0
 @export_range(0.0, 4.0, 0.25) var lock_mult: float = 0.0
+@export_range(0.0, 4.0, 0.05) var stack_mult: float = 0.0
+@export_range(0.0, 4.0, 0.05) var blood_mult: float = 0.0
 @export_range(0.0, 2.0, 0.05) var heat_damage: float = 0.0
 @export_range(0.0, 1.0, 0.05) var mix_bonus: float = 0.0
 @export_range(0, 10) var hit_burst: int = 0
@@ -228,7 +233,7 @@ const SIMPLE := {
 	"leftovers": [], "outside_bonus": [], "simmer": [], "swap_mix": [], "molotov": [], "quick_draw": [], "swap_flow": [],
 	"still_hot": [], "inactive_regen": [], "age_bonus": ["age_cap"], "fried": [],
 	"fixated": ["fixated_cap"], "fixated_set": ["fixated_cap"], "anvil": [], "pent_up": ["pent_cap"], "pent_set": ["pent_cap"],
-	"backfire": [], "marked": [], "overkill": [], "explode_pct": ["explode_pct_radius"], "lock_mult": [], "heat_damage": [],
+	"backfire": [], "marked": [], "overkill": [], "explode_pct": ["explode_pct_radius"], "lock_mult": [], "heat_damage": [], "stack_mult": [], "blood_mult": [],
 	"mix_bonus": [], "hit_burst": [], "deadeye_pause": [], "chain_bonus": [], "idle_regen": [], "dregs": [], "leftovers_cd": [], "slowed_bonus": [], "still_hot_share": [],
 }
 
@@ -309,7 +314,7 @@ static func describe(m: Dictionary) -> String:
 				parts.append("%s %d" % [label, int(v)])
 			"stoker", "battered", "age_bonus", "fixated", "fixated_set":
 				parts.append("%s +%s%%" % [label, str(snappedf(v * 100.0, 0.1))])
-			"afterburner", "unit_cost", "pool_floor", "lock_mult":
+			"afterburner", "unit_cost", "pool_floor", "lock_mult", "stack_mult", "blood_mult":
 				parts.append("%s x%s" % [label, str(snappedf(v, 0.01))])
 			"ring_radius", "vent_radius", "hit_vent", "kill_refill", "cool_delay", "fever", "heat_damage", "idle_regen", "leftovers_cd":
 				parts.append("%s %s" % [label, str(snappedf(v, 0.01))])
