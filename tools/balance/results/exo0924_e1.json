@@ -65,9 +65,9 @@
   "gain": 1.21
  },
  "fry_cook": {
-  "exotic": "exo_lard_igniter_3",
-  "slot": "igniter",
-  "gain": 1.0
+  "exotic": "exo_lard_chassis_3",
+  "slot": "chassis",
+  "gain": 0.75
  },
  "glacier_ion": {
   "exotic": "exo_lard_chassis_3",

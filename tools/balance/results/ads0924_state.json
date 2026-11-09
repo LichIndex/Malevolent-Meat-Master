@@ -18,8 +18,8 @@
     "shroud": "vent"
    },
    "key": [
-    "line",
-    "blood_line"
+    "igniter",
+    "flashpoint"
    ],
    "aff": [
     "recycling",
@@ -80,7 +80,7 @@
    "aff": [
     "potent",
     "recycling",
-    "pressurized"
+    "sticky"
    ],
    "mod": ""
   },
@@ -106,7 +106,7 @@
     "flashpoint"
    ],
    "aff": [
-    "cooled",
+    "potent",
     "sticky",
     "pressurized"
    ],
@@ -155,7 +155,7 @@
     "pump": "booster",
     "igniter": "flash",
     "filter": "distiller",
-    "shroud": "insulated"
+    "shroud": "vent"
    },
    "key": [
     "igniter",
@@ -163,7 +163,7 @@
    ],
    "aff": [
     "potent",
-    "pressurized",
+    "recycling",
     "sticky"
    ],
    "mod": ""
@@ -183,15 +183,15 @@
     "pump": "siphon",
     "igniter": "stoker",
     "filter": "distiller",
-    "shroud": "insulated"
+    "shroud": "vent"
    },
    "key": [
     "igniter",
     "flashpoint"
    ],
    "aff": [
-    "cooled",
-    "pressurized",
+    "potent",
+    "searing",
     "sticky"
    ],
    "mod": ""
@@ -220,7 +220,7 @@
    "aff": [
     "potent",
     "searing",
-    "pressurized"
+    "recycling"
    ],
    "mod": ""
   },
@@ -247,7 +247,7 @@
    ],
    "aff": [
     "potent",
-    "pressurized",
+    "recycling",
     "catalytic"
    ],
    "mod": ""
@@ -303,8 +303,8 @@
    ],
    "aff": [
     "potent",
-    "sticky",
-    "recycling"
+    "pressurized",
+    "catalytic"
    ],
    "mod": ""
   },
@@ -332,7 +332,7 @@
    "aff": [
     "sticky",
     "catalytic",
-    "pressurized"
+    "recycling"
    ],
    "mod": ""
   },
@@ -360,7 +360,7 @@
    "aff": [
     "potent",
     "sticky",
-    "recycling"
+    "pressurized"
    ],
    "mod": ""
   },
@@ -387,8 +387,8 @@
    ],
    "aff": [
     "potent",
-    "sticky",
-    "recycling"
+    "catalytic",
+    "pressurized"
    ],
    "mod": ""
   },
@@ -443,8 +443,8 @@
    ],
    "aff": [
     "potent",
-    "sticky",
-    "recycling"
+    "catalytic",
+    "pressurized"
    ],
    "mod": ""
   },
@@ -500,7 +500,7 @@
    "aff": [
     "potent",
     "sticky",
-    "pressurized"
+    "recycling"
    ],
    "mod": ""
   },
@@ -526,7 +526,7 @@
     "flashpoint"
    ],
    "aff": [
-    "searing",
+    "pressurized",
     "sticky",
     "recycling"
    ],
@@ -541,7 +541,7 @@
     "fuel_ion"
    ],
    "lanes": {
-    "line": "capillary",
+    "line": "gusher",
     "nozzle": "lance",
     "chassis": "rack",
     "pump": "booster",
@@ -555,7 +555,7 @@
    ],
    "aff": [
     "potent",
-    "pressurized",
+    "recycling",
     "sticky"
    ],
    "mod": ""
@@ -578,13 +578,13 @@
     "shroud": "insulated"
    },
    "key": [
-    "shroud",
-    "fever_grip"
+    "igniter",
+    "flashpoint"
    ],
    "aff": [
     "potent",
-    "cooled",
-    "pressurized"
+    "recycling",
+    "catalytic"
    ],
    "mod": ""
   },
@@ -610,7 +610,7 @@
     "flashpoint"
    ],
    "aff": [
-    "cooled",
+    "sticky",
     "potent",
     "pressurized"
    ],
@@ -639,7 +639,7 @@
    ],
    "aff": [
     "potent",
-    "cooled",
+    "sticky",
     "pressurized"
    ],
    "mod": ""
@@ -662,13 +662,13 @@
     "shroud": "insulated"
    },
    "key": [
-    "shroud",
-    "fever_grip"
+    "filter",
+    "double_distill"
    ],
    "aff": [
-    "cooled",
+    "recycling",
     "searing",
-    "pressurized"
+    "catalytic"
    ],
    "mod": ""
   },
@@ -695,8 +695,8 @@
    ],
    "aff": [
     "recycling",
-    "catalytic",
-    "searing"
+    "potent",
+    "pressurized"
    ],
    "mod": ""
   },
@@ -724,7 +724,7 @@
    "aff": [
     "recycling",
     "potent",
-    "pressurized"
+    "catalytic"
    ],
    "mod": ""
   },
@@ -751,8 +751,8 @@
    ],
    "aff": [
     "recycling",
-    "potent",
-    "pressurized"
+    "sticky",
+    "catalytic"
    ],
    "mod": ""
   },
@@ -779,7 +779,7 @@
    ],
    "aff": [
     "potent",
-    "recycling",
+    "pressurized",
     "sticky"
    ],
    "mod": ""
@@ -863,7 +863,7 @@
    ],
    "aff": [
     "recycling",
-    "catalytic",
+    "potent",
     "pressurized"
    ],
    "mod": ""
@@ -883,7 +883,7 @@
     "pump": "siphon",
     "igniter": "smoulder",
     "filter": "mesh",
-    "shroud": "heatsink"
+    "shroud": "insulated"
    },
    "key": [
     "igniter",
@@ -892,7 +892,7 @@
    "aff": [
     "potent",
     "pressurized",
-    "bulging"
+    "sticky"
    ],
    "mod": ""
   },
@@ -920,8 +920,8 @@
     "gatling_drum"
    ],
    "aff": [
-    "searing",
-    "potent",
+    "catalytic",
+    "sticky",
     "cooled"
    ],
    "mod": ""
@@ -949,7 +949,7 @@
     "flashpoint"
    ],
    "aff": [
-    "pressurized",
+    "recycling",
     "sticky",
     "potent"
    ],
@@ -974,12 +974,12 @@
     "shroud": "heatsink"
    },
    "key": [
-    "pump",
-    "afterburner"
+    "chassis",
+    "gatling_drum"
    ],
    "aff": [
-    "potent",
-    "sticky",
+    "pressurized",
+    "cooled",
     "catalytic"
    ],
    "mod": ""
@@ -1007,8 +1007,8 @@
     "flashpoint"
    ],
    "aff": [
-    "cooled",
-    "pressurized",
+    "sticky",
+    "recycling",
     "potent"
    ],
    "mod": ""
@@ -1038,7 +1038,7 @@
    "aff": [
     "pressurized",
     "potent",
-    "recycling"
+    "sticky"
    ],
    "mod": ""
   },
@@ -1065,8 +1065,8 @@
     "gatling_drum"
    ],
    "aff": [
-    "pressurized",
-    "potent",
+    "sticky",
+    "cooled",
     "catalytic"
    ],
    "mod": ""
@@ -1124,8 +1124,8 @@
    ],
    "aff": [
     "potent",
-    "pressurized",
-    "cooled"
+    "recycling",
+    "sticky"
    ],
    "mod": ""
   }
@@ -1475,6 +1475,206 @@
     ],
     "hellmouth_thermite": [
      "lane_igniter_stoker"
+    ]
+   }
+  },
+  {
+   "round": "aff",
+   "tag": "pool_aff7",
+   "fps": "30",
+   "changed": {
+    "deep_fryer_rad": [
+     "potent:+0.89",
+     "recycling:+2.42",
+     "sticky:+1.24"
+    ],
+    "grease_fryer": [
+     "potent:+0.83",
+     "sticky:+0.42",
+     "pressurized:+0.28"
+    ],
+    "deep_fryer_lard": [
+     "potent:+1.07",
+     "recycling:+3.23",
+     "sticky:+0.86"
+    ],
+    "grease_hooch": [
+     "potent:+1.17",
+     "searing:+0.47",
+     "sticky:+0.71"
+    ],
+    "deep_fryer_thermite": [
+     "potent:+1.26",
+     "searing:+0.67",
+     "recycling:+1.19"
+    ],
+    "meltdown_napalm": [
+     "potent:+1.33",
+     "recycling:+1.05",
+     "catalytic:+2.10"
+    ],
+    "meltdown_sniper": [
+     "potent:+1.94",
+     "pressurized:+1.96",
+     "catalytic:+2.15"
+    ],
+    "meltdown_lard": [
+     "sticky:+1.17",
+     "catalytic:+2.17",
+     "recycling:+1.35"
+    ],
+    "tesla_fryer": [
+     "potent:+1.65",
+     "sticky:+0.80",
+     "pressurized:+1.37"
+    ],
+    "meltdown_ion": [
+     "potent:+1.47",
+     "catalytic:+1.38",
+     "pressurized:+1.99"
+    ],
+    "tesla_rad": [
+     "potent:+1.45",
+     "catalytic:+1.89",
+     "pressurized:+1.95"
+    ],
+    "boiler_furnace": [
+     "potent:+0.51",
+     "sticky:+0.49",
+     "recycling:+1.69"
+    ],
+    "hellmouth_napalm": [
+     "pressurized:+1.71",
+     "sticky:+0.61",
+     "recycling:+0.36"
+    ],
+    "boiler_room_rad": [
+     "potent:+0.37",
+     "recycling:+2.04",
+     "sticky:+0.53"
+    ],
+    "hellmouth_ion": [
+     "potent:+0.21",
+     "recycling:+2.64",
+     "catalytic:+1.65"
+    ],
+    "boiler_room_lard": [
+     "sticky:+0.71",
+     "potent:+1.34",
+     "pressurized:+0.86"
+    ],
+    "boiler_room_fryer": [
+     "potent:+1.02",
+     "sticky:+0.99",
+     "pressurized:+0.21"
+    ],
+    "hellmouth_thermite": [
+     "recycling:+1.82",
+     "searing:+0.00",
+     "catalytic:+0.67"
+    ],
+    "slow_cooker": [
+     "recycling:+1.47",
+     "potent:+1.19",
+     "pressurized:+1.41"
+    ],
+    "slow_cooker_lard": [
+     "recycling:+2.46",
+     "potent:+1.27",
+     "catalytic:+2.39"
+    ],
+    "frost_miser": [
+     "recycling:+2.56",
+     "sticky:+1.42",
+     "catalytic:+1.38"
+    ],
+    "glacier_thermite": [
+     "potent:+0.47",
+     "pressurized:+1.63",
+     "sticky:+0.47"
+    ],
+    "glacier_ion": [
+     "recycling:+2.10",
+     "potent:+1.97",
+     "pressurized:+1.89"
+    ],
+    "slow_cooker_fryer": [
+     "potent:+1.49",
+     "pressurized:+1.88",
+     "sticky:+0.79"
+    ],
+    "bandolier_juggler": [
+     "catalytic:+1.65",
+     "sticky:+1.25",
+     "cooled:+1.64"
+    ],
+    "moonshine_juggler": [
+     "recycling:+0.37",
+     "sticky:+1.27",
+     "potent:+1.41"
+    ],
+    "moonshine_run_fryer": [
+     "pressurized:+2.01",
+     "cooled:+2.33",
+     "catalytic:+1.33"
+    ],
+    "moonshine_run_lard": [
+     "sticky:+0.84",
+     "recycling:+1.61",
+     "potent:+1.73"
+    ],
+    "bandolier_napalm": [
+     "pressurized:+1.59",
+     "potent:+1.81",
+     "sticky:+1.63"
+    ],
+    "bandolier_lard": [
+     "sticky:+1.95",
+     "cooled:+1.94",
+     "catalytic:+1.64"
+    ],
+    "moonshine_run_napalm": [
+     "potent:+1.71",
+     "recycling:+1.64",
+     "sticky:+1.23"
+    ]
+   }
+  },
+  {
+   "round": "key",
+   "tag": "pool_key8",
+   "fps": "30",
+   "changed": {
+    "fry_cook": [
+     "key_flashpoint"
+    ],
+    "hellmouth_ion": [
+     "key_flashpoint"
+    ],
+    "hellmouth_thermite": [
+     "key_double_distill"
+    ],
+    "moonshine_run_fryer": [
+     "key_gatling_drum"
+    ]
+   }
+  },
+  {
+   "round": "lanes",
+   "tag": "pool_lanes9",
+   "fps": "30",
+   "changed": {
+    "deep_fryer_lard": [
+     "lane_shroud_vent"
+    ],
+    "grease_hooch": [
+     "lane_shroud_vent"
+    ],
+    "boiler_room_rad": [
+     "lane_line_gusher"
+    ],
+    "slow_cooker_fryer": [
+     "lane_shroud_insulated"
     ]
    }
   }
