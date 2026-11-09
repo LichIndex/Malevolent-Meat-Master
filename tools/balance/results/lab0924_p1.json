@@ -1,0 +1,349 @@
+{
+ "arc_lancer": {
+  "arch": "Lancer",
+  "set": "tesla",
+  "key": "gatling_drum",
+  "lab": 25.7,
+  "noset": 1.26,
+  "nokey": 1.54,
+  "noaff": 2.82
+ },
+ "bandolier_ion": {
+  "arch": "Juggler",
+  "set": "bandolier",
+  "key": "",
+  "lab": 22.56,
+  "noset": 0.38,
+  "noaff": 1.74
+ },
+ "bandolier_juggler": {
+  "arch": "Juggler",
+  "set": "bandolier",
+  "key": "",
+  "lab": 25.02,
+  "noset": 0.28,
+  "noaff": 2.78
+ },
+ "bandolier_lard": {
+  "arch": "Juggler",
+  "set": "bandolier",
+  "key": "",
+  "lab": 23.75,
+  "noset": -0.07,
+  "noaff": 2.0
+ },
+ "bandolier_napalm": {
+  "arch": "Juggler",
+  "set": "bandolier",
+  "key": "blood_line",
+  "lab": 23.63,
+  "noset": -0.19,
+  "nokey": -0.29,
+  "noaff": 2.09
+ },
+ "boiler_furnace": {
+  "arch": "Furnace",
+  "set": "boiler_room",
+  "key": "flashpoint",
+  "lab": 23.92,
+  "noset": 1.58,
+  "nokey": 2.05,
+  "noaff": 0.43
+ },
+ "boiler_room_fryer": {
+  "arch": "Furnace",
+  "set": "boiler_room",
+  "key": "fever_grip",
+  "lab": 21.71,
+  "noset": 0.15,
+  "nokey": 0.13,
+  "noaff": 0.58
+ },
+ "boiler_room_lard": {
+  "arch": "Furnace",
+  "set": "boiler_room",
+  "key": "flashpoint",
+  "lab": 22.53,
+  "noset": 1.32,
+  "nokey": 1.23,
+  "noaff": 0.94
+ },
+ "boiler_room_rad": {
+  "arch": "Furnace",
+  "set": "boiler_room",
+  "key": "flashpoint",
+  "lab": 23.29,
+  "noset": 1.58,
+  "nokey": 1.86,
+  "noaff": 1.58
+ },
+ "deep_fryer_lard": {
+  "arch": "Brawler",
+  "set": "deep_fryer",
+  "key": "blood_line",
+  "lab": 22.57,
+  "noset": 0.83,
+  "nokey": -0.13,
+  "noaff": 1.36
+ },
+ "deep_fryer_rad": {
+  "arch": "Brawler",
+  "set": "deep_fryer",
+  "key": "blood_line",
+  "lab": 23.13,
+  "noset": 1.04,
+  "nokey": -0.15,
+  "noaff": 1.73
+ },
+ "deep_fryer_thermite": {
+  "arch": "Brawler",
+  "set": "deep_fryer",
+  "key": "blood_line",
+  "lab": 22.17,
+  "noset": 0.64,
+  "nokey": -0.16,
+  "noaff": 0.88
+ },
+ "frost_miser": {
+  "arch": "Miser",
+  "set": "glacier",
+  "key": "double_distill",
+  "lab": 23.34,
+  "noset": -0.02,
+  "nokey": -1.3,
+  "noaff": 1.14
+ },
+ "fry_cook": {
+  "arch": "Brawler",
+  "set": "deep_fryer",
+  "key": "",
+  "lab": 23.68,
+  "noset": 0.63,
+  "noaff": 1.5
+ },
+ "glacier_ion": {
+  "arch": "Miser",
+  "set": "glacier",
+  "key": "double_distill",
+  "lab": 21.72,
+  "noset": 0.18,
+  "nokey": -0.82,
+  "noaff": 0.64
+ },
+ "glacier_rad": {
+  "arch": "Miser",
+  "set": "glacier",
+  "key": "fever_grip",
+  "lab": 21.81,
+  "noset": 0.16,
+  "nokey": 0.52,
+  "noaff": 0.45
+ },
+ "glacier_thermite": {
+  "arch": "Miser",
+  "set": "glacier",
+  "key": "fever_grip",
+  "lab": 22.27,
+  "noset": 0.03,
+  "nokey": 0.18,
+  "noaff": 0.7
+ },
+ "grease_bomber": {
+  "arch": "Brawler",
+  "set": "grease",
+  "key": "blood_line",
+  "lab": 24.99,
+  "noset": -0.04,
+  "nokey": -0.02,
+  "noaff": 3.3
+ },
+ "grease_fryer": {
+  "arch": "Brawler",
+  "set": "grease",
+  "key": "blood_line",
+  "lab": 20.91,
+  "noset": 0.0,
+  "nokey": -0.01,
+  "noaff": 0.1
+ },
+ "grease_hooch": {
+  "arch": "Brawler",
+  "set": "grease",
+  "key": "",
+  "lab": 23.29,
+  "noset": 0.8,
+  "noaff": 1.97
+ },
+ "grease_napalm": {
+  "arch": "Brawler",
+  "set": "grease",
+  "key": "",
+  "lab": 21.71,
+  "noset": 0.08,
+  "noaff": 0.78
+ },
+ "hellmouth_furnace": {
+  "arch": "Furnace",
+  "set": "hellmouth",
+  "key": "flashpoint",
+  "lab": 24.2,
+  "noset": 0.63,
+  "nokey": 2.0,
+  "noaff": 1.12
+ },
+ "hellmouth_ion": {
+  "arch": "Furnace",
+  "set": "hellmouth",
+  "key": "fever_grip",
+  "lab": 22.0,
+  "noset": 0.41,
+  "nokey": 0.78,
+  "noaff": 0.86
+ },
+ "hellmouth_napalm": {
+  "arch": "Furnace",
+  "set": "hellmouth",
+  "key": "flashpoint",
+  "lab": 23.93,
+  "noset": 0.14,
+  "nokey": 1.84,
+  "noaff": 1.44
+ },
+ "hellmouth_thermite": {
+  "arch": "Furnace",
+  "set": "hellmouth",
+  "key": "",
+  "lab": 21.04,
+  "noset": 0.02,
+  "noaff": 0.05
+ },
+ "meltdown_ion": {
+  "arch": "Lancer",
+  "set": "meltdown",
+  "key": "flashpoint",
+  "lab": 22.28,
+  "noset": 0.01,
+  "nokey": 0.98,
+  "noaff": 1.31
+ },
+ "meltdown_lard": {
+  "arch": "Lancer",
+  "set": "meltdown",
+  "key": "gatling_drum",
+  "lab": 23.31,
+  "noset": 0.56,
+  "nokey": 1.02,
+  "noaff": 2.06
+ },
+ "meltdown_napalm": {
+  "arch": "Lancer",
+  "set": "meltdown",
+  "key": "gatling_drum",
+  "lab": 26.62,
+  "noset": 1.13,
+  "nokey": 3.85,
+  "noaff": 3.26
+ },
+ "meltdown_sniper": {
+  "arch": "Lancer",
+  "set": "meltdown",
+  "key": "flashpoint",
+  "lab": 25.1,
+  "noset": 0.17,
+  "nokey": 1.71,
+  "noaff": 3.3
+ },
+ "moonshine_juggler": {
+  "arch": "Juggler",
+  "set": "moonshine_run",
+  "key": "",
+  "lab": 24.46,
+  "noset": 1.85,
+  "noaff": 1.6
+ },
+ "moonshine_run_fryer": {
+  "arch": "Juggler",
+  "set": "moonshine_run",
+  "key": "",
+  "lab": 23.48,
+  "noset": 1.14,
+  "noaff": 1.72
+ },
+ "moonshine_run_lard": {
+  "arch": "Juggler",
+  "set": "moonshine_run",
+  "key": "",
+  "lab": 21.44,
+  "noset": 0.39,
+  "noaff": 0.5
+ },
+ "moonshine_run_napalm": {
+  "arch": "Juggler",
+  "set": "moonshine_run",
+  "key": "blood_line",
+  "lab": 21.12,
+  "noset": 0.05,
+  "nokey": -0.18,
+  "noaff": 0.35
+ },
+ "slow_cooker": {
+  "arch": "Miser",
+  "set": "slow_cooker",
+  "key": "double_distill",
+  "lab": 24.2,
+  "noset": -0.74,
+  "nokey": -0.1,
+  "noaff": 1.67
+ },
+ "slow_cooker_fryer": {
+  "arch": "Miser",
+  "set": "slow_cooker",
+  "key": "",
+  "lab": 22.82,
+  "noset": 1.22,
+  "noaff": 1.89
+ },
+ "slow_cooker_ion": {
+  "arch": "Miser",
+  "set": "slow_cooker",
+  "key": "",
+  "lab": 22.26,
+  "noset": 0.21,
+  "noaff": 1.55
+ },
+ "slow_cooker_lard": {
+  "arch": "Miser",
+  "set": "slow_cooker",
+  "key": "",
+  "lab": 24.5,
+  "noset": 0.43,
+  "noaff": 1.88
+ },
+ "tesla_fryer": {
+  "arch": "Lancer",
+  "set": "tesla",
+  "key": "flashpoint",
+  "lab": 22.46,
+  "noset": 0.02,
+  "nokey": 0.98,
+  "noaff": 1.44
+ },
+ "tesla_rad": {
+  "arch": "Lancer",
+  "set": "tesla",
+  "key": "flashpoint",
+  "lab": 22.39,
+  "noset": 0.52,
+  "nokey": 1.08,
+  "noaff": 1.23
+ },
+ "tesla_thermite": {
+  "arch": "Lancer",
+  "set": "tesla",
+  "key": "gatling_drum",
+  "lab": 22.28,
+  "noset": 0.25,
+  "nokey": 0.55,
+  "noaff": 0.72
+ }
+}

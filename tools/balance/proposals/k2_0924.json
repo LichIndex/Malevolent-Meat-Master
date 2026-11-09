@@ -1,0 +1,24 @@
+{
+ "tweaks": {
+  "afterburner": {
+   "afterburner": "1.8",
+   "lock_mult": "1.5"
+  },
+  "backdraft_ring": {
+   "ring_radius": "520.0",
+   "amount_1": "0.0"
+  },
+  "blood_line": {
+   "amount_1": "0.5",
+   "blood_line": "120"
+  },
+  "double_distill": {
+   "amount_1": "2.0",
+   "unit_cost": "1.0"
+  },
+  "fever_grip": {
+   "fever": "1.4"
+  }
+ },
+ "flash": 1.6
+}

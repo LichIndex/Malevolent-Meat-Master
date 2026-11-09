@@ -40,6 +40,8 @@ START_THREAT = 20.0
 SEEDS = [601, 602, 603, 604, 605, 606]
 STILL = [8, 8, [["drip_feeder", 3], ["drip_feeder", 3], ["potency_mixer", 3], ["thickener", 3]]]
 ROLL = 0.9                                   # affix rolls at 90% of the Malevolent range
+PLUS = True                                  # v0.9.24: every lab part wears the half-step (T4+)
+SET_ANY_LANE = False                         # v0.9.24: set pieces only where their fixed lane is the build's (True: the old way)
 
 # name -> archetype, set, home map, fuels (first = signature), lanes per slot (set slots take the set piece on
 # that lane), keystone (slot, id), tank-mod lane, affixes on every part
@@ -147,11 +149,12 @@ def build_kit(spec: dict, quality=4, roll=ROLL, tier=4, behaviors=None, still=No
             continue
         lane = want or lanes[slot]
         if slot == key_slot and not want:
-            parts[slot] = item("key_" + key_id, quality, aff, beh)
-        elif slot in set_slots:
-            parts[slot] = item(set_slots[slot], quality, aff, beh) + [{"lane": lane, "tier": tier}]
+            parts[slot] = item("key_" + key_id, quality, aff, beh) + [{"plus": PLUS}]
+        elif slot in set_slots and (SET_ANY_LANE or content()["set_pieces"][set_slots[slot]].get("lane", lane) == lane):
+            # v0.9.24: a set piece's lane is fixed, so a piece is worn only where its lane is the build's
+            parts[slot] = item(set_slots[slot], quality, aff, beh) + [{"tier": tier, "plus": PLUS}]
         else:
-            parts[slot] = item(f"{slot}_{lane}_t{tier}", quality, aff, beh)
+            parts[slot] = item(f"{slot}_{lane}_t{tier}", quality, aff, beh) + [{"plus": PLUS}]
     tanks = [(f, None) for f in spec["fuels"]]          # v0.9.7: tank mods are gone (the chassis gives the capacity)
     stills = {f: list(still or STILL) for f in spec["fuels"]}
     return build(parts, tanks, stills, armor=armor)
@@ -162,10 +165,10 @@ def _slot_item(spec, slot, want, key_slot, key_id, set_slots, lanes, quality, af
         return item(want, quality, aff, beh)
     lane = want or lanes[slot]
     if slot == key_slot and not want:
-        return item("key_" + key_id, quality, aff, beh)
-    if slot in set_slots:
-        return item(set_slots[slot], quality, aff, beh) + [{"lane": lane, "tier": tier}]
-    return item(f"{slot}_{lane}_t{tier}", quality, aff, beh)
+        return item("key_" + key_id, quality, aff, beh) + [{"plus": PLUS}]
+    if slot in set_slots and (SET_ANY_LANE or content()["set_pieces"][set_slots[slot]].get("lane", lane) == lane):
+        return item(set_slots[slot], quality, aff, beh) + [{"tier": tier, "plus": PLUS}]
+    return item(f"{slot}_{lane}_t{tier}", quality, aff, beh) + [{"plus": PLUS}]
 
 
 def builds_jobs(seeds=SEEDS, names=None, overrides=None, start=START_THREAT, tag="b") -> list:

@@ -184,11 +184,11 @@ func _item(spec: Array) -> Dictionary:
 		affixes.append({"id": String(a[0]), "value": float(a[1])})
 	var beh: String = spec[3] if spec.size() > 3 and spec[3] != null else ""
 	var it := GameState.make_item(String(spec[0]), int(spec[1]), affixes, beh)
-	if spec.size() > 4 and spec[4] is Dictionary:        # a set piece's lane and tier
-		if spec[4].has("lane"):
-			it["lane"] = String(spec[4]["lane"])
+	if spec.size() > 4 and spec[4] is Dictionary:        # a set piece's tier (v0.9.24: its lane is its own; "plus" = the half-step)
 		if spec[4].has("tier"):
 			it["tier"] = int(spec[4]["tier"])
+		if bool(spec[4].get("plus", false)):
+			it["plus"] = true
 	elif GameState.item_set(it) != "":
 		GameState._shape_set_piece(it, int(ItemDB.part_def(it["base"]).get("tier", 3)))
 	GameState.stash.append(it)
@@ -319,7 +319,7 @@ func _apply_overrides(ov: Dictionary) -> void:
 # ======================================================================= content dump for the job generator
 func _dump(path: String) -> void:
 	var d := {
-		"slots": ItemDB.SLOTS, "parts": ItemDB.PARTS, "set_pieces": SetDB.PIECES, "sets": SetDB.SETS,
+		"slots": ItemDB.SLOTS, "parts": ItemDB.PARTS, "set_pieces": SetDB.PIECES, "sets": SetDB.SETS, "ads": BuildAds.ADS,
 		"affixes": ItemDB.AFFIXES, "behaviors": ItemDB.BEHAVIORS, "qualities": ItemDB.QUALITIES,
 		"fuels": FuelDB.FUELS, "attachments": FuelDB.ATTACHMENTS, "subslot_kinds": FuelDB.SUBSLOT_KINDS,
 		"armors": ItemDB.ARMORS, "destinations": WorldDB.DESTINATIONS, "enemies": EnemyDB.TYPES,
