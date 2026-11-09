@@ -7281,7 +7281,9 @@ func kit_factors(lo: Dictionary) -> Dictionary:
 	for pool in ["mult_health", "mult_shield", "mult_armor"]:
 		var best := 0.0
 		for p in tk:
-			best = maxf(best, float(p["dmg"]) * float(p["burn"]) * float(p[pool]))
+			# v0.9.25: the wrong pool is x0.25 now; the model (fitted when it was x0.5) reads it as x0.5, since a
+			# player swaps off the wrong fuel; the right fuel counts in full
+			best = maxf(best, float(p["dmg"]) * float(p["burn"]) * maxf(0.5, float(p[pool])))
 		mix += best / e0 / 3.0
 	mix = clampf(mix, 0.05, 5.0)
 	var reach := clampf(float(lo.get("range", Balance.CREW_REACH_REF)) / Balance.CREW_REACH_REF, 0.2, 3.0)

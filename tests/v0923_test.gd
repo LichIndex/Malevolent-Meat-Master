@@ -64,7 +64,6 @@ func _strong() -> void:
 	for f in WorldDB.FACTIONS:
 		G.rep[f] = float(Balance.REP_LEVELS[Balance.REP_LEVELS.size() - 1])
 	G.hire_eightball()
-	G.remote_truck = 20.0      # (v0.9.25: a one-fuel kit's power estimate fell with the wrong-fuel x0.25; the truck setting, not the hold, decides the push here)
 
 
 func _order_sub_goals() -> void:
