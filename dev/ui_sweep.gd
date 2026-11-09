@@ -44,6 +44,7 @@ func _ready() -> void:
 			verbose = true
 		elif a == "saves":
 			keep_saves = true
+	_keep_files()
 	_state()
 	hub = load("res://scenes/hub.tscn").instantiate()
 	add_child(hub)
@@ -248,11 +249,36 @@ func _run() -> void:
 				GameState.goals_tick()
 		await _frames(3)
 	print("done: %d buttons pressed, %d skipped (scene-leaving), %d rounds" % [pressed, skipped, rounds])
+	_restore_files()
 	var real := ProjectSettings.globalize_path(SAVE)
 	for f in ([] if keep_saves else DirAccess.get_files_at(real.get_base_dir())):
 		if f.begins_with(real.get_file().trim_suffix(".json")):
 			DirAccess.remove_absolute(real.get_base_dir().path_join(f))
 	get_tree().quit(0)
+
+
+## The sweep presses the settings' and the BALANCE menu's buttons, which write user://settings.cfg and
+## user://balance.cfg: both are put back as they were (or removed) when the sweep ends.
+const KEPT := ["user://settings.cfg", "user://balance.cfg"]
+var _kept := {}
+
+
+func _keep_files() -> void:
+	for f in KEPT:
+		_kept[f] = FileAccess.get_file_as_bytes(f) if FileAccess.file_exists(f) else null
+
+
+func _restore_files() -> void:
+	for f in KEPT:
+		var real := ProjectSettings.globalize_path(f)
+		if _kept[f] == null:
+			if FileAccess.file_exists(f):
+				DirAccess.remove_absolute(real)
+		else:
+			var fa := FileAccess.open(f, FileAccess.WRITE)
+			if fa:
+				fa.store_buffer(_kept[f])
+				fa.close()
 
 
 func _open_panel(which: String) -> Node:
