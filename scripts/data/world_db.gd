@@ -415,7 +415,7 @@ const UPGRADES := {
 				     "desc": "+5 cats can wait in line per level.", "cost": {"cash": [150, 1.6], "scrap": 3}, "band": "scrap"},
 	# v0.9.7: high-fives the cat on the counter by itself, at half the rate cats arrive
 	"five_machine": {"name": "High-Five Machine", "where": "cats", "max": 1, "icon": "icon_cat",
-				     "desc": "A spring-loaded paw high-fives the cat on the counter by itself, at half the rate cats arrive (offline too). Switch it off at the counter to keep cats for hiring.",
+				     "desc": "A spring-loaded paw high-fives the cat on the counter by itself, at half the rate cats arrive (offline too). Pick the coats it stops at, to hire them.",
 				     "cost": {"cash": [3000, 1.0], "scrap": 40, "bits": 20}},
 }
 
