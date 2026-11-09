@@ -293,13 +293,13 @@ func _retune() -> void:
 	check(is_equal_approx(float(FuelDB.FUELS["fuel_thermite"]["mult_health"]), 0.85), "thermite x0.85 against health (was 0.7)")
 	var K := ItemDB.KEYSTONES
 	var dd: Dictionary = K["double_distill"]
-	check(is_equal_approx(float(dd["mechanics"].get("stack_mult", 0.0)), 2.2) and not dd["lines"].any(func(l): return l["stat"] == "potency_pct"),
-		"Double Distill is a x2.2 stack multiplier, not a potency line")
-	check(is_equal_approx(float(dd["mechanics"]["unit_cost"]), 1.5) and dd["lines"].any(func(l): return l["stat"] == "heat_pct"), "and keeps its fuel and heat cost")
+	check(is_equal_approx(float(dd["mechanics"].get("stack_mult", 0.0)), 2.0) and not dd["lines"].any(func(l): return l["stat"] == "potency_pct"),
+		"Double Distill is a x2.0 stack multiplier, not a potency line")
+	check(is_equal_approx(float(dd["mechanics"]["unit_cost"]), 1.25) and dd["lines"].any(func(l): return l["stat"] == "heat_pct"), "for 1.25 fuel a unit and the heat")
 	check(is_equal_approx(float(K["afterburner"]["mechanics"]["afterburner"]), 1.8) and is_equal_approx(float(K["afterburner"]["mechanics"]["lock_mult"]), 2.0), "Afterburner climbs to x1.8, lockout x2")
 	var bl: Dictionary = K["blood_line"]
-	check(is_equal_approx(float(bl["mechanics"].get("blood_mult", 0.0)), 1.5) and int(bl["mechanics"]["blood_line"]) == 90 and bl["lines"].any(func(l): return l["stat"] == "flow_pct" and is_equal_approx(float(l["amount"]), 0.3)),
-		"Blood Line: blood hits x1.5, a point every 90 units, +30% flow")
+	check(is_equal_approx(float(bl["mechanics"].get("blood_mult", 0.0)), 2.0) and int(bl["mechanics"]["blood_line"]) == 90 and bl["lines"].any(func(l): return l["stat"] == "flow_pct" and is_equal_approx(float(l["amount"]), 0.4)),
+		"Blood Line: blood hits x2, a point every 90 units, +40% flow")
 	check(is_equal_approx(float(K["fever_grip"]["mechanics"]["fever"]), 1.4), "Fever Grip 1.4 (+7% per 5% heat)")
 	check(is_equal_approx(float(K["backdraft_ring"]["mechanics"]["ring_radius"]), 390.0) and String(K["backdraft_ring"]["rule"]).contains("thumb"), "Backdraft Ring unchanged, the keystone for playing by thumb")
 	check(EffectMechanics.MECHANICS.has("stack_mult") and EffectMechanics.MECHANICS.has("blood_mult") and EffectMechanics.SIMPLE.has("stack_mult") and EffectMechanics.SIMPLE.has("blood_mult"), "the two new mechanics are registered")
@@ -320,4 +320,4 @@ func _retune() -> void:
 	check(is_equal_approx(th._flow_mult(), Balance.HEAT_WARN_FLOW), "without it the warm slowdown still applies")
 	th.free()
 	var md := Wiki.markdown()
-	check(md.contains("playing by touch") and md.contains("x2.2"), "the guide tells the retune")
+	check(md.contains("playing by touch") and md.contains("x2.0"), "the guide tells the retune")
