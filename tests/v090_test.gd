@@ -133,7 +133,7 @@ func _pool() -> void:
 			why += " key"
 		var r: Dictionary = re[id]
 		var want_lab := float(r["lab"])
-		var want_gain := float(exo[id]["gain"])
+		var want_gain := float(r.get("upgrade_gain", -9.0))        # the confirmation's measure of the exotic round's pick
 		var want_x := String(exo[id]["exotic"]) if want_gain >= 0.1 else ""
 		if absf(float(a["lab"]) - want_lab) > 0.005:
 			why += " lab"

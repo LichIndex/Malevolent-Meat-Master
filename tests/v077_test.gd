@@ -470,9 +470,9 @@ func _start_dial() -> void:
 	G.new_game()
 	G.best_threat_at["rust_flats"] = 20
 	G.stats["best_threat"] = 20
-	check(G.start_dial_max("rust_flats") == 13 and G.start_dial_max("outskirts") == 0, "START THREAT reaches your best there minus 7 (13 at a best of 20)")
+	check(G.start_dial_max("rust_flats") == 20 - int(Balance.START_THREAT_GAP) and G.start_dial_max("outskirts") == 0, "START THREAT reaches your best there minus %d (%d at a best of 20; v0.9.25: the gap was 7)" % [int(Balance.START_THREAT_GAP), 20 - int(Balance.START_THREAT_GAP)])
 	G.set_start_dial("rust_flats", 30)
-	check(G.start_threat("rust_flats") == 13, "and no higher")
+	check(G.start_threat("rust_flats") == 20 - int(Balance.START_THREAT_GAP), "and no higher")
 	G.set_start_dial("rust_flats", 10)
 	G.choose_destination("rust_flats")
 	G.remote_on = true

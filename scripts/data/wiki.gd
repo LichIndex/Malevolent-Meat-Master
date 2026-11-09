@@ -388,7 +388,7 @@ static func _runs() -> String:
 	L.append("")
 	L.append("### Elites")
 	L.append("- %s chance a spawn, +%s a threat level. They have %s the pools and an ELITE tag." % [_pp(Balance.ELITE_CHANCE_BASE), _pp(Balance.ELITE_CHANCE_PER_THREAT), _x(Balance.ELITE_POOL_MULT)])
-	L.append("- **Waves are announced** (v0.9.25): %d s before a wave comes, the right edge of the screen says what is in it (◈ shielded, ▣ armored, ● flesh) and, when another tank you carry does more to it, which to swap to. The swap is the read: a fuel on the wrong pool is **x0.25** (Lard, Napalm and Fryer Oil on shields or armor, Thermite on shields, Ion Gel on armor; they were x0.4 to x0.6), Hooch and Rad Syrup are the generalists." % int(Balance.WAVE_WARN))
+	L.append("- **Waves are announced** (v0.9.25): %d s before a wave comes, the right edge of the screen says what is in it (shielded in blue, armored in orange, flesh in pink) and, when another tank you carry does more to it, which to swap to. The swap is the read: a fuel on the wrong pool is **x0.25** (Lard, Napalm and Fryer Oil on shields or armor, Thermite on shields, Ion Gel on armor; they were x0.4 to x0.6), Lard is x1.2 against flesh (was x1), and Hooch and Rad Syrup are the generalists." % int(Balance.WAVE_WARN))
 	L.append("- They always drop 2 cuts, triple materials and a part: %s of the time a set piece, otherwise salvage from 2 threat levels higher (gear thinning applies)." % _p(Balance.ELITE_SET_CHANCE, false))
 	L.append("")
 	L.append("### Start threat")
@@ -397,7 +397,7 @@ static func _runs() -> String:
 	L.append("")
 	L.append("### Getting out, and dying")
 	L.append("- **E** starts the truck under you. Its engine takes %d s to catch; the fight (and the threat) goes on until it does, then it drives you home. Survive and everything comes home." % int(Balance.EXTRACTION_TIME))
-	L.append("- **The horn** (v0.9.25): %d s before the truck comes it sounds, calling a dense wave (%s a wave's worth), and until the truck arrives every kill pays **%s meat**: the last seconds of a run are all in. Press **E again** before the horn for a **quiet exit**: no horn, no wave, plain meat. The Shoggoth's runs are loud." % [int(Balance.HOT_WINDOW), _x(Balance.HOT_WAVE_MULT), _x(Balance.HOT_MEAT)])
+	L.append("- **The horn** (v0.9.25): %d s before the truck comes it sounds, calling a dense wave (%s a wave's worth), and until the truck arrives every kill pays **%s meat**: the last seconds of a run are all in. Press **E again** before the horn for a **quiet exit**: no horn, no wave, plain meat. The Shoggoth's runs are loud, except a truck it starts for a hurt pig, which goes quietly." % [int(Balance.HOT_WINDOW), _x(Balance.HOT_WAVE_MULT), _x(Balance.HOT_MEAT)])
 	L.append("- The result screen sums the run up (salvage as a count by tier). **Enter**, **Space** or **E** goes back to the Smokehouse.")
 	L.append("- **If you die** (or abandon the run): the raw meat, fried cuts, salvage and any blueprint are lost, and you lose %s + %s per threat level (up to %s) of the run's materials, ingredients and Mutagen. The smoker's load comes out overcooked (worth %s)." % [
 		_p(Balance.MAT_DEATH_LOSS_BASE, false), _p(Balance.MAT_DEATH_LOSS_PER_THREAT, false), _p(Balance.MAT_DEATH_LOSS_MAX, false), _x(Balance.OVERCOOKED_MULT)])

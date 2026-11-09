@@ -108,4 +108,6 @@ func _process(delta: float) -> void:
 			if run.run_log:
 				run.run_log.remote_truck(why)
 			run.start_extraction()
-			run._banner("THE SHOGGOTH STARTS THE TRUCK!", Color("8fe06a"), 2.0)
+			if p.hp <= Balance.REMOTE_HURT_HP:
+				run.quiet_exit()                       # v0.9.25: a hurt call goes quietly (no horn wave for a pig on its last legs)
+			run._banner("THE SHOGGOTH STARTS THE TRUCK!" + (" QUIETLY." if run.extract_quiet else ""), Color("8fe06a"), 2.0)
