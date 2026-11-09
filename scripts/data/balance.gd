@@ -55,7 +55,8 @@ const HEAT_COOL_DELAY := 0.5
 ##  - Heat cuts stack to at most 70% less heat (the floor is the share left).
 ##  - Firing heats the gun at least HOLD_MAX_SECONDS' worth of its cap a second, so a hold from cold
 ##    reaches 100% within HOLD_MAX_SECONDS whatever the build.
-##  - At 100% the gun locks out: no firing for LOCKOUT_SECONDS while it vents to 0 (no overheat damage).
+##  - At 100% the gun redlines while the trigger is held (half flow, the pig burns; v0.9.25) and locks out
+##    when it is let go: no firing for LOCKOUT_SECONDS while it vents to 0.
 static var HEAT_CUT_FLOOR := 0.3
 ## v0.9.21: hard caps on the total multiplier from every source (parts, sets, keystones, tempers, feasts
 ## and the Emporium), applied last; the flamethrower sheet marks a stat sitting on its cap CAPPED.
@@ -75,6 +76,10 @@ static var CAP_ECON_MULT := 3.0             # meat value, counter price, reputat
 static var CAP_FLUX := 10                   # Flux from one contract or boss
 static var HOLD_MAX_SECONDS := 15.0
 static var LOCKOUT_SECONDS := 2.0
+## v0.9.25 (the fight): holding the trigger at 100% is a choice: the gun keeps firing at REDLINE_FLOW
+## of its flow and the heat burns the pig (1 armor a second, then HP; Afterburner twice as fast, Fever
+## Grip straight to HP); the lockout comes when the trigger is let go above 100%.
+static var REDLINE_FLOW := 0.5
 ## v0.9.9: Flashpoint lands a stack's whole burn at once, at this many times its total.
 static var FLASHPOINT_MULT := 1.6           # v0.9.24: was 1.8
 ## v0.9.9: the conditional stack damage affixes (Searing, Far-Reaching, Headhunting, Point-Blank) add to
@@ -91,6 +96,14 @@ const ARMOR_REGEN_DELAY := 2.0
 
 # ======================================================================= run / extraction
 const EXTRACTION_TIME := 30.0
+## v0.9.25 (the fight): the run's shape
+const WARMUP_MEAT := 2.0                # a dial start's first THREAT_INTERVAL: kills pay this much meat
+const HOT_WINDOW := 10.0                # the last seconds before the truck: the horn calls a dense wave and kills pay HOT_MEAT
+const HOT_MEAT := 3.0
+const HOT_WAVE_MULT := 3.0              # the horn's wave, as a multiple of a wave
+const MUTATOR_PICK_FROM := 10           # the Map offers a mutator a run from this best threat at the place
+const MUTATOR_PICK_BONUS := 0.25        # +25% drops and meat for taking one
+const WAVE_WARN := 3.0                  # v0.9.25: the HUD announces the next wave's make-up this many seconds ahead
 const THREAT_INTERVAL := 30.0
 const SPEED_GROWTH_PER_THREAT := 0.02
 const SPEED_GROWTH_CAP := 1.6
@@ -433,7 +446,7 @@ static var CRAFT_COST_TUNE := {"cash": 1.0, "scrap": 1.0, "bits": 1.0, "chem": 1
 static var GLUT_MINUTES := 10.0
 static var GLUT_PRICE_EXP := 0.7
 ## v0.7.7: a destination's START THREAT dial reaches your best threat there minus this.
-static var START_THREAT_GAP := 7
+static var START_THREAT_GAP := 3            # v0.9.25: was 7; the first level of a dial start is a warm-up wave worth WARMUP_MEAT
 ## v0.7.8: the price of exotic blueprints in favor, times this (the BALANCE menu).
 static var EXOTIC_FAVOR_TUNE := 1.0
 

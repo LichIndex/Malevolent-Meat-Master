@@ -195,6 +195,7 @@ func _dest_panel(dest: String) -> void:
 	if int(GameState.stats.get("best_threat", 0)) >= 15:
 		_panel.note("PAST THREAT %d THE RUN TURNS INFESTED: SALVAGE IS T4 ONLY, MALEVOLENT PARTS DROP, EVERY LEVEL ADDS A MUTATOR, AND QUALITY AND MUTAGEN GO UP. ELITES DROP LOOT FROM 2 LEVELS HIGHER, SO THEIRS TURNS INFESTED PAST THREAT %d." % [EndgameDB.INFESTED_FROM, EndgameDB.INFESTED_FROM - 2], UITheme.MUTAGEN)
 	_start_dial(dest)                                   # (v0.9.11: the heat dial is gone)
+	_mutator_row(dest)                                  # v0.9.25: a mutator a run, your pick
 	var is_dest := GameState.destination == dest
 	_panel.action("⚔ FIGHTING HERE" if is_dest else "⚔ FIGHT HERE", {}, _fight.bind(dest), unlocked and not is_dest, "icon_flame")
 	if is_dest and GameState.gauntlet_armed:
@@ -459,9 +460,9 @@ func _start_dial(dest: String) -> void:
 	if top <= 0:
 		_panel.note("START THREAT OPENS ONCE YOUR BEST HERE PASSES %d: RUNS CAN THEN START UP TO %d LEVELS BELOW YOUR BEST." % [int(Balance.START_THREAT_GAP), int(Balance.START_THREAT_GAP)])
 	elif v > 0:
-		_panel.note("RUNS HERE START AT THREAT %d: THE EASY OPENING WAVES ARE SKIPPED (AND THEIR DROPS). THE SMOKER STILL NEEDS %d S OF SURVIVAL." % [v, int(Balance.COOK_TIME)], UITheme.ACCENT)
+		_panel.note("RUNS HERE START AT THREAT %d: THE OPENING WAVES ARE SKIPPED, AND THE FIRST %d S ARE A WARM-UP WAVE WORTH DOUBLE MEAT. THE SMOKER STILL NEEDS %d S OF SURVIVAL." % [v, int(Balance.THREAT_INTERVAL), int(Balance.COOK_TIME)], UITheme.ACCENT)
 	else:
-		_panel.note("SKIP THE OPENING WAVES: RUNS CAN START AT UP TO THREAT %d HERE (YOUR BEST HERE MINUS %d)." % [top, int(Balance.START_THREAT_GAP)])
+		_panel.note("SKIP THE OPENING WAVES: RUNS CAN START AT UP TO THREAT %d HERE (YOUR BEST HERE MINUS %d); A DIAL START OPENS WITH A WARM-UP WAVE WORTH DOUBLE MEAT." % [top, int(Balance.START_THREAT_GAP)])
 
 
 ## v0.9.18: what the hands will do here next (the AUTOMATION tab says it too; the Map didn't).
@@ -485,6 +486,36 @@ func _hands_here(dest: String) -> void:
 
 func _start(dest: String, step: int) -> void:
 	GameState.set_start_dial(dest, GameState.start_threat(dest) + step)
+	Sfx.play("ui_click", -8.0)
+
+
+## v0.9.25 (the fight, B6): from best threat MUTATOR_PICK_FROM at a place the Map offers one optional
+## mutator a run for +MUTATOR_PICK_BONUS drops and meat; the Infested rule past 21 stays the forced one.
+func _mutator_row(dest: String) -> void:
+	var G := GameState
+	if not G.mutator_offered(dest):
+		_panel.note("FROM BEST THREAT %d HERE THE MAP OFFERS A MUTATOR A RUN: ONE TWIST OF YOUR CHOICE FOR +%d%% DROPS AND MEAT." % [int(Balance.MUTATOR_PICK_FROM), int(round(Balance.MUTATOR_PICK_BONUS * 100.0))])
+		return
+	var cur := G.run_mutator
+	var head := UITheme.label("MUTATOR THIS RUN · +%d%% DROPS AND MEAT" % int(round(Balance.MUTATOR_PICK_BONUS * 100.0)), UITheme.SIZE_SMALL, UITheme.MUTAGEN if cur != "" else UITheme.TEXT_DIM)
+	head.name = "MutatorHead"
+	_panel.add_child(head)
+	var flow := HFlowContainer.new()
+	flow.name = "MutatorRow"
+	_panel.add_child(flow)
+	var ids := [""] + EndgameDB.MUTATORS.keys()
+	for id in ids:
+		var m: Dictionary = EndgameDB.MUTATORS.get(id, {})
+		var b := _panel.list_button("NONE" if id == "" else String(m["name"]).to_upper(), "", UITheme.MUTAGEN if id != "" else UITheme.TEXT_DIM, _pick_mutator.bind(id), id == cur, flow)
+		b.name = "Mut_" + (id if id != "" else "none")
+		b.custom_minimum_size = Vector2(0, 30)
+		b.tooltip_text = "A plain run." if id == "" else "%s Taking it pays +%d%% drops and meat this run (every run until you change it)." % [String(m["desc"]), int(round(Balance.MUTATOR_PICK_BONUS * 100.0))]
+	if cur != "":
+		_panel.note("RUNS HERE TAKE %s: %s" % [String(EndgameDB.MUTATORS[cur]["name"]).to_upper(), String(EndgameDB.MUTATORS[cur]["desc"]).to_upper()], UITheme.MUTAGEN)
+
+
+func _pick_mutator(id: String) -> void:
+	GameState.set_run_mutator(id)
 	Sfx.play("ui_click", -8.0)
 
 

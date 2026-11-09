@@ -39,6 +39,7 @@ var panic_burst := 0.15              # in a panic, fire once the tank holds this
 var panic_dist := 220.0              # px from the pig's contact point
 var candidates := 30
 var adaptive_heat := true            # v0.6: heat policy follows the build (see the header)
+var redline := true                  # v0.9.25: in a panic, with armor to burn, hold the trigger past 100% (half flow, 1 armor a second)
 
 var run: RunController
 var _aim_t := 0.0
@@ -107,6 +108,9 @@ func step(delta: float) -> void:
 			elif th._cooker_cd <= 0.0:
 				stop = 1.01                   # let it hit 100% and open the window
 				panic_stop = 1.01
+	if redline and panic and p.temp_hp >= 1.0 and th.mech("pressure_cooker") <= 0.0:
+		stop = 1.01                               # v0.9.25: ride the redline while the armor holds
+		panic_stop = 1.01
 	if th.heat >= th.heat_cap * (panic_stop if panic else stop):
 		_cooling = true
 	elif th.heat <= th.heat_cap * resume or (panic and th.heat < th.heat_cap * panic_stop * 0.9):

@@ -25,6 +25,7 @@ var _time_label: Label
 var _extract_label: Label
 var _smoker_label: Label
 var _mut_label: Label                # v0.4: Infested / Gauntlet mutators and Mutagen found
+var _wave_label: RichTextLabel       # v0.9.25: the next wave's make-up, WAVE_WARN s ahead, at the edge they come from
 var _hint_label: Label
 var _loot_panel: Control
 var _loot_icon: TextureRect
@@ -183,6 +184,19 @@ func _build() -> void:
 	_extract_label = UITheme.label("", UITheme.SIZE_BIG, UITheme.ACCENT)
 	_extract_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_extract_label.visible = false
+	# v0.9.25: the wave warning, on the right edge where the mutants come from
+	_wave_label = RichTextLabel.new()
+	_wave_label.name = "WaveWarn"
+	_wave_label.bbcode_enabled = true
+	_wave_label.fit_content = true
+	_wave_label.scroll_active = false
+	_wave_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_wave_label.position = Vector2(1270 - 360, 330)
+	_wave_label.custom_minimum_size = Vector2(360, 0)
+	_wave_label.size = Vector2(360, 60)
+	_wave_label.add_theme_font_size_override("normal_font_size", UITheme.SIZE_SMALL)
+	_wave_label.visible = false
+	_root.add_child(_wave_label)
 	tc.add_child(_extract_label)
 
 	# ---------------------------------------------------------- top-right: unsecured loot
@@ -421,7 +435,7 @@ func _process(delta: float) -> void:
 		extra += "  FIX +%d%%" % int(round(th.focus() * 100.0))
 	if th.pent() > 0.005:
 		extra += "  PENT +%d%%" % int(round(th.pent() * 100.0))
-	_heat_label.text = ("LOCKED %.1fS" % th.lock_left() if th.locked_out() else ("OVERHEAT!" if th.overheated() else ("HOT" if th.warm() else "HEAT %d%%" % int(100.0 * th.heat / th.heat_cap)))) + extra
+	_heat_label.text = ("LOCKED %.1fS" % th.lock_left() if th.locked_out() else ("REDLINE! LET GO TO VENT" if th.redline() else ("OVERHEAT!" if th.overheated() else ("HOT" if th.warm() else "HEAT %d%%" % int(100.0 * th.heat / th.heat_cap))))) + extra
 	_heat_label.add_theme_color_override("font_color", UITheme.BAD if th.warm() else UITheme.TEXT_DIM)
 	_threat_label.text = "THREAT %d" % run.threat_level
 	_time_label.text = UITheme.time_text(run.elapsed)
@@ -448,16 +462,28 @@ func _process(delta: float) -> void:
 	_ing_label.text = str(ni)
 	_crate_label.text = str(run.salvage.size())
 	_loot_panel.position.x = 1270.0 - _loot_panel.size.x
+	_update_wave_warn(th)
 	var extracting: bool = run.state == RunController.State.EXTRACTING
 	_extract_label.visible = extracting
 	if extracting:
-		_extract_label.text = "TRUCK STARTS IN %d" % int(ceil(run.extract_timer))
+		if run.horned:
+			_extract_label.text = "ALL IN! X%d MEAT · TRUCK IN %d" % [int(Balance.HOT_MEAT), int(ceil(run.extract_timer))]
+		elif run.extract_quiet:
+			_extract_label.text = "QUIET EXIT · TRUCK IN %d" % int(ceil(run.extract_timer))
+		else:
+			_extract_label.text = "TRUCK IN %d · HORN AT %d  [E] QUIET" % [int(ceil(run.extract_timer)), int(Balance.HOT_WINDOW)]
 		_extract_label.modulate.a = 0.65 + 0.35 * sin(Time.get_ticks_msec() / 120.0)
+	elif run.warmup():
+		_extract_label.visible = true
+		_extract_label.text = "WARM-UP WAVE · DOUBLE MEAT %d" % int(ceil(Balance.THREAT_INTERVAL - (run.elapsed - run.start_elapsed)))
+		_extract_label.modulate.a = 0.85
 	var hint := "HOLD [LMB] BURN   ·   "
 	if th.tanks.size() > 1:
 		hint += "[Q]/[WHEEL]/[1-%d] SWAP TANK   ·   " % th.tanks.size()
 	if run.state == RunController.State.RUNNING:
 		hint += "[E] START THE TRUCK   ·   "
+	elif run.state == RunController.State.EXTRACTING and not run.horned and not run.extract_quiet:
+		hint += "[E] QUIET EXIT (NO HORN)   ·   "
 	_update_remote()
 	var live := run.state == RunController.State.RUNNING or run.state == RunController.State.EXTRACTING
 	if not live:
@@ -469,6 +495,44 @@ func _process(delta: float) -> void:
 	else:
 		hint += "[R] SHOGGOTH REMOTE   ·   "
 	_hint_label.text = hint + "[TAB] FLAMETHROWER   ·   [ESC] PAUSE"
+
+
+## v0.9.25: "INCOMING: 2 SHIELDED, 1 ARMORED, 3 FLESH" for the wave WAVE_WARN s out, and which worn tank
+## suits what's coming when it isn't the one loaded (the swap is the read).
+func _update_wave_warn(th: Flamethrower) -> void:
+	var live := run.state == RunController.State.RUNNING or run.state == RunController.State.EXTRACTING
+	if not live or run.next_wave.is_empty() or run.wave_in() > Balance.WAVE_WARN:
+		_wave_label.visible = false
+		return
+	var pools := run.next_wave_pools()
+	var parts := []
+	if int(pools["shield"]) > 0:
+		parts.append("[color=#5fe0ff]◈ %d SHIELDED[/color]" % int(pools["shield"]))
+	if int(pools["armor"]) > 0:
+		parts.append("[color=#ffb24a]▣ %d ARMORED[/color]" % int(pools["armor"]))
+	if int(pools["flesh"]) > 0:
+		parts.append("[color=#ff8aa0]● %d FLESH[/color]" % int(pools["flesh"]))
+	var txt := "[right][color=#%s]INCOMING %d[/color]  %s" % [UITheme.TEXT_DIM.to_html(false), int(ceil(run.wave_in())), "  ".join(PackedStringArray(parts))]
+	# the pool that decides the wave, and the tank that does most to it
+	var pool := "health"
+	if int(pools["shield"]) >= maxi(int(pools["armor"]), int(pools["flesh"])) and int(pools["shield"]) > 0:
+		pool = "shield"
+	elif int(pools["armor"]) >= int(pools["flesh"]) and int(pools["armor"]) > 0:
+		pool = "armor"
+	if th.tanks.size() > 1:
+		var best := -1
+		var best_v := 0.0
+		for i in th.tanks.size():
+			var fd: Dictionary = FuelDB.FUELS.get(String(th.tanks[i].get("fuel", "")), {})
+			var v := float(fd.get("mult_" + pool, 1.0)) * float(th.tanks[i].get("dmg", 1.0))
+			if th.fuel[i] >= 1.0 and v > best_v:
+				best_v = v
+				best = i
+		if best >= 0 and best != th.active:
+			txt += "\n[color=#%s]SWAP TO %s [%d][/color]" % [UITheme.ACCENT.to_html(false), String(th.tanks[best]["name"]).to_upper(), best + 1]
+	txt += "[/right]"
+	_wave_label.text = txt
+	_wave_label.visible = true
 
 
 ## v0.7.3: the Shoggoth's line under the clock and its button.

@@ -16,6 +16,8 @@ static var demo_seed := 0            # v0.7.5: recordings seed a visible run so 
 ## Lab/test only: start the run at this threat (Infested mutators included, as if
 ## the levels had been climbed). 0 = a normal run from threat 0.
 static var sim_start_threat := 0.0
+## v0.9.25, lab/test only: the mutator a run takes as chosen (MUTATOR_PICK_BONUS).
+static var sim_mutator := ""
 ## v0.5: set at the start of each run. On = the live fire sim (FireSim) draws
 ## the flame; off (Settings: CLASSIC, or the balance lab) = the old particles.
 static var live_fire := false
@@ -76,6 +78,9 @@ var fried := {}                      # "cut@value" -> [qty, value]: Fryer Oil cu
 var mutagen := 0
 # v0.4 endgame: Infested levels (past EndgameDB.INFESTED_FROM) and the weekly Gauntlet add mutators
 var mutators: Array = []
+var chosen_mutator := ""              # v0.9.25: the mutator the Map offered and the player took (MUTATOR_PICK_BONUS)
+var extract_quiet := false            # v0.9.25: E a second time before the horn: a quiet exit (plain meat, no horn wave)
+var horned := false                   # the horn has sounded: the last HOT_WINDOW s, triple meat
 var gauntlet := false
 var _count_mult := 1.0
 var _health_mult := 1.0
@@ -83,6 +88,7 @@ var _elite_mult := 1.0
 var _shield_regen := 0.0
 
 var _spawn_timer := 1.2
+var next_wave: Array = []              # v0.9.25: the wave coming, planned when the timer is set: [{type, elite}]
 var _hud_ready := false
 var _early_banner: Array = []
 var _tick_acc := 0.0
@@ -198,7 +204,14 @@ func _ready() -> void:
 		threat_level = start_threat
 		for lvl in range(EndgameDB.INFESTED_FROM + 1, threat_level + 1):
 			_add_mutator(_pick_mutator())
-		_early_banner = ["%s · STARTING AT THREAT %d" % [String(dest["name"]).to_upper(), start_threat], UITheme.HOT, 2.0]
+		_early_banner = ["%s · STARTING AT THREAT %d · WARM-UP WAVE: DOUBLE MEAT FOR %d S" % [String(dest["name"]).to_upper(), start_threat, int(Balance.THREAT_INTERVAL)], UITheme.HOT, 2.4]
+	# v0.9.25: the mutator the Map offered for this run (from best threat MUTATOR_PICK_FROM here): +25% drops and meat
+	if not gauntlet and not sim and GameState.mutator_offered(dest_id) and GameState.run_mutator != "" and EndgameDB.MUTATORS.has(GameState.run_mutator):
+		chosen_mutator = GameState.run_mutator
+		_add_mutator(chosen_mutator, true)
+	elif sim and sim_mutator != "" and EndgameDB.MUTATORS.has(sim_mutator):
+		chosen_mutator = sim_mutator
+		_add_mutator(chosen_mutator, true)
 	_boss_beat = BossDB.next_beat(threat_level)      # v0.9.18: the first boss beat past where the run starts
 
 	if sim:
@@ -236,6 +249,8 @@ func _process(delta: float) -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("extract") and state == State.RUNNING:
 		start_extraction()
+	elif event.is_action_pressed("extract") and state == State.EXTRACTING:
+		quiet_exit()
 	elif event.is_action_pressed("remote") and remote and (state == State.RUNNING or state == State.EXTRACTING):
 		remote.toggle()
 
@@ -293,6 +308,7 @@ func _combat(delta: float) -> void:
 			Balance.SPAWN_INTERVAL_START * pow(Balance.SPAWN_INTERVAL_DECAY, threat))
 		interval /= Balance.wave_share(threat) * Balance.density()   # v0.7.7: fewer waves, tougher mutants (and the BALANCE menu; v0.9.10: its default)
 		_spawn_timer = interval * spawn_rng.randf_range(0.7, 1.3)
+		next_wave = _plan_wave()                                       # v0.9.25: the HUD reads it WAVE_WARN s ahead
 
 	# v0.9.18: a map boss on a beat: every BossDB.every() threat levels, a warning BOSS_WARN s before
 	if state == State.RUNNING and _boss_beat > 0:
@@ -324,31 +340,67 @@ func _combat(delta: float) -> void:
 	if state == State.EXTRACTING:
 		extract_timer -= delta
 		_engine(delta)
+		if not horned and not extract_quiet and extract_timer <= Balance.HOT_WINDOW:
+			_horn()                                   # v0.9.25: the last HOT_WINDOW s: all in
 		if extract_timer <= 0.0:
 			_extraction_complete()
 	_truck_cat_idle(delta)
 
 
-func _spawn_wave() -> void:
-	if enemies.size() >= Balance.MAX_ENEMIES:
-		return
+## v0.9.25: the make-up of the next wave (its count, types and elites), rolled when the spawn timer is
+## set so the HUD can announce it WAVE_WARN s ahead; _spawn_wave spawns what was planned.
+func _plan_wave(mult := 1.0) -> Array:
 	var count := 1
 	if spawn_rng.randf() < minf(Balance.PACK_CHANCE_MAX, Balance.PACK_CHANCE_PER_THREAT * threat):
 		count = spawn_rng.randi_range(2, mini(6, 2 + floori(threat_level / 3.0)))
-	if _count_mult != 1.0:
-		var c := float(count) * _count_mult
+	var cm := _count_mult * mult
+	if cm != 1.0:
+		var c := float(count) * cm
 		count = maxi(1, int(floor(c)) + (1 if spawn_rng.randf() < c - floor(c) else 0))
-	var speed_mult := minf(Balance.SPEED_GROWTH_CAP, 1.0 + Balance.SPEED_GROWTH_PER_THREAT * threat)
 	var share := Balance.wave_share(threat)
 	# v0.7.7: as many elites a minute as before, from fewer spawns
 	var elite_chance := minf(0.95, (Balance.ELITE_CHANCE_BASE + Balance.ELITE_CHANCE_PER_THREAT * threat) * _elite_mult / (share * Balance.density()) * Balance.TUNE_ELITES)      # v0.9.13: elites keep their count at half density too
+	var plan := []
+	for i in count:
+		var type_id := EnemyDB.pick(threat, spawn_rng, dest["roster"])
+		plan.append({"type": type_id, "elite": spawn_rng.randf() < elite_chance})
+	return plan
+
+
+## v0.9.25: the planned wave by the pool that matters: {"flesh": n, "shield": n, "armor": n}.
+func next_wave_pools() -> Dictionary:
+	var out := {"flesh": 0, "shield": 0, "armor": 0}
+	for w in next_wave:
+		var t: Dictionary = EnemyDB.TYPES[w["type"]]
+		if float(t["shield"]) > 0.0:
+			out["shield"] += 1
+		elif float(t["armor"]) > 0.0:
+			out["armor"] += 1
+		else:
+			out["flesh"] += 1
+	return out
+
+
+## Seconds until the planned wave.
+func wave_in() -> float:
+	return maxf(0.0, _spawn_timer)
+
+
+func _spawn_wave() -> void:
+	if enemies.size() >= Balance.MAX_ENEMIES:
+		next_wave = []
+		return
+	var plan: Array = next_wave if not next_wave.is_empty() else _plan_wave()
+	next_wave = []
+	var speed_mult := minf(Balance.SPEED_GROWTH_CAP, 1.0 + Balance.SPEED_GROWTH_PER_THREAT * threat)
+	var share := Balance.wave_share(threat)
 	var tough := Balance.wave_tough(threat) * Balance.toughness()
 	speed_mult *= Balance.TUNE_SPEED
 	var base_y := spawn_rng.randf_range(Balance.ARENA_TOP, Balance.ARENA_BOTTOM)
-	for i in count:
+	for i in plan.size():
 		var e := Enemy.new()
-		var type_id := EnemyDB.pick(threat, spawn_rng, dest["roster"])
-		e.setup(type_id, growth, threat, speed_mult, spawn_rng.randf() < elite_chance, EnemyDB.pick_art(type_id, spawn_rng), jitter_rng)
+		var type_id: String = plan[i]["type"]
+		e.setup(type_id, growth, threat, speed_mult, bool(plan[i]["elite"]), EnemyDB.pick_art(type_id, spawn_rng), jitter_rng)
 		if _health_mult != 1.0:
 			e.max_pools["health"] *= _health_mult
 			e.pools["health"] = e.max_pools["health"]
@@ -670,15 +722,33 @@ func _death_behaviors(e: Enemy, counts: Dictionary, center: Vector2) -> void:
 			best.last_damage = clock
 
 
+## v0.9.25: what a kill's meat is worth now: the warm-up wave (a dial start's first level), the horn's
+## window (the last HOT_WINDOW s before the truck, unless the exit is quiet) and a chosen mutator.
+func meat_mult() -> float:
+	var m := 1.0
+	if start_threat > 0 and elapsed - start_elapsed < Balance.THREAT_INTERVAL:
+		m *= Balance.WARMUP_MEAT
+	if horned and state == State.EXTRACTING:
+		m *= Balance.HOT_MEAT
+	if chosen_mutator != "":
+		m *= 1.0 + Balance.MUTATOR_PICK_BONUS
+	return m
+
+
+## Whether the warm-up wave is on (for the HUD).
+func warmup() -> bool:
+	return start_threat > 0 and elapsed - start_elapsed < Balance.THREAT_INTERVAL and state == State.RUNNING
+
+
 func _drop_loot(e: Enemy, center: Vector2, killer := -1) -> void:
-	var drops_mult := 1.0
+	var drops_mult := 1.0 if chosen_mutator == "" else 1.0 + Balance.MUTATOR_PICK_BONUS      # v0.9.25: the chosen mutator's bonus
 	var kb: Dictionary = lo["tanks"][killer]["behaviors"] if killer >= 0 and killer < lo["tanks"].size() else {}
 	# meat (Fryer Oil kills come out already fried and skip the smoker)
 	var lm := e.loot_mult                      # v0.7.7: fewer, tougher mutants drop more each
 	var meat_chance := Balance.MEAT_DROP_CHANCE * (1.0 + float(kb.get("kill_cuts", 0.0))) * lm
 	if e.elite or rng.randf() < meat_chance:
 		var cut: String = e.cut
-		var value: float = float(WorldDB.CUTS[cut]["base"]) * Balance.MEAT_VALUE_BASE * (1.0 + Balance.MEAT_VALUE_PER_THREAT * threat_level)
+		var value: float = float(WorldDB.CUTS[cut]["base"]) * Balance.MEAT_VALUE_BASE * (1.0 + Balance.MEAT_VALUE_PER_THREAT * threat_level) * meat_mult()
 		var qty := 2 if e.elite else 1
 		if meat_chance > 1.0:
 			var extra := meat_chance - 1.0
@@ -709,14 +779,14 @@ func _drop_loot(e: Enemy, center: Vector2, killer := -1) -> void:
 		_num(center + Vector2(0, -30), "+1 MUTAGEN", Color("c070ff"), 20, 1.0, 25.0)
 	# materials, by the pools the mutant carried
 	for m in EnemyDB.material_of(e.type_id):
-		var chance := Balance.MAT_DROP_CHANCE * float(dest["mats"].get(m, 1.0)) * lm
+		var chance := Balance.MAT_DROP_CHANCE * float(dest["mats"].get(m, 1.0)) * lm * drops_mult
 		if e.elite or rng.randf() < chance:
 			var amount := (1.0 + floorf(threat_level / 6.0)) * (3.0 if e.elite else 1.0)
 			mats[m] += amount
 			_num(center + Vector2(rng.randf_range(-20, 20), 10), "+%d %s" % [int(amount), m.to_upper()],
 				Color(WorldDB.MATERIALS[m]["color"]), 20, 0.9, 25.0)
 	# ingredients
-	if rng.randf() < Balance.INGREDIENT_DROP_CHANCE * (2.0 if e.elite else 1.0) * lm:
+	if rng.randf() < Balance.INGREDIENT_DROP_CHANCE * (2.0 if e.elite else 1.0) * lm * drops_mult:
 		var ing := _pick_weighted(dest["ingredients"])
 		ings[ing] = int(ings.get(ing, 0)) + 1
 		_num(center + Vector2(0, 26), "+1 " + String(WorldDB.INGREDIENTS[ing]["name"]).to_upper(),
@@ -907,7 +977,7 @@ func _pick_mutator() -> String:
 	return w.keys()[-1]
 
 
-func _add_mutator(id: String) -> void:
+func _add_mutator(id: String, chosen := false) -> void:
 	if id == "" or not EndgameDB.MUTATORS.has(id):
 		return
 	var m: Dictionary = EndgameDB.MUTATORS[id]
@@ -919,7 +989,10 @@ func _add_mutator(id: String) -> void:
 	_elite_mult *= float(m["elite_mult"])
 	_shield_regen = maxf(_shield_regen, float(m["shield_regen_delay"]))
 	player.thrower.cool *= float(m["cool_mult"])
-	_banner("INFESTED: " + String(m["name"]).to_upper(), Color("c070ff"), 2.0)
+	if chosen:
+		_banner("%s: +%d%% DROPS AND MEAT" % [String(m["name"]).to_upper(), int(round(Balance.MUTATOR_PICK_BONUS * 100.0))], Color("c070ff"), 2.4)
+	else:
+		_banner("INFESTED: " + String(m["name"]).to_upper(), Color("c070ff"), 2.0)
 
 
 func _quality_bonus() -> float:
@@ -964,6 +1037,26 @@ func start_extraction() -> void:
 	_engine_caught = false
 	_sfx("extract_start", 0.0, 0.0)
 	_banner("STARTING THE TRUCK - SURVIVE!", UITheme.ACCENT, 2.0)
+
+
+## v0.9.25: E a second time before the horn: the truck comes quietly (plain meat, no horn wave).
+func quiet_exit() -> void:
+	if state != State.EXTRACTING or horned or extract_quiet:
+		return
+	extract_quiet = true
+	_banner("QUIET EXIT: NO HORN, PLAIN MEAT", UITheme.TEXT_DIM, 1.6)
+
+
+## v0.9.25: the horn: HOT_WINDOW s before the truck it calls a dense wave, and until the truck comes every
+## kill pays HOT_MEAT meat. The 8-Ball's runs take it (the Shoggoth never presses E twice).
+func _horn() -> void:
+	horned = true
+	_sfx("threat_up", 0.0, -0.4)
+	_banner("THE HORN! ALL IN: X%d MEAT FOR %d S" % [int(Balance.HOT_MEAT), int(Balance.HOT_WINDOW)], UITheme.HOT, 2.2)
+	next_wave = _plan_wave(Balance.HOT_WAVE_MULT)
+	_spawn_wave()
+	_spawn_timer = maxf(_spawn_timer, 1.0)
+	next_wave = _plan_wave()
 
 
 ## v0.9.18: the chef cat in the serving window is part of the truck's art. Here it's cut out into its
@@ -1127,6 +1220,7 @@ func _finish(extracted: bool) -> void:
 		"rep_weight": rep_weight,                                                                          # v0.7.7
 		"exo_mats": exo.duplicate(),                                                                       # v0.7.8
 		"flux": flux_won,                                                                                  # v0.9.18: from bosses
+		"mutator": chosen_mutator, "quiet": extract_quiet, "horned": horned,                              # v0.9.25: the run's shape
 	}
 	GameState.bank_run(result)
 	if run_log:
