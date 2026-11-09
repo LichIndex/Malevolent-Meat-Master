@@ -131,8 +131,8 @@ func _hooks() -> void:
 	check(t.contains("LOCK     locked") and t.contains("REFINE   quality up"), "locks and refining")
 	check(t.contains("MAP      truck parked: outskirts"), "the map")
 	check(t.contains("CAT      high five calico"), "high fives")
-	check(t.contains("CREW     hired %s (long" % e["name"]) and t.contains("CREW     %s sent: outskirts T2 for 15m; kit holds" % e["name"]) and t.contains("kit: line=bare"),
-		"hiring and sending a cat, with its kit")
+	check(t.contains("CREW     hired %s (long" % e["name"]) and t.contains("CREW     %s sent: outskirts T2 for 15m; holds" % e["name"]) and t.contains("(long, "),
+		"hiring and sending a cat, with its coat and trait (v0.9.30: no kit)")
 	check(t.contains("CREW     %s back from outskirts T2 (15m)" % e["name"]) and t.contains("planned kills"), "and the cat coming home, with the haul")
 	check(t.contains("NOTE     A toast for the log"), "every toast is in the log too")
 	G.time_offset = 0.0
