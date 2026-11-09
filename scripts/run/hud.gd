@@ -15,6 +15,7 @@ var _root: Control
 var _hearts: Array[TextureRect] = []
 var _pips: Array[TextureRect] = []
 var _tank_rows: Array = []           # [{panel, label, bar, amount}]
+var _words: Array = []               # v0.9.22: every label the small HUD hides (numbers and words)
 var _heat_bar: PixelBar
 var _heat_label: Label
 var _info_label: Label
@@ -103,6 +104,7 @@ func _build() -> void:
 		v.add_child(row)
 		var key := UITheme.label("%d" % (i + 1), UITheme.SIZE_SMALL, UITheme.TEXT_DIM)
 		row.add_child(key)
+		_words.append(key)
 		var icon := UITheme.icon_rect("icon_fuel", 22)
 		icon.modulate = t["color"]
 		row.add_child(icon)
@@ -114,11 +116,14 @@ func _build() -> void:
 		row.add_child(bar)
 		var lab := UITheme.label("", UITheme.SIZE_SMALL)
 		row.add_child(lab)
-		_tank_rows.append({"key": key, "bar": bar, "label": lab, "name": String(t["name"]).to_upper()})
+		_words.append(lab)
+		_tank_rows.append({"key": key, "bar": bar, "label": lab, "name": String(t["name"]).to_upper(), "icon": icon, "color": t["color"]})
 	var heat_row := HBoxContainer.new()
 	heat_row.add_theme_constant_override("separation", 6)
 	v.add_child(heat_row)
-	heat_row.add_child(UITheme.label("H", UITheme.SIZE_SMALL, UITheme.HOT))
+	var hkey := UITheme.label("H", UITheme.SIZE_SMALL, UITheme.HOT)
+	heat_row.add_child(hkey)
+	_words.append(hkey)
 	heat_row.add_child(UITheme.icon_rect("icon_flame", 22))
 	_heat_bar = PixelBar.new()
 	_heat_bar.custom_minimum_size = Vector2(150, 20)
@@ -128,9 +133,11 @@ func _build() -> void:
 	heat_row.add_child(_heat_bar)
 	_heat_label = UITheme.label("HEAT", UITheme.SIZE_SMALL, UITheme.TEXT_DIM)
 	heat_row.add_child(_heat_label)
-	_info_label = UITheme.label("FLOW %.1f/S  ·  CONE %d°  ·  RANGE %d" % [run.lo["flow"], int(run.lo["cone"]), int(run.lo["range"])],
+	_words.append(_heat_label)
+	_info_label = UITheme.label("FLOW %.1f/S  ·  CONE %d°  ·  RANGE %d  ·  [H] SMALL HUD" % [run.lo["flow"], int(run.lo["cone"]), int(run.lo["range"])],
 		UITheme.SIZE_SMALL, UITheme.TEXT_DIM)
 	v.add_child(_info_label)
+	_words.append(_info_label)
 	var fx_names: Array[String] = []
 	for b in run.lo["behavior_ids"]:
 		if ItemDB.BEHAVIORS.has(b) and not fx_names.has(String(ItemDB.BEHAVIORS[b]["label"]).to_upper()):
@@ -141,6 +148,8 @@ func _build() -> void:
 	if not fx_names.is_empty():
 		var fx := UITheme.label("* " + "  ·  ".join(fx_names), UITheme.SIZE_SMALL, Color("c070ff"))
 		v.add_child(fx)
+		_words.append(fx)
+	_apply_hud_size()
 
 	# ---------------------------------------------------------- top-centre
 	var tc := VBoxContainer.new()
@@ -347,6 +356,25 @@ func _build_result() -> void:
 
 
 # ======================================================================= per-frame
+## v0.9.22: the stat window's two sizes. Big is the panel as it was; small drops every number and word
+## and leaves the hearts, the shields, each tank's fuel icon and bar, and the heat bar. [H] toggles it
+## and Settings remembers.
+func _apply_hud_size() -> void:
+	for w in _words:
+		if is_instance_valid(w):
+			w.visible = not Settings.hud_small
+
+
+func hud_small() -> bool:
+	return Settings.hud_small
+
+
+func toggle_hud_size() -> void:
+	Settings.set_value("hud_small", not Settings.hud_small)
+	_apply_hud_size()
+	Sfx.play("ui_click", -10.0)
+
+
 func _process(delta: float) -> void:
 	if _result_panel and _result_panel.visible:
 		_result_t += delta
@@ -382,6 +410,8 @@ func _process(delta: float) -> void:
 		r["key"].add_theme_color_override("font_color", UITheme.ACCENT if on else UITheme.TEXT_DIM)
 		r["label"].text = "%s %d" % [r["name"], int(th.fuel[i])]
 		r["label"].add_theme_color_override("font_color", UITheme.TEXT if on else UITheme.TEXT_DIM)
+		# v0.9.22: the small HUD has no key label, so the fuel icon carries the selection (bright vs dimmed)
+		r["icon"].modulate = Color(r["color"]) if on or not Settings.hud_small else Color(r["color"]).darkened(0.45)
 	_heat_bar.set_values(th.heat, th.heat_cap)
 	_heat_bar.flash = th.overheated() or th.locked_out()
 	_heat_bar.fill_color = Color("ff3a2a") if th.warm() else Color("ff8a1f")
@@ -482,6 +512,10 @@ func _unhandled_input(event: InputEvent) -> void:
 			and (event.is_action_pressed("ui_accept") or event.is_action_pressed("extract")):
 		get_viewport().set_input_as_handled()
 		run.return_to_hub()
+		return
+	if not _menu.visible and not _result_panel.visible and event.is_action_pressed("hud_size"):     # v0.9.22
+		toggle_hud_size()
+		get_viewport().set_input_as_handled()
 		return
 	if not _menu.visible and event.is_action_pressed("eightball") and not GameState.eightball.is_empty():
 		# v0.7.7: B switches the 8-Ball on or off for the runs after this one

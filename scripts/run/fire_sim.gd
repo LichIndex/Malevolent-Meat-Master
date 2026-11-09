@@ -39,6 +39,8 @@ static var auto_quality := true
 ## v0.6.9: wide nozzles fire several tongues fanned across their cone so the fire fills it.
 ## Off = the v0.5-v0.6.8 single jet (and no cut-off past the range).
 static var tongues_on := true
+static var FAN := true                 # v0.9.22: wide cones burn as one continuous fan (false = the v0.6.9 tongues)
+const FAN_FROM := 30.0                 # cone degrees: narrower cones keep the single jet
 const TONGUE_FROM := 30.0              # cone degrees: narrower cones keep the single jet
 const TONGUE_DEG := 20.0               # one tongue per this many degrees of cone (2 to 5)
 static var TONGUE_FILL := 0.3          # each tongue's spread, as a share of its slice of the cone
@@ -123,7 +125,7 @@ var embers: FireEmbers
 var puffs: FirePuffs                    # v0.9.19 (E3): smoke puffs, under the embers
 var _smoke_cols: Array = []             # per tank slot: the fuel's smoke colour
 static var PUFFS := 1.0                 # v0.9.19: how many puffs (0 = none, the sim's wash alone)
-static var SOOT := 0.8                  # v0.9.19 (E2): how dark burnt-out heat reads (0 = off)
+static var SOOT := 0.55                 # v0.9.19 (E2): how dark burnt-out heat reads (0 = off)
 static var RIM := 1.0                   # v0.9.19 (E4): the fire's rim light on nearby sprites (0 = off)
 const RIM_RANGE := 150.0
 var _stamps: Array = []                 # [world pos, radii, char, coal] drawn into the scorch this frame
@@ -802,6 +804,7 @@ func _feed(dt: float, ft: Flamethrower) -> void:
 		"muzzle": mz_world / cell_px, "aim": run.player.aim_radians(), "ring_c": ring_c,
 		"ring_r0": 64.0 / cell_px, "lead": lead,
 		"tongues": int(tg["n"]), "tongue_span": float(tg["span"]), "tongue_half": float(tg["half"]),
+		"fan": 1 if FAN and tongues_on and not ring and ft.cone_deg >= FAN_FROM else 0, "fan_half": deg_to_rad(minf(ft.cone_deg, 150.0)) * 0.5,
 		"steer_len": ft.range_px * STEER_FRAC / cell_px, "steer_mix": STEER_MIX, "tongue_feed": ft.range_px * FEED_FRAC / cell_px,
 		"reach_cells": ft.range_px * REACH_CUT / cell_px if tongues_on and not ring else 0.0, "reach_cool": REACH_COOL, "nozzle_r": maxf(1.1, 4.4 / cell_px), "wob": wob, "puff": puff,
 		"n_stripes": maxi(1, slots.size()), "stripe_slot": stripe_slot, "stripe_speed": stripe_speed,
@@ -854,9 +857,9 @@ func _feed(dt: float, ft: Flamethrower) -> void:
 		# v0.9.19: the flame core: as long as CORE_LEN_FRAC of the range (shorter for wide cones, which fan into
 		# tongues sooner), as wide as the cone, capped so a fan nozzle keeps a torch at its root
 		var core_on := on and CORE_GAIN > 0.0
-		_render_mat.set_shader_parameter("core_len", (CORE_LEN_FRAC * ft.range_px / cell_px * clampf(30.0 / maxf(ft.cone_deg, 1.0), 0.55, 1.0)) if core_on else 0.0)
+		_render_mat.set_shader_parameter("core_len", (CORE_LEN_FRAC * ft.range_px / cell_px * clampf(30.0 / maxf(ft.cone_deg, 1.0), 0.7 if FAN else 0.55, 1.0)) if core_on else 0.0)
 		if core_on:
-			_render_mat.set_shader_parameter("core_half", deg_to_rad(clampf(ft.cone_deg * 0.5, 5.0, 32.0)))
+			_render_mat.set_shader_parameter("core_half", deg_to_rad(clampf(ft.cone_deg * 0.5, 5.0, 60.0 if FAN else 32.0)))
 			_render_mat.set_shader_parameter("core_gain", CORE_GAIN)
 
 

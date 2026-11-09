@@ -9,6 +9,7 @@ func _ready() -> void:
 	_add("remote", [_key(KEY_R)])                         # v0.7.3: Shoggoth Remote Control
 	_add("guide", [_key(KEY_F1)])                         # v0.7.4: the guide (the wiki)
 	_add("eightball", [_key(KEY_B)])                      # v0.7.7: the Magic 8-Ball on / off
+	_add("hud_size", [_key(KEY_H)])                       # v0.9.22: the run's stat window, big or small
 	_add("aim_up", [_key(KEY_W), _key(KEY_UP)])
 	_add("aim_down", [_key(KEY_S), _key(KEY_DOWN)])
 	_add("pause", [_key(KEY_ESCAPE), _key(KEY_P)])

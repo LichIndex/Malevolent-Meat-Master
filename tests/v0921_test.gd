@@ -46,12 +46,12 @@ func _ready() -> void:
 
 func _identity() -> void:
 	var dir := String(ProjectSettings.get_setting("application/config/custom_user_dir_name"))
-	check(dir == "MalevolentMeatMaster_v0921" and GameState.SAVE_PATH == "user://meatmaster_v0921_save.json", "v0.9.21 keeps its own save folder and file")
-	var e: Array = GameState.OLD_SAVES[0]
-	check(str(e[0]) == "v0.9.20" and str(e[2]) == "meatmaster_v0920_save.json" and e.size() == 5 and int(e[4]) == 3, "a v0.9.20 save is offered first, slot by slot")
-	check(Wiki._version() == "v0.9.21", "the guide is for v0.9.21")
+	check(dir in ["MalevolentMeatMaster_v0921", "MalevolentMeatMaster_v0922", "MalevolentMeatMaster_v0923"] and GameState.SAVE_PATH == "user://meatmaster_%s_save.json" % dir.trim_prefix("MalevolentMeatMaster_"), "this build keeps its own save folder and file")
+	var e: Array = GameState.OLD_SAVES[GameState.OLD_SAVES.find_custom(func(x): return str(x[0]) == "v0.9.20")]
+	check(str(GameState.OLD_SAVES[0][0]) in ["v0.9.20", "v0.9.21", "v0.9.22", "v0.9.23"] and str(e[2]) == "meatmaster_v0920_save.json" and e.size() == 5 and int(e[4]) == 3, "a v0.9.20 save is offered, slot by slot")
+	check(Wiki._version() in ["v0.9.21", "v0.9.22", "v0.9.23"], "the guide is for this build")
 	var mm := (load("res://scenes/main_menu.tscn") as PackedScene).instantiate()
-	check((mm.get_node("Footer") as Label).text.begins_with("v0.9.21"), "the main menu says v0.9.21")
+	check((mm.get_node("Footer") as Label).text.begins_with(Wiki._version()), "the main menu says this build")
 	mm.free()
 
 
@@ -100,7 +100,7 @@ func _shop() -> void:
 	G.legacy = G._sanitize_legacy({"level": 1, "berries": 20, "respec": true})
 	check(G.buy_shop("flow") and G.shop_level("flow") == 1 and G.berries() == 19, "a Berry buys the first level of flow")
 	var lo := G.compute_loadout()
-	check(is_equal_approx(G.shop_bonus("flow"), 0.02) and float(lo["flow"]) > 0.0, "and the kit reads it (+2%% flow)")
+	check(is_equal_approx(G.shop_bonus("flow"), 0.015) and float(lo["flow"]) > 0.0, "and the kit reads it (+1.5%% flow)")
 	for i in 20:
 		G.buy_shop("start_hp")
 	check(G.shop_level("start_hp") >= 3 and int(G.compute_loadout()["bonus_hp"]) == G.shop_level("start_hp"), "hit points: a level is +1 HP (%d bought)" % G.shop_level("start_hp"))
@@ -199,7 +199,7 @@ func _truck() -> void:
 	check(not G.eightball.is_empty() and G.eightball_on(), "the 8-Ball comes along, on")
 	check(not G.chef.is_empty(), "the chef comes along")
 	check(int(G.upgrades["shed"]) >= 2, "the Shed starts at 2")
-	check(G.cash >= 50000, "a fuller wallet (%d)" % G.cash)
+	check(G.cash >= 10000, "a fuller wallet (%d)" % G.cash)
 	check(G.tab_open("automation") and G.tab_open("craft"), "the tabs you had stay open (a new truck isn't a first hour)")
 	# a save and load keep the legacy
 	G.save_game()

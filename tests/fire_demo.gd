@@ -81,6 +81,8 @@ func _ready() -> void:
 			"core_len": FireSim.CORE_LEN_FRAC = float(kv[1])
 			"puffs": FireSim.PUFFS = float(kv[1])             # v0.9.19: 0 = no smoke puffs
 			"soot": FireSim.SOOT = float(kv[1])
+			"hud": Settings.hud_small = (kv[1] == "small")     # v0.9.22
+			"fan": FireSim.FAN = float(kv[1]) > 0.0           # v0.9.22: 0 = the old tongues
 			"rim": FireSim.RIM = float(kv[1])
 	Settings.fire_quality = quality
 	FireSim.auto_quality = false

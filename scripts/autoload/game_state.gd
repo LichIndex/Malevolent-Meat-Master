@@ -11,7 +11,7 @@ signal wallet_changed                # v0.8.3: only amounts changed (Sprinkles, 
 signal notify(text: String, color: Color)
 signal cat_fived(res: Dictionary)          # v0.9.7: the High-Five Machine high-fived a cat
 
-const SAVE_PATH := "user://meatmaster_v0921_save.json"
+const SAVE_PATH := "user://meatmaster_v0923_save.json"
 ## v0.7.10: three save slots. Slot 1 is SAVE_PATH; slots 2 and 3 add "_2" and "_3" before ".json"
 ## (slot_path). The slot last played is remembered in Settings (save_slot).
 const SLOT_COUNT := 3
@@ -511,6 +511,8 @@ func _set_aside(path: String) -> String:
 ## Saves from earlier versions, newest first: label, user folder, file, save version.
 ## Each version keeps its own user folder, so playing one never touches another.
 const OLD_SAVES := [
+	["v0.9.22", "MalevolentMeatMaster_v0922", "meatmaster_v0922_save.json", 3, 3],
+	["v0.9.21", "MalevolentMeatMaster_v0921", "meatmaster_v0921_save.json", 3, 3],
 	["v0.9.20", "MalevolentMeatMaster_v0920", "meatmaster_v0920_save.json", 3, 3],
 	["v0.9.19", "MalevolentMeatMaster_v0919", "meatmaster_v0919_save.json", 3, 3],
 	["v0.9.18", "MalevolentMeatMaster_v0918", "meatmaster_v0918_save.json", 3, 3],
@@ -4149,9 +4151,9 @@ func ad_plan(ad: Dictionary) -> Array:
 			var bp: Dictionary = FuelDB.FUELS[f].get("blueprint", {})
 			var bd := String(bp.get("dest", ""))
 			out.append({"kind": "fuel", "text": "%s STILL BLUEPRINT: REACH THREAT %d AT %s" % [fname, int(bp.get("threat", 0)), BuildAds.dest_name(bd)],
-				"dest": bd, "done": false, "farm": bd != ""})
+				"dest": bd, "done": false, "farm": bd != "", "fuel": f})
 		else:
-			out.append({"kind": "fuel", "text": "BUILD A %s STILL (PRODUCTION)" % fname, "dest": "", "done": false, "farm": false})
+			out.append({"kind": "fuel", "text": "BUILD A %s STILL (PRODUCTION)" % fname, "dest": "", "done": false, "farm": false, "fuel": f})
 	# the set (v0.8.8: a custom build may have none; v0.9.2: or two)
 	var ck := BuildAds.check(ad)
 	for st in ck["sets"]:
@@ -4196,14 +4198,14 @@ func ad_plan(ad: Dictionary) -> Array:
 		elif not exotic_blueprints.has(xid) and not can_buy_exotic_blueprint(xid):
 			out.append({"kind": "exotic", "text": "%s BLUEPRINT: %s LEVEL %d AND %d FAVOR (HAVE LEVEL %d, %d)" % [up["name"], WorldDB.FACTIONS[fac]["name"],
 				int(ExoticDB.RANK_LEVEL[int(ex["rank"])]), exotic_favor_cost(xid), Market.rep_level(fac), int(float(favor.get(fac, 0.0)))],
-				"dest": turf, "done": false, "farm": turf != ""})
+				"dest": turf, "done": false, "farm": turf != "", "exo": xid})
 		elif int(exo_mats.get(mat, 0)) < need_mat:
 			var md := String(ExoticDB.MATERIALS[mat]["dest"])
 			out.append({"kind": "exotic", "text": "%s FOR %s: %d OF %d (FROM THREAT %d AT %s)" % [ExoticDB.MATERIALS[mat]["name"], up["name"], int(exo_mats.get(mat, 0)), need_mat,
-				ExoticDB.DROP_FROM, BuildAds.dest_name(md)], "dest": md, "done": false, "farm": true})
+				ExoticDB.DROP_FROM, BuildAds.dest_name(md)], "dest": md, "done": false, "farm": true, "exo": xid})
 		else:
 			out.append({"kind": "exotic", "text": "%s: %s (CRAFT > EXOTICS)" % [up["name"], "BUY THE BLUEPRINT AND CRAFT IT" if not exotic_blueprints.has(xid) else "CRAFT IT"],
-				"dest": "", "done": false, "farm": false})
+				"dest": "", "done": false, "farm": false, "exo": xid})
 	# v0.9.2: the mutations it seeks: Mutated and Malevolent parts roll them (deeper runs drop more of
 	# those), and Refine > MUTATE rerolls one for Mutagen
 	for m in ck["muts"]:
@@ -4229,12 +4231,28 @@ func ad_next_step(ad: Dictionary) -> Dictionary:
 			if not locked.has(BuildAds.dest_name(d)):
 				locked.append(BuildAds.dest_name(d))
 			continue
-		return {"dest": d, "why": String(st["text"]).to_lower(), "step": i, "locked": locked}
+		return {"dest": d, "why": String(st["text"]).to_lower(), "step": i, "locked": locked, "sub": _step_sub_goal(st)}
 	var home: String = ad["dest"] if dest_unlocked(ad["dest"]) else destination
 	var why := "everything it can farm is in, so better rolls at %s" % BuildAds.dest_name(home)
 	if not locked.is_empty():
 		why = "%s isn't open yet, so %s" % [" or ".join(PackedStringArray(locked)), "better rolls at %s" % BuildAds.dest_name(home)]
-	return {"dest": home, "why": why, "step": -1, "locked": locked}
+	# v0.9.23: with nothing left to farm, a still to build or an exotic to craft is the hands' job
+	var sub := {}
+	for st in plan:
+		if not bool(st["done"]) and String(st["kind"]) in ["fuel", "exotic"]:
+			sub = _step_sub_goal(st)
+			break
+	return {"dest": home, "why": why, "step": -1, "locked": locked, "sub": sub}
+
+
+## v0.9.23: the goal behind an order's step: a still for a fuel step, the exotic for an exotic step;
+## {} for a part step (farmed as gear).
+func _step_sub_goal(st: Dictionary) -> Dictionary:
+	if String(st["kind"]) == "fuel" and st.has("fuel"):
+		return {"kind": "still", "fuel": String(st["fuel"])}
+	if String(st["kind"]) == "exotic" and st.has("exo"):
+		return {"kind": "exo", "exo": String(st["exo"]), "count": 1}
+	return {}
 
 
 ## A faction's turf (its destination).
@@ -4923,7 +4941,7 @@ func eightball_craft(ad: Dictionary) -> Array:
 	var made := []
 	if ad.is_empty() or eightball.is_empty():
 		return made
-	var floor_cash := _eb_floor()
+	var floor_cash := hands_floor()          # (v0.9.23: a cash step's savings stay)
 	for pass_i in 2:                                     # (a second pass re-forges set pieces made in the first)
 		var before := made.size()
 		_eightball_craft_pass(ad, floor_cash, made, EIGHTBALL_CRAFTS_PER_GO)
@@ -5113,7 +5131,7 @@ func overseer_options() -> Array:
 func overseer_affords(cost: Dictionary) -> bool:
 	if not can_afford(cost):
 		return false
-	return cash - int(cost.get("cash", 0)) >= int(floor(float(cash) * auto_reserve))     # v0.8.4: the shared reserve
+	return cash - int(cost.get("cash", 0)) >= hands_floor()     # v0.8.4: the shared reserve (v0.9.23: and what the 8-Ball saves for)
 
 
 ## The next thing it will buy ({} if nothing it can afford).
@@ -5554,7 +5572,7 @@ func chef_flux_short() -> bool:
 ## v0.9.13: the chef pays a contract's fee only when it leaves the hands' reserve (v0.9.16: THE HANDS KEEP,
 ## the one reserve the 8-Ball and the Overseer use; it had its own 20% before).
 func _chef_can_pay(o: Dictionary) -> bool:
-	return float(cash) - float(o.get("cash", 0)) >= auto_reserve * float(cash)
+	return cash - int(o.get("cash", 0)) >= hands_floor()      # (v0.9.23: and what the 8-Ball saves for)
 
 
 ## Returns the cuts still waiting on a contract's sauce (the chef doesn't sauce those for the market).
@@ -10004,6 +10022,22 @@ func _eb_floor() -> int:
 	return int(round(float(cash) * auto_reserve))
 
 
+## v0.9.23: the Sprinkles a cash goal saves up for a cost: enough that paying it leaves THE HANDS KEEP
+## (cost / (1 - share)). It used to be cost + today's reserve, a target that rose with every Sprinkle
+## earned, so the goal chased its own tail.
+func _saving_target(cost_cash: int) -> int:
+	return int(ceil(float(cost_cash) / maxf(0.05, 1.0 - auto_reserve)))
+
+
+## v0.9.23: what the Overseer, the chef and the 8-Ball's picks leave alone: THE HANDS KEEP, or what the
+## 8-Ball's list is saving for (a cash step), whichever is more. Worked out every goals tick.
+var saving_for := 0
+
+
+func hands_floor() -> int:
+	return maxi(_eb_floor(), saving_for)
+
+
 ## The highest threat any cat on the crew is safe at there.
 func _crew_best_safe(dest: String) -> int:
 	var best := 0
@@ -10035,7 +10069,22 @@ func _goal_plan(g: Dictionary, depth := 0, for_crew := false) -> Dictionary:
 			var st := order_next_step(g)
 			if st.is_empty():
 				return {"blocked": "that build is gone"}
-			return {"dest": String(st["dest"]), "why": String(st["why"]), "leaf": g, "start": "farm"}
+			# v0.9.23: a still or an exotic the build needs is worked as a goal of its own: the still blueprint's
+			# run pushed to its threat, reputation and favor counted as progress (the order used to pause after
+			# two runs that brought no part), the still built and the exotic bought and crafted by the hands
+			var sub: Dictionary = st.get("sub", {})
+			if not sub.is_empty():
+				var sp := goal_plan(sub, depth + 1, for_crew)
+				if sp.has("dest") or sp.has("act"):      # (blocked, e.g. a kit too weak for the blueprint's threat: farm the parts as before)
+					return _then(sp, "for %s" % String(BuildAds.get_ad(String(g.get("ad", "")))["product"]))
+			var why := String(st["why"])
+			# v0.9.23: with nothing left to farm and CRAFT off, say what the 8-Ball could craft or re-forge (set
+			# pieces roll a random lane, so a build's set and its lanes often need a re-forge to agree)
+			if int(st.get("step", -1)) < 0 and not bool(eightball.get("craft", false)):
+				var cp = _owner_call(int(g["for"]), func(): return eightball_craft_plan(BuildAds.get_ad(String(g.get("ad", "")))))
+				if cp is Array and not (cp as Array).is_empty():
+					why = "%s; CRAFT is off: the 8-Ball could craft or re-forge %d part%s for it (AUTOMATION)" % [why, (cp as Array).size(), "" if (cp as Array).size() == 1 else "s"]
+			return {"dest": String(st["dest"]), "why": why, "leaf": g, "start": "farm"}
 		"rep", "favor":
 			var fac := String(g["fac"])
 			if fac == "":
@@ -10096,7 +10145,7 @@ func _goal_plan(g: Dictionary, depth := 0, for_crew := false) -> Dictionary:
 				if _eb_affords(sc, _eb_floor()):
 					return {"act": "shed", "why": "room for %s %s" % [UITheme.grouped(int(g["amount"])), WorldDB.MATERIALS[m]["name"]]}
 				if int(sc.get("cash", 0)) + _eb_floor() > cash:        # v0.9.16: farm the Sprinkles for it (it waited for ever before)
-					return _then(goal_plan({"kind": "cash", "amount": int(sc.get("cash", 0)) + _eb_floor()}, depth + 1, for_crew), "for a bigger Shed (%s is full at %s)" % [WorldDB.MATERIALS[m]["name"], UITheme.grouped(mat_cap())])
+					return _then(goal_plan({"kind": "cash", "amount": _saving_target(int(sc.get("cash", 0)))}, depth + 1, for_crew), "for a bigger Shed (%s is full at %s)" % [WorldDB.MATERIALS[m]["name"], UITheme.grouped(mat_cap())])
 				return {"blocked": "the Shed is full (%s): a bigger Shed costs %s" % [UITheme.grouped(mat_cap()), cost_text(sc)]}
 			var best := ""
 			var best_x := -1.0
@@ -10137,9 +10186,10 @@ func _goal_plan(g: Dictionary, depth := 0, for_crew := false) -> Dictionary:
 			# v0.9.6: short of Sprinkles (over the reserve): farm them, rather than wait for ever
 			var want_cash := int(cost.get("cash", 0)) + _eb_floor()
 			if cash < want_cash:
-				return _then(goal_plan({"kind": "cash", "amount": want_cash}, depth + 1, for_crew), "to craft the %s" % ex["name"])
+				return _then(goal_plan({"kind": "cash", "amount": _saving_target(int(cost.get("cash", 0)))}, depth + 1, for_crew), "to craft the %s" % ex["name"])
 			if shards < int(cost.get("shards", 0)):
-				return {"blocked": "crafting the %s takes %d Blueprint Shards (have %d): break down set pieces you don't need (Loadout), or a tuxedo cat brings some" % [ex["name"], int(cost["shards"]), shards]}
+				# v0.9.23: a shards goal (spares broken down, then elites for set pieces); it was a dead stop before
+				return _then(goal_plan({"kind": "shards", "amount": int(cost["shards"])}, depth + 1, for_crew), "to craft the %s" % ex["name"])
 			return {"blocked": "crafting the %s takes %s" % [ex["name"], cost_text(cost)]}
 		"exomat":
 			return _exomat_plan(String(g["mat"]), int(g["amount"]), "", g, depth, for_crew)
@@ -10177,12 +10227,12 @@ func _goal_plan(g: Dictionary, depth := 0, for_crew := false) -> Dictionary:
 					return {"blocked": "every still plot is taken: knock a still down (Production) to build the %s still" % fname}
 				if _eb_affords(ec, _eb_floor()):
 					return {"act": "expand", "why": "a still plot for the %s still" % fname}
-				return _then(goal_plan({"kind": "cash", "amount": int(ec.get("cash", 0)) + _eb_floor()}, depth + 1, for_crew), "to open a still plot")
+				return _then(goal_plan({"kind": "cash", "amount": _saving_target(int(ec.get("cash", 0)))}, depth + 1, for_crew), "to open a still plot")
 			var sc := build_still_cost(f)
 			if _eb_affords(sc, _eb_floor()):
 				return {"act": "build_still", "fuel": f, "why": "build the %s still" % fname}
 			if cash < int(sc.get("cash", 0)) + _eb_floor():
-				return _then(goal_plan({"kind": "cash", "amount": int(sc.get("cash", 0)) + _eb_floor()}, depth + 1, for_crew), "to build the %s still" % fname)
+				return _then(goal_plan({"kind": "cash", "amount": _saving_target(int(sc.get("cash", 0)))}, depth + 1, for_crew), "to build the %s still" % fname)
 			for m in WorldDB.MAT_ORDER:
 				if sc.has(m) and float(mats.get(m, 0.0)) < float(sc[m]):
 					return _then(goal_plan({"kind": "mats", "mat": m, "amount": int(sc[m])}, depth + 1, for_crew), "to build the %s still" % fname)
@@ -10260,7 +10310,7 @@ func _goal_plan(g: Dictionary, depth := 0, for_crew := false) -> Dictionary:
 			var d := _deepest_dest()
 			if d == "":
 				return {"blocked": "no map open"}
-			return {"dest": d, "why": "Energy Sprinkles %s of %s (meat from the deepest place the kit holds)" % [UITheme.grouped(cash), UITheme.grouped(int(g["amount"]))],
+			return {"dest": d, "why": "Energy Sprinkles %s of %s (meat from the deepest place the kit holds; the hands spend nothing meanwhile)" % [UITheme.grouped(cash), UITheme.grouped(int(g["amount"]))],
 				"leaf": g, "start": "farm"}
 	return {"blocked": "unknown goal"}
 
@@ -10382,6 +10432,7 @@ func goals_tick() -> Array:
 		return did
 	memo_begin()                                 # v0.8.6
 	var chef_for := ""
+	var saving := 0
 	for which in goal_lists():
 		for g in goal_list(which):
 			if goal_paused(g):
@@ -10397,6 +10448,10 @@ func goals_tick() -> Array:
 				p = goal_plan(g, 0, is_cat_list(which))
 			if chef_for == "" and p.has("chef"):
 				chef_for = String(p["chef"])
+			# v0.9.23: the first cash step on the 8-Ball's list is what the hands save for
+			if which == "eb" and saving == 0 and p.has("leaf") and goal_kind(p["leaf"]) == "cash":
+				saving = int((p["leaf"] as Dictionary).get("amount", 0))
+	saving_for = saving
 	for which in goal_lists():
 		var list := goal_list(which)
 		for g in list.duplicate():

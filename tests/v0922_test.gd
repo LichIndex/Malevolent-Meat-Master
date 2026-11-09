@@ -1,0 +1,108 @@
+extends Node
+## v0.9.22 checks (the small hud): the build's identity; the run's stat window folds to icons and bars
+## ([H], remembered in Settings); wide cones burn as one fan (the shader's fan, the sim's switch); the guide.
+##   godot --headless --path . res://tests/v0922_test.tscn
+
+const TEST_SAVE := "user://v0922_test_save.json"
+
+var passed := 0
+var failed := 0
+
+
+func check(cond: bool, what: String) -> void:
+	if cond:
+		passed += 1
+		print("PASS ", what)
+	else:
+		failed += 1
+		print("FAIL ", what)
+
+
+func _frames(n := 3) -> void:
+	for i in n:
+		await get_tree().process_frame
+
+
+func _ready() -> void:
+	GameState.save_path = TEST_SAVE
+	GameState.slot_base = TEST_SAVE
+	_identity()
+	await _hud()
+	_fan()
+	_guide()
+	GameState.autosave = false
+	var real := ProjectSettings.globalize_path(TEST_SAVE)
+	for f in DirAccess.get_files_at(real.get_base_dir()):
+		if f.begins_with(real.get_file().trim_suffix(".json")):
+			DirAccess.remove_absolute(real.get_base_dir().path_join(f))
+	print("v0.9.22 checks: %d passed, %d failed" % [passed, failed])
+	get_tree().quit(1 if failed > 0 else 0)
+
+
+func _identity() -> void:
+	var dir := String(ProjectSettings.get_setting("application/config/custom_user_dir_name"))
+	check(dir in ["MalevolentMeatMaster_v0922", "MalevolentMeatMaster_v0923", "MalevolentMeatMaster_v0924"] and GameState.SAVE_PATH == "user://meatmaster_%s_save.json" % dir.trim_prefix("MalevolentMeatMaster_"), "this build keeps its own save folder and file")
+	var e: Array = GameState.OLD_SAVES[GameState.OLD_SAVES.find_custom(func(x): return str(x[0]) == "v0.9.21")]
+	check(str(GameState.OLD_SAVES[0][0]) in ["v0.9.21", "v0.9.22", "v0.9.23"] and str(e[2]) == "meatmaster_v0921_save.json" and e.size() == 5 and int(e[4]) == 3, "a v0.9.21 save is offered, slot by slot")
+	check(Wiki._version() in ["v0.9.22", "v0.9.23", "v0.9.24"], "the guide is for this build")
+	var mm := (load("res://scenes/main_menu.tscn") as PackedScene).instantiate()
+	check((mm.get_node("Footer") as Label).text.begins_with(Wiki._version()), "the main menu says this build")
+	mm.free()
+
+
+func _hud() -> void:
+	var G := GameState
+	G.new_game()
+	G.tanks = [{"fuel": "fuel_lard"}, {"fuel": "fuel_lard"}]
+	check(InputMap.has_action("hud_size"), "[H] is the stat window's size key")
+	var keep := Settings.hud_small
+	Settings.hud_small = false
+	RunController.sim = true
+	RunController.sim_seed = 3
+	RunController.sim_start_threat = 2.0
+	G.prepare_run()
+	var run = load("res://scenes/run.tscn").instantiate()
+	add_child(run)
+	await _frames(3)
+	var hud = run.hud
+	hud.process_mode = Node.PROCESS_MODE_ALWAYS
+	hud.setup(run)                                      # (a sim run skips the HUD; built here on purpose)
+	await _frames(2)
+	check(hud != null and hud._words.size() >= 5, "the HUD knows its words (%d labels)" % (hud._words.size() if hud else 0))
+	var all_visible: bool = hud._words.all(func(w): return w.visible)
+	check(all_visible and hud._info_label.text.contains("[H] SMALL HUD"), "big: every number and word shows, and the info line names the key")
+	hud.toggle_hud_size()
+	await _frames(2)
+	check(Settings.hud_small and hud._words.all(func(w): return not w.visible), "small: the numbers and words go")
+	check(hud._hearts[0].visible and hud._heat_bar.visible and hud._tank_rows[0]["bar"].visible and hud._tank_rows[0]["icon"].visible, "the hearts, the fuel icons, the bars and the heat bar stay")
+	var i0: TextureRect = hud._tank_rows[0]["icon"]
+	var i1: TextureRect = hud._tank_rows[1]["icon"]
+	check(i0.modulate.v > i1.modulate.v, "the active tank's icon is the bright one")
+	hud.toggle_hud_size()
+	await _frames(1)
+	check(not Settings.hud_small and hud._words.all(func(w): return w.visible), "and back")
+	Settings.hud_small = true
+	Settings.save()
+	Settings.hud_small = false
+	var cf := ConfigFile.new()
+	cf.load(Settings.PATH)
+	Settings.read_config(cf)
+	check(Settings.hud_small, "the size is remembered")
+	Settings.set_value("hud_small", keep)
+	run.queue_free()
+	RunController.sim = false
+	await _frames(2)
+
+
+func _fan() -> void:
+	var inc := FileAccess.get_file_as_string("res://shaders/fire/fire_common.gdshaderinc")
+	check(inc.contains("int fan_at(") and inc.contains("uniform int fan") and inc.contains("fan_half"), "the fire shaders have the continuous fan")
+	check(FireSim.FAN and FireSim.FAN_FROM == 30.0, "wide cones (30 degrees up) burn as one fan by default")
+	var tg := FireSim.tongue_setup(90.0)
+	check(int(tg["n"]) >= 2, "the tongue setup is still there for fan=0 (the v0.6.9 look)")
+
+
+func _guide() -> void:
+	var md := Wiki.markdown()
+	check(md.contains("[H]") and md.contains("small HUD") or md.contains("icons and bars"), "the guide has the small HUD")
+	check(md.contains("one continuous fan"), "and the fan")
