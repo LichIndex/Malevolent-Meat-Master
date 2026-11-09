@@ -54,9 +54,10 @@ static func faction_fit_lines(kit: PanelKit, taste: Array) -> void:
 	var now := GameState.now()
 	for fac in GameState.open_factions():                 # v0.8.0: the ones whose turf is open
 		var f := Market.fit(taste, fac, now)
-		var col := UITheme.GOOD if f >= 1.2 else (UITheme.ACCENT if f >= 0.95 else UITheme.BAD)
+		var band := Market.band(taste, fac, now)
+		var col := UITheme.GOOD if band == "RIGHT" else (UITheme.ACCENT if band == "NEAR" else UITheme.BAD)
 		var ideal := Market.ideal(fac, now)
-		kit.stat("%s %d/%d/%d" % [WorldDB.FACTIONS[fac]["name"], int(ideal[0]), int(ideal[1]), int(ideal[2])], "x%.2f" % f, col)
+		kit.stat("%s %d/%d/%d" % [WorldDB.FACTIONS[fac]["name"], int(ideal[0]), int(ideal[1]), int(ideal[2])], "%s x%.1f" % [band, f], col)
 	kit.stat("Neutral market", "x%.2f" % Balance.NEUTRAL_FIT, UITheme.TEXT_DIM)
 
 
@@ -345,10 +346,9 @@ func _meat(kit: PanelKit) -> void:
 			over += int(l["qty"])
 	var pfac := Market.faction_of_dest(GameState.parked)
 	kit.note("COOKED: %d CUTS (%d OVERCOOKED)" % [GameState.cooked_count(), over], UITheme.ACCENT)
-	kit.note("THE TRUCK SELLS TO %s: %s." % ["THE NEUTRAL MARKET" if pfac == "" else String(WorldDB.FACTIONS[pfac]["name"]).to_upper(), GameState.market_text()],
-		UITheme.HOT if GameState.glut_factor() > 1.0001 else UITheme.TEXT_DIM)
-	if not GameState.cooked_meat.is_empty():
-		kit.stat("Next cut sells for", UITheme.money(Market.unit_price(GameState.cooked_meat[0], pfac, now) * GameState.glut_price(GameState.glut_factor())), UITheme.CASH)
+	kit.note("THE TRUCK SELLS TO %s: %s." % ["THE NEUTRAL MARKET" if pfac == "" else String(WorldDB.FACTIONS[pfac]["name"]).to_upper(), GameState.market_text()], UITheme.TEXT_DIM)
+	if not GameState.smoker.is_empty():
+		kit.stat("The load smoking sells for about", UITheme.money(int(GameState.smoker_value(pfac, now))), UITheme.CASH)
 
 
 func _shoggoth() -> void:

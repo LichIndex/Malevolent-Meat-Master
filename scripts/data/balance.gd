@@ -160,9 +160,15 @@ const TASTE_CAP := 5
 const TASTES := ["spicy", "sweet", "savory"]
 
 # ======================================================================= market
-const FIT_BEST := 1.5
-const FIT_WORST := 0.6
-const FIT_DIST_SCALE := 6.0             # taste distance that hits FIT_WORST
+## v0.9.26 (the meat, D1): fit is three bands a player can read. A sauce within FIT_RIGHT_DIST of the
+## faction's wanted taste is RIGHT, within FIT_NEAR_DIST is NEAR, else WRONG. Fatigue and fads are gone.
+const FIT_RIGHT := 1.4
+const FIT_NEAR := 1.0
+const FIT_WRONG := 0.7
+const FIT_RIGHT_DIST := 1.5
+const FIT_NEAR_DIST := 3.5
+const FIT_BEST := FIT_RIGHT             # (the old names, for the screens that compare against them)
+const FIT_WORST := FIT_WRONG
 const FAVORED_CUT_MULT := 1.25
 const NEUTRAL_FIT := 0.9                # the neutral Outskirts market
 const FATIGUE_PER_CUT := 0.01

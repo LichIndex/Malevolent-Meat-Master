@@ -802,7 +802,7 @@ func show_result(r: Dictionary) -> void:
 	if st > 0:
 		if extracted:
 			var done := int(r.get("smoker_cooked", floor(st * float(r.get("cook_frac", 0.0)) + 0.0001)))
-			lines.append(dim % "SMOKER" + "%d of %d cuts cooked, now selling from the truck" % [done, st])
+			lines.append(dim % "SMOKER" + "%d of %d cuts cooked and sold: [color=#%s]%s[/color]" % [done, st, UITheme.CASH.to_html(false), UITheme.money(int(r.get("sold", 0)))])
 		else:
 			lines.append(dim % "SMOKER" + "[color=%s]%d cuts overcooked (worth %d%%)[/color]" % [bad, st, int(Balance.OVERCOOKED_MULT * 100)])
 	_result_body.text = "\n".join(PackedStringArray(lines))

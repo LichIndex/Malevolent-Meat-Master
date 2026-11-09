@@ -11,7 +11,7 @@ signal wallet_changed                # v0.8.3: only amounts changed (Sprinkles, 
 signal notify(text: String, color: Color)
 signal cat_fived(res: Dictionary)          # v0.9.7: the High-Five Machine high-fived a cat
 
-const SAVE_PATH := "user://meatmaster_v0925_save.json"
+const SAVE_PATH := "user://meatmaster_v0926_save.json"
 ## v0.7.10: three save slots. Slot 1 is SAVE_PATH; slots 2 and 3 add "_2" and "_3" before ".json"
 ## (slot_path). The slot last played is remembered in Settings (save_slot).
 const SLOT_COUNT := 3
@@ -513,6 +513,7 @@ func _set_aside(path: String) -> String:
 ## Saves from earlier versions, newest first: label, user folder, file, save version.
 ## Each version keeps its own user folder, so playing one never touches another.
 const OLD_SAVES := [
+	["v0.9.25", "MalevolentMeatMaster_v0925", "meatmaster_v0925_save.json", 3, 3],
 	["v0.9.24", "MalevolentMeatMaster_v0924", "meatmaster_v0924_save.json", 3, 3],
 	["v0.9.23", "MalevolentMeatMaster_v0923", "meatmaster_v0923_save.json", 3, 3],
 	["v0.9.22", "MalevolentMeatMaster_v0922", "meatmaster_v0922_save.json", 3, 3],
@@ -6514,6 +6515,7 @@ func bank_run(result: Dictionary) -> void:
 		gauntlet_armed = false
 		_leave_gauntlet()
 	result["lost_share"] = lost_share
+	result["sold"] = sell_all(now())             # v0.9.26: the run's smoked meat sells now; the result says what it made
 	result["overflow"] = _overflow_run           # v0.8.2: Sprinkles from what storage turned away
 	_overflow_run = 0
 	if run_feast != "":
@@ -6552,22 +6554,22 @@ func chef_cut() -> float:
 	return maxf(0.01, Balance.CHEF_CUT - shop_bonus("chef"))
 
 
-## v0.7.7: the market glut. Past GLUT_MINUTES of selling waiting on the counter, the crew sells as
-## fast as it takes to clear it in that time (this factor x the normal speed), at a discount.
+## v0.9.26: what the smoker's load would sell for to a faction right now (the kitchen's line).
+func smoker_value(fac: String, t: float) -> float:
+	var v := 0.0
+	for l in smoker:
+		v += Market.unit_price(l, fac, t) * int(l["qty"])
+	return v
+
+
+## v0.9.26: the glut is gone with the counter's speed (nothing waits); 1.0 for the screens that asked.
 func glut_factor() -> float:
-	var room := Balance.GLUT_MINUTES * 60.0 / sell_interval()
-	if Balance.GLUT_MINUTES <= 0.0 or room <= 0.0:
-		return 1.0
-	return clampf(float(cooked_count()) / room, 1.0, 100.0)
+	return 1.0
 
 
-## "SELLS ONE EVERY 1.7 S" or, in a glut, "GLUT: 3,400 CUTS WAITING, SELLING x2.6 FASTER AT x0.51 A CUT".
+## v0.9.26: what the counter does now.
 func market_text() -> String:
-	var g := glut_factor()
-	if g <= 1.0001:
-		return "SELLS ONE EVERY %.1f S (A GLUT STARTS PAST %s CUTS WAITING)" % [sell_interval(), UITheme.grouped(int(Balance.GLUT_MINUTES * 60.0 / sell_interval()))]
-	return "GLUT: %s CUTS WAITING, SELLING x%.1f FASTER AT x%.2f A CUT TILL IT'S DOWN TO %d MINUTES OF SELLING" % [
-		UITheme.grouped(cooked_count()), g, glut_price(g), int(Balance.GLUT_MINUTES)]
+	return "SMOKED MEAT SELLS THE MOMENT IT IS SMOKED, AT THE PRICE THE PARKED FACTION PAYS (v0.9.26)"
 
 
 ## The price multiplier at a glut factor: (1 / factor) ^ GLUT_PRICE_EXP.
@@ -6575,27 +6577,24 @@ func glut_price(factor: float) -> float:
 	return pow(1.0 / maxf(1.0, factor), Balance.GLUT_PRICE_EXP)
 
 
-## Sells what the counter gets through in dt seconds (in steps, so a glut eases as it clears).
-func _sell_for(dt: float, t: float) -> void:
-	if cooked_meat.is_empty():
-		sell_acc = 0.0
-		glut = 1.0
-		return
-	var left := dt
+## v0.9.26 (the meat, D3): smoked meat sells the moment it is smoked. The counter's speed is gone (the
+## drip was a pacing device from before the chef and the smoker-between-runs; it hid a run's payoff);
+## price, fit, the favourite cut and the parked faction stay. Returns the Sprinkles the sale made.
+func sell_all(t: float) -> int:
+	var before := cash
 	var guard := 0
-	while left > 0.0 and not cooked_meat.is_empty() and guard < 200000:
+	while not cooked_meat.is_empty() and guard < 500000:
 		guard += 1
-		var step := minf(left, 5.0)
-		glut = glut_factor()
-		sell_acc += step / sell_interval() * glut
-		var mult := glut_price(glut)
-		while sell_acc >= 1.0 and not cooked_meat.is_empty():
-			_sell_one(t, mult)
-			sell_acc -= 1.0
-		left -= step
-	if cooked_meat.is_empty():
-		sell_acc = 0.0
-		glut = 1.0
+		_sell_one(t, 1.0)
+	sell_acc = 0.0
+	glut = 1.0
+	return cash - before
+
+
+## (kept for the tick and the offline catch-up: everything smoked sells at once now)
+func _sell_for(_dt: float, t: float) -> void:
+	if not cooked_meat.is_empty():
+		sell_all(t)
 
 
 func _sell_one(t: float, mult := 1.0) -> float:
@@ -6624,8 +6623,6 @@ func _sell_one(t: float, mult := 1.0) -> float:
 	sales_today += price
 	if fac != "":
 		var taste: Array = lot.get("taste", [0, 0, 0])
-		var dom := Market.dominant_taste(taste)
-		fatigue[fac][dom] = minf(Balance.FATIGUE_MAX, float(fatigue[fac][dom]) + Balance.FATIGUE_PER_CUT)
 		var fit := Market.fit(taste, fac, t)
 		if fit > 1.0 and not lot.get("over", false):
 			_add_rep(fac, (fit - 1.0) * Balance.REP_PER_GOOD_CUT)

@@ -7,33 +7,15 @@ extends RefCounted
 const NEUTRAL := ""
 
 
-## Active fads at a unix time: [{faction, taste (index), shift, ends}].
-static func fads(now: float) -> Array:
-	var out := []
-	var w := int(floor(now / Balance.FAD_PERIOD))
-	var windows := int(ceil(Balance.FAD_DURATION / Balance.FAD_PERIOD))
-	for k in windows:
-		var win := w - k
-		var rng := RandomNumberGenerator.new()
-		rng.seed = hash("meat-fad-%d" % win)
-		var f: String = WorldDB.FACTION_ORDER[rng.randi_range(0, WorldDB.FACTION_ORDER.size() - 1)]
-		var t := rng.randi_range(0, 2)
-		var s := Balance.FAD_SHIFT if rng.randf() < 0.5 else -Balance.FAD_SHIFT
-		out.append({"faction": f, "taste": t, "shift": s,
-					"ends": (win * Balance.FAD_PERIOD) + Balance.FAD_DURATION})
-	return out
+## v0.9.26: fads are gone (a faction wants what it wants); the empty list, for anything that still asks.
+static func fads(_now: float) -> Array:
+	return []
 
 
-static func ideal(faction: String, now: float) -> Array:
+## What a faction wants: its own taste, always (v0.9.26: no fads).
+static func ideal(faction: String, _now: float) -> Array:
 	var base: Array = WorldDB.FACTIONS[faction]["ideal"]
-	var out := [float(base[0]), float(base[1]), float(base[2])]
-	for fad in fads(now):
-		if fad["faction"] == faction:
-			out[fad["taste"]] += fad["shift"]
-	var cap := float(GameState.taste_cap() + 2)
-	for i in 3:
-		out[i] = clampf(out[i], 0.0, cap)
-	return out
+	return [float(base[0]), float(base[1]), float(base[2])]
 
 
 static func taste_distance(taste: Array, ideal_vec: Array) -> float:
@@ -44,12 +26,27 @@ static func taste_distance(taste: Array, ideal_vec: Array) -> float:
 	return sqrt(d)
 
 
-## Price multiplier from how close a sauce sits to the faction's ideal.
+## v0.9.26: the price multiplier is one of three bands a player can read: RIGHT (within FIT_RIGHT_DIST
+## of what the faction wants), NEAR (within FIT_NEAR_DIST) or WRONG.
 static func fit(taste: Array, faction: String, now: float) -> float:
 	if faction == NEUTRAL:
 		return Balance.NEUTRAL_FIT
-	var k := clampf(taste_distance(taste, ideal(faction, now)) / Balance.FIT_DIST_SCALE, 0.0, 1.0)
-	return lerpf(Balance.FIT_BEST, Balance.FIT_WORST, k)
+	match band(taste, faction, now):
+		"RIGHT": return Balance.FIT_RIGHT
+		"NEAR": return Balance.FIT_NEAR
+	return Balance.FIT_WRONG
+
+
+## "RIGHT", "NEAR" or "WRONG" ("" for the neutral market).
+static func band(taste: Array, faction: String, now: float) -> String:
+	if faction == NEUTRAL:
+		return ""
+	var d := taste_distance(taste, ideal(faction, now))
+	if d <= Balance.FIT_RIGHT_DIST + 0.0001:
+		return "RIGHT"
+	if d <= Balance.FIT_NEAR_DIST + 0.0001:
+		return "NEAR"
+	return "WRONG"
 
 
 static func dominant_taste(taste: Array) -> int:
@@ -66,11 +63,9 @@ static func cut_pref(cut: String, faction: String) -> float:
 	return 1.0
 
 
-static func fatigue_mult(taste: Array, faction: String) -> float:
-	if faction == NEUTRAL:
-		return 1.0
-	var f: Array = GameState.fatigue[faction]
-	return 1.0 - float(f[dominant_taste(taste)])
+## v0.9.26: fatigue is gone; 1.0 for anything that still asks.
+static func fatigue_mult(_taste: Array, _faction: String) -> float:
+	return 1.0
 
 
 ## Price of ONE cut from a sauced/cooked lot sold to a faction right now.

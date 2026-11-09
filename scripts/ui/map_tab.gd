@@ -371,22 +371,15 @@ func _faction_info(fac: String) -> void:
 	var col := Color(fd["color"])
 	_panel.header(fd["name"], col, _fac_icon(fac), fd["who"])
 	var ideal := Market.ideal(fac, now)
-	var base: Array = fd["ideal"]
 	_panel.stat("Wants (spicy/sweet/savory)", "%d / %d / %d" % [int(ideal[0]), int(ideal[1]), int(ideal[2])], col)
-	for fad in Market.fads(now):
-		if fad["faction"] == fac:
-			var left := float(fad["ends"]) - now
-			_panel.note("FAD: %s %s FOR %s" % [String(Balance.TASTES[fad["taste"]]).to_upper(), "UP" if int(fad["shift"]) > 0 else "DOWN",
-				_hours(left)], UITheme.ACCENT)
-	if int(ideal[0]) != int(base[0]) or int(ideal[1]) != int(base[1]) or int(ideal[2]) != int(base[2]):
-		_panel.note("USUALLY %d / %d / %d." % [int(base[0]), int(base[1]), int(base[2])])
+	# v0.9.26: the market a player can read: three bands, and what the sauces you have would fetch
+	_panel.note("A SAUCE WITHIN %.1f OF THAT IS RIGHT (x%.1f), WITHIN %.1f NEAR (x%.1f), ELSE WRONG (x%.1f). NO FADS, NO FATIGUE." % [Balance.FIT_RIGHT_DIST, Balance.FIT_RIGHT, Balance.FIT_NEAR_DIST, Balance.FIT_NEAR, Balance.FIT_WRONG])
+	var have := []
+	for s in GameState.sauces:
+		have.append("%s %s" % [Market.taste_text(s["taste"]), Market.band(s["taste"], fac, now)])
+	if not have.is_empty():
+		_panel.stat("Your sauces here", ", ".join(PackedStringArray(have.slice(0, 4))) + (" …" if have.size() > 4 else ""), UITheme.TEXT_DIM)
 	_panel.stat("Favorite cut", WorldDB.CUTS[fd["cut"]]["name"] + " x%.2f" % Balance.FAVORED_CUT_MULT)
-	var f: Array = GameState.fatigue[fac]
-	var ftxt := []
-	for i in 3:
-		ftxt.append("%s -%d%%" % [String(Balance.TASTES[i]).substr(0, 3).to_upper(), int(round(float(f[i]) * 100))])
-	_panel.stat("Fatigue", "  ".join(PackedStringArray(ftxt)), UITheme.TEXT_DIM)
-	_panel.note("SELLING THE SAME TASTE OVER AND OVER BORES THEM; IT RECOVERS OVER TIME.")
 	var lvl := Market.rep_level(fac)
 	var prog := Market.rep_progress(fac)
 	_panel.stat("Reputation", "level %d/%d" % [lvl, Balance.REP_LEVELS.size()], col)
