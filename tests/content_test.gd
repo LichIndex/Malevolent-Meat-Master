@@ -38,7 +38,7 @@ func _ready() -> void:
 	check(int(ItemDB.BEHAVIORS["spread"]["mechanics"]["spread_targets"]) == 2, "spread jumps to 2 mutants")
 	check(int(ItemDB.BEHAVIORS["spread"]["min_quality"]) == 3, "behaviors need Mutated quality")
 	var grease: Dictionary = SetDB.SETS["grease"]
-	check(int(grease["bonus"][4]["mechanics"]["explode_stacks"]) == 2 and is_equal_approx(grease["bonus"][4]["mechanics"]["explode_radius"], 60.0), "GREASE FIRE (the 4-piece): 2 stacks, radius 60")
+	check(int(grease["bonus"][4]["mechanics"]["explode_stacks"]) == 6 and is_equal_approx(grease["bonus"][4]["mechanics"]["explode_radius"], 120.0), "GREASE FIRE (the 4-piece): 6 stacks, radius 120 (v0.9.24; 2 and 60 before)")
 	check(not grease["bonus"][4].has("transform") and ExoticDB.get_exotic("exo_lard_igniter_3")["bonus"]["transform"]["name"] == "Grease Bomb", "Grease Bomb moved from the set to the lard rank III igniter (v0.7.8)")
 	check(SetDB.SETS["hellmouth"]["bonus"][4]["mechanics"].has("endless_burn") and SetDB.SETS["hellmouth"]["rare"], "Hellmouth 4-piece = endless burn, rare")
 	check(SetDB.SETS["glacier"]["dest"] == "sewer_delta" and SetDB.SETS["hellmouth"]["dest"] == "", "set homes come from the set files")

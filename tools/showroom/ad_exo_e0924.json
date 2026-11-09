@@ -1,0 +1,202 @@
+{
+ "arc_lancer": {
+  "exotic": "exo_lard_filter_2",
+  "slot": "filter",
+  "gain": 0.4
+ },
+ "bandolier_ion": {
+  "exotic": "exo_ion_filter_2",
+  "slot": "filter",
+  "gain": 0.74
+ },
+ "bandolier_juggler": {
+  "exotic": "exo_thermite_igniter_3",
+  "slot": "igniter",
+  "gain": 0.67
+ },
+ "bandolier_lard": {
+  "exotic": "exo_napalm_igniter_3",
+  "slot": "igniter",
+  "gain": 1.43
+ },
+ "bandolier_napalm": {
+  "exotic": "exo_napalm_filter_2",
+  "slot": "filter",
+  "gain": 1.68
+ },
+ "boiler_furnace": {
+  "exotic": "exo_hooch_nozzle_3",
+  "slot": "nozzle",
+  "gain": 1.54
+ },
+ "boiler_room_fryer": {
+  "exotic": "exo_lard_nozzle_3",
+  "slot": "nozzle",
+  "gain": 1.74
+ },
+ "boiler_room_lard": {
+  "exotic": "exo_thermite_nozzle_3",
+  "slot": "nozzle",
+  "gain": 1.35
+ },
+ "boiler_room_rad": {
+  "exotic": "exo_ion_chassis_3",
+  "slot": "chassis",
+  "gain": 1.01
+ },
+ "deep_fryer_lard": {
+  "exotic": "exo_lard_chassis_3",
+  "slot": "chassis",
+  "gain": 0.8
+ },
+ "deep_fryer_rad": {
+  "exotic": "exo_lard_chassis_3",
+  "slot": "chassis",
+  "gain": 0.99
+ },
+ "deep_fryer_thermite": {
+  "exotic": "exo_thermite_igniter_3",
+  "slot": "igniter",
+  "gain": 0.32
+ },
+ "frost_miser": {
+  "exotic": "exo_lard_chassis_3",
+  "slot": "chassis",
+  "gain": 1.21
+ },
+ "fry_cook": {
+  "exotic": "exo_lard_igniter_3",
+  "slot": "igniter",
+  "gain": 1.0
+ },
+ "glacier_ion": {
+  "exotic": "exo_lard_chassis_3",
+  "slot": "chassis",
+  "gain": 0.18
+ },
+ "glacier_rad": {
+  "exotic": "exo_lard_chassis_3",
+  "slot": "chassis",
+  "gain": 0.35
+ },
+ "glacier_thermite": {
+  "exotic": "exo_thermite_igniter_3",
+  "slot": "igniter",
+  "gain": 0.32
+ },
+ "grease_bomber": {
+  "exotic": "exo_hooch_nozzle_3",
+  "slot": "nozzle",
+  "gain": 0.58
+ },
+ "grease_fryer": {
+  "exotic": "exo_lard_nozzle_3",
+  "slot": "nozzle",
+  "gain": 1.46
+ },
+ "grease_hooch": {
+  "exotic": "exo_lard_nozzle_3",
+  "slot": "nozzle",
+  "gain": 0.13
+ },
+ "grease_napalm": {
+  "exotic": "exo_napalm_nozzle_3",
+  "slot": "nozzle",
+  "gain": 1.78
+ },
+ "hellmouth_furnace": {
+  "exotic": "exo_hooch_nozzle_3",
+  "slot": "nozzle",
+  "gain": 0.94
+ },
+ "hellmouth_ion": {
+  "exotic": "exo_ion_line_3",
+  "slot": "line",
+  "gain": 1.16
+ },
+ "hellmouth_napalm": {
+  "exotic": "exo_lard_nozzle_3",
+  "slot": "nozzle",
+  "gain": 1.51
+ },
+ "hellmouth_thermite": {
+  "exotic": "exo_thermite_line_3",
+  "slot": "line",
+  "gain": 1.27
+ },
+ "meltdown_ion": {
+  "exotic": "exo_ion_nozzle_3",
+  "slot": "nozzle",
+  "gain": 1.75
+ },
+ "meltdown_lard": {
+  "exotic": "exo_napalm_line_3",
+  "slot": "line",
+  "gain": 1.95
+ },
+ "meltdown_napalm": {
+  "exotic": "exo_napalm_line_3",
+  "slot": "line",
+  "gain": 0.82
+ },
+ "meltdown_sniper": {
+  "exotic": "exo_ion_nozzle_3",
+  "slot": "nozzle",
+  "gain": 0.22
+ },
+ "moonshine_juggler": {
+  "exotic": "exo_lard_line_3",
+  "slot": "line",
+  "gain": 0.15
+ },
+ "moonshine_run_fryer": {
+  "exotic": "exo_napalm_igniter_3",
+  "slot": "igniter",
+  "gain": 0.84
+ },
+ "moonshine_run_lard": {
+  "exotic": "exo_thermite_chassis_3",
+  "slot": "chassis",
+  "gain": 0.37
+ },
+ "moonshine_run_napalm": {
+  "exotic": "exo_napalm_chassis_3",
+  "slot": "chassis",
+  "gain": 0.75
+ },
+ "slow_cooker": {
+  "exotic": "exo_lard_chassis_3",
+  "slot": "chassis",
+  "gain": 0.58
+ },
+ "slow_cooker_fryer": {
+  "exotic": "exo_lard_pump_2",
+  "slot": "pump",
+  "gain": 0.46
+ },
+ "slow_cooker_ion": {
+  "exotic": "exo_ion_filter_2",
+  "slot": "filter",
+  "gain": 0.21
+ },
+ "slow_cooker_lard": {
+  "exotic": "exo_napalm_chassis_3",
+  "slot": "chassis",
+  "gain": 1.04
+ },
+ "tesla_fryer": {
+  "exotic": "exo_lard_nozzle_3",
+  "slot": "nozzle",
+  "gain": 1.06
+ },
+ "tesla_rad": {
+  "exotic": "exo_ion_nozzle_3",
+  "slot": "nozzle",
+  "gain": 0.91
+ },
+ "tesla_thermite": {
+  "exotic": "exo_thermite_nozzle_3",
+  "slot": "nozzle",
+  "gain": 0.69
+ }
+}

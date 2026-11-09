@@ -65,9 +65,9 @@ func _identity() -> void:
 
 
 func _ad_mutations() -> void:
-	var lab = JSON.parse_string(FileAccess.get_file_as_string("res://tools/showroom/ad_mut_m099.json"))      # v0.9.9: measured again
-	check(lab is Dictionary and lab.size() == 60, "the lab's mutation numbers for the sixty ads are there")
-	var re = JSON.parse_string(FileAccess.get_file_as_string("res://tools/showroom/ad_relab_b099.json")) if FileAccess.file_exists("res://tools/showroom/ad_relab_b099.json") else {}
+	var lab = JSON.parse_string(FileAccess.get_file_as_string("res://tools/showroom/ad_beh_c0924.json"))      # v0.9.24: the parts lab (v0.9.9: ad_mut_m099)
+	check(lab is Dictionary and lab.size() == 40, "the lab's behavior numbers for the forty ads are there")
+	var re = JSON.parse_string(FileAccess.get_file_as_string("res://tools/showroom/ad_relab_c0924.json"))
 	var bad := []
 	var n := 0
 	for a in BuildAds.all():

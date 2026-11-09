@@ -321,3 +321,34 @@ func _retune() -> void:
 	th.free()
 	var md := Wiki.markdown()
 	check(md.contains("playing by touch") and md.contains("x2.0"), "the guide tells the retune")
+	# the sets' 4-piece mechanics carry the set
+	var S := SetDB.SETS
+	check(int(S["grease"]["bonus"][4]["mechanics"]["explode_stacks"]) == 6 and is_equal_approx(float(S["deep_fryer"]["bonus"][4]["mechanics"]["battered"]), 0.08) and is_equal_approx(float(S["deep_fryer"]["bonus"][4]["mechanics"]["battered_cap"]), 3.0)
+		and int(S["tesla"]["bonus"][4]["mechanics"]["chain"]) == 6 and is_equal_approx(float(S["tesla"]["bonus"][4]["mechanics"]["chain_bonus"]), 1.0) and int(S["meltdown"]["bonus"][4]["mechanics"]["critical_mass"]) == 30
+		and is_equal_approx(float(S["glacier"]["bonus"][4]["mechanics"]["pent_set"]), 0.6) and is_equal_approx(float(S["glacier"]["bonus"][3]["mechanics"]["chill"]), 0.3)
+		and is_equal_approx(float(S["moonshine_run"]["bonus"][4]["mechanics"]["still_hot_share"]), 0.5) and is_equal_approx(float(S["bandolier"]["bonus"][3]["mechanics"]["swap_bonus"]), 0.5),
+		"the 4-piece mechanics were raised (Grease Fire 6, Battered 8% to 300%, Arc 6 at double, Critical Mass 30, Cold Start 60%, Still Hot every other, Bandolier swap 50%)")
+	for sid in S:
+		for n in [2, 3, 4]:
+			var b: Dictionary = S[sid]["bonus"][n]
+			check(not String(b["text"]).is_empty(), "%s %d-piece has text" % [sid, n])
+	# the forty ads, re-picked and measured under the retune
+	var ads := BuildAds.all()
+	check(ads.size() == 40, "forty ads")
+	var flash := 0
+	var exo := 0
+	var keys := {}
+	for a in ads:
+		if a["key"] and a["key"][1] == "flashpoint":
+			flash += 1
+		if a["key"]:
+			keys[a["key"][1]] = true
+		if not a["upgrade"].is_empty():
+			exo += 1
+		check(float(a["lab"]) >= 22.0 and float(a["lab"]) <= 29.0, "%s lab %.2f in the band" % [a["id"], float(a["lab"])])
+	check(flash <= 20 and keys.size() >= 5, "Flashpoint on %d of 40 (was 27), %d keystones in use" % [flash, keys.size()])
+	check(exo == 40, "every ad has an exotic upgrade worth 0.1 or more (%d)" % exo)
+	var relab = JSON.parse_string(FileAccess.get_file_as_string("res://tools/showroom/ad_relab_c0924.json"))
+	check(relab is Dictionary and relab.size() == 40 and ads.all(func(a): return relab.has(a["id"]) and absf(float(relab[a["id"]]["lab"]) - float(a["lab"])) < 0.006), "the ads' lab numbers are the confirmation lab's")
+	var picks = JSON.parse_string(FileAccess.get_file_as_string("res://tools/showroom/ad_exo_e0924.json"))
+	check(ads.all(func(a): return String(a["upgrade"]["exotic"]) == String(picks[a["id"]]["exotic"])), "and their exotics the exotic round's")
