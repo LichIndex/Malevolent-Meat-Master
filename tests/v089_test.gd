@@ -117,4 +117,4 @@ func _rescale() -> void:
 	G.save_path = TEST_SAVE
 	G.save_game()
 	G._load_file(TEST_SAVE)
-	check(absf(float(G.find_item(int(it["uid"]))["affixes"][0]["value"]) - 0.12 * pw) < 0.002, "and only once")
+	check(G.find_item(int(it["uid"]))["affixes"].size() == 1 and absf(float(G.find_item(int(it["uid"]))["affixes"][0]["value"]) - vals["potent"]) < 0.002, "and only once")

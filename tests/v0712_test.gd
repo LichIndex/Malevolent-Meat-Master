@@ -166,7 +166,8 @@ func _gb_kit(tier := 4) -> Dictionary:
 		if slot == "line":
 			continue
 		var lane := String(ad["lanes"][slot])
-		if n < 4 and by_slot.has(slot):
+		# v0.9.24: a set piece's lane is fixed, so a piece goes where its lane is the ad's
+		if n < 4 and by_slot.has(slot) and String(SetDB.PIECES[by_slot[slot]]["lane"]) == lane:
 			out[slot] = _give(by_slot[slot], 3, tier, lane)
 			n += 1
 		else:
@@ -454,7 +455,7 @@ func _ui_production() -> void:
 	hub.show_tab(hub.TAB_AUTOMATION)
 	at.show_section("yard")
 	await _frames(3)
-	check(at.find_child("cat_stills", true, false) != null and at.find_child("keep_25", true, false) != null, "there: groups and the reserve")
+	check(at.find_child("cat_stills", true, false) != null and at.find_child("keep_5000", true, false) != null, "there: groups and the reserve")
 	(at.find_child("OverseerToggle", true, false) as Button).pressed.emit()
 	await _frames(3)
 	(at.find_child("keep_25000", true, false) as Button).pressed.emit()

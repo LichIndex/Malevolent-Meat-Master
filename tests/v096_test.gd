@@ -200,16 +200,7 @@ func _tab() -> void:
 	if kinds:
 		for i in kinds.item_count:
 			names.append(kinds.get_item_text(i))
-	check(names.has("EXOTIC MATERIALS") and names.has("BLUEPRINT SHARDS") and names.has("A NEW FUEL'S STILL"), "ADD A GOAL offers EXOTIC MATERIALS, BLUEPRINT SHARDS and A NEW FUEL'S STILL (%s)" % ", ".join(PackedStringArray(names)))
-	tab.set("_form", (tab.get("_form") as Dictionary).merged({"kind": "exomat"}, true))
-	tab.call("_rebuild")
-	await _frames(3)
-	var mats := tab.find_child("GoalExoMat", true, false) as OptionButton
-	check(mats != null and mats.item_count == ExoticDB.MAT_ORDER.size() and mats.get_item_text(0).contains("(BLOAT MARSH)"), "with each material and its home map")
-	var add := tab.find_child("GoalAdd", true, false) as Button
-	if add:
-		add.pressed.emit()
-	await _frames(2)
-	check(GameState.goals().any(func(x): return GameState.goal_kind(x) == "exomat"), "and ADD puts it on the list")
+	check(not names.has("EXOTIC MATERIALS") and not names.has("BLUEPRINT SHARDS") and names.has("ONE OF EVERY EXOTIC") and names.size() == 6, "ADD A GOAL offers six kinds (v0.9.24): exotic materials, Shards and a still are steps the planner takes (%s)" % ", ".join(PackedStringArray(names)))
+	check(GameState.add_goal({"kind": "exomat", "mat": "exo_tallow", "amount": 50}) and GameState.goals().any(func(x): return GameState.goal_kind(x) == "exomat"), "an exotic-materials goal still works on a list (an older save's, or the planner's)")
 	tab.queue_free()
 	await _frames(1)

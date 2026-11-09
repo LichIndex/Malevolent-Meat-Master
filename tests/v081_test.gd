@@ -191,9 +191,12 @@ func _fill_for(ad: Dictionary) -> void:
 		if pump["kind"] == "lane":
 			G.stash.append(G.make_item(ItemDB.lane_part(String(pump["id"]), top), 3, [], m))
 	var n := 0
-	for piece in SetDB.SETS[ad["set"]]["pieces"]:
+	for piece in SetDB.SETS[ad["set"]]["pieces"]:     # (v0.9.24: the pieces whose fixed lane is the build's)
 		if n >= 4:
 			break
+		var pslot := String(ItemDB.part_def(piece)["slot"])
+		if pslot == BuildAds.key_slot(ad) or String(SetDB.PIECES[piece]["lane"]) != String(ad["lanes"][pslot]):
+			continue
 		G.stash.append(G.make_item(piece, 2, [], ""))
 		n += 1
 	var i := 0
@@ -224,9 +227,8 @@ func _crew_done() -> void:
 	check(not G.order_matched(o), "a fresh order for a cat isn't matched")
 	var ad := BuildAds.get_ad("grease_bomber")
 	_fill_for(ad)
-	for it in G.stash:                     # the set's pieces on the build's lanes, at the top tier
+	for it in G.stash:                     # the set's pieces at the top tier (v0.9.24: their lanes are their own)
 		if G.item_set(it) == String(ad["set"]) and ad["lanes"].has(G.item_slot(it)):
-			it["lane"] = String(ad["lanes"][G.item_slot(it)])
 			it["tier"] = G.top_tier()
 	G.equip_order(o)
 	check(G.order_matched(o), "with everything in the stash it puts the whole ad on the cat (missing %s)" % str(G.order_missing(o)))
@@ -286,11 +288,11 @@ func _crafting() -> void:
 	var bp_before := G.set_blueprints.size()
 	var shards_before := G.shards
 	G.set_eightball_craft(true)
-	G.set_eightball_craft_reserve(25000)
+	G.set_eightball_craft_reserve(1000)
 	G.cash = 10000
 	var made := G.eightball_craft(ad)
 	var total := made.size()
-	check(G.cash >= 7500, "it never spends into its reserve (◆%d left)" % G.cash)
+	check(G.cash >= 1000, "it never spends into its reserve (◆%d left)" % G.cash)
 	check(G.set_blueprints.size() > bp_before and G.shards < shards_before, "it buys the set pieces' blueprints with shards")
 	check(G.stash.filter(func(it): return G.item_set(it) == "grease").size() == 4, "and crafts 3 more Grease Fire pieces (4 with the one you had)")
 	check(G.stash.filter(func(it): return G.item_set(it) == "grease").all(func(it): return G.is_locked(it) or int(it["uid"]) == int(G.stash[G.stash.size() - made.size() - 1]["uid"])), "what it makes is locked")

@@ -134,5 +134,5 @@ func _custom_home() -> void:
 
 func _guide() -> void:
 	var md := Wiki.markdown()
-	check(md.contains("short of Flux for its next temper") or md.contains("needs more Flux for its next temper"), "the guide has the chef's Flux rule")
+	check(not md.contains("needs more Flux for its next temper"), "the guide's chef Flux rule is gone (v0.9.24: tempering takes no Flux)")
 	check(md.contains("its home map is its set's"), "and the custom build's home")

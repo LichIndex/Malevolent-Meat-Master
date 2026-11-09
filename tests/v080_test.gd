@@ -178,6 +178,8 @@ func _homes() -> void:
 		var d := String(s["dest"])
 		one_each = one_each and D.has(d) and not homes.has(d)
 		homes[d] = sid
+	for d2 in SetDB.SECOND_HOMES:                      # v0.9.24: the retired sets' homes, now their survivors' second homes
+		homes[d2] = SetDB.SECOND_HOMES[d2]
 	check(one_each, "every set has a home of its own (one set a place)")
 	var fuels_ok := true
 	var bp_at := {}

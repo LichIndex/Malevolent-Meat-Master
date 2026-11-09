@@ -59,7 +59,7 @@ func _lean_data() -> void:
 	check(others and G.affix_lean("nowhere").is_empty(), "no map leans (and an unknown map is no lean)")
 	check(absf(G.growth("rust_flats", "health") - 1.12) < 1e-6 and absf(G.growth("rust_flats", "armor") - 1.28) < 1e-6
 		and absf(G.growth("rust_flats", "shield") - 1.10) < 1e-6, "Rust Flats difficulty is unchanged (health x1.12, armor x1.28, shields x1.10)")
-	check(not ItemDB.AFFIXES.has("potent") and ItemDB.AFFIXES.has("potent") and not ItemDB.AFFIXES["potent"].has("fuel"), "Molten is gone; Potent (where it went) works on every fuel")
+	check(not ItemDB.AFFIXES.has("molten") and ItemDB.AFFIXES.has("potent") and not ItemDB.AFFIXES["potent"].has("fuel"), "Molten is gone; Potent (where it went) works on every fuel")
 
 
 func _molten_share(dest: String, set_pieces: bool) -> float:

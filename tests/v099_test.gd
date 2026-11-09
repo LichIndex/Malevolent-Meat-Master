@@ -220,7 +220,7 @@ func _sets_and_keys() -> void:
 	var S: Dictionary = SetDB.SETS
 	check(S["bandolier"]["bonus"][3]["mechanics"].has("swap_bonus") and not S["bandolier"]["bonus"][3]["mechanics"].has("inactive_regen"), "Bandolier: a post-swap bonus, not regen")
 	check(S["boiler_room"]["bonus"][3]["mechanics"].has("heat_damage"), "Boiler Room: heat is damage")
-	check(is_equal_approx(float(S["cocktail_hour"]["bonus"][4]["mechanics"]["mix_bonus"]), 0.05) and not S["cocktail_hour"]["bonus"][4]["stats"].has("potency_pct"), "Cocktail Hour: +5% per fuel on the mutant (the lab's number)")
+	check(not S.has("cocktail_hour"), "Cocktail Hour is retired (v0.9.24)")
 	check(is_equal_approx(float(S["moonshine_run"]["bonus"][4]["mechanics"]["still_hot_share"]), 0.25), "Moonshine Run: Still Hot on every fourth unit")
 	check(not S.has("foundry") and S.has("boiler_room"), "the Foundry Rig is retired into the Boiler Room (v0.9.24)")
 	check(S["glacier"]["bonus"][4]["mechanics"].has("pent_set") and not S["glacier"]["bonus"][4]["stats"].has("heat_pct"), "Glacier Works: the pause set, no heat cut")

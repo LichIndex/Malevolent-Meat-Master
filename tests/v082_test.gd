@@ -396,6 +396,7 @@ func _scrap_unwanted() -> void:
 	var other := G.make_item(ItemDB.lane_part("lance" if String(gb["lanes"]["nozzle"]) != "lance" else "fan", top), 4, [], "")
 	var key := G.make_item(String(ItemDB.KEYSTONES[ItemDB.KEYSTONES.keys()[0]]["part"]), 2, [], "")
 	G.loot_filter = G.default_loot_filter()           # (the filter is off)
+	G.set_scrap_unwanted(false)                      # (v0.9.24: on from the hire)
 	check(G.loot_keeps(other), "switched off, the loot filter decides (off: everything is kept)")
 	G.set_scrap_unwanted(true)
 	check(G.loot_keeps(wanted) and not G.loot_keeps(other) and G.loot_keeps(key), "on: loot an order wants is kept, the rest is scrapped, keystones kept")
@@ -465,6 +466,7 @@ func _ui() -> void:
 	await _frames(3)
 	var st := mt.find_child("ScrapUnwantedToggle", true, false) as Button
 	check(st != null and mt.find_child("ScrapUnwantedNow", true, false) != null, "SCRAP WHAT NO ORDER WANTS and SHOW THE n IN THE STASH")
+	G.eightball["scrap_unwanted"] = false            # (v0.9.24: on from the hire)
 	st.pressed.emit()
 	await _frames(2)
 	check(bool(G.eightball["scrap_unwanted"]), "switching it on")

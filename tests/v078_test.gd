@@ -159,14 +159,12 @@ func _affixes() -> void:
 	for a in x["affixes"]:
 		vals[a["id"]] = float(a["value"])
 	# (v0.8.9 re-ranged Molten, Greasy and Ionized again: an old save gets both moves, in order)
-	var m089 := G._affix_rerange("molten", 0.2 / 1.6) * 1.6
-	var g089 := G._affix_rerange("greasy", 0.2 / 1.6) * 1.6
-	check(absf(vals["molten"] - m089) < 0.002 and absf(vals["greasy"] - g089) < 0.002 and is_equal_approx(vals["potent"], 0.2),
-		"an older save's rolls move to the same place in the new ranges (Molten 45%% -> 20%% -> %.3f)" % m089)
+	check(not vals.has("molten") and not vals.has("greasy") and vals.has("potent"),
+		"an older save's rolls move through every rescale: its Molten and Greasy fold into Potent (v0.9.24) %s" % str(vals))
 	G.save_path = TEST_SAVE
 	G.save_game()
 	G._load_file(TEST_SAVE)
-	check(absf(float(G.find_item(int(it["uid"]))["affixes"][0]["value"]) - m089) < 0.002, "and only once")
+	check(absf(float(G.find_item(int(it["uid"]))["affixes"][0]["value"]) - vals["potent"]) < 0.002, "and only once")
 
 
 # ----------------------------------------------------------------------- exotics

@@ -104,7 +104,7 @@ func _rows() -> void:
 	await _frames()
 	var pips_ok := r0.pips_filled() == 0
 	for i in by_tier.size():
-		if by_tier[i].pips_filled() != i + 1 or by_tier[i].pips.get_child_count() != 4:
+		if by_tier[i].pips_filled() != i + 1 or by_tier[i].pips.get_children().filter(func(c): return c is ColorRect).size() != 4:
 			pips_ok = false
 	check(pips_ok, "four pips, as many green as the tier (a T0 starter none)")
 	var r3: ItemRow = by_tier[2]

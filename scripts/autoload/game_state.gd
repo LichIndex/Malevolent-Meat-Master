@@ -1551,10 +1551,13 @@ func item_slot(it: Dictionary) -> String:
 func item_lane(it: Dictionary) -> String:
 	if it.is_empty():
 		return ""
+	var p := ItemDB.part_def(it.get("base", ""))
+	if p.has("set"):
+		return String(p.get("lane", ""))         # v0.9.24: a set piece's lane is fixed in its definition (an old save's rolled lane is ignored)
 	var l: String = it.get("lane", "")
 	if l != "":
 		return l
-	return ItemDB.part_def(it.get("base", "")).get("lane", "")
+	return String(p.get("lane", ""))
 
 
 ## Tier 0-4: a set piece remembers the tier it dropped at; other parts take their base's tier.
@@ -5016,7 +5019,15 @@ func eightball_craft_plan(ad: Dictionary) -> Array:
 			taken[sl] = true
 		if not SetDB.SETS.has(sid) or have >= int(st["need"]):
 			continue
-		for piece in SetDB.SETS[sid]["pieces"]:
+		# v0.9.24: a piece's lane is fixed, so the pieces whose lane is the build's for their slot come first
+		var ordered: Array = (SetDB.SETS[sid]["pieces"] as Array).duplicate()
+		ordered.sort_custom(func(a, b):
+			var sa := String(ItemDB.part_def(a).get("slot", ""))
+			var sb := String(ItemDB.part_def(b).get("slot", ""))
+			var ma := String(ItemDB.part_def(a).get("lane", "")) == String(ad["lanes"].get(sa, ""))
+			var mb := String(ItemDB.part_def(b).get("lane", "")) == String(ad["lanes"].get(sb, ""))
+			return ma and not mb)
+		for piece in ordered:
 			if have >= int(st["need"]):
 				break
 			var slot := String(ItemDB.part_def(piece).get("slot", ""))
