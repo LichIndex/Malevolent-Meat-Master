@@ -371,6 +371,8 @@ func _process(delta: float) -> void:
 			_steady = false
 		# v0.9.9 (the hold limit): a hold heats the gun at least heat_cap / HOLD_MAX_SECONDS a second
 		var unit_heat := units * float(prof["heat"])
+		if mech("afterburner") > 0.0 and heat >= heat_cap * 0.75:
+			unit_heat *= 0.5                                   # v0.9.24: Afterburner: hot units make half the heat
 		_streak_t += delta
 		_streak_heat += unit_heat
 		var floor_add := maxf(0.0, _streak_t * heat_cap / Balance.HOLD_MAX_SECONDS - _streak_heat - _streak_extra)
