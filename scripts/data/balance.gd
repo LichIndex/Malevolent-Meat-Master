@@ -419,6 +419,10 @@ static var TUNE_REACTIONS := 1.0        # v0.9.4: every fuel reaction's strength
 static var REACT_POWER := 0.6
 static var TUNE_SPEED := 1.0            # mutant walking speed
 static var TUNE_REP := 1.0              # every reputation gain
+## v0.9.24 (the parts): what a build's layers are worth. Set bonus stat lines and keystone benefit lines
+## are multiplied by these (the lab's knobs; the mechanics behind a set or a keystone aren't).
+static var SET_STAT_SCALE := 1.0
+static var KEYSTONE_LINE_SCALE := 1.0
 static var TUNE_SELL := 1.0             # the counter's speed
 static var TUNE_PRICE := 1.0            # what a cut sells for
 ## Crafting and blueprint prices, per currency (cash = Energy Sprinkles).
