@@ -59,19 +59,20 @@ const HEAT_COOL_DELAY := 0.5
 static var HEAT_CUT_FLOOR := 0.3
 ## v0.9.21: hard caps on the total multiplier from every source (parts, sets, keystones, tempers, feasts
 ## and the Emporium), applied last; the flamethrower sheet marks a stat sitting on its cap CAPPED.
-const CAP_FLOW_PCT := 1.5              # flow at most +150%
-const CAP_POTENCY_PCT := 2.0           # stack damage at most +200%
-const CAP_COND_PCT := 1.0              # each conditional stack line (hot, far, close, elite) at most +100%
-const CAP_BURN_PCT := 2.0              # burn duration at most +200%
-const CAP_CAPACITY_PCT := 3.0          # tank capacity at most +300%
-const CAP_REGEN_PCT := 3.0             # fuel regen at most +300%
-const CAP_COOL_PCT := 1.5              # cooling at most +150%
-const CAP_HEAT_CAP_PCT := 1.0          # heat cap at most +100%
-const CAP_RANGE_MULT := 2.0            # range at most twice the nozzle's own
-const CAP_CONE_DEG := 150.0            # a cone at most 150 degrees (a ring nozzle is its own thing)
-const SWAP_TIME_FLOOR := 0.25          # s
-const CAP_ECON_MULT := 3.0             # meat value, counter price, reputation, drops, Shards, hauls: at most x3 total
-const CAP_FLUX := 10                   # Flux from one contract or boss
+## (v0.9.24: static vars, so the lab can try them.)
+static var CAP_FLOW_PCT := 1.5              # flow at most +150%
+static var CAP_POTENCY_PCT := 2.0           # stack damage at most +200%
+static var CAP_COND_PCT := 1.0              # each conditional stack line (hot, far, close, elite) at most +100%
+static var CAP_BURN_PCT := 2.0              # burn duration at most +200%
+static var CAP_CAPACITY_PCT := 3.0          # tank capacity at most +300%
+static var CAP_REGEN_PCT := 3.0             # fuel regen at most +300%
+static var CAP_COOL_PCT := 1.5              # cooling at most +150%
+static var CAP_HEAT_CAP_PCT := 1.0          # heat cap at most +100%
+static var CAP_RANGE_MULT := 2.0            # range at most twice the nozzle's own
+static var CAP_CONE_DEG := 150.0            # a cone at most 150 degrees (a ring nozzle is its own thing)
+static var SWAP_TIME_FLOOR := 0.25          # s
+static var CAP_ECON_MULT := 3.0             # meat value, counter price, reputation, drops, Shards, hauls: at most x3 total
+static var CAP_FLUX := 10                   # Flux from one contract or boss
 static var HOLD_MAX_SECONDS := 15.0
 static var LOCKOUT_SECONDS := 2.0
 ## v0.9.9: Flashpoint lands a stack's whole burn at once, at this many times its total.
