@@ -11,7 +11,7 @@ signal wallet_changed                # v0.8.3: only amounts changed (Sprinkles, 
 signal notify(text: String, color: Color)
 signal cat_fived(res: Dictionary)          # v0.9.7: the High-Five Machine high-fived a cat
 
-const SAVE_PATH := "user://meatmaster_v0929_save.json"
+const SAVE_PATH := "user://meatmaster_v0930_save.json"
 ## v0.7.10: three save slots. Slot 1 is SAVE_PATH; slots 2 and 3 add "_2" and "_3" before ".json"
 ## (slot_path). The slot last played is remembered in Settings (save_slot).
 const SLOT_COUNT := 3
@@ -517,6 +517,7 @@ func _set_aside(path: String) -> String:
 ## Saves from earlier versions, newest first: label, user folder, file, save version.
 ## Each version keeps its own user folder, so playing one never touches another.
 const OLD_SAVES := [
+	["v0.9.29", "MalevolentMeatMaster_v0929", "meatmaster_v0929_save.json", 3, 3],
 	["v0.9.28", "MalevolentMeatMaster_v0928", "meatmaster_v0928_save.json", 3, 3],
 	["v0.9.27", "MalevolentMeatMaster_v0927", "meatmaster_v0927_save.json", 3, 3],
 	["v0.9.26", "MalevolentMeatMaster_v0926", "meatmaster_v0926_save.json", 3, 3],
@@ -2334,10 +2335,12 @@ func loot_keeps(it: Dictionary, f: Dictionary = {}) -> bool:
 	if it.is_empty():
 		return true
 	if scrap_unwanted_on():                    # v0.8.2: SCRAP WHAT NO ORDER WANTS overrides the filter
-		return ItemDB.part_def(it.get("base", "")).has("keystone") or is_exotic(it) or any_order_wants(it)
+		return ItemDB.part_def(it.get("base", "")).has("keystone") or is_exotic(it) or item_tier(it) > Balance.TOP_DROP_TIER or any_order_wants(it)
 	if not bool(f.get("on", false)):
 		return true
 	if ItemDB.part_def(it.get("base", "")).has("keystone"):
+		return true
+	if item_tier(it) > Balance.TOP_DROP_TIER:  # v0.9.28: a T5 part is crafted, never loot; the filter's tiers don't reach it
 		return true
 	if any_order_wants(it):                    # v0.7.12 / v0.8.2: what any order wants
 		return true
@@ -7546,7 +7549,7 @@ func crew_send(id: int, dest: String, threat: int, minutes: int) -> bool:
 				 "hold": hold, "odds": crew_odds(hold, threat), "kills": crew_trip_kills(hold, threat, minutes, String(e.get("trait", ""))),
 				 "seed": rng.randi()}
 	notify.emit("%s heads out to %s (threat %d)" % [e["name"], WorldDB.DESTINATIONS[dest]["name"], threat], UITheme.ACCENT)
-	_note("CREW", "%s sent: %s T%d for %dm; kit holds %.1f, odds %d%%, ~%d kills, kit: %s" % [e["name"], dest, threat, minutes, hold, int(round(float(e["trip"]["odds"]) * 100)), int(e["trip"]["kills"]), _crew_kit_text(e)])
+	_note("CREW", "%s sent: %s T%d for %dm; holds %.1f, odds %d%%, ~%d kills (%s)" % [e["name"], dest, threat, minutes, hold, int(round(float(e["trip"]["odds"]) * 100)), int(e["trip"]["kills"]), _crew_kit_text(e)])
 	_commit()
 	return true
 
@@ -7790,15 +7793,9 @@ func crew_report_brief(rep: Dictionary) -> String:
 
 
 ## v0.7.1: a cat's kit in one line for the debug log.
+## v0.9.29: what makes the cat, for the debug log (cats wear no parts).
 func _crew_kit_text(e: Dictionary) -> String:
-	var bits := []
-	for slot in ItemDB.SLOTS:
-		var it := find_item(int(e["equipped"].get(slot, 0)))
-		bits.append("%s=%s" % [slot, "bare" if it.is_empty() else "%s T%d q%d" % [item_lane(it) if item_lane(it) != "" else it["base"], item_tier(it), int(it["quality"])]])
-	var tk := []
-	for t in e["tanks"]:
-		tk.append(String(t["fuel"]))
-	return "%s, tanks %s" % [" ".join(PackedStringArray(bits)), str(tk)]
+	return "%s, %s, training %d" % [String(e.get("coat", "")), String(e.get("trait", "")), int(upgrades.get("crew", 0))]
 
 
 ## v0.7.1: what a save holds, in one line for the debug log.

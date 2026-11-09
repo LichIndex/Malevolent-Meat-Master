@@ -1,0 +1,70 @@
+extends Node
+## v0.9.30 checks (the sweep): the build's identity; a crafted T5 part is kept past the loot filter and
+## SCRAP WHAT NO ORDER WANTS; the guide.
+##   godot --headless --path . res://tests/v0930_test.tscn
+
+const TEST_SAVE := "user://v0930_test_save.json"
+
+var passed := 0
+var failed := 0
+
+
+func check(cond: bool, what: String) -> void:
+	if cond:
+		passed += 1
+		print("PASS ", what)
+	else:
+		failed += 1
+		print("FAIL ", what)
+
+
+func _ready() -> void:
+	GameState.save_path = TEST_SAVE
+	GameState.slot_base = TEST_SAVE
+	_identity()
+	_t5_kept()
+	GameState.autosave = false
+	var real := ProjectSettings.globalize_path(TEST_SAVE)
+	for f in DirAccess.get_files_at(real.get_base_dir()):
+		if f.begins_with(real.get_file().trim_suffix(".json")):
+			DirAccess.remove_absolute(real.get_base_dir().path_join(f))
+	print("v0.9.30 checks: %d passed, %d failed" % [passed, failed])
+	get_tree().quit(1 if failed > 0 else 0)
+
+
+func _identity() -> void:
+	var dir := String(ProjectSettings.get_setting("application/config/custom_user_dir_name"))
+	check(dir == "MalevolentMeatMaster_v0930" and GameState.SAVE_PATH == "user://meatmaster_v0930_save.json", "this build keeps its own save folder and file")
+	var e: Array = GameState.OLD_SAVES[GameState.OLD_SAVES.find_custom(func(x): return str(x[0]) == "v0.9.29")]
+	check(str(GameState.OLD_SAVES[0][0]) == "v0.9.29" and str(e[2]) == "meatmaster_v0929_save.json" and e.size() == 5 and int(e[4]) == 3, "a v0.9.29 save is offered, slot by slot")
+	check(Wiki._version() == "v0.9.30", "the guide is for this build")
+	var mm := (load("res://scenes/main_menu.tscn") as PackedScene).instantiate()
+	check((mm.get_node("Footer") as Label).text.begins_with("v0.9.30"), "the main menu says this build")
+	mm.free()
+
+
+func _t5_kept() -> void:
+	var G := GameState
+	G.new_game()
+	G.stats["best_threat"] = 24
+	G.loot_filter = G.default_loot_filter()
+	G.loot_filter["on"] = true
+	G.loot_filter["tiers"] = [4]
+	G.loot_filter["keep_mal"] = false
+	var t5 := G.make_item("line_gusher_t5", 1, [], "")
+	var t4 := G.make_item("line_gusher_t4", 1, [], "")
+	var t3 := G.make_item("line_gusher_t3", 1, [], "")
+	G.stash.append(t5)
+	G.stash.append(t4)
+	G.stash.append(t3)
+	check(G.loot_keeps(t5) and G.loot_keeps(t4) and not G.loot_keeps(t3), "the loot filter keeps a T5 part whatever its tiers say")
+	G.salvage_by_filter()
+	check(not G.find_item(int(t5["uid"])).is_empty() and G.find_item(int(t3["uid"])).is_empty(), "SALVAGE NOW scraps the T3 and leaves the T5")
+	G.hire_eightball()
+	G.order_ad(String(BuildAds.ids()[0]))
+	G.set_scrap_unwanted(true)
+	check(G.scrap_unwanted_on() and G.loot_keeps(t5) and G.loot_keeps(t4) == G.any_order_wants(t4), "SCRAP WHAT NO ORDER WANTS keeps a T5 too (a T4 only if the order wants it)")
+	G.scrap_unwanted_now()
+	check(not G.find_item(int(t5["uid"])).is_empty(), "so SCRAP NOW leaves it")
+	G.set_scrap_unwanted(false)
+	G.reset_loot_filter()
