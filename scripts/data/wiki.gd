@@ -349,7 +349,7 @@ static func _start() -> String:
 	L.append("- Brew **Basic Rub** or **Backyard Glaze** with whatever ingredients you have, sauce the meat, and let the smoker and counter turn it into ◆.")
 	L.append("- Spend ◆ in the **Craft** tab on better parts, and on **armor** in the Loadout tab. Scrap the salvage you won't wear: it teaches you new lanes.")
 	L.append("- Reach threat %d anywhere to open the **Rust Flats**; threat %d opens tier 2 parts." % [int(WorldDB.DESTINATIONS["rust_flats"]["unlock"]["threat"]), int(Balance.TIER_UNLOCK[2])])
-	L.append("- Watch the heat bar. At 100% the gun locks out for 2 s while it vents; a hold from cold lasts about 15 s.")
+	L.append("- Watch the heat bar. At 100% you have a choice (v0.9.25): hold on and the gun **redlines**, firing at half flow while the heat burns the pig (1 armor a second, then HP), or let go and it locks out for 2 s while it vents. A hold from cold lasts about 15 s.")
 	return "\n".join(L)
 
 
@@ -388,13 +388,16 @@ static func _runs() -> String:
 	L.append("")
 	L.append("### Elites")
 	L.append("- %s chance a spawn, +%s a threat level. They have %s the pools and an ELITE tag." % [_pp(Balance.ELITE_CHANCE_BASE), _pp(Balance.ELITE_CHANCE_PER_THREAT), _x(Balance.ELITE_POOL_MULT)])
+	L.append("- **Waves are announced** (v0.9.25): %d s before a wave comes, the right edge of the screen says what is in it (◈ shielded, ▣ armored, ● flesh) and, when another tank you carry does more to it, which to swap to. The swap is the read: a fuel on the wrong pool is **x0.25** (Lard, Napalm and Fryer Oil on shields or armor, Thermite on shields, Ion Gel on armor; they were x0.4 to x0.6), Hooch and Rad Syrup are the generalists." % int(Balance.WAVE_WARN))
 	L.append("- They always drop 2 cuts, triple materials and a part: %s of the time a set piece, otherwise salvage from 2 threat levels higher (gear thinning applies)." % _p(Balance.ELITE_SET_CHANCE, false))
 	L.append("")
 	L.append("### Start threat")
-	L.append("- On the Map, **START THREAT** lets a run begin at a higher threat, skipping the easy opening waves (and their drops). It reaches up to your best threat at that destination minus %d. The smoker still needs %d s of survival from the start." % [int(Balance.START_THREAT_GAP), int(Balance.COOK_TIME)])
+	L.append("- On the Map, **START THREAT** lets a run begin at a higher threat, skipping the easy opening waves (and their drops). It reaches up to your best threat at that destination minus %d (v0.9.25: was 7), and a dial start opens with a **warm-up wave**: for its first %d s every kill pays %s meat. The smoker still needs %d s of survival from the start." % [int(Balance.START_THREAT_GAP), int(Balance.THREAT_INTERVAL), _x(Balance.WARMUP_MEAT), int(Balance.COOK_TIME)])
+	L.append("- **A mutator a run** (v0.9.25): from best threat %d at a place, the Map offers one mutator of your choice for the run (Armored Season, Elite Pack, Heat Wave, Static Front or Swarm; see Infested runs) for **+%d%% drops and meat**. It stays picked until you change it; the Infested rule past %d adds its own on top." % [int(Balance.MUTATOR_PICK_FROM), int(round(Balance.MUTATOR_PICK_BONUS * 100.0)), EndgameDB.INFESTED_FROM])
 	L.append("")
 	L.append("### Getting out, and dying")
 	L.append("- **E** starts the truck under you. Its engine takes %d s to catch; the fight (and the threat) goes on until it does, then it drives you home. Survive and everything comes home." % int(Balance.EXTRACTION_TIME))
+	L.append("- **The horn** (v0.9.25): %d s before the truck comes it sounds, calling a dense wave (%s a wave's worth), and until the truck arrives every kill pays **%s meat**: the last seconds of a run are all in. Press **E again** before the horn for a **quiet exit**: no horn, no wave, plain meat. The Shoggoth's runs are loud." % [int(Balance.HOT_WINDOW), _x(Balance.HOT_WAVE_MULT), _x(Balance.HOT_MEAT)])
 	L.append("- The result screen sums the run up (salvage as a count by tier). **Enter**, **Space** or **E** goes back to the Smokehouse.")
 	L.append("- **If you die** (or abandon the run): the raw meat, fried cuts, salvage and any blueprint are lost, and you lose %s + %s per threat level (up to %s) of the run's materials, ingredients and Mutagen. The smoker's load comes out overcooked (worth %s)." % [
 		_p(Balance.MAT_DEATH_LOSS_BASE, false), _p(Balance.MAT_DEATH_LOSS_PER_THREAT, false), _p(Balance.MAT_DEATH_LOSS_MAX, false), _x(Balance.OVERCOOKED_MULT)])

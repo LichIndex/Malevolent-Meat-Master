@@ -194,7 +194,7 @@ func _ready() -> void:
 		threat_level = int(threat)
 		for lvl in range(EndgameDB.INFESTED_FROM + 1, threat_level + 1):
 			_add_mutator(_pick_mutator())
-	elif not sim and GameState.run_start_threat(dest_id) > 0:
+	elif GameState.run_start_threat(dest_id) > 0:                    # (v0.9.25: a sim run with the dial set takes it too, for the tests)
 		# v0.7.7: the map's START THREAT dial skips the opening waves (the smoker still needs
 		# COOK_TIME of survival: it counts from here). v0.8.4: an 8-Ball run may pick it itself.
 		start_threat = GameState.run_start_threat(dest_id)
@@ -206,7 +206,7 @@ func _ready() -> void:
 			_add_mutator(_pick_mutator())
 		_early_banner = ["%s · STARTING AT THREAT %d · WARM-UP WAVE: DOUBLE MEAT FOR %d S" % [String(dest["name"]).to_upper(), start_threat, int(Balance.THREAT_INTERVAL)], UITheme.HOT, 2.4]
 	# v0.9.25: the mutator the Map offered for this run (from best threat MUTATOR_PICK_FROM here): +25% drops and meat
-	if not gauntlet and not sim and GameState.mutator_offered(dest_id) and GameState.run_mutator != "" and EndgameDB.MUTATORS.has(GameState.run_mutator):
+	if not gauntlet and GameState.mutator_offered(dest_id) and GameState.run_mutator != "" and EndgameDB.MUTATORS.has(GameState.run_mutator):
 		chosen_mutator = GameState.run_mutator
 		_add_mutator(chosen_mutator, true)
 	elif sim and sim_mutator != "" and EndgameDB.MUTATORS.has(sim_mutator):
