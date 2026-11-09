@@ -50,6 +50,7 @@ var rotate_min := 0.6
 ## out for hold_lock seconds (it never should: the bot vents first).
 var hold_budget := 0.0
 var hold_lock := 2.0
+var redline := true                  # v0.9.25: in a panic, with armor to burn, hold the trigger past 100% (half flow, 1 armor a second)
 
 var run: RunController
 var _aim_t := 0.0
@@ -133,6 +134,9 @@ func step(delta: float) -> void:
 			elif th._cooker_cd <= 0.0:
 				stop = 1.01                   # let it hit 100% and open the window
 				panic_stop = 1.01
+	if redline and panic and p.temp_hp >= 1.0 and th.mech("pressure_cooker") <= 0.0:
+		stop = 1.01                               # v0.9.25: ride the redline while the armor holds
+		panic_stop = 1.01
 	var hf: float = th.heat / maxf(1.0, th.heat_cap)
 	if hold_budget > 0.0:
 		hf = maxf(hf, _vheat)

@@ -119,6 +119,11 @@ func cooker_open() -> bool:
 	return _cooker_t > 0.0
 
 
+## v0.9.25: firing on past 100% heat (half flow, the pig burning).
+func redline() -> bool:
+	return firing and overheated() and not cooker_open()
+
+
 ## v0.9.9: the gun is locked out (it hit 100% heat) and venting.
 func locked_out() -> bool:
 	return _lock > 0.0
@@ -421,7 +426,7 @@ func _process(delta: float) -> void:
 				blood_cost.emit(pts)
 		_check_cooker()
 		if overheated() and not cooker_open():
-			_start_lock()
+			overheating.emit(delta)                     # v0.9.25: the redline: holding at 100% burns the pig, no lockout
 	else:
 		if trigger and not tanks.is_empty() and fuel[active] < cost and not dry and swap_t <= 0.0:
 			dry = true
@@ -431,7 +436,12 @@ func _process(delta: float) -> void:
 		if not trigger:
 			dry = false
 		if firing and not trigger:
-			_try_vent()
+			if overheated() and not cooker_open():
+				_start_lock()                           # v0.9.25: let go above 100%: the lockout
+			else:
+				_try_vent()
+		elif firing and overheated() and not cooker_open():
+			_start_lock()                               # (the tank ran dry or a swap took the gun off the redline)
 		firing = false
 		_acc = 0.0
 		_spool_t = 0.0
@@ -523,7 +533,11 @@ func _unit_is_free() -> bool:
 func _flow_mult() -> float:
 	var m := 1.0
 	var ab := mech("afterburner")
-	if ab > 0.0:                                   # v0.9.24: Afterburner: flow climbs with heat from 50% up, no slowdown
+	if firing and overheated() and not cooker_open():
+		m *= Balance.REDLINE_FLOW                  # v0.9.25: the redline: half flow while held at 100% (in place of the warm slowdown; Afterburner's climb still counts)
+		if ab > 0.0:
+			m *= ab
+	elif ab > 0.0:                                 # v0.9.24: Afterburner: flow climbs with heat from 50% up, no slowdown
 		var share := heat / maxf(1.0, heat_cap)
 		if share > 0.5:
 			m *= lerpf(1.0, ab, (share - 0.5) / 0.5)

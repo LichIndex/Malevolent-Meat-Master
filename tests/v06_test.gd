@@ -130,16 +130,16 @@ func _content() -> void:
 	# every set bonus text quotes its own numbers
 	var s := SetDB.SETS
 	check(absf(float(s["grease"]["bonus"][2]["stats"]["potency_pct"]) - 0.6) < 1e-6 and String(s["grease"]["bonus"][2]["text"]).contains("60%"), "Grease 2pc +60% on every fuel (v0.7.8; was Lard +85%)")
-	check(int(s["grease"]["bonus"][4]["mechanics"]["explode_stacks"]) == 2 and String(s["grease"]["bonus"][4]["text"]).contains("2 stacks"), "Grease Bomb 2 stacks")
-	check(int(s["tesla"]["bonus"][4]["mechanics"]["chain"]) == 3 and String(s["tesla"]["bonus"][4]["text"]).contains("3 nearby"), "Arc chains to 3 (v0.9.9)")
-	check(int(s["meltdown"]["bonus"][4]["mechanics"]["critical_mass"]) == 80 and String(s["meltdown"]["bonus"][4]["text"]).contains("80+"), "Critical Mass at 80 stacks (v0.9.9)")
-	check(absf(float(s["deep_fryer"]["bonus"][4]["mechanics"]["battered_cap"]) - 1.2) < 1e-6 and String(s["deep_fryer"]["bonus"][4]["text"]).contains("+120%"), "Battered caps at +120% (v0.9.9; was +100%)")
+	check(int(s["grease"]["bonus"][4]["mechanics"]["explode_stacks"]) == 6 and String(s["grease"]["bonus"][4]["text"]).contains("6 stacks"), "Grease Fire 6 stacks (v0.9.24; 2 before)")
+	check(int(s["tesla"]["bonus"][4]["mechanics"]["chain"]) == 6 and String(s["tesla"]["bonus"][4]["text"]).contains("6 nearby"), "Arc chains to 6 (v0.9.24; 3 from v0.9.9)")
+	check(int(s["meltdown"]["bonus"][4]["mechanics"]["critical_mass"]) == 30 and String(s["meltdown"]["bonus"][4]["text"]).contains("30+"), "Critical Mass at 30 stacks (v0.9.24; 80 from v0.9.9)")
+	check(absf(float(s["deep_fryer"]["bonus"][4]["mechanics"]["battered_cap"]) - 3.0) < 1e-6 and String(s["deep_fryer"]["bonus"][4]["text"]).contains("+300%"), "Battered caps at +300% (v0.9.24; +120% from v0.9.9)")
 	check(not s.has("thrift_shop") and absf(float(s["slow_cooker"]["bonus"][4]["stats"]["potency_pct"]) - 0.57) < 1e-6, "the Thrift Shop is retired into the Slow Cooker (v0.9.24); Slow Cooker 4pc +57% on every fuel")
 	check(not s.has("cocktail_hour") and s.has("moonshine_run"), "Cocktail Hour is retired into Moonshine Run (v0.9.24)")
 	check(String(s["boiler_room"]["bonus"][4]["text"]).contains("once per %d s" % int(Balance.COOKER_CD)) and String(s["boiler_room"]["bonus"][4]["text"]).contains("%d s with" % int(Balance.COOKER_TIME)) and String(s["boiler_room"]["bonus"][4]["text"]).contains("+%d%% flow" % int(round(Balance.COOKER_FLOW * 100.0))), "Pressure Cooker text matches its numbers")
 	check(String(EffectMechanics.MECHANICS["pressure_cooker"]["desc"]).contains("once per %d s" % int(Balance.COOKER_CD)), "and so does its tooltip")
 	check(not s["glacier"]["bonus"][4]["mechanics"].has("shatter") and not String(s["glacier"]["bonus"][4]["text"]).contains("shatter"), "Frost Napalm no longer shatters")
-	check(not s["bandolier"]["bonus"][4]["stats"].has("potency_pct") and absf(float(s["bandolier"]["bonus"][3]["mechanics"]["swap_bonus"]) - 0.15) < 1e-6, "Bandolier: a bonus after a swap (v0.9.9), Quick Draw without the refund")
+	check(not s["bandolier"]["bonus"][4]["stats"].has("potency_pct") and absf(float(s["bandolier"]["bonus"][3]["mechanics"]["swap_bonus"]) - 0.5) < 1e-6, "Bandolier: +50% after a swap (v0.9.24; 15% from v0.9.9), Quick Draw without the refund")
 	check(absf(float(s["hellmouth"]["bonus"][3]["stats"]["potency_pct"]) - 0.3) < 1e-6 and String(s["hellmouth"]["bonus"][3]["text"]).contains("30%"), "Hellmouth 3pc: +30% stack damage (v0.9.9; it ran 30% cooler)")
 	var all_ok := true
 	for sid in s:
@@ -175,7 +175,7 @@ func _p06() -> String:
 ## v0.6.1: the v0.6 save is the first one offered for import.
 func _import_v06() -> void:
 	var G := GameState
-	var hidden_newer := SaveHider.hide(["v0.6.1", "v0.6.2", "v0.6.3", "v0.6.4", "v0.6.5", "v0.6.6", "v0.6.7", "v0.6.8", "v0.6.9", "v0.6.10", "v0.7.0", "v0.7.1", "v0.7.2", "v0.7.3", "v0.7.4", "v0.7.5", "v0.7.6", "v0.7.7", "v0.7.8", "v0.7.9", "v0.7.10", "v0.7.11", "v0.7.12", "v0.8.0", "v0.8.1", "v0.8.2", "v0.8.3", "v0.8.4", "v0.8.5", "v0.8.6", "v0.8.7", "v0.8.8", "v0.8.9", "v0.9.0", "v0.9.1", "v0.9.2", "v0.9.3", "v0.9.4", "v0.9.5", "v0.9.6", "v0.9.7", "v0.9.8", "v0.9.9", "v0.9.10", "v0.9.11", "v0.9.12", "v0.9.13", "v0.9.14", "v0.9.15", "v0.9.16", "v0.9.17", "v0.9.18", "v0.9.19", "v0.9.20", "v0.9.21", "v0.9.22", "v0.9.23"])     # v0.6.2 offers a v0.6.1 save first
+	var hidden_newer := SaveHider.hide(["v0.6.1", "v0.6.2", "v0.6.3", "v0.6.4", "v0.6.5", "v0.6.6", "v0.6.7", "v0.6.8", "v0.6.9", "v0.6.10", "v0.7.0", "v0.7.1", "v0.7.2", "v0.7.3", "v0.7.4", "v0.7.5", "v0.7.6", "v0.7.7", "v0.7.8", "v0.7.9", "v0.7.10", "v0.7.11", "v0.7.12", "v0.8.0", "v0.8.1", "v0.8.2", "v0.8.3", "v0.8.4", "v0.8.5", "v0.8.6", "v0.8.7", "v0.8.8", "v0.8.9", "v0.9.0", "v0.9.1", "v0.9.2", "v0.9.3", "v0.9.4", "v0.9.5", "v0.9.6", "v0.9.7", "v0.9.8", "v0.9.9", "v0.9.10", "v0.9.11", "v0.9.12", "v0.9.13", "v0.9.14", "v0.9.15", "v0.9.16", "v0.9.17", "v0.9.18", "v0.9.19", "v0.9.20", "v0.9.21", "v0.9.22", "v0.9.23", "v0.9.24"])     # v0.6.2 offers a v0.6.1 save first
 	var p06 := _p06()
 	var backup := ""
 	if FileAccess.file_exists(p06):
@@ -201,7 +201,7 @@ func _import_v06() -> void:
 func _import_v05() -> void:
 	var G := GameState
 	# v0.6.1: a real v0.6 save would be offered first; set it aside for this check
-	var hidden_newer := SaveHider.hide(["v0.6.1", "v0.6.2", "v0.6.3", "v0.6.4", "v0.6.5", "v0.6.6", "v0.6.7", "v0.6.8", "v0.6.9", "v0.6.10", "v0.7.0", "v0.7.1", "v0.7.2", "v0.7.3", "v0.7.4", "v0.7.5", "v0.7.6", "v0.7.7", "v0.7.8", "v0.7.9", "v0.7.10", "v0.7.11", "v0.7.12", "v0.8.0", "v0.8.1", "v0.8.2", "v0.8.3", "v0.8.4", "v0.8.5", "v0.8.6", "v0.8.7", "v0.8.8", "v0.8.9", "v0.9.0", "v0.9.1", "v0.9.2", "v0.9.3", "v0.9.4", "v0.9.5", "v0.9.6", "v0.9.7", "v0.9.8", "v0.9.9", "v0.9.10", "v0.9.11", "v0.9.12", "v0.9.13", "v0.9.14", "v0.9.15", "v0.9.16", "v0.9.17", "v0.9.18", "v0.9.19", "v0.9.20", "v0.9.21", "v0.9.22", "v0.9.23"])
+	var hidden_newer := SaveHider.hide(["v0.6.1", "v0.6.2", "v0.6.3", "v0.6.4", "v0.6.5", "v0.6.6", "v0.6.7", "v0.6.8", "v0.6.9", "v0.6.10", "v0.7.0", "v0.7.1", "v0.7.2", "v0.7.3", "v0.7.4", "v0.7.5", "v0.7.6", "v0.7.7", "v0.7.8", "v0.7.9", "v0.7.10", "v0.7.11", "v0.7.12", "v0.8.0", "v0.8.1", "v0.8.2", "v0.8.3", "v0.8.4", "v0.8.5", "v0.8.6", "v0.8.7", "v0.8.8", "v0.8.9", "v0.9.0", "v0.9.1", "v0.9.2", "v0.9.3", "v0.9.4", "v0.9.5", "v0.9.6", "v0.9.7", "v0.9.8", "v0.9.9", "v0.9.10", "v0.9.11", "v0.9.12", "v0.9.13", "v0.9.14", "v0.9.15", "v0.9.16", "v0.9.17", "v0.9.18", "v0.9.19", "v0.9.20", "v0.9.21", "v0.9.22", "v0.9.23", "v0.9.24"])
 	var p06 := _p06()
 	var hidden06 := p06 + ".v061test"
 	if FileAccess.file_exists(p06):

@@ -11,7 +11,7 @@ signal wallet_changed                # v0.8.3: only amounts changed (Sprinkles, 
 signal notify(text: String, color: Color)
 signal cat_fived(res: Dictionary)          # v0.9.7: the High-Five Machine high-fived a cat
 
-const SAVE_PATH := "user://meatmaster_v0924_save.json"
+const SAVE_PATH := "user://meatmaster_v0925_save.json"
 ## v0.7.10: three save slots. Slot 1 is SAVE_PATH; slots 2 and 3 add "_2" and "_3" before ".json"
 ## (slot_path). The slot last played is remembered in Settings (save_slot).
 const SLOT_COUNT := 3
@@ -130,6 +130,7 @@ var eightball := {}                  # {} = not hired; {on, since, runs, ad, pic
                                      # the targeted-loot pick the build needs; bought = picks bought
 # v0.7.7: a destination's START THREAT dial (up to your best there minus Balance.START_THREAT_GAP)
 var start_dial := {}                 # dest -> threat
+var run_mutator := ""                # v0.9.25: the mutator the Map offers a run (from best threat MUTATOR_PICK_FROM at the place); "" = none
 var glut := 1.0                      # v0.7.7: how much faster than normal the counter is selling (1 = no glut)
 # v0.7.8: exotic parts (ExoticDB): favor to buy their blueprints (earned with reputation, spent
 # without losing levels), the blueprints you own, and the exotic materials they're crafted from
@@ -388,6 +389,7 @@ func _reset_state() -> void:
 	_sale_acc = 0.0
 	eightball = {}
 	start_dial = {}
+	run_mutator = ""
 	glut = 1.0
 	favor = {}
 	for f in WorldDB.FACTIONS:
@@ -435,7 +437,7 @@ func save_game() -> void:
 		"crew": crew, "next_crew_id": next_crew_id,
 		"remote_on": remote_on, "remote_truck": remote_truck,
 		"chef": chef, "chef_acc": _chef_acc, "sale_acc": _sale_acc,
-		"eightball": eightball, "start_dial": start_dial,
+		"eightball": eightball, "start_dial": start_dial, "run_mutator": run_mutator,
 		"favor": favor, "exotic_blueprints": exotic_blueprints, "exo_mats": exo_mats, "affix_ver": AFFIX_VER, "econ_ver": ECON_VER, "meat_farm": meat_farm,
 		"overseer": overseer, "ledger": ledger,
 		"flux": flux, "contracts": contracts, "feast": feast, "feast_auto": feast_auto,
@@ -511,6 +513,7 @@ func _set_aside(path: String) -> String:
 ## Saves from earlier versions, newest first: label, user folder, file, save version.
 ## Each version keeps its own user folder, so playing one never touches another.
 const OLD_SAVES := [
+	["v0.9.24", "MalevolentMeatMaster_v0924", "meatmaster_v0924_save.json", 3, 3],
 	["v0.9.23", "MalevolentMeatMaster_v0923", "meatmaster_v0923_save.json", 3, 3],
 	["v0.9.22", "MalevolentMeatMaster_v0922", "meatmaster_v0922_save.json", 3, 3],
 	["v0.9.21", "MalevolentMeatMaster_v0921", "meatmaster_v0921_save.json", 3, 3],
@@ -975,6 +978,9 @@ func _load_data(d: Dictionary) -> bool:
 		for x in al.slice(-AUTO_LOG_MAX):
 			if x is Dictionary:
 				auto_log.append({"t": float(x.get("t", 0.0)), "who": String(x.get("who", "")), "text": String(x.get("text", ""))})
+	run_mutator = String(d.get("run_mutator", ""))
+	if not EndgameDB.MUTATORS.has(run_mutator):
+		run_mutator = ""
 	start_dial = {}
 	var sd = d.get("start_dial", {})
 	if sd is Dictionary:
@@ -3727,6 +3733,17 @@ func start_dial_max(dest: String) -> int:
 ## The threat a run here starts at (the dial, kept within what's open).
 func start_threat(dest: String) -> int:
 	return clampi(int(start_dial.get(dest, 0)), 0, start_dial_max(dest))
+
+
+## v0.9.25: the Map offers a mutator a run once your best at the place reaches MUTATOR_PICK_FROM.
+func mutator_offered(dest: String) -> bool:
+	return int(best_threat_at.get(dest, 0)) >= Balance.MUTATOR_PICK_FROM
+
+
+func set_run_mutator(id: String) -> void:
+	run_mutator = id if EndgameDB.MUTATORS.has(id) else ""
+	_note("MAP", "run mutator %s" % (run_mutator if run_mutator != "" else "none"))
+	_commit()
 
 
 func set_start_dial(dest: String, v: int) -> void:

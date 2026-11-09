@@ -45,12 +45,12 @@ func _ready() -> void:
 
 func _identity() -> void:
 	var dir := String(ProjectSettings.get_setting("application/config/custom_user_dir_name"))
-	check(dir == "MalevolentMeatMaster_v0924" and GameState.SAVE_PATH == "user://meatmaster_v0924_save.json", "this build keeps its own save folder and file")
+	check(dir in ["MalevolentMeatMaster_v0924", "MalevolentMeatMaster_v0925", "MalevolentMeatMaster_v0926"] and GameState.SAVE_PATH == "user://meatmaster_%s_save.json" % dir.trim_prefix("MalevolentMeatMaster_"), "this build keeps its own save folder and file")
 	var e: Array = GameState.OLD_SAVES[GameState.OLD_SAVES.find_custom(func(x): return str(x[0]) == "v0.9.23")]
-	check(str(GameState.OLD_SAVES[0][0]) == "v0.9.23" and str(e[2]) == "meatmaster_v0923_save.json" and e.size() == 5 and int(e[4]) == 3, "a v0.9.23 save is offered, slot by slot")
-	check(Wiki._version() == "v0.9.24", "the guide is for this build")
+	check(str(GameState.OLD_SAVES[0][0]) in ["v0.9.23", "v0.9.24", "v0.9.25"] and str(e[2]) == "meatmaster_v0923_save.json" and e.size() == 5 and int(e[4]) == 3, "a v0.9.23 save is offered, slot by slot")
+	check(Wiki._version() in ["v0.9.24", "v0.9.25", "v0.9.26"], "the guide is for this build")
 	var mm := (load("res://scenes/main_menu.tscn") as PackedScene).instantiate()
-	check((mm.get_node("Footer") as Label).text.begins_with("v0.9.24"), "the main menu says this build")
+	check((mm.get_node("Footer") as Label).text.begins_with(Wiki._version()), "the main menu says this build")
 	mm.free()
 
 
@@ -293,13 +293,13 @@ func _retune() -> void:
 	check(is_equal_approx(float(FuelDB.FUELS["fuel_thermite"]["mult_health"]), 0.85), "thermite x0.85 against health (was 0.7)")
 	var K := ItemDB.KEYSTONES
 	var dd: Dictionary = K["double_distill"]
-	check(is_equal_approx(float(dd["mechanics"].get("stack_mult", 0.0)), 2.2) and not dd["lines"].any(func(l): return l["stat"] == "potency_pct"),
-		"Double Distill is a x2.2 stack multiplier, not a potency line")
-	check(is_equal_approx(float(dd["mechanics"]["unit_cost"]), 1.5) and dd["lines"].any(func(l): return l["stat"] == "heat_pct"), "and keeps its fuel and heat cost")
+	check(is_equal_approx(float(dd["mechanics"].get("stack_mult", 0.0)), 2.0) and not dd["lines"].any(func(l): return l["stat"] == "potency_pct"),
+		"Double Distill is a x2.0 stack multiplier, not a potency line")
+	check(is_equal_approx(float(dd["mechanics"]["unit_cost"]), 1.25) and dd["lines"].any(func(l): return l["stat"] == "heat_pct"), "for 1.25 fuel a unit and the heat")
 	check(is_equal_approx(float(K["afterburner"]["mechanics"]["afterburner"]), 1.8) and is_equal_approx(float(K["afterburner"]["mechanics"]["lock_mult"]), 2.0), "Afterburner climbs to x1.8, lockout x2")
 	var bl: Dictionary = K["blood_line"]
-	check(is_equal_approx(float(bl["mechanics"].get("blood_mult", 0.0)), 1.5) and int(bl["mechanics"]["blood_line"]) == 90 and bl["lines"].any(func(l): return l["stat"] == "flow_pct" and is_equal_approx(float(l["amount"]), 0.3)),
-		"Blood Line: blood hits x1.5, a point every 90 units, +30% flow")
+	check(is_equal_approx(float(bl["mechanics"].get("blood_mult", 0.0)), 2.0) and int(bl["mechanics"]["blood_line"]) == 90 and bl["lines"].any(func(l): return l["stat"] == "flow_pct" and is_equal_approx(float(l["amount"]), 0.4)),
+		"Blood Line: blood hits x2, a point every 90 units, +40% flow")
 	check(is_equal_approx(float(K["fever_grip"]["mechanics"]["fever"]), 1.4), "Fever Grip 1.4 (+7% per 5% heat)")
 	check(is_equal_approx(float(K["backdraft_ring"]["mechanics"]["ring_radius"]), 390.0) and String(K["backdraft_ring"]["rule"]).contains("thumb"), "Backdraft Ring unchanged, the keystone for playing by thumb")
 	check(EffectMechanics.MECHANICS.has("stack_mult") and EffectMechanics.MECHANICS.has("blood_mult") and EffectMechanics.SIMPLE.has("stack_mult") and EffectMechanics.SIMPLE.has("blood_mult"), "the two new mechanics are registered")
@@ -320,4 +320,35 @@ func _retune() -> void:
 	check(is_equal_approx(th._flow_mult(), Balance.HEAT_WARN_FLOW), "without it the warm slowdown still applies")
 	th.free()
 	var md := Wiki.markdown()
-	check(md.contains("playing by touch") and md.contains("x2.2"), "the guide tells the retune")
+	check(md.contains("playing by touch") and md.contains("x2.0"), "the guide tells the retune")
+	# the sets' 4-piece mechanics carry the set
+	var S := SetDB.SETS
+	check(int(S["grease"]["bonus"][4]["mechanics"]["explode_stacks"]) == 6 and is_equal_approx(float(S["deep_fryer"]["bonus"][4]["mechanics"]["battered"]), 0.08) and is_equal_approx(float(S["deep_fryer"]["bonus"][4]["mechanics"]["battered_cap"]), 3.0)
+		and int(S["tesla"]["bonus"][4]["mechanics"]["chain"]) == 6 and is_equal_approx(float(S["tesla"]["bonus"][4]["mechanics"]["chain_bonus"]), 1.0) and int(S["meltdown"]["bonus"][4]["mechanics"]["critical_mass"]) == 30
+		and is_equal_approx(float(S["glacier"]["bonus"][4]["mechanics"]["pent_set"]), 0.6) and is_equal_approx(float(S["glacier"]["bonus"][3]["mechanics"]["chill"]), 0.3)
+		and is_equal_approx(float(S["moonshine_run"]["bonus"][4]["mechanics"]["still_hot_share"]), 0.5) and is_equal_approx(float(S["bandolier"]["bonus"][3]["mechanics"]["swap_bonus"]), 0.5),
+		"the 4-piece mechanics were raised (Grease Fire 6, Battered 8% to 300%, Arc 6 at double, Critical Mass 30, Cold Start 60%, Still Hot every other, Bandolier swap 50%)")
+	for sid in S:
+		for n in [2, 3, 4]:
+			var b: Dictionary = S[sid]["bonus"][n]
+			check(not String(b["text"]).is_empty(), "%s %d-piece has text" % [sid, n])
+	# the forty ads, re-picked and measured under the retune
+	var ads := BuildAds.all()
+	check(ads.size() == 40, "forty ads")
+	var flash := 0
+	var exo := 0
+	var keys := {}
+	for a in ads:
+		if a["key"] and a["key"][1] == "flashpoint":
+			flash += 1
+		if a["key"]:
+			keys[a["key"][1]] = true
+		if not a["upgrade"].is_empty():
+			exo += 1
+		check(float(a["lab"]) >= 22.0 and float(a["lab"]) <= 29.0, "%s lab %.2f in the band" % [a["id"], float(a["lab"])])
+	check(flash <= 20 and keys.size() >= 5, "Flashpoint on %d of 40 (was 27), %d keystones in use" % [flash, keys.size()])
+	check(exo == 40, "every ad has an exotic upgrade worth 0.1 or more (%d)" % exo)
+	var relab = JSON.parse_string(FileAccess.get_file_as_string("res://tools/showroom/ad_relab_c0924.json"))
+	check(relab is Dictionary and relab.size() == 40 and ads.all(func(a): return relab.has(a["id"]) and absf(float(relab[a["id"]]["lab"]) - float(a["lab"])) < 0.006), "the ads' lab numbers are the confirmation lab's")
+	var picks = JSON.parse_string(FileAccess.get_file_as_string("res://tools/showroom/ad_exo_e0924.json"))
+	check(ads.all(func(a): return String(a["upgrade"]["exotic"]) == String(picks[a["id"]]["exotic"])), "and their exotics the exotic round's")

@@ -55,10 +55,10 @@ func _frames(n := 2) -> void:
 
 func _identity() -> void:
 	var dir := String(ProjectSettings.get_setting("application/config/custom_user_dir_name"))
-	check(dir in ["MalevolentMeatMaster_v099", "MalevolentMeatMaster_v0910", "MalevolentMeatMaster_v0911", "MalevolentMeatMaster_v0912", "MalevolentMeatMaster_v0913", "MalevolentMeatMaster_v0914", "MalevolentMeatMaster_v0915", "MalevolentMeatMaster_v0916", "MalevolentMeatMaster_v0917", "MalevolentMeatMaster_v0918", "MalevolentMeatMaster_v0919", "MalevolentMeatMaster_v0920", "MalevolentMeatMaster_v0921", "MalevolentMeatMaster_v0922", "MalevolentMeatMaster_v0923", "MalevolentMeatMaster_v0924"] and GameState.SAVE_PATH == "user://meatmaster_%s_save.json" % dir.trim_prefix("MalevolentMeatMaster_"), "this build keeps its own save folder and file")
+	check(dir in ["MalevolentMeatMaster_v099", "MalevolentMeatMaster_v0910", "MalevolentMeatMaster_v0911", "MalevolentMeatMaster_v0912", "MalevolentMeatMaster_v0913", "MalevolentMeatMaster_v0914", "MalevolentMeatMaster_v0915", "MalevolentMeatMaster_v0916", "MalevolentMeatMaster_v0917", "MalevolentMeatMaster_v0918", "MalevolentMeatMaster_v0919", "MalevolentMeatMaster_v0920", "MalevolentMeatMaster_v0921", "MalevolentMeatMaster_v0922", "MalevolentMeatMaster_v0923", "MalevolentMeatMaster_v0924", "MalevolentMeatMaster_v0925"] and GameState.SAVE_PATH == "user://meatmaster_%s_save.json" % dir.trim_prefix("MalevolentMeatMaster_"), "this build keeps its own save folder and file")
 	var e: Array = GameState.OLD_SAVES[GameState.OLD_SAVES.find_custom(func(x): return str(x[0]) == "v0.9.8")]
-	check(str(GameState.OLD_SAVES[0][0]) in ["v0.9.8", "v0.9.9", "v0.9.10", "v0.9.11", "v0.9.12", "v0.9.13", "v0.9.14", "v0.9.15", "v0.9.16", "v0.9.17", "v0.9.18", "v0.9.19", "v0.9.20", "v0.9.21", "v0.9.22", "v0.9.23"] and str(e[2]) == "meatmaster_v098_save.json" and e.size() == 5 and int(e[4]) == 3, "a v0.9.8 save is offered, slot by slot")
-	check(Wiki._version() in ["v0.9.9", "v0.9.10", "v0.9.11", "v0.9.12", "v0.9.13", "v0.9.14", "v0.9.15", "v0.9.16", "v0.9.17", "v0.9.18", "v0.9.19", "v0.9.20", "v0.9.21", "v0.9.22", "v0.9.23", "v0.9.24"], "the guide is for this build")
+	check(str(GameState.OLD_SAVES[0][0]) in ["v0.9.8", "v0.9.9", "v0.9.10", "v0.9.11", "v0.9.12", "v0.9.13", "v0.9.14", "v0.9.15", "v0.9.16", "v0.9.17", "v0.9.18", "v0.9.19", "v0.9.20", "v0.9.21", "v0.9.22", "v0.9.23", "v0.9.24"] and str(e[2]) == "meatmaster_v098_save.json" and e.size() == 5 and int(e[4]) == 3, "a v0.9.8 save is offered, slot by slot")
+	check(Wiki._version() in ["v0.9.9", "v0.9.10", "v0.9.11", "v0.9.12", "v0.9.13", "v0.9.14", "v0.9.15", "v0.9.16", "v0.9.17", "v0.9.18", "v0.9.19", "v0.9.20", "v0.9.21", "v0.9.22", "v0.9.23", "v0.9.24", "v0.9.25"], "the guide is for this build")
 	var mm := (load("res://scenes/main_menu.tscn") as PackedScene).instantiate()
 	check((mm.get_node("Footer") as Label).text.begins_with(Wiki._version()), "the main menu says this build")
 	mm.free()
@@ -103,8 +103,17 @@ func _gun() -> void:
 	_run_for(th, 14.5)
 	check(th.firing and th.heat < th.heat_cap and locks.is_empty(), "14.5 s of fire: still firing (heat %d)" % int(th.heat))
 	_run_for(th, 0.7)
-	check(locks.size() == 1 and th.locked_out() and not th.firing, "by 15 s the gun locks out")
+	# v0.9.25: holding at 100% is the redline (half flow, the pig burning), not a lockout; letting go is
+	check(locks.is_empty() and th.redline() and th.firing and th.overheated(), "by 15 s the gun is on the redline, still firing (v0.9.25; it locked out from v0.9.9)")
+	var hot := []
+	th.overheating.connect(func(d): hot.append(d))
 	_run_for(th, 1.0)
+	check(not hot.is_empty() and th.redline() and absf(th._flow_mult() - Balance.REDLINE_FLOW) < 0.001, "a second on the redline: the pig burns, flow x%.1f" % Balance.REDLINE_FLOW)
+	th.bot_trigger = 0
+	_run_for(th, 0.1)
+	check(locks.size() == 1 and th.locked_out() and not th.firing, "letting go above 100% locks the gun out")
+	th.bot_trigger = 1
+	_run_for(th, 0.9)
 	check(not th.firing and th.heat > 0.0 and th.heat < 60.0, "no firing while it vents (heat %d)" % int(th.heat))
 	_run_for(th, 1.1)
 	check(not th.locked_out() and th.firing and th.heat < 10.0, "after 2 s it fires again from cold")
@@ -117,6 +126,9 @@ func _gun() -> void:
 	th.locked.connect(func(s): locks.append(s))
 	th.burst.connect(func(n, r): bursts.append([n, r]))
 	_run_for(th, 15.2)
+	th.bot_trigger = 0
+	_run_for(th, 0.1)
+	th.bot_trigger = 1
 	check(locks.size() == 1 and is_equal_approx(float(locks[0]), 4.0), "a long lockout: 4 s")
 	check(bursts.size() == 1 and int(bursts[0][0]) == 3 and is_equal_approx(float(bursts[0][1]), 200.0), "Backfire blasts 3 stacks within 200 px")
 	_run_for(th, 3.0)
@@ -221,11 +233,11 @@ func _sets_and_keys() -> void:
 	check(S["bandolier"]["bonus"][3]["mechanics"].has("swap_bonus") and not S["bandolier"]["bonus"][3]["mechanics"].has("inactive_regen"), "Bandolier: a post-swap bonus, not regen")
 	check(S["boiler_room"]["bonus"][3]["mechanics"].has("heat_damage"), "Boiler Room: heat is damage")
 	check(not S.has("cocktail_hour"), "Cocktail Hour is retired (v0.9.24)")
-	check(is_equal_approx(float(S["moonshine_run"]["bonus"][4]["mechanics"]["still_hot_share"]), 0.25), "Moonshine Run: Still Hot on every fourth unit")
+	check(is_equal_approx(float(S["moonshine_run"]["bonus"][4]["mechanics"]["still_hot_share"]), 0.5), "Moonshine Run: Still Hot on every other unit (v0.9.24; every fourth before)")
 	check(not S.has("foundry") and S.has("boiler_room"), "the Foundry Rig is retired into the Boiler Room (v0.9.24)")
 	check(S["glacier"]["bonus"][4]["mechanics"].has("pent_set") and not S["glacier"]["bonus"][4]["stats"].has("heat_pct"), "Glacier Works: the pause set, no heat cut")
 	check(not S["hellmouth"]["bonus"][3]["stats"].has("heat_pct") and is_equal_approx(float(S["hellmouth"]["bonus"][2]["stats"]["potency_pct"]), 2.2), "Hellmouth: +220%, no heat cut")
-	check(int(S["meltdown"]["bonus"][4]["mechanics"]["critical_mass"]) == 80 and is_equal_approx(float(S["meltdown"]["bonus"][3]["stats"]["elite_pct"]), 0.25), "Meltdown: elites, Critical Mass at 80")
+	check(int(S["meltdown"]["bonus"][4]["mechanics"]["critical_mass"]) == 30 and is_equal_approx(float(S["meltdown"]["bonus"][3]["stats"]["elite_pct"]), 0.25), "Meltdown: elites, Critical Mass at 30 (v0.9.24; 80 before)")
 	check(not S.has("pit_boss") and S.has("grease"), "Pit Boss is retired into Grease Fire (v0.9.24)")
 	check(is_equal_approx(float(S["slow_cooker"]["bonus"][4]["mechanics"]["outside_bonus"]), 0.7), "Slow Cooker: +25% more outside the cone (no faster ticks)")
 	check(not S.has("thrift_shop") and S["slow_cooker"]["bonus"][2]["mechanics"].has("idle_regen"), "Thrift Shop is retired into Slow Cooker (v0.9.24): its idle regen on the 2-piece")
