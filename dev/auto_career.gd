@@ -30,7 +30,8 @@ func _ready() -> void:
 	# a mid-game start: some money, the first buildings, a few cats, every hand hired
 	G.cash = 400000
 	G.mats = {"scrap": 3000.0, "bits": 2000.0, "chem": 1500.0}
-	G.shards = 400
+	for f in WorldDB.FACTIONS:                     # v0.9.26: favor is the set currency now (it was 400 Shards)
+		G.favor[f] = 400.0
 	G.stats["best_threat"] = 8
 	for d in WorldDB.DEST_ORDER:
 		G.best_threat_at[d] = 4
@@ -145,8 +146,8 @@ func _ready() -> void:
 			else:
 				trucks += 1
 				print("run %3d: A NEW TRUCK: Spicy Level %d, +%d Berries (best %d)" % [n + 1, G.spicy_level(), int(pay["total"]), int(before.get("best", 0))])
-				if G.stash.size() > ItemDB.STARTER_PARTS.size() or G.cash > int(G.shop_bonus("startcash")) + 1000 or G.shards != 0:
-					_bug(n, "a new truck kept wealth: %d parts, %d cash, %d shards" % [G.stash.size(), G.cash, G.shards])
+				if G.stash.size() > ItemDB.STARTER_PARTS.size() or G.cash > int(G.shop_bonus("startcash")) + 1000 :
+					_bug(n, "a new truck kept wealth: %d parts, %d cash" % [G.stash.size(), G.cash])
 				if G.recipes.size() != before["recipes"] or G.crew.size() != before["cats"] or G.custom_ads.size() != before["customs"] + before["loadouts"]:
 					_bug(n, "a new truck lost a keep: recipes %d/%d, cats %d/%d, customs %d/%d+%d" % [G.recipes.size(), before["recipes"], G.crew.size(), before["cats"], G.custom_ads.size(), before["customs"], before["loadouts"]])
 				for e in G.crew:
@@ -178,8 +179,8 @@ func _ready() -> void:
 					_bug(n, "couldn't buy %s for %d with %d Berries" % [cheapest, cc, G.berries()])
 		_check(n)
 		if n % 25 == 24:
-			print("run %3d: best threat %d, cash %d, shards %d, stash %d, goals %d + %d, deaths %d, 8-Ball stops %d, rep %s" % [n + 1,
-				int(G.stats["best_threat"]), G.cash, G.shards, G.stash.size(), G.goals().size(), G.crew_goals().size(), deaths, stops,
+			print("run %3d: best threat %d, cash %d, chem %d, stash %d, goals %d + %d, deaths %d, 8-Ball stops %d, rep %s" % [n + 1,
+				int(G.stats["best_threat"]), G.cash, int(G.mats["chem"]), G.stash.size(), G.goals().size(), G.crew_goals().size(), deaths, stops,
 				str(G.rep.values().map(func(v): return int(v)))])
 			for which in ["eb", "crew"]:
 				for g in G.goal_list(which):
@@ -254,8 +255,8 @@ func _check(n: int) -> void:
 	if G.in_run:
 		_bug(n, "still marked in a run")
 	# v0.9.23: the new systems' invariants
-	if G.flux < 0 or G.shards < 0 or G.mutagen < 0:
-		_bug(n, "flux %d / shards %d / mutagen %d" % [G.flux, G.shards, G.mutagen])
+	if G.flux != 0 or G.shards != 0 or G.mutagen != 0:
+		_bug(n, "the old currencies moved: flux %d / shards %d / mutagen %d" % [G.flux, G.shards, G.mutagen])
 	if not G.legacy.is_empty():
 		if G.berries() < 0:
 			_bug(n, "Berries below zero")

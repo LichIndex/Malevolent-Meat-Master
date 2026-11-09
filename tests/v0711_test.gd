@@ -246,17 +246,19 @@ func _picks() -> void:
 	G.stash.append(G.make_item("pump_%s_t2" % ad["lanes"]["pump"], 2, [], ""))
 	G.stash.append(G.make_item("nozzle_%s_t1" % ad["lanes"]["nozzle"], 2, [], ""))
 	check(G.ad_target_slot(ad) == "nozzle", "the slot it targets is the worst one below the top tier (the T1 nozzle over the T2 pump)")
-	G.shards = 100
+	for fk in WorldDB.FACTIONS:               # (v0.9.26: a pick costs the place's faction's favor)
+		G.favor[fk] = 100.0
 	G.eightball["on"] = true
 	var d := G.eightball_start()
 	var want_slot := "nozzle"
 	var already := false
 	check(d == G.destination, "the 8-Ball's run starts at the place it chose (%s)" % d)
 	var pick: Dictionary = G.target_pick.get(d, {})
-	if G.shards == 100:
+	var dfac := String(G.pick_cost(d).get("favor_fac", ""))       # (the Outskirts: the faction that stands in)
+	if is_equal_approx(float(G.favor.get(dfac, 0.0)), 100.0):
 		already = true                  # today's free featured slot was the nozzle already
-	check(already or (pick.get("slot", "") == want_slot and G.shards == 100 - EndgameDB.TARGET_PICK_SHARDS and int(G.eightball["bought"]) == 1),
-		"it bought that place's targeted-loot pick for the nozzle (%d shards)" % EndgameDB.TARGET_PICK_SHARDS)
+	check(already or (pick.get("slot", "") == want_slot and is_equal_approx(float(G.favor.get(dfac, 0.0)), 100.0 - EndgameDB.TARGET_PICK_SHARDS) and int(G.eightball["bought"]) == 1),
+		"it bought that place's targeted-loot pick for the nozzle (%d favor with %s; v0.9.26)" % [EndgameDB.TARGET_PICK_SHARDS, dfac])
 	check(G.featured_slot(d) == want_slot, "so nozzles drop x%d there today" % int(EndgameDB.TARGET_WEIGHT))
 	var s0 := G.shards
 	G.eightball_start()

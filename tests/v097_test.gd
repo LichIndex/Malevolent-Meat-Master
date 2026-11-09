@@ -124,7 +124,10 @@ func _old_save() -> void:
 	d["exotic_blueprints"] = ["exo_ion_tankmod_1", "exo_lard_igniter_3"]
 	d["library"] = {"line": {"sticky": 0.3}}
 	var before := {"scrap": float(d["mats"]["scrap"]), "mutagen": int(d.get("mutagen", 0)), "cash": int(d["cash"]), "shards": int(d.get("shards", 0)),
-		"tallow": int(d.get("exo_mats", {}).get("exo_tallow", 0)), "glow": float(d.get("favor", {}).get("glow", 0.0))}
+		"tallow": int(d.get("exo_mats", {}).get("exo_tallow", 0)), "glow": float(d.get("favor", {}).get("glow", 0.0)), "chem": float(d["mats"].get("chem", 0.0)),
+		"favor": 0.0}
+	for fk in d.get("favor", {}):
+		before["favor"] += float(d["favor"][fk])
 	var f := FileAccess.open("user://v097_old_save.json", FileAccess.WRITE)
 	f.store_string(JSON.stringify(d))
 	f.close()
@@ -132,12 +135,16 @@ func _old_save() -> void:
 	check(G.find_item(nu).is_empty() and G.find_item(nu + 1).is_empty() and G.find_item(nu + 2).is_empty(), "its tank mods are gone from the stash")
 	check(G.tanks.size() >= 1 and not G.tanks[0].has("mod") and G.tanks[0]["fuel"] == "fuel_lard", "its tanks keep their fuels")
 	check(float(G.mats["scrap"]) > before["scrap"] + 15.0, "they're scrapped for Scrap Metal (+%d)" % int(float(G.mats["scrap"]) - before["scrap"]))
-	check(G.mutagen == before["mutagen"] + int(EndgameDB.MUTAGEN_SCRAP[3]) + int(EndgameDB.MUTAGEN_SCRAP[4]) + int(EndgameDB.MUTAGEN_SCRAP[2]), "and Mutagen, by quality")
-	check(G.cash == before["cash"] + int(ExoticDB.OLD_RANK_CASH[2]) and G.shards == before["shards"] + int(ExoticDB.OLD_RANK_SHARDS[2])
-		and int(G.exo_mats["exo_tallow"]) == before["tallow"] + int(ExoticDB.OLD_RANK_MAT[2]), "the tank-mod exotic pays its whole craft back (Sprinkles, shards, Tallow Bricks; at its old price)")
+	var mg_want: int = before["mutagen"] + int(EndgameDB.MUTAGEN_SCRAP[3]) + int(EndgameDB.MUTAGEN_SCRAP[4]) + int(EndgameDB.MUTAGEN_SCRAP[2])
+	check(G.mutagen == 0 and float(G.mats["chem"]) >= before["chem"] + float(mg_want * Balance.MUTAGEN_CHEM) - 0.001, "and Mutagen, by quality, as Chemicals (v0.9.26)")
+	var favor_now := 0.0
+	for fk in G.favor:
+		favor_now += float(G.favor[fk])
+	check(G.cash == before["cash"] + int(ExoticDB.OLD_RANK_CASH[2]) and G.shards == 0 and favor_now >= before["favor"] + before["shards"] + int(ExoticDB.OLD_RANK_SHARDS[2]) - 0.001
+		and int(G.exo_mats["exo_tallow"]) == before["tallow"] + int(ExoticDB.OLD_RANK_MAT[2]), "the tank-mod exotic pays its whole craft back (Sprinkles, its Shards as favor, Tallow Bricks; at its old price)")
 	check(is_equal_approx(float(G.favor["glow"]), before["glow"] + float(ExoticDB.OLD_RANK_FAVOR[1]) * Balance.EXOTIC_FAVOR_TUNE)
 		and G.exotic_blueprints == ["exo_lard_igniter_3"], "a tank-mod exotic's blueprint pays its favor back; the others stay")
-	check(G.load_notes.size() == 1 and String(G.load_notes[0]).begins_with("Tank mods are gone: 3 scrapped and 1 exotic blueprint refunded"), "and the Smokehouse says so (%s)" % str(G.load_notes))
+	check(G.load_notes.size() == 2 and String(G.load_notes[0]).begins_with("Tank mods are gone: 3 scrapped and 1 exotic blueprint refunded") and String(G.load_notes[1]).begins_with("Three currencies now"), "and the Smokehouse says so, and that the currencies folded (%s)" % str(G.load_notes))
 	check(G.retired_tank_mod_tier("tankmod_primer_t2") == 2 and G.retired_tank_mod_tier("tankmod_jug") == 0 and G.retired_tank_mod_tier("line_gusher_t2") == -1, "(tank-mod ids and their tiers)")
 	G.save_path = TEST_SAVE
 	DirAccess.remove_absolute(ProjectSettings.globalize_path("user://v097_old_save.json"))
@@ -162,7 +169,8 @@ func _craft_what_i_can() -> void:
 	G.upgrades["shed"] = 18
 	for m in G.mats:
 		G.mats[m] = 5000.0
-	G.shards = 2000
+	for fk in WorldDB.FACTIONS:
+		G.favor[fk] = 2000.0                      # (v0.9.26: set blueprints cost favor)
 	var ad := BuildAds.get_ad("grease_bomber")
 	for slot in ItemDB.SLOTS:
 		if not G.lane_blueprints.has(String(ad["lanes"][slot])):
@@ -373,7 +381,7 @@ func _set_rows() -> void:
 		if c is Button:
 			bb = c
 	var oslot := String(SetDB.PIECES[other]["slot"]).to_upper()
-	check(bb != null and bb.text.begins_with(oslot) and not bb.text.contains("BLUEPRINT") and bb.text.contains("SHARDS"), "a blueprint to buy names its slot and price, not \"BLUEPRINT\" (%s)" % (bb.text if bb else ""))
+	check(bb != null and bb.text.begins_with(oslot) and not bb.text.contains("BLUEPRINT") and bb.text.contains("FAVOR"), "a blueprint to buy names its slot and price, not \"BLUEPRINT\" (%s)" % (bb.text if bb else ""))
 	hub.queue_free()
 	await _frames(2)
 

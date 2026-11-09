@@ -80,7 +80,6 @@ func _rich() -> void:
 		G.rep[f] = float(Balance.REP_LEVELS[3]) + 1.0
 		G.favor[f] = 5000.0
 	G.cash = 2000000
-	G.shards = 5000
 	for m in G.mats:
 		G.mats[m] = 100000.0
 	for m in G.exo_mats:
@@ -286,14 +285,15 @@ func _crafting() -> void:
 	# a reserve it can't spend into (set pieces are cheap: it gets those)
 	var miss_before := G.ad_match_missing(ad).size()
 	var bp_before := G.set_blueprints.size()
-	var shards_before := G.shards
+	var gfac := G.set_faction("grease")
+	var favor_before := float(G.favor.get(gfac, 0.0))
 	G.set_eightball_craft(true)
 	G.set_eightball_craft_reserve(1000)
 	G.cash = 10000
 	var made := G.eightball_craft(ad)
 	var total := made.size()
 	check(G.cash >= 1000, "it never spends into its reserve (◆%d left)" % G.cash)
-	check(G.set_blueprints.size() > bp_before and G.shards < shards_before, "it buys the set pieces' blueprints with shards")
+	check(G.set_blueprints.size() > bp_before and float(G.favor.get(gfac, 0.0)) < favor_before, "it buys the set pieces' blueprints with the set's faction's favor (v0.9.26; Shards before)")
 	check(G.stash.filter(func(it): return G.item_set(it) == "grease").size() == 4, "and crafts 3 more Grease Fire pieces (4 with the one you had)")
 	check(G.stash.filter(func(it): return G.item_set(it) == "grease").all(func(it): return G.is_locked(it) or int(it["uid"]) == int(G.stash[G.stash.size() - made.size() - 1]["uid"])), "what it makes is locked")
 	G.cash = 2000000

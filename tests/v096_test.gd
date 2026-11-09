@@ -120,11 +120,10 @@ func _exo_shortfalls() -> void:
 	G.shards = 0
 	p = G.goal_plan({"kind": "exo", "exo": xid, "count": 1})
 	check(String(p.get("act", "")) == "exo_craft", "an exotic takes no Shards (v0.9.24), so with none in hand it still crafts: %s" % str(p))
-	ExoticDB.RANK_SHARDS[int(ExoticDB.get_exotic(xid)["rank"])] = 40      # (the lab's knob: with a Shard cost, short of them it farms them as a shards goal, v0.9.23)
+	ExoticDB.RANK_SHARDS[int(ExoticDB.get_exotic(xid)["rank"])] = 40      # (the lab's knob; v0.9.26: Shards are gone, so a Shard cost is a dead stop that says so)
 	p = G.goal_plan({"kind": "exo", "exo": xid, "count": 1})
-	check(String(p.get("why", "")).contains("Blueprint Shards") and p.get("leaf", {}).get("kind", "") == "shards" and String(p.get("why", "")).contains("to craft"), "with a Shard cost and none in hand, it farms them as a shards goal: %s" % str(p))
+	check(String(p.get("blocked", "")).contains("Blueprint Shards are gone"), "with a Shard cost (the lab's knob only), the plan says Shards are gone: %s" % str(p))
 	ExoticDB.RANK_SHARDS[int(ExoticDB.get_exotic(xid)["rank"])] = 0
-	G.shards = 999
 	check(String(G.goal_plan({"kind": "exo", "exo": xid, "count": 1}).get("act", "")) == "exo_craft", "with everything, it crafts")
 
 
@@ -162,12 +161,12 @@ func _still() -> void:
 	check(G.fuel_built(f) and G.goal_done(g), "and the still is built")
 
 
-## Blueprint Shards: spares broken down first, then elites farmed.
+## Blueprint Shards (v0.9.6 to v0.9.25): the goal kind is retired with the currency (v0.9.26); spares still break down.
 func _shards() -> void:
 	var G := GameState
 	G.new_game()
 	var g := {"kind": "shards", "amount": 999}
-	check(G.add_goal(g) and G.add_goal(g, "crew") and G.goal_label(g) == "999 Blueprint Shards", "a Blueprint Shards goal, on either list")
+	check(G.goal_plan(g).has("blocked"), "a Blueprint Shards goal is blocked: the currency is gone (v0.9.26)")
 	var piece := String(SetDB.SETS["boiler_room"]["pieces"][0])     # (v0.9.24: the Foundry Rig is retired)
 	var a := G.make_item(piece, 4, [])
 	var b := G.make_item(piece, 2, [])
@@ -176,16 +175,11 @@ func _shards() -> void:
 	G.stash.append_array([a, b, c])
 	var sp := G.spare_set_pieces().map(func(it): return int(it["uid"]))
 	check(sp == [int(b["uid"])], "a spare is a worse copy, not locked: the best copy and a locked one stay (%s)" % str(sp))
-	var p := G.goal_plan(g)
-	check(String(p.get("act", "")) == "break_spares", "it breaks the spares down first: %s" % str(p))
-	var before := G.shards
-	G._goal_act(p)
-	check(G.shards > before and G.find_item(int(b["uid"])).is_empty() and not G.find_item(int(a["uid"])).is_empty() and not G.find_item(int(c["uid"])).is_empty(),
-		"for shards (%d -> %d), keeping the best copy and the locked one" % [before, G.shards])
-	p = G.goal_plan(g)
-	check(p.has("dest") and String(p.get("why", "")).contains("Blueprint Shards"), "with no spares, it farms the deepest place the kit holds: %s" % str(p))
-	G.shards = 999
-	check(G.goal_done(g), "done at 999")
+	var bfac := G.set_faction("boiler_room")
+	var before := float(G.favor.get(bfac, 0.0))
+	G._goal_act({"act": "break_spares"})
+	check(float(G.favor.get(bfac, 0.0)) > before and G.find_item(int(b["uid"])).is_empty() and not G.find_item(int(a["uid"])).is_empty() and not G.find_item(int(c["uid"])).is_empty(),
+		"breaking the spares down pays the set's faction's favor (%d -> %d), keeping the best copy and the locked one" % [int(before), int(G.favor.get(bfac, 0.0))])
 
 
 func _tab() -> void:

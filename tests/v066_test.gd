@@ -112,7 +112,7 @@ func _hub_smoking() -> void:
 		if t.contains("Smoker: 40 cuts smoked"):
 			ok = true
 	check(ok, "and a toast says so (%s)" % str(_toasts))
-	check(not G.cooked_meat.is_empty() and not G.cooked_meat[0].get("over", false) and G.cooked_meat[0]["recipe"] == "basic_rub", "hub-smoked cuts are ordinary cooked cuts (sauce kept, not overcooked)")
+	check(G.cooked_meat.is_empty() and int(G.stats["cuts_sold"]) == 40, "hub-smoked cuts sell the moment they are smoked (v0.9.26; %d sold)" % int(G.stats["cuts_sold"]))
 
 
 func _batches() -> void:
@@ -190,7 +190,7 @@ func _runs() -> void:
 	_fresh([_lot("ribs", 40)])
 	G.prepare_run()
 	_bank(0.5)
-	check(G.cooked_count() == 20 and G.sauced_count() == 20, "a short run still cooks its share (20 of 40)")
+	check(int(G.last_run.get("smoker_cooked", 0)) == 20 and G.cooked_count() == 0 and G.sauced_count() == 20, "a short run still cooks its share (20 of 40), sold on the way home (v0.9.26)")
 	_skip(1.0)
 	check(G.smoker_count() == 20 and G.sauced_count() == 0 and G.smoker_smoking(), "and back in the hub the rest goes straight back in to smoke")
 	G.unload_smoker()
@@ -206,8 +206,8 @@ func _death() -> void:
 	_skip(89.0)
 	G.prepare_run()
 	_bank(0.3, false)
-	check(_over() == 20 and G.cooked_count() == 40 and G.smoker.is_empty() and G.smoker_cook == 0.0,
-		"die and the run's batch overcooks, but what smoked before the run is safe on the counter (%d overcooked of %d)" % [_over(), G.cooked_count()])
+	check(_over() == 0 and G.cooked_count() == 0 and G.smoker.is_empty() and G.smoker_cook == 0.0 and int(G.stats["cuts_sold"]) == 40 and int(G.last_run.get("sold", 0)) > 0,
+		"die and the run's batch overcooks and sells for less at once; what smoked before the run sold at full price (v0.9.26; %d sold)" % int(G.stats["cuts_sold"]))
 
 
 func _offline() -> void:

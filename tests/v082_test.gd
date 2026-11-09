@@ -79,7 +79,7 @@ func _rich() -> void:
 		G.favor[f] = 5000.0
 	G.cash = 2000000
 	G.shards = 5000
-	G.mutagen = 500
+	G.mats["chem"] = 5000.0            # (v0.9.26: Chemicals, not Mutagen)
 	for m in G.mats:
 		G.mats[m] = 1000.0
 	for m in G.exo_mats:
@@ -178,7 +178,7 @@ func _tempering() -> void:
 	check(G.can_temper(line) and not G.can_temper(low) and not G.can_temper(mut), "only Malevolent T4 parts can be tempered")
 	var c := G.temper_cost(line)
 	var mat := String(ItemDB.SLOT_MATERIAL.get("line", "scrap"))
-	check(int(c["cash"]) == Balance.TEMPER_CASH and int(c[mat]) == Balance.TEMPER_MAT and not c.has("shards") and int(c["mutagen"]) == Balance.TEMPER_MUTAGEN and not c.has("flux"), "+1 costs ◆%d, %d of the slot's material and %d Mutagen (v0.9.24: no Shards, no Flux)" % [Balance.TEMPER_CASH, Balance.TEMPER_MAT, Balance.TEMPER_MUTAGEN])
+	check(int(c["cash"]) == Balance.TEMPER_CASH and int(c[mat]) == Balance.TEMPER_MAT and not c.has("shards") and not c.has("mutagen") and int(c["chem"]) == Balance.TEMPER_MUTAGEN * Balance.MUTAGEN_CHEM and not c.has("flux"), "+1 costs ◆%d, %d of the slot's material and %d Chemicals (v0.9.26: Mutagen is Chemicals; v0.9.24: no Shards, no Flux)" % [Balance.TEMPER_CASH, Balance.TEMPER_MAT, Balance.TEMPER_MUTAGEN * Balance.MUTAGEN_CHEM])
 	G.equip(int(line["uid"]))
 	var flow0 := float(G.compute_loadout()["flow"])
 	var pot0 := float(G.compute_loadout()["tanks"][0]["dmg"])
@@ -189,10 +189,10 @@ func _tempering() -> void:
 	check(G.item_name(line).ends_with(" +1"), "the name says +1 (%s)" % G.item_name(line))
 	line["temper"] = 5
 	var c6 := G.temper_cost(line)
-	check(not c6.has("flux") and int(c6["mutagen"]) == int(round(Balance.TEMPER_MUTAGEN * pow(Balance.TEMPER_MUTAGEN_STEP, 5))), "+6 takes no Flux; its Mutagen climbs x%.1f a level (%d)" % [Balance.TEMPER_MUTAGEN_STEP, int(c6["mutagen"])])
-	G.mutagen = 0
-	check(not G.temper(int(line["uid"])), "no Mutagen, no +6")
-	G.mutagen = 500
+	check(not c6.has("flux") and int(c6["chem"]) == int(round(Balance.TEMPER_MUTAGEN * pow(Balance.TEMPER_MUTAGEN_STEP, 5))) * Balance.MUTAGEN_CHEM, "+6 takes no Flux; its Chemicals climb x%.1f a level (%d)" % [Balance.TEMPER_MUTAGEN_STEP, int(c6["chem"])])
+	G.mats["chem"] = 0.0
+	check(not G.temper(int(line["uid"])), "no Chemicals, no +6")
+	G.mats["chem"] = 5000.0
 	G.flux = 50
 	G.mats[mat] = 10000.0
 	G.cash = 100000000
@@ -233,8 +233,8 @@ func _contracts() -> void:
 	var rep0 := float(G.rep["hagglers"])
 	var cash0 := G.cash
 	check(G.deliver_contract("hagglers"), "DELIVER")
-	check(G.flux == 3 and G.cash == cash0 - int(o["cash"]) and int(G.ingredients[o["ing"]]) == 3 and float(G.rep["hagglers"]) > rep0, "pays 3 Flux and reputation, takes the fee and the ingredient")
-	check(G.sauced_count() == 0 and G.cooked_count() == 55, "and the cuts that fit (sauced first): 5 smoked ones and the wrong-taste ones stay")
+	check(G.flux == 0 and float(G.favor["hagglers"]) >= 3.0 * Balance.FLUX_FAVOR and G.cash == cash0 - int(o["cash"]) and int(G.ingredients[o["ing"]]) == 3 and float(G.rep["hagglers"]) > rep0, "pays %d favor (3 Flux-worth; v0.9.26) and reputation, takes the fee and the ingredient" % (3 * Balance.FLUX_FAVOR))
+	check(G.sauced_count() == 0 and G.cooked_count() + int(G.stats["cuts_sold"]) >= 55, "and the cuts that fit (sauced first): 5 smoked ones and the wrong-taste ones stay (or sold since; v0.9.26)")
 	check(G.contract_offer("hagglers").is_empty() and G.contract_wait("hagglers") > Balance.CONTRACT_MINUTES * 60.0 - 5.0, "the next order comes %d minutes later" % int(Balance.CONTRACT_MINUTES))
 	G.contracts["hagglers"]["since"] = G.now() - Balance.CONTRACT_MINUTES * 60.0 - 1.0
 	var o2 := G.contract_offer("hagglers")
@@ -244,7 +244,7 @@ func _contracts() -> void:
 	check(not G.skip_contract("hagglers"), "not without the favor")
 	G.save_game()
 	G.load_game()
-	check(G.flux == 3 and int(G.contracts["hagglers"]["n"]) == 1 and not G.contract_offer("hagglers").is_empty(), "Flux and contracts save and load")
+	check(G.flux == 0 and int(G.contracts["hagglers"]["n"]) == 1 and not G.contract_offer("hagglers").is_empty(), "contracts save and load (no Flux to keep)")
 
 
 # ----------------------------------------------------------------------- feasts

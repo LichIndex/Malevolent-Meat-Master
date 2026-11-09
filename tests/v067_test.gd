@@ -123,9 +123,10 @@ func _scrap_many() -> void:
 	# a set piece breaks down for shards in a mass scrap
 	var sp := G.random_set_piece("outskirts", 8.0)
 	G.stash.append(sp)
-	var sh := G.shards
+	var sfac := G.set_faction(G.item_set(sp))
+	var sh := float(G.favor.get(sfac, 0.0))
 	var s2 := G.scrap_many([int(sp["uid"])])
-	check(int(s2["shards"]) == G.shard_value(sp) and G.shards == sh + G.shard_value(sp), "a set piece in a mass scrap breaks down for shards")
+	check(int(s2["shards"]) == G.shard_value(sp) and is_equal_approx(float(G.favor.get(sfac, 0.0)), sh + G.shard_value(sp)), "a set piece in a mass scrap breaks down for its faction's favor (v0.9.26; Shards before)")
 
 
 func _filter_rules() -> void:

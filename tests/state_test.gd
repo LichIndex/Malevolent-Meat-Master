@@ -95,10 +95,11 @@ func _ready() -> void:
 	# ------------------------------------------------------------------ sets + shards
 	var piece := G.make_item("glacier_line", 2, [])
 	G.stash.append(piece)
-	var sp := G.shards
-	check(G.scrap(piece["uid"]) > 0 and G.shards > sp, "breaking down a set piece gives shards")
-	G.shards = 200
-	check(G.buy_set_blueprint("glacier_bell") and G.set_blueprints.has("glacier_bell"), "buy set blueprint with shards")
+	var gfac := G.set_faction("glacier")                       # v0.9.26: Shards are favor with the set's faction
+	var sp := float(G.favor.get(gfac, 0.0))
+	check(G.scrap(piece["uid"]) > 0 and float(G.favor.get(gfac, 0.0)) > sp and G.shards == 0, "breaking down a set piece gives its faction's favor (v0.9.26; Shards before)")
+	G.favor[gfac] = 2000.0
+	check(G.buy_set_blueprint("glacier_bell") and G.set_blueprints.has("glacier_bell"), "buy set blueprint with favor")
 	check(not G.craft_set_piece("glacier_line").size() > 0, "cannot craft set piece without blueprint")
 	check(G.craft_set_piece("glacier_bell").size() > 0, "craft set piece from blueprint")
 	for p in ["glacier_line", "glacier_igniter", "glacier_filter"]:
@@ -169,7 +170,7 @@ func _ready() -> void:
 	check(G.load_smoker() == 15 and G.smoker_count() == 15, "load smoker")
 	G.bank_run({"extracted": true, "threat": 5, "time": 300.0, "kills": 80, "dest": "outskirts",
 				"raw": {"belly@6.5": [4, 6.5]}, "mats": {"scrap": 20}, "ingredients": {"glow_honey": 2}, "salvage": [], "cook_frac": 0.5})
-	check(G.cooked_count() == 7 and G.sauced_count() == 8, "half-cooked smoker: 7 cooked, rest back to sauced")
+	check(int(G.last_run.get("smoker_cooked", 0)) == 7 and int(G.last_run.get("sold", 0)) > 0 and G.cooked_count() == 0 and G.sauced_count() == 8, "half-cooked smoker: 7 cooked and sold at once (v0.9.26; %s), rest back to sauced" % UITheme.money(int(G.last_run.get("sold", 0))))
 	check(G.raw_count() == 4 and int(G.ingredients.get("glow_honey", 0)) == 2, "extraction banks raw meat + ingredients")
 	# death
 	G.load_smoker()
@@ -179,11 +180,7 @@ func _ready() -> void:
 	var lost: float = G.last_run.get("lost_share", 0.0)
 	check(lost > 0.4 and lost < 0.7, "death at threat 10 loses %.0f%% of run materials" % (lost * 100))
 	check(int(float(G.mats["scrap"]) - scrap_before) == int(floor(100 * (1.0 - lost))), "death keeps the rest of the materials")
-	var over_n := 0
-	for l in G.cooked_meat:
-		if l.get("over", false):
-			over_n += int(l["qty"])
-	check(over_n == 8 and G.smoker_count() == 0, "death overcooks the smoker load")
+	check(int(G.last_run.get("sold", 0)) > 0 and G.cooked_count() == 0 and G.smoker_count() == 0, "death overcooks the smoker load, which sells at once for less (v0.9.26; %s)" % UITheme.money(int(G.last_run.get("sold", 0))))
 	check(G.raw_count() == 4, "death drops the run's raw meat")
 
 	# ------------------------------------------------------------------ sales + reputation
@@ -195,16 +192,13 @@ func _ready() -> void:
 	check(not G.dest_unlocked("sewer_delta"), "sewer delta needs rust reputation")
 	G.park("rust_flats")
 	var cash0 := G.cash
-	skip_time(G.sell_interval() * 20.5)          # (v0.9.10: the counter is fast; half a cut's time to spare)
-	check(G.cooked_count() == 10 and G.cash > cash0 + 20 * 10, "truck sold 20 cuts at a premium (+%d)" % (G.cash - cash0))
-	check(float(G.rep["rust"]) > 0.0 and float(G.fatigue["rust"][dom]) > 0.0, "good sales build rep and fatigue")
+	skip_time(1.0)                                # (v0.9.26: everything smoked sells at once)
+	check(G.cooked_count() == 0 and G.cash > cash0 + 30 * 10, "truck sold all 30 cuts at a premium, at once (+%d)" % (G.cash - cash0))
+	check(float(G.rep["rust"]) > 0.0 and is_equal_approx(float(G.fatigue["rust"][dom]), 0.0), "good sales build rep, and no fatigue (v0.9.26)")
 	G._add_rep("rust", 200.0)
 	check(Market.rep_level("rust") >= 2 and G.dest_unlocked("sewer_delta") and G.recipes.has("brimstone_rub"), "rust rep unlocks sewer delta + brimstone recipe")
 	check(G.rare_available("glowberry_syrup") == "rust" and G.buy_rare("glowberry_syrup"), "rust rep 3 sells glowberry syrup")
 	G.cooked_meat.clear()
-	var fat := float(G.fatigue["rust"][dom])
-	skip_time(3600.0 * 10)
-	check(float(G.fatigue["rust"][dom]) < fat * 0.5, "fatigue recovers over time")
 
 	# ------------------------------------------------------------------ cats + vats
 	G.cat_queue.clear()

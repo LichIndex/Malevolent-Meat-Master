@@ -609,7 +609,7 @@ func _custom(ad: Dictionary) -> void:
 		var cur: String = String(ad.get("mut", [])[i]) if i < (ad.get("mut", []) as Array).size() else ""
 		_pick(g, "BEHAVIOR %d" % (i + 1), "CustomMut%d" % i, mutl.map(func(m): return "NONE" if m == "" else BuildAds.mutation_name(m).to_upper()), mutl.find(cur),
 			func(j): _set_field(id, "mut:%d" % i, mutl[j]),
-			"A part behavior to seek on any part of the build (one of each is all a kit uses). Mutated and Malevolent parts roll them; Refine > MUTATE rerolls one for Mutagen, and CRAFT FOR THE ORDER does that for you.",
+			"A part behavior to seek on any part of the build (one of each is all a kit uses). Mutated and Malevolent parts roll them; Refine > MUTATE rerolls one for Chemicals, and CRAFT FOR THE ORDER does that for you.",
 			mutl.map(func(m): return "" if m == "" else String(ItemDB.BEHAVIORS[m].get("desc", ""))))
 	for i in GameState.CUSTOM_MAX_FUELS:
 		var fuels: Array = FuelDB.FUELS.keys() if i == 0 else [""] + FuelDB.FUELS.keys()     # (the first can't be none)
@@ -785,7 +785,7 @@ func _box(k: PanelKit, ad: Dictionary, col: Color) -> void:
 		mw.name = "MutLine%d" % mi
 		mw.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		mw.custom_minimum_size = Vector2(300, 0)
-		mw.tooltip_text = "%s: %s. One part with it is the whole effect (they don't stack). Mutated and Malevolent parts roll one; Refine > BEHAVIOR rolls or changes one on any part for Mutagen." % [String(m["name"]), String(ItemDB.BEHAVIORS[m["id"]].get("desc", ""))]
+		mw.tooltip_text = "%s: %s. One part with it is the whole effect (they don't stack). Mutated and Malevolent parts roll one; Refine > BEHAVIOR rolls or changes one on any part for Chemicals." % [String(m["name"]), String(ItemDB.BEHAVIORS[m["id"]].get("desc", ""))]
 		mw.mouse_filter = Control.MOUSE_FILTER_PASS
 		g.add_child(mw)
 		g.add_child(_mark(bool(m["have"]), 0))

@@ -167,7 +167,7 @@ func _cats() -> void:
 	var ok := true
 	var said := []
 	for c in WorldDB.CATS:
-		var before := {"cash": G.cash, "shards": G.shards, "mutagen": G.mutagen, "mats": G.mats.duplicate(), "ings": G.ingredients.duplicate()}
+		var before := {"cash": G.cash, "favor": G._sum_values(G.favor), "mats": G.mats.duplicate(), "ings": G.ingredients.duplicate()}
 		G.cat_queue = [c]
 		var r := G.high_five()
 		var cd: Dictionary = WorldDB.CATS[c]
@@ -179,10 +179,10 @@ func _cats() -> void:
 			"ingredient", "rare_ingredient":
 				var ing: String = r.get("id", "")
 				ok = ok and int(G.ingredients.get(ing, 0)) > int(before["ings"].get(ing, 0)) and bool(WorldDB.INGREDIENTS[ing].get("rare", false)) == (cd["reward"] == "rare_ingredient")
-			"shards":
-				ok = ok and G.shards > int(before["shards"])
-			"mutagen":
-				ok = ok and G.mutagen > int(before["mutagen"])
+			"shards":                                    # v0.9.26: favor with the parked (or lowest-reputation) faction
+				ok = ok and G._sum_values(G.favor) > float(before["favor"]) and G.shards == 0
+			"mutagen":                                   # v0.9.26: Chemicals
+				ok = ok and float(G.mats["chem"]) > float(before["mats"]["chem"]) and G.mutagen == 0
 		said.append("%s: %s" % [c, G.cat_reward_name(c)])
 	check(ok, "each cat brings its own resource (%s)" % ", ".join(PackedStringArray(said)))
 	for old in ["long", "short", "hairless", "mutant"]:

@@ -193,9 +193,10 @@ func _bosses() -> void:
 	check(BossDB.flux(5) == 1 and BossDB.flux(15) == 2 and BossDB.flux(30) == 4, "a boss drops 1 + threat / 10 Flux")
 	var G := GameState
 	G.new_game()
-	var f0 := G.flux
+	var rfac := Market.faction_of_dest("rust_flats")
+	var f0 := float(G.favor.get(rfac, 0.0))
 	G.bank_run({"extracted": true, "threat": 15, "time": 100.0, "kills": 10, "dest": "rust_flats", "raw": {}, "mats": {}, "ingredients": {}, "salvage": [], "flux": 3, "bosses": 2})
-	check(G.flux == f0 + 3 and int(G.last_run.get("flux_banked", 0)) == 3, "a run's boss Flux is banked")
+	check(G.flux == 0 and float(G.favor.get(rfac, 0.0)) >= f0 + 3 * Balance.FLUX_FAVOR - 0.001 and int(G.last_run.get("flux_banked", 0)) == 3, "a run's boss Flux is banked as favor with the map's faction (v0.9.26)")
 	G.bank_run({"extracted": false, "threat": 15, "time": 100.0, "kills": 10, "dest": "rust_flats", "raw": {}, "mats": {}, "ingredients": {}, "salvage": [], "flux": 4, "bosses": 2})
 	check(G.flux < f0 + 7, "a death loses part of it, like the materials")
 

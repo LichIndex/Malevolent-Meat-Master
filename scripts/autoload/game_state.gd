@@ -1396,9 +1396,7 @@ func _gain_mutagen(n: int, src: String) -> void:
 ## lowest-reputation one. Returns the faction paid.
 func _gain_shards(n: int, src: String, fac: String) -> String:
 	if fac == "" or not WorldDB.FACTIONS.has(fac):
-		fac = favor_reroll_faction()
-	if fac == "":
-		fac = Market.faction_of_dest(_lowest_rep_dest())
+		fac = _fallback_faction()
 	if fac == "" or n <= 0:
 		return fac
 	favor[fac] = float(favor.get(fac, 0.0)) + float(n)
@@ -1412,9 +1410,7 @@ func _gain_flux(n: int, src: String, fac: String) -> int:
 		return 0
 	var fv := n * Balance.FLUX_FAVOR + int(shop_bonus("flux")) * n
 	if fac == "" or not WorldDB.FACTIONS.has(fac):
-		fac = favor_reroll_faction()
-	if fac == "":
-		fac = Market.faction_of_dest(_lowest_rep_dest())
+		fac = _fallback_faction()
 	if fac == "":
 		return 0
 	favor[fac] = float(favor.get(fac, 0.0)) + float(fv)
@@ -1425,6 +1421,8 @@ func _gain_flux(n: int, src: String, fac: String) -> int:
 ## A targeted-loot pick costs favor with the place's faction (TARGET_PICK_SHARDS of it).
 func pick_cost(dest: String) -> Dictionary:
 	var fac := Market.faction_of_dest(dest)
+	if fac == "":
+		fac = _fallback_faction()                        # the Outskirts: the faction that stands in
 	var c := {"favor": EndgameDB.TARGET_PICK_SHARDS}
 	if fac != "":
 		c["favor_fac"] = fac
@@ -1911,12 +1909,17 @@ func set_faction(sid: String) -> String:
 	if sid == "" or not SetDB.SETS.has(sid):
 		return ""
 	var fac := Market.faction_of_dest(String(SetDB.SETS[sid].get("dest", "")))
-	if fac == "":
-		fac = favor_reroll_faction()                    # a set from the neutral Outskirts: the parked faction
+	return fac if fac != "" else _fallback_faction()      # a set from the neutral Outskirts
+
+
+## v0.9.26: the faction that stands in where a place has none (the Outskirts): the parked one, else the
+## lowest-reputation open one, else the first a career meets.
+func _fallback_faction() -> String:
+	var fac := favor_reroll_faction()
 	if fac == "":
 		fac = Market.faction_of_dest(_lowest_rep_dest())
 	if fac == "":
-		for d in WorldDB.DEST_ORDER:                     # nothing open yet: the first faction a career meets
+		for d in WorldDB.DEST_ORDER:
 			if Market.faction_of_dest(d) != "":
 				return Market.faction_of_dest(d)
 	return fac
@@ -6861,8 +6864,8 @@ static func cat_reward_name(coat: String) -> String:
 		"mat": return String(WorldDB.MATERIALS[cd.get("mat", "scrap")]["name"]).to_upper()
 		"ingredient": return "INGREDIENT"
 		"rare_ingredient": return "RARE INGREDIENT"
-		"shards": return "BLUEPRINT SHARDS"
-		"mutagen": return "MUTAGEN"
+		"shards": return "FAVOR"                 # v0.9.26 (Blueprint Shards before)
+		"mutagen": return "CHEMICALS"            # v0.9.26 (Mutagen before)
 		"exomat": return "EXOTIC MATERIAL"
 		"keystone": return "A KEYSTONE"
 	return "?"
@@ -10775,7 +10778,7 @@ func _goal_act(p: Dictionary) -> String:
 		"break_spares":                                 # v0.9.6
 			var got := scrap_many(spare_set_pieces().map(func(it): return int(it["uid"])))
 			if int(got["n"]) > 0:
-				return "broke down %d spare set piece%s for %d Blueprint Shards" % [int(got["n"]), "" if int(got["n"]) == 1 else "s", int(got["shards"])]
+				return "broke down %d spare set piece%s for %d favor" % [int(got["n"]), "" if int(got["n"]) == 1 else "s", int(got["shards"])]
 		"expand":
 			if _eb_affords(expansion_cost(), _eb_floor()) and expand():
 				return "opened two still plots (%s)" % p["why"]

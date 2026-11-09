@@ -73,7 +73,7 @@ func _knob(id: String) -> Array:
 func _defaults() -> void:
 	var G := GameState
 	# the menu's numbers as shipped: every multiplier at 1.0, the wave numbers at the new defaults
-	for id in ["sell", "price", "density", "tough", "craft_cash", "craft_scrap", "craft_bits", "craft_chem", "craft_shards", "craft_mutagen", "exotic_favor"]:
+	for id in ["price", "density", "tough", "craft_cash", "craft_scrap", "craft_bits", "craft_chem", "craft_shards", "exotic_favor"]:      # (v0.9.26: no counter speed, no Mutagen)
 		check(is_equal_approx(float(_knob(id)[7]), 1.0) and is_equal_approx(Tuning.value(id), 1.0), "the BALANCE menu's %s ships at 1.0" % id)
 	var ws := float(_knob("wave_start")[7])
 	var we := float(_knob("wave_end")[7])
@@ -197,14 +197,14 @@ func _chef_contracts() -> void:
 		if l["cut"] == o["cut"]:
 			raw_c += int(l["qty"])
 	check(raw_c == int(o["cuts"]) + 20, "it doesn't sauce the contract's cut for the market meanwhile")
-	var before_flux := G.flux
+	var before_flux := int(G.chef.get("contracts_done", 0))     # (v0.9.26: a contract pays favor, not Flux; count deliveries)
 	var t := G.now()
 	for i in 40:                                 # brew time passes; the chef sauces and delivers
 		t += 300.0
 		G._tick_systems(300.0, t)
-		if G.flux > before_flux:
+		if int(G.chef.get("contracts_done", 0)) > before_flux:
 			break
-	check(G.flux > before_flux and int(G.chef.get("contracts_done", 0)) == 1, "it sauces the cuts and delivers the contract (+%d Flux)" % (G.flux - before_flux))
+	check(int(G.chef.get("contracts_done", 0)) == 1 and G.flux == 0, "it sauces the cuts and delivers the contract (paid in favor; v0.9.26)")
 	# the smoker leaves a contract's cuts alone
 	G.contracts[fac] = {"n": 5, "offer": {}, "since": 0.0}
 	var o2 := G.contract_offer(fac)
@@ -269,6 +269,6 @@ func _meat_farm() -> void:
 
 func _guide() -> void:
 	var md := Wiki.markdown()
-	check(md.contains("one cut every 0.4 s"), "the guide gives the counter's new speed")
+	check(md.contains("sells the moment it is smoked"), "the guide says smoked meat sells at once (v0.9.26; the counter had a speed before)")
 	check(md.contains("| Shambler Shank |") and md.contains("◆" + Wiki._n(float(WorldDB.CUTS["shank"]["base"]) * Balance.MEAT_VALUE_BASE)), "and the cuts' values at the current price")
 	check(md.contains("Mystery Meat Farm") and md.contains("farms the crew's first unmet order") and md.contains("CONTRACTS FIRST"), "and the farm, HELP (the crew's orders) and the chef's contracts")

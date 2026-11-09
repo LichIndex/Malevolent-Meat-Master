@@ -431,36 +431,19 @@ func _reputation() -> void:
 	Tuning.reset("rep")
 
 
-# ----------------------------------------------------------------------- the glut
+# ----------------------------------------------------------------------- the glut (gone in v0.9.26)
 func _glut() -> void:
 	var G := GameState
 	G.new_game()
 	G.upgrades["counter"] = 10
 	G.parked = "outskirts"
-	var room := Balance.GLUT_MINUTES * 60.0 / G.sell_interval()
-	var big := int(room * 3.0)                     # (v0.9.10: three times the counter's GLUT_MINUTES of selling)
-	var lot := {"cut": "ribs", "qty": big, "value": 10.0, "fresh": 1.0, "taste": [4.0, 1.0, 3.0], "value_mult": 1.0, "recipe": "basic_rub"}
+	var lot := {"cut": "ribs", "qty": 4500, "value": 10.0, "fresh": 1.0, "taste": [4.0, 1.0, 3.0], "value_mult": 1.0, "recipe": "basic_rub"}
 	G.cooked_meat = [lot.duplicate(true)]
-	var gf := G.glut_factor()
-	check(gf > 1.0 and is_equal_approx(gf, float(big) / room), "%s cuts waiting is a glut: x%.1f the counter's speed" % [UITheme.grouped(big), gf])
-	check(is_equal_approx(G.glut_price(2.0), pow(0.5, Balance.GLUT_PRICE_EXP)), "twice as fast sells at x%.2f a cut" % G.glut_price(2.0))
+	check(is_equal_approx(G.glut_factor(), 1.0) and is_equal_approx(G.glut_price(2.0), pow(0.5, Balance.GLUT_PRICE_EXP)), "v0.9.26: no glut, whatever waits (the price formula is still there for the record)")
 	var cash := G.cash
-	G._sell_for(60.0, G.now())
-	var sold := big - G.cooked_count()
-	check(sold > int(60.0 / G.sell_interval() * 1.5), "a minute sells far more than the counter's own pace (%d, not %d)" % [sold, int(60.0 / G.sell_interval())])
-	var per_cut := float(G.cash - cash) / float(sold)
-	check(per_cut < Market.unit_price(lot, "", G.now()) * 0.9, "for less a cut (%.2f, not %.2f)" % [per_cut, Market.unit_price(lot, "", G.now())])
-	G._sell_for(4.0 * 3600.0, G.now())
-	check(G.cooked_count() <= 1, "with the game closed a while, the glut clears (%d left)" % G.cooked_count())
-	G.cooked_meat = [lot.duplicate(true)]
-	G.cooked_meat[0]["qty"] = 50
-	check(is_equal_approx(G.glut_factor(), 1.0) and G.market_text().begins_with("SELLS ONE EVERY"), "a short stock is no glut")
-	cash = G.cash
-	G._sell_for(G.sell_interval() * 10.0 + 0.01, G.now())
-	check(G.cooked_count() == 40 and is_equal_approx(float(G.cash - cash), 10.0 * Market.unit_price(lot, "", G.now())) or absf(float(G.cash - cash) - 10.0 * Market.unit_price(lot, "", G.now())) <= 10.0,
-		"and sells at the normal pace and price")
-	G.cooked_meat = [lot.duplicate(true)]
-	check(G.market_text().begins_with("GLUT:"), "the truck says when it's a glut")
+	G._sell_for(1.0, G.now())
+	check(G.cooked_count() == 0 and absf(float(G.cash - cash) - 4500.0 * Market.unit_price(lot, "", G.now())) <= 10.0, "everything smoked sells at once at the full price (+%d)" % (G.cash - cash))
+	check(G.market_text().contains("MOMENT"), "the truck says so")
 	G.cooked_meat = []
 
 
@@ -649,7 +632,7 @@ func _balance() -> void:
 	var mat_keys := c0.keys().filter(func(k): return k != "cash")
 	check(mat_keys.all(func(k): return (k != "bits") or int(c1[k]) == 0), "each material has its own slider")
 	Tuning.set_value("craft_shards", 0.5)
-	check(int(G.set_blueprint_cost()["shards"]) == int(round(Balance.SET_BLUEPRINT_COST * 0.5)), "Shards cover set blueprints")
+	check(int(G.set_blueprint_cost("grease_gun")["favor"]) == int(round(Balance.SET_BLUEPRINT_COST * 0.5)), "the set-blueprint slider halves their favor price (v0.9.26; Shards before)")
 	Tuning.reset_all()
 	# logs
 	DebugLog.begin()
@@ -711,6 +694,6 @@ func _balance_ui() -> void:
 func _guide() -> void:
 	var md := Wiki.markdown()
 	check(md.contains("### The Magic 8-Ball") and md.contains("### Start threat") and md.contains("### The BALANCE menu"), "the guide covers the 8-Ball, START THREAT and the BALANCE menu")
-	check(md.contains("**Fighting on their turf:**") and md.contains("**Glut:**") and md.contains("**Fewer, tougher mutants:**"), "reputation from fighting, the glut, and fewer, tougher mutants")
+	check(md.contains("**Fighting on their turf:**") and not md.contains("**Glut:**") and md.contains("**Fewer, tougher mutants:**"), "reputation from fighting, no glut (v0.9.26), and fewer, tougher mutants")
 	check(md.contains("**REFINE tab:**") and md.contains("**Craft**, **Refine**"), "and the new tabs")
 	check(Wiki.page("smokehouse")["md"].contains("HIDE MAP"), "and HIDE MAP")

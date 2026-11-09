@@ -458,7 +458,7 @@ const CREW_PERKS := {
 	"hairless": {"text": "Twice the sauce ingredients", "short": "2x ingredients", "ingredients": 1.0},
 	"calico":   {"text": "1 in 4 ingredients it finds is a rare one", "short": "Rare ingredients", "rare_share": 0.25},
 	"tuxedo":   {"text": "Finds set pieces twice as often", "short": "2x set pieces", "sets": 1.0},
-	"radiant":  {"text": "Mutagen from elites from threat 10 (not 15), twice as often", "short": "Mutagen from threat 10", "mutagen_from": 10, "mutagen": 1.0},
+	"radiant":  {"text": "Elite Chemicals from threat 10 (not 15), twice as often", "short": "Chemicals from threat 10", "mutagen_from": 10, "mutagen": 1.0},
 	"hoarder":  {"text": "Exotic materials drop twice as often on its trips", "short": "2x exotic materials", "exo": 1.0},
 	"eldritch": {"text": "Finds keystones twice as often", "short": "2x keystones", "keys": 1.0},
 }

@@ -91,7 +91,7 @@ func _ready() -> void:
 	var o := G.older_save()
 	check(str(o.get("label", "")) == "v0.4", "finds the v0.4 save first")
 	check(G.import_older(), "imports the v0.4 save")
-	check(G.cash == 123456 and int(G.stats["runs"]) == 7 and G.mutagen == 11, "cash, runs and mutagen came over")
+	check(G.cash == 123456 and int(G.stats["runs"]) == 7 and G.mutagen == 0 and float(G.mats["chem"]) >= 11.0 * Balance.MUTAGEN_CHEM, "cash, runs and mutagen came over (v0.9.26: as Chemicals)")
 	check(G.loadouts.size() >= 1 and str(G.loadouts[-1]["name"]) == "Import me", "loadouts came over")
 	check(FileAccess.file_exists("user://v05_test_save.json"), "imported game saved in this version's own folder")
 	if backup != "":
