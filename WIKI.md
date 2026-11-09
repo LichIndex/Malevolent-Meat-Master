@@ -915,7 +915,7 @@ Brewing, the vats, spoilage, fatigue, cats, the smoker, sales and crew trips all
 
 ### The cat counter
 - Stray cats line up at the counter, one every 20 s (25% faster per Catnip Plant level). Up to 10 wait in line, +5 per Bigger Counter level.
-- **Coming next** (v0.9.29). The counter shows the next 3 coats on their way, rolled ahead, so a Tuxedo or an Eldritch cat coming up is something to wait for (WORTH THE WAIT). Switching lures re-rolls them.
+- **Coming next** (v0.9.29). The counter shows the next 3 coats on their way, rolled ahead, so a Tuxedo or an Eldritch cat coming up is something to wait for (RARE!). Switching lures re-rolls them.
 - **High five** the cat at the front for what it brings, or **hire** it for your crew.
 - **High-Five Machine** (v0.9.7; ◆3,000 + 40 Scrap Metal + 20 Mutant Bits, at the counter): high-fives the cat at the front by itself, at 50% the rate cats arrive, offline too. Its one setting (v0.9.29: there is no off switch) is the coats it **stops at** (v0.9.8): it waits while one is at the front of the line, so you can hire it, and says so.
 

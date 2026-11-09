@@ -88,14 +88,7 @@ func _run() -> void:
 	await _frames(2)
 	for e in GameState.crew:
 		hub.crew_tab.select(int(e["id"]))
-		await _frames(1)
-		for slot in ItemDB.SLOTS:
-			hub.crew_tab._pick({"slot": slot})
-			await _frames(1)
-		hub.crew_tab._pick({"tank": 0})
-		await _frames(1)
-		hub.crew_tab._pick({})
-		await _frames(1)
+		await _frames(1)             # (v0.9.29: no part picker; the planner is the one side)
 	print("tour ok")
 	# monkey clicking
 	var done := 0

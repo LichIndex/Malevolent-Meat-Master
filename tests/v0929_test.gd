@@ -260,7 +260,7 @@ func _counter_ui() -> void:
 	var cp: Node = hub.find_child("Coming", true, false)
 	check(cp != null and cp.get_child_count() >= 1 + 3, "the counter has a COMING row with three coats")
 	var txt := _all_text(hub.cat_panel if "cat_panel" in hub else hub)
-	check(txt.contains("WORTH THE WAIT"), "a rare coat coming says WORTH THE WAIT")
+	check(txt.contains("RARE!"), "a rare coat coming says RARE!")
 	check(not txt.contains("MACHINE: ON") and not txt.contains("SWITCH OFF"), "no machine switch")
 	hub.queue_free()
 	await _frames(1)
@@ -281,6 +281,6 @@ func _all_text(n: Node) -> String:
 
 func _guide() -> void:
 	var md := Wiki.markdown()
-	check(md.contains("Coming next") and md.contains("WORTH THE WAIT"), "the guide has the coming coats")
+	check(md.contains("Coming next") and md.contains("RARE!"), "the guide has the coming coats")
 	check(md.contains("The first truck comes early") and md.contains("no off switch"), "and the early truck and the machine")
 	check(md.contains("Cats wear no parts") and md.contains("**Nightcat**") and md.contains("Crew Training"), "and bare cats with traits")

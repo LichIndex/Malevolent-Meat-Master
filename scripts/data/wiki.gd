@@ -1028,7 +1028,7 @@ static func _cats() -> String:
 	var L := PackedStringArray()
 	L.append("### The cat counter")
 	L.append("- Stray cats line up at the counter, one every %d s (%s faster per Catnip Plant level). Up to %d wait in line, +%d per Bigger Counter level." % [int(Balance.CAT_INTERVAL), _p(Balance.CATNIP_SPEED_PER_LEVEL, false), Balance.CAT_QUEUE_BASE, Balance.CAT_QUEUE_PER_LEVEL])
-	L.append("- **Coming next** (v0.9.29). The counter shows the next %d coats on their way, rolled ahead, so a Tuxedo or an Eldritch cat coming up is something to wait for (WORTH THE WAIT). Switching lures re-rolls them." % Balance.CAT_COMING)
+	L.append("- **Coming next** (v0.9.29). The counter shows the next %d coats on their way, rolled ahead, so a Tuxedo or an Eldritch cat coming up is something to wait for (RARE!). Switching lures re-rolls them." % Balance.CAT_COMING)
 	L.append("- **High five** the cat at the front for what it brings, or **hire** it for your crew.")
 	L.append("- **High-Five Machine** (v0.9.7; %s, at the counter): high-fives the cat at the front by itself, at %s the rate cats arrive, offline too. Its one setting (v0.9.29: there is no off switch) is the coats it **stops at** (v0.9.8): it waits while one is at the front of the line, so you can hire it, and says so." % [_cost(Balance.scale_cash(WorldDB.cost_at(WorldDB.UPGRADES["five_machine"]["cost"], 0), Balance.UPGRADE_COST_MULT)), _p(Balance.FIVE_MACHINE_RATE, false)])
 	var total := 0.0

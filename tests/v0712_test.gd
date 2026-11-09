@@ -145,9 +145,9 @@ func _best_power() -> void:
 	G.new_game()
 	_open_all()
 	var cats_noz := _give("nozzle_bloom_t4", 4)
-	G.crew.append({"id": 99, "name": "Test", "coat": "long", "equipped": {"nozzle": int(cats_noz["uid"])}, "tanks": [], "trip": {}, "rest_until": 0.0})
+	G.crew.append({"id": 99, "name": "Test", "coat": "long", "trait": "brave", "equipped": {}, "tanks": [], "trip": {}, "rest_until": 0.0})
 	G.equip_best()
-	check(int(G.equipped["nozzle"]) != int(cats_noz["uid"]), "a part a cat wears stays on the cat")
+	check(int(G.equipped["nozzle"]) == int(cats_noz["uid"]), "v0.9.29: no part is a cat's; EQUIP BEST takes the best nozzle")
 	G.crew.clear()
 
 

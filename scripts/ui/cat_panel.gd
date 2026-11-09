@@ -248,7 +248,9 @@ func _refresh() -> void:
 			rare = true
 		_coming.add_child(ic)
 	if rare:
-		_coming.add_child(UITheme.label("WORTH THE WAIT", UITheme.SIZE_SMALL, UITheme.ACCENT))
+		var rl := UITheme.label("RARE!", UITheme.SIZE_SMALL, UITheme.ACCENT)
+		rl.tooltip_text = "A rare coat is on its way: worth the wait."
+		_coming.add_child(rl)
 	_five.disabled = q.is_empty()
 	_refresh_hire()
 	if _anim <= 0.0:
