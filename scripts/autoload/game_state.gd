@@ -1583,6 +1583,8 @@ func lane_amount(l: Dictionary, it: Dictionary) -> float:
 	var amt := float(l["amount"]) + float(l.get("step", 0.0)) * maxf(0.0, float(item_tier(it) - 1))
 	if bool(l.get("benefit", false)):
 		amt *= qmult(it) * temper_mult(it)           # v0.8.2: tempering lifts benefits, not drawbacks
+		if ItemDB.part_def(it.get("base", "")).has("keystone"):
+			amt *= Balance.KEYSTONE_LINE_SCALE       # v0.9.24: the lab's knob on what a keystone is worth
 	return amt
 
 
@@ -3491,7 +3493,10 @@ func compute_loadout() -> Dictionary:
 			var stat_target: Dictionary = g if fuel == "" else fm[fuel]
 			for k in b["stats"]:
 				var tgt: Dictionary = stat_target if bool(ItemDB.STATS.get(k, {}).get("per_fuel", true)) else g
-				tgt[k] = float(tgt.get(k, 0.0)) + float(b["stats"][k])
+				var sv := float(b["stats"][k])
+				if k != "mounts_flat":
+					sv *= Balance.SET_STAT_SCALE         # v0.9.24: the lab's knob on what a set is worth
+				tgt[k] = float(tgt.get(k, 0.0)) + sv
 			EffectMechanics.merge_max(beh if fuel == "" else fbeh[fuel], b["mechanics"])
 			if b.has("transform"):
 				transforms[fuel if fuel != "" else "all"] = b["transform"]
