@@ -11,7 +11,7 @@ signal wallet_changed                # v0.8.3: only amounts changed (Sprinkles, 
 signal notify(text: String, color: Color)
 signal cat_fived(res: Dictionary)          # v0.9.7: the High-Five Machine high-fived a cat
 
-const SAVE_PATH := "user://meatmaster_v0927_save.json"
+const SAVE_PATH := "user://meatmaster_v0928_save.json"
 ## v0.7.10: three save slots. Slot 1 is SAVE_PATH; slots 2 and 3 add "_2" and "_3" before ".json"
 ## (slot_path). The slot last played is remembered in Settings (save_slot).
 const SLOT_COUNT := 3
@@ -513,6 +513,7 @@ func _set_aside(path: String) -> String:
 ## Saves from earlier versions, newest first: label, user folder, file, save version.
 ## Each version keeps its own user folder, so playing one never touches another.
 const OLD_SAVES := [
+	["v0.9.27", "MalevolentMeatMaster_v0927", "meatmaster_v0927_save.json", 3, 3],
 	["v0.9.26", "MalevolentMeatMaster_v0926", "meatmaster_v0926_save.json", 3, 3],
 	["v0.9.25", "MalevolentMeatMaster_v0925", "meatmaster_v0925_save.json", 3, 3],
 	["v0.9.24", "MalevolentMeatMaster_v0924", "meatmaster_v0924_save.json", 3, 3],
@@ -1193,7 +1194,7 @@ func _sanitize_item(raw) -> Dictionary:
 		it["plus"] = true
 	var p := ItemDB.part_def(base)
 	if p.has("set"):                       # set pieces carry the tier they rolled (v0.9.24: the lane is the piece's own)
-		it["tier"] = clampi(int(raw.get("tier", p.get("tier", 1))), 1, 4)
+		it["tier"] = clampi(int(raw.get("tier", p.get("tier", 1))), 1, TierTable.TOP)
 	# v0.6.2 fix: JSON turns ints into floats, and Array.find/has are type-strict, so a
 	# loaded part's touched affixes (ints) were never found and every save/load pushed
 	# each rerolled affix one rung up the cost ladder. Restore the types here.
@@ -1704,10 +1705,10 @@ func item_lane(it: Dictionary) -> String:
 	return String(p.get("lane", ""))
 
 
-## Tier 0-4: a set piece remembers the tier it dropped at; other parts take their base's tier.
+## Tier 0-5: a set piece remembers the tier it dropped at; other parts take their base's tier.
 func item_tier(it: Dictionary) -> int:
 	if it.has("tier"):
-		return clampi(int(it["tier"]), 0, 4)
+		return clampi(int(it["tier"]), 0, TierTable.TOP)
 	return int(ItemDB.part_def(it.get("base", "")).get("tier", 0))
 
 
@@ -1873,7 +1874,7 @@ func salvage_max_quality(threat: float) -> int:
 ## once T3 unlocks the top two tiers, and in Infested runs T4 only
 ## (unlock threats: Balance.TIER_UNLOCK).
 func salvage_tiers(threat: float) -> Vector2i:
-	var max_tier := Balance.tier_for_threat(threat)
+	var max_tier := mini(Balance.TOP_DROP_TIER, Balance.tier_for_threat(threat))     # v0.9.28: T5 never drops
 	if threat > EndgameDB.INFESTED_FROM:
 		return Vector2i(4, 4)
 	if max_tier >= 3:
@@ -1932,7 +1933,7 @@ func _shape_set_piece(it: Dictionary, tier: int) -> void:
 	var p := ItemDB.part_def(it["base"])
 	if not p.has("set"):
 		return
-	it["tier"] = clampi(tier, 1, 4)
+	it["tier"] = clampi(tier, 1, TierTable.TOP)
 
 
 func craft_cost(base: String) -> Dictionary:
@@ -2565,7 +2566,8 @@ func _starter_lanes() -> Array:
 	return out
 
 
-## The highest tier you can craft: it follows your best threat like salvage does.
+## The highest tier you can craft: it follows your best threat like salvage does (v0.9.28: and one
+## past it, T5 at best threat TIER_UNLOCK[5], which salvage never rolls).
 func max_craft_tier() -> int:
 	return Balance.tier_for_threat(float(stats.get("best_threat", 0)))
 
@@ -2584,7 +2586,7 @@ func craft_lane(lane: String, tier: int) -> Dictionary:
 ## its tier, quality, affixes and behavior, for twice the tier's material cost.
 func reforge_cost(it: Dictionary) -> Dictionary:
 	var slot := item_slot(it)
-	var amount := int(ItemDB.TIER_MATERIAL_COST[clampi(item_tier(it), 0, 4)]) * 2
+	var amount := int(ItemDB.TIER_MATERIAL_COST[clampi(item_tier(it), 0, TierTable.TOP)]) * 2
 	return {ItemDB.SLOT_MATERIAL.get(slot, "scrap"): amount, "cash": int(float(part_stats(it).get("cost", 100)) * 0.25)}
 
 
@@ -2644,7 +2646,7 @@ func _scaled(cost: Dictionary, mult: float) -> Dictionary:
 
 func reroll_affix_cost(it: Dictionary, index: int) -> Dictionary:
 	var part_cost := float(part_stats(it).get("cost", 100))
-	var tm := int(ItemDB.TIER_MATERIAL_COST[clampi(item_tier(it), 0, 4)])
+	var tm := int(ItemDB.TIER_MATERIAL_COST[clampi(item_tier(it), 0, TierTable.TOP)])
 	var mat: String = ItemDB.SLOT_MATERIAL.get(item_slot(it), "scrap")
 	var rung := affix_rung(it, index)
 	var c := {"cash": int(maxf(20.0, part_cost * 0.5))}
@@ -2696,7 +2698,7 @@ func favor_reroll_faction() -> String:
 
 ## FAVOR_REROLL_BASE x (1 + tier) favor for an affix, twice that for the behavior. Flat: no escalation.
 func favor_reroll_cost(it: Dictionary, behavior := false) -> Dictionary:
-	var n := Balance.FAVOR_REROLL_BASE * (1 + clampi(item_tier(it), 0, 4)) * (2 if behavior else 1)
+	var n := Balance.FAVOR_REROLL_BASE * (1 + clampi(item_tier(it), 0, TierTable.TOP)) * (2 if behavior else 1)
 	return {"favor": n}
 
 
@@ -2764,7 +2766,7 @@ func affix_cap(it: Dictionary, index: int) -> float:
 
 ## Optimize: raise an affix by 10% of its range toward the top, paid in the slot's material.
 func optimize_cost(it: Dictionary, index: int) -> Dictionary:
-	var tm := int(ItemDB.TIER_MATERIAL_COST[clampi(item_tier(it), 0, 4)])
+	var tm := int(ItemDB.TIER_MATERIAL_COST[clampi(item_tier(it), 0, TierTable.TOP)])
 	var mat: String = ItemDB.SLOT_MATERIAL.get(item_slot(it), "scrap")
 	return _scaled({mat: maxi(3, tm * 5)}, _escalation(it, "o%d" % index))
 
@@ -3309,7 +3311,7 @@ func _roll_plus(tier: int, threat := -1.0) -> bool:
 		return false
 	var chance: float
 	if threat >= 0.0:
-		var from := float(Balance.TIER_UNLOCK[clampi(tier, 1, 4)] + ItemDB.PLUS_FROM)
+		var from := float(Balance.TIER_UNLOCK[clampi(tier, 1, Balance.TIER_UNLOCK.size() - 1)] + ItemDB.PLUS_FROM)
 		chance = clampf((threat - from) / 3.0, 0.0, 1.0)
 	else:
 		chance = clampf(0.25 + 0.075 * float(upgrades.get("workbench", 0)), 0.0, 1.0)
@@ -3770,7 +3772,7 @@ func compute_loadout() -> Dictionary:
 	s["base_flow"] = line_flow
 	s["pressure"] = pressure
 	# v0.9.7: the tank chassis (the rack) makes every tank bigger by its tier (tank mods are gone)
-	var rack_cap := float(Balance.CHASSIS_CAPACITY[clampi(item_tier(chassis), 0, 4)]) * qmult(chassis) * temper_mult(chassis) if not chassis.is_empty() else 0.0
+	var rack_cap := float(Balance.CHASSIS_CAPACITY[clampi(item_tier(chassis), 0, 5)]) * qmult(chassis) * temper_mult(chassis) if not chassis.is_empty() else 0.0
 	s["rack_capacity"] = rack_cap
 	var profiles := []
 	var endless := false
@@ -4121,33 +4123,55 @@ func _affix_rerange(id: String, v: float) -> float:
 	return lerpf(float(ItemDB.AFFIXES[id]["min"]), float(ItemDB.AFFIXES[id]["max"]), t)
 
 
-## The rep level an exotic's blueprint needs, and whether you have it.
-func exotic_open(id: String) -> bool:
+## v0.9.28 (E2): who sells you an exotic's blueprint: its own faction at the rank's level, else (at
+## RIVAL_EXOTIC_MULT x the favor) its rival at level RIVAL_EXOTIC_LEVEL. "" when nobody does.
+func exotic_seller(id: String) -> String:
 	var ex := ExoticDB.get_exotic(id)
-	return not ex.is_empty() and Market.rep_level(ex["faction"]) >= int(ExoticDB.RANK_LEVEL[int(ex["rank"])])
+	if ex.is_empty():
+		return ""
+	var fac := String(ex["faction"])
+	if Market.rep_level(fac) >= int(ExoticDB.RANK_LEVEL[int(ex["rank"])]):
+		return fac
+	var rv := WorldDB.rival_of(fac)
+	if rv != "" and Market.rep_level(rv) >= Balance.RIVAL_EXOTIC_LEVEL:
+		return rv
+	return ""
 
 
+## The rep level an exotic's blueprint needs, and whether you have it (or its rival's level 4).
+func exotic_open(id: String) -> bool:
+	return exotic_seller(id) != ""
+
+
+## The favor an exotic's blueprint costs: doubled when its rival sells it.
 func exotic_favor_cost(id: String) -> int:
 	var ex := ExoticDB.get_exotic(id)
 	if ex.is_empty():
 		return 0
-	return int(round(float(ExoticDB.RANK_FAVOR[int(ex["rank"])]) * Balance.EXOTIC_FAVOR_TUNE))
+	var base := float(ExoticDB.RANK_FAVOR[int(ex["rank"])]) * Balance.EXOTIC_FAVOR_TUNE
+	var seller := exotic_seller(id)
+	if seller != "" and seller != String(ex["faction"]):
+		base *= Balance.RIVAL_EXOTIC_MULT
+	return int(round(base))
 
 
 func can_buy_exotic_blueprint(id: String) -> bool:
 	var ex := ExoticDB.get_exotic(id)
-	return not ex.is_empty() and not exotic_blueprints.has(id) and exotic_open(id) \
-		and float(favor.get(ex["faction"], 0.0)) >= float(exotic_favor_cost(id)) - 0.0001
+	var seller := exotic_seller(id)
+	return not ex.is_empty() and not exotic_blueprints.has(id) and seller != "" \
+		and float(favor.get(seller, 0.0)) >= float(exotic_favor_cost(id)) - 0.0001
 
 
 func buy_exotic_blueprint(id: String) -> bool:
 	if not can_buy_exotic_blueprint(id):
 		return false
 	var ex := ExoticDB.get_exotic(id)
-	favor[ex["faction"]] = float(favor[ex["faction"]]) - float(exotic_favor_cost(id))
-	book("favor", -float(exotic_favor_cost(id)), "exotic blueprints")
+	var seller := exotic_seller(id)
+	var cost := exotic_favor_cost(id)
+	favor[seller] = float(favor[seller]) - float(cost)
+	book("favor", -float(cost), "exotic blueprints")
 	exotic_blueprints.append(id)
-	_note("BUY", "exotic blueprint %s (%s) for %d %s favor" % [id, ex["name"], exotic_favor_cost(id), ex["faction"]])
+	_note("BUY", "exotic blueprint %s (%s) for %d %s favor%s" % [id, ex["name"], cost, seller, "" if seller == String(ex["faction"]) else " (its rival's price)"])
 	_commit()
 	return true
 
@@ -4410,9 +4434,9 @@ func set_eightball_picks(on: bool) -> void:
 	_commit()
 
 
-## The top tier salvage can roll for you now (your best threat).
+## The top tier salvage can roll for you now (your best threat; v0.9.28: T5 is crafted only, so 4 at most).
 func top_tier() -> int:
-	return mini(4, Balance.tier_for_threat(float(stats.get("best_threat", 0))))
+	return mini(Balance.TOP_DROP_TIER, Balance.tier_for_threat(float(stats.get("best_threat", 0))))
 
 
 ## The slot the build needs most from salvage: the first slot whose lane part you
@@ -4951,7 +4975,7 @@ func ad_wants(it: Dictionary, ad: Dictionary, worth := true) -> bool:
 		return String(ad.get("upgrade", {}).get("exotic", "")) == base
 	var t_ok := true
 	if worth:
-		var tier := clampi(int(it["tier"]), 0, 4) if it.has("tier") else int(pd.get("tier", 0))
+		var tier := clampi(int(it["tier"]), 0, TierTable.TOP) if it.has("tier") else int(pd.get("tier", 0))
 		t_ok = tier >= maxi(1, top_tier() - 1)
 	if BuildAds.set_need(ad, String(pd.get("set", ""))) > 0:      # v0.9.2: a piece of any set it wants
 		return t_ok
@@ -6603,6 +6627,10 @@ func bank_run(result: Dictionary) -> void:
 			_add_rep(turf, pts)
 			result["rep_gain"] = pts
 			result["rep_fac"] = turf
+			var lost := _rival_loss(turf, pts)                                      # v0.9.28: its rival hears of it too
+			if lost > 0.0:
+				result["rival_loss"] = lost
+				result["rival_fac"] = WorldDB.rival_of(turf)
 		var raw: Dictionary = result.get("raw", {})
 		var meat_m := econ_mult("meat")                                # v0.9.21: the Emporium's meat value
 		for key in raw:
@@ -6812,6 +6840,22 @@ func _add_rep(fac: String, pts: float) -> void:
 	var after := Market.rep_level(fac)
 	for lvl in range(before + 1, after + 1):
 		_grant_rep_reward(fac, lvl)
+
+
+## v0.9.28 (E2): kills on `fac`'s turf cost its rival RIVAL_REP_SHARE of the points (after the tuning
+## `_add_rep` applies), never below the rival's current level's threshold. Favor is untouched.
+## Returns what was lost.
+func _rival_loss(fac: String, pts: float) -> float:
+	var rv := WorldDB.rival_of(fac)
+	if rv == "" or pts <= 0.0:
+		return 0.0
+	var loss := pts * Balance.TUNE_REP * econ_mult("rep") * Balance.RIVAL_REP_SHARE
+	var lvl := Market.rep_level(rv)
+	var floor_pts := float(Balance.REP_LEVELS[lvl - 1]) if lvl > 0 else 0.0
+	var cur := float(rep.get(rv, 0.0))
+	var after := maxf(floor_pts, cur - loss)
+	rep[rv] = after
+	return cur - after
 
 
 func _grant_rep_reward(fac: String, lvl: int) -> void:
@@ -7601,6 +7645,7 @@ func _resolve_trip(e: Dictionary, at: float) -> void:
 		var pts := float(haul["rep_weight"]) * Balance.REP_PER_KILL * Balance.CREW_REP_SHARE
 		_add_rep(trip_fac, pts)
 		rep["rep_gain"] = pts
+		_rival_loss(trip_fac, pts)                                                  # v0.9.28
 	_crew_goal_trip(tr, ok, span * frac, int(e.get("id", -1)))        # v0.8.4: the crew goal it went for counts the trip
 	e["trip"] = {}
 	e["trips"] = int(e.get("trips", 0)) + 1

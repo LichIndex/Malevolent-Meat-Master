@@ -287,7 +287,7 @@ static func _main_stat(p: Dictionary) -> String:
 		"line": return "%s flow/s" % _n(float(p["flow"]))
 		"nozzle": return "%d° cone, %d range" % [int(p["cone"]), int(p["range"])]
 		"chassis":
-			var cap := float(Balance.CHASSIS_CAPACITY[clampi(int(p.get("tier", 0)), 0, 4)])
+			var cap := float(Balance.CHASSIS_CAPACITY[clampi(int(p.get("tier", 0)), 0, 5)])
 			return "%d tank mount%s%s" % [int(p["mounts"]), "" if int(p["mounts"]) == 1 else "s", (", %s capacity" % _p(cap)) if cap > 0.0 else ""]
 		"pump": return "%s flow" % _p(float(p["pressure"]))
 		"igniter": return "%s burn duration" % _p(float(p["burn_pct"]))
@@ -367,7 +367,7 @@ static func _runs() -> String:
 		_p(Balance.WAVE_SHARE_START, false), _p(Balance.WAVE_SHARE_END, false), int(Balance.WAVE_SHARE_RAMP),
 		_n(snappedf(Balance.wave_tough(0.0), 0.01)), _n(snappedf(Balance.wave_tough(Balance.WAVE_SHARE_RAMP), 0.01)), int(Balance.WAVE_SHARE_RAMP)])
 	L.append("- Meat is worth **%s of its base value per threat level**, so staying longer pays, until it doesn't." % _p(Balance.MEAT_VALUE_PER_THREAT))
-	L.append("- Your best threat anywhere opens part tiers: T2 at %d, T3 at %d, T4 at %d." % [int(Balance.TIER_UNLOCK[2]), int(Balance.TIER_UNLOCK[3]), int(Balance.TIER_UNLOCK[4])])
+	L.append("- Your best threat anywhere opens part tiers: T2 at %d, T3 at %d, T4 at %d, and T5 (crafted only; v0.9.28) at %d." % [int(Balance.TIER_UNLOCK[2]), int(Balance.TIER_UNLOCK[3]), int(Balance.TIER_UNLOCK[4]), int(Balance.TIER_UNLOCK[5])])
 	L.append("")
 	L.append("### What mutants drop")
 	L.append(_table(["Drop", "Chance a kill", "Notes"], [
@@ -492,12 +492,12 @@ static func _gun() -> String:
 		"pump": "Pressure: more flow", "igniter": "Burn duration", "filter": "Stack damage", "shroud": "Heat cap and cooling"}
 	for slot in ItemDB.SLOTS:
 		var cells := [_slot(slot), what[slot]]
-		for t in range(1, 5):
+		for t in range(1, 6):
 			var b := ItemDB.TIERS.baseline(slot, t)
 			b["slot"] = slot
 			cells.append(_main_stat(b))
 		rows.append(cells)
-	L.append(_table(["Slot", "What it does", "T1", "T2", "T3", "T4"], rows))
+	L.append(_table(["Slot", "What it does", "T1", "T2", "T3", "T4", "T5"], rows))
 	L.append("")
 	L.append("These are the tier baselines (Scavenged quality, ×1, before the lane). Quality multiplies the main stat (Junk %s up to Malevolent %s), and the lane reshapes it (see Parts)." % [_x(float(ItemDB.QUALITIES[0]["mult"])), _x(float(ItemDB.QUALITIES[4]["mult"]))])
 	L.append("")
@@ -512,10 +512,10 @@ static func _gun() -> String:
 		_n(Balance.HEAT_PER_UNIT_SCALE), _p(Balance.EXTRA_TANK_HEAT, false), _n(Balance.HEAT_GAIN), int(Balance.HEAT_FLOW_REF), _n(Balance.HEAT_FLOW_EXP)])
 	L.append("")
 	L.append("### Fuel and tanks")
-	L.append("- Each mounted tank holds one fuel. A tank holds %d units, +%s per tank level of its still, then the chassis (T1 %s up to T4 %s, × its quality and temper; v0.9.7, in place of the old tank mods) and bonuses." % [
-		int(Balance.STILL_TANK_BASE), _p(Balance.STILL_TANK_PER_LEVEL, false), _p(float(Balance.CHASSIS_CAPACITY[1])), _p(float(Balance.CHASSIS_CAPACITY[4]))])
+	L.append("- Each mounted tank holds one fuel. A tank holds %d units, +%s per tank level of its still, then the chassis (T1 %s up to T4 %s and T5 %s, × its quality and temper; v0.9.7, in place of the old tank mods) and bonuses." % [
+		int(Balance.STILL_TANK_BASE), _p(Balance.STILL_TANK_PER_LEVEL, false), _p(float(Balance.CHASSIS_CAPACITY[1])), _p(float(Balance.CHASSIS_CAPACITY[4])), _p(float(Balance.CHASSIS_CAPACITY[5]))])
 	L.append("- It refills at %s units/s, +%s per still level. The tank you're firing from only refills %s s after you stop; the others always refill." % [_n(Balance.STILL_REGEN_BASE), _n(Balance.STILL_REGEN_PER_LEVEL), _n(Balance.FUEL_REGEN_DELAY)])
-	L.append("- **Mounts:** the chassis sets them (T1 1, T2 and T3 2, T4 3); the Rack lane and the Bandolier set add one, up to %d. Each tank past the first costs %s flow (less on a better chassis) and %s heat. Swapping takes %s s." % [
+	L.append("- **Mounts:** the chassis sets them (T1 1, T2 and T3 2, T4 and T5 3); the Rack lane and the Bandolier set add one, up to %d. Each tank past the first costs %s flow (less on a better chassis) and %s heat. Swapping takes %s s." % [
 		Balance.MAX_MOUNTS, _p(Balance.EXTRA_TANK_FLOW_MALUS, false), _p(Balance.EXTRA_TANK_HEAT, false), _n(Balance.TANK_SWAP_TIME)])
 	L.append("- Carry fuels that cover each other: one for health, one for shields and armor, and swap as the wave changes.")
 	L.append("")
@@ -541,8 +541,10 @@ const BUILDS := {
 static func _parts() -> String:
 	var L := PackedStringArray()
 	L.append("### Tiers")
-	L.append("- Parts come in **T0** (the starter parts) to **T4**. Their names are coloured by tier: T1 white, T2 green, T3 purple, T4 gold; set pieces teal. Pips show the tier too.")
+	L.append("- Parts come in **T0** (the starter parts) to **T5**. Their names are coloured by tier: T1 white, T2 green, T3 purple, T4 gold, T5 gold-red; set pieces teal. Pips show the tier too.")
 	L.append("- You can craft (and find) a tier once your best threat reaches it: T2 at %d, T3 at %d, T4 at %d." % [int(Balance.TIER_UNLOCK[2]), int(Balance.TIER_UNLOCK[3]), int(Balance.TIER_UNLOCK[4])])
+	L.append("- **T5** (v0.9.28). A fifth tier opens at best threat %d, the same ×1.3 step the tiers take (a T5 line flows %s a second to a T4's %s; a T5 shroud holds %s heat to a T4's %s). It is **crafted only**: salvage never rolls past T4, and every T5 part is a lane part or a set piece from the Workbench, at ◆%s and %d of its slot's material. Keystones and exotics stay T4." % [
+		int(Balance.TIER_UNLOCK[5]), _n(ItemDB.TIERS.baseline("line", 5)["flow"]), _n(ItemDB.TIERS.baseline("line", 4)["flow"]), _n(ItemDB.TIERS.baseline("shroud", 5)["heat_cap"]), _n(ItemDB.TIERS.baseline("shroud", 4)["heat_cap"]), UITheme.grouped(int(ItemDB.TIERS.baseline("line", 5)["cost"])), ItemDB.TIER_MATERIAL_COST[5]])
 	L.append("- **The half-step** (v0.9.24). A part's power is its tier, and a tier has two rungs: T3 and **T3+**, the \"+\" worth half the step to the next tier on the main stat and the lane's benefit lines (×%s on a fuel line, less where a tier's step is smaller; a \"+\" after the pips, and in the name). Salvage rolls it from %d levels past the tier's unlock (certain %d levels past); the Workbench rolls it by its level (25%% at level 0, 85%% at 8); Refine's **FORGE TO T+** adds it to a part for a craft and a half. A T3+ sits between T3 and T4; a plain T4 always beats it." % [_x(ItemDB.half_step("line", 3)), ItemDB.PLUS_FROM, ItemDB.PLUS_FROM + 3])
 	L.append("")
 	L.append("### Qualities")
@@ -807,11 +809,14 @@ static func _places() -> String:
 		for d in WorldDB.DEST_ORDER:
 			if String(WorldDB.DESTINATIONS[d].get("theme", "")) == th:
 				names.append(String(WorldDB.DESTINATIONS[d]["name"]))
-		themes.append("**%s** (%s): %s" % [WorldDB.THEMES[th]["name"], String(WorldDB.THEMES[th]["desc"]).trim_suffix("."), ", ".join(PackedStringArray(names))])
+		themes.append("**%s** (%s): %s. Its rule in the run, **%s**: %s" % [WorldDB.THEMES[th]["name"], String(WorldDB.THEMES[th]["desc"]).trim_suffix("."), ", ".join(PackedStringArray(names)), WorldDB.THEMES[th]["rule_name"], WorldDB.THEMES[th]["rule_desc"]])
 	L.append("Sixteen places in four themes, four places each (since v0.8.0). A theme's places grow their mutants at the same rates (the same difficulty), with a different mix of mutants each; every place but the Outskirts is the turf of its own faction, and the new ones open one after another with the reputation of the place before. Each set has one home, each still blueprint and each exotic material drops at one place.")
 	L.append("")
 	for t in themes:
 		L.append("- " + t)
+	L.append("")
+	L.append("**Map rules** (v0.9.28). Every theme fights a little differently; the Map tab names a place's rule and the HUD shows it for the run's first seconds. Plates: an armored mutant's armor is ×%s; when it burns off the mutant is stunned %s s and drops %s Scrap Metal (× its loot share). Radiation: a popped shield adds %s of the heat cap to the gun. Flood: each wave takes one of three lanes (%d px either way, where a wave spreads 50 elsewhere) and a pack has %d mutant more. Two fronts: a pack splits between the top and bottom of the field (%d px in from the edges); a lone mutant takes the edges in turn." % [
+		_x(Balance.RULE_PLATE_ARMOR), _n(Balance.RULE_PLATE_STUN), _n(Balance.RULE_PLATE_SCRAP), _p(Balance.RULE_RAD_HEAT, false), int(Balance.RULE_FLOOD_SPREAD), Balance.RULE_FLOOD_EXTRA, int(Balance.RULE_FRONT_INSET)])
 	for d in WorldDB.DEST_ORDER:
 		var dd: Dictionary = WorldDB.DESTINATIONS[d]
 		L.append("")
@@ -863,8 +868,12 @@ static func _places() -> String:
 		for d in WorldDB.DEST_ORDER:
 			if WorldDB.DESTINATIONS[d]["faction"] == f:
 				home = _dest(d)
-		rows.append([fd["name"], fd["who"], home, _taste(fd["ideal"]), WorldDB.CUTS[fd["cut"]]["name"], "<br>".join(PackedStringArray(rw))])
-	L.append(_table(["Faction", "Who", "Turf", "Ideal taste", "Favourite cut", "Reputation rewards"], rows))
+		var rv := WorldDB.rival_of(f)
+		rows.append([fd["name"], fd["who"], home, _taste(fd["ideal"]), WorldDB.CUTS[fd["cut"]]["name"], (WorldDB.FACTIONS[rv]["name"] if rv != "" else "none"), "<br>".join(PackedStringArray(rw))])
+	L.append(_table(["Faction", "Who", "Turf", "Ideal taste", "Favourite cut", "Rival", "Reputation rewards"], rows))
+	L.append("")
+	L.append("**Rival factions** (v0.9.28). Factions pair off within a theme (the Reel Cult stands alone): the Bazaar Hagglers and the Mallrat Gangs; the Rust Barons and the Ironsides; the Tin Monks and the Slag Brothers; the Glow Cult and the Reactor Choir; the Neon Saints and the Storm Callers; the Sewer Kings and the Meat Ranchers; the Spore Mothers and the Gluttons' Court. Reputation earned by fighting on a turf (runs and crew trips; not sales or contracts) costs the rival %s of it, though a rival never drops below the threshold of the level it holds, and its favor is untouched. A faction at level %d sells its rival's exotic blueprints at ×%s the favor, paid in its own favor." % [
+		_p(Balance.RIVAL_REP_SHARE, false), Balance.RIVAL_EXOTIC_LEVEL, _n(Balance.RIVAL_EXOTIC_MULT)])
 	var lv := []
 	for v in Balance.REP_LEVELS:
 		lv.append(_n(float(v)))
@@ -979,7 +988,7 @@ static func _smokehouse() -> String:
 	L.append("- **Loot filter** (the LOOT FILTER row on the Loadout tab): choose which salvage to keep (tiers, lanes, qualities, slots, only upgrades over what you wear, behaviors; sets, Malevolent parts and keystones can always be kept). The rest is scrapped on the way home, from your runs and the crew's. **SHOW THOSE n IN THE STASH** lists what it would take (FAILS LOOT FILTER), for SCRAP SHOWN (v0.9.17). A new game's filter is on and keeps upgrades over what you wear, sets, Malevolent parts, keystones and exotics (v0.9.16).")
 	L.append("")
 	L.append("### Craft and Refine (the Workbench)")
-	L.append("- **CRAFT tab, PARTS:** pick a slot and a tier, then any lane you know. A part costs ◆ plus its slot's material (%s for T1 to T4). Workbench levels raise the odds of a better quality." % ", ".join(PackedStringArray([str(ItemDB.TIER_MATERIAL_COST[1]), str(ItemDB.TIER_MATERIAL_COST[2]), str(ItemDB.TIER_MATERIAL_COST[3]), str(ItemDB.TIER_MATERIAL_COST[4])])))
+	L.append("- **CRAFT tab, PARTS:** pick a slot and a tier, then any lane you know. A part costs ◆ plus its slot's material (%s for T1 to T5). Workbench levels raise the odds of a better quality." % ", ".join(PackedStringArray([str(ItemDB.TIER_MATERIAL_COST[1]), str(ItemDB.TIER_MATERIAL_COST[2]), str(ItemDB.TIER_MATERIAL_COST[3]), str(ItemDB.TIER_MATERIAL_COST[4]), str(ItemDB.TIER_MATERIAL_COST[5])])))
 	L.append("- **CRAFT tab, SET BLUEPRINTS:** buy set blueprints with the set's faction's favor and craft the pieces (they roll a lane at your best tier). **BENCH:** Workbench upgrades, quality odds and the lane blueprints you know.")
 	L.append("- **REFINE tab:** filter the parts on the left (worn, unworn, on the crew, locked, in a loadout, with a behavior, below Malevolent; slot, lane, tier, quality, or an affix the part carries), pick one, and refine it on the right. **REFINE THIS PART** in the Loadout tab opens it there. **Favor re-rolls** (v0.9.14): next to REROLL and MUTATE, the same roll for the favor of the faction whose turf the truck is parked on: %d × (1 + tier) favor for an affix (a T4 one: %d), twice that for the behavior; flat, with no escalation." % [Balance.FAVOR_REROLL_BASE, Balance.FAVOR_REROLL_BASE * 5])
 	L.append("  - **Quality up** one step at a time (◆ and materials; Mutated to Malevolent costs %s)." % _x(Balance.MAL_UPGRADE_MULT))

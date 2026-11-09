@@ -144,12 +144,41 @@ const DEST_ORDER := ["outskirts", "junk_bazaar", "drive_in", "food_court",
 	"glow_crater", "reactor_row", "neon_strip", "static_fields",
 	"sewer_delta", "flesh_farms", "fungal_bog", "bloat_marsh"]
 ## v0.8.0: the four themes: what a place's mutants grow most (its growth), in map order.
+## v0.9.28: each theme has one rule of its own in the run (RunController applies it; Balance.RULE_*).
 const THEMES := {
-	"balanced": {"name": "Balanced", "desc": "Health, armor and shields grow alike.", "color": "e8d8b0"},
-	"armor":    {"name": "Armor", "desc": "Armor grows fastest: bring something that melts plates.", "color": "e0904a"},
-	"shield":   {"name": "Shield", "desc": "Shields grow fastest: bring something that pops them.", "color": "6ae0ff"},
-	"health":   {"name": "Health", "desc": "Raw health grows fastest: big meaty mutants.", "color": "ff6a6a"},
+	"balanced": {"name": "Balanced", "desc": "Health, armor and shields grow alike.", "color": "e8d8b0",
+				 "rule": "two_fronts", "rule_name": "Two fronts", "rule_desc": "Waves come high and low at once: half a pack along the top of the field, half along the bottom."},
+	"armor":    {"name": "Armor", "desc": "Armor grows fastest: bring something that melts plates.", "color": "e0904a",
+				 "rule": "plates", "rule_name": "Plates", "rule_desc": "Armored mutants wear a plate (+50% armor). Burning it off stuns them for a moment and drops Scrap Metal."},
+	"shield":   {"name": "Shield", "desc": "Shields grow fastest: bring something that pops them.", "color": "6ae0ff",
+				 "rule": "radiation", "rule_name": "Radiation", "rule_desc": "A shield that pops leaks radiation: the gun's heat jumps 8% of its cap."},
+	"health":   {"name": "Health", "desc": "Raw health grows fastest: big meaty mutants.", "color": "ff6a6a",
+				 "rule": "flood", "rule_name": "Flood", "rule_desc": "The field floods but for one lane a wave: packs funnel into it, a mutant bigger."},
 }
+
+
+## v0.9.28 (E2): rival factions, in pairs within a theme. Kills on one's turf cost the other a share of
+## the reputation (Balance.RIVAL_REP_SHARE; never a level), and a faction at level 4 sells its rival's
+## exotic blueprints at RIVAL_EXOTIC_MULT x the favor. The Reel Cult has no rival.
+const RIVALS := {
+	"hagglers": "mallrats", "mallrats": "hagglers",
+	"rust": "ironsides", "ironsides": "rust",
+	"tinkers": "slaggers", "slaggers": "tinkers",
+	"glow": "choir", "choir": "glow",
+	"neon": "storm", "storm": "neon",
+	"sewer": "ranchers", "ranchers": "sewer",
+	"spores": "gluttons", "gluttons": "spores",
+}
+
+
+static func rival_of(fac: String) -> String:
+	return String(RIVALS.get(fac, ""))
+
+
+## v0.9.28: a theme's run rule, by destination.
+static func rule_of(dest: String) -> String:
+	var th := String(DESTINATIONS.get(dest, {}).get("theme", "balanced"))
+	return String(THEMES.get(th, {}).get("rule", ""))
 const THEME_ORDER := ["balanced", "armor", "shield", "health"]
 
 # ======================================================================= factions

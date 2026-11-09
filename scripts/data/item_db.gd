@@ -23,7 +23,7 @@ const SLOT_MATERIAL := {
 	"line": "bits", "nozzle": "bits", "chassis": "scrap", "pump": "scrap", "igniter": "chem",
 	"filter": "chem", "shroud": "scrap",
 }
-const TIER_MATERIAL_COST := [1, 6, 15, 35, 80]
+const TIER_MATERIAL_COST := [1, 6, 15, 35, 80, 180]     # v0.9.28: T5
 
 ## cost = cash; tier sets the material cost and salvage depth.
 ## (A static var rather than a const so the balance lab can try new numbers in memory.)
@@ -149,6 +149,8 @@ static func part_def(base: String) -> Dictionary:
 ## (a chassis: its tank capacity), capped at PLUS_MULT. A plain next tier always beats it.
 static func half_step(slot: String, tier: int) -> float:
 	var t := clampi(tier, 1, 3)                     # (T4 takes the T3 to T4 step)
+	if tier >= 5:
+		t = 4                                       # v0.9.28: T5 takes the T4 to T5 step
 	var ratio := 1.0
 	if slot == "chassis":
 		ratio = float(Balance.CHASSIS_CAPACITY[t + 1]) / maxf(0.01, float(Balance.CHASSIS_CAPACITY[t]))     # (the bonus the half-step multiplies)
@@ -169,11 +171,11 @@ static func lanes_for_slot(slot: String) -> Array:
 	return out
 
 
-## The part id of a lane at a tier (1-4).
+## The part id of a lane at a tier (1-5).
 static func lane_part(lane: String, tier: int) -> String:
 	if not ARCHETYPES.has(lane):
 		return ""
-	return "%s_%s_t%d" % [ARCHETYPES[lane]["slot"], lane, clampi(tier, 1, 4)]
+	return "%s_%s_t%d" % [ARCHETYPES[lane]["slot"], lane, clampi(tier, 1, TierTable.TOP)]
 
 
 static func parts_for_slot(slot: String) -> Array:
@@ -217,7 +219,7 @@ static func quality_color(q: int) -> Color:
 ## v0.6.8: a part's name is coloured by its tier (T0 starter grey, T1 white, T2 green,
 ## T3 purple, T4 gold); set pieces are teal whatever their tier. Quality keeps its own
 ## colours for the quality word.
-const TIER_COLORS := ["a8a090", "f4f1e8", "6fe06a", "c58cff", "ffc93a"]
+const TIER_COLORS := ["a8a090", "f4f1e8", "6fe06a", "c58cff", "ffc93a", "ff7a3a"]     # v0.9.28: T5 gold-red
 const SET_PIECE_COLOR := "3fd6b4"
 const EXOTIC_COLOR := "ff6ad5"              # v0.7.8: exotic parts
 const PIP_ON := "7be05a"                 # tier pips: filled
@@ -231,5 +233,5 @@ static func tier_color(tier: int) -> Color:
 static func material_cost(base: String) -> Dictionary:
 	var p := part_def(base)
 	var slot: String = p.get("slot", "line")
-	var amount: int = TIER_MATERIAL_COST[clampi(int(p.get("tier", 0)), 0, 4)]
+	var amount: int = TIER_MATERIAL_COST[clampi(int(p.get("tier", 0)), 0, TIER_MATERIAL_COST.size() - 1)]
 	return {SLOT_MATERIAL.get(slot, "scrap"): amount}

@@ -28,7 +28,7 @@ const STILL_TANK_BASE := 120.0          # signature tank capacity at tank level 
 const STILL_TANK_PER_LEVEL := 0.25      # +25% capacity per tank level
 ## v0.9.7: every tank's extra capacity from the tank chassis (the rack), by its tier (0-4), times its
 ## quality multiplier: what the T1-T4 tank mods gave before they were cut.
-const CHASSIS_CAPACITY := [0.0, 0.30, 0.60, 1.00, 1.60]
+const CHASSIS_CAPACITY := [0.0, 0.30, 0.60, 1.00, 1.60, 2.10]     # v0.9.28: T5
 const STILL_MAX_LEVEL := 10
 const TANK_LEVEL_MAX := 10
 const ATTACHMENT_MAX_LEVEL := 5
@@ -195,6 +195,12 @@ const REP_PER_GOOD_CUT := 2.0           # x (fit - 1.0), only when fit > 1
 ## for every mutant killed there (an ordinary mutant counts its loot weight, 1 / wave_share; an elite
 ## REP_ELITE_KILLS); a crew trip there earns CREW_REP_SHARE of the same.
 static var REP_PER_KILL := 0.03
+## v0.9.28 (E2): a kill on a faction's turf costs its rival this share of the reputation it earned
+## (the rival keeps its level: it never drops below the level's threshold), and a faction at level 4
+## sells its rival's exotic blueprints for RIVAL_EXOTIC_MULT x the favor.
+static var RIVAL_REP_SHARE := 0.34
+const RIVAL_EXOTIC_MULT := 2.0
+const RIVAL_EXOTIC_LEVEL := 4
 static var REP_ELITE_KILLS := 3.0
 static var CREW_REP_SHARE := 0.5
 
@@ -378,6 +384,14 @@ static var CREW_REST_MIN := 600.0
 # ======================================================================= arena layout (screen px)
 # v0.8.7: the pig fights from the MEAT truck's roof with his tanks in a rack behind him; the whole
 # fight moved 60 px right to fit them on screen (the same distances: spawn, target and pig alike)
+# v0.9.28 (E1): one rule a theme, in the run
+const RULE_PLATE_ARMOR := 1.5          # Plates: an armored mutant's armor x this
+const RULE_PLATE_STUN := 1.2           # ...stunned this long when the plate burns off
+const RULE_PLATE_SCRAP := 2.0          # ...and drops this much Scrap Metal (x its loot share)
+const RULE_RAD_HEAT := 0.08            # Radiation: a popped shield adds this share of the heat cap
+const RULE_FLOOD_SPREAD := 14.0        # Flood: a wave's lane is this wide (px either way; 50 elsewhere)
+const RULE_FLOOD_EXTRA := 1            # ...and a pack has one mutant more
+const RULE_FRONT_INSET := 30.0         # Two fronts: how far in from the field's top and bottom edges
 const PLAYER_POS := Vector2(210, 540)
 const ENEMY_TARGET := Vector2(250, 540)
 const SPAWN_X := 1410.0
@@ -391,7 +405,8 @@ const KEYBOARD_AIM_SPEED := 110.0
 # ======================================================================= v0.6 progression
 ## Highest gear tier you can craft or find, by threat: T2 from TIER_UNLOCK[2], and so on.
 ## Crafting goes by your best threat anywhere; salvage by the threat of the run.
-static var TIER_UNLOCK := [0, 0, 6, 12, 16]
+static var TIER_UNLOCK := [0, 0, 6, 12, 16, 24]     # v0.9.28 (E3): T5 at 24, crafted only
+const TOP_DROP_TIER := 4                              # salvage never rolls past T4; T5 is the Workbench's
 ## Every destination's per-level growth gets this added (one global difficulty slope).
 static var GROWTH_BONUS := 0.0
 ## The difficulty curve: every mutant pool is multiplied, level by level, by the
@@ -527,7 +542,7 @@ static func curve_notes(health_growth := 0.0) -> Array:
 
 static func tier_for_threat(threat: float) -> int:
 	var t := 1
-	for i in range(2, 5):
+	for i in range(2, TIER_UNLOCK.size()):
 		if threat >= float(TIER_UNLOCK[i]):
 			t = i
 	return t

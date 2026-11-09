@@ -62,17 +62,17 @@ func _craft(kit: PanelKit) -> void:
 	var tiers := HBoxContainer.new()
 	tiers.add_theme_constant_override("separation", 3)
 	kit.add_child(tiers)
-	for t in range(1, 5):
+	for t in range(1, TierTable.TOP + 1):
 		var tb := UITheme.button("T%d" % t)
 		tb.toggle_mode = true
 		tb.set_pressed_no_signal(t == craft_tier)
 		tb.disabled = t > top
 		tb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		tb.custom_minimum_size = Vector2(0, 34)
-		tb.tooltip_text = "Tier %d" % t if t <= top else "Tier %d unlocks at best threat %d" % [t, int(Balance.TIER_UNLOCK[t])]
+		tb.tooltip_text = ("Tier %d" % t if t < 5 else "Tier 5: crafted only, never found") if t <= top else "Tier %d unlocks at best threat %d%s" % [t, int(Balance.TIER_UNLOCK[t]), " (crafted only)" if t == 5 else ""]
 		tb.pressed.connect(_pick_tier.bind(t))
 		tiers.add_child(tb)
-	if top < 4:
+	if top < TierTable.TOP:
 		kit.note("T%d UNLOCKS AT BEST THREAT %d." % [top + 1, int(Balance.TIER_UNLOCK[top + 1])])
 	# the lanes
 	for lane in ItemDB.lanes_for_slot(craft_slot):
@@ -219,12 +219,12 @@ func _owned_badge(piece: String, pd: Dictionary) -> HBoxContainer:
 	var box := HBoxContainer.new()
 	box.name = "Owned"
 	box.add_theme_constant_override("separation", 2)
-	box.custom_minimum_size = Vector2(58, 0)
+	box.custom_minimum_size = Vector2(64, 0)
 	box.mouse_filter = Control.MOUSE_FILTER_PASS
 	box.set_meta("tier", best)
 	box.set_meta("count", n)
 	var col := ItemDB.tier_color(best) if best >= 0 else UITheme.TEXT_DIM
-	for t in range(1, 5):
+	for t in range(1, TierTable.TOP + 1):
 		var pip := ColorRect.new()
 		pip.custom_minimum_size = Vector2(5, 14)
 		pip.size_flags_vertical = Control.SIZE_SHRINK_CENTER

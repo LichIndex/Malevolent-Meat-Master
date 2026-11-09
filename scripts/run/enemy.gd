@@ -28,6 +28,10 @@ var deadeye_t := -99.0               # Deadeye: last time an elite took the bonu
 var slow := 0.0
 var stun := 0.0
 var loot_mult := 1.0                 # v0.7.7: drops and reputation it counts for (1 / the wave share)
+var plate := false                   # v0.9.28: wears a plate (the Armor theme's rule)
+var plate_off := false               # its plate has burned off
+var plate_event := false             # ...this frame (the run reads and clears it)
+var shield_event := false            # v0.9.28: its shield popped this frame (the run reads and clears it)
 var boss := false                    # v0.9.3: a map boss (also an elite)
 var boss_name := ""
 var boss_color := Color.WHITE
@@ -230,6 +234,7 @@ func advance(delta: float, clock: float, hellmouth: bool) -> bool:
 ## Returns true if this damage broke the shield.
 func apply_burn(raw: float, mults: Dictionary) -> bool:
 	var had_shield: bool = pools["shield"] > 0.0
+	var had_armor: bool = pools["armor"] > 0.0
 	var remaining := raw
 	var dealt_total := 0.0
 	for p in Balance.POOL_ORDER:
@@ -255,6 +260,11 @@ func apply_burn(raw: float, mults: Dictionary) -> bool:
 	num_acc += dealt_total
 	if _bars:
 		_bars.queue_redraw()
+	if had_shield and pools["shield"] <= 0.0:
+		shield_event = true
+	if plate and not plate_off and had_armor and pools["armor"] <= 0.0:
+		plate_off = true
+		plate_event = true
 	return had_shield and pools["shield"] <= 0.0
 
 

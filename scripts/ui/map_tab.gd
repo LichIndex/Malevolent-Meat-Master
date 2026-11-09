@@ -151,9 +151,17 @@ func _dest_panel(dest: String) -> void:
 	var unlocked := GameState.dest_unlocked(dest)
 	_panel.header(d["name"], UITheme.ACCENT, _fac_icon(fac), ("Neutral ground" if fac == "" else "%s turf" % WorldDB.FACTIONS[fac]["name"]))
 	_panel.note(String(d["desc"]).to_upper(), UITheme.TEXT)
+	var rv := WorldDB.rival_of(fac)                       # v0.9.28 (E2)
+	if rv != "":
+		_panel.stat("Rival", String(WorldDB.FACTIONS[rv]["name"]), Color(WorldDB.FACTIONS[rv]["color"]))
+		_panel.note("KILLS HERE COST THE %s %d%% OF THE REPUTATION THEY EARN THE %s (NEVER A LEVEL). AT LEVEL 4, EITHER SELLS THE OTHER'S EXOTIC BLUEPRINTS AT X%d FAVOR." % [
+			String(WorldDB.FACTIONS[rv]["name"]).to_upper(), int(round(Balance.RIVAL_REP_SHARE * 100.0)), String(WorldDB.FACTIONS[fac]["name"]).to_upper(), int(Balance.RIVAL_EXOTIC_MULT)], UITheme.TEXT_DIM)
 	var th := String(d.get("theme", ""))                # v0.8.0
 	if WorldDB.THEMES.has(th):
 		_panel.stat("Theme", String(WorldDB.THEMES[th]["name"]), Color(WorldDB.THEMES[th]["color"]))
+		# v0.9.28: the theme's rule in the run
+		_panel.stat("Map rule", String(WorldDB.THEMES[th]["rule_name"]), Color(WorldDB.THEMES[th]["color"]))
+		_panel.note(String(WorldDB.THEMES[th]["rule_desc"]).to_upper(), UITheme.TEXT_DIM)
 	if not unlocked:
 		_panel.note("LOCKED: " + GameState.unlock_text(dest).to_upper(), UITheme.BAD)
 	# fight info

@@ -119,7 +119,7 @@ func _build_left() -> void:
 	var tiers := HBoxContainer.new()
 	tiers.add_theme_constant_override("separation", 3)
 	_left.add_child(tiers)
-	for t in range(1, 5):
+	for t in range(1, TierTable.TOP + 1):
 		var tb := UITheme.button("T%d" % t)
 		tb.name = "tier_%d" % t
 		tb.toggle_mode = true
@@ -127,10 +127,10 @@ func _build_left() -> void:
 		tb.disabled = t > top
 		tb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		tb.custom_minimum_size = Vector2(0, 34)
-		tb.tooltip_text = "Tier %d" % t if t <= top else "Tier %d unlocks at best threat %d" % [t, int(Balance.TIER_UNLOCK[t])]
+		tb.tooltip_text = ("Tier %d" % t if t < 5 else "Tier 5: crafted only, never found") if t <= top else "Tier %d unlocks at best threat %d%s" % [t, int(Balance.TIER_UNLOCK[t]), " (crafted only)" if t == 5 else ""]
 		tb.pressed.connect(_pick_tier.bind(t))
 		tiers.add_child(tb)
-	if top < 4:
+	if top < TierTable.TOP:
 		_left.note("T%d UNLOCKS AT BEST THREAT %d." % [top + 1, int(Balance.TIER_UNLOCK[top + 1])])
 
 
@@ -304,11 +304,14 @@ func _exotic_card(k: PanelKit, id: String) -> void:
 		if owned > 0:
 			k.note("YOU HAVE %d." % owned, UITheme.GOOD)
 	elif not G.exotic_open(id):
-		k.note("BLUEPRINT: NEEDS %s REPUTATION LEVEL %d." % [String(WorldDB.FACTIONS[ex["faction"]]["name"]).to_upper(), int(ExoticDB.RANK_LEVEL[r])], UITheme.BAD)
+		var rv := WorldDB.rival_of(String(ex["faction"]))
+		k.note("BLUEPRINT: NEEDS %s REPUTATION LEVEL %d%s." % [String(WorldDB.FACTIONS[ex["faction"]]["name"]).to_upper(), int(ExoticDB.RANK_LEVEL[r]),
+			("" if rv == "" else ", OR THE %s AT LEVEL %d (X%d FAVOR)" % [String(WorldDB.FACTIONS[rv]["name"]).to_upper(), Balance.RIVAL_EXOTIC_LEVEL, int(Balance.RIVAL_EXOTIC_MULT)])], UITheme.BAD)
 	else:
-		var b := k.action("BLUEPRINT", {"favor": G.exotic_favor_cost(id)}, _buy_exotic.bind(id), G.can_buy_exotic_blueprint(id), "icon_shards")
+		var seller := G.exotic_seller(id)       # v0.9.28: its rival at level 4 sells it too, at double favor
+		var b := k.action("BLUEPRINT", {"favor": G.exotic_favor_cost(id), "favor_fac": seller}, _buy_exotic.bind(id), G.can_buy_exotic_blueprint(id), "icon_shards")
 		b.name = "BuyExotic"
-		b.tooltip_text = "%d %s favor (you have %d)" % [G.exotic_favor_cost(id), WorldDB.FACTIONS[ex["faction"]]["name"], int(G.favor.get(ex["faction"], 0.0))]
+		b.tooltip_text = "%d %s favor (you have %d)%s" % [G.exotic_favor_cost(id), WorldDB.FACTIONS[seller]["name"], int(G.favor.get(seller, 0.0)), "" if seller == String(ex["faction"]) else "  ·  its rival's price (x%d)" % int(Balance.RIVAL_EXOTIC_MULT)]
 
 
 func _buy_exotic(id: String) -> void:

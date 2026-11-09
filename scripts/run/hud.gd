@@ -25,6 +25,8 @@ var _time_label: Label
 var _extract_label: Label
 var _smoker_label: Label
 var _mut_label: Label                # v0.4: Infested / Gauntlet mutators and Mutagen found
+var _rule_label: Label               # v0.9.28: the map's theme rule, under the mutators (fades after a while)
+var _rule_t := 0.0
 var _wave_label: RichTextLabel       # v0.9.25: the next wave's make-up, WAVE_WARN s ahead, at the edge they come from
 var _hint_label: Label
 var _loot_panel: Control
@@ -181,6 +183,13 @@ func _build() -> void:
 	_mut_label.custom_minimum_size = Vector2(420, 0)
 	_mut_label.visible = false
 	tc.add_child(_mut_label)
+	_rule_label = UITheme.label("", UITheme.SIZE_SMALL, UITheme.TEXT_DIM)
+	_rule_label.name = "RuleLine"
+	_rule_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_rule_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_rule_label.custom_minimum_size = Vector2(420, 0)
+	_rule_label.visible = false
+	tc.add_child(_rule_label)
 	_extract_label = UITheme.label("", UITheme.SIZE_BIG, UITheme.ACCENT)
 	_extract_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_extract_label.visible = false
@@ -389,7 +398,22 @@ func toggle_hud_size() -> void:
 	Sfx.play("ui_click", -10.0)
 
 
+## v0.9.28: the map's rule, shown under the top bar for the run's first RULE_SHOW seconds, then as its name only.
+const RULE_SHOW := 12.0
+func rule_line(rule_name: String, desc: String, color: Color) -> void:
+	_rule_label.text = "%s: %s" % [rule_name, desc]
+	_rule_label.set_meta("short", rule_name)
+	_rule_label.add_theme_color_override("font_color", color)
+	_rule_label.visible = true
+	_rule_t = RULE_SHOW
+
+
 func _process(delta: float) -> void:
+	if _rule_t > 0.0:
+		_rule_t -= delta
+		if _rule_t <= 0.0:
+			_rule_label.text = "MAP RULE: %s" % String(_rule_label.get_meta("short", ""))
+			_rule_label.add_theme_color_override("font_color", UITheme.TEXT_DIM)
 	if _result_panel and _result_panel.visible:
 		_result_t += delta
 		# v0.7.7: the Magic 8-Ball goes back by itself and starts the next run
@@ -723,6 +747,8 @@ func show_result(r: Dictionary) -> void:
 		var lvl := Market.rep_level(rf)
 		lines.append(dim % "REPUTATION" + "[color=%s]+%d %s[/color]  [color=#a8977c](level %d%s)[/color]" % [good, int(round(float(r["rep_gain"]))),
 			WorldDB.FACTIONS[rf]["name"], lvl, ("" if lvl >= Balance.REP_LEVELS.size() else ", %d / %d to the next" % [int(pr.x), int(pr.y)])])
+		if float(r.get("rival_loss", 0.0)) >= 0.5 and WorldDB.FACTIONS.has(String(r.get("rival_fac", ""))):      # v0.9.28: the rival hears of it
+			lines.append(dim % "RIVAL" + "[color=#d08a6a]-%d %s[/color]" % [int(round(float(r["rival_loss"]))), WorldDB.FACTIONS[String(r["rival_fac"])]["name"]])
 	var xb: Dictionary = r.get("exo_banked", {})          # v0.7.8: exotic materials (a death keeps what materials keep)
 	if not (r.get("exo_mats", {}) as Dictionary).is_empty():
 		var xs := []
