@@ -325,7 +325,7 @@ func refine_quality(kit: PanelKit, it: Dictionary) -> void:
 	var uid := int(it["uid"])
 	# v0.9.24: power is the tier (and its half-step); rarity is the affix count
 	if GameState.can_forge_plus(it):
-		var fb := kit.action("FORGE TO %s+  (MAIN STAT x%.2f)" % [GameState.tier_text(it), ItemDB.PLUS_MULT], GameState.plus_cost(it), _forge_plus.bind(uid))
+		var fb := kit.action("FORGE TO %s+  (MAIN STAT x%.2f, HALFWAY TO THE NEXT TIER)" % [GameState.tier_text(it), ItemDB.half_step(GameState.item_slot(it), GameState.item_tier(it))], GameState.plus_cost(it), _forge_plus.bind(uid))
 		fb.name = "ForgePlus"
 	if int(it["quality"]) < 4:
 		var nq: Dictionary = ItemDB.QUALITIES[int(it["quality"]) + 1]

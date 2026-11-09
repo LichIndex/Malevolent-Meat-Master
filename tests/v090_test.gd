@@ -74,10 +74,10 @@ func _ads() -> void:
 		ids[a["id"]] = true
 		per_set[a["set"]] = int(per_set.get(a["set"], 0)) + 1
 		per_arch[a["arch"]] = int(per_arch.get(a["arch"], 0)) + 1
-	check(ads.size() == 60 and ids.size() == 60, "sixty ads, unique ids")
+	check(ads.size() == 40 and ids.size() == 40, "forty ads, unique ids (v0.9.24: ten sets)")
 	check(per_set.size() == SetDB.SETS.size() and per_set.values().all(func(n): return n == 4), "four for every set")
-	check(BuildAds.ARCH_ORDER.all(func(x): return int(per_arch.get(x, 0)) == 12), "twelve for every style")
-	check(OLD_IDS.all(func(id): return not BuildAds.get_ad(id).is_empty()), "the fifteen older ads keep their ids (orders in older saves find them)")
+	check(BuildAds.ARCH_ORDER.all(func(x): return int(per_arch.get(x, 0)) == 8), "eight for every style")
+	check(OLD_IDS.all(func(id): return not BuildAds.get_ad(id).is_empty()), "the fifteen older ads keep their ids (orders in older saves find them; v0.9.24: a retired set's ad finds its survivor's)")
 	var products := {}
 	var bad := []
 	for a in ads:
@@ -97,7 +97,7 @@ func _ads() -> void:
 		if why != "":
 			bad.append(a["id"] + why)
 	check(bad.is_empty(), "every ad: a tagline, a pitch and five lines of how it works (set, keystone, fuels and home, parts) %s" % str(bad))
-	check(products.size() == 60 and not products.has("Pit Boss Ring of Fire"), "sixty product names (the Pit Boss without its Ring is the Cage Match)")
+	check(products.size() == 40, "forty product names")
 	var hm := BuildAds.get_ad("hellmouth_furnace")
 	check(BuildAds.key_id(hm) == "flashpoint" and String(hm["how"][0]).contains("does nothing with Flashpoint"), "an ad says when its keystone undoes part of its set")
 
@@ -106,13 +106,15 @@ func _ads() -> void:
 func _pool() -> void:
 	var pool = JSON.parse_string(FileAccess.get_file_as_string("res://tools/showroom/pool_v089.json"))
 	var lab = JSON.parse_string(FileAccess.get_file_as_string("res://tools/showroom/ad_pool_a099.json"))      # v0.9.9: measured again
-	check(pool is Dictionary and lab is Dictionary and pool.size() == 60 and lab.size() == 60, "the pool and the lab's numbers are there")
+	check(pool is Dictionary and lab is Dictionary and pool.size() == 60 and lab.size() == 60, "the pool and the lab's numbers are there (sixty: the v0.9.9 lab; v0.9.24 retired twenty)")
 	# v0.9.3: the same picks measured again with map bosses in the game
 	var re = JSON.parse_string(FileAccess.get_file_as_string("res://tools/showroom/ad_relab_b099.json")) if FileAccess.file_exists("res://tools/showroom/ad_relab_b099.json") else {}
 	var bad := []
 	for id in pool:
-		var a := BuildAds.get_ad(id)
 		var p: Dictionary = pool[id]
+		if SetDB.RETIRED_SETS.has(String(p["set"])):
+			continue                                   # v0.9.24: its set is retired, its id finds the survivor's ad
+		var a := BuildAds.get_ad(id)
 		if a.is_empty():
 			bad.append(id + " missing")
 			continue
@@ -120,10 +122,9 @@ func _pool() -> void:
 		for k in ["arch", "set", "dest"]:
 			if String(a[k]) != String(p[k]):
 				why += " " + k
-		if a["fuels"] != p["fuels"] or a["aff"] != p["aff"]:
-			why += " fuels/aff"
-		if JSON.stringify(a["lanes"], "", true) != JSON.stringify(p["lanes"], "", true):
-			why += " lanes"
+		if a["fuels"] != p["fuels"]:
+			why += " fuels"
+		# (v0.9.24: the affixes are of the eight and set slots follow the pieces' fixed lanes, so those may differ)
 		if a["key"] != (p["key"] if p["key"] is Array and String(p["key"][0]) != "tankmod" else []):     # v0.9.7: a tank keystone is dropped
 			why += " key"
 		var l: Dictionary = lab[id]
@@ -187,13 +188,13 @@ func _stock() -> void:
 	G.new_game()
 	var seen := {}
 	var twice := 0
-	for i in 6:
+	for i in 4:
 		if i > 0:
 			G.restock_showroom()
 		for id in G.showroom:
 			twice += 1 if seen.has(id) else 0
 			seen[id] = true
-	check(seen.size() == 60 and twice == 0, "a new game and five runs show all sixty, none twice (%d seen)" % seen.size())
+	check(seen.size() == 40 and twice == 0, "a new game and three runs show all forty, none twice (%d seen)" % seen.size())
 	var s6: Array = G.showroom.duplicate()
 	G.restock_showroom()
 	check(not G.showroom.any(func(id): return s6.has(id)) and G.showroom_seen.size() == 10, "then a new round, still not what was just in stock")
@@ -282,9 +283,9 @@ func _tab() -> void:
 	check(G.showroom.has(sr.current), "and shows the first of them")
 	var hdr := false
 	for l in sr._left.find_children("*", "Label", true, false):
-		if (l as Label).text.contains("10 OF 60 IN STOCK") and (l as Label).text.contains("NEW EVERY RUN"):
+		if (l as Label).text.contains("10 OF 40 IN STOCK") and (l as Label).text.contains("NEW EVERY RUN"):
 			hdr = true
-	check(hdr, "its header: 10 of 60 in stock, new every run")
+	check(hdr, "its header: 10 of 40 in stock, new every run")
 	# an upgrade in another slot, on the ad
 	var ad := {}
 	for a in BuildAds.ADS:
@@ -317,6 +318,6 @@ func _tab() -> void:
 
 func _guide() -> void:
 	var md: String = Wiki.page("showroom")["md"]
-	check(BuildAds.all().all(func(a): return md.contains("### " + a["product"])), "the guide has all sixty")
+	check(BuildAds.all().all(func(a): return md.contains("### " + a["product"])), "the guide has all forty")
 	check(md.contains("new stock after every run") and md.contains("stocks 10 at a time, 2 of each style"), "and says how the stock works")
 	check(md.contains("in place of the nozzle piece") and not md.contains("igniter III ("), "and where each upgrade goes")

@@ -124,9 +124,9 @@ func _lists() -> void:
 	check(G.orders().size() == 1 and G.goals().size() == 3, "removing an order leaves the other goals")
 	# the crew's list
 	var cat := _cat()
-	G.order_ad("thrift_miser", cat)
+	G.order_ad("slow_cooker_lard", cat)
 	check(G.crew_goals().size() == 1 and G.list_of(G.crew_goals()[0]) == "cat:%d" % cat and G.orders().size() == 2, "a build for a cat goes on its own list (v0.9.11)")
-	check(G.crew_order().get("ad", "") == "thrift_miser" and G.order_of(cat).get("ad", "") == "thrift_miser", "it's the crew's order, and the cat's")
+	check(G.crew_order().get("ad", "") == "slow_cooker_lard" and G.order_of(cat).get("ad", "") == "slow_cooker_lard", "it's the crew's order, and the cat's")
 	check(G.add_goal({"kind": "mats", "mat": "chem", "amount": 3000}, "crew") and G.crew_goals().size() == 2, "goals can go on the crew's list")
 	check(not G.add_goal({"kind": "threat", "threat": 20, "dest": ""}, "crew"), "not a best-threat goal: crew trips don't raise it")
 	G.add_goal({"kind": "threat", "threat": 20, "dest": ""})
@@ -322,18 +322,22 @@ func _budgets() -> void:
 	check(String(G.goals()[1].get("budget", "")) == "top" and G.goal_budget_text(G.goals()[1]).contains("T%d" % G.top_tier()), "a build can work until every part is at your top tier")
 	G.set_goal_budget(0, "eb", "runs", 2)
 	G.set_eightball(true)
+	G.eightball["rr"] = 0                     # (v0.9.24: the list goes round; these checks pin the top goal)
 	G.eightball_start()
 	_run(true)
 	check(int(G.goals()[0].get("spent_runs", 0)) == 1 and G.goal_budget_text(G.goals()[0]) == "1 of 2 runs", "each of its runs counts")
+	G.eightball["rr"] = 0                     # (v0.9.24: the list goes round; these checks pin the top goal)
 	G.eightball_start()
 	_run(true)
 	check(G.goals().size() == 1 and G.goal_kind(G.goals()[0]) == "gear", "budget spent: it leaves the list")
 	G.add_goal({"kind": "mats", "mat": "scrap", "amount": 999999})
 	G.set_goal_budget(1, "eb", "minutes", 15)
 	G.move_goal_at(1, -1)
+	G.eightball["rr"] = 0                     # (v0.9.24: the list goes round; these checks pin the top goal)
 	G.eightball_start()
 	_run(true, 40, "rust_flats", 600.0)
 	check(G.goal_budget_text(G.goals()[0]) == "10 of 15 minutes", "minutes count the runs' time")
+	G.eightball["rr"] = 0                     # (v0.9.24: the list goes round; these checks pin the top goal)
 	G.eightball_start()
 	_run(true, 40, "rust_flats", 600.0)
 	check(G.goals().size() == 1, "and run out too")
@@ -348,20 +352,25 @@ func _failures() -> void:
 	G.add_goal({"kind": "rep", "fac": "rust", "level": 4})
 	G.add_goal({"kind": "mats", "mat": "scrap", "amount": 99999})
 	G.set_eightball(true)
+	G.eightball["rr"] = 0
 	check(is_same(G.active_goal(), G.goals()[0]) and G.eightball_dest() == "rust_flats", "the top goal gets the runs")
+	G.eightball["rr"] = 0                     # (v0.9.24: the list goes round; these checks pin the top goal)
 	G.eightball_start()
 	G.bank_run({"extracted": true, "threat": 5, "time": 100.0, "kills": 0, "rep_weight": 0.0, "dest": "rust_flats", "raw": {}, "mats": {}, "ingredients": {}, "salvage": []})
 	check(int(G.goals()[0].get("fails", 0)) == 1 and String(G.last_run.get("goal", "")) != "", "a run that didn't move it is one failure")
+	G.eightball["rr"] = 0                     # (v0.9.24: the list goes round; these checks pin the top goal)
 	G.eightball_start()
 	_run(true)
 	check(not G.goals()[0].has("fails"), "a run that moved it clears the count")
 	for i in Balance.GOAL_FAILS:
+		G.eightball["rr"] = 0                     # (v0.9.24: the list goes round; these checks pin the top goal)
 		G.eightball_start()
 		G.bank_run({"extracted": true, "threat": 5, "time": 100.0, "kills": 0, "rep_weight": 0.0, "dest": "rust_flats", "raw": {}, "mats": {}, "ingredients": {}, "salvage": []})
 	check(G.goal_paused(G.goals()[0]) and bool(G.last_run.get("goal_paused", false)), "two runs in a row that didn't move it pause the goal")
 	check(absf(float(G.goals()[0]["paused_until"]) - G.now() - Balance.GOAL_PAUSE) < 5.0 and Balance.GOAL_PAUSE == 1200.0, "for 20 minutes")
 	check(is_same(G.active_goal(), G.goals()[1]) and G.eightball_on(), "the next goal takes over, and the 8-Ball keeps going")
 	G.goals()[0]["paused_until"] = G.now() - 1.0
+	G.eightball["rr"] = 0
 	check(not G.goal_paused(G.goals()[0]) and is_same(G.active_goal(), G.goals()[0]), "after the pause it's back")
 	G.goals()[0]["paused_until"] = G.now() + 999.0
 	G.goals()[0]["paused_power"] = G.kit_power(G.compute_loadout()) / 2.0
@@ -377,12 +386,15 @@ func _deaths() -> void:
 	G.add_goal({"kind": "rep", "fac": "rust", "level": 4})
 	G.set_eightball(true)
 	G.remote_truck = 20.0
+	G.eightball["rr"] = 0                     # (v0.9.24: the list goes round; these checks pin the top goal)
 	G.eightball_start()
 	_run(false)
 	check(int(G.goals()[0].get("deaths", 0)) == 1 and G.goal_adj(G.goals()[0]) == 0 and G.eightball_on(), "one death: noted, nothing lowered, the 8-Ball goes on")
+	G.eightball["rr"] = 0                     # (v0.9.24: the list goes round; these checks pin the top goal)
 	G.eightball_start()
 	_run(false)
 	check(G.goal_adj(G.goals()[0]) == 1 and int(G.last_run.get("goal_lowered", 0)) == 1 and G.eightball_on(), "two deaths in a row lower its threat by 1")
+	G.eightball["rr"] = 0                     # (v0.9.24: the list goes round; these checks pin the top goal)
 	G.eightball_start()
 	check(is_equal_approx(G.run_truck_at("rust_flats"), 19.0), "its runs call the truck 1 lower (19)")
 	_run(true)
@@ -392,6 +404,7 @@ func _deaths() -> void:
 	# at the lowest threat: pause
 	G.remote_truck = 3.0
 	for i in 2 * Balance.GOAL_DEATHS:
+		G.eightball["rr"] = 0                     # (v0.9.24: the list goes round; these checks pin the top goal)
 		G.eightball_start()
 		_run(false)
 	check(G.goal_paused(G.goals()[0]) and String(G.goals()[0].get("why_paused", "")).contains("lowest"), "when it can't go lower, the goal pauses")
@@ -399,11 +412,13 @@ func _deaths() -> void:
 	G.goals().clear()
 	G.remote_truck = 20.0
 	for i in Balance.GOAL_DEATHS:
+		G.eightball["rr"] = 0                     # (v0.9.24: the list goes round; these checks pin the top goal)
 		G.eightball_start()
 		_run(false)
 	check(int(G.eightball.get("fb_adj", 0)) == 1 and G.eightball_on(), "with no goal the same rule: two deaths lower its threat")
 	G.remote_truck = 3.0
 	for i in 2 * Balance.GOAL_DEATHS:
+		G.eightball["rr"] = 0                     # (v0.9.24: the list goes round; these checks pin the top goal)
 		G.eightball_start()
 		_run(false)
 	check(not G.eightball_on() and bool(G.last_run.get("eightball_stopped", false)), "and when it can't go lower it stops")
@@ -419,12 +434,14 @@ func _start_threat() -> void:
 	G.best_threat_at["outskirts"] = maxi(1, hold - 2)
 	G.stats["best_threat"] = maxi(1, hold - 2)
 	G.add_goal({"kind": "threat", "threat": 40, "dest": "outskirts"})
+	G.eightball["rr"] = 0                     # (v0.9.24: the list goes round; these checks pin the top goal)
 	G.eightball_start()
 	check(G.run_start_threat("outskirts") == G.start_dial_max("outskirts"), "a threat goal starts as high as it may")
 	_run(true, 1, "outskirts")
 	check(G.run_start_threat("outskirts") == 0, "after the run the pick is gone")
 	G.goals().clear()
 	G.add_goal({"kind": "mats", "mat": "scrap", "amount": 999999})
+	G.eightball["rr"] = 0                     # (v0.9.24: the list goes round; these checks pin the top goal)
 	G.eightball_start()
 	var dest := G.destination
 	# v0.9.11: every 8-Ball run starts as high as the dial may go (the old YOUR DIAL / COMFORTABLE / PUSH choice is gone)
@@ -503,23 +520,22 @@ func _reserve() -> void:
 	_rich()
 	G.hire_eightball()
 	G.hire_overseer()
-	check(is_equal_approx(G.auto_reserve, 0.25) and not G.overseer.has("reserve"), "one reserve for every hand (25%)")
-	G.set_overseer_reserve(0.5)
-	check(is_equal_approx(G.auto_reserve, 0.5) and G._eb_floor() == int(round(G.cash * 0.5)), "the Overseer's KEEPS and the 8-Ball's are the same one")
-	G.set_eightball_craft_reserve(0.1)
-	check(is_equal_approx(G.auto_reserve, 0.1), "either way")
-	check(not G.overseer_affords({"cash": int(G.cash * 0.95)}) and G.overseer_affords({"cash": int(G.cash * 0.85)}), "the Overseer keeps it")
-	# an older save: the larger of the two
+	check(G.keep_cash == Balance.KEEP_DEFAULT and not G.overseer.has("reserve"), "one reserve for every hand (v0.9.24: an amount, ◆5,000 by default)")
+	G.set_overseer_reserve(25000)
+	check(G.keep_cash == 25000 and G._eb_floor() == 25000, "the Overseer's KEEPS and the 8-Ball's are the same one")
+	G.set_eightball_craft_reserve(1000)
+	check(G.keep_cash == 1000, "either way")
+	check(not G.overseer_affords({"cash": G.cash - 500}) and G.overseer_affords({"cash": G.cash - 1500}), "the Overseer keeps it")
+	# an older save: whatever its share, the default amount
 	G.save_game()
 	var d: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(TEST_SAVE))
-	d.erase("auto_reserve")
-	d["overseer"]["reserve"] = 0.75
-	d["eightball"]["craft_reserve"] = 0.25
+	d.erase("keep_cash")
+	d["auto_reserve"] = 0.75
 	var f := FileAccess.open(TEST_SAVE, FileAccess.WRITE)
 	f.store_string(JSON.stringify(d))
 	f.close()
 	G.load_game()
-	check(is_equal_approx(G.auto_reserve, 0.75), "an older save keeps the larger of its two reserves")
+	check(G.keep_cash == Balance.KEEP_DEFAULT, "an older save's share becomes the default amount")
 
 
 # ----------------------------------------------------------------------- Gauntlet, tempering, the stash
@@ -535,6 +551,7 @@ func _extras() -> void:
 	G.bank_run({"extracted": false, "threat": 25, "time": 100.0, "kills": 1, "dest": d, "raw": {}, "mats": {}, "ingredients": {}, "salvage": [], "gauntlet": true})
 	check(G.eightball_on() and not G.eightball.has("fb_deaths"), "a Gauntlet death doesn't count against it")
 	G.arm_gauntlet(false)
+	G.eightball["rr"] = 0                     # (v0.9.24: the list goes round; these checks pin the top goal)
 	G.eightball_start()
 	check(not G.gauntlet_armed, "once a week")
 	_run(true, 1, G.destination)
@@ -571,7 +588,7 @@ func _saves() -> void:
 	G.add_goal({"kind": "contract", "fac": "", "count": 0})
 	G.add_goal({"kind": "exo", "exo": "exo_lard_nozzle_3", "count": 2})
 	G.add_goal({"kind": "rep", "fac": "", "level": 3}, "crew")
-	G.order_ad("thrift_miser", cat)
+	G.order_ad("slow_cooker_lard", cat)
 	G.goals()[0]["paused_until"] = G.now() + 500.0
 	G.goals()[1]["adj"] = 2
 	G.goals()[1]["adj_power"] = 99999.0
@@ -581,19 +598,19 @@ func _saves() -> void:
 	G.set_crew_idle("stop")
 	G.set_eightball_gauntlet(true)
 	G.set_eightball_temper(true)
-	G.set_auto_reserve(0.5)
+	G.set_keep_cash(25000)
 	G.save_game()
 	G.load_game()
 	check(G.goals().size() == 3 and G.goal_kind(G.goals()[1]) == "contract" and int(G.goals()[2]["count"]) == 2 and G.goal_paused(G.goals()[0]),
 		"the 8-Ball's list, its targets and pauses survive a save")
 	check(int(G.goals()[1]["adj"]) == 2 and String(G.goals()[2]["budget"]) == "runs" and int(G.goals()[2]["budget_n"]) == 10, "and threat cuts and budgets")
-	check(G.crew_goals().size() == 2 and String(G.crew_goals()[0]["fac"]) == "" and G.crew_order().get("ad", "") == "thrift_miser", "so does the crew's list")
+	check(G.crew_goals().size() == 2 and String(G.crew_goals()[0]["fac"]) == "" and G.crew_order().get("ad", "") == "slow_cooker_lard", "so does the crew's list")
 	check(G.start_mode() == "push" and String(G.eightball["idle"]) == "help" and String(G.eightball["crew_idle"]) == "stop" and bool(G.eightball["gauntlet"])
-		and bool(G.eightball["temper"]) and is_equal_approx(G.auto_reserve, 0.5), "and every setting")
+		and bool(G.eightball["temper"]) and G.keep_cash == 25000, "and every setting")
 	# an older 8-Ball: one list; with CREW FARMS on, the cats' orders become the crew's
 	var d: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(TEST_SAVE))
 	var eb: Dictionary = d["eightball"]
-	eb["orders"] = [{"ad": "grease_bomber", "for": 0}, {"ad": "thrift_miser", "for": cat}, {"kind": "mats", "mat": "scrap", "amount": 500}]
+	eb["orders"] = [{"ad": "grease_bomber", "for": 0}, {"ad": "slow_cooker_lard", "for": cat}, {"kind": "mats", "mat": "scrap", "amount": 500}]
 	eb.erase("crew_goals")
 	eb.erase("cat_goals")
 	eb.erase("start_mode")
@@ -673,9 +690,9 @@ func _ui() -> void:
 	await _frames(2)
 	check(G.eightball_on(), "the 8-Ball's switch is here")
 	G.set_eightball(false)
-	(a.find_child("keep_50", true, false) as Button).pressed.emit()
+	(a.find_child("keep_25000", true, false) as Button).pressed.emit()
 	await _frames(2)
-	check(is_equal_approx(G.auto_reserve, 0.5), "one reserve for every hand")
+	check(G.keep_cash == 25000, "one reserve for every hand")
 	a.show_section("runs")
 	await _frames(2)
 	(a.find_child("idle_stop", true, false) as Button).pressed.emit()

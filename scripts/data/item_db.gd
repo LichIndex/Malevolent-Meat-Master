@@ -80,8 +80,9 @@ const QUALITIES := [
 	{"name": "Mutated",    "mult": 1.00, "affixes": [2, 2], "power": 1.25, "color": "c070ff", "weight": 4.5,  "shift": 3.0},
 	{"name": "Malevolent", "mult": 1.00, "affixes": [3, 3], "power": 1.6,  "color": "ff5a2a", "weight": 0.5,  "shift": 1.0},
 ]
-## The half-step: a "+" part's main stat and lane benefits are this much over its tier's.
-const PLUS_MULT := 1.15
+## The half-step: a "+" part's main stat and lane benefits sit halfway to the next tier's baseline
+## (T4 uses the T3 to T4 step), at most this much over its tier's; see half_step().
+const PLUS_MULT := 1.25
 ## A tier's "+" parts drop from this many levels past the tier's unlock, every one of them three
 ## levels later; crafting rolls it by the Workbench's level (see GameState._roll_plus).
 const PLUS_FROM := 3
@@ -144,6 +145,22 @@ static func part_def(base: String) -> Dictionary:
 
 
 ## Lane ids for a slot, in file order.
+## The half-step's multiplier for a slot at a tier: 1 + half the step to the next tier's main stat
+## (a chassis: its tank capacity), capped at PLUS_MULT. A plain next tier always beats it.
+static func half_step(slot: String, tier: int) -> float:
+	var t := clampi(tier, 1, 3)                     # (T4 takes the T3 to T4 step)
+	var ratio := 1.0
+	if slot == "chassis":
+		ratio = float(Balance.CHASSIS_CAPACITY[t + 1]) / maxf(0.01, float(Balance.CHASSIS_CAPACITY[t]))     # (the bonus the half-step multiplies)
+	elif TIERS != null and SLOT_STAT.has(slot):
+		var stat := String(SLOT_STAT[slot])
+		var a := float(TIERS.baseline(slot, t).get(stat, 0.0))
+		var b := float(TIERS.baseline(slot, t + 1).get(stat, 0.0))
+		if a > 0.0 and b > a:
+			ratio = b / a
+	return minf(PLUS_MULT, 1.0 + (ratio - 1.0) * 0.5)
+
+
 static func lanes_for_slot(slot: String) -> Array:
 	var out := []
 	for id in ARCHETYPES:

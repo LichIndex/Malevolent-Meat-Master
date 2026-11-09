@@ -165,7 +165,7 @@ func _truck() -> void:
 	G.set_eightball_idle("stop")
 	G.add_goal({"kind": "cash", "amount": 1000})
 	var cid := G.new_custom_ad()
-	G.set_auto_reserve(0.5)
+	G.set_keep_cash(25000)
 	G.loot_filter["tiers"] = [4]
 	G.set_eightball(true)
 	var sheet: Dictionary = G.new_truck_sheet()
@@ -181,7 +181,7 @@ func _truck() -> void:
 	check(G.goals().is_empty(), "the goal lists are empty")
 	check(G.crew.size() == 1 and String(G.crew[0]["name"]) == cat_name and (G.crew[0]["equipped"] as Dictionary).is_empty() and String(G.crew[0]["tanks"][0]["fuel"]) == "", "the cat crosses bare")
 	check(G.eightball.is_empty() and G.chef.is_empty(), "the 8-Ball and the chef are hired again")
-	check(is_equal_approx(G.auto_reserve, 0.5) and G.loot_filter["tiers"] == [4], "the settings and the loot filter stay")
+	check(G.keep_cash == 25000 and G.loot_filter["tiers"] == [4], "the settings and the loot filter stay")
 	G.hire_eightball()
 	check(String(G.eightball["idle"]) == "stop", "the 8-Ball's settings come back when it's hired again")
 	check(int(G.stats.get("trucks_runs", 0)) == 40, "the runs before are kept as history")

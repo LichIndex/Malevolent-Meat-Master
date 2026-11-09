@@ -135,7 +135,7 @@ func _favor_rolls() -> void:
 	check(G.favor_reroll_affix(uid, 0), "a part you wear can be re-rolled")
 	var junk := G.make_item(ItemDB.lane_part("gusher", 1), 0, [], "")
 	G.stash.append(junk)
-	check(not G.can_favor_reroll(junk) and not G.can_favor_reroll(junk, true), "junk has nothing to re-roll")
+	check(not G.can_favor_reroll(junk) and G.can_favor_reroll(junk, true), "a part with no affix has nothing to re-roll, but can take a behavior for favor (v0.9.24)")
 
 
 func _refine_tab() -> void:
@@ -158,7 +158,7 @@ func _refine_tab() -> void:
 	var mb := hub.refine_tab.find_child("FavorMutate", true, false) as Button
 	check(fb != null and fb.text.contains("REROLL FOR %s FAVOR" % String(WorldDB.FACTIONS[f]["name"]).to_upper()) and fb.text.contains("%d FAVOR" % (Balance.FAVOR_REROLL_BASE * 5)) and not fb.disabled,
 		"the Refine tab has REROLL FOR <FACTION> FAVOR with its price (%s)" % (fb.text if fb else "none"))
-	check(mb != null and mb.text.begins_with("MUTATE FOR") and mb.text.contains("%d FAVOR" % (Balance.FAVOR_REROLL_BASE * 10)) and not mb.disabled, "and MUTATE FOR <FACTION> FAVOR (%s)" % (mb.text if mb else "none"))
+	check(mb != null and mb.text.begins_with("BEHAVIOR FOR") and mb.text.contains("%d FAVOR" % (Balance.FAVOR_REROLL_BASE * 10)) and not mb.disabled, "and BEHAVIOR FOR <FACTION> FAVOR (%s)" % (mb.text if mb else "none"))
 	var fav0 := float(G.favor[f])
 	fb.pressed.emit()
 	await _frames(3)

@@ -1,0 +1,285 @@
+extends Node
+## v0.9.24 checks (the parts): the build's identity; one ladder for power (tier and the half-step), one
+## for affixes (rarity); eight affixes at x1.5 and an old save's six retired ones; one behavior layer;
+## set pieces with fixed lanes, ten sets and the retired five's pieces, blueprints and ads; exotics without
+## Shards; tempering without Flux; the part score; orders that rotate and don't pause on luck; CRAFT and
+## SCRAP on by default; THE HANDS KEEP as an amount; six goal kinds to add; the guide.
+##   godot --headless --path . res://tests/v0924_test.tscn
+
+const TEST_SAVE := "user://v0924_test_save.json"
+
+var passed := 0
+var failed := 0
+
+
+func check(cond: bool, what: String) -> void:
+	if cond:
+		passed += 1
+		print("PASS ", what)
+	else:
+		failed += 1
+		print("FAIL ", what)
+
+
+func _ready() -> void:
+	GameState.save_path = TEST_SAVE
+	GameState.slot_base = TEST_SAVE
+	_identity()
+	_ladders()
+	_affixes()
+	_behaviors()
+	_sets()
+	_costs()
+	_score()
+	_hands()
+	_guide()
+	GameState.autosave = false
+	var real := ProjectSettings.globalize_path(TEST_SAVE)
+	for f in DirAccess.get_files_at(real.get_base_dir()):
+		if f.begins_with(real.get_file().trim_suffix(".json")):
+			DirAccess.remove_absolute(real.get_base_dir().path_join(f))
+	print("v0.9.24 checks: %d passed, %d failed" % [passed, failed])
+	get_tree().quit(1 if failed > 0 else 0)
+
+
+func _identity() -> void:
+	var dir := String(ProjectSettings.get_setting("application/config/custom_user_dir_name"))
+	check(dir == "MalevolentMeatMaster_v0924" and GameState.SAVE_PATH == "user://meatmaster_v0924_save.json", "this build keeps its own save folder and file")
+	var e: Array = GameState.OLD_SAVES[GameState.OLD_SAVES.find_custom(func(x): return str(x[0]) == "v0.9.23")]
+	check(str(GameState.OLD_SAVES[0][0]) == "v0.9.23" and str(e[2]) == "meatmaster_v0923_save.json" and e.size() == 5 and int(e[4]) == 3, "a v0.9.23 save is offered, slot by slot")
+	check(Wiki._version() == "v0.9.24", "the guide is for this build")
+	var mm := (load("res://scenes/main_menu.tscn") as PackedScene).instantiate()
+	check((mm.get_node("Footer") as Label).text.begins_with("v0.9.24"), "the main menu says this build")
+	mm.free()
+
+
+func _ladders() -> void:
+	var G := GameState
+	G.new_game()
+	G.rng.seed = 924
+	for q in ItemDB.QUALITIES:
+		if not is_equal_approx(float(q["mult"]), 1.0):
+			check(false, "rarity scales no main stat (%s x%.2f)" % [q["name"], float(q["mult"])])
+			return
+	check(true, "rarity scales no main stat: a Malevolent T3 never beats a plain T4 on it")
+	check(int(ItemDB.QUALITIES[1]["affixes"][0]) == 0 and int(ItemDB.QUALITIES[2]["affixes"][0]) == 1 and int(ItemDB.QUALITIES[3]["affixes"][0]) == 2 and int(ItemDB.QUALITIES[4]["affixes"][0]) == 3,
+		"rarity is the affix count: Scavenged 0, Tuned 1, Mutated 2, Malevolent 3")
+	var junk := 0
+	for i in 300:
+		if G.roll_quality(0.0) == 0:
+			junk += 1
+	check(junk == 0, "Junk never rolls (retired)")
+	var a := G.make_item("nozzle_bloom_t3", 4, [])
+	var b := G.make_item("nozzle_bloom_t4", 1, [])
+	check(G.item_primary(b) > G.item_primary(a), "a Scavenged T4 beats a Malevolent T3 on main stat (%.1f vs %.1f)" % [G.item_primary(b), G.item_primary(a)])
+	var c := G.make_item("nozzle_bloom_t3", 1, [])
+	c["plus"] = true
+	check(G.item_plus(c) and is_equal_approx(G.qmult(c), ItemDB.half_step("nozzle", 3)) and G.item_primary(c) > G.item_primary(a) and G.item_primary(c) < G.item_primary(b) and G.tier_text(c) == "T3+" and G.tier_text(a) == "T3",
+		"the half-step: a T3+ sits between T3 and T4 (x%.3f, half the slot's tier step; %.1f / %.1f / %.1f), and reads T3+" % [G.qmult(c), G.item_primary(a), G.item_primary(c), G.item_primary(b)])
+	check(is_equal_approx(ItemDB.half_step("line", 1), 1.25) and ItemDB.half_step("nozzle", 3) < 1.03 and ItemDB.half_step("line", 4) == ItemDB.half_step("line", 3), "a fuel line's half-step is x1.25 (capped), a nozzle's small; T4 takes the T3 to T4 step")
+	# salvage rolls the half-step by the run's threat: never at the tier's unlock, always three levels past PLUS_FROM
+	var low := 0
+	var high := 0
+	for i in 200:
+		if bool(G.roll_part("nozzle_bloom_t3", 0.0, 4, {}, float(Balance.TIER_UNLOCK[3])).get("plus", false)):
+			low += 1
+		if bool(G.roll_part("nozzle_bloom_t3", 0.0, 4, {}, float(Balance.TIER_UNLOCK[3] + ItemDB.PLUS_FROM + 3)).get("plus", false)):
+			high += 1
+	check(low == 0 and high == 200, "salvage at a tier's unlock never rolls the half-step; %d levels past it, always (%d / %d)" % [ItemDB.PLUS_FROM + 3, low, high])
+	check(not bool(G.roll_part("line_hose", 0.0, 4, {}, 30.0).get("plus", false)), "a T0 starter part never")
+	# Refine forges it
+	G.stash.append(a)
+	G.cash = 1000000
+	for m in WorldDB.MAT_ORDER:
+		G.mats[m] = 99999.0
+	var pc := G.plus_cost(a)
+	check(G.can_forge_plus(a) and int(pc["cash"]) == int(ceil(float(G.craft_cost("nozzle_bloom_t3")["cash"]) * 1.5)), "FORGE TO T3+ costs a craft and a half")
+	check(G.forge_plus(int(a["uid"])) and G.item_plus(a) and not G.can_forge_plus(a), "and gives the half-step once")
+	# an old save: Junk loads as Scavenged, Mutated and Malevolent parts get the half-step
+	G.new_game()
+	G.save_game()
+	var d: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(TEST_SAVE))
+	d["affix_ver"] = 4
+	d["stash"] = [{"uid": 901, "base": "nozzle_bloom_t2", "quality": 0, "affixes": [], "behavior": "", "found": true},
+		{"uid": 902, "base": "nozzle_bloom_t2", "quality": 3, "affixes": [{"id": "greasy", "value": 0.12}, {"id": "molten", "value": 0.25}], "behavior": "", "found": true},
+		{"uid": 903, "base": "nozzle_bloom_t2", "quality": 4, "affixes": [{"id": "point_blank", "value": 0.4}, {"id": "sticky", "value": 0.32}, {"id": "ionized", "value": 0.72}], "behavior": "toxic", "found": true}]
+	d["next_uid"] = 904
+	var f := FileAccess.open(TEST_SAVE, FileAccess.WRITE)
+	f.store_string(JSON.stringify(d))
+	f.close()
+	G.load_game()
+	var i1 := G.find_item(901)
+	var i2 := G.find_item(902)
+	var i3 := G.find_item(903)
+	check(int(i1["quality"]) == 1 and not G.item_plus(i1), "an old Junk part loads as Scavenged, no half-step")
+	check(G.item_plus(i2) and G.item_plus(i3), "an old Mutated or Malevolent part loads with the half-step (its x1.3 / x1.5 is gone)")
+	var ids2 := (i2["affixes"] as Array).map(func(x): return x["id"])
+	var ids3 := (i3["affixes"] as Array).map(func(x): return x["id"])
+	check(ids2 == ["potent"] and ids3 == ["searing", "sticky", "potent"], "its retired affixes become Potent and Searing, a second copy dropped (%s; %s)" % [str(ids2), str(ids3)])
+	var top3: Dictionary = i3["affixes"][0]
+	check(float(top3["value"]) >= float(ItemDB.AFFIXES["searing"]["max"]) - 0.001, "a top roll stays a top roll (Point-Blank 0.40 of 0.25 -> Searing %.2f)" % float(top3["value"]))
+
+
+func _affixes() -> void:
+	check(ItemDB.AFFIXES.size() == 8 and ItemDB.AFFIXES.has("potent") and ItemDB.AFFIXES.has("searing") and not ItemDB.AFFIXES.has("greasy"), "eight affixes")
+	check(is_equal_approx(float(ItemDB.AFFIXES["potent"]["min"]), 0.09) and is_equal_approx(float(ItemDB.AFFIXES["potent"]["max"]), 0.22), "Potent rolls +9%% to +22%% (x1.5 what it was)")
+	for a in BuildAds.ADS:
+		var aff: Array = a["aff"]
+		if aff.size() != 3 or aff.any(func(x): return not ItemDB.AFFIXES.has(x)) or aff[0] == aff[1] or aff[1] == aff[2] or aff[0] == aff[2]:
+			check(false, "every ad names three different affixes of the eight (%s: %s)" % [a["id"], str(aff)])
+			return
+	check(true, "every ad names three different affixes of the eight")
+
+
+func _behaviors() -> void:
+	var G := GameState
+	G.new_game()
+	G.mutagen = 999
+	G.cash = 1000000
+	for m in WorldDB.MAT_ORDER:
+		G.mats[m] = 99999.0
+	var it := G.make_item("nozzle_bloom_t2", 1, [])
+	G.stash.append(it)
+	check(G.can_mutate(it) and it["behavior"] == "", "a Scavenged part has an empty behavior slot that BEHAVIOR can fill (it needed Mutated before)")
+	check(G.mutate(int(it["uid"])) and String(it["behavior"]) != "", "and fills it: %s" % String(it["behavior"]))
+	var ex := G.make_item("exo_lard_nozzle_3", 4, [])
+	check(not G.can_mutate(ex), "not an exotic")
+
+
+func _sets() -> void:
+	var G := GameState
+	G.new_game()
+	G.rng.seed = 9242
+	check(SetDB.SETS.size() == 10 and not SetDB.SETS.has("pit_boss") and not SetDB.SETS.has("steeple") and not SetDB.SETS.has("foundry") and not SetDB.SETS.has("thrift_shop") and not SetDB.SETS.has("cocktail_hour"), "ten sets: Pit Boss, Steeple Works, Foundry Rig, Thrift Shop and Cocktail Hour are retired")
+	var lanes := {}
+	for i in 40:
+		var sp := G.random_set_piece("outskirts", 20.0)
+		if String(sp.get("base", "")) == "grease_rack":
+			lanes[G.item_lane(sp)] = true
+	check(G.item_lane(G.make_item("bandolier_chassis", 1, [])) == "carousel" and G.item_lane(G.make_item("grease_rack", 1, [])) == "carousel", "a set piece's lane is fixed (the Bandolier harness and the Grease rack are Carousels)")
+	check(lanes.size() <= 1, "dropped set pieces don't roll a lane any more (%s)" % str(lanes.keys()))
+	var sp2 := G.make_item("bandolier_chassis", 1, [])
+	G.stash.append(sp2)
+	G.lane_blueprints.append("rack")
+	check(not G.can_reforge(sp2, "rack"), "a set piece can't be re-forged to another lane")
+	check(SetDB.sets_at("tank_graveyard") == ["grease"] and SetDB.sets_at("junk_bazaar") == ["slow_cooker"], "a retired set's home is its survivor's second home")
+	# every ad's set agrees with its lanes in at least four slots
+	for a in BuildAds.ADS:
+		var sid := String(a["set"])
+		if sid == "":
+			continue
+		var kslot := BuildAds.key_slot(a)
+		var n := 0
+		for slot in ItemDB.SLOTS:
+			if slot == kslot:
+				continue
+			for pid in SetDB.SETS[sid]["pieces"]:
+				if SetDB.PIECES[pid]["slot"] == slot and SetDB.PIECES[pid]["lane"] == a["lanes"][slot]:
+					n += 1
+		if n < 4:
+			check(false, "every ad's set pieces fit its lanes in four slots or more (%s: %d)" % [a["id"], n])
+			return
+	check(true, "every ad's set pieces fit its lanes in four slots or more, so the build can be worn as advertised")
+	check(BuildAds.ADS.size() == 40 and BuildAds.get_ad("thrift_miser")["id"] == "slow_cooker_lard" and BuildAds.get_ad("pit_boss_ring")["id"] == "grease_bomber", "forty ads; a retired ad finds its survivor")
+	G.order_ad("thrift_miser")
+	check(G.order_list() == ["slow_cooker_lard"], "an order for a retired ad is the survivor's")
+	# an old save: retired pieces and blueprints become the survivor's
+	G.new_game()
+	G.save_game()
+	var d: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(TEST_SAVE))
+	d["stash"] = [{"uid": 911, "base": "pit_boss_pump", "quality": 2, "affixes": [], "behavior": "", "found": true, "lane": "siphon", "tier": 3},
+		{"uid": 912, "base": "foundry_cradle", "quality": 2, "affixes": [], "behavior": "", "found": true, "tier": 4}]
+	d["next_uid"] = 913
+	d["set_blueprints"] = ["steeple_shroud", "grease_mitt"]
+	var f := FileAccess.open(TEST_SAVE, FileAccess.WRITE)
+	f.store_string(JSON.stringify(d))
+	f.close()
+	G.load_game()
+	var p1 := G.find_item(911)
+	var p2 := G.find_item(912)
+	check(String(p1.get("base", "")) == "grease_pump" and G.item_tier(p1) == 3 and G.item_lane(p1) == SetDB.PIECES["grease_pump"]["lane"], "an old Pit Boss pump is a Grease Fire pump at its tier, on the piece's lane")
+	check(String(p2.get("base", "")) == "boiler_room_chassis" and G.item_tier(p2) == 4, "an old Foundry cradle is a Boiler Room chassis")
+	check(G.set_blueprints.has("meltdown_shroud") and G.set_blueprints.has("grease_mitt") and not G.set_blueprints.has("steeple_shroud"), "a Steeple blueprint is a Meltdown one")
+
+
+func _costs() -> void:
+	var G := GameState
+	G.new_game()
+	var c := G.exotic_cost("exo_lard_nozzle_3")
+	check(not c.has("shards") and int(c["exo_tallow"]) == 12, "an exotic costs no Shards and 12 of its material")
+	var line := G.make_item(ItemDB.lane_part("gusher", 4), 4, [], "")
+	var tc := G.temper_cost(line)
+	check(not tc.has("flux") and not tc.has("shards") and int(tc["mutagen"]) == Balance.TEMPER_MUTAGEN, "a temper costs no Flux and no Shards")
+	line["temper"] = 9
+	var t10 := G.temper_cost(line)
+	check(int(t10["cash"]) == int(round(Balance.TEMPER_CASH * pow(1.5, 9))) and int(t10["mutagen"]) == int(round(Balance.TEMPER_MUTAGEN * pow(1.5, 9))), "+10 costs x1.5^9 in Sprinkles and Mutagen (◆%s)" % UITheme.grouped(int(t10["cash"])))
+
+
+func _score() -> void:
+	var G := GameState
+	G.new_game()
+	var worn := G.find_item(int(G.equipped.get("nozzle", 0)))
+	var better := G.make_item("nozzle_bloom_t4", 4, [{"id": "potent", "value": 0.2}])
+	var worse := G.make_item("nozzle_lance_t1", 1, [])
+	G.stash.append_array([better, worse])
+	check(is_zero_approx(G.part_score(worn)) and G.part_score_text(worn) == "", "the worn part scores nothing")
+	check(G.part_score(better) > 0.0 and G.part_score_text(better).begins_with("+") and G.part_score_text(better).ends_with("%"), "a better part scores up (%s)" % G.part_score_text(better))
+	var row := ItemRow.make(better)
+	var found := false
+	for ch in row.pips.get_children():
+		if ch is Label and String(ch.text).ends_with("%"):
+			found = true
+	check(found, "and its row shows the number")
+	row.free()
+	var worn2 := G.find_item(int(G.equipped.get("nozzle", 0)))
+	G.equip(int(better["uid"]))
+	check(G.part_score(worn2) < 0.0, "after the swap the old part scores down (%s)" % G.part_score_text(worn2))
+
+
+func _hands() -> void:
+	var G := GameState
+	G.new_game()
+	G.hire_eightball()
+	check(bool(G.eightball["craft"]) and bool(G.eightball["scrap_unwanted"]), "a hired 8-Ball crafts for its orders and scraps what no order wants from the start")
+	check(G.keep_cash == Balance.KEEP_DEFAULT and Balance.KEEP_AMOUNTS.has(5000), "THE HANDS KEEP is an amount, ◆5,000 by default")
+	G.set_keep_cash(25000)
+	G.cash = 30000
+	check(G._eb_floor() == 25000 and G._saving_target(10000) == 35000 and not G.overseer_affords({"cash": 5001}) and G.overseer_affords({"cash": 5000}), "the hands keep it, and a saving step saves cost plus it")
+	G.set_keep_cash(12345)
+	check(G.keep_cash == Balance.KEEP_DEFAULT, "only the listed amounts")
+	# rotation: two workable goals take turns
+	G.new_game()
+	G.hire_eightball()
+	for d in WorldDB.DEST_ORDER:
+		G.best_threat_at[d] = 10
+	G.stats["best_threat"] = 10
+	G.add_goal({"kind": "rep", "fac": "rust", "level": 2})
+	G.add_goal({"kind": "cash", "amount": 999999})
+	G.eightball["rr"] = 0
+	var first: Dictionary = G.active_goal("eb")
+	G.eightball["rr"] = 1
+	var second: Dictionary = G.active_goal("eb")
+	check(not first.is_empty() and not second.is_empty() and first != second, "with two goals the 8-Ball's list goes round: a different goal next turn (%s / %s)" % [G.goal_label(first), G.goal_label(second)])
+	# a gear goal never pauses on part luck
+	G.new_game()
+	G.hire_eightball()
+	G.order_ad("grease_bomber")
+	var o: Dictionary = G.goals()[0]
+	G._run_goal = o
+	G._run_leaf = o
+	G._run_snap = G._goal_metric(o)
+	G._eb_run = true
+	for i in 3:
+		G._eb_run = true
+		G._run_goal = o
+		G._run_leaf = o
+		G._goal_after_run({"extracted": true, "dest": "outskirts", "time": 100.0})
+	check(not G.goal_paused(o) and not o.has("fails"), "three part-less runs in a row don't pause an order (v0.9.24: it used to after two) %s" % str(o))
+	var at = load("res://scripts/ui/automation_tab.gd").new()
+	check(at.ADD_KINDS == ["gear", "rep", "unlock", "threat", "exo_all", "cash"], "six kinds of goal to add")
+	at.free()
+
+
+func _guide() -> void:
+	var md := Wiki.markdown()
+	check(md.contains("half-step") and md.contains("eight affixes") and md.contains("Ten sets"), "the guide has the parts build")

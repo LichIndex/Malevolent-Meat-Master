@@ -75,7 +75,7 @@ func _identity() -> void:
 # ----------------------------------------------------------------------- the ads
 func _ads() -> void:
 	var ads := BuildAds.all()
-	check(ads.size() == 60 and BuildAds.ids().size() == 60, "sixty ads (fifteen until v0.9.0)")
+	check(ads.size() == 40 and BuildAds.ids().size() == 40, "forty ads (v0.9.24: ten sets; sixty from v0.9.0, fifteen before)")
 	var ids := {}
 	var sets := {}
 	var per_arch := {}
@@ -83,9 +83,9 @@ func _ads() -> void:
 		ids[a["id"]] = true
 		sets[a["set"]] = int(sets.get(a["set"], 0)) + 1
 		per_arch[a["arch"]] = int(per_arch.get(a["arch"], 0)) + 1
-	check(ids.size() == 60, "with unique ids")
+	check(ids.size() == 40, "with unique ids")
 	check(sets.size() == SetDB.SETS.size() and sets.values().all(func(n): return n == 4), "four for every set (%d sets)" % SetDB.SETS.size())
-	check(BuildAds.ARCH_ORDER.all(func(x): return int(per_arch.get(x, 0)) == 12), "twelve for every style")
+	check(BuildAds.ARCH_ORDER.all(func(x): return int(per_arch.get(x, 0)) == 8), "eight for every style")
 	var bad := []
 	for a in ads:
 		var why := ""
@@ -132,7 +132,7 @@ func _ads() -> void:
 	check(BuildAds.key_slot(fc) == "" and BuildAds.slot_part(fc, "igniter")["kind"] == "lane", "the Fry Cook has no keystone (the Frost Miser had none until v0.9.0)")
 	var bj := BuildAds.get_ad("bandolier_juggler")
 	check(BuildAds.key_slot(bj) == "", "v0.9.7: the Bandolier's keystone was a tank mod, so it has none now")
-	check(BuildAds.of_arch("Miser").size() == 12 and BuildAds.of_arch("").size() == 60, "filtering by style")
+	check(BuildAds.of_arch("Miser").size() == 8 and BuildAds.of_arch("").size() == 40, "filtering by style")
 	check(BuildAds.spec_text(gb).contains("Blood Line (keystone)") and not BuildAds.spec_text(gb).contains("Tank Mod"), "a one-line spec")
 
 
@@ -143,26 +143,27 @@ func _lab_match() -> void:
 	check(pool is Dictionary, "the lab's pool is there")
 	var found := 0
 	var bad := []
+	# v0.9.24: the five retired sets' twenty ads are gone (their ids find their survivors); set slots' lanes
+	# follow the pieces' fixed lanes and the affixes are of the eight, so those two may differ from the pool
 	for id in (pool as Dictionary):
+		var p: Dictionary = pool[id]
+		if SetDB.RETIRED_SETS.has(String(p["set"])):
+			continue
 		var a := BuildAds.get_ad(id)
 		if a.is_empty():
 			bad.append(id + " missing")
 			continue
 		found += 1
-		var p: Dictionary = pool[id]
 		var why := ""
 		if a["arch"] != p["arch"]: why += " arch"
 		if a["set"] != p["set"]: why += " set"
 		if a["dest"] != p["dest"]: why += " dest"
 		if a["fuels"] != p["fuels"]: why += " fuels"
-		for slot in ItemDB.SLOTS:
-			if String(a["lanes"][slot]) != String(p["lanes"][slot]): why += " lanes:" + slot
 		var pk: Array = p["key"] if p["key"] is Array and String(p["key"][0]) != "tankmod" else []     # v0.9.7: a tank keystone is dropped
 		if a["key"] != pk: why += " key"
-		if a["aff"] != p["aff"]: why += " aff"
 		if why != "":
 			bad.append(id + why)
-	check(found == 60 and bad.is_empty(), "every ad is the lab's build of the same name, part for part (%d found) %s" % [found, str(bad)])
+	check(found == 40 and bad.is_empty(), "every surviving ad is the lab's build of the same name (style, set, home, fuels, keystone; %d found) %s" % [found, str(bad)])
 
 
 # ----------------------------------------------------------------------- the parts check
@@ -197,7 +198,7 @@ func _check() -> void:
 	for i in range(1, 5):
 		G.stash.append(G.make_item(pieces[i], 2, [], ""))
 	ck = BuildAds.check(gb)
-	check(int(ck["set"]["have"]) == 4 and int(ck["have"]) == before + 2, "five different pieces: 4 of 4, and the set counts")
+	check(int(ck["set"]["have"]) == 4 and int(ck["have"]) >= before + 2, "five different pieces: 4 of 4, and the set counts (v0.9.24: a set piece is a lane part too)")
 	# another build doesn't see those
 	check(int(BuildAds.check(BuildAds.get_ad("frost_miser"))["set"]["have"]) == 0, "another set's ad doesn't count them")
 

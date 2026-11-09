@@ -327,5 +327,5 @@ func _editor() -> void:
 
 func _guide() -> void:
 	var md := Wiki.markdown()
-	check(md.contains("**Mix and match sets** (v0.9.2)") and md.contains("**Mutations to seek** (v0.9.2)"), "the guide explains mixed sets and mutations")
-	check(md.contains("**Mutation to seek:**"), "and each ad's mutation")
+	check(md.contains("**Mix and match sets** (v0.9.2)") and md.contains("**Behaviors to seek** (v0.9.2 as mutations"), "the guide explains mixed sets and behaviors")
+	check(md.contains("**Behavior to seek:**"), "and each ad's behavior (v0.9.24: the word mutation is gone)")

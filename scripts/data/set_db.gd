@@ -51,7 +51,13 @@ static func sets_at(dest: String) -> Array:
 	for id in SETS:
 		if SETS[id]["dest"] == dest and not SETS[id]["rare"]:
 			out.append(id)
+	# v0.9.24: a retired set's home is its survivor's second home, so every map still has a set to farm
+	if SECOND_HOMES.has(dest) and SETS.has(SECOND_HOMES[dest]) and not out.has(SECOND_HOMES[dest]):
+		out.append(SECOND_HOMES[dest])
 	return out
+
+
+const SECOND_HOMES := {"tank_graveyard": "grease", "neon_strip": "meltdown", "rust_flats": "boiler_room", "junk_bazaar": "slow_cooker", "food_court": "moonshine_run"}
 
 
 static func rare_sets() -> Array:

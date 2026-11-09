@@ -134,9 +134,9 @@ func _affixes() -> void:
 		if ItemDB.AFFIXES[id].has("fuel"):
 			locked.append(id)
 	check(locked.is_empty(), "no affix is tied to one fuel any more (%s)" % ", ".join(PackedStringArray(locked)))
-	check(ItemDB.AFFIXES["greasy"]["stat"] == "mult_health_pct" and ItemDB.AFFIXES["recycling"]["stat"] == "regen_pct" and ItemDB.AFFIXES["cooled"]["stat"] == "cooled_pct"
-		and ItemDB.AFFIXES["molten"]["stat"] == "mult_armor_pct" and ItemDB.AFFIXES["ionized"]["stat"] == "mult_shield_pct",
-		"Greasy is vs health, Recycling fuel regen, Cooled heat and cooling (v0.9.9 merges), Molten vs armor, Ionized vs shields")
+	check(ItemDB.AFFIXES["recycling"]["stat"] == "regen_pct" and ItemDB.AFFIXES["cooled"]["stat"] == "cooled_pct"
+		and not ItemDB.AFFIXES.has("greasy") and not ItemDB.AFFIXES.has("molten") and not ItemDB.AFFIXES.has("ionized"),
+		"Recycling is fuel regen, Cooled heat and cooling (v0.9.9 merges); Greasy, Molten and Ionized are gone (v0.9.24: eight affixes)")
 	var behs := []
 	for id in ItemDB.BEHAVIORS:
 		if ItemDB.BEHAVIORS[id].has("fuel"):
@@ -274,9 +274,9 @@ func _blueprints_and_crafting() -> void:
 	check(G.exotic_favor_cost("exo_ion_line_3") == int(round(ExoticDB.RANK_FAVOR[3] * 0.5)), "the BALANCE menu's favor slider sets the price")
 	Tuning.reset("exotic_favor")
 	var cost := G.exotic_cost(id)
-	check(int(cost["exo_crystal"]) == ExoticDB.RANK_MAT[2] and int(cost["shards"]) == ExoticDB.RANK_SHARDS[2] and int(cost["cash"]) == ExoticDB.RANK_CASH[2]
+	check(int(cost["exo_crystal"]) == ExoticDB.RANK_MAT[2] and not cost.has("shards") and int(cost["cash"]) == ExoticDB.RANK_CASH[2]
 		and int(cost[ItemDB.SLOT_MATERIAL["filter"]]) == int(round(ItemDB.TIER_MATERIAL_COST[4] * float(Balance.CRAFT_COST_BASE.get(ItemDB.SLOT_MATERIAL["filter"], 1.0)))),
-		"crafting costs Sprinkles, Shards, the slot's T4 material and Ion Crystals")     # (v0.9.10: materials x5)
+		"crafting costs Sprinkles, the slot's T4 material and Ion Crystals (v0.9.24: no Shards)")     # (v0.9.10: materials x5)
 	check(G.craft_exotic(id).is_empty(), "no crafting without the materials")
 	G.cash = 999999
 	G.shards = 999

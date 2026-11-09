@@ -63,16 +63,14 @@ func _flux_rule() -> void:
 	G.rep["hagglers"] = float(Balance.REP_LEVELS[Balance.REP_LEVELS.size() - 1]) + 1.0
 	check(G.chef_flux_want() == 0 and not G.chef_flux_short(), "with no part to temper, no Flux is wanted")
 	check(not G._chef_offers().map(func(fo): return fo[0]).has("hagglers"), "so a top-level faction's contract is left to you")
-	# a worn Malevolent T4 part at +5: the next temper takes 1 Flux
+	# v0.9.24: tempering takes no Flux any more, so the chef's Flux rule never fires
 	var it := G.make_item(ItemDB.lane_part("gusher", 4), 4, [], "")
 	G.stash.append(it)
 	G.equip(int(it["uid"]))
-	it["temper"] = Balance.TEMPER_FLUX_FROM - 1
+	it["temper"] = 5
 	G.flux = 0
-	check(G.chef_flux_want() == 1 and G.chef_flux_short(), "a worn part at +%d wants 1 Flux for its next temper, and you have none" % (Balance.TEMPER_FLUX_FROM - 1))
-	check(G._chef_offers().map(func(fo): return fo[0]).has("hagglers"), "so the chef works the top-level faction's contract too")
-	G.flux = 1
-	check(not G.chef_flux_short() and not G._chef_offers().map(func(fo): return fo[0]).has("hagglers"), "with the Flux in hand it leaves it again")
+	check(G.chef_flux_want() == 0 and not G.chef_flux_short(), "a worn part at +5 wants no Flux for its next temper (v0.9.24)")
+	check(not G._chef_offers().map(func(fo): return fo[0]).has("hagglers"), "so the chef leaves the top-level faction's contract to you")
 	it["temper"] = Balance.TEMPER_MAX
 	check(G.chef_flux_want() == 0, "a fully tempered part wants nothing")
 

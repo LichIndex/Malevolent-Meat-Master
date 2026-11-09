@@ -99,22 +99,22 @@ func _order_sub_goals() -> void:
 		G.mats[m] = 99999.0
 	G.shards = 0
 	var xp := G.goal_plan({"kind": "exo", "exo": xid, "count": 1})
-	check(xp.get("leaf", {}).get("kind", "") == "shards" and String(xp.get("why", "")).contains("to craft"), "an exotic short of Blueprint Shards farms them: %s" % str(xp.get("why")))
+	check(String(xp.get("act", "")) == "exo_craft", "an exotic takes no Blueprint Shards any more (v0.9.24): with the rest in hand it's crafted: %s" % str(xp.get("why")))
 	G.shards = 999
 
 
 func _saving() -> void:
 	var G := GameState
 	_strong()
-	G.set_auto_reserve(0.25)
-	check(G._saving_target(24000) == 32000, "a cash step for a ◆24,000 cost saves ◆32,000: paying it leaves the 25%% reserve (was cost + today's reserve, a moving target)")
-	G.set_auto_reserve(0.5)
-	check(G._saving_target(1000) == 2000, "at 50%% kept, twice the cost")
-	G.set_auto_reserve(0.25)
+	G.set_keep_cash(5000)
+	check(G._saving_target(24000) == 29000, "a cash step for a ◆24,000 cost saves ◆29,000: the cost plus what the hands keep (v0.9.24: an amount; v0.9.23 made it hold still)")
+	G.set_keep_cash(25000)
+	check(G._saving_target(1000) == 26000, "at ◆25,000 kept, the cost plus that")
+	G.set_keep_cash(5000)
 	G.cash = 10000
 	G.saving_for = 0
-	check(G.hands_floor() == 2500, "with nothing saved for, the hands keep their share (◆2,500 of ◆10,000)")
-	check(G.overseer_affords({"cash": 7000}) and G._chef_can_pay({"cash": 7000}), "the Overseer and the chef may spend down to it")
+	check(G.hands_floor() == 5000, "with nothing saved for, the hands keep their amount (◆5,000)")
+	check(G.overseer_affords({"cash": 5000}) and G._chef_can_pay({"cash": 5000}) and not G.overseer_affords({"cash": 5001}), "the Overseer and the chef may spend down to it")
 	G.saving_for = 9000
 	check(G.hands_floor() == 9000, "saving for ◆9,000, that's the floor")
 	check(not G.overseer_affords({"cash": 2000}) and not G._chef_can_pay({"cash": 2000}) and G.overseer_affords({"cash": 1000}), "and the Overseer and the chef leave it alone")

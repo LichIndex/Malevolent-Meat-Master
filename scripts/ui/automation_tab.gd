@@ -337,7 +337,9 @@ func _goal_card(kit: PanelKit, i: int, g: Dictionary, active: Dictionary) -> voi
 
 
 # ----------------------------------------------------------------------- ADD GOAL
-const ADD_KINDS := ["rep", "favor", "unlock", "still", "mats", "exomat", "shards", "exo", "exo_all", "bp", "contract", "threat", "cash", "gear"]
+## v0.9.24 (the deep dive's G4): six kinds you add; the rest (favor, a still, materials, exotic materials,
+## Shards, one exotic, a blueprint, contracts) stay as steps the planner takes on the way to these.
+const ADD_KINDS := ["gear", "rep", "unlock", "threat", "exo_all", "cash"]
 
 
 func _add_form(kit: PanelKit) -> void:
@@ -346,7 +348,7 @@ func _add_form(kit: PanelKit) -> void:
 	var kinds := ADD_KINDS.filter(func(k): return which == "eb" or G.crew_can(k))
 	var names := kinds.map(func(k): return "A build (from the Showroom)" if k == "gear" else String(G.GOAL_KIND_NAMES[k]))
 	if not kinds.has(_form["kind"]):
-		_form["kind"] = "rep"
+		_form["kind"] = "gear"
 	kit.add_child(_option("GoalKind", names, kinds.find(_form["kind"]), func(idx):
 		_form["kind"] = kinds[idx]
 		_rebuild()))
@@ -498,12 +500,12 @@ func _hands_side() -> void:
 	rrow.add_theme_constant_override("separation", 3)
 	kit.add_child(rrow)
 	var rl := UITheme.label("THE HANDS KEEP", 15, UITheme.CASH)
-	rl.tooltip_text = "One reserve for every hand: the share of your Energy Sprinkles the 8-Ball (crafting, blueprints, the truck engine, tempering) and the Overseer never spend into."
+	rl.tooltip_text = "One reserve for every hand: the Energy Sprinkles the 8-Ball (crafting, blueprints, the truck engine, tempering), the Overseer and the chef's contracts never spend into (v0.9.24: an amount; it was a share of your cash)."
 	rl.mouse_filter = Control.MOUSE_FILTER_PASS
 	rrow.add_child(rl)
-	for r in Balance.AUTO_RESERVES:
-		var b := _btn("%d%%" % int(round(float(r) * 100.0)), "keep_%d" % int(round(float(r) * 100.0)), func(): G.set_auto_reserve(float(r)), 0,
-			absf(G.auto_reserve - float(r)) < 0.001, true)
+	for n in Balance.KEEP_AMOUNTS:
+		var short := ("◆%dK" % (int(n) / 1000)) if int(n) >= 1000 else ("◆%d" % int(n))
+		var b := _btn(short, "keep_%d" % int(n), func(): G.set_keep_cash(int(n)), 0, G.keep_cash == int(n), true)
 		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		b.tooltip_text = rl.tooltip_text
 		rrow.add_child(b)

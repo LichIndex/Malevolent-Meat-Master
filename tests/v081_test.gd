@@ -114,7 +114,7 @@ func _crew_orders() -> void:
 	G.set_crew_farm(true)
 	G.set_crew_minutes(240)
 	G.set_eightball_craft(true)
-	G.set_eightball_craft_reserve(0.5)
+	G.set_eightball_craft_reserve(25000)
 	for e in G.crew:                       # (switching crew farming on sent the cat; bring it home for the save)
 		e.erase("trip")
 	G.save_game()
@@ -128,7 +128,7 @@ func _crew_orders() -> void:
 	G.eightball = {}
 	G._load_file(TEST_SAVE)
 	check(G.crew_order_list() == ["slow_cooker", "frost_miser"], "the crew's orders are saved and loaded (an unknown ad is dropped)")
-	check(bool(G.eightball["crew_farm"]) and int(G.eightball["crew_minutes"]) == 240 and bool(G.eightball["craft"]) and is_equal_approx(G.auto_reserve, 0.5), "and so are CREW FARMS TOO, the trip length and the crafting settings")
+	check(bool(G.eightball["crew_farm"]) and int(G.eightball["crew_minutes"]) == 240 and bool(G.eightball["craft"]) and G.keep_cash == 25000, "and so are CREW FARMS TOO, the trip length and the crafting settings")
 	G.cancel_crew_order()
 	check(G.crew_order_list() == ["frost_miser"], "cancelling moves the crew's list on")
 	# an older 8-Ball (v0.7.12) loads with the new settings off
@@ -139,7 +139,7 @@ func _crew_orders() -> void:
 	G.save_game()
 	G.eightball = {}
 	G._load_file(TEST_SAVE)
-	check(not bool(G.eightball.get("crew_farm", true)) and not bool(G.eightball.get("craft", true)) and is_equal_approx(G.auto_reserve, 0.25), "an older 8-Ball loads with crew farming and crafting off")
+	check(not bool(G.eightball.get("crew_farm", true)) and not bool(G.eightball.get("craft", true)) and G.keep_cash == Balance.KEEP_DEFAULT, "an older 8-Ball loads with crew farming and crafting off (its keys gone) and the default keep")
 
 
 func _crew_farming() -> void:
@@ -286,7 +286,7 @@ func _crafting() -> void:
 	var bp_before := G.set_blueprints.size()
 	var shards_before := G.shards
 	G.set_eightball_craft(true)
-	G.set_eightball_craft_reserve(0.75)
+	G.set_eightball_craft_reserve(25000)
 	G.cash = 10000
 	var made := G.eightball_craft(ad)
 	var total := made.size()
@@ -295,13 +295,13 @@ func _crafting() -> void:
 	check(G.stash.filter(func(it): return G.item_set(it) == "grease").size() == 4, "and crafts 3 more Grease Fire pieces (4 with the one you had)")
 	check(G.stash.filter(func(it): return G.item_set(it) == "grease").all(func(it): return G.is_locked(it) or int(it["uid"]) == int(G.stash[G.stash.size() - made.size() - 1]["uid"])), "what it makes is locked")
 	G.cash = 2000000
-	G.set_eightball_craft_reserve(0.0)
+	G.set_eightball_craft_reserve(0)
 	var planned := G.eightball_craft_plan(ad).size()
 	made = G.eightball_craft(ad)
 	total += made.size()
 	check(made.size() == mini(GameState.EIGHTBALL_CRAFTS_PER_GO, planned) and made.size() <= GameState.EIGHTBALL_CRAFTS_PER_GO, "at most %d things a go (%d of %d)" % [GameState.EIGHTBALL_CRAFTS_PER_GO, made.size(), planned])
 	var pieces := G.stash.filter(func(it): return G.item_set(it) == "grease" and G.item_slot(it) != BuildAds.key_slot(ad))
-	check(pieces.all(func(it): return G.item_lane(it) == String(ad["lanes"][G.item_slot(it)])) or made.any(func(m): return String(m).ends_with("re-forged")), "set pieces on another lane are re-forged into the build's lane")
+	check(pieces.all(func(it): return G.item_lane(it) == SetDB.PIECES[it["base"]]["lane"]) and not made.any(func(m): return String(m).ends_with("re-forged")), "set pieces sit on their own fixed lane (v0.9.24: no re-forging them)")
 	check(int(G.eightball["crafted"]) == total, "it counts what it made (%d)" % total)
 	# after a run: the rest, then the plan puts it on (Mutagen for a mutation step: the first rerolls may have spent it)
 	G.mutagen = maxi(G.mutagen, 99)
@@ -314,7 +314,7 @@ func _crafting() -> void:
 	_rich()
 	G.order_ad("grease_bomber")
 	G.set_eightball_craft(true)
-	G.set_eightball_craft_reserve(0.0)
+	G.set_eightball_craft_reserve(0)
 	var mb := G.ad_match_missing(G.eightball_ad()).size()
 	G.eightball_start()
 	check(int(G.eightball["crafted"]) > 0 and G.ad_match_missing(G.eightball_ad()).size() < mb, "before a run it crafts and puts it on, so the run uses it")
@@ -351,13 +351,14 @@ func _ui() -> void:
 	mt.show_section("workshop")
 	await _frames(3)
 	var ct := mt.find_child("EightBallCraftToggle", true, false) as Button
-	check(ct != null and mt.find_child("keep_25", true, false) != null, "the AUTOMATION tab has CRAFT FOR THE ORDERS and what the hands keep")
+	check(ct != null and mt.find_child("keep_5000", true, false) != null, "the AUTOMATION tab has CRAFT FOR THE ORDERS and what the hands keep")
+	G.eightball["craft"] = false
 	ct.pressed.emit()
 	await _frames(3)
 	check(bool(G.eightball["craft"]), "switching it on")
-	(mt.find_child("keep_50", true, false) as Button).pressed.emit()
+	(mt.find_child("keep_25000", true, false) as Button).pressed.emit()
 	await _frames(2)
-	check(is_equal_approx(G.auto_reserve, 0.5), "keep 50%")
+	check(G.keep_cash == 25000, "keep 25,000")
 	mt.show_section("crew")
 	mt.show_list("crew")
 	await _frames(3)

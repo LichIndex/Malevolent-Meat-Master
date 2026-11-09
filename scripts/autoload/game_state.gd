@@ -154,7 +154,7 @@ var flux := 0
 var contracts := {}                  # faction -> {"n": delivered, "offer": {} or an offer, "next": time the next offer appears}
 var feast := ""                      # cooked for the next run ("" = none)
 var feast_auto := ""                 # cooked before every run when you have what it takes ("" = off)
-var auto_reserve := 0.25             # v0.8.4: the share of Sprinkles every hand (8-Ball, Overseer) keeps
+var keep_cash := 5000                # v0.9.24: THE HANDS KEEP, a Sprinkle amount every hand (8-Ball, Overseer, chef) leaves alone (it was a share, 25%, from v0.8.4)
 var auto_log := []                   # v0.8.4: the hands' recent doings [{t, who, text}]
 var run_feast := ""                  # what this run eats (prepare_run moves feast here; bank_run clears it)
 var _overflow_acc := 0.0             # fractions of a Sprinkle from overflow sales
@@ -403,7 +403,7 @@ func _reset_state() -> void:
 	contracts = {}
 	feast = ""
 	feast_auto = ""
-	auto_reserve = 0.25
+	keep_cash = Balance.KEEP_DEFAULT
 	auto_log = []
 	run_feast = ""
 	_overflow_acc = 0.0
@@ -439,7 +439,7 @@ func save_game() -> void:
 		"favor": favor, "exotic_blueprints": exotic_blueprints, "exo_mats": exo_mats, "affix_ver": AFFIX_VER, "econ_ver": ECON_VER, "meat_farm": meat_farm,
 		"overseer": overseer, "ledger": ledger,
 		"flux": flux, "contracts": contracts, "feast": feast, "feast_auto": feast_auto,
-		"auto_reserve": auto_reserve, "auto_log": auto_log,
+		"keep_cash": keep_cash, "auto_log": auto_log,
 		"legacy": legacy,                                                               # v0.9.21
 	}
 	# v0.6.2: write a temp file, then swap it in, keeping the previous save as .bak.
@@ -956,7 +956,8 @@ func _load_data(d: Dictionary) -> bool:
 			"idle": _idle_from_save(String(eb.get("idle", "help"))),             # v0.9.18: one idle (help / stop)
 			"crew_idle": _idle_from_save(String(eb.get("crew_idle", "help"))),
 			"gauntlet": bool(eb.get("gauntlet", false)), "gauntlet_week": int(eb.get("gauntlet_week", -1)),
-			"temper": bool(eb.get("temper", false)), "tempered": maxi(0, int(eb.get("tempered", 0)))}
+			"temper": bool(eb.get("temper", false)), "tempered": maxi(0, int(eb.get("tempered", 0))),
+			"rr": maxi(0, int(eb.get("rr", 0)))}                                       # v0.9.24: whose turn
 		for k in ["fb_adj", "fb_deaths"]:
 			if int(eb.get(k, 0)) > 0:
 				eightball[k] = int(eb[k])
@@ -966,17 +967,8 @@ func _load_data(d: Dictionary) -> bool:
 			eightball["idle_exo_all"] = true      # v0.9.18: an old EXOTIC BLUEPRINTS idle becomes the one-of-every-exotic goal (added once the lists are in)
 	overseer = _sanitize_overseer(d.get("overseer", {}))
 	legacy = _sanitize_legacy(d.get("legacy", {}))                   # v0.9.21
-	# v0.8.4: one reserve for every hand (from the 8-Ball's crafting reserve or the Overseer's, the larger)
-	if d.has("auto_reserve"):
-		auto_reserve = clampf(float(d["auto_reserve"]), 0.0, 0.95)
-	else:
-		var keep := -1.0
-		var o = d.get("overseer", {})
-		if o is Dictionary and not (o as Dictionary).is_empty():
-			keep = maxf(keep, float(o.get("reserve", 0.25)))
-		if not eightball.is_empty():
-			keep = maxf(keep, float(eb.get("craft_reserve", 0.25)))
-		auto_reserve = clampf(keep, 0.0, 0.95) if keep >= 0.0 else 0.25
+	# v0.9.24: THE HANDS KEEP is an amount (a save from before it, whatever its share, starts at the default)
+	keep_cash = int(d.get("keep_cash", Balance.KEEP_DEFAULT)) if Balance.KEEP_AMOUNTS.has(int(d.get("keep_cash", -1))) else Balance.KEEP_DEFAULT
 	auto_log = []
 	var al = d.get("auto_log", [])
 	if al is Array:
@@ -3122,7 +3114,7 @@ func item_color(it: Dictionary) -> Color:
 ## v0.9.24: the half-step. A "+" part is ItemDB.PLUS_MULT over its tier; rarity no longer scales the
 ## main stat (it names how many affixes a part has).
 func qmult(it: Dictionary) -> float:
-	return ItemDB.PLUS_MULT if bool(it.get("plus", false)) else 1.0
+	return ItemDB.half_step(item_slot(it), item_tier(it)) if bool(it.get("plus", false)) else 1.0
 
 
 func item_plus(it: Dictionary) -> bool:
@@ -4016,10 +4008,12 @@ func _migrate_affixes_v078() -> void:
 func hire_eightball() -> bool:
 	if not eightball.is_empty():
 		return false
+	# v0.9.24: CRAFT FOR THE ORDERS and SCRAP WHAT NO ORDER WANTS start on (the deep dive's G2: off, the bug
+	# hunt's orders never finished and its stash reached 2,000 parts)
 	eightball = {"on": false, "since": now(), "runs": 0, "orders": [], "picks": true, "bought": 0, "auto_equip": true, "matched": 0,
-		"crew_farm": false, "crew_minutes": 60, "crew_sent": 0, "craft": false, "crafted": 0,
-		"scrap_unwanted": false, "cat_goals": {}, "start_mode": "comfort", "idle": "help", "crew_idle": "help",
-		"gauntlet": false, "gauntlet_week": -1, "temper": false, "tempered": 0}
+		"crew_farm": false, "crew_minutes": 60, "crew_sent": 0, "craft": true, "crafted": 0,
+		"scrap_unwanted": true, "cat_goals": {}, "start_mode": "comfort", "idle": "help", "crew_idle": "help",
+		"gauntlet": false, "gauntlet_week": -1, "temper": false, "tempered": 0, "rr": 0}
 	for k in _eb_prefs:                               # v0.9.21: the settings from the truck before
 		eightball[k] = _eb_prefs[k]
 	_eb_prefs = {}
@@ -4431,6 +4425,43 @@ func _power_with(eq: Dictionary, tk: Array) -> float:
 	equipped = se
 	tanks = st
 	return p
+
+
+## v0.9.24 (the deep dive's C9): what wearing this part instead of the one in its slot does to the kit's
+## power, as a share (+0.12 = 12% more). 0 for the worn part and for anything that isn't a gun part. The
+## number the hands already use (kit_power), worked out once per part per change.
+var _score_cache := {"rev": -1, "base": 0.0, "by": {}}
+
+
+func part_score(it: Dictionary) -> float:
+	if it.is_empty():
+		return 0.0
+	var slot := item_slot(it)
+	if not ItemDB.SLOTS.has(slot):
+		return 0.0
+	var uid := int(it["uid"])
+	if int(equipped.get(slot, 0)) == uid:
+		return 0.0
+	if int(_score_cache["rev"]) != _rev:
+		_score_cache = {"rev": _rev, "base": kit_power(compute_loadout()), "by": {}}
+	var by: Dictionary = _score_cache["by"]
+	if by.has(uid):
+		return float(by[uid])
+	var eq := equipped.duplicate()
+	eq[slot] = uid
+	var base := float(_score_cache["base"])
+	var sc := 0.0 if base <= 0.0 else _power_with(eq, tanks) / base - 1.0
+	by[uid] = sc
+	return sc
+
+
+## "+12%" / "-5%" / "" (the worn part, or no change).
+func part_score_text(it: Dictionary) -> String:
+	var sc := part_score(it)
+	var pct := int(round(sc * 100.0))
+	if pct == 0:
+		return ""
+	return "%+d%%" % pct
 
 
 ## Each set's count worn (slots only).
@@ -4955,8 +4986,8 @@ func set_eightball_craft(on: bool) -> void:
 	_commit()
 
 
-func set_eightball_craft_reserve(r: float) -> void:
-	set_auto_reserve(r)                      # v0.8.4: one reserve for every hand
+func set_eightball_craft_reserve(n: int) -> void:
+	set_keep_cash(n)                         # v0.8.4: one reserve for every hand
 
 
 func _eb_affords(cost: Dictionary, floor_cash: int) -> bool:
@@ -5152,7 +5183,7 @@ func hire_overseer() -> bool:
 		cats[c] = c != "kitchen"
 	overseer = {"on": true, "since": now(), "cats": cats, "bought": 0, "spent": 0, "last": ""}
 	_note("OVERSEER", "hired the Overseer")
-	notify.emit("The Overseer opens its eye: it buys Production upgrades, cheapest first, keeping %d%% of your Sprinkles (AUTOMATION tab)" % int(round(auto_reserve * 100.0)), UITheme.ACCENT)
+	notify.emit("The Overseer opens its eye: it buys Production upgrades, cheapest first, leaving %s of your Sprinkles (THE HANDS KEEP, AUTOMATION tab)" % UITheme.money(keep_cash), UITheme.ACCENT)
 	_commit()
 	return true
 
@@ -5185,8 +5216,8 @@ func set_overseer_cat(cat: String, on: bool) -> void:
 	_commit()
 
 
-func set_overseer_reserve(r: float) -> void:
-	set_auto_reserve(r)                      # v0.8.4: one reserve for every hand
+func set_overseer_reserve(n: int) -> void:
+	set_keep_cash(n)                         # v0.8.4: one reserve for every hand
 
 
 ## Everything the Overseer could buy now in its groups (affordable or not):
@@ -6092,7 +6123,7 @@ func new_truck() -> bool:
 		k_cats.append({"id": int(e["id"]), "name": String(e["name"]), "coat": String(e["coat"]), "trips": int(e.get("trips", 0)), "kills": int(e.get("kills", 0))})
 	var k_next_crew := next_crew_id
 	var k_filter := loot_filter.duplicate(true)
-	var k_reserve := auto_reserve
+	var k_reserve := keep_cash
 	var k_feast := feast_auto
 	var k_five := [five_on, five_keep.duplicate()]
 	var k_remote := [remote_on, remote_truck]
@@ -6118,7 +6149,7 @@ func new_truck() -> bool:
 			"trip": {}, "rest_until": 0.0, "trips": int(c["trips"]), "kills": int(c["kills"]), "report": {}})
 	next_crew_id = k_next_crew
 	loot_filter = k_filter
-	auto_reserve = k_reserve
+	keep_cash = k_reserve
 	feast_auto = k_feast
 	five_on = bool(k_five[0])
 	five_keep = k_five[1]
@@ -8506,6 +8537,7 @@ func order_ad(id: String, for_id := 0) -> bool:
 	var ad := BuildAds.get_ad(id)
 	if ad.is_empty() or (for_id > 0 and find_crew(for_id).is_empty()):
 		return false
+	id = String(ad["id"])                      # (v0.9.24: a retired ad's id is its survivor's)
 	if eightball.is_empty():
 		hire_eightball()
 	_eightball_defaults()
@@ -9378,6 +9410,7 @@ func _orders_from(raw: Dictionary) -> void:
 	var add := func(id: String, f: int):
 		if BuildAds.get_ad(id).is_empty() or (f > 0 and find_crew(f).is_empty()):
 			return
+		id = String(BuildAds.get_ad(id)["id"])            # (v0.9.24: a retired ad loads as its survivor)
 		var k := "%s/%d" % [id, f]
 		if seen.has(k):
 			return
@@ -10119,14 +10152,13 @@ func goal_adj(g: Dictionary) -> int:
 
 ## The Sprinkles the hands never spend into: a share of what you have (AUTOMATION > the reserve).
 func _eb_floor() -> int:
-	return int(round(float(cash) * auto_reserve))
+	return keep_cash                          # (v0.9.24: an amount; it was a share of today's cash)
 
 
 ## v0.9.23: the Sprinkles a cash goal saves up for a cost: enough that paying it leaves THE HANDS KEEP
-## (cost / (1 - share)). It used to be cost + today's reserve, a target that rose with every Sprinkle
-## earned, so the goal chased its own tail.
+## (v0.9.24: cost + the amount kept; it was cost / (1 - share)).
 func _saving_target(cost_cash: int) -> int:
-	return int(ceil(float(cost_cash) / maxf(0.05, 1.0 - auto_reserve)))
+	return cost_cash + keep_cash
 
 
 ## v0.9.23: what the Overseer, the chef and the 8-Ball's picks leave alone: THE HANDS KEEP, or what the
@@ -10456,14 +10488,22 @@ func _then(p: Dictionary, why: String) -> Dictionary:
 
 
 ## The top goal a list can work now ({} = none: it falls back to its WHEN THE LIST IS EMPTY setting).
+## v0.9.24 (the deep dive's G1): with two or more goals it can work, the 8-Ball's list goes round
+## (round-robin, a goal a run; the turn advances after each run), so an order that's waiting on part luck
+## doesn't hold the list and doesn't need pausing. The crew's lists stay top first.
 func active_goal(which := "eb") -> Dictionary:
+	var able := []
 	for g in goal_list(which):
 		if goal_paused(g):
 			continue
 		var p := goal_plan(g, 0, is_cat_list(which))
 		if p.has("dest") or (p.has("act") and which == "eb"):
-			return g
-	return {}
+			if which != "eb":
+				return g
+			able.append(g)
+	if able.is_empty():
+		return {}
+	return able[int(eightball.get("rr", 0)) % able.size()]
 
 
 ## What the list does with nothing to work: {"dest", "why"} or {} (stop / stay home).
@@ -10777,10 +10817,13 @@ func _goal_after_run(result: Dictionary) -> void:
 				result["goal_paused"] = true
 		return
 	g.erase("deaths")
+	eightball["rr"] = int(eightball.get("rr", 0)) + 1          # v0.9.24: the next goal's turn
 	var moved := goal_done(g) or _goal_metric(leaf) > _run_snap + 0.0001
 	if moved:
 		g.erase("fails")
 		return
+	if goal_kind(leaf) == "gear":
+		return                                   # v0.9.24: an order farming parts never pauses on luck (G1)
 	g["fails"] = int(g.get("fails", 0)) + 1
 	result["goal_fail"] = int(g["fails"])
 	if int(g["fails"]) >= Balance.GOAL_FAILS:
@@ -10903,9 +10946,9 @@ func set_eightball_temper(on: bool) -> void:
 
 ## One reserve for every hand: the share of your Energy Sprinkles the 8-Ball (crafting, blueprints,
 ## the truck engine, tempering) and the Overseer never spend into.
-func set_auto_reserve(r: float) -> void:
-	auto_reserve = clampf(r, 0.0, 0.95)
-	_note("EIGHTBALL", "the hands keep %d%% of the Sprinkles" % int(round(auto_reserve * 100.0)))
+func set_keep_cash(n: int) -> void:
+	keep_cash = n if Balance.KEEP_AMOUNTS.has(n) else Balance.KEEP_DEFAULT
+	_note("EIGHTBALL", "the hands keep %s" % UITheme.money(keep_cash))
 	_commit()
 
 

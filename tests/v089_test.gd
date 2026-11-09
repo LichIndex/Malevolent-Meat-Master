@@ -80,9 +80,7 @@ func _exotics() -> void:
 
 func _affixes() -> void:
 	var A := ItemDB.AFFIXES
-	check(is_equal_approx(float(A["greasy"]["min"]), 0.05) and is_equal_approx(float(A["greasy"]["max"]), 0.12), "Greasy +5-12% vs health (was 8-20%)")
-	check(is_equal_approx(float(A["molten"]["min"]), 0.1) and is_equal_approx(float(A["molten"]["max"]), 0.25), "Molten +10-25% vs armor (was 8-20%)")
-	check(is_equal_approx(float(A["ionized"]["min"]), 0.2) and is_equal_approx(float(A["ionized"]["max"]), 0.45), "Ionized +20-45% vs shields (was 8-20%)")
+	check(not A.has("greasy") and not A.has("molten") and not A.has("ionized"), "Greasy, Molten and Ionized are gone (v0.9.24: eight affixes; v0.8.9 re-ranged them)")
 	var t: Dictionary = ItemDB.BEHAVIORS["toxic"]["mechanics"]
 	check(int(t["cloud_stacks"]) == 2 and is_equal_approx(float(t["cloud_seconds"]), 2.0) and is_equal_approx(float(t["cloud_radius"]), 70.0), "Toxic: a 2-stack cloud for 2 s, 70 px")
 
@@ -114,8 +112,8 @@ func _rescale() -> void:
 	var vals := {}
 	for a in G.find_item(int(it["uid"]))["affixes"]:
 		vals[a["id"]] = float(a["value"])
-	check(absf(vals["greasy"] - 0.12 * pw) < 0.002 and absf(vals["molten"] - 0.1 * pw) < 0.002 and is_equal_approx(vals["potent"], 0.1),
-		"a v0.8.8 save's rolls keep their place in the new ranges (a top Greasy stays top, a bottom Molten stays bottom)")
+	check(vals.size() == 1 and vals.has("potent") and vals["potent"] >= float(ItemDB.AFFIXES["potent"]["max"]) - 0.002,
+		"a v0.8.8 save's rolls come through every rescale: its top Greasy is a top Potent, the Molten and the old Potent fold into it (v0.9.24) %s" % str(vals))
 	G.save_path = TEST_SAVE
 	G.save_game()
 	G._load_file(TEST_SAVE)

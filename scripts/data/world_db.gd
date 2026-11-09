@@ -35,7 +35,7 @@ const DESTINATIONS := {
 		"roster": {"scrapper": 2.0}, "mats": {"scrap": 2.0, "bits": 0.7, "chem": 0.7},
 		"ingredients": {"rad_pepper": 1, "rust_salt": 1, "glow_honey": 3, "sludge_molasses": 3, "bone_marrow": 3, "mushroom_mash": 3},
 		"map_pos": Vector2(120, 150), "tint": "ffcfa8",
-		"desc": "Rust Barons turf. Armor piles up fast; Scrapper country. Their scrap comes out of the furnace Molten."},
+		"desc": "Rust Barons turf. Armor piles up fast; Scrapper country. Their scrap comes out of the furnace still glowing."},
 	"glow_crater": {
 		"name": "Glow Crater", "short": "GLOW CRATER", "faction": "glow", "theme": "shield", "unlock": {"engine": 1},
 		"growth": {"health": 1.18, "armor": 1.10, "shield": 1.24},

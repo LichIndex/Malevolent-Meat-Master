@@ -136,12 +136,12 @@ func _chef() -> void:
 	G.sauced_meat.append({"cut": o["cut"], "qty": int(o["cuts"]), "value": 4.0, "fresh": 1.0, "taste": taste, "value_mult": 1.0, "recipe": "basic_rub"})
 	G.ingredients[o["ing"]] = int(o["ing_n"])
 	var fee := int(o["cash"])
-	var rsv := G.auto_reserve                                              # (v0.9.16: THE HANDS KEEP, the one reserve)
-	G.cash = int(fee / (1.0 - rsv)) - 1                                    # the fee would dip into the reserve
-	check(G.contract_missing("hagglers").is_empty() and not G._chef_can_pay(o), "the chef won't pay a fee that leaves less than the hands keep, %d%% (%s of %s)" % [int(rsv * 100), UITheme.money(fee), UITheme.money(G.cash)])
+	var rsv := G.keep_cash                                                 # (v0.9.16: THE HANDS KEEP, the one reserve; v0.9.24: an amount)
+	G.cash = fee + rsv - 1                                                 # the fee would dip into the reserve
+	check(G.contract_missing("hagglers").is_empty() and not G._chef_can_pay(o), "the chef won't pay a fee that leaves less than the hands keep, %s (%s of %s)" % [UITheme.money(rsv), UITheme.money(fee), UITheme.money(G.cash)])
 	G._chef_contracts(G.now())
 	check(int(G.chef.get("contracts_done", 0)) == 0 and not G.contract_offer("hagglers").is_empty(), "so the contract waits")
-	G.cash = int(fee / (1.0 - rsv)) + 2
+	G.cash = fee + rsv + 2
 	check(G._chef_can_pay(o), "with a little more it pays")
 	G._chef_contracts(G.now())
 	check(int(G.chef.get("contracts_done", 0)) == 1 and G.contract_offer("hagglers").is_empty(), "and delivers")

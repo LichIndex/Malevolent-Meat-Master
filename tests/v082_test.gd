@@ -178,7 +178,7 @@ func _tempering() -> void:
 	check(G.can_temper(line) and not G.can_temper(low) and not G.can_temper(mut), "only Malevolent T4 parts can be tempered")
 	var c := G.temper_cost(line)
 	var mat := String(ItemDB.SLOT_MATERIAL.get("line", "scrap"))
-	check(int(c["cash"]) == Balance.TEMPER_CASH and int(c[mat]) == Balance.TEMPER_MAT and int(c["shards"]) == Balance.TEMPER_SHARDS and int(c["mutagen"]) == 1 and not c.has("flux"), "+1 costs ◆%d, %d of the slot's material, %d shards and 1 Mutagen (%s)" % [Balance.TEMPER_CASH, Balance.TEMPER_MAT, Balance.TEMPER_SHARDS, G.cost_text(c)])
+	check(int(c["cash"]) == Balance.TEMPER_CASH and int(c[mat]) == Balance.TEMPER_MAT and not c.has("shards") and int(c["mutagen"]) == Balance.TEMPER_MUTAGEN and not c.has("flux"), "+1 costs ◆%d, %d of the slot's material and %d Mutagen (v0.9.24: no Shards, no Flux)" % [Balance.TEMPER_CASH, Balance.TEMPER_MAT, Balance.TEMPER_MUTAGEN])
 	G.equip(int(line["uid"]))
 	var flow0 := float(G.compute_loadout()["flow"])
 	var pot0 := float(G.compute_loadout()["tanks"][0]["dmg"])
@@ -189,14 +189,16 @@ func _tempering() -> void:
 	check(G.item_name(line).ends_with(" +1"), "the name says +1 (%s)" % G.item_name(line))
 	line["temper"] = 5
 	var c6 := G.temper_cost(line)
-	check(int(c6["flux"]) == 1 and int(c6["mutagen"]) == 6, "+6 also takes 1 Flux")
-	G.flux = 0
-	check(not G.temper(int(line["uid"])), "no Flux, no +6")
+	check(not c6.has("flux") and int(c6["mutagen"]) == int(round(Balance.TEMPER_MUTAGEN * pow(Balance.TEMPER_MUTAGEN_STEP, 5))), "+6 takes no Flux; its Mutagen climbs x%.1f a level (%d)" % [Balance.TEMPER_MUTAGEN_STEP, int(c6["mutagen"])])
+	G.mutagen = 0
+	check(not G.temper(int(line["uid"])), "no Mutagen, no +6")
+	G.mutagen = 500
 	G.flux = 50
 	G.mats[mat] = 10000.0
+	G.cash = 100000000
 	for i in 5:
 		G.temper(int(line["uid"]))
-	check(G.temper_level(line) == Balance.TEMPER_MAX and not G.can_temper(line) and G.flux == 50 - 15, "up to +10 (Flux 1+2+3+4+5)")
+	check(G.temper_level(line) == Balance.TEMPER_MAX and not G.can_temper(line) and G.flux == 50, "up to +10, no Flux spent")
 	var tg := 1.0
 	for g in Balance.TEMPER_GAIN:
 		tg += float(g)
@@ -362,7 +364,7 @@ func _orders() -> void:
 	var raw: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(TEST_SAVE))
 	raw["eightball"].erase("orders")
 	raw["eightball"]["ad"] = "slow_cooker"
-	raw["eightball"]["queue"] = ["thrift_miser", "nope"]
+	raw["eightball"]["queue"] = ["slow_cooker_lard", "nope"]
 	raw["eightball"]["crew_ad"] = "frost_miser"
 	raw["eightball"]["crew_queue"] = ["arc_lancer"]
 	var f := FileAccess.open(TEST_SAVE, FileAccess.WRITE)
@@ -370,13 +372,13 @@ func _orders() -> void:
 	f.close()
 	G.load_game()
 	var l: Array = G.orders().map(func(o): return "%s/%s" % [o["ad"], "you" if int(o["for"]) == 0 else "cat"])
-	check(l == ["slow_cooker/you", "thrift_miser/you", "frost_miser/cat", "arc_lancer/cat"] and not G.eightball.has("crew_ad"), "a v0.8.1 8-Ball loads as one list (%s)" % str(l))
+	check(l == ["slow_cooker/you", "slow_cooker_lard/you", "frost_miser/cat", "arc_lancer/cat"] and not G.eightball.has("crew_ad"), "a v0.8.1 8-Ball loads as one list (%s)" % str(l))
 	# matched orders leave the list; the result names the recipient
 	_rich()
 	G.cat_queue = ["long"]
 	G.hire_cat()
 	var cat := int(G.crew[0]["id"])
-	G.order_ad("thrift_miser", cat)
+	G.order_ad("slow_cooker_lard", cat)
 	G._order_after_run([])                      # (v0.9.17: a cat's build on its list is the cat's; <> would make it yours)
 	check(G.orders().size() == 1 and int(G.orders()[0]["for"]) == cat and G.list_of(G.orders()[0]) == "cat:%d" % cat, "a cat's order stays the cat's on its list")
 	G.swap_goal_list(0, "cat:%d" % cat)

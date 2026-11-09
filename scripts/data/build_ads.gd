@@ -727,9 +727,21 @@ static func all() -> Array:
 	return ADS
 
 
+## v0.9.24: the twenty ads of the five retired sets, each to the surviving set's ad with the same (or the
+## nearest) signature fuel, so an old save's orders and loadouts keep a build.
+const RETIRED_ADS := {
+	"pit_boss_ring": "grease_bomber", "pit_boss_ion": "grease_napalm", "pit_boss_napalm": "grease_napalm", "pit_boss_fryer": "grease_fryer",
+	"steeple_rad": "meltdown_sniper", "steeple_hooch": "meltdown_lard", "steeple_marksman": "meltdown_napalm", "steeple_ion": "meltdown_ion",
+	"foundry_hooch": "boiler_room_lard", "foundry_fryer": "boiler_room_fryer", "foundry_furnace": "boiler_furnace", "foundry_rad": "boiler_room_rad",
+	"thrift_shop_napalm": "slow_cooker_ion", "thrift_shop_hooch": "slow_cooker_fryer", "thrift_shop_rad": "slow_cooker", "thrift_miser": "slow_cooker_lard",
+	"cocktail_juggler": "moonshine_juggler", "cocktail_hour_hooch": "moonshine_run_lard", "cocktail_hour_fryer": "moonshine_run_fryer", "cocktail_hour_thermite": "moonshine_run_napalm"}
+
+
 static func get_ad(id: String) -> Dictionary:
 	if id.begins_with("custom_"):            # v0.8.8: a build you composed yourself
 		return GameState.custom_ad(id)
+	if RETIRED_ADS.has(id):
+		id = RETIRED_ADS[id]
 	for a in ADS:
 		if a["id"] == id:
 			return a

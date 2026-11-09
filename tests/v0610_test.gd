@@ -213,7 +213,7 @@ func _sets() -> void:
 			if not SetDB.SETS[sid]["bonus"].has(n):
 				bonus_ok = false
 	check(every, "every set has a piece for each of the seven gun slots")
-	check(ids_ok and SetDB.PIECES.size() == 105, "105 pieces with their own ids (60 before)")
+	check(ids_ok and SetDB.PIECES.size() == 70, "70 pieces with their own ids (v0.9.24: ten sets; 105 before)")
 	check(bonus_ok, "and keeps its 2, 3 and 4-piece bonuses")
 	var G := GameState
 	G.new_game()

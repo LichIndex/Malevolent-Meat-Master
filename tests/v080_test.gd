@@ -203,7 +203,7 @@ func _homes() -> void:
 			something = false
 			empty.append(d)
 	check(something, "every place has a set, a still blueprint or an exotic material to farm %s" % str(empty))
-	check(SetDB.sets_at("junk_bazaar") == ["thrift_shop"] and SetDB.sets_at("outskirts") == ["grease"], "sets_at follows the new homes")
+	check(SetDB.sets_at("junk_bazaar") == ["slow_cooker"] and SetDB.sets_at("outskirts") == ["grease"] and SetDB.sets_at("tank_graveyard") == ["grease"], "sets_at follows the homes (v0.9.24: a retired set's home is its survivor's second home)")
 	check(GameState.blueprint_for_dest("reactor_row").get("fuel", "") == "fuel_rad", "the map's blueprint lookup follows them too")
 	check(ExoticDB.materials_at("bloat_marsh") == ["exo_tallow"], "Tallow Brick drops at Bloat Marsh")
 
@@ -245,8 +245,8 @@ func _unlocks_and_rewards() -> void:
 	G._add_rep("hagglers", float(Balance.REP_LEVELS[1]))
 	check(G.recipes.has("haggle_hash"), "reputation 2 teaches their recipe")
 	G._add_rep("hagglers", float(Balance.REP_LEVELS[3]))
-	var pieces: Array = SetDB.SETS["thrift_shop"]["pieces"]
-	check(pieces.all(func(p): return G.set_blueprints.has(p)), "reputation 4 gives the Thrift Shop blueprints")
+	var pieces: Array = SetDB.SETS["slow_cooker"]["pieces"]
+	check(pieces.all(func(p): return G.set_blueprints.has(p)), "reputation 4 gives the Slow Cooker blueprints (v0.9.24: the Thrift Shop's survivor)")
 	check(G.rare_available("marrow_butter") != "", "and reputation 3 sells Marrow Butter")
 	# every place can be reached: open them one by one with the reputation they ask for
 	G.new_game()

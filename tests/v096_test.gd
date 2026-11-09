@@ -119,7 +119,11 @@ func _exo_shortfalls() -> void:
 	G.cash = 10000000
 	G.shards = 0
 	p = G.goal_plan({"kind": "exo", "exo": xid, "count": 1})
-	check(String(p.get("why", "")).contains("Blueprint Shards") and p.get("leaf", {}).get("kind", "") == "shards" and String(p.get("why", "")).contains("to craft"), "short of shards, it farms them as a shards goal (v0.9.23; it was a dead stop): %s" % str(p))
+	check(String(p.get("act", "")) == "exo_craft", "an exotic takes no Shards (v0.9.24), so with none in hand it still crafts: %s" % str(p))
+	ExoticDB.RANK_SHARDS[int(ExoticDB.get_exotic(xid)["rank"])] = 40      # (the lab's knob: with a Shard cost, short of them it farms them as a shards goal, v0.9.23)
+	p = G.goal_plan({"kind": "exo", "exo": xid, "count": 1})
+	check(String(p.get("why", "")).contains("Blueprint Shards") and p.get("leaf", {}).get("kind", "") == "shards" and String(p.get("why", "")).contains("to craft"), "with a Shard cost and none in hand, it farms them as a shards goal: %s" % str(p))
+	ExoticDB.RANK_SHARDS[int(ExoticDB.get_exotic(xid)["rank"])] = 0
 	G.shards = 999
 	check(String(G.goal_plan({"kind": "exo", "exo": xid, "count": 1}).get("act", "")) == "exo_craft", "with everything, it crafts")
 
@@ -164,7 +168,7 @@ func _shards() -> void:
 	G.new_game()
 	var g := {"kind": "shards", "amount": 999}
 	check(G.add_goal(g) and G.add_goal(g, "crew") and G.goal_label(g) == "999 Blueprint Shards", "a Blueprint Shards goal, on either list")
-	var piece := String(SetDB.SETS["foundry"]["pieces"][0])
+	var piece := String(SetDB.SETS["boiler_room"]["pieces"][0])     # (v0.9.24: the Foundry Rig is retired)
 	var a := G.make_item(piece, 4, [])
 	var b := G.make_item(piece, 2, [])
 	var c := G.make_item(piece, 1, [])

@@ -286,7 +286,7 @@ static var REMOTE_AUTO_MARGIN := 2.0    # AUTO starts the truck this many threat
 ## every meat sale (no fee up front).
 static var CHEF_CUT := 0.06
 const CHEF_RAW_KEEP_HOURS := 1.0         # v0.9.13: raw meat the chef keeps for the pots (hours of saucing); the rest feeds the Shoggoth
-# (v0.9.16: the chef's contracts respect THE HANDS KEEP, GameState.auto_reserve; CHEF_CONTRACT_RESERVE is gone)
+# (v0.9.16: the chef's contracts respect THE HANDS KEEP, GameState.keep_cash; CHEF_CONTRACT_RESERVE is gone)
 ## v0.7.7: the Magic 8-Ball's countdown in the Smokehouse before it starts a run, and how long it
 ## leaves the result screen up.
 static var EIGHTBALL_DELAY := 8.0
@@ -305,7 +305,8 @@ static var STASH_WARN := 500
 ## cheapest first, keeping its reserve (a share of your Energy Sprinkles) untouched.
 static var OVERSEER_EVERY := 4.0
 const OVERSEER_RESERVES := [0.0, 0.25, 0.5, 0.75]
-const AUTO_RESERVES := [0.0, 0.1, 0.25, 0.5, 0.75]      # v0.8.4: the hands' shared reserve
+const KEEP_AMOUNTS := [0, 1000, 5000, 25000, 100000, 500000]      # v0.9.24: THE HANDS KEEP, an amount (v0.8.4: a share)
+const KEEP_DEFAULT := 5000
 static var EIGHTBALL_RESULT_WAIT := 6.0
 
 # ======================================================================= v0.7.0: the cat crew

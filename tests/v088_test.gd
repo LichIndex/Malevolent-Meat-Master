@@ -98,10 +98,10 @@ func _fields() -> void:
 	check(G.set_custom_field(id, "lane:nozzle", "lance") and BuildAds.get_ad(id)["lanes"]["nozzle"] == "lance", "a slot's lane changes")
 	G.set_custom_field(id, "lane:nozzle", "no_such_lane")
 	check(ItemDB.lanes_for_slot("nozzle").has(String(BuildAds.get_ad(id)["lanes"]["nozzle"])), "an unknown lane becomes one of the slot's")
-	G.set_custom_field(id, "aff:3", "molten")
-	G.set_custom_field(id, "aff:1", "greasy")
+	G.set_custom_field(id, "aff:3", "searing")
+	G.set_custom_field(id, "aff:1", "sticky")
 	var aff: Array = BuildAds.get_ad(id)["aff"]
-	check(aff.size() <= 3 and aff.count("greasy") == 1, "three affixes at most, none twice (%s)" % str(aff))
+	check(aff.size() <= 3 and aff.count("sticky") == 1, "three affixes at most, none twice (%s)" % str(aff))
 	G.set_custom_field(id, "fuel:0", "")
 	G.set_custom_field(id, "fuel:0", "")
 	check(not BuildAds.get_ad(id)["fuels"].is_empty(), "there's always a fuel")

@@ -44,7 +44,7 @@ func _ready() -> void:
 	check(SetDB.SETS["glacier"]["dest"] == "sewer_delta" and SetDB.SETS["hellmouth"]["dest"] == "", "set homes come from the set files")
 	var gl: Dictionary = SetDB.PIECES["glacier_line"]
 	check(is_equal_approx(gl["flow"], 14.0) and gl["hose"] == "9fe8ff" and gl["set"] == "glacier", "glacier line keeps flow 14 and its hose colour")
-	check(SetDB.sets_at("smelter_pits") == ["boiler_room"] and SetDB.sets_at("rust_flats").is_empty() and SetDB.rare_sets() == ["hellmouth"], "sets_at / rare_sets (v0.9.24: the Foundry Rig is retired, the Rust Flats drop any common set)")
+	check(SetDB.sets_at("smelter_pits") == ["boiler_room"] and SetDB.sets_at("rust_flats") == ["boiler_room"] and SetDB.rare_sets() == ["hellmouth"], "sets_at / rare_sets (v0.9.24: the Foundry Rig is retired, the Boiler Room drops at the Rust Flats too)")
 	check(SetDB.retired_piece("foundry_cradle") == "boiler_room_chassis" and SetDB.retired_piece("pit_boss_pump") == "grease_pump" and SetDB.retired_piece("grease_pump") == "", "a retired set's piece maps to its survivor's piece of the slot")
 	for pid in SetDB.PIECES:
 		var pl := String(SetDB.PIECES[pid].get("lane", ""))
