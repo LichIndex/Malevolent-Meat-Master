@@ -96,7 +96,7 @@ You're a pig with a flamethrower. You fight mutants for their meat, get out aliv
 
 ### Elites
 - 1% chance a spawn, +0.2% a threat level. They have ×3 the pools and an ELITE tag.
-- **Waves are announced** (v0.9.25): 3 s before a wave comes, the right edge of the screen says what is in it (◈ shielded, ▣ armored, ● flesh) and, when another tank you carry does more to it, which to swap to. The swap is the read: a fuel on the wrong pool is **x0.25** (Lard, Napalm and Fryer Oil on shields or armor, Thermite on shields, Ion Gel on armor; they were x0.4 to x0.6), Hooch and Rad Syrup are the generalists.
+- **Waves are announced** (v0.9.25): 3 s before a wave comes, the right edge of the screen says what is in it (shielded in blue, armored in orange, flesh in pink) and, when another tank you carry does more to it, which to swap to. The swap is the read: a fuel on the wrong pool is **x0.25** (Lard, Napalm and Fryer Oil on shields or armor, Thermite on shields, Ion Gel on armor; they were x0.4 to x0.6), Lard is x1.2 against flesh (was x1), and Hooch and Rad Syrup are the generalists.
 - They always drop 2 cuts, triple materials and a part: 40% of the time a set piece, otherwise salvage from 2 threat levels higher (gear thinning applies).
 
 ### Start threat
@@ -510,7 +510,7 @@ Each fuel comes from its own **still** in the Production yard. Rendered Lard's s
 
 | Fuel | Still | Blueprint | Damage | vs health / shields / armor | Burn | Heat | Rule |  |
 |---|---|---|---|---|---|---|---|---|
-| Rendered Lard | Rendering Kettle | from the start | 1 | ×1 / ×0.25 / ×0.25 | ×1 | ×0.6 | - | Rendered from... best not to ask. Sticks to flesh, slides off metal. |
+| Rendered Lard | Rendering Kettle | from the start | 1 | ×1.2 / ×0.25 / ×0.25 | ×1 | ×0.6 | - | Rendered from... best not to ask. Sticks to flesh, slides off metal. |
 | Swamp Napalm | Bog-Gas Fermenter | Sewer Delta, threat 4 | 1 | ×1.35 / ×0.25 / ×0.25 | ×1.6 | ×0.8 | - | Gelled bog-gas. Burns forever, mostly on meat. |
 | Thermite Slurry | Crucible Furnace | Rust Flats, threat 4 | 1 | ×0.85 / ×0.25 / ×2 | ×0.8 | ×1.2 | - | Eats through scrap plating like it owes money. |
 | Ion Gel | Capacitor Stack | Glow Crater, threat 4 | 1 | ×0.7 / ×2.2 / ×0.25 | ×0.9 | ×1 | - | Crackling blue goop. Pops rad-shields like soap bubbles. |

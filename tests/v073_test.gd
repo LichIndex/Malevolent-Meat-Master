@@ -297,7 +297,7 @@ func _hurt() -> void:
 	run.player.hp = Balance.REMOTE_HURT_HP
 	await _frames(2)
 	check(run.state == RunController.State.EXTRACTING and run.remote.called.begins_with("hurt"), "and calls the truck when the pig is down to %d HP (%s)" % [Balance.REMOTE_HURT_HP, run.remote.called])
-	check(run.hud._banner.text == "THE SHOGGOTH STARTS THE TRUCK!", "with a banner of its own")
+	check(run.hud._banner.text == "THE SHOGGOTH STARTS THE TRUCK! QUIETLY." and run.extract_quiet, "with a banner of its own (v0.9.25: a hurt call is a quiet exit)")
 	run.queue_free()
 	await _frames(2)
 	# off: it never calls it for you

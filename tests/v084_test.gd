@@ -403,7 +403,10 @@ func _deaths() -> void:
 	check(G.goal_adj(G.goals()[0]) == 0, "until the kit is %d%% stronger" % int(round((Balance.GOAL_RESUME_POWER - 1.0) * 100.0)))
 	# at the lowest threat: pause
 	G.remote_truck = 3.0
-	for i in 2 * Balance.GOAL_DEATHS:
+	# (v0.9.25: the start gap is 3, so the dial may be open here and the start comes down a level a pair of deaths first)
+	for i in 12 * Balance.GOAL_DEATHS:
+		if G.goal_paused(G.goals()[0]):
+			break
 		G.eightball["rr"] = 0                     # (v0.9.24: the list goes round; these checks pin the top goal)
 		G.eightball_start()
 		_run(false)
@@ -417,7 +420,9 @@ func _deaths() -> void:
 		_run(false)
 	check(int(G.eightball.get("fb_adj", 0)) == 1 and G.eightball_on(), "with no goal the same rule: two deaths lower its threat")
 	G.remote_truck = 3.0
-	for i in 2 * Balance.GOAL_DEATHS:
+	for i in 12 * Balance.GOAL_DEATHS:
+		if not G.eightball_on():
+			break
 		G.eightball["rr"] = 0                     # (v0.9.24: the list goes round; these checks pin the top goal)
 		G.eightball_start()
 		_run(false)

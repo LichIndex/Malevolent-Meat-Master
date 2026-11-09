@@ -68,7 +68,7 @@ func _rules() -> void:
 		and is_equal_approx(float(F["fuel_fryer"]["mult_shield"]), 0.25) and is_equal_approx(float(F["fuel_fryer"]["mult_armor"]), 0.25)
 		and is_equal_approx(float(F["fuel_thermite"]["mult_shield"]), 0.25) and is_equal_approx(float(F["fuel_ion"]["mult_armor"]), 0.25),
 		"the wrong fuel on a shield or armor is x0.25 (was x0.4 to x0.6)")
-	check(is_equal_approx(float(F["fuel_ion"]["mult_shield"]), 2.2) and is_equal_approx(float(F["fuel_thermite"]["mult_armor"]), 2.0) and is_equal_approx(float(F["fuel_hooch"]["mult_armor"]), 1.1), "the right fuel and the generalist are as they were")
+	check(is_equal_approx(float(F["fuel_ion"]["mult_shield"]), 2.2) and is_equal_approx(float(F["fuel_thermite"]["mult_armor"]), 2.0) and is_equal_approx(float(F["fuel_hooch"]["mult_armor"]), 1.1) and is_equal_approx(float(F["fuel_lard"]["mult_health"]), 1.2), "the right fuel and the generalist are as they were; Lard is x1.2 against flesh")
 
 
 func _make_gun(beh := {}) -> Flamethrower:

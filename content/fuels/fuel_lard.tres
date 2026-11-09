@@ -8,6 +8,7 @@ id = "fuel_lard"
 display_name = "Rendered Lard"
 order = 10
 description = "Rendered from... best not to ask. Sticks to flesh, slides off metal."
+mult_health = 1.2
 mult_shield = 0.25
 mult_armor = 0.25
 heat = 0.6

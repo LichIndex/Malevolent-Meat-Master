@@ -507,11 +507,11 @@ func _update_wave_warn(th: Flamethrower) -> void:
 	var pools := run.next_wave_pools()
 	var parts := []
 	if int(pools["shield"]) > 0:
-		parts.append("[color=#5fe0ff]◈ %d SHIELDED[/color]" % int(pools["shield"]))
+		parts.append("[color=#5fe0ff]%d SHIELDED[/color]" % int(pools["shield"]))
 	if int(pools["armor"]) > 0:
-		parts.append("[color=#ffb24a]▣ %d ARMORED[/color]" % int(pools["armor"]))
+		parts.append("[color=#ffb24a]%d ARMORED[/color]" % int(pools["armor"]))
 	if int(pools["flesh"]) > 0:
-		parts.append("[color=#ff8aa0]● %d FLESH[/color]" % int(pools["flesh"]))
+		parts.append("[color=#ff8aa0]%d FLESH[/color]" % int(pools["flesh"]))
 	var txt := "[right][color=#%s]INCOMING %d[/color]  %s" % [UITheme.TEXT_DIM.to_html(false), int(ceil(run.wave_in())), "  ".join(PackedStringArray(parts))]
 	# the pool that decides the wave, and the tank that does most to it
 	var pool := "health"
