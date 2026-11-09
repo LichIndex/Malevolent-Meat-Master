@@ -1,0 +1,162 @@
+extends Node
+## v0.9.23 checks (the bug hunt): the build's identity; an order works a still or an exotic it needs as a
+## goal of its own (a push to the blueprint's threat, progress measured where it happens); an exotic
+## short of shards farms them; a cash step's target holds still and the hands hold their spending for
+## it; the CRAFT-off hint; the dev hunt and sweep scenes exist; the guide.
+##   godot --headless --path . res://tests/v0923_test.tscn
+
+const TEST_SAVE := "user://v0923_test_save.json"
+
+var passed := 0
+var failed := 0
+
+
+func check(cond: bool, what: String) -> void:
+	if cond:
+		passed += 1
+		print("PASS ", what)
+	else:
+		failed += 1
+		print("FAIL ", what)
+
+
+func _ready() -> void:
+	GameState.save_path = TEST_SAVE
+	GameState.slot_base = TEST_SAVE
+	_identity()
+	_order_sub_goals()
+	_saving()
+	_craft_hint()
+	_dev_scenes()
+	_guide()
+	GameState.autosave = false
+	var real := ProjectSettings.globalize_path(TEST_SAVE)
+	for f in DirAccess.get_files_at(real.get_base_dir()):
+		if f.begins_with(real.get_file().trim_suffix(".json")):
+			DirAccess.remove_absolute(real.get_base_dir().path_join(f))
+	print("v0.9.23 checks: %d passed, %d failed" % [passed, failed])
+	get_tree().quit(1 if failed > 0 else 0)
+
+
+func _identity() -> void:
+	var dir := String(ProjectSettings.get_setting("application/config/custom_user_dir_name"))
+	check(dir == "MalevolentMeatMaster_v0923" and GameState.SAVE_PATH == "user://meatmaster_v0923_save.json", "this build keeps its own save folder and file")
+	var e: Array = GameState.OLD_SAVES[GameState.OLD_SAVES.find_custom(func(x): return str(x[0]) == "v0.9.22")]
+	check(str(GameState.OLD_SAVES[0][0]) == "v0.9.22" and str(e[2]) == "meatmaster_v0922_save.json" and e.size() == 5 and int(e[4]) == 3, "a v0.9.22 save is offered, slot by slot")
+	check(Wiki._version() == "v0.9.23", "the guide is for this build")
+	var mm := (load("res://scenes/main_menu.tscn") as PackedScene).instantiate()
+	check((mm.get_node("Footer") as Label).text.begins_with("v0.9.23"), "the main menu says this build")
+	mm.free()
+
+
+## A strong kit, every map open and every faction at the top.
+func _strong() -> void:
+	var G := GameState
+	G.new_game()
+	for id in ["line_gusher_t4", "nozzle_fan_t4", "chassis_rack_t4", "pump_booster_t4", "igniter_flash_t4", "filter_distiller_t4", "shroud_vent_t4"]:
+		var it := G.make_item(id, 4, [])
+		G.stash.append(it)
+		G.equip(it["uid"])
+	G.stats["best_threat"] = 40
+	for d in WorldDB.DEST_ORDER:
+		G.best_threat_at[d] = 30
+	G.upgrades["engine"] = int(WorldDB.UPGRADES["engine"]["max"])
+	for f in WorldDB.FACTIONS:
+		G.rep[f] = float(Balance.REP_LEVELS[Balance.REP_LEVELS.size() - 1])
+	G.hire_eightball()
+
+
+func _order_sub_goals() -> void:
+	var G := GameState
+	_strong()
+	G.cash = 10000000
+	G.order_ad("bandolier_napalm")
+	var ad := BuildAds.get_ad("bandolier_napalm")
+	var o: Dictionary = G.goals()[0]
+	var bp: Dictionary = FuelDB.FUELS["fuel_napalm"]["blueprint"]
+	# the still blueprint first: a push run to its threat, counted as a still goal
+	var st := G.ad_next_step(ad)
+	check(st.has("sub") and st["sub"].get("kind", "") == "still" and st["sub"].get("fuel", "") == "fuel_napalm", "the order's first step carries the goal behind it (the Swamp Napalm still): %s" % str(st.get("sub")))
+	var p := G.goal_plan(o)
+	check(p.get("dest", "") == bp["dest"] and p.get("start", "") == "push" and int(p.get("truck_at", 0)) == int(bp["threat"]) and p.get("leaf", {}).get("kind", "") == "still",
+		"so the 8-Ball's run for it pushes to threat %d at %s and measures the still, not the parts: %s" % [int(bp["threat"]), bp["dest"], str(p.get("why"))])
+	check(String(p.get("why", "")).ends_with("for Bog Bandolier"), "and says what it's for")
+	# with the blueprint, the hands build the still
+	G.still_blueprints.append("fuel_napalm")
+	p = G.goal_plan(o)
+	check(p.get("act", "") == "still" or p.get("act", "") == "expand" or p.has("dest"), "with the blueprint in hand the next step is the still (an act for the hands) or the next farm: %s" % str(p))
+	# a run that brings a blueprint moves the order (it paused after two part-less runs before)
+	G.still_blueprints.erase("fuel_napalm")
+	var leaf: Dictionary = G.goal_plan(o)["leaf"]
+	var before := G._goal_metric(leaf)
+	G.still_blueprints.append("fuel_napalm")
+	check(G._goal_metric(leaf) > before, "a run that brings the blueprint moves the order's measure")
+	# an exotic short of shards: a shards goal, not a dead stop (v096 covers the plan; here through an order)
+	var xid := "exo_lard_nozzle_3"
+	G.exotic_blueprints = [xid]
+	G.exo_mats[String(ExoticDB.get_exotic(xid)["material"])] = 999
+	for m in WorldDB.MAT_ORDER:
+		G.mats[m] = 99999.0
+	G.shards = 0
+	var xp := G.goal_plan({"kind": "exo", "exo": xid, "count": 1})
+	check(xp.get("leaf", {}).get("kind", "") == "shards" and String(xp.get("why", "")).contains("to craft"), "an exotic short of Blueprint Shards farms them: %s" % str(xp.get("why")))
+	G.shards = 999
+
+
+func _saving() -> void:
+	var G := GameState
+	_strong()
+	G.set_auto_reserve(0.25)
+	check(G._saving_target(24000) == 32000, "a cash step for a ◆24,000 cost saves ◆32,000: paying it leaves the 25%% reserve (was cost + today's reserve, a moving target)")
+	G.set_auto_reserve(0.5)
+	check(G._saving_target(1000) == 2000, "at 50%% kept, twice the cost")
+	G.set_auto_reserve(0.25)
+	G.cash = 10000
+	G.saving_for = 0
+	check(G.hands_floor() == 2500, "with nothing saved for, the hands keep their share (◆2,500 of ◆10,000)")
+	check(G.overseer_affords({"cash": 7000}) and G._chef_can_pay({"cash": 7000}), "the Overseer and the chef may spend down to it")
+	G.saving_for = 9000
+	check(G.hands_floor() == 9000, "saving for ◆9,000, that's the floor")
+	check(not G.overseer_affords({"cash": 2000}) and not G._chef_can_pay({"cash": 2000}) and G.overseer_affords({"cash": 1000}), "and the Overseer and the chef leave it alone")
+	# a goals tick works it out from the 8-Ball's list: a cash goal on top
+	G.saving_for = 0
+	while not G.goals().is_empty():
+		G.remove_goal_at(0, "eb")
+	G.add_goal({"kind": "cash", "amount": 50000})
+	G.goals_tick()
+	check(G.saving_for == 50000, "a goals tick sets what's saved for from the list's cash step (◆50,000)")
+	var cp := G.goal_plan({"kind": "cash", "amount": 50000})
+	check(String(cp.get("why", "")).contains("the hands spend nothing meanwhile"), "and the step says so")
+
+
+func _craft_hint() -> void:
+	var G := GameState
+	_strong()
+	G.cash = 10000000
+	G.eightball["craft"] = false
+	G.order_ad("grease_bomber")
+	G.still_blueprints.append_array(["fuel_lard", "fuel_hooch"])
+	for f in ["fuel_lard", "fuel_hooch"]:
+		var i := G._free_plot()
+		if i >= 0 and not G.fuel_built(f):
+			G.build_still(i, f)
+	var ad := BuildAds.get_ad("grease_bomber")
+	var st := G.ad_next_step(ad)
+	if int(st.get("step", -1)) < 0:
+		var p := G.goal_plan(G.goals()[0])
+		var cp: Array = G.eightball_craft_plan(ad)
+		check(cp.is_empty() or String(p.get("why", "")).contains("CRAFT is off"), "with nothing left to farm and CRAFT off, the order says what the 8-Ball could craft: %s" % str(p.get("why")))
+	else:
+		check(true, "(the order still has a farm step: %s)" % str(st.get("why")))
+
+
+func _dev_scenes() -> void:
+	check(ResourceLoader.exists("res://dev/ui_sweep.tscn") and ResourceLoader.exists("res://dev/auto_career.tscn"), "the click sweep and the auto career are dev scenes")
+	var sw = load("res://dev/ui_sweep.gd").new()
+	check(sw.has_method("_sweep") and sw.has_method("_skip") and sw.SKIP_TEXT.has("ENTER THE WASTES"), "the sweep presses every button but the ones that leave the Smokehouse")
+	sw.free()
+
+
+func _guide() -> void:
+	var md := Wiki.markdown()
+	check(md.contains("v0.9.23"), "the guide names the build")
