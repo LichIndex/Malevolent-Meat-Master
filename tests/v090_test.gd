@@ -108,7 +108,11 @@ func _pool() -> void:
 	var lab = JSON.parse_string(FileAccess.get_file_as_string("res://tools/showroom/ad_pool_a099.json"))      # v0.9.9: measured again
 	check(pool is Dictionary and lab is Dictionary and pool.size() == 60 and lab.size() == 60, "the pool and the lab's numbers are there (sixty: the v0.9.9 lab; v0.9.24 retired twenty)")
 	# v0.9.3: the same picks measured again with map bosses in the game
-	var re = JSON.parse_string(FileAccess.get_file_as_string("res://tools/showroom/ad_relab_b099.json")) if FileAccess.file_exists("res://tools/showroom/ad_relab_b099.json") else {}
+	# v0.9.24: the parts lab re-picked the keystones (ads0924_state.json), measured the ads again (ad_relab_c0924.json)
+	# and chose every exotic again (ad_exo_e0924.json); those are the references now
+	var re = JSON.parse_string(FileAccess.get_file_as_string("res://tools/showroom/ad_relab_c0924.json"))
+	var state: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://tools/showroom/ads0924_state.json"))["builds"]
+	var exo: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://tools/showroom/ad_exo_e0924.json"))
 	var bad := []
 	for id in pool:
 		var p: Dictionary = pool[id]
@@ -125,13 +129,12 @@ func _pool() -> void:
 		if a["fuels"] != p["fuels"]:
 			why += " fuels"
 		# (v0.9.24: the affixes are of the eight and set slots follow the pieces' fixed lanes, so those may differ)
-		if a["key"] != (p["key"] if p["key"] is Array and String(p["key"][0]) != "tankmod" else []):     # v0.9.7: a tank keystone is dropped
+		if a["key"] != (state[id]["key"] if state[id]["key"] is Array else []):
 			why += " key"
-		var l: Dictionary = lab[id]
-		var r: Dictionary = re.get(id, {})
-		var want_lab := float(r["lab"]) if not r.is_empty() else float(l["lab"])
-		var want_gain := float(r.get("upgrade_gain", -9.0)) if not r.is_empty() else float(l["upgrade"]["gain"])
-		var want_x := String(l["upgrade"]["exotic"]) if want_gain >= 0.1 else ""
+		var r: Dictionary = re[id]
+		var want_lab := float(r["lab"])
+		var want_gain := float(exo[id]["gain"])
+		var want_x := String(exo[id]["exotic"]) if want_gain >= 0.1 else ""
 		if absf(float(a["lab"]) - want_lab) > 0.005:
 			why += " lab"
 		if String(a["upgrade"].get("exotic", "")) != want_x or (want_x != "" and absf(float(a["upgrade"].get("gain", 0.0)) - want_gain) > 0.005):

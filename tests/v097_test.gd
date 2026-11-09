@@ -318,7 +318,7 @@ func _editor() -> void:
 	var kp := tab.find_child("CustomKey", true, false) as SearchPicker
 	check(kp != null and kp.get_item_count() == ItemDB.KEYSTONES.size() + 1, "the keystone list is a SearchPicker with every keystone")
 	var bl := 1 + ItemDB.KEYSTONES.keys().find("blood_line")
-	check(String(kp.choices[bl]["desc"]).contains(String(ItemDB.KEYSTONES["blood_line"]["rule"]).trim_suffix(".")) and kp.tooltip_text.contains("Line slot"), "each keystone shows what it does (and the chosen one's tip)")
+	check(String(kp.choices[bl]["desc"]).contains(String(ItemDB.KEYSTONES["blood_line"]["rule"]).trim_suffix(".")) and kp.tooltip_text.contains("%s slot" % ItemDB.SLOT_NAMES[BuildAds.key_slot(BuildAds.get_ad("grease_bomber"))]), "each keystone shows what it does (and the chosen one's tip)")
 	kp.open()
 	await _frames(1)
 	check(kp.is_open() and kp.shown().size() == kp.get_item_count() and PanelKit.popup_open(kp), "the list opens with every choice, and holds the tab's rebuilds")

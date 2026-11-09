@@ -156,14 +156,15 @@ func _gb_kit(tier := 4) -> Dictionary:
 	## Every part of the Grease Bomber at a tier: 4 set pieces on the right lanes, the rest lane parts.
 	var ad := BuildAds.get_ad("grease_bomber")
 	var out := {}
-	out["key"] = _give(String(ItemDB.KEYSTONES["blood_line"]["part"]), 3)
+	var kslot := String(ad["key"][0])                 # v0.9.24: the ad's keystone, in its slot (Flashpoint on the igniter now)
+	out["key"] = _give(String(ItemDB.KEYSTONES[BuildAds.key_id(ad)]["part"]), 3)
 	var pieces: Array = SetDB.SETS["grease"]["pieces"]
 	var by_slot := {}
 	for b in pieces:
 		by_slot[ItemDB.part_def(b)["slot"]] = b
 	var n := 0
 	for slot in ItemDB.SLOTS:
-		if slot == "line":
+		if slot == kslot:
 			continue
 		var lane := String(ad["lanes"][slot])
 		# v0.9.24: a set piece's lane is fixed, so a piece goes where its lane is the ad's
@@ -189,7 +190,7 @@ func _best_ad() -> void:
 	G.order_ad("grease_bomber")
 	var r := G.equip_best()
 	check(String(r["ad"]) == "Grease Bomber 3000", "with an order, EQUIP BEST equips for the ad")
-	check(int(G.equipped["line"]) == int(kit["key"]["uid"]), "its keystone (Blood Line) on the line")
+	check(int(G.equipped[String(ad["key"][0])]) == int(kit["key"]["uid"]), "its keystone (%s) in its slot" % BuildAds.keystone_name(BuildAds.key_id(ad)))
 	check(G.item_lane(G.find_item(int(G.equipped["nozzle"]))) == nzl and int(G.equipped["nozzle"]) != int(off["uid"]), "the nozzle on its lane (%s), not a better-quality Fan" % BuildAds.lane_name(nzl))
 	check(int(G._set_counts(G.equipped).get("grease", 0)) >= 4, "4 Grease Fire pieces worn")
 	check(G.tanks.size() >= 2 and G.tanks[0]["fuel"] == "fuel_lard" and G.tanks[1]["fuel"] == "fuel_hooch", "its fuels loaded, in its order (Lard, Rocket Hooch)")
@@ -214,7 +215,7 @@ func _wants_and_matched() -> void:
 	check(G.ad_wants(G.make_item("nozzle_%s_t4" % nzl, 2, [], ""), ad), "the ad wants a T4 nozzle on its lane")
 	check(G.ad_wants(G.make_item("nozzle_%s_t3" % nzl, 2, [], ""), ad) and not G.ad_wants(G.make_item("nozzle_%s_t2" % nzl, 2, [], ""), ad), "and a T3 (one below the top), not a T2")
 	check(not G.ad_wants(G.make_item("nozzle_fan_t4", 2, [], ""), ad), "not a Fan nozzle")
-	check(G.ad_wants(G.make_item(String(ItemDB.KEYSTONES["blood_line"]["part"]), 2, [], ""), ad) and not G.ad_wants(G.make_item(String(ItemDB.KEYSTONES["fever_grip"]["part"]), 2, [], ""), ad), "its keystone, not another")
+	check(G.ad_wants(G.make_item(String(ItemDB.KEYSTONES[BuildAds.key_id(ad)]["part"]), 2, [], ""), ad) and not G.ad_wants(G.make_item(String(ItemDB.KEYSTONES["fever_grip"]["part"]), 2, [], ""), ad), "its keystone, not another")
 	var pc := G.make_item(SetDB.SETS["grease"]["pieces"][0], 2, [], "")
 	pc["tier"] = 4
 	check(G.ad_wants(pc, ad), "a Grease Fire piece")

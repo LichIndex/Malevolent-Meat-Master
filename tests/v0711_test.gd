@@ -183,8 +183,9 @@ func _plan() -> void:
 		if slot != BuildAds.key_slot(ad):
 			G.stash.append(G.make_item("%s_%s_t4" % [slot, ad["lanes"][slot]], 2, [], ""))
 	nx = G.ad_next_step(ad)
-	check(nx["step"] == 4 and String(nx["why"]).contains("blood line keystone"), "every lane at T4: then the Blood Line keystone")
-	G.stash.append(G.make_item(String(ItemDB.KEYSTONES["blood_line"]["part"]), 2, [], ""))
+	var kname := BuildAds.keystone_name(BuildAds.key_id(ad)).to_lower()     # v0.9.24: the ad's keystone, whichever the lab picked
+	check(nx["step"] == 4 and String(nx["why"]).contains(kname + " keystone"), "every lane at T4: then the %s keystone" % kname)
+	G.stash.append(G.make_item(String(ItemDB.KEYSTONES[BuildAds.key_id(ad)]["part"]), 2, [], ""))
 	nx = G.ad_next_step(ad)
 	# (v0.9.9: the ad's upgrade, whatever it is: its faction's favor, then its material)
 	var ex: Dictionary = ExoticDB.EXOTICS[String(ad["upgrade"]["exotic"])]

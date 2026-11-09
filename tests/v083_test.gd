@@ -226,7 +226,7 @@ func _locks() -> void:
 	var b2 := G.find_item(int(best["uid"]))
 	check(bool(b2.get("eb_lock", false)) and G.is_locked(b2), "the 8-Ball's mark survives a save")
 	# when the order goes, its parts go back (and scrapped with SCRAP WHAT NO ORDER WANTS on)
-	var exo := G.make_item("exo_lard_igniter_3", 4, [], "")
+	var exo := G.make_item("exo_rad_shroud_1", 4, [], "")       # v0.9.24: an exotic no ad wants (the Fry Cook's is the lard igniter now)
 	G.stash.append(exo)
 	G._eb_lock(exo)
 	G.set_scrap_unwanted(true)
