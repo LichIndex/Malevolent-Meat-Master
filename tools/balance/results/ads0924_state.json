@@ -18,8 +18,8 @@
     "shroud": "vent"
    },
    "key": [
-    "igniter",
-    "flashpoint"
+    "line",
+    "blood_line"
    ],
    "aff": [
     "recycling",
@@ -298,8 +298,8 @@
     "shroud": "vent"
    },
    "key": [
-    "igniter",
-    "flashpoint"
+    "chassis",
+    "gatling_drum"
    ],
    "aff": [
     "potent",
@@ -348,14 +348,14 @@
     "line": "capillary",
     "nozzle": "lance",
     "chassis": "rack",
-    "pump": "accumulator",
+    "pump": "booster",
     "igniter": "stoker",
     "filter": "distiller",
     "shroud": "vent"
    },
    "key": [
-    "igniter",
-    "flashpoint"
+    "chassis",
+    "gatling_drum"
    ],
    "aff": [
     "potent",
@@ -376,14 +376,14 @@
     "line": "capillary",
     "nozzle": "lance",
     "chassis": "rack",
-    "pump": "accumulator",
+    "pump": "booster",
     "igniter": "stoker",
     "filter": "distiller",
     "shroud": "vent"
    },
    "key": [
-    "igniter",
-    "flashpoint"
+    "chassis",
+    "gatling_drum"
    ],
    "aff": [
     "potent",
@@ -438,8 +438,8 @@
     "shroud": "vent"
    },
    "key": [
-    "igniter",
-    "flashpoint"
+    "chassis",
+    "gatling_drum"
    ],
    "aff": [
     "potent",
@@ -657,11 +657,14 @@
     "nozzle": "lance",
     "chassis": "carousel",
     "pump": "booster",
-    "igniter": "smoulder",
+    "igniter": "stoker",
     "filter": "distiller",
     "shroud": "insulated"
    },
-   "key": null,
+   "key": [
+    "shroud",
+    "fever_grip"
+   ],
    "aff": [
     "cooled",
     "searing",
@@ -714,7 +717,10 @@
     "filter": "mesh",
     "shroud": "vent"
    },
-   "key": null,
+   "key": [
+    "filter",
+    "double_distill"
+   ],
    "aff": [
     "recycling",
     "potent",
@@ -740,8 +746,8 @@
     "shroud": "vent"
    },
    "key": [
-    "igniter",
-    "flashpoint"
+    "filter",
+    "double_distill"
    ],
    "aff": [
     "recycling",
@@ -768,8 +774,8 @@
     "shroud": "vent"
    },
    "key": [
-    "igniter",
-    "flashpoint"
+    "filter",
+    "double_distill"
    ],
    "aff": [
     "potent",
@@ -824,8 +830,8 @@
     "shroud": "vent"
    },
    "key": [
-    "igniter",
-    "flashpoint"
+    "filter",
+    "double_distill"
    ],
    "aff": [
     "potent",
@@ -968,8 +974,8 @@
     "shroud": "heatsink"
    },
    "key": [
-    "igniter",
-    "flashpoint"
+    "pump",
+    "afterburner"
    ],
    "aff": [
     "potent",
@@ -1400,6 +1406,75 @@
     "moonshine_run_napalm": [
      "lane_nozzle_bloom",
      "lane_pump_booster"
+    ]
+   }
+  },
+  {
+   "round": "key",
+   "tag": "pool_key3",
+   "fps": "30",
+   "changed": {
+    "fry_cook": [
+     "key_blood_line"
+    ],
+    "meltdown_sniper": [
+     "key_gatling_drum"
+    ],
+    "tesla_fryer": [
+     "key_gatling_drum"
+    ],
+    "meltdown_ion": [
+     "key_gatling_drum"
+    ],
+    "tesla_rad": [
+     "key_gatling_drum"
+    ],
+    "hellmouth_thermite": [
+     "key_fever_grip"
+    ],
+    "slow_cooker_lard": [
+     "key_double_distill"
+    ],
+    "frost_miser": [
+     "key_double_distill"
+    ],
+    "glacier_thermite": [
+     "key_double_distill"
+    ],
+    "glacier_rad": [
+     "key_double_distill"
+    ]
+   }
+  },
+  {
+   "round": "key",
+   "tag": "pool_key4",
+   "fps": "30",
+   "changed": {
+    "moonshine_run_fryer": [
+     "key_afterburner"
+    ]
+   }
+  },
+  {
+   "round": "key",
+   "tag": "pool_key5",
+   "fps": "30",
+   "changed": {}
+  },
+  {
+   "round": "lanes",
+   "tag": "pool_lanes6",
+   "fps": "30",
+   "changed": {
+    "tesla_fryer": [
+     "lane_pump_booster"
+    ],
+    "meltdown_ion": [
+     "lane_pump_booster"
+    ],
+    "hellmouth_thermite": [
+     "lane_igniter_stoker"
     ]
    }
   }

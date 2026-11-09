@@ -69,6 +69,12 @@ def variants(bid: str, spec: dict, ups: dict, beh: dict) -> dict:
 def run(tag: str) -> None:
     L.FPS = "30"
     ups = json.loads(UPS.read_text())
+    exo = RESULTS / "exo0924_e1.json"                   # the exotic round's picks, when it has run
+    if not exo.exists() and (RESULTS / "exo0924_e1_runs.csv").exists():
+        import exo0924
+        exo0924.report("e1")
+    if exo.exists():
+        ups = {b: {"upgrade": {"exotic": v["exotic"]}} for b, v in json.loads(exo.read_text()).items()}
     beh = behaviors()
     jobs = []
     for bid, spec in specs().items():
