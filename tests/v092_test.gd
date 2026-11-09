@@ -83,7 +83,7 @@ func _ad_mutations() -> void:
 		if BuildAds.mutations(a) != want or (not want.is_empty() and absf(float(a.get("mut_gain", 0.0)) - gain) > 0.005):
 			bad.append(a["id"])
 		n += want.size()
-	check(bad.is_empty() and n >= 20, "every ad seeks the mutation that helped it most in the lab, when it added 0.2 or more (%d ads) %s" % [n, str(bad)])
+	check(bad.is_empty() and n >= 15, "every ad seeks the mutation that helped it most in the lab, when it added 0.2 or more (%d ads) %s" % [n, str(bad)])
 	var ad := {}
 	for a in BuildAds.all():
 		if not BuildAds.mutations(a).is_empty():

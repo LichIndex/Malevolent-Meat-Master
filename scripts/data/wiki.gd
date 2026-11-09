@@ -397,7 +397,7 @@ static func _runs() -> String:
 	L.append("")
 	L.append("### Getting out, and dying")
 	L.append("- **E** starts the truck under you. Its engine takes %d s to catch; the fight (and the threat) goes on until it does, then it drives you home. Survive and everything comes home." % int(Balance.EXTRACTION_TIME))
-	L.append("- **The horn** (v0.9.25): %d s before the truck comes it sounds, calling a dense wave (%s a wave's worth), and until the truck arrives every kill pays **%s meat**: the last seconds of a run are all in. Press **E again** before the horn for a **quiet exit**: no horn, no wave, plain meat. The Shoggoth's runs are loud." % [int(Balance.HOT_WINDOW), _x(Balance.HOT_WAVE_MULT), _x(Balance.HOT_MEAT)])
+	L.append("- **The horn** (v0.9.25): %d s before the truck comes it sounds, calling a dense wave (%s a wave's worth), and until the truck arrives every kill pays **%s meat**: the last seconds of a run are all in. Press **E again** before the horn for a **quiet exit**: no horn, no wave, plain meat. The Shoggoth's runs are loud, except a truck it starts for a hurt pig, which goes quietly." % [int(Balance.HOT_WINDOW), _x(Balance.HOT_WAVE_MULT), _x(Balance.HOT_MEAT)])
 	L.append("- The result screen sums the run up (salvage as a count by tier). **Enter**, **Space** or **E** goes back to the Smokehouse.")
 	L.append("- **If you die** (or abandon the run): the raw meat, fried cuts, salvage and any blueprint are lost, and you lose %s + %s per threat level (up to %s) of the run's materials, ingredients and Mutagen. The smoker's load comes out overcooked (worth %s)." % [
 		_p(Balance.MAT_DEATH_LOSS_BASE, false), _p(Balance.MAT_DEATH_LOSS_PER_THREAT, false), _p(Balance.MAT_DEATH_LOSS_MAX, false), _x(Balance.OVERCOOKED_MULT)])

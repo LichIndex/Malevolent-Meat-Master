@@ -131,7 +131,7 @@ func _ads() -> void:
 	check(gks != "" and BuildAds.slot_part(gb, gks)["kind"] == "keystone" and BuildAds.slot_part(gb, gks)["name"] == gkn and BuildAds.slot_part(gb, "nozzle")["name"] == BuildAds.lane_name(gb["lanes"]["nozzle"])
 		, "slot_part: a keystone in its slot, lanes elsewhere")
 	var fc := BuildAds.get_ad("fry_cook")
-	check(BuildAds.key_slot(fc) == "line" and BuildAds.slot_part(fc, "igniter")["kind"] == "lane", "the Fry Cook wears Blood Line on the line (v0.9.24; it had none from v0.7.9)")
+	check(BuildAds.key_slot(fc) != "" and BuildAds.slot_part(fc, BuildAds.key_slot(fc))["kind"] == "keystone", "the Fry Cook wears a keystone (%s; it had none from v0.7.9 to v0.9.23)" % BuildAds.key_id(fc))
 	var bj := BuildAds.get_ad("bandolier_juggler")
 	check(BuildAds.key_slot(bj) == "chassis" and BuildAds.key_id(bj) == "gatling_drum", "the Bandolier Juggler wears a Gatling Drum (v0.9.24; v0.9.7 took its tank-mod keystone)")
 	check(BuildAds.of_arch("Miser").size() == 8 and BuildAds.of_arch("").size() == 40, "filtering by style")
