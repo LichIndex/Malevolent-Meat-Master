@@ -76,7 +76,7 @@ func _ready() -> void:
 	if FileAccess.file_exists(p06):
 		DirAccess.rename_absolute(p06, hidden06)
 	# v0.6.2 looks for a v0.6.1 save before both
-	var hidden_newer := SaveHider.hide(["v0.6.1", "v0.6.2", "v0.6.3", "v0.6.4", "v0.6.5", "v0.6.6", "v0.6.7", "v0.6.8", "v0.6.9", "v0.6.10", "v0.7.0", "v0.7.1", "v0.7.2", "v0.7.3", "v0.7.4", "v0.7.5", "v0.7.6", "v0.7.7", "v0.7.8", "v0.7.9", "v0.7.10", "v0.7.11", "v0.7.12", "v0.8.0", "v0.8.1", "v0.8.2", "v0.8.3", "v0.8.4", "v0.8.5", "v0.8.6", "v0.8.7", "v0.8.8", "v0.8.9", "v0.9.0", "v0.9.1", "v0.9.2", "v0.9.3", "v0.9.4", "v0.9.5", "v0.9.6", "v0.9.7", "v0.9.8", "v0.9.9", "v0.9.10", "v0.9.11", "v0.9.12", "v0.9.13", "v0.9.14", "v0.9.15", "v0.9.16", "v0.9.17", "v0.9.18", "v0.9.19", "v0.9.20", "v0.9.21", "v0.9.22", "v0.9.23", "v0.9.24"])
+	var hidden_newer := SaveHider.hide(["v0.6.1", "v0.6.2", "v0.6.3", "v0.6.4", "v0.6.5", "v0.6.6", "v0.6.7", "v0.6.8", "v0.6.9", "v0.6.10", "v0.7.0", "v0.7.1", "v0.7.2", "v0.7.3", "v0.7.4", "v0.7.5", "v0.7.6", "v0.7.7", "v0.7.8", "v0.7.9", "v0.7.10", "v0.7.11", "v0.7.12", "v0.8.0", "v0.8.1", "v0.8.2", "v0.8.3", "v0.8.4", "v0.8.5", "v0.8.6", "v0.8.7", "v0.8.8", "v0.8.9", "v0.9.0", "v0.9.1", "v0.9.2", "v0.9.3", "v0.9.4", "v0.9.5", "v0.9.6", "v0.9.7", "v0.9.8", "v0.9.9", "v0.9.10", "v0.9.11", "v0.9.12", "v0.9.13", "v0.9.14", "v0.9.15", "v0.9.16", "v0.9.17", "v0.9.18", "v0.9.19", "v0.9.20", "v0.9.21", "v0.9.22", "v0.9.23", "v0.9.24", "v0.9.25", "v0.9.26", "v0.9.27", "v0.9.28", "v0.9.29", "v0.9.30"])
 	DirAccess.make_dir_recursive_absolute(p04.get_base_dir())
 	G.new_game()
 	G.cash = 123456
@@ -91,7 +91,7 @@ func _ready() -> void:
 	var o := G.older_save()
 	check(str(o.get("label", "")) == "v0.4", "finds the v0.4 save first")
 	check(G.import_older(), "imports the v0.4 save")
-	check(G.cash == 123456 and int(G.stats["runs"]) == 7 and G.mutagen == 11, "cash, runs and mutagen came over")
+	check(G.cash == 123456 and int(G.stats["runs"]) == 7 and G.mutagen == 0 and float(G.mats["chem"]) >= 11.0 * Balance.MUTAGEN_CHEM, "cash, runs and mutagen came over (v0.9.26: as Chemicals)")
 	check(G.loadouts.size() >= 1 and str(G.loadouts[-1]["name"]) == "Import me", "loadouts came over")
 	check(FileAccess.file_exists("user://v05_test_save.json"), "imported game saved in this version's own folder")
 	if backup != "":

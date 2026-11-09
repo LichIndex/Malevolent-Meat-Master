@@ -27,11 +27,11 @@ const LINES := {
 	"price":     {"name": "Counter price",   "tree": "eco",  "per": 0.01, "levels": 10, "base": 0.25, "fmt": "+%s counter price",     "desc": "Every cut sells for more, on top of the counter's own levels."},
 	"rep":       {"name": "Reputation",      "tree": "eco",  "per": 0.03, "levels": 10, "base": 0.25, "fmt": "+%s reputation and favor", "desc": "Reputation and favor come faster from every source."},
 	"drops":     {"name": "Material drops",  "tree": "eco",  "per": 0.02, "levels": 10, "base": 0.25, "fmt": "+%s material drops",    "desc": "More materials and exotic materials from runs (storage caps still apply)."},
-	"shards":    {"name": "Blueprint Shards", "tree": "eco", "per": 0.04, "levels": 10, "base": 0.25, "fmt": "+%s Blueprint Shards",  "desc": "More Shards from set pieces broken down and from tuxedo cats."},
+	"shards":    {"name": "Set favor",       "tree": "eco",  "per": 0.04, "levels": 10, "base": 0.25, "fmt": "+%s set favor",         "desc": "More favor from set pieces broken down and from tuxedo cats (v0.9.26: it was Blueprint Shards)."},
 	"pots":      {"name": "Pot speed",       "tree": "eco",  "per": 0.02, "levels": 10, "base": 0.25, "fmt": "+%s pot speed",         "desc": "Sauces brew faster (the farm follows the pots)."},
 	"chef":      {"name": "The chef's cut",  "tree": "eco",  "per": 0.005, "levels": 10, "base": 0.25, "fmt": "-%s chef's cut",       "desc": "The chef takes less of every meat sale (6% at the start, 1% at the top)."},
 	"crew":      {"name": "Crew hauls",      "tree": "eco",  "per": 0.03, "levels": 10, "base": 0.25, "fmt": "+%s crew hauls",        "desc": "The cats bring more home from every trip."},
-	"flux":      {"name": "Flux",            "tree": "eco",  "per": 0.5,  "levels": 10, "base": 0.4,  "fmt": "+%s Flux",              "desc": "Contracts and bosses pay more Flux (+1 every 2 levels; 10 a contract or boss at most).", "flat": true},
+	"flux":      {"name": "Contract favor",  "tree": "eco",  "per": 10.0, "levels": 10, "base": 0.4,  "fmt": "+%s favor a contract", "desc": "Contracts and bosses pay this much more favor for every Flux-worth they would have paid (v0.9.26: Flux is favor now).", "flat": true},
 	"startcash": {"name": "A fuller wallet", "tree": "eco",  "per": 1000.0, "levels": 10, "base": 0.25, "fmt": "start with ◆%s",      "desc": "A new truck starts with Sprinkles in the till (◆10,000 at the top).", "flat": true},
 }
 
@@ -47,7 +47,12 @@ const ONE_OFFS := {
 
 const LOADOUTS_KEPT := 5             # the first five saved loadouts cross as custom orders (plus the one-off)
 const BERRIES_FROM := 10             # a map pays from threat 11 up
-const UNLOCK_THREAT := 20            # a new truck is offered from best threat 20
+const UNLOCK_THREAT := 20            # a new truck is offered from best threat 20 (full pay)
+## v0.9.29 (F3): the FIRST new truck is offered from FIRST_UNLOCK_THREAT with a smaller purse: below
+## UNLOCK_THREAT it pays one Berry per 2 levels past FIRST_BERRIES_FROM at the best map (5 at 15, 7 at 19)
+## and nothing from the other maps; from UNLOCK_THREAT on, the full pay as ever.
+const FIRST_UNLOCK_THREAT := 15
+const FIRST_BERRIES_FROM := 5
 
 
 static func cost(id: String, level: int) -> int:

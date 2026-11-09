@@ -54,9 +54,10 @@ static func faction_fit_lines(kit: PanelKit, taste: Array) -> void:
 	var now := GameState.now()
 	for fac in GameState.open_factions():                 # v0.8.0: the ones whose turf is open
 		var f := Market.fit(taste, fac, now)
-		var col := UITheme.GOOD if f >= 1.2 else (UITheme.ACCENT if f >= 0.95 else UITheme.BAD)
+		var band := Market.band(taste, fac, now)
+		var col := UITheme.GOOD if band == "RIGHT" else (UITheme.ACCENT if band == "NEAR" else UITheme.BAD)
 		var ideal := Market.ideal(fac, now)
-		kit.stat("%s %d/%d/%d" % [WorldDB.FACTIONS[fac]["name"], int(ideal[0]), int(ideal[1]), int(ideal[2])], "x%.2f" % f, col)
+		kit.stat("%s %d/%d/%d" % [WorldDB.FACTIONS[fac]["name"], int(ideal[0]), int(ideal[1]), int(ideal[2])], "%s x%.1f" % [band, f], col)
 	kit.stat("Neutral market", "x%.2f" % Balance.NEUTRAL_FIT, UITheme.TEXT_DIM)
 
 
@@ -152,7 +153,7 @@ func _brew(kit: PanelKit) -> void:
 		plus.pressed.connect(_dial.bind(ti, 1))
 		row.add_child(plus)
 	if not any_dial:
-		kit.note("BUY THE SPICE RACK, SUGAR PRESS OR STOCK POT (UPGRADES) TO FINE-TUNE TASTES WITHOUT INGREDIENTS.")
+		kit.note("A SAUCE KITCHEN AT LEVEL 2 LETS YOU DIAL EACH TASTE UP OR DOWN BY 1 WITHOUT INGREDIENTS (1 MORE EVERY 2 LEVELS, TO %d)." % Balance.KITCHEN_DIAL_MAX)
 	# preview
 	var taste := GameState.recipe_taste(recipe, slots, dials)
 	kit.sep()
@@ -345,10 +346,9 @@ func _meat(kit: PanelKit) -> void:
 			over += int(l["qty"])
 	var pfac := Market.faction_of_dest(GameState.parked)
 	kit.note("COOKED: %d CUTS (%d OVERCOOKED)" % [GameState.cooked_count(), over], UITheme.ACCENT)
-	kit.note("THE TRUCK SELLS TO %s: %s." % ["THE NEUTRAL MARKET" if pfac == "" else String(WorldDB.FACTIONS[pfac]["name"]).to_upper(), GameState.market_text()],
-		UITheme.HOT if GameState.glut_factor() > 1.0001 else UITheme.TEXT_DIM)
-	if not GameState.cooked_meat.is_empty():
-		kit.stat("Next cut sells for", UITheme.money(Market.unit_price(GameState.cooked_meat[0], pfac, now) * GameState.glut_price(GameState.glut_factor())), UITheme.CASH)
+	kit.note("THE TRUCK SELLS TO %s: %s." % ["THE NEUTRAL MARKET" if pfac == "" else String(WorldDB.FACTIONS[pfac]["name"]).to_upper(), GameState.market_text()], UITheme.TEXT_DIM)
+	if not GameState.smoker.is_empty():
+		kit.stat("The load smoking sells for about", UITheme.money(int(GameState.smoker_value(pfac, now))), UITheme.CASH)
 
 
 func _shoggoth() -> void:
@@ -373,15 +373,17 @@ func _unload() -> void:
 # ----------------------------------------------------------------------- upgrades
 func _upgrades(kit: PanelKit) -> void:
 	kit.header("Kitchen upgrades", UITheme.ACCENT, "icon_kitchen", "")
-	for id in ["kitchen", "taste_spicy", "taste_sweet", "taste_savory", "cap_breaker"]:
-		kit.upgrade_row(id)
-		kit.sep()
+	# v0.9.27: the taste buildings and Flavor Overdrive are the kitchen's levels
+	kit.note("THE DIALS REACH %d EITHER WAY (1 MORE EVERY 2 KITCHEN LEVELS, TO %d). TASTES CAP AT %d (KITCHEN LEVELS 9 AND 10 RAISE IT, TO %d)." % [
+		GameState.dial_range(0), Balance.KITCHEN_DIAL_MAX, GameState.taste_cap(), Balance.TASTE_CAP + Balance.KITCHEN_CAP_LEVELS], UITheme.TEXT_DIM)
+	kit.upgrade_row("kitchen")
+	kit.sep()
 
 
 # ----------------------------------------------------------------------- v0.8.2: contracts
 func _contracts(kit: PanelKit) -> void:
 	var G := GameState
-	kit.header("Faction contracts", UITheme.ACCENT, "icon_meat", "%d flux · %d delivered" % [G.flux, int(G.stats.get("contracts", 0))])
+	kit.header("Faction contracts", UITheme.ACCENT, "icon_meat", "%d delivered · they pay favor and reputation" % int(G.stats.get("contracts", 0)))
 	kit.note("EVERY FACTION WHOSE TURF IS OPEN AND WHO KNOWS YOU (REPUTATION 1+) ORDERS FROM YOU: ITS FAVOURITE CUT, SAUCED OR SMOKED (NOT OVERCOOKED) WITH ITS STRONGEST TASTE AT A LEVEL, SOME OF ONE INGREDIENT AND A FEE. IT PAYS FLUX (THE GAUNTLET'S BOARD) AND REPUTATION. A NEW ORDER COMES %d MINUTES AFTER THE LAST." % [int(Balance.CONTRACT_MINUTES)], UITheme.TEXT_DIM)
 	var any := false
 	for fac in WorldDB.FACTION_ORDER:
@@ -404,8 +406,8 @@ func _contracts(kit: PanelKit) -> void:
 			continue
 		var cut := String(WorldDB.CUTS[o["cut"]]["name"]).to_upper()
 		var taste := String(Balance.TASTES[int(o["taste"])]).to_upper()
-		kit.note("WANTS %d %s (%s %d+), %d %s AND %s. PAYS %d FLUX AND %d REPUTATION." % [int(o["cuts"]), cut, taste, int(o["level"]),
-			int(o["ing_n"]), String(WorldDB.INGREDIENTS[o["ing"]]["name"]).to_upper(), UITheme.money(int(o["cash"])), int(o["flux"]), int(o["rep"])], UITheme.TEXT)
+		kit.note("WANTS %d %s (%s %d+), %d %s AND %s. PAYS %d FAVOR AND %d REPUTATION." % [int(o["cuts"]), cut, taste, int(o["level"]),
+			int(o["ing_n"]), String(WorldDB.INGREDIENTS[o["ing"]]["name"]).to_upper(), UITheme.money(int(o["cash"])), int(o["flux"]) * Balance.FLUX_FAVOR + int(G.shop_bonus("flux")) * int(o["flux"]), int(o["rep"])], UITheme.TEXT)
 		var miss := G.contract_missing(fac)
 		kit.note(("YOU HAVE %d OF THE CUTS: READY." % G.contract_cuts_have(o)) if miss.is_empty() else "STILL NEEDS " + ", ".join(PackedStringArray(miss)) + ".",
 			UITheme.GOOD if miss.is_empty() else UITheme.TEXT_DIM)

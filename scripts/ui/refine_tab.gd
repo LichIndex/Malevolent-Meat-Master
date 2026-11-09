@@ -6,8 +6,8 @@ extends Control
 ## The actions are WorkbenchPanel's; the filters are this tab's own and are kept while you
 ## switch tabs.
 
-const SHOW := ["ALL PARTS", "EQUIPPED", "UNEQUIPPED", "ON THE CREW", "LOCKED", "IN A LOADOUT", "HAS A BEHAVIOR", "CAN UPGRADE"]
-const SHOW_IDS := ["all", "equipped", "unequipped", "crew", "locked", "loadout", "behavior", "upgradable"]
+const SHOW := ["ALL PARTS", "EQUIPPED", "UNEQUIPPED", "LOCKED", "IN A LOADOUT", "HAS A BEHAVIOR", "CAN UPGRADE"]     # (v0.9.29: ON THE CREW is gone)
+const SHOW_IDS := ["all", "equipped", "unequipped", "locked", "loadout", "behavior", "upgradable"]
 const SLOT_IDS := ["", "line", "nozzle", "chassis", "pump", "igniter", "filter", "shroud", "set"]
 const TIER_SETS := [[], [0], [1], [2], [3], [4], [3, 4]]
 const TIER_NAMES := ["ANY TIER", "T0", "T1", "T2", "T3", "T4", "T3 & T4"]
@@ -227,10 +227,7 @@ func matches(it: Dictionary) -> bool:
 			if not GameState.is_equipped(uid):
 				return false
 		"unequipped":
-			if GameState.is_equipped(uid) or not GameState.crew_of(uid).is_empty():
-				return false
-		"crew":
-			if GameState.crew_of(uid).is_empty():
+			if GameState.is_equipped(uid):
 				return false
 		"locked":
 			if not GameState.is_locked(it):
@@ -310,7 +307,7 @@ func _refresh_details() -> void:
 	if it.is_empty():
 		wb.refine_uid = 0
 		_part.header("Refine", UITheme.ACCENT, "icon_bench", wb._wallet_line())
-		_part.note("PICK A PART ON THE LEFT. THE FILTERS NARROW THE LIST: SLOT, LANE, TIER, QUALITY, AN AFFIX IT CARRIES, OR WHETHER IT'S EQUIPPED, ON THE CREW, LOCKED OR IN A LOADOUT.", UITheme.TEXT)
+		_part.note("PICK A PART ON THE LEFT. THE FILTERS NARROW THE LIST: SLOT, LANE, TIER, QUALITY, AN AFFIX IT CARRIES, OR WHETHER IT'S EQUIPPED, LOCKED OR IN A LOADOUT.", UITheme.TEXT)
 		return
 	_part.header("Refine", UITheme.ACCENT, "icon_bench", wb._wallet_line())
 	var headed := wb.refine_head(_part, it)

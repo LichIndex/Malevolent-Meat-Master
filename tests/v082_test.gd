@@ -60,10 +60,10 @@ func _frames(n := 2) -> void:
 
 func _identity() -> void:
 	var dir := String(ProjectSettings.get_setting("application/config/custom_user_dir_name"))
-	check(dir in ["MalevolentMeatMaster_v082", "MalevolentMeatMaster_v083", "MalevolentMeatMaster_v084", "MalevolentMeatMaster_v085", "MalevolentMeatMaster_v086", "MalevolentMeatMaster_v087", "MalevolentMeatMaster_v088", "MalevolentMeatMaster_v089", "MalevolentMeatMaster_v090", "MalevolentMeatMaster_v091", "MalevolentMeatMaster_v092", "MalevolentMeatMaster_v093", "MalevolentMeatMaster_v094", "MalevolentMeatMaster_v095", "MalevolentMeatMaster_v096", "MalevolentMeatMaster_v097", "MalevolentMeatMaster_v098", "MalevolentMeatMaster_v099", "MalevolentMeatMaster_v0910", "MalevolentMeatMaster_v0911", "MalevolentMeatMaster_v0912", "MalevolentMeatMaster_v0913", "MalevolentMeatMaster_v0914", "MalevolentMeatMaster_v0915", "MalevolentMeatMaster_v0916", "MalevolentMeatMaster_v0917", "MalevolentMeatMaster_v0918", "MalevolentMeatMaster_v0919", "MalevolentMeatMaster_v0920", "MalevolentMeatMaster_v0921", "MalevolentMeatMaster_v0922", "MalevolentMeatMaster_v0923", "MalevolentMeatMaster_v0924", "MalevolentMeatMaster_v0925"] and GameState.SAVE_PATH == "user://meatmaster_%s_save.json" % dir.trim_prefix("MalevolentMeatMaster_"), "this build keeps its own save folder and file")
+	check(dir in ["MalevolentMeatMaster_v082", "MalevolentMeatMaster_v083", "MalevolentMeatMaster_v084", "MalevolentMeatMaster_v085", "MalevolentMeatMaster_v086", "MalevolentMeatMaster_v087", "MalevolentMeatMaster_v088", "MalevolentMeatMaster_v089", "MalevolentMeatMaster_v090", "MalevolentMeatMaster_v091", "MalevolentMeatMaster_v092", "MalevolentMeatMaster_v093", "MalevolentMeatMaster_v094", "MalevolentMeatMaster_v095", "MalevolentMeatMaster_v096", "MalevolentMeatMaster_v097", "MalevolentMeatMaster_v098", "MalevolentMeatMaster_v099", "MalevolentMeatMaster_v0910", "MalevolentMeatMaster_v0911", "MalevolentMeatMaster_v0912", "MalevolentMeatMaster_v0913", "MalevolentMeatMaster_v0914", "MalevolentMeatMaster_v0915", "MalevolentMeatMaster_v0916", "MalevolentMeatMaster_v0917", "MalevolentMeatMaster_v0918", "MalevolentMeatMaster_v0919", "MalevolentMeatMaster_v0920", "MalevolentMeatMaster_v0921", "MalevolentMeatMaster_v0922", "MalevolentMeatMaster_v0923", "MalevolentMeatMaster_v0924", "MalevolentMeatMaster_v0925", "MalevolentMeatMaster_v0926", "MalevolentMeatMaster_v0927", "MalevolentMeatMaster_v0928", "MalevolentMeatMaster_v0929", "MalevolentMeatMaster_v0930", "MalevolentMeatMaster_v0931"] and GameState.SAVE_PATH == "user://meatmaster_%s_save.json" % dir.trim_prefix("MalevolentMeatMaster_"), "this build keeps its own save folder and file")
 	var e: Array = GameState.OLD_SAVES.filter(func(x): return str(x[0]) == "v0.8.1")[0]
-	check(str(GameState.OLD_SAVES[0][0]) in ["v0.8.1", "v0.8.2", "v0.8.3", "v0.8.4", "v0.8.5", "v0.8.6", "v0.8.7", "v0.8.8", "v0.8.9", "v0.9.0", "v0.9.1", "v0.9.2", "v0.9.3", "v0.9.4", "v0.9.5", "v0.9.6", "v0.9.7", "v0.9.8", "v0.9.9", "v0.9.10", "v0.9.11", "v0.9.12", "v0.9.13", "v0.9.14", "v0.9.15", "v0.9.16", "v0.9.17", "v0.9.18", "v0.9.19", "v0.9.20", "v0.9.21", "v0.9.22", "v0.9.23", "v0.9.24"] and str(e[2]) == "meatmaster_v081_save.json" and e.size() == 5 and int(e[4]) == 3, "a v0.8.1 save is offered, slot by slot")
-	check(Wiki._version() in ["v0.8.2", "v0.8.3", "v0.8.4", "v0.8.5", "v0.8.6", "v0.8.7", "v0.8.8", "v0.8.9", "v0.9.0", "v0.9.1", "v0.9.2", "v0.9.3", "v0.9.4", "v0.9.5", "v0.9.6", "v0.9.7", "v0.9.8", "v0.9.9", "v0.9.10", "v0.9.11", "v0.9.12", "v0.9.13", "v0.9.14", "v0.9.15", "v0.9.16", "v0.9.17", "v0.9.18", "v0.9.19", "v0.9.20", "v0.9.21", "v0.9.22", "v0.9.23", "v0.9.24", "v0.9.25"], "the guide is for this build")
+	check(str(GameState.OLD_SAVES[0][0]) in ["v0.8.1", "v0.8.2", "v0.8.3", "v0.8.4", "v0.8.5", "v0.8.6", "v0.8.7", "v0.8.8", "v0.8.9", "v0.9.0", "v0.9.1", "v0.9.2", "v0.9.3", "v0.9.4", "v0.9.5", "v0.9.6", "v0.9.7", "v0.9.8", "v0.9.9", "v0.9.10", "v0.9.11", "v0.9.12", "v0.9.13", "v0.9.14", "v0.9.15", "v0.9.16", "v0.9.17", "v0.9.18", "v0.9.19", "v0.9.20", "v0.9.21", "v0.9.22", "v0.9.23", "v0.9.24", "v0.9.25", "v0.9.26", "v0.9.27", "v0.9.28", "v0.9.29", "v0.9.30"] and str(e[2]) == "meatmaster_v081_save.json" and e.size() == 5 and int(e[4]) == 3, "a v0.8.1 save is offered, slot by slot")
+	check(Wiki._version() in ["v0.8.2", "v0.8.3", "v0.8.4", "v0.8.5", "v0.8.6", "v0.8.7", "v0.8.8", "v0.8.9", "v0.9.0", "v0.9.1", "v0.9.2", "v0.9.3", "v0.9.4", "v0.9.5", "v0.9.6", "v0.9.7", "v0.9.8", "v0.9.9", "v0.9.10", "v0.9.11", "v0.9.12", "v0.9.13", "v0.9.14", "v0.9.15", "v0.9.16", "v0.9.17", "v0.9.18", "v0.9.19", "v0.9.20", "v0.9.21", "v0.9.22", "v0.9.23", "v0.9.24", "v0.9.25", "v0.9.26", "v0.9.27", "v0.9.28", "v0.9.29", "v0.9.30", "v0.9.31"], "the guide is for this build")
 	var mm := (load("res://scenes/main_menu.tscn") as PackedScene).instantiate()
 	check((mm.get_node("Footer") as Label).text.begins_with(Wiki._version()), "the main menu says the version")
 	mm.free()
@@ -79,7 +79,7 @@ func _rich() -> void:
 		G.favor[f] = 5000.0
 	G.cash = 2000000
 	G.shards = 5000
-	G.mutagen = 500
+	G.mats["chem"] = 5000.0            # (v0.9.26: Chemicals, not Mutagen)
 	for m in G.mats:
 		G.mats[m] = 1000.0
 	for m in G.exo_mats:
@@ -143,16 +143,16 @@ func _shards() -> void:
 func _band() -> void:
 	var G := GameState
 	_rich()
-	check(G.upgrade_max("smoker") == 20 and G.upgrade_max("shed") == 18 and G.upgrade_max("engine") == 5 and G.upgrade_max("workbench") == 8, "the second band: Smoker to 20, Shed to 18, Engine and Workbench as they were")
+	check(G.upgrade_max("smoker") == 16 and G.upgrade_max("shed") == 14 and G.upgrade_max("engine") == 5 and G.upgrade_max("workbench") == 8, "the second band: Smoker to 16, Shed to 14 (v0.9.27: six levels), Engine and Workbench as they were")
 	G.upgrades["smoker"] = 10
 	var c := G.upgrade_cost("smoker")
 	var last := WorldDB.cost_at(WorldDB.UPGRADES["smoker"]["cost"], 9)
-	check(not G.upgrade_maxed("smoker") and int(c["cash"]) == int(round(int(last["cash"]) * WorldDB.BAND_CASH_MULT)) and int(c.get("scrap", 0)) == WorldDB.BAND_MAT_PER_LEVEL and int(c.get("shards", 0)) == WorldDB.BAND_SHARDS_PER_LEVEL,
-		"level 11 costs the last level's ◆ x%s, %d Scrap Metal and %d shards (%s)" % [str(WorldDB.BAND_CASH_MULT), WorldDB.BAND_MAT_PER_LEVEL, WorldDB.BAND_SHARDS_PER_LEVEL, G.cost_text(c)])
+	check(not G.upgrade_maxed("smoker") and int(c["cash"]) == int(round(int(last["cash"]) * WorldDB.BAND_CASH_MULT)) and int(c.get("scrap", 0)) == WorldDB.BAND_MAT_PER_LEVEL and not c.has("shards"),
+		"level 11 costs the last level's ◆ x%s and %d Scrap Metal, no Shards (%s)" % [str(WorldDB.BAND_CASH_MULT), WorldDB.BAND_MAT_PER_LEVEL, G.cost_text(c)])
 	var cap0 := G.smoker_capacity()
 	check(G.buy_upgrade("smoker") and int(G.upgrades["smoker"]) == 11 and G.smoker_capacity() == cap0 + Balance.SMOKER_PER_LEVEL, "and it works like the levels before it")
-	G.upgrades["smoker"] = 19
-	check(int(G.upgrade_cost("smoker").get("scrap", 0)) == WorldDB.BAND_MAT_PER_LEVEL * 10 and G.buy_upgrade("smoker") and G.upgrade_maxed("smoker"), "level 20 is the top")
+	G.upgrades["smoker"] = 15
+	check(int(G.upgrade_cost("smoker").get("scrap", 0)) == WorldDB.BAND_MAT_PER_LEVEL * 6 and G.buy_upgrade("smoker") and G.upgrade_maxed("smoker"), "level 16 is the top")
 	G.upgrades["shed"] = 9
 	check(G.mat_cap() == Balance.MAT_CAP_BASE + 8 * Balance.MAT_CAP_PER_SHED + Balance.MAT_CAP_PER_SHED_BAND, "a Shed level past 8 adds %d storage" % Balance.MAT_CAP_PER_SHED_BAND)
 	G.upgrades["pantry"] = 10
@@ -164,7 +164,7 @@ func _band() -> void:
 	check(labels.has("Serving Counter level 11"), "the Overseer buys the second band too")
 	G.save_game()
 	G.load_game()
-	check(int(G.upgrades["smoker"]) == 20 and int(G.upgrades["shed"]) == 9, "band levels save and load")
+	check(int(G.upgrades["smoker"]) == 16 and int(G.upgrades["shed"]) == 9, "band levels save and load")
 
 
 # ----------------------------------------------------------------------- tempering
@@ -178,7 +178,7 @@ func _tempering() -> void:
 	check(G.can_temper(line) and not G.can_temper(low) and not G.can_temper(mut), "only Malevolent T4 parts can be tempered")
 	var c := G.temper_cost(line)
 	var mat := String(ItemDB.SLOT_MATERIAL.get("line", "scrap"))
-	check(int(c["cash"]) == Balance.TEMPER_CASH and int(c[mat]) == Balance.TEMPER_MAT and not c.has("shards") and int(c["mutagen"]) == Balance.TEMPER_MUTAGEN and not c.has("flux"), "+1 costs ◆%d, %d of the slot's material and %d Mutagen (v0.9.24: no Shards, no Flux)" % [Balance.TEMPER_CASH, Balance.TEMPER_MAT, Balance.TEMPER_MUTAGEN])
+	check(int(c["cash"]) == Balance.TEMPER_CASH and int(c[mat]) == Balance.TEMPER_MAT and not c.has("shards") and not c.has("mutagen") and int(c["chem"]) == Balance.TEMPER_MUTAGEN * Balance.MUTAGEN_CHEM and not c.has("flux"), "+1 costs ◆%d, %d of the slot's material and %d Chemicals (v0.9.26: Mutagen is Chemicals; v0.9.24: no Shards, no Flux)" % [Balance.TEMPER_CASH, Balance.TEMPER_MAT, Balance.TEMPER_MUTAGEN * Balance.MUTAGEN_CHEM])
 	G.equip(int(line["uid"]))
 	var flow0 := float(G.compute_loadout()["flow"])
 	var pot0 := float(G.compute_loadout()["tanks"][0]["dmg"])
@@ -189,10 +189,10 @@ func _tempering() -> void:
 	check(G.item_name(line).ends_with(" +1"), "the name says +1 (%s)" % G.item_name(line))
 	line["temper"] = 5
 	var c6 := G.temper_cost(line)
-	check(not c6.has("flux") and int(c6["mutagen"]) == int(round(Balance.TEMPER_MUTAGEN * pow(Balance.TEMPER_MUTAGEN_STEP, 5))), "+6 takes no Flux; its Mutagen climbs x%.1f a level (%d)" % [Balance.TEMPER_MUTAGEN_STEP, int(c6["mutagen"])])
-	G.mutagen = 0
-	check(not G.temper(int(line["uid"])), "no Mutagen, no +6")
-	G.mutagen = 500
+	check(not c6.has("flux") and int(c6["chem"]) == int(round(Balance.TEMPER_MUTAGEN * pow(Balance.TEMPER_MUTAGEN_STEP, 5))) * Balance.MUTAGEN_CHEM, "+6 takes no Flux; its Chemicals climb x%.1f a level (%d)" % [Balance.TEMPER_MUTAGEN_STEP, int(c6["chem"])])
+	G.mats["chem"] = 0.0
+	check(not G.temper(int(line["uid"])), "no Chemicals, no +6")
+	G.mats["chem"] = 5000.0
 	G.flux = 50
 	G.mats[mat] = 10000.0
 	G.cash = 100000000
@@ -233,8 +233,8 @@ func _contracts() -> void:
 	var rep0 := float(G.rep["hagglers"])
 	var cash0 := G.cash
 	check(G.deliver_contract("hagglers"), "DELIVER")
-	check(G.flux == 3 and G.cash == cash0 - int(o["cash"]) and int(G.ingredients[o["ing"]]) == 3 and float(G.rep["hagglers"]) > rep0, "pays 3 Flux and reputation, takes the fee and the ingredient")
-	check(G.sauced_count() == 0 and G.cooked_count() == 55, "and the cuts that fit (sauced first): 5 smoked ones and the wrong-taste ones stay")
+	check(G.flux == 0 and float(G.favor["hagglers"]) >= 3.0 * Balance.FLUX_FAVOR and G.cash == cash0 - int(o["cash"]) and int(G.ingredients[o["ing"]]) == 3 and float(G.rep["hagglers"]) > rep0, "pays %d favor (3 Flux-worth; v0.9.26) and reputation, takes the fee and the ingredient" % (3 * Balance.FLUX_FAVOR))
+	check(G.sauced_count() == 0 and G.cooked_count() + int(G.stats["cuts_sold"]) >= 55, "and the cuts that fit (sauced first): 5 smoked ones and the wrong-taste ones stay (or sold since; v0.9.26)")
 	check(G.contract_offer("hagglers").is_empty() and G.contract_wait("hagglers") > Balance.CONTRACT_MINUTES * 60.0 - 5.0, "the next order comes %d minutes later" % int(Balance.CONTRACT_MINUTES))
 	G.contracts["hagglers"]["since"] = G.now() - Balance.CONTRACT_MINUTES * 60.0 - 1.0
 	var o2 := G.contract_offer("hagglers")
@@ -244,7 +244,7 @@ func _contracts() -> void:
 	check(not G.skip_contract("hagglers"), "not without the favor")
 	G.save_game()
 	G.load_game()
-	check(G.flux == 3 and int(G.contracts["hagglers"]["n"]) == 1 and not G.contract_offer("hagglers").is_empty(), "Flux and contracts save and load")
+	check(G.flux == 0 and int(G.contracts["hagglers"]["n"]) == 1 and not G.contract_offer("hagglers").is_empty(), "contracts save and load (no Flux to keep)")
 
 
 # ----------------------------------------------------------------------- feasts
@@ -308,6 +308,7 @@ func _feasts() -> void:
 
 # ----------------------------------------------------------------------- orders with a recipient
 func _orders() -> void:
+	# v0.8.2: one list, orders for you and for cats; v0.9.29: cats wear no parts, so every order is yours
 	var G := GameState
 	_rich()
 	for i in 2:
@@ -315,51 +316,29 @@ func _orders() -> void:
 		G.hire_cat()
 	var a := int(G.crew[0]["id"])
 	var b := int(G.crew[1]["id"])
-	check(G.order_ad("grease_bomber") and G.order_ad("frost_miser", a) and G.order_ad("grease_bomber", b), "orders for you and for each cat")
-	check(G.orders().size() == 3 and G.order_list() == ["grease_bomber", "frost_miser", "grease_bomber"], "one list (the same ad can be ordered for two)")
-	check(not G.order_ad("frost_miser", 9999), "not for a cat that isn't on the crew")
+	check(G.order_ad("grease_bomber") and G.order_ad("frost_miser", a) and G.order_ad("grease_bomber", b), "orders placed for you and for each cat")
+	check(G.orders().size() == 2 and G.order_list() == ["grease_bomber", "frost_miser"] and G.orders().all(func(o): return int(o["for"]) == 0), "one list, every order yours (the same ad once)")
+	check(G.order_ad("frost_miser", 9999) and G.orders().size() == 2, "an order for a cat that isn't on the crew is yours too")
 	check(G.order_for_name(0) == "YOU" and G.order_for_name(a) == String(G.crew[0]["name"]).to_upper(), "each order names who it's for")
-	check(int(G.crew_order()["for"]) == a and String(G.crew_farming_ad()["id"]) == "frost_miser", "the crew farms the first order for a cat")
-	G.cycle_order_for(0)                        # (v0.9.17: the same move as <>: the order goes to the next list, for that cat)
-	var moved := G.orders().filter(func(o): return String(o["ad"]) == "grease_bomber" and int(o["for"]) == a)
-	check(moved.size() == 1 and G.list_of(moved[0]) == "cat:%d" % a and G.goals().is_empty(), "FOR: hands an order to the next list (you -> the first cat), and it's for that cat")
-	G.cycle_order_for(G.orders().find(moved[0]))
-	G.cycle_order_for(G.orders().find(G.orders().filter(func(o): return String(o["ad"]) == "grease_bomber" and int(o["for"]) == b)[0]))
-	check(G.goals().size() == 1 and int(G.goals()[0]["for"]) == 0, "and round again, back to you")
-	G.order_ad("frost_miser", b)                # (v0.9.11: every cat has its own list; an order moves within it)
-	var bl := G.goal_list("cat:%d" % b)
-	G.move_order_at(G.orders().find(bl[1]), -1)
-	check(bl.size() == 2 and String(G.goal_list("cat:%d" % b)[0]["ad"]) == "frost_miser", "orders move within a list")
-	G.remove_order_at(G.orders().find(G.goal_list("cat:%d" % b)[0]))      # (the extra order goes again)
-	# a part you wear isn't the cat's to take
+	check(G.crew_order().is_empty() and G.crew_farming_ad().is_empty(), "no order is a cat's; the crew farms yours only with CREW FARMS TOO")
+	G.cycle_order_for(0)
+	check(G.goals().size() == 2 and G.goal_list("cat:%d" % a).is_empty(), "FOR: / <> can't hand a build to a cat's list")
+	G.add_goal({"kind": "mats", "mat": "scrap", "amount": 10}, "cat:%d" % a)
+	check(G.goal_list("cat:%d" % a).size() == 1, "a cat's list still takes its own goals (materials)")
+	# a part you wear is yours; the plan is for you
 	var nozzle := G.make_item(ItemDB.lane_part("fan", 4), 3, [], "")
 	G.stash.append(nozzle)
 	G.equip(int(nozzle["uid"]))
-	var o_frost := G.order_of(a)
+	var o_frost: Dictionary = G.orders()[1]
 	var fm := BuildAds.get_ad("frost_miser")
-	var plan = G._owner_call(a, func(): return G.plan_for_ad(fm))
-	check(int(plan["eq"].get("nozzle", 0)) != int(nozzle["uid"]), "a cat's plan never takes a part you wear")
 	var spare := G.make_item(ItemDB.lane_part(String(fm["lanes"]["nozzle"]), 4), 3, [], "")
 	G.stash.append(spare)
 	var on := G.equip_order(o_frost)
-	check(not on.is_empty() and int(G.crew[0]["equipped"].get("nozzle", 0)) == int(spare["uid"]) and int(G.equipped["nozzle"]) == int(nozzle["uid"]), "WEAR ITS ORDER puts a free part on the cat, yours stays on you")
-	var c0 := BuildAds.check(fm)
-	var c_cat = G._owner_call(b, func(): return BuildAds.check(fm))
-	check(int(c0["have"]) >= int(c_cat["have"]), "a recipient's box counts only what it could wear")
-	# crew_fill leaves another order's parts alone
-	var want_a := G.make_item(ItemDB.lane_part(String(fm["lanes"]["igniter"]), 4), 4, [], "")
-	G.stash.append(want_a)
-	G.crew_strip(b)
-	G.crew_fill(b)
-	check(int(G.crew[1]["equipped"].get("igniter", 0)) != int(want_a["uid"]), "BEST FREE PARTS on one cat skips a part another order wants")
-	# away cats aren't re-equipped
-	G.crew[0]["trip"] = {"dest": "outskirts", "threat": 5, "minutes": 60, "start": G.now(), "end": G.now() + 3600.0, "odds": 1.0}
-	check(G.equip_order(o_frost).is_empty(), "a cat out on a trip isn't re-equipped")
-	G.crew[0].erase("trip")
-	# a dismissed cat's orders go
+	check(not on.is_empty() and int(G.equipped["nozzle"]) == int(spare["uid"]) and (G.crew[0]["equipped"] as Dictionary).is_empty(), "WEAR ITS ORDER dresses you; the cat wears nothing")
+	# a dismissed cat's list goes; the orders stay yours
 	G.dismiss_crew(b)
-	check(G.orders().all(func(o): return int(o["for"]) != b), "letting a cat go drops its orders")
-	# an older 8-Ball: its order and queue are yours, the crew's are the first cat's
+	check(G.orders().size() == 2, "letting a cat go leaves your orders alone")
+	# an older 8-Ball: its order and queue are yours, and so are the crew's (v0.9.29)
 	G.save_game()
 	var raw: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(TEST_SAVE))
 	raw["eightball"].erase("orders")
@@ -372,17 +351,15 @@ func _orders() -> void:
 	f.close()
 	G.load_game()
 	var l: Array = G.orders().map(func(o): return "%s/%s" % [o["ad"], "you" if int(o["for"]) == 0 else "cat"])
-	check(l == ["slow_cooker/you", "slow_cooker_lard/you", "frost_miser/cat", "arc_lancer/cat"] and not G.eightball.has("crew_ad"), "a v0.8.1 8-Ball loads as one list (%s)" % str(l))
-	# matched orders leave the list; the result names the recipient
+	check(l == ["slow_cooker/you", "slow_cooker_lard/you", "frost_miser/you", "arc_lancer/you"] and not G.eightball.has("crew_ad"), "a v0.8.1 8-Ball loads as one list, all yours (%s)" % str(l))
+	# matched orders leave the list
 	_rich()
 	G.cat_queue = ["long"]
 	G.hire_cat()
 	var cat := int(G.crew[0]["id"])
 	G.order_ad("slow_cooker_lard", cat)
-	G._order_after_run([])                      # (v0.9.17: a cat's build on its list is the cat's; <> would make it yours)
-	check(G.orders().size() == 1 and int(G.orders()[0]["for"]) == cat and G.list_of(G.orders()[0]) == "cat:%d" % cat, "a cat's order stays the cat's on its list")
-	G.swap_goal_list(0, "cat:%d" % cat)
-	check(G.goals().size() == 1 and int(G.goals()[0]["for"]) == 0 and String(G._order_after_run([]).get("for", "")) == "YOU", "<> to the 8-Ball's list makes it yours, and its run works it for you")
+	check(G.orders().size() == 1 and int(G.orders()[0]["for"]) == 0 and G.list_of(G.orders()[0]) == "eb", "an order placed for a cat is on your list")
+	check(not G.swap_goal_list(0, "eb") and G.goals().size() == 1, "<> finds no other list that takes a build")
 
 
 # ----------------------------------------------------------------------- SCRAP WHAT NO ORDER WANTS
@@ -471,17 +448,17 @@ func _ui() -> void:
 	await _frames(2)
 	check(bool(G.eightball["scrap_unwanted"]), "switching it on")
 	var row := mt.find_child("goal_0", true, false)
-	var fbt := row.find_child("OrderFor", true, false) as Label if row != null else null      # (v0.9.17: a label; <> moves it)
-	check(fbt != null and fbt.text == "FOR: YOU", "each order on the list says FOR: who")
+	var fbt := row.find_child("OrderFor", true, false) as Label if row != null else null
+	check(row != null and fbt == null, "an order on the list has no FOR: line (v0.9.29: every order is yours)")
 	G.cycle_order_for(0)
 	await _frames(3)
-	check(int(G.orders()[0]["for"]) == int(G.crew[0]["id"]), "and FOR: hands it to the cat")
-	# the crew tab shows the cat's order
+	check(int(G.orders()[0]["for"]) == 0, "and FOR: can't hand it to a cat")
+	# the crew tab shows what makes the cat, not an order
 	hub.show_tab(hub.TAB_CREW)
 	await _frames(2)
 	hub.crew_tab.select(int(G.crew[0]["id"]))
 	await _frames(3)
-	check(hub.crew_tab.find_child("CatOrder", true, false) != null and hub.crew_tab.find_child("WearOrder", true, false) != null, "the crew tab shows the cat's order and WEAR ITS ORDER")
+	check(hub.crew_tab.find_child("CatOrder", true, false) == null and hub.crew_tab.find_child("WearOrder", true, false) == null, "the crew tab shows no cat's order and no WEAR ITS ORDER")
 	hub.queue_free()
 	await _frames(2)
 

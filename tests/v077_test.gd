@@ -95,8 +95,8 @@ func _hub() -> Node:
 func _identity() -> void:
 	var dir := String(ProjectSettings.get_setting("application/config/custom_user_dir_name"))
 	# (v0.7.8 runs these checks too)
-	check(dir in ["MalevolentMeatMaster_v077", "MalevolentMeatMaster_v078", "MalevolentMeatMaster_v079", "MalevolentMeatMaster_v0710", "MalevolentMeatMaster_v0711", "MalevolentMeatMaster_v0712", "MalevolentMeatMaster_v080", "MalevolentMeatMaster_v081", "MalevolentMeatMaster_v082", "MalevolentMeatMaster_v083", "MalevolentMeatMaster_v084", "MalevolentMeatMaster_v085", "MalevolentMeatMaster_v086", "MalevolentMeatMaster_v087", "MalevolentMeatMaster_v088", "MalevolentMeatMaster_v089", "MalevolentMeatMaster_v090", "MalevolentMeatMaster_v091", "MalevolentMeatMaster_v092", "MalevolentMeatMaster_v093", "MalevolentMeatMaster_v094", "MalevolentMeatMaster_v095", "MalevolentMeatMaster_v096", "MalevolentMeatMaster_v097", "MalevolentMeatMaster_v098", "MalevolentMeatMaster_v099", "MalevolentMeatMaster_v0910", "MalevolentMeatMaster_v0911", "MalevolentMeatMaster_v0912", "MalevolentMeatMaster_v0913", "MalevolentMeatMaster_v0914", "MalevolentMeatMaster_v0915", "MalevolentMeatMaster_v0916", "MalevolentMeatMaster_v0917", "MalevolentMeatMaster_v0918", "MalevolentMeatMaster_v0919", "MalevolentMeatMaster_v0920", "MalevolentMeatMaster_v0921", "MalevolentMeatMaster_v0922", "MalevolentMeatMaster_v0923", "MalevolentMeatMaster_v0924", "MalevolentMeatMaster_v0925"] and GameState.SAVE_PATH == "user://meatmaster_%s_save.json" % dir.trim_prefix("MalevolentMeatMaster_"), "this build keeps its own save folder and file")
-	check(str(GameState.OLD_SAVES[0][0]) in ["v0.7.6", "v0.7.7", "v0.7.8", "v0.7.9", "v0.7.10", "v0.7.11", "v0.7.12", "v0.8.0", "v0.8.1", "v0.8.2", "v0.8.3", "v0.8.4", "v0.8.5", "v0.8.6", "v0.8.7", "v0.8.8", "v0.8.9", "v0.9.0", "v0.9.1", "v0.9.2", "v0.9.3", "v0.9.4", "v0.9.5", "v0.9.6", "v0.9.7", "v0.9.8", "v0.9.9", "v0.9.10", "v0.9.11", "v0.9.12", "v0.9.13", "v0.9.14", "v0.9.15", "v0.9.16", "v0.9.17", "v0.9.18", "v0.9.19", "v0.9.20", "v0.9.21", "v0.9.22", "v0.9.23", "v0.9.24"] and str(GameState.OLD_SAVES[0][1]) != dir, "the newest older build's save is the first one offered for import")
+	check(dir in ["MalevolentMeatMaster_v077", "MalevolentMeatMaster_v078", "MalevolentMeatMaster_v079", "MalevolentMeatMaster_v0710", "MalevolentMeatMaster_v0711", "MalevolentMeatMaster_v0712", "MalevolentMeatMaster_v080", "MalevolentMeatMaster_v081", "MalevolentMeatMaster_v082", "MalevolentMeatMaster_v083", "MalevolentMeatMaster_v084", "MalevolentMeatMaster_v085", "MalevolentMeatMaster_v086", "MalevolentMeatMaster_v087", "MalevolentMeatMaster_v088", "MalevolentMeatMaster_v089", "MalevolentMeatMaster_v090", "MalevolentMeatMaster_v091", "MalevolentMeatMaster_v092", "MalevolentMeatMaster_v093", "MalevolentMeatMaster_v094", "MalevolentMeatMaster_v095", "MalevolentMeatMaster_v096", "MalevolentMeatMaster_v097", "MalevolentMeatMaster_v098", "MalevolentMeatMaster_v099", "MalevolentMeatMaster_v0910", "MalevolentMeatMaster_v0911", "MalevolentMeatMaster_v0912", "MalevolentMeatMaster_v0913", "MalevolentMeatMaster_v0914", "MalevolentMeatMaster_v0915", "MalevolentMeatMaster_v0916", "MalevolentMeatMaster_v0917", "MalevolentMeatMaster_v0918", "MalevolentMeatMaster_v0919", "MalevolentMeatMaster_v0920", "MalevolentMeatMaster_v0921", "MalevolentMeatMaster_v0922", "MalevolentMeatMaster_v0923", "MalevolentMeatMaster_v0924", "MalevolentMeatMaster_v0925", "MalevolentMeatMaster_v0926", "MalevolentMeatMaster_v0927", "MalevolentMeatMaster_v0928", "MalevolentMeatMaster_v0929", "MalevolentMeatMaster_v0930", "MalevolentMeatMaster_v0931"] and GameState.SAVE_PATH == "user://meatmaster_%s_save.json" % dir.trim_prefix("MalevolentMeatMaster_"), "this build keeps its own save folder and file")
+	check(str(GameState.OLD_SAVES[0][0]) in ["v0.7.6", "v0.7.7", "v0.7.8", "v0.7.9", "v0.7.10", "v0.7.11", "v0.7.12", "v0.8.0", "v0.8.1", "v0.8.2", "v0.8.3", "v0.8.4", "v0.8.5", "v0.8.6", "v0.8.7", "v0.8.8", "v0.8.9", "v0.9.0", "v0.9.1", "v0.9.2", "v0.9.3", "v0.9.4", "v0.9.5", "v0.9.6", "v0.9.7", "v0.9.8", "v0.9.9", "v0.9.10", "v0.9.11", "v0.9.12", "v0.9.13", "v0.9.14", "v0.9.15", "v0.9.16", "v0.9.17", "v0.9.18", "v0.9.19", "v0.9.20", "v0.9.21", "v0.9.22", "v0.9.23", "v0.9.24", "v0.9.25", "v0.9.26", "v0.9.27", "v0.9.28", "v0.9.29", "v0.9.30"] and str(GameState.OLD_SAVES[0][1]) != dir, "the newest older build's save is the first one offered for import")
 	check(Wiki._version() == "v" + dir.trim_prefix("MalevolentMeatMaster_v").insert(1, ".").insert(3, "."), "the guide is for this build")
 
 
@@ -431,36 +431,19 @@ func _reputation() -> void:
 	Tuning.reset("rep")
 
 
-# ----------------------------------------------------------------------- the glut
+# ----------------------------------------------------------------------- the glut (gone in v0.9.26)
 func _glut() -> void:
 	var G := GameState
 	G.new_game()
 	G.upgrades["counter"] = 10
 	G.parked = "outskirts"
-	var room := Balance.GLUT_MINUTES * 60.0 / G.sell_interval()
-	var big := int(room * 3.0)                     # (v0.9.10: three times the counter's GLUT_MINUTES of selling)
-	var lot := {"cut": "ribs", "qty": big, "value": 10.0, "fresh": 1.0, "taste": [4.0, 1.0, 3.0], "value_mult": 1.0, "recipe": "basic_rub"}
+	var lot := {"cut": "ribs", "qty": 4500, "value": 10.0, "fresh": 1.0, "taste": [4.0, 1.0, 3.0], "value_mult": 1.0, "recipe": "basic_rub"}
 	G.cooked_meat = [lot.duplicate(true)]
-	var gf := G.glut_factor()
-	check(gf > 1.0 and is_equal_approx(gf, float(big) / room), "%s cuts waiting is a glut: x%.1f the counter's speed" % [UITheme.grouped(big), gf])
-	check(is_equal_approx(G.glut_price(2.0), pow(0.5, Balance.GLUT_PRICE_EXP)), "twice as fast sells at x%.2f a cut" % G.glut_price(2.0))
+	check(is_equal_approx(G.glut_factor(), 1.0) and is_equal_approx(G.glut_price(2.0), pow(0.5, Balance.GLUT_PRICE_EXP)), "v0.9.26: no glut, whatever waits (the price formula is still there for the record)")
 	var cash := G.cash
-	G._sell_for(60.0, G.now())
-	var sold := big - G.cooked_count()
-	check(sold > int(60.0 / G.sell_interval() * 1.5), "a minute sells far more than the counter's own pace (%d, not %d)" % [sold, int(60.0 / G.sell_interval())])
-	var per_cut := float(G.cash - cash) / float(sold)
-	check(per_cut < Market.unit_price(lot, "", G.now()) * 0.9, "for less a cut (%.2f, not %.2f)" % [per_cut, Market.unit_price(lot, "", G.now())])
-	G._sell_for(4.0 * 3600.0, G.now())
-	check(G.cooked_count() <= 1, "with the game closed a while, the glut clears (%d left)" % G.cooked_count())
-	G.cooked_meat = [lot.duplicate(true)]
-	G.cooked_meat[0]["qty"] = 50
-	check(is_equal_approx(G.glut_factor(), 1.0) and G.market_text().begins_with("SELLS ONE EVERY"), "a short stock is no glut")
-	cash = G.cash
-	G._sell_for(G.sell_interval() * 10.0 + 0.01, G.now())
-	check(G.cooked_count() == 40 and is_equal_approx(float(G.cash - cash), 10.0 * Market.unit_price(lot, "", G.now())) or absf(float(G.cash - cash) - 10.0 * Market.unit_price(lot, "", G.now())) <= 10.0,
-		"and sells at the normal pace and price")
-	G.cooked_meat = [lot.duplicate(true)]
-	check(G.market_text().begins_with("GLUT:"), "the truck says when it's a glut")
+	G._sell_for(1.0, G.now())
+	check(G.cooked_count() == 0 and absf(float(G.cash - cash) - 4500.0 * Market.unit_price(lot, "", G.now())) <= 10.0, "everything smoked sells at once at the full price (+%d)" % (G.cash - cash))
+	check(G.market_text().contains("MOMENT"), "the truck says so")
 	G.cooked_meat = []
 
 
@@ -597,8 +580,8 @@ func _balance() -> void:
 	var G := GameState
 	check(Tuning.KNOBS.size() >= 18, "the BALANCE menu has %d numbers" % Tuning.KNOBS.size())
 	var ids := Tuning.KNOBS.map(func(k): return k[0])
-	for want in ["density", "tough", "speed", "elites", "wave_start", "wave_end", "wave_exp", "start_gap", "rep", "sell", "price", "glut",
-			"craft_cash", "craft_scrap", "craft_bits", "craft_chem", "craft_shards", "craft_mutagen"]:
+	for want in ["density", "tough", "speed", "elites", "wave_start", "wave_end", "wave_exp", "start_gap", "rep", "price",
+			"craft_cash", "craft_scrap", "craft_bits", "craft_chem", "craft_shards"]:
 		if not ids.has(want):
 			check(false, "a knob for " + want)
 	check(true, "with enemy density, toughness and speed, elites, the waves, start threat, reputation, the counter, meat price, the glut and a crafting cost for each currency")
@@ -649,7 +632,7 @@ func _balance() -> void:
 	var mat_keys := c0.keys().filter(func(k): return k != "cash")
 	check(mat_keys.all(func(k): return (k != "bits") or int(c1[k]) == 0), "each material has its own slider")
 	Tuning.set_value("craft_shards", 0.5)
-	check(int(G.set_blueprint_cost()["shards"]) == int(round(Balance.SET_BLUEPRINT_COST * 0.5)), "Shards cover set blueprints")
+	check(int(G.set_blueprint_cost("grease_gun")["favor"]) == int(round(Balance.SET_BLUEPRINT_COST * 0.5)), "the set-blueprint slider halves their favor price (v0.9.26; Shards before)")
 	Tuning.reset_all()
 	# logs
 	DebugLog.begin()
@@ -711,6 +694,6 @@ func _balance_ui() -> void:
 func _guide() -> void:
 	var md := Wiki.markdown()
 	check(md.contains("### The Magic 8-Ball") and md.contains("### Start threat") and md.contains("### The BALANCE menu"), "the guide covers the 8-Ball, START THREAT and the BALANCE menu")
-	check(md.contains("**Fighting on their turf:**") and md.contains("**Glut:**") and md.contains("**Fewer, tougher mutants:**"), "reputation from fighting, the glut, and fewer, tougher mutants")
+	check(md.contains("**Fighting on their turf:**") and not md.contains("**Glut:**") and md.contains("**Fewer, tougher mutants:**"), "reputation from fighting, no glut (v0.9.26), and fewer, tougher mutants")
 	check(md.contains("**REFINE tab:**") and md.contains("**Craft**, **Refine**"), "and the new tabs")
 	check(Wiki.page("smokehouse")["md"].contains("HIDE MAP"), "and HIDE MAP")

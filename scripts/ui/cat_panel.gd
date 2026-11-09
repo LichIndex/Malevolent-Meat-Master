@@ -13,6 +13,7 @@ extends Control
 var _count: Label
 var _timer: Label
 var _queue: HFlowContainer
+var _coming: HBoxContainer            # v0.9.29: the next three coats to arrive
 var _cat: TextureRect
 var _cat_name: Label
 var _five: Button
@@ -51,6 +52,11 @@ func _ready() -> void:
 	_queue.add_theme_constant_override("h_separation", 0)
 	_queue.add_theme_constant_override("v_separation", 0)
 	v.add_child(_queue)
+	_coming = HBoxContainer.new()
+	_coming.name = "Coming"
+	_coming.alignment = BoxContainer.ALIGNMENT_CENTER
+	_coming.add_theme_constant_override("separation", 4)
+	v.add_child(_coming)
 	_timer = UITheme.label("", UITheme.SIZE_SMALL, UITheme.TEXT_DIM)
 	_timer.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_timer.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART      # v0.9.8: it wraps, never widens the counter past the screen
@@ -64,9 +70,11 @@ func _ready() -> void:
 	_cat.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	_cat.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	_cat.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	_cat.position = Vector2(4, 4)
-	_cat.size = Vector2(size.x - 28, 112)
-	_cat.pivot_offset = Vector2((size.x - 28) * 0.5, 112)
+	# v0.9.25: the cat walks WALK_RANGE either way, so its rect is that much narrower and starts that much in:
+	# it never pokes past the counter (the layout audit caught it a few pixels off the screen's right edge)
+	_cat.position = Vector2(4 + WALK_RANGE, 4)
+	_cat.size = Vector2(size.x - 28 - 2.0 * WALK_RANGE, 112)
+	_cat.pivot_offset = Vector2((size.x - 28 - 2.0 * WALK_RANGE) * 0.5, 112)
 	counter.add_child(_cat)
 	_cat_name = UITheme.label("", UITheme.SIZE_SMALL, UITheme.TEXT)
 	_cat_name.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -143,25 +151,20 @@ func _idle(delta: float) -> void:
 		if absf(_walk_x) >= WALK_RANGE:
 			_walk_dir = 0
 	var bob := (absf(sin(_idle_t * 9.0)) * 3.0) if _walk_dir != 0 else (sin(_idle_t * 2.2) * 1.5)
-	_cat.position = Vector2(4.0 + _walk_x, 4.0 - bob)
+	_cat.position = Vector2(4.0 + WALK_RANGE + _walk_x, 4.0 - bob)
 
 
 func _rebuild() -> void:
 	_refresh()
 	_extras.clear()
-	_extras.note("POINT AT A CAT IN LINE TO SEE WHAT IT BRINGS. HIRE ONE TO FIGHT FOR YOU ON EXPEDITIONS (CREW TAB): ITS COAT IS ITS KNACK.")
+	_extras.note("POINT AT A CAT IN LINE TO SEE WHAT IT BRINGS. HIRE ONE TO FIGHT FOR YOU ON EXPEDITIONS (CREW TAB): ITS COAT IS ITS KNACK, AND IT ROLLS A TRAIT WHEN HIRED.")
 	_extras.sep()
+	_extras.upgrade_row("crew")                       # v0.9.29: cats wear no parts; training is their strength
 	_extras.upgrade_row("cat_queue")
 	_extras.upgrade_row("five_machine")               # v0.9.7
 	if int(GameState.upgrades.get("five_machine", 0)) >= 1:
-		var on := GameState.five_on
-		var mb := _extras.action(("MACHINE: ON (SWITCH OFF)" if on else "MACHINE: OFF (SWITCH ON)"), {}, func(): GameState.set_five_machine(not GameState.five_on))
-		mb.name = "MachineToggle"
-		if on:
-			mb.add_theme_color_override("font_color", UITheme.GOOD)
-		mb.tooltip_text = "The High-Five Machine high-fives the cat on the counter every %ds (half the rate cats arrive). Switch it off to keep cats in line for hiring." % int(round(GameState.cat_interval() / Balance.FIVE_MACHINE_RATE))
-		# v0.9.8: the coats it stops at, to hire them
-		_extras.note("THE MACHINE STOPS AT:", UITheme.ACCENT)
+		# v0.9.29: no off switch; the coats it stops at are its one setting
+		_extras.note("THE MACHINE HIGH-FIVES THE CAT ON THE COUNTER EVERY %dS (HALF THE RATE CATS ARRIVE). IT STOPS AT:" % int(round(GameState.cat_interval() / Balance.FIVE_MACHINE_RATE)), UITheme.ACCENT)
 		var g := GridContainer.new()
 		g.name = "MachineKeeps"
 		g.columns = 2
@@ -231,6 +234,23 @@ func _refresh() -> void:
 		_queue.add_child(icon)
 	if q.size() > 13:
 		_queue.add_child(UITheme.label("+%d" % (q.size() - 13), UITheme.SIZE_SMALL, UITheme.TEXT_DIM))
+	# v0.9.29: the next three coats to arrive
+	for c in _coming.get_children():
+		_coming.remove_child(c)
+		c.queue_free()
+	_coming.add_child(UITheme.label("COMING:", UITheme.SIZE_SMALL, UITheme.TEXT_DIM))
+	var rare := false
+	for coat in GameState.cat_coming:
+		var ic := UITheme.icon_rect(WorldDB.CATS[coat]["art"], 24)
+		ic.tooltip_text = "%s: %s%s" % [WorldDB.CATS[coat]["name"], GameState.cat_reward_name(coat).to_lower(), "\n(worth the wait)" if String(WorldDB.CATS[coat]["group"]) == "rare" else ""]
+		if String(WorldDB.CATS[coat]["group"]) == "rare":
+			ic.modulate = Color(1.2, 1.1, 0.8)
+			rare = true
+		_coming.add_child(ic)
+	if rare:
+		var rl := UITheme.label("RARE!", UITheme.SIZE_SMALL, UITheme.ACCENT)
+		rl.tooltip_text = "A rare coat is on its way: worth the wait."
+		_coming.add_child(rl)
 	_five.disabled = q.is_empty()
 	_refresh_hire()
 	if _anim <= 0.0:

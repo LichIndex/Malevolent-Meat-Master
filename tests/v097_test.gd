@@ -75,10 +75,10 @@ func _toasted(part: String) -> bool:
 
 func _identity() -> void:
 	var dir := String(ProjectSettings.get_setting("application/config/custom_user_dir_name"))
-	check(dir in ["MalevolentMeatMaster_v097", "MalevolentMeatMaster_v098", "MalevolentMeatMaster_v099", "MalevolentMeatMaster_v0910", "MalevolentMeatMaster_v0911", "MalevolentMeatMaster_v0912", "MalevolentMeatMaster_v0913", "MalevolentMeatMaster_v0914", "MalevolentMeatMaster_v0915", "MalevolentMeatMaster_v0916", "MalevolentMeatMaster_v0917", "MalevolentMeatMaster_v0918", "MalevolentMeatMaster_v0919", "MalevolentMeatMaster_v0920", "MalevolentMeatMaster_v0921", "MalevolentMeatMaster_v0922", "MalevolentMeatMaster_v0923", "MalevolentMeatMaster_v0924", "MalevolentMeatMaster_v0925"] and GameState.SAVE_PATH == "user://meatmaster_%s_save.json" % dir.trim_prefix("MalevolentMeatMaster_"), "this build keeps its own save folder and file")
+	check(dir in ["MalevolentMeatMaster_v097", "MalevolentMeatMaster_v098", "MalevolentMeatMaster_v099", "MalevolentMeatMaster_v0910", "MalevolentMeatMaster_v0911", "MalevolentMeatMaster_v0912", "MalevolentMeatMaster_v0913", "MalevolentMeatMaster_v0914", "MalevolentMeatMaster_v0915", "MalevolentMeatMaster_v0916", "MalevolentMeatMaster_v0917", "MalevolentMeatMaster_v0918", "MalevolentMeatMaster_v0919", "MalevolentMeatMaster_v0920", "MalevolentMeatMaster_v0921", "MalevolentMeatMaster_v0922", "MalevolentMeatMaster_v0923", "MalevolentMeatMaster_v0924", "MalevolentMeatMaster_v0925", "MalevolentMeatMaster_v0926", "MalevolentMeatMaster_v0927", "MalevolentMeatMaster_v0928", "MalevolentMeatMaster_v0929", "MalevolentMeatMaster_v0930", "MalevolentMeatMaster_v0931"] and GameState.SAVE_PATH == "user://meatmaster_%s_save.json" % dir.trim_prefix("MalevolentMeatMaster_"), "this build keeps its own save folder and file")
 	var e: Array = GameState.OLD_SAVES[GameState.OLD_SAVES.find_custom(func(x): return str(x[0]) == "v0.9.6")]
-	check(str(GameState.OLD_SAVES[0][0]) in ["v0.9.6", "v0.9.7", "v0.9.8", "v0.9.9", "v0.9.10", "v0.9.11", "v0.9.12", "v0.9.13", "v0.9.14", "v0.9.15", "v0.9.16", "v0.9.17", "v0.9.18", "v0.9.19", "v0.9.20", "v0.9.21", "v0.9.22", "v0.9.23", "v0.9.24"] and str(e[2]) == "meatmaster_v096_save.json" and e.size() == 5 and int(e[4]) == 3, "a v0.9.6 save is offered, slot by slot")
-	check(Wiki._version() in ["v0.9.7", "v0.9.8", "v0.9.9", "v0.9.10", "v0.9.11", "v0.9.12", "v0.9.13", "v0.9.14", "v0.9.15", "v0.9.16", "v0.9.17", "v0.9.18", "v0.9.19", "v0.9.20", "v0.9.21", "v0.9.22", "v0.9.23", "v0.9.24", "v0.9.25"], "the guide is for this build")
+	check(str(GameState.OLD_SAVES[0][0]) in ["v0.9.6", "v0.9.7", "v0.9.8", "v0.9.9", "v0.9.10", "v0.9.11", "v0.9.12", "v0.9.13", "v0.9.14", "v0.9.15", "v0.9.16", "v0.9.17", "v0.9.18", "v0.9.19", "v0.9.20", "v0.9.21", "v0.9.22", "v0.9.23", "v0.9.24", "v0.9.25", "v0.9.26", "v0.9.27", "v0.9.28", "v0.9.29", "v0.9.30"] and str(e[2]) == "meatmaster_v096_save.json" and e.size() == 5 and int(e[4]) == 3, "a v0.9.6 save is offered, slot by slot")
+	check(Wiki._version() in ["v0.9.7", "v0.9.8", "v0.9.9", "v0.9.10", "v0.9.11", "v0.9.12", "v0.9.13", "v0.9.14", "v0.9.15", "v0.9.16", "v0.9.17", "v0.9.18", "v0.9.19", "v0.9.20", "v0.9.21", "v0.9.22", "v0.9.23", "v0.9.24", "v0.9.25", "v0.9.26", "v0.9.27", "v0.9.28", "v0.9.29", "v0.9.30", "v0.9.31"], "the guide is for this build")
 	var mm := (load("res://scenes/main_menu.tscn") as PackedScene).instantiate()
 	check((mm.get_node("Footer") as Label).text.begins_with(Wiki._version()), "the main menu says this build")
 	mm.free()
@@ -124,7 +124,10 @@ func _old_save() -> void:
 	d["exotic_blueprints"] = ["exo_ion_tankmod_1", "exo_lard_igniter_3"]
 	d["library"] = {"line": {"sticky": 0.3}}
 	var before := {"scrap": float(d["mats"]["scrap"]), "mutagen": int(d.get("mutagen", 0)), "cash": int(d["cash"]), "shards": int(d.get("shards", 0)),
-		"tallow": int(d.get("exo_mats", {}).get("exo_tallow", 0)), "glow": float(d.get("favor", {}).get("glow", 0.0))}
+		"tallow": int(d.get("exo_mats", {}).get("exo_tallow", 0)), "glow": float(d.get("favor", {}).get("glow", 0.0)), "chem": float(d["mats"].get("chem", 0.0)),
+		"favor": 0.0}
+	for fk in d.get("favor", {}):
+		before["favor"] += float(d["favor"][fk])
 	var f := FileAccess.open("user://v097_old_save.json", FileAccess.WRITE)
 	f.store_string(JSON.stringify(d))
 	f.close()
@@ -132,12 +135,16 @@ func _old_save() -> void:
 	check(G.find_item(nu).is_empty() and G.find_item(nu + 1).is_empty() and G.find_item(nu + 2).is_empty(), "its tank mods are gone from the stash")
 	check(G.tanks.size() >= 1 and not G.tanks[0].has("mod") and G.tanks[0]["fuel"] == "fuel_lard", "its tanks keep their fuels")
 	check(float(G.mats["scrap"]) > before["scrap"] + 15.0, "they're scrapped for Scrap Metal (+%d)" % int(float(G.mats["scrap"]) - before["scrap"]))
-	check(G.mutagen == before["mutagen"] + int(EndgameDB.MUTAGEN_SCRAP[3]) + int(EndgameDB.MUTAGEN_SCRAP[4]) + int(EndgameDB.MUTAGEN_SCRAP[2]), "and Mutagen, by quality")
-	check(G.cash == before["cash"] + int(ExoticDB.OLD_RANK_CASH[2]) and G.shards == before["shards"] + int(ExoticDB.OLD_RANK_SHARDS[2])
-		and int(G.exo_mats["exo_tallow"]) == before["tallow"] + int(ExoticDB.OLD_RANK_MAT[2]), "the tank-mod exotic pays its whole craft back (Sprinkles, shards, Tallow Bricks; at its old price)")
+	var mg_want: int = before["mutagen"] + int(EndgameDB.MUTAGEN_SCRAP[3]) + int(EndgameDB.MUTAGEN_SCRAP[4]) + int(EndgameDB.MUTAGEN_SCRAP[2])
+	check(G.mutagen == 0 and float(G.mats["chem"]) >= before["chem"] + float(mg_want * Balance.MUTAGEN_CHEM) - 0.001, "and Mutagen, by quality, as Chemicals (v0.9.26)")
+	var favor_now := 0.0
+	for fk in G.favor:
+		favor_now += float(G.favor[fk])
+	check(G.cash == before["cash"] + int(ExoticDB.OLD_RANK_CASH[2]) and G.shards == 0 and favor_now >= before["favor"] + before["shards"] + int(ExoticDB.OLD_RANK_SHARDS[2]) - 0.001
+		and int(G.exo_mats["exo_tallow"]) == before["tallow"] + int(ExoticDB.OLD_RANK_MAT[2]), "the tank-mod exotic pays its whole craft back (Sprinkles, its Shards as favor, Tallow Bricks; at its old price)")
 	check(is_equal_approx(float(G.favor["glow"]), before["glow"] + float(ExoticDB.OLD_RANK_FAVOR[1]) * Balance.EXOTIC_FAVOR_TUNE)
 		and G.exotic_blueprints == ["exo_lard_igniter_3"], "a tank-mod exotic's blueprint pays its favor back; the others stay")
-	check(G.load_notes.size() == 1 and String(G.load_notes[0]).begins_with("Tank mods are gone: 3 scrapped and 1 exotic blueprint refunded"), "and the Smokehouse says so (%s)" % str(G.load_notes))
+	check(G.load_notes.size() == 2 and String(G.load_notes[0]).begins_with("Tank mods are gone: 3 scrapped and 1 exotic blueprint refunded") and String(G.load_notes[1]).begins_with("Three currencies now"), "and the Smokehouse says so, and that the currencies folded (%s)" % str(G.load_notes))
 	check(G.retired_tank_mod_tier("tankmod_primer_t2") == 2 and G.retired_tank_mod_tier("tankmod_jug") == 0 and G.retired_tank_mod_tier("line_gusher_t2") == -1, "(tank-mod ids and their tiers)")
 	G.save_path = TEST_SAVE
 	DirAccess.remove_absolute(ProjectSettings.globalize_path("user://v097_old_save.json"))
@@ -162,7 +169,8 @@ func _craft_what_i_can() -> void:
 	G.upgrades["shed"] = 18
 	for m in G.mats:
 		G.mats[m] = 5000.0
-	G.shards = 2000
+	for fk in WorldDB.FACTIONS:
+		G.favor[fk] = 2000.0                      # (v0.9.26: set blueprints cost favor)
 	var ad := BuildAds.get_ad("grease_bomber")
 	for slot in ItemDB.SLOTS:
 		if not G.lane_blueprints.has(String(ad["lanes"][slot])):
@@ -191,16 +199,12 @@ func _blocked() -> void:
 	var e := G.hire_cat()
 	var mine := int(G.equipped["nozzle"])
 	_toasts.clear()
-	check(not G.crew_assign(int(e["id"]), mine) and _toasted("you're wearing it"), "giving a cat the part you wear says why it can't")
+	check(not G.crew_assign(int(e["id"]), mine) and _toasts.is_empty(), "v0.9.29: cats wear no parts; giving one a part does nothing, quietly")
 	var lance := _give("nozzle_lance_t1", 2)
-	G.crew_assign(int(e["id"]), int(lance["uid"]))
 	G.crew_send(int(e["id"]), "outskirts", 1, 15)
 	_toasts.clear()
 	G.equip(int(lance["uid"]))
-	check(int(G.equipped["nozzle"]) == mine and _toasted("it's out with %s on an expedition" % e["name"]), "equipping a part out on an expedition says where it is")
-	_toasts.clear()
-	G.crew_strip(int(e["id"]))
-	check(_toasted("is out on an expedition: its kit can't change"), "changing an away cat's kit says why")
+	check(int(G.equipped["nozzle"]) == int(lance["uid"]) and _toasts.is_empty(), "a part is never out with a cat: equipping it just works")
 	G.crew_recall(int(e["id"]))
 	G.crew.clear()
 
@@ -217,14 +221,13 @@ func _held() -> void:
 	var e := G.hire_cat()
 	G.crew_assign(int(e["id"]), int(good["uid"]))
 	var h := G.ad_parts_held(ad, 0)
-	check(h.size() == 1 and String(h[0]).contains("%s wears it" % e["name"]), "the build's best nozzle on a cat is reported as kept off (%s)" % str(h))
+	check(h.is_empty(), "v0.9.29: no cat holds a part, so nothing is kept off (%s)" % str(h))
 	G.order_ad("grease_bomber")
 	var r := G.equip_best()
-	check(String(r.get("held", "")).begins_with("Kept off: ") and int(G.equipped["nozzle"]) != int(good["uid"]), "EQUIP BEST says what a cat's wearing kept off (and leaves it on the cat)")
+	check(String(r.get("held", "")) == "" and int(G.equipped["nozzle"]) == int(good["uid"]), "EQUIP BEST takes the build's best nozzle, nothing kept off")
 	G.crew_send(int(e["id"]), "outskirts", 1, 15)
-	check(String(G.ad_parts_held(ad, 0)[0]).contains("out with %s" % e["name"]), "out on a trip, it says so")
+	check(G.ad_parts_held(ad, 0).is_empty(), "out on a trip, still nothing held")
 	G.crew_recall(int(e["id"]))
-	check(G.ad_parts_held(ad, int(e["id"])).is_empty(), "for the cat itself, nothing is held")
 	G.crew.clear()
 	G.eightball = {}
 
@@ -269,9 +272,7 @@ func _machine() -> void:
 	G._tick_systems(G.cat_interval() / Balance.FIVE_MACHINE_RATE + 0.01, G.now())
 	check(fived.size() == 1 and bool(fived[0].get("machine", false)) and String(fived[0]["kind"]) == "cash", "the machine high-fives one cat per two that arrive (%d)" % fived.size())
 	G.set_five_machine(false)
-	G._tick_systems(G.cat_interval() * 4.0, G.now())
-	check(fived.size() == 1 and not G.five_machine_running(), "switched off, it stops")
-	G.set_five_machine(true)
+	check(G.five_on and G.five_machine_running(), "v0.9.29: it has no off switch (the coats it stops at are its setting)")
 	G.save_game()
 	G._reset_state()
 	G.load_game()
@@ -373,7 +374,7 @@ func _set_rows() -> void:
 		if c is Button:
 			bb = c
 	var oslot := String(SetDB.PIECES[other]["slot"]).to_upper()
-	check(bb != null and bb.text.begins_with(oslot) and not bb.text.contains("BLUEPRINT") and bb.text.contains("SHARDS"), "a blueprint to buy names its slot and price, not \"BLUEPRINT\" (%s)" % (bb.text if bb else ""))
+	check(bb != null and bb.text.begins_with(oslot) and not bb.text.contains("BLUEPRINT") and bb.text.contains("FAVOR"), "a blueprint to buy names its slot and price, not \"BLUEPRINT\" (%s)" % (bb.text if bb else ""))
 	hub.queue_free()
 	await _frames(2)
 

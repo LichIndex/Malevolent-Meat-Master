@@ -160,9 +160,11 @@ func _load_lanes() -> void:
 			"order": a.order}
 		lanes[id] = entry
 		files[id] = path
-		for t in [1, 2, 3, 4]:
+		for t in range(1, TierTable.TOP + 1):
 			var part := tiers.baseline(a.slot, t)
 			var nm: String = names[t - 1] if names.size() >= t else ""
+			if nm.strip_edges() == "" and t == 5 and names.size() >= 4 and String(names[3]).strip_edges() != "":
+				nm = "%s Prime" % String(names[3]).strip_edges()           # v0.9.28: T5 wears the T4 name, Prime
 			part["name"] = nm.strip_edges() if nm.strip_edges() != "" else "%s Mk %d" % [entry["name"], t]
 			part["lane"] = id
 			part["desc"] = a.plays_like

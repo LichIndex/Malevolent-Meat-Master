@@ -65,10 +65,10 @@ func _frames(n := 2) -> void:
 
 func _identity() -> void:
 	var dir := String(ProjectSettings.get_setting("application/config/custom_user_dir_name"))
-	check(dir in ["MalevolentMeatMaster_v084", "MalevolentMeatMaster_v085", "MalevolentMeatMaster_v086", "MalevolentMeatMaster_v087", "MalevolentMeatMaster_v088", "MalevolentMeatMaster_v089", "MalevolentMeatMaster_v090", "MalevolentMeatMaster_v091", "MalevolentMeatMaster_v092", "MalevolentMeatMaster_v093", "MalevolentMeatMaster_v094", "MalevolentMeatMaster_v095", "MalevolentMeatMaster_v096", "MalevolentMeatMaster_v097", "MalevolentMeatMaster_v098", "MalevolentMeatMaster_v099", "MalevolentMeatMaster_v0910", "MalevolentMeatMaster_v0911", "MalevolentMeatMaster_v0912", "MalevolentMeatMaster_v0913", "MalevolentMeatMaster_v0914", "MalevolentMeatMaster_v0915", "MalevolentMeatMaster_v0916", "MalevolentMeatMaster_v0917", "MalevolentMeatMaster_v0918", "MalevolentMeatMaster_v0919", "MalevolentMeatMaster_v0920", "MalevolentMeatMaster_v0921", "MalevolentMeatMaster_v0922", "MalevolentMeatMaster_v0923", "MalevolentMeatMaster_v0924", "MalevolentMeatMaster_v0925"] and GameState.SAVE_PATH == "user://meatmaster_%s_save.json" % dir.trim_prefix("MalevolentMeatMaster_"), "this build keeps its own save folder and file")
+	check(dir in ["MalevolentMeatMaster_v084", "MalevolentMeatMaster_v085", "MalevolentMeatMaster_v086", "MalevolentMeatMaster_v087", "MalevolentMeatMaster_v088", "MalevolentMeatMaster_v089", "MalevolentMeatMaster_v090", "MalevolentMeatMaster_v091", "MalevolentMeatMaster_v092", "MalevolentMeatMaster_v093", "MalevolentMeatMaster_v094", "MalevolentMeatMaster_v095", "MalevolentMeatMaster_v096", "MalevolentMeatMaster_v097", "MalevolentMeatMaster_v098", "MalevolentMeatMaster_v099", "MalevolentMeatMaster_v0910", "MalevolentMeatMaster_v0911", "MalevolentMeatMaster_v0912", "MalevolentMeatMaster_v0913", "MalevolentMeatMaster_v0914", "MalevolentMeatMaster_v0915", "MalevolentMeatMaster_v0916", "MalevolentMeatMaster_v0917", "MalevolentMeatMaster_v0918", "MalevolentMeatMaster_v0919", "MalevolentMeatMaster_v0920", "MalevolentMeatMaster_v0921", "MalevolentMeatMaster_v0922", "MalevolentMeatMaster_v0923", "MalevolentMeatMaster_v0924", "MalevolentMeatMaster_v0925", "MalevolentMeatMaster_v0926", "MalevolentMeatMaster_v0927", "MalevolentMeatMaster_v0928", "MalevolentMeatMaster_v0929", "MalevolentMeatMaster_v0930", "MalevolentMeatMaster_v0931"] and GameState.SAVE_PATH == "user://meatmaster_%s_save.json" % dir.trim_prefix("MalevolentMeatMaster_"), "this build keeps its own save folder and file")
 	var e: Array = GameState.OLD_SAVES[GameState.OLD_SAVES.find_custom(func(x): return str(x[0]) == "v0.8.3")]
-	check(str(GameState.OLD_SAVES[0][0]) in ["v0.8.3", "v0.8.4", "v0.8.5", "v0.8.6", "v0.8.7", "v0.8.8", "v0.8.9", "v0.9.0", "v0.9.1", "v0.9.2", "v0.9.3", "v0.9.4", "v0.9.5", "v0.9.6", "v0.9.7", "v0.9.8", "v0.9.9", "v0.9.10", "v0.9.11", "v0.9.12", "v0.9.13", "v0.9.14", "v0.9.15", "v0.9.16", "v0.9.17", "v0.9.18", "v0.9.19", "v0.9.20", "v0.9.21", "v0.9.22", "v0.9.23", "v0.9.24"] and str(e[2]) == "meatmaster_v083_save.json" and e.size() == 5 and int(e[4]) == 3, "a v0.8.3 save is offered, slot by slot")
-	check(Wiki._version() in ["v0.8.4", "v0.8.5", "v0.8.6", "v0.8.7", "v0.8.8", "v0.8.9", "v0.9.0", "v0.9.1", "v0.9.2", "v0.9.3", "v0.9.4", "v0.9.5", "v0.9.6", "v0.9.7", "v0.9.8", "v0.9.9", "v0.9.10", "v0.9.11", "v0.9.12", "v0.9.13", "v0.9.14", "v0.9.15", "v0.9.16", "v0.9.17", "v0.9.18", "v0.9.19", "v0.9.20", "v0.9.21", "v0.9.22", "v0.9.23", "v0.9.24", "v0.9.25"], "the guide is for this build")
+	check(str(GameState.OLD_SAVES[0][0]) in ["v0.8.3", "v0.8.4", "v0.8.5", "v0.8.6", "v0.8.7", "v0.8.8", "v0.8.9", "v0.9.0", "v0.9.1", "v0.9.2", "v0.9.3", "v0.9.4", "v0.9.5", "v0.9.6", "v0.9.7", "v0.9.8", "v0.9.9", "v0.9.10", "v0.9.11", "v0.9.12", "v0.9.13", "v0.9.14", "v0.9.15", "v0.9.16", "v0.9.17", "v0.9.18", "v0.9.19", "v0.9.20", "v0.9.21", "v0.9.22", "v0.9.23", "v0.9.24", "v0.9.25", "v0.9.26", "v0.9.27", "v0.9.28", "v0.9.29", "v0.9.30"] and str(e[2]) == "meatmaster_v083_save.json" and e.size() == 5 and int(e[4]) == 3, "a v0.8.3 save is offered, slot by slot")
+	check(Wiki._version() in ["v0.8.4", "v0.8.5", "v0.8.6", "v0.8.7", "v0.8.8", "v0.8.9", "v0.9.0", "v0.9.1", "v0.9.2", "v0.9.3", "v0.9.4", "v0.9.5", "v0.9.6", "v0.9.7", "v0.9.8", "v0.9.9", "v0.9.10", "v0.9.11", "v0.9.12", "v0.9.13", "v0.9.14", "v0.9.15", "v0.9.16", "v0.9.17", "v0.9.18", "v0.9.19", "v0.9.20", "v0.9.21", "v0.9.22", "v0.9.23", "v0.9.24", "v0.9.25", "v0.9.26", "v0.9.27", "v0.9.28", "v0.9.29", "v0.9.30", "v0.9.31"], "the guide is for this build")
 	var mm := (load("res://scenes/main_menu.tscn") as PackedScene).instantiate()
 	check((mm.get_node("Footer") as Label).text.begins_with(Wiki._version()), "the main menu says this build")
 	mm.free()
@@ -125,23 +125,28 @@ func _lists() -> void:
 	# the crew's list
 	var cat := _cat()
 	G.order_ad("slow_cooker_lard", cat)
-	check(G.crew_goals().size() == 1 and G.list_of(G.crew_goals()[0]) == "cat:%d" % cat and G.orders().size() == 2, "a build for a cat goes on its own list (v0.9.11)")
-	check(G.crew_order().get("ad", "") == "slow_cooker_lard" and G.order_of(cat).get("ad", "") == "slow_cooker_lard", "it's the crew's order, and the cat's")
-	check(G.add_goal({"kind": "mats", "mat": "chem", "amount": 3000}, "crew") and G.crew_goals().size() == 2, "goals can go on the crew's list")
+	check(G.crew_goals().is_empty() and G.orders().size() == 2 and G.list_of(G.orders()[1]) == "eb", "a build ordered for a cat goes on your list (v0.9.29: cats wear no parts)")
+	check(G.crew_order().is_empty() and G.order_of(0).get("ad", "") == "grease_bomber", "no order is a cat's")
+	check(G.add_goal({"kind": "mats", "mat": "chem", "amount": 3000}, "crew") and G.crew_goals().size() == 1, "goals can go on the crew's list")
 	check(not G.add_goal({"kind": "threat", "threat": 20, "dest": ""}, "crew"), "not a best-threat goal: crew trips don't raise it")
 	G.add_goal({"kind": "threat", "threat": 20, "dest": ""})
 	var ti := G.goals().size() - 1
-	check(not G.swap_goal_list(ti, "eb") and G.goals().size() == 4, "nor can one be handed to the crew")
-	check(G.swap_goal_list(1, "crew") and G.crew_goals().size() == 1 and G.goal_kind(G.goals()[-1]) == "mats", "⇄ hands a goal to the other list")
+	check(not G.swap_goal_list(ti, "eb") and G.goals().size() == 5, "nor can one be handed to the crew")
+	check(not G.swap_goal_list(G.goals().find(G.orders()[0]), "eb") and G.goals().size() == 5, "nor a build (v0.9.29)")
+	var mi := -1
+	for i in G.crew_goals().size():
+		if G.goal_kind(G.crew_goals()[i]) == "mats":
+			mi = i
+	check(mi >= 0 and G.swap_goal_list(mi, "crew") and G.crew_goals().is_empty() and G.goal_kind(G.goals()[-1]) == "mats", "⇄ hands a goal to the other list")
 	G.remove_goal_at(G.goals().size() - 1)
 	G.dismiss_crew(cat)
-	check(G.crew_goals().is_empty() and G.orders().size() == 1, "letting a cat go drops its orders, not the other goals")
+	check(G.crew_goals().is_empty() and G.orders().size() == 2, "letting a cat go drops its list, not your orders")
 	G.hold_goal_at(0, true)
 	check(G.goal_paused(G.goals()[0]) and G.goal_status(G.goals()[0]) == "paused by you", "a goal can be paused by hand")
 	G.hold_goal_at(0, false)
 	check(not G.goal_paused(G.goals()[0]), "and resumed")
 	G.remove_goal_at(0)
-	check(G.goals().size() == 3, "and removed")
+	check(G.goals().size() == 4, "and removed (v0.9.29: the cat's build is on this list)")
 
 
 # ----------------------------------------------------------------------- plans
@@ -606,10 +611,10 @@ func _saves() -> void:
 	G.set_keep_cash(25000)
 	G.save_game()
 	G.load_game()
-	check(G.goals().size() == 3 and G.goal_kind(G.goals()[1]) == "contract" and int(G.goals()[2]["count"]) == 2 and G.goal_paused(G.goals()[0]),
-		"the 8-Ball's list, its targets and pauses survive a save")
+	check(G.goals().size() == 4 and G.goal_kind(G.goals()[1]) == "contract" and int(G.goals()[2]["count"]) == 2 and G.goal_paused(G.goals()[0]),
+		"the 8-Ball's list, its targets and pauses survive a save (v0.9.29: the cat's build is on it too)")
 	check(int(G.goals()[1]["adj"]) == 2 and String(G.goals()[2]["budget"]) == "runs" and int(G.goals()[2]["budget_n"]) == 10, "and threat cuts and budgets")
-	check(G.crew_goals().size() == 2 and String(G.crew_goals()[0]["fac"]) == "" and G.crew_order().get("ad", "") == "slow_cooker_lard", "so does the crew's list")
+	check(G.crew_goals().size() == 1 and String(G.crew_goals()[0]["fac"]) == "" and G.orders().size() == 2 and G.crew_order().is_empty(), "so does the crew's list (its build is yours, v0.9.29)")
 	check(G.start_mode() == "push" and String(G.eightball["idle"]) == "help" and String(G.eightball["crew_idle"]) == "stop" and bool(G.eightball["gauntlet"])
 		and bool(G.eightball["temper"]) and G.keep_cash == 25000, "and every setting")
 	# an older 8-Ball: one list; with CREW FARMS on, the cats' orders become the crew's
@@ -624,7 +629,7 @@ func _saves() -> void:
 	f.store_string(JSON.stringify(d))
 	f.close()
 	G.load_game()
-	check(G.goals().size() == 2 and G.crew_goals().size() == 1 and int(G.crew_goals()[0]["for"]) == cat, "an older save with CREW FARMS on: the cats' orders move to the crew's list")
+	check(G.goals().size() == 3 and G.crew_goals().is_empty() and G.orders().all(func(o): return int(o["for"]) == 0), "an older save with CREW FARMS on: the cats' orders are yours (v0.9.29)")
 	check(G.start_mode() == "push", "and it starts as high as it may (v0.9.11)")
 	eb["crew_farm"] = false
 	f = FileAccess.open(TEST_SAVE, FileAccess.WRITE)

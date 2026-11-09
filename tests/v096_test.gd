@@ -46,10 +46,10 @@ func _frames(n := 2) -> void:
 
 func _identity() -> void:
 	var dir := String(ProjectSettings.get_setting("application/config/custom_user_dir_name"))
-	check(dir in ["MalevolentMeatMaster_v096", "MalevolentMeatMaster_v097", "MalevolentMeatMaster_v098", "MalevolentMeatMaster_v099", "MalevolentMeatMaster_v0910", "MalevolentMeatMaster_v0911", "MalevolentMeatMaster_v0912", "MalevolentMeatMaster_v0913", "MalevolentMeatMaster_v0914", "MalevolentMeatMaster_v0915", "MalevolentMeatMaster_v0916", "MalevolentMeatMaster_v0917", "MalevolentMeatMaster_v0918", "MalevolentMeatMaster_v0919", "MalevolentMeatMaster_v0920", "MalevolentMeatMaster_v0921", "MalevolentMeatMaster_v0922", "MalevolentMeatMaster_v0923", "MalevolentMeatMaster_v0924", "MalevolentMeatMaster_v0925"] and GameState.SAVE_PATH == "user://meatmaster_%s_save.json" % dir.trim_prefix("MalevolentMeatMaster_"), "this build keeps its own save folder and file")
+	check(dir in ["MalevolentMeatMaster_v096", "MalevolentMeatMaster_v097", "MalevolentMeatMaster_v098", "MalevolentMeatMaster_v099", "MalevolentMeatMaster_v0910", "MalevolentMeatMaster_v0911", "MalevolentMeatMaster_v0912", "MalevolentMeatMaster_v0913", "MalevolentMeatMaster_v0914", "MalevolentMeatMaster_v0915", "MalevolentMeatMaster_v0916", "MalevolentMeatMaster_v0917", "MalevolentMeatMaster_v0918", "MalevolentMeatMaster_v0919", "MalevolentMeatMaster_v0920", "MalevolentMeatMaster_v0921", "MalevolentMeatMaster_v0922", "MalevolentMeatMaster_v0923", "MalevolentMeatMaster_v0924", "MalevolentMeatMaster_v0925", "MalevolentMeatMaster_v0926", "MalevolentMeatMaster_v0927", "MalevolentMeatMaster_v0928", "MalevolentMeatMaster_v0929", "MalevolentMeatMaster_v0930", "MalevolentMeatMaster_v0931"] and GameState.SAVE_PATH == "user://meatmaster_%s_save.json" % dir.trim_prefix("MalevolentMeatMaster_"), "this build keeps its own save folder and file")
 	var e: Array = GameState.OLD_SAVES[GameState.OLD_SAVES.find_custom(func(x): return str(x[0]) == "v0.9.5")]
-	check(str(GameState.OLD_SAVES[0][0]) in ["v0.9.5", "v0.9.6", "v0.9.7", "v0.9.8", "v0.9.9", "v0.9.10", "v0.9.11", "v0.9.12", "v0.9.13", "v0.9.14", "v0.9.15", "v0.9.16", "v0.9.17", "v0.9.18", "v0.9.19", "v0.9.20", "v0.9.21", "v0.9.22", "v0.9.23", "v0.9.24"] and str(e[2]) == "meatmaster_v095_save.json" and e.size() == 5 and int(e[4]) == 3, "a v0.9.5 save is offered, slot by slot")
-	check(Wiki._version() in ["v0.9.6", "v0.9.7", "v0.9.8", "v0.9.9", "v0.9.10", "v0.9.11", "v0.9.12", "v0.9.13", "v0.9.14", "v0.9.15", "v0.9.16", "v0.9.17", "v0.9.18", "v0.9.19", "v0.9.20", "v0.9.21", "v0.9.22", "v0.9.23", "v0.9.24", "v0.9.25"], "the guide is for this build")
+	check(str(GameState.OLD_SAVES[0][0]) in ["v0.9.5", "v0.9.6", "v0.9.7", "v0.9.8", "v0.9.9", "v0.9.10", "v0.9.11", "v0.9.12", "v0.9.13", "v0.9.14", "v0.9.15", "v0.9.16", "v0.9.17", "v0.9.18", "v0.9.19", "v0.9.20", "v0.9.21", "v0.9.22", "v0.9.23", "v0.9.24", "v0.9.25", "v0.9.26", "v0.9.27", "v0.9.28", "v0.9.29", "v0.9.30"] and str(e[2]) == "meatmaster_v095_save.json" and e.size() == 5 and int(e[4]) == 3, "a v0.9.5 save is offered, slot by slot")
+	check(Wiki._version() in ["v0.9.6", "v0.9.7", "v0.9.8", "v0.9.9", "v0.9.10", "v0.9.11", "v0.9.12", "v0.9.13", "v0.9.14", "v0.9.15", "v0.9.16", "v0.9.17", "v0.9.18", "v0.9.19", "v0.9.20", "v0.9.21", "v0.9.22", "v0.9.23", "v0.9.24", "v0.9.25", "v0.9.26", "v0.9.27", "v0.9.28", "v0.9.29", "v0.9.30", "v0.9.31"], "the guide is for this build")
 	var mm := (load("res://scenes/main_menu.tscn") as PackedScene).instantiate()
 	check((mm.get_node("Footer") as Label).text.begins_with(Wiki._version()), "the main menu says this build")
 	mm.free()
@@ -120,11 +120,10 @@ func _exo_shortfalls() -> void:
 	G.shards = 0
 	p = G.goal_plan({"kind": "exo", "exo": xid, "count": 1})
 	check(String(p.get("act", "")) == "exo_craft", "an exotic takes no Shards (v0.9.24), so with none in hand it still crafts: %s" % str(p))
-	ExoticDB.RANK_SHARDS[int(ExoticDB.get_exotic(xid)["rank"])] = 40      # (the lab's knob: with a Shard cost, short of them it farms them as a shards goal, v0.9.23)
+	ExoticDB.RANK_SHARDS[int(ExoticDB.get_exotic(xid)["rank"])] = 40      # (the lab's knob; v0.9.26: Shards are gone, so a Shard cost is a dead stop that says so)
 	p = G.goal_plan({"kind": "exo", "exo": xid, "count": 1})
-	check(String(p.get("why", "")).contains("Blueprint Shards") and p.get("leaf", {}).get("kind", "") == "shards" and String(p.get("why", "")).contains("to craft"), "with a Shard cost and none in hand, it farms them as a shards goal: %s" % str(p))
+	check(String(p.get("blocked", "")).contains("Blueprint Shards are gone"), "with a Shard cost (the lab's knob only), the plan says Shards are gone: %s" % str(p))
 	ExoticDB.RANK_SHARDS[int(ExoticDB.get_exotic(xid)["rank"])] = 0
-	G.shards = 999
 	check(String(G.goal_plan({"kind": "exo", "exo": xid, "count": 1}).get("act", "")) == "exo_craft", "with everything, it crafts")
 
 
@@ -162,12 +161,12 @@ func _still() -> void:
 	check(G.fuel_built(f) and G.goal_done(g), "and the still is built")
 
 
-## Blueprint Shards: spares broken down first, then elites farmed.
+## Blueprint Shards (v0.9.6 to v0.9.25): the goal kind is retired with the currency (v0.9.26); spares still break down.
 func _shards() -> void:
 	var G := GameState
 	G.new_game()
 	var g := {"kind": "shards", "amount": 999}
-	check(G.add_goal(g) and G.add_goal(g, "crew") and G.goal_label(g) == "999 Blueprint Shards", "a Blueprint Shards goal, on either list")
+	check(G.goal_plan(g).has("blocked"), "a Blueprint Shards goal is blocked: the currency is gone (v0.9.26)")
 	var piece := String(SetDB.SETS["boiler_room"]["pieces"][0])     # (v0.9.24: the Foundry Rig is retired)
 	var a := G.make_item(piece, 4, [])
 	var b := G.make_item(piece, 2, [])
@@ -176,16 +175,11 @@ func _shards() -> void:
 	G.stash.append_array([a, b, c])
 	var sp := G.spare_set_pieces().map(func(it): return int(it["uid"]))
 	check(sp == [int(b["uid"])], "a spare is a worse copy, not locked: the best copy and a locked one stay (%s)" % str(sp))
-	var p := G.goal_plan(g)
-	check(String(p.get("act", "")) == "break_spares", "it breaks the spares down first: %s" % str(p))
-	var before := G.shards
-	G._goal_act(p)
-	check(G.shards > before and G.find_item(int(b["uid"])).is_empty() and not G.find_item(int(a["uid"])).is_empty() and not G.find_item(int(c["uid"])).is_empty(),
-		"for shards (%d -> %d), keeping the best copy and the locked one" % [before, G.shards])
-	p = G.goal_plan(g)
-	check(p.has("dest") and String(p.get("why", "")).contains("Blueprint Shards"), "with no spares, it farms the deepest place the kit holds: %s" % str(p))
-	G.shards = 999
-	check(G.goal_done(g), "done at 999")
+	var bfac := G.set_faction("boiler_room")
+	var before := float(G.favor.get(bfac, 0.0))
+	G._goal_act({"act": "break_spares"})
+	check(float(G.favor.get(bfac, 0.0)) > before and G.find_item(int(b["uid"])).is_empty() and not G.find_item(int(a["uid"])).is_empty() and not G.find_item(int(c["uid"])).is_empty(),
+		"breaking the spares down pays the set's faction's favor (%d -> %d), keeping the best copy and the locked one" % [int(before), int(G.favor.get(bfac, 0.0))])
 
 
 func _tab() -> void:

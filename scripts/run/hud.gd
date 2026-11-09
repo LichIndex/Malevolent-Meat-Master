@@ -25,6 +25,8 @@ var _time_label: Label
 var _extract_label: Label
 var _smoker_label: Label
 var _mut_label: Label                # v0.4: Infested / Gauntlet mutators and Mutagen found
+var _rule_label: Label               # v0.9.28: the map's theme rule, under the mutators (fades after a while)
+var _rule_t := 0.0
 var _wave_label: RichTextLabel       # v0.9.25: the next wave's make-up, WAVE_WARN s ahead, at the edge they come from
 var _hint_label: Label
 var _loot_panel: Control
@@ -181,6 +183,13 @@ func _build() -> void:
 	_mut_label.custom_minimum_size = Vector2(420, 0)
 	_mut_label.visible = false
 	tc.add_child(_mut_label)
+	_rule_label = UITheme.label("", UITheme.SIZE_SMALL, UITheme.TEXT_DIM)
+	_rule_label.name = "RuleLine"
+	_rule_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_rule_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_rule_label.custom_minimum_size = Vector2(420, 0)
+	_rule_label.visible = false
+	tc.add_child(_rule_label)
 	_extract_label = UITheme.label("", UITheme.SIZE_BIG, UITheme.ACCENT)
 	_extract_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_extract_label.visible = false
@@ -389,7 +398,22 @@ func toggle_hud_size() -> void:
 	Sfx.play("ui_click", -10.0)
 
 
+## v0.9.28: the map's rule, shown under the top bar for the run's first RULE_SHOW seconds, then as its name only.
+const RULE_SHOW := 12.0
+func rule_line(rule_name: String, desc: String, color: Color) -> void:
+	_rule_label.text = "%s: %s" % [rule_name, desc]
+	_rule_label.set_meta("short", rule_name)
+	_rule_label.add_theme_color_override("font_color", color)
+	_rule_label.visible = true
+	_rule_t = RULE_SHOW
+
+
 func _process(delta: float) -> void:
+	if _rule_t > 0.0:
+		_rule_t -= delta
+		if _rule_t <= 0.0:
+			_rule_label.text = "MAP RULE: %s" % String(_rule_label.get_meta("short", ""))
+			_rule_label.add_theme_color_override("font_color", UITheme.TEXT_DIM)
 	if _result_panel and _result_panel.visible:
 		_result_t += delta
 		# v0.7.7: the Magic 8-Ball goes back by itself and starts the next run
@@ -450,7 +474,7 @@ func _process(delta: float) -> void:
 			names.append(String(EndgameDB.MUTATORS[id]["name"]).to_upper())
 		mtxt = ("GAUNTLET: " if run.gauntlet else "INFESTED: ") + ", ".join(PackedStringArray(names))
 	if run.mutagen > 0:
-		mtxt += ("  ·  " if mtxt != "" else "") + "MUTAGEN +%d" % run.mutagen
+		mtxt += ("  ·  " if mtxt != "" else "") + "ELITE CHEM +%d" % (run.mutagen * Balance.MUTAGEN_CHEM)
 	_mut_label.visible = mtxt != ""
 	_mut_label.text = mtxt
 	_meat_label.text = "%d RAW CUTS" % run.raw_count()
@@ -723,6 +747,8 @@ func show_result(r: Dictionary) -> void:
 		var lvl := Market.rep_level(rf)
 		lines.append(dim % "REPUTATION" + "[color=%s]+%d %s[/color]  [color=#a8977c](level %d%s)[/color]" % [good, int(round(float(r["rep_gain"]))),
 			WorldDB.FACTIONS[rf]["name"], lvl, ("" if lvl >= Balance.REP_LEVELS.size() else ", %d / %d to the next" % [int(pr.x), int(pr.y)])])
+		if float(r.get("rival_loss", 0.0)) >= 0.5 and WorldDB.FACTIONS.has(String(r.get("rival_fac", ""))):      # v0.9.28: the rival hears of it
+			lines.append(dim % "RIVAL" + "[color=#d08a6a]-%d %s[/color]" % [int(round(float(r["rival_loss"]))), WorldDB.FACTIONS[String(r["rival_fac"])]["name"]])
 	var xb: Dictionary = r.get("exo_banked", {})          # v0.7.8: exotic materials (a death keeps what materials keep)
 	if not (r.get("exo_mats", {}) as Dictionary).is_empty():
 		var xs := []
@@ -730,7 +756,7 @@ func show_result(r: Dictionary) -> void:
 			xs.append("%d %s" % [int(xb.get(xm, 0)), String(ExoticDB.MATERIALS[xm]["name"]).to_upper()])
 		lines.append(dim % "EXOTIC" + "[color=#%s]%s[/color]%s" % [ItemDB.EXOTIC_COLOR, ", ".join(PackedStringArray(xs)), "" if extracted else "  [color=%s](THE REST LOST)[/color]" % bad])
 	if int(r.get("flux_banked", 0)) > 0:                   # v0.9.18: bosses drop Flux
-		lines.append(dim % "FLUX" + "[color=%s]+%d[/color]  [color=#a8977c](from %d boss%s)[/color]" % [good, int(r["flux_banked"]), int(r.get("bosses", 0)), "" if int(r.get("bosses", 0)) == 1 else "es"])
+		lines.append(dim % "FAVOR" + "[color=%s]+%d[/color]  [color=#a8977c](the map's faction, from %d boss%s)[/color]" % [good, int(r["flux_banked"]) * Balance.FLUX_FAVOR + int(GameState.shop_bonus("flux")) * int(r["flux_banked"]), int(r.get("bosses", 0)), "" if int(r.get("bosses", 0)) == 1 else "es"])
 	var od: Dictionary = r.get("order", {})                # v0.7.12: the 8-Ball's order: locked, put on, matched
 	if not od.is_empty() and (int(od.get("locked", 0)) > 0 or not (od.get("on", []) as Array).is_empty() or bool(od.get("matched", false)) or not (od.get("crafted", []) as Array).is_empty()):
 		var bits := []
@@ -776,7 +802,7 @@ func show_result(r: Dictionary) -> void:
 			FuelDB.FUELS[r["blueprint"]]["name"], "" if extracted else " (LOST)"])
 	var mg := int(r.get("mutagen", 0))
 	if mg > 0:
-		lines.append(dim % "MUTAGEN" + "[color=#c070ff]%d[/color]" % (mg if extracted else int(floor(mg * (1.0 - share)))))
+		lines.append(dim % "ELITE CHEM" + "[color=#c070ff]%d[/color]" % ((mg if extracted else int(floor(mg * (1.0 - share)))) * Balance.MUTAGEN_CHEM))
 	var fried := 0
 	for c in r.get("fried", {}):
 		fried += int(r["fried"][c][0])
@@ -802,7 +828,7 @@ func show_result(r: Dictionary) -> void:
 	if st > 0:
 		if extracted:
 			var done := int(r.get("smoker_cooked", floor(st * float(r.get("cook_frac", 0.0)) + 0.0001)))
-			lines.append(dim % "SMOKER" + "%d of %d cuts cooked, now selling from the truck" % [done, st])
+			lines.append(dim % "SMOKER" + "%d of %d cuts cooked and sold: [color=#%s]%s[/color]" % [done, st, UITheme.CASH.to_html(false), UITheme.money(int(r.get("sold", 0)))])
 		else:
 			lines.append(dim % "SMOKER" + "[color=%s]%d cuts overcooked (worth %d%%)[/color]" % [bad, st, int(Balance.OVERCOOKED_MULT * 100)])
 	_result_body.text = "\n".join(PackedStringArray(lines))

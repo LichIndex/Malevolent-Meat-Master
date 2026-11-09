@@ -144,12 +144,41 @@ const DEST_ORDER := ["outskirts", "junk_bazaar", "drive_in", "food_court",
 	"glow_crater", "reactor_row", "neon_strip", "static_fields",
 	"sewer_delta", "flesh_farms", "fungal_bog", "bloat_marsh"]
 ## v0.8.0: the four themes: what a place's mutants grow most (its growth), in map order.
+## v0.9.28: each theme has one rule of its own in the run (RunController applies it; Balance.RULE_*).
 const THEMES := {
-	"balanced": {"name": "Balanced", "desc": "Health, armor and shields grow alike.", "color": "e8d8b0"},
-	"armor":    {"name": "Armor", "desc": "Armor grows fastest: bring something that melts plates.", "color": "e0904a"},
-	"shield":   {"name": "Shield", "desc": "Shields grow fastest: bring something that pops them.", "color": "6ae0ff"},
-	"health":   {"name": "Health", "desc": "Raw health grows fastest: big meaty mutants.", "color": "ff6a6a"},
+	"balanced": {"name": "Balanced", "desc": "Health, armor and shields grow alike.", "color": "e8d8b0",
+				 "rule": "two_fronts", "rule_name": "Two fronts", "rule_desc": "Waves come high and low at once: half a pack along the top of the field, half along the bottom."},
+	"armor":    {"name": "Armor", "desc": "Armor grows fastest: bring something that melts plates.", "color": "e0904a",
+				 "rule": "plates", "rule_name": "Plates", "rule_desc": "Armored mutants wear a plate (+50% armor). Burning it off stuns them for a moment and drops Scrap Metal."},
+	"shield":   {"name": "Shield", "desc": "Shields grow fastest: bring something that pops them.", "color": "6ae0ff",
+				 "rule": "radiation", "rule_name": "Radiation", "rule_desc": "A shield that pops leaks radiation: the gun's heat jumps 8% of its cap."},
+	"health":   {"name": "Health", "desc": "Raw health grows fastest: big meaty mutants.", "color": "ff6a6a",
+				 "rule": "flood", "rule_name": "Flood", "rule_desc": "The field floods but for one lane a wave: packs funnel into it, a mutant bigger."},
 }
+
+
+## v0.9.28 (E2): rival factions, in pairs within a theme. Kills on one's turf cost the other a share of
+## the reputation (Balance.RIVAL_REP_SHARE; never a level), and a faction at level 4 sells its rival's
+## exotic blueprints at RIVAL_EXOTIC_MULT x the favor. The Reel Cult has no rival.
+const RIVALS := {
+	"hagglers": "mallrats", "mallrats": "hagglers",
+	"rust": "ironsides", "ironsides": "rust",
+	"tinkers": "slaggers", "slaggers": "tinkers",
+	"glow": "choir", "choir": "glow",
+	"neon": "storm", "storm": "neon",
+	"sewer": "ranchers", "ranchers": "sewer",
+	"spores": "gluttons", "gluttons": "spores",
+}
+
+
+static func rival_of(fac: String) -> String:
+	return String(RIVALS.get(fac, ""))
+
+
+## v0.9.28: a theme's run rule, by destination.
+static func rule_of(dest: String) -> String:
+	var th := String(DESTINATIONS.get(dest, {}).get("theme", "balanced"))
+	return String(THEMES.get(th, {}).get("rule", ""))
 const THEME_ORDER := ["balanced", "armor", "shield", "health"]
 
 # ======================================================================= factions
@@ -360,20 +389,17 @@ const OPEN_PLOTS_AT_START := 2
 const UPGRADES := {
 	"workbench":  {"name": "Workbench", "where": "shack", "max": 8, "icon": "icon_bench",
 				   "desc": "Crafted parts roll higher qualities.", "cost": {"cash": [250, 1.7], "scrap": 5}},
+	# v0.9.27: the Spice Rack, Sugar Press, Stock Pot and Flavor Overdrive folded into the kitchen's levels
 	"kitchen":    {"name": "Sauce Kitchen", "where": "shack", "max": 8, "icon": "icon_kitchen",
-				   "desc": "More brewing pots (1 + level/2) and faster brews.", "cost": {"cash": [200, 1.6], "bits": 6}, "band": "bits"},
-	"freezer":    {"name": "Freezer", "where": "shack", "max": 5, "icon": "icon_freezer",
-				   "desc": "Each level halves how fast raw meat spoils.", "cost": {"cash": [300, 1.7], "scrap": 8, "chem": 4}},
+				   "desc": "More brewing pots (1 + level/2), faster brews, and the taste dials reach 1 further every 2 levels (to 3). Levels 9 and 10 raise the taste ceiling past 5.", "cost": {"cash": [250, 1.6], "bits": 6, "chem": 3}, "band": "bits"},
+	# v0.9.27: the Freezer folded into the Pantry
 	"pantry":     {"name": "Pantry", "where": "shack", "max": 8, "icon": "icon_pantry",
-				   "desc": "+20 ingredient storage per type per level (+50 a level past 8).", "cost": {"cash": [150, 1.55], "bits": 4}, "band": "bits"},
+				   "desc": "+20 ingredient storage per type per level (+50 a level past 8), and each of the first 5 levels halves how fast raw meat spoils.", "cost": {"cash": [200, 1.6], "bits": 4, "chem": 2}, "band": "bits"},
 	"shed":       {"name": "Storage Shed", "where": "yard", "max": 8, "icon": "icon_shed",
 				   "desc": "+150 storage for each material per level (+600 a level past 8).", "cost": {"cash": [200, 1.55], "scrap": 8}, "band": "scrap"},
-	"vat_scrap":  {"name": "Scrap Sifter", "where": "yard", "max": 10, "icon": "icon_scrap",
-				   "desc": "Sifts +6 Scrap Metal per hour per level (+18 a level past 10).", "cost": {"cash": [300, 1.5], "scrap": 6}, "band": "scrap"},
-	"vat_bits":   {"name": "Rendering Vat", "where": "yard", "max": 10, "icon": "icon_bits",
-				   "desc": "Renders +6 Mutant Bits per hour per level (+18 a level past 10).", "cost": {"cash": [300, 1.5], "bits": 6}, "band": "bits"},
-	"vat_chem":   {"name": "Sludge Drip", "where": "yard", "max": 10, "icon": "icon_chem",
-				   "desc": "Drips +6 Chemicals per hour per level (+18 a level past 10).", "cost": {"cash": [300, 1.5], "chem": 6}, "band": "chem"},
+	# v0.9.27: the Scrap Sifter, Rendering Vat and Sludge Drip folded into one Salvage Yard
+	"yard":       {"name": "Salvage Yard", "where": "yard", "max": 10, "icon": "icon_scrap",
+				   "desc": "Sifts, renders and drips +6 of every material per hour per level (+18 a level past 10).", "cost": {"cash": [700, 1.5], "scrap": 5, "bits": 5, "chem": 5}, "band": ["scrap", "bits", "chem"]},
 	"catnip":     {"name": "Catnip Plant", "where": "yard", "max": 10, "icon": "icon_catnip",
 				   "desc": "Cats arrive 25% faster per level.", "cost": {"cash": [100, 1.55], "bits": 3}, "band": "bits"},
 	"smoker":     {"name": "Smoker", "where": "garage", "max": 10, "icon": "icon_smoker",
@@ -382,35 +408,51 @@ const UPGRADES := {
 				   "desc": "Range: reach farther destinations.", "cost": {"cash": [500, 2.2], "scrap": 20}},
 	"counter":    {"name": "Serving Counter", "where": "garage", "max": 10, "icon": "icon_counter",
 				   "desc": "Every cut sells for 5% more per level.", "cost": {"cash": [200, 1.55], "bits": 5}, "band": "bits"},
-	"taste_spicy":  {"name": "Spice Rack", "where": "kitchen", "max": 3, "icon": "icon_kitchen",
-				     "desc": "Lets you dial Spicy up or down by 1 more per level.", "cost": {"cash": [300, 1.9], "chem": 5}},
-	"taste_sweet":  {"name": "Sugar Press", "where": "kitchen", "max": 3, "icon": "icon_kitchen",
-				     "desc": "Lets you dial Sweet up or down by 1 more per level.", "cost": {"cash": [300, 1.9], "bits": 5}},
-	"taste_savory": {"name": "Stock Pot", "where": "kitchen", "max": 3, "icon": "icon_kitchen",
-				     "desc": "Lets you dial Savory up or down by 1 more per level.", "cost": {"cash": [300, 1.9], "scrap": 5}},
-	"cap_breaker":  {"name": "Flavor Overdrive", "where": "kitchen", "max": 2, "icon": "icon_kitchen",
-				     "desc": "Raises the taste ceiling past 5 for extreme fads.", "cost": {"cash": [4000, 3.0], "chem": 40}},
+	# v0.9.29 (F1): cats wear no parts; their trip strength is this building's level (and their coat and trait)
+	"crew":         {"name": "Crew Training", "where": "cats", "max": 10, "icon": "icon_cat",
+				     "desc": "Every crew cat holds 2 threat levels more on its expeditions per level.", "cost": {"cash": [400, 1.6], "bits": 6, "scrap": 4}},
 	"cat_queue":    {"name": "Bigger Counter", "where": "cats", "max": 6, "icon": "icon_cat",
 				     "desc": "+5 cats can wait in line per level.", "cost": {"cash": [150, 1.6], "scrap": 3}, "band": "scrap"},
 	# v0.9.7: high-fives the cat on the counter by itself, at half the rate cats arrive
 	"five_machine": {"name": "High-Five Machine", "where": "cats", "max": 1, "icon": "icon_cat",
-				     "desc": "A spring-loaded paw high-fives the cat on the counter by itself, at half the rate cats arrive (offline too). Switch it off at the counter to keep cats for hiring.",
+				     "desc": "A spring-loaded paw high-fives the cat on the counter by itself, at half the rate cats arrive (offline too). Pick the coats it stops at, to hire them.",
 				     "cost": {"cash": [3000, 1.0], "scrap": 40, "bits": 20}},
 }
 
-## v0.8.2: the second band. A building with "band" (its material) goes BAND_LEVELS past its max.
-## Level max+k-1 -> max+k costs the last first-band level's Sprinkles x BAND_CASH_MULT x
-## BAND_CASH_STEP^(k-1), plus BAND_MAT_PER_LEVEL x k of its material and BAND_SHARDS_PER_LEVEL x k shards.
-const BAND_LEVELS := 10
+## v0.9.27: buildings folded away. A save that had them gets their Sprinkles back (the materials are
+## spent); the three vats' levels become the Salvage Yard's (the highest of the three).
+const RETIRED_UPGRADES := {
+	"freezer":      {"name": "Freezer", "cost": {"cash": [300, 1.7], "scrap": 8, "chem": 4}, "max": 5, "into": "pantry"},
+	"vat_scrap":    {"name": "Scrap Sifter", "cost": {"cash": [300, 1.5], "scrap": 6}, "max": 10, "band": "scrap", "into": "yard"},
+	"vat_bits":     {"name": "Rendering Vat", "cost": {"cash": [300, 1.5], "bits": 6}, "max": 10, "band": "bits", "into": "yard"},
+	"vat_chem":     {"name": "Sludge Drip", "cost": {"cash": [300, 1.5], "chem": 6}, "max": 10, "band": "chem", "into": "yard"},
+	"taste_spicy":  {"name": "Spice Rack", "cost": {"cash": [300, 1.9], "chem": 5}, "max": 3, "into": "kitchen"},
+	"taste_sweet":  {"name": "Sugar Press", "cost": {"cash": [300, 1.9], "bits": 5}, "max": 3, "into": "kitchen"},
+	"taste_savory": {"name": "Stock Pot", "cost": {"cash": [300, 1.9], "scrap": 5}, "max": 3, "into": "kitchen"},
+	"cap_breaker":  {"name": "Flavor Overdrive", "cost": {"cash": [4000, 3.0], "chem": 40}, "max": 2, "into": "kitchen"},
+}
+
+## v0.8.2: the second band. A building with "band" (its material, or a list of them) goes BAND_LEVELS
+## past its max (v0.9.27: six levels, was ten; no Shards). Level max+k-1 -> max+k costs the last
+## first-band level's Sprinkles x BAND_CASH_MULT x BAND_CASH_STEP^(k-1), plus BAND_MAT_PER_LEVEL x k
+## of each of its materials.
+const BAND_LEVELS := 6
 const BAND_CASH_MULT := 2.0
 const BAND_CASH_STEP := 1.25
 const BAND_MAT_PER_LEVEL := 60
-const BAND_SHARDS_PER_LEVEL := 5
 
 
 static func upgrade_top(id: String) -> int:
 	var u: Dictionary = UPGRADES[id]
 	return int(u["max"]) + (BAND_LEVELS if u.has("band") else 0)
+
+
+## The materials a building's second band asks for.
+static func band_mats(id: String) -> Array:
+	var b = UPGRADES[id].get("band", null)
+	if b == null:
+		return []
+	return b.duplicate() if b is Array else [String(b)]
 
 
 ## The cost of the next level from `level` (>= max) in the second band.
@@ -420,8 +462,8 @@ static func band_cost(id: String, level: int) -> Dictionary:
 	var k := level - mx + 1
 	var last: Dictionary = cost_at(u["cost"], mx - 1)
 	var out := {"cash": int(round(float(last.get("cash", 0)) * BAND_CASH_MULT * pow(BAND_CASH_STEP, k - 1)))}
-	out[String(u["band"])] = BAND_MAT_PER_LEVEL * k
-	out["shards"] = BAND_SHARDS_PER_LEVEL * k
+	for m in band_mats(id):
+		out[String(m)] = BAND_MAT_PER_LEVEL * k
 	return out
 
 
@@ -458,10 +500,25 @@ const CREW_PERKS := {
 	"hairless": {"text": "Twice the sauce ingredients", "short": "2x ingredients", "ingredients": 1.0},
 	"calico":   {"text": "1 in 4 ingredients it finds is a rare one", "short": "Rare ingredients", "rare_share": 0.25},
 	"tuxedo":   {"text": "Finds set pieces twice as often", "short": "2x set pieces", "sets": 1.0},
-	"radiant":  {"text": "Mutagen from elites from threat 10 (not 15), twice as often", "short": "Mutagen from threat 10", "mutagen_from": 10, "mutagen": 1.0},
+	"radiant":  {"text": "Elite Chemicals from threat 10 (not 15), twice as often", "short": "Chemicals from threat 10", "mutagen_from": 10, "mutagen": 1.0},
 	"hoarder":  {"text": "Exotic materials drop twice as often on its trips", "short": "2x exotic materials", "exo": 1.0},
 	"eldritch": {"text": "Finds keystones twice as often", "short": "2x keystones", "keys": 1.0},
 }
+
+## v0.9.29 (F1): a cat rolls one trait when it's hired; with its coat's knack, it's what makes cats differ.
+##   hold: threat levels it holds more (or fewer); hold_theme: more on that theme's maps;
+##   meat / crates: more of those on its trips; pace_short / pace_long: faster 15- and 60-minute / 4- and 8-hour trips.
+const CREW_TRAITS := {
+	"brave":     {"name": "Brave",     "text": "Holds 2 threat levels more", "hold": 2.0},
+	"glutton":   {"name": "Glutton",   "text": "Brings home 50% more meat, holds 1 level less", "meat": 0.5, "hold": -1.0},
+	"scrounger": {"name": "Scrounger", "text": "Finds 50% more salvage crates", "crates": 0.5},
+	"sprinter":  {"name": "Sprinter",  "text": "Short trips (15 and 60 minutes) get half again as many kills", "pace_short": 1.5},
+	"nightcat":  {"name": "Nightcat",  "text": "Long trips (4 and 8 hours) get a third more kills", "pace_long": 1.34},
+	"plated":    {"name": "Plated",    "text": "Holds 3 levels more on the Armor maps", "hold_theme": "armor", "hold_bonus": 3.0},
+	"shielded":  {"name": "Shielded",  "text": "Holds 3 levels more on the Shield maps", "hold_theme": "shield", "hold_bonus": 3.0},
+	"wader":     {"name": "Wader",     "text": "Holds 3 levels more on the Health maps", "hold_theme": "health", "hold_bonus": 3.0},
+}
+const TRAIT_ORDER := ["brave", "glutton", "scrounger", "sprinter", "nightcat", "plated", "shielded", "wader"]
 
 const CREW_NAMES := ["Whiskers", "Mittens", "Biscuit", "Cinder", "Soot", "Ember", "Gristle", "Marrow",
 	"Smudge", "Clawdia", "Pickles", "Rusty", "Chonk", "Sizzle", "Brisket", "Tater", "Ash", "Mr. Bones",

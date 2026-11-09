@@ -86,9 +86,9 @@ func _part(lane: String, tier: int, q := 2) -> Dictionary:
 func _identity() -> void:
 	# (v0.7.3 runs these checks too: whichever build this is keeps its own folder and file)
 	var dir := String(ProjectSettings.get_setting("application/config/custom_user_dir_name"))
-	check(dir in ["MalevolentMeatMaster_v072", "MalevolentMeatMaster_v073", "MalevolentMeatMaster_v074", "MalevolentMeatMaster_v075", "MalevolentMeatMaster_v076", "MalevolentMeatMaster_v077", "MalevolentMeatMaster_v078", "MalevolentMeatMaster_v079", "MalevolentMeatMaster_v0710", "MalevolentMeatMaster_v0711", "MalevolentMeatMaster_v0712", "MalevolentMeatMaster_v080", "MalevolentMeatMaster_v081", "MalevolentMeatMaster_v082", "MalevolentMeatMaster_v083", "MalevolentMeatMaster_v084", "MalevolentMeatMaster_v085", "MalevolentMeatMaster_v086", "MalevolentMeatMaster_v087", "MalevolentMeatMaster_v088", "MalevolentMeatMaster_v089", "MalevolentMeatMaster_v090", "MalevolentMeatMaster_v091", "MalevolentMeatMaster_v092", "MalevolentMeatMaster_v093", "MalevolentMeatMaster_v094", "MalevolentMeatMaster_v095", "MalevolentMeatMaster_v096", "MalevolentMeatMaster_v097", "MalevolentMeatMaster_v098", "MalevolentMeatMaster_v099", "MalevolentMeatMaster_v0910", "MalevolentMeatMaster_v0911", "MalevolentMeatMaster_v0912", "MalevolentMeatMaster_v0913", "MalevolentMeatMaster_v0914", "MalevolentMeatMaster_v0915", "MalevolentMeatMaster_v0916", "MalevolentMeatMaster_v0917", "MalevolentMeatMaster_v0918", "MalevolentMeatMaster_v0919", "MalevolentMeatMaster_v0920", "MalevolentMeatMaster_v0921", "MalevolentMeatMaster_v0922", "MalevolentMeatMaster_v0923", "MalevolentMeatMaster_v0924", "MalevolentMeatMaster_v0925"] and GameState.SAVE_PATH == "user://meatmaster_%s_save.json" % dir.trim_prefix("MalevolentMeatMaster_"),
+	check(dir in ["MalevolentMeatMaster_v072", "MalevolentMeatMaster_v073", "MalevolentMeatMaster_v074", "MalevolentMeatMaster_v075", "MalevolentMeatMaster_v076", "MalevolentMeatMaster_v077", "MalevolentMeatMaster_v078", "MalevolentMeatMaster_v079", "MalevolentMeatMaster_v0710", "MalevolentMeatMaster_v0711", "MalevolentMeatMaster_v0712", "MalevolentMeatMaster_v080", "MalevolentMeatMaster_v081", "MalevolentMeatMaster_v082", "MalevolentMeatMaster_v083", "MalevolentMeatMaster_v084", "MalevolentMeatMaster_v085", "MalevolentMeatMaster_v086", "MalevolentMeatMaster_v087", "MalevolentMeatMaster_v088", "MalevolentMeatMaster_v089", "MalevolentMeatMaster_v090", "MalevolentMeatMaster_v091", "MalevolentMeatMaster_v092", "MalevolentMeatMaster_v093", "MalevolentMeatMaster_v094", "MalevolentMeatMaster_v095", "MalevolentMeatMaster_v096", "MalevolentMeatMaster_v097", "MalevolentMeatMaster_v098", "MalevolentMeatMaster_v099", "MalevolentMeatMaster_v0910", "MalevolentMeatMaster_v0911", "MalevolentMeatMaster_v0912", "MalevolentMeatMaster_v0913", "MalevolentMeatMaster_v0914", "MalevolentMeatMaster_v0915", "MalevolentMeatMaster_v0916", "MalevolentMeatMaster_v0917", "MalevolentMeatMaster_v0918", "MalevolentMeatMaster_v0919", "MalevolentMeatMaster_v0920", "MalevolentMeatMaster_v0921", "MalevolentMeatMaster_v0922", "MalevolentMeatMaster_v0923", "MalevolentMeatMaster_v0924", "MalevolentMeatMaster_v0925", "MalevolentMeatMaster_v0926", "MalevolentMeatMaster_v0927", "MalevolentMeatMaster_v0928", "MalevolentMeatMaster_v0929", "MalevolentMeatMaster_v0930", "MalevolentMeatMaster_v0931"] and GameState.SAVE_PATH == "user://meatmaster_%s_save.json" % dir.trim_prefix("MalevolentMeatMaster_"),
 		"this build keeps its own save folder and file (%s)" % dir)
-	check(str(GameState.OLD_SAVES[0][0]) in ["v0.7.1", "v0.7.2", "v0.7.3", "v0.7.4", "v0.7.5", "v0.7.6", "v0.7.7", "v0.7.8", "v0.7.9", "v0.7.10", "v0.7.11", "v0.7.12", "v0.8.0", "v0.8.1", "v0.8.2", "v0.8.3", "v0.8.4", "v0.8.5", "v0.8.6", "v0.8.7", "v0.8.8", "v0.8.9", "v0.9.0", "v0.9.1", "v0.9.2", "v0.9.3", "v0.9.4", "v0.9.5", "v0.9.6", "v0.9.7", "v0.9.8", "v0.9.9", "v0.9.10", "v0.9.11", "v0.9.12", "v0.9.13", "v0.9.14", "v0.9.15", "v0.9.16", "v0.9.17", "v0.9.18", "v0.9.19", "v0.9.20", "v0.9.21", "v0.9.22", "v0.9.23", "v0.9.24"] and str(GameState.OLD_SAVES[0][1]) != dir, "the newest older build's save is the first one offered for import (%s)" % str(GameState.OLD_SAVES[0][0]))
+	check(str(GameState.OLD_SAVES[0][0]) in ["v0.7.1", "v0.7.2", "v0.7.3", "v0.7.4", "v0.7.5", "v0.7.6", "v0.7.7", "v0.7.8", "v0.7.9", "v0.7.10", "v0.7.11", "v0.7.12", "v0.8.0", "v0.8.1", "v0.8.2", "v0.8.3", "v0.8.4", "v0.8.5", "v0.8.6", "v0.8.7", "v0.8.8", "v0.8.9", "v0.9.0", "v0.9.1", "v0.9.2", "v0.9.3", "v0.9.4", "v0.9.5", "v0.9.6", "v0.9.7", "v0.9.8", "v0.9.9", "v0.9.10", "v0.9.11", "v0.9.12", "v0.9.13", "v0.9.14", "v0.9.15", "v0.9.16", "v0.9.17", "v0.9.18", "v0.9.19", "v0.9.20", "v0.9.21", "v0.9.22", "v0.9.23", "v0.9.24", "v0.9.25", "v0.9.26", "v0.9.27", "v0.9.28", "v0.9.29", "v0.9.30"] and str(GameState.OLD_SAVES[0][1]) != dir, "the newest older build's save is the first one offered for import (%s)" % str(GameState.OLD_SAVES[0][0]))
 
 
 # ----------------------------------------------------------------------- crew parts: their own cat
@@ -96,69 +96,40 @@ func _crew_marks() -> void:
 	var G := GameState
 	_fresh()
 	var a := G.hire_cat()
-	var b := G.hire_cat()
 	var pa := _part("lance", 2)
-	var pb := _part("fan", 2)
 	G.crew_assign(int(a["id"]), int(pa["uid"]))
-	G.crew_assign(int(b["id"]), int(pb["uid"]))
 	var ra := ItemRow.make(pa)
-	var rb := ItemRow.make(pb)
 	add_child(ra)
-	add_child(rb)
 	await _frames(1)
 	var ma := ra.marks.get_node_or_null("mark_crew") as TextureRect
-	var mb := rb.marks.get_node_or_null("mark_crew") as TextureRect
-	check(ma != null and mb != null and ra.crew_id == int(a["id"]) and rb.crew_id == int(b["id"]), "a part a cat wears is marked with that cat")
-	check(ma.texture == Art.frame_texture(WorldDB.CATS["tuxedo"]["art"], 0) and mb.texture == Art.frame_texture(WorldDB.CATS["calico"]["art"], 0) and ma.texture != mb.texture,
-		"the marker is the wearer's own picture (tuxedo, calico), not one icon for all")
-	check(ma.custom_minimum_size.x >= 20.0, "(and big enough to tell them apart)")
-	check(ra.tooltip_text.contains("Worn by %s" % a["name"]) and ra.tooltip_text.contains("can't be scrapped"), "the tip names the cat and says it can't be scrapped")
+	check(ma == null and ra.crew_id == 0 and not ra.tooltip_text.contains("Worn by"), "v0.9.29: no part is a cat's, so nothing wears the crew mark")
 	ra.queue_free()
-	rb.queue_free()
 
 
-# ----------------------------------------------------------------------- never scrapped
+# ----------------------------------------------------------------------- scrapping (v0.9.29: no cat holds a part back)
 func _no_scrap() -> void:
 	var G := GameState
 	_fresh()
 	var home := G.hire_cat()
 	var away := G.hire_cat()
-	var ph := _part("lance", 1, 1)       # junk-ish, so every mass route would take it
+	var ph := _part("lance", 1, 1)
 	var pa := _part("fan", 1, 1)
-	var mod := _part("gusher", 1, 1)    # (v0.9.7: a second part on the cat at home, where a tank mod was)
 	G.crew_assign(int(home["id"]), int(ph["uid"]))
-	G.crew_assign(int(home["id"]), int(mod["uid"]))
 	G.crew_assign(int(away["id"]), int(pa["uid"]))
 	G.crew_send(int(away["id"]), "outskirts", 2, 60)
-	var uids := [int(ph["uid"]), int(pa["uid"]), int(mod["uid"])]
-	var ok := true
-	for u in uids:
-		var it := G.find_item(u)
-		if G.can_scrap(it) or G.mass_scrap_ok(it) or G.scrap(u) != 0 or G.find_item(u).is_empty():
-			ok = false
-	check(ok, "a part (or tank mod) on a cat at home or away can't be scrapped one at a time")
-	G.scrap_many(uids)
-	check(uids.all(func(u): return not G.find_item(u).is_empty()), "nor mass-scrapped")
-	G.loot_filter = G._sanitize_loot_filter({"on": true, "tiers": [4]})
-	G.salvage_by_filter()
-	check(uids.all(func(u): return not G.find_item(u).is_empty()), "nor salvaged by the loot filter's SALVAGE NOW")
-	G.reset_loot_filter()
+	var uids := [int(ph["uid"]), int(pa["uid"])]
+	check(uids.all(func(u): return G.can_scrap(G.find_item(u)) and G.mass_scrap_ok(G.find_item(u))), "parts offered to cats stay free: they can be scrapped (v0.9.29: cats wear none)")
 	var hub = load("res://scenes/hub.tscn").instantiate()
 	add_child(hub)
 	await _frames(3)
 	hub.show_tab(hub.TAB_LOADOUT)
 	await _frames(2)
 	var tab: LoadoutTab = hub.loadout_tab
-	tab._show.select(tab._show_ids.find("crew"))
-	tab._show.item_selected.emit(tab._show_ids.find("crew"))        # ON THE CREW
-	await _frames(2)
-	tab._refresh_mass()
-	check(not tab._mass_uids.any(func(u): return uids.has(int(u))) and tab._mass.disabled, "SCRAP SHOWN on the crew's parts has nothing to scrap")
-	# (v0.9.17: SCRAP JUNK is gone; SCRAP SHOWN is the one bulk scrap, and the crew's parts are never in its list)
+	check(not tab._show_ids.has("crew") and not RefineTab.SHOW_IDS.has("crew"), "the SHOW filters have no ON THE CREW any more")
 	tab._select({"kind": "item", "uid": int(ph["uid"])})
 	await _frames(2)
 	var txt := _text(tab._details)
-	check(not txt.contains("SCRAP  +") and not txt.contains("BREAK DOWN") and txt.contains("CAN'T BE SCRAPPED"), "its details offer no SCRAP and say why")
+	check(not txt.contains("CAN'T BE SCRAPPED"), "its details don't say a cat holds it")
 	hub.queue_free()
 	await _frames(2)
 	G.crew_recall(int(away["id"]))

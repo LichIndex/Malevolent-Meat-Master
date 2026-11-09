@@ -14,7 +14,7 @@ extends RefCounted
 
 const SUBS := ["CRAFT", "SETS", "REFINE", "BENCH"]
 const CRAFT_SLOTS := ["line", "nozzle", "chassis", "pump", "igniter", "filter", "shroud"]
-const RUNG_NAMES := ["SPRINKLES", "+ MATERIALS", "+ SHARDS"]
+const RUNG_NAMES := ["SPRINKLES", "+ MATERIALS", "+ FAVOR"]
 
 var sub := "CRAFT"
 var craft_slot := "line"
@@ -36,7 +36,7 @@ func build(kit: PanelKit) -> void:
 
 
 func _wallet_line() -> String:
-	return "%d shards · %d mutagen · %d flux" % [GameState.shards, GameState.mutagen, GameState.flux]
+	return "%d chemicals · favor with %d factions" % [int(GameState.mats.get("chem", 0.0)), GameState.favor.keys().filter(func(f): return float(GameState.favor[f]) >= 1.0).size()]
 
 
 # ----------------------------------------------------------------------- craft
@@ -62,17 +62,17 @@ func _craft(kit: PanelKit) -> void:
 	var tiers := HBoxContainer.new()
 	tiers.add_theme_constant_override("separation", 3)
 	kit.add_child(tiers)
-	for t in range(1, 5):
+	for t in range(1, TierTable.TOP + 1):
 		var tb := UITheme.button("T%d" % t)
 		tb.toggle_mode = true
 		tb.set_pressed_no_signal(t == craft_tier)
 		tb.disabled = t > top
 		tb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		tb.custom_minimum_size = Vector2(0, 34)
-		tb.tooltip_text = "Tier %d" % t if t <= top else "Tier %d unlocks at best threat %d" % [t, int(Balance.TIER_UNLOCK[t])]
+		tb.tooltip_text = ("Tier %d" % t if t < 5 else "Tier 5: crafted only, never found") if t <= top else "Tier %d unlocks at best threat %d%s" % [t, int(Balance.TIER_UNLOCK[t]), " (crafted only)" if t == 5 else ""]
 		tb.pressed.connect(_pick_tier.bind(t))
 		tiers.add_child(tb)
-	if top < 4:
+	if top < TierTable.TOP:
 		kit.note("T%d UNLOCKS AT BEST THREAT %d." % [top + 1, int(Balance.TIER_UNLOCK[top + 1])])
 	# the lanes
 	for lane in ItemDB.lanes_for_slot(craft_slot):
@@ -146,8 +146,8 @@ func _owns_piece_of(sid: String) -> bool:
 
 func _sets(kit: PanelKit) -> void:
 	kit.header("Set blueprints", UITheme.SHARDS, "icon_shards",
-		"%d blueprint shards · break down set pieces for more" % GameState.shards)
-	kit.note("A BLUEPRINT COSTS %d SHARDS AND LETS YOU CRAFT THAT PIECE FOREVER. CRAFTED PIECES ROLL A RANDOM LANE OF THEIR SLOT AT YOUR BEST TIER (T%d)." % [Balance.SET_BLUEPRINT_COST, GameState.max_craft_tier()], UITheme.TEXT)
+		"favor with a set's faction buys its blueprints · break down set pieces for more")
+	kit.note("A BLUEPRINT COSTS %d FAVOR WITH THE SET'S FACTION (ITS HOME MAP'S; v0.9.26: IT WAS SHARDS) AND LETS YOU CRAFT THAT PIECE FOREVER, ON ITS OWN LANE, AT YOUR BEST TIER (T%d)." % [Balance.SET_BLUEPRINT_COST, GameState.max_craft_tier()], UITheme.TEXT)
 	var by_build := {}
 	var order := []
 	for sid in SetDB.SETS:
@@ -200,8 +200,8 @@ func _set_block(kit: PanelKit, sid: String) -> void:
 			n.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 			row.add_child(n)
 		else:
-			var bb := kit.action(label, {"shards": Balance.SET_BLUEPRINT_COST}, _buy_bp.bind(piece), true, ItemDB.SLOT_ICONS[pd["slot"]])     # (the page is the blueprints: no "BLUEPRINT")
-			bb.tooltip_text = "The %s blueprint, for the %s slot, for %d Blueprint Shards: craft it forever after." % [pd["name"], ItemDB.SLOT_NAMES[pd["slot"]], Balance.SET_BLUEPRINT_COST]
+			var bb := kit.action(label, GameState.set_blueprint_cost(piece), _buy_bp.bind(piece), true, ItemDB.SLOT_ICONS[pd["slot"]])     # (the page is the blueprints: no "BLUEPRINT")
+			bb.tooltip_text = "The %s blueprint, for the %s slot, for %s: craft it forever after." % [pd["name"], ItemDB.SLOT_NAMES[pd["slot"]], GameState.cost_text(GameState.set_blueprint_cost(piece))]
 			bb.reparent(row)
 			bb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		row.add_child(_owned_badge(piece, pd))
@@ -219,12 +219,12 @@ func _owned_badge(piece: String, pd: Dictionary) -> HBoxContainer:
 	var box := HBoxContainer.new()
 	box.name = "Owned"
 	box.add_theme_constant_override("separation", 2)
-	box.custom_minimum_size = Vector2(58, 0)
+	box.custom_minimum_size = Vector2(64, 0)
 	box.mouse_filter = Control.MOUSE_FILTER_PASS
 	box.set_meta("tier", best)
 	box.set_meta("count", n)
 	var col := ItemDB.tier_color(best) if best >= 0 else UITheme.TEXT_DIM
-	for t in range(1, 5):
+	for t in range(1, TierTable.TOP + 1):
 		var pip := ColorRect.new()
 		pip.custom_minimum_size = Vector2(5, 14)
 		pip.size_flags_vertical = Control.SIZE_SHRINK_CENTER
@@ -372,7 +372,7 @@ func refine_mutate(kit: PanelKit, it: Dictionary) -> void:
 		kit.action(bl, GameState.mutate_cost(it), _mutate.bind(uid))
 		_favor_action(kit, it, "BEHAVIOR FOR %s FAVOR", true, _favor_mutate.bind(uid))
 	else:
-		kit.note("MUTATE (REROLL THE BEHAVIOR WITH MUTAGEN) NEEDS MUTATED QUALITY OR BETTER.")
+		kit.note("BEHAVIOR (REROLL IT WITH CHEMICALS) NEEDS MUTATED QUALITY OR BETTER.")
 
 
 ## v0.8.2: TEMPER (+1 to +10) on Malevolent T4 parts.
@@ -387,7 +387,7 @@ func refine_temper(kit: PanelKit, it: Dictionary) -> void:
 	if lv >= Balance.TEMPER_MAX:
 		kit.note("TEMPERED +%d: STATS AND ROLLS x%.3f. FULLY TEMPERED." % [lv, GameState.temper_mult(it)], UITheme.GOOD)
 		return
-	kit.note("TEMPERED +%d: STATS AND ROLLS x%.3f. +%d MAKES IT x%.3f. SPRINKLES AND MUTAGEN CLIMB x%.1f A LEVEL." % [lv, GameState.temper_mult(it), lv + 1, GameState.temper_next_mult(it), Balance.TEMPER_CASH_STEP], UITheme.TEXT)
+	kit.note("TEMPERED +%d: STATS AND ROLLS x%.3f. +%d MAKES IT x%.3f. SPRINKLES AND CHEMICALS CLIMB x%.1f A LEVEL." % [lv, GameState.temper_mult(it), lv + 1, GameState.temper_next_mult(it), Balance.TEMPER_CASH_STEP], UITheme.TEXT)
 	var b := kit.action("TEMPER TO +%d" % (lv + 1), GameState.temper_cost(it), _temper.bind(uid))
 	b.name = "TemperButton"
 

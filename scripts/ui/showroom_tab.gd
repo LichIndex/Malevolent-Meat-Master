@@ -264,7 +264,7 @@ func _ad(ad: Dictionary) -> void:
 	k.add_child(links)
 	var sbp := UITheme.button("SET BLUEPRINTS")
 	sbp.name = "GoSets"
-	sbp.tooltip_text = "Craft > Set Blueprints: buy %s blueprints with Blueprint Shards." % BuildAds.set_label(ad)
+	sbp.tooltip_text = "Craft > Set Blueprints: buy %s blueprints with its faction's favor." % BuildAds.set_label(ad)
 	sbp.custom_minimum_size = Vector2(0, 38)
 	sbp.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	sbp.add_theme_font_size_override("font_size", 15)
@@ -333,7 +333,7 @@ func _order(k: PanelKit, ad: Dictionary, col: Color) -> void:
 	pt.name = "Plan"
 	pt.add_theme_font_size_override("normal_font_size", 16)
 	var tgt := GameState.ad_target_slot(ad)
-	k.add_child(_wrap(("EACH RUN IT GOES WHERE THE NEXT STEP DROPS AND BUYS THAT PLACE'S TARGETED-LOOT PICK FOR THE %s (%d SHARDS, IF IT ISN'T TODAY'S FEATURED SLOT ALREADY). " % [
+	k.add_child(_wrap(("EACH RUN IT GOES WHERE THE NEXT STEP DROPS AND BUYS THAT PLACE'S TARGETED-LOOT PICK FOR THE %s (%d FAVOR WITH THE PLACE'S FACTION, IF IT ISN'T TODAY'S FEATURED SLOT ALREADY). " % [
 		String(ItemDB.SLOT_NAMES[tgt]).to_upper(), EndgameDB.TARGET_PICK_SHARDS] if tgt != "" else "EVERY LANE IS IN AT YOUR TOP TIER, SO IT BUYS NO TARGETED-LOOT PICKS. ") +
 		"YOUR LOADOUT IS YOURS: IT FIGHTS WITH WHAT YOU WEAR.", 15, UITheme.TEXT_DIM))
 	# v0.7.12: what the pig (v0.8.2: or the chosen cat) wears against the ad, and PUT IT ON
@@ -348,16 +348,8 @@ func _order(k: PanelKit, ad: Dictionary, col: Color) -> void:
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 8)
 	k.add_child(row)
-	# v0.8.2: who it's for (you or a cat on the crew)
-	var fb := UITheme.button("FOR: %s" % who)
-	fb.name = "OrderFor"
-	fb.custom_minimum_size = Vector2(150, 42)
-	fb.add_theme_font_size_override("font_size", 15)
-	fb.clip_text = true
-	fb.disabled = GameState.crew.is_empty()
-	fb.tooltip_text = "Who the build is for: you, or a cat on the crew (press to go round them). The 8-Ball farms, crafts and puts the parts on whoever it's for." if not GameState.crew.is_empty() else "Hire cats at the cat counter to order builds for them too."
-	fb.pressed.connect(_cycle_for)
-	row.add_child(fb)
+	# (v0.8.2's FOR: you / a cat went in v0.9.29: cats wear no parts, so every order is yours)
+	order_for = 0
 	var label := "ORDER IT" if order_for <= 0 else "ORDER IT FOR %s" % who
 	var tip := "Hand this ad to the Magic 8-Ball for %s (hired for free if it isn't yet). Switch it on with B or on the Map tab." % who.to_lower()
 	if pos == 0:
@@ -397,7 +389,7 @@ func _order(k: PanelKit, ad: Dictionary, col: Color) -> void:
 	cb.add_theme_font_size_override("font_size", 16)
 	cb.clip_text = true
 	cb.disabled = steps == 0 or (order_for > 0 and GameState.crew_away(GameState.find_crew(order_for)))
-	cb.tooltip_text = "Craft everything this build still lacks for %s that you can make and afford now: set pieces (buying their blueprints with shards), lane parts at your top tier, re-forging set pieces onto the build's lanes, the exotic upgrade and the mutations it seeks. It spends freely (no reserve) and locks what it makes." % who.to_lower()
+	cb.tooltip_text = "Craft everything this build still lacks for %s that you can make and afford now: set pieces (buying their blueprints with the set's faction's favor), lane parts at your top tier, re-forging set pieces onto the build's lanes, the exotic upgrade and the mutations it seeks. It spends freely (no reserve) and locks what it makes." % who.to_lower()
 	cb.pressed.connect(_on_craft.bind(ad["id"]))
 	row.add_child(cb)
 	if pos >= 0:                                 # v0.8.8: the order's loadout
@@ -450,14 +442,6 @@ func _on_order(id: String) -> void:
 	_rebuild()
 
 
-## v0.8.2: you, then each cat on the crew.
-func _cycle_for() -> void:
-	var r := GameState.order_recipients()
-	order_for = int(r[(r.find(order_for) + 1) % r.size()])
-	Sfx.play("ui_click", -8.0)
-	_rebuild()
-
-
 func _on_put_on(id: String) -> void:
 	var ad := BuildAds.get_ad(id)
 	var cat := GameState.find_crew(order_for)
@@ -479,7 +463,7 @@ func _on_craft(id: String) -> void:
 	var ad := BuildAds.get_ad(id)
 	var made := GameState.craft_for_ad(ad, order_for)
 	if made.is_empty():
-		GameState.notify.emit("Nothing you can craft for the %s right now (short of Sprinkles, materials or shards?)" % ad["product"], UITheme.TEXT_DIM)
+		GameState.notify.emit("Nothing you can craft for the %s right now (short of Sprinkles, materials or favor?)" % ad["product"], UITheme.TEXT_DIM)
 	else:
 		Sfx.play("craft", -6.0)
 		GameState.notify.emit("Crafted for the %s: %s" % [ad["product"], ", ".join(PackedStringArray(made))], UITheme.GOOD)
@@ -609,7 +593,7 @@ func _custom(ad: Dictionary) -> void:
 		var cur: String = String(ad.get("mut", [])[i]) if i < (ad.get("mut", []) as Array).size() else ""
 		_pick(g, "BEHAVIOR %d" % (i + 1), "CustomMut%d" % i, mutl.map(func(m): return "NONE" if m == "" else BuildAds.mutation_name(m).to_upper()), mutl.find(cur),
 			func(j): _set_field(id, "mut:%d" % i, mutl[j]),
-			"A part behavior to seek on any part of the build (one of each is all a kit uses). Mutated and Malevolent parts roll them; Refine > MUTATE rerolls one for Mutagen, and CRAFT FOR THE ORDER does that for you.",
+			"A part behavior to seek on any part of the build (one of each is all a kit uses). Mutated and Malevolent parts roll them; Refine > MUTATE rerolls one for Chemicals, and CRAFT FOR THE ORDER does that for you.",
 			mutl.map(func(m): return "" if m == "" else String(ItemDB.BEHAVIORS[m].get("desc", ""))))
 	for i in GameState.CUSTOM_MAX_FUELS:
 		var fuels: Array = FuelDB.FUELS.keys() if i == 0 else [""] + FuelDB.FUELS.keys()     # (the first can't be none)
@@ -785,7 +769,7 @@ func _box(k: PanelKit, ad: Dictionary, col: Color) -> void:
 		mw.name = "MutLine%d" % mi
 		mw.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		mw.custom_minimum_size = Vector2(300, 0)
-		mw.tooltip_text = "%s: %s. One part with it is the whole effect (they don't stack). Mutated and Malevolent parts roll one; Refine > BEHAVIOR rolls or changes one on any part for Mutagen." % [String(m["name"]), String(ItemDB.BEHAVIORS[m["id"]].get("desc", ""))]
+		mw.tooltip_text = "%s: %s. One part with it is the whole effect (they don't stack). Mutated and Malevolent parts roll one; Refine > BEHAVIOR rolls or changes one on any part for Chemicals." % [String(m["name"]), String(ItemDB.BEHAVIORS[m["id"]].get("desc", ""))]
 		mw.mouse_filter = Control.MOUSE_FILTER_PASS
 		g.add_child(mw)
 		g.add_child(_mark(bool(m["have"]), 0))

@@ -18,7 +18,7 @@ var _sel := {"kind": "slot", "slot": "line"}
 var _filter_ids := ["", "line", "nozzle", "chassis", "pump", "igniter", "filter", "shroud", "set"]
 var _filter_i := 0
 var _show: OptionButton              # v0.6.7: all / unequipped / equipped / locked / fails the loot filter (v0.7.0: / on the crew)
-var _show_ids := ["all", "unequipped", "equipped", "crew", "locked", "unlocked", "exotic", "keystone", "filtered", "unwanted"]     # v0.9.7: + unlocked, exotics, keystones; v0.9.17: + no order wants
+var _show_ids := ["all", "unequipped", "equipped", "locked", "unlocked", "exotic", "keystone", "filtered", "unwanted"]     # (v0.9.29: ON THE CREW is gone; cats wear no parts)     # v0.9.7: + unlocked, exotics, keystones; v0.9.17: + no order wants
 var _show_i := 0
 var _tier: OptionButton
 const TIER_SETS := [[], [0], [1], [2], [3], [4], [0, 1, 2], [0, 1, 2, 3]]
@@ -81,7 +81,7 @@ func _ready() -> void:
 	var mh := HBoxContainer.new()
 	mh.add_theme_constant_override("separation", 3)
 	mid.add_child(mh)
-	_show = _dropdown(["ALL PARTS", "UNEQUIPPED", "EQUIPPED", "ON THE CREW", "LOCKED", "UNLOCKED", "EXOTICS", "KEYSTONES", "FAILS LOOT FILTER", "NO ORDER WANTS"], 1.4)
+	_show = _dropdown(["ALL PARTS", "UNEQUIPPED", "EQUIPPED", "LOCKED", "UNLOCKED", "EXOTICS", "KEYSTONES", "FAILS LOOT FILTER", "NO ORDER WANTS"], 1.4)
 	_show.tooltip_text = "Which parts the list shows. UNEQUIPPED: worn by nobody (not you, not the crew). UNLOCKED: not locked by you or an order. FAILS LOOT FILTER shows what your loot filter would scrap, NO ORDER WANTS what no order on any list wants: clean the stash with SCRAP SHOWN."
 	_show.item_selected.connect(func(i):
 		_show_i = i
@@ -307,13 +307,10 @@ func _item_matches_filter(it: Dictionary) -> bool:
 	var uid := int(it["uid"])
 	match _show_ids[_show_i]:
 		"unequipped":
-			if GameState.is_equipped(uid) or not GameState.crew_of(uid).is_empty():
+			if GameState.is_equipped(uid):
 				return false
 		"equipped":
 			if not GameState.is_equipped(uid):
-				return false
-		"crew":
-			if GameState.crew_of(uid).is_empty():
 				return false
 		"locked":
 			if not GameState.is_locked(it):
@@ -543,9 +540,9 @@ func _item_details(it: Dictionary) -> void:
 			extra += ", LEARN %s LANE" % String(ItemDB.ARCHETYPES[lane]["name"]).to_upper()
 		var mg := int(EndgameDB.MUTAGEN_SCRAP[clampi(int(it["quality"]), 0, 4)])
 		if mg > 0:
-			extra += ", +%d MUTAGEN" % mg
+			extra += ", +%d CHEM" % (mg * Balance.MUTAGEN_CHEM)
 		if sid != "":
-			_details.action("BREAK DOWN  +%d SHARDS%s" % [GameState.shard_value(it), extra], {}, _scrap.bind(it["uid"]))
+			_details.action("BREAK DOWN  +%d FAVOR%s" % [GameState.shard_value(it), extra], {}, _scrap.bind(it["uid"]))
 		else:
 			_details.action("SCRAP  +" + GameState.scrap_text(it) + extra, {}, _scrap.bind(it["uid"]))
 	elif locked and not equipped:
@@ -867,7 +864,7 @@ func _scrap(uid: int) -> void:
 	_sel = {"kind": "slot", "slot": "line"}
 	if v > 0:
 		if is_set:
-			GameState.notify.emit("Broken down for %d Blueprint Shards" % v, UITheme.SHARDS)
+			GameState.notify.emit("Broken down for %d favor with %s" % [v, WorldDB.FACTIONS[GameState.set_faction(GameState.item_set(it))]["name"] if GameState.set_faction(GameState.item_set(it)) != "" else "nobody"], UITheme.SHARDS)
 		else:
 			GameState.notify.emit("Scrapped for " + got.to_lower(), UITheme.ARMOR)
 
@@ -993,7 +990,7 @@ func _loot_details() -> void:
 	var kb := _chip("BEHAVIORS (*)", bool(f.get("keep_beh", false)), func(): GameState.set_loot_filter("keep_beh", not bool(f.get("keep_beh", false))))
 	kb.tooltip_text = "Always keep a part with a behavior (the * ones)"
 	keep.add_child(kb)
-	_details.note("KEYSTONES ARE ALWAYS KEPT. SALVAGED PARTS STILL GIVE THEIR MATERIALS (OR SHARDS) AND MUTAGEN, AND TEACH THEIR LANE. IT SORTS YOUR RUNS' SALVAGE AND THE CREW'S. A DEATH LOSES SALVAGE AS ALWAYS.")
+	_details.note("KEYSTONES ARE ALWAYS KEPT. SALVAGED PARTS STILL GIVE THEIR MATERIALS (OR A SET'S FAVOR) AND CHEMICALS, AND TEACH THEIR LANE. IT SORTS YOUR RUNS' SALVAGE AND THE CREW'S. A DEATH LOSES SALVAGE AS ALWAYS.")
 	var lf: Dictionary = f.duplicate()
 	lf["on"] = true
 	var would := 0

@@ -83,19 +83,19 @@ func _tiers(md: PackedStringArray) -> void:
 	md.append("")
 	md.append("## Tier baselines (`content/tiers.tres`)")
 	md.append("")
-	md.append("Every lane part starts from its slot's baseline at its tier; the lane then multiplies the main stat and adds its lines. Crafting (and finding) T2 needs best threat %d, T3 %d, T4 %d." % [Balance.TIER_UNLOCK[2], Balance.TIER_UNLOCK[3], Balance.TIER_UNLOCK[4]])
+	md.append("Every lane part starts from its slot's baseline at its tier; the lane then multiplies the main stat and adds its lines. Crafting (and finding) T2 needs best threat %d, T3 %d, T4 %d; T5 (v0.9.28) is crafted only, from best threat %d." % [Balance.TIER_UNLOCK[2], Balance.TIER_UNLOCK[3], Balance.TIER_UNLOCK[4], Balance.TIER_UNLOCK[5]])
 	md.append("")
-	md.append("| Slot | T1 | T2 | T3 | T4 |")
-	md.append("|---|---|---|---|---|")
+	md.append("| Slot | T1 | T2 | T3 | T4 | T5 |")
+	md.append("|---|---|---|---|---|---|")
 	for slot in ItemDB.SLOTS:
 		var cells := PackedStringArray()
-		for t in range(1, 5):
+		for t in range(1, 6):
 			var b := ItemDB.TIERS.baseline(slot, t)
 			b["slot"] = slot
 			cells.append(_main_stat(b))
 		md.append("| %s | %s |" % [ItemDB.SLOT_NAMES[slot], " | ".join(cells)])
 	var costs := PackedStringArray()
-	for t in range(1, 5):
+	for t in range(1, 6):
 		costs.append("◆%d + %d mat" % [int(ItemDB.TIERS.baseline("line", t)["cost"]), int(ItemDB.TIER_MATERIAL_COST[t])])
 	md.append("| Craft cost | %s |" % " | ".join(costs))
 
@@ -114,12 +114,12 @@ func _lanes(md: PackedStringArray) -> void:
 	md.append("")
 	md.append("## Archetype lanes")
 	md.append("")
-	md.append("Each lane exists at T1-T4 (part id `<slot>_<lane>_t<tier>`). ▲ lines are benefits and scale with quality; ▼ lines are drawbacks and don't. The first lane of each slot is known from the start; the others are learned by scrapping one of their parts.")
+	md.append("Each lane exists at T1-T5 (T5 crafted only) (part id `<slot>_<lane>_t<tier>`). ▲ lines are benefits and scale with quality; ▼ lines are drawbacks and don't. The first lane of each slot is known from the start; the others are learned by scrapping one of their parts.")
 	for slot in ItemDB.SLOTS:
 		md.append("")
 		md.append("### %s" % ItemDB.SLOT_NAMES[slot])
 		md.append("")
-		md.append("| Lane | Feeds | Benefit | Drawback | Main stat | Lines | Mechanics | T1-T4 names | ID |")
+		md.append("| Lane | Feeds | Benefit | Drawback | Main stat | Lines | Mechanics | T1-T5 names | ID |")
 		md.append("|---|---|---|---|---|---|---|---|---|")
 		for lane in ItemDB.lanes_for_slot(slot):
 			var a: Dictionary = ItemDB.ARCHETYPES[lane]
@@ -127,7 +127,7 @@ func _lanes(md: PackedStringArray) -> void:
 			for l in a["lines"]:
 				lines.append(("▲ " if l["benefit"] else "▼ ") + _lane_line_text(l))
 			var names := PackedStringArray()
-			for t in range(1, 5):
+			for t in range(1, 6):
 				names.append(String(ItemDB.PARTS[ItemDB.lane_part(lane, t)]["name"]))
 			var main := "×" + _num(a["primary_mult"])
 			if int(a.get("mounts_set", 0)) > 0:

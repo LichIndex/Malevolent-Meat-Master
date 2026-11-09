@@ -29,8 +29,7 @@ func _populate() -> void:
 	g.upgrades["engine"] = 1
 	g.upgrades["workbench"] = 2
 	g.upgrades["kitchen"] = 2
-	g.upgrades["taste_spicy"] = 1
-	g.upgrades["vat_chem"] = 1
+	g.upgrades["yard"] = 1
 	g.upgrades["catnip"] = 2
 	g.upgrades["smoker"] = 1
 	g.rep["rust"] = 75.0
@@ -59,11 +58,11 @@ func _populate() -> void:
 		var it := g.make_item(b, 2, [{"id": "sticky", "value": 0.12}])
 		g.stash.append(it)
 		g.equip(it["uid"])
-	var ig := g.make_item("igniter_stoker_t3", 4, [{"id": "sticky", "value": 0.2}, {"id": "molten", "value": 0.25}, {"id": "bulging", "value": 0.18}], "spread")
+	var ig := g.make_item("igniter_stoker_t3", 4, [{"id": "sticky", "value": 0.2}, {"id": "potent", "value": 0.25}, {"id": "bulging", "value": 0.18}], "spread")
 	ig["touched"] = [1]
 	g.stash.append(ig)
 	g.stash.append(g.make_item("glacier_line", 2, [], ""))
-	var fc := g.make_item("foundry_cradle", 3, [{"id": "molten", "value": 0.3}], "")
+	var fc := g.make_item("boiler_room_chassis", 3, [{"id": "potent", "value": 0.3}], "")     # (v0.9.24: Foundry folded into Boiler Room)
 	g._shape_set_piece(fc, 3)
 	g.stash.append(fc)
 	g.stash.append(g.make_item("key_backdraft_ring", 3, [{"id": "sticky", "value": 0.2}], ""))
@@ -115,7 +114,7 @@ func _run() -> void:
 			lt._select({"kind": "item", "uid": it["uid"]})
 	await _shot("02c_keystone_item")
 	for it in GameState.stash:
-		if it["base"] == "foundry_cradle":
+		if it["base"] == "boiler_room_chassis":
 			lt._select({"kind": "item", "uid": it["uid"]})
 	await _shot("03_loadout_set_item")
 	hub.show_tab(hub.TAB_PRODUCTION)
@@ -188,7 +187,7 @@ func _run() -> void:
 	await _shot("13_kitchen_meat")
 	pt.select({"kind": "pantry"})
 	await _shot("14_pantry")
-	pt.select({"kind": "dev", "id": "vat_chem"})
+	pt.select({"kind": "dev", "id": "yard"})
 	await _shot("15_vat")
 	hub.show_tab(hub.TAB_MAP)
 	var mt: MapTab = hub.map_tab

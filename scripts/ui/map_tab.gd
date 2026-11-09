@@ -151,9 +151,17 @@ func _dest_panel(dest: String) -> void:
 	var unlocked := GameState.dest_unlocked(dest)
 	_panel.header(d["name"], UITheme.ACCENT, _fac_icon(fac), ("Neutral ground" if fac == "" else "%s turf" % WorldDB.FACTIONS[fac]["name"]))
 	_panel.note(String(d["desc"]).to_upper(), UITheme.TEXT)
+	var rv := WorldDB.rival_of(fac)                       # v0.9.28 (E2)
+	if rv != "":
+		_panel.stat("Rival", String(WorldDB.FACTIONS[rv]["name"]), Color(WorldDB.FACTIONS[rv]["color"]))
+		_panel.note("KILLS HERE COST THE %s %d%% OF THE REPUTATION THEY EARN THE %s (NEVER A LEVEL). AT LEVEL 4, EITHER SELLS THE OTHER'S EXOTIC BLUEPRINTS AT X%d FAVOR." % [
+			String(WorldDB.FACTIONS[rv]["name"]).to_upper(), int(round(Balance.RIVAL_REP_SHARE * 100.0)), String(WorldDB.FACTIONS[fac]["name"]).to_upper(), int(Balance.RIVAL_EXOTIC_MULT)], UITheme.TEXT_DIM)
 	var th := String(d.get("theme", ""))                # v0.8.0
 	if WorldDB.THEMES.has(th):
 		_panel.stat("Theme", String(WorldDB.THEMES[th]["name"]), Color(WorldDB.THEMES[th]["color"]))
+		# v0.9.28: the theme's rule in the run
+		_panel.stat("Map rule", String(WorldDB.THEMES[th]["rule_name"]), Color(WorldDB.THEMES[th]["color"]))
+		_panel.note(String(WorldDB.THEMES[th]["rule_desc"]).to_upper(), UITheme.TEXT_DIM)
 	if not unlocked:
 		_panel.note("LOCKED: " + GameState.unlock_text(dest).to_upper(), UITheme.BAD)
 	# fight info
@@ -220,7 +228,7 @@ func _targeted_loot(dest: String) -> void:
 	var pick: Dictionary = GameState.target_pick.get(dest, {})
 	var picked := not pick.is_empty() and int(pick.get("day", -1)) == GameState.day_index()
 	_panel.stat("Featured today", "%s x%d drops%s" % [ItemDB.SLOT_NAMES[slot], int(EndgameDB.TARGET_WEIGHT), " (your pick)" if picked else ""], UITheme.ACCENT)
-	_panel.note("PICK THE FEATURED SLOT HERE FOR TODAY (%d SHARDS):" % EndgameDB.TARGET_PICK_SHARDS)
+	_panel.note("PICK THE FEATURED SLOT HERE FOR TODAY (%s):" % GameState.cost_text(GameState.pick_cost(dest)))
 	var flow := HFlowContainer.new()
 	flow.add_theme_constant_override("h_separation", 3)
 	flow.add_theme_constant_override("v_separation", 3)
@@ -230,7 +238,7 @@ func _targeted_loot(dest: String) -> void:
 		b.custom_minimum_size = Vector2(38, 38)
 		b.toggle_mode = true
 		b.set_pressed_no_signal(sl == slot)
-		b.disabled = sl == slot or GameState.shards < EndgameDB.TARGET_PICK_SHARDS
+		b.disabled = sl == slot or not GameState.can_afford(GameState.pick_cost(dest))
 		b.tooltip_text = "Feature %s here today" % ItemDB.SLOT_NAMES[sl]
 		b.pressed.connect(_pick_target.bind(dest, sl))
 		flow.add_child(b)
@@ -371,22 +379,15 @@ func _faction_info(fac: String) -> void:
 	var col := Color(fd["color"])
 	_panel.header(fd["name"], col, _fac_icon(fac), fd["who"])
 	var ideal := Market.ideal(fac, now)
-	var base: Array = fd["ideal"]
 	_panel.stat("Wants (spicy/sweet/savory)", "%d / %d / %d" % [int(ideal[0]), int(ideal[1]), int(ideal[2])], col)
-	for fad in Market.fads(now):
-		if fad["faction"] == fac:
-			var left := float(fad["ends"]) - now
-			_panel.note("FAD: %s %s FOR %s" % [String(Balance.TASTES[fad["taste"]]).to_upper(), "UP" if int(fad["shift"]) > 0 else "DOWN",
-				_hours(left)], UITheme.ACCENT)
-	if int(ideal[0]) != int(base[0]) or int(ideal[1]) != int(base[1]) or int(ideal[2]) != int(base[2]):
-		_panel.note("USUALLY %d / %d / %d." % [int(base[0]), int(base[1]), int(base[2])])
+	# v0.9.26: the market a player can read: three bands, and what the sauces you have would fetch
+	_panel.note("A SAUCE WITHIN %.1f OF THAT IS RIGHT (x%.1f), WITHIN %.1f NEAR (x%.1f), ELSE WRONG (x%.1f). NO FADS, NO FATIGUE." % [Balance.FIT_RIGHT_DIST, Balance.FIT_RIGHT, Balance.FIT_NEAR_DIST, Balance.FIT_NEAR, Balance.FIT_WRONG])
+	var have := []
+	for s in GameState.sauces:
+		have.append("%s %s" % [Market.taste_text(s["taste"]), Market.band(s["taste"], fac, now)])
+	if not have.is_empty():
+		_panel.stat("Your sauces here", ", ".join(PackedStringArray(have.slice(0, 4))) + (" …" if have.size() > 4 else ""), UITheme.TEXT_DIM)
 	_panel.stat("Favorite cut", WorldDB.CUTS[fd["cut"]]["name"] + " x%.2f" % Balance.FAVORED_CUT_MULT)
-	var f: Array = GameState.fatigue[fac]
-	var ftxt := []
-	for i in 3:
-		ftxt.append("%s -%d%%" % [String(Balance.TASTES[i]).substr(0, 3).to_upper(), int(round(float(f[i]) * 100))])
-	_panel.stat("Fatigue", "  ".join(PackedStringArray(ftxt)), UITheme.TEXT_DIM)
-	_panel.note("SELLING THE SAME TASTE OVER AND OVER BORES THEM; IT RECOVERS OVER TIME.")
 	var lvl := Market.rep_level(fac)
 	var prog := Market.rep_progress(fac)
 	_panel.stat("Reputation", "level %d/%d" % [lvl, Balance.REP_LEVELS.size()], col)

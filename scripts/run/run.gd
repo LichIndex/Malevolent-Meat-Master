@@ -82,6 +82,10 @@ var chosen_mutator := ""              # v0.9.25: the mutator the Map offered and
 var extract_quiet := false            # v0.9.25: E a second time before the horn: a quiet exit (plain meat, no horn wave)
 var horned := false                   # the horn has sounded: the last HOT_WINDOW s, triple meat
 var gauntlet := false
+var rule := ""                        # v0.9.28: the map's theme rule (WorldDB.rule_of; "" in none)
+var plates_broken := 0                # Plates burned off this run
+var rad_jolts := 0                    # Radiation jolts taken this run
+var _front := 0                       # Two fronts: which edge the next lone mutant takes
 var _count_mult := 1.0
 var _health_mult := 1.0
 var _elite_mult := 1.0
@@ -138,6 +142,7 @@ func _ready() -> void:
 	dest_id = String(GameState.gauntlet_week()["dest"]) if gauntlet else GameState.destination
 	dest = WorldDB.DESTINATIONS[dest_id]
 	dial = 0                                     # (v0.9.11: the heat dial is gone)
+	rule = WorldDB.rule_of(dest_id)              # v0.9.28: the theme's rule
 	for p in Enemy.POOLS:
 		growth[p] = GameState.growth(dest_id, p)
 	bp_info = GameState.blueprint_for_dest(dest_id)
@@ -233,6 +238,9 @@ func _ready() -> void:
 		_banner(String(dest["name"]).to_upper(), UITheme.ACCENT, 1.6)
 	else:
 		_banner(_early_banner[0], _early_banner[1], _early_banner[2])
+	if rule != "" and not sim:
+		var th: Dictionary = WorldDB.THEMES[String(dest.get("theme", "balanced"))]
+		hud.rule_line(String(th["rule_name"]).to_upper(), String(th["rule_desc"]).to_upper(), Color(th["color"]))
 
 
 func _process(delta: float) -> void:
@@ -329,6 +337,7 @@ func _combat(delta: float) -> void:
 	var hell: bool = lo.get("hellmouth", false)
 	var arrived: Array[Enemy] = []
 	for e in enemies:
+		_rule_events(e)                       # v0.9.28: plates off, shields popped
 		if e.advance(delta, clock, hell):
 			if e.boss:
 				_boss_blow(e, delta)                  # v0.9.3: a boss stays at the truck and keeps hitting
@@ -347,12 +356,33 @@ func _combat(delta: float) -> void:
 	_truck_cat_idle(delta)
 
 
+## v0.9.28 (E1): what a theme's rule does to a mutant the moment it pops a shield or loses its plate.
+func _rule_events(e: Enemy) -> void:
+	if e.shield_event:
+		e.shield_event = false
+		if rule == "radiation" and player != null and player.hp > 0:
+			var th := player.thrower
+			th.heat = minf(th.heat_cap, th.heat + th.heat_cap * Balance.RULE_RAD_HEAT)
+			rad_jolts += 1
+			_num(e.position + Vector2(0, -e.height - 10), "RAD", UITheme.SHIELD, 18, 0.7, 30.0)
+	if e.plate_event:
+		e.plate_event = false
+		e.stun = maxf(e.stun, Balance.RULE_PLATE_STUN)
+		mats["scrap"] += Balance.RULE_PLATE_SCRAP * e.loot_mult
+		plates_broken += 1
+		_num(e.position + Vector2(0, -e.height - 10), "PLATE OFF", UITheme.ARMOR, 18, 0.8, 34.0)
+		if run_log:
+			run_log._ev("RULE", "plate off: %s at threat %d" % [e.type_id, threat_level])
+
+
 ## v0.9.25: the make-up of the next wave (its count, types and elites), rolled when the spawn timer is
 ## set so the HUD can announce it WAVE_WARN s ahead; _spawn_wave spawns what was planned.
 func _plan_wave(mult := 1.0) -> Array:
 	var count := 1
 	if spawn_rng.randf() < minf(Balance.PACK_CHANCE_MAX, Balance.PACK_CHANCE_PER_THREAT * threat):
 		count = spawn_rng.randi_range(2, mini(6, 2 + floori(threat_level / 3.0)))
+		if rule == "flood":
+			count += Balance.RULE_FLOOD_EXTRA         # v0.9.28: funnelled packs run one bigger
 	var cm := _count_mult * mult
 	if cm != 1.0:
 		var c := float(count) * cm
@@ -397,10 +427,20 @@ func _spawn_wave() -> void:
 	var tough := Balance.wave_tough(threat) * Balance.toughness()
 	speed_mult *= Balance.TUNE_SPEED
 	var base_y := spawn_rng.randf_range(Balance.ARENA_TOP, Balance.ARENA_BOTTOM)
+	var spread := 50.0
+	var tspread := 36.0
+	if rule == "flood":                         # v0.9.28: one lane a wave, tight
+		base_y = [Balance.ARENA_TOP + 40.0, (Balance.ARENA_TOP + Balance.ARENA_BOTTOM) * 0.5, Balance.ARENA_BOTTOM - 40.0][spawn_rng.randi_range(0, 2)]
+		spread = Balance.RULE_FLOOD_SPREAD
+		tspread = 10.0
 	for i in plan.size():
 		var e := Enemy.new()
 		var type_id: String = plan[i]["type"]
 		e.setup(type_id, growth, threat, speed_mult, bool(plan[i]["elite"]), EnemyDB.pick_art(type_id, spawn_rng), jitter_rng)
+		if rule == "plates" and e.max_pools["armor"] > 0.0:     # v0.9.28: a plate on every armored mutant
+			e.plate = true
+			e.max_pools["armor"] *= Balance.RULE_PLATE_ARMOR
+			e.pools["armor"] = e.max_pools["armor"]
 		if _health_mult != 1.0:
 			e.max_pools["health"] *= _health_mult
 			e.pools["health"] = e.max_pools["health"]
@@ -409,9 +449,14 @@ func _spawn_wave() -> void:
 				e.max_pools[p] *= tough
 				e.pools[p] = e.max_pools[p]
 		e.loot_mult = 1.0 if e.elite else 1.0 / (share * Balance.density())      # v0.9.13: and 1 / density
-		var y := clampf(base_y + spawn_rng.randf_range(-50, 50), Balance.ARENA_TOP, Balance.ARENA_BOTTOM)
+		var y := clampf(base_y + spawn_rng.randf_range(-spread, spread), Balance.ARENA_TOP, Balance.ARENA_BOTTOM)
+		if rule == "two_fronts":                # v0.9.28: high and low at once (a lone mutant takes turns)
+			var side := (i % 2) if plan.size() > 1 else _front
+			if plan.size() == 1:
+				_front = 1 - _front
+			y = (Balance.ARENA_TOP + Balance.RULE_FRONT_INSET if side == 0 else Balance.ARENA_BOTTOM - Balance.RULE_FRONT_INSET) + spawn_rng.randf_range(-12.0, 12.0)
 		e.position = Vector2(Balance.SPAWN_X + spawn_rng.randf_range(0, 40) + i * 28.0, y)
-		e.target = Balance.ENEMY_TARGET + Vector2(e.radius * 0.6 + spawn_rng.randf_range(0, 20), spawn_rng.randf_range(-36, 36))
+		e.target = Balance.ENEMY_TARGET + Vector2(e.radius * 0.6 + spawn_rng.randf_range(0, 20), spawn_rng.randf_range(-tspread, tspread))
 		world.add_child(e)
 		enemies.append(e)
 
@@ -776,7 +821,7 @@ func _drop_loot(e: Enemy, center: Vector2, killer := -1) -> void:
 	var taper := GameState.gear_taper(threat)
 	if e.elite and threat_level >= 15 and rng.randf() < EndgameDB.MUTAGEN_ELITE_CHANCE * _mutagen_mult() * taper:
 		mutagen += 1
-		_num(center + Vector2(0, -30), "+1 MUTAGEN", Color("c070ff"), 20, 1.0, 25.0)
+		_num(center + Vector2(0, -30), "+%d CHEM" % Balance.MUTAGEN_CHEM, Color("c070ff"), 20, 1.0, 25.0)
 	# materials, by the pools the mutant carried
 	for m in EnemyDB.material_of(e.type_id):
 		var chance := Balance.MAT_DROP_CHANCE * float(dest["mats"].get(m, 1.0)) * lm * drops_mult

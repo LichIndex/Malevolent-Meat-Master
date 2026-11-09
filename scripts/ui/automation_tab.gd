@@ -312,12 +312,7 @@ func _goal_card(kit: PanelKit, i: int, g: Dictionary, active: Dictionary) -> voi
 	bb.tooltip_text = "How long it works this goal: until it's done, a number of runs (trips for the crew), minutes of runs, or (a build) until every part it wears is at your top tier. Press to go round them."
 	row2.add_child(bb)
 	if G.goal_kind(g) == "gear":
-		# v0.9.17: whose build it is follows its list: <> moves it (FOR: was the same move)
-		var fl := UITheme.label("FOR: %s" % G.order_for_name(int(g.get("for", 0))), 13, UITheme.TEXT_DIM)
-		fl.name = "OrderFor"
-		fl.tooltip_text = "Who gets this build: the list it's on (<> moves it to the next list, the 8-Ball's or a cat's)."
-		fl.mouse_filter = Control.MOUSE_FILTER_PASS
-		row2.add_child(fl)
+		# (v0.9.17's FOR: label went in v0.9.29: cats wear no parts, so every build is yours)
 		var see := _btn("AD", "GoalAd", func():
 			if hub:
 				hub.showroom_ad(String(g["ad"])), 40)
@@ -570,12 +565,9 @@ func _hands_row(kit: PanelKit) -> void:
 	row.add_child(ov)
 	# the High-Five Machine
 	var built := int(G.upgrades.get("five_machine", 0)) >= 1
-	var fm_cb := func():
-		if int(G.upgrades.get("five_machine", 0)) >= 1:
-			G.set_five_machine(not G.five_on)
-	var fm := _btn("HIGH-FIVE MACHINE: %s" % (("ON" if G.five_machine_running() else "OFF") if built else "NOT BUILT"), "Hand_five", fm_cb, 0, G.five_machine_running(), true)
-	fm.disabled = not built
-	fm.tooltip_text = "The High-Five Machine high-fives the cat on the counter by itself. Built at the cat counter (Production > CATS); click here to switch it on and off."
+	var fm := _btn("HIGH-FIVE MACHINE: %s" % ("ON" if built else "NOT BUILT"), "Hand_five", func(): pass, 0, built, true)
+	fm.disabled = true
+	fm.tooltip_text = "The High-Five Machine high-fives the cat on the counter by itself, once built (Production > CATS). v0.9.29: it has no off switch; the coats it stops at, set at the counter, are its one setting."
 	row.add_child(fm)
 	# the crew
 	var hc := G.crew_hire_cost()
@@ -635,8 +627,8 @@ func _runs(kit: PanelKit) -> void:
 	var tgt = G._owner_call(int(o.get("for", 0)), func(): return G.ad_target_slot(ad)) if not ad.is_empty() else ""
 	tgt = String(tgt) if tgt != null else ""
 	var picks := bool(eb.get("picks", true))
-	_switch(kit, "EightBallPicks", ("TARGETED LOOT: BUYS THE %s PICK (%d SHARDS) WHERE IT FIGHTS FOR A BUILD" % [String(ItemDB.SLOT_NAMES[tgt]).to_upper(), EndgameDB.TARGET_PICK_SHARDS]) if tgt != ""
-		else "TARGETED LOOT PICKS FOR ITS BUILDS (%d SHARDS)" % EndgameDB.TARGET_PICK_SHARDS, picks, func(): G.set_eightball_picks(not bool(G.eightball.get("picks", true))),
+	_switch(kit, "EightBallPicks", ("TARGETED LOOT: BUYS THE %s PICK (%d FAVOR WITH THE PLACE'S FACTION) WHERE IT FIGHTS FOR A BUILD" % [String(ItemDB.SLOT_NAMES[tgt]).to_upper(), EndgameDB.TARGET_PICK_SHARDS]) if tgt != ""
+		else "TARGETED LOOT PICKS FOR ITS BUILDS (%d FAVOR WITH THE PLACE'S FACTION)" % EndgameDB.TARGET_PICK_SHARDS, picks, func(): G.set_eightball_picks(not bool(G.eightball.get("picks", true))),
 		"On: on a run for a build it buys the targeted-loot pick for the slot the build needs (unless it's today's featured slot there already). Picks bought: %d." % int(eb.get("bought", 0)))
 	var gw := bool(eb.get("gauntlet", false))
 	_switch(kit, "EightBallGauntlet", "THE WEEKLY GAUNTLET: ITS FIRST RUN EACH WEEK" + ("" if G.can_run_gauntlet() else " (REACH THREAT %d FIRST)" % EndgameDB.GAUNTLET_START_THREAT), gw,
@@ -702,7 +694,7 @@ func _workshop(kit: PanelKit) -> void:
 	else:
 		txt += ": " + ", ".join(PackedStringArray(names.slice(0, 4))) + (" +%d MORE" % (names.size() - 4) if names.size() > 4 else "")
 	_switch(kit, "EightBallCraft", txt, bool(eb.get("craft", false)), func(): G.set_eightball_craft(not bool(G.eightball.get("craft", false))),
-		"On: before and after each 8-Ball run it crafts what the 8-Ball's first order lacks: set pieces up to 4 (buying their blueprints with shards), a lane part at your top tier for each slot below it (lanes you know), and the exotic upgrade. Crafted so far: %d." % int(eb.get("crafted", 0)))
+		"On: before and after each 8-Ball run it crafts what the 8-Ball's first order lacks: set pieces up to 4 (buying their blueprints with the set's faction's favor), a lane part at your top tier for each slot below it (lanes you know), and the exotic upgrade. Crafted so far: %d." % int(eb.get("crafted", 0)))
 	var o := G.eightball_order()
 	var miss := G.order_missing(o) if not o.is_empty() else []
 	_switch(kit, "EightBallAuto", "EQUIP BEST AFTER EACH RUN UNTIL MATCHED" + (("  ·  MATCHED" if miss.is_empty() else "  ·  %d TO GO" % miss.size()) if not o.is_empty() else ""),

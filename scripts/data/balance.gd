@@ -28,7 +28,7 @@ const STILL_TANK_BASE := 120.0          # signature tank capacity at tank level 
 const STILL_TANK_PER_LEVEL := 0.25      # +25% capacity per tank level
 ## v0.9.7: every tank's extra capacity from the tank chassis (the rack), by its tier (0-4), times its
 ## quality multiplier: what the T1-T4 tank mods gave before they were cut.
-const CHASSIS_CAPACITY := [0.0, 0.30, 0.60, 1.00, 1.60]
+const CHASSIS_CAPACITY := [0.0, 0.30, 0.60, 1.00, 1.60, 2.10]     # v0.9.28: T5
 const STILL_MAX_LEVEL := 10
 const TANK_LEVEL_MAX := 10
 const ATTACHMENT_MAX_LEVEL := 5
@@ -73,7 +73,13 @@ static var CAP_RANGE_MULT := 2.0            # range at most twice the nozzle's o
 static var CAP_CONE_DEG := 150.0            # a cone at most 150 degrees (a ring nozzle is its own thing)
 static var SWAP_TIME_FLOOR := 0.25          # s
 static var CAP_ECON_MULT := 3.0             # meat value, counter price, reputation, drops, Shards, hauls: at most x3 total
-static var CAP_FLUX := 10                   # Flux from one contract or boss
+static var CAP_FLUX := 10                   # (v0.9.26: Flux is gone; a contract or boss's old Flux count x FLUX_FAVOR is favor now)
+## v0.9.26 (the meat, D4): three currencies: Energy Sprinkles, favor and Harry Berries. Blueprint Shards
+## fold into favor (set blueprints and targeted picks cost the place's faction's favor; broken-down set
+## pieces and tuxedo cats pay it), Mutagen into Chemicals (MUTAGEN_CHEM a Mutagen, everywhere it was earned
+## or spent), Flux into favor (FLUX_FAVOR a Flux from contracts and bosses). Old saves convert on load.
+const MUTAGEN_CHEM := 10
+const FLUX_FAVOR := 20
 static var HOLD_MAX_SECONDS := 15.0
 static var LOCKOUT_SECONDS := 2.0
 ## v0.9.25 (the fight): holding the trigger at 100% is a choice: the gun keeps firing at REDLINE_FLOW
@@ -145,7 +151,8 @@ const ECON_PRICE := {0: 1.0, 1: 0.1, 2: 1.0, 3: 0.3}
 const FAVOR_REROLL_BASE := 100
 const RAW_DECAY_PER_HOUR := 0.10
 const RAW_FLOOR := 0.2
-const FREEZER_DECAY_MULT := 0.5         # each freezer level halves spoilage
+const FREEZER_DECAY_MULT := 0.5         # v0.9.27: each of the Pantry's first PANTRY_CHILL_LEVELS halves spoilage (the Freezer folded in)
+const PANTRY_CHILL_LEVELS := 5
 const SHOGGOTH_MULT := 0.05
 const OVERCOOKED_MULT := 0.6
 const COOK_TIME := 90.0                 # seconds of survival to finish a full smoker
@@ -157,12 +164,20 @@ const SMOKER_PER_LEVEL := 40
 const BATCH_PORTIONS := 60
 const BREW_TIME := 180.0                # real seconds
 const TASTE_CAP := 5
+const KITCHEN_DIAL_MAX := 3            # v0.9.27: the dials reach kitchen/2 further, to this (the taste buildings folded in)
+const KITCHEN_CAP_LEVELS := 2          # v0.9.27: kitchen levels past its max raise the taste cap, to this many (Flavor Overdrive folded in)
 const TASTES := ["spicy", "sweet", "savory"]
 
 # ======================================================================= market
-const FIT_BEST := 1.5
-const FIT_WORST := 0.6
-const FIT_DIST_SCALE := 6.0             # taste distance that hits FIT_WORST
+## v0.9.26 (the meat, D1): fit is three bands a player can read. A sauce within FIT_RIGHT_DIST of the
+## faction's wanted taste is RIGHT, within FIT_NEAR_DIST is NEAR, else WRONG. Fatigue and fads are gone.
+const FIT_RIGHT := 1.4
+const FIT_NEAR := 1.0
+const FIT_WRONG := 0.7
+const FIT_RIGHT_DIST := 1.5
+const FIT_NEAR_DIST := 3.5
+const FIT_BEST := FIT_RIGHT             # (the old names, for the screens that compare against them)
+const FIT_WORST := FIT_WRONG
 const FAVORED_CUT_MULT := 1.25
 const NEUTRAL_FIT := 0.9                # the neutral Outskirts market
 const FATIGUE_PER_CUT := 0.01
@@ -180,6 +195,12 @@ const REP_PER_GOOD_CUT := 2.0           # x (fit - 1.0), only when fit > 1
 ## for every mutant killed there (an ordinary mutant counts its loot weight, 1 / wave_share; an elite
 ## REP_ELITE_KILLS); a crew trip there earns CREW_REP_SHARE of the same.
 static var REP_PER_KILL := 0.03
+## v0.9.28 (E2): a kill on a faction's turf costs its rival this share of the reputation it earned
+## (the rival keeps its level: it never drops below the level's threshold), and a faction at level 4
+## sells its rival's exotic blueprints for RIVAL_EXOTIC_MULT x the favor.
+static var RIVAL_REP_SHARE := 0.34
+const RIVAL_EXOTIC_MULT := 2.0
+const RIVAL_EXOTIC_LEVEL := 4
 static var REP_ELITE_KILLS := 3.0
 static var CREW_REP_SHARE := 0.5
 
@@ -338,6 +359,11 @@ static var CREW_TRIP_PACE := [1.0, 0.85, 0.65, 0.5]
 ## and S4m with one slot back to a starter part (29 kits, 0.4 threat levels rms, 1.2 at worst).
 static var CREW_HOLD_SLOPE := 0.65
 static var CREW_HOLD_ICPT := -0.12
+## v0.9.29 (F1): cats wear no parts. A cat holds CREW_HOLD_BASE + CREW_HOLD_PER_LEVEL x the Crew Training
+## building's level (WorldDB.UPGRADES "crew"), plus its trait (WorldDB.CREW_TRAITS): level 10 holds 24,
+## about what a full T4 kit held in the lab.
+static var CREW_HOLD_BASE := 4.0
+static var CREW_HOLD_PER_LEVEL := 2.0
 static var CREW_EXP_DUTY := 1.13         # share of the time it can fire before the heat stops it
 static var CREW_EXP_FUEL := 1.87         # fuel a minute (tank capacity + regen) against the flow, at most 1
 static var CREW_EXP_MIX := 1.13          # the best fuel against health, shields and armor, against the first tank's
@@ -363,6 +389,15 @@ static var CREW_REST_MIN := 600.0
 # ======================================================================= arena layout (screen px)
 # v0.8.7: the pig fights from the MEAT truck's roof with his tanks in a rack behind him; the whole
 # fight moved 60 px right to fit them on screen (the same distances: spawn, target and pig alike)
+# v0.9.28 (E1): one rule a theme, in the run
+const RULE_PLATE_ARMOR := 1.5          # Plates: an armored mutant's armor x this
+const RULE_PLATE_STUN := 1.2           # ...stunned this long when the plate burns off
+const RULE_PLATE_SCRAP := 2.0          # ...and drops this much Scrap Metal (x its loot share)
+const RULE_RAD_HEAT := 0.08            # Radiation: a popped shield adds this share of the heat cap
+const RULE_FLOOD_SPREAD := 14.0        # Flood: a wave's lane is this wide (px either way; 50 elsewhere)
+const RULE_FLOOD_EXTRA := 1            # ...and a pack has one mutant more
+const RULE_FRONT_INSET := 30.0         # Two fronts: how far in from the field's top and bottom edges
+const CAT_COMING := 3                  # v0.9.29 (F2): how many coats the counter shows coming
 const PLAYER_POS := Vector2(210, 540)
 const ENEMY_TARGET := Vector2(250, 540)
 const SPAWN_X := 1410.0
@@ -376,7 +411,8 @@ const KEYBOARD_AIM_SPEED := 110.0
 # ======================================================================= v0.6 progression
 ## Highest gear tier you can craft or find, by threat: T2 from TIER_UNLOCK[2], and so on.
 ## Crafting goes by your best threat anywhere; salvage by the threat of the run.
-static var TIER_UNLOCK := [0, 0, 6, 12, 16]
+static var TIER_UNLOCK := [0, 0, 6, 12, 16, 24]     # v0.9.28 (E3): T5 at 24, crafted only
+const TOP_DROP_TIER := 4                              # salvage never rolls past T4; T5 is the Workbench's
 ## Every destination's per-level growth gets this added (one global difficulty slope).
 static var GROWTH_BONUS := 0.0
 ## The difficulty curve: every mutant pool is multiplied, level by level, by the
@@ -512,7 +548,7 @@ static func curve_notes(health_growth := 0.0) -> Array:
 
 static func tier_for_threat(threat: float) -> int:
 	var t := 1
-	for i in range(2, 5):
+	for i in range(2, TIER_UNLOCK.size()):
 		if threat >= float(TIER_UNLOCK[i]):
 			t = i
 	return t

@@ -49,10 +49,10 @@ func _run() -> void:
 	# deterministic tour first
 	var pt: ProductionTab = hub.production_tab
 	hub.show_tab(hub.TAB_PRODUCTION)
-	var sels := [{"kind": "garage"}, {"kind": "freezer"}, {"kind": "pantry"}, {"kind": "shoggoth"}, {"kind": "farm"}]
+	var sels := [{"kind": "garage"}, {"kind": "pantry"}, {"kind": "shoggoth"}, {"kind": "farm"}]
 	for i in WorldDB.PLOT_COUNT:
 		sels.append({"kind": "plot", "i": i})
-	for id in ["shed", "vat_scrap", "vat_bits", "vat_chem", "catnip"]:
+	for id in ["shed", "yard", "catnip"]:
 		sels.append({"kind": "dev", "id": id})
 	for s in sels:
 		pt.select(s)
@@ -88,14 +88,7 @@ func _run() -> void:
 	await _frames(2)
 	for e in GameState.crew:
 		hub.crew_tab.select(int(e["id"]))
-		await _frames(1)
-		for slot in ItemDB.SLOTS:
-			hub.crew_tab._pick({"slot": slot})
-			await _frames(1)
-		hub.crew_tab._pick({"tank": 0})
-		await _frames(1)
-		hub.crew_tab._pick({})
-		await _frames(1)
+		await _frames(1)             # (v0.9.29: no part picker; the planner is the one side)
 	print("tour ok")
 	# monkey clicking
 	var done := 0

@@ -71,9 +71,9 @@ func _part(lane: String, tier: int, q := 2) -> Dictionary:
 func _identity() -> void:
 	# (v0.7.1 runs these checks too: whichever build this is keeps its own folder and file)
 	var dir := String(ProjectSettings.get_setting("application/config/custom_user_dir_name"))
-	check(dir in ["MalevolentMeatMaster_v070", "MalevolentMeatMaster_v071", "MalevolentMeatMaster_v072", "MalevolentMeatMaster_v073", "MalevolentMeatMaster_v074", "MalevolentMeatMaster_v075", "MalevolentMeatMaster_v076", "MalevolentMeatMaster_v077", "MalevolentMeatMaster_v078", "MalevolentMeatMaster_v079", "MalevolentMeatMaster_v0710", "MalevolentMeatMaster_v0711", "MalevolentMeatMaster_v0712", "MalevolentMeatMaster_v080", "MalevolentMeatMaster_v081", "MalevolentMeatMaster_v082", "MalevolentMeatMaster_v083", "MalevolentMeatMaster_v084", "MalevolentMeatMaster_v085", "MalevolentMeatMaster_v086", "MalevolentMeatMaster_v087", "MalevolentMeatMaster_v088", "MalevolentMeatMaster_v089", "MalevolentMeatMaster_v090", "MalevolentMeatMaster_v091", "MalevolentMeatMaster_v092", "MalevolentMeatMaster_v093", "MalevolentMeatMaster_v094", "MalevolentMeatMaster_v095", "MalevolentMeatMaster_v096", "MalevolentMeatMaster_v097", "MalevolentMeatMaster_v098", "MalevolentMeatMaster_v099", "MalevolentMeatMaster_v0910", "MalevolentMeatMaster_v0911", "MalevolentMeatMaster_v0912", "MalevolentMeatMaster_v0913", "MalevolentMeatMaster_v0914", "MalevolentMeatMaster_v0915", "MalevolentMeatMaster_v0916", "MalevolentMeatMaster_v0917", "MalevolentMeatMaster_v0918", "MalevolentMeatMaster_v0919", "MalevolentMeatMaster_v0920", "MalevolentMeatMaster_v0921", "MalevolentMeatMaster_v0922", "MalevolentMeatMaster_v0923", "MalevolentMeatMaster_v0924", "MalevolentMeatMaster_v0925"] and GameState.SAVE_PATH == "user://meatmaster_%s_save.json" % dir.trim_prefix("MalevolentMeatMaster_"),
+	check(dir in ["MalevolentMeatMaster_v070", "MalevolentMeatMaster_v071", "MalevolentMeatMaster_v072", "MalevolentMeatMaster_v073", "MalevolentMeatMaster_v074", "MalevolentMeatMaster_v075", "MalevolentMeatMaster_v076", "MalevolentMeatMaster_v077", "MalevolentMeatMaster_v078", "MalevolentMeatMaster_v079", "MalevolentMeatMaster_v0710", "MalevolentMeatMaster_v0711", "MalevolentMeatMaster_v0712", "MalevolentMeatMaster_v080", "MalevolentMeatMaster_v081", "MalevolentMeatMaster_v082", "MalevolentMeatMaster_v083", "MalevolentMeatMaster_v084", "MalevolentMeatMaster_v085", "MalevolentMeatMaster_v086", "MalevolentMeatMaster_v087", "MalevolentMeatMaster_v088", "MalevolentMeatMaster_v089", "MalevolentMeatMaster_v090", "MalevolentMeatMaster_v091", "MalevolentMeatMaster_v092", "MalevolentMeatMaster_v093", "MalevolentMeatMaster_v094", "MalevolentMeatMaster_v095", "MalevolentMeatMaster_v096", "MalevolentMeatMaster_v097", "MalevolentMeatMaster_v098", "MalevolentMeatMaster_v099", "MalevolentMeatMaster_v0910", "MalevolentMeatMaster_v0911", "MalevolentMeatMaster_v0912", "MalevolentMeatMaster_v0913", "MalevolentMeatMaster_v0914", "MalevolentMeatMaster_v0915", "MalevolentMeatMaster_v0916", "MalevolentMeatMaster_v0917", "MalevolentMeatMaster_v0918", "MalevolentMeatMaster_v0919", "MalevolentMeatMaster_v0920", "MalevolentMeatMaster_v0921", "MalevolentMeatMaster_v0922", "MalevolentMeatMaster_v0923", "MalevolentMeatMaster_v0924", "MalevolentMeatMaster_v0925", "MalevolentMeatMaster_v0926", "MalevolentMeatMaster_v0927", "MalevolentMeatMaster_v0928", "MalevolentMeatMaster_v0929", "MalevolentMeatMaster_v0930", "MalevolentMeatMaster_v0931"] and GameState.SAVE_PATH == "user://meatmaster_%s_save.json" % dir.trim_prefix("MalevolentMeatMaster_"),
 		"this build keeps its own save folder and file (%s)" % dir)
-	check(str(GameState.OLD_SAVES[0][0]) in ["v0.6.10", "v0.7.0", "v0.7.1", "v0.7.2", "v0.7.3", "v0.7.4", "v0.7.5", "v0.7.6", "v0.7.7", "v0.7.8", "v0.7.9", "v0.7.10", "v0.7.11", "v0.7.12", "v0.8.0", "v0.8.1", "v0.8.2", "v0.8.3", "v0.8.4", "v0.8.5", "v0.8.6", "v0.8.7", "v0.8.8", "v0.8.9", "v0.9.0", "v0.9.1", "v0.9.2", "v0.9.3", "v0.9.4", "v0.9.5", "v0.9.6", "v0.9.7", "v0.9.8", "v0.9.9", "v0.9.10", "v0.9.11", "v0.9.12", "v0.9.13", "v0.9.14", "v0.9.15", "v0.9.16", "v0.9.17", "v0.9.18", "v0.9.19", "v0.9.20", "v0.9.21", "v0.9.22", "v0.9.23", "v0.9.24"] and str(GameState.OLD_SAVES[0][1]) != dir, "the newest older build's save is the first one offered for import (%s)" % str(GameState.OLD_SAVES[0][0]))
+	check(str(GameState.OLD_SAVES[0][0]) in ["v0.6.10", "v0.7.0", "v0.7.1", "v0.7.2", "v0.7.3", "v0.7.4", "v0.7.5", "v0.7.6", "v0.7.7", "v0.7.8", "v0.7.9", "v0.7.10", "v0.7.11", "v0.7.12", "v0.8.0", "v0.8.1", "v0.8.2", "v0.8.3", "v0.8.4", "v0.8.5", "v0.8.6", "v0.8.7", "v0.8.8", "v0.8.9", "v0.9.0", "v0.9.1", "v0.9.2", "v0.9.3", "v0.9.4", "v0.9.5", "v0.9.6", "v0.9.7", "v0.9.8", "v0.9.9", "v0.9.10", "v0.9.11", "v0.9.12", "v0.9.13", "v0.9.14", "v0.9.15", "v0.9.16", "v0.9.17", "v0.9.18", "v0.9.19", "v0.9.20", "v0.9.21", "v0.9.22", "v0.9.23", "v0.9.24", "v0.9.25", "v0.9.26", "v0.9.27", "v0.9.28", "v0.9.29", "v0.9.30"] and str(GameState.OLD_SAVES[0][1]) != dir, "the newest older build's save is the first one offered for import (%s)" % str(GameState.OLD_SAVES[0][0]))
 
 
 # ----------------------------------------------------------------------- hiring
@@ -85,8 +85,8 @@ func _hiring() -> void:
 	var e := G.hire_cat()
 	check(not e.is_empty() and e["coat"] == "tuxedo" and G.cat_queue[0] == "long" and G.cash == cash0 - 300,
 		"HIRE takes the cat at the front of the counter's line and pays for it")
-	check(String(e["name"]) in WorldDB.CREW_NAMES and e["equipped"].is_empty() and e["tanks"].size() == 1 and e["tanks"][0]["fuel"] == "fuel_lard",
-		"a new hire has a name, no parts (bare paws) and Lard in its one tank (%s)" % e["name"])
+	check(String(e["name"]) in WorldDB.CREW_NAMES and e["equipped"].is_empty() and e["tanks"].is_empty() and WorldDB.CREW_TRAITS.has(String(e.get("trait", ""))),
+		"a new hire has a name, a trait and no parts (v0.9.29: cats wear none) (%s)" % e["name"])
 	check(G.crew_hire_cost() == {"cash": 2000}, "the second hire costs 2,000")
 	var e2 := G.hire_cat()
 	var e3 := G.hire_cat()
@@ -101,94 +101,50 @@ func _hiring() -> void:
 	check(not G.can_hire() and G.hire_cat().is_empty(), "nor without a cat on the counter")
 
 
-# ----------------------------------------------------------------------- one fighter per part
+# ----------------------------------------------------------------------- v0.9.29: cats wear no parts
 func _exclusive() -> void:
 	var G := GameState
 	_fresh()
 	var e := G.hire_cat()
 	var e2 := G.hire_cat()
 	var id := int(e["id"])
-	var id2 := int(e2["id"])
 	var lance := _part("lance", 3)
 	var uid := int(lance["uid"])
 	var my_nozzle := int(G.equipped["nozzle"])
-	check(G.crew_assign(id, uid) and int(G.crew_of(uid)["id"]) == id and int(e["equipped"]["nozzle"]) == uid, "a free part goes on a cat")
-	check(not G.can_scrap(lance) and not G.mass_scrap_ok(lance) and G.scrap(uid) == 0 and not G.find_item(uid).is_empty(), "a part a cat wears can't be scrapped")
-	check(int(G.scrap_many([uid])["skipped"]) == 1 and not G.find_item(uid).is_empty(), "or mass-scrapped")
-	check(not G.crew_free_parts("nozzle").any(func(x): return int(x["uid"]) == uid or int(x["uid"]) == my_nozzle), "nor is it free for anyone else (and neither is yours)")
-	check(not G.crew_assign(id2, my_nozzle) and G.crew_of(my_nozzle).is_empty(), "a cat can't take a part you wear")
-	check(G.crew_assign(id2, uid) and int(G.crew_of(uid)["id"]) == id2 and not e["equipped"].has("nozzle"), "a part on a cat at home moves to another cat at home")
+	check(not G.crew_assign(id, uid) and G.crew_of(uid).is_empty() and e["equipped"].is_empty(), "a part never goes on a cat")
+	check(G.can_scrap(lance) and G.mass_scrap_ok(lance), "so every free part can be scrapped")
+	check(G.crew_free_parts("nozzle").any(func(x): return int(x["uid"]) == uid) and not G.crew_free_parts("nozzle").any(func(x): return int(x["uid"]) == my_nozzle), "a part nobody wears is free; yours isn't")
+	check(G.crew_send(id, "outskirts", 3, 15) and G.crew_away(e), "the cat heads out")
 	G.equip(uid)
-	check(G.is_equipped(uid) and G.crew_of(uid).is_empty() and not e2["equipped"].has("nozzle"), "equipping it yourself takes it off a cat at home")
+	check(G.is_equipped(uid) and not G.part_out(uid), "a part is never out with a cat: you can equip it while the cat is away")
 	G.equip(my_nozzle)
-	check(G.crew_assign(id, uid), "(back on the first cat)")
-	G.loadouts = []
-	G.equip(uid)
-	G.save_loadout("with the lance")
-	G.equip(my_nozzle)
-	G.crew_assign(id, uid)
-	check(G.crew_send(id, "outskirts", 3, 15) and G.crew_away(e), "the cat heads out wearing it")
-	G.equip(uid)
-	check(not G.is_equipped(uid) and int(G.equipped["nozzle"]) == my_nozzle and G.part_out(uid), "a part out on an expedition can't be equipped")
-	var missing := G.apply_loadout(0)
-	check(missing.has("nozzle") and int(G.equipped["nozzle"]) == my_nozzle,
-		"a saved loadout skips the parts that are out (%s)" % str(missing))
-	check(not G.crew_assign(id2, uid) and int(G.crew_of(uid)["id"]) == id, "another cat can't take it either")
-	var cash0 := G.cash
-	var q0 := int(lance["quality"])
-	check(not G.upgrade_quality(uid) and not G.reroll_affix(uid, 0) and int(lance["quality"]) == q0 and G.cash == cash0, "and it can't be refined while it's out")
+	check(not G.dismiss_crew(id), "a cat that's out can't be let go")
+	G.crew_recall(id)
 	G.crew_unassign(id, "nozzle")
 	G.crew_strip(id)
-	check(int(e["equipped"].get("nozzle", 0)) == uid and not G.dismiss_crew(id), "the kit of a cat that's out is locked, and it can't be let go")
-	G.crew_recall(id)
-	check(not G.crew_away(e) and int(G.crew_of(uid)["id"]) == id, "back home it still wears them")
-	G.crew_strip(id)
-	check(e["equipped"].is_empty() and G.crew_of(uid).is_empty() and not G.find_item(uid).is_empty(), "TAKE ALL OFF puts them back in the stash, free")
-	G.crew_assign(id2, uid)
-	check(G.dismiss_crew(id2) and G.find_crew(id2).is_empty() and G.crew_of(uid).is_empty() and not G.find_item(uid).is_empty(), "a cat let go leaves its parts in the stash")
+	check(not G.crew_away(e) and e["equipped"].is_empty() and G.crew_fill(id) == 0, "the kit calls are no-ops")
+	check(G.dismiss_crew(int(e2["id"])) and G.find_crew(int(e2["id"])).is_empty() and not G.find_item(uid).is_empty(), "a cat let go leaves the stash as it was")
 
 
-# ----------------------------------------------------------------------- a cat's kit
+# ----------------------------------------------------------------------- what makes a cat
 func _kit() -> void:
 	var G := GameState
 	_fresh()
 	var e := G.hire_cat()
-	var id := int(e["id"])
-	var eq_ref := G.equipped
-	var tk_ref := G.tanks
 	var before := [G.equipped.duplicate(), G.tanks.duplicate(true), G.armor_id]
 	var lo := G.crew_loadout(e)
-	check(is_same(G.equipped, eq_ref) and is_same(G.tanks, tk_ref) and [G.equipped, G.tanks, G.armor_id] == before, "working out a cat's kit leaves yours alone")
-	var starter := G.hold_for_power(G.kit_power(G.compute_loadout()), "outskirts")
+	check(lo is Dictionary and [G.equipped, G.tanks, G.armor_id] == before, "working out a cat's (empty) kit leaves yours alone")
+	e["trait"] = "scrounger"
 	var bare := G.crew_hold(e, "outskirts")
-	check(absf(bare - starter) < 0.5 and bare > 4.0, "a bare-pawed cat holds about what the starter kit does (%.1f vs %.1f)" % [bare, starter])
-	var f0 := G.kit_factors(lo)
-	G.crew_assign(id, int(_part("heatsink", 3)["uid"]))
-	var f1 := G.kit_factors(G.crew_loadout(e))
-	var h1 := G.crew_hold(e, "outskirts")
-	check(float(f1["duty"]) > float(f0["duty"]) and h1 > bare, "a shroud lets it fire longer, and it holds more (%.0f%% -> %.0f%%)" % [float(f0["duty"]) * 100, float(f1["duty"]) * 100])
-	G.crew_assign(id, int(_part("lance", 3)["uid"]))
-	var f2 := G.kit_factors(G.crew_loadout(e))
-	var h2 := G.crew_hold(e, "outskirts")
-	check(float(f2["reach"]) > float(f1["reach"]) and h2 > h1, "a long nozzle adds reach (x%.2f -> x%.2f)" % [float(f1["reach"]), float(f2["reach"])])
-	G.plots[1]["open"] = true
-	G.plots[1]["fuel"] = "fuel_thermite"
-	G.plots[1]["level"] = 1
-	G.crew_assign(id, int(_part("rack", 3)["uid"]))
-	check(e["tanks"].size() >= 2 and G.crew_mounts(e) == e["tanks"].size(), "a bigger chassis gives the cat more mounts (%d)" % e["tanks"].size())
-	G.crew_set_fuel(id, 1, "fuel_thermite")
-	var f3 := G.kit_factors(G.crew_loadout(e))
-	var h3 := G.crew_hold(e, "outskirts")
-	check(float(f3["mix"]) > float(f2["mix"]) + 0.2 and float(f3["fuel"]) >= float(f2["fuel"]) and h3 > h2, "a second fuel that melts armor raises the fuel mix (x%.2f -> x%.2f)" % [float(f2["mix"]), float(f3["mix"])])
-	var h_before := h3
-	for i in 2:                          # stills to match the gear (the crew shares your fuel)
-		G.plots[i]["level"] = 6
-		G.plots[i]["tank_level"] = 6
-	for lane in ["gusher", "booster", "smoulder", "distiller"]:
-		G.crew_assign(id, int(_part(lane, 3)["uid"]))
-	var h4 := G.crew_hold(e, "outskirts")
-	check(h4 > h_before + 2.0, "a full T3 kit holds a lot more than a bare one (%.1f -> %.1f)" % [bare, h4])
-	check([G.equipped, G.tanks, G.armor_id] == before, "and none of it touched your own kit")
+	check(is_equal_approx(bare, Balance.CREW_HOLD_BASE), "an untrained cat holds %d (v0.9.29: no kit; training, coat and trait)" % int(Balance.CREW_HOLD_BASE))
+	G.upgrades["crew"] = 3
+	check(is_equal_approx(G.crew_hold(e, "outskirts"), Balance.CREW_HOLD_BASE + 3.0 * Balance.CREW_HOLD_PER_LEVEL), "Crew Training 3: +%d" % int(3.0 * Balance.CREW_HOLD_PER_LEVEL))
+	G.upgrades["crew"] = 10
+	check(is_equal_approx(G.crew_hold(e, "outskirts"), Balance.CREW_HOLD_BASE + 10.0 * Balance.CREW_HOLD_PER_LEVEL), "Crew Training 10: %d, about a full T4 kit" % int(Balance.CREW_HOLD_BASE + 10.0 * Balance.CREW_HOLD_PER_LEVEL))
+	e["trait"] = "wader"
+	check(is_equal_approx(G.crew_hold(e, "sewer_delta") - G.crew_hold(e, "outskirts"), 3.0), "a Wader holds 3 more on the Health maps")
+	G.crew_assign(int(e["id"]), int(_part("heatsink", 3)["uid"]))
+	check(e["equipped"].is_empty() and G.crew_mounts(e) <= 1 and [G.equipped, G.tanks, G.armor_id] == before, "parts don't count and don't go on; your kit is untouched")
 
 
 # ----------------------------------------------------------------------- the fitted model
@@ -226,26 +182,13 @@ func _model() -> void:
 	check(G.crew_safe_threat(10.0) == 8 and G.crew_odds(10.0, 8) >= 0.85 and G.crew_odds(10.0, 9) < 0.85, "SAFE picks the highest threat with 85% odds or better")
 
 
-# ----------------------------------------------------------------------- BEST FREE PARTS
+# ----------------------------------------------------------------------- BEST FREE PARTS (gone)
 func _fill() -> void:
 	var G := GameState
 	_fresh()
 	var e := G.hire_cat()
-	var e2 := G.hire_cat()
-	var t2 := _part("lance", 2)
 	var t3 := _part("lance", 3)
-	var t1 := _part("lance", 1)
-	var sh := _part("heatsink", 2)
-	G.crew_assign(int(e2["id"]), int(t3["uid"]))
-	var n := G.crew_fill(int(e["id"]))
-	check(int(e["equipped"].get("nozzle", 0)) == int(t2["uid"]) and int(e["equipped"].get("shroud", 0)) == int(sh["uid"]),
-		"BEST FREE PARTS takes the best free part for each slot (the T3 another cat wears isn't free)")
-	var mine := []
-	for s in G.equipped:
-		mine.append(int(G.equipped[s]))
-	check(not e["equipped"].values().any(func(u): return mine.has(int(u))) and int(G.crew_of(int(t3["uid"]))["id"]) == int(e2["id"]), "and never yours or another cat's")
-	check(n >= 2, "(%d parts)" % n)
-	check(G.crew_fill(int(e["id"])) == 0 and G.crew_free_parts("nozzle").has(t1), "a second press finds nothing better")
+	check(G.crew_fill(int(e["id"])) == 0 and e["equipped"].is_empty() and G.crew_free_parts("nozzle").has(t3), "BEST FREE PARTS is gone: a cat takes nothing, and every part stays free")
 
 
 # ----------------------------------------------------------------------- expeditions
@@ -387,7 +330,7 @@ func _saving() -> void:
 	var e := G.hire_cat()
 	var e2 := G.hire_cat()
 	var lance := _part("lance", 3)
-	G.crew_assign(int(e["id"]), int(lance["uid"]))
+	e["trait"] = "brave"
 	G.crew_send(int(e2["id"]), "outskirts", 3, 240)
 	var end := float(e2["trip"]["end"])
 	G.save_game()
@@ -396,8 +339,8 @@ func _saving() -> void:
 	check(G.load_game() and G.crew.size() == 2, "the crew is saved and loaded")
 	var a := G.find_crew(int(e["id"]))
 	var b := G.find_crew(int(e2["id"]))
-	check(a["name"] == e["name"] and a["coat"] == e["coat"] and int(a["equipped"]["nozzle"]) == int(lance["uid"]),
-		"with its kit")
+	check(a["name"] == e["name"] and a["coat"] == e["coat"] and String(a["trait"]) == "brave" and a["equipped"].is_empty(),
+		"with its trait (v0.9.29: no kit)")
 	check(G.crew_away(b) and absf(float(b["trip"]["end"]) - end) < 0.01 and G.next_crew_id == 3, "and its trip")
 	# a broken save: a part on you and a cat, one on two cats, one that's gone
 	var mine := int(G.equipped["line"])
@@ -406,9 +349,9 @@ func _saving() -> void:
 		{"id": 7, "name": "B", "coat": "nonsense", "equipped": {"nozzle": int(lance["uid"])}, "tanks": "bad", "trip": {"dest": "nowhere"}},
 		"junk", {"id": 9, "name": "C", "coat": "glow"}, {"id": 10, "name": "D", "coat": "glow"}]
 	var out := G._sanitize_crew(raw)
-	check(out.size() == 3 and not out[0]["equipped"].has("line") and not out[0]["equipped"].has("pump") and int(out[0]["equipped"]["nozzle"]) == int(lance["uid"])
-		and out[1]["equipped"].is_empty() and out[1]["coat"] == "short" and out[1]["trip"].is_empty() and int(out[1]["id"]) != 7,
-		"a broken save loads with every part on one fighter, at most three cats, unique ids")
+	check(out.size() == 3 and out[0]["equipped"].is_empty() and out[0]["tanks"].is_empty() and WorldDB.CREW_TRAITS.has(String(out[0]["trait"]))
+		and out[1]["equipped"].is_empty() and out[1]["coat"] == "short" and out[1]["trip"].is_empty() and int(out[1]["id"]) != 7 and not G.find_item(int(lance["uid"])).is_empty(),
+		"a broken save loads bare cats with traits, at most three, unique ids; the parts stay in the stash")
 
 
 # ----------------------------------------------------------------------- the CREW tab
@@ -434,20 +377,10 @@ func _ui() -> void:
 	for c in tab._kit.get_children():
 		if c is ItemRow:
 			rows += 1
-	check(rows == ItemDB.SLOTS.size() and (tab._kit.get_node("kit_nozzle") as ItemRow).name_label.text == "BARE PAWS", "the kit lists every slot (bare paws)")
+	var kt := _text(tab._kit)
+	check(rows == 0 and kt.contains("WHAT MAKES") and kt.contains("KNACK") and kt.contains("TRAIT") and kt.contains("CREW TRAINING"), "the middle column is what makes the cat: knack, trait and training (v0.9.29: no kit rows)")
 	var lance := _part("lance", 3)
 	G.changed.emit()
-	await _frames(2)
-	tab._pick({"slot": "nozzle"})
-	await _frames(2)
-	var row := tab._side.get_node_or_null("free_%d" % int(lance["uid"]))
-	check(row != null and row.tooltip_text.contains("holds threat"), "the nozzle picker lists free nozzles, with what each does to the threat it holds")
-	var eq_before: Dictionary = e["equipped"].duplicate()
-	check(e["equipped"] == eq_before, "(trying them on in the tip changes nothing)")
-	row.pressed.emit()
-	await _frames(3)
-	check(int(e["equipped"].get("nozzle", 0)) == int(lance["uid"]), "clicking one puts it on")
-	tab._pick({})
 	await _frames(2)
 	var send: Button = tab._side.get_node_or_null("send")
 	check(send != null and not send.disabled and _text(tab._side).contains("ODDS OF A CLEAN TRIP") and _text(tab._side).contains("HOLDS ABOUT THREAT"),
@@ -460,15 +393,14 @@ func _ui() -> void:
 	await _frames(3)
 	check(G.crew_away(e) and tab._side.get_node_or_null("recall") != null and _text(tab._cards).contains("SMOKEHOUSE OUTSKIRTS · 1") and _text(tab._side).contains("BACK IN"),
 		"SEND: the card counts down and RECALL appears")
-	check((tab._kit.get_node("kit_nozzle") as ItemRow).disabled, "the kit is locked while it's out")
-	# the loadout tab marks the part
+	# the loadout tab marks nothing: no part is a cat's
 	hub.show_tab(hub.TAB_LOADOUT)
 	await _frames(2)
 	var marked := false
 	for c in hub.loadout_tab._stash.get_children():
 		if c is ItemRow and (c as ItemRow).item_uid == int(lance["uid"]):
-			marked = (c as ItemRow).marker_ids().has("crew") and (c as ItemRow).tooltip_text.contains("Out with")
-	check(marked, "the stash marks a part that's out with a cat")
+			marked = (c as ItemRow).marker_ids().has("crew")
+	check(not marked, "the stash marks no part as a cat's")
 	G.time_offset += 16 * 60.0
 	G.advance_time()
 	await _frames(3)

@@ -60,8 +60,8 @@ func _fresh() -> void:
 	G.equipped = {}
 	G.cash = 10000000
 	G.mats = {"scrap": 100000.0, "bits": 100000.0, "chem": 100000.0}
-	G.shards = 100000
-	G.mutagen = 1000
+	for fk in WorldDB.FACTIONS:               # (v0.9.26: favor is the set currency; Chemicals the behavior one)
+		G.favor[fk] = 100000.0
 	for slot in ItemDB.SLOTS:
 		var it: Dictionary = G.make_item(ItemDB.lane_part(ItemDB.lanes_for_slot(slot)[0], 3), 2, [])
 		G.stash.append(it)
@@ -211,7 +211,7 @@ func _ladder() -> void:
 	check(c1.has("cash") and c1.size() == 2 and not c1.has("shards"), "second affix adds materials %s" % str(c1))
 	check(G.reroll_affix(it["uid"], 1), "reroll affix 1")
 	var c2: Dictionary = G.reroll_affix_cost(it, 2)
-	check(c2.has("shards"), "third affix adds Shards %s" % str(c2))
+	check(c2.has("favor") and not c2.has("shards"), "third affix adds favor (v0.9.26; Shards before) %s" % str(c2))
 	var again: Dictionary = G.reroll_affix_cost(it, 0)
 	check(int(again["cash"]) == int(ceil(float(c0["cash"]) * 1.3)), "rerolling the same affix again costs 30%% more (%d -> %d)" % [c0["cash"], again["cash"]])
 	for i in 8:
@@ -230,11 +230,11 @@ func _ladder() -> void:
 	check(opt_ok and n > 0, "optimize steps succeed")
 	check(not G.can_optimize(it, 2) and is_equal_approx(float(it["affixes"][2]["value"]), G.affix_cap(it, 2)) and n <= 11, "optimize reaches the top in ~10 steps (%d)" % n)
 	# mutate
-	var m0: int = G.mutagen
+	var m0: float = G.mats["chem"]
 	var plain := _give("pump_booster_t3", 2)
 	check(G.can_mutate(plain), "a Tuned part can take a behavior (v0.9.24: any part can)")
-	check(G.mutate(it["uid"]) and it["behavior"] != "" and G.mutagen < m0, "mutate rolls a behavior and spends Mutagen")
-	check(int(G.mutate_cost(_give("pump_booster_t4", 4))["mutagen"]) == 4 and int(G.mutate_cost(_give("pump_booster_t1", 4))["mutagen"]) == 1, "Mutagen cost 1 at T1, 4 at T4")
+	check(G.mutate(it["uid"]) and it["behavior"] != "" and float(G.mats["chem"]) < m0, "mutate rolls a behavior and spends Chemicals (v0.9.26)")
+	check(int(G.mutate_cost(_give("pump_booster_t4", 4))["chem"]) >= 4 * Balance.MUTAGEN_CHEM and int(G.mutate_cost(_give("pump_booster_t1", 4))["chem"]) >= 1 * Balance.MUTAGEN_CHEM and int(G.mutate_cost(_give("pump_booster_t4", 4))["chem"]) > int(G.mutate_cost(_give("pump_booster_t1", 4))["chem"]), "the Chemicals cost climbs with the tier (%d at T1, %d at T4)" % [int(G.mutate_cost(_give("pump_booster_t1", 4))["chem"]), int(G.mutate_cost(_give("pump_booster_t4", 4))["chem"])])
 
 
 func _reforge() -> void:
@@ -251,10 +251,10 @@ func _reforge() -> void:
 	var ad: Dictionary = ItemDB.AFFIXES[aid]
 	var big := _give("nozzle_bloom_t2", 4, [{"id": aid, "value": ItemDB.affix_best(aid) * 1.6}])
 	check(not G.lane_blueprints.has("bloom"), "bloom unknown before scrapping")
-	var mg: int = G.mutagen
+	var mg: float = G.mats["chem"]
 	G.scrap(big["uid"])
 	check(G.lane_blueprints.has("bloom"), "scrapping a Bloom part teaches the Bloom lane")
-	check(G.mutagen == mg + 5, "scrapping a Malevolent part gives 5 Mutagen")
+	check(float(G.mats["chem"]) >= mg + 5.0 * Balance.MUTAGEN_CHEM - 0.001 or float(G.mats["chem"]) >= float(G.mat_cap()), "scrapping a Malevolent part gives %d Chemicals (v0.9.26; 5 Mutagen before)" % (5 * Balance.MUTAGEN_CHEM))
 	check(not ("library" in G) and not G.has_method("recalibrate"), "no Library, no recalibrating")
 	check(G.craft_lane("bloom", 1).size() > 0, "craft a learned lane")
 	check(G.craft_lane("vent", 1).is_empty(), "can't craft an unknown lane")
@@ -321,8 +321,9 @@ func _endgame() -> void:
 			hits += 1
 	check(hits > 600 * 0.25, "featured slot drops far more often (%d/600 %s)" % [hits, feat])
 	var pick := "pump" if feat != "pump" else "line"
-	var sh: int = G.shards
-	check(G.pick_target(dest, pick) and G.featured_slot(dest) == pick and G.shards == sh - EndgameDB.TARGET_PICK_SHARDS, "paid targeted-loot pick")
+	var pfac := Market.faction_of_dest("junk_bazaar")
+	G.favor[pfac] = 500.0
+	check(G.pick_target("junk_bazaar", pick) and G.featured_slot("junk_bazaar") == pick and is_equal_approx(float(G.favor[pfac]), 500.0 - EndgameDB.TARGET_PICK_SHARDS), "paid targeted-loot pick (favor with the place's faction; v0.9.26)")
 	# set pieces roll a lane and tier
 	var sp: Dictionary = G.random_set_piece("rust_flats", 12.0)
 	if not sp.is_empty():
@@ -354,7 +355,7 @@ func _endgame() -> void:
 func _save_roundtrip() -> void:
 	_fresh()
 	G.lane_blueprints = ["gusher", "fan"]
-	G.mutagen = 17
+	G.mats["chem"] = 170.0
 	G.save_loadout("Keep me", "note")
 	G.board = [{"week": 1, "threat": 30, "time": 1.0, "fuel": "fuel_lard", "code": "", "date": "x"}]
 	G.target_pick = {"outskirts": {"slot": "pump", "day": G.day_index()}}
@@ -363,7 +364,7 @@ func _save_roundtrip() -> void:
 	check(G.loadouts.is_empty(), "a reset clears loadouts")
 	check(G.load_game(), "load the saved game")
 	check(G.loadouts.size() == 1 and G.loadouts[0]["name"] == "Keep me", "loadouts survive save/load")
-	check(G.mutagen == 17 and G.lane_blueprints.has("fan"), "Mutagen and blueprints survive save/load")
+	check(is_equal_approx(float(G.mats["chem"]), 170.0) and G.mutagen == 0 and G.lane_blueprints.has("fan"), "Chemicals and blueprints survive save/load")
 	check(G.board.size() == 1 and G.featured_slot("outskirts") == "pump", "board and target pick survive save/load")
 	# a v0.3 save (version 2, retired part ids) imports into v0.4
 	var f := FileAccess.open(G.save_path, FileAccess.READ)

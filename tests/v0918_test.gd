@@ -72,10 +72,10 @@ func _ready() -> void:
 
 func _identity() -> void:
 	var dir := String(ProjectSettings.get_setting("application/config/custom_user_dir_name"))
-	check(dir in ["MalevolentMeatMaster_v0918", "MalevolentMeatMaster_v0919", "MalevolentMeatMaster_v0920", "MalevolentMeatMaster_v0921", "MalevolentMeatMaster_v0922", "MalevolentMeatMaster_v0923", "MalevolentMeatMaster_v0924", "MalevolentMeatMaster_v0925"] and GameState.SAVE_PATH == "user://meatmaster_%s_save.json" % dir.trim_prefix("MalevolentMeatMaster_"), "this build keeps its own save folder and file")
+	check(dir in ["MalevolentMeatMaster_v0918", "MalevolentMeatMaster_v0919", "MalevolentMeatMaster_v0920", "MalevolentMeatMaster_v0921", "MalevolentMeatMaster_v0922", "MalevolentMeatMaster_v0923", "MalevolentMeatMaster_v0924", "MalevolentMeatMaster_v0925", "MalevolentMeatMaster_v0926", "MalevolentMeatMaster_v0927", "MalevolentMeatMaster_v0928", "MalevolentMeatMaster_v0929", "MalevolentMeatMaster_v0930", "MalevolentMeatMaster_v0931"] and GameState.SAVE_PATH == "user://meatmaster_%s_save.json" % dir.trim_prefix("MalevolentMeatMaster_"), "this build keeps its own save folder and file")
 	var e: Array = GameState.OLD_SAVES[GameState.OLD_SAVES.find_custom(func(x): return str(x[0]) == "v0.9.17")]
-	check(str(GameState.OLD_SAVES[0][0]) in ["v0.9.17", "v0.9.18", "v0.9.19", "v0.9.20", "v0.9.21", "v0.9.22", "v0.9.23", "v0.9.24", "v0.9.25"] and str(e[2]) == "meatmaster_v0917_save.json" and e.size() == 5 and int(e[4]) == 3, "a v0.9.17 save is offered, slot by slot")
-	check(Wiki._version() in ["v0.9.18", "v0.9.19", "v0.9.20", "v0.9.21", "v0.9.22", "v0.9.23", "v0.9.24", "v0.9.25"], "the guide is for this build")
+	check(str(GameState.OLD_SAVES[0][0]) in ["v0.9.17", "v0.9.18", "v0.9.19", "v0.9.20", "v0.9.21", "v0.9.22", "v0.9.23", "v0.9.24", "v0.9.25", "v0.9.26", "v0.9.27", "v0.9.28", "v0.9.29", "v0.9.30", "v0.9.31"] and str(e[2]) == "meatmaster_v0917_save.json" and e.size() == 5 and int(e[4]) == 3, "a v0.9.17 save is offered, slot by slot")
+	check(Wiki._version() in ["v0.9.18", "v0.9.19", "v0.9.20", "v0.9.21", "v0.9.22", "v0.9.23", "v0.9.24", "v0.9.25", "v0.9.26", "v0.9.27", "v0.9.28", "v0.9.29", "v0.9.30", "v0.9.31"], "the guide is for this build")
 	var mm := (load("res://scenes/main_menu.tscn") as PackedScene).instantiate()
 	check((mm.get_node("Footer") as Label).text.begins_with(Wiki._version()), "the main menu says this build")
 	mm.free()
@@ -193,9 +193,10 @@ func _bosses() -> void:
 	check(BossDB.flux(5) == 1 and BossDB.flux(15) == 2 and BossDB.flux(30) == 4, "a boss drops 1 + threat / 10 Flux")
 	var G := GameState
 	G.new_game()
-	var f0 := G.flux
+	var rfac := Market.faction_of_dest("rust_flats")
+	var f0 := float(G.favor.get(rfac, 0.0))
 	G.bank_run({"extracted": true, "threat": 15, "time": 100.0, "kills": 10, "dest": "rust_flats", "raw": {}, "mats": {}, "ingredients": {}, "salvage": [], "flux": 3, "bosses": 2})
-	check(G.flux == f0 + 3 and int(G.last_run.get("flux_banked", 0)) == 3, "a run's boss Flux is banked")
+	check(G.flux == 0 and float(G.favor.get(rfac, 0.0)) >= f0 + 3 * Balance.FLUX_FAVOR - 0.001 and int(G.last_run.get("flux_banked", 0)) == 3, "a run's boss Flux is banked as favor with the map's faction (v0.9.26)")
 	G.bank_run({"extracted": false, "threat": 15, "time": 100.0, "kills": 10, "dest": "rust_flats", "raw": {}, "mats": {}, "ingredients": {}, "salvage": [], "flux": 4, "bosses": 2})
 	check(G.flux < f0 + 7, "a death loses part of it, like the materials")
 

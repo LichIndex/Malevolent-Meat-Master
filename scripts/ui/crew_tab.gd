@@ -1,9 +1,9 @@
 class_name CrewTab
 extends Control
 ## v0.7.0: the cat crew. Up to three cats hired off the cat counter fight for you on timed
-## expeditions, wearing parts you give them. A part is worn by one fighter at a time: you or
-## one cat. Left: the crew and the selected cat's last trip. Middle: its kit. Right: the part
-## picker for the slot you clicked, or the expedition planner.
+## expeditions. v0.9.29 (F1): cats wear no parts; a cat's strength is the Crew Training building,
+## its coat's knack and its trait. Left: the crew and the selected cat's last trip. Middle: what
+## makes the cat (knack, trait, training). Right: the expedition planner.
 
 const CARD_H := 100.0
 
@@ -13,7 +13,7 @@ var _kit: PanelKit
 var _side: PanelKit
 var _rebuilder: PanelKit
 var sel_id := 0                     # the selected cat (0 = none)
-var pick := {}                      # {} = the planner; {"slot": s} or {"tank": i} = the part picker
+var pick := {}                      # (v0.9.29: always {}; the part picker is gone)
 var plan := {"dest": "", "threat": -1, "minutes": 60}
 var _dismiss_at := -100000
 var _live := []                     # labels and bars that follow the clock: [{id, kind, label, bar}]
@@ -154,6 +154,9 @@ func _card(e: Dictionary) -> Button:
 	v.add_child(_lbl(String(e["name"]).to_upper() + ("  •" if unseen else ""), 18, UITheme.ACCENT))
 	var knack := _lbl("%s · %s" % [String(WorldDB.CATS[e["coat"]]["name"]).to_upper(), String(WorldDB.CREW_PERKS[e["coat"]]["short"]).to_upper()], 13, UITheme.TEXT_DIM)
 	v.add_child(knack)
+	var trd: Dictionary = WorldDB.CREW_TRAITS.get(String(e.get("trait", "")), {})       # v0.9.29
+	if not trd.is_empty():
+		v.add_child(_lbl(String(trd["name"]).to_upper(), 13, UITheme.GOOD))
 	var st := _lbl("", 15, UITheme.TEXT)
 	v.add_child(st)
 	var bar := PixelBar.new()
@@ -163,8 +166,8 @@ func _card(e: Dictionary) -> Button:
 	v.add_child(bar)
 	_live.append({"id": int(e["id"]), "kind": "card", "label": st, "bar": bar})
 	_status_into(e, st, bar)
-	b.tooltip_text = "%s, %s\nKnack: %s\n%d trip%s, %d kills" % [e["name"], String(WorldDB.CATS[e["coat"]]["name"]).to_lower(),
-		WorldDB.CREW_PERKS[e["coat"]]["text"], int(e.get("trips", 0)), "" if int(e.get("trips", 0)) == 1 else "s", int(e.get("kills", 0))]
+	b.tooltip_text = "%s, %s\nKnack: %s\nTrait: %s\n%d trip%s, %d kills" % [e["name"], String(WorldDB.CATS[e["coat"]]["name"]).to_lower(),
+		WorldDB.CREW_PERKS[e["coat"]]["text"], String(trd.get("text", "none")), int(e.get("trips", 0)), "" if int(e.get("trips", 0)) == 1 else "s", int(e.get("kills", 0))]
 	return b
 
 
@@ -232,7 +235,7 @@ func _build_report() -> void:
 		_report.note("THE CREW", UITheme.ACCENT)
 		_report.note("HIRE A CAT FROM THE CAT COUNTER (RIGHT) AND IT FIGHTS FOR YOU ON EXPEDITIONS: PICK A DESTINATION, A THREAT AND HOW LONG, AND IT COMES BACK WITH MEAT, MATERIALS, INGREDIENTS AND SALVAGE, EVEN WHILE THE GAME IS CLOSED.")
 		_report.note("GIVE IT PARTS FROM YOUR STASH. A PART IS WORN BY ONE FIGHTER AT A TIME: YOU OR ONE CAT. A SLOT WITH NOTHING IN IT FIGHTS BARE-PAWED, ABOUT LIKE A STARTER PART.")
-		_report.note("ITS COAT IS ITS KNACK: MORE MEAT, MORE OF ONE MATERIAL, MORE INGREDIENTS, SET PIECES OR MUTAGEN.")
+		_report.note("ITS COAT IS ITS KNACK: MORE MEAT, MORE OF ONE MATERIAL, MORE INGREDIENTS, SET PIECES OR CHEMICALS.")
 		return
 	var rep: Dictionary = e.get("report", {})
 	if rep.is_empty():
@@ -267,101 +270,31 @@ func _build_kit() -> void:
 	if e.is_empty():
 		_kit.note("NO CAT SELECTED.", UITheme.TEXT_DIM)
 		return
-	var away := GameState.crew_away(e)
-	_kit.header("%s'S KIT" % String(e["name"]), UITheme.ACCENT, "", "out on a trip: the kit is locked" if away else "click a slot to pick its part")
-	_kit_buttons(e, away)
-	for slot in ItemDB.SLOTS:
-		var it := GameState.find_item(int(e["equipped"].get(slot, 0)))
-		var on: bool = pick.get("slot", "") == slot
-		var row: ItemRow
-		if it.is_empty():
-			row = ItemRow.empty(slot, on)
-			row.name_label.text = "BARE PAWS"
-			row.tooltip_text = "%s: nothing (fights about like a starter part)" % ItemDB.SLOT_NAMES[slot]
-		else:
-			row = ItemRow.make(it, on, {"crew_mark": false})
-		row.name = "kit_" + slot
-		row.disabled = away
-		row.pressed.connect(_pick.bind({"slot": slot}))
-		_kit.add_child(row)
-	for i in e["tanks"].size():
-		var t: Dictionary = e["tanks"][i]
-		var fuel: String = t["fuel"]
-		var label := "TANK %d: %s" % [i + 1, "(EMPTY)" if fuel == "" else String(FuelDB.FUELS[fuel]["name"]).to_upper()]
-		var b := _kit.list_button(label, "icon_fuel", FuelDB.color_of(fuel) if fuel != "" else UITheme.TEXT_DIM, _pick.bind({"tank": i}), pick.get("tank", -1) == i)
-		b.disabled = away
-		b.name = "kit_tank_%d" % i
-	_kit.note("A PART IS WORN BY ONE FIGHTER AT A TIME. EQUIPPING ONE OF %s'S PARTS IN THE LOADOUT TAB TAKES IT BACK (NOT WHILE IT'S OUT)." % String(e["name"]).to_upper())
+	var nm := String(e["name"]).to_upper()
+	_kit.header("WHAT MAKES %s" % nm, UITheme.ACCENT, WorldDB.CATS[e["coat"]]["art"], "cats wear no parts (v0.9.29)")
+	var cd: Dictionary = WorldDB.CATS[e["coat"]]
+	_kit.stat("Coat", String(cd["name"]), GameState.cat_reward_color(String(e["coat"])))
+	_kit.note("KNACK: " + String(WorldDB.CREW_PERKS[e["coat"]]["text"]).to_upper(), UITheme.TEXT)
+	var trd: Dictionary = WorldDB.CREW_TRAITS.get(String(e.get("trait", "")), {})
+	if not trd.is_empty():
+		_kit.stat("Trait", String(trd["name"]), UITheme.GOOD)
+		_kit.note(String(trd["text"]).to_upper(), UITheme.TEXT)
+	_kit.sep()
+	var lvl := int(GameState.upgrades.get("crew", 0))
+	_kit.stat("Crew Training", "level %d / %d" % [lvl, GameState.upgrade_max("crew")], UITheme.ACCENT)
+	var base := Balance.CREW_HOLD_BASE + Balance.CREW_HOLD_PER_LEVEL * lvl
+	_kit.note("EVERY CAT HOLDS ABOUT THREAT %s FROM TRAINING (%s + %s A LEVEL)%s." % [
+		str(snappedf(base, 0.1)).trim_suffix(".0"), str(int(Balance.CREW_HOLD_BASE)), str(int(Balance.CREW_HOLD_PER_LEVEL)),
+		(", %s%s FOR ITS TRAIT" % [("+" if float(trd.get("hold", 0.0)) > 0.0 else ""), str(int(trd.get("hold", 0.0)))]) if float(trd.get("hold", 0.0)) != 0.0 else ""], UITheme.TEXT_DIM)
+	if trd.has("hold_theme"):
+		_kit.note("AND %d MORE ON THE %s MAPS." % [int(trd.get("hold_bonus", 0.0)), String(WorldDB.THEMES[trd["hold_theme"]]["name"]).to_upper()], UITheme.TEXT_DIM)
+	_kit.upgrade_row("crew")
+	_kit.note("TRAINING IS BOUGHT HERE OR AT THE CAT COUNTER; THE OVERSEER'S CAT COUNTER GROUP BUYS IT TOO.", UITheme.TEXT_DIM)
+	_kit.sep()
+	_kit.stat("Trips", str(int(e.get("trips", 0))))
+	_kit.stat("Kills", UITheme.grouped(int(e.get("kills", 0))))
 
 
-func _kit_buttons(e: Dictionary, away: bool) -> void:
-	var row2 := HBoxContainer.new()
-	row2.add_theme_constant_override("separation", 3)
-	_kit.add_child(row2)
-	var fill := UITheme.button("EQUIP BEST: FREE PARTS")      # v0.9.17: the one EQUIP BEST, for a cat with no order
-	fill.name = "fill"
-	fill.tooltip_text = "EQUIP BEST for %s: the best part nobody wears (by tier, then quality) in every slot where it beats what it has, and a fuel in every empty mount." % e["name"]
-	fill.disabled = away
-	fill.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	fill.custom_minimum_size = Vector2(0, 36)
-	fill.add_theme_font_size_override("font_size", 14)
-	fill.clip_text = true
-	fill.pressed.connect(_fill)
-	row2.add_child(fill)
-	var strip := UITheme.button("TAKE ALL OFF")
-	strip.name = "strip"
-	strip.tooltip_text = "Takes every part off %s; they go back to your stash, free." % e["name"]
-	strip.disabled = away
-	strip.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	strip.custom_minimum_size = Vector2(0, 36)
-	strip.add_theme_font_size_override("font_size", 14)
-	strip.clip_text = true
-	strip.pressed.connect(_strip)
-	row2.add_child(strip)
-	# v0.8.2: the cat's own build order (the Magic 8-Ball's list)
-	var o := GameState.order_of(int(e["id"]))
-	if not o.is_empty():
-		var ad := BuildAds.get_ad(String(o["ad"]))
-		var miss := GameState.order_missing(o)
-		var ol := _lbl("ORDER: %s%s" % [String(ad["product"]).to_upper(), "  ·  MATCHED" if miss.is_empty() else "  ·  %d TO GO" % miss.size()], 15, BuildAds.arch_color(ad["arch"]))
-		ol.name = "CatOrder"
-		ol.tooltip_text = "Still missing: " + (", ".join(PackedStringArray(miss)) if not miss.is_empty() else "nothing")
-		ol.mouse_filter = Control.MOUSE_FILTER_PASS
-		_kit.add_child(ol)
-		var wb := UITheme.button("EQUIP BEST: ITS ORDER")        # v0.9.17: the one EQUIP BEST, for the cat's order
-		wb.name = "WearOrder"
-		wb.tooltip_text = "EQUIP BEST for %s: the best you have for %s (parts others wear stay on them)." % [e["name"], ad["product"]]
-		wb.disabled = away or miss.is_empty()
-		wb.custom_minimum_size = Vector2(0, 34)
-		wb.add_theme_font_size_override("font_size", 14)
-		wb.pressed.connect(func():
-			var r := GameState.equip_best(int(e["id"]), ad)
-			Sfx.play("craft", -8.0, 0.1)
-			if (r["on"] as Array).is_empty():
-				GameState.notify.emit("Nothing better for %s's order in the stash" % e["name"], UITheme.TEXT_DIM)
-			if String(r.get("held", "")) != "":
-				GameState.blocked(String(r["held"])))
-		_kit.add_child(wb)
-
-
-func _pick(p: Dictionary) -> void:
-	pick = {} if pick == p else p
-	rebuild()
-
-
-func _fill() -> void:
-	var n := (GameState.equip_best(sel_id)["on"] as Array).size()      # v0.9.17: the one EQUIP BEST (a cat with an order dresses for it)
-	Sfx.play("craft", -8.0, 0.1)
-	if n == 0:
-		GameState.notify.emit("No free part beats what %s has" % GameState.find_crew(sel_id).get("name", "the cat"), UITheme.TEXT_DIM)
-
-
-func _strip() -> void:
-	GameState.crew_strip(sel_id)
-	Sfx.play("craft", -10.0, 0.1)
-
-
-# ======================================================================= the right column
 func _build_side() -> void:
 	_side.clear()
 	_side_resting = false
@@ -371,76 +304,7 @@ func _build_side() -> void:
 		_side.note("THE FIRST HIRE COSTS %s, THEN %s AND %s. HIRE THE CAT ON THE COUNTER WITH ITS HIRE BUTTON." % [
 			UITheme.money(Balance.CREW_HIRE_COSTS[0]), UITheme.money(Balance.CREW_HIRE_COSTS[1]), UITheme.money(Balance.CREW_HIRE_COSTS[2])])
 		return
-	if pick.has("slot") and not GameState.crew_away(e):
-		_slot_picker(e, String(pick["slot"]))
-	elif pick.has("tank") and not GameState.crew_away(e) and int(pick["tank"]) < e["tanks"].size():
-		_tank_picker(e, int(pick["tank"]))
-	else:
-		_planner(e)
-
-
-func _slot_picker(e: Dictionary, slot: String) -> void:
-	var nm := String(e["name"]).to_upper()
-	_side.header("%s FOR %s" % [String(ItemDB.SLOT_NAMES[slot]).to_upper(), nm], UITheme.ACCENT, ItemDB.SLOT_ICONS[slot])
-	_side.action("BACK TO THE EXPEDITION", {}, _pick.bind({}))
-	var dest := _dest(e)
-	var base := GameState.crew_hold(e, dest)
-	_side.note("HOLDS ABOUT THREAT %.1f AT %s NOW." % [base, String(WorldDB.DESTINATIONS[dest]["name"]).to_upper()], UITheme.TEXT)
-	var cur := GameState.find_item(int(e["equipped"].get(slot, 0)))
-	if not cur.is_empty():
-		_side.note("WEARING: " + GameState.item_name(cur).to_upper(), GameState.item_color(cur))
-		_side.action("TAKE IT OFF (BARE PAWS)", {}, _unassign.bind(slot))
-	var free := GameState.crew_free_parts(slot)
-	_side.sep()
-	if free.is_empty():
-		_side.note("NO FREE %s PARTS. PARTS YOU OR ANOTHER CAT WEAR AREN'T LISTED: TAKE ONE OFF FIRST, OR CRAFT ONE AT THE WORKBENCH." % String(ItemDB.SLOT_NAMES[slot]).to_upper())
-		return
-	_side.note("FREE PARTS, BEST FIRST (CLICK TO PUT ON). THE TIP SHOWS WHAT IT DOES TO THE THREAT %s HOLDS." % nm, UITheme.TEXT_DIM)
-	var shown := 0
-	for it in free:
-		if shown >= 40:
-			_side.note("+%d MORE" % (free.size() - shown))
-			break
-		var row := ItemRow.make(it)
-		row.name = "free_%d" % int(it["uid"])
-		row.tooltip_text += "\n" + _hold_delta(e, slot, int(it["uid"]), dest, base)
-		row.pressed.connect(_assign.bind(int(it["uid"])))
-		_side.add_child(row)
-		shown += 1
-	# v0.9.7: say what isn't listed, and why
-	var held := 0
-	for it in GameState.stash:
-		if GameState.item_slot(it) == slot and int(it["uid"]) != int(e["equipped"].get(slot, 0)) and not free.has(it):
-			held += 1
-	if held > 0:
-		_side.note("+%d MORE %s PART%s WORN BY YOU OR ANOTHER CAT (NOT LISTED: TAKE ONE OFF FIRST)." % [held, String(ItemDB.SLOT_NAMES[slot]).to_upper(), "" if held == 1 else "S"], UITheme.TEXT_DIM)
-
-
-## "Holds threat 12.3 -> 13.1 at Rust Flats" with this part in the slot.
-func _hold_delta(e: Dictionary, slot: String, uid: int, dest: String, base: float) -> String:
-	var keep: Dictionary = e["equipped"].duplicate()
-	var keep_t: Array = e["tanks"].duplicate(true)
-	e["equipped"][slot] = uid
-	GameState._fix_crew_tanks(e)
-	var h := GameState.crew_hold(e, dest)
-	e["equipped"] = keep
-	e["tanks"] = keep_t
-	return "%s holds threat %.1f -> %.1f at %s" % [e["name"], base, h, WorldDB.DESTINATIONS[dest]["name"]]
-
-
-func _tank_picker(e: Dictionary, mount: int) -> void:
-	var t: Dictionary = e["tanks"][mount]
-	var fuel: String = t["fuel"]
-	_side.header("TANK %d FOR %s" % [mount + 1, String(e["name"]).to_upper()], FuelDB.color_of(fuel) if fuel != "" else UITheme.TEXT_DIM, "icon_fuel",
-		"empty" if fuel == "" else String(FuelDB.FUELS[fuel]["name"]))
-	_side.action("BACK TO THE EXPEDITION", {}, _pick.bind({}))
-	_side.note("FUEL COMES FROM YOUR STILLS, SO EVERYONE CAN LOAD THE SAME ONE. A SECOND FUEL THAT HITS ARMOR OR SHIELDS HARD HELPS A LOT; THE CHASSIS SETS THE MOUNTS.", UITheme.TEXT_DIM)
-	for fid in GameState.built_fuels():
-		if fid == fuel:
-			continue
-		_side.action("LOAD " + String(FuelDB.FUELS[fid]["name"]).to_upper(), {}, _fuel.bind(mount, fid))
-	if mount > 0 and fuel != "":
-		_side.action("EMPTY THIS MOUNT", {}, _fuel.bind(mount, ""))
+	_planner(e)
 
 
 func _planner(e: Dictionary) -> void:
@@ -449,7 +313,8 @@ func _planner(e: Dictionary) -> void:
 	if status == "away":
 		_away(e)
 		return
-	_side.header("SEND %s OUT" % nm, UITheme.ACCENT, WorldDB.CATS[e["coat"]]["art"], String(WorldDB.CREW_PERKS[e["coat"]]["text"]))
+	var trd: Dictionary = WorldDB.CREW_TRAITS.get(String(e.get("trait", "")), {})
+	_side.header("SEND %s OUT" % nm, UITheme.ACCENT, WorldDB.CATS[e["coat"]]["art"], "%s · %s" % [String(WorldDB.CREW_PERKS[e["coat"]]["short"]), String(trd.get("name", ""))])
 	if status == "resting":
 		_side_resting = true
 		var rl := _side.note("RESTING AFTER A ROUGH TRIP: READY IN " + dur(GameState.crew_rest_left(e)), UITheme.BAD)
@@ -478,7 +343,7 @@ func _planner(e: Dictionary) -> void:
 	if threat < 0:
 		threat = GameState.crew_safe_threat(hold)
 	threat = clampi(threat, 0, mx)
-	var hl := _side.note("%s HOLDS ABOUT THREAT %.1f HERE (YOU'VE BEEN TO %d)." % [nm, hold, mx], UITheme.TEXT)
+	var hl := _side.note("%s HOLDS ABOUT THREAT %.1f HERE (YOU'VE BEEN TO %d). CREW TRAINING RAISES IT FOR EVERY CAT." % [nm, hold, mx], UITheme.TEXT)
 	hl.name = "hold"
 	# how deep
 	var tr := HBoxContainer.new()
@@ -513,8 +378,8 @@ func _planner(e: Dictionary) -> void:
 		lr.add_child(c)
 	var minutes := int(plan["minutes"])
 	var odds := GameState.crew_odds(hold, threat)
-	var kills := GameState.crew_trip_kills(hold, threat, minutes)
-	var ex := GameState.crew_expect(String(e["coat"]), dest, threat, kills)
+	var kills := GameState.crew_trip_kills(hold, threat, minutes, String(e.get("trait", "")))
+	var ex := GameState.crew_expect(String(e["coat"]), dest, threat, kills, String(e.get("trait", "")))
 	var ol := _side.note("ODDS OF A CLEAN TRIP: %d%%" % int(round(odds * 100)), _grade(odds, 0.6, 0.85))
 	ol.name = "odds"
 	var crates := float(ex["crates"])
@@ -523,24 +388,14 @@ func _planner(e: Dictionary) -> void:
 	var send := _side.action("SEND %s FOR %s" % [nm, _len_text(minutes)], {}, _send.bind(dest, threat, minutes), status == "home")
 	send.name = "send"
 	send.custom_minimum_size = Vector2(0, 44)
-	_side.note("IF IT GOES WRONG IT COMES HOME EARLY WITH %d-%d%% OF THE HAUL AND RESTS %s. ITS PARTS ALWAYS COME BACK." % [
+	_side.note("IF IT GOES WRONG IT COMES HOME EARLY WITH %d-%d%% OF THE HAUL AND RESTS %s." % [
 		int(Balance.CREW_FAIL_HAUL_MIN * 100), int(Balance.CREW_FAIL_HAUL_MAX * 100),
 		dur(maxf(Balance.CREW_REST_MIN, Balance.CREW_REST_FRAC * minutes * 60.0))])
-	# what the kit is worth
-	_side.sep()
-	var f := GameState.kit_factors(GameState.crew_loadout(e))
-	_side.note("WHAT %s'S KIT IS WORTH" % nm, UITheme.ACCENT)
-	_side.stat("Damage (peak DPS)", UITheme.grouped(int(f["dps"])))
-	_side.stat("Fire time (heat)", "%d%%" % int(round(float(f["duty"]) * 100)), _grade(float(f["duty"]), 0.5, 0.7))
-	_side.stat("Fuel supply (stills)", "%d%%" % int(round(float(f["fuel"]) * 100)), _grade(float(f["fuel"]), 0.6, 0.95))
-	_side.stat("Fuel mix", "x%.2f" % float(f["mix"]), _grade(float(f["mix"]), 0.6, 1.0))
-	_side.stat("Reach (range)", "x%.2f" % float(f["reach"]), _grade(float(f["reach"]), 0.7, 1.05))
-	_side.note("NOT JUST DAMAGE: A SHROUD THAT KEEPS IT COOL, ENOUGH FUEL FOR ITS FLOW, A SECOND FUEL FOR ARMOR AND SHIELDS AND A LONG NOZZLE ALL COUNT.", UITheme.TEXT_DIM)
 	_side.sep()
 	var armed := Time.get_ticks_msec() - _dismiss_at < 5000
 	var dis := _side.action("CONFIRM: LET %s GO" % nm if armed else "LET %s GO" % nm, {}, _dismiss)
 	dis.name = "dismiss"
-	dis.tooltip_text = "Frees the spot on the crew. Its parts stay in your stash."
+	dis.tooltip_text = "Frees the spot on the crew."
 	if armed:
 		dis.add_theme_color_override("font_color", UITheme.BAD)
 
@@ -563,19 +418,6 @@ func _away(e: Dictionary) -> void:
 
 
 # ======================================================================= actions
-func _assign(uid: int) -> void:
-	if GameState.crew_assign(sel_id, uid):
-		Sfx.play("craft", -10.0, 0.1)
-
-
-func _unassign(slot: String) -> void:
-	GameState.crew_unassign(sel_id, slot)
-
-
-func _fuel(mount: int, fid: String) -> void:
-	GameState.crew_set_fuel(sel_id, mount, fid)
-
-
 func _set_threat(t: int) -> void:
 	plan["threat"] = t
 	rebuild()

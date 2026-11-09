@@ -54,10 +54,10 @@ func _ready() -> void:
 
 func _identity() -> void:
 	var dir := String(ProjectSettings.get_setting("application/config/custom_user_dir_name"))
-	check(dir in ["MalevolentMeatMaster_v0910", "MalevolentMeatMaster_v0911", "MalevolentMeatMaster_v0912", "MalevolentMeatMaster_v0913", "MalevolentMeatMaster_v0914", "MalevolentMeatMaster_v0915", "MalevolentMeatMaster_v0916", "MalevolentMeatMaster_v0917", "MalevolentMeatMaster_v0918", "MalevolentMeatMaster_v0919", "MalevolentMeatMaster_v0920", "MalevolentMeatMaster_v0921", "MalevolentMeatMaster_v0922", "MalevolentMeatMaster_v0923", "MalevolentMeatMaster_v0924", "MalevolentMeatMaster_v0925"] and GameState.SAVE_PATH == "user://meatmaster_%s_save.json" % dir.trim_prefix("MalevolentMeatMaster_"), "this build keeps its own save folder and file")
+	check(dir in ["MalevolentMeatMaster_v0910", "MalevolentMeatMaster_v0911", "MalevolentMeatMaster_v0912", "MalevolentMeatMaster_v0913", "MalevolentMeatMaster_v0914", "MalevolentMeatMaster_v0915", "MalevolentMeatMaster_v0916", "MalevolentMeatMaster_v0917", "MalevolentMeatMaster_v0918", "MalevolentMeatMaster_v0919", "MalevolentMeatMaster_v0920", "MalevolentMeatMaster_v0921", "MalevolentMeatMaster_v0922", "MalevolentMeatMaster_v0923", "MalevolentMeatMaster_v0924", "MalevolentMeatMaster_v0925", "MalevolentMeatMaster_v0926", "MalevolentMeatMaster_v0927", "MalevolentMeatMaster_v0928", "MalevolentMeatMaster_v0929", "MalevolentMeatMaster_v0930", "MalevolentMeatMaster_v0931"] and GameState.SAVE_PATH == "user://meatmaster_%s_save.json" % dir.trim_prefix("MalevolentMeatMaster_"), "this build keeps its own save folder and file")
 	var e: Array = GameState.OLD_SAVES[GameState.OLD_SAVES.find_custom(func(x): return str(x[0]) == "v0.9.9")]
-	check(str(GameState.OLD_SAVES[0][0]) in ["v0.9.9", "v0.9.10", "v0.9.11", "v0.9.12", "v0.9.13", "v0.9.14", "v0.9.15", "v0.9.16", "v0.9.17", "v0.9.18", "v0.9.19", "v0.9.20", "v0.9.21", "v0.9.22", "v0.9.23", "v0.9.24"] and str(e[2]) == "meatmaster_v099_save.json" and e.size() == 5 and int(e[4]) == 3, "a v0.9.9 save is offered, slot by slot")
-	check(Wiki._version() in ["v0.9.10", "v0.9.11", "v0.9.12", "v0.9.13", "v0.9.14", "v0.9.15", "v0.9.16", "v0.9.17", "v0.9.18", "v0.9.19", "v0.9.20", "v0.9.21", "v0.9.22", "v0.9.23", "v0.9.24", "v0.9.25"], "the guide is for this build")
+	check(str(GameState.OLD_SAVES[0][0]) in ["v0.9.9", "v0.9.10", "v0.9.11", "v0.9.12", "v0.9.13", "v0.9.14", "v0.9.15", "v0.9.16", "v0.9.17", "v0.9.18", "v0.9.19", "v0.9.20", "v0.9.21", "v0.9.22", "v0.9.23", "v0.9.24", "v0.9.25", "v0.9.26", "v0.9.27", "v0.9.28", "v0.9.29", "v0.9.30"] and str(e[2]) == "meatmaster_v099_save.json" and e.size() == 5 and int(e[4]) == 3, "a v0.9.9 save is offered, slot by slot")
+	check(Wiki._version() in ["v0.9.10", "v0.9.11", "v0.9.12", "v0.9.13", "v0.9.14", "v0.9.15", "v0.9.16", "v0.9.17", "v0.9.18", "v0.9.19", "v0.9.20", "v0.9.21", "v0.9.22", "v0.9.23", "v0.9.24", "v0.9.25", "v0.9.26", "v0.9.27", "v0.9.28", "v0.9.29", "v0.9.30", "v0.9.31"], "the guide is for this build")
 	var mm := (load("res://scenes/main_menu.tscn") as PackedScene).instantiate()
 	check((mm.get_node("Footer") as Label).text.begins_with(Wiki._version()), "the main menu says this build")
 	mm.free()
@@ -73,7 +73,7 @@ func _knob(id: String) -> Array:
 func _defaults() -> void:
 	var G := GameState
 	# the menu's numbers as shipped: every multiplier at 1.0, the wave numbers at the new defaults
-	for id in ["sell", "price", "density", "tough", "craft_cash", "craft_scrap", "craft_bits", "craft_chem", "craft_shards", "craft_mutagen", "exotic_favor"]:
+	for id in ["price", "density", "tough", "craft_cash", "craft_scrap", "craft_bits", "craft_chem", "craft_shards", "exotic_favor"]:      # (v0.9.26: no counter speed, no Mutagen)
 		check(is_equal_approx(float(_knob(id)[7]), 1.0) and is_equal_approx(Tuning.value(id), 1.0), "the BALANCE menu's %s ships at 1.0" % id)
 	var ws := float(_knob("wave_start")[7])
 	var we := float(_knob("wave_end")[7])
@@ -150,9 +150,9 @@ func _help_crew() -> void:
 	check(String(G.eightball["idle"]) == "help", "the 8-Ball's empty list helps the crew (v0.9.18: the one idle)")
 	check(not String(G.idle_plan("eb").get("why", "")).begins_with("helping the crew"), "with no crew order it fights where reputation is lowest")
 	G.order_ad("grease_bomber", cat)
-	check(G.goal_list("eb").is_empty() and not G.crew_unmet_order().is_empty(), "an order for the cat is on the crew's list")
+	check(G.goal_list("eb").size() == 1 and G.crew_unmet_order().is_empty(), "an order for the cat is on your list (v0.9.29: cats wear no parts)")
 	var p := G.idle_plan("eb")
-	check(String(p.get("why", "")).begins_with("helping the crew") and WorldDB.DESTINATIONS.has(String(p.get("dest", ""))), "then its runs farm the crew's order (%s)" % String(p.get("why", "")))
+	check(not String(p.get("why", "")).begins_with("helping the crew"), "so its runs work your order, not a crew order (%s)" % String(p.get("why", "")))
 	check(G.eightball_dest() == String(p["dest"]), "and that's where the 8-Ball goes")
 	G.set_crew_idle("help")
 	G.set_eightball_idle("help")
@@ -197,14 +197,14 @@ func _chef_contracts() -> void:
 		if l["cut"] == o["cut"]:
 			raw_c += int(l["qty"])
 	check(raw_c == int(o["cuts"]) + 20, "it doesn't sauce the contract's cut for the market meanwhile")
-	var before_flux := G.flux
+	var before_flux := int(G.chef.get("contracts_done", 0))     # (v0.9.26: a contract pays favor, not Flux; count deliveries)
 	var t := G.now()
 	for i in 40:                                 # brew time passes; the chef sauces and delivers
 		t += 300.0
 		G._tick_systems(300.0, t)
-		if G.flux > before_flux:
+		if int(G.chef.get("contracts_done", 0)) > before_flux:
 			break
-	check(G.flux > before_flux and int(G.chef.get("contracts_done", 0)) == 1, "it sauces the cuts and delivers the contract (+%d Flux)" % (G.flux - before_flux))
+	check(int(G.chef.get("contracts_done", 0)) == 1 and G.flux == 0, "it sauces the cuts and delivers the contract (paid in favor; v0.9.26)")
 	# the smoker leaves a contract's cuts alone
 	G.contracts[fac] = {"n": 5, "offer": {}, "since": 0.0}
 	var o2 := G.contract_offer(fac)
@@ -269,6 +269,6 @@ func _meat_farm() -> void:
 
 func _guide() -> void:
 	var md := Wiki.markdown()
-	check(md.contains("one cut every 0.4 s"), "the guide gives the counter's new speed")
+	check(md.contains("sells the moment it is smoked"), "the guide says smoked meat sells at once (v0.9.26; the counter had a speed before)")
 	check(md.contains("| Shambler Shank |") and md.contains("◆" + Wiki._n(float(WorldDB.CUTS["shank"]["base"]) * Balance.MEAT_VALUE_BASE)), "and the cuts' values at the current price")
 	check(md.contains("Mystery Meat Farm") and md.contains("farms the crew's first unmet order") and md.contains("CONTRACTS FIRST"), "and the farm, HELP (the crew's orders) and the chef's contracts")

@@ -1,7 +1,7 @@
 class_name ProductionTab
 extends Control
 ## The Smokehouse production screen: a yard with still plots and devices on
-## the left, the shack (workbench, kitchen, freezer, pantry, shoggoth hatch)
+## the left, the shack (workbench, kitchen, pantry, shoggoth hatch)
 ## on the right of the picture, and a detail panel for whatever is selected.
 ## Every device lives in a fixed spot so the art can be swapped later.
 ## v0.7.7: HIDE MAP folds the picture into a compact list of the same buildings (remembered in
@@ -142,16 +142,13 @@ func _build_spots() -> void:
 		_spot(Rect2(10 + c * 92, 84 + r * 124, 86, 118), {"kind": "plot", "i": i})
 	_spot(Rect2(10 + 3 * 92, 84 + 124, 86, 118), {"kind": "farm"})
 	_spot(Rect2(10, 338, 86, 100), {"kind": "dev", "id": "shed"})
-	_spot(Rect2(102, 338, 86, 100), {"kind": "dev", "id": "vat_scrap"})
-	_spot(Rect2(194, 338, 86, 100), {"kind": "dev", "id": "vat_bits"})
-	_spot(Rect2(286, 338, 86, 100), {"kind": "dev", "id": "vat_chem"})
+	_spot(Rect2(102, 338, 270, 100), {"kind": "dev", "id": "yard"})     # v0.9.27: one Salvage Yard where three vats were
 	_spot(Rect2(10, 446, 270, 146), {"kind": "garage"})
 	_spot(Rect2(286, 446, 86, 146), {"kind": "dev", "id": "catnip"})
 	# the shack
 	_spot(Rect2(394, 12, 106, 166), {"kind": "workbench"})
 	_spot(Rect2(506, 12, 106, 166), {"kind": "kitchen"})
-	_spot(Rect2(394, 186, 106, 130), {"kind": "freezer"})
-	_spot(Rect2(506, 186, 106, 130), {"kind": "pantry"})
+	_spot(Rect2(394, 186, 218, 130), {"kind": "pantry"})     # v0.9.27: the Freezer folded into the Pantry
 	_spot(Rect2(394, 324, 218, 140), {"kind": "shoggoth"})
 	_refresh_spots()
 
@@ -244,7 +241,7 @@ func _refresh_spots() -> void:
 				var u: Dictionary = WorldDB.UPGRADES[id]
 				icon.texture = Art.frame_texture(u["icon"])
 				var lvl := int(GameState.upgrades[id])
-				var short_name: String = {"shed": "SHED", "vat_scrap": "SIFTER", "vat_bits": "VAT", "vat_chem": "DRIP", "catnip": "CATNIP"}[id]
+				var short_name: String = {"shed": "SHED", "yard": "SALVAGE YARD", "catnip": "CATNIP"}[id]
 				l.text = "%s\n%s" % [short_name, "LV %d" % lvl if lvl > 0 else "BUILD"]
 				if lvl == 0:
 					icon.modulate = Color(1, 1, 1, 0.4)
@@ -272,12 +269,9 @@ func _refresh_spots() -> void:
 				l.text = "KITCHEN\n" + ("%d READY" % n_ready if n_ready > 0 else "POTS %d/%d" % [GameState.pots.size(), GameState.pot_count()])
 				if n_ready > 0:
 					l.add_theme_color_override("font_color", UITheme.GOOD)
-			"freezer":
-				icon.texture = Art.frame_texture("icon_freezer")
-				l.text = "FREEZER\nLV %d" % int(GameState.upgrades["freezer"])
 			"pantry":
 				icon.texture = Art.frame_texture("icon_pantry")
-				l.text = "PANTRY\nLV %d" % int(GameState.upgrades["pantry"])
+				l.text = "PANTRY\nLV %d · %d RAW" % [int(GameState.upgrades["pantry"]), GameState.raw_count()]
 			"shoggoth":
 				icon.texture = Art.frame_texture("icon_meat")
 				l.text = "SHOGGOTH HATCH\n%d RAW CUTS" % GameState.raw_count()
@@ -338,8 +332,6 @@ func _rebuild() -> void:
 			_workbench_panel()
 		"kitchen":
 			kitchen.build(_panel)
-		"freezer":
-			_freezer_panel()
 		"pantry":
 			_pantry_panel()
 		"overseer":
@@ -525,12 +517,11 @@ func _device_panel(id: String) -> void:
 			_panel.stat("Storage per material", str(GameState.mat_cap()))
 			for m in WorldDB.MAT_ORDER:
 				_panel.stat(WorldDB.MATERIALS[m]["name"], "%d / %d" % [int(GameState.mats[m]), GameState.mat_cap()], Color(WorldDB.MATERIALS[m]["color"]))
-			_panel.note("RUN LOOT CAN OVERFILL THE SHED; SIFTERS, VATS AND CATS STOP AT THE CAP.")
-		"vat_scrap", "vat_bits", "vat_chem":
-			var m: String = id.substr(4)
-			_panel.stat("Output", "%d %s / hour" % [GameState.vat_rate(lvl), String(WorldDB.MATERIALS[m]["name"]).to_upper()], Color(WorldDB.MATERIALS[m]["color"]))
-			_panel.stat("Stored", "%d / %d" % [int(GameState.mats[m]), GameState.mat_cap()])
-			_panel.note("KEEPS WORKING WHILE THE GAME IS CLOSED.")
+			_panel.note("RUN LOOT CAN OVERFILL THE SHED; THE SALVAGE YARD AND CATS STOP AT THE CAP.")
+		"yard":
+			for m in WorldDB.MAT_ORDER:
+				_panel.stat("%s / hour" % String(WorldDB.MATERIALS[m]["name"]), "%d   (%d / %d stored)" % [int(GameState.vat_rate(lvl)), int(GameState.mats[m]), GameState.mat_cap()], Color(WorldDB.MATERIALS[m]["color"]))
+			_panel.note("SIFTS SCRAP, RENDERS BITS AND DRIPS CHEMICALS, ALL AT ONCE. KEEPS WORKING WHILE THE GAME IS CLOSED.")
 		"catnip":
 			_panel.stat("A cat arrives every", "%.1f s" % GameState.cat_interval())
 			_panel.stat("Cats waiting", "%d / %d" % [GameState.cat_queue.size(), GameState.cat_queue_cap()])
@@ -561,7 +552,7 @@ func _farm_panel() -> void:
 		lbl.text = ("NEXT HARVEST IN %s" % UITheme.time_text(nx).to_upper()) if nx < INF else "IT GROWS NOTHING: THE BALANCE MENU HAS IT AT 0 CUTS."
 	upd.call()
 	add_ticker(upd)
-	_panel.note("RAW MEAT SPOILS (THE FREEZER SLOWS IT). THE BALANCE MENU SETS HOW MANY CUTS A HARVEST AND HOW OFTEN (MEAT FARM).", UITheme.TEXT_DIM)
+	_panel.note("RAW MEAT SPOILS (THE PANTRY SLOWS IT). THE BALANCE MENU SETS HOW MANY CUTS A HARVEST AND HOW OFTEN (MEAT FARM).", UITheme.TEXT_DIM)
 
 
 func _buy_farm() -> void:
@@ -573,10 +564,9 @@ func _buy_farm() -> void:
 func _garage_panel() -> void:
 	_panel.header("Food truck", UITheme.ACCENT, "icon_wagon", "parked at %s" % WorldDB.DESTINATIONS[GameState.parked]["name"])
 	var fac := Market.faction_of_dest(GameState.parked)
-	_panel.note("THE CREW SELLS COOKED MEAT FROM THE COUNTER, EVEN WHILE YOU FIGHT. " + ("THE CHEF PARKS IT (KITCHEN > CHEF)." if GameState.chef_parks() else "PARK IT ON THE MAP TAB."), UITheme.TEXT)
+	_panel.note("SMOKED MEAT SELLS FROM THE COUNTER THE MOMENT IT IS SMOKED, TO WHOEVER THE TRUCK IS PARKED AT. " + ("THE CHEF PARKS IT (KITCHEN > CHEF)." if GameState.chef_parks() else "PARK IT ON THE MAP TAB."), UITheme.TEXT)
 	_panel.stat("Selling to", "Neutral market (x0.9)" if fac == "" else String(WorldDB.FACTIONS[fac]["name"]))
-	_panel.stat("Cooked waiting", "%d cuts" % GameState.cooked_count())
-	_panel.note(GameState.market_text(), UITheme.HOT if GameState.glut_factor() > 1.0001 else UITheme.TEXT_DIM)      # v0.7.7: the glut
+	_panel.stat("Meat sold, all time", UITheme.money(int(GameState.stats.get("sales_cash", 0))), UITheme.CASH)
 	_panel.sep()
 	_panel.stat("Smoker", "%d / %d cuts" % [GameState.smoker_count(), GameState.smoker_capacity()], UITheme.ACCENT)
 	smoker_status(_panel)
@@ -587,19 +577,6 @@ func _garage_panel() -> void:
 	_panel.sep()
 	for id in ["smoker", "engine", "counter"]:
 		_panel.upgrade_row(id)
-
-
-func _freezer_panel() -> void:
-	var lvl := int(GameState.upgrades["freezer"])
-	_panel.header("Freezer", UITheme.SHIELD, "icon_freezer", "level %d/%d" % [lvl, int(WorldDB.UPGRADES["freezer"]["max"])])
-	var rate := Balance.RAW_DECAY_PER_HOUR * pow(Balance.FREEZER_DECAY_MULT, lvl)
-	_panel.stat("Raw meat spoils", "%.1f%% / hour" % (rate * 100.0))
-	_panel.stat("Never below", "%d%% value" % int(Balance.RAW_FLOOR * 100))
-	_panel.note("SAUCING MEAT LOCKS ITS FRESHNESS. ONLY RAW CUTS SPOIL.")
-	_panel.sep()
-	_raw_list(_panel)
-	_panel.sep()
-	_panel.upgrade_row("freezer")
 
 
 func _pantry_panel() -> void:
@@ -613,6 +590,13 @@ func _pantry_panel() -> void:
 		var t: Array = d["taste"]
 		_panel.stat("%s  %d/%d/%d" % [d["name"], int(t[0]), int(t[1]), int(t[2])], "%d / %d" % [n, GameState.ing_cap()], Color(d["color"]))
 	_panel.note("TASTE SHOWN AS SPICY/SWEET/SAVORY. INGREDIENTS DROP IN RUNS AND FROM HAIRLESS OR MUTANT CATS.")
+	_panel.sep()
+	# v0.9.27: the Freezer's job, in the Pantry's first levels
+	var rate := Balance.RAW_DECAY_PER_HOUR * GameState.spoil_mult()
+	_panel.stat("Raw meat spoils", "%.1f%% / hour%s" % [rate * 100.0, "" if lvl >= Balance.PANTRY_CHILL_LEVELS else " (each level to %d halves it)" % Balance.PANTRY_CHILL_LEVELS], UITheme.SHIELD)
+	_panel.stat("Never below", "%d%% value" % int(Balance.RAW_FLOOR * 100))
+	_panel.note("SAUCING MEAT LOCKS ITS FRESHNESS. ONLY RAW CUTS SPOIL.")
+	_raw_list(_panel)
 	_panel.sep()
 	_panel.upgrade_row("pantry")
 
