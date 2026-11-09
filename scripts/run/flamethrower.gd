@@ -378,6 +378,8 @@ func _process(delta: float) -> void:
 		var floor_add := maxf(0.0, _streak_t * heat_cap / Balance.HOLD_MAX_SECONDS - _streak_heat - _streak_extra)
 		_streak_extra += floor_add
 		heat = minf(heat_cap, heat + unit_heat + floor_add)
+		if mech("afterburner") > 0.0:
+			heat = maxf(heat, heat_cap * 0.5)                  # v0.9.24: Afterburner: the gun runs hot; firing never leaves it under 50%
 		var fr := _focus_rate()                 # v0.9.9: Fixated builds while one fuel fires
 		if fr > 0.0:
 			var fid := String(prof.get("fuel", ""))

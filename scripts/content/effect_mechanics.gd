@@ -48,7 +48,7 @@ const MECHANICS := {
 	"blood_line": {"label": "Blood Line", "desc": "With the tank empty, keeps firing; every this-many units cost the pig 1 armor, then 1 HP."},
 	"ring_radius": {"label": "Backdraft Ring", "desc": "Fires a 360-degree ring of fire this many pixels out instead of a cone."},
 	"gatling": {"label": "Gatling Drum", "desc": "Every unit fires from all mounted tanks at once, draining them together; every tank refills like an idle one."},
-	"afterburner": {"label": "Afterburner", "desc": "Flow climbs with heat from 50% (x1) to 100% (this); above 75% heat units make half the heat, and the slowdown above 80% does not apply."},
+	"afterburner": {"label": "Afterburner", "desc": "Firing never leaves the gun under 50% heat; flow climbs from 50% (x1) to 100% (this); above 75% heat units make half the heat; the slowdown above 80% does not apply."},
 	"flashpoint": {"label": "Flashpoint", "desc": "A stack's whole burn damage lands the instant it is applied; nothing lingers."},
 	"fever": {"label": "Fever", "desc": "Extra stack damage per point of heat share (0.5 = +1% per 2% heat)."},
 	"kill_refill": {"label": "Kill refill", "desc": "Units refilled for every kill this fuel makes."},
