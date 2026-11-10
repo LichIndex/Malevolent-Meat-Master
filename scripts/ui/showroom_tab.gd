@@ -221,7 +221,7 @@ func _ad(ad: Dictionary) -> void:
 	star.name = "Starburst"
 	star.custom_minimum_size = Vector2(136, 136)
 	star.color = col
-	star.text = "HOLDS\nTHREAT\n%d*" % int(floor(float(ad["lab"])))
+	star.text = "HOLDS\nTHREAT\n%d*" % int(floor(BuildAds.lab_value(ad)))       # v0.9.32: at your top craft tier
 	top.add_child(star)
 
 	var pitch := _wrap(String(ad["pitch"]).to_upper(), UITheme.SIZE_SMALL, UITheme.TEXT)
@@ -241,7 +241,9 @@ func _ad(ad: Dictionary) -> void:
 
 	# clinically proven, and the upgrade
 	_head(k, "CLINICALLY PROVEN*", col)
-	var lab := _wrap("HELD TO THREAT %.1f AT THE %s IN THE LAB, FROM A START AT THREAT %d." % [float(ad["lab"]), BuildAds.dest_name(ad["dest"]).to_upper(), BuildAds.LAB_START],
+	var lt := BuildAds.lab_tier(ad)
+	var lab := _wrap("HELD TO THREAT %.1f AT T%d AT THE %s IN THE LAB, FROM A START AT THREAT %d.%s" % [BuildAds.lab_value(ad), lt, BuildAds.dest_name(ad["dest"]).to_upper(), BuildAds.LAB_START,
+		(" AT T5: %.1f (CRAFTED FROM BEST THREAT %d)." % [float(ad["lab5"]), int(Balance.TIER_UNLOCK[5])]) if lt == 4 and ad.has("lab5") else ""],
 		UITheme.SIZE_SMALL, UITheme.TEXT)
 	lab.name = "Lab"
 	k.add_child(lab)
@@ -297,7 +299,7 @@ func _ad(ad: Dictionary) -> void:
 	gd.pressed.connect(_go_guide)
 	links.add_child(gd)
 
-	var fine := _wrap((BuildAds.FINE_PRINT % BuildAds.LAB_START).to_upper(), 13, UITheme.TEXT_DIM)
+	var fine := _wrap((BuildAds.FINE_PRINT % ["T5" if GameState.max_craft_tier() >= 5 else "T4", BuildAds.LAB_START]).to_upper(), 13, UITheme.TEXT_DIM)
 	fine.name = "FinePrint"
 	k.add_child(fine)
 	UITheme.wire_buttons(frame)

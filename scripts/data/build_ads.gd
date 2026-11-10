@@ -38,25 +38,9 @@ const ARCH_BLURB := {
 }
 const SET_NEEDS := 4                 # pieces that turn on all three bonuses
 const LAB_START := 20                # the lab runs start at this threat
-const FINE_PRINT := "*Lab results: a robot pig wearing every part at T4 Malevolent with near-perfect rolls, starting at threat %d at the build's home map, bosses, fuel reactions and all. Your results may vary. Not a toy. Do not refuel near open flame. Do not taste the Lard. Mutants were harmed in the making of this advertisement."
+const FINE_PRINT := "*Lab results: a robot pig wearing every part at %s Malevolent (keystone and exotic at T4) with near-perfect rolls, starting at threat %d at the build's home map, bosses, fuel reactions and all. Your results may vary. Not a toy. Do not refuel near open flame. Do not taste the Lard. Mutants were harmed in the making of this advertisement."
 
 const ADS := [
-	{
-		"id": "fry_cook", "product": "Fry Cook Deluxe", "arch": "Brawler",
-		"tagline": "Whatever it kills comes out crispy.",
-		"pitch": "Ten thousand batches deep and still bubbling. Get up close, get them battered, and sell the leftovers by the crate. Ask about our family-size tank!",
-		"how": [
-			"Deep Fryer set: kills drop more raw meat and +40% stack damage, +150% within 220 px. (BATTERED counts the stacks on a mutant, so it does nothing with Flashpoint; the close-range damage is what the lab wore it for.)",
-			"Flashpoint keystone: a stack's whole burn lands the instant it hits, at 1.6 times its total. Nothing lingers, but a longer burn lands more.",
-			"Fryer Oil's kills drop fried cuts, which sell for more. With it, Lard for flesh. Home: the Sewer Delta.",
-			"Bloom nozzle (twice the cone, +220% up close) and Gusher line (+35% flow).",
-			"Booster pump (+50% pressure), Distiller filter (stack damage x1.5) and Vent Cowl (let go above half heat for a burst). Tanks: a Carousel (0.1 s swaps that hit 20% harder right after).",
-		],
-		"set": "deep_fryer", "dest": "sewer_delta", "fuels": ["fuel_fryer", "fuel_lard"],
-		"lanes": {"line": "gusher", "nozzle": "bloom", "chassis": "carousel", "pump": "booster", "igniter": "flash", "filter": "distiller", "shroud": "vent"},
-		"key": ["igniter", "flashpoint"], "aff": ["recycling", "pressurized", "potent"],
-		"lab": 25.70, "upgrade": {"exotic": "exo_lard_chassis_3", "gain": 0.45, "quip": "Extra crispy, at no extra charge."},
-	},
 	{
 		"id": "grease_bomber", "product": "Grease Bomber 3000", "arch": "Brawler",
 		"tagline": "Every kill goes off. So does the next one.",
@@ -71,7 +55,7 @@ const ADS := [
 		"set": "grease", "dest": "outskirts", "fuels": ["fuel_lard", "fuel_hooch"],
 		"lanes": {"line": "gusher", "nozzle": "lance", "chassis": "carousel", "pump": "booster", "igniter": "smoulder", "filter": "mesh", "shroud": "vent"},
 		"key": ["igniter", "flashpoint"], "aff": ["potent", "recycling", "pressurized"],
-		"lab": 25.70, "upgrade": {"exotic": "exo_hooch_nozzle_3", "gain": 0.55, "quip": "Now with an even bigger mess!"},
+		"lab": 25.78, "lab5": 25.80, "upgrade": {"exotic": "exo_hooch_nozzle_3", "gain": 0.55, "quip": "Now with an even bigger mess!"},
 	},
 	{
 		"id": "deep_fryer_lard", "product": "Lard Lad Fry Station", "arch": "Brawler",
@@ -87,7 +71,7 @@ const ADS := [
 		"set": "deep_fryer", "dest": "outskirts", "fuels": ["fuel_lard", "fuel_thermite"],
 		"lanes": {"line": "gusher", "nozzle": "bloom", "chassis": "rack", "pump": "booster", "igniter": "flash", "filter": "distiller", "shroud": "vent"},
 		"key": ["igniter", "flashpoint"], "aff": ["potent", "recycling", "sticky"],
-		"lab": 25.63, "upgrade": {"exotic": "exo_lard_chassis_3", "gain": 0.27, "quip": "Now in super-size."},
+		"lab": 25.50, "lab5": 26.44, "upgrade": {"exotic": "exo_lard_chassis_3", "gain": 0.27, "quip": "Now in super-size."},
 	},
 	{
 		"id": "grease_hooch", "product": "Food Court Fireball", "arch": "Brawler",
@@ -103,7 +87,23 @@ const ADS := [
 		"set": "grease", "dest": "food_court", "fuels": ["fuel_hooch", "fuel_lard"],
 		"lanes": {"line": "gusher", "nozzle": "bloom", "chassis": "carousel", "pump": "siphon", "igniter": "stoker", "filter": "distiller", "shroud": "vent"},
 		"key": ["igniter", "flashpoint"], "aff": ["potent", "searing", "sticky"],
-		"lab": 25.45, "upgrade": {},
+		"lab": 25.40, "lab5": 25.46, "upgrade": {},
+	},
+	{
+		"id": "fry_cook", "product": "Fry Cook Deluxe", "arch": "Brawler",
+		"tagline": "Whatever it kills comes out crispy.",
+		"pitch": "Ten thousand batches deep and still bubbling. Get up close, get them battered, and sell the leftovers by the crate. Ask about our family-size tank!",
+		"how": [
+			"Deep Fryer set: kills drop more raw meat and +40% stack damage, +150% within 220 px. (BATTERED counts the stacks on a mutant, so it does nothing with Flashpoint; the close-range damage is what the lab wore it for.)",
+			"Flashpoint keystone: a stack's whole burn lands the instant it hits, at 1.6 times its total. Nothing lingers, but a longer burn lands more.",
+			"Fryer Oil's kills drop fried cuts, which sell for more. With it, Lard for flesh. Home: the Sewer Delta.",
+			"Bloom nozzle (twice the cone, +220% up close) and Gusher line (+35% flow).",
+			"Booster pump (+50% pressure), Distiller filter (stack damage x1.5) and Vent Cowl (let go above half heat for a burst). Tanks: a Carousel (0.1 s swaps that hit 20% harder right after).",
+		],
+		"set": "deep_fryer", "dest": "sewer_delta", "fuels": ["fuel_fryer", "fuel_lard"],
+		"lanes": {"line": "gusher", "nozzle": "bloom", "chassis": "carousel", "pump": "booster", "igniter": "flash", "filter": "distiller", "shroud": "vent"},
+		"key": ["igniter", "flashpoint"], "aff": ["recycling", "pressurized", "potent"],
+		"lab": 25.39, "lab5": 25.36, "upgrade": {"exotic": "exo_lard_chassis_3", "gain": 0.45, "quip": "Extra crispy, at no extra charge."},
 	},
 	{
 		"id": "grease_napalm", "product": "Swamp Grease Deluxe", "arch": "Brawler",
@@ -119,7 +119,7 @@ const ADS := [
 		"set": "grease", "dest": "sewer_delta", "fuels": ["fuel_napalm", "fuel_lard"],
 		"lanes": {"line": "gusher", "nozzle": "lance", "chassis": "carousel", "pump": "siphon", "igniter": "smoulder", "filter": "distiller", "shroud": "vent"},
 		"key": ["line", "blood_line"], "aff": ["potent", "catalytic", "pressurized"],
-		"lab": 25.19, "upgrade": {"exotic": "exo_napalm_nozzle_3", "gain": 1.10, "quip": "Smells exactly like you'd think."},
+		"lab": 25.20, "lab5": 25.46, "upgrade": {"exotic": "exo_napalm_nozzle_3", "gain": 1.10, "quip": "Smells exactly like you'd think."},
 		"mut": ["toxic"], "mut_gain": 0.47,
 	},
 	{
@@ -136,7 +136,7 @@ const ADS := [
 		"set": "deep_fryer", "dest": "junk_bazaar", "fuels": ["fuel_rad", "fuel_lard"],
 		"lanes": {"line": "gusher", "nozzle": "bloom", "chassis": "rack", "pump": "booster", "igniter": "flash", "filter": "distiller", "shroud": "vent"},
 		"key": ["igniter", "flashpoint"], "aff": ["potent", "recycling", "sticky"],
-		"lab": 25.04, "upgrade": {"exotic": "exo_lard_chassis_3", "gain": 0.26, "quip": "Our lawyers say 'mild glow' is fine."},
+		"lab": 25.14, "lab5": 25.60, "upgrade": {"exotic": "exo_lard_chassis_3", "gain": 0.26, "quip": "Our lawyers say 'mild glow' is fine."},
 	},
 	{
 		"id": "deep_fryer_thermite", "product": "Armor Fritter", "arch": "Brawler",
@@ -152,7 +152,7 @@ const ADS := [
 		"set": "deep_fryer", "dest": "tank_graveyard", "fuels": ["fuel_thermite", "fuel_lard"],
 		"lanes": {"line": "gusher", "nozzle": "bloom", "chassis": "rack", "pump": "booster", "igniter": "smoulder", "filter": "distiller", "shroud": "insulated"},
 		"key": ["line", "blood_line"], "aff": ["potent", "searing", "recycling"],
-		"lab": 24.41, "upgrade": {"exotic": "exo_thermite_igniter_3", "gain": 0.12, "quip": "Batter sticks to steel now. Science!"},
+		"lab": 23.42, "lab5": 24.11, "upgrade": {"exotic": "exo_thermite_igniter_3", "gain": 0.12, "quip": "Batter sticks to steel now. Science!"},
 		"mut": ["chill"], "mut_gain": 0.43,
 	},
 	{
@@ -169,7 +169,7 @@ const ADS := [
 		"set": "grease", "dest": "bloat_marsh", "fuels": ["fuel_fryer", "fuel_lard"],
 		"lanes": {"line": "gusher", "nozzle": "lance", "chassis": "carousel", "pump": "siphon", "igniter": "flash", "filter": "distiller", "shroud": "insulated"},
 		"key": ["igniter", "flashpoint"], "aff": ["potent", "sticky", "pressurized"],
-		"lab": 23.11, "upgrade": {"exotic": "exo_lard_nozzle_3", "gain": 0.97, "quip": "Comes with a side of shrapnel."},
+		"lab": 23.20, "lab5": 23.39, "upgrade": {"exotic": "exo_lard_nozzle_3", "gain": 0.97, "quip": "Comes with a side of shrapnel."},
 	},
 	{
 		"id": "meltdown_sniper", "product": "Meltdown Sniper", "arch": "Lancer",
@@ -185,7 +185,7 @@ const ADS := [
 		"set": "meltdown", "dest": "glow_crater", "fuels": ["fuel_rad", "fuel_ion"],
 		"lanes": {"line": "gusher", "nozzle": "bloom", "chassis": "rack", "pump": "booster", "igniter": "stoker", "filter": "distiller", "shroud": "vent"},
 		"key": ["chassis", "gatling_drum"], "aff": ["potent", "pressurized", "catalytic"],
-		"lab": 26.90, "upgrade": {"exotic": "exo_ion_nozzle_3", "gain": 0.24, "quip": "Half-life? More like whole-life."},
+		"lab": 26.91, "lab5": 26.79, "upgrade": {"exotic": "exo_ion_nozzle_3", "gain": 0.24, "quip": "Half-life? More like whole-life."},
 	},
 	{
 		"id": "meltdown_napalm", "product": "Critical Bog", "arch": "Lancer",
@@ -201,7 +201,7 @@ const ADS := [
 		"set": "meltdown", "dest": "fungal_bog", "fuels": ["fuel_napalm", "fuel_lard"],
 		"lanes": {"line": "capillary", "nozzle": "lance", "chassis": "rack", "pump": "booster", "igniter": "stoker", "filter": "distiller", "shroud": "vent"},
 		"key": ["chassis", "gatling_drum"], "aff": ["potent", "recycling", "catalytic"],
-		"lab": 25.91, "upgrade": {"exotic": "exo_napalm_line_3", "gain": 0.35, "quip": "Somehow even more critical."},
+		"lab": 25.71, "lab5": 27.09, "upgrade": {"exotic": "exo_napalm_line_3", "gain": 0.35, "quip": "Somehow even more critical."},
 		"mut": ["spread"], "mut_gain": 0.90,
 	},
 	{
@@ -218,7 +218,7 @@ const ADS := [
 		"set": "tesla", "dest": "glow_crater", "fuels": ["fuel_ion", "fuel_lard"],
 		"lanes": {"line": "capillary", "nozzle": "bloom", "chassis": "rack", "pump": "booster", "igniter": "stoker", "filter": "distiller", "shroud": "vent"},
 		"key": ["chassis", "gatling_drum"], "aff": ["pressurized", "potent", "recycling"],
-		"lab": 25.68, "upgrade": {"exotic": "exo_lard_filter_2", "gain": 1.33, "quip": "Even more sparks, for even more friends."},
+		"lab": 25.55, "lab5": 26.90, "upgrade": {"exotic": "exo_lard_filter_2", "gain": 1.33, "quip": "Even more sparks, for even more friends."},
 		"mut": ["chill"], "mut_gain": 0.94,
 	},
 	{
@@ -235,7 +235,7 @@ const ADS := [
 		"set": "meltdown", "dest": "bloat_marsh", "fuels": ["fuel_lard", "fuel_napalm"],
 		"lanes": {"line": "capillary", "nozzle": "lance", "chassis": "rack", "pump": "booster", "igniter": "stoker", "filter": "distiller", "shroud": "vent"},
 		"key": ["chassis", "gatling_drum"], "aff": ["sticky", "catalytic", "recycling"],
-		"lab": 25.41, "upgrade": {"exotic": "exo_napalm_line_3", "gain": 0.52, "quip": "Now in the fission flavor."},
+		"lab": 25.41, "lab5": 26.95, "upgrade": {"exotic": "exo_napalm_line_3", "gain": 0.52, "quip": "Now in the fission flavor."},
 		"mut": ["toxic"], "mut_gain": 0.80,
 	},
 	{
@@ -252,7 +252,7 @@ const ADS := [
 		"set": "tesla", "dest": "glow_crater", "fuels": ["fuel_rad", "fuel_ion"],
 		"lanes": {"line": "capillary", "nozzle": "lance", "chassis": "rack", "pump": "booster", "igniter": "stoker", "filter": "distiller", "shroud": "vent"},
 		"key": ["chassis", "gatling_drum"], "aff": ["potent", "catalytic", "pressurized"],
-		"lab": 24.24, "upgrade": {"exotic": "exo_ion_nozzle_3", "gain": 0.91, "quip": "Glows nine thousand percent more. Probably."},
+		"lab": 24.19, "lab5": 26.52, "upgrade": {"exotic": "exo_ion_nozzle_3", "gain": 0.91, "quip": "Glows nine thousand percent more. Probably."},
 		"mut": ["toxic"], "mut_gain": 0.40,
 	},
 	{
@@ -269,7 +269,7 @@ const ADS := [
 		"set": "meltdown", "dest": "reactor_row", "fuels": ["fuel_ion", "fuel_lard"],
 		"lanes": {"line": "capillary", "nozzle": "lance", "chassis": "rack", "pump": "booster", "igniter": "stoker", "filter": "distiller", "shroud": "vent"},
 		"key": ["chassis", "gatling_drum"], "aff": ["potent", "catalytic", "pressurized"],
-		"lab": 24.15, "upgrade": {"exotic": "exo_ion_nozzle_3", "gain": 1.20, "quip": "Ships with a complimentary geiger counter."},
+		"lab": 24.18, "lab5": 26.01, "upgrade": {"exotic": "exo_ion_nozzle_3", "gain": 1.20, "quip": "Ships with a complimentary geiger counter."},
 	},
 	{
 		"id": "tesla_fryer", "product": "Electric Fryer", "arch": "Lancer",
@@ -285,7 +285,7 @@ const ADS := [
 		"set": "tesla", "dest": "flesh_farms", "fuels": ["fuel_fryer", "fuel_lard"],
 		"lanes": {"line": "capillary", "nozzle": "lance", "chassis": "rack", "pump": "booster", "igniter": "stoker", "filter": "distiller", "shroud": "vent"},
 		"key": ["chassis", "gatling_drum"], "aff": ["potent", "sticky", "pressurized"],
-		"lab": 24.01, "upgrade": {"exotic": "exo_lard_nozzle_3", "gain": 0.83, "quip": "Now cooks in half the time. Do not lick."},
+		"lab": 24.01, "lab5": 25.32, "upgrade": {"exotic": "exo_lard_nozzle_3", "gain": 0.83, "quip": "Now cooks in half the time. Do not lick."},
 		"mut": ["toxic"], "mut_gain": 0.68,
 	},
 	{
@@ -302,7 +302,7 @@ const ADS := [
 		"set": "tesla", "dest": "smelter_pits", "fuels": ["fuel_thermite", "fuel_lard"],
 		"lanes": {"line": "capillary", "nozzle": "lance", "chassis": "rack", "pump": "booster", "igniter": "stoker", "filter": "distiller", "shroud": "vent"},
 		"key": ["chassis", "gatling_drum"], "aff": ["potent", "pressurized", "sticky"],
-		"lab": 23.23, "upgrade": {"exotic": "exo_thermite_nozzle_3", "gain": 0.45, "quip": "Shockingly molten."},
+		"lab": 22.52, "lab5": 23.74, "upgrade": {"exotic": "exo_thermite_nozzle_3", "gain": 0.45, "quip": "Shockingly molten."},
 		"mut": ["chill"], "mut_gain": 0.41,
 	},
 	{
@@ -319,7 +319,7 @@ const ADS := [
 		"set": "hellmouth", "dest": "outskirts", "fuels": ["fuel_hooch", "fuel_thermite"],
 		"lanes": {"line": "spool", "nozzle": "lance", "chassis": "rack", "pump": "booster", "igniter": "smoulder", "filter": "distiller", "shroud": "vent"},
 		"key": ["igniter", "flashpoint"], "aff": ["sticky", "recycling", "pressurized"],
-		"lab": 25.58, "upgrade": {"exotic": "exo_hooch_nozzle_3", "gain": 1.66, "quip": "The Hellmouth is now even hungrier."},
+		"lab": 25.61, "lab5": 26.07, "upgrade": {"exotic": "exo_hooch_nozzle_3", "gain": 1.66, "quip": "The Hellmouth is now even hungrier."},
 		"mut": ["marked"], "mut_gain": 0.51,
 	},
 	{
@@ -336,7 +336,7 @@ const ADS := [
 		"set": "hellmouth", "dest": "food_court", "fuels": ["fuel_napalm", "fuel_lard"],
 		"lanes": {"line": "spool", "nozzle": "lance", "chassis": "rack", "pump": "booster", "igniter": "smoulder", "filter": "distiller", "shroud": "insulated"},
 		"key": ["igniter", "flashpoint"], "aff": ["pressurized", "sticky", "recycling"],
-		"lab": 25.17, "upgrade": {"exotic": "exo_lard_nozzle_3", "gain": 0.80, "quip": "All-you-can-burn."},
+		"lab": 25.01, "lab5": 25.62, "upgrade": {"exotic": "exo_lard_nozzle_3", "gain": 0.80, "quip": "All-you-can-burn."},
 		"mut": ["marked"], "mut_gain": 0.37,
 	},
 	{
@@ -353,41 +353,8 @@ const ADS := [
 		"set": "boiler_room", "dest": "outskirts", "fuels": ["fuel_hooch", "fuel_lard"],
 		"lanes": {"line": "spool", "nozzle": "lance", "chassis": "rack", "pump": "booster", "igniter": "smoulder", "filter": "distiller", "shroud": "insulated"},
 		"key": ["igniter", "flashpoint"], "aff": ["potent", "sticky", "recycling"],
-		"lab": 24.37, "upgrade": {"exotic": "exo_hooch_nozzle_3", "gain": 1.79, "quip": "Now with a louder whistle."},
+		"lab": 24.40, "lab5": 25.96, "upgrade": {"exotic": "exo_hooch_nozzle_3", "gain": 1.79, "quip": "Now with a louder whistle."},
 		"mut": ["marked"], "mut_gain": 0.56,
-	},
-	{
-		"id": "boiler_room_fryer", "product": "Pressure Fryer", "arch": "Furnace",
-		"tagline": "Fifteen PSI of crispy.",
-		"pitch": "Seal the lid, crank the heat, and fry under pressure. The hotter it runs, the harder it hits, and the Flesh Farms supply the batter.",
-		"how": [
-			"Boiler Room set: a bigger heat cap and +35% stack damage, then heat is damage (+1.2% for every 1% of heat), and with 4 pieces PRESSURE COOKER: reaching 100% heat starts 3 s without a lockout and +50% flow, then the gun locks out and vents (once every 45 s), and +60% stack damage.",
-			"Flashpoint keystone: a stack's whole burn lands the instant it hits, at 1.6 times its total. Nothing lingers, but a longer burn lands more.",
-			"Fryer Oil's kills drop fried cuts, which sell for more. With it, Lard for flesh. Home: the Flesh Farms.",
-			"Lance nozzle (a narrow needle with longer burns) and Spool-Up Coil (flow climbs to x1.6 as you hold).",
-			"Siphon pump (refills the tank while it fires), Distiller filter (stack damage x1.5) and Insulated shroud (holds 60% more heat). Tanks: a Carousel (0.1 s swaps that hit 20% harder right after).",
-		],
-		"set": "boiler_room", "dest": "flesh_farms", "fuels": ["fuel_fryer", "fuel_lard"],
-		"lanes": {"line": "spool", "nozzle": "lance", "chassis": "carousel", "pump": "siphon", "igniter": "smoulder", "filter": "distiller", "shroud": "insulated"},
-		"key": ["igniter", "flashpoint"], "aff": ["potent", "sticky", "pressurized"],
-		"lab": 24.37, "upgrade": {"exotic": "exo_lard_nozzle_3", "gain": 1.38, "quip": "Now rated to twenty PSI."},
-	},
-	{
-		"id": "boiler_room_rad", "product": "Reactor Kettle", "arch": "Furnace",
-		"tagline": "Whistles in the glow.",
-		"pitch": "Rad Syrup and Ion Gel on the boil: shields pop, burns land at once, and the pressure valve does the rest. Built for the Glow Crater.",
-		"how": [
-			"Boiler Room set: a bigger heat cap and +35% stack damage, then heat is damage (+1.2% for every 1% of heat), and with 4 pieces PRESSURE COOKER: reaching 100% heat starts 3 s without a lockout and +50% flow, then the gun locks out and vents (once every 45 s), and +60% stack damage.",
-			"Flashpoint keystone: a stack's whole burn lands the instant it hits, at 1.6 times its total. Nothing lingers, but a longer burn lands more.",
-			"Rad Syrup hits softly at first, but its stacks grow the longer they cling. With it, Ion Gel for shields. Home: the Glow Crater.",
-			"Lance nozzle (a narrow needle with longer burns) and Gusher line (+35% flow).",
-			"Booster pump (+50% pressure), Distiller filter (stack damage x1.5) and Insulated shroud (holds 60% more heat). Tanks: a Rack (+1 tank mount).",
-		],
-		"set": "boiler_room", "dest": "glow_crater", "fuels": ["fuel_rad", "fuel_ion"],
-		"lanes": {"line": "gusher", "nozzle": "lance", "chassis": "rack", "pump": "booster", "igniter": "smoulder", "filter": "distiller", "shroud": "insulated"},
-		"key": ["igniter", "flashpoint"], "aff": ["potent", "recycling", "sticky"],
-		"lab": 24.22, "upgrade": {"exotic": "exo_ion_chassis_3", "gain": 0.69, "quip": "The whistle now glows too."},
-		"mut": ["marked"], "mut_gain": 0.85,
 	},
 	{
 		"id": "boiler_room_lard", "product": "Pot Boiler", "arch": "Furnace",
@@ -403,7 +370,40 @@ const ADS := [
 		"set": "boiler_room", "dest": "outskirts", "fuels": ["fuel_lard", "fuel_thermite"],
 		"lanes": {"line": "spool", "nozzle": "lance", "chassis": "carousel", "pump": "siphon", "igniter": "smoulder", "filter": "distiller", "shroud": "insulated"},
 		"key": ["igniter", "flashpoint"], "aff": ["sticky", "potent", "pressurized"],
-		"lab": 24.21, "upgrade": {"exotic": "exo_thermite_nozzle_3", "gain": 1.94, "quip": "Now boils over twice as fast."},
+		"lab": 24.36, "lab5": 24.37, "upgrade": {"exotic": "exo_thermite_nozzle_3", "gain": 1.94, "quip": "Now boils over twice as fast."},
+	},
+	{
+		"id": "boiler_room_fryer", "product": "Pressure Fryer", "arch": "Furnace",
+		"tagline": "Fifteen PSI of crispy.",
+		"pitch": "Seal the lid, crank the heat, and fry under pressure. The hotter it runs, the harder it hits, and the Flesh Farms supply the batter.",
+		"how": [
+			"Boiler Room set: a bigger heat cap and +35% stack damage, then heat is damage (+1.2% for every 1% of heat), and with 4 pieces PRESSURE COOKER: reaching 100% heat starts 3 s without a lockout and +50% flow, then the gun locks out and vents (once every 45 s), and +60% stack damage.",
+			"Flashpoint keystone: a stack's whole burn lands the instant it hits, at 1.6 times its total. Nothing lingers, but a longer burn lands more.",
+			"Fryer Oil's kills drop fried cuts, which sell for more. With it, Lard for flesh. Home: the Flesh Farms.",
+			"Lance nozzle (a narrow needle with longer burns) and Spool-Up Coil (flow climbs to x1.6 as you hold).",
+			"Siphon pump (refills the tank while it fires), Distiller filter (stack damage x1.5) and Insulated shroud (holds 60% more heat). Tanks: a Carousel (0.1 s swaps that hit 20% harder right after).",
+		],
+		"set": "boiler_room", "dest": "flesh_farms", "fuels": ["fuel_fryer", "fuel_lard"],
+		"lanes": {"line": "spool", "nozzle": "lance", "chassis": "carousel", "pump": "siphon", "igniter": "smoulder", "filter": "distiller", "shroud": "insulated"},
+		"key": ["igniter", "flashpoint"], "aff": ["potent", "sticky", "pressurized"],
+		"lab": 24.34, "lab5": 24.35, "upgrade": {"exotic": "exo_lard_nozzle_3", "gain": 1.38, "quip": "Now rated to twenty PSI."},
+	},
+	{
+		"id": "boiler_room_rad", "product": "Reactor Kettle", "arch": "Furnace",
+		"tagline": "Whistles in the glow.",
+		"pitch": "Rad Syrup and Ion Gel on the boil: shields pop, burns land at once, and the pressure valve does the rest. Built for the Glow Crater.",
+		"how": [
+			"Boiler Room set: a bigger heat cap and +35% stack damage, then heat is damage (+1.2% for every 1% of heat), and with 4 pieces PRESSURE COOKER: reaching 100% heat starts 3 s without a lockout and +50% flow, then the gun locks out and vents (once every 45 s), and +60% stack damage.",
+			"Flashpoint keystone: a stack's whole burn lands the instant it hits, at 1.6 times its total. Nothing lingers, but a longer burn lands more.",
+			"Rad Syrup hits softly at first, but its stacks grow the longer they cling. With it, Ion Gel for shields. Home: the Glow Crater.",
+			"Lance nozzle (a narrow needle with longer burns) and Gusher line (+35% flow).",
+			"Booster pump (+50% pressure), Distiller filter (stack damage x1.5) and Insulated shroud (holds 60% more heat). Tanks: a Rack (+1 tank mount).",
+		],
+		"set": "boiler_room", "dest": "glow_crater", "fuels": ["fuel_rad", "fuel_ion"],
+		"lanes": {"line": "gusher", "nozzle": "lance", "chassis": "rack", "pump": "booster", "igniter": "smoulder", "filter": "distiller", "shroud": "insulated"},
+		"key": ["igniter", "flashpoint"], "aff": ["potent", "recycling", "sticky"],
+		"lab": 23.97, "lab5": 25.30, "upgrade": {"exotic": "exo_ion_chassis_3", "gain": 0.69, "quip": "The whistle now glows too."},
+		"mut": ["marked"], "mut_gain": 0.85,
 	},
 	{
 		"id": "hellmouth_thermite", "product": "Mountain Mouth", "arch": "Furnace",
@@ -419,7 +419,7 @@ const ADS := [
 		"set": "hellmouth", "dest": "scrap_mountain", "fuels": ["fuel_thermite", "fuel_lard"],
 		"lanes": {"line": "spool", "nozzle": "lance", "chassis": "carousel", "pump": "booster", "igniter": "stoker", "filter": "distiller", "shroud": "insulated"},
 		"key": ["filter", "double_distill"], "aff": ["recycling", "searing", "catalytic"],
-		"lab": 23.56, "upgrade": {},
+		"lab": 22.78, "lab5": 24.03, "upgrade": {},
 		"mut": ["chill"], "mut_gain": 0.23,
 	},
 	{
@@ -436,7 +436,7 @@ const ADS := [
 		"set": "hellmouth", "dest": "static_fields", "fuels": ["fuel_ion", "fuel_lard"],
 		"lanes": {"line": "spool", "nozzle": "lance", "chassis": "carousel", "pump": "booster", "igniter": "stoker", "filter": "distiller", "shroud": "insulated"},
 		"key": ["igniter", "flashpoint"], "aff": ["potent", "recycling", "catalytic"],
-		"lab": 23.09, "upgrade": {},
+		"lab": 21.90, "lab5": 23.60, "upgrade": {},
 	},
 	{
 		"id": "slow_cooker", "product": "Slow Cooker", "arch": "Miser",
@@ -452,7 +452,7 @@ const ADS := [
 		"set": "slow_cooker", "dest": "sewer_delta", "fuels": ["fuel_napalm", "fuel_lard"],
 		"lanes": {"line": "gusher", "nozzle": "bloom", "chassis": "rack", "pump": "booster", "igniter": "stoker", "filter": "mesh", "shroud": "vent"},
 		"key": ["filter", "double_distill"], "aff": ["recycling", "potent", "pressurized"],
-		"lab": 26.79, "upgrade": {"exotic": "exo_lard_chassis_3", "gain": 1.45, "quip": "Now with a timer that goes ding."},
+		"lab": 26.75, "lab5": 27.12, "upgrade": {"exotic": "exo_lard_chassis_3", "gain": 1.45, "quip": "Now with a timer that goes ding."},
 		"mut": ["volatile"], "mut_gain": 0.64,
 	},
 	{
@@ -469,7 +469,7 @@ const ADS := [
 		"set": "glacier", "dest": "reactor_row", "fuels": ["fuel_ion", "fuel_lard"],
 		"lanes": {"line": "capillary", "nozzle": "bloom", "chassis": "rack", "pump": "booster", "igniter": "smoulder", "filter": "mesh", "shroud": "vent"},
 		"key": ["filter", "double_distill"], "aff": ["recycling", "potent", "pressurized"],
-		"lab": 26.60, "upgrade": {"exotic": "exo_lard_chassis_3", "gain": 0.62, "quip": "Colder. Cracklier."},
+		"lab": 26.52, "lab5": 27.21, "upgrade": {"exotic": "exo_lard_chassis_3", "gain": 0.62, "quip": "Colder. Cracklier."},
 		"mut": ["toxic"], "mut_gain": 0.29,
 	},
 	{
@@ -486,7 +486,7 @@ const ADS := [
 		"set": "slow_cooker", "dest": "sewer_delta", "fuels": ["fuel_lard", "fuel_napalm"],
 		"lanes": {"line": "gusher", "nozzle": "bloom", "chassis": "rack", "pump": "booster", "igniter": "stoker", "filter": "mesh", "shroud": "vent"},
 		"key": ["filter", "double_distill"], "aff": ["recycling", "potent", "catalytic"],
-		"lab": 26.52, "upgrade": {},
+		"lab": 26.33, "lab5": 29.40, "upgrade": {},
 		"mut": ["volatile"], "mut_gain": 1.09,
 	},
 	{
@@ -503,7 +503,7 @@ const ADS := [
 		"set": "glacier", "dest": "fungal_bog", "fuels": ["fuel_rad", "fuel_lard"],
 		"lanes": {"line": "capillary", "nozzle": "bloom", "chassis": "rack", "pump": "booster", "igniter": "smoulder", "filter": "mesh", "shroud": "vent"},
 		"key": ["filter", "double_distill"], "aff": ["potent", "recycling", "pressurized"],
-		"lab": 26.44, "upgrade": {"exotic": "exo_lard_chassis_3", "gain": 0.80, "quip": "Glows a refreshing blue."},
+		"lab": 26.18, "lab5": 26.37, "upgrade": {"exotic": "exo_lard_chassis_3", "gain": 0.80, "quip": "Glows a refreshing blue."},
 		"mut": ["volatile"], "mut_gain": 0.48,
 	},
 	{
@@ -520,7 +520,7 @@ const ADS := [
 		"set": "slow_cooker", "dest": "neon_strip", "fuels": ["fuel_ion", "fuel_lard"],
 		"lanes": {"line": "spool", "nozzle": "bloom", "chassis": "rack", "pump": "booster", "igniter": "smoulder", "filter": "mesh", "shroud": "vent"},
 		"key": ["igniter", "flashpoint"], "aff": ["potent", "recycling", "pressurized"],
-		"lab": 25.82, "upgrade": {"exotic": "exo_ion_filter_2", "gain": 1.00, "quip": "Now simmers in neon pink."},
+		"lab": 25.58, "lab5": 26.23, "upgrade": {"exotic": "exo_ion_filter_2", "gain": 1.00, "quip": "Now simmers in neon pink."},
 	},
 	{
 		"id": "frost_miser", "product": "Frost Miser", "arch": "Miser",
@@ -536,7 +536,7 @@ const ADS := [
 		"set": "glacier", "dest": "sewer_delta", "fuels": ["fuel_napalm", "fuel_lard"],
 		"lanes": {"line": "capillary", "nozzle": "bloom", "chassis": "rack", "pump": "booster", "igniter": "stoker", "filter": "mesh", "shroud": "vent"},
 		"key": ["filter", "double_distill"], "aff": ["recycling", "sticky", "catalytic"],
-		"lab": 25.31, "upgrade": {"exotic": "exo_lard_chassis_3", "gain": 0.79, "quip": "Still frosty, now with a bigger bite."},
+		"lab": 25.10, "lab5": 27.23, "upgrade": {"exotic": "exo_lard_chassis_3", "gain": 0.79, "quip": "Still frosty, now with a bigger bite."},
 		"mut": ["volatile"], "mut_gain": 1.11,
 	},
 	{
@@ -553,7 +553,7 @@ const ADS := [
 		"set": "slow_cooker", "dest": "drive_in", "fuels": ["fuel_fryer", "fuel_lard"],
 		"lanes": {"line": "gusher", "nozzle": "bloom", "chassis": "rack", "pump": "siphon", "igniter": "smoulder", "filter": "mesh", "shroud": "insulated"},
 		"key": ["igniter", "flashpoint"], "aff": ["potent", "pressurized", "sticky"],
-		"lab": 24.53, "upgrade": {},
+		"lab": 24.45, "lab5": 24.01, "upgrade": {},
 	},
 	{
 		"id": "glacier_thermite", "product": "Cold Forge", "arch": "Miser",
@@ -569,7 +569,7 @@ const ADS := [
 		"set": "glacier", "dest": "tank_graveyard", "fuels": ["fuel_thermite", "fuel_lard"],
 		"lanes": {"line": "capillary", "nozzle": "bloom", "chassis": "rack", "pump": "booster", "igniter": "stoker", "filter": "distiller", "shroud": "vent"},
 		"key": ["filter", "double_distill"], "aff": ["potent", "pressurized", "sticky"],
-		"lab": 23.59, "upgrade": {"exotic": "exo_thermite_igniter_3", "gain": 0.18, "quip": "Now forged at absolute zero."},
+		"lab": 23.22, "lab5": 23.21, "upgrade": {"exotic": "exo_thermite_igniter_3", "gain": 0.18, "quip": "Now forged at absolute zero."},
 		"mut": ["toxic"], "mut_gain": 0.36,
 	},
 	{
@@ -586,7 +586,7 @@ const ADS := [
 		"set": "bandolier", "dest": "outskirts", "fuels": ["fuel_thermite", "fuel_lard", "fuel_ion", "fuel_napalm"],
 		"lanes": {"line": "gusher", "nozzle": "bloom", "chassis": "rack", "pump": "booster", "igniter": "flash", "filter": "distiller", "shroud": "vent"},
 		"key": ["chassis", "gatling_drum"], "aff": ["catalytic", "sticky", "cooled"],
-		"lab": 28.97, "upgrade": {},
+		"lab": 28.90, "lab5": 30.85, "upgrade": {},
 	},
 	{
 		"id": "bandolier_lard", "product": "Lardolier", "arch": "Juggler",
@@ -602,7 +602,7 @@ const ADS := [
 		"set": "bandolier", "dest": "bloat_marsh", "fuels": ["fuel_lard", "fuel_napalm", "fuel_thermite"],
 		"lanes": {"line": "gusher", "nozzle": "bloom", "chassis": "carousel", "pump": "booster", "igniter": "flash", "filter": "catalyst", "shroud": "vent"},
 		"key": ["chassis", "gatling_drum"], "aff": ["sticky", "cooled", "catalytic"],
-		"lab": 26.87, "upgrade": {},
+		"lab": 26.91, "lab5": 28.73, "upgrade": {},
 		"mut": ["volatile"], "mut_gain": 1.48,
 	},
 	{
@@ -619,7 +619,7 @@ const ADS := [
 		"set": "bandolier", "dest": "fungal_bog", "fuels": ["fuel_napalm", "fuel_lard", "fuel_thermite"],
 		"lanes": {"line": "gusher", "nozzle": "bloom", "chassis": "carousel", "pump": "booster", "igniter": "flash", "filter": "catalyst", "shroud": "vent"},
 		"key": ["igniter", "flashpoint"], "aff": ["pressurized", "potent", "sticky"],
-		"lab": 26.85, "upgrade": {},
+		"lab": 26.87, "lab5": 26.87, "upgrade": {},
 	},
 	{
 		"id": "moonshine_run_napalm", "product": "Bog Run", "arch": "Juggler",
@@ -635,7 +635,7 @@ const ADS := [
 		"set": "moonshine_run", "dest": "outskirts", "fuels": ["fuel_napalm", "fuel_lard", "fuel_thermite"],
 		"lanes": {"line": "gusher", "nozzle": "bloom", "chassis": "carousel", "pump": "booster", "igniter": "flash", "filter": "catalyst", "shroud": "heatsink"},
 		"key": ["igniter", "flashpoint"], "aff": ["potent", "recycling", "sticky"],
-		"lab": 26.31, "upgrade": {},
+		"lab": 26.22, "lab5": 27.54, "upgrade": {},
 	},
 	{
 		"id": "moonshine_juggler", "product": "Moonshine Run Express", "arch": "Juggler",
@@ -651,40 +651,7 @@ const ADS := [
 		"set": "moonshine_run", "dest": "outskirts", "fuels": ["fuel_hooch", "fuel_lard", "fuel_thermite"],
 		"lanes": {"line": "gusher", "nozzle": "bloom", "chassis": "carousel", "pump": "booster", "igniter": "flash", "filter": "catalyst", "shroud": "vent"},
 		"key": ["igniter", "flashpoint"], "aff": ["recycling", "sticky", "potent"],
-		"lab": 26.24, "upgrade": {},
-	},
-	{
-		"id": "bandolier_ion", "product": "Static Bandolier", "arch": "Juggler",
-		"tagline": "Quick draw, quicker shields-down.",
-		"pitch": "Ion Gel first, Lard and Thermite behind it, and a swap within a second is free. Built for the Static Fields' quick draws.",
-		"how": [
-			"Bandolier set: an extra tank mount (up to 4), +50% stack damage for 3 s after a swap, and with 4 pieces QUICK DRAW: a swap within a second of the last is instant.",
-			"Flashpoint keystone: a stack's whole burn lands the instant it hits, at 1.6 times its total. Nothing lingers, but a longer burn lands more.",
-			"Ion Gel pops shields: more than double damage on them. With it, Lard for flesh and Thermite for armor. Home: the Static Fields.",
-			"Bloom nozzle (twice the cone, +220% up close) and Gusher line (+35% flow).",
-			"Booster pump (+50% pressure), Catalyst filter (+35% vs shields and armor) and Vent Cowl (let go above half heat for a burst). Tanks: a Carousel (0.1 s swaps that hit 20% harder right after).",
-		],
-		"set": "bandolier", "dest": "static_fields", "fuels": ["fuel_ion", "fuel_lard", "fuel_thermite"],
-		"lanes": {"line": "gusher", "nozzle": "bloom", "chassis": "carousel", "pump": "booster", "igniter": "flash", "filter": "catalyst", "shroud": "vent"},
-		"key": ["igniter", "flashpoint"], "aff": ["recycling", "pressurized", "potent"],
-		"lab": 26.09, "upgrade": {"exotic": "exo_ion_filter_2", "gain": 0.53, "quip": "Quick-draw certified. Twice."},
-	},
-	{
-		"id": "moonshine_run_fryer", "product": "Fryer Run", "arch": "Juggler",
-		"tagline": "Every swap a fresh batch.",
-		"pitch": "Fryer Oil, Lard and Napalm on a carousel: every drop drags the last fuel along. Comes back as fried cuts.",
-		"how": [
-			"Moonshine Run set: tanks +25% capacity and swaps 25% faster, swapping fires +25% flow for 2 s, and with 4 pieces STILL HOT: every other unit also applies a stack of the fuel fired before it, and +30% stack damage.",
-			"Gatling Drum keystone: every unit fires from every tank at once, each with its own fuel, and every tank refills like an idle one. Double heat, so mind the gauge.",
-			"Fryer Oil's kills drop fried cuts, which sell for more. With it, Lard for flesh and Napalm for long burns. Home: the Flesh Farms.",
-			"Bloom nozzle (twice the cone, +220% up close), Gusher line (+35% flow) and Flash igniter (+50% stack damage, shorter burns).",
-			"Booster pump (+50% pressure), Catalyst filter (+35% vs shields and armor) and Heatsink shroud (sheds heat 60% faster).",
-		],
-		"set": "moonshine_run", "dest": "flesh_farms", "fuels": ["fuel_fryer", "fuel_lard", "fuel_napalm"],
-		"lanes": {"line": "gusher", "nozzle": "bloom", "chassis": "carousel", "pump": "booster", "igniter": "flash", "filter": "catalyst", "shroud": "heatsink"},
-		"key": ["chassis", "gatling_drum"], "aff": ["pressurized", "cooled", "catalytic"],
-		"lab": 25.97, "upgrade": {"exotic": "exo_napalm_igniter_3", "gain": 0.51, "quip": "Now with a drive-through window."},
-		"mut": ["spread"], "mut_gain": 0.54,
+		"lab": 26.10, "lab5": 27.48, "upgrade": {},
 	},
 	{
 		"id": "moonshine_run_lard", "product": "Three-Still Special", "arch": "Juggler",
@@ -700,7 +667,40 @@ const ADS := [
 		"set": "moonshine_run", "dest": "food_court", "fuels": ["fuel_lard", "fuel_thermite", "fuel_ion"],
 		"lanes": {"line": "gusher", "nozzle": "bloom", "chassis": "carousel", "pump": "booster", "igniter": "flash", "filter": "catalyst", "shroud": "heatsink"},
 		"key": ["igniter", "flashpoint"], "aff": ["sticky", "recycling", "potent"],
-		"lab": 25.59, "upgrade": {},
+		"lab": 25.78, "lab5": 27.33, "upgrade": {},
+	},
+	{
+		"id": "moonshine_run_fryer", "product": "Fryer Run", "arch": "Juggler",
+		"tagline": "Every swap a fresh batch.",
+		"pitch": "Fryer Oil, Lard and Napalm on a carousel: every drop drags the last fuel along. Comes back as fried cuts.",
+		"how": [
+			"Moonshine Run set: tanks +25% capacity and swaps 25% faster, swapping fires +25% flow for 2 s, and with 4 pieces STILL HOT: every other unit also applies a stack of the fuel fired before it, and +30% stack damage.",
+			"Gatling Drum keystone: every unit fires from every tank at once, each with its own fuel, and every tank refills like an idle one. Double heat, so mind the gauge.",
+			"Fryer Oil's kills drop fried cuts, which sell for more. With it, Lard for flesh and Napalm for long burns. Home: the Flesh Farms.",
+			"Bloom nozzle (twice the cone, +220% up close), Gusher line (+35% flow) and Flash igniter (+50% stack damage, shorter burns).",
+			"Booster pump (+50% pressure), Catalyst filter (+35% vs shields and armor) and Heatsink shroud (sheds heat 60% faster).",
+		],
+		"set": "moonshine_run", "dest": "flesh_farms", "fuels": ["fuel_fryer", "fuel_lard", "fuel_napalm"],
+		"lanes": {"line": "gusher", "nozzle": "bloom", "chassis": "carousel", "pump": "booster", "igniter": "flash", "filter": "catalyst", "shroud": "heatsink"},
+		"key": ["chassis", "gatling_drum"], "aff": ["pressurized", "cooled", "catalytic"],
+		"lab": 25.73, "lab5": 26.58, "upgrade": {"exotic": "exo_napalm_igniter_3", "gain": 0.51, "quip": "Now with a drive-through window."},
+		"mut": ["spread"], "mut_gain": 0.54,
+	},
+	{
+		"id": "bandolier_ion", "product": "Static Bandolier", "arch": "Juggler",
+		"tagline": "Quick draw, quicker shields-down.",
+		"pitch": "Ion Gel first, Lard and Thermite behind it, and a swap within a second is free. Built for the Static Fields' quick draws.",
+		"how": [
+			"Bandolier set: an extra tank mount (up to 4), +50% stack damage for 3 s after a swap, and with 4 pieces QUICK DRAW: a swap within a second of the last is instant.",
+			"Flashpoint keystone: a stack's whole burn lands the instant it hits, at 1.6 times its total. Nothing lingers, but a longer burn lands more.",
+			"Ion Gel pops shields: more than double damage on them. With it, Lard for flesh and Thermite for armor. Home: the Static Fields.",
+			"Bloom nozzle (twice the cone, +220% up close) and Gusher line (+35% flow).",
+			"Booster pump (+50% pressure), Catalyst filter (+35% vs shields and armor) and Vent Cowl (let go above half heat for a burst). Tanks: a Carousel (0.1 s swaps that hit 20% harder right after).",
+		],
+		"set": "bandolier", "dest": "static_fields", "fuels": ["fuel_ion", "fuel_lard", "fuel_thermite"],
+		"lanes": {"line": "gusher", "nozzle": "bloom", "chassis": "carousel", "pump": "booster", "igniter": "flash", "filter": "catalyst", "shroud": "vent"},
+		"key": ["igniter", "flashpoint"], "aff": ["recycling", "pressurized", "potent"],
+		"lab": 25.65, "lab5": 28.51, "upgrade": {"exotic": "exo_ion_filter_2", "gain": 0.53, "quip": "Quick-draw certified. Twice."},
 	},
 ]
 
@@ -717,6 +717,16 @@ const RETIRED_ADS := {
 	"foundry_hooch": "boiler_room_lard", "foundry_fryer": "boiler_room_fryer", "foundry_furnace": "boiler_furnace", "foundry_rad": "boiler_room_rad",
 	"thrift_shop_napalm": "slow_cooker_ion", "thrift_shop_hooch": "slow_cooker_fryer", "thrift_shop_rad": "slow_cooker", "thrift_miser": "slow_cooker_lard",
 	"cocktail_juggler": "moonshine_juggler", "cocktail_hour_hooch": "moonshine_run_lard", "cocktail_hour_fryer": "moonshine_run_fryer", "cocktail_hour_thermite": "moonshine_run_napalm"}
+
+
+## v0.9.32: the tier an ad's lab number is for, and the number: T5 (the "lab5" run) once you can craft
+## T5 (best threat 24), else T4.
+static func lab_tier(ad: Dictionary) -> int:
+	return 5 if ad.has("lab5") and GameState.max_craft_tier() >= 5 else 4
+
+
+static func lab_value(ad: Dictionary) -> float:
+	return float(ad["lab5"]) if lab_tier(ad) == 5 else float(ad.get("lab", 0.0))
 
 
 static func get_ad(id: String) -> Dictionary:

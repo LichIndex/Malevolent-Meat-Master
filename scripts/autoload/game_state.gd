@@ -11,7 +11,7 @@ signal wallet_changed                # v0.8.3: only amounts changed (Sprinkles, 
 signal notify(text: String, color: Color)
 signal cat_fived(res: Dictionary)          # v0.9.7: the High-Five Machine high-fived a cat
 
-const SAVE_PATH := "user://meatmaster_v0931_save.json"
+const SAVE_PATH := "user://meatmaster_v0932_save.json"
 ## v0.7.10: three save slots. Slot 1 is SAVE_PATH; slots 2 and 3 add "_2" and "_3" before ".json"
 ## (slot_path). The slot last played is remembered in Settings (save_slot).
 const SLOT_COUNT := 3
@@ -517,6 +517,7 @@ func _set_aside(path: String) -> String:
 ## Saves from earlier versions, newest first: label, user folder, file, save version.
 ## Each version keeps its own user folder, so playing one never touches another.
 const OLD_SAVES := [
+	["v0.9.31", "MalevolentMeatMaster_v0931", "meatmaster_v0931_save.json", 3, 3],
 	["v0.9.30", "MalevolentMeatMaster_v0930", "meatmaster_v0930_save.json", 3, 3],
 	["v0.9.29", "MalevolentMeatMaster_v0929", "meatmaster_v0929_save.json", 3, 3],
 	["v0.9.28", "MalevolentMeatMaster_v0928", "meatmaster_v0928_save.json", 3, 3],
@@ -4475,6 +4476,12 @@ func top_tier() -> int:
 	return mini(Balance.TOP_DROP_TIER, Balance.tier_for_threat(float(stats.get("best_threat", 0))))
 
 
+## v0.9.32: the tier an order is built at: your top craft tier (T5 from best threat 24, crafted only).
+## The hands craft at it, and an order (and a TOP TIER budget) is done when its parts reach it.
+func order_tier() -> int:
+	return max_craft_tier()
+
+
 ## The slot the build needs most from salvage: the first slot whose lane part you
 ## don't own at the top tier, worst first. "" when every lane is there (keystone slots don't count:
 ## keystones aren't featured).
@@ -4518,18 +4525,22 @@ func ad_plan(ad: Dictionary) -> Array:
 			sd = home                       # a rare set drops anywhere
 		out.append({"kind": "set", "text": "%d OF %d %s PIECES (THEY DROP MOST AT %s)" % [int(st["have"]), int(st["need"]), String(st["name"]).to_upper(), BuildAds.dest_name(sd)],
 			"dest": sd, "done": int(st["have"]) >= int(st["need"]), "farm": true})
-	# lanes at the top tier
-	var top := top_tier()
+	# lanes at the order's tier (v0.9.32: T5 from best threat 24; T5 is crafted, never dropped)
+	var top := order_tier()
 	var missing := []
 	var lanes := 0
+	var below_drop := false              # a lane short of the top drop tier: runs can still help
 	for l in ck["lines"]:
 		if l["kind"] == "lane":
 			lanes += 1
 			if int(l["tier"]) < top:
 				missing.append("%s %s" % [l["name"], ItemDB.SLOT_NAMES[l["slot"]]])
+				if int(l["tier"]) < Balance.TOP_DROP_TIER or not lane_blueprints.has(String(l.get("id", ""))):
+					below_drop = true
 	var tgt := ad_target_slot(ad)
-	out.append({"kind": "lanes", "text": "LANE PARTS AT T%d: %d OF %d%s" % [top, lanes - missing.size(), lanes,
-		(" (FEATURING %s)" % ItemDB.SLOT_NAMES[tgt]) if tgt != "" else ""], "dest": home, "done": missing.is_empty(), "farm": true, "missing": missing})
+	out.append({"kind": "lanes", "text": "LANE PARTS AT T%d: %d OF %d%s%s" % [top, lanes - missing.size(), lanes,
+		(" (FEATURING %s)" % ItemDB.SLOT_NAMES[tgt]) if tgt != "" else "", " (CRAFTED AT THE WORKBENCH)" if top > Balance.TOP_DROP_TIER else ""],
+		"dest": home, "done": missing.is_empty(), "farm": top <= Balance.TOP_DROP_TIER or below_drop, "missing": missing})
 	# the keystone
 	if BuildAds.key_slot(ad) != "":
 		var kid := BuildAds.key_id(ad)
@@ -5003,7 +5014,7 @@ func ad_wants(it: Dictionary, ad: Dictionary, worth := true) -> bool:
 	var t_ok := true
 	if worth:
 		var tier := clampi(int(it["tier"]), 0, TierTable.TOP) if it.has("tier") else int(pd.get("tier", 0))
-		t_ok = tier >= maxi(1, top_tier() - 1)
+		t_ok = tier >= maxi(1, order_tier() - 1)
 	if BuildAds.set_need(ad, String(pd.get("set", ""))) > 0:      # v0.9.2: a piece of any set it wants
 		return t_ok
 	if not t_ok:
@@ -5025,7 +5036,7 @@ func ad_matched(ad: Dictionary) -> bool:
 ## What the worn kit still lacks for the ad (short labels).
 func ad_match_missing(ad: Dictionary) -> Array:
 	var miss := []
-	var top := top_tier()
+	var top := order_tier()
 	var kslot := BuildAds.key_slot(ad)
 	for slot in ItemDB.SLOTS:
 		var it := find_item(int(equipped.get(slot, 0)))
@@ -5249,7 +5260,7 @@ func eightball_craft_plan(ad: Dictionary) -> Array:
 	var out := []
 	if ad.is_empty():
 		return out
-	var top := top_tier()
+	var top := order_tier()
 	var ck := BuildAds.check(ad)
 	# 1. set pieces (v0.9.2: of each set it wants; a slot the first set's pieces take isn't
 	# offered to the second)
@@ -5283,6 +5294,28 @@ func eightball_craft_plan(ad: Dictionary) -> Array:
 			out.append({"kind": "set", "id": piece, "label": "%s (%s)" % [ItemDB.part_def(piece).get("name", piece), String(st["name"])]})
 			taken[slot] = true
 			have += 1
+	# 1a. v0.9.32: the build's set pieces you own only below the order's tier (a T5 order: T5 is never
+	# dropped, so the hands craft the piece again at the top), when you have its blueprint
+	var queued := {}
+	for st0 in out:
+		queued[String(st0["id"])] = true
+	for st in ck["sets"]:
+		var sid := String(st["id"])
+		if not SetDB.SETS.has(sid):
+			continue
+		var best_t := {}
+		for it in stash:
+			if item_set(it) == sid and available_to_owner(it):
+				var b := String(it.get("base", ""))
+				best_t[b] = maxi(int(best_t.get(b, 0)), item_tier(it))
+		for piece in best_t:
+			var pslot := String(ItemDB.part_def(piece).get("slot", ""))
+			if int(best_t[piece]) >= top or queued.has(piece) or pslot == kslot or not set_blueprints.has(piece):
+				continue
+			if String(ItemDB.part_def(piece).get("lane", "")) != String(ad["lanes"].get(pslot, "")):
+				continue
+			out.append({"kind": "set", "id": piece, "label": "%s T%d (%s)" % [ItemDB.part_def(piece).get("name", piece), top, String(st["name"])]})
+			queued[piece] = true
 	# 1b. the sets' pieces on the wrong lane, re-forged into the build's lane for their slot
 	var kslot2 := BuildAds.key_slot(ad)
 	for it in stash:
@@ -5396,9 +5429,9 @@ func _eightball_craft_pass(ad: Dictionary, floor_cash: int, made: Array, cap := 
 				if _eb_affords(craft_cost(piece), floor_cash):
 					it = craft_set_piece(piece)
 			"lane":
-				var base := ItemDB.lane_part(String(step["id"]), top_tier())
+				var base := ItemDB.lane_part(String(step["id"]), order_tier())
 				if _eb_affords(craft_cost(base), floor_cash):
-					it = craft_lane(String(step["id"]), top_tier())
+					it = craft_lane(String(step["id"]), order_tier())
 			"exotic":
 				var xid := String(step["id"])
 				if not exotic_blueprints.has(xid):
@@ -10082,7 +10115,7 @@ func goal_budget_text(g: Dictionary) -> String:
 		"minutes":
 			return "%d of %d minutes" % [int(float(g.get("spent_secs", 0.0)) / 60.0), int(g["budget_n"])]
 		"top":
-			return "until every part is T%d" % top_tier()
+			return "until every part is T%d" % order_tier()
 	return "until it's done"
 
 
@@ -10269,7 +10302,7 @@ func goal_done(g: Dictionary) -> bool:
 ## keystone or the exotic). "Top tier" budgets wait for this to be empty.
 func ad_low_tier(ad: Dictionary) -> Array:
 	var out := []
-	var top := top_tier()
+	var top := order_tier()
 	var kslot := BuildAds.key_slot(ad)
 	for slot in ItemDB.SLOTS:
 		if slot == kslot:

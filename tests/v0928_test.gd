@@ -50,10 +50,10 @@ func _ready() -> void:
 
 func _identity() -> void:
 	var dir := String(ProjectSettings.get_setting("application/config/custom_user_dir_name"))
-	check(dir in ["MalevolentMeatMaster_v0928", "MalevolentMeatMaster_v0929", "MalevolentMeatMaster_v0930", "MalevolentMeatMaster_v0931"] and GameState.SAVE_PATH == "user://meatmaster_%s_save.json" % dir.trim_prefix("MalevolentMeatMaster_"), "this build keeps its own save folder and file")
+	check(dir in ["MalevolentMeatMaster_v0928", "MalevolentMeatMaster_v0929", "MalevolentMeatMaster_v0930", "MalevolentMeatMaster_v0931", "MalevolentMeatMaster_v0932"] and GameState.SAVE_PATH == "user://meatmaster_%s_save.json" % dir.trim_prefix("MalevolentMeatMaster_"), "this build keeps its own save folder and file")
 	var e: Array = GameState.OLD_SAVES[GameState.OLD_SAVES.find_custom(func(x): return str(x[0]) == "v0.9.27")]
-	check(str(GameState.OLD_SAVES[0][0]) in ["v0.9.27", "v0.9.28", "v0.9.29", "v0.9.30", "v0.9.31"] and str(e[2]) == "meatmaster_v0927_save.json" and e.size() == 5 and int(e[4]) == 3, "a v0.9.27 save is offered, slot by slot")
-	check(Wiki._version() in ["v0.9.28", "v0.9.29", "v0.9.30", "v0.9.31"], "the guide is for this build")
+	check(str(GameState.OLD_SAVES[0][0]) in ["v0.9.27", "v0.9.28", "v0.9.29", "v0.9.30", "v0.9.31", "v0.9.32"] and str(e[2]) == "meatmaster_v0927_save.json" and e.size() == 5 and int(e[4]) == 3, "a v0.9.27 save is offered, slot by slot")
+	check(Wiki._version() in ["v0.9.28", "v0.9.29", "v0.9.30", "v0.9.31", "v0.9.32"], "the guide is for this build")
 	var mm := (load("res://scenes/main_menu.tscn") as PackedScene).instantiate()
 	check((mm.get_node("Footer") as Label).text.begins_with(Wiki._version()), "the main menu says this build")
 	mm.free()
@@ -308,8 +308,8 @@ func _tier_five() -> void:
 	check(TierTable.TOP == 5 and Balance.TIER_UNLOCK.size() == 6 and int(Balance.TIER_UNLOCK[5]) == 24, "T5 opens at best threat 24")
 	var b4 := ItemDB.TIERS.baseline("line", 4)
 	var b5 := ItemDB.TIERS.baseline("line", 5)
-	check(int(b5["tier"]) == 5 and is_equal_approx(float(b5["flow"]), 52.0) and float(b5["flow"]) / float(b4["flow"]) >= 1.29 and int(b5["cost"]) == 36000, "a T5 line flows 52 (x1.3 a T4's 40) and costs ◆36,000")
-	check(is_equal_approx(float(ItemDB.TIERS.baseline("shroud", 5)["heat_cap"]), 240.0) and int(ItemDB.TIERS.baseline("chassis", 5)["mounts"]) == 3 and is_equal_approx(float(ItemDB.TIERS.baseline("pump", 5)["pressure"]), 0.46), "the other slots step up too (shroud 240, pump 0.46, chassis 3 mounts)")
+	check(int(b5["tier"]) == 5 and is_equal_approx(float(b5["flow"]), 60.0) and float(b5["flow"]) / float(b4["flow"]) >= 1.29 and int(b5["cost"]) == 36000, "a T5 line flows 60 (v0.9.32: T5+, x1.5 a T4's 40) and costs ◆36,000")
+	check(is_equal_approx(float(ItemDB.TIERS.baseline("shroud", 5)["heat_cap"]), 260.0) and int(ItemDB.TIERS.baseline("chassis", 5)["mounts"]) == 3 and is_equal_approx(float(ItemDB.TIERS.baseline("pump", 5)["pressure"]), 0.55), "the other slots step up too (shroud 260, pump 0.55, chassis 3 mounts)")
 	var short := TierTable.new()
 	short.line_flow = PackedFloat32Array([12, 18, 27, 40])
 	short.cost = PackedInt32Array([450, 1200, 3200, 12000])
@@ -340,7 +340,7 @@ func _tier_five() -> void:
 	check(int(c["cash"]) == 3 * int(c4["cash"]) and int(c.get(mat, 0)) == int(Balance.tune_craft_cost({mat: 180})[mat]), "a T5 lane part costs three times a T4's Sprinkles and 180 of its material, tuned (%s)" % G.cost_text(c))
 	check(G.can_craft_lane("gusher", 5), "and can be crafted at best 24")
 	var it := G.craft_lane("gusher", 5)
-	check(not it.is_empty() and G.item_tier(it) == 5 and G.item_primary(it) >= 52.0 * 0.99, "crafted: a T5 Gusher (flow %.1f)" % G.item_primary(it))
+	check(not it.is_empty() and G.item_tier(it) == 5 and G.item_primary(it) >= 60.0 * 0.99, "crafted: a T5 Gusher (flow %.1f)" % G.item_primary(it))
 	G.stats["best_threat"] = 23
 	check(not G.can_craft_lane("gusher", 5), "not below 24")
 	# set pieces take the top craft tier

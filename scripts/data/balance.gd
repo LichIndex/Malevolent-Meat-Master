@@ -28,7 +28,7 @@ const STILL_TANK_BASE := 120.0          # signature tank capacity at tank level 
 const STILL_TANK_PER_LEVEL := 0.25      # +25% capacity per tank level
 ## v0.9.7: every tank's extra capacity from the tank chassis (the rack), by its tier (0-4), times its
 ## quality multiplier: what the T1-T4 tank mods gave before they were cut.
-const CHASSIS_CAPACITY := [0.0, 0.30, 0.60, 1.00, 1.60, 2.10]     # v0.9.28: T5
+const CHASSIS_CAPACITY := [0.0, 0.30, 0.60, 1.00, 1.60, 2.40]     # v0.9.28: T5 (v0.9.32: 2.4, the T5+ column)
 const STILL_MAX_LEVEL := 10
 const TANK_LEVEL_MAX := 10
 const ATTACHMENT_MAX_LEVEL := 5

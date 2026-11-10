@@ -45,10 +45,10 @@ func _ready() -> void:
 
 func _identity() -> void:
 	var dir := String(ProjectSettings.get_setting("application/config/custom_user_dir_name"))
-	check(dir in ["MalevolentMeatMaster_v0924", "MalevolentMeatMaster_v0925", "MalevolentMeatMaster_v0926", "MalevolentMeatMaster_v0927", "MalevolentMeatMaster_v0928", "MalevolentMeatMaster_v0929", "MalevolentMeatMaster_v0930", "MalevolentMeatMaster_v0931"] and GameState.SAVE_PATH == "user://meatmaster_%s_save.json" % dir.trim_prefix("MalevolentMeatMaster_"), "this build keeps its own save folder and file")
+	check(dir in ["MalevolentMeatMaster_v0924", "MalevolentMeatMaster_v0925", "MalevolentMeatMaster_v0926", "MalevolentMeatMaster_v0927", "MalevolentMeatMaster_v0928", "MalevolentMeatMaster_v0929", "MalevolentMeatMaster_v0930", "MalevolentMeatMaster_v0931", "MalevolentMeatMaster_v0932"] and GameState.SAVE_PATH == "user://meatmaster_%s_save.json" % dir.trim_prefix("MalevolentMeatMaster_"), "this build keeps its own save folder and file")
 	var e: Array = GameState.OLD_SAVES[GameState.OLD_SAVES.find_custom(func(x): return str(x[0]) == "v0.9.23")]
-	check(str(GameState.OLD_SAVES[0][0]) in ["v0.9.23", "v0.9.24", "v0.9.25", "v0.9.26", "v0.9.27", "v0.9.28", "v0.9.29", "v0.9.30", "v0.9.31"] and str(e[2]) == "meatmaster_v0923_save.json" and e.size() == 5 and int(e[4]) == 3, "a v0.9.23 save is offered, slot by slot")
-	check(Wiki._version() in ["v0.9.24", "v0.9.25", "v0.9.26", "v0.9.27", "v0.9.28", "v0.9.29", "v0.9.30", "v0.9.31"], "the guide is for this build")
+	check(str(GameState.OLD_SAVES[0][0]) in ["v0.9.23", "v0.9.24", "v0.9.25", "v0.9.26", "v0.9.27", "v0.9.28", "v0.9.29", "v0.9.30", "v0.9.31", "v0.9.32"] and str(e[2]) == "meatmaster_v0923_save.json" and e.size() == 5 and int(e[4]) == 3, "a v0.9.23 save is offered, slot by slot")
+	check(Wiki._version() in ["v0.9.24", "v0.9.25", "v0.9.26", "v0.9.27", "v0.9.28", "v0.9.29", "v0.9.30", "v0.9.31", "v0.9.32"], "the guide is for this build")
 	var mm := (load("res://scenes/main_menu.tscn") as PackedScene).instantiate()
 	check((mm.get_node("Footer") as Label).text.begins_with(Wiki._version()), "the main menu says this build")
 	mm.free()
@@ -345,10 +345,10 @@ func _retune() -> void:
 			keys[a["key"][1]] = true
 		if not a["upgrade"].is_empty():
 			exo += 1
-		check(float(a["lab"]) >= 22.0 and float(a["lab"]) <= 29.0, "%s lab %.2f in the band" % [a["id"], float(a["lab"])])
+		check(float(a["lab"]) >= 21.5 and float(a["lab"]) <= 29.5, "%s lab %.2f in the band (v0.9.32: re-measured with the map rules)" % [a["id"], float(a["lab"])])
 	check(flash <= 20 and keys.size() >= 4, "Flashpoint on %d of 40 (was 27), %d keystones in use" % [flash, keys.size()])
 	check(exo >= 25, "most ads have an exotic upgrade worth 0.1 or more in the confirmation (%d of 40)" % exo)
-	var relab = JSON.parse_string(FileAccess.get_file_as_string("res://tools/showroom/ad_relab_c0924.json"))
-	check(relab is Dictionary and relab.size() == 40 and ads.all(func(a): return relab.has(a["id"]) and absf(float(relab[a["id"]]["lab"]) - float(a["lab"])) < 0.006), "the ads' lab numbers are the confirmation lab's")
+	# (v0.9.32: the ads' lab numbers are the T5 round's T4 and T5 numbers; v0932_test checks them)
+	check(ads.all(func(a): return a.has("lab5")), "every ad has its T5 number too (v0.9.32)")
 	var picks = JSON.parse_string(FileAccess.get_file_as_string("res://tools/showroom/ad_exo_e0924.json"))
 	check(ads.all(func(a): return a["upgrade"].is_empty() or String(a["upgrade"]["exotic"]) == String(picks[a["id"]]["exotic"])), "and their exotics the exotic round's")
