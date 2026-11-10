@@ -3666,6 +3666,7 @@ func compute_loadout() -> Dictionary:
 	var beh := {}                     # mechanics every fuel gets (part behaviors, all-fuel sets)
 	var behavior_ids := []
 	var set_counts := {}
+	var flare := 0.0                  # flare-up chance from the Brawler sets' pieces
 	var parts := {}
 	var lanes_on := {}                # slot -> [archetype or keystone entry, item]
 	for slot in ItemDB.SLOTS:
@@ -3685,6 +3686,8 @@ func compute_loadout() -> Dictionary:
 		var sid := item_set(it)
 		if sid != "":
 			set_counts[sid] = int(set_counts.get(sid, 0)) + 1
+			if Balance.FLARE_SETS.has(sid):            # flare-up: each Brawler-set piece, by its tier
+				flare += Balance.FLARE_T5 if item_tier(it) >= 5 else Balance.FLARE_LOW
 		var arch := item_archetype(it)
 		if not arch.is_empty():
 			lanes_on[slot] = [arch, it]
@@ -3871,6 +3874,7 @@ func compute_loadout() -> Dictionary:
 	s["armor_pool"] = minf(float(armor["pool"]), Balance.ARMOR_POOL_CAP)
 	s["armor_regen"] = minf(float(armor["regen"]), Balance.ARMOR_REGEN_CAP)
 	s["set_counts"] = set_counts
+	s["flare"] = flare
 	s["set_lines"] = set_lines
 	s["exotic_lines"] = exotic_lines
 	s["behaviors"] = beh
