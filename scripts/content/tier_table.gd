@@ -6,15 +6,16 @@ extends Resource
 ## balance change to a whole tier is one edit here. T0 starters are in item_db.gd.
 ## NOTE: field defaults are part of the file format. Don't change defaults.
 
-@export var line_flow: PackedFloat32Array = PackedFloat32Array([12, 18, 27, 40, 52])
+## v0.9.32: T5 is "T5+", the lab's stronger column (worth about one tier step, as T3 to T4 is)
+@export var line_flow: PackedFloat32Array = PackedFloat32Array([12, 18, 27, 40, 60])
 @export var nozzle_range: PackedFloat32Array = PackedFloat32Array([380, 395, 410, 425, 440])
 @export var nozzle_cone: PackedFloat32Array = PackedFloat32Array([40, 42, 44, 46, 48])
 @export var chassis_mounts: PackedInt32Array = PackedInt32Array([1, 2, 2, 3, 3])
-@export var pump_pressure: PackedFloat32Array = PackedFloat32Array([0.12, 0.18, 0.25, 0.35, 0.46])
-@export var igniter_burn: PackedFloat32Array = PackedFloat32Array([0.15, 0.20, 0.28, 0.38, 0.49])
-@export var filter_potency: PackedFloat32Array = PackedFloat32Array([0.12, 0.18, 0.24, 0.32, 0.42])
-@export var shroud_heat_cap: PackedFloat32Array = PackedFloat32Array([130, 150, 170, 200, 240])
-@export var shroud_cool: PackedFloat32Array = PackedFloat32Array([32, 36, 42, 50, 60])
+@export var pump_pressure: PackedFloat32Array = PackedFloat32Array([0.12, 0.18, 0.25, 0.35, 0.55])
+@export var igniter_burn: PackedFloat32Array = PackedFloat32Array([0.15, 0.20, 0.28, 0.38, 0.60])
+@export var filter_potency: PackedFloat32Array = PackedFloat32Array([0.12, 0.18, 0.24, 0.32, 0.52])
+@export var shroud_heat_cap: PackedFloat32Array = PackedFloat32Array([130, 150, 170, 200, 260])
+@export var shroud_cool: PackedFloat32Array = PackedFloat32Array([32, 36, 42, 50, 70])
 ## Cash cost to craft a part of each tier.
 @export var cost: PackedInt32Array = PackedInt32Array([450, 1200, 3200, 12000, 36000])
 

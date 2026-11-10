@@ -22,13 +22,13 @@ Every lane part starts from its slot's baseline at its tier; the lane then multi
 
 | Slot | T1 | T2 | T3 | T4 | T5 |
 |---|---|---|---|---|---|
-| Fuel Line | 12 flow/s | 18 flow/s | 27 flow/s | 40 flow/s | 52 flow/s |
+| Fuel Line | 12 flow/s | 18 flow/s | 27 flow/s | 40 flow/s | 60 flow/s |
 | Nozzle | 40° cone, 380 range | 42° cone, 395 range | 44° cone, 410 range | 46° cone, 425 range | 48° cone, 440 range |
 | Tank Chassis | 1 tank mount, +30% tank capacity | 2 tank mounts, +60% tank capacity | 2 tank mounts, +100% tank capacity | 3 tank mounts, +160% tank capacity | 3 tank mounts, +160% tank capacity |
-| Pump | +12% flow | +18% flow | +25% flow | +35% flow | +46% flow |
-| Igniter | +15% burn duration | +20% burn duration | +28% burn duration | +38% burn duration | +49% burn duration |
-| Filter | +12% stack damage | +18% stack damage | +24% stack damage | +32% stack damage | +42% stack damage |
-| Shroud & Grip | 130 heat cap, cools 32/s | 150 heat cap, cools 36/s | 170 heat cap, cools 42/s | 200 heat cap, cools 50/s | 240 heat cap, cools 60/s |
+| Pump | +12% flow | +18% flow | +25% flow | +35% flow | +55% flow |
+| Igniter | +15% burn duration | +20% burn duration | +28% burn duration | +38% burn duration | +60% burn duration |
+| Filter | +12% stack damage | +18% stack damage | +24% stack damage | +32% stack damage | +52% stack damage |
+| Shroud & Grip | 130 heat cap, cools 32/s | 150 heat cap, cools 36/s | 170 heat cap, cools 42/s | 200 heat cap, cools 50/s | 260 heat cap, cools 70/s |
 | Craft cost | ◆450 + 6 mat | ◆1200 + 15 mat | ◆3200 + 35 mat | ◆12000 + 80 mat | ◆36000 + 180 mat |
 
 ## Archetype lanes

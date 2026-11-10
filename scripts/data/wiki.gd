@@ -543,8 +543,8 @@ static func _parts() -> String:
 	L.append("### Tiers")
 	L.append("- Parts come in **T0** (the starter parts) to **T5**. Their names are coloured by tier: T1 white, T2 green, T3 purple, T4 gold, T5 gold-red; set pieces teal. Pips show the tier too.")
 	L.append("- You can craft (and find) a tier once your best threat reaches it: T2 at %d, T3 at %d, T4 at %d." % [int(Balance.TIER_UNLOCK[2]), int(Balance.TIER_UNLOCK[3]), int(Balance.TIER_UNLOCK[4])])
-	L.append("- **T5** (v0.9.28). A fifth tier opens at best threat %d, the same ×1.3 step the tiers take (a T5 line flows %s a second to a T4's %s; a T5 shroud holds %s heat to a T4's %s). It is **crafted only**: salvage never rolls past T4, and every T5 part is a lane part or a set piece from the Workbench, at ◆%s and %d of its slot's material. Keystones and exotics stay T4." % [
-		int(Balance.TIER_UNLOCK[5]), _n(ItemDB.TIERS.baseline("line", 5)["flow"]), _n(ItemDB.TIERS.baseline("line", 4)["flow"]), _n(ItemDB.TIERS.baseline("shroud", 5)["heat_cap"]), _n(ItemDB.TIERS.baseline("shroud", 4)["heat_cap"]), UITheme.grouped(int(ItemDB.TIERS.baseline("line", 5)["cost"])), ItemDB.TIER_MATERIAL_COST[5]])
+	L.append("- **T5** (v0.9.28). A fifth tier opens at best threat %d. v0.9.32 made it a full tier step (the lab: +1.0 threat over T4, as T3 to T4 is +0.8): a T5 line flows %s a second to a T4's %s; a T5 shroud holds %s heat to a T4's %s; pump, igniter and filter add +55%%, +60%% and +52%%, and a T5 chassis carries ×2.4 tank capacity. It is **crafted only**: salvage never rolls past T4, and every T5 part is a lane part or a set piece from the Workbench, at ◆%s and %d of its slot's material. Keystones and exotics stay T4. From best threat %d the 8-Ball builds orders at T5: it crafts their lane parts and set pieces at T5 (within THE HANDS KEEP), an order and a TOP TIER budget are done at T5, and the Showroom prints each ad's T5 lab number." % [
+		int(Balance.TIER_UNLOCK[5]), _n(ItemDB.TIERS.baseline("line", 5)["flow"]), _n(ItemDB.TIERS.baseline("line", 4)["flow"]), _n(ItemDB.TIERS.baseline("shroud", 5)["heat_cap"]), _n(ItemDB.TIERS.baseline("shroud", 4)["heat_cap"]), UITheme.grouped(int(ItemDB.TIERS.baseline("line", 5)["cost"])), ItemDB.TIER_MATERIAL_COST[5], int(Balance.TIER_UNLOCK[5])])
 	L.append("- **The half-step** (v0.9.24). A part's power is its tier, and a tier has two rungs: T3 and **T3+**, the \"+\" worth half the step to the next tier on the main stat and the lane's benefit lines (×%s on a fuel line, less where a tier's step is smaller; a \"+\" after the pips, and in the name). Salvage rolls it from %d levels past the tier's unlock (certain %d levels past); the Workbench rolls it by its level (25%% at level 0, 85%% at 8); Refine's **FORGE TO T+** adds it to a part for a craft and a half. A T3+ sits between T3 and T4; a plain T4 always beats it." % [_x(ItemDB.half_step("line", 3)), ItemDB.PLUS_FROM, ItemDB.PLUS_FROM + 3])
 	L.append("")
 	L.append("### Qualities")
@@ -1118,8 +1118,8 @@ static func _showroom() -> String:
 		var fuels := []
 		for f in ad["fuels"]:
 			fuels.append(_fuel(f))
-		rows.append([ad["product"], ad["arch"], BuildAds.set_label(ad), ", ".join(PackedStringArray(fuels)), _dest(ad["dest"]), "%.1f" % float(ad["lab"])])
-	L.append(_table(["Build", "Style", "Set", "Fuels", "Home", "Lab"], rows))
+		rows.append([ad["product"], ad["arch"], BuildAds.set_label(ad), ", ".join(PackedStringArray(fuels)), _dest(ad["dest"]), "%.1f" % float(ad["lab"]), "%.1f" % float(ad.get("lab5", ad["lab"]))])
+	L.append(_table(["Build", "Style", "Set", "Fuels", "Home", "Lab T4", "Lab T5"], rows))
 	for ad in BuildAds.ADS:
 		L.append("")
 		L.append("### %s" % ad["product"])
@@ -1138,8 +1138,8 @@ static func _showroom() -> String:
 		for f in ad["fuels"]:
 			fuels.append(_fuel(f))
 		L.append("")
-		L.append("**Set:** %d %s pieces. **Fuels:** %s. **Affixes:** %s. **Home:** %s. **Lab:** threat %.1f." % [BuildAds.set_need(ad, String(ad["set"])), BuildAds.set_label(ad),
-			", ".join(PackedStringArray(fuels)), ", ".join(PackedStringArray(BuildAds.affix_names(ad))), _dest(ad["dest"]), float(ad["lab"])])
+		L.append("**Set:** %d %s pieces. **Fuels:** %s. **Affixes:** %s. **Home:** %s. **Lab:** threat %.1f at T4, %.1f at T5." % [BuildAds.set_need(ad, String(ad["set"])), BuildAds.set_label(ad),
+			", ".join(PackedStringArray(fuels)), ", ".join(PackedStringArray(BuildAds.affix_names(ad))), _dest(ad["dest"]), float(ad["lab"]), float(ad.get("lab5", ad["lab"]))])
 		var up := BuildAds.upgrade(ad)
 		if not up.is_empty():
 			L.append("")
@@ -1149,7 +1149,7 @@ static func _showroom() -> String:
 			L.append("")
 			L.append("**Behavior to seek:** %s (%s), on any part of the build. Lab: %+.1f threat." % [BuildAds.mutation_name(m), String(ItemDB.BEHAVIORS[m].get("desc", "")).to_lower(), float(ad.get("mut_gain", 0.0))])
 	L.append("")
-	L.append(BuildAds.FINE_PRINT % BuildAds.LAB_START)
+	L.append(BuildAds.FINE_PRINT % ["T4 (and T5 for the T5 column)", BuildAds.LAB_START])
 	return "\n".join(L)
 
 

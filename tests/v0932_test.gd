@@ -1,0 +1,182 @@
+extends Node
+## v0.9.32 checks (the fifth tier): the build's identity; the T5+ column; every ad's T4 and T5 lab numbers
+## and which one it prints; the hands build orders at T5 from best threat 24 (lane parts and set pieces
+## crafted at T5, an order done at T5, the order plan says T5 is crafted); the Showroom; the guide.
+##   godot --headless --path . res://tests/v0932_test.tscn
+
+const TEST_SAVE := "user://v0932_test_save.json"
+
+var passed := 0
+var failed := 0
+
+
+func check(cond: bool, what: String) -> void:
+	if cond:
+		passed += 1
+		print("PASS ", what)
+	else:
+		failed += 1
+		print("FAIL ", what)
+
+
+func _frames(n := 2) -> void:
+	for i in n:
+		await get_tree().process_frame
+
+
+func _ready() -> void:
+	GameState.save_path = TEST_SAVE
+	GameState.slot_base = TEST_SAVE
+	_identity()
+	_column()
+	_ads()
+	_hands()
+	await _showroom()
+	_guide()
+	GameState.autosave = false
+	var real := ProjectSettings.globalize_path(TEST_SAVE)
+	for f in DirAccess.get_files_at(real.get_base_dir()):
+		if f.begins_with(real.get_file().trim_suffix(".json")):
+			DirAccess.remove_absolute(real.get_base_dir().path_join(f))
+	print("v0.9.32 checks: %d passed, %d failed" % [passed, failed])
+	get_tree().quit(1 if failed > 0 else 0)
+
+
+func _identity() -> void:
+	var dir := String(ProjectSettings.get_setting("application/config/custom_user_dir_name"))
+	check(dir == "MalevolentMeatMaster_v0932" and GameState.SAVE_PATH == "user://meatmaster_v0932_save.json", "this build keeps its own save folder and file")
+	var e: Array = GameState.OLD_SAVES[GameState.OLD_SAVES.find_custom(func(x): return str(x[0]) == "v0.9.31")]
+	check(str(GameState.OLD_SAVES[0][0]) == "v0.9.31" and str(e[2]) == "meatmaster_v0931_save.json" and e.size() == 5 and int(e[4]) == 3, "a v0.9.31 save is offered, slot by slot")
+	check(Wiki._version() == "v0.9.32", "the guide is for this build")
+	var mm := (load("res://scenes/main_menu.tscn") as PackedScene).instantiate()
+	check((mm.get_node("Footer") as Label).text.begins_with("v0.9.32"), "the main menu says this build")
+	mm.free()
+
+
+func _column() -> void:
+	var T := ItemDB.TIERS
+	check(is_equal_approx(float(T.baseline("line", 5)["flow"]), 60.0) and is_equal_approx(float(T.baseline("pump", 5)["pressure"]), 0.55)
+		and is_equal_approx(float(T.baseline("igniter", 5)["burn_pct"]), 0.60) and is_equal_approx(float(T.baseline("filter", 5)["potency_pct"]), 0.52),
+		"T5+: flow 60, pump +55%, igniter +60%, filter +52%")
+	check(is_equal_approx(float(T.baseline("shroud", 5)["heat_cap"]), 260.0) and is_equal_approx(float(T.baseline("shroud", 5)["cool"]), 70.0) and is_equal_approx(float(Balance.CHASSIS_CAPACITY[5]), 2.4),
+		"shroud 260 heat and 70 cooling; a T5 chassis carries x2.4")
+	check(int(T.baseline("chassis", 5)["mounts"]) == 3 and int(T.baseline("line", 5)["cost"]) == 36000 and ItemDB.TIER_MATERIAL_COST[5] == 180, "3 mounts; the price as it was (◆36,000 and 180)")
+	check(is_equal_approx(float(T.baseline("line", 4)["flow"]), 40.0) and is_equal_approx(float(T.baseline("pump", 4)["pressure"]), 0.35), "T4 is untouched")
+	check(String(ItemDB.PARTS["line_gusher_t5"]["name"]).ends_with("Prime") and is_equal_approx(float(ItemDB.PARTS["line_gusher_t5"]["flow"]), 60.0), "the T5 lane parts carry the new column")
+
+
+func _ads() -> void:
+	var G := GameState
+	G.new_game()
+	var n5 := 0
+	var gain := 0.0
+	for ad in BuildAds.ADS:
+		if ad.has("lab5") and float(ad["lab5"]) > 20.0 and float(ad["lab"]) > 20.0:
+			n5 += 1
+			gain += float(ad["lab5"]) - float(ad["lab"])
+	check(n5 == BuildAds.ADS.size() and BuildAds.ADS.size() == 40, "all forty ads have a T4 and a T5 lab number (%d)" % n5)
+	check(gain / n5 > 0.7 and gain / n5 < 1.3, "T5 is worth about a tier step on average (%.2f)" % (gain / n5))
+	var ad: Dictionary = BuildAds.ADS[0]
+	G.stats["best_threat"] = 23
+	check(BuildAds.lab_tier(ad) == 4 and is_equal_approx(BuildAds.lab_value(ad), float(ad["lab"])), "below best threat 24 an ad prints its T4 number")
+	G.stats["best_threat"] = 24
+	check(BuildAds.lab_tier(ad) == 5 and is_equal_approx(BuildAds.lab_value(ad), float(ad["lab5"])), "from 24, its T5 number")
+	var custom := {"lab": 0.0}
+	check(BuildAds.lab_tier(custom) == 4 and is_zero_approx(BuildAds.lab_value(custom)), "a custom order without a T5 number stays as it was")
+
+
+func _rich() -> void:
+	var G := GameState
+	G.new_game()
+	G.cash = 50000000
+	for m in WorldDB.MAT_ORDER:
+		G.mats[m] = 99999.0
+	G.hire_eightball()
+
+
+func _hands() -> void:
+	var G := GameState
+	_rich()
+	G.stats["best_threat"] = 23
+	check(G.order_tier() == 4 and G.top_tier() == 4, "at best 23 the orders are built at T4")
+	G.stats["best_threat"] = 24
+	check(G.order_tier() == 5 and G.top_tier() == 4, "at best 24 at T5 (salvage still stops at T4)")
+	var ad := BuildAds.get_ad("fry_cook")
+	# every lane at T4, owned and worn
+	for slot in ItemDB.SLOTS:
+		var lane := String(ad["lanes"][slot])
+		if not G.lane_blueprints.has(lane):
+			G.lane_blueprints.append(lane)
+	G.order_ad("fry_cook")
+	for slot in ItemDB.SLOTS:
+		var it := G.make_item(ItemDB.lane_part(String(ad["lanes"][slot]), 4), 4, [], "")
+		G.stash.append(it)
+		G.equip(int(it["uid"]))
+	var miss := G.ad_match_missing(ad)
+	check(miss.any(func(m): return String(m).ends_with("T5")), "at best 24 a T4 kit doesn't finish the order: it wants T5 (%s)" % str(miss))
+	var plan := G.eightball_craft_plan(ad)
+	check(plan.any(func(st): return String(st["kind"]) == "lane" and String(st["label"]).ends_with("T5")), "the 8-Ball's craft plan crafts T5 lane parts")
+	var steps := G.ad_plan(ad)
+	var lanes_step := {}
+	for st in steps:
+		if String(st.get("kind", "")) == "lanes":
+			lanes_step = st
+	check(not lanes_step.is_empty() and String(lanes_step["text"]).contains("AT T5") and String(lanes_step["text"]).contains("CRAFTED") and not bool(lanes_step["farm"]),
+		"the order's plan says T5 is crafted, and runs don't farm for it (%s)" % String(lanes_step.get("text", "")))
+	check(G.goal_budget_text({"budget": "top"}) == "until every part is T5", "a TOP TIER budget waits for T5")
+	# a set piece owned only at T4 is crafted again at T5
+	_rich()
+	G.stats["best_threat"] = 24
+	var gb := BuildAds.get_ad("grease_bomber")
+	var sid := String(gb["set"])
+	var piece := ""
+	for p in SetDB.SETS[sid]["pieces"]:
+		var sl := String(ItemDB.part_def(p).get("slot", ""))
+		if sl != BuildAds.key_slot(gb) and String(ItemDB.part_def(p).get("lane", "")) == String(gb["lanes"].get(sl, "")):
+			piece = p
+			break
+	var sp := G.make_item(piece, 4, [], "")
+	sp["tier"] = 4
+	G.stash.append(sp)
+	G.set_blueprints.append(piece)
+	G.order_ad("grease_bomber")
+	var plan2 := G.eightball_craft_plan(gb)
+	check(piece != "" and plan2.any(func(st): return String(st["kind"]) == "set" and String(st["id"]) == piece), "a set piece owned only at T4 is crafted again at T5 (%s)" % piece)
+	G.eightball["craft"] = true
+	var made := G.eightball_craft(gb)
+	var t5_piece := G.stash.any(func(it): return String(it.get("base", "")) == piece and G.item_tier(it) == 5)
+	check(t5_piece, "and the 8-Ball makes it (%s)" % str(made))
+	G.stats["best_threat"] = 20
+	check(not G.eightball_craft_plan(gb).any(func(st): return String(st["kind"]) == "set" and String(st["id"]) == piece and String(st["label"]).contains("T5")), "below 24 nothing is crafted at T5")
+
+
+func _showroom() -> void:
+	var G := GameState
+	G.new_game()
+	G.stats["best_threat"] = 24
+	var hub: Control = load("res://scenes/hub.tscn").instantiate()
+	add_child(hub)
+	await _frames(2)
+	hub.show_tab(hub.TAB_SHOWROOM)
+	await _frames(3)
+	var lab := hub.find_child("Lab", true, false)
+	var t: String = String((lab as Control).get("text")) if lab != null else ""
+	check(lab != null and String(t).contains("AT T5"), "at best 24 an ad's lab line is the T5 one (%s)" % String(t).left(80))
+	hub.queue_free()
+	await _frames(2)
+	G.stats["best_threat"] = 12
+	hub = load("res://scenes/hub.tscn").instantiate()
+	add_child(hub)
+	await _frames(2)
+	hub.show_tab(hub.TAB_SHOWROOM)
+	await _frames(3)
+	lab = hub.find_child("Lab", true, false)
+	t = (lab as Control).get("text") if lab != null else ""
+	check(lab != null and String(t).contains("AT T4") and String(t).contains("AT T5:"), "below, the T4 one, with the T5 number after (%s)" % String(t).left(120))
+	hub.queue_free()
+	await _frames(2)
+
+
+func _guide() -> void:
+	var md := Wiki.markdown()
+	check(md.contains("Lab T4") and md.contains("Lab T5") and md.contains("a full tier step") and md.contains("the 8-Ball builds orders at T5"), "the guide has the T5 column, both lab numbers and the hands at T5")
