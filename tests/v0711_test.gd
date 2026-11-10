@@ -137,7 +137,7 @@ func _order() -> void:
 	for fk in WorldDB.FACTIONS:            # v0.8.0: the newer factions' turf open, at a high reputation
 		G.rep[fk] = 500.0
 	G.rep.merge({"rust": 50.0, "glow": 0.0, "sewer": 80.0}, true)
-	G.stats["best_threat"] = 30
+	G.stats["best_threat"] = 23        # (v0.9.32: below 24, orders at T4)
 	G.upgrades["engine"] = 9
 	var low := G.eightball_dest()
 	check(Market.faction_of_dest(low) == "glow" or not G.dest_unlocked(G.faction_dest("glow")), "without one it goes to the lowest-reputation turf (%s)" % low)
@@ -145,7 +145,7 @@ func _order() -> void:
 
 func _open_all() -> void:
 	var G := GameState
-	G.stats["best_threat"] = 30
+	G.stats["best_threat"] = 23
 	G.upgrades["engine"] = 9
 	G.rep = {"rust": 9999.0, "glow": 9999.0, "sewer": 9999.0}
 
@@ -178,7 +178,7 @@ func _plan() -> void:
 		G.stash.append(G.make_item(pieces[i], 2, [], ""))
 	nx = G.ad_next_step(ad)
 	check(nx["step"] == 3 and nx["dest"] == ad["dest"], "4 pieces: then the lane parts, at the build's home")
-	check(G.top_tier() == 4, "(best threat 30: the top tier is T4)")
+	check(G.top_tier() == 4, "(best threat 23: the top tier is T4)")
 	for slot in ItemDB.SLOTS:
 		if slot != BuildAds.key_slot(ad):
 			G.stash.append(G.make_item("%s_%s_t4" % [slot, ad["lanes"][slot]], 2, [], ""))
@@ -212,7 +212,7 @@ func _plan() -> void:
 	# a closed place is skipped
 	G.new_game()
 	G.order_ad("grease_bomber")
-	G.stats["best_threat"] = 30
+	G.stats["best_threat"] = 23
 	G.upgrades["engine"] = 9
 	G.rep = {"rust": 0.0, "glow": 0.0, "sewer": 0.0}
 	nx = G.ad_next_step(ad)

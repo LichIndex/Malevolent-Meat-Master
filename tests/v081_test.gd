@@ -74,7 +74,7 @@ func _identity() -> void:
 func _rich() -> void:
 	var G := GameState
 	G.new_game()
-	G.stats["best_threat"] = 24
+	G.stats["best_threat"] = 23        # (v0.9.32: below 24, so orders are built at T4)
 	G.upgrades["engine"] = 5
 	for f in WorldDB.FACTIONS:
 		G.rep[f] = float(Balance.REP_LEVELS[3]) + 1.0

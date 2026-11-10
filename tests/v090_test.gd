@@ -132,7 +132,7 @@ func _pool() -> void:
 		if a["key"] != (state[id]["key"] if state[id]["key"] is Array else []):
 			why += " key"
 		var r: Dictionary = re[id]
-		var want_lab := float(r["lab"])
+		var want_lab := float(_t5lab().get(id, {}).get("t4", -1.0))     # v0.9.32: the T5 round's fresh T4 numbers
 		var want_gain := float(r.get("upgrade_gain", -9.0))        # the confirmation's measure of the exotic round's pick
 		var want_x := String(exo[id]["exotic"]) if want_gain >= 0.1 else ""
 		if absf(float(a["lab"]) - want_lab) > 0.005:
@@ -324,3 +324,19 @@ func _guide() -> void:
 	check(BuildAds.all().all(func(a): return md.contains("### " + a["product"])), "the guide has all forty")
 	check(md.contains("new stock after every run") and md.contains("stocks 10 at a time, 2 of each style"), "and says how the stock works")
 	check(md.contains("in place of the nozzle piece") and not md.contains("igniter III ("), "and where each upgrade goes")
+
+
+## v0.9.32: the T5 lab round's numbers per build (t4, t5plus), from its summary.
+func _t5lab() -> Dictionary:
+	var out := {}
+	var f := FileAccess.open("res://tools/balance/results/t5lab0932_summary.csv", FileAccess.READ)
+	var head := f.get_csv_line()
+	while not f.eof_reached():
+		var row := f.get_csv_line()
+		if row.size() < head.size():
+			continue
+		var d := {}
+		for i in head.size():
+			d[head[i]] = float(row[i]) if i > 0 and row[i].is_valid_float() else row[i]
+		out[row[0]] = d
+	return out

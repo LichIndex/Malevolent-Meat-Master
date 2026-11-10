@@ -84,7 +84,7 @@ func _give(base: String, q := 2, tier := 0, lane := "") -> Dictionary:
 
 func _open_all() -> void:
 	var G := GameState
-	G.stats["best_threat"] = 30
+	G.stats["best_threat"] = 23        # (v0.9.32: below 24, so orders are built at T4)
 	G.upgrades["engine"] = 9
 	G.rep = {"rust": 9999.0, "glow": 9999.0, "sewer": 9999.0}
 

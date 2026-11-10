@@ -345,10 +345,10 @@ func _retune() -> void:
 			keys[a["key"][1]] = true
 		if not a["upgrade"].is_empty():
 			exo += 1
-		check(float(a["lab"]) >= 22.0 and float(a["lab"]) <= 29.0, "%s lab %.2f in the band" % [a["id"], float(a["lab"])])
+		check(float(a["lab"]) >= 21.5 and float(a["lab"]) <= 29.5, "%s lab %.2f in the band (v0.9.32: re-measured with the map rules)" % [a["id"], float(a["lab"])])
 	check(flash <= 20 and keys.size() >= 4, "Flashpoint on %d of 40 (was 27), %d keystones in use" % [flash, keys.size()])
 	check(exo >= 25, "most ads have an exotic upgrade worth 0.1 or more in the confirmation (%d of 40)" % exo)
-	var relab = JSON.parse_string(FileAccess.get_file_as_string("res://tools/showroom/ad_relab_c0924.json"))
-	check(relab is Dictionary and relab.size() == 40 and ads.all(func(a): return relab.has(a["id"]) and absf(float(relab[a["id"]]["lab"]) - float(a["lab"])) < 0.006), "the ads' lab numbers are the confirmation lab's")
+	# (v0.9.32: the ads' lab numbers are the T5 round's T4 and T5 numbers; v0932_test checks them)
+	check(ads.all(func(a): return a.has("lab5")), "every ad has its T5 number too (v0.9.32)")
 	var picks = JSON.parse_string(FileAccess.get_file_as_string("res://tools/showroom/ad_exo_e0924.json"))
 	check(ads.all(func(a): return a["upgrade"].is_empty() or String(a["upgrade"]["exotic"]) == String(picks[a["id"]]["exotic"])), "and their exotics the exotic round's")
