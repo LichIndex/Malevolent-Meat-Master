@@ -91,6 +91,8 @@ static var REDLINE_FLOW := 0.5
 ## within FLARE_RANGE of the muzzle: on a flare everything that close takes x FLARE_MULT burn from the
 ## volley, and the volley's fuel goes back in the tank (FLARE_REFUND, the share). Lab (flare0933): T5 was
 ## worth +0.32 threat to a Brawler against +0.97 for the other styles; with 6% a piece, +0.89.
+## v0.9.34: FORGE UP costs this share of crafting the part fresh at the new tier.
+static var FORGE_UP_COST := 0.9
 const FLARE_SETS := ["grease", "deep_fryer"]
 static var FLARE_T5 := 0.06
 static var FLARE_LOW := 0.0

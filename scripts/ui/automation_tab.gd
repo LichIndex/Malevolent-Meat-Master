@@ -701,7 +701,7 @@ func _workshop(kit: PanelKit) -> void:
 		bool(eb.get("auto_equip", true)), func(): G.set_eightball_auto_equip(not bool(G.eightball.get("auto_equip", true))),
 		"On: after each run (and each crew trip) it equips the best you have for each order on whoever it's for (a cat while it's home), until they wear the whole ad; then the order leaves its list. Off: only the new loot for it is put on.")
 	_switch(kit, "EightBallTemper", "TEMPER WORN PARTS (LEAST TEMPERED FIRST, BEFORE EACH RUN)", bool(eb.get("temper", false)), func(): G.set_eightball_temper(not bool(G.eightball.get("temper", false))),
-		"On: before each 8-Ball run it tempers the Malevolent T4 parts you wear, the least tempered first, while it can pay without going under the reserve. Tempered so far: %d." % int(eb.get("tempered", 0)))
+		"On: before each 8-Ball run it tempers the Malevolent T4 and T5 parts you wear, the least tempered first, while it can pay without going under the reserve. Tempered so far: %d." % int(eb.get("tempered", 0)))
 	var sc := bool(eb.get("scrap_unwanted", false))
 	var srow := _switch(kit, "ScrapUnwanted", "SCRAP WHAT NO ORDER WANTS", sc, func(): G.set_scrap_unwanted(not bool(G.eightball.get("scrap_unwanted", false))),
 		"On: loot from runs and crew trips that no order on either list wants is scrapped on the way home (in place of the loot filter). Keystones and exotics are always kept.")

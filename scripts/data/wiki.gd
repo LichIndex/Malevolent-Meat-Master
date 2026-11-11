@@ -464,7 +464,7 @@ static func _automation() -> String:
 	L.append("")
 	L.append("### Workshop")
 	L.append("- **Crafting for the order** (CRAFT FOR THE ORDERS, off at first): Before and after each 8-Ball run it crafts what the 8-Ball's first order still lacks: set pieces up to 4 (buying a piece's blueprint with shards first), a lane part at your top tier for every slot below it (lanes whose blueprint you know), and the exotic upgrade (its blueprint with favor, then the craft). What it makes is locked. It makes at most %d things a go, and with EQUIP BEST AFTER EACH RUN on puts them on." % GameState.EIGHTBALL_CRAFTS_PER_GO)
-	L.append("- **TEMPER WORN PARTS** (off at first): before each 8-Ball run it tempers the Malevolent T4 parts you wear, the least tempered first.")
+	L.append("- **TEMPER WORN PARTS** (off at first): before each 8-Ball run it tempers the Malevolent T4 and T5 parts you wear, the least tempered first.")
 	L.append("- **SCRAP WHAT NO ORDER WANTS** (off at first). Loot from runs and crew trips that no order on either list wants is scrapped on the way home, in place of the loot filter (keystones and exotics are always kept). **SHOW THE n IN THE STASH** shows what it would take on the Loadout tab (NO ORDER WANTS), where SCRAP SHOWN takes them (v0.9.17; never parts that are worn, locked, on a cat, in a saved loadout, or exotics).")
 	L.append("- **The stash** has no limit, but past %d parts the Smokehouse's lists slow down: you're warned when it goes over." % Balance.STASH_WARN)
 	L.append("")
@@ -1003,7 +1003,7 @@ static func _smokehouse() -> String:
 	var tg := 0.0
 	for g in Balance.TEMPER_GAIN:
 		tg += float(g)
-	L.append("  - **Temper** (v0.8.2) a Malevolent T4 part, +1 to +%d: each level lifts its primary stat, its lane's benefit lines and its affix rolls (+%s for the first level, a little less each level after, ×%s at +%d). Level n costs ◆%s × %s^(n-1), %d × n of the slot's material and %d × %s^(n-1) × 10 Chemicals (v0.9.26: it was Mutagen; v0.9.24: no Shards and no Flux any more). A tempered part shows +n after its name." % [
+	L.append("  - **Temper** (v0.8.2) a Malevolent T4 or T5 part, +1 to +%d: each level lifts its primary stat, its lane's benefit lines and its affix rolls (+%s for the first level, a little less each level after, ×%s at +%d). Level n costs ◆%s × %s^(n-1), %d × n of the slot's material and %d × %s^(n-1) × 10 Chemicals (v0.9.26: it was Mutagen; v0.9.24: no Shards and no Flux any more). A tempered part shows +n after its name." % [
 		Balance.TEMPER_MAX, _p(float(Balance.TEMPER_GAIN[0]), false), _n(snappedf(1.0 + tg, 0.001)), Balance.TEMPER_MAX, UITheme.grouped(Balance.TEMPER_CASH), _n(Balance.TEMPER_CASH_STEP),
 		Balance.TEMPER_MAT, Balance.TEMPER_MUTAGEN, _n(Balance.TEMPER_MUTAGEN_STEP)])
 	L.append("")

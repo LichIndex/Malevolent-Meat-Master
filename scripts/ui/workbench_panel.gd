@@ -329,11 +329,19 @@ func refine_quality(kit: PanelKit, it: Dictionary) -> void:
 	if GameState.can_forge_plus(it):
 		var fb := kit.action("FORGE TO %s+  (MAIN STAT x%.2f, HALFWAY TO THE NEXT TIER)" % [GameState.tier_text(it), ItemDB.half_step(GameState.item_slot(it), GameState.item_tier(it))], GameState.plus_cost(it), _forge_plus.bind(uid))
 		fb.name = "ForgePlus"
+	if GameState.can_forge_up(it):                  # v0.9.34
+		var ub := kit.action("FORGE UP TO T%d  (KEEPS ITS AFFIXES, BEHAVIOR AND TEMPER)" % (GameState.item_tier(it) + 1), GameState.forge_up_cost(it), _forge_up.bind(uid))
+		ub.name = "ForgeUp"
 	if int(it["quality"]) < 4:
 		var nq: Dictionary = ItemDB.QUALITIES[int(it["quality"]) + 1]
 		kit.action("UPGRADE TO %s  (+1 AFFIX)" % String(nq["name"]).to_upper(), GameState.upgrade_quality_cost(it), _upgrade_q.bind(uid))
 	else:
 		kit.note("MALEVOLENT: EVERY AFFIX SLOT FILLED.", UITheme.GOOD)
+
+
+func _forge_up(uid: int) -> void:
+	if GameState.forge_up(uid):
+		Sfx.play("craft", -4.0)
 
 
 func _forge_plus(uid: int) -> void:

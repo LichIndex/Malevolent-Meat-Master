@@ -2473,6 +2473,44 @@ func forge_plus(uid: int) -> bool:
 	return true
 
 
+## v0.9.34: FORGE UP (Refine): a part goes up one tier and keeps everything done to it (affixes, behavior,
+## the half-step, Temper). A lane part or a set piece, up to your top craft tier; keystones and exotics
+## stay T4. It costs FORGE_UP_COST of crafting the same lane at the new tier.
+func forge_up_cost(it: Dictionary) -> Dictionary:
+	var base := ItemDB.lane_part(item_lane(it), item_tier(it) + 1)
+	var c := craft_cost(base)
+	var out := {}
+	for k in c:
+		out[k] = int(ceil(float(c[k]) * Balance.FORGE_UP_COST))
+	return out
+
+
+func can_forge_up(it: Dictionary) -> bool:
+	if it.is_empty() or ItemDB.part_def(it["base"]).has("keystone") or is_exotic(it):
+		return false
+	var tier := item_tier(it)
+	return tier >= 1 and tier < TierTable.TOP and tier + 1 <= max_craft_tier() and ItemDB.PARTS.has(ItemDB.lane_part(item_lane(it), tier + 1))
+
+
+func forge_up(uid: int) -> bool:
+	var it := find_item(uid)
+	if not can_forge_up(it) or part_out(uid) or not pay(forge_up_cost(it), "refine: forge up"):
+		return false
+	var tier := item_tier(it) + 1
+	if ItemDB.part_def(it["base"]).has("set"):
+		it["tier"] = tier
+	else:
+		it["base"] = ItemDB.lane_part(item_lane(it), tier)
+		it.erase("tier")
+	_fix_tanks()
+	var wearer := crew_of(uid)
+	if not wearer.is_empty():
+		_fix_crew_tanks(wearer)
+	_note("REFINE", "forged up to T%d -> %s" % [tier, DebugLog.item(it)])
+	_commit()
+	return true
+
+
 func upgrade_quality(uid: int) -> bool:
 	var it := find_item(uid)
 	if it.is_empty() or part_out(uid) or int(it["quality"]) >= 4 or not pay(upgrade_quality_cost(it), "refine: quality up"):
@@ -8307,7 +8345,7 @@ func temper_block(it: Dictionary) -> String:
 	if it.is_empty():
 		return "NO PART"
 	if int(it.get("quality", 0)) < 4 or item_tier(it) < 4:
-		return "ONLY MALEVOLENT T4 PARTS CAN BE TEMPERED"
+		return "ONLY MALEVOLENT T4 AND T5 PARTS CAN BE TEMPERED"
 	if temper_level(it) >= Balance.TEMPER_MAX:
 		return "FULLY TEMPERED (+%d)" % Balance.TEMPER_MAX
 	return ""
