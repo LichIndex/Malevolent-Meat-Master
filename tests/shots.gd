@@ -65,7 +65,7 @@ func _populate() -> void:
 	var fc := g.make_item("boiler_room_chassis", 3, [{"id": "potent", "value": 0.3}], "")     # (v0.9.24: Foundry folded into Boiler Room)
 	g._shape_set_piece(fc, 3)
 	g.stash.append(fc)
-	g.stash.append(g.make_item("key_backdraft_ring", 3, [{"id": "sticky", "value": 0.2}], ""))
+	g.stash.append(g.make_item("key_feeding_frenzy", 3, [{"id": "sticky", "value": 0.2}], ""))
 	g.stash.append(g.make_item("shroud_vent_t1", 0, []))
 	g.save_loadout("Bloom Brawler", "close range, thermite")
 	g.save_loadout("Lancer test", "")
@@ -110,7 +110,7 @@ func _run() -> void:
 	lt._refresh_details()
 	await _shot("02b_loadouts")
 	for it in GameState.stash:
-		if it["base"] == "key_backdraft_ring":
+		if it["base"] == "key_feeding_frenzy":
 			lt._select({"kind": "item", "uid": it["uid"]})
 	await _shot("02c_keystone_item")
 	for it in GameState.stash:
