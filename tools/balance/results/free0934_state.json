@@ -14,7 +14,7 @@
     "chassis": "carousel",
     "pump": "booster",
     "igniter": "flash",
-    "filter": "mesh",
+    "filter": "distiller",
     "shroud": "vent"
    },
    "key": [
@@ -39,7 +39,7 @@
    "lanes": {
     "line": "gusher",
     "nozzle": "bloom",
-    "chassis": "carousel",
+    "chassis": "rack",
     "pump": "booster",
     "igniter": "smoulder",
     "filter": "distiller",
@@ -65,7 +65,7 @@
     "fuel_lard"
    ],
    "lanes": {
-    "line": "gusher",
+    "line": "spool",
     "nozzle": "bloom",
     "chassis": "rack",
     "pump": "booster",
@@ -99,7 +99,7 @@
     "pump": "siphon",
     "igniter": "flash",
     "filter": "mesh",
-    "shroud": "insulated"
+    "shroud": "vent"
    },
    "key": [
     "igniter",
@@ -121,7 +121,7 @@
     "fuel_hooch"
    ],
    "lanes": {
-    "line": "gusher",
+    "line": "spool",
     "nozzle": "bloom",
     "chassis": "carousel",
     "pump": "booster",
@@ -151,7 +151,7 @@
    "lanes": {
     "line": "gusher",
     "nozzle": "bloom",
-    "chassis": "carousel",
+    "chassis": "rack",
     "pump": "booster",
     "igniter": "flash",
     "filter": "distiller",
@@ -179,7 +179,7 @@
    "lanes": {
     "line": "gusher",
     "nozzle": "bloom",
-    "chassis": "carousel",
+    "chassis": "rack",
     "pump": "siphon",
     "igniter": "stoker",
     "filter": "catalyst",
@@ -209,7 +209,7 @@
     "nozzle": "bloom",
     "chassis": "rack",
     "pump": "booster",
-    "igniter": "stoker",
+    "igniter": "flash",
     "filter": "catalyst",
     "shroud": "insulated"
    },
@@ -234,7 +234,7 @@
    ],
    "lanes": {
     "line": "gusher",
-    "nozzle": "bloom",
+    "nozzle": "lance",
     "chassis": "rack",
     "pump": "booster",
     "igniter": "stoker",
@@ -262,7 +262,7 @@
    ],
    "lanes": {
     "line": "gusher",
-    "nozzle": "bloom",
+    "nozzle": "lance",
     "chassis": "rack",
     "pump": "booster",
     "igniter": "stoker",
@@ -290,7 +290,7 @@
    ],
    "lanes": {
     "line": "capillary",
-    "nozzle": "bloom",
+    "nozzle": "lance",
     "chassis": "rack",
     "pump": "booster",
     "igniter": "smoulder",
@@ -318,7 +318,7 @@
    ],
    "lanes": {
     "line": "gusher",
-    "nozzle": "bloom",
+    "nozzle": "lance",
     "chassis": "rack",
     "pump": "booster",
     "igniter": "stoker",
@@ -346,10 +346,10 @@
    ],
    "lanes": {
     "line": "capillary",
-    "nozzle": "bloom",
+    "nozzle": "lance",
     "chassis": "rack",
     "pump": "booster",
-    "igniter": "stoker",
+    "igniter": "flash",
     "filter": "distiller",
     "shroud": "vent"
    },
@@ -374,7 +374,7 @@
    ],
    "lanes": {
     "line": "capillary",
-    "nozzle": "bloom",
+    "nozzle": "lance",
     "chassis": "rack",
     "pump": "booster",
     "igniter": "smoulder",
@@ -430,7 +430,7 @@
    ],
    "lanes": {
     "line": "capillary",
-    "nozzle": "bloom",
+    "nozzle": "lance",
     "chassis": "rack",
     "pump": "booster",
     "igniter": "smoulder",
@@ -463,7 +463,7 @@
     "pump": "booster",
     "igniter": "smoulder",
     "filter": "catalyst",
-    "shroud": "heatsink"
+    "shroud": "insulated"
    },
    "key": [
     "igniter",
@@ -486,7 +486,7 @@
    ],
    "lanes": {
     "line": "spool",
-    "nozzle": "bloom",
+    "nozzle": "lance",
     "chassis": "rack",
     "pump": "booster",
     "igniter": "smoulder",
@@ -514,7 +514,7 @@
    ],
    "lanes": {
     "line": "spool",
-    "nozzle": "bloom",
+    "nozzle": "lance",
     "chassis": "rack",
     "pump": "booster",
     "igniter": "smoulder",
@@ -547,7 +547,7 @@
     "pump": "booster",
     "igniter": "smoulder",
     "filter": "mesh",
-    "shroud": "heatsink"
+    "shroud": "insulated"
    },
    "key": [
     "igniter",
@@ -570,7 +570,7 @@
    ],
    "lanes": {
     "line": "gusher",
-    "nozzle": "bloom",
+    "nozzle": "lance",
     "chassis": "rack",
     "pump": "booster",
     "igniter": "stoker",
@@ -599,7 +599,7 @@
    "lanes": {
     "line": "spool",
     "nozzle": "bloom",
-    "chassis": "carousel",
+    "chassis": "rack",
     "pump": "siphon",
     "igniter": "smoulder",
     "filter": "distiller",
@@ -631,7 +631,7 @@
     "pump": "siphon",
     "igniter": "smoulder",
     "filter": "mesh",
-    "shroud": "insulated"
+    "shroud": "heatsink"
    },
    "key": [
     "igniter",
@@ -654,7 +654,7 @@
    ],
    "lanes": {
     "line": "gusher",
-    "nozzle": "bloom",
+    "nozzle": "lance",
     "chassis": "carousel",
     "pump": "booster",
     "igniter": "stoker",
@@ -684,7 +684,7 @@
     "line": "gusher",
     "nozzle": "bloom",
     "chassis": "rack",
-    "pump": "booster",
+    "pump": "siphon",
     "igniter": "smoulder",
     "filter": "mesh",
     "shroud": "vent"
@@ -713,7 +713,7 @@
     "nozzle": "bloom",
     "chassis": "rack",
     "pump": "booster",
-    "igniter": "stoker",
+    "igniter": "smoulder",
     "filter": "mesh",
     "shroud": "vent"
    },
@@ -738,7 +738,7 @@
    ],
    "lanes": {
     "line": "capillary",
-    "nozzle": "bloom",
+    "nozzle": "fan",
     "chassis": "carousel",
     "pump": "booster",
     "igniter": "stoker",
@@ -766,12 +766,12 @@
    ],
    "lanes": {
     "line": "capillary",
-    "nozzle": "bloom",
-    "chassis": "carousel",
-    "pump": "siphon",
-    "igniter": "stoker",
+    "nozzle": "fan",
+    "chassis": "rack",
+    "pump": "booster",
+    "igniter": "smoulder",
     "filter": "distiller",
-    "shroud": "vent"
+    "shroud": "insulated"
    },
    "key": [
     "filter",
@@ -796,7 +796,7 @@
     "line": "spool",
     "nozzle": "bloom",
     "chassis": "rack",
-    "pump": "booster",
+    "pump": "siphon",
     "igniter": "smoulder",
     "filter": "mesh",
     "shroud": "insulated"
@@ -824,7 +824,7 @@
     "line": "capillary",
     "nozzle": "bloom",
     "chassis": "carousel",
-    "pump": "booster",
+    "pump": "siphon",
     "igniter": "smoulder",
     "filter": "mesh",
     "shroud": "vent"
@@ -852,7 +852,7 @@
     "line": "capillary",
     "nozzle": "bloom",
     "chassis": "carousel",
-    "pump": "booster",
+    "pump": "siphon",
     "igniter": "smoulder",
     "filter": "mesh",
     "shroud": "vent"
@@ -883,7 +883,7 @@
     "pump": "siphon",
     "igniter": "smoulder",
     "filter": "mesh",
-    "shroud": "insulated"
+    "shroud": "heatsink"
    },
    "key": [
     "igniter",
@@ -910,7 +910,7 @@
     "line": "gusher",
     "nozzle": "bloom",
     "chassis": "rack",
-    "pump": "booster",
+    "pump": "accumulator",
     "igniter": "flash",
     "filter": "distiller",
     "shroud": "vent"
@@ -937,7 +937,7 @@
    ],
    "lanes": {
     "line": "gusher",
-    "nozzle": "bloom",
+    "nozzle": "fan",
     "chassis": "carousel",
     "pump": "booster",
     "igniter": "flash",
@@ -968,7 +968,7 @@
     "line": "gusher",
     "nozzle": "bloom",
     "chassis": "carousel",
-    "pump": "booster",
+    "pump": "accumulator",
     "igniter": "smoulder",
     "filter": "catalyst",
     "shroud": "vent"
@@ -997,7 +997,7 @@
     "line": "gusher",
     "nozzle": "bloom",
     "chassis": "carousel",
-    "pump": "booster",
+    "pump": "accumulator",
     "igniter": "flash",
     "filter": "catalyst",
     "shroud": "heatsink"
@@ -1023,13 +1023,13 @@
     "fuel_thermite"
    ],
    "lanes": {
-    "line": "gusher",
-    "nozzle": "bloom",
+    "line": "capillary",
+    "nozzle": "fan",
     "chassis": "carousel",
-    "pump": "booster",
+    "pump": "accumulator",
     "igniter": "flash",
     "filter": "catalyst",
-    "shroud": "vent"
+    "shroud": "heatsink"
    },
    "key": [
     "igniter",
@@ -1055,7 +1055,7 @@
     "line": "gusher",
     "nozzle": "bloom",
     "chassis": "carousel",
-    "pump": "booster",
+    "pump": "accumulator",
     "igniter": "flash",
     "filter": "distiller",
     "shroud": "vent"
@@ -1084,7 +1084,7 @@
     "line": "gusher",
     "nozzle": "bloom",
     "chassis": "carousel",
-    "pump": "booster",
+    "pump": "accumulator",
     "igniter": "flash",
     "filter": "catalyst",
     "shroud": "vent"
@@ -1113,7 +1113,7 @@
     "line": "gusher",
     "nozzle": "bloom",
     "chassis": "carousel",
-    "pump": "booster",
+    "pump": "accumulator",
     "igniter": "flash",
     "filter": "catalyst",
     "shroud": "heatsink"
@@ -1257,6 +1257,138 @@
     ],
     "bandolier_lard": [
      "lane_filter_distiller"
+    ]
+   }
+  },
+  {
+   "round": "lanes",
+   "tag": "pool_lanes1",
+   "fps": "30",
+   "changed": {
+    "fry_cook": [
+     "lane_filter_distiller (the combination did worse)"
+    ],
+    "grease_napalm": [
+     "lane_chassis_rack (the combination did worse)"
+    ],
+    "deep_fryer_rad": [
+     "lane_line_spool (the combination did worse)"
+    ],
+    "grease_fryer": [
+     "lane_shroud_vent (the combination did worse)"
+    ],
+    "grease_bomber": [
+     "lane_line_spool (the combination did worse)"
+    ],
+    "deep_fryer_lard": [
+     "lane_chassis_rack (the combination did worse)"
+    ],
+    "grease_hooch": [
+     "lane_chassis_rack (the combination did worse)"
+    ],
+    "deep_fryer_thermite": [
+     "lane_igniter_flash (the combination did worse)"
+    ],
+    "meltdown_napalm": [
+     "lane_nozzle_lance (the combination did worse)"
+    ],
+    "arc_lancer": [
+     "lane_nozzle_lance (the combination did worse)"
+    ],
+    "meltdown_sniper": [
+     "lane_nozzle_lance (the combination did worse)"
+    ],
+    "meltdown_lard": [
+     "lane_nozzle_lance (the combination did worse)"
+    ],
+    "tesla_fryer": [
+     "lane_nozzle_lance",
+     "lane_igniter_flash"
+    ],
+    "meltdown_ion": [
+     "lane_nozzle_lance (the combination did worse)"
+    ],
+    "tesla_rad": [
+     "lane_nozzle_lance (the combination did worse)"
+    ],
+    "hellmouth_furnace": [
+     "lane_shroud_insulated (the combination did worse)"
+    ],
+    "boiler_furnace": [
+     "lane_nozzle_lance"
+    ],
+    "hellmouth_napalm": [
+     "lane_nozzle_lance"
+    ],
+    "boiler_room_rad": [
+     "lane_shroud_insulated (the combination did worse)"
+    ],
+    "hellmouth_ion": [
+     "lane_nozzle_lance (the combination did worse)"
+    ],
+    "boiler_room_lard": [
+     "lane_chassis_rack (the combination did worse)"
+    ],
+    "boiler_room_fryer": [
+     "lane_shroud_heatsink (the combination did worse)"
+    ],
+    "hellmouth_thermite": [
+     "lane_nozzle_lance (the combination did worse)"
+    ],
+    "slow_cooker": [
+     "lane_pump_siphon (the combination did worse)"
+    ],
+    "slow_cooker_lard": [
+     "lane_igniter_smoulder (the combination did worse)"
+    ],
+    "frost_miser": [
+     "lane_nozzle_fan (the combination did worse)"
+    ],
+    "glacier_thermite": [
+     "lane_nozzle_fan",
+     "lane_chassis_rack",
+     "lane_pump_booster",
+     "lane_igniter_smoulder",
+     "lane_shroud_insulated"
+    ],
+    "slow_cooker_ion": [
+     "lane_pump_siphon (the combination did worse)"
+    ],
+    "glacier_rad": [
+     "lane_pump_siphon (the combination did worse)"
+    ],
+    "glacier_ion": [
+     "lane_pump_siphon (the combination did worse)"
+    ],
+    "slow_cooker_fryer": [
+     "lane_shroud_heatsink (the combination did worse)"
+    ],
+    "bandolier_juggler": [
+     "lane_pump_accumulator (the combination did worse)"
+    ],
+    "moonshine_juggler": [
+     "lane_nozzle_fan (the combination did worse)"
+    ],
+    "moonshine_run_fryer": [
+     "lane_pump_accumulator (the combination did worse)"
+    ],
+    "moonshine_run_lard": [
+     "lane_pump_accumulator (the combination did worse)"
+    ],
+    "bandolier_napalm": [
+     "lane_line_capillary",
+     "lane_nozzle_fan",
+     "lane_pump_accumulator",
+     "lane_shroud_heatsink"
+    ],
+    "bandolier_lard": [
+     "lane_pump_accumulator (the combination did worse)"
+    ],
+    "bandolier_ion": [
+     "lane_pump_accumulator (the combination did worse)"
+    ],
+    "moonshine_run_napalm": [
+     "lane_pump_accumulator (the combination did worse)"
     ]
    }
   }
