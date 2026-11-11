@@ -1,0 +1,162 @@
+{
+ "arc_lancer": {
+  "lab": 26.73,
+  "lab5": 28.92
+ },
+ "bandolier_ion": {
+  "lab": 26.74,
+  "lab5": 30.03
+ },
+ "bandolier_juggler": {
+  "lab": 28.11,
+  "lab5": 30.29
+ },
+ "bandolier_lard": {
+  "lab": 24.4,
+  "lab5": 29.64
+ },
+ "bandolier_napalm": {
+  "lab": 26.37,
+  "lab5": 27.69
+ },
+ "boiler_furnace": {
+  "lab": 26.01,
+  "lab5": 28.03
+ },
+ "boiler_room_fryer": {
+  "lab": 26.8,
+  "lab5": 29.75
+ },
+ "boiler_room_lard": {
+  "lab": 27.17,
+  "lab5": 27.79
+ },
+ "boiler_room_rad": {
+  "lab": 26.35,
+  "lab5": 27.9
+ },
+ "deep_fryer_lard": {
+  "lab": 27.39,
+  "lab5": 31.48
+ },
+ "deep_fryer_rad": {
+  "lab": 25.77,
+  "lab5": 28.72
+ },
+ "deep_fryer_thermite": {
+  "lab": 25.27,
+  "lab5": 26.23
+ },
+ "frost_miser": {
+  "lab": 25.44,
+  "lab5": 27.74
+ },
+ "fry_cook": {
+  "lab": 27.3,
+  "lab5": 31.98
+ },
+ "glacier_ion": {
+  "lab": 24.42,
+  "lab5": 29.38
+ },
+ "glacier_rad": {
+  "lab": 25.99,
+  "lab5": 29.07
+ },
+ "glacier_thermite": {
+  "lab": 23.56,
+  "lab5": 24.1
+ },
+ "grease_bomber": {
+  "lab": 26.14,
+  "lab5": 27.53
+ },
+ "grease_fryer": {
+  "lab": 25.62,
+  "lab5": 28.54
+ },
+ "grease_hooch": {
+  "lab": 26.43,
+  "lab5": 28.82
+ },
+ "grease_napalm": {
+  "lab": 25.29,
+  "lab5": 27.43
+ },
+ "hellmouth_furnace": {
+  "lab": 26.65,
+  "lab5": 32.03
+ },
+ "hellmouth_ion": {
+  "lab": 23.45,
+  "lab5": 29.63
+ },
+ "hellmouth_napalm": {
+  "lab": 25.54,
+  "lab5": 28.64
+ },
+ "hellmouth_thermite": {
+  "lab": 24.33,
+  "lab5": 26.5
+ },
+ "meltdown_ion": {
+  "lab": 25.04,
+  "lab5": 26.53
+ },
+ "meltdown_lard": {
+  "lab": 24.96,
+  "lab5": 30.58
+ },
+ "meltdown_napalm": {
+  "lab": 25.37,
+  "lab5": 31.87
+ },
+ "meltdown_sniper": {
+  "lab": 24.59,
+  "lab5": 28.05
+ },
+ "moonshine_juggler": {
+  "lab": 26.07,
+  "lab5": 27.63
+ },
+ "moonshine_run_fryer": {
+  "lab": 26.18,
+  "lab5": 27.51
+ },
+ "moonshine_run_lard": {
+  "lab": 26.99,
+  "lab5": 29.02
+ },
+ "moonshine_run_napalm": {
+  "lab": 27.55,
+  "lab5": 29.33
+ },
+ "slow_cooker": {
+  "lab": 28.4,
+  "lab5": 29.77
+ },
+ "slow_cooker_fryer": {
+  "lab": 25.93,
+  "lab5": 26.8
+ },
+ "slow_cooker_ion": {
+  "lab": 26.73,
+  "lab5": 29.12
+ },
+ "slow_cooker_lard": {
+  "lab": 25.64,
+  "lab5": 29.76
+ },
+ "tesla_fryer": {
+  "lab": 25.12,
+  "lab5": 26.13
+ },
+ "tesla_rad": {
+  "lab": 25.25,
+  "lab5": 26.21
+ },
+ "tesla_thermite": {
+  "lab": 23.16,
+  "lab5": 24.23
+ }
+}
