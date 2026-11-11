@@ -39,7 +39,10 @@ uniform float core_gain = 1.0;            // how hot the core reads (1 = the pal
 // v0.9.19 (E2): soot: heat with no fuel vapour left in it is burnt-out and reads darker orange, so the
 // body of the flame has structure that moves with the flow (fresh vapour burns bright)
 uniform sampler2D fuel_tex : filter_linear, repeat_disable;
-uniform float soot = 0.0;                 // 0 = off
+uniform float soot = 0.0;
+uniform float lick = 0.0;                 // fire-style study: 1 = licks and veins drawn into a wide fan
+uniform float lick_half = 0.5;
+uniform float lick_reach = 220.0;        // cells: the gun's range                 // 0 = off
 
 float fl_hash(vec2 p) {
 	p = fract(p * vec2(123.34, 456.21));
@@ -114,6 +117,36 @@ void fragment() {
 		cell = floor(UV * grid * 2.0);
 		float n = fl_noise(cell * vec2(0.21, 0.15) + vec2(0.0, TIME * 7.0));
 		d.x = clamp(d.x * (0.8 + 0.42 * n), 0.0, 1.0);
+	}
+	if (lick > 0.0 && d.x > 0.03) {
+		// licks: tongues of flame as noise stretched along the rays from the nozzle and travelling outward;
+		// between them the heat is cut back, so the fan reads as many flames with darker veins, not one sheet
+		vec2 relk = (UV * grid) - torch_pos;
+		float rr = length(relk);
+		float aa = atan(relk.y, relk.x) - atan(torch_dir.y, torch_dir.x);
+		aa = mod(aa + 3.14159265, 6.2831853) - 3.14159265;
+		float lanes = max(5.0, lick_half * 2.0 * 8.0);
+		float u = aa / max(lick_half, 0.05);
+		float bend = (fl_noise(vec2(rr * 0.022 - TIME * 1.4, u * 2.0)) - 0.5) * 2.4;      // the tongues curl as they go out
+		float k1 = fl_noise(vec2(u * lanes * 0.5 + bend, rr * 0.014 - TIME * 3.0));
+		float k2 = fl_noise(vec2(u * lanes * 1.3 - bend * 0.6, rr * 0.045 - TIME * 7.0));
+		float k = clamp(k1 * 0.72 + k2 * 0.42, 0.0, 1.0);
+		float tongue = smoothstep(0.30, 0.66, k);
+		float near = 1.0 - smoothstep(10.0, 50.0, rr);          // the root stays whole
+		float out_r = clamp(rr / max(lick_reach, 1.0), 0.0, 1.3);
+		if (lick < 1.5) {
+			float keep = mix(0.42 + 0.72 * tongue, 1.0, near);
+			d.x = clamp(d.x * keep + 0.10 * tongue * step(0.25, d.x), 0.0, 1.0);
+		} else {
+			// one big flame: hottest down the spine and near the gun, cooling to the rim and the tips;
+			// the licks only bite where it has cooled, so the body stays whole and the edge is ragged
+			float spine = 1.0 - pow(clamp(abs(u), 0.0, 1.0), 1.6) * 0.62;
+			float len = 1.0 - smoothstep(0.25, 1.05, out_r) * 0.55;
+			float body = spine * len;
+			float rim = smoothstep(0.75, 0.35, body);
+			float keep = mix(1.0, 0.30 + 0.85 * tongue, rim * (1.0 - near));
+			d.x = clamp(d.x * (0.34 + 0.95 * body) * keep + 0.16 * (1.0 - rim) * step(0.2, d.x), 0.0, 1.0);
+		}
 	}
 	vec4 w = texture(tint_tex, UV);
 	float ws = w.x + w.y + w.z + w.w;

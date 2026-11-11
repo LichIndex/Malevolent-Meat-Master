@@ -39,6 +39,12 @@ static var auto_quality := true
 ## v0.6.9: wide nozzles fire several tongues fanned across their cone so the fire fills it.
 ## Off = the v0.5-v0.6.8 single jet (and no cut-off past the range).
 static var tongues_on := true
+## Fire-style study (dev): how a wide cone is drawn. 0 = today's fan. 1 = braided jets (many thin tongues, each
+## like the starter's jet). 2 = streaked fan (the fan fed as thin radial streaks with gaps). 3 = rolling gouts
+## (the fan fed in waves that travel outward). 4 = today's fan with licks and veins drawn into it by the renderer.
+## 5 = rolling gouts + licks. 6 = one big flame: hot spine, fuel-coloured body, dark ragged rim (a tone gradient
+## across the fan, with licks only at the rim and tips).
+static var STYLE := 0
 static var FAN := true                 # v0.9.22: wide cones burn as one continuous fan (false = the v0.6.9 tongues)
 const FAN_FROM := 30.0                 # cone degrees: narrower cones keep the single jet
 const TONGUE_FROM := 30.0              # cone degrees: narrower cones keep the single jet
@@ -804,8 +810,8 @@ func _feed(dt: float, ft: Flamethrower) -> void:
 		"muzzle": mz_world / cell_px, "aim": run.player.aim_radians(), "ring_c": ring_c,
 		"ring_r0": 64.0 / cell_px, "lead": lead,
 		"tongues": int(tg["n"]), "tongue_span": float(tg["span"]), "tongue_half": float(tg["half"]),
-		"fan": 1 if FAN and tongues_on and not ring and ft.cone_deg >= FAN_FROM else 0, "fan_half": deg_to_rad(minf(ft.cone_deg, 150.0)) * 0.5,
-		"steer_len": ft.range_px * STEER_FRAC / cell_px, "steer_mix": STEER_MIX, "tongue_feed": ft.range_px * FEED_FRAC / cell_px,
+		"fan": 1 if FAN and STYLE != 1 and tongues_on and not ring and ft.cone_deg >= FAN_FROM else 0, "fan_style": 3 if STYLE == 5 else STYLE, "fan_half": deg_to_rad(minf(ft.cone_deg, 150.0)) * 0.5,
+		"steer_len": ft.range_px * (0.38 if STYLE == 1 else STEER_FRAC) / cell_px, "steer_mix": STEER_MIX, "tongue_feed": ft.range_px * (0.05 if STYLE == 1 else FEED_FRAC) / cell_px,
 		"reach_cells": ft.range_px * REACH_CUT / cell_px if tongues_on and not ring else 0.0, "reach_cool": REACH_COOL, "nozzle_r": maxf(1.1, 4.4 / cell_px), "wob": wob, "puff": puff,
 		"n_stripes": maxi(1, slots.size()), "stripe_slot": stripe_slot, "stripe_speed": stripe_speed,
 		"stripe_half": stripe_half, "bursts": bursts, "n_bursts": mini(4, _bursts.size()), "burst_slot": burst_slot,
@@ -814,6 +820,9 @@ func _feed(dt: float, ft: Flamethrower) -> void:
 	for m in _all_mats():
 		for k in common:
 			m.set_shader_parameter(k, common[k])
+	_render_mat.set_shader_parameter("lick", (1.0 if STYLE == 4 or STYLE == 5 else (2.0 if STYLE == 6 else 0.0)) if not ring and ft.cone_deg >= FAN_FROM else 0.0)
+	_render_mat.set_shader_parameter("lick_reach", ft.range_px / cell_px)
+	_render_mat.set_shader_parameter("lick_half", deg_to_rad(minf(ft.cone_deg, 150.0)) * 0.5)
 	var active := mini(ft.active, SLOTS - 1)
 	_adv.set_shader_parameter("active_slot", active)
 	_adv.set_shader_parameter("buoy4", _slot_vec("buoy", 1.0 / cell_px))
@@ -896,6 +905,10 @@ static func tongue_setup(cone_deg: float, fuel_spread := 24.0) -> Dictionary:
 		return {"n": 1, "span": 0.0, "half": 0.1}
 	var n := clampi(roundi(cone_deg / TONGUE_DEG), 2, 5)
 	var half := deg_to_rad(minf(cone_deg, 150.0)) * 0.5
+	if STYLE == 1:                       # braided jets: one thin tongue per 11 degrees, up to nine
+		n = clampi(roundi(cone_deg / 16.0), 3, 7)
+		var sl := half / n
+		return {"n": n, "span": half - sl, "half": sl * 0.34 * clampf(fuel_spread / 24.0, 0.5, 1.3)}
 	var slice := half / n
 	return {"n": n, "span": half - slice, "half": slice * TONGUE_FILL * clampf(fuel_spread / 24.0, 0.5, 1.3)}
 

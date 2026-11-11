@@ -77,6 +77,7 @@ func _ready() -> void:
 			"smoke_lit": FireSim.SMOKE_LIT = float(kv[1])
 			"smoke_dark": FireSim.SMOKE_DARK = float(kv[1])
 			"lgain": FireSim.LIGHT_GAIN = float(kv[1])
+			"style": FireSim.STYLE = int(kv[1])
 			"core": FireSim.CORE_GAIN = float(kv[1])          # v0.9.19: 0 = no flame core
 			"core_len": FireSim.CORE_LEN_FRAC = float(kv[1])
 			"puffs": FireSim.PUFFS = float(kv[1])             # v0.9.19: 0 = no smoke puffs
