@@ -148,6 +148,8 @@ func _build() -> void:
 	for sid in run.lo["set_counts"]:
 		if SetDB.SETS.has(sid) and int(run.lo["set_counts"][sid]) >= 2:
 			fx_names.append("%s %d" % [String(SetDB.SETS[sid]["name"]).to_upper(), int(run.lo["set_counts"][sid])])
+	if float(run.lo.get("flare", 0.0)) > 0.0:      # v0.9.33
+		fx_names.append("FLARE-UP %d%%" % roundi(float(run.lo["flare"]) * 100.0))
 	if not fx_names.is_empty():
 		var fx := UITheme.label("* " + "  ·  ".join(fx_names), UITheme.SIZE_SMALL, Color("c070ff"))
 		v.add_child(fx)

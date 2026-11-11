@@ -227,6 +227,9 @@ func _fill_effects() -> void:
 			var on: bool = n >= tier
 			lines.append("[color=%s]%s %d: %s[/color]" % ["#8fe06a" if on else DIM, "ON " if on else "   ", tier,
 				String(sd["bonus"][tier]["text"]).to_upper()])
+		if SetDB.flare_text(sid) != "":
+			var fl := float(lo.get("flare", 0.0))
+			lines.append("[color=%s]%s FLARE-UP %d%%: %s[/color]" % ["#8fe06a" if fl > 0.0 else DIM, "ON " if fl > 0.0 else "   ", roundi(fl * 100.0), SetDB.flare_text(sid).trim_prefix("Flare-up: ").to_upper()])
 	# affix totals
 	var totals := {}
 	var rolls := {}

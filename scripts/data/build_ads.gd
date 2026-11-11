@@ -55,7 +55,7 @@ const ADS := [
 		"set": "grease", "dest": "outskirts", "fuels": ["fuel_lard", "fuel_hooch"],
 		"lanes": {"line": "gusher", "nozzle": "lance", "chassis": "carousel", "pump": "booster", "igniter": "smoulder", "filter": "mesh", "shroud": "vent"},
 		"key": ["igniter", "flashpoint"], "aff": ["potent", "recycling", "pressurized"],
-		"lab": 25.78, "lab5": 25.80, "upgrade": {"exotic": "exo_hooch_nozzle_3", "gain": 0.55, "quip": "Now with an even bigger mess!"},
+		"lab": 25.78, "lab5": 26.08, "upgrade": {"exotic": "exo_hooch_nozzle_3", "gain": 0.55, "quip": "Now with an even bigger mess!"},
 	},
 	{
 		"id": "deep_fryer_lard", "product": "Lard Lad Fry Station", "arch": "Brawler",
@@ -71,7 +71,7 @@ const ADS := [
 		"set": "deep_fryer", "dest": "outskirts", "fuels": ["fuel_lard", "fuel_thermite"],
 		"lanes": {"line": "gusher", "nozzle": "bloom", "chassis": "rack", "pump": "booster", "igniter": "flash", "filter": "distiller", "shroud": "vent"},
 		"key": ["igniter", "flashpoint"], "aff": ["potent", "recycling", "sticky"],
-		"lab": 25.50, "lab5": 26.44, "upgrade": {"exotic": "exo_lard_chassis_3", "gain": 0.27, "quip": "Now in super-size."},
+		"lab": 25.50, "lab5": 27.12, "upgrade": {"exotic": "exo_lard_chassis_3", "gain": 0.27, "quip": "Now in super-size."},
 	},
 	{
 		"id": "grease_hooch", "product": "Food Court Fireball", "arch": "Brawler",
@@ -87,7 +87,7 @@ const ADS := [
 		"set": "grease", "dest": "food_court", "fuels": ["fuel_hooch", "fuel_lard"],
 		"lanes": {"line": "gusher", "nozzle": "bloom", "chassis": "carousel", "pump": "siphon", "igniter": "stoker", "filter": "distiller", "shroud": "vent"},
 		"key": ["igniter", "flashpoint"], "aff": ["potent", "searing", "sticky"],
-		"lab": 25.40, "lab5": 25.46, "upgrade": {},
+		"lab": 25.40, "lab5": 26.00, "upgrade": {},
 	},
 	{
 		"id": "fry_cook", "product": "Fry Cook Deluxe", "arch": "Brawler",
@@ -103,7 +103,7 @@ const ADS := [
 		"set": "deep_fryer", "dest": "sewer_delta", "fuels": ["fuel_fryer", "fuel_lard"],
 		"lanes": {"line": "gusher", "nozzle": "bloom", "chassis": "carousel", "pump": "booster", "igniter": "flash", "filter": "distiller", "shroud": "vent"},
 		"key": ["igniter", "flashpoint"], "aff": ["recycling", "pressurized", "potent"],
-		"lab": 25.39, "lab5": 25.36, "upgrade": {"exotic": "exo_lard_chassis_3", "gain": 0.45, "quip": "Extra crispy, at no extra charge."},
+		"lab": 25.39, "lab5": 26.15, "upgrade": {"exotic": "exo_lard_chassis_3", "gain": 0.45, "quip": "Extra crispy, at no extra charge."},
 	},
 	{
 		"id": "grease_napalm", "product": "Swamp Grease Deluxe", "arch": "Brawler",
@@ -119,7 +119,7 @@ const ADS := [
 		"set": "grease", "dest": "sewer_delta", "fuels": ["fuel_napalm", "fuel_lard"],
 		"lanes": {"line": "gusher", "nozzle": "lance", "chassis": "carousel", "pump": "siphon", "igniter": "smoulder", "filter": "distiller", "shroud": "vent"},
 		"key": ["line", "blood_line"], "aff": ["potent", "catalytic", "pressurized"],
-		"lab": 25.20, "lab5": 25.46, "upgrade": {"exotic": "exo_napalm_nozzle_3", "gain": 1.10, "quip": "Smells exactly like you'd think."},
+		"lab": 25.20, "lab5": 25.90, "upgrade": {"exotic": "exo_napalm_nozzle_3", "gain": 1.10, "quip": "Smells exactly like you'd think."},
 		"mut": ["toxic"], "mut_gain": 0.47,
 	},
 	{
@@ -136,7 +136,7 @@ const ADS := [
 		"set": "deep_fryer", "dest": "junk_bazaar", "fuels": ["fuel_rad", "fuel_lard"],
 		"lanes": {"line": "gusher", "nozzle": "bloom", "chassis": "rack", "pump": "booster", "igniter": "flash", "filter": "distiller", "shroud": "vent"},
 		"key": ["igniter", "flashpoint"], "aff": ["potent", "recycling", "sticky"],
-		"lab": 25.14, "lab5": 25.60, "upgrade": {"exotic": "exo_lard_chassis_3", "gain": 0.26, "quip": "Our lawyers say 'mild glow' is fine."},
+		"lab": 25.14, "lab5": 26.13, "upgrade": {"exotic": "exo_lard_chassis_3", "gain": 0.26, "quip": "Our lawyers say 'mild glow' is fine."},
 	},
 	{
 		"id": "deep_fryer_thermite", "product": "Armor Fritter", "arch": "Brawler",
@@ -152,7 +152,7 @@ const ADS := [
 		"set": "deep_fryer", "dest": "tank_graveyard", "fuels": ["fuel_thermite", "fuel_lard"],
 		"lanes": {"line": "gusher", "nozzle": "bloom", "chassis": "rack", "pump": "booster", "igniter": "smoulder", "filter": "distiller", "shroud": "insulated"},
 		"key": ["line", "blood_line"], "aff": ["potent", "searing", "recycling"],
-		"lab": 23.42, "lab5": 24.11, "upgrade": {"exotic": "exo_thermite_igniter_3", "gain": 0.12, "quip": "Batter sticks to steel now. Science!"},
+		"lab": 23.42, "lab5": 24.43, "upgrade": {"exotic": "exo_thermite_igniter_3", "gain": 0.12, "quip": "Batter sticks to steel now. Science!"},
 		"mut": ["chill"], "mut_gain": 0.43,
 	},
 	{
@@ -169,7 +169,7 @@ const ADS := [
 		"set": "grease", "dest": "bloat_marsh", "fuels": ["fuel_fryer", "fuel_lard"],
 		"lanes": {"line": "gusher", "nozzle": "lance", "chassis": "carousel", "pump": "siphon", "igniter": "flash", "filter": "distiller", "shroud": "insulated"},
 		"key": ["igniter", "flashpoint"], "aff": ["potent", "sticky", "pressurized"],
-		"lab": 23.20, "lab5": 23.39, "upgrade": {"exotic": "exo_lard_nozzle_3", "gain": 0.97, "quip": "Comes with a side of shrapnel."},
+		"lab": 23.20, "lab5": 24.30, "upgrade": {"exotic": "exo_lard_nozzle_3", "gain": 0.97, "quip": "Comes with a side of shrapnel."},
 	},
 	{
 		"id": "meltdown_sniper", "product": "Meltdown Sniper", "arch": "Lancer",

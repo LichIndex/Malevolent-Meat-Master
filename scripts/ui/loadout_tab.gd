@@ -495,6 +495,8 @@ func _item_details(it: Dictionary) -> void:
 		for tier in [2, 3, 4]:
 			var on: bool = owned >= tier
 			lines.append("[color=%s]%d: %s[/color]" % ["#8fe06a" if on else "#a8977c", tier, sd["bonus"][tier]["text"]])
+		if SetDB.flare_text(sid) != "":
+			lines.append("[color=%s]T5: %s[/color]" % ["#8fe06a" if GameState.item_tier(it) >= 5 else "#a8977c", SetDB.flare_text(sid)])
 	lines.append("")
 	lines.append("[color=#a8977c]%s[/color]" % p.get("desc", ""))
 	_details.text("\n".join(PackedStringArray(lines)))

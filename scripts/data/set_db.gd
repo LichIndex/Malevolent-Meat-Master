@@ -41,6 +41,14 @@ static func retired_piece(pid: String) -> String:
 const _OLD_PIECE_SLOTS := {"foundry_cradle": "chassis", "foundry_bellows": "pump", "foundry_spout": "nozzle"}
 
 
+## v0.9.33: the flare-up line of a Brawler set ("" for the others), for wherever a set's bonuses are listed.
+static func flare_text(set_id: String) -> String:
+	if not Balance.FLARE_SETS.has(set_id) or Balance.FLARE_T5 <= 0.0:
+		return ""
+	return "Flare-up: each T5 piece adds %d%%. A volley landing within %d px that flares hits x%s and costs no fuel." % [
+		roundi(Balance.FLARE_T5 * 100.0), roundi(Balance.FLARE_RANGE), String.num(Balance.FLARE_MULT, 1).trim_suffix(".0")]
+
+
 static func set_color(set_id: String) -> Color:
 	return Color(SETS[set_id]["color"]) if SETS.has(set_id) else Color.WHITE
 
