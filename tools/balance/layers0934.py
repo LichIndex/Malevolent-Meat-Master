@@ -17,6 +17,7 @@ from labcore import job, run_jobs, save_rows, content  # noqa: E402
 rules0934.apply()
 RESULTS = Path(__file__).resolve().parent / "results"
 STATE = RESULTS / "item0934_state.json"
+EXO = json.loads((RESULTS / "exo0924_e1.json").read_text())
 KEYMAP = {"fpE": ("igniter", "flashpoint"), "gat6": ("chassis", "gatling_drum"), "fev50": ("shroud", "fever_grip"), "double_distill": ("filter", "double_distill"),
           "blood_line": ("line", "blood_line"), "afterburner": ("pump", "afterburner"), "backdraft_ring": ("nozzle", "backdraft_ring")}
 
@@ -38,11 +39,20 @@ def merge(*ds):
 
 
 LINES = [0.0, 0.3, 0.45, 0.65, 0.85, 1.0]
+A5R = {"SET_TIER_LINES": LINES, "SET_PIECE_BONUS": [0.0, 0.03, 0.05, 0.08, 0.11, 0.14],
+       "SET_BONUS_MULT": {"hellmouth": 0.0, "grease": 0.0, "deep_fryer": 0.3, "moonshine_run": 0.6, "glacier": 1.2, "meltdown": 1.2,
+                          "slow_cooker": 1.4, "boiler_room": 1.6, "bandolier": 1.8, "tesla": 2.0}}
 V = {
     "A0": {},
     "A1": aff(0.67),
     "A2": merge(aff(0.67), {"rules": {"SET_TIER_LINES": LINES, "SET_PIECE_BONUS": [0.0, 0.05, 0.08, 0.12, 0.16, 0.2]}}),
     "A3": merge(aff(0.67), {"rules": {"SET_TIER_LINES": LINES, "SET_PIECE_BONUS": [0.0, 0.02, 0.03, 0.05, 0.07, 0.09]}}),
+    "A5": merge(aff(0.5), {"rules": {"SET_TIER_LINES": LINES, "SET_PIECE_BONUS": [0.0, 0.03, 0.05, 0.08, 0.11, 0.14],
+                                    "SET_BONUS_MULT": {"hellmouth": 0.0, "grease": 0.0, "deep_fryer": 0.3, "moonshine_run": 0.6, "glacier": 1.2, "meltdown": 1.2,
+                                                       "slow_cooker": 1.4, "boiler_room": 1.6, "bandolier": 1.8, "tesla": 2.0}}}),
+    "A6": merge(aff(0.5), {"rules": dict(A5R, T5FX={"meltdown": "far", "tesla": "far", "boiler_room": "hot", "hellmouth": "hot", "glacier": "low", "slow_cooker": "low", "bandolier": "swap", "moonshine_run": "swap"})}),
+    "A7": merge(aff(0.5), {"rules": dict(A5R, T5FX_CHANCE=0.1, T5FX={"meltdown": "far", "tesla": "far", "boiler_room": "hot", "hellmouth": "hot", "glacier": "low", "slow_cooker": "low", "bandolier": "swap", "moonshine_run": "swap"})}),
+    "A8": merge(aff(0.5), {"rules": dict(A5R, T5FX_KIND_CHANCE={"far": 0.08, "hot": 0.08, "low": 0.03, "swap": 0.02}, T5FX={"meltdown": "far", "tesla": "far", "boiler_room": "hot", "hellmouth": "hot", "glacier": "low", "slow_cooker": "low", "bandolier": "swap", "moonshine_run": "swap"})}),
     "A4": merge(aff(0.5), {"rules": {"SET_TIER_LINES": LINES, "SET_PIECE_BONUS": [0.0, 0.03, 0.05, 0.08, 0.11, 0.14]}}),
 }
 
@@ -72,13 +82,27 @@ def kit(spec, layer, tier=5, quality=4, affs=None):
                 a[k]["min"], a[k]["max"] = lo, hi
     s = copy.deepcopy(spec)
     s["key"] = tuple(s["key"]) if s.get("key") else None
+    if layer.startswith("g"):             # "g1_15": the build's affix 1 is a greater roll (x1.5) on every part
+        idx, gm = int(layer[1]), int(layer.split("_")[1]) / 10.0
+        target = s["aff"][idx] if idx < len(s["aff"]) else ""
+        orig = B.affix_value
+        B.affix_value = lambda aid, *a, **k: orig(aid, *a, **k) * (gm if aid == target else 1.0)
+        try:
+            return kit(spec, "base", tier, quality)
+        finally:
+            B.affix_value = orig
+    swap = None
+    if layer == "up":
+        x = (EXO.get(spec.get("_id", "")) or {}).get("exotic", "")
+        if x:
+            swap = {x.split("_")[2]: x}
     if layer == "noset":
         s["set"] = ""
     if layer == "nokey":
         s["key"] = None
     old = dict(B.QAFFIXES); B.QAFFIXES[4] = max(3, len(s["aff"]))
     try:
-        return B.build_kit(s, quality=1 if layer == "noaff" else quality, tier=tier)
+        return B.build_kit(s, quality=1 if layer == "noaff" else quality, tier=tier, swap=swap)
     finally:
         B.QAFFIXES.clear(); B.QAFFIXES.update(old)
 
@@ -97,11 +121,13 @@ def run(tag, names, layers, seeds=(601, 602), only=None):
             for ly in layers:
                 if ly == "nokey" and not spec.get("key"):
                     continue
+                spec["_id"] = bid
                 k = kit(spec, ly, affs=affs)
+                rr = merge(r, {"rules": {"LAB_TEMPER": 10}}) if ly == "tmp" else r
                 for sd in seeds:
                     j = job(f"{tag}_{bid}__{v}-{ly}_{sd}", k, sd, dest=spec["dest"], cap=X.CAP + 1200.0, start_threat=B.START_THREAT,
                             upgrades={"workbench": 8}, tags={"build": bid, "variant": v})
-                    j["overrides"] = r
+                    j["overrides"] = rr
                     jobs.append(j)
     print(len(jobs), "runs")
     save_rows(run_jobs(jobs, f"layers0934_{tag}"), RESULTS / f"layers0934_{tag}_runs.csv")
@@ -156,8 +182,10 @@ def report(tag):
             mm = m[v]
             out = pd.DataFrame({"base": mm["base"]})
             for ly in mm.columns:
-                if ly != "base":
+                if ly.startswith("no"):
                     out[ly[2:] + "_w"] = mm["base"] - mm[ly]
+                elif ly != "base":
+                    out[ly] = mm[ly] - mm["base"]
             print(v, "mean", out.mean().round(2).to_dict(), "sd", round(out["base"].std(), 2))
             print(out.groupby(arch).mean().round(2).to_string())
             if "set_w" in out:

@@ -50,6 +50,7 @@ var mut_rng := RandomNumberGenerator.new()
 var flare_rng := RandomNumberGenerator.new()  # flare-up rolls (their own, so nothing else shifts)
 var flares := 0                               # units that flared this run
 var flare_tries := 0                          # units that could have (landed in range)
+var t5fx_n := 0
 var cond := {"vol": 0, "hot": 0, "land": 0, "c220": 0, "c280": 0, "far": 0, "elite": 0, "f3": 0, "f5": 0, "f8": 0, "s20": 0, "s33": 0, "d350": 0, "d400": 0, "d450": 0, "d500": 0, "d550": 0, "d600": 0, "front": 0}   # lab: how often each condition holds
 var boss_rng := RandomNumberGenerator.new()   # v0.9.3: map bosses (their own rolls, so the waves stay as they were)
 var boss: Enemy = null                        # the boss alive, if any
@@ -544,6 +545,28 @@ func _on_units_fired(units: int, tank: int) -> void:
 	var dead_n := int(beh.get("deadeye", 0))
 	var flash := beh.has("flashpoint")
 	var burn := float(prof["burn"])
+	var fx: Dictionary = lo.get("t5fx", {})                     # v0.9.34 (lab): the T5 effects of the other styles
+	var fx_mult := 1.0
+	var fx_far := false
+	var th := player.thrower
+	if not fx.is_empty():
+		if fx.has("hot") and th.heat >= th.heat_cap * 0.5 and flare_rng.randf() < float(fx["hot"]):
+			fx_mult = Balance.T5FX_MULT                               # Blowoff: the volley makes no heat
+			th.heat = maxf(0.0, th.heat - float(prof["heat"]) * units)
+			t5fx_n += 1
+		if fx.has("low") and float(th.fuel[tank]) < float(th.tanks[tank]["capacity"]) * 0.5 and flare_rng.randf() < float(fx["low"]):
+			fx_mult = Balance.T5FX_MULT                               # Second Helping: the volley costs no fuel
+			th.refill(tank, units)
+			t5fx_n += 1
+		if fx.has("swap") and th._clock - th._last_swap <= 2.5 and flare_rng.randf() < float(fx["swap"]):
+			fx_mult = Balance.T5FX_MULT                               # Fresh Tank: the volley costs no fuel
+			th.refill(tank, units)
+			t5fx_n += 1
+		if fx.has("far") and flare_rng.randf() < float(fx["far"]):
+			fx_far = true                                             # Long Shot: what's beyond the line takes it
+			t5fx_n += 1
+	if fx_mult != 1.0:
+		base *= fx_mult
 	var flare := float(lo.get("flare", 0.0))
 	var flared := false                    # this volley flared (one roll a volley, made at its first close target)
 	var flare_rolled := false
@@ -639,6 +662,8 @@ func _on_units_fired(units: int, tank: int) -> void:
 			dmg *= 1.0 + elite_b
 		if focus_m > 0.0:
 			dmg *= focus_m if e == focus_e else focus_rest
+		if fx_far and dist >= Balance.FAR_FROM:
+			dmg *= Balance.T5FX_MULT * 1.25
 		if long_m > 0.0:                                                  # v0.9.34 (lab): Long Tom
 			dmg *= (1.0 + long_m) if dist >= Balance.FAR_FROM else (1.0 - long_near)
 		if flare > 0.0 and (is_front or (dist <= Balance.FLARE_RANGE + e.radius and (front_k <= 0 or Balance.FRONT_UNION))):      # flare-up: a close volley may land double

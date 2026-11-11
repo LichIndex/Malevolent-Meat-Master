@@ -102,6 +102,13 @@ static var SET_FREE_LANE := false     # a set piece's own "lane" overrides its d
 ## pieces adds SET_PIECE_BONUS[tier] to a plain bonus on every stack (from 2 pieces). Empty: off.
 static var SET_TIER_LINES := []
 static var SET_PIECE_BONUS := []
+static var SET_BONUS_MULT := {}        # set -> a multiplier on its pieces' bonus (the band)
+## Lab (v0.9.34): each set's T5 effect. set -> kind ("far", "hot", "low", "swap"); a T5 piece adds T5FX_CHANCE.
+## One roll a volley while the kind's condition holds; the volley lands x T5FX_MULT and takes the kind's perk.
+static var T5FX := {}
+static var T5FX_CHANCE := 0.06
+static var T5FX_KIND_CHANCE := {}     # kind -> its own chance a piece
+static var T5FX_MULT := 2.0
 static var LAB_TEMPER := 0                  # lab only: temper level on every Malevolent part
 const FLARE_SETS := ["grease", "deep_fryer"]
 static var FLARE_T5 := 0.06

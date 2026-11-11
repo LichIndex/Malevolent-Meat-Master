@@ -3670,6 +3670,7 @@ func compute_loadout() -> Dictionary:
 	var behavior_ids := []
 	var set_counts := {}
 	var flare := 0.0                  # flare-up chance from the Brawler sets' pieces
+	var t5fx := {}                    # v0.9.34 (lab): kind -> chance
 	var set_tiers := {}               # v0.9.34 (lab): set -> its worn pieces' tiers
 	var set_line_factor := {}
 	var set_power := 0.0
@@ -3695,6 +3696,8 @@ func compute_loadout() -> Dictionary:
 			if not set_tiers.has(sid):
 				set_tiers[sid] = []
 			set_tiers[sid].append(item_tier(it))
+			if Balance.T5FX.has(sid) and item_tier(it) >= 5:        # v0.9.34 (lab): the other styles' T5 effects
+				t5fx[Balance.T5FX[sid]] = float(t5fx.get(Balance.T5FX[sid], 0.0)) + float(Balance.T5FX_KIND_CHANCE.get(Balance.T5FX[sid], Balance.T5FX_CHANCE))
 			if Balance.FLARE_SETS.has(sid):            # flare-up: each Brawler-set piece, by its tier
 				flare += Balance.FLARE_T5 if item_tier(it) >= 5 else Balance.FLARE_LOW
 		var arch := item_archetype(it)
@@ -3720,7 +3723,7 @@ func compute_loadout() -> Dictionary:
 			set_line_factor[sid] = f / top4.size()
 		if not Balance.SET_PIECE_BONUS.is_empty() and n >= 2:
 			for tv in top4:
-				set_power += float(Balance.SET_PIECE_BONUS[clampi(int(tv), 0, Balance.SET_PIECE_BONUS.size() - 1)])
+				set_power += float(Balance.SET_PIECE_BONUS[clampi(int(tv), 0, Balance.SET_PIECE_BONUS.size() - 1)]) * float(Balance.SET_BONUS_MULT.get(sid, 1.0))
 		for tier in [2, 3, 4]:
 			if n < tier:
 				continue
@@ -3904,6 +3907,7 @@ func compute_loadout() -> Dictionary:
 	s["armor_regen"] = minf(float(armor["regen"]), Balance.ARMOR_REGEN_CAP)
 	s["set_counts"] = set_counts
 	s["flare"] = flare
+	s["t5fx"] = t5fx
 	s["set_lines"] = set_lines
 	s["exotic_lines"] = exotic_lines
 	s["behaviors"] = beh
