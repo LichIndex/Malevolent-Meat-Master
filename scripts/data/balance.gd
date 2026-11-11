@@ -93,14 +93,48 @@ static var REDLINE_FLOW := 0.5
 ## worth +0.32 threat to a Brawler against +0.97 for the other styles; with 6% a piece, +0.89.
 ## v0.9.34: FORGE UP costs this share of crafting the part fresh at the new tier.
 static var FORGE_UP_COST := 0.9
+## v0.9.34: close is the front rank (the FRONT_N mutants nearest the muzzle) or anything within the old
+## distance; long range starts at FAR_FROM px (it was 300).
+static var FRONT_N := 6
+static var FAR_FROM := 450.0
+## v0.9.34: a set's stat lines x SET_TIER_LINES[tier] (the mean over its four best pieces); from 2 pieces each
+## of those four adds SET_PIECE_BONUS[tier] x SET_BONUS_MULT[set] to a plain bonus on every stack.
+static var SET_TIER_LINES := [0.0, 0.3, 0.45, 0.65, 0.85, 1.0]
+static var SET_PIECE_BONUS := [0.0, 0.03, 0.05, 0.08, 0.11, 0.14]
+static var SET_BONUS_MULT := {"hellmouth": 0.0, "grease": 0.0, "deep_fryer": 0.3, "moonshine_run": 0.3, "glacier": 1.2, "meltdown": 1.2,
+	"slow_cooker": 1.4, "boiler_room": 1.6, "bandolier": 1.2, "tesla": 2.0}
+## v0.9.34: each set's T5 effect (the flare-up is the Brawlers'). set -> kind; a T5 piece adds the kind's chance.
+## One roll a volley while the kind's condition holds; the volley lands x T5FX_MULT and takes the kind's perk:
+## far (Long Shot): what stands beyond the long-range line takes it, x1.25 again. hot (Blowoff): at 50% heat or
+## more, and the volley makes no heat. low (Second Helping): the tank under half, and the volley is free.
+## swap (Fresh Tank): within T5FX_SWAP_WINDOW s of a swap, and the volley is free.
+static var T5FX := {"meltdown": "far", "tesla": "far", "boiler_room": "hot", "hellmouth": "hot", "glacier": "low", "slow_cooker": "low",
+	"bandolier": "swap", "moonshine_run": "swap"}
+static var T5FX_CHANCE := 0.06
+static var T5FX_KIND_CHANCE := {"far": 0.08, "hot": 0.10, "low": 0.02, "swap": 0.015}
+static var T5FX_MULT := 2.0
+static var T5FX_SWAP_WINDOW := 2.5
+const T5FX_NAMES := {"far": "Long Shot", "hot": "Blowoff", "low": "Second Helping", "swap": "Fresh Tank"}
+## v0.9.34: every exotic adds this to its fuel's stacks, outside the cap.
+static var EXO_BONUS := 1.0
+## v0.9.34: Feeding Frenzy's kill streak holds this long without a kill, then drains this many a second.
+static var STREAK_HOLD := 2.0
+static var STREAK_DECAY := 4.0
+## v0.9.34: a greater roll: one affix of a salvaged part at GREAT_MULT of its top roll (GREAT_CHANCE of parts
+## with an affix; never crafted, never on a keystone or an exotic). T5 salvage: T5_DROP_CHANCE of a crate's
+## parts from threat T5_DROP_THREAT.
+static var GREAT_MULT := 1.5
+static var GREAT_CHANCE := 0.05
+static var T5_DROP_CHANCE := 0.10
+static var T5_DROP_THREAT := 24
 const FLARE_SETS := ["grease", "deep_fryer"]
-static var FLARE_T5 := 0.06
+static var FLARE_T5 := 0.08
 static var FLARE_LOW := 0.0
 static var FLARE_MULT := 2.0
 static var FLARE_RANGE := 220.0
 static var FLARE_REFUND := 1.0
 ## v0.9.9: Flashpoint lands a stack's whole burn at once, at this many times its total.
-static var FLASHPOINT_MULT := 1.6           # v0.9.24: was 1.8
+static var FLASHPOINT_MULT := 1.4           # v0.9.24: was 1.8
 ## v0.9.9: the conditional stack damage affixes (Searing, Far-Reaching, Headhunting, Point-Blank) add to
 ## the same sum as Potent and the other stack damage when true (so a set's +200% dilutes them too); when
 ## false they multiply on top of it (the lab measured that at more than Potent's worth: true ships).

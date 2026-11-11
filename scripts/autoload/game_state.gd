@@ -1198,6 +1198,8 @@ func _sanitize_item(raw) -> Dictionary:
 		raw_aff = _affixes_v099(raw_aff)
 	if _load_affix_ver < 5:
 		raw_aff = _affixes_v0924(raw_aff)
+	if _load_affix_ver < 6:
+		raw_aff = _affixes_v0934(raw_aff)
 	for a in raw_aff:
 		if ItemDB.AFFIXES.has(a.get("id", "")):
 			affixes.append({"id": a["id"], "value": float(a["value"])})
@@ -1231,6 +1233,13 @@ func _sanitize_item(raw) -> Dictionary:
 		it["locked"] = true
 		if raw.get("eb_lock", false) is bool and bool(raw.get("eb_lock", false)):
 			it["eb_lock"] = true             # v0.8.3: locked by the 8-Ball for an order (it lets go when obsolete)
+	if p.has("set"):                        # v0.9.34: a set piece re-forged to another lane
+		var fl := str(raw.get("free_lane", ""))
+		if ItemDB.ARCHETYPES.has(fl) and ItemDB.ARCHETYPES[fl]["slot"] == p["slot"]:
+			it["free_lane"] = fl
+	var gr := str(raw.get("great", ""))      # v0.9.34: its greater roll
+	if gr != "" and affixes.any(func(a): return a["id"] == gr) and not p.has("keystone") and not p.has("exotic"):
+		it["great"] = gr
 	var tp := clampi(int(raw.get("temper", 0)), 0, Balance.TEMPER_MAX)   # v0.8.2: tempering
 	if tp > 0:
 		it["temper"] = tp
@@ -1293,6 +1302,22 @@ const _AFFIX_V0924_OLD := {"greasy": [0.05, 0.12], "molten": [0.1, 0.25], "ioniz
 	"far_reaching": [0.1, 0.25], "headhunting": [0.1, 0.25], "potent": [0.06, 0.15], "pressurized": [0.05, 0.12], "sticky": [0.08, 0.2],
 	"recycling": [0.1, 0.25], "cooled": [0.04, 0.1], "bulging": [0.08, 0.2], "catalytic": [0.05, 0.12], "searing": [0.1, 0.25]}
 const _AFFIX_V0924_TO := {"greasy": "potent", "molten": "potent", "ionized": "potent", "point_blank": "searing", "far_reaching": "searing", "headhunting": "searing"}
+
+
+## v0.9.34: Potent, Pressurized, Recycling, Sticky and Catalytic roll half what they did; an old part's values follow.
+const HALVED_V0934 := ["potent", "pressurized", "recycling", "sticky", "catalytic"]
+
+
+func _affixes_v0934(raw_aff: Array) -> Array:
+	var out := []
+	for a in raw_aff:
+		if not (a is Dictionary):
+			continue
+		var b: Dictionary = a.duplicate()
+		if HALVED_V0934.has(String(b.get("id", ""))):
+			b["value"] = snappedf(float(b.get("value", 0.0)) * 0.5, 0.001)
+		out.append(b)
+	return out
 
 
 func _affixes_v0924(raw_aff: Array) -> Array:
@@ -1715,6 +1740,8 @@ func item_lane(it: Dictionary) -> String:
 		return ""
 	var p := ItemDB.part_def(it.get("base", ""))
 	if p.has("set"):
+		if String(it.get("free_lane", "")) != "":      # v0.9.34: a set piece re-forged to another lane
+			return String(it["free_lane"])
 		return String(p.get("lane", ""))         # v0.9.24: a set piece's lane is fixed in its definition (an old save's rolled lane is ignored)
 	var l: String = it.get("lane", "")
 	if l != "":
@@ -1901,6 +1928,8 @@ func salvage_tiers(threat: float) -> Vector2i:
 
 func random_salvage(threat: float, quality_bonus := 0.0, dest := "") -> Dictionary:
 	var tiers := salvage_tiers(threat)
+	if threat >= float(Balance.T5_DROP_THREAT) and rng.randf() < Balance.T5_DROP_CHANCE:
+		tiers = Vector2i(TierTable.TOP, TierTable.TOP)      # v0.9.34: T5 salvage
 	var feat := featured_slot(dest) if dest != "" else ""
 	var w := {}
 	for id in ItemDB.PARTS:
@@ -1915,6 +1944,7 @@ func random_salvage(threat: float, quality_bonus := 0.0, dest := "") -> Dictiona
 	var it := roll_part(base, threat * Balance.SALVAGE_QUALITY_PER_THREAT + quality_bonus + infested_quality(threat), salvage_max_quality(threat),
 		affix_lean(dest), threat)
 	it["found"] = true
+	_maybe_great(it)
 	return it
 
 
@@ -1938,9 +1968,10 @@ func random_set_piece(dest: String, threat: float, quality_bonus := 0.0) -> Dict
 	var q := mini(roll_quality(float(upgrades["workbench"]) + threat * Balance.SALVAGE_QUALITY_PER_THREAT + 2.0 + quality_bonus + infested_quality(threat)),
 		salvage_max_quality(threat))
 	var it := make_item(base, q, roll_affixes(q, affix_lean(dest)), roll_behavior(q, 0.1), true)
-	_shape_set_piece(it, salvage_tiers(threat).y)
+	_shape_set_piece(it, TierTable.TOP if threat >= float(Balance.T5_DROP_THREAT) and rng.randf() < Balance.T5_DROP_CHANCE else salvage_tiers(threat).y)
 	if _roll_plus(item_tier(it), threat):
 		it["plus"] = true
+	_maybe_great(it)
 	return it
 
 
@@ -2650,8 +2681,6 @@ func reforge_cost(it: Dictionary) -> Dictionary:
 func can_reforge(it: Dictionary, lane: String) -> bool:
 	if it.is_empty() or ItemDB.part_def(it["base"]).has("keystone") or is_exotic(it):
 		return false
-	if ItemDB.part_def(it["base"]).has("set"):
-		return false                            # v0.9.24: a set piece's lane is its own
 	var a: Dictionary = ItemDB.ARCHETYPES.get(lane, {})
 	return not a.is_empty() and a["slot"] == item_slot(it) and lane != item_lane(it) and lane_blueprints.has(lane) and item_tier(it) >= 1
 
@@ -2661,7 +2690,7 @@ func reforge(uid: int, lane: String) -> bool:
 	if not can_reforge(it, lane) or part_out(uid) or not pay(reforge_cost(it), "refine: re-forge"):
 		return false
 	if ItemDB.part_def(it["base"]).has("set"):
-		it["lane"] = lane
+		it["free_lane"] = lane                  # v0.9.34: the bonus counts the piece; the lane is yours
 	else:
 		it["base"] = ItemDB.lane_part(lane, item_tier(it))
 	_fix_tanks()
@@ -2743,6 +2772,8 @@ func _apply_affix_reroll(it: Dictionary, index: int) -> void:
 			keep.append(it["affixes"][i]["id"])
 	var fresh := _roll_one_affix(int(it["quality"]), keep)
 	if not fresh.is_empty():
+		if is_great(it, index):
+			it.erase("great")                   # v0.9.34: a greater roll doesn't survive a reroll
 		it["affixes"][index] = fresh
 	_mark_touched(it, index)
 
@@ -2818,7 +2849,23 @@ func affix_cap_for(affix_id: String, quality: int) -> float:
 
 
 func affix_cap(it: Dictionary, index: int) -> float:
-	return affix_cap_for(String(it["affixes"][index]["id"]), int(it["quality"]))
+	var id := String(it["affixes"][index]["id"])
+	return affix_cap_for(id, int(it["quality"])) * (Balance.GREAT_MULT if String(it.get("great", "")) == id else 1.0)
+
+
+## v0.9.34: a greater roll. One affix of a salvaged part sits at GREAT_MULT of its top roll. It only drops:
+## nothing at the Workbench makes one, and rerolling that affix loses it.
+func is_great(it: Dictionary, index: int) -> bool:
+	return index >= 0 and index < it.get("affixes", []).size() and String(it.get("great", "")) == String(it["affixes"][index]["id"])
+
+
+func _maybe_great(it: Dictionary) -> void:
+	var p := ItemDB.part_def(it.get("base", ""))
+	if it.get("affixes", []).is_empty() or p.has("keystone") or p.has("exotic") or rng.randf() >= Balance.GREAT_CHANCE:
+		return
+	var i := rng.randi_range(0, it["affixes"].size() - 1)
+	it["great"] = String(it["affixes"][i]["id"])
+	it["affixes"][i]["value"] = snappedf(affix_cap(it, i), 0.001)
 
 
 ## Optimize: raise an affix by 10% of its range toward the top, paid in the slot's material.
@@ -3706,6 +3753,10 @@ func compute_loadout() -> Dictionary:
 	var behavior_ids := []
 	var set_counts := {}
 	var flare := 0.0                  # flare-up chance from the Brawler sets' pieces
+	var t5fx := {}                    # v0.9.34: kind -> chance
+	var set_tiers := {}               # v0.9.34: set -> its worn pieces' tiers
+	var set_line_factor := {}
+	var set_power := 0.0
 	var parts := {}
 	var lanes_on := {}                # slot -> [archetype or keystone entry, item]
 	for slot in ItemDB.SLOTS:
@@ -3725,6 +3776,11 @@ func compute_loadout() -> Dictionary:
 		var sid := item_set(it)
 		if sid != "":
 			set_counts[sid] = int(set_counts.get(sid, 0)) + 1
+			if not set_tiers.has(sid):
+				set_tiers[sid] = []
+			set_tiers[sid].append(item_tier(it))
+			if Balance.T5FX.has(sid) and item_tier(it) >= 5:        # v0.9.34: the other styles' T5 effects
+				t5fx[Balance.T5FX[sid]] = float(t5fx.get(Balance.T5FX[sid], 0.0)) + float(Balance.T5FX_KIND_CHANCE.get(Balance.T5FX[sid], Balance.T5FX_CHANCE))
 			if Balance.FLARE_SETS.has(sid):            # flare-up: each Brawler-set piece, by its tier
 				flare += Balance.FLARE_T5 if item_tier(it) >= 5 else Balance.FLARE_LOW
 		var arch := item_archetype(it)
@@ -3739,6 +3795,18 @@ func compute_loadout() -> Dictionary:
 		var sd: Dictionary = SetDB.SETS[sid]
 		var n: int = set_counts[sid]
 		var fuel: String = sd["fuel"]
+		var tl: Array = set_tiers.get(sid, [])
+		tl.sort()
+		tl.reverse()
+		var top4: Array = tl.slice(0, 4)
+		if not Balance.SET_TIER_LINES.is_empty() and not top4.is_empty():
+			var f := 0.0
+			for tv in top4:
+				f += float(Balance.SET_TIER_LINES[clampi(int(tv), 0, Balance.SET_TIER_LINES.size() - 1)])
+			set_line_factor[sid] = f / top4.size()
+		if not Balance.SET_PIECE_BONUS.is_empty() and n >= 2:
+			for tv in top4:
+				set_power += float(Balance.SET_PIECE_BONUS[clampi(int(tv), 0, Balance.SET_PIECE_BONUS.size() - 1)]) * float(Balance.SET_BONUS_MULT.get(sid, 1.0))
 		for tier in [2, 3, 4]:
 			if n < tier:
 				continue
@@ -3749,11 +3817,13 @@ func compute_loadout() -> Dictionary:
 				var tgt: Dictionary = stat_target if bool(ItemDB.STATS.get(k, {}).get("per_fuel", true)) else g
 				var sv := float(b["stats"][k])
 				if k != "mounts_flat":
-					sv *= Balance.SET_STAT_SCALE         # v0.9.24: the lab's knob on what a set is worth
+					sv *= Balance.SET_STAT_SCALE * set_line_factor.get(sid, 1.0)         # v0.9.24: the lab's knob; v0.9.34: by the pieces' tier
 				tgt[k] = float(tgt.get(k, 0.0)) + sv
 			EffectMechanics.merge_max(beh if fuel == "" else fbeh[fuel], b["mechanics"])
 			if b.has("transform"):
 				transforms[fuel if fuel != "" else "all"] = b["transform"]
+	if set_power > 0.0:
+		beh["set_bonus"] = set_power
 	# v0.7.8: exotic parts reshape their fuel wherever it's loaded (worn, or as any tank's mod)
 	var exo_items := []
 	for slot in parts:
@@ -3771,6 +3841,8 @@ func compute_loadout() -> Dictionary:
 			var tgt: Dictionary = fm[xf] if bool(ItemDB.STATS.get(k, {}).get("per_fuel", true)) else g
 			tgt[k] = float(tgt.get(k, 0.0)) + float(xb["stats"][k])
 		EffectMechanics.merge_max(fbeh[xf], xb["mechanics"])
+		if Balance.EXO_BONUS > 0.0:                                  # v0.9.34: an exotic's plain bonus on its fuel's stacks
+			fbeh[xf]["exo_bonus"] = maxf(float(fbeh[xf].get("exo_bonus", 0.0)), Balance.EXO_BONUS)
 		if xb.has("transform"):
 			transforms[xf] = xb["transform"]
 	# archetype lanes and keystones: stat lines go to every fuel, mechanics to every tank
@@ -3905,6 +3977,12 @@ func compute_loadout() -> Dictionary:
 			"react": maxf(0.0, 1.0 + g["react_pct"] + f["react_pct"]),      # v0.9.4: this fuel's reaction power
 			"transformed": not trf.is_empty() and trf.get("name", "") != "",
 		}
+		var pierce := float(pb.get("pierce", 0.0))               # v0.9.34: Can Opener: every pool takes the fuel's best multiplier
+		if pierce > 0.0:
+			var pm := maxf(float(prof["mult_health"]), maxf(float(prof["mult_shield"]), float(prof["mult_armor"]))) * pierce
+			prof["mult_health"] = pm
+			prof["mult_shield"] = pm
+			prof["mult_armor"] = pm
 		profiles.append(prof)
 	s["tanks"] = profiles
 	s["capped"] = capped                                  # v0.9.21: the stats sitting on a hard cap (the sheet says CAPPED)
@@ -3914,6 +3992,7 @@ func compute_loadout() -> Dictionary:
 	s["armor_regen"] = minf(float(armor["regen"]), Balance.ARMOR_REGEN_CAP)
 	s["set_counts"] = set_counts
 	s["flare"] = flare
+	s["t5fx"] = t5fx
 	s["set_lines"] = set_lines
 	s["exotic_lines"] = exotic_lines
 	s["behaviors"] = beh
@@ -4179,7 +4258,8 @@ func feed_shoggoth() -> int:
 
 # ======================================================================= v0.7.8: exotic parts
 const ECON_VER := 3                  # v0.9.10: cuts worth a tenth; v0.9.13: 1; v0.9.14: 0.3 (meat in an older save is rescaled on load)
-const AFFIX_VER := 5                 # v0.9.24: eight affixes, the half-step; v0.7.8: the five fuel-locked affixes became all-fuel; v0.8.9: three re-ranged (rescaled on load); v0.9.9: two merges
+const AFFIX_VER := 6                 # v0.9.34: five affixes' ranges halved (values halved on load)
+# was 5:                 # v0.9.24: eight affixes, the half-step; v0.7.8: the five fuel-locked affixes became all-fuel; v0.8.9: three re-ranged (rescaled on load); v0.9.9: two merges
 var _load_affix_ver := AFFIX_VER       # the save being loaded's affix version (sanitizing its parts)
 var _exo_converted := {}               # v0.9.9: uid -> the old rank of an exotic converted as the save loaded
 ## v0.8.9 (the balance pass): the old [min, max] of the affixes whose range changed (Greasy down, Molten

@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="KeystoneDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/content/keystone_def.gd" id="1_44gad"]
+
+[resource]
+script = ExtResource("1_44gad")
+id = "can_opener"
+display_name = "Can Opener"
+rule = "Shields, armor and health all take your fuel's best multiplier, and 30% more: whatever the fuel is good against, it is good against everything"
+cost_text = "It takes the fuel line's slot: no line lane's benefit"
+feeds = PackedStringArray("Brawler", "Lancer")
+hose_color = Color(0.75, 0.75, 0.8, 1)
+pierce = 1.3

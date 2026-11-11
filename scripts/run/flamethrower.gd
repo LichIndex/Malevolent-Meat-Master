@@ -169,6 +169,7 @@ func unit_bonus(tank: int) -> float:
 		bonus += float(b.get("swap_bonus", 0.0))
 	if tank < _primed.size() and int(_primed[tank]) > 0:
 		bonus += float(b.get("primer_bonus", 0.0))
+	bonus += float(b.get("fan_bonus", 0.0)) + float(b.get("flash_bonus", 0.0)) + float(b.get("set_bonus", 0.0)) + float(b.get("exo_bonus", 0.0))      # v0.9.34: the Fan's and the Flash's plain bonuses
 	var share := heat / maxf(1.0, heat_cap)
 	if share >= 0.5:
 		bonus += float(b.get("hot_bonus", 0.0)) + float(tanks[tank].get("hot_pct", 0.0))

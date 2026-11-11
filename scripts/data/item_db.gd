@@ -52,6 +52,8 @@ static var TIERS: TierTable = null
 
 ## v0.3 part ids and the v0.4 part each one becomes when an old save loads (decision 10).
 const RETIRED := {
+	# v0.9.34: three keystones replaced, slot for slot
+	"key_afterburner": "key_reaction_chamber", "key_blood_line": "key_can_opener", "key_backdraft_ring": "key_feeding_frenzy",
 	"line_braided": "line_gusher_t1", "line_firehose": "line_gusher_t2", "line_artery": "line_gusher_t3", "line_sewer": "line_gusher_t4",
 	"nozzle_pinhole": "nozzle_lance_t1", "nozzle_fan": "nozzle_fan_t1", "nozzle_blower": "nozzle_bloom_t2", "nozzle_shower": "nozzle_bloom_t3",
 	"chassis_twin": "chassis_carousel_t2", "chassis_triple": "chassis_rack_t3",

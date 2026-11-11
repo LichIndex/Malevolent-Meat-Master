@@ -63,7 +63,15 @@ const MECHANICS := {
 	"age_speed": {"label": "Faster aging", "desc": "Aging fuels (Rad Syrup) age this much faster."},
 	"elite_bonus": {"label": "Elite bonus", "desc": "Elites take this much more from this fuel."},
 	"critical_mass": {"label": "Critical Mass", "desc": "A mutant carrying this many of this fuel's stacks takes +50% from every burn."},
-	"far_bonus": {"label": "Long-range bonus", "desc": "Extra stack damage on mutants beyond 300 pixels."},
+	"far_bonus": {"label": "Long-range bonus", "desc": "Extra stack damage on mutants beyond the long-range line (450 pixels)."},
+	# v0.9.34
+	"fan_bonus": {"label": "Fan bonus", "desc": "A plain bonus on every stack, outside the stack damage cap (1 = +100%)."},
+	"flash_bonus": {"label": "Flash bonus", "desc": "A plain bonus on every stack, outside the stack damage cap (1 = +100%)."},
+	"flash_close": {"label": "Flashpoint, close", "desc": "Flashpoint lands this much harder again on anything close (1.8 = x2.8)."},
+	"gatling_mult": {"label": "Gatling stacks", "desc": "Every stack a Gatling Drum lays lands at this size."},
+	"streak_per": {"label": "Kill streak", "desc": "Every kill adds this to all your stacks (an elite counts five); the streak drains after 2 s without a kill."},
+	"streak_cap": {"label": "Kill streak cap", "desc": "The most a kill streak adds.", "needs": "streak_per"},
+	"pierce": {"label": "Can Opener", "desc": "Every pool (shield, armor, health) takes the fuel's best multiplier, times this."},
 	"deadeye": {"label": "Deadeye", "desc": "The first unit to hit an elite each second applies this many stacks."},
 	"hot_bonus": {"label": "Running hot", "desc": "Extra stack damage while above 50% heat."},
 	"pressure_cooker": {"label": "Pressure Cooker", "desc": "Reaching 100% heat starts 3 s without a lockout and +50% flow, then the gun locks out and vents to 0 (once per 45 s)."},
@@ -162,7 +170,7 @@ const MECHANICS := {
 @export var gatling: bool = false
 @export_range(0.0, 3.0, 0.05) var afterburner: float = 0.0
 @export var flashpoint: bool = false
-@export_range(0.0, 2.0, 0.05) var fever: float = 0.0
+@export_range(0.0, 6.0, 0.05) var fever: float = 0.0
 @export_range(0.0, 20.0, 0.5) var kill_refill: float = 0.0
 @export_range(0.0, 5.0, 0.5) var unit_cost: float = 0.0
 
@@ -216,6 +224,14 @@ const MECHANICS := {
 @export_range(0.0, 120.0, 5.0) var leftovers_cd: float = 0.0
 @export_range(0.0, 2.0, 0.05) var slowed_bonus: float = 0.0
 @export_range(0.0, 1.0, 0.05) var still_hot_share: float = 0.0
+## v0.9.34
+@export_range(0.0, 3.0, 0.05) var fan_bonus: float = 0.0
+@export_range(0.0, 3.0, 0.05) var flash_bonus: float = 0.0
+@export_range(0.0, 4.0, 0.05) var flash_close: float = 0.0
+@export_range(0.0, 1.0, 0.05) var gatling_mult: float = 0.0
+@export_range(0.0, 1.0, 0.01) var streak_per: float = 0.0
+@export_range(0.0, 5.0, 0.1) var streak_cap: float = 1.5
+@export_range(0.0, 3.0, 0.05) var pierce: float = 0.0
 
 @export_group("Fuel mechanics (0 = off)")
 @export_range(0.0, 1.0, 0.01) var age_bonus: float = 0.0
@@ -234,6 +250,7 @@ const SIMPLE := {
 	"still_hot": [], "inactive_regen": [], "age_bonus": ["age_cap"], "fried": [],
 	"fixated": ["fixated_cap"], "fixated_set": ["fixated_cap"], "anvil": [], "pent_up": ["pent_cap"], "pent_set": ["pent_cap"],
 	"backfire": [], "marked": [], "overkill": [], "explode_pct": ["explode_pct_radius"], "lock_mult": [], "heat_damage": [], "stack_mult": [], "blood_mult": [],
+	"fan_bonus": [], "flash_bonus": [], "flash_close": [], "gatling_mult": [], "streak_per": ["streak_cap"], "pierce": [],
 	"mix_bonus": [], "hit_burst": [], "deadeye_pause": [], "chain_bonus": [], "idle_regen": [], "dregs": [], "leftovers_cd": [], "slowed_bonus": [], "still_hot_share": [],
 }
 
@@ -308,13 +325,13 @@ static func describe(m: Dictionary) -> String:
 				parts.append(label)
 			"spool_max":
 				parts.append("%s x%s to x%s over %s s" % [label, str(snappedf(float(m.get("spool_min", 0.6)), 0.01)), str(snappedf(v, 0.01)), str(snappedf(float(m.get("spool_seconds", 3.0)), 0.1))])
-			"free_unit", "fire_regen", "swap_bonus", "near_pct", "far_bonus", "hot_bonus", "outside_bonus", "elite_bonus", "kill_cuts", "age_speed", "swap_mix", "swap_flow", "inactive_regen", "leftovers", "fried", "accum_bonus", "marked", "overkill", "explode_pct", "mix_bonus", "chain_bonus", "dregs", "pent_up", "pent_set", "slowed_bonus":
+			"free_unit", "fire_regen", "swap_bonus", "near_pct", "far_bonus", "hot_bonus", "outside_bonus", "elite_bonus", "kill_cuts", "age_speed", "swap_mix", "swap_flow", "inactive_regen", "leftovers", "fried", "fan_bonus", "flash_bonus", "streak_per", "accum_bonus", "marked", "overkill", "explode_pct", "mix_bonus", "chain_bonus", "dregs", "pent_up", "pent_set", "slowed_bonus":
 				parts.append("%s %d%%" % [label, int(round(v * 100))])
 			"primer_units", "blood_line", "critical_mass", "deadeye", "burning_man":
 				parts.append("%s %d" % [label, int(v)])
 			"stoker", "battered", "age_bonus", "fixated", "fixated_set":
 				parts.append("%s +%s%%" % [label, str(snappedf(v * 100.0, 0.1))])
-			"afterburner", "unit_cost", "pool_floor", "lock_mult", "stack_mult", "blood_mult":
+			"afterburner", "unit_cost", "pool_floor", "lock_mult", "stack_mult", "blood_mult", "gatling_mult", "pierce":
 				parts.append("%s x%s" % [label, str(snappedf(v, 0.01))])
 			"ring_radius", "vent_radius", "hit_vent", "kill_refill", "cool_delay", "fever", "heat_damage", "idle_regen", "leftovers_cd":
 				parts.append("%s %s" % [label, str(snappedf(v, 0.01))])

@@ -50,6 +50,8 @@ var mut_rng := RandomNumberGenerator.new()
 var flare_rng := RandomNumberGenerator.new()  # flare-up rolls (their own, so nothing else shifts)
 var flares := 0                               # units that flared this run
 var flare_tries := 0                          # units that could have (landed in range)
+var t5fx_n := 0
+var cond := {"vol": 0, "hot": 0, "land": 0, "close": 0, "far": 0, "elite": 0}   # v0.9.34: how much of the fuel met each condition (the run summary shows them)
 var boss_rng := RandomNumberGenerator.new()   # v0.9.3: map bosses (their own rolls, so the waves stay as they were)
 var boss: Enemy = null                        # the boss alive, if any
 var boss_kills := 0
@@ -543,9 +545,46 @@ func _on_units_fired(units: int, tank: int) -> void:
 	var dead_n := int(beh.get("deadeye", 0))
 	var flash := beh.has("flashpoint")
 	var burn := float(prof["burn"])
+	var fx: Dictionary = lo.get("t5fx", {})                     # v0.9.34: the T5 effects of the other styles
+	var fx_mult := 1.0
+	var fx_far := false
+	var th := player.thrower
+	if not fx.is_empty():
+		if fx.has("hot") and th.heat >= th.heat_cap * 0.5 and flare_rng.randf() < float(fx["hot"]):
+			fx_mult = Balance.T5FX_MULT                               # Blowoff: the volley makes no heat
+			th.heat = maxf(0.0, th.heat - float(prof["heat"]) * units)
+			t5fx_n += 1
+		if fx.has("low") and float(th.fuel[tank]) < float(th.tanks[tank]["capacity"]) * 0.5 and flare_rng.randf() < float(fx["low"]):
+			fx_mult = Balance.T5FX_MULT                               # Second Helping: the volley costs no fuel
+			th.refill(tank, units)
+			t5fx_n += 1
+		if fx.has("swap") and th._clock - th._last_swap <= Balance.T5FX_SWAP_WINDOW and flare_rng.randf() < float(fx["swap"]):
+			fx_mult = Balance.T5FX_MULT                               # Fresh Tank: the volley costs no fuel
+			th.refill(tank, units)
+			t5fx_n += 1
+		if fx.has("far") and flare_rng.randf() < float(fx["far"]):
+			fx_far = true                                             # Long Shot: what's beyond the line takes it
+			t5fx_n += 1
+	if fx_mult != 1.0:
+		base *= fx_mult
 	var flare := float(lo.get("flare", 0.0))
 	var flared := false                    # this volley flared (one roll a volley, made at its first close target)
 	var flare_rolled := false
+	cond["vol"] += units
+	# v0.9.34: close is the front rank (the FRONT_N mutants nearest the muzzle) or anything within the old distance
+	var _ds := PackedFloat32Array()
+	for e0 in enemies:
+		if not e0.dead:
+			_ds.append(((e0.position + e0.hit_offset) - origin).length() - e0.radius)
+	_ds.sort()
+	var front_th := (_ds[mini(_ds.size(), Balance.FRONT_N) - 1] if _ds.size() > 0 and Balance.FRONT_N > 0 else -1.0)
+	if player.thrower.heat >= player.thrower.heat_cap * 0.5:
+		cond["hot"] += units
+	if float(beh.get("gatling", 0.0)) > 0.0 and float(beh.get("gatling_mult", 0.0)) > 0.0:
+		base *= float(beh["gatling_mult"])                              # v0.9.34: the Gatling Drum's stacks land smaller
+	var sp := float(beh.get("streak_per", 0.0))                # v0.9.34: Feeding Frenzy
+	if sp > 0.0:
+		base *= 1.0 + minf(float(beh.get("streak_cap", 1.5)), sp * streak_now(Balance.STREAK_HOLD, Balance.STREAK_DECAY))
 	var hits := []
 	for e in enemies:
 		if e.dead:
@@ -557,12 +596,20 @@ func _on_units_fired(units: int, tank: int) -> void:
 		var off := absf(wrapf(to.angle() - aim, -PI, PI))
 		if dist > e.radius and off > half + atan2(e.radius, dist):
 			continue
+		var is_front := Balance.FRONT_N > 0 and dist - e.radius <= front_th + 0.01
+		cond["land"] += units
+		if is_front or dist <= 220.0 + e.radius:
+			cond["close"] += units
+		if dist >= Balance.FAR_FROM:
+			cond["far"] += units
+		if e.elite:
+			cond["elite"] += units
 		var dmg := base
-		if near_pct > 0.0 and dist <= near_reach + e.radius:
+		if near_pct > 0.0 and (is_front or (dist <= near_reach + e.radius)):
 			dmg *= 1.0 + near_pct
-		if far > 0.0 and dist >= 300.0:
+		if far > 0.0 and dist >= Balance.FAR_FROM:
 			dmg *= 1.0 + far
-		if close > 0.0 and dist <= 220.0 + e.radius:
+		if close > 0.0 and (is_front or (dist <= 220.0 + e.radius)):
 			dmg *= 1.0 + close
 		if mix > 0.0:
 			var nf := 1                              # the fuel landing, and every other fuel burning on it
@@ -573,11 +620,13 @@ func _on_units_fired(units: int, tank: int) -> void:
 		if mark > 0.0 and e.elite:
 			e.mark_until = clock + 5.0
 			e.mark_pow = maxf(e.mark_pow, mark)
-		if bat > 0.0 and dist <= bat_range + e.radius:
+		if bat > 0.0 and (is_front or (dist <= bat_range + e.radius)):
 			dmg *= 1.0 + minf(bat_cap, bat * e.stack_count())
 		if elite_b > 0.0 and e.elite:
 			dmg *= 1.0 + elite_b
-		if flare > 0.0 and dist <= Balance.FLARE_RANGE + e.radius:      # flare-up: a close volley may land double
+		if fx_far and dist >= Balance.FAR_FROM:
+			dmg *= Balance.T5FX_MULT * 1.25
+		if flare > 0.0 and (is_front or (dist <= Balance.FLARE_RANGE + e.radius)):      # flare-up: a close volley may land double
 			if not flare_rolled:
 				flare_rolled = true
 				flare_tries += 1
@@ -596,6 +645,8 @@ func _on_units_fired(units: int, tank: int) -> void:
 		if flash:                     # Flashpoint: the whole burn lands now, nothing lingers
 			var ticks := maxf(1.0, floorf(burn / Balance.TICK_INTERVAL))
 			var fm := Balance.FLASHPOINT_MULT * ((1.0 + e.mark_pow) if e.mark_until > clock else 1.0)   # v0.9.9: x1.3
+			if is_front or dist <= 220.0 + e.radius:
+				fm *= 1.0 + float(beh.get("flash_close", 0.0))               # ...and what it adds up close
 			e.apply_burn(dmg * n * ticks * fm, {"health": prof["mult_health"], "shield": prof["mult_shield"], "armor": prof["mult_armor"]})
 			e.last_damage = clock
 		else:
@@ -714,8 +765,22 @@ func _dot_tick(t: float) -> void:
 	effects.tick()
 
 
+## v0.9.34: Feeding Frenzy's kill streak: a kill adds one (an elite five); after streak_hold seconds
+## without a kill it drains streak_decay a second.
+var streak := 0.0
+var streak_t := -99.0
+var streak_peak := 0.0
+
+
+func streak_now(hold: float, decay: float) -> float:
+	return maxf(0.0, streak - maxf(0.0, clock - streak_t - hold) * decay)
+
+
 func _kill(e: Enemy) -> void:
 	kills += 1
+	streak = streak_now(Balance.STREAK_HOLD, Balance.STREAK_DECAY) + (5.0 if e.elite else 1.0)
+	streak_t = clock
+	streak_peak = maxf(streak_peak, streak)
 	rep_weight += Balance.REP_ELITE_KILLS if e.elite else e.loot_mult      # v0.7.7: the turf's reputation
 	if e.elite:
 		elite_kills += 1
