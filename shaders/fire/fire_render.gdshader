@@ -94,6 +94,12 @@ vec4 react_look(int kind, vec3 col, vec2 cell, float r) {
 	} else if (kind == 4) {
 		return vec4(1.0, 0.97, 0.9, 1.3);
 	}
+	if (kind == 6) {                                            // tar: dark sticky gobs
+		return vec4(vec3(0.10, 0.06, 0.04), step(0.55, fl_noise(cell * 0.16 + vec2(0.0, -TIME * 1.5))) * 1.2);
+	} else if (kind == 8) {                                     // thermal shock: a white crack with arcs in it
+		float rdg = 1.0 - abs(fl_noise(cell * 0.06 + floor(TIME * 14.0) * vec2(2.3, 1.9)) * 2.0 - 1.0);
+		return vec4(mix(vec3(1.0), col, 0.25 * rdg), 0.55 + smoothstep(0.85, 0.98, rdg) * 1.2);
+	}
 	return vec4(col, 0.5 + 0.5 * sin(TIME * 16.0 - r * 0.2));
 }
 
@@ -170,6 +176,8 @@ void fragment() {
 		float k = clamp(k1 * 0.72 + k2 * 0.42, 0.0, 1.0);
 		// more flow: fatter tongues, shallower veins, a longer whole root; less: thin and wispy
 		float tongue = smoothstep(0.36 - 0.12 * flow_k, 0.72 - 0.12 * flow_k, k);
+		// the lanes the woven fuels ride: ragged at the edges and shifting along their length, so they break up like flame, not ribbon
+		float xl = u * lanes * 0.5 + bend + (fl_noise(vec2(rr * 0.06 - TIME * 5.0, u * 9.0)) - 0.5) * 0.9 + (fl_noise(floor(UV * grid) * 0.21 + vec2(0.0, TIME * 2.0)) - 0.5) * 0.4;
 		float crest = 0.5;
 		if (gout > 0.0) {
 			float ph = rr * (0.105 - 0.035 * flow_k) - sim_t * (9.0 + 4.0 * flow_k) + sin(aa * 2.0 + sim_t * 0.6) * 1.5;
@@ -178,19 +186,21 @@ void fragment() {
 		}
 		if (lane_fuel > 0.0) {
 			// woven fuels: a dark seam where one fuel's lick meets the next
-			float edge = abs(fract(u * lanes * 0.5 + bend) - 0.5) * 2.0;
-			tongue *= 1.0 - 0.55 * smoothstep(0.6, 1.0, edge);
+			float edge = abs(fract(xl) - 0.5) * 2.0;
+			tongue *= 1.0 - 0.45 * smoothstep(0.62, 1.0, edge);
 		}
 		float near = 1.0 - smoothstep(8.0, 22.0 + 26.0 * flow_k, rr);
-		lane_id = floor(u * lanes * 0.5 + bend);
-		lane_on = step(abs(u), 1.25) * (1.0 - smoothstep(lick_reach * 0.92, lick_reach * 1.05, rr));          // the root stays whole
+		lane_id = floor(xl);
+		lane_id += floor(fl_noise(vec2(lane_id * 5.3, rr * 0.016 - TIME * 1.3)) * 1.99);       // a lick changes fuel now and then along its length
+		// liquid fire (pools, thrown blobs, fire running on the ground) keeps the fuel it really is
+		lane_on = step(abs(u), 1.25) * (1.0 - smoothstep(lick_reach * 0.92, lick_reach * 1.05, rr)) * (1.0 - smoothstep(0.05, 0.2, max(d.z, d.w)));          // the root stays whole
 		float out_r = clamp(rr / max(lick_reach, 1.0), 0.0, 1.3);
 		if (lick < 1.5) {
-			float keep = mix(0.44 + 0.12 * flow_k + 0.62 * tongue, 1.0, near);
-			d.x = clamp(d.x * keep + 0.10 * tongue * step(0.25, d.x), 0.0, 1.0);
+			float keep = mix(0.58 + 0.10 * flow_k + 0.46 * tongue, 1.0, near);
+			d.x = clamp(d.x * keep + 0.16 * tongue * step(0.25, d.x), 0.0, 1.0);
 			// white-hot only at the root and down a thin spine: the body keeps its fuel's colour at any flow
 			float hot = max(near, (1.0 - smoothstep(0.0, 0.10, abs(u))) * (1.0 - smoothstep(0.10 + 0.15 * flow_k, 0.25 + 0.30 * flow_k, out_r)));
-			d.x = mix(d.x * 0.86, d.x, hot);
+			d.x = mix(d.x * 0.95, d.x, hot);
 			if (gout > 0.0) {
 				d.x = clamp(d.x * mix(0.92 + 0.26 * crest, 1.0, near), 0.0, 1.0);
 			}

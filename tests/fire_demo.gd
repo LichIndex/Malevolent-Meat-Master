@@ -21,6 +21,8 @@ var shot_at := 4.0
 var caption := ""
 var flow := 0.0                      # fire-style study: the gun's flow, units a second (0 = the kit's own)
 var movie_from := 0.0
+var stage := 0                       # stage=N: N mutants held in the flame (they don't move or die), so reactions can be watched
+var _held: Array = []
 var frames_dir := ""                 # frames=<dir>: every other frame from movie_from on, as PNGs
 var _frame := 0
 var pulse := Vector2.ZERO            # v0.7.5: fire for x s, stop for y s
@@ -85,7 +87,9 @@ func _ready() -> void:
 			"flow":
 				flow = float(kv[1])
 				FireSim.FLOW_LOOK = 1.0
+			"gunflow": flow = float(kv[1])         # the gun's flow without the flow look (for a like-for-like "today")
 			"braid": FireSim.BRAID = int(kv[1])
+			"stage": stage = int(kv[1])
 			"movie_from": movie_from = float(kv[1])
 			"frames": frames_dir = kv[1]
 			"core": FireSim.CORE_GAIN = float(kv[1])          # v0.9.19: 0 = no flame core
@@ -159,6 +163,8 @@ func _process(delta: float) -> void:
 	for i in ft.tanks.size():
 		ft.fuel[i] = float(ft.tanks[i]["capacity"])
 	ft.bot_trigger = 1
+	if stage > 0:
+		_hold()
 	if flow > 0.0:
 		ft.flow = flow
 	if frames_dir != "" and _t >= movie_from:
@@ -196,6 +202,26 @@ func _process(delta: float) -> void:
 		_run_checks()
 		set_process(false)
 		get_tree().quit(1 if _fails > 0 else 0)
+
+
+## The staged mutants: spawned once, then kept where they stand, alive, every frame.
+func _hold() -> void:
+	var mz := run.player.muzzle_position()
+	var dir := Vector2.from_angle(deg_to_rad(4.0))
+	if _held.is_empty() and _t > 0.3:
+		for i in stage:
+			run.next_wave = [{"type": "shambler", "elite": false}]
+			var before := run.enemies.size()
+			run._spawn_wave()
+			if run.enemies.size() > before:
+				_held.append(run.enemies[before])
+	for i in _held.size():
+		var e: Enemy = _held[i]
+		if not is_instance_valid(e):
+			continue
+		e.max_pools["health"] = 1.0e7
+		e.pools["health"] = 1.0e7
+		e.position = mz + dir.rotated(deg_to_rad([-14.0, 12.0, -2.0, 20.0][i % 4])) * (300.0 + 60.0 * i) - e.hit_offset
 
 
 func _ok(cond: bool, what: String) -> void:

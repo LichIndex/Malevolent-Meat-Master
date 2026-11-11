@@ -52,7 +52,7 @@ var _swap_old := -1                    # fire-style study: a tank swap under way
 var _swap_seen := -1
 var _front_r := -1.0                   # cells the new fuel has run since it lit
 var _react_t := 9.0
-const REACT_KIND := {"spatter": 1, "breach": 1, "hot_oil": 1, "jolt": 2, "burnoff": 3, "flashover": 4, "fallout": 5}
+const REACT_KIND := {"spatter": 1, "breach": 1, "hot_oil": 1, "jolt": 2, "burnoff": 3, "flashover": 4, "fallout": 5, "tar": 6, "inferno": 3, "shock": 8, "arc": 2}
 static var FLOW_LOOK := 0.0            # fire-style study: 1 = the gun's flow shapes the flame (0 = it doesn't, as today)
 static var BRAID := 0                  # fire-style study: 1 = a multi-fuel fan sprays thin woven bands of each fuel
 static var FAN := true                 # v0.9.22: wide cones burn as one continuous fan (false = the v0.6.9 tongues)
