@@ -17,6 +17,16 @@ ARCH = {   # step 2b: lanes lifted to their slot's best
 }
 
 
+KEYS = {   # step 3: keystones (lab knobs in run.gd: "gatling" scales its stacks, "flashpoint" its size, "flash_close" what it adds up close)
+    "gatling_drum": {"mechanics": {"gatling": 0.6}},
+    "flashpoint": {"mechanics": {"flashpoint": 0.875, "flash_close": 1.8}},
+    "fever_grip": {"mechanics": {"fever": 5.0}},
+}
+# Long Tom (the Lancer keystone, prototyped on the Fever Grip's slot in keys0934.PROTO["lt25"]): beyond the
+# long-range line stacks hit x3.5, nearer x0.6.
+
+
 def apply():
     R.RULES.setdefault("rules", {}).update(RULES)
     R.RULES.setdefault("archetypes", {}).update(ARCH)
+    R.RULES.setdefault("keystones", {}).update(KEYS)

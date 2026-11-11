@@ -11,10 +11,37 @@ import labcore as L  # noqa: E402
 import lab0924 as X  # noqa: E402
 import relab0924 as R  # noqa: E402
 from labcore import job, run_jobs, save_rows  # noqa: E402
+import rules0934  # noqa: E402
+rules0934.apply()
 RESULTS = Path(__file__).resolve().parent / "results"
 KEYS = [("pump", "afterburner"), ("nozzle", "backdraft_ring"), ("line", "blood_line"), ("filter", "double_distill"),
         ("shroud", "fever_grip"), ("igniter", "flashpoint"), ("chassis", "gatling_drum")]
-EXTRA = {}          # name -> (slot, id) for prototype keystones
+def ln(stat, amount, benefit=True):
+    return {"stat": stat, "amount": amount, "step": 0.0, "benefit": benefit}
+
+
+def bore(mult, rest, cone=-0.6, rng=1.3):
+    return ("nozzle", "backdraft_ring", {"backdraft_ring": {"primary_mult": rng, "lines": [ln("cone_pct", cone, False)],
+            "mechanics": {"ring_radius": 0.0, "focus_mult": mult, "focus_rest": rest}}})
+
+
+# name -> (slot, id, {keystone overrides}) for prototype keystones (Bore Sight rides on the unused Backdraft Ring)
+EXTRA = {}
+def mech(slot, kid, **m):
+    return (slot, kid, {kid: {"mechanics": m}})
+
+
+PROTO = {"bore25": bore(2.5, 0.5), "bore35": bore(3.5, 0.5), "bore30w": bore(3.0, 1.0, cone=-0.4),
+         "gat8": mech("chassis", "gatling_drum", gatling=0.8), "gat7": mech("chassis", "gatling_drum", gatling=0.7),
+         "fpA": mech("igniter", "flashpoint", flashpoint=0.875, flash_close=0.8), "fpB": mech("igniter", "flashpoint", flashpoint=0.875, flash_close=1.5),
+         "lt15": ("shroud", "fever_grip", {"fever_grip": {"lines": [], "mechanics": {"fever": 0.0, "lock_mult": 1.0, "long_mult": 1.5, "long_near": 0.3}}}),
+         "lt25": ("shroud", "fever_grip", {"fever_grip": {"lines": [], "mechanics": {"fever": 0.0, "lock_mult": 1.0, "long_mult": 2.5, "long_near": 0.4}}}),
+         "fpC": mech("igniter", "flashpoint", flashpoint=0.875, flash_close=2.5), "fpD": mech("igniter", "flashpoint", flashpoint=1.0, flash_close=2.0),
+         "fev50": mech("shroud", "fever_grip", fever=5.0), "ab50": mech("pump", "afterburner", afterburner=5.0),
+         "gat6": mech("chassis", "gatling_drum", gatling=0.6), "fpE": mech("igniter", "flashpoint", flashpoint=0.875, flash_close=2.0),
+         "bl3": mech("line", "blood_line", blood_mult=3.0),
+         "fev25": mech("shroud", "fever_grip", fever=2.5), "fev35": mech("shroud", "fever_grip", fever=3.5),
+         "ab26": mech("pump", "afterburner", afterburner=2.6), "ab34": mech("pump", "afterburner", afterburner=3.4)}
 
 
 def kit(spec, key):
@@ -26,7 +53,7 @@ def kit(spec, key):
         B.QAFFIXES.clear(); B.QAFFIXES.update(old)
 
 
-def run(tag, state="free0934_state.json", rules=None, any_lane=True, only=None):
+def run(tag, state="free0934_state.json", rules=None, any_lane=True, only=None, builds_only=None):
     L.FPS = "30"
     B.SET_ANY_LANE = any_lane
     st = json.loads((RESULTS / state).read_text())["builds"]
@@ -36,18 +63,28 @@ def run(tag, state="free0934_state.json", rules=None, any_lane=True, only=None):
         r.setdefault("rules", {}).update(rules)
     jobs = []
     for bid, spec in st.items():
-        for key in [None] + KEYS + list(EXTRA.values()):
-            if only and key and key[1] not in only:
+        cands = [("none", None, {})] + [(k[1], k, {}) for k in KEYS] + [(n, (e[0], e[1]), e[2]) for n, e in EXTRA.items()]
+        for name, key, kov in cands:
+            if only and name not in only:
                 continue
-            name = key[1] if key else "none"
+            if builds_only and bid not in builds_only:
+                continue
             for sd in (601, 602):
                 j = job(f"{tag}_{bid}__{name}_{sd}", kit(spec, key), sd, dest=spec["dest"], cap=X.CAP + 1200.0, start_threat=B.START_THREAT,
                         upgrades={"workbench": 8}, tags={"build": bid, "variant": name})
-                j["overrides"] = r
+                rr = json.loads(json.dumps(r))
+                if kov:
+                    rr.setdefault("keystones", {}).update(kov)
+                j["overrides"] = rr
                 jobs.append(j)
     print(len(jobs), "runs")
     save_rows(run_jobs(jobs, f"keys0934_{tag}"), RESULTS / f"keys0934_{tag}_runs.csv")
 
 
 if __name__ == "__main__":
-    run(sys.argv[2], *(sys.argv[3:4]))
+    if len(sys.argv) > 3 and sys.argv[3] == "proto":       # run TAG proto name,name [build,build]
+        names = sys.argv[4].split(",")
+        EXTRA.update({n: PROTO[n] for n in names})
+        run(sys.argv[2], only=names, builds_only=sys.argv[5].split(",") if len(sys.argv) > 5 else None)
+    else:
+        run(sys.argv[2], *(sys.argv[3:4]))

@@ -562,6 +562,28 @@ func _on_units_fired(units: int, tank: int) -> void:
 	var front_th := (_ds[mini(_n, front_k) - 1] if _n > 0 and front_k > 0 else -1.0)
 	if player.thrower.heat >= player.thrower.heat_cap * 0.5:
 		cond["hot"] += units
+	if float(beh.get("gatling", 0.0)) > 0.0:
+		base *= float(beh["gatling"])                                   # v0.9.34 (lab): 1.0 as shipped
+	var long_m := float(beh.get("long_mult", 0.0))
+	var long_near := float(beh.get("long_near", 0.0))
+	var focus_m := float(beh.get("focus_mult", 0.0))            # v0.9.34 (lab): Bore Sight: the mutant in your sights
+	var focus_rest := float(beh.get("focus_rest", 1.0))
+	var focus_e: Enemy = null
+	if focus_m > 0.0:
+		var best_off := 9.0
+		for e1 in enemies:
+			if e1.dead:
+				continue
+			var to1 := (e1.position + e1.hit_offset) - origin
+			var d1 := to1.length()
+			if d1 > reach + e1.radius:
+				continue
+			var off1 := absf(wrapf(to1.angle() - aim, -PI, PI))
+			if d1 > e1.radius and off1 > half + atan2(e1.radius, d1):
+				continue
+			if off1 < best_off:
+				best_off = off1
+				focus_e = e1
 	var hits := []
 	for e in enemies:
 		if e.dead:
@@ -612,6 +634,10 @@ func _on_units_fired(units: int, tank: int) -> void:
 			dmg *= 1.0 + minf(bat_cap, bat * e.stack_count())
 		if elite_b > 0.0 and e.elite:
 			dmg *= 1.0 + elite_b
+		if focus_m > 0.0:
+			dmg *= focus_m if e == focus_e else focus_rest
+		if long_m > 0.0:                                                  # v0.9.34 (lab): Long Tom
+			dmg *= (1.0 + long_m) if dist >= Balance.FAR_FROM else (1.0 - long_near)
 		if flare > 0.0 and (is_front or (dist <= Balance.FLARE_RANGE + e.radius and (front_k <= 0 or Balance.FRONT_UNION))):      # flare-up: a close volley may land double
 			if not flare_rolled:
 				flare_rolled = true
@@ -631,6 +657,9 @@ func _on_units_fired(units: int, tank: int) -> void:
 		if flash:                     # Flashpoint: the whole burn lands now, nothing lingers
 			var ticks := maxf(1.0, floorf(burn / Balance.TICK_INTERVAL))
 			var fm := Balance.FLASHPOINT_MULT * ((1.0 + e.mark_pow) if e.mark_until > clock else 1.0)   # v0.9.9: x1.3
+			fm *= float(beh.get("flashpoint", 1.0))                          # v0.9.34 (lab): the keystone's own size
+			if is_front or dist <= 220.0 + e.radius:
+				fm *= 1.0 + float(beh.get("flash_close", 0.0))               # ...and what it adds up close
 			e.apply_burn(dmg * n * ticks * fm, {"health": prof["mult_health"], "shield": prof["mult_shield"], "armor": prof["mult_armor"]})
 			e.last_damage = clock
 		else:
