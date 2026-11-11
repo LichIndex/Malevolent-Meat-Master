@@ -98,6 +98,10 @@ static var FRONT_SHARE := 0.0
 static var FRONT_UNION := false      # the old distances still count as close too
 static var FAR_FROM := 300.0
 static var SET_FREE_LANE := false     # a set piece's own "lane" overrides its definition's
+## Lab (v0.9.34): a set's stat lines x SET_TIER_LINES[tier] (the mean over its four best pieces); each of those
+## pieces adds SET_PIECE_BONUS[tier] to a plain bonus on every stack (from 2 pieces). Empty: off.
+static var SET_TIER_LINES := []
+static var SET_PIECE_BONUS := []
 static var LAB_TEMPER := 0                  # lab only: temper level on every Malevolent part
 const FLARE_SETS := ["grease", "deep_fryer"]
 static var FLARE_T5 := 0.06

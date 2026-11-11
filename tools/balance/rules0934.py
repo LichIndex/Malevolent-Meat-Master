@@ -26,6 +26,18 @@ KEYS = {   # step 3: keystones (lab knobs in run.gd: "gatling" scales its stacks
 # long-range line stacks hit x3.5, nearer x0.6.
 
 
+# Step 4 (layers0934 variant A4): affix ranges x0.5 except Bulging, Cooled and Searing (applied when a kit is made:
+# layers0934.aff), a set's stat lines by its pieces' tier, and a plain per-piece bonus on every stack.
+AFF_SCALE = 0.5
+AFF_KEEP = ["bulging", "cooled", "searing"]
+SET_RULES = {"SET_TIER_LINES": [0.0, 0.3, 0.45, 0.65, 0.85, 1.0], "SET_PIECE_BONUS": [0.0, 0.03, 0.05, 0.08, 0.11, 0.14]}
+# Step 3b: three new keystones in place of Afterburner, Blood Line and Backdraft Ring (keys0934.PROTO):
+#   Feeding Frenzy (nozzle, "ff10"): +10% on every stack a kill (an elite counts five), up to +250%; the streak
+#     drains 4 a second after 2 s without a kill. Cone +80%.
+#   Reaction Chamber (pump, "rc6"): +600% reaction power, +20% heat.
+#   Can Opener (line, "co13"): every pool takes the fuel's best multiplier, x1.3.
+
+
 def apply():
     R.RULES.setdefault("rules", {}).update(RULES)
     R.RULES.setdefault("archetypes", {}).update(ARCH)

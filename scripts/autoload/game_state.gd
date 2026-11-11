@@ -3670,6 +3670,9 @@ func compute_loadout() -> Dictionary:
 	var behavior_ids := []
 	var set_counts := {}
 	var flare := 0.0                  # flare-up chance from the Brawler sets' pieces
+	var set_tiers := {}               # v0.9.34 (lab): set -> its worn pieces' tiers
+	var set_line_factor := {}
+	var set_power := 0.0
 	var parts := {}
 	var lanes_on := {}                # slot -> [archetype or keystone entry, item]
 	for slot in ItemDB.SLOTS:
@@ -3689,6 +3692,9 @@ func compute_loadout() -> Dictionary:
 		var sid := item_set(it)
 		if sid != "":
 			set_counts[sid] = int(set_counts.get(sid, 0)) + 1
+			if not set_tiers.has(sid):
+				set_tiers[sid] = []
+			set_tiers[sid].append(item_tier(it))
 			if Balance.FLARE_SETS.has(sid):            # flare-up: each Brawler-set piece, by its tier
 				flare += Balance.FLARE_T5 if item_tier(it) >= 5 else Balance.FLARE_LOW
 		var arch := item_archetype(it)
@@ -3703,6 +3709,18 @@ func compute_loadout() -> Dictionary:
 		var sd: Dictionary = SetDB.SETS[sid]
 		var n: int = set_counts[sid]
 		var fuel: String = sd["fuel"]
+		var tl: Array = set_tiers.get(sid, [])
+		tl.sort()
+		tl.reverse()
+		var top4: Array = tl.slice(0, 4)
+		if not Balance.SET_TIER_LINES.is_empty() and not top4.is_empty():
+			var f := 0.0
+			for tv in top4:
+				f += float(Balance.SET_TIER_LINES[clampi(int(tv), 0, Balance.SET_TIER_LINES.size() - 1)])
+			set_line_factor[sid] = f / top4.size()
+		if not Balance.SET_PIECE_BONUS.is_empty() and n >= 2:
+			for tv in top4:
+				set_power += float(Balance.SET_PIECE_BONUS[clampi(int(tv), 0, Balance.SET_PIECE_BONUS.size() - 1)])
 		for tier in [2, 3, 4]:
 			if n < tier:
 				continue
@@ -3713,11 +3731,13 @@ func compute_loadout() -> Dictionary:
 				var tgt: Dictionary = stat_target if bool(ItemDB.STATS.get(k, {}).get("per_fuel", true)) else g
 				var sv := float(b["stats"][k])
 				if k != "mounts_flat":
-					sv *= Balance.SET_STAT_SCALE         # v0.9.24: the lab's knob on what a set is worth
+					sv *= Balance.SET_STAT_SCALE * set_line_factor.get(sid, 1.0)         # v0.9.24: the lab's knob; v0.9.34 (lab): by the pieces' tier
 				tgt[k] = float(tgt.get(k, 0.0)) + sv
 			EffectMechanics.merge_max(beh if fuel == "" else fbeh[fuel], b["mechanics"])
 			if b.has("transform"):
 				transforms[fuel if fuel != "" else "all"] = b["transform"]
+	if set_power > 0.0:
+		beh["set_bonus"] = set_power
 	# v0.7.8: exotic parts reshape their fuel wherever it's loaded (worn, or as any tank's mod)
 	var exo_items := []
 	for slot in parts:
@@ -3869,6 +3889,12 @@ func compute_loadout() -> Dictionary:
 			"react": maxf(0.0, 1.0 + g["react_pct"] + f["react_pct"]),      # v0.9.4: this fuel's reaction power
 			"transformed": not trf.is_empty() and trf.get("name", "") != "",
 		}
+		var pierce := float(pb.get("pierce", 0.0))               # v0.9.34 (lab): Can Opener: every pool takes the fuel's best multiplier
+		if pierce > 0.0:
+			var pm := maxf(float(prof["mult_health"]), maxf(float(prof["mult_shield"]), float(prof["mult_armor"]))) * pierce
+			prof["mult_health"] = pm
+			prof["mult_shield"] = pm
+			prof["mult_armor"] = pm
 		profiles.append(prof)
 	s["tanks"] = profiles
 	s["capped"] = capped                                  # v0.9.21: the stats sitting on a hard cap (the sheet says CAPPED)

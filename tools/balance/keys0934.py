@@ -39,6 +39,13 @@ PROTO = {"bore25": bore(2.5, 0.5), "bore35": bore(3.5, 0.5), "bore30w": bore(3.0
          "fpC": mech("igniter", "flashpoint", flashpoint=0.875, flash_close=2.5), "fpD": mech("igniter", "flashpoint", flashpoint=1.0, flash_close=2.0),
          "fev50": mech("shroud", "fever_grip", fever=5.0), "ab50": mech("pump", "afterburner", afterburner=5.0),
          "gat6": mech("chassis", "gatling_drum", gatling=0.6), "fpE": mech("igniter", "flashpoint", flashpoint=0.875, flash_close=2.0),
+         # v0.9.34: three new keystones, prototyped on the slots of the three they replace
+         "rc3": ("pump", "afterburner", {"afterburner": {"primary_mult": 1.0, "lines": [ln("react_pct", 3.0), ln("heat_pct", 0.2, False)], "mechanics": {"afterburner": 0.0, "lock_mult": 1.0}}}),
+         "rc6": ("pump", "afterburner", {"afterburner": {"primary_mult": 1.0, "lines": [ln("react_pct", 6.0), ln("heat_pct", 0.2, False)], "mechanics": {"afterburner": 0.0, "lock_mult": 1.0}}}),
+         "co10": ("line", "blood_line", {"blood_line": {"lines": [ln("flow_pct", -0.15, False)], "mechanics": {"blood_line": 0.0, "blood_mult": 0.0, "pierce": 1.0}}}),
+         "co13": ("line", "blood_line", {"blood_line": {"lines": [], "mechanics": {"blood_line": 0.0, "blood_mult": 0.0, "pierce": 1.3}}}),
+         "ff5": ("nozzle", "backdraft_ring", {"backdraft_ring": {"lines": [ln("cone_pct", 0.8)], "mechanics": {"ring_radius": 0.0, "streak_per": 0.05, "streak_cap": 1.5}}}),
+         "ff10": ("nozzle", "backdraft_ring", {"backdraft_ring": {"lines": [ln("cone_pct", 0.8)], "mechanics": {"ring_radius": 0.0, "streak_per": 0.1, "streak_cap": 2.5}}}),
          "bl3": mech("line", "blood_line", blood_mult=3.0),
          "fev25": mech("shroud", "fever_grip", fever=2.5), "fev35": mech("shroud", "fever_grip", fever=3.5),
          "ab26": mech("pump", "afterburner", afterburner=2.6), "ab34": mech("pump", "afterburner", afterburner=3.4)}
@@ -53,7 +60,7 @@ def kit(spec, key):
         B.QAFFIXES.clear(); B.QAFFIXES.update(old)
 
 
-def run(tag, state="free0934_state.json", rules=None, any_lane=True, only=None, builds_only=None):
+def run(tag, state="item0934_state.json", rules=None, any_lane=True, only=None, builds_only=None):
     L.FPS = "30"
     B.SET_ANY_LANE = any_lane
     st = json.loads((RESULTS / state).read_text())["builds"]

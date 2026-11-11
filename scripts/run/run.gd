@@ -564,6 +564,9 @@ func _on_units_fired(units: int, tank: int) -> void:
 		cond["hot"] += units
 	if float(beh.get("gatling", 0.0)) > 0.0:
 		base *= float(beh["gatling"])                                   # v0.9.34 (lab): 1.0 as shipped
+	var sp := float(beh.get("streak_per", 0.0))                # v0.9.34 (lab): Feeding Frenzy
+	if sp > 0.0:
+		base *= 1.0 + minf(float(beh.get("streak_cap", 1.5)), sp * streak_now(float(beh.get("streak_hold", 2.0)), float(beh.get("streak_decay", 4.0))))
 	var long_m := float(beh.get("long_mult", 0.0))
 	var long_near := float(beh.get("long_near", 0.0))
 	var focus_m := float(beh.get("focus_mult", 0.0))            # v0.9.34 (lab): Bore Sight: the mutant in your sights
@@ -778,8 +781,22 @@ func _dot_tick(t: float) -> void:
 	effects.tick()
 
 
+## v0.9.34 (lab): Feeding Frenzy's kill streak: a kill adds one (an elite five); after streak_hold seconds
+## without a kill it drains streak_decay a second.
+var streak := 0.0
+var streak_t := -99.0
+var streak_peak := 0.0
+
+
+func streak_now(hold: float, decay: float) -> float:
+	return maxf(0.0, streak - maxf(0.0, clock - streak_t - hold) * decay)
+
+
 func _kill(e: Enemy) -> void:
 	kills += 1
+	streak = streak_now(float(lo.get("behaviors", {}).get("streak_hold", 2.0)), float(lo.get("behaviors", {}).get("streak_decay", 4.0))) + (5.0 if e.elite else 1.0)
+	streak_t = clock
+	streak_peak = maxf(streak_peak, streak)
 	rep_weight += Balance.REP_ELITE_KILLS if e.elite else e.loot_mult      # v0.7.7: the turf's reputation
 	if e.elite:
 		elite_kills += 1
