@@ -46,7 +46,7 @@ func _identity() -> void:
 	var dir := String(ProjectSettings.get_setting("application/config/custom_user_dir_name"))
 	check(dir in ["MalevolentMeatMaster_v0935", "MalevolentMeatMaster_v0936", "MalevolentMeatMaster_v0937"] and GameState.SAVE_PATH == "user://meatmaster_%s_save.json" % dir.trim_prefix("MalevolentMeatMaster_"), "this build keeps its own save folder and file")
 	var e: Array = GameState.OLD_SAVES[GameState.OLD_SAVES.find_custom(func(x): return str(x[0]) == "v0.9.34")]
-	check(str(GameState.OLD_SAVES[0][0]) in ["v0.9.34", "v0.9.35", "v0.9.36"] and str(e[2]) == "meatmaster_v0934_save.json" and e.size() == 5 and int(e[4]) == 3, "a v0.9.34 save is offered, slot by slot")
+	check(str(GameState.OLD_SAVES[0][0]) in ["v0.9.34", "v0.9.35", "v0.9.36", "v0.9.37"] and str(e[2]) == "meatmaster_v0934_save.json" and e.size() == 5 and int(e[4]) == 3, "a v0.9.34 save is offered, slot by slot")
 	check(Wiki._version() in ["v0.9.35", "v0.9.36", "v0.9.37"], "the guide is for this build")
 	var mm := (load("res://scenes/main_menu.tscn") as PackedScene).instantiate()
 	check((mm.get_node("Footer") as Label).text.begins_with(Wiki._version()), "the main menu says this build")

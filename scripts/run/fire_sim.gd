@@ -44,17 +44,19 @@ static var tongues_on := true
 ## (the fan fed in waves that travel outward). 4 = today's fan with licks and veins drawn into it by the renderer.
 ## 5 = rolling gouts + licks. 6 = one big flame: hot spine, fuel-coloured body, dark ragged rim (a tone gradient
 ## across the fan, with licks only at the rim and tips).
-static var STYLE := 0
+static var STYLE := 7                   # v0.9.37: 7 = the new flames (licks and rolling gouts; Settings.flame_style), 0 = the classic fan
 var _aim_hist: Array = []
 var _rx: Array = []                    # fire-style study: reactions showing in the fire {pos, r, t, kind, col}
-const RX_LIFE := 0.75
+const RX_LIFE := 1.3                    # v0.9.37: a reaction's shape stays this long
+const RX_SIZE := 2.4                    # ...and is this many times the old burst's radius
+const RX_MAX := 8
 var _swap_old := -1                    # fire-style study: a tank swap under way (the tank left, or -1)
 var _swap_seen := -1
 var _front_r := -1.0                   # cells the new fuel has run since it lit
 var _react_t := 9.0
 const REACT_KIND := {"spatter": 1, "breach": 7, "hot_oil": 9, "jolt": 2, "burnoff": 3, "flashover": 4, "fallout": 5, "tar": 6, "inferno": 10, "shock": 8, "arc": 2}
-static var FLOW_LOOK := 0.0            # fire-style study: 1 = the gun's flow shapes the flame (0 = it doesn't, as today)
-static var BRAID := 0                  # fire-style study: 1 = a multi-fuel fan sprays thin woven bands of each fuel
+static var FLOW_LOOK := 1.0            # fire-style study: 1 = the gun's flow shapes the flame (0 = it doesn't, as today)
+static var BRAID := 2                  # fire-style study: 1 = a multi-fuel fan sprays thin woven bands of each fuel
 static var FAN := true                 # v0.9.22: wide cones burn as one continuous fan (false = the v0.6.9 tongues)
 const FAN_FROM := 30.0                 # cone degrees: narrower cones keep the single jet
 const TONGUE_FROM := 30.0              # cone degrees: narrower cones keep the single jet
@@ -219,12 +221,12 @@ func reaction(world_pos: Vector2, id: String, slot: int, height: float) -> void:
 	if STYLE < 4:
 		add_burst(world_pos, float(REACTION_RADIUS.get(id, 30.0)) * clampf(height / 90.0, 0.8, 1.8), slot)
 	var col := _slot_color(slot)
-	_rx.append({"pos": world_pos, "r": float(REACTION_RADIUS.get(id, 30.0)) * clampf(height / 90.0, 0.8, 1.8) * 1.5, "t": 0.0, "kind": int(REACT_KIND.get(id, 3)), "col": col})
-	while _rx.size() > 4:
+	_rx.append({"pos": world_pos, "r": float(REACTION_RADIUS.get(id, 30.0)) * clampf(height / 90.0, 0.8, 1.8) * RX_SIZE, "t": 0.0, "kind": int(REACT_KIND.get(id, 3)), "col": col})
+	while _rx.size() > RX_MAX:
 		_rx.pop_front()
 	if STYLE >= 4:
 		return                              # (and not the older fuel-fx flash on top of it)
-	while _rx.size() > 4:
+	while _rx.size() > RX_MAX:
 		_rx.pop_front()
 	for fx in _fuel_fx:
 		fx.reaction(world_pos, id, col, height)
@@ -234,8 +236,8 @@ func reaction_link(from_pos: Vector2, to_pos: Vector2, id: String, slot: int) ->
 	if quality < 2:
 		return
 	add_burst(to_pos, float(REACTION_RADIUS.get(id, 30.0)) * 0.6, slot)
-	_rx.append({"pos": to_pos, "r": float(REACTION_RADIUS.get(id, 30.0)), "t": 0.0, "kind": int(REACT_KIND.get(id, 2 if id == "arc" else 3)), "col": _slot_color(slot)})
-	while _rx.size() > 4:
+	_rx.append({"pos": to_pos, "r": float(REACTION_RADIUS.get(id, 30.0)) * RX_SIZE * 0.6, "t": 0.0, "kind": int(REACT_KIND.get(id, 2 if id == "arc" else 3)), "col": _slot_color(slot)})
+	while _rx.size() > RX_MAX:
 		_rx.pop_front()
 	for fx in _fuel_fx:
 		fx.reaction_link(from_pos, to_pos, id, _slot_color(slot))
@@ -825,7 +827,8 @@ func _feed(dt: float, ft: Flamethrower) -> void:
 		bursts.append(Vector4(-1000, -1000, 0, 0))
 	# v0.6.9: the tongue fan for wide cones
 	# fire-style study: 8 units a second (the Garden Hose) is 0, 128 (a T5 line on a strong pump) is 1
-	var flow_k := clampf(log(maxf(ft.flow, 1.0) / 8.0) / log(16.0), 0.0, 1.0) if FLOW_LOOK > 0.0 else 0.5
+	# (a narrow cone keeps the single jet exactly as it was: the starter's look doesn't change)
+	var flow_k := clampf(log(maxf(ft.flow, 1.0) / 8.0) / log(16.0), 0.0, 1.0) if FLOW_LOOK > 0.0 and STYLE >= 4 and not ring and ft.cone_deg >= FAN_FROM else 0.5
 	var tg := tongue_setup(ft.cone_deg, float(_recipes[mini(ft.active, SLOTS - 1)]["cone"])) if tongues_on and not ring else {"n": 1, "span": 0.0, "half": 0.1}
 	var r_on := 1.0 if _reset > 0 else 0.0
 	_reset = maxi(0, _reset - 1)
@@ -873,19 +876,20 @@ func _feed(dt: float, ft: Flamethrower) -> void:
 		_render_mat.set_shader_parameter("react_col", Vector3(rc.r, rc.g, rc.b))
 		_render_mat.set_shader_parameter("old_slot", _swap_old)
 	var rx := PackedVector4Array()
-	var rxk := Vector4.ZERO
+	var rxk := PackedFloat32Array()
 	var rxc := PackedVector3Array()
-	for q in 4:
+	for q in RX_MAX:
 		if q < _rx.size() and STYLE >= 4:
 			var e: Dictionary = _rx[q]
 			e["t"] = float(e["t"]) + dt
 			var pp: Vector2 = e["pos"] / cell_px
 			rx.append(Vector4(pp.x, pp.y, float(e["r"]) / cell_px, minf(1.0, float(e["t"]) / RX_LIFE)))
-			rxk[q] = float(e["kind"])
+			rxk.append(float(e["kind"]))
 			var cc: Color = e["col"]
 			rxc.append(Vector3(cc.r, cc.g, cc.b))
 		else:
 			rx.append(Vector4(-1000, -1000, 0, 1))
+			rxk.append(0.0)
 			rxc.append(Vector3.ONE)
 	_rx = _rx.filter(func(e): return float(e["t"]) < RX_LIFE)
 	_render_mat.set_shader_parameter("rx", rx)
@@ -912,6 +916,10 @@ func _feed(dt: float, ft: Flamethrower) -> void:
 	_render_mat.set_shader_parameter("lane_n", maxi(1, slots.size()))
 	_render_mat.set_shader_parameter("lane_slots", stripe_slot)
 	_render_mat.set_shader_parameter("lick_reach", ft.range_px / cell_px)
+	if STYLE >= 4:
+		# (the licks are drawn about the nozzle on every LIVE quality, not only ULTRA, which sets these for its torch)
+		_render_mat.set_shader_parameter("torch_pos", mz_world / cell_px)
+		_render_mat.set_shader_parameter("torch_dir", Vector2.from_angle(run.player.aim_radians()))
 	_render_mat.set_shader_parameter("lick_half", deg_to_rad(minf(ft.cone_deg, 150.0)) * 0.5)
 	var active := mini(ft.active, SLOTS - 1)
 	_adv.set_shader_parameter("active_slot", active)

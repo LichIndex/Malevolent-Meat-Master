@@ -1,0 +1,99 @@
+extends Node
+## v0.9.37 checks (the new flames): the build's identity; the setting (NEW FLAMES by default, OLD FLAMES,
+## LIVE LOW keeps the old ones) and its place in the settings file and panel; every fuel reaction has a
+## shape, larger and longer than the old burst, up to eight at once. (How it looks: tests/fire_demo.)
+##   godot --headless --path . res://tests/v0937_test.tscn
+
+var passed := 0
+var failed := 0
+
+
+func check(cond: bool, what: String) -> void:
+	if cond:
+		passed += 1
+		print("PASS ", what)
+	else:
+		failed += 1
+		print("FAIL ", what)
+
+
+func _ready() -> void:
+	_identity()
+	_setting()
+	await _panel()
+	_reactions()
+	print("v0.9.37 checks: %d passed, %d failed" % [passed, failed])
+	get_tree().quit(1 if failed > 0 else 0)
+
+
+func _identity() -> void:
+	var dir := String(ProjectSettings.get_setting("application/config/custom_user_dir_name"))
+	check(dir == "MalevolentMeatMaster_v0937" and GameState.SAVE_PATH == "user://meatmaster_v0937_save.json", "this build keeps its own save folder and file")
+	var e: Array = GameState.OLD_SAVES[GameState.OLD_SAVES.find_custom(func(x): return str(x[0]) == "v0.9.36")]
+	check(str(GameState.OLD_SAVES[0][0]) == "v0.9.36" and str(e[2]) == "meatmaster_v0936_save.json" and e.size() == 5 and int(e[4]) == 3, "a v0.9.36 save is offered, slot by slot")
+	check(Wiki._version() == "v0.9.37", "the guide is for this build")
+	var mm := (load("res://scenes/main_menu.tscn") as PackedScene).instantiate()
+	check((mm.get_node("Footer") as Label).text.begins_with(Wiki._version()), "the main menu says this build")
+	mm.free()
+
+
+func _setting() -> void:
+	var style0 := Settings.flame_style
+	var q0 := Settings.fire_quality
+	var fresh: Node = (load("res://scripts/autoload/settings.gd") as GDScript).new()
+	check(int(fresh.flame_style) == 1, "a fresh install starts on the new flames")
+	fresh.free()
+	Settings.flame_style = 1
+	Settings.fire_quality = 3
+	Settings.apply()
+	check(FireSim.STYLE == 7 and FireSim.BRAID == 2 and FireSim.FLOW_LOOK > 0.0, "NEW FLAMES on LIVE ULTRA: licks and gouts, woven by the renderer, shaped by flow")
+	Settings.fire_quality = 2
+	Settings.apply()
+	check(FireSim.STYLE == 7, "and on LIVE HIGH")
+	Settings.fire_quality = 1
+	Settings.apply()
+	check(FireSim.STYLE == 0, "LIVE LOW keeps the old flames")
+	Settings.fire_quality = 3
+	Settings.flame_style = 0
+	Settings.apply()
+	check(FireSim.STYLE == 0, "OLD FLAMES: the fire as it was")
+	Settings.save()
+	var cf := ConfigFile.new()
+	cf.load(Settings.PATH)
+	check(int(cf.get_value("video", "flame_style", -1)) == 0, "the choice is kept in the settings file")
+	Settings.flame_style = style0
+	Settings.fire_quality = q0
+	Settings.apply()
+	Settings.save()
+
+
+func _panel() -> void:
+	var style0 := Settings.flame_style
+	var panel: SettingsPanel = load("res://scenes/ui/settings_panel.tscn").instantiate()
+	add_child(panel)
+	await get_tree().process_frame
+	var opt := panel.find_child("FlameStyle", true, false) as OptionButton
+	check(opt != null and opt.item_count == 2 and opt.get_item_text(0) == "NEW FLAMES" and opt.get_item_text(1) == "OLD FLAMES", "Settings offers NEW FLAMES and OLD FLAMES beside FIRE EFFECTS")
+	if opt:
+		check(opt.get_parent() == panel.fire_option.get_parent() and opt.tooltip_text.contains("before v0.9.37"), "on the FIRE EFFECTS row, with what each is")
+		opt.item_selected.emit(1)
+		check(Settings.flame_style == 0, "picking OLD FLAMES sets it")
+		opt.item_selected.emit(0)
+		check(Settings.flame_style == 1, "and NEW FLAMES sets it back")
+	panel.queue_free()
+	Settings.set_value("flame_style", style0)
+
+
+func _reactions() -> void:
+	var missing := []
+	for id in RunReactions.NAMES:
+		if not FireSim.REACT_KIND.has(id):
+			missing.append(id)
+	check(missing.is_empty(), "every reaction has a shape in the fire %s" % str(missing))
+	var kinds := {}
+	for id in FireSim.REACT_KIND:
+		kinds[int(FireSim.REACT_KIND[id])] = true
+	check(kinds.size() >= 10, "ten different shapes among the eleven (%d; Isotope arc borrows the jolt's bolt)" % kinds.size())
+	check(FireSim.RX_SIZE >= 2.0 and FireSim.RX_LIFE >= 1.2 and FireSim.RX_MAX == 8, "larger (x%.1f the old burst), longer (%.1f s) and up to eight at once" % [FireSim.RX_SIZE, FireSim.RX_LIFE])
+	var sh := FileAccess.get_file_as_string("res://shaders/fire/fire_render.gdshader")
+	check(sh.contains("uniform vec4 rx[8]") and sh.contains("vec4 react_shape("), "the renderer draws them")

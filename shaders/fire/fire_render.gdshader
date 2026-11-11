@@ -49,9 +49,9 @@ uniform float front_gain = 0.0;
 uniform int react_kind = 0;                // the old fuel's reaction where the new fuel overruns it: 1 specks, 2 arcs, 3 flare, 4 flash, 5 glow
 uniform vec3 react_col = vec3(1.0);
 uniform int old_slot = 0;
-uniform vec4 rx[4];                        // reactions going off: x, y (cells), radius (cells), age 0..1
-uniform vec4 rx_kind = vec4(0.0);
-uniform vec3 rx_col[4];
+uniform vec4 rx[8];                        // reactions going off: x, y (cells), radius (cells), age 0..1
+uniform float rx_kind[8];
+uniform vec3 rx_col[8];
 uniform float react_t = 9.0;               // seconds since the new fuel lit
 uniform vec4 lick_lag = vec4(0.0);          // how far the aim has turned since fire now at 1/3, 2/3, 3/3 and 4/3 of the range left the gun (radians)
 uniform int lane_n = 1;                    // how many fuels are firing, and which tank slots
@@ -379,12 +379,12 @@ void fragment() {
 	}
 	// reactions going off on mutants (and where they jump to): each has its own shape and colour, so they
 	// tell apart at a glance; drawn over the fire in the fuel's colour (not added as white)
-	for (int q = 0; q < 4; q++) {
+	for (int q = 0; q < 8; q++) {
 		vec4 e = rx[q];
 		if (e.w < 1.0 && e.z > 0.0) {
 			vec2 rel = UV * grid - e.xy;
 			if (abs(rel.x) < e.z * 2.2 && abs(rel.y) < e.z * 2.6) {
-				int kq = int((q == 0 ? rx_kind.x : (q == 1 ? rx_kind.y : (q == 2 ? rx_kind.z : rx_kind.w))) + 0.5);
+				int kq = int(rx_kind[q] + 0.5);
 				vec4 ra = react_shape(kq, rx_col[q], rel, e.z, e.w, floor(UV * grid));
 				float amt = clamp(ra.a, 0.0, 1.0);
 				outc.rgb = mix(outc.rgb, ra.rgb, amt);

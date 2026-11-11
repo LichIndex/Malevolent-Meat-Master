@@ -47,6 +47,7 @@ var save_slot := 1
 ## v0.9.4: the rig wears its fuels' styles (each tank its own fuel's; the gun, hose and rack the
 ## loaded tank's). Off, every part keeps the neutral look.
 var rig_styles := true
+var flame_style := 1                 # v0.9.37: 1 = the new flames (licks and rolling gouts on wide cones, woven fuels, reaction shapes), 0 = classic
 
 var _fps_layer: CanvasLayer
 var _fps_label: Label
@@ -83,6 +84,7 @@ func read_config(cf: ConfigFile) -> void:
 	production_map = bool(cf.get_value("ui", "production_map", production_map))
 	save_slot = clampi(int(cf.get_value("game", "save_slot", save_slot)), 1, 3)
 	rig_styles = bool(cf.get_value("video", "rig_styles", rig_styles))
+	flame_style = clampi(int(cf.get_value("video", "flame_style", flame_style)), 0, 1)
 
 
 func set_value(key: String, value) -> void:
@@ -98,6 +100,7 @@ func apply() -> void:
 	var bus := AudioServer.get_bus_index("Master")
 	AudioServer.set_bus_volume_db(bus, linear_to_db(maxf(volume, 0.0001)))
 	AudioServer.set_bus_mute(bus, volume <= 0.001)
+	FireSim.STYLE = 7 if flame_style == 1 and fire_quality >= 2 else 0          # v0.9.37 (LIVE LOW keeps the old flames: its cells are too coarse for licks)
 	_apply_frame_pacing()
 	if DisplayServer.get_name() == "headless" or OS.get_name() == "Web":
 		return
@@ -270,6 +273,7 @@ func save() -> void:
 	cf.set_value("ui", "production_map", production_map)
 	cf.set_value("game", "save_slot", save_slot)
 	cf.set_value("video", "rig_styles", rig_styles)
+	cf.set_value("video", "flame_style", flame_style)
 	cf.save(PATH)
 
 
