@@ -50,7 +50,7 @@ var mut_rng := RandomNumberGenerator.new()
 var flare_rng := RandomNumberGenerator.new()  # flare-up rolls (their own, so nothing else shifts)
 var flares := 0                               # units that flared this run
 var flare_tries := 0                          # units that could have (landed in range)
-var cond := {"vol": 0, "hot": 0, "land": 0, "c220": 0, "c280": 0, "far": 0, "elite": 0}   # lab: how often each condition holds
+var cond := {"vol": 0, "hot": 0, "land": 0, "c220": 0, "c280": 0, "far": 0, "elite": 0, "f3": 0, "f5": 0, "f8": 0, "s20": 0, "s33": 0, "d350": 0, "d400": 0, "d450": 0, "d500": 0, "d550": 0, "d600": 0, "front": 0}   # lab: how often each condition holds
 var boss_rng := RandomNumberGenerator.new()   # v0.9.3: map bosses (their own rolls, so the waves stay as they were)
 var boss: Enemy = null                        # the boss alive, if any
 var boss_kills := 0
@@ -548,6 +548,18 @@ func _on_units_fired(units: int, tank: int) -> void:
 	var flared := false                    # this volley flared (one roll a volley, made at its first close target)
 	var flare_rolled := false
 	cond["vol"] += units
+	var _ds := PackedFloat32Array()            # every live mutant's gap to the muzzle, nearest first
+	for e0 in enemies:
+		if not e0.dead:
+			_ds.append(((e0.position + e0.hit_offset) - origin).length() - e0.radius)
+	_ds.sort()
+	var _n := _ds.size()
+	var _k := {"f3": 3, "f5": 5, "f8": 8, "s20": maxi(3, ceili(_n * 0.2)), "s33": maxi(3, ceili(_n * 0.33))}
+	var _th := {}
+	for kk in _k:
+		_th[kk] = _ds[mini(_n, int(_k[kk])) - 1] if _n > 0 else 0.0
+	var front_k := maxi(Balance.FRONT_N, ceili(_n * Balance.FRONT_SHARE))
+	var front_th := (_ds[mini(_n, front_k) - 1] if _n > 0 and front_k > 0 else -1.0)
 	if player.thrower.heat >= player.thrower.heat_cap * 0.5:
 		cond["hot"] += units
 	var hits := []
@@ -562,6 +574,16 @@ func _on_units_fired(units: int, tank: int) -> void:
 		if dist > e.radius and off > half + atan2(e.radius, dist):
 			continue
 		cond["land"] += units
+		var gap := dist - e.radius
+		var is_front := front_k > 0 and gap <= front_th + 0.01
+		if is_front:
+			cond["front"] += units
+		for kk in _th:
+			if gap <= float(_th[kk]) + 0.01:
+				cond[kk] += units
+		for dd in [350, 400, 450, 500, 550, 600]:
+			if dist >= float(dd):
+				cond["d%d" % dd] += units
 		if dist <= 220.0 + e.radius:
 			cond["c220"] += units
 		if dist <= 280.0 + e.radius:
@@ -571,11 +593,11 @@ func _on_units_fired(units: int, tank: int) -> void:
 		if e.elite:
 			cond["elite"] += units
 		var dmg := base
-		if near_pct > 0.0 and dist <= near_reach + e.radius:
+		if near_pct > 0.0 and (is_front or (dist <= near_reach + e.radius and (front_k <= 0 or Balance.FRONT_UNION))):
 			dmg *= 1.0 + near_pct
-		if far > 0.0 and dist >= 300.0:
+		if far > 0.0 and dist >= Balance.FAR_FROM:
 			dmg *= 1.0 + far
-		if close > 0.0 and dist <= 220.0 + e.radius:
+		if close > 0.0 and (is_front or (dist <= 220.0 + e.radius and (front_k <= 0 or Balance.FRONT_UNION))):
 			dmg *= 1.0 + close
 		if mix > 0.0:
 			var nf := 1                              # the fuel landing, and every other fuel burning on it
@@ -586,11 +608,11 @@ func _on_units_fired(units: int, tank: int) -> void:
 		if mark > 0.0 and e.elite:
 			e.mark_until = clock + 5.0
 			e.mark_pow = maxf(e.mark_pow, mark)
-		if bat > 0.0 and dist <= bat_range + e.radius:
+		if bat > 0.0 and (is_front or (dist <= bat_range + e.radius and (front_k <= 0 or Balance.FRONT_UNION))):
 			dmg *= 1.0 + minf(bat_cap, bat * e.stack_count())
 		if elite_b > 0.0 and e.elite:
 			dmg *= 1.0 + elite_b
-		if flare > 0.0 and dist <= Balance.FLARE_RANGE + e.radius:      # flare-up: a close volley may land double
+		if flare > 0.0 and (is_front or (dist <= Balance.FLARE_RANGE + e.radius and (front_k <= 0 or Balance.FRONT_UNION))):      # flare-up: a close volley may land double
 			if not flare_rolled:
 				flare_rolled = true
 				flare_tries += 1

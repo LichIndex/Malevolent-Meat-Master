@@ -91,6 +91,12 @@ static var REDLINE_FLOW := 0.5
 ## within FLARE_RANGE of the muzzle: on a flare everything that close takes x FLARE_MULT burn from the
 ## volley, and the volley's fuel goes back in the tank (FLARE_REFUND, the share). Lab (flare0933): T5 was
 ## worth +0.32 threat to a Brawler against +0.97 for the other styles; with 6% a piece, +0.89.
+## Lab (v0.9.34): close = the front rank, the nearest max(FRONT_N, share of the pack) mutants (0 and 0: the old distances);
+## long range starts at FAR_FROM px.
+static var FRONT_N := 0
+static var FRONT_SHARE := 0.0
+static var FRONT_UNION := false      # the old distances still count as close too
+static var FAR_FROM := 300.0
 static var LAB_TEMPER := 0                  # lab only: temper level on every Malevolent part
 const FLARE_SETS := ["grease", "deep_fryer"]
 static var FLARE_T5 := 0.06

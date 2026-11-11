@@ -36,7 +36,7 @@ const COLUMNS := ["id", "seed", "dest", "dial", "end", "time", "threat", "kills"
 	# v0.9.3: bosses killed; v0.9.4: fuel reactions ("id:n|...")
 	"bosses", "reactions",
 	# v0.9.9 lab: the longest stretch of fire
-	"max_hold", "flares", "flare_tries", "c_vol", "c_hot", "c_land", "c220", "c280", "c_far", "c_elite"]
+	"max_hold", "flares", "flare_tries", "c_vol", "c_hot", "c_land", "c220", "c280", "c_far", "c_elite", "c_f3", "c_f5", "c_f8", "c_s20", "c_s33", "c_d350", "c_d400", "c_d450", "c_d500", "c_d550", "c_d600", "c_front"]
 
 var jobs: Array = []
 var job_i := -1
@@ -165,7 +165,7 @@ func _record(end: String) -> void:
 	row.append_array([run.mutagen, run.mutators.size(), "|".join(PackedStringArray(q.map(func(v): return str(v)))), t4, keys, sp, fried,
 		"|".join(PackedStringArray(run.lo.get("lanes", []))), run.boss_kills,
 		"|".join(PackedStringArray(run.reactions.counts.keys().map(func(k): return "%s:%d" % [k, int(run.reactions.counts[k])]))) if run.reactions else "",
-		"%.1f" % float(s.get("max_hold", 0.0)), run.flares, run.flare_tries, run.cond["vol"], run.cond["hot"], run.cond["land"], run.cond["c220"], run.cond["c280"], run.cond["far"], run.cond["elite"]])
+		"%.1f" % float(s.get("max_hold", 0.0)), run.flares, run.flare_tries, run.cond["vol"], run.cond["hot"], run.cond["land"], run.cond["c220"], run.cond["c280"], run.cond["far"], run.cond["elite"], run.cond["f3"], run.cond["f5"], run.cond["f8"], run.cond["s20"], run.cond["s33"], run.cond["d350"], run.cond["d400"], run.cond["d450"], run.cond["d500"], run.cond["d550"], run.cond["d600"], run.cond["front"]])
 	out.store_line(",".join(PackedStringArray(row.map(func(v): return str(v)))))
 	out.flush()
 	_ran += 1
