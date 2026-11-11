@@ -35,6 +35,8 @@ const SOLD_GUIDE_X := 792.0           # v0.9.36: GUIDE and MENU once the EMPORIU
 const SOLD_MENU_X := 915.0
 const MENU_X := 818.0                 # v0.9.8: GUIDE and MENU share the row's end (no LOOT, no GUN)
 var cat_panel: CatPanel
+var _hold_btn: Button
+var eb_hold := false                 # v0.9.38: the countdown is held (HOLD 8-BALL)
 var _eb_t := 8.0                     # v0.7.7: the Magic 8-Ball's countdown
 var game_menu: GameMenu
 
@@ -43,6 +45,7 @@ const CURRENCY_NAMES := {"cash": "Energy Sprinkles"}      # v0.9.26: Shards and 
 
 func _ready() -> void:
 	theme = UITheme.get_theme()
+	_eb_t = GameState.eightball_delay()      # v0.9.38: the first countdown uses the wait you set too
 	set_anchors_preset(Control.PRESET_FULL_RECT)
 	var bg := TextureRect.new()
 	bg.texture = Art.texture("bg_smokehouse")
@@ -83,8 +86,22 @@ func _ready() -> void:
 	_go.position = Vector2(1032.0 - GO_WIDTH, 6)   # v0.6.2: 772 / 260 (was 782 / 250); the shorter cash label makes room
 	_go.size = Vector2(GO_WIDTH, 44)
 	_go.clip_text = true
-	_go.pressed.connect(_on_go)
+	_go.pressed.connect(_go_pressed)
 	add_child(_go)
+	# v0.9.38: HOLD stops the 8-Ball's countdown (and FIGHT is then your own run) until you resume
+	_hold_btn = UITheme.button("HOLD 8-BALL")
+	_hold_btn.name = "HoldButton"
+	_hold_btn.position = Vector2(624, 10)
+	_hold_btn.size = Vector2(142, 36)
+	_hold_btn.clip_text = true
+	_hold_btn.add_theme_font_size_override("font_size", 14)
+	_hold_btn.visible = false
+	_hold_btn.pressed.connect(func():
+		eb_hold = not eb_hold
+		_eb_t = GameState.eightball_delay()
+		_refresh())
+	add_child(_hold_btn)
+	GameState.eb_told.connect(func(_t): Sfx.play("meow", -4.0))
 
 	_tabs = TabContainer.new()
 	_tabs.position = Vector2(8, 56)
@@ -255,20 +272,50 @@ func _refresh_tabs() -> void:
 ## starts a Shoggoth run at the turf of the faction with the lowest reputation.
 func _process(delta: float) -> void:
 	if not GameState.eightball_on() or GameState.gauntlet_armed:
-		_eb_t = Balance.EIGHTBALL_DELAY
+		_eb_t = GameState.eightball_delay()
 		return
-	if game_menu.visible:
+	if game_menu.visible or eb_hold or eb_waiting():
 		return
 	var before := int(ceil(_eb_t))
 	_eb_t -= delta
 	if int(ceil(_eb_t)) != before:
 		_refresh()
 	if _eb_t <= 0.0:
-		_eb_t = Balance.EIGHTBALL_DELAY
-		if GameState.eightball_start() == "":          # v0.8.4: nothing to do (it switched itself off)
-			_refresh()
-			return
-		_on_go()
+		_eb_go()
+
+
+## v0.9.38: the countdown waits while you type (a custom order's name, a loadout's, a filter) or have a
+## drop-down list open. (Only the menu used to pause it.)
+func eb_waiting() -> bool:
+	var fo := get_viewport().gui_get_focus_owner()
+	if fo is LineEdit or fo is TextEdit:
+		return true
+	for w in get_viewport().get_embedded_subwindows():
+		if w is Popup and w.visible:
+			return true
+	return false
+
+
+## The 8-Ball's next run, now (the countdown's end, or FIGHT pressed while it counts).
+func _eb_go() -> void:
+	_eb_t = GameState.eightball_delay()
+	if GameState.eightball_start() == "":          # v0.8.4: nothing to do (it switched itself off)
+		_refresh()
+		return
+	_on_go()
+
+
+## v0.9.38: FIGHT. A message the 8-Ball left is cleared by the first click. While the 8-Ball counts down
+## the click is GO NOW (its run, its Shoggoth); with the 8-Ball off, held, or the Gauntlet armed it's your run.
+func _go_pressed() -> void:
+	if GameState.eb_notice != "":
+		GameState.clear_eb_notice()
+		_refresh()
+		return
+	if GameState.eightball_on() and not eb_hold and not GameState.gauntlet_armed:
+		_eb_go()
+		return
+	_on_go()
 
 
 ## B switches the 8-Ball on and off (once it's hired).
@@ -277,7 +324,8 @@ func toggle_eightball() -> void:
 		toast("No Magic 8-Ball yet: hire one on the AUTOMATION tab", UITheme.TEXT_DIM)
 		return
 	GameState.set_eightball(not GameState.eightball_on())
-	_eb_t = Balance.EIGHTBALL_DELAY
+	_eb_t = GameState.eightball_delay()
+	eb_hold = false
 	toast(("Magic 8-Ball on: next run at %s (B stops it)" % WorldDB.DESTINATIONS[GameState.eightball_dest()]["name"]) if GameState.eightball_on() else "Magic 8-Ball off",
 		UITheme.ACCENT if GameState.eightball_on() else UITheme.TEXT)
 	_refresh()
@@ -324,8 +372,24 @@ func _refresh() -> void:
 	if GameState.eightball_on() and not GameState.gauntlet_armed:
 		# v0.7.7: the Magic 8-Ball's countdown
 		go_text = "8-BALL: %s IN %d" % [String(WorldDB.DESTINATIONS[GameState.eightball_dest_cached()]["name"]).to_upper(), int(ceil(_eb_t))]     # v0.8.6: cached
+		if eb_hold:
+			go_text = "HELD. " + ("GAUNTLET: " if GameState.gauntlet_armed else "FIGHT: ") + String(WorldDB.DESTINATIONS[GameState.destination]["name"]).to_upper()
+		elif eb_waiting():
+			go_text = "8-BALL WAITS: YOU'RE BUSY"
+	if GameState.eightball_on() and GameState.gauntlet_armed:
+		go_text = "GAUNTLET (8-BALL WAITS): " + String(WorldDB.DESTINATIONS[GameState.destination]["name"]).to_upper()
+	if _hold_btn:
+		_hold_btn.visible = GameState.eightball_on()
+		_hold_btn.text = "RESUME 8-BALL" if eb_hold else "HOLD 8-BALL"
+		_hold_btn.modulate = Color(1.25, 1.1, 0.6) if eb_hold else Color.WHITE
+		_hold_btn.tooltip_text = "The 8-Ball's countdown is held: FIGHT starts your own run. Click to let it go on." if eb_hold \
+			else "Hold the 8-Ball's countdown (it also waits while you type or have a list open). While it counts, FIGHT is GO NOW."
+	var notice := GameState.eb_notice
+	if notice != "":
+		go_text = "! " + notice.replace("The Magic 8-Ball ", "8-BALL ").replace("Magic 8-Ball: ", "").to_upper()
 	_go.icon = Art.frame_texture("icon_shoggoth" if GameState.remote_on or GameState.eightball_on() else "icon_flame")     # v0.7.3: the Shoggoth will drive (Map tab)
-	_go.tooltip_text = ("Shoggoth Remote Control is on: it drives the pig and eats 1 cut of meat in 5 (AUTOMATION tab to change it; [R] in the run hands the controls back)." if GameState.remote_on
+	_go.modulate = Color(1.3, 1.15, 0.6) if notice != "" else Color.WHITE
+	_go.tooltip_text = (notice + "\n(Click to clear this message.)") if notice != "" else ("Shoggoth Remote Control is on: it drives the pig and eats 1 cut of meat in 5 (AUTOMATION tab to change it; [R] in the run hands the controls back)." if GameState.remote_on
 		else "Start the run (the Map tab picks where; the AUTOMATION tab can hand the pig to the Shoggoth).")
 	if _go.text != go_text:
 		_go.text = go_text
@@ -424,6 +488,8 @@ func _unhandled_input(event: InputEvent) -> void:
 ## control" key: once a tab or button had focus, Tab moved the focus instead of opening the
 ## sheet. (Not while typing a loadout name, where C is just a letter.)
 func _input(event: InputEvent) -> void:
+	if (event is InputEventMouseButton or event is InputEventKey) and event.is_pressed():
+		GameState.away_touch()                # v0.9.38: you're here (the AUTOMATION tab's "while you were away")
 	if not game_menu.visible and event.is_action_pressed("eightball"):
 		var fo := get_viewport().gui_get_focus_owner()
 		if not (fo is LineEdit or fo is TextEdit):

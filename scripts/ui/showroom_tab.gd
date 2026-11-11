@@ -417,17 +417,20 @@ func _order(k: PanelKit, ad: Dictionary, col: Color) -> void:
 	lf.pressed.connect(_on_filter.bind(ad["id"]))
 	row.add_child(lf)
 	if not GameState.eightball.is_empty():
-		var auto: bool = bool(GameState.eightball.get("auto_equip", false))
-		var ae := UITheme.button("AUTO-EQUIP: %s" % ("ON" if auto else "OFF"))
+		# v0.9.38: WEAR marks this build (once ordered) as the one the 8-Ball dresses you for; AUTO-EQUIP is gone
+		var on_order: bool = GameState.orders().any(func(o): return String(o.get("ad", "")) == String(ad["id"]) and int(o.get("for", 0)) == 0)
+		var auto: bool = on_order and GameState.is_wear_order({"ad": String(ad["id"]), "for": 0})
+		var ae := UITheme.button("WEAR IT: %s" % ("ON" if auto else "OFF"))
 		ae.name = "AutoEquip"
+		ae.disabled = not on_order
 		ae.toggle_mode = true
 		ae.set_pressed_no_signal(auto)
 		ae.custom_minimum_size = Vector2(0, 42)
 		ae.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		ae.add_theme_font_size_override("font_size", 15)
-		ae.tooltip_text = "On: after each run the 8-Ball equips the best you have for its order, until you wear the whole ad. New loot the order wants is always locked, and put on when it's the best for the ad."
+		ae.tooltip_text = "On: the 8-Ball puts this build's best kit on you before and after its runs (one build at a time; order it first). Off: it never touches your kit; the order's parts are locked and kept in its saved loadout."
 		ae.pressed.connect(func():
-			GameState.set_eightball_auto_equip(not bool(GameState.eightball.get("auto_equip", false)))
+			GameState.set_wear("" if GameState.is_wear_order({"ad": String(ad["id"]), "for": 0}) else String(ad["id"]))
 			Sfx.play("ui_click", -8.0)
 			_rebuild())
 		row.add_child(ae)

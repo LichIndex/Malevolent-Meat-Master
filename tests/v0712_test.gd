@@ -63,10 +63,10 @@ func _frames(n := 2) -> void:
 func _identity() -> void:
 	var dir := String(ProjectSettings.get_setting("application/config/custom_user_dir_name"))
 	# (v0.8.0 runs these checks too)
-	check(dir in ["MalevolentMeatMaster_v0712", "MalevolentMeatMaster_v080", "MalevolentMeatMaster_v081", "MalevolentMeatMaster_v082", "MalevolentMeatMaster_v083", "MalevolentMeatMaster_v084", "MalevolentMeatMaster_v085", "MalevolentMeatMaster_v086", "MalevolentMeatMaster_v087", "MalevolentMeatMaster_v088", "MalevolentMeatMaster_v089", "MalevolentMeatMaster_v090", "MalevolentMeatMaster_v091", "MalevolentMeatMaster_v092", "MalevolentMeatMaster_v093", "MalevolentMeatMaster_v094", "MalevolentMeatMaster_v095", "MalevolentMeatMaster_v096", "MalevolentMeatMaster_v097", "MalevolentMeatMaster_v098", "MalevolentMeatMaster_v099", "MalevolentMeatMaster_v0910", "MalevolentMeatMaster_v0911", "MalevolentMeatMaster_v0912", "MalevolentMeatMaster_v0913", "MalevolentMeatMaster_v0914", "MalevolentMeatMaster_v0915", "MalevolentMeatMaster_v0916", "MalevolentMeatMaster_v0917", "MalevolentMeatMaster_v0918", "MalevolentMeatMaster_v0919", "MalevolentMeatMaster_v0920", "MalevolentMeatMaster_v0921", "MalevolentMeatMaster_v0922", "MalevolentMeatMaster_v0923", "MalevolentMeatMaster_v0924", "MalevolentMeatMaster_v0925", "MalevolentMeatMaster_v0926", "MalevolentMeatMaster_v0927", "MalevolentMeatMaster_v0928", "MalevolentMeatMaster_v0929", "MalevolentMeatMaster_v0930", "MalevolentMeatMaster_v0931", "MalevolentMeatMaster_v0932", "MalevolentMeatMaster_v0933", "MalevolentMeatMaster_v0934", "MalevolentMeatMaster_v0935", "MalevolentMeatMaster_v0936", "MalevolentMeatMaster_v0937"] and GameState.SAVE_PATH == "user://meatmaster_%s_save.json" % dir.trim_prefix("MalevolentMeatMaster_"), "this build keeps its own save folder and file")
+	check(dir in ["MalevolentMeatMaster_v0712", "MalevolentMeatMaster_v080", "MalevolentMeatMaster_v081", "MalevolentMeatMaster_v082", "MalevolentMeatMaster_v083", "MalevolentMeatMaster_v084", "MalevolentMeatMaster_v085", "MalevolentMeatMaster_v086", "MalevolentMeatMaster_v087", "MalevolentMeatMaster_v088", "MalevolentMeatMaster_v089", "MalevolentMeatMaster_v090", "MalevolentMeatMaster_v091", "MalevolentMeatMaster_v092", "MalevolentMeatMaster_v093", "MalevolentMeatMaster_v094", "MalevolentMeatMaster_v095", "MalevolentMeatMaster_v096", "MalevolentMeatMaster_v097", "MalevolentMeatMaster_v098", "MalevolentMeatMaster_v099", "MalevolentMeatMaster_v0910", "MalevolentMeatMaster_v0911", "MalevolentMeatMaster_v0912", "MalevolentMeatMaster_v0913", "MalevolentMeatMaster_v0914", "MalevolentMeatMaster_v0915", "MalevolentMeatMaster_v0916", "MalevolentMeatMaster_v0917", "MalevolentMeatMaster_v0918", "MalevolentMeatMaster_v0919", "MalevolentMeatMaster_v0920", "MalevolentMeatMaster_v0921", "MalevolentMeatMaster_v0922", "MalevolentMeatMaster_v0923", "MalevolentMeatMaster_v0924", "MalevolentMeatMaster_v0925", "MalevolentMeatMaster_v0926", "MalevolentMeatMaster_v0927", "MalevolentMeatMaster_v0928", "MalevolentMeatMaster_v0929", "MalevolentMeatMaster_v0930", "MalevolentMeatMaster_v0931", "MalevolentMeatMaster_v0932", "MalevolentMeatMaster_v0933", "MalevolentMeatMaster_v0934", "MalevolentMeatMaster_v0935", "MalevolentMeatMaster_v0936", "MalevolentMeatMaster_v0937", "MalevolentMeatMaster_v0938"] and GameState.SAVE_PATH == "user://meatmaster_%s_save.json" % dir.trim_prefix("MalevolentMeatMaster_"), "this build keeps its own save folder and file")
 	var e: Array = GameState.OLD_SAVES.filter(func(x): return str(x[0]) == "v0.7.11")[0]
-	check(str(GameState.OLD_SAVES[0][0]) in ["v0.7.11", "v0.7.12", "v0.8.0", "v0.8.1", "v0.8.2", "v0.8.3", "v0.8.4", "v0.8.5", "v0.8.6", "v0.8.7", "v0.8.8", "v0.8.9", "v0.9.0", "v0.9.1", "v0.9.2", "v0.9.3", "v0.9.4", "v0.9.5", "v0.9.6", "v0.9.7", "v0.9.8", "v0.9.9", "v0.9.10", "v0.9.11", "v0.9.12", "v0.9.13", "v0.9.14", "v0.9.15", "v0.9.16", "v0.9.17", "v0.9.18", "v0.9.19", "v0.9.20", "v0.9.21", "v0.9.22", "v0.9.23", "v0.9.24", "v0.9.25", "v0.9.26", "v0.9.27", "v0.9.28", "v0.9.29", "v0.9.30", "v0.9.31", "v0.9.32", "v0.9.33", "v0.9.34", "v0.9.35", "v0.9.36"] and e.size() == 5 and int(e[4]) == 3, "a v0.7.11 save is offered, slot by slot")
-	check(Wiki._version() in ["v0.7.12", "v0.8.0", "v0.8.1", "v0.8.2", "v0.8.3", "v0.8.4", "v0.8.5", "v0.8.6", "v0.8.7", "v0.8.8", "v0.8.9", "v0.9.0", "v0.9.1", "v0.9.2", "v0.9.3", "v0.9.4", "v0.9.5", "v0.9.6", "v0.9.7", "v0.9.8", "v0.9.9", "v0.9.10", "v0.9.11", "v0.9.12", "v0.9.13", "v0.9.14", "v0.9.15", "v0.9.16", "v0.9.17", "v0.9.18", "v0.9.19", "v0.9.20", "v0.9.21", "v0.9.22", "v0.9.23", "v0.9.24", "v0.9.25", "v0.9.26", "v0.9.27", "v0.9.28", "v0.9.29", "v0.9.30", "v0.9.31", "v0.9.32", "v0.9.33", "v0.9.34", "v0.9.35", "v0.9.36", "v0.9.37"], "the guide is for this build")
+	check(str(GameState.OLD_SAVES[0][0]) in ["v0.7.11", "v0.7.12", "v0.8.0", "v0.8.1", "v0.8.2", "v0.8.3", "v0.8.4", "v0.8.5", "v0.8.6", "v0.8.7", "v0.8.8", "v0.8.9", "v0.9.0", "v0.9.1", "v0.9.2", "v0.9.3", "v0.9.4", "v0.9.5", "v0.9.6", "v0.9.7", "v0.9.8", "v0.9.9", "v0.9.10", "v0.9.11", "v0.9.12", "v0.9.13", "v0.9.14", "v0.9.15", "v0.9.16", "v0.9.17", "v0.9.18", "v0.9.19", "v0.9.20", "v0.9.21", "v0.9.22", "v0.9.23", "v0.9.24", "v0.9.25", "v0.9.26", "v0.9.27", "v0.9.28", "v0.9.29", "v0.9.30", "v0.9.31", "v0.9.32", "v0.9.33", "v0.9.34", "v0.9.35", "v0.9.36", "v0.9.37"] and e.size() == 5 and int(e[4]) == 3, "a v0.7.11 save is offered, slot by slot")
+	check(Wiki._version() in ["v0.7.12", "v0.8.0", "v0.8.1", "v0.8.2", "v0.8.3", "v0.8.4", "v0.8.5", "v0.8.6", "v0.8.7", "v0.8.8", "v0.8.9", "v0.9.0", "v0.9.1", "v0.9.2", "v0.9.3", "v0.9.4", "v0.9.5", "v0.9.6", "v0.9.7", "v0.9.8", "v0.9.9", "v0.9.10", "v0.9.11", "v0.9.12", "v0.9.13", "v0.9.14", "v0.9.15", "v0.9.16", "v0.9.17", "v0.9.18", "v0.9.19", "v0.9.20", "v0.9.21", "v0.9.22", "v0.9.23", "v0.9.24", "v0.9.25", "v0.9.26", "v0.9.27", "v0.9.28", "v0.9.29", "v0.9.30", "v0.9.31", "v0.9.32", "v0.9.33", "v0.9.34", "v0.9.35", "v0.9.36", "v0.9.37", "v0.9.38"], "the guide is for this build")
 	var mm := (load("res://scenes/main_menu.tscn") as PackedScene).instantiate()
 	check((mm.get_node("Footer") as Label).text.begins_with(Wiki._version()), "the main menu says this build")
 	mm.free()
@@ -246,18 +246,17 @@ func _after_run() -> void:
 	var od: Dictionary = r.get("order", {})
 	check(G.is_locked(G.find_item(int(good["uid"]))) and G.is_locked(G.find_item(int(junk["uid"]))) and not G.is_locked(G.find_item(int(other["uid"]))), "new loot the order wants is locked (not the Fan)")
 	check(int(od.get("locked", 0)) == 2, "the result says 2 locked")
-	check(int(G.equipped["nozzle"]) == int(good["uid"]) and int(G.equipped["pump"]) == int(junk["uid"]), "and put on (EQUIP BEST AFTER EACH RUN is on)")
-	check(not (od.get("on", []) as Array).is_empty(), "the result lists what went on")
-	# with it off: only new loot it wants goes on
-	G.set_eightball_auto_equip(false)
+	# v0.9.38: with no build marked WEAR the kit isn't touched (v0.7.12 put the new loot on; the old switch, off, still did)
+	check(int(G.equipped["nozzle"]) != int(good["uid"]) and int(G.equipped["pump"]) != int(junk["uid"]) and (od.get("on", []) as Array).is_empty(), "v0.9.38: no build marked WEAR, so nothing is put on")
+	G.set_wear("grease_bomber")
+	check(int(G.equipped["nozzle"]) == int(good["uid"]) and int(G.equipped["pump"]) == int(junk["uid"]), "marking it WEAR puts its best kit on")
 	var shroud_old := int(G.equipped["shroud"])
 	var vent := G.make_item("shroud_vent_t4", 3, [], "")
 	var r2 := _result([vent])
-	G.equipped["nozzle"] = int(other["uid"])                     # (something it would change if re-equipping everything)
+	G.equipped["nozzle"] = int(other["uid"])                     # (something that isn't the build's)
 	G.bank_run(r2)
-	check(int(G.equipped["shroud"]) == int(vent["uid"]) and int(G.equipped["shroud"]) != shroud_old, "with it off, the new Vent Cowl still goes on")
-	check(int(G.equipped["nozzle"]) == int(other["uid"]), "but nothing else is changed")
-	G.set_eightball_auto_equip(true)
+	check(int(G.equipped["shroud"]) == int(vent["uid"]) and int(G.equipped["shroud"]) != shroud_old, "marked WEAR, the new Vent Cowl goes on after the run")
+	check(int(G.equipped["nozzle"]) == int(good["uid"]), "and the rest of its best kit with it")
 	# matched: the queue moves on
 	G.new_game()
 	_open_all()
@@ -328,7 +327,13 @@ func _overseer() -> void:
 	var cash_list := opts.map(func(o): return int(o["cost"].get("cash", 0)))
 	var sorted_l := cash_list.duplicate()
 	sorted_l.sort()
-	check(cash_list == sorted_l, "cheapest first")
+	var by_group := true                          # v0.9.38: its groups in order, the cheapest first within a group
+	for oi in range(1, opts.size()):
+		var ga: int = G.overseer_order().find(String(opts[oi - 1]["cat"]))
+		var gb: int = G.overseer_order().find(String(opts[oi]["cat"]))
+		if ga > gb or (ga == gb and int(cash_list[oi - 1]) > int(cash_list[oi])):
+			by_group = false
+	check(by_group and sorted_l.size() == cash_list.size(), "its groups in order, the cheapest first within a group (v0.9.38; cheapest first of all before)")
 	# the reserve
 	G.cash = 0
 	check(G.overseer_next().is_empty() and G.overseer_buy() == "", "with nothing to spend it buys nothing")
@@ -418,13 +423,12 @@ func _ui_showroom_map() -> void:
 	var ae := sr.find_child("AutoEquip", true, false) as Button
 	ae.pressed.emit()
 	await _frames(3)
-	check(bool(G.eightball["auto_equip"]), "AUTO-EQUIP switches it on (v0.9.35: it starts off)")
-	G.set_eightball_auto_equip(true)
+	check(G.is_wear_order({"ad": "frost_miser", "for": 0}) and String(G.eightball["wear"]) == "frost_miser", "WEAR IT marks the build (v0.9.38; AUTO-EQUIP before)")
 	hub.show_tab(hub.TAB_AUTOMATION)              # v0.8.4: the lists and switches moved off the Map
 	var at: AutomationTab = hub.auto_tab
 	at.show_section("workshop")
 	await _frames(3)
-	check(at.find_child("goal_1", true, false) != null and at.find_child("EightBallAuto", true, false) != null, "the AUTOMATION tab lists the queue and the auto-equip switch")
+	check(at.find_child("goal_1", true, false) != null and at.find_child("EightBallWear", true, false) != null and at.find_child("GoalWear", true, false) != null, "the AUTOMATION tab lists the queue, each build's WEAR and who it dresses you for")
 	(at.find_child("goal_1", true, false).find_child("GoalUp", true, false) as Button).pressed.emit()
 	await _frames(3)
 	check(G.eightball_ad()["id"] == "frost_miser", "UP moves it to the top")

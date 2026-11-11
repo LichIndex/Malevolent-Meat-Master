@@ -11,7 +11,7 @@ signal wallet_changed                # v0.8.3: only amounts changed (Sprinkles, 
 signal notify(text: String, color: Color)
 signal cat_fived(res: Dictionary)          # v0.9.7: the High-Five Machine high-fived a cat
 
-const SAVE_PATH := "user://meatmaster_v0937_save.json"
+const SAVE_PATH := "user://meatmaster_v0938_save.json"
 ## v0.7.10: three save slots. Slot 1 is SAVE_PATH; slots 2 and 3 add "_2" and "_3" before ".json"
 ## (slot_path). The slot last played is remembered in Settings (save_slot).
 const SLOT_COUNT := 3
@@ -117,6 +117,7 @@ var _crew_back := 0                  # cats that came home this advance_time
 
 # v0.7.3: Shoggoth Remote Control (see scripts/run/shoggoth_remote.gd)
 var remote_on := false               # start runs with the Shoggoth driving
+var remote_hurt := 5                 # v0.9.38: the Shoggoth starts the truck at this many HP or fewer (3, 5, 10, 20)
 var remote_truck := -1.0             # when it starts the truck: -1 AUTO, 0 only when hurt, N at threat N
 
 # v0.7.5: the chef cat (Production > Kitchen > CHEF): brews and sauces for a cut of meat sales
@@ -266,6 +267,8 @@ func _hands_work(delta: float) -> void:
 		if _overseer_t >= Balance.OVERSEER_EVERY:
 			_overseer_t = 0.0
 			overseer_buy()
+	if (saving_for > 0 or not hold_mats.is_empty()) and (eightball.is_empty() or not (eightball_on() or bool(eightball.get("crew_farm", false)))):
+		hands_floor_reset()                # v0.9.38
 	if not eightball.is_empty() and (eightball_on() or bool(eightball.get("crew_farm", false))) and not in_run:
 		_goals_t += delta                  # v0.8.4: buy, craft and deliver for the goals now and then
 		if _goals_t >= 5.0:
@@ -306,6 +309,12 @@ func new_game() -> void:
 
 
 func _reset_state() -> void:
+	hands_floor_reset()                  # v0.9.38: nothing saved for, held or said carries into another game
+	eb_notice = ""
+	away = {}
+	away_last = {}
+	_run_goal = {}
+	_eb_run = false
 	cash = 0
 	mats = {"scrap": 0.0, "bits": 0.0, "chem": 0.0}
 	shards = 0
@@ -440,7 +449,7 @@ func save_game() -> void:
 		"custom_ads": custom_ads, "next_custom": next_custom, "showroom": showroom, "showroom_seen": showroom_seen,
 		"target_pick": target_pick, "board": board,
 		"crew": crew, "next_crew_id": next_crew_id,
-		"remote_on": remote_on, "remote_truck": remote_truck,
+		"remote_on": remote_on, "remote_truck": remote_truck, "remote_hurt": remote_hurt,
 		"chef": chef, "chef_acc": _chef_acc, "sale_acc": _sale_acc,
 		"eightball": eightball, "start_dial": start_dial, "run_mutator": run_mutator,
 		"favor": favor, "exotic_blueprints": exotic_blueprints, "exo_mats": exo_mats, "affix_ver": AFFIX_VER, "econ_ver": ECON_VER, "meat_farm": meat_farm,
@@ -518,6 +527,7 @@ func _set_aside(path: String) -> String:
 ## Saves from earlier versions, newest first: label, user folder, file, save version.
 ## Each version keeps its own user folder, so playing one never touches another.
 const OLD_SAVES := [
+	["v0.9.37", "MalevolentMeatMaster_v0937", "meatmaster_v0937_save.json", 3, 3],
 	["v0.9.36", "MalevolentMeatMaster_v0936", "meatmaster_v0936_save.json", 3, 3],
 	["v0.9.35", "MalevolentMeatMaster_v0935", "meatmaster_v0935_save.json", 3, 3],
 	["v0.9.34", "MalevolentMeatMaster_v0934", "meatmaster_v0934_save.json", 3, 3],
@@ -992,6 +1002,7 @@ func _load_data(d: Dictionary) -> bool:
 		_crew_kits_folded = 0
 	remote_on = bool(d.get("remote_on", false))
 	remote_truck = clampf(float(d.get("remote_truck", -1.0)), -1.0, 99.0)
+	remote_hurt = int(d.get("remote_hurt", Balance.REMOTE_HURT_HP)) if REMOTE_HURTS.has(int(d.get("remote_hurt", Balance.REMOTE_HURT_HP))) else Balance.REMOTE_HURT_HP
 	chef = _sanitize_chef(d.get("chef", {}))
 	_chef_acc = clampf(float(d.get("chef_acc", 0.0)), 0.0, 1.0)
 	_sale_acc = clampf(float(d.get("sale_acc", 0.0)), 0.0, 1.0)
@@ -1013,7 +1024,12 @@ func _load_data(d: Dictionary) -> bool:
 			"crew_idle": _idle_from_save(String(eb.get("crew_idle", "help"))),
 			"gauntlet": bool(eb.get("gauntlet", false)), "gauntlet_week": int(eb.get("gauntlet_week", -1)),
 			"temper": bool(eb.get("temper", false)), "tempered": maxi(0, int(eb.get("tempered", 0))),
-			"rr": maxi(0, int(eb.get("rr", 0)))}                                       # v0.9.24: whose turn
+			"rr": maxi(0, int(eb.get("rr", 0))),                                       # v0.9.24: whose turn
+			# v0.9.38: the build you wear, the wait before a run, the stop conditions
+			"wear": String(eb.get("wear", "")),
+			"delay": int(eb.get("delay", 8)) if EB_DELAYS.has(int(eb.get("delay", 8))) else 8,
+			"runs_left": maxi(0, int(eb.get("runs_left", 0))), "stop_after": bool(eb.get("stop_after", false)),
+			"stash_max": int(eb.get("stash_max", 0)) if EB_STASH.has(int(eb.get("stash_max", 0))) else 0, "stash_trim": bool(eb.get("stash_trim", false))}
 		for k in ["fb_adj", "fb_deaths"]:
 			if int(eb.get(k, 0)) > 0:
 				eightball[k] = int(eb[k])
@@ -2155,6 +2171,17 @@ func can_scrap(it: Dictionary) -> bool:
 
 ## v0.6.7: mass scrap leaves keystones alone too (scrap those one at a time). This is the rule for
 ## what scraps by itself (the loot filter, SCRAP JUNK, the 8-Ball): it never takes a keystone.
+## v0.9.38: a part that beats what you wear in its slot, on the lane you wear: a higher tier, or the same
+## tier and a better quality. SCRAP WHAT NO ORDER WANTS spares these.
+func beats_worn(it: Dictionary) -> bool:
+	var worn := find_item(int(equipped.get(item_slot(it), 0)))
+	if worn.is_empty():
+		return true
+	if item_lane(it) != item_lane(worn) or _is_keystone(worn) or is_exotic(worn):
+		return false
+	return item_tier(it) > item_tier(worn) or (item_tier(it) == item_tier(worn) and int(it.get("quality", 0)) > int(worn.get("quality", 0)))
+
+
 func mass_scrap_ok(it: Dictionary) -> bool:
 	return can_scrap(it) and not ItemDB.part_def(it.get("base", "")).has("keystone") and not is_exotic(it)
 
@@ -2402,7 +2429,7 @@ func loot_keeps(it: Dictionary, f: Dictionary = {}) -> bool:
 	if it.is_empty():
 		return true
 	if scrap_unwanted_on():                    # v0.8.2: SCRAP WHAT NO ORDER WANTS overrides the filter
-		return ItemDB.part_def(it.get("base", "")).has("keystone") or is_exotic(it) or item_tier(it) > Balance.TOP_DROP_TIER or any_order_wants(it)
+		return ItemDB.part_def(it.get("base", "")).has("keystone") or is_exotic(it) or item_tier(it) > Balance.TOP_DROP_TIER or any_order_wants(it) or beats_worn(it)
 	if not bool(f.get("on", false)):
 		return true
 	if ItemDB.part_def(it.get("base", "")).has("keystone"):
@@ -4429,7 +4456,8 @@ func hire_eightball() -> bool:
 	eightball = {"on": false, "since": now(), "runs": 0, "orders": [], "picks": true, "bought": 0, "auto_equip": false, "matched": 0,
 		"crew_farm": false, "crew_minutes": 60, "crew_sent": 0, "craft": true, "crafted": 0,
 		"scrap_unwanted": true, "cat_goals": {}, "start_mode": "comfort", "idle": "help", "crew_idle": "help",
-		"gauntlet": false, "gauntlet_week": -1, "temper": false, "tempered": 0, "rr": 0}
+		"gauntlet": false, "gauntlet_week": -1, "temper": false, "tempered": 0, "rr": 0,
+		"wear": "", "delay": 8, "runs_left": 0, "stop_after": false, "stash_max": 0, "stash_trim": false}
 	for k in _eb_prefs:                               # v0.9.21: the settings from the truck before
 		eightball[k] = _eb_prefs[k]
 	_eb_prefs = {}
@@ -4443,7 +4471,15 @@ func let_eightball_go() -> void:
 	if eightball.is_empty():
 		return
 	_note("EIGHTBALL", "put the Magic 8-Ball away (it scheduled %d runs)" % int(eightball.get("runs", 0)))
+	# v0.9.38: the parts it locked are unlocked, and its orders' saved loadouts go as CANCEL ORDER's do
+	for o in orders():
+		_order_loadout_left(o, false)
+	for it in stash:
+		if bool(it.get("eb_lock", false)):
+			it.erase("locked")
+			it.erase("eb_lock")
 	eightball = {}
+	hands_floor_reset()
 	_commit()
 
 
@@ -4557,6 +4593,8 @@ func _lowest_rep_dest() -> String:
 ## that place's targeted-loot pick for the slot the build needs, if picks are on).
 ## v0.8.4: returns "" when there's nothing to do (WHEN THE LIST IS EMPTY: STOP): it switches off.
 func eightball_start() -> String:
+	if _eb_stops(false):                      # v0.9.38: the stash limit
+		return ""
 	goals_tick()                              # v0.8.4: buy, craft and deliver what's ready first
 	auto_temper()
 	_eb_run = true
@@ -4578,39 +4616,201 @@ func eightball_start() -> String:
 		if not p.has("dest"):
 			_eb_run = false
 			set_eightball(false)
-			notify.emit("The Magic 8-Ball has nothing to do (WHEN THE LIST IS EMPTY: STOP), so it switched off", UITheme.ACCENT)
+			_eb_tell("The Magic 8-Ball has nothing to do (WHEN THE LIST IS EMPTY: STOP), so it switched off", UITheme.ACCENT)
 			return ""
 	var d := String(p["dest"])
 	if d != destination:
 		choose_destination(d)
 	eightball["runs"] = int(eightball.get("runs", 0)) + 1
 	var bought := ""
-	var o := eightball_order()
-	var ad := eightball_ad()
+	# v0.9.38: the pick and the crafting are for the build this run works (the list goes round a goal a
+	# run; they used to follow the first build on it). A run for another kind of goal crafts for the
+	# first build, and buys no pick.
+	var o: Dictionary = g if goal_kind(g) == "gear" and int(g.get("for", 0)) == 0 else eightball_order()
+	var ad := BuildAds.get_ad(String(o.get("ad", ""))) if not o.is_empty() else {}
 	# v0.8.4: the goal this run works, what it stands at now, and where the run starts
 	_run_goal = g
 	if not g.is_empty():
 		_run_leaf = p.get("leaf", g)
 		_run_snap = _goal_metric(_run_leaf)
 		_eb_adj = goal_adj(g)
-		if goal_kind(g) != "gear":
-			ad = {}                               # picks are for gear goals
 	else:
 		_eb_adj = _fallback_adj()
 	_eb_start = _goal_start(p, d, _eb_adj)
 	_eb_truck = _goal_truck(p, d)
-	if not ad.is_empty() and bool(eightball.get("picks", true)):
+	if not ad.is_empty() and goal_kind(g) == "gear" and bool(eightball.get("picks", true)):
 		bought = String(_owner_call(int(o["for"]), func(): return _eightball_pick(d, ad)))
-	if not ad.is_empty() and bool(eightball.get("craft", false)):    # v0.8.1: craft what the order lacks, then wear it
-		var made = _owner_call(int(o["for"]), func(): return eightball_craft(ad))
-		if made is Array and not made.is_empty() and bool(eightball.get("auto_equip", false)) and not order_matched(o):
-			equip_order(o)
+	if not ad.is_empty() and bool(eightball.get("craft", false)):    # v0.8.1: craft what the order lacks
+		_owner_call(int(o["for"]), func(): return eightball_craft(ad))
+	var w := wear_order()                         # v0.9.38: only the build marked WEAR is ever put on
+	if not w.is_empty() and not order_worn(w):
+		equip_order(w)
 	_note("EIGHTBALL", "run %d at %s: %s%s%s" % [int(eightball["runs"]), d, eightball_reason(), (" (bought the %s pick)" % bought) if bought != "" else "",
 		(" (starts at threat %d)" % run_start_threat(d)) if run_start_threat(d) > 0 else ""])
 	return d
 
 
 # ----------------------------------------------------------------------- v0.7.11: the 8-Ball takes an order
+## v0.9.38: the one build the 8-Ball dresses you for: the build marked WEAR on its list. No mark: it never
+## touches your kit (parts for the orders are locked and kept in each order's saved loadout). (An older
+## save with EQUIP BEST on keeps dressing you for the first build until you set or clear a mark.)
+func wear_order() -> Dictionary:
+	if eightball.is_empty():
+		return {}
+	var id := String(eightball.get("wear", ""))
+	if id != "":
+		for o in goals():
+			if goal_kind(o) == "gear" and int(o.get("for", 0)) == 0 and String(o.get("ad", "")) == id:
+				return o
+		return {}
+	if bool(eightball.get("auto_equip", false)):
+		return eightball_order()
+	return {}
+
+
+func is_wear_order(o: Dictionary) -> bool:
+	var w := wear_order()
+	return not w.is_empty() and String(w.get("ad", "")) == String(o.get("ad", "")) and int(o.get("for", 0)) == 0
+
+
+## Mark a build as the one you wear (or clear the mark, with ""). Marking puts its best kit on now.
+func set_wear(ad_id: String) -> void:
+	if eightball.is_empty():
+		return
+	eightball["wear"] = ad_id
+	eightball["auto_equip"] = false
+	_note("EIGHTBALL", ("WEAR: %s" % String(BuildAds.get_ad(ad_id).get("product", ad_id))) if ad_id != "" else "WEAR: no build (the kit is yours)")
+	var w := wear_order()
+	if not w.is_empty():
+		equip_order(w)
+	_commit()
+
+
+## Whether you wear the order's best kit right now.
+func order_worn(o: Dictionary) -> bool:
+	var ad := BuildAds.get_ad(String(o.get("ad", "")))
+	if ad.is_empty():
+		return true
+	var eq: Dictionary = plan_for_ad(ad)["eq"]
+	for slot in ItemDB.SLOTS:
+		if int(eq.get(slot, 0)) != int(equipped.get(slot, 0)):
+			return false
+	return true
+
+
+# ----------------------------------------------------------------------- v0.9.38: the wait, the stops, the notice
+const EB_DELAYS := [3, 8, 15, 30]
+const EB_RUNS := [0, 5, 10, 25, 50]
+const EB_STASH := [0, 300, 500, 1000, 2000]
+
+
+func eightball_delay() -> float:
+	return float(int(eightball.get("delay", 8))) if EB_DELAYS.has(int(eightball.get("delay", 8))) else Balance.EIGHTBALL_DELAY
+
+
+func set_eightball_opt(key: String, value) -> void:
+	if eightball.is_empty() or not key in ["delay", "runs_left", "stop_after", "stash_max", "stash_trim"]:
+		return
+	eightball[key] = value
+	_note("EIGHTBALL", "%s: %s" % [key, str(value)])
+	_commit()
+
+
+## What the 8-Ball last stopped or paused for, kept on the FIGHT button until you click it.
+var eb_notice := ""
+signal eb_told(text: String)
+
+
+func _eb_tell(text: String, color: Color) -> void:
+	eb_notice = text
+	notify.emit(text, color)
+	eb_told.emit(text)
+
+
+func clear_eb_notice() -> void:
+	eb_notice = ""
+	changed.emit()
+
+
+## The stop conditions, after a run of the 8-Ball's (and the stash limit before one). True: it stopped.
+func _eb_stops(after_run: bool) -> bool:
+	if eightball.is_empty() or not eightball_on():
+		return false
+	if after_run and bool(eightball.get("stop_after", false)):
+		eightball["stop_after"] = false
+		set_eightball(false)
+		_eb_tell("The Magic 8-Ball stopped after that run, as asked.", UITheme.ACCENT)
+		return true
+	if after_run and int(eightball.get("runs_left", 0)) > 0:
+		eightball["runs_left"] = int(eightball["runs_left"]) - 1
+		if int(eightball["runs_left"]) <= 0:
+			set_eightball(false)
+			_eb_tell("The Magic 8-Ball finished the runs you set and stopped.", UITheme.ACCENT)
+			return true
+	var cap := int(eightball.get("stash_max", 0))
+	if cap > 0 and stash.size() > cap:
+		if bool(eightball.get("stash_trim", false)):
+			var n := trim_stash(cap)
+			if n > 0:
+				_note("EIGHTBALL", "the stash passed %d parts: scrapped the %d weakest unlocked" % [cap, n])
+		if stash.size() > cap:
+			set_eightball(false)
+			_eb_tell("The Magic 8-Ball stopped: the stash holds %d parts (your limit is %d)%s." % [stash.size(), cap,
+				", and nothing unlocked is left to scrap" if bool(eightball.get("stash_trim", false)) else ""], UITheme.BAD)
+			return true
+	return false
+
+
+## Scrap the weakest unlocked parts (never worn, on a cat, in a loadout, locked, a keystone or an exotic;
+## lowest tier first, then quality, then temper) until the stash is down to `cap`. Returns how many.
+func trim_stash(cap: int) -> int:
+	var over := stash.size() - cap
+	if over <= 0:
+		return 0
+	var cands := stash.filter(func(it): return mass_scrap_ok(it))
+	cands.sort_custom(func(a, b):
+		var ra := item_tier(a) * 1000 + int(a.get("quality", 0)) * 100 + temper_level(a)
+		var rb := item_tier(b) * 1000 + int(b.get("quality", 0)) * 100 + temper_level(b)
+		return ra < rb or (ra == rb and int(a["uid"]) < int(b["uid"])))
+	var uids := []
+	for i in mini(over, cands.size()):
+		uids.append(int(cands[i]["uid"]))
+	if not uids.is_empty():
+		scrap_many(uids)
+	return uids.size()
+
+
+## v0.9.38: what the hands did since you last touched the Smokehouse (not saved). `away` counts now;
+## `away_last` is the stretch that ended at your last click or key, shown on the AUTOMATION tab.
+var away := {}
+var away_last := {}
+
+
+func away_touch() -> void:
+	if int(away.get("runs", 0)) > 0:
+		away["until"] = now()
+		away["cash1"] = cash
+		away_last = away
+	if away.is_empty() or int(away.get("runs", 0)) > 0 or int(away.get("bought", 0)) > 0:
+		away = {"since": now(), "cash0": cash}
+	else:
+		away["since"] = now()
+		away["cash0"] = cash
+
+
+func _away_run(result: Dictionary) -> void:
+	if away.is_empty():
+		away = {"since": now(), "cash0": cash}
+	away["runs"] = int(away.get("runs", 0)) + 1
+	if not bool(result.get("extracted", false)):
+		away["deaths"] = int(away.get("deaths", 0)) + 1
+	away["kept"] = int(away.get("kept", 0)) + (result.get("salvage", []) as Array).size()
+	away["scrapped"] = int(away.get("scrapped", 0)) + int((result.get("filtered", {}) as Dictionary).get("n", 0))
+	var ord = result.get("order", {})
+	if ord is Dictionary:
+		away["crafted"] = int(away.get("crafted", 0)) + (ord.get("crafted", []) as Array).size()
+
+
 func set_eightball_auto_equip(on: bool) -> void:
 	if eightball.is_empty():
 		return
@@ -4791,10 +4991,52 @@ func _eightball_pick(dest: String, ad: Dictionary) -> String:
 	var slot := ad_target_slot(ad)
 	if slot == "" or featured_slot(dest) == slot or not can_afford(pick_cost(dest)):
 		return ""
+	if favor_wanted().has(Market.faction_of_dest(dest)):
+		return ""                                  # v0.9.38: a goal still needs this faction's favor (a blueprint, an exotic)
 	if pick_target(dest, slot):
 		eightball["bought"] = int(eightball.get("bought", 0)) + 1
 		return slot
 	return ""
+
+
+## v0.9.38: the factions whose favor a goal on any list still has to pay: a build's exotic or set
+## blueprints not bought yet, an exotic goal's blueprint, a favor step. The 8-Ball buys no pick there.
+func favor_wanted() -> Dictionary:
+	var out := {}
+	for which in goal_lists():
+		for g in goal_list(which):
+			if goal_paused(g):
+				continue
+			match goal_kind(g):
+				"gear":
+					var ad := BuildAds.get_ad(String(g.get("ad", "")))
+					if ad.is_empty():
+						continue
+					var xid := String(BuildAds.upgrade(ad).get("id", ""))
+					if xid != "" and not exotic_blueprints.has(xid) and not stash.any(func(it): return String(it.get("base", "")) == xid):
+						out[exotic_seller(xid) if exotic_seller(xid) != "" else String(ExoticDB.get_exotic(xid).get("faction", ""))] = true
+					for w in BuildAds.set_wants(ad):
+						var sid := String(w[0])
+						if not SetDB.SETS.has(sid):
+							continue
+						var own := {}
+						for it in stash:
+							if item_set(it) == sid:
+								own[String(it.get("base", ""))] = true
+						if own.size() >= int(w[1]):
+							continue
+						for piece in SetDB.SETS[sid]["pieces"]:
+							if not own.has(piece) and not set_blueprints.has(piece) and set_faction(sid) != "":
+								out[set_faction(sid)] = true
+								break
+				"exo":
+					var eid := String(g.get("id", g.get("exotic", "")))
+					if eid != "" and not exotic_blueprints.has(eid):
+						out[exotic_seller(eid) if exotic_seller(eid) != "" else String(ExoticDB.get_exotic(eid).get("faction", ""))] = true
+				"favor":
+					out[String(g.get("fac", ""))] = true
+	out.erase("")
+	return out
 
 
 ## v0.7.11: a loot filter for the ad's build: keep its lanes (and set pieces, Malevolent parts,
@@ -5224,8 +5466,9 @@ func ad_match_missing(ad: Dictionary) -> Array:
 ## (and, with EQUIP BEST AFTER EACH RUN on, re-equip the whole kit until the ad is matched), and
 ## when the ad is matched move on to the next in the queue. Returns {locked, on, matched, next}.
 func _order_after_run(fresh: Array) -> Dictionary:
-	var o := eightball_order()
-	var ad := eightball_ad()
+	# v0.9.38: the build the run was for (the list goes round), else the first build
+	var o: Dictionary = _run_goal if (_eb_run and goal_kind(_run_goal) == "gear" and int(_run_goal.get("for", 0)) == 0 and _index_same(goals(), _run_goal) >= 0) else eightball_order()
+	var ad := BuildAds.get_ad(String(o.get("ad", ""))) if not o.is_empty() else {}
 	if ad.is_empty():
 		return {}
 	var fid := int(o["for"])
@@ -5243,10 +5486,9 @@ func _order_after_run(fresh: Array) -> Dictionary:
 				out["locked"] = int(out["locked"]) + 1
 			if ad_wants(it, ad):
 				wanted.append(int(it["uid"]))
-	if bool(eightball.get("auto_equip", false)) and not order_matched(o):
-		out["on"] = equip_order(o)
-	elif not wanted.is_empty():
-		out["on"] = equip_order(o, wanted)
+	var w := wear_order()                              # v0.9.38: only the build marked WEAR is put on; no mark, no change
+	if not w.is_empty() and not order_worn(w):
+		out["on"] = equip_order(w)
 	if int(out["locked"]) > 0:
 		_note("LOCK", "%d new part(s) for the orders" % int(out["locked"]))
 	var done := _check_orders()
@@ -5265,7 +5507,8 @@ func _eightball_defaults() -> void:
 	for k in [["picks", true], ["orders", []], ["auto_equip", false], ["matched", 0], ["crew_farm", false],
 			["crew_minutes", 60], ["crew_sent", 0], ["craft", false], ["crafted", 0], ["scrap_unwanted", false],
 			["cat_goals", {}], ["start_mode", "comfort"], ["idle", "help"], ["crew_idle", "help"], ["gauntlet", false],
-			["gauntlet_week", -1], ["temper", false], ["tempered", 0]]:
+			["gauntlet_week", -1], ["temper", false], ["tempered", 0],
+			["wear", ""], ["delay", 8], ["runs_left", 0], ["stop_after", false], ["stash_max", 0], ["stash_trim", false]]:
 		if not eightball.has(k[0]):
 			eightball[k[0]] = k[1]
 
@@ -5338,8 +5581,9 @@ func crew_autosend() -> Array:
 			continue
 		var cg: Dictionary = cp.get("goal", {})
 		var mine := order_of(int(e["id"]))           # v0.8.2: a cat with an order wears it first
-		if not mine.is_empty() and bool(eightball.get("auto_equip", false)):
-			equip_order(mine)
+		var wr := wear_order()
+		if not wr.is_empty() and not order_worn(wr):
+			equip_order(wr)
 		crew_fill(int(e["id"]))
 		var th := crew_safe_threat(crew_hold(e, dest))
 		if String(cp.get("start", "")) == "drop" and th < ExoticDB.DROP_FROM:
@@ -5375,7 +5619,10 @@ func _crew_order_loot(kept: Array) -> void:
 		var mine := uids.filter(func(u): return ad_wants(find_item(int(u)), ad))
 		if mine.is_empty():
 			continue
-		equip_order(o, [] if bool(eightball.get("auto_equip", false)) else mine)
+		if int(o.get("for", 0)) > 0:
+			equip_order(o, mine)
+		elif is_wear_order(o):
+			equip_order(o)
 	_check_orders()
 	release_order_locks()                    # v0.8.3
 
@@ -5499,12 +5746,13 @@ func eightball_craft_plan(ad: Dictionary) -> Array:
 	# (Mutated or Malevolent, not the keystone or the exotic, not one carrying another it seeks)
 	var muts := BuildAds.mutations(ad)
 	var used_uids := {}
+	var plan_eq: Dictionary = plan_for_ad(ad)["eq"] if not (ck["muts"] as Array).is_empty() and _owner <= 0 else equipped     # v0.9.38: the build's best kit, worn or not
 	for m in ck["muts"]:
 		if bool(m["have"]):
 			continue
 		var best := {}
 		for slot in ItemDB.SLOTS:
-			var it := find_item(int(equipped.get(slot, 0)))
+			var it := find_item(int(plan_eq.get(slot, 0)))
 			if it.is_empty() or used_uids.has(int(it["uid"])) or not can_mutate(it) or _is_keystone(it) or String(it["base"]).begins_with("exo_") \
 					or muts.has(String(it.get("behavior", ""))) or not ad_wants(it, ad, false):
 				continue
@@ -5704,14 +5952,50 @@ func overseer_options() -> Array:
 		if id == "crew" and crew.is_empty():         # v0.9.31: no training until there's a cat to train
 			continue
 		out.append({"cat": where, "label": "%s level %d" % [WorldDB.UPGRADES[id]["name"], int(upgrades[id]) + 1], "cost": upgrade_cost(id), "act": buy_upgrade.bind(id)})
-	out.sort_custom(func(a, b): return int(a["cost"].get("cash", 0)) < int(b["cost"].get("cash", 0)))
+	# v0.9.38: its groups in the order you set (YARD), the cheapest first within a group
+	var ord := overseer_order()
+	out.sort_custom(func(a, b):
+		var ia := ord.find(String(a["cat"]))
+		var ib := ord.find(String(b["cat"]))
+		if ia != ib:
+			return ia < ib
+		return int(a["cost"].get("cash", 0)) < int(b["cost"].get("cash", 0)))
 	return out
+
+
+## v0.9.38: the order the Overseer works its groups in (every group, the saved order first).
+func overseer_order() -> Array:
+	var out := []
+	for c in overseer.get("order", []):
+		if OVERSEER_CATS.has(c) and not out.has(c):
+			out.append(c)
+	for c in OVERSEER_CATS:
+		if not out.has(c):
+			out.append(c)
+	return out
+
+
+func move_overseer_cat(cat: String, dir: int) -> void:
+	if overseer.is_empty():
+		return
+	var ord := overseer_order()
+	var i := ord.find(cat)
+	var j := i + dir
+	if i < 0 or j < 0 or j >= ord.size():
+		return
+	ord[i] = ord[j]
+	ord[j] = cat
+	overseer["order"] = ord
+	_commit()
 
 
 ## Whether the Overseer would pay this now (its reserve kept).
 func overseer_affords(cost: Dictionary) -> bool:
 	if not can_afford(cost):
 		return false
+	for m in hold_mats:                    # v0.9.38: materials the 8-Ball's next step is waiting on stay
+		if cost.has(m) and float(mats.get(m, 0.0)) - float(cost[m]) < float(hold_mats[m]):
+			return false
 	return cash - int(cost.get("cash", 0)) >= hands_floor()     # v0.8.4: the shared reserve (v0.9.23: and what the 8-Ball saves for)
 
 
@@ -5736,7 +6020,11 @@ func overseer_buy() -> String:
 	overseer["bought"] = int(overseer.get("bought", 0)) + 1
 	overseer["spent"] = int(overseer.get("spent", 0)) + spend
 	overseer["last"] = String(o["label"])
-	_note("OVERSEER", "bought %s for %s" % [o["label"], cost_text(o["cost"])])
+	DebugLog.event("OVERSEER", "bought %s for %s" % [o["label"], cost_text(o["cost"])])
+	journal("OVERSEER", "bought %s for %s" % [o["label"], cost_text(o["cost"])])
+	_auto_log_buy(String(o["label"]), spend)       # v0.9.38: its purchases fold into one line a minute
+	away["bought"] = int(away.get("bought", 0)) + 1
+	away["bought_cash"] = int(away.get("bought_cash", 0)) + spend
 	if not in_run:                          # (no toasts mid-fight; it's in the log)
 		notify.emit("The Overseer bought %s" % o["label"], UITheme.ACCENT)
 	return String(o["label"])
@@ -5750,7 +6038,8 @@ func _sanitize_overseer(o) -> Dictionary:
 	for c in OVERSEER_CATS:
 		cats[c] = bool(raw_c.get(c, c != "kitchen")) if raw_c is Dictionary else c != "kitchen"
 	return {"on": bool(o.get("on", true)), "since": float(o.get("since", 0.0)),
-		"cats": cats, "bought": maxi(0, int(o.get("bought", 0))), "spent": maxi(0, int(o.get("spent", 0))), "last": String(o.get("last", ""))}
+		"cats": cats, "bought": maxi(0, int(o.get("bought", 0))), "spent": maxi(0, int(o.get("spent", 0))), "last": String(o.get("last", "")),
+		"order": (o.get("order", []) as Array).filter(func(c): return OVERSEER_CATS.has(c)) if o.get("order", []) is Array else []}
 
 
 # ======================================================================= v0.7.5: the chef cat
@@ -6595,7 +6884,7 @@ func new_truck() -> bool:
 	var k_stats := stats.duplicate(true)
 	var k_board := board.duplicate(true)
 	var k_eb_prefs := {}
-	for key in ["idle", "crew_idle", "crew_farm", "crew_minutes", "craft", "scrap_unwanted", "start_mode", "picks", "auto_equip", "gauntlet", "temper"]:
+	for key in ["idle", "crew_idle", "crew_farm", "crew_minutes", "craft", "scrap_unwanted", "start_mode", "picks", "auto_equip", "gauntlet", "temper", "delay", "stash_max", "stash_trim"]:
 		if eightball.has(key):
 			k_eb_prefs[key] = eightball[key]
 	_note("PRESTIGE", "a new truck: Spicy Level %d, +%d Harry Berries (best %d, %d runs)" % [int(lg["level"]), int(pay["total"]), int(stats.get("best_threat", 0)), int(stats.get("runs", 0))])
@@ -8035,6 +8324,17 @@ func remote_truck_choices() -> Array:
 	for t in range(3, maxi(10, int(stats.get("best_threat", 0)) + 6)):
 		out.append(float(t))
 	return out
+
+
+const REMOTE_HURTS := [3, 5, 10, 20]
+
+
+func set_remote_hurt(hp: int) -> void:
+	if not REMOTE_HURTS.has(hp):
+		return
+	remote_hurt = hp
+	_note("REMOTE", "starts the truck at %d HP" % hp)
+	_commit()
 
 
 func cycle_remote_truck(step: int) -> void:
@@ -9608,6 +9908,11 @@ func _order_rank(it: Dictionary, ad: Dictionary) -> int:
 	var slot := item_slot(it)
 	var lane := String(ad["lanes"].get(slot, ""))
 	var on_lane := 1 if item_lane(it) == lane else 0
+	# v0.9.38: a set piece ranks by tier before lane (a lane can be re-forged, a tier can't be raised). Lane
+	# first, a piece crafted at the top tier ranked below an older copy already on the lane, was let go
+	# and scrapped, and was crafted again the next run (six Grease Guns in eight runs of a soak).
+	if BuildAds.set_need(ad, item_set(it)) > 0:
+		return ((item_tier(it) * 10 + on_lane) * 10 + int(it.get("quality", 0))) * 100 + temper_level(it)
 	return ((on_lane * 10 + item_tier(it)) * 10 + int(it.get("quality", 0))) * 100 + temper_level(it)
 
 
@@ -9739,12 +10044,33 @@ func equip_order(o: Dictionary, only_uids: Array = []) -> Array:
 	return on if on is Array else []
 
 
-## Whether the order's recipient wears its whole ad.
+## v0.9.38: an order is judged on the best kit you own for it (what EQUIP BEST would put on), worn or
+## not: the 8-Ball no longer has to dress you to finish one. Reads only; the kit is swapped back.
+var _plan_kit_depth := 0
+
+
+func _on_plan_kit(ad: Dictionary, cb: Callable) -> Variant:
+	if _plan_kit_depth > 0 or _owner > 0 or ad.is_empty():
+		return cb.call()
+	var plan := plan_for_ad(ad)
+	var eq0 := equipped
+	var tk0 := tanks
+	_plan_kit_depth += 1
+	equipped = (plan["eq"] as Dictionary).duplicate()
+	tanks = (plan["tanks"] as Array).duplicate(true)
+	var out = cb.call()
+	equipped = eq0
+	tanks = tk0
+	_plan_kit_depth -= 1
+	return out
+
+
+## Whether the order's best kit is its whole ad (v0.9.38: owned, not necessarily worn).
 func order_matched(o: Dictionary) -> bool:
 	var ad := BuildAds.get_ad(String(o.get("ad", "")))
 	if ad.is_empty():
 		return false
-	return bool(_owner_call(int(o["for"]), func(): return ad_matched(ad)))
+	return bool(_owner_call(int(o["for"]), func(): return _on_plan_kit(ad, func(): return ad_matched(ad))))
 
 
 ## What the order's recipient still lacks for its ad.
@@ -9752,7 +10078,7 @@ func order_missing(o: Dictionary) -> Array:
 	var ad := BuildAds.get_ad(String(o.get("ad", "")))
 	if ad.is_empty():
 		return []
-	var m = _owner_call(int(o["for"]), func(): return ad_match_missing(ad))
+	var m = _owner_call(int(o["for"]), func(): return _on_plan_kit(ad, func(): return ad_match_missing(ad)))
 	return m if m is Array else []
 
 
@@ -9988,7 +10314,7 @@ static func _idle_from_save(v: String) -> String:
 	return "stop" if v == "stop" else "help"
 ## The budgets a goal's BUDGET button goes round: [type, n].
 const BUDGETS := [["done", 0], ["runs", 5], ["runs", 10], ["runs", 25], ["minutes", 15], ["minutes", 30], ["minutes", 60], ["minutes", 120], ["top", 0]]
-const AUTO_LOG_MAX := 40
+const AUTO_LOG_MAX := 200             # v0.9.38: was 40 (the Overseer's lines pushed the 8-Ball's out)
 var _run_goal := {}                      # the goal this 8-Ball run works (and its leaf step)
 var _run_leaf := {}
 var _run_snap := 0.0                     # what the leaf stood at when the run left
@@ -10161,6 +10487,9 @@ func remove_goal_at(i: int, which := "eb") -> void:
 	_note("EIGHTBALL", "%s goal removed: %s" % [list_name(which), goal_label(g)])
 	st.remove_at(i)
 	if goal_kind(g) == "gear":
+		_order_loadout_left(g, false)          # v0.9.38: as CANCEL ORDER does (X left it behind, marked as matched)
+		if String(eightball.get("wear", "")) == String(g.get("ad", "")):
+			eightball["wear"] = ""
 		release_order_locks()
 	_commit()
 
@@ -10194,6 +10523,9 @@ func swap_goal_list(i: int, which := "eb") -> bool:
 		var cand: String = lists[(at + k) % lists.size()]
 		if is_cat_list(cand) and (not crew_can(goal_kind(g)) or (list_cat(cand) > 0 and find_crew(list_cat(cand)).is_empty())):
 			continue
+		var gk := _goal_key(g)
+		if goal_list(cand).any(func(x): return _goal_key(x) == gk):
+			continue                              # v0.9.38: that list has this goal already
 		other = cand
 		break
 	if other == "" or other == which:
@@ -10402,8 +10734,10 @@ func next_exotic_to_make() -> String:
 
 ## Open factions below a reputation level, lowest reputation first.
 func _factions_below(level: int) -> Array:
+	# v0.9.38: the nearest to the level first, so the goal stays with one faction until it's there
+	# (it went to the furthest behind, a new map at start threat 0 every run)
 	var out := open_factions().filter(func(f): return Market.rep_level(f) < level)
-	out.sort_custom(func(a, b): return float(rep.get(a, 0.0)) < float(rep.get(b, 0.0)))
+	out.sort_custom(func(a, b): return float(rep.get(a, 0.0)) > float(rep.get(b, 0.0)))
 	return out
 
 
@@ -10493,7 +10827,7 @@ func goal_progress(g: Dictionary) -> float:
 				return float(WorldDB.DEST_ORDER.filter(func(d): return dest_unlocked(d)).size()) / float(WorldDB.DEST_ORDER.size())
 			return 1.0 if dest_unlocked(String(g["dest"])) else 0.0
 		"mats":
-			return clampf(float(mats.get(g["mat"], 0.0)) / float(g["amount"]), 0.0, 1.0)
+			return clampf(float(mats.get(g["mat"], 0.0)) / maxf(1.0, minf(float(g["amount"]), float(mat_cap()) if upgrade_maxed("shed") else float(g["amount"]))), 0.0, 1.0)
 		"exomat":
 			return clampf(float(exo_mats.get(g["mat"], 0)) / float(g["amount"]), 0.0, 1.0)
 		"shards":
@@ -10558,6 +10892,30 @@ func _saving_target(cost_cash: int) -> int:
 ## v0.9.23: what the Overseer, the chef and the 8-Ball's picks leave alone: THE HANDS KEEP, or what the
 ## 8-Ball's list is saving for (a cash step), whichever is more. Worked out every goals tick.
 var saving_for := 0
+var hold_mats := {}                      # v0.9.38: materials the 8-Ball's next costed steps need; the Overseer leaves them
+var _hold_collect := false
+var _hold_acc := {}
+
+
+## v0.9.38: with the 8-Ball off (and no crew farming) nothing is being saved for: the reserve lets go.
+## (It used to stick at the last goal's price until a restart, and the Overseer bought nothing.)
+func _saving_cost(cost: Dictionary) -> int:
+	_hold_cost(cost)
+	return _saving_target(int(cost.get("cash", 0)))
+
+
+func hands_floor_reset() -> void:
+	saving_for = 0
+	hold_mats = {}
+
+
+## A planner step that waits on a cost: its materials are held from the Overseer while it's a list's next step.
+func _hold_cost(cost: Dictionary) -> void:
+	if not _hold_collect:
+		return
+	for k in cost:
+		if mats.has(k):
+			_hold_acc[k] = maxf(float(_hold_acc.get(k, 0.0)), float(cost[k]))
 
 
 func hands_floor() -> int:
@@ -10671,7 +11029,7 @@ func _goal_plan(g: Dictionary, depth := 0, for_crew := false) -> Dictionary:
 				if _eb_affords(sc, _eb_floor()):
 					return {"act": "shed", "why": "room for %s %s" % [UITheme.grouped(int(g["amount"])), WorldDB.MATERIALS[m]["name"]]}
 				if int(sc.get("cash", 0)) + _eb_floor() > cash:        # v0.9.16: farm the Sprinkles for it (it waited for ever before)
-					return _then(goal_plan({"kind": "cash", "amount": _saving_target(int(sc.get("cash", 0)))}, depth + 1, for_crew), "for a bigger Shed (%s is full at %s)" % [WorldDB.MATERIALS[m]["name"], UITheme.grouped(mat_cap())])
+					return _then(goal_plan({"kind": "cash", "amount": _saving_cost(sc)}, depth + 1, for_crew), "for a bigger Shed (%s is full at %s)" % [WorldDB.MATERIALS[m]["name"], UITheme.grouped(mat_cap())])
 				return {"blocked": "the Shed is full (%s): a bigger Shed costs %s" % [UITheme.grouped(mat_cap()), cost_text(sc)]}
 			var best := ""
 			var best_x := -1.0
@@ -10712,7 +11070,7 @@ func _goal_plan(g: Dictionary, depth := 0, for_crew := false) -> Dictionary:
 			# v0.9.6: short of Sprinkles (over the reserve): farm them, rather than wait for ever
 			var want_cash := int(cost.get("cash", 0)) + _eb_floor()
 			if cash < want_cash:
-				return _then(goal_plan({"kind": "cash", "amount": _saving_target(int(cost.get("cash", 0)))}, depth + 1, for_crew), "to craft the %s" % ex["name"])
+				return _then(goal_plan({"kind": "cash", "amount": _saving_cost(cost)}, depth + 1, for_crew), "to craft the %s" % ex["name"])
 			if shards < int(cost.get("shards", 0)):
 				# v0.9.23: a shards goal (spares broken down, then elites for set pieces); it was a dead stop before
 				return _then(goal_plan({"kind": "shards", "amount": int(cost["shards"])}, depth + 1, for_crew), "to craft the %s" % ex["name"])
@@ -10746,12 +11104,20 @@ func _goal_plan(g: Dictionary, depth := 0, for_crew := false) -> Dictionary:
 					return {"blocked": "every still plot is taken: knock a still down (Production) to build the %s still" % fname}
 				if _eb_affords(ec, _eb_floor()):
 					return {"act": "expand", "why": "a still plot for the %s still" % fname}
-				return _then(goal_plan({"kind": "cash", "amount": _saving_target(int(ec.get("cash", 0)))}, depth + 1, for_crew), "to open a still plot")
+				_hold_cost(ec)
+				if cash < int(ec.get("cash", 0)) + _eb_floor():
+					return _then(goal_plan({"kind": "cash", "amount": _saving_cost(ec)}, depth + 1, for_crew), "to open a still plot")
+				# v0.9.38: short of its materials, not its Sprinkles (the goal read "done" and never moved)
+				for m in WorldDB.MAT_ORDER:
+					if ec.has(m) and float(mats.get(m, 0.0)) < float(ec[m]):
+						return _then(goal_plan({"kind": "mats", "mat": m, "amount": int(ec[m])}, depth + 1, for_crew), "to open a still plot")
+				return {"blocked": "a still plot for the %s still takes %s" % [fname, cost_text(ec)]}
 			var sc := build_still_cost(f)
+			_hold_cost(sc)
 			if _eb_affords(sc, _eb_floor()):
 				return {"act": "build_still", "fuel": f, "why": "build the %s still" % fname}
 			if cash < int(sc.get("cash", 0)) + _eb_floor():
-				return _then(goal_plan({"kind": "cash", "amount": _saving_target(int(sc.get("cash", 0)))}, depth + 1, for_crew), "to build the %s still" % fname)
+				return _then(goal_plan({"kind": "cash", "amount": _saving_cost(sc)}, depth + 1, for_crew), "to build the %s still" % fname)
 			for m in WorldDB.MAT_ORDER:
 				if sc.has(m) and float(mats.get(m, 0.0)) < float(sc[m]):
 					return _then(goal_plan({"kind": "mats", "mat": m, "amount": int(sc[m])}, depth + 1, for_crew), "to build the %s still" % fname)
@@ -10960,11 +11326,14 @@ func goals_tick() -> Array:
 	memo_begin()                                 # v0.8.6
 	var chef_for := ""
 	var saving := 0
+	_hold_acc = {}
 	for which in goal_lists():
 		for g in goal_list(which):
 			if goal_paused(g):
 				continue
+			_hold_collect = which == "eb"         # v0.9.38: the materials its costed steps wait on
 			var p := goal_plan(g, 0, is_cat_list(which))
+			_hold_collect = false
 			var guard := 0
 			while p.has("act") and guard < 6:
 				guard += 1
@@ -10979,6 +11348,7 @@ func goals_tick() -> Array:
 			if which == "eb" and saving == 0 and p.has("leaf") and goal_kind(p["leaf"]) == "cash":
 				saving = int((p["leaf"] as Dictionary).get("amount", 0))
 	saving_for = saving
+	hold_mats = _hold_acc.duplicate()
 	for which in goal_lists():
 		var list := goal_list(which)
 		for g in list.duplicate():
@@ -10991,13 +11361,17 @@ func goals_tick() -> Array:
 				continue
 			list.remove_at(_index_same(list, g))
 			did.append("%s: %s" % [why, goal_label(g)])
-			notify.emit("%s goal %s: %s" % [list_name(which).capitalize(), "done" if why == "done" else "finished, " + why, goal_label(g)], UITheme.GOOD)
+			_eb_tell("%s goal %s: %s" % [list_name(which).capitalize(), "done" if why == "done" else "finished, " + why, goal_label(g)], UITheme.GOOD)
+			away["goals"] = (away.get("goals", []) as Array) + [goal_label(g)]
 			if goal_kind(g) == "gear":
+				_order_loadout_left(g, false)       # v0.9.38
 				release_order_locks()
 	if not orders().is_empty():
 		var matched := _check_orders()
 		for m in matched:
 			did.append("matched: " + String(m))
+			_eb_tell("Order matched: %s. Its kit is in your loadouts." % String(m), UITheme.GOOD)
+			away["goals"] = (away.get("goals", []) as Array) + ["matched: " + String(m)]
 	if chef_for != "" and not chef.is_empty() and target_faction() != chef_for and sell_to(chef_for):   # v0.9.18: parks the truck
 		did.append("parked the truck at %s: the chef sauces for %s" % [WorldDB.DESTINATIONS[parked]["name"], WorldDB.FACTIONS[chef_for]["name"]])
 	_stash_check()
@@ -11176,6 +11550,8 @@ func _goal_after_run(result: Dictionary) -> void:
 	_eb_adj = 0
 	if not was_eb:
 		return
+	_away_run(result)
+	_eb_stops(true)
 	var died := not bool(result.get("extracted", false))
 	if bool(result.get("gauntlet", false)):
 		_run_goal = {}
@@ -11202,6 +11578,7 @@ func _goal_after_run(result: Dictionary) -> void:
 			else:
 				_pause_goal(g, "the pig died %d runs in a row at the lowest threat" % Balance.GOAL_DEATHS)
 				result["goal_paused"] = true
+		eightball["rr"] = int(eightball.get("rr", 0)) + 1      # v0.9.38: a death passes the turn too (its count is kept)
 		return
 	g.erase("deaths")
 	eightball["rr"] = int(eightball.get("rr", 0)) + 1          # v0.9.24: the next goal's turn
@@ -11237,7 +11614,7 @@ func _pause_goal(g: Dictionary, why: String) -> void:
 	g["paused_power"] = kit_power(compute_loadout())
 	g["why_paused"] = why
 	_note("EIGHTBALL", "goal paused: %s (%s)" % [goal_label(g), why])
-	notify.emit("Magic 8-Ball: %s paused (%s); on to the next goal" % [goal_label(g), why], UITheme.ACCENT)
+	_eb_tell("Magic 8-Ball: %s paused (%s); on to the next goal" % [goal_label(g), why], UITheme.ACCENT)
 
 
 ## Deaths with no goal (WHEN THE LIST IS EMPTY): the same rule on the 8-Ball's own counter; when
@@ -11258,7 +11635,7 @@ func _fallback_after_run(result: Dictionary, died: bool, adj: int, started: int)
 	else:
 		set_eightball(false)
 		result["eightball_stopped"] = true
-		notify.emit("The Magic 8-Ball stopped: the pig kept dying at the lowest threat. Switch it on again with B or on the AUTOMATION tab.", UITheme.BAD)
+		_eb_tell("The Magic 8-Ball stopped: the pig kept dying at the lowest threat. Switch it on again with B or on the AUTOMATION tab.", UITheme.BAD)
 
 
 func _fallback_adj() -> int:
@@ -11387,6 +11764,22 @@ func _stash_check() -> void:
 
 
 ## The hands' recent doings, newest last: [{t, who, text}].
+## v0.9.38: the Overseer's purchases share one line a minute ("bought 9 upgrades for ◆14,200 (latest: ...)").
+func _auto_log_buy(label: String, spend: int) -> void:
+	var t := now()
+	if not auto_log.is_empty():
+		var e: Dictionary = auto_log[auto_log.size() - 1]
+		if String(e["who"]) == "OVERSEER" and e.has("n") and t - float(e.get("t0", t)) < 60.0:
+			e["n"] = int(e["n"]) + 1
+			e["sum"] = int(e["sum"]) + spend
+			e["t"] = t
+			e["text"] = "bought %d upgrades for %s (latest: %s)" % [int(e["n"]), UITheme.money(float(e["sum"])), label]
+			return
+	auto_log.append({"t": t, "t0": t, "who": "OVERSEER", "n": 1, "sum": spend, "text": "bought %s for %s" % [label, UITheme.money(float(spend))]})
+	while auto_log.size() > AUTO_LOG_MAX:
+		auto_log.pop_front()
+
+
 func _auto_log(who: String, text: String) -> void:
 	auto_log.append({"t": now(), "who": who, "text": text})
 	while auto_log.size() > AUTO_LOG_MAX:

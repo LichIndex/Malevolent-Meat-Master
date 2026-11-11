@@ -392,6 +392,7 @@ const SOUNDS := {
 	"ui_click": "res://assets/audio/ui_click.wav",
 	"craft": "res://assets/audio/craft.wav",
 	"buy": "res://assets/audio/buy.wav",
+	"meow": "res://assets/audio/meow.wav",          # v0.9.38: the 8-Ball stopped, paused a goal or finished one
 	"threat_up": "res://assets/audio/threat_up.wav",
 	"crate": "res://assets/audio/crate.wav",
 }

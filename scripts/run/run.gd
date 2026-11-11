@@ -11,6 +11,7 @@ enum State { RUNNING, EXTRACTING, EXTRACTED, DEAD }
 ## decals, shake, the result screen) and the run is seeded, so a headless
 ## bot can play many runs quickly and repeatably. Combat rules are unchanged.
 static var sim := false
+var eb_run := false                    # v0.9.38: the 8-Ball started this run (its Shoggoth drives; the result screen leaves by itself)
 static var sim_seed := 0
 static var demo_seed := 0            # v0.7.5: recordings seed a visible run so two of them match
 ## Lab/test only: start the run at this threat (Infested mutators included, as if
@@ -238,7 +239,8 @@ func _ready() -> void:
 		run_log.setup(self)
 	remote = ShoggothRemote.new()
 	add_child(remote)
-	remote.setup(self, GameState.remote_on or GameState.eightball_on())     # v0.7.7: the 8-Ball's runs are Shoggoth runs
+	eb_run = GameState._eb_run and GameState.eightball_on()
+	remote.setup(self, GameState.remote_on or eb_run)     # v0.7.7: the 8-Ball's runs are Shoggoth runs (v0.9.38: a run you start yourself is yours)
 	remote.toggled.connect(hud.on_remote_toggled)
 	if _early_banner.is_empty():
 		_banner(String(dest["name"]).to_upper(), UITheme.ACCENT, 1.6)
@@ -1341,7 +1343,7 @@ func _finish(extracted: bool) -> void:
 	var result := {
 		"extracted": extracted, "time": elapsed - start_elapsed, "threat": threat_level, "kills": kills, "dest": dest_id,
 		"cond": cond.duplicate(),                                                                             # v0.9.34
-		"start_threat": start_threat, "eightball": GameState.eightball_on(),                                  # v0.7.7
+		"start_threat": start_threat, "eightball": GameState.eightball_on() and eb_run,                                  # v0.7.7
 		"raw": raw.duplicate(true), "raw_count": raw_count(), "mats": mats.duplicate(), "ingredients": ings.duplicate(),
 		"salvage": salvage.duplicate(), "salvage_names": salvage.map(func(it): return GameState.item_name(it)),
 		"blueprint": blueprint, "cook_frac": cook_frac(), "smoker_total": smoker_total,

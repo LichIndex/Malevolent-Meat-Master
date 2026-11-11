@@ -421,7 +421,7 @@ func _process(delta: float) -> void:
 	if _result_panel and _result_panel.visible:
 		_result_t += delta
 		# v0.7.7: the Magic 8-Ball goes back by itself and starts the next run
-		if GameState.eightball_on() and not _menu.visible and not _eb_left:
+		if GameState.eightball_on() and run.eb_run and not _menu.visible and not _eb_left:      # v0.9.38: only the 8-Ball's own runs
 			var left := Balance.EIGHTBALL_RESULT_WAIT - _result_t
 			_back.text = "BACK TO THE SMOKEHOUSE  [ENTER]  ·  8-BALL %d" % int(ceil(maxf(0.0, left)))
 			if left <= 0.0:

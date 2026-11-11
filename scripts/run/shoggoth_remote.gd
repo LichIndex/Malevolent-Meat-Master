@@ -99,7 +99,7 @@ func _process(delta: float) -> void:
 	p.aim_deg = _aim
 	if run.state == RunController.State.RUNNING:
 		var why := ""
-		if p.hp <= Balance.REMOTE_HURT_HP:
+		if p.hp <= GameState.remote_hurt:             # v0.9.38: a setting (3, 5, 10 or 20 HP)
 			why = "hurt (%d HP)" % p.hp
 		elif truck_at > 0.0 and run.threat >= truck_at:
 			why = "threat %.1f reached" % run.threat
@@ -108,6 +108,6 @@ func _process(delta: float) -> void:
 			if run.run_log:
 				run.run_log.remote_truck(why)
 			run.start_extraction()
-			if p.hp <= Balance.REMOTE_HURT_HP:
+			if p.hp <= GameState.remote_hurt:
 				run.quiet_exit()                       # v0.9.25: a hurt call goes quietly (no horn wave for a pig on its last legs)
 			run._banner("THE SHOGGOTH STARTS THE TRUCK!" + (" QUIETLY." if run.extract_quiet else ""), Color("8fe06a"), 2.0)

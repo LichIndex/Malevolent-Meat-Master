@@ -506,6 +506,33 @@ func _hub_screens() -> void:
 		for s in AutomationTab.SECTIONS:
 			hub.auto_tab.show_section(String(s[0]))
 			await _audit("Automation, %s list, %s" % [w, s[0]], hub)
+	# v0.9.38: the 8-Ball on (HOLD beside FIGHT), every stop set, a build marked WEAR, the away card, and a
+	# notice left on FIGHT
+	var G := GameState
+	hub.eb_hold = true                       # (held, so no run starts under the audit)
+	G.set_eightball(true)
+	G.set_eightball_opt("stash_max", 2000)
+	G.set_eightball_opt("stash_trim", true)
+	G.set_eightball_opt("runs_left", 50)
+	G.set_eightball_opt("stop_after", true)
+	if not G.orders().is_empty():
+		G.set_wear(String(G.orders()[0].get("ad", "")))
+	G.away_last = {}
+	G.away = {"since": G.now() - 7200.0, "cash0": G.cash - 123456789}
+	for i in 12:
+		G._away_run({"extracted": i % 4 != 0, "salvage": [1, 2, 3], "filtered": {"n": 17}})
+	G.away_touch()
+	hub.auto_tab.show_list("eb")
+	for s in AutomationTab.SECTIONS:
+		hub.auto_tab.show_section(String(s[0]))
+		await _audit("Automation with the 8-Ball on and held, %s" % s[0], hub)
+	check(hub.find_child("HoldButton", false, false).visible and hub.auto_tab.find_child("AwayCard", true, false) != null, "(HOLD and the away card were on screen for it)")
+	hub.eb_hold = false
+	G.set_eightball(false)
+	G._eb_tell("The Magic 8-Ball stopped: the stash holds 2,345 parts (the limit is 2,000).", UITheme.ACCENT)
+	hub._refresh()
+	await _audit("A notice on FIGHT", hub)
+	G.clear_eb_notice()
 
 
 func _sel_text(s: Dictionary) -> String:
