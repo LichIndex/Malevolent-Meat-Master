@@ -228,8 +228,12 @@ func _fill_effects() -> void:
 			lines.append("[color=%s]%s %d: %s[/color]" % ["#8fe06a" if on else DIM, "ON " if on else "   ", tier,
 				String(sd["bonus"][tier]["text"]).to_upper()])
 		if SetDB.flare_text(sid) != "":
-			var fl := float(lo.get("flare", 0.0))
-			lines.append("[color=%s]%s FLARE-UP %d%%: %s[/color]" % ["#8fe06a" if fl > 0.0 else DIM, "ON " if fl > 0.0 else "   ", roundi(fl * 100.0), SetDB.flare_text(sid).trim_prefix("Flare-up: ").to_upper()])
+			var fl := float(lo.get("flare", 0.0)) if Balance.FLARE_SETS.has(sid) else float(lo.get("t5fx", {}).get(Balance.T5FX.get(sid, ""), 0.0))
+			var ft := SetDB.flare_text(sid)
+			lines.append("[color=%s]%s %s %s%%: %s[/color]" % ["#8fe06a" if fl > 0.0 else DIM, "ON " if fl > 0.0 else "   ", ft.get_slice(":", 0).to_upper(), String.num(fl * 100.0, 1).trim_suffix(".0"), ft.get_slice(": ", 1).to_upper()])
+	var lastc := RunHUD.cond_text(GameState.last_run.get("cond", {}))      # v0.9.34: the last run's conditions
+	if lastc != "":
+		lines.append("[color=%s]LAST RUN, YOUR FUEL: %s[/color]" % [DIM, lastc])
 	# affix totals
 	var totals := {}
 	var rolls := {}

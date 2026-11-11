@@ -1340,6 +1340,7 @@ func _finish(extracted: bool) -> void:
 		Sfx.set_flame(false)
 	var result := {
 		"extracted": extracted, "time": elapsed - start_elapsed, "threat": threat_level, "kills": kills, "dest": dest_id,
+		"cond": cond.duplicate(),                                                                             # v0.9.34
 		"start_threat": start_threat, "eightball": GameState.eightball_on(),                                  # v0.7.7
 		"raw": raw.duplicate(true), "raw_count": raw_count(), "mats": mats.duplicate(), "ingredients": ings.duplicate(),
 		"salvage": salvage.duplicate(), "salvage_names": salvage.map(func(it): return GameState.item_name(it)),

@@ -150,6 +150,8 @@ func _build() -> void:
 			fx_names.append("%s %d" % [String(SetDB.SETS[sid]["name"]).to_upper(), int(run.lo["set_counts"][sid])])
 	if float(run.lo.get("flare", 0.0)) > 0.0:      # v0.9.33
 		fx_names.append("FLARE-UP %d%%" % roundi(float(run.lo["flare"]) * 100.0))
+	for kind in run.lo.get("t5fx", {}):        # v0.9.34
+		fx_names.append("%s %s%%" % [String(Balance.T5FX_NAMES.get(kind, kind)).to_upper(), String.num(float(run.lo["t5fx"][kind]) * 100.0, 1).trim_suffix(".0")])
 	if not fx_names.is_empty():
 		var fx := UITheme.label("* " + "  ·  ".join(fx_names), UITheme.SIZE_SMALL, Color("c070ff"))
 		v.add_child(fx)
@@ -685,6 +687,16 @@ func pulse_loot() -> void:
 	tw.tween_property(_meat_label, "modulate", Color.WHITE, 0.25)
 
 
+## v0.9.34: "CLOSE 17% · LONG RANGE 40% · ON ELITES 55% · FIRED HOT 35%" from a run's condition counters.
+static func cond_text(c: Dictionary) -> String:
+	var land := float(c.get("land", 0))
+	var vol := float(c.get("vol", 0))
+	if land <= 0.0 or vol <= 0.0:
+		return ""
+	return "CLOSE %d%%  ·  LONG RANGE %d%%  ·  ON ELITES %d%%  ·  FIRED HOT %d%%" % [roundi(100.0 * float(c.get("close", 0)) / land),
+		roundi(100.0 * float(c.get("far", 0)) / land), roundi(100.0 * float(c.get("elite", 0)) / land), roundi(100.0 * float(c.get("hot", 0)) / vol)]
+
+
 func show_result(r: Dictionary) -> void:
 	get_tree().paused = false
 	_menu.visible = false
@@ -707,6 +719,9 @@ func show_result(r: Dictionary) -> void:
 	var dim := "[color=#a8977c]%s[/color]   "
 	var lines := []
 	lines.append(dim % "SURVIVED" + UITheme.time_text(r["time"]) + "     " + dim % "THREAT" + str(r["threat"]) + "     " + dim % "KILLS" + str(r["kills"]))
+	var cline := cond_text(r.get("cond", {}))                # v0.9.34: how much of the fuel met each condition
+	if cline != "":
+		lines.append(dim % "YOUR FUEL" + cline)
 	var good := "#8fe06a"
 	var bad := "#ff4a3a"
 	lines.append(dim % "RAW MEAT" + "[color=%s]%d cuts %s[/color]" % [good if extracted else bad, int(r.get("raw_count", 0)), "brought home" if extracted else "lost"])

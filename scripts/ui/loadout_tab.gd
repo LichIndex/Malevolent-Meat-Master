@@ -483,7 +483,9 @@ func _item_details(it: Dictionary) -> void:
 					("%.2f" % absf(d)) if absf(d) < 1.0 else ("%.1f" % absf(d))])
 	lines.append_array(GameState.item_lane_lines(it))
 	for a in it.get("affixes", []):
-		lines.append("[color=#ffb43b]%s:[/color] %s" % [String(ItemDB.AFFIXES[a["id"]]["label"]).to_upper(), GameState.affix_text(a)])
+		var great := String(it.get("great", "")) == String(a["id"])       # v0.9.34
+		lines.append("[color=#ffb43b]%s:[/color] %s%s" % [String(ItemDB.AFFIXES[a["id"]]["label"]).to_upper(), GameState.affix_text(a),
+			"  [color=#ffe08a]◆ GREATER ROLL (DROPS ONLY; A REROLL LOSES IT)[/color]" if great else ""])
 	if it.get("behavior", "") != "" and ItemDB.BEHAVIORS.has(it["behavior"]):
 		var bd: Dictionary = ItemDB.BEHAVIORS[it["behavior"]]
 		lines.append("[color=#c070ff]* %s:[/color] %s" % [String(bd["label"]).to_upper(), bd["desc"]])
@@ -497,6 +499,8 @@ func _item_details(it: Dictionary) -> void:
 			lines.append("[color=%s]%d: %s[/color]" % ["#8fe06a" if on else "#a8977c", tier, sd["bonus"][tier]["text"]])
 		if SetDB.flare_text(sid) != "":
 			lines.append("[color=%s]T5: %s[/color]" % ["#8fe06a" if GameState.item_tier(it) >= 5 else "#a8977c", SetDB.flare_text(sid)])
+		if SetDB.piece_text(sid) != "":
+			lines.append("[color=#a8977c]PIECES: %s[/color]" % SetDB.piece_text(sid))
 	lines.append("")
 	lines.append("[color=#a8977c]%s[/color]" % p.get("desc", ""))
 	_details.text("\n".join(PackedStringArray(lines)))
