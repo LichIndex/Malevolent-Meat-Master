@@ -30,6 +30,9 @@ const TAB_SHOWROOM := 6
 const TAB_AUTOMATION := 7            # v0.8.4: every automation setting
 const TAB_FONT := 14                  # v0.8.4: eight tabs
 const GUIDE_X := 598.0                # v0.8.4: eight tabs (AUTOMATION)
+const EMPORIUM_X := 590.0             # v0.9.36: the eight tabs end at 581
+const SOLD_GUIDE_X := 792.0           # v0.9.36: GUIDE and MENU once the EMPORIUM is on the row
+const SOLD_MENU_X := 915.0
 const MENU_X := 818.0                 # v0.9.8: GUIDE and MENU share the row's end (no LOOT, no GUN)
 var cat_panel: CatPanel
 var _eb_t := 8.0                     # v0.7.7: the Magic 8-Ball's countdown
@@ -127,14 +130,15 @@ func _ready() -> void:
 	# v0.9.21: the Emporium, once you've sold a truck (Harry Berries in hand shown on it)
 	_emporium_btn = UITheme.button("EMPORIUM", "icon_cat")
 	_emporium_btn.name = "EmporiumButton"
-	_emporium_btn.position = Vector2(GUIDE_X - 196, 57)
-	_emporium_btn.size = Vector2(190, 36)
+	_emporium_btn.position = Vector2(EMPORIUM_X, 57)      # v0.9.36: its own place right of the tabs (it lay over SHOWROOM and AUTOMATION)
+	_emporium_btn.size = Vector2(SOLD_GUIDE_X - 6 - EMPORIUM_X, 36)
+	_emporium_btn.clip_text = true
 	_emporium_btn.add_theme_font_size_override("font_size", 14)
 	_emporium_btn.visible = false
 	_emporium_btn.tooltip_text = "The Needless Complexity Emporium: spend Harry Berries on lasting buffs."
 	_emporium_btn.pressed.connect(func(): game_menu.open_prestige("shop"))
 	add_child(_emporium_btn)
-	var guide_btn := UITheme.button("GUIDE  [F1]")
+	guide_btn = UITheme.button("GUIDE  [F1]")
 	guide_btn.name = "GuideButton"
 	guide_btn.position = Vector2(GUIDE_X, 57)
 	guide_btn.size = Vector2(MENU_X - 6 - GUIDE_X, 36)
@@ -142,7 +146,7 @@ func _ready() -> void:
 	guide_btn.tooltip_text = "The guide: how everything works, every lane, set, fuel and mutant (F1)"
 	guide_btn.pressed.connect(open_guide)
 	add_child(guide_btn)
-	var menu_btn := UITheme.button("MENU  [ESC]")
+	menu_btn = UITheme.button("MENU  [ESC]")
 	menu_btn.name = "MenuButton"
 	menu_btn.tooltip_text = "Settings, balance, the flamethrower sheet (also Tab or C), main menu, quit (Esc)"
 	menu_btn.position = Vector2(MENU_X, 57)
@@ -153,6 +157,7 @@ func _ready() -> void:
 	add_child(menu_btn)
 
 	_toasts = VBoxContainer.new()
+	_toasts.name = "Toasts"
 	# v0.9.8: messages wrap at the box's width (left of the cat counter), and the box grows upward
 	# from the bottom edge when they're long, so none runs off the screen
 	_toasts.position = Vector2(20, 520)
@@ -188,6 +193,25 @@ func show_tab(i: int) -> void:
 ## v0.9.20: the tabs open in order with what you've done; a line beside them says what opens the next.
 var _first_hour: Label
 var _emporium_btn: Button
+var guide_btn: Button
+var menu_btn: Button
+
+
+## v0.9.36: the row's end. Before a truck is sold, GUIDE and MENU share it; after, the EMPORIUM
+## takes the first third and the two move right, so nothing lies over the tabs.
+func _lay_row_end() -> void:
+	var sold := _emporium_btn != null and _emporium_btn.visible
+	var gx := SOLD_GUIDE_X if sold else GUIDE_X
+	var mx := SOLD_MENU_X if sold else MENU_X
+	guide_btn.position = Vector2(gx, 57)
+	guide_btn.size = Vector2(mx - 6 - gx, 36)
+	menu_btn.position = Vector2(mx, 57)
+	menu_btn.size = Vector2(1032 - mx, 36)
+
+
+## Where the row's end starts (the hint beside the tabs stops short of it).
+func row_end_x() -> float:
+	return EMPORIUM_X if (_emporium_btn != null and _emporium_btn.visible) else GUIDE_X
 
 
 func _refresh_tabs() -> void:
@@ -210,6 +234,7 @@ func _refresh_tabs() -> void:
 	if _emporium_btn:
 		_emporium_btn.visible = not GameState.legacy.is_empty()
 		_emporium_btn.text = "EMPORIUM  %d" % GameState.berries() if GameState.berries() > 0 else "EMPORIUM"
+		_lay_row_end()
 	var nxt := GameState.next_tab_to_open()
 	_first_hour.visible = nxt != ""
 	if nxt != "":
@@ -223,7 +248,7 @@ func _refresh_tabs() -> void:
 				right = maxf(right, bar.get_tab_rect(i).end.x)
 		var x := 8.0 + right + 26.0
 		_first_hour.position = Vector2(x, 57)
-		_first_hour.size = Vector2(maxf(120.0, GUIDE_X - 10.0 - x), 34)
+		_first_hour.size = Vector2(maxf(40.0, row_end_x() - 10.0 - x), 34)
 
 
 ## v0.7.7: the Magic 8-Ball counts down while you're in the Smokehouse with no menu open, then

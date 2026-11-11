@@ -1,0 +1,93 @@
+extends Node
+## v0.9.36 checks: the build's identity; the tab row's end (the EMPORIUM has its own place right of the
+## tabs, GUIDE and MENU move over once a truck is sold, the hint beside the tabs stops short of it).
+## The layout audit (layout_test) looks for anything lying over what you click, on every screen.
+##   godot --headless --path . res://tests/v0936_test.tscn
+
+const TEST_SAVE := "user://v0936_test_save.json"
+
+var passed := 0
+var failed := 0
+
+
+func check(cond: bool, what: String) -> void:
+	if cond:
+		passed += 1
+		print("PASS ", what)
+	else:
+		failed += 1
+		print("FAIL ", what)
+
+
+func _frames(n := 4) -> void:
+	for i in n:
+		await get_tree().process_frame
+
+
+func _ready() -> void:
+	GameState.save_path = TEST_SAVE
+	GameState.slot_base = TEST_SAVE
+	GameState.autosave = false
+	_identity()
+	await _row(false, true)
+	await _row(true, true)
+	await _row(true, false)
+	var real := ProjectSettings.globalize_path(TEST_SAVE)
+	for f in DirAccess.get_files_at(real.get_base_dir()):
+		if f.begins_with(real.get_file().trim_suffix(".json")):
+			DirAccess.remove_absolute(real.get_base_dir().path_join(f))
+	print("v0.9.36 checks: %d passed, %d failed" % [passed, failed])
+	get_tree().quit(1 if failed > 0 else 0)
+
+
+func _identity() -> void:
+	var dir := String(ProjectSettings.get_setting("application/config/custom_user_dir_name"))
+	check(dir == "MalevolentMeatMaster_v0936" and GameState.SAVE_PATH == "user://meatmaster_v0936_save.json", "this build keeps its own save folder and file")
+	var e: Array = GameState.OLD_SAVES[GameState.OLD_SAVES.find_custom(func(x): return str(x[0]) == "v0.9.35")]
+	check(str(GameState.OLD_SAVES[0][0]) == "v0.9.35" and str(e[2]) == "meatmaster_v0935_save.json" and e.size() == 5 and int(e[4]) == 3, "a v0.9.35 save is offered, slot by slot")
+	check(Wiki._version() == "v0.9.36", "the guide is for this build")
+	var mm := (load("res://scenes/main_menu.tscn") as PackedScene).instantiate()
+	check((mm.get_node("Footer") as Label).text.begins_with(Wiki._version()), "the main menu says this build")
+	mm.free()
+
+
+## The Smokehouse's tab row, before or after a truck is sold, with every tab open or only the first two.
+func _row(sold: bool, all_tabs: bool) -> void:
+	var G := GameState
+	G.new_game()
+	if sold:
+		G.stats["best_threat"] = 40
+		G.new_truck()
+		G.legacy["berries"] = 12345
+	if all_tabs:
+		for t in G.TAB_ORDER:
+			G.open_tab(String(t))
+	var hub = load("res://scenes/hub.tscn").instantiate()
+	add_child(hub)
+	await _frames()
+	var what := "%s, %s" % ["a truck sold" if sold else "no truck sold", "every tab open" if all_tabs else "the first tabs"]
+	var emp: Button = hub._emporium_btn
+	var guide: Button = hub.guide_btn
+	var menu: Button = hub.menu_btn
+	var bar: TabBar = hub._tabs.get_tab_bar()
+	var tabs_end := 0.0
+	for i in bar.tab_count:
+		if not bar.is_tab_hidden(i):
+			tabs_end = maxf(tabs_end, bar.global_position.x + bar.get_tab_rect(i).end.x)
+	check(emp.visible == sold, "%s: the EMPORIUM is %s the row" % [what, "on" if sold else "off"])
+	var first: Button = emp if sold else guide
+	check(first.get_global_rect().position.x >= tabs_end, "%s: the row's end starts right of the last tab (%d against %d)" % [what, int(first.get_global_rect().position.x), int(tabs_end)])
+	if sold:
+		check(emp.get_global_rect().end.x <= guide.get_global_rect().position.x, what + ": the EMPORIUM stops before GUIDE")
+		check(emp.get_minimum_size().x <= emp.size.x, "%s: EMPORIUM 12345 fits its button (%d in %d)" % [what, int(emp.get_minimum_size().x), int(emp.size.x)])
+	else:
+		check(is_equal_approx(guide.position.x, hub.GUIDE_X) and is_equal_approx(menu.position.x, hub.MENU_X), what + ": GUIDE and MENU are where they were")
+	check(guide.get_global_rect().end.x <= menu.get_global_rect().position.x and is_equal_approx(menu.get_global_rect().end.x, 1032.0), what + ": GUIDE, then MENU, to the row's end")
+	check(guide.get_minimum_size().x <= guide.size.x, what + ": GUIDE [F1] fits its button")
+	var hint := hub.find_child("FirstHour", false, false) as Label
+	var hinting := GameState.next_tab_to_open() != ""     # (a second truck keeps the tabs it had open)
+	check(hint != null and hint.visible == hinting and (hinting or all_tabs or sold), "%s: the hint beside the tabs is %s" % [what, "showing" if hinting else "hidden"])
+	if hinting:
+		check(hint.get_global_rect().position.x >= tabs_end and hint.get_global_rect().end.x <= first.get_global_rect().position.x, "%s: the hint sits between the tabs and the row's end (%d to %d)" % [what, int(hint.get_global_rect().position.x), int(hint.get_global_rect().end.x)])
+	hub.queue_free()
+	await _frames(2)

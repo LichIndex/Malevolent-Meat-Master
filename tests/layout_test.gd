@@ -41,6 +41,7 @@ func _ready() -> void:
 	GameState.slot_base = TEST_SAVE
 	GameState.autosave = false
 	get_tree().root.size = Vector2i(1280, 720)
+	await _early_screens()
 	_late_game()
 	await _hub_screens()
 	await _menus()
@@ -61,6 +62,9 @@ func _frames(n := 3) -> void:
 func _late_game() -> void:
 	var G := GameState
 	G.new_game()
+	G.stats["best_threat"] = 40
+	G.new_truck()                    # v0.9.36: a truck sold, so the Emporium's button is on the tab row
+	G.legacy["berries"] = 1234
 	G.stats["best_threat"] = 40
 	G.cash = 98765432
 	G.shards = 99999
@@ -166,6 +170,146 @@ func _audit(where: String, root: Node) -> void:
 		flagged[c] = true
 		bad.append("%s %s (%s; %s)%s" % [_short(c), _label(c), ", ".join(PackedStringArray(over)), _rect_text(r), _widest(c)])
 	check(bad.is_empty(), "%s: everything on screen%s" % [where, ("\n    " + "\n    ".join(PackedStringArray(bad))) if not bad.is_empty() else ""])
+	var under := _covered(root)
+	check(under.is_empty(), "%s: nothing you click sits under something else%s" % [where, ("\n    " + "\n    ".join(PackedStringArray(under))) if not under.is_empty() else ""])
+
+
+# ----------------------------------------------------------------------- what's on top (v0.9.36)
+## Everything you click (buttons, tabs, text boxes, sliders) is tested at fifteen points across it. At each, the control that would take the click is
+## found the way the engine finds it (the last one drawn that stops the mouse). If that's something
+## other than the control itself (or a part of it), the control is covered there. A full overlay
+## (a menu over the Smokehouse) covers everything under it on purpose, and isn't named.
+func _covered(root: Node) -> Array:
+	var stack := []                  # [key, control] of everything that stops the mouse, in draw order
+	var clicks := []                 # [owner control, rect, name]
+	var labels := []                 # [label, the rect its words take]
+	_walk(root, 0, [0], stack, clicks, labels)
+	var out := []
+	var seen := {}
+	for e in clicks:
+		var c: Control = e[0]
+		var r: Rect2 = e[1]
+		var vis := r.intersection(_window(c))
+		if vis.size.x < 6.0 or vis.size.y < 6.0:
+			continue
+		if _under_overlay(c, int(e[3]), vis, stack):
+			continue
+		var pts := []
+		for fx in [0.1, 0.3, 0.5, 0.7, 0.9]:
+			for fy in [0.2, 0.5, 0.8]:
+				pts.append(Vector2(fx, fy))
+		for f in pts:
+			var pt: Vector2 = vis.position + vis.size * f
+			var top: Control = null
+			var best := -1
+			for b in stack:
+				if int(b[0]) > best and (b[1] as Control).get_global_rect().has_point(pt) and _shows_at(b[1], pt):
+					best = int(b[0])
+					top = b[1]
+			if top == null or top == c or c.is_ancestor_of(top):
+				continue
+			var tr := top.get_global_rect()
+			if top.is_ancestor_of(c):
+				continue             # its own panel
+			var key := "%s|%s" % [e[2], str(top.get_path())]
+			if not seen.has(key):
+				seen[key] = true
+				out.append("%s (%s) is under %s %s (%s)" % [e[2], _rect_text(r), _short(top), _label(top), _rect_text(tr)])
+			break
+		# words that aren't its own lying across it (or it across them)
+		for le in labels:
+			var l: Control = le[0]
+			if l == c or c.is_ancestor_of(l) or l.is_ancestor_of(c):
+				continue
+			var lvis: Rect2 = (le[1] as Rect2).intersection(_window(l))
+			var cut: Rect2 = lvis.intersection(vis)
+			if cut.size.x > 4.0 and cut.size.y > 4.0 and not _under_overlay(l, int(le[2]), lvis, stack):
+				var key2 := "%s|%s" % [e[2], str(l.get_path())]
+				if not seen.has(key2):
+					seen[key2] = true
+					out.append("%s (%s) and the words %s %s (%s) run into each other" % [e[2], _rect_text(r), _short(l), _label(l), _rect_text(le[1])])
+	return out
+
+
+## Where a label's words are (not its whole box, which may be much wider than the text).
+func _words_rect(l: Label) -> Rect2:
+	var r := l.get_global_rect()
+	if l.autowrap_mode != TextServer.AUTOWRAP_OFF or l.clip_text:
+		return r
+	var ms := l.get_minimum_size()
+	var w := minf(ms.x, r.size.x)
+	var h := minf(ms.y, r.size.y)
+	var x := r.position.x
+	if l.horizontal_alignment == HORIZONTAL_ALIGNMENT_CENTER:
+		x += (r.size.x - w) * 0.5
+	elif l.horizontal_alignment == HORIZONTAL_ALIGNMENT_RIGHT:
+		x += r.size.x - w
+	var y := r.position.y
+	if l.vertical_alignment == VERTICAL_ALIGNMENT_CENTER:
+		y += (r.size.y - h) * 0.5
+	elif l.vertical_alignment == VERTICAL_ALIGNMENT_BOTTOM:
+		y += r.size.y - h
+	return Rect2(x, y, w, h)
+
+
+## Under a full overlay (a menu over the Smokehouse): covered on purpose.
+func _under_overlay(c: Control, key: int, vis: Rect2, stack: Array) -> bool:
+	for b in stack:
+		var o: Control = b[1]
+		if int(b[0]) > key and o != c and not o.is_ancestor_of(c) and not c.is_ancestor_of(o):
+			var orr := o.get_global_rect().intersection(_window(o))
+			if orr.encloses(vis) and orr.get_area() > SCREEN.get_area() * 0.3:
+				return true
+	return false
+
+
+func _shows_at(c: Control, pt: Vector2) -> bool:
+	return _window(c).has_point(pt)
+
+
+## The part of the screen a control can show in: the screen, cut down by every scroll box and
+## clipping panel it sits in.
+func _window(c: Control) -> Rect2:
+	var w := SCREEN
+	var p := c.get_parent()
+	while p != null:
+		if p is Control and (p is ScrollContainer or ((p as Control).clip_contents and not (p is Label or p is RichTextLabel or p is Button))):
+			w = w.intersection((p as Control).get_global_rect())
+		p = p.get_parent()
+	return w
+
+
+func _walk(n: Node, layer: int, counter: Array, stack: Array, clicks: Array, labels: Array) -> void:
+	if n is CanvasLayer:
+		if not (n as CanvasLayer).visible:
+			return
+		layer = (n as CanvasLayer).layer
+	if n is CanvasItem and not (n as CanvasItem).visible:
+		return
+	if n.name == &"Toasts":
+		return                       # messages float over the screen for a few seconds, and let clicks through
+	if n is Control:
+		var c := n as Control
+		if c.get_viewport() != get_viewport():
+			return
+		counter[0] += 1
+		var r := c.get_global_rect()
+		var key := layer * 1000000 + int(counter[0])
+		if c.mouse_filter == Control.MOUSE_FILTER_STOP and r.size.x >= 1.0 and r.size.y >= 1.0:
+			stack.append([key, c])
+		if c is Label and (c as Label).text.strip_edges() != "" and c.modulate.a > 0.05:
+			labels.append([c, _words_rect(c as Label), key])
+		if c.mouse_filter != Control.MOUSE_FILTER_IGNORE:
+			if c is BaseButton or c is LineEdit or c is Slider:
+				clicks.append([c, r, "%s %s" % [_short(c), _label(c)], key])
+			elif c is TabBar:
+				var tb := c as TabBar
+				for i in tb.tab_count:
+					if not tb.is_tab_hidden(i):
+						var tr := tb.get_tab_rect(i)
+						clicks.append([c, Rect2(tb.global_position + tr.position, tr.size), "the %s tab" % tb.get_tab_title(i), key])
+	for ch in n.get_children(true):
+		_walk(ch, layer, counter, stack, clicks, labels)
 
 
 ## [left, right, top, bottom] a control must stay inside: the screen, narrowed by the panels
@@ -260,6 +404,24 @@ func _label(c: Control) -> String:
 
 func _rect_text(r: Rect2) -> String:
 	return "x %d-%d, y %d-%d" % [int(r.position.x), int(r.end.x), int(r.position.y), int(r.end.y)]
+
+
+# ----------------------------------------------------------------------- the first hour (v0.9.36)
+## A new game (two tabs, the hint beside them), and a second truck's first minutes (the same, with
+## the EMPORIUM on the row).
+func _early_screens() -> void:
+	for sold in [false, true]:
+		GameState.new_game()
+		if sold:
+			GameState.stats["best_threat"] = 40
+			GameState.new_truck()
+		_hub = load("res://scenes/hub.tscn").instantiate()
+		add_child(_hub)
+		await _frames(6)
+		await _audit("A new game" if not sold else "A second truck's first minutes", _hub)
+		_hub.queue_free()
+		_hub = null
+		await _frames(2)
 
 
 # ----------------------------------------------------------------------- the Smokehouse
@@ -361,6 +523,10 @@ func _menus() -> void:
 	hub.game_menu._open_balance()
 	await _audit("Game menu, balance", hub)
 	hub.game_menu.close()
+	for w in ["shop", "truck"]:      # v0.9.36: the Emporium and the new-truck sheet
+		hub.game_menu.open_prestige(w)
+		await _audit("Game menu, " + w, hub)
+		hub.game_menu.close()
 	hub.open_status()
 	await _audit("The flamethrower sheet", hub)
 	hub.game_menu.close()

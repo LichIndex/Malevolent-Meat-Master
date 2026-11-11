@@ -11,7 +11,7 @@ signal wallet_changed                # v0.8.3: only amounts changed (Sprinkles, 
 signal notify(text: String, color: Color)
 signal cat_fived(res: Dictionary)          # v0.9.7: the High-Five Machine high-fived a cat
 
-const SAVE_PATH := "user://meatmaster_v0935_save.json"
+const SAVE_PATH := "user://meatmaster_v0936_save.json"
 ## v0.7.10: three save slots. Slot 1 is SAVE_PATH; slots 2 and 3 add "_2" and "_3" before ".json"
 ## (slot_path). The slot last played is remembered in Settings (save_slot).
 const SLOT_COUNT := 3
@@ -518,6 +518,7 @@ func _set_aside(path: String) -> String:
 ## Saves from earlier versions, newest first: label, user folder, file, save version.
 ## Each version keeps its own user folder, so playing one never touches another.
 const OLD_SAVES := [
+	["v0.9.35", "MalevolentMeatMaster_v0935", "meatmaster_v0935_save.json", 3, 3],
 	["v0.9.34", "MalevolentMeatMaster_v0934", "meatmaster_v0934_save.json", 3, 3],
 	["v0.9.33", "MalevolentMeatMaster_v0933", "meatmaster_v0933_save.json", 3, 3],
 	["v0.9.32", "MalevolentMeatMaster_v0932", "meatmaster_v0932_save.json", 3, 3],
