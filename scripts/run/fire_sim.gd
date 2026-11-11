@@ -39,6 +39,22 @@ static var auto_quality := true
 ## v0.6.9: wide nozzles fire several tongues fanned across their cone so the fire fills it.
 ## Off = the v0.5-v0.6.8 single jet (and no cut-off past the range).
 static var tongues_on := true
+## Fire-style study (dev): how a wide cone is drawn. 0 = today's fan. 1 = braided jets (many thin tongues, each
+## like the starter's jet). 2 = streaked fan (the fan fed as thin radial streaks with gaps). 3 = rolling gouts
+## (the fan fed in waves that travel outward). 4 = today's fan with licks and veins drawn into it by the renderer.
+## 5 = rolling gouts + licks. 6 = one big flame: hot spine, fuel-coloured body, dark ragged rim (a tone gradient
+## across the fan, with licks only at the rim and tips).
+static var STYLE := 0
+var _aim_hist: Array = []
+var _rx: Array = []                    # fire-style study: reactions showing in the fire {pos, r, t, kind, col}
+const RX_LIFE := 0.75
+var _swap_old := -1                    # fire-style study: a tank swap under way (the tank left, or -1)
+var _swap_seen := -1
+var _front_r := -1.0                   # cells the new fuel has run since it lit
+var _react_t := 9.0
+const REACT_KIND := {"spatter": 1, "breach": 7, "hot_oil": 9, "jolt": 2, "burnoff": 3, "flashover": 4, "fallout": 5, "tar": 6, "inferno": 10, "shock": 8, "arc": 2}
+static var FLOW_LOOK := 0.0            # fire-style study: 1 = the gun's flow shapes the flame (0 = it doesn't, as today)
+static var BRAID := 0                  # fire-style study: 1 = a multi-fuel fan sprays thin woven bands of each fuel
 static var FAN := true                 # v0.9.22: wide cones burn as one continuous fan (false = the v0.6.9 tongues)
 const FAN_FROM := 30.0                 # cone degrees: narrower cones keep the single jet
 const TONGUE_FROM := 30.0              # cone degrees: narrower cones keep the single jet
@@ -199,8 +215,17 @@ const REACTION_RADIUS := {"spatter": 26.0, "breach": 34.0, "jolt": 30.0, "burnof
 func reaction(world_pos: Vector2, id: String, slot: int, height: float) -> void:
 	if quality < 2:
 		return
-	add_burst(world_pos, float(REACTION_RADIUS.get(id, 30.0)) * clampf(height / 90.0, 0.8, 1.8), slot)
+	# (the study's styles draw the reaction's own shape instead of the plain burst of fire, so the spot doesn't wash out white)
+	if STYLE < 4:
+		add_burst(world_pos, float(REACTION_RADIUS.get(id, 30.0)) * clampf(height / 90.0, 0.8, 1.8), slot)
 	var col := _slot_color(slot)
+	_rx.append({"pos": world_pos, "r": float(REACTION_RADIUS.get(id, 30.0)) * clampf(height / 90.0, 0.8, 1.8) * 1.5, "t": 0.0, "kind": int(REACT_KIND.get(id, 3)), "col": col})
+	while _rx.size() > 4:
+		_rx.pop_front()
+	if STYLE >= 4:
+		return                              # (and not the older fuel-fx flash on top of it)
+	while _rx.size() > 4:
+		_rx.pop_front()
 	for fx in _fuel_fx:
 		fx.reaction(world_pos, id, col, height)
 
@@ -209,6 +234,9 @@ func reaction_link(from_pos: Vector2, to_pos: Vector2, id: String, slot: int) ->
 	if quality < 2:
 		return
 	add_burst(to_pos, float(REACTION_RADIUS.get(id, 30.0)) * 0.6, slot)
+	_rx.append({"pos": to_pos, "r": float(REACTION_RADIUS.get(id, 30.0)), "t": 0.0, "kind": int(REACT_KIND.get(id, 2 if id == "arc" else 3)), "col": _slot_color(slot)})
+	while _rx.size() > 4:
+		_rx.pop_front()
 	for fx in _fuel_fx:
 		fx.reaction_link(from_pos, to_pos, id, _slot_color(slot))
 
@@ -796,6 +824,8 @@ func _feed(dt: float, ft: Flamethrower) -> void:
 	while bursts.size() < 4:
 		bursts.append(Vector4(-1000, -1000, 0, 0))
 	# v0.6.9: the tongue fan for wide cones
+	# fire-style study: 8 units a second (the Garden Hose) is 0, 128 (a T5 line on a strong pump) is 1
+	var flow_k := clampf(log(maxf(ft.flow, 1.0) / 8.0) / log(16.0), 0.0, 1.0) if FLOW_LOOK > 0.0 else 0.5
 	var tg := tongue_setup(ft.cone_deg, float(_recipes[mini(ft.active, SLOTS - 1)]["cone"])) if tongues_on and not ring else {"n": 1, "span": 0.0, "half": 0.1}
 	var r_on := 1.0 if _reset > 0 else 0.0
 	_reset = maxi(0, _reset - 1)
@@ -804,8 +834,9 @@ func _feed(dt: float, ft: Flamethrower) -> void:
 		"muzzle": mz_world / cell_px, "aim": run.player.aim_radians(), "ring_c": ring_c,
 		"ring_r0": 64.0 / cell_px, "lead": lead,
 		"tongues": int(tg["n"]), "tongue_span": float(tg["span"]), "tongue_half": float(tg["half"]),
-		"fan": 1 if FAN and tongues_on and not ring and ft.cone_deg >= FAN_FROM else 0, "fan_half": deg_to_rad(minf(ft.cone_deg, 150.0)) * 0.5,
-		"steer_len": ft.range_px * STEER_FRAC / cell_px, "steer_mix": STEER_MIX, "tongue_feed": ft.range_px * FEED_FRAC / cell_px,
+		"flow_k": flow_k, "braid_feed": 1 if BRAID == 1 else 0,
+		"fan": 1 if FAN and STYLE != 1 and tongues_on and not ring and ft.cone_deg >= FAN_FROM else 0, "fan_style": 3 if STYLE == 5 or STYLE == 7 else STYLE, "fan_half": deg_to_rad(minf(ft.cone_deg, 150.0)) * 0.5,
+		"steer_len": ft.range_px * (0.38 if STYLE == 1 else STEER_FRAC) / cell_px, "steer_mix": STEER_MIX, "tongue_feed": ft.range_px * (0.05 if STYLE == 1 else FEED_FRAC) / cell_px,
 		"reach_cells": ft.range_px * REACH_CUT / cell_px if tongues_on and not ring else 0.0, "reach_cool": REACH_COOL, "nozzle_r": maxf(1.1, 4.4 / cell_px), "wob": wob, "puff": puff,
 		"n_stripes": maxi(1, slots.size()), "stripe_slot": stripe_slot, "stripe_speed": stripe_speed,
 		"stripe_half": stripe_half, "bursts": bursts, "n_bursts": mini(4, _bursts.size()), "burst_slot": burst_slot,
@@ -814,6 +845,74 @@ func _feed(dt: float, ft: Flamethrower) -> void:
 	for m in _all_mats():
 		for k in common:
 			m.set_shader_parameter(k, common[k])
+	# a tank swap: once the new fuel lights, its front runs out at the jet's speed; the old fuel's reaction shows where it is overrun
+	if _swap_seen != ft.active and not gatling:
+		if _swap_seen >= 0:
+			_swap_old = mini(_swap_seen, SLOTS - 1)
+			_front_r = -1.0
+		_swap_seen = ft.active
+	if _swap_old >= 0 and STYLE >= 4:
+		if _front_r < 0.0 and not slots.is_empty():
+			_front_r = 0.0
+			_react_t = 0.0
+			add_burst(mz_world + Vector2.from_angle(run.player.aim_radians()) * 26.0, 24.0, mini(ft.active, SLOTS - 1))
+		elif _front_r >= 0.0:
+			_front_r += stripe_speed[0] * 0.8 * dt
+			_react_t += dt
+			if _front_r > ft.range_px * 1.25 / cell_px:
+				_swap_old = -1
+				_front_r = -1.0
+	var reach_c := ft.range_px / cell_px
+	_render_mat.set_shader_parameter("front_r", _front_r if _swap_old >= 0 else -1.0)
+	_render_mat.set_shader_parameter("front_gain", clampf(1.3 - _front_r / maxf(reach_c, 1.0), 0.0, 1.0) if _front_r >= 0.0 else 0.0)
+	_render_mat.set_shader_parameter("react_t", _react_t)
+	if _swap_old >= 0:
+		var of: String = String(run.lo["tanks"][_swap_old].get("fuel", "")) if _swap_old < run.lo["tanks"].size() else ""
+		_render_mat.set_shader_parameter("react_kind", int(REACT_KIND.get(String(RunReactions.OF_FUEL.get(of, "")), 3)))
+		var rc := _slot_color(_swap_old)
+		_render_mat.set_shader_parameter("react_col", Vector3(rc.r, rc.g, rc.b))
+		_render_mat.set_shader_parameter("old_slot", _swap_old)
+	var rx := PackedVector4Array()
+	var rxk := Vector4.ZERO
+	var rxc := PackedVector3Array()
+	for q in 4:
+		if q < _rx.size() and STYLE >= 4:
+			var e: Dictionary = _rx[q]
+			e["t"] = float(e["t"]) + dt
+			var pp: Vector2 = e["pos"] / cell_px
+			rx.append(Vector4(pp.x, pp.y, float(e["r"]) / cell_px, minf(1.0, float(e["t"]) / RX_LIFE)))
+			rxk[q] = float(e["kind"])
+			var cc: Color = e["col"]
+			rxc.append(Vector3(cc.r, cc.g, cc.b))
+		else:
+			rx.append(Vector4(-1000, -1000, 0, 1))
+			rxc.append(Vector3.ONE)
+	_rx = _rx.filter(func(e): return float(e["t"]) < RX_LIFE)
+	_render_mat.set_shader_parameter("rx", rx)
+	_render_mat.set_shader_parameter("rx_kind", rxk)
+	_render_mat.set_shader_parameter("rx_col", rxc)
+	_render_mat.set_shader_parameter("gout", 1.0 if STYLE == 5 or STYLE == 7 else 0.0)
+	_render_mat.set_shader_parameter("sim_t", t)
+	_render_mat.set_shader_parameter("lick", (1.0 if STYLE == 4 or STYLE == 5 or STYLE == 7 else (2.0 if STYLE == 6 else 0.0)) if not ring and ft.cone_deg >= FAN_FROM else 0.0)
+	_render_mat.set_shader_parameter("flow_k", flow_k)
+	_render_mat.set_shader_parameter("lane_fuel", 1.0 if BRAID > 0 and slots.size() > 1 else 0.0)        # BRAID 2 = woven by the renderer only (the sim sprays wedges, as today)
+	# the aim a moment ago (fire at the end of the range left the gun about half a second back)
+	var aim_now := run.player.aim_radians()
+	_aim_hist.push_front([t, aim_now])
+	while _aim_hist.size() > 2 and t - float(_aim_hist[_aim_hist.size() - 1][0]) > 0.9:
+		_aim_hist.pop_back()
+	var lag4 := Vector4.ZERO
+	for q in 4:
+		var back := 0.5 * float(q + 1) / 3.0
+		for hh in _aim_hist:
+			lag4[q] = angle_difference(float(hh[1]), aim_now)
+			if t - float(hh[0]) >= back:
+				break
+	_render_mat.set_shader_parameter("lick_lag", lag4)
+	_render_mat.set_shader_parameter("lane_n", maxi(1, slots.size()))
+	_render_mat.set_shader_parameter("lane_slots", stripe_slot)
+	_render_mat.set_shader_parameter("lick_reach", ft.range_px / cell_px)
+	_render_mat.set_shader_parameter("lick_half", deg_to_rad(minf(ft.cone_deg, 150.0)) * 0.5)
 	var active := mini(ft.active, SLOTS - 1)
 	_adv.set_shader_parameter("active_slot", active)
 	_adv.set_shader_parameter("buoy4", _slot_vec("buoy", 1.0 / cell_px))
@@ -857,9 +956,9 @@ func _feed(dt: float, ft: Flamethrower) -> void:
 		# v0.9.19: the flame core: as long as CORE_LEN_FRAC of the range (shorter for wide cones, which fan into
 		# tongues sooner), as wide as the cone, capped so a fan nozzle keeps a torch at its root
 		var core_on := on and CORE_GAIN > 0.0
-		_render_mat.set_shader_parameter("core_len", (CORE_LEN_FRAC * ft.range_px / cell_px * clampf(30.0 / maxf(ft.cone_deg, 1.0), 0.7 if FAN else 0.55, 1.0)) if core_on else 0.0)
+		_render_mat.set_shader_parameter("core_len", (CORE_LEN_FRAC * (0.7 + 0.6 * flow_k) * ft.range_px / cell_px * clampf(30.0 / maxf(ft.cone_deg, 1.0), 0.7 if FAN else 0.55, 1.0)) if core_on else 0.0)
 		if core_on:
-			_render_mat.set_shader_parameter("core_half", deg_to_rad(clampf(ft.cone_deg * 0.5, 5.0, 60.0 if FAN else 32.0)))
+			_render_mat.set_shader_parameter("core_half", deg_to_rad(clampf(ft.cone_deg * 0.5, 5.0, (60.0 if FAN else 32.0) if STYLE < 4 else 13.0)))
 			_render_mat.set_shader_parameter("core_gain", CORE_GAIN)
 
 
@@ -896,6 +995,10 @@ static func tongue_setup(cone_deg: float, fuel_spread := 24.0) -> Dictionary:
 		return {"n": 1, "span": 0.0, "half": 0.1}
 	var n := clampi(roundi(cone_deg / TONGUE_DEG), 2, 5)
 	var half := deg_to_rad(minf(cone_deg, 150.0)) * 0.5
+	if STYLE == 1:                       # braided jets: one thin tongue per 11 degrees, up to nine
+		n = clampi(roundi(cone_deg / 16.0), 3, 7)
+		var sl := half / n
+		return {"n": n, "span": half - sl, "half": sl * 0.34 * clampf(fuel_spread / 24.0, 0.5, 1.3)}
 	var slice := half / n
 	return {"n": n, "span": half - slice, "half": slice * TONGUE_FILL * clampf(fuel_spread / 24.0, 0.5, 1.3)}
 
