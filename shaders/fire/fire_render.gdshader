@@ -103,6 +103,73 @@ vec4 react_look(int kind, vec3 col, vec2 cell, float r) {
 	return vec4(col, 0.5 + 0.5 * sin(TIME * 16.0 - r * 0.2));
 }
 
+// fire-style study: a reaction's shape. rel = cells from the mutant, R = its size (cells), age 0..1.
+//   1 Spatter: droplets thrown out in a ring       7 Breach: a shower of sparks straight up
+//   9 Hot oil: popping bubbles                     2 Static jolt: a bolt down onto it, forks at the foot
+//   3 Burn-off: a tall tongue of flame             4 Flashover: a flash, then a shock ring racing out
+//   5 Fallout: slow ripples                        6 Tar: dark gobs running down
+//  10 Inferno: a wide toothed ring of fire         8 Thermal shock: a white cross crack
+vec4 react_shape(int kind, vec3 col, vec2 rel, float R, float age, vec2 cell) {
+	float dist = length(rel);
+	float fade = (1.0 - age) * (1.0 - age);
+	float ang = atan(rel.y, rel.x);
+	vec3 hotc = mix(col, vec3(1.0, 0.96, 0.85), 0.35);
+	if (kind == 1) {
+		float rr0 = R * (0.3 + 1.1 * age);
+		float band = 1.0 - smoothstep(0.0, R * 0.22, abs(dist - rr0));
+		float drops = step(0.55, fl_hash(vec2(floor(ang * 5.0), floor(dist * 0.25))));
+		return vec4(hotc, band * drops * fade * 1.3);
+	} else if (kind == 7) {
+		float up = -rel.y / (R * 2.2);
+		float col_w = R * 0.45 * (1.0 - 0.5 * up);
+		float inside = step(abs(rel.x), col_w) * step(0.0, up) * step(up, 0.3 + 0.9 * age);
+		float streak = step(0.72, fl_hash(vec2(floor(rel.x * 0.5), floor((rel.y + TIME * 90.0) * 0.12))));
+		return vec4(mix(col, vec3(1.0), 0.6), inside * streak * fade * 1.4);
+	} else if (kind == 9) {
+		vec2 g = floor(rel / 7.0);
+		vec2 f = rel - (g + 0.5) * 7.0;
+		float on = step(0.5, fl_hash(g + floor(TIME * 9.0) * 3.0)) * step(dist, R * 1.1);
+		float bub = 1.0 - smoothstep(0.6, 1.4, abs(length(f) - 2.4));
+		return vec4(hotc, on * bub * fade * 1.2);
+	} else if (kind == 2) {
+		float jig = (fl_noise(vec2(rel.y * 0.16, floor(TIME * 20.0))) - 0.5) * R * 0.5;
+		float bolt = (1.0 - smoothstep(0.6, 1.8, abs(rel.x - jig))) * step(rel.y, 0.0) * step(-R * 2.4, rel.y);
+		float jig2 = (fl_noise(vec2(rel.x * 0.16, floor(TIME * 20.0) + 9.0)) - 0.5) * R * 0.35;
+		float fork = (1.0 - smoothstep(0.5, 1.4, abs(rel.y - jig2))) * step(abs(rel.x), R * 0.9);
+		float on = step(0.35, fract(TIME * 11.0));
+		return vec4(mix(col, vec3(1.0), 0.7), max(bolt, fork * 0.8) * on * step(age, 0.8) * 1.5);
+	} else if (kind == 3) {
+		float up = clamp(-rel.y / (R * 2.0), 0.0, 1.0);
+		float wdt = R * 0.55 * (1.0 - up) * (0.75 + 0.35 * fl_noise(vec2(rel.y * 0.12 + TIME * 9.0, 3.0)));
+		float tongue = (1.0 - smoothstep(wdt * 0.5, wdt, abs(rel.x))) * step(rel.y, R * 0.3) * step(0.001, 1.0 - up);
+		return vec4(mix(col, vec3(1.0, 0.95, 0.6), 0.45 * (1.0 - up)), tongue * fade * 1.1);
+	} else if (kind == 4) {
+		float flash = (1.0 - smoothstep(R * 0.5, R * 0.9, dist)) * clamp(1.0 - age * 4.0, 0.0, 1.0);
+		float rr0 = R * (0.6 + 1.5 * age);
+		float ring = 1.0 - smoothstep(0.0, 2.5, abs(dist - rr0));
+		return vec4(mix(col, vec3(1.0), 0.75), max(flash, ring * (1.0 - age)) * 1.2);
+	} else if (kind == 5) {
+		float rip = pow(0.5 + 0.5 * sin(dist * 0.55 - age * 16.0), 6.0) * (1.0 - smoothstep(R * 0.9, R * 1.3, dist));
+		return vec4(col, rip * (1.0 - age) * 0.95);
+	} else if (kind == 6) {
+		float lane = floor(rel.x / 5.0);
+		float len = R * (0.5 + 1.2 * fl_hash(vec2(lane, 4.0))) * smoothstep(0.0, 0.6, age);
+		float gob = step(abs(rel.x), R * 0.8) * step(0.0, rel.y + R * 0.3) * step(rel.y, len) * step(0.35, fl_hash(vec2(lane, 9.0)));
+		float head = 1.0 - smoothstep(1.5, 3.5, length(vec2(rel.x - (lane + 0.5) * 5.0, rel.y - len)));
+		return vec4(vec3(0.09, 0.055, 0.035), max(gob * 0.85, head * step(0.35, fl_hash(vec2(lane, 9.0)))) * (1.0 - age * age));
+	} else if (kind == 10) {
+		float rr0 = R * (0.35 + 0.9 * age) * (0.85 + 0.3 * fl_noise(vec2(ang * 4.0, TIME * 6.0)));
+		float ring = 1.0 - smoothstep(0.0, R * 0.2, abs(dist - rr0));
+		return vec4(mix(col, vec3(1.0, 0.6, 0.15), 0.5), ring * fade * 1.3);
+	} else if (kind == 8) {
+		float j1 = (fl_noise(vec2((rel.x + rel.y) * 0.2, 2.0)) - 0.5) * 4.0;
+		float cr = min(abs(rel.x - rel.y + j1), abs(rel.x + rel.y - j1));
+		float crack = (1.0 - smoothstep(0.5, 1.8, cr)) * step(dist, R * (0.4 + 1.0 * smoothstep(0.0, 0.3, age)));
+		return vec4(mix(vec3(1.0), col, 0.2), crack * (1.0 - age) * 1.4);
+	}
+	return vec4(col, 0.0);
+}
+
 vec4 look(int s, float T, float S, float M, float L, vec2 cell, vec3 lit, float root, float sooty) {
 	float sa = clamp(S * smoke4[s].a * 1.6, 0.0, 0.66);
 	float lvl = sa * 3.0;
@@ -177,7 +244,7 @@ void fragment() {
 		// more flow: fatter tongues, shallower veins, a longer whole root; less: thin and wispy
 		float tongue = smoothstep(0.36 - 0.12 * flow_k, 0.72 - 0.12 * flow_k, k);
 		// the lanes the woven fuels ride: ragged at the edges and shifting along their length, so they break up like flame, not ribbon
-		float xl = u * lanes * 0.5 + bend + (fl_noise(vec2(rr * 0.06 - TIME * 5.0, u * 9.0)) - 0.5) * 0.9 + (fl_noise(floor(UV * grid) * 0.21 + vec2(0.0, TIME * 2.0)) - 0.5) * 0.4;
+		float xl = u * lanes * 0.5 + bend + (fl_noise(vec2(rr * 0.06 - TIME * 5.0, u * 9.0)) - 0.5) * 0.55 + (fl_noise(floor(UV * grid) * 0.21 + vec2(0.0, TIME * 2.0)) - 0.5) * 0.4;
 		float crest = 0.5;
 		if (gout > 0.0) {
 			float ph = rr * (0.105 - 0.035 * flow_k) - sim_t * (9.0 + 4.0 * flow_k) + sin(aa * 2.0 + sim_t * 0.6) * 1.5;
@@ -191,7 +258,7 @@ void fragment() {
 		}
 		float near = 1.0 - smoothstep(8.0, 22.0 + 26.0 * flow_k, rr);
 		lane_id = floor(xl);
-		lane_id += floor(fl_noise(vec2(lane_id * 5.3, rr * 0.016 - TIME * 1.3)) * 1.99);       // a lick changes fuel now and then along its length
+		lane_id += floor(fl_noise(vec2(lane_id * 5.3, rr * 0.007 - TIME * 0.8)) * 1.6);       // a lick changes fuel now and then along its length
 		// liquid fire (pools, thrown blobs, fire running on the ground) keeps the fuel it really is
 		lane_on = step(abs(u), 1.25) * (1.0 - smoothstep(lick_reach * 0.92, lick_reach * 1.05, rr)) * (1.0 - smoothstep(0.05, 0.2, max(d.z, d.w)));          // the root stays whole
 		float out_r = clamp(rr / max(lick_reach, 1.0), 0.0, 1.3);
@@ -222,7 +289,7 @@ void fragment() {
 	float rr_f = length((UV * grid) - torch_pos);
 	if (front_r >= 0.0) {
 		float fb = 1.0 - smoothstep(0.0, 22.0, abs(rr_f - front_r + 10.0));
-		d.x = clamp(d.x + 0.30 * fb * front_gain * step(0.06, d.x), 0.0, 1.0);
+		d.x = clamp(d.x + 0.12 * fb * front_gain * step(0.06, d.x), 0.0, 1.0);
 		zone = smoothstep(front_r - 14.0, front_r + 2.0, rr_f) * (1.0 - smoothstep(front_r + 34.0, front_r + 80.0, rr_f)) * front_gain;
 	}
 	vec4 w = texture(tint_tex, UV);
@@ -306,33 +373,20 @@ void fragment() {
 				outc += look(s, d.x, d.y, d.z, d.w, cell, lit, root, sooty) * ww;
 			}
 		}
-		// the old fuel's reaction, where the new fuel's front is overrunning what still burns of it
-		float olds = old_slot == 0 ? w0.x : (old_slot == 1 ? w0.y : (old_slot == 2 ? w0.z : w0.w));
-		float rz = zone * olds * smoothstep(0.04, 0.2, d.x);
-		if (react_kind == 4) {
-			rz = olds * smoothstep(0.04, 0.2, d.x) * clamp(1.0 - react_t * 3.0, 0.0, 1.0);      // flashover: all of it at once
-		}
-		if (rz > 0.01 && react_kind > 0) {
-			vec4 ra = react_look(react_kind, react_col, cell, rr_f);
-			outc.rgb = mix(outc.rgb, ra.rgb, clamp(ra.a * rz, 0.0, 1.0));
-			outc.a = max(outc.a, clamp(ra.a * rz, 0.0, 1.0));
-		}
 		if (meet > 0.0 && d.x > 0.2) {
 			outc.rgb += vec3(1.0, 0.95, 0.8) * meet * clamp(d.x, 0.0, 1.0) * 0.7;
 		}
 	}
-	// reactions going off on mutants (and where they jump to): each shows its own look, spreading from the spot
+	// reactions going off on mutants (and where they jump to): each has its own shape and colour, so they
+	// tell apart at a glance; drawn over the fire in the fuel's colour (not added as white)
 	for (int q = 0; q < 4; q++) {
 		vec4 e = rx[q];
 		if (e.w < 1.0 && e.z > 0.0) {
-			float dist = length(UV * grid - e.xy);
-			float grow = e.z * (0.35 + 0.65 * smoothstep(0.0, 0.45, e.w));
-			float inside = (1.0 - smoothstep(grow * 0.55, grow, dist)) * (1.0 - e.w) * (1.0 - e.w);
-			if (dist < grow) {
+			vec2 rel = UV * grid - e.xy;
+			if (abs(rel.x) < e.z * 2.2 && abs(rel.y) < e.z * 2.6) {
 				int kq = int((q == 0 ? rx_kind.x : (q == 1 ? rx_kind.y : (q == 2 ? rx_kind.z : rx_kind.w))) + 0.5);
-				vec4 ra = react_look(kq, rx_col[q], floor(UV * grid), dist);
-				float ring = smoothstep(grow * 0.72, grow * 0.9, dist) * (1.0 - smoothstep(grow * 0.9, grow, dist));
-				float amt = clamp(ra.a * inside + ring * (1.0 - e.w) * 0.8, 0.0, 1.0);
+				vec4 ra = react_shape(kq, rx_col[q], rel, e.z, e.w, floor(UV * grid));
+				float amt = clamp(ra.a, 0.0, 1.0);
 				outc.rgb = mix(outc.rgb, ra.rgb, amt);
 				outc.a = max(outc.a, amt);
 			}

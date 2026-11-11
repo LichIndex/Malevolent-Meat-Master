@@ -47,12 +47,12 @@ static var tongues_on := true
 static var STYLE := 0
 var _aim_hist: Array = []
 var _rx: Array = []                    # fire-style study: reactions showing in the fire {pos, r, t, kind, col}
-const RX_LIFE := 0.6
+const RX_LIFE := 0.75
 var _swap_old := -1                    # fire-style study: a tank swap under way (the tank left, or -1)
 var _swap_seen := -1
 var _front_r := -1.0                   # cells the new fuel has run since it lit
 var _react_t := 9.0
-const REACT_KIND := {"spatter": 1, "breach": 1, "hot_oil": 1, "jolt": 2, "burnoff": 3, "flashover": 4, "fallout": 5, "tar": 6, "inferno": 3, "shock": 8, "arc": 2}
+const REACT_KIND := {"spatter": 1, "breach": 7, "hot_oil": 9, "jolt": 2, "burnoff": 3, "flashover": 4, "fallout": 5, "tar": 6, "inferno": 10, "shock": 8, "arc": 2}
 static var FLOW_LOOK := 0.0            # fire-style study: 1 = the gun's flow shapes the flame (0 = it doesn't, as today)
 static var BRAID := 0                  # fire-style study: 1 = a multi-fuel fan sprays thin woven bands of each fuel
 static var FAN := true                 # v0.9.22: wide cones burn as one continuous fan (false = the v0.6.9 tongues)
@@ -215,9 +215,15 @@ const REACTION_RADIUS := {"spatter": 26.0, "breach": 34.0, "jolt": 30.0, "burnof
 func reaction(world_pos: Vector2, id: String, slot: int, height: float) -> void:
 	if quality < 2:
 		return
-	add_burst(world_pos, float(REACTION_RADIUS.get(id, 30.0)) * clampf(height / 90.0, 0.8, 1.8), slot)
+	# (the study's styles draw the reaction's own shape instead of the plain burst of fire, so the spot doesn't wash out white)
+	if STYLE < 4:
+		add_burst(world_pos, float(REACTION_RADIUS.get(id, 30.0)) * clampf(height / 90.0, 0.8, 1.8), slot)
 	var col := _slot_color(slot)
 	_rx.append({"pos": world_pos, "r": float(REACTION_RADIUS.get(id, 30.0)) * clampf(height / 90.0, 0.8, 1.8) * 1.5, "t": 0.0, "kind": int(REACT_KIND.get(id, 3)), "col": col})
+	while _rx.size() > 4:
+		_rx.pop_front()
+	if STYLE >= 4:
+		return                              # (and not the older fuel-fx flash on top of it)
 	while _rx.size() > 4:
 		_rx.pop_front()
 	for fx in _fuel_fx:
@@ -828,7 +834,7 @@ func _feed(dt: float, ft: Flamethrower) -> void:
 		"muzzle": mz_world / cell_px, "aim": run.player.aim_radians(), "ring_c": ring_c,
 		"ring_r0": 64.0 / cell_px, "lead": lead,
 		"tongues": int(tg["n"]), "tongue_span": float(tg["span"]), "tongue_half": float(tg["half"]),
-		"flow_k": flow_k, "braid_feed": BRAID,
+		"flow_k": flow_k, "braid_feed": 1 if BRAID == 1 else 0,
 		"fan": 1 if FAN and STYLE != 1 and tongues_on and not ring and ft.cone_deg >= FAN_FROM else 0, "fan_style": 3 if STYLE == 5 or STYLE == 7 else STYLE, "fan_half": deg_to_rad(minf(ft.cone_deg, 150.0)) * 0.5,
 		"steer_len": ft.range_px * (0.38 if STYLE == 1 else STEER_FRAC) / cell_px, "steer_mix": STEER_MIX, "tongue_feed": ft.range_px * (0.05 if STYLE == 1 else FEED_FRAC) / cell_px,
 		"reach_cells": ft.range_px * REACH_CUT / cell_px if tongues_on and not ring else 0.0, "reach_cool": REACH_COOL, "nozzle_r": maxf(1.1, 4.4 / cell_px), "wob": wob, "puff": puff,
@@ -889,7 +895,7 @@ func _feed(dt: float, ft: Flamethrower) -> void:
 	_render_mat.set_shader_parameter("sim_t", t)
 	_render_mat.set_shader_parameter("lick", (1.0 if STYLE == 4 or STYLE == 5 or STYLE == 7 else (2.0 if STYLE == 6 else 0.0)) if not ring and ft.cone_deg >= FAN_FROM else 0.0)
 	_render_mat.set_shader_parameter("flow_k", flow_k)
-	_render_mat.set_shader_parameter("lane_fuel", 1.0 if BRAID > 0 and slots.size() > 1 else 0.0)
+	_render_mat.set_shader_parameter("lane_fuel", 1.0 if BRAID > 0 and slots.size() > 1 else 0.0)        # BRAID 2 = woven by the renderer only (the sim sprays wedges, as today)
 	# the aim a moment ago (fire at the end of the range left the gun about half a second back)
 	var aim_now := run.player.aim_radians()
 	_aim_hist.push_front([t, aim_now])
