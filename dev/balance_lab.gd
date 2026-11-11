@@ -189,6 +189,8 @@ func _item(spec: Array) -> Dictionary:
 			it["tier"] = int(spec[4]["tier"])
 		if bool(spec[4].get("plus", false)):
 			it["plus"] = true
+		if spec[4].has("lane"):
+			it["lane"] = String(spec[4]["lane"])
 	elif GameState.item_set(it) != "":
 		GameState._shape_set_piece(it, int(ItemDB.part_def(it["base"]).get("tier", 3)))
 	if Balance.LAB_TEMPER > 0 and int(it.get("quality", 0)) >= 4:      # lab: every Malevolent part tempered

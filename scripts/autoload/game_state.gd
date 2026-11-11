@@ -1715,6 +1715,8 @@ func item_lane(it: Dictionary) -> String:
 		return ""
 	var p := ItemDB.part_def(it.get("base", ""))
 	if p.has("set"):
+		if Balance.SET_FREE_LANE and String(it.get("lane", "")) != "":      # lab (v0.9.34): a set piece forged to another lane
+			return String(it["lane"])
 		return String(p.get("lane", ""))         # v0.9.24: a set piece's lane is fixed in its definition (an old save's rolled lane is ignored)
 	var l: String = it.get("lane", "")
 	if l != "":

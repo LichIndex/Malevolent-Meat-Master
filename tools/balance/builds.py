@@ -152,7 +152,7 @@ def build_kit(spec: dict, quality=4, roll=ROLL, tier=4, behaviors=None, still=No
             parts[slot] = item("key_" + key_id, quality, aff, beh) + [{"plus": PLUS}]
         elif slot in set_slots and (SET_ANY_LANE or content()["set_pieces"][set_slots[slot]].get("lane", lane) == lane):
             # v0.9.24: a set piece's lane is fixed, so a piece is worn only where its lane is the build's
-            parts[slot] = item(set_slots[slot], quality, aff, beh) + [{"tier": tier, "plus": PLUS}]
+            parts[slot] = item(set_slots[slot], quality, aff, beh) + [dict({"tier": tier, "plus": PLUS}, **({"lane": lane} if SET_ANY_LANE else {}))]
         else:
             parts[slot] = item(f"{slot}_{lane}_t{tier}", quality, aff, beh) + [{"plus": PLUS}]
     tanks = [(f, None) for f in spec["fuels"]]          # v0.9.7: tank mods are gone (the chassis gives the capacity)
