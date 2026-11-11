@@ -177,7 +177,7 @@ func _gun() -> void:
 
 func _affixes() -> void:
 	check(not ItemDB.AFFIXES.has("boggy") and not ItemDB.AFFIXES.has("smooth"), "Boggy and Smooth are merged away")
-	check(ItemDB.AFFIXES["recycling"]["stat"] == "regen_pct" and is_equal_approx(float(ItemDB.AFFIXES["recycling"]["max"]), 0.38), "Recycling: fuel regen +15% to +38% (v0.9.24: x1.5)")
+	check(ItemDB.AFFIXES["recycling"]["stat"] == "regen_pct" and is_equal_approx(float(ItemDB.AFFIXES["recycling"]["max"]), 0.19), "Recycling: fuel regen +7.5% to +19% (v0.9.34 halved it)")
 	check(ItemDB.AFFIXES["cooled"]["stat"] == "cooled_pct" and GameState.affix_text({"id": "cooled", "value": 0.08}) == "-8% heat and +8% cooling", "Cooled: less heat and more cooling (%s)" % GameState.affix_text({"id": "cooled", "value": 0.08}))
 	check(ItemDB.AFFIXES.has("searing") and ItemDB.AFFIXES["searing"]["stat"] == "hot_pct" and is_equal_approx(float(ItemDB.AFFIXES["searing"]["max"]), 0.38), "Searing (the one conditional affix left in v0.9.24) rolls to +38%")
 	check(not ItemDB.AFFIXES.has("far_reaching") and not ItemDB.AFFIXES.has("headhunting") and not ItemDB.AFFIXES.has("point_blank"), "Far-Reaching, Headhunting and Point-Blank are gone (v0.9.24)")
@@ -199,7 +199,7 @@ func _affixes() -> void:
 	Balance.COND_AFFIX_POOLED = true
 	G.equipped.erase("line")
 	# the lab's numbers: Catalytic a third as strong, Fixated +8% a second up to +160%
-	check(is_equal_approx(float(ItemDB.AFFIXES["catalytic"]["min"]), 0.08) and is_equal_approx(float(ItemDB.AFFIXES["catalytic"]["max"]), 0.18), "Catalytic rolls +8% to +18% (v0.9.9 cut it to a third; v0.9.24 x1.5)")
+	check(is_equal_approx(float(ItemDB.AFFIXES["catalytic"]["min"]), 0.04) and is_equal_approx(float(ItemDB.AFFIXES["catalytic"]["max"]), 0.09), "Catalytic rolls +4% to +9% (v0.9.34 halved it)")
 	var fx: Dictionary = ItemDB.BEHAVIORS["fixated"]["mechanics"]
 	check(is_equal_approx(float(fx["fixated"]), 0.08) and is_equal_approx(float(fx["fixated_cap"]), 1.6), "Fixated: +8% a second, up to +160%")
 
@@ -244,9 +244,9 @@ func _sets_and_keys() -> void:
 	for sid in ["glacier", "meltdown", "tesla"]:
 		check(not S[sid]["bonus"][2]["stats"].has("burn_pct"), "%s: no filler 2-piece" % sid)
 	var K: Dictionary = ItemDB.KEYSTONES
-	check(is_equal_approx(float(K["fever_grip"]["mechanics"]["lock_mult"]), 2.0) and absf(float(K["fever_grip"]["mechanics"]["fever"]) - 1.4) < 0.001, "Fever Grip: +7% per 5% heat (v0.9.24), a double lockout")
-	check(is_equal_approx(float(K["afterburner"]["mechanics"]["lock_mult"]), 2.0) and int(K["blood_line"]["mechanics"]["blood_line"]) == 90, "Afterburner's double lockout; Blood Line every 90 units (v0.9.24)")
-	check(is_equal_approx(Balance.FLASHPOINT_MULT, 1.6) and is_equal_approx(float(ItemDB.BEHAVIORS["spread"]["mechanics"]["spread_share"]), 0.2), "Flashpoint lands 1.6x (v0.9.24; 1.8 from v0.9.9); Spreading carries a fifth")
+	check(is_equal_approx(float(K["fever_grip"]["mechanics"]["lock_mult"]), 2.0) and absf(float(K["fever_grip"]["mechanics"]["fever"]) - 5.0) < 0.001, "Fever Grip: +25% per 5% heat (v0.9.34), a double lockout")
+	check(not K.has("afterburner") and not K.has("blood_line"), "Afterburner and Blood Line are gone (v0.9.34)")
+	check(is_equal_approx(Balance.FLASHPOINT_MULT, 1.4) and is_equal_approx(float(ItemDB.BEHAVIORS["spread"]["mechanics"]["spread_share"]), 0.2), "Flashpoint lands 1.6x (v0.9.24; 1.8 from v0.9.9); Spreading carries a fifth")
 	check(is_equal_approx(Balance.REACT_POWER, 0.6) and is_equal_approx(Balance.EXTRA_TANK_FLOW_MALUS_3, 0.3), "reactions at 60%; a third tank costs 30% flow")
 
 
@@ -275,14 +275,14 @@ func _old_save() -> void:
 	d["exo_mats"] = {"exo_tallow": 0}
 	check(G._load_data(d), "an older save loads")
 	var a: Array = G.find_item(uid)["affixes"]
-	check(a.size() == 3 and a[0]["id"] == "recycling" and is_equal_approx(float(a[0]["value"]), 0.38) and a[1]["id"] == "potent" and is_equal_approx(float(a[1]["value"]), 0.22)
+	check(a.size() == 3 and a[0]["id"] == "recycling" and is_equal_approx(float(a[0]["value"]), 0.19) and a[1]["id"] == "potent" and is_equal_approx(float(a[1]["value"]), 0.11)
 		and a[2]["id"] == "cooled" and is_equal_approx(float(a[2]["value"]), 0.15), "Boggy, Recycling and Smooth merge (a top roll stays a top roll, through v0.9.24's x1.5 too) (%s)" % str(a))
 	var worn := G.find_item(uid + 2)
 	check(not worn.is_empty() and String(worn["base"]) == "exo_lard_shroud_1", "the worn old shroud became the new one")
 	check(G.find_item(uid + 1).is_empty() and int(G.exo_mats.get("exo_tallow", 0)) == 12, "the extra copy was scrapped for half its old rank's material (12)")
 	check(String(G.find_item(uid + 3).get("base", "")) == "exo_ion_pump_2", "rank III pump became the kept pump")
 	var ca: Array = G.find_item(uid + 3).get("affixes", [])
-	check(ca.size() == 1 and absf(float(ca[0]["value"]) - 0.23) < 0.002, "an old Catalytic roll shrinks to a third, then takes its place in the x1.5 range (capped at 1.5 of it) (%s)" % str(ca))
+	check(ca.size() == 1 and absf(float(ca[0]["value"]) - 0.115) < 0.002, "an old Catalytic roll shrinks to a third, takes its place in the x1.5 range (capped at 1.5 of it), then v0.9.34 halves it (%s)" % str(ca))
 	check(G.exotic_blueprints == ["exo_lard_shroud_1", "exo_ion_pump_2"], "blueprints map too (%s)" % str(G.exotic_blueprints))
 	check(G.load_notes.size() >= 1 and String(G.load_notes[-1]).begins_with("Exotics are one per fuel and slot now"), "and it says so")
 

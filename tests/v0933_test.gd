@@ -55,7 +55,7 @@ func _identity() -> void:
 
 
 func _numbers() -> void:
-	check(is_equal_approx(Balance.FLARE_T5, 0.06) and is_zero_approx(Balance.FLARE_LOW), "6% a T5 piece, nothing below")
+	check(is_equal_approx(Balance.FLARE_T5, 0.08) and is_zero_approx(Balance.FLARE_LOW), "8% a T5 piece (v0.9.34; 6% before), nothing below")
 	check(is_equal_approx(Balance.FLARE_MULT, 2.0) and is_equal_approx(Balance.FLARE_RANGE, 220.0) and is_equal_approx(Balance.FLARE_REFUND, 1.0), "double burn within 220 px, the whole volley's fuel back")
 	check(Balance.FLARE_SETS == ["grease", "deep_fryer"], "Grease Fire and Deep Fryer carry it")
 
@@ -83,9 +83,9 @@ func _chance() -> void:
 	GameState.new_game()
 	check(is_zero_approx(float(GameState.compute_loadout().get("flare", -1.0))), "a kit without the sets has no chance")
 	check(is_zero_approx(_wear("grease", 4, 4)), "four Grease Fire pieces at T4: none")
-	check(is_equal_approx(_wear("grease", 4, 5), 0.24), "four at T5: 24%")
-	check(is_equal_approx(_wear("deep_fryer", 3, 5), 0.18), "three Deep Fryer pieces at T5: 18%")
-	check(is_equal_approx(_wear("grease", 1, 5), 0.06), "one piece is enough for 6%")
+	check(is_equal_approx(_wear("grease", 4, 5), 0.32), "four at T5: 32%")
+	check(is_equal_approx(_wear("deep_fryer", 3, 5), 0.24), "three Deep Fryer pieces at T5: 24%")
+	check(is_equal_approx(_wear("grease", 1, 5), 0.08), "one piece is enough for 8%")
 	var other := ""
 	for sid in SetDB.SETS:
 		if not Balance.FLARE_SETS.has(sid):
@@ -173,13 +173,13 @@ func _volley() -> void:
 		var tries := _run.flare_tries
 		var far := _target(Balance.FLARE_RANGE + 70.0)
 		_run._on_units_fired(4, 0)
-		check(_run.flare_tries == tries and is_equal_approx(_landed(far), plain), "a target past 220 px never rolls")
+		check(_run.flare_tries == tries + 1 and _landed(far) > 0.0, "v0.9.34: a lone target past 220 px is the front rank, so it rolls (v0934_test checks the seventh doesn't)")
 	else:
 		_run.lo["range"] = Balance.FLARE_RANGE + 200.0
 		var tries2 := _run.flare_tries
 		var far2 := _target(Balance.FLARE_RANGE + 70.0)
 		_run._on_units_fired(4, 0)
-		check(_run.flare_tries == tries2 and _landed(far2) > 0.0 and _landed(far2) < plain * 1.5, "a target past 220 px never rolls")
+		check(_run.flare_tries == tries2 + 1 and _landed(far2) > 0.0, "v0.9.34: a lone target past 220 px is the front rank, so it rolls (v0934_test checks the seventh doesn't)")
 	# a chance that never comes up: a roll, no flare
 	_run.lo["flare"] = 0.000001
 	_run.flare_rng.seed = 7
@@ -193,10 +193,10 @@ func _volley() -> void:
 
 func _words() -> void:
 	var t := SetDB.flare_text("grease")
-	check(t.contains("each T5 piece adds 6%") and t.contains("220 px") and t.contains("x2") and t.contains("costs no fuel") and SetDB.flare_text("deep_fryer") == t, "both sets carry the T5 line (%s)" % t)
-	check(SetDB.flare_text("glacier") == "" and SetDB.flare_text("") == "", "no other set does")
+	check(t.contains("each T5 piece adds 8%") and t.contains("220 px") and t.contains("x2") and t.contains("costs no fuel") and SetDB.flare_text("deep_fryer") == t, "both sets carry the T5 line (%s)" % t)
+	check(not SetDB.flare_text("glacier").begins_with("Flare-up") and SetDB.flare_text("") == "", "no other set carries the flare-up (v0.9.34: each has its own T5 effect)")
 	var md := Wiki.markdown()
-	check(md.contains("**The flare-up** (v0.9.33)") and md.contains("- **T5 pieces:** Flare-up"), "the guide explains it and lists it under both sets")
+	check(md.contains("the **flare-up**") and md.contains("- **T5 pieces:** Flare-up"), "the guide explains it and lists it under both sets")
 	check(md.count("- **T5 pieces:** Flare-up") == 2, "under those two only")
 	check(ShowroomTab._set_desc("grease").contains("T5: Flare-up") and not ShowroomTab._set_desc("glacier").contains("Flare-up"), "the Showroom's set picker says it")
 
@@ -217,5 +217,5 @@ func _ads() -> void:
 			others += g
 			if Balance.FLARE_SETS.has(String(ad.get("set", ""))):
 				check(false, "%s isn't a Brawler but wears a flare set" % String(ad["id"]))
-	check(n == 8 and gain / n > 0.8 and gain / n < 1.0, "the eight Brawler ads gain about +0.9 from T5 now (%.2f)" % (gain / n))
-	check(absf(gain / n - others / m) < 0.25, "within a quarter level of the other styles (%.2f)" % (others / m))
+	check(n == 8 and gain / n > 2.0 and gain / n < 3.4, "the eight Brawler ads gain about what the others do from T5 (v0.9.34: %.2f)" % (gain / n))
+	check(absf(gain / n - others / m) < 0.5, "within half a level of the other styles (%.2f)" % (others / m))

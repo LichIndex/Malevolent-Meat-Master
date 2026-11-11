@@ -116,15 +116,15 @@ func _drops() -> void:
 
 func _content() -> void:
 	var a: Dictionary = ItemDB.ARCHETYPES
-	check(absf(float(a["lance"]["primary_mult"]) - 1.04) < 1e-6, "Lance range x1.04")
-	check(String(a["lance"]["benefit"]).contains("1.04"), "Lance text matches")
+	check(absf(float(a["lance"]["primary_mult"]) - 1.2) < 1e-6, "Lance range x1.2 (v0.9.34; 1.04 before)")
+	check(String(a["lance"]["benefit"]).contains("1.2"), "Lance text matches")
 	check(absf(float(a["insulated"]["primary_mult"]) - 1.6) < 1e-6 and absf(float(a["insulated"]["mechanics"]["cool_delay"]) - 1.0) < 1e-6, "Insulated: x1.6 cap, 1 s delay")
 	check(String(a["insulated"]["drawback"]).contains("0.9"), "Insulated text matches")
 	check(absf(float(a["bloom"]["mechanics"]["near_pct"]) - 2.2) < 1e-6 and String(a["bloom"]["benefit"]).contains("220%"), "Bloom +220% within 280 px")
 	check(absf(float(a["stoker"]["mechanics"]["stoker_cap"]) - 0.2) < 1e-6 and String(a["stoker"]["benefit"]).contains("20%"), "Stoker caps at +20%")
 	var k: Dictionary = ItemDB.KEYSTONES
-	check(absf(float(k["fever_grip"]["mechanics"]["fever"]) - 1.4) < 1e-6 and String(k["fever_grip"]["rule"]).contains("+7% stack damage per 5% heat"), "Fever Grip +7% per 5% heat (v0.9.24; 4% from v0.9.9)")
-	check(absf(float(k["backdraft_ring"]["mechanics"]["ring_radius"]) - 390.0) < 1e-6 and String(k["backdraft_ring"]["rule"]).contains("390"), "Backdraft Ring 390 px")
+	check(absf(float(k["fever_grip"]["mechanics"]["fever"]) - 5.0) < 1e-6 and String(k["fever_grip"]["rule"]).contains("+25% stack damage per 5% heat"), "Fever Grip +25% per 5% heat (v0.9.34; 7% from v0.9.24)")
+	check(not k.has("backdraft_ring") and k.has("feeding_frenzy"), "Backdraft Ring is gone (v0.9.34): Feeding Frenzy has its slot")
 	check(absf(float(FuelDB.FUELS["fuel_rad"]["dmg"]) - 0.19) < 1e-6, "Rad Syrup damage 0.19 (v0.9.9; 0.18 since v0.6)")
 	check(absf(float(FuelDB.FUELS["fuel_thermite"]["dmg"]) - 1.0) < 1e-6, "Thermite Slurry damage 1.0")
 	# every set bonus text quotes its own numbers

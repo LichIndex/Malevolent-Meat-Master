@@ -99,7 +99,11 @@ func _ads() -> void:
 	check(bad.is_empty(), "every ad: a tagline, a pitch and five lines of how it works (set, keystone, fuels and home, parts) %s" % str(bad))
 	check(products.size() == 40, "forty product names")
 	var hm := BuildAds.get_ad("hellmouth_furnace")
-	check(BuildAds.key_id(hm) == "flashpoint" and String(hm["how"][0]).contains("does nothing with Flashpoint"), "an ad says when its keystone undoes part of its set")
+	var fpad := {}
+	for a0 in BuildAds.ADS:                     # v0.9.34: whichever Hellmouth ad wears Flashpoint now
+		if String(a0["set"]) == "hellmouth" and BuildAds.key_id(a0) == "flashpoint":
+			fpad = a0
+	check(fpad.is_empty() or String(fpad["how"][0]).contains("does nothing with Flashpoint"), "an ad says when its keystone undoes part of its set")
 
 
 ## Every ad is the pool's build of the same id, with the lab's number and upgrade.
@@ -110,9 +114,10 @@ func _pool() -> void:
 	# v0.9.3: the same picks measured again with map bosses in the game
 	# v0.9.24: the parts lab re-picked the keystones (ads0924_state.json), measured the ads again (ad_relab_c0924.json)
 	# and chose every exotic again (ad_exo_e0924.json); those are the references now
-	var re = JSON.parse_string(FileAccess.get_file_as_string("res://tools/showroom/ad_relab_c0924.json"))
-	var state: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://tools/showroom/ads0924_state.json"))["builds"]
-	var exo: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://tools/showroom/ad_exo_e0924.json"))
+	# v0.9.34: the itemization build re-picked lanes and keystones and measured again (ads0934_*.json)
+	var re = JSON.parse_string(FileAccess.get_file_as_string("res://tools/showroom/ads0934_lab.json"))
+	var state: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://tools/showroom/ads0934_state.json"))["builds"]
+	var exo: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://tools/showroom/ads0934_exo.json"))
 	var bad := []
 	for id in pool:
 		var p: Dictionary = pool[id]
@@ -132,9 +137,9 @@ func _pool() -> void:
 		if a["key"] != (state[id]["key"] if state[id]["key"] is Array else []):
 			why += " key"
 		var r: Dictionary = re[id]
-		var want_lab := float(_t5lab().get(id, {}).get("t4", -1.0))     # v0.9.32: the T5 round's fresh T4 numbers
+		var want_lab := float(r.get("lab", -1.0))                  # v0.9.34: the final round's T4 numbers
 		var want_gain := float(r.get("upgrade_gain", -9.0))        # the confirmation's measure of the exotic round's pick
-		var want_x := String(exo[id]["exotic"]) if want_gain >= 0.1 else ""
+		var want_x := String(exo.get(id, {}).get("exotic", "")) if want_gain >= 0.1 else ""
 		if absf(float(a["lab"]) - want_lab) > 0.005:
 			why += " lab"
 		if String(a["upgrade"].get("exotic", "")) != want_x or (want_x != "" and absf(float(a["upgrade"].get("gain", 0.0)) - want_gain) > 0.005):

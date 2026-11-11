@@ -43,7 +43,7 @@ An audit of the game's parts against six things Diablo IV learned about items, t
 - **FORGE UP:** a lane part or a set piece goes up one tier and keeps its affixes, behavior, half-step and Temper, for 90% of a fresh craft. Keystones and exotics stay T4.
 - Temper's text says T4 and T5.
 
-**The Showroom:** the forty ads were re-picked (lanes and keystones) and re-measured at T4 and T5 under these rules. Finished T5 kits go about two threat levels deeper than they did. The ads' exotic upgrades were not re-measured and are left off for now.
+**The Showroom:** the forty ads were re-picked (lanes and keystones) and re-measured at T4 and T5 under these rules. All seven keystones are on some ad (Flashpoint 12, Reaction Chamber 10, Feeding Frenzy 7, Fever Grip 4, Gatling Drum 3, Can Opener 2, Double Distill 2). The lab's averages: T4 25.9 (it was 25.2), T5 28.5 (26.1), the five styles within 1.1 of each other at T5. **T5 is now worth about 2.6 levels over T4, where it was 1.0:** every set's T5 effect and the tier-scaled piece bonus all arrive at T5. That is more than the two levels you accepted, and worth a look after some real runs. The ads keep their exotic upgrades, with gains measured under the new rules (before the last keystone re-pick).
 
 **Not in this build, by decision:** boss marks, Temper's capstone and its evening-out.
 

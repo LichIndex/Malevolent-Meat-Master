@@ -102,7 +102,7 @@ func _sets() -> void:
 	var lo := G.compute_loadout()
 	var t_th := _tank(lo, "fuel_thermite")
 	var b_th := _tank(base_lo, "fuel_thermite")
-	check(not t_th.is_empty() and float(t_th["dmg"]) > float(b_th["dmg"]) * 1.4, "Grease's 2 pieces raise Thermite's stack damage too (%.1f -> %.1f)" % [float(b_th.get("dmg", 0)), float(t_th.get("dmg", 0))])
+	check(not t_th.is_empty() and float(t_th["dmg"]) > float(b_th["dmg"]) * 1.2, "Grease's 2 pieces raise Thermite's stack damage too (v0.9.34: a T3 set's lines are x0.65) (%.1f -> %.1f)" % [float(b_th.get("dmg", 0)), float(t_th.get("dmg", 0))])
 
 
 func _two_tanks() -> void:

@@ -327,9 +327,9 @@ func _tier_five() -> void:
 	var ok := true
 	for i in 200:
 		var it := G.random_salvage(30.0, 0.0, "rust_flats")
-		if not it.is_empty() and G.item_tier(it) > 4:
+		if not it.is_empty() and G.item_tier(it) > 5:
 			ok = false
-	check(ok, "200 salvage rolls at threat 30: none past T4")
+	check(ok, "200 salvage rolls at threat 30: none past T5 (v0.9.34: a tenth of them are T5)")
 	G.lane_blueprints = ["gusher"]
 	G.cash = 10000000
 	G.mats["bits"] = 10000.0

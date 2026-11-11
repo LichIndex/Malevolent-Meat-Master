@@ -143,7 +143,7 @@ func _ads() -> void:
 func _lab_match() -> void:
 	var pool = JSON.parse_string(FileAccess.get_file_as_string("res://tools/showroom/pool_v089.json"))
 	check(pool is Dictionary, "the lab's pool is there")
-	var state: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://tools/showroom/ads0924_state.json"))["builds"]
+	var state: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://tools/showroom/ads0934_state.json"))["builds"]
 	var found := 0
 	var bad := []
 	# v0.9.24: the five retired sets' twenty ads are gone (their ids find their survivors); set slots' lanes
@@ -317,5 +317,5 @@ func _guide() -> void:
 	check(not p.is_empty() and p["title"] == "The Showroom (tested builds)", "the guide has a Showroom page")
 	var md: String = p["md"]
 	check(BuildAds.all().all(func(a): return md.contains("### " + a["product"]) and md.contains("%.1f" % float(a["lab"]))), "with every ad and its lab number")
-	check(md.contains("Blood Line (keystone)") and not md.contains("Shoggoth Bladder") and md.contains("**Exotic upgrade:** %s" % BuildAds.upgrade(BuildAds.get_ad("frost_miser"))["name"]), "its parts tables and upgrades")
+	check(md.contains("Flashpoint (keystone)") and not md.contains("Blood Line (keystone)") and not md.contains("Shoggoth Bladder") and md.contains("**Exotic upgrade:** %s" % BuildAds.upgrade(BuildAds.get_ad("frost_miser"))["name"]), "its parts tables and upgrades")
 	check(Wiki.markdown().contains("## The Showroom (tested builds)"), "and so does WIKI.md")

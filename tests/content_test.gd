@@ -31,7 +31,7 @@ func _ready() -> void:
 	check(ItemDB.AFFIXES.size() == 8 and ItemDB.BEHAVIORS.size() == 9, "8 affixes + 9 behaviors loaded (v0.9.24: six affixes retired)")
 	check(SetDB.SETS.size() == 10 and SetDB.PIECES.size() == 70, "10 sets + 70 pieces loaded (v0.9.24: five sets retired; v0.6.10: a piece for every slot)")
 	var st: Dictionary = ItemDB.AFFIXES["sticky"]
-	check(is_equal_approx(st["min"], 0.12) and is_equal_approx(st["max"], 0.30) and st["fmt"] == "+%d%% burn duration", "sticky matches the table (v0.9.24: x1.5)")
+	check(is_equal_approx(st["min"], 0.06) and is_equal_approx(st["max"], 0.15) and st["fmt"] == "+%d%% burn duration", "sticky matches the table (v0.9.34: half of v0.9.24's)")
 	check(not ItemDB.AFFIXES.has("greasy") and ItemDB.AFFIXES.has("potent") and not ItemDB.AFFIXES["potent"].has("fuel"), "greasy is gone (v0.9.24); potent works on every fuel")
 	check(not ItemDB.AFFIXES["sticky"].has("fuel"), "sticky applies to every fuel")
 	check(is_equal_approx(float(ItemDB.BEHAVIORS["volatile"]["mechanics"]["explode_pct"]), 0.1) and not ItemDB.BEHAVIORS["volatile"]["mechanics"].has("explode_stacks"), "volatile explodes for 10% of max health (v0.9.9)")

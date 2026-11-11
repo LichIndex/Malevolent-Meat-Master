@@ -326,7 +326,7 @@ func _orders() -> void:
 	G.add_goal({"kind": "mats", "mat": "scrap", "amount": 10}, "cat:%d" % a)
 	check(G.goal_list("cat:%d" % a).size() == 1, "a cat's list still takes its own goals (materials)")
 	# a part you wear is yours; the plan is for you
-	var nozzle := G.make_item(ItemDB.lane_part("fan", 4), 3, [], "")
+	var nozzle := G.make_item(ItemDB.lane_part("fan" if String(BuildAds.get_ad("frost_miser")["lanes"]["nozzle"]) != "fan" else "lance", 4), 3, [], "")
 	G.stash.append(nozzle)
 	G.equip(int(nozzle["uid"]))
 	var o_frost: Dictionary = G.orders()[1]

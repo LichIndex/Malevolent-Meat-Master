@@ -123,7 +123,7 @@ func _best_power() -> void:
 	check(G.tanks.map(func(t): return t["fuel"]) == fuels_before, "it leaves the fuels alone")
 	check((G.equip_best()["on"] as Array).is_empty(), "a second press changes nothing")
 	# a keystone stays
-	var key := _give(String(ItemDB.KEYSTONES["blood_line"]["part"]), 2)
+	var key := _give(String(ItemDB.KEYSTONES["can_opener"]["part"]), 2)
 	G.equipped["line"] = int(key["uid"])
 	_give("line_gusher_t4", 4)
 	G.equip_best()
@@ -168,8 +168,10 @@ func _gb_kit(tier := 4) -> Dictionary:
 			continue
 		var lane := String(ad["lanes"][slot])
 		# v0.9.24: a set piece's lane is fixed, so a piece goes where its lane is the ad's
-		if n < 4 and by_slot.has(slot) and String(SetDB.PIECES[by_slot[slot]]["lane"]) == lane:
+		if n < 4 and by_slot.has(slot):          # v0.9.34: a set piece takes any lane: re-forged to the ad's
 			out[slot] = _give(by_slot[slot], 3, tier, lane)
+			if String(SetDB.PIECES[by_slot[slot]]["lane"]) != lane:
+				out[slot]["free_lane"] = lane
 			n += 1
 		else:
 			out[slot] = _give("%s_%s_t%d" % [slot, lane, tier], 3)

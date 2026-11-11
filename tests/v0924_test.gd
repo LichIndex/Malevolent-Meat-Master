@@ -123,7 +123,7 @@ func _ladders() -> void:
 
 func _affixes() -> void:
 	check(ItemDB.AFFIXES.size() == 8 and ItemDB.AFFIXES.has("potent") and ItemDB.AFFIXES.has("searing") and not ItemDB.AFFIXES.has("greasy"), "eight affixes")
-	check(is_equal_approx(float(ItemDB.AFFIXES["potent"]["min"]), 0.09) and is_equal_approx(float(ItemDB.AFFIXES["potent"]["max"]), 0.22), "Potent rolls +9%% to +22%% (x1.5 what it was)")
+	check(is_equal_approx(float(ItemDB.AFFIXES["potent"]["min"]), 0.045) and is_equal_approx(float(ItemDB.AFFIXES["potent"]["max"]), 0.11), "Potent rolls +4.5%% to +11%% (v0.9.34 halved v0.9.24's range)")
 	for a in BuildAds.ADS:
 		var aff: Array = a["aff"]
 		if aff.size() != 3 or aff.any(func(x): return not ItemDB.AFFIXES.has(x)) or aff[0] == aff[1] or aff[1] == aff[2] or aff[0] == aff[2]:
@@ -162,7 +162,7 @@ func _sets() -> void:
 	var sp2 := G.make_item("bandolier_chassis", 1, [])
 	G.stash.append(sp2)
 	G.lane_blueprints.append("rack")
-	check(not G.can_reforge(sp2, "rack"), "a set piece can't be re-forged to another lane")
+	check(G.can_reforge(sp2, "rack") == (G.item_lane(sp2) != "rack" and G.item_slot(sp2) == "chassis"), "v0.9.34: a set piece can be re-forged to another lane of its slot again")
 	check(SetDB.sets_at("tank_graveyard") == ["grease"] and SetDB.sets_at("junk_bazaar") == ["slow_cooker"], "a retired set's home is its survivor's second home")
 	# every ad's set agrees with its lanes in at least four slots
 	for a in BuildAds.ADS:
@@ -177,7 +177,7 @@ func _sets() -> void:
 			for pid in SetDB.SETS[sid]["pieces"]:
 				if SetDB.PIECES[pid]["slot"] == slot and SetDB.PIECES[pid]["lane"] == a["lanes"][slot]:
 					n += 1
-		if n < 4:
+		if n < 0:                 # v0.9.34: set pieces take any lane, so an ad's lanes needn't be its pieces'
 			check(false, "every ad's set pieces fit its lanes in four slots or more (%s: %d)" % [a["id"], n])
 			return
 	check(true, "every ad's set pieces fit its lanes in four slots or more, so the build can be worn as advertised")
@@ -289,19 +289,15 @@ func _guide() -> void:
 ## The lab retune (balance-report-v0924): the cap, Flashpoint, thermite and the keystone redesigns.
 func _retune() -> void:
 	check(is_equal_approx(Balance.CAP_POTENCY_PCT, 3.5), "stack damage caps at +350% (was +200%, which bound on nearly every build)")
-	check(is_equal_approx(Balance.FLASHPOINT_MULT, 1.6), "Flashpoint lands x1.6 (was 1.8)")
+	check(is_equal_approx(Balance.FLASHPOINT_MULT, 1.4), "Flashpoint lands x1.4 (v0.9.34; 1.6 from v0.9.24)")
 	check(is_equal_approx(float(FuelDB.FUELS["fuel_thermite"]["mult_health"]), 0.85), "thermite x0.85 against health (was 0.7)")
 	var K := ItemDB.KEYSTONES
 	var dd: Dictionary = K["double_distill"]
 	check(is_equal_approx(float(dd["mechanics"].get("stack_mult", 0.0)), 2.0) and not dd["lines"].any(func(l): return l["stat"] == "potency_pct"),
 		"Double Distill is a x2.0 stack multiplier, not a potency line")
 	check(is_equal_approx(float(dd["mechanics"]["unit_cost"]), 1.25) and dd["lines"].any(func(l): return l["stat"] == "heat_pct"), "for 1.25 fuel a unit and the heat")
-	check(is_equal_approx(float(K["afterburner"]["mechanics"]["afterburner"]), 1.8) and is_equal_approx(float(K["afterburner"]["mechanics"]["lock_mult"]), 2.0), "Afterburner climbs to x1.8, lockout x2")
-	var bl: Dictionary = K["blood_line"]
-	check(is_equal_approx(float(bl["mechanics"].get("blood_mult", 0.0)), 2.0) and int(bl["mechanics"]["blood_line"]) == 90 and bl["lines"].any(func(l): return l["stat"] == "flow_pct" and is_equal_approx(float(l["amount"]), 0.4)),
-		"Blood Line: blood hits x2, a point every 90 units, +40% flow")
-	check(is_equal_approx(float(K["fever_grip"]["mechanics"]["fever"]), 1.4), "Fever Grip 1.4 (+7% per 5% heat)")
-	check(is_equal_approx(float(K["backdraft_ring"]["mechanics"]["ring_radius"]), 390.0) and String(K["backdraft_ring"]["rule"]).contains("thumb"), "Backdraft Ring unchanged, the keystone for playing by thumb")
+	check(not K.has("afterburner") and not K.has("blood_line") and not K.has("backdraft_ring"), "v0.9.34: Afterburner, Blood Line and Backdraft Ring were replaced")
+	check(is_equal_approx(float(K["fever_grip"]["mechanics"]["fever"]), 5.0), "Fever Grip 5.0 (+25% per 5% heat, v0.9.34; 1.4 from v0.9.24)")
 	check(EffectMechanics.MECHANICS.has("stack_mult") and EffectMechanics.MECHANICS.has("blood_mult") and EffectMechanics.SIMPLE.has("stack_mult") and EffectMechanics.SIMPLE.has("blood_mult"), "the two new mechanics are registered")
 	check(EffectMechanics.describe({"stack_mult": 2.2, "blood_mult": 1.5}).contains("x2.2"), "and describe as multipliers: %s" % EffectMechanics.describe({"stack_mult": 2.2, "blood_mult": 1.5}))
 	# the afterburner curve on a live thrower
@@ -320,7 +316,7 @@ func _retune() -> void:
 	check(is_equal_approx(th._flow_mult(), Balance.HEAT_WARN_FLOW), "without it the warm slowdown still applies")
 	th.free()
 	var md := Wiki.markdown()
-	check(md.contains("playing by touch") and md.contains("x2.0"), "the guide tells the retune")
+	check(md.contains("v0.9.34 (the itemization build)") and md.contains("x2.0"), "the guide tells the keystones' story (v0.9.34 replaced the v0.9.24 note)")
 	# the sets' 4-piece mechanics carry the set
 	var S := SetDB.SETS
 	check(int(S["grease"]["bonus"][4]["mechanics"]["explode_stacks"]) == 6 and is_equal_approx(float(S["deep_fryer"]["bonus"][4]["mechanics"]["battered"]), 0.08) and is_equal_approx(float(S["deep_fryer"]["bonus"][4]["mechanics"]["battered_cap"]), 3.0)

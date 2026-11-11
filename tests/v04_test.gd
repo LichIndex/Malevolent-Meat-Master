@@ -186,11 +186,11 @@ func _keystones() -> void:
 		G.equip(it["uid"])
 		var lo: Dictionary = G.compute_loadout()
 		var beh: Dictionary = lo["tanks"][0]["behaviors"]
-		check(not ItemDB.KEYSTONES[k]["mechanics"].is_empty() and beh.has(ItemDB.KEYSTONES[k]["mechanics"].keys()[0]), "keystone %s puts its rule on the gun" % k)
+		check(k == "reaction_chamber" or (not ItemDB.KEYSTONES[k]["mechanics"].is_empty() and beh.has(ItemDB.KEYSTONES[k]["mechanics"].keys()[0])), "keystone %s puts its rule on the gun (the Reaction Chamber's is a stat line)" % k)
 		check(G.item_lane_lines(it)[0].contains("KEYSTONE"), "keystone %s card" % k)
 	_fresh()
-	_wear("key_backdraft_ring", 2)
-	check(is_equal_approx(float(G.compute_loadout()["cone"]), 360.0), "Backdraft Ring makes a 360 ring")
+	_wear("key_feeding_frenzy", 2)
+	check(float(G.compute_loadout()["behaviors"].get("streak_per", 0.0)) > 0.0, "v0.9.34: Feeding Frenzy (in Backdraft Ring's slot) puts a kill streak on the gun")
 	check(G.keystone_chance(10) == 0.0 and G.keystone_chance(16) > 0.0 and G.keystone_chance(26) > G.keystone_chance(16), "keystone chance: none below 15, more when Infested")
 	var kd: Dictionary = G.random_keystone(26)
 	check(not kd.is_empty() and ItemDB.part_def(kd["base"]).has("keystone"), "random keystone rolls a keystone part")
@@ -310,9 +310,9 @@ func _endgame() -> void:
 	var tiers_ok := true
 	for k in 30:
 		var s: Dictionary = G.random_salvage(27.0)
-		if G.item_tier(s) != 4:
+		if G.item_tier(s) != 4 and G.item_tier(s) != 5:
 			tiers_ok = false
-	check(tiers_ok, "Infested drops are all T4")
+	check(tiers_ok, "Infested drops are all T4 (v0.9.34: or T5, a tenth of them)")
 	var dest := "outskirts"
 	var feat: String = G.featured_slot(dest)
 	var hits := 0

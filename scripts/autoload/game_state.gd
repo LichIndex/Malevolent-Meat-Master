@@ -1199,7 +1199,7 @@ func _sanitize_item(raw) -> Dictionary:
 		raw_aff = _affixes_v099(raw_aff)
 	if _load_affix_ver < 5:
 		raw_aff = _affixes_v0924(raw_aff)
-	if _load_affix_ver < 6:
+	if _load_affix_ver == 5:                # (an older save's rolls were just re-ranged into today's by the steps above)
 		raw_aff = _affixes_v0934(raw_aff)
 	for a in raw_aff:
 		if ItemDB.AFFIXES.has(a.get("id", "")):
@@ -5435,8 +5435,6 @@ func eightball_craft_plan(ad: Dictionary) -> Array:
 		for piece in best_t:
 			var pslot := String(ItemDB.part_def(piece).get("slot", ""))
 			if int(best_t[piece]) >= top or queued.has(piece) or pslot == kslot or not set_blueprints.has(piece):
-				continue
-			if String(ItemDB.part_def(piece).get("lane", "")) != String(ad["lanes"].get(pslot, "")):
 				continue
 			out.append({"kind": "set", "id": piece, "label": "%s T%d (%s)" % [ItemDB.part_def(piece).get("name", piece), top, String(st["name"])]})
 			queued[piece] = true

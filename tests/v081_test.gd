@@ -192,9 +192,12 @@ func _fill_for(ad: Dictionary) -> void:
 		if n >= 4:
 			break
 		var pslot := String(ItemDB.part_def(piece)["slot"])
-		if pslot == BuildAds.key_slot(ad) or String(SetDB.PIECES[piece]["lane"]) != String(ad["lanes"][pslot]):
+		if pslot == BuildAds.key_slot(ad):
 			continue
-		G.stash.append(G.make_item(piece, 2, [], ""))
+		var sp := G.make_item(piece, 2, [], "")
+		if String(SetDB.PIECES[piece]["lane"]) != String(ad["lanes"][pslot]):
+			sp["free_lane"] = String(ad["lanes"][pslot])       # v0.9.34: re-forged to the build's lane
+		G.stash.append(sp)
 		n += 1
 	var i := 0
 	for f in ad["fuels"]:
@@ -294,7 +297,7 @@ func _crafting() -> void:
 	check(G.cash >= 1000, "it never spends into its reserve (◆%d left)" % G.cash)
 	check(G.set_blueprints.size() > bp_before and float(G.favor.get(gfac, 0.0)) < favor_before, "it buys the set pieces' blueprints with the set's faction's favor (v0.9.26; Shards before)")
 	check(G.stash.filter(func(it): return G.item_set(it) == "grease").size() == 4, "and crafts 3 more Grease Fire pieces (4 with the one you had)")
-	check(G.stash.filter(func(it): return G.item_set(it) == "grease").all(func(it): return G.is_locked(it) or int(it["uid"]) == int(G.stash[G.stash.size() - made.size() - 1]["uid"])), "what it makes is locked")
+	check(G.stash.filter(func(it): return G.item_set(it) == "grease" and not G.is_locked(it)).size() <= 1, "what it makes is locked (all but the piece you had; v0.9.34: a re-forge is a thing made too)")
 	G.cash = 2000000
 	G.set_eightball_craft_reserve(0)
 	var planned := G.eightball_craft_plan(ad).size()
@@ -302,7 +305,7 @@ func _crafting() -> void:
 	total += made.size()
 	check(made.size() == mini(GameState.EIGHTBALL_CRAFTS_PER_GO, planned) and made.size() <= GameState.EIGHTBALL_CRAFTS_PER_GO, "at most %d things a go (%d of %d)" % [GameState.EIGHTBALL_CRAFTS_PER_GO, made.size(), planned])
 	var pieces := G.stash.filter(func(it): return G.item_set(it) == "grease" and G.item_slot(it) != BuildAds.key_slot(ad))
-	check(pieces.all(func(it): return G.item_lane(it) == SetDB.PIECES[it["base"]]["lane"]) and not made.any(func(m): return String(m).ends_with("re-forged")), "set pieces sit on their own fixed lane (v0.9.24: no re-forging them)")
+	check(pieces.all(func(it): return ItemDB.ARCHETYPES.has(G.item_lane(it))), "set pieces keep a lane of their slot (v0.9.34: the hands may re-forge them to the build's)")
 	check(int(G.eightball["crafted"]) == total, "it counts what it made (%d)" % total)
 	# after a run: the rest, then the plan puts it on (Mutagen for a mutation step: the first rerolls may have spent it)
 	G.mutagen = maxi(G.mutagen, 99)

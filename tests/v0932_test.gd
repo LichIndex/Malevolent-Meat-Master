@@ -75,7 +75,7 @@ func _ads() -> void:
 			n5 += 1
 			gain += float(ad["lab5"]) - float(ad["lab"])
 	check(n5 == BuildAds.ADS.size() and BuildAds.ADS.size() == 40, "all forty ads have a T4 and a T5 lab number (%d)" % n5)
-	check(gain / n5 > 0.7 and gain / n5 < 1.3, "T5 is worth about a tier step on average (%.2f)" % (gain / n5))
+	check(gain / n5 > 2.0 and gain / n5 < 3.2, "v0.9.34: with every set's T5 effect and the piece bonus, T5 is worth about 2.6 levels on average (%.2f)" % (gain / n5))
 	var ad: Dictionary = BuildAds.ADS[0]
 	G.stats["best_threat"] = 23
 	check(BuildAds.lab_tier(ad) == 4 and is_equal_approx(BuildAds.lab_value(ad), float(ad["lab"])), "below best threat 24 an ad prints its T4 number")
