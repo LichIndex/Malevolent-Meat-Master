@@ -42,6 +42,11 @@ uniform sampler2D fuel_tex : filter_linear, repeat_disable;
 uniform float soot = 0.0;
 uniform float lick = 0.0;                 // fire-style study: 1 = licks and veins drawn into a wide fan
 uniform float lick_half = 0.5;
+uniform vec4 lick_lag = vec4(0.0);          // how far the aim has turned since fire now at 1/3, 2/3, 3/3 and 4/3 of the range left the gun (radians)
+uniform int lane_n = 1;                    // how many fuels are firing, and which tank slots
+uniform vec4 lane_slots = vec4(0.0);
+uniform float lane_fuel = 0.0;             // fire-style study: 1 = where fuels mix, each lick shows one of them (woven tongues, not confetti)
+uniform float flow_k = 0.5;                // fire-style study: 0 = a starter's flow, 1 = the most a late kit pumps
 uniform float lick_reach = 220.0;        // cells: the gun's range                 // 0 = off
 
 float fl_hash(vec2 p) {
@@ -118,34 +123,52 @@ void fragment() {
 		float n = fl_noise(cell * vec2(0.21, 0.15) + vec2(0.0, TIME * 7.0));
 		d.x = clamp(d.x * (0.8 + 0.42 * n), 0.0, 1.0);
 	}
+	float lane_id = 0.0;
+	float lane_on = 0.0;
 	if (lick > 0.0 && d.x > 0.03) {
 		// licks: tongues of flame as noise stretched along the rays from the nozzle and travelling outward;
 		// between them the heat is cut back, so the fan reads as many flames with darker veins, not one sheet
 		vec2 relk = (UV * grid) - torch_pos;
 		float rr = length(relk);
 		float aa = atan(relk.y, relk.x) - atan(torch_dir.y, torch_dir.x);
-		aa = mod(aa + 3.14159265, 6.2831853) - 3.14159265;
+		// fire further out left the gun earlier, when the aim was elsewhere: the licks trail a swing like the fire does
+		float lg = clamp(rr / max(lick_reach, 1.0), 0.0, 1.33) * 3.0;
+		float lag = lg < 1.0 ? mix(0.0, lick_lag.x, lg) : (lg < 2.0 ? mix(lick_lag.x, lick_lag.y, lg - 1.0) : (lg < 3.0 ? mix(lick_lag.y, lick_lag.z, lg - 2.0) : mix(lick_lag.z, lick_lag.w, lg - 3.0)));
+		aa = mod(aa + lag + 3.14159265, 6.2831853) - 3.14159265;
 		float lanes = max(5.0, lick_half * 2.0 * 8.0);
 		float u = aa / max(lick_half, 0.05);
 		float bend = (fl_noise(vec2(rr * 0.022 - TIME * 1.4, u * 2.0)) - 0.5) * 2.4;      // the tongues curl as they go out
-		float k1 = fl_noise(vec2(u * lanes * 0.5 + bend, rr * 0.014 - TIME * 3.0));
+		float k1 = fl_noise(vec2(u * lanes * 0.5 + bend, rr * 0.014 - TIME * (2.4 + 1.6 * flow_k)));
 		float k2 = fl_noise(vec2(u * lanes * 1.3 - bend * 0.6, rr * 0.045 - TIME * 7.0));
 		float k = clamp(k1 * 0.72 + k2 * 0.42, 0.0, 1.0);
-		float tongue = smoothstep(0.30, 0.66, k);
-		float near = 1.0 - smoothstep(10.0, 50.0, rr);          // the root stays whole
+		// more flow: fatter tongues, shallower veins, a longer whole root; less: thin and wispy
+		float tongue = smoothstep(0.36 - 0.12 * flow_k, 0.72 - 0.12 * flow_k, k);
+		if (lane_fuel > 0.0) {
+			// woven fuels: a dark seam where one fuel's lick meets the next
+			float edge = abs(fract(u * lanes * 0.5 + bend) - 0.5) * 2.0;
+			tongue *= 1.0 - 0.55 * smoothstep(0.6, 1.0, edge);
+		}
+		float near = 1.0 - smoothstep(8.0, 22.0 + 26.0 * flow_k, rr);
+		lane_id = floor(u * lanes * 0.5 + bend);
+		lane_on = step(abs(u), 1.25) * (1.0 - smoothstep(lick_reach * 0.92, lick_reach * 1.05, rr));          // the root stays whole
 		float out_r = clamp(rr / max(lick_reach, 1.0), 0.0, 1.3);
 		if (lick < 1.5) {
-			float keep = mix(0.42 + 0.72 * tongue, 1.0, near);
+			float keep = mix(0.44 + 0.12 * flow_k + 0.62 * tongue, 1.0, near);
 			d.x = clamp(d.x * keep + 0.10 * tongue * step(0.25, d.x), 0.0, 1.0);
+			// white-hot only at the root and down a thin spine: the body keeps its fuel's colour at any flow
+			float hot = max(near, (1.0 - smoothstep(0.0, 0.10, abs(u))) * (1.0 - smoothstep(0.10 + 0.15 * flow_k, 0.25 + 0.30 * flow_k, out_r)));
+			d.x = mix(d.x * 0.86, d.x, hot);
 		} else {
 			// one big flame: hottest down the spine and near the gun, cooling to the rim and the tips;
 			// the licks only bite where it has cooled, so the body stays whole and the edge is ragged
 			float spine = 1.0 - pow(clamp(abs(u), 0.0, 1.0), 1.6) * 0.62;
-			float len = 1.0 - smoothstep(0.25, 1.05, out_r) * 0.55;
+			float len = 1.0 - smoothstep(0.20 + 0.20 * flow_k, 0.95 + 0.15 * flow_k, out_r) * (0.65 - 0.15 * flow_k);
 			float body = spine * len;
 			float rim = smoothstep(0.75, 0.35, body);
 			float keep = mix(1.0, 0.30 + 0.85 * tongue, rim * (1.0 - near));
-			d.x = clamp(d.x * (0.34 + 0.95 * body) * keep + 0.16 * (1.0 - rim) * step(0.2, d.x), 0.0, 1.0);
+			d.x = clamp(d.x * (0.34 + 0.95 * body) * keep + (0.06 + 0.16 * flow_k) * (1.0 - rim) * step(0.2, d.x), 0.0, 1.0);
+			float hot6 = max(near, (1.0 - smoothstep(0.0, 0.16, abs(u))) * (1.0 - smoothstep(0.20 + 0.20 * flow_k, 0.40 + 0.35 * flow_k, out_r)));
+			d.x = mix(d.x * 0.84, d.x, hot6);
 		}
 	}
 	vec4 w = texture(tint_tex, UV);
@@ -157,6 +180,13 @@ void fragment() {
 	// pixel-crisp: each patch of fire shows its main fuel, with only a thin blend where fuels meet
 	// (v0.9.4: on LIVE HIGH and ULTRA a softer blend, and a seam that flickers where two meet)
 	vec4 w0 = w / ws;
+	if (lane_fuel > 0.0 && lane_on > 0.0 && d.x > 0.12) {
+		// each lick takes one of the fuels mixed here (by its share), so mixed fire reads as woven tongues
+		int li = int(mod(lane_id, float(max(lane_n, 1))));
+		float sl = li == 0 ? lane_slots.x : (li == 1 ? lane_slots.y : (li == 2 ? lane_slots.z : lane_slots.w));
+		vec4 one = sl < 0.5 ? vec4(1.0, 0.0, 0.0, 0.0) : (sl < 1.5 ? vec4(0.0, 1.0, 0.0, 0.0) : (sl < 2.5 ? vec4(0.0, 0.0, 1.0, 0.0) : vec4(0.0, 0.0, 0.0, 1.0)));
+		w0 = mix(w0, one, 0.95 * lane_on * lane_fuel);
+	}
 	w = pow(w0, vec4(blend_pow));
 	w /= max(0.0001, w.x + w.y + w.z + w.w);
 	float meet = 0.0;

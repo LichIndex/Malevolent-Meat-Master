@@ -19,6 +19,10 @@ var check := false
 var shot := ""
 var shot_at := 4.0
 var caption := ""
+var flow := 0.0                      # fire-style study: the gun's flow, units a second (0 = the kit's own)
+var movie_from := 0.0
+var frames_dir := ""                 # frames=<dir>: every other frame from movie_from on, as PNGs
+var _frame := 0
 var pulse := Vector2.ZERO            # v0.7.5: fire for x s, stop for y s
 var shots_dir := ""
 var shots_every := 0.0
@@ -78,6 +82,12 @@ func _ready() -> void:
 			"smoke_dark": FireSim.SMOKE_DARK = float(kv[1])
 			"lgain": FireSim.LIGHT_GAIN = float(kv[1])
 			"style": FireSim.STYLE = int(kv[1])
+			"flow":
+				flow = float(kv[1])
+				FireSim.FLOW_LOOK = 1.0
+			"braid": FireSim.BRAID = int(kv[1])
+			"movie_from": movie_from = float(kv[1])
+			"frames": frames_dir = kv[1]
 			"core": FireSim.CORE_GAIN = float(kv[1])          # v0.9.19: 0 = no flame core
 			"core_len": FireSim.CORE_LEN_FRAC = float(kv[1])
 			"puffs": FireSim.PUFFS = float(kv[1])             # v0.9.19: 0 = no smoke puffs
@@ -149,6 +159,12 @@ func _process(delta: float) -> void:
 	for i in ft.tanks.size():
 		ft.fuel[i] = float(ft.tanks[i]["capacity"])
 	ft.bot_trigger = 1
+	if flow > 0.0:
+		ft.flow = flow
+	if frames_dir != "" and _t >= movie_from:
+		_frame += 1
+		if _frame % 2 == 0:
+			get_viewport().get_texture().get_image().save_jpg(frames_dir.path_join("f%04d.jpg" % (_frame / 2)), 0.9)
 	if pulse.x > 0.0 and fmod(_t, pulse.x + pulse.y) > pulse.x:
 		ft.bot_trigger = 0
 	if shots_dir != "" and shots_every > 0.0 and _t >= _next_shot:

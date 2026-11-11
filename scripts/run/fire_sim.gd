@@ -45,6 +45,9 @@ static var tongues_on := true
 ## 5 = rolling gouts + licks. 6 = one big flame: hot spine, fuel-coloured body, dark ragged rim (a tone gradient
 ## across the fan, with licks only at the rim and tips).
 static var STYLE := 0
+var _aim_hist: Array = []
+static var FLOW_LOOK := 0.0            # fire-style study: 1 = the gun's flow shapes the flame (0 = it doesn't, as today)
+static var BRAID := 0                  # fire-style study: 1 = a multi-fuel fan sprays thin woven bands of each fuel
 static var FAN := true                 # v0.9.22: wide cones burn as one continuous fan (false = the v0.6.9 tongues)
 const FAN_FROM := 30.0                 # cone degrees: narrower cones keep the single jet
 const TONGUE_FROM := 30.0              # cone degrees: narrower cones keep the single jet
@@ -802,6 +805,8 @@ func _feed(dt: float, ft: Flamethrower) -> void:
 	while bursts.size() < 4:
 		bursts.append(Vector4(-1000, -1000, 0, 0))
 	# v0.6.9: the tongue fan for wide cones
+	# fire-style study: 8 units a second (the Garden Hose) is 0, 128 (a T5 line on a strong pump) is 1
+	var flow_k := clampf(log(maxf(ft.flow, 1.0) / 8.0) / log(16.0), 0.0, 1.0) if FLOW_LOOK > 0.0 else 0.5
 	var tg := tongue_setup(ft.cone_deg, float(_recipes[mini(ft.active, SLOTS - 1)]["cone"])) if tongues_on and not ring else {"n": 1, "span": 0.0, "half": 0.1}
 	var r_on := 1.0 if _reset > 0 else 0.0
 	_reset = maxi(0, _reset - 1)
@@ -810,6 +815,7 @@ func _feed(dt: float, ft: Flamethrower) -> void:
 		"muzzle": mz_world / cell_px, "aim": run.player.aim_radians(), "ring_c": ring_c,
 		"ring_r0": 64.0 / cell_px, "lead": lead,
 		"tongues": int(tg["n"]), "tongue_span": float(tg["span"]), "tongue_half": float(tg["half"]),
+		"flow_k": flow_k, "braid_feed": BRAID,
 		"fan": 1 if FAN and STYLE != 1 and tongues_on and not ring and ft.cone_deg >= FAN_FROM else 0, "fan_style": 3 if STYLE == 5 else STYLE, "fan_half": deg_to_rad(minf(ft.cone_deg, 150.0)) * 0.5,
 		"steer_len": ft.range_px * (0.38 if STYLE == 1 else STEER_FRAC) / cell_px, "steer_mix": STEER_MIX, "tongue_feed": ft.range_px * (0.05 if STYLE == 1 else FEED_FRAC) / cell_px,
 		"reach_cells": ft.range_px * REACH_CUT / cell_px if tongues_on and not ring else 0.0, "reach_cool": REACH_COOL, "nozzle_r": maxf(1.1, 4.4 / cell_px), "wob": wob, "puff": puff,
@@ -821,6 +827,23 @@ func _feed(dt: float, ft: Flamethrower) -> void:
 		for k in common:
 			m.set_shader_parameter(k, common[k])
 	_render_mat.set_shader_parameter("lick", (1.0 if STYLE == 4 or STYLE == 5 else (2.0 if STYLE == 6 else 0.0)) if not ring and ft.cone_deg >= FAN_FROM else 0.0)
+	_render_mat.set_shader_parameter("flow_k", flow_k)
+	_render_mat.set_shader_parameter("lane_fuel", 1.0 if BRAID > 0 and slots.size() > 1 else 0.0)
+	# the aim a moment ago (fire at the end of the range left the gun about half a second back)
+	var aim_now := run.player.aim_radians()
+	_aim_hist.push_front([t, aim_now])
+	while _aim_hist.size() > 2 and t - float(_aim_hist[_aim_hist.size() - 1][0]) > 0.9:
+		_aim_hist.pop_back()
+	var lag4 := Vector4.ZERO
+	for q in 4:
+		var back := 0.5 * float(q + 1) / 3.0
+		for hh in _aim_hist:
+			lag4[q] = angle_difference(float(hh[1]), aim_now)
+			if t - float(hh[0]) >= back:
+				break
+	_render_mat.set_shader_parameter("lick_lag", lag4)
+	_render_mat.set_shader_parameter("lane_n", maxi(1, slots.size()))
+	_render_mat.set_shader_parameter("lane_slots", stripe_slot)
 	_render_mat.set_shader_parameter("lick_reach", ft.range_px / cell_px)
 	_render_mat.set_shader_parameter("lick_half", deg_to_rad(minf(ft.cone_deg, 150.0)) * 0.5)
 	var active := mini(ft.active, SLOTS - 1)
@@ -866,9 +889,9 @@ func _feed(dt: float, ft: Flamethrower) -> void:
 		# v0.9.19: the flame core: as long as CORE_LEN_FRAC of the range (shorter for wide cones, which fan into
 		# tongues sooner), as wide as the cone, capped so a fan nozzle keeps a torch at its root
 		var core_on := on and CORE_GAIN > 0.0
-		_render_mat.set_shader_parameter("core_len", (CORE_LEN_FRAC * ft.range_px / cell_px * clampf(30.0 / maxf(ft.cone_deg, 1.0), 0.7 if FAN else 0.55, 1.0)) if core_on else 0.0)
+		_render_mat.set_shader_parameter("core_len", (CORE_LEN_FRAC * (0.7 + 0.6 * flow_k) * ft.range_px / cell_px * clampf(30.0 / maxf(ft.cone_deg, 1.0), 0.7 if FAN else 0.55, 1.0)) if core_on else 0.0)
 		if core_on:
-			_render_mat.set_shader_parameter("core_half", deg_to_rad(clampf(ft.cone_deg * 0.5, 5.0, 60.0 if FAN else 32.0)))
+			_render_mat.set_shader_parameter("core_half", deg_to_rad(clampf(ft.cone_deg * 0.5, 5.0, (60.0 if FAN else 32.0) if STYLE < 4 else 13.0)))
 			_render_mat.set_shader_parameter("core_gain", CORE_GAIN)
 
 

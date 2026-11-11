@@ -30,6 +30,8 @@ uniform float tongue_feed = 0.0;  // cells: how far out each tongue is fed (so t
 uniform float steer_len = 0.0;    // cells: how far past the nozzle each tongue's lane steers the air
 uniform float steer_mix = 0.2;    // how hard (per frame, toward the tongue's own speed)
 uniform int fan = 0;              // v0.9.22: 1 = a wide cone is one continuous fan (below), not tongues
+uniform float flow_k = 0.5;       // fire-style study: 0 = a starter's flow, 1 = the most a late kit pumps
+uniform int braid_feed = 0;       // fire-style study: 1 = a multi-fuel fan sprays its fuels as many thin interleaved bands
 uniform int fan_style = 0;        // fire-style study: 2/5 = streaks, 3 = rolling gouts (see FireSim.STYLE)
 uniform float fan_half = 0.3;     // radians: the fan's half angle (the cone's)
 uniform float reach_cells = 0.0;  // cells: heat past the gun's range cools off fast (0 = off)
@@ -157,9 +159,10 @@ int fan_at(vec2 rel, float jet_len, out vec2 dir, out bool core, out bool air_on
 		share = clamp(0.015 + sheet, 0.0, 1.0) * (0.3 + 0.7 * edge);
 	} else if (fan_style == 3) {
 		// rolling gouts: the fuel leaves in waves that travel outward, each a little off the last
-		float ph = along * 0.085 - t * 11.0 + vn(vec2(a * 3.0, t * 0.8)) * 5.0;
-		float wave = pow(0.5 + 0.5 * sin(ph), 3.0);
-		share = clamp((0.04 + 1.25 * wave) * (0.35 + 0.65 * sheet), 0.0, 1.0) * (0.25 + 0.75 * edge);
+		// more flow: bigger gouts closer together; less: short puffs with gaps
+		float ph = along * (0.105 - 0.035 * flow_k) - t * (9.0 + 4.0 * flow_k) + vn(vec2(a * 3.0, t * 0.8)) * 5.0;
+		float wave = pow(0.5 + 0.5 * sin(ph), 4.0 - 2.0 * flow_k);
+		share = clamp((0.02 + 0.06 * flow_k + 1.25 * wave) * (0.35 + 0.65 * sheet), 0.0, 1.0) * (0.25 + 0.75 * edge);
 		sheet = wave;
 	}
 	if (!air_only && along > mouth * 2.0 && h21(floor(rel * 0.5) + floor(t * 30.0)) > share) {
@@ -172,7 +175,15 @@ int fan_at(vec2 rel, float jet_len, out vec2 dir, out bool core, out bool air_on
 		dir *= edge * fade * (0.4 + 0.6 * sheet);
 	}
 	core = along < mouth * 3.0 && abs(a) < fan_half * 0.25;
-	int k = clamp(int(floor((clamp(a / max(fan_half, 0.02), -1.0, 1.0) * 0.5 + 0.5) * float(n_stripes))), 0, n_stripes - 1);
+	float frac = clamp(a / max(fan_half, 0.02), -1.0, 1.0) * 0.5 + 0.5;
+	if (braid_feed == 1 && n_stripes > 1) {
+		// braided: each fuel sprays as several thin bands that weave across each other, not one wedge
+		float reps = max(1.0, floor(fan_half * 2.0 / (float(n_stripes) * 0.26) + 0.5));
+		float bands = float(n_stripes) * reps;
+		float weave = (vn(vec2(along * 0.018 - t * 1.6, floor(frac * bands) * 3.7 + 11.0)) - 0.5) * 1.1 / bands;
+		return int(mod(floor(clamp(frac + weave, 0.0, 0.9999) * bands), float(n_stripes)));
+	}
+	int k = clamp(int(floor(frac * float(n_stripes))), 0, n_stripes - 1);
 	return k;
 }
 
