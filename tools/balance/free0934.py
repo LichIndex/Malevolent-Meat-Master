@@ -14,7 +14,8 @@ RESULTS = Path(__file__).resolve().parent / "results"
 STATE = RESULTS / "free0934_state.json"
 P.STATE = STATE
 B.SET_ANY_LANE = True
-R.RULES.setdefault("rules", {})["SET_FREE_LANE"] = True
+import rules0934
+rules0934.apply()
 
 
 def variants(kind, spec):
@@ -41,6 +42,8 @@ if __name__ == "__main__":
     if sys.argv[1] == "init":
         shutil.copy(RESULTS / "ads0924_state.json", STATE)
         st = json.loads(STATE.read_text()); st["log"] = []; STATE.write_text(json.dumps(st, indent=1))
+    elif sys.argv[1] == "init2":       # a second pass from the first round's picks, under the settled lanes
+        pass
     elif sys.argv[1] == "round":
         P.run_round("lanes", "30")
     elif sys.argv[1] == "final":

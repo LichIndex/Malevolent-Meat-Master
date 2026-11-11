@@ -149,7 +149,8 @@ func step(delta: float) -> void:
 	# fuel
 	var fuel: float = th.fuel[th.active]
 	var cap: float = th.tanks[th.active]["capacity"]
-	if fuel < 1.0:
+	var dry := 1.0 if th.mech("fire_regen") <= 0.0 else maxf(1.0, cap * 0.05)      # v0.9.34: a Siphon tank never reads empty; swap off it when it's as good as
+	if fuel < dry:
 		_reloading = th.tanks.size() == 1
 		if th.tanks.size() > 1 and th.swap_t <= 0.0:
 			# v0.9.9 (fuel discipline): swap only to a tank worth swapping to (a quarter full); with every
