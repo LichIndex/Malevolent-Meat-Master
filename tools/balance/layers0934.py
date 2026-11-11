@@ -53,8 +53,13 @@ V = {
     "A6": merge(aff(0.5), {"rules": dict(A5R, T5FX={"meltdown": "far", "tesla": "far", "boiler_room": "hot", "hellmouth": "hot", "glacier": "low", "slow_cooker": "low", "bandolier": "swap", "moonshine_run": "swap"})}),
     "A7": merge(aff(0.5), {"rules": dict(A5R, T5FX_CHANCE=0.1, T5FX={"meltdown": "far", "tesla": "far", "boiler_room": "hot", "hellmouth": "hot", "glacier": "low", "slow_cooker": "low", "bandolier": "swap", "moonshine_run": "swap"})}),
     "A8": merge(aff(0.5), {"rules": dict(A5R, T5FX_KIND_CHANCE={"far": 0.08, "hot": 0.08, "low": 0.03, "swap": 0.02}, T5FX={"meltdown": "far", "tesla": "far", "boiler_room": "hot", "hellmouth": "hot", "glacier": "low", "slow_cooker": "low", "bandolier": "swap", "moonshine_run": "swap"})}),
+    "A9": merge(aff(0.5), {"rules": dict(A5R, FLARE_T5=0.08, T5FX_KIND_CHANCE={"far": 0.08, "hot": 0.10, "low": 0.02, "swap": 0.015}, T5FX={"meltdown": "far", "tesla": "far", "boiler_room": "hot", "hellmouth": "hot", "glacier": "low", "slow_cooker": "low", "bandolier": "swap", "moonshine_run": "swap"},
+                                         SET_BONUS_MULT=dict(A5R["SET_BONUS_MULT"], bandolier=1.2, moonshine_run=0.3))}),
     "A4": merge(aff(0.5), {"rules": {"SET_TIER_LINES": LINES, "SET_PIECE_BONUS": [0.0, 0.03, 0.05, 0.08, 0.11, 0.14]}}),
 }
+
+V["X5"] = merge(V["A9"], {"rules": {"EXO_BONUS": 0.5}})
+V["X10"] = merge(V["A9"], {"rules": {"EXO_BONUS": 1.0}})
 
 
 def make_state():
@@ -110,6 +115,7 @@ def kit(spec, layer, tier=5, quality=4, affs=None):
 def run(tag, names, layers, seeds=(601, 602), only=None):
     L.FPS = "30"
     B.SET_ANY_LANE = True
+    B.EXO_LANE = True
     st = json.loads(STATE.read_text())["builds"]
     jobs = []
     for bid, spec in st.items():

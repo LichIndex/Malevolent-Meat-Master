@@ -3758,6 +3758,8 @@ func compute_loadout() -> Dictionary:
 			var tgt: Dictionary = fm[xf] if bool(ItemDB.STATS.get(k, {}).get("per_fuel", true)) else g
 			tgt[k] = float(tgt.get(k, 0.0)) + float(xb["stats"][k])
 		EffectMechanics.merge_max(fbeh[xf], xb["mechanics"])
+		if Balance.EXO_BONUS > 0.0:                                  # v0.9.34 (lab): an exotic's plain bonus on its fuel's stacks
+			fbeh[xf]["exo_bonus"] = maxf(float(fbeh[xf].get("exo_bonus", 0.0)), Balance.EXO_BONUS)
 		if xb.has("transform"):
 			transforms[xf] = xb["transform"]
 	# archetype lanes and keystones: stat lines go to every fuel, mechanics to every tank

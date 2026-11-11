@@ -109,6 +109,7 @@ static var T5FX := {}
 static var T5FX_CHANCE := 0.06
 static var T5FX_KIND_CHANCE := {}     # kind -> its own chance a piece
 static var T5FX_MULT := 2.0
+static var EXO_BONUS := 0.0             # lab (v0.9.34): every exotic adds this to its fuel's stacks, outside the cap
 static var LAB_TEMPER := 0                  # lab only: temper level on every Malevolent part
 const FLARE_SETS := ["grease", "deep_fryer"]
 static var FLARE_T5 := 0.06

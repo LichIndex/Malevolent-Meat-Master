@@ -41,6 +41,7 @@ SEEDS = [601, 602, 603, 604, 605, 606]
 STILL = [8, 8, [["drip_feeder", 3], ["drip_feeder", 3], ["potency_mixer", 3], ["thickener", 3]]]
 ROLL = 0.9                                   # affix rolls at 90% of the Malevolent range
 PLUS = True                                  # v0.9.24: every lab part wears the half-step (T4+)
+EXO_LANE = False      # v0.9.34: an exotic is built on the build's lane for its slot (as a player crafts it)
 SET_ANY_LANE = False                         # v0.9.24: set pieces only where their fixed lane is the build's (True: the old way)
 
 # name -> archetype, set, home map, fuels (first = signature), lanes per slot (set slots take the set piece on
@@ -145,7 +146,7 @@ def build_kit(spec: dict, quality=4, roll=ROLL, tier=4, behaviors=None, still=No
             parts[slot] = base_it
             continue
         if want and want.startswith(("key_", "exo_")):   # v0.7.8: exotics too
-            parts[slot] = item(want, quality, aff, beh)
+            parts[slot] = item(want, quality, aff, beh) + ([{"lane": lanes[slot]}] if want.startswith("exo_") and EXO_LANE else [])
             continue
         lane = want or lanes[slot]
         if slot == key_slot and not want:
