@@ -11,7 +11,7 @@ signal wallet_changed                # v0.8.3: only amounts changed (Sprinkles, 
 signal notify(text: String, color: Color)
 signal cat_fived(res: Dictionary)          # v0.9.7: the High-Five Machine high-fived a cat
 
-const SAVE_PATH := "user://meatmaster_v0934_save.json"
+const SAVE_PATH := "user://meatmaster_v0935_save.json"
 ## v0.7.10: three save slots. Slot 1 is SAVE_PATH; slots 2 and 3 add "_2" and "_3" before ".json"
 ## (slot_path). The slot last played is remembered in Settings (save_slot).
 const SLOT_COUNT := 3
@@ -423,7 +423,8 @@ func save_game() -> void:
 	if not autosave or not slot_live:
 		return
 	var data := {
-		"version": SAVE_VERSION, "cash": cash, "mats": mats, "shards": shards, "ingredients": ingredients,
+		"version": SAVE_VERSION, "audio": {"volume": Settings.volume, "music": Settings.music},      # v0.9.35: the volumes travel with the save
+		"cash": cash, "mats": mats, "shards": shards, "ingredients": ingredients,
 		"stash": stash, "equipped": equipped, "tanks": tanks, "armor_id": armor_id, "owned_armors": owned_armors,
 		"next_uid": next_uid, "plots": plots, "expansions": expansions, "upgrades": upgrades,
 		"still_blueprints": still_blueprints, "set_blueprints": set_blueprints, "recipes": recipes,
@@ -517,6 +518,7 @@ func _set_aside(path: String) -> String:
 ## Saves from earlier versions, newest first: label, user folder, file, save version.
 ## Each version keeps its own user folder, so playing one never touches another.
 const OLD_SAVES := [
+	["v0.9.34", "MalevolentMeatMaster_v0934", "meatmaster_v0934_save.json", 3, 3],
 	["v0.9.33", "MalevolentMeatMaster_v0933", "meatmaster_v0933_save.json", 3, 3],
 	["v0.9.32", "MalevolentMeatMaster_v0932", "meatmaster_v0932_save.json", 3, 3],
 	["v0.9.31", "MalevolentMeatMaster_v0931", "meatmaster_v0931_save.json", 3, 3],
@@ -758,6 +760,7 @@ func _import_from(path: String, version: int) -> bool:
 		_reset_state()
 		_note("SAVE", "import failed: " + path)
 		return false
+	_import_audio(path, j.data)
 	save_game()
 	_journal_reset()
 	if FileAccess.file_exists(path + ".career.jsonl"):     # v0.7.2: a journal comes along with its save
@@ -766,6 +769,33 @@ func _import_from(path: String, version: int) -> bool:
 	_check_milestones(true)
 	_emit_changed()
 	return true
+
+
+## v0.9.35: a save brought in from another build brings its volumes: the ones written in it, or (a save from
+## before v0.9.35) the ones in that build's settings file beside it. Every build has its own folder, so
+## without this each new build started at the default volume.
+func _import_audio(path: String, d: Dictionary) -> void:
+	var vol := -1.0
+	var mus := -1.0
+	var a = d.get("audio", null)
+	if a is Dictionary:
+		vol = float(a.get("volume", -1.0))
+		mus = float(a.get("music", -1.0))
+	else:
+		var cf := ConfigFile.new()
+		if cf.load(path.get_base_dir().path_join("settings.cfg")) == OK:
+			vol = float(cf.get_value("audio", "volume", -1.0))
+			mus = float(cf.get_value("audio", "music", -1.0))
+	if vol < 0.0 and mus < 0.0:
+		return
+	if vol >= 0.0:
+		Settings.volume = clampf(vol, 0.0, 1.0)
+	if mus >= 0.0:
+		Settings.music = clampf(mus, 0.0, 1.0)
+	Settings.apply()
+	Settings.save()
+	Settings.changed.emit()
+	_note("SAVE", "volumes from the imported save: master %d%%, music %d%%" % [roundi(Settings.volume * 100.0), roundi(Settings.music * 100.0)])
 
 
 ## Overlay a parsed save onto a fresh state. v0.3 saves (version 2) load too:
@@ -968,7 +998,7 @@ func _load_data(d: Dictionary) -> bool:
 	if eb is Dictionary and not (eb as Dictionary).is_empty():
 		eightball = {"on": bool(eb.get("on", false)), "since": float(eb.get("since", 0.0)), "runs": maxi(0, int(eb.get("runs", 0))),
 			"orders": [], "picks": bool(eb.get("picks", true)), "bought": maxi(0, int(eb.get("bought", 0))),
-			"auto_equip": bool(eb.get("auto_equip", true)), "matched": maxi(0, int(eb.get("matched", 0))),
+			"auto_equip": bool(eb.get("auto_equip", false)), "matched": maxi(0, int(eb.get("matched", 0))),
 			# v0.8.1: crew farming and crafting for the order (v0.8.2: the orders themselves come from _orders_from)
 			"crew_farm": bool(eb.get("crew_farm", false)),
 			"crew_minutes": int(eb.get("crew_minutes", 60)) if Balance.CREW_TRIP_MINUTES.has(int(eb.get("crew_minutes", 60))) else 60,
@@ -4394,7 +4424,7 @@ func hire_eightball() -> bool:
 		return false
 	# v0.9.24: CRAFT FOR THE ORDERS and SCRAP WHAT NO ORDER WANTS start on (the deep dive's G2: off, the bug
 	# hunt's orders never finished and its stash reached 2,000 parts)
-	eightball = {"on": false, "since": now(), "runs": 0, "orders": [], "picks": true, "bought": 0, "auto_equip": true, "matched": 0,
+	eightball = {"on": false, "since": now(), "runs": 0, "orders": [], "picks": true, "bought": 0, "auto_equip": false, "matched": 0,
 		"crew_farm": false, "crew_minutes": 60, "crew_sent": 0, "craft": true, "crafted": 0,
 		"scrap_unwanted": true, "cat_goals": {}, "start_mode": "comfort", "idle": "help", "crew_idle": "help",
 		"gauntlet": false, "gauntlet_week": -1, "temper": false, "tempered": 0, "rr": 0}
@@ -4571,7 +4601,7 @@ func eightball_start() -> String:
 		bought = String(_owner_call(int(o["for"]), func(): return _eightball_pick(d, ad)))
 	if not ad.is_empty() and bool(eightball.get("craft", false)):    # v0.8.1: craft what the order lacks, then wear it
 		var made = _owner_call(int(o["for"]), func(): return eightball_craft(ad))
-		if made is Array and not made.is_empty() and bool(eightball.get("auto_equip", true)) and not order_matched(o):
+		if made is Array and not made.is_empty() and bool(eightball.get("auto_equip", false)) and not order_matched(o):
 			equip_order(o)
 	_note("EIGHTBALL", "run %d at %s: %s%s%s" % [int(eightball["runs"]), d, eightball_reason(), (" (bought the %s pick)" % bought) if bought != "" else "",
 		(" (starts at threat %d)" % run_start_threat(d)) if run_start_threat(d) > 0 else ""])
@@ -5211,7 +5241,7 @@ func _order_after_run(fresh: Array) -> Dictionary:
 				out["locked"] = int(out["locked"]) + 1
 			if ad_wants(it, ad):
 				wanted.append(int(it["uid"]))
-	if bool(eightball.get("auto_equip", true)) and not order_matched(o):
+	if bool(eightball.get("auto_equip", false)) and not order_matched(o):
 		out["on"] = equip_order(o)
 	elif not wanted.is_empty():
 		out["on"] = equip_order(o, wanted)
@@ -5230,7 +5260,7 @@ func _order_after_run(fresh: Array) -> Dictionary:
 
 
 func _eightball_defaults() -> void:
-	for k in [["picks", true], ["orders", []], ["auto_equip", true], ["matched", 0], ["crew_farm", false],
+	for k in [["picks", true], ["orders", []], ["auto_equip", false], ["matched", 0], ["crew_farm", false],
 			["crew_minutes", 60], ["crew_sent", 0], ["craft", false], ["crafted", 0], ["scrap_unwanted", false],
 			["cat_goals", {}], ["start_mode", "comfort"], ["idle", "help"], ["crew_idle", "help"], ["gauntlet", false],
 			["gauntlet_week", -1], ["temper", false], ["tempered", 0]]:
@@ -5306,7 +5336,7 @@ func crew_autosend() -> Array:
 			continue
 		var cg: Dictionary = cp.get("goal", {})
 		var mine := order_of(int(e["id"]))           # v0.8.2: a cat with an order wears it first
-		if not mine.is_empty() and bool(eightball.get("auto_equip", true)):
+		if not mine.is_empty() and bool(eightball.get("auto_equip", false)):
 			equip_order(mine)
 		crew_fill(int(e["id"]))
 		var th := crew_safe_threat(crew_hold(e, dest))
@@ -5343,7 +5373,7 @@ func _crew_order_loot(kept: Array) -> void:
 		var mine := uids.filter(func(u): return ad_wants(find_item(int(u)), ad))
 		if mine.is_empty():
 			continue
-		equip_order(o, [] if bool(eightball.get("auto_equip", true)) else mine)
+		equip_order(o, [] if bool(eightball.get("auto_equip", false)) else mine)
 	_check_orders()
 	release_order_locks()                    # v0.8.3
 

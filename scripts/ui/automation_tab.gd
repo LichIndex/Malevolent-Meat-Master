@@ -698,7 +698,7 @@ func _workshop(kit: PanelKit) -> void:
 	var o := G.eightball_order()
 	var miss := G.order_missing(o) if not o.is_empty() else []
 	_switch(kit, "EightBallAuto", "EQUIP BEST AFTER EACH RUN UNTIL MATCHED" + (("  ·  MATCHED" if miss.is_empty() else "  ·  %d TO GO" % miss.size()) if not o.is_empty() else ""),
-		bool(eb.get("auto_equip", true)), func(): G.set_eightball_auto_equip(not bool(G.eightball.get("auto_equip", true))),
+		bool(eb.get("auto_equip", false)), func(): G.set_eightball_auto_equip(not bool(G.eightball.get("auto_equip", false))),
 		"On: after each run (and each crew trip) it equips the best you have for each order on whoever it's for (a cat while it's home), until they wear the whole ad; then the order leaves its list. Off: only the new loot for it is put on.")
 	_switch(kit, "EightBallTemper", "TEMPER WORN PARTS (LEAST TEMPERED FIRST, BEFORE EACH RUN)", bool(eb.get("temper", false)), func(): G.set_eightball_temper(not bool(G.eightball.get("temper", false))),
 		"On: before each 8-Ball run it tempers the Malevolent T4 and T5 parts you wear, the least tempered first, while it can pay without going under the reserve. Tempered so far: %d." % int(eb.get("tempered", 0)))

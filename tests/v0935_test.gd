@@ -1,0 +1,109 @@
+extends Node
+## v0.9.35 checks: the build's identity; auto-equip on orders is off by default (a save that had it on keeps
+## it); a save carries the volumes, and an imported save brings them (its own, or its build's settings file).
+##   godot --headless --path . res://tests/v0935_test.tscn
+
+const TEST_SAVE := "user://v0935_test_save.json"
+
+var passed := 0
+var failed := 0
+
+
+func check(cond: bool, what: String) -> void:
+	if cond:
+		passed += 1
+		print("PASS ", what)
+	else:
+		failed += 1
+		print("FAIL ", what)
+
+
+func _ready() -> void:
+	var vol0 := Settings.volume
+	var mus0 := Settings.music
+	GameState.save_path = TEST_SAVE
+	GameState.slot_base = TEST_SAVE
+	_identity()
+	_auto_equip()
+	_volumes()
+	Settings.volume = vol0
+	Settings.music = mus0
+	Settings.apply()
+	Settings.save()
+	GameState.autosave = false
+	var real := ProjectSettings.globalize_path(TEST_SAVE)
+	for f in DirAccess.get_files_at(real.get_base_dir()):
+		if f.begins_with(real.get_file().trim_suffix(".json")) or f.begins_with("v0935_old"):
+			DirAccess.remove_absolute(real.get_base_dir().path_join(f))
+	DirAccess.remove_absolute(ProjectSettings.globalize_path("user://v0935_old/settings.cfg"))
+	DirAccess.remove_absolute(ProjectSettings.globalize_path("user://v0935_old/save.json"))
+	DirAccess.remove_absolute(ProjectSettings.globalize_path("user://v0935_old"))
+	print("v0.9.35 checks: %d passed, %d failed" % [passed, failed])
+	get_tree().quit(1 if failed > 0 else 0)
+
+
+func _identity() -> void:
+	var dir := String(ProjectSettings.get_setting("application/config/custom_user_dir_name"))
+	check(dir == "MalevolentMeatMaster_v0935" and GameState.SAVE_PATH == "user://meatmaster_v0935_save.json", "this build keeps its own save folder and file")
+	var e: Array = GameState.OLD_SAVES[GameState.OLD_SAVES.find_custom(func(x): return str(x[0]) == "v0.9.34")]
+	check(str(GameState.OLD_SAVES[0][0]) == "v0.9.34" and str(e[2]) == "meatmaster_v0934_save.json" and e.size() == 5 and int(e[4]) == 3, "a v0.9.34 save is offered, slot by slot")
+	check(Wiki._version() == "v0.9.35", "the guide is for this build")
+	var mm := (load("res://scenes/main_menu.tscn") as PackedScene).instantiate()
+	check((mm.get_node("Footer") as Label).text.begins_with("v0.9.35"), "the main menu says this build")
+	mm.free()
+
+
+func _auto_equip() -> void:
+	var G := GameState
+	G.new_game()
+	G.order_ad("grease_bomber")
+	check(not bool(G.eightball.get("auto_equip", false)), "a new game's first order starts with auto-equip off")
+	G.new_game()
+	G.cash = 50000000
+	check(G.hire_eightball() and G.eightball.has("auto_equip") and not bool(G.eightball["auto_equip"]), "hiring the 8-Ball leaves it off")
+	G.set_eightball_auto_equip(true)
+	G.save_game()
+	G.load_game()
+	check(bool(G.eightball.get("auto_equip", false)), "a save that had it on keeps it on")
+	G.set_eightball_auto_equip(false)
+	G.save_game()
+	G.load_game()
+	check(G.eightball.has("auto_equip") and not bool(G.eightball["auto_equip"]), "and off stays off")
+
+
+func _volumes() -> void:
+	var G := GameState
+	G.new_game()
+	Settings.volume = 0.35
+	Settings.music = 0.1
+	G.save_game()
+	var d: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(TEST_SAVE))
+	check(d.has("audio") and is_equal_approx(float(d["audio"]["volume"]), 0.35) and is_equal_approx(float(d["audio"]["music"]), 0.1), "a save carries the master and music volumes")
+	# importing a save brings its volumes
+	Settings.volume = 0.8
+	Settings.music = 0.7
+	check(G._import_from(TEST_SAVE, GameState.SAVE_VERSION) and is_equal_approx(Settings.volume, 0.35) and is_equal_approx(Settings.music, 0.1), "an imported save sets them (35%% and 10%%)")
+	var cf := ConfigFile.new()
+	check(cf.load(Settings.PATH) == OK and is_equal_approx(float(cf.get_value("audio", "volume", -1.0)), 0.35), "and they are written to this build's settings")
+	# an older build's save has none: its settings file beside it is read
+	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path("user://v0935_old"))
+	d.erase("audio")
+	var f := FileAccess.open("user://v0935_old/save.json", FileAccess.WRITE)
+	f.store_string(JSON.stringify(d))
+	f.close()
+	var old := ConfigFile.new()
+	old.set_value("audio", "volume", 0.55)
+	old.set_value("audio", "music", 0.0)
+	old.save("user://v0935_old/settings.cfg")
+	Settings.volume = 0.8
+	Settings.music = 0.7
+	check(G._import_from(ProjectSettings.globalize_path("user://v0935_old/save.json"), GameState.SAVE_VERSION) and is_equal_approx(Settings.volume, 0.55) and is_zero_approx(Settings.music),
+		"a save from before v0.9.35 brings the volumes from its build's settings file (55%, music off)")
+	# with neither, nothing changes
+	DirAccess.remove_absolute(ProjectSettings.globalize_path("user://v0935_old/settings.cfg"))
+	Settings.volume = 0.8
+	check(G._import_from(ProjectSettings.globalize_path("user://v0935_old/save.json"), GameState.SAVE_VERSION) and is_equal_approx(Settings.volume, 0.8), "with neither, the volumes are left alone")
+	# loading your own save in this build doesn't touch them
+	Settings.volume = 0.6
+	G.load_game()
+	check(is_equal_approx(Settings.volume, 0.6), "loading a save of this build leaves the settings as you set them")

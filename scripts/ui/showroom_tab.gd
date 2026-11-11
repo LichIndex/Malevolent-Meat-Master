@@ -417,7 +417,7 @@ func _order(k: PanelKit, ad: Dictionary, col: Color) -> void:
 	lf.pressed.connect(_on_filter.bind(ad["id"]))
 	row.add_child(lf)
 	if not GameState.eightball.is_empty():
-		var auto: bool = bool(GameState.eightball.get("auto_equip", true))
+		var auto: bool = bool(GameState.eightball.get("auto_equip", false))
 		var ae := UITheme.button("AUTO-EQUIP: %s" % ("ON" if auto else "OFF"))
 		ae.name = "AutoEquip"
 		ae.toggle_mode = true
@@ -427,7 +427,7 @@ func _order(k: PanelKit, ad: Dictionary, col: Color) -> void:
 		ae.add_theme_font_size_override("font_size", 15)
 		ae.tooltip_text = "On: after each run the 8-Ball equips the best you have for its order, until you wear the whole ad. New loot the order wants is always locked, and put on when it's the best for the ad."
 		ae.pressed.connect(func():
-			GameState.set_eightball_auto_equip(not bool(GameState.eightball.get("auto_equip", true)))
+			GameState.set_eightball_auto_equip(not bool(GameState.eightball.get("auto_equip", false)))
 			Sfx.play("ui_click", -8.0)
 			_rebuild())
 		row.add_child(ae)
