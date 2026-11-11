@@ -63,13 +63,13 @@ SET_NAME = {"grease": "Grease Fire", "deep_fryer": "Deep Fryer", "pit_boss": "Pi
             "cocktail_hour": "Cocktail Hour"}
 
 KEY_LINE = {
-    "blood_line": "Blood Line keystone: with the tank empty it keeps firing on the pig's blood, which hits twice as hard and costs armor, then HP (a point every 90 units); +40% flow. Watch the bar.",
-    "gatling_drum": "Gatling Drum keystone: every unit fires from every tank at once, each with its own fuel, and every tank refills like an idle one. Double heat, so mind the gauge.",
-    "flashpoint": "Flashpoint keystone: a stack's whole burn lands the instant it hits, at 1.6 times its total. Nothing lingers, but a longer burn lands more.",
-    "fever_grip": "Fever Grip keystone: +7% stack damage for every 5% heat and a 40% bigger heat cap. Keep it warm, but its lockout lasts twice as long.",
+    "gatling_drum": "Gatling Drum keystone: every unit fires from every tank at once, each with its own fuel, and every tank refills like an idle one. Double heat, and each stack lands at 60%.",
+    "flashpoint": "Flashpoint keystone: a stack's whole burn lands the instant it hits, at 1.4 times its total, and 2.8 times that on anything close. Nothing lingers, but a longer burn lands more.",
+    "fever_grip": "Fever Grip keystone: +25% stack damage for every 5% heat and a 40% bigger heat cap. Keep it warm, but its lockout lasts twice as long.",
     "double_distill": "Double Distill keystone: every stack hits twice as hard, a multiplier over every stat and cap, for 1.25 fuel a unit and a little more heat.",
-    "afterburner": "Afterburner keystone: flow climbs with heat, x1 at 50% to x1.8 at 100%, and never slows. Run hot, but its lockout lasts twice as long.",
-    "backdraft_ring": "Backdraft Ring keystone: a 360-degree ring of fire 390 px out. No aiming: the keystone for playing by thumb.",
+    "feeding_frenzy": "Feeding Frenzy keystone: every kill adds +10% to all your stacks, an elite counting five, up to +250%. Stop killing for 2 s and it drains.",
+    "reaction_chamber": "Reaction Chamber keystone: fuel reactions hit four times as hard. A little more heat, and a plain pump's pressure.",
+    "can_opener": "Can Opener keystone: shields, armor and health all take your fuel's best multiplier, and 30% more.",
 }
 
 FUEL_FIRST = {
@@ -96,20 +96,20 @@ DEST = {"bloat_marsh": "the Bloat Marsh", "drive_in": "the Dead Drive-In", "fles
 # lane: (what it's called in a sentence, what it does in a few words)
 LANE = {
     "bloom": ("Bloom nozzle", "twice the cone, +220% up close"),
-    "lance": ("Lance nozzle", "a narrow needle with longer burns"),
-    "fan": ("Fan nozzle", "a wide cone, +35% stack damage"),
+    "lance": ("Lance nozzle", "a narrow needle that hits harder past 450 px"),
+    "fan": ("Fan nozzle", "a wide cone, +90% on every stack"),
     "gusher": ("Gusher line", "+35% flow"),
     "capillary": ("Capillary line", "fewer, meaner, cooler drops"),
     "spool": ("Spool-Up Coil", "flow climbs to x1.6 as you hold"),
-    "flash": ("Flash igniter", "+50% stack damage, shorter burns"),
+    "flash": ("Flash igniter", "+55% on every stack, shorter burns"),
     "smoulder": ("Smoulder igniter", "burns last 60% longer"),
     "stoker": ("Stoker igniter", "big targets take more the more they carry"),
     "distiller": ("Distiller filter", "stack damage x1.5"),
     "mesh": ("Coarse Mesh", "one unit in five free"),
     "catalyst": ("Catalyst filter", "+35% vs shields and armor"),
     "booster": ("Booster pump", "+50% pressure"),
-    "siphon": ("Siphon pump", "refills the tank while it fires"),
-    "accumulator": ("Accumulator pump", "a strong first burst"),
+    "siphon": ("Siphon pump", "refills the tank at full rate while it fires"),
+    "accumulator": ("Accumulator pump", "a strong first three seconds"),
     "vent": ("Vent Cowl", "let go above half heat for a burst"),
     "heatsink": ("Heatsink shroud", "sheds heat 60% faster"),
     "insulated": ("Insulated shroud", "holds 60% more heat"),

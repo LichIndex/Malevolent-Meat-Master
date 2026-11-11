@@ -86,7 +86,7 @@ func _keystones() -> void:
 	check(K.size() == 7 and not K.has("afterburner") and not K.has("blood_line") and not K.has("backdraft_ring"), "seven keystones; the three old ones are gone")
 	check(String(K["feeding_frenzy"]["slot"]) == "nozzle" and is_equal_approx(float(K["feeding_frenzy"]["mechanics"]["streak_per"]), 0.1) and is_equal_approx(float(K["feeding_frenzy"]["mechanics"]["streak_cap"]), 2.5),
 		"Feeding Frenzy (nozzle): +10% a kill to +250%")
-	check(String(K["reaction_chamber"]["slot"]) == "pump" and is_equal_approx(_line(K["reaction_chamber"], "react_pct"), 6.0), "Reaction Chamber (pump): +600% reaction power")
+	check(String(K["reaction_chamber"]["slot"]) == "pump" and is_equal_approx(_line(K["reaction_chamber"], "react_pct"), 3.0), "Reaction Chamber (pump): +300% reaction power")
 	check(String(K["can_opener"]["slot"]) == "line" and is_equal_approx(float(K["can_opener"]["mechanics"]["pierce"]), 1.3), "Can Opener (fuel line): the best multiplier x1.3")
 	check(is_equal_approx(float(K["gatling_drum"]["mechanics"]["gatling_mult"]), 0.6) and is_equal_approx(Balance.FLASHPOINT_MULT, 1.4)
 		and is_equal_approx(float(K["flashpoint"]["mechanics"]["flash_close"]), 1.8) and is_equal_approx(float(K["fever_grip"]["mechanics"]["fever"]), 5.0),
