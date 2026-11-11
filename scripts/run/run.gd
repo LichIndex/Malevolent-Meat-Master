@@ -50,6 +50,7 @@ var mut_rng := RandomNumberGenerator.new()
 var flare_rng := RandomNumberGenerator.new()  # flare-up rolls (their own, so nothing else shifts)
 var flares := 0                               # units that flared this run
 var flare_tries := 0                          # units that could have (landed in range)
+var cond := {"vol": 0, "hot": 0, "land": 0, "c220": 0, "c280": 0, "far": 0, "elite": 0}   # lab: how often each condition holds
 var boss_rng := RandomNumberGenerator.new()   # v0.9.3: map bosses (their own rolls, so the waves stay as they were)
 var boss: Enemy = null                        # the boss alive, if any
 var boss_kills := 0
@@ -546,6 +547,9 @@ func _on_units_fired(units: int, tank: int) -> void:
 	var flare := float(lo.get("flare", 0.0))
 	var flared := false                    # this volley flared (one roll a volley, made at its first close target)
 	var flare_rolled := false
+	cond["vol"] += units
+	if player.thrower.heat >= player.thrower.heat_cap * 0.5:
+		cond["hot"] += units
 	var hits := []
 	for e in enemies:
 		if e.dead:
@@ -557,6 +561,15 @@ func _on_units_fired(units: int, tank: int) -> void:
 		var off := absf(wrapf(to.angle() - aim, -PI, PI))
 		if dist > e.radius and off > half + atan2(e.radius, dist):
 			continue
+		cond["land"] += units
+		if dist <= 220.0 + e.radius:
+			cond["c220"] += units
+		if dist <= 280.0 + e.radius:
+			cond["c280"] += units
+		if dist >= 300.0:
+			cond["far"] += units
+		if e.elite:
+			cond["elite"] += units
 		var dmg := base
 		if near_pct > 0.0 and dist <= near_reach + e.radius:
 			dmg *= 1.0 + near_pct

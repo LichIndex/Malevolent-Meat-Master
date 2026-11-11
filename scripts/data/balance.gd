@@ -91,6 +91,7 @@ static var REDLINE_FLOW := 0.5
 ## within FLARE_RANGE of the muzzle: on a flare everything that close takes x FLARE_MULT burn from the
 ## volley, and the volley's fuel goes back in the tank (FLARE_REFUND, the share). Lab (flare0933): T5 was
 ## worth +0.32 threat to a Brawler against +0.97 for the other styles; with 6% a piece, +0.89.
+static var LAB_TEMPER := 0                  # lab only: temper level on every Malevolent part
 const FLARE_SETS := ["grease", "deep_fryer"]
 static var FLARE_T5 := 0.06
 static var FLARE_LOW := 0.0
@@ -98,15 +99,6 @@ static var FLARE_MULT := 2.0
 static var FLARE_RANGE := 220.0
 static var FLARE_REFUND := 1.0
 ## v0.9.9: Flashpoint lands a stack's whole burn at once, at this many times its total.
-## Flare-up (the Brawler sets' crit; a lab prototype). Every piece of a FLARE_SETS set you wear adds to the
-## chance that a unit landing within FLARE_RANGE of the muzzle flares: its burn lands x FLARE_MULT.
-## A piece adds FLARE_LOW below T5 and FLARE_T5 at T5, so the chance grows with the pieces' tier.
-const FLARE_SETS := ["grease", "deep_fryer"]
-static var FLARE_T5 := 0.0
-static var FLARE_LOW := 0.0
-static var FLARE_MULT := 2.0
-static var FLARE_RANGE := 220.0
-static var FLARE_REFUND := 0.0          # the share of the fired units a flare gives back to the tank (once a volley)
 static var FLASHPOINT_MULT := 1.6           # v0.9.24: was 1.8
 ## v0.9.9: the conditional stack damage affixes (Searing, Far-Reaching, Headhunting, Point-Blank) add to
 ## the same sum as Potent and the other stack damage when true (so a set's +200% dilutes them too); when

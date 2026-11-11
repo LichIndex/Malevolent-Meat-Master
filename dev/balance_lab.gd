@@ -36,7 +36,7 @@ const COLUMNS := ["id", "seed", "dest", "dial", "end", "time", "threat", "kills"
 	# v0.9.3: bosses killed; v0.9.4: fuel reactions ("id:n|...")
 	"bosses", "reactions",
 	# v0.9.9 lab: the longest stretch of fire
-	"max_hold", "flares", "flare_tries"]
+	"max_hold", "flares", "flare_tries", "c_vol", "c_hot", "c_land", "c220", "c280", "c_far", "c_elite"]
 
 var jobs: Array = []
 var job_i := -1
@@ -165,7 +165,7 @@ func _record(end: String) -> void:
 	row.append_array([run.mutagen, run.mutators.size(), "|".join(PackedStringArray(q.map(func(v): return str(v)))), t4, keys, sp, fried,
 		"|".join(PackedStringArray(run.lo.get("lanes", []))), run.boss_kills,
 		"|".join(PackedStringArray(run.reactions.counts.keys().map(func(k): return "%s:%d" % [k, int(run.reactions.counts[k])]))) if run.reactions else "",
-		"%.1f" % float(s.get("max_hold", 0.0)), run.flares, run.flare_tries])
+		"%.1f" % float(s.get("max_hold", 0.0)), run.flares, run.flare_tries, run.cond["vol"], run.cond["hot"], run.cond["land"], run.cond["c220"], run.cond["c280"], run.cond["far"], run.cond["elite"]])
 	out.store_line(",".join(PackedStringArray(row.map(func(v): return str(v)))))
 	out.flush()
 	_ran += 1
@@ -191,6 +191,8 @@ func _item(spec: Array) -> Dictionary:
 			it["plus"] = true
 	elif GameState.item_set(it) != "":
 		GameState._shape_set_piece(it, int(ItemDB.part_def(it["base"]).get("tier", 3)))
+	if Balance.LAB_TEMPER > 0 and int(it.get("quality", 0)) >= 4:      # lab: every Malevolent part tempered
+		it["temper"] = Balance.LAB_TEMPER
 	GameState.stash.append(it)
 	return it
 
