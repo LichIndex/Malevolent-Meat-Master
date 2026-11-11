@@ -28,6 +28,7 @@ var deadeye_t := -99.0               # Deadeye: last time an elite took the bonu
 var slow := 0.0
 var stun := 0.0
 var loot_mult := 1.0                 # v0.7.7: drops and reputation it counts for (1 / the wave share)
+var flare_t := -9.0                  # when it last showed a FLARE pop
 var plate := false                   # v0.9.28: wears a plate (the Armor theme's rule)
 var plate_off := false               # its plate has burned off
 var plate_event := false             # ...this frame (the run reads and clears it)

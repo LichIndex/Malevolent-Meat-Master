@@ -86,6 +86,17 @@ static var LOCKOUT_SECONDS := 2.0
 ## of its flow and the heat burns the pig (1 armor a second, then HP; Afterburner twice as fast, Fever
 ## Grip straight to HP); the lockout comes when the trigger is let go above 100%.
 static var REDLINE_FLOW := 0.5
+## v0.9.33: the flare-up, the Brawler sets' crit. Every T5 piece of a FLARE_SETS set you wear adds FLARE_T5
+## to the chance (FLARE_LOW a piece below T5: nothing). One roll a volley, when its first target stands
+## within FLARE_RANGE of the muzzle: on a flare everything that close takes x FLARE_MULT burn from the
+## volley, and the volley's fuel goes back in the tank (FLARE_REFUND, the share). Lab (flare0933): T5 was
+## worth +0.32 threat to a Brawler against +0.97 for the other styles; with 6% a piece, +0.89.
+const FLARE_SETS := ["grease", "deep_fryer"]
+static var FLARE_T5 := 0.06
+static var FLARE_LOW := 0.0
+static var FLARE_MULT := 2.0
+static var FLARE_RANGE := 220.0
+static var FLARE_REFUND := 1.0
 ## v0.9.9: Flashpoint lands a stack's whole burn at once, at this many times its total.
 static var FLASHPOINT_MULT := 1.6           # v0.9.24: was 1.8
 ## v0.9.9: the conditional stack damage affixes (Searing, Far-Reaching, Headhunting, Point-Blank) add to

@@ -177,6 +177,8 @@ func _set_block(kit: PanelKit, sid: String) -> void:
 	var lines := []
 	for tier in [2, 3, 4]:
 		lines.append("[color=#a8977c]%d:[/color] %s" % [tier, sd["bonus"][tier]["text"]])
+	if SetDB.flare_text(sid) != "":
+		lines.append("[color=#ff5a2a]T5:[/color] %s" % SetDB.flare_text(sid))
 	kit.text("\n".join(PackedStringArray(lines)))
 	var rare_locked: bool = sd.get("rare", false) and not _owns_piece_of(sid)
 	for piece in sd["pieces"]:

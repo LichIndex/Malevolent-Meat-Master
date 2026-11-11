@@ -545,6 +545,7 @@ static func _parts() -> String:
 	L.append("- You can craft (and find) a tier once your best threat reaches it: T2 at %d, T3 at %d, T4 at %d." % [int(Balance.TIER_UNLOCK[2]), int(Balance.TIER_UNLOCK[3]), int(Balance.TIER_UNLOCK[4])])
 	L.append("- **T5** (v0.9.28). A fifth tier opens at best threat %d. v0.9.32 made it a full tier step (the lab: +1.0 threat over T4, as T3 to T4 is +0.8): a T5 line flows %s a second to a T4's %s; a T5 shroud holds %s heat to a T4's %s; pump, igniter and filter add +55%%, +60%% and +52%%, and a T5 chassis carries ×2.4 tank capacity. It is **crafted only**: salvage never rolls past T4, and every T5 part is a lane part or a set piece from the Workbench, at ◆%s and %d of its slot's material. Keystones and exotics stay T4. From best threat %d the 8-Ball builds orders at T5: it crafts their lane parts and set pieces at T5 (within THE HANDS KEEP), an order and a TOP TIER budget are done at T5, and the Showroom prints each ad's T5 lab number." % [
 		int(Balance.TIER_UNLOCK[5]), _n(ItemDB.TIERS.baseline("line", 5)["flow"]), _n(ItemDB.TIERS.baseline("line", 4)["flow"]), _n(ItemDB.TIERS.baseline("shroud", 5)["heat_cap"]), _n(ItemDB.TIERS.baseline("shroud", 4)["heat_cap"]), UITheme.grouped(int(ItemDB.TIERS.baseline("line", 5)["cost"])), ItemDB.TIER_MATERIAL_COST[5], int(Balance.TIER_UNLOCK[5])])
+	L.append("- **The flare-up** (v0.9.33). The game's crit, and the Brawler sets' alone: every T5 piece of Grease Fire or Deep Fryer you wear adds %d%% to the chance. When a volley lands on something within %d px of the muzzle it rolls once: on a flare, everything that close takes ×%s burn from the volley (FLARE pops over it) and the volley costs no fuel. Pieces below T5 add nothing. It is what T5 means for a Brawler: their flow nearly doubles at T5 but the tank doesn't, and the lab had them gaining +0.3 threat from T5 where the other styles gain +1.0; with the flare-up they gain +0.9. The run's HUD and the flamethrower's status show your chance." % [roundi(Balance.FLARE_T5 * 100.0), roundi(Balance.FLARE_RANGE), String.num(Balance.FLARE_MULT, 1).trim_suffix(".0")])
 	L.append("- **The half-step** (v0.9.24). A part's power is its tier, and a tier has two rungs: T3 and **T3+**, the \"+\" worth half the step to the next tier on the main stat and the lane's benefit lines (×%s on a fuel line, less where a tier's step is smaller; a \"+\" after the pips, and in the name). Salvage rolls it from %d levels past the tier's unlock (certain %d levels past); the Workbench rolls it by its level (25%% at level 0, 85%% at 8); Refine's **FORGE TO T+** adds it to a part for a craft and a half. A T3+ sits between T3 and T4; a plain T4 always beats it." % [_x(ItemDB.half_step("line", 3)), ItemDB.PLUS_FROM, ItemDB.PLUS_FROM + 3])
 	L.append("")
 	L.append("### Qualities")
@@ -634,6 +635,8 @@ static func _sets() -> String:
 			L.append("%s build · %s · %s" % [b, _fuel(sd["fuel"]) if String(sd["fuel"]) != "" else "all fuels", where])
 			for tier in [2, 3, 4]:
 				L.append("- **%d pieces:** %s" % [tier, sd["bonus"][tier]["text"]])
+			if SetDB.flare_text(sid) != "":
+				L.append("- **T5 pieces:** %s" % SetDB.flare_text(sid))
 	return "\n".join(L)
 
 

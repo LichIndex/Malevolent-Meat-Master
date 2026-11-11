@@ -651,6 +651,8 @@ static func _set_desc(sid: String) -> String:
 	var bits := []
 	for n in [2, 3, 4]:
 		bits.append("%d: %s" % [n, sd["bonus"][n]["text"]])
+	if SetDB.flare_text(sid) != "":
+		bits.append("T5: %s" % SetDB.flare_text(sid))
 	return "%s. %s" % [where, "  ".join(PackedStringArray(bits))]
 
 
@@ -696,6 +698,8 @@ func _picks_do(k: PanelKit, ad: Dictionary) -> void:
 		var sd: Dictionary = SetDB.SETS.get(String(w[0]), {})
 		for n in range(2, int(w[1]) + 1):
 			lines.append("[color=#%s]%s %d:[/color] %s" % [ItemDB.SET_PIECE_COLOR, String(sd.get("name", "")).to_upper(), n, sd["bonus"][n]["text"]])
+		if SetDB.flare_text(String(w[0])) != "":
+			lines.append("[color=#%s]%s T5:[/color] %s" % [ItemDB.SET_PIECE_COLOR, String(sd.get("name", "")).to_upper(), SetDB.flare_text(String(w[0]))])
 	var x := String(ad.get("upgrade", {}).get("exotic", ""))
 	if x != "":
 		lines.append("[color=#%s]%s:[/color] %s" % [ItemDB.EXOTIC_COLOR, String(ExoticDB.get_exotic(x).get("name", x)).to_upper(), _exo_desc(x)])

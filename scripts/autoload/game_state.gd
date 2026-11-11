@@ -11,7 +11,7 @@ signal wallet_changed                # v0.8.3: only amounts changed (Sprinkles, 
 signal notify(text: String, color: Color)
 signal cat_fived(res: Dictionary)          # v0.9.7: the High-Five Machine high-fived a cat
 
-const SAVE_PATH := "user://meatmaster_v0932_save.json"
+const SAVE_PATH := "user://meatmaster_v0933_save.json"
 ## v0.7.10: three save slots. Slot 1 is SAVE_PATH; slots 2 and 3 add "_2" and "_3" before ".json"
 ## (slot_path). The slot last played is remembered in Settings (save_slot).
 const SLOT_COUNT := 3
@@ -517,6 +517,7 @@ func _set_aside(path: String) -> String:
 ## Saves from earlier versions, newest first: label, user folder, file, save version.
 ## Each version keeps its own user folder, so playing one never touches another.
 const OLD_SAVES := [
+	["v0.9.32", "MalevolentMeatMaster_v0932", "meatmaster_v0932_save.json", 3, 3],
 	["v0.9.31", "MalevolentMeatMaster_v0931", "meatmaster_v0931_save.json", 3, 3],
 	["v0.9.30", "MalevolentMeatMaster_v0930", "meatmaster_v0930_save.json", 3, 3],
 	["v0.9.29", "MalevolentMeatMaster_v0929", "meatmaster_v0929_save.json", 3, 3],
@@ -3666,6 +3667,7 @@ func compute_loadout() -> Dictionary:
 	var beh := {}                     # mechanics every fuel gets (part behaviors, all-fuel sets)
 	var behavior_ids := []
 	var set_counts := {}
+	var flare := 0.0                  # flare-up chance from the Brawler sets' pieces
 	var parts := {}
 	var lanes_on := {}                # slot -> [archetype or keystone entry, item]
 	for slot in ItemDB.SLOTS:
@@ -3685,6 +3687,8 @@ func compute_loadout() -> Dictionary:
 		var sid := item_set(it)
 		if sid != "":
 			set_counts[sid] = int(set_counts.get(sid, 0)) + 1
+			if Balance.FLARE_SETS.has(sid):            # flare-up: each Brawler-set piece, by its tier
+				flare += Balance.FLARE_T5 if item_tier(it) >= 5 else Balance.FLARE_LOW
 		var arch := item_archetype(it)
 		if not arch.is_empty():
 			lanes_on[slot] = [arch, it]
@@ -3871,6 +3875,7 @@ func compute_loadout() -> Dictionary:
 	s["armor_pool"] = minf(float(armor["pool"]), Balance.ARMOR_POOL_CAP)
 	s["armor_regen"] = minf(float(armor["regen"]), Balance.ARMOR_REGEN_CAP)
 	s["set_counts"] = set_counts
+	s["flare"] = flare
 	s["set_lines"] = set_lines
 	s["exotic_lines"] = exotic_lines
 	s["behaviors"] = beh

@@ -47,6 +47,9 @@ var rng := RandomNumberGenerator.new()
 var spawn_rng := RandomNumberGenerator.new()
 var jitter_rng := RandomNumberGenerator.new()   # v0.6.2: mutant speed jitter and wobble
 var mut_rng := RandomNumberGenerator.new()
+var flare_rng := RandomNumberGenerator.new()  # flare-up rolls (their own, so nothing else shifts)
+var flares := 0                               # units that flared this run
+var flare_tries := 0                          # units that could have (landed in range)
 var boss_rng := RandomNumberGenerator.new()   # v0.9.3: map bosses (their own rolls, so the waves stay as they were)
 var boss: Enemy = null                        # the boss alive, if any
 var boss_kills := 0
@@ -127,6 +130,7 @@ func _ready() -> void:
 	spawn_rng.seed = rng.seed ^ 0x5eed5
 	mut_rng.seed = rng.seed ^ 0x3a7a7
 	boss_rng.seed = rng.seed ^ 0xb0557
+	flare_rng.seed = rng.seed ^ 0xf1a4e
 	# v0.6.2: mutant speed jitter and wobble, seeded like the global generator they used
 	# (so lab runs keep v0.6.1's hordes), but no longer shared with Burning Man or unseeded
 	jitter_rng.seed = rng.seed
@@ -539,6 +543,9 @@ func _on_units_fired(units: int, tank: int) -> void:
 	var dead_n := int(beh.get("deadeye", 0))
 	var flash := beh.has("flashpoint")
 	var burn := float(prof["burn"])
+	var flare := float(lo.get("flare", 0.0))
+	var flared := false                    # this volley flared (one roll a volley, made at its first close target)
+	var flare_rolled := false
 	var hits := []
 	for e in enemies:
 		if e.dead:
@@ -570,6 +577,18 @@ func _on_units_fired(units: int, tank: int) -> void:
 			dmg *= 1.0 + minf(bat_cap, bat * e.stack_count())
 		if elite_b > 0.0 and e.elite:
 			dmg *= 1.0 + elite_b
+		if flare > 0.0 and dist <= Balance.FLARE_RANGE + e.radius:      # flare-up: a close volley may land double
+			if not flare_rolled:
+				flare_rolled = true
+				flare_tries += 1
+				flared = flare_rng.randf() < flare
+				if flared:
+					flares += 1
+			if flared:
+				dmg *= Balance.FLARE_MULT
+				if not sim and clock - e.flare_t > 0.25:
+					e.flare_t = clock
+					_num(e.position + Vector2(0, -e.height - 6), "FLARE", UITheme.HOT, 18, 0.5, 26.0)
 		var n := units
 		if dead_n > 0 and e.elite and clock - e.deadeye_t >= 1.0:
 			n += dead_n
@@ -587,6 +606,8 @@ func _on_units_fired(units: int, tank: int) -> void:
 			_impact(e, tank, origin)               # v0.9.19 (E5): the cone first touching it: a splash
 		e.last_hit = clock
 		hits.append(e)
+	if flared and Balance.FLARE_REFUND > 0.0:       # a flare gives fuel back (once a volley)
+		player.thrower.refill(tank, units * Balance.FLARE_REFUND)
 	var links := int(prof["behaviors"].get("chain", 0))
 	if links > 0 and not hits.is_empty():
 		effects.chain(hits, tank, units, links)
@@ -1061,6 +1082,7 @@ func _start_gauntlet() -> void:
 	spawn_rng.seed = rng.seed ^ 0x5eed5
 	mut_rng.seed = rng.seed ^ 0x3a7a7
 	boss_rng.seed = rng.seed ^ 0xb0557
+	flare_rng.seed = rng.seed ^ 0xf1a4e
 	jitter_rng.seed = rng.seed
 	if player:
 		player.rng.seed = rng.seed ^ 0xb0b5
