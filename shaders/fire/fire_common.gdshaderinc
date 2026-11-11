@@ -160,9 +160,9 @@ int fan_at(vec2 rel, float jet_len, out vec2 dir, out bool core, out bool air_on
 	} else if (fan_style == 3) {
 		// rolling gouts: the fuel leaves in waves that travel outward, each a little off the last
 		// more flow: bigger gouts closer together; less: short puffs with gaps
-		float ph = along * (0.105 - 0.035 * flow_k) - t * (9.0 + 4.0 * flow_k) + vn(vec2(a * 3.0, t * 0.8)) * 5.0;
+		float ph = along * (0.105 - 0.035 * flow_k) - t * (9.0 + 4.0 * flow_k) + sin(a * 2.0 + t * 0.6) * 1.5;      // (the renderer draws the same wave: fire_render gout)
 		float wave = pow(0.5 + 0.5 * sin(ph), 4.0 - 2.0 * flow_k);
-		share = clamp((0.02 + 0.06 * flow_k + 1.25 * wave) * (0.35 + 0.65 * sheet), 0.0, 1.0) * (0.25 + 0.75 * edge);
+		share = clamp((0.22 + 0.16 * flow_k + 1.1 * wave) * (0.35 + 0.65 * sheet), 0.0, 1.0) * (0.25 + 0.75 * edge);
 		sheet = wave;
 	}
 	if (!air_only && along > mouth * 2.0 && h21(floor(rel * 0.5) + floor(t * 30.0)) > share) {

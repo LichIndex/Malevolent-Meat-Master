@@ -42,6 +42,17 @@ uniform sampler2D fuel_tex : filter_linear, repeat_disable;
 uniform float soot = 0.0;
 uniform float lick = 0.0;                 // fire-style study: 1 = licks and veins drawn into a wide fan
 uniform float lick_half = 0.5;
+uniform float gout = 0.0;                  // fire-style study: 1 = the licks swell and thin with the gouts rolling out (the sim's own wave)
+uniform float sim_t = 0.0;
+uniform float front_r = -1.0;              // cells: how far the new fuel has got since a tank swap (-1 = no swap under way)
+uniform float front_gain = 0.0;
+uniform int react_kind = 0;                // the old fuel's reaction where the new fuel overruns it: 1 specks, 2 arcs, 3 flare, 4 flash, 5 glow
+uniform vec3 react_col = vec3(1.0);
+uniform int old_slot = 0;
+uniform vec4 rx[4];                        // reactions going off: x, y (cells), radius (cells), age 0..1
+uniform vec4 rx_kind = vec4(0.0);
+uniform vec3 rx_col[4];
+uniform float react_t = 9.0;               // seconds since the new fuel lit
 uniform vec4 lick_lag = vec4(0.0);          // how far the aim has turned since fire now at 1/3, 2/3, 3/3 and 4/3 of the range left the gun (radians)
 uniform int lane_n = 1;                    // how many fuels are firing, and which tank slots
 uniform vec4 lane_slots = vec4(0.0);
@@ -68,6 +79,22 @@ float bayer4(vec2 px) {
 	int i = p.x + p.y * 4;
 	int m[16] = int[16](0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5);
 	return (float(m[i]) + 0.5) / 16.0;
+}
+
+// fire-style study: what a reaction looks like. 1 specks (Spatter, Breach, Hot oil), 2 arcs (Static jolt),
+// 3 flare (Burn-off), 4 flash (Flashover), 5 glow (Fallout). rgb = its colour, a = how much of it here.
+vec4 react_look(int kind, vec3 col, vec2 cell, float r) {
+	if (kind == 1) {
+		return vec4(mix(col, vec3(1.0), 0.5), step(0.88, fl_hash(floor(cell * 0.5) + floor(TIME * 24.0) * 7.0)) * 1.5);
+	} else if (kind == 2) {
+		float rdg = 1.0 - abs(fl_noise(cell * 0.085 + floor(TIME * 18.0) * vec2(3.1, -1.7)) * 2.0 - 1.0);
+		return vec4(mix(col, vec3(1.0), 0.65), smoothstep(0.90, 0.985, rdg) * 1.7);
+	} else if (kind == 3) {
+		return vec4(mix(col, vec3(1.0, 0.95, 0.75), 0.55), 0.75 + 0.25 * sin(TIME * 30.0 + cell.x * 0.3));
+	} else if (kind == 4) {
+		return vec4(1.0, 0.97, 0.9, 1.3);
+	}
+	return vec4(col, 0.5 + 0.5 * sin(TIME * 16.0 - r * 0.2));
 }
 
 vec4 look(int s, float T, float S, float M, float L, vec2 cell, vec3 lit, float root, float sooty) {
@@ -143,6 +170,12 @@ void fragment() {
 		float k = clamp(k1 * 0.72 + k2 * 0.42, 0.0, 1.0);
 		// more flow: fatter tongues, shallower veins, a longer whole root; less: thin and wispy
 		float tongue = smoothstep(0.36 - 0.12 * flow_k, 0.72 - 0.12 * flow_k, k);
+		float crest = 0.5;
+		if (gout > 0.0) {
+			float ph = rr * (0.105 - 0.035 * flow_k) - sim_t * (9.0 + 4.0 * flow_k) + sin(aa * 2.0 + sim_t * 0.6) * 1.5;
+			crest = pow(0.5 + 0.5 * sin(ph), 2.0);
+			tongue = clamp(tongue * (0.75 + 0.5 * crest) + 0.35 * crest * crest, 0.0, 1.0);
+		}
 		if (lane_fuel > 0.0) {
 			// woven fuels: a dark seam where one fuel's lick meets the next
 			float edge = abs(fract(u * lanes * 0.5 + bend) - 0.5) * 2.0;
@@ -158,6 +191,9 @@ void fragment() {
 			// white-hot only at the root and down a thin spine: the body keeps its fuel's colour at any flow
 			float hot = max(near, (1.0 - smoothstep(0.0, 0.10, abs(u))) * (1.0 - smoothstep(0.10 + 0.15 * flow_k, 0.25 + 0.30 * flow_k, out_r)));
 			d.x = mix(d.x * 0.86, d.x, hot);
+			if (gout > 0.0) {
+				d.x = clamp(d.x * mix(0.92 + 0.26 * crest, 1.0, near), 0.0, 1.0);
+			}
 		} else {
 			// one big flame: hottest down the spine and near the gun, cooling to the rim and the tips;
 			// the licks only bite where it has cooled, so the body stays whole and the edge is ragged
@@ -170,6 +206,14 @@ void fragment() {
 			float hot6 = max(near, (1.0 - smoothstep(0.0, 0.16, abs(u))) * (1.0 - smoothstep(0.20 + 0.20 * flow_k, 0.40 + 0.35 * flow_k, out_r)));
 			d.x = mix(d.x * 0.84, d.x, hot6);
 		}
+	}
+	// a tank swap: the new fuel leaves as one strong gout, and its front lights up as it runs out
+	float zone = 0.0;
+	float rr_f = length((UV * grid) - torch_pos);
+	if (front_r >= 0.0) {
+		float fb = 1.0 - smoothstep(0.0, 22.0, abs(rr_f - front_r + 10.0));
+		d.x = clamp(d.x + 0.30 * fb * front_gain * step(0.06, d.x), 0.0, 1.0);
+		zone = smoothstep(front_r - 14.0, front_r + 2.0, rr_f) * (1.0 - smoothstep(front_r + 34.0, front_r + 80.0, rr_f)) * front_gain;
 	}
 	vec4 w = texture(tint_tex, UV);
 	float ws = w.x + w.y + w.z + w.w;
@@ -252,8 +296,36 @@ void fragment() {
 				outc += look(s, d.x, d.y, d.z, d.w, cell, lit, root, sooty) * ww;
 			}
 		}
+		// the old fuel's reaction, where the new fuel's front is overrunning what still burns of it
+		float olds = old_slot == 0 ? w0.x : (old_slot == 1 ? w0.y : (old_slot == 2 ? w0.z : w0.w));
+		float rz = zone * olds * smoothstep(0.04, 0.2, d.x);
+		if (react_kind == 4) {
+			rz = olds * smoothstep(0.04, 0.2, d.x) * clamp(1.0 - react_t * 3.0, 0.0, 1.0);      // flashover: all of it at once
+		}
+		if (rz > 0.01 && react_kind > 0) {
+			vec4 ra = react_look(react_kind, react_col, cell, rr_f);
+			outc.rgb = mix(outc.rgb, ra.rgb, clamp(ra.a * rz, 0.0, 1.0));
+			outc.a = max(outc.a, clamp(ra.a * rz, 0.0, 1.0));
+		}
 		if (meet > 0.0 && d.x > 0.2) {
 			outc.rgb += vec3(1.0, 0.95, 0.8) * meet * clamp(d.x, 0.0, 1.0) * 0.7;
+		}
+	}
+	// reactions going off on mutants (and where they jump to): each shows its own look, spreading from the spot
+	for (int q = 0; q < 4; q++) {
+		vec4 e = rx[q];
+		if (e.w < 1.0 && e.z > 0.0) {
+			float dist = length(UV * grid - e.xy);
+			float grow = e.z * (0.35 + 0.65 * smoothstep(0.0, 0.45, e.w));
+			float inside = (1.0 - smoothstep(grow * 0.55, grow, dist)) * (1.0 - e.w) * (1.0 - e.w);
+			if (dist < grow) {
+				int kq = int((q == 0 ? rx_kind.x : (q == 1 ? rx_kind.y : (q == 2 ? rx_kind.z : rx_kind.w))) + 0.5);
+				vec4 ra = react_look(kq, rx_col[q], floor(UV * grid), dist);
+				float ring = smoothstep(grow * 0.72, grow * 0.9, dist) * (1.0 - smoothstep(grow * 0.9, grow, dist));
+				float amt = clamp(ra.a * inside + ring * (1.0 - e.w) * 0.8, 0.0, 1.0);
+				outc.rgb = mix(outc.rgb, ra.rgb, amt);
+				outc.a = max(outc.a, amt);
+			}
 		}
 	}
 	COLOR = outc;
