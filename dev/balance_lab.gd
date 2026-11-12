@@ -34,7 +34,9 @@ const COLUMNS := ["id", "seed", "dest", "dial", "end", "time", "threat", "kills"
 	# v0.4: endgame loot and modifiers
 	"mutagen", "mutators", "sal_q", "sal_t4", "sal_keys", "sal_sets", "fried", "lanes",
 	# v0.9.3: bosses killed; v0.9.4: fuel reactions ("id:n|...")
-	"bosses", "reactions"]
+	"bosses", "reactions",
+	# LAB (sets0938): the haul's value, the pig's state and what the candidate sets did
+	"meat_value", "exo", "hp", "armor", "contacts", "negated", "elites", "ns", "horned"]
 
 var jobs: Array = []
 var job_i := -1
@@ -122,6 +124,10 @@ func _process(delta: float) -> void:
 		var ex := float(job.get("extract_at", 0.0))
 		if ex > 0.0 and run.state == RunController.State.RUNNING and run.elapsed >= ex:
 			run.start_extraction()
+		if Time.get_ticks_msec() - _wall > 120000 and run.state <= RunController.State.EXTRACTING:      # LAB (sets0938): a run that crawls (a runaway) is cut
+			run.abandon()
+			_record("stuck")
+			return
 		if run.elapsed >= cap and run.state <= RunController.State.EXTRACTING:
 			run.abandon()
 			_record("cap")
@@ -163,6 +169,15 @@ func _record(end: String) -> void:
 	row.append_array([run.mutagen, run.mutators.size(), "|".join(PackedStringArray(q.map(func(v): return str(v)))), t4, keys, sp, fried,
 		"|".join(PackedStringArray(run.lo.get("lanes", []))), run.boss_kills,
 		"|".join(PackedStringArray(run.reactions.counts.keys().map(func(k): return "%s:%d" % [k, int(run.reactions.counts[k])]))) if run.reactions else ""])
+	var mv := 0.0
+	for k in run.raw:
+		mv += float(run.raw[k][0]) * float(run.raw[k][1])
+	for k in run.fried:
+		mv += float(run.fried[k][0]) * float(run.fried[k][1])
+	var exo_n := 0
+	for k in run.exo:
+		exo_n += int(run.exo[k])
+	row.append_array(["%.1f" % mv, exo_n, run.player.hp if run.player else 0, "%.1f" % (run.player.temp_hp if run.player else 0.0), run.contacts, run.ns.negated, run.elite_kills, run.ns.summary(), 1 if run.horned or run.ns.encored else 0])
 	out.store_line(",".join(PackedStringArray(row.map(func(v): return str(v)))))
 	out.flush()
 	_ran += 1
@@ -184,8 +199,12 @@ func _item(spec: Array) -> Dictionary:
 	if spec.size() > 4 and spec[4] is Dictionary:        # a set piece's lane and tier
 		if spec[4].has("lane"):
 			it["lane"] = String(spec[4]["lane"])
+			if GameState.item_set(it) != "":       # LAB (sets0938): a set piece on the build's lane (v0.9.34: free_lane)
+				it["free_lane"] = String(spec[4]["lane"])
 		if spec[4].has("tier"):
 			it["tier"] = int(spec[4]["tier"])
+		if bool(spec[4].get("plus", false)):          # LAB (sets0938): the half-step, as the ads' lab kits wore it
+			it["plus"] = true
 	elif GameState.item_set(it) != "":
 		GameState._shape_set_piece(it, int(ItemDB.part_def(it["base"]).get("tier", 3)))
 	GameState.stash.append(it)
@@ -305,6 +324,10 @@ func _apply_overrides(ov: Dictionary) -> void:
 		for tier_s in ov["sets"][sid]:
 			var b: Dictionary = SetDB.SETS[sid]["bonus"][int(tier_s)]
 			var o: Dictionary = ov["sets"][sid][tier_s]
+			if bool(o.get("_replace", false)):          # LAB (sets0938): a carrier set: its own lines go
+				b["stats"] = {}
+				b["mechanics"] = {}
+				b.erase("transform")
 			for part_k in ["stats", "mechanics", "transform"]:
 				if o.has(part_k):
 					if not b.has(part_k):

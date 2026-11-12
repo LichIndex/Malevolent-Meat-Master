@@ -39,6 +39,9 @@ var panic_burst := 0.15              # in a panic, fire once the tank holds this
 var panic_dist := 220.0              # px from the pig's contact point
 var candidates := 30
 var adaptive_heat := true            # v0.6: heat policy follows the build (see the header)
+var juggle := 0.0                    # LAB (sets0938, Test Kitchen): swap to the next tank with fuel every this many seconds (0 = the usual rule)
+var paint := false                   # LAB (sets0938, Hot Plate): with nothing to shoot, lay fire on the ground ahead of what's coming
+var _painting := false
 var redline := true                  # v0.9.25: in a panic, with armor to burn, hold the trigger past 100% (half flow, 1 armor a second)
 
 var run: RunController
@@ -143,6 +146,10 @@ func step(delta: float) -> void:
 	if th.firing and _reloading and panic:
 		hold = _cooling              # a panic burst, once started, empties the tank
 	var fire := _has_target and not hold and fuel >= 1.0
+	_painting = false
+	if paint and not _has_target and not _cooling and not run.enemies.is_empty() and fuel >= cap * 0.6 and th.heat <= th.heat_cap * 0.4:
+		fire = true                          # (the aim is already on the nearest thing coming)
+		_painting = true
 	# v0.9.24: Blood Line: with the tank dry and nothing worth swapping to, fire on blood while the pig
 	# has armor to pay with (a human would; the keystone is worth nothing otherwise)
 	if not fire and _has_target and not _cooling and fuel < 1.0 and th.mech("blood_line") > 0.0 \
@@ -264,6 +271,15 @@ func _tank_value(prof: Dictionary) -> float:
 
 func _choose_tank(th: Flamethrower) -> void:
 	if _swap_cd > 0.0 or th.swap_t > 0.0:
+		return
+	if juggle > 0.0:
+		for k in range(1, th.tanks.size()):
+			var i2 := (th.active + k) % th.tanks.size()
+			if float(th.fuel[i2]) >= float(th.tanks[i2]["capacity"]) * 0.25:
+				th.swap_to(i2)
+				swaps += 1
+				_swap_cd = juggle
+				return
 		return
 	var cur := _tank_value(th.tanks[th.active]) if float(th.fuel[th.active]) >= 1.0 else 0.0
 	var gain := swap_gain * (2.0 if th._focus_rate() > 0.0 else 1.0)    # v0.9.9: Fixated: stay on one fuel unless another is far better

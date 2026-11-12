@@ -20,6 +20,7 @@ var aim_deg := 0.0
 var rig: GunRig
 var thrower: Flamethrower
 
+var armor_delay := 0.0               # LAB (sets0938): Oven Mitts: the armor's wait after a hit (0 = the usual)
 var _armor_wait := 0.0
 var _hurt_t := 0.0
 var _bob_t := 0.0
@@ -152,7 +153,7 @@ func take_hit(amount: int) -> void:
 
 
 func _absorb(amount: int) -> bool:
-	_armor_wait = Balance.ARMOR_REGEN_DELAY
+	_armor_wait = armor_delay if armor_delay > 0.0 else Balance.ARMOR_REGEN_DELAY
 	var soaked := false
 	for i in amount:
 		if temp_hp >= 1.0:

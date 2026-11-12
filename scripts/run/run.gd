@@ -57,6 +57,8 @@ var boss_rng := RandomNumberGenerator.new()   # v0.9.3: map bosses (their own ro
 var boss: Enemy = null                        # the boss alive, if any
 var boss_kills := 0
 var reactions: RunReactions                   # v0.9.4: fuel reactions
+var ns: RunNewSets                            # LAB (sets0938)
+var contacts := 0                             # LAB: mutants that reached the pig
 var _rad_age := [0.12, 0.8]                   # Fallout: Rad Syrup's aging (per second, cap)
 var _boss_beat := 0                           # v0.9.18: the threat level the next boss comes at (0 = none)
 var _boss_warned := false                     # its warning line has shown
@@ -139,6 +141,7 @@ func _ready() -> void:
 	jitter_rng.seed = rng.seed
 	lo = GameState.compute_loadout()
 	reactions = RunReactions.new(self)
+	ns = RunNewSets.new(self)               # LAB (sets0938): the candidate sets' mechanics
 	var rm: Dictionary = FuelDB.FUELS.get("fuel_rad", {}).get("mechanics", {})
 	_rad_age = [float(rm.get("age_bonus", 0.12)), float(rm.get("age_cap", 0.8))]
 	gauntlet = GameState.gauntlet_armed
@@ -180,6 +183,7 @@ func _ready() -> void:
 	player = Player.new()
 	player.position = Balance.PLAYER_POS
 	player.setup(lo)
+	player.armor_delay = ns.v("om_delay")
 	player.rng.seed = rng.seed ^ 0xb0b5      # v0.6.2: Burning Man rolls on the run's seed
 	world.add_child(player)
 	player.thrower.units_fired.connect(_on_units_fired)
@@ -342,6 +346,7 @@ func _combat(delta: float) -> void:
 		_tick_acc -= Balance.TICK_INTERVAL
 		_dot_tick(clock - _tick_acc)
 
+	ns.frame(delta)
 	var hell: bool = lo.get("hellmouth", false)
 	var arrived: Array[Enemy] = []
 	for e in enemies:
@@ -360,12 +365,22 @@ func _combat(delta: float) -> void:
 		if not horned and not extract_quiet and extract_timer <= Balance.HOT_WINDOW:
 			_horn()                                   # v0.9.25: the last HOT_WINDOW s: all in
 		if extract_timer <= 0.0:
-			_extraction_complete()
+			if ns.encore():                       # LAB: Last Call: the horn again, another 30 s
+				extract_timer = Balance.EXTRACTION_TIME
+				horned = false
+			else:
+				_extraction_complete()
 	_truck_cat_idle(delta)
 
 
 ## v0.9.28 (E1): what a theme's rule does to a mutant the moment it pops a shield or loses its plate.
 func _rule_events(e: Enemy) -> void:
+	if ns.any:
+		if e.shield_event:
+			ns.shell_broke(e, "shield")
+		if e.armor_event:
+			ns.shell_broke(e, "armor")
+	e.armor_event = false
 	if e.shield_event:
 		e.shield_event = false
 		if rule == "radiation" and player != null and player.hp > 0:
@@ -527,7 +542,7 @@ func _on_units_fired(units: int, tank: int) -> void:
 	var aim := player.aim_radians()
 	var half := deg_to_rad(float(lo["cone"]) * 0.5)
 	var reach: float = lo["range"]
-	var base := float(prof["dmg"]) * (1.0 + player.thrower.unit_bonus(tank))
+	var base := float(prof["dmg"]) * (1.0 + player.thrower.unit_bonus(tank)) * ns.unit_mult()
 	var sm := float(beh.get("stack_mult", 0.0))                                         # v0.9.24: Double Distill, over everything
 	if sm > 0.0:
 		base *= sm
@@ -664,6 +679,7 @@ func _on_units_fired(units: int, tank: int) -> void:
 	var links := int(prof["behaviors"].get("chain", 0))
 	if links > 0 and not hits.is_empty():
 		effects.chain(hits, tank, units, links)
+	ns.after_volley(units, tank, hits, base, origin, aim, reach)
 
 
 ## v0.9.19 (E5): where the cone first touches a mutant: a short flash on the body and a spray of sparks
@@ -701,7 +717,7 @@ func _dot_tick(t: float) -> void:
 			crowd += 1
 		# per-mutant multipliers: Stoker (stack count), Critical Mass (one fuel's stacks), Slow Cooker (outside the cone)
 		var total := e.stack_count()
-		var mult := 1.0
+		var mult := 1.0 + ns.tick_mult(e, t)
 		if stoker > 0.0 and total > 10:
 			mult += minf(stoker_cap, stoker * (total - 10))
 		for key in e.burns:
@@ -745,7 +761,9 @@ func _dot_tick(t: float) -> void:
 				shatter = maxf(shatter, float(beh["shatter"]))
 		if e.tar_until > t:                                     # v0.9.4: Tar
 			slow = maxf(slow, Balance.TAR_SLOW * minf(1.0, e.tar_pow))
-		e.slow = slow
+		e.slow = maxf(slow, ns.slow_of(e, t)) if ns.any else slow
+		if ns.any:
+			ns.execute(e, t)
 		if _shield_regen > 0.0 and e.max_pools["shield"] > 0.0 and e.pools["shield"] < e.max_pools["shield"] and t - e.last_damage >= _shield_regen:
 			e.pools["shield"] = e.max_pools["shield"]        # Static Front
 		if shatter > 0.0 and e.health_frac() < shatter and e.pools["health"] > 0.0:
@@ -765,6 +783,7 @@ func _dot_tick(t: float) -> void:
 	for e in dying:
 		_kill(e)
 	effects.tick()
+	ns.tick(t)
 
 
 ## v0.9.34: Feeding Frenzy's kill streak: a kill adds one (an elite five); after streak_hold seconds
@@ -799,6 +818,7 @@ func _kill(e: Enemy) -> void:
 		if e.burns[key].stack_count > 0:
 			counts[key] = e.burns[key].stack_count
 	_death_behaviors(e, counts, center)
+	ns.on_kill(e, center)
 	var killer := -1
 	var most := 0
 	for key in counts:
@@ -862,7 +882,7 @@ func meat_mult() -> float:
 	if start_threat > 0 and elapsed - start_elapsed < Balance.THREAT_INTERVAL:
 		m *= Balance.WARMUP_MEAT
 	if horned and state == State.EXTRACTING:
-		m *= Balance.HOT_MEAT
+		m *= ns.hot_meat(Balance.HOT_MEAT)
 	if chosen_mutator != "":
 		m *= 1.0 + Balance.MUTATOR_PICK_BONUS
 	return m
@@ -873,13 +893,16 @@ func warmup() -> bool:
 	return start_threat > 0 and elapsed - start_elapsed < Balance.THREAT_INTERVAL and state == State.RUNNING
 
 
+var _hoarding := false
+
+
 func _drop_loot(e: Enemy, center: Vector2, killer := -1) -> void:
 	var drops_mult := 1.0 if chosen_mutator == "" else 1.0 + Balance.MUTATOR_PICK_BONUS      # v0.9.25: the chosen mutator's bonus
 	var kb: Dictionary = lo["tanks"][killer]["behaviors"] if killer >= 0 and killer < lo["tanks"].size() else {}
 	# meat (Fryer Oil kills come out already fried and skip the smoker)
 	var lm := e.loot_mult                      # v0.7.7: fewer, tougher mutants drop more each
 	var meat_chance := Balance.MEAT_DROP_CHANCE * (1.0 + float(kb.get("kill_cuts", 0.0))) * lm
-	if e.elite or rng.randf() < meat_chance:
+	if e.elite or bool(e.get_meta("carved", false)) or rng.randf() < meat_chance:
 		var cut: String = e.cut
 		var value: float = float(WorldDB.CUTS[cut]["base"]) * Balance.MEAT_VALUE_BASE * (1.0 + Balance.MEAT_VALUE_PER_THREAT * threat_level) * meat_mult()
 		var qty := 2 if e.elite else 1
@@ -913,8 +936,8 @@ func _drop_loot(e: Enemy, center: Vector2, killer := -1) -> void:
 	# materials, by the pools the mutant carried
 	for m in EnemyDB.material_of(e.type_id):
 		var chance := Balance.MAT_DROP_CHANCE * float(dest["mats"].get(m, 1.0)) * lm * drops_mult
-		if e.elite or rng.randf() < chance:
-			var amount := (1.0 + floorf(threat_level / 6.0)) * (3.0 if e.elite else 1.0)
+		if e.elite or ns.on("wh_mats") or rng.randf() < chance:
+			var amount := (1.0 + floorf(threat_level / 6.0)) * (3.0 if e.elite else 1.0) * (lm if ns.on("wh_mats") and not e.elite else 1.0)
 			mats[m] += amount
 			_num(center + Vector2(rng.randf_range(-20, 20), 10), "+%d %s" % [int(amount), m.to_upper()],
 				Color(WorldDB.MATERIALS[m]["color"]), 20, 0.9, 25.0)
@@ -943,6 +966,16 @@ func _drop_loot(e: Enemy, center: Vector2, killer := -1) -> void:
 			var kit := GameState.random_keystone(threat_level)
 			if not kit.is_empty():
 				salvage.append(kit)
+	# LAB (Whole Hog 3): an elite's or a boss's second hoard: its exotic material, Chemicals and a crate again
+	if ns.on("wh_hoard") and e.elite and not _hoarding:
+		_hoarding = true
+		ns._count("hoard")
+		var raw0 := raw.duplicate(true)
+		var fried0 := fried.duplicate(true)
+		_drop_loot(e, center, killer)
+		raw = raw0                                   # (the hoard is gear and materials; the meat isn't doubled)
+		fried = fried0
+		_hoarding = false
 	# salvage + set pieces
 	var it := {}
 	var qb := _quality_bonus()
@@ -987,6 +1020,10 @@ func _pick_weighted(w: Dictionary) -> String:
 
 func _on_contact(e: Enemy) -> void:
 	enemies.erase(e)
+	contacts += 1
+	if ns.contact(e):                      # LAB: Oven Mitts: the hit does nothing
+		e.vanish()
+		return
 	if sim:
 		e.vanish()
 		player.take_hit(Balance.CONTACT_DAMAGE)
@@ -1295,6 +1332,10 @@ func _puff(at: Vector2, strength: float) -> void:
 
 func _extraction_complete() -> void:
 	state = State.EXTRACTED
+	if ns.on("wh_tail"):                     # LAB (Whole Hog 4): a crate for every boss killed, a step better than the run's
+		for i in boss_kills:
+			salvage.append(GameState.random_salvage(threat + 6.0, _quality_bonus() + 1.0, dest_id))
+			ns._count("tail")
 	player.thrower.stop()
 	if sim:
 		_finish(true)

@@ -4037,6 +4037,19 @@ func compute_loadout() -> Dictionary:
 			"react": maxf(0.0, 1.0 + g["react_pct"] + f["react_pct"]),      # v0.9.4: this fuel's reaction power
 			"transformed": not trf.is_empty() and trf.get("name", "") != "",
 		}
+		# LAB (sets0938, One Pot): for each mount left empty: bigger tank and regen, harder stacks; with the
+		# 4-piece the fuel hits every pool at no less than its second-best multiplier
+		var op_empty := maxi(0, mount_count() - mounted.size())
+		if pb.has("op_cap") and op_empty > 0:
+			prof["capacity"] = float(prof["capacity"]) * (1.0 + float(pb["op_cap"]) * op_empty)
+			prof["regen"] = float(prof["regen"]) * (1.0 + float(pb["op_cap"]) * op_empty)
+		if pb.has("op_dmg") and op_empty > 0:
+			prof["dmg"] = float(prof["dmg"]) * (1.0 + float(pb["op_dmg"]) * op_empty)
+		if pb.has("op_floor") and op_empty > 0:
+			var ms := [float(prof["mult_health"]), float(prof["mult_shield"]), float(prof["mult_armor"])]
+			ms.sort()
+			for mk in ["mult_health", "mult_shield", "mult_armor"]:
+				prof[mk] = maxf(float(prof[mk]), float(ms[1]))
 		var pierce := float(pb.get("pierce", 0.0))               # v0.9.34: Can Opener: every pool takes the fuel's best multiplier
 		if pierce > 0.0:
 			var pm := maxf(float(prof["mult_health"]), maxf(float(prof["mult_shield"]), float(prof["mult_armor"]))) * pierce
