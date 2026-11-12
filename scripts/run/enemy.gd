@@ -32,6 +32,7 @@ var flare_t := -9.0                  # when it last showed a FLARE pop
 var plate := false                   # v0.9.28: wears a plate (the Armor theme's rule)
 var plate_off := false               # its plate has burned off
 var plate_event := false             # ...this frame (the run reads and clears it)
+var armor_event := false             # v0.9.39: its armor broke this frame (Nutcracker)
 var shield_event := false            # v0.9.28: its shield popped this frame (the run reads and clears it)
 var boss := false                    # v0.9.3: a map boss (also an elite)
 var boss_name := ""
@@ -263,6 +264,8 @@ func apply_burn(raw: float, mults: Dictionary) -> bool:
 		_bars.queue_redraw()
 	if had_shield and pools["shield"] <= 0.0:
 		shield_event = true
+	if had_armor and pools["armor"] <= 0.0:
+		armor_event = true
 	if plate and not plate_off and had_armor and pools["armor"] <= 0.0:
 		plate_off = true
 		plate_event = true

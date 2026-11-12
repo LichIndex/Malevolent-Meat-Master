@@ -1,0 +1,109 @@
+[gd_resource type="Resource" script_class="SetDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/content/set_bonus_def.gd" id="1_bonus"]
+
+[ext_resource type="Script" path="res://scripts/content/set_piece_def.gd" id="2_piece"]
+
+[ext_resource type="Script" path="res://scripts/content/set_def.gd" id="3_set"]
+
+[sub_resource type="Resource" id="Bonus_2"]
+script = ExtResource("1_bonus")
+text = "The far end of your flame leaves a burning patch (4 s): 32 stacks a second on mutants in it"
+hp_patch = 8.0
+hp_radius = 80.0
+hp_seconds = 4.0
+
+[sub_resource type="Resource" id="Bonus_3"]
+script = ExtResource("1_bonus")
+text = "The patch burns 64 stacks a second and slows mutants on it 30%"
+hp_patch = 16.0
+hp_slow = 0.3
+
+[sub_resource type="Resource" id="Bonus_4"]
+script = ExtResource("1_bonus")
+text = "FIREBREAK: 96 stacks a second, and patches that touch last as long as any one is fed"
+hp_patch = 24.0
+hp_join = 1.0
+
+[sub_resource type="Resource" id="Piece_line"]
+script = ExtResource("2_piece")
+id = "hot_plate_line"
+display_name = "Griddle Line"
+description = "Runs hot the whole way."
+cost = 1200
+flow = 16.0
+hose_color = Color(1.0, 0.45, 0.2, 1)
+lane = "gusher"
+
+[sub_resource type="Resource" id="Piece_nozzle"]
+script = ExtResource("2_piece")
+id = "hot_plate_nozzle"
+display_name = "Burner Ring"
+slot = "nozzle"
+description = "Leaves a mark where it points."
+cost = 1200
+art = "part_nozzle_fan"
+lane = "bloom"
+
+[sub_resource type="Resource" id="Piece_chassis"]
+script = ExtResource("2_piece")
+id = "hot_plate_chassis"
+display_name = "Trivet Frame"
+slot = "chassis"
+description = "Keeps the tanks off the counter."
+cost = 1200
+art = "part_chassis_twin"
+lane = "rack"
+
+[sub_resource type="Resource" id="Piece_pump"]
+script = ExtResource("2_piece")
+id = "hot_plate_pump"
+display_name = "Grease Trap Pump"
+slot = "pump"
+description = "Nobody has emptied it."
+cost = 1200
+art = "part_pump_bilge"
+lane = "booster"
+
+[sub_resource type="Resource" id="Piece_igniter"]
+script = ExtResource("2_piece")
+id = "hot_plate_igniter"
+display_name = "Pilot Ring"
+slot = "igniter"
+description = "Always on. Always."
+cost = 1200
+burn_pct = 0.2
+art = "part_igniter_flare"
+lane = "stoker"
+
+[sub_resource type="Resource" id="Piece_filter"]
+script = ExtResource("2_piece")
+id = "hot_plate_filter"
+display_name = "Splatter Screen"
+slot = "filter"
+description = "Catches most of it."
+cost = 1200
+potency_pct = 0.18
+art = "part_filter_charcoal"
+lane = "distiller"
+
+[sub_resource type="Resource" id="Piece_shroud"]
+script = ExtResource("2_piece")
+id = "hot_plate_shroud"
+display_name = "Backsplash"
+slot = "shroud"
+description = "Wipe-clean, in theory."
+cost = 1200
+art = "part_shroud_radiator"
+lane = "vent"
+
+[resource]
+script = ExtResource("3_set")
+id = "hot_plate"
+display_name = "Hot Plate"
+color = Color(1.0, 0.45, 0.2, 1)
+drops_at = "smelter_pits"
+pieces = Array[ExtResource("2_piece")]([SubResource("Piece_line"), SubResource("Piece_nozzle"), SubResource("Piece_chassis"), SubResource("Piece_pump"), SubResource("Piece_igniter"), SubResource("Piece_filter"), SubResource("Piece_shroud")])
+bonus_2 = SubResource("Bonus_2")
+bonus_3 = SubResource("Bonus_3")
+bonus_4 = SubResource("Bonus_4")

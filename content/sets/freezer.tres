@@ -1,0 +1,109 @@
+[gd_resource type="Resource" script_class="SetDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/content/set_bonus_def.gd" id="1_bonus"]
+
+[ext_resource type="Script" path="res://scripts/content/set_piece_def.gd" id="2_piece"]
+
+[ext_resource type="Script" path="res://scripts/content/set_def.gd" id="3_set"]
+
+[sub_resource type="Resource" id="Bonus_2"]
+script = ExtResource("1_bonus")
+text = "Burning mutants slow by 6% a second, up to 40%"
+fz_chill = 0.06
+fz_cap = 0.4
+
+[sub_resource type="Resource" id="Bonus_3"]
+script = ExtResource("1_bonus")
+text = "At full chill a mutant freezes for 2 s, once every 6 s (a boss 1 s)"
+fz_freeze = 2.0
+fz_freeze_cd = 6.0
+
+[sub_resource type="Resource" id="Bonus_4"]
+script = ExtResource("1_bonus")
+text = "SHATTER: a frozen mutant that dies bursts for 25% of its health onto mutants within 100 px; a frozen mutant under 15% health breaks"
+fz_shatter = 0.25
+fz_radius = 100.0
+fz_kill = 0.15
+
+[sub_resource type="Resource" id="Piece_line"]
+script = ExtResource("2_piece")
+id = "freezer_line"
+display_name = "Frost Line"
+description = "Sweats in the heat."
+cost = 1200
+flow = 16.0
+hose_color = Color(0.62, 0.91, 1.0, 1)
+lane = "gusher"
+
+[sub_resource type="Resource" id="Piece_nozzle"]
+script = ExtResource("2_piece")
+id = "freezer_nozzle"
+display_name = "Cold Snap"
+slot = "nozzle"
+description = "Fire with a chill on it."
+cost = 1200
+art = "part_nozzle_fan"
+lane = "bloom"
+
+[sub_resource type="Resource" id="Piece_chassis"]
+script = ExtResource("2_piece")
+id = "freezer_chassis"
+display_name = "Meat Hook Frame"
+slot = "chassis"
+description = "Everything hangs off it."
+cost = 1200
+art = "part_chassis_twin"
+lane = "rack"
+
+[sub_resource type="Resource" id="Piece_pump"]
+script = ExtResource("2_piece")
+id = "freezer_pump"
+display_name = "Coolant Pump"
+slot = "pump"
+description = "Hums like the back room."
+cost = 1200
+art = "part_pump_bilge"
+lane = "booster"
+
+[sub_resource type="Resource" id="Piece_igniter"]
+script = ExtResource("2_piece")
+id = "freezer_igniter"
+display_name = "Freezer Burn"
+slot = "igniter"
+description = "It's a kind of burn."
+cost = 1200
+burn_pct = 0.2
+art = "part_igniter_flare"
+lane = "stoker"
+
+[sub_resource type="Resource" id="Piece_filter"]
+script = ExtResource("2_piece")
+id = "freezer_filter"
+display_name = "Ice Tray"
+slot = "filter"
+description = "Twist to release."
+cost = 1200
+potency_pct = 0.18
+art = "part_filter_charcoal"
+lane = "distiller"
+
+[sub_resource type="Resource" id="Piece_shroud"]
+script = ExtResource("2_piece")
+id = "freezer_shroud"
+display_name = "Walk-In Door"
+slot = "shroud"
+description = "Shut it behind you."
+cost = 1200
+art = "part_shroud_radiator"
+lane = "vent"
+
+[resource]
+script = ExtResource("3_set")
+id = "freezer"
+display_name = "Walk-In Freezer"
+color = Color(0.62, 0.91, 1.0, 1)
+drops_at = "static_fields"
+pieces = Array[ExtResource("2_piece")]([SubResource("Piece_line"), SubResource("Piece_nozzle"), SubResource("Piece_chassis"), SubResource("Piece_pump"), SubResource("Piece_igniter"), SubResource("Piece_filter"), SubResource("Piece_shroud")])
+bonus_2 = SubResource("Bonus_2")
+bonus_3 = SubResource("Bonus_3")
+bonus_4 = SubResource("Bonus_4")

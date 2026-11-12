@@ -29,7 +29,7 @@ func _ready() -> void:
 	print(C.report())
 	check(C.problems.is_empty(), "shipped content has no problems")
 	check(ItemDB.AFFIXES.size() == 8 and ItemDB.BEHAVIORS.size() == 9, "8 affixes + 9 behaviors loaded (v0.9.24: six affixes retired)")
-	check(SetDB.SETS.size() == 10 and SetDB.PIECES.size() == 70, "10 sets + 70 pieces loaded (v0.9.24: five sets retired; v0.6.10: a piece for every slot)")
+	check(SetDB.SETS.size() == 18 and SetDB.PIECES.size() == 126, "18 sets + 126 pieces loaded (v0.9.39: eight outside the styles; v0.9.24: five retired; v0.6.10: a piece for every slot)")
 	var st: Dictionary = ItemDB.AFFIXES["sticky"]
 	check(is_equal_approx(st["min"], 0.06) and is_equal_approx(st["max"], 0.15) and st["fmt"] == "+%d%% burn duration", "sticky matches the table (v0.9.34: half of v0.9.24's)")
 	check(not ItemDB.AFFIXES.has("greasy") and ItemDB.AFFIXES.has("potent") and not ItemDB.AFFIXES["potent"].has("fuel"), "greasy is gone (v0.9.24); potent works on every fuel")
@@ -44,7 +44,7 @@ func _ready() -> void:
 	check(SetDB.SETS["glacier"]["dest"] == "sewer_delta" and SetDB.SETS["hellmouth"]["dest"] == "", "set homes come from the set files")
 	var gl: Dictionary = SetDB.PIECES["glacier_line"]
 	check(is_equal_approx(gl["flow"], 14.0) and gl["hose"] == "9fe8ff" and gl["set"] == "glacier", "glacier line keeps flow 14 and its hose colour")
-	check(SetDB.sets_at("smelter_pits") == ["boiler_room"] and SetDB.sets_at("rust_flats") == ["boiler_room"] and SetDB.rare_sets() == ["hellmouth"], "sets_at / rare_sets (v0.9.24: the Foundry Rig is retired, the Boiler Room drops at the Rust Flats too)")
+	check(SetDB.sets_at("smelter_pits") == ["boiler_room", "hot_plate"] and SetDB.sets_at("rust_flats") == ["oven_mitts", "boiler_room"] and SetDB.rare_sets() == ["hellmouth"], "sets_at / rare_sets (v0.9.24: the Foundry Rig is retired, the Boiler Room drops at the Rust Flats too)")
 	check(SetDB.retired_piece("foundry_cradle") == "boiler_room_chassis" and SetDB.retired_piece("pit_boss_pump") == "grease_pump" and SetDB.retired_piece("grease_pump") == "", "a retired set's piece maps to its survivor's piece of the slot")
 	for pid in SetDB.PIECES:
 		var pl := String(SetDB.PIECES[pid].get("lane", ""))

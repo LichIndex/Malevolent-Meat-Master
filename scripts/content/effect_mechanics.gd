@@ -115,6 +115,42 @@ const MECHANICS := {
 	"age_bonus": {"label": "Aging", "desc": "Each stack deals this much more for every second it has burned (Rad Syrup)."},
 	"age_cap": {"label": "Aging cap", "desc": "The most aging can add.", "needs": "age_bonus"},
 	"fried": {"label": "Fried cuts", "desc": "Kills by this fuel drop cuts already fried: they skip the smoker and sell for this much more."},
+	# --- v0.9.39: the sets outside the styles (scripts/run/run_set_rules.gd) ---
+	"tk_pop": {"label": "Reaction payout", "desc": "Test Kitchen: a fuel reaction lands this share of everything still burning on the mutant at once (0-1)."},
+	"tk_pair": {"label": "Reactions per pair", "desc": "Test Kitchen: each pair of fuels has its own reaction wait (never Spatter). 1 = on."},
+	"tk_cd": {"label": "Reaction wait", "desc": "Test Kitchen: every reaction's wait times this (0.5 = half as long; never Spatter)."},
+	"tk_chain": {"label": "Chain Reaction", "desc": "Test Kitchen: a reaction also goes off on this many of the nearest burning mutants (never Spatter)."},
+	"tk_chain_reach": {"label": "Chain Reaction reach", "desc": "How far Chain Reaction looks, in pixels."},
+	"hp_patch": {"label": "Hot Plate patch", "desc": "Hot Plate: the far end of the flame leaves a patch that adds this many stacks a burn tick (four a second) to mutants on it."},
+	"hp_radius": {"label": "Patch size", "desc": "Patch radius in pixels."},
+	"hp_seconds": {"label": "Patch life", "desc": "Seconds a patch burns after it was last fed."},
+	"hp_slow": {"label": "Patch slow", "desc": "Mutants on a patch move this much slower (0-1)."},
+	"hp_join": {"label": "Firebreak", "desc": "Hot Plate: patches that touch last as long as any one of them is fed. 1 = on."},
+	"om_heal": {"label": "Heal a threat level", "desc": "Oven Mitts: health the pig gets back each time the threat level rises."},
+	"om_cooked": {"label": "Cooked", "desc": "Oven Mitts: a mutant carrying at least this many stacks does no damage when it reaches the pig."},
+	"om_wind": {"label": "Second Wind", "desc": "Oven Mitts: once a run a killing hit leaves the pig at this much health with full armor, and lights everything near the truck."},
+	"wh_mats": {"label": "Every kill's materials", "desc": "Whole Hog: every kill drops its materials. 1 = on."},
+	"wh_hoard": {"label": "Second hoard", "desc": "Whole Hog: an elite or a boss drops its hoard twice (not its meat). 1 = on."},
+	"wh_tail": {"label": "Nose to Tail", "desc": "Whole Hog: a run that gets out brings one more crate for every boss killed. 1 = on."},
+	"lc_meat": {"label": "Horn window meat", "desc": "Last Call: what a kill in the horn's window pays, as a multiple (3 without the set)."},
+	"lc_window": {"label": "Horn window", "desc": "Last Call: seconds before the truck that the horn sounds (10 without the set)."},
+	"lc_noheat": {"label": "Cold engine", "desc": "Last Call: the gun makes no heat while the engine is catching. 1 = on."},
+	"lc_encore": {"label": "Encore", "desc": "Last Call: when the truck arrives the horn sounds once more, for another 30 s. 1 = on."},
+	"pk_pass": {"label": "Potluck pass", "desc": "Potluck: stacks a burning mutant passes each second to every mutant touching it."},
+	"pk_touch": {"label": "Potluck reach", "desc": "How far apart two mutants can be and still touch, in pixels beyond their bodies."},
+	"pk_zero": {"label": "Patient Zero", "desc": "Potluck: the mutant carrying the most stacks shares this share of them each second with everything near it (0-1). A shared stack isn't shared again."},
+	"pk_zero_reach": {"label": "Patient Zero reach", "desc": "How far Patient Zero shares, in pixels."},
+	"nc_drop": {"label": "Shell materials", "desc": "Nutcracker: a broken shield drops Chemicals and broken armor drops Scrap. 1 = on."},
+	"nc_burst": {"label": "Shell burst", "desc": "Nutcracker: a shell that breaks takes this share of itself off the same shell of mutants nearby."},
+	"nc_radius": {"label": "Shell burst size", "desc": "Shell burst radius in pixels."},
+	"nc_chain": {"label": "Crack", "desc": "Nutcracker: a shell a burst breaks bursts too. 1 = on."},
+	"fz_chill": {"label": "Freezer chill", "desc": "Walk-In Freezer: a burning mutant slows by this much more each second (0-1), up to the cap."},
+	"fz_cap": {"label": "Freezer cap", "desc": "The most the Freezer slows a mutant (0-1)."},
+	"fz_freeze": {"label": "Freeze", "desc": "Walk-In Freezer: at the cap a mutant freezes for this many seconds (a boss half)."},
+	"fz_freeze_cd": {"label": "Freeze wait", "desc": "Seconds before the same mutant can freeze again."},
+	"fz_shatter": {"label": "Shatter", "desc": "Walk-In Freezer: a frozen mutant that dies bursts for this share of its health onto mutants nearby (0-1)."},
+	"fz_radius": {"label": "Shatter size", "desc": "Shatter radius in pixels."},
+	"fz_kill": {"label": "Shatter break", "desc": "A frozen mutant under this share of its health breaks at once (0-1; never a boss)."},
 }
 
 @export_group("Mechanics (0 = off)")
@@ -238,6 +274,43 @@ const MECHANICS := {
 @export_range(0.0, 5.0, 0.1) var age_cap: float = 1.5
 @export_range(0.0, 2.0, 0.05) var fried: float = 0.0
 
+@export_group("Set rules, v0.9.39 (0 = off)")
+@export_range(0.0, 1.0, 0.01) var tk_pop: float = 0.0
+@export_range(0.0, 1.0, 0.01) var tk_pair: float = 0.0
+@export_range(0.0, 1.0, 0.01) var tk_cd: float = 0.0
+@export_range(0.0, 12.0, 0.01) var tk_chain: float = 0.0
+@export_range(0.0, 400.0, 0.01) var tk_chain_reach: float = 0.0
+@export_range(0.0, 200.0, 0.01) var hp_patch: float = 0.0
+@export_range(0.0, 300.0, 0.01) var hp_radius: float = 0.0
+@export_range(0.0, 30.0, 0.01) var hp_seconds: float = 0.0
+@export_range(0.0, 1.0, 0.01) var hp_slow: float = 0.0
+@export_range(0.0, 1.0, 0.01) var hp_join: float = 0.0
+@export_range(0.0, 10.0, 0.01) var om_heal: float = 0.0
+@export_range(0.0, 1000.0, 0.01) var om_cooked: float = 0.0
+@export_range(0.0, 10.0, 0.01) var om_wind: float = 0.0
+@export_range(0.0, 1.0, 0.01) var wh_mats: float = 0.0
+@export_range(0.0, 1.0, 0.01) var wh_hoard: float = 0.0
+@export_range(0.0, 1.0, 0.01) var wh_tail: float = 0.0
+@export_range(0.0, 20.0, 0.01) var lc_meat: float = 0.0
+@export_range(0.0, 30.0, 0.01) var lc_window: float = 0.0
+@export_range(0.0, 1.0, 0.01) var lc_noheat: float = 0.0
+@export_range(0.0, 1.0, 0.01) var lc_encore: float = 0.0
+@export_range(0.0, 100.0, 0.01) var pk_pass: float = 0.0
+@export_range(0.0, 200.0, 0.01) var pk_touch: float = 0.0
+@export_range(0.0, 1.0, 0.01) var pk_zero: float = 0.0
+@export_range(0.0, 400.0, 0.01) var pk_zero_reach: float = 0.0
+@export_range(0.0, 1.0, 0.01) var nc_drop: float = 0.0
+@export_range(0.0, 5.0, 0.01) var nc_burst: float = 0.0
+@export_range(0.0, 400.0, 0.01) var nc_radius: float = 0.0
+@export_range(0.0, 1.0, 0.01) var nc_chain: float = 0.0
+@export_range(0.0, 1.0, 0.01) var fz_chill: float = 0.0
+@export_range(0.0, 1.0, 0.01) var fz_cap: float = 0.0
+@export_range(0.0, 10.0, 0.01) var fz_freeze: float = 0.0
+@export_range(0.0, 60.0, 0.01) var fz_freeze_cd: float = 0.0
+@export_range(0.0, 1.0, 0.01) var fz_shatter: float = 0.0
+@export_range(0.0, 400.0, 0.01) var fz_radius: float = 0.0
+@export_range(0.0, 1.0, 0.01) var fz_kill: float = 0.0
+
 ## v0.4 mechanics that are on when their value is non-zero, with the keys that ride along.
 const SIMPLE := {
 	"spool_max": ["spool_min", "spool_seconds"], "accum_bonus": ["accum_seconds"], "fire_regen": [], "free_unit": [],
@@ -252,6 +325,8 @@ const SIMPLE := {
 	"backfire": [], "marked": [], "overkill": [], "explode_pct": ["explode_pct_radius"], "lock_mult": [], "heat_damage": [], "stack_mult": [], "blood_mult": [],
 	"fan_bonus": [], "flash_bonus": [], "flash_close": [], "gatling_mult": [], "streak_per": ["streak_cap"], "pierce": [],
 	"mix_bonus": [], "hit_burst": [], "deadeye_pause": [], "chain_bonus": [], "idle_regen": [], "dregs": [], "leftovers_cd": [], "slowed_bonus": [], "still_hot_share": [],
+	# v0.9.39
+	"tk_pop": [], "tk_pair": [], "tk_cd": [], "tk_chain": [], "tk_chain_reach": [], "hp_patch": [], "hp_radius": [], "hp_seconds": [], "hp_slow": [], "hp_join": [], "om_heal": [], "om_cooked": [], "om_wind": [], "wh_mats": [], "wh_hoard": [], "wh_tail": [], "lc_meat": [], "lc_window": [], "lc_noheat": [], "lc_encore": [], "pk_pass": [], "pk_touch": [], "pk_zero": [], "pk_zero_reach": [], "nc_drop": [], "nc_burst": [], "nc_radius": [], "nc_chain": [], "fz_chill": [], "fz_cap": [], "fz_freeze": [], "fz_freeze_cd": [], "fz_shatter": [], "fz_radius": [], "fz_kill": [],
 }
 
 
@@ -310,6 +385,9 @@ static func describe(m: Dictionary) -> String:
 			continue
 		var v := float(m[k])
 		var label: String = MECHANICS[k]["label"]
+		if k.length() > 3 and k[2] == "_" and RunSetRules.PREFIXES.has(k.substr(0, 2)):      # v0.9.39: the set rules read as plain numbers
+			parts.append("%s %s" % [label, str(snappedf(v, 0.01))])
+			continue
 		match k:
 			"spread_targets":
 				parts.append("%s to %d (%d%% of stacks)" % [label, int(v), int(round(float(m.get("spread_share", 0.5)) * 100))])

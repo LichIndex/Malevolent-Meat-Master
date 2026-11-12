@@ -33,6 +33,10 @@ const OF_FUEL := {
 var run                              # RunController
 var counts := {}                     # reaction id -> times it went off this run
 var _busy := false                   # (a reaction's own stacks never set off another)
+var _fb := ""                        # v0.9.39 (Test Kitchen): the fuel landing now, its tank, and the reaction's power
+var _key := -1
+var _pw := 1.0
+var _chaining := false
 
 
 func _init(r) -> void:
@@ -62,6 +66,8 @@ func landed(e: Enemy, key: int) -> void:
 	var fb := fuel_of(key)
 	if fb == "":
 		return
+	_fb = fb
+	_key = key
 	var changed := e.last_fuel != "" and e.last_fuel != fb
 	e.last_fuel = fb
 	if not changed:
@@ -80,6 +86,7 @@ func landed(e: Enemy, key: int) -> void:
 	for fa in burning:
 		var ka: int = burning[fa]
 		var pw := power(ka)
+		_pw = pw
 		match String(OF_FUEL.get(fa, "")):
 			"spatter":
 				if _ready(e, "spatter", Balance.SPATTER_CD):
@@ -89,7 +96,7 @@ func landed(e: Enemy, key: int) -> void:
 					e.breach_until = run.clock + Balance.BREACH_SECONDS * pw
 					_went(e, "breach", ka)
 			"jolt":
-				if run.clock - float(e.react_t.get("jolt", -99.0)) >= Balance.JOLT_CD:
+				if run.clock - float(e.react_t.get("jolt", -99.0)) >= Balance.JOLT_CD * _cd_mult():
 					e.react_t["jolt"] = run.clock
 					e.stun = maxf(e.stun, Balance.JOLT_STUN * pw * (0.5 if e.boss else 1.0))
 					jolted = true
@@ -153,16 +160,82 @@ func landed(e: Enemy, key: int) -> void:
 	_busy = false
 
 
+## v0.9.39 (Test Kitchen 3): every reaction's wait, scaled.
+func _cd_mult() -> float:
+	return run.set_rules.v("tk_cd", 1.0) if run.set_rules and run.set_rules.on("tk_cd") else 1.0
+
+
 func _ready(e: Enemy, id: String, cd := -1.0) -> bool:
-	if run.clock - float(e.react_t.get(id, -99.0)) < (Balance.REACT_CD if cd < 0.0 else cd):
+	# v0.9.39 (Test Kitchen 3): the wait is per pair of fuels. Spatter keeps its own wait whatever the set: it copies
+	# stacks, and sped up or counted per pair it doubled a pack's stacks every second without end.
+	var rk := id + "@" + _fb if run.set_rules and run.set_rules.on("tk_pair") and id != "spatter" else id
+	if run.clock - float(e.react_t.get(rk, -99.0)) < (Balance.REACT_CD if cd < 0.0 else cd) * (1.0 if id == "spatter" else _cd_mult()):
 		return false
-	e.react_t[id] = run.clock
+	e.react_t[rk] = run.clock
 	return true
 
 
 func _went(e: Enemy, id: String, key: int) -> void:
 	counts[id] = int(counts.get(id, 0)) + 1
 	run.reaction_fx(e, id, key)
+	if run.set_rules and run.set_rules.on("tk_pop"):
+		_pop(e)
+	if run.set_rules and run.set_rules.on("tk_chain") and not _chaining and OF_FUEL.values().has(id) and id != "spatter":      # (Spatter already jumps: chained, it doubled every stack in a pack each second and never stopped)
+		_chain(e, id, key)
+
+
+## v0.9.39 (Test Kitchen): a reaction pays out: a share of everything still burning on the mutant
+## lands at once (the stacks stay).
+func _pop(e: Enemy) -> void:
+	var lc: float = e.local_clock(run.clock)
+	var share: float = run.set_rules.v("tk_pop")
+	for k in e.burns:
+		var left: float = (e.burns[k] as BurnStacks).remaining_damage(lc) * share
+		if left <= 0.0:
+			continue
+		var prof: Dictionary = run.lo["tanks"][k]
+		e.apply_burn(left, {"health": prof["mult_health"], "shield": prof["mult_shield"], "armor": prof["mult_armor"]})
+		e.last_damage = run.clock
+	counts["pop"] = int(counts.get("pop", 0)) + 1
+
+
+## v0.9.39 (Test Kitchen 4): CHAIN REACTION: the reaction that just went off on `e` goes off on the nearest
+## burning mutants too (once: a chained reaction doesn't chain).
+func _chain(e: Enemy, id: String, ka: int) -> void:
+	_chaining = true
+	var n_left := int(run.set_rules.v("tk_chain"))
+	for n in run.effects._nearest(e.position, 12, run.set_rules.v("tk_chain_reach", 150.0), {e: true}):
+		if n_left <= 0:
+			break
+		if n.stack_count() <= 0 or run.clock - float(n.react_t.get("chain", -99.0)) < Balance.REACT_CD:
+			continue
+		n.react_t["chain"] = run.clock
+		var has_a: bool = n.burns.has(ka) and (n.burns[ka] as BurnStacks).stack_count > 0
+		var lc: float = n.local_clock(run.clock)
+		match id:
+			"breach":
+				n.breach_until = run.clock + Balance.BREACH_SECONDS * _pw
+			"jolt":
+				n.stun = maxf(n.stun, Balance.JOLT_STUN * _pw * (0.5 if n.boss else 1.0))
+			"burnoff":
+				if not has_a:
+					continue
+				(n.burns[ka] as BurnStacks).rescale(lc, Balance.BURNOFF_TIME, 1.0 + (Balance.BURNOFF_DMG - 1.0) * _pw)
+			"flashover":
+				if not has_a:
+					continue
+				_flashover(n, ka, lc, _pw)
+			"fallout":
+				n.fallout[_key] = run.clock + Balance.FALLOUT_SECONDS * _pw
+			"hot_oil":
+				n.hot_oil_until = run.clock + Balance.HOT_OIL_SECONDS
+				n.hot_oil_pow = _pw
+		counts["chain"] = int(counts.get("chain", 0)) + 1
+		run.reaction_fx(n, id, ka)
+		if run.set_rules.on("tk_pop"):
+			_pop(n)
+		n_left -= 1
+	_chaining = false
 
 
 func _spatter(e: Enemy, ka: int, lc: float, pw: float) -> void:

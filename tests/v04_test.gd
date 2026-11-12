@@ -107,11 +107,13 @@ func _content() -> void:
 	check(FuelDB.FUELS.has("fuel_rad") and FuelDB.FUELS.has("fuel_fryer") and FuelDB.FUELS.size() == 7, "7 fuels incl. Rad Syrup and Fryer Oil")
 	check(FuelDB.ORDER.size() == 7 and FuelDB.ORDER[0] == "fuel_lard", "fuel order starts with lard")
 	check(EndgameDB.MUTATORS.size() == 5, "5 mutators")
-	check(SetDB.SETS.size() == 10, "10 sets (v0.9.24; 15 before)")
+	check(SetDB.SETS.size() == 18, "18 sets (v0.9.39: eight outside the styles; 10 from v0.9.24)")
 	var builds := {}
 	for sid in SetDB.SETS:
 		var b := String(SetDB.SETS[sid].get("build", ""))
 		builds[b] = int(builds.get(b, 0)) + 1
+	check(int(builds.get("", 0)) == 8, "v0.9.39: eight sets belong to no build")
+	builds.erase("")
 	check(builds.size() == 5 and builds.values().all(func(n): return n == 2), "2 sets per build (v0.9.24): %s" % str(builds))
 	var manifest: Dictionary = load("res://data/art_manifest.gd").SPRITES
 	for art in ["tank_rad", "tank_fryer", "still_rad", "still_fryer", "icon_mutagen"]:

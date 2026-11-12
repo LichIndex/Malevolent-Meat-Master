@@ -188,6 +188,14 @@ func _process(delta: float) -> void:
 
 
 func _draw() -> void:
+	if run.set_rules and not run.set_rules.patches.is_empty():       # v0.9.39: Hot Plate's patches, in their fuel's colour
+		var pr: float = run.set_rules.v("hp_radius", 80.0)
+		var life: float = maxf(0.01, run.set_rules.v("hp_seconds", 4.0))
+		for p in run.set_rules.patches:
+			var pk := clampf((float(p["until"]) - run.clock) / life, 0.0, 1.0)
+			var pc: Color = run.lo["tanks"][int(p["key"])]["color"] if int(p["key"]) < run.lo["tanks"].size() else Color(1, 0.6, 0.2)
+			draw_circle(p["pos"], pr, Color(pc.r, pc.g, pc.b, 0.10 + 0.12 * pk))
+			draw_arc(p["pos"], pr, 0.0, TAU, 32, Color(pc.r, pc.g, pc.b, 0.25 + 0.35 * pk), 2.0)
 	for a in areas:
 		var life := float(a["until"]) - float(a["born"])
 		var k := clampf((float(a["until"]) - run.clock) / maxf(0.01, life), 0.0, 1.0)

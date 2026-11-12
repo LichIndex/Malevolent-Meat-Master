@@ -102,7 +102,11 @@ static var FAR_FROM := 450.0
 static var SET_TIER_LINES := [0.0, 0.3, 0.45, 0.65, 0.85, 1.0]
 static var SET_PIECE_BONUS := [0.0, 0.03, 0.05, 0.08, 0.11, 0.14]
 static var SET_BONUS_MULT := {"hellmouth": 0.0, "grease": 0.0, "deep_fryer": 0.3, "moonshine_run": 0.3, "glacier": 1.2, "meltdown": 1.2,
-	"slow_cooker": 1.4, "boiler_room": 1.6, "bandolier": 1.2, "tesla": 2.0}
+	"slow_cooker": 1.4, "boiler_room": 1.6, "bandolier": 1.2, "tesla": 2.0,
+	# v0.9.39: the sets outside the styles. The lab sized these (SETS_LAB.md): Hot Plate and Nutcracker to
+	# break even with a style's own set; Whole Hog and Last Call so that wearing them costs less threat.
+	"hot_plate": 1.0, "nutcracker": 0.5, "whole_hog": 1.0, "last_call": 1.0,
+	"freezer": 0.0, "potluck": 0.0, "test_kitchen": 0.0, "oven_mitts": 0.0}
 ## v0.9.34: each set's T5 effect (the flare-up is the Brawlers'). set -> kind; a T5 piece adds the kind's chance.
 ## One roll a volley while the kind's condition holds; the volley lands x T5FX_MULT and takes the kind's perk:
 ## far (Long Shot): what stands beyond the long-range line takes it, x1.25 again. hot (Blowoff): at 50% heat or

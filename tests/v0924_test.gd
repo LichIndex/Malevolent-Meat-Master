@@ -45,10 +45,10 @@ func _ready() -> void:
 
 func _identity() -> void:
 	var dir := String(ProjectSettings.get_setting("application/config/custom_user_dir_name"))
-	check(dir in ["MalevolentMeatMaster_v0924", "MalevolentMeatMaster_v0925", "MalevolentMeatMaster_v0926", "MalevolentMeatMaster_v0927", "MalevolentMeatMaster_v0928", "MalevolentMeatMaster_v0929", "MalevolentMeatMaster_v0930", "MalevolentMeatMaster_v0931", "MalevolentMeatMaster_v0932", "MalevolentMeatMaster_v0933", "MalevolentMeatMaster_v0934", "MalevolentMeatMaster_v0935", "MalevolentMeatMaster_v0936", "MalevolentMeatMaster_v0937", "MalevolentMeatMaster_v0938"] and GameState.SAVE_PATH == "user://meatmaster_%s_save.json" % dir.trim_prefix("MalevolentMeatMaster_"), "this build keeps its own save folder and file")
+	check(dir in ["MalevolentMeatMaster_v0924", "MalevolentMeatMaster_v0925", "MalevolentMeatMaster_v0926", "MalevolentMeatMaster_v0927", "MalevolentMeatMaster_v0928", "MalevolentMeatMaster_v0929", "MalevolentMeatMaster_v0930", "MalevolentMeatMaster_v0931", "MalevolentMeatMaster_v0932", "MalevolentMeatMaster_v0933", "MalevolentMeatMaster_v0934", "MalevolentMeatMaster_v0935", "MalevolentMeatMaster_v0936", "MalevolentMeatMaster_v0937", "MalevolentMeatMaster_v0938", "MalevolentMeatMaster_v0939"] and GameState.SAVE_PATH == "user://meatmaster_%s_save.json" % dir.trim_prefix("MalevolentMeatMaster_"), "this build keeps its own save folder and file")
 	var e: Array = GameState.OLD_SAVES[GameState.OLD_SAVES.find_custom(func(x): return str(x[0]) == "v0.9.23")]
-	check(str(GameState.OLD_SAVES[0][0]) in ["v0.9.23", "v0.9.24", "v0.9.25", "v0.9.26", "v0.9.27", "v0.9.28", "v0.9.29", "v0.9.30", "v0.9.31", "v0.9.32", "v0.9.33", "v0.9.34", "v0.9.35", "v0.9.36", "v0.9.37", "v0.9.38"] and str(e[2]) == "meatmaster_v0923_save.json" and e.size() == 5 and int(e[4]) == 3, "a v0.9.23 save is offered, slot by slot")
-	check(Wiki._version() in ["v0.9.24", "v0.9.25", "v0.9.26", "v0.9.27", "v0.9.28", "v0.9.29", "v0.9.30", "v0.9.31", "v0.9.32", "v0.9.33", "v0.9.34", "v0.9.35", "v0.9.36", "v0.9.37", "v0.9.38"], "the guide is for this build")
+	check(str(GameState.OLD_SAVES[0][0]) in ["v0.9.23", "v0.9.24", "v0.9.25", "v0.9.26", "v0.9.27", "v0.9.28", "v0.9.29", "v0.9.30", "v0.9.31", "v0.9.32", "v0.9.33", "v0.9.34", "v0.9.35", "v0.9.36", "v0.9.37", "v0.9.38", "v0.9.39"] and str(e[2]) == "meatmaster_v0923_save.json" and e.size() == 5 and int(e[4]) == 3, "a v0.9.23 save is offered, slot by slot")
+	check(Wiki._version() in ["v0.9.24", "v0.9.25", "v0.9.26", "v0.9.27", "v0.9.28", "v0.9.29", "v0.9.30", "v0.9.31", "v0.9.32", "v0.9.33", "v0.9.34", "v0.9.35", "v0.9.36", "v0.9.37", "v0.9.38", "v0.9.39"], "the guide is for this build")
 	var mm := (load("res://scenes/main_menu.tscn") as PackedScene).instantiate()
 	check((mm.get_node("Footer") as Label).text.begins_with(Wiki._version()), "the main menu says this build")
 	mm.free()
@@ -151,7 +151,7 @@ func _sets() -> void:
 	var G := GameState
 	G.new_game()
 	G.rng.seed = 9242
-	check(SetDB.SETS.size() == 10 and not SetDB.SETS.has("pit_boss") and not SetDB.SETS.has("steeple") and not SetDB.SETS.has("foundry") and not SetDB.SETS.has("thrift_shop") and not SetDB.SETS.has("cocktail_hour"), "ten sets: Pit Boss, Steeple Works, Foundry Rig, Thrift Shop and Cocktail Hour are retired")
+	check(SetDB.SETS.size() == 18 and not SetDB.SETS.has("pit_boss") and not SetDB.SETS.has("steeple") and not SetDB.SETS.has("foundry") and not SetDB.SETS.has("thrift_shop") and not SetDB.SETS.has("cocktail_hour"), "ten sets: Pit Boss, Steeple Works, Foundry Rig, Thrift Shop and Cocktail Hour are retired")
 	var lanes := {}
 	for i in 40:
 		var sp := G.random_set_piece("outskirts", 20.0)
@@ -163,7 +163,7 @@ func _sets() -> void:
 	G.stash.append(sp2)
 	G.lane_blueprints.append("rack")
 	check(G.can_reforge(sp2, "rack") == (G.item_lane(sp2) != "rack" and G.item_slot(sp2) == "chassis"), "v0.9.34: a set piece can be re-forged to another lane of its slot again")
-	check(SetDB.sets_at("tank_graveyard") == ["grease"] and SetDB.sets_at("junk_bazaar") == ["slow_cooker"], "a retired set's home is its survivor's second home")
+	check(SetDB.sets_at("tank_graveyard") == ["nutcracker", "grease"] and SetDB.sets_at("junk_bazaar") == ["slow_cooker"], "a retired set's home is its survivor's second home (v0.9.39: the Tank Graveyard is Nutcracker's too)")
 	# every ad's set agrees with its lanes in at least four slots
 	for a in BuildAds.ADS:
 		var sid := String(a["set"])

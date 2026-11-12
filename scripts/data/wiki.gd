@@ -625,7 +625,9 @@ static func _parts() -> String:
 
 static func _sets() -> String:
 	var L := PackedStringArray()
-	L.append("- **Ten sets** (v0.9.24; fifteen from v0.6.10: Pit Boss, Steeple Works, Foundry Rig, Thrift Shop and Cocktail Hour are retired, each into the other set of its style, which took its best line; their pieces, blueprints and ads in an old save become the survivor's, and their homes are the survivors' second homes). Every set has a piece for each of the seven slots. Wearing **2, 3 and 4 pieces** turns on its three bonuses, and every bonus works on **every fuel** (since v0.7.8). A piece is a normal part of its tier and slot with affixes of its own, and **its lane is fixed** (v0.9.24; it rolled a random lane before, which left a build's set and its lanes at odds): the Showroom's builds wear their set pieces on the lanes the pieces are.")
+	L.append("- **Eight sets outside the styles** (v0.9.39), eighteen sets in all. Hot Plate, Nutcracker, Walk-In Freezer, Potluck, Test Kitchen, Oven Mitts, Whole Hog and Last Call belong to no style and have no T5 effect: any build can wear them, each does one thing no other set does, and two of them (Whole Hog, Last Call) add no damage at all. They are listed after the style sets below. A build has six set slots beside its keystone, so a second set is paid for in pieces of the first: in the lab, giving up 2, 3 or 4 of a finished T5 build's own six pieces cost it about 0.7, 1.8 or 2.7 threat levels, and the six that deal damage were sized to give about that back on the builds they suit. Whole Hog and Last Call give back less, and pay in what comes home.")
+	L.append("- **Three of them need something burning** (v0.9.39): Oven Mitts' Cooked, Potluck and Test Kitchen count stacks on a mutant or fuel reactions, so they do nothing under the Flashpoint igniter, which lands a stack's whole burn at once. Hot Plate, Nutcracker and the Freezer work with it (Nutcracker best of all).")
+	L.append("- **Ten sets for the five styles** (v0.9.24; fifteen from v0.6.10: Pit Boss, Steeple Works, Foundry Rig, Thrift Shop and Cocktail Hour are retired, each into the other set of its style, which took its best line; their pieces, blueprints and ads in an old save become the survivor's, and their homes are the survivors' second homes). Every set has a piece for each of the seven slots. Wearing **2, 3 and 4 pieces** turns on its three bonuses, and every bonus works on **every fuel** (since v0.7.8). A piece is a normal part of its tier and slot with affixes of its own, and **its lane is fixed** (v0.9.24; it rolled a random lane before, which left a build's set and its lanes at odds): the Showroom's builds wear their set pieces on the lanes the pieces are.")
 	L.append("- **The 4-piece mechanics carry the set** (v0.9.24). The lab found a set worth about 0.6 threat levels and its stat lines no lever at all (doubling them moved a build 0.1), so the mechanics were raised instead: Grease Fire's kills explode for 6 stacks in a 120 px blast, Battered is +8% a stack up to +300% (and +150% close), Arc chains to 6 and chained stacks hit double, Critical Mass needs 30 stacks, Cold Start charges +60% a second to +200% and its chill is 30%, Still Hot is every other unit, and a Bandolier swap is +50% for 3 s. Mind that **Flashpoint** lands a stack's whole burn at once, so anything that counts the stacks *on* a mutant (Battered, Critical Mass, Hellmouth's endless burn, stacks outside the cone) does nothing with it; the Showroom says so on the ads it applies to.")
 	L.append("- **Where they drop:** set pieces come from salvage crates (%s of them) and elites (%s). A set piece found at a destination comes %s of the time from a set that drops there; the rest from any common set, and %s from a rare one." % [
 		_p(Balance.SET_CRATE_CHANCE, false), _p(Balance.ELITE_SET_CHANCE, false), _p(Balance.HOME_SET_CHANCE, false), _p(Balance.RARE_SET_CHANCE, false)])
@@ -645,6 +647,18 @@ static func _sets() -> String:
 				L.append("- **T5 pieces:** %s" % SetDB.flare_text(sid))
 			if SetDB.piece_text(sid) != "":
 				L.append("- **Every piece:** %s" % SetDB.piece_text(sid))
+	# v0.9.39: the sets outside the styles
+	for sid in SetDB.SETS:
+		var sd2: Dictionary = SetDB.SETS[sid]
+		if BUILDS.has(String(sd2.get("build", ""))):
+			continue
+		L.append("")
+		L.append("### %s" % sd2["name"])
+		L.append("Any build · all fuels · %s" % (("drops at the " + _dest(sd2["dest"])) if String(sd2["dest"]) != "" else "drops anywhere"))
+		for tier in [2, 3, 4]:
+			L.append("- **%d pieces:** %s" % [tier, sd2["bonus"][tier]["text"]])
+		if SetDB.piece_text(sid) != "":
+			L.append("- **Every piece:** %s" % SetDB.piece_text(sid))
 	return "\n".join(L)
 
 

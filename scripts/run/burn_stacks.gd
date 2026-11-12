@@ -15,6 +15,7 @@ var _born := PackedFloat64Array()       # when the entry was applied (aging fuel
 var _flags := PackedByteArray()         # v0.9.4: reactions already applied to the entry (FLAG_*)
 const FLAG_BURNOFF := 1
 const FLAG_TAR := 2
+const FLAG_PASSED := 4                  # v0.9.39: a stack Potluck's Patient Zero shared (it isn't shared again)
 var _head := 0
 var damage_sum := 0.0                   # sum over live stacks
 var stack_count := 0                    # live stacks
@@ -88,18 +89,18 @@ func aged_damage(now: float, rate: float, cap: float) -> float:
 ## [seconds_left, damage_per_stack, count] lots. Spreading copies these to
 ## neighbours, so the copies keep the time they had left instead of starting
 ## a fresh burn.
-func sample(share: float, now: float) -> Array:
+func sample(share: float, now: float, skip_flags := 0) -> Array:
 	var out := []
 	var acc := 0.0
 	for i in range(_head, _expiry.size()):
-		if _expiry[i] <= now:
+		if _expiry[i] <= now or (skip_flags != 0 and (_flags[i] & skip_flags) != 0):
 			continue
 		acc += _count[i] * share
 		var n := int(floor(acc + 0.0001))
 		if n > 0:
 			acc -= n
 			out.append([_expiry[i] - now, _damage[i] / maxf(1.0, float(_count[i])), n, _flags[i]])
-	if out.is_empty() and stack_count > 0 and share > 0.0:
+	if out.is_empty() and stack_count > 0 and share > 0.0 and skip_flags == 0:
 		var last := _expiry.size() - 1           # always pass on at least one stack
 		out.append([_expiry[last] - now, _damage[last] / maxf(1.0, float(_count[last])), 1, _flags[last]])
 	return out

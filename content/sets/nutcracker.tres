@@ -1,0 +1,109 @@
+[gd_resource type="Resource" script_class="SetDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/content/set_bonus_def.gd" id="1_bonus"]
+
+[ext_resource type="Script" path="res://scripts/content/set_piece_def.gd" id="2_piece"]
+
+[ext_resource type="Script" path="res://scripts/content/set_def.gd" id="3_set"]
+
+[sub_resource type="Resource" id="Bonus_2"]
+script = ExtResource("1_bonus")
+text = "A broken shield drops Chemicals and broken armor drops Scrap; +40% vs shields and armor"
+stat_1 = "breaker_pct"
+amount_1 = 0.4
+nc_drop = 1.0
+
+[sub_resource type="Resource" id="Bonus_3"]
+script = ExtResource("1_bonus")
+text = "A shell that breaks bursts: 60% of it comes off the same shell of mutants within 120 px"
+nc_burst = 0.6
+nc_radius = 120.0
+
+[sub_resource type="Resource" id="Bonus_4"]
+script = ExtResource("1_bonus")
+text = "CRACK: the burst is 120%, and a shell a burst breaks bursts too"
+nc_burst = 1.2
+nc_chain = 1.0
+
+[sub_resource type="Resource" id="Piece_line"]
+script = ExtResource("2_piece")
+id = "nutcracker_line"
+display_name = "Lever Line"
+description = "Mechanical advantage, in a hose."
+cost = 1200
+flow = 16.0
+hose_color = Color(1.0, 0.82, 0.48, 1)
+lane = "gusher"
+
+[sub_resource type="Resource" id="Piece_nozzle"]
+script = ExtResource("2_piece")
+id = "nutcracker_nozzle"
+display_name = "Cracker Jaw"
+slot = "nozzle"
+description = "Finds the seam."
+cost = 1200
+art = "part_nozzle_fan"
+lane = "bloom"
+
+[sub_resource type="Resource" id="Piece_chassis"]
+script = ExtResource("2_piece")
+id = "nutcracker_chassis"
+display_name = "Hinge Frame"
+slot = "chassis"
+description = "Squeaks before it bites."
+cost = 1200
+art = "part_chassis_twin"
+lane = "rack"
+
+[sub_resource type="Resource" id="Piece_pump"]
+script = ExtResource("2_piece")
+id = "nutcracker_pump"
+display_name = "Squeeze Pump"
+slot = "pump"
+description = "Slow, then all at once."
+cost = 1200
+art = "part_pump_bilge"
+lane = "booster"
+
+[sub_resource type="Resource" id="Piece_igniter"]
+script = ExtResource("2_piece")
+id = "nutcracker_igniter"
+display_name = "Shell Spark"
+slot = "igniter"
+description = "For what's inside."
+cost = 1200
+burn_pct = 0.2
+art = "part_igniter_flare"
+lane = "stoker"
+
+[sub_resource type="Resource" id="Piece_filter"]
+script = ExtResource("2_piece")
+id = "nutcracker_filter"
+display_name = "Husk Sieve"
+slot = "filter"
+description = "Keeps the bits out."
+cost = 1200
+potency_pct = 0.18
+art = "part_filter_charcoal"
+lane = "distiller"
+
+[sub_resource type="Resource" id="Piece_shroud"]
+script = ExtResource("2_piece")
+id = "nutcracker_shroud"
+display_name = "Shell Guard"
+slot = "shroud"
+description = "Made of the last one."
+cost = 1200
+art = "part_shroud_radiator"
+lane = "vent"
+
+[resource]
+script = ExtResource("3_set")
+id = "nutcracker"
+display_name = "Nutcracker"
+color = Color(1.0, 0.82, 0.48, 1)
+drops_at = "tank_graveyard"
+pieces = Array[ExtResource("2_piece")]([SubResource("Piece_line"), SubResource("Piece_nozzle"), SubResource("Piece_chassis"), SubResource("Piece_pump"), SubResource("Piece_igniter"), SubResource("Piece_filter"), SubResource("Piece_shroud")])
+bonus_2 = SubResource("Bonus_2")
+bonus_3 = SubResource("Bonus_3")
+bonus_4 = SubResource("Bonus_4")

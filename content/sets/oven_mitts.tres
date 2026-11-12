@@ -1,0 +1,105 @@
+[gd_resource type="Resource" script_class="SetDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/content/set_bonus_def.gd" id="1_bonus"]
+
+[ext_resource type="Script" path="res://scripts/content/set_piece_def.gd" id="2_piece"]
+
+[ext_resource type="Script" path="res://scripts/content/set_def.gd" id="3_set"]
+
+[sub_resource type="Resource" id="Bonus_2"]
+script = ExtResource("1_bonus")
+text = "The pig heals 1 HP each time the threat level rises"
+om_heal = 1.0
+
+[sub_resource type="Resource" id="Bonus_3"]
+script = ExtResource("1_bonus")
+text = "COOKED: a mutant carrying 30 or more stacks does no damage when it reaches you"
+om_cooked = 30.0
+
+[sub_resource type="Resource" id="Bonus_4"]
+script = ExtResource("1_bonus")
+text = "SECOND WIND: once a run, a hit that would kill you leaves you at 3 HP with full armor and lights everything near the truck"
+om_wind = 3.0
+
+[sub_resource type="Resource" id="Piece_line"]
+script = ExtResource("2_piece")
+id = "oven_mitts_line"
+display_name = "Quilted Line"
+description = "Padded where it counts."
+cost = 1200
+flow = 16.0
+hose_color = Color(1.0, 0.7, 0.28, 1)
+lane = "gusher"
+
+[sub_resource type="Resource" id="Piece_nozzle"]
+script = ExtResource("2_piece")
+id = "oven_mitts_nozzle"
+display_name = "Mitt Nozzle"
+slot = "nozzle"
+description = "Hold the hot end."
+cost = 1200
+art = "part_nozzle_fan"
+lane = "bloom"
+
+[sub_resource type="Resource" id="Piece_chassis"]
+script = ExtResource("2_piece")
+id = "oven_mitts_chassis"
+display_name = "Pot Holder"
+slot = "chassis"
+description = "Holds pots. And tanks."
+cost = 1200
+art = "part_chassis_twin"
+lane = "rack"
+
+[sub_resource type="Resource" id="Piece_pump"]
+script = ExtResource("2_piece")
+id = "oven_mitts_pump"
+display_name = "Apron Pump"
+slot = "pump"
+description = "Ties at the back."
+cost = 1200
+art = "part_pump_bilge"
+lane = "booster"
+
+[sub_resource type="Resource" id="Piece_igniter"]
+script = ExtResource("2_piece")
+id = "oven_mitts_igniter"
+display_name = "Pilot Thumb"
+slot = "igniter"
+description = "Singed, not burnt."
+cost = 1200
+burn_pct = 0.2
+art = "part_igniter_flare"
+lane = "stoker"
+
+[sub_resource type="Resource" id="Piece_filter"]
+script = ExtResource("2_piece")
+id = "oven_mitts_filter"
+display_name = "Trivet Filter"
+slot = "filter"
+description = "Takes the heat."
+cost = 1200
+potency_pct = 0.18
+art = "part_filter_charcoal"
+lane = "distiller"
+
+[sub_resource type="Resource" id="Piece_shroud"]
+script = ExtResource("2_piece")
+id = "oven_mitts_shroud"
+display_name = "Oven Door"
+slot = "shroud"
+description = "Don't open it to check."
+cost = 1200
+art = "part_shroud_radiator"
+lane = "vent"
+
+[resource]
+script = ExtResource("3_set")
+id = "oven_mitts"
+display_name = "Oven Mitts"
+color = Color(1.0, 0.7, 0.28, 1)
+drops_at = "rust_flats"
+pieces = Array[ExtResource("2_piece")]([SubResource("Piece_line"), SubResource("Piece_nozzle"), SubResource("Piece_chassis"), SubResource("Piece_pump"), SubResource("Piece_igniter"), SubResource("Piece_filter"), SubResource("Piece_shroud")])
+bonus_2 = SubResource("Bonus_2")
+bonus_3 = SubResource("Bonus_3")
+bonus_4 = SubResource("Bonus_4")
