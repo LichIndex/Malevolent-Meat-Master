@@ -20,6 +20,7 @@ var aim_deg := 0.0
 var rig: GunRig
 var thrower: Flamethrower
 
+var death_save := Callable()         # LAB (sets0938): Oven Mitts: asked when the pig would die; true = it doesn't
 var armor_delay := 0.0               # LAB (sets0938): Oven Mitts: the armor's wait after a hit (0 = the usual)
 var _armor_wait := 0.0
 var _hurt_t := 0.0
@@ -163,6 +164,8 @@ func _absorb(amount: int) -> bool:
 			hp -= 1
 	if hp <= 0:
 		hp = 0
+		if death_save.is_valid() and death_save.call():
+			return soaked
 		call_deferred("_die")
 	return soaked
 

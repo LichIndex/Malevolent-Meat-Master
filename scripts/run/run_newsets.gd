@@ -283,13 +283,13 @@ func _potluck() -> void:
 	if on("pk_zero") and top != null and top_n >= 8:
 		var from_now: float = top.local_clock(run.clock)
 		for k in top.burns:
-			var lots: Array = top.burns[k].sample(minf(1.0, v("pk_zero")), from_now)
+			var lots: Array = top.burns[k].sample(minf(1.0, v("pk_zero")), from_now, BurnStacks.FLAG_PASSED)      # (a shared stack isn't shared again: it ran away)
 			if lots.is_empty():
 				continue
 			for o in run.effects._nearest(top.position, 12, v("pk_zero_reach", 120.0), {top: true}):
 				var now: float = o.local_clock(run.clock)
 				for lot in lots:
-					o.add_stacks(int(k), float(lot[1]), int(lot[2]), now + float(lot[0]))
+					o.add_stacks(int(k), float(lot[1]), int(lot[2]), now + float(lot[0]), -1.0, int(lot[3]) | BurnStacks.FLAG_PASSED)
 					_count("zero", int(lot[2]))
 				if on("pk_react"):
 					run.reactions.landed(o, int(k))
@@ -306,6 +306,13 @@ func on_kill(e, center: Vector2) -> void:
 	if on("tw_boss") and e.boss:
 		trophy = minf(v("tw_cap", 1.0), trophy + v("tw_boss"))
 		_count("trophy_boss")
+	if on("tw_feast") and e.boss:               # a boss down: every tank and the armor refilled, some health back
+		var th = run.player.thrower
+		for i in th.tanks.size():
+			th.refill(i, 99999.0)
+		run.player.temp_hp = run.player.temp_max
+		run.player.hp = mini(Balance.PLAYER_MAX_HP + int(run.lo.get("bonus_hp", 0)), run.player.hp + int(v("tw_feast")))
+		_count("feast")
 	if on("cv_pass"):
 		var lc: float = e.local_clock(run.clock)
 		var best = null
@@ -333,6 +340,30 @@ func on_kill(e, center: Vector2) -> void:
 		var k0: int = e.burns.keys()[0]
 		run.effects.blast(center, v("fz_radius", 100.0), k0, float(e.max_pools["health"]) * v("fz_shatter"), Color("9fe8ff"))
 		_count("shatter")
+
+
+## Oven Mitts: the pig heals as the threat rises.
+func level_up() -> void:
+	if on("om_heal") and run.player != null and run.player.alive:
+		var cap: int = Balance.PLAYER_MAX_HP + int(run.lo.get("bonus_hp", 0))
+		if run.player.hp < cap:
+			run.player.hp = mini(cap, run.player.hp + int(v("om_heal")))
+			_count("heal")
+
+
+var _wind_used := false
+
+
+## Oven Mitts: SECOND WIND: the first time the pig would die in a run it doesn't.
+func death_save() -> bool:
+	if not on("om_wind") or _wind_used:
+		return false
+	_wind_used = true
+	run.player.hp = int(v("om_wind"))
+	run.player.temp_hp = run.player.temp_max
+	run._on_burst(int(v("om_wind_stacks", 12.0)), 190.0)
+	_count("wind")
+	return true
 
 
 ## A mutant reached the pig. True: the hit does nothing (Oven Mitts).

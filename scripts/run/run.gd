@@ -184,6 +184,7 @@ func _ready() -> void:
 	player.position = Balance.PLAYER_POS
 	player.setup(lo)
 	player.armor_delay = ns.v("om_delay")
+	player.death_save = ns.death_save
 	player.rng.seed = rng.seed ^ 0xb0b5      # v0.6.2: Burning Man rolls on the run's seed
 	world.add_child(player)
 	player.thrower.units_fired.connect(_on_units_fired)
@@ -312,6 +313,7 @@ func _combat(delta: float) -> void:
 	threat = elapsed / Balance.THREAT_INTERVAL
 	if int(threat) > threat_level:
 		threat_level = int(threat)
+		ns.level_up()
 		_banner("THREAT LEVEL %d" % threat_level, UITheme.HOT, 1.4)
 		_sfx("threat_up", -2.0, 0.0)
 		if threat_level > EndgameDB.INFESTED_FROM and not gauntlet:
@@ -362,7 +364,7 @@ func _combat(delta: float) -> void:
 	if state == State.EXTRACTING:
 		extract_timer -= delta
 		_engine(delta)
-		if not horned and not extract_quiet and extract_timer <= Balance.HOT_WINDOW:
+		if not horned and not extract_quiet and extract_timer <= ns.v("lc_window", Balance.HOT_WINDOW):
 			_horn()                                   # v0.9.25: the last HOT_WINDOW s: all in
 		if extract_timer <= 0.0:
 			if ns.encore():                       # LAB: Last Call: the horn again, another 30 s
@@ -528,7 +530,7 @@ func _boss_blow(e: Enemy, delta: float) -> void:
 	e.blow_t -= delta
 	if e.blow_t > 0.0:
 		return
-	e.blow_t = Balance.BOSS_HIT_EVERY
+	e.blow_t = Balance.BOSS_HIT_EVERY * (1.0 + ns.v("tw_guard"))      # LAB: Trophy Wall: a boss at the truck strikes slower
 	if not sim:
 		_shake = 22.0
 	player.take_hit(Balance.BOSS_HIT)
@@ -1334,7 +1336,7 @@ func _extraction_complete() -> void:
 	state = State.EXTRACTED
 	if ns.on("wh_tail"):                     # LAB (Whole Hog 4): a crate for every boss killed, a step better than the run's
 		for i in boss_kills:
-			salvage.append(GameState.random_salvage(threat + 6.0, _quality_bonus() + 1.0, dest_id))
+			salvage.append(GameState.random_salvage(threat, _quality_bonus() + 2.0, dest_id))      # (the run's tier, a better quality)
 			ns._count("tail")
 	player.thrower.stop()
 	if sim:

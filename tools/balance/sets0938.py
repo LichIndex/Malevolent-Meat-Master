@@ -21,7 +21,7 @@ RESULTS = Path(__file__).resolve().parent / "results"
 PROCS = int(os.environ.get("LAB_PROCS", "2"))
 SLOTS = ["line", "nozzle", "chassis", "pump", "igniter", "filter", "shroud"]
 STILL = [8, 8, [["drip_feeder", 3], ["drip_feeder", 3], ["potency_mixer", 3], ["thickener", 3]]]
-START = 20.0
+START = float(os.environ.get("LAB_START", "20"))
 CAP = START * 30.0 + 3600.0
 BUILDS = ["deep_fryer_thermite", "grease_hooch", "meltdown_napalm", "arc_lancer", "hellmouth_furnace", "boiler_room_fryer",
           "glacier_rad", "slow_cooker", "bandolier_juggler", "moonshine_run_lard"]
@@ -57,6 +57,33 @@ SETS.update({
     "one_pot_b": {2: {"op_cap": 0.5}, 3: {"op_dmg": 0.6}, 4: {"op_floor": 1}},
     "freezer_b": {2: {"fz_chill": 0.05, "fz_cap": 0.35}, 3: {"fz_freeze": 0.75, "fz_freeze_cd": 8}, 4: {"fz_shatter": 0.2, "fz_radius": 100, "fz_kill": 0.1}},
 })
+SETS.update({      # round 4: toward the yardstick (+0.7 / +1.8 / +2.7 at 2 / 3 / 4 pieces)
+    "nut1": {2: {"nc_drop": 1, "_stats": {"breaker_pct": 0.25}}, 3: {"nc_burst": 0.45, "nc_radius": 120}, 4: {"nc_burst": 1.0, "nc_chain": 1}},
+    "nut2": {2: {"nc_drop": 1, "_stats": {"breaker_pct": 0.4}}, 3: {"nc_burst": 0.6, "nc_radius": 120}, 4: {"nc_burst": 1.2, "nc_chain": 1}},
+    "fz1": {2: {"fz_chill": 0.05, "fz_cap": 0.35}, 3: {"fz_freeze": 1.5, "fz_freeze_cd": 6}, 4: {"fz_shatter": 0.3, "fz_radius": 100, "fz_kill": 0.15}},
+    "fz2": {2: {"fz_chill": 0.06, "fz_cap": 0.4}, 3: {"fz_freeze": 2.0, "fz_freeze_cd": 6}, 4: {"fz_shatter": 0.4, "fz_radius": 100, "fz_kill": 0.2}},
+    "tk1": {2: {"tk_pop": 0.1}, 3: {"tk_pop": 0.2, "tk_pair": 1, "tk_cd": 0.5}, 4: {"tk_pop": 0.3, "tk_chain": 2, "tk_chain_reach": 150}},
+    "tk2": {2: {"tk_pop": 0.15}, 3: {"tk_pop": 0.3, "tk_pair": 1, "tk_cd": 0.5}, 4: {"tk_pop": 0.45, "tk_chain": 2, "tk_chain_reach": 150}},
+    "hp1": {2: {"hp_patch": 4, "hp_radius": 80, "hp_seconds": 4, "hp_always": 1}, 3: {"hp_patch": 8, "hp_slow": 0.3}, 4: {"hp_patch": 12, "hp_join": 1}},
+    "hp2": {2: {"hp_patch": 8, "hp_radius": 80, "hp_seconds": 4, "hp_always": 1}, 3: {"hp_patch": 16, "hp_slow": 0.3}, 4: {"hp_patch": 24, "hp_join": 1}},
+    "pk1": {2: {"pk_pass": 2, "pk_touch": 10}, 3: {"pk_pass": 4, "pk_touch": 40}, 4: {"pk_zero": 0.25, "pk_zero_reach": 150}},
+    "pk2": {2: {"pk_pass": 4, "pk_touch": 10}, 3: {"pk_pass": 8, "pk_touch": 40}, 4: {"pk_zero": 0.4, "pk_zero_reach": 150}},
+    "pk3": {2: {"pk_pass": 4, "pk_touch": 10}, 3: {"pk_pass": 8, "pk_touch": 40}, 4: {"pk_zero": 0.4, "pk_zero_reach": 150}},
+    "pk4": {2: {"pk_pass": 6, "pk_touch": 10}, 3: {"pk_pass": 12, "pk_touch": 40}, 4: {"pk_zero": 0.6, "pk_zero_reach": 150}},
+    "om1": {2: {"om_heal": 1}, 3: {"om_cooked": 30}, 4: {"om_wind": 3}},
+    "om2": {2: {"om_heal": 1}, 3: {"om_cooked": 12}, 4: {"om_wind": 3}},
+    "tw1": {2: {"tw_boss": 0.25, "tw_cap": 1.0}, 3: {"tw_feast": 2}, 4: {"tw_guard": 1.0}},
+    "wh_p1": dict(SETS["whole_hog"]), "wh_p2": dict(SETS["whole_hog"]),
+    "lc1": {2: {"lc_meat": 4, "lc_window": 15}, 3: {"lc_noheat": 1}, 4: {"lc_encore": 1}},
+})
+SETS.update({      # round 6: the proposed numbers, measured as proposed
+    "nutF": {2: {"nc_drop": 1, "_stats": {"breaker_pct": 0.4}}, 3: {"nc_burst": 0.6, "nc_radius": 120}, 4: {"nc_burst": 1.2, "nc_chain": 1}},
+    "fzF": {2: {"fz_chill": 0.06, "fz_cap": 0.4}, 3: {"fz_freeze": 2.0, "fz_freeze_cd": 6}, 4: {"fz_shatter": 0.3, "fz_radius": 100, "fz_kill": 0.15}},
+    "tkF": {2: {"tk_pop": 0.05}, 3: {"tk_pop": 0.14, "tk_pair": 1, "tk_cd": 0.5}, 4: {"tk_pop": 0.23, "tk_chain": 2, "tk_chain_reach": 150}},
+    "hpF": {2: {"hp_patch": 8, "hp_radius": 80, "hp_seconds": 4, "hp_always": 1}, 3: {"hp_patch": 16, "hp_slow": 0.3}, 4: {"hp_patch": 24, "hp_join": 1}},
+    "pkF": {2: {"pk_pass": 5, "pk_touch": 10}, 3: {"pk_pass": 10, "pk_touch": 40}, 4: {"pk_zero": 0.5, "pk_zero_reach": 150}},
+})
+PIECE = {"wh_p1": 1.0, "wh_p2": 2.0, "nutF": 0.5, "hpF": 1.0}        # candidate -> the plain per-piece bonus's size (SET_BONUS_MULT; 0 = none)
 JUGGLE = {"juggle": 1.5}
 BOT = {"hot_plate": {"paint": True}, "test_kitchen_b": JUGGLE, "test_kitchen_j": JUGGLE}
 RULES4 = {"trophy": {"BOSS_EVERY": 4}, "trophy_b": {"BOSS_EVERY": 4}}         # rules a set's 4-piece changes
@@ -134,11 +161,12 @@ def overrides(ad, set_id, n_new, blank_old=False):
     ov = {"sets": {car: {}}, "rules": {}}
     for t in (2, 3, 4):
         mech = dict(SETS[set_id][t]) if set_id else {}
-        ov["sets"][car][str(t)] = {"_replace": True, "mechanics": mech}
+        stats = mech.pop("_stats", {})
+        ov["sets"][car][str(t)] = {"_replace": True, "mechanics": mech, "stats": stats}
     if blank_old:
         ov["sets"][ad["set"]] = {str(t): {"_replace": True, "mechanics": {}} for t in (2, 3, 4)}
     bal = json.loads((WORK.parent / "ads.json").read_text())["rules"]
-    mult = dict(bal["SET_BONUS_MULT"]); mult[car] = 0.0
+    mult = dict(bal["SET_BONUS_MULT"]); mult[car] = float(PIECE.get(set_id, 0.0))
     fx = {k: v for k, v in bal["T5FX"].items() if k != car}
     if blank_old:
         mult[ad["set"]] = 0.0
@@ -246,7 +274,7 @@ def main(argv):
         for b in BUILDS:
             ad = ads()[b]
             for sid in names:
-                for cfg in (["old6"] if sid == "" else ["n4", "n2"]):
+                for cfg in (["old6"] if sid == "" else ["n4", "n3", "n2"]):
                     n = 0 if cfg == "old6" else int(cfg[1:])
                     for sd in seeds:
                         js.append(job(f"{tag}_{b}__{sid or 'base'}__{cfg}_{sd}", kit(ad, n), sd, ad["dest"], overrides(ad, sid, n), BOT.get(sid),
