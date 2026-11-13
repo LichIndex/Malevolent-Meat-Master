@@ -18,6 +18,7 @@ var any := false
 var keys := {}                        # mechanic -> [tank indexes that carry it]
 var counts := {}                      # what went off this run (the lab reads it)
 var negated := 0
+var fired := {}                       # tank -> units fired (the lab reads which fuel a build really burns)
 var _sec := 0.0                       # the once-a-second rules
 # per-rule state
 var _grease_acc := 0.0
@@ -44,6 +45,12 @@ var _temper_units := 0                # round 3
 var _kick_units := 0
 var _kick_now := false
 var _static_t := 0.0
+var _thin_acc := 0.0                  # round 5
+var _storm_t := 0.0                   # round 6
+var _field_t := 0.0
+var _rocket_t := 0.0
+var _auto_t := 0.0                    # round 7
+var _gout_t := 0.0                    # round 8
 
 
 func _init(r) -> void:
@@ -61,6 +68,18 @@ func _init(r) -> void:
 		var p: Dictionary = tanks[k]
 		p["mult_shield"] = maxf(float(p["mult_shield"]), tv(k, "x_floor"))
 		p["mult_armor"] = maxf(float(p["mult_armor"]), tv(k, "x_floor"))
+	for k in keys.get("x_floor_armor", []):
+		tanks[k]["mult_armor"] = maxf(float(tanks[k]["mult_armor"]), tv(k, "x_floor_armor"))
+	for k in keys.get("x_floor_health", []):
+		tanks[k]["mult_health"] = maxf(float(tanks[k]["mult_health"]), tv(k, "x_floor_health"))
+	for k in keys.get("x_armor_mult", []):
+		tanks[k]["mult_armor"] = float(tanks[k]["mult_armor"]) * (1.0 + tv(k, "x_armor_mult"))
+	for k in keys.get("x_longburn", []):                     # round 6: Lard keeps the other tank's fuel lit longer
+		for i in tanks.size():
+			if i != k:
+				tanks[i]["burn"] = float(tanks[i]["burn"]) * (1.0 + tv(k, "x_longburn"))
+	for k in keys.get("x_floor_shield", []):
+		tanks[k]["mult_shield"] = maxf(float(tanks[k]["mult_shield"]), tv(k, "x_floor_shield"))
 	for k in keys.get("x_floor_h", []):
 		var p2: Dictionary = tanks[k]
 		p2["mult_health"] = maxf(float(p2["mult_health"]), tv(k, "x_floor_h"))
@@ -89,6 +108,8 @@ func _count(id: String, n := 1) -> void:
 
 func summary() -> String:
 	var out := PackedStringArray()
+	for t in fired:
+		out.append("u%d:%d" % [int(t), int(fired[t])])
 	for k in counts:
 		out.append("%s:%d" % [k, int(counts[k])])
 	return "|".join(out)
@@ -110,6 +131,11 @@ func _mults(tank: int) -> Dictionary:
 
 func _shelled(e) -> bool:
 	return float(e.pools["shield"]) > 0.0 or float(e.pools["armor"]) > 0.0
+
+
+## The fuel is on the mutant, or hit it in the last moments (a flashed volley leaves no stacks).
+func _touched(e, tank: int, within := 1.5) -> bool:
+	return _stacks(e, tank) > 0 or run.clock - float(e.get_meta("lf%d" % tank, -99.0)) <= within
 
 
 func _stacks(e, tank: int) -> int:
@@ -155,6 +181,12 @@ func free_unit(th) -> bool:
 		return true
 	if has(t, "x_chaser") and _chaser_units > 0:             # Hooch: the chaser is on the house
 		return true
+	var tn := tk("x_thin")                                   # round 5: Lard thins the other tank's fuel: part of it is free
+	if tn >= 0 and t != tn:
+		_thin_acc += tv(tn, "x_thin")
+		if _thin_acc >= 1.0:
+			_thin_acc -= 1.0
+			return true
 	return false
 
 
@@ -166,6 +198,15 @@ func unit_heat(th, h: float) -> float:
 		h *= 1.0 + tv(t, "x_redline_heat", 0.25)
 	if has(t, "x_gusher") and tv(t, "x_gusher_cool") > 0.0:  # round 3: Lard runs too cool to heat the gun
 		return 0.0
+	if has(t, "x_cold"):                                     # round 5: Ion Gel adds no heat
+		return 0.0
+	if has(t, "x_forge"):
+		h *= 1.0 + tv(t, "x_forge_heat", 0.2)
+	if has(t, "x_mitt"):                                     # Fryer Oil runs cooler in the mitt
+		h *= tv(t, "x_mitt_heat", 0.5)
+	var cl := tk("x_cool")                                   # Lard in a tank keeps the whole gun cooler
+	if cl >= 0:
+		h *= 1.0 - tv(cl, "x_cool")
 	return h
 
 
@@ -212,7 +253,19 @@ func bot_ride(th) -> bool:
 
 
 func bot_hot(th) -> bool:
-	return has(th.active, "x_redline") or has(th.active, "x_sink")
+	return has(th.active, "x_redline") or has(th.active, "x_sink") or has(th.active, "x_forge") or has(th.active, "x_mitt")
+
+
+## The lab's pilot: how much more a tank is worth than its multipliers say.
+func bot_value(tank: int) -> float:
+	if has(tank, "x_shred"):
+		return tv(tank, "x_shred_bot", 3.0)
+	return 1.0
+
+
+## The lab's pilot: swap back and forth (a rule pays for alternating).
+func bot_alternate() -> bool:
+	return keys.has("x_ignite")
 
 
 func on_dry(th) -> void:
@@ -275,6 +328,60 @@ func frame(delta: float) -> void:
 				for o in run.effects._nearest(near[0].position, int(tv(k, "x_static_arcs", 3.0)), 160.0, {near[0]: true}):
 					_give(o, k, int(tv(k, "x_static")))
 				_count("static")
+	k = tk("x_storm")                                        # round 6: Ion Gel: the line throws a storm on its own
+	if k >= 0:
+		_storm_t += delta
+		if _storm_t >= tv(k, "x_storm_s", 4.0):
+			var got := _around(run.player.muzzle_position(), tv(k, "x_storm_r", 320.0))
+			if not got.is_empty():
+				_storm_t = 0.0
+				for e in got:
+					_give(e, k, int(tv(k, "x_storm")))
+					e.stun = maxf(e.stun, tv(k, "x_storm_stun", 0.5) * (0.5 if e.boss else 1.0))
+					e.last_hit = run.clock
+				_count("storm")
+	k = tk("x_autorocket")                                   # round 7: Hooch: the line fires a rocket on its own
+	if k >= 0:
+		_auto_t += delta
+		if _auto_t >= tv(k, "x_autorocket_s", 3.0):
+			var inr := _around(run.player.muzzle_position(), float(run.lo["range"]))
+			if not inr.is_empty():
+				_auto_t = 0.0
+				var best = inr[0]
+				var bn := -1
+				for e in inr:
+					var c := _around(e.position + e.hit_offset, tv(k, "x_autorocket_r", 130.0)).size()
+					if c > bn:
+						bn = c
+						best = e
+				for o in _around(best.position + best.hit_offset, tv(k, "x_autorocket_r", 130.0)):
+					_give(o, k, int(tv(k, "x_autorocket")))
+					o.stun = maxf(o.stun, tv(k, "x_autorocket_stun") * (0.5 if o.boss else 1.0))
+					o.last_hit = run.clock
+				_count("autorocket")
+	k = tk("x_gout")                                         # round 8: Lard: the feed coughs grease over the cone
+	if k >= 0:
+		_gout_t += delta
+		if _gout_t >= tv(k, "x_gout_s", 5.0):
+			var half_a := deg_to_rad(float(run.lo["cone"]) * 0.5) * 1.5
+			var inc := _in_cone(run.player.muzzle_position(), run.player.aim_radians(), half_a, float(run.lo["range"]))
+			if not inc.is_empty():
+				_gout_t = 0.0
+				for e in inc:
+					e.set_meta("gout", run.clock + tv(k, "x_gout_len", 2.0))
+					_give(e, k, int(tv(k, "x_gout_stacks", 4.0)))
+				_count("gout")
+	k = tk("x_field")                                        # Ion Gel: a field around the pig
+	if k >= 0:
+		_field_t += delta
+		if _field_t >= tv(k, "x_field_s", 3.0):
+			var got2 := _around(_pig(), tv(k, "x_field_r", 160.0))
+			if not got2.is_empty():
+				_field_t = 0.0
+				for e in got2:
+					_give(e, k, int(tv(k, "x_field")))
+					e.stun = maxf(e.stun, tv(k, "x_field_stun", 0.5) * (0.5 if e.boss else 1.0))
+				_count("field", got2.size())
 	if _glob_units > 0 and not (firing and has(a, "x_glob")):
 		_glob_t += delta
 	if _pulse_units > 0 and not (firing and has(a, "x_pulse")):
@@ -283,6 +390,9 @@ func frame(delta: float) -> void:
 
 # ======================================================================= a volley
 func half(tank: int, h: float) -> float:
+	var w := tk("x_wide")                                    # round 6: Lard greases the nozzle for every fuel
+	if w >= 0:
+		h *= 1.0 + tv(w, "x_wide")
 	if has(tank, "x_lance"):
 		return h / 3.0
 	if has(tank, "x_basket"):
@@ -293,6 +403,9 @@ func half(tank: int, h: float) -> float:
 
 
 func reach(tank: int, r: float) -> float:
+	var w := tk("x_wide")
+	if w >= 0:
+		r *= 1.0 + tv(w, "x_wide") * 0.5
 	if has(tank, "x_lance"):
 		return r * (1.0 + tv(tank, "x_lance_range", 0.4))
 	if has(tank, "x_basket"):
@@ -331,6 +444,12 @@ func volley_mult(tank: int, units: int) -> float:
 		_rad_fire_t = run.clock
 	if has(tank, "x_sink") and th.heat >= th.heat_cap * 0.5:
 		m *= 1.0 + tv(tank, "x_sink_bonus")
+	if has(tank, "x_forge"):                                 # round 5: the hotter the gun, the harder Thermite hits
+		m *= 1.0 + tv(tank, "x_forge") * th.heat / maxf(1.0, th.heat_cap)
+	if has(tank, "x_mitt") and th.heat >= th.heat_cap * 0.7:
+		m *= 1.0 + tv(tank, "x_mitt")
+	if has(tank, "x_overcharge") and float(th.fuel[tank]) >= float(th.tanks[tank]["capacity"]) * 0.5:
+		m *= 1.0 + tv(tank, "x_overcharge")                  # Ion Gel from the top half of the tank is overcharged
 	if _temper_units > 0:                                    # round 3: Thermite: the gun is tempered by the armor it melted
 		m *= 1.0 + tv(tk("x_temper"), "x_temper")
 		_temper_units -= units
@@ -493,8 +612,21 @@ func born(tank: int, lc: float) -> float:
 
 ## The stacks landed on e (n of them).
 func landed(e, tank: int, n: int, lc: float, burn_s: float) -> void:
+	e.set_meta("lf%d" % tank, run.clock)
+	if has(tank, "x_slip1") and run.clock - float(e.get_meta("slip1", -99.0)) >= tv(tank, "x_slip1_cd", 6.0):
+		e.set_meta("slip1", run.clock)                       # round 7: Lard takes its feet away (again every few seconds)
+		e.stun = maxf(e.stun, tv(tank, "x_slip1") * (0.4 if e.boss else 1.0))
+	if has(tank, "x_sick") and not e.has_meta("sick_t"):
+		e.set_meta("sick_t", run.clock)
 	if has(tank, "x_fresh") and e.burns.has(tank):           # Napalm never dries
 		e.burns[tank].refresh(lc, burn_s)
+	var ig := tk("x_ignite")                                 # round 5: Lard takes the next fuel's flame
+	if ig >= 0 and tank != ig:
+		var ln := _stacks(e, ig)
+		if ln > 0:
+			e.burns[ig].clear()
+			_give(e, tank, int(ln * tv(ig, "x_ignite")), 1.0, false)
+			_count("ignite", ln)
 	if has(tank, "x_fresh") and tv(tank, "x_fresh_per") > 0.0:
 		e.set_meta("fresh", int(e.get_meta("fresh", 0)) + n)
 	if has(tank, "x_bowl") and run.clock - float(e.get_meta("bowl", -99.0)) >= tv(tank, "x_bowl_cd", 2.0) and not e.boss:
@@ -549,10 +681,37 @@ func after_volley(tank: int, hits: Array, units: int) -> void:
 			_give(o, tank, n3)
 		if not got.is_empty():
 			_count("gsplash", got.size())
+	if has(tank, "x_sparks") and not hits.is_empty():        # round 6: Thermite on armor throws sparks behind
+		var skip := {}
+		for e in hits:
+			skip[e] = true
+		var thrown := 0
+		for e in hits:
+			if float(e.pools["armor"]) <= 0.0 or thrown >= 6:
+				continue
+			thrown += 1
+			for o in run.effects._nearest(e.position, int(tv(tank, "x_sparks_n", 2.0)), tv(tank, "x_sparks_r", 130.0), skip):
+				_give(o, tank, int(maxf(1.0, units * tv(tank, "x_sparks"))))
+				skip[o] = true
+		if thrown > 0:
+			_count("sparks", thrown)
+	if has(tank, "x_rocket") and not hits.is_empty():        # Hooch: every few seconds of fire, a rocket at the far end
+		_rocket_t += units / maxf(1.0, float(run.player.thrower.flow))
+		if _rocket_t >= tv(tank, "x_rocket_s", 3.0):
+			_rocket_t = 0.0
+			var far = hits[0]
+			for e in hits:
+				if e.position.x > far.position.x:
+					far = e
+			for o in _around(far.position + far.hit_offset, tv(tank, "x_rocket_r", 110.0)):
+				_give(o, tank, int(tv(tank, "x_rocket")))
+				o.last_hit = run.clock
+			_count("rocket")
 	if _kick_now and has(tank, "x_kick"):
 		_kick_now = false
 		for e in hits:
 			_give(e, tank, int(tv(tank, "x_kick")))
+			e.stun = maxf(e.stun, tv(tank, "x_kick_stun") * (0.5 if e.boss else 1.0))
 		_count("kick")
 	if has(tank, "x_cap") and _cap >= 1.0 and not hits.is_empty():      # Ion Gel: the capacitor lets go
 		var n2 := int(_cap)
@@ -573,6 +732,8 @@ func enemy_bonus(e, t: float) -> float:
 	var m := 0.0
 	if e.has_meta("wound"):                                  # Thermite: an open wound
 		m += float(e.get_meta("wound"))
+	if float(e.get_meta("ovl", -99.0)) > t:                  # round 5: Ion Gel: overloaded
+		m += float(e.get_meta("ovl_b", 1.0))
 	if e.has_meta("crisp") and bool(e.get_meta("crisp")):    # Fryer Oil: crispy
 		m += float(e.get_meta("crisp_b", 0.5))
 	return m
@@ -625,6 +786,9 @@ func tick_mults(e, key: int, mults: Dictionary, t: float) -> void:
 	var br := tk("x_breach")                                 # Thermite keeps the armor open for the others
 	if br >= 0 and key != br and _stacks(e, br) > 0:
 		mults["armor"] = maxf(float(mults["armor"]), 1.0) * (1.0 + tv(br, "x_breach"))
+	var ph := tk("x_parallel_h")                             # round 7: Lard lends the other fuel its bite on meat
+	if ph >= 0 and key != ph:
+		mults["health"] = maxf(float(mults["health"]), tv(ph, "x_parallel_h"))
 	var p := tk("x_parallel")                                # Ion Gel in a tank lets the other fuel at shields
 	if p >= 0 and key != p:
 		mults["shield"] = maxf(float(mults["shield"]), tv(p, "x_parallel"))
@@ -636,6 +800,23 @@ func tick_mults(e, key: int, mults: Dictionary, t: float) -> void:
 
 ## Before a fuel's stacks are pruned this tick.
 func pre_prune(e, key: int, b: BurnStacks, lc: float) -> void:
+	if has(key, "x_hold") and float(e.pools["armor"]) > 0.0 and b.stack_count <= int(tv(key, "x_hold_max", 300.0)):
+		b.refresh(lc, float(_prof(key)["burn"]))             # round 5: Thermite doesn't burn out while there is armor to eat
+	if has(key, "x_clean"):                                  # round 5: a Hooch stack that burns out takes a bite of the top pool
+		var n0: int = b.stack_count
+		b.prune(lc)
+		var gone: int = n0 - b.stack_count
+		if gone > 0 and not e.dead:
+			var pool := "shield" if float(e.pools["shield"]) > 0.0 else ("armor" if float(e.pools["armor"]) > 0.0 else "health")
+			var bite: float = float(e.pools[pool]) * minf(0.5, tv(key, "x_clean") * gone) * (0.25 if e.boss else 1.0)
+			e.pools[pool] = maxf(0.0, float(e.pools[pool]) - bite)
+			e.num_acc += bite
+			e.last_damage = run.clock
+			if pool != "health" and float(e.pools[pool]) <= 0.0:
+				if pool == "shield":
+					e.shield_event = true
+				else:
+					e.armor_event = true
 	if has(key, "x_half"):                                   # Rad Syrup: half of what runs out starts again
 		var n := b.prune_keep(lc, float(_prof(key)["burn"]), tv(key, "x_half", 0.5))
 		if n > 0:
@@ -680,6 +861,39 @@ func enemy_tick(e, t: float, lc: float) -> float:
 			e.set_meta("stuck", slow >= tv(k, "x_tar_cap", 0.5) - 0.001)
 		else:
 			e.set_meta("stuck", false)
+	k = tk("x_slickall")                                     # round 6: Lard: whatever the gun hits loses its footing
+	if k >= 0 and t - e.last_hit <= tv(k, "x_slickall_s", 1.0):
+		slow = maxf(slow, tv(k, "x_slickall"))
+	k = tk("x_gout")
+	if k >= 0 and float(e.get_meta("gout", -99.0)) > t:
+		slow = maxf(slow, tv(k, "x_gout"))
+	k = tk("x_sick")                                         # round 7: Rad Syrup: the longer since the first dose, the slower
+	if k >= 0 and e.has_meta("sick_t"):
+		slow = maxf(slow, minf(tv(k, "x_sick_cap", 0.5), tv(k, "x_sick") * floorf((t - float(e.get_meta("sick_t"))) / tv(k, "x_sick_s", 2.0))))
+	k = tk("x_stiff")                                        # Fryer Oil: fried stiff
+	if k >= 0 and _touched(e, k, tv(k, "x_stiff_s", 1.5)):
+		slow = maxf(slow, tv(k, "x_stiff"))
+	k = tk("x_hardglow")                                     # Rad Syrup: under half health it glows hard, once
+	if k >= 0 and not e.has_meta("hg") and _touched(e, k) and not _shelled(e) and e.health_frac() < 0.5:
+		e.set_meta("hg", true)
+		e.stun = maxf(e.stun, tv(k, "x_hardglow_stun", 1.5) * (0.5 if e.boss else 1.0))
+		for o in _around(e.position + e.hit_offset, tv(k, "x_hardglow_r", 90.0), e):
+			_give(o, k, int(tv(k, "x_hardglow")), 1.0, false)
+		_count("hardglow")
+	k = tk("x_shred")                                        # round 5: Lard renders the shell down
+	if k >= 0 and _stacks(e, k) > 0 and _shelled(e):
+		var f: float = tv(k, "x_shred") * (0.25 if e.boss else 1.0)
+		for pool in ["shield", "armor"]:
+			if float(e.pools[pool]) > 0.0:
+				var bite: float = maxf(float(e.pools[pool]) * f, float(e.max_pools[pool]) * f * 0.25)
+				e.pools[pool] = maxf(0.0, float(e.pools[pool]) - bite)
+				e.num_acc += bite
+				if float(e.pools[pool]) <= 0.0:
+					if pool == "shield":
+						e.shield_event = true
+					else:
+						e.armor_event = true
+		e.last_damage = t
 	if e.has_meta("clar") and not _shelled(e):               # Lard: the held stacks go off
 		var held: Array = e.get_meta("clar")
 		var ck := int(e.get_meta("clar_k", 0))
@@ -771,10 +985,23 @@ func shell_broke(e, pool: String) -> void:
 	var k := tk("x_door")                                    # Hooch: first through the door
 	if k >= 0:
 		e.set_meta("door", t + tv(k, "x_door_s", 2.0))
+	k = tk("x_doorblast")                                    # round 6: Hooch: the door blows in
+	if k >= 0 and _touched(e, k):
+		for o in _around(e.position + e.hit_offset, tv(k, "x_doorblast_r", 110.0), e):
+			_give(o, k, int(tv(k, "x_doorblast")))
+			o.stun = maxf(o.stun, tv(k, "x_doorblast_stun") * (0.5 if o.boss else 1.0))
+		_count("doorblast")
 	if pool == "armor":
+		k = tk("x_crackstun")                                # round 7: Thermite: the armor comes off with a bang
+		if k >= 0 and _touched(e, k):
+			e.set_meta("ovl", t + tv(k, "x_crackstun_s", 4.0))
+			e.set_meta("ovl_b", tv(k, "x_crackstun"))
+			for o in _around(e.position + e.hit_offset, tv(k, "x_crackstun_r", 110.0)):
+				o.stun = maxf(o.stun, tv(k, "x_crackstun_stun", 1.0) * (0.5 if o.boss else 1.0))
+			_count("crackstun")
 		for key2 in ["x_spray", "x_temper"]:
 			k = tk(key2)
-			if k < 0 or _stacks(e, k) <= 0:
+			if k < 0 or not _touched(e, k):
 				continue
 			if key2 == "x_spray":                            # round 3: the molten armor sprays the armor around it
 				var raw2: float = float(e.max_pools["armor"]) * tv(k, "x_spray") / maxf(0.01, float(_prof(k)["mult_armor"]))
@@ -787,7 +1014,7 @@ func shell_broke(e, pool: String) -> void:
 				_count("temper")
 		for key in ["x_smelt", "x_meltthru", "x_wound", "x_plate"]:
 			k = tk(key)
-			if k < 0 or _stacks(e, k) <= 0:
+			if k < 0 or not _touched(e, k):
 				continue
 			match key:
 				"x_smelt":
@@ -809,7 +1036,7 @@ func shell_broke(e, pool: String) -> void:
 					_count("plate")
 	else:
 		k = tk("x_emp")                                      # Ion Gel: the popped shield blows
-		if k >= 0 and _stacks(e, k) > 0:
+		if k >= 0 and _touched(e, k):
 			var c: Vector2 = e.position + e.hit_offset
 			var raw: float = float(e.max_pools["shield"]) * tv(k, "x_emp") / maxf(0.01, float(_prof(k)["mult_shield"]))
 			for o in _around(c, tv(k, "x_emp_r", 120.0), e):
@@ -818,6 +1045,14 @@ func shell_broke(e, pool: String) -> void:
 			_count("emp")
 			if not run.sim:
 				run.effects.bursts.append({"pos": c, "radius": tv(k, "x_emp_r", 120.0), "t": 0.0, "color": Color("b8f8ff")})
+		k = tk("x_overload")
+		if k >= 0 and _touched(e, k):
+			e.set_meta("ovl", t + tv(k, "x_overload_s", 4.0))
+			e.set_meta("ovl_b", tv(k, "x_overload"))
+			e.stun = maxf(e.stun, tv(k, "x_overload_stun", 1.0) * (0.5 if e.boss else 1.0))
+			for o in _around(e.position + e.hit_offset, tv(k, "x_overload_r", 0.0), e):
+				o.stun = maxf(o.stun, tv(k, "x_overload_stun", 1.0) * (0.5 if o.boss else 1.0))
+			_count("overload")
 		k = tk("x_ground")
 		if k >= 0 and _stacks(e, k) > 0:
 			e.set_meta("ground", t + tv(k, "x_ground", 2.0))
@@ -826,9 +1061,15 @@ func shell_broke(e, pool: String) -> void:
 
 func on_kill(e, kcounts: Dictionary, center: Vector2) -> void:
 	var th = run.player.thrower
+	var ks := {}
 	for key in kcounts:
+		ks[int(key)] = int(kcounts[key])
+	for i in run.lo["tanks"].size():                          # a flashed volley leaves no stacks: go by what hit it last
+		if not ks.has(i) and run.clock - float(e.get_meta("lf%d" % i, -99.0)) <= 1.5:
+			ks[i] = 0
+	for key in ks:
 		var k := int(key)
-		var n := int(kcounts[key])
+		var n := int(ks[key])
 		var lc: float = e.local_clock(run.clock)
 		if has(k, "x_render"):                               # Lard: rendered down into fuel
 			var units: float = tv(k, "x_render") * e.loot_mult * (3.0 if e.elite else 1.0)
@@ -868,6 +1109,15 @@ func on_kill(e, kcounts: Dictionary, center: Vector2) -> void:
 				for lot in lots:
 					o.add_stacks(k, float(lot[1]), int(lot[2]), now2 + float(lot[0]), now2 - float(lot[3]), int(lot[4]))
 			_count("dirty")
+		if has(k, "x_killstun"):                             # round 8: Hooch: a kill is a flashbang
+			for o in _around(center, tv(k, "x_killstun_r", 110.0), e):
+				o.stun = maxf(o.stun, tv(k, "x_killstun") * (0.5 if o.boss else 1.0))
+				_give(o, k, int(tv(k, "x_killstun_stacks", 4.0)), 1.0, false)
+			_count("killstun")
+		if has(k, "x_chainfire"):                            # round 6: Hooch: the kill lights the nearest
+			for o in run.effects._nearest(e.position, int(tv(k, "x_chainfire_n", 3.0)), tv(k, "x_chainfire_r", 200.0), {e: true}):
+				_give(o, k, int(tv(k, "x_chainfire")))
+			_count("chainfire")
 		if has(k, "x_splash"):                               # round 3: Fryer Oil: a kill spits hot oil
 			run.effects.explode(center, tv(k, "x_splash_r", 110.0), k, int(tv(k, "x_splash")), _prof(k)["color"])
 			_count("splash")

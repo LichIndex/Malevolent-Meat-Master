@@ -581,6 +581,7 @@ func _on_units_fired(units: int, tank: int) -> void:
 	var fx_far := false
 	var th := player.thrower
 	var only = null                        # LAB (exotics0940): a rule's own targets (null: the cone)
+	xr.fired[tank] = int(xr.fired.get(tank, 0)) + units
 	if xr.any:
 		half = xr.half(tank, half)
 		reach = xr.reach(tank, reach)
@@ -698,7 +699,12 @@ func _on_units_fired(units: int, tank: int) -> void:
 			var fm := Balance.FLASHPOINT_MULT * ((1.0 + e.mark_pow) if e.mark_until > clock else 1.0)   # v0.9.9: x1.3
 			if is_front or dist <= 220.0 + e.radius:
 				fm *= 1.0 + float(beh.get("flash_close", 0.0))               # ...and what it adds up close
-			e.apply_burn(dmg * n * ticks * fm, {"health": prof["mult_health"], "shield": prof["mult_shield"], "armor": prof["mult_armor"]})
+			var fmults := {"health": prof["mult_health"], "shield": prof["mult_shield"], "armor": prof["mult_armor"]}
+			if xr.any:                        # LAB (exotics0940): the rules read a flashed volley as they read a tick
+				fm *= 1.0 + xr.enemy_bonus(e, clock) + xr.tick_bonus(e, tank, clock)
+				xr.tick_mults(e, tank, fmults, clock)
+				xr.landed(e, tank, n, e.local_clock(clock), burn)
+			e.apply_burn(dmg * n * ticks * fm, fmults)
 			e.last_damage = clock
 		else:
 			var lc := e.local_clock(clock)

@@ -272,7 +272,14 @@ func _tank_value(prof: Dictionary) -> float:
 func _choose_tank(th: Flamethrower) -> void:
 	if _swap_cd > 0.0 or th.swap_t > 0.0:
 		return
-	var cur := _tank_value(th.tanks[th.active]) if float(th.fuel[th.active]) >= 1.0 else 0.0
+	if th.xr != null and th.xr.bot_alternate() and th.tanks.size() > 1:      # LAB (exotics0940): a rule pays for alternating
+		var other: int = (th.active + 1) % th.tanks.size()
+		if float(th.fuel[other]) >= float(th.tanks[other]["capacity"]) * 0.25:
+			th.swap_to(other)
+			swaps += 1
+			_swap_cd = swap_cooldown
+		return
+	var cur: float = (_tank_value(th.tanks[th.active]) * (th.xr.bot_value(th.active) if th.xr != null else 1.0)) if float(th.fuel[th.active]) >= 1.0 else 0.0
 	var gain := swap_gain * (2.0 if th._focus_rate() > 0.0 else 1.0)    # v0.9.9: Fixated: stay on one fuel unless another is far better
 	var best := th.active
 	var best_v := cur
@@ -282,7 +289,7 @@ func _choose_tank(th: Flamethrower) -> void:
 		var cap: float = th.tanks[i]["capacity"]
 		if float(th.fuel[i]) < cap * 0.25:
 			continue
-		var v := _tank_value(th.tanks[i])
+		var v: float = _tank_value(th.tanks[i]) * (th.xr.bot_value(i) if th.xr != null else 1.0)
 		if v > best_v * gain:
 			best_v = v
 			best = i
