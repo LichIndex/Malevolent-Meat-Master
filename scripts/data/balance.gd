@@ -119,21 +119,37 @@ static var T5FX := {"meltdown": "far", "tesla": "far", "boiler_room": "hot", "he
 	"freezer": "cold", "hot_plate": "sear", "nutcracker": "seam", "potluck": "plate", "test_kitchen": "eureka",
 	"oven_mitts": "mitt", "whole_hog": "prime", "last_call": "round"}
 static var T5FX_CHANCE := 0.06
-static var T5FX_KIND_CHANCE := {"far": 0.08, "hot": 0.10, "low": 0.02, "swap": 0.015,
-	"cold": 0.0, "sear": 0.0, "seam": 0.0, "plate": 0.0, "eureka": 0.0, "mitt": 0.0, "prime": 0.0, "round": 0.0}
-static var T5FX_PLATE_STACKS := 20            # Heaped Plate: a mutant carrying this many stacks
-static var T5FX_EUREKA_WINDOW := 3.0          # Eureka: seconds since a reaction went off on the mutant
-static var T5FX_ROUND_WINDOW := 8.0           # One More Round: seconds since the threat level rose
-static var T5FX_SEAR_FROM := 0.6              # Sear: the share of the flame's reach where its far end starts
-static var T5FX_MITT_SLOW := 0.5              # Hot Handle: the shove's slow, and how long it lasts
-static var T5FX_MITT_S := 1.5
+static var T5FX_KIND_CHANCE := {"far": 0.09, "hot": 0.1667, "low": 0.13, "swap": 0.12,
+	"cold": 0.08, "sear": 0.1667, "seam": 0.1667, "plate": 0.06, "eureka": 0.05, "mitt": 0.1667, "prime": 0.09, "round": 0.1667}
 static var T5FX_MULT := 2.0
 static var T5FX_SWAP_WINDOW := 2.5
+static var T5FX_PLATE_STACKS := 20            # Heaped Plate: a mutant carrying this many stacks
+static var T5FX_EUREKA_WINDOW := 3.0          # Eureka: seconds since a reaction went off on the mutant
+static var T5FX_ROUND_WINDOW := 15.0           # One More Round: seconds since the threat level rose
+static var T5FX_SEAR_FROM := 0.5              # Sear: the share of the flame's reach where its far end starts
+## v0.9.42: what each kind is. One roll a volley while `when` holds (hot: 50% heat or more; cool: under 50%;
+## low: the tank under half; swap: just swapped; round: the threat level just rose; none: always). A volley
+## that takes it hits x mult on the mutants that fit `target` (far, cold, sear, seam, plate, eureka, close,
+## elite; none: everything it hits), x elite_mult again on elites and bosses, and takes the perks:
+## free (no fuel), noheat, wide and reach (the cone and its reach, multiplied), stun (seconds, on the mutants
+## that fit; half on a boss), slow and slow_s (the same, a slow).
+static var T5FX_DEF := {
+	"far": {"mult": 2.0, "reach": 1.25},
+	"hot": {"when": "hot", "mult": 2.0, "stun": 0.3},
+	"low": {"mult": 2.0, "free": 1.0},
+	"swap": {"mult": 2.0, "noheat": 1.0},
+	"cold": {"target": "cold", "mult": 2.0, "stun": 0.02},
+	"sear": {"target": "sear", "mult": 2.0, "stun": 0.7},
+	"seam": {"target": "seam", "mult": 3.0, "stun": 0.3},
+	"plate": {"target": "plate", "mult": 2.0, "noheat": 1.0},
+	"eureka": {"target": "eureka", "mult": 2.0, "noheat": 1.0},
+	"mitt": {"target": "close", "mult": 2.0, "stun": 0.3},
+	"prime": {"target": "elite", "mult": 2.0},
+	"round": {"when": "round", "mult": 2.0, "noheat": 1.0},
+}
 const T5FX_NAMES := {"far": "Long Shot", "hot": "Blowoff", "low": "Second Helping", "swap": "Fresh Tank",
 	"cold": "Cold Snap", "sear": "Sear", "seam": "Seam", "plate": "Heaped Plate", "eureka": "Eureka", "mitt": "Hot Handle",
 	"prime": "Prime Cut", "round": "One More Round"}
-## The kinds that double the volley on the mutants that fit (the others double the whole volley).
-const T5FX_TARGET_KINDS := ["cold", "sear", "seam", "plate", "eureka", "mitt", "prime"]
 ## v0.9.34: every exotic adds this to its fuel's stacks, outside the cap.
 static var EXO_BONUS := 0.0          # v0.9.41: gone: an exotic is its rule (it was +100% to its fuel's stacks)
 ## v0.9.34: Feeding Frenzy's kill streak holds this long without a kill, then drains this many a second.
@@ -156,7 +172,7 @@ static var AFFIX_SCALE := 0.86
 ## v0.9.41: how many exotics a build may wear.
 static var EXOTIC_MAX := 1
 const FLARE_SETS := ["grease", "deep_fryer"]
-static var FLARE_T5 := 0.08
+static var FLARE_T5 := 0.055
 static var FLARE_LOW := 0.0
 static var FLARE_MULT := 2.0
 static var FLARE_RANGE := 220.0

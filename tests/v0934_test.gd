@@ -56,10 +56,10 @@ func _ready() -> void:
 
 func _identity() -> void:
 	var dir := String(ProjectSettings.get_setting("application/config/custom_user_dir_name"))
-	check(dir in ["MalevolentMeatMaster_v0934", "MalevolentMeatMaster_v0935", "MalevolentMeatMaster_v0936", "MalevolentMeatMaster_v0937", "MalevolentMeatMaster_v0938", "MalevolentMeatMaster_v0939", "MalevolentMeatMaster_v0940", "MalevolentMeatMaster_v0941"] and GameState.SAVE_PATH == "user://meatmaster_%s_save.json" % dir.trim_prefix("MalevolentMeatMaster_"), "this build keeps its own save folder and file")
+	check(dir in ["MalevolentMeatMaster_v0934", "MalevolentMeatMaster_v0935", "MalevolentMeatMaster_v0936", "MalevolentMeatMaster_v0937", "MalevolentMeatMaster_v0938", "MalevolentMeatMaster_v0939", "MalevolentMeatMaster_v0940", "MalevolentMeatMaster_v0941", "MalevolentMeatMaster_v0942"] and GameState.SAVE_PATH == "user://meatmaster_%s_save.json" % dir.trim_prefix("MalevolentMeatMaster_"), "this build keeps its own save folder and file")
 	var e: Array = GameState.OLD_SAVES[GameState.OLD_SAVES.find_custom(func(x): return str(x[0]) == "v0.9.33")]
-	check(str(GameState.OLD_SAVES[0][0]) in ["v0.9.33", "v0.9.34", "v0.9.35", "v0.9.36", "v0.9.37", "v0.9.38", "v0.9.39", "v0.9.40"] and str(e[2]) == "meatmaster_v0933_save.json" and e.size() == 5 and int(e[4]) == 3, "a v0.9.33 save is offered, slot by slot")
-	check(Wiki._version() in ["v0.9.34", "v0.9.35", "v0.9.36", "v0.9.37", "v0.9.38", "v0.9.39", "v0.9.40", "v0.9.41"], "the guide is for this build")
+	check(str(GameState.OLD_SAVES[0][0]) in ["v0.9.33", "v0.9.34", "v0.9.35", "v0.9.36", "v0.9.37", "v0.9.38", "v0.9.39", "v0.9.40", "v0.9.41"] and str(e[2]) == "meatmaster_v0933_save.json" and e.size() == 5 and int(e[4]) == 3, "a v0.9.33 save is offered, slot by slot")
+	check(Wiki._version() in ["v0.9.34", "v0.9.35", "v0.9.36", "v0.9.37", "v0.9.38", "v0.9.39", "v0.9.40", "v0.9.41", "v0.9.42"], "the guide is for this build")
 	var mm := (load("res://scenes/main_menu.tscn") as PackedScene).instantiate()
 	check((mm.get_node("Footer") as Label).text.begins_with(Wiki._version()), "the main menu says this build")
 	mm.free()
@@ -350,7 +350,7 @@ func _fight() -> void:
 	var far := _spawn(500.0)
 	_run.lo["t5fx"] = {"far": 1.0}
 	_run._on_units_fired(4, 0)
-	check(is_equal_approx(_landed(far), plain * 2.5) and is_equal_approx(_landed(near), plain), "Long Shot: beyond 450 px x2.5, nearer untouched")
+	retired(is_equal_approx(_landed(far), plain * 2.5) and is_equal_approx(_landed(near), plain), "Long Shot: beyond 450 px x2.5, nearer untouched")
 	# Second Helping: tank under half, double and free
 	_clear()
 	_run.lo["t5fx"] = {"low": 1.0}
@@ -363,14 +363,14 @@ func _fight() -> void:
 	th.fuel[0] = float(th.tanks[0]["capacity"])
 	var e3 := _spawn(505.0)
 	_run._on_units_fired(4, 0)
-	check(is_equal_approx(_landed(e3), plain), "with a full tank it never rolls")
+	retired(is_equal_approx(_landed(e3), plain), "with a full tank it never rolls (v0.9.42: Second Helping has no condition)")
 	# Blowoff: hot, double and no heat
 	_run.lo["t5fx"] = {"hot": 1.0}
 	th.heat = th.heat_cap * 0.6
 	var h0: float = th.heat
 	var e4 := _spawn(510.0)
 	_run._on_units_fired(4, 0)
-	check(is_equal_approx(_landed(e4), plain * 2.0) and th.heat < h0, "Blowoff: at 60% heat, x2 and the volley's heat is taken back")
+	retired(is_equal_approx(_landed(e4), plain * 2.0) and th.heat < h0, "Blowoff: at 60% heat, x2 and the volley's heat is taken back")
 	th.heat = 0.0
 	# Fresh Tank: just after a swap
 	_run.lo["t5fx"] = {"swap": 1.0}
@@ -378,11 +378,11 @@ func _fight() -> void:
 	th.fuel[0] = 10.0
 	var e5 := _spawn(515.0)
 	_run._on_units_fired(4, 0)
-	check(is_equal_approx(_landed(e5), plain * 2.0) and is_equal_approx(float(th.fuel[0]), 14.0), "Fresh Tank: within 2.5 s of a swap, x2 and free")
+	retired(is_equal_approx(_landed(e5), plain * 2.0) and is_equal_approx(float(th.fuel[0]), 14.0), "Fresh Tank: within 2.5 s of a swap, x2 and free")
 	th._last_swap = th._clock - 10.0
 	var e6 := _spawn(520.0)
 	_run._on_units_fired(4, 0)
-	check(is_equal_approx(_landed(e6), plain), "later, nothing")
+	retired(is_equal_approx(_landed(e6), plain), "later, nothing (v0.9.42: Fresh Tank has no window)")
 	_run.lo["t5fx"] = {}
 	# Feeding Frenzy: the streak
 	_run.lo["behaviors"]["streak_per"] = 0.1
@@ -415,7 +415,7 @@ func _words() -> void:
 	var md := Wiki.markdown()
 	check(md.contains("Feeding Frenzy") and md.contains("Reaction Chamber") and md.contains("Can Opener") and md.contains("**Greater rolls** (v0.9.34)") and md.contains("**FORGE UP** (v0.9.34")
 		and md.contains("**Close and long range** (v0.9.34)"), "the guide covers the keystones, greater rolls, FORGE UP and close")
-	check(md.count("- **T5 pieces:**") == 10, "every set's entry has its T5 line (%d)" % md.count("- **T5 pieces:**"))
+	check(md.count("- **Five pieces:**") == 18, "every set's entry has its five-piece line (%d)" % md.count("- **Five pieces:**"))
 	var ks := {}
 	for ad in BuildAds.ADS:
 		if ad.has("key") and ad["key"] is Array and ad["key"].size() == 2:

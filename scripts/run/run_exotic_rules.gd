@@ -78,6 +78,16 @@ func _init(r) -> void:
 		for i in tanks.size():
 			if i != k:
 				tanks[i]["burn"] = float(tanks[i]["burn"]) * (1.0 + tv(k, "x_longburn"))
+	for k in keys.get("x_halflife", []):                     # v0.9.42: Rad Syrup burns longer and ages faster
+		tanks[k]["burn"] = float(tanks[k]["burn"]) * (1.0 + tv(k, "x_halflife"))
+		var hb: Dictionary = tanks[k]["behaviors"]
+		if hb.has("age_bonus"):
+			hb["age_speed"] = float(hb.get("age_speed", 0.0)) + tv(k, "x_halflife_age")
+	for k in keys.get("x_parallel", []):                     # v0.9.42: Ion Gel's own bite on armor and meat follows its bite on shields
+		var pk := tv(k, "x_parallel_own")
+		if pk > 0.0:
+			tanks[k]["mult_armor"] = maxf(float(tanks[k]["mult_armor"]), float(tanks[k]["mult_shield"]) * pk)
+			tanks[k]["mult_health"] = maxf(float(tanks[k]["mult_health"]), float(tanks[k]["mult_shield"]) * pk)
 	for k in keys.get("x_floor_shield", []):
 		tanks[k]["mult_shield"] = maxf(float(tanks[k]["mult_shield"]), tv(k, "x_floor_shield"))
 	for k in keys.get("x_floor_h", []):
@@ -239,6 +249,7 @@ func overheat(th) -> bool:
 			if dist > reach + e.radius or (dist > e.radius and absf(wrapf(to.angle() - aim, -PI, PI)) > half + atan2(e.radius, dist)):
 				continue
 			_give(e, hv, int(tv(hv, "x_rvent")))
+			e.stun = maxf(e.stun, tv(hv, "x_rvent_stun") * (0.5 if e.boss else 1.0))
 			e.last_hit = run.clock
 		_count("rvent")
 		if not run.sim:
@@ -278,8 +289,8 @@ func on_dry(th) -> void:
 		_count("blow")
 		if not run.sim:
 			run._banner("BLOWBACK!", _prof(t)["color"], 0.6)
-	if has(t, "x_season") and _season > 0:                   # Fryer Oil: fresh oil again
-		_season = 0
+	if has(t, "x_season") and _season > 0:                   # Fryer Oil: half the seasoning goes with the old oil
+		_season = int(_season * tv(t, "x_season_keep", 0.0))
 		_count("season_reset")
 
 
@@ -368,6 +379,7 @@ func frame(delta: float) -> void:
 				_gout_t = 0.0
 				for e in inc:
 					e.set_meta("gout", run.clock + tv(k, "x_gout_len", 2.0))
+					e.stun = maxf(e.stun, tv(k, "x_gout_stun") * (0.5 if e.boss else 1.0))
 					_give(e, k, int(tv(k, "x_gout_stacks", 4.0)))
 				_count("gout")
 	k = tk("x_field")                                        # Ion Gel: a field around the pig
@@ -393,7 +405,7 @@ func half(tank: int, h: float) -> float:
 	if w >= 0:
 		h *= 1.0 + tv(w, "x_wide")
 	if has(tank, "x_lance"):
-		return h / 3.0
+		return h / tv(tank, "x_lance_cone", 3.0)
 	if has(tank, "x_basket"):
 		return h * 2.0
 	if has(tank, "x_pulse"):
@@ -438,7 +450,7 @@ func volley_mult(tank: int, units: int) -> float:
 	if has(tank, "x_season"):
 		m *= 1.0 + minf(tv(tank, "x_season_cap", 0.75), tv(tank, "x_season") * _season)
 	if has(tank, "x_station"):
-		m *= 1.0 + minf(tv(tank, "x_station_cap", 0.6), tv(tank, "x_station") * run.raw_count())
+		m *= 1.0 + minf(tv(tank, "x_station_cap", 0.6), tv(tank, "x_station_base") + tv(tank, "x_station") * run.raw_count())
 	if has(tank, "x_glow"):
 		_rad_fire_t = run.clock
 	if has(tank, "x_sink") and th.heat >= th.heat_cap * 0.5:
@@ -567,9 +579,11 @@ func _in_cone(origin: Vector2, aim: float, half_a: float, reach_px: float) -> Ar
 ## One mutant's share of the volley is multiplied by this.
 func hit_mult(e, tank: int) -> float:
 	var m := 1.0
-	if has(tank, "x_batter"):                                # Fryer Oil: other fuels' stacks are the batter
-		var other: int = e.stack_count() - _stacks(e, tank)
-		m *= 1.0 + minf(tv(tank, "x_batter_cap", 1.0), tv(tank, "x_batter") * other)
+	if has(tank, "x_batter"):                                # v0.9.42: Fryer Oil: the batter builds up the longer it is in the oil
+		var since: float = run.clock - float(e.get_meta("bat_t", run.clock))
+		m *= 1.0 + minf(tv(tank, "x_batter_cap", 1.0), tv(tank, "x_batter") * since)
+	if has(tank, "x_lance"):
+		m *= 1.0 + tv(tank, "x_lance_hit")
 	if has(tank, "x_wl"):                                    # Hooch: each stack burnt out makes the next one hotter
 		var landed := int(e.get_meta("wl", 0))
 		var spent: int = maxi(0, landed - _stacks(e, tank))
@@ -612,6 +626,8 @@ func born(tank: int, lc: float) -> float:
 ## The stacks landed on e (n of them).
 func landed(e, tank: int, n: int, lc: float, burn_s: float) -> void:
 	e.set_meta("lf%d" % tank, run.clock)
+	if has(tank, "x_batter") and not e.has_meta("bat_t"):
+		e.set_meta("bat_t", run.clock)
 	if has(tank, "x_slip1") and run.clock - float(e.get_meta("slip1", -99.0)) >= tv(tank, "x_slip1_cd", 6.0):
 		e.set_meta("slip1", run.clock)                       # round 7: Lard takes its feet away (again every few seconds)
 		e.stun = maxf(e.stun, tv(tank, "x_slip1") * (0.4 if e.boss else 1.0))
@@ -733,6 +749,12 @@ func enemy_bonus(e, t: float) -> float:
 		m += float(e.get_meta("wound"))
 	if float(e.get_meta("ovl", -99.0)) > t:                  # round 5: Ion Gel: overloaded
 		m += float(e.get_meta("ovl_b", 1.0))
+	var sb := tk("x_slickall")                               # v0.9.42: Lard: what is slick takes more
+	if sb >= 0 and t - e.last_hit <= tv(sb, "x_slickall_s", 1.0):
+		m += tv(sb, "x_slickall_bonus")
+	var sk2 := tk("x_sick")                                  # v0.9.42: Rad Syrup: the sicker, the softer
+	if sk2 >= 0 and e.has_meta("sick_t"):
+		m += tv(sk2, "x_sick_dmg") * minf(tv(sk2, "x_sick_cap", 0.5), tv(sk2, "x_sick") * floorf((t - float(e.get_meta("sick_t"))) / tv(sk2, "x_sick_s", 2.0)))
 	if e.has_meta("crisp") and bool(e.get_meta("crisp")):    # Fryer Oil: crispy
 		m += float(e.get_meta("crisp_b", 0.5))
 	return m
@@ -753,6 +775,8 @@ func tick_bonus(e, key: int, t: float) -> float:
 		m += tv(key, "x_basket")
 	if has(key, "x_tender") and not _shelled(e):
 		m += tv(key, "x_tender_health", 0.3)
+	if has(key, "x_seep") and not _shelled(e):               # v0.9.42: Napalm that got through bites deeper
+		m += tv(key, "x_seep_health")
 	return m
 
 
@@ -792,7 +816,7 @@ func tick_mults(e, key: int, mults: Dictionary, t: float) -> void:
 	if p >= 0 and key != p:
 		mults["shield"] = maxf(float(mults["shield"]), tv(p, "x_parallel"))
 	var f := tk("x_tender")                                  # Fryer Oil softens a shell for the others
-	if f >= 0 and key != f and _stacks(e, f) > 0:
+	if f >= 0 and _touched(e, f):                            # (v0.9.42: every fuel, Fryer Oil too)
 		mults["shield"] = float(mults["shield"]) * (1.0 + tv(f, "x_tender"))
 		mults["armor"] = float(mults["armor"]) * (1.0 + tv(f, "x_tender"))
 
@@ -876,6 +900,9 @@ func enemy_tick(e, t: float, lc: float) -> float:
 	if k >= 0 and not e.has_meta("hg") and _touched(e, k) and not _shelled(e) and e.health_frac() < 0.5:
 		e.set_meta("hg", true)
 		e.stun = maxf(e.stun, tv(k, "x_hardglow_stun", 1.5) * (0.5 if e.boss else 1.0))
+		if tv(k, "x_hardglow_bonus") > 0.0:                  # v0.9.42: and it takes more from everything for a while
+			e.set_meta("ovl", t + tv(k, "x_hardglow_s", 6.0))
+			e.set_meta("ovl_b", tv(k, "x_hardglow_bonus"))
 		for o in _around(e.position + e.hit_offset, tv(k, "x_hardglow_r", 90.0), e):
 			_give(o, k, int(tv(k, "x_hardglow")), 1.0, false)
 		_count("hardglow")
@@ -911,7 +938,7 @@ func enemy_tick(e, t: float, lc: float) -> float:
 			e.remove_meta("mt")
 	k = tk("x_crisp")                                        # Fryer Oil: 4 s in the oil and it's crispy
 	if k >= 0:
-		if _stacks(e, k) > 0:
+		if _touched(e, k):
 			if not e.has_meta("fry_t"):
 				e.set_meta("fry_t", t)
 			elif t - float(e.get_meta("fry_t")) >= tv(k, "x_crisp", 4.0) and not bool(e.get_meta("crisp", false)):
@@ -1101,12 +1128,13 @@ func on_kill(e, kcounts: Dictionary, center: Vector2) -> void:
 				_count("fireball")
 				if not run.sim:
 					run.effects.bursts.append({"pos": center, "radius": tv(k, "x_fireball_r", 90.0), "t": 0.0, "color": _prof(k)["color"]})
-		if has(k, "x_dirty") and e.burns.has(k):             # Rad Syrup: a dirty bomb
-			var lots: Array = e.burns[k].sample_aged(minf(1.0, tv(k, "x_dirty_share", 0.34)), lc)
+		if has(k, "x_dirty"):                                # Rad Syrup: a dirty bomb
+			var lots: Array = e.burns[k].sample_aged(minf(1.0, tv(k, "x_dirty_share", 0.34)), lc) if e.burns.has(k) else []
 			for o in run.effects._nearest(e.position, int(tv(k, "x_dirty")), tv(k, "x_dirty_reach", 160.0), {e: true}):
 				var now2: float = o.local_clock(run.clock)
 				for lot in lots:
 					o.add_stacks(k, float(lot[1]), int(lot[2]), now2 + float(lot[0]), now2 - float(lot[3]), int(lot[4]))
+				_give(o, k, int(tv(k, "x_dirty_stacks")), 1.0, false)
 			_count("dirty")
 		if has(k, "x_killstun"):                             # round 8: Hooch: a kill is a flashbang
 			for o in _around(center, tv(k, "x_killstun_r", 110.0), e):
@@ -1122,6 +1150,8 @@ func on_kill(e, kcounts: Dictionary, center: Vector2) -> void:
 			_count("splash")
 		if has(k, "x_season"):
 			_season += 1
+		if has(k, "x_crisp") and bool(e.get_meta("crisp", false)):      # v0.9.42: a crispy one renders fuel back
+			th.refill(k, tv(k, "x_crisp_fuel") * e.loot_mult)
 
 
 ## A mutant reached the pig. True: it is thrown back instead (it isn't used up).

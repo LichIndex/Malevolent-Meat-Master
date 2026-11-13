@@ -133,7 +133,7 @@ def make(b: dict, C: dict, X: dict) -> dict:
 def main() -> None:
     C = B.content()
     X = exotic_table()
-    builds = json.load(open(OUT / "builds0941.json"))
+    builds = json.load(open(OUT / (sys.argv[1] if len(sys.argv) > 1 else "builds0941.json")))
     order = ["Brawler", "Lancer", "Furnace", "Miser", "Juggler"]
     builds.sort(key=lambda b: (order.index(b["arch"]), b["set"], b["id"]))
     L = ["const ADS := ["]

@@ -61,10 +61,10 @@ func _ready() -> void:
 
 func _identity() -> void:
 	var dir := String(ProjectSettings.get_setting("application/config/custom_user_dir_name"))
-	check(dir in ["MalevolentMeatMaster_v0939", "MalevolentMeatMaster_v0940", "MalevolentMeatMaster_v0941"] and GameState.SAVE_PATH == "user://meatmaster_%s_save.json" % dir.trim_prefix("MalevolentMeatMaster_"), "this build keeps its own save folder and file")
+	check(dir in ["MalevolentMeatMaster_v0939", "MalevolentMeatMaster_v0940", "MalevolentMeatMaster_v0941", "MalevolentMeatMaster_v0942"] and GameState.SAVE_PATH == "user://meatmaster_%s_save.json" % dir.trim_prefix("MalevolentMeatMaster_"), "this build keeps its own save folder and file")
 	var e: Array = GameState.OLD_SAVES[GameState.OLD_SAVES.find_custom(func(x): return str(x[0]) == "v0.9.38")]
-	check(str(GameState.OLD_SAVES[0][0]) in ["v0.9.38", "v0.9.39", "v0.9.40"] and str(e[2]) == "meatmaster_v0938_save.json" and e.size() == 5 and int(e[4]) == 3, "a v0.9.38 save is offered, slot by slot")
-	check(Wiki._version() in ["v0.9.39", "v0.9.40", "v0.9.41"], "the guide is for this build")
+	check(str(GameState.OLD_SAVES[0][0]) in ["v0.9.38", "v0.9.39", "v0.9.40", "v0.9.41"] and str(e[2]) == "meatmaster_v0938_save.json" and e.size() == 5 and int(e[4]) == 3, "a v0.9.38 save is offered, slot by slot")
+	check(Wiki._version() in ["v0.9.39", "v0.9.40", "v0.9.41", "v0.9.42"], "the guide is for this build")
 	var mm := (load("res://scenes/main_menu.tscn") as PackedScene).instantiate()
 	check((mm.get_node("Footer") as Label).text.begins_with(Wiki._version()), "the main menu says this build")
 	mm.free()
@@ -91,9 +91,9 @@ func _content() -> void:
 				ok = false
 				print("  empty line ", sid, n)
 		homes[sid] = String(sd["dest"])
-		if Balance.T5FX.has(sid) or Balance.FLARE_SETS.has(sid) or not Balance.SET_BONUS_MULT.has(sid):
+		if Balance.FLARE_SETS.has(sid) or not Balance.SET_BONUS_MULT.has(sid):      # (v0.9.42: each has a five-piece effect of its own now)
 			ok = false
-	check(ok, "each belongs to no style, isn't rare, has a piece for every slot, three lines with a rule each, and no T5 effect")
+	check(ok, "each belongs to no style, isn't rare, has a piece for every slot, three lines with a rule each")
 	check(homes == {"hot_plate": "smelter_pits", "nutcracker": "tank_graveyard", "freezer": "static_fields", "potluck": "bloat_marsh", "test_kitchen": "food_court",
 		"oven_mitts": "rust_flats", "whole_hog": "flesh_farms", "last_call": "drive_in"}, "each has its home map")
 	check(SetDB.sets_at("tank_graveyard").has("nutcracker") and SetDB.sets_at("tank_graveyard").has("grease") and SetDB.sets_at("static_fields") == ["freezer"],

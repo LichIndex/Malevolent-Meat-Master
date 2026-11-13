@@ -1,0 +1,193 @@
+extends Node
+## v0.9.42 checks (the balance pass): the build's identity; every one of the eighteen sets has a five-piece
+## bonus (on at five pieces, off at four, never past 100%, in words on its card); the effects' conditions and
+## targets; the reworked exotic rules are in the table and take hold in a run.
+##   godot --headless --path . res://tests/v0942_test.tscn
+
+const TEST_SAVE := "user://v0942_test_save.json"
+
+var passed := 0
+var failed := 0
+
+
+func check(cond: bool, what: String) -> void:
+	if cond:
+		passed += 1
+		print("PASS ", what)
+	else:
+		failed += 1
+		print("FAIL ", what)
+
+
+func _frames(n := 2) -> void:
+	for i in n:
+		await get_tree().process_frame
+
+
+func _ready() -> void:
+	GameState.save_path = TEST_SAVE
+	GameState.slot_base = TEST_SAVE
+	GameState.autosave = false
+	_identity()
+	_five_pieces()
+	_table()
+	await _in_a_run()
+	for p in [TEST_SAVE, TEST_SAVE + ".bak"]:
+		if FileAccess.file_exists(p):
+			DirAccess.remove_absolute(ProjectSettings.globalize_path(p))
+	print("v0.9.42 checks: %d passed, %d failed" % [passed, failed])
+	get_tree().quit(1 if failed > 0 else 0)
+
+
+func _identity() -> void:
+	check(String(ProjectSettings.get_setting("application/config/name")).ends_with("v0.9.42"), "the build calls itself v0.9.42")
+	var dir := String(ProjectSettings.get_setting("application/config/custom_user_dir_name"))
+	check(dir == "MalevolentMeatMaster_v0942" and GameState.SAVE_PATH == "user://meatmaster_v0942_save.json", "this build keeps its own save folder and file")
+	check(str(GameState.OLD_SAVES[0][0]) == "v0.9.41" and str(GameState.OLD_SAVES[1][0]) == "v0.9.40", "a v0.9.41 save is offered first, then v0.9.40")
+	check(Wiki._version() == "v0.9.42" and Wiki.markdown().contains("A five-piece bonus for every set"), "the guide is for this build and lists every set's five-piece bonus")
+
+
+func _wear(base: String, tier := 0) -> Dictionary:
+	var it: Dictionary = GameState.make_item(base, 4, [])
+	if tier > 0:
+		it["tier"] = tier
+	GameState.stash.append(it)
+	GameState.equipped[String(ItemDB.part_def(base)["slot"])] = it["uid"]
+	return it
+
+
+func _chance(sid: String, n: int) -> float:
+	var G := GameState
+	G.new_game()
+	G.equipped = {}
+	var pieces: Array = SetDB.SETS[sid]["pieces"]
+	for i in n:
+		_wear(String(pieces[i]), 5)
+	var lo: Dictionary = G.compute_loadout()
+	if Balance.FLARE_SETS.has(sid):
+		return float(lo.get("flare", 0.0))
+	return float((lo.get("t5fx", {}) as Dictionary).get(String(Balance.T5FX.get(sid, "")), 0.0))
+
+
+func _five_pieces() -> void:
+	check(SetDB.SETS.size() == 18, "eighteen sets (%d)" % SetDB.SETS.size())
+	var none := []
+	var off_at_four := []
+	var over := []
+	var no_words := []
+	for sid in SetDB.SETS:
+		var five := _chance(sid, 5)
+		if five <= 0.0:
+			none.append(sid)
+		if five > 1.001:
+			over.append(sid)
+		if _chance(sid, 4) != 0.0:
+			off_at_four.append(sid)
+		var txt := SetDB.flare_text(sid)
+		if not txt.begins_with("Five pieces: ") or not txt.contains("Each T5 piece of the five adds") or txt.contains("adds 0%"):
+			no_words.append(sid)
+	check(none.is_empty(), "every set's five T5 pieces turn its five-piece bonus on %s" % str(none))
+	check(off_at_four.is_empty(), "four pieces: no five-piece bonus %s" % str(off_at_four))
+	check(over.is_empty(), "no set's chance passes 100%% at five T5 pieces %s" % str(over))
+	check(no_words.is_empty(), "every set's card says its five-piece bonus and its chance %s" % str(no_words))
+	var bad_def := []
+	for sid in Balance.T5FX:
+		var kind := String(Balance.T5FX[sid])
+		if not Balance.T5FX_DEF.has(kind) or not Balance.T5FX_NAMES.has(kind) or not Balance.T5FX_KIND_CHANCE.has(kind):
+			bad_def.append(sid)
+	check(bad_def.is_empty(), "every effect has a definition, a name and a chance %s" % str(bad_def))
+	var kinds := {}
+	for sid in ["freezer", "hot_plate", "nutcracker", "potluck", "test_kitchen", "oven_mitts", "whole_hog", "last_call"]:
+		kinds[String(Balance.T5FX.get(sid, ""))] = true
+	check(kinds.size() == 8 and not kinds.has(""), "the eight sets outside the styles each have an effect of their own")
+	check(SetDB.fx_text("prime").contains("on elites and bosses") and SetDB.fx_text("hot").contains("At 50% heat or more") and SetDB.fx_text("round").contains("after the threat level rises"),
+		"an effect's words come from its definition (whom it hits, when it rolls)")
+	check(not Balance.T5FX_DEF["hot"].has("noheat") and Balance.T5FX_DEF["hot"].has("stun"), "Blowoff no longer cools the gun (the Furnace builds want the heat): it stuns")
+	check(String(Balance.T5FX_DEF["low"].get("when", "")) == "", "Second Helping no longer waits for a half-empty tank (the Miser builds never ran one down)")
+
+
+func _table() -> void:
+	var R: Dictionary = ExoticTable.RULES
+	check(R.size() == 49, "49 rules (%d)" % R.size())
+	var texts := {}
+	for id in R:
+		texts[String(R[id]["text"])] = true
+	check(texts.size() == 49, "no two exotics say the same thing")
+	check(R["exo_rad_line_3"]["mechanics"].has("x_halflife") and not R["exo_rad_line_3"]["mechanics"].has("x_half"), "Half-Life is rebuilt: Rad Syrup burns longer and ages faster")
+	check(float(R["exo_ion_chassis_3"]["mechanics"].get("x_parallel_own", 0.0)) > 0.0, "Parallel Circuit works on Ion Gel itself now")
+	check(R["exo_thermite_line_3"]["mechanics"].has("x_smelt") and R["exo_thermite_line_3"]["mechanics"].has("x_wound"), "Smelter is rebuilt around the armor it breaks")
+	check(String(R["exo_fryer_igniter_3"]["text"]).contains("The longer a mutant has been in the oil"), "Battered builds with time in the oil (it used to need a second fuel's stacks)")
+	check(String(R["exo_fryer_filter_2"]["text"]).contains("from every fuel"), "Tenderise works for every fuel, Fryer Oil too")
+	check(float(R["exo_lard_igniter_3"]["mechanics"]["x_bomb_share"]) <= 0.1, "Grease Bomb, the lab's strongest, is cut down")
+	var no_x := []
+	for id in R:
+		var any := false
+		for k in R[id]["mechanics"]:
+			if String(k).begins_with("x_"):
+				any = true
+		if not any:
+			no_x.append(id)
+	check(no_x.is_empty(), "every exotic carries a rule %s" % str(no_x))
+
+
+func _in_a_run() -> void:
+	var G := GameState
+	G.new_game()
+	G.stats["best_threat"] = 12
+	G.equipped = {}
+	for base in ["nozzle_bloom_t4", "chassis_saddle_t4", "pump_booster_t4", "igniter_smoulder_t4", "filter_distiller_t4", "shroud_vent_t4"]:
+		_wear(base)
+	G.plots[0]["fuel"] = "fuel_rad"           # the first still makes Rad Syrup
+	G.tanks = [{"fuel": "fuel_rad"}]
+	G._fix_tanks()
+	var plain_burn := float(G.compute_loadout()["tanks"][0]["burn"])
+	_wear("exo_rad_line_3")
+	G._fix_tanks()
+	RunController.sim = false
+	var run: RunController = load("res://scenes/run.tscn").instantiate()
+	add_child(run)
+	await _frames(1)
+	run.set_process(false)                   # the test drives it by hand
+	check(run.xr.any and run.xr.keys.has("x_halflife"), "the run carries the exotic's rule (Half-Life)")
+	var burn := float(run.lo["tanks"][0]["burn"])
+	check(burn > plain_burn * 1.5, "Half-Life: Rad Syrup burns longer (%.1f s, %.1f s without)" % [burn, plain_burn])
+	var e := Enemy.new()
+	e.setup("hulk", run.growth, 4.0, 1.0, false, EnemyDB.art_for("hulk"), run.jitter_rng)
+	run.add_child(e)
+	run.enemies.append(e)
+	e.position = Vector2(600, 400)
+	check(not run._fx_fits(e, "elite", 300.0, 500.0, false), "Prime Cut passes over a plain mutant")
+	e.elite = true
+	check(run._fx_fits(e, "elite", 300.0, 500.0, false), "Prime Cut fits an elite")
+	e.pools["shield"] = 0.0
+	e.pools["armor"] = 0.0
+	check(not run._fx_fits(e, "seam", 300.0, 500.0, false), "Seam passes over a mutant with no shell")
+	e.pools["armor"] = 10.0
+	check(run._fx_fits(e, "seam", 300.0, 500.0, false), "Seam fits a mutant with armor up")
+	e.slow = 0.0
+	e.stun = 0.0
+	check(not run._fx_fits(e, "cold", 300.0, 500.0, false), "Cold Snap passes over a mutant at full speed")
+	e.slow = 0.3
+	check(run._fx_fits(e, "cold", 300.0, 500.0, false), "Cold Snap fits a slowed mutant")
+	check(run._fx_fits(e, "sear", 300.0, 500.0, false) and not run._fx_fits(e, "sear", 100.0, 500.0, false), "Sear fits the far end of the flame, not the near end")
+	check(run._fx_fits(e, "close", 100.0, 500.0, false) and not run._fx_fits(e, "close", 400.0, 500.0, false), "Hot Handle fits what is close")
+	var lc: float = e.local_clock(run.clock)
+	check(not run._fx_fits(e, "plate", 300.0, 500.0, false), "Heaped Plate passes over a mutant with nothing on it")
+	e.add_stacks(0, 1.0, Balance.T5FX_PLATE_STACKS, lc + 5.0, lc)
+	check(run._fx_fits(e, "plate", 300.0, 500.0, false), "Heaped Plate fits a mutant already loaded")
+	e.react_t = {}
+	check(not run._fx_fits(e, "eureka", 300.0, 500.0, false), "Eureka passes over a mutant with no reaction on it")
+	e.react_t["shock"] = run.clock
+	check(run._fx_fits(e, "eureka", 300.0, 500.0, false), "Eureka fits a mutant a reaction just went off on")
+	var th = run.player.thrower
+	run.level_t = run.clock - 1.0
+	check(run._fx_when("round", th, 0), "One More Round rolls just after the threat level rises")
+	run.level_t = run.clock - Balance.T5FX_ROUND_WINDOW - 1.0
+	check(not run._fx_when("round", th, 0), "...and not once the window has passed")
+	th.heat = th.heat_cap * 0.8
+	check(run._fx_when("hot", th, 0), "Blowoff rolls at 50% heat or more")
+	th.heat = 0.0
+	check(not run._fx_when("hot", th, 0) and run._fx_when("", th, 0), "...not on a cold gun; an effect with no condition always rolls")
+	run.queue_free()
+	await _frames(2)
+	RunController.sim = false

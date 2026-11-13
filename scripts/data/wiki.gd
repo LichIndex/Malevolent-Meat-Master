@@ -547,7 +547,19 @@ static func _parts() -> String:
 	L.append("- You can craft (and find) a tier once your best threat reaches it: T2 at %d, T3 at %d, T4 at %d." % [int(Balance.TIER_UNLOCK[2]), int(Balance.TIER_UNLOCK[3]), int(Balance.TIER_UNLOCK[4])])
 	L.append("- **T5** (v0.9.28). A fifth tier opens at best threat %d. v0.9.32 made it a full tier step (the lab: +1.0 threat over T4, as T3 to T4 is +0.8): a T5 line flows %s a second to a T4's %s; a T5 shroud holds %s heat to a T4's %s; pump, igniter and filter add +55%%, +60%% and +52%%, and a T5 chassis carries ×2.4 tank capacity. It is **crafted only**: salvage never rolls past T4, and every T5 part is a lane part or a set piece from the Workbench, at ◆%s and %d of its slot's material. Keystones and exotics stay T4. From best threat %d the 8-Ball builds orders at T5: it crafts their lane parts and set pieces at T5 (within THE HANDS KEEP), an order and a TOP TIER budget are done at T5, and the Showroom prints each ad's T5 lab number." % [
 		int(Balance.TIER_UNLOCK[5]), _n(ItemDB.TIERS.baseline("line", 5)["flow"]), _n(ItemDB.TIERS.baseline("line", 4)["flow"]), _n(ItemDB.TIERS.baseline("shroud", 5)["heat_cap"]), _n(ItemDB.TIERS.baseline("shroud", 4)["heat_cap"]), UITheme.grouped(int(ItemDB.TIERS.baseline("line", 5)["cost"])), ItemDB.TIER_MATERIAL_COST[5], int(Balance.TIER_UNLOCK[5])])
-	L.append("- **A T5 effect for every set** (v0.9.33 the flare-up, v0.9.34 the rest). **It is the set's five-piece bonus** (v0.9.41): wear five pieces of the set and each T5 piece among the five adds a chance (a piece's share is a fifth more than before, so five T5 pieces give what six gave); one roll a volley while the set's condition holds; a volley that takes it lands double with a perk. Brawler sets, the **flare-up** (%d%% a piece): something close, and the volley costs no fuel. Lancer sets, **Long Shot** (%s%%): what stands beyond %d px takes x%s. Furnace sets, **Blowoff** (%s%%): at 50%% heat or more, and the volley makes no heat. Miser sets, **Second Helping** (%s%%): the tank under half, and the volley is free. Juggler sets, **Fresh Tank** (%s%%): within %s s of a swap, and the volley is free. Pieces below T5 add nothing. Each set's card says which is its own; the run's HUD and the flamethrower's status show your chance." % [roundi(Balance.FLARE_T5 * 100.0), _n(float(Balance.T5FX_KIND_CHANCE["far"]) * 100.0), roundi(Balance.FAR_FROM), _n(Balance.T5FX_MULT * 1.25), _n(float(Balance.T5FX_KIND_CHANCE["hot"]) * 100.0), _n(float(Balance.T5FX_KIND_CHANCE["low"]) * 100.0), _n(float(Balance.T5FX_KIND_CHANCE["swap"]) * 100.0), _n(Balance.T5FX_SWAP_WINDOW)])
+	L.append("- **A five-piece bonus for every set** (v0.9.41; v0.9.42: all eighteen sets, each sized by the lab to about two threat levels). Wear five pieces of a set and each T5 piece among the five adds a chance; one roll a volley while the effect's condition holds; a volley that takes it hits harder on the mutants the effect is about, and takes its perk. Pieces below T5 add nothing. The run's HUD and the flamethrower's status show your chance.")
+	L.append("  - **%s** (the Brawler sets), %s%% a piece: a volley landing on something close (the six nearest mutants, or within %d px) hits x%s and costs no fuel." % ["Flare-up", _n(Balance.FLARE_T5 * Balance.SET_FIVE_SCALE * 100.0), roundi(Balance.FLARE_RANGE), _n(Balance.FLARE_MULT)])
+	var fx_sets := {}
+	for fsid in Balance.T5FX:
+		var fk := String(Balance.T5FX[fsid])
+		if not fx_sets.has(fk):
+			fx_sets[fk] = PackedStringArray()
+		if SetDB.SETS.has(fsid):
+			fx_sets[fk].append(String(SetDB.SETS[fsid]["name"]))
+	for fk in fx_sets:
+		var ft := SetDB.fx_text(String(fk)).trim_prefix("Five pieces: ")
+		var dot := ft.find(". ")
+		L.append("  - **%s** (%s): %s" % [ft.substr(0, dot), ", ".join(fx_sets[fk]), ft.substr(dot + 2)])
 	L.append("- **Close and long range** (v0.9.34). **Close** is the six mutants nearest the muzzle, or anything within the old distance (220 px; Bloom's 280). **Long range** starts at %d px (it was 300, which four fifths of your fuel met). After a run the summary says what share of your fuel met each: close, long range, on elites, fired hot; the flamethrower's status keeps the last run's." % roundi(Balance.FAR_FROM))
 	L.append("- **Greater rolls** (v0.9.34). %d%% of salvaged parts with an affix carry one **greater roll**: that affix sits at x%s of its top roll, marked on the card. Only a drop has one: the Workbench can't make it, Optimize can't reach it, and rerolling that affix loses it (the part's other affixes are yours to work on). Never on a keystone or an exotic. From threat %d, %d%% of a crate's parts are T5." % [roundi(Balance.GREAT_CHANCE * 100.0), _n(Balance.GREAT_MULT), Balance.T5_DROP_THREAT, roundi(Balance.T5_DROP_CHANCE * 100.0)])
 	L.append("- **FORGE UP** (v0.9.34, Refine). A lane part or a set piece goes up one tier and keeps everything done to it: affixes, behavior, the half-step, Temper. It costs %d%% of crafting the part fresh at the new tier, up to your top craft tier. Keystones and exotics stay T4." % roundi(Balance.FORGE_UP_COST * 100.0))
@@ -644,7 +656,7 @@ static func _sets() -> String:
 			for tier in [2, 3, 4]:
 				L.append("- **%d pieces:** %s" % [tier, sd["bonus"][tier]["text"]])
 			if SetDB.flare_text(sid) != "":
-				L.append("- **T5 pieces:** %s" % SetDB.flare_text(sid))
+				L.append("- **Five pieces:** %s" % SetDB.flare_text(sid).trim_prefix("Five pieces: "))
 			if SetDB.piece_text(sid) != "":
 				L.append("- **Every piece:** %s" % SetDB.piece_text(sid))
 	# v0.9.39: the sets outside the styles
@@ -657,6 +669,8 @@ static func _sets() -> String:
 		L.append("Any build · all fuels · %s" % (("drops at the " + _dest(sd2["dest"])) if String(sd2["dest"]) != "" else "drops anywhere"))
 		for tier in [2, 3, 4]:
 			L.append("- **%d pieces:** %s" % [tier, sd2["bonus"][tier]["text"]])
+		if SetDB.flare_text(sid) != "":           # v0.9.42: each has a five-piece bonus
+			L.append("- **Five pieces:** %s" % SetDB.flare_text(sid).trim_prefix("Five pieces: "))
 		if SetDB.piece_text(sid) != "":
 			L.append("- **Every piece:** %s" % SetDB.piece_text(sid))
 	return "\n".join(L)
@@ -665,7 +679,7 @@ static func _sets() -> String:
 ## v0.7.8: exotic parts, from ExoticDB.
 static func _exotics() -> String:
 	var L := PackedStringArray()
-	L.append("One exotic part for every fuel in every slot (%d in all). **A build wears one exotic** (v0.9.41), and it is the build's second big choice beside its keystone. Each has **a rule of its own, built on its fuel's character** (v0.9.41: the old ones shared one effect a slot): Napalm's spread and stick, Thermite's work on armor, Ion Gel's on shields, Hooch's blasts, Rad Syrup's slow build, Fryer Oil's cooking, Lard's grease. An exotic adds no flat damage: it is its rule. The rule works on its fuel in whichever tank holds it. Putting a second exotic on sends the first back to the stash." % ExoticDB.all_ids().size())
+	L.append("One exotic part for every fuel in every slot (%d in all). **A build wears one exotic** (v0.9.41), and it is the build's second big choice beside its keystone. Each has **a rule of its own, built on its fuel's character** (v0.9.41: the old ones shared one effect a slot): Napalm's spread and stick, Thermite's work on armor, Ion Gel's on shields, Hooch's blasts, Rad Syrup's slow build, Fryer Oil's cooking, Lard's grease. An exotic adds no flat damage: it is its rule. The rule works on its fuel in whichever tank holds it. Putting a second exotic on sends the first back to the stash. **v0.9.42, the balance pass:** the lab measured every exotic on four finished builds of its fuel and three seeds, reworked the weak ones and trimmed the strong, until all 49 add about two threat levels (each within one of the others). What that means in play: most runs end at a boss, so the rules that count are the ones that reach the boss; a build that fires its exotic's fuel a third of the time (the three-fuel Juggler builds) gets about a third of it." % ExoticDB.all_ids().size())
 	L.append("")
 	L.append("### Getting one")
 	L.append("- **Blueprint:** bought from the faction that deals in the fuel (CRAFT tab > EXOTICS) with **favor**. Every reputation point you earn also earns a point of favor; spending favor never lowers your reputation level. Every blueprint needs reputation level %d and costs %d favor." % [int(ExoticDB.RANK_LEVEL[3]), int(ExoticDB.RANK_FAVOR[3])])

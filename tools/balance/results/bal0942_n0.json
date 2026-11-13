@@ -1,0 +1,212 @@
+{
+"lard": [
+{
+"x_floor_armor": 2.0,
+"x_floor": 1.0,
+"x_render": 6.0
+},
+{
+"x_slip1": 1.5,
+"x_slip1_cd": 3.0
+},
+{
+"x_gout": 0.5,
+"x_gout_len": 3.0
+},
+{
+"x_gusher": 1.0,
+"x_gusher_s": 1.0,
+"x_gusher_cool": 1.0,
+"x_floor": 1.0
+},
+{
+"x_bomb": 3.0,
+"x_bomb_share": 0.5,
+"x_bomb_r": 100.0
+},
+{
+"x_floor_shield": 2.0,
+"x_floor": 1.0
+},
+{
+"x_slickall": 0.4
+}
+],
+"napalm": [
+{
+"x_fresh": 1.0,
+"x_fresh_per": 0.03,
+"x_fresh_cap": 2.0
+},
+{
+"x_contagion": 4
+},
+{
+"x_floor": 1.3
+},
+{
+"x_glob": 0.5,
+"x_glob_r": 150.0,
+"x_glob_mult": 3.0
+},
+{
+"x_plague": 1.0
+},
+{
+"x_seep": 1.0
+},
+{
+"x_tar": 0.04,
+"x_tar_cap": 0.4
+}
+],
+"thermite": [
+{
+"x_armor_mult": 1.5
+},
+{
+"x_lance": 2.5
+},
+{
+"x_sink": 1.0,
+"x_sink_bonus": 0.5
+},
+{
+"x_forge": 2.0
+},
+{
+"x_spray": 1.5
+},
+{
+"x_crackstun": 1.0,
+"x_crackstun_stun": 2.0,
+"x_crackstun_r": 160.0
+},
+{
+"x_temper": 3.0,
+"x_temper_units": 160.0,
+"x_temper_max": 480.0
+}
+],
+"ion": [
+{
+"x_storm": 20,
+"x_storm_stun": 1.0
+},
+{
+"x_arc": 8.0,
+"x_arc_mult": 8.0,
+"x_arc_fall": 0.9,
+"x_arc_reach": 220.0
+},
+{
+"x_parallel": 3.0
+},
+{
+"x_pulse": 0.8
+},
+{
+"x_emp": 0.2
+},
+{
+"x_overload": 1.0,
+"x_overload_r": 110.0,
+"x_overload_stun": 1.0
+},
+{
+"x_field": 25,
+"x_field_r": 300.0,
+"x_field_stun": 1.5,
+"x_field_s": 2.5
+}
+],
+"hooch": [
+{
+"x_autorocket": 60,
+"x_autorocket_stun": 1.0
+},
+{
+"x_fireball": 0.75
+},
+{
+"x_kick": 36,
+"x_kick_stun": 0.4
+},
+{
+"x_redline": 6.0
+},
+{
+"x_killstun": 0.12,
+"x_killstun_r": 80.0
+},
+{
+"x_doorblast": 50,
+"x_doorblast_r": 120.0,
+"x_doorblast_stun": 0.1
+},
+{
+"x_rvent": 80,
+"x_rvent_cd": 8.0
+}
+],
+"rad": [
+{
+"x_half": 0.75
+},
+{
+"x_dirty": 3.0,
+"x_dirty_share": 0.34
+},
+{
+"x_sick": 0.12
+},
+{
+"x_dose": 0.1,
+"x_dose_cap": 4.0
+},
+{
+"x_crit": 60.0,
+"x_crit_share": 1.5
+},
+{
+"x_hardglow": 40,
+"x_hardglow_stun": 2.5,
+"x_hardglow_r": 120.0
+},
+{
+"x_aura": 4,
+"x_aura_touch": 70.0
+}
+],
+"fryer": [
+{
+"x_season": 0.03,
+"x_season_cap": 2.0
+},
+{
+"x_floor": 1.4,
+"x_wide": 0.25
+},
+{
+"x_station": 0.05,
+"x_station_cap": 1.5
+},
+{
+"x_crisp": 2.0,
+"x_crisp_bonus": 2.0,
+"x_crisp_kill": 0.25
+},
+{
+"x_batter": 0.12,
+"x_batter_cap": 2.0,
+"fried": 0.5
+},
+{
+"x_tender": 3.0
+},
+{
+"x_stiff": 0.5,
+"x_stiff_s": 2.5
+}
+]
+}

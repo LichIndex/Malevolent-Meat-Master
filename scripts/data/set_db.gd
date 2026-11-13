@@ -48,37 +48,81 @@ static func flare_text(set_id: String) -> String:
 		out = "Five pieces: Flare-up. Each T5 piece of the five adds %d%%. A volley landing on something close (the six nearest mutants, or within %d px) that flares hits x%s and costs no fuel." % [
 			roundi(Balance.FLARE_T5 * Balance.SET_FIVE_SCALE * 100.0), roundi(Balance.FLARE_RANGE), String.num(Balance.FLARE_MULT, 1).trim_suffix(".0")]
 	elif Balance.T5FX.has(set_id):
-		var kind := String(Balance.T5FX[set_id])
-		var ch := float(Balance.T5FX_KIND_CHANCE.get(kind, Balance.T5FX_CHANCE)) * Balance.SET_FIVE_SCALE * 100.0
-		var chs := String.num(ch, 1).trim_suffix(".0")
-		var m := String.num(Balance.T5FX_MULT, 1).trim_suffix(".0")
-		match kind:
-			"far":
-				out = "Five pieces: Long Shot. Each T5 piece of the five adds %s%%. On a volley that takes it, what stands beyond the long-range line (%d px) is hit x%s." % [chs, roundi(Balance.FAR_FROM), String.num(Balance.T5FX_MULT * 1.25, 2).trim_suffix("0").trim_suffix(".")]
-			"hot":
-				out = "Five pieces: Blowoff. Each T5 piece of the five adds %s%%. At 50%% heat or more, a volley that takes it hits x%s and makes no heat." % [chs, m]
-			"low":
-				out = "Five pieces: Second Helping. Each T5 piece of the five adds %s%%. With the tank under half, a volley that takes it hits x%s and costs no fuel." % [chs, m]
-			"swap":
-				out = "Five pieces: Fresh Tank. Each T5 piece of the five adds %s%%. Within %s s of a swap, a volley that takes it hits x%s and costs no fuel." % [chs, String.num(Balance.T5FX_SWAP_WINDOW, 1), m]
-			# v0.9.42: the sets outside the styles
-			"cold":
-				out = "Five pieces: Cold Snap. Each T5 piece of the five adds %s%%. A volley that takes it hits x%s on every mutant that is slowed, stunned or frozen." % [chs, m]
-			"sear":
-				out = "Five pieces: Sear. Each T5 piece of the five adds %s%%. A volley that takes it hits x%s on everything at the far end of your flame (the last %d%% of its reach)." % [chs, m, roundi((1.0 - Balance.T5FX_SEAR_FROM) * 100.0)]
-			"seam":
-				out = "Five pieces: Seam. Each T5 piece of the five adds %s%%. A volley that takes it hits x%s on every mutant with a shield or armor still up." % [chs, m]
-			"plate":
-				out = "Five pieces: Heaped Plate. Each T5 piece of the five adds %s%%. A volley that takes it hits x%s on every mutant already carrying %d stacks or more." % [chs, m, Balance.T5FX_PLATE_STACKS]
-			"eureka":
-				out = "Five pieces: Eureka. Each T5 piece of the five adds %s%%. A volley that takes it hits x%s on every mutant a reaction went off on in the last %s s." % [chs, m, String.num(Balance.T5FX_EUREKA_WINDOW, 1).trim_suffix(".0")]
-			"mitt":
-				out = "Five pieces: Hot Handle. Each T5 piece of the five adds %s%%. A volley that takes it hits x%s on everything close (the six nearest mutants, or within 220 px) and shoves it: slowed %d%% for %s s." % [chs, m, roundi(Balance.T5FX_MITT_SLOW * 100.0), String.num(Balance.T5FX_MITT_S, 1)]
-			"prime":
-				out = "Five pieces: Prime Cut. Each T5 piece of the five adds %s%%. A volley that takes it hits x%s on elites and bosses." % [chs, m]
-			"round":
-				out = "Five pieces: One More Round. Each T5 piece of the five adds %s%%. For %s s after the threat level rises, a volley that takes it hits x%s and makes no heat." % [chs, String.num(Balance.T5FX_ROUND_WINDOW, 1).trim_suffix(".0"), m]
+		out = fx_text(String(Balance.T5FX[set_id]))
 	return out
+
+
+## v0.9.42: a five-piece effect in words, from its entry in Balance.T5FX_DEF.
+static func fx_text(kind: String) -> String:
+	var d: Dictionary = Balance.T5FX_DEF.get(kind, {})
+	if d.is_empty():
+		return ""
+	var ch := float(Balance.T5FX_KIND_CHANCE.get(kind, Balance.T5FX_CHANCE)) * Balance.SET_FIVE_SCALE * 100.0
+	var out := "Five pieces: %s. Each T5 piece of the five adds %s%%. " % [String(Balance.T5FX_NAMES.get(kind, kind)), _n(ch, 1)]
+	var when := ""
+	match String(d.get("when", "")):
+		"hot":
+			when = "At 50% heat or more, a"
+		"cool":
+			when = "Under 50% heat, a"
+		"low":
+			when = "With the tank under half, a"
+		"swap":
+			when = "Within %s s of a swap, a" % _n(Balance.T5FX_SWAP_WINDOW, 1)
+		"round":
+			when = "For %s s after the threat level rises, a" % _n(Balance.T5FX_ROUND_WINDOW, 1)
+		_:
+			when = "A"
+	var whom := ""
+	var them := "what it hits"
+	match String(d.get("target", "")):
+		"far":
+			whom = " on what stands beyond the long-range line (%d px)" % roundi(Balance.FAR_FROM)
+		"cold":
+			whom = " on every mutant that is slowed, stunned or frozen"
+		"sear":
+			whom = " on everything at the far end of your flame (the last %d%% of its reach)" % roundi((1.0 - Balance.T5FX_SEAR_FROM) * 100.0)
+		"seam":
+			whom = " on every mutant with a shield or armor still up"
+		"plate":
+			whom = " on every mutant already carrying %d stacks or more" % Balance.T5FX_PLATE_STACKS
+		"eureka":
+			whom = " on every mutant a reaction went off on in the last %s s" % _n(Balance.T5FX_EUREKA_WINDOW, 1)
+		"close":
+			whom = " on everything close (the six nearest mutants, or within 220 px)"
+		"elite":
+			whom = " on elites and bosses"
+	if whom != "":
+		them = "them"
+	var mult := float(d.get("mult", Balance.T5FX_MULT))
+	out += "%s volley that takes it hits x%s%s" % [when, _n(mult, 2), whom]
+	if d.has("elite_mult"):
+		out += " (x%s on elites and bosses)" % _n(mult * float(d["elite_mult"]), 2)
+	var perks := PackedStringArray()
+	if d.has("free"):
+		perks.append("costs no fuel")
+	if d.has("noheat"):
+		perks.append("makes no heat")
+	if d.has("wide"):
+		perks.append("fans out %d%% wider" % roundi((float(d["wide"]) - 1.0) * 100.0))
+	if d.has("reach"):
+		perks.append("reaches %d%% further" % roundi((float(d["reach"]) - 1.0) * 100.0))
+	if d.has("stun"):
+		perks.append("stuns %s for %s s" % [them, _n(float(d["stun"]), 2)])
+	if d.has("slow"):
+		perks.append("slows %s %d%% for %s s" % [them, roundi(float(d["slow"]) * 100.0), _n(float(d.get("slow_s", 1.5)), 1)])
+	if perks.size() == 1:
+		out += " and " + perks[0]
+	elif perks.size() > 1:
+		out += ", " + ", ".join(perks.slice(0, perks.size() - 1)) + " and " + perks[perks.size() - 1]
+	return out + "."
+
+
+static func _n(x: float, places: int) -> String:
+	var t := String.num(x, places)
+	if t.contains("."):
+		t = t.rstrip("0").rstrip(".")
+	return t
 
 
 ## v0.9.34: what a set's pieces add by themselves (the plain bonus on every stack, by the piece's tier), "" if nothing.

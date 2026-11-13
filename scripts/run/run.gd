@@ -311,28 +311,45 @@ func raw_count() -> int:
 	return n
 
 
-## v0.9.42: does this mutant fit a five-piece effect the volley took? (The sets outside the styles.)
-func _fx_fits(e: Enemy, kinds: Dictionary, dist: float, reach: float, is_front: bool) -> bool:
-	var fits := false
-	if kinds.has("cold") and (e.slow > 0.0 or e.stun > 0.0):                      # Cold Snap: slowed, stunned or frozen
-		fits = true
-	if kinds.has("sear") and dist >= reach * Balance.T5FX_SEAR_FROM:               # Sear: the far end of the flame
-		fits = true
-	if kinds.has("seam") and (float(e.pools["shield"]) > 0.0 or float(e.pools["armor"]) > 0.0):   # Seam: a shell still up
-		fits = true
-	if kinds.has("plate") and e.stack_count() >= Balance.T5FX_PLATE_STACKS:        # Heaped Plate: already loaded
-		fits = true
-	if kinds.has("eureka"):                                                        # Eureka: a reaction just went off on it
-		for rid in e.react_t:
-			if clock - float(e.react_t[rid]) <= Balance.T5FX_EUREKA_WINDOW:
-				fits = true
-				break
-	if kinds.has("prime") and e.elite:                                             # Prime Cut: elites and bosses
-		fits = true
-	if kinds.has("mitt") and (is_front or dist <= 220.0 + e.radius):               # Hot Handle: up close, and shoved
-		fits = true
-		e.shove_until = clock + Balance.T5FX_MITT_S
-	return fits
+## v0.9.42: a five-piece effect's condition on the volley (Balance.T5FX_DEF "when").
+func _fx_when(when: String, th, tank: int) -> bool:
+	match when:
+		"hot":
+			return th.heat >= th.heat_cap * 0.5
+		"cool":
+			return th.heat < th.heat_cap * 0.5
+		"low":
+			return float(th.fuel[tank]) < float(th.tanks[tank]["capacity"]) * 0.5
+		"swap":
+			return th._clock - th._last_swap <= Balance.T5FX_SWAP_WINDOW
+		"round":
+			return clock - level_t <= Balance.T5FX_ROUND_WINDOW
+	return true
+
+
+## v0.9.42: does this mutant fit a five-piece effect's target? (Balance.T5FX_DEF "target".)
+func _fx_fits(e: Enemy, target: String, dist: float, reach: float, is_front: bool) -> bool:
+	match target:
+		"far":
+			return dist >= Balance.FAR_FROM
+		"cold":
+			return e.slow > 0.0 or e.stun > 0.0
+		"sear":
+			return dist >= reach * Balance.T5FX_SEAR_FROM
+		"seam":
+			return float(e.pools["shield"]) > 0.0 or float(e.pools["armor"]) > 0.0
+		"plate":
+			return e.stack_count() >= Balance.T5FX_PLATE_STACKS
+		"eureka":
+			for rid in e.react_t:
+				if clock - float(e.react_t[rid]) <= Balance.T5FX_EUREKA_WINDOW:
+					return true
+			return false
+		"close":
+			return is_front or dist <= 220.0 + e.radius
+		"elite":
+			return e.elite
+	return true
 
 
 # ======================================================================= combat loop
@@ -603,9 +620,7 @@ func _on_units_fired(units: int, tank: int) -> void:
 	var flash := beh.has("flashpoint")
 	var burn := float(prof["burn"])
 	var fx: Dictionary = lo.get("t5fx", {})                     # v0.9.34: the T5 effects of the other styles
-	var fx_mult := 1.0
-	var fx_far := false
-	var fx_tgt := {}
+	var fx_on: Array = []                  # the five-piece effects this volley took (Balance.T5FX_DEF entries)
 	var th := player.thrower
 	var only = null                        # LAB (exotics0940): a rule's own targets (null: the cone)
 	xr.fired[tank] = int(xr.fired.get(tank, 0)) + units
@@ -620,32 +635,21 @@ func _on_units_fired(units: int, tank: int) -> void:
 				return
 			if xr.units_override() > 0:
 				units = xr.units_override()
-	if not fx.is_empty():
-		if fx.has("hot") and th.heat >= th.heat_cap * 0.5 and flare_rng.randf() < float(fx["hot"]):
-			fx_mult = Balance.T5FX_MULT                               # Blowoff: the volley makes no heat
+	for kind in fx:                                     # v0.9.42: one roll a kind, while its condition holds
+		var fd: Dictionary = Balance.T5FX_DEF.get(kind, {})
+		if fd.is_empty() or not _fx_when(String(fd.get("when", "")), th, tank):
+			continue
+		if flare_rng.randf() >= float(fx[kind]):
+			continue
+		fx_on.append(fd)
+		t5fx_n += 1
+		if fd.has("noheat"):
 			th.heat = maxf(0.0, th.heat - float(prof["heat"]) * units)
-			t5fx_n += 1
-		if fx.has("low") and float(th.fuel[tank]) < float(th.tanks[tank]["capacity"]) * 0.5 and flare_rng.randf() < float(fx["low"]):
-			fx_mult = Balance.T5FX_MULT                               # Second Helping: the volley costs no fuel
+		if fd.has("free"):
 			th.refill(tank, units)
-			t5fx_n += 1
-		if fx.has("swap") and th._clock - th._last_swap <= Balance.T5FX_SWAP_WINDOW and flare_rng.randf() < float(fx["swap"]):
-			fx_mult = Balance.T5FX_MULT                               # Fresh Tank: the volley costs no fuel
-			th.refill(tank, units)
-			t5fx_n += 1
-		if fx.has("far") and flare_rng.randf() < float(fx["far"]):
-			fx_far = true                                             # Long Shot: what's beyond the line takes it
-			t5fx_n += 1
-		if fx.has("round") and clock - level_t <= Balance.T5FX_ROUND_WINDOW and flare_rng.randf() < float(fx["round"]):
-			fx_mult = Balance.T5FX_MULT                               # v0.9.42: One More Round: the volley makes no heat
-			th.heat = maxf(0.0, th.heat - float(prof["heat"]) * units)
-			t5fx_n += 1
-		for kind in Balance.T5FX_TARGET_KINDS:                        # v0.9.42: the kinds that pick their mutants
-			if fx.has(kind) and flare_rng.randf() < float(fx[kind]):
-				fx_tgt[kind] = true
-				t5fx_n += 1
-	if fx_mult != 1.0:
-		base *= fx_mult
+		if only == null:
+			half *= float(fd.get("wide", 1.0))
+			reach *= float(fd.get("reach", 1.0))
 	var flare := float(lo.get("flare", 0.0))
 	var flared := false                    # this volley flared (one roll a volley, made at its first close target)
 	var flare_rolled := false
@@ -711,10 +715,14 @@ func _on_units_fired(units: int, tank: int) -> void:
 			dmg *= 1.0 + minf(bat_cap, bat * e.stack_count())
 		if elite_b > 0.0 and e.elite:
 			dmg *= 1.0 + elite_b
-		if fx_far and dist >= Balance.FAR_FROM:
-			dmg *= Balance.T5FX_MULT * 1.25
-		if not fx_tgt.is_empty() and _fx_fits(e, fx_tgt, dist, reach, is_front):
-			dmg *= Balance.T5FX_MULT
+		for fd2 in fx_on:
+			if _fx_fits(e, String(fd2.get("target", "")), dist, reach, is_front):
+				dmg *= float(fd2.get("mult", Balance.T5FX_MULT)) * (float(fd2.get("elite_mult", 1.0)) if e.elite else 1.0)
+				if fd2.has("stun"):
+					e.stun = maxf(e.stun, float(fd2["stun"]) * (0.5 if e.boss else 1.0))
+				if fd2.has("slow"):
+					e.shove_until = clock + float(fd2.get("slow_s", 1.5))
+					e.shove_pow = float(fd2["slow"])
 		if flare > 0.0 and (is_front or (dist <= Balance.FLARE_RANGE + e.radius)):      # flare-up: a close volley may land double
 			if not flare_rolled:
 				flare_rolled = true
@@ -860,7 +868,7 @@ func _dot_tick(t: float) -> void:
 		if xr.any:
 			slow = maxf(slow, xr.enemy_tick(e, t, lc))
 		if e.shove_until > t:                                      # v0.9.42: Hot Handle's shove
-			slow = maxf(slow, Balance.T5FX_MITT_SLOW)
+			slow = maxf(slow, e.shove_pow)
 		e.slow = maxf(slow, set_rules.slow_of(e, t)) if set_rules.any else slow
 		if set_rules.any:
 			set_rules.execute(e, t)

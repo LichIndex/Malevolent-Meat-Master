@@ -214,8 +214,62 @@ def final(numbers: dict) -> None:
     print(pd.DataFrame(builds)[["id", "lab", "lab5", "exo_gain"]].to_string())
 
 
+def final42(numbers: dict, seeds=(601, 602, 603)) -> None:
+    """v0.9.42: the Showroom's builds measured again under the balance pass, and what each part of a build is
+    worth: every build whole at T5 and T4, and at T5 without its exotic, its keystone, its set, its affixes."""
+    L.FPS = "30"
+    builds = json.load(open(OUT / "builds0941.json"))
+    jobs = []
+    for b in builds:
+        for v in ("t5", "t4", "noexo", "nokey", "noset", "noaff"):
+            sp = dict(b)
+            if v == "noset":
+                sp["set"] = None
+            if v == "noaff":
+                sp["aff"] = []
+            k = kit(sp, 4 if v == "t4" else 5, v == "noexo")
+            if v == "nokey" and b.get("key"):
+                slot = b["key"][0]
+                k["parts"][slot] = B.item(f"{slot}_{b['lanes'][slot]}_t5", 4, k["parts"][slot][2], "")
+            for s_ in seeds:
+                j = job(f"g42_{b['id']}__{v}_{s_}", k, s_, dest=b["dest"], cap=CAP, start_threat=B.START_THREAT, upgrades={"workbench": 8},
+                        tags={"build": b["id"], "variant": v, "s": s_})
+                j["overrides"] = overrides(b if v != "noexo" else dict(b, exo=None), numbers)
+                jobs.append(j)
+    print(f"final42: {len(jobs)} runs", flush=True)
+    rows = run_jobs(jobs, "sr0942_final", quiet=True)
+    save_rows(rows, RES / "final42_runs.csv")
+    report42()
+
+
+def report42() -> None:
+    d = pd.read_csv(RES / "final42_runs.csv").drop_duplicates("id", keep="last")
+    g = d.groupby(["build", "variant"])["threat"].mean().unstack()
+    builds = json.load(open(OUT / "builds0941.json"))
+    for b in builds:
+        r = g.loc[b["id"]]
+        b["lab5"] = round(float(r["t5"]), 1)
+        b["lab"] = round(float(r["t4"]), 1)
+        b["exo_gain"] = round(float(r["t5"] - r["noexo"]), 1)
+        b["parts"] = {"exotic": round(float(r["t5"] - r["noexo"]), 2), "keystone": round(float(r["t5"] - r["nokey"]), 2),
+                      "set": round(float(r["t5"] - r["noset"]), 2), "affixes": round(float(r["t5"] - r["noaff"]), 2)}
+    json.dump(builds, open(OUT / "builds0942.json", "w"), indent=1)
+    t = pd.DataFrame([dict(id=b["id"], lab=b["lab"], lab5=b["lab5"], **b["parts"]) for b in builds])
+    with pd.option_context("display.width", 200, "display.max_rows", 100):
+        print(t.to_string())
+    m = t[["exotic", "keystone", "set", "affixes"]].mean()
+    print("means:", m.round(2).to_dict(), "shares:", (m / m.sum() * 100).round(0).to_dict())
+    print("T4 mean %.1f, T5 mean %.1f" % (t["lab"].mean(), t["lab5"].mean()))
+
+
 if __name__ == "__main__":
     nums = json.loads(Path(sys.argv[2]).read_text()) if len(sys.argv) > 2 else {}
+    if sys.argv[1] == "final42":
+        final42(nums)
+        sys.exit(0)
+    if sys.argv[1] == "report42":
+        report42()
+        sys.exit(0)
     if sys.argv[1] != "diversify":
         {"stage1": stage1, "stage2": stage2, "stage3": stage3, "final": final}.get(sys.argv[1], lambda n: pick())(nums)
 

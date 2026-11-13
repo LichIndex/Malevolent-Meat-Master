@@ -17,7 +17,8 @@ import builds as B  # noqa: E402
 import build_search as BS  # noqa: E402
 from labcore import job, run_jobs, save_rows  # noqa: E402
 RESULTS = Path(__file__).resolve().parent / "results"
-SEEDS = (601, 602, 603)
+import os
+SEEDS = tuple(int(x) for x in os.environ.get("LAB_SEEDS", "601,602,603").split(","))
 NEW = {"freezer": "cold", "hot_plate": "sear", "nutcracker": "seam", "potluck": "plate", "test_kitchen": "eureka", "oven_mitts": "mitt",
        "whole_hog": "prime", "last_call": "round"}
 OLD_CHANCE = {"far": 0.08, "hot": 0.10, "low": 0.02, "swap": 0.015}

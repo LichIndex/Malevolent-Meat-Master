@@ -16,10 +16,18 @@ import builds as B  # noqa: E402
 import build_search as BS  # noqa: E402
 from labcore import job, run_jobs, save_rows  # noqa: E402
 RESULTS = Path(__file__).resolve().parent / "results"
-SEEDS = (601, 602, 603)
+SEEDS = tuple(int(x) for x in __import__("os").environ.get("LAB_SEEDS", "601,602,603").split(","))
 N_BUILDS = 4
 TARGET = 2.8
 SKIP_SETS = {"bandolier"}
+# the five-piece effects as they were when the base runs were made (the tuning rounds hold them still)
+OLD_T5 = {"FLARE_T5": 0.08, "T5FX_ROUND_WINDOW": 8.0,
+          "T5FX_DEF": {"far": {"target": "far", "mult": 2.5}, "hot": {"when": "hot", "mult": 2.0, "noheat": 1.0},
+                       "low": {"when": "low", "mult": 2.0, "free": 1.0}, "swap": {"when": "swap", "mult": 2.0, "free": 1.0}},
+          "T5FX_KIND_CHANCE": {"far": 0.08, "hot": 0.10, "low": 0.02, "swap": 0.015}}
+import os
+HOLD_T5 = os.environ.get("LAB_OLD_T5", "1") == "1"
+BASE = os.environ.get("LAB_BASE", "y")
 
 
 JUGGLERS = {"bandolier", "last_call", "moonshine_run", "potluck", "test_kitchen"}
@@ -79,13 +87,17 @@ def make_jobs(tag: str, numbers: dict, only=None) -> tuple:
             sp = BS.spec(sid, fuel, key, (xid, slot))
             for s in SEEDS:
                 tags = {"xid": xid, "build": f"{sid}|{key[1]}", "s": s}
-                jb = job(f"y_{xid}_{sid}_{s}", BS.kit(sp, 5, True), s, dest=sp["dest"], cap=BS.CAP, start_threat=B.START_THREAT,
+                jb = job(f"{BASE}_{xid}_{sid}_{s}", BS.kit(sp, 5, True), s, dest=sp["dest"], cap=BS.CAP, start_threat=B.START_THREAT,
                          upgrades={"workbench": 8}, tags=tags)
                 jb["overrides"] = BS.overrides(dict(sp, exo=None), numbers)
+                if HOLD_T5:
+                    jb["overrides"]["rules"].update(OLD_T5)
                 base.append(jb)
                 jn = job(f"{tag}_{xid}_{sid}_{s}", BS.kit(sp, 5, False), s, dest=sp["dest"], cap=BS.CAP, start_threat=B.START_THREAT,
                          upgrades={"workbench": 8}, tags=tags)
                 jn["overrides"] = BS.overrides(sp, numbers)
+                if HOLD_T5:
+                    jn["overrides"]["rules"].update(OLD_T5)
                 new.append(jn)
     return base, new
 
@@ -93,24 +105,24 @@ def make_jobs(tag: str, numbers: dict, only=None) -> tuple:
 def run(tag: str, numbers: dict, only=None) -> None:
     L.FPS = "30"
     base, new = make_jobs(tag, numbers, only)
-    zp = RESULTS / "bal0942_y_runs.csv"
+    zp = RESULTS / f"bal0942_{BASE}_runs.csv"
     have = set(pd.read_csv(zp)["id"]) if zp.exists() else set()
     todo = [j for j in base if j["id"] not in have]
     if todo:
-        rows = run_jobs(todo, f"bal0942_y_{tag}", quiet=True)
+        rows = run_jobs(todo, f"bal0942_{BASE}_{tag}", quiet=True)
         old = pd.read_csv(zp) if zp.exists() else None
         save_rows(rows, RESULTS / "bal0942_ztmp.csv")
         d = pd.read_csv(RESULTS / "bal0942_ztmp.csv")
         (pd.concat([old, d]) if old is not None else d).to_csv(zp, index=False)
     z = pd.read_csv(zp)
     stuck = set(z[z["wall_ms"].astype(float) > 100000]["id"])          # a base that hung: its pair tells nothing
-    new = [j for j in new if "y_" + j["id"][len(tag) + 1:] not in stuck]
+    new = [j for j in new if BASE + "_" + j["id"][len(tag) + 1:] not in stuck]
     print(f"{tag}: {len(new)} runs", flush=True)
     save_rows(run_jobs(new, f"bal0942_{tag}", quiet=True), RESULTS / f"bal0942_{tag}_runs.csv")
 
 
 def worth(tags: list) -> pd.DataFrame:
-    z = pd.read_csv(RESULTS / "bal0942_y_runs.csv").drop_duplicates("id", keep="last")
+    z = pd.read_csv(RESULTS / f"bal0942_{BASE}_runs.csv").drop_duplicates("id", keep="last")
     base = {(r["xid"], r["build"], int(r["s"])): float(r["threat"]) for _, r in z.iterrows()}
     rows = {}
     for t in tags:
