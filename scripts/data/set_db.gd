@@ -45,22 +45,22 @@ const _OLD_PIECE_SLOTS := {"foundry_cradle": "chassis", "foundry_bellows": "pump
 static func flare_text(set_id: String) -> String:
 	var out := ""
 	if Balance.FLARE_SETS.has(set_id) and Balance.FLARE_T5 > 0.0:
-		out = "Flare-up: each T5 piece adds %d%%. A volley landing on something close (the six nearest mutants, or within %d px) that flares hits x%s and costs no fuel." % [
-			roundi(Balance.FLARE_T5 * 100.0), roundi(Balance.FLARE_RANGE), String.num(Balance.FLARE_MULT, 1).trim_suffix(".0")]
+		out = "Five pieces: Flare-up. Each T5 piece of the five adds %d%%. A volley landing on something close (the six nearest mutants, or within %d px) that flares hits x%s and costs no fuel." % [
+			roundi(Balance.FLARE_T5 * Balance.SET_FIVE_SCALE * 100.0), roundi(Balance.FLARE_RANGE), String.num(Balance.FLARE_MULT, 1).trim_suffix(".0")]
 	elif Balance.T5FX.has(set_id):
 		var kind := String(Balance.T5FX[set_id])
-		var ch := float(Balance.T5FX_KIND_CHANCE.get(kind, Balance.T5FX_CHANCE)) * 100.0
+		var ch := float(Balance.T5FX_KIND_CHANCE.get(kind, Balance.T5FX_CHANCE)) * Balance.SET_FIVE_SCALE * 100.0
 		var chs := String.num(ch, 1).trim_suffix(".0")
 		var m := String.num(Balance.T5FX_MULT, 1).trim_suffix(".0")
 		match kind:
 			"far":
-				out = "Long Shot: each T5 piece adds %s%%. On a volley that takes it, what stands beyond the long-range line (%d px) is hit x%s." % [chs, roundi(Balance.FAR_FROM), String.num(Balance.T5FX_MULT * 1.25, 2).trim_suffix("0").trim_suffix(".")]
+				out = "Five pieces: Long Shot. Each T5 piece of the five adds %s%%. On a volley that takes it, what stands beyond the long-range line (%d px) is hit x%s." % [chs, roundi(Balance.FAR_FROM), String.num(Balance.T5FX_MULT * 1.25, 2).trim_suffix("0").trim_suffix(".")]
 			"hot":
-				out = "Blowoff: each T5 piece adds %s%%. At 50%% heat or more, a volley that takes it hits x%s and makes no heat." % [chs, m]
+				out = "Five pieces: Blowoff. Each T5 piece of the five adds %s%%. At 50%% heat or more, a volley that takes it hits x%s and makes no heat." % [chs, m]
 			"low":
-				out = "Second Helping: each T5 piece adds %s%%. With the tank under half, a volley that takes it hits x%s and costs no fuel." % [chs, m]
+				out = "Five pieces: Second Helping. Each T5 piece of the five adds %s%%. With the tank under half, a volley that takes it hits x%s and costs no fuel." % [chs, m]
 			"swap":
-				out = "Fresh Tank: each T5 piece adds %s%%. Within %s s of a swap, a volley that takes it hits x%s and costs no fuel." % [chs, String.num(Balance.T5FX_SWAP_WINDOW, 1), m]
+				out = "Five pieces: Fresh Tank. Each T5 piece of the five adds %s%%. Within %s s of a swap, a volley that takes it hits x%s and costs no fuel." % [chs, String.num(Balance.T5FX_SWAP_WINDOW, 1), m]
 	return out
 
 

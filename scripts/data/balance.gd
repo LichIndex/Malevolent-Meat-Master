@@ -131,6 +131,13 @@ static var GREAT_MULT := 1.5
 static var GREAT_CHANCE := 0.05
 static var T5_DROP_CHANCE := 0.10
 static var T5_DROP_THREAT := 24
+## LAB (structure0940): a finished build is five set pieces, one keystone and one exotic. A set's T5 effect is
+## its five-piece bonus: worn with SET_FIVE pieces, each T5 piece among the five best adds its chance x
+## SET_FIVE_SCALE (1.2: five T5 pieces give what six gave). 0 = the old rule (a chance for every T5 piece).
+static var SET_FIVE := 5
+static var SET_FIVE_SCALE := 1.2
+## LAB (structure0940): how many exotics a build may wear.
+static var EXOTIC_MAX := 1
 const FLARE_SETS := ["grease", "deep_fryer"]
 static var FLARE_T5 := 0.08
 static var FLARE_LOW := 0.0

@@ -3841,10 +3841,11 @@ func compute_loadout() -> Dictionary:
 			if not set_tiers.has(sid):
 				set_tiers[sid] = []
 			set_tiers[sid].append(item_tier(it))
-			if Balance.T5FX.has(sid) and item_tier(it) >= 5:        # v0.9.34: the other styles' T5 effects
-				t5fx[Balance.T5FX[sid]] = float(t5fx.get(Balance.T5FX[sid], 0.0)) + float(Balance.T5FX_KIND_CHANCE.get(Balance.T5FX[sid], Balance.T5FX_CHANCE))
-			if Balance.FLARE_SETS.has(sid):            # flare-up: each Brawler-set piece, by its tier
-				flare += Balance.FLARE_T5 if item_tier(it) >= 5 else Balance.FLARE_LOW
+			if Balance.SET_FIVE <= 0:                               # (before the five-piece bonus: a chance for every T5 piece)
+				if Balance.T5FX.has(sid) and item_tier(it) >= 5:        # v0.9.34: the other styles' T5 effects
+					t5fx[Balance.T5FX[sid]] = float(t5fx.get(Balance.T5FX[sid], 0.0)) + float(Balance.T5FX_KIND_CHANCE.get(Balance.T5FX[sid], Balance.T5FX_CHANCE))
+				if Balance.FLARE_SETS.has(sid):            # flare-up: each Brawler-set piece, by its tier
+					flare += Balance.FLARE_T5 if item_tier(it) >= 5 else Balance.FLARE_LOW
 		var arch := item_archetype(it)
 		if not arch.is_empty():
 			lanes_on[slot] = [arch, it]
@@ -3866,6 +3867,14 @@ func compute_loadout() -> Dictionary:
 			for tv in top4:
 				f += float(Balance.SET_TIER_LINES[clampi(int(tv), 0, Balance.SET_TIER_LINES.size() - 1)])
 			set_line_factor[sid] = f / top4.size()
+		# LAB (structure0940): the five-piece bonus. A set's T5 effect belongs to wearing five of its pieces;
+		# each T5 piece among the five best adds a fifth of it (five T5 pieces: what six gave before).
+		if Balance.SET_FIVE > 0 and n >= Balance.SET_FIVE:
+			for tv5 in tl.slice(0, Balance.SET_FIVE):
+				if Balance.T5FX.has(sid) and int(tv5) >= 5:
+					t5fx[Balance.T5FX[sid]] = float(t5fx.get(Balance.T5FX[sid], 0.0)) + float(Balance.T5FX_KIND_CHANCE.get(Balance.T5FX[sid], Balance.T5FX_CHANCE)) * Balance.SET_FIVE_SCALE
+				if Balance.FLARE_SETS.has(sid):
+					flare += (Balance.FLARE_T5 if int(tv5) >= 5 else Balance.FLARE_LOW) * Balance.SET_FIVE_SCALE
 		if not Balance.SET_PIECE_BONUS.is_empty() and n >= 2:
 			for tv in top4:
 				set_power += float(Balance.SET_PIECE_BONUS[clampi(int(tv), 0, Balance.SET_PIECE_BONUS.size() - 1)]) * float(Balance.SET_BONUS_MULT.get(sid, 1.0))
