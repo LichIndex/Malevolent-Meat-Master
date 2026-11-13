@@ -56,22 +56,24 @@ static func pick(threat: float, rng: RandomNumberGenerator, lean: Dictionary = {
 	return "shambler"
 
 
-## The type's base art plus every cosmetic variant in the art manifest
-## ("<art>_<variant>", e.g. enemy_shambler_hookjaw). Add a variant by adding
-## a manifest entry; no code change needed.
-static func art_choices(id: String) -> Array:
+## v0.9.40: the art a mutant of this type wears on a map of this theme (WorldDB.THEMES). The Balanced
+## maps wear the type's own ("enemy_shambler"), the rest "<art>_<theme>" ("enemy_shambler_armor");
+## a theme with no sheet of its own falls back to the type's. Add a creature by adding a manifest
+## entry; no code change needed. (It was a random pick among cosmetic variants, retired with v0.9.40.)
+static func art_for(id: String, theme: String = "balanced") -> String:
 	var base: String = TYPES[id]["art"]
-	var out := [base]
+	if theme == "" or theme == "balanced":
+		return base
+	var themed := "%s_%s" % [base, theme]
 	var sprites: Dictionary = preload("res://data/art_manifest.gd").SPRITES
-	for sid in sprites:
-		if String(sid).begins_with(base + "_"):
-			out.append(sid)
-	return out
+	return themed if sprites.has(themed) else base
 
 
-static func pick_art(id: String, rng: RandomNumberGenerator) -> String:
-	var choices := art_choices(id)
-	return choices[rng.randi_range(0, choices.size() - 1)]
+## The art for a spawn. It still draws once from `rng`, as the variant pick did, so every seeded
+## run and lab run rolls the same hordes as before.
+static func pick_art(id: String, rng: RandomNumberGenerator, theme: String = "balanced") -> String:
+	rng.randi_range(0, 4)
+	return art_for(id, theme)
 
 
 static func material_of(id: String) -> Array:

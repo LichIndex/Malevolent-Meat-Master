@@ -1,0 +1,185 @@
+extends Node
+## v0.9.40 checks (new mutants, bosses and marks): the build's identity; every mutant has a sheet for every
+## theme and the files match the manifest; a place's mutants wear its theme; a boss wears its theme's body
+## and its map's head piece; elites and bosses carry a mark; the seeded hordes roll as before.
+##   godot --headless --path . res://tests/v0940_test.tscn
+
+const TEST_SAVE := "user://v0940_test_save.json"
+const SPRITES: Dictionary = preload("res://data/art_manifest.gd").SPRITES
+const THEMES := ["balanced", "armor", "shield", "health"]
+const OLD := ["hookjaw", "potbelly", "longarm", "splitgrin", "fungal", "needleback", "splitjaw", "whiptail", "blisterback", "sagbag",
+	"chimney", "dripper", "boiler", "roadsign", "grille", "sawtooth", "furnace", "rebar", "tanker", "cleaverplate"]
+
+var passed := 0
+var failed := 0
+var _run: RunController = null
+
+
+func check(cond: bool, what: String) -> void:
+	if cond:
+		passed += 1
+		print("PASS ", what)
+	else:
+		failed += 1
+		print("FAIL ", what)
+
+
+func _frames(n := 2) -> void:
+	for i in n:
+		await get_tree().process_frame
+
+
+func _ready() -> void:
+	GameState.save_path = TEST_SAVE
+	GameState.slot_base = TEST_SAVE
+	GameState.autosave = false
+	_identity()
+	_manifest()
+	_themes()
+	await _hordes()
+	await _bosses()
+	if FileAccess.file_exists(TEST_SAVE):
+		DirAccess.remove_absolute(ProjectSettings.globalize_path(TEST_SAVE))
+	print("v0.9.40 checks: %d passed, %d failed" % [passed, failed])
+	get_tree().quit(1 if failed > 0 else 0)
+
+
+func _identity() -> void:
+	check(String(ProjectSettings.get_setting("application/config/name")).ends_with("v0.9.40"), "the build calls itself v0.9.40")
+	var dir := String(ProjectSettings.get_setting("application/config/custom_user_dir_name"))
+	check(dir == "MalevolentMeatMaster_v0940" and GameState.SAVE_PATH == "user://meatmaster_v0940_save.json", "this build keeps its own save folder and file")
+	check(str(GameState.OLD_SAVES[0][0]) == "v0.9.39", "a v0.9.39 save is offered first")
+	check(Wiki._version() == "v0.9.40" and Wiki.markdown().contains("**How they look** (v0.9.40)"), "the guide is for this build and says how the mutants and bosses look")
+
+
+func _manifest() -> void:
+	var bad := []
+	var n := 0
+	for id in SPRITES:
+		var s := String(id)
+		if not (s.begins_with("enemy_") or s.begins_with("boss_") or s.begins_with("bosspiece_") or s in ["fx_elite_mark", "fx_boss_mark"]):
+			continue
+		n += 1
+		var d: Dictionary = SPRITES[id]
+		var tex: Texture2D = load(String(d["path"])) if ResourceLoader.exists(String(d["path"])) else null
+		if tex == null or Vector2(tex.get_size()) != Vector2(d["size"]):
+			bad.append(s)
+	check(bad.is_empty(), "every mutant, boss, head piece and mark file is there at its manifest size (%d checked) %s" % [n, str(bad)])
+	var old := []
+	for id in SPRITES:
+		for o in OLD:
+			if String(id).ends_with("_" + o):
+				old.append(id)
+	check(old.is_empty(), "the old cosmetic variants are gone %s" % str(old))
+	var same := true
+	for id in EnemyDB.TYPES:
+		var base := String(EnemyDB.TYPES[id]["art"])
+		for th in THEMES:
+			if th == "balanced":
+				continue
+			var a: Dictionary = SPRITES.get("%s_%s" % [base, th], {})
+			var b: Dictionary = SPRITES[base]
+			if a.is_empty() or a["size"] != b["size"] or a["origin"] != b["origin"] or int(a["hframes"]) != int(b["hframes"]):
+				same = false
+	check(same, "a themed sheet keeps its type's canvas, frames and feet anchor")
+	for th in THEMES:
+		var d: Dictionary = SPRITES.get("boss_" + th, {})
+		check(not d.is_empty() and d.get("points", {}).has("head") and int(d["hframes"]) == 4, "boss_%s: four frames and a head point" % th)
+	var pieces := 0
+	for dest in WorldDB.DESTINATIONS:
+		if SPRITES.has(BossDB.piece_art(dest)) and SPRITES.has(BossDB.body_art(dest)):
+			pieces += 1
+	check(pieces == WorldDB.DESTINATIONS.size() and pieces == 16, "all 16 places have a boss body and a head piece (%d)" % pieces)
+
+
+func _themes() -> void:
+	var seen := {}
+	for id in EnemyDB.TYPES:
+		for th in THEMES:
+			seen[EnemyDB.art_for(id, th)] = true
+	check(seen.size() == EnemyDB.TYPES.size() * 4, "five mutants by four themes are %d different sheets (%d)" % [EnemyDB.TYPES.size() * 4, seen.size()])
+	check(EnemyDB.art_for("shambler") == "enemy_shambler" and EnemyDB.art_for("shambler", "balanced") == "enemy_shambler", "the Balanced maps use the base sheet")
+	check(EnemyDB.art_for("hulk", "armor") == "enemy_hulk_armor", "an Armor map's Hulk is the armor one")
+	check(EnemyDB.art_for("hulk", "no_such_theme") == "enemy_hulk", "an unknown theme falls back to the base sheet")
+	check(Art.has_sprite("fx_boss_mark") and not Art.has_sprite("no_such_sprite") and not Art.has_sprite(""), "Art.has_sprite asks without a warning")
+	# the seeded hordes: pick_art still takes one roll, so a seed spawns what it did in v0.9.39
+	var a := RandomNumberGenerator.new()
+	var b := RandomNumberGenerator.new()
+	a.seed = 940
+	b.seed = 940
+	EnemyDB.pick_art("skitter", a, "shield")
+	b.randi_range(0, 4)
+	check(a.randi() == b.randi(), "picking a sheet still spends one roll (seeded runs spawn the same hordes)")
+
+
+func _start_run(dest: String, threat := 6.0) -> void:
+	var G := GameState
+	G.new_game()
+	G.stats["best_threat"] = 12
+	G.destination = dest
+	RunController.sim = false                # a drawn run: the sprites are what's under test
+	_run = load("res://scenes/run.tscn").instantiate()
+	add_child(_run)
+	await _frames(1)
+	_run.set_process(false)                  # the test drives it by hand
+	_run.threat = threat
+	for e in _run.enemies:
+		e.dead = true
+
+
+func _end_run() -> void:
+	var old := _run
+	_run = null
+	old.queue_free()
+	await _frames(2)
+
+
+func _hordes() -> void:
+	for dest in ["outskirts", "rust_flats", "glow_crater", "sewer_delta"]:
+		await _start_run(dest)
+		var th := BossDB.theme_of(dest)
+		var before := _run.enemies.size()
+		for i in 4:
+			_run._spawn_wave()
+		await _frames(2)
+		var ok := _run.enemies.size() > before
+		var marks := true
+		var elites := 0
+		for i in range(before, _run.enemies.size()):
+			var e: Enemy = _run.enemies[i]
+			if e.art_id != EnemyDB.art_for(e.type_id, th):
+				ok = false
+			if e.elite:
+				elites += 1
+			if (e._mark != null) != e.elite:
+				marks = false
+		check(ok, "%s (%s): its mutants wear the %s sheets" % [dest, th, th])
+		for el in [true, false]:                 # and one of each made by hand, so both are always seen
+			var e := Enemy.new()
+			e.setup("glowbag", _run.growth, 6.0, 1.0, el, EnemyDB.art_for("glowbag", th), _run.jitter_rng)
+			_run.add_child(e)
+			if (e._mark != null) != el or (el and e._mark.position.y > -e.height):
+				marks = false
+			elites += 1 if el else 0
+		check(marks, "%s: elites carry the radiation mark and nobody else does (%d elites)" % [dest, elites])
+		await _end_run()
+
+
+func _bosses() -> void:
+	var bodies := {}
+	for dest in WorldDB.DESTINATIONS:
+		await _start_run(dest, 10.0)
+		var n := _run.enemies.size()
+		_run._spawn_boss()
+		await _frames(2)
+		var e: Enemy = _run.enemies[_run.enemies.size() - 1] if _run.enemies.size() > n else null
+		var ok := e != null and e.boss and e.art_id == BossDB.body_art(dest) and e.boss_piece == BossDB.piece_art(dest) \
+				and e._piece != null and e._mark != null and is_equal_approx(e._sprite.scale.x, Art.scale_of(e.art_id))
+		if ok:
+			bodies[e.art_id] = true
+			ok = e.height == Art.height_above_origin(e.art_id) and e._mark.position.y < -e.height
+			e.die()
+			ok = ok and not e._mark.visible
+		check(ok, "%s: %s wears the %s body, its own head piece and the skull" % [dest, BossDB.boss_name(dest), BossDB.theme_of(dest)])
+		await _end_run()
+	check(bodies.size() == 4, "the sixteen bosses share four bodies, one a theme (%d)" % bodies.size())

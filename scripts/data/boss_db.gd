@@ -47,6 +47,17 @@ static func theme_of(dest: String) -> String:
 	return String(WorldDB.DESTINATIONS.get(dest, {}).get("theme", "balanced"))
 
 
+## v0.9.40: the art a place's boss wears: its theme's body ("boss_<theme>": The Regular on the
+## Balanced maps, The Wreck on Armor, The Lantern on Shield, The Bloat on Health) and its own head
+## piece ("bosspiece_<destination>").
+static func body_art(dest: String) -> String:
+	return "boss_%s" % theme_of(dest)
+
+
+static func piece_art(dest: String) -> String:
+	return "bosspiece_%s" % dest
+
+
 static func boss_name(dest: String) -> String:
 	return String(BOSSES.get(dest, {"name": "The Big One"})["name"])
 

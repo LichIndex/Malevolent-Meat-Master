@@ -133,30 +133,27 @@ const SPRITES := {
 	"cat_hoarder":  {"path": "res://assets/sprites/cats/cat_hoarder.png", "size": Vector2(156, 78), "hframes": 2, "scale": S, "origin": Vector2(39, 75)},
 	"cat_eldritch": {"path": "res://assets/sprites/cats/cat_eldritch.png", "size": Vector2(156, 78), "hframes": 2, "scale": S, "origin": Vector2(39, 75)},
 	# ------------------------------------------------------------- enemies
-	# Each type has cosmetic variants (enemy_<type>_<variant>): same frame layout,
-	# origin and stats; EnemyDB picks one at random per spawn.
+	# v0.9.40: each type has one creature a map theme (WorldDB.THEMES). "enemy_<type>" is the Balanced
+	# (roadside) one; "enemy_<type>_<theme>" the Armor, Shield and Health ones: the same frame layout,
+	# origin and stats, a different animal. EnemyDB.pick_art() takes the map's. The art is PixelLab's
+	# (tools/art_pipeline; the sheets were fitted to these canvases and feet origins).
 	"enemy_shambler": {
 		"path": "res://assets/sprites/enemies/shambler.png", "size": Vector2(384, 96),
 		"hframes": 4, "vframes": 1, "scale": S, "origin": Vector2(48, 93),
 		"anims": {"walk": {"frames": [0, 1, 2, 3], "fps": 6.0, "loop": true}},
 	},
-	"enemy_shambler_hookjaw": {
-		"path": "res://assets/sprites/enemies/shambler_hookjaw.png", "size": Vector2(384, 96),
+	"enemy_shambler_armor": {
+		"path": "res://assets/sprites/enemies/shambler_armor.png", "size": Vector2(384, 96),
 		"hframes": 4, "vframes": 1, "scale": S, "origin": Vector2(48, 93),
 		"anims": {"walk": {"frames": [0, 1, 2, 3], "fps": 6.0, "loop": true}},
 	},
-	"enemy_shambler_potbelly": {
-		"path": "res://assets/sprites/enemies/shambler_potbelly.png", "size": Vector2(384, 96),
+	"enemy_shambler_shield": {
+		"path": "res://assets/sprites/enemies/shambler_shield.png", "size": Vector2(384, 96),
 		"hframes": 4, "vframes": 1, "scale": S, "origin": Vector2(48, 93),
 		"anims": {"walk": {"frames": [0, 1, 2, 3], "fps": 6.0, "loop": true}},
 	},
-	"enemy_shambler_longarm": {
-		"path": "res://assets/sprites/enemies/shambler_longarm.png", "size": Vector2(384, 96),
-		"hframes": 4, "vframes": 1, "scale": S, "origin": Vector2(48, 93),
-		"anims": {"walk": {"frames": [0, 1, 2, 3], "fps": 6.0, "loop": true}},
-	},
-	"enemy_shambler_splitgrin": {
-		"path": "res://assets/sprites/enemies/shambler_splitgrin.png", "size": Vector2(384, 96),
+	"enemy_shambler_health": {
+		"path": "res://assets/sprites/enemies/shambler_health.png", "size": Vector2(384, 96),
 		"hframes": 4, "vframes": 1, "scale": S, "origin": Vector2(48, 93),
 		"anims": {"walk": {"frames": [0, 1, 2, 3], "fps": 6.0, "loop": true}},
 	},
@@ -165,23 +162,18 @@ const SPRITES := {
 		"hframes": 4, "vframes": 1, "scale": S, "origin": Vector2(45, 57),
 		"anims": {"walk": {"frames": [0, 1, 2, 3], "fps": 14.0, "loop": true}},
 	},
-	"enemy_skitter_fungal": {
-		"path": "res://assets/sprites/enemies/skitter_fungal.png", "size": Vector2(360, 60),
+	"enemy_skitter_armor": {
+		"path": "res://assets/sprites/enemies/skitter_armor.png", "size": Vector2(360, 60),
 		"hframes": 4, "vframes": 1, "scale": S, "origin": Vector2(45, 57),
 		"anims": {"walk": {"frames": [0, 1, 2, 3], "fps": 14.0, "loop": true}},
 	},
-	"enemy_skitter_needleback": {
-		"path": "res://assets/sprites/enemies/skitter_needleback.png", "size": Vector2(360, 60),
+	"enemy_skitter_shield": {
+		"path": "res://assets/sprites/enemies/skitter_shield.png", "size": Vector2(360, 60),
 		"hframes": 4, "vframes": 1, "scale": S, "origin": Vector2(45, 57),
 		"anims": {"walk": {"frames": [0, 1, 2, 3], "fps": 14.0, "loop": true}},
 	},
-	"enemy_skitter_splitjaw": {
-		"path": "res://assets/sprites/enemies/skitter_splitjaw.png", "size": Vector2(360, 60),
-		"hframes": 4, "vframes": 1, "scale": S, "origin": Vector2(45, 57),
-		"anims": {"walk": {"frames": [0, 1, 2, 3], "fps": 14.0, "loop": true}},
-	},
-	"enemy_skitter_whiptail": {
-		"path": "res://assets/sprites/enemies/skitter_whiptail.png", "size": Vector2(360, 60),
+	"enemy_skitter_health": {
+		"path": "res://assets/sprites/enemies/skitter_health.png", "size": Vector2(360, 60),
 		"hframes": 4, "vframes": 1, "scale": S, "origin": Vector2(45, 57),
 		"anims": {"walk": {"frames": [0, 1, 2, 3], "fps": 14.0, "loop": true}},
 	},
@@ -190,23 +182,18 @@ const SPRITES := {
 		"hframes": 4, "vframes": 1, "scale": S, "origin": Vector2(51, 105),
 		"anims": {"walk": {"frames": [0, 1, 2, 3], "fps": 5.0, "loop": true}},
 	},
-	"enemy_glowbag_blisterback": {
-		"path": "res://assets/sprites/enemies/glowbag_blisterback.png", "size": Vector2(408, 108),
+	"enemy_glowbag_armor": {
+		"path": "res://assets/sprites/enemies/glowbag_armor.png", "size": Vector2(408, 108),
 		"hframes": 4, "vframes": 1, "scale": S, "origin": Vector2(51, 105),
 		"anims": {"walk": {"frames": [0, 1, 2, 3], "fps": 5.0, "loop": true}},
 	},
-	"enemy_glowbag_sagbag": {
-		"path": "res://assets/sprites/enemies/glowbag_sagbag.png", "size": Vector2(408, 108),
+	"enemy_glowbag_shield": {
+		"path": "res://assets/sprites/enemies/glowbag_shield.png", "size": Vector2(408, 108),
 		"hframes": 4, "vframes": 1, "scale": S, "origin": Vector2(51, 105),
 		"anims": {"walk": {"frames": [0, 1, 2, 3], "fps": 5.0, "loop": true}},
 	},
-	"enemy_glowbag_chimney": {
-		"path": "res://assets/sprites/enemies/glowbag_chimney.png", "size": Vector2(408, 108),
-		"hframes": 4, "vframes": 1, "scale": S, "origin": Vector2(51, 105),
-		"anims": {"walk": {"frames": [0, 1, 2, 3], "fps": 5.0, "loop": true}},
-	},
-	"enemy_glowbag_dripper": {
-		"path": "res://assets/sprites/enemies/glowbag_dripper.png", "size": Vector2(408, 108),
+	"enemy_glowbag_health": {
+		"path": "res://assets/sprites/enemies/glowbag_health.png", "size": Vector2(408, 108),
 		"hframes": 4, "vframes": 1, "scale": S, "origin": Vector2(51, 105),
 		"anims": {"walk": {"frames": [0, 1, 2, 3], "fps": 5.0, "loop": true}},
 	},
@@ -215,23 +202,18 @@ const SPRITES := {
 		"hframes": 4, "vframes": 1, "scale": S, "origin": Vector2(60, 120),
 		"anims": {"walk": {"frames": [0, 1, 2, 3], "fps": 4.0, "loop": true}},
 	},
-	"enemy_scrapper_boiler": {
-		"path": "res://assets/sprites/enemies/scrapper_boiler.png", "size": Vector2(504, 126),
+	"enemy_scrapper_armor": {
+		"path": "res://assets/sprites/enemies/scrapper_armor.png", "size": Vector2(504, 126),
 		"hframes": 4, "vframes": 1, "scale": S, "origin": Vector2(60, 120),
 		"anims": {"walk": {"frames": [0, 1, 2, 3], "fps": 4.0, "loop": true}},
 	},
-	"enemy_scrapper_roadsign": {
-		"path": "res://assets/sprites/enemies/scrapper_roadsign.png", "size": Vector2(504, 126),
+	"enemy_scrapper_shield": {
+		"path": "res://assets/sprites/enemies/scrapper_shield.png", "size": Vector2(504, 126),
 		"hframes": 4, "vframes": 1, "scale": S, "origin": Vector2(60, 120),
 		"anims": {"walk": {"frames": [0, 1, 2, 3], "fps": 4.0, "loop": true}},
 	},
-	"enemy_scrapper_grille": {
-		"path": "res://assets/sprites/enemies/scrapper_grille.png", "size": Vector2(504, 126),
-		"hframes": 4, "vframes": 1, "scale": S, "origin": Vector2(60, 120),
-		"anims": {"walk": {"frames": [0, 1, 2, 3], "fps": 4.0, "loop": true}},
-	},
-	"enemy_scrapper_sawtooth": {
-		"path": "res://assets/sprites/enemies/scrapper_sawtooth.png", "size": Vector2(504, 126),
+	"enemy_scrapper_health": {
+		"path": "res://assets/sprites/enemies/scrapper_health.png", "size": Vector2(504, 126),
 		"hframes": 4, "vframes": 1, "scale": S, "origin": Vector2(60, 120),
 		"anims": {"walk": {"frames": [0, 1, 2, 3], "fps": 4.0, "loop": true}},
 	},
@@ -240,32 +222,74 @@ const SPRITES := {
 		"hframes": 4, "vframes": 1, "scale": S, "origin": Vector2(84, 171),
 		"anims": {"walk": {"frames": [0, 1, 2, 3], "fps": 3.0, "loop": true}},
 	},
-	"enemy_hulk_furnace": {
-		"path": "res://assets/sprites/enemies/hulk_furnace.png", "size": Vector2(696, 174),
+	"enemy_hulk_armor": {
+		"path": "res://assets/sprites/enemies/hulk_armor.png", "size": Vector2(696, 174),
 		"hframes": 4, "vframes": 1, "scale": S, "origin": Vector2(84, 171),
 		"anims": {"walk": {"frames": [0, 1, 2, 3], "fps": 3.0, "loop": true}},
 	},
-	"enemy_hulk_rebar": {
-		"path": "res://assets/sprites/enemies/hulk_rebar.png", "size": Vector2(696, 174),
+	"enemy_hulk_shield": {
+		"path": "res://assets/sprites/enemies/hulk_shield.png", "size": Vector2(696, 174),
 		"hframes": 4, "vframes": 1, "scale": S, "origin": Vector2(84, 171),
 		"anims": {"walk": {"frames": [0, 1, 2, 3], "fps": 3.0, "loop": true}},
 	},
-	"enemy_hulk_tanker": {
-		"path": "res://assets/sprites/enemies/hulk_tanker.png", "size": Vector2(696, 174),
+	"enemy_hulk_health": {
+		"path": "res://assets/sprites/enemies/hulk_health.png", "size": Vector2(696, 174),
 		"hframes": 4, "vframes": 1, "scale": S, "origin": Vector2(84, 171),
 		"anims": {"walk": {"frames": [0, 1, 2, 3], "fps": 3.0, "loop": true}},
 	},
-	"enemy_hulk_cleaverplate": {
-		"path": "res://assets/sprites/enemies/hulk_cleaverplate.png", "size": Vector2(696, 174),
-		"hframes": 4, "vframes": 1, "scale": S, "origin": Vector2(84, 171),
+	# v0.9.40: a boss body a theme, drawn at its own size (256 x 256 frames; it was a mutant at 1.9x).
+	# "head" is where a map's boss piece sits (its bottom centre).
+	"boss_balanced": {
+		"path": "res://assets/sprites/enemies/boss_balanced.png", "size": Vector2(1024, 256),
+		"hframes": 4, "vframes": 1, "scale": S, "origin": Vector2(128, 250),
+		"points": {"head": Vector2(112, 62)},
 		"anims": {"walk": {"frames": [0, 1, 2, 3], "fps": 3.0, "loop": true}},
 	},
+	"boss_armor": {
+		"path": "res://assets/sprites/enemies/boss_armor.png", "size": Vector2(1024, 256),
+		"hframes": 4, "vframes": 1, "scale": S, "origin": Vector2(128, 250),
+		"points": {"head": Vector2(200, 32)},
+		"anims": {"walk": {"frames": [0, 1, 2, 3], "fps": 3.0, "loop": true}},
+	},
+	"boss_shield": {
+		"path": "res://assets/sprites/enemies/boss_shield.png", "size": Vector2(1024, 256),
+		"hframes": 4, "vframes": 1, "scale": S, "origin": Vector2(128, 250),
+		"points": {"head": Vector2(166, 18)},
+		"anims": {"walk": {"frames": [0, 1, 2, 3], "fps": 3.0, "loop": true}},
+	},
+	"boss_health": {
+		"path": "res://assets/sprites/enemies/boss_health.png", "size": Vector2(1024, 256),
+		"hframes": 4, "vframes": 1, "scale": S, "origin": Vector2(128, 250),
+		"points": {"head": Vector2(112, 70)},
+		"anims": {"walk": {"frames": [0, 1, 2, 3], "fps": 3.0, "loop": true}},
+	},
+	# v0.9.40: the piece each map's boss wears on its head ("bosspiece_<destination>"); the origin is
+	# the bottom centre of what is drawn.
+	"bosspiece_outskirts": {"path": "res://assets/sprites/enemies/boss_pieces/outskirts.png", "size": Vector2(64, 64), "scale": S, "origin": Vector2(33, 52)},
+	"bosspiece_junk_bazaar": {"path": "res://assets/sprites/enemies/boss_pieces/junk_bazaar.png", "size": Vector2(64, 64), "scale": S, "origin": Vector2(31, 53)},
+	"bosspiece_drive_in": {"path": "res://assets/sprites/enemies/boss_pieces/drive_in.png", "size": Vector2(64, 64), "scale": S, "origin": Vector2(32, 54)},
+	"bosspiece_food_court": {"path": "res://assets/sprites/enemies/boss_pieces/food_court.png", "size": Vector2(64, 64), "scale": S, "origin": Vector2(31, 57)},
+	"bosspiece_rust_flats": {"path": "res://assets/sprites/enemies/boss_pieces/rust_flats.png", "size": Vector2(64, 64), "scale": S, "origin": Vector2(33, 59)},
+	"bosspiece_scrap_mountain": {"path": "res://assets/sprites/enemies/boss_pieces/scrap_mountain.png", "size": Vector2(64, 64), "scale": S, "origin": Vector2(32, 57)},
+	"bosspiece_tank_graveyard": {"path": "res://assets/sprites/enemies/boss_pieces/tank_graveyard.png", "size": Vector2(64, 64), "scale": S, "origin": Vector2(31, 54)},
+	"bosspiece_smelter_pits": {"path": "res://assets/sprites/enemies/boss_pieces/smelter_pits.png", "size": Vector2(64, 64), "scale": S, "origin": Vector2(32, 59)},
+	"bosspiece_glow_crater": {"path": "res://assets/sprites/enemies/boss_pieces/glow_crater.png", "size": Vector2(64, 64), "scale": S, "origin": Vector2(32, 61)},
+	"bosspiece_reactor_row": {"path": "res://assets/sprites/enemies/boss_pieces/reactor_row.png", "size": Vector2(64, 64), "scale": S, "origin": Vector2(31, 56)},
+	"bosspiece_neon_strip": {"path": "res://assets/sprites/enemies/boss_pieces/neon_strip.png", "size": Vector2(64, 64), "scale": S, "origin": Vector2(31, 59)},
+	"bosspiece_static_fields": {"path": "res://assets/sprites/enemies/boss_pieces/static_fields.png", "size": Vector2(64, 64), "scale": S, "origin": Vector2(32, 58)},
+	"bosspiece_sewer_delta": {"path": "res://assets/sprites/enemies/boss_pieces/sewer_delta.png", "size": Vector2(64, 64), "scale": S, "origin": Vector2(33, 60)},
+	"bosspiece_flesh_farms": {"path": "res://assets/sprites/enemies/boss_pieces/flesh_farms.png", "size": Vector2(64, 64), "scale": S, "origin": Vector2(32, 58)},
+	"bosspiece_fungal_bog": {"path": "res://assets/sprites/enemies/boss_pieces/fungal_bog.png", "size": Vector2(64, 64), "scale": S, "origin": Vector2(31, 59)},
+	"bosspiece_bloat_marsh": {"path": "res://assets/sprites/enemies/boss_pieces/bloat_marsh.png", "size": Vector2(64, 64), "scale": S, "origin": Vector2(32, 59)},
 	# ------------------------------------------------------------- fx
 	"fx_flame": {"path": "res://assets/sprites/fx/flame.png", "size": Vector2(10, 10), "scale": 1.0, "origin": Vector2(5, 5)},
 	"fx_smoke": {"path": "res://assets/sprites/fx/smoke.png", "size": Vector2(10, 10), "scale": 1.0, "origin": Vector2(5, 5)},
 	"fx_ember": {"path": "res://assets/sprites/fx/ember.png", "size": Vector2(3, 3), "scale": 1.0, "origin": Vector2(1, 1)},
 	"fx_ash": {"path": "res://assets/sprites/fx/ash.png", "size": Vector2(6, 6), "scale": 1.0, "origin": Vector2(3, 3)},
 	"fx_glow": {"path": "res://assets/sprites/fx/glow.png", "size": Vector2(64, 64), "scale": 1.0, "origin": Vector2(32, 32)},
+	# v0.9.40: the marks that float over an elite (a radiation sign) and over a boss (a burning skull).
+	"fx_elite_mark": {"path": "res://assets/sprites/fx/elite_mark.png", "size": Vector2(32, 32), "scale": S, "origin": Vector2(16, 32)},
+	"fx_boss_mark": {"path": "res://assets/sprites/fx/boss_mark.png", "size": Vector2(48, 48), "scale": S, "origin": Vector2(24, 48)},
 	"fx_shield": {"path": "res://assets/sprites/fx/shield.png", "size": Vector2(120, 120), "scale": S, "origin": Vector2(60, 60)},
 	"fx_scorch": {"path": "res://assets/sprites/fx/scorch.png", "size": Vector2(84, 30), "scale": S, "origin": Vector2(42, 15)},
 	"fx_splat": {"path": "res://assets/sprites/fx/splat.png", "size": Vector2(54, 42), "scale": S, "origin": Vector2(27, 21)},

@@ -19,7 +19,7 @@ Each entry says where the PNG is, its canvas size, how its frames are laid out, 
 | Replace art with the **same frame layout** | Overwrite the PNG at the same path. Done. |
 | Use a **different layout** (more frames, a new size) | Edit that entry's `size`, `hframes` / `vframes`, `origin`, `anims` frame lists and any `points`. |
 | Fit a **new batch of generated or hand-drawn art** | Run the fitter (below). It scales, splits, anchors and palettes every sprite to the manifest for you. |
-| Add a **cosmetic enemy variant** | Add a manifest entry named `enemy_<type>_<variant>` (copy the parent's fields, point `path` at the new PNG). Spawns pick one of the parent's looks at random. Stats don't change. |
+| Redraw a **mutant for one map theme** | Replace `enemies/<type>_<theme>.png` (theme is `armor`, `shield` or `health`; the Balanced maps use `enemies/<type>.png`). Same frame size and origin as the base sheet. Stats don't change. |
 
 If a file is missing, the game draws a magenta checkerboard instead of crashing, so a half-finished art pass still runs.
 
@@ -143,15 +143,19 @@ Fuel lines have no sprite; they are the code-drawn hose. **Set pieces** reuse th
 
 ### Enemies (face left, 4-frame walk loop)
 
-| ID | File | Frame | Origin (feet) | Defense pools | Variants |
+| ID | File | Frame | Origin (feet) | Defense pools | Themed sheets (v0.9.40) |
 |---|---|---|---|---|---|
-| `enemy_shambler` | `enemies/shambler.png` | 96×96 | (48,93) | health | hookjaw, potbelly, longarm, splitgrin |
-| `enemy_skitter` | `enemies/skitter.png` | 90×60 | (45,57) | health (fast) | fungal, needleback, splitjaw, whiptail |
-| `enemy_glowbag` | `enemies/glowbag.png` | 102×108 | (51,105) | shield + health | blisterback, sagbag, chimney, dripper |
-| `enemy_scrapper` | `enemies/scrapper.png` | 126×126 | (60,120) | armor + health | boiler, roadsign, grille, sawtooth |
-| `enemy_hulk` | `enemies/hulk.png` | 174×174 | (84,171) | armor + lots of health | furnace, rebar, tanker, cleaverplate |
+| `enemy_shambler` | `enemies/shambler.png` | 96×96 | (48,93) | health | `shambler_armor`, `shambler_shield`, `shambler_health` |
+| `enemy_skitter` | `enemies/skitter.png` | 90×60 | (45,57) | health (fast) | `skitter_armor`, `skitter_shield`, `skitter_health` |
+| `enemy_glowbag` | `enemies/glowbag.png` | 102×108 | (51,105) | shield + health | `glowbag_armor`, `glowbag_shield`, `glowbag_health` |
+| `enemy_scrapper` | `enemies/scrapper.png` | 126×126 | (60,120) | armor + health | `scrapper_armor`, `scrapper_shield`, `scrapper_health` |
+| `enemy_hulk` | `enemies/hulk.png` | 174×174 | (84,171) | armor + lots of health | `hulk_armor`, `hulk_shield`, `hulk_health` |
 
-Variants are files `enemies/<type>_<variant>.png` with IDs `enemy_<type>_<variant>`, the same frame size and origin as their parent. `EnemyDB.pick_art()` chooses among the parent and its variants for every spawn.
+**One sheet per map theme (v0.9.40).** Each mutant is a different creature on each theme: `enemies/<type>.png` on the Balanced maps and `enemies/<type>_<theme>.png` (IDs `enemy_<type>_<theme>`) on the Armor, Shield and Health maps, all with the base sheet's frame size and origin. `EnemyDB.art_for(type, theme)` picks the sheet; a missing one falls back to the base. The look: mutated flesh wearing junk grabbed from that kind of place, never robots.
+
+**Bosses (v0.9.40).** `enemies/boss_<theme>.png` (IDs `boss_<theme>`): 1024×256, four 256×256 walk frames facing left, feet at (128,250), with a `head` point where the head piece sits. Each of the 16 destinations has a head piece, `enemies/boss_pieces/<destination>.png` (IDs `bosspiece_<destination>`, 64×64, origin at the bottom-centre of what is drawn). `BossDB.body_art()` and `BossDB.piece_art()` name them. A boss's hit radius still comes from its mutant type times `Balance.BOSS_SIZE`.
+
+**Marks (v0.9.40).** `fx/elite_mark.png` (32×32, a radiation sign) floats over an elite and `fx/boss_mark.png` (48×48, a burning skull) over a boss; origin bottom-centre.
 
 The game positions things from the sprite's height above the origin: health bars sit above it, flames and the hit-point sit on the body. Taller art therefore moves these automatically. Each enemy's hit radius and speed live in `scripts/data/enemy_db.gd`.
 

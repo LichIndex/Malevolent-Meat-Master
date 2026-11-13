@@ -23,6 +23,11 @@ func def(id: String) -> Dictionary:
 	return {}
 
 
+## v0.9.40: is this id in a manifest? (def() warns about an unknown one; this only asks.)
+func has_sprite(id: String) -> bool:
+	return id != "" and (Manifest.SPRITES.has(id) or RigArt.SPRITES.has(id) or RigStyleArt.SPRITES.has(id))
+
+
 func texture(id: String) -> Texture2D:
 	if _textures.has(id):
 		return _textures[id]

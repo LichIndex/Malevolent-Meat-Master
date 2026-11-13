@@ -37,6 +37,8 @@ var shield_event := false            # v0.9.28: its shield popped this frame (th
 var boss := false                    # v0.9.3: a map boss (also an elite)
 var boss_name := ""
 var boss_color := Color.WHITE
+var boss_body := false               # v0.9.40: it wears its theme's own boss sheet, at that sheet's size
+var boss_piece := ""                 # v0.9.40: the manifest id of the piece this map's boss wears on its head
 var blow_t := 0.0                    # to its next blow at the truck
 # v0.9.4: fuel reactions (RunReactions)
 var last_fuel := ""                  # the fuel of the last stacks that landed (a reaction needs a change)
@@ -63,6 +65,9 @@ var _flames: AnimatedSprite2D
 var _glow: Sprite2D
 var _aura: Sprite2D
 var _bubble: Sprite2D
+var _piece: Sprite2D                  # v0.9.40: a boss's head piece
+var _mark: Sprite2D                   # v0.9.40: the mark over an elite or a boss
+var _bar_lift := 0.0                  # v0.9.40: how far a boss's head piece pushes its bars up
 var _bars: Node2D                     # health bars and stack count, drawn above the live fire
 var _flash := 0.0
 
@@ -124,7 +129,9 @@ func setup(id: String, growth: Dictionary, threat: float, speed_mult: float, is_
 
 ## v0.9.3: make this elite the map's boss: its pools, all together, times `mult`, shared out as
 ## `shares` says (BossDB.THEME_POOLS), slower and much bigger.
-func make_boss(nm: String, col: Color, shares: Dictionary, mult: float) -> void:
+## v0.9.40: `body` is its theme's boss sheet ("boss_<theme>"), drawn at its own size, and `piece` what
+## this map's boss wears on its head; without a body it is the mutant's own sheet at BOSS_SIZE, as before.
+func make_boss(nm: String, col: Color, shares: Dictionary, mult: float, body := "", piece := "") -> void:
 	boss = true
 	elite = true
 	boss_name = nm
@@ -137,7 +144,13 @@ func make_boss(nm: String, col: Color, shares: Dictionary, mult: float) -> void:
 		pools[p] = max_pools[p]
 	speed *= Balance.BOSS_SPEED_MULT
 	radius = float(data["radius"]) * Balance.BOSS_SIZE
-	height = Art.height_above_origin(art_id) * Balance.BOSS_SIZE
+	if body != "" and Art.has_sprite(body):
+		art_id = body
+		boss_body = true
+		boss_piece = piece if Art.has_sprite(piece) else ""
+		height = Art.height_above_origin(art_id)
+	else:
+		height = Art.height_above_origin(art_id) * Balance.BOSS_SIZE
 	hit_offset = Vector2(0, -height * 0.5)
 	_bar_w = 170.0
 
@@ -164,11 +177,16 @@ func _ready() -> void:
 	_sprite = Art.make_sprite(art_id, "walk")
 	_sprite.frame = randi() % maxi(1, _sprite.sprite_frames.get_frame_count(_sprite.animation))
 	_sprite.speed_scale = speed / maxf(1.0, float(data["speed"]))
-	if boss:
+	if boss and not boss_body:
 		_sprite.scale *= Balance.BOSS_SIZE
-	elif elite:
+	elif elite and not boss:
 		_sprite.scale *= 1.25
 	add_child(_sprite)
+	if boss_piece != "":             # v0.9.40: the map's piece on the boss's head
+		_piece = Art.make_static(boss_piece)
+		_piece.position = Art.point(art_id, "head")
+		add_child(_piece)
+		_bar_lift = maxf(0.0, Art.height_above_origin(boss_piece) - _piece.position.y - height)
 
 	if max_pools["shield"] > 0.0:
 		_bubble = Art.make_static("fx_shield")
@@ -187,6 +205,18 @@ func _ready() -> void:
 	_bars.z_index = 12
 	_bars.draw.connect(_draw_bars)
 	add_child(_bars)
+	if elite:                        # v0.9.40: a mark floats over an elite (radiation) and a boss (a skull)
+		_mark = Art.make_static("fx_boss_mark" if boss else "fx_elite_mark")
+		var n_bars := 0
+		for p in POOLS:
+			if max_pools[p] > 0.0:
+				n_bars += 1
+		var rest := Vector2(0, -height - _bar_lift - 8.0 - n_bars * 10.0 - 30.0)   # clear of the bars and the name
+		_mark.position = rest
+		_bars.add_child(_mark)
+		var bob := _mark.create_tween().set_loops()
+		bob.tween_property(_mark, "position:y", rest.y - 5.0, 0.7).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+		bob.tween_property(_mark, "position:y", rest.y, 0.7).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 
 
 func local_clock(clock: float) -> float:
@@ -288,6 +318,8 @@ func die() -> void:
 		return
 	_flames.visible = false
 	_sprite.pause()
+	if _mark:
+		_mark.visible = false
 	if _bars:
 		_bars.queue_redraw()
 	var tw := create_tween()
@@ -295,8 +327,13 @@ func die() -> void:
 	tw.parallel().tween_property(_glow, "modulate:a", 0.0, 0.2)
 	if _aura:
 		tw.parallel().tween_property(_aura, "modulate:a", 0.0, 0.2)
+	if _piece:                       # v0.9.40: the head piece chars and drops with the body
+		tw.parallel().tween_property(_piece, "modulate", Color(0.08, 0.05, 0.04, 1.0), 0.12)
 	tw.tween_property(_sprite, "scale:y", 0.05, 0.25).set_ease(Tween.EASE_IN)
 	tw.parallel().tween_property(_sprite, "modulate:a", 0.0, 0.25)
+	if _piece:
+		tw.parallel().tween_property(_piece, "position:y", 0.0, 0.25).set_ease(Tween.EASE_IN)
+		tw.parallel().tween_property(_piece, "modulate:a", 0.0, 0.25)
 	tw.tween_callback(queue_free)
 
 
@@ -340,7 +377,7 @@ func _update_visuals(delta: float) -> void:
 func _draw_bars() -> void:
 	if dead or _sprite == null:
 		return
-	var y := -height - 8.0
+	var y := -height - 8.0 - _bar_lift
 	var x := -_bar_w * 0.5
 	for p in ["health", "armor", "shield"]:
 		if max_pools[p] <= 0.0:

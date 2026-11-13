@@ -460,7 +460,7 @@ func _spawn_wave() -> void:
 	for i in plan.size():
 		var e := Enemy.new()
 		var type_id: String = plan[i]["type"]
-		e.setup(type_id, growth, threat, speed_mult, bool(plan[i]["elite"]), EnemyDB.pick_art(type_id, spawn_rng), jitter_rng)
+		e.setup(type_id, growth, threat, speed_mult, bool(plan[i]["elite"]), EnemyDB.pick_art(type_id, spawn_rng, BossDB.theme_of(dest_id)), jitter_rng)
 		if rule == "plates" and e.max_pools["armor"] > 0.0:     # v0.9.28: a plate on every armored mutant
 			e.plate = true
 			e.max_pools["armor"] *= Balance.RULE_PLATE_ARMOR
@@ -511,10 +511,11 @@ func _spawn_boss() -> void:
 	var e := Enemy.new()
 	var type_id := EnemyDB.pick(threat, boss_rng, dest["roster"])
 	var speed_mult := minf(Balance.SPEED_GROWTH_CAP, 1.0 + Balance.SPEED_GROWTH_PER_THREAT * threat) * Balance.TUNE_SPEED
-	e.setup(type_id, growth, threat, speed_mult, true, EnemyDB.pick_art(type_id, boss_rng), boss_rng)
-	var tough := Balance.wave_tough(threat) * Balance.toughness() * _health_mult
 	var th := BossDB.theme_of(dest_id)
-	e.make_boss(BossDB.boss_name(dest_id), BossDB.color(dest_id), BossDB.THEME_POOLS[th], Balance.BOSS_POOL_MULT * Balance.TUNE_BOSS_TOUGH * tough)
+	e.setup(type_id, growth, threat, speed_mult, true, EnemyDB.pick_art(type_id, boss_rng, th), boss_rng)
+	var tough := Balance.wave_tough(threat) * Balance.toughness() * _health_mult
+	# v0.9.40: it wears its theme's boss body and its map's head piece (BossDB)
+	e.make_boss(BossDB.boss_name(dest_id), BossDB.color(dest_id), BossDB.THEME_POOLS[th], Balance.BOSS_POOL_MULT * Balance.TUNE_BOSS_TOUGH * tough, BossDB.body_art(dest_id), BossDB.piece_art(dest_id))
 	e.position = Vector2(Balance.SPAWN_X + 30.0, (Balance.ARENA_TOP + Balance.ARENA_BOTTOM) * 0.5 + boss_rng.randf_range(-40, 40))
 	e.target = Balance.ENEMY_TARGET + Vector2(e.radius * 0.6 + 10.0, boss_rng.randf_range(-20, 20))
 	world.add_child(e)
