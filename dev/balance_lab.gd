@@ -112,6 +112,9 @@ func _next_job() -> void:
 	run = load("res://scenes/run.tscn").instantiate()
 	add_child(run)
 	bot = LabBot.new(run, job.get("bot", {}))
+	if job.has("debug"):
+		for tk in run.lo["tanks"]:
+			print("DEBUG ", tk.get("fuel", ""), " ", tk["behaviors"])
 	_wall = Time.get_ticks_msec()
 
 
@@ -177,7 +180,7 @@ func _record(end: String) -> void:
 	var exo_n := 0
 	for k in run.exo:
 		exo_n += int(run.exo[k])
-	row.append_array(["%.1f" % mv, exo_n, run.player.hp if run.player else 0, "%.1f" % (run.player.temp_hp if run.player else 0.0), run.contacts, run.set_rules.negated, run.elite_kills, run.set_rules.summary(), 1 if run.horned or run.set_rules.encored else 0])
+	row.append_array(["%.1f" % mv, exo_n, run.player.hp if run.player else 0, "%.1f" % (run.player.temp_hp if run.player else 0.0), run.contacts, run.set_rules.negated + run.xr.negated, run.elite_kills, run.set_rules.summary() + ("|" if run.set_rules.summary() != "" and run.xr.summary() != "" else "") + run.xr.summary(), 1 if run.horned or run.set_rules.encored else 0])
 	out.store_line(",".join(PackedStringArray(row.map(func(v): return str(v)))))
 	out.flush()
 	_ran += 1
