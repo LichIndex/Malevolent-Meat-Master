@@ -40,6 +40,10 @@ var _rad_fire_t := -99.0
 var _units_override := 0
 var _stun_volley := 0.0
 var _slip_flip := false
+var _temper_units := 0                # round 3
+var _kick_units := 0
+var _kick_now := false
+var _static_t := 0.0
 
 
 func _init(r) -> void:
@@ -53,6 +57,14 @@ func _init(r) -> void:
 					keys[ks] = []
 				keys[ks].append(i)
 	any = not keys.is_empty()
+	for k in keys.get("x_floor", []):                        # round 4: a floor is part of the fuel (the tank card and the pilot see it)
+		var p: Dictionary = tanks[k]
+		p["mult_shield"] = maxf(float(p["mult_shield"]), tv(k, "x_floor"))
+		p["mult_armor"] = maxf(float(p["mult_armor"]), tv(k, "x_floor"))
+	for k in keys.get("x_floor_h", []):
+		var p2: Dictionary = tanks[k]
+		p2["mult_health"] = maxf(float(p2["mult_health"]), tv(k, "x_floor_h"))
+		p2["mult_armor"] = maxf(float(p2["mult_armor"]), tv(k, "x_floor_h"))
 
 
 func has(tank: int, key: String) -> bool:
@@ -152,6 +164,8 @@ func unit_heat(th, h: float) -> float:
 		return -h * tv(t, "x_sink")
 	if has(t, "x_redline"):
 		h *= 1.0 + tv(t, "x_redline_heat", 0.25)
+	if has(t, "x_gusher") and tv(t, "x_gusher_cool") > 0.0:  # round 3: Lard runs too cool to heat the gun
+		return 0.0
 	return h
 
 
@@ -249,6 +263,18 @@ func frame(delta: float) -> void:
 	k = tk("x_lead")                                         # Rad Syrup ages in the tank
 	if k >= 0:
 		_lead_t = 0.0 if float(th.fuel[k]) < 1.0 else _lead_t + delta
+	k = tk("x_static")                                       # round 3: Ion Gel: a bolt at whatever is nearest the pig
+	if k >= 0 and float(th.fuel[k]) >= float(th.tanks[k]["capacity"]) * tv(k, "x_static_fuel", 0.1):
+		_static_t += delta
+		if _static_t >= tv(k, "x_static_s", 4.0):
+			var near: Array = run.effects._nearest(run.player.position, 1, 1200.0, {})
+			if not near.is_empty():
+				_static_t = 0.0
+				_give(near[0], k, int(tv(k, "x_static")))
+				near[0].stun = maxf(near[0].stun, tv(k, "x_static_stun", 1.0) * (0.5 if near[0].boss else 1.0))
+				for o in run.effects._nearest(near[0].position, int(tv(k, "x_static_arcs", 3.0)), 160.0, {near[0]: true}):
+					_give(o, k, int(tv(k, "x_static")))
+				_count("static")
 	if _glob_units > 0 and not (firing and has(a, "x_glob")):
 		_glob_t += delta
 	if _pulse_units > 0 and not (firing and has(a, "x_pulse")):
@@ -303,6 +329,16 @@ func volley_mult(tank: int, units: int) -> float:
 		m *= 1.0 + minf(tv(tank, "x_station_cap", 0.6), tv(tank, "x_station") * run.raw_count())
 	if has(tank, "x_glow"):
 		_rad_fire_t = run.clock
+	if has(tank, "x_sink") and th.heat >= th.heat_cap * 0.5:
+		m *= 1.0 + tv(tank, "x_sink_bonus")
+	if _temper_units > 0:                                    # round 3: Thermite: the gun is tempered by the armor it melted
+		m *= 1.0 + tv(tk("x_temper"), "x_temper")
+		_temper_units -= units
+	if has(tank, "x_kick"):                                  # round 3: Hooch: the tank kicks every so many units
+		_kick_units += units
+		if _kick_units >= int(tv(tank, "x_kick_units", 50.0)):
+			_kick_units = 0
+			_kick_now = true
 	return m
 
 
@@ -459,6 +495,17 @@ func born(tank: int, lc: float) -> float:
 func landed(e, tank: int, n: int, lc: float, burn_s: float) -> void:
 	if has(tank, "x_fresh") and e.burns.has(tank):           # Napalm never dries
 		e.burns[tank].refresh(lc, burn_s)
+	if has(tank, "x_fresh") and tv(tank, "x_fresh_per") > 0.0:
+		e.set_meta("fresh", int(e.get_meta("fresh", 0)) + n)
+	if has(tank, "x_bowl") and run.clock - float(e.get_meta("bowl", -99.0)) >= tv(tank, "x_bowl_cd", 2.0) and not e.boss:
+		e.set_meta("bowl", run.clock)                        # round 3: Lard: it slips and bowls into the ones beside it
+		e.position.x += tv(tank, "x_bowl_push", 40.0)
+		var share := int(_stacks(e, tank) * tv(tank, "x_bowl_share", 0.3))
+		for o in _around(e.position + e.hit_offset, tv(tank, "x_bowl_r", 80.0), e):
+			o.stun = maxf(o.stun, tv(tank, "x_bowl") * (0.5 if o.boss else 1.0))
+			_give(o, tank, share, 1.0, false)
+		e.stun = maxf(e.stun, tv(tank, "x_bowl"))
+		_count("bowl")
 	if has(tank, "x_wl"):
 		e.set_meta("wl", int(e.get_meta("wl", 0)) + n)
 	if has(tank, "x_dose"):
@@ -483,12 +530,38 @@ func after_volley(tank: int, hits: Array, units: int) -> void:
 			for e in hits:
 				_give(e, g, n)
 			_count("grease", n * hits.size())
+	g = tk("x_gsplash")                                      # round 3: Lard greases the other tank's fuel: it splashes
+	if g >= 0 and tank != g and not hits.is_empty():
+		var n3 := int(maxf(1.0, round(units * tv(g, "x_gsplash"))))
+		var hit := {}
+		for e in hits:
+			hit[e] = true
+		var grid: Dictionary = run.effects.chain_grid(hit)
+		var got := {}
+		var r: float = tv(g, "x_gsplash_r", 70.0)
+		for e in hits:
+			for o in run.effects.chain_pool(grid, e.position):
+				if got.has(o) or o.dead:
+					continue
+				if e.position.distance_to(o.position) <= e.radius + o.radius + r:
+					got[o] = true
+		for o in got:
+			_give(o, tank, n3)
+		if not got.is_empty():
+			_count("gsplash", got.size())
+	if _kick_now and has(tank, "x_kick"):
+		_kick_now = false
+		for e in hits:
+			_give(e, tank, int(tv(tank, "x_kick")))
+		_count("kick")
 	if has(tank, "x_cap") and _cap >= 1.0 and not hits.is_empty():      # Ion Gel: the capacitor lets go
 		var n2 := int(_cap)
 		_cap = 0.0
 		var first = hits[0]
 		_give(first, tank, n2)
+		first.stun = maxf(first.stun, tv(tank, "x_cap_stun") * (0.5 if first.boss else 1.0))
 		for o in run.effects._nearest(first.position, int(tv(tank, "x_cap_arcs", 3.0)), 200.0, {first: true}):
+			o.stun = maxf(o.stun, tv(tank, "x_cap_stun") * (0.5 if o.boss else 1.0))
 			_give(o, tank, n2)
 		_count("cap", n2)
 		_word(first.position + first.hit_offset + Vector2(0, -first.height * 0.4), "BOLT", Color("b8f8ff"))
@@ -512,6 +585,10 @@ func tick_bonus(e, key: int, t: float) -> float:
 		m += tv(key, "x_door")
 	if has(key, "x_dose"):
 		m += minf(tv(key, "x_dose_cap", 1.5), tv(key, "x_dose") * int(e.get_meta("dose", 0)))
+	if has(key, "x_fresh") and e.has_meta("fresh"):
+		m += minf(tv(key, "x_fresh_cap", 2.0), tv(key, "x_fresh_per") * int(e.get_meta("fresh")))
+	if has(key, "x_heavy"):
+		m += tv(key, "x_heavy")
 	if has(key, "x_basket") and t - e.last_hit <= 0.3:
 		m += tv(key, "x_basket")
 	if has(key, "x_tender") and not _shelled(e):
@@ -525,6 +602,29 @@ func tick_mults(e, key: int, mults: Dictionary, t: float) -> void:
 	if has(key, "x_ground") and float(e.get_meta("ground", -99.0)) > t:      # Ion Gel: grounded
 		mults["armor"] = maxf(float(mults["armor"]), float(mults["shield"]))
 		mults["health"] = maxf(float(mults["health"]), float(mults["shield"]))
+	if has(key, "x_floor"):                                  # round 3: this fuel bites shells at this much or better
+		mults["shield"] = maxf(float(mults["shield"]), tv(key, "x_floor"))
+		mults["armor"] = maxf(float(mults["armor"]), tv(key, "x_floor"))
+	if has(key, "x_floor_h"):
+		mults["health"] = maxf(float(mults["health"]), tv(key, "x_floor_h"))
+		mults["armor"] = maxf(float(mults["armor"]), tv(key, "x_floor_h"))
+	if has(key, "x_basket2") and t - e.last_hit <= 0.3:      # Fryer Oil cooks the shell of what is in the stream
+		mults["shield"] = maxf(float(mults["shield"]), tv(key, "x_basket2"))
+		mults["armor"] = maxf(float(mults["armor"]), tv(key, "x_basket2"))
+	if has(key, "x_crack"):                                  # Hooch cracks a shell that is under half
+		for pool in ["shield", "armor"]:
+			if float(e.pools[pool]) > 0.0 and float(e.pools[pool]) < float(e.max_pools[pool]) * 0.5:
+				mults[pool] = float(mults[pool]) * (1.0 + tv(key, "x_crack"))
+	var sk := tk("x_slick")                                  # Lard greases a shell for the other fuels
+	if sk >= 0 and key != sk:
+		var ls := _stacks(e, sk)
+		if ls > 0:
+			var b := 1.0 + minf(tv(sk, "x_slick_cap", 1.0), tv(sk, "x_slick") * ls)
+			mults["shield"] = float(mults["shield"]) * b
+			mults["armor"] = float(mults["armor"]) * b
+	var br := tk("x_breach")                                 # Thermite keeps the armor open for the others
+	if br >= 0 and key != br and _stacks(e, br) > 0:
+		mults["armor"] = maxf(float(mults["armor"]), 1.0) * (1.0 + tv(br, "x_breach"))
 	var p := tk("x_parallel")                                # Ion Gel in a tank lets the other fuel at shields
 	if p >= 0 and key != p:
 		mults["shield"] = maxf(float(mults["shield"]), tv(p, "x_parallel"))
@@ -549,6 +649,14 @@ func direct(e, key: int, raw: float, b: BurnStacks, t: float, base_frac := 1.0) 
 	if has(key, "x_seep") and _shelled(e):                   # Napalm seeps through the shell
 		e.pools["health"] = maxf(0.0, float(e.pools["health"]) - raw * float(_prof(key)["mult_health"]) * tv(key, "x_seep"))
 		e.num_acc += raw * float(_prof(key)["mult_health"]) * tv(key, "x_seep")
+		return true
+	if has(key, "x_hard2") and _shelled(e) and b.damage_sum > 0.0:     # round 3: the aged part bites shells harder
+		var un: float = raw * clampf(base_frac, 0.0, 1.0)
+		var m2: Dictionary = _mults(key)
+		e.apply_burn(un, m2)
+		m2["shield"] = float(m2["shield"]) * (1.0 + tv(key, "x_hard2"))
+		m2["armor"] = float(m2["armor"]) * (1.0 + tv(key, "x_hard2"))
+		e.apply_burn(raw - un, m2)
 		return true
 	if has(key, "x_hard") and _shelled(e) and b.damage_sum > 0.0:      # Rad Syrup: the aged part goes through
 		var unaged: float = raw * clampf(base_frac, 0.0, 1.0)      # base_frac: the unaged burn's share of this tick
@@ -628,11 +736,17 @@ func tick(t: float) -> void:
 	if _sec < 1.0:
 		return
 	_sec -= 1.0
-	var k := tk("x_contagion")                               # Napalm sticks to what touches it
-	if k >= 0:
+	for ckey in ["x_contagion", "x_aura"]:                   # Napalm sticks to what touches it; Rad Syrup glows on its neighbours
+		var k := tk(ckey)
+		if k < 0:
+			continue
+		_spread_touch(k, tv(k, ckey), tv(k, ckey + "_touch", 40.0), ckey.substr(2))
+
+
+func _spread_touch(k: int, amount: float, touch: float, label: String) -> void:
+	if true:
 		var grid: Dictionary = run.effects.chain_grid({})
 		var gifts := []
-		var touch := tv(k, "x_contagion_touch", 40.0)
 		for e in run.enemies:
 			if e.dead:
 				continue
@@ -644,11 +758,11 @@ func tick(t: float) -> void:
 					continue
 				if e.position.distance_to(o.position) <= e.radius + o.radius + touch:
 					gifts.append(o)
-		var per := int(maxf(1.0, tv(k, "x_contagion")))
+		var per := int(maxf(1.0, amount))
 		for o in gifts:
 			_give(o, k, per, 1.0, false)
 		if not gifts.is_empty():
-			_count("contagion", per * gifts.size())
+			_count(label, per * gifts.size())
 
 
 # ======================================================================= events
@@ -658,6 +772,19 @@ func shell_broke(e, pool: String) -> void:
 	if k >= 0:
 		e.set_meta("door", t + tv(k, "x_door_s", 2.0))
 	if pool == "armor":
+		for key2 in ["x_spray", "x_temper"]:
+			k = tk(key2)
+			if k < 0 or _stacks(e, k) <= 0:
+				continue
+			if key2 == "x_spray":                            # round 3: the molten armor sprays the armor around it
+				var raw2: float = float(e.max_pools["armor"]) * tv(k, "x_spray") / maxf(0.01, float(_prof(k)["mult_armor"]))
+				for o in _around(e.position + e.hit_offset, tv(k, "x_spray_r", 130.0), e):
+					o.apply_burn(raw2, _mults(k))
+					o.last_damage = t
+				_count("spray")
+			else:
+				_temper_units = mini(int(tv(k, "x_temper_max", 240.0)), _temper_units + int(tv(k, "x_temper_units", 40.0)))
+				_count("temper")
 		for key in ["x_smelt", "x_meltthru", "x_wound", "x_plate"]:
 			k = tk(key)
 			if k < 0 or _stacks(e, k) <= 0:
@@ -666,6 +793,8 @@ func shell_broke(e, pool: String) -> void:
 				"x_smelt":
 					run.player.thrower.refill(k, tv(k, "x_smelt"))
 					run.mats["scrap"] += 1.0 * e.loot_mult
+					for o in _around(e.position + e.hit_offset, tv(k, "x_smelt_r", 120.0), e):
+						_give(o, k, int(tv(k, "x_smelt_splash")))
 					_count("smelt")
 				"x_meltthru":
 					var secs := tv(k, "x_meltthru_s", 3.0)
@@ -707,9 +836,8 @@ func on_kill(e, kcounts: Dictionary, center: Vector2) -> void:
 			th.refill(k, units)
 			var over := int(units - maxf(0.0, room)) if tv(k, "x_render_glob") <= 0.0 else int(units * tv(k, "x_render_glob"))
 			if over > 0:
-				var near: Array = run.effects._nearest(center, 1, 400.0, {e: true})
-				if not near.is_empty():
-					_give(near[0], k, over)
+				for o in run.effects._nearest(center, int(tv(k, "x_render_n", 1.0)), 400.0, {e: true}):
+					_give(o, k, over)
 			_count("render")
 		if has(k, "x_bomb"):                                 # Lard: Grease Bomb, by weight
 			var size: float = clampf(float(e.data.get("radius", 20.0)) / 20.0, 0.6, 2.5) * (1.3 if e.elite else 1.0)
@@ -740,6 +868,9 @@ func on_kill(e, kcounts: Dictionary, center: Vector2) -> void:
 				for lot in lots:
 					o.add_stacks(k, float(lot[1]), int(lot[2]), now2 + float(lot[0]), now2 - float(lot[3]), int(lot[4]))
 			_count("dirty")
+		if has(k, "x_splash"):                               # round 3: Fryer Oil: a kill spits hot oil
+			run.effects.explode(center, tv(k, "x_splash_r", 110.0), k, int(tv(k, "x_splash")), _prof(k)["color"])
+			_count("splash")
 		if has(k, "x_season"):
 			_season += 1
 

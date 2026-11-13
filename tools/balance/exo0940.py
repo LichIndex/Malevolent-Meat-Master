@@ -102,8 +102,10 @@ def make_jobs(tag: str, numbers: dict) -> list:
 def run(tag: str, numbers: dict, only=None) -> None:
     L.FPS = "30"
     jobs = make_jobs(tag, numbers)
-    if tag != "r1":                      # later rounds: the rework and its bare control only
+    if tag == "r2":                      # round 2: the rework and its bare control only
         jobs = [j for j in jobs if j["tags"]["variant"] in ("base", "new", "blank")]
+    elif tag != "r1":                    # after that: the rework only (base and bare come from round 2)
+        jobs = [j for j in jobs if j["tags"]["variant"] == "new"]
     if only:
         jobs = [j for j in jobs if j["tags"]["variant"] in ("base", "nokey") or any(o in j["tags"]["exo"] for o in only)]
     print(f"{tag}: {len(jobs)} runs at 30 fps")
@@ -112,6 +114,11 @@ def run(tag: str, numbers: dict, only=None) -> None:
 
 def report(tag: str) -> pd.DataFrame:
     d = pd.read_csv(RESULTS / f"exo0940_{tag}_runs.csv")
+    if tag not in ("r1", "r2"):
+        r2 = pd.read_csv(RESULTS / "exo0940_r2_runs.csv")
+        r2 = r2[r2["variant"].isin(["base", "blank"])].copy()
+        r2["id"] = r2["id"].str.replace("r2_", tag + "_", n=1)
+        d = pd.concat([r2, d], ignore_index=True)
     d = d.drop_duplicates("id", keep="last")
     d["xid"] = d["id"].str.extract(r"__(?:old|new|blank)-(exo_[a-z]+_[a-z]+_\d)_", expand=False).fillna("")
     base = d[d["variant"] == "base"].set_index(["build", "seed"])["threat"]
