@@ -58,6 +58,7 @@ var boss: Enemy = null                        # the boss alive, if any
 var boss_kills := 0
 var reactions: RunReactions                   # v0.9.4: fuel reactions
 var set_rules: RunSetRules                    # v0.9.39: the rules of the sets outside the styles
+var xr: RunExoticRules                        # LAB (exotics0940): the reworked exotics' rules
 var contacts := 0                             # v0.9.39: mutants that reached the pig (tests and the lab read it)
 var _rad_age := [0.12, 0.8]                   # Fallout: Rad Syrup's aging (per second, cap)
 var _boss_beat := 0                           # v0.9.18: the threat level the next boss comes at (0 = none)
@@ -142,6 +143,7 @@ func _ready() -> void:
 	lo = GameState.compute_loadout()
 	reactions = RunReactions.new(self)
 	set_rules = RunSetRules.new(self)
+	xr = RunExoticRules.new(self)
 	var rm: Dictionary = FuelDB.FUELS.get("fuel_rad", {}).get("mechanics", {})
 	_rad_age = [float(rm.get("age_bonus", 0.12)), float(rm.get("age_cap", 0.8))]
 	gauntlet = GameState.gauntlet_armed
@@ -187,6 +189,9 @@ func _ready() -> void:
 	player.rng.seed = rng.seed ^ 0xb0b5      # v0.6.2: Burning Man rolls on the run's seed
 	world.add_child(player)
 	player.thrower.units_fired.connect(_on_units_fired)
+	if xr.any:
+		player.thrower.xr = xr
+		player.thrower.ran_dry.connect(func(): xr.on_dry(player.thrower))
 	player.thrower.ran_dry.connect(func(): _banner("OUT OF FUEL!", UITheme.BAD, 0.8))
 	player.thrower.swapped.connect(func(i): _banner(String(lo["tanks"][i]["name"]).to_upper(), lo["tanks"][i]["color"], 0.6))
 	player.died.connect(_on_player_died)
@@ -348,6 +353,8 @@ func _combat(delta: float) -> void:
 		_dot_tick(clock - _tick_acc)
 
 	set_rules.frame(delta)
+	if xr.any:
+		xr.frame(delta)
 	var hell: bool = lo.get("hellmouth", false)
 	var arrived: Array[Enemy] = []
 	for e in enemies:
@@ -376,6 +383,11 @@ func _combat(delta: float) -> void:
 
 ## v0.9.28 (E1): what a theme's rule does to a mutant the moment it pops a shield or loses its plate.
 func _rule_events(e: Enemy) -> void:
+	if xr.any:
+		if e.shield_event:
+			xr.shell_broke(e, "shield")
+		if e.armor_event:
+			xr.shell_broke(e, "armor")
 	if set_rules.any:
 		if e.shield_event:
 			set_rules.shell_broke(e, "shield")
@@ -568,6 +580,18 @@ func _on_units_fired(units: int, tank: int) -> void:
 	var fx_mult := 1.0
 	var fx_far := false
 	var th := player.thrower
+	var only = null                        # LAB (exotics0940): a rule's own targets (null: the cone)
+	if xr.any:
+		half = xr.half(tank, half)
+		reach = xr.reach(tank, reach)
+		burn = xr.burn(tank, burn)
+		base *= xr.volley_mult(tank, units)
+		only = xr.targets(tank, units, origin, aim, half, reach)
+		if only != null:
+			if only.is_empty():
+				return
+			if xr.units_override() > 0:
+				units = xr.units_override()
 	if not fx.is_empty():
 		if fx.has("hot") and th.heat >= th.heat_cap * 0.5 and flare_rng.randf() < float(fx["hot"]):
 			fx_mult = Balance.T5FX_MULT                               # Blowoff: the volley makes no heat
@@ -610,11 +634,15 @@ func _on_units_fired(units: int, tank: int) -> void:
 			continue
 		var to := (e.position + e.hit_offset) - origin
 		var dist := to.length()
-		if dist > reach + e.radius:
-			continue
-		var off := absf(wrapf(to.angle() - aim, -PI, PI))
-		if dist > e.radius and off > half + atan2(e.radius, dist):
-			continue
+		if only != null:
+			if not only.has(e):
+				continue
+		else:
+			if dist > reach + e.radius:
+				continue
+			var off := absf(wrapf(to.angle() - aim, -PI, PI))
+			if dist > e.radius and off > half + atan2(e.radius, dist):
+				continue
 		var is_front := Balance.FRONT_N > 0 and dist - e.radius <= front_th + 0.01
 		cond["land"] += units
 		if is_front or dist <= 220.0 + e.radius:
@@ -624,6 +652,10 @@ func _on_units_fired(units: int, tank: int) -> void:
 		if e.elite:
 			cond["elite"] += units
 		var dmg := base
+		if only != null:
+			dmg *= float(only[e])
+		if xr.any:
+			dmg *= xr.hit_mult(e, tank)
 		if near_pct > 0.0 and (is_front or (dist <= near_reach + e.radius)):
 			dmg *= 1.0 + near_pct
 		if far > 0.0 and dist >= Balance.FAR_FROM:
@@ -670,8 +702,14 @@ func _on_units_fired(units: int, tank: int) -> void:
 			e.last_damage = clock
 		else:
 			var lc := e.local_clock(clock)
-			e.add_stacks(tank, dmg, n, lc + burn, lc)
-			reactions.landed(e, tank)              # v0.9.4: a different fuel on a burning mutant reacts
+			if xr.any:
+				if not xr.land(e, tank, dmg, n, burn):
+					e.add_stacks(tank, dmg, n, lc + burn, xr.born(tank, lc))
+					reactions.landed(e, tank)
+					xr.landed(e, tank, n, lc, burn)
+			else:
+				e.add_stacks(tank, dmg, n, lc + burn, lc)
+				reactions.landed(e, tank)              # v0.9.4: a different fuel on a burning mutant reacts
 		if clock - e.last_hit > 0.35:
 			_impact(e, tank, origin)               # v0.9.19 (E5): the cone first touching it: a splash
 		e.last_hit = clock
@@ -682,6 +720,8 @@ func _on_units_fired(units: int, tank: int) -> void:
 	if links > 0 and not hits.is_empty():
 		effects.chain(hits, tank, units, links)
 	set_rules.after_volley(tank, origin, aim, reach)
+	if xr.any:
+		xr.after_volley(tank, hits, units)
 
 
 ## v0.9.19 (E5): where the cone first touches a mutant: a short flash on the body and a spray of sparks
@@ -728,8 +768,12 @@ func _dot_tick(t: float) -> void:
 				mult += 0.5
 				break
 		var outside := t - e.last_hit > 0.3
+		if xr.any:
+			mult += xr.enemy_bonus(e, t)
 		for key in e.burns:
 			var b: BurnStacks = e.burns[key]
+			if xr.any:
+				xr.pre_prune(e, key, b, lc)
 			b.prune(lc)
 			if b.stack_count <= 0:
 				continue
@@ -747,6 +791,9 @@ func _dot_tick(t: float) -> void:
 				m += e.mark_pow
 			if e.slow > 0.0:                                      # v0.9.9: the shroud exotic: more on the slowed
 				m += float(beh.get("slowed_bonus", 0.0))
+			var pre_mult := raw_dmg
+			if xr.any:
+				m += xr.tick_bonus(e, key, t)
 			raw_dmg *= m
 			if raw_dmg > 0.0001:
 				e.last_damage = t
@@ -755,7 +802,11 @@ func _dot_tick(t: float) -> void:
 					mults["armor"] = maxf(float(mults["armor"]), Balance.BREACH_MULT)
 				if e.hot_oil_until > t and String(prof.get("fuel", "")) != "fuel_fryer":         # v0.9.4: Hot oil
 					mults["health"] = float(mults["health"]) * (1.0 + Balance.HOT_OIL_BONUS * e.hot_oil_pow)
-				if e.apply_burn(raw_dmg, mults) and beh.has("stun_on_shield_break"):
+				if xr.any:
+					xr.tick_mults(e, key, mults, t)
+				if xr.any and xr.direct(e, key, raw_dmg, b, t, b.damage_sum / maxf(0.0001, pre_mult)):
+					pass
+				elif e.apply_burn(raw_dmg, mults) and beh.has("stun_on_shield_break"):
 					e.stun = float(beh["stun_on_shield_break"])
 			if beh.has("chill"):
 				slow = maxf(slow, float(beh["chill"]))
@@ -763,6 +814,8 @@ func _dot_tick(t: float) -> void:
 				shatter = maxf(shatter, float(beh["shatter"]))
 		if e.tar_until > t:                                     # v0.9.4: Tar
 			slow = maxf(slow, Balance.TAR_SLOW * minf(1.0, e.tar_pow))
+		if xr.any:
+			slow = maxf(slow, xr.enemy_tick(e, t, lc))
 		e.slow = maxf(slow, set_rules.slow_of(e, t)) if set_rules.any else slow
 		if set_rules.any:
 			set_rules.execute(e, t)
@@ -786,6 +839,8 @@ func _dot_tick(t: float) -> void:
 		_kill(e)
 	effects.tick()
 	set_rules.tick(t)
+	if xr.any:
+		xr.tick(t)
 
 
 ## v0.9.34: Feeding Frenzy's kill streak: a kill adds one (an elite five); after streak_hold seconds
@@ -821,6 +876,8 @@ func _kill(e: Enemy) -> void:
 			counts[key] = e.burns[key].stack_count
 	_death_behaviors(e, counts, center)
 	set_rules.on_kill(e, center)
+	if xr.any:
+		xr.on_kill(e, counts, center)
 	var killer := -1
 	var most := 0
 	for key in counts:
@@ -1021,9 +1078,11 @@ func _pick_weighted(w: Dictionary) -> String:
 
 
 func _on_contact(e: Enemy) -> void:
+	if xr.any and xr.bounce(e):
+		return
 	enemies.erase(e)
 	contacts += 1
-	if set_rules.contact(e):               # v0.9.39: Oven Mitts: it arrived cooked
+	if set_rules.contact(e) or (xr.any and xr.contact(e)):               # v0.9.39: Oven Mitts: it arrived cooked
 		e.vanish()
 		return
 	if sim:

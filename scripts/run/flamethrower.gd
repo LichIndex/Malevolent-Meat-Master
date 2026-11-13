@@ -32,6 +32,7 @@ var trigger := false
 var firing := false
 var dry := false
 var swap_t := 0.0
+var xr = null                        # LAB (exotics0940): the reworked exotics' rules (RunExoticRules)
 var no_heat := false                 # v0.9.39: Last Call: no heat while the engine catches
 var bot_trigger := -1                # balance lab bots: 0 or 1 overrides the fire button
 
@@ -380,12 +381,16 @@ func _process(delta: float) -> void:
 		var unit_heat := units * float(prof["heat"])
 		if mech("afterburner") > 0.0 and heat >= heat_cap * 0.75:
 			unit_heat *= 0.5                                   # v0.9.24: Afterburner: hot units make half the heat
+		if xr != null:
+			unit_heat = xr.unit_heat(self, unit_heat)
 		_streak_t += delta
-		_streak_heat += unit_heat
+		_streak_heat += maxf(0.0, unit_heat)
 		var floor_add := maxf(0.0, _streak_t * heat_cap / Balance.HOLD_MAX_SECONDS - _streak_heat - _streak_extra)
+		if unit_heat < 0.0:
+			floor_add = 0.0
 		_streak_extra += floor_add
 		if not no_heat:
-			heat = minf(heat_cap, heat + unit_heat + floor_add)
+			heat = clampf(heat + unit_heat + floor_add, 0.0, heat_cap)
 		if mech("afterburner") > 0.0:
 			heat = maxf(heat, heat_cap * 0.5)                  # v0.9.24: Afterburner: the gun runs hot; firing never leaves it under 50%
 		var fr := _focus_rate()                 # v0.9.9: Fixated builds while one fuel fires
@@ -428,6 +433,8 @@ func _process(delta: float) -> void:
 				_blood_acc -= pts * per
 				blood_cost.emit(pts)
 		_check_cooker()
+		if xr != null and overheated() and not cooker_open():
+			xr.overheat(self)
 		if overheated() and not cooker_open():
 			overheating.emit(delta)                     # v0.9.25: the redline: holding at 100% burns the pig, no lockout
 	else:
@@ -527,6 +534,8 @@ func _any_fuel(cost: float) -> bool:
 
 
 func _unit_is_free() -> bool:
+	if xr != null and xr.free_unit(self):
+		return true
 	var fu := mech("free_unit")
 	return fu > 0.0 and _rng.randf() < fu
 
@@ -559,6 +568,8 @@ func _flow_mult() -> float:
 		m *= 1.3
 	if cooker_open():
 		m *= 1.0 + Balance.COOKER_FLOW
+	if xr != null:
+		m *= xr.flow(self)
 	return m
 
 

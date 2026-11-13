@@ -101,6 +101,13 @@ func step(delta: float) -> void:
 			resume = 0.55
 		if ride_backfire and th.mech("backfire") > 0.0:
 			stop = 1.01                       # Backfire: the lockout at 100% is the blast (not in a panic)
+		if th.xr != null:                     # LAB (exotics0940)
+			if th.xr.bot_ride(th):
+				stop = 1.01
+				panic_stop = 1.01
+			elif th.xr.bot_hot(th):
+				stop = 0.95
+				resume = 0.82
 		if th.mech("pressure_cooker") > 0.0:
 			if th.cooker_open():
 				stop = 9.0                    # the window: no overheat damage, +50% flow

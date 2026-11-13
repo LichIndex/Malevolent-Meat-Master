@@ -72,6 +72,7 @@ const SLOT_NOUNS := {
 	"shroud": ["Mitt", "Mantle", "Shroud"],
 }
 
+static var EXO_TIER := 5             # LAB (exotics0940): the one exotic is built on its lane's top part (was T4)
 static var EXOTICS := {}             # id -> {id, name, fuel, slot, rank, lane, faction, material, bonus {text, stats, mechanics, transform?}}
 static var PARTS := {}               # id -> part entry (the lane's T4 part, renamed, with "exotic")
 
@@ -161,11 +162,11 @@ static func _build() -> void:
 				var e := {"id": id, "name": "%s %s" % [w[2][r - 1], SLOT_NOUNS[slot][r - 1]], "fuel": fid, "slot": slot, "rank": r,
 					"lane": lane, "faction": FACTION_OF[fid], "material": material_of(fid), "bonus": _bonus(fid, slot, r)}
 				EXOTICS[id] = e
-				var base := ItemDB.part_def(ItemDB.lane_part(lane, 4)) if lane != "" else {}
+				var base := ItemDB.part_def(ItemDB.lane_part(lane, EXO_TIER)) if lane != "" else {}
 				var p: Dictionary = base.duplicate(true)
 				p["name"] = e["name"]
 				p["slot"] = slot
-				p["tier"] = 4
+				p["tier"] = EXO_TIER
 				p["exotic"] = id
 				p["fuel"] = fid
 				p["cost"] = int(RANK_CASH[r])

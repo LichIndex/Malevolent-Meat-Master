@@ -72,6 +72,41 @@ func clear() -> void:
 	prune(INF)
 
 
+## LAB (exotics0940): every live stack burns for `burn` seconds from now (Never dries).
+func refresh(now: float, burn: float) -> void:
+	for i in range(_head, _expiry.size()):
+		if _expiry[i] > now:
+			_expiry[i] = now + burn
+
+
+## LAB (exotics0940): every live stack is `dt` seconds older (Afterglow).
+func age_all(dt: float) -> void:
+	for i in range(_head, _born.size()):
+		_born[i] -= dt
+
+
+## LAB (exotics0940): prune, but `share` of the stacks that ran out start their burn again, as old as they
+## were (Half-life). Returns how many stayed.
+func prune_keep(now: float, burn: float, share: float) -> int:
+	var keep := []
+	var acc := 0.0
+	var n := _expiry.size()
+	var i := _head
+	while i < n and _expiry[i] <= now:
+		acc += _count[i] * share
+		var k := int(floor(acc + 0.0001))
+		if k > 0:
+			acc -= k
+			keep.append([_damage[i] / maxf(1.0, float(_count[i])), k, _born[i], _flags[i]])
+		i += 1
+	prune(now)
+	var total := 0
+	for lot in keep:
+		add(float(lot[0]), int(lot[1]), now + burn, float(lot[2]), int(lot[3]))
+		total += int(lot[1])
+	return total
+
+
 ## Damage per tick when every stack deals `rate` more for each second it has
 ## burned, up to `cap` (Rad Syrup). Equals damage_sum when rate is 0.
 func aged_damage(now: float, rate: float, cap: float) -> float:
