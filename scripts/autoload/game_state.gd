@@ -11,7 +11,7 @@ signal wallet_changed                # v0.8.3: only amounts changed (Sprinkles, 
 signal notify(text: String, color: Color)
 signal cat_fived(res: Dictionary)          # v0.9.7: the High-Five Machine high-fived a cat
 
-const SAVE_PATH := "user://meatmaster_v0940_save.json"
+const SAVE_PATH := "user://meatmaster_v0941_save.json"
 ## v0.7.10: three save slots. Slot 1 is SAVE_PATH; slots 2 and 3 add "_2" and "_3" before ".json"
 ## (slot_path). The slot last played is remembered in Settings (save_slot).
 const SLOT_COUNT := 3
@@ -164,6 +164,7 @@ var run_feast := ""                  # what this run eats (prepare_run moves fea
 var _overflow_acc := 0.0             # fractions of a Sprinkle from overflow sales
 var _overflow_run := 0               # Sprinkles from overflow since the last run was banked (the result screen)
 var _owner := -1                     # v0.8.2: whose kit the order functions look at (-1 none, 0 the pig, else a crew id)
+var exo_taken_off: Array = []       # v0.9.41: exotics the one-exotic rule took off the gun since the load began (not saved)
 var load_notes: Array = []          # v0.9.7: things to tell you once the Smokehouse opens (not saved)
 var _pig_kit := {}                   # the pig's equipped parts while a cat's kit is swapped in (_for_owner)
 
@@ -527,6 +528,7 @@ func _set_aside(path: String) -> String:
 ## Saves from earlier versions, newest first: label, user folder, file, save version.
 ## Each version keeps its own user folder, so playing one never touches another.
 const OLD_SAVES := [
+	["v0.9.40", "MalevolentMeatMaster_v0940", "meatmaster_v0940_save.json", 3, 3],
 	["v0.9.39", "MalevolentMeatMaster_v0939", "meatmaster_v0939_save.json", 3, 3],
 	["v0.9.38", "MalevolentMeatMaster_v0938", "meatmaster_v0938_save.json", 3, 3],
 	["v0.9.37", "MalevolentMeatMaster_v0937", "meatmaster_v0937_save.json", 3, 3],
@@ -817,6 +819,7 @@ func _import_audio(path: String, d: Dictionary) -> void:
 func _load_data(d: Dictionary) -> bool:
 	_reset_state()                   # defaults first, then overlay what was saved
 	load_notes = []                  # (v0.9.10: from the start, so every step of the load can add one)
+	exo_taken_off = []
 	cash = int(d.get("cash", 0))
 	for m in mats:
 		mats[m] = float(d.get("mats", {}).get(m, 0.0))
@@ -1096,6 +1099,13 @@ func _load_data(d: Dictionary) -> bool:
 			bits.append("%d Chemicals" % int(folded["chem"]))
 		_note("LOAD", "currencies folded: " + ", ".join(PackedStringArray(bits)))
 		load_notes.append("Three currencies now: your Blueprint Shards, Mutagen and Flux became %s" % " and ".join(PackedStringArray(bits)))
+	for it in stash:                          # v0.9.41: an exotic is a T5 part now
+		if is_exotic(it) and int(it.get("tier", 0)) < ExoticDB.EXO_TIER:
+			it["tier"] = ExoticDB.EXO_TIER
+	_one_exotic()                             # v0.9.41: one exotic at a time
+	var exo_off := exo_taken_off.duplicate()
+	if not exo_off.is_empty():
+		load_notes.append("A build wears one exotic now (v0.9.41). You kept one on the gun; back in the stash: %s. Every exotic has a new rule of its own: read them again." % ", ".join(PackedStringArray(exo_off)))
 	return true
 
 
@@ -1458,7 +1468,30 @@ func _repair_loadout() -> void:
 	_fix_tanks()
 
 
+## v0.9.41: a build wears Balance.EXOTIC_MAX exotics (one). The one in `keep` stays (else the igniter's, else
+## the first by slot); the others come off the gun and stay in the stash. Returns the names taken off.
+func _one_exotic(keep := "") -> Array:
+	var worn := []
+	for slot in ItemDB.SLOTS:
+		if is_exotic(find_item(int(equipped.get(slot, 0)))):
+			worn.append(slot)
+	if worn.size() <= Balance.EXOTIC_MAX:
+		return []
+	if not worn.has(keep):
+		keep = "igniter" if worn.has("igniter") else String(worn[0])
+	var off := []
+	for slot in worn:
+		if slot != keep:
+			off.append(item_name(find_item(int(equipped[slot]))))
+			equipped.erase(slot)
+	exo_taken_off.append_array(off)
+	if not off.is_empty():
+		notify.emit("One exotic at a time: %s went back to the stash." % ", ".join(PackedStringArray(off)), Color(ItemDB.EXOTIC_COLOR))
+	return off
+
+
 func _fix_tanks() -> void:
+	_one_exotic()
 	var mounts := mount_count()
 	var seen := []
 	var fixed := []
@@ -2645,6 +2678,8 @@ func equip(uid: int) -> void:
 	if not _take_from_crew(uid):              # v0.7.0: out on an expedition with a cat
 		return
 	equipped[slot] = uid
+	if is_exotic(it):                         # v0.9.41: one exotic at a time: the one just put on stays
+		_one_exotic(slot)
 	_fix_tanks()
 	_note("EQUIP", "%s: %s" % [slot, DebugLog.item(it)])
 	_commit()
@@ -3579,7 +3614,7 @@ func item_lane_lines(it: Dictionary) -> Array:
 
 func affix_text(a: Dictionary) -> String:
 	var ad: Dictionary = ItemDB.AFFIXES[a["id"]]
-	return ItemDB.affix_fmt(ad, float(a["value"]))
+	return ItemDB.affix_fmt(ad, float(a["value"]) * Balance.AFFIX_SCALE)
 
 
 func cost_text(cost: Dictionary) -> String:
@@ -3830,7 +3865,7 @@ func compute_loadout() -> Dictionary:
 		for a in it.get("affixes", []):
 			var ad: Dictionary = ItemDB.AFFIXES[a["id"]]
 			var target: Dictionary = fm[ad["fuel"]] if ad.has("fuel") else g
-			target[ad["stat"]] += float(a["value"]) * tm
+			target[ad["stat"]] += float(a["value"]) * tm * Balance.AFFIX_SCALE
 		var bid: String = it.get("behavior", "")
 		if bid != "" and ItemDB.BEHAVIORS.has(bid):
 			EffectMechanics.merge_max(beh, ItemDB.BEHAVIORS[bid]["mechanics"])
@@ -3898,7 +3933,7 @@ func compute_loadout() -> Dictionary:
 	# v0.7.8: exotic parts reshape their fuel wherever it's loaded (worn, or as any tank's mod)
 	var exo_items := []
 	for slot in parts:
-		if is_exotic(parts[slot]):
+		if is_exotic(parts[slot]) and exo_items.size() < Balance.EXOTIC_MAX:        # v0.9.41: one exotic
 			exo_items.append(parts[slot])
 	var exotic_lines := []
 	for xi in exo_items:
@@ -4428,7 +4463,7 @@ func craft_exotic(id: String, lane := "") -> Dictionary:
 	var q := roll_quality(float(upgrades["workbench"]) + 1.0)
 	var it := make_item(id, q, roll_affixes(q), roll_behavior(q))
 	it["lane"] = lane if ItemDB.ARCHETYPES.has(lane) and ItemDB.ARCHETYPES[lane]["slot"] == ex["slot"] else ex["lane"]
-	it["tier"] = 4
+	it["tier"] = ExoticDB.EXO_TIER        # v0.9.41: T5 (it was T4)
 	stash.append(it)
 	_note("CRAFT", "exotic %s" % DebugLog.item(it))
 	_check_milestones()

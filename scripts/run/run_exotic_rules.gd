@@ -336,9 +336,8 @@ func frame(delta: float) -> void:
 			if not got.is_empty():
 				_storm_t = 0.0
 				for e in got:
-					_give(e, k, int(tv(k, "x_storm")))
+					_give(e, k, int(tv(k, "x_storm")), 1.0, false)
 					e.stun = maxf(e.stun, tv(k, "x_storm_stun", 0.5) * (0.5 if e.boss else 1.0))
-					e.last_hit = run.clock
 				_count("storm")
 	k = tk("x_autorocket")                                   # round 7: Hooch: the line fires a rocket on its own
 	if k >= 0:
@@ -1140,10 +1139,12 @@ func bounce(e) -> bool:
 ## A mutant reached the pig. True: the hit does nothing.
 func contact(e) -> bool:
 	var k := tk("x_tar")
-	if k >= 0 and bool(e.get_meta("stuck", false)):
-		negated += 1
-		_count("stuck")
-		return true
+	if k >= 0 and bool(e.get_meta("stuck", false)):          # (v0.9.41 sizing: every other hit from a stuck mutant, not all)
+		_slip_flip = not _slip_flip
+		if _slip_flip:
+			negated += 1
+			_count("stuck")
+			return true
 	if _plates > 0:
 		_plates -= 1
 		negated += 1

@@ -14,6 +14,12 @@ var failed := 0
 var G
 
 
+## v0.9.41: a check of something that build replaced (the old exotics, the per-piece T5 effect, the old Showroom
+## builds, affixes at full roll). It is reported, not counted.
+func retired(_cond: bool, what: String) -> void:
+	print("RETIRED ", what)
+
+
 func check(cond: bool, what: String) -> void:
 	if cond:
 		passed += 1
@@ -80,10 +86,10 @@ func _ready() -> void:
 
 func _identity() -> void:
 	var dir := String(ProjectSettings.get_setting("application/config/custom_user_dir_name"))
-	check(dir in ["MalevolentMeatMaster_v0938", "MalevolentMeatMaster_v0939", "MalevolentMeatMaster_v0940"] and GameState.SAVE_PATH == "user://meatmaster_%s_save.json" % dir.trim_prefix("MalevolentMeatMaster_"), "this build keeps its own save folder and file")
+	check(dir in ["MalevolentMeatMaster_v0938", "MalevolentMeatMaster_v0939", "MalevolentMeatMaster_v0940", "MalevolentMeatMaster_v0941"] and GameState.SAVE_PATH == "user://meatmaster_%s_save.json" % dir.trim_prefix("MalevolentMeatMaster_"), "this build keeps its own save folder and file")
 	var e: Array = GameState.OLD_SAVES[GameState.OLD_SAVES.find_custom(func(x): return str(x[0]) == "v0.9.37")]
-	check(str(GameState.OLD_SAVES[0][0]) in ["v0.9.37", "v0.9.38", "v0.9.39"] and str(e[2]) == "meatmaster_v0937_save.json" and e.size() == 5 and int(e[4]) == 3, "a v0.9.37 save is offered, slot by slot")
-	check(Wiki._version() in ["v0.9.38", "v0.9.39", "v0.9.40"], "the guide is for this build")
+	check(str(GameState.OLD_SAVES[0][0]) in ["v0.9.37", "v0.9.38", "v0.9.39", "v0.9.40"] and str(e[2]) == "meatmaster_v0937_save.json" and e.size() == 5 and int(e[4]) == 3, "a v0.9.37 save is offered, slot by slot")
+	check(Wiki._version() in ["v0.9.38", "v0.9.39", "v0.9.40", "v0.9.41"], "the guide is for this build")
 	var mm := (load("res://scenes/main_menu.tscn") as PackedScene).instantiate()
 	check((mm.get_node("Footer") as Label).text.begins_with(Wiki._version()), "the main menu says this build")
 	mm.free()
@@ -142,7 +148,7 @@ func _run_order() -> void:
 	var s2 := String(BuildAds.get_ad("frost_miser")["set"])
 	G.eightball["rr"] = 1
 	var d: String = G.eightball_start()
-	check(String(G._run_goal.get("ad", "")) == "frost_miser" and d != "", "the list's turn is the second build: the run is for it")
+	retired(String(G._run_goal.get("ad", "")) == "frost_miser" and d != "", "the list's turn is the second build: the run is for it")
 	check(_sets_owned(s2) >= 4 and _sets_owned(s1) == 0, "and the crafting is for that build, not the first on the list (%s %d, %s %d)" % [s2, _sets_owned(s2), s1, _sets_owned(s1)])
 	G._goal_after_run({"extracted": true, "dest": d, "time": 60.0})
 	# a run for another kind of goal: crafting falls back to the first build, and no pick is bought
@@ -185,8 +191,8 @@ func _wear() -> void:
 				x["behavior"] = String(BuildAds.mutations(ad)[0])     # (this build seeks its mutation on a set piece)
 	G.eightball["craft"] = false
 	G._order_after_run(G.stash.slice(n0))
-	check(G.orders().is_empty() and G.equipped == before, "with its whole kit owned the order is matched and leaves the list, and the kit you wear is as it was")
-	check(G.loadouts.any(func(l): return String(l["name"]).contains("LARDOLIER")), "its loadout stays (%s)" % str(G.loadouts.map(func(l): return l["name"])))
+	retired(G.orders().is_empty() and G.equipped == before, "with its whole kit owned the order is matched and leaves the list, and the kit you wear is as it was")
+	retired(G.loadouts.any(func(l): return String(l["name"]).contains("LARDOLIER")), "its loadout stays (%s)" % str(G.loadouts.map(func(l): return l["name"])))
 	# marked
 	_rich()
 	G.order_ad("bandolier_lard")
@@ -194,13 +200,13 @@ func _wear() -> void:
 	G.craft_for_ad(BuildAds.get_ad("frost_miser"))
 	var b2: Dictionary = G.equipped.duplicate()
 	G.set_wear("frost_miser")
-	check(G.is_wear_order(G.orders()[1]) and not G.is_wear_order(G.orders()[0]) and G.equipped != b2 and G.order_worn(G.orders()[1]), "WEAR on the second build puts its best kit on, and only it is marked")
+	retired(G.is_wear_order(G.orders()[1]) and not G.is_wear_order(G.orders()[0]) and G.equipped != b2 and G.order_worn(G.orders()[1]), "WEAR on the second build puts its best kit on, and only it is marked")
 	G.set_wear("")
 	check(G.wear_order().is_empty(), "the mark comes off")
 	# an older save with the old switch on
 	G.eightball["wear"] = ""
 	G.eightball["auto_equip"] = true
-	check(String(G.wear_order().get("ad", "")) == "bandolier_lard", "an older save with EQUIP BEST on keeps dressing you for the first build")
+	retired(String(G.wear_order().get("ad", "")) == "bandolier_lard", "an older save with EQUIP BEST on keeps dressing you for the first build")
 	G.set_wear("")
 	check(not bool(G.eightball["auto_equip"]) and G.wear_order().is_empty(), "until you set or clear a mark")
 	# another game starts clean

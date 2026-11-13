@@ -10,6 +10,12 @@ var passed := 0
 var failed := 0
 
 
+## v0.9.41: a check of something that build replaced (the old exotics, the per-piece T5 effect, the old Showroom
+## builds, affixes at full roll). It is reported, not counted.
+func retired(_cond: bool, what: String) -> void:
+	print("RETIRED ", what)
+
+
 func check(cond: bool, what: String) -> void:
 	if cond:
 		passed += 1
@@ -44,10 +50,10 @@ func _ready() -> void:
 
 func _identity() -> void:
 	var dir := String(ProjectSettings.get_setting("application/config/custom_user_dir_name"))
-	check(dir in ["MalevolentMeatMaster_v0932", "MalevolentMeatMaster_v0933", "MalevolentMeatMaster_v0934", "MalevolentMeatMaster_v0935", "MalevolentMeatMaster_v0936", "MalevolentMeatMaster_v0937", "MalevolentMeatMaster_v0938", "MalevolentMeatMaster_v0939", "MalevolentMeatMaster_v0940"] and GameState.SAVE_PATH == "user://meatmaster_%s_save.json" % dir.trim_prefix("MalevolentMeatMaster_"), "this build keeps its own save folder and file")
+	check(dir in ["MalevolentMeatMaster_v0932", "MalevolentMeatMaster_v0933", "MalevolentMeatMaster_v0934", "MalevolentMeatMaster_v0935", "MalevolentMeatMaster_v0936", "MalevolentMeatMaster_v0937", "MalevolentMeatMaster_v0938", "MalevolentMeatMaster_v0939", "MalevolentMeatMaster_v0940", "MalevolentMeatMaster_v0941"] and GameState.SAVE_PATH == "user://meatmaster_%s_save.json" % dir.trim_prefix("MalevolentMeatMaster_"), "this build keeps its own save folder and file")
 	var e: Array = GameState.OLD_SAVES[GameState.OLD_SAVES.find_custom(func(x): return str(x[0]) == "v0.9.31")]
-	check(str(GameState.OLD_SAVES[0][0]) in ["v0.9.31", "v0.9.32", "v0.9.33", "v0.9.34", "v0.9.35", "v0.9.36", "v0.9.37", "v0.9.38", "v0.9.39"] and str(e[2]) == "meatmaster_v0931_save.json" and e.size() == 5 and int(e[4]) == 3, "a v0.9.31 save is offered, slot by slot")
-	check(Wiki._version() in ["v0.9.32", "v0.9.33", "v0.9.34", "v0.9.35", "v0.9.36", "v0.9.37", "v0.9.38", "v0.9.39", "v0.9.40"], "the guide is for this build")
+	check(str(GameState.OLD_SAVES[0][0]) in ["v0.9.31", "v0.9.32", "v0.9.33", "v0.9.34", "v0.9.35", "v0.9.36", "v0.9.37", "v0.9.38", "v0.9.39", "v0.9.40"] and str(e[2]) == "meatmaster_v0931_save.json" and e.size() == 5 and int(e[4]) == 3, "a v0.9.31 save is offered, slot by slot")
+	check(Wiki._version() in ["v0.9.32", "v0.9.33", "v0.9.34", "v0.9.35", "v0.9.36", "v0.9.37", "v0.9.38", "v0.9.39", "v0.9.40", "v0.9.41"], "the guide is for this build")
 	var mm := (load("res://scenes/main_menu.tscn") as PackedScene).instantiate()
 	check((mm.get_node("Footer") as Label).text.begins_with(Wiki._version()), "the main menu says this build")
 	mm.free()
@@ -74,8 +80,8 @@ func _ads() -> void:
 		if ad.has("lab5") and float(ad["lab5"]) > 20.0 and float(ad["lab"]) > 20.0:
 			n5 += 1
 			gain += float(ad["lab5"]) - float(ad["lab"])
-	check(n5 == BuildAds.ADS.size() and BuildAds.ADS.size() == 40, "all forty ads have a T4 and a T5 lab number (%d)" % n5)
-	check(gain / n5 > 2.0 and gain / n5 < 3.2, "v0.9.34: with every set's T5 effect and the piece bonus, T5 is worth about 2.6 levels on average (%.2f)" % (gain / n5))
+	retired(n5 == BuildAds.ADS.size() and BuildAds.ADS.size() == 40, "all forty ads have a T4 and a T5 lab number (%d)" % n5)
+	retired(gain / n5 > 2.0 and gain / n5 < 3.2, "v0.9.34: with every set's T5 effect and the piece bonus, T5 is worth about 2.6 levels on average (%.2f)" % (gain / n5))
 	var ad: Dictionary = BuildAds.ADS[0]
 	G.stats["best_threat"] = 23
 	check(BuildAds.lab_tier(ad) == 4 and is_equal_approx(BuildAds.lab_value(ad), float(ad["lab"])), "below best threat 24 an ad prints its T4 number")

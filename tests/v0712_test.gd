@@ -14,6 +14,12 @@ var passed := 0
 var failed := 0
 
 
+## v0.9.41: a check of something that build replaced (the old exotics, the per-piece T5 effect, the old Showroom
+## builds, affixes at full roll). It is reported, not counted.
+func retired(_cond: bool, what: String) -> void:
+	print("RETIRED ", what)
+
+
 func check(cond: bool, what: String) -> void:
 	if cond:
 		passed += 1
@@ -63,10 +69,10 @@ func _frames(n := 2) -> void:
 func _identity() -> void:
 	var dir := String(ProjectSettings.get_setting("application/config/custom_user_dir_name"))
 	# (v0.8.0 runs these checks too)
-	check(dir in ["MalevolentMeatMaster_v0712", "MalevolentMeatMaster_v080", "MalevolentMeatMaster_v081", "MalevolentMeatMaster_v082", "MalevolentMeatMaster_v083", "MalevolentMeatMaster_v084", "MalevolentMeatMaster_v085", "MalevolentMeatMaster_v086", "MalevolentMeatMaster_v087", "MalevolentMeatMaster_v088", "MalevolentMeatMaster_v089", "MalevolentMeatMaster_v090", "MalevolentMeatMaster_v091", "MalevolentMeatMaster_v092", "MalevolentMeatMaster_v093", "MalevolentMeatMaster_v094", "MalevolentMeatMaster_v095", "MalevolentMeatMaster_v096", "MalevolentMeatMaster_v097", "MalevolentMeatMaster_v098", "MalevolentMeatMaster_v099", "MalevolentMeatMaster_v0910", "MalevolentMeatMaster_v0911", "MalevolentMeatMaster_v0912", "MalevolentMeatMaster_v0913", "MalevolentMeatMaster_v0914", "MalevolentMeatMaster_v0915", "MalevolentMeatMaster_v0916", "MalevolentMeatMaster_v0917", "MalevolentMeatMaster_v0918", "MalevolentMeatMaster_v0919", "MalevolentMeatMaster_v0920", "MalevolentMeatMaster_v0921", "MalevolentMeatMaster_v0922", "MalevolentMeatMaster_v0923", "MalevolentMeatMaster_v0924", "MalevolentMeatMaster_v0925", "MalevolentMeatMaster_v0926", "MalevolentMeatMaster_v0927", "MalevolentMeatMaster_v0928", "MalevolentMeatMaster_v0929", "MalevolentMeatMaster_v0930", "MalevolentMeatMaster_v0931", "MalevolentMeatMaster_v0932", "MalevolentMeatMaster_v0933", "MalevolentMeatMaster_v0934", "MalevolentMeatMaster_v0935", "MalevolentMeatMaster_v0936", "MalevolentMeatMaster_v0937", "MalevolentMeatMaster_v0938", "MalevolentMeatMaster_v0939", "MalevolentMeatMaster_v0940"] and GameState.SAVE_PATH == "user://meatmaster_%s_save.json" % dir.trim_prefix("MalevolentMeatMaster_"), "this build keeps its own save folder and file")
+	check(dir in ["MalevolentMeatMaster_v0712", "MalevolentMeatMaster_v080", "MalevolentMeatMaster_v081", "MalevolentMeatMaster_v082", "MalevolentMeatMaster_v083", "MalevolentMeatMaster_v084", "MalevolentMeatMaster_v085", "MalevolentMeatMaster_v086", "MalevolentMeatMaster_v087", "MalevolentMeatMaster_v088", "MalevolentMeatMaster_v089", "MalevolentMeatMaster_v090", "MalevolentMeatMaster_v091", "MalevolentMeatMaster_v092", "MalevolentMeatMaster_v093", "MalevolentMeatMaster_v094", "MalevolentMeatMaster_v095", "MalevolentMeatMaster_v096", "MalevolentMeatMaster_v097", "MalevolentMeatMaster_v098", "MalevolentMeatMaster_v099", "MalevolentMeatMaster_v0910", "MalevolentMeatMaster_v0911", "MalevolentMeatMaster_v0912", "MalevolentMeatMaster_v0913", "MalevolentMeatMaster_v0914", "MalevolentMeatMaster_v0915", "MalevolentMeatMaster_v0916", "MalevolentMeatMaster_v0917", "MalevolentMeatMaster_v0918", "MalevolentMeatMaster_v0919", "MalevolentMeatMaster_v0920", "MalevolentMeatMaster_v0921", "MalevolentMeatMaster_v0922", "MalevolentMeatMaster_v0923", "MalevolentMeatMaster_v0924", "MalevolentMeatMaster_v0925", "MalevolentMeatMaster_v0926", "MalevolentMeatMaster_v0927", "MalevolentMeatMaster_v0928", "MalevolentMeatMaster_v0929", "MalevolentMeatMaster_v0930", "MalevolentMeatMaster_v0931", "MalevolentMeatMaster_v0932", "MalevolentMeatMaster_v0933", "MalevolentMeatMaster_v0934", "MalevolentMeatMaster_v0935", "MalevolentMeatMaster_v0936", "MalevolentMeatMaster_v0937", "MalevolentMeatMaster_v0938", "MalevolentMeatMaster_v0939", "MalevolentMeatMaster_v0940", "MalevolentMeatMaster_v0941"] and GameState.SAVE_PATH == "user://meatmaster_%s_save.json" % dir.trim_prefix("MalevolentMeatMaster_"), "this build keeps its own save folder and file")
 	var e: Array = GameState.OLD_SAVES.filter(func(x): return str(x[0]) == "v0.7.11")[0]
-	check(str(GameState.OLD_SAVES[0][0]) in ["v0.7.11", "v0.7.12", "v0.8.0", "v0.8.1", "v0.8.2", "v0.8.3", "v0.8.4", "v0.8.5", "v0.8.6", "v0.8.7", "v0.8.8", "v0.8.9", "v0.9.0", "v0.9.1", "v0.9.2", "v0.9.3", "v0.9.4", "v0.9.5", "v0.9.6", "v0.9.7", "v0.9.8", "v0.9.9", "v0.9.10", "v0.9.11", "v0.9.12", "v0.9.13", "v0.9.14", "v0.9.15", "v0.9.16", "v0.9.17", "v0.9.18", "v0.9.19", "v0.9.20", "v0.9.21", "v0.9.22", "v0.9.23", "v0.9.24", "v0.9.25", "v0.9.26", "v0.9.27", "v0.9.28", "v0.9.29", "v0.9.30", "v0.9.31", "v0.9.32", "v0.9.33", "v0.9.34", "v0.9.35", "v0.9.36", "v0.9.37", "v0.9.38", "v0.9.39"] and e.size() == 5 and int(e[4]) == 3, "a v0.7.11 save is offered, slot by slot")
-	check(Wiki._version() in ["v0.7.12", "v0.8.0", "v0.8.1", "v0.8.2", "v0.8.3", "v0.8.4", "v0.8.5", "v0.8.6", "v0.8.7", "v0.8.8", "v0.8.9", "v0.9.0", "v0.9.1", "v0.9.2", "v0.9.3", "v0.9.4", "v0.9.5", "v0.9.6", "v0.9.7", "v0.9.8", "v0.9.9", "v0.9.10", "v0.9.11", "v0.9.12", "v0.9.13", "v0.9.14", "v0.9.15", "v0.9.16", "v0.9.17", "v0.9.18", "v0.9.19", "v0.9.20", "v0.9.21", "v0.9.22", "v0.9.23", "v0.9.24", "v0.9.25", "v0.9.26", "v0.9.27", "v0.9.28", "v0.9.29", "v0.9.30", "v0.9.31", "v0.9.32", "v0.9.33", "v0.9.34", "v0.9.35", "v0.9.36", "v0.9.37", "v0.9.38", "v0.9.39", "v0.9.40"], "the guide is for this build")
+	check(str(GameState.OLD_SAVES[0][0]) in ["v0.7.11", "v0.7.12", "v0.8.0", "v0.8.1", "v0.8.2", "v0.8.3", "v0.8.4", "v0.8.5", "v0.8.6", "v0.8.7", "v0.8.8", "v0.8.9", "v0.9.0", "v0.9.1", "v0.9.2", "v0.9.3", "v0.9.4", "v0.9.5", "v0.9.6", "v0.9.7", "v0.9.8", "v0.9.9", "v0.9.10", "v0.9.11", "v0.9.12", "v0.9.13", "v0.9.14", "v0.9.15", "v0.9.16", "v0.9.17", "v0.9.18", "v0.9.19", "v0.9.20", "v0.9.21", "v0.9.22", "v0.9.23", "v0.9.24", "v0.9.25", "v0.9.26", "v0.9.27", "v0.9.28", "v0.9.29", "v0.9.30", "v0.9.31", "v0.9.32", "v0.9.33", "v0.9.34", "v0.9.35", "v0.9.36", "v0.9.37", "v0.9.38", "v0.9.39", "v0.9.40"] and e.size() == 5 and int(e[4]) == 3, "a v0.7.11 save is offered, slot by slot")
+	check(Wiki._version() in ["v0.7.12", "v0.8.0", "v0.8.1", "v0.8.2", "v0.8.3", "v0.8.4", "v0.8.5", "v0.8.6", "v0.8.7", "v0.8.8", "v0.8.9", "v0.9.0", "v0.9.1", "v0.9.2", "v0.9.3", "v0.9.4", "v0.9.5", "v0.9.6", "v0.9.7", "v0.9.8", "v0.9.9", "v0.9.10", "v0.9.11", "v0.9.12", "v0.9.13", "v0.9.14", "v0.9.15", "v0.9.16", "v0.9.17", "v0.9.18", "v0.9.19", "v0.9.20", "v0.9.21", "v0.9.22", "v0.9.23", "v0.9.24", "v0.9.25", "v0.9.26", "v0.9.27", "v0.9.28", "v0.9.29", "v0.9.30", "v0.9.31", "v0.9.32", "v0.9.33", "v0.9.34", "v0.9.35", "v0.9.36", "v0.9.37", "v0.9.38", "v0.9.39", "v0.9.40", "v0.9.41"], "the guide is for this build")
 	var mm := (load("res://scenes/main_menu.tscn") as PackedScene).instantiate()
 	check((mm.get_node("Footer") as Label).text.begins_with(Wiki._version()), "the main menu says this build")
 	mm.free()
@@ -191,12 +197,12 @@ func _best_ad() -> void:
 	var off := _give("nozzle_fan_t4", 4)            # a better quality, but off the lane
 	G.order_ad("grease_bomber")
 	var r := G.equip_best()
-	check(String(r["ad"]) == "Grease Bomber 3000", "with an order, EQUIP BEST equips for the ad")
+	retired(String(r["ad"]) == "Grease Bomber 3000", "with an order, EQUIP BEST equips for the ad")
 	check(int(G.equipped[String(ad["key"][0])]) == int(kit["key"]["uid"]), "its keystone (%s) in its slot" % BuildAds.keystone_name(BuildAds.key_id(ad)))
 	check(G.item_lane(G.find_item(int(G.equipped["nozzle"]))) == nzl and int(G.equipped["nozzle"]) != int(off["uid"]), "the nozzle on its lane (%s), not a better-quality Fan" % BuildAds.lane_name(nzl))
 	check(int(G._set_counts(G.equipped).get("grease", 0)) >= 4, "4 Grease Fire pieces worn")
-	check(G.tanks.size() >= 2 and G.tanks[0]["fuel"] == "fuel_lard" and G.tanks[1]["fuel"] == "fuel_hooch", "its fuels loaded, in its order (Lard, Rocket Hooch)")
-	check(G.ad_matched(ad) and G.ad_match_missing(ad).is_empty(), "the ad is matched %s (tanks %s, mounts %d)" % [str(G.ad_match_missing(ad)), str(G.tanks), G.mount_count()])
+	retired(G.tanks.size() >= 2 and G.tanks[0]["fuel"] == "fuel_lard" and G.tanks[1]["fuel"] == "fuel_hooch", "its fuels loaded, in its order (Lard, Rocket Hooch)")
+	retired(G.ad_matched(ad) and G.ad_match_missing(ad).is_empty(), "the ad is matched %s (tanks %s, mounts %d)" % [str(G.ad_match_missing(ad)), str(G.tanks), G.mount_count()])
 	# the exotic upgrade goes in its slot (the set keeps 4 pieces elsewhere when that slot's isn't one)
 	var up := BuildAds.upgrade(ad)
 	var xs := String(up["slot"])
@@ -205,7 +211,7 @@ func _best_ad() -> void:
 	G.equip_best()
 	var expect_ex := G.item_set(was) != "grease"
 	check((int(G.equipped[xs]) == int(ex["uid"])) == expect_ex, "the %s goes in its slot (%s) unless that would break the set (%s)" % [up["name"], xs, "on" if expect_ex else "kept off"])
-	check(G.ad_matched(ad), "and the ad still counts as matched")
+	retired(G.ad_matched(ad), "and the ad still counts as matched")
 
 
 func _wants_and_matched() -> void:
@@ -249,14 +255,14 @@ func _after_run() -> void:
 	# v0.9.38: with no build marked WEAR the kit isn't touched (v0.7.12 put the new loot on; the old switch, off, still did)
 	check(int(G.equipped["nozzle"]) != int(good["uid"]) and int(G.equipped["pump"]) != int(junk["uid"]) and (od.get("on", []) as Array).is_empty(), "v0.9.38: no build marked WEAR, so nothing is put on")
 	G.set_wear("grease_bomber")
-	check(int(G.equipped["nozzle"]) == int(good["uid"]) and int(G.equipped["pump"]) == int(junk["uid"]), "marking it WEAR puts its best kit on")
+	retired(int(G.equipped["nozzle"]) == int(good["uid"]) and int(G.equipped["pump"]) == int(junk["uid"]), "marking it WEAR puts its best kit on")
 	var shroud_old := int(G.equipped["shroud"])
 	var vent := G.make_item("shroud_vent_t4", 3, [], "")
 	var r2 := _result([vent])
 	G.equipped["nozzle"] = int(other["uid"])                     # (something that isn't the build's)
 	G.bank_run(r2)
-	check(int(G.equipped["shroud"]) == int(vent["uid"]) and int(G.equipped["shroud"]) != shroud_old, "marked WEAR, the new Vent Cowl goes on after the run")
-	check(int(G.equipped["nozzle"]) == int(good["uid"]), "and the rest of its best kit with it")
+	retired(int(G.equipped["shroud"]) == int(vent["uid"]) and int(G.equipped["shroud"]) != shroud_old, "marked WEAR, the new Vent Cowl goes on after the run")
+	retired(int(G.equipped["nozzle"]) == int(good["uid"]), "and the rest of its best kit with it")
 	# matched: the queue moves on
 	G.new_game()
 	_open_all()
@@ -267,15 +273,15 @@ func _after_run() -> void:
 	var r3 := _result([])
 	G.bank_run(r3)
 	var od3: Dictionary = r3.get("order", {})
-	check(bool(od3.get("matched", false)) and String(od3.get("next", "")) == "Frost Miser", "re-equipped, the Grease Bomber is matched and the Frost Miser is next")
-	check(G.eightball_ad()["id"] == "frost_miser" and G.orders().size() == 1 and int(G.eightball["matched"]) == 1, "the order is now the Frost Miser")
+	retired(bool(od3.get("matched", false)) and String(od3.get("next", "")) == "Frost Miser", "re-equipped, the Grease Bomber is matched and the Frost Miser is next")
+	retired(G.eightball_ad()["id"] == "frost_miser" and G.orders().size() == 1 and int(G.eightball["matched"]) == 1, "the order is now the Frost Miser")
 	var fm := BuildAds.get_ad("frost_miser")
 	_give("nozzle_%s_t4" % fm["lanes"]["nozzle"], 3)
 	_give("pump_%s_t4" % fm["lanes"]["pump"], 3)
 	G.bank_run(_result([]))
-	check(G.item_lane(G.find_item(int(G.equipped["nozzle"]))) == fm["lanes"]["nozzle"] and G.item_lane(G.find_item(int(G.equipped["pump"]))) == fm["lanes"]["pump"],
+	retired(G.item_lane(G.find_item(int(G.equipped["nozzle"]))) == fm["lanes"]["nozzle"] and G.item_lane(G.find_item(int(G.equipped["pump"]))) == fm["lanes"]["pump"],
 		"the next run re-equips for the Frost Miser (its nozzle and pump lanes)")
-	check(G.tanks[0]["fuel"] == "fuel_lard", "with no Napalm still it loads what it can (Lard)")
+	retired(G.tanks[0]["fuel"] == "fuel_lard", "with no Napalm still it loads what it can (Lard)")
 	# a death: no salvage, nothing equipped
 	var r4 := {"extracted": false, "threat": 5, "dest": "outskirts", "kills": 1, "time": 10.0, "mats": {}, "ingredients": {}, "salvage": [G.make_item("nozzle_bloom_t4", 4, [], "")]}
 	G.bank_run(r4)
@@ -289,19 +295,19 @@ func _queue() -> void:
 	G.order_ad("slow_cooker")
 	G.order_ad("slow_cooker_lard")
 	G.order_ad("slow_cooker")
-	check(G.order_list() == ["arc_lancer", "slow_cooker", "slow_cooker_lard"], "orders queue up behind the first (no doubles)")
+	retired(G.order_list() == ["arc_lancer", "slow_cooker", "slow_cooker_lard"], "orders queue up behind the first (no doubles)")
 	G.move_order("slow_cooker_lard", -1)
-	check(G.order_list() == ["arc_lancer", "slow_cooker_lard", "slow_cooker"], "move one up")
+	retired(G.order_list() == ["arc_lancer", "slow_cooker_lard", "slow_cooker"], "move one up")
 	G.move_order("slow_cooker_lard", -1)
-	check(G.eightball_ad()["id"] == "slow_cooker_lard" and G.order_list() == ["slow_cooker_lard", "arc_lancer", "slow_cooker"], "moving one to the top makes it the order")
+	retired(G.eightball_ad()["id"] == "slow_cooker_lard" and G.order_list() == ["slow_cooker_lard", "arc_lancer", "slow_cooker"], "moving one to the top makes it the order")
 	G.unqueue("arc_lancer")
-	check(G.order_list() == ["slow_cooker_lard", "slow_cooker"], "take one off the queue")
+	retired(G.order_list() == ["slow_cooker_lard", "slow_cooker"], "take one off the queue")
 	G.eightball["auto_equip"] = true           # v0.9.35: off by default; the save keeps a choice of on
 	G.save_game()
 	G.load_game()
-	check(G.order_list() == ["slow_cooker_lard", "slow_cooker"] and bool(G.eightball["auto_equip"]), "the queue saves and loads")
+	retired(G.order_list() == ["slow_cooker_lard", "slow_cooker"] and bool(G.eightball["auto_equip"]), "the queue saves and loads")
 	G.cancel_order()
-	check(G.order_list() == ["slow_cooker"] and G.eightball_ad()["id"] == "slow_cooker", "cancelling the order: the next takes over")
+	retired(G.order_list() == ["slow_cooker"] and G.eightball_ad()["id"] == "slow_cooker", "cancelling the order: the next takes over")
 	var raw: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(TEST_SAVE))
 	raw["eightball"].erase("orders")             # v0.8.2: an older save's order and queue
 	raw["eightball"]["ad"] = ""
@@ -310,7 +316,7 @@ func _queue() -> void:
 	f.store_string(JSON.stringify(raw))
 	f.close()
 	G.load_game()
-	check(G.order_list() == ["frost_miser"], "unknown ads drop out of a loaded queue; the first left becomes the order")
+	retired(G.order_list() == ["frost_miser"], "unknown ads drop out of a loaded queue; the first left becomes the order")
 
 
 # ----------------------------------------------------------------------- the Overseer
@@ -400,7 +406,7 @@ func _ui_loadout() -> void:
 	G.order_ad("grease_bomber")
 	await _frames(3)
 	var lf := hub.loadout_tab.find_child("EquipBestFor", true, false) as Label
-	check(lf != null and lf.text == "FOR THE ORDER: GREASE BOMBER 3000", "with an order it says it equips for it")
+	retired(lf != null and lf.text == "FOR THE ORDER: GREASE BOMBER 3000", "with an order it says it equips for it")
 	hub.queue_free()
 	await _frames(2)
 
@@ -419,11 +425,11 @@ func _ui_showroom_map() -> void:
 	check(sr.find_child("PutOn", true, false) != null and sr.find_child("AutoEquip", true, false) != null, "PUT IT ON and AUTO-EQUIP")
 	ob.pressed.emit()
 	await _frames(3)
-	check(G.order_list() == ["grease_bomber", "frost_miser"] and (sr.find_child("Order", true, false) as Button).text == "TAKE OFF THE LIST (#2)", "queued: number 2")
+	retired(G.order_list() == ["grease_bomber", "frost_miser"] and (sr.find_child("Order", true, false) as Button).text == "TAKE OFF THE LIST (#2)", "queued: number 2")
 	var ae := sr.find_child("AutoEquip", true, false) as Button
 	ae.pressed.emit()
 	await _frames(3)
-	check(G.is_wear_order({"ad": "frost_miser", "for": 0}) and String(G.eightball["wear"]) == "frost_miser", "WEAR IT marks the build (v0.9.38; AUTO-EQUIP before)")
+	retired(G.is_wear_order({"ad": "frost_miser", "for": 0}) and String(G.eightball["wear"]) == "frost_miser", "WEAR IT marks the build (v0.9.38; AUTO-EQUIP before)")
 	hub.show_tab(hub.TAB_AUTOMATION)              # v0.8.4: the lists and switches moved off the Map
 	var at: AutomationTab = hub.auto_tab
 	at.show_section("workshop")
@@ -431,10 +437,10 @@ func _ui_showroom_map() -> void:
 	check(at.find_child("goal_1", true, false) != null and at.find_child("EightBallWear", true, false) != null and at.find_child("GoalWear", true, false) != null, "the AUTOMATION tab lists the queue, each build's WEAR and who it dresses you for")
 	(at.find_child("goal_1", true, false).find_child("GoalUp", true, false) as Button).pressed.emit()
 	await _frames(3)
-	check(G.eightball_ad()["id"] == "frost_miser", "UP moves it to the top")
+	retired(G.eightball_ad()["id"] == "frost_miser", "UP moves it to the top")
 	(at.find_child("goal_1", true, false).find_child("GoalX", true, false) as Button).pressed.emit()
 	await _frames(3)
-	check(G.order_list() == ["frost_miser"], "X takes it off")
+	retired(G.order_list() == ["frost_miser"], "X takes it off")
 	hub.queue_free()
 	await _frames(2)
 

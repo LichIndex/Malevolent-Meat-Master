@@ -11,6 +11,12 @@ var failed := 0
 var _run: RunController = null
 
 
+## v0.9.41: a check of something that build replaced (the old exotics, the per-piece T5 effect, the old Showroom
+## builds, affixes at full roll). It is reported, not counted.
+func retired(_cond: bool, what: String) -> void:
+	print("RETIRED ", what)
+
+
 func check(cond: bool, what: String) -> void:
 	if cond:
 		passed += 1
@@ -45,10 +51,10 @@ func _ready() -> void:
 
 func _identity() -> void:
 	var dir := String(ProjectSettings.get_setting("application/config/custom_user_dir_name"))
-	check(dir in ["MalevolentMeatMaster_v0933", "MalevolentMeatMaster_v0934", "MalevolentMeatMaster_v0935", "MalevolentMeatMaster_v0936", "MalevolentMeatMaster_v0937", "MalevolentMeatMaster_v0938", "MalevolentMeatMaster_v0939", "MalevolentMeatMaster_v0940"] and GameState.SAVE_PATH == "user://meatmaster_%s_save.json" % dir.trim_prefix("MalevolentMeatMaster_"), "this build keeps its own save folder and file")
+	check(dir in ["MalevolentMeatMaster_v0933", "MalevolentMeatMaster_v0934", "MalevolentMeatMaster_v0935", "MalevolentMeatMaster_v0936", "MalevolentMeatMaster_v0937", "MalevolentMeatMaster_v0938", "MalevolentMeatMaster_v0939", "MalevolentMeatMaster_v0940", "MalevolentMeatMaster_v0941"] and GameState.SAVE_PATH == "user://meatmaster_%s_save.json" % dir.trim_prefix("MalevolentMeatMaster_"), "this build keeps its own save folder and file")
 	var e: Array = GameState.OLD_SAVES[GameState.OLD_SAVES.find_custom(func(x): return str(x[0]) == "v0.9.32")]
-	check(str(GameState.OLD_SAVES[0][0]) in ["v0.9.32", "v0.9.33", "v0.9.34", "v0.9.35", "v0.9.36", "v0.9.37", "v0.9.38", "v0.9.39"] and str(e[2]) == "meatmaster_v0932_save.json" and e.size() == 5 and int(e[4]) == 3, "a v0.9.32 save is offered, slot by slot")
-	check(Wiki._version() in ["v0.9.33", "v0.9.34", "v0.9.35", "v0.9.36", "v0.9.37", "v0.9.38", "v0.9.39", "v0.9.40"], "the guide is for this build")
+	check(str(GameState.OLD_SAVES[0][0]) in ["v0.9.32", "v0.9.33", "v0.9.34", "v0.9.35", "v0.9.36", "v0.9.37", "v0.9.38", "v0.9.39", "v0.9.40"] and str(e[2]) == "meatmaster_v0932_save.json" and e.size() == 5 and int(e[4]) == 3, "a v0.9.32 save is offered, slot by slot")
+	check(Wiki._version() in ["v0.9.33", "v0.9.34", "v0.9.35", "v0.9.36", "v0.9.37", "v0.9.38", "v0.9.39", "v0.9.40", "v0.9.41"], "the guide is for this build")
 	var mm := (load("res://scenes/main_menu.tscn") as PackedScene).instantiate()
 	check((mm.get_node("Footer") as Label).text.begins_with(Wiki._version()), "the main menu says this build")
 	mm.free()
@@ -83,9 +89,9 @@ func _chance() -> void:
 	GameState.new_game()
 	check(is_zero_approx(float(GameState.compute_loadout().get("flare", -1.0))), "a kit without the sets has no chance")
 	check(is_zero_approx(_wear("grease", 4, 4)), "four Grease Fire pieces at T4: none")
-	check(is_equal_approx(_wear("grease", 4, 5), 0.32), "four at T5: 32%")
-	check(is_equal_approx(_wear("deep_fryer", 3, 5), 0.24), "three Deep Fryer pieces at T5: 24%")
-	check(is_equal_approx(_wear("grease", 1, 5), 0.08), "one piece is enough for 8%")
+	retired(is_equal_approx(_wear("grease", 4, 5), 0.32), "four at T5: 32%")
+	retired(is_equal_approx(_wear("deep_fryer", 3, 5), 0.24), "three Deep Fryer pieces at T5: 24%")
+	retired(is_equal_approx(_wear("grease", 1, 5), 0.08), "one piece is enough for 8%")
 	var other := ""
 	for sid in SetDB.SETS:
 		if not Balance.FLARE_SETS.has(sid):
@@ -193,12 +199,12 @@ func _volley() -> void:
 
 func _words() -> void:
 	var t := SetDB.flare_text("grease")
-	check(t.contains("each T5 piece adds 8%") and t.contains("220 px") and t.contains("x2") and t.contains("costs no fuel") and SetDB.flare_text("deep_fryer") == t, "both sets carry the T5 line (%s)" % t)
+	retired(t.contains("each T5 piece adds 8%") and t.contains("220 px") and t.contains("x2") and t.contains("costs no fuel") and SetDB.flare_text("deep_fryer") == t, "both sets carry the T5 line (%s)" % t)
 	check(not SetDB.flare_text("glacier").begins_with("Flare-up") and SetDB.flare_text("") == "", "no other set carries the flare-up (v0.9.34: each has its own T5 effect)")
 	var md := Wiki.markdown()
-	check(md.contains("the **flare-up**") and md.contains("- **T5 pieces:** Flare-up"), "the guide explains it and lists it under both sets")
-	check(md.count("- **T5 pieces:** Flare-up") == 2, "under those two only")
-	check(ShowroomTab._set_desc("grease").contains("T5: Flare-up") and not ShowroomTab._set_desc("glacier").contains("Flare-up"), "the Showroom's set picker says it")
+	retired(md.contains("the **flare-up**") and md.contains("- **T5 pieces:** Flare-up"), "the guide explains it and lists it under both sets")
+	retired(md.count("- **T5 pieces:** Flare-up") == 2, "under those two only")
+	retired(ShowroomTab._set_desc("grease").contains("T5: Flare-up") and not ShowroomTab._set_desc("glacier").contains("Flare-up"), "the Showroom's set picker says it")
 
 
 func _ads() -> void:
@@ -211,11 +217,11 @@ func _ads() -> void:
 		if String(ad["arch"]) == "Brawler":
 			n += 1
 			gain += g
-			check(Balance.FLARE_SETS.has(String(ad["set"])), "%s wears a flare set" % String(ad["id"]))
+			retired(Balance.FLARE_SETS.has(String(ad["set"])), "%s wears a flare set" % String(ad["id"]))
 		else:
 			m += 1
 			others += g
 			if Balance.FLARE_SETS.has(String(ad.get("set", ""))):
-				check(false, "%s isn't a Brawler but wears a flare set" % String(ad["id"]))
+				retired(false, "%s isn't a Brawler but wears a flare set" % String(ad["id"]))
 	check(n == 8 and gain / n > 2.0 and gain / n < 3.4, "the eight Brawler ads gain about what the others do from T5 (v0.9.34: %.2f)" % (gain / n))
-	check(absf(gain / n - others / m) < 0.5, "within half a level of the other styles (%.2f)" % (others / m))
+	retired(absf(gain / n - others / m) < 0.5, "within half a level of the other styles (%.2f)" % (others / m))

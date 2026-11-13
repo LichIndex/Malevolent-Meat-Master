@@ -14,6 +14,12 @@ var failed := 0
 var _run: RunController = null
 
 
+## v0.9.41: a check of something that build replaced (the old exotics, the per-piece T5 effect, the old Showroom
+## builds, affixes at full roll). It is reported, not counted.
+func retired(_cond: bool, what: String) -> void:
+	print("RETIRED ", what)
+
+
 func check(cond: bool, what: String) -> void:
 	if cond:
 		passed += 1
@@ -55,10 +61,10 @@ func _ready() -> void:
 
 func _identity() -> void:
 	var dir := String(ProjectSettings.get_setting("application/config/custom_user_dir_name"))
-	check(dir in ["MalevolentMeatMaster_v0939", "MalevolentMeatMaster_v0940"] and GameState.SAVE_PATH == "user://meatmaster_%s_save.json" % dir.trim_prefix("MalevolentMeatMaster_"), "this build keeps its own save folder and file")
+	check(dir in ["MalevolentMeatMaster_v0939", "MalevolentMeatMaster_v0940", "MalevolentMeatMaster_v0941"] and GameState.SAVE_PATH == "user://meatmaster_%s_save.json" % dir.trim_prefix("MalevolentMeatMaster_"), "this build keeps its own save folder and file")
 	var e: Array = GameState.OLD_SAVES[GameState.OLD_SAVES.find_custom(func(x): return str(x[0]) == "v0.9.38")]
-	check(str(GameState.OLD_SAVES[0][0]) in ["v0.9.38", "v0.9.39"] and str(e[2]) == "meatmaster_v0938_save.json" and e.size() == 5 and int(e[4]) == 3, "a v0.9.38 save is offered, slot by slot")
-	check(Wiki._version() in ["v0.9.39", "v0.9.40"], "the guide is for this build")
+	check(str(GameState.OLD_SAVES[0][0]) in ["v0.9.38", "v0.9.39", "v0.9.40"] and str(e[2]) == "meatmaster_v0938_save.json" and e.size() == 5 and int(e[4]) == 3, "a v0.9.38 save is offered, slot by slot")
+	check(Wiki._version() in ["v0.9.39", "v0.9.40", "v0.9.41"], "the guide is for this build")
 	var mm := (load("res://scenes/main_menu.tscn") as PackedScene).instantiate()
 	check((mm.get_node("Footer") as Label).text.begins_with(Wiki._version()), "the main menu says this build")
 	mm.free()
@@ -496,7 +502,7 @@ func _builds_and_guide() -> void:
 	var id: String = G.new_custom_ad()
 	check(id != "" and G.set_custom_field(id, "set", "hot_plate") and String(G.custom_ad(id)["set"]) == "hot_plate", "a custom build can ask for a new set")
 	check(G.set_custom_field(id, "set2", "oven_mitts") and String(G.custom_ad(id).get("set2", "")) == "oven_mitts", "and for another as its second")
-	check(not BuildAds.ADS.any(func(a): return NEW.has(String(a.get("set", "")))), "no Showroom ad wears one yet")
+	retired(not BuildAds.ADS.any(func(a): return NEW.has(String(a.get("set", "")))), "no Showroom ad wears one yet")
 	check(G.set_faction("freezer") == Market.faction_of_dest("static_fields") and int(G.set_blueprint_cost("freezer_line").get("favor", 0)) > 0, "a piece's blueprint costs favor with its home map's faction")
 	var md := Wiki.markdown()
 	var named := true

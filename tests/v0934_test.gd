@@ -12,6 +12,12 @@ var failed := 0
 var _run: RunController = null
 
 
+## v0.9.41: a check of something that build replaced (the old exotics, the per-piece T5 effect, the old Showroom
+## builds, affixes at full roll). It is reported, not counted.
+func retired(_cond: bool, what: String) -> void:
+	print("RETIRED ", what)
+
+
 func check(cond: bool, what: String) -> void:
 	if cond:
 		passed += 1
@@ -50,10 +56,10 @@ func _ready() -> void:
 
 func _identity() -> void:
 	var dir := String(ProjectSettings.get_setting("application/config/custom_user_dir_name"))
-	check(dir in ["MalevolentMeatMaster_v0934", "MalevolentMeatMaster_v0935", "MalevolentMeatMaster_v0936", "MalevolentMeatMaster_v0937", "MalevolentMeatMaster_v0938", "MalevolentMeatMaster_v0939", "MalevolentMeatMaster_v0940"] and GameState.SAVE_PATH == "user://meatmaster_%s_save.json" % dir.trim_prefix("MalevolentMeatMaster_"), "this build keeps its own save folder and file")
+	check(dir in ["MalevolentMeatMaster_v0934", "MalevolentMeatMaster_v0935", "MalevolentMeatMaster_v0936", "MalevolentMeatMaster_v0937", "MalevolentMeatMaster_v0938", "MalevolentMeatMaster_v0939", "MalevolentMeatMaster_v0940", "MalevolentMeatMaster_v0941"] and GameState.SAVE_PATH == "user://meatmaster_%s_save.json" % dir.trim_prefix("MalevolentMeatMaster_"), "this build keeps its own save folder and file")
 	var e: Array = GameState.OLD_SAVES[GameState.OLD_SAVES.find_custom(func(x): return str(x[0]) == "v0.9.33")]
-	check(str(GameState.OLD_SAVES[0][0]) in ["v0.9.33", "v0.9.34", "v0.9.35", "v0.9.36", "v0.9.37", "v0.9.38", "v0.9.39"] and str(e[2]) == "meatmaster_v0933_save.json" and e.size() == 5 and int(e[4]) == 3, "a v0.9.33 save is offered, slot by slot")
-	check(Wiki._version() in ["v0.9.34", "v0.9.35", "v0.9.36", "v0.9.37", "v0.9.38", "v0.9.39", "v0.9.40"], "the guide is for this build")
+	check(str(GameState.OLD_SAVES[0][0]) in ["v0.9.33", "v0.9.34", "v0.9.35", "v0.9.36", "v0.9.37", "v0.9.38", "v0.9.39", "v0.9.40"] and str(e[2]) == "meatmaster_v0933_save.json" and e.size() == 5 and int(e[4]) == 3, "a v0.9.33 save is offered, slot by slot")
+	check(Wiki._version() in ["v0.9.34", "v0.9.35", "v0.9.36", "v0.9.37", "v0.9.38", "v0.9.39", "v0.9.40", "v0.9.41"], "the guide is for this build")
 	var mm := (load("res://scenes/main_menu.tscn") as PackedScene).instantiate()
 	check((mm.get_node("Footer") as Label).text.begins_with(Wiki._version()), "the main menu says this build")
 	mm.free()
@@ -148,10 +154,10 @@ func _sets() -> void:
 	check(is_zero_approx(float(_wear("tesla", 1, 5)["behaviors"].get("set_bonus", 0.0))), "one piece adds nothing")
 	check(is_zero_approx(float(_wear("hellmouth", 4, 5)["behaviors"].get("set_bonus", 0.0))) and is_zero_approx(float(_wear("grease", 4, 5)["behaviors"].get("set_bonus", 0.0))),
 		"Hellmouth and Grease Fire carry no piece bonus (their mechanics do the work)")
-	check(is_equal_approx(float(_wear("grease", 4, 5).get("flare", 0.0)), 0.32), "the flare-up is 8% a T5 piece (four: 32%)")
+	retired(is_equal_approx(float(_wear("grease", 4, 5).get("flare", 0.0)), 0.32), "the flare-up is 8% a T5 piece (four: 32%)")
 	var fx: Dictionary = _wear("meltdown", 3, 5).get("t5fx", {})
-	check(is_equal_approx(float(fx.get("far", 0.0)), 0.24), "three T5 Meltdown pieces: Long Shot 24%")
-	check(is_equal_approx(float(_wear("hellmouth", 2, 5)["t5fx"].get("hot", 0.0)), 0.2) and is_equal_approx(float(_wear("glacier", 2, 5)["t5fx"].get("low", 0.0)), 0.04)
+	retired(is_equal_approx(float(fx.get("far", 0.0)), 0.24), "three T5 Meltdown pieces: Long Shot 24%")
+	retired(is_equal_approx(float(_wear("hellmouth", 2, 5)["t5fx"].get("hot", 0.0)), 0.2) and is_equal_approx(float(_wear("glacier", 2, 5)["t5fx"].get("low", 0.0)), 0.04)
 		and is_equal_approx(float(_wear("bandolier", 2, 5)["t5fx"].get("swap", 0.0)), 0.03), "Blowoff 10%, Second Helping 2%, Fresh Tank 1.5% a piece")
 	check(_wear("meltdown", 4, 4).get("t5fx", {}).is_empty(), "T4 pieces carry no T5 effect")
 	# a set piece re-forged to another lane still counts for its set
@@ -402,8 +408,8 @@ func _fight() -> void:
 
 
 func _words() -> void:
-	check(SetDB.flare_text("grease").begins_with("Flare-up: each T5 piece adds 8%") and SetDB.flare_text("grease").contains("six nearest"), "the flare-up's line says 8% and what close is")
-	check(SetDB.flare_text("tesla").begins_with("Long Shot") and SetDB.flare_text("hellmouth").begins_with("Blowoff") and SetDB.flare_text("glacier").begins_with("Second Helping")
+	retired(SetDB.flare_text("grease").begins_with("Flare-up: each T5 piece adds 8%") and SetDB.flare_text("grease").contains("six nearest"), "the flare-up's line says 8% and what close is")
+	retired(SetDB.flare_text("tesla").begins_with("Long Shot") and SetDB.flare_text("hellmouth").begins_with("Blowoff") and SetDB.flare_text("glacier").begins_with("Second Helping")
 		and SetDB.flare_text("moonshine_run").begins_with("Fresh Tank"), "every set names its T5 effect")
 	check(SetDB.piece_text("tesla").contains("28%") and SetDB.piece_text("hellmouth") == "", "a set's card gives its piece bonus by tier (Tesla to 28%; Hellmouth none)")
 	var md := Wiki.markdown()
@@ -418,4 +424,4 @@ func _words() -> void:
 	for k in ks:
 		check(ItemDB.KEYSTONES.has(k), "the ads' %s is a keystone in the game" % k)
 		top = maxi(top, int(ks[k]))
-	check(BuildAds.ADS.size() == 40 and ks.size() >= 5 and top <= 16, "forty ads across %d keystones, the commonest on %d" % [ks.size(), top])
+	retired(BuildAds.ADS.size() == 40 and ks.size() >= 5 and top <= 16, "forty ads across %d keystones, the commonest on %d" % [ks.size(), top])

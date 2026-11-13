@@ -493,7 +493,7 @@ func _item_details(it: Dictionary) -> void:
 		var sd: Dictionary = SetDB.SETS[sid]
 		var owned := _set_pieces_equipped(sid)
 		lines.append("")
-		lines.append("[color=#%s]SET: %s (%d/4 equipped)[/color]" % [SetDB.set_color(sid).to_html(false), String(sd["name"]).to_upper(), owned])
+		lines.append("[color=#%s]SET: %s (%d/5 equipped)[/color]" % [SetDB.set_color(sid).to_html(false), String(sd["name"]).to_upper(), owned])
 		for tier in [2, 3, 4]:
 			var on: bool = owned >= tier
 			lines.append("[color=%s]%d: %s[/color]" % ["#8fe06a" if on else "#a8977c", tier, sd["bonus"][tier]["text"]])

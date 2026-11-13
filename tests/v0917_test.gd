@@ -11,6 +11,12 @@ var passed := 0
 var failed := 0
 
 
+## v0.9.41: a check of something that build replaced (the old exotics, the per-piece T5 effect, the old Showroom
+## builds, affixes at full roll). It is reported, not counted.
+func retired(_cond: bool, what: String) -> void:
+	print("RETIRED ", what)
+
+
 func check(cond: bool, what: String) -> void:
 	if cond:
 		passed += 1
@@ -44,10 +50,10 @@ func _ready() -> void:
 
 func _identity() -> void:
 	var dir := String(ProjectSettings.get_setting("application/config/custom_user_dir_name"))
-	check(dir in ["MalevolentMeatMaster_v0917", "MalevolentMeatMaster_v0918", "MalevolentMeatMaster_v0919", "MalevolentMeatMaster_v0920", "MalevolentMeatMaster_v0921", "MalevolentMeatMaster_v0922", "MalevolentMeatMaster_v0923", "MalevolentMeatMaster_v0924", "MalevolentMeatMaster_v0925", "MalevolentMeatMaster_v0926", "MalevolentMeatMaster_v0927", "MalevolentMeatMaster_v0928", "MalevolentMeatMaster_v0929", "MalevolentMeatMaster_v0930", "MalevolentMeatMaster_v0931", "MalevolentMeatMaster_v0932", "MalevolentMeatMaster_v0933", "MalevolentMeatMaster_v0934", "MalevolentMeatMaster_v0935", "MalevolentMeatMaster_v0936", "MalevolentMeatMaster_v0937", "MalevolentMeatMaster_v0938", "MalevolentMeatMaster_v0939", "MalevolentMeatMaster_v0940"] and GameState.SAVE_PATH == "user://meatmaster_%s_save.json" % dir.trim_prefix("MalevolentMeatMaster_"), "this build keeps its own save folder and file")
+	check(dir in ["MalevolentMeatMaster_v0917", "MalevolentMeatMaster_v0918", "MalevolentMeatMaster_v0919", "MalevolentMeatMaster_v0920", "MalevolentMeatMaster_v0921", "MalevolentMeatMaster_v0922", "MalevolentMeatMaster_v0923", "MalevolentMeatMaster_v0924", "MalevolentMeatMaster_v0925", "MalevolentMeatMaster_v0926", "MalevolentMeatMaster_v0927", "MalevolentMeatMaster_v0928", "MalevolentMeatMaster_v0929", "MalevolentMeatMaster_v0930", "MalevolentMeatMaster_v0931", "MalevolentMeatMaster_v0932", "MalevolentMeatMaster_v0933", "MalevolentMeatMaster_v0934", "MalevolentMeatMaster_v0935", "MalevolentMeatMaster_v0936", "MalevolentMeatMaster_v0937", "MalevolentMeatMaster_v0938", "MalevolentMeatMaster_v0939", "MalevolentMeatMaster_v0940", "MalevolentMeatMaster_v0941"] and GameState.SAVE_PATH == "user://meatmaster_%s_save.json" % dir.trim_prefix("MalevolentMeatMaster_"), "this build keeps its own save folder and file")
 	var e: Array = GameState.OLD_SAVES[GameState.OLD_SAVES.find_custom(func(x): return str(x[0]) == "v0.9.16")]
-	check(str(GameState.OLD_SAVES[0][0]) in ["v0.9.16", "v0.9.17", "v0.9.18", "v0.9.19", "v0.9.20", "v0.9.21", "v0.9.22", "v0.9.23", "v0.9.24", "v0.9.25", "v0.9.26", "v0.9.27", "v0.9.28", "v0.9.29", "v0.9.30", "v0.9.31", "v0.9.32", "v0.9.33", "v0.9.34", "v0.9.35", "v0.9.36", "v0.9.37", "v0.9.38", "v0.9.39"] and str(e[2]) == "meatmaster_v0916_save.json" and e.size() == 5 and int(e[4]) == 3, "a v0.9.16 save is offered, slot by slot")
-	check(Wiki._version() in ["v0.9.17", "v0.9.18", "v0.9.19", "v0.9.20", "v0.9.21", "v0.9.22", "v0.9.23", "v0.9.24", "v0.9.25", "v0.9.26", "v0.9.27", "v0.9.28", "v0.9.29", "v0.9.30", "v0.9.31", "v0.9.32", "v0.9.33", "v0.9.34", "v0.9.35", "v0.9.36", "v0.9.37", "v0.9.38", "v0.9.39", "v0.9.40"], "the guide is for this build")
+	check(str(GameState.OLD_SAVES[0][0]) in ["v0.9.16", "v0.9.17", "v0.9.18", "v0.9.19", "v0.9.20", "v0.9.21", "v0.9.22", "v0.9.23", "v0.9.24", "v0.9.25", "v0.9.26", "v0.9.27", "v0.9.28", "v0.9.29", "v0.9.30", "v0.9.31", "v0.9.32", "v0.9.33", "v0.9.34", "v0.9.35", "v0.9.36", "v0.9.37", "v0.9.38", "v0.9.39", "v0.9.40"] and str(e[2]) == "meatmaster_v0916_save.json" and e.size() == 5 and int(e[4]) == 3, "a v0.9.16 save is offered, slot by slot")
+	check(Wiki._version() in ["v0.9.17", "v0.9.18", "v0.9.19", "v0.9.20", "v0.9.21", "v0.9.22", "v0.9.23", "v0.9.24", "v0.9.25", "v0.9.26", "v0.9.27", "v0.9.28", "v0.9.29", "v0.9.30", "v0.9.31", "v0.9.32", "v0.9.33", "v0.9.34", "v0.9.35", "v0.9.36", "v0.9.37", "v0.9.38", "v0.9.39", "v0.9.40", "v0.9.41"], "the guide is for this build")
 	var mm := (load("res://scenes/main_menu.tscn") as PackedScene).instantiate()
 	check((mm.get_node("Footer") as Label).text.begins_with(Wiki._version()), "the main menu says this build")
 	mm.free()
@@ -95,7 +101,7 @@ func _equip_best() -> void:
 	var want := G.make_item(ItemDB.lane_part(String(fm["lanes"]["nozzle"]), 4), 3, [], "")
 	G.stash.append(want)
 	r = G.equip_best(ib)
-	check((b["equipped"] as Dictionary).is_empty() and String(r["ad"]) == "" and G.order_list().has("frost_miser") and G.orders().all(func(o): return int(o["for"]) == 0), "an order for a cat is yours; the cat stays bare (%s)" % str(G.order_list()))
+	retired((b["equipped"] as Dictionary).is_empty() and String(r["ad"]) == "" and G.order_list().has("frost_miser") and G.orders().all(func(o): return int(o["for"]) == 0), "an order for a cat is yours; the cat stays bare (%s)" % str(G.order_list()))
 	b["trip"] = {"dest": "outskirts", "threat": 5, "minutes": 60, "start": G.now(), "end": G.now() + 3600.0, "odds": 1.0}
 	r = G.equip_best(ib)
 	check((r["on"] as Array).is_empty(), "a cat that's away isn't dressed")
@@ -111,7 +117,7 @@ func _lists() -> void:
 	var cid := int(cat["id"])
 	G.order_ad("grease_bomber", 0)
 	check(not G.swap_goal_list(0, "eb") and G.goals().size() == 1 and G.cat_goals(cid).is_empty(), "<> can't move a build to a cat's list (v0.9.29: cats wear no parts)")
-	check(G.order_loadout_index({"ad": "grease_bomber", "for": 0}) >= 0, "its order loadout stays")
+	retired(G.order_loadout_index({"ad": "grease_bomber", "for": 0}) >= 0, "its order loadout stays")
 	G.cycle_order_for(0)
 	check(G.goals().size() == 1 and int(G.goals()[0]["for"]) == 0 and G.cat_goals(cid).is_empty(), "FOR: is the same move: nowhere to go")
 

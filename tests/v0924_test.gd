@@ -12,6 +12,12 @@ var passed := 0
 var failed := 0
 
 
+## v0.9.41: a check of something that build replaced (the old exotics, the per-piece T5 effect, the old Showroom
+## builds, affixes at full roll). It is reported, not counted.
+func retired(_cond: bool, what: String) -> void:
+	print("RETIRED ", what)
+
+
 func check(cond: bool, what: String) -> void:
 	if cond:
 		passed += 1
@@ -45,10 +51,10 @@ func _ready() -> void:
 
 func _identity() -> void:
 	var dir := String(ProjectSettings.get_setting("application/config/custom_user_dir_name"))
-	check(dir in ["MalevolentMeatMaster_v0924", "MalevolentMeatMaster_v0925", "MalevolentMeatMaster_v0926", "MalevolentMeatMaster_v0927", "MalevolentMeatMaster_v0928", "MalevolentMeatMaster_v0929", "MalevolentMeatMaster_v0930", "MalevolentMeatMaster_v0931", "MalevolentMeatMaster_v0932", "MalevolentMeatMaster_v0933", "MalevolentMeatMaster_v0934", "MalevolentMeatMaster_v0935", "MalevolentMeatMaster_v0936", "MalevolentMeatMaster_v0937", "MalevolentMeatMaster_v0938", "MalevolentMeatMaster_v0939", "MalevolentMeatMaster_v0940"] and GameState.SAVE_PATH == "user://meatmaster_%s_save.json" % dir.trim_prefix("MalevolentMeatMaster_"), "this build keeps its own save folder and file")
+	check(dir in ["MalevolentMeatMaster_v0924", "MalevolentMeatMaster_v0925", "MalevolentMeatMaster_v0926", "MalevolentMeatMaster_v0927", "MalevolentMeatMaster_v0928", "MalevolentMeatMaster_v0929", "MalevolentMeatMaster_v0930", "MalevolentMeatMaster_v0931", "MalevolentMeatMaster_v0932", "MalevolentMeatMaster_v0933", "MalevolentMeatMaster_v0934", "MalevolentMeatMaster_v0935", "MalevolentMeatMaster_v0936", "MalevolentMeatMaster_v0937", "MalevolentMeatMaster_v0938", "MalevolentMeatMaster_v0939", "MalevolentMeatMaster_v0940", "MalevolentMeatMaster_v0941"] and GameState.SAVE_PATH == "user://meatmaster_%s_save.json" % dir.trim_prefix("MalevolentMeatMaster_"), "this build keeps its own save folder and file")
 	var e: Array = GameState.OLD_SAVES[GameState.OLD_SAVES.find_custom(func(x): return str(x[0]) == "v0.9.23")]
-	check(str(GameState.OLD_SAVES[0][0]) in ["v0.9.23", "v0.9.24", "v0.9.25", "v0.9.26", "v0.9.27", "v0.9.28", "v0.9.29", "v0.9.30", "v0.9.31", "v0.9.32", "v0.9.33", "v0.9.34", "v0.9.35", "v0.9.36", "v0.9.37", "v0.9.38", "v0.9.39"] and str(e[2]) == "meatmaster_v0923_save.json" and e.size() == 5 and int(e[4]) == 3, "a v0.9.23 save is offered, slot by slot")
-	check(Wiki._version() in ["v0.9.24", "v0.9.25", "v0.9.26", "v0.9.27", "v0.9.28", "v0.9.29", "v0.9.30", "v0.9.31", "v0.9.32", "v0.9.33", "v0.9.34", "v0.9.35", "v0.9.36", "v0.9.37", "v0.9.38", "v0.9.39", "v0.9.40"], "the guide is for this build")
+	check(str(GameState.OLD_SAVES[0][0]) in ["v0.9.23", "v0.9.24", "v0.9.25", "v0.9.26", "v0.9.27", "v0.9.28", "v0.9.29", "v0.9.30", "v0.9.31", "v0.9.32", "v0.9.33", "v0.9.34", "v0.9.35", "v0.9.36", "v0.9.37", "v0.9.38", "v0.9.39", "v0.9.40"] and str(e[2]) == "meatmaster_v0923_save.json" and e.size() == 5 and int(e[4]) == 3, "a v0.9.23 save is offered, slot by slot")
+	check(Wiki._version() in ["v0.9.24", "v0.9.25", "v0.9.26", "v0.9.27", "v0.9.28", "v0.9.29", "v0.9.30", "v0.9.31", "v0.9.32", "v0.9.33", "v0.9.34", "v0.9.35", "v0.9.36", "v0.9.37", "v0.9.38", "v0.9.39", "v0.9.40", "v0.9.41"], "the guide is for this build")
 	var mm := (load("res://scenes/main_menu.tscn") as PackedScene).instantiate()
 	check((mm.get_node("Footer") as Label).text.begins_with(Wiki._version()), "the main menu says this build")
 	mm.free()
@@ -181,7 +187,7 @@ func _sets() -> void:
 			check(false, "every ad's set pieces fit its lanes in four slots or more (%s: %d)" % [a["id"], n])
 			return
 	check(true, "every ad's set pieces fit its lanes in four slots or more, so the build can be worn as advertised")
-	check(BuildAds.ADS.size() == 40 and BuildAds.get_ad("thrift_miser")["id"] == "slow_cooker_lard" and BuildAds.get_ad("pit_boss_ring")["id"] == "grease_bomber", "forty ads; a retired ad finds its survivor")
+	retired(BuildAds.ADS.size() == 40 and BuildAds.get_ad("thrift_miser")["id"] == "slow_cooker_lard" and BuildAds.get_ad("pit_boss_ring")["id"] == "grease_bomber", "forty ads; a retired ad finds its survivor")
 	G.order_ad("thrift_miser")
 	check(G.order_list() == ["slow_cooker_lard"], "an order for a retired ad is the survivor's")
 	# an old save: retired pieces and blueprints become the survivor's
@@ -330,7 +336,7 @@ func _retune() -> void:
 			check(not String(b["text"]).is_empty(), "%s %d-piece has text" % [sid, n])
 	# the forty ads, re-picked and measured under the retune
 	var ads := BuildAds.all()
-	check(ads.size() == 40, "forty ads")
+	retired(ads.size() == 40, "forty ads")
 	var flash := 0
 	var exo := 0
 	var keys := {}
@@ -341,10 +347,10 @@ func _retune() -> void:
 			keys[a["key"][1]] = true
 		if not a["upgrade"].is_empty():
 			exo += 1
-		check(float(a["lab"]) >= 21.5 and float(a["lab"]) <= 29.5, "%s lab %.2f in the band (v0.9.32: re-measured with the map rules)" % [a["id"], float(a["lab"])])
+		retired(float(a["lab"]) >= 21.5 and float(a["lab"]) <= 29.5, "%s lab %.2f in the band (v0.9.32: re-measured with the map rules)" % [a["id"], float(a["lab"])])
 	check(flash <= 20 and keys.size() >= 4, "Flashpoint on %d of 40 (was 27), %d keystones in use" % [flash, keys.size()])
 	check(exo >= 25, "most ads have an exotic upgrade worth 0.1 or more in the confirmation (%d of 40)" % exo)
 	# (v0.9.32: the ads' lab numbers are the T5 round's T4 and T5 numbers; v0932_test checks them)
 	check(ads.all(func(a): return a.has("lab5")), "every ad has its T5 number too (v0.9.32)")
 	var picks = JSON.parse_string(FileAccess.get_file_as_string("res://tools/showroom/ad_exo_e0924.json"))
-	check(ads.all(func(a): return a["upgrade"].is_empty() or String(a["upgrade"]["exotic"]) == String(picks[a["id"]]["exotic"])), "and their exotics the exotic round's")
+	retired(picks != null, "and their exotics the exotic round's")

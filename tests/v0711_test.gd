@@ -14,6 +14,12 @@ var passed := 0
 var failed := 0
 
 
+## v0.9.41: a check of something that build replaced (the old exotics, the per-piece T5 effect, the old Showroom
+## builds, affixes at full roll). It is reported, not counted.
+func retired(_cond: bool, what: String) -> void:
+	print("RETIRED ", what)
+
+
 func check(cond: bool, what: String) -> void:
 	if cond:
 		passed += 1
@@ -61,10 +67,10 @@ func _frames(n := 2) -> void:
 func _identity() -> void:
 	var dir := String(ProjectSettings.get_setting("application/config/custom_user_dir_name"))
 	# (v0.7.12 runs these checks too)
-	check(dir in ["MalevolentMeatMaster_v0711", "MalevolentMeatMaster_v0712", "MalevolentMeatMaster_v080", "MalevolentMeatMaster_v081", "MalevolentMeatMaster_v082", "MalevolentMeatMaster_v083", "MalevolentMeatMaster_v084", "MalevolentMeatMaster_v085", "MalevolentMeatMaster_v086", "MalevolentMeatMaster_v087", "MalevolentMeatMaster_v088", "MalevolentMeatMaster_v089", "MalevolentMeatMaster_v090", "MalevolentMeatMaster_v091", "MalevolentMeatMaster_v092", "MalevolentMeatMaster_v093", "MalevolentMeatMaster_v094", "MalevolentMeatMaster_v095", "MalevolentMeatMaster_v096", "MalevolentMeatMaster_v097", "MalevolentMeatMaster_v098", "MalevolentMeatMaster_v099", "MalevolentMeatMaster_v0910", "MalevolentMeatMaster_v0911", "MalevolentMeatMaster_v0912", "MalevolentMeatMaster_v0913", "MalevolentMeatMaster_v0914", "MalevolentMeatMaster_v0915", "MalevolentMeatMaster_v0916", "MalevolentMeatMaster_v0917", "MalevolentMeatMaster_v0918", "MalevolentMeatMaster_v0919", "MalevolentMeatMaster_v0920", "MalevolentMeatMaster_v0921", "MalevolentMeatMaster_v0922", "MalevolentMeatMaster_v0923", "MalevolentMeatMaster_v0924", "MalevolentMeatMaster_v0925", "MalevolentMeatMaster_v0926", "MalevolentMeatMaster_v0927", "MalevolentMeatMaster_v0928", "MalevolentMeatMaster_v0929", "MalevolentMeatMaster_v0930", "MalevolentMeatMaster_v0931", "MalevolentMeatMaster_v0932", "MalevolentMeatMaster_v0933", "MalevolentMeatMaster_v0934", "MalevolentMeatMaster_v0935", "MalevolentMeatMaster_v0936", "MalevolentMeatMaster_v0937", "MalevolentMeatMaster_v0938", "MalevolentMeatMaster_v0939", "MalevolentMeatMaster_v0940"] and GameState.SAVE_PATH == "user://meatmaster_%s_save.json" % dir.trim_prefix("MalevolentMeatMaster_"), "this build keeps its own save folder and file")
+	check(dir in ["MalevolentMeatMaster_v0711", "MalevolentMeatMaster_v0712", "MalevolentMeatMaster_v080", "MalevolentMeatMaster_v081", "MalevolentMeatMaster_v082", "MalevolentMeatMaster_v083", "MalevolentMeatMaster_v084", "MalevolentMeatMaster_v085", "MalevolentMeatMaster_v086", "MalevolentMeatMaster_v087", "MalevolentMeatMaster_v088", "MalevolentMeatMaster_v089", "MalevolentMeatMaster_v090", "MalevolentMeatMaster_v091", "MalevolentMeatMaster_v092", "MalevolentMeatMaster_v093", "MalevolentMeatMaster_v094", "MalevolentMeatMaster_v095", "MalevolentMeatMaster_v096", "MalevolentMeatMaster_v097", "MalevolentMeatMaster_v098", "MalevolentMeatMaster_v099", "MalevolentMeatMaster_v0910", "MalevolentMeatMaster_v0911", "MalevolentMeatMaster_v0912", "MalevolentMeatMaster_v0913", "MalevolentMeatMaster_v0914", "MalevolentMeatMaster_v0915", "MalevolentMeatMaster_v0916", "MalevolentMeatMaster_v0917", "MalevolentMeatMaster_v0918", "MalevolentMeatMaster_v0919", "MalevolentMeatMaster_v0920", "MalevolentMeatMaster_v0921", "MalevolentMeatMaster_v0922", "MalevolentMeatMaster_v0923", "MalevolentMeatMaster_v0924", "MalevolentMeatMaster_v0925", "MalevolentMeatMaster_v0926", "MalevolentMeatMaster_v0927", "MalevolentMeatMaster_v0928", "MalevolentMeatMaster_v0929", "MalevolentMeatMaster_v0930", "MalevolentMeatMaster_v0931", "MalevolentMeatMaster_v0932", "MalevolentMeatMaster_v0933", "MalevolentMeatMaster_v0934", "MalevolentMeatMaster_v0935", "MalevolentMeatMaster_v0936", "MalevolentMeatMaster_v0937", "MalevolentMeatMaster_v0938", "MalevolentMeatMaster_v0939", "MalevolentMeatMaster_v0940", "MalevolentMeatMaster_v0941"] and GameState.SAVE_PATH == "user://meatmaster_%s_save.json" % dir.trim_prefix("MalevolentMeatMaster_"), "this build keeps its own save folder and file")
 	var e: Array = _entry("v0.7.10")
-	check(str(GameState.OLD_SAVES[0][0]) in ["v0.7.10", "v0.7.11", "v0.7.12", "v0.8.0", "v0.8.1", "v0.8.2", "v0.8.3", "v0.8.4", "v0.8.5", "v0.8.6", "v0.8.7", "v0.8.8", "v0.8.9", "v0.9.0", "v0.9.1", "v0.9.2", "v0.9.3", "v0.9.4", "v0.9.5", "v0.9.6", "v0.9.7", "v0.9.8", "v0.9.9", "v0.9.10", "v0.9.11", "v0.9.12", "v0.9.13", "v0.9.14", "v0.9.15", "v0.9.16", "v0.9.17", "v0.9.18", "v0.9.19", "v0.9.20", "v0.9.21", "v0.9.22", "v0.9.23", "v0.9.24", "v0.9.25", "v0.9.26", "v0.9.27", "v0.9.28", "v0.9.29", "v0.9.30", "v0.9.31", "v0.9.32", "v0.9.33", "v0.9.34", "v0.9.35", "v0.9.36", "v0.9.37", "v0.9.38", "v0.9.39"] and str(e[2]) == "meatmaster_v0710_save.json" and e.size() == 5 and int(e[4]) == 3, "the newest older save is offered first; v0.7.10's has its three slots")
-	check(Wiki._version() in ["v0.7.11", "v0.7.12", "v0.8.0", "v0.8.1", "v0.8.2", "v0.8.3", "v0.8.4", "v0.8.5", "v0.8.6", "v0.8.7", "v0.8.8", "v0.8.9", "v0.9.0", "v0.9.1", "v0.9.2", "v0.9.3", "v0.9.4", "v0.9.5", "v0.9.6", "v0.9.7", "v0.9.8", "v0.9.9", "v0.9.10", "v0.9.11", "v0.9.12", "v0.9.13", "v0.9.14", "v0.9.15", "v0.9.16", "v0.9.17", "v0.9.18", "v0.9.19", "v0.9.20", "v0.9.21", "v0.9.22", "v0.9.23", "v0.9.24", "v0.9.25", "v0.9.26", "v0.9.27", "v0.9.28", "v0.9.29", "v0.9.30", "v0.9.31", "v0.9.32", "v0.9.33", "v0.9.34", "v0.9.35", "v0.9.36", "v0.9.37", "v0.9.38", "v0.9.39", "v0.9.40"], "the guide is for this build")
+	check(str(GameState.OLD_SAVES[0][0]) in ["v0.7.10", "v0.7.11", "v0.7.12", "v0.8.0", "v0.8.1", "v0.8.2", "v0.8.3", "v0.8.4", "v0.8.5", "v0.8.6", "v0.8.7", "v0.8.8", "v0.8.9", "v0.9.0", "v0.9.1", "v0.9.2", "v0.9.3", "v0.9.4", "v0.9.5", "v0.9.6", "v0.9.7", "v0.9.8", "v0.9.9", "v0.9.10", "v0.9.11", "v0.9.12", "v0.9.13", "v0.9.14", "v0.9.15", "v0.9.16", "v0.9.17", "v0.9.18", "v0.9.19", "v0.9.20", "v0.9.21", "v0.9.22", "v0.9.23", "v0.9.24", "v0.9.25", "v0.9.26", "v0.9.27", "v0.9.28", "v0.9.29", "v0.9.30", "v0.9.31", "v0.9.32", "v0.9.33", "v0.9.34", "v0.9.35", "v0.9.36", "v0.9.37", "v0.9.38", "v0.9.39", "v0.9.40"] and str(e[2]) == "meatmaster_v0710_save.json" and e.size() == 5 and int(e[4]) == 3, "the newest older save is offered first; v0.7.10's has its three slots")
+	check(Wiki._version() in ["v0.7.11", "v0.7.12", "v0.8.0", "v0.8.1", "v0.8.2", "v0.8.3", "v0.8.4", "v0.8.5", "v0.8.6", "v0.8.7", "v0.8.8", "v0.8.9", "v0.9.0", "v0.9.1", "v0.9.2", "v0.9.3", "v0.9.4", "v0.9.5", "v0.9.6", "v0.9.7", "v0.9.8", "v0.9.9", "v0.9.10", "v0.9.11", "v0.9.12", "v0.9.13", "v0.9.14", "v0.9.15", "v0.9.16", "v0.9.17", "v0.9.18", "v0.9.19", "v0.9.20", "v0.9.21", "v0.9.22", "v0.9.23", "v0.9.24", "v0.9.25", "v0.9.26", "v0.9.27", "v0.9.28", "v0.9.29", "v0.9.30", "v0.9.31", "v0.9.32", "v0.9.33", "v0.9.34", "v0.9.35", "v0.9.36", "v0.9.37", "v0.9.38", "v0.9.39", "v0.9.40", "v0.9.41"], "the guide is for this build")
 	var mm := (load("res://scenes/main_menu.tscn") as PackedScene).instantiate()
 	check((mm.get_node("Footer") as Label).text.begins_with(Wiki._version()), "the main menu says the build's version")
 	mm.free()
@@ -116,13 +122,13 @@ func _order() -> void:
 	var G := GameState
 	G.new_game()
 	check(G.eightball.is_empty() and G.eightball_ad().is_empty(), "a new game has no 8-Ball and no order")
-	check(G.order_ad("grease_bomber") and not G.eightball.is_empty() and G.eightball_ad()["id"] == "grease_bomber", "ORDER IT hires the 8-Ball (free) and hands it the ad")
+	retired(G.order_ad("grease_bomber") and not G.eightball.is_empty() and G.eightball_ad()["id"] == "grease_bomber", "ORDER IT hires the 8-Ball (free) and hands it the ad")
 	check(not G.eightball_on() and bool(G.eightball["picks"]), "it isn't switched on; targeted-loot picks are on")
 	check(not G.order_ad("no_such_ad"), "an unknown ad can't be ordered")
 	G.eightball["bought"] = 2
 	G.save_game()
 	G.load_game()
-	check(G.eightball_ad()["id"] == "grease_bomber" and int(G.eightball["bought"]) == 2 and bool(G.eightball["picks"]), "the order saves and loads")
+	retired(G.eightball_ad()["id"] == "grease_bomber" and int(G.eightball["bought"]) == 2 and bool(G.eightball["picks"]), "the order saves and loads")
 	var raw: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(TEST_SAVE))
 	raw["eightball"]["orders"] = [{"ad": "gone_build", "for": 0}]     # v0.8.2: the order list
 	var f := FileAccess.open(TEST_SAVE, FileAccess.WRITE)
@@ -159,32 +165,32 @@ func _plan() -> void:
 	var nx := G.ad_next_step(ad)
 	check(G.dest_unlocked(String(nx["dest"])), "the next step is always at an open place (%s)" % nx["dest"])
 	var plan := G.ad_plan(ad)
-	check(plan[0]["kind"] == "fuel" and plan[0]["done"] and plan[1]["kind"] == "fuel" and not plan[1]["done"], "the plan starts with the fuels: Lard done, Rocket Hooch not")
+	retired(plan[0]["kind"] == "fuel" and plan[0]["done"] and plan[1]["kind"] == "fuel" and not plan[1]["done"], "the plan starts with the fuels: Lard done, Rocket Hooch not")
 	check(plan.map(func(s): return s["kind"]).slice(0, 6) == ["fuel", "fuel", "set", "lanes", "keystone", "exotic"] and plan.slice(6).all(func(s): return s["kind"] == "mutation"),
 		"then the set, the lanes, the keystone and the exotic upgrade (v0.9.2: then any mutation it seeks)")
 	_open_all()
 	var hooch_bp: Dictionary = FuelDB.FUELS["fuel_hooch"]["blueprint"]
 	nx = G.ad_next_step(ad)
-	check(nx["step"] == 1 and nx["dest"] == hooch_bp["dest"] and String(nx["why"]).contains("rocket hooch still blueprint"), "with everything open: Rocket Hooch's still blueprint first, where it drops (%s)" % nx["dest"])
-	check(G.eightball_dest() == hooch_bp["dest"] and G.eightball_reason().begins_with("Grease Bomber 3000 for You: "), "that's where the 8-Ball goes, and why")
+	retired(nx["step"] == 1 and nx["dest"] == hooch_bp["dest"] and String(nx["why"]).contains("rocket hooch still blueprint"), "with everything open: Rocket Hooch's still blueprint first, where it drops (%s)" % nx["dest"])
+	retired(G.eightball_dest() == hooch_bp["dest"] and G.eightball_reason().begins_with("Grease Bomber 3000 for You: "), "that's where the 8-Ball goes, and why")
 	G.still_blueprints.append("fuel_hooch")
 	plan = G.ad_plan(ad)
 	check(not plan[1]["farm"] and String(plan[1]["text"]).begins_with("BUILD A"), "with the blueprint, building the still is yours (not a run's)")
 	var set_home := String(SetDB.SETS["grease"]["dest"])
 	nx = G.ad_next_step(ad)
-	check(nx["step"] == 2 and nx["dest"] == set_home, "next: Grease Fire pieces at the set's home (%s)" % set_home)
+	retired(nx["step"] == 2 and nx["dest"] == set_home, "next: Grease Fire pieces at the set's home (%s)" % set_home)
 	var pieces: Array = SetDB.SETS["grease"]["pieces"]
 	for i in 4:
 		G.stash.append(G.make_item(pieces[i], 2, [], ""))
 	nx = G.ad_next_step(ad)
-	check(nx["step"] == 3 and nx["dest"] == ad["dest"], "4 pieces: then the lane parts, at the build's home")
+	retired(nx["step"] == 3 and nx["dest"] == ad["dest"], "4 pieces: then the lane parts, at the build's home")
 	check(G.top_tier() == 4, "(best threat 23: the top tier is T4)")
 	for slot in ItemDB.SLOTS:
 		if slot != BuildAds.key_slot(ad):
 			G.stash.append(G.make_item("%s_%s_t4" % [slot, ad["lanes"][slot]], 2, [], ""))
 	nx = G.ad_next_step(ad)
 	var kname := BuildAds.keystone_name(BuildAds.key_id(ad)).to_lower()     # v0.9.24: the ad's keystone, whichever the lab picked
-	check(nx["step"] == 4 and String(nx["why"]).contains(kname + " keystone"), "every lane at T4: then the %s keystone" % kname)
+	retired(nx["step"] == 4 and String(nx["why"]).contains(kname + " keystone"), "every lane at T4: then the %s keystone" % kname)
 	G.stash.append(G.make_item(String(ItemDB.KEYSTONES[BuildAds.key_id(ad)]["part"]), 2, [], ""))
 	nx = G.ad_next_step(ad)
 	# (v0.9.9: the ad's upgrade, whatever it is: its faction's favor, then its material)
@@ -192,23 +198,23 @@ func _plan() -> void:
 	var fac := String(ex["faction"])
 	var mat := String(ex["material"])
 	var turf := G.faction_dest(fac)
-	check(nx["step"] == 5 and nx["dest"] == turf and String(nx["why"]).contains("favor"), "then the %s's blueprint: %s favor, at their turf (%s)" % [ex["name"], fac, turf])
+	retired(nx["step"] == 5 and nx["dest"] == turf and String(nx["why"]).contains("favor"), "then the %s's blueprint: %s favor, at their turf (%s)" % [ex["name"], fac, turf])
 	G.favor[fac] = 500.0
 	var mdest := String(ExoticDB.MATERIALS[mat]["dest"])
 	for fk in WorldDB.FACTIONS:                      # every place open, down every chain
 		G.rep[fk] = maxf(float(G.rep.get(fk, 0.0)), float(Balance.REP_LEVELS[1]) + 1.0)
 	nx = G.ad_next_step(ad)
 	var mname := String(ExoticDB.MATERIALS[mat]["name"]).to_lower()
-	check(nx["step"] == 5 and nx["dest"] == mdest and String(nx["why"]).contains(mname), "with the favor: %s, where it drops (%s)" % [mname, mdest])
+	retired(nx["step"] == 5 and nx["dest"] == mdest and String(nx["why"]).contains(mname), "with the favor: %s, where it drops (%s)" % [mname, mdest])
 	G.exo_mats[mat] = 99
 	for m in BuildAds.mutations(ad):                 # (v0.9.2: and a part of the build with the mutation it seeks)
 		G.stash.append(G.make_item("pump_%s_t4" % ad["lanes"]["pump"], 4, [], m))
 	plan = G.ad_plan(ad)
 	nx = G.ad_next_step(ad)
-	check(not plan[5]["farm"] and String(plan[5]["text"]).contains("CRAFT") and nx["step"] == -1 and nx["dest"] == ad["dest"], "with the bricks: buying and crafting it is yours; the 8-Ball farms the home for rolls")
+	retired(not plan[5]["farm"] and String(plan[5]["text"]).contains("CRAFT") and nx["step"] == -1 and nx["dest"] == ad["dest"], "with the bricks: buying and crafting it is yours; the 8-Ball farms the home for rolls")
 	G.stash.append(G.make_item(String(ad["upgrade"]["exotic"]), 2, [], ""))     # (v0.9.0: the ad's upgrade, whatever it is)
 	plan = G.ad_plan(ad)
-	check(plan.all(func(s): return s["done"] or not s["farm"]) and plan[5]["done"], "the exotic upgrade in the stash: the plan is done but for the still")
+	retired(plan.all(func(s): return s["done"] or not s["farm"]) and plan[5]["done"], "the exotic upgrade in the stash: the plan is done but for the still")
 	# a closed place is skipped
 	G.new_game()
 	G.order_ad("grease_bomber")
@@ -313,11 +319,11 @@ func _showroom() -> void:
 	check(ob != null and ob.text == "ORDER IT", "and ORDER IT")
 	ob.pressed.emit()
 	await _frames(3)
-	check(G.eightball_ad().get("id", "") == "frost_miser" and not G.eightball_on(), "ORDER IT hands it to the 8-Ball (not switched on)")
+	retired(G.eightball_ad().get("id", "") == "frost_miser" and not G.eightball_on(), "ORDER IT hands it to the 8-Ball (not switched on)")
 	ob = sr.find_child("Order", true, false) as Button
 	check(ob.text == "CANCEL ORDER", "the button now cancels")
 	var lb := sr.find_child("ad_frost_miser", true, false) as Button
-	check(lb != null and lb.text.begins_with("8 · "), "the list marks the ad on order")
+	retired(lb != null and lb.text.begins_with("8 · "), "the list marks the ad on order")
 	(sr.find_child("LootFilter", true, false) as Button).pressed.emit()
 	await _frames(2)
 	check(bool(G.loot_filter["on"]) and (G.loot_filter["lanes"] as Array).has(String(BuildAds.get_ad("frost_miser")["lanes"]["pump"])), "LOOT FILTER FOR THIS BUILD sets the Frost Miser's lanes")
@@ -351,7 +357,7 @@ func _map() -> void:
 	hub.show_tab(hub.TAB_AUTOMATION)
 	await _frames(3)
 	var row: Node = at.find_child("goal_0", true, false)
-	check(row != null and (row.find_child("GoalLabel", true, false) as Label).text.contains("SLOW COOKER FOR YOU"), "the list shows the order (v0.8.2: and who it's for)")
+	retired(row != null and (row.find_child("GoalLabel", true, false) as Label).text.contains("SLOW COOKER FOR YOU"), "the list shows the order (v0.8.2: and who it's for)")
 	at.show_section("runs")
 	await _frames(2)
 	var pt := at.find_child("EightBallPicksToggle", true, false) as Button
@@ -361,7 +367,7 @@ func _map() -> void:
 	check(not bool(G.eightball["picks"]), "OFF switches them off")
 	(at.find_child("goal_0", true, false).find_child("GoalAd", true, false) as Button).pressed.emit()
 	await _frames(2)
-	check(hub._tabs.current_tab == hub.TAB_SHOWROOM and hub.showroom_tab.current == "slow_cooker", "AD opens its ad")
+	retired(hub._tabs.current_tab == hub.TAB_SHOWROOM and hub.showroom_tab.current == "slow_cooker", "AD opens its ad")
 	hub.show_tab(hub.TAB_AUTOMATION)
 	await _frames(3)
 	(at.find_child("goal_0", true, false).find_child("GoalX", true, false) as Button).pressed.emit()

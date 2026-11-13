@@ -49,3 +49,11 @@ Twelve builds at T5 Malevolent, two seeds each, run whole and with one thing tak
 
 - `scripts/autoload/game_state.gd` (`compute_loadout`), `scripts/data/balance.gd` (`SET_FIVE`, `SET_FIVE_SCALE`), `scripts/data/set_db.gd` (the wording).
 - `tools/balance/struct0940.py`; results in `tools/balance/results/struct0940_s1_*`.
+
+## As shipped in v0.9.41
+
+- The five-piece bonus, one exotic a build (equip, load and the loadout's sums), exotics at T5 with no flat bonus, and affixes at 86% of their roll are in the game.
+- **Split A** (set bonuses 35%, affixes 25%, keystone 20%, exotic 20%) was the target. Affixes were cut 14% to reach their share; keystones were left alone (19% measured against 20%); the exotics were raised (see `EXOTICS_LAB.md`).
+- **The Showroom** was rebuilt from scratch: 36 builds, two for every set, every fuel leading at least four (`tools/showroom/build_search.py`, about 900 runs). They average 26.3 at T4 and 27.7 at T5.
+- Not re-measured after the last changes: the four-way split itself on the new builds.
+

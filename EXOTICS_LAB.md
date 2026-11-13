@@ -129,3 +129,11 @@ Status after ten rounds (about 2,700 runs): **all 49 exotics have a rule of thei
 - `scripts/run/run_exotic_rules.gd`: every rule, each a mechanic starting `x_` on its fuel's tank.
 - `tools/balance/exo0940.py`: the lab (`run TAG [numbers.json] [only]`, `report TAG`); `exo_summary.py` gathers the latest figure for each exotic.
 - `tools/balance/results/exo0940_summary.csv`: the table above with each rule's numbers; `exo0940_r*_numbers.json` are each round's.
+
+## As shipped in v0.9.41
+
+- The numbers in the game are `tools/balance/results/exosize_final_numbers.json`, written into `scripts/data/exotic_table.gd` by `tools/exotics/make_table.py`. The table above is the exploration's last figure for each rule, in the old structure; several rules' numbers moved after it.
+- **Sizing in the new structure** (`tools/balance/exo_size.py`, five set pieces, a keystone and the exotic on the build's own lane): two passes scaled each rule toward 2.8 threat. Doubling numbers that the lab did not answer to produced absurd values (Thermite +1,200% when hot, 240-stack vents), so every number was capped at a sane value by hand and four that measured far too strong on real builds were cut (Tar Pit, Fireball, Heat Sink, Seeps Through).
+- **What the exotics are worth now:** on the 36 Showroom builds, wearing the build's exotic adds 2.3 threat on average (median 1.7; from +0.3 to +9.6). The target was 2.8.
+- Rules that pile up stacks can stall a run: Dirty Bomb's share is capped at a third each to three mutants for that reason.
+- Two rules (Storm Line, Half-Life) measured negative on some builds though they only add fire; the cause was not found (the pilot's fire discipline is suspected). They ship at the numbers that measured positive in the exploration rounds.

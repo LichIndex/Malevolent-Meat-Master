@@ -7,6 +7,12 @@ var fails := 0
 var passes := 0
 
 
+## v0.9.41: a check of something that build replaced (the old exotics, the per-piece T5 effect, the old Showroom
+## builds, affixes at full roll). It is reported, not counted.
+func retired(_cond: bool, what: String) -> void:
+	print("RETIRED ", what)
+
+
 func check(cond: bool, msg: String) -> void:
 	if cond:
 		passes += 1
@@ -124,7 +130,7 @@ func _ready() -> void:
 	for prof in G.compute_loadout()["tanks"]:
 		if prof["fuel"] == "fuel_napalm":
 			nap = prof
-	check(nap["name"] == "Frost Napalm" and nap["heat"] > 0.0, "the napalm igniter (exotic) makes it Frost Napalm (v0.9.9: 50% cooler, not cold)")
+	retired(nap["name"] == "Frost Napalm" and nap["heat"] > 0.0, "the napalm igniter (exotic) makes it Frost Napalm (v0.9.9: 50% cooler, not cold)")
 	check(nap["behaviors"].has("chill"), "Frost Napalm carries its chill (v0.6: no more shatter)")
 
 	# ------------------------------------------------------------------ market

@@ -120,7 +120,7 @@ static var T5FX_MULT := 2.0
 static var T5FX_SWAP_WINDOW := 2.5
 const T5FX_NAMES := {"far": "Long Shot", "hot": "Blowoff", "low": "Second Helping", "swap": "Fresh Tank"}
 ## v0.9.34: every exotic adds this to its fuel's stacks, outside the cap.
-static var EXO_BONUS := 1.0
+static var EXO_BONUS := 0.0          # v0.9.41: gone: an exotic is its rule (it was +100% to its fuel's stacks)
 ## v0.9.34: Feeding Frenzy's kill streak holds this long without a kill, then drains this many a second.
 static var STREAK_HOLD := 2.0
 static var STREAK_DECAY := 4.0
@@ -131,12 +131,14 @@ static var GREAT_MULT := 1.5
 static var GREAT_CHANCE := 0.05
 static var T5_DROP_CHANCE := 0.10
 static var T5_DROP_THREAT := 24
-## LAB (structure0940): a finished build is five set pieces, one keystone and one exotic. A set's T5 effect is
+## v0.9.41: a finished build is five set pieces, one keystone and one exotic. A set's T5 effect is
 ## its five-piece bonus: worn with SET_FIVE pieces, each T5 piece among the five best adds its chance x
 ## SET_FIVE_SCALE (1.2: five T5 pieces give what six gave). 0 = the old rule (a chance for every T5 piece).
 static var SET_FIVE := 5
 static var SET_FIVE_SCALE := 1.2
-## LAB (structure0940): how many exotics a build may wear.
+## v0.9.41: every affix on a part counts for this much of its roll (the build-power split: affixes a quarter).
+static var AFFIX_SCALE := 0.86
+## v0.9.41: how many exotics a build may wear.
 static var EXOTIC_MAX := 1
 const FLARE_SETS := ["grease", "deep_fryer"]
 static var FLARE_T5 := 0.08

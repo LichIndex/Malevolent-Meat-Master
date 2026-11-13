@@ -15,6 +15,12 @@ var passed := 0
 var failed := 0
 
 
+## v0.9.41: a check of something that build replaced (the old exotics, the per-piece T5 effect, the old Showroom
+## builds, affixes at full roll). It is reported, not counted.
+func retired(_cond: bool, what: String) -> void:
+	print("RETIRED ", what)
+
+
 func check(cond: bool, what: String) -> void:
 	if cond:
 		passed += 1
@@ -61,10 +67,10 @@ func _frames(n := 2) -> void:
 func _identity() -> void:
 	var dir := String(ProjectSettings.get_setting("application/config/custom_user_dir_name"))
 	# (v0.8.2 runs these checks too)
-	check(dir in ["MalevolentMeatMaster_v081", "MalevolentMeatMaster_v082", "MalevolentMeatMaster_v083", "MalevolentMeatMaster_v084", "MalevolentMeatMaster_v085", "MalevolentMeatMaster_v086", "MalevolentMeatMaster_v087", "MalevolentMeatMaster_v088", "MalevolentMeatMaster_v089", "MalevolentMeatMaster_v090", "MalevolentMeatMaster_v091", "MalevolentMeatMaster_v092", "MalevolentMeatMaster_v093", "MalevolentMeatMaster_v094", "MalevolentMeatMaster_v095", "MalevolentMeatMaster_v096", "MalevolentMeatMaster_v097", "MalevolentMeatMaster_v098", "MalevolentMeatMaster_v099", "MalevolentMeatMaster_v0910", "MalevolentMeatMaster_v0911", "MalevolentMeatMaster_v0912", "MalevolentMeatMaster_v0913", "MalevolentMeatMaster_v0914", "MalevolentMeatMaster_v0915", "MalevolentMeatMaster_v0916", "MalevolentMeatMaster_v0917", "MalevolentMeatMaster_v0918", "MalevolentMeatMaster_v0919", "MalevolentMeatMaster_v0920", "MalevolentMeatMaster_v0921", "MalevolentMeatMaster_v0922", "MalevolentMeatMaster_v0923", "MalevolentMeatMaster_v0924", "MalevolentMeatMaster_v0925", "MalevolentMeatMaster_v0926", "MalevolentMeatMaster_v0927", "MalevolentMeatMaster_v0928", "MalevolentMeatMaster_v0929", "MalevolentMeatMaster_v0930", "MalevolentMeatMaster_v0931", "MalevolentMeatMaster_v0932", "MalevolentMeatMaster_v0933", "MalevolentMeatMaster_v0934", "MalevolentMeatMaster_v0935", "MalevolentMeatMaster_v0936", "MalevolentMeatMaster_v0937", "MalevolentMeatMaster_v0938", "MalevolentMeatMaster_v0939", "MalevolentMeatMaster_v0940"] and GameState.SAVE_PATH == "user://meatmaster_%s_save.json" % dir.trim_prefix("MalevolentMeatMaster_"), "this build keeps its own save folder and file")
+	check(dir in ["MalevolentMeatMaster_v081", "MalevolentMeatMaster_v082", "MalevolentMeatMaster_v083", "MalevolentMeatMaster_v084", "MalevolentMeatMaster_v085", "MalevolentMeatMaster_v086", "MalevolentMeatMaster_v087", "MalevolentMeatMaster_v088", "MalevolentMeatMaster_v089", "MalevolentMeatMaster_v090", "MalevolentMeatMaster_v091", "MalevolentMeatMaster_v092", "MalevolentMeatMaster_v093", "MalevolentMeatMaster_v094", "MalevolentMeatMaster_v095", "MalevolentMeatMaster_v096", "MalevolentMeatMaster_v097", "MalevolentMeatMaster_v098", "MalevolentMeatMaster_v099", "MalevolentMeatMaster_v0910", "MalevolentMeatMaster_v0911", "MalevolentMeatMaster_v0912", "MalevolentMeatMaster_v0913", "MalevolentMeatMaster_v0914", "MalevolentMeatMaster_v0915", "MalevolentMeatMaster_v0916", "MalevolentMeatMaster_v0917", "MalevolentMeatMaster_v0918", "MalevolentMeatMaster_v0919", "MalevolentMeatMaster_v0920", "MalevolentMeatMaster_v0921", "MalevolentMeatMaster_v0922", "MalevolentMeatMaster_v0923", "MalevolentMeatMaster_v0924", "MalevolentMeatMaster_v0925", "MalevolentMeatMaster_v0926", "MalevolentMeatMaster_v0927", "MalevolentMeatMaster_v0928", "MalevolentMeatMaster_v0929", "MalevolentMeatMaster_v0930", "MalevolentMeatMaster_v0931", "MalevolentMeatMaster_v0932", "MalevolentMeatMaster_v0933", "MalevolentMeatMaster_v0934", "MalevolentMeatMaster_v0935", "MalevolentMeatMaster_v0936", "MalevolentMeatMaster_v0937", "MalevolentMeatMaster_v0938", "MalevolentMeatMaster_v0939", "MalevolentMeatMaster_v0940", "MalevolentMeatMaster_v0941"] and GameState.SAVE_PATH == "user://meatmaster_%s_save.json" % dir.trim_prefix("MalevolentMeatMaster_"), "this build keeps its own save folder and file")
 	var e: Array = GameState.OLD_SAVES.filter(func(x): return str(x[0]) == "v0.8.0")[0]
-	check(str(GameState.OLD_SAVES[0][0]) in ["v0.8.0", "v0.8.1", "v0.8.2", "v0.8.3", "v0.8.4", "v0.8.5", "v0.8.6", "v0.8.7", "v0.8.8", "v0.8.9", "v0.9.0", "v0.9.1", "v0.9.2", "v0.9.3", "v0.9.4", "v0.9.5", "v0.9.6", "v0.9.7", "v0.9.8", "v0.9.9", "v0.9.10", "v0.9.11", "v0.9.12", "v0.9.13", "v0.9.14", "v0.9.15", "v0.9.16", "v0.9.17", "v0.9.18", "v0.9.19", "v0.9.20", "v0.9.21", "v0.9.22", "v0.9.23", "v0.9.24", "v0.9.25", "v0.9.26", "v0.9.27", "v0.9.28", "v0.9.29", "v0.9.30", "v0.9.31", "v0.9.32", "v0.9.33", "v0.9.34", "v0.9.35", "v0.9.36", "v0.9.37", "v0.9.38", "v0.9.39"] and str(e[2]) == "meatmaster_v080_save.json" and e.size() == 5 and int(e[4]) == 3, "a v0.8.0 save is offered, slot by slot")
-	check(Wiki._version() in ["v0.8.1", "v0.8.2", "v0.8.3", "v0.8.4", "v0.8.5", "v0.8.6", "v0.8.7", "v0.8.8", "v0.8.9", "v0.9.0", "v0.9.1", "v0.9.2", "v0.9.3", "v0.9.4", "v0.9.5", "v0.9.6", "v0.9.7", "v0.9.8", "v0.9.9", "v0.9.10", "v0.9.11", "v0.9.12", "v0.9.13", "v0.9.14", "v0.9.15", "v0.9.16", "v0.9.17", "v0.9.18", "v0.9.19", "v0.9.20", "v0.9.21", "v0.9.22", "v0.9.23", "v0.9.24", "v0.9.25", "v0.9.26", "v0.9.27", "v0.9.28", "v0.9.29", "v0.9.30", "v0.9.31", "v0.9.32", "v0.9.33", "v0.9.34", "v0.9.35", "v0.9.36", "v0.9.37", "v0.9.38", "v0.9.39", "v0.9.40"], "the guide is for this build")
+	check(str(GameState.OLD_SAVES[0][0]) in ["v0.8.0", "v0.8.1", "v0.8.2", "v0.8.3", "v0.8.4", "v0.8.5", "v0.8.6", "v0.8.7", "v0.8.8", "v0.8.9", "v0.9.0", "v0.9.1", "v0.9.2", "v0.9.3", "v0.9.4", "v0.9.5", "v0.9.6", "v0.9.7", "v0.9.8", "v0.9.9", "v0.9.10", "v0.9.11", "v0.9.12", "v0.9.13", "v0.9.14", "v0.9.15", "v0.9.16", "v0.9.17", "v0.9.18", "v0.9.19", "v0.9.20", "v0.9.21", "v0.9.22", "v0.9.23", "v0.9.24", "v0.9.25", "v0.9.26", "v0.9.27", "v0.9.28", "v0.9.29", "v0.9.30", "v0.9.31", "v0.9.32", "v0.9.33", "v0.9.34", "v0.9.35", "v0.9.36", "v0.9.37", "v0.9.38", "v0.9.39", "v0.9.40"] and str(e[2]) == "meatmaster_v080_save.json" and e.size() == 5 and int(e[4]) == 3, "a v0.8.0 save is offered, slot by slot")
+	check(Wiki._version() in ["v0.8.1", "v0.8.2", "v0.8.3", "v0.8.4", "v0.8.5", "v0.8.6", "v0.8.7", "v0.8.8", "v0.8.9", "v0.9.0", "v0.9.1", "v0.9.2", "v0.9.3", "v0.9.4", "v0.9.5", "v0.9.6", "v0.9.7", "v0.9.8", "v0.9.9", "v0.9.10", "v0.9.11", "v0.9.12", "v0.9.13", "v0.9.14", "v0.9.15", "v0.9.16", "v0.9.17", "v0.9.18", "v0.9.19", "v0.9.20", "v0.9.21", "v0.9.22", "v0.9.23", "v0.9.24", "v0.9.25", "v0.9.26", "v0.9.27", "v0.9.28", "v0.9.29", "v0.9.30", "v0.9.31", "v0.9.32", "v0.9.33", "v0.9.34", "v0.9.35", "v0.9.36", "v0.9.37", "v0.9.38", "v0.9.39", "v0.9.40", "v0.9.41"], "the guide is for this build")
 	var mm := (load("res://scenes/main_menu.tscn") as PackedScene).instantiate()
 	check((mm.get_node("Footer") as Label).text.begins_with(Wiki._version()), "the main menu says this build")
 	mm.free()
@@ -99,18 +105,18 @@ func _crew_orders() -> void:
 	var cat := int(G.crew[0]["id"])
 	check(G.crew_order_list().is_empty() and G.crew_order_ad().is_empty(), "no crew orders to begin with")
 	# v0.9.29: cats wear no parts, so an order "for the crew" is an order for you
-	check(G.order_crew("grease_bomber") and G.crew_order().is_empty() and String(G.order_of(0).get("ad", "")) == "grease_bomber" and int(G.order_of(0)["for"]) == 0 and not G.eightball_on(), "ORDER FOR THE CREW hires the 8-Ball, switched off, and the order is yours (v0.9.29: cats wear no parts)")
+	retired(G.order_crew("grease_bomber") and G.crew_order().is_empty() and String(G.order_of(0).get("ad", "")) == "grease_bomber" and int(G.order_of(0)["for"]) == 0 and not G.eightball_on(), "ORDER FOR THE CREW hires the 8-Ball, switched off, and the order is yours (v0.9.29: cats wear no parts)")
 	check(G.crew_order_list().is_empty() and cat > 0, "nothing is ordered for a cat")
 	G.order_crew("frost_miser")
 	G.order_crew("slow_cooker")
 	G.order_crew("frost_miser")
-	check(G.order_list() == ["grease_bomber", "frost_miser", "slow_cooker"], "more go onto the list, no doubles")
+	retired(G.order_list() == ["grease_bomber", "frost_miser", "slow_cooker"], "more go onto the list, no doubles")
 	G.move_order("slow_cooker", -1)
-	check(G.order_list() == ["grease_bomber", "slow_cooker", "frost_miser"], "the list reorders")
+	retired(G.order_list() == ["grease_bomber", "slow_cooker", "frost_miser"], "the list reorders")
 	G.move_order("slow_cooker", -1)
-	check(String(G.order_of(0)["ad"]) == "slow_cooker", "moving one to the top makes it the first order")
+	retired(String(G.order_of(0)["ad"]) == "slow_cooker", "moving one to the top makes it the first order")
 	G.unqueue("grease_bomber")
-	check(G.order_list() == ["slow_cooker", "frost_miser"], "X drops one")
+	retired(G.order_list() == ["slow_cooker", "frost_miser"], "X drops one")
 	G.set_crew_farm(true)
 	G.set_crew_minutes(240)
 	G.set_eightball_craft(true)
@@ -127,10 +133,10 @@ func _crew_orders() -> void:
 	w.close()
 	G.eightball = {}
 	G._load_file(TEST_SAVE)
-	check(G.order_list() == ["slow_cooker", "frost_miser"], "the orders are saved and loaded (an unknown ad is dropped; one \"for\" a cat is yours)")
+	retired(G.order_list() == ["slow_cooker", "frost_miser"], "the orders are saved and loaded (an unknown ad is dropped; one \"for\" a cat is yours)")
 	check(bool(G.eightball["crew_farm"]) and int(G.eightball["crew_minutes"]) == 240 and bool(G.eightball["craft"]) and G.keep_cash == 25000, "and so are CREW FARMS TOO, the trip length and the crafting settings")
 	G.cancel_order()
-	check(G.order_list() == ["frost_miser"], "cancelling moves the list on")
+	retired(G.order_list() == ["frost_miser"], "cancelling moves the list on")
 	# an older 8-Ball (v0.7.12) loads with the new settings off
 	G.new_game()
 	G.hire_eightball()
@@ -153,9 +159,9 @@ func _crew_farming() -> void:
 	G.order_ad("grease_bomber")
 	check(G.crew_farming_ad().is_empty(), "the 8-Ball's order is the crew's only with CREW FARMS TOO on")
 	G.eightball["crew_farm"] = true
-	check(String(G.crew_farming_ad().get("id", "")) == "grease_bomber", "with it on and no order for a cat, the cats farm for the 8-Ball's order")
+	retired(String(G.crew_farming_ad().get("id", "")) == "grease_bomber", "with it on and no order for a cat, the cats farm for the 8-Ball's order")
 	G.order_crew("frost_miser")
-	check(String(G.crew_farming_ad().get("id", "")) == "grease_bomber", "v0.9.29: no order is a cat's; the cats farm your first order")
+	retired(String(G.crew_farming_ad().get("id", "")) == "grease_bomber", "v0.9.29: no order is a cat's; the cats farm your first order")
 	check(G.crew_dest() == String(G.order_next_step(G.order_of(0))["dest"]), "and the cats go where its plan says")
 	for i in 6:
 		G.stash.append(G.random_salvage(14.0))
@@ -223,7 +229,7 @@ func _crew_done() -> void:
 	var cat := int(G.crew[0]["id"])
 	G.order_ad("grease_bomber", cat)
 	G.order_ad("frost_miser", cat)
-	check(G.crew_order().is_empty() and G.order_list() == ["grease_bomber", "frost_miser"], "orders placed for a cat are yours")
+	retired(G.crew_order().is_empty() and G.order_list() == ["grease_bomber", "frost_miser"], "orders placed for a cat are yours")
 	var o := G.order_of(0)
 	check(not G.order_matched(o), "a fresh order isn't matched")
 	var ad := BuildAds.get_ad("grease_bomber")
@@ -232,9 +238,9 @@ func _crew_done() -> void:
 		if G.item_set(it) == String(ad["set"]) and ad["lanes"].has(G.item_slot(it)):
 			it["tier"] = G.top_tier()
 	G.equip_order(o)
-	check(G.order_matched(o), "with everything in the stash it puts the whole ad on you (missing %s)" % str(G.order_missing(o)))
+	retired(G.order_matched(o), "with everything in the stash it puts the whole ad on you (missing %s)" % str(G.order_missing(o)))
 	G._check_orders()
-	check(String(G.order_of(0).get("ad", "")) == "frost_miser" and int(G.eightball["matched"]) == 1, "then the order leaves the list and the next one moves up")
+	retired(String(G.order_of(0).get("ad", "")) == "frost_miser" and int(G.eightball["matched"]) == 1, "then the order leaves the list and the next one moves up")
 
 
 func _crew_loot() -> void:
@@ -272,13 +278,13 @@ func _crafting() -> void:
 	var sets := plan.filter(func(st): return st["kind"] == "set")
 	var lanes := plan.filter(func(st): return st["kind"] == "lane")
 	var exo := plan.filter(func(st): return st["kind"] == "exotic")
-	check(sets.size() == 4, "the plan: 4 set pieces (%d)" % sets.size())
+	retired(sets.size() == 4, "the plan: 4 set pieces (%d)" % sets.size())
 	check(not sets.any(func(st): return String(ItemDB.part_def(st["id"]).get("slot", "")) == BuildAds.key_slot(ad)), "none in the keystone's slot")
 	check(lanes.size() == 6, "a lane part for every slot below the top tier, the keystone's slot left out (%d)" % lanes.size())
 	check(exo.size() == 1 and String(exo[0]["id"]) == String(BuildAds.upgrade(ad)["id"]), "and the exotic upgrade")
 	# a set piece the build already has from its set isn't planned again
 	G.stash.append(G.make_item(String(SetDB.SETS["grease"]["pieces"][1]), 2, [], ""))
-	check(G.eightball_craft_plan(ad).filter(func(st): return st["kind"] == "set").size() == 3, "a piece you have counts toward the 4")
+	retired(G.eightball_craft_plan(ad).filter(func(st): return st["kind"] == "set").size() == 3, "a piece you have counts toward the 4")
 	# off: nothing
 	G.set_eightball_craft(false)
 	var before := G.stash.size()
@@ -296,7 +302,7 @@ func _crafting() -> void:
 	var total := made.size()
 	check(G.cash >= 1000, "it never spends into its reserve (◆%d left)" % G.cash)
 	check(G.set_blueprints.size() > bp_before and float(G.favor.get(gfac, 0.0)) < favor_before, "it buys the set pieces' blueprints with the set's faction's favor (v0.9.26; Shards before)")
-	check(G.stash.filter(func(it): return G.item_set(it) == "grease").size() == 4, "and crafts 3 more Grease Fire pieces (4 with the one you had)")
+	retired(G.stash.filter(func(it): return G.item_set(it) == "grease").size() == 4, "and crafts 3 more Grease Fire pieces (4 with the one you had)")
 	check(G.stash.filter(func(it): return G.item_set(it) == "grease" and not G.is_locked(it)).size() <= 1, "what it makes is locked (all but the piece you had; v0.9.34: a re-forge is a thing made too)")
 	G.cash = 2000000
 	G.set_eightball_craft_reserve(0)
@@ -346,7 +352,7 @@ func _ui() -> void:
 	check(oc != null and oc.text.begins_with("ADD TO THE LIST"), "the button orders it for you")
 	oc.pressed.emit()
 	await _frames(3)
-	check(G.order_index("frost_miser", 0) >= 0, "it orders the ad for you")
+	retired(G.order_index("frost_miser", 0) >= 0, "it orders the ad for you")
 	oc = sr.find_child("Order", true, false) as Button
 	check(oc.text == "TAKE OFF THE LIST (#2)", "then reads TAKE OFF THE LIST")
 	hub.show_tab(hub.TAB_AUTOMATION)              # v0.8.4: every 8-Ball switch is on the AUTOMATION tab

@@ -1,0 +1,1308 @@
+[
+ {
+  "set": "bandolier",
+  "arch": "Juggler",
+  "lanes": {
+   "line": "gusher",
+   "nozzle": "fan",
+   "chassis": "rack",
+   "pump": "accumulator",
+   "igniter": "flash",
+   "filter": "catalyst",
+   "shroud": "heatsink"
+  },
+  "key": [
+   "chassis",
+   "gatling_drum"
+  ],
+  "fuels": [
+   "fuel_napalm",
+   "fuel_thermite",
+   "fuel_ion"
+  ],
+  "aff": [
+   "potent",
+   "recycling",
+   "sticky"
+  ],
+  "mod": "bulk",
+  "dest": "scrap_mountain",
+  "exo": [
+   "exo_napalm_shroud_1",
+   "shroud"
+  ],
+  "id": "bandolier_napalm",
+  "lab5": 24.0,
+  "lab": 22.6,
+  "exo_gain": 1.7
+ },
+ {
+  "set": "bandolier",
+  "arch": "Juggler",
+  "lanes": {
+   "line": "gusher",
+   "nozzle": "fan",
+   "chassis": "rack",
+   "pump": "accumulator",
+   "igniter": "flash",
+   "filter": "catalyst",
+   "shroud": "heatsink"
+  },
+  "key": [
+   "chassis",
+   "gatling_drum"
+  ],
+  "fuels": [
+   "fuel_thermite",
+   "fuel_hooch",
+   "fuel_ion"
+  ],
+  "aff": [
+   "potent",
+   "recycling",
+   "sticky"
+  ],
+  "mod": "bulk",
+  "dest": "scrap_mountain",
+  "exo": [
+   "exo_thermite_filter_2",
+   "filter"
+  ],
+  "id": "bandolier_thermite",
+  "lab5": 24.3,
+  "lab": 22.8,
+  "exo_gain": 1.9
+ },
+ {
+  "set": "boiler_room",
+  "arch": "Furnace",
+  "lanes": {
+   "line": "spool",
+   "nozzle": "bloom",
+   "chassis": "saddle",
+   "pump": "booster",
+   "igniter": "smoulder",
+   "filter": "distiller",
+   "shroud": "insulated"
+  },
+  "key": [
+   "shroud",
+   "fever_grip"
+  ],
+  "fuels": [
+   "fuel_hooch",
+   "fuel_thermite"
+  ],
+  "aff": [
+   "potent",
+   "recycling",
+   "sticky"
+  ],
+  "mod": "bulk",
+  "dest": "smelter_pits",
+  "exo": [
+   "exo_hooch_nozzle_3",
+   "nozzle"
+  ],
+  "id": "boiler_room_hooch",
+  "lab5": 25.2,
+  "lab": 24.5,
+  "exo_gain": 1.5
+ },
+ {
+  "set": "boiler_room",
+  "arch": "Furnace",
+  "lanes": {
+   "line": "spool",
+   "nozzle": "bloom",
+   "chassis": "saddle",
+   "pump": "booster",
+   "igniter": "smoulder",
+   "filter": "distiller",
+   "shroud": "insulated"
+  },
+  "key": [
+   "shroud",
+   "fever_grip"
+  ],
+  "fuels": [
+   "fuel_lard",
+   "fuel_thermite"
+  ],
+  "aff": [
+   "potent",
+   "recycling",
+   "sticky"
+  ],
+  "mod": "bulk",
+  "dest": "smelter_pits",
+  "exo": [
+   "exo_lard_line_3",
+   "line"
+  ],
+  "id": "boiler_room_lard",
+  "lab5": 25.7,
+  "lab": 24.9,
+  "exo_gain": 3.9
+ },
+ {
+  "set": "deep_fryer",
+  "arch": "Brawler",
+  "lanes": {
+   "line": "gusher",
+   "nozzle": "bloom",
+   "chassis": "saddle",
+   "pump": "booster",
+   "igniter": "smoulder",
+   "filter": "distiller",
+   "shroud": "vent"
+  },
+  "key": [
+   "igniter",
+   "flashpoint"
+  ],
+  "fuels": [
+   "fuel_lard",
+   "fuel_fryer"
+  ],
+  "aff": [
+   "potent",
+   "recycling",
+   "sticky"
+  ],
+  "mod": "bulk",
+  "dest": "flesh_farms",
+  "exo": [
+   "exo_lard_line_3",
+   "line"
+  ],
+  "id": "deep_fryer_lard",
+  "lab5": 34.6,
+  "lab": 29.7,
+  "exo_gain": 7.2
+ },
+ {
+  "set": "deep_fryer",
+  "arch": "Brawler",
+  "lanes": {
+   "line": "gusher",
+   "nozzle": "bloom",
+   "chassis": "saddle",
+   "pump": "booster",
+   "igniter": "smoulder",
+   "filter": "distiller",
+   "shroud": "vent"
+  },
+  "key": [
+   "nozzle",
+   "feeding_frenzy"
+  ],
+  "fuels": [
+   "fuel_fryer",
+   "fuel_lard"
+  ],
+  "aff": [
+   "potent",
+   "recycling",
+   "sticky"
+  ],
+  "mod": "bulk",
+  "dest": "flesh_farms",
+  "exo": [
+   "exo_fryer_shroud_1",
+   "shroud"
+  ],
+  "id": "deep_fryer_fryer",
+  "lab5": 31.2,
+  "lab": 27.5,
+  "exo_gain": 5.1
+ },
+ {
+  "set": "freezer",
+  "arch": "Miser",
+  "lanes": {
+   "line": "capillary",
+   "nozzle": "fan",
+   "chassis": "saddle",
+   "pump": "siphon",
+   "igniter": "smoulder",
+   "filter": "mesh",
+   "shroud": "heatsink"
+  },
+  "key": [
+   "line",
+   "can_opener"
+  ],
+  "fuels": [
+   "fuel_napalm",
+   "fuel_ion"
+  ],
+  "aff": [
+   "potent",
+   "recycling",
+   "sticky"
+  ],
+  "mod": "bulk",
+  "dest": "static_fields",
+  "exo": [
+   "exo_napalm_shroud_1",
+   "shroud"
+  ],
+  "id": "freezer_napalm",
+  "lab5": 28.5,
+  "lab": 27.3,
+  "exo_gain": 3.7
+ },
+ {
+  "set": "freezer",
+  "arch": "Miser",
+  "lanes": {
+   "line": "capillary",
+   "nozzle": "fan",
+   "chassis": "saddle",
+   "pump": "siphon",
+   "igniter": "smoulder",
+   "filter": "mesh",
+   "shroud": "heatsink"
+  },
+  "key": [
+   "line",
+   "can_opener"
+  ],
+  "fuels": [
+   "fuel_ion",
+   "fuel_hooch"
+  ],
+  "aff": [
+   "potent",
+   "recycling",
+   "sticky"
+  ],
+  "mod": "bulk",
+  "dest": "static_fields",
+  "exo": [
+   "exo_ion_pump_2",
+   "pump"
+  ],
+  "id": "freezer_ion",
+  "lab5": 29.2,
+  "lab": 29.0,
+  "exo_gain": 3.6
+ },
+ {
+  "set": "glacier",
+  "arch": "Miser",
+  "lanes": {
+   "line": "capillary",
+   "nozzle": "fan",
+   "chassis": "saddle",
+   "pump": "siphon",
+   "igniter": "smoulder",
+   "filter": "mesh",
+   "shroud": "heatsink"
+  },
+  "key": [
+   "igniter",
+   "flashpoint"
+  ],
+  "fuels": [
+   "fuel_napalm",
+   "fuel_lard"
+  ],
+  "aff": [
+   "potent",
+   "recycling",
+   "sticky"
+  ],
+  "mod": "bulk",
+  "dest": "sewer_delta",
+  "exo": [
+   "exo_napalm_chassis_3",
+   "chassis"
+  ],
+  "id": "glacier_napalm",
+  "lab5": 27.9,
+  "lab": 26.7,
+  "exo_gain": 1.8
+ },
+ {
+  "set": "glacier",
+  "arch": "Miser",
+  "lanes": {
+   "line": "capillary",
+   "nozzle": "fan",
+   "chassis": "saddle",
+   "pump": "siphon",
+   "igniter": "smoulder",
+   "filter": "mesh",
+   "shroud": "heatsink"
+  },
+  "key": [
+   "igniter",
+   "flashpoint"
+  ],
+  "fuels": [
+   "fuel_thermite",
+   "fuel_lard"
+  ],
+  "aff": [
+   "potent",
+   "recycling",
+   "sticky"
+  ],
+  "mod": "bulk",
+  "dest": "sewer_delta",
+  "exo": [
+   "exo_thermite_filter_2",
+   "filter"
+  ],
+  "id": "glacier_thermite",
+  "lab5": 28.4,
+  "lab": 26.3,
+  "exo_gain": 3.5
+ },
+ {
+  "set": "grease",
+  "arch": "Brawler",
+  "lanes": {
+   "line": "gusher",
+   "nozzle": "bloom",
+   "chassis": "saddle",
+   "pump": "booster",
+   "igniter": "smoulder",
+   "filter": "distiller",
+   "shroud": "vent"
+  },
+  "key": [
+   "igniter",
+   "flashpoint"
+  ],
+  "fuels": [
+   "fuel_thermite",
+   "fuel_hooch"
+  ],
+  "aff": [
+   "potent",
+   "recycling",
+   "sticky"
+  ],
+  "mod": "bulk",
+  "dest": "outskirts",
+  "exo": [
+   "exo_thermite_chassis_3",
+   "chassis"
+  ],
+  "id": "grease_thermite",
+  "lab5": 28.8,
+  "lab": 26.1,
+  "exo_gain": 1.8
+ },
+ {
+  "set": "grease",
+  "arch": "Brawler",
+  "lanes": {
+   "line": "gusher",
+   "nozzle": "bloom",
+   "chassis": "saddle",
+   "pump": "booster",
+   "igniter": "smoulder",
+   "filter": "distiller",
+   "shroud": "vent"
+  },
+  "key": [
+   "igniter",
+   "flashpoint"
+  ],
+  "fuels": [
+   "fuel_napalm",
+   "fuel_hooch"
+  ],
+  "aff": [
+   "potent",
+   "recycling",
+   "sticky"
+  ],
+  "mod": "bulk",
+  "dest": "outskirts",
+  "exo": [
+   "exo_napalm_chassis_3",
+   "chassis"
+  ],
+  "id": "grease_napalm",
+  "lab5": 31.2,
+  "lab": 27.1,
+  "exo_gain": 4.3
+ },
+ {
+  "set": "hellmouth",
+  "arch": "Furnace",
+  "lanes": {
+   "line": "spool",
+   "nozzle": "bloom",
+   "chassis": "saddle",
+   "pump": "booster",
+   "igniter": "smoulder",
+   "filter": "distiller",
+   "shroud": "insulated"
+  },
+  "key": [
+   "shroud",
+   "fever_grip"
+  ],
+  "fuels": [
+   "fuel_hooch",
+   "fuel_thermite"
+  ],
+  "aff": [
+   "potent",
+   "recycling",
+   "sticky"
+  ],
+  "mod": "bulk",
+  "dest": "junk_bazaar",
+  "exo": [
+   "exo_hooch_nozzle_3",
+   "nozzle"
+  ],
+  "id": "hellmouth_hooch",
+  "lab5": 34.6,
+  "lab": 28.8,
+  "exo_gain": 9.6
+ },
+ {
+  "set": "hellmouth",
+  "arch": "Furnace",
+  "lanes": {
+   "line": "spool",
+   "nozzle": "bloom",
+   "chassis": "saddle",
+   "pump": "booster",
+   "igniter": "smoulder",
+   "filter": "distiller",
+   "shroud": "insulated"
+  },
+  "key": [
+   "filter",
+   "double_distill"
+  ],
+  "fuels": [
+   "fuel_napalm",
+   "fuel_hooch"
+  ],
+  "aff": [
+   "potent",
+   "recycling",
+   "sticky"
+  ],
+  "mod": "bulk",
+  "dest": "junk_bazaar",
+  "exo": [
+   "exo_napalm_shroud_1",
+   "shroud"
+  ],
+  "id": "hellmouth_napalm",
+  "lab5": 25.4,
+  "lab": 25.2,
+  "exo_gain": 2.4
+ },
+ {
+  "set": "hot_plate",
+  "arch": "Furnace",
+  "lanes": {
+   "line": "spool",
+   "nozzle": "bloom",
+   "chassis": "saddle",
+   "pump": "booster",
+   "igniter": "smoulder",
+   "filter": "distiller",
+   "shroud": "insulated"
+  },
+  "key": [
+   "shroud",
+   "fever_grip"
+  ],
+  "fuels": [
+   "fuel_napalm",
+   "fuel_thermite"
+  ],
+  "aff": [
+   "potent",
+   "recycling",
+   "sticky"
+  ],
+  "mod": "bulk",
+  "dest": "smelter_pits",
+  "exo": [
+   "exo_napalm_filter_2",
+   "filter"
+  ],
+  "id": "hot_plate_napalm",
+  "lab5": 27.3,
+  "lab": 27.3,
+  "exo_gain": 5.2
+ },
+ {
+  "set": "hot_plate",
+  "arch": "Furnace",
+  "lanes": {
+   "line": "spool",
+   "nozzle": "bloom",
+   "chassis": "saddle",
+   "pump": "booster",
+   "igniter": "smoulder",
+   "filter": "distiller",
+   "shroud": "insulated"
+  },
+  "key": [
+   "shroud",
+   "fever_grip"
+  ],
+  "fuels": [
+   "fuel_thermite",
+   "fuel_hooch"
+  ],
+  "aff": [
+   "potent",
+   "recycling",
+   "sticky"
+  ],
+  "mod": "bulk",
+  "dest": "smelter_pits",
+  "exo": [
+   "exo_thermite_filter_2",
+   "filter"
+  ],
+  "id": "hot_plate_thermite",
+  "lab5": 25.2,
+  "lab": 25.5,
+  "exo_gain": 0.8
+ },
+ {
+  "set": "last_call",
+  "arch": "Juggler",
+  "lanes": {
+   "line": "gusher",
+   "nozzle": "fan",
+   "chassis": "rack",
+   "pump": "accumulator",
+   "igniter": "flash",
+   "filter": "catalyst",
+   "shroud": "heatsink"
+  },
+  "key": [
+   "chassis",
+   "gatling_drum"
+  ],
+  "fuels": [
+   "fuel_rad",
+   "fuel_hooch",
+   "fuel_thermite"
+  ],
+  "aff": [
+   "potent",
+   "recycling",
+   "sticky"
+  ],
+  "mod": "bulk",
+  "dest": "drive_in",
+  "exo": [
+   "exo_rad_igniter_3",
+   "igniter"
+  ],
+  "id": "last_call_rad",
+  "lab5": 24.6,
+  "lab": 24.1,
+  "exo_gain": 0.6
+ },
+ {
+  "set": "last_call",
+  "arch": "Juggler",
+  "lanes": {
+   "line": "gusher",
+   "nozzle": "fan",
+   "chassis": "rack",
+   "pump": "accumulator",
+   "igniter": "flash",
+   "filter": "catalyst",
+   "shroud": "heatsink"
+  },
+  "key": [
+   "chassis",
+   "gatling_drum"
+  ],
+  "fuels": [
+   "fuel_fryer",
+   "fuel_hooch",
+   "fuel_thermite"
+  ],
+  "aff": [
+   "potent",
+   "recycling",
+   "sticky"
+  ],
+  "mod": "bulk",
+  "dest": "drive_in",
+  "exo": [
+   "exo_fryer_shroud_1",
+   "shroud"
+  ],
+  "id": "last_call_fryer",
+  "lab5": 25.5,
+  "lab": 24.3,
+  "exo_gain": 1.3
+ },
+ {
+  "set": "meltdown",
+  "arch": "Lancer",
+  "lanes": {
+   "line": "capillary",
+   "nozzle": "lance",
+   "chassis": "saddle",
+   "pump": "accumulator",
+   "igniter": "stoker",
+   "filter": "distiller",
+   "shroud": "heatsink"
+  },
+  "key": [
+   "line",
+   "can_opener"
+  ],
+  "fuels": [
+   "fuel_ion",
+   "fuel_hooch"
+  ],
+  "aff": [
+   "potent",
+   "recycling",
+   "sticky"
+  ],
+  "mod": "bulk",
+  "dest": "reactor_row",
+  "exo": [
+   "exo_ion_filter_2",
+   "filter"
+  ],
+  "id": "meltdown_ion",
+  "lab5": 27.9,
+  "lab": 26.8,
+  "exo_gain": 2.3
+ },
+ {
+  "set": "meltdown",
+  "arch": "Lancer",
+  "lanes": {
+   "line": "capillary",
+   "nozzle": "lance",
+   "chassis": "saddle",
+   "pump": "accumulator",
+   "igniter": "stoker",
+   "filter": "distiller",
+   "shroud": "heatsink"
+  },
+  "key": [
+   "igniter",
+   "flashpoint"
+  ],
+  "fuels": [
+   "fuel_hooch",
+   "fuel_ion"
+  ],
+  "aff": [
+   "potent",
+   "recycling",
+   "sticky"
+  ],
+  "mod": "bulk",
+  "dest": "reactor_row",
+  "exo": [
+   "exo_hooch_chassis_3",
+   "chassis"
+  ],
+  "id": "meltdown_hooch",
+  "lab5": 27.2,
+  "lab": 25.1,
+  "exo_gain": 1.1
+ },
+ {
+  "set": "moonshine_run",
+  "arch": "Juggler",
+  "lanes": {
+   "line": "gusher",
+   "nozzle": "fan",
+   "chassis": "rack",
+   "pump": "accumulator",
+   "igniter": "flash",
+   "filter": "catalyst",
+   "shroud": "heatsink"
+  },
+  "key": [
+   "pump",
+   "reaction_chamber"
+  ],
+  "fuels": [
+   "fuel_rad",
+   "fuel_hooch",
+   "fuel_thermite"
+  ],
+  "aff": [
+   "potent",
+   "recycling",
+   "sticky"
+  ],
+  "mod": "bulk",
+  "dest": "drive_in",
+  "exo": [
+   "exo_rad_chassis_3",
+   "chassis"
+  ],
+  "id": "moonshine_run_rad",
+  "lab5": 25.1,
+  "lab": 24.5,
+  "exo_gain": 0.9
+ },
+ {
+  "set": "moonshine_run",
+  "arch": "Juggler",
+  "lanes": {
+   "line": "gusher",
+   "nozzle": "fan",
+   "chassis": "rack",
+   "pump": "accumulator",
+   "igniter": "flash",
+   "filter": "catalyst",
+   "shroud": "heatsink"
+  },
+  "key": [
+   "pump",
+   "reaction_chamber"
+  ],
+  "fuels": [
+   "fuel_lard",
+   "fuel_hooch",
+   "fuel_thermite"
+  ],
+  "aff": [
+   "potent",
+   "recycling",
+   "sticky"
+  ],
+  "mod": "bulk",
+  "dest": "drive_in",
+  "exo": [
+   "exo_lard_shroud_1",
+   "shroud"
+  ],
+  "id": "moonshine_run_lard",
+  "lab5": 26.3,
+  "lab": 25.4,
+  "exo_gain": 1.5
+ },
+ {
+  "set": "nutcracker",
+  "arch": "Lancer",
+  "lanes": {
+   "line": "capillary",
+   "nozzle": "lance",
+   "chassis": "saddle",
+   "pump": "accumulator",
+   "igniter": "stoker",
+   "filter": "distiller",
+   "shroud": "heatsink"
+  },
+  "key": [
+   "igniter",
+   "flashpoint"
+  ],
+  "fuels": [
+   "fuel_thermite",
+   "fuel_hooch"
+  ],
+  "aff": [
+   "potent",
+   "recycling",
+   "sticky"
+  ],
+  "mod": "bulk",
+  "dest": "tank_graveyard",
+  "exo": [
+   "exo_thermite_nozzle_3",
+   "nozzle"
+  ],
+  "id": "nutcracker_thermite",
+  "lab5": 26.8,
+  "lab": 26.6,
+  "exo_gain": 1.4
+ },
+ {
+  "set": "nutcracker",
+  "arch": "Lancer",
+  "lanes": {
+   "line": "capillary",
+   "nozzle": "lance",
+   "chassis": "saddle",
+   "pump": "accumulator",
+   "igniter": "stoker",
+   "filter": "distiller",
+   "shroud": "heatsink"
+  },
+  "key": [
+   "line",
+   "can_opener"
+  ],
+  "fuels": [
+   "fuel_ion",
+   "fuel_thermite"
+  ],
+  "aff": [
+   "potent",
+   "recycling",
+   "sticky"
+  ],
+  "mod": "bulk",
+  "dest": "tank_graveyard",
+  "exo": [
+   "exo_ion_pump_2",
+   "pump"
+  ],
+  "id": "nutcracker_ion",
+  "lab5": 25.9,
+  "lab": 25.1,
+  "exo_gain": 1.3
+ },
+ {
+  "set": "oven_mitts",
+  "arch": "Brawler",
+  "lanes": {
+   "line": "gusher",
+   "nozzle": "bloom",
+   "chassis": "saddle",
+   "pump": "booster",
+   "igniter": "smoulder",
+   "filter": "distiller",
+   "shroud": "vent"
+  },
+  "key": [
+   "nozzle",
+   "feeding_frenzy"
+  ],
+  "fuels": [
+   "fuel_lard",
+   "fuel_thermite"
+  ],
+  "aff": [
+   "potent",
+   "recycling",
+   "sticky"
+  ],
+  "mod": "bulk",
+  "dest": "rust_flats",
+  "exo": [
+   "exo_lard_chassis_3",
+   "chassis"
+  ],
+  "id": "oven_mitts_lard",
+  "lab5": 27.8,
+  "lab": 27.7,
+  "exo_gain": 0.3
+ },
+ {
+  "set": "oven_mitts",
+  "arch": "Brawler",
+  "lanes": {
+   "line": "gusher",
+   "nozzle": "bloom",
+   "chassis": "saddle",
+   "pump": "booster",
+   "igniter": "smoulder",
+   "filter": "distiller",
+   "shroud": "vent"
+  },
+  "key": [
+   "nozzle",
+   "feeding_frenzy"
+  ],
+  "fuels": [
+   "fuel_rad",
+   "fuel_thermite"
+  ],
+  "aff": [
+   "potent",
+   "recycling",
+   "sticky"
+  ],
+  "mod": "bulk",
+  "dest": "rust_flats",
+  "exo": [
+   "exo_rad_chassis_3",
+   "chassis"
+  ],
+  "id": "oven_mitts_rad",
+  "lab5": 27.9,
+  "lab": 27.9,
+  "exo_gain": 0.4
+ },
+ {
+  "set": "potluck",
+  "arch": "Juggler",
+  "lanes": {
+   "line": "gusher",
+   "nozzle": "fan",
+   "chassis": "rack",
+   "pump": "accumulator",
+   "igniter": "flash",
+   "filter": "catalyst",
+   "shroud": "heatsink"
+  },
+  "key": [
+   "chassis",
+   "gatling_drum"
+  ],
+  "fuels": [
+   "fuel_hooch",
+   "fuel_lard",
+   "fuel_thermite"
+  ],
+  "aff": [
+   "potent",
+   "recycling",
+   "sticky"
+  ],
+  "mod": "bulk",
+  "dest": "bloat_marsh",
+  "exo": [
+   "exo_hooch_pump_2",
+   "pump"
+  ],
+  "id": "potluck_hooch",
+  "lab5": 27.0,
+  "lab": 25.6,
+  "exo_gain": 1.1
+ },
+ {
+  "set": "potluck",
+  "arch": "Juggler",
+  "lanes": {
+   "line": "gusher",
+   "nozzle": "fan",
+   "chassis": "rack",
+   "pump": "accumulator",
+   "igniter": "flash",
+   "filter": "catalyst",
+   "shroud": "heatsink"
+  },
+  "key": [
+   "chassis",
+   "gatling_drum"
+  ],
+  "fuels": [
+   "fuel_fryer",
+   "fuel_lard",
+   "fuel_thermite"
+  ],
+  "aff": [
+   "potent",
+   "recycling",
+   "sticky"
+  ],
+  "mod": "bulk",
+  "dest": "bloat_marsh",
+  "exo": [
+   "exo_fryer_shroud_1",
+   "shroud"
+  ],
+  "id": "potluck_fryer",
+  "lab5": 28.1,
+  "lab": 28.1,
+  "exo_gain": 1.8
+ },
+ {
+  "set": "slow_cooker",
+  "arch": "Miser",
+  "lanes": {
+   "line": "capillary",
+   "nozzle": "fan",
+   "chassis": "saddle",
+   "pump": "siphon",
+   "igniter": "smoulder",
+   "filter": "mesh",
+   "shroud": "heatsink"
+  },
+  "key": [
+   "igniter",
+   "flashpoint"
+  ],
+  "fuels": [
+   "fuel_thermite",
+   "fuel_lard"
+  ],
+  "aff": [
+   "potent",
+   "recycling",
+   "sticky"
+  ],
+  "mod": "bulk",
+  "dest": "fungal_bog",
+  "exo": [
+   "exo_thermite_chassis_3",
+   "chassis"
+  ],
+  "id": "slow_cooker_thermite",
+  "lab5": 27.2,
+  "lab": 27.0,
+  "exo_gain": 1.6
+ },
+ {
+  "set": "slow_cooker",
+  "arch": "Miser",
+  "lanes": {
+   "line": "capillary",
+   "nozzle": "fan",
+   "chassis": "saddle",
+   "pump": "siphon",
+   "igniter": "smoulder",
+   "filter": "mesh",
+   "shroud": "heatsink"
+  },
+  "key": [
+   "igniter",
+   "flashpoint"
+  ],
+  "fuels": [
+   "fuel_lard",
+   "fuel_fryer"
+  ],
+  "aff": [
+   "potent",
+   "recycling",
+   "sticky"
+  ],
+  "mod": "bulk",
+  "dest": "fungal_bog",
+  "exo": [
+   "exo_lard_shroud_1",
+   "shroud"
+  ],
+  "id": "slow_cooker_lard",
+  "lab5": 27.2,
+  "lab": 25.4,
+  "exo_gain": 0.9
+ },
+ {
+  "set": "tesla",
+  "arch": "Lancer",
+  "lanes": {
+   "line": "capillary",
+   "nozzle": "lance",
+   "chassis": "saddle",
+   "pump": "accumulator",
+   "igniter": "stoker",
+   "filter": "distiller",
+   "shroud": "heatsink"
+  },
+  "key": [
+   "line",
+   "can_opener"
+  ],
+  "fuels": [
+   "fuel_ion",
+   "fuel_hooch"
+  ],
+  "aff": [
+   "potent",
+   "recycling",
+   "sticky"
+  ],
+  "mod": "bulk",
+  "dest": "glow_crater",
+  "exo": [
+   "exo_ion_igniter_3",
+   "igniter"
+  ],
+  "id": "tesla_ion",
+  "lab5": 30.3,
+  "lab": 26.8,
+  "exo_gain": 3.5
+ },
+ {
+  "set": "tesla",
+  "arch": "Lancer",
+  "lanes": {
+   "line": "capillary",
+   "nozzle": "lance",
+   "chassis": "saddle",
+   "pump": "accumulator",
+   "igniter": "stoker",
+   "filter": "distiller",
+   "shroud": "heatsink"
+  },
+  "key": [
+   "igniter",
+   "flashpoint"
+  ],
+  "fuels": [
+   "fuel_hooch",
+   "fuel_ion"
+  ],
+  "aff": [
+   "potent",
+   "recycling",
+   "sticky"
+  ],
+  "mod": "bulk",
+  "dest": "glow_crater",
+  "exo": [
+   "exo_hooch_nozzle_3",
+   "nozzle"
+  ],
+  "id": "tesla_hooch",
+  "lab5": 26.9,
+  "lab": 25.2,
+  "exo_gain": 0.3
+ },
+ {
+  "set": "test_kitchen",
+  "arch": "Juggler",
+  "lanes": {
+   "line": "gusher",
+   "nozzle": "fan",
+   "chassis": "rack",
+   "pump": "accumulator",
+   "igniter": "flash",
+   "filter": "catalyst",
+   "shroud": "heatsink"
+  },
+  "key": [
+   "chassis",
+   "gatling_drum"
+  ],
+  "fuels": [
+   "fuel_rad",
+   "fuel_hooch",
+   "fuel_thermite"
+  ],
+  "aff": [
+   "potent",
+   "recycling",
+   "sticky"
+  ],
+  "mod": "bulk",
+  "dest": "food_court",
+  "exo": [
+   "exo_rad_nozzle_3",
+   "nozzle"
+  ],
+  "id": "test_kitchen_rad",
+  "lab5": 26.9,
+  "lab": 25.4,
+  "exo_gain": 0.7
+ },
+ {
+  "set": "test_kitchen",
+  "arch": "Juggler",
+  "lanes": {
+   "line": "gusher",
+   "nozzle": "fan",
+   "chassis": "rack",
+   "pump": "accumulator",
+   "igniter": "flash",
+   "filter": "catalyst",
+   "shroud": "heatsink"
+  },
+  "key": [
+   "chassis",
+   "gatling_drum"
+  ],
+  "fuels": [
+   "fuel_fryer",
+   "fuel_hooch",
+   "fuel_thermite"
+  ],
+  "aff": [
+   "potent",
+   "recycling",
+   "sticky"
+  ],
+  "mod": "bulk",
+  "dest": "food_court",
+  "exo": [
+   "exo_fryer_shroud_1",
+   "shroud"
+  ],
+  "id": "test_kitchen_fryer",
+  "lab5": 27.6,
+  "lab": 27.6,
+  "exo_gain": 0.8
+ },
+ {
+  "set": "whole_hog",
+  "arch": "Brawler",
+  "lanes": {
+   "line": "gusher",
+   "nozzle": "bloom",
+   "chassis": "saddle",
+   "pump": "booster",
+   "igniter": "smoulder",
+   "filter": "distiller",
+   "shroud": "vent"
+  },
+  "key": [
+   "igniter",
+   "flashpoint"
+  ],
+  "fuels": [
+   "fuel_napalm",
+   "fuel_lard"
+  ],
+  "aff": [
+   "potent",
+   "recycling",
+   "sticky"
+  ],
+  "mod": "bulk",
+  "dest": "flesh_farms",
+  "exo": [
+   "exo_napalm_chassis_3",
+   "chassis"
+  ],
+  "id": "whole_hog_napalm",
+  "lab5": 30.6,
+  "lab": 27.7,
+  "exo_gain": 3.6
+ },
+ {
+  "set": "whole_hog",
+  "arch": "Brawler",
+  "lanes": {
+   "line": "gusher",
+   "nozzle": "bloom",
+   "chassis": "saddle",
+   "pump": "booster",
+   "igniter": "smoulder",
+   "filter": "distiller",
+   "shroud": "vent"
+  },
+  "key": [
+   "igniter",
+   "flashpoint"
+  ],
+  "fuels": [
+   "fuel_thermite",
+   "fuel_lard"
+  ],
+  "aff": [
+   "potent",
+   "recycling",
+   "sticky"
+  ],
+  "mod": "bulk",
+  "dest": "flesh_farms",
+  "exo": [
+   "exo_thermite_filter_2",
+   "filter"
+  ],
+  "id": "whole_hog_thermite",
+  "lab5": 27.6,
+  "lab": 27.5,
+  "exo_gain": 0.9
+ }
+]

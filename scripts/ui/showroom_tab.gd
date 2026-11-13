@@ -249,9 +249,9 @@ func _ad(ad: Dictionary) -> void:
 	k.add_child(lab)
 	var up := BuildAds.upgrade(ad)
 	if not up.is_empty():
-		_head(k, "NOW AVAILABLE: THE EXOTIC UPGRADE", Color(ItemDB.EXOTIC_COLOR))
+		_head(k, "THE EXOTIC" if not bool(ad.get("custom", false)) else "THE EXOTIC UPGRADE", Color(ItemDB.EXOTIC_COLOR))
 		var gain := float(up["gain"])
-		var ut := k.text("[color=#%s]%s[/color] (%s, IN PLACE OF THE %s PIECE%s). %s.\n[color=#%s]LAB: %s%.1f THREAT. %s[/color]" % [
+		var ut := k.text("[color=#%s]%s[/color] (%s, IN THE %s SLOT%s). %s.\n[color=#%s]LAB: %s%.1f THREAT. %s[/color]" % [
 			ItemDB.EXOTIC_COLOR, String(up["name"]).to_upper(), BuildAds.upgrade_kind(up).to_upper(), String(ItemDB.SLOT_NAMES[up["slot"]]).to_upper(),
 			("; THE FUEL BECOMES " + String(up["transform"]).to_upper()) if up["transform"] != "" else "", String(up["text"]).to_upper(),
 			UITheme.TEXT_DIM.to_html(false), "+" if gain >= 0.0 else "", gain, String(up["quip"]).to_upper()])
@@ -701,7 +701,7 @@ func _picks_do(k: PanelKit, ad: Dictionary) -> void:
 		lines.append("[color=#ff5a2a]%s:[/color] %s" % [BuildAds.keystone_name(BuildAds.key_id(ad)).to_upper(), _key_desc(BuildAds.key_id(ad))])
 	for w in BuildAds.set_wants(ad):
 		var sd: Dictionary = SetDB.SETS.get(String(w[0]), {})
-		for n in range(2, int(w[1]) + 1):
+		for n in range(2, mini(int(w[1]), 4) + 1):          # (the five-piece bonus is the set's T5 line, below)
 			lines.append("[color=#%s]%s %d:[/color] %s" % [ItemDB.SET_PIECE_COLOR, String(sd.get("name", "")).to_upper(), n, sd["bonus"][n]["text"]])
 		if SetDB.flare_text(String(w[0])) != "":
 			lines.append("[color=#%s]%s T5:[/color] %s" % [ItemDB.SET_PIECE_COLOR, String(sd.get("name", "")).to_upper(), SetDB.flare_text(String(w[0]))])
@@ -785,7 +785,7 @@ func _box(k: PanelKit, ad: Dictionary, col: Color) -> void:
 		g.add_child(mw)
 		g.add_child(_mark(bool(m["have"]), 0))
 	var up := BuildAds.upgrade(ad)
-	if bool(ad.get("custom", false)) and not up.is_empty():     # v0.8.8: a custom build's exotic
+	if not up.is_empty():     # v0.8.8: a custom build's exotic; v0.9.41: every build has one
 		g.add_child(UITheme.label("EXOTIC", 15, UITheme.TEXT_DIM))
 		var xw := UITheme.label("%s (%s)" % [String(up["name"]).to_upper(), String(ItemDB.SLOT_NAMES[up["slot"]]).to_upper()], 15, Color(ItemDB.EXOTIC_COLOR))
 		xw.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART

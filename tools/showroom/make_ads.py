@@ -1,240 +1,166 @@
-"""v0.9.0: writes the Showroom's 60 ads into scripts/data/build_ads.gd (the const ADS block).
-
-    python3 tools/showroom/make_ads.py <lab results json> [mutations json] [re-lab json]
-        # the lab's results/ad_pool_a089.json (copied here) and, v0.9.2, ad_mut_m089.json; v0.9.3,
-        # ad_relab_b093.json: the same picks measured again with map bosses in the game (its lab
-        # number and gains replace the others; a pick that no longer clears its bar is dropped);
-        # v0.9.4, ad_relab_b094.json: again, with fuel reactions and the lifted sets
-        # v0.9.7, ad_relab_b097.json: again, with tank mods gone (no "mod" lane; the seven builds
-        # with the Shoggoth Bladder keystone on a tank have no keystone)
-        # v0.9.9: ad_pool_a099.json ad_mut_m099.json ad_relab_b099.json (the lab's ads099.py), with the
-        # affixes in pool_v089.json from aff_pick_f099.json
-
-Each ad: the pool build's parts (tools/showroom/pool_v089.json, from the lab's pool_builds state),
-its copy (ad_copy.py), its lab number and its exotic upgrade (the lab's ad_pool report: the threat
-held at the home map from 20, mean of 3 seeds, and the best of its 3 strongest gun-slot exotics with
-what it added), and the "how it works" lines, written here from the parts.
+"""v0.9.41: write the Showroom's builds into scripts/data/build_ads.gd from tools/showroom/builds0941.json
+(build_search.py's picks and their lab figures) and the exotic table.
+    python3 tools/showroom/make_ads.py
 """
 from __future__ import annotations
-
 import json
 import re
 import sys
 from pathlib import Path
-
-HERE = Path(__file__).resolve().parent
-ROOT = HERE.parent.parent
-sys.path.insert(0, str(HERE))
-import ad_copy  # noqa: E402
-
-ARCH_ORDER = ["Brawler", "Lancer", "Furnace", "Miser", "Juggler"]
-MIN_GAIN = 0.1              # an upgrade the lab saw add less than this isn't advertised
-MIN_MUT_GAIN = 0.2          # v0.9.2: nor a mutation that added less than this
-
-SET_LINE = {     # v0.9.9: the itemization rework's sets
-    "grease": "Grease Fire set: +60% stack damage, burning kills splash 2 stacks nearby, and with 4 pieces they explode for 6 stacks in a wide blast and stacks deal +60% more. One kill lights the next.",
-    "deep_fryer": "Deep Fryer set: kills drop more raw meat and +40% stack damage, +150% within 220 px, and with 4 pieces BATTERED: every stack on a close mutant makes it take 8% more (up to +300%).",
-    "pit_boss": "Pit Boss set: +70% stack damage within 260 px, every hit you take bursts 2 stacks around you (and +30% stack damage), and with 4 pieces BURNING MAN: with 10 or more mutants close, +30% flow and 30% less damage taken, and +70% stack damage.",
-    "tesla": "Tesla Coilworks set: +30% vs shields, breaking a shield stuns for a second, and with 4 pieces ARC: every hit chains to 6 nearby mutants, and chained stacks deal double.",
-    "meltdown": "Meltdown set: Rad Syrup ages faster, +20% vs elites and bosses and +20% beyond 300 px, +25% more on elites, and with 4 pieces CRITICAL MASS: a mutant carrying 30+ stacks of one fuel takes +50% from every burn.",
-    "steeple": "Steeple Works set: +20% beyond 300 px, +25% more out there, and with 4 pieces DEADEYE: the first unit to hit an elite each second applies 2 stacks, and after a 2 s pause your next unit applies 4.",
-    "foundry": "Foundry Rig set: +25% burn duration, FOCUS (stay on one fuel: +5% a second, up to +100%), and with 4 pieces ANVIL: at full focus every 10th unit applies 3 stacks, and +200% stack damage.",
-    "hellmouth": "Hellmouth set (rare, drops anywhere): all fuels +220% stack damage, longer burns and +30% more, and with 4 pieces stacks stop expiring while the mutant stays in the cone.",
-    "boiler_room": "Boiler Room set: a bigger heat cap and +35% stack damage, then heat is damage (+1.2% for every 1% of heat), and with 4 pieces PRESSURE COOKER: reaching 100% heat starts 3 s without a lockout and +50% flow, then the gun locks out and vents (once every 45 s), and +60% stack damage.",
-    "glacier": "Glacier Works set: the gun cools 50% faster, burning mutants slow 30%, and with 4 pieces COLD START: every pause charges your next burst (+60% a second, up to +200%), and +40% stack damage.",
-    "thrift_shop": "Thrift Shop set: tanks refill faster while you aren't firing, the last quarter of a tank hits 40% harder, and with 4 pieces LEFTOVERS: an empty tank refills 30% at once (every 30 s), and +100% stack damage.",
-    "slow_cooker": "Slow Cooker set: +25% burn duration and idle tanks regen 1.5 units/s, stacks on mutants outside the cone deal +45%, and with 4 pieces SIMMER: every 10th unit applies 2 stacks, outside the cone they deal +25% more, and all fuels deal +57%.",
-    "moonshine_run": "Moonshine Run set: tanks +25% capacity and swaps 25% faster, swapping fires +25% flow for 2 s, and with 4 pieces STILL HOT: every other unit also applies a stack of the fuel fired before it, and +30% stack damage.",
-    "bandolier": "Bandolier set: an extra tank mount (up to 4), +50% stack damage for 3 s after a swap, and with 4 pieces QUICK DRAW: a swap within a second of the last is instant.",
-    "cocktail_hour": "Cocktail Hour set: swaps take half the time, each different fuel you swap to adds +5% (up to +15%), and with 4 pieces MOLOTOV MIX: each swap leaves a pool of the last fuel, and stacks deal +5% for every fuel burning on the mutant.",
+ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT / "tools" / "balance"))
+sys.path.insert(0, str(ROOT / "tools" / "exotics"))
+import builds as B  # noqa: E402
+OUT = Path(__file__).resolve().parent
+SLOT_NAMES = {"line": "fuel line", "nozzle": "nozzle", "chassis": "chassis", "pump": "pump", "igniter": "igniter", "filter": "filter", "shroud": "shroud"}
+FIVE = {"far": "Long Shot", "hot": "Blowoff", "low": "Second Helping", "swap": "Fresh Tank"}
+# the brand each set's builds are sold under, and its pitch
+BRAND = {
+ "grease": ("Grease Monkey", "It starts as a spill and ends as a block party. Every kill is the next one's fuse."),
+ "deep_fryer": ("Fry Station", "Get close, get them battered, and sell what's left by the crate."),
+ "meltdown": ("Meltdown", "Long barrel, short temper. Two fuels meet on one mutant and the argument is loud."),
+ "tesla": ("Coilworks", "Stand well back. It prefers to work from across the yard."),
+ "boiler_room": ("Boiler Room", "Runs at a temperature the warranty calls 'ambitious' and likes it there."),
+ "hellmouth": ("Hellmouth", "Found, not made. It wants the trigger held and it does not explain itself."),
+ "glacier": ("Glacier Works", "A cool head, a full tank and all the time in the world."),
+ "slow_cooker": ("Slow Cooker", "Set it, forget it, come back to dinner. Nothing here is in a hurry."),
+ "bandolier": ("Bandolier", "Why choose a fuel? Wear all of them and let the mutants sort it out."),
+ "moonshine_run": ("Moonshine Run", "A fresh tank is a fresh start, and this one starts fresh every two seconds."),
+ "freezer": ("Walk-In Freezer", "Everything in the yard, kept at a brisk standstill."),
+ "hot_plate": ("Hot Plate", "A little heat under everything, all the time."),
+ "last_call": ("Last Call", "The bottom of the tank is where it does its best work."),
+ "nutcracker": ("Nutcracker", "For the customer whose problems wear plating."),
+ "oven_mitts": ("Oven Mitts", "Lets you handle the hot ones. Recommended for close company."),
+ "potluck": ("Potluck", "Everyone brings a fuel. Nobody leaves hungry."),
+ "test_kitchen": ("Test Kitchen", "Two fuels walk into a mutant. The results are peer-reviewed."),
+ "whole_hog": ("Whole Hog", "Uses every part of the mutant, and then the next mutant."),
 }
-# Flashpoint lands a stack's whole burn at once, so nothing that lasts does anything with it
-SET_LINE_FLASHPOINT = {
-    "hellmouth": "Hellmouth set (rare, drops anywhere): all fuels +220% stack damage and +30% more. (Its 4-piece does nothing with Flashpoint; the damage is what the lab wore it for.)",
-    "deep_fryer": "Deep Fryer set: kills drop more raw meat and +40% stack damage, +150% within 220 px. (BATTERED counts the stacks on a mutant, so it does nothing with Flashpoint; the close-range damage is what the lab wore it for.)",
-    "meltdown": "Meltdown set: Rad Syrup ages faster, +20% vs elites and bosses and +20% beyond 300 px, +25% more on elites. (CRITICAL MASS counts the stacks on a mutant, so it does nothing with Flashpoint; the elite damage is what the lab wore it for.)",
-    "slow_cooker": "Slow Cooker set: +25% burn duration and idle tanks regen 1.5 units/s, and with 4 pieces SIMMER: every 10th unit applies 2 stacks and all fuels deal +57%. (Its outside-the-cone bonuses count lingering stacks, so they do nothing with Flashpoint.)",
-    "glacier": "Glacier Works set: the gun cools 50% faster, and with 4 pieces COLD START: every pause charges your next burst (+60% a second, up to +200%), and +40% stack damage. (Burning mutants slow 30%, but nothing burns under Flashpoint.)",
+FUEL_LINE = {
+ "fuel_lard": "Rendered Lard runs cool and sticks to flesh", "fuel_napalm": "Swamp Napalm sticks, spreads and burns the longest",
+ "fuel_thermite": "Thermite Slurry runs hot and eats armor", "fuel_ion": "Ion Gel pops shields", "fuel_hooch": "Rocket Hooch burns hot, short and against everything",
+ "fuel_rad": "Rad Syrup hits harder the longer it clings", "fuel_fryer": "Fryer Oil's kills come out fried and sell for more"}
+TAG = {  # one line for each exotic rule
+ "Rendering": "Nothing goes to waste, least of all them.", "Slip": "Mind the floor.", "Greased Feed": "It coughs. Stand clear.", "Gusher": "Never runs hot. Never runs out.",
+ "Grease Bomb": "If it moves, light it. If it stops, stand back.", "Clarified": "Now gets under shields.", "Slick": "Everything it touches loses its footing.",
+ "Never Dries": "Still burning from last Tuesday.", "Contagion": "Catching.", "Ferment": "Aged in the tank. Bites through plating.", "Glob Launcher": "Serving sizes have increased.",
+ "Plague": "One gets it. Then they all get it.", "Seeps Through": "Shells are a suggestion.", "Tar Pit": "They check in. They don't check out.",
+ "Smelter": "Armor is just fuel you haven't melted.", "Lance": "Thin, long and straight through.", "Heat Sink": "Burns its own fever.", "Forge Blast": "Hotter is better. Hottest is best.",
+ "Spray": "One tin can opens the rest.", "Cracked Open": "Opens with a bang.", "Tempered": "Every plate it melts sharpens the next shot.",
+ "Storm Line": "Weather included.", "Chain Lightning": "It keeps going after you stop aiming.", "Parallel Circuit": "Teaches your other fuel about shields.", "Pulse": "Hold. Hold. Now.",
+ "EMP": "Pop one bubble, pop the room.", "Overload": "One shield goes and nobody moves.", "Static Field": "Keep your distance. It insists.",
+ "Rocket Line": "Delivers to the thickest part of the crowd.", "Fireball": "Goes up. Takes the neighbours.", "Kick": "Mind the recoil. They won't.", "Redline": "The needle belongs in the red.",
+ "Flashbang": "Every kill is a camera flash.", "Door-Kicker": "Knocks first. Loudly.", "Rocket Vent": "Overheating is a feature now.",
+ "Half-Life": "It never quite goes away.", "Dirty Bomb": "Shares generously on the way out.", "Radiation Sickness": "They slow down. You don't.", "Dose": "It remembers every drop.",
+ "Critical Mass": "Sixty stacks and counting down.", "Hard Glow": "Past half dead, it lights the rest.", "Glow": "Stand next to the glowing one. Go on.",
+ "Seasoned Oil": "Ten thousand batches deep and still bubbling.", "Fry Basket": "Wide basket. Cooks the shell too.", "Fry Station": "The more you carry, the hotter it fries.",
+ "Crispy": "Two seconds a side.", "Battered": "If it moves, batter it.", "Tenderise": "Softens the tough cuts for whatever comes next.", "Fried Stiff": "Golden brown and going nowhere.",
 }
-SET_NAME = {"grease": "Grease Fire", "deep_fryer": "Deep Fryer", "pit_boss": "Pit Boss", "tesla": "Tesla Coilworks",
-            "meltdown": "Meltdown", "steeple": "Steeple Works", "foundry": "Foundry Rig", "hellmouth": "Hellmouth",
-            "boiler_room": "Boiler Room", "glacier": "Glacier Works", "thrift_shop": "Thrift Shop",
-            "slow_cooker": "Slow Cooker", "moonshine_run": "Moonshine Run", "bandolier": "Bandolier",
-            "cocktail_hour": "Cocktail Hour"}
-
-KEY_LINE = {
-    "gatling_drum": "Gatling Drum keystone: every unit fires from every tank at once, each with its own fuel, and every tank refills like an idle one. Double heat, and each stack lands at 60%.",
-    "flashpoint": "Flashpoint keystone: a stack's whole burn lands the instant it hits, at 1.4 times its total, and 2.8 times that on anything close. Nothing lingers, but a longer burn lands more.",
-    "fever_grip": "Fever Grip keystone: +25% stack damage for every 5% heat and a 40% bigger heat cap. Keep it warm, but its lockout lasts twice as long.",
-    "double_distill": "Double Distill keystone: every stack hits twice as hard, a multiplier over every stat and cap, for 1.25 fuel a unit and a little more heat.",
-    "feeding_frenzy": "Feeding Frenzy keystone: every kill adds +10% to all your stacks, an elite counting five, up to +250%. Stop killing for 2 s and it drains.",
-    "reaction_chamber": "Reaction Chamber keystone: fuel reactions hit four times as hard. A little more heat, and a plain pump's pressure.",
-    "can_opener": "Can Opener keystone: shields, armor and health all take your fuel's best multiplier, and 30% more.",
-}
-
-FUEL_FIRST = {
-    "fuel_lard": "Rendered Lard runs cool and sticks to flesh",
-    "fuel_thermite": "Thermite Slurry eats armor: double damage on plating",
-    "fuel_ion": "Ion Gel pops shields: more than double damage on them",
-    "fuel_napalm": "Swamp Napalm burns longest of any fuel, and hardest on meat",
-    "fuel_hooch": "Rocket Hooch hits hardest of any fuel, on everything, but runs hot and burns short",
-    "fuel_rad": "Rad Syrup hits softly at first, but its stacks grow the longer they cling",
-    "fuel_fryer": "Fryer Oil's kills drop fried cuts, which sell for more",
-}
-FUEL_ALSO = {
-    "fuel_lard": "Lard for flesh", "fuel_thermite": "Thermite for armor", "fuel_ion": "Ion Gel for shields",
-    "fuel_napalm": "Napalm for long burns", "fuel_hooch": "Rocket Hooch for the big ones",
-    "fuel_rad": "Rad Syrup for the slow glow", "fuel_fryer": "Fryer Oil for fried cuts",
-}
-DEST = {"bloat_marsh": "the Bloat Marsh", "drive_in": "the Dead Drive-In", "flesh_farms": "the Flesh Farms",
-        "food_court": "the Food Court", "fungal_bog": "the Fungal Bog", "glow_crater": "the Glow Crater",
-        "junk_bazaar": "the Junk Bazaar", "neon_strip": "the Neon Strip", "outskirts": "the Smokehouse Outskirts",
-        "reactor_row": "Reactor Row", "rust_flats": "the Rust Flats", "scrap_mountain": "Scrap Mountain",
-        "sewer_delta": "the Sewer Delta", "smelter_pits": "the Smelter Pits", "static_fields": "the Static Fields",
-        "tank_graveyard": "the Tank Graveyard"}
-
-# lane: (what it's called in a sentence, what it does in a few words)
-LANE = {
-    "bloom": ("Bloom nozzle", "twice the cone, +220% up close"),
-    "lance": ("Lance nozzle", "a narrow needle that hits harder past 450 px"),
-    "fan": ("Fan nozzle", "a wide cone, +90% on every stack"),
-    "gusher": ("Gusher line", "+35% flow"),
-    "capillary": ("Capillary line", "fewer, meaner, cooler drops"),
-    "spool": ("Spool-Up Coil", "flow climbs to x1.6 as you hold"),
-    "flash": ("Flash igniter", "+55% on every stack, shorter burns"),
-    "smoulder": ("Smoulder igniter", "burns last 60% longer"),
-    "stoker": ("Stoker igniter", "big targets take more the more they carry"),
-    "distiller": ("Distiller filter", "stack damage x1.5"),
-    "mesh": ("Coarse Mesh", "one unit in five free"),
-    "catalyst": ("Catalyst filter", "+35% vs shields and armor"),
-    "booster": ("Booster pump", "+50% pressure"),
-    "siphon": ("Siphon pump", "refills the tank at full rate while it fires"),
-    "accumulator": ("Accumulator pump", "a strong first three seconds"),
-    "vent": ("Vent Cowl", "let go above half heat for a burst"),
-    "heatsink": ("Heatsink shroud", "sheds heat 60% faster"),
-    "insulated": ("Insulated shroud", "holds 60% more heat"),
-    "rack": ("a Rack", "+1 tank mount"),
-    "carousel": ("a Carousel", "0.1 s swaps that hit 20% harder right after"),
-    "saddle": ("a Saddle Tank", "one mount, triple the capacity and regen"),
-}
+QUIP = "The exotic is the build. Accept no substitutes."
 
 
-def _and(bits: list[str]) -> str:
-    if len(bits) <= 1:
-        return "".join(bits)
-    return ", ".join(bits[:-1]) + " and " + bits[-1]
+def gd(v, ind=2):
+    if isinstance(v, str):
+        return '"' + v.replace("\\", "\\\\").replace('"', '\\"') + '"'
+    if isinstance(v, bool):
+        return "true" if v else "false"
+    if isinstance(v, (int, float)):
+        return ("%.2f" % v) if isinstance(v, float) else str(v)
+    if isinstance(v, list):
+        return "[" + ", ".join(gd(x) for x in v) + "]"
+    if isinstance(v, dict):
+        return "{" + ", ".join('"%s": %s' % (k, gd(x)) for k, x in v.items()) + "}"
+    raise TypeError(v)
 
 
-def _part(lane: str) -> str:
-    name, what = LANE[lane]
-    return f"{name} ({what})"
-
-
-def how(b: dict) -> list[str]:
-    key_slot, kid = (b["key"] or ["", ""])
-    out = []
-    flash = kid == "flashpoint"
-    out.append(SET_LINE_FLASHPOINT.get(b["set"], SET_LINE[b["set"]]) if flash else SET_LINE[b["set"]])
-    if kid:
-        out.append(KEY_LINE[kid])
-    else:
-        out.append(f"No keystone: the lab wore {SET_NAME[b['set']]} in all seven slots.")
-    first, rest = b["fuels"][0], b["fuels"][1:]
-    line = FUEL_FIRST[first] + "."
-    if rest:
-        line += " With it, " + _and([FUEL_ALSO[f] for f in rest]) + "."
-    else:
-        line += " One fuel, nothing else."
-    out.append(line + f" Home: {DEST[b['dest']]}.")
-    shape = [_part(b["lanes"][s]) for s in ("nozzle", "line", "igniter") if s != key_slot]
-    out.append(_and(shape)[0].upper() + _and(shape)[1:] + ".")
-    rig = [_part(b["lanes"][s]) for s in ("pump", "filter", "shroud") if s != key_slot]
-    line = _and(rig)[0].upper() + _and(rig)[1:] + "."
-    if key_slot != "chassis":
-        line += " Tanks: " + _part(b["lanes"]["chassis"]) + "."
-    out.append(line)
+def exotic_table() -> dict:
+    src = (ROOT / "scripts/data/exotic_table.gd").read_text()
+    out = {}
+    for m in re.finditer(r'"(exo_\w+)": \{"rule": "([^"]+)", "text": "((?:[^"\\]|\\.)*)"', src):
+        out[m.group(1)] = (m.group(2), m.group(3).replace('\\"', '"'))
     return out
 
 
-def _retire_tank_mods(pool: dict) -> None:
-    """v0.9.7: tank mods are gone: no tank-mod lane, and a keystone that sat on a tank is dropped."""
-    for b in pool.values():
-        b.pop("mod", None)
-        if b.get("key") and b["key"][0] == "tankmod":
-            b["key"] = None
+def exotic_name(xid: str) -> str:
+    words = {"lard": ["Tallow", "Drippings", "Schmaltz"], "napalm": ["Bog", "Jelly", "Swamp-King"], "thermite": ["Slag", "Crucible", "Forge-Heart"],
+             "ion": ["Static", "Capacitor", "Storm"], "hooch": ["Mash", "Moonshine", "Rocket"], "rad": ["Glowing", "Isotope", "Half-Life"],
+             "fryer": ["Batter", "Crackling", "Deep-Fry"]}
+    nouns = {"line": ["Vein", "Artery", "Aorta"], "nozzle": ["Spout", "Maw", "Throat"], "chassis": ["Cradle", "Throne", "Altar"],
+             "pump": ["Plunger", "Bellows", "Heart"], "igniter": ["Wick", "Striker", "Crown"], "filter": ["Strainer", "Sieve", "Kidney"],
+             "shroud": ["Mitt", "Mantle", "Carapace"]}
+    _, w, slot, r = xid.split("_")
+    return "%s %s" % (words[w][int(r) - 1], nouns[slot][int(r) - 1])
 
 
-def _gd(v) -> str:
-    return json.dumps(v, ensure_ascii=False)
+def make(b: dict, C: dict, X: dict) -> dict:
+    sid = b["set"]
+    s = C["sets"][sid]
+    brand, pitch = BRAND[sid]
+    xid, xslot = b["exo"]
+    rule, rtext = X[xid]
+    f0, rest = b["fuels"][0], b["fuels"][1:]
+    fname = lambda f: C["fuels"][f]["name"]
+    dest = C["destinations"][b["dest"]]["name"]
+    bal = C.get("balance", {})
+    five = ""
+    if sid in ("grease", "deep_fryer"):
+        five = " Five pieces: the FLARE-UP, a chance for a close volley to hit harder and cost no fuel."
+    elif sid in {"meltdown": 1, "tesla": 1, "boiler_room": 1, "hellmouth": 1, "glacier": 1, "slow_cooker": 1, "bandolier": 1, "moonshine_run": 1}:
+        kind = {"meltdown": "far", "tesla": "far", "boiler_room": "hot", "hellmouth": "hot", "glacier": "low", "slow_cooker": "low", "bandolier": "swap", "moonshine_run": "swap"}[sid]
+        five = " Five pieces: %s." % FIVE[kind].upper()
+    bon = s["bonus"]
+    how = ["%s set, five pieces: %s; %s; %s.%s" % (s["name"], bon["2"]["text"], bon["3"]["text"], bon["4"]["text"], five)]
+    if b.get("key"):
+        k = C["keystones"][b["key"][1]]
+        how.append("%s keystone (%s): %s. %s." % (k["name"], SLOT_NAMES[k["slot"]], k["rule"].rstrip("."), k["cost_text"].rstrip(".")))
+    else:
+        how.append("No keystone: every slot does its own lane's work.")
+    how.append("%s, the exotic (%s): %s. %s." % (exotic_name(xid), SLOT_NAMES[xslot], rule.upper(), rtext.rstrip(".")))
+    how.append("%s. With it, %s. Home: the %s." % (FUEL_LINE[f0], " and ".join(fname(f) for f in rest), dest))
+    lanes = []
+    for slot, lane in b["lanes"].items():
+        if b.get("key") and slot == b["key"][0]:
+            continue
+        a = C["archetypes"][lane]
+        lanes.append("%s %s (%s)" % (a["name"], SLOT_NAMES[slot], a["benefit"]))
+    how.append("The pieces sit on: " + ", ".join(lanes) + ".")
+    ad = {"id": b["id"], "product": "%s %s" % (brand, rule), "arch": b["arch"], "tagline": TAG[rule],
+          "pitch": "%s This one runs %s and is built around the %s." % (pitch, fname(f0), exotic_name(xid)),
+          "how": how, "set": sid, "dest": b["dest"], "fuels": b["fuels"], "lanes": b["lanes"], "key": b.get("key") or [], "aff": b["aff"],
+          "lab": float(b["lab"]), "lab5": float(b["lab5"]), "upgrade": {"exotic": xid, "gain": float(b["exo_gain"]), "quip": QUIP}}
+    return ad
 
 
-def best_mutation(gains: dict) -> tuple[str, float]:
-    if not gains:
-        return "", 0.0
-    m = max(sorted(gains), key=lambda k: gains[k])
-    return (m, float(gains[m])) if float(gains[m]) >= MIN_MUT_GAIN else ("", 0.0)
-
-
-def ad_block(bid: str, b: dict, lab: dict, muts: dict, relab: dict) -> str:
-    product, tagline, pitch, quip = ad_copy.COPY[bid]
-    L = dict(lab[bid])
-    up = dict(L.get("upgrade") or {})
-    R = relab.get(bid)
-    if R:
-        L["lab"] = R["lab"]
-        if up:
-            up["gain"] = R.get("upgrade_gain", -9.0)
-    upgrade = "{}"
-    if up.get("exotic") and float(up["gain"]) >= MIN_GAIN:
-        upgrade = '{"exotic": %s, "gain": %.2f, "quip": %s}' % (_gd(up["exotic"]), float(up["gain"]), _gd(quip))
-    lanes = ", ".join(f'"{s}": "{b["lanes"][s]}"' for s in ("line", "nozzle", "chassis", "pump", "igniter", "filter", "shroud"))
-    t = "\t\t"
-    lines = [
-        "\t{",
-        f'{t}"id": {_gd(bid)}, "product": {_gd(product)}, "arch": {_gd(b["arch"])},',
-        f'{t}"tagline": {_gd(tagline)},',
-        f'{t}"pitch": {_gd(pitch)},',
-        f'{t}"how": [',
-    ]
-    lines += [f"{t}\t{_gd(h)}," for h in how(b)]
-    lines += [
-        f"{t}],",
-        f'{t}"set": {_gd(b["set"])}, "dest": {_gd(b["dest"])}, "fuels": {_gd(b["fuels"])},',
-        f"{t}\"lanes\": {{{lanes}}},",
-        f'{t}"key": {_gd(b["key"] or [])}, "aff": {_gd(b["aff"])},',
-        f'{t}"lab": {float(L["lab"]):.2f}, "upgrade": {upgrade},',
-    ]
-    m, g = best_mutation(muts.get(bid, {}))
-    if m and R:
-        g = float(R.get("mut_gain", -9.0))
-        m = m if g >= MIN_MUT_GAIN else ""
-    if m:
-        lines.append(f'{t}"mut": ["{m}"], "mut_gain": {g:.2f},')
-    lines += [
-        "\t},",
-    ]
-    return "\n".join(lines)
-
-
-def main(lab_path: str, mut_path: str = "", relab_path: str = "") -> None:
-    pool = json.loads((HERE / "pool_v089.json").read_text())
-    _retire_tank_mods(pool)
-    lab = json.loads(Path(lab_path).read_text())
-    muts = json.loads(Path(mut_path).read_text()) if mut_path else {}
-    relab = json.loads(Path(relab_path).read_text()) if relab_path else {}
-    assert set(pool) == set(ad_copy.COPY) == set(lab), (set(pool) ^ set(ad_copy.COPY), set(pool) ^ set(lab))
-    labn = {k: float(relab[k]["lab"]) if k in relab else float(lab[k]["lab"]) for k in pool}
-    order = sorted(pool, key=lambda k: (ARCH_ORDER.index(pool[k]["arch"]), -labn[k], k))
-    block = "const ADS := [\n" + "\n".join(ad_block(k, pool[k], lab, muts, relab) for k in order) + "\n]\n"
-    gd = ROOT / "scripts/data/build_ads.gd"
-    src = gd.read_text()
-    new, n = re.subn(r"const ADS := \[\n.*?\n\]\n", lambda _: block, src, count=1, flags=re.S)
-    assert n == 1
-    gd.write_text(new)
-    ups = block.count('"upgrade": {"exotic"')
-    nm = block.count('"mut": [')
-    print(f"{len(order)} ads written, {ups} with an upgrade, {nm} with a mutation to seek")
+def main() -> None:
+    C = B.content()
+    X = exotic_table()
+    builds = json.load(open(OUT / "builds0941.json"))
+    order = ["Brawler", "Lancer", "Furnace", "Miser", "Juggler"]
+    builds.sort(key=lambda b: (order.index(b["arch"]), b["set"], b["id"]))
+    L = ["const ADS := ["]
+    for b in builds:
+        ad = make(b, C, X)
+        L.append("\t{")
+        L.append('\t\t"id": %s, "product": %s, "arch": %s,' % (gd(ad["id"]), gd(ad["product"]), gd(ad["arch"])))
+        L.append('\t\t"tagline": %s,' % gd(ad["tagline"]))
+        L.append('\t\t"pitch": %s,' % gd(ad["pitch"]))
+        L.append('\t\t"how": [')
+        for h in ad["how"]:
+            L.append("\t\t\t%s," % gd(h))
+        L.append("\t\t],")
+        L.append('\t\t"set": %s, "dest": %s, "fuels": %s,' % (gd(ad["set"]), gd(ad["dest"]), gd(ad["fuels"])))
+        L.append('\t\t"lanes": %s,' % gd(ad["lanes"]))
+        L.append('\t\t"key": %s, "aff": %s,' % (gd(ad["key"]), gd(ad["aff"])))
+        L.append('\t\t"lab": %s, "lab5": %s, "upgrade": %s,' % (gd(ad["lab"]), gd(ad["lab5"]), gd(ad["upgrade"])))
+        L.append("\t},")
+    L.append("]")
+    p = ROOT / "scripts/data/build_ads.gd"
+    src = p.read_text()
+    i = src.index("const ADS := [")
+    j = src.index("\n\n\nstatic func all()")
+    p.write_text(src[:i] + "\n".join(L) + src[j:])
+    json.dump([b["id"] for b in builds], open(OUT / "ad_ids0941.json", "w"))
+    print(len(builds), "ads written")
 
 
 if __name__ == "__main__":
-    main(sys.argv[1], sys.argv[2] if len(sys.argv) > 2 else "", sys.argv[3] if len(sys.argv) > 3 else "")
+    main()

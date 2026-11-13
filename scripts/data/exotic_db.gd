@@ -72,7 +72,7 @@ const SLOT_NOUNS := {
 	"shroud": ["Mitt", "Mantle", "Shroud"],
 }
 
-static var EXO_TIER := 5             # LAB (exotics0940): the one exotic is built on its lane's top part (was T4)
+static var EXO_TIER := 5             # v0.9.41: the one exotic is built on its lane's top part (was T4)
 static var EXOTICS := {}             # id -> {id, name, fuel, slot, rank, lane, faction, material, bonus {text, stats, mechanics, transform?}}
 static var PARTS := {}               # id -> part entry (the lane's T4 part, renamed, with "exotic")
 
@@ -174,129 +174,18 @@ static func _build() -> void:
 				PARTS[id] = p
 
 
-## A fuel bonus: {text, stats, mechanics, transform?}. F is the fuel's name in the text.
+## v0.9.41: an exotic's bonus is its rule from ExoticTable (the lab's numbers): {text, stats, mechanics, transform?}.
+## No flat stats: an exotic is its rule.
 static func _bonus(fid: String, slot: String, r: int) -> Dictionary:
-	var F: String = FUEL_WORDS[fid][1]
-	var sig := _signature(fid, slot, r)
-	if not sig.is_empty():
-		return sig
-	var tuned := _tuned(fid, slot, r)
-	if not tuned.is_empty():
-		return tuned
-	match slot:
-		"line":
-			match r:
-				# v0.8.9 (the balance pass): each with stack damage, the Aorta with a primer too
-				1: return _b("+30%% %s tank capacity and +1 %s regen/s; %s stacks +15%% damage" % [F, F, F], {"capacity_pct": 0.3, "regen_flat": 1.0, "potency_pct": 0.15})
-				2: return _b("15%% of %s units cost no fuel, and its tank refills at a quarter speed while it fires; %s stacks +20%% damage" % [F, F], {"potency_pct": 0.2}, {"free_unit": 0.15, "fire_regen": 0.25})
-				3: return _b("%s kills refill 3 units, an empty %s tank refills 40%% at once (every 20 s), and the first 60 %s units from a full tank deal +40%%; %s stacks +30%% damage" % [F, F, F, F],
-					{"potency_pct": 0.3}, {"kill_refill": 3.0, "leftovers": 0.4, "primer_units": 60, "primer_bonus": 0.4})
-		"nozzle":
-			match r:
-				1: return _b("Every %s hit also coats 1 nearby mutant" % F, {}, {"chain": 1})
-				# v0.8.9: a quarter of the stacks (was half: the Maws were the strongest exotics by far)
-				2: return _b("When a mutant burning with %s dies, its burn jumps to 2 nearby mutants (a quarter of its stacks)" % F, {}, {"spread_targets": 2, "spread_share": 0.25})
-				3: return _b("%s stacks deal +50%% on mutants outside the cone and +30%% beyond 300 px" % F, {}, {"outside_bonus": 0.5, "far_bonus": 0.3})
-		"chassis":
-			match r:
-				1: return _b("+45%% %s tank capacity" % F, {"capacity_pct": 0.45})
-				2: return _b("The %s tank refills 50%% faster" % F, {"regen_pct": 0.5})
-				3: return _b("The first 80 %s units from a full tank deal +100%%, and its tank refills twice as fast while another fires" % F, {}, {"primer_units": 80, "primer_bonus": 1.0, "inactive_regen": 1.0})
-		"pump":
-			match r:
-				1: return _b("%s stacks +15%% damage" % F, {"potency_pct": 0.15})
-				2: return _b("%s stacks +40%% damage while the gun is above 50%% heat" % F, {}, {"hot_bonus": 0.4})
-				3: return _b("Swapping to %s fires +100%% flow for 2 s; %s stacks +50%% damage" % [F, F], {"potency_pct": 0.5}, {"swap_flow": 1.0})     # v0.8.9
-		"igniter":
-			match r:
-				1: return _b("%s burns 25%% longer, and %s stacks +20%% damage while the gun is above 50%% heat" % [F, F], {"burn_pct": 0.25}, {"hot_bonus": 0.2})     # v0.8.9
-				2: return _b("Burning %s kills explode for 2 stacks (80 px)" % F, {}, {"explode_stacks": 2, "explode_radius": 80.0})
-		"filter":
-			match r:
-				1: return _b("%s +25%% vs shields and armor" % F, {"breaker_pct": 0.25})
-				2: return _b("%s deals at least x1.0 against health, shields and armor, and +25%% vs health" % F, {"mult_health_pct": 0.25}, {"pool_floor": 1.0})
-				3: return _b("%s stacks +40%% damage, and mutants burning with it die at once under 8%% health" % F, {"potency_pct": 0.4}, {"shatter": 0.08})
-		"shroud":
-			match r:
-				# v0.9.9: the one shroud exotic: a little cooler, a harder slow, and its stacks punish the slowed
-				1: return _b("%s runs 25%% cooler, mutants burning with it slow 15%%, and its stacks deal +25%% on slowed mutants" % F, {"heat_pct": -0.25}, {"chill": 0.15, "slowed_bonus": 0.25})
-				2: return _b("%s runs 40%% cooler, and mutants burning with it slow 10%%" % F, {"heat_pct": -0.4}, {"chill": 0.1})
-				3: return _b("%s runs 80%% cooler, and mutants burning with it slow 20%%" % F, {"heat_pct": -0.8}, {"chill": 0.2})
-	return _b("", {})
+	var t: Dictionary = ExoticTable.RULES.get(id_of(fid, slot, r), {})
+	if t.is_empty():
+		return _b("", {})
+	return _b("%s: %s" % [String(t["rule"]).to_upper(), t["text"]], {}, t["mechanics"], t.get("transform", {}))
 
 
-## v0.8.9 (the balance pass): one fuel's version of a generic exotic, where the lab tuned it apart
-## (Fryer Oil and Rad Syrup lift the gun's flow while loaded; Hooch and Thermite Wicks run a
-## smaller hot bonus). {} = the generic one.
-static func _tuned(fid: String, slot: String, r: int) -> Dictionary:
-	var F: String = FUEL_WORDS[fid][1]
-	match [fid, slot, r]:
-		["fuel_fryer", "line", 1], ["fuel_rad", "line", 1]:
-			return _b("+30%% %s tank capacity and +1 %s regen/s; %s stacks +15%% damage; while %s is loaded the gun's flow +6%%" % [F, F, F, F],
-				{"capacity_pct": 0.3, "regen_flat": 1.0, "potency_pct": 0.15, "flow_pct": 0.06})
-		["fuel_rad", "line", 2]:
-			return _b("15%% of %s units cost no fuel, and its tank refills at a quarter speed while it fires; %s stacks +20%% damage; while %s is loaded the gun's flow +9%%" % [F, F, F],
-				{"potency_pct": 0.2, "flow_pct": 0.09}, {"free_unit": 0.15, "fire_regen": 0.25})
-		["fuel_fryer", "line", 3]:
-			return _b("%s kills refill 3 units, an empty %s tank refills 40%% at once (every 20 s), and the first 60 %s units from a full tank deal +40%%" % [F, F, F],
-				{}, {"kill_refill": 3.0, "leftovers": 0.4, "primer_units": 60, "primer_bonus": 0.4})
-		["fuel_rad", "line", 3]:      # v0.9.9: the gun-flow extras are gone
-			return _b("%s kills refill 3 units, and an empty %s tank refills 40%% at once (every 20 s); %s stacks +30%% damage" % [F, F, F],
-				{"potency_pct": 0.3}, {"kill_refill": 3.0, "leftovers": 0.4})
-		["fuel_hooch", "igniter", 1], ["fuel_thermite", "igniter", 1]:
-			return _b("%s burns 25%% longer, and %s stacks +10%% damage while the gun is above 50%% heat" % [F, F], {"burn_pct": 0.25}, {"hot_bonus": 0.1})
-		["fuel_fryer", "igniter", 1], ["fuel_rad", "igniter", 1]:
-			return _b("%s burns 40%% longer, and its stacks deal +15%% damage; while %s is loaded the gun's flow +6%%" % [F, F],
-				{"burn_pct": 0.4, "potency_pct": 0.15, "flow_pct": 0.06})
-		["fuel_fryer", "filter", 1], ["fuel_rad", "filter", 1]:
-			return _b("%s +25%% vs shields and armor; while %s is loaded the gun's flow +6%%" % [F, F], {"breaker_pct": 0.25, "flow_pct": 0.06})
-		["fuel_rad", "pump", 2]:
-			return _b("%s stacks +20%% damage, and +25%% more while the gun is above 50%% heat" % F,
-				{"potency_pct": 0.2}, {"hot_bonus": 0.25})
-	return {}
-
-
-## Each fuel's own top-rank effects (its old 4-piece transformation, and one more).
-static func _signature(fid: String, slot: String, r: int) -> Dictionary:
-	if r != int(KEEP_RANK.get(slot, 3)) or slot == "shroud":     # v0.9.9: each signature sits on its slot's one exotic
-		return {}
-	match [fid, slot]:
-		["fuel_lard", "igniter"]:
-			return _b("GREASE BOMB: burning Lard kills explode for 3 stacks in a wide blast (100 px); Lard stacks +40% damage", {"potency_pct": 0.4},
-				{"explode_stacks": 3, "explode_radius": 100.0}, {"name": "Grease Bomb", "color": "ffe080", "heat_mult": 1.0})
-		["fuel_lard", "line"]:
-			return _b("LEFTOVERS: an empty Lard tank refills 50% at once (every 20 s); Lard stacks +50% damage", {"potency_pct": 0.5}, {"leftovers": 0.5})
-		["fuel_napalm", "igniter"]:
-			return _b("FROST NAPALM: Napalm runs 50% cooler, and mutants burning with it slow 15%", {}, {"chill": 0.15},
-				{"name": "Frost Napalm", "color": "9fe8ff", "heat_mult": 0.5})
-		["fuel_napalm", "nozzle"]:
-			return _b("STICKY RAIN: Napalm kills leave a burning puddle (1 stack a tick for 2 s, 70 px); Napalm stacks +40% outside the cone", {},
-				{"cloud_stacks": 1, "cloud_seconds": 2.0, "cloud_radius": 70.0, "outside_bonus": 0.4})
-		["fuel_thermite", "igniter"]:
-			return _b("MOLTEN SLAG: Thermite kills leave a burning pool (2 stacks a tick for 1.5 s, 60 px); Thermite +30% vs armor", {"mult_armor_pct": 0.3},
-				{"cloud_stacks": 2, "cloud_seconds": 1.5, "cloud_radius": 60.0}, {"name": "Molten Slag", "color": "ff5020", "heat_mult": 1.0})
-		["fuel_thermite", "filter"]:
-			return _b("SLAG CUTTER: Thermite +60% vs shields and armor, and mutants burning with it die at once under 10% health", {"breaker_pct": 0.6}, {"shatter": 0.1})
-		["fuel_ion", "igniter"]:
-			return _b("ARC GEL: every Ion Gel hit chains to 3 nearby mutants, and breaking a shield stuns for 1 s; Ion Gel stacks +40% damage", {"potency_pct": 0.4},
-				{"chain": 3, "stun_on_shield_break": 1.0}, {"name": "Arc Gel", "color": "b8f8ff", "heat_mult": 1.0})
-		["fuel_ion", "filter"]:
-			return _b("OVERLOAD: Ion Gel +80% vs shields, and breaking a shield stuns for 1.5 s", {"mult_shield_pct": 0.8}, {"stun_on_shield_break": 1.5})
-		["fuel_hooch", "igniter"]:
-			return _b("STILL HOT: Hooch units also apply a stack of the fuel fired before them; Hooch stacks +60% damage", {"potency_pct": 0.6},
-				{"still_hot": 1.0}, {"name": "Smuggler's Hooch", "color": "e8e0b0", "heat_mult": 1.0})
-		["fuel_hooch", "shroud"]:
-			return _b("PRESSURE COOKER: with Hooch loaded, reaching 100% heat starts 3 s with no overheat damage and +50% flow, then heat drops to 0 (once per 45 s); Hooch runs 20% cooler", {"heat_pct": -0.2},
-				{"pressure_cooker": 1.0})
-		["fuel_rad", "igniter"]:
-			return _b("CRITICAL MASS: a mutant carrying 100+ Rad stacks takes +50% from every burn, and Rad Syrup ages 50% faster; Rad Syrup stacks +40% damage", {"potency_pct": 0.4},
-				{"critical_mass": 100, "age_speed": 0.5}, {"name": "Hot Syrup", "color": "b6ff3a", "heat_mult": 1.0})
-		["fuel_fryer", "igniter"]:
-			return _b("BATTERED: mutants within 220 px take +1.2% per stack on them (up to +70%), and Fryer Oil's fried cuts sell for +50% (not +25%); Fryer Oil stacks +30% damage", {"potency_pct": 0.3},
-				{"battered": 0.012, "battered_cap": 0.7, "battered_range": 220.0, "fried": 0.5}, {"name": "Batter", "color": "ffb347", "heat_mult": 1.0})
-		["fuel_fryer", "nozzle"]:
-			return _b("SPLATTER: Fryer Oil stacks +80% within 220 px of the muzzle", {}, {"near_pct": 0.8, "near_range": 220.0})
-	return {}
+## The rule's name ("Plague", "EMP"), "" for an unknown id.
+static func rule_name(id: String) -> String:
+	return String(ExoticTable.RULES.get(id, {}).get("rule", ""))
 
 
 static func _b(text: String, stats: Dictionary, mechanics: Dictionary = {}, transform: Dictionary = {}) -> Dictionary:

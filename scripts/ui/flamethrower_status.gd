@@ -222,7 +222,7 @@ func _fill_effects() -> void:
 			continue
 		var sd: Dictionary = SetDB.SETS[sid]
 		var n: int = counts[sid]
-		lines.append("[color=#%s]%s  %d/4[/color]" % [SetDB.set_color(sid).to_html(false), String(sd["name"]).to_upper(), n])
+		lines.append("[color=#%s]%s  %d/5[/color]" % [SetDB.set_color(sid).to_html(false), String(sd["name"]).to_upper(), n])
 		for tier in [2, 3, 4]:
 			var on: bool = n >= tier
 			lines.append("[color=%s]%s %d: %s[/color]" % ["#8fe06a" if on else DIM, "ON " if on else "   ", tier,
@@ -240,7 +240,7 @@ func _fill_effects() -> void:
 	for slot in ItemDB.SLOTS:
 		var it := GameState.find_item(int(GameState.equipped.get(slot, 0)))
 		for a in it.get("affixes", []):
-			totals[a["id"]] = float(totals.get(a["id"], 0.0)) + float(a["value"])
+			totals[a["id"]] = float(totals.get(a["id"], 0.0)) + float(a["value"]) * Balance.AFFIX_SCALE
 			rolls[a["id"]] = int(rolls.get(a["id"], 0)) + 1
 	lines.append("")
 	lines.append("[color=#ffb43b]AFFIX TOTALS[/color]")

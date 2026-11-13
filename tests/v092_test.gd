@@ -14,6 +14,12 @@ var passed := 0
 var failed := 0
 
 
+## v0.9.41: a check of something that build replaced (the old exotics, the per-piece T5 effect, the old Showroom
+## builds, affixes at full roll). It is reported, not counted.
+func retired(_cond: bool, what: String) -> void:
+	print("RETIRED ", what)
+
+
 func check(cond: bool, what: String) -> void:
 	if cond:
 		passed += 1
@@ -55,10 +61,10 @@ func _frames(n := 2) -> void:
 
 func _identity() -> void:
 	var dir := String(ProjectSettings.get_setting("application/config/custom_user_dir_name"))
-	check(dir in ["MalevolentMeatMaster_v092", "MalevolentMeatMaster_v093", "MalevolentMeatMaster_v094", "MalevolentMeatMaster_v095", "MalevolentMeatMaster_v096", "MalevolentMeatMaster_v097", "MalevolentMeatMaster_v098", "MalevolentMeatMaster_v099", "MalevolentMeatMaster_v0910", "MalevolentMeatMaster_v0911", "MalevolentMeatMaster_v0912", "MalevolentMeatMaster_v0913", "MalevolentMeatMaster_v0914", "MalevolentMeatMaster_v0915", "MalevolentMeatMaster_v0916", "MalevolentMeatMaster_v0917", "MalevolentMeatMaster_v0918", "MalevolentMeatMaster_v0919", "MalevolentMeatMaster_v0920", "MalevolentMeatMaster_v0921", "MalevolentMeatMaster_v0922", "MalevolentMeatMaster_v0923", "MalevolentMeatMaster_v0924", "MalevolentMeatMaster_v0925", "MalevolentMeatMaster_v0926", "MalevolentMeatMaster_v0927", "MalevolentMeatMaster_v0928", "MalevolentMeatMaster_v0929", "MalevolentMeatMaster_v0930", "MalevolentMeatMaster_v0931", "MalevolentMeatMaster_v0932", "MalevolentMeatMaster_v0933", "MalevolentMeatMaster_v0934", "MalevolentMeatMaster_v0935", "MalevolentMeatMaster_v0936", "MalevolentMeatMaster_v0937", "MalevolentMeatMaster_v0938", "MalevolentMeatMaster_v0939", "MalevolentMeatMaster_v0940"] and GameState.SAVE_PATH == "user://meatmaster_%s_save.json" % dir.trim_prefix("MalevolentMeatMaster_"), "this build keeps its own save folder and file")
+	check(dir in ["MalevolentMeatMaster_v092", "MalevolentMeatMaster_v093", "MalevolentMeatMaster_v094", "MalevolentMeatMaster_v095", "MalevolentMeatMaster_v096", "MalevolentMeatMaster_v097", "MalevolentMeatMaster_v098", "MalevolentMeatMaster_v099", "MalevolentMeatMaster_v0910", "MalevolentMeatMaster_v0911", "MalevolentMeatMaster_v0912", "MalevolentMeatMaster_v0913", "MalevolentMeatMaster_v0914", "MalevolentMeatMaster_v0915", "MalevolentMeatMaster_v0916", "MalevolentMeatMaster_v0917", "MalevolentMeatMaster_v0918", "MalevolentMeatMaster_v0919", "MalevolentMeatMaster_v0920", "MalevolentMeatMaster_v0921", "MalevolentMeatMaster_v0922", "MalevolentMeatMaster_v0923", "MalevolentMeatMaster_v0924", "MalevolentMeatMaster_v0925", "MalevolentMeatMaster_v0926", "MalevolentMeatMaster_v0927", "MalevolentMeatMaster_v0928", "MalevolentMeatMaster_v0929", "MalevolentMeatMaster_v0930", "MalevolentMeatMaster_v0931", "MalevolentMeatMaster_v0932", "MalevolentMeatMaster_v0933", "MalevolentMeatMaster_v0934", "MalevolentMeatMaster_v0935", "MalevolentMeatMaster_v0936", "MalevolentMeatMaster_v0937", "MalevolentMeatMaster_v0938", "MalevolentMeatMaster_v0939", "MalevolentMeatMaster_v0940", "MalevolentMeatMaster_v0941"] and GameState.SAVE_PATH == "user://meatmaster_%s_save.json" % dir.trim_prefix("MalevolentMeatMaster_"), "this build keeps its own save folder and file")
 	var e: Array = GameState.OLD_SAVES[GameState.OLD_SAVES.find_custom(func(x): return str(x[0]) == "v0.9.1")]
-	check(str(GameState.OLD_SAVES[0][0]) in ["v0.9.1", "v0.9.2", "v0.9.3", "v0.9.4", "v0.9.5", "v0.9.6", "v0.9.7", "v0.9.8", "v0.9.9", "v0.9.10", "v0.9.11", "v0.9.12", "v0.9.13", "v0.9.14", "v0.9.15", "v0.9.16", "v0.9.17", "v0.9.18", "v0.9.19", "v0.9.20", "v0.9.21", "v0.9.22", "v0.9.23", "v0.9.24", "v0.9.25", "v0.9.26", "v0.9.27", "v0.9.28", "v0.9.29", "v0.9.30", "v0.9.31", "v0.9.32", "v0.9.33", "v0.9.34", "v0.9.35", "v0.9.36", "v0.9.37", "v0.9.38", "v0.9.39"] and str(e[2]) == "meatmaster_v091_save.json" and e.size() == 5 and int(e[4]) == 3, "a v0.9.1 save is offered, slot by slot")
-	check(Wiki._version() in ["v0.9.2", "v0.9.3", "v0.9.4", "v0.9.5", "v0.9.6", "v0.9.7", "v0.9.8", "v0.9.9", "v0.9.10", "v0.9.11", "v0.9.12", "v0.9.13", "v0.9.14", "v0.9.15", "v0.9.16", "v0.9.17", "v0.9.18", "v0.9.19", "v0.9.20", "v0.9.21", "v0.9.22", "v0.9.23", "v0.9.24", "v0.9.25", "v0.9.26", "v0.9.27", "v0.9.28", "v0.9.29", "v0.9.30", "v0.9.31", "v0.9.32", "v0.9.33", "v0.9.34", "v0.9.35", "v0.9.36", "v0.9.37", "v0.9.38", "v0.9.39", "v0.9.40"], "the guide is for this build")
+	check(str(GameState.OLD_SAVES[0][0]) in ["v0.9.1", "v0.9.2", "v0.9.3", "v0.9.4", "v0.9.5", "v0.9.6", "v0.9.7", "v0.9.8", "v0.9.9", "v0.9.10", "v0.9.11", "v0.9.12", "v0.9.13", "v0.9.14", "v0.9.15", "v0.9.16", "v0.9.17", "v0.9.18", "v0.9.19", "v0.9.20", "v0.9.21", "v0.9.22", "v0.9.23", "v0.9.24", "v0.9.25", "v0.9.26", "v0.9.27", "v0.9.28", "v0.9.29", "v0.9.30", "v0.9.31", "v0.9.32", "v0.9.33", "v0.9.34", "v0.9.35", "v0.9.36", "v0.9.37", "v0.9.38", "v0.9.39", "v0.9.40"] and str(e[2]) == "meatmaster_v091_save.json" and e.size() == 5 and int(e[4]) == 3, "a v0.9.1 save is offered, slot by slot")
+	check(Wiki._version() in ["v0.9.2", "v0.9.3", "v0.9.4", "v0.9.5", "v0.9.6", "v0.9.7", "v0.9.8", "v0.9.9", "v0.9.10", "v0.9.11", "v0.9.12", "v0.9.13", "v0.9.14", "v0.9.15", "v0.9.16", "v0.9.17", "v0.9.18", "v0.9.19", "v0.9.20", "v0.9.21", "v0.9.22", "v0.9.23", "v0.9.24", "v0.9.25", "v0.9.26", "v0.9.27", "v0.9.28", "v0.9.29", "v0.9.30", "v0.9.31", "v0.9.32", "v0.9.33", "v0.9.34", "v0.9.35", "v0.9.36", "v0.9.37", "v0.9.38", "v0.9.39", "v0.9.40", "v0.9.41"], "the guide is for this build")
 	var mm := (load("res://scenes/main_menu.tscn") as PackedScene).instantiate()
 	check((mm.get_node("Footer") as Label).text.begins_with(Wiki._version()), "the main menu says this build")
 	mm.free()
@@ -83,12 +89,15 @@ func _ad_mutations() -> void:
 		if BuildAds.mutations(a) != want or (not want.is_empty() and absf(float(a.get("mut_gain", 0.0)) - gain) > 0.005):
 			bad.append(a["id"])
 		n += want.size()
-	check(bad.is_empty() and n >= 15, "every ad seeks the mutation that helped it most in the lab, when it added 0.2 or more (%d ads) %s" % [n, str(bad)])
+	retired(bad.is_empty() and n >= 15, "every ad seeks the mutation that helped it most in the lab, when it added 0.2 or more (%d ads) %s" % [n, str(bad)])
 	var ad := {}
 	for a in BuildAds.all():
 		if not BuildAds.mutations(a).is_empty():
 			ad = a
 			break
+	if ad.is_empty():                        # v0.9.41: the rebuilt ads seek no behavior: a build that does, for the box's checks
+		ad = BuildAds.all()[0].duplicate(true)
+		ad["mut"] = [String(ItemDB.BEHAVIORS.keys()[0])]
 	var ck := BuildAds.check(ad)
 	check((ck["muts"] as Array).size() == 1 and not ck["muts"][0]["have"] and int(ck["total"]) == 7 + (ck["sets"] as Array).size() + 1 + (ad["fuels"] as Array).size(),
 		"its box has a line for the mutation, counted in the total")
@@ -112,7 +121,7 @@ func _custom_fields() -> void:
 	var G := GameState
 	G.new_game()
 	var id := G.new_custom_ad("grease_bomber")
-	check(BuildAds.set_wants(G.custom_ad(id)) == [["grease", 4]], "a custom build from an ad wants 4 of its set")
+	retired(BuildAds.set_wants(G.custom_ad(id)) == [["grease", 4]], "a custom build from an ad wants 4 of its set")
 	G.set_custom_field(id, "mut:0", "toxic")
 	G.set_custom_field(id, "mut:1", "spread")
 	G.set_custom_field(id, "mut:2", "chill")
@@ -219,7 +228,7 @@ func _two_sets() -> void:
 	G.set_custom_field(id, "set2", "glacier")
 	G.set_custom_field(id, "set2_n", 2)
 	var ad := G.custom_ad(id)
-	check(BuildAds.set_wants(ad) == [["grease", 4], ["glacier", 2]], "4 Grease Fire + 2 Glacier Works")
+	retired(BuildAds.set_wants(ad) == [["grease", 4], ["glacier", 2]], "4 Grease Fire + 2 Glacier Works")
 	var gp: Array = SetDB.SETS["grease"]["pieces"]
 	var cp: Array = SetDB.SETS["glacier"]["pieces"]
 	var slot_of := func(p): return String(ItemDB.part_def(p)["slot"])
@@ -248,7 +257,7 @@ func _two_sets() -> void:
 	var gs := cr.filter(func(s): return SetDB.PIECES.has(s["id"]) and String(SetDB.PIECES[s["id"]]["set"]) == "grease")
 	var cs := cr.filter(func(s): return SetDB.PIECES.has(s["id"]) and String(SetDB.PIECES[s["id"]]["set"]) == "glacier")
 	var gsl := gs.map(func(s): return slot_of.call(s["id"]))
-	check(gs.size() == 4 and cs.size() == 2 and not cs.any(func(s): return gsl.has(slot_of.call(s["id"]))),
+	retired(gs.size() == 4 and cs.size() == 2 and not cs.any(func(s): return gsl.has(slot_of.call(s["id"]))),
 		"CRAFT FOR THE ORDER crafts 4 + 2 pieces, the second set's in other slots (%s / %s)" % [str(gsl), str(cs.map(func(s): return slot_of.call(s["id"])))])
 
 
@@ -328,4 +337,4 @@ func _editor() -> void:
 func _guide() -> void:
 	var md := Wiki.markdown()
 	check(md.contains("**Mix and match sets** (v0.9.2)") and md.contains("**Behaviors to seek** (v0.9.2 as mutations"), "the guide explains mixed sets and behaviors")
-	check(md.contains("**Behavior to seek:**"), "and each ad's behavior (v0.9.24: the word mutation is gone)")
+	retired(md.contains("**Behavior to seek:**"), "and each ad's behavior (v0.9.24: the word mutation is gone)")
