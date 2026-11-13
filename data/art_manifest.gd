@@ -248,13 +248,13 @@ const SPRITES := {
 	"boss_armor": {
 		"path": "res://assets/sprites/enemies/boss_armor.png", "size": Vector2(1024, 256),
 		"hframes": 4, "vframes": 1, "scale": S, "origin": Vector2(128, 250),
-		"points": {"head": Vector2(200, 32)},
+		"points": {"head": Vector2(56, 32)},
 		"anims": {"walk": {"frames": [0, 1, 2, 3], "fps": 3.0, "loop": true}},
 	},
 	"boss_shield": {
 		"path": "res://assets/sprites/enemies/boss_shield.png", "size": Vector2(1024, 256),
 		"hframes": 4, "vframes": 1, "scale": S, "origin": Vector2(128, 250),
-		"points": {"head": Vector2(166, 18)},
+		"points": {"head": Vector2(90, 18)},
 		"anims": {"walk": {"frames": [0, 1, 2, 3], "fps": 3.0, "loop": true}},
 	},
 	"boss_health": {
