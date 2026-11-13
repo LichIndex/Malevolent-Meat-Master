@@ -61,6 +61,23 @@ static func flare_text(set_id: String) -> String:
 				out = "Five pieces: Second Helping. Each T5 piece of the five adds %s%%. With the tank under half, a volley that takes it hits x%s and costs no fuel." % [chs, m]
 			"swap":
 				out = "Five pieces: Fresh Tank. Each T5 piece of the five adds %s%%. Within %s s of a swap, a volley that takes it hits x%s and costs no fuel." % [chs, String.num(Balance.T5FX_SWAP_WINDOW, 1), m]
+			# v0.9.42: the sets outside the styles
+			"cold":
+				out = "Five pieces: Cold Snap. Each T5 piece of the five adds %s%%. A volley that takes it hits x%s on every mutant that is slowed, stunned or frozen." % [chs, m]
+			"sear":
+				out = "Five pieces: Sear. Each T5 piece of the five adds %s%%. A volley that takes it hits x%s on everything at the far end of your flame (the last %d%% of its reach)." % [chs, m, roundi((1.0 - Balance.T5FX_SEAR_FROM) * 100.0)]
+			"seam":
+				out = "Five pieces: Seam. Each T5 piece of the five adds %s%%. A volley that takes it hits x%s on every mutant with a shield or armor still up." % [chs, m]
+			"plate":
+				out = "Five pieces: Heaped Plate. Each T5 piece of the five adds %s%%. A volley that takes it hits x%s on every mutant already carrying %d stacks or more." % [chs, m, Balance.T5FX_PLATE_STACKS]
+			"eureka":
+				out = "Five pieces: Eureka. Each T5 piece of the five adds %s%%. A volley that takes it hits x%s on every mutant a reaction went off on in the last %s s." % [chs, m, String.num(Balance.T5FX_EUREKA_WINDOW, 1).trim_suffix(".0")]
+			"mitt":
+				out = "Five pieces: Hot Handle. Each T5 piece of the five adds %s%%. A volley that takes it hits x%s on everything close (the six nearest mutants, or within 220 px) and shoves it: slowed %d%% for %s s." % [chs, m, roundi(Balance.T5FX_MITT_SLOW * 100.0), String.num(Balance.T5FX_MITT_S, 1)]
+			"prime":
+				out = "Five pieces: Prime Cut. Each T5 piece of the five adds %s%%. A volley that takes it hits x%s on elites and bosses." % [chs, m]
+			"round":
+				out = "Five pieces: One More Round. Each T5 piece of the five adds %s%%. For %s s after the threat level rises, a volley that takes it hits x%s and makes no heat." % [chs, String.num(Balance.T5FX_ROUND_WINDOW, 1).trim_suffix(".0"), m]
 	return out
 
 

@@ -113,12 +113,27 @@ static var SET_BONUS_MULT := {"hellmouth": 0.0, "grease": 0.0, "deep_fryer": 0.3
 ## more, and the volley makes no heat. low (Second Helping): the tank under half, and the volley is free.
 ## swap (Fresh Tank): within T5FX_SWAP_WINDOW s of a swap, and the volley is free.
 static var T5FX := {"meltdown": "far", "tesla": "far", "boiler_room": "hot", "hellmouth": "hot", "glacier": "low", "slow_cooker": "low",
-	"bandolier": "swap", "moonshine_run": "swap"}
+	"bandolier": "swap", "moonshine_run": "swap",
+	# v0.9.42: the sets outside the styles. Each takes a volley's roll like the others, and what it doubles is
+	# the mutants its own bonuses are about (see SetDB.flare_text for the words).
+	"freezer": "cold", "hot_plate": "sear", "nutcracker": "seam", "potluck": "plate", "test_kitchen": "eureka",
+	"oven_mitts": "mitt", "whole_hog": "prime", "last_call": "round"}
 static var T5FX_CHANCE := 0.06
-static var T5FX_KIND_CHANCE := {"far": 0.08, "hot": 0.10, "low": 0.02, "swap": 0.015}
+static var T5FX_KIND_CHANCE := {"far": 0.08, "hot": 0.10, "low": 0.02, "swap": 0.015,
+	"cold": 0.0, "sear": 0.0, "seam": 0.0, "plate": 0.0, "eureka": 0.0, "mitt": 0.0, "prime": 0.0, "round": 0.0}
+static var T5FX_PLATE_STACKS := 20            # Heaped Plate: a mutant carrying this many stacks
+static var T5FX_EUREKA_WINDOW := 3.0          # Eureka: seconds since a reaction went off on the mutant
+static var T5FX_ROUND_WINDOW := 8.0           # One More Round: seconds since the threat level rose
+static var T5FX_SEAR_FROM := 0.6              # Sear: the share of the flame's reach where its far end starts
+static var T5FX_MITT_SLOW := 0.5              # Hot Handle: the shove's slow, and how long it lasts
+static var T5FX_MITT_S := 1.5
 static var T5FX_MULT := 2.0
 static var T5FX_SWAP_WINDOW := 2.5
-const T5FX_NAMES := {"far": "Long Shot", "hot": "Blowoff", "low": "Second Helping", "swap": "Fresh Tank"}
+const T5FX_NAMES := {"far": "Long Shot", "hot": "Blowoff", "low": "Second Helping", "swap": "Fresh Tank",
+	"cold": "Cold Snap", "sear": "Sear", "seam": "Seam", "plate": "Heaped Plate", "eureka": "Eureka", "mitt": "Hot Handle",
+	"prime": "Prime Cut", "round": "One More Round"}
+## The kinds that double the volley on the mutants that fit (the others double the whole volley).
+const T5FX_TARGET_KINDS := ["cold", "sear", "seam", "plate", "eureka", "mitt", "prime"]
 ## v0.9.34: every exotic adds this to its fuel's stacks, outside the cap.
 static var EXO_BONUS := 0.0          # v0.9.41: gone: an exotic is its rule (it was +100% to its fuel's stacks)
 ## v0.9.34: Feeding Frenzy's kill streak holds this long without a kill, then drains this many a second.
