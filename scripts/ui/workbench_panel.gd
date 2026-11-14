@@ -384,7 +384,7 @@ func refine_mutate(kit: PanelKit, it: Dictionary) -> void:
 		kit.action(bl, GameState.mutate_cost(it), _mutate.bind(uid))
 		_favor_action(kit, it, "BEHAVIOR FOR %s FAVOR", true, _favor_mutate.bind(uid))
 	else:
-		kit.note("BEHAVIOR (REROLL IT WITH CHEMICALS) NEEDS MUTATED QUALITY OR BETTER.")
+		kit.note("BEHAVIOR: A STARTER PART (TIER 0) HAS NO BEHAVIOR SLOT. ANY PART FROM TIER 1 UP HAS ONE, EXOTICS TOO.")
 
 
 ## v0.8.2: TEMPER (+1 to +10) on Malevolent T4 parts.
