@@ -31,11 +31,13 @@ func _ready() -> void:
 
 
 func _identity() -> void:
-	check(String(ProjectSettings.get_setting("application/config/name")).ends_with("v0.9.45"), "the build calls itself v0.9.45")
+	# (v0.9.46: written so it holds for this build and the ones after)
+	var v := String(ProjectSettings.get_setting("application/config/name")).get_slice(" v", 1).split(".")
+	check(v.size() == 3 and int(v[0]) * 10000 + int(v[1]) * 100 + int(v[2]) >= 945, "the build is v0.9.45 or later")
 	var dir := String(ProjectSettings.get_setting("application/config/custom_user_dir_name"))
-	check(dir == "MalevolentMeatMaster_v0945" and GameState.SAVE_PATH == "user://meatmaster_v0945_save.json", "this build keeps its own save folder and file")
-	check(str(GameState.OLD_SAVES[0][0]) == "v0.9.44", "a v0.9.44 save is offered first")
-	check(Wiki._version() == "v0.9.45" and Wiki.markdown().contains("The mutants recast (v0.9.45)"), "the guide is for this build and says the cast is new")
+	check(dir.begins_with("MalevolentMeatMaster_v") and GameState.SAVE_PATH == "user://meatmaster_%s_save.json" % dir.trim_prefix("MalevolentMeatMaster_"), "this build keeps its own save folder and file")
+	check(GameState.OLD_SAVES.any(func(e): return str(e[0]) == "v0.9.44"), "a v0.9.44 save is offered")
+	check(Wiki.markdown().contains("The mutants recast (v0.9.45)"), "the guide says the cast is new")
 
 
 func _cast() -> void:

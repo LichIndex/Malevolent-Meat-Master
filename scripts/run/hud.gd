@@ -752,7 +752,7 @@ func show_result(r: Dictionary) -> void:
 		lines.append(dim % "SALVAGE" + salvage_summary(kept_items if not kept_items.is_empty() else r.get("salvage", []), names.size())
 			+ ("" if extracted else "  [color=%s](LOST)[/color]" % bad))
 	if extracted and int(filt.get("n", 0)) > 0:
-		lines.append(dim % ("NO ORDER WANTED" if GameState.scrap_unwanted_on() else "LOOT FILTER") + "[color=#a8977c]scrapped %d for %s[/color]" % [int(filt["n"]), GameState.gains_text(filt).to_lower()])
+		lines.append(dim % (String(GameState.filter_for()["name"])) + "[color=#a8977c]scrapped %d for %s[/color]" % [int(filt["n"]), GameState.gains_text(filt).to_lower()])
 	if int(r.get("overflow", 0)) > 0:                     # v0.8.2: storage caps apply to run loot
 		lines.append(dim % "STORAGE FULL" + "[color=#a8977c]sold what didn't fit for %s (build the Shed and Pantry higher to keep more)[/color]" % UITheme.money(int(r["overflow"])))
 	if String(r.get("feast", "")) != "":                  # v0.8.2

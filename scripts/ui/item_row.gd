@@ -157,6 +157,9 @@ func _build(it: Dictionary, pressed: bool, opts: Dictionary) -> void:
 	if GameState.is_locked(it):
 		_mark_icon("locked", "icon_lock")
 		said.append("Locked")
+	if LootRules.MARKS.has(String(it.get("mark", ""))):       # v0.9.46: a filter rule's mark
+		_mark_text("tag", "■", Color(String(LootRules.MARKS[String(it["mark"])])))
+		said.append("Marked %s" % String(it["mark"]))
 	var tip := "%s\n%s · %s · %s" % [GameState.item_name(it), ItemDB.SLOT_NAMES.get(slot, slot), GameState.tier_text(it), _detail(it).capitalize()]
 	if not said.is_empty():
 		tip += "\n" + " · ".join(PackedStringArray(said))

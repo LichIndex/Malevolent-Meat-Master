@@ -18,7 +18,7 @@ var _sel := {"kind": "slot", "slot": "line"}
 var _filter_ids := ["", "line", "nozzle", "chassis", "pump", "igniter", "filter", "shroud", "set"]
 var _filter_i := 0
 var _show: OptionButton              # v0.6.7: all / unequipped / equipped / locked / fails the loot filter (v0.7.0: / on the crew)
-var _show_ids := ["all", "unequipped", "equipped", "locked", "unlocked", "exotic", "keystone", "filtered", "unwanted"]     # (v0.9.29: ON THE CREW is gone; cats wear no parts)     # v0.9.7: + unlocked, exotics, keystones; v0.9.17: + no order wants
+var _show_ids := ["all", "unequipped", "equipped", "locked", "unlocked", "exotic", "keystone", "filtered", "unwanted", "search"]     # (v0.9.29: ON THE CREW is gone; cats wear no parts)     # v0.9.7: + unlocked, exotics, keystones; v0.9.17: + no order wants
 var _show_i := 0
 var _tier: OptionButton
 const TIER_SETS := [[], [0], [1], [2], [3], [4], [0, 1, 2], [0, 1, 2, 3]]
@@ -81,7 +81,7 @@ func _ready() -> void:
 	var mh := HBoxContainer.new()
 	mh.add_theme_constant_override("separation", 3)
 	mid.add_child(mh)
-	_show = _dropdown(["ALL PARTS", "UNEQUIPPED", "EQUIPPED", "LOCKED", "UNLOCKED", "EXOTICS", "KEYSTONES", "FAILS LOOT FILTER", "NO ORDER WANTS"], 1.4)
+	_show = _dropdown(["ALL PARTS", "UNEQUIPPED", "EQUIPPED", "LOCKED", "UNLOCKED", "EXOTICS", "KEYSTONES", "FAILS LOOT FILTER", "NO ORDER WANTS", "MATCHES THE SEARCH"], 1.4)
 	_show.tooltip_text = "Which parts the list shows. UNEQUIPPED: worn by nobody (not you, not the crew). UNLOCKED: not locked by you or an order. FAILS LOOT FILTER shows what your loot filter would scrap, NO ORDER WANTS what no order on any list wants: clean the stash with SCRAP SHOWN."
 	_show.item_selected.connect(func(i):
 		_show_i = i
@@ -325,9 +325,10 @@ func _item_matches_filter(it: Dictionary) -> bool:
 			if not ItemDB.part_def(String(it.get("base", ""))).has("keystone"):
 				return false
 		"filtered":
-			var lf: Dictionary = GameState.loot_filter.duplicate()
-			lf["on"] = true
-			if GameState.loot_keeps(it, lf):
+			if not GameState.fails_filter(it, _edit_filter):
+				return false
+		"search":                                # v0.9.46: the same conditions as a filter rule
+			if not GameState.stash_matches(it):
 				return false
 		"unwanted":                              # v0.9.17: what SCRAP WHAT NO ORDER WANTS would take
 			if not GameState.unwanted_parts().any(func(u): return int(u["uid"]) == int(it["uid"])):
@@ -534,6 +535,12 @@ func _item_details(it: Dictionary) -> void:
 	lk.tooltip_text = "A locked part can't be scrapped, broken down or mass-scrapped. You can still wear, refine and re-forge it. Space does the same."
 	lk.pressed.connect(_toggle_lock.bind(int(it["uid"])))
 	row.add_child(lk)
+	var mks := [""] + LootRules.MARKS.keys()                   # v0.9.46: a mark, as a filter rule can put on
+	var mkd := _dropdown(mks.map(func(m): return "NO MARK" if m == "" else "MARK: " + String(m).to_upper()), 1.0)
+	mkd.name = "MarkPick"
+	mkd.select(maxi(0, mks.find(String(it.get("mark", "")))))
+	mkd.item_selected.connect(func(mi): GameState.set_mark(int(it["uid"]), mks[mi]))
+	_details.add_child(mkd)
 	var locked := GameState.in_loadout(int(it["uid"]))
 	if not cat.is_empty():
 		pass                          # (said above: a part on the crew can't be scrapped)
@@ -915,10 +922,362 @@ func _toggle_lock(uid: int) -> void:
 
 
 # ----------------------------------------------------------------------- v0.6.7: loot filter
+var _edit_filter := ""                # v0.9.46: the filter the panel edits ("" = the one your runs use)
+var _edit_rule := -1                  # the rule that is open
+var _replay := {}                     # the last replay shown
+var _paste: LineEdit
+
+
 func _loot_details() -> void:
+	var G := GameState
+	if _edit_filter == "" or str(G.filter_named(_edit_filter)["name"]) != _edit_filter:
+		_edit_filter = str(G.filter_use["mine"])
+	var cur := G.filter_named(_edit_filter)
+	_details.header("Loot filter", UITheme.ACCENT, "icon_crate", "rules: the first one a part matches decides; what is not kept is scrapped on the way home")
+	# which filter, and who uses which
+	var names := G.all_filters().map(func(f): return str(f["name"]))
+	_details.note("EDITING", UITheme.ACCENT)
+	var pick := _dropdown(names, 1.0)
+	pick.name = "FilterPick"
+	pick.select(maxi(0, names.find(_edit_filter)))
+	pick.item_selected.connect(func(i):
+		_edit_filter = names[i]
+		_edit_rule = -1
+		_refresh_details())
+	_details.add_child(pick)
+	for src in G.LOOT_SOURCES:
+		var row := HBoxContainer.new()
+		row.add_theme_constant_override("separation", 4)
+		_details.add_child(row)
+		var lb := UITheme.label(str(G.LOOT_SOURCE_NAMES[src]) + " USE", 13, UITheme.TEXT_DIM)
+		lb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		row.add_child(lb)
+		var dd := _dropdown(names, 1.2)
+		dd.name = "Use_" + src
+		dd.select(maxi(0, names.find(str(G.filter_use[src]))))
+		dd.item_selected.connect(func(i): G.set_filter_use(src, names[i]))
+		row.add_child(dd)
+	_details.note(LootRules.filter_text(cur).to_upper(), UITheme.GOOD)
+	_details.note("A CRAFTED T5 PART AND THE FIRST COPY OF A KEYSTONE OR AN EXOTIC ARE ALWAYS KEPT. EXTRA COPIES FOLLOW THE RULES.")
+	_loot_rules(cur)
+	if cur.has("panel"):
+		_details.sep()
+		_details.note("THE SWITCHES (THEY WRITE THE RULES MARKED *)", UITheme.ACCENT)
+		_loot_switches()
+	_details.sep()
+	_loot_tools(cur)
+
+
+func _mini(t: String, cb: Callable, tip := "") -> Button:
+	var b := UITheme.button(t)
+	b.custom_minimum_size = Vector2(30, 28)
+	b.add_theme_font_size_override("font_size", 13)
+	b.tooltip_text = tip
+	b.pressed.connect(cb)
+	return b
+
+
+func _loot_rules(cur: Dictionary) -> void:
+	var G := GameState
+	var name := str(cur["name"])
+	var own: Array = cur.get("rules", [])
+	var all := LootRules.rules_of(cur)
+	_details.note("RULES, TOP FIRST", UITheme.ACCENT)
+	for i in all.size():
+		var r: Dictionary = all[i]
+		var mine := i < own.size()
+		var hits := G.rule_hits(cur, i)
+		var line := "%d. %s%s" % [i + 1, "" if mine else "* ", LootRules.rule_text(r)]
+		var lb := _details.note(line, (UITheme.TEXT_DIM if bool(r.get("off", false)) else UITheme.TEXT) if mine else UITheme.TEXT_DIM)
+		lb.name = "Rule_%d" % i
+		if int(hits[0]) + int(hits[1]) > 0:
+			_details.note("     kept %d, scrapped %d" % [int(hits[0]), int(hits[1])])
+		if not mine:
+			continue
+		var row := HBoxContainer.new()
+		row.add_theme_constant_override("separation", 3)
+		_details.add_child(row)
+		row.add_child(_mini("UP", func(): G.move_rule(name, i, -1)))
+		row.add_child(_mini("DOWN", func(): G.move_rule(name, i, 1)))
+		row.add_child(_mini("CLOSE" if _edit_rule == i else "EDIT", func():
+			_edit_rule = -1 if _edit_rule == i else i
+			_refresh_details()))
+		row.add_child(_mini("ON" if bool(r.get("off", false)) else "OFF", func():
+			var r2 := r.duplicate(true)
+			if bool(r.get("off", false)):
+				r2.erase("off")
+			else:
+				r2["off"] = true
+			G.set_rule(name, i, r2), "Switch this rule off without removing it"))
+		row.add_child(_mini("X", func():
+			_edit_rule = -1
+			G.remove_rule(name, i)))
+		if _edit_rule == i:
+			_rule_editor(name, i, r)
+	var add := _details.action("ADD A RULE", {}, func():
+		_edit_rule = G.add_rule(name, {"conds": [], "act": "keep"}, 0 if cur.has("panel") else -1)
+		_refresh_details(), own.size() < LootRules.MAX_RULES)
+	add.name = "AddRule"
+	if not cur.has("panel"):
+		var rest := str(cur.get("else", "keep"))
+		var eb := _details.action("A PART NO RULE MATCHES IS %s: PRESS TO CHANGE" % ("SCRAPPED" if rest == "scrap" else "KEPT"), {}, func(): G.set_filter_else(name, "keep" if rest == "scrap" else "scrap"))
+		eb.name = "ElseBtn"
+
+
+## The values a list condition can take: [[id, label], ...].
+func _cond_values(k: String) -> Array:
+	match k:
+		"tier":
+			return [1, 2, 3, 4, 5].map(func(t): return [t, "T%d" % t])
+		"quality":
+			return [1, 2, 3, 4].map(func(q): return [q, String(ItemDB.QUALITIES[q]["name"]).to_upper()])
+		"slot":
+			return ItemDB.SLOTS.map(func(s): return [s, String(ItemDB.SLOT_NAMES.get(s, s)).to_upper()])
+		"lane":
+			return ItemDB.ARCHETYPES.keys().map(func(l): return [l, String(ItemDB.ARCHETYPES[l]["name"]).to_upper()])
+		"set":
+			return SetDB.SETS.keys().map(func(s): return [s, String(SetDB.SETS[s]["name"]).to_upper()])
+		"keystone":
+			return ItemDB.KEYSTONES.keys().map(func(s): return [s, String(ItemDB.KEYSTONES[s]["name"]).to_upper()])
+		"exotic":
+			return ExoticDB.all_ids().map(func(s): return [s, String(ExoticDB.get_exotic(s).get("name", s)).to_upper()])
+		"fuel":
+			return FuelDB.ORDER.map(func(s): return [s, String(FuelDB.FUELS[s]["name"]).to_upper()])
+		"beh":
+			return ItemDB.BEHAVIORS.keys().map(func(s): return [s, String(ItemDB.BEHAVIORS[s]["label"]).to_upper()])
+		"mark":
+			return LootRules.MARKS.keys().map(func(s): return [s, String(s).to_upper()])
+		"affix":
+			return ItemDB.AFFIXES.keys().map(func(s): return [s, String(ItemDB.AFFIXES[s]["label"]).to_upper()])
+	return []
+
+
+func _rule_editor(name: String, i: int, r: Dictionary) -> void:
+	var G := GameState
+	var put := func(r2: Dictionary): G.set_rule(name, i, r2)
+	var acts := _dropdown(LootRules.ACTIONS.map(func(a): return "THEN: " + String(LootRules.ACTION_NAMES[a])), 1.0)
+	acts.name = "RuleAct"
+	acts.select(LootRules.ACTIONS.find(str(r["act"])))
+	acts.item_selected.connect(func(ai):
+		var r2 := r.duplicate(true)
+		r2["act"] = LootRules.ACTIONS[ai]
+		put.call(r2))
+	_details.add_child(acts)
+	if str(r["act"]) == "cap":
+		var nd := _dropdown(["THE BEST 1", "THE BEST 2", "THE BEST 3", "THE BEST 5", "THE BEST 10"], 1.0)
+		var ns := [1, 2, 3, 5, 10]
+		nd.select(maxi(0, ns.find(int(r.get("n", 1)))))
+		nd.item_selected.connect(func(ni):
+			var r2 := r.duplicate(true)
+			r2["n"] = ns[ni]
+			put.call(r2))
+		_details.add_child(nd)
+	if str(r["act"]) == "mark":
+		var mk := LootRules.MARKS.keys()
+		var md := _dropdown(mk.map(func(m): return "MARK: " + String(m).to_upper()), 1.0)
+		md.select(maxi(0, mk.find(str(r.get("mark", "amber")))))
+		md.item_selected.connect(func(mi):
+			var r2 := r.duplicate(true)
+			r2["mark"] = mk[mi]
+			put.call(r2))
+		_details.add_child(md)
+	var conds: Array = r.get("conds", [])
+	for ci in conds.size():
+		var c: Dictionary = conds[ci]
+		var k := str(c["k"])
+		var kind := str(LootRules.CONDS[k][1])
+		var row := HBoxContainer.new()
+		row.add_theme_constant_override("separation", 3)
+		_details.add_child(row)
+		var lb := UITheme.label(("NOT " if bool(c.get("not", false)) else "IF ") + str(LootRules.CONDS[k][0]), 13, UITheme.ACCENT)
+		lb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		lb.clip_text = true
+		row.add_child(lb)
+		row.add_child(_mini("NOT", func():
+			var r2 := r.duplicate(true)
+			if bool(c.get("not", false)):
+				r2["conds"][ci].erase("not")
+			else:
+				r2["conds"][ci]["not"] = true
+			put.call(r2), "Turn this condition round"))
+		row.add_child(_mini("X", func():
+			var r2 := r.duplicate(true)
+			(r2["conds"] as Array).remove_at(ci)
+			put.call(r2)))
+		var vals := _cond_values(k)
+		if kind == "list" or kind == "affix":
+			var chosen: Array = c["v"]["ids"] if kind == "affix" else c["v"]
+			var grid := GridContainer.new()
+			grid.columns = 3
+			grid.add_theme_constant_override("h_separation", 3)
+			grid.add_theme_constant_override("v_separation", 3)
+			_details.add_child(grid)
+			for pair in vals:
+				var id = pair[0]
+				var chip := _chip(str(pair[1]), chosen.has(id), func():
+					var r2 := r.duplicate(true)
+					var list: Array = r2["conds"][ci]["v"]["ids"] if kind == "affix" else r2["conds"][ci]["v"]
+					if list.has(id):
+						list.erase(id)
+					else:
+						list.append(id)
+					if list.is_empty() and (kind == "affix" or k in ["tier", "quality", "slot", "lane", "fuel", "mark"]):
+						return                    # a condition keeps at least one value; X removes it
+					put.call(r2))
+				chip.add_theme_font_size_override("font_size", 12)
+				grid.add_child(chip)
+			if k in ["set", "keystone", "exotic", "beh"] and chosen.is_empty():
+				_details.note("NONE PICKED: ANY OF THEM")
+		if kind == "affix":
+			var v: Dictionary = c["v"]
+			var nd := _dropdown(["AT LEAST 1 OF THEM", "AT LEAST 2 OF THEM", "ALL 3 OF THEM"], 1.0)
+			nd.select(clampi(int(v["n"]) - 1, 0, 2))
+			nd.item_selected.connect(func(ni):
+				var r2 := r.duplicate(true)
+				r2["conds"][ci]["v"]["n"] = ni + 1
+				put.call(r2))
+			_details.add_child(nd)
+			var rd := _dropdown(["ANY ROLL", "ROLLED IN THE TOP HALF", "ROLLED IN THE TOP QUARTER"], 1.0)
+			rd.select([0, 50, 75].find(int(v["roll"])))
+			rd.item_selected.connect(func(ri):
+				var r2 := r.duplicate(true)
+				r2["conds"][ci]["v"]["roll"] = [0, 50, 75][ri]
+				put.call(r2))
+			_details.add_child(rd)
+		if kind == "int":
+			var top := Balance.TEMPER_MAX if k == "temper" else 5
+			var opts := range(1, top + 1)
+			var idd := _dropdown(opts.map(func(n): return ("+%d OR MORE" % n) if k == "temper" else ("%d OR MORE" % n)), 1.0)
+			idd.select(clampi(int(c["v"]) - 1, 0, opts.size() - 1))
+			idd.item_selected.connect(func(ni):
+				var r2 := r.duplicate(true)
+				r2["conds"][ci]["v"] = ni + 1
+				put.call(r2))
+			_details.add_child(idd)
+	var addable := LootRules.ADDABLE.filter(func(k): return not conds.any(func(c): return str(c["k"]) == k))
+	var ac := _dropdown(["ADD A CONDITION..."] + addable.map(func(k): return String(LootRules.CONDS[k][0])), 1.0)
+	ac.name = "AddCond"
+	ac.item_selected.connect(func(ai):
+		if ai <= 0:
+			return
+		var k: String = addable[ai - 1]
+		var kind := str(LootRules.CONDS[k][1])
+		var v = true
+		if kind == "list":
+			v = [] if k in ["set", "keystone", "exotic", "beh"] else [_cond_values(k)[0][0]]
+			if k == "tier":
+				v = [4]
+			if k == "quality":
+				v = [4]
+		elif kind == "affix":
+			v = {"ids": [_cond_values("affix")[0][0]], "n": 1, "roll": 0}
+		elif kind == "int":
+			v = 1
+		var r2 := r.duplicate(true)
+		(r2["conds"] as Array).append({"k": k, "v": v})
+		put.call(r2))
+	_details.add_child(ac)
+	var n := 0
+	for it in GameState.stash:
+		if LootRules.rule_matches(r, it):
+			n += 1
+	var sb := _details.action("SHOW THE %d STASH PARTS IT MATCHES" % n, {}, func():
+		GameState.set_stash_search(r.get("conds", []))
+		show_filter("search"), not conds.is_empty())
+	sb.name = "RuleShow"
+
+
+func _loot_tools(cur: Dictionary) -> void:
+	var G := GameState
+	var name := str(cur["name"])
+	_details.note("FILTERS", UITheme.ACCENT)
+	var ready_ids := LootRules.READY.keys()
+	var orders := G.orders()
+	var items := ["ADD A READY-MADE FILTER...", "AN EMPTY ONE", "A COPY OF THIS ONE"] + ready_ids.map(func(id): return "%s: %s" % [LootRules.READY[id][0], LootRules.READY[id][1]]) \
+		+ orders.map(func(o): return "FOR THE ORDER: %s" % String(BuildAds.get_ad(String(o["ad"])).get("product", "?")).to_upper())
+	var rd := _dropdown(items, 1.0)
+	rd.name = "ReadyPick"
+	rd.item_selected.connect(func(i):
+		var made := ""
+		if i == 1:
+			made = G.add_filter(LootRules.new_filter("NEW FILTER"))
+		elif i == 2:
+			made = G.add_filter({"name": name + " COPY", "rules": LootRules.rules_of(cur).duplicate(true), "else": LootRules.else_of(cur)})
+		elif i >= 3 and i < 3 + ready_ids.size():
+			made = G.add_ready_filter(ready_ids[i - 3])
+		elif i >= 3 + ready_ids.size():
+			made = G.add_filter(G.filter_from_ad(BuildAds.get_ad(String(orders[i - 3 - ready_ids.size()]["ad"]))))
+		if made != "":
+			_edit_filter = made
+			_edit_rule = -1
+		_refresh_details())
+	_details.add_child(rd)
+	if name != G.MY_FILTER:
+		var ren := UITheme.line_edit("RENAME: TYPE A NAME, PRESS ENTER", "", LootRules.NAME_MAX)
+		ren.text_submitted.connect(func(t):
+			_edit_filter = G.rename_filter(name, t)
+			_refresh_details())
+		_details.add_child(ren)
+		_details.action("DELETE THIS FILTER", {}, func():
+			_edit_filter = ""
+			G.remove_filter(name))
+	# copy and paste
+	var cp := _details.action("COPY THIS FILTER AS TEXT", {}, func():
+		DisplayServer.clipboard_set(LootRules.to_text({"name": name, "rules": LootRules.rules_of(cur), "else": LootRules.else_of(cur)}))
+		G.notify.emit("Filter copied: paste it anywhere", UITheme.ACCENT))
+	cp.name = "CopyFilter"
+	_paste = UITheme.line_edit("PASTE A FILTER'S TEXT HERE, PRESS ENTER", "", 20000)
+	_paste.name = "PasteFilter"
+	_paste.text_submitted.connect(func(t):
+		var made := G.add_filter_from_text(t)
+		if made == "":
+			G.notify.emit("That isn't a filter's text", UITheme.BAD)
+			return
+		_edit_filter = made
+		_edit_rule = -1
+		_refresh_details())
+	_details.add_child(_paste)
+	# seeing what it does
+	_details.note("WHAT IT DOES", UITheme.ACCENT)
+	var would := 0
+	for it in G.stash:
+		if G.fails_filter(it, name) and G.mass_scrap_ok(it):
+			would += 1
+	_details.stat("Stash parts it wouldn't keep", "%d" % would, UITheme.ACCENT if would > 0 else UITheme.TEXT_DIM)
+	var sb := _details.action("SHOW THOSE %d IN THE STASH" % would, {}, func(): show_filter("filtered"), would > 0)
+	sb.name = "SalvageNow"
+	sb.tooltip_text = "Shows the stash parts this filter wouldn't keep (FAILS LOOT FILTER); SCRAP SHOWN takes them, never one you or the crew wear, a locked one, one in a saved loadout, a keystone or an exotic."
+	var n_last := (G.last_loot.get("items", []) as Array).size()
+	var rp := _details.action("REPLAY THE LAST LOOT THROUGH IT (%d PARTS)" % n_last, {}, func():
+		_replay = G.replay_last_loot(cur)
+		_replay["filter"] = name
+		_refresh_details(), n_last > 0)
+	rp.name = "Replay"
+	if str(_replay.get("filter", "")) == name:
+		_details.note("KEPT %d, SCRAPPED %d" % [(_replay["kept"] as Array).size(), (_replay["scrapped"] as Array).size()], UITheme.GOOD)
+		for k in _replay["by"]:
+			_details.note("%s: kept %d, scrapped %d" % [k, int(_replay["by"][k][0]), int(_replay["by"][k][1])])
+	_details.action("CLEAR THE RULES' COUNTERS", {}, func(): G.clear_rule_hits(name))
+	# the stash's search
+	_details.note("THE STASH'S SEARCH", UITheme.ACCENT)
+	_details.note(("SHOWS: " + LootRules.rule_text({"conds": G.stash_search, "act": "keep"}).trim_prefix("KEEP: ")) if not G.stash_search.is_empty() else "OPEN A RULE AND PRESS SHOW TO SEARCH THE STASH BY ITS CONDITIONS.")
+	if not G.stash_views.is_empty():
+		var vd := _dropdown(["A SAVED SEARCH..."] + G.stash_views.map(func(v): return String(v["name"])), 1.0)
+		vd.name = "ViewPick"
+		vd.item_selected.connect(func(vi):
+			if vi > 0:
+				G.set_stash_search(G.stash_views[vi - 1]["conds"])
+				show_filter("search"))
+		_details.add_child(vd)
+	if not G.stash_search.is_empty():
+		var sv := UITheme.line_edit("SAVE THIS SEARCH: TYPE A NAME, PRESS ENTER", "", LootRules.NAME_MAX)
+		sv.text_submitted.connect(func(t): G.save_stash_view(t))
+		_details.add_child(sv)
+
+
+func _loot_switches() -> void:
 	var f: Dictionary = GameState.loot_filter if not GameState.loot_filter.is_empty() else GameState.default_loot_filter()
 	var on := bool(f.get("on", false))
-	_details.header("Loot filter", UITheme.ACCENT, "icon_crate", "auto-salvage: what it doesn't keep is scrapped on the way home")
 	var tb := _details.action("FILTER ON: PRESS TO TURN IT OFF" if on else "FILTER OFF: PRESS TO TURN IT ON", {}, func(): GameState.set_loot_filter("on", not on))
 	tb.name = "LootOnOff"
 	tb.add_theme_color_override("font_color", UITheme.GOOD if on else UITheme.TEXT_DIM)
@@ -996,18 +1355,7 @@ func _loot_details() -> void:
 	var kb := _chip("BEHAVIORS (*)", bool(f.get("keep_beh", false)), func(): GameState.set_loot_filter("keep_beh", not bool(f.get("keep_beh", false))))
 	kb.tooltip_text = "Always keep a part with a behavior (the * ones)"
 	keep.add_child(kb)
-	_details.note("KEYSTONES ARE ALWAYS KEPT. SALVAGED PARTS STILL GIVE THEIR MATERIALS (OR A SET'S FAVOR) AND CHEMICALS, AND TEACH THEIR LANE. IT SORTS YOUR RUNS' SALVAGE AND THE CREW'S. A DEATH LOSES SALVAGE AS ALWAYS.")
-	var lf: Dictionary = f.duplicate()
-	lf["on"] = true
-	var would := 0
-	for it in GameState.stash:
-		if not GameState.loot_keeps(it, lf) and GameState.mass_scrap_ok(it):
-			would += 1
-	_details.stat("Stash parts it wouldn't keep", "%d" % would, UITheme.ACCENT if would > 0 else UITheme.TEXT_DIM)
-	# v0.9.17: cleaning the stash is SCRAP SHOWN's job: this shows those parts in the list
-	var sb := _details.action("SHOW THOSE %d IN THE STASH" % would, {}, func(): show_filter("filtered"), would > 0)
-	sb.name = "SalvageNow"
-	sb.tooltip_text = "Shows the stash parts this filter wouldn't keep (FAILS LOOT FILTER); SCRAP SHOWN takes them, never one you or the crew wear, a locked one, one in a saved loadout, a keystone or an exotic."
+	_details.note("SALVAGED PARTS STILL GIVE THEIR MATERIALS (OR A SET'S FAVOR) AND CHEMICALS, AND TEACH THEIR LANE. A DEATH LOSES SALVAGE AS ALWAYS.")
 	_details.action("RESET TO THE DEFAULT", {}, GameState.reset_loot_filter)       # v0.9.16: the default keeps upgrades, sets, Malevolent
 
 

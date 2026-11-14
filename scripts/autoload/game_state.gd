@@ -11,7 +11,7 @@ signal wallet_changed                # v0.8.3: only amounts changed (Sprinkles, 
 signal notify(text: String, color: Color)
 signal cat_fived(res: Dictionary)          # v0.9.7: the High-Five Machine high-fived a cat
 
-const SAVE_PATH := "user://meatmaster_v0945_save.json"
+const SAVE_PATH := "user://meatmaster_v0946_save.json"
 ## v0.7.10: three save slots. Slot 1 is SAVE_PATH; slots 2 and 3 add "_2" and "_3" before ".json"
 ## (slot_path). The slot last played is remembered in Settings (save_slot).
 const SLOT_COUNT := 3
@@ -355,6 +355,7 @@ func _reset_state() -> void:
 	smoker_cook = 0.0
 	smoker_hold = false
 	loot_filter = default_loot_filter()
+	_loot_rules_load({})
 	cooked_meat = []
 	sauces = []
 	pots = []
@@ -441,7 +442,7 @@ func save_game() -> void:
 		"lures_owned": lures_owned, "active_lure": active_lure,
 		"raw_meat": raw_meat, "sauced_meat": sauced_meat, "smoker": smoker, "cooked_meat": cooked_meat,
 		"sauces": sauces, "pots": pots,
-		"smoker_cook": smoker_cook, "smoker_hold": smoker_hold, "loot_filter": loot_filter,
+		"smoker_cook": smoker_cook, "smoker_hold": smoker_hold, "loot_filter": loot_filter, "loot_rules": _loot_rules_save(),
 		"parked": parked, "destination": destination, "rep": rep, "fatigue": fatigue,
 		"rep_rewards_claimed": rep_rewards_claimed, "sell_acc": sell_acc, "sales_today": sales_today,
 		"cat_queue": cat_queue, "cat_coming": cat_coming, "cat_acc": cat_acc, "five_acc": five_acc, "five_on": five_on, "five_keep": five_keep, "stats": stats, "best_threat_at": best_threat_at,
@@ -528,6 +529,7 @@ func _set_aside(path: String) -> String:
 ## Saves from earlier versions, newest first: label, user folder, file, save version.
 ## Each version keeps its own user folder, so playing one never touches another.
 const OLD_SAVES := [
+	["v0.9.45", "MalevolentMeatMaster_v0945", "meatmaster_v0945_save.json", 3, 3],
 	["v0.9.44", "MalevolentMeatMaster_v0944", "meatmaster_v0944_save.json", 3, 3],
 	["v0.9.43", "MalevolentMeatMaster_v0943", "meatmaster_v0943_save.json", 3, 3],
 	["v0.9.42", "MalevolentMeatMaster_v0942", "meatmaster_v0942_save.json", 3, 3],
@@ -911,6 +913,7 @@ func _load_data(d: Dictionary) -> bool:
 	smoker_cook = clampf(float(d.get("smoker_cook", 0.0)), 0.0, 1.0) if not smoker.is_empty() else 0.0
 	smoker_hold = bool(d.get("smoker_hold", false))
 	loot_filter = _sanitize_loot_filter(d.get("loot_filter", {}))
+	_loot_rules_load(d.get("loot_rules", {}))
 	parked = str(d.get("parked", "outskirts"))
 	destination = str(d.get("destination", "outskirts"))
 	if not WorldDB.DESTINATIONS.has(parked):
@@ -1305,6 +1308,8 @@ func _sanitize_item(raw) -> Dictionary:
 	var gr := str(raw.get("great", ""))      # v0.9.34: its greater roll
 	if gr != "" and affixes.any(func(a): return a["id"] == gr) and not p.has("keystone") and not p.has("exotic"):
 		it["great"] = gr
+	if LootRules.MARKS.has(str(raw.get("mark", ""))):      # v0.9.46: a filter rule's mark
+		it["mark"] = str(raw["mark"])
 	var tp := clampi(int(raw.get("temper", 0)), 0, Balance.TEMPER_MAX)   # v0.8.2: tempering
 	if tp > 0:
 		it["temper"] = tp
@@ -2462,43 +2467,15 @@ func _sanitize_loot_filter(raw) -> Dictionary:
 
 
 ## Whether the loot filter keeps this salvage as a part (always true while it's off).
-func loot_keeps(it: Dictionary, f: Dictionary = {}) -> bool:
-	if f.is_empty():
-		f = loot_filter if not loot_filter.is_empty() else default_loot_filter()
+## v0.9.46: the filter is a list of rules (LootRules). With `f` (a panel of switches, as the v0.7.2
+## filter was) it is that panel's rules; without, it is the filter the source of the loot uses
+## ("mine", "eb" or "crew": see filter_for).
+func loot_keeps(it: Dictionary, f: Dictionary = {}, source := "") -> bool:
 	if it.is_empty():
 		return true
-	if scrap_unwanted_on():                    # v0.8.2: SCRAP WHAT NO ORDER WANTS overrides the filter
-		return ItemDB.part_def(it.get("base", "")).has("keystone") or is_exotic(it) or item_tier(it) > Balance.TOP_DROP_TIER or any_order_wants(it) or beats_worn(it)
-	if not bool(f.get("on", false)):
-		return true
-	if ItemDB.part_def(it.get("base", "")).has("keystone"):
-		return true
-	if item_tier(it) > Balance.TOP_DROP_TIER:  # v0.9.28: a T5 part is crafted, never loot; the filter's tiers don't reach it
-		return true
-	if any_order_wants(it):                    # v0.7.12 / v0.8.2: what any order wants
-		return true
-	if bool(f.get("keep_sets", true)) and item_set(it) != "":
-		return true
-	if bool(f.get("keep_mal", true)) and int(it.get("quality", 0)) >= 4:
-		return true
-	if bool(f.get("keep_beh", false)) and String(it.get("behavior", "")) != "":
-		return true
-	if not (f.get("tiers", []) as Array).has(maxi(1, item_tier(it))):
-		return false
-	if not (f.get("qualities", [0, 1, 2, 3, 4]) as Array).has(int(it.get("quality", 1))):
-		return false
-	var slot := item_slot(it)
-	if not (f.get("slots", LOOT_SLOTS) as Array).has(slot):
-		return false
-	if bool(f.get("upgrades", false)) and not is_upgrade(it):
-		return false
-	var picked := []
-	for l in f.get("lanes", []):
-		if ItemDB.ARCHETYPES.has(l) and ItemDB.ARCHETYPES[l]["slot"] == slot:
-			picked.append(l)
-	if not picked.is_empty() and not picked.has(item_lane(it)):
-		return false
-	return true
+	if not f.is_empty():
+		return str(_loot_decide_in({"name": "", "rules": [], "panel": f}, it)["act"]) != "scrap"
+	return str(loot_decide(it, source)["act"]) != "scrap"
 
 
 func set_loot_filter(key: String, value) -> void:
@@ -2563,6 +2540,419 @@ func reset_loot_filter() -> void:
 	loot_filter = default_loot_filter()
 	loot_filter["on"] = on
 	_commit()
+
+
+# ----------------------------------------------------------------------- v0.9.46: loot filters as rules
+## The filters: MY FILTER (the panel of switches above, plus rules of your own: loot_rules_mine) and
+## any number of named ones (loot_filters_more), each a LootRules filter. Every source of loot uses
+## one, by name: your runs ("mine"), the 8-Ball's ("eb") and the crew's trips ("crew").
+const MY_FILTER := "MY FILTER"
+const LOOT_SOURCES := ["mine", "eb", "crew"]
+const LOOT_SOURCE_NAMES := {"mine": "MY RUNS", "eb": "THE 8-BALL'S RUNS", "crew": "THE CREW'S TRIPS"}
+var loot_rules_mine: Array = []
+var loot_filters_more: Array = []
+var filter_use := {"mine": MY_FILTER, "eb": MY_FILTER, "crew": MY_FILTER}
+var stash_search: Array = []            # the conditions the stash list shows by (SHOW: MATCHES THE SEARCH)
+var stash_views: Array = []             # [{name, conds}]
+var last_loot := {"source": "", "items": []}     # the last run's or trip's salvage as it came home (not saved)
+var _auto_hits := {}                    # "filter|rule text" -> [kept, scrapped], for the panel's rules (not saved)
+
+
+func my_filter() -> Dictionary:
+	if loot_filter.is_empty():
+		loot_filter = default_loot_filter()
+	return {"name": MY_FILTER, "rules": loot_rules_mine, "panel": loot_filter}
+
+
+func all_filters() -> Array:
+	var out := [my_filter()]
+	out.append_array(loot_filters_more)
+	return out
+
+
+func filter_named(name: String) -> Dictionary:
+	for f in loot_filters_more:
+		if str(f["name"]) == name:
+			return f
+	return my_filter()
+
+
+func filter_for(source := "") -> Dictionary:
+	if source == "":
+		source = "eb" if _eb_run else "mine"
+	return filter_named(str(filter_use.get(source, MY_FILTER)))
+
+
+func _owned_copies(it: Dictionary) -> int:
+	var n := 0
+	for o in stash:
+		if str(o["base"]) == str(it.get("base", "")) and int(o["uid"]) != int(it.get("uid", -1)):
+			n += 1
+	return n
+
+
+func _loot_decide_in(f: Dictionary, it: Dictionary) -> Dictionary:
+	if item_tier(it) > Balance.TOP_DROP_TIER:      # v0.9.28: a T5 part is crafted, never loot
+		return {"act": "keep", "rule": -2, "text": "a crafted T5 part"}
+	if (_is_keystone(it) or is_exotic(it)) and _owned_copies(it) == 0:
+		return {"act": "keep", "rule": -2, "text": "the first of its kind"}
+	return LootRules.decide(f, it)
+
+
+## What the filter a source uses does with a part: {act, rule, text} (LootRules.decide), after the
+## two things no filter decides: a crafted T5 part and the first copy of a keystone or an exotic are kept.
+func loot_decide(it: Dictionary, source := "") -> Dictionary:
+	return _loot_decide_in(filter_for(source), it)
+
+
+func _count_hit(f: Dictionary, d: Dictionary, kept: bool) -> void:
+	var i := int(d["rule"])
+	if i < 0:
+		return
+	var own: Array = f.get("rules", [])
+	if i < own.size():
+		var key := "keep" if kept else "scrap"
+		own[i][key] = int(own[i].get(key, 0)) + 1
+	else:
+		var k := "%s|%s" % [f["name"], d["text"]]
+		var h: Array = _auto_hits.get(k, [0, 0])
+		h[0 if kept else 1] += 1
+		_auto_hits[k] = h
+
+
+func rule_hits(f: Dictionary, i: int) -> Array:
+	var rules := LootRules.rules_of(f)
+	if i < 0 or i >= rules.size():
+		return [0, 0]
+	if i < (f.get("rules", []) as Array).size():
+		return [int(rules[i].get("keep", 0)), int(rules[i].get("scrap", 0))]
+	return _auto_hits.get("%s|%s" % [f["name"], LootRules.rule_text(rules[i])], [0, 0])
+
+
+## A part of loot comes home through a source's filter. True: keep it (the caller puts it in the
+## stash); the rule's lock or mark is already on it. False: the caller scraps it. A "keep the best N"
+## rule may scrap the worst part it holds in the stash to make room: those gains are added to `gains`.
+func loot_take(it: Dictionary, source: String, gains: Dictionary = {}) -> bool:
+	var f := filter_for(source)
+	var d := _loot_decide_in(f, it)
+	var act := str(d["act"])
+	var kept := act != "scrap"
+	if act == "cap":
+		var r: Dictionary = LootRules.rules_of(f)[int(d["rule"])]
+		var wanted := LootRules._wanted(r)
+		var held := []
+		for o in stash:
+			if LootRules.rule_matches(r, o):
+				held.append(o)
+		if held.size() >= int(r.get("n", 1)):
+			var worst := {}
+			for o in held:
+				if mass_scrap_ok(o) and (worst.is_empty() or LootRules.rank(o, wanted) < LootRules.rank(worst, wanted)):
+					worst = o
+			if worst.is_empty() or LootRules.rank(it, wanted) <= LootRules.rank(worst, wanted):
+				kept = false
+			else:
+				_note("LOOT", "scrapped %s to make room: %s" % [DebugLog.item(worst), d["text"]])
+				var g := scrap_many([int(worst["uid"])])
+				if not gains.is_empty():
+					_add_gains(gains, g)
+	elif act == "lock":
+		it["locked"] = true
+	elif act == "mark":
+		it["mark"] = str(LootRules.rules_of(f)[int(d["rule"])].get("mark", "amber"))
+	_count_hit(f, d, kept)
+	if not kept:
+		_note("LOOT", "scrapped %s: %s (%s)" % [DebugLog.item(it), d["text"], f["name"]])
+	return kept
+
+
+func _remember_loot(items: Array, source: String) -> void:
+	var keep := []
+	for it in items:
+		if keep.size() < 200:
+			keep.append((it as Dictionary).duplicate(true))
+	last_loot = {"source": source, "items": keep}
+
+
+## The last run's (or trip's) loot through a filter, without touching anything:
+## {kept: [names], scrapped: [names], by: {rule text: [kept, scrapped]}}.
+func replay_last_loot(f: Dictionary) -> Dictionary:
+	var out := {"kept": [], "scrapped": [], "by": {}}
+	for it in last_loot.get("items", []):
+		var d := _loot_decide_in(f, it)
+		var kept := str(d["act"]) != "scrap"
+		(out["kept"] if kept else out["scrapped"]).append(item_name(it))
+		var h: Array = out["by"].get(str(d["text"]), [0, 0])
+		h[0 if kept else 1] += 1
+		out["by"][str(d["text"])] = h
+	return out
+
+
+func kit_stronger_with(it: Dictionary) -> bool:
+	if it.is_empty() or not ItemDB.SLOTS.has(item_slot(it)):
+		return false
+	var mine := not find_item(int(it.get("uid", 0))).is_empty()
+	if not mine:
+		stash.append(it)
+	_score_cache["by"].erase(int(it["uid"]))
+	var sc := part_score(it)
+	if not mine:
+		stash.erase(it)
+		_score_cache["by"].erase(int(it["uid"]))
+	return sc > 0.005
+
+
+# --- editing
+func _filter_changed(what: String) -> void:
+	_note("FILTER", what)
+	_commit()
+
+
+func _free_filter_name(want: String) -> String:
+	var base := want.strip_edges().to_upper().substr(0, LootRules.NAME_MAX)
+	if base == "" or base == MY_FILTER:
+		base = "FILTER"
+	var name := base
+	var n := 2
+	while loot_filters_more.any(func(f): return str(f["name"]) == name):
+		name = "%s %d" % [base.substr(0, LootRules.NAME_MAX - 3), n]
+		n += 1
+	return name
+
+
+## Adds a named filter (a copy of `f` under a free name) and returns its name ("" when the list is full).
+func add_filter(f: Dictionary, quiet := false) -> String:
+	var g := LootRules.sanitize_filter(f)
+	if g.is_empty() or loot_filters_more.size() >= LootRules.MAX_FILTERS:
+		return ""
+	if g.has("panel"):                       # only MY FILTER keeps a panel of switches: a named one has its rules written out
+		var p := _sanitize_loot_filter(g["panel"])
+		for r in LootRules.from_panel(p):
+			var sr := LootRules.sanitize_rule(r)
+			sr.erase("auto")
+			(g["rules"] as Array).append(sr)
+		g["else"] = "scrap" if bool(p.get("on", false)) else "keep"
+		g.erase("panel")
+	g["name"] = _free_filter_name(str(g["name"]))
+	loot_filters_more.append(g)
+	if not quiet:
+		_filter_changed("new filter %s: %s" % [g["name"], LootRules.filter_text(g)])
+	return str(g["name"])
+
+
+func add_ready_filter(id: String, quiet := false) -> String:
+	for f in loot_filters_more:
+		if str(f.get("made", "")) == id:
+			return str(f["name"])
+	return add_filter(LootRules.ready(id), quiet)
+
+
+## Whether the filter named would scrap this stash part if it came home now (a panel that is switched
+## off counts as on: this is the FAILS LOOT FILTER list).
+func fails_filter(it: Dictionary, name := "") -> bool:
+	var f := filter_named(name if name != "" else str(filter_use["mine"]))
+	if f.has("panel") and not bool(f["panel"].get("on", false)):
+		var p: Dictionary = (f["panel"] as Dictionary).duplicate()
+		p["on"] = true
+		f = {"name": f["name"], "rules": f["rules"], "panel": p}
+	return str(_loot_decide_in(f, it)["act"]) == "scrap"
+
+
+func add_filter_from_text(text: String) -> String:
+	return add_filter(LootRules.from_text(text))
+
+
+## A filter written from an order's build: its keystone, exotic and sets, parts on its lanes that
+## beat the best you own, its affixes and the behaviors it seeks.
+func filter_from_ad(ad: Dictionary) -> Dictionary:
+	var rules := [LootRules.rule([LootRules.cond("order")], "keep")]      # (the order itself locks what it takes)
+	if BuildAds.key_id(ad) != "":
+		rules.append(LootRules.rule([LootRules.cond("keystone", [BuildAds.key_id(ad)])], "keep"))
+	var x := str(ad.get("upgrade", {}).get("exotic", ""))
+	if x != "":
+		rules.append(LootRules.rule([LootRules.cond("exotic", [x])], "keep"))
+	var sets := []
+	for sid in SetDB.SETS:
+		if BuildAds.set_need(ad, sid) > 0:
+			sets.append(sid)
+	if not sets.is_empty():
+		rules.append(LootRules.rule([LootRules.cond("set", sets)], "keep"))
+	var lanes := []
+	for slot in ItemDB.SLOTS:
+		if str(ad["lanes"].get(slot, "")) != "":
+			lanes.append(str(ad["lanes"][slot]))
+	if not (ad.get("aff", []) as Array).is_empty():
+		rules.append(LootRules.rule([LootRules.cond("lane", lanes), LootRules.cond("affix", {"ids": (ad["aff"] as Array).duplicate(), "n": 1, "roll": 0}), LootRules.cond("best")], "keep"))
+	rules.append(LootRules.rule([LootRules.cond("lane", lanes), LootRules.cond("tier", range(maxi(1, top_tier() - 1), 6)), LootRules.cond("best")], "keep"))
+	if not (ad.get("mut", []) as Array).is_empty():
+		rules.append(LootRules.rule([LootRules.cond("beh", (ad["mut"] as Array).duplicate())], "keep"))
+	return LootRules.sanitize_filter({"name": "FOR " + str(ad.get("product", "A BUILD")), "rules": rules, "else": "scrap"})
+
+
+func remove_filter(name: String) -> void:
+	for i in loot_filters_more.size():
+		if str(loot_filters_more[i]["name"]) == name:
+			loot_filters_more.remove_at(i)
+			for src in filter_use:
+				if str(filter_use[src]) == name:
+					filter_use[src] = MY_FILTER
+			_filter_changed("removed filter %s" % name)
+			return
+
+
+func rename_filter(name: String, to: String) -> String:
+	var f := filter_named(name)
+	if str(f["name"]) != name or name == MY_FILTER:
+		return name
+	var free := _free_filter_name(to)
+	f["name"] = free
+	for src in filter_use:
+		if str(filter_use[src]) == name:
+			filter_use[src] = free
+	_filter_changed("filter %s is now %s" % [name, free])
+	return free
+
+
+func set_filter_use(source: String, name: String) -> void:
+	if not LOOT_SOURCES.has(source):
+		return
+	filter_use[source] = str(filter_named(name)["name"])
+	_filter_changed("%s use the filter %s" % [LOOT_SOURCE_NAMES[source], filter_use[source]])
+
+
+func set_filter_else(name: String, otherwise: String) -> void:
+	var f := filter_named(name)
+	if f.has("panel"):
+		return
+	f["else"] = "scrap" if otherwise == "scrap" else "keep"
+	_filter_changed("%s: the rest is %s" % [name, f["else"]])
+
+
+func _own_rules(name: String) -> Array:
+	return loot_rules_mine if name == MY_FILTER or str(filter_named(name)["name"]) != name else (filter_named(name)["rules"] as Array)
+
+
+func add_rule(name: String, r: Dictionary, at := -1) -> int:
+	var rules := _own_rules(name)
+	var sr := LootRules.sanitize_rule(r)
+	if sr.is_empty() or rules.size() >= LootRules.MAX_RULES:
+		return -1
+	sr.erase("auto")
+	if at < 0 or at > rules.size():
+		at = rules.size()
+	rules.insert(at, sr)
+	_filter_changed("%s rule %d: %s" % [name, at + 1, LootRules.rule_text(sr)])
+	return at
+
+
+func set_rule(name: String, i: int, r: Dictionary) -> void:
+	var rules := _own_rules(name)
+	var sr := LootRules.sanitize_rule(r)
+	if i < 0 or i >= rules.size() or sr.is_empty():
+		return
+	sr.erase("auto")
+	rules[i] = sr
+	_filter_changed("%s rule %d: %s" % [name, i + 1, LootRules.rule_text(sr)])
+
+
+func remove_rule(name: String, i: int) -> void:
+	var rules := _own_rules(name)
+	if i >= 0 and i < rules.size():
+		rules.remove_at(i)
+		_filter_changed("%s: rule %d removed" % [name, i + 1])
+
+
+func move_rule(name: String, i: int, by: int) -> void:
+	var rules := _own_rules(name)
+	var j := i + by
+	if i < 0 or i >= rules.size() or j < 0 or j >= rules.size():
+		return
+	var r = rules[i]
+	rules.remove_at(i)
+	rules.insert(j, r)
+	_filter_changed("%s: rule %d moved to %d" % [name, i + 1, j + 1])
+
+
+func clear_rule_hits(name: String) -> void:
+	for r in _own_rules(name):
+		r.erase("keep")
+		r.erase("scrap")
+	for k in _auto_hits.keys():
+		if str(k).begins_with(name + "|"):
+			_auto_hits.erase(k)
+	changed.emit()
+
+
+# --- the stash's search and marks
+func set_stash_search(conds: Array) -> void:
+	stash_search = (LootRules.sanitize_rule({"conds": conds}).get("conds", []) as Array)
+	changed.emit()
+
+
+func stash_matches(it: Dictionary) -> bool:
+	return LootRules.rule_matches({"conds": stash_search}, it)
+
+
+func save_stash_view(name: String) -> void:
+	name = name.strip_edges().to_upper().substr(0, LootRules.NAME_MAX)
+	if name == "" or stash_search.is_empty():
+		return
+	for v in stash_views:
+		if str(v["name"]) == name:
+			v["conds"] = stash_search.duplicate(true)
+			_commit()
+			return
+	if stash_views.size() < 12:
+		stash_views.append({"name": name, "conds": stash_search.duplicate(true)})
+		_commit()
+
+
+func remove_stash_view(name: String) -> void:
+	stash_views = stash_views.filter(func(v): return str(v["name"]) != name)
+	_commit()
+
+
+func set_mark(uid: int, mark: String) -> void:
+	var it := find_item(uid)
+	if it.is_empty():
+		return
+	if LootRules.MARKS.has(mark):
+		it["mark"] = mark
+	else:
+		it.erase("mark")
+	_commit()
+
+
+func _loot_rules_save() -> Dictionary:
+	return {"mine": loot_rules_mine, "more": loot_filters_more, "use": filter_use, "views": stash_views}
+
+
+func _loot_rules_load(raw) -> void:
+	loot_rules_mine = []
+	loot_filters_more = []
+	filter_use = {"mine": MY_FILTER, "eb": MY_FILTER, "crew": MY_FILTER}
+	stash_views = []
+	stash_search = []
+	_auto_hits = {}
+	last_loot = {"source": "", "items": []}
+	if not (raw is Dictionary):
+		return
+	loot_rules_mine = (LootRules.sanitize_filter({"name": "x", "rules": raw.get("mine", [])}).get("rules", []) as Array)
+	for f in (raw.get("more", []) if raw.get("more", []) is Array else []):
+		var g := LootRules.sanitize_filter(f)
+		if not g.is_empty() and str(g["name"]) != MY_FILTER and loot_filters_more.size() < LootRules.MAX_FILTERS \
+				and not loot_filters_more.any(func(o): return str(o["name"]) == str(g["name"])):
+			g.erase("panel")
+			loot_filters_more.append(g)
+	var use = raw.get("use", {})
+	if use is Dictionary:
+		for src in LOOT_SOURCES:
+			filter_use[src] = str(filter_named(str(use.get(src, MY_FILTER)))["name"])
+	for v in (raw.get("views", []) if raw.get("views", []) is Array else []):
+		if v is Dictionary and str(v.get("name", "")) != "" and stash_views.size() < 12:
+			var conds: Array = LootRules.sanitize_rule({"conds": v.get("conds", [])}).get("conds", [])
+			if not conds.is_empty():
+				stash_views.append({"name": str(v["name"]).substr(0, LootRules.NAME_MAX), "conds": conds})
 
 
 # (v0.9.7: the whole-part reroll had no button since the per-affix reroll came in; it's gone)
@@ -4511,6 +4901,13 @@ func hire_eightball() -> bool:
 	for k in _eb_prefs:                               # v0.9.21: the settings from the truck before
 		eightball[k] = _eb_prefs[k]
 	_eb_prefs = {}
+	# v0.9.46: SCRAP WHAT NO ORDER WANTS is the ready-made filter; a new 8-Ball puts every source on it,
+	# as the switch was on from the start (unless a filter of your own is already in use)
+	eightball["scrap_unwanted"] = false
+	var nm := add_ready_filter("noorder", true)
+	for src in LOOT_SOURCES:
+		if nm != "" and str(filter_use[src]) == MY_FILTER and loot_rules_mine.is_empty():
+			filter_use[src] = nm
 	_note("EIGHTBALL", "hired the Magic 8-Ball")
 	notify.emit("The Magic 8-Ball is on the shelf: switch it on to schedule Shoggoth runs", UITheme.ACCENT)
 	_commit()
@@ -6927,6 +7324,7 @@ func new_truck() -> bool:
 		k_cats.append({"id": int(e["id"]), "name": String(e["name"]), "coat": String(e["coat"]), "trips": int(e.get("trips", 0)), "kills": int(e.get("kills", 0))})
 	var k_next_crew := next_crew_id
 	var k_filter := loot_filter.duplicate(true)
+	var k_rules := _loot_rules_save().duplicate(true)
 	var k_reserve := keep_cash
 	var k_feast := feast_auto
 	var k_five := [five_on, five_keep.duplicate()]
@@ -6953,6 +7351,7 @@ func new_truck() -> bool:
 			"trip": {}, "rest_until": 0.0, "trips": int(c["trips"]), "kills": int(c["kills"]), "report": {}})
 	next_crew_id = k_next_crew
 	loot_filter = k_filter
+	_loot_rules_load(k_rules)
 	keep_cash = k_reserve
 	feast_auto = k_feast
 	five_on = bool(k_five[0])
@@ -7216,8 +7615,10 @@ func bank_run(result: Dictionary) -> void:
 		var scrapped := {"n": 0, "mats": {}, "mat_total": 0, "shards": 0, "mutagen": 0}
 		var scrapped_names := []
 		var fresh := []
+		var src := "eb" if _eb_run else "mine"
+		_remember_loot(result.get("salvage", []), src)
 		for it in result.get("salvage", []):
-			if loot_keeps(it):
+			if loot_take(it, src, scrapped):
 				stash.append(it)
 				fresh.append(it)
 			else:
@@ -8262,8 +8663,9 @@ func _bank_crew_haul(haul: Dictionary, threat: int) -> Dictionary:
 	rep["exo"] = (haul.get("exo", {}) as Dictionary).duplicate()
 	var scrapped := {"n": 0, "mats": {}, "mat_total": 0, "shards": 0, "mutagen": 0}
 	var kept_items := []                                         # v0.8.1: what the orders want
+	_remember_loot(haul["salvage"], "crew")
 	for it in haul["salvage"]:
-		if loot_keeps(it):
+		if loot_take(it, "crew", scrapped):
 			stash.append(it)
 			kept_items.append(it)
 			rep["kept"].append(item_name(it))
@@ -10248,7 +10650,13 @@ func _orders_from(raw: Dictionary) -> void:
 		load_notes.append("%d build order%s for your cats became yours: cats wear no parts now (v0.9.29)." % [moved, "s" if moved != 1 else ""])
 	eightball.erase("crew_goals")
 	eightball["cat_goals"] = cat_l
-	eightball["scrap_unwanted"] = bool(raw.get("scrap_unwanted", false))
+	eightball["scrap_unwanted"] = false
+	if bool(raw.get("scrap_unwanted", false)):          # v0.9.46: the switch is the ready-made filter now
+		var nm := add_ready_filter("noorder", true)
+		if nm != "":
+			for src in LOOT_SOURCES:
+				filter_use[src] = nm
+			load_notes.append("SCRAP WHAT NO ORDER WANTS is a loot filter now (NO ORDER WANTS): your runs, the 8-Ball's and the crew's use it.")
 	for k in ["ad", "queue", "crew_ad", "crew_queue", "crew_done"]:
 		eightball.erase(k)
 	if bool(eightball.get("idle_exo_all", false)):     # v0.9.18: the old EXOTIC BLUEPRINTS idle, as a goal
@@ -10257,18 +10665,24 @@ func _orders_from(raw: Dictionary) -> void:
 			eightball["orders"].append(_sanitize_goal({"kind": "exo_all"}))
 
 
-## v0.8.2: SCRAP WHAT NO ORDER WANTS.
+## v0.8.2: SCRAP WHAT NO ORDER WANTS. v0.9.46: no longer a switch that replaced the loot filter: it is the
+## ready-made filter NO ORDER WANTS (what an order wants is kept, an upgrade on the lane you wear is
+## kept, and while an order is on the list the rest is scrapped). This puts every source on it, or back.
 func set_scrap_unwanted(on: bool) -> void:
 	if eightball.is_empty():
 		hire_eightball()
 	_eightball_defaults()
-	eightball["scrap_unwanted"] = on
+	eightball["scrap_unwanted"] = false
+	var name := add_ready_filter("noorder") if on else MY_FILTER
+	for src in LOOT_SOURCES:
+		if on or str(filter_named(str(filter_use[src])).get("made", "")) == "noorder":
+			filter_use[src] = name if name != "" else MY_FILTER
 	_note("EIGHTBALL", "scrap what no order wants %s" % ("on" if on else "off"))
 	_commit()
 
 
 func scrap_unwanted_on() -> bool:
-	return not eightball.is_empty() and bool(eightball.get("scrap_unwanted", false)) and not orders().is_empty()
+	return not eightball.is_empty() and str(filter_for("eb").get("made", "")) == "noorder" and not orders().is_empty()
 
 
 ## Stash parts no order wants that mass scrap may take (not worn, locked, on a cat, in a loadout,

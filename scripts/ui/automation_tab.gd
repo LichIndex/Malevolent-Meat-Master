@@ -791,9 +791,11 @@ func _workshop(kit: PanelKit) -> void:
 	wl.name = "EightBallWear"
 	_switch(kit, "EightBallTemper", "TEMPER WORN PARTS (LEAST TEMPERED FIRST, BEFORE EACH RUN)", bool(eb.get("temper", false)), func(): G.set_eightball_temper(not bool(G.eightball.get("temper", false))),
 		"On: before each 8-Ball run it tempers the Malevolent T4 and T5 parts you wear, the least tempered first, while it can pay without going under the reserve. Tempered so far: %d." % int(eb.get("tempered", 0)))
-	var sc := bool(eb.get("scrap_unwanted", false))
-	var srow := _switch(kit, "ScrapUnwanted", "SCRAP WHAT NO ORDER WANTS", sc, func(): G.set_scrap_unwanted(not bool(G.eightball.get("scrap_unwanted", false))),
-		"On: loot from runs and crew trips that no order on either list wants is scrapped on the way home (in place of the loot filter). Keystones and exotics are always kept.")
+	# v0.9.46: SCRAP WHAT NO ORDER WANTS is a ready-made loot filter (NO ORDER WANTS); this is a shortcut that
+	# puts your runs, the 8-Ball's and the crew's on it, or back on MY FILTER. The Loadout tab edits filters.
+	var sc := str(G.filter_for("eb").get("made", "")) == "noorder"
+	var srow := _switch(kit, "ScrapUnwanted", "LOOT FILTER: NO ORDER WANTS" if sc else "LOOT FILTER: %s" % str(G.filter_for("eb")["name"]), sc, func(): G.set_scrap_unwanted(str(G.filter_for("eb").get("made", "")) != "noorder"),
+		"On: every source of loot uses the ready-made filter NO ORDER WANTS: what an order wants is kept (the order locks it), an upgrade on the lane you wear is kept, and while an order is on the list the rest is scrapped. Off: MY FILTER. Pick a filter for each source, and edit them, on the Loadout tab (LOOT FILTER).")
 	(srow.get_node("ScrapUnwantedToggle") as Button).name = "ScrapUnwantedToggle"
 	# v0.9.17: scrapping by hand is one thing, SCRAP SHOWN on the Loadout tab: this shows them there
 	var n_now := G.unwanted_parts().size()
@@ -822,7 +824,7 @@ func _workshop(kit: PanelKit) -> void:
 			Sfx.play("ui_click", -8.0)
 			G.notify.emit("Unlocked %d parts no order uses" % k, UITheme.ACCENT))
 		kit.add_child(ub)
-	_small(kit, "THE LOOT FILTER (LOADOUT TAB) DECIDES WHAT RUNS KEEP WHEN SCRAP WHAT NO ORDER WANTS IS OFF.", UITheme.TEXT_DIM)
+	_small(kit, "LOOT FILTERS ARE EDITED ON THE LOADOUT TAB: YOUR RUNS, THE 8-BALL'S AND THE CREW'S TRIPS CAN EACH USE THEIR OWN.", UITheme.TEXT_DIM)
 
 
 # ----------------------------------------------------------------------- KITCHEN
