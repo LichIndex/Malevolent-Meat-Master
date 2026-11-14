@@ -27,7 +27,7 @@ const LINES := {
 	"price":     {"name": "Counter price",   "tree": "eco",  "per": 0.01, "levels": 10, "base": 0.25, "fmt": "+%s counter price",     "desc": "Every cut sells for more, on top of the counter's own levels."},
 	"rep":       {"name": "Reputation",      "tree": "eco",  "per": 0.03, "levels": 10, "base": 0.25, "fmt": "+%s reputation and favor", "desc": "Reputation and favor come faster from every source."},
 	"drops":     {"name": "Material drops",  "tree": "eco",  "per": 0.02, "levels": 10, "base": 0.25, "fmt": "+%s material drops",    "desc": "More materials and exotic materials from runs (storage caps still apply)."},
-	"shards":    {"name": "Set favor",       "tree": "eco",  "per": 0.04, "levels": 10, "base": 0.25, "fmt": "+%s set favor",         "desc": "More favor from set pieces broken down and from tuxedo cats (v0.9.26: it was Blueprint Shards)."},
+	"shards":    {"name": "Set favor",       "tree": "eco",  "per": 0.04, "levels": 10, "base": 0.25, "fmt": "+%s set favor",         "desc": "More favor from set pieces broken down and from Siamese and Blue cats (v0.9.26: it was Blueprint Shards)."},
 	"pots":      {"name": "Pot speed",       "tree": "eco",  "per": 0.02, "levels": 10, "base": 0.25, "fmt": "+%s pot speed",         "desc": "Sauces brew faster (the farm follows the pots)."},
 	"chef":      {"name": "The chef's cut",  "tree": "eco",  "per": 0.005, "levels": 10, "base": 0.25, "fmt": "-%s chef's cut",       "desc": "The chef takes less of every meat sale (6% at the start, 1% at the top)."},
 	"crew":      {"name": "Crew hauls",      "tree": "eco",  "per": 0.03, "levels": 10, "base": 0.25, "fmt": "+%s crew hauls",        "desc": "The cats bring more home from every trip."},

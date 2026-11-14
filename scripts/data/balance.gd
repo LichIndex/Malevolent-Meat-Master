@@ -393,10 +393,7 @@ const CAT_QUEUE_PER_LEVEL := 5
 const LURE_WEIGHT := 3.0
 const CAT_CASH_BASE := 2.0
 const CAT_CASH_PER_BEST_THREAT := 0.5
-const CAT_SHARDS_MIN := 1               # v0.6.10: a tuxedo cat brings 1-2 Blueprint Shards
-const CAT_SHARDS_MAX := 2
-const CAT_MUTAGEN := 1                  # and a radiant cat 1 Mutagen
-const CAT_EXO_MIN := 1                  # v0.9.7: a hoarder cat brings 1-3 of a random exotic material
+const CAT_EXO_MIN := 1                  # v0.9.7: an exotic-material reward is 1-3 of a random one (before the threat and the coat's multiplier)
 const CAT_EXO_MAX := 3
 # v0.9.50: the rewards, from scratch
 const FIVE_MACHINE_RATES := [0.5, 0.75, 1.0]     # the machine's high fives per cat that arrives, by level
@@ -508,6 +505,7 @@ const SPAWN_X_BASE := 1410.0
 ## v0.9.56: where mutants appear, just past the right edge of what the fight shows (a wider screen shows
 ## more field, so they come from further off). The run sets it; everything else leaves it at the base.
 static var SPAWN_X := 1410.0
+const RUN_IN_SPEED := 700.0             # v0.9.57: px/s a mutant covers the ground between a wide screen's edge and SPAWN_X_BASE at
 const ARENA_TOP := 400.0
 const ARENA_BOTTOM := 700.0
 const AIM_MIN_DEG := -70.0

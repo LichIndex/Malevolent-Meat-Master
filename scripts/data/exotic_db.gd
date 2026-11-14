@@ -7,8 +7,8 @@ extends RefCounted
 ##
 ## Getting one: buy its blueprint from the faction that deals in its fuel, with favor (earned with
 ## reputation; rank I needs reputation level 2, II level 3, III level 4), then craft it at the
-## workbench from Energy Sprinkles, the slot's material, Blueprint Shards and the fuel's exotic
-## material, which drops only at one destination (target farming).
+## workbench from Energy Sprinkles, the slot's material and the fuel's exotic material, which drops
+## only at one destination (target farming). (Blueprint Shards were part of the cost until v0.9.24.)
 ##
 ## Rank r of a slot is built on that slot's r-th lane at T4, so the three exotics of a slot play
 ## like its three lanes. Ids: "exo_<fuel short>_<slot>_<rank>", e.g. exo_lard_igniter_3.

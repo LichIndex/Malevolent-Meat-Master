@@ -14,6 +14,7 @@ var cut := ""
 var max_pools := {"shield": 0.0, "armor": 0.0, "health": 0.0}
 var pools := {"shield": 0.0, "armor": 0.0, "health": 0.0}
 var speed := 40.0
+var run_in := 0.0                    # v0.9.57: px still to cover at a run, from a wide screen's edge to where the field starts
 var radius := 30.0
 var height := 90.0
 var hit_offset := Vector2(0, -45)
@@ -249,6 +250,16 @@ func advance(delta: float, clock: float, hellmouth: bool) -> bool:
 		frozen += delta
 	if stun > 0.0:
 		stun -= delta
+		if _sprite:
+			_update_visuals(delta)
+		return false
+	if run_in > 0.0:
+		# v0.9.57: on a screen wider than 1280 a mutant comes in from the screen's edge. It covers the
+		# extra ground at a run, so it reaches the field (and the pig) about when it would on any
+		# screen: a wide window shows more of the fight, it doesn't slow it down.
+		var step_in := minf(run_in, Balance.RUN_IN_SPEED * delta)
+		position.x -= step_in
+		run_in -= step_in
 		if _sprite:
 			_update_visuals(delta)
 		return false

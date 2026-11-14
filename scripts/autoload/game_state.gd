@@ -11,7 +11,7 @@ signal wallet_changed                # v0.8.3: only amounts changed (Sprinkles, 
 signal notify(text: String, color: Color)
 signal cat_fived(res: Dictionary)          # v0.9.7: the High-Five Machine high-fived a cat
 
-const SAVE_PATH := "user://meatmaster_v0956_save.json"
+const SAVE_PATH := "user://meatmaster_v0957_save.json"
 ## v0.7.10: three save slots. Slot 1 is SAVE_PATH; slots 2 and 3 add "_2" and "_3" before ".json"
 ## (slot_path). The slot last played is remembered in Settings (save_slot).
 const SLOT_COUNT := 3
@@ -541,6 +541,7 @@ func _set_aside(path: String) -> String:
 ## Saves from earlier versions, newest first: label, user folder, file, save version.
 ## Each version keeps its own user folder, so playing one never touches another.
 const OLD_SAVES := [
+	["v0.9.56", "MalevolentMeatMaster_v0956", "meatmaster_v0956_save.json", 3, 3],
 	["v0.9.55", "MalevolentMeatMaster_v0955", "meatmaster_v0955_save.json", 3, 3],
 	["v0.9.54", "MalevolentMeatMaster_v0954", "meatmaster_v0954_save.json", 3, 3],
 	["v0.9.53", "MalevolentMeatMaster_v0953", "meatmaster_v0953_save.json", 3, 3],
@@ -2369,9 +2370,9 @@ func gains_text(sum: Dictionary) -> String:
 	if not mp.is_empty():
 		parts.append(" + ".join(PackedStringArray(mp)))
 	if int(sum.get("shards", 0)) > 0:
-		parts.append("%d SHARDS" % int(sum["shards"]))
+		parts.append("%d FAVOR" % int(sum["shards"]))
 	if int(sum.get("mutagen", 0)) > 0:
-		parts.append("%d MUTAGEN" % int(sum["mutagen"]))
+		parts.append("%d CHEM" % (int(sum["mutagen"]) * Balance.MUTAGEN_CHEM))
 	return ", ".join(PackedStringArray(parts)) if not parts.is_empty() else "NOTHING"
 
 
@@ -4107,7 +4108,7 @@ func cost_text(cost: Dictionary) -> String:
 	if cost.has("cash"):
 		parts.append(UITheme.money(cost["cash"]))
 	if cost.has("shards"):
-		parts.append("%d SHARDS" % int(cost["shards"]))
+		parts.append("%d FAVOR" % int(cost["shards"]))
 	for m in WorldDB.MAT_ORDER:
 		if cost.has(m) and int(cost[m]) > 0:
 			parts.append("%d %s" % [int(cost[m]), m.to_upper()])
@@ -5501,7 +5502,7 @@ func ad_plan(ad: Dictionary) -> Array:
 	# v0.9.2: the mutations it seeks: Mutated and Malevolent parts roll them (deeper runs drop more of
 	# those), and Refine > MUTATE rerolls one for Mutagen
 	for m in ck["muts"]:
-		out.append({"kind": "mutation", "text": "A PART OF THE BUILD WITH %s (REFINE > BEHAVIOR ROLLS ONE ONTO ANY PART FOR MUTAGEN)" % String(m["name"]).to_upper(),
+		out.append({"kind": "mutation", "text": "A PART OF THE BUILD WITH %s (REFINE > BEHAVIOR ROLLS ONE ONTO ANY PART FOR CHEMICALS)" % String(m["name"]).to_upper(),
 			"dest": home, "done": bool(m["have"]), "farm": true})
 	return out
 
@@ -6063,7 +6064,7 @@ func ad_match_missing(ad: Dictionary) -> Array:
 		worn_b[String(find_item(int(equipped.get(slot, 0))).get("behavior", ""))] = true
 	for m in BuildAds.mutations(ad):
 		if not worn_b.has(m):
-			miss.append("%s mutation" % BuildAds.mutation_name(m))
+			miss.append("%s behavior" % BuildAds.mutation_name(m))
 	var loaded := tanks.map(func(t): return String(t["fuel"]))
 	for f in ad["fuels"]:
 		if not loaded.has(f):
@@ -6373,7 +6374,7 @@ func eightball_craft_plan(ad: Dictionary) -> Array:
 				best = it
 		if not best.is_empty():
 			used_uids[int(best["uid"])] = true
-			out.append({"kind": "mutate", "id": int(best["uid"]), "beh": String(m["id"]), "label": "%s, MUTATED FOR %s" % [item_name(best), String(m["name"]).to_upper()]})
+			out.append({"kind": "mutate", "id": int(best["uid"]), "beh": String(m["id"]), "label": "%s, GIVEN %s" % [item_name(best), String(m["name"]).to_upper()]})
 	return out
 
 
@@ -6467,7 +6468,7 @@ func _eightball_craft_pass(ad: Dictionary, floor_cash: int, made: Array, cap := 
 					continue
 				if not is_locked(mit):
 					_eb_lock(mit)
-				made.append("%s mutated (%s)" % [item_name(mit), BuildAds.mutation_name(String(mit.get("behavior", "")))])
+				made.append("%s given a behavior (%s)" % [item_name(mit), BuildAds.mutation_name(String(mit.get("behavior", "")))])
 				if not goal.is_empty() and cash0 > cash:
 					goal["cash_spent"] = int(goal.get("cash_spent", 0)) + int(cash0 - cash)
 				continue
@@ -7632,7 +7633,7 @@ const TAB_ORDER := ["loadout", "craft", "refine", "production", "map", "crew", "
 const TAB_HINTS := {                 # [the line beside the tabs, the longer note in its tooltip]
 	"craft": ["NEXT: CRAFT, AT YOUR FIRST SALVAGE. FIGHT, GET OUT, BRING IT HOME.", "Fight at the Smokehouse Outskirts, start the truck while you're still comfortable and bring the meat and salvage home. A short run that gets out beats a long one that doesn't. CRAFT opens with your first salvage: spend Sprinkles there on better parts, and scrap what you won't wear (it teaches you new lanes)."],
 	"production": ["NEXT: PRODUCTION, AT YOUR FIRST RAW MEAT. BRING MEAT HOME.", "PRODUCTION opens when you bring raw meat home. There, brew Basic Rub or Backyard Glaze with whatever ingredients you have, sauce the meat, and let the smoker and counter turn it into Sprinkles."],
-	"refine": ["NEXT: REFINE, AT YOUR FIRST MUTATED (PURPLE) PART.", "REFINE opens with your first Mutated part (the purple quality): elites and deeper runs drop them. Refining raises quality and rerolls affixes and mutations."],
+	"refine": ["NEXT: REFINE, AT YOUR FIRST MUTATED (PURPLE) PART.", "REFINE opens with your first Mutated part (the purple quality): elites and deeper runs drop them. Refining raises quality, rerolls affixes and gives parts behaviors."],
 	"crew": ["NEXT: CREW, AT YOUR FIRST HIRE (THE CAT COUNTER).", "CREW opens with your first hire: cats queue at the counter on the right; high-five them for small rewards, and HIRE one onto the crew to fight for you on expeditions."],
 	"showroom": ["NEXT: THE SHOWROOM, AT THREAT 6. PUSH A RUN DEEPER.", "The SHOWROOM opens at threat 6: tested flamethrower builds you can order. Reach threat 3 anywhere to open the Rust Flats. Watch the heat bar: at 100% the gun locks out for 2 s while it vents; a hold from cold lasts about 15 s."],
 	"automation": ["NEXT: 8-BALL, WITH THE 8-BALL (HIRE IT ON THE MAP).", "8-BALL opens when you hire the Magic 8-Ball (the Map tab's line, free): it runs the pig for you, one Shoggoth run after another, working a list of goals, and sends the crew."],

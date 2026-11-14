@@ -462,7 +462,7 @@ func _favor_mutate(uid: int) -> void:
 	if GameState.favor_mutate(uid):
 		Sfx.play("craft", -2.0)
 		var it := GameState.find_item(uid)
-		GameState.notify.emit("Mutated: " + String(ItemDB.BEHAVIORS[it["behavior"]]["label"]), UITheme.MUTAGEN)
+		GameState.notify.emit("Behavior: " + String(ItemDB.BEHAVIORS[it["behavior"]]["label"]), UITheme.MUTAGEN)
 
 
 func _reroll_affix(uid: int, i: int) -> void:
@@ -479,7 +479,7 @@ func _mutate(uid: int) -> void:
 	if GameState.mutate(uid):
 		Sfx.play("craft", -2.0)
 		var it := GameState.find_item(uid)
-		GameState.notify.emit("Mutated: " + String(ItemDB.BEHAVIORS[it["behavior"]]["label"]), UITheme.MUTAGEN)
+		GameState.notify.emit("Behavior: " + String(ItemDB.BEHAVIORS[it["behavior"]]["label"]), UITheme.MUTAGEN)
 
 
 func _reforge(uid: int, lane: String) -> void:

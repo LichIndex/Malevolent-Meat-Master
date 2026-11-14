@@ -437,7 +437,7 @@ func _goal_card(kit: PanelKit, i: int, g: Dictionary, active: Dictionary) -> voi
 			G.notify.emit(("Crafted for the %s: %s" % [gad["product"], ", ".join(PackedStringArray(made))]) if not made.is_empty() else "Nothing you can craft for the %s right now" % gad["product"],
 				UITheme.GOOD if not made.is_empty() else UITheme.TEXT_DIM), 0)
 		cr.disabled = n_craft == 0
-		cr.tooltip_text = "CRAFT WHAT I CAN: everything this build still lacks that you can make and afford now (set pieces, lane parts, re-forges, the exotic upgrade, mutations). Spends freely, no reserve."
+		cr.tooltip_text = "CRAFT WHAT I CAN: everything this build still lacks that you can make and afford now (set pieces, lane parts, re-forges, the exotic upgrade, behaviors). Spends freely, no reserve."
 		row2.add_child(cr)
 		# v0.9.47: STOP WHEN MET or KEEP IMPROVING, and the order's budget
 		var keep := bool(g.get("keep", false))
@@ -698,7 +698,7 @@ func _add_form(kit: PanelKit) -> void:
 				_form["key"] = ks[0]
 			row.add_child(_option("GoalKey", ks.map(func(k): return "%s (%s)" % [ItemDB.KEYSTONES[k]["name"], ItemDB.SLOT_NAMES.get(ItemDB.KEYSTONES[k]["slot"], "")]), ks.find(_form["key"]), func(idx): _form["key"] = ks[idx]))
 		"gear":
-			_small(kit, "BUILDS ARE ORDERED IN THE SHOWROOM: PICK AN AD (OR + CUSTOM ORDER FOR ONE OF YOUR OWN), CHOOSE WHO IT'S FOR AND PRESS ORDER. A BUILD FOR YOU GOES ON THE 8-BALL'S LIST, ONE FOR A CAT ON THE CREW'S (<> MOVES IT). EVERY ORDER KEEPS A LOADOUT OF ITS BEST KIT ON THE LOADOUT TAB.", UITheme.TEXT_DIM)
+			_small(kit, "BUILDS ARE ORDERED IN THE SHOWROOM: PICK AN AD (OR + CUSTOM ORDER FOR ONE OF YOUR OWN), AND PRESS ORDER. IT GOES ON THE 8-BALL'S LIST. EVERY ORDER KEEPS A LOADOUT OF ITS BEST KIT ON THE LOADOUT TAB.", UITheme.TEXT_DIM)
 			var sb := kit.action("ORDER A BUILD IN THE SHOWROOM", {}, func():
 				if hub:
 					hub.show_tab(hub.TAB_SHOWROOM), true, "icon_flame")
@@ -969,7 +969,7 @@ func _runs(kit: PanelKit) -> void:
 	_choices(kit, "EbStash", "stash_", G.EB_STASH.map(func(n): return [str(n), "OFF" if n == 0 else str(n)]), str(int(eb.get("stash_max", 0))), func(v: String): G.set_eightball_opt("stash_max", int(v)))
 	if int(eb.get("stash_max", 0)) > 0:
 		_switch(kit, "EbStashTrim", "KEEP GOING INSTEAD: SCRAP THE WEAKEST UNLOCKED PARTS DOWN TO THE LIMIT", bool(eb.get("stash_trim", false)), func(): G.set_eightball_opt("stash_trim", not bool(G.eightball.get("stash_trim", false))),
-			"On: past the limit, before and after its runs, the 8-Ball scraps the weakest parts (lowest tier, then quality, then temper) until the stash is at the limit. Never a worn part, one on a cat, one in a loadout, a locked part, a keystone or an exotic. If nothing is left to scrap, it stops.")
+			"On: past the limit, before and after its runs, the 8-Ball scraps the weakest parts (lowest tier, then quality, then temper) until the stash is at the limit. Never a worn part, one in a loadout, a locked part, a keystone or an exotic. If nothing is left to scrap, it stops.")
 	# v0.9.48: more stops, the order of work, the numbers that were fixed, programs, what comes next
 	_small(kit, "STOP AFTER THIS MANY MINUTES", UITheme.TEXT_DIM)
 	_choices(kit, "EbMins", "mins_", [0, 15, 30, 60, 120].map(func(n): return [str(n), "OFF" if n == 0 else str(n)]), str(int(eb.get("stop_mins", 0))), func(v: String): G.set_eightball_opt("stop_mins", int(v)))
@@ -1136,7 +1136,7 @@ func _workshop(kit: PanelKit) -> void:
 		ub.name = "UnlockOldLocks"
 		ub.custom_minimum_size = Vector2(0, 30)
 		ub.add_theme_font_size_override("font_size", SMALL)
-		ub.tooltip_text = "Locked parts no order uses (not worn, not on a cat, not in a saved loadout, not keystones or exotics).\nParts locked before v0.8.3 don't say whether you or the 8-Ball locked them, so this asks first: it unlocks yours too."
+		ub.tooltip_text = "Locked parts no order uses (not worn, not in a saved loadout, not keystones or exotics).\nParts locked before v0.8.3 don't say whether you or the 8-Ball locked them, so this asks first: it unlocks yours too."
 		ub.pressed.connect(func():
 			if not ub.has_meta("armed"):
 				ub.set_meta("armed", true)

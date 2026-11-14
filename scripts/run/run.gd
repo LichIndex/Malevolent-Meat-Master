@@ -135,12 +135,14 @@ var _sky: ColorRect
 
 
 func _fit_view(s: Vector2) -> void:
-	if not is_inside_tree() or background == null or background.texture == null:
+	if not is_inside_tree():
 		return
 	var w := maxf(1280.0, s.x)
 	var h := maxf(720.0, s.y)
 	camera.position = Vector2(0, 720.0 - h)
 	Balance.SPAWN_X = maxf(Balance.SPAWN_X_BASE, w + 130.0)
+	if background == null or background.texture == null:     # (v0.9.57: a place with no backdrop still gets the wider field)
+		return
 	var tw := float(background.texture.get_width()) * background.scale.x
 	var need := int(ceil(w / tw)) - 1
 	while _bg_more.size() < need:
@@ -592,6 +594,7 @@ func _spawn_wave() -> void:
 				_front = 1 - _front
 			y = (Balance.ARENA_TOP + Balance.RULE_FRONT_INSET if side == 0 else Balance.ARENA_BOTTOM - Balance.RULE_FRONT_INSET) + spawn_rng.randf_range(-12.0, 12.0)
 		e.position = Vector2(Balance.SPAWN_X + spawn_rng.randf_range(0, 40) + i * 28.0, y)
+		e.run_in = Balance.SPAWN_X - Balance.SPAWN_X_BASE     # v0.9.57: a wide screen's extra ground is covered at a run
 		e.target = Balance.ENEMY_TARGET + Vector2(e.radius * 0.6 + spawn_rng.randf_range(0, 20), spawn_rng.randf_range(-tspread, tspread))
 		world.add_child(e)
 		enemies.append(e)
@@ -629,6 +632,7 @@ func _spawn_boss() -> void:
 	# v0.9.40: it wears its theme's boss body and its map's head piece (BossDB)
 	e.make_boss(BossDB.boss_name(dest_id), BossDB.color(dest_id), BossDB.THEME_POOLS[th], Balance.BOSS_POOL_MULT * Balance.TUNE_BOSS_TOUGH * tough, BossDB.body_art(dest_id), BossDB.piece_art(dest_id))
 	e.position = Vector2(Balance.SPAWN_X + 30.0, (Balance.ARENA_TOP + Balance.ARENA_BOTTOM) * 0.5 + boss_rng.randf_range(-40, 40))
+	e.run_in = Balance.SPAWN_X - Balance.SPAWN_X_BASE
 	e.target = Balance.ENEMY_TARGET + Vector2(e.radius * 0.6 + 10.0, boss_rng.randf_range(-20, 20))
 	world.add_child(e)
 	enemies.append(e)

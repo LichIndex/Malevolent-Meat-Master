@@ -592,7 +592,7 @@ func _pantry_panel() -> void:
 			continue
 		var t: Array = d["taste"]
 		_panel.stat("%s  %d/%d/%d" % [d["name"], int(t[0]), int(t[1]), int(t[2])], "%d / %d" % [n, GameState.ing_cap()], Color(d["color"]))
-	_panel.note("TASTE SHOWN AS SPICY/SWEET/SAVORY. INGREDIENTS DROP IN RUNS AND FROM HAIRLESS OR MUTANT CATS.")
+	_panel.note("TASTE SHOWN AS SPICY/SWEET/SAVORY. INGREDIENTS DROP IN RUNS AND FROM MOSS, SPHYNX AND SIAMESE CATS.")
 	_panel.sep()
 	# v0.9.27: the Freezer's job, in the Pantry's first levels
 	var rate := Balance.RAW_DECAY_PER_HOUR * GameState.spoil_mult()

@@ -1,8 +1,8 @@
 class_name CatPanel
 extends Control
 ## The cat counter: stray cats queue up while you're busy and hop onto the
-## counter for a high five. Long-haired cats tip cash, short-haired cats
-## bring materials, hairless and mutant cats bring sauce ingredients.
+## counter for a high five. Each of the twelve coats pays from its own short
+## table (WorldDB.CATS, v0.9.50): cash, materials, ingredients, favor, parts, boosts.
 ## Deliberately small rewards: it's a side toy, not a replacement for runs.
 ## v0.7.0: HIRE takes the front cat onto the crew (up to three), to fight for you on
 ## expeditions from the CREW tab. Its coat is its knack.

@@ -188,7 +188,7 @@ func _ready() -> void:
 	bottom.add_theme_constant_override("separation", 3)
 	mid.add_child(bottom)
 	_mass = UITheme.button("SCRAP SHOWN")
-	_mass.tooltip_text = "Scraps (or breaks down) every part the list shows, except parts you or a crew cat wear, locked parts, parts in a saved loadout and exotics. Keystones go too (lock one to keep it). Press twice."
+	_mass.tooltip_text = "Scraps (or breaks down) every part the list shows, except parts you wear, locked parts, parts in a saved loadout and exotics. Keystones go too (lock one to keep it). Press twice."
 	_mass.clip_text = true
 	_mass.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	_mass.custom_minimum_size = Vector2(0, 36)

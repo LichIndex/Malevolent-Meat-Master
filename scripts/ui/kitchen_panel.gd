@@ -11,7 +11,7 @@ extends RefCounted
 const SUBS := ["BREW", "SAUCES", "MEAT", "CONTRACTS", "FEASTS", "CHEF", "UPGRADES"]
 ## v0.8.2: seven tabs: short labels so none is cut off (the ids above stay as they were)
 const SUB_LABELS := {"CONTRACTS": "DEALS", "FEASTS": "FEAST"}
-const SUB_TIPS := {"CONTRACTS": "Faction contracts: deliver meat, an ingredient and a fee for Flux and reputation", "FEASTS": "Feasts: a meal for the next run", "UPGRADES": "Kitchen upgrades", "SAUCES": "Ready sauces"}
+const SUB_TIPS := {"CONTRACTS": "Faction contracts: deliver meat, an ingredient and a fee for favor and reputation", "FEASTS": "Feasts: a meal for the next run", "UPGRADES": "Kitchen upgrades", "SAUCES": "Ready sauces"}
 const TASTE_COLORS := [Color("ff6a3a"), Color("ffd060"), Color("c8a070")]
 
 var sub := "BREW"

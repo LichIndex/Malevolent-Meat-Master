@@ -165,7 +165,13 @@ func _fit_screen() -> void:
 	if win.content_scale_size != want:
 		win.content_scale_size = want
 	win.content_scale_aspect = Window.CONTENT_SCALE_ASPECT_EXPAND
-	screen_resized.emit.call_deferred(screen_size())
+	_say_screen.call_deferred()
+
+
+## (v0.9.57: the size is read when the signal goes out, not when it was queued: a size queued a frame
+## earlier could arrive after the screen had changed again and lay everything out for the old one.)
+func _say_screen() -> void:
+	screen_resized.emit(screen_size())
 
 
 ## v0.7.6: VSync and the frame limit. Left alone without a window (headless tests) and while

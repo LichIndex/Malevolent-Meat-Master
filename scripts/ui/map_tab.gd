@@ -203,7 +203,7 @@ func _dest_panel(dest: String) -> void:
 	if unlocked:
 		_targeted_loot(dest)
 	if int(GameState.stats.get("best_threat", 0)) >= 15:
-		_panel.note("PAST THREAT %d THE RUN TURNS INFESTED: SALVAGE IS T4 ONLY, MALEVOLENT PARTS DROP, EVERY LEVEL ADDS A MUTATOR, AND QUALITY AND MUTAGEN GO UP. ELITES DROP LOOT FROM 2 LEVELS HIGHER, SO THEIRS TURNS INFESTED PAST THREAT %d." % [EndgameDB.INFESTED_FROM, EndgameDB.INFESTED_FROM - 2], UITheme.MUTAGEN)
+		_panel.note("PAST THREAT %d THE RUN TURNS INFESTED: SALVAGE IS T4 ONLY, MALEVOLENT PARTS DROP, EVERY LEVEL ADDS A MUTATOR, AND QUALITY AND ELITE CHEMICALS GO UP. ELITES DROP LOOT FROM 2 LEVELS HIGHER, SO THEIRS TURNS INFESTED PAST THREAT %d." % [EndgameDB.INFESTED_FROM, EndgameDB.INFESTED_FROM - 2], UITheme.MUTAGEN)
 	_start_dial(dest)                                   # (v0.9.11: the heat dial is gone)
 	_mutator_row(dest)                                  # v0.9.25: a mutator a run, your pick
 	var is_dest := GameState.destination == dest
