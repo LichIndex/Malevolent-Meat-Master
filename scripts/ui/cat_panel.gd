@@ -15,6 +15,8 @@ var _timer: Label
 var _queue: HFlowContainer
 var _coming: HBoxContainer            # v0.9.29: the next three coats to arrive
 var _cat: TextureRect
+var _frame := 0          # v0.9.49: which of the cat's eight frames is up
+var _face := 0           # 0 facing you, 1 turned right, -1 turned left
 var _cat_name: Label
 var _five: Button
 var _hire: Button
@@ -69,7 +71,7 @@ func _ready() -> void:
 	_cat = TextureRect.new()
 	_cat.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	_cat.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	_cat.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	_cat.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR      # v0.9.49: the cats are drawn a little larger than the counter shows them
 	# v0.9.25: the cat walks WALK_RANGE either way, so its rect is that much narrower and starts that much in:
 	# it never pokes past the counter (the layout audit caught it a few pixels off the screen's right edge)
 	_cat.position = Vector2(4 + WALK_RANGE, 4)
@@ -138,13 +140,13 @@ func _idle(delta: float) -> void:
 			_walk_dir = 0                                       # stop and stand
 			_decide_t = _idle_rng.randf_range(1.2, 4.0)
 		elif r < 0.65:
-			_cat.flip_h = not _cat.flip_h                       # just look the other way
+			_face = [0, 1, -1].filter(func(f): return f != _face)[_idle_rng.randi_range(0, 1)]     # sit facing you, or turned to a side
 			_decide_t = _idle_rng.randf_range(0.8, 2.5)
 		else:
 			_walk_dir = 1 if _idle_rng.randf() < 0.5 else -1     # pad a few steps (back toward the middle from an edge)
 			if absf(_walk_x + _walk_dir * 20.0) > WALK_RANGE:
 				_walk_dir = -_walk_dir
-			_cat.flip_h = _walk_dir > 0                         # (the cats face you: a flip is it turning)
+			_face = _walk_dir
 			_decide_t = _idle_rng.randf_range(0.6, 2.0)
 	if _walk_dir != 0:
 		_walk_x = clampf(_walk_x + _walk_dir * WALK_SPEED * delta, -WALK_RANGE, WALK_RANGE)
@@ -152,6 +154,16 @@ func _idle(delta: float) -> void:
 			_walk_dir = 0
 	var bob := (absf(sin(_idle_t * 9.0)) * 3.0) if _walk_dir != 0 else (sin(_idle_t * 2.2) * 1.5)
 	_cat.position = Vector2(4.0 + WALK_RANGE + _walk_x, 4.0 - bob)
+	# v0.9.49: the cats have a whole cycle (0 sit, 1 high five, 2 sit turned right, 3-4 walk right, 5 sit turned left, 6-7 walk left)
+	if _anim <= 0.0 and _shown_coat != "":
+		var f := 0
+		if _walk_dir != 0:
+			f = (3 if _walk_dir > 0 else 6) + (int(_idle_t * 5.0) % 2)
+		elif _face != 0:
+			f = 2 if _face > 0 else 5
+		if f != _frame:
+			_frame = f
+			_cat.texture = Art.frame_texture(WorldDB.CATS[_shown_coat]["art"], f)
 
 
 func _rebuild() -> void:
@@ -267,6 +279,9 @@ func _show_front() -> void:
 	var coat: String = q[0]
 	_shown_coat = coat
 	_cat.texture = Art.frame_texture(WorldDB.CATS[coat]["art"], 0)
+	_frame = 0
+	_face = 0
+	_walk_dir = 0
 	_cat_name.text = GameState.cat_reward_name(coat)
 	_cat_name.add_theme_color_override("font_color", GameState.cat_reward_color(coat))
 
@@ -276,6 +291,7 @@ func _high_five() -> void:
 	if r.is_empty():
 		return
 	_cat.texture = Art.frame_texture(WorldDB.CATS[r["coat"]]["art"], 1)
+	_frame = 1
 	_anim = 0.35
 	Sfx.play("buy", -10.0, 0.25)
 	var col := GameState.cat_reward_color(r["coat"])
@@ -294,6 +310,7 @@ func _on_machine(r: Dictionary) -> void:
 	if not is_inside_tree() or not is_visible_in_tree():
 		return
 	_cat.texture = Art.frame_texture(WorldDB.CATS[r["coat"]]["art"], 1)
+	_frame = 1
 	_anim = 0.35
 	var l := UITheme.label("MACHINE: " + String(r.get("text", "")).to_upper(), UITheme.SIZE_SMALL, GameState.cat_reward_color(r["coat"]))
 	l.clip_text = true

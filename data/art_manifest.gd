@@ -119,19 +119,17 @@ const SPRITES := {
 	"still_hooch":    {"path": "res://assets/sprites/stills/still_hooch.png", "size": Vector2(108, 120), "scale": 0.6667, "origin": Vector2(54, 117)},
 	"still_rad":      {"path": "res://assets/sprites/stills/still_rad.png", "size": Vector2(108, 120), "scale": 0.6667, "origin": Vector2(54, 117)},      # v0.4 placeholder
 	"still_fryer":    {"path": "res://assets/sprites/stills/still_fryer.png", "size": Vector2(108, 120), "scale": 0.6667, "origin": Vector2(54, 117)},    # v0.4 placeholder
-	# ------------------------------------------------------------- cats (frame 0 sit, frame 1 high five)
-	"cat_long":     {"path": "res://assets/sprites/cats/cat_long.png", "size": Vector2(156, 78), "hframes": 2, "scale": S, "origin": Vector2(39, 75)},
-	"cat_short":    {"path": "res://assets/sprites/cats/cat_short.png", "size": Vector2(156, 78), "hframes": 2, "scale": S, "origin": Vector2(39, 75)},
-	"cat_hairless": {"path": "res://assets/sprites/cats/cat_hairless.png", "size": Vector2(156, 78), "hframes": 2, "scale": S, "origin": Vector2(39, 75)},
-	"cat_mutant":   {"path": "res://assets/sprites/cats/cat_mutant.png", "size": Vector2(156, 78), "hframes": 2, "scale": S, "origin": Vector2(39, 75)},
-	# v0.6.10 placeholders (recoloured from the four above): see ART_GUIDE.md
-	"cat_glow":     {"path": "res://assets/sprites/cats/cat_glow.png", "size": Vector2(156, 78), "hframes": 2, "scale": S, "origin": Vector2(39, 75)},
-	"cat_calico":   {"path": "res://assets/sprites/cats/cat_calico.png", "size": Vector2(156, 78), "hframes": 2, "scale": S, "origin": Vector2(39, 75)},
-	"cat_tuxedo":   {"path": "res://assets/sprites/cats/cat_tuxedo.png", "size": Vector2(156, 78), "hframes": 2, "scale": S, "origin": Vector2(39, 75)},
-	"cat_radiant":  {"path": "res://assets/sprites/cats/cat_radiant.png", "size": Vector2(156, 78), "hframes": 2, "scale": S, "origin": Vector2(39, 75)},
-	# v0.9.7 placeholders (tools/placeholder_art/cats_v097.py)
-	"cat_hoarder":  {"path": "res://assets/sprites/cats/cat_hoarder.png", "size": Vector2(156, 78), "hframes": 2, "scale": S, "origin": Vector2(39, 75)},
-	"cat_eldritch": {"path": "res://assets/sprites/cats/cat_eldritch.png", "size": Vector2(156, 78), "hframes": 2, "scale": S, "origin": Vector2(39, 75)},
+	# ------------------------------------------------------------- cats (v0.9.49, tools/art_pipeline/cats_v0949.py: 0 sit, 1 high five, 2 sit turned right, 3-4 walk right, 5 sit turned left, 6-7 walk left)
+	"cat_long":     {"path": "res://assets/sprites/cats/cat_long.png", "size": Vector2(1024, 128), "hframes": 8, "scale": S, "origin": Vector2(64, 122)},
+	"cat_short":    {"path": "res://assets/sprites/cats/cat_short.png", "size": Vector2(1024, 128), "hframes": 8, "scale": S, "origin": Vector2(64, 122)},
+	"cat_hairless": {"path": "res://assets/sprites/cats/cat_hairless.png", "size": Vector2(1024, 128), "hframes": 8, "scale": S, "origin": Vector2(64, 122)},
+	"cat_mutant":   {"path": "res://assets/sprites/cats/cat_mutant.png", "size": Vector2(1024, 128), "hframes": 8, "scale": S, "origin": Vector2(64, 122)},
+	"cat_glow":     {"path": "res://assets/sprites/cats/cat_glow.png", "size": Vector2(1024, 128), "hframes": 8, "scale": S, "origin": Vector2(64, 122)},
+	"cat_calico":   {"path": "res://assets/sprites/cats/cat_calico.png", "size": Vector2(1024, 128), "hframes": 8, "scale": S, "origin": Vector2(64, 122)},
+	"cat_tuxedo":   {"path": "res://assets/sprites/cats/cat_tuxedo.png", "size": Vector2(1024, 128), "hframes": 8, "scale": S, "origin": Vector2(64, 122)},
+	"cat_radiant":  {"path": "res://assets/sprites/cats/cat_radiant.png", "size": Vector2(1024, 128), "hframes": 8, "scale": S, "origin": Vector2(64, 122)},
+	"cat_hoarder":  {"path": "res://assets/sprites/cats/cat_hoarder.png", "size": Vector2(1024, 128), "hframes": 8, "scale": S, "origin": Vector2(64, 122)},
+	"cat_eldritch": {"path": "res://assets/sprites/cats/cat_eldritch.png", "size": Vector2(1024, 128), "hframes": 8, "scale": S, "origin": Vector2(64, 122)},
 	# ------------------------------------------------------------- enemies
 	# v0.9.44: the mutants are the hand-drawn sheets' creatures, animated (8 frames a walk). "enemy_<type>" is
 	# the Balanced maps' creature, "enemy_<type>_<theme>" the Armor, Shield and Health ones, "..._alt" a second
