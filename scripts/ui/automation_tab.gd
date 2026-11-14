@@ -112,6 +112,7 @@ func _rebuild() -> void:
 		_filters.position = Vector2(0, PAGE_Y)
 		_filters.size = Vector2(COL_W, H - PAGE_Y)
 		add_child(_filters)
+		Fit.again(self)                           # v0.9.56: it takes its place on a bigger screen too
 	if _filters != null:
 		_filters.visible = page == "filters"
 	_left_sc.visible = page != "filters" or _filters == null
@@ -552,7 +553,7 @@ func _goal_settings(box: VBoxContainer, i: int, g: Dictionary) -> void:
 # ----------------------------------------------------------------------- ADD GOAL
 ## v0.9.24 (the deep dive's G4): six kinds you add; the rest (favor, a still, materials, exotic materials,
 ## Shards, one exotic, a blueprint, contracts) stay as steps the planner takes on the way to these.
-const ADD_KINDS := ["gear", "farm", "hunt", "key", "rep", "unlock", "threat", "exo_all", "cash", "mats", "favor", "still", "exomat", "exo", "bp", "contract", "shards"]      # v0.9.48: every kind
+const ADD_KINDS := ["gear", "farm", "hunt", "key", "rep", "unlock", "threat", "exo_all", "cash", "mats", "favor", "still", "exomat", "exo", "bp", "contract"]      # v0.9.48: every kind
 
 
 func _add_form(kit: PanelKit) -> void:

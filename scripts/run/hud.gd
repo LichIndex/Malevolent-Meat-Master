@@ -56,6 +56,26 @@ const RESULT_KEY_DELAY := 0.6
 var _banner_tween: Tween
 
 
+var _tc: VBoxContainer
+var _sw := 1280.0
+var _sh := 720.0
+
+
+func _fit_hud(sz: Vector2) -> void:
+	_sw = maxf(1280.0, sz.x)
+	_sh = maxf(720.0, sz.y)
+	if _tc == null or _banner == null:
+		return
+	_tc.position.x = _sw * 0.5 - 210.0
+	_wave_label.position.x = _sw - 10.0 - 360.0
+	_loot_panel.position.x = _sw - 10.0 - _loot_panel.size.x
+	_hint_label.position = Vector2(0, _sh - 28.0)
+	_hint_label.size = Vector2(_sw, 24)
+	_banner.size = Vector2(_sw, 60)
+	_banner.position.y = 250.0 + (_sh - 720.0) * 0.35
+	_banner.pivot_offset = Vector2(_sw * 0.5, 30)
+
+
 func setup(r: RunController) -> void:
 	run = r
 	process_mode = Node.PROCESS_MODE_ALWAYS
@@ -160,6 +180,7 @@ func _build() -> void:
 
 	# ---------------------------------------------------------- top-centre
 	var tc := VBoxContainer.new()
+	_tc = tc
 	tc.position = Vector2(640 - 210, 8)
 	tc.custom_minimum_size = Vector2(420, 0)
 	tc.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -288,6 +309,8 @@ func _build() -> void:
 	_banner.add_theme_constant_override("outline_size", 12)
 	_banner.modulate.a = 0.0
 	_banner.pivot_offset = Vector2(640, 30)
+	Settings.screen_resized.connect(_fit_hud)        # v0.9.56: the HUD keeps to the screen's edges, whatever its size
+	_fit_hud.call_deferred(Settings.screen_size())
 	_root.add_child(_banner)
 
 	_build_result()
@@ -491,7 +514,7 @@ func _process(delta: float) -> void:
 		ni += int(run.ings[k])
 	_ing_label.text = str(ni)
 	_crate_label.text = str(run.salvage.size())
-	_loot_panel.position.x = 1270.0 - _loot_panel.size.x
+	_loot_panel.position.x = _sw - 10.0 - _loot_panel.size.x
 	_update_wave_warn(th)
 	var extracting: bool = run.state == RunController.State.EXTRACTING
 	_extract_label.visible = extracting
@@ -815,9 +838,9 @@ func show_result(r: Dictionary) -> void:
 		var eaten := int(r.get("remote_eaten", 0))
 		lines.append(dim % "SHOGGOTH" + "[color=#8fe06a]drove %d%% of the run, ate %d cut%s of meat%s[/color]" % [int(round(rshare * 100.0)), eaten, "" if eaten == 1 else "s",
 			("; it started the truck (%s)" % String(r.get("remote_called", ""))) if String(r.get("remote_called", "")) != "" else ""])
-	elif extracted and names.size() >= 6 and not bool(GameState.loot_filter.get("on", false)):
+	elif extracted and names.size() >= 6 and not LootRules.rules_of(GameState.filter_for("mine")).any(func(fr): return String(fr.get("act", "")) in ["scrap", "cap"]):
 		# v0.7.2: point at the loot filter when the stash is filling up
-		lines.append(dim % "TIP" + "[color=#a8977c]the LOOT button in the Smokehouse sets a loot filter that salvages what you don't want on the way home[/color]")
+		lines.append(dim % "TIP" + "[color=#a8977c]a loot filter (Loadout tab, or the 8-BALL tab) scraps what you don't want on the way home[/color]")
 	if r.get("blueprint", "") != "":
 		lines.append(dim % "BLUEPRINT" + "[color=%s]%s still%s[/color]" % [good if extracted else bad,
 			FuelDB.FUELS[r["blueprint"]]["name"], "" if extracted else " (LOST)"])

@@ -35,6 +35,7 @@ func _build() -> void:
 	var panel := PanelContainer.new()
 	panel.position = Vector2(150, 18)
 	panel.size = Vector2(980, 684)
+	Fit.overlay.call_deferred(panel)             # v0.9.56: in the middle of a bigger screen
 	add_child(panel)
 	var v := VBoxContainer.new()
 	v.add_theme_constant_override("separation", 6)

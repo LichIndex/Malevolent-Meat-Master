@@ -29,6 +29,7 @@ func _ready() -> void:
 	_scene.size = SCENE_SIZE
 	_scene.clip_contents = true
 	add_child(_scene)
+	Fit.fix(_scene)                      # v0.9.56: the map keeps its size; the panel beside it takes the room
 	var bg := TextureRect.new()
 	bg.texture = Art.texture("bg_world_map")
 	bg.expand_mode = TextureRect.EXPAND_IGNORE_SIZE

@@ -51,8 +51,29 @@ static func rule(conds: Array, act := "keep", extra := {}) -> Dictionary:
 	return r
 
 
+## v0.9.56: a filter is its rules and nothing else. A part no rule matches is kept; to scrap what is
+## left, the last rule is SCRAP: ANYTHING (scrap_rest), a rule like any other.
+const VERSION := 3
+
+
+static func scrap_rest() -> Dictionary:
+	return {"conds": [], "act": "scrap"}
+
+
+static func is_scrap_rest(r: Dictionary) -> bool:
+	return str(r.get("act", "")) == "scrap" and (r.get("conds", []) as Array).is_empty()
+
+
+## What every filter used to keep whatever its rules said, as rules: keystones, exotics and T5 parts.
+static func old_keeps() -> Array:
+	return [rule([cond("keystone", [])], "keep"), rule([cond("exotic", [])], "keep"), rule([cond("tier", [5])], "keep")]
+
+
 static func new_filter(name: String, rules: Array = [], otherwise := "keep") -> Dictionary:
-	return {"name": name.strip_edges().substr(0, NAME_MAX), "rules": rules, "else": otherwise}
+	var f := {"name": name.strip_edges().substr(0, NAME_MAX), "rules": rules, "v": VERSION}
+	if otherwise == "scrap":
+		(f["rules"] as Array).append(scrap_rest())
+	return f
 
 
 static func _strings(v, ok: Callable) -> Array:
@@ -82,9 +103,9 @@ static func sanitize_cond(raw) -> Dictionary:
 	var v = raw.get("v", true)
 	match k:
 		"tier":
-			v = _ints(v, 1, 5)
+			v = _ints(v, 0, 5)                     # (v0.9.56: T0 and Junk too; the old switches counted them their own way)
 		"quality":
-			v = _ints(v, 1, 4)
+			v = _ints(v, 0, 4)
 		"slot":
 			v = _strings(v, func(s): return ItemDB.SLOTS.has(s))
 		"lane", "slotlanes":
@@ -158,12 +179,45 @@ static func sanitize_filter(raw) -> Dictionary:
 		var sr := sanitize_rule(r)
 		if not sr.is_empty() and rules.size() < MAX_RULES:
 			rules.append(sr)
-	var f := {"name": name, "rules": rules, "else": "scrap" if str(raw.get("else", "keep")) == "scrap" else "keep"}
-	if raw.get("panel") is Dictionary:
-		f["panel"] = (raw["panel"] as Dictionary).duplicate(true)
+	var f := {"name": name, "rules": rules, "v": VERSION}
+	if int(raw.get("v", 0)) < VERSION:
+		# an older filter: what it always kept, its switches and its "the rest" become rules of its own
+		var out := old_keeps()
+		out.append_array(rules)
+		var scraps := str(raw.get("else", "keep")) == "scrap"
+		if raw.get("panel") is Dictionary:
+			out.append_array(panel_rules(raw["panel"]))
+			scraps = bool((raw["panel"] as Dictionary).get("on", false))
+		if scraps:
+			out.append(scrap_rest())
+		f["rules"] = out.slice(0, MAX_RULES)
 	if str(raw.get("made", "")) != "":
 		f["made"] = str(raw["made"])
 	return f
+
+
+## The old switches (v0.7.2) written out as plain rules.
+static func panel_rules(p: Dictionary) -> Array:
+	var out := []
+	for r in from_panel(p):
+		var conds := []
+		var never := false
+		for c in r["conds"]:
+			if str(c["k"]) in ["tier", "quality", "slot"] and (c["v"] as Array).is_empty():
+				never = true                              # (nothing picked: the switches kept nothing by this rule)
+		if never:
+			continue
+		for c in r["conds"]:
+			var c2: Dictionary = (c as Dictionary).duplicate(true)
+			if str(c2["k"]) == "tier" and bool(c2.get("floor", false)) and (c2["v"] as Array).has(1) and not (c2["v"] as Array).has(0):
+				(c2["v"] as Array).append(0)             # (the switches counted a T0 starter part as T1)
+			if str(c2["k"]) == "tier" and (c2["v"] as Array).size() >= 4 or str(c2["k"]) == "quality" and (c2["v"] as Array).size() >= 5 or str(c2["k"]) == "slot" and (c2["v"] as Array).size() >= ItemDB.SLOTS.size():
+				continue                                  # (every tier, quality or slot: no test at all)
+			var sc := sanitize_cond(c2)
+			if not sc.is_empty():
+				conds.append(sc)
+		out.append({"conds": conds, "act": "keep"})
+	return out
 
 
 # ----------------------------------------------------------------------- the panel's rules
@@ -196,6 +250,7 @@ static func from_panel(p: Dictionary) -> Array:
 
 
 ## A filter's rules as they are worked: its own, then (when it has a panel) the panel's.
+## (A "panel" is only ever passed by old callers of GameState.loot_keeps(it, switches); no stored filter has one.)
 static func rules_of(f: Dictionary) -> Array:
 	var own: Array = f.get("rules", [])
 	if not f.has("panel"):
@@ -203,10 +258,12 @@ static func rules_of(f: Dictionary) -> Array:
 	return own + from_panel(f["panel"])
 
 
+## What happens to a part no rule matches: it is kept (v0.9.56). Only the old switches, passed straight
+## to loot_keeps, still scrap the rest.
 static func else_of(f: Dictionary) -> String:
 	if f.has("panel"):
 		return "scrap" if bool((f["panel"] as Dictionary).get("on", false)) else "keep"
-	return str(f.get("else", "keep"))
+	return "keep"
 
 
 # ----------------------------------------------------------------------- how good a part is
@@ -426,8 +483,10 @@ static func rule_text(r: Dictionary) -> String:
 static func filter_text(f: Dictionary) -> String:
 	var rules := rules_of(f)
 	if rules.is_empty():
-		return "keeps everything" if else_of(f) == "keep" else "scraps everything"
-	return "%d rule%s, then %s the rest" % [rules.size(), "" if rules.size() == 1 else "s", else_of(f)]
+		return "no rules: keeps everything" if else_of(f) == "keep" else "scraps everything"
+	if f.has("panel"):
+		return "%d rule%s, then %s the rest" % [rules.size(), "" if rules.size() == 1 else "s", else_of(f)]
+	return "%d rule%s; a part none matches is kept" % [rules.size(), "" if rules.size() == 1 else "s"]
 
 
 # ----------------------------------------------------------------------- copy and paste
@@ -465,19 +524,20 @@ const READY := {
 static func ready(id: String) -> Dictionary:
 	if not READY.has(id):
 		return {}
-	var f := {"name": str(READY[id][0]), "rules": [], "else": "scrap", "made": id}
+	var rules := [rule([cond("order")], "keep")]
+	rules.append_array(old_keeps())
 	match id:
 		"noorder":
-			f["rules"] = [rule([cond("order")], "keep"), rule([cond("wornlane")], "keep"), rule([cond("has_orders")], "scrap")]
-			f["panel"] = GameState.default_loot_filter()
-			f.erase("else")
+			rules.append(rule([cond("wornlane")], "keep"))
+			rules.append(rule([cond("has_orders")], "scrap"))
+			rules.append_array(panel_rules(GameState.default_loot_filter()).slice(1))
 		"endgame":
-			f["rules"] = [rule([cond("order")], "keep"), rule([cond("set", [])], "keep"),
+			rules.append_array([rule([cond("set", [])], "keep"),
 				rule([cond("tier", [4, 5]), cond("quality", [4])], "keep"),
 				rule([cond("tier", [4, 5]), cond("quality", [3]), cond("best")], "keep"),
 				rule([cond("tier", [4, 5]), cond("plus"), cond("best")], "keep"),
-				rule([cond("beh", []), cond("tier", [4, 5])], "keep")]
+				rule([cond("beh", []), cond("tier", [4, 5])], "keep")])
 		_:
-			f["panel"] = GameState.loot_preset(id)
-			f.erase("else")
-	return f
+			rules.append_array(panel_rules(GameState.loot_preset(id)).slice(1))      # (its first rule is the order's, already there)
+	rules.append(scrap_rest())
+	return {"name": str(READY[id][0]), "rules": rules, "v": VERSION, "made": id}

@@ -16,6 +16,7 @@ signal closed
 @onready var back_button: Button = %BackButton
 var fire_option: OptionButton
 var fps_check: CheckButton
+var ui_scale_option: OptionButton
 var size_option: OptionButton        # v0.6.3
 var log_check: CheckButton           # v0.7.1
 var style_check: CheckButton         # v0.9.4: the rig's fuel styles
@@ -76,7 +77,7 @@ func _add_size_row() -> void:
 	l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	row.add_child(l)
 	size_option = OptionButton.new()
-	size_option.tooltip_text = "The window's size when not fullscreen. Everything scales with it (you can also drag or maximize the window). Whole multiples of 1280 x 720 give the sharpest pixels."
+	size_option.tooltip_text = "The window's size when not fullscreen (you can also drag or maximize the window). A bigger window shows more; UI SIZE is how big things are drawn."
 	size_option.item_selected.connect(func(i: int):
 		if i >= 0 and i < _size_choices.size():
 			Settings.set_window_size(_size_choices[i]))
@@ -85,6 +86,16 @@ func _add_size_row() -> void:
 	var box := fullscreen_check.get_parent()
 	box.add_child(row)
 	box.move_child(row, fullscreen_check.get_index() + 1)
+	# v0.9.56: UI SIZE, on the same row (the panel has to fit a 720-high screen)
+	l.text = "WINDOW AND UI SIZE"
+	ui_scale_option = OptionButton.new()
+	ui_scale_option.name = "UiScale"
+	ui_scale_option.tooltip_text = "UI SIZE: how big everything is drawn. Smaller shows more of the game in the same window; larger is easier to read. Things never get so big that the game's 1280 x 720 screen no longer fits the window."
+	for sc in Settings.UI_SCALES:
+		ui_scale_option.add_item("%d%%" % int(round(float(sc) * 100.0)))
+	ui_scale_option.select(maxi(0, Settings.UI_SCALES.find(Settings.ui_scale)))
+	ui_scale_option.item_selected.connect(func(i: int): Settings.set_value("ui_scale", float(Settings.UI_SCALES[i])))
+	row.add_child(ui_scale_option)
 
 
 func _fill_sizes() -> void:

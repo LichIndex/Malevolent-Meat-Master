@@ -10,6 +10,10 @@ var failed := 0
 var G: Node
 
 
+func retired(_ok: bool, what: String) -> void:
+	print("RETIRED ", what)
+
+
 func check(ok: bool, what: String) -> void:
 	if ok:
 		passed += 1
@@ -56,7 +60,8 @@ func _lane(slot: String, i := 0) -> String:
 func _switches() -> void:
 	G.new_game()
 	var noz := _lane("nozzle")
-	check(G.my_filter().has("panel") and LootRules.rules_of(G.my_filter()).size() == 4 and LootRules.else_of(G.my_filter()) == "scrap", "a new game's filter: the switches as four rules, the rest scrapped")
+	retired(false, "a new game's filter: the switches as four rules, the rest scrapped (v0.9.56: plain rules)")
+	check(not G.my_filter().has("panel") and LootRules.is_scrap_rest(G.loot_rules_mine[-1]) and G.my_filter_untouched(), "a new game's filter is rules: the old switches written out, ending in SCRAP: ANYTHING (v0.9.56)")
 	var worn := _part(noz, 2, 2)
 	G.stash.append(worn)
 	G.equipped["nozzle"] = int(worn["uid"])
@@ -71,8 +76,7 @@ func _switches() -> void:
 	check(not G.loot_keeps(_part(noz, 2, 4), f) and G.loot_keeps(_part(noz, 3, 1), f), "the tier switches decide, as they did")
 	f["lanes"] = [noz]
 	check(not G.loot_keeps(_part(_lane("nozzle", 1), 3, 1), f) and G.loot_keeps(_part(_lane("pump"), 3, 1), f), "picked lanes bind their own slot only, as they did")
-	G.set_loot_filter("on", false)
-	check(LootRules.rules_of(G.my_filter()).is_empty() and G.loot_keeps(_part(noz, 1, 1)), "switched off: no rules, everything kept")
+	retired(false, "switched off: no rules, everything kept (v0.9.56: the switches are gone)")
 	G.set_loot_filter("on", true)
 
 
@@ -126,12 +130,13 @@ func _conditions() -> void:
 func _actions() -> void:
 	G.new_game()
 	var noz := _lane("nozzle")
-	var name: String = G.add_filter(LootRules.new_filter("ACTS", [], "scrap"))
+	var name: String = G.add_filter(LootRules.new_filter("ACTS", [], "keep"))
 	G.set_filter_use("mine", name)
 	G.add_rule(name, {"conds": [{"k": "quality", "v": [4]}], "act": "lock"})
 	G.add_rule(name, {"conds": [{"k": "quality", "v": [3]}], "act": "mark", "mark": "blue"})
 	G.add_rule(name, {"conds": [{"k": "tier", "v": [2]}, {"k": "slot", "v": ["nozzle"]}], "act": "cap", "n": 2})
 	G.add_rule(name, {"conds": [{"k": "tier", "v": [1]}], "act": "keep"})
+	G.add_rule(name, LootRules.scrap_rest())             # (v0.9.56: the rest is scrapped by a rule of its own, the last)
 	var mal := _part(noz, 3, 4)
 	var mut := _part(noz, 3, 3)
 	check(G.loot_take(mal, "mine") and bool(mal.get("locked", false)), "keep and lock")
@@ -179,7 +184,7 @@ func _filters() -> void:
 	var k1 := {"uid": G.next_uid, "base": kbase, "quality": 1, "affixes": [], "behavior": ""}
 	G.next_uid += 1
 	G.set_filter_use("mine", G.add_filter(LootRules.new_filter("NOTHING", [], "scrap")))
-	check(G.loot_keeps(k1, {}, "mine"), "the first copy of a keystone is kept whatever the filter")
+	check(not G.loot_keeps(k1, {}, "mine"), "v0.9.56: nothing is kept behind the rules, not even the first copy of a keystone")
 	G.stash.append(k1)
 	var k2 := {"uid": G.next_uid, "base": kbase, "quality": 1, "affixes": [], "behavior": ""}
 	G.next_uid += 1
@@ -193,7 +198,7 @@ func _filters() -> void:
 	var before := JSON.stringify(G._loot_rules_save())
 	var saved: Dictionary = JSON.parse_string(before)
 	G._loot_rules_load(saved)
-	check(JSON.stringify(G._loot_rules_save()) == before and G.loot_rules_mine.size() == 1, "filters, their users and MY FILTER's rules survive a save")
+	check(JSON.stringify(G._loot_rules_save()) == before and String(G.loot_rules_mine[-1]["act"]) == "mark", "filters, their users and MY FILTER's rules survive a save")
 	var txt := LootRules.to_text(G.filter_named("ENDGAME"))
 	var back := LootRules.from_text(txt)
 	check(txt.begins_with("MMM-FILTER:") and (back["rules"] as Array).size() == (G.filter_named("ENDGAME")["rules"] as Array).size() and LootRules.from_text("hello").is_empty(), "a filter copies out as text and pastes back; other text is refused")
@@ -217,7 +222,7 @@ func _orders() -> void:
 	var ad: Dictionary = BuildAds.get_ad(String(BuildAds.ids()[0]))
 	if not ad.is_empty():
 		var f: Dictionary = G.filter_from_ad(ad)
-		check(not f.is_empty() and String(f["rules"][0]["conds"][0]["k"]) == "order" and LootRules.else_of(f) == "scrap", "a filter written from an order: what the order wants first, the rest scrapped")
+		check(not f.is_empty() and String(f["rules"][0]["conds"][0]["k"]) == "order" and LootRules.is_scrap_rest(f["rules"][-1]), "a filter written from an order: what the order wants first, the rest scrapped by its last rule")
 
 
 func _tools() -> void:
@@ -259,19 +264,21 @@ func _editor() -> void:
 	tab._select({"kind": "loot"})
 	await get_tree().process_frame
 	check(tab._details.find_child("FilterPick", true, false) != null and tab._details.find_child("Use_eb", true, false) != null and tab._details.find_child("AddRule", true, false) != null, "the panel has the filter picker, a filter for each source and ADD A RULE")
-	check(tab._details.find_child("LootOnOff", true, false) != null and tab._details.find_child("upgrades", true, false) != null, "MY FILTER still has its switches")
+	check(tab._details.find_child("LootOnOff", true, false) == null and tab._details.find_child("upgrades", true, false) == null and tab._details.find_child("ElseBtn", true, false) == null, "v0.9.56: no switches and no setting for the rest; the rules are all there is")
+	var n_before: int = G.loot_rules_mine.size()
 	(tab._details.find_child("AddRule", true, false) as Button).pressed.emit()
 	await get_tree().process_frame
-	check(G.loot_rules_mine.size() == 1 and tab._edit_rule == 0 and tab._details.find_child("RuleAct", true, false) != null and tab._details.find_child("AddCond", true, false) != null, "ADD A RULE opens the new rule with its action and ADD A CONDITION")
+	check(G.loot_rules_mine.size() == n_before + 1 and tab._edit_rule == n_before and tab._details.find_child("RuleAct", true, false) != null and tab._details.find_child("AddCond", true, false) != null, "ADD A RULE opens the new rule with its action and ADD A CONDITION")
 	(tab._details.find_child("AddCond", true, false) as OptionButton).item_selected.emit(LootRules.ADDABLE.find("affix") + 1)
 	await get_tree().process_frame
-	check((G.loot_rules_mine[0]["conds"] as Array).size() == 1 and String(G.loot_rules_mine[0]["conds"][0]["k"]) == "affix", "picking AFFIXES adds the condition")
+	check((G.loot_rules_mine[-1]["conds"] as Array).size() == 1 and String(G.loot_rules_mine[-1]["conds"][0]["k"]) == "affix", "picking AFFIXES adds the condition (the new rule is the last)")
+	check(tab._details.find_child("Unreached_%d" % n_before, true, false) != null, "and it says the rule is never reached under SCRAP: ANYTHING")
 	var nm: String = G.add_ready_filter("endgame")
 	tab._edit_filter = nm
 	tab._edit_rule = -1
 	tab._refresh_details()
 	await get_tree().process_frame
-	check(tab._details.find_child("LootOnOff", true, false) == null and tab._details.find_child("ElseBtn", true, false) != null, "a named filter is rules only, with what happens to the rest")
+	check(tab._details.find_child("LootOnOff", true, false) == null and tab._details.find_child("ElseBtn", true, false) == null, "a named filter is rules only (v0.9.56: with no setting for the rest)")
 	tab.show_filter("search")
 	await get_tree().process_frame
 	check(tab._show_ids[tab._show_i] == "search", "the stash list can show MATCHES THE SEARCH")

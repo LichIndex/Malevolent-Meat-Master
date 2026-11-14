@@ -126,6 +126,60 @@ var run_log: RunLog                  # v0.7.1: this run's part of the debug log 
 var remote: ShoggothRemote           # v0.7.3: Shoggoth Remote Control (null in the balance lab)
 
 
+## v0.9.56: the fight shows more on a bigger screen. The ground stays at the bottom and the truck at the
+## left; the view opens to the right and upward. The backdrop repeats to the right (every other copy
+## mirrored, so the joins match) and its top row carries on up as sky. Mutants appear just past the
+## right edge, wherever that is.
+var _bg_more: Array = []
+var _sky: ColorRect
+
+
+func _fit_view(s: Vector2) -> void:
+	if not is_inside_tree() or background == null or background.texture == null:
+		return
+	var w := maxf(1280.0, s.x)
+	var h := maxf(720.0, s.y)
+	camera.position = Vector2(0, 720.0 - h)
+	Balance.SPAWN_X = maxf(Balance.SPAWN_X_BASE, w + 130.0)
+	var tw := float(background.texture.get_width()) * background.scale.x
+	var need := int(ceil(w / tw)) - 1
+	while _bg_more.size() < need:
+		var b := Sprite2D.new()
+		b.texture = background.texture
+		b.centered = false
+		b.scale = background.scale
+		b.modulate = background.modulate
+		b.z_index = background.z_index
+		b.flip_h = _bg_more.size() % 2 == 0
+		b.position = background.position + Vector2(tw * (_bg_more.size() + 1) - (_bg_more.size() + 1), 0)
+		background.get_parent().add_child(b)
+		background.get_parent().move_child(b, background.get_index() + 1)
+		_bg_more.append(b)
+	if h > 720.5:
+		if _sky == null:
+			_sky = ColorRect.new()
+			_sky.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			_sky.z_index = background.z_index
+			var img := background.texture.get_image()
+			if img.is_compressed():
+				img.decompress()
+			var c := Color(0, 0, 0)
+			var n := 0
+			for x in range(0, img.get_width(), 16):
+				c += img.get_pixel(x, 0)
+				n += 1
+			_sky.color = Color(c.r / n, c.g / n, c.b / n) * background.modulate
+			_sky.color.a = 1.0
+			background.get_parent().add_child(_sky)
+			background.get_parent().move_child(_sky, background.get_index())
+		_sky.position = Vector2(0, 720.0 - h)
+		_sky.size = Vector2(tw * (_bg_more.size() + 1), h - 720.0 + 2.0)
+
+
+func _exit_tree() -> void:
+	Balance.SPAWN_X = Balance.SPAWN_X_BASE
+
+
 func _ready() -> void:
 	if sim:
 		rng.seed = sim_seed
@@ -168,6 +222,8 @@ func _ready() -> void:
 	background.centered = false
 	background.scale = Vector2.ONE * Art.scale_of("bg_wasteland")
 	background.modulate = Color(dest["tint"])
+	Settings.screen_resized.connect(_fit_view)       # v0.9.56: a bigger screen shows more of the field
+	_fit_view(Settings.screen_size())
 
 	effects = RunEffects.new()
 	effects.run = self

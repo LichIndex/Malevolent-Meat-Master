@@ -11,7 +11,7 @@ signal wallet_changed                # v0.8.3: only amounts changed (Sprinkles, 
 signal notify(text: String, color: Color)
 signal cat_fived(res: Dictionary)          # v0.9.7: the High-Five Machine high-fived a cat
 
-const SAVE_PATH := "user://meatmaster_v0955_save.json"
+const SAVE_PATH := "user://meatmaster_v0956_save.json"
 ## v0.7.10: three save slots. Slot 1 is SAVE_PATH; slots 2 and 3 add "_2" and "_3" before ".json"
 ## (slot_path). The slot last played is remembered in Settings (save_slot).
 const SLOT_COUNT := 3
@@ -541,6 +541,7 @@ func _set_aside(path: String) -> String:
 ## Saves from earlier versions, newest first: label, user folder, file, save version.
 ## Each version keeps its own user folder, so playing one never touches another.
 const OLD_SAVES := [
+	["v0.9.55", "MalevolentMeatMaster_v0955", "meatmaster_v0955_save.json", 3, 3],
 	["v0.9.54", "MalevolentMeatMaster_v0954", "meatmaster_v0954_save.json", 3, 3],
 	["v0.9.53", "MalevolentMeatMaster_v0953", "meatmaster_v0953_save.json", 3, 3],
 	["v0.9.52", "MalevolentMeatMaster_v0952", "meatmaster_v0952_save.json", 3, 3],
@@ -2443,6 +2444,7 @@ func loot_preset(id: String) -> Dictionary:
 
 func apply_loot_preset(id: String) -> void:
 	loot_filter = _sanitize_loot_filter(loot_preset(id))
+	_switches_to_my_filter()
 	_note("FILTER", "preset %s: %s" % [id, loot_filter_text()])
 	_commit()
 
@@ -2537,9 +2539,21 @@ func _sanitize_loot_filter(raw) -> Dictionary:
 func loot_keeps(it: Dictionary, f: Dictionary = {}, source := "") -> bool:
 	if it.is_empty():
 		return true
-	if not f.is_empty():
-		return str(_loot_decide_in({"name": "", "rules": [], "panel": f}, it)["act"]) != "scrap"
+	if not f.is_empty():                     # (the old switches, written out as rules the way a save's are)
+		return str(_loot_decide_in({"name": "", "rules": rules_from_switches(f)}, it)["act"]) != "scrap"
 	return str(loot_decide(it, source)["act"]) != "scrap"
+
+
+## v0.9.56: the old panel of switches as plain rules (what every filter used to keep first, the
+## switches' rules, then SCRAP: ANYTHING when the panel is on). Nothing in the game shows the switches
+## any more; set_loot_filter and its kin still take them and rewrite MY FILTER with this.
+func rules_from_switches(panel: Dictionary) -> Array:
+	return LootRules.sanitize_filter({"name": "x", "rules": [], "panel": _sanitize_loot_filter(panel)}).get("rules", [])
+
+
+func _switches_to_my_filter() -> void:
+	loot_rules_mine = rules_from_switches(loot_filter)
+	_auto_hits = {}
 
 
 func set_loot_filter(key: String, value) -> void:
@@ -2547,6 +2561,7 @@ func set_loot_filter(key: String, value) -> void:
 		loot_filter = default_loot_filter()
 	loot_filter[key] = value
 	loot_filter = _sanitize_loot_filter(loot_filter)
+	_switches_to_my_filter()
 	_note("FILTER", "%s: %s" % [key, loot_filter_text()])
 	_commit()
 
@@ -2603,6 +2618,7 @@ func reset_loot_filter() -> void:
 	var on := bool(loot_filter.get("on", false))
 	loot_filter = default_loot_filter()
 	loot_filter["on"] = on
+	_switches_to_my_filter()
 	_commit()
 
 
@@ -2622,10 +2638,21 @@ var last_loot := {"source": "", "items": []}     # the last run's or trip's salv
 var _auto_hits := {}                    # "filter|rule text" -> [kept, scrapped], for the panel's rules (not saved)
 
 
+## v0.9.56: MY FILTER is rules like every other (its panel of switches is gone; a save's switches were
+## written out as rules when it was loaded).
 func my_filter() -> Dictionary:
-	if loot_filter.is_empty():
-		loot_filter = default_loot_filter()
-	return {"name": MY_FILTER, "rules": loot_rules_mine, "panel": loot_filter}
+	return {"name": MY_FILTER, "rules": loot_rules_mine, "v": LootRules.VERSION}
+
+
+## Whether MY FILTER is still the rules a new game starts with (nobody has edited it).
+func my_filter_untouched() -> bool:
+	var fresh := rules_from_switches(default_loot_filter())
+	if fresh.size() != loot_rules_mine.size():
+		return false
+	for i in fresh.size():
+		if LootRules.rule_text(fresh[i]) != LootRules.rule_text(loot_rules_mine[i]):
+			return false
+	return true
 
 
 func all_filters() -> Array:
@@ -2657,11 +2684,10 @@ func _owned_copies(it: Dictionary) -> int:
 	return n
 
 
+## v0.9.56: the rules decide everything. (A crafted T5 part and the first copy of a keystone or an exotic
+## were kept whatever the rules said; they are rules now, at the top of every ready-made filter and of
+## every filter an older save brought.)
 func _loot_decide_in(f: Dictionary, it: Dictionary) -> Dictionary:
-	if item_tier(it) > Balance.TOP_DROP_TIER:      # v0.9.28: a T5 part is crafted, never loot
-		return {"act": "keep", "rule": -2, "text": "a crafted T5 part"}
-	if (_is_keystone(it) or is_exotic(it)) and _owned_copies(it) == 0:
-		return {"act": "keep", "rule": -2, "text": "the first of its kind"}
 	return LootRules.decide(f, it)
 
 
@@ -2791,14 +2817,6 @@ func add_filter(f: Dictionary, quiet := false) -> String:
 	var g := LootRules.sanitize_filter(f)
 	if g.is_empty() or loot_filters_more.size() >= LootRules.MAX_FILTERS:
 		return ""
-	if g.has("panel"):                       # only MY FILTER keeps a panel of switches: a named one has its rules written out
-		var p := _sanitize_loot_filter(g["panel"])
-		for r in LootRules.from_panel(p):
-			var sr := LootRules.sanitize_rule(r)
-			sr.erase("auto")
-			(g["rules"] as Array).append(sr)
-		g["else"] = "scrap" if bool(p.get("on", false)) else "keep"
-		g.erase("panel")
 	g["name"] = _free_filter_name(str(g["name"]))
 	loot_filters_more.append(g)
 	if not quiet:
@@ -2817,10 +2835,6 @@ func add_ready_filter(id: String, quiet := false) -> String:
 ## off counts as on: this is the FAILS LOOT FILTER list).
 func fails_filter(it: Dictionary, name := "") -> bool:
 	var f := filter_named(name if name != "" else str(filter_use["mine"]))
-	if f.has("panel") and not bool(f["panel"].get("on", false)):
-		var p: Dictionary = (f["panel"] as Dictionary).duplicate()
-		p["on"] = true
-		f = {"name": f["name"], "rules": f["rules"], "panel": p}
 	return str(_loot_decide_in(f, it)["act"]) == "scrap"
 
 
@@ -2852,7 +2866,8 @@ func filter_from_ad(ad: Dictionary) -> Dictionary:
 	rules.append(LootRules.rule([LootRules.cond("lane", lanes), LootRules.cond("tier", range(maxi(1, top_tier() - 1), 6)), LootRules.cond("best")], "keep"))
 	if not (ad.get("mut", []) as Array).is_empty():
 		rules.append(LootRules.rule([LootRules.cond("beh", (ad["mut"] as Array).duplicate())], "keep"))
-	return LootRules.sanitize_filter({"name": "FOR " + str(ad.get("product", "A BUILD")), "rules": rules, "else": "scrap"})
+	rules.append(LootRules.scrap_rest())                 # v0.9.56: the rest is scrapped by a rule of its own
+	return LootRules.sanitize_filter({"name": "FOR " + str(ad.get("product", "A BUILD")), "rules": rules, "v": LootRules.VERSION})
 
 
 func remove_filter(name: String) -> void:
@@ -2886,12 +2901,16 @@ func set_filter_use(source: String, name: String) -> void:
 	_filter_changed("%s use the filter %s" % [LOOT_SOURCE_NAMES[source], filter_use[source]])
 
 
+## v0.9.56: there is no "the rest" setting. Kept for old callers: "scrap" puts SCRAP: ANYTHING at the
+## bottom of the filter's rules, "keep" takes it off.
 func set_filter_else(name: String, otherwise: String) -> void:
-	var f := filter_named(name)
-	if f.has("panel"):
-		return
-	f["else"] = "scrap" if otherwise == "scrap" else "keep"
-	_filter_changed("%s: the rest is %s" % [name, f["else"]])
+	var rules := _own_rules(name)
+	var has := not rules.is_empty() and LootRules.is_scrap_rest(rules[-1])
+	if otherwise == "scrap" and not has and rules.size() < LootRules.MAX_RULES:
+		rules.append(LootRules.scrap_rest())
+	elif otherwise != "scrap" and has:
+		rules.pop_back()
+	_filter_changed("%s: %s" % [name, LootRules.filter_text(filter_named(name))])
 
 
 func _own_rules(name: String) -> Array:
@@ -2905,7 +2924,7 @@ func add_rule(name: String, r: Dictionary, at := -1) -> int:
 		return -1
 	sr.erase("auto")
 	if at < 0 or at > rules.size():
-		at = rules.size()
+		at = rules.size()                    # (v0.9.56: a new rule goes at the bottom of the list)
 	rules.insert(at, sr)
 	_filter_changed("%s rule %d: %s" % [name, at + 1, LootRules.rule_text(sr)])
 	return at
@@ -2990,7 +3009,7 @@ func set_mark(uid: int, mark: String) -> void:
 
 
 func _loot_rules_save() -> Dictionary:
-	return {"mine": loot_rules_mine, "more": loot_filters_more, "use": filter_use, "views": stash_views}
+	return {"mine": loot_rules_mine, "more": loot_filters_more, "use": filter_use, "views": stash_views, "v": LootRules.VERSION}
 
 
 func _loot_rules_load(raw) -> void:
@@ -3003,7 +3022,11 @@ func _loot_rules_load(raw) -> void:
 	last_loot = {"source": "", "items": []}
 	if not (raw is Dictionary):
 		return
-	loot_rules_mine = (LootRules.sanitize_filter({"name": "x", "rules": raw.get("mine", [])}).get("rules", []) as Array)
+	# v0.9.56: MY FILTER's switches (an older save's) are written out as rules, once
+	var mine := {"name": "x", "rules": raw.get("mine", []), "v": int(raw.get("v", 0))}
+	if int(raw.get("v", 0)) < LootRules.VERSION:
+		mine["panel"] = loot_filter if not loot_filter.is_empty() else default_loot_filter()
+	loot_rules_mine = (LootRules.sanitize_filter(mine).get("rules", []) as Array)
 	for f in (raw.get("more", []) if raw.get("more", []) is Array else []):
 		var g := LootRules.sanitize_filter(f)
 		if not g.is_empty() and str(g["name"]) != MY_FILTER and loot_filters_more.size() < LootRules.MAX_FILTERS \
@@ -4976,7 +4999,7 @@ func hire_eightball() -> bool:
 	eightball["scrap_unwanted"] = false
 	var nm := add_ready_filter("noorder", true)
 	for src in LOOT_SOURCES:
-		if nm != "" and str(filter_use[src]) == MY_FILTER and loot_rules_mine.is_empty():
+		if nm != "" and str(filter_use[src]) == MY_FILTER and my_filter_untouched():
 			filter_use[src] = nm
 	_note("EIGHTBALL", "hired the Magic 8-Ball")
 	notify.emit("The Magic 8-Ball is on the shelf: switch it on to schedule Shoggoth runs", UITheme.ACCENT)
@@ -5603,8 +5626,18 @@ func apply_ad_loot_filter(id: String) -> bool:
 	var ad := BuildAds.get_ad(id)
 	if ad.is_empty():
 		return false
-	loot_filter = ad_loot_filter(ad)
-	_note("FILTER", "for %s: %s" % [ad["product"], loot_filter_text()])
+	# v0.9.56: a filter of rules for the build, used by your runs and the 8-Ball's (it set the old switches)
+	var fname := ""
+	for f in loot_filters_more:
+		if str(f["name"]) == "FOR " + str(ad.get("product", "A BUILD")).substr(0, LootRules.NAME_MAX - 4):
+			fname = str(f["name"])
+	if fname == "":
+		fname = add_filter(filter_from_ad(ad), true)
+	if fname == "":
+		return false
+	filter_use["mine"] = fname
+	filter_use["eb"] = fname
+	_note("FILTER", "for %s: %s" % [ad["product"], LootRules.filter_text(filter_named(fname))])
 	_commit()
 	return true
 
@@ -8118,7 +8151,7 @@ static func _pay_name(pay: Array) -> String:
 		"ingredient": return "INGREDIENTS"
 		"rare_ingredient": return "RARE INGREDIENTS"
 		"favor": return "FAVOR"
-		"shards": return "SHARDS"
+		"shards": return "FAVOR"
 		"exomat": return "EXOTIC MATERIAL"
 		"part": return "A PART"
 		"boost": return "MEAT BOOST" if String(o.get("boost", "")) == "meat" else "SALVAGE BOOST"
@@ -8242,15 +8275,10 @@ func _cat_pay(pay: Array, mult: float, pick := "") -> Dictionary:
 			var n := _cat_count(1.0, 30.0, x)
 			add_ingredient(ri, n, true, "cats")
 			return {"kind": "ingredient", "id": ri, "amount": n, "text": "+%d %s" % [n, WorldDB.INGREDIENTS[ri]["name"]]}
-		"favor":
+		"favor", "shards":                       # (v0.9.56: Blueprint Shards went in v0.9.26; a reward that still says them pays favor)
 			var sn := int(round(_cat_count(2.0, 5.0, x) * econ_mult("shards")))
 			var sf := _gain_shards(sn, "cats", "")
 			return {"kind": "shards", "amount": sn, "text": "+%d favor with %s" % [sn, WorldDB.FACTIONS[sf]["name"] if sf != "" else "nobody"]}
-		"shards":
-			var n := _cat_count(2.0, 5.0, x)
-			shards += n
-			book("shards", n, "cats")
-			return {"kind": "bshards", "amount": n, "text": "+%d Blueprint Shards" % n}
 		"exomat":
 			var xm: String = ExoticDB.MAT_ORDER[rng.randi_range(0, ExoticDB.MAT_ORDER.size() - 1)]
 			var xn := maxi(1, int(round((rng.randi_range(Balance.CAT_EXO_MIN, Balance.CAT_EXO_MAX) + float(stats["best_threat"]) / 15.0) * x)))

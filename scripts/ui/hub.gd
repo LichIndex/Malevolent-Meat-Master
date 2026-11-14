@@ -108,6 +108,9 @@ func _ready() -> void:
 	_tabs.size = Vector2(1024, 656)
 	_tabs.add_theme_font_size_override("font_size", TAB_FONT)
 	add_child(_tabs)
+	resized.connect(_fit)
+	Settings.screen_resized.connect(_on_screen)
+	_fit.call_deferred()
 	loadout_tab = LoadoutTab.new()
 	loadout_tab.name = "LOADOUT"
 	_tabs.add_child(loadout_tab)
@@ -198,7 +201,45 @@ func _ready() -> void:
 	GameState.kitchen_changed.connect(_refresh_tabs)
 	_refresh_tabs()
 	_refresh()
+	_fit()
 	_welcome()
+
+
+## v0.9.56: a bigger screen shows more. Everything keeps its size; the tabs and the cat counter take the
+## room (the header's right end, the row's end and the counter move right with the edge).
+var _dx := 0.0
+var _dy := 0.0
+var _toast_dy := 0.0
+
+
+func _on_screen(_s = null) -> void:
+	_fit()
+
+
+func _fit() -> void:
+	var s := Settings.screen_size()
+	_dx = maxf(0.0, s.x - 1280.0)
+	_dy = maxf(0.0, s.y - 720.0)
+	if _tabs == null or cat_panel == null or guide_btn == null:
+		return
+	_go.position = Vector2(1032.0 - GO_WIDTH + _dx, 6)
+	_hold_btn.position = Vector2(624 + _dx, 10)
+	_tabs.size = Vector2(1024 + _dx, 656 + _dy)
+	cat_panel.position = Vector2(1040 + _dx, 8)
+	cat_panel.size = Vector2(232, 704 + _dy)
+	cat_panel.fit()
+	_emporium_btn.position = Vector2(EMPORIUM_X + _dx, 57)
+	if not is_equal_approx(_toasts.custom_minimum_size.x, 1000 + _dx) or not is_equal_approx(_toast_dy, _dy):
+		_toast_dy = _dy                              # (it grows upward from its bottom edge; left alone when nothing changed)
+		_toasts.custom_minimum_size = Vector2(1000 + _dx, 180)
+		_toasts.position = Vector2(20, 520 + _dy)
+		_toasts.size = Vector2(1000 + _dx, 180)
+	_lay_row_end()
+	for i in _tabs.get_tab_count():
+		var tab := _tabs.get_tab_control(i)
+		if tab != null:
+			Fit.apply(tab, Fit.BASE_TAB, Fit.BASE_TAB + Vector2(_dx, _dy))
+	_refresh_tabs()
 
 
 func show_tab(i: int) -> void:
@@ -219,17 +260,17 @@ var menu_btn: Button
 ## takes the first third and the two move right, so nothing lies over the tabs.
 func _lay_row_end() -> void:
 	var sold := _emporium_btn != null and _emporium_btn.visible
-	var gx := SOLD_GUIDE_X if sold else GUIDE_X
-	var mx := SOLD_MENU_X if sold else MENU_X
+	var gx := (SOLD_GUIDE_X if sold else GUIDE_X) + _dx
+	var mx := (SOLD_MENU_X if sold else MENU_X) + _dx
 	guide_btn.position = Vector2(gx, 57)
 	guide_btn.size = Vector2(mx - 6 - gx, 36)
 	menu_btn.position = Vector2(mx, 57)
-	menu_btn.size = Vector2(1032 - mx, 36)
+	menu_btn.size = Vector2(1032 + _dx - mx, 36)
 
 
 ## Where the row's end starts (the hint beside the tabs stops short of it).
 func row_end_x() -> float:
-	return EMPORIUM_X if (_emporium_btn != null and _emporium_btn.visible) else GUIDE_X
+	return (EMPORIUM_X if (_emporium_btn != null and _emporium_btn.visible) else GUIDE_X) + _dx
 
 
 func _refresh_tabs() -> void:

@@ -41,6 +41,7 @@ func _ready() -> void:
 	_scene.size = SCENE_SIZE
 	_scene.clip_contents = true
 	add_child(_scene)
+	Fit.fix(_scene)                      # v0.9.56: the yard's picture keeps its size; the panel beside it takes the room
 	var bg := TextureRect.new()
 	bg.texture = Art.texture("bg_production")
 	bg.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
@@ -127,6 +128,8 @@ func set_map_open(on: bool, remember := true) -> void:
 	else:
 		_right.position = Vector2(STRIP_W + 10, 0)
 		_right.size = Vector2(PANEL_X + PANEL_W - STRIP_W - 10, SCENE_SIZE.y)
+	_right.set_meta("fit_rect", Rect2(_right.position, _right.size))      # v0.9.56: its place on a bigger screen
+	Fit.again(self)
 	if remember and Settings.production_map != on:
 		Settings.set_value("production_map", on)
 	if remember:

@@ -76,7 +76,7 @@ func _on_changed() -> void:
 func _signature() -> String:
 	return JSON.stringify([GameState.crew, GameState.stash.size(), GameState.next_uid, GameState.equipped, GameState.tanks,
 		GameState.built_fuels(), GameState.stats.get("best_threat", 0), GameState.cat_queue.size(), GameState.can_hire(),
-		GameState.loot_filter])
+		GameState.filter_use, GameState.loot_rules_mine.size()])
 
 
 func rebuild() -> void:

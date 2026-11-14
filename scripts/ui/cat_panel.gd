@@ -15,6 +15,7 @@ var _timer: Label
 var _queue: HFlowContainer
 var _coming: HBoxContainer            # v0.9.29: the next three coats to arrive
 var _cat: TextureRect
+var _v: VBoxContainer
 var _gold: Button         # v0.9.50
 var _choice: VBoxContainer
 var _pop: Label
@@ -44,8 +45,12 @@ func _ready() -> void:
 	frame.set_anchors_preset(Control.PRESET_FULL_RECT)
 	add_child(frame)
 	var v := VBoxContainer.new()
-	v.position = Vector2(10, 8)
-	v.size = Vector2(size.x - 20, size.y - 16)
+	_v = v
+	v.set_anchors_preset(Control.PRESET_FULL_RECT)      # v0.9.56: it follows the panel (taller on a taller screen)
+	v.offset_left = 10
+	v.offset_top = 8
+	v.offset_right = -10
+	v.offset_bottom = -8
 	v.add_theme_constant_override("separation", 6)
 	add_child(v)
 	var title := UITheme.label("CAT COUNTER", UITheme.SIZE_NORMAL, UITheme.ACCENT)
@@ -148,6 +153,16 @@ func _ready() -> void:
 	GameState.ticked.connect(_refresh)
 	GameState.cat_fived.connect(_on_machine)
 	_rebuild()
+
+
+## v0.9.56: taller on a taller screen.
+func fit() -> void:
+	if _v:
+		_v.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT, Control.PRESET_MODE_MINSIZE)
+		_v.offset_left = 10
+		_v.offset_top = 8
+		_v.offset_right = -10
+		_v.offset_bottom = -8
 
 
 func _process(delta: float) -> void:

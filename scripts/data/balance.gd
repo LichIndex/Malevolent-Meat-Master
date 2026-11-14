@@ -504,7 +504,10 @@ const RULE_FRONT_INSET := 30.0         # Two fronts: how far in from the field's
 const CAT_COMING := 3                  # v0.9.29 (F2): how many coats the counter shows coming
 const PLAYER_POS := Vector2(210, 540)
 const ENEMY_TARGET := Vector2(250, 540)
-const SPAWN_X := 1410.0
+const SPAWN_X_BASE := 1410.0
+## v0.9.56: where mutants appear, just past the right edge of what the fight shows (a wider screen shows
+## more field, so they come from further off). The run sets it; everything else leaves it at the base.
+static var SPAWN_X := 1410.0
 const ARENA_TOP := 400.0
 const ARENA_BOTTOM := 700.0
 const AIM_MIN_DEG := -70.0

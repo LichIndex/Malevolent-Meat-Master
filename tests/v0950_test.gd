@@ -52,7 +52,7 @@ func _table() -> void:
 		for pay in cd["pays"]:
 			kinds[pay[0]] = true
 		check(G.cat_reward_name(c) != "?", "%s says what it brings (%s)" % [cd["name"], G.cat_reward_name(c)])
-	for k in ["cash", "mat", "ingredient", "rare_ingredient", "favor", "shards", "exomat", "part", "boost", "choice"]:
+	for k in ["cash", "mat", "ingredient", "rare_ingredient", "favor", "exomat", "part", "boost", "choice"]:
 		check(kinds.has(k), "some coat pays %s" % k)
 	check(String(WorldDB.CATS["calico"]["name"]) == "Siamese cat" and String(WorldDB.CATS["eldritch"]["name"]) == "Cinder cat", "the coats are named after the art")
 	# every line of every table pays
@@ -94,8 +94,8 @@ func _amounts() -> void:
 	G.stats["best_threat"] = 30
 	check(int(_five("tuxedo", "favor", true)["amount"]) >= 14 and int(_five("hairless", "ingredient", true)["amount"]) == 3, "favor and ingredients grow with your best threat")
 	var sh: int = G.shards
-	var bs: Dictionary = _five("tuxedo", "shards", true)
-	check(G.shards - sh == int(bs["amount"]) and int(bs["amount"]) >= 8, "Blueprint Shards are paid as Shards (%d)" % int(bs["amount"]))
+	var bs: Dictionary = G._cat_pay(["shards", 1, {}], 1.0)
+	check(G.shards == sh and str(bs["text"]).contains("favor"), "v0.9.56: Blueprint Shards went in v0.9.26, so no coat pays them (an old reward that says so pays favor: %s)" % str(bs["text"]))
 	# over the cap: sold
 	G.mats["scrap"] = float(G.mat_cap())
 	var c1: float = G.cash
@@ -110,15 +110,14 @@ func _parts_and_boosts() -> void:
 	var r: Dictionary = _five("red", "part")
 	check(String(r["kind"]) == "part" and G.stash.size() == n + int(r["amount"]), "a Crimson cat brings a part (%s)" % r["text"])
 	check(G.LOOT_SOURCES.has("cats") and G.LOOT_SOURCE_NAMES.has("cats"), "parts from cats are a source of loot with its own filter")
-	var f: Dictionary = LootRules.new_filter("NOTHING")
-	f["else"] = "scrap"
+	var f: Dictionary = LootRules.new_filter("NOTHING", [], "scrap")      # (v0.9.56: SCRAP: ANYTHING, its one rule)
 	G.add_filter(f, true)
 	G.set_filter_use("cats", "NOTHING")
 	n = G.stash.size()
 	var got := 0
 	for i in 8:
 		got += int(_five("red", "part")["amount"])
-	check(G.stash.size() == n + got and got < 8, "a filter that scraps everything scraps what the cats bring (%d of 8 kept: first copies and T5 always are)" % got)
+	check(G.stash.size() == n + got and got == 0, "a filter that scraps everything scraps what the cats bring (%d of 8 kept)" % got)
 	G.set_filter_use("cats", "")
 	# boosts
 	check(String(_five("long", "meat")["kind"]) == "boost" and int(G.run_boosts["meat"]) == 1, "a meat boost for the next run")

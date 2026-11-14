@@ -118,7 +118,7 @@ func _start() -> void:
 	if not run.mutators.is_empty():
 		DebugLog.detail("mutators: " + str(run.mutators))
 	DebugLog.detail("going in with: %s Sprinkles, %d parts in the stash, smoker %d cuts, loot filter %s, Shoggoth remote %s (truck: %s)" % [UITheme.grouped(int(G.cash)), G.stash.size(),
-		run.smoker_total, "on" if bool(G.loot_filter.get("on", false)) else "off", "ON" if G.remote_on else "off", G.remote_truck_text(run.dest_id)])
+		run.smoker_total, String(G.filter_for("").get("name", "?")), "ON" if G.remote_on else "off", G.remote_truck_text(run.dest_id)])
 	_last_level = run.threat_level
 	_last_mut = run.mutators.size()
 	_last_state = run.state

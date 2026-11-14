@@ -30,6 +30,18 @@ var balance: BalancePanel            # v0.7.7: the BALANCE menu
 var _flame: CPUParticles2D
 var _t := 0.0
 var _title_y := 0.0
+var _base := {}
+var _footer: Control
+
+
+func _fit_menu(_s = null) -> void:
+	var extra := Settings.screen_size() - Vector2(Settings.BASE)
+	var off := (extra * 0.5).round()
+	for n in _base:
+		n.position = _base[n] + off
+	_title_y = float(_base[title_box].y) + off.y
+	if _footer:
+		_footer.position = Vector2(16, 690 + extra.y)
 
 
 func _ready() -> void:
@@ -37,6 +49,11 @@ func _ready() -> void:
 	background.texture = Art.texture("bg_wasteland")
 	_build_pig()
 	_title_y = title_box.position.y
+	# v0.9.56: on a bigger screen the menu keeps its size and sits in the middle; the footer keeps its corner
+	_base = {pig_stage: pig_stage.position, title_box: title_box.position, %MenuPanel: (%MenuPanel as Control).position, save_summary: save_summary.position}
+	_footer = get_node_or_null("Footer")
+	Settings.screen_resized.connect(_fit_menu)
+	_fit_menu.call_deferred()
 	continue_button.pressed.connect(_on_continue)
 	# v0.7.10: NEW GAME became SAVE SLOTS (a new game is started in a slot there)
 	new_game_button.text = "SAVE SLOTS"

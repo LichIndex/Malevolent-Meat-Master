@@ -478,7 +478,7 @@ func _on_craft(id: String) -> void:
 func _on_filter(id: String) -> void:
 	if GameState.apply_ad_loot_filter(id):
 		Sfx.play("ui_click", -6.0)
-		GameState.notify.emit("Loot filter set for the %s: %s" % [BuildAds.get_ad(id)["product"], GameState.loot_filter_text()], UITheme.ACCENT)
+		GameState.notify.emit("Your runs and the 8-Ball's now use the filter %s (%s)" % [String(GameState.filter_use["mine"]), LootRules.filter_text(GameState.filter_for("mine"))], UITheme.ACCENT)
 
 
 # ----------------------------------------------------------------------- v0.8.8: custom orders

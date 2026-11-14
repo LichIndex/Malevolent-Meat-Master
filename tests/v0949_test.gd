@@ -48,7 +48,7 @@ func _ready() -> void:
 	panel._show_front()
 	check(panel._frame == 0 and panel._cat.texture == Art.frame_texture("cat_long", 0), "the cat at the front sits facing you")
 	var frames := {}
-	for i in 900:
+	for i in 6000:
 		panel._idle(0.05)
 		frames[panel._frame] = true
 		if panel._walk_dir > 0:

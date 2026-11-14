@@ -22,6 +22,12 @@ const SIZES := [Vector2i(1280, 720), Vector2i(1600, 900), Vector2i(1920, 1080), 
 		Vector2i(3200, 1800), Vector2i(3840, 2160)]
 ## Room left for the title bar and borders when picking a windowed size that fits.
 const DECOR := Vector2i(16, 48)
+## v0.9.56: a bigger window shows more; it does not make things bigger. UI SIZE is how big things are
+## drawn (0.5 to 2.0 in quarters). The screen the game lays out is the window's pixels divided by it,
+## and never smaller than 1280 x 720 (in a window too small for the size picked, things shrink to fit).
+const UI_SCALES := [0.5, 0.75, 1.0, 1.25, 1.5, 1.75, 2.0]
+var ui_scale := 1.0
+signal screen_resized(size: Vector2)
 var screen_shake := true
 var damage_numbers := true
 ## Fire effects: 0 = CLASSIC (the old particle flame), 1 = LIVE LOW, 2 = LIVE HIGH (v0.5 live fire),
@@ -85,6 +91,9 @@ func read_config(cf: ConfigFile) -> void:
 	save_slot = clampi(int(cf.get_value("game", "save_slot", save_slot)), 1, 3)
 	rig_styles = bool(cf.get_value("video", "rig_styles", rig_styles))
 	flame_style = clampi(int(cf.get_value("video", "flame_style", flame_style)), 0, 1)
+	ui_scale = float(cf.get_value("video", "ui_scale", ui_scale))
+	if not UI_SCALES.has(ui_scale):
+		ui_scale = 1.0
 
 
 func set_value(key: String, value) -> void:
@@ -102,6 +111,7 @@ func apply() -> void:
 	AudioServer.set_bus_mute(bus, volume <= 0.001)
 	FireSim.STYLE = 7 if flame_style == 1 and fire_quality >= 2 else 0          # v0.9.37 (LIVE LOW keeps the old flames: its cells are too coarse for licks)
 	_apply_frame_pacing()
+	_fit_screen()
 	if DisplayServer.get_name() == "headless" or OS.get_name() == "Web":
 		return
 	# v0.6.3: through the root Window, so Godot's own idea of the size (and the
@@ -120,6 +130,42 @@ func apply() -> void:
 
 
 var _applied_size := Vector2i.ZERO
+var _fit_hooked := false
+## A screen size for the tests (no window there): set it, then emit screen_resized.
+var test_screen := Vector2.ZERO
+
+
+## The screen the game lays out for a window of these pixels at this UI size.
+static func layout_size(window_px: Vector2, scale: float) -> Vector2i:
+	return Vector2i(maxi(BASE.x, int(round(window_px.x / scale))), maxi(BASE.y, int(round(window_px.y / scale))))
+
+
+## The size of the screen as the game sees it now (1280 x 720 or more).
+func screen_size() -> Vector2:
+	if test_screen != Vector2.ZERO:
+		return Vector2(maxf(test_screen.x, BASE.x), maxf(test_screen.y, BASE.y))
+	if DisplayServer.get_name() == "headless":
+		return Vector2(BASE)                 # (no window: the tests lay out at the base size, or set test_screen)
+	var tree := get_tree()
+	if tree == null or tree.root == null:
+		return Vector2(BASE)
+	var s := tree.root.get_visible_rect().size
+	return Vector2(maxf(s.x, BASE.x), maxf(s.y, BASE.y))
+
+
+func _fit_screen() -> void:
+	var tree := get_tree()
+	if tree == null or tree.root == null:
+		return
+	var win := tree.root
+	if not _fit_hooked:
+		_fit_hooked = true
+		win.size_changed.connect(_fit_screen)
+	var want := Vector2i(BASE) if DisplayServer.get_name() == "headless" else layout_size(Vector2(win.size), ui_scale)
+	if win.content_scale_size != want:
+		win.content_scale_size = want
+	win.content_scale_aspect = Window.CONTENT_SCALE_ASPECT_EXPAND
+	screen_resized.emit.call_deferred(screen_size())
 
 
 ## v0.7.6: VSync and the frame limit. Left alone without a window (headless tests) and while
@@ -274,6 +320,7 @@ func save() -> void:
 	cf.set_value("game", "save_slot", save_slot)
 	cf.set_value("video", "rig_styles", rig_styles)
 	cf.set_value("video", "flame_style", flame_style)
+	cf.set_value("video", "ui_scale", ui_scale)
 	cf.save(PATH)
 
 
@@ -314,7 +361,8 @@ func _update_fps() -> void:
 	var cs := get_tree().current_scene if get_tree() else null
 	var in_hub := cs != null and cs.scene_file_path == "res://scenes/hub.tscn"
 	_fps_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	_fps_label.position = HUB_FPS_POS if in_hub else Vector2(1080, 150)
+	var ss := screen_size()                               # v0.9.56: it keeps its corner on a bigger screen
+	_fps_label.position = (HUB_FPS_POS + ss - Vector2(BASE)) if in_hub else Vector2(ss.x - 200.0, 150)
 	var covered := false                 # v0.6.2: full-screen sheets (group "covers_fps") hide it
 	for n in get_tree().get_nodes_in_group("covers_fps"):
 		if n is CanvasItem and n.is_visible_in_tree():
