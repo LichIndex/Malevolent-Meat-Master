@@ -23,8 +23,23 @@ var _show: OptionButton              # v0.6.7: all / unequipped / equipped / loc
 var _show_ids := ["all", "unequipped", "equipped", "locked", "unlocked", "exotic", "keystone", "filtered", "unwanted", "search"]     # (v0.9.29: ON THE CREW is gone; cats wear no parts)     # v0.9.7: + unlocked, exotics, keystones; v0.9.17: + no order wants
 var _show_i := 0
 var _tier: OptionButton
-const TIER_SETS := [[], [0], [1], [2], [3], [4], [0, 1, 2], [0, 1, 2, 3]]
-const TIER_NAMES := ["ANY TIER", "T0", "T1", "T2", "T3", "T4", "T2 & BELOW", "T3 & BELOW"]
+const TIER_SETS := [[], [0], [1], [2], [3], [4], [0, 1, 2], [0, 1, 2, 3], [5], [4, 5], [3, 4, 5]]      # v0.9.55: + T5, T4 & UP, T3 & UP
+const TIER_NAMES := ["ANY TIER", "T0", "T1", "T2", "T3", "T4", "T2 & BELOW", "T3 & BELOW", "T5", "T4 & UP", "T3 & UP"]
+## v0.9.55: the list's quality filter (the qualities shown), one more test picked from a list (_more_opts),
+## a box to find a part by any word on it, and how the list is ordered.
+const QUAL_SETS := [[], [0], [1], [2], [3], [4], [0, 1], [3, 4], [2, 3, 4]]
+const QUAL_NAMES := ["ANY QUALITY", "JUNK", "SCAVENGED", "TUNED", "MUTATED", "MALEVOLENT", "SCAVENGED & BELOW", "MUTATED & UP", "TUNED & UP"]
+const SORTS := [["slot", "SORT: BY SLOT"], ["rank", "SORT: STRONGEST"], ["new", "SORT: NEWEST"], ["temper", "SORT: MOST TEMPERED"], ["affix", "SORT: MOST AFFIXES"]]
+var _qual: OptionButton
+var _more: OptionButton
+var _find: LineEdit
+var _sort: OptionButton
+var _count: Label
+var _qual_i := 0
+var _more_i := 0
+var _more_opts := []                  # [[label, token or conds]]
+var _find_text := ""
+var _sort_i := 0
 var _tier_i := 0
 var _lane: OptionButton
 var _lane_ids := [""]
@@ -118,6 +133,48 @@ func _ready() -> void:
 		_refresh_stash())
 	mh2.add_child(_lane)
 	_refresh_lane_options()
+	# v0.9.55: quality, one more test, a search box and the order of the list
+	var mh3 := HBoxContainer.new()
+	mh3.add_theme_constant_override("separation", 3)
+	mid.add_child(mh3)
+	_qual = _dropdown(QUAL_NAMES, 1.0)
+	_qual.name = "StashQuality"
+	_qual.item_selected.connect(func(i):
+		_qual_i = i
+		_disarm()
+		_refresh_stash())
+	mh3.add_child(_qual)
+	_more_opts = _build_more()
+	_more = _dropdown(_more_opts.map(func(o): return String(o[0])), 1.3)
+	_more.name = "StashMore"
+	_more.tooltip_text = "One more test: a behavior, an affix, a set, a mark, a + part, tempered, in a saved loadout, wanted by an order, better than what you wear, or a copy you could spare."
+	_more.item_selected.connect(func(i):
+		_more_i = i
+		_disarm()
+		_refresh_stash())
+	mh3.add_child(_more)
+	var mh4 := HBoxContainer.new()
+	mh4.add_theme_constant_override("separation", 3)
+	mid.add_child(mh4)
+	_find = LineEdit.new()
+	_find.name = "StashFind"
+	_find.placeholder_text = "FIND: A NAME, AFFIX, BEHAVIOR OR SET"
+	_find.clear_button_enabled = true
+	_find.custom_minimum_size = Vector2(0, 34)
+	_find.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_find.size_flags_stretch_ratio = 1.3
+	_find.add_theme_font_size_override("font_size", 14)
+	_find.text_changed.connect(func(t):
+		_find_text = String(t).strip_edges().to_lower()
+		_disarm()
+		_refresh_stash())
+	mh4.add_child(_find)
+	_sort = _dropdown(SORTS.map(func(x): return String(x[1])), 1.0)
+	_sort.name = "StashSort"
+	_sort.item_selected.connect(func(i):
+		_sort_i = i
+		_refresh_stash())
+	mh4.add_child(_sort)
 	var sc := ScrollContainer.new()
 	sc.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	sc.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
@@ -139,6 +196,19 @@ func _ready() -> void:
 	_mass.size_flags_stretch_ratio = 1.5
 	_mass.pressed.connect(_mass_scrap)
 	bottom.add_child(_mass)
+	var clr := UITheme.button("CLEAR")
+	clr.name = "StashClear"
+	clr.tooltip_text = "Back to every part: clears every filter of the list."
+	clr.custom_minimum_size = Vector2(0, 36)
+	clr.add_theme_font_size_override("font_size", 14)
+	clr.pressed.connect(clear_stash_filters)
+	bottom.add_child(clr)
+	_count = UITheme.label("", 13, UITheme.TEXT_DIM)
+	_count.name = "StashCount"
+	_count.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_count.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	_count.clip_text = true
+	bottom.add_child(_count)
 	_mass_timer = Timer.new()
 	_mass_timer.one_shot = true
 	_mass_timer.timeout.connect(_refresh_mass)
@@ -308,7 +378,100 @@ func _refresh_lane_options() -> void:
 	_lane.select(i)
 
 
+## v0.9.55: the MORE list: [label, test]. A test is a word this tab knows, or a loot filter's conditions.
+func _build_more() -> Array:
+	var out := [["ANYTHING ELSE", ""], ["HAS A BEHAVIOR", "beh_any"], ["NO BEHAVIOR", "beh_none"], ["HAS AN EMPTY BEHAVIOR SLOT", "beh_empty"]]
+	for b in ItemDB.BEHAVIORS:
+		out.append(["BEHAVIOR: " + String(ItemDB.BEHAVIORS[b]["label"]).to_upper(), [LootRules.cond("beh", [b])]])
+	for a in ItemDB.AFFIXES:
+		out.append(["AFFIX: " + String(ItemDB.AFFIXES[a]["label"]).to_upper(), [LootRules.cond("affix", {"ids": [a], "n": 1, "roll": 0})]])
+	out.append(["AN AFFIX ROLLED IN ITS TOP QUARTER", "roll_top"])
+	out.append(["AN AFFIX FOR A LOADED FUEL", [LootRules.cond("affuel")]])
+	for sid in SetDB.SETS:
+		out.append(["SET: " + String(SetDB.SETS[sid]["name"]).to_upper(), [LootRules.cond("set", [sid])]])
+	out.append(["A + PART", [LootRules.cond("plus")]])
+	out.append(["TEMPERED", [LootRules.cond("temper", 1)]])
+	out.append(["NOT TEMPERED", [LootRules.cond("temper", 1, true)]])
+	out.append(["MARKED (ANY MARK)", "mark_any"])
+	for m in LootRules.MARKS:
+		out.append(["MARKED " + String(m).to_upper(), [LootRules.cond("mark", [m])]])
+	out.append(["IN A SAVED LOADOUT", "loadout_in"])
+	out.append(["IN NO SAVED LOADOUT", "loadout_out"])
+	out.append(["AN ORDER WANTS IT", [LootRules.cond("order")]])
+	out.append(["BEATS WHAT I WEAR ON ITS LANE", [LootRules.cond("wornlane")]])
+	out.append(["MY KIT IS STRONGER WITH IT", [LootRules.cond("power")]])
+	out.append(["A SPARE: I OWN 2 AS GOOD", [LootRules.cond("dup", 2)]])
+	out.append(["FOUND, NOT CRAFTED", "found"])
+	out.append(["CRAFTED", "crafted"])
+	return out
+
+
+func _more_matches(it: Dictionary) -> bool:
+	var t = _more_opts[_more_i][1]
+	if t is Array:
+		return LootRules.rule_matches({"conds": t}, it)
+	var beh := String(it.get("behavior", ""))
+	match String(t):
+		"beh_any": return beh != ""
+		"beh_none": return beh == ""
+		"beh_empty": return beh == "" and GameState.can_mutate(it)
+		"mark_any": return String(it.get("mark", "")) != ""
+		"loadout_in": return GameState.in_loadout(int(it["uid"]))
+		"loadout_out": return not GameState.in_loadout(int(it["uid"]))
+		"found": return bool(it.get("found", false))
+		"crafted": return not bool(it.get("found", false))
+		"roll_top": return (it.get("affixes", []) as Array).any(func(a): return LootRules.roll_pct(a, int(it["quality"])) >= 75.0) if (it.get("affixes", []) as Array).size() > 0 else false
+	return true
+
+
+## Every word a part can be found by: its name, slot, lane, quality, affixes, behavior, set and mark.
+func _find_words(it: Dictionary) -> String:
+	var G := GameState
+	var w := [G.item_name(it), String(ItemDB.SLOT_NAMES.get(G.item_slot(it), "")), "t%d" % G.item_tier(it), String(ItemDB.QUALITIES[clampi(int(it["quality"]), 0, 4)]["name"])]
+	var lane := G.item_lane(it)
+	if ItemDB.ARCHETYPES.has(lane):
+		w.append(String(ItemDB.ARCHETYPES[lane]["name"]))
+	for a in it.get("affixes", []):
+		w.append(String(ItemDB.AFFIXES[a["id"]]["label"]))
+	if ItemDB.BEHAVIORS.has(String(it.get("behavior", ""))):
+		w.append(String(ItemDB.BEHAVIORS[it["behavior"]]["label"]))
+	if SetDB.SETS.has(G.item_set(it)):
+		w.append(String(SetDB.SETS[G.item_set(it)]["name"]))
+	if String(it.get("mark", "")) != "":
+		w.append(String(it["mark"]))
+	return " ".join(PackedStringArray(w)).to_lower()
+
+
+func clear_stash_filters() -> void:
+	_show_i = 0
+	_tier_i = 0
+	_filter_i = 0
+	_lane_f = ""
+	_qual_i = 0
+	_more_i = 0
+	_find_text = ""
+	_show.select(0)
+	_tier.select(0)
+	_filter.select(0)
+	_qual.select(0)
+	_more.select(0)
+	_find.text = ""
+	_refresh_lane_options()
+	_disarm()
+	_refresh_stash()
+
+
 func _item_matches_filter(it: Dictionary) -> bool:
+	var qs: Array = QUAL_SETS[_qual_i]
+	if not qs.is_empty() and not qs.has(clampi(int(it["quality"]), 0, 4)):
+		return false
+	if _more_i > 0 and not _more_matches(it):
+		return false
+	if _find_text != "":
+		var words := _find_words(it)
+		for part in _find_text.split(" ", false):
+			if not words.contains(part):
+				return false
 	var f: String = _filter_ids[_filter_i]
 	if f == "set" and GameState.item_set(it) == "":
 		return false
@@ -353,6 +516,15 @@ func _item_matches_filter(it: Dictionary) -> bool:
 
 func _refresh_stash() -> void:
 	var items := sorted_stash(GameState.stash)
+	match String(SORTS[_sort_i][0]):                 # v0.9.55
+		"rank":
+			items.sort_custom(func(a, b): return LootRules.rank(a, []) > LootRules.rank(b, []))
+		"new":
+			items.sort_custom(func(a, b): return int(a["uid"]) > int(b["uid"]))
+		"temper":
+			items.sort_custom(func(a, b): return GameState.temper_level(a) > GameState.temper_level(b))
+		"affix":
+			items.sort_custom(func(a, b): return (a.get("affixes", []) as Array).size() > (b.get("affixes", []) as Array).size())
 	var shown := 0
 	_mass_uids = []
 	var rows := []
@@ -366,6 +538,8 @@ func _refresh_stash() -> void:
 	# v0.8.3: rows are kept between rebuilds; only changed parts get a new one
 	var sel_uid := int(_sel.get("uid", 0)) if _sel.get("kind", "") == "item" else 0
 	_rows.fill(_stash, rows, sel_uid, func(uid: int): _select({"kind": "item", "uid": uid}))
+	if _count:
+		_count.text = "%d OF %d" % [shown, GameState.stash.size()]
 	if shown == 0:
 		var empty := GameState.stash.is_empty()
 		var l := UITheme.label("NOTHING HERE YET. CRAFT AT THE WORKBENCH OR FIND SALVAGE." if empty else "NO PART MATCHES THESE FILTERS.", UITheme.SIZE_SMALL, UITheme.TEXT_DIM)

@@ -11,7 +11,7 @@ signal wallet_changed                # v0.8.3: only amounts changed (Sprinkles, 
 signal notify(text: String, color: Color)
 signal cat_fived(res: Dictionary)          # v0.9.7: the High-Five Machine high-fived a cat
 
-const SAVE_PATH := "user://meatmaster_v0954_save.json"
+const SAVE_PATH := "user://meatmaster_v0955_save.json"
 ## v0.7.10: three save slots. Slot 1 is SAVE_PATH; slots 2 and 3 add "_2" and "_3" before ".json"
 ## (slot_path). The slot last played is remembered in Settings (save_slot).
 const SLOT_COUNT := 3
@@ -541,6 +541,7 @@ func _set_aside(path: String) -> String:
 ## Saves from earlier versions, newest first: label, user folder, file, save version.
 ## Each version keeps its own user folder, so playing one never touches another.
 const OLD_SAVES := [
+	["v0.9.54", "MalevolentMeatMaster_v0954", "meatmaster_v0954_save.json", 3, 3],
 	["v0.9.53", "MalevolentMeatMaster_v0953", "meatmaster_v0953_save.json", 3, 3],
 	["v0.9.52", "MalevolentMeatMaster_v0952", "meatmaster_v0952_save.json", 3, 3],
 	["v0.9.51", "MalevolentMeatMaster_v0951", "meatmaster_v0951_save.json", 3, 3],
@@ -6328,10 +6329,14 @@ func eightball_craft_plan(ad: Dictionary) -> Array:
 		var best := {}
 		for slot in ItemDB.SLOTS:
 			var it := find_item(int(plan_eq.get(slot, 0)))
-			if it.is_empty() or used_uids.has(int(it["uid"])) or not can_mutate(it) or _is_keystone(it) or String(it["base"]).begins_with("exo_") \
-					or muts.has(String(it.get("behavior", ""))) or not ad_wants(it, ad, false):
+			# v0.9.55: the build's keystone and exotic take a behavior too, and first: they are the parts
+			# of the kit that are never traded up, so a behavior rolled on one stays
+			var fixed := _is_keystone(it) or is_exotic(it)
+			if it.is_empty() or used_uids.has(int(it["uid"])) or not can_mutate(it) \
+					or muts.has(String(it.get("behavior", ""))) or not (fixed or ad_wants(it, ad, false)):
 				continue
-			if best.is_empty() or _ad_rank(it, ad, String(ad["lanes"].get(slot, ""))) > _ad_rank(best, ad, String(ad["lanes"].get(item_slot(best), ""))):
+			var best_fixed := not best.is_empty() and (_is_keystone(best) or is_exotic(best))
+			if best.is_empty() or (fixed and not best_fixed) or (fixed == best_fixed and _ad_rank(it, ad, String(ad["lanes"].get(slot, ""))) > _ad_rank(best, ad, String(ad["lanes"].get(item_slot(best), "")))):
 				best = it
 		if not best.is_empty():
 			used_uids[int(best["uid"])] = true
