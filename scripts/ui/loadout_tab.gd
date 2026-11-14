@@ -13,6 +13,8 @@ var _stash: VBoxContainer
 var _rows := RowCache.new()          # v0.8.3
 var _filter: OptionButton
 var _details: PanelKit
+var filters_only := false          # v0.9.51: the 8-BALL tab shows only the loot filter editor of a Loadout tab of its own
+var _dsc: ScrollContainer
 var _stats: PanelKit
 var _sel := {"kind": "slot", "slot": "line"}
 var _filter_ids := ["", "line", "nozzle", "chassis", "pump", "igniter", "filter", "shroud", "set"]
@@ -148,6 +150,7 @@ func _ready() -> void:
 	dsc.size = Vector2(366, 372)
 	dsc.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	add_child(dsc)
+	_dsc = dsc
 	_details = PanelKit.new()
 	dsc.add_child(_details)
 	var ssc := ScrollContainer.new()
@@ -164,6 +167,13 @@ func _ready() -> void:
 	add_child(_kit)
 	_kit.watch = self                  # v0.8.3: rebuild only while this tab is open
 	GameState.changed.connect(func(): _kit.request_change(_rebuild))
+	if filters_only:
+		_sel = {"kind": "loot"}
+		for c in get_children():
+			if c is Control and c != _dsc:
+				(c as Control).visible = false
+		_dsc.position = Vector2.ZERO
+		_dsc.size = Vector2(size.x if size.x > 0.0 else 490.0, size.y if size.y > 0.0 else 560.0)
 	_rebuild()
 
 
@@ -437,6 +447,8 @@ func _sort_items(a: Dictionary, b: Dictionary) -> bool:
 # ======================================================================= details
 func _refresh_details() -> void:
 	_details.clear()
+	if filters_only:
+		_sel = {"kind": "loot"}
 	match _sel["kind"]:
 		"slot":
 			_item_details(GameState.find_item(int(GameState.equipped.get(_sel["slot"], 0))))

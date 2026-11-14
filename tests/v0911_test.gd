@@ -47,10 +47,10 @@ func _ready() -> void:
 
 func _identity() -> void:
 	var dir := String(ProjectSettings.get_setting("application/config/custom_user_dir_name"))
-	check(dir in ["MalevolentMeatMaster_v0911", "MalevolentMeatMaster_v0912", "MalevolentMeatMaster_v0913", "MalevolentMeatMaster_v0914", "MalevolentMeatMaster_v0915", "MalevolentMeatMaster_v0916", "MalevolentMeatMaster_v0917", "MalevolentMeatMaster_v0918", "MalevolentMeatMaster_v0919", "MalevolentMeatMaster_v0920", "MalevolentMeatMaster_v0921", "MalevolentMeatMaster_v0922", "MalevolentMeatMaster_v0923", "MalevolentMeatMaster_v0924", "MalevolentMeatMaster_v0925", "MalevolentMeatMaster_v0926", "MalevolentMeatMaster_v0927", "MalevolentMeatMaster_v0928", "MalevolentMeatMaster_v0929", "MalevolentMeatMaster_v0930", "MalevolentMeatMaster_v0931", "MalevolentMeatMaster_v0932", "MalevolentMeatMaster_v0933", "MalevolentMeatMaster_v0934", "MalevolentMeatMaster_v0935", "MalevolentMeatMaster_v0936", "MalevolentMeatMaster_v0937", "MalevolentMeatMaster_v0938", "MalevolentMeatMaster_v0939", "MalevolentMeatMaster_v0940", "MalevolentMeatMaster_v0941", "MalevolentMeatMaster_v0942", "MalevolentMeatMaster_v0943", "MalevolentMeatMaster_v0944", "MalevolentMeatMaster_v0945", "MalevolentMeatMaster_v0946", "MalevolentMeatMaster_v0947", "MalevolentMeatMaster_v0948", "MalevolentMeatMaster_v0949", "MalevolentMeatMaster_v0950"] and GameState.SAVE_PATH == "user://meatmaster_%s_save.json" % dir.trim_prefix("MalevolentMeatMaster_"), "this build keeps its own save folder and file")
+	check(dir in ["MalevolentMeatMaster_v0911", "MalevolentMeatMaster_v0912", "MalevolentMeatMaster_v0913", "MalevolentMeatMaster_v0914", "MalevolentMeatMaster_v0915", "MalevolentMeatMaster_v0916", "MalevolentMeatMaster_v0917", "MalevolentMeatMaster_v0918", "MalevolentMeatMaster_v0919", "MalevolentMeatMaster_v0920", "MalevolentMeatMaster_v0921", "MalevolentMeatMaster_v0922", "MalevolentMeatMaster_v0923", "MalevolentMeatMaster_v0924", "MalevolentMeatMaster_v0925", "MalevolentMeatMaster_v0926", "MalevolentMeatMaster_v0927", "MalevolentMeatMaster_v0928", "MalevolentMeatMaster_v0929", "MalevolentMeatMaster_v0930", "MalevolentMeatMaster_v0931", "MalevolentMeatMaster_v0932", "MalevolentMeatMaster_v0933", "MalevolentMeatMaster_v0934", "MalevolentMeatMaster_v0935", "MalevolentMeatMaster_v0936", "MalevolentMeatMaster_v0937", "MalevolentMeatMaster_v0938", "MalevolentMeatMaster_v0939", "MalevolentMeatMaster_v0940", "MalevolentMeatMaster_v0941", "MalevolentMeatMaster_v0942", "MalevolentMeatMaster_v0943", "MalevolentMeatMaster_v0944", "MalevolentMeatMaster_v0945", "MalevolentMeatMaster_v0946", "MalevolentMeatMaster_v0947", "MalevolentMeatMaster_v0948", "MalevolentMeatMaster_v0949", "MalevolentMeatMaster_v0950", "MalevolentMeatMaster_v0951"] and GameState.SAVE_PATH == "user://meatmaster_%s_save.json" % dir.trim_prefix("MalevolentMeatMaster_"), "this build keeps its own save folder and file")
 	var e: Array = GameState.OLD_SAVES[GameState.OLD_SAVES.find_custom(func(x): return str(x[0]) == "v0.9.10")]
-	check(str(GameState.OLD_SAVES[0][0]) in ["v0.9.10", "v0.9.11", "v0.9.12", "v0.9.13", "v0.9.14", "v0.9.15", "v0.9.16", "v0.9.17", "v0.9.18", "v0.9.19", "v0.9.20", "v0.9.21", "v0.9.22", "v0.9.23", "v0.9.24", "v0.9.25", "v0.9.26", "v0.9.27", "v0.9.28", "v0.9.29", "v0.9.30", "v0.9.31", "v0.9.32", "v0.9.33", "v0.9.34", "v0.9.35", "v0.9.36", "v0.9.37", "v0.9.38", "v0.9.39", "v0.9.40", "v0.9.41", "v0.9.42", "v0.9.43", "v0.9.44", "v0.9.45", "v0.9.46", "v0.9.47", "v0.9.48", "v0.9.49"] and str(e[2]) == "meatmaster_v0910_save.json" and e.size() == 5 and int(e[4]) == 3, "a v0.9.10 save is offered, slot by slot")
-	check(Wiki._version() in ["v0.9.11", "v0.9.12", "v0.9.13", "v0.9.14", "v0.9.15", "v0.9.16", "v0.9.17", "v0.9.18", "v0.9.19", "v0.9.20", "v0.9.21", "v0.9.22", "v0.9.23", "v0.9.24", "v0.9.25", "v0.9.26", "v0.9.27", "v0.9.28", "v0.9.29", "v0.9.30", "v0.9.31", "v0.9.32", "v0.9.33", "v0.9.34", "v0.9.35", "v0.9.36", "v0.9.37", "v0.9.38", "v0.9.39", "v0.9.40", "v0.9.41", "v0.9.42", "v0.9.43", "v0.9.44", "v0.9.45", "v0.9.46", "v0.9.47", "v0.9.48", "v0.9.49", "v0.9.50"], "the guide is for this build")
+	check(str(GameState.OLD_SAVES[0][0]) in ["v0.9.10", "v0.9.11", "v0.9.12", "v0.9.13", "v0.9.14", "v0.9.15", "v0.9.16", "v0.9.17", "v0.9.18", "v0.9.19", "v0.9.20", "v0.9.21", "v0.9.22", "v0.9.23", "v0.9.24", "v0.9.25", "v0.9.26", "v0.9.27", "v0.9.28", "v0.9.29", "v0.9.30", "v0.9.31", "v0.9.32", "v0.9.33", "v0.9.34", "v0.9.35", "v0.9.36", "v0.9.37", "v0.9.38", "v0.9.39", "v0.9.40", "v0.9.41", "v0.9.42", "v0.9.43", "v0.9.44", "v0.9.45", "v0.9.46", "v0.9.47", "v0.9.48", "v0.9.49", "v0.9.50"] and str(e[2]) == "meatmaster_v0910_save.json" and e.size() == 5 and int(e[4]) == 3, "a v0.9.10 save is offered, slot by slot")
+	check(Wiki._version() in ["v0.9.11", "v0.9.12", "v0.9.13", "v0.9.14", "v0.9.15", "v0.9.16", "v0.9.17", "v0.9.18", "v0.9.19", "v0.9.20", "v0.9.21", "v0.9.22", "v0.9.23", "v0.9.24", "v0.9.25", "v0.9.26", "v0.9.27", "v0.9.28", "v0.9.29", "v0.9.30", "v0.9.31", "v0.9.32", "v0.9.33", "v0.9.34", "v0.9.35", "v0.9.36", "v0.9.37", "v0.9.38", "v0.9.39", "v0.9.40", "v0.9.41", "v0.9.42", "v0.9.43", "v0.9.44", "v0.9.45", "v0.9.46", "v0.9.47", "v0.9.48", "v0.9.49", "v0.9.50", "v0.9.51"], "the guide is for this build")
 	var mm := (load("res://scenes/main_menu.tscn") as PackedScene).instantiate()
 	check((mm.get_node("Footer") as Label).text.begins_with(Wiki._version()), "the main menu says this build")
 	mm.free()
@@ -102,29 +102,34 @@ func _cat_lists() -> void:
 	var b := G.hire_cat()
 	var ia := int(a["id"])
 	var ib := int(b["id"])
-	check(G.goal_lists() == ["eb", "cat:%d" % ia, "cat:%d" % ib], "then the 8-Ball's list and one for every cat")
-	check(G.cat_goals(ia).size() == 1 and G.cat_goals(ib).is_empty(), "the first cat hired takes the goals set before")
+	# v0.9.51: the crew has one list again; a goal is any cat's, or pinned to one
+	check(G.goal_lists() == ["eb", "cat:0"], "hiring cats adds no lists: the crew has one (v0.9.51; one a cat from v0.9.11)")
+	check(G.cat_goals(ia).size() == 1 and G.cat_goals(ib).size() == 1, "a goal pinned to nobody is every cat's")
 	G.add_goal({"kind": "mats", "mat": "bits", "amount": 999999}, "cat:%d" % ib)
 	G.order_ad("grease_bomber", ib)
-	check(G.cat_goals(ib).size() == 1 and G.goals().size() == 1 and int(G.goals()[0]["for"]) == 0, "an order for a cat goes on your list (v0.9.29: cats wear no parts)")
-	check(G.crew_goals().size() == 2, "crew_goals() is every cat's list")
+	check(G.cat_goals(ib).size() == 2 and G.cat_goals(ia).size() == 1 and int(G.cat_goals(0)[1]["pin"]) == ib, "a goal added for one cat is on the crew's list, pinned to it")
+	check(G.goals().size() == 1 and int(G.goals()[0]["for"]) == 0, "an order for a cat goes on your list (v0.9.29: cats wear no parts)")
+	check(G.crew_goals().size() == 2, "crew_goals() is the crew's list")
+	G.set_goal_pin(G.cat_goals(0)[0], ia)
 	var pa := G.crew_plan(ia)
 	var pb := G.crew_plan(ib)
 	check(G.goal_kind(pa["goal"]) == "mats" and String(pa["goal"]["mat"]) == "chem" and G.goal_kind(pb["goal"]) == "mats" and String(pb["goal"]["mat"]) == "bits",
-		"each cat works its own list (%s, %s)" % [G.goal_label(pa["goal"]), G.goal_label(pb["goal"])])
-	check(G.list_name("cat:%d" % ia) == "%s's" % a["name"], "a list has its cat's name")
-	check(G.swap_goal_list(0, "cat:%d" % ia) and G.cat_goals(ib).size() == 2 and G.cat_goals(ia).is_empty(), "<> hands a goal to the next list")
-	check(G.swap_goal_list(1, "cat:%d" % ib) and G.goals().size() == 2, "and from the last cat back to the 8-Ball's")
-	# saved, and an older save's one crew list
+		"a cat works what is pinned to it (%s, %s)" % [G.goal_label(pa["goal"]), G.goal_label(pb["goal"])])
+	G.set_goal_pin(G.cat_goals(0)[0], 0)
+	check(not G.cat_goals(0)[0].has("pin") and G.cat_goals(ib).size() == 2, "unpinned, any cat works it")
+	check(G.swap_goal_list(0, "cat:0") and G.cat_goals(0).size() == 1 and G.goals().size() == 2, "<> hands a goal to the 8-Ball's list")
+	check(G.swap_goal_list(1, "eb") and G.cat_goals(0).size() == 2 and G.goals().size() == 1, "and back to the crew's")
+	# saved, and an older save's lists
 	var d := _save_dict()
-	check(G._load_data(d.duplicate(true)) and G.cat_goals(ib).size() == 1 and G.goals().size() == 2, "every cat's list is saved")
+	check(G._load_data(d.duplicate(true)) and G.cat_goals(0).size() == 2 and G.cat_goals(0).any(func(g): return int(g.get("pin", 0)) == ib), "the crew's list and its pins are saved")
 	var eb: Dictionary = d["eightball"]
-	eb.erase("cat_goals")
-	eb["crew_goals"] = [{"kind": "mats", "mat": "scrap", "amount": 500}, {"ad": "fry_cook", "for": ia}]
-	retired(G._load_data(d) and G.cat_goals(ia).size() == 1 and G.cat_goals(ib).size() == 1 and G.goal_kind(G.cat_goals(ib)[0]) == "mats" and G.order_list().has("fry_cook"),
-		"an older save's crew list splits: the other goals to every cat, and a cat's order is yours (v0.9.29)")
-	G.dismiss_crew(ib)
-	check(G.goal_lists() == ["eb", "cat:%d" % ia], "letting a cat go takes its list")
+	eb["cat_goals"] = {str(ia): [{"kind": "mats", "mat": "scrap", "amount": 500}, {"kind": "mats", "mat": "chem", "amount": 700}], str(ib): [{"kind": "mats", "mat": "scrap", "amount": 500}]}
+	check(G._load_data(d) and G.cat_goals(0).size() == 2, "an older save's list for every cat becomes the one list")
+	var sc: Dictionary = G.cat_goals(0).filter(func(g): return String(g["mat"]) == "scrap")[0]
+	var ch: Dictionary = G.cat_goals(0).filter(func(g): return String(g["mat"]) == "chem")[0]
+	check(not sc.has("pin") and int(ch.get("pin", 0)) == ia, "a goal both cats had is any cat's; one a single cat had is pinned to it")
+	G.dismiss_crew(ia)
+	check(G.goal_lists() == ["eb", "cat:0"] and not ch.has("pin"), "letting a cat go unpins what was its")
 
 
 func _fresh_chef() -> void:

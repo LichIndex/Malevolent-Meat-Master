@@ -18,6 +18,13 @@ var hub: Node
 var which := "eb"                    # the list shown on the left
 var section := "runs"
 var log_who := ""                # v0.9.38: the LOG's filter ("", EIGHTBALL, OVERSEER, CHEF)
+## v0.9.51: this is the 8-BALL tab. Three pages: INSTRUCTIONS (the lists and the hands, as before),
+## ORDERS (the builds on order and the crafting done for them) and FILTERS (the loot filter editor).
+const PAGES := [["instructions", "INSTRUCTIONS"], ["orders", "ORDERS"], ["filters", "LOOT FILTERS"]]
+const PAGE_Y := 32.0
+var page := "instructions"
+var _pages: HBoxContainer
+var _filters: LoadoutTab
 var _left_sc: ScrollContainer
 var _right_sc: ScrollContainer
 var _left: PanelKit
@@ -27,16 +34,27 @@ var _form := {"kind": "rep", "fac": "", "level": 1, "amount": 100, "dest": "", "
 
 
 func _ready() -> void:
+	_pages = HBoxContainer.new()
+	_pages.name = "Pages"
+	_pages.size = Vector2(RIGHT_X + COL_W, 28)
+	_pages.add_theme_constant_override("separation", 4)
+	add_child(_pages)
+	for pg in PAGES:
+		var pb := _btn(String(pg[1]), "Page_" + String(pg[0]), show_page.bind(String(pg[0])), 0, page == pg[0], true)
+		pb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		pb.custom_minimum_size = Vector2(0, 28)
+		_pages.add_child(pb)
 	_left_sc = ScrollContainer.new()
-	_left_sc.size = Vector2(COL_W, H)
+	_left_sc.position = Vector2(0, PAGE_Y)
+	_left_sc.size = Vector2(COL_W, H - PAGE_Y)
 	_left_sc.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	add_child(_left_sc)
 	_left = PanelKit.new()
 	_left.name = "Goals"
 	_left_sc.add_child(_left)
 	_right_sc = ScrollContainer.new()
-	_right_sc.position = Vector2(RIGHT_X, 0)
-	_right_sc.size = Vector2(COL_W, H)
+	_right_sc.position = Vector2(RIGHT_X, PAGE_Y)
+	_right_sc.size = Vector2(COL_W, H - PAGE_Y)
 	_right_sc.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	add_child(_right_sc)
 	_right = PanelKit.new()
@@ -72,14 +90,43 @@ func show_section(s: String) -> void:
 	_rebuild()
 
 
+## Show a page of the tab (instructions, orders, filters).
+func show_page(p: String) -> void:
+	page = p if PAGES.any(func(x): return x[0] == p) else "instructions"
+	_left_sc.scroll_vertical = 0
+	_right_sc.scroll_vertical = 0
+	_rebuild()
+
+
 func _rebuild() -> void:
 	var kl := _left_sc.scroll_vertical
 	var kr := _right_sc.scroll_vertical
 	_left.clear()
 	_right.clear()
+	for b in _pages.get_children():
+		(b as Button).set_pressed_no_signal(b.name == "Page_" + page)
+	if page == "filters" and _filters == null and not GameState.eightball.is_empty():
+		_filters = LoadoutTab.new()
+		_filters.name = "FilterEditor"
+		_filters.filters_only = true
+		_filters.position = Vector2(0, PAGE_Y)
+		_filters.size = Vector2(COL_W, H - PAGE_Y)
+		add_child(_filters)
+	if _filters != null:
+		_filters.visible = page == "filters"
+	_left_sc.visible = page != "filters" or _filters == null
 	GameState.memo_begin()                    # v0.8.6: each goal is planned once per rebuild
-	_goals_side()
-	_hands_side()
+	match page if not GameState.eightball.is_empty() else "instructions":
+		"orders":
+			_orders_side()
+			_hands_row(_right)
+			_right.sep()
+			_workshop(_right)
+		"filters":
+			_filters_side()
+		_:
+			_goals_side()
+			_hands_side()
 	GameState.memo_end()
 	_restore.call_deferred(kl, kr)
 
@@ -87,6 +134,60 @@ func _rebuild() -> void:
 func _restore(a: int, b: int) -> void:
 	_left_sc.scroll_vertical = a
 	_right_sc.scroll_vertical = b
+
+
+# ======================================================================= v0.9.51: ORDERS and FILTERS
+## Every build on order: its card (what it waits for, its budget, WEAR, CRAFT), what it still lacks,
+## and the way to order another.
+func _orders_side() -> void:
+	var G := GameState
+	var kit := _left
+	kit.header("Orders", UITheme.ACCENT, "icon_flame", "builds the 8-Ball farms, crafts and keeps a loadout for")
+	which = "eb"
+	var list := G.goals()
+	var active: Dictionary = G.eightball_next()["goal"]
+	var n := 0
+	for i in list.size():
+		if G.goal_kind(list[i]) != "gear":
+			continue
+		n += 1
+		_goal_card(kit, i, list[i], active)
+		var ad := BuildAds.get_ad(String(list[i]["ad"]))
+		var lacks: Array = G.ad_match_missing(ad) if not ad.is_empty() else []
+		var ml := _small(kit, ("STILL LACKS: " + ", ".join(PackedStringArray(lacks.map(func(x): return str(x)))).to_upper()) if not lacks.is_empty() else "YOU OWN THE WHOLE KIT.", UITheme.TEXT_DIM if not lacks.is_empty() else UITheme.GOOD)
+		ml.name = "OrderLacks_%d" % i
+		kit.sep()
+	if n == 0:
+		_small(kit, "NO BUILDS ON ORDER. PICK AN AD IN THE SHOWROOM (OR + CUSTOM ORDER FOR ONE OF YOUR OWN) AND PRESS ORDER IT. ORDER A BETTER ONE OF THESE ON A STASH PART ORDERS ONE SLOT.", UITheme.TEXT_DIM)
+	var sb := kit.action("ORDER A BUILD IN THE SHOWROOM", {}, func():
+		if hub:
+			hub.show_tab(hub.TAB_SHOWROOM), true, "icon_flame")
+	sb.name = "GoShowroomOrders"
+	_small(kit, "ORDERS TAKE THEIR TURN WITH THE OTHER INSTRUCTIONS (INSTRUCTIONS PAGE: THE ORDER OF WORK). THE SWITCHES FOR WHAT THE 8-BALL CRAFTS FOR THEM ARE ON THE RIGHT.", UITheme.TEXT_DIM)
+
+
+## Beside the filter editor: every filter, who uses it and what it says.
+func _filters_side() -> void:
+	var G := GameState
+	var kit := _right
+	kit.header("Your filters", UITheme.ACCENT, "icon_crate", "what decides which parts come home")
+	for src in G.LOOT_SOURCES:
+		_small(kit, "%s: %s" % [String(G.LOOT_SOURCE_NAMES[src]), String(G.filter_for(src).get("name", "?")).to_upper()], UITheme.TEXT).name = "Uses_" + src
+	var own := 0
+	for g in G.goals():
+		var fn := String((g.get("set", {}) as Dictionary).get("filter", ""))
+		if fn != "":
+			own += 1
+			_small(kit, "%s: %s" % [G.goal_label(g).to_upper(), fn.to_upper()], UITheme.TEXT)
+	if own == 0:
+		_small(kit, "NO INSTRUCTION HAS A FILTER OF ITS OWN (SET ONE WITH LOOT: ON AN INSTRUCTION'S CARD).", UITheme.TEXT_DIM)
+	for f in G.all_filters():
+		kit.sep()
+		_small(kit, String(f.get("name", "")).to_upper(), UITheme.ACCENT)
+		var t := _small(kit, LootRules.filter_text(f).to_upper(), UITheme.TEXT_DIM)
+		t.add_theme_font_size_override("font_size", 13)
+	kit.sep()
+	_small(kit, "THE SAME EDITOR IS ON THE LOADOUT TAB (LOOT FILTER), BESIDE YOUR STASH.", UITheme.TEXT_DIM)
 
 
 # ======================================================================= small builders
@@ -210,7 +311,7 @@ func _goals_side() -> void:
 		tabs.add_child(b)
 	var list := G.goal_list(which)
 	_small(kit, ("ROUND IN TURN, A GOAL A RUN (A DEATH PASSES THE TURN TOO). A GOAL THAT CAN'T MOVE NOW IS SKIPPED. 2 RUNS IN A ROW THAT DON'T MOVE IT PAUSE IT FOR %d MINUTES; 2 DEATHS IN A ROW LOWER ITS THREAT BY 1." % int(Balance.GOAL_PAUSE / 60.0)) if which == "eb"
-		else "%s TRIPS WORK THIS LIST, ROUND IN TURN (WITH CREW FARMS ON). 2 TRIPS IN A ROW THAT GO WRONG PAUSE A GOAL. TRIPS DON'T RAISE YOUR BEST THREAT." % G.list_name(which).to_upper(), UITheme.TEXT_DIM)
+		else "THE CREW'S ONE LIST: EVERY CAT'S TRIPS WORK IT, ROUND IN TURN (WITH CREW FARMS ON). PIN A GOAL TO ONE CAT AND ONLY THAT CAT WORKS IT. 2 TRIPS IN A ROW THAT GO WRONG PAUSE A GOAL. TRIPS DON'T RAISE YOUR BEST THREAT.", UITheme.TEXT_DIM)
 	if list.is_empty():
 		var e := String(G.eightball.get("idle", "help")) if which == "eb" else String(G.eightball.get("crew_idle", "help"))
 		_small(kit, "EMPTY. %s" % _idle_text(which, e), UITheme.TEXT_DIM)
@@ -358,6 +459,13 @@ func _goal_card(kit: PanelKit, i: int, g: Dictionary, active: Dictionary) -> voi
 		row3.add_child(cb)
 	if which == "eb":
 		_goal_settings(box, i, g)
+	elif G.crew.size() > 0:                      # v0.9.51: the crew's one list; a goal is any cat's or pinned to one
+		var ids := [0] + G.crew.map(func(e): return int(e["id"]))
+		var pin := int(g.get("pin", 0))
+		var pe := G.find_crew(pin)
+		var pb2 := _cycle("GoalPin", "PINNED TO %s" % String(pe["name"]).to_upper() if not pe.is_empty() else "ANY CAT WORKS IT", ids, pin if not pe.is_empty() else 0, func(v): G.set_goal_pin(g, int(v)),
+			"Who works this goal: any cat with nothing pinned to do, or one cat only. Press to go round the crew.")
+		box.add_child(pb2)
 
 
 ## v0.9.48: an instruction's own settings. Each button goes round its choices.
@@ -398,14 +506,26 @@ func _goal_settings(box: VBoxContainer, i: int, g: Dictionary) -> void:
 	rb.name = "GoalSetRow2"
 	rb.add_theme_constant_override("separation", 3)
 	box.add_child(rb)
-	var los := [""] + G.loadouts.map(func(l): return str(l.get("name", "")))
+	var los := ["", G.AUTO_KIT] + G.loadouts.map(func(l): return str(l.get("name", "")))
 	var l_cur := str(st.get("loadout", ""))
 	rb.add_child(_cycle("SetLoadout", "KIT: " + ("AS WORN" if l_cur == "" else l_cur.to_upper()), los, l_cur, func(v): G.set_goal_setting(g, "loadout", v),
-		"A saved loadout to wear for this instruction's runs; what you wore before goes back on after. Not used while a build is marked WEAR."))
+		"What to wear for this instruction's runs; what you wore before goes back on after. AUTO: the strongest kit you own, and the fuels that do most to what grows fastest on the map. Or a saved loadout. Not used while a build is marked WEAR."))
 	var fls := [""] + G.all_filters().map(func(f): return str(f.get("name", "")))
 	var f_cur := str(st.get("filter", ""))
 	rb.add_child(_cycle("SetFilter", "LOOT: " + ("SAME" if f_cur == "" else f_cur.to_upper()), fls, f_cur, func(v): G.set_goal_setting(g, "filter", v),
 		"The loot filter this instruction's runs use. SAME: the one set for the 8-Ball's runs on the Loadout tab."))
+	# v0.9.51: a feast and a targeted pick of its own
+	var rc := HBoxContainer.new()
+	rc.name = "GoalSetRow3"
+	rc.add_theme_constant_override("separation", 3)
+	box.add_child(rc)
+	var fe_cur := str(st.get("feast", ""))
+	rc.add_child(_cycle("SetFeast", "FEAST: " + ("NONE" if fe_cur == "" else str(WorldDB.FEASTS[fe_cur]["name"]).to_upper()), [""] + WorldDB.FEAST_ORDER, fe_cur, func(v): G.set_goal_setting(g, "feast", v),
+		"A feast cooked before each of this instruction's runs, when you have the cut and ingredients."))
+	var pk_cur := str(st.get("pick", ""))
+	rc.add_child(_cycle("SetPick", "PICK: " + ("NONE" if pk_cur == "" else str(ItemDB.SLOT_NAMES.get(pk_cur, pk_cur)).to_upper()), [""] + ItemDB.SLOTS, pk_cur, func(v): G.set_goal_setting(g, "pick", v),
+		"The targeted-loot pick bought where this instruction fights (%d favor with the place's faction), unless that slot is today's featured one there." % EndgameDB.TARGET_PICK_SHARDS))
+	# ONLY WHEN (v0.9.51: materials too; a list, not a button to go round)
 	var whs: Array = WHENS.map(func(c): return c.duplicate(true))
 	whs[7][0]["v"] = int(ceil(G.kit_power(G.compute_loadout()) * 1.25))
 	var prev: Dictionary = G.goals()[i - 1] if i > 0 else {}
@@ -413,16 +533,19 @@ func _goal_settings(box: VBoxContainer, i: int, g: Dictionary) -> void:
 		whs.pop_back()
 	else:
 		whs[8][0]["v"] = G._goal_key(prev)
+	for m in WorldDB.MAT_ORDER:
+		whs.append([{"k": "mat:" + m, "op": "<", "v": int(G.mat_cap() * 0.25)}])
+		whs.append([{"k": "mat:" + m, "op": ">", "v": int(G.mat_cap() * 0.75)}])
 	var cur_w: Array = g.get("when", [])
 	var at := 0
 	for k in whs.size():
-		if not cur_w.is_empty() and not (whs[k] as Array).is_empty() and str(whs[k][0]["k"]) == str(cur_w[0]["k"]) and str(whs[k][0].get("op", "")) == str(cur_w[0].get("op", "")) and (str(cur_w[0]["k"]) in ["after", "power"] or float(whs[k][0]["v"]) == float(cur_w[0]["v"])):
+		if not cur_w.is_empty() and not (whs[k] as Array).is_empty() and str(whs[k][0]["k"]) == str(cur_w[0]["k"]) and str(whs[k][0].get("op", "")) == str(cur_w[0].get("op", "")) and (str(cur_w[0]["k"]) in ["after", "power"] or str(cur_w[0]["k"]).begins_with("mat:") or float(whs[k][0]["v"]) == float(cur_w[0]["v"])):
 			at = k
-	var wtxt := "ALWAYS" if cur_w.is_empty() else G._when_text(cur_w[0]).to_upper()
-	var ob := _btn("ONLY WHEN: " + wtxt, "SetWhen", func(): G.set_goal_when(g, whs[(at + 1) % whs.size()]), 0)
-	ob.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	ob.clip_text = true
-	ob.tooltip_text = "A condition it waits for: Sprinkles or the stash under or over an amount, kit power a quarter above today's, or the instruction above it finished."
+	if not cur_w.is_empty() and at > 0:
+		whs[at] = cur_w                              # (show the amount it was set with)
+	var names := whs.map(func(c): return "ONLY WHEN: " + ("ALWAYS" if (c as Array).is_empty() else G._when_text(c[0]).to_upper()))
+	var ob := _option("SetWhen", names, at, func(idx): G.set_goal_when(g, whs[idx]))
+	ob.tooltip_text = "A condition it waits for: Sprinkles, the stash or a material under or over an amount, kit power a quarter above today's, or the instruction above it finished."
 	box.add_child(ob)
 
 

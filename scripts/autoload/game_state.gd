@@ -11,7 +11,7 @@ signal wallet_changed                # v0.8.3: only amounts changed (Sprinkles, 
 signal notify(text: String, color: Color)
 signal cat_fived(res: Dictionary)          # v0.9.7: the High-Five Machine high-fived a cat
 
-const SAVE_PATH := "user://meatmaster_v0950_save.json"
+const SAVE_PATH := "user://meatmaster_v0951_save.json"
 ## v0.7.10: three save slots. Slot 1 is SAVE_PATH; slots 2 and 3 add "_2" and "_3" before ".json"
 ## (slot_path). The slot last played is remembered in Settings (save_slot).
 const SLOT_COUNT := 3
@@ -541,6 +541,7 @@ func _set_aside(path: String) -> String:
 ## Saves from earlier versions, newest first: label, user folder, file, save version.
 ## Each version keeps its own user folder, so playing one never touches another.
 const OLD_SAVES := [
+	["v0.9.50", "MalevolentMeatMaster_v0950", "meatmaster_v0950_save.json", 3, 3],
 	["v0.9.49", "MalevolentMeatMaster_v0949", "meatmaster_v0949_save.json", 3, 3],
 	["v0.9.48", "MalevolentMeatMaster_v0948", "meatmaster_v0948_save.json", 3, 3],
 	["v0.9.47", "MalevolentMeatMaster_v0947", "meatmaster_v0947_save.json", 3, 3],
@@ -6457,7 +6458,7 @@ func hire_overseer() -> bool:
 		cats[c] = true     # v0.9.27: every group on (the kitchen dials, once off by default, folded into the kitchen)
 	overseer = {"on": true, "since": now(), "cats": cats, "bought": 0, "spent": 0, "last": ""}
 	_note("OVERSEER", "hired the Overseer")
-	notify.emit("The Overseer opens its eye: it buys Production upgrades, cheapest first, leaving %s of your Sprinkles (THE HANDS KEEP, AUTOMATION tab)" % UITheme.money(keep_cash), UITheme.ACCENT)
+	notify.emit("The Overseer opens its eye: it buys Production upgrades, cheapest first, leaving %s of your Sprinkles (THE HANDS KEEP, 8-BALL tab)" % UITheme.money(keep_cash), UITheme.ACCENT)
 	_commit()
 	return true
 
@@ -7591,7 +7592,7 @@ const TAB_HINTS := {                 # [the line beside the tabs, the longer not
 	"refine": ["NEXT: REFINE, AT YOUR FIRST MUTATED (PURPLE) PART.", "REFINE opens with your first Mutated part (the purple quality): elites and deeper runs drop them. Refining raises quality and rerolls affixes and mutations."],
 	"crew": ["NEXT: CREW, AT YOUR FIRST HIRE (THE CAT COUNTER).", "CREW opens with your first hire: cats queue at the counter on the right; high-five them for small rewards, and HIRE one onto the crew to fight for you on expeditions."],
 	"showroom": ["NEXT: THE SHOWROOM, AT THREAT 6. PUSH A RUN DEEPER.", "The SHOWROOM opens at threat 6: tested flamethrower builds you can order. Reach threat 3 anywhere to open the Rust Flats. Watch the heat bar: at 100% the gun locks out for 2 s while it vents; a hold from cold lasts about 15 s."],
-	"automation": ["NEXT: AUTOMATION, WITH THE 8-BALL (HIRE IT ON THE MAP).", "AUTOMATION opens when you hire the Magic 8-Ball (the Map tab's line, free): it runs the pig for you, one Shoggoth run after another, working a list of goals, and sends the crew."],
+	"automation": ["NEXT: 8-BALL, WITH THE 8-BALL (HIRE IT ON THE MAP).", "8-BALL opens when you hire the Magic 8-Ball (the Map tab's line, free): it runs the pig for you, one Shoggoth run after another, working a list of goals, and sends the crew."],
 }
 
 
@@ -8507,11 +8508,6 @@ func hire_cat() -> Dictionary:
 			  "trip": {}, "rest_until": 0.0, "trips": 0, "kills": 0, "report": {}}      # v0.9.29: a trait, no kit
 	next_crew_id += 1
 	crew.append(e)
-	if crew.size() == 1 and not eightball.is_empty() and eightball.get("cat_goals", null) is Dictionary:
-		var lists: Dictionary = eightball["cat_goals"]       # v0.9.11: goals set for the crew before any cat: the first cat's
-		if lists.has("0"):
-			lists[str(e["id"])] = lists["0"]
-			lists.erase("0")
 	notify.emit("%s the %s joins the crew (%s: %s)" % [e["name"], String(WorldDB.CATS[coat]["name"]).to_lower(), WorldDB.CREW_TRAITS[e["trait"]]["name"], String(WorldDB.CREW_TRAITS[e["trait"]]["text"]).to_lower()], UITheme.GOOD)
 	_note("CREW", "hired %s (%s, id %d) for %s; crew %d" % [e["name"], coat, int(e["id"]), str(Balance.CREW_HIRE_COSTS[clampi(crew.size() - 1, 0, 2)]), crew.size()])
 	_check_milestones()
@@ -8530,10 +8526,9 @@ func dismiss_crew(id: int) -> bool:
 	crew.erase(e)
 	if not eightball.is_empty():                 # v0.8.2: its orders go too
 		eightball["orders"] = goals().filter(func(o): return goal_kind(o) != "gear" or int(o["for"]) != id)
-		var lists: Dictionary = eightball.get("cat_goals", {})     # v0.9.11: its own list goes, and orders for it on the others
-		lists.erase(str(id))
-		for k in lists:
-			lists[k] = (lists[k] as Array).filter(func(o): return goal_kind(o) != "gear" or int(o["for"]) != id)
+		for g in cat_goals(0):                       # v0.9.51: what was pinned to it is any cat's now
+			if int(g.get("pin", 0)) == id:
+				g.erase("pin")
 	_note("CREW", "let %s go" % e["name"])
 	_commit()
 	return true
@@ -9190,7 +9185,7 @@ func _journal_reset_force() -> void:
 func _note(cat: String, msg: String, data: Dictionary = {}) -> void:
 	DebugLog.event(cat, msg)
 	journal(cat, msg, data)
-	if cat in ["EIGHTBALL", "OVERSEER", "CHEF"]:      # v0.8.4: the AUTOMATION tab's log
+	if cat in ["EIGHTBALL", "OVERSEER", "CHEF"]:      # v0.8.4: the 8-BALL tab's log
 		_auto_log(cat, msg)
 
 
@@ -9898,21 +9893,34 @@ func crew_goals() -> Array:
 
 ## v0.9.11: a cat's own goal list (its trips work it). Id 0 holds goals set for the crew before any
 ## cat is hired; the first cat hired takes them.
+## v0.9.51: the crew has ONE list (kept under id 0). A goal on it is any cat's, or pinned to one cat
+## (g["pin"] = the cat's id). cat_goals(0) is the list itself; cat_goals(id) is what that cat may work:
+## the goals pinned to it and the ones pinned to nobody (a copy of the list; the goals are the same).
 func cat_goals(id: int) -> Array:
 	if eightball.is_empty():
 		return []
 	if not eightball.get("cat_goals", null) is Dictionary:
 		eightball["cat_goals"] = {}
 	var lists: Dictionary = eightball["cat_goals"]
-	var k := str(id)
-	if not lists.get(k, null) is Array:
-		lists[k] = []
-	return lists[k]
+	if not lists.get("0", null) is Array:
+		lists["0"] = []
+	if id <= 0:
+		return lists["0"]
+	return (lists["0"] as Array).filter(func(g): return int(g.get("pin", 0)) in [0, id])
 
 
 func _cat_list_ids() -> Array:
-	var ids := crew.map(func(e): return int(e["id"]))
-	return ids if not ids.is_empty() else [0]
+	return [0]
+
+
+## Pin a crew goal to one cat (0: any cat works it).
+func set_goal_pin(g: Dictionary, cat_id: int) -> void:
+	if cat_id > 0 and not find_crew(cat_id).is_empty():
+		g["pin"] = cat_id
+	else:
+		g.erase("pin")
+	_note("EIGHTBALL", "%s: %s" % [goal_label(g), ("pinned to %s" % String(find_crew(cat_id)["name"])) if g.has("pin") else "any cat"])
+	_commit()
 
 
 ## The lists in the order they're worked: the 8-Ball's, then each cat's.
@@ -11233,6 +11241,24 @@ func _orders_from(raw: Dictionary) -> void:
 		cat_l[k] = keep
 	if moved > 0:
 		load_notes.append("%d build order%s for your cats became yours: cats wear no parts now (v0.9.29)." % [moved, "s" if moved != 1 else ""])
+	# v0.9.51: one list for the whole crew. A goal from a cat's own list is pinned to that cat; the same
+	# goal on several cats' lists is one goal any cat works.
+	var crew_one := []
+	var one_of := {}
+	for k in cat_l:
+		for g in cat_l[k]:
+			var gk := _goal_key(g)
+			if one_of.has(gk):
+				if int((one_of[gk] as Dictionary).get("pin", 0)) != (int(k) if not g.has("pin") else int(g["pin"])):
+					(one_of[gk] as Dictionary).erase("pin")
+				continue
+			if int(k) != 0 and not g.has("pin") and crew.size() > 1:
+				g["pin"] = int(k)
+			if g.has("pin") and find_crew(int(g["pin"])).is_empty():
+				g.erase("pin")
+			one_of[gk] = g
+			crew_one.append(g)
+	cat_l = {"0": crew_one}
 	eightball.erase("crew_goals")
 	eightball["cat_goals"] = cat_l
 	eightball["scrap_unwanted"] = false
@@ -11474,6 +11500,8 @@ func _goal_common(raw: Dictionary, g: Dictionary) -> void:
 		g["hold"] = true
 	if bool(raw.get("loadout_off", false)):      # v0.8.8
 		g["loadout_off"] = true
+	if int(raw.get("pin", 0)) > 0:               # v0.9.51: a crew goal pinned to one cat
+		g["pin"] = int(raw["pin"])
 	if bool(raw.get("keep", false)):             # v0.9.47: KEEP IMPROVING (an order that stays on the list when met)
 		g["keep"] = true
 	# v0.9.48: an instruction's own settings, its weight in the turn, and its "only when" conditions
@@ -11532,6 +11560,10 @@ static func crew_can(kind: String) -> bool:
 ## Add a goal at the bottom of a list ("eb" or "crew"; hiring the 8-Ball, free, if needed). The same
 ## job again takes the new target instead. Gear goals come from order_ad().
 func add_goal(raw: Dictionary, which := "eb") -> bool:
+	if is_cat_list(which) and list_cat(which) > 0:       # v0.9.51: a goal for one cat is on the crew's list, pinned to it
+		raw = raw.duplicate()
+		raw["pin"] = list_cat(which)
+		which = "cat:0"
 	var g := _sanitize_goal(raw)
 	if g.is_empty() or (is_cat_list(which) and not crew_can(goal_kind(g))):
 		return false
@@ -12089,7 +12121,7 @@ func _goal_plan(g: Dictionary, depth := 0, for_crew := false) -> Dictionary:
 			if int(st.get("step", -1)) < 0 and not bool(eightball.get("craft", false)):
 				var cp = _owner_call(int(g["for"]), func(): return eightball_craft_plan(BuildAds.get_ad(String(g.get("ad", "")))))
 				if cp is Array and not (cp as Array).is_empty():
-					why = "%s; CRAFT is off: the 8-Ball could craft or re-forge %d part%s for it (AUTOMATION)" % [why, (cp as Array).size(), "" if (cp as Array).size() == 1 else "s"]
+					why = "%s; CRAFT is off: the 8-Ball could craft or re-forge %d part%s for it (8-BALL)" % [why, (cp as Array).size(), "" if (cp as Array).size() == 1 else "s"]
 			return {"dest": String(st["dest"]), "why": why, "leaf": g, "start": "farm"}
 		"rep", "favor":
 			var fac := String(g["fac"])
@@ -12761,9 +12793,13 @@ func _sanitize_goal_set(raw) -> Dictionary:
 		out["start"] = st
 	if raw.has("truck") and int(raw["truck"]) >= -1 and int(raw["truck"]) <= 99:
 		out["truck"] = int(raw["truck"])
-	for key in ["loadout", "filter", "feast"]:
+	for key in ["loadout", "filter"]:
 		if str(raw.get(key, "")) != "":
 			out[key] = str(raw[key]).substr(0, 40)
+	if WorldDB.FEASTS.has(str(raw.get("feast", ""))):          # v0.9.51: a feast and a targeted pick of its own
+		out["feast"] = str(raw["feast"])
+	if ItemDB.SLOTS.has(str(raw.get("pick", ""))):
+		out["pick"] = str(raw["pick"])
 	return out
 
 
@@ -12789,9 +12825,13 @@ func goal_set_text(g: Dictionary) -> String:
 		bits.append("start %s" % str(st["start"]))
 	if st.has("truck"):
 		bits.append("truck %s" % ("auto" if int(st["truck"]) == -1 else ("when hurt" if int(st["truck"]) == 0 else "at %d" % int(st["truck"]))))
-	for key in ["loadout", "filter", "feast"]:
+	for key in ["loadout", "filter"]:
 		if st.has(key):
 			bits.append("%s %s" % [key, str(st[key])])
+	if st.has("feast"):
+		bits.append("feast %s" % str(WorldDB.FEASTS[st["feast"]]["name"]))
+	if st.has("pick"):
+		bits.append("pick %s" % str(ItemDB.SLOT_NAMES.get(st["pick"], st["pick"])))
 	if int(g.get("weight", 1)) > 1:
 		bits.append("weight %d" % int(g["weight"]))
 	return ", ".join(PackedStringArray(bits))
@@ -12824,11 +12864,56 @@ func _apply_goal_set(g: Dictionary, dest: String) -> void:
 		if int(st["truck"]) == -1:
 			_eb_truck_set = remote_auto_threat(dest)
 	var li := _loadout_named(str(st.get("loadout", "")))
-	if li >= 0 and wear_order().is_empty():
+	if str(st.get("loadout", "")) == AUTO_KIT and wear_order().is_empty():       # v0.9.51: the strongest kit, and the fuels for the map
+		_kit_before = {"eq": equipped.duplicate(), "tanks": tanks.duplicate(true)}
+		_apply_plan(plan_best_power(), "auto kit for " + goal_label(g))
+		auto_fuels(dest)
+	elif li >= 0 and wear_order().is_empty():
 		_kit_before = {"eq": equipped.duplicate(), "tanks": tanks.duplicate(true)}
 		apply_loadout(li)
-	if str(st.get("feast", "")) != "" and WorldDB.FEASTS.has(str(st["feast"])):
-		run_feast = str(st["feast"])
+	# v0.9.51: its feast is cooked when you have what it takes; its pick is bought when you can pay
+	var fe := str(st.get("feast", ""))
+	if fe != "" and feast == "" and feast_missing(fe).is_empty():
+		cook_feast(fe)
+	var pk := str(st.get("pick", ""))
+	if pk != "" and featured_slot(dest) != pk and can_afford(pick_cost(dest)) and pick_target(dest, pk):
+		eightball["bought"] = int(eightball.get("bought", 0)) + 1
+
+
+## v0.9.51: AUTO in an instruction's KIT: the strongest kit you own, and the fuels that suit the map.
+const AUTO_KIT := "AUTO"
+
+
+## How well a fuel suits a map's theme: its damage times what it does to the layer that grows fastest
+## there (all three alike on a Balanced map).
+func fuel_fit(fuel: String, dest: String) -> float:
+	var f: Dictionary = FuelDB.FUELS.get(fuel, {})
+	if f.is_empty():
+		return 0.0
+	var layer := {"armor": "mult_armor", "shield": "mult_shield", "health": "mult_health"}
+	var theme := str(WorldDB.DESTINATIONS.get(dest, {}).get("theme", "balanced"))
+	var m := float(f.get(layer[theme], 1.0)) if layer.has(theme) else (float(f.get("mult_armor", 1.0)) + float(f.get("mult_shield", 1.0)) + float(f.get("mult_health", 1.0))) / 3.0
+	return float(f.get("dmg", 1.0)) * m
+
+
+## The fuels you have a still for, best for this map first.
+func fuels_for(dest: String) -> Array:
+	var have: Array = FuelDB.FUELS.keys().filter(func(f): return fuel_built(f))
+	have.sort_custom(func(a, b): return fuel_fit(a, dest) > fuel_fit(b, dest) if not is_equal_approx(fuel_fit(a, dest), fuel_fit(b, dest)) else str(a) < str(b))
+	return have
+
+
+## Load every tank mount with the best fuels for the map.
+func auto_fuels(dest: String) -> Array:
+	var best := fuels_for(dest)
+	var on := []
+	for i in tanks.size():
+		if i < best.size():
+			tanks[i]["fuel"] = best[i]
+			on.append(best[i])
+	_fix_tanks()
+	_note("EQUIP", "auto fuels for %s: %s" % [dest, ", ".join(PackedStringArray(on))])
+	return on
 
 
 func _restore_goal_kit() -> void:
@@ -13097,7 +13182,7 @@ func _fallback_after_run(result: Dictionary, died: bool, adj: int, started: int)
 	else:
 		set_eightball(false)
 		result["eightball_stopped"] = true
-		_eb_tell("The Magic 8-Ball stopped: the pig kept dying at the lowest threat. Switch it on again with B or on the AUTOMATION tab.", UITheme.BAD)
+		_eb_tell("The Magic 8-Ball stopped: the pig kept dying at the lowest threat. Switch it on again with B or on the 8-BALL tab.", UITheme.BAD)
 
 
 func _fallback_adj() -> int:
@@ -13219,7 +13304,7 @@ func _stash_check() -> void:
 	if stash.size() > Balance.STASH_WARN:
 		if not _stash_warned:
 			_stash_warned = true
-			notify.emit("Your stash holds %d parts. Past %d the Smokehouse gets slower: scrap or sell what you don't need (AUTOMATION > Workshop can scrap what no order wants)." % [stash.size(), Balance.STASH_WARN], UITheme.BAD)
+			notify.emit("Your stash holds %d parts. Past %d the Smokehouse gets slower: scrap or sell what you don't need (8-BALL > Workshop can scrap what no order wants)." % [stash.size(), Balance.STASH_WARN], UITheme.BAD)
 			_note("STASH", "over %d parts (%d)" % [Balance.STASH_WARN, stash.size()])
 	else:
 		_stash_warned = false

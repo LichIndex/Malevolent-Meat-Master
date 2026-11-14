@@ -298,7 +298,8 @@ func _refresh() -> void:
 	var gl := GameState.gold_left()
 	_gold.visible = gl > 0.0
 	if gl > 0.0:
-		_gold.text = "GOLDEN %s: x%d (%dS)" % [String(WorldDB.CATS[GameState.cat_gold["coat"]]["name"]).to_upper(), int(Balance.CAT_GOLD_MULT), int(ceil(gl))]
+		_gold.text = "GOLDEN %s x%d · %dS" % [String(WorldDB.CATS[GameState.cat_gold["coat"]]["name"]).trim_suffix(" cat").to_upper(), int(Balance.CAT_GOLD_MULT), int(ceil(gl))]
+		_gold.tooltip_text = "A golden %s: one high five worth %d. It leaves when the time is up; the machine does not take it." % [String(WorldDB.CATS[GameState.cat_gold["coat"]]["name"]).to_lower(), int(Balance.CAT_GOLD_MULT)]
 	var choosing: bool = not q.is_empty() and String(WorldDB.CATS[q[0]]["pays"][0][0]) == "choice"
 	_five.visible = not choosing
 	_choice.visible = choosing

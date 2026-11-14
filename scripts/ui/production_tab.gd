@@ -29,7 +29,7 @@ var _panel: PanelKit
 var _tickers: Array = []        # Callables refreshed every idle tick
 var eye: OverseerEye                 # v0.7.12: the Overseer, floating over the yard
 var _eye_row: Button
-var hub: Node                        # v0.8.4: set by the hub (the Overseer's settings live on the AUTOMATION tab)
+var hub: Node                        # v0.8.4: set by the hub (the Overseer's settings live on the 8-BALL tab)
 var workbench := WorkbenchPanel.new()
 var kitchen := KitchenPanel.new()
 
@@ -648,7 +648,7 @@ func _overseer_panel() -> void:
 	var o := GameState.overseer
 	_panel.header("The Overseer", UITheme.ACCENT, "", "A big floating eye")
 	if o.is_empty():
-		_panel.note("SOMETHING VAST WATCHES FROM ABOVE THE YARD. WAKE IT (NO FEE) AND IT BUYS PRODUCTION UPGRADES FOR YOU: THE CHEAPEST ONE YOU CAN AFFORD FIRST, ONE EVERY %d S AT MOST, NEVER TOUCHING THE SHARE OF YOUR ENERGY SPRINKLES THE HANDS KEEP BACK. YOU PICK WHAT IT MAY BUY ON THE AUTOMATION TAB." % int(Balance.OVERSEER_EVERY), UITheme.TEXT)
+		_panel.note("SOMETHING VAST WATCHES FROM ABOVE THE YARD. WAKE IT (NO FEE) AND IT BUYS PRODUCTION UPGRADES FOR YOU: THE CHEAPEST ONE YOU CAN AFFORD FIRST, ONE EVERY %d S AT MOST, NEVER TOUCHING THE SHARE OF YOUR ENERGY SPRINKLES THE HANDS KEEP BACK. YOU PICK WHAT IT MAY BUY ON THE 8-BALL TAB." % int(Balance.OVERSEER_EVERY), UITheme.TEXT)
 		var hb := _panel.action("WAKE THE OVERSEER", {}, func():
 			GameState.hire_overseer()
 			Sfx.play("buy", -6.0), true)
@@ -674,7 +674,7 @@ func _overseer_panel() -> void:
 	if String(o.get("last", "")) != "":
 		_panel.stat("Last", String(o["last"]))
 	# v0.8.4: its switches, groups and the reserve are on the AUTOMATION tab
-	var gb := _panel.action("ITS SETTINGS: AUTOMATION TAB", {}, func():
+	var gb := _panel.action("ITS SETTINGS: 8-BALL TAB", {}, func():
 		if hub:
 			hub.show_tab(hub.TAB_AUTOMATION)
 			hub.auto_tab.show_section("yard"), true)

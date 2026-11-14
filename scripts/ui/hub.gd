@@ -29,7 +29,7 @@ const TAB_CREW := 5
 const TAB_SHOWROOM := 6
 const TAB_AUTOMATION := 7            # v0.8.4: every automation setting
 const TAB_FONT := 14                  # v0.8.4: eight tabs
-const GUIDE_X := 598.0                # v0.8.4: eight tabs (AUTOMATION)
+const GUIDE_X := 598.0                # v0.8.4: eight tabs (8-BALL)
 const EMPORIUM_X := 590.0             # v0.9.36: the eight tabs end at 581
 const SOLD_GUIDE_X := 792.0           # v0.9.36: GUIDE and MENU once the EMPORIUM is on the row
 const SOLD_MENU_X := 915.0
@@ -135,6 +135,7 @@ func _ready() -> void:
 	auto_tab.name = "AUTOMATION"
 	auto_tab.hub = self
 	_tabs.add_child(auto_tab)
+	_tabs.set_tab_title(_tabs.get_tab_count() - 1, "8-BALL")       # v0.9.51: the 8-BALL tab is the 8-BALL tab (instructions, orders, loot filters)
 	production_tab.hub = self
 
 	cat_panel = CatPanel.new()
@@ -147,7 +148,7 @@ func _ready() -> void:
 	# v0.9.21: the Emporium, once you've sold a truck (Harry Berries in hand shown on it)
 	_emporium_btn = UITheme.button("EMPORIUM", "icon_cat")
 	_emporium_btn.name = "EmporiumButton"
-	_emporium_btn.position = Vector2(EMPORIUM_X, 57)      # v0.9.36: its own place right of the tabs (it lay over SHOWROOM and AUTOMATION)
+	_emporium_btn.position = Vector2(EMPORIUM_X, 57)      # v0.9.36: its own place right of the tabs (it lay over SHOWROOM and 8-BALL)
 	_emporium_btn.size = Vector2(SOLD_GUIDE_X - 6 - EMPORIUM_X, 36)
 	_emporium_btn.clip_text = true
 	_emporium_btn.add_theme_font_size_override("font_size", 14)
@@ -257,7 +258,7 @@ func _refresh_tabs() -> void:
 	if nxt != "":
 		var hint: Array = GameState.TAB_HINTS.get(nxt, ["", ""])
 		_first_hour.text = String(hint[0])
-		_first_hour.tooltip_text = String(hint[1]) + "\n\nThe Smokehouse's tabs open in order with what you do: CRAFT at your first salvage, PRODUCTION at your first raw meat, REFINE at your first Mutated part, CREW at your first hire, the SHOWROOM at threat 6, AUTOMATION with the 8-Ball."
+		_first_hour.tooltip_text = String(hint[1]) + "\n\nThe Smokehouse's tabs open in order with what you do: CRAFT at your first salvage, PRODUCTION at your first raw meat, REFINE at your first Mutated part, CREW at your first hire, the SHOWROOM at threat 6, 8-BALL with the 8-Ball."
 		var bar := _tabs.get_tab_bar()
 		var right := 0.0
 		for i in _tabs.get_tab_count():
@@ -321,7 +322,7 @@ func _go_pressed() -> void:
 ## B switches the 8-Ball on and off (once it's hired).
 func toggle_eightball() -> void:
 	if GameState.eightball.is_empty():
-		toast("No Magic 8-Ball yet: hire one on the AUTOMATION tab", UITheme.TEXT_DIM)
+		toast("No Magic 8-Ball yet: hire one on the 8-BALL tab", UITheme.TEXT_DIM)
 		return
 	GameState.set_eightball(not GameState.eightball_on())
 	_eb_t = GameState.eightball_delay()
@@ -389,8 +390,8 @@ func _refresh() -> void:
 		go_text = "! " + notice.replace("The Magic 8-Ball ", "8-BALL ").replace("Magic 8-Ball: ", "").to_upper()
 	_go.icon = Art.frame_texture("icon_shoggoth" if GameState.remote_on or GameState.eightball_on() else "icon_flame")     # v0.7.3: the Shoggoth will drive (Map tab)
 	_go.modulate = Color(1.3, 1.15, 0.6) if notice != "" else Color.WHITE
-	_go.tooltip_text = (notice + "\n(Click to clear this message.)") if notice != "" else ("Shoggoth Remote Control is on: it drives the pig and eats 1 cut of meat in 5 (AUTOMATION tab to change it; [R] in the run hands the controls back)." if GameState.remote_on
-		else "Start the run (the Map tab picks where; the AUTOMATION tab can hand the pig to the Shoggoth).")
+	_go.tooltip_text = (notice + "\n(Click to clear this message.)") if notice != "" else ("Shoggoth Remote Control is on: it drives the pig and eats 1 cut of meat in 5 (8-BALL tab to change it; [R] in the run hands the controls back)." if GameState.remote_on
+		else "Start the run (the Map tab picks where; the 8-BALL tab can hand the pig to the Shoggoth).")
 	if _go.text != go_text:
 		_go.text = go_text
 		UITheme.fit_button_text(_go, GO_WIDTH, UITheme.SIZE_NORMAL, 11)
@@ -489,7 +490,7 @@ func _unhandled_input(event: InputEvent) -> void:
 ## sheet. (Not while typing a loadout name, where C is just a letter.)
 func _input(event: InputEvent) -> void:
 	if (event is InputEventMouseButton or event is InputEventKey) and event.is_pressed():
-		GameState.away_touch()                # v0.9.38: you're here (the AUTOMATION tab's "while you were away")
+		GameState.away_touch()                # v0.9.38: you're here (the 8-BALL tab's "while you were away")
 	if not game_menu.visible and event.is_action_pressed("eightball"):
 		var fo := get_viewport().gui_get_focus_owner()
 		if not (fo is LineEdit or fo is TextEdit):

@@ -208,7 +208,7 @@ func _dest_panel(dest: String) -> void:
 	_panel.action("⚔ FIGHTING HERE" if is_dest else "⚔ FIGHT HERE", {}, _fight.bind(dest), unlocked and not is_dest, "icon_flame")
 	if is_dest and GameState.gauntlet_armed:
 		_panel.note("THE GAUNTLET IS ARMED: THE NEXT RUN IS THIS WEEK'S GAUNTLET, NOT A NORMAL RUN HERE.", UITheme.HOT)
-	_automation_line()                      # v0.8.4: the Shoggoth and the 8-Ball live on the AUTOMATION tab
+	_automation_line()                      # v0.8.4: the Shoggoth and the 8-Ball live on the 8-BALL tab
 	_loadout_picker()
 	# market
 	_panel.sep()
@@ -549,13 +549,13 @@ func _automation_line() -> void:
 	l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	row.add_child(l)
 	var hired := not G.eightball.is_empty()
-	var b := UITheme.button("AUTOMATION" if hired else "HIRE THE MAGIC 8-BALL")   # v0.9.20: the hire is here; AUTOMATION opens with it
+	var b := UITheme.button("8-BALL" if hired else "HIRE THE MAGIC 8-BALL")   # v0.9.20: the hire is here; 8-BALL opens with it
 	b.name = "GoAutomation" if hired else "HireEightBallMap"
 	b.custom_minimum_size = Vector2(0, 34)
 	b.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	b.add_theme_font_size_override("font_size", 14)
 	b.tooltip_text = "The 8-Ball's and the crew's goals, the Shoggoth, crafting, the chef and the Overseer: every automation setting." if hired \
-		else "The Magic 8-Ball runs the pig for you: one Shoggoth run after another, working a list of goals. Free. Hiring it opens the AUTOMATION tab."
+		else "The Magic 8-Ball runs the pig for you: one Shoggoth run after another, working a list of goals. Free. Hiring it opens the 8-BALL tab."
 	b.pressed.connect(func():
 		Sfx.play("ui_click", -10.0)
 		if not hired:
