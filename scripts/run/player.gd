@@ -11,6 +11,7 @@ signal heat_damaged(absorbed_by_armor: bool)
 const BOB_PX := 3.0                  # idle bob height, in screen pixels
 var loadout := {}
 var hp: int = Balance.PLAYER_MAX_HP
+var hp_max: int = Balance.PLAYER_MAX_HP          # v0.9.43: what it started the run with
 var temp_hp := 0.0
 var temp_max := 0.0
 var temp_regen := 0.0
@@ -32,6 +33,7 @@ var _overheat_acc := 0.0
 func setup(lo: Dictionary) -> void:
 	loadout = lo
 	hp = Balance.PLAYER_MAX_HP + int(lo.get("bonus_hp", 0))     # v0.9.21: the Emporium's hit points
+	hp_max = hp
 	temp_max = lo["armor_pool"]
 	temp_hp = temp_max
 	temp_regen = lo["armor_regen"]

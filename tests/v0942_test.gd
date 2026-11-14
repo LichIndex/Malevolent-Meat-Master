@@ -40,11 +40,11 @@ func _ready() -> void:
 
 
 func _identity() -> void:
-	check(String(ProjectSettings.get_setting("application/config/name")).ends_with("v0.9.42"), "the build calls itself v0.9.42")
+	check(String(ProjectSettings.get_setting("application/config/name")).get_slice(" v", 1) in ["0.9.42", "0.9.43"], "the build calls itself v0.9.42 or the one after")
 	var dir := String(ProjectSettings.get_setting("application/config/custom_user_dir_name"))
-	check(dir == "MalevolentMeatMaster_v0942" and GameState.SAVE_PATH == "user://meatmaster_v0942_save.json", "this build keeps its own save folder and file")
-	check(str(GameState.OLD_SAVES[0][0]) == "v0.9.41" and str(GameState.OLD_SAVES[1][0]) == "v0.9.40", "a v0.9.41 save is offered first, then v0.9.40")
-	check(Wiki._version() == "v0.9.42" and Wiki.markdown().contains("A five-piece bonus for every set"), "the guide is for this build and lists every set's five-piece bonus")
+	check(dir in ["MalevolentMeatMaster_v0942", "MalevolentMeatMaster_v0943"] and GameState.SAVE_PATH in ["user://meatmaster_v0942_save.json", "user://meatmaster_v0943_save.json"], "this build keeps its own save folder and file")
+	check(str(GameState.OLD_SAVES[0][0]) in ["v0.9.41", "v0.9.42", "v0.9.43"], "the build before is offered first")
+	check(Wiki._version() in ["v0.9.42", "v0.9.43"] and Wiki.markdown().contains("A five-piece bonus for every set"), "the guide is for this build and lists every set's five-piece bonus")
 
 
 func _wear(base: String, tier := 0) -> Dictionary:

@@ -18,6 +18,16 @@ extends RefCounted
 ##    v0.9.9 Backfire rides into the lockout that sets it off),
 ##  - with one tank, lets it refill to 40% before firing again unless a
 ##    mutant is about to reach the pig.
+## v0.9.43 (the Shoggoth's logic, lab pilot0943, about 2,900 runs):
+##  - it keeps the angle it has unless another knot scores 15% better (it changed its mind 7 times a
+##    second between knots that scored alike; now 2),
+##  - the pig turns to the angle (720 degrees a second) in the lab as in the game, and it holds fire
+##    while turning if the flame has nothing in it yet,
+##  - in a panic it pushes past the heat warning (and rides the redline) only when this kit's calm cycle
+##    would get less fuel out: it measures how fast the gun heats and vents as it plays. A cool kit that
+##    vents fast was pinned at 100% heat at half flow, burning its own armor, with a boss at the truck.
+## Measured and left alone (no gain): weighting elites and bosses, an earlier heat resume, swapping tanks
+## sooner, smaller reloads, banking fuel for a boss, bigger panic bursts, never pushing the heat.
 ## Call step() every frame from a node that processes before the run.
 ## Every knob can be overridden per job ("bot": {"heat_stop": 0.95, ...}).
 
@@ -40,6 +50,22 @@ var panic_dist := 220.0              # px from the pig's contact point
 var candidates := 30
 var adaptive_heat := true            # v0.6: heat policy follows the build (see the header)
 var redline := true                  # v0.9.25: in a panic, with armor to burn, hold the trigger past 100% (half flow, 1 armor a second)
+## v0.9.43 (the Shoggoth's logic): each is a knob so the lab can measure it by itself.
+var aim_rate := Balance.REMOTE_AIM_RATE   # degrees a second the pig turns at (0: it snaps). The lab and the Shoggoth turn alike now
+var fire_on_aim := true              # fire only when the cone, where it points NOW, holds a mutant worth burning
+var stick := 0.15                    # keep the angle it has unless another scores this much better (0.15 = 15%)
+var elite_w := 1.0                   # how much more an elite counts than a plain mutant at the same distance
+var boss_w := 1.0                    # ...and a boss
+var tank_all := false                # judge a tank by every mutant coming (not the first 30 that spawned)
+var doom_frac := 1.0                 # a mutant is done for if its stacks kill it within this share of its walk to the pig
+var doomed_w := 0.0                  # with fuel and heat to spare, a mutant that is done for still counts this much (0: never fire on it)
+var flush_fuel := 0.6                # ...to spare: the tank this full
+var flush_heat := 0.4                # ...and the gun this cool
+var smart_heat := true               # in a panic, push past the heat warning only when this kit's calm cycle would get less fuel out
+var redline_edge := 0.08             # ...the calm cycle wins unless the redline's half flow beats it by this much
+var boss_bank := 0.0                 # with a boss on its way (not yet in reach), hold fire until the tank is this full
+var boss_push := false               # a boss in reach is a panic: the heat is pushed and the reload is cut short
+var panic_live := false              # only a mutant that isn't already done for (or stunned) is a panic
 
 var run: RunController
 var _aim_t := 0.0
@@ -49,6 +75,19 @@ var _cooling := false
 var _reloading := false
 var _has_target := false
 var _doomed_ids := {}                # instance id -> true, refreshed with every aim decision
+var _target_deg := 0.0               # v0.9.43: the angle it wants; the pig turns to it at aim_rate
+var _target_set := false
+var _heat_prev := 0.0
+var _rise := 0.0                     # share of the heat bar a second, firing under the warning
+var _fall := 0.0                     # ...venting
+var calm_flow := -1.0                # the share of full flow the calm cycle gets on this kit (-1: not measured yet)
+var _flush := false                  # fuel and heat to spare this frame
+var _on_aim := true                  # the cone, where it points now, holds something worth burning
+var trace := false                   # print a line a second (dev)
+var _trace_t := 0.0
+var toggles := 0                     # times it pressed or let go of the trigger
+var retargets := 0                   # times it changed its mind about the angle (the lab reads it)
+var t_blind := 0.0                   # seconds it fired with nothing worth burning in the cone
 
 # stats for the lab's results
 var t_firing := 0.0
@@ -79,14 +118,30 @@ func step(delta: float) -> void:
 	_aim_t -= delta
 	_tank_t -= delta
 	_swap_cd -= delta
+	_flush = doomed_w > 0.0 and float(th.fuel[th.active]) >= float(th.tanks[th.active]["capacity"]) * flush_fuel and th.heat <= th.heat_cap * flush_heat
+	if not _target_set:
+		_target_deg = p.aim_deg
+		_target_set = true
 	if _aim_t <= 0.0:
 		_aim_t = retarget
 		_choose_aim(p)
+	# v0.9.43: the pig turns to the angle it chose (it used to snap in the lab and lag in the game)
+	if aim_rate > 0.0:
+		p.aim_deg = move_toward(p.aim_deg, _target_deg, aim_rate * delta)
+	else:
+		p.aim_deg = _target_deg
+	_on_aim = true
+	if not is_equal_approx(p.aim_deg, _target_deg):
+		_on_aim = _cone_holds(p)
 	if th.tanks.size() > 1 and _tank_t <= 0.0:
 		_tank_t = tank_check
 		_choose_tank(th)
 	# heat: vent before the warning; push on only in a panic; never overheat
 	var panic := _nearest_dist() < panic_dist
+	if boss_push and not panic and run.boss != null and is_instance_valid(run.boss) and not run.boss.dead \
+			and not _doomed_ids.has(run.boss.get_instance_id()) \
+			and (run.boss.position + run.boss.hit_offset).distance_to(p.muzzle_position()) <= float(run.lo["range"]) + run.boss.radius:
+		panic = true                 # v0.9.43: a boss in reach is the fight: push the heat as it would for a mutant at the truck
 	var stop := heat_stop
 	var resume := heat_resume
 	var panic_stop := heat_panic_stop
@@ -115,12 +170,32 @@ func step(delta: float) -> void:
 			elif th._cooker_cd <= 0.0:
 				stop = 1.01                   # let it hit 100% and open the window
 				panic_stop = 1.01
-	if redline and panic and p.temp_hp >= 1.0 and th.mech("pressure_cooker") <= 0.0:
+	# v0.9.43: what the gun's heat really does on this kit, measured as it plays: how fast it climbs while
+	# firing (under the warning) and how fast it falls while venting
+	var dh: float = (th.heat - _heat_prev) / maxf(0.0001, delta) / maxf(1.0, th.heat_cap)
+	_heat_prev = th.heat
+	if th.firing and dh > 0.0 and th.heat < th.heat_cap * Balance.HEAT_WARN:
+		_rise = dh if _rise <= 0.0 else lerpf(_rise, dh, 0.05)
+	elif not th.firing and dh < 0.0:
+		_fall = -dh if _fall <= 0.0 else lerpf(_fall, -dh, 0.05)
+	var push := panic                             # push the heat past the warning?
+	var may_redline := redline
+	if smart_heat and panic and _rise > 0.0 and _fall > 0.0 and stop < 0.99:
+		# Past the warning the gun flows at 70%, and at 100% at half (and eats armor). Pushing there only pays
+		# when the calm cycle (fire to the warning, vent, fire again) gets less fuel out than that.
+		var span := maxf(0.05, stop - resume)
+		var fire_s := span / _rise
+		var calm: float = fire_s / (fire_s + Balance.HEAT_COOL_DELAY + span / _fall)
+		calm_flow = calm
+		if calm >= Balance.REDLINE_FLOW - redline_edge:
+			push = false
+			may_redline = false
+	if may_redline and panic and p.temp_hp >= 1.0 and th.mech("pressure_cooker") <= 0.0:
 		stop = 1.01                               # v0.9.25: ride the redline while the armor holds
 		panic_stop = 1.01
-	if th.heat >= th.heat_cap * (panic_stop if panic else stop):
+	if th.heat >= th.heat_cap * (panic_stop if push else stop):
 		_cooling = true
-	elif th.heat <= th.heat_cap * resume or (panic and th.heat < th.heat_cap * panic_stop * 0.9):
+	elif th.heat <= th.heat_cap * resume or (push and th.heat < th.heat_cap * panic_stop * 0.9):
 		_cooling = false
 	# fuel
 	var fuel: float = th.fuel[th.active]
@@ -149,15 +224,37 @@ func step(delta: float) -> void:
 	var hold := _cooling or (_reloading and not (panic and fuel >= maxf(5.0, cap * panic_burst)))
 	if th.firing and _reloading and panic:
 		hold = _cooling              # a panic burst, once started, empties the tank
+	if boss_bank > 0.0 and run.boss != null and is_instance_valid(run.boss) and not run.boss.dead and th.tanks.size() == 1 \
+			and (run.boss.position + run.boss.hit_offset).distance_to(p.muzzle_position()) > float(run.lo["range"]) + run.boss.radius \
+			and fuel < cap * boss_bank and _nearest_dist() > panic_dist * 0.6:
+		hold = true                  # v0.9.43: a boss is walking in: fill the tank for it, unless something is at the truck
 	var fire := _has_target and not hold and fuel >= 1.0
+	if fire_on_aim and not _on_aim:
+		fire = false                 # still turning, and nothing in the flame yet: don't burn fuel on the dirt
 	# v0.9.24: Blood Line: with the tank dry and nothing worth swapping to, fire on blood while the pig
 	# has armor to pay with (a human would; the keystone is worth nothing otherwise)
 	if not fire and _has_target and not _cooling and fuel < 1.0 and th.mech("blood_line") > 0.0 \
 			and p.temp_hp >= 1.0:
 		fire = true
+	if (1 if fire else 0) != th.bot_trigger and th.bot_trigger >= 0:
+		toggles += 1
 	th.bot_trigger = 1 if fire else 0
+	if trace:
+		_trace_t -= delta
+		if _trace_t <= 0.0:
+			_trace_t = 1.0
+			var bz := "-"
+			if run.boss != null and is_instance_valid(run.boss) and not run.boss.dead:
+				var bo: Enemy = run.boss
+				bz = "boss d=%d reach=%d pools=%d%% doomed=%s stacks=%d" % [int((bo.position + bo.hit_offset).distance_to(p.muzzle_position())), int(run.lo["range"]),
+					int(100.0 * (float(bo.pools["shield"]) + float(bo.pools["armor"]) + float(bo.pools["health"])) / maxf(1.0, float(bo.max_pools["shield"]) + float(bo.max_pools["armor"]) + float(bo.max_pools["health"]))),
+					str(_doomed_ids.has(bo.get_instance_id())), bo.stack_count()]
+			print("T %.0f thr %.1f fire=%s tgt=%s cool=%s reload=%s heat=%d%% fuel=%d%% n=%d hp=%d | %s" % [run.clock, run.threat, str(th.firing), str(_has_target), str(_cooling), str(_reloading),
+				int(100.0 * th.heat / th.heat_cap), int(100.0 * fuel / maxf(1.0, cap)), run.enemies.size(), p.hp, bz])
 	if th.firing:
 		t_firing += delta
+		if not _on_aim:
+			t_blind += delta
 	if fuel < 1.0:
 		t_dry += delta
 	if _cooling:
@@ -170,8 +267,32 @@ func _urgency(e: Enemy) -> float:
 	if d < panic_dist:
 		w += 10.0
 	if _doomed_ids.has(e.get_instance_id()):
-		return 0.0
+		if doomed_w <= 0.0 or not _flush:
+			return 0.0
+		w *= doomed_w
+	if e.boss:
+		w *= boss_w
+	elif e.elite:
+		w *= elite_w
 	return w
+
+
+## v0.9.43: does the cone, where the gun points now, hold a mutant worth burning?
+func _cone_holds(p: Player) -> bool:
+	var origin := p.muzzle_position()
+	var reach: float = run.lo["range"]
+	var half := deg_to_rad(float(run.lo["cone"]) * 0.5)
+	var aim := deg_to_rad(p.aim_deg)
+	for e in run.enemies:
+		if e.dead or (_doomed_ids.has(e.get_instance_id()) and not (_flush and doomed_w > 0.0)):
+			continue
+		var to := (e.position + e.hit_offset) - origin
+		var dist := to.length()
+		if dist > reach + e.radius:
+			continue
+		if dist <= e.radius or absf(wrapf(to.angle() - aim, -PI, PI)) <= half + atan2(e.radius, dist):
+			return true
+	return false
 
 
 ## True when the stacks already on it will finish it before it reaches the pig.
@@ -180,7 +301,7 @@ func _doomed(e: Enemy) -> bool:
 		return false
 	var spd := maxf(1.0, e.speed * (1.0 - clampf(e.slow, 0.0, 0.8)))
 	var now := e.local_clock(run.clock)
-	var until := now + minf(e.position.distance_to(e.target) / spd, 30.0)
+	var until := now + minf(e.position.distance_to(e.target) / spd, 30.0) * doom_frac
 	var tanks: Array = run.lo["tanks"]
 	var share := 0.0
 	for key in e.burns:
@@ -200,8 +321,11 @@ func _doomed(e: Enemy) -> bool:
 func _nearest_dist() -> float:
 	var best := INF
 	for e in run.enemies:
-		if not e.dead:
-			best = minf(best, e.position.distance_to(Balance.ENEMY_TARGET))
+		if e.dead:
+			continue
+		if panic_live and (_doomed_ids.has(e.get_instance_id()) or e.stun > 0.5):
+			continue
+		best = minf(best, e.position.distance_to(Balance.ENEMY_TARGET))
 	return best
 
 
@@ -225,29 +349,44 @@ func _choose_aim(p: Player) -> void:
 		var dist := to.length()
 		if dist <= reach + e.radius + 60.0 and _doomed(e):
 			_doomed_ids[e.get_instance_id()] = true
-		info.append([to.angle(), dist, e.radius, _urgency(e)])
+		info.append([to.angle(), dist, e.radius, _urgency(e), e.elite and (elite_w > 1.0 or boss_w > 1.0)])
 	var best_score := -1.0
 	var best_angle: float = info[0][0]
-	for ci in mini(candidates, info.size()):
+	for ci in info.size():
 		var c: Array = info[ci]
+		if ci >= candidates and not bool(c[4]):          # the nearest, and (v0.9.43) every elite and boss in reach
+			continue
 		if float(c[1]) > reach + float(c[2]) or float(c[3]) <= 0.0:
 			continue
 		var a: float = clampf(float(c[0]), deg_to_rad(Balance.AIM_MIN_DEG), deg_to_rad(Balance.AIM_MAX_DEG))
-		var score := 0.0
-		for x in info:
-			var dist: float = x[1]
-			if dist > reach + float(x[2]):
-				continue
-			var off := absf(wrapf(float(x[0]) - a, -PI, PI))
-			if dist <= float(x[2]) or off <= half + atan2(float(x[2]), dist):
-				score += float(x[3])
+		var score := _aim_score(info, a, reach, half)
 		if score > best_score:
 			best_score = score
 			best_angle = a
 	_has_target = best_score > 0.0
 	# the cone's apex is the muzzle and it points along the arm, so the arm angle
 	# is the angle from the muzzle to the target
-	p.aim_deg = clampf(rad_to_deg(best_angle), Balance.AIM_MIN_DEG, Balance.AIM_MAX_DEG)
+	var want := clampf(rad_to_deg(best_angle), Balance.AIM_MIN_DEG, Balance.AIM_MAX_DEG)
+	if stick > 0.0 and _has_target and not is_equal_approx(want, _target_deg):
+		# v0.9.43: two knots that score alike used to trade places every tenth of a second
+		var keep := _aim_score(info, deg_to_rad(_target_deg), reach, half)
+		if keep > 0.0 and best_score < keep * (1.0 + stick):
+			return
+	if not is_equal_approx(want, _target_deg):
+		retargets += 1
+	_target_deg = want
+
+
+func _aim_score(info: Array, a: float, reach: float, half: float) -> float:
+	var score := 0.0
+	for x in info:
+		var dist: float = x[1]
+		if dist > reach + float(x[2]):
+			continue
+		var off := absf(wrapf(float(x[0]) - a, -PI, PI))
+		if dist <= float(x[2]) or off <= half + atan2(float(x[2]), dist):
+			score += float(x[3])
+	return score
 
 
 ## Damage a tank would do to the mutants coming at the pig, by the pool they show.
@@ -264,7 +403,7 @@ func _tank_value(prof: Dictionary) -> float:
 			pool = "armor"
 		v += _urgency(e) * maxf(float(prof["mult_" + pool]), Balance.MIN_FUEL_MULT)
 		n += 1
-		if n >= candidates:
+		if n >= candidates and not tank_all:
 			break
 	return v * float(prof["dmg"]) * float(prof["burn"])
 
@@ -311,4 +450,5 @@ func _fullest_other(th: Flamethrower) -> int:
 
 func summary() -> Dictionary:
 	var a := maxf(0.001, t_alive)
-	return {"uptime": t_firing / a, "dry": t_dry / a, "cooling": t_cooling / a, "swaps": swaps, "peak_enemies": peak_enemies}
+	return {"uptime": t_firing / a, "dry": t_dry / a, "cooling": t_cooling / a, "swaps": swaps, "peak_enemies": peak_enemies,
+		"retargets": retargets / a, "blind": t_blind / a, "toggles": toggles / a}

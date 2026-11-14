@@ -36,7 +36,7 @@ const COLUMNS := ["id", "seed", "dest", "dial", "end", "time", "threat", "kills"
 	# v0.9.3: bosses killed; v0.9.4: fuel reactions ("id:n|...")
 	"bosses", "reactions",
 	# LAB (sets0938): the haul's value, the pig's state and what the candidate sets did
-	"meat_value", "exo", "hp", "armor", "contacts", "negated", "elites", "ns", "horned"]
+	"meat_value", "exo", "hp", "armor", "contacts", "negated", "elites", "ns", "horned", "retargets", "blind", "bosses_seen", "toggles"]
 
 var jobs: Array = []
 var job_i := -1
@@ -181,6 +181,7 @@ func _record(end: String) -> void:
 	for k in run.exo:
 		exo_n += int(run.exo[k])
 	row.append_array(["%.1f" % mv, exo_n, run.player.hp if run.player else 0, "%.1f" % (run.player.temp_hp if run.player else 0.0), run.contacts, run.set_rules.negated + run.xr.negated, run.elite_kills, run.set_rules.summary() + ("|" if run.set_rules.summary() != "" and run.xr.summary() != "" else "") + run.xr.summary(), 1 if run.horned or run.set_rules.encored else 0])
+	row.append_array(["%.2f" % float(s.get("retargets", 0.0)), "%.3f" % float(s.get("blind", 0.0)), run.bosses_seen, "%.2f" % float(s.get("toggles", 0.0))])
 	out.store_line(",".join(PackedStringArray(row.map(func(v): return str(v)))))
 	out.flush()
 	_ran += 1

@@ -52,6 +52,7 @@ var flare_rng := RandomNumberGenerator.new()  # flare-up rolls (their own, so no
 var flares := 0                               # units that flared this run
 var flare_tries := 0                          # units that could have (landed in range)
 var t5fx_n := 0
+var bosses_seen := 0                          # v0.9.43: bosses that came (the lab reads it beside the bosses killed)
 var level_t := -99.0                          # v0.9.42: when the threat level last rose (One More Round)
 var cond := {"vol": 0, "hot": 0, "land": 0, "close": 0, "far": 0, "elite": 0}   # v0.9.34: how much of the fuel met each condition (the run summary shows them)
 var boss_rng := RandomNumberGenerator.new()   # v0.9.3: map bosses (their own rolls, so the waves stay as they were)
@@ -576,6 +577,7 @@ func _spawn_boss() -> void:
 	world.add_child(e)
 	enemies.append(e)
 	boss = e
+	bosses_seen += 1
 	DebugLog.detail("boss: %s at threat %.1f (shield %d, armor %d, health %d)" % [e.boss_name, threat, int(e.max_pools["shield"]), int(e.max_pools["armor"]), int(e.max_pools["health"])])
 	_banner("BOSS: %s" % e.boss_name.to_upper(), e.boss_color, 3.0)
 	_sfx("crate", 2.0, 0.0)

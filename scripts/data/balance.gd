@@ -406,6 +406,7 @@ const FIVE_MACHINE_RATE := 0.5          # v0.9.7: the High-Five Machine's high f
 static var REMOTE_TAX := 0.2
 static var REMOTE_AIM_RATE := 720.0     # degrees a second the pig turns at (no snapping)
 static var REMOTE_HURT_HP := 5          # it starts the truck at this many HP or fewer
+static var REMOTE_BOSS_MARGIN := 4.0    # v0.9.43: it starts the truck for a boss it can't stop when the pig has the truck's time plus this left
 static var REMOTE_AUTO_MARGIN := 2.0    # AUTO starts the truck this many threat levels under what the kit holds
 
 ## v0.7.5: the chef cat (Production > Kitchen > CHEF) brews and sauces for this share of

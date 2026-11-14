@@ -10,11 +10,11 @@ config_version=5
 
 [application]
 
-config/name="Malevolent Meat Master v0.9.42"
-config/description="v0.9.42: The balance pass. All 49 exotics measured and reworked until each adds about two threat levels (five rebuilt from scratch); every one of the eighteen sets has a five-piece bonus sized by the lab; the Showroom measured again. v0.9.41: five set pieces, one keystone, one exotic."
+config/name="Malevolent Meat Master v0.9.43"
+config/description="v0.9.43: The Shoggoth's logic. It stops twitching between targets, pushes the heat only when the kit gains by it, starts the truck for a boss it can't stop, and a hurt setting at full health no longer ends the run at once. v0.9.42: the balance pass."
 run/main_scene="res://scenes/main_menu.tscn"
 config/use_custom_user_dir=true
-config/custom_user_dir_name="MalevolentMeatMaster_v0942"
+config/custom_user_dir_name="MalevolentMeatMaster_v0943"
 config/features=PackedStringArray("4.7", "GL Compatibility")
 config/icon="res://icon.png"
 
