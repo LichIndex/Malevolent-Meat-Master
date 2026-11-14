@@ -1,0 +1,948 @@
+{
+ "enemy_shambler_balanced": {
+  "type": "shambler",
+  "new_type": "Drudge",
+  "theme": "balanced",
+  "look": "main",
+  "name": "Fallout Lug",
+  "source": "e_02",
+  "frame": [
+   145,
+   150
+  ],
+  "frames": 8,
+  "feet": [
+   66,
+   149
+  ],
+  "scale": 0.662,
+  "on_screen": [
+   96,
+   99
+  ]
+ },
+ "enemy_shambler_balanced_alt": {
+  "type": "shambler",
+  "new_type": "Drudge",
+  "theme": "balanced",
+  "look": "second",
+  "name": "Jaundiced Lug",
+  "source": "e_01",
+  "frame": [
+   156,
+   151
+  ],
+  "frames": 8,
+  "feet": [
+   90,
+   149
+  ],
+  "scale": 0.63,
+  "on_screen": [
+   98,
+   95
+  ]
+ },
+ "enemy_skitter_balanced": {
+  "type": "skitter",
+  "new_type": "Creeper",
+  "theme": "balanced",
+  "look": "main",
+  "name": "Sludge Wisp",
+  "source": "f_00",
+  "frame": [
+   110,
+   104
+  ],
+  "frames": 8,
+  "feet": [
+   65,
+   103
+  ],
+  "scale": 0.69,
+  "on_screen": [
+   76,
+   72
+  ]
+ },
+ "enemy_skitter_balanced_alt": {
+  "type": "skitter",
+  "new_type": "Creeper",
+  "theme": "balanced",
+  "look": "second",
+  "name": "Geiger Wisp",
+  "source": "f_01",
+  "frame": [
+   117,
+   107
+  ],
+  "frames": 7,
+  "feet": [
+   63,
+   106
+  ],
+  "scale": 0.666,
+  "on_screen": [
+   78,
+   71
+  ]
+ },
+ "enemy_glowbag_balanced": {
+  "type": "glowbag",
+  "new_type": "Leaker",
+  "theme": "balanced",
+  "look": "main",
+  "name": "Geiger Ghost",
+  "source": "d_00",
+  "frame": [
+   244,
+   134
+  ],
+  "frames": 8,
+  "feet": [
+   85,
+   133
+  ],
+  "scale": 0.561,
+  "on_screen": [
+   137,
+   75
+  ]
+ },
+ "enemy_glowbag_balanced_alt": {
+  "type": "glowbag",
+  "new_type": "Leaker",
+  "theme": "balanced",
+  "look": "second",
+  "name": "Meltdown Porter",
+  "source": "f_05",
+  "frame": [
+   101,
+   102
+  ],
+  "frames": 8,
+  "feet": [
+   48,
+   101
+  ],
+  "scale": 0.989,
+  "on_screen": [
+   100,
+   101
+  ]
+ },
+ "enemy_scrapper_balanced": {
+  "type": "scrapper",
+  "new_type": "Platehide",
+  "theme": "balanced",
+  "look": "main",
+  "name": "Hazmat Bruiser",
+  "source": "e_03",
+  "frame": [
+   149,
+   150
+  ],
+  "frames": 8,
+  "feet": [
+   70,
+   148
+  ],
+  "scale": 0.83,
+  "on_screen": [
+   124,
+   124
+  ]
+ },
+ "enemy_scrapper_balanced_alt": {
+  "type": "scrapper",
+  "new_type": "Platehide",
+  "theme": "balanced",
+  "look": "second",
+  "name": "Hazmat Bruiser",
+  "source": "e_04",
+  "frame": [
+   150,
+   148
+  ],
+  "frames": 8,
+  "feet": [
+   81,
+   146
+  ],
+  "scale": 0.833,
+  "on_screen": [
+   125,
+   123
+  ]
+ },
+ "enemy_tumor_hulk_balanced": {
+  "type": "tumor_hulk",
+  "new_type": "Behemoth",
+  "theme": "balanced",
+  "look": "main",
+  "name": "Slimeback",
+  "source": "d_01",
+  "frame": [
+   253,
+   141
+  ],
+  "frames": 8,
+  "feet": [
+   84,
+   140
+  ],
+  "scale": 0.903,
+  "on_screen": [
+   228,
+   127
+  ]
+ },
+ "boss_balanced": {
+  "type": "boss",
+  "new_type": "Boss",
+  "theme": "balanced",
+  "look": "main",
+  "name": "The Furnace",
+  "source": "d_07",
+  "frame": [
+   252,
+   199
+  ],
+  "frames": 8,
+  "feet": [
+   119,
+   197
+  ],
+  "scale": 1.0,
+  "on_screen": [
+   252,
+   199
+  ]
+ },
+ "enemy_shambler_armor": {
+  "type": "shambler",
+  "new_type": "Drudge",
+  "theme": "armor",
+  "look": "main",
+  "name": "Rubbleback",
+  "source": "e_09",
+  "frame": [
+   141,
+   140
+  ],
+  "frames": 8,
+  "feet": [
+   72,
+   139
+  ],
+  "scale": 0.689,
+  "on_screen": [
+   97,
+   96
+  ]
+ },
+ "enemy_shambler_armor_alt": {
+  "type": "shambler",
+  "new_type": "Drudge",
+  "theme": "armor",
+  "look": "second",
+  "name": "Rubbleback",
+  "source": "e_10",
+  "frame": [
+   143,
+   143
+  ],
+  "frames": 8,
+  "feet": [
+   75,
+   142
+  ],
+  "scale": 0.691,
+  "on_screen": [
+   99,
+   99
+  ]
+ },
+ "enemy_skitter_armor": {
+  "type": "skitter",
+  "new_type": "Creeper",
+  "theme": "armor",
+  "look": "main",
+  "name": "Shellhound",
+  "source": "f_15",
+  "frame": [
+   183,
+   135
+  ],
+  "frames": 8,
+  "feet": [
+   77,
+   132
+  ],
+  "scale": 0.488,
+  "on_screen": [
+   89,
+   66
+  ]
+ },
+ "enemy_skitter_armor_alt": {
+  "type": "skitter",
+  "new_type": "Creeper",
+  "theme": "armor",
+  "look": "second",
+  "name": "Shellhound",
+  "source": "f_16",
+  "frame": [
+   181,
+   134
+  ],
+  "frames": 8,
+  "feet": [
+   89,
+   133
+  ],
+  "scale": 0.489,
+  "on_screen": [
+   89,
+   66
+  ]
+ },
+ "enemy_glowbag_armor": {
+  "type": "glowbag",
+  "new_type": "Leaker",
+  "theme": "armor",
+  "look": "main",
+  "name": "Tank Porter",
+  "source": "f_03",
+  "frame": [
+   111,
+   103
+  ],
+  "frames": 8,
+  "feet": [
+   50,
+   102
+  ],
+  "scale": 0.956,
+  "on_screen": [
+   106,
+   98
+  ]
+ },
+ "enemy_glowbag_armor_alt": {
+  "type": "glowbag",
+  "new_type": "Leaker",
+  "theme": "armor",
+  "look": "second",
+  "name": "Tank Porter",
+  "source": "f_04",
+  "frame": [
+   106,
+   103
+  ],
+  "frames": 8,
+  "feet": [
+   45,
+   101
+  ],
+  "scale": 0.956,
+  "on_screen": [
+   101,
+   98
+  ]
+ },
+ "enemy_scrapper_armor": {
+  "type": "scrapper",
+  "new_type": "Platehide",
+  "theme": "armor",
+  "look": "main",
+  "name": "Pipe Hunch",
+  "source": "e_11",
+  "frame": [
+   152,
+   146
+  ],
+  "frames": 8,
+  "feet": [
+   79,
+   145
+  ],
+  "scale": 0.842,
+  "on_screen": [
+   128,
+   123
+  ]
+ },
+ "enemy_scrapper_armor_alt": {
+  "type": "scrapper",
+  "new_type": "Platehide",
+  "theme": "armor",
+  "look": "second",
+  "name": "Porthole Hog",
+  "source": "d_10",
+  "frame": [
+   185,
+   175
+  ],
+  "frames": 8,
+  "feet": [
+   89,
+   168
+  ],
+  "scale": 0.696,
+  "on_screen": [
+   129,
+   122
+  ]
+ },
+ "enemy_tumor_hulk_armor": {
+  "type": "tumor_hulk",
+  "new_type": "Behemoth",
+  "theme": "armor",
+  "look": "main",
+  "name": "Boiler Mule",
+  "source": "d_08",
+  "frame": [
+   194,
+   171
+  ],
+  "frames": 8,
+  "feet": [
+   98,
+   170
+  ],
+  "scale": 0.96,
+  "on_screen": [
+   186,
+   164
+  ]
+ },
+ "enemy_tumor_hulk_armor_alt": {
+  "type": "tumor_hulk",
+  "new_type": "Behemoth",
+  "theme": "armor",
+  "look": "second",
+  "name": "Maul-Tail",
+  "source": "d_11",
+  "frame": [
+   200,
+   182
+  ],
+  "frames": 8,
+  "feet": [
+   92,
+   177
+  ],
+  "scale": 0.918,
+  "on_screen": [
+   184,
+   167
+  ]
+ },
+ "boss_armor": {
+  "type": "boss",
+  "new_type": "Boss",
+  "theme": "armor",
+  "look": "main",
+  "name": "The Stack",
+  "source": "f_14",
+  "frame": [
+   176,
+   239
+  ],
+  "frames": 8,
+  "feet": [
+   88,
+   237
+  ],
+  "scale": 1.0,
+  "on_screen": [
+   176,
+   239
+  ]
+ },
+ "boss_armor_alt": {
+  "type": "boss",
+  "new_type": "Boss",
+  "theme": "armor",
+  "look": "second",
+  "name": "The Stack",
+  "source": "f_13",
+  "frame": [
+   169,
+   239
+  ],
+  "frames": 8,
+  "feet": [
+   87,
+   238
+  ],
+  "scale": 1.0,
+  "on_screen": [
+   169,
+   239
+  ]
+ },
+ "enemy_shambler_shield": {
+  "type": "shambler",
+  "new_type": "Drudge",
+  "theme": "shield",
+  "look": "main",
+  "name": "Coil Ghoul",
+  "source": "f_06",
+  "frame": [
+   147,
+   136
+  ],
+  "frames": 8,
+  "feet": [
+   64,
+   135
+  ],
+  "scale": 0.677,
+  "on_screen": [
+   100,
+   92
+  ]
+ },
+ "enemy_shambler_shield_alt": {
+  "type": "shambler",
+  "new_type": "Drudge",
+  "theme": "shield",
+  "look": "second",
+  "name": "Coil Ghoul",
+  "source": "f_09",
+  "frame": [
+   147,
+   135
+  ],
+  "frames": 8,
+  "feet": [
+   65,
+   134
+  ],
+  "scale": 0.682,
+  "on_screen": [
+   100,
+   92
+  ]
+ },
+ "enemy_skitter_shield": {
+  "type": "skitter",
+  "new_type": "Creeper",
+  "theme": "shield",
+  "look": "main",
+  "name": "Grub Hopper",
+  "source": "d_02",
+  "frame": [
+   112,
+   152
+  ],
+  "frames": 8,
+  "feet": [
+   66,
+   148
+  ],
+  "scale": 0.575,
+  "on_screen": [
+   64,
+   87
+  ]
+ },
+ "enemy_skitter_shield_alt": {
+  "type": "skitter",
+  "new_type": "Creeper",
+  "theme": "shield",
+  "look": "second",
+  "name": "Barrelhead",
+  "source": "d_03",
+  "frame": [
+   137,
+   144
+  ],
+  "frames": 8,
+  "feet": [
+   57,
+   141
+  ],
+  "scale": 0.532,
+  "on_screen": [
+   73,
+   77
+  ]
+ },
+ "enemy_glowbag_shield": {
+  "type": "glowbag",
+  "new_type": "Leaker",
+  "theme": "shield",
+  "look": "main",
+  "name": "Live Wire",
+  "source": "f_07",
+  "frame": [
+   218,
+   139
+  ],
+  "frames": 7,
+  "feet": [
+   116,
+   138
+  ],
+  "scale": 0.708,
+  "on_screen": [
+   154,
+   98
+  ]
+ },
+ "enemy_glowbag_shield_alt": {
+  "type": "glowbag",
+  "new_type": "Leaker",
+  "theme": "shield",
+  "look": "second",
+  "name": "Live Wire",
+  "source": "f_08",
+  "frame": [
+   206,
+   141
+  ],
+  "frames": 8,
+  "feet": [
+   118,
+   139
+  ],
+  "scale": 0.713,
+  "on_screen": [
+   147,
+   101
+  ]
+ },
+ "enemy_scrapper_shield": {
+  "type": "scrapper",
+  "new_type": "Platehide",
+  "theme": "shield",
+  "look": "main",
+  "name": "Springback",
+  "source": "e_05",
+  "frame": [
+   170,
+   183
+  ],
+  "frames": 8,
+  "feet": [
+   74,
+   182
+  ],
+  "scale": 0.708,
+  "on_screen": [
+   120,
+   130
+  ]
+ },
+ "enemy_scrapper_shield_alt": {
+  "type": "scrapper",
+  "new_type": "Platehide",
+  "theme": "shield",
+  "look": "second",
+  "name": "Springback",
+  "source": "e_06",
+  "frame": [
+   213,
+   191
+  ],
+  "frames": 7,
+  "feet": [
+   89,
+   186
+  ],
+  "scale": 0.708,
+  "on_screen": [
+   151,
+   135
+  ]
+ },
+ "enemy_tumor_hulk_shield": {
+  "type": "tumor_hulk",
+  "new_type": "Behemoth",
+  "theme": "shield",
+  "look": "main",
+  "name": "Capacitor",
+  "source": "d_06",
+  "frame": [
+   163,
+   186
+  ],
+  "frames": 8,
+  "feet": [
+   91,
+   184
+  ],
+  "scale": 1.0,
+  "on_screen": [
+   163,
+   186
+  ]
+ },
+ "boss_shield": {
+  "type": "boss",
+  "new_type": "Boss",
+  "theme": "shield",
+  "look": "main",
+  "name": "The Twin Dynamo",
+  "source": "d_05",
+  "frame": [
+   231,
+   199
+  ],
+  "frames": 8,
+  "feet": [
+   105,
+   198
+  ],
+  "scale": 1.0,
+  "on_screen": [
+   231,
+   199
+  ]
+ },
+ "enemy_shambler_health": {
+  "type": "shambler",
+  "new_type": "Drudge",
+  "theme": "health",
+  "look": "main",
+  "name": "Gulper",
+  "source": "f_11",
+  "frame": [
+   133,
+   93
+  ],
+  "frames": 8,
+  "feet": [
+   67,
+   92
+  ],
+  "scale": 0.853,
+  "on_screen": [
+   113,
+   79
+  ]
+ },
+ "enemy_shambler_health_alt": {
+  "type": "shambler",
+  "new_type": "Drudge",
+  "theme": "health",
+  "look": "second",
+  "name": "Lasher",
+  "source": "f_10",
+  "frame": [
+   184,
+   105
+  ],
+  "frames": 8,
+  "feet": [
+   90,
+   104
+  ],
+  "scale": 0.706,
+  "on_screen": [
+   130,
+   74
+  ]
+ },
+ "enemy_skitter_health": {
+  "type": "skitter",
+  "new_type": "Creeper",
+  "theme": "health",
+  "look": "main",
+  "name": "Brainling",
+  "source": "f_12",
+  "frame": [
+   96,
+   111
+  ],
+  "frames": 8,
+  "feet": [
+   53,
+   109
+  ],
+  "scale": 0.735,
+  "on_screen": [
+   71,
+   82
+  ]
+ },
+ "enemy_glowbag_health": {
+  "type": "glowbag",
+  "new_type": "Leaker",
+  "theme": "health",
+  "look": "main",
+  "name": "Melter",
+  "source": "e_00",
+  "frame": [
+   148,
+   160
+  ],
+  "frames": 8,
+  "feet": [
+   80,
+   158
+  ],
+  "scale": 0.644,
+  "on_screen": [
+   95,
+   103
+  ]
+ },
+ "enemy_glowbag_health_alt": {
+  "type": "glowbag",
+  "new_type": "Leaker",
+  "theme": "health",
+  "look": "second",
+  "name": "Sump Porter",
+  "source": "f_02",
+  "frame": [
+   112,
+   109
+  ],
+  "frames": 8,
+  "feet": [
+   55,
+   108
+  ],
+  "scale": 0.925,
+  "on_screen": [
+   104,
+   101
+  ]
+ },
+ "enemy_scrapper_health": {
+  "type": "scrapper",
+  "new_type": "Platehide",
+  "theme": "health",
+  "look": "main",
+  "name": "Bolted Heap",
+  "source": "e_12",
+  "frame": [
+   156,
+   150
+  ],
+  "frames": 8,
+  "feet": [
+   75,
+   149
+  ],
+  "scale": 0.803,
+  "on_screen": [
+   125,
+   120
+  ]
+ },
+ "enemy_scrapper_health_alt": {
+  "type": "scrapper",
+  "new_type": "Platehide",
+  "theme": "health",
+  "look": "second",
+  "name": "Bolted Heap",
+  "source": "e_13",
+  "frame": [
+   180,
+   150
+  ],
+  "frames": 8,
+  "feet": [
+   79,
+   149
+  ],
+  "scale": 0.748,
+  "on_screen": [
+   135,
+   112
+  ]
+ },
+ "enemy_tumor_hulk_health": {
+  "type": "tumor_hulk",
+  "new_type": "Behemoth",
+  "theme": "health",
+  "look": "main",
+  "name": "Big Maw",
+  "source": "d_09",
+  "frame": [
+   170,
+   187
+  ],
+  "frames": 8,
+  "feet": [
+   89,
+   183
+  ],
+  "scale": 1.0,
+  "on_screen": [
+   170,
+   187
+  ]
+ },
+ "enemy_tumor_hulk_health_alt": {
+  "type": "tumor_hulk",
+  "new_type": "Behemoth",
+  "theme": "health",
+  "look": "second",
+  "name": "Valve Tick",
+  "source": "d_04",
+  "frame": [
+   149,
+   185
+  ],
+  "frames": 8,
+  "feet": [
+   73,
+   184
+  ],
+  "scale": 1.0,
+  "on_screen": [
+   149,
+   185
+  ]
+ },
+ "boss_health": {
+  "type": "boss",
+  "new_type": "Boss",
+  "theme": "health",
+  "look": "main",
+  "name": "The Skullsquid",
+  "source": "e_07",
+  "frame": [
+   246,
+   147
+  ],
+  "frames": 8,
+  "feet": [
+   110,
+   146
+  ],
+  "scale": 1.0,
+  "on_screen": [
+   246,
+   147
+  ]
+ },
+ "boss_health_alt": {
+  "type": "boss",
+  "new_type": "Boss",
+  "theme": "health",
+  "look": "second",
+  "name": "The Skullsquid",
+  "source": "e_08",
+  "frame": [
+   190,
+   137
+  ],
+  "frames": 8,
+  "feet": [
+   81,
+   136
+  ],
+  "scale": 1.0,
+  "on_screen": [
+   190,
+   137
+  ]
+ }
+}

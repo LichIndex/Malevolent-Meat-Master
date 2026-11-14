@@ -35,7 +35,7 @@ const DESTINATIONS := {
 		"roster": {"scrapper": 2.0}, "mats": {"scrap": 2.0, "bits": 0.7, "chem": 0.7},
 		"ingredients": {"rad_pepper": 1, "rust_salt": 1, "glow_honey": 3, "sludge_molasses": 3, "bone_marrow": 3, "mushroom_mash": 3},
 		"map_pos": Vector2(120, 150), "tint": "ffcfa8",
-		"desc": "Rust Barons turf. Armor piles up fast; Scrapper country. Their scrap comes out of the furnace still glowing."},
+		"desc": "Rust Barons turf. Armor piles up fast; Platehide country. Their scrap comes out of the furnace still glowing."},
 	"glow_crater": {
 		"name": "Glow Crater", "short": "GLOW CRATER", "faction": "glow", "theme": "shield", "unlock": {"engine": 1},
 		"growth": {"health": 1.18, "armor": 1.10, "shield": 1.24},
@@ -58,84 +58,84 @@ const DESTINATIONS := {
 		"roster": {"skitter": 1.8, "scrapper": 1.3}, "mats": {"scrap": 1.0, "bits": 1.0, "chem": 1.0},
 		"ingredients": {"rad_pepper": 2, "glow_honey": 2, "bone_marrow": 2, "rust_salt": 1, "sludge_molasses": 1, "mushroom_mash": 1},
 		"map_pos": Vector2(110, 300), "tint": "ffe8b0",
-		"desc": "Bazaar Hagglers turf. A swap meet under tarps; skitters steal from the stalls."},
+		"desc": "Bazaar Hagglers turf. A swap meet under tarps; creepers steal from the stalls."},
 	"drive_in": {
 		"name": "Dead Drive-In", "short": "DRIVE-IN", "faction": "reels", "theme": "balanced", "unlock": {"rep": ["hagglers", 1]},
 		"growth": {"health": 1.17, "armor": 1.17, "shield": 1.17},
 		"roster": {"shambler": 1.6, "glowbag": 1.4}, "mats": {"scrap": 1.0, "bits": 1.0, "chem": 1.0},
 		"ingredients": {"rad_pepper": 2, "glow_honey": 2, "bone_marrow": 2, "rust_salt": 1, "sludge_molasses": 1, "mushroom_mash": 1},
 		"map_pos": Vector2(130, 420), "tint": "e0c0ff",
-		"desc": "Reel Cult turf. The last film still loops; shamblers shuffle in for the late show."},
+		"desc": "Reel Cult turf. The last film still loops; drudges shuffle in for the late show."},
 	"food_court": {
 		"name": "The Food Court", "short": "FOOD COURT", "faction": "mallrats", "theme": "balanced", "unlock": {"rep": ["reels", 1]},
 		"growth": {"health": 1.17, "armor": 1.17, "shield": 1.17},
 		"roster": {"hulk": 1.5, "skitter": 1.4}, "mats": {"scrap": 1.0, "bits": 1.0, "chem": 1.0},
 		"ingredients": {"rad_pepper": 2, "glow_honey": 2, "bone_marrow": 2, "rust_salt": 1, "sludge_molasses": 1, "mushroom_mash": 1},
 		"map_pos": Vector2(270, 470), "tint": "ffc8dc",
-		"desc": "Mallrat Gangs turf. A gutted mall; hulks nest in the fry pits."},
+		"desc": "Mallrat Gangs turf. A gutted mall; behemoths nest in the fry pits."},
 	"scrap_mountain": {
 		"name": "Scrap Mountain", "short": "SCRAP MOUNTAIN", "faction": "tinkers", "theme": "armor", "unlock": {"rep": ["rust", 2]},
 		"growth": {"health": 1.12, "armor": 1.28, "shield": 1.10},
 		"roster": {"scrapper": 1.6, "skitter": 1.6}, "mats": {"scrap": 2.0, "bits": 0.7, "chem": 0.7},
 		"ingredients": {"rad_pepper": 1, "rust_salt": 1, "glow_honey": 3, "sludge_molasses": 3, "bone_marrow": 3, "mushroom_mash": 3},
 		"map_pos": Vector2(90, 70), "tint": "e0d4c4",
-		"desc": "Tin Monks turf. A peak of crushed cars; scrappers and skitters climb it in swarms."},
+		"desc": "Tin Monks turf. A peak of crushed cars; platehides and creepers climb it in swarms."},
 	"tank_graveyard": {
 		"name": "Tank Graveyard", "short": "TANK GRAVEYARD", "faction": "ironsides", "theme": "armor", "unlock": {"rep": ["tinkers", 1]},
 		"growth": {"health": 1.12, "armor": 1.28, "shield": 1.10},
 		"roster": {"scrapper": 1.5, "hulk": 1.6}, "mats": {"scrap": 2.0, "bits": 0.7, "chem": 0.7},
 		"ingredients": {"rad_pepper": 1, "rust_salt": 1, "glow_honey": 3, "sludge_molasses": 3, "bone_marrow": 3, "mushroom_mash": 3},
 		"map_pos": Vector2(270, 120), "tint": "c8d0dc",
-		"desc": "Ironsides turf. Rusted tanks in rows; hulks wear the turrets."},
+		"desc": "Ironsides turf. Rusted tanks in rows; behemoths wear the turrets."},
 	"smelter_pits": {
 		"name": "Smelter Pits", "short": "SMELTER PITS", "faction": "slaggers", "theme": "armor", "unlock": {"rep": ["ironsides", 1]},
 		"growth": {"health": 1.12, "armor": 1.28, "shield": 1.10},
 		"roster": {"scrapper": 1.8, "glowbag": 1.4}, "mats": {"scrap": 2.0, "bits": 0.7, "chem": 0.7},
 		"ingredients": {"rad_pepper": 1, "rust_salt": 1, "glow_honey": 3, "sludge_molasses": 3, "bone_marrow": 3, "mushroom_mash": 3},
 		"map_pos": Vector2(200, 220), "tint": "ffb890",
-		"desc": "Slag Brothers turf. Open furnaces; the scrappers come out glowing hot."},
+		"desc": "Slag Brothers turf. Open furnaces; the platehides come out glowing hot."},
 	"reactor_row": {
 		"name": "Reactor Row", "short": "REACTOR ROW", "faction": "choir", "theme": "shield", "unlock": {"rep": ["glow", 1]},
 		"growth": {"health": 1.18, "armor": 1.10, "shield": 1.24},
 		"roster": {"glowbag": 1.6, "scrapper": 1.4}, "mats": {"scrap": 0.7, "bits": 0.7, "chem": 2.0},
 		"ingredients": {"glow_honey": 1, "sludge_molasses": 1, "rad_pepper": 3, "rust_salt": 3, "bone_marrow": 3, "mushroom_mash": 3},
 		"map_pos": Vector2(510, 50), "tint": "b0fff0",
-		"desc": "Reactor Choir turf. Cooling towers hum hymns; glowbags drift between them."},
+		"desc": "Reactor Choir turf. Cooling towers hum hymns; leakers drift between them."},
 	"neon_strip": {
 		"name": "The Neon Strip", "short": "NEON STRIP", "faction": "neon", "theme": "shield", "unlock": {"rep": ["choir", 1]},
 		"growth": {"health": 1.18, "armor": 1.10, "shield": 1.24},
 		"roster": {"glowbag": 1.7, "skitter": 1.6}, "mats": {"scrap": 0.7, "bits": 0.7, "chem": 2.0},
 		"ingredients": {"glow_honey": 1, "sludge_molasses": 1, "rad_pepper": 3, "rust_salt": 3, "bone_marrow": 3, "mushroom_mash": 3},
 		"map_pos": Vector2(385, 175), "tint": "ffb8f0",
-		"desc": "Neon Saints turf. Casino signs that never went dark; skitters under every one."},
+		"desc": "Neon Saints turf. Casino signs that never went dark; creepers under every one."},
 	"static_fields": {
 		"name": "Static Fields", "short": "STATIC FIELDS", "faction": "storm", "theme": "shield", "unlock": {"rep": ["neon", 1]},
 		"growth": {"health": 1.18, "armor": 1.10, "shield": 1.24},
 		"roster": {"glowbag": 1.5, "hulk": 1.5}, "mats": {"scrap": 0.7, "bits": 0.7, "chem": 2.0},
 		"ingredients": {"glow_honey": 1, "sludge_molasses": 1, "rad_pepper": 3, "rust_salt": 3, "bone_marrow": 3, "mushroom_mash": 3},
 		"map_pos": Vector2(555, 215), "tint": "c8d4ff",
-		"desc": "Storm Callers turf. Lightning rods to the horizon; shielded hulks walk through the strikes."},
+		"desc": "Storm Callers turf. Lightning rods to the horizon; shielded behemoths walk through the strikes."},
 	"flesh_farms": {
 		"name": "The Flesh Farms", "short": "FLESH FARMS", "faction": "ranchers", "theme": "health", "unlock": {"rep": ["sewer", 1]},
 		"growth": {"health": 1.20, "armor": 1.12, "shield": 1.10},
 		"roster": {"hulk": 1.6, "shambler": 1.6}, "mats": {"scrap": 0.7, "bits": 2.0, "chem": 0.7},
 		"ingredients": {"bone_marrow": 1, "mushroom_mash": 1, "rad_pepper": 3, "rust_salt": 3, "glow_honey": 3, "sludge_molasses": 3},
 		"map_pos": Vector2(540, 370), "tint": "ffc0b8",
-		"desc": "Meat Ranchers turf. Pens of mutant cattle that got loose; the hulks are the bulls."},
+		"desc": "Meat Ranchers turf. Pens of mutant cattle that got loose; the behemoths are the bulls."},
 	"fungal_bog": {
 		"name": "Fungal Bog", "short": "FUNGAL BOG", "faction": "spores", "theme": "health", "unlock": {"rep": ["ranchers", 1]},
 		"growth": {"health": 1.20, "armor": 1.12, "shield": 1.10},
 		"roster": {"shambler": 1.8, "glowbag": 1.3}, "mats": {"scrap": 0.7, "bits": 2.0, "chem": 0.7},
 		"ingredients": {"bone_marrow": 1, "mushroom_mash": 1, "rad_pepper": 3, "rust_salt": 3, "glow_honey": 3, "sludge_molasses": 3},
 		"map_pos": Vector2(395, 405), "tint": "d8e0a8",
-		"desc": "Spore Mothers turf. Knee-deep mushrooms; shamblers sprout from the mud."},
+		"desc": "Spore Mothers turf. Knee-deep mushrooms; drudges sprout from the mud."},
 	"bloat_marsh": {
 		"name": "Bloat Marsh", "short": "BLOAT MARSH", "faction": "gluttons", "theme": "health", "unlock": {"rep": ["spores", 1]},
 		"growth": {"health": 1.20, "armor": 1.12, "shield": 1.10},
 		"roster": {"hulk": 2.0, "scrapper": 1.3}, "mats": {"scrap": 0.7, "bits": 2.0, "chem": 0.7},
 		"ingredients": {"bone_marrow": 1, "mushroom_mash": 1, "rad_pepper": 3, "rust_salt": 3, "glow_honey": 3, "sludge_molasses": 3},
 		"map_pos": Vector2(520, 520), "tint": "c8e090",
-		"desc": "Gluttons' Court turf. A swamp of rendered fat; the biggest hulks wallow here."},
+		"desc": "Gluttons' Court turf. A swamp of rendered fat; the biggest behemoths wallow here."},
 }
 ## v0.8.0: the order places are listed in: by theme (balanced, armor, shield, health), the old
 ## place first, then the new ones in the order they open.
@@ -312,11 +312,11 @@ const FACTION_ORDER := ["hagglers", "reels", "mallrats", "rust", "tinkers", "iro
 
 # ======================================================================= meat cuts
 const CUTS := {
-	"drumettes": {"name": "Skitter Drumettes", "base": 2.0, "frame": 0},
-	"shank":     {"name": "Shambler Shank", "base": 4.0, "frame": 0},
-	"belly":     {"name": "Glowbag Belly", "base": 6.0, "frame": 2},
-	"ribs":      {"name": "Scrapper Ribs", "base": 7.0, "frame": 1},
-	"brisket":   {"name": "Hulk Brisket", "base": 18.0, "frame": 2},
+	"drumettes": {"name": "Creeper Drumettes", "base": 2.0, "frame": 0},
+	"shank":     {"name": "Drudge Shank", "base": 4.0, "frame": 0},
+	"belly":     {"name": "Leaker Belly", "base": 6.0, "frame": 2},
+	"ribs":      {"name": "Platehide Ribs", "base": 7.0, "frame": 1},
+	"brisket":   {"name": "Behemoth Brisket", "base": 18.0, "frame": 2},
 }
 
 # ======================================================================= ingredients
@@ -342,11 +342,11 @@ const COMMON_INGREDIENTS := ["rad_pepper", "rust_salt", "glow_honey", "sludge_mo
 const FEASTS := {
 	"firebelly_chili": {"name": "Firebelly Chili", "cut": "ribs", "ings": ["rad_pepper", "rust_salt"], "buff": "dmg", "amount": 0.10,
 		"text": "+10% stack damage for the run"},
-	"hulk_roast":      {"name": "Hulk Roast", "cut": "brisket", "ings": ["bone_marrow", "mushroom_mash"], "buff": "armor", "amount": 0.25,
+	"hulk_roast":      {"name": "Behemoth Roast", "cut": "brisket", "ings": ["bone_marrow", "mushroom_mash"], "buff": "armor", "amount": 0.25,
 		"text": "+25% armor for the run"},
 	"frost_shanks":    {"name": "Frosted Shanks", "cut": "shank", "ings": ["glow_honey", "rust_salt"], "buff": "cool", "amount": 0.15,
 		"text": "15% less heat for the run"},
-	"glowbag_pie":     {"name": "Glowbag Pie", "cut": "belly", "ings": ["glow_honey", "sludge_molasses"], "buff": "rep", "amount": 0.5,
+	"glowbag_pie":     {"name": "Leaker Pie", "cut": "belly", "ings": ["glow_honey", "sludge_molasses"], "buff": "rep", "amount": 0.5,
 		"text": "+50% reputation from the run"},
 }
 const FEAST_ORDER := ["firebelly_chili", "hulk_roast", "frost_shanks", "glowbag_pie"]

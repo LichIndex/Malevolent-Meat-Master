@@ -1,23 +1,25 @@
 class_name EnemyDB
 extends RefCounted
-## Wasteland mutants. Pools are at threat 0; each destination grows health,
+## Wasteland mutants. v0.9.45: the five types are named after the new cast (they were Shambler, Skitter,
+## Glowbag, Scrapper and Tumor Hulk); the ids, pools, speeds and drops are what they were.
+## Pools are at threat 0; each destination grows health,
 ## armor and shields at its own rate. Materials come from the pools a mutant
 ## carries: armor -> Scrap Metal, shield -> Chemicals, health-only -> Mutant Bits.
 
 const TYPES := {
-	"shambler": {"name": "Shambler", "art": "enemy_shambler", "cut": "shank",
+	"shambler": {"name": "Drudge", "art": "enemy_shambler", "cut": "shank",
 				 "health": 40.0, "shield": 0.0, "armor": 0.0,
 				 "speed": 46.0, "radius": 30.0, "min_threat": 0, "weight": 10.0},
-	"skitter":  {"name": "Skitter", "art": "enemy_skitter", "cut": "drumettes",
+	"skitter":  {"name": "Creeper", "art": "enemy_skitter", "cut": "drumettes",
 				 "health": 16.0, "shield": 0.0, "armor": 0.0,
 				 "speed": 105.0, "radius": 24.0, "min_threat": 1, "weight": 4.0},
-	"glowbag":  {"name": "Glowbag", "art": "enemy_glowbag", "cut": "belly",
+	"glowbag":  {"name": "Leaker", "art": "enemy_glowbag", "cut": "belly",
 				 "health": 30.0, "shield": 45.0, "armor": 0.0,
 				 "speed": 40.0, "radius": 34.0, "min_threat": 2, "weight": 3.5},
-	"scrapper": {"name": "Scrapper", "art": "enemy_scrapper", "cut": "ribs",
+	"scrapper": {"name": "Platehide", "art": "enemy_scrapper", "cut": "ribs",
 				 "health": 35.0, "shield": 0.0, "armor": 70.0,
 				 "speed": 34.0, "radius": 40.0, "min_threat": 3, "weight": 3.0},
-	"hulk":     {"name": "Tumor Hulk", "art": "enemy_hulk", "cut": "brisket",
+	"hulk":     {"name": "Behemoth", "art": "enemy_hulk", "cut": "brisket",
 				 "health": 260.0, "shield": 0.0, "armor": 80.0,
 				 "speed": 24.0, "radius": 60.0, "min_threat": 6, "weight": 1.2},
 }
@@ -91,6 +93,14 @@ static func looks_of(id: String, theme: String = "balanced") -> Array:
 	if preload("res://data/art_manifest.gd").SPRITES.has(art + "_alt"):
 		out.append(art + "_alt")
 	return out
+
+
+## v0.9.45: what a sheet's creature is called ("Fallout Lug", "Shellhound"): the manifest's "name", or the type's.
+static func creature_name(art: String, id: String = "") -> String:
+	var d: Dictionary = preload("res://data/art_manifest.gd").SPRITES.get(art, {})
+	if d.has("name"):
+		return String(d["name"])
+	return String(TYPES[id]["name"]) if TYPES.has(id) else ""
 
 
 static func material_of(id: String) -> Array:

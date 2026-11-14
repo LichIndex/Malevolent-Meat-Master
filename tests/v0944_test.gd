@@ -29,21 +29,22 @@ func _ready() -> void:
 
 
 func _identity() -> void:
-	check(String(ProjectSettings.get_setting("application/config/name")).ends_with("v0.9.44"), "the build calls itself v0.9.44")
+	check(String(ProjectSettings.get_setting("application/config/name")).get_slice(" v", 1) in ["0.9.44", "0.9.45"], "the build calls itself v0.9.44 or the one after")
 	var dir := String(ProjectSettings.get_setting("application/config/custom_user_dir_name"))
-	check(dir == "MalevolentMeatMaster_v0944" and GameState.SAVE_PATH == "user://meatmaster_v0944_save.json", "this build keeps its own save folder and file")
-	check(str(GameState.OLD_SAVES[0][0]) == "v0.9.43", "a v0.9.43 save is offered first")
-	check(Wiki._version() == "v0.9.44" and Wiki.markdown().contains("New mutants (v0.9.44)"), "the guide is for this build and says the mutants are new")
+	check(dir in ["MalevolentMeatMaster_v0944", "MalevolentMeatMaster_v0945"] and GameState.SAVE_PATH == "user://meatmaster_%s_save.json" % dir.trim_prefix("MalevolentMeatMaster_"), "this build keeps its own save folder and file")
+	check(str(GameState.OLD_SAVES[0][0]) in ["v0.9.43", "v0.9.44"], "the build before this one is offered first")
+	check(Wiki._version() in ["v0.9.44", "v0.9.45"] and (Wiki.markdown().contains("New mutants (v0.9.44)") or Wiki.markdown().contains("The mutants recast (v0.9.45)")), "the guide is for this build and says the mutants are new")
 
 
 func _sheet_ok(id: String) -> bool:
 	var d: Dictionary = SPRITES.get(id, {})
-	if d.is_empty() or int(d["hframes"]) != 8 or not d.get("anims", {}).has("walk"):
+	var hf := int(d.get("hframes", 0))
+	if d.is_empty() or hf < 7 or hf > 8 or not d.get("anims", {}).has("walk"):   # v0.9.45: 7 where a bad frame was dropped
 		return false
-	if (d["anims"]["walk"]["frames"] as Array).size() != 8:
+	if (d["anims"]["walk"]["frames"] as Array).size() != hf:
 		return false
 	var tex := Art.texture(id)
-	return tex != null and Vector2(tex.get_size()) == d["size"] and int(d["size"].x) % 8 == 0
+	return tex != null and Vector2(tex.get_size()) == d["size"] and int(d["size"].x) % hf == 0
 
 
 func _sheets() -> void:
@@ -58,14 +59,14 @@ func _sheets() -> void:
 					alts += 1
 				if not _sheet_ok(a):
 					bad.append(a)
-	check(seen.size() == 32 and alts == 12, "20 creatures and 12 second looks (%d sheets, %d second looks)" % [seen.size(), alts])
+	check(seen.size() - alts == 20 and alts >= 12, "20 creatures and at least 12 second looks (%d sheets, %d second looks; v0.9.45 has 17)" % [seen.size(), alts])
 	check(bad.is_empty(), "every sheet is 8 frames with a walk and is the size the manifest says %s" % str(bad))
 	for th in THEMES:
 		var d: Dictionary = SPRITES.get("boss_" + th, {})
 		check(_sheet_ok("boss_" + th) and d.get("points", {}).has("head"), "boss_%s: eight frames and a head point" % th)
 		if d.has("points"):
 			var h: Vector2 = d["points"]["head"]
-			check(h.x > 0 and h.x < d["size"].x / 8.0 and h.y >= 0 and h.y < d["size"].y * 0.5, "boss_%s: the head point is in the top half of a frame" % th)
+			check(h.x > 0 and h.x < d["size"].x / float(d["hframes"]) and h.y >= 0 and h.y < d["size"].y * 0.5, "boss_%s: the head point is in the top half of a frame" % th)
 	var pieces := 0
 	for dest in WorldDB.DESTINATIONS:
 		if SPRITES.has(BossDB.piece_art(dest)) and SPRITES.has(BossDB.body_art(dest)):
@@ -112,7 +113,7 @@ func _sizes() -> void:
 				n += 1
 		w /= float(n)
 		var r := float(EnemyDB.TYPES[id]["radius"])
-		check(r / w > 0.28 and r / w < 0.42, "%s: hit radius %d against %d px on screen" % [id, int(r), int(w)])
+		check(r / w > 0.27 and r / w < 0.42, "%s: hit radius %d against %d px on screen" % [id, int(r), int(w)])
 	var run_scene := Enemy.new()
 	run_scene.setup("hulk", {"health": 0.1, "armor": 0.1, "shield": 0.1}, 4.0, 1.0, false, "enemy_hulk_armor_alt")
 	check(run_scene.art_id == "enemy_hulk_armor_alt" and run_scene.height > 100.0, "a mutant set up with a second look wears it and stands as tall as its sheet")

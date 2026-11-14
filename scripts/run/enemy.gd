@@ -183,6 +183,8 @@ func _ready() -> void:
 		_sprite.scale *= Balance.BOSS_SIZE
 	elif elite and not boss:
 		_sprite.scale *= 1.25
+	if _sprite.scale.x < 0.999:        # v0.9.45: a sheet drawn below its own size is filtered, so it keeps its detail on a big window
+		_sprite.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 	add_child(_sprite)
 	if boss_piece != "":             # v0.9.40: the map's piece on the boss's head
 		_piece = Art.make_static(boss_piece)

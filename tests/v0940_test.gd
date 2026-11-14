@@ -45,11 +45,11 @@ func _ready() -> void:
 
 
 func _identity() -> void:
-	check(String(ProjectSettings.get_setting("application/config/name")).get_slice(" v", 1) in ["0.9.40", "0.9.41", "0.9.42", "0.9.43", "0.9.44"], "the build calls itself v0.9.40 or the one after")
+	check(String(ProjectSettings.get_setting("application/config/name")).get_slice(" v", 1) in ["0.9.40", "0.9.41", "0.9.42", "0.9.43", "0.9.44", "0.9.45"], "the build calls itself v0.9.40 or the one after")
 	var dir := String(ProjectSettings.get_setting("application/config/custom_user_dir_name"))
-	check(dir in ["MalevolentMeatMaster_v0940", "MalevolentMeatMaster_v0941", "MalevolentMeatMaster_v0942", "MalevolentMeatMaster_v0943", "MalevolentMeatMaster_v0944"] and GameState.SAVE_PATH == "user://meatmaster_%s_save.json" % dir.trim_prefix("MalevolentMeatMaster_"), "this build keeps its own save folder and file")
-	check(str(GameState.OLD_SAVES[0][0]) in ["v0.9.39", "v0.9.40", "v0.9.41", "v0.9.42", "v0.9.43"], "the build before is offered first")
-	check(Wiki._version() in ["v0.9.40", "v0.9.41", "v0.9.42", "v0.9.43", "v0.9.44"] and Wiki.markdown().contains("**How they look** (v0.9.40)"), "the guide is for this build and says how the mutants and bosses look")
+	check(dir in ["MalevolentMeatMaster_v0940", "MalevolentMeatMaster_v0941", "MalevolentMeatMaster_v0942", "MalevolentMeatMaster_v0943", "MalevolentMeatMaster_v0944", "MalevolentMeatMaster_v0945"] and GameState.SAVE_PATH == "user://meatmaster_%s_save.json" % dir.trim_prefix("MalevolentMeatMaster_"), "this build keeps its own save folder and file")
+	check(str(GameState.OLD_SAVES[0][0]) in ["v0.9.39", "v0.9.40", "v0.9.41", "v0.9.42", "v0.9.43", "v0.9.44"], "the build before is offered first")
+	check(Wiki._version() in ["v0.9.40", "v0.9.41", "v0.9.42", "v0.9.43", "v0.9.44", "v0.9.45"] and Wiki.markdown().contains("**How they look** (v0.9.40)"), "the guide is for this build and says how the mutants and bosses look")
 
 
 func _manifest() -> void:
@@ -97,7 +97,7 @@ func _themes() -> void:
 			seen[EnemyDB.art_for(id, th)] = true
 	check(seen.size() == EnemyDB.TYPES.size() * 4, "five mutants by four themes are %d different sheets (%d)" % [EnemyDB.TYPES.size() * 4, seen.size()])
 	check(EnemyDB.art_for("shambler") == "enemy_shambler" and EnemyDB.art_for("shambler", "balanced") == "enemy_shambler", "the Balanced maps use the base sheet")
-	check(EnemyDB.art_for("hulk", "armor") == "enemy_hulk_armor", "an Armor map's Hulk is the armor one")
+	check(EnemyDB.art_for("hulk", "armor") == "enemy_hulk_armor", "an Armor map's Behemoth is the armor one")
 	check(EnemyDB.art_for("hulk", "no_such_theme") == "enemy_hulk", "an unknown theme falls back to the base sheet")
 	check(Art.has_sprite("fx_boss_mark") and not Art.has_sprite("no_such_sprite") and not Art.has_sprite(""), "Art.has_sprite asks without a warning")
 	# the seeded hordes: pick_art still takes one roll, so a seed spawns what it did in v0.9.39
@@ -180,4 +180,4 @@ func _bosses() -> void:
 			ok = ok and not e._mark.visible
 		check(ok, "%s: %s wears the %s body, its own head piece and the skull" % [dest, BossDB.boss_name(dest), BossDB.theme_of(dest)])
 		await _end_run()
-	check(bodies.size() == 4, "the sixteen bosses share four bodies, one a theme (%d)" % bodies.size())
+	check(bodies.size() >= 4 and bodies.size() <= 8, "the sixteen bosses share a body or two a theme (%d; v0.9.45: The Stack and The Skullsquid have a second)" % bodies.size())

@@ -486,7 +486,7 @@ static func _gun() -> String:
 	var L := PackedStringArray()
 	L.append("### How fire hurts")
 	L.append("- Every unit of fuel that lands adds a **burn stack** to the mutant. A stack deals the fuel's damage every %s s until it runs out: %d s × the fuel's burn × your burn-duration bonuses. Stacks never cap, so keep the flame on a crowd and they pile up." % [_n(Balance.TICK_INTERVAL), int(Balance.BASE_BURN_DURATION)])
-	L.append("- Damage eats **shields first, then armor, then health**. Each fuel has its own multiplier against each (see Fuels): a fuel weak against armor barely scratches a Scrapper until something else strips it.")
+	L.append("- Damage eats **shields first, then armor, then health**. Each fuel has its own multiplier against each (see Fuels): a fuel weak against armor barely scratches a Platehide until something else strips it.")
 	L.append("- **Peak DPS** (the Loadout and Tab sheets show it) = flow × burn duration × stack damage / %s s: what the gun does once every unit is landing." % _n(Balance.TICK_INTERVAL))
 	L.append("")
 	L.append("### The seven slots")
@@ -805,7 +805,20 @@ static func _mutants() -> String:
 	var L := PackedStringArray()
 	L.append("Pools below are at threat 0; they grow with the destination's rates and the difficulty curve every level. Elites have %s." % _x(Balance.ELITE_POOL_MULT))
 	L.append("")
-	L.append("**New mutants (v0.9.44).** Every mutant and boss is redrawn from the hand-drawn sheets and walks in eight frames. A type is a different creature on each kind of map (Balanced, Armor, Shield, Health), and twelve of those have a second look that two spawns in five wear. Looks only: a type's health, speed and size on screen are what they were.")
+	L.append("**The mutants recast (v0.9.45).** Every mutant and boss is one of forty-three new creatures, kept at the art's own pixel size and walking in eight frames. A type is a different creature on each kind of map (Balanced, Armor, Shield, Health), and most slots have a second look that two spawns in five wear. The five types are named after the new cast: Drudge (was Shambler), Creeper (Skitter), Leaker (Glowbag), Platehide (Scrapper) and Behemoth (Tumor Hulk). Looks and names only: a type's health, speed, drops and size on screen are what they were.")
+	L.append("")
+	var who := []
+	for id in EnemyDB.TYPES:
+		var row := [EnemyDB.TYPES[id]["name"]]
+		for th in ["balanced", "armor", "shield", "health"]:
+			var names := []
+			for a in EnemyDB.looks_of(id, th):
+				var nm := EnemyDB.creature_name(a, id)
+				if not names.has(nm):
+					names.append(nm)
+			row.append(" / ".join(PackedStringArray(names)))
+		who.append(row)
+	L.append(_table(["Type", "Balanced maps", "Armor maps", "Shield maps", "Health maps"], who))
 	L.append("")
 	var rows := []
 	for id in EnemyDB.TYPES:
@@ -830,7 +843,7 @@ static func _mutants() -> String:
 	L.append("v0.9.3. A run brings the map's boss: one of its mutants grown huge (%sx the size, %d%% of the speed), with %s times an elite's pools, shared out by the map's theme. v0.9.18: bosses come on a beat: at every threat level a run reaches that is a multiple of %d (from threat %d up), with a warning line %s s before, one at a time (a boss still alive at the next beat holds it until it dies; the BALANCE menu's bosses knob scales the beat, 0 turns them off). It counts as an elite. At the truck it doesn't vanish like a mutant: it stays and hits for **%d** armor or HP every %s s until it dies. It drops **Flux** like a contract: 1 + threat / 10 (v0.9.18), so a fighter who never deals can still temper." % [
 		_n(Balance.BOSS_SIZE), int(Balance.BOSS_SPEED_MULT * 100.0), _n(Balance.BOSS_POOL_MULT), Balance.BOSS_EVERY, int(Balance.BOSS_FROM), _n(Balance.BOSS_WARN), Balance.BOSS_HIT, _n(Balance.BOSS_HIT_EVERY)])
 	L.append("")
-	L.append("- **How they look** (v0.9.40). Every mutant is a different creature on each map theme: mutated flesh wearing the junk that lies around that kind of place. Each theme has its own boss body (The Regular on Balanced maps, The Wreck on Armor, The Lantern on Shield, The Bloat on Health), and each map's boss wears its own piece on its head. An elite carries a radiation sign over its bars; a boss carries a burning skull. Its size to hit is as before.")
+	L.append("- **How they look** (v0.9.40). Every mutant is a different creature on each map theme: mutated flesh wearing the junk that lies around that kind of place. Each theme has its own boss body (The Furnace on Balanced maps, The Stack on Armor, The Twin Dynamo on Shield, The Skullsquid on Health; The Stack and The Skullsquid have a second body that every other one of their maps wears), and each map's boss wears its own piece on its head. An elite carries a radiation sign over its bars; a boss carries a burning skull. Its size to hit is as before.")
 	L.append("- **Its pools follow the map's theme.** Health maps: %d%% health. Armor maps: %d%% armor. Shield maps: %d%% shields. Balanced maps: a third each. Bring the fuel that answers the theme." % [
 		int(BossDB.THEME_POOLS["health"]["health"] * 100.0), int(BossDB.THEME_POOLS["armor"]["armor"] * 100.0), int(BossDB.THEME_POOLS["shield"]["shield"] * 100.0)])
 	L.append("- **Its hoard:** %d of the map's exotic material, +1 every 4 threat levels (at a place with none of its own, one of its theme-mates'), from any threat, and a %s chance of a keystone, on top of an elite's drops." % [Balance.BOSS_MATERIALS, _pp(Balance.BOSS_KEYSTONE_CHANCE)])

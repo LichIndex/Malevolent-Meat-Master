@@ -143,6 +143,8 @@ Fuel lines have no sprite; they are the code-drawn hose. **Set pieces** reuse th
 
 ### Enemies (face left, 4-frame walk loop)
 
+**v0.9.45: the cast is recast.** The ids and files below are as they were, but the frame sizes and origins in this table are the v0.9.40 ones and no longer hold. Every sheet is now its own size (one row of 8 walk frames, or 7), with its `scale`, `origin` (feet) and creature `name` in the generated block of `data/art_manifest.gd`; a slot's second look is `<id>_alt`, and a theme's second boss body `boss_<theme>_alt`. The types' display names are Drudge (`shambler`), Creeper (`skitter`), Leaker (`glowbag`), Platehide (`scrapper`) and Behemoth (`hulk`). To change the cast, edit `art_src/monsters_v0945/mapping.json` and run `tools/art_pipeline/monsters_v0945.py`.
+
 | ID | File | Frame | Origin (feet) | Defense pools | Themed sheets (v0.9.40) |
 |---|---|---|---|---|---|
 | `enemy_shambler` | `enemies/shambler.png` | 96×96 | (48,93) | health | `shambler_armor`, `shambler_shield`, `shambler_health` |
