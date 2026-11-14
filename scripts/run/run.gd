@@ -132,6 +132,8 @@ var remote: ShoggothRemote           # v0.7.3: Shoggoth Remote Control (null in 
 ## right edge, wherever that is.
 var _bg_more: Array = []
 var _sky: ColorRect
+var _bg_scale := 1.0                  # v0.9.59: the backdrop's scale on a 1280 x 720 screen
+var _bg_own := false                 # this place has its own backdrop (not the old shared wasteland)
 
 
 func _fit_view(s: Vector2) -> void:
@@ -143,21 +145,31 @@ func _fit_view(s: Vector2) -> void:
 	Balance.SPAWN_X = maxf(Balance.SPAWN_X_BASE, w + 130.0)
 	if background == null or background.texture == null:     # (v0.9.57: a place with no backdrop still gets the wider field)
 		return
-	var tw := float(background.texture.get_width()) * background.scale.x
+	# v0.9.59: the backdrop sits with its bottom-left corner at the screen's, at its own scale; a
+	# screen taller than it scales it up to cover, so there is no flat sky above a place's painting.
+	var sc := _bg_scale
+	if _bg_own:
+		sc = maxf(_bg_scale, h / float(background.texture.get_height()))
+	background.scale = Vector2.ONE * sc
+	var tw := float(background.texture.get_width()) * sc
+	var th := float(background.texture.get_height()) * sc
+	background.position = Vector2(0, 720.0 - th)
 	var need := int(ceil(w / tw)) - 1
 	while _bg_more.size() < need:
 		var b := Sprite2D.new()
 		b.texture = background.texture
 		b.centered = false
-		b.scale = background.scale
 		b.modulate = background.modulate
+		b.texture_filter = background.texture_filter
 		b.z_index = background.z_index
 		b.flip_h = _bg_more.size() % 2 == 0
-		b.position = background.position + Vector2(tw * (_bg_more.size() + 1) - (_bg_more.size() + 1), 0)
 		background.get_parent().add_child(b)
 		background.get_parent().move_child(b, background.get_index() + 1)
 		_bg_more.append(b)
-	if h > 720.5:
+	for i in _bg_more.size():
+		_bg_more[i].scale = background.scale
+		_bg_more[i].position = background.position + Vector2(tw * (i + 1) - (i + 1), 0)
+	if h > th + 0.5:
 		if _sky == null:
 			_sky = ColorRect.new()
 			_sky.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -175,8 +187,9 @@ func _fit_view(s: Vector2) -> void:
 			background.get_parent().add_child(_sky)
 			background.get_parent().move_child(_sky, background.get_index())
 		_sky.position = Vector2(0, 720.0 - h)
-		_sky.size = Vector2(tw * (_bg_more.size() + 1), h - 720.0 + 2.0)
-
+		_sky.size = Vector2(tw * (_bg_more.size() + 1), h - th + 2.0)
+	if _sky != null:
+		_sky.visible = h > th + 0.5
 
 func _exit_tree() -> void:
 	Balance.SPAWN_X = Balance.SPAWN_X_BASE
@@ -220,10 +233,19 @@ func _ready() -> void:
 	_add_mat = CanvasItemMaterial.new()
 	_add_mat.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
 
-	background.texture = Art.texture("bg_wasteland")
+	# v0.9.59: every place has its own backdrop, scaled so its ground is the field (_fit_view places it).
+	# (Before: one wasteland for all sixteen, tinted with the place's colour.)
+	var bg_id := "bg_" + dest_id
+	var own := Art.has_sprite(bg_id)
+	if not own:
+		bg_id = "bg_wasteland"
+	background.texture = Art.texture(bg_id)
 	background.centered = false
-	background.scale = Vector2.ONE * Art.scale_of("bg_wasteland")
-	background.modulate = Color(dest["tint"])
+	_bg_scale = Art.scale_of(bg_id)
+	_bg_own = own
+	if own:
+		background.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS     # (drawn smaller than painted)
+	background.modulate = Color.WHITE if own else Color(dest["tint"])
 	Settings.screen_resized.connect(_fit_view)       # v0.9.56: a bigger screen shows more of the field
 	_fit_view(Settings.screen_size())
 
