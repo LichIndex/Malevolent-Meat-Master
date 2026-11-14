@@ -523,7 +523,7 @@ Blueprints from the Sewer Kings; crafted with Tallow Brick (Bloat Marsh).
 | Nozzle | Schmaltz Throat | SLIP: The touch of Lard takes a mutant's feet away: stunned 1.5 s, and again every 3 s |
 | Tank Chassis | Schmaltz Altar | GREASED FEED: Every 4 s the feed coughs grease over the cone: 12 Lard stacks, a 0.25 s stun and a 60% slow for 3 s |
 | Pump | Drippings Bellows | GUSHER: Lard adds no heat, flows +100% and bites shields and armor at x1 |
-| Igniter | Schmaltz Crown | GREASE BOMB: A mutant that dies with Lard on it bursts: 3 Lard stacks plus 6% of the Lard it carried on everything around it, more and wider from a big mutant |
+| Igniter | Schmaltz Crown | GREASE BOMB: A mutant that dies with Lard on it bursts: 2 Lard stacks plus 6% of the Lard it carried on everything around it, more and wider from a big mutant |
 | Filter | Drippings Sieve | CLARIFIED: Lard bites shields at x2 and armor at x1 |
 | Shroud & Grip | Tallow Mitt | SLICK: Whatever the gun hits, with any fuel, is slick for 2 s: slowed 50%, and it takes +30% from everything |
 

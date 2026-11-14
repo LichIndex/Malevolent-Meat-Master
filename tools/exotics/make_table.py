@@ -29,7 +29,7 @@ T = {
   "nozzle": ("Slip", lambda m: "The touch of Lard takes a mutant's feet away: stunned %s, and again every %s" % (sec(m["x_slip1"]), sec(m.get("x_slip1_cd", 6.0)))),
   "chassis": ("Greased Feed", lambda m: "Every %s the feed coughs grease over the cone: %d Lard stacks, a %s stun and a %s slow for %s" % (sec(m.get("x_gout_s", 5.0)), int(m.get("x_gout_stacks", 4)), sec(m.get("x_gout_stun", 0.0)), pct(m["x_gout"]), sec(m.get("x_gout_len", 2.0)))),
   "pump": ("Gusher", lambda m: "Lard adds no heat, flows +%s and bites shields and armor at x%s" % (pct(m["x_gusher"]), num(m.get("x_floor", 1.0)))),
-  "igniter": ("Grease Bomb", lambda m: "A mutant that dies with Lard on it bursts: 3 Lard stacks plus %s of the Lard it carried on everything around it, more and wider from a big mutant" % pct(m.get("x_bomb_share", 0.25)), {"name": "Grease Bomb", "color": "ffd060"}),
+  "igniter": ("Grease Bomb", lambda m: "A mutant that dies with Lard on it bursts: %d Lard stacks plus %s of the Lard it carried on everything around it, more and wider from a big mutant" % (int(m["x_bomb"]), pct(m.get("x_bomb_share", 0.25))), {"name": "Grease Bomb", "color": "ffd060"}),
   "filter": ("Clarified", lambda m: "Lard bites shields at x%s and armor at x%s" % (num(m["x_floor_shield"]), num(m.get("x_floor", 1.0)))),
   "shroud": ("Slick", lambda m: "Whatever the gun hits, with any fuel, is slick for %s: slowed %s, and it takes +%s from everything" % (sec(m.get("x_slickall_s", 1.0)), pct(m["x_slickall"]), pct(m.get("x_slickall_bonus", 0.0)))),
  },

@@ -30,7 +30,7 @@ Every exotic and every set's five-piece bonus was measured, reworked where it wa
 | Nozzle | Schmaltz Throat | Slip | The touch of Lard takes a mutant's feet away: stunned 1.5 s, and again every 3 s. | +1.9 | +0.3 | +5.8 |
 | Chassis | Schmaltz Altar | Greased Feed | Every 4 s the feed coughs grease over the cone: 12 Lard stacks, a 0.25 s stun and a 60% slow for 3 s. | +2.6 | +0.8 | +4.7 |
 | Pump | Drippings Bellows | Gusher | Lard adds no heat, flows +100% and bites shields and armor at x1. | +2.0 | -0.1 | +3.1 |
-| Igniter | Schmaltz Crown | Grease Bomb | A mutant that dies with Lard on it bursts: 3 Lard stacks plus 6% of the Lard it carried on everything around it, more and wider from a big mutant. | +2.4 | +0.3 | +3.6 |
+| Igniter | Schmaltz Crown | Grease Bomb | A mutant that dies with Lard on it bursts: 2 Lard stacks plus 6% of the Lard it carried on everything around it, more and wider from a big mutant. | +2.4 | +0.3 | +3.6 |
 | Filter | Drippings Sieve | Clarified | Lard bites shields at x2 and armor at x1. | +1.5 | -0.1 | +3.4 |
 | Shroud | Tallow Mitt | Slick | Whatever the gun hits, with any fuel, is slick for 2 s: slowed 50%, and it takes +30% from everything. | +2.4 | +0.5 | +5.1 |
 
