@@ -258,6 +258,8 @@ func _build() -> void:
 	_remote_btn = UITheme.button("")
 	_remote_btn.name = "RemoteButton"
 	_remote_btn.icon = Art.frame_texture("icon_shoggoth")
+	_remote_btn.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	_remote_btn.expand_icon = true                      # v0.9.52: the icons are drawn larger than they are shown
 	_remote_btn.custom_minimum_size = Vector2(0, 42)
 	_remote_btn.add_theme_font_size_override("font_size", 16)
 	_remote_btn.focus_mode = Control.FOCUS_NONE         # Space fires; it mustn't press this too

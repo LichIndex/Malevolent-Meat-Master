@@ -359,6 +359,7 @@ func _show_front() -> void:
 	_walk_dir = 0
 	_cat_name.text = GameState.cat_reward_name(coat)
 	_cat_name.clip_text = true
+	_cat_name.add_theme_font_size_override("font_size", UITheme.SIZE_SMALL if _cat_name.text.length() <= 16 else 12)      # v0.9.52: two rewards on one line
 	_cat_name.tooltip_text = "%s: %s" % [WorldDB.CATS[coat]["name"], GameState.cat_reward_name(coat).to_lower()]
 	_cat_name.mouse_filter = Control.MOUSE_FILTER_PASS
 	_cat_name.add_theme_color_override("font_color", GameState.cat_reward_color(coat))

@@ -243,7 +243,7 @@ static func fit_filter(r: TextureRect, target: Vector2) -> void:
 	if t == null:
 		return
 	var shrink := t.get_width() > target.x + 0.5 or t.get_height() > target.y + 0.5
-	r.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR if shrink else CanvasItem.TEXTURE_FILTER_NEAREST
+	r.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS if shrink else CanvasItem.TEXTURE_FILTER_NEAREST      # v0.9.52: the icons carry mipmaps
 
 
 static func button(text: String, art_icon := "") -> Button:
@@ -253,6 +253,7 @@ static func button(text: String, art_icon := "") -> Button:
 	if art_icon != "":
 		b.icon = Art.frame_texture(art_icon)
 		b.expand_icon = true
+		b.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS      # v0.9.52: icons are drawn larger than shown
 	b.mouse_entered.connect(func(): Sfx.play("ui_click", -18.0, 0.2, 0.05))
 	return b
 

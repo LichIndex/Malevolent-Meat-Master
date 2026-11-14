@@ -186,7 +186,7 @@ func _spot(rect: Rect2, sel: Dictionary) -> void:
 	var icon := TextureRect.new()
 	icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	icon.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	icon.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	icon.position = Vector2(8, 8)
 	icon.size = Vector2(rect.size.x - 16, rect.size.y - 62)
 	icon.mouse_filter = Control.MOUSE_FILTER_IGNORE

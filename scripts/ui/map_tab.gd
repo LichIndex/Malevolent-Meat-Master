@@ -50,6 +50,7 @@ func _ready() -> void:
 		b.pressed.connect(_select.bind(dest))
 		b.icon = Art.frame_texture("icon_lock")
 		b.expand_icon = true
+		b.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 		var tc := Color(WorldDB.THEMES[String(d.get("theme", "balanced"))]["color"])
 		b.add_theme_color_override("font_color", tc)                # v0.8.0: the theme's colour groups the pins
 		b.add_theme_color_override("font_pressed_color", tc.lightened(0.3))
