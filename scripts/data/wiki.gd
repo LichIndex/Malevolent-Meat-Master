@@ -1088,27 +1088,23 @@ static func _cats() -> String:
 	var L := PackedStringArray()
 	L.append("### The cat counter")
 	L.append("- Stray cats line up at the counter, one every %d s (%s faster per Catnip Plant level). Up to %d wait in line, +%d per Bigger Counter level." % [int(Balance.CAT_INTERVAL), _p(Balance.CATNIP_SPEED_PER_LEVEL, false), Balance.CAT_QUEUE_BASE, Balance.CAT_QUEUE_PER_LEVEL])
-	L.append("- **Coming next** (v0.9.29). The counter shows the next %d coats on their way, rolled ahead, so a Tuxedo or an Eldritch cat coming up is something to wait for (RARE!). Switching lures re-rolls them." % Balance.CAT_COMING)
+	L.append("- **Coming next** (v0.9.29). The counter shows the next %d coats on their way, rolled ahead, so a Blue or a Cinder cat coming up is something to wait for (RARE!). Switching lures re-rolls them." % Balance.CAT_COMING)
 	L.append("- **High five** the cat at the front for what it brings, or **hire** it for your crew.")
-	L.append("- **High-Five Machine** (v0.9.7; %s, at the counter): high-fives the cat at the front by itself, at %s the rate cats arrive, offline too. Its one setting (v0.9.29: there is no off switch) is the coats it **stops at** (v0.9.8): it waits while one is at the front of the line, so you can hire it, and says so." % [_cost(Balance.scale_cash(WorldDB.cost_at(WorldDB.UPGRADES["five_machine"]["cost"], 0), Balance.UPGRADE_COST_MULT)), _p(Balance.FIVE_MACHINE_RATE, false)])
+	L.append("- **High-Five Machine** (%s for the first level, three levels, at the counter): high-fives the cat at the front by itself, offline too: at half the rate cats arrive, three quarters at level 2, as fast as they come at level 3. Its high fives pay the plain amount; yours pay %d%% more. Coats you pick are **set aside on its shelf** (%d; v0.9.50), where a click sends one to the front of the line to high-five or hire; it stops only when the shelf is full. There is no off switch." % [_cost(Balance.scale_cash(WorldDB.cost_at(WorldDB.UPGRADES["five_machine"]["cost"], 0), Balance.UPGRADE_COST_MULT)), int(round((Balance.CAT_HAND - 1.0) * 100.0)), Balance.CAT_SHELF])
+	L.append("- **What a high five pays** (v0.9.50, from scratch). Every coat has a small table and pays one line of it. A common cat pays about %d%% of what a run brings: Sprinkles against what your runs' meat sells for, materials against what your runs bank (a moving average of your runs, at its highest so far, so it keeps pace with you and never drops). Ingredients, favor, Blueprint Shards and exotic material grow with your best threat. Material over the Shed's cap is sold, as everywhere." % int(round(Balance.CAT_SHARE * 100.0)))
+	for c in WorldDB.CATS:
+		L.append("  - **%s** (%s%s): %s." % [WorldDB.CATS[c]["name"], _p(float(WorldDB.CATS[c]["weight"]) / 113.0, false), ", rare" if WorldDB.CATS[c].get("rare", false) else "", GameState.cat_reward_name(c).to_lower()])
+	L.append("- **Rare coats** grow likelier with your best threat: twice as likely at threat 30, three times at 60. **A part** from a cat is salvage rolled at your best threat and goes through the loot filter you set for PARTS FROM CATS (Loadout tab). **Boosts** are for your next run that gets out, up to %d: MEAT is +%d%% value on that run's raw meat, SALVAGE is one more part in its haul. The **Cinder cat** offers three: a keystone you don't own, a pile of exotic material, or a random Malevolent part. Now and then a **golden cat** stops at the counter for a minute, worth %d high fives; the machine leaves it for you." % [Balance.CAT_BOOST_CAP, int(round(Balance.CAT_BOOST_MEAT * 100.0)), int(Balance.CAT_GOLD_MULT)])
 	var total := 0.0
 	for c in WorldDB.CATS:
 		total += float(WorldDB.CATS[c]["weight"])
-	var brings := {"cash": "Energy Sprinkles (%s + %s per best threat level)" % [_n(Balance.CAT_CASH_BASE), _n(Balance.CAT_CASH_PER_BEST_THREAT)],
-		"ingredient": "a sauce ingredient", "rare_ingredient": "a rare ingredient", "shards": "%d to %d favor with the parked faction" % [Balance.CAT_SHARDS_MIN, Balance.CAT_SHARDS_MAX],
-		"mutagen": "%d Chemicals" % (Balance.CAT_MUTAGEN * Balance.MUTAGEN_CHEM), "exomat": "%d to %d of a random exotic material" % [Balance.CAT_EXO_MIN, Balance.CAT_EXO_MAX],
-		"keystone": "a keystone, rolled like salvage at threat 15 or your best"}
 	var rows := []
 	for c in WorldDB.CATS:
 		var cd: Dictionary = WorldDB.CATS[c]
-		var r: String = cd["reward"]
-		var what: String = brings.get(r, "")
-		if r == "mat":
-			what = _mat(cd["mat"])
-		rows.append([cd["name"], what, _p(float(cd["weight"]) / total, false), WorldDB.CREW_PERKS[c]["text"]])
+		rows.append([cd["name"], GameState.cat_reward_name(c).to_lower(), _p(float(cd["weight"]) / total, false), WorldDB.CREW_PERKS[c]["text"]])
 	L.append(_table(["Cat", "High five brings", "How often", "Knack on the crew"], rows))
 	L.append("")
-	L.append("**Lures** (bought once, one active at a time) make a group of cats show up %s as often:" % _x(Balance.LURE_WEIGHT))
+	L.append("**Lures** (bought once, one active at a time) make one coat show up %s as often; a coat's lure is sold once you have high-fived that coat (v0.9.50):" % _x(Balance.LURE_WEIGHT))
 	for id in WorldDB.LURES:
 		var lu: Dictionary = WorldDB.LURES[id]
 		L.append("- **%s** (%s): %s" % [lu["name"], _cost(lu["cost"]), lu["desc"]])
@@ -1257,7 +1253,7 @@ static func _prestige() -> String:
 	L.append("- **One-offs**, applied when a new truck starts: " + "; ".join(PackedStringArray(ones)) + ".")
 	L.append("- **RESPEC**, free once a Spicy Level: every line back to 0 and the Berries back in hand (the one-offs stay).")
 	L.append("")
-	L.append("### The Eldritch cat")
+	L.append("### The Cinder cat")
 	L.append("- v0.9.21: it brings keystones you don't own yet; with every keystone in the stash it brings a double haul of exotic material instead.")
 	return "\n".join(L)
 

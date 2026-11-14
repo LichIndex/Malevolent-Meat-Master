@@ -755,6 +755,8 @@ func show_result(r: Dictionary) -> void:
 		lines.append(dim % (String(GameState.filter_for()["name"])) + "[color=#a8977c]scrapped %d for %s[/color]" % [int(filt["n"]), GameState.gains_text(filt).to_lower()])
 	if int(r.get("overflow", 0)) > 0:                     # v0.8.2: storage caps apply to run loot
 		lines.append(dim % "STORAGE FULL" + "[color=#a8977c]sold what didn't fit for %s (build the Shed and Pantry higher to keep more)[/color]" % UITheme.money(int(r["overflow"])))
+	if String(r.get("boosts", "")) != "":                 # v0.9.50: the cats' boosts
+		lines.append(dim % "CATS" + "[color=%s]%s[/color]" % [good, String(r["boosts"]).to_upper()])
 	if String(r.get("feast", "")) != "":                  # v0.8.2
 		lines.append(dim % "FEAST" + "[color=%s]%s[/color]" % [good, String(r["feast"])])
 	# v0.7.7: the turf's reputation, and a START THREAT run

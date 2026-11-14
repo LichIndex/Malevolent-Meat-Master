@@ -398,6 +398,18 @@ const CAT_SHARDS_MAX := 2
 const CAT_MUTAGEN := 1                  # and a radiant cat 1 Mutagen
 const CAT_EXO_MIN := 1                  # v0.9.7: a hoarder cat brings 1-3 of a random exotic material
 const CAT_EXO_MAX := 3
+# v0.9.50: the rewards, from scratch
+const FIVE_MACHINE_RATES := [0.5, 0.75, 1.0]     # the machine's high fives per cat that arrives, by level
+const CAT_SHARE := 0.03                # a common cat pays this share of what a run brings (Sprinkles sold, materials banked)
+const CAT_HAND := 1.5                  # a high five of your own pays this much more than the machine's
+const CAT_RARE_PER_THREAT := 1.0 / 30.0   # rare coats: +100% weight every 30 best threat ...
+const CAT_RARE_MAX := 3.0              # ... up to this many times
+const CAT_BOOST_CAP := 5               # run boosts you can hold
+const CAT_BOOST_MEAT := 0.20           # each MEAT boost: this much more value on the next run's raw meat
+const CAT_GOLD_CHANCE := 1.0 / 40.0    # a cat that arrives is golden this often
+const CAT_GOLD_SECONDS := 60.0
+const CAT_GOLD_MULT := 10.0
+const CAT_SHELF := 3                   # cats the machine sets aside
 const FIVE_MACHINE_RATE := 0.5          # v0.9.7: the High-Five Machine's high fives, per cat that arrives
 
 # ======================================================================= v0.7.3: Shoggoth Remote Control

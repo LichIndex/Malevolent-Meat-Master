@@ -38,11 +38,11 @@ func _ready() -> void:
 
 
 func _identity() -> void:
-	check(String(ProjectSettings.get_setting("application/config/name")).get_slice(" v", 1) in ["0.9.43", "0.9.44", "0.9.45", "0.9.46", "0.9.47", "0.9.48", "0.9.49"], "the build calls itself v0.9.43 or the one after")
+	check(String(ProjectSettings.get_setting("application/config/name")).get_slice(" v", 1) in ["0.9.43", "0.9.44", "0.9.45", "0.9.46", "0.9.47", "0.9.48", "0.9.49", "0.9.50"], "the build calls itself v0.9.43 or the one after")
 	var dir := String(ProjectSettings.get_setting("application/config/custom_user_dir_name"))
-	check(dir in ["MalevolentMeatMaster_v0943", "MalevolentMeatMaster_v0944", "MalevolentMeatMaster_v0945", "MalevolentMeatMaster_v0946", "MalevolentMeatMaster_v0947", "MalevolentMeatMaster_v0948", "MalevolentMeatMaster_v0949"] and GameState.SAVE_PATH == "user://meatmaster_%s_save.json" % dir.trim_prefix("MalevolentMeatMaster_"), "this build keeps its own save folder and file")
-	check(str(GameState.OLD_SAVES[0][0]) in ["v0.9.42", "v0.9.43", "v0.9.44", "v0.9.45", "v0.9.46", "v0.9.47", "v0.9.48"], "the build before this one is offered first")
-	check(Wiki._version() in ["v0.9.43", "v0.9.44", "v0.9.45", "v0.9.46", "v0.9.47", "v0.9.48", "v0.9.49"] and Wiki.markdown().contains("It starts the truck for a boss it can't stop"), "the guide is for this build and says what the Shoggoth learned")
+	check(dir in ["MalevolentMeatMaster_v0943", "MalevolentMeatMaster_v0944", "MalevolentMeatMaster_v0945", "MalevolentMeatMaster_v0946", "MalevolentMeatMaster_v0947", "MalevolentMeatMaster_v0948", "MalevolentMeatMaster_v0949", "MalevolentMeatMaster_v0950"] and GameState.SAVE_PATH == "user://meatmaster_%s_save.json" % dir.trim_prefix("MalevolentMeatMaster_"), "this build keeps its own save folder and file")
+	check(str(GameState.OLD_SAVES[0][0]) in ["v0.9.42", "v0.9.43", "v0.9.44", "v0.9.45", "v0.9.46", "v0.9.47", "v0.9.48", "v0.9.49"], "the build before this one is offered first")
+	check(Wiki._version() in ["v0.9.43", "v0.9.44", "v0.9.45", "v0.9.46", "v0.9.47", "v0.9.48", "v0.9.49", "v0.9.50"] and Wiki.markdown().contains("It starts the truck for a boss it can't stop"), "the guide is for this build and says what the Shoggoth learned")
 
 
 func _mutant(run: RunController, at: Vector2, type_id := "shambler") -> Enemy:

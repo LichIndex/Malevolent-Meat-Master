@@ -44,11 +44,11 @@ func _ready() -> void:
 
 
 func _identity() -> void:
-	check(String(ProjectSettings.get_setting("application/config/name")).get_slice(" v", 1) in ["0.9.41", "0.9.42", "0.9.43", "0.9.44", "0.9.45", "0.9.46", "0.9.47", "0.9.48", "0.9.49"], "the build calls itself v0.9.41 or a later one")
+	check(String(ProjectSettings.get_setting("application/config/name")).get_slice(" v", 1) in ["0.9.41", "0.9.42", "0.9.43", "0.9.44", "0.9.45", "0.9.46", "0.9.47", "0.9.48", "0.9.49", "0.9.50"], "the build calls itself v0.9.41 or a later one")
 	var dir := String(ProjectSettings.get_setting("application/config/custom_user_dir_name"))
-	check(dir in ["MalevolentMeatMaster_v0941", "MalevolentMeatMaster_v0942", "MalevolentMeatMaster_v0943", "MalevolentMeatMaster_v0944", "MalevolentMeatMaster_v0945", "MalevolentMeatMaster_v0946", "MalevolentMeatMaster_v0947", "MalevolentMeatMaster_v0948", "MalevolentMeatMaster_v0949"] and GameState.SAVE_PATH in ["user://meatmaster_v0941_save.json", "user://meatmaster_v0942_save.json", "user://meatmaster_v0943_save.json", "user://meatmaster_v0944_save.json", "user://meatmaster_v0945_save.json", "user://meatmaster_v0946_save.json", "user://meatmaster_v0947_save.json", "user://meatmaster_v0948_save.json", "user://meatmaster_v0949_save.json"], "this build keeps its own save folder and file")
-	check(str(GameState.OLD_SAVES[0][0]) in ["v0.9.40", "v0.9.41", "v0.9.42", "v0.9.43", "v0.9.44", "v0.9.45", "v0.9.46", "v0.9.47", "v0.9.48"], "the build before this one is offered first")
-	check(Wiki._version() in ["v0.9.41", "v0.9.42", "v0.9.43", "v0.9.44", "v0.9.45", "v0.9.46", "v0.9.47", "v0.9.48", "v0.9.49"] and Wiki.markdown().contains("A build wears one exotic"), "the guide is for this build and says a build wears one exotic")
+	check(dir in ["MalevolentMeatMaster_v0941", "MalevolentMeatMaster_v0942", "MalevolentMeatMaster_v0943", "MalevolentMeatMaster_v0944", "MalevolentMeatMaster_v0945", "MalevolentMeatMaster_v0946", "MalevolentMeatMaster_v0947", "MalevolentMeatMaster_v0948", "MalevolentMeatMaster_v0949", "MalevolentMeatMaster_v0950"] and GameState.SAVE_PATH in ["user://meatmaster_v0941_save.json", "user://meatmaster_v0942_save.json", "user://meatmaster_v0943_save.json", "user://meatmaster_v0944_save.json", "user://meatmaster_v0945_save.json", "user://meatmaster_v0946_save.json", "user://meatmaster_v0947_save.json", "user://meatmaster_v0948_save.json", "user://meatmaster_v0949_save.json", "user://meatmaster_v0950_save.json"], "this build keeps its own save folder and file")
+	check(str(GameState.OLD_SAVES[0][0]) in ["v0.9.40", "v0.9.41", "v0.9.42", "v0.9.43", "v0.9.44", "v0.9.45", "v0.9.46", "v0.9.47", "v0.9.48", "v0.9.49"], "the build before this one is offered first")
+	check(Wiki._version() in ["v0.9.41", "v0.9.42", "v0.9.43", "v0.9.44", "v0.9.45", "v0.9.46", "v0.9.47", "v0.9.48", "v0.9.49", "v0.9.50"] and Wiki.markdown().contains("A build wears one exotic"), "the guide is for this build and says a build wears one exotic")
 
 
 func _table() -> void:

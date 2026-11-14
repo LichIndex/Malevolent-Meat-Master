@@ -222,17 +222,18 @@ func _ready() -> void:
 		counts[res["kind"]] = int(counts.get(res["kind"], 0)) + 1
 		n_five += 1
 	check(G.cat_queue.is_empty() and n_five == G.cat_queue_cap(), "high fives empty the line %s" % str(counts))
-	check(G.buy_lure("lure_odd") and G.active_lure == "lure_odd", "buy + activate a lure")
+	G.cats_met["hairless"] = 1                 # (v0.9.50: a lure a coat, sold once you have met it)
+	check(G.buy_lure("lure_hairless") and G.active_lure == "lure_hairless", "buy + activate a lure")
 	var odd := 0
 	for i in 1000:
-		if WorldDB.CATS[G.random_coat()]["group"] == "odd":
+		if G.random_coat() == "hairless":
 			odd += 1
 	# v0.6.10: the odd group (ingredient cats) is a smaller share now; the lure still triples it
 	var w_odd := 0.0
 	var w_all := 0.0
 	for coat in WorldDB.CATS:
 		w_all += float(WorldDB.CATS[coat]["weight"])
-		if WorldDB.CATS[coat]["group"] == "odd":
+		if coat == "hairless":
 			w_odd += float(WorldDB.CATS[coat]["weight"])
 	var want := 1000.0 * 3.0 * w_odd / (w_all + 2.0 * w_odd)
 	check(odd > want * 0.85 and odd > 2.0 * 1000.0 * w_odd / w_all, "lure makes its coat group more common (%d/1000, ~%d expected)" % [odd, int(want)])

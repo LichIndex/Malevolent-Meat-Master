@@ -414,9 +414,9 @@ const UPGRADES := {
 	"cat_queue":    {"name": "Bigger Counter", "where": "cats", "max": 6, "icon": "icon_cat",
 				     "desc": "+5 cats can wait in line per level.", "cost": {"cash": [150, 1.6], "scrap": 3}, "band": "scrap"},
 	# v0.9.7: high-fives the cat on the counter by itself, at half the rate cats arrive
-	"five_machine": {"name": "High-Five Machine", "where": "cats", "max": 1, "icon": "icon_cat",
-				     "desc": "A spring-loaded paw high-fives the cat on the counter by itself, at half the rate cats arrive (offline too). Pick the coats it stops at, to hire them.",
-				     "cost": {"cash": [3000, 1.0], "scrap": 40, "bits": 20}},
+	"five_machine": {"name": "High-Five Machine", "where": "cats", "max": 3, "icon": "icon_cat",
+				     "desc": "A spring-loaded paw high-fives the cat on the counter by itself (offline too): at half the rate cats arrive, three quarters at level 2, as fast as they come at level 3. Its high fives pay the plain amount; yours pay half again as much. Coats you pick are set aside on a shelf for you.",
+				     "cost": {"cash": [3000, 4.0], "scrap": 40, "bits": 20}},
 }
 
 ## v0.9.27: buildings folded away. A save that had them gets their Sprinkles back (the materials are
@@ -467,28 +467,52 @@ static func band_cost(id: String, level: int) -> Dictionary:
 	return out
 
 
-## Cat lures: owned once, then pick one to be active.
-const LURES := {
-	"lure_long":  {"name": "Brushed Yarn", "coat": "long", "cost": {"cash": 250}, "desc": "Long-haired cats (Energy Sprinkles) show up 3x as often."},
-	"lure_short": {"name": "Laser Pointer", "coat": "short", "cost": {"cash": 250}, "desc": "Material cats (short-haired, glowing and mutant) show up 3x as often."},
-	"lure_odd":   {"name": "Glowing Fish", "coat": "odd", "cost": {"cash": 250}, "desc": "Ingredient cats (hairless and calico) show up 3x as often."},
-}
-
-## coat -> reward. "odd" groups hairless + mutant for lures.
+## v0.9.50: every coat has a small table of what it pays, drawn from by weight:
+##   pays: [[kind, weight, {…}]] with kinds cash, mat (mat, x), ingredient, rare_ingredient, favor, shards,
+##   exomat, part, boost (boost: meat | salvage) and choice (the rarest cat: you pick one of three).
+## "rare" coats grow likelier with your best threat (Balance.CAT_RARE_*). The ids are the old coats', so
+## saves, hired cats and the crew's knacks carry over; the names are the new art's.
 const CATS := {
-	# v0.6.10: one cat for each resource; the rarer the resource, the rarer the cat
-	"long":     {"name": "Long-haired cat", "reward": "cash", "weight": 26.0, "group": "long", "art": "cat_long"},
-	"short":    {"name": "Short-haired cat", "reward": "mat", "mat": "scrap", "weight": 16.0, "group": "short", "art": "cat_short"},
-	"glow":     {"name": "Glowing cat", "reward": "mat", "mat": "chem", "weight": 14.0, "group": "short", "art": "cat_glow"},
-	"mutant":   {"name": "Mutant cat", "reward": "mat", "mat": "bits", "weight": 14.0, "group": "short", "art": "cat_mutant"},
-	"hairless": {"name": "Hairless cat", "reward": "ingredient", "weight": 14.0, "group": "odd", "art": "cat_hairless"},
-	"calico":   {"name": "Calico cat", "reward": "rare_ingredient", "weight": 7.0, "group": "odd", "art": "cat_calico"},
-	"tuxedo":   {"name": "Tuxedo cat", "reward": "shards", "weight": 5.0, "group": "rare", "art": "cat_tuxedo"},
-	"radiant":  {"name": "Radiant cat", "reward": "mutagen", "weight": 4.0, "group": "rare", "art": "cat_radiant"},
-	# v0.9.7: an exotic material (any of the seven) and, rarest of all, a keystone
-	"hoarder":  {"name": "Hoarder cat", "reward": "exomat", "weight": 3.0, "group": "rare", "art": "cat_hoarder"},
-	"eldritch": {"name": "Eldritch cat", "reward": "keystone", "weight": 1.0, "group": "rare", "art": "cat_eldritch"},
+	"long":     {"name": "Persian cat", "weight": 26.0, "group": "long", "art": "cat_long",
+		"pays": [["cash", 80, {}], ["boost", 20, {"boost": "meat"}]]},
+	"short":    {"name": "Tabby cat", "weight": 16.0, "group": "short", "art": "cat_short",
+		"pays": [["mat", 70, {"mat": "scrap"}], ["cash", 30, {}]]},
+	"glow":     {"name": "Moss cat", "weight": 14.0, "group": "short", "art": "cat_glow",
+		"pays": [["mat", 70, {"mat": "chem"}], ["ingredient", 30, {}]]},
+	"mutant":   {"name": "Six-eyed cat", "weight": 14.0, "group": "short", "art": "cat_mutant",
+		"pays": [["mat", 70, {"mat": "bits"}], ["mat", 30, {"mat": "scrap"}]]},
+	"hairless": {"name": "Sphynx cat", "weight": 14.0, "group": "odd", "art": "cat_hairless",
+		"pays": [["ingredient", 70, {}], ["rare_ingredient", 30, {}]]},
+	"calico":   {"name": "Siamese cat", "weight": 7.0, "group": "odd", "art": "cat_calico",
+		"pays": [["rare_ingredient", 60, {}], ["favor", 40, {}]]},
+	"tuxedo":   {"name": "Blue cat", "weight": 5.0, "group": "rare", "rare": true, "art": "cat_tuxedo",
+		"pays": [["favor", 60, {"x": 2.0}], ["shards", 40, {}]]},
+	"red":      {"name": "Crimson cat", "weight": 5.0, "group": "rare", "rare": true, "art": "cat_red",
+		"pays": [["part", 60, {}], ["shards", 40, {"x": 2.0}]]},
+	"radiant":  {"name": "Veined cat", "weight": 4.0, "group": "rare", "rare": true, "art": "cat_radiant",
+		"pays": [["mat", 50, {"mat": "chem", "x": 4.0}], ["boost", 50, {"boost": "salvage"}]]},
+	"cyclops":  {"name": "Cyclops cat", "weight": 4.0, "group": "rare", "rare": true, "art": "cat_cyclops",
+		"pays": [["boost", 60, {"boost": "salvage"}], ["exomat", 40, {}]]},
+	"hoarder":  {"name": "Spirit cat", "weight": 3.0, "group": "rare", "rare": true, "art": "cat_hoarder",
+		"pays": [["exomat", 70, {"x": 2.0}], ["part", 30, {}]]},
+	"eldritch": {"name": "Cinder cat", "weight": 1.0, "group": "rare", "rare": true, "art": "cat_eldritch",
+		"pays": [["choice", 100, {}]]},
 }
+## The Cinder cat's three offers.
+const CAT_CHOICES := ["keystone", "exopile", "malevolent"]
+const CAT_CHOICE_NAMES := {"keystone": "A KEYSTONE", "exopile": "EXOTIC MATERIAL", "malevolent": "A MALEVOLENT PART"}
+
+## Cat lures (v0.9.50: one a coat, sold once you have met that coat): owned once, then pick one to be active.
+static var LURES := _lures()
+
+
+static func _lures() -> Dictionary:
+	var names := {"long": "Brushed Yarn", "short": "Laser Pointer", "hairless": "Glowing Fish"}
+	var out := {}
+	for c in CATS:
+		out["lure_" + c] = {"name": names.get(c, "%s lure" % String(CATS[c]["name"]).trim_suffix(" cat")), "coat": c, "cost": {"cash": 250},
+			"desc": "%ss show up 3x as often." % CATS[c]["name"]}
+	return out
 
 ## v0.7.0: a hired cat's coat is its knack on expeditions.
 ## text: the full line (tooltips, the planner); short: the crew card.
@@ -503,6 +527,9 @@ const CREW_PERKS := {
 	"radiant":  {"text": "Elite Chemicals from threat 10 (not 15), twice as often", "short": "Chemicals from threat 10", "mutagen_from": 10, "mutagen": 1.0},
 	"hoarder":  {"text": "Exotic materials drop twice as often on its trips", "short": "2x exotic materials", "exo": 1.0},
 	"eldritch": {"text": "Finds keystones twice as often", "short": "2x keystones", "keys": 1.0},
+	# v0.9.50: the two new coats
+	"red":      {"text": "Finds 50% more salvage crates", "short": "+50% crates", "crates": 0.5},
+	"cyclops":  {"text": "25% more meat and 25% more salvage crates", "short": "+25% meat and crates", "meat": 0.25, "crates": 0.25},
 }
 
 ## v0.9.29 (F1): a cat rolls one trait when it's hired; with its coat's knack, it's what makes cats differ.

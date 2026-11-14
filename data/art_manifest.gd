@@ -130,6 +130,8 @@ const SPRITES := {
 	"cat_radiant":  {"path": "res://assets/sprites/cats/cat_radiant.png", "size": Vector2(1024, 128), "hframes": 8, "scale": S, "origin": Vector2(64, 122)},
 	"cat_hoarder":  {"path": "res://assets/sprites/cats/cat_hoarder.png", "size": Vector2(1024, 128), "hframes": 8, "scale": S, "origin": Vector2(64, 122)},
 	"cat_eldritch": {"path": "res://assets/sprites/cats/cat_eldritch.png", "size": Vector2(1024, 128), "hframes": 8, "scale": S, "origin": Vector2(64, 122)},
+	"cat_red":      {"path": "res://assets/sprites/cats/cat_red.png", "size": Vector2(1024, 128), "hframes": 8, "scale": S, "origin": Vector2(64, 122)},
+	"cat_cyclops":  {"path": "res://assets/sprites/cats/cat_cyclops.png", "size": Vector2(1024, 128), "hframes": 8, "scale": S, "origin": Vector2(64, 122)},
 	# ------------------------------------------------------------- enemies
 	# v0.9.44: the mutants are the hand-drawn sheets' creatures, animated (8 frames a walk). "enemy_<type>" is
 	# the Balanced maps' creature, "enemy_<type>_<theme>" the Armor, Shield and Health ones, "..._alt" a second

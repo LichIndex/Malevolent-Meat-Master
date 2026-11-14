@@ -15,6 +15,10 @@ var _timer: Label
 var _queue: HFlowContainer
 var _coming: HBoxContainer            # v0.9.29: the next three coats to arrive
 var _cat: TextureRect
+var _gold: Button         # v0.9.50
+var _choice: VBoxContainer
+var _pop: Label
+var _pop_t := 0.0
 var _frame := 0          # v0.9.49: which of the cat's eight frames is up
 var _face := 0           # 0 facing you, 1 turned right, -1 turned left
 var _cat_name: Label
@@ -87,7 +91,38 @@ func _ready() -> void:
 	_five.custom_minimum_size = Vector2(0, 52)
 	_five.add_theme_font_size_override("font_size", UITheme.SIZE_NORMAL)
 	_five.pressed.connect(_high_five)
+	# v0.9.50: a golden visitor's button, and the Cinder cat's three offers in place of HIGH FIVE!
+	_gold = UITheme.button("")
+	_gold.name = "GoldFive"
+	_gold.custom_minimum_size = Vector2(0, 40)
+	_gold.add_theme_font_size_override("font_size", 15)
+	_gold.add_theme_color_override("font_color", Color("ffd060"))
+	_gold.clip_text = true
+	_gold.visible = false
+	_gold.pressed.connect(func(): _show_reward(GameState.high_five_gold(), "GOLDEN: "))
+	v.add_child(_gold)
 	v.add_child(_five)
+	_choice = VBoxContainer.new()
+	_choice.name = "CatChoice"
+	_choice.add_theme_constant_override("separation", 2)
+	_choice.visible = false
+	v.add_child(_choice)
+	for pick in WorldDB.CAT_CHOICES:
+		var cb := UITheme.button(String(WorldDB.CAT_CHOICE_NAMES[pick]))
+		cb.name = "Choice_" + pick
+		cb.custom_minimum_size = Vector2(0, 30)
+		cb.add_theme_font_size_override("font_size", 14)
+		cb.clip_text = true
+		cb.pressed.connect(_high_five.bind(pick))
+		_choice.add_child(cb)
+	_pop = UITheme.label("", UITheme.SIZE_NORMAL, UITheme.GOOD)
+	_pop.name = "RewardPop"
+	_pop.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_pop.size = Vector2(size.x - 20, 26)
+	_pop.clip_text = true
+	_pop.visible = false
+	_pop.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	counter.add_child(_pop)
 	_hire = UITheme.button("HIRE")
 	_hire.custom_minimum_size = Vector2(0, 36)
 	_hire.add_theme_font_size_override("font_size", 16)
@@ -115,6 +150,12 @@ func _ready() -> void:
 
 
 func _process(delta: float) -> void:
+	if _pop_t > 0.0:                                  # v0.9.50: the reward rises over the cat and fades
+		_pop_t -= delta
+		_pop.position = Vector2(0, 40.0 - (1.2 - _pop_t) * 30.0)
+		_pop.modulate.a = clampf(_pop_t / 0.5, 0.0, 1.0)
+		if _pop_t <= 0.0:
+			_pop.visible = false
 	if _anim > 0.0:
 		_anim -= delta
 		var k := clampf(_anim / 0.35, 0.0, 1.0)
@@ -176,7 +217,24 @@ func _rebuild() -> void:
 	_extras.upgrade_row("five_machine")               # v0.9.7
 	if int(GameState.upgrades.get("five_machine", 0)) >= 1:
 		# v0.9.29: no off switch; the coats it stops at are its one setting
-		_extras.note("THE MACHINE HIGH-FIVES THE CAT ON THE COUNTER EVERY %dS (HALF THE RATE CATS ARRIVE). IT STOPS AT:" % int(round(GameState.cat_interval() / Balance.FIVE_MACHINE_RATE)), UITheme.ACCENT)
+		_extras.note("THE MACHINE HIGH-FIVES THE CAT ON THE COUNTER EVERY %dS AND PAYS THE PLAIN AMOUNT (YOURS PAY %d%% MORE). IT SETS THESE COATS ASIDE ON ITS SHELF (%d), AND STOPS WHEN THE SHELF IS FULL:" % [
+			int(round(GameState.cat_interval() / GameState.five_machine_rate())), int(round((Balance.CAT_HAND - 1.0) * 100.0)), Balance.CAT_SHELF], UITheme.ACCENT)
+		if not GameState.cat_shelf.is_empty():
+			var sh := HBoxContainer.new()
+			sh.name = "Shelf"
+			sh.add_theme_constant_override("separation", 4)
+			_extras.add_child(sh)
+			for i in GameState.cat_shelf.size():
+				var sc: String = GameState.cat_shelf[i]
+				var sb := UITheme.button(String(WorldDB.CATS[sc]["name"]).trim_suffix(" cat").to_upper(), WorldDB.CATS[sc]["art"])
+				sb.name = "Shelf_%d" % i
+				sb.custom_minimum_size = Vector2(0, 30)
+				sb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+				sb.clip_text = true
+				sb.add_theme_font_size_override("font_size", 13)
+				sb.tooltip_text = "Off the shelf to the front of the line, to high-five or hire."
+				sb.pressed.connect(func(): GameState.shelf_take(i))
+				sh.add_child(sb)
 		var g := GridContainer.new()
 		g.name = "MachineKeeps"
 		g.columns = 2
@@ -196,15 +254,21 @@ func _rebuild() -> void:
 			kb.add_theme_color_override("font_color", GameState.cat_reward_color(coat))
 			kb.add_theme_color_override("font_pressed_color", UITheme.GOOD)
 			kb.tooltip_text = "%s: brings %s.\n%s" % [cd["name"], GameState.cat_reward_name(coat).to_lower(),
-				"The machine stops while one is at the front of the line, so you can hire it. Click to let the machine high-five it." if GameState.five_keep.has(coat)
-				else "Click to make the machine stop while one is at the front of the line, so you can hire it."]
+				"The machine sets these aside on its shelf. Click to let the machine high-five them." if GameState.five_keep.has(coat)
+				else "Click to have the machine set these aside on its shelf for you."]
 			kb.toggled.connect(func(on): GameState.set_five_keep(coat, on))
 			g.add_child(kb)
 	_extras.sep()
-	_extras.note("LURES (ONE ACTIVE)", UITheme.ACCENT)
+	var bt := GameState.run_boosts_text()
+	_extras.note(("YOUR NEXT RUN: %s (%d OF %d BOOSTS)." % [bt.to_upper(), int(GameState.run_boosts["meat"]) + int(GameState.run_boosts["salvage"]), Balance.CAT_BOOST_CAP]) if bt != ""
+		else "NO BOOSTS FOR YOUR NEXT RUN. SOME CATS BRING ONE (UP TO %d)." % Balance.CAT_BOOST_CAP, UITheme.GOOD if bt != "" else UITheme.TEXT_DIM)
+	_extras.sep()
+	_extras.note("LURES (ONE ACTIVE; A COAT'S LURE IS SOLD ONCE YOU HAVE MET IT)", UITheme.ACCENT)
 	for id in WorldDB.LURES:
 		var lu: Dictionary = WorldDB.LURES[id]
 		var owned := GameState.lures_owned.has(id)
+		if not owned and not GameState.lure_unlocked(id):
+			continue
 		var active: bool = GameState.active_lure == id
 		var label := String(lu["name"]).to_upper()
 		var b: Button
@@ -230,6 +294,16 @@ func _machine_state(q: Array) -> String:
 
 func _refresh() -> void:
 	var q: Array = GameState.cat_queue
+	# v0.9.50: the golden visitor, and the Cinder cat's offers
+	var gl := GameState.gold_left()
+	_gold.visible = gl > 0.0
+	if gl > 0.0:
+		_gold.text = "GOLDEN %s: x%d (%dS)" % [String(WorldDB.CATS[GameState.cat_gold["coat"]]["name"]).to_upper(), int(Balance.CAT_GOLD_MULT), int(ceil(gl))]
+	var choosing: bool = not q.is_empty() and String(WorldDB.CATS[q[0]]["pays"][0][0]) == "choice"
+	_five.visible = not choosing
+	_choice.visible = choosing
+	if choosing:
+		(_choice.get_node("Choice_keystone") as Button).disabled = not GameState.cat_keystone_left()
 	_count.text = "%d / %d WAITING" % [q.size(), GameState.cat_queue_cap()]
 	if q.size() >= GameState.cat_queue_cap():
 		_timer.text = "LINE IS FULL"
@@ -254,8 +328,8 @@ func _refresh() -> void:
 	var rare := false
 	for coat in GameState.cat_coming:
 		var ic := UITheme.icon_rect(WorldDB.CATS[coat]["art"], 24)
-		ic.tooltip_text = "%s: %s%s" % [WorldDB.CATS[coat]["name"], GameState.cat_reward_name(coat).to_lower(), "\n(worth the wait)" if String(WorldDB.CATS[coat]["group"]) == "rare" else ""]
-		if String(WorldDB.CATS[coat]["group"]) == "rare":
+		ic.tooltip_text = "%s: %s%s" % [WorldDB.CATS[coat]["name"], GameState.cat_reward_name(coat).to_lower(), "\n(worth the wait)" if bool(WorldDB.CATS[coat].get("rare", false)) else ""]
+		if bool(WorldDB.CATS[coat].get("rare", false)):
 			ic.modulate = Color(1.2, 1.1, 0.8)
 			rare = true
 		_coming.add_child(ic)
@@ -283,36 +357,38 @@ func _show_front() -> void:
 	_face = 0
 	_walk_dir = 0
 	_cat_name.text = GameState.cat_reward_name(coat)
+	_cat_name.clip_text = true
+	_cat_name.tooltip_text = "%s: %s" % [WorldDB.CATS[coat]["name"], GameState.cat_reward_name(coat).to_lower()]
+	_cat_name.mouse_filter = Control.MOUSE_FILTER_PASS
 	_cat_name.add_theme_color_override("font_color", GameState.cat_reward_color(coat))
 
 
-func _high_five() -> void:
-	var r := GameState.high_five()
-	if r.is_empty():
-		return
-	_cat.texture = Art.frame_texture(WorldDB.CATS[r["coat"]]["art"], 1)
-	_frame = 1
-	_anim = 0.35
-	Sfx.play("buy", -10.0, 0.25)
-	var col := GameState.cat_reward_color(r["coat"])
-	var l := UITheme.label(String(r.get("text", "")).to_upper(), UITheme.SIZE_SMALL, col)
-	l.clip_text = true
-	_log.add_child(l)
-	_log.move_child(l, 0)
-	while _log.get_child_count() > 4:
-		var last := _log.get_child(_log.get_child_count() - 1)
-		_log.remove_child(last)
-		last.queue_free()
+func _high_five(pick := "") -> void:
+	_show_reward(GameState.high_five(pick), "")
 
 
 ## v0.9.7: the machine high-fived a cat: the same bounce and log line as a high five of yours.
 func _on_machine(r: Dictionary) -> void:
 	if not is_inside_tree() or not is_visible_in_tree():
 		return
+	_show_reward(r, "MACHINE: ", false)
+
+
+## The paw-up frame, the bounce, the reward rising over the cat and a line in the log.
+func _show_reward(r: Dictionary, prefix: String, sound := true) -> void:
+	if r.is_empty():
+		return
 	_cat.texture = Art.frame_texture(WorldDB.CATS[r["coat"]]["art"], 1)
 	_frame = 1
 	_anim = 0.35
-	var l := UITheme.label("MACHINE: " + String(r.get("text", "")).to_upper(), UITheme.SIZE_SMALL, GameState.cat_reward_color(r["coat"]))
+	if sound:
+		Sfx.play("buy", -10.0, 0.25)
+	var col := Color("ffd060") if r.get("gold", false) else GameState.cat_reward_color(r["coat"])
+	_pop.text = String(r.get("text", "")).to_upper()
+	_pop.add_theme_color_override("font_color", col)
+	_pop.visible = true
+	_pop_t = 1.2
+	var l := UITheme.label(prefix + String(r.get("text", "")).to_upper(), UITheme.SIZE_SMALL, col)
 	l.clip_text = true
 	_log.add_child(l)
 	_log.move_child(l, 0)

@@ -11,7 +11,7 @@ signal wallet_changed                # v0.8.3: only amounts changed (Sprinkles, 
 signal notify(text: String, color: Color)
 signal cat_fived(res: Dictionary)          # v0.9.7: the High-Five Machine high-fived a cat
 
-const SAVE_PATH := "user://meatmaster_v0949_save.json"
+const SAVE_PATH := "user://meatmaster_v0950_save.json"
 ## v0.7.10: three save slots. Slot 1 is SAVE_PATH; slots 2 and 3 add "_2" and "_3" before ".json"
 ## (slot_path). The slot last played is remembered in Settings (save_slot).
 const SLOT_COUNT := 3
@@ -81,6 +81,12 @@ var five_acc := 0.0                  # v0.9.7: the High-Five Machine's progress 
 var five_on := true                  # (v0.9.29: always on once built; the coats it stops at are its only setting)
 var cat_coming: Array = []
 var _crew_kits_folded := 0           # v0.9.29: cats whose kit an older save carried (their parts stay in the stash)           # v0.9.29 (F2): the next CAT_COMING coats to arrive, rolled ahead so a rare one is something to wait for
+var cat_shelf: Array = []            # v0.9.50: cats the machine set aside for you (coats)
+var cats_met := {}                   # coat -> high fives so far (a coat's lure is sold once you have met it)
+var run_boosts := {"meat": 0, "salvage": 0}      # boosts cats brought for the next run
+var haul_avg := {}                   # what a run brings lately: "sold" Sprinkles and each material (a moving average)
+var haul_best := {}                  # the highest those averages have been: what the cats' amounts scale with
+var cat_gold := {}                   # a golden visitor: {coat, until}; gone when the time is up
 var five_keep: Array = []            # v0.9.8: coats it stops at (it waits while one is at the front)
 var _five_told := ""                 # (the coat it last said it stopped for, so it says so once)
 
@@ -377,6 +383,12 @@ func _reset_state() -> void:
 	five_acc = 0.0
 	five_on = true
 	five_keep = []
+	cat_shelf = []
+	cats_met = {}
+	run_boosts = {"meat": 0, "salvage": 0}
+	haul_avg = {}
+	haul_best = {}
+	cat_gold = {}
 	_five_told = ""
 	stats = _default_stats()
 	best_threat_at = {}
@@ -445,7 +457,7 @@ func save_game() -> void:
 		"smoker_cook": smoker_cook, "smoker_hold": smoker_hold, "loot_filter": loot_filter, "loot_rules": _loot_rules_save(),
 		"parked": parked, "destination": destination, "rep": rep, "fatigue": fatigue,
 		"rep_rewards_claimed": rep_rewards_claimed, "sell_acc": sell_acc, "sales_today": sales_today,
-		"cat_queue": cat_queue, "cat_coming": cat_coming, "cat_acc": cat_acc, "five_acc": five_acc, "five_on": five_on, "five_keep": five_keep, "stats": stats, "best_threat_at": best_threat_at,
+		"cat_queue": cat_queue, "cat_coming": cat_coming, "cat_acc": cat_acc, "five_acc": five_acc, "five_on": five_on, "five_keep": five_keep, "cat_shelf": cat_shelf, "cats_met": cats_met, "run_boosts": run_boosts, "haul_avg": haul_avg, "haul_best": haul_best, "stats": stats, "best_threat_at": best_threat_at,
 		"last_tick": last_tick, "in_run": in_run,
 		"mutagen": mutagen, "lane_blueprints": lane_blueprints, "loadouts": loadouts,
 		"custom_ads": custom_ads, "next_custom": next_custom, "showroom": showroom, "showroom_seen": showroom_seen,
@@ -529,6 +541,7 @@ func _set_aside(path: String) -> String:
 ## Saves from earlier versions, newest first: label, user folder, file, save version.
 ## Each version keeps its own user folder, so playing one never touches another.
 const OLD_SAVES := [
+	["v0.9.49", "MalevolentMeatMaster_v0949", "meatmaster_v0949_save.json", 3, 3],
 	["v0.9.48", "MalevolentMeatMaster_v0948", "meatmaster_v0948_save.json", 3, 3],
 	["v0.9.47", "MalevolentMeatMaster_v0947", "meatmaster_v0947_save.json", 3, 3],
 	["v0.9.46", "MalevolentMeatMaster_v0946", "meatmaster_v0946_save.json", 3, 3],
@@ -892,8 +905,10 @@ func _load_data(d: Dictionary) -> bool:
 		sb_raw.append(np if np != "" else str(pid))
 	set_blueprints = _valid_list(sb_raw, SetDB.PIECES, [])
 	recipes = _valid_list(d.get("recipes", []), WorldDB.RECIPES, recipes)
-	lures_owned = _valid_list(d.get("lures_owned", []), WorldDB.LURES, [])
-	active_lure = str(d.get("active_lure", ""))
+	# v0.9.50: a lure a coat; the three old ones were for the Persian, the Tabby and (GLOWING FISH) the Sphynx
+	var old_lures := {"lure_odd": "lure_hairless"}
+	lures_owned = _valid_list((d.get("lures_owned", []) if d.get("lures_owned", []) is Array else []).map(func(x): return old_lures.get(str(x), str(x))), WorldDB.LURES, [])
+	active_lure = str(old_lures.get(str(d.get("active_lure", "")), str(d.get("active_lure", ""))))
 	raw_meat = _lots(d.get("raw_meat", []))
 	sauced_meat = _lots(d.get("sauced_meat", []))
 	smoker = _lots(d.get("smoker", []))
@@ -951,6 +966,32 @@ func _load_data(d: Dictionary) -> bool:
 	cat_acc = float(d.get("cat_acc", 0.0))
 	five_acc = clampf(float(d.get("five_acc", 0.0)), 0.0, 1.0)
 	five_on = true                          # v0.9.29: the machine is always on once built
+	cat_shelf = []
+	for c in (d.get("cat_shelf", []) if d.get("cat_shelf", []) is Array else []):
+		if WorldDB.CATS.has(str(c)) and cat_shelf.size() < Balance.CAT_SHELF:
+			cat_shelf.append(str(c))
+	cats_met = {}
+	var met = d.get("cats_met", {})
+	for c in WorldDB.CATS:
+		if met is Dictionary and int(met.get(c, 0)) > 0:
+			cats_met[c] = int(met[c])
+	if cats_met.is_empty() and int((d.get("stats", {}) as Dictionary).get("cats", 0)) > 0:      # an older save: you have met the ten old coats
+		for c in WorldDB.CATS:
+			if not c in ["red", "cyclops"]:
+				cats_met[c] = 1
+	run_boosts = {"meat": 0, "salvage": 0}
+	var rb = d.get("run_boosts", {})
+	if rb is Dictionary:
+		for k in run_boosts:
+			run_boosts[k] = clampi(int(rb.get(k, 0)), 0, Balance.CAT_BOOST_CAP)
+	haul_avg = {}
+	haul_best = {}
+	for pair in [[haul_avg, d.get("haul_avg", {})], [haul_best, d.get("haul_best", {})]]:
+		if pair[1] is Dictionary:
+			for k in pair[1]:
+				if str(k) == "sold" or WorldDB.MATERIALS.has(str(k)):
+					pair[0][str(k)] = maxf(0.0, float(pair[1][k]))
+	cat_gold = {}
 	five_keep = []
 	for c in d.get("five_keep", []):
 		if WorldDB.CATS.has(String(c)) and not five_keep.has(String(c)):
@@ -2565,8 +2606,8 @@ func reset_loot_filter() -> void:
 ## any number of named ones (loot_filters_more), each a LootRules filter. Every source of loot uses
 ## one, by name: your runs ("mine"), the 8-Ball's ("eb") and the crew's trips ("crew").
 const MY_FILTER := "MY FILTER"
-const LOOT_SOURCES := ["mine", "eb", "crew"]
-const LOOT_SOURCE_NAMES := {"mine": "MY RUNS", "eb": "THE 8-BALL'S RUNS", "crew": "THE CREW'S TRIPS"}
+const LOOT_SOURCES := ["mine", "eb", "crew", "cats"]      # v0.9.50: a part a cat brings
+const LOOT_SOURCE_NAMES := {"mine": "MY RUNS", "eb": "THE 8-BALL'S RUNS", "crew": "THE CREW'S TRIPS", "cats": "PARTS FROM CATS"}
 var loot_rules_mine: Array = []
 var loot_filters_more: Array = []
 var filter_use := {"mine": MY_FILTER, "eb": MY_FILTER, "crew": MY_FILTER}
@@ -4214,6 +4255,8 @@ func buy_upgrade(id: String) -> bool:
 
 
 func buy_lure(id: String) -> bool:
+	if not WorldDB.LURES.has(id) or (not lures_owned.has(id) and not lure_unlocked(id)):
+		return false
 	if lures_owned.has(id):
 		active_lure = id if active_lure != id else ""
 		_reroll_coming()                                   # v0.9.29: a lure changes who's coming
@@ -7699,6 +7742,15 @@ func bank_run(result: Dictionary) -> void:
 				result["rival_fac"] = WorldDB.rival_of(turf)
 		var raw: Dictionary = result.get("raw", {})
 		var meat_m := econ_mult("meat")                                # v0.9.21: the Emporium's meat value
+		# v0.9.50: the cats' boosts are spent on this run
+		if not bool(result.get("gauntlet", false)) and run_boosts_text() != "":
+			result["boosts"] = run_boosts_text()
+			meat_m *= 1.0 + Balance.CAT_BOOST_MEAT * int(run_boosts["meat"])
+			var sv: Array = result.get("salvage", [])
+			for i in int(run_boosts["salvage"]):
+				sv.append(random_salvage(maxf(1.0, float(threat)), 0.0, dest))
+			result["salvage"] = sv
+			run_boosts = {"meat": 0, "salvage": 0}
 		for key in raw:
 			var e: Array = raw[key]
 			raw_meat.append({"cut": key.split("@")[0], "qty": int(e[0]), "value": snappedf(float(e[1]) * meat_m, 0.001), "fresh": 1.0})
@@ -7783,6 +7835,7 @@ func bank_run(result: Dictionary) -> void:
 		_leave_gauntlet()
 	result["lost_share"] = lost_share
 	result["sold"] = sell_all(now())             # v0.9.26: the run's smoked meat sells now; the result says what it made
+	_haul_seen(result)                           # v0.9.50: what a run brings, for the cats' amounts
 	result["overflow"] = _overflow_run           # v0.8.2: Sprinkles from what storage turned away
 	_overflow_run = 0
 	if run_feast != "":
@@ -7973,6 +8026,11 @@ func five_machine_running() -> bool:
 	return int(upgrades.get("five_machine", 0)) >= 1 and five_on
 
 
+## v0.9.50: the machine's high fives per cat that arrives, at its level.
+func five_machine_rate() -> float:
+	return float(Balance.FIVE_MACHINE_RATES[clampi(int(upgrades.get("five_machine", 0)) - 1, 0, Balance.FIVE_MACHINE_RATES.size() - 1)])
+
+
 ## v0.9.29: the machine has no off switch; the coats it stops at (five_keep) are its setting. Kept for old callers.
 func set_five_machine(_on: bool) -> void:
 	five_on = true
@@ -7983,7 +8041,7 @@ func five_kept() -> String:
 	if cat_queue.is_empty():
 		return ""
 	var c := String(cat_queue[0])
-	return c if five_keep.has(c) else ""
+	return c if five_keep.has(c) and cat_shelf.size() >= Balance.CAT_SHELF else ""      # v0.9.50: it only stops when the shelf is full
 
 
 ## Keep (or stop keeping) a coat: the machine waits while one is at the front of the line.
@@ -8002,7 +8060,7 @@ func set_five_keep(coat: String, keep: bool) -> void:
 func five_machine_next() -> float:
 	if not five_machine_running():
 		return 0.0
-	return maxf(0.0, (1.0 - five_acc) * cat_interval() / Balance.FIVE_MACHINE_RATE)
+	return maxf(0.0, (1.0 - five_acc) * cat_interval() / five_machine_rate())
 
 
 func cat_interval() -> float:
@@ -8010,14 +8068,17 @@ func cat_interval() -> float:
 
 
 func random_coat() -> String:
-	var lure_group := ""
+	var lure_coat := ""
 	if active_lure != "" and WorldDB.LURES.has(active_lure):
-		lure_group = WorldDB.LURES[active_lure]["coat"]
+		lure_coat = WorldDB.LURES[active_lure]["coat"]
 	var total := 0.0
 	var w := {}
+	var rare := cat_rare_mult()
 	for c in WorldDB.CATS:
 		var cw: float = WorldDB.CATS[c]["weight"]
-		if WorldDB.CATS[c]["group"] == lure_group:
+		if bool(WorldDB.CATS[c].get("rare", false)):
+			cw *= rare                           # v0.9.50: rare coats grow likelier as you go deeper
+		if c == lure_coat:
 			cw *= Balance.LURE_WEIGHT
 		w[c] = cw
 		total += cw
@@ -8029,105 +8090,273 @@ func random_coat() -> String:
 	return "short"
 
 
-## v0.6.10: what a cat brings, for its label ("SCRAP METAL", "MUTAGEN" ...).
-static func cat_reward_name(coat: String) -> String:
-	var cd: Dictionary = WorldDB.CATS.get(coat, {})
-	match String(cd.get("reward", "")):
+## v0.9.50: how much likelier the rare coats are at your best threat.
+func cat_rare_mult() -> float:
+	return minf(Balance.CAT_RARE_MAX, 1.0 + float(stats.get("best_threat", 0)) * Balance.CAT_RARE_PER_THREAT)
+
+
+func lure_unlocked(id: String) -> bool:
+	return WorldDB.LURES.has(id) and int(cats_met.get(String(WorldDB.LURES[id]["coat"]), 0)) > 0
+
+
+static func _pay_name(pay: Array) -> String:
+	var o: Dictionary = pay[2]
+	match String(pay[0]):
 		"cash": return "SPRINKLES"
-		"mat": return String(WorldDB.MATERIALS[cd.get("mat", "scrap")]["name"]).to_upper()
-		"ingredient": return "INGREDIENT"
-		"rare_ingredient": return "RARE INGREDIENT"
-		"shards": return "FAVOR"                 # v0.9.26 (Blueprint Shards before)
-		"mutagen": return "CHEMICALS"            # v0.9.26 (Mutagen before)
+		"mat": return String(WorldDB.MATERIALS[o.get("mat", "scrap")]["name"]).to_upper()
+		"ingredient": return "INGREDIENTS"
+		"rare_ingredient": return "RARE INGREDIENTS"
+		"favor": return "FAVOR"
+		"shards": return "SHARDS"
 		"exomat": return "EXOTIC MATERIAL"
-		"keystone": return "A KEYSTONE"
+		"part": return "A PART"
+		"boost": return "MEAT BOOST" if String(o.get("boost", "")) == "meat" else "SALVAGE BOOST"
+		"choice": return "PICK OF THREE"
 	return "?"
 
 
-static func cat_reward_color(coat: String) -> Color:
-	var cd: Dictionary = WorldDB.CATS.get(coat, {})
-	match String(cd.get("reward", "")):
+## What a coat can bring, for its label: "SCRAP METAL OR SPRINKLES".
+static func cat_reward_name(coat: String) -> String:
+	var names := []
+	for pay in WorldDB.CATS.get(coat, {}).get("pays", []):
+		var n := _pay_name(pay)
+		if not names.has(n):
+			names.append(n)
+	return " / ".join(PackedStringArray(names)) if not names.is_empty() else "?"
+
+
+static func _pay_color(pay: Array) -> Color:
+	match String(pay[0]):
 		"cash": return UITheme.CASH
-		"mat": return Color(WorldDB.MATERIALS[cd.get("mat", "scrap")]["color"])
+		"mat": return Color(WorldDB.MATERIALS[(pay[2] as Dictionary).get("mat", "scrap")]["color"])
 		"rare_ingredient": return Color("ffd060")
-		"shards": return UITheme.ACCENT
-		"mutagen": return UITheme.MUTAGEN
+		"favor", "shards": return UITheme.ACCENT
 		"exomat": return Color("ffb347")
-		"keystone": return Color("ff5a2a")
+		"part": return Color("9fd0ff")
+		"boost": return UITheme.GOOD
+		"choice": return Color("ff5a2a")
 	return Color("e08aa5")
 
 
-## Pops the front cat; returns {coat, kind, amount, id, text}.
-func high_five() -> Dictionary:
-	if cat_queue.is_empty():
-		return {}
-	var coat: String = cat_queue.pop_front()
-	stats["cats"] = int(stats["cats"]) + 1
-	var res := {"coat": coat}
-	var cd: Dictionary = WorldDB.CATS[coat]
-	match cd["reward"]:
+static func cat_reward_color(coat: String) -> Color:
+	var pays: Array = WorldDB.CATS.get(coat, {}).get("pays", [])
+	return _pay_color(pays[0]) if not pays.is_empty() else Color("e08aa5")
+
+
+## What a run brings: a moving average of the Sprinkles its meat sold for and of each material it banked,
+## and the highest that average has been. The cats' amounts are a share of the highest (so they keep pace
+## with you and never drop).
+func _haul_seen(result: Dictionary) -> void:
+	if not bool(result.get("extracted", false)) or bool(result.get("gauntlet", false)):
+		return
+	var seen := {"sold": float(result.get("sold", 0))}
+	var mg: Dictionary = result.get("mats", {})
+	for m in WorldDB.MATERIALS:
+		seen[m] = float(mg.get(m, 0.0))
+	for k in seen:
+		haul_avg[k] = float(seen[k]) if not haul_avg.has(k) else lerpf(float(haul_avg[k]), float(seen[k]), 0.3)
+		haul_best[k] = maxf(float(haul_best.get(k, 0.0)), float(haul_avg[k]))
+
+
+## One common cat's worth of a thing ("sold" for Sprinkles, or a material), before the hand's bonus.
+func cat_unit(key: String) -> float:
+	var t := float(stats["best_threat"])
+	var floor_amt := (Balance.CAT_CASH_BASE + Balance.CAT_CASH_PER_BEST_THREAT * t) if key == "sold" else (1.5 + t / 10.0)
+	return maxf(floor_amt, Balance.CAT_SHARE * float(haul_best.get(key, 0.0)))
+
+
+func _cat_count(base: float, per_threat: float, mult: float) -> int:
+	return maxi(1, int(round((base + float(stats["best_threat"]) / per_threat) * mult)))
+
+
+## A boost for the next run (false when you hold CAT_BOOST_CAP already).
+func add_run_boost(kind: String) -> bool:
+	if not run_boosts.has(kind) or int(run_boosts["meat"]) + int(run_boosts["salvage"]) >= Balance.CAT_BOOST_CAP:
+		return false
+	run_boosts[kind] = int(run_boosts[kind]) + 1
+	return true
+
+
+func run_boosts_text() -> String:
+	var bits := []
+	if int(run_boosts["meat"]) > 0:
+		bits.append("+%d%% meat value" % int(round(int(run_boosts["meat"]) * Balance.CAT_BOOST_MEAT * 100.0)))
+	if int(run_boosts["salvage"]) > 0:
+		bits.append("+%d part%s" % [int(run_boosts["salvage"]), "" if int(run_boosts["salvage"]) == 1 else "s"])
+	return ", ".join(PackedStringArray(bits))
+
+
+## A part from a cat: salvage rolled at your best threat (Malevolent when asked), through the loot
+## filter set for the cats. Returns the reward's fields.
+func _cat_part(malevolent: bool) -> Dictionary:
+	var t := maxf(1.0, float(stats["best_threat"]))
+	var it := random_salvage(t, 2.0)
+	if malevolent:
+		var q := 4
+		it = make_item(String(it["base"]), q, roll_affixes(q, {}), roll_behavior(q))
+		it["found"] = true
+	var gains := {"n": 0, "mats": {}, "mat_total": 0, "shards": 0, "mutagen": 0}
+	_remember_loot([it], "cats")
+	if malevolent or loot_take(it, "cats", gains):
+		stash.append(it)
+		return {"kind": "part", "uid": int(it["uid"]), "amount": 1, "text": "%s" % item_name(it)}
+	_add_gains(gains, _scrap_gains(it, "cats: loot filter"))
+	return {"kind": "part", "amount": 0, "text": "%s (scrapped by your filter)" % item_name(it)}
+
+
+## Pay one entry of a coat's table. mult: the hand's bonus, a golden cat's ten, both.
+func _cat_pay(pay: Array, mult: float, pick := "") -> Dictionary:
+	var o: Dictionary = pay[2]
+	var x := float(o.get("x", 1.0)) * mult
+	match String(pay[0]):
 		"cash":
-			var amt := int(round((Balance.CAT_CASH_BASE + Balance.CAT_CASH_PER_BEST_THREAT * int(stats["best_threat"])) * rng.randf_range(0.8, 1.4)))
+			var amt := maxi(1, int(round(cat_unit("sold") * x * rng.randf_range(0.8, 1.25))))
 			cash += amt
 			book("cash", amt, "cats")
 			stats["cat_cash"] = int(stats.get("cat_cash", 0)) + amt
-			res.merge({"kind": "cash", "amount": amt, "text": "+" + UITheme.money(amt)})
+			return {"kind": "cash", "amount": amt, "text": "+" + UITheme.money(amt)}
 		"mat":
-			# v0.6.10: each material has its own cat (scrap, chemicals, mutant bits)
-			var m: String = cd.get("mat", "scrap")
-			var n := rng.randi_range(1, 2)
-			add_mat(m, n, true, "cats")
-			res.merge({"kind": "mat", "id": m, "amount": n, "text": "+%d %s" % [n, WorldDB.MATERIALS[m]["name"]]})
-		"rare_ingredient":
-			var rares := []
-			for k in WorldDB.INGREDIENTS:
-				if WorldDB.INGREDIENTS[k].get("rare", false):
-					rares.append(k)
-			var ri: String = rares[rng.randi_range(0, rares.size() - 1)]
-			add_ingredient(ri, 1, true, "cats")
-			res.merge({"kind": "ingredient", "id": ri, "amount": 1, "text": "+1 %s" % WorldDB.INGREDIENTS[ri]["name"]})
-		"shards":                        # v0.9.26: favor with the faction the truck is parked at (the lowest-reputation one when none)
-			var sn := int(round(rng.randi_range(Balance.CAT_SHARDS_MIN, Balance.CAT_SHARDS_MAX) * econ_mult("shards")))   # v0.9.21
-			var sf := _gain_shards(sn, "cats", "")
-			res.merge({"kind": "shards", "amount": sn, "text": "+%d favor with %s" % [sn, WorldDB.FACTIONS[sf]["name"] if sf != "" else "nobody"]})
-		"mutagen":                       # v0.9.26: Chemicals
-			_gain_mutagen(Balance.CAT_MUTAGEN, "cats")
-			res.merge({"kind": "mutagen", "amount": Balance.CAT_MUTAGEN * Balance.MUTAGEN_CHEM, "text": "+%d Chemicals" % (Balance.CAT_MUTAGEN * Balance.MUTAGEN_CHEM)})
-		"exomat":                        # v0.9.7: one of the seven exotic materials, at random
-			var xm: String = ExoticDB.MAT_ORDER[rng.randi_range(0, ExoticDB.MAT_ORDER.size() - 1)]
-			var xn := rng.randi_range(Balance.CAT_EXO_MIN, Balance.CAT_EXO_MAX)
-			exo_mats[xm] = int(exo_mats.get(xm, 0)) + xn
-			book(xm, xn, "cats")
-			res.merge({"kind": "exomat", "id": xm, "amount": xn, "text": "+%d %s" % [xn, ExoticDB.MATERIALS[xm]["name"]]})
-		"keystone":                      # v0.9.7: a keystone, rolled like one from salvage (threat 15 at least)
-			# v0.9.21: one you don't own yet; with every keystone owned it brings exotic material instead
-			var kt := maxi(int(stats["best_threat"]), 15)
-			var it := random_keystone(kt, true)
-			if it.is_empty():
-				var missing := ItemDB.KEYSTONES.keys().filter(func(k): return not owned_keystones().has(k))
-				if not missing.is_empty():
-					var any: String = missing[rng.randi_range(0, missing.size() - 1)]
-					it = roll_part("key_" + any, kt * Balance.SALVAGE_QUALITY_PER_THREAT + 2.0, salvage_max_quality(kt))
-					it["found"] = true
-			if not it.is_empty():
-				stash.append(it)
-				res.merge({"kind": "keystone", "id": String(it["base"]), "amount": 1, "uid": int(it["uid"]), "text": "Keystone: %s!" % item_name(it)})
-				notify.emit("An Eldritch cat brought a keystone: %s! It's in your stash." % item_name(it), Color("ff5a2a"))
-				_commit()
-			else:
-				var xm: String = ExoticDB.MAT_ORDER[rng.randi_range(0, ExoticDB.MAT_ORDER.size() - 1)]
-				var xn := rng.randi_range(Balance.CAT_EXO_MIN, Balance.CAT_EXO_MAX) * 2
-				exo_mats[xm] = int(exo_mats.get(xm, 0)) + xn
-				book(xm, xn, "cats")
-				res.merge({"kind": "exomat", "id": xm, "amount": xn, "text": "+%d %s (every keystone is yours)" % [xn, ExoticDB.MATERIALS[xm]["name"]]})
-		_:
+			var m: String = o.get("mat", "scrap")
+			var n := maxi(1, int(round(cat_unit(m) * x * rng.randf_range(0.8, 1.25))))
+			add_mat(m, n, true, "cats")              # (over the cap it is sold for Sprinkles, as everywhere)
+			return {"kind": "mat", "id": m, "amount": n, "text": "+%d %s" % [n, WorldDB.MATERIALS[m]["name"]]}
+		"ingredient":
 			var ing: String = WorldDB.COMMON_INGREDIENTS[rng.randi_range(0, WorldDB.COMMON_INGREDIENTS.size() - 1)]
-			add_ingredient(ing, 1, true, "cats")
-			res.merge({"kind": "ingredient", "id": ing, "amount": 1, "text": "+1 %s" % WorldDB.INGREDIENTS[ing]["name"]})
+			var n := _cat_count(1.0, 15.0, x)
+			add_ingredient(ing, n, true, "cats")
+			return {"kind": "ingredient", "id": ing, "amount": n, "text": "+%d %s" % [n, WorldDB.INGREDIENTS[ing]["name"]]}
+		"rare_ingredient":
+			var rares := WorldDB.INGREDIENTS.keys().filter(func(k): return WorldDB.INGREDIENTS[k].get("rare", false))
+			var ri: String = rares[rng.randi_range(0, rares.size() - 1)]
+			var n := _cat_count(1.0, 30.0, x)
+			add_ingredient(ri, n, true, "cats")
+			return {"kind": "ingredient", "id": ri, "amount": n, "text": "+%d %s" % [n, WorldDB.INGREDIENTS[ri]["name"]]}
+		"favor":
+			var sn := int(round(_cat_count(2.0, 5.0, x) * econ_mult("shards")))
+			var sf := _gain_shards(sn, "cats", "")
+			return {"kind": "shards", "amount": sn, "text": "+%d favor with %s" % [sn, WorldDB.FACTIONS[sf]["name"] if sf != "" else "nobody"]}
+		"shards":
+			var n := _cat_count(2.0, 5.0, x)
+			shards += n
+			book("shards", n, "cats")
+			return {"kind": "bshards", "amount": n, "text": "+%d Blueprint Shards" % n}
+		"exomat":
+			var xm: String = ExoticDB.MAT_ORDER[rng.randi_range(0, ExoticDB.MAT_ORDER.size() - 1)]
+			var xn := maxi(1, int(round((rng.randi_range(Balance.CAT_EXO_MIN, Balance.CAT_EXO_MAX) + float(stats["best_threat"]) / 15.0) * x)))
+			add_exo_mat(xm, xn, "cats")
+			return {"kind": "exomat", "id": xm, "amount": xn, "text": "+%d %s" % [xn, ExoticDB.MATERIALS[xm]["name"]]}
+		"part":
+			return _cat_part(false)
+		"boost":
+			var b := String(o.get("boost", "meat"))
+			var got := 0
+			for i in maxi(1, int(round(mult / Balance.CAT_HAND)) if mult >= Balance.CAT_GOLD_MULT else 1):
+				if add_run_boost(b):
+					got += 1
+			if got == 0:                             # full: Sprinkles instead
+				var r := _cat_pay(["cash", 1, {"x": 2.0}], mult)
+				r["text"] = String(r["text"]) + " (boosts are full)"
+				return r
+			return {"kind": "boost", "id": b, "amount": got, "text": ("NEXT RUN: +%d%% meat value" % int(round(Balance.CAT_BOOST_MEAT * 100.0 * got))) if b == "meat" else "NEXT RUN: +%d part%s" % [got, "" if got == 1 else "s"]}
+		"choice":
+			if not pick in WorldDB.CAT_CHOICES:
+				pick = "keystone" if cat_keystone_left() else "exopile"
+			if pick == "keystone" and not cat_keystone_left():
+				pick = "exopile"
+			match pick:
+				"keystone":
+					var kt := maxi(int(stats["best_threat"]), 15)
+					var it := random_keystone(kt, true)
+					if it.is_empty():
+						var missing := ItemDB.KEYSTONES.keys().filter(func(k): return not owned_keystones().has(k))
+						var any: String = missing[rng.randi_range(0, missing.size() - 1)]
+						it = roll_part("key_" + any, kt * Balance.SALVAGE_QUALITY_PER_THREAT + 2.0, salvage_max_quality(kt))
+						it["found"] = true
+					stash.append(it)
+					notify.emit("A Cinder cat brought a keystone: %s! It's in your stash." % item_name(it), Color("ff5a2a"))
+					return {"kind": "keystone", "id": String(it["base"]), "amount": 1, "uid": int(it["uid"]), "text": "Keystone: %s!" % item_name(it)}
+				"malevolent":
+					var r := _cat_part(true)
+					notify.emit("A Cinder cat brought a Malevolent part: %s. It's in your stash." % String(r["text"]), Color("ff5a2a"))
+					return r
+				_:
+					var xm: String = ExoticDB.MAT_ORDER[rng.randi_range(0, ExoticDB.MAT_ORDER.size() - 1)]
+					var xn := maxi(6, int(round((6.0 + float(stats["best_threat"]) / 3.0) * mult)))
+					add_exo_mat(xm, xn, "cats")
+					return {"kind": "exomat", "id": xm, "amount": xn, "text": "+%d %s" % [xn, ExoticDB.MATERIALS[xm]["name"]]}
+	return {}
+
+
+## Whether a keystone you don't own is left for the Cinder cat to bring.
+func cat_keystone_left() -> bool:
+	return ItemDB.KEYSTONES.keys().any(func(k): return not owned_keystones().has(k))
+
+
+func _cat_roll(coat: String, pick: String) -> Array:
+	var pays: Array = WorldDB.CATS[coat]["pays"]
+	for pay in pays:                                 # (a test, or the Cinder cat's buttons, names the entry)
+		if pick != "" and (String(pay[0]) == pick or String((pay[2] as Dictionary).get("mat", "")) == pick or String((pay[2] as Dictionary).get("boost", "")) == pick):
+			return pay
+	var total := 0.0
+	for pay in pays:
+		total += float(pay[1])
+	var r := rng.randf() * total
+	for pay in pays:
+		r -= float(pay[1])
+		if r <= 0.0:
+			return pay
+	return pays[0]
+
+
+## Pops the front cat; returns {coat, kind, amount, id, text}. A high five of your own pays CAT_HAND
+## times the machine's. pick: an entry of the coat's table by kind (the Cinder cat's choice; tests).
+func high_five(pick := "", machine := false) -> Dictionary:
+	if cat_queue.is_empty():
+		return {}
+	var coat: String = cat_queue.pop_front()
+	var res := _cat_reward(coat, pick, 1.0 if machine else Balance.CAT_HAND)
+	return res
+
+
+func _cat_reward(coat: String, pick: String, mult: float) -> Dictionary:
+	stats["cats"] = int(stats["cats"]) + 1
+	cats_met[coat] = int(cats_met.get(coat, 0)) + 1
+	var res := {"coat": coat}
+	res.merge(_cat_pay(_cat_roll(coat, pick if pick in WorldDB.CAT_CHOICES or pick == "" else pick), mult, pick))
 	_note("CAT", "high five %s: %s" % [coat, res.get("text", "")])
+	if String(res.get("kind", "")) in ["part", "keystone"]:
+		_commit()
 	kitchen_changed.emit()             # v0.8.3: the cat queue and amounts, not the whole hub
 	wallet_changed.emit()
 	return res
+
+
+## v0.9.50: the golden visitor. It is worth CAT_GOLD_MULT high fives and leaves when its time is up.
+func gold_left() -> float:
+	if cat_gold.is_empty():
+		return 0.0
+	return maxf(0.0, float(cat_gold["until"]) - now())
+
+
+func high_five_gold() -> Dictionary:
+	if gold_left() <= 0.0:
+		cat_gold = {}
+		return {}
+	var coat := String(cat_gold["coat"])
+	cat_gold = {}
+	var res := _cat_reward(coat, "", Balance.CAT_GOLD_MULT * Balance.CAT_HAND)
+	res["gold"] = true
+	return res
+
+
+## A cat off the shelf goes to the front of the line, for you to high-five or hire.
+func shelf_take(i: int) -> void:
+	if i < 0 or i >= cat_shelf.size():
+		return
+	cat_queue.insert(0, cat_shelf[i])
+	cat_shelf.remove_at(i)
+	kitchen_changed.emit()
+	_commit()
 
 
 # ======================================================================= v0.7.0: the cat crew
@@ -8542,7 +8771,7 @@ func crew_expect(coat: String, dest: String, threat: int, kills: int, trait_id :
 	var elite := minf(0.95, (Balance.ELITE_CHANCE_BASE + Balance.ELITE_CHANCE_PER_THREAT * tf) / share)
 	var meat := Balance.MEAT_DROP_CHANCE * (1.0 + float(perk.get("meat", 0.0)) + float(trd.get("meat", 0.0))) / share
 	var taper := gear_taper(tf)
-	var crate := minf(Balance.SALVAGE_CHANCE_MAX, Balance.SALVAGE_DROP_CHANCE + Balance.SALVAGE_CHANCE_PER_THREAT * tf) * taper / share * (1.0 + float(trd.get("crates", 0.0)))
+	var crate := minf(Balance.SALVAGE_CHANCE_MAX, Balance.SALVAGE_DROP_CHANCE + Balance.SALVAGE_CHANCE_PER_THREAT * tf) * taper / share * (1.0 + float(trd.get("crates", 0.0)) + float(perk.get("crates", 0.0)))
 	return {"cuts": int(round(kills * ((1.0 - elite) * meat + elite * 2.0))),
 			"crates": kills * ((1.0 - elite) * crate + elite * minf(1.0, taper))}
 
@@ -8667,7 +8896,7 @@ func crew_haul(coat: String, dest_id: String, threat: int, kills: int, r: Random
 	var ing_total := 0.0
 	for k in ing_w:
 		ing_total += float(ing_w[k])
-	var crate_chance := minf(Balance.SALVAGE_CHANCE_MAX, Balance.SALVAGE_DROP_CHANCE + Balance.SALVAGE_CHANCE_PER_THREAT * tf) * taper * lm * (1.0 + float(trd.get("crates", 0.0)))
+	var crate_chance := minf(Balance.SALVAGE_CHANCE_MAX, Balance.SALVAGE_DROP_CHANCE + Balance.SALVAGE_CHANCE_PER_THREAT * tf) * taper * lm * (1.0 + float(trd.get("crates", 0.0)) + float(perk.get("crates", 0.0)))
 	var key_chance := keystone_chance(threat) * (1.0 + float(perk.get("keys", 0.0)))     # v0.9.7: the Eldritch cat's knack
 	var exo_mult := 1.0 + float(perk.get("exo", 0.0))                                   # and the Hoarder's
 	var out := {"kills": kills, "elites": 0, "raw": {}, "mats": {}, "ingredients": {}, "salvage": [], "mutagen": 0, "rep_weight": 0.0, "exo": {}}
@@ -9153,14 +9382,26 @@ func _tick_systems(dt: float, t: float) -> void:
 			cat_queue.append(cat_coming.pop_front())           # v0.9.29: the cat that was coming
 			_fill_coming()
 			cat_acc -= 1.0
+			if cat_gold.is_empty() and dt < 5.0 and rng.randf() < Balance.CAT_GOLD_CHANCE:      # v0.9.50: a golden visitor (never while you are away)
+				var commons := WorldDB.CATS.keys().filter(func(c): return not bool(WorldDB.CATS[c].get("rare", false)))
+				cat_gold = {"coat": commons[rng.randi_range(0, commons.size() - 1)], "until": now() + Balance.CAT_GOLD_SECONDS}
+				notify.emit("A golden %s is at the counter for a minute: worth %d high fives." % [String(WorldDB.CATS[cat_gold["coat"]]["name"]).to_lower(), int(Balance.CAT_GOLD_MULT)], Color("ffd060"))
+				kitchen_changed.emit()
 	else:
 		cat_acc = 0.0
 	# v0.9.7: the High-Five Machine high-fives the cat on the counter, at half the rate cats arrive
+	if not cat_gold.is_empty() and gold_left() <= 0.0:
+		cat_gold = {}
+		kitchen_changed.emit()
 	if five_machine_running():
-		five_acc += dt * Balance.FIVE_MACHINE_RATE / cat_interval()
+		five_acc += dt * five_machine_rate() / cat_interval()
 		while five_acc >= 1.0 and not cat_queue.is_empty() and five_kept() == "":
+			if five_keep.has(String(cat_queue[0])):      # v0.9.50: a coat you keep goes on the shelf, and the line moves on
+				cat_shelf.append(cat_queue.pop_front())
+				kitchen_changed.emit()
+				continue
 			five_acc -= 1.0
-			var fr := high_five()
+			var fr := high_five("", true)
 			if not fr.is_empty():
 				fr["machine"] = true
 				cat_fived.emit(fr)
@@ -9168,7 +9409,7 @@ func _tick_systems(dt: float, t: float) -> void:
 		if kept != "" and _five_told != kept:
 			_five_told = kept
 			var cn := String(WorldDB.CATS[kept]["name"])
-			notify.emit("The High-Five Machine stopped: %s %s is at the front of the line. Hire it or high-five it yourself to start the machine again." % ["an" if "aeiou".contains(cn.left(1).to_lower()) else "a", cn], UITheme.ACCENT)
+			notify.emit("The High-Five Machine stopped: its shelf is full and %s %s is at the front of the line. Hire it or high-five it yourself to start the machine again." % ["an" if "aeiou".contains(cn.left(1).to_lower()) else "a", cn], UITheme.ACCENT)
 		elif kept == "":
 			_five_told = ""
 		if cat_queue.is_empty() or kept != "":

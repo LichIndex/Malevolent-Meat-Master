@@ -16,8 +16,9 @@ FRAME = (300, 256)
 # sheet order, left to right, top to bottom
 LOOKS = ["orange", "white", "siamese", "blue", "green", "red", "sphynx", "veined", "cyclops", "purple", "flame", "ghost"]
 COATS = {"short": "orange", "long": "white", "calico": "siamese", "tuxedo": "blue", "glow": "green", "hairless": "sphynx",
-         "radiant": "veined", "mutant": "purple", "eldritch": "flame", "hoarder": "ghost"}
-SPARE = ["red", "cyclops"]
+         "radiant": "veined", "mutant": "purple", "eldritch": "flame", "hoarder": "ghost",
+         "red": "red", "cyclops": "cyclops"}      # v0.9.50: the two spare cats are coats now
+SPARE = []
 # where touching cats are parted: (from, to, at) as fractions of the sheet
 CUTS = {"sit": {"h": [(0.0, 1.0, 0.6475)], "v": [(0.64, 1.0, 0.4915), (0.64, 1.0, 0.7365)]},
         "five": {"h": [(0.0, 1.0, 0.652)], "v": [(0.64, 1.0, 0.487), (0.64, 1.0, 0.735)]}}
