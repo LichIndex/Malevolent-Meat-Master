@@ -128,8 +128,7 @@ func _build() -> void:
 		var key := UITheme.label("%d" % (i + 1), UITheme.SIZE_SMALL, UITheme.TEXT_DIM)
 		row.add_child(key)
 		_words.append(key)
-		var icon := UITheme.icon_rect("icon_fuel", 22)
-		icon.modulate = t["color"]
+		var icon := UITheme.icon_rect(FuelDB.icon_of(String(t.get("fuel", ""))), 26)      # v0.9.58: the fuel's own icon, in its own colours (it was one icon, tinted)
 		row.add_child(icon)
 		var bar := PixelBar.new()
 		bar.custom_minimum_size = Vector2(150, 20)
@@ -478,7 +477,7 @@ func _process(delta: float) -> void:
 		r["label"].text = "%s %d" % [r["name"], int(th.fuel[i])]
 		r["label"].add_theme_color_override("font_color", UITheme.TEXT if on else UITheme.TEXT_DIM)
 		# v0.9.22: the small HUD has no key label, so the fuel icon carries the selection (bright vs dimmed)
-		r["icon"].modulate = Color(r["color"]) if on or not Settings.hud_small else Color(r["color"]).darkened(0.45)
+		r["icon"].modulate = Color.WHITE if on or not Settings.hud_small else Color(0.45, 0.45, 0.45)
 	_heat_bar.set_values(th.heat, th.heat_cap)
 	_heat_bar.flash = th.overheated() or th.locked_out()
 	_heat_bar.fill_color = Color("ff3a2a") if th.warm() else Color("ff8a1f")

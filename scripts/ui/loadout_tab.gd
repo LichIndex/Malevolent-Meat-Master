@@ -334,7 +334,7 @@ func _refresh_slots() -> void:
 		var fuel: String = t["fuel"]
 		var label := "TANK %d: %s" % [i + 1, "(EMPTY)" if fuel == "" else String(FuelDB.FUELS[fuel]["name"])]
 		var sel := {"kind": "tank", "mount": i}
-		var b := _slots.list_button(label, "icon_fuel", FuelDB.color_of(fuel) if fuel != "" else UITheme.TEXT_DIM, _select.bind(sel), _is_sel(sel))
+		var b := _slots.list_button(label, FuelDB.icon_of(fuel), FuelDB.color_of(fuel) if fuel != "" else UITheme.TEXT_DIM, _select.bind(sel), _is_sel(sel))
 		b.tooltip_text = "Tank mount %d" % (i + 1)
 	var asel := {"kind": "armor"}
 	_slots.list_button("ARMOR: " + String(ItemDB.ARMORS[GameState.armor_id]["name"]), "icon_armor", UITheme.TEXT, _select.bind(asel), _is_sel(asel))
@@ -775,7 +775,7 @@ func _set_pieces_equipped(sid: String) -> int:
 func _tank_details(mount: int) -> void:
 	var t: Dictionary = GameState.tanks[mount]
 	var fuel: String = t["fuel"]
-	_details.header("Tank mount %d" % (mount + 1), FuelDB.color_of(fuel) if fuel != "" else UITheme.TEXT_DIM, "icon_fuel",
+	_details.header("Tank mount %d" % (mount + 1), FuelDB.color_of(fuel) if fuel != "" else UITheme.TEXT_DIM, FuelDB.icon_of(fuel),
 		"empty" if fuel == "" else String(FuelDB.FUELS[fuel]["tank"]))
 	var lo := GameState.compute_loadout()
 	for prof in lo["tanks"]:
@@ -792,7 +792,7 @@ func _tank_details(mount: int) -> void:
 	for fid in GameState.built_fuels():
 		if fid == fuel:
 			continue
-		_details.action("LOAD " + String(FuelDB.FUELS[fid]["name"]).to_upper(), {}, _load_fuel.bind(mount, fid))
+		_details.action("LOAD " + String(FuelDB.FUELS[fid]["name"]).to_upper(), {}, _load_fuel.bind(mount, fid), true, FuelDB.icon_of(fid))
 	if mount > 0 and fuel != "":
 		_details.action("EMPTY THIS MOUNT", {}, _load_fuel.bind(mount, ""))
 	if GameState.built_fuels().size() <= 1:

@@ -33,7 +33,7 @@ func _ready() -> void:
 		var img := tex.get_image()
 		if not img.has_mipmaps() or img.get_pixel(0, 0).a > 0.05:
 			bad.append(id + " (mipmaps or corner)")
-	check(icons == 58 and bad.is_empty(), "58 icons at 96 px with mipmaps and clear corners (%d; %s)" % [icons, str(bad)])
+	check(icons == 65 and bad.is_empty(), "65 icons (58, and v0.9.58's seven fuels) at 96 px with mipmaps and clear corners (%d; %s)" % [icons, str(bad)])
 	for pair in [["ui_button_normal", 36], ["ui_button_hover", 36], ["ui_button_pressed", 36], ["ui_button_disabled", 36], ["ui_panel", 54], ["ui_slot", 42], ["ui_spot", 36], ["ui_inset", 30], ["ui_tooltip", 30], ["ui_cursor", 34]]:
 		var t := Art.texture(String(pair[0]))
 		check(t != null and t.get_width() == int(pair[1]) and t.get_height() == int(pair[1]), "%s keeps its %d px" % [pair[0], pair[1]])

@@ -37,6 +37,11 @@ const STILL_LEVEL_COST := {"cash": [150, 1.8], "chem": 5}
 const TANK_LEVEL_COST := {"cash": [120, 1.75], "scrap": 5}
 
 
+## v0.9.58: every fuel has its own icon (its container); a tank with no fuel is a plain jerrycan.
+static func icon_of(fuel_id: String) -> String:
+	return "icon_" + fuel_id if FUELS.has(fuel_id) else "icon_fuel"
+
+
 static func color_of(fuel_id: String) -> Color:
 	if FUELS.has(fuel_id):
 		return Color(FUELS[fuel_id]["color"])

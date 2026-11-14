@@ -466,7 +466,7 @@ func _still_panel(i: int) -> void:
 	var fd: Dictionary = FuelDB.FUELS[fid]
 	var lvl := int(p["level"])
 	var tl := int(p["tank_level"])
-	_panel.header(fd["still"], FuelDB.color_of(fid), "icon_still", "%s · still lv %d/%d · tank lv %d/%d" % [fd["name"], lvl, Balance.STILL_MAX_LEVEL, tl, Balance.TANK_LEVEL_MAX])
+	_panel.header(fd["still"], FuelDB.color_of(fid), FuelDB.icon_of(fid), "%s · still lv %d/%d · tank lv %d/%d" % [fd["name"], lvl, Balance.STILL_MAX_LEVEL, tl, Balance.TANK_LEVEL_MAX])
 	_panel.note(String(fd["desc"]).to_upper())
 	var att_regen := 0.0
 	for a in p["attach"]:
