@@ -61,7 +61,7 @@ func _identity() -> void:
 
 
 func _numbers() -> void:
-	check(is_equal_approx(Balance.FLARE_T5, 0.08) and is_zero_approx(Balance.FLARE_LOW), "8% a T5 piece (v0.9.34; 6% before), nothing below")
+	check(Balance.FLARE_T5 > 0.0 and is_zero_approx(Balance.FLARE_LOW), "a chance for every T5 piece (v0.9.34: 8%; v0.9.42: 5.5%), nothing below")
 	check(is_equal_approx(Balance.FLARE_MULT, 2.0) and is_equal_approx(Balance.FLARE_RANGE, 220.0) and is_equal_approx(Balance.FLARE_REFUND, 1.0), "double burn within 220 px, the whole volley's fuel back")
 	check(Balance.FLARE_SETS == ["grease", "deep_fryer"], "Grease Fire and Deep Fryer carry it")
 

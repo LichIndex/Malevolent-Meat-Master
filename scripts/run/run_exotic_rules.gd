@@ -40,6 +40,7 @@ var _lead_t := 0.0
 var _rad_fire_t := -99.0
 var _units_override := 0
 var _stun_volley := 0.0
+var _stun_skip := {}                  # v0.9.42: mutants the volley's stun passes over
 var _slip_flip := false
 var _temper_units := 0                # round 3
 var _kick_units := 0
@@ -477,6 +478,7 @@ func volley_mult(tank: int, units: int) -> float:
 func targets(tank: int, units: int, origin: Vector2, aim: float, half_a: float, reach_px: float):
 	_units_override = 0
 	_stun_volley = 0.0
+	_stun_skip = {}
 	if has(tank, "x_glob"):                                  # Napalm: a glob every half second
 		_glob_units += units
 		_glob_t += units / maxf(1.0, float(run.player.thrower.flow))
@@ -497,6 +499,7 @@ func targets(tank: int, units: int, origin: Vector2, aim: float, half_a: float, 
 		for e in _around(best.position + best.hit_offset, r):
 			out[e] = tv(tank, "x_glob_mult", 1.5)
 		_units_override = _glob_units
+		_stun_volley = tv(tank, "x_glob_stun")               # v0.9.42: the glob sticks what it lands on
 		_glob_units = 0
 		_glob_t = 0.0
 		_count("glob")
@@ -531,7 +534,7 @@ func targets(tank: int, units: int, origin: Vector2, aim: float, half_a: float, 
 				first = e
 		var out3 := {}
 		for e in cone2:
-			out3[e] = 1.0
+			out3[e] = 1.0 + tv(tank, "x_arc_cone")
 		var cur = first
 		var m := tv(tank, "x_arc_mult", 1.0)
 		for i in int(tv(tank, "x_arc")):
@@ -552,6 +555,10 @@ func targets(tank: int, units: int, origin: Vector2, aim: float, half_a: float, 
 			m *= tv(tank, "x_arc_fall", 0.8)
 			out3[nxt] = m
 			cur = nxt
+		_stun_volley = tv(tank, "x_arc_stun")                # v0.9.42: the arc jolts what it runs through (not the cone)
+		_stun_skip = {}
+		for ce in cone2:
+			_stun_skip[ce] = true
 		_count("arc", out3.size())
 		return out3
 	return null
@@ -661,7 +668,7 @@ func landed(e, tank: int, n: int, lc: float, burn_s: float) -> void:
 		e.set_meta("slip", run.clock)
 		e.position.x += tv(tank, "x_slip")
 		_count("slip")
-	if _stun_volley > 0.0:
+	if _stun_volley > 0.0 and not _stun_skip.has(e):
 		e.stun = maxf(e.stun, _stun_volley * (0.5 if e.boss else 1.0))
 
 

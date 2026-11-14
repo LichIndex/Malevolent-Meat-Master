@@ -1,6 +1,204 @@
-# Malevolent Meat Master: v0.9.41 (everything on screen, bug fixes, any screen size, a quicker Rust Flats, a rebuilt flamethrower, a smoker that keeps going, locks and a loot filter, clearer part lists, fire that fills the cone, sets in any slot, heat to manage, the cat crew, a debug log, career logs, Shoggoth Remote Control, the guide, LIVE ULTRA fire, a chef cat, VSync and a frame limit, Craft and Refine tabs, the Magic 8-Ball, a BALANCE menu, exotic parts, the Showroom, save slots, orders for the 8-Ball, equip best, order queues, the Overseer, sixteen places and twelve new factions, an economy ledger, crew orders and crafting for the order, contracts, tempering and feasts, a smoother Smokehouse, one AUTOMATION tab with goal lists, a flamethrower rebuilt to the layout sheet, a performance pass, the MEAT truck, custom orders, the balance pass, sixty Showroom ads, layout fixes, mutations, mixed sets and LOCK ALL, map bosses, fuel reactions, dropdowns that stay open, new automation goals, fewer moving parts, everything on screen, itemization, the economy defaults, a list for every cat, contracts every five minutes, the balance check, favor re-rolls, the bug sweep, the audit's housekeeping, one button a job, the hands, tidied, the flame, the first hour, a new truck, the small hud, the bug hunt, the parts, the fight, the meat, the yard, the climb, the cats, the sweep, the second sweep, the fifth tier, the flare-up, the itemization build, the hands, punched up, and eight sets outside the styles)
+# Malevolent Meat Master: v0.9.42 (everything on screen, bug fixes, any screen size, a quicker Rust Flats, a rebuilt flamethrower, a smoker that keeps going, locks and a loot filter, clearer part lists, fire that fills the cone, sets in any slot, heat to manage, the cat crew, a debug log, career logs, Shoggoth Remote Control, the guide, LIVE ULTRA fire, a chef cat, VSync and a frame limit, Craft and Refine tabs, the Magic 8-Ball, a BALANCE menu, exotic parts, the Showroom, save slots, orders for the 8-Ball, equip best, order queues, the Overseer, sixteen places and twelve new factions, an economy ledger, crew orders and crafting for the order, contracts, tempering and feasts, a smoother Smokehouse, one AUTOMATION tab with goal lists, a flamethrower rebuilt to the layout sheet, a performance pass, the MEAT truck, custom orders, the balance pass, sixty Showroom ads, layout fixes, mutations, mixed sets and LOCK ALL, map bosses, fuel reactions, dropdowns that stay open, new automation goals, fewer moving parts, everything on screen, itemization, the economy defaults, a list for every cat, contracts every five minutes, the balance check, favor re-rolls, the bug sweep, the audit's housekeeping, one button a job, the hands, tidied, the flame, the first hour, a new truck, the small hud, the bug hunt, the parts, the fight, the meat, the yard, the climb, the cats, the sweep, the second sweep, the fifth tier, the flare-up, the itemization build, the hands, punched up, and eight sets outside the styles)
 
 The sixth build of the pig-with-a-flamethrower extraction game. It is v0.5 (live fire) with a full balance pass and an FPS counter. v0.6.1 is v0.6 with one map change, v0.6.2 is v0.6.1 after a bug pass, v0.6.3 is v0.6.2 with screen-size options, v0.6.4 is v0.6.3 with a quicker Rust Flats climb, v0.6.5 is v0.6.4 with the flamethrower's look rebuilt, v0.6.6 is v0.6.5 with a smoker that also smokes between runs, v0.6.7 is v0.6.6 with part locks, stash filters, mass scrapping and a loot filter, v0.6.8 is v0.6.7 with part lists that show whole names and colour parts by tier, v0.6.9 is v0.6.8 with live fire that fills wide cones, v0.6.10 is v0.6.9 with sets that roll in any slot, heat you have to manage, a cat for every resource and a Tab fix, v0.7.0 is v0.6.10 with the cat crew, v0.7.1 is v0.7.0 with a debug log, v0.7.2 is v0.7.1 with career logs and a stronger loot filter, v0.7.3 is v0.7.2 with Shoggoth Remote Control (the pig can play itself), v0.7.4 is v0.7.3 with the guide (the wiki, in the game and on the download page), v0.7.5 is v0.7.4 with LIVE ULTRA fire, a chef cat and a shorter result screen, v0.7.6 is v0.7.5 with VSync and a frame limit in Settings, v0.7.7 is v0.7.6 with Craft and Refine tabs, the Magic 8-Ball, reputation from fighting, a market glut, fewer but tougher mutants, a START THREAT dial and a BALANCE menu, v0.7.8 is v0.7.7 with sets, affixes and mutations on every fuel and 168 exotic parts, v0.7.9 is v0.7.8 with the SHOWROOM, a tab of tongue-in-cheek flamethrower ads that are really the lab's tested builds, v0.7.10 is v0.7.9 with three save slots, v0.7.11 is v0.7.10 with orders: a Showroom ad handed to the Magic 8-Ball, which then farms for that build, v0.7.12 is v0.7.11 with EQUIP BEST, orders that lock and put on their loot, a queue of orders, and the Overseer, v0.8.0 is v0.7.12 with sixteen places in four themes, twelve new factions and an economy ledger in the career log, v0.8.1 is v0.8.0 with orders for the cat crew and an 8-Ball that crafts what its order lacks, v0.8.2 is v0.8.1 with faction contracts, tempering, feasts, a second band of building levels and one order list for you and the crew, v0.8.3 is v0.8.2 with a smoother Smokehouse and an 8-Ball that lets go of obsolete parts, v0.8.4 is v0.8.3 with one AUTOMATION tab and goal lists for the 8-Ball and the crew, v0.8.5 is v0.8.4 with the flamethrower rebuilt to the layout sheet, v0.8.6 is v0.8.5 with a smoother Smokehouse at hundreds of parts and a smarter 8-Ball, v0.8.7 is v0.8.6 with the MEAT truck: the pig fights from its roof, and the pig, his arms, the tanks and the gun have a new look, v0.8.8 is v0.8.7 with custom orders and order loadouts, and v0.8.9 is v0.8.8 with the balance pass's adopted changes. **BALANCE_REPORT.md** has every number behind it; **BALANCE_LAB.md** the method.
+
+## What's new in v0.9.42 (the balance pass)
+
+Every exotic and every set's five-piece bonus was measured, reworked where it was weak and trimmed where it was strong, and the Showroom's figures were taken again. About 6,500 lab runs. The write-up is `BALANCE_PASS_v0942.md`.
+
+**What the lab found first**
+
+- **Most runs end at a boss.** A finished build dies at about threat 25 to 27 unless it kills the boss that arrives there, and each boss killed is worth about three more levels. Damage on ordinary mutants, a wider cone and more reach moved nothing; damage that reaches elites and bosses, stuns, and fuel for the builds that run dry are what count.
+- **v0.9.41's exotics were measured on too kind a bench.** On four finished two-fuel builds a fuel and three seeds, they added 1.6 threat on average, from -0.9 to +5.5. Two did nothing at all (Battered and Parallel Circuit needed the second fuel, which the builds hardly fire); Half-Life, Smelter and Lance cost threat.
+- **Most five-piece bonuses did nothing.** Flare-up was worth about 3 threat; Blowoff, Second Helping and Fresh Tank were worth 0 (Second Helping never rolled: Miser builds never run a tank under half; Blowoff's cooling hurt the Furnace builds, which want the heat); the eight sets outside the styles had none.
+
+**The exotics**
+
+- All 49 now add between +0.8 and +2.9 threat on the bench (mean +1.75): every one is within about one level of the mean, inside the two asked for.
+- Rebuilt from scratch: **Half-Life** (Rad Syrup burns longer and ages faster), **Smelter** (around the armor Thermite breaks), **Battered** (builds with time in the oil), **Parallel Circuit** (Ion Gel's own bite), **Tenderise** (every fuel).
+- Reworked: Lance, Crispy, Seasoned Oil, Fry Station, Radiation Sickness, Hard Glow, Dirty Bomb, Glow, Storm Line, EMP, Chain Lightning, Glob Launcher, Rocket Vent, Greased Feed, Slick, Seeps Through, Tar Pit, Cracked Open. Rules that needed burning stacks now also work on a Flashpoint build.
+- Cut: **Grease Bomb** (it was worth +5.5 and ran away on some builds), Critical Mass, Tempered, Rendering.
+- On the Showroom's builds, each wearing the exotic that suits it, the exotic adds 3.1 on average (median 2.6).
+
+**The 49 exotics after the pass** (worth: threat levels the exotic adds, the mean of four builds and three seeds; low and high are the weakest and strongest of the four builds)
+
+**Rendered Lard**
+
+| Slot | Exotic | Rule | What it does | Worth | Low | High |
+|---|---|---|---|---|---|---|
+| Line | Schmaltz Aorta | Rendering | Lard bites armor at x2 and shields at x1. A mutant that dies with Lard on it puts fuel back in the tank, more from a big one. | +2.6 | +1.5 | +3.8 |
+| Nozzle | Schmaltz Throat | Slip | The touch of Lard takes a mutant's feet away: stunned 1.5 s, and again every 3 s. | +1.9 | +0.3 | +5.8 |
+| Chassis | Schmaltz Altar | Greased Feed | Every 4 s the feed coughs grease over the cone: 12 Lard stacks, a 0.25 s stun and a 60% slow for 3 s. | +2.6 | +0.8 | +4.7 |
+| Pump | Drippings Bellows | Gusher | Lard adds no heat, flows +100% and bites shields and armor at x1. | +2.0 | -0.1 | +3.1 |
+| Igniter | Schmaltz Crown | Grease Bomb | A mutant that dies with Lard on it bursts: 3 Lard stacks plus 6% of the Lard it carried on everything around it, more and wider from a big mutant. | +2.4 | +0.3 | +3.6 |
+| Filter | Drippings Sieve | Clarified | Lard bites shields at x2 and armor at x1. | +1.5 | -0.1 | +3.4 |
+| Shroud | Tallow Mitt | Slick | Whatever the gun hits, with any fuel, is slick for 2 s: slowed 50%, and it takes +30% from everything. | +2.4 | +0.5 | +5.1 |
+
+**Swamp Napalm**
+
+| Slot | Exotic | Rule | What it does | Worth | Low | High |
+|---|---|---|---|---|---|---|
+| Line | Swamp-King Aorta | Never Dries | A new Napalm stack sets the burn of those already there back to full, and each one that lands makes Napalm hit that mutant 3% harder (up to +200%). | +1.2 | +0.1 | +1.9 |
+| Nozzle | Swamp-King Throat | Contagion | Each second a burning mutant passes 4 Napalm stacks to every mutant touching it that carries fewer. | +2.1 | +0.2 | +6.5 |
+| Chassis | Swamp-King Altar | Ferment | Napalm ferments in the tank into acid: it bites shields and armor at x1.3. | +1.3 | -0.0 | +3.6 |
+| Pump | Jelly Bellows | Glob Launcher | Twice a second one glob lands everything the pump would have sprayed on a 150 px splat, at x3, and sticks what it lands on for 0.3 s. | +1.0 | -0.7 | +2.6 |
+| Igniter | Swamp-King Crown | Plague | A mutant that dies with Napalm on it passes 100% of its stacks, with the time each has left, to the nearest mutant. | +1.7 | +0.0 | +3.0 |
+| Filter | Jelly Sieve | Seeps Through | Under a shield or armor, Napalm burns the health beneath at x1.5. On bare health it hits +80%. | +1.0 | +0.2 | +3.2 |
+| Shroud | Bog Mitt | Tar Pit | Napalm slows 6% a stack, up to 55%. A mutant at the cap is stuck: every other hit it throws at the pig does nothing. | +2.4 | -0.2 | +7.1 |
+
+**Thermite Slurry**
+
+| Slot | Exotic | Rule | What it does | Worth | Low | High |
+|---|---|---|---|---|---|---|
+| Line | Forge-Heart Aorta | Smelter | Thermite hits +100%. Armor it breaks is smelted: 15 fuel back in the tank, 40 stacks on everything within 120 px, and that mutant takes +300% from everything for the rest of its life. | +1.6 | +0.2 | +3.2 |
+| Nozzle | Forge-Heart Throat | Lance | The cone narrows to 67% of its width and reaches 40% further; everything in the line takes +60%, and its armor x3.5. | +2.0 | -1.8 | +5.0 |
+| Chassis | Forge-Heart Altar | Heat Sink | Above half heat Thermite burns the gun's heat instead of fuel, and hits +50%. | +2.9 | +0.2 | +7.7 |
+| Pump | Crucible Bellows | Forge Blast | The hotter the gun, the harder Thermite hits: up to +200% at full heat. It heats the gun 20% faster. | +1.4 | +0.0 | +2.2 |
+| Igniter | Forge-Heart Crown | Spray | Armor Thermite breaks sprays 150% of its weight onto the armor of everything within 130 px. | +1.5 | -0.0 | +2.9 |
+| Filter | Crucible Sieve | Cracked Open | Armor Thermite breaks stuns everything within 160 px for 2 s, and that mutant takes +200% from everything for 6 s. | +2.5 | -0.3 | +5.7 |
+| Shroud | Slag Mitt | Tempered | Each armor Thermite breaks makes the next 160 units of any fuel hit +220%. | +2.7 | -0.1 | +3.9 |
+
+**Ion Gel**
+
+| Slot | Exotic | Rule | What it does | Worth | Low | High |
+|---|---|---|---|---|---|---|
+| Line | Storm Aorta | Storm Line | Every 3 s the line throws 60 Ion stacks and a 1.5 s stun on everything within 320 px of the muzzle. | +1.5 | -0.0 | +3.8 |
+| Nozzle | Storm Throat | Chain Lightning | Ion Gel hits its cone +50%, then arcs to 10 more mutants beyond it at x14, each arc 10% weaker. Each mutant an arc reaches is jolted: stunned 0.5 s. | +1.4 | +0.4 | +2.5 |
+| Chassis | Storm Altar | Parallel Circuit | Ion Gel bites armor and health at x1 its bite on shields, and with Ion Gel in a tank your other fuel bites shields at x3 or better. | +1.3 | +0.2 | +1.8 |
+| Pump | Capacitor Bellows | Pulse | Ion Gel charges for 2 s and fires it all at once in a double cone at +150%, with a half-second stun. | +1.4 | -1.1 | +2.8 |
+| Igniter | Storm Crown | EMP | A shield Ion Gel pops deals 40% of what it held to everything within 150 px, shields first. | +1.4 | +0.2 | +2.6 |
+| Filter | Capacitor Sieve | Overload | A shield Ion Gel pops stuns everything within 110 px for 1 s, and that mutant takes +100% from everything for 4 s. | +1.8 | +0.5 | +2.5 |
+| Shroud | Static Mitt | Static Field | Every 2.5 s, 35 Ion stacks and a 1.5 s stun on everything within 300 px of the pig. | +1.4 | +1.1 | +1.6 |
+
+**Rocket Hooch**
+
+| Slot | Exotic | Rule | What it does | Worth | Low | High |
+|---|---|---|---|---|---|---|
+| Line | Rocket Aorta | Rocket Line | Every 3 s a rocket lands 80 Hooch stacks and a 1 s stun on the thickest knot of mutants in range. | +1.4 | -0.1 | +3.5 |
+| Nozzle | Rocket Throat | Fireball | A mutant that dies with Hooch on it goes up: x0.75 of what its Hooch had left lands on everything within 90 px. | +0.8 | -0.4 | +3.3 |
+| Chassis | Rocket Altar | Kick | Every 50 units of Hooch the tank kicks: everything in the cone takes 36 extra stacks and a 0.4 s stun. | +1.8 | -0.0 | +4.5 |
+| Pump | Moonshine Bellows | Redline | Past half heat Hooch hits harder the hotter the gun: +300% at full heat. It heats the gun 25% faster. | +1.4 | +0.1 | +2.4 |
+| Igniter | Rocket Crown | Flashbang | A Hooch kill staggers everything within 80 px for 0.15 s and leaves 4 stacks on it. | +1.1 | +0.3 | +2.2 |
+| Filter | Moonshine Sieve | Door-Kicker | A shield or armor Hooch breaks blows in: 50 stacks and a stagger on everything within 120 px. | +1.6 | +0.4 | +3.7 |
+| Shroud | Mash Mitt | Rocket Vent | An overheat with Hooch loaded doesn't hurt: it is dumped forward as 160 stacks and a 2 s stun on everything in front, and heat drops to 30% (every 5 s). | +1.4 | +0.1 | +3.5 |
+
+**Rad Syrup**
+
+| Slot | Exotic | Rule | What it does | Worth | Low | High |
+|---|---|---|---|---|---|---|
+| Line | Half-Life Aorta | Half-Life | Rad Syrup burns x4 as long and ages x2 as fast. | +1.9 | +0.3 | +2.6 |
+| Nozzle | Half-Life Throat | Dirty Bomb | A mutant that dies with Rad Syrup on it throws 34% of its stacks, at their age, and 110 fresh ones onto each of 3 mutants nearby. | +1.6 | +0.5 | +3.8 |
+| Chassis | Half-Life Altar | Radiation Sickness | From its first dose a mutant sickens every 2 s: 12% slower and +48% from everything each time, down to half speed and +200%. | +1.8 | +0.6 | +2.4 |
+| Pump | Isotope Bellows | Dose | Every Rad stack that has ever landed on a mutant raises Rad Syrup's damage on it by 10% (up to +400%). | +2.5 | +0.0 | +3.7 |
+| Igniter | Half-Life Crown | Critical Mass | At 60 Rad stacks a mutant goes critical, once: 100% of what its Rad had left hits everything within 120 px, and each gets 15 stacks. | +2.1 | +0.1 | +3.4 |
+| Filter | Isotope Sieve | Hard Glow | Under half health a mutant with Rad Syrup on it glows hard, once: stunned 2.5 s, +100% from everything for 6 s, and 80 stacks on everything within 120 px. | +1.4 | +0.1 | +2.8 |
+| Shroud | Glowing Mitt | Glow | Each second a mutant with Rad Syrup on it passes 8 stacks to every mutant within 90 px that carries fewer. | +1.4 | +0.1 | +2.8 |
+
+**Fryer Oil**
+
+| Slot | Exotic | Rule | What it does | Worth | Low | High |
+|---|---|---|---|---|---|---|
+| Line | Deep-Fry Aorta | Seasoned Oil | Every kill with Fryer Oil adds 6% Fryer damage this run (up to +400%). Fire the tank dry and half the seasoning goes with the old oil. | +2.1 | +0.5 | +3.1 |
+| Nozzle | Deep-Fry Throat | Fry Basket | The cone is 25% wider, and Fryer Oil bites shields and armor at x1.4. | +1.4 | +0.5 | +3.1 |
+| Chassis | Deep-Fry Altar | Fry Station | Fryer Oil hits +90%, and +8% more for each raw cut you are carrying (up to +200% in all). | +1.6 | +0.2 | +2.8 |
+| Pump | Crackling Bellows | Crispy | 1.5 s in the oil and a mutant is crispy: +400% from everything, it shatters under 25% health, and a crispy mutant that dies puts 2 fuel back in the tank. | +2.4 | +0.7 | +3.2 |
+| Igniter | Deep-Fry Crown | Battered | The longer a mutant has been in the oil, the harder Fryer Oil hits it: +50% a second, up to +600%. Fried cuts are worth +50%. | +1.8 | +0.1 | +2.4 |
+| Filter | Crackling Sieve | Tenderise | A shield or armor Fryer Oil has touched takes +400% from every fuel. Fryer Oil is +50% on bare health. | +1.5 | +0.2 | +2.5 |
+| Shroud | Batter Mitt | Fried Stiff | A mutant Fryer Oil touched in the last 3 s is slowed 60%. | +2.1 | +1.2 | +3.3 |
+
+All 49: mean +1.75, weakest +0.82, strongest +2.91.
+
+**The five-piece bonuses** (worth: threat levels with the bonus on against off, two Showroom builds a set, three seeds)
+
+| Set | Five pieces | Worth |
+|---|---|---|
+| Grease | Flare-up. Each T5 piece of the five adds 6.6%. A volley landing on something close (the six nearest mutants, or within 220 px) that flares hits x2 and costs no fuel. | +1.7 |
+| Deep Fryer | Flare-up. Each T5 piece of the five adds 6.6%. A volley landing on something close (the six nearest mutants, or within 220 px) that flares hits x2 and costs no fuel. | +1.8 |
+| Meltdown | Long Shot. Each T5 piece of the five adds 10.8%. A volley that takes it hits x2 and reaches 25% further. | +2.5 |
+| Tesla | Long Shot. Each T5 piece of the five adds 10.8%. A volley that takes it hits x2 and reaches 25% further. | +2.3 |
+| Boiler Room | Blowoff. Each T5 piece of the five adds 20%. At 50% heat or more, a volley that takes it hits x2 and stuns what it hits for 0.3 s. | +1.8 |
+| Hellmouth | Blowoff. Each T5 piece of the five adds 20%. At 50% heat or more, a volley that takes it hits x2 and stuns what it hits for 0.3 s. | +1.5 |
+| Glacier | Second Helping. Each T5 piece of the five adds 15.6%. A volley that takes it hits x2 and costs no fuel. | +1.5 |
+| Slow Cooker | Second Helping. Each T5 piece of the five adds 15.6%. A volley that takes it hits x2 and costs no fuel. | +2.3 |
+| Bandolier | Fresh Tank. Each T5 piece of the five adds 14.4%. A volley that takes it hits x2 and makes no heat. | +2.0 |
+| Moonshine Run | Fresh Tank. Each T5 piece of the five adds 14.4%. A volley that takes it hits x2 and makes no heat. | +2.3 |
+| Freezer | Cold Snap. Each T5 piece of the five adds 9.6%. A volley that takes it hits x2 on every mutant that is slowed, stunned or frozen and stuns them for 0.02 s. | +2.4 |
+| Hot Plate | Sear. Each T5 piece of the five adds 20%. A volley that takes it hits x2 on everything at the far end of your flame (the last 50% of its reach) and stuns them for 0.7 s. | +1.7 |
+| Nutcracker | Seam. Each T5 piece of the five adds 20%. A volley that takes it hits x3 on every mutant with a shield or armor still up and stuns them for 0.3 s. | +1.6 |
+| Potluck | Heaped Plate. Each T5 piece of the five adds 7.2%. A volley that takes it hits x2 on every mutant already carrying 20 stacks or more and makes no heat. | +2.7 |
+| Test Kitchen | Eureka. Each T5 piece of the five adds 6%. A volley that takes it hits x2 on every mutant a reaction went off on in the last 3 s and makes no heat. | +2.2 |
+| Oven Mitts | Hot Handle. Each T5 piece of the five adds 20%. A volley that takes it hits x2 on everything close (the six nearest mutants, or within 220 px) and stuns them for 0.3 s. | +2.1 |
+| Whole Hog | Prime Cut. Each T5 piece of the five adds 10.8%. A volley that takes it hits x2 on elites and bosses. | +2.7 |
+| Last Call | One More Round. Each T5 piece of the five adds 20%. For 15 s after the threat level rises, a volley that takes it hits x2 and makes no heat. | +1.7 |
+
+All 18: mean +2.04, weakest +1.47, strongest +2.74.
+
+**Every set has a five-piece bonus**
+
+- The eight sets outside the styles have one each: Cold Snap, Sear, Seam, Heaped Plate, Eureka, Hot Handle, Prime Cut, One More Round.
+- The five old ones were resized or changed: Flare-up 9.6% a piece to 6.6%; Long Shot is the whole volley and reaches further; Blowoff stuns and no longer cools; Second Helping and Fresh Tank have no condition.
+- An effect is one line of data now (`Balance.T5FX_DEF`: when it rolls, whom it hits, its perks), and the cards, the HUD and the guide write themselves from it.
+
+**What each part of a build is worth now** (the 36 Showroom builds at T5, three seeds, each run whole and with one part taken away)
+
+| Part | Threat it adds | Share | The target |
+|---|---|---|---|
+| Set bonuses | 4.9 | 34% | 35% |
+| Keystone | 3.2 | 23% | 20% |
+| Exotic | 3.1 | 22% | 20% |
+| Affixes | 2.9 | 21% | 25% |
+
+**The Showroom**
+
+The same 36 builds, measured again: they average 26.8 at T4 and 30.2 at T5 (26.3 and 27.7 before). Two changed their exotic: the Ion Gel builds of Walk-In Freezer and Nutcracker wear Static Field, where Pulse added nothing.
+
+| Build | Lab T4 | Lab T5 | The exotic adds |
+|---|---|---|---|
+| Bandolier Tar Pit | 23.3 | 27.2 | +2.5 |
+| Bandolier Cracked Open | 23.0 | 26.0 | +1.2 |
+| Boiler Room Fireball | 25.0 | 27.2 | +1.3 |
+| Boiler Room Rendering | 25.3 | 27.8 | +6.0 |
+| Fry Station Rendering | 28.0 | 31.3 | +4.6 |
+| Fry Station Fried Stiff | 28.1 | 31.3 | +5.4 |
+| Walk-In Freezer Tar Pit | 29.6 | 36.2 | +4.8 |
+| Walk-In Freezer Static Field | 29.3 | 37.0 | +5.9 |
+| Glacier Works Ferment | 26.6 | 29.2 | +1.8 |
+| Glacier Works Cracked Open | 26.5 | 30.2 | +3.7 |
+| Grease Monkey Heat Sink | 26.2 | 28.1 | +1.2 |
+| Grease Monkey Ferment | 27.5 | 29.4 | +2.6 |
+| Hellmouth Fireball | 29.4 | 35.6 | +5.5 |
+| Hellmouth Tar Pit | 26.4 | 26.5 | +3.5 |
+| Hot Plate Seeps Through | 30.5 | 34.4 | +10.8 |
+| Hot Plate Cracked Open | 26.0 | 28.2 | +1.9 |
+| Last Call Critical Mass | 23.8 | 26.1 | +0.5 |
+| Last Call Fried Stiff | 25.0 | 28.7 | +3.1 |
+| Meltdown Overload | 26.7 | 30.9 | +2.6 |
+| Meltdown Kick | 25.3 | 28.9 | +1.7 |
+| Moonshine Run Radiation Sickness | 24.8 | 28.1 | +1.4 |
+| Moonshine Run Slick | 26.2 | 29.0 | +1.6 |
+| Nutcracker Lance | 27.4 | 29.0 | +0.9 |
+| Nutcracker Static Field | 25.8 | 28.5 | +1.2 |
+| Oven Mitts Greased Feed | 28.0 | 30.3 | +1.0 |
+| Oven Mitts Radiation Sickness | 27.5 | 30.5 | +1.1 |
+| Potluck Redline | 25.8 | 29.1 | +2.0 |
+| Potluck Fried Stiff | 28.1 | 33.7 | +5.7 |
+| Slow Cooker Heat Sink | 26.8 | 31.1 | +4.3 |
+| Slow Cooker Slick | 26.8 | 30.4 | +3.4 |
+| Coilworks EMP | 28.6 | 31.7 | +3.1 |
+| Coilworks Fireball | 25.3 | 28.7 | +0.7 |
+| Test Kitchen Dirty Bomb | 27.1 | 30.5 | +2.0 |
+| Test Kitchen Fried Stiff | 28.4 | 33.1 | +4.6 |
+| Whole Hog Ferment | 28.2 | 32.8 | +4.0 |
+| Whole Hog Cracked Open | 28.6 | 32.1 | +5.1 |
+
+**Known rough edges**
+
+- A bench figure is the mean of 12 runs and moves about 0.7 between sets of seeds. Fireball measured +2.9 on one set and +0.8 on the next.
+- An exotic's worth depends on the build. Oven Mitts builds get little from most (they die of an empty tank); stuns are worth far more on Walk-In Freezer builds (+5 to +7); Seeps Through adds +10.8 to the Hot Plate Napalm build.
+- A three-fuel Juggler build fires its exotic's fuel a third of the time and gets about a third of the rule. The bench leaves those builds out.
+- Napalm on Test Kitchen with a Gatling Drum hangs the lab at threat 30 (too many stacks). It was not fixed.
+- Custom orders can still ask for two sets of four and two.
+- Tests: `tests/v0942_test.tscn` (41 checks). Five older checks of the replaced five-piece conditions are marked retired.
 
 ## What's new in v0.9.41 (the finished build and the 49 exotics)
 

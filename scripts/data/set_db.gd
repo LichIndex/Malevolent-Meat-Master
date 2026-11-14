@@ -45,8 +45,8 @@ const _OLD_PIECE_SLOTS := {"foundry_cradle": "chassis", "foundry_bellows": "pump
 static func flare_text(set_id: String) -> String:
 	var out := ""
 	if Balance.FLARE_SETS.has(set_id) and Balance.FLARE_T5 > 0.0:
-		out = "Five pieces: Flare-up. Each T5 piece of the five adds %d%%. A volley landing on something close (the six nearest mutants, or within %d px) that flares hits x%s and costs no fuel." % [
-			roundi(Balance.FLARE_T5 * Balance.SET_FIVE_SCALE * 100.0), roundi(Balance.FLARE_RANGE), String.num(Balance.FLARE_MULT, 1).trim_suffix(".0")]
+		out = "Five pieces: Flare-up. Each T5 piece of the five adds %s%%. A volley landing on something close (the six nearest mutants, or within %d px) that flares hits x%s and costs no fuel." % [
+			_n(Balance.FLARE_T5 * Balance.SET_FIVE_SCALE * 100.0, 1), roundi(Balance.FLARE_RANGE), String.num(Balance.FLARE_MULT, 1).trim_suffix(".0")]
 	elif Balance.T5FX.has(set_id):
 		out = fx_text(String(Balance.T5FX[set_id]))
 	return out

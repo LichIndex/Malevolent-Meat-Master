@@ -37,7 +37,7 @@ T = {
   "line": ("Never Dries", lambda m: "A new Napalm stack sets the burn of those already there back to full, and each one that lands makes Napalm hit that mutant %s harder (up to +%s)" % (pct(m.get("x_fresh_per", 0.02)), pct(m.get("x_fresh_cap", 2.0)))),
   "nozzle": ("Contagion", lambda m: "Each second a burning mutant passes %d Napalm stacks to every mutant touching it that carries fewer" % int(m["x_contagion"])),
   "chassis": ("Ferment", lambda m: "Napalm ferments in the tank into acid: it bites shields and armor at x%s" % num(m["x_floor"])),
-  "pump": ("Glob Launcher", lambda m: "Twice a second one glob lands everything the pump would have sprayed on a %d px splat, at x%s" % (int(m.get("x_glob_r", 60)), num(m.get("x_glob_mult", 1.5)))),
+  "pump": ("Glob Launcher", lambda m: "Twice a second one glob lands everything the pump would have sprayed on a %d px splat, at x%s, and sticks what it lands on for %s" % (int(m.get("x_glob_r", 60)), num(m.get("x_glob_mult", 1.5)), sec(m.get("x_glob_stun", 0.0)))),
   "igniter": ("Plague", lambda m: "A mutant that dies with Napalm on it passes %s of its stacks, with the time each has left, to the nearest mutant" % pct(m["x_plague"]), {"name": "Plague Napalm", "color": "a8c84a"}),
   "filter": ("Seeps Through", lambda m: "Under a shield or armor, Napalm burns the health beneath at x%s. On bare health it hits +%s" % (num(m["x_seep"]), pct(m.get("x_seep_health", 0.0)))),
   "shroud": ("Tar Pit", lambda m: "Napalm slows %s a stack, up to %s. A mutant at the cap is stuck: every other hit it throws at the pig does nothing" % (pct(m["x_tar"]), pct(m.get("x_tar_cap", 0.5)))),
@@ -53,7 +53,7 @@ T = {
  },
  "ion": {
   "line": ("Storm Line", lambda m: "Every %s the line throws %d Ion stacks and a %s stun on everything within 320 px of the muzzle" % (sec(m.get("x_storm_s", 4.0)), int(m["x_storm"]), sec(m.get("x_storm_stun", 0.5)))),
-  "nozzle": ("Chain Lightning", lambda m: "Ion Gel hits its cone as always, then arcs to %d more mutants beyond it at x%s, each arc 10%% weaker" % (int(m["x_arc"]), num(m.get("x_arc_mult", 1.0)))),
+  "nozzle": ("Chain Lightning", lambda m: "Ion Gel hits its cone +%s, then arcs to %d more mutants beyond it at x%s, each arc 10%% weaker. Each mutant an arc reaches is jolted: stunned %s" % (pct(m.get("x_arc_cone", 0.0)), int(m["x_arc"]), num(m.get("x_arc_mult", 1.0)), sec(m.get("x_arc_stun", 0.0)))),
   "chassis": ("Parallel Circuit", lambda m: "Ion Gel bites armor and health at x%s its bite on shields, and with Ion Gel in a tank your other fuel bites shields at x%s or better" % (num(m.get("x_parallel_own", 0.0)), num(m["x_parallel"]))),
   "pump": ("Pulse", lambda m: "Ion Gel charges for 2 s and fires it all at once in a double cone at +%s, with a half-second stun" % pct(m["x_pulse"])),
   "igniter": ("EMP", lambda m: "A shield Ion Gel pops deals %s of what it held to everything within %d px, shields first" % (pct(m["x_emp"]), int(m.get("x_emp_r", 120))), {"name": "EMP Gel", "color": "b8f8ff"}),

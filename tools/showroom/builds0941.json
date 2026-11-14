@@ -281,8 +281,8 @@
   "mod": "bulk",
   "dest": "static_fields",
   "exo": [
-   "exo_ion_pump_2",
-   "pump"
+   "exo_ion_shroud_1",
+   "shroud"
   ],
   "id": "freezer_ion",
   "lab5": 29.2,
@@ -861,8 +861,8 @@
   "mod": "bulk",
   "dest": "tank_graveyard",
   "exo": [
-   "exo_ion_pump_2",
-   "pump"
+   "exo_ion_shroud_1",
+   "shroud"
   ],
   "id": "nutcracker_ion",
   "lab5": 25.9,
