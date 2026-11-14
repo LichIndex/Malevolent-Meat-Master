@@ -11,7 +11,7 @@ signal wallet_changed                # v0.8.3: only amounts changed (Sprinkles, 
 signal notify(text: String, color: Color)
 signal cat_fived(res: Dictionary)          # v0.9.7: the High-Five Machine high-fived a cat
 
-const SAVE_PATH := "user://meatmaster_v0947_save.json"
+const SAVE_PATH := "user://meatmaster_v0948_save.json"
 ## v0.7.10: three save slots. Slot 1 is SAVE_PATH; slots 2 and 3 add "_2" and "_3" before ".json"
 ## (slot_path). The slot last played is remembered in Settings (save_slot).
 const SLOT_COUNT := 3
@@ -529,6 +529,7 @@ func _set_aside(path: String) -> String:
 ## Saves from earlier versions, newest first: label, user folder, file, save version.
 ## Each version keeps its own user folder, so playing one never touches another.
 const OLD_SAVES := [
+	["v0.9.47", "MalevolentMeatMaster_v0947", "meatmaster_v0947_save.json", 3, 3],
 	["v0.9.46", "MalevolentMeatMaster_v0946", "meatmaster_v0946_save.json", 3, 3],
 	["v0.9.45", "MalevolentMeatMaster_v0945", "meatmaster_v0945_save.json", 3, 3],
 	["v0.9.44", "MalevolentMeatMaster_v0944", "meatmaster_v0944_save.json", 3, 3],
@@ -1044,6 +1045,20 @@ func _load_data(d: Dictionary) -> bool:
 			"delay": int(eb.get("delay", 8)) if EB_DELAYS.has(int(eb.get("delay", 8))) else 8,
 			"runs_left": maxi(0, int(eb.get("runs_left", 0))), "stop_after": bool(eb.get("stop_after", false)),
 			"stash_max": int(eb.get("stash_max", 0)) if EB_STASH.has(int(eb.get("stash_max", 0))) else 0, "stash_trim": bool(eb.get("stash_trim", false))}
+		# v0.9.48: the order of work, the new stops, the numbers, the standing instruction, programs
+		eightball["mode"] = "top" if String(eb.get("mode", "turn")) == "top" else "turn"
+		eightball["stop_mins"] = clampi(int(eb.get("stop_mins", 0)), 0, 600)
+		eightball["stop_goal"] = bool(eb.get("stop_goal", false))
+		eightball["stop_drop"] = bool(eb.get("stop_drop", false))
+		for k in EB_NUMS:
+			if eb.has(k):
+				eightball[k] = int(eb[k])
+		eightball["fallback"] = _sanitize_goal(eb["fallback"]) if eb.get("fallback", {}) is Dictionary and not (eb.get("fallback", {}) as Dictionary).is_empty() else {}
+		eightball["programs"] = []
+		for pr in (eb.get("programs", []) if eb.get("programs", []) is Array else []):
+			if pr is Dictionary and str(pr.get("name", "")) != "" and pr.get("goals", []) is Array and (eightball["programs"] as Array).size() < 12:
+				(eightball["programs"] as Array).append({"name": str(pr["name"]).substr(0, 24), "mode": str(pr.get("mode", "turn")), "goals": (pr["goals"] as Array).duplicate(true),
+					"fallback": (pr.get("fallback", {}) as Dictionary).duplicate(true) if pr.get("fallback", {}) is Dictionary else {}})
 		for k in ["fb_adj", "fb_deaths"]:
 			if int(eb.get(k, 0)) > 0:
 				eightball[k] = int(eb[k])
@@ -2582,6 +2597,8 @@ func filter_named(name: String) -> Dictionary:
 func filter_for(source := "") -> Dictionary:
 	if source == "":
 		source = "eb" if _eb_run else "mine"
+	if source == "eb" and _eb_run and String((_run_goal.get("set", {}) as Dictionary).get("filter", "")) != "":     # v0.9.48: an instruction's own filter
+		return filter_named(String(_run_goal["set"]["filter"]))
 	return filter_named(str(filter_use.get(source, MY_FILTER)))
 
 
@@ -4940,6 +4957,9 @@ func set_eightball(on: bool) -> void:
 	if eightball.is_empty() or bool(eightball.get("on", false)) == on:
 		return
 	eightball["on"] = on
+	if on:
+		eightball["on_since"] = now()            # v0.9.48: for STOP AFTER SO MANY MINUTES
+		_eb_finished = 0
 	_note("EIGHTBALL", ("on: next run at %s" % eightball_dest()) if on else "off")
 	_commit()
 
@@ -5087,6 +5107,7 @@ func eightball_start() -> String:
 		_eb_adj = _fallback_adj()
 	_eb_start = _goal_start(p, d, _eb_adj)
 	_eb_truck = _goal_truck(p, d)
+	_apply_goal_set(g, d)                         # v0.9.48: the instruction's own start, truck call, loadout, filter and feast
 	if not ad.is_empty() and goal_kind(g) == "gear" and bool(eightball.get("picks", true)):
 		bought = String(_owner_call(int(o["for"]), func(): return _eightball_pick(d, ad)))
 	if not ad.is_empty() and bool(eightball.get("craft", false)):    # v0.8.1: craft what the order lacks
@@ -5159,7 +5180,7 @@ func eightball_delay() -> float:
 
 
 func set_eightball_opt(key: String, value) -> void:
-	if eightball.is_empty() or not key in ["delay", "runs_left", "stop_after", "stash_max", "stash_trim"]:
+	if eightball.is_empty() or not key in ["delay", "runs_left", "stop_after", "stash_max", "stash_trim", "mode", "stop_mins", "stop_goal", "stop_drop", "fail_runs", "fail_pause_min", "death_runs", "death_drop"]:
 		return
 	eightball[key] = value
 	_note("EIGHTBALL", "%s: %s" % [key, str(value)])
@@ -5197,6 +5218,18 @@ func _eb_stops(after_run: bool) -> bool:
 			set_eightball(false)
 			_eb_tell("The Magic 8-Ball finished the runs you set and stopped.", UITheme.ACCENT)
 			return true
+	# v0.9.48: after so many minutes, when an instruction finished, when something notable came home
+	if after_run and int(eightball.get("stop_mins", 0)) > 0 and now() - float(eightball.get("on_since", now())) >= float(eightball["stop_mins"]) * 60.0:
+		set_eightball(false)
+		_eb_tell("The Magic 8-Ball ran for the %d minutes you set and stopped." % int(eightball["stop_mins"]), UITheme.ACCENT)
+		return true
+	if after_run and bool(eightball.get("stop_drop", false)) and _eb_notable != "":
+		var what := _eb_notable
+		_eb_notable = ""
+		set_eightball(false)
+		_eb_tell("The Magic 8-Ball stopped: %s came home." % what, UITheme.GOOD)
+		return true
+	_eb_notable = ""
 	var cap := int(eightball.get("stash_max", 0))
 	if cap > 0 and stash.size() > cap:
 		if bool(eightball.get("stash_trim", false)):
@@ -7683,6 +7716,7 @@ func bank_run(result: Dictionary) -> void:
 				_add_gains(scrapped, _scrap_gains(it, "runs: loot filter"))
 		result["filtered"] = scrapped
 		result["filtered_names"] = scrapped_names
+		_loot_came_home(fresh)                       # v0.9.48: a hunt's count, and STOP WHEN SOMETHING NOTABLE DROPS
 		result["order"] = _order_after_run(fresh)        # v0.7.12
 		# Fryer Oil cuts come home already cooked: straight onto the counter
 		var fr: Dictionary = result.get("fried", {})
@@ -7753,8 +7787,12 @@ func bank_run(result: Dictionary) -> void:
 	if run_feast != "":
 		result["feast"] = String(WorldDB.FEASTS[run_feast]["name"])
 	run_feast = ""
+	_eb_finished = 0
 	_goal_after_run(result)                  # v0.8.4: did the run move its goal?
 	goals_tick()
+	if _eb_finished > 0 and bool(eightball.get("stop_goal", false)) and eightball_on():      # v0.9.48
+		set_eightball(false)
+		_eb_tell("The Magic 8-Ball stopped: an instruction finished.", UITheme.ACCENT)
 	last_run = result
 	_journal_run(result)
 	_check_milestones()
@@ -11065,10 +11103,11 @@ func scrap_unwanted_now() -> Dictionary:
 ## in a row lower its threat by 1 (start and truck), until the kit's power is up the same way.
 ## With nothing to work, the 8-Ball does what WHEN THE LIST IS EMPTY says (the lowest reputation,
 ## a missing exotic blueprint, or stop), and the crew what its own setting says.
-const GOAL_KINDS := ["gear", "rep", "favor", "unlock", "still", "mats", "exomat", "shards", "exo", "exo_all", "bp", "contract", "threat", "cash"]
+const GOAL_KINDS := ["gear", "rep", "favor", "unlock", "still", "mats", "exomat", "shards", "exo", "exo_all", "bp", "contract", "threat", "cash", "farm", "hunt", "key"]     # v0.9.48: + farm, hunt, key
 const GOAL_KIND_NAMES := {"rep": "Reputation", "favor": "Favor", "unlock": "Open a map", "still": "A new fuel's still", "mats": "Materials",
 	"exomat": "Exotic materials", "shards": "Blueprint Shards", "exo": "An exotic part", "exo_all": "One of every exotic",
-	"bp": "An exotic blueprint", "contract": "Contracts", "threat": "Best threat", "cash": "Energy Sprinkles"}
+	"bp": "An exotic blueprint", "contract": "Contracts", "threat": "Best threat", "cash": "Energy Sprinkles",
+	"farm": "Farm a map", "hunt": "A part hunt", "key": "A keystone"}
 const GOAL_LISTS := ["eb", "crew"]     # (v0.8.4 names; v0.9.11: goal_lists() has the 8-Ball's and each cat's)
 const CUT_MUTANT := {"drumettes": "skitter", "shank": "shambler", "belly": "glowbag", "ribs": "scrapper", "brisket": "hulk"}
 const START_MODES := ["dial", "comfort", "push"]
@@ -11158,6 +11197,23 @@ func _sanitize_goal(raw) -> Dictionary:
 			g["amount"] = maxi(1, int(raw.get("amount", 100000)))
 		"exo_all":                           # v0.9.18: one of every exotic, start to finish, the nearest first
 			pass
+		"farm":                              # v0.9.48: fight at a map, as told, until its budget is spent
+			if not WorldDB.DESTINATIONS.has(String(raw.get("dest", ""))):
+				return {}
+			g["dest"] = String(raw["dest"])
+		"hunt":                              # v0.9.48: until `count` parts a rule matches have come home
+			var hr := LootRules.sanitize_rule({"conds": raw.get("conds", [])})
+			if (hr.get("conds", []) as Array).is_empty():
+				return {}
+			g["conds"] = hr["conds"]
+			g["count"] = clampi(int(raw.get("count", 1)), 1, 99)
+			g["got"] = maxi(0, int(raw.get("got", 0)))
+			var hd := String(raw.get("dest", ""))
+			g["dest"] = hd if WorldDB.DESTINATIONS.has(hd) else ""
+		"key":                               # v0.9.48: a named keystone
+			if not ItemDB.KEYSTONES.has(String(raw.get("key", ""))):
+				return {}
+			g["key"] = String(raw["key"])
 		_:
 			return {}
 	_goal_common(raw, g)
@@ -11178,6 +11234,15 @@ func _goal_common(raw: Dictionary, g: Dictionary) -> void:
 		g["loadout_off"] = true
 	if bool(raw.get("keep", false)):             # v0.9.47: KEEP IMPROVING (an order that stays on the list when met)
 		g["keep"] = true
+	# v0.9.48: an instruction's own settings, its weight in the turn, and its "only when" conditions
+	var st := _sanitize_goal_set(raw.get("set", {}))
+	if not st.is_empty():
+		g["set"] = st
+	if int(raw.get("weight", 1)) > 1:
+		g["weight"] = clampi(int(raw["weight"]), 2, 5)
+	var wh := _sanitize_goal_when(raw.get("when", []))
+	if not wh.is_empty():
+		g["when"] = wh
 	for key in ["cash_cap", "cash_spent"]:       # v0.9.47: an order's budget
 		if int(raw.get(key, 0)) > 0:
 			g[key] = int(raw[key])
@@ -11204,6 +11269,9 @@ func _goal_key(g: Dictionary) -> String:
 		"exo", "bp": return "%s:%s" % [goal_kind(g), g.get("exo", "")]
 		"exo_all": return "exo_all"
 		"cash": return "cash"
+		"farm": return "farm:" + String(g.get("dest", ""))
+		"hunt": return "hunt:%d" % (g.get("conds", []) as Array).hash()
+		"key": return "key:" + String(g.get("key", ""))
 	return ""
 
 
@@ -11216,7 +11284,7 @@ static func _index_same(list: Array, g) -> int:
 
 ## Whether the crew can work a kind of goal (their trips don't count toward your best threat).
 static func crew_can(kind: String) -> bool:
-	return kind != "threat" and kind != "still" and kind != "gear"          # (v0.9.6: a still blueprint comes from your own run; v0.9.29: cats wear no parts, so no builds)
+	return not kind in ["threat", "still", "gear", "farm", "hunt", "key"]          # (v0.9.6: a still blueprint comes from your own run; v0.9.29: cats wear no parts, so no builds)
 
 
 ## Add a goal at the bottom of a list ("eb" or "crew"; hiring the 8-Ball, free, if needed). The same
@@ -11391,6 +11459,12 @@ func goal_budget_spent(g: Dictionary) -> bool:
 
 func goal_label(g: Dictionary) -> String:
 	match goal_kind(g):
+		"farm":
+			return "farm %s" % WorldDB.DESTINATIONS[g["dest"]]["name"]
+		"hunt":
+			return "hunt %d: %s" % [int(g["count"]), LootRules.rule_text({"conds": g["conds"], "act": "keep"}).trim_prefix("KEEP: ")]
+		"key":
+			return "the %s keystone" % ItemDB.KEYSTONES[g["key"]]["name"]
 		"gear":
 			var ad := BuildAds.get_ad(String(g.get("ad", "")))
 			return "%s for %s" % [ad.get("product", g.get("ad", "")), order_for_name(int(g.get("for", 0))).capitalize()]
@@ -11517,6 +11591,12 @@ func _factions_below(level: int) -> Array:
 
 func goal_done(g: Dictionary) -> bool:
 	match goal_kind(g):
+		"farm":                                  # v0.9.48: only its budget ends it
+			return false
+		"hunt":
+			return int(g.get("got", 0)) >= int(g.get("count", 1))
+		"key":
+			return _owns_keystone(String(g["key"]))
 		"gear":
 			if bool(g.get("keep", false)):       # v0.9.47: KEEP IMPROVING never finishes by itself
 				return false
@@ -11582,6 +11662,12 @@ func ad_low_tier(ad: Dictionary) -> Array:
 ## How far along it is, 0..1, for the goal's bar.
 func goal_progress(g: Dictionary) -> float:
 	match goal_kind(g):
+		"farm":
+			return clampf(float(g.get("spent_runs", 0)) / maxf(1.0, float(g.get("budget_n", 0))), 0.0, 1.0) if String(g.get("budget", "")) == "runs" else 0.0
+		"hunt":
+			return clampf(float(g.get("got", 0)) / maxf(1.0, float(g.get("count", 1))), 0.0, 1.0)
+		"key":
+			return 1.0 if _owns_keystone(String(g["key"])) else 0.0
 		"gear":
 			var ck := BuildAds.check(BuildAds.get_ad(String(g.get("ad", ""))))
 			return float(ck.get("have", 0)) / maxf(1.0, float(ck.get("total", 1)))
@@ -11724,7 +11810,25 @@ func _goal_plan(g: Dictionary, depth := 0, for_crew := false) -> Dictionary:
 		return {"blocked": "too many steps"}
 	if goal_done(g):
 		return {"done": true}
+	if depth == 0:                               # v0.9.48: an instruction waits while its "only when" is false
+		var wno := goal_when_blocked(g)
+		if wno != "":
+			return {"blocked": "only when " + wno}
 	match goal_kind(g):
+		"farm":
+			var fd := String(g["dest"])
+			if not dest_unlocked(fd):
+				return _then(goal_plan({"kind": "unlock", "dest": fd}, depth + 1, for_crew), "to farm " + String(WorldDB.DESTINATIONS[fd]["name"]))
+			return {"dest": fd, "why": "farming it, as told", "leaf": g, "start": "farm"}
+		"hunt", "key":
+			var hd := String(g.get("dest", ""))
+			if hd == "" or not dest_unlocked(hd):
+				hd = _deepest_dest()
+			if hd == "":
+				return {"blocked": "no map open"}
+			if goal_kind(g) == "key":
+				return {"dest": hd, "why": "the %s keystone drops anywhere from threat %d" % [ItemDB.KEYSTONES[g["key"]]["name"], int(ItemDB.KEYSTONES[g["key"]]["min_threat"])], "leaf": g, "start": "farm"}
+			return {"dest": hd, "why": "%d of %d parts found" % [int(g.get("got", 0)), int(g["count"])], "leaf": g, "start": "farm"}
 		"gear":
 			var st := order_next_step(g)
 			if st.is_empty():
@@ -12032,7 +12136,14 @@ func active_goal(which := "eb") -> Dictionary:
 			able.append(g)
 	if able.is_empty():
 		return {}
-	return able[int(eightball.get("rr", 0)) % able.size()]
+	if String(eightball.get("mode", "turn")) == "top":       # v0.9.48: TOP FIRST
+		return able[0]
+	# in turn, a goal with a weight taking that many turns in a row
+	var turns := []
+	for g in able:
+		for k in int(g.get("weight", 1)):
+			turns.append(g)
+	return turns[int(eightball.get("rr", 0)) % turns.size()]
 
 
 ## What the list does with nothing to work: {"dest", "why"} or {} (stop / stay home).
@@ -12072,6 +12183,13 @@ func list_plan(which := "eb") -> Dictionary:
 	var g := active_goal(which)
 	if not g.is_empty():
 		return {"goal": g, "plan": goal_plan(g, 0, is_cat_list(which))}
+	if which == "eb":                            # v0.9.48: the standing instruction before the idle plan
+		var fb: Dictionary = eightball.get("fallback", {}) if eightball.get("fallback", {}) is Dictionary else {}
+		if not fb.is_empty() and not goal_done(fb) and not goal_paused(fb):
+			var fp := goal_plan(fb, 0, false)
+			if fp.has("dest"):
+				fp["why"] = "nothing else to do: " + String(fp.get("why", ""))
+				return {"goal": fb, "plan": fp}
 	return {"goal": {}, "plan": idle_plan(which)}
 
 
@@ -12136,6 +12254,7 @@ func goals_tick() -> Array:
 			if why == "":
 				continue
 			list.remove_at(_index_same(list, g))
+			_eb_finished += 1
 			did.append("%s: %s" % [why, goal_label(g)])
 			_eb_tell("%s goal %s: %s" % [list_name(which).capitalize(), "done" if why == "done" else "finished, " + why, goal_label(g)], UITheme.GOOD)
 			away["goals"] = (away.get("goals", []) as Array) + [goal_label(g)]
@@ -12223,6 +12342,12 @@ func spare_set_pieces() -> Array:
 ## The number a goal's run should move (the leaf step's).
 func _goal_metric(g: Dictionary) -> float:
 	match goal_kind(g):
+		"farm":
+			return float(g.get("spent_runs", 0))
+		"hunt":
+			return float(g.get("got", 0))
+		"key":
+			return 1.0 if _owns_keystone(String(g["key"])) else 0.0
 		"gear":
 			var ad := BuildAds.get_ad(String(g.get("ad", "")))
 			var n := 0.0
@@ -12281,6 +12406,8 @@ func run_start_threat(dest: String) -> int:
 ## for an 8-Ball run by its goal's threat cut after deaths.
 func run_truck_at(dest: String) -> float:
 	var t := remote_truck
+	if _eb_run and _eb_truck_set > -2.0:      # v0.9.48: an instruction's own truck call
+		t = _eb_truck_set
 	if t < 0.0:
 		t = remote_auto_threat(dest)
 		if _eb_run and _eb_truck > t:         # v0.8.6: a threat goal pushes past AUTO's margin
@@ -12321,7 +12448,9 @@ func _goal_after_run(result: Dictionary) -> void:
 	var started := run_start_threat(String(result.get("dest", destination)))
 	_eb_start = -1
 	_eb_truck = -1.0
+	_eb_truck_set = -2.0
 	_eb_run = false
+	_restore_goal_kit()                          # v0.9.48: back into what you wore before an instruction's loadout
 	var adj := _eb_adj
 	_eb_adj = 0
 	if not was_eb:
@@ -12347,7 +12476,7 @@ func _goal_after_run(result: Dictionary) -> void:
 	if died:
 		g["deaths"] = int(g.get("deaths", 0)) + 1
 		result["goal_death"] = int(g["deaths"])
-		if int(g["deaths"]) >= Balance.GOAL_DEATHS:
+		if int(g["deaths"]) >= eb_num("death_runs"):
 			g.erase("deaths")
 			if _lower_threat(g, adj, started):
 				result["goal_lowered"] = int(g["adj"])
@@ -12362,13 +12491,328 @@ func _goal_after_run(result: Dictionary) -> void:
 	if moved:
 		g.erase("fails")
 		return
-	if goal_kind(leaf) == "gear":
-		return                                   # v0.9.24: an order farming parts never pauses on luck (G1)
+	if goal_kind(leaf) in ["gear", "farm", "hunt", "key"]:
+		return                                   # v0.9.24: an order farming parts never pauses on luck (G1); v0.9.48: nor a farm, a hunt or a keystone
 	g["fails"] = int(g.get("fails", 0)) + 1
 	result["goal_fail"] = int(g["fails"])
-	if int(g["fails"]) >= Balance.GOAL_FAILS:
-		_pause_goal(g, "%d runs in a row didn't move it" % Balance.GOAL_FAILS)
+	if int(g["fails"]) >= eb_num("fail_runs"):
+		_pause_goal(g, "%d runs in a row didn't move it" % eb_num("fail_runs"))
 		result["goal_paused"] = true
+
+
+# ----------------------------------------------------------------------- v0.9.48: instructions
+## What any instruction can carry of its own (g["set"]): start ("" the planner's, "high", "comfort" or
+## a threat as text), truck (-2 the global setting, -1 AUTO, 0 only when hurt, or a threat), loadout (a
+## saved loadout's name, worn for its runs and taken off after), filter (a loot filter's name), feast.
+var _eb_truck_set := -2.0
+var _eb_finished := 0                    # instructions finished since the 8-Ball was switched on
+var _eb_notable := ""                    # something worth stopping for came home this run
+var _kit_before := {}                    # what you wore before an instruction's loadout
+
+
+func _sanitize_goal_set(raw) -> Dictionary:
+	var out := {}
+	if not (raw is Dictionary):
+		return out
+	var st := str(raw.get("start", ""))
+	if st in ["high", "comfort"] or (st.is_valid_int() and int(st) >= 0 and int(st) <= 99):
+		out["start"] = st
+	if raw.has("truck") and int(raw["truck"]) >= -1 and int(raw["truck"]) <= 99:
+		out["truck"] = int(raw["truck"])
+	for key in ["loadout", "filter", "feast"]:
+		if str(raw.get(key, "")) != "":
+			out[key] = str(raw[key]).substr(0, 40)
+	return out
+
+
+func set_goal_setting(g: Dictionary, key: String, value) -> void:
+	var st: Dictionary = (g.get("set", {}) as Dictionary).duplicate()
+	if str(value) == "" or (key == "truck" and int(value) < -1):
+		st.erase(key)
+	else:
+		st[key] = value
+	st = _sanitize_goal_set(st)
+	if st.is_empty():
+		g.erase("set")
+	else:
+		g["set"] = st
+	_note("EIGHTBALL", "%s: %s = %s" % [goal_label(g), key, str(value)])
+	_commit()
+
+
+func goal_set_text(g: Dictionary) -> String:
+	var st: Dictionary = g.get("set", {})
+	var bits := []
+	if st.has("start"):
+		bits.append("start %s" % str(st["start"]))
+	if st.has("truck"):
+		bits.append("truck %s" % ("auto" if int(st["truck"]) == -1 else ("when hurt" if int(st["truck"]) == 0 else "at %d" % int(st["truck"]))))
+	for key in ["loadout", "filter", "feast"]:
+		if st.has(key):
+			bits.append("%s %s" % [key, str(st[key])])
+	if int(g.get("weight", 1)) > 1:
+		bits.append("weight %d" % int(g["weight"]))
+	return ", ".join(PackedStringArray(bits))
+
+
+func _loadout_named(name: String) -> int:
+	for i in loadouts.size():
+		if str(loadouts[i].get("name", "")) == name:
+			return i
+	return -1
+
+
+func _apply_goal_set(g: Dictionary, dest: String) -> void:
+	_eb_truck_set = -2.0
+	var st: Dictionary = g.get("set", {}) if g.get("set", {}) is Dictionary else {}
+	if st.is_empty():
+		return
+	var top := start_dial_max(dest)
+	match str(st.get("start", "")):
+		"high":
+			_eb_start = clampi(top - _eb_adj, 0, top)
+		"comfort":
+			_eb_start = clampi(int(floor(hold_for_power(kit_power(compute_loadout()), dest, true))) - 2 - _eb_adj, 0, top)
+		"":
+			pass
+		_:
+			_eb_start = clampi(int(str(st["start"])) - _eb_adj, 0, top)
+	if st.has("truck"):
+		_eb_truck_set = float(int(st["truck"]))
+		if int(st["truck"]) == -1:
+			_eb_truck_set = remote_auto_threat(dest)
+	var li := _loadout_named(str(st.get("loadout", "")))
+	if li >= 0 and wear_order().is_empty():
+		_kit_before = {"eq": equipped.duplicate(), "tanks": tanks.duplicate(true)}
+		apply_loadout(li)
+	if str(st.get("feast", "")) != "" and WorldDB.FEASTS.has(str(st["feast"])):
+		run_feast = str(st["feast"])
+
+
+func _restore_goal_kit() -> void:
+	if _kit_before.is_empty():
+		return
+	var eq: Dictionary = _kit_before["eq"]
+	for slot in eq:
+		if not find_item(int(eq[slot])).is_empty() or int(eq[slot]) == 0:
+			equipped[slot] = int(eq[slot])
+	tanks = (_kit_before["tanks"] as Array).duplicate(true)
+	_kit_before = {}
+	_commit()
+
+
+## "Only when": [{k: "cash" | "stash" | "power" | "mat:<id>" | "after", op: ">" | "<", v}]. "after": v is another
+## instruction's key (_goal_key); it holds once that instruction is off the list.
+func _sanitize_goal_when(raw) -> Array:
+	var out := []
+	if not (raw is Array):
+		return out
+	for c in raw:
+		if not (c is Dictionary):
+			continue
+		var k := str(c.get("k", ""))
+		if k == "after":
+			if str(c.get("v", "")) != "":
+				out.append({"k": "after", "v": str(c["v"])})
+		elif k in ["cash", "stash", "power"] or (k.begins_with("mat:") and WorldDB.MATERIALS.has(k.substr(4))):
+			out.append({"k": k, "op": "<" if str(c.get("op", ">")) == "<" else ">", "v": maxf(0.0, float(c.get("v", 0)))})
+	return out.slice(0, 3)
+
+
+func _when_text(c: Dictionary) -> String:
+	var k := str(c["k"])
+	if k == "after":
+		for g in goals():
+			if _goal_key(g) == str(c["v"]):
+				return "%s is finished" % goal_label(g)
+		return "another instruction is finished"
+	var name := "Sprinkles" if k == "cash" else ("the stash" if k == "stash" else ("kit power" if k == "power" else str(WorldDB.MATERIALS[k.substr(4)]["name"])))
+	return "%s %s %s" % [name, "under" if str(c["op"]) == "<" else "over", UITheme.grouped(int(c["v"]))]
+
+
+## "" when the instruction may run, or the first condition that is false, in words.
+func goal_when_blocked(g: Dictionary) -> String:
+	for c in g.get("when", []):
+		var k := str(c["k"])
+		if k == "after":
+			if goals().any(func(o): return _goal_key(o) == str(c["v"])):
+				return _when_text(c)
+			continue
+		var have := float(cash) if k == "cash" else (float(stash.size()) if k == "stash" else (kit_power(compute_loadout()) if k == "power" else float(mats.get(k.substr(4), 0.0))))
+		if (str(c["op"]) == "<" and not have < float(c["v"])) or (str(c["op"]) == ">" and not have > float(c["v"])):
+			return _when_text(c)
+	return ""
+
+
+func set_goal_when(g: Dictionary, conds: Array) -> void:
+	var wh := _sanitize_goal_when(conds)
+	if wh.is_empty():
+		g.erase("when")
+	else:
+		g["when"] = wh
+	_commit()
+
+
+func set_goal_weight(g: Dictionary, w: int) -> void:
+	if w > 1:
+		g["weight"] = clampi(w, 2, 5)
+	else:
+		g.erase("weight")
+	_commit()
+
+
+func _owns_keystone(kid: String) -> bool:
+	return stash.any(func(it): return str(ItemDB.part_def(str(it.get("base", ""))).get("keystone", "")) == kid)
+
+
+func _loot_came_home(fresh: Array) -> void:
+	for it in fresh:
+		if _is_keystone(it) or is_exotic(it) or str(it.get("mark", "")) != "":
+			_eb_notable = item_name(it)
+	if not _eb_run or goal_kind(_run_goal) != "hunt":
+		return
+	var n := 0
+	for it in fresh:
+		if LootRules.rule_matches({"conds": _run_goal["conds"]}, it):
+			n += 1
+	if n > 0:
+		_run_goal["got"] = int(_run_goal.get("got", 0)) + n
+		_note("EIGHTBALL", "%s: %d more found (%d of %d)" % [goal_label(_run_goal), n, int(_run_goal["got"]), int(_run_goal["count"])])
+
+
+## The 8-Ball's numbers that were fixed: runs without progress before a pause, minutes paused, deaths
+## in a row before the threat drops, and by how much.
+const EB_NUMS := {"fail_runs": [2, [2, 3, 5]], "fail_pause_min": [20, [5, 20, 60]], "death_runs": [2, [1, 2, 3]], "death_drop": [1, [1, 2, 3]]}
+
+
+func eb_num(key: String) -> int:
+	var d: Array = EB_NUMS[key]
+	var v := int(eightball.get(key, d[0]))
+	return v if (d[1] as Array).has(v) else int(d[0])
+
+
+func set_eb(key: String, value) -> void:
+	if eightball.is_empty():
+		return
+	eightball[key] = value
+	_note("EIGHTBALL", "%s: %s" % [key, str(value)])
+	_commit()
+
+
+## C15: a program is the 8-Ball's whole list with its order of work, saved under a name.
+func save_program(name: String) -> void:
+	name = name.strip_edges().to_upper().substr(0, 24)
+	if name == "" or eightball.is_empty():
+		return
+	var progs: Array = eightball.get("programs", []) if eightball.get("programs", []) is Array else []
+	var entry := {"name": name, "mode": str(eightball.get("mode", "turn")), "goals": goals().duplicate(true), "fallback": (eightball.get("fallback", {}) as Dictionary).duplicate(true)}
+	for i in progs.size():
+		if str(progs[i]["name"]) == name:
+			progs[i] = entry
+			eightball["programs"] = progs
+			_commit()
+			return
+	if progs.size() < 12:
+		progs.append(entry)
+	eightball["programs"] = progs
+	_note("EIGHTBALL", "program saved: %s (%d instructions)" % [name, goals().size()])
+	_commit()
+
+
+func load_program(name: String) -> bool:
+	for pr in (eightball.get("programs", []) if eightball.get("programs", []) is Array else []):
+		if str(pr["name"]) != name:
+			continue
+		for o in orders():                           # the orders leaving the list let go of their loadouts and locks
+			_order_loadout_left(o, false)
+		var list := goals()
+		list.clear()
+		for raw in pr.get("goals", []):
+			var g: Dictionary = raw.duplicate(true) if goal_kind(raw) == "gear" else _sanitize_goal(raw)
+			if not g.is_empty() and (goal_kind(g) != "gear" or not BuildAds.get_ad(str(g.get("ad", ""))).is_empty()):
+				for key in ["paused_until", "paused_power", "hold", "why_paused", "fails", "deaths", "adj", "adj_power", "spent_runs", "spent_secs", "cash_spent"]:
+					g.erase(key)
+				list.append(g)
+		eightball["mode"] = "top" if str(pr.get("mode", "turn")) == "top" else "turn"
+		var fb = pr.get("fallback", {})
+		eightball["fallback"] = _sanitize_goal(fb) if fb is Dictionary and not (fb as Dictionary).is_empty() else {}
+		eightball["rr"] = 0
+		release_order_locks()
+		_note("EIGHTBALL", "program loaded: %s (%d instructions)" % [name, list.size()])
+		_commit()
+		return true
+	return false
+
+
+func remove_program(name: String) -> void:
+	eightball["programs"] = (eightball.get("programs", []) as Array).filter(func(pr): return str(pr["name"]) != name)
+	_commit()
+
+
+## The standing instruction: what the 8-Ball does when the list is empty or every instruction waits.
+func set_fallback(raw: Dictionary) -> bool:
+	if eightball.is_empty():
+		return false
+	var g := _sanitize_goal(raw) if not raw.is_empty() else {}
+	if not raw.is_empty() and (g.is_empty() or goal_kind(g) == "gear"):
+		return false
+	eightball["fallback"] = g
+	_note("EIGHTBALL", "standing instruction: %s" % (goal_label(g) if not g.is_empty() else "none"))
+	_commit()
+	return true
+
+
+## D3: a program as text you can copy and paste ("MMM-PROGRAM:" + base64 JSON). Orders are left out
+## (they belong to a Showroom ad).
+func program_to_text() -> String:
+	var gs := goals().filter(func(g): return goal_kind(g) != "gear").map(func(g): return g.duplicate(true))
+	var body := {"mode": str(eightball.get("mode", "turn")), "goals": gs, "fallback": eightball.get("fallback", {})}
+	return "MMM-PROGRAM:" + Marshalls.utf8_to_base64(JSON.stringify(body))
+
+
+func program_from_text(text: String) -> int:
+	text = text.strip_edges()
+	if eightball.is_empty() or not text.begins_with("MMM-PROGRAM:"):
+		return -1
+	var body = JSON.parse_string(Marshalls.base64_to_utf8(text.trim_prefix("MMM-PROGRAM:")))
+	if not (body is Dictionary) or not (body.get("goals", []) is Array):
+		return -1
+	var n := 0
+	for raw in body["goals"]:
+		if raw is Dictionary and goal_kind(raw) != "gear" and add_goal(raw, "eb"):
+			n += 1
+	if str(body.get("mode", "")) in ["turn", "top"]:
+		eightball["mode"] = str(body["mode"])
+	if body.get("fallback", {}) is Dictionary and not (body["fallback"] as Dictionary).is_empty():
+		set_fallback(body["fallback"])
+	_commit()
+	return n
+
+
+## C16: the next `n` runs as the list stands now: [{label, dest, why}]. Nothing is changed.
+func eightball_preview(n := 5) -> Array:
+	var out := []
+	var able := []
+	for g in goals():
+		if goal_paused(g):
+			continue
+		var p := goal_plan(g, 0, false)
+		if p.has("dest"):
+			able.append([g, p])
+	if able.is_empty():
+		var fb: Dictionary = eightball.get("fallback", {}) if eightball.get("fallback", {}) is Dictionary else {}
+		var p: Dictionary = goal_plan(fb, 0, false) if not fb.is_empty() else idle_plan("eb")
+		if p.has("dest"):
+			out.append({"label": goal_label(fb) if not fb.is_empty() else "nothing on the list", "dest": str(p["dest"]), "why": str(p.get("why", ""))})
+		return out
+	var turns := []
+	for a in able:
+		for k in (1 if str(eightball.get("mode", "turn")) == "top" else int(a[0].get("weight", 1))):
+			turns.append(a)
+	for i in n:
+		var a: Array = turns[0] if str(eightball.get("mode", "turn")) == "top" else turns[(int(eightball.get("rr", 0)) + i) % turns.size()]
+		out.append({"label": goal_label(a[0]), "dest": str(a[1]["dest"]), "why": str(a[1].get("why", ""))})
+	return out
 
 
 ## Lower a goal's threat by one more level (false: it can't go lower: the run started at 0 and the
@@ -12377,7 +12821,7 @@ func _lower_threat(g: Dictionary, adj: int, started: int) -> bool:
 	var truck := remote_truck if remote_truck >= 0.0 else remote_auto_threat(destination)
 	if (truck <= 0.0 or truck - float(adj) <= 2.0) and started <= 0:
 		return false
-	g["adj"] = adj + 1
+	g["adj"] = adj + eb_num("death_drop")
 	g["adj_power"] = kit_power(compute_loadout())
 	_note("EIGHTBALL", "%s: threat lowered by %d after %d deaths in a row" % [goal_label(g), int(g["adj"]), Balance.GOAL_DEATHS])
 	notify.emit("Magic 8-Ball: the pig died %d runs in a row, so %s now runs %d threat lower" % [Balance.GOAL_DEATHS, goal_label(g), int(g["adj"])], UITheme.ACCENT)
@@ -12386,7 +12830,7 @@ func _lower_threat(g: Dictionary, adj: int, started: int) -> bool:
 
 func _pause_goal(g: Dictionary, why: String) -> void:
 	g.erase("fails")
-	g["paused_until"] = now() + Balance.GOAL_PAUSE
+	g["paused_until"] = now() + float(eb_num("fail_pause_min")) * 60.0
 	g["paused_power"] = kit_power(compute_loadout())
 	g["why_paused"] = why
 	_note("EIGHTBALL", "goal paused: %s (%s)" % [goal_label(g), why])
@@ -12557,6 +13001,8 @@ func _auto_log_buy(label: String, spend: int) -> void:
 
 
 func _auto_log(who: String, text: String) -> void:
+	if who == "EIGHTBALL" and _eb_run and not _run_goal.is_empty() and not text.begins_with("["):      # v0.9.48: tagged by instruction
+		text = "[%s] %s" % [goal_label(_run_goal), text]
 	auto_log.append({"t": now(), "who": who, "text": text})
 	while auto_log.size() > AUTO_LOG_MAX:
 		auto_log.pop_front()
