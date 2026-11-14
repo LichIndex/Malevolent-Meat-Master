@@ -38,11 +38,11 @@ func _ready() -> void:
 
 
 func _identity() -> void:
-	check(String(ProjectSettings.get_setting("application/config/name")).ends_with("v0.9.43"), "the build calls itself v0.9.43")
+	check(String(ProjectSettings.get_setting("application/config/name")).get_slice(" v", 1) in ["0.9.43", "0.9.44"], "the build calls itself v0.9.43 or the one after")
 	var dir := String(ProjectSettings.get_setting("application/config/custom_user_dir_name"))
-	check(dir == "MalevolentMeatMaster_v0943" and GameState.SAVE_PATH == "user://meatmaster_v0943_save.json", "this build keeps its own save folder and file")
-	check(str(GameState.OLD_SAVES[0][0]) == "v0.9.42", "a v0.9.42 save is offered first")
-	check(Wiki._version() == "v0.9.43" and Wiki.markdown().contains("It starts the truck for a boss it can't stop"), "the guide is for this build and says what the Shoggoth learned")
+	check(dir in ["MalevolentMeatMaster_v0943", "MalevolentMeatMaster_v0944"] and GameState.SAVE_PATH == "user://meatmaster_%s_save.json" % dir.trim_prefix("MalevolentMeatMaster_"), "this build keeps its own save folder and file")
+	check(str(GameState.OLD_SAVES[0][0]) in ["v0.9.42", "v0.9.43"], "the build before this one is offered first")
+	check(Wiki._version() in ["v0.9.43", "v0.9.44"] and Wiki.markdown().contains("It starts the truck for a boss it can't stop"), "the guide is for this build and says what the Shoggoth learned")
 
 
 func _mutant(run: RunController, at: Vector2, type_id := "shambler") -> Enemy:

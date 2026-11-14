@@ -69,11 +69,28 @@ static func art_for(id: String, theme: String = "balanced") -> String:
 	return themed if sprites.has(themed) else base
 
 
-## The art for a spawn. It still draws once from `rng`, as the variant pick did, so every seeded
-## run and lab run rolls the same hordes as before.
+## The art for a spawn. It draws once from `rng` (as the old variant pick did, so every seeded run and
+## lab run rolls the same hordes), and v0.9.44 uses that roll: where the slot has a second look
+## ("<art>_alt" in the manifest), two spawns in five wear it. Looks only; the stats are the type's.
+const ALT_ROLL := 3                 # of the roll's 0..4: this and above wear the second look
+
 static func pick_art(id: String, rng: RandomNumberGenerator, theme: String = "balanced") -> String:
-	rng.randi_range(0, 4)
-	return art_for(id, theme)
+	var roll := rng.randi_range(0, 4)
+	var art := art_for(id, theme)
+	if roll >= ALT_ROLL:
+		var alt := art + "_alt"
+		if preload("res://data/art_manifest.gd").SPRITES.has(alt):
+			return alt
+	return art
+
+
+## v0.9.44: every sheet a type can wear on a theme's maps (its creature, then the second look if any).
+static func looks_of(id: String, theme: String = "balanced") -> Array:
+	var art := art_for(id, theme)
+	var out := [art]
+	if preload("res://data/art_manifest.gd").SPRITES.has(art + "_alt"):
+		out.append(art + "_alt")
+	return out
 
 
 static func material_of(id: String) -> Array:

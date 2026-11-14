@@ -10,11 +10,11 @@ config_version=5
 
 [application]
 
-config/name="Malevolent Meat Master v0.9.43"
-config/description="v0.9.43: The Shoggoth's logic. It stops twitching between targets, pushes the heat only when the kit gains by it, starts the truck for a boss it can't stop, and a hurt setting at full health no longer ends the run at once. v0.9.42: the balance pass."
+config/name="Malevolent Meat Master v0.9.44"
+config/description="v0.9.44: New mutants. Every mutant and boss is redrawn from the hand-drawn sheets and walks in eight frames; twelve slots have a second look. v0.9.43: The Shoggoth's logic. It stops twitching between targets, pushes the heat only when the kit gains by it, starts the truck for a boss it can't stop, and a hurt setting at full health no longer ends the run at once. v0.9.42: the balance pass."
 run/main_scene="res://scenes/main_menu.tscn"
 config/use_custom_user_dir=true
-config/custom_user_dir_name="MalevolentMeatMaster_v0943"
+config/custom_user_dir_name="MalevolentMeatMaster_v0944"
 config/features=PackedStringArray("4.7", "GL Compatibility")
 config/icon="res://icon.png"
 

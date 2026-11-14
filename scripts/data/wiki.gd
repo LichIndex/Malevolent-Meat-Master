@@ -805,6 +805,8 @@ static func _mutants() -> String:
 	var L := PackedStringArray()
 	L.append("Pools below are at threat 0; they grow with the destination's rates and the difficulty curve every level. Elites have %s." % _x(Balance.ELITE_POOL_MULT))
 	L.append("")
+	L.append("**New mutants (v0.9.44).** Every mutant and boss is redrawn from the hand-drawn sheets and walks in eight frames. A type is a different creature on each kind of map (Balanced, Armor, Shield, Health), and twelve of those have a second look that two spawns in five wear. Looks only: a type's health, speed and size on screen are what they were.")
+	L.append("")
 	var rows := []
 	for id in EnemyDB.TYPES:
 		var t: Dictionary = EnemyDB.TYPES[id]

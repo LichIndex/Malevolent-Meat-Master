@@ -45,11 +45,11 @@ func _ready() -> void:
 
 
 func _identity() -> void:
-	check(String(ProjectSettings.get_setting("application/config/name")).get_slice(" v", 1) in ["0.9.40", "0.9.41", "0.9.42", "0.9.43"], "the build calls itself v0.9.40 or the one after")
+	check(String(ProjectSettings.get_setting("application/config/name")).get_slice(" v", 1) in ["0.9.40", "0.9.41", "0.9.42", "0.9.43", "0.9.44"], "the build calls itself v0.9.40 or the one after")
 	var dir := String(ProjectSettings.get_setting("application/config/custom_user_dir_name"))
-	check(dir in ["MalevolentMeatMaster_v0940", "MalevolentMeatMaster_v0941", "MalevolentMeatMaster_v0942", "MalevolentMeatMaster_v0943"] and GameState.SAVE_PATH == "user://meatmaster_%s_save.json" % dir.trim_prefix("MalevolentMeatMaster_"), "this build keeps its own save folder and file")
-	check(str(GameState.OLD_SAVES[0][0]) in ["v0.9.39", "v0.9.40", "v0.9.41", "v0.9.42"], "the build before is offered first")
-	check(Wiki._version() in ["v0.9.40", "v0.9.41", "v0.9.42", "v0.9.43"] and Wiki.markdown().contains("**How they look** (v0.9.40)"), "the guide is for this build and says how the mutants and bosses look")
+	check(dir in ["MalevolentMeatMaster_v0940", "MalevolentMeatMaster_v0941", "MalevolentMeatMaster_v0942", "MalevolentMeatMaster_v0943", "MalevolentMeatMaster_v0944"] and GameState.SAVE_PATH == "user://meatmaster_%s_save.json" % dir.trim_prefix("MalevolentMeatMaster_"), "this build keeps its own save folder and file")
+	check(str(GameState.OLD_SAVES[0][0]) in ["v0.9.39", "v0.9.40", "v0.9.41", "v0.9.42", "v0.9.43"], "the build before is offered first")
+	check(Wiki._version() in ["v0.9.40", "v0.9.41", "v0.9.42", "v0.9.43", "v0.9.44"] and Wiki.markdown().contains("**How they look** (v0.9.40)"), "the guide is for this build and says how the mutants and bosses look")
 
 
 func _manifest() -> void:
@@ -72,19 +72,17 @@ func _manifest() -> void:
 				old.append(id)
 	check(old.is_empty(), "the old cosmetic variants are gone %s" % str(old))
 	var same := true
+	# v0.9.44: the sheets are new (eight frames, each cropped to its creature, so a theme's canvas is its own);
+	# what holds is that every type has a sheet for every theme and every theme a boss with a head point.
 	for id in EnemyDB.TYPES:
 		var base := String(EnemyDB.TYPES[id]["art"])
 		for th in THEMES:
-			if th == "balanced":
-				continue
-			var a: Dictionary = SPRITES.get("%s_%s" % [base, th], {})
-			var b: Dictionary = SPRITES[base]
-			if a.is_empty() or a["size"] != b["size"] or a["origin"] != b["origin"] or int(a["hframes"]) != int(b["hframes"]):
+			if th != "balanced" and not SPRITES.has("%s_%s" % [base, th]):
 				same = false
-	check(same, "a themed sheet keeps its type's canvas, frames and feet anchor")
+	check(same, "every type has a sheet for every theme")
 	for th in THEMES:
 		var d: Dictionary = SPRITES.get("boss_" + th, {})
-		check(not d.is_empty() and d.get("points", {}).has("head") and int(d["hframes"]) == 4, "boss_%s: four frames and a head point" % th)
+		check(not d.is_empty() and d.get("points", {}).has("head") and int(d["hframes"]) in [4, 8], "boss_%s: a walk and a head point" % th)
 	var pieces := 0
 	for dest in WorldDB.DESTINATIONS:
 		if SPRITES.has(BossDB.piece_art(dest)) and SPRITES.has(BossDB.body_art(dest)):
@@ -147,7 +145,7 @@ func _hordes() -> void:
 		var elites := 0
 		for i in range(before, _run.enemies.size()):
 			var e: Enemy = _run.enemies[i]
-			if e.art_id != EnemyDB.art_for(e.type_id, th):
+			if not (e.art_id in EnemyDB.looks_of(e.type_id, th)):   # v0.9.44: the theme's creature or its second look
 				ok = false
 			if e.elite:
 				elites += 1

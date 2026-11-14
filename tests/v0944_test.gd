@@ -1,0 +1,119 @@
+extends Node
+## v0.9.44 checks (new mutants): the build's identity; every type has a sheet for every theme, eight
+## frames each with a walk; the twelve second looks; a theme's boss body with a head point; the art pick
+## still takes one roll and wears the second look two times in five; sizes on screen match the hit sizes.
+##   godot --headless --path . res://tests/v0944_test.tscn
+
+const SPRITES: Dictionary = preload("res://data/art_manifest.gd").SPRITES
+const THEMES := ["balanced", "armor", "shield", "health"]
+
+var passed := 0
+var failed := 0
+
+
+func check(ok: bool, what: String) -> void:
+	if ok:
+		passed += 1
+	else:
+		failed += 1
+		print("  FAIL: %s" % what)
+
+
+func _ready() -> void:
+	_identity()
+	_sheets()
+	_pick()
+	_sizes()
+	print("v0.9.44 checks: %d passed, %d failed" % [passed, failed])
+	get_tree().quit(1 if failed > 0 else 0)
+
+
+func _identity() -> void:
+	check(String(ProjectSettings.get_setting("application/config/name")).ends_with("v0.9.44"), "the build calls itself v0.9.44")
+	var dir := String(ProjectSettings.get_setting("application/config/custom_user_dir_name"))
+	check(dir == "MalevolentMeatMaster_v0944" and GameState.SAVE_PATH == "user://meatmaster_v0944_save.json", "this build keeps its own save folder and file")
+	check(str(GameState.OLD_SAVES[0][0]) == "v0.9.43", "a v0.9.43 save is offered first")
+	check(Wiki._version() == "v0.9.44" and Wiki.markdown().contains("New mutants (v0.9.44)"), "the guide is for this build and says the mutants are new")
+
+
+func _sheet_ok(id: String) -> bool:
+	var d: Dictionary = SPRITES.get(id, {})
+	if d.is_empty() or int(d["hframes"]) != 8 or not d.get("anims", {}).has("walk"):
+		return false
+	if (d["anims"]["walk"]["frames"] as Array).size() != 8:
+		return false
+	var tex := Art.texture(id)
+	return tex != null and Vector2(tex.get_size()) == d["size"] and int(d["size"].x) % 8 == 0
+
+
+func _sheets() -> void:
+	var seen := {}
+	var alts := 0
+	var bad := []
+	for id in EnemyDB.TYPES:
+		for th in THEMES:
+			for a in EnemyDB.looks_of(id, th):
+				seen[a] = true
+				if String(a).ends_with("_alt"):
+					alts += 1
+				if not _sheet_ok(a):
+					bad.append(a)
+	check(seen.size() == 32 and alts == 12, "20 creatures and 12 second looks (%d sheets, %d second looks)" % [seen.size(), alts])
+	check(bad.is_empty(), "every sheet is 8 frames with a walk and is the size the manifest says %s" % str(bad))
+	for th in THEMES:
+		var d: Dictionary = SPRITES.get("boss_" + th, {})
+		check(_sheet_ok("boss_" + th) and d.get("points", {}).has("head"), "boss_%s: eight frames and a head point" % th)
+		if d.has("points"):
+			var h: Vector2 = d["points"]["head"]
+			check(h.x > 0 and h.x < d["size"].x / 8.0 and h.y >= 0 and h.y < d["size"].y * 0.5, "boss_%s: the head point is in the top half of a frame" % th)
+	var pieces := 0
+	for dest in WorldDB.DESTINATIONS:
+		if SPRITES.has(BossDB.piece_art(dest)) and SPRITES.has(BossDB.body_art(dest)):
+			pieces += 1
+	check(pieces == 16, "all 16 places still have a boss body and a head piece")
+
+
+func _pick() -> void:
+	var a := RandomNumberGenerator.new()
+	var b := RandomNumberGenerator.new()
+	a.seed = 944
+	b.seed = 944
+	EnemyDB.pick_art("shambler", a, "armor")
+	b.randi_range(0, 4)
+	check(a.randi() == b.randi(), "the art pick takes one roll, as before (a seed spawns the same horde)")
+	var r := RandomNumberGenerator.new()
+	r.seed = 1
+	var n := 0
+	var other := 0
+	for i in 4000:
+		var art := EnemyDB.pick_art("shambler", r)
+		if art == "enemy_shambler_alt":
+			n += 1
+		elif art != "enemy_shambler":
+			other += 1
+	check(other == 0 and n > 1450 and n < 1750, "a slot with a second look wears it two times in five (%d of 4000)" % n)
+	r.seed = 2
+	var plain := true
+	for i in 200:
+		if EnemyDB.pick_art("skitter", r, "health") != "enemy_skitter_health":
+			plain = false
+	check(plain, "a slot without one always wears its creature")
+	check(EnemyDB.art_for("hulk", "armor") == "enemy_hulk_armor" and EnemyDB.art_for("hulk", "no_such_theme") == "enemy_hulk", "art_for is what it was: the theme's sheet, or the type's")
+
+
+func _sizes() -> void:
+	# a type's creatures are about as wide on screen as its hit circle says (radius ~ 0.35 of the width)
+	for id in EnemyDB.TYPES:
+		var w := 0.0
+		var n := 0
+		for th in THEMES:
+			for a in EnemyDB.looks_of(id, th):
+				w += Art.frame_size(a).x * Art.scale_of(a)
+				n += 1
+		w /= float(n)
+		var r := float(EnemyDB.TYPES[id]["radius"])
+		check(r / w > 0.28 and r / w < 0.42, "%s: hit radius %d against %d px on screen" % [id, int(r), int(w)])
+	var run_scene := Enemy.new()
+	run_scene.setup("hulk", {"health": 0.1, "armor": 0.1, "shield": 0.1}, 4.0, 1.0, false, "enemy_hulk_armor_alt")
+	check(run_scene.art_id == "enemy_hulk_armor_alt" and run_scene.height > 100.0, "a mutant set up with a second look wears it and stands as tall as its sheet")
+	run_scene.free()
