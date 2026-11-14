@@ -11,7 +11,7 @@ signal wallet_changed                # v0.8.3: only amounts changed (Sprinkles, 
 signal notify(text: String, color: Color)
 signal cat_fived(res: Dictionary)          # v0.9.7: the High-Five Machine high-fived a cat
 
-const SAVE_PATH := "user://meatmaster_v0946_save.json"
+const SAVE_PATH := "user://meatmaster_v0947_save.json"
 ## v0.7.10: three save slots. Slot 1 is SAVE_PATH; slots 2 and 3 add "_2" and "_3" before ".json"
 ## (slot_path). The slot last played is remembered in Settings (save_slot).
 const SLOT_COUNT := 3
@@ -529,6 +529,7 @@ func _set_aside(path: String) -> String:
 ## Saves from earlier versions, newest first: label, user folder, file, save version.
 ## Each version keeps its own user folder, so playing one never touches another.
 const OLD_SAVES := [
+	["v0.9.46", "MalevolentMeatMaster_v0946", "meatmaster_v0946_save.json", 3, 3],
 	["v0.9.45", "MalevolentMeatMaster_v0945", "meatmaster_v0945_save.json", 3, 3],
 	["v0.9.44", "MalevolentMeatMaster_v0944", "meatmaster_v0944_save.json", 3, 3],
 	["v0.9.43", "MalevolentMeatMaster_v0943", "meatmaster_v0943_save.json", 3, 3],
@@ -1036,6 +1037,7 @@ func _load_data(d: Dictionary) -> bool:
 			"crew_idle": _idle_from_save(String(eb.get("crew_idle", "help"))),
 			"gauntlet": bool(eb.get("gauntlet", false)), "gauntlet_week": int(eb.get("gauntlet_week", -1)),
 			"temper": bool(eb.get("temper", false)), "tempered": maxi(0, int(eb.get("tempered", 0))),
+			"craft_kinds": (eb.get("craft_kinds", {}) as Dictionary).duplicate() if eb.get("craft_kinds", {}) is Dictionary else {},
 			"rr": maxi(0, int(eb.get("rr", 0))),                                       # v0.9.24: whose turn
 			# v0.9.38: the build you wear, the wait before a run, the stop conditions
 			"wear": String(eb.get("wear", "")),
@@ -5089,6 +5091,7 @@ func eightball_start() -> String:
 		bought = String(_owner_call(int(o["for"]), func(): return _eightball_pick(d, ad)))
 	if not ad.is_empty() and bool(eightball.get("craft", false)):    # v0.8.1: craft what the order lacks
 		_owner_call(int(o["for"]), func(): return eightball_craft(ad))
+		_owner_call(int(o["for"]), func(): return temper_for_order(ad))      # v0.9.47
 	var w := wear_order()                         # v0.9.38: only the build marked WEAR is ever put on
 	if not w.is_empty() and not order_worn(w):
 		equip_order(w)
@@ -5308,6 +5311,16 @@ func ad_target_slot(ad: Dictionary) -> String:
 func ad_plan(ad: Dictionary) -> Array:
 	var out := []
 	var home: String = ad["dest"]
+	if String(ad.get("only", "")) != "":                     # v0.9.47: an order for one part: its lane at the tier, then the rolls
+		var os := String(ad["only"])
+		var ol := String(ad["lanes"][os])
+		var otop := order_tier()
+		var have := stash.any(func(it): return item_slot(it) == os and item_lane(it) == ol and item_tier(it) >= otop and not _is_keystone(it) and not is_exotic(it))
+		out.append({"kind": "lanes", "text": "%s %s AT T%d" % [BuildAds.lane_name(ol).to_upper(), String(ItemDB.SLOT_NAMES[os]).to_upper(), otop],
+			"dest": home, "done": have, "farm": true, "missing": [] if have else [BuildAds.lane_name(ol)]})
+		if ad_has_wants(ad):
+			out.append(_wants_step(ad, home))
+		return out
 	# fuels: the still blueprint (farmed where it drops), then the still (Production)
 	for f in ad["fuels"]:
 		var fname := BuildAds.fuel_name(f)
@@ -5344,6 +5357,8 @@ func ad_plan(ad: Dictionary) -> Array:
 	out.append({"kind": "lanes", "text": "LANE PARTS AT T%d: %d OF %d%s%s" % [top, lanes - missing.size(), lanes,
 		(" (FEATURING %s)" % ItemDB.SLOT_NAMES[tgt]) if tgt != "" else "", " (CRAFTED AT THE WORKBENCH)" if top > Balance.TOP_DROP_TIER else ""],
 		"dest": home, "done": missing.is_empty(), "farm": top <= Balance.TOP_DROP_TIER or below_drop, "missing": missing})
+	if ad_has_wants(ad):                                     # v0.9.47: the rolls the order asks for
+		out.append(_wants_step(ad, home))
 	# the keystone
 	if BuildAds.key_slot(ad) != "":
 		var kid := BuildAds.key_id(ad)
@@ -5645,8 +5660,12 @@ func _ad_rank(it: Dictionary, ad: Dictionary, lane: String) -> int:
 		if (ad["aff"] as Array).has(String(a.get("id", ""))):
 			aff += 1
 	var mut := 5 if (ad.get("mut", []) as Array).has(String(it.get("behavior", ""))) and String(it.get("behavior", "")) != "" else 0
+	# v0.9.47: a part that has what the order asks of its slot (MUST affixes at the roll asked, the quality
+	# floor, a + part) ranks above quality; each MUST it has counts on the way there
+	var slot := item_slot(it)
+	var wants := (50 if part_meets(it, ad, slot) else 0) + 9 * (ad_musts(ad, slot).size() - _musts_lacking(it, ad, slot).size())
 	return (100000 if item_lane(it) == lane else 0) + item_tier(it) * 1000 + (100 if BuildAds.set_need(ad, item_set(it)) > 0 else 0) \
-		+ int(it.get("quality", 0)) * 10 + mut + aff
+		+ wants + int(it.get("quality", 0)) * 10 + mut + aff
 
 
 ## EQUIP BEST for an ad: its keystone, then for every other slot the best part on the ad's lane
@@ -5660,7 +5679,10 @@ func plan_for_ad(ad: Dictionary) -> Dictionary:
 	var before := _power_with(eq, tk)
 	var kslot := BuildAds.key_slot(ad)
 	var kid := BuildAds.key_id(ad)
+	var only := String(ad.get("only", ""))                    # v0.9.47: an order for one part
 	for slot in ItemDB.SLOTS:
+		if only != "" and slot != only:
+			continue
 		var lane := String(ad["lanes"][slot])
 		var cands := _wearable(slot)
 		if slot == kslot:
@@ -5688,6 +5710,8 @@ func plan_for_ad(ad: Dictionary) -> Dictionary:
 				best_p = pw
 				best_it = it
 		eq[slot] = int(best_it["uid"])
+	if only != "":
+		return {"eq": eq, "tanks": tk, "before": before, "after": _power_with(eq, tk)}
 	# the set: swap pieces in (cheapest first) until 4 are worn (v0.9.2: each set it wants, in
 	# order, never taking a slot from a piece of another set it wants)
 	for sw_set in BuildAds.set_wants(ad):
@@ -5852,6 +5876,17 @@ func ad_wants(it: Dictionary, ad: Dictionary, worth := true) -> bool:
 	# v0.8.6: the part's facts read from its def once (the planner asks this of every part, often)
 	var base := String(it.get("base", ""))
 	var pd := ItemDB.part_def(base)
+	var only := String(ad.get("only", ""))                    # v0.9.47: an order for one part wants that slot's lane and no more
+	if only != "":
+		if String(pd.get("slot", "")) != only or pd.has("keystone") or base.begins_with("exo_"):
+			return false
+		var ol := String(it.get("lane", ""))
+		if pd.has("set"):
+			ol = item_lane(it)
+		if (ol if ol != "" else String(pd.get("lane", ""))) != String(ad["lanes"].get(only, "")):
+			return false
+		var ot := clampi(int(it["tier"]), 0, TierTable.TOP) if it.has("tier") else int(pd.get("tier", 0))
+		return not worth or ot >= maxi(1, order_tier() - 1)
 	if pd.has("keystone"):
 		return String(pd["keystone"]) == BuildAds.key_id(ad)
 	if base.begins_with("exo_"):
@@ -5883,6 +5918,14 @@ func ad_match_missing(ad: Dictionary) -> Array:
 	var miss := []
 	var top := order_tier()
 	var kslot := BuildAds.key_slot(ad)
+	var only := String(ad.get("only", ""))
+	if only != "":                                           # v0.9.47: an order for one part
+		var oit := find_item(int(equipped.get(only, 0)))
+		if item_lane(oit) != String(ad["lanes"][only]) or item_tier(oit) < top or _is_keystone(oit) or is_exotic(oit):
+			miss.append("%s T%d" % [BuildAds.lane_name(ad["lanes"][only]), top])
+		else:
+			miss.append_array(_wants_missing(oit, ad, only))
+		return miss
 	for slot in ItemDB.SLOTS:
 		var it := find_item(int(equipped.get(slot, 0)))
 		if slot == kslot:
@@ -5893,6 +5936,8 @@ func ad_match_missing(ad: Dictionary) -> Array:
 			continue                       # (the exotic upgrade, in whichever slot it goes)
 		if item_lane(it) != String(ad["lanes"][slot]) or item_tier(it) < top:
 			miss.append("%s T%d" % [BuildAds.lane_name(ad["lanes"][slot]), top])
+		else:
+			miss.append_array(_wants_missing(it, ad, slot))     # v0.9.47: what the order asks of the slot
 	for w in BuildAds.set_wants(ad):                    # v0.9.2: each set it wants
 		if int(_set_counts(equipped).get(String(w[0]), 0)) < int(w[1]):
 			miss.append("%d %s pieces" % [int(w[1]), BuildAds.set_title(String(w[0]))])
@@ -6255,9 +6300,15 @@ func craft_for_ad_steps(ad: Dictionary, for_id := 0) -> int:
 
 func _eightball_craft_pass(ad: Dictionary, floor_cash: int, made: Array, cap := EIGHTBALL_CRAFTS_PER_GO) -> void:
 	var done_reforge := {}
+	var goal := order_goal(String(ad.get("id", "")))         # v0.9.47: the order's budget, and a switch a kind of work
 	for step in eightball_craft_plan(ad):
 		if made.size() >= cap:
 			break
+		if not craft_kind_on(String(step["kind"])):
+			continue
+		if _order_budget_left(ad) == 0:
+			break
+		var cash0 := cash
 		var it := {}
 		match String(step["kind"]):
 			"reforge":
@@ -6269,11 +6320,13 @@ func _eightball_craft_pass(ad: Dictionary, floor_cash: int, made: Array, cap := 
 					if not is_locked(rit):
 						_eb_lock(rit)
 					made.append("%s re-forged" % item_name(rit))
+				if not goal.is_empty() and cash0 > cash:
+					goal["cash_spent"] = int(goal.get("cash_spent", 0)) + int(cash0 - cash)
 				continue
 			"set":
 				var piece := String(step["id"])
 				if not set_blueprints.has(piece):
-					if not _eb_affords(set_blueprint_cost(piece), floor_cash) or not buy_set_blueprint(piece):
+					if not craft_kind_on("bp") or not _eb_affords(set_blueprint_cost(piece), floor_cash) or not buy_set_blueprint(piece):
 						continue
 				if _eb_affords(craft_cost(piece), floor_cash):
 					it = craft_set_piece(piece)
@@ -6283,7 +6336,7 @@ func _eightball_craft_pass(ad: Dictionary, floor_cash: int, made: Array, cap := 
 					it = craft_lane(String(step["id"]), order_tier())
 			"exotic":
 				var xid := String(step["id"])
-				if not exotic_blueprints.has(xid):
+				if not exotic_blueprints.has(xid) and craft_kind_on("bp"):
 					buy_exotic_blueprint(xid)
 				if exotic_blueprints.has(xid) and _eb_affords(exotic_cost(xid), floor_cash):
 					it = craft_exotic(xid)
@@ -6294,10 +6347,14 @@ func _eightball_craft_pass(ad: Dictionary, floor_cash: int, made: Array, cap := 
 				if not is_locked(mit):
 					_eb_lock(mit)
 				made.append("%s mutated (%s)" % [item_name(mit), BuildAds.mutation_name(String(mit.get("behavior", "")))])
+				if not goal.is_empty() and cash0 > cash:
+					goal["cash_spent"] = int(goal.get("cash_spent", 0)) + int(cash0 - cash)
 				continue
 		if not it.is_empty():
 			_eb_lock(it)
 			made.append(item_name(it))
+		if not goal.is_empty() and cash0 > cash:
+			goal["cash_spent"] = int(goal.get("cash_spent", 0)) + int(cash0 - cash)
 
 
 # ======================================================================= v0.7.12: the Overseer
@@ -10034,6 +10091,46 @@ func _sanitize_custom_ad(d: Dictionary) -> Dictionary:
 	if s2 != "":
 		out["set2"] = s2
 		out["set2_n"] = s2n
+	# v0.9.47: what the order asks of a part. must: the affixes (of aff) a slot's part has to have;
+	# roll: how well (0 any, 50 the top half, 75 the top quarter); qmin: the quality floor; plus: a + part;
+	# temper: the level the 8-Ball tempers its parts to; slot_aff: {slot: [affixes]} a slot's own MUSTs
+	# in place of the build's; only: an order for that one slot.
+	var must := []
+	for a in (d.get("must", []) if d.get("must", []) is Array else []):
+		if aff.has(String(a)) and not must.has(String(a)):
+			must.append(String(a))
+	if not must.is_empty():
+		out["must"] = must
+	if int(d.get("roll", 0)) in [50, 75]:
+		out["roll"] = int(d["roll"])
+	if int(d.get("qmin", 0)) >= 2 and int(d.get("qmin", 0)) <= 4:
+		out["qmin"] = int(d["qmin"])
+	if bool(d.get("plus", false)):
+		out["plus"] = true
+	if int(d.get("temper", 0)) > 0:
+		out["temper"] = clampi(int(d["temper"]), 1, Balance.TEMPER_MAX)
+	var sa := {}
+	var raw_sa = d.get("slot_aff", {})
+	if raw_sa is Dictionary:
+		for slot in ItemDB.SLOTS:
+			var lst := []
+			for a in (raw_sa.get(slot, []) if raw_sa.get(slot, []) is Array else []):
+				if ItemDB.AFFIXES.has(String(a)) and not lst.has(String(a)) and lst.size() < CUSTOM_MAX_AFFIXES:
+					lst.append(String(a))
+			if not lst.is_empty():
+				sa[slot] = lst
+	if not sa.is_empty():
+		out["slot_aff"] = sa
+	if String(d.get("only", "")) in ItemDB.SLOTS:
+		out["only"] = String(d["only"])
+		out["set"] = ""
+		out["key"] = []
+		out["upgrade"] = {}
+		out["mut"] = []
+		out.erase("set_n")
+		out.erase("set2")
+		out.erase("set2_n")
+		out["tagline"] = "One part, to your spec."
 	return out
 
 
@@ -10064,6 +10161,10 @@ func set_custom_field(id: String, field: String, value) -> bool:
 				d["upgrade"] = {}
 		"dest":
 			d["dest"] = v
+		"roll", "qmin", "temper":                # v0.9.47
+			d[field] = int(v)
+		"plus":
+			d["plus"] = v == "true" or v == "1"
 		"exotic":
 			d["upgrade"] = {} if v == "" else {"exotic": v}
 			var es := String(ExoticDB.get_exotic(v).get("slot", ""))
@@ -10073,7 +10174,24 @@ func set_custom_field(id: String, field: String, value) -> bool:
 			var parts := field.split(":")
 			if parts.size() != 2:
 				return false
-			if parts[0] == "lane":
+			if parts[0] == "must":                   # v0.9.47: "must:<affix>" true / false
+				var ml: Array = (d.get("must", []) as Array).duplicate()
+				ml.erase(parts[1])
+				if v == "true" or v == "1":
+					ml.append(parts[1])
+				d["must"] = ml
+			elif parts[0] == "saff":                 # "saff:<slot>" an affix id: on that slot's own list, or off it
+				var sd: Dictionary = (d.get("slot_aff", {}) as Dictionary).duplicate(true)
+				var sl: Array = sd.get(parts[1], [])
+				if sl.has(v):
+					sl.erase(v)
+				elif v != "":
+					sl.append(v)
+				else:
+					sl = []
+				sd[parts[1]] = sl
+				d["slot_aff"] = sd
+			elif parts[0] == "lane":
 				d["lanes"][parts[1]] = v
 			elif parts[0] in ["aff", "fuel", "mut"]:
 				var key_f := {"aff": "aff", "fuel": "fuels", "mut": "mut"}[parts[0]] as String
@@ -10331,6 +10449,192 @@ func any_order_wants(it: Dictionary, worth := true) -> bool:
 	return false
 
 
+# ----------------------------------------------------------------------- v0.9.47: what an order asks of a part
+## The affixes a slot's part has to have for the order: the slot's own list (slot_aff) when it has one,
+## or the build's MUSTs.
+func ad_musts(ad: Dictionary, slot: String) -> Array:
+	var sa: Dictionary = ad.get("slot_aff", {}) if ad.get("slot_aff", {}) is Dictionary else {}
+	if sa.has(slot) and not (sa[slot] as Array).is_empty():
+		return sa[slot]
+	return ad.get("must", [])
+
+
+func ad_has_wants(ad: Dictionary) -> bool:
+	return not (ad.get("must", []) as Array).is_empty() or not (ad.get("slot_aff", {}) as Dictionary).is_empty() \
+		or int(ad.get("qmin", 0)) > 0 or bool(ad.get("plus", false))
+
+
+func _musts_lacking(it: Dictionary, ad: Dictionary, slot: String) -> Array:
+	var out := []
+	var roll := float(ad.get("roll", 0))
+	for m in ad_musts(ad, slot):
+		var ok := false
+		for a in it.get("affixes", []):
+			if String(a.get("id", "")) == String(m) and LootRules.roll_pct(a, int(it.get("quality", 1))) >= roll:
+				ok = true
+		if not ok:
+			out.append(String(m))
+	return out
+
+
+## Whether a part has what the order asks of its slot: every MUST affix at the roll asked, the
+## quality floor, a + part when asked. A keystone or an exotic is never asked anything.
+func part_meets(it: Dictionary, ad: Dictionary, slot: String) -> bool:
+	if it.is_empty() or _is_keystone(it) or is_exotic(it):
+		return true
+	if int(it.get("quality", 0)) < int(ad.get("qmin", 0)):
+		return false
+	if bool(ad.get("plus", false)) and not bool(it.get("plus", false)):
+		return false
+	return _musts_lacking(it, ad, slot).is_empty()
+
+
+## What a worn part still lacks of what the order asks (short labels), its temper level included.
+func _wants_missing(it: Dictionary, ad: Dictionary, slot: String) -> Array:
+	var miss := []
+	if _is_keystone(it) or is_exotic(it):
+		return miss
+	var sname := String(ItemDB.SLOT_NAMES.get(slot, slot))
+	var lack := _musts_lacking(it, ad, slot)
+	if not lack.is_empty():
+		var roll := int(ad.get("roll", 0))
+		miss.append("%s with %s%s" % [sname, ", ".join(PackedStringArray(lack.map(func(a): return String(ItemDB.AFFIXES[a]["label"])))),
+			"" if roll == 0 else (" (top %s)" % ("half" if roll == 50 else "quarter"))])
+	if int(it.get("quality", 0)) < int(ad.get("qmin", 0)):
+		miss.append("%s at %s or better" % [sname, ItemDB.QUALITIES[int(ad["qmin"])]["name"]])
+	if bool(ad.get("plus", false)) and not bool(it.get("plus", false)):
+		miss.append("a + %s" % sname)
+	if int(ad.get("temper", 0)) > temper_level(it) and can_temper(it):
+		miss.append("%s tempered to +%d" % [sname, int(ad["temper"])])
+	return miss
+
+
+## The plan's step for the rolls: how many slots have a part on the order's lane, at its tier, that
+## has what the order asks. They drop at the build's home.
+func _wants_step(ad: Dictionary, home: String) -> Dictionary:
+	var top := order_tier()
+	var only := String(ad.get("only", ""))
+	var kslot := BuildAds.key_slot(ad)
+	var xslot := String(BuildAds.upgrade(ad).get("slot", "")) if only == "" else ""
+	var n := 0
+	var met := 0
+	for slot in ItemDB.SLOTS:
+		if (only != "" and slot != only) or slot == kslot or slot == xslot:
+			continue
+		n += 1
+		var lane := String(ad["lanes"][slot])
+		for it in stash:
+			if item_slot(it) == slot and item_lane(it) == lane and item_tier(it) >= mini(top, Balance.TOP_DROP_TIER) and not _is_keystone(it) and not is_exotic(it) and part_meets(it, ad, slot):
+				met += 1
+				break
+	return {"kind": "wants", "text": "PARTS WITH THE ROLLS IT ASKS FOR: %d OF %d (THEY DROP AT %s)" % [met, n, BuildAds.dest_name(home)],
+		"dest": home, "done": met >= n, "farm": true}
+
+
+## An order for one part: a better one of a part in the stash. Its lane, with the affixes it has
+## as wants (NICE: mark them MUST in the builder). Returns the custom build's id ("" when it can't).
+func order_better_part(uid: int) -> String:
+	var it := find_item(uid)
+	var slot := item_slot(it)
+	if it.is_empty() or not ItemDB.SLOTS.has(slot) or _is_keystone(it) or is_exotic(it):
+		return ""
+	var d := _kit_as_ad()
+	d["lanes"][slot] = item_lane(it)
+	d["only"] = slot
+	d["aff"] = (it.get("affixes", []) as Array).map(func(a): return String(a.get("id", ""))).slice(0, CUSTOM_MAX_AFFIXES)
+	d["must"] = []
+	var id := _add_custom_ad(d, "A BETTER %s" % String(ItemDB.ARCHETYPES.get(item_lane(it), {}).get("name", ItemDB.SLOT_NAMES[slot])).to_upper())
+	if id != "":
+		order_ad(id)
+	return id
+
+
+## B10: a switch for each kind of work the 8-Ball does for an order (all on at first).
+const CRAFT_KINDS := ["set", "bp", "lane", "reforge", "mutate", "exotic", "temper"]
+const CRAFT_KIND_NAMES := {"set": "CRAFT SET PIECES", "bp": "BUY BLUEPRINTS", "lane": "CRAFT LANE PARTS", "reforge": "RE-FORGE LANES",
+	"mutate": "ROLL BEHAVIORS", "exotic": "CRAFT THE EXOTIC", "temper": "TEMPER TO THE ORDER'S LEVEL"}
+
+
+func craft_kind_on(kind: String) -> bool:
+	var ck = eightball.get("craft_kinds", {})
+	return not (ck is Dictionary) or bool(ck.get(kind, true))
+
+
+func set_craft_kind(kind: String, on: bool) -> void:
+	if eightball.is_empty() or not CRAFT_KINDS.has(kind):
+		return
+	var ck: Dictionary = (eightball.get("craft_kinds", {}) as Dictionary).duplicate() if eightball.get("craft_kinds", {}) is Dictionary else {}
+	ck[kind] = on
+	eightball["craft_kinds"] = ck
+	_note("EIGHTBALL", "for the orders, %s: %s" % [String(CRAFT_KIND_NAMES[kind]).to_lower(), "on" if on else "off"])
+	_commit()
+
+
+## B11: an order's budget in Sprinkles (0 = none) and what its crafting has spent of it.
+const ORDER_BUDGETS := [0, 10000, 50000, 250000, 1000000]
+
+
+func order_goal(ad_id: String) -> Dictionary:
+	for o in orders():
+		if String(o.get("ad", "")) == ad_id:
+			return o
+	return {}
+
+
+func set_order_cash_cap(ad_id: String, cap: int) -> void:
+	var o := order_goal(ad_id)
+	if o.is_empty():
+		return
+	if cap > 0:
+		o["cash_cap"] = cap
+	else:
+		o.erase("cash_cap")
+	_commit()
+
+
+func set_order_keep(ad_id: String, on: bool) -> void:
+	var o := order_goal(ad_id)
+	if o.is_empty():
+		return
+	if on:
+		o["keep"] = true
+	else:
+		o.erase("keep")
+	_note("EIGHTBALL", "order %s: %s" % [ad_id, "keep improving" if on else "stop when met"])
+	_commit()
+
+
+func _order_budget_left(ad: Dictionary) -> int:
+	var o := order_goal(String(ad.get("id", "")))
+	if o.is_empty() or int(o.get("cash_cap", 0)) <= 0:
+		return -1
+	return maxi(0, int(o["cash_cap"]) - int(o.get("cash_spent", 0)))
+
+
+## The 8-Ball tempers an order's parts (the ones its saved loadout holds, or you wear) up to the level
+## the order asks for, the least tempered first, at most four a go.
+func temper_for_order(ad: Dictionary) -> Array:
+	var out := []
+	var want := int(ad.get("temper", 0))
+	if want <= 0 or eightball.is_empty() or not craft_kind_on("temper"):
+		return out
+	var plan := plan_for_ad(ad)
+	for n in 4:
+		var best := {}
+		for slot in plan["eq"]:
+			var it := find_item(int(plan["eq"][slot]))
+			if not it.is_empty() and ad_wants(it, ad, false) and temper_level(it) < want and can_temper(it) and _eb_affords(temper_cost(it), _eb_floor()) \
+					and (best.is_empty() or temper_level(it) < temper_level(best)):
+				best = it
+		if best.is_empty() or not temper(int(best["uid"])):
+			break
+		out.append("%s +%d" % [item_name(best), temper_level(best)])
+	if not out.is_empty():
+		_note("EIGHTBALL", "tempered for %s: %s" % [ad["product"], ", ".join(PackedStringArray(out))])
+		eightball["tempered"] = int(eightball.get("tempered", 0)) + out.size()
+	return out
+
+
 # ----------------------------------------------------------------------- v0.8.3: obsolete order parts
 ## Every order wants parts for jobs: a slot's lane, a set piece in a slot, its keystone, its exotic.
 ## For each job the 8-Ball keeps the best parts you have (one per order that needs the job) and the
@@ -10363,9 +10667,10 @@ func _order_rank(it: Dictionary, ad: Dictionary) -> int:
 	# v0.9.38: a set piece ranks by tier before lane (a lane can be re-forged, a tier can't be raised). Lane
 	# first, a piece crafted at the top tier ranked below an older copy already on the lane, was let go
 	# and scrapped, and was crafted again the next run (six Grease Guns in eight runs of a soak).
+	var meets := 1 if part_meets(it, ad, slot) else 0        # v0.9.47: what the order asks of the slot, above quality
 	if BuildAds.set_need(ad, item_set(it)) > 0:
-		return ((item_tier(it) * 10 + on_lane) * 10 + int(it.get("quality", 0))) * 100 + temper_level(it)
-	return ((on_lane * 10 + item_tier(it)) * 10 + int(it.get("quality", 0))) * 100 + temper_level(it)
+		return (((item_tier(it) * 10 + on_lane) * 10 + meets) * 10 + int(it.get("quality", 0))) * 100 + temper_level(it)
+	return (((on_lane * 10 + item_tier(it)) * 10 + meets) * 10 + int(it.get("quality", 0))) * 100 + temper_level(it)
 
 
 func _order_keep() -> Dictionary:
@@ -10871,6 +11176,11 @@ func _goal_common(raw: Dictionary, g: Dictionary) -> void:
 		g["hold"] = true
 	if bool(raw.get("loadout_off", false)):      # v0.8.8
 		g["loadout_off"] = true
+	if bool(raw.get("keep", false)):             # v0.9.47: KEEP IMPROVING (an order that stays on the list when met)
+		g["keep"] = true
+	for key in ["cash_cap", "cash_spent"]:       # v0.9.47: an order's budget
+		if int(raw.get(key, 0)) > 0:
+			g[key] = int(raw[key])
 	if raw.has("why_paused"):
 		g["why_paused"] = String(raw["why_paused"])
 	var b := String(raw.get("budget", "done"))
@@ -11208,6 +11518,8 @@ func _factions_below(level: int) -> Array:
 func goal_done(g: Dictionary) -> bool:
 	match goal_kind(g):
 		"gear":
+			if bool(g.get("keep", false)):       # v0.9.47: KEEP IMPROVING never finishes by itself
+				return false
 			if not order_matched(g):
 				return false
 			if String(g.get("budget", "")) == "top":

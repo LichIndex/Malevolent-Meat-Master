@@ -541,6 +541,13 @@ func _item_details(it: Dictionary) -> void:
 	mkd.select(maxi(0, mks.find(String(it.get("mark", "")))))
 	mkd.item_selected.connect(func(mi): GameState.set_mark(int(it["uid"]), mks[mi]))
 	_details.add_child(mkd)
+	if ItemDB.SLOTS.has(GameState.item_slot(it)) and not GameState._is_keystone(it) and not GameState.is_exotic(it):   # v0.9.47: an order for one part
+		var ob := _details.action("ORDER A BETTER ONE OF THESE", {}, func():
+			var oid := GameState.order_better_part(int(it["uid"]))
+			if oid != "":
+				GameState.notify.emit("Ordered: the 8-Ball farms a better one. Set what it must have in the Showroom (CUSTOM).", UITheme.ACCENT))
+		ob.name = "OrderBetter"
+		ob.tooltip_text = "An order for this one slot: a part on this lane at your top tier. The affixes this part has become its wants; mark them MUST, and set a roll or a quality floor, in the Showroom's custom builder."
 	var locked := GameState.in_loadout(int(it["uid"]))
 	if not cat.is_empty():
 		pass                          # (said above: a part on the crew can't be scrapped)

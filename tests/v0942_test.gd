@@ -40,11 +40,11 @@ func _ready() -> void:
 
 
 func _identity() -> void:
-	check(String(ProjectSettings.get_setting("application/config/name")).get_slice(" v", 1) in ["0.9.42", "0.9.43", "0.9.44", "0.9.45", "0.9.46"], "the build calls itself v0.9.42 or the one after")
+	check(String(ProjectSettings.get_setting("application/config/name")).get_slice(" v", 1) in ["0.9.42", "0.9.43", "0.9.44", "0.9.45", "0.9.46", "0.9.47"], "the build calls itself v0.9.42 or the one after")
 	var dir := String(ProjectSettings.get_setting("application/config/custom_user_dir_name"))
-	check(dir in ["MalevolentMeatMaster_v0942", "MalevolentMeatMaster_v0943", "MalevolentMeatMaster_v0944", "MalevolentMeatMaster_v0945", "MalevolentMeatMaster_v0946"] and GameState.SAVE_PATH in ["user://meatmaster_v0942_save.json", "user://meatmaster_v0943_save.json", "user://meatmaster_v0944_save.json", "user://meatmaster_v0945_save.json", "user://meatmaster_v0946_save.json"], "this build keeps its own save folder and file")
-	check(str(GameState.OLD_SAVES[0][0]) in ["v0.9.41", "v0.9.42", "v0.9.43", "v0.9.44", "v0.9.45", "v0.9.46", "v0.9.45"], "the build before is offered first")
-	check(Wiki._version() in ["v0.9.42", "v0.9.43", "v0.9.44", "v0.9.45", "v0.9.46"] and Wiki.markdown().contains("A five-piece bonus for every set"), "the guide is for this build and lists every set's five-piece bonus")
+	check(dir in ["MalevolentMeatMaster_v0942", "MalevolentMeatMaster_v0943", "MalevolentMeatMaster_v0944", "MalevolentMeatMaster_v0945", "MalevolentMeatMaster_v0946", "MalevolentMeatMaster_v0947"] and GameState.SAVE_PATH in ["user://meatmaster_v0942_save.json", "user://meatmaster_v0943_save.json", "user://meatmaster_v0944_save.json", "user://meatmaster_v0945_save.json", "user://meatmaster_v0946_save.json", "user://meatmaster_v0947_save.json"], "this build keeps its own save folder and file")
+	check(str(GameState.OLD_SAVES[0][0]) in ["v0.9.41", "v0.9.42", "v0.9.43", "v0.9.44", "v0.9.45", "v0.9.46", "v0.9.45", "v0.9.46"], "the build before is offered first")
+	check(Wiki._version() in ["v0.9.42", "v0.9.43", "v0.9.44", "v0.9.45", "v0.9.46", "v0.9.47"] and Wiki.markdown().contains("A five-piece bonus for every set"), "the guide is for this build and lists every set's five-piece bonus")
 
 
 func _wear(base: String, tier := 0) -> Dictionary:

@@ -592,6 +592,32 @@ func _custom(ad: Dictionary) -> void:
 		var cur: String = String(ad["aff"][i]) if i < ad["aff"].size() else ""
 		_pick(g, "AFFIX %d" % (i + 1), "CustomAff%d" % i, affs.map(func(a): return "NONE" if a == "" else String(ItemDB.AFFIXES[a]["label"])), affs.find(cur),
 			func(j): _set_field(id, "aff:%d" % i, affs[j]), "", affs.map(_aff_desc))
+	# v0.9.47: what the order asks of a part
+	for a in ad["aff"]:
+		var is_must: bool = (ad.get("must", []) as Array).has(a)
+		_pick(g, String(ItemDB.AFFIXES[a]["label"]).to_upper().left(11), "CustomMust_" + String(a), ["NICE TO HAVE", "A MUST"], 1 if is_must else 0,
+			func(j): _set_field(id, "must:" + String(a), "true" if j == 1 else "false"),
+			"A MUST: a slot only counts as filled by a part that has this affix. NICE TO HAVE: it only breaks ties.", [])
+	var rolls := [0, 50, 75]
+	_pick(g, "MUST ROLL", "CustomRoll", ["ANY ROLL", "TOP HALF", "TOP QUARTER"], maxi(0, rolls.find(int(ad.get("roll", 0)))),
+		func(j): _set_field(id, "roll", rolls[j]), "How well a MUST affix has to have rolled, within its range.", [])
+	var qfl := [0, 2, 3, 4]
+	_pick(g, "QUALITY", "CustomQmin", ["ANY", "TUNED", "MUTATED", "MALEVOLENT"], maxi(0, qfl.find(int(ad.get("qmin", 0)))),
+		func(j): _set_field(id, "qmin", qfl[j]), "The lowest quality a part may be to fill a slot. Tuned has 1 affix, Mutated 2, Malevolent 3.", [])
+	_pick(g, "+ PARTS", "CustomPlus", ["NOT ASKED", "ASKED FOR"], 1 if bool(ad.get("plus", false)) else 0,
+		func(j): _set_field(id, "plus", "true" if j == 1 else "false"), "Asked for: only a + part (the half-step) fills a slot.", [])
+	var tl := range(0, Balance.TEMPER_MAX + 1)
+	_pick(g, "TEMPER TO", "CustomTemper", tl.map(func(t): return "NOT ASKED" if t == 0 else "+%d" % t), clampi(int(ad.get("temper", 0)), 0, Balance.TEMPER_MAX),
+		func(j): _set_field(id, "temper", tl[j]), "The 8-Ball tempers this build's parts up to this level (the least tempered first), while it can pay without going under the reserve.", [])
+	if String(ad.get("only", "")) == "":
+		var saffs := [""] + ItemDB.AFFIXES.keys()
+		for slot in ItemDB.SLOTS:
+			var own: Array = (ad.get("slot_aff", {}) as Dictionary).get(slot, [])
+			var own_txt := "THE BUILD'S MUSTS" if own.is_empty() else "MUST: " + ", ".join(PackedStringArray(own.map(func(a): return String(ItemDB.AFFIXES[a]["label"]).to_upper()))) + " (PICK TO CLEAR)"
+			_pick(g, String(ItemDB.SLOT_NAMES.get(slot, slot)).to_upper().get_slice(" ", 0).left(7) + " MUST",
+				"CustomSaff_" + slot, saffs.map(func(a): return own_txt if a == "" else (("TAKE OFF " if own.has(a) else "ADD ") + String(ItemDB.AFFIXES[a]["label"]).to_upper())), 0,
+				func(j): _set_field(id, "saff:" + slot, saffs[j]),
+				"This slot's own MUST affixes, in place of the build's (up to 3).", [])
 	# v0.9.2: mutations to seek
 	var mutl := [""] + ItemDB.BEHAVIORS.keys()
 	for i in GameState.CUSTOM_MAX_MUTATIONS:

@@ -337,6 +337,25 @@ func _goal_card(kit: PanelKit, i: int, g: Dictionary, active: Dictionary) -> voi
 		cr.disabled = n_craft == 0
 		cr.tooltip_text = "CRAFT WHAT I CAN: everything this build still lacks that you can make and afford now (set pieces, lane parts, re-forges, the exotic upgrade, mutations). Spends freely, no reserve."
 		row2.add_child(cr)
+		# v0.9.47: STOP WHEN MET or KEEP IMPROVING, and the order's budget
+		var keep := bool(g.get("keep", false))
+		var kb := _btn("KEEPS IMPROVING" if keep else "STOPS WHEN MET", "GoalKeep", func(): G.set_order_keep(String(g["ad"]), not bool(g.get("keep", false))), 0, keep, true)
+		kb.tooltip_text = "STOPS WHEN MET: the order leaves the list when you own its whole kit with everything it asks for. KEEPS IMPROVING: it stays and trades up."
+		var row3 := HBoxContainer.new()
+		row3.name = "GoalOrderRow"
+		row3.add_theme_constant_override("separation", 4)
+		row2.get_parent().add_child(row3)
+		kb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		kb.clip_text = true
+		row3.add_child(kb)
+		var caps: Array = G.ORDER_BUDGETS
+		var cap := int(g.get("cash_cap", 0))
+		var cb := _btn(("LIMIT %s, SPENT %s" % [UITheme.money(cap), UITheme.money(int(g.get("cash_spent", 0)))]) if cap > 0 else ("NO LIMIT, SPENT %s" % UITheme.money(int(g.get("cash_spent", 0)))), "GoalCash", func():
+			G.set_order_cash_cap(String(g["ad"]), caps[(caps.find(int(g.get("cash_cap", 0))) + 1) % caps.size()]), 0)
+		cb.tooltip_text = "The most Sprinkles the 8-Ball's crafting may spend on this order. When it is used up it only farms."
+		cb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		cb.clip_text = true
+		row3.add_child(cb)
 
 
 # ----------------------------------------------------------------------- ADD GOAL
@@ -784,6 +803,20 @@ func _workshop(kit: PanelKit) -> void:
 		txt += ": " + ", ".join(PackedStringArray(names.slice(0, 4))) + (" +%d MORE" % (names.size() - 4) if names.size() > 4 else "")
 	_switch(kit, "EightBallCraft", txt, bool(eb.get("craft", false)), func(): G.set_eightball_craft(not bool(G.eightball.get("craft", false))),
 		"On: before and after each 8-Ball run it crafts what the 8-Ball's first order lacks: set pieces up to 4 (buying their blueprints with the set's faction's favor), a lane part at your top tier for each slot below it (lanes you know), and the exotic upgrade. Crafted so far: %d." % int(eb.get("crafted", 0)))
+	# v0.9.47: a switch for each kind of work it does for an order
+	var kg := GridContainer.new()
+	kg.columns = 2
+	kg.name = "CraftKinds"
+	kg.add_theme_constant_override("h_separation", 4)
+	kg.add_theme_constant_override("v_separation", 4)
+	kit.add_child(kg)
+	for kind in G.CRAFT_KINDS:
+		var kon: bool = G.craft_kind_on(kind)
+		var kbtn := _btn(("%s: ON" if kon else "%s: OFF") % String(G.CRAFT_KIND_NAMES[kind]), "CraftKind_" + String(kind), func(): G.set_craft_kind(kind, not G.craft_kind_on(kind)), 0, kon, true)
+		kbtn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		kbtn.clip_text = true
+		kbtn.add_theme_font_size_override("font_size", 13)
+		kg.add_child(kbtn)
 	# v0.9.38: EQUIP BEST AFTER EACH RUN is gone: the build marked WEAR (on its goal, left) is the one it dresses you for
 	var wo := G.wear_order()
 	var wl := _small(kit, ("IT DRESSES YOU FOR: %s (WEAR, ON THE BUILD'S GOAL)." % String(BuildAds.get_ad(String(wo["ad"])).get("product", "")).to_upper()) if not wo.is_empty()
