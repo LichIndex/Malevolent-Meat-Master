@@ -61,7 +61,7 @@ func _ready() -> void:
 	check(not panel._cat.flip_h, "nothing is mirrored any more")
 	panel._high_five()
 	check(panel._frame == 1 and panel._cat.texture == Art.frame_texture("cat_long", 1), "a high five shows the paw up")
-	panel._process(0.5)
+	panel._process(0.8)                  # (v0.9.53: the paw stays up 0.7 s)
 	check(panel._shown_coat == "eldritch" and panel._frame != 1, "then the next cat is up")
 	print("v0.9.49 checks: %d passed, %d failed" % [passed, failed])
 	get_tree().quit(1 if failed > 0 else 0)

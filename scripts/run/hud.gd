@@ -7,7 +7,7 @@ extends CanvasLayer
 ## it, what it ate and when it starts the truck.
 ## v0.9.1: the button sits under the top-left panel (it covered the MEAT truck by the pig's feet).
 
-const REMOTE_COLOR := Color("8fe06a")
+const REMOTE_COLOR := Color("79c8a5")
 
 var run: RunController
 
@@ -433,7 +433,7 @@ func _process(delta: float) -> void:
 		return
 	var p: Player = run.player
 	for i in _hearts.size():
-		_hearts[i].modulate = Color.WHITE if i < p.hp else Color(0.22, 0.15, 0.15, 0.8)
+		_hearts[i].modulate = Color.WHITE if i < p.hp else Color(0.149, 0.192, 0.224, 0.8)
 	var full := int(floor(p.temp_hp))
 	var frac := p.temp_hp - full
 	for i in _pips.size():

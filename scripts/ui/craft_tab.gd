@@ -167,8 +167,8 @@ func _card(g: GridContainer) -> PanelKit:
 	frame.custom_minimum_size = Vector2(CARD_W, 0)
 	frame.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	var sb := StyleBoxFlat.new()
-	sb.bg_color = Color(0.09, 0.06, 0.05, 0.82)
-	sb.border_color = Color(0.36, 0.25, 0.16)
+	sb.bg_color = Color(0.078, 0.106, 0.125, 0.82)
+	sb.border_color = Color(0.294, 0.365, 0.404)
 	sb.set_border_width_all(2)
 	sb.content_margin_left = 10
 	sb.content_margin_right = 10

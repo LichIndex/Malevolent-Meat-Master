@@ -183,7 +183,7 @@ func _ad(ad: Dictionary) -> void:
 	frame.name = "Ad"
 	frame.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	var sb := StyleBoxFlat.new()
-	sb.bg_color = Color(0.11, 0.07, 0.05, 0.9)
+	sb.bg_color = Color(0.078, 0.106, 0.125, 0.9)
 	sb.border_color = col
 	sb.set_border_width_all(3)
 	sb.content_margin_left = 16
@@ -496,7 +496,7 @@ func _custom(ad: Dictionary) -> void:
 	frame.name = "Custom"
 	frame.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	var sb := StyleBoxFlat.new()
-	sb.bg_color = Color(0.11, 0.07, 0.05, 0.9)
+	sb.bg_color = Color(0.078, 0.106, 0.125, 0.9)
 	sb.border_color = col
 	sb.set_border_width_all(3)
 	sb.content_margin_left = 16
@@ -881,7 +881,7 @@ class Starburst extends Control:
 
 	func _ready() -> void:
 		mouse_filter = Control.MOUSE_FILTER_IGNORE
-		var l := UITheme.label(text, 17, Color("1a1012"))
+		var l := UITheme.label(text, 17, Color("0c1115"))
 		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 		l.set_anchors_preset(Control.PRESET_FULL_RECT)
@@ -902,4 +902,4 @@ class Starburst extends Control:
 		draw_colored_polygon(pts, color)
 		var loop := pts.duplicate()
 		loop.append(pts[0])
-		draw_polyline(loop, Color("1a1012"), 2.0)
+		draw_polyline(loop, Color("0c1115"), 2.0)

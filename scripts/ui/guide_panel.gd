@@ -90,7 +90,7 @@ func _build() -> void:
 	frame.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	frame.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	var sb := StyleBoxFlat.new()
-	sb.bg_color = Color("150f0c")
+	sb.bg_color = Color("141b20")
 	sb.content_margin_left = 14
 	sb.content_margin_right = 8
 	sb.content_margin_top = 10

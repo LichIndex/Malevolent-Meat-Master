@@ -5,7 +5,7 @@ extends Control
 @export var max_value := 100.0
 @export var value := 100.0
 @export var fill_color := Color("ff8a1f")
-@export var back_color := Color("140e0c")
+@export var back_color := Color("141b20")
 @export var segments := 0          # 0 = smooth
 @export var flash := false         # blink (e.g. out of fuel)
 var ghost := -1.0                  # trailing value (damage preview)
@@ -26,7 +26,7 @@ func _process(delta: float) -> void:
 
 func _draw() -> void:
 	var r := Rect2(Vector2.ZERO, size)
-	draw_rect(r, Color("1a1012"))
+	draw_rect(r, Color("0c1115"))
 	var inner := r.grow(-3)
 	draw_rect(inner, back_color)
 	var frac := clampf(value / max_value, 0.0, 1.0)
@@ -43,4 +43,4 @@ func _draw() -> void:
 		var step := inner.size.x / segments
 		for i in range(1, segments):
 			var x := inner.position.x + step * i
-			draw_rect(Rect2(x - 1, inner.position.y, 2, inner.size.y), Color("1a1012"))
+			draw_rect(Rect2(x - 1, inner.position.y, 2, inner.size.y), Color("0c1115"))

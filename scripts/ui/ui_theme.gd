@@ -1,13 +1,16 @@
 class_name UITheme
 extends RefCounted
 ## Builds the shared scrap-metal UI theme from the manifest's UI skins.
+## v0.9.53: the colours are the SCRAP STEEL & COPPER palette (art_src/gui_v0953): background 141b20, panel fill
+## 263139, button surface 39464f, rust c4773c, brass e4a65f, text f2e7d1, secondary text aab7be, positive
+## 79c8a5, negative e97d6d, disabled 9b7ac8.
 
-const TEXT := Color("f1e6cc")
-const TEXT_DIM := Color("a8977c")
-const ACCENT := Color("ffb43b")
+const TEXT := Color("f2e7d1")
+const TEXT_DIM := Color("aab7be")
+const ACCENT := Color("e4a65f")
 const HOT := Color("ff6a2a")
-const GOOD := Color("8fe06a")
-const BAD := Color("ff4a3a")
+const GOOD := Color("79c8a5")
+const BAD := Color("e97d6d")
 const SHIELD := Color("4fe0ff")
 const ARMOR := Color("b5bcc4")
 const HEALTH := Color("e8433a")
@@ -15,7 +18,7 @@ const CASH := Color("a7e06a")         # Energy Sprinkles (the money currency; "c
 const SHARDS := Color("7fc4ff")       # Blueprint Shards (the set currency)
 const MUTAGEN := Color("c070ff")      # Mutagen (v0.4: the rarest crafting resource)
 const SPRINKLE_MARK := "\u25C6"        # ◆, drawn by assets/fonts/sprinkle_mark.ttf when the main font lacks it
-const OUTLINE := Color("1a1012")
+const OUTLINE := Color("0c1115")
 
 const SIZE_SMALL := 20
 const SIZE_NORMAL := 20
@@ -68,7 +71,7 @@ static func get_theme() -> Theme:
 	t.set_color("font_pressed_color", "Button", ACCENT)
 	t.set_color("font_hover_pressed_color", "Button", ACCENT)
 	t.set_color("font_focus_color", "Button", TEXT)
-	t.set_color("font_disabled_color", "Button", Color("6a5f55"))
+	t.set_color("font_disabled_color", "Button", Color("9b7ac8"))
 	t.set_color("font_outline_color", "Button", OUTLINE)
 	t.set_constant("outline_size", "Button", 4)
 	t.set_constant("h_separation", "Button", 10)
@@ -81,16 +84,16 @@ static func get_theme() -> Theme:
 
 	# Tabs
 	var tab_sel := StyleBoxFlat.new()
-	tab_sel.bg_color = Color("7a3520")
-	tab_sel.border_color = Color("c06a35")
+	tab_sel.bg_color = Color("8f5428")
+	tab_sel.border_color = Color("c4773c")
 	tab_sel.set_border_width_all(3)
 	tab_sel.border_width_bottom = 0
 	tab_sel.set_content_margin_all(8)
 	var tab_un := tab_sel.duplicate() as StyleBoxFlat
-	tab_un.bg_color = Color("2f2420")
-	tab_un.border_color = Color("4a3a30")
+	tab_un.bg_color = Color("263139")
+	tab_un.border_color = Color("39464f")
 	var tab_hov := tab_sel.duplicate() as StyleBoxFlat
-	tab_hov.bg_color = Color("4a2a20")
+	tab_hov.bg_color = Color("39464f")
 	t.set_stylebox("tab_selected", "TabContainer", tab_sel)
 	t.set_stylebox("tab_unselected", "TabContainer", tab_un)
 	t.set_stylebox("tab_hovered", "TabContainer", tab_hov)
@@ -107,13 +110,13 @@ static func get_theme() -> Theme:
 
 	# Scrollbars
 	var grab := StyleBoxFlat.new()
-	grab.bg_color = Color("9a4f2a")
+	grab.bg_color = Color("c4773c")
 	grab.set_corner_radius_all(0)
 	grab.set_content_margin_all(5)
 	var grab_h := grab.duplicate() as StyleBoxFlat
-	grab_h.bg_color = Color("e0904a")
+	grab_h.bg_color = Color("e4a65f")
 	var track := StyleBoxFlat.new()
-	track.bg_color = Color("140e0c")
+	track.bg_color = Color("141b20")
 	track.set_content_margin_all(5)
 	for sb_type in ["VScrollBar", "HScrollBar"]:
 		t.set_stylebox("grabber", sb_type, grab)
@@ -137,13 +140,13 @@ static func get_theme() -> Theme:
 		t.set_stylebox("hover_pressed", cb, tex_box("ui_button_hover", 10, 6))
 		t.set_stylebox("focus", cb, _focus_box())
 	var track_sb := StyleBoxFlat.new()
-	track_sb.bg_color = Color("140e0c")
-	track_sb.border_color = Color("4a3a30")
+	track_sb.bg_color = Color("141b20")
+	track_sb.border_color = Color("39464f")
 	track_sb.set_border_width_all(2)
 	track_sb.content_margin_top = 6
 	track_sb.content_margin_bottom = 6
 	var fill_sb := StyleBoxFlat.new()
-	fill_sb.bg_color = Color("c0602a")
+	fill_sb.bg_color = Color("c4773c")
 	fill_sb.content_margin_top = 6
 	fill_sb.content_margin_bottom = 6
 	var fill_hi := fill_sb.duplicate() as StyleBoxFlat
@@ -159,8 +162,8 @@ static func get_theme() -> Theme:
 
 	# Text fields (v0.4: loadout names, notes, build codes)
 	var field := StyleBoxFlat.new()
-	field.bg_color = Color("140e0c")
-	field.border_color = Color("6a4a34")
+	field.bg_color = Color("141b20")
+	field.border_color = Color("4b5d67")
 	field.set_border_width_all(2)
 	field.set_content_margin_all(6)
 	var field_focus := field.duplicate() as StyleBoxFlat
@@ -169,9 +172,9 @@ static func get_theme() -> Theme:
 	t.set_stylebox("focus", "LineEdit", field_focus)
 	t.set_stylebox("read_only", "LineEdit", field)
 	t.set_color("font_color", "LineEdit", TEXT)
-	t.set_color("font_placeholder_color", "LineEdit", Color("6b5f4e"))
+	t.set_color("font_placeholder_color", "LineEdit", Color("6f7c84"))
 	t.set_color("caret_color", "LineEdit", ACCENT)
-	t.set_color("selection_color", "LineEdit", Color("9a4f2a"))
+	t.set_color("selection_color", "LineEdit", Color("c4773c"))
 	t.set_font("font", "LineEdit", f)
 	t.set_font_size("font_size", "LineEdit", SIZE_SMALL)
 

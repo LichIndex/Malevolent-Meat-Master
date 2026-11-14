@@ -140,7 +140,7 @@ func _add_music_row() -> void:
 	var l := Label.new()
 	l.text = "MUSIC"
 	l.add_theme_font_size_override("font_size", 20)
-	l.add_theme_color_override("font_color", Color(0.945, 0.902, 0.8))
+	l.add_theme_color_override("font_color", Color(0.949, 0.906, 0.82))
 	row.add_child(l)
 	music_slider = HSlider.new()
 	music_slider.name = "MusicSlider"

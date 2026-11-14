@@ -125,7 +125,7 @@ func _refresh() -> void:
 	save_summary.visible = true
 	save_summary.text = ("SLOT %d  ·  RUNS %d  ·  BEST THREAT %d  ·  %s ENERGY SPRINKLES" % [GameState.slot,
 		int(GameState.stats["runs"]), int(GameState.stats["best_threat"]), UITheme.money(GameState.cash)]) if progress else "SLOT %d  ·  A NEW GAME" % GameState.slot
-	save_summary.add_theme_color_override("font_color", Color(0.659, 0.592, 0.486))
+	save_summary.add_theme_color_override("font_color", Color(0.667, 0.718, 0.745))
 	if _import_button:
 		var older := GameState.older_save()
 		_import_button.visible = not progress and not older.is_empty()

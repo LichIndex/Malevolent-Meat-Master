@@ -2,7 +2,9 @@
 """v0.9.52: the interface's icons and frames, cut from five hand-made sheets (art_src/icons_v0952/sheets).
     python3 tools/art_pipeline/icons_v0952.py
 Icons are packed at ICON px (three times what the interface shows most of them at), the cursor and the
-nine-slice frames at the sizes the theme expects. The full-size cut-outs are kept in native/."""
+nine-slice frames at the sizes the theme expects. The full-size cut-outs are kept in native/.
+v0.9.53: sheets/frames.png is the top of art_src/gui_v0953/frames_and_palette.png (the frames redrawn with
+the SCRAP STEEL & COPPER palette, which UITheme now uses)."""
 import os
 import numpy as np
 from PIL import Image

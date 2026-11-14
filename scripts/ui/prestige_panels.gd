@@ -225,7 +225,7 @@ func _line(id: String) -> void:
 	for i in top:
 		var p := ColorRect.new()
 		p.custom_minimum_size = Vector2(12, 12)
-		p.color = UITheme.CASH if i < lvl else Color(0.25, 0.2, 0.17)
+		p.color = UITheme.CASH if i < lvl else Color(0.224, 0.275, 0.31)
 		pips.add_child(p)
 	row.add_child(pips)
 	var now := UITheme.label(PrestigeDB.bonus_text(id, lvl) if lvl > 0 else "NONE YET", UITheme.SIZE_SMALL, UITheme.GOOD if lvl > 0 else UITheme.TEXT_DIM)

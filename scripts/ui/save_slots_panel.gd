@@ -71,7 +71,7 @@ func _row(n: int) -> PanelContainer:
 	var box := PanelContainer.new()
 	box.name = "slot_%d" % n
 	var sb := StyleBoxFlat.new()
-	sb.bg_color = Color(0.12, 0.08, 0.06, 0.92)
+	sb.bg_color = Color(0.078, 0.106, 0.125, 0.92)
 	sb.set_border_width_all(2)
 	sb.border_color = UITheme.TEXT_DIM
 	sb.content_margin_left = 14

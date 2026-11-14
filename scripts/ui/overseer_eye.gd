@@ -99,10 +99,10 @@ func _redraw() -> void:
 	var b := 9.0 * open + 0.6
 	var outline := Color("2a0d10")
 	var dim := 0.55 if state == "asleep" else (0.85 if state == "off" else 1.0)
-	var sclera := Color("f4e7c6") * dim
+	var sclera := Color("f2e7d1") * dim
 	sclera.a = 1.0
 	var iris_out := Color("b0230f")
-	var iris_in := Color("ff8a1a") if state == "on" else Color("c86a2a")
+	var iris_in := Color("ff8a1a") if state == "on" else Color("c4773c")
 	# tendrils hanging below, swaying
 	for k in 4:
 		var x0 := cx - 12 + k * 8
@@ -164,7 +164,7 @@ func _redraw() -> void:
 					continue
 				var c := Color(0, 0, 0, 0)
 				if r <= 2.2 or (absf(x - ic.x) <= 1 and absf(y - ic.y) <= 5 and r <= 5.5):
-					c = Color("120608")                      # a slit pupil
+					c = Color("141b20")                      # a slit pupil
 				elif r <= 4.5:
 					c = iris_in
 				elif r <= 6.6:

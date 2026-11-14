@@ -34,6 +34,7 @@ var _walk_dir := 0                    # -1 / 0 / 1: padding left, standing, padd
 var _walk_x := 0.0                    # where it stands, from the middle (px)
 var _decide_t := 1.5                  # until it next decides to stand, turn or walk
 var _idle_rng := RandomNumberGenerator.new()
+const FIVE_HOLD := 0.7               # v0.9.53: how long the paw stays up after a high five (was 0.35)
 const WALK_SPEED := 22.0
 const WALK_RANGE := 46.0
 
@@ -152,13 +153,13 @@ func _ready() -> void:
 func _process(delta: float) -> void:
 	if _pop_t > 0.0:                                  # v0.9.50: the reward rises over the cat and fades
 		_pop_t -= delta
-		_pop.position = Vector2(0, 40.0 - (1.2 - _pop_t) * 30.0)
+		_pop.position = Vector2(0, 14.0 - (1.2 - _pop_t) * 10.0)      # v0.9.53: above the cat, clear of its paw
 		_pop.modulate.a = clampf(_pop_t / 0.5, 0.0, 1.0)
 		if _pop_t <= 0.0:
 			_pop.visible = false
 	if _anim > 0.0:
 		_anim -= delta
-		var k := clampf(_anim / 0.35, 0.0, 1.0)
+		var k := clampf(_anim / FIVE_HOLD, 0.0, 1.0)
 		_cat.scale = Vector2.ONE * (1.0 + 0.12 * sin(k * PI))
 		if _anim <= 0.0:
 			_cat.scale = Vector2.ONE
@@ -173,26 +174,31 @@ func _idle(delta: float) -> void:
 		_walk_dir = 0
 		_walk_x = 0.0
 		return
+	if _anim > 0.0:
+		return                                              # (it stands still with its paw up)
 	_idle_t += delta
 	_decide_t -= delta
 	if _decide_t <= 0.0:
-		var r := _idle_rng.randf()
-		if _walk_dir != 0 or r < 0.45:
-			_walk_dir = 0                                       # stop and stand
-			_decide_t = _idle_rng.randf_range(1.2, 4.0)
-		elif r < 0.65:
-			_face = [0, 1, -1].filter(func(f): return f != _face)[_idle_rng.randi_range(0, 1)]     # sit facing you, or turned to a side
-			_decide_t = _idle_rng.randf_range(0.8, 2.5)
+		# v0.9.53: it paces back and forth, and now and then sits a while (facing you, or turned to a side)
+		if _walk_dir != 0 and _idle_rng.randf() < 0.55:
+			_walk_dir = 0                                       # sit down
+			_face = [0, 0, 1, -1][_idle_rng.randi_range(0, 3)]
+			_decide_t = _idle_rng.randf_range(1.5, 4.0)
+		elif _walk_dir == 0 and _idle_rng.randf() < 0.2:
+			_face = [0, 1, -1].filter(func(f): return f != _face)[_idle_rng.randi_range(0, 1)]     # still sitting: look another way
+			_decide_t = _idle_rng.randf_range(1.0, 2.5)
 		else:
-			_walk_dir = 1 if _idle_rng.randf() < 0.5 else -1     # pad a few steps (back toward the middle from an edge)
-			if absf(_walk_x + _walk_dir * 20.0) > WALK_RANGE:
-				_walk_dir = -_walk_dir
+			if _walk_dir == 0:
+				_walk_dir = 1 if _walk_x < 0.0 else -1           # off toward the far side
+				if absf(_walk_x) < 8.0 and _idle_rng.randf() < 0.5:
+					_walk_dir = -_walk_dir
 			_face = _walk_dir
-			_decide_t = _idle_rng.randf_range(0.6, 2.0)
+			_decide_t = _idle_rng.randf_range(2.0, 5.0)
 	if _walk_dir != 0:
 		_walk_x = clampf(_walk_x + _walk_dir * WALK_SPEED * delta, -WALK_RANGE, WALK_RANGE)
 		if absf(_walk_x) >= WALK_RANGE:
-			_walk_dir = 0
+			_walk_dir = -_walk_dir                              # at the edge it turns and walks back
+			_face = _walk_dir
 	var bob := (absf(sin(_idle_t * 9.0)) * 3.0) if _walk_dir != 0 else (sin(_idle_t * 2.2) * 1.5)
 	_cat.position = Vector2(4.0 + WALK_RANGE + _walk_x, 4.0 - bob)
 	# v0.9.49: the cats have a whole cycle (0 sit, 1 high five, 2 sit turned right, 3-4 walk right, 5 sit turned left, 6-7 walk left)
@@ -357,6 +363,7 @@ func _show_front() -> void:
 	_frame = 0
 	_face = 0
 	_walk_dir = 0
+	_decide_t = minf(_decide_t, 1.0)                     # v0.9.53: a new cat sits a moment, then starts pacing
 	_cat_name.text = GameState.cat_reward_name(coat)
 	_cat_name.clip_text = true
 	_cat_name.add_theme_font_size_override("font_size", UITheme.SIZE_SMALL if _cat_name.text.length() <= 16 else 12)      # v0.9.52: two rewards on one line
@@ -382,7 +389,7 @@ func _show_reward(r: Dictionary, prefix: String, sound := true) -> void:
 		return
 	_cat.texture = Art.frame_texture(WorldDB.CATS[r["coat"]]["art"], 1)
 	_frame = 1
-	_anim = 0.35
+	_anim = FIVE_HOLD
 	if sound:
 		Sfx.play("buy", -10.0, 0.25)
 	var col := Color("ffd060") if r.get("gold", false) else GameState.cat_reward_color(r["coat"])

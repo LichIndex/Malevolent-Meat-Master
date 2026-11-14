@@ -54,7 +54,7 @@ func _ready() -> void:
 	bg.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
 	add_child(bg)
 	var dim := ColorRect.new()
-	dim.color = Color(0.05, 0.02, 0.02, 0.55)
+	dim.color = Color(0.047, 0.067, 0.082, 0.55)
 	dim.set_anchors_preset(Control.PRESET_FULL_RECT)
 	dim.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(dim)
