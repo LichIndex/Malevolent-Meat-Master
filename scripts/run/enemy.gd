@@ -16,8 +16,12 @@ var pools := {"shield": 0.0, "armor": 0.0, "health": 0.0}
 var speed := 40.0
 var run_in := 0.0                    # v0.9.57: px still to cover at a run, from a wide screen's edge to where the field starts
 var radius := 30.0
-var height := 90.0
-var hit_offset := Vector2(0, -45)
+var body_h := 90.0                   # its sprite's height and middle, in the sprite's own px (what its own parts are placed by)
+var body_at := Vector2(0, -45)
+# v0.9.63: the same two in FIELD units, for everything that places things on the field (the cone,
+# reactions, effects, the fire): the field is drawn Balance.FIELD times bigger than its sprites.
+var height := 60.0
+var hit_offset := Vector2(0, -30)
 var target := Vector2.ZERO
 var dead := false
 var elite := false
@@ -130,8 +134,10 @@ func setup(id: String, growth: Dictionary, threat: float, speed_mult: float, is_
 		pools[p] = max_pools[p]
 	speed = float(data["speed"]) * speed_mult * (r.randf_range(0.9, 1.1) if r else randf_range(0.9, 1.1)) * (0.85 if elite else 1.0)
 	radius = float(data["radius"]) * (1.2 if elite else 1.0)
-	height = Art.height_above_origin(art_id) * (1.25 if elite else 1.0)
-	hit_offset = Vector2(0, -height * 0.5)
+	body_h = Art.height_above_origin(art_id) * (1.25 if elite else 1.0)
+	body_at = Vector2(0, -body_h * 0.5)
+	height = body_h / Balance.FIELD
+	hit_offset = body_at / Balance.FIELD
 	_bar_w = clampf(radius * 1.8, 48.0, 130.0)
 	_wobble_phase = (r.randf() if r else randf()) * TAU
 
@@ -157,10 +163,12 @@ func make_boss(nm: String, col: Color, shares: Dictionary, mult: float, body := 
 		art_id = body
 		boss_body = true
 		boss_piece = piece if (SHOW_BOSS_PIECE and Art.has_sprite(piece)) else ""
-		height = Art.height_above_origin(art_id)
+		body_h = Art.height_above_origin(art_id)
 	else:
-		height = Art.height_above_origin(art_id) * Balance.BOSS_SIZE
-	hit_offset = Vector2(0, -height * 0.5)
+		body_h = Art.height_above_origin(art_id) * Balance.BOSS_SIZE
+	body_at = Vector2(0, -body_h * 0.5)
+	height = body_h / Balance.FIELD
+	hit_offset = body_at / Balance.FIELD
 	_bar_w = 170.0
 
 
@@ -172,14 +180,14 @@ func _ready() -> void:
 	if elite and SHOW_AURA:
 		_aura = Art.make_static("fx_glow")
 		_aura.material = add
-		_aura.position = hit_offset
-		_aura.scale = Vector2.ONE * (height / 26.0)
+		_aura.position = body_at
+		_aura.scale = Vector2.ONE * (body_h / 26.0)
 		_aura.modulate = Color(boss_color, 0.6) if boss else Color(0.6, 1.0, 0.3, 0.55)
 		add_child(_aura)
 	_glow = Art.make_static("fx_glow")
 	_glow.material = add
-	_glow.position = hit_offset
-	_glow.scale = Vector2.ONE * (height / 40.0)
+	_glow.position = body_at
+	_glow.scale = Vector2.ONE * (body_h / 40.0)
 	_glow.modulate = Color(1.0, 0.45, 0.1, 0.0)
 	add_child(_glow)
 
@@ -197,17 +205,17 @@ func _ready() -> void:
 		_piece = Art.make_static(boss_piece)
 		_piece.position = Art.point(art_id, "head")
 		add_child(_piece)
-		_bar_lift = maxf(0.0, Art.height_above_origin(boss_piece) - _piece.position.y - height)
+		_bar_lift = maxf(0.0, Art.height_above_origin(boss_piece) - _piece.position.y - body_h)
 
 	if max_pools["shield"] > 0.0 and SHOW_SHIELD_BUBBLE:
 		_bubble = Art.make_static("fx_shield")
-		_bubble.position = hit_offset
+		_bubble.position = body_at
 		var bubble_px := Art.frame_size("fx_shield").y * Art.scale_of("fx_shield")
-		_bubble.scale *= (height * 1.15) / bubble_px
+		_bubble.scale *= (body_h * 1.15) / bubble_px
 		add_child(_bubble)
 
 	_flames = Art.make_sprite("fx_burn", "burn")
-	_flames.position = Vector2(0, -height * 0.12)
+	_flames.position = Vector2(0, -body_h * 0.12)
 	_flames.visible = false
 	_flames.modulate = Color(1, 1, 1, 0.9)
 	add_child(_flames)
@@ -222,7 +230,7 @@ func _ready() -> void:
 		for p in POOLS:
 			if max_pools[p] > 0.0:
 				n_bars += 1
-		var rest := Vector2(0, -height - _bar_lift - 8.0 - n_bars * 10.0 - 30.0)   # clear of the bars and the name
+		var rest := Vector2(0, -body_h - _bar_lift - 8.0 - n_bars * 10.0 - 30.0)   # clear of the bars and the name
 		_mark.position = rest
 		_bars.add_child(_mark)
 		var bob := _mark.create_tween().set_loops()
@@ -368,13 +376,13 @@ func _update_visuals(delta: float) -> void:
 	var heat := clampf(log(1.0 + stacks) / log(60.0), 0.0, 1.0)
 	_flames.visible = stacks > 0 and not RunController.live_fire
 	if stacks > 0:
-		var size_k := height / 90.0
+		var size_k := body_h / 90.0
 		var s := Art.scale_of("fx_burn") * (0.55 + heat * 0.9) * clampf(size_k, 0.7, 2.2)
 		_flames.scale = Vector2(s, s)
 	# v0.9.19 (E5): a brighter, pulsing glow once it carries 20 or more stacks (a lot of fire on it)
 	var hot := clampf((float(stacks) - 20.0) / 40.0, 0.0, 1.0)
 	_glow.modulate.a = heat * 0.55 + hot * (0.25 + 0.1 * sin(_t * 9.0))
-	_glow.scale = Vector2.ONE * (height / 40.0) * (1.0 + 0.25 * hot)
+	_glow.scale = Vector2.ONE * (body_h / 40.0) * (1.0 + 0.25 * hot)
 	if _aura:
 		_aura.modulate.a = 0.4 + 0.2 * sin(_t * 5.0)
 	var char_tint := Color.WHITE.lerp(Color(0.45, 0.36, 0.32), 1.0 - health_frac())
@@ -398,7 +406,7 @@ func _update_visuals(delta: float) -> void:
 func _draw_bars() -> void:
 	if dead or _sprite == null:
 		return
-	var y := -height - 8.0 - _bar_lift
+	var y := -body_h - 8.0 - _bar_lift
 	var x := -_bar_w * 0.5
 	for p in ["health", "armor", "shield"]:
 		if max_pools[p] <= 0.0:
@@ -423,6 +431,6 @@ func _draw_bars() -> void:
 	var n := stack_count()
 	if n > 0:
 		var txt := "×%d" % n
-		var pos := Vector2(_bar_w * 0.5 + 6.0, -height - 1.0)
+		var pos := Vector2(_bar_w * 0.5 + 6.0, -body_h - 1.0)
 		_bars.draw_string_outline(f, pos, txt, HORIZONTAL_ALIGNMENT_LEFT, -1, 20, 6, Color("1a1012"))
 		_bars.draw_string(f, pos, txt, HORIZONTAL_ALIGNMENT_LEFT, -1, 20, Color("ffb43b"))

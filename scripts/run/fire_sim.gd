@@ -28,7 +28,13 @@ extends Node2D
 ##   embers: FireEmbers, sparks and embers off the jet, bodies, pools and blasts
 ##   render: the flame is drawn at 1 game pixel from a smooth read of the sim, with fine licks
 
-const ARENA := Vector2(1280, 720)
+const ARENA := Vector2(1280, 720)     # the least the sim covers: the field as a 1920 x 1080 screen shows it
+const ARENA_MAX := Vector2(2304, 960) # the most (a 3440 x 1440 screen): past this the cost is not worth it
+## v0.9.63: what this fight's sim covers, in field units: the whole of the field the screen
+## shows. It grows up and to the right from the field's bottom-left corner, so `oy` is how far
+## its top sits above the field's own y 0.
+var arena := ARENA
+var oy := 0.0
 const SLOTS := 4
 const BASE_RANGE := 500.0
 const BASE_CONE := 24.0
@@ -155,12 +161,37 @@ var _scorch_reset := 2
 var _ember_cols: Array = []             # per tank slot: [hottest, hot, dark] colours
 
 
+## A place on the field as a place on the grid (cells).
+func _cell(p: Vector2) -> Vector2:
+	return Vector2(p.x, p.y + oy) / cell_px
+
+
+## The sim's size for a view of the field `view` units big (whole 8s, inside ARENA..ARENA_MAX).
+static func arena_for(view: Vector2) -> Vector2:
+	var a := view.clamp(ARENA, ARENA_MAX)
+	return Vector2(ceilf(a.x / 8.0) * 8.0, ceilf(a.y / 8.0) * 8.0)
+
+
+## The screen changed: cover the field it shows now (rebuilds the sim only if its size changes).
+func fit(view: Vector2) -> void:
+	var a := arena_for(view)
+	if a == arena:
+		return
+	arena = a
+	oy = arena.y - ARENA.y
+	grid = Vector2i(int(arena.x / cell_px), int(arena.y / cell_px))
+	if is_inside_tree() and _render != null:
+		embers = null
+		puffs = null
+		_build()
+
+
 func setup(r: RunController, q: int) -> void:
 	run = r
 	quality = clampi(q, 1, 3)
 	ultra = quality >= 3
 	cell_px = 2.0 if quality >= 2 else 4.0
-	grid = Vector2i(int(ARENA.x / cell_px), int(ARENA.y / cell_px))
+	grid = Vector2i(int(arena.x / cell_px), int(arena.y / cell_px))
 
 
 func _ready() -> void:
@@ -264,7 +295,7 @@ func _build() -> void:
 	_mask_vp.render_target_clear_mode = SubViewport.CLEAR_MODE_ALWAYS
 	_mask_vp.render_target_update_mode = SubViewport.UPDATE_DISABLED
 	add_child(_mask_vp)
-	_mask_vp.canvas_transform = Transform2D.IDENTITY.scaled(Vector2.ONE / cell_px)
+	_mask_vp.canvas_transform = Transform2D(Vector2(1.0 / cell_px, 0), Vector2(0, 1.0 / cell_px), Vector2(0, oy / cell_px))
 	_mask_draw = Node2D.new()
 	_mask_mat = ShaderMaterial.new()
 	_mask_mat.shader = load("res://shaders/fire/fire_mask.gdshader")
@@ -306,7 +337,8 @@ func _build() -> void:
 	_render.texture = _dye_vp.get_texture()
 	_render.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	_render.stretch_mode = TextureRect.STRETCH_SCALE
-	_render.size = ARENA
+	_render.size = arena
+	_render.position = Vector2(0, -oy)
 	_render.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	_render.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_render_mat = ShaderMaterial.new()
@@ -335,7 +367,7 @@ func _build() -> void:
 ## Under the flame: the light worked out at 1/8 resolution, the dim and the coloured light,
 ## and the scorch (its own viewport, drawn on the ground under the mutants).
 func _build_ultra_under() -> void:
-	var lsize := Vector2i(int(ARENA.x / LIGHT_PX), int(ARENA.y / LIGHT_PX))
+	var lsize := Vector2i(int(arena.x / LIGHT_PX), int(arena.y / LIGHT_PX))
 	_light_vp = _small_vp(lsize)
 	_light = _small_pass(_light_vp, "res://shaders/fire/fire_light.gdshader")
 	_light.set_shader_parameter("dye_tex", _dye_vp.get_texture())
@@ -374,6 +406,7 @@ func _build_ultra_under() -> void:
 	_scorch_vp.add_child(sr)
 	_scorch_stamp = Node2D.new()
 	_scorch_stamp.scale = Vector2.ONE / cell_px
+	_scorch_stamp.position = Vector2(0, oy / cell_px)
 	var am := CanvasItemMaterial.new()
 	am.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
 	_scorch_stamp.material = am
@@ -400,7 +433,8 @@ func _build_ultra_over() -> void:
 	add_child(_haze_copy)
 	_haze = ColorRect.new()
 	_haze.name = "FireHaze"
-	_haze.size = ARENA
+	_haze.size = arena
+	_haze.position = Vector2(0, -oy)
 	_haze.z_index = 1
 	_haze.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_haze_mat = ShaderMaterial.new()
@@ -443,7 +477,8 @@ func _layer(tex: Texture2D, mat: Material, smooth: bool) -> TextureRect:
 	r.texture = tex
 	r.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	r.stretch_mode = TextureRect.STRETCH_SCALE
-	r.size = ARENA
+	r.size = arena
+	r.position = Vector2(0, -oy)
 	r.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR if smooth else CanvasItem.TEXTURE_FILTER_NEAREST
 	r.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	r.material = mat
@@ -756,7 +791,7 @@ func _ultra_frame(dt: float, ft: Flamethrower) -> void:
 	_light_mul_mat.set_shader_parameter("dim", DIM_MAX * _glow)
 	# one game pixel in screen UV (the screen is the window, scaled by the stretch)
 	var sc := get_viewport().get_final_transform().get_scale()
-	var win := Vector2(get_window().size) if get_window() else ARENA
+	var win := Vector2(get_window().size) if get_window() else arena
 	_haze_mat.set_shader_parameter("game_px_uv", sc / win.max(Vector2.ONE))
 
 
@@ -799,7 +834,7 @@ func _feed(dt: float, ft: Flamethrower) -> void:
 		stripe_speed[k] = float(r["speed"]) * range_k * (1.4 if ring else 1.0) / cell_px
 		stripe_half[k] = minf(1.2, deg_to_rad(float(r["cone"])) * 0.5 * (1.0 if ring else cone_k))
 	var mz_world := run.player.muzzle_position()
-	var ring_c := (run.player.position + Vector2(0, -50)) / cell_px
+	var ring_c := _cell(run.player.position + Vector2(0, -50))
 	var t := _t
 	var wob := 0.25 * sin(TAU * 2.3 * t) + 0.15 * sin(TAU * 5.1 * t + 1.3)
 	_fire_t = _fire_t + dt if not slots.is_empty() else 0.0
@@ -820,7 +855,7 @@ func _feed(dt: float, ft: Flamethrower) -> void:
 	var burst_slot := Vector4.ZERO
 	for i in mini(4, _bursts.size()):
 		var b: Dictionary = _bursts[i]
-		var p: Vector2 = b["pos"] / cell_px
+		var p: Vector2 = _cell(b["pos"])
 		bursts.append(Vector4(p.x, p.y, float(b["radius"]) / cell_px, 1.0 - float(b["t"]) / BURST_LIFE))
 		burst_slot[i] = float(b["slot"])
 	while bursts.size() < 4:
@@ -834,7 +869,7 @@ func _feed(dt: float, ft: Flamethrower) -> void:
 	_reset = maxi(0, _reset - 1)
 	var common := {
 		"dt": dt, "t": t, "reset": r_on, "firing": 1 if not slots.is_empty() else 0, "mode": 1 if ring else 0,
-		"muzzle": mz_world / cell_px, "aim": run.player.aim_radians(), "ring_c": ring_c,
+		"muzzle": _cell(mz_world), "aim": run.player.aim_radians(), "ring_c": ring_c,
 		"ring_r0": 64.0 / cell_px, "lead": lead,
 		"tongues": int(tg["n"]), "tongue_span": float(tg["span"]), "tongue_half": float(tg["half"]),
 		"flow_k": flow_k, "braid_feed": 1 if BRAID == 1 else 0,
@@ -882,7 +917,7 @@ func _feed(dt: float, ft: Flamethrower) -> void:
 		if q < _rx.size() and STYLE >= 4:
 			var e: Dictionary = _rx[q]
 			e["t"] = float(e["t"]) + dt
-			var pp: Vector2 = e["pos"] / cell_px
+			var pp: Vector2 = _cell(e["pos"])
 			rx.append(Vector4(pp.x, pp.y, float(e["r"]) / cell_px, minf(1.0, float(e["t"]) / RX_LIFE)))
 			rxk.append(float(e["kind"]))
 			var cc: Color = e["col"]
@@ -918,7 +953,7 @@ func _feed(dt: float, ft: Flamethrower) -> void:
 	_render_mat.set_shader_parameter("lick_reach", ft.range_px / cell_px)
 	if STYLE >= 4:
 		# (the licks are drawn about the nozzle on every LIVE quality, not only ULTRA, which sets these for its torch)
-		_render_mat.set_shader_parameter("torch_pos", mz_world / cell_px)
+		_render_mat.set_shader_parameter("torch_pos", _cell(mz_world))
 		_render_mat.set_shader_parameter("torch_dir", Vector2.from_angle(run.player.aim_radians()))
 	_render_mat.set_shader_parameter("lick_half", deg_to_rad(minf(ft.cone_deg, 150.0)) * 0.5)
 	var active := mini(ft.active, SLOTS - 1)
@@ -958,7 +993,7 @@ func _feed(dt: float, ft: Flamethrower) -> void:
 		var on := ft.firing and ft.cone_deg < 359.0
 		_render_mat.set_shader_parameter("torch_len", (TORCH_LEN_FRAC * ft.range_px / cell_px) if on else 0.0)
 		if on:
-			_render_mat.set_shader_parameter("torch_pos", run.player.muzzle_position() / cell_px)
+			_render_mat.set_shader_parameter("torch_pos", _cell(run.player.muzzle_position()))
 			_render_mat.set_shader_parameter("torch_dir", Vector2.from_angle(run.player.aim_radians()))
 			_render_mat.set_shader_parameter("torch_half", deg_to_rad(maxf(TORCH_HALF_DEG, ft.cone_deg * 0.25)))
 		# v0.9.19: the flame core: as long as CORE_LEN_FRAC of the range (shorter for wide cones, which fan into
@@ -1062,7 +1097,7 @@ func step_down() -> void:
 	quality -= 1
 	ultra = quality >= 3
 	cell_px = 2.0 if quality >= 2 else 4.0
-	grid = Vector2i(int(ARENA.x / cell_px), int(ARENA.y / cell_px))
+	grid = Vector2i(int(arena.x / cell_px), int(arena.y / cell_px))
 	embers = null                        # (freed with the other layers by _build)
 	puffs = null
 	_build()

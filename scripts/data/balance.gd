@@ -499,6 +499,15 @@ const RULE_FLOOD_SPREAD := 14.0        # Flood: a wave's lane is this wide (px e
 const RULE_FLOOD_EXTRA := 1            # ...and a pack has one mutant more
 const RULE_FRONT_INSET := 30.0         # Two fronts: how far in from the field's top and bottom edges
 const CAT_COMING := 3                  # v0.9.29 (F2): how many coats the counter shows coming
+# v0.9.63: THE FIELD. Every distance in a fight (positions, ranges, speeds, radii) is in field
+# units: the fight laid out on a 1280 x 720 field, as it always was. The field is drawn FIELD
+# times bigger, so on the native 1920 x 1080 screen it fills the screen: a range of 451 reaches
+# 677 px, a mutant walking 46 a second crosses 69 px. Sprites are not enlarged with it (they are
+# drawn pixel for pixel). A smaller screen draws the field smaller so all of it still shows; a
+# bigger one shows more of it.
+const FIELD := 1.5
+const NATIVE := Vector2(1920, 1080)
+const NATIVE_MOST := Vector2(2560, 1440)   # the biggest screen that shows more field; a bigger one draws the field bigger
 const PLAYER_POS := Vector2(210, 540)
 const ENEMY_TARGET := Vector2(250, 540)
 const SPAWN_X_BASE := 1410.0
@@ -506,7 +515,7 @@ const SPAWN_X_BASE := 1410.0
 ## more field, so they come from further off). The run sets it; everything else leaves it at the base.
 static var SPAWN_X := 1410.0
 const RUN_IN_SPEED := 700.0             # v0.9.57: px/s a mutant covers the ground between a wide screen's edge and SPAWN_X_BASE at
-const ARENA_TOP := 400.0
+const ARENA_TOP := 460.0                # v0.9.63: the lanes are the bottom third of the screen (240 field units = 360 px at 1080; it was 400, 300 tall)
 const ARENA_BOTTOM := 700.0
 const AIM_MIN_DEG := -70.0
 const AIM_MAX_DEG := 60.0

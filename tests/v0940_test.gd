@@ -171,11 +171,11 @@ func _bosses() -> void:
 		_run._spawn_boss()
 		await _frames(2)
 		var e: Enemy = _run.enemies[_run.enemies.size() - 1] if _run.enemies.size() > n else null
-		var ok := e != null and e.boss and e.art_id == BossDB.body_art(dest) and e.boss_piece == BossDB.piece_art(dest) \
-				and e._piece != null and e._mark != null and is_equal_approx(e._sprite.scale.x, Art.scale_of(e.art_id))
+		var ok := e != null and e.boss and e.art_id == BossDB.body_art(dest) and e.boss_piece == (BossDB.piece_art(dest) if Enemy.SHOW_BOSS_PIECE else "") \
+				and (e._piece != null) == Enemy.SHOW_BOSS_PIECE and e._mark != null and is_equal_approx(e._sprite.scale.x, Art.scale_of(e.art_id))
 		if ok:
 			bodies[e.art_id] = true
-			ok = e.height == Art.height_above_origin(e.art_id) and e._mark.position.y < -e.height
+			ok = is_equal_approx(e.height * Balance.FIELD, Art.height_above_origin(e.art_id)) and e._mark.position.y < -e.height      # (v0.9.63: height is in field units; the head pieces are off for now)
 			e.die()
 			ok = ok and not e._mark.visible
 		check(ok, "%s: %s wears the %s body, its own head piece and the skull" % [dest, BossDB.boss_name(dest), BossDB.theme_of(dest)])

@@ -725,8 +725,20 @@ func _pause_tree() -> void:
 
 ## v0.9.63: a line for the feed in the RAW CUTS window (newest at the bottom; a line fades after
 ## FEED_SECONDS).
-func feed(text: String, color: Color = UITheme.TEXT) -> void:
-	_feed.append({"text": text, "color": color, "t": FEED_SECONDS})
+func feed_has(key: String) -> bool:
+	for e in _feed:
+		if String(e.get("key", "")) == key:
+			return true
+	return false
+
+
+func feed(text: String, color: Color = UITheme.TEXT, key := "") -> void:
+	if key != "":                         # a line with a key replaces the last one with that key
+		for e in _feed:
+			if String(e.get("key", "")) == key:
+				_feed.erase(e)
+				break
+	_feed.append({"text": text, "color": color, "t": FEED_SECONDS, "key": key})
 	while _feed.size() > FEED_LINES:
 		_feed.pop_front()
 	_show_feed()

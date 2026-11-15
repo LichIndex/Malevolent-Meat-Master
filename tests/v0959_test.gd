@@ -36,7 +36,7 @@ func _ready() -> void:
 	# v0.9.60: the adjusted paintings have flat ground for the whole field
 	for d in WorldDB.DESTINATIONS:
 		var def: Dictionary = Art.def("bg_" + String(d))
-		var top: float = 720.0 - float(def.get("ground", 0)) * float(def.get("scale", 1.0))
+		var top: float = 720.0 - float(def.get("ground", 0)) * float(def.get("scale", 1.0)) * RunController.BG_FIT
 		check(def.has("ground") and top <= Balance.ARENA_TOP - 8.0 and top >= Balance.ARENA_TOP - 40.0, "%s: its painted ground starts just above the far lane (y %d; the field is %d to %d)" % [d, top, Balance.ARENA_TOP, Balance.ARENA_BOTTOM])
 	G.new_game()
 	for case in [["outskirts", Vector2(1280, 720)], ["scrap_mountain", Vector2(1920, 1080)], ["neon_strip", Vector2(2560, 1440)], ["bloat_marsh", Vector2(3440, 1440)], ["food_court", Vector2(1280, 1024)]]:
@@ -53,7 +53,7 @@ func _ready() -> void:
 		var th: float = bg.texture.get_height() * bg.scale.y
 		check(bg.texture == Art.texture("bg_" + String(case[0])) and bg.modulate == Color.WHITE, "%s: the fight shows its own backdrop, untinted" % case[0])
 		check(is_equal_approx(bg.position.x, -run.VIEW_LEFT) and is_equal_approx(bg.position.y + th, 720.0), "%s at %s: its bottom-left corner is the view's (v0.9.62: the view sits VIEW_LEFT px left)" % [case[0], sz])
-		check(th >= sz.y - 0.5 and tw * (run._bg_more.size() + 1) >= sz.x - 2.0, "%s at %s: it covers the screen (%d x %d, %d more beside it)" % [case[0], sz, tw, th, run._bg_more.size()])
+		check(th * run.field_scale >= sz.y - 0.5 and tw * run.field_scale * (run._bg_more.size() + 1) >= sz.x - 2.0, "%s at %s: it covers the screen (%d x %d, %d more beside it)" % [case[0], sz, tw, th, run._bg_more.size()])
 		check(run._sky == null or not run._sky.visible, "%s at %s: no flat sky above it" % [case[0], sz])
 		check(is_equal_approx(run._field_top, Balance.ARENA_TOP) and run.ground_top() <= run._field_top - run.GROUND_FEET + 0.01, "%s: the field keeps its lanes and they are on the painted ground (ground from y %d)" % [case[0], run.ground_top()])
 		var ys := []
@@ -63,11 +63,11 @@ func _ready() -> void:
 		for e in run.enemies:
 			ys.append(e.position.y)
 		check(not ys.is_empty() and (ys.min() >= run.ground_top() + run.GROUND_FEET - 0.01 and ys.max() <= Balance.ARENA_BOTTOM + 0.01), "%s: every mutant starts on the ground (%d mutants, y %d to %d)" % [case[0], ys.size(), ys.min() if not ys.is_empty() else 0, ys.max() if not ys.is_empty() else 0])
-		check(bg.scale.x >= Art.scale_of("bg_" + String(case[0])) - 0.001, "%s at %s: never drawn smaller than on a 1280 screen" % [case[0], sz])
+		check(bg.scale.x >= Art.scale_of("bg_" + String(case[0])) * RunController.BG_FIT - 0.001, "%s at %s: never drawn smaller than on a 1280 screen" % [case[0], sz])
 		if sz == Vector2(1280, 1024):
 			Settings.test_screen = Vector2(1280, 720)
 			Settings.screen_resized.emit(Settings.screen_size())
-			check(is_equal_approx(bg.scale.x, Art.scale_of("bg_food_court")) and is_equal_approx(bg.position.y + bg.texture.get_height() * bg.scale.y, 720.0), "a smaller screen puts it back at its own scale")
+			check(is_equal_approx(bg.scale.x, Art.scale_of("bg_food_court") * RunController.BG_FIT) and is_equal_approx(bg.position.y + bg.texture.get_height() * bg.scale.y, 720.0), "a smaller screen puts it back at its own scale")
 		run.queue_free()
 		await get_tree().process_frame
 		await get_tree().process_frame

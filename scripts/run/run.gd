@@ -136,22 +136,42 @@ var remote: ShoggothRemote           # v0.7.3: Shoggoth Remote Control (null in 
 ## right edge, wherever that is.
 var _bg_more: Array = []
 var _sky: ColorRect
-var _bg_scale := 1.0                  # v0.9.59: the backdrop's scale on a 1280 x 720 screen
+var _bg_scale := 1.0                  # the backdrop's scale in field units (v0.9.63: its manifest scale x BG_FIT)
 var _field_top := 400.0              # v0.9.60: the far edge of the field here (Balance.ARENA_TOP, or lower where a backdrop has less ground)
 var _bg_ground := 0.0                # px of flat ground along the backdrop's bottom (0: it does not say)
-const VIEW_LEFT := 140.0             # v0.9.62: px of the world left of x 0 that the view takes in
+## v0.9.63: a backdrop's manifest scale was picked for a 720-tall screen. On the 1080 screen the
+## painting is drawn at 0.9 of its own size (0.6 field units a px), so its painted ground is as
+## tall as the lanes (the bottom third) and nearly all of the painting shows.
+const BG_FIT := 0.8
+const VIEW_LEFT := 30.0             # v0.9.62: px of the world left of x 0 that the view takes in
 const GROUND_FEET := 8.0             # px of painted ground kept above the far lane
+var _shog_took := 0                  # v0.9.63: cuts the Shoggoth took while its feed line is still showing (one line, counting up)
+var _view := Vector2(1280, 720)       # v0.9.63: how much of the field the screen shows (field units)
+var field_scale := 1.0               # v0.9.63: screen px a field unit (Balance.FIELD on a 1920 x 1080 screen or bigger)
 var _bg_own := false                 # this place has its own backdrop (not the old shared wasteland)
 
 
 func _fit_view(s: Vector2) -> void:
 	if not is_inside_tree():
 		return
-	var w := maxf(1280.0, s.x)
-	var h := maxf(720.0, s.y)
+	# v0.9.63: the field is drawn Balance.FIELD times bigger than its own units on the native
+	# 1920 x 1080 screen; a smaller screen draws it smaller so the whole field still shows; a bigger
+	# one shows more of it. Everything below is in field units.
+	field_scale = Balance.FIELD * minf(1.0, minf(s.x / Balance.NATIVE.x, s.y / Balance.NATIVE.y))
+	if s.y > Balance.NATIVE_MOST.y:      # past 1440 tall (4K) the field grows with the screen instead of showing a postage stamp
+		field_scale = Balance.FIELD * s.y / Balance.NATIVE_MOST.y
+	scale = Vector2.ONE * field_scale
+	if numbers != null:
+		numbers.field = Balance.FIELD
+		numbers.scale = Vector2.ONE / Balance.FIELD
+	var w := maxf(1280.0, s.x / field_scale)
+	var h := maxf(720.0, s.y / field_scale)
 	# v0.9.62: the view sits VIEW_LEFT px further left than the field's own zero, so the roof tanks
 	# behind the pig are on screen. Nothing in the fight moves: only what is looked at.
 	camera.position = Vector2(-VIEW_LEFT, 720.0 - h)
+	_view = Vector2(w, h)
+	if fire_sim != null:                 # v0.9.63: the fire and smoke cover all of the field the screen shows
+		fire_sim.fit(Vector2(w - VIEW_LEFT, h))
 	Balance.SPAWN_X = maxf(Balance.SPAWN_X_BASE, w - VIEW_LEFT + 130.0)
 	if background == null or background.texture == null:     # (v0.9.57: a place with no backdrop still gets the wider field)
 		return
@@ -231,6 +251,9 @@ func _ready() -> void:
 		seed(demo_seed)
 	else:
 		rng.randomize()
+	if not sim:                      # v0.9.63: things on the field keep their own size (see _own_size)
+		for holder in [world, fx, decals]:
+			holder.child_entered_tree.connect(_own_size)
 	spawn_rng.seed = rng.seed ^ 0x5eed5
 	mut_rng.seed = rng.seed ^ 0x3a7a7
 	boss_rng.seed = rng.seed ^ 0xb0557
@@ -268,7 +291,7 @@ func _ready() -> void:
 		bg_id = "bg_wasteland"
 	background.texture = Art.texture(bg_id)
 	background.centered = false
-	_bg_scale = Art.scale_of(bg_id)
+	_bg_scale = Art.scale_of(bg_id) * BG_FIT
 	_bg_own = own
 	# v0.9.60: mutants keep to the painted ground. A backdrop says how much flat ground it has; the
 	# far edge of the field is never above where that ground starts (plus a little, for their feet).
@@ -325,6 +348,7 @@ func _ready() -> void:
 	if live_fire:
 		fire_sim = FireSim.new()
 		fire_sim.setup(self, Settings.fire_quality)
+		fire_sim.fit(Vector2(_view.x - VIEW_LEFT, _view.y))
 		add_child(fire_sim)
 		move_child(fire_sim, fx.get_index())
 	if gauntlet:
@@ -380,6 +404,21 @@ func _ready() -> void:
 		hud.rule_line(String(th["rule_name"]).to_upper(), String(th["rule_desc"]).to_upper(), Color(th["color"]))
 
 
+## v0.9.63: whatever is put on the field is drawn at its own size, not enlarged with the field
+## (the field's root is scaled; each thing on it is scaled back). The fire and the backdrop are the
+## field itself and are not.
+func _own_size(n: Node) -> void:
+	if n is Node2D and not n.has_meta("field"):
+		(n as Node2D).scale /= Balance.FIELD
+	elif n is Control:
+		(n as Control).scale /= Balance.FIELD
+
+
+## A point on the screen (the HUD's px) as a place on the field.
+func field_at(screen: Vector2) -> Vector2:
+	return to_local(get_canvas_transform().affine_inverse() * screen)
+
+
 func _process(delta: float) -> void:
 	if not sim:
 		_update_shake(delta)
@@ -430,9 +469,10 @@ func _num(pos: Vector2, text: String, color: Color, size := 20, life := 0.8, ris
 
 ## v0.9.63: a line for the HUD's feed (what dropped, what the Shoggoth took): it was floating text
 ## over the field.
-func _feed(text: String, color: Color = Color.WHITE) -> void:
+## `key`: lines with the same key replace each other (the Shoggoth's running total).
+func _feed(text: String, color: Color = Color.WHITE, key := "") -> void:
 	if not sim and _hud_ready:
-		hud.feed(text, color)
+		hud.feed(text, color, key)
 
 
 func raw_count() -> int:
@@ -1158,7 +1198,10 @@ func _drop_loot(e: Enemy, center: Vector2, killer := -1) -> void:
 		if remote and remote.on:                 # v0.7.3: the Shoggoth's fee, one cut in five
 			var kept := remote.tax(qty)
 			if kept < qty:
-				_feed("SHOGGOTH -%d" % (qty - kept), Color("8fe06a"))
+				if sim or not _hud_ready or not hud.feed_has("shog"):
+					_shog_took = 0                   # the line faded: start counting again
+				_shog_took += qty - kept
+				_feed("SHOGGOTH -%d" % _shog_took, Color("8fe06a"), "shog")
 			qty = kept
 		var fr := float(kb.get("fried", 0.0))
 		if fr > 0.0:
@@ -1178,26 +1221,24 @@ func _drop_loot(e: Enemy, center: Vector2, killer := -1) -> void:
 	var taper := GameState.gear_taper(threat)
 	if e.elite and threat_level >= 15 and rng.randf() < EndgameDB.MUTAGEN_ELITE_CHANCE * _mutagen_mult() * taper:
 		mutagen += 1
-		_feed("+%d CHEM" % Balance.MUTAGEN_CHEM, Color("c070ff"))
 	# materials, by the pools the mutant carried
 	for m in EnemyDB.material_of(e.type_id):
 		var chance := Balance.MAT_DROP_CHANCE * float(dest["mats"].get(m, 1.0)) * lm * drops_mult
 		if e.elite or set_rules.on("wh_mats") or rng.randf() < chance:
 			var amount := (1.0 + floorf(threat_level / 6.0)) * (3.0 if e.elite else 1.0) * (lm if set_rules.on("wh_mats") and not e.elite else 1.0)
 			mats[m] += amount
-			_feed("+%d %s" % [int(amount), m.to_upper()], Color(WorldDB.MATERIALS[m]["color"]))
+			pass                                 # (v0.9.63: materials tick up in the RAW CUTS window; no text)
 	# ingredients
 	if rng.randf() < Balance.INGREDIENT_DROP_CHANCE * (2.0 if e.elite else 1.0) * lm * drops_mult:
 		var ing := _pick_weighted(dest["ingredients"])
 		ings[ing] = int(ings.get(ing, 0)) + 1
-		_feed("+1 " + String(WorldDB.INGREDIENTS[ing]["name"]).to_upper(), Color(WorldDB.INGREDIENTS[ing]["color"]))
 	# v0.7.8: exotic materials, each at its own destination, from threat ExoticDB.DROP_FROM
 	if threat_level >= ExoticDB.DROP_FROM:
 		for xm in ExoticDB.materials_at(dest_id):
 			if rng.randf() < (ExoticDB.ELITE_CHANCE if e.elite else ExoticDB.DROP_CHANCE * lm):
 				var xn := 1 + int(floor((threat_level - ExoticDB.DROP_FROM) / 5.0))
 				exo[xm] = int(exo.get(xm, 0)) + xn
-				_feed("+%d %s" % [xn, String(ExoticDB.MATERIALS[xm]["name"]).to_upper()], Color(ExoticDB.MATERIALS[xm]["color"]))
+				_num(center + Vector2(0, 40), "+%d %s" % [xn, String(ExoticDB.MATERIALS[xm]["name"]).to_upper()], Color(ExoticDB.MATERIALS[xm]["color"]), 20, 1.1, 25.0)
 	# v0.9.3: a boss's hoard: a pile of the map's exotic material (from any threat) and maybe a keystone
 	if e.boss:
 		var mats := BossDB.materials(dest_id)
@@ -1205,11 +1246,12 @@ func _drop_loot(e: Enemy, center: Vector2, killer := -1) -> void:
 			var xm: String = mats[rng.randi() % mats.size()]
 			var xn := BossDB.material_count(threat_level)
 			exo[xm] = int(exo.get(xm, 0)) + xn
-			_feed("+%d %s" % [xn, String(ExoticDB.MATERIALS[xm]["name"]).to_upper()], Color(ExoticDB.MATERIALS[xm]["color"]))
+			_num(center + Vector2(0, 60), "+%d %s" % [xn, String(ExoticDB.MATERIALS[xm]["name"]).to_upper()], Color(ExoticDB.MATERIALS[xm]["color"]), 24, 1.6, 25.0)
 		if rng.randf() < Balance.BOSS_KEYSTONE_CHANCE:
 			var kit := GameState.random_keystone(threat_level)
 			if not kit.is_empty():
 				salvage.append(kit)
+				_feed("KEYSTONE: " + GameState.item_name(kit).to_upper(), GameState.item_color(kit))
 	# v0.9.39 (Whole Hog 3): an elite's or a boss's second hoard: its materials, exotic material, Chemicals and gear again
 	if set_rules.on("wh_hoard") and e.elite and not _hoarding:
 		_hoarding = true
@@ -1242,6 +1284,8 @@ func _drop_loot(e: Enemy, center: Vector2, killer := -1) -> void:
 		_fly_pickup("pickup_crate", 0, center)
 		var is_set := GameState.item_set(it) != ""
 		var is_key := ItemDB.part_def(it["base"]).has("keystone")
+		# v0.9.63: every part and crate that drops is a line in the RAW CUTS window's feed
+		_feed(("FILTERED: " if not GameState.loot_keeps(it) else "") + GameState.item_name(it).to_upper(), UITheme.TEXT_DIM if not GameState.loot_keeps(it) else GameState.item_color(it))
 		if not GameState.loot_keeps(it):       # v0.6.7: the loot filter will scrap it on the way home
 			_banner("FILTERED: " + GameState.item_name(it).to_upper(), UITheme.TEXT_DIM, 1.0)
 		else:
@@ -1746,7 +1790,7 @@ func _fly_pickup(art_id: String, frame: int, from: Vector2) -> void:
 	s.position = from
 	s.z_index = 25
 	fx.add_child(s)
-	var dest_pos := hud.loot_anchor()
+	var dest_pos := field_at(hud.loot_anchor())       # (v0.9.63: the HUD's px to the field)
 	var up := from + Vector2(rng.randf_range(-30, 30), -50)
 	var tw := s.create_tween()
 	tw.tween_property(s, "position", up, 0.25).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)

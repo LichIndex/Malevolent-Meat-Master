@@ -5,6 +5,7 @@ extends Node2D
 const MAX_ITEMS := 160
 
 var _items: Array = []
+var field := 1.0                     # v0.9.63: positions are in field units; the text is drawn at its own size (this node is scaled 1 / field)
 
 
 func _ready() -> void:
@@ -40,7 +41,7 @@ func _draw() -> void:
 		var a := 1.0 if k < 0.6 else 1.0 - (k - 0.6) / 0.4
 		var c: Color = it["color"]
 		c.a = a
-		var pos: Vector2 = it["pos"]
+		var pos: Vector2 = it["pos"] * field
 		var w := f.get_string_size(it["text"], HORIZONTAL_ALIGNMENT_LEFT, -1, it["size"]).x
 		pos.x -= w * 0.5
 		draw_string_outline(f, pos, it["text"], HORIZONTAL_ALIGNMENT_LEFT, -1, it["size"], 6, Color(0.1, 0.06, 0.07, a))

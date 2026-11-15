@@ -70,6 +70,12 @@ func _feed(run) -> void:
 	hud._tick_feed(hud.FEED_SECONDS + 0.1)
 	check(hud._feed_labels[2].text.strip_edges() == "" and hud._feed.is_empty(), "lines fade after %d seconds" % int(hud.FEED_SECONDS))
 	var src := FileAccess.get_file_as_string("res://scripts/run/run.gd")
+	run._feed("SHOGGOTH -1", Color.GREEN, "shog")
+	run._feed("SHOGGOTH -2", Color.GREEN, "shog")
+	check(hud._feed.size() == 1 and hud._feed_labels[2].text == "SHOGGOTH -2" and hud.feed_has("shog"), "the Shoggoth's cuts count up on one line while it shows")
+	hud._tick_feed(hud.FEED_SECONDS + 0.1)
+	check(not src.contains("_feed(\"+%d CHEM\"") and not src.contains("INGREDIENTS[ing][\"name\"]).to_upper(), Color(WorldDB.INGREDIENTS[ing][\"color\"]))\n\t\t_feed"), "materials and ingredients stay out of the feed")
+	check(src.contains("_feed((\"FILTERED: \"") and src.contains("_feed(\"KEYSTONE: \""), "every part that drops is a feed line")
 	check(not src.contains("_num(center + Vector2(0, -50), \"SHOGGOTH") and src.contains("_feed(\"SHOGGOTH -%d\""), "the Shoggoth's -1 no longer floats over the field")
 
 

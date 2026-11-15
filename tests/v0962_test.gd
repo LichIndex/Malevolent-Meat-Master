@@ -40,7 +40,7 @@ func _ready() -> void:
 			ok = false
 	check(ok, "each wears its own fuel's look, lined up edge to edge from beside him leftward")
 	check(rig.roof_cap != null and rig.roof_cap.texture == Art.texture("roof_cap_thermite") and is_equal_approx(rig.roof_cap.position.x + rig.roof_cap.texture.get_width(), x), "the row's left end is the last tank's fuel's (pipes and gauge)")
-	check(x > -GunRig.ROOF_ROW_RIGHT.x - 400.0 and Balance.PLAYER_POS.x + rig.roof_cap.position.x > -RunController.VIEW_LEFT, "the whole row is inside the fight's view (its left end at screen x %d)" % (Balance.PLAYER_POS.x + rig.roof_cap.position.x + RunController.VIEW_LEFT))
+	check(x > -GunRig.ROOF_ROW_RIGHT.x - 400.0 and Balance.PLAYER_POS.x + rig.roof_cap.position.x / Balance.FIELD > -RunController.VIEW_LEFT, "the whole row is inside the fight's view (its left end at screen x %d)" % ((Balance.PLAYER_POS.x + rig.roof_cap.position.x / Balance.FIELD + RunController.VIEW_LEFT) * Balance.FIELD))
 	rig.set_active_tank(2)
 	check(rig.tank_nodes[2].modulate == Color.WHITE and rig.tank_nodes[0].modulate != Color.WHITE, "the loaded tank is lit, the rest dimmed")
 	var hs := rig.hose_start()

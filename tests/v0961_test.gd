@@ -75,29 +75,29 @@ func _ready() -> void:
 	# the truck, its rail, the cat
 	check(run.truck != null and run.truck.texture == Art.texture("meat_truck") and run.truck.position == Balance.PLAYER_POS, "the new truck is parked under him")
 	check(run.truck_rail != null and run.truck_rail.get_index() > run.player.get_index() and run.truck_rail.position == run.truck.position, "the deck's rail is drawn over his feet")
-	var sill: Vector2 = Balance.PLAYER_POS + Art.point("meat_truck", "sill")
+	var sill: Vector2 = Balance.PLAYER_POS + Art.point("meat_truck", "sill") / Balance.FIELD      # (v0.9.63: field units)
 	check(Rect2(0, 0, 1280, 720).has_point(sill) and sill.x > 30.0, "the serving counter is on screen (%s)" % str(sill))
 	check(run.truck_cat != null and run.truck.is_ancestor_of(run.truck_cat) and (run.truck_cat.get_parent() as Control).clip_contents, "the cat is his own sprite in the window, clipped at the counter")
-	var paws: Vector2 = run.truck_cat.global_position
+	var paws: Vector2 = run.to_local(run.truck_cat.global_position)
 	check(paws.distance_to(sill) < 2.0, "his paws rest on the counter (%s; the sill is at %s)" % [str(paws), str(sill)])
-	check(absf(run.truck_cat.global_scale.y - 1.0) < 0.03, "he is drawn at his art's size, like the truck (%.3f)" % run.truck_cat.global_scale.y)
+	check(absf(run.truck_cat.global_scale.y / run.field_scale * Balance.FIELD - 1.0) < 0.03, "he is drawn at his art's size, like the truck (%.3f)" % (run.truck_cat.global_scale.y / run.field_scale * Balance.FIELD))
 	run._cat_look(1, true)
 	check(run.truck_cat.texture == Art.frame_texture("truck_cat", 1) and run.truck_cat.flip_h, "he can look aside, toward the fight")
 	run._cat_look(0, false)
 	check(run.truck_cat.texture == Art.frame_texture("truck_cat", 0) and not run.truck_cat.flip_h, "and face front")
-	var y0: float = run.truck_cat.global_position.y
+	var y0: float = run.to_local(run.truck_cat.global_position).y
 	run._on_player_damaged(false)
 	for i in 10:
 		run._truck_cat_idle(0.05)
-	check(run.truck_cat.global_position.y > y0 + run.CAT_DUCK - 3.0, "the pig is hit: the cat ducks under the counter (%.0f px down)" % (run.truck_cat.global_position.y - y0))
+	check(run.to_local(run.truck_cat.global_position).y > y0 + (run.CAT_DUCK - 3.0) / Balance.FIELD, "the pig is hit: the cat ducks under the counter (%.0f px down)" % ((run.to_local(run.truck_cat.global_position).y - y0) * Balance.FIELD))
 	for i in 80:
 		run._truck_cat_idle(0.05)
 	check(absf(run.truck_cat.global_position.y - y0) < 3.0, "and comes back up")
 	var xs := []
 	for i in 3000:
 		run._truck_cat_idle(0.05)
-		xs.append(run.truck_cat.global_position.x)
-	check(xs.max() - xs.min() > 6.0 and xs.max() <= sill.x + run.CAT_RANGE + 0.5 and xs.min() >= sill.x - run.CAT_RANGE - 0.5, "left alone he pads along the counter and stays in the window (%.0f px of it)" % (xs.max() - xs.min()))
+		xs.append(run.to_local(run.truck_cat.global_position).x)
+	check(xs.max() - xs.min() > 4.0 and xs.max() <= sill.x + (run.CAT_RANGE + 0.5) / Balance.FIELD and xs.min() >= sill.x - (run.CAT_RANGE + 0.5) / Balance.FIELD, "left alone he pads along the counter and stays in the window (%.0f px of it)" % (xs.max() - xs.min()))
 	run.queue_free()
 	await get_tree().process_frame
 	print("v0.9.61 checks: %d passed, %d failed" % [passed, failed])

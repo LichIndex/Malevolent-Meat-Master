@@ -99,8 +99,15 @@ func _update_aim(delta: float) -> void:
 	rig.set_aim(deg_to_rad(aim_deg))
 
 
+## v0.9.63: where the flame leaves the gun, in FIELD units (the fight's own coordinates; the pig and
+## his gun are drawn at their own size on a field drawn Balance.FIELD times bigger).
 func muzzle_position() -> Vector2:
-	return thrower.global_position
+	return _field(thrower.global_position)
+
+
+func _field(global_at: Vector2) -> Vector2:
+	var p := get_parent() as Node2D
+	return p.to_local(global_at) if p != null else global_at
 
 
 func aim_radians() -> float:
@@ -108,7 +115,7 @@ func aim_radians() -> float:
 
 
 func shoulder_global() -> Vector2:
-	return rig.arm_pivot.global_position
+	return _field(rig.arm_pivot.global_position)
 
 
 func _on_overheating(delta: float) -> void:
