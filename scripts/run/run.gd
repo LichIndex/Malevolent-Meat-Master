@@ -248,6 +248,7 @@ func _exit_tree() -> void:
 
 
 func _ready() -> void:
+	Enemy.tally = {}                 # v0.9.67: the run's damage by channel
 	if sim:
 		rng.seed = sim_seed
 		seed(sim_seed)               # cosmetic randomness (v0.6.2: enemy jitter has its own jitter_rng)
@@ -814,6 +815,8 @@ func _bites(delta: float) -> void:
 		_bite_t = Balance.BITE_EVERY
 		if e.boss:
 			contacts += 1
+			if set_rules.boss_misses(e):             # v0.9.67: Oven Mitts: a cooked boss misses some of its turns
+				return
 			if not sim:
 				_shake = 22.0
 			player.take_hit(Balance.BOSS_HIT)
@@ -1791,7 +1794,7 @@ func _finish(extracted: bool) -> void:
 		"blueprint": blueprint, "cook_frac": cook_frac(), "smoker_total": smoker_total,
 		"fried": fried.duplicate(true), "mutagen": mutagen, "mutators": mutators.duplicate(), "gauntlet": gauntlet,
 		"fuel_units": player.thrower.units_by_fuel(), "loadout_code": GameState.build_code(),
-		"dial": dial, "threat_f": threat, "elites": elite_kills, "bosses": boss_kills, "reactions": reactions.counts.duplicate() if reactions else {}, "hp_left": player.hp if player else 0,     # v0.7.2: the career journal
+		"dial": dial, "threat_f": threat, "elites": elite_kills, "bosses": boss_kills, "channels": Enemy.tally.duplicate(), "reactions": reactions.counts.duplicate() if reactions else {}, "hp_left": player.hp if player else 0,     # v0.7.2: the career journal
 		"remote_share": remote.share() if remote else 0.0, "remote_eaten": remote.eaten if remote else 0,         # v0.7.3
 		"remote_called": remote.called if remote else "",
 		"rep_weight": rep_weight,                                                                          # v0.7.7

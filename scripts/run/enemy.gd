@@ -308,6 +308,8 @@ static var split := PackedFloat32Array()
 ## The lab's channel dial: {"burn": 2.0} doubles what lands down that channel (burn, flash, blast, exotic,
 ## reaction, overkill). Empty in the game.
 static var ch_mult := {}
+## v0.9.67: what the run's damage landed as, by channel (the result screen's DAMAGE line). Kept in every run.
+static var tally := {}
 
 
 func apply_burn(raw: float, mults: Dictionary) -> bool:
@@ -340,6 +342,7 @@ func apply_burn(raw: float, mults: Dictionary) -> bool:
 				ledger["pool/" + p] = float(ledger.get("pool/" + p, 0.0)) + eff
 	if remaining > 0.0 and pools["health"] <= 0.0:
 		overkill_raw += remaining
+	tally[src] = float(tally.get(src, 0.0)) + dealt_total
 	if RunController.sim:
 		ledger[src] = float(ledger.get(src, 0.0)) + dealt_total
 		ledger["raw/" + src] = float(ledger.get("raw/" + src, 0.0)) + raw
@@ -376,6 +379,7 @@ func apply_burn(raw: float, mults: Dictionary) -> bool:
 ## LAB (dmg0966): an effect that sets a pool itself (an execute, a share of a shell, Thermal shock) goes
 ## through here so lab runs count it down its channel. In the game it only sets the pool.
 func lab_cut(pool: String, value: float, source: String) -> void:
+	tally[source] = float(tally.get(source, 0.0)) + maxf(0.0, float(pools[pool]) - maxf(0.0, value))
 	if RunController.sim:
 		var took := maxf(0.0, float(pools[pool]) - maxf(0.0, value))
 		ledger[source] = float(ledger.get(source, 0.0)) + took

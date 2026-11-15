@@ -87,13 +87,26 @@ func chain(hits: Array, key: int, units: int, links: int) -> void:
 	# hit only scans its 3x3 neighbourhood (it scanned every mutant for every hit:
 	# about 8 ms a firing frame with 160 hits in a 240-mutant crowd).
 	var grid := chain_grid(taken)
-	if grid.is_empty():
+	# v0.9.67 (Tesla's ARC): a link with no mutant to jump to arcs back onto the one that was hit
+	var self_share := float(prof["behaviors"].get("chain_self", 0.0))
+	if grid.is_empty() and self_share <= 0.0:
 		return
 	for e in hits:
 		var pool := chain_pool(grid, e.position)
-		if pool.is_empty():
-			continue
-		for n in _nearest(e.position, links, CHAIN_REACH, taken, pool):
+		var found: Array = [] if pool.is_empty() else _nearest(e.position, links, CHAIN_REACH, taken, pool)
+		if self_share > 0.0 and found.size() < links and not e.dead:
+			var back := float(units * (links - found.size())) * self_share
+			var n_back := int(floor(back)) + (1 if run.rng.randf() < back - floor(back) else 0)
+			if n_back > 0 and prof["behaviors"].has("flashpoint"):
+				# a Flashpoint gun's arc lands at once, like its volleys (stacks would not: nothing of its lingers)
+				Enemy.src = "flash"
+				e.apply_burn(cdmg * n_back * maxf(1.0, floorf(float(prof["burn"]) / Balance.TICK_INTERVAL)) * Balance.FLASHPOINT_MULT,
+					{"health": prof["mult_health"], "shield": prof["mult_shield"], "armor": prof["mult_armor"]})
+				e.last_damage = run.clock
+			elif n_back > 0:
+				BurnStacks.src = BurnStacks.SRC_GEAR
+				e.add_stacks(key, cdmg, n_back, e.local_clock(run.clock) + prof["burn"])
+		for n in found:
 			BurnStacks.src = BurnStacks.SRC_GEAR
 			n.add_stacks(key, cdmg, units, n.local_clock(run.clock) + prof["burn"])
 			if run.reactions:

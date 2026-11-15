@@ -13,8 +13,10 @@ om_heal = 1.0
 
 [sub_resource type="Resource" id="Bonus_3"]
 script = ExtResource("1_bonus")
-text = "COOKED: a mutant carrying 30 or more stacks does no damage when it reaches you"
+text = "COOKED: a mutant carrying 30 or more stacks does no damage when it reaches you, at most one every 3 s. A boss carrying them misses three bites in five"
 om_cooked = 30.0
+om_cooked_cd = 3.0
+om_boss = 0.6
 
 [sub_resource type="Resource" id="Bonus_4"]
 script = ExtResource("1_bonus")

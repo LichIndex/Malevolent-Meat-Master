@@ -25,7 +25,9 @@ var any := false
 var counts := {}                      # what went off this run (tests and the lab read it)
 var patches: Array = []               # Hot Plate: {pos, key, until}
 var encored := false                  # Last Call: the second horn has sounded
-var negated := 0                      # hits on the pig that did nothing (Oven Mitts)
+var negated := 0
+var _cooked_next := 0.0             # v0.9.67: the clock time Cooked may cancel a mutant again
+var _boss_miss := 0.0                      # hits on the pig that did nothing (Oven Mitts)
 var _pass_acc := 0.0                  # Potluck: seconds toward the next pass
 var _wind_used := false               # Oven Mitts: Second Wind is once a run
 var _zero_word_t := -99.0
@@ -282,12 +284,29 @@ func death_save() -> bool:
 
 ## A mutant reached the pig. True: it arrived cooked, and the hit does nothing (Oven Mitts).
 func contact(e) -> bool:
-	if on("om_cooked") and e.stack_count() >= int(v("om_cooked")):
+	# v0.9.67: at most one every om_cooked_cd seconds (with waves of four nearly every mutant arrives cooked)
+	if on("om_cooked") and e.stack_count() >= int(v("om_cooked")) and run.clock >= _cooked_next:
+		_cooked_next = run.clock + v("om_cooked_cd")
 		negated += 1
 		_count("cooked")
 		_word(run.player.position + Vector2(40, -150), "COOKED", Color("ffb347"), 18)
 		return true
 	return false
+
+
+## v0.9.67 (Oven Mitts): a boss carrying the Cooked stacks misses a share of its turns to bite (om_boss: 0.5 is
+## every other one). True when this turn is a miss.
+func boss_misses(e) -> bool:
+	if not on("om_boss") or not on("om_cooked") or e.stack_count() < int(v("om_cooked")):
+		return false
+	_boss_miss += v("om_boss")
+	if _boss_miss < 0.999:               # (0.6 five times is a hair under 3)
+		return false
+	_boss_miss -= 1.0
+	negated += 1
+	_count("cooked_boss")
+	_word(run.player.position + Vector2(40, -150), "COOKED", Color("ffb347"), 18)
+	return true
 
 
 ## A shell broke on a mutant (pool: "shield" or "armor"). Nutcracker: it drops its material, and bursts onto

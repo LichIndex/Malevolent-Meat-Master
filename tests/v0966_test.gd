@@ -43,7 +43,8 @@ func _ready() -> void:
 	for f in ["run", "run_effects", "run_set_rules", "run_exotic_rules", "run_reactions"]:
 		var src: String = (load("res://scripts/run/%s.gd" % f) as GDScript).source_code
 		tagged += src.count("BurnStacks.src = BurnStacks.SRC_")
-	check(tagged == 17, "every place that adds stacks besides the gun names itself (%d)" % tagged)
+	check(tagged == 18,    # v0.9.67: + the arc back
+	 "every place that adds stacks besides the gun names itself (%d)" % tagged)
 	# the ledger
 	Enemy.ledger = {}
 	Enemy.ch_mult = {}

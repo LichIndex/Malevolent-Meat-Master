@@ -857,6 +857,25 @@ static func cond_text(c: Dictionary) -> String:
 		roundi(100.0 * float(c.get("far", 0)) / land), roundi(100.0 * float(c.get("elite", 0)) / land), roundi(100.0 * float(c.get("hot", 0)) / vol)]
 
 
+## v0.9.67: the result screen's DAMAGE line: the share of the run's damage that landed down each channel
+## (Enemy.tally), largest first, channels under 1% left out. "" when nothing was dealt.
+const CHANNEL_NAMES := {"burn": "STACKS", "flash": "FLASHPOINT", "blast": "BLASTS", "reaction": "REACTIONS", "exotic": "EXOTIC", "set": "SET", "gear": "GEAR", "overkill": "OVERKILL"}
+static func channel_text(ch: Dictionary) -> String:
+	var total := 0.0
+	for k in ch:
+		total += float(ch[k])
+	if total <= 0.0:
+		return ""
+	var keys := ch.keys()
+	keys.sort_custom(func(a, b): return float(ch[a]) > float(ch[b]))
+	var parts := PackedStringArray()
+	for k in keys:
+		var pct := int(round(100.0 * float(ch[k]) / total))
+		if pct >= 1:
+			parts.append("%s %d%%" % [String(CHANNEL_NAMES.get(k, String(k).to_upper())), pct])
+	return "   ".join(parts)
+
+
 func show_result(r: Dictionary) -> void:
 	get_tree().paused = false
 	_menu.visible = false
@@ -882,6 +901,9 @@ func show_result(r: Dictionary) -> void:
 	var cline := cond_text(r.get("cond", {}))                # v0.9.34: how much of the fuel met each condition
 	if cline != "":
 		lines.append(dim % "YOUR FUEL" + cline)
+	var chline := channel_text(r.get("channels", {}))        # v0.9.67: how the run's damage landed
+	if chline != "":
+		lines.append(dim % "DAMAGE" + chline)
 	var good := "#8fe06a"
 	var bad := "#ff4a3a"
 	lines.append(dim % "RAW MEAT" + "[color=%s]%d cuts %s[/color]" % [good if extracted else bad, int(r.get("raw_count", 0)), "brought home" if extracted else "lost"])

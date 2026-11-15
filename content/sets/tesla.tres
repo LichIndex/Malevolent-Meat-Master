@@ -19,9 +19,10 @@ stun_on_shield_break = 1.0
 
 [sub_resource type="Resource" id="Resource_38rou"]
 script = ExtResource("1_56l4s")
-text = "ARC: every hit chains to 6 nearby mutants, and chained stacks deal +100%"
+text = "ARC: every hit chains to 6 nearby mutants, and chained stacks deal +100%. A link with no mutant to jump to arcs back onto the one that was hit, at half strength"
 chain = 6
 chain_bonus = 1.0
+chain_self = 0.5
 
 [sub_resource type="Resource" id="Resource_tse51"]
 script = ExtResource("2_o8jcq")

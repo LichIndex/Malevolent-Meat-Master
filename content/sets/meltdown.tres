@@ -17,9 +17,10 @@ age_speed = 0.25
 
 [sub_resource type="Resource" id="Resource_lasmn"]
 script = ExtResource("1_ohqqs")
-text = "Elites and bosses take +25% more from every fuel"
+text = "Elites and bosses take +25% more from every fuel, and every stack the gun lands on them hits twice as hard"
 stat_1 = "elite_pct"
 amount_1 = 0.25
+elite_bonus = 1.0
 
 [sub_resource type="Resource" id="Resource_v1udl"]
 script = ExtResource("1_ohqqs")

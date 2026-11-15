@@ -12,8 +12,9 @@ extends RefCounted
 ## or none, its exotic ("upgrade": {exotic, gain}: the gain is the lab's, against the same build with a plain
 ## part in that slot), fuels (the first is the signature), three affixes on every part and a home map.
 ##
-## lab / lab5: the threat a robot pig held at the build's home map from a start at 20, every part at T4 / T5
-## Malevolent with near-perfect rolls (mean of seeds 601 and 602, tools/showroom/builds0941.json).
+## lab / lab5: the threat a robot pig held at the build's home map from a start at 16, every part at T4 / T5
+## Malevolent with near-perfect rolls (mean of seeds 601 and 602, tools/showroom/builds0967.json: measured
+## again in v0.9.67 under the v0.9.63 waves, tools/balance/fix0967.py refresh).
 
 const ARCH_ORDER := ["Brawler", "Lancer", "Furnace", "Miser", "Juggler"]
 const ARCH_COLOR := {
@@ -29,7 +30,7 @@ const ARCH_BLURB := {
 	"Custom": "built to your own spec",
 }
 const SET_NEEDS := 5                 # v0.9.41: pieces that turn on every bonus, the five-piece one included (it was 4)
-const LAB_START := 20                # the lab runs start at this threat
+const LAB_START := 16                # the lab runs start at this threat
 const FINE_PRINT := "*Lab results: a robot pig wearing five set pieces, the keystone and the exotic, every part at %s Malevolent with near-perfect rolls, starting at threat %d at the build's home map, bosses, fuel reactions and all. Your results may vary. Not a toy. Do not refuel near open flame. Do not taste the Lard. Mutants were harmed in the making of this advertisement."
 
 const ADS := [
@@ -47,7 +48,7 @@ const ADS := [
 		"set": "deep_fryer", "dest": "flesh_farms", "fuels": ["fuel_fryer", "fuel_lard"],
 		"lanes": {"line": "gusher", "nozzle": "bloom", "chassis": "saddle", "pump": "booster", "igniter": "smoulder", "filter": "distiller", "shroud": "vent"},
 		"key": ["nozzle", "feeding_frenzy"], "aff": ["potent", "recycling", "sticky"],
-		"lab": 28.10, "lab5": 31.30, "upgrade": {"exotic": "exo_fryer_shroud_1", "gain": 5.40, "quip": "The exotic is the build. Accept no substitutes."},
+		"lab": 32.10, "lab5": 35.50, "upgrade": {"exotic": "exo_fryer_shroud_1", "gain": 5.40, "quip": "The exotic is the build. Accept no substitutes."},
 	},
 	{
 		"id": "deep_fryer_lard", "product": "Fry Station Rendering", "arch": "Brawler",
@@ -63,7 +64,7 @@ const ADS := [
 		"set": "deep_fryer", "dest": "flesh_farms", "fuels": ["fuel_lard", "fuel_fryer"],
 		"lanes": {"line": "gusher", "nozzle": "bloom", "chassis": "saddle", "pump": "booster", "igniter": "smoulder", "filter": "distiller", "shroud": "vent"},
 		"key": ["igniter", "flashpoint"], "aff": ["potent", "recycling", "sticky"],
-		"lab": 28.00, "lab5": 31.30, "upgrade": {"exotic": "exo_lard_line_3", "gain": 4.60, "quip": "The exotic is the build. Accept no substitutes."},
+		"lab": 33.60, "lab5": 37.00, "upgrade": {"exotic": "exo_lard_line_3", "gain": 6.10, "quip": "The exotic is the build. Accept no substitutes."},
 	},
 	{
 		"id": "grease_napalm", "product": "Grease Monkey Ferment", "arch": "Brawler",
@@ -79,7 +80,7 @@ const ADS := [
 		"set": "grease", "dest": "outskirts", "fuels": ["fuel_napalm", "fuel_hooch"],
 		"lanes": {"line": "gusher", "nozzle": "bloom", "chassis": "saddle", "pump": "booster", "igniter": "smoulder", "filter": "distiller", "shroud": "vent"},
 		"key": ["igniter", "flashpoint"], "aff": ["potent", "recycling", "sticky"],
-		"lab": 27.50, "lab5": 29.40, "upgrade": {"exotic": "exo_napalm_chassis_3", "gain": 2.60, "quip": "The exotic is the build. Accept no substitutes."},
+		"lab": 31.20, "lab5": 32.50, "upgrade": {"exotic": "exo_napalm_chassis_3", "gain": 3.00, "quip": "The exotic is the build. Accept no substitutes."},
 	},
 	{
 		"id": "grease_thermite", "product": "Grease Monkey Heat Sink", "arch": "Brawler",
@@ -95,14 +96,14 @@ const ADS := [
 		"set": "grease", "dest": "outskirts", "fuels": ["fuel_thermite", "fuel_hooch"],
 		"lanes": {"line": "gusher", "nozzle": "bloom", "chassis": "saddle", "pump": "booster", "igniter": "smoulder", "filter": "distiller", "shroud": "vent"},
 		"key": ["igniter", "flashpoint"], "aff": ["potent", "recycling", "sticky"],
-		"lab": 26.20, "lab5": 28.10, "upgrade": {"exotic": "exo_thermite_chassis_3", "gain": 1.20, "quip": "The exotic is the build. Accept no substitutes."},
+		"lab": 27.80, "lab5": 32.20, "upgrade": {"exotic": "exo_thermite_chassis_3", "gain": 3.70, "quip": "The exotic is the build. Accept no substitutes."},
 	},
 	{
 		"id": "oven_mitts_lard", "product": "Oven Mitts Greased Feed", "arch": "Brawler",
 		"tagline": "It coughs. Stand clear.",
 		"pitch": "Lets you handle the hot ones. Recommended for close company. This one runs Rendered Lard and is built around the Schmaltz Altar.",
 		"how": [
-			"Oven Mitts set, five pieces: The pig heals 1 HP each time the threat level rises; COOKED: a mutant carrying 30 or more stacks does no damage when it reaches you; SECOND WIND: once a run, a hit that would kill you leaves you at 3 HP with full armor and lights everything near the truck.",
+			"Oven Mitts set, five pieces: The pig heals 1 HP each time the threat level rises; COOKED: a mutant carrying 30 or more stacks does no damage when it reaches you, at most one every 3 s. A boss carrying them misses three bites in five; SECOND WIND: once a run, a hit that would kill you leaves you at 3 HP with full armor and lights everything near the truck.",
 			"Feeding Frenzy keystone (nozzle): A kill streak: every kill adds +10% to all your stacks (an elite counts five), up to +250%. A wide nozzle: cone +80%. After 2 s without a kill the streak drains, four kills' worth a second.",
 			"Schmaltz Altar, the exotic (chassis): GREASED FEED. Every 4 s the feed coughs grease over the cone: 12 Lard stacks, a 0.25 s stun and a 60% slow for 3 s.",
 			"Rendered Lard runs cool and sticks to flesh. With it, Thermite Slurry. Home: the Rust Flats.",
@@ -111,14 +112,14 @@ const ADS := [
 		"set": "oven_mitts", "dest": "rust_flats", "fuels": ["fuel_lard", "fuel_thermite"],
 		"lanes": {"line": "gusher", "nozzle": "bloom", "chassis": "saddle", "pump": "booster", "igniter": "smoulder", "filter": "distiller", "shroud": "vent"},
 		"key": ["nozzle", "feeding_frenzy"], "aff": ["potent", "recycling", "sticky"],
-		"lab": 28.00, "lab5": 30.30, "upgrade": {"exotic": "exo_lard_chassis_3", "gain": 1.00, "quip": "The exotic is the build. Accept no substitutes."},
+		"lab": 28.50, "lab5": 29.70, "upgrade": {"exotic": "exo_lard_chassis_3", "gain": 1.10, "quip": "The exotic is the build. Accept no substitutes."},
 	},
 	{
 		"id": "oven_mitts_rad", "product": "Oven Mitts Radiation Sickness", "arch": "Brawler",
 		"tagline": "They slow down. You don't.",
 		"pitch": "Lets you handle the hot ones. Recommended for close company. This one runs Rad Syrup and is built around the Half-Life Altar.",
 		"how": [
-			"Oven Mitts set, five pieces: The pig heals 1 HP each time the threat level rises; COOKED: a mutant carrying 30 or more stacks does no damage when it reaches you; SECOND WIND: once a run, a hit that would kill you leaves you at 3 HP with full armor and lights everything near the truck.",
+			"Oven Mitts set, five pieces: The pig heals 1 HP each time the threat level rises; COOKED: a mutant carrying 30 or more stacks does no damage when it reaches you, at most one every 3 s. A boss carrying them misses three bites in five; SECOND WIND: once a run, a hit that would kill you leaves you at 3 HP with full armor and lights everything near the truck.",
 			"Feeding Frenzy keystone (nozzle): A kill streak: every kill adds +10% to all your stacks (an elite counts five), up to +250%. A wide nozzle: cone +80%. After 2 s without a kill the streak drains, four kills' worth a second.",
 			"Half-Life Altar, the exotic (chassis): RADIATION SICKNESS. From its first dose a mutant sickens every 2 s: 12% slower and +48% from everything each time, down to half speed and +200%.",
 			"Rad Syrup hits harder the longer it clings. With it, Thermite Slurry. Home: the Rust Flats.",
@@ -127,7 +128,7 @@ const ADS := [
 		"set": "oven_mitts", "dest": "rust_flats", "fuels": ["fuel_rad", "fuel_thermite"],
 		"lanes": {"line": "gusher", "nozzle": "bloom", "chassis": "saddle", "pump": "booster", "igniter": "smoulder", "filter": "distiller", "shroud": "vent"},
 		"key": ["nozzle", "feeding_frenzy"], "aff": ["potent", "recycling", "sticky"],
-		"lab": 27.50, "lab5": 30.50, "upgrade": {"exotic": "exo_rad_chassis_3", "gain": 1.10, "quip": "The exotic is the build. Accept no substitutes."},
+		"lab": 25.10, "lab5": 28.90, "upgrade": {"exotic": "exo_rad_chassis_3", "gain": 3.90, "quip": "The exotic is the build. Accept no substitutes."},
 	},
 	{
 		"id": "whole_hog_napalm", "product": "Whole Hog Ferment", "arch": "Brawler",
@@ -143,7 +144,7 @@ const ADS := [
 		"set": "whole_hog", "dest": "flesh_farms", "fuels": ["fuel_napalm", "fuel_lard"],
 		"lanes": {"line": "gusher", "nozzle": "bloom", "chassis": "saddle", "pump": "booster", "igniter": "smoulder", "filter": "distiller", "shroud": "vent"},
 		"key": ["igniter", "flashpoint"], "aff": ["potent", "recycling", "sticky"],
-		"lab": 28.20, "lab5": 32.80, "upgrade": {"exotic": "exo_napalm_chassis_3", "gain": 4.00, "quip": "The exotic is the build. Accept no substitutes."},
+		"lab": 32.30, "lab5": 33.80, "upgrade": {"exotic": "exo_napalm_chassis_3", "gain": 2.00, "quip": "The exotic is the build. Accept no substitutes."},
 	},
 	{
 		"id": "whole_hog_thermite", "product": "Whole Hog Cracked Open", "arch": "Brawler",
@@ -159,14 +160,14 @@ const ADS := [
 		"set": "whole_hog", "dest": "flesh_farms", "fuels": ["fuel_thermite", "fuel_lard"],
 		"lanes": {"line": "gusher", "nozzle": "bloom", "chassis": "saddle", "pump": "booster", "igniter": "smoulder", "filter": "distiller", "shroud": "vent"},
 		"key": ["igniter", "flashpoint"], "aff": ["potent", "recycling", "sticky"],
-		"lab": 28.60, "lab5": 32.10, "upgrade": {"exotic": "exo_thermite_filter_2", "gain": 5.10, "quip": "The exotic is the build. Accept no substitutes."},
+		"lab": 28.60, "lab5": 31.90, "upgrade": {"exotic": "exo_thermite_filter_2", "gain": 1.10, "quip": "The exotic is the build. Accept no substitutes."},
 	},
 	{
 		"id": "meltdown_hooch", "product": "Meltdown Kick", "arch": "Lancer",
 		"tagline": "Mind the recoil. They won't.",
 		"pitch": "Long barrel, short temper. Two fuels meet on one mutant and the argument is loud. This one runs Rocket Hooch and is built around the Rocket Altar.",
 		"how": [
-			"Meltdown set, five pieces: Aging fuels (Rad Syrup) age 25% faster, +20% vs elites and bosses, and +20% stack damage beyond 300 px; Elites and bosses take +25% more from every fuel; CRITICAL MASS: a mutant carrying 30+ stacks of one fuel takes +50% from every burn. Five pieces: LONG SHOT.",
+			"Meltdown set, five pieces: Aging fuels (Rad Syrup) age 25% faster, +20% vs elites and bosses, and +20% stack damage beyond 300 px; Elites and bosses take +25% more from every fuel, and every stack the gun lands on them hits twice as hard; CRITICAL MASS: a mutant carrying 30+ stacks of one fuel takes +50% from every burn. Five pieces: LONG SHOT.",
 			"Flashpoint keystone (igniter): A stack's whole burn lands the instant it is applied, at 1.4 times its total, and at 2.8 times that on anything close (the six nearest mutants, or within 220 px). Nothing lingers: Spreading, Toxic and Hellmouth do nothing (burn duration still counts: a longer burn lands more).",
 			"Rocket Altar, the exotic (chassis): KICK. Every 50 units of Hooch the tank kicks: everything in the cone takes 36 extra stacks and a 0.4 s stun.",
 			"Rocket Hooch burns hot, short and against everything. With it, Ion Gel. Home: the Reactor Row.",
@@ -175,23 +176,23 @@ const ADS := [
 		"set": "meltdown", "dest": "reactor_row", "fuels": ["fuel_hooch", "fuel_ion"],
 		"lanes": {"line": "capillary", "nozzle": "lance", "chassis": "saddle", "pump": "accumulator", "igniter": "stoker", "filter": "distiller", "shroud": "heatsink"},
 		"key": ["igniter", "flashpoint"], "aff": ["potent", "recycling", "sticky"],
-		"lab": 25.30, "lab5": 28.90, "upgrade": {"exotic": "exo_hooch_chassis_3", "gain": 1.70, "quip": "The exotic is the build. Accept no substitutes."},
+		"lab": 26.90, "lab5": 31.50, "upgrade": {"exotic": "exo_hooch_chassis_3", "gain": 3.20, "quip": "The exotic is the build. Accept no substitutes."},
 	},
 	{
-		"id": "meltdown_ion", "product": "Meltdown Overload", "arch": "Lancer",
-		"tagline": "One shield goes and nobody moves.",
-		"pitch": "Long barrel, short temper. Two fuels meet on one mutant and the argument is loud. This one runs Ion Gel and is built around the Capacitor Sieve.",
+		"id": "meltdown_ion", "product": "Meltdown Pulse", "arch": "Lancer",
+		"tagline": "Hold. Hold. Now.",
+		"pitch": "Long barrel, short temper. Two fuels meet on one mutant and the argument is loud. This one runs Ion Gel and is built around the Capacitor Bellows.",
 		"how": [
-			"Meltdown set, five pieces: Aging fuels (Rad Syrup) age 25% faster, +20% vs elites and bosses, and +20% stack damage beyond 300 px; Elites and bosses take +25% more from every fuel; CRITICAL MASS: a mutant carrying 30+ stacks of one fuel takes +50% from every burn. Five pieces: LONG SHOT.",
+			"Meltdown set, five pieces: Aging fuels (Rad Syrup) age 25% faster, +20% vs elites and bosses, and +20% stack damage beyond 300 px; Elites and bosses take +25% more from every fuel, and every stack the gun lands on them hits twice as hard; CRITICAL MASS: a mutant carrying 30+ stacks of one fuel takes +50% from every burn. Five pieces: LONG SHOT.",
 			"Can Opener keystone (fuel line): Shields, armor and health all take your fuel's best multiplier, and 30% more: whatever the fuel is good against, it is good against everything. It takes the fuel line's slot: no line lane's benefit.",
-			"Capacitor Sieve, the exotic (filter): OVERLOAD. A shield Ion Gel pops stuns everything within 110 px for 1 s, and that mutant takes +100% from everything for 4 s.",
+			"Capacitor Bellows, the exotic (pump): PULSE. Ion Gel charges for 2 s and fires it all at once in a double cone at +150%, with a half-second stun.",
 			"Ion Gel pops shields. With it, Rocket Hooch. Home: the Reactor Row.",
 			"The pieces sit on: Lance nozzle (Range x1.2, +40% burn duration, and +110% on what stands beyond the long-range line (450 px)), Saddle Tank chassis (One mount with +200% capacity and +200% regen), Accumulator pump (Stores pressure while idle; the first 3 s of a burst fire up to +125% flow), Stoker igniter (Each stack on a mutant past its 10th adds +0.8% to all its stacks (up to +20%)), Distiller filter (Stack damage x1.5), Heatsink shroud (Cooling x1.6).",
 		],
 		"set": "meltdown", "dest": "reactor_row", "fuels": ["fuel_ion", "fuel_hooch"],
 		"lanes": {"line": "capillary", "nozzle": "lance", "chassis": "saddle", "pump": "accumulator", "igniter": "stoker", "filter": "distiller", "shroud": "heatsink"},
 		"key": ["line", "can_opener"], "aff": ["potent", "recycling", "sticky"],
-		"lab": 26.70, "lab5": 30.90, "upgrade": {"exotic": "exo_ion_filter_2", "gain": 2.60, "quip": "The exotic is the build. Accept no substitutes."},
+		"lab": 29.70, "lab5": 31.80, "upgrade": {"exotic": "exo_ion_pump_2", "gain": 2.20, "quip": "The exotic is the build. Accept no substitutes."},
 	},
 	{
 		"id": "nutcracker_ion", "product": "Nutcracker Static Field", "arch": "Lancer",
@@ -207,7 +208,7 @@ const ADS := [
 		"set": "nutcracker", "dest": "tank_graveyard", "fuels": ["fuel_ion", "fuel_thermite"],
 		"lanes": {"line": "capillary", "nozzle": "lance", "chassis": "saddle", "pump": "accumulator", "igniter": "stoker", "filter": "distiller", "shroud": "heatsink"},
 		"key": ["line", "can_opener"], "aff": ["potent", "recycling", "sticky"],
-		"lab": 25.80, "lab5": 28.50, "upgrade": {"exotic": "exo_ion_shroud_1", "gain": 1.20, "quip": "The exotic is the build. Accept no substitutes."},
+		"lab": 23.10, "lab5": 29.60, "upgrade": {"exotic": "exo_ion_shroud_1", "gain": 1.40, "quip": "The exotic is the build. Accept no substitutes."},
 	},
 	{
 		"id": "nutcracker_thermite", "product": "Nutcracker Lance", "arch": "Lancer",
@@ -223,30 +224,30 @@ const ADS := [
 		"set": "nutcracker", "dest": "tank_graveyard", "fuels": ["fuel_thermite", "fuel_hooch"],
 		"lanes": {"line": "capillary", "nozzle": "lance", "chassis": "saddle", "pump": "accumulator", "igniter": "stoker", "filter": "distiller", "shroud": "heatsink"},
 		"key": ["igniter", "flashpoint"], "aff": ["potent", "recycling", "sticky"],
-		"lab": 27.40, "lab5": 29.00, "upgrade": {"exotic": "exo_thermite_nozzle_3", "gain": 0.90, "quip": "The exotic is the build. Accept no substitutes."},
+		"lab": 22.80, "lab5": 32.70, "upgrade": {"exotic": "exo_thermite_nozzle_3", "gain": 4.10, "quip": "The exotic is the build. Accept no substitutes."},
 	},
 	{
-		"id": "tesla_hooch", "product": "Coilworks Fireball", "arch": "Lancer",
-		"tagline": "Goes up. Takes the neighbours.",
-		"pitch": "Stand well back. It prefers to work from across the yard. This one runs Rocket Hooch and is built around the Rocket Throat.",
+		"id": "tesla_hooch", "product": "Coilworks Kick", "arch": "Lancer",
+		"tagline": "Mind the recoil. They won't.",
+		"pitch": "Stand well back. It prefers to work from across the yard. This one runs Rocket Hooch and is built around the Rocket Altar.",
 		"how": [
-			"Tesla Coilworks set, five pieces: +30% vs shields; Breaking a shield stuns for 1 s; ARC: every hit chains to 6 nearby mutants, and chained stacks deal +100%. Five pieces: LONG SHOT.",
+			"Tesla Coilworks set, five pieces: +30% vs shields; Breaking a shield stuns for 1 s; ARC: every hit chains to 6 nearby mutants, and chained stacks deal +100%. A link with no mutant to jump to arcs back onto the one that was hit, at half strength. Five pieces: LONG SHOT.",
 			"Flashpoint keystone (igniter): A stack's whole burn lands the instant it is applied, at 1.4 times its total, and at 2.8 times that on anything close (the six nearest mutants, or within 220 px). Nothing lingers: Spreading, Toxic and Hellmouth do nothing (burn duration still counts: a longer burn lands more).",
-			"Rocket Throat, the exotic (nozzle): FIREBALL. A mutant that dies with Hooch on it goes up: x0.75 of what its Hooch had left lands on everything within 90 px.",
+			"Rocket Altar, the exotic (chassis): KICK. Every 50 units of Hooch the tank kicks: everything in the cone takes 36 extra stacks and a 0.4 s stun.",
 			"Rocket Hooch burns hot, short and against everything. With it, Ion Gel. Home: the Glow Crater.",
 			"The pieces sit on: Capillary fuel line (+35% stack damage, -20% heat), Lance nozzle (Range x1.2, +40% burn duration, and +110% on what stands beyond the long-range line (450 px)), Saddle Tank chassis (One mount with +200% capacity and +200% regen), Accumulator pump (Stores pressure while idle; the first 3 s of a burst fire up to +125% flow), Distiller filter (Stack damage x1.5), Heatsink shroud (Cooling x1.6).",
 		],
 		"set": "tesla", "dest": "glow_crater", "fuels": ["fuel_hooch", "fuel_ion"],
 		"lanes": {"line": "capillary", "nozzle": "lance", "chassis": "saddle", "pump": "accumulator", "igniter": "stoker", "filter": "distiller", "shroud": "heatsink"},
 		"key": ["igniter", "flashpoint"], "aff": ["potent", "recycling", "sticky"],
-		"lab": 25.30, "lab5": 28.70, "upgrade": {"exotic": "exo_hooch_nozzle_3", "gain": 0.70, "quip": "The exotic is the build. Accept no substitutes."},
+		"lab": 26.90, "lab5": 32.20, "upgrade": {"exotic": "exo_hooch_chassis_3", "gain": 3.50, "quip": "The exotic is the build. Accept no substitutes."},
 	},
 	{
 		"id": "tesla_ion", "product": "Coilworks EMP", "arch": "Lancer",
 		"tagline": "Pop one bubble, pop the room.",
 		"pitch": "Stand well back. It prefers to work from across the yard. This one runs Ion Gel and is built around the Storm Crown.",
 		"how": [
-			"Tesla Coilworks set, five pieces: +30% vs shields; Breaking a shield stuns for 1 s; ARC: every hit chains to 6 nearby mutants, and chained stacks deal +100%. Five pieces: LONG SHOT.",
+			"Tesla Coilworks set, five pieces: +30% vs shields; Breaking a shield stuns for 1 s; ARC: every hit chains to 6 nearby mutants, and chained stacks deal +100%. A link with no mutant to jump to arcs back onto the one that was hit, at half strength. Five pieces: LONG SHOT.",
 			"Can Opener keystone (fuel line): Shields, armor and health all take your fuel's best multiplier, and 30% more: whatever the fuel is good against, it is good against everything. It takes the fuel line's slot: no line lane's benefit.",
 			"Storm Crown, the exotic (igniter): EMP. A shield Ion Gel pops deals 40% of what it held to everything within 150 px, shields first.",
 			"Ion Gel pops shields. With it, Rocket Hooch. Home: the Glow Crater.",
@@ -255,7 +256,7 @@ const ADS := [
 		"set": "tesla", "dest": "glow_crater", "fuels": ["fuel_ion", "fuel_hooch"],
 		"lanes": {"line": "capillary", "nozzle": "lance", "chassis": "saddle", "pump": "accumulator", "igniter": "stoker", "filter": "distiller", "shroud": "heatsink"},
 		"key": ["line", "can_opener"], "aff": ["potent", "recycling", "sticky"],
-		"lab": 28.60, "lab5": 31.70, "upgrade": {"exotic": "exo_ion_igniter_3", "gain": 3.10, "quip": "The exotic is the build. Accept no substitutes."},
+		"lab": 29.40, "lab5": 31.90, "upgrade": {"exotic": "exo_ion_igniter_3", "gain": 0.90, "quip": "The exotic is the build. Accept no substitutes."},
 	},
 	{
 		"id": "boiler_room_hooch", "product": "Boiler Room Fireball", "arch": "Furnace",
@@ -271,7 +272,7 @@ const ADS := [
 		"set": "boiler_room", "dest": "smelter_pits", "fuels": ["fuel_hooch", "fuel_thermite"],
 		"lanes": {"line": "spool", "nozzle": "bloom", "chassis": "saddle", "pump": "booster", "igniter": "smoulder", "filter": "distiller", "shroud": "insulated"},
 		"key": ["shroud", "fever_grip"], "aff": ["potent", "recycling", "sticky"],
-		"lab": 25.00, "lab5": 27.20, "upgrade": {"exotic": "exo_hooch_nozzle_3", "gain": 1.30, "quip": "The exotic is the build. Accept no substitutes."},
+		"lab": 23.40, "lab5": 29.70, "upgrade": {"exotic": "exo_hooch_nozzle_3", "gain": 1.00, "quip": "The exotic is the build. Accept no substitutes."},
 	},
 	{
 		"id": "boiler_room_lard", "product": "Boiler Room Rendering", "arch": "Furnace",
@@ -287,7 +288,7 @@ const ADS := [
 		"set": "boiler_room", "dest": "smelter_pits", "fuels": ["fuel_lard", "fuel_thermite"],
 		"lanes": {"line": "spool", "nozzle": "bloom", "chassis": "saddle", "pump": "booster", "igniter": "smoulder", "filter": "distiller", "shroud": "insulated"},
 		"key": ["shroud", "fever_grip"], "aff": ["potent", "recycling", "sticky"],
-		"lab": 25.30, "lab5": 27.80, "upgrade": {"exotic": "exo_lard_line_3", "gain": 6.00, "quip": "The exotic is the build. Accept no substitutes."},
+		"lab": 28.10, "lab5": 31.10, "upgrade": {"exotic": "exo_lard_line_3", "gain": 8.60, "quip": "The exotic is the build. Accept no substitutes."},
 	},
 	{
 		"id": "hellmouth_hooch", "product": "Hellmouth Fireball", "arch": "Furnace",
@@ -303,7 +304,7 @@ const ADS := [
 		"set": "hellmouth", "dest": "junk_bazaar", "fuels": ["fuel_hooch", "fuel_thermite"],
 		"lanes": {"line": "spool", "nozzle": "bloom", "chassis": "saddle", "pump": "booster", "igniter": "smoulder", "filter": "distiller", "shroud": "insulated"},
 		"key": ["shroud", "fever_grip"], "aff": ["potent", "recycling", "sticky"],
-		"lab": 29.40, "lab5": 35.60, "upgrade": {"exotic": "exo_hooch_nozzle_3", "gain": 5.50, "quip": "The exotic is the build. Accept no substitutes."},
+		"lab": 29.10, "lab5": 35.00, "upgrade": {"exotic": "exo_hooch_nozzle_3", "gain": 2.60, "quip": "The exotic is the build. Accept no substitutes."},
 	},
 	{
 		"id": "hellmouth_napalm", "product": "Hellmouth Tar Pit", "arch": "Furnace",
@@ -319,7 +320,7 @@ const ADS := [
 		"set": "hellmouth", "dest": "junk_bazaar", "fuels": ["fuel_napalm", "fuel_hooch"],
 		"lanes": {"line": "spool", "nozzle": "bloom", "chassis": "saddle", "pump": "booster", "igniter": "smoulder", "filter": "distiller", "shroud": "insulated"},
 		"key": ["filter", "double_distill"], "aff": ["potent", "recycling", "sticky"],
-		"lab": 26.40, "lab5": 26.50, "upgrade": {"exotic": "exo_napalm_shroud_1", "gain": 3.50, "quip": "The exotic is the build. Accept no substitutes."},
+		"lab": 28.40, "lab5": 30.90, "upgrade": {"exotic": "exo_napalm_shroud_1", "gain": 8.30, "quip": "The exotic is the build. Accept no substitutes."},
 	},
 	{
 		"id": "hot_plate_napalm", "product": "Hot Plate Seeps Through", "arch": "Furnace",
@@ -335,23 +336,23 @@ const ADS := [
 		"set": "hot_plate", "dest": "smelter_pits", "fuels": ["fuel_napalm", "fuel_thermite"],
 		"lanes": {"line": "spool", "nozzle": "bloom", "chassis": "saddle", "pump": "booster", "igniter": "smoulder", "filter": "distiller", "shroud": "insulated"},
 		"key": ["shroud", "fever_grip"], "aff": ["potent", "recycling", "sticky"],
-		"lab": 30.50, "lab5": 34.40, "upgrade": {"exotic": "exo_napalm_filter_2", "gain": 10.80, "quip": "The exotic is the build. Accept no substitutes."},
+		"lab": 32.80, "lab5": 33.30, "upgrade": {"exotic": "exo_napalm_filter_2", "gain": 10.10, "quip": "The exotic is the build. Accept no substitutes."},
 	},
 	{
-		"id": "hot_plate_thermite", "product": "Hot Plate Cracked Open", "arch": "Furnace",
-		"tagline": "Opens with a bang.",
-		"pitch": "A little heat under everything, all the time. This one runs Thermite Slurry and is built around the Crucible Sieve.",
+		"id": "hot_plate_thermite", "product": "Hot Plate Lance", "arch": "Furnace",
+		"tagline": "Thin, long and straight through.",
+		"pitch": "A little heat under everything, all the time. This one runs Thermite Slurry and is built around the Forge-Heart Throat.",
 		"how": [
 			"Hot Plate set, five pieces: The far end of your flame leaves a burning patch (4 s): 32 stacks a second on mutants in it; The patch burns 64 stacks a second and slows mutants on it 30%; FIREBREAK: 96 stacks a second, and patches that touch last as long as any one is fed.",
 			"Fever Grip keystone (shroud): +25% stack damage per 5% heat, and heat cap +40%. A lockout at 100% heat lasts twice as long.",
-			"Crucible Sieve, the exotic (filter): CRACKED OPEN. Armor Thermite breaks stuns everything within 160 px for 2 s, and that mutant takes +200% from everything for 6 s.",
+			"Forge-Heart Throat, the exotic (nozzle): LANCE. The cone narrows to 67% of its width and reaches 40% further; everything in the line takes +60%, and its armor x3.5.",
 			"Thermite Slurry runs hot and eats armor. With it, Rocket Hooch. Home: the Smelter Pits.",
 			"The pieces sit on: Spool-Up Coil fuel line (Flow climbs from x0.6 to x1.6 over 3 s of held fire), Bloom nozzle (Cone x2, +220% stack damage within 280 px, -20% heat), Saddle Tank chassis (One mount with +200% capacity and +200% regen), Booster pump (Pressure x1.5, +10% range), Smoulder igniter (Burn duration x1.6), Distiller filter (Stack damage x1.5).",
 		],
 		"set": "hot_plate", "dest": "smelter_pits", "fuels": ["fuel_thermite", "fuel_hooch"],
 		"lanes": {"line": "spool", "nozzle": "bloom", "chassis": "saddle", "pump": "booster", "igniter": "smoulder", "filter": "distiller", "shroud": "insulated"},
 		"key": ["shroud", "fever_grip"], "aff": ["potent", "recycling", "sticky"],
-		"lab": 26.00, "lab5": 28.20, "upgrade": {"exotic": "exo_thermite_filter_2", "gain": 1.90, "quip": "The exotic is the build. Accept no substitutes."},
+		"lab": 28.60, "lab5": 30.70, "upgrade": {"exotic": "exo_thermite_nozzle_3", "gain": 1.70, "quip": "The exotic is the build. Accept no substitutes."},
 	},
 	{
 		"id": "freezer_ion", "product": "Walk-In Freezer Static Field", "arch": "Miser",
@@ -367,7 +368,7 @@ const ADS := [
 		"set": "freezer", "dest": "static_fields", "fuels": ["fuel_ion", "fuel_hooch"],
 		"lanes": {"line": "capillary", "nozzle": "fan", "chassis": "saddle", "pump": "siphon", "igniter": "smoulder", "filter": "mesh", "shroud": "heatsink"},
 		"key": ["line", "can_opener"], "aff": ["potent", "recycling", "sticky"],
-		"lab": 29.30, "lab5": 37.00, "upgrade": {"exotic": "exo_ion_shroud_1", "gain": 5.90, "quip": "The exotic is the build. Accept no substitutes."},
+		"lab": 33.10, "lab5": 35.40, "upgrade": {"exotic": "exo_ion_shroud_1", "gain": 3.70, "quip": "The exotic is the build. Accept no substitutes."},
 	},
 	{
 		"id": "freezer_napalm", "product": "Walk-In Freezer Tar Pit", "arch": "Miser",
@@ -383,7 +384,7 @@ const ADS := [
 		"set": "freezer", "dest": "static_fields", "fuels": ["fuel_napalm", "fuel_ion"],
 		"lanes": {"line": "capillary", "nozzle": "fan", "chassis": "saddle", "pump": "siphon", "igniter": "smoulder", "filter": "mesh", "shroud": "heatsink"},
 		"key": ["line", "can_opener"], "aff": ["potent", "recycling", "sticky"],
-		"lab": 29.60, "lab5": 36.20, "upgrade": {"exotic": "exo_napalm_shroud_1", "gain": 4.80, "quip": "The exotic is the build. Accept no substitutes."},
+		"lab": 31.80, "lab5": 36.90, "upgrade": {"exotic": "exo_napalm_shroud_1", "gain": 5.60, "quip": "The exotic is the build. Accept no substitutes."},
 	},
 	{
 		"id": "glacier_napalm", "product": "Glacier Works Ferment", "arch": "Miser",
@@ -399,23 +400,23 @@ const ADS := [
 		"set": "glacier", "dest": "sewer_delta", "fuels": ["fuel_napalm", "fuel_lard"],
 		"lanes": {"line": "capillary", "nozzle": "fan", "chassis": "saddle", "pump": "siphon", "igniter": "smoulder", "filter": "mesh", "shroud": "heatsink"},
 		"key": ["igniter", "flashpoint"], "aff": ["potent", "recycling", "sticky"],
-		"lab": 26.60, "lab5": 29.20, "upgrade": {"exotic": "exo_napalm_chassis_3", "gain": 1.80, "quip": "The exotic is the build. Accept no substitutes."},
+		"lab": 25.80, "lab5": 32.70, "upgrade": {"exotic": "exo_napalm_chassis_3", "gain": 1.40, "quip": "The exotic is the build. Accept no substitutes."},
 	},
 	{
-		"id": "glacier_thermite", "product": "Glacier Works Cracked Open", "arch": "Miser",
-		"tagline": "Opens with a bang.",
-		"pitch": "A cool head, a full tank and all the time in the world. This one runs Thermite Slurry and is built around the Crucible Sieve.",
+		"id": "glacier_thermite", "product": "Glacier Works Tempered", "arch": "Miser",
+		"tagline": "Every plate it melts sharpens the next shot.",
+		"pitch": "A cool head, a full tank and all the time in the world. This one runs Thermite Slurry and is built around the Slag Mitt.",
 		"how": [
 			"Glacier Works set, five pieces: The gun cools 50% faster; Burning mutants slow 30%; COLD START: Pent-Up without the behavior (+60% a second idle, up to +200%), twice as fast with it; +40% stack damage. Five pieces: SECOND HELPING.",
 			"Flashpoint keystone (igniter): A stack's whole burn lands the instant it is applied, at 1.4 times its total, and at 2.8 times that on anything close (the six nearest mutants, or within 220 px). Nothing lingers: Spreading, Toxic and Hellmouth do nothing (burn duration still counts: a longer burn lands more).",
-			"Crucible Sieve, the exotic (filter): CRACKED OPEN. Armor Thermite breaks stuns everything within 160 px for 2 s, and that mutant takes +200% from everything for 6 s.",
+			"Slag Mitt, the exotic (shroud): TEMPERED. Each armor Thermite breaks makes the next 160 units of any fuel hit +220%.",
 			"Thermite Slurry runs hot and eats armor. With it, Rendered Lard. Home: the Sewer Delta.",
 			"The pieces sit on: Capillary fuel line (+35% stack damage, -20% heat), Fan nozzle (Cone x1.5, and +90% on every stack (a plain bonus, outside the stack damage cap)), Saddle Tank chassis (One mount with +200% capacity and +200% regen), Siphon pump (The active tank refills at its full idle rate while firing; +10% range), Coarse Mesh filter (20% of units cost no fuel), Heatsink shroud (Cooling x1.6).",
 		],
 		"set": "glacier", "dest": "sewer_delta", "fuels": ["fuel_thermite", "fuel_lard"],
 		"lanes": {"line": "capillary", "nozzle": "fan", "chassis": "saddle", "pump": "siphon", "igniter": "smoulder", "filter": "mesh", "shroud": "heatsink"},
 		"key": ["igniter", "flashpoint"], "aff": ["potent", "recycling", "sticky"],
-		"lab": 26.50, "lab5": 30.20, "upgrade": {"exotic": "exo_thermite_filter_2", "gain": 3.70, "quip": "The exotic is the build. Accept no substitutes."},
+		"lab": 26.00, "lab5": 32.40, "upgrade": {"exotic": "exo_thermite_shroud_1", "gain": 6.60, "quip": "The exotic is the build. Accept no substitutes."},
 	},
 	{
 		"id": "slow_cooker_lard", "product": "Slow Cooker Slick", "arch": "Miser",
@@ -431,7 +432,7 @@ const ADS := [
 		"set": "slow_cooker", "dest": "fungal_bog", "fuels": ["fuel_lard", "fuel_fryer"],
 		"lanes": {"line": "capillary", "nozzle": "fan", "chassis": "saddle", "pump": "siphon", "igniter": "smoulder", "filter": "mesh", "shroud": "heatsink"},
 		"key": ["igniter", "flashpoint"], "aff": ["potent", "recycling", "sticky"],
-		"lab": 26.80, "lab5": 30.40, "upgrade": {"exotic": "exo_lard_shroud_1", "gain": 3.40, "quip": "The exotic is the build. Accept no substitutes."},
+		"lab": 30.30, "lab5": 33.20, "upgrade": {"exotic": "exo_lard_shroud_1", "gain": 1.30, "quip": "The exotic is the build. Accept no substitutes."},
 	},
 	{
 		"id": "slow_cooker_thermite", "product": "Slow Cooker Heat Sink", "arch": "Miser",
@@ -447,7 +448,7 @@ const ADS := [
 		"set": "slow_cooker", "dest": "fungal_bog", "fuels": ["fuel_thermite", "fuel_lard"],
 		"lanes": {"line": "capillary", "nozzle": "fan", "chassis": "saddle", "pump": "siphon", "igniter": "smoulder", "filter": "mesh", "shroud": "heatsink"},
 		"key": ["igniter", "flashpoint"], "aff": ["potent", "recycling", "sticky"],
-		"lab": 26.80, "lab5": 31.10, "upgrade": {"exotic": "exo_thermite_chassis_3", "gain": 4.30, "quip": "The exotic is the build. Accept no substitutes."},
+		"lab": 26.60, "lab5": 32.60, "upgrade": {"exotic": "exo_thermite_chassis_3", "gain": 4.40, "quip": "The exotic is the build. Accept no substitutes."},
 	},
 	{
 		"id": "bandolier_napalm", "product": "Bandolier Tar Pit", "arch": "Juggler",
@@ -463,23 +464,23 @@ const ADS := [
 		"set": "bandolier", "dest": "scrap_mountain", "fuels": ["fuel_napalm", "fuel_thermite", "fuel_ion"],
 		"lanes": {"line": "gusher", "nozzle": "fan", "chassis": "rack", "pump": "accumulator", "igniter": "flash", "filter": "catalyst", "shroud": "heatsink"},
 		"key": ["chassis", "gatling_drum"], "aff": ["potent", "recycling", "sticky"],
-		"lab": 23.30, "lab5": 27.20, "upgrade": {"exotic": "exo_napalm_shroud_1", "gain": 2.50, "quip": "The exotic is the build. Accept no substitutes."},
+		"lab": 23.30, "lab5": 33.30, "upgrade": {"exotic": "exo_napalm_shroud_1", "gain": 10.50, "quip": "The exotic is the build. Accept no substitutes."},
 	},
 	{
-		"id": "bandolier_thermite", "product": "Bandolier Cracked Open", "arch": "Juggler",
-		"tagline": "Opens with a bang.",
-		"pitch": "Why choose a fuel? Wear all of them and let the mutants sort it out. This one runs Thermite Slurry and is built around the Crucible Sieve.",
+		"id": "bandolier_thermite", "product": "Bandolier Spray", "arch": "Juggler",
+		"tagline": "One tin can opens the rest.",
+		"pitch": "Why choose a fuel? Wear all of them and let the mutants sort it out. This one runs Thermite Slurry and is built around the Forge-Heart Crown.",
 		"how": [
 			"Bandolier set, five pieces: +1 tank mount on any chassis (up to 4); Swapping tanks gives +50% stack damage for 3 s; QUICK DRAW: a swap within 1 s of the last costs no swap time. Five pieces: FRESH TANK.",
 			"Gatling Drum keystone (chassis): Each unit fires from every mounted tank at once, each applying its own fuel's stack, and every tank refills like an idle one. Drains every tank together, each unit makes double heat, and every stack lands at 60%.",
-			"Crucible Sieve, the exotic (filter): CRACKED OPEN. Armor Thermite breaks stuns everything within 160 px for 2 s, and that mutant takes +200% from everything for 6 s.",
-			"Thermite Slurry runs hot and eats armor. With it, Rocket Hooch and Ion Gel. Home: the Scrap Mountain.",
+			"Forge-Heart Crown, the exotic (igniter): SPRAY. Armor Thermite breaks sprays 150% of its weight onto the armor of everything within 130 px.",
+			"Thermite Slurry runs hot and eats armor. With it, Swamp Napalm and Rocket Hooch. Home: the Scrap Mountain.",
 			"The pieces sit on: Gusher fuel line (Flow x1.35), Fan nozzle (Cone x1.5, and +90% on every stack (a plain bonus, outside the stack damage cap)), Accumulator pump (Stores pressure while idle; the first 3 s of a burst fire up to +125% flow), Flash igniter (+55% on every stack (a plain bonus, outside the stack damage cap)), Catalyst filter (+35% vs shields and armor), Heatsink shroud (Cooling x1.6).",
 		],
-		"set": "bandolier", "dest": "scrap_mountain", "fuels": ["fuel_thermite", "fuel_hooch", "fuel_ion"],
+		"set": "bandolier", "dest": "scrap_mountain", "fuels": ["fuel_thermite", "fuel_napalm", "fuel_hooch"],
 		"lanes": {"line": "gusher", "nozzle": "fan", "chassis": "rack", "pump": "accumulator", "igniter": "flash", "filter": "catalyst", "shroud": "heatsink"},
 		"key": ["chassis", "gatling_drum"], "aff": ["potent", "recycling", "sticky"],
-		"lab": 23.00, "lab5": 26.00, "upgrade": {"exotic": "exo_thermite_filter_2", "gain": 1.20, "quip": "The exotic is the build. Accept no substitutes."},
+		"lab": 22.40, "lab5": 29.40, "upgrade": {"exotic": "exo_thermite_igniter_3", "gain": 4.60, "quip": "The exotic is the build. Accept no substitutes."},
 	},
 	{
 		"id": "last_call_fryer", "product": "Last Call Fried Stiff", "arch": "Juggler",
@@ -495,7 +496,7 @@ const ADS := [
 		"set": "last_call", "dest": "drive_in", "fuels": ["fuel_fryer", "fuel_hooch", "fuel_thermite"],
 		"lanes": {"line": "gusher", "nozzle": "fan", "chassis": "rack", "pump": "accumulator", "igniter": "flash", "filter": "catalyst", "shroud": "heatsink"},
 		"key": ["chassis", "gatling_drum"], "aff": ["potent", "recycling", "sticky"],
-		"lab": 25.00, "lab5": 28.70, "upgrade": {"exotic": "exo_fryer_shroud_1", "gain": 3.10, "quip": "The exotic is the build. Accept no substitutes."},
+		"lab": 23.50, "lab5": 30.70, "upgrade": {"exotic": "exo_fryer_shroud_1", "gain": 4.60, "quip": "The exotic is the build. Accept no substitutes."},
 	},
 	{
 		"id": "last_call_rad", "product": "Last Call Critical Mass", "arch": "Juggler",
@@ -511,7 +512,7 @@ const ADS := [
 		"set": "last_call", "dest": "drive_in", "fuels": ["fuel_rad", "fuel_hooch", "fuel_thermite"],
 		"lanes": {"line": "gusher", "nozzle": "fan", "chassis": "rack", "pump": "accumulator", "igniter": "flash", "filter": "catalyst", "shroud": "heatsink"},
 		"key": ["chassis", "gatling_drum"], "aff": ["potent", "recycling", "sticky"],
-		"lab": 23.80, "lab5": 26.10, "upgrade": {"exotic": "exo_rad_igniter_3", "gain": 0.50, "quip": "The exotic is the build. Accept no substitutes."},
+		"lab": 20.60, "lab5": 26.00, "upgrade": {"exotic": "exo_rad_igniter_3", "gain": -0.10, "quip": "The exotic is the build. Accept no substitutes."},
 	},
 	{
 		"id": "moonshine_run_lard", "product": "Moonshine Run Slick", "arch": "Juggler",
@@ -527,7 +528,7 @@ const ADS := [
 		"set": "moonshine_run", "dest": "drive_in", "fuels": ["fuel_lard", "fuel_hooch", "fuel_thermite"],
 		"lanes": {"line": "gusher", "nozzle": "fan", "chassis": "rack", "pump": "accumulator", "igniter": "flash", "filter": "catalyst", "shroud": "heatsink"},
 		"key": ["pump", "reaction_chamber"], "aff": ["potent", "recycling", "sticky"],
-		"lab": 26.20, "lab5": 29.00, "upgrade": {"exotic": "exo_lard_shroud_1", "gain": 1.60, "quip": "The exotic is the build. Accept no substitutes."},
+		"lab": 23.60, "lab5": 33.40, "upgrade": {"exotic": "exo_lard_shroud_1", "gain": 3.80, "quip": "The exotic is the build. Accept no substitutes."},
 	},
 	{
 		"id": "moonshine_run_rad", "product": "Moonshine Run Radiation Sickness", "arch": "Juggler",
@@ -543,7 +544,7 @@ const ADS := [
 		"set": "moonshine_run", "dest": "drive_in", "fuels": ["fuel_rad", "fuel_hooch", "fuel_thermite"],
 		"lanes": {"line": "gusher", "nozzle": "fan", "chassis": "rack", "pump": "accumulator", "igniter": "flash", "filter": "catalyst", "shroud": "heatsink"},
 		"key": ["pump", "reaction_chamber"], "aff": ["potent", "recycling", "sticky"],
-		"lab": 24.80, "lab5": 28.10, "upgrade": {"exotic": "exo_rad_chassis_3", "gain": 1.40, "quip": "The exotic is the build. Accept no substitutes."},
+		"lab": 22.50, "lab5": 31.10, "upgrade": {"exotic": "exo_rad_chassis_3", "gain": 2.40, "quip": "The exotic is the build. Accept no substitutes."},
 	},
 	{
 		"id": "potluck_fryer", "product": "Potluck Fried Stiff", "arch": "Juggler",
@@ -559,23 +560,23 @@ const ADS := [
 		"set": "potluck", "dest": "bloat_marsh", "fuels": ["fuel_fryer", "fuel_lard", "fuel_thermite"],
 		"lanes": {"line": "gusher", "nozzle": "fan", "chassis": "rack", "pump": "accumulator", "igniter": "flash", "filter": "catalyst", "shroud": "heatsink"},
 		"key": ["chassis", "gatling_drum"], "aff": ["potent", "recycling", "sticky"],
-		"lab": 28.10, "lab5": 33.70, "upgrade": {"exotic": "exo_fryer_shroud_1", "gain": 5.70, "quip": "The exotic is the build. Accept no substitutes."},
+		"lab": 25.70, "lab5": 30.30, "upgrade": {"exotic": "exo_fryer_shroud_1", "gain": 5.70, "quip": "The exotic is the build. Accept no substitutes."},
 	},
 	{
-		"id": "potluck_hooch", "product": "Potluck Redline", "arch": "Juggler",
-		"tagline": "The needle belongs in the red.",
-		"pitch": "Everyone brings a fuel. Nobody leaves hungry. This one runs Rocket Hooch and is built around the Moonshine Bellows.",
+		"id": "potluck_hooch", "product": "Potluck Rocket Vent", "arch": "Juggler",
+		"tagline": "Overheating is a feature now.",
+		"pitch": "Everyone brings a fuel. Nobody leaves hungry. This one runs Rocket Hooch and is built around the Mash Mitt.",
 		"how": [
 			"Potluck set, five pieces: A burning mutant passes 5 stacks a second to each mutant touching it; 10 stacks a second, to mutants within 40 px; PATIENT ZERO: the mutant carrying the most stacks shares half of them each second with everything within 150 px (a shared stack isn't shared again).",
 			"Gatling Drum keystone (chassis): Each unit fires from every mounted tank at once, each applying its own fuel's stack, and every tank refills like an idle one. Drains every tank together, each unit makes double heat, and every stack lands at 60%.",
-			"Moonshine Bellows, the exotic (pump): REDLINE. Past half heat Hooch hits harder the hotter the gun: +300% at full heat. It heats the gun 25% faster.",
-			"Rocket Hooch burns hot, short and against everything. With it, Rendered Lard and Thermite Slurry. Home: the Bloat Marsh.",
+			"Mash Mitt, the exotic (shroud): ROCKET VENT. An overheat with Hooch loaded doesn't hurt: it is dumped forward as 160 stacks and a 2 s stun on everything in front, and heat drops to 30% (every 5 s).",
+			"Rocket Hooch burns hot, short and against everything. With it, Swamp Napalm and Thermite Slurry. Home: the Bloat Marsh.",
 			"The pieces sit on: Gusher fuel line (Flow x1.35), Fan nozzle (Cone x1.5, and +90% on every stack (a plain bonus, outside the stack damage cap)), Accumulator pump (Stores pressure while idle; the first 3 s of a burst fire up to +125% flow), Flash igniter (+55% on every stack (a plain bonus, outside the stack damage cap)), Catalyst filter (+35% vs shields and armor), Heatsink shroud (Cooling x1.6).",
 		],
-		"set": "potluck", "dest": "bloat_marsh", "fuels": ["fuel_hooch", "fuel_lard", "fuel_thermite"],
+		"set": "potluck", "dest": "bloat_marsh", "fuels": ["fuel_hooch", "fuel_napalm", "fuel_thermite"],
 		"lanes": {"line": "gusher", "nozzle": "fan", "chassis": "rack", "pump": "accumulator", "igniter": "flash", "filter": "catalyst", "shroud": "heatsink"},
 		"key": ["chassis", "gatling_drum"], "aff": ["potent", "recycling", "sticky"],
-		"lab": 25.80, "lab5": 29.10, "upgrade": {"exotic": "exo_hooch_pump_2", "gain": 2.00, "quip": "The exotic is the build. Accept no substitutes."},
+		"lab": 28.20, "lab5": 28.50, "upgrade": {"exotic": "exo_hooch_shroud_1", "gain": 0.30, "quip": "The exotic is the build. Accept no substitutes."},
 	},
 	{
 		"id": "test_kitchen_fryer", "product": "Test Kitchen Fried Stiff", "arch": "Juggler",
@@ -591,7 +592,7 @@ const ADS := [
 		"set": "test_kitchen", "dest": "food_court", "fuels": ["fuel_fryer", "fuel_hooch", "fuel_thermite"],
 		"lanes": {"line": "gusher", "nozzle": "fan", "chassis": "rack", "pump": "accumulator", "igniter": "flash", "filter": "catalyst", "shroud": "heatsink"},
 		"key": ["chassis", "gatling_drum"], "aff": ["potent", "recycling", "sticky"],
-		"lab": 28.40, "lab5": 33.10, "upgrade": {"exotic": "exo_fryer_shroud_1", "gain": 4.60, "quip": "The exotic is the build. Accept no substitutes."},
+		"lab": 26.60, "lab5": 33.60, "upgrade": {"exotic": "exo_fryer_shroud_1", "gain": 3.40, "quip": "The exotic is the build. Accept no substitutes."},
 	},
 	{
 		"id": "test_kitchen_rad", "product": "Test Kitchen Dirty Bomb", "arch": "Juggler",
@@ -607,7 +608,7 @@ const ADS := [
 		"set": "test_kitchen", "dest": "food_court", "fuels": ["fuel_rad", "fuel_hooch", "fuel_thermite"],
 		"lanes": {"line": "gusher", "nozzle": "fan", "chassis": "rack", "pump": "accumulator", "igniter": "flash", "filter": "catalyst", "shroud": "heatsink"},
 		"key": ["chassis", "gatling_drum"], "aff": ["potent", "recycling", "sticky"],
-		"lab": 27.10, "lab5": 30.50, "upgrade": {"exotic": "exo_rad_nozzle_3", "gain": 2.00, "quip": "The exotic is the build. Accept no substitutes."},
+		"lab": 23.80, "lab5": 31.10, "upgrade": {"exotic": "exo_rad_nozzle_3", "gain": 0.60, "quip": "The exotic is the build. Accept no substitutes."},
 	},
 ]
 

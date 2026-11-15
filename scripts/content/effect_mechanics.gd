@@ -106,6 +106,7 @@ const MECHANICS := {
 	"hit_burst": {"label": "Hit burst", "desc": "Each hit the pig takes bursts this many stacks onto mutants within 120 px."},
 	"deadeye_pause": {"label": "Steady aim", "desc": "After 2 s not firing, your next unit applies this many stacks."},
 	"chain_bonus": {"label": "Arc damage", "desc": "Stacks a chain carries deal this much more."},
+	"chain_self": {"label": "Arc back", "desc": "A link of a chain that finds no mutant to jump to lands this share of its stacks on the mutant that was hit."},
 	"idle_regen": {"label": "Idle regen", "desc": "Every tank refills this many more units a second while you aren't firing."},
 	"dregs": {"label": "Dregs", "desc": "The last 25% of a tank deals this much more stack damage."},
 	"leftovers_cd": {"label": "Leftovers wait", "desc": "Seconds between Leftovers refills (default 20).", "needs": "leftovers"},
@@ -128,6 +129,8 @@ const MECHANICS := {
 	"hp_join": {"label": "Firebreak", "desc": "Hot Plate: patches that touch last as long as any one of them is fed. 1 = on."},
 	"om_heal": {"label": "Heal a threat level", "desc": "Oven Mitts: health the pig gets back each time the threat level rises."},
 	"om_cooked": {"label": "Cooked", "desc": "Oven Mitts: a mutant carrying at least this many stacks does no damage when it reaches the pig."},
+	"om_cooked_cd": {"label": "Cooked, at most every", "desc": "Oven Mitts: seconds between two mutants cancelled by Cooked (0: no limit)."},
+	"om_boss": {"label": "Cooked boss", "desc": "Oven Mitts: a boss carrying the Cooked stacks misses this share of its turns to bite (0.5: every other one)."},
 	"om_wind": {"label": "Second Wind", "desc": "Oven Mitts: once a run a killing hit leaves the pig at this much health with full armor, and lights everything near the truck."},
 	"wh_mats": {"label": "Every kill's materials", "desc": "Whole Hog: every kill drops its materials. 1 = on."},
 	"wh_hoard": {"label": "Second hoard", "desc": "Whole Hog: an elite or a boss drops its hoard twice (not its meat). 1 = on."},
@@ -255,6 +258,7 @@ const MECHANICS := {
 @export_range(0, 10) var hit_burst: int = 0
 @export_range(0, 10) var deadeye_pause: int = 0
 @export_range(0.0, 2.0, 0.05) var chain_bonus: float = 0.0
+@export_range(0.0, 2.0, 0.01) var chain_self: float = 0.0
 @export_range(0.0, 10.0, 0.5) var idle_regen: float = 0.0
 @export_range(0.0, 2.0, 0.05) var dregs: float = 0.0
 @export_range(0.0, 120.0, 5.0) var leftovers_cd: float = 0.0
@@ -287,6 +291,8 @@ const MECHANICS := {
 @export_range(0.0, 1.0, 0.01) var hp_join: float = 0.0
 @export_range(0.0, 10.0, 0.01) var om_heal: float = 0.0
 @export_range(0.0, 1000.0, 0.01) var om_cooked: float = 0.0
+@export_range(0.0, 60.0, 0.1) var om_cooked_cd: float = 0.0
+@export_range(0.0, 1.0, 0.05) var om_boss: float = 0.0
 @export_range(0.0, 10.0, 0.01) var om_wind: float = 0.0
 @export_range(0.0, 1.0, 0.01) var wh_mats: float = 0.0
 @export_range(0.0, 1.0, 0.01) var wh_hoard: float = 0.0
@@ -324,9 +330,9 @@ const SIMPLE := {
 	"fixated": ["fixated_cap"], "fixated_set": ["fixated_cap"], "anvil": [], "pent_up": ["pent_cap"], "pent_set": ["pent_cap"],
 	"backfire": [], "marked": [], "overkill": [], "explode_pct": ["explode_pct_radius"], "lock_mult": [], "heat_damage": [], "stack_mult": [], "blood_mult": [],
 	"fan_bonus": [], "flash_bonus": [], "flash_close": [], "gatling_mult": [], "streak_per": ["streak_cap"], "pierce": [],
-	"mix_bonus": [], "hit_burst": [], "deadeye_pause": [], "chain_bonus": [], "idle_regen": [], "dregs": [], "leftovers_cd": [], "slowed_bonus": [], "still_hot_share": [],
+	"mix_bonus": [], "hit_burst": [], "deadeye_pause": [], "chain_bonus": [], "chain_self": [], "idle_regen": [], "dregs": [], "leftovers_cd": [], "slowed_bonus": [], "still_hot_share": [],
 	# v0.9.39
-	"tk_pop": [], "tk_pair": [], "tk_cd": [], "tk_chain": [], "tk_chain_reach": [], "hp_patch": [], "hp_radius": [], "hp_seconds": [], "hp_slow": [], "hp_join": [], "om_heal": [], "om_cooked": [], "om_wind": [], "wh_mats": [], "wh_hoard": [], "wh_tail": [], "lc_meat": [], "lc_window": [], "lc_noheat": [], "lc_encore": [], "pk_pass": [], "pk_touch": [], "pk_zero": [], "pk_zero_reach": [], "nc_drop": [], "nc_burst": [], "nc_radius": [], "nc_chain": [], "fz_chill": [], "fz_cap": [], "fz_freeze": [], "fz_freeze_cd": [], "fz_shatter": [], "fz_radius": [], "fz_kill": [],
+	"tk_pop": [], "tk_pair": [], "tk_cd": [], "tk_chain": [], "tk_chain_reach": [], "hp_patch": [], "hp_radius": [], "hp_seconds": [], "hp_slow": [], "hp_join": [], "om_heal": [], "om_cooked": [], "om_cooked_cd": [], "om_boss": [], "om_wind": [], "wh_mats": [], "wh_hoard": [], "wh_tail": [], "lc_meat": [], "lc_window": [], "lc_noheat": [], "lc_encore": [], "pk_pass": [], "pk_touch": [], "pk_zero": [], "pk_zero_reach": [], "nc_drop": [], "nc_burst": [], "nc_radius": [], "nc_chain": [], "fz_chill": [], "fz_cap": [], "fz_freeze": [], "fz_freeze_cd": [], "fz_shatter": [], "fz_radius": [], "fz_kill": [],
 }
 
 
