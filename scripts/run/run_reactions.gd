@@ -25,6 +25,20 @@ const NAMES := {
 	"spatter": "SPATTER!", "breach": "BREACH!", "jolt": "JOLT!", "burnoff": "BURN-OFF!", "flashover": "FLASHOVER!",
 	"fallout": "FALLOUT!", "hot_oil": "HOT OIL!", "shock": "THERMAL SHOCK!", "inferno": "INFERNO!", "tar": "TAR!", "arc": "ISOTOPE ARC!",
 }
+## v0.9.63: what each one does, in a line (the HUD shows it small under the reaction's name).
+const SAYS := {
+	"spatter": "ITS FIRE SPLASHES ONTO THE NEAREST MUTANT",
+	"breach": "FOR A WHILE EVERY OTHER FUEL HITS ITS ARMOR AT FULL STRENGTH",
+	"jolt": "STUNNED",
+	"burnoff": "ITS FIRE BURNS OUT FAST, FOR MORE DAMAGE",
+	"flashover": "ALL THE FIRE LEFT ON IT LANDS AT ONCE",
+	"fallout": "FOR A WHILE NEW FIRE ON IT GROWS WITH AGE",
+	"hot_oil": "FOR A WHILE EVERY OTHER FUEL HITS ITS HEALTH HARDER",
+	"shock": "ITS SHIELD AND ARMOR BREAK TOGETHER",
+	"inferno": "ITS NAPALM IS THROWN ONTO THE MUTANTS NEARBY",
+	"tar": "SLOWED, AND FIRE STICKS TO IT LONGER",
+	"arc": "ITS AGED RAD FIRE JUMPS TO THE NEAREST MUTANT",
+}
 const OF_FUEL := {
 	"fuel_lard": "spatter", "fuel_thermite": "breach", "fuel_ion": "jolt", "fuel_napalm": "burnoff",
 	"fuel_hooch": "flashover", "fuel_rad": "fallout", "fuel_fryer": "hot_oil",

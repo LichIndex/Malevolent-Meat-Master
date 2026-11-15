@@ -35,6 +35,16 @@ var _meat_label: Label
 var _mat_labels := {}
 var _ing_label: Label
 var _crate_label: Label
+const FEED_LINES := 3                # v0.9.63: the feed in the RAW CUTS window
+const FEED_SECONDS := 5.0
+var _feed: Array = []                # [{text, color, t}], oldest first
+var _feed_labels: Array = []
+const REACT_SECONDS := 1.8
+var _react: Label
+var _react_say: Label
+var _react_id := ""
+var _react_n := 0
+var _react_t := 0.0
 var _banner: Label
 var _flash: ColorRect
 var _menu: GameMenu
@@ -74,6 +84,11 @@ func _fit_hud(sz: Vector2) -> void:
 	_banner.size = Vector2(_sw, 60)
 	_banner.position.y = 250.0 + (_sh - 720.0) * 0.35
 	_banner.pivot_offset = Vector2(_sw * 0.5, 30)
+	if _react != null:
+		_react.position = Vector2(0, _banner.position.y + 62.0)
+		_react.size = Vector2(_sw, 34)
+		_react_say.position = Vector2(0, _banner.position.y + 94.0)
+		_react_say.size = Vector2(_sw, 20)
 
 
 func setup(r: RunController) -> void:
@@ -301,6 +316,30 @@ func _build() -> void:
 	_hint_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_root.add_child(_hint_label)
 
+	# v0.9.63: what was picked up and what the Shoggoth scrapped: three lines at the foot of this
+	# window (they floated over the field where they fell)
+	for i in FEED_LINES:
+		var fl := UITheme.label(" ", UITheme.SIZE_SMALL, UITheme.TEXT_DIM)
+		fl.name = "Feed%d" % i
+		fl.custom_minimum_size.x = 250.0
+		fl.clip_text = true
+		lv.add_child(fl)
+		_feed_labels.append(fl)
+	# v0.9.63: a reaction's name, once, under the notices, with what it does in small text below it
+	_react = UITheme.label("", UITheme.SIZE_BIG, UITheme.HOT)
+	_react.name = "Reaction"
+	_react.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_react.add_theme_constant_override("outline_size", 8)
+	_react.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_react.modulate.a = 0.0
+	_root.add_child(_react)
+	_react_say = UITheme.label("", UITheme.SIZE_SMALL, UITheme.TEXT)
+	_react_say.name = "ReactionSays"
+	_react_say.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_react_say.add_theme_constant_override("outline_size", 6)
+	_react_say.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_react_say.modulate.a = 0.0
+	_root.add_child(_react_say)
 	_banner = UITheme.label("", UITheme.SIZE_HUGE, UITheme.ACCENT)
 	_banner.position = Vector2(0, 250)
 	_banner.size = Vector2(1280, 60)
@@ -437,6 +476,8 @@ func rule_line(rule_name: String, desc: String, color: Color) -> void:
 
 
 func _process(delta: float) -> void:
+	_tick_feed(delta)
+	_tick_reaction(delta)
 	if _rule_t > 0.0:
 		_rule_t -= delta
 		if _rule_t <= 0.0:
@@ -680,6 +721,63 @@ func is_paused_menu_open() -> bool:
 func _pause_tree() -> void:
 	get_tree().paused = true
 	Sfx.set_flame(false)
+
+
+## v0.9.63: a line for the feed in the RAW CUTS window (newest at the bottom; a line fades after
+## FEED_SECONDS).
+func feed(text: String, color: Color = UITheme.TEXT) -> void:
+	_feed.append({"text": text, "color": color, "t": FEED_SECONDS})
+	while _feed.size() > FEED_LINES:
+		_feed.pop_front()
+	_show_feed()
+
+
+func _show_feed() -> void:
+	for i in FEED_LINES:
+		var l: Label = _feed_labels[i]
+		var k := i - (FEED_LINES - _feed.size())
+		if k < 0:
+			l.text = " "
+			continue
+		var e: Dictionary = _feed[k]
+		l.text = String(e["text"])
+		l.add_theme_color_override("font_color", e["color"])
+		l.modulate.a = clampf(float(e["t"]) / 0.8, 0.0, 1.0)
+
+
+func _tick_feed(delta: float) -> void:
+	if _feed.is_empty():
+		return
+	for e in _feed:
+		e["t"] = float(e["t"]) - delta
+	while not _feed.is_empty() and float(_feed[0]["t"]) <= 0.0:
+		_feed.pop_front()
+	_show_feed()
+
+
+## v0.9.63: a fuel reaction went off: its name once (with a count while it keeps going off), what
+## it does in small text under it. One line for the whole field, just under the notices.
+func reaction(id: String, text: String, says: String, color: Color) -> void:
+	if id == _react_id and _react_t > 0.0:
+		_react_n += 1
+	else:
+		_react_id = id
+		_react_n = 1
+	_react_t = REACT_SECONDS
+	_react.text = text if _react_n <= 1 else "%s x%d" % [text.trim_suffix("!"), _react_n]
+	_react.add_theme_color_override("font_color", color)
+	_react_say.text = says
+	_react.modulate.a = 1.0
+	_react_say.modulate.a = 1.0
+
+
+func _tick_reaction(delta: float) -> void:
+	if _react_t <= 0.0:
+		return
+	_react_t -= delta
+	var a := clampf(_react_t / 0.4, 0.0, 1.0)
+	_react.modulate.a = a
+	_react_say.modulate.a = a
 
 
 func banner(text: String, color: Color = UITheme.ACCENT, duration := 1.5) -> void:

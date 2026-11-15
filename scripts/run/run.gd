@@ -383,6 +383,11 @@ func _ready() -> void:
 func _process(delta: float) -> void:
 	if not sim:
 		_update_shake(delta)
+	if truck_rail != null and truck != null:            # v0.9.63: the deck's rail goes wherever the truck goes (it stayed behind when the truck left)
+		truck_rail.position = truck.position
+		truck_rail.offset = _rail_off + (truck.offset - _truck_off)
+		truck_rail.modulate = truck.modulate
+		truck_rail.visible = truck.visible
 	match state:
 		State.RUNNING, State.EXTRACTING:
 			_combat(delta)
@@ -421,6 +426,13 @@ func _sfx(id: String, volume_db := 0.0, pitch_jitter := 0.08, min_gap := 0.03) -
 func _num(pos: Vector2, text: String, color: Color, size := 20, life := 0.8, rise := 40.0) -> void:
 	if not sim:
 		numbers.add(pos, text, color, size, life, rise)
+
+
+## v0.9.63: a line for the HUD's feed (what dropped, what the Shoggoth took): it was floating text
+## over the field.
+func _feed(text: String, color: Color = Color.WHITE) -> void:
+	if not sim and _hud_ready:
+		hud.feed(text, color)
 
 
 func raw_count() -> int:
@@ -665,10 +677,10 @@ func reaction_fx(e: Enemy, id: String, key: int) -> void:
 	if sim:
 		return
 	var col: Color = lo["tanks"][key]["color"] if key >= 0 and key < lo["tanks"].size() else Color.WHITE
-	var n := e.word_n if clock - e.word_t < 0.4 else 0
-	e.word_t = clock
-	e.word_n = n + 1
-	_num(e.position + e.hit_offset + Vector2(0, -e.height * 0.35 - 24.0 * n), String(RunReactions.NAMES.get(id, id.to_upper())), col.lightened(0.25), 22, 0.9, 30.0)
+	# v0.9.63: one line for the whole field under the notices, with what it does (it was a word
+	# floating over every mutant it went off on)
+	if _hud_ready:
+		hud.reaction(id, String(RunReactions.NAMES.get(id, id.to_upper())), String(RunReactions.SAYS.get(id, "")), col.lightened(0.25))
 	if fire_sim:
 		fire_sim.reaction(e.position + e.hit_offset, id, key, e.height)
 
@@ -1146,7 +1158,7 @@ func _drop_loot(e: Enemy, center: Vector2, killer := -1) -> void:
 		if remote and remote.on:                 # v0.7.3: the Shoggoth's fee, one cut in five
 			var kept := remote.tax(qty)
 			if kept < qty:
-				_num(center + Vector2(0, -50), "SHOGGOTH -%d" % (qty - kept), Color("8fe06a"), 18, 0.8, 30.0)
+				_feed("SHOGGOTH -%d" % (qty - kept), Color("8fe06a"))
 			qty = kept
 		var fr := float(kb.get("fried", 0.0))
 		if fr > 0.0:
@@ -1166,28 +1178,26 @@ func _drop_loot(e: Enemy, center: Vector2, killer := -1) -> void:
 	var taper := GameState.gear_taper(threat)
 	if e.elite and threat_level >= 15 and rng.randf() < EndgameDB.MUTAGEN_ELITE_CHANCE * _mutagen_mult() * taper:
 		mutagen += 1
-		_num(center + Vector2(0, -30), "+%d CHEM" % Balance.MUTAGEN_CHEM, Color("c070ff"), 20, 1.0, 25.0)
+		_feed("+%d CHEM" % Balance.MUTAGEN_CHEM, Color("c070ff"))
 	# materials, by the pools the mutant carried
 	for m in EnemyDB.material_of(e.type_id):
 		var chance := Balance.MAT_DROP_CHANCE * float(dest["mats"].get(m, 1.0)) * lm * drops_mult
 		if e.elite or set_rules.on("wh_mats") or rng.randf() < chance:
 			var amount := (1.0 + floorf(threat_level / 6.0)) * (3.0 if e.elite else 1.0) * (lm if set_rules.on("wh_mats") and not e.elite else 1.0)
 			mats[m] += amount
-			_num(center + Vector2(rng.randf_range(-20, 20), 10), "+%d %s" % [int(amount), m.to_upper()],
-				Color(WorldDB.MATERIALS[m]["color"]), 20, 0.9, 25.0)
+			_feed("+%d %s" % [int(amount), m.to_upper()], Color(WorldDB.MATERIALS[m]["color"]))
 	# ingredients
 	if rng.randf() < Balance.INGREDIENT_DROP_CHANCE * (2.0 if e.elite else 1.0) * lm * drops_mult:
 		var ing := _pick_weighted(dest["ingredients"])
 		ings[ing] = int(ings.get(ing, 0)) + 1
-		_num(center + Vector2(0, 26), "+1 " + String(WorldDB.INGREDIENTS[ing]["name"]).to_upper(),
-			Color(WorldDB.INGREDIENTS[ing]["color"]), 20, 1.0, 25.0)
+		_feed("+1 " + String(WorldDB.INGREDIENTS[ing]["name"]).to_upper(), Color(WorldDB.INGREDIENTS[ing]["color"]))
 	# v0.7.8: exotic materials, each at its own destination, from threat ExoticDB.DROP_FROM
 	if threat_level >= ExoticDB.DROP_FROM:
 		for xm in ExoticDB.materials_at(dest_id):
 			if rng.randf() < (ExoticDB.ELITE_CHANCE if e.elite else ExoticDB.DROP_CHANCE * lm):
 				var xn := 1 + int(floor((threat_level - ExoticDB.DROP_FROM) / 5.0))
 				exo[xm] = int(exo.get(xm, 0)) + xn
-				_num(center + Vector2(0, 40), "+%d %s" % [xn, String(ExoticDB.MATERIALS[xm]["name"]).to_upper()], Color(ExoticDB.MATERIALS[xm]["color"]), 20, 1.1, 25.0)
+				_feed("+%d %s" % [xn, String(ExoticDB.MATERIALS[xm]["name"]).to_upper()], Color(ExoticDB.MATERIALS[xm]["color"]))
 	# v0.9.3: a boss's hoard: a pile of the map's exotic material (from any threat) and maybe a keystone
 	if e.boss:
 		var mats := BossDB.materials(dest_id)
@@ -1195,7 +1205,7 @@ func _drop_loot(e: Enemy, center: Vector2, killer := -1) -> void:
 			var xm: String = mats[rng.randi() % mats.size()]
 			var xn := BossDB.material_count(threat_level)
 			exo[xm] = int(exo.get(xm, 0)) + xn
-			_num(center + Vector2(0, 60), "+%d %s" % [xn, String(ExoticDB.MATERIALS[xm]["name"]).to_upper()], Color(ExoticDB.MATERIALS[xm]["color"]), 24, 1.6, 25.0)
+			_feed("+%d %s" % [xn, String(ExoticDB.MATERIALS[xm]["name"]).to_upper()], Color(ExoticDB.MATERIALS[xm]["color"]))
 		if rng.randf() < Balance.BOSS_KEYSTONE_CHANCE:
 			var kit := GameState.random_keystone(threat_level)
 			if not kit.is_empty():

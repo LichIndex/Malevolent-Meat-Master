@@ -65,6 +65,12 @@ var num_pool := "health"
 
 var _sprite: AnimatedSprite2D
 var _flames: AnimatedSprite2D
+# v0.9.63: the elite and boss glow, the shield bubble and a boss's head piece are switched off until
+# their graphics are redone. The elite and boss marks overhead stay; so does the heat glow of a
+# mutant on fire, and a shield still shows as the blue of its bar.
+const SHOW_AURA := false
+const SHOW_SHIELD_BUBBLE := false
+const SHOW_BOSS_PIECE := false
 var _glow: Sprite2D
 var _aura: Sprite2D
 var _bubble: Sprite2D
@@ -150,7 +156,7 @@ func make_boss(nm: String, col: Color, shares: Dictionary, mult: float, body := 
 	if body != "" and Art.has_sprite(body):
 		art_id = body
 		boss_body = true
-		boss_piece = piece if Art.has_sprite(piece) else ""
+		boss_piece = piece if (SHOW_BOSS_PIECE and Art.has_sprite(piece)) else ""
 		height = Art.height_above_origin(art_id)
 	else:
 		height = Art.height_above_origin(art_id) * Balance.BOSS_SIZE
@@ -163,7 +169,7 @@ func _ready() -> void:
 		return
 	var add := CanvasItemMaterial.new()
 	add.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
-	if elite:
+	if elite and SHOW_AURA:
 		_aura = Art.make_static("fx_glow")
 		_aura.material = add
 		_aura.position = hit_offset
@@ -193,7 +199,7 @@ func _ready() -> void:
 		add_child(_piece)
 		_bar_lift = maxf(0.0, Art.height_above_origin(boss_piece) - _piece.position.y - height)
 
-	if max_pools["shield"] > 0.0:
+	if max_pools["shield"] > 0.0 and SHOW_SHIELD_BUBBLE:
 		_bubble = Art.make_static("fx_shield")
 		_bubble.position = hit_offset
 		var bubble_px := Art.frame_size("fx_shield").y * Art.scale_of("fx_shield")
