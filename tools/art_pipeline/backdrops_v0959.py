@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """v0.9.59: one fight backdrop a place. Each hand-made 8:3 painting is trimmed of any letterbox bars
 and saved whole to assets/sprites/env/bg_<place>.webp; the script works out the scale the game shows
-it at on a 1280 x 720 screen, so that its walkable ground is about GROUND px tall there. The game
+it at on a 1280 x 720 screen, so that its flat ground is FIELD px tall there and holds the whole field. The game
 anchors it at the screen's bottom-left corner: a bigger window sees more of it to the right and
 upward, and one taller than the painting scales it up to cover.
 
@@ -13,15 +13,16 @@ from PIL import Image
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 OUT = os.path.join(ROOT, "assets", "sprites", "env")
-GROUND = 250          # px of ground wanted on a 720-high screen (the field is y 400 to 700: the far lane overlaps the scenery's foot a little, which shows far more of the place)
-MIN_W, MAX_W = 2580, 3000   # how wide the painting is drawn on that screen
+FIELD = 335           # px of ground on a 720-high screen: the field is y 400 to 700, so the painted ground starts 15 px above the far lane
+THIRD = 448           # v0.9.60: the adjusted paintings keep the bottom third (rows 896 to 1343) as flat ground
 
-# place: how far down the painting (0 top, 1 bottom) its flat ground starts
-GROUND_TOP = {
-    "outskirts": 0.585, "junk_bazaar": 0.74, "drive_in": 0.66, "food_court": 0.80,
-    "rust_flats": 0.72, "scrap_mountain": 0.76, "tank_graveyard": 0.80, "smelter_pits": 0.81,
-    "glow_crater": 0.82, "reactor_row": 0.765, "neon_strip": 0.74, "static_fields": 0.80,
-    "sewer_delta": 0.86, "flesh_farms": 0.73, "fungal_bog": 0.83, "bloat_marsh": 0.83,
+# place: px of flat ground at the bottom of the painting, after any bars are cut (v0.9.60; the
+# first paintings had 190 to 560 and the far lane walked on the scenery)
+GROUND_PX = {
+    "outskirts": THIRD, "junk_bazaar": THIRD, "drive_in": THIRD, "food_court": THIRD,
+    "rust_flats": THIRD, "scrap_mountain": THIRD, "tank_graveyard": THIRD, "smelter_pits": THIRD,
+    "glow_crater": THIRD, "reactor_row": THIRD, "neon_strip": 396, "static_fields": THIRD,
+    "sewer_delta": THIRD, "flesh_farms": THIRD, "fungal_bog": THIRD, "bloat_marsh": THIRD,
 }
 
 
@@ -45,20 +46,19 @@ def trim_bars(im):
 
 def main(src):
     out = []
-    for place, gt in GROUND_TOP.items():
+    for place, ground in GROUND_PX.items():
         im = Image.open(os.path.join(src, place + ".png")).convert("RGB")
         im, cut = trim_bars(im)
-        ground = (1.0 - gt) * im.height
-        w = min(MAX_W, max(MIN_W, im.width * GROUND / ground))
-        k = round(w / im.width, 3)
+        k = round(FIELD / float(ground), 3)
+        assert im.width * k >= 2560 and im.height * k >= 720, place
         p = os.path.join(OUT, "bg_%s.webp" % place)
         im.save(p, "WEBP", quality=92, method=6)
-        out.append((place, im.width, im.height, k))
+        out.append((place, im.width, im.height, k, ground))
         print("%-15s %d x %d  shown at %.3f (%d x %d), ground %d px  %d KB%s" % (place, im.width, im.height, k, im.width * k, im.height * k,
             ground * k, os.path.getsize(p) // 1024, "  (bars cut)" if cut else ""))
     print("\n# manifest lines")
-    for place, w, h, k in out:
-        print('\t"bg_%s": {"path": "res://assets/sprites/env/bg_%s.webp", "size": Vector2(%d, %d), "scale": %s, "origin": Vector2(0, 0)},' % (place, place, w, h, k))
+    for place, w, h, k, ground in out:
+        print('\t"bg_%s": {"path": "res://assets/sprites/env/bg_%s.webp", "size": Vector2(%d, %d), "scale": %s, "ground": %d, "origin": Vector2(0, 0)},' % (place, place, w, h, k, ground))
 
 
 if __name__ == "__main__":

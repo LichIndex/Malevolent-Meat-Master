@@ -133,6 +133,9 @@ var remote: ShoggothRemote           # v0.7.3: Shoggoth Remote Control (null in 
 var _bg_more: Array = []
 var _sky: ColorRect
 var _bg_scale := 1.0                  # v0.9.59: the backdrop's scale on a 1280 x 720 screen
+var _field_top := 400.0              # v0.9.60: the far edge of the field here (Balance.ARENA_TOP, or lower where a backdrop has less ground)
+var _bg_ground := 0.0                # px of flat ground along the backdrop's bottom (0: it does not say)
+const GROUND_FEET := 8.0             # px of painted ground kept above the far lane
 var _bg_own := false                 # this place has its own backdrop (not the old shared wasteland)
 
 
@@ -191,6 +194,23 @@ func _fit_view(s: Vector2) -> void:
 	if _sky != null:
 		_sky.visible = h > th + 0.5
 
+
+
+## v0.9.60: the screen y where this place's painted ground starts, at the backdrop's own scale (a
+## taller screen scales the backdrop up, which only adds ground). 0 where the backdrop does not say.
+func ground_top() -> float:
+	return 720.0 - _bg_ground * _bg_scale if _bg_ground > 0.0 else 0.0
+
+
+## Says how many px of flat ground the backdrop has along its bottom (at the painting's own size)
+## and puts the field's far edge on it.
+func set_ground(px: float) -> void:
+	_bg_ground = maxf(0.0, px)
+	_field_top = Balance.ARENA_TOP
+	if _bg_ground > 0.0:
+		_field_top = minf(Balance.ARENA_BOTTOM - 120.0, maxf(Balance.ARENA_TOP, ground_top() + GROUND_FEET))
+
+
 func _exit_tree() -> void:
 	Balance.SPAWN_X = Balance.SPAWN_X_BASE
 
@@ -243,6 +263,10 @@ func _ready() -> void:
 	background.centered = false
 	_bg_scale = Art.scale_of(bg_id)
 	_bg_own = own
+	# v0.9.60: mutants keep to the painted ground. A backdrop says how much flat ground it has; the
+	# far edge of the field is never above where that ground starts (plus a little, for their feet).
+	# Every backdrop made so far has ground for the whole field, so the lanes are where they were.
+	set_ground(float(Art.def(bg_id).get("ground", 0)) if own else 0.0)
 	if own:
 		background.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS     # (drawn smaller than painted)
 	background.modulate = Color.WHITE if own else Color(dest["tint"])
@@ -586,11 +610,11 @@ func _spawn_wave() -> void:
 	var share := Balance.wave_share(threat)
 	var tough := Balance.wave_tough(threat) * Balance.toughness()
 	speed_mult *= Balance.TUNE_SPEED
-	var base_y := spawn_rng.randf_range(Balance.ARENA_TOP, Balance.ARENA_BOTTOM)
+	var base_y := spawn_rng.randf_range(_field_top, Balance.ARENA_BOTTOM)
 	var spread := 50.0
 	var tspread := 36.0
 	if rule == "flood":                         # v0.9.28: one lane a wave, tight
-		base_y = [Balance.ARENA_TOP + 40.0, (Balance.ARENA_TOP + Balance.ARENA_BOTTOM) * 0.5, Balance.ARENA_BOTTOM - 40.0][spawn_rng.randi_range(0, 2)]
+		base_y = [_field_top + 40.0, (_field_top + Balance.ARENA_BOTTOM) * 0.5, Balance.ARENA_BOTTOM - 40.0][spawn_rng.randi_range(0, 2)]
 		spread = Balance.RULE_FLOOD_SPREAD
 		tspread = 10.0
 	for i in plan.size():
@@ -609,12 +633,12 @@ func _spawn_wave() -> void:
 				e.max_pools[p] *= tough
 				e.pools[p] = e.max_pools[p]
 		e.loot_mult = 1.0 if e.elite else 1.0 / (share * Balance.density())      # v0.9.13: and 1 / density
-		var y := clampf(base_y + spawn_rng.randf_range(-spread, spread), Balance.ARENA_TOP, Balance.ARENA_BOTTOM)
+		var y := clampf(base_y + spawn_rng.randf_range(-spread, spread), _field_top, Balance.ARENA_BOTTOM)
 		if rule == "two_fronts":                # v0.9.28: high and low at once (a lone mutant takes turns)
 			var side := (i % 2) if plan.size() > 1 else _front
 			if plan.size() == 1:
 				_front = 1 - _front
-			y = (Balance.ARENA_TOP + Balance.RULE_FRONT_INSET if side == 0 else Balance.ARENA_BOTTOM - Balance.RULE_FRONT_INSET) + spawn_rng.randf_range(-12.0, 12.0)
+			y = (_field_top + Balance.RULE_FRONT_INSET if side == 0 else Balance.ARENA_BOTTOM - Balance.RULE_FRONT_INSET) + spawn_rng.randf_range(-12.0, 12.0)
 		e.position = Vector2(Balance.SPAWN_X + spawn_rng.randf_range(0, 40) + i * 28.0, y)
 		e.run_in = Balance.SPAWN_X - Balance.SPAWN_X_BASE     # v0.9.57: a wide screen's extra ground is covered at a run
 		e.target = Balance.ENEMY_TARGET + Vector2(e.radius * 0.6 + spawn_rng.randf_range(0, 20), spawn_rng.randf_range(-tspread, tspread))
@@ -653,7 +677,7 @@ func _spawn_boss() -> void:
 	var tough := Balance.wave_tough(threat) * Balance.toughness() * _health_mult
 	# v0.9.40: it wears its theme's boss body and its map's head piece (BossDB)
 	e.make_boss(BossDB.boss_name(dest_id), BossDB.color(dest_id), BossDB.THEME_POOLS[th], Balance.BOSS_POOL_MULT * Balance.TUNE_BOSS_TOUGH * tough, BossDB.body_art(dest_id), BossDB.piece_art(dest_id))
-	e.position = Vector2(Balance.SPAWN_X + 30.0, (Balance.ARENA_TOP + Balance.ARENA_BOTTOM) * 0.5 + boss_rng.randf_range(-40, 40))
+	e.position = Vector2(Balance.SPAWN_X + 30.0, (_field_top + Balance.ARENA_BOTTOM) * 0.5 + boss_rng.randf_range(-40, 40))
 	e.run_in = Balance.SPAWN_X - Balance.SPAWN_X_BASE
 	e.target = Balance.ENEMY_TARGET + Vector2(e.radius * 0.6 + 10.0, boss_rng.randf_range(-20, 20))
 	world.add_child(e)
