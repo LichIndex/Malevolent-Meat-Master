@@ -1035,6 +1035,11 @@ func shell_broke(e, pool: String) -> void:
 			e.set_meta("ovl_b", tv(k, "x_crackstun"))
 			for o in _around(e.position + e.hit_offset, tv(k, "x_crackstun_r", 110.0)):
 				o.stun = maxf(o.stun, tv(k, "x_crackstun_stun", 1.0) * (0.5 if o.boss else 1.0))
+				# v0.9.68: the bang cracks the armor around it too: each loses this share of its full armor
+				# (half on a boss). It paid only once armor was gone, and on armored maps that is the whole fight.
+				var cut := tv(k, "x_crackstun_cut")
+				if cut > 0.0 and o != e and not o.dead and float(o.pools["armor"]) > 0.0:
+					o.lab_cut("armor", maxf(0.0, float(o.pools["armor"]) - float(o.max_pools["armor"]) * cut * (0.5 if o.boss else 1.0)), "exotic")
 			_count("crackstun")
 		for key2 in ["x_spray", "x_temper"]:
 			k = tk(key2)

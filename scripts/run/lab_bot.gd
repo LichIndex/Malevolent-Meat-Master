@@ -51,7 +51,7 @@ var reload_frac := 0.40
 ## low, wait until one is multi_reload full.
 var dry_swap_min := 0.0
 var multi_reload := 0.0
-var ride_backfire := true           # v0.9.9: with Backfire worn, ride the heat into the lockout (that's what sets it off)
+var ride_backfire := false          # v0.9.9: with Backfire worn, ride the heat into the lockout (that's what sets it off). v0.9.68: off: riding it cost ten finished builds 3.3 threat levels (mut0968)
 var panic_burst := 0.15              # in a panic, fire once the tank holds this share (a 5-unit trickle wastes the regen delay)
 var panic_dist := 220.0              # px from the pig's contact point
 var candidates := 30

@@ -206,6 +206,63 @@ def haul(seeds=(601, 602, 603)) -> list:
     return jobs
 
 
+OLD = {b["id"]: b for b in json.load(open(BS.OUT / "builds0942.json"))}
+NEW = {b["id"]: b for b in json.load(open(BS.OUT / "builds0967.json"))} if (BS.OUT / "builds0967.json").exists() else {}
+
+
+def xjob(label: str, b: dict, s: int, mech: dict | None = None, spec: dict | None = None) -> dict:
+    sp = dict(b, **(spec or {}))
+    j = L.job(f"{label}|{b['id']}|{s}|b", BS.kit(sp, 5, False), s, dest=sp["dest"], cap=3000.0, start_threat=START5, upgrades={"workbench": 8}, tags={})
+    j["overrides"] = BS.overrides(sp, NUMS)
+    if mech:
+        j["overrides"]["exotics"][sp["exo"][0]]["mechanics"] = dict(j["overrides"]["exotics"][sp["exo"][0]]["mechanics"], **mech)
+    return j
+
+
+def round5(seeds=(601, 602)) -> list:
+    """v0.9.68: Cracked Open's numbers (on the three kits that wore it), and Last Call Rad's kit."""
+    jobs = []
+    for s in seeds:
+        for bid in ("hot_plate_thermite", "glacier_thermite", "bandolier_thermite"):
+            b = OLD[bid]
+            jobs.append(xjob("base", b, s))
+            for bonus, secs in ((2.0, 12.0), (2.0, 20.0), (3.0, 6.0), (3.0, 12.0), (4.0, 12.0), (4.0, 20.0)):
+                jobs.append(xjob(f"crack +{bonus * 100:.0f}% {secs:g}s", b, s, {"x_crackstun": bonus, "x_crackstun_s": secs}))
+        b = NEW["last_call_rad"]
+        jobs.append(xjob("base", b, s))
+        for x in exos("fuel_rad", "chassis"):
+            jobs.append(xjob(x[0], b, s, spec={"exo": x}))
+        for key, x in ((["pump", "reaction_chamber"], ["exo_rad_chassis_3", "chassis"]), (["igniter", "flashpoint"], ["exo_rad_chassis_3", "chassis"]), (["filter", "double_distill"], ["exo_rad_chassis_3", "chassis"]),
+                       (["pump", "reaction_chamber"], ["exo_rad_nozzle_3", "nozzle"]), (["line", "can_opener"], ["exo_rad_chassis_3", "chassis"])):
+            jobs.append(xjob(f"key {key[1]} {x[0]}", b, s, spec={"key": key, "exo": x}))
+    return jobs
+
+
+def round6(seeds=(611, 612, 613, 614)) -> list:
+    jobs = []
+    for s in seeds:
+        for bid in ("hot_plate_thermite", "glacier_thermite", "bandolier_thermite"):
+            b = OLD[bid]
+            jobs.append(xjob("base", b, s))
+            for cut in (0.15, 0.3, 0.5):
+                jobs.append(xjob(f"cut {cut:g}", b, s, {"x_crackstun_cut": cut}))
+    return jobs
+
+
+LCR = {"key": ["igniter", "flashpoint"], "exo": ["exo_rad_chassis_3", "chassis"]}
+
+
+def confirm2(seeds=(611, 612, 613, 614)) -> list:
+    jobs = []
+    for s in seeds:
+        jobs.append(xjob("base", NEW["last_call_rad"], s))
+        jobs.append(xjob("fixed", NEW["last_call_rad"], s, spec=LCR))
+        for bid in ("glacier_thermite", "hot_plate_thermite"):
+            jobs.append(xjob("base", OLD[bid], s))
+            jobs.append(xjob("fixed", OLD[bid], s, {"x_crackstun_s": 12.0}))
+    return jobs
+
+
 def write_builds() -> None:
     """builds0967.json: the Showroom's builds with the chosen kits (figures filled in by `refresh`)."""
     out = []
@@ -223,7 +280,10 @@ def write_builds() -> None:
 def refresh(seeds=(601, 602)) -> list:
     """Every Showroom build as the game now has it (no set overrides): T5, T4 and T5 without its exotic."""
     jobs = []
-    for b in json.load(open(BS.OUT / "builds0967.json")):
+    only = sys.argv[2].split(",") if len(sys.argv) > 2 else None        # v0.9.68: refresh ID,ID from builds0968.json
+    for b in json.load(open(BS.OUT / ("builds0968.json" if only else "builds0967.json"))):
+        if only and b["id"] not in only:
+            continue
         for v in ("t5", "t4", "noexo"):
             for s in seeds:
                 j = L.job(f"{v}|{b['id']}|{s}|b", BS.kit(b, 4 if v == "t4" else 5, v == "noexo"), s, dest=b["dest"], cap=3000.0, start_threat=START5, upgrades={"workbench": 8}, tags={})
@@ -268,6 +328,6 @@ if __name__ == "__main__":
         fill()
     else:
         L.FPS = "30"
-        jobs = {"explore": explore, "round2": round2, "round3": round3, "confirm": confirm, "refresh": refresh, "om2": om2, "om3": om3, "om4": om4, "haul": haul}[sys.argv[1]]()
+        jobs = {"explore": explore, "round2": round2, "round3": round3, "confirm": confirm, "refresh": refresh, "om2": om2, "om3": om3, "om4": om4, "haul": haul, "round5": round5, "round6": round6, "confirm2": confirm2}[sys.argv[1]]()
         print(len(jobs), "runs", flush=True)
         L.save_rows(L.run_jobs(jobs, "fix0967_" + sys.argv[1], quiet=True), RESULTS / f"fix0967_{sys.argv[1]}_runs.csv")
