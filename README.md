@@ -30,7 +30,7 @@ Lab runs now record what the mutants took, by how it landed (`Enemy.ledger`).
 - **Hot Plate Napalm** holds 57 without bosses and 33 with: its exotic alone is worth 29 threat against the waves.
 - **Bandolier Napalm** holds 51 without bosses and 33.5 with. Its exotic cancels every other bite from a stuck mutant, which halves the hearts it loses.
 - **Bandolier Thermite** is the weakest as played (22.9), and **Last Call Rad** the weakest against the waves (26.1).
-- **Nutcracker Thermite** deals the most damage per second of fire (14M, the field's median is 0.8M) and holds an average 33.3: most of it lands on shells of mutants that were going to die anyway.
+- **Nutcracker Thermite** deals the most damage per second of fire (14M, the field's median is 0.8M) and holds an average 33.3: dealing more did not hold more. (I have not traced where that damage goes.)
 
 ### The audit's builds (sorted by threat held with bosses)
 
