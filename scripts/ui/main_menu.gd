@@ -153,6 +153,7 @@ func _build_pig() -> void:
 	for c in pig_stage.get_children():
 		c.queue_free()
 	var rig := GunRig.new()
+	rig.preview = true
 	pig_stage.add_child(rig)
 	var parts := {}
 	for slot in ItemDB.SLOTS:

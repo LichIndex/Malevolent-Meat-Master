@@ -50,9 +50,9 @@ func _rig(n_tanks: int, nozzle := "nozzle_lance_t3") -> GunRig:
 func _identity() -> void:
 	# (v0.6.6 runs these checks too: whichever build this is keeps its own folder and file)
 	var dir := String(ProjectSettings.get_setting("application/config/custom_user_dir_name"))
-	check(dir in ["MalevolentMeatMaster_v065", "MalevolentMeatMaster_v066", "MalevolentMeatMaster_v067", "MalevolentMeatMaster_v068", "MalevolentMeatMaster_v069", "MalevolentMeatMaster_v0610", "MalevolentMeatMaster_v070", "MalevolentMeatMaster_v071", "MalevolentMeatMaster_v072", "MalevolentMeatMaster_v073", "MalevolentMeatMaster_v074", "MalevolentMeatMaster_v075", "MalevolentMeatMaster_v076", "MalevolentMeatMaster_v077", "MalevolentMeatMaster_v078", "MalevolentMeatMaster_v079", "MalevolentMeatMaster_v0710", "MalevolentMeatMaster_v0711", "MalevolentMeatMaster_v0712", "MalevolentMeatMaster_v080", "MalevolentMeatMaster_v081", "MalevolentMeatMaster_v082", "MalevolentMeatMaster_v083", "MalevolentMeatMaster_v084", "MalevolentMeatMaster_v085", "MalevolentMeatMaster_v086", "MalevolentMeatMaster_v087", "MalevolentMeatMaster_v088", "MalevolentMeatMaster_v089", "MalevolentMeatMaster_v090", "MalevolentMeatMaster_v091", "MalevolentMeatMaster_v092", "MalevolentMeatMaster_v093", "MalevolentMeatMaster_v094", "MalevolentMeatMaster_v095", "MalevolentMeatMaster_v096", "MalevolentMeatMaster_v097", "MalevolentMeatMaster_v098", "MalevolentMeatMaster_v099", "MalevolentMeatMaster_v0910", "MalevolentMeatMaster_v0911", "MalevolentMeatMaster_v0912", "MalevolentMeatMaster_v0913", "MalevolentMeatMaster_v0914", "MalevolentMeatMaster_v0915", "MalevolentMeatMaster_v0916", "MalevolentMeatMaster_v0917", "MalevolentMeatMaster_v0918", "MalevolentMeatMaster_v0919", "MalevolentMeatMaster_v0920", "MalevolentMeatMaster_v0921", "MalevolentMeatMaster_v0922", "MalevolentMeatMaster_v0923", "MalevolentMeatMaster_v0924", "MalevolentMeatMaster_v0925", "MalevolentMeatMaster_v0926", "MalevolentMeatMaster_v0927", "MalevolentMeatMaster_v0928", "MalevolentMeatMaster_v0929", "MalevolentMeatMaster_v0930", "MalevolentMeatMaster_v0931", "MalevolentMeatMaster_v0932", "MalevolentMeatMaster_v0933", "MalevolentMeatMaster_v0934", "MalevolentMeatMaster_v0935", "MalevolentMeatMaster_v0936", "MalevolentMeatMaster_v0937", "MalevolentMeatMaster_v0938", "MalevolentMeatMaster_v0939", "MalevolentMeatMaster_v0940", "MalevolentMeatMaster_v0941", "MalevolentMeatMaster_v0942", "MalevolentMeatMaster_v0943", "MalevolentMeatMaster_v0944", "MalevolentMeatMaster_v0945", "MalevolentMeatMaster_v0946", "MalevolentMeatMaster_v0947", "MalevolentMeatMaster_v0948", "MalevolentMeatMaster_v0949", "MalevolentMeatMaster_v0950", "MalevolentMeatMaster_v0951", "MalevolentMeatMaster_v0952", "MalevolentMeatMaster_v0953", "MalevolentMeatMaster_v0954", "MalevolentMeatMaster_v0955", "MalevolentMeatMaster_v0956", "MalevolentMeatMaster_v0957", "MalevolentMeatMaster_v0958", "MalevolentMeatMaster_v0959", "MalevolentMeatMaster_v0960", "MalevolentMeatMaster_v0961"] and GameState.SAVE_PATH == "user://meatmaster_%s_save.json" % dir.trim_prefix("MalevolentMeatMaster_"),
+	check(dir in ["MalevolentMeatMaster_v065", "MalevolentMeatMaster_v066", "MalevolentMeatMaster_v067", "MalevolentMeatMaster_v068", "MalevolentMeatMaster_v069", "MalevolentMeatMaster_v0610", "MalevolentMeatMaster_v070", "MalevolentMeatMaster_v071", "MalevolentMeatMaster_v072", "MalevolentMeatMaster_v073", "MalevolentMeatMaster_v074", "MalevolentMeatMaster_v075", "MalevolentMeatMaster_v076", "MalevolentMeatMaster_v077", "MalevolentMeatMaster_v078", "MalevolentMeatMaster_v079", "MalevolentMeatMaster_v0710", "MalevolentMeatMaster_v0711", "MalevolentMeatMaster_v0712", "MalevolentMeatMaster_v080", "MalevolentMeatMaster_v081", "MalevolentMeatMaster_v082", "MalevolentMeatMaster_v083", "MalevolentMeatMaster_v084", "MalevolentMeatMaster_v085", "MalevolentMeatMaster_v086", "MalevolentMeatMaster_v087", "MalevolentMeatMaster_v088", "MalevolentMeatMaster_v089", "MalevolentMeatMaster_v090", "MalevolentMeatMaster_v091", "MalevolentMeatMaster_v092", "MalevolentMeatMaster_v093", "MalevolentMeatMaster_v094", "MalevolentMeatMaster_v095", "MalevolentMeatMaster_v096", "MalevolentMeatMaster_v097", "MalevolentMeatMaster_v098", "MalevolentMeatMaster_v099", "MalevolentMeatMaster_v0910", "MalevolentMeatMaster_v0911", "MalevolentMeatMaster_v0912", "MalevolentMeatMaster_v0913", "MalevolentMeatMaster_v0914", "MalevolentMeatMaster_v0915", "MalevolentMeatMaster_v0916", "MalevolentMeatMaster_v0917", "MalevolentMeatMaster_v0918", "MalevolentMeatMaster_v0919", "MalevolentMeatMaster_v0920", "MalevolentMeatMaster_v0921", "MalevolentMeatMaster_v0922", "MalevolentMeatMaster_v0923", "MalevolentMeatMaster_v0924", "MalevolentMeatMaster_v0925", "MalevolentMeatMaster_v0926", "MalevolentMeatMaster_v0927", "MalevolentMeatMaster_v0928", "MalevolentMeatMaster_v0929", "MalevolentMeatMaster_v0930", "MalevolentMeatMaster_v0931", "MalevolentMeatMaster_v0932", "MalevolentMeatMaster_v0933", "MalevolentMeatMaster_v0934", "MalevolentMeatMaster_v0935", "MalevolentMeatMaster_v0936", "MalevolentMeatMaster_v0937", "MalevolentMeatMaster_v0938", "MalevolentMeatMaster_v0939", "MalevolentMeatMaster_v0940", "MalevolentMeatMaster_v0941", "MalevolentMeatMaster_v0942", "MalevolentMeatMaster_v0943", "MalevolentMeatMaster_v0944", "MalevolentMeatMaster_v0945", "MalevolentMeatMaster_v0946", "MalevolentMeatMaster_v0947", "MalevolentMeatMaster_v0948", "MalevolentMeatMaster_v0949", "MalevolentMeatMaster_v0950", "MalevolentMeatMaster_v0951", "MalevolentMeatMaster_v0952", "MalevolentMeatMaster_v0953", "MalevolentMeatMaster_v0954", "MalevolentMeatMaster_v0955", "MalevolentMeatMaster_v0956", "MalevolentMeatMaster_v0957", "MalevolentMeatMaster_v0958", "MalevolentMeatMaster_v0959", "MalevolentMeatMaster_v0960", "MalevolentMeatMaster_v0961", "MalevolentMeatMaster_v0962"] and GameState.SAVE_PATH == "user://meatmaster_%s_save.json" % dir.trim_prefix("MalevolentMeatMaster_"),
 		"this build keeps its own save folder and file (%s)" % dir)
-	check(str(GameState.OLD_SAVES[0][0]) in ["v0.6.4", "v0.6.5", "v0.6.6", "v0.6.7", "v0.6.8", "v0.6.9", "v0.6.10", "v0.7.0", "v0.7.1", "v0.7.2", "v0.7.3", "v0.7.4", "v0.7.5", "v0.7.6", "v0.7.7", "v0.7.8", "v0.7.9", "v0.7.10", "v0.7.11", "v0.7.12", "v0.8.0", "v0.8.1", "v0.8.2", "v0.8.3", "v0.8.4", "v0.8.5", "v0.8.6", "v0.8.7", "v0.8.8", "v0.8.9", "v0.9.0", "v0.9.1", "v0.9.2", "v0.9.3", "v0.9.4", "v0.9.5", "v0.9.6", "v0.9.7", "v0.9.8", "v0.9.9", "v0.9.10", "v0.9.11", "v0.9.12", "v0.9.13", "v0.9.14", "v0.9.15", "v0.9.16", "v0.9.17", "v0.9.18", "v0.9.19", "v0.9.20", "v0.9.21", "v0.9.22", "v0.9.23", "v0.9.24", "v0.9.25", "v0.9.26", "v0.9.27", "v0.9.28", "v0.9.29", "v0.9.30", "v0.9.31", "v0.9.32", "v0.9.33", "v0.9.34", "v0.9.35", "v0.9.36", "v0.9.37", "v0.9.38", "v0.9.39", "v0.9.40", "v0.9.41", "v0.9.42", "v0.9.43", "v0.9.44", "v0.9.45", "v0.9.46", "v0.9.47", "v0.9.48", "v0.9.49", "v0.9.50", "v0.9.51", "v0.9.52", "v0.9.53", "v0.9.54", "v0.9.55", "v0.9.56", "v0.9.57", "v0.9.58", "v0.9.59", "v0.9.60"] and str(GameState.OLD_SAVES[0][1]) != dir, "the newest older build's save is the first one offered for import (%s)" % str(GameState.OLD_SAVES[0][0]))
+	check(str(GameState.OLD_SAVES[0][0]) in ["v0.6.4", "v0.6.5", "v0.6.6", "v0.6.7", "v0.6.8", "v0.6.9", "v0.6.10", "v0.7.0", "v0.7.1", "v0.7.2", "v0.7.3", "v0.7.4", "v0.7.5", "v0.7.6", "v0.7.7", "v0.7.8", "v0.7.9", "v0.7.10", "v0.7.11", "v0.7.12", "v0.8.0", "v0.8.1", "v0.8.2", "v0.8.3", "v0.8.4", "v0.8.5", "v0.8.6", "v0.8.7", "v0.8.8", "v0.8.9", "v0.9.0", "v0.9.1", "v0.9.2", "v0.9.3", "v0.9.4", "v0.9.5", "v0.9.6", "v0.9.7", "v0.9.8", "v0.9.9", "v0.9.10", "v0.9.11", "v0.9.12", "v0.9.13", "v0.9.14", "v0.9.15", "v0.9.16", "v0.9.17", "v0.9.18", "v0.9.19", "v0.9.20", "v0.9.21", "v0.9.22", "v0.9.23", "v0.9.24", "v0.9.25", "v0.9.26", "v0.9.27", "v0.9.28", "v0.9.29", "v0.9.30", "v0.9.31", "v0.9.32", "v0.9.33", "v0.9.34", "v0.9.35", "v0.9.36", "v0.9.37", "v0.9.38", "v0.9.39", "v0.9.40", "v0.9.41", "v0.9.42", "v0.9.43", "v0.9.44", "v0.9.45", "v0.9.46", "v0.9.47", "v0.9.48", "v0.9.49", "v0.9.50", "v0.9.51", "v0.9.52", "v0.9.53", "v0.9.54", "v0.9.55", "v0.9.56", "v0.9.57", "v0.9.58", "v0.9.59", "v0.9.60", "v0.9.61"] and str(GameState.OLD_SAVES[0][1]) != dir, "the newest older build's save is the first one offered for import (%s)" % str(GameState.OLD_SAVES[0][0]))
 
 
 func _art() -> void:
@@ -77,29 +77,23 @@ func _pack() -> void:
 		var want := GunRig.chassis_id(n)
 		var rig := _rig(n)
 		check(rig.chassis.texture == Art.frame_texture(want), "%d tank(s): the %s rack, whatever the chassis lane" % [n, want])
-		var seated := true
-		for t in rig.tank_nodes:
-			var i := int(t.get_meta("index"))
-			if t.position.distance_to(rig.chassis.position + GunRig.bay(want, i)) > 0.01:
+		# v0.9.62: the roof tanks have their own art and line up along the truck's rack from beside
+		# him leftward (they sat in the old rack's bays); the old rack is kept but not drawn
+		var seated: bool = not rig.chassis.visible and rig.tank_nodes.size() == n
+		var edge := GunRig.ROOF_ROW_RIGHT.x
+		for i in n:
+			var t: Sprite2D = rig.tank_nodes[i]
+			edge -= t.texture.get_width() * t.scale.x
+			if int(t.get_meta("index")) != i or absf(t.position.x - edge) > 0.01 or t.position.y != GunRig.ROOF_ROW_RIGHT.y:
 				seated = false
-		check(seated and rig.tank_nodes.size() == n, "and each tank sits in its bay (%d)" % n)
-		var fw := Art.frame_size(want).x
-		var left := rig.chassis.position.x - Art.origin_of(want).x
-		var inside := true
-		for t in rig.tank_nodes:
-			if t.position.x < left or t.position.x > left + fw:
-				inside = false
-		check(inside, "no tank hangs outside the frame (%d)" % n)
-		# v0.8.7: the tanks stand on the roof behind him, tank 1 nearest, the rest going left
-		var left_ok := true
-		for t in rig.tank_nodes:
-			if t.position.y != 0.0 or t.position.x >= -40.0:
-				left_ok = false
-		var t1: Node2D = rig.tank_nodes.filter(func(t): return int(t.get_meta("index")) == 0)[0]
+		check(seated, "and each tank sits in its place in the row (%d)" % n)
+		check(rig.roof_cap != null and rig.roof_cap.position.x < rig.tank_nodes[-1].position.x, "the row ends with its pipes and gauge (%d)" % n)
+		var t1: Node2D = rig.tank_nodes[0]
+		var left_ok: bool = t1.position.x < -40.0
 		for t in rig.tank_nodes:
 			if int(t.get_meta("index")) > 0 and t.position.x >= t1.position.x:
 				left_ok = false
-		check(rig.chassis.position + Art.point(want, "bay_0") == GunRig.RACK_AT and left_ok, "tank 1 stands beside him on the roof, the others to its left (%d)" % n)
+		check(left_ok, "tank 1 stands beside him on the roof, the others to its left (%d)" % n)
 		var f: Sprite2D = rig.part_nodes["filter"]
 		check(f.get_parent() == rig and f.position == rig.chassis.position + Art.point(want, "filter"), "the filter stands at the rack's end (%d)" % n)
 		rig.queue_free()
@@ -138,7 +132,7 @@ func _gun() -> void:
 	# v0.9.61: the far arm hangs on arm_back, drawn before (behind) his body
 	check(top[-1] == rig.hands and rig.hands.texture == Art.frame_texture("player_hands") and rig.forearm.get_parent() == rig.arm_back
 		and rig.arm_back.get_index() < rig.body.get_index() and top.find(rig.gun) < top.find(rig.hands), "the hands are drawn last, over the gun; his far arm is behind his body")
-	check(rig.part_nodes["nozzle"].material is ShaderMaterial and rig.tank_nodes[0].material is ShaderMaterial, "parts and tanks are recoloured by the shader")
+	check(rig.part_nodes["nozzle"].material is ShaderMaterial and rig.tank_nodes[0].material == null, "the gun's parts are recoloured by the shader (v0.9.62: the tanks wear their fuel's own art instead)")
 	# the starter kit (no filter, no shroud) still builds a whole gun
 	var starter := GunRig.new()
 	add_child(starter)
@@ -157,7 +151,7 @@ func _hose() -> void:
 	# v0.8.7: from the loaded tank's valve (Brian's sheet), not the filter
 	var t0: Node2D = rig.tank_nodes.filter(func(t): return int(t.get_meta("index")) == 0)[0]
 	check(rig.hose.points[0].distance_to(rig.hose_start()) < 0.01 and rig.hose.points[-1].distance_to(rig.hose_end()) < 0.01
-		and rig.hose_start().distance_to(t0.position + Art.point("rig_tank", "valve")) < 0.01, "the hose runs from the loaded tank's valve to the pump's fuel port")
+		and rig.hose_start().distance_to(t0.position + Art.point(String(t0.get_meta("art", "rig_tank")), "valve")) < 0.01, "the hose runs from the loaded tank's valve to the pump's fuel port")
 	rig.set_active_tank(1)
 	var dim_ok := true
 	for t in rig.tank_nodes:

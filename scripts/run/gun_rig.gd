@@ -34,6 +34,8 @@ const BODY_STEEL := Color("5a5662")
 const TANK_BASE := Color("8a8470")         # the tanks' khaki, under their fuel's colour
 ## v0.8.7: tank 1's bottom centre beside the pig's feet (the rack's origin); the others go left.
 const RACK_AT := Vector2(-62, 0)
+const PREVIEW_ROW_RIGHT := Vector2(-46.0, -80.0)  # the same row in a preview: behind him, on the ground
+const ROOF_ROW_RIGHT := Vector2(-93.2, -82.4)   # v0.9.62: the roof tanks' row: its right end and top, from his feet (the truck's rack)
 ## v0.9.4: each fuel style's hose: [colour, pattern] ("" ribbed, "smooth", "tape" bands, "drip").
 const STYLE_HOSE := {
 	"fuel_rad": ["3a4038", ""], "fuel_fryer": ["5a3a44", ""], "fuel_hooch": ["8a4a2a", ""], "fuel_ion": ["2e2c30", "tape"],
@@ -58,6 +60,8 @@ var gun: Node2D                           # everything bolted to the arm
 var hose: Line2D
 var chassis: Sprite2D                     # v0.8.7: the tank rack (the chassis slot)
 var tank_nodes: Array = []
+var preview := false                      # v0.9.62: set before build(): this rig is shown without the truck (a panel, the menu)
+var roof_cap: Sprite2D                    # v0.9.62: the left end of the roof tanks' row
 var part_nodes := {}
 var muzzle_local := Vector2.ZERO          # muzzle position in arm_pivot space
 var active_tank := 0
@@ -94,6 +98,11 @@ static func style_id(part: String, fuel: String) -> String:
 
 
 ## The rack for a tank count (1-4).
+## v0.9.62: a roof tank's art for a fuel: kind "tank" or "cap" (the row's left end).
+static func roof_id(kind: String, fuel_id: String) -> String:
+	return "roof_%s_%s" % [kind, fuel_id.replace("fuel_", "")]
+
+
 static func chassis_id(n: int) -> String:
 	return "rig_chassis_%d" % clampi(n, 1, 4)
 
@@ -114,7 +123,44 @@ func build(parts: Dictionary, tank_fuels: Array) -> void:
 	chassis = Art.make_static(cid)
 	chassis.position = RACK_AT
 	_paint(chassis, part_color(parts.get("chassis", {})))
+	var roof := Art.has_sprite("roof_tank_lard")       # v0.9.62: the roof tanks have their own art
+	if roof:
+		# One tank a fuel, each in its fuel's own look, lined up from beside him leftward along the
+		# truck's roof rack, with the left end (pipes and gauge) of the last one's fuel on the row's end.
+		# In a preview (no truck under him) the row stands on the ground behind him and the tanks
+		# overlap, so four still fit a small panel.
+		var right := PREVIEW_ROW_RIGHT if preview else ROOF_ROW_RIGHT
+		var step := 0.45 if preview else 1.0
+		var x := right.x
+		var last := ""
+		var made := []
+		for i in mini(n, tank_fuels.size()):
+			var fid: String = tank_fuels[i]
+			if fid == "" or not Art.has_sprite(roof_id("tank", fid)):
+				continue
+			var id := roof_id("tank", fid)
+			var w := float(Art.def(id)["size"].x) * Art.scale_of(id)
+			x -= w if made.is_empty() else w * step
+			var t := Art.make_static(id)
+			t.position = Vector2(x, right.y)
+			t.set_meta("index", i)
+			t.set_meta("fuel", fid)
+			t.set_meta("art", id)
+			made.append(t)
+			tank_nodes.append(t)
+			last = fid
+		if last != "":
+			var cid2 := roof_id("cap", last)
+			var cap := Art.make_static(cid2)
+			cap.position = Vector2(x - float(Art.def(cid2)["size"].x) * Art.scale_of(cid2) * (0.6 if preview else 1.0), right.y)
+			add_child(cap)
+			roof_cap = cap
+		for k in range(made.size() - 1, -1, -1):        # the one beside him is drawn last, over the rest
+			add_child(made[k])
+		chassis.visible = false                        # (the old rack: kept for what reads it, not drawn)
 	for i in range(mini(n, tank_fuels.size()) - 1, -1, -1):
+		if roof:
+			break
 		var fid: String = tank_fuels[i]
 		if fid == "":
 			continue
@@ -137,6 +183,7 @@ func build(parts: Dictionary, tank_fuels: Array) -> void:
 		var fid := "rig_filter_%s" % _kind(parts["filter"], "filter")
 		var f := Art.make_static(fid)
 		f.position = fpt
+		f.visible = not roof                           # (v0.9.62: the roof tanks' own pipework stands in for it)
 		_paint(f, part_color(parts["filter"]))
 		add_child(f)
 		part_nodes["filter"] = f
@@ -445,7 +492,7 @@ func _process(_delta: float) -> void:
 func hose_start() -> Vector2:
 	for t in tank_nodes:
 		if int(t.get_meta("index")) == active_tank:
-			return (t as Node2D).position + Art.point("rig_tank", "valve")
+			return (t as Node2D).position + Art.point(String(t.get_meta("art", "rig_tank")), "valve")
 	return _hose_out
 
 

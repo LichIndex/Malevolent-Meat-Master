@@ -20,26 +20,35 @@ func _ready() -> void:
 	var v := String(ProjectSettings.get_setting("application/config/name")).get_slice(" v", 1).split(".")
 	check(v.size() == 3 and int(v[0]) * 10000 + int(v[1]) * 100 + int(v[2]) >= 961, "the build is v0.9.61 or later")
 	check(G.OLD_SAVES.any(func(e): return str(e[0]) == "v0.9.60"), "a v0.9.60 save is offered")
-	# the art is saved at twice its size on screen
+	# v0.9.62: the art is at its size on screen and drawn pixel for pixel (v0.9.61 saved it at twice
+	# that and smoothed it down, which blurred it)
 	for id in ["player_body", "player_forearm", "player_hands", "meat_truck", "meat_truck_rail", "truck_cat"]:
 		var t := Art.texture(id)
-		check(Art.has_sprite(id) and t != null and Vector2(t.get_size()) == Art.def(id)["size"] and is_equal_approx(Art.scale_of(id), 0.5), "%s: in the manifest at its size, drawn at half" % id)
+		check(Art.has_sprite(id) and t != null and Vector2(t.get_size()) == Art.def(id)["size"] and is_equal_approx(Art.scale_of(id), 1.0), "%s: in the manifest at its size, drawn pixel for pixel" % id)
 		var spr := Art.make_static(id)
-		check(spr.texture_filter == CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS, "%s is smoothed, not point-sampled" % id)
+		check(spr.texture_filter == CanvasItem.TEXTURE_FILTER_PARENT_NODE, "%s is not smoothed" % id)
 		spr.free()
+		var im := t.get_image()
+		var soft := 0
+		for y in range(0, im.get_height(), 2):
+			for x in range(0, im.get_width(), 2):
+				var al := im.get_pixel(x, y).a
+				if al > 0.02 and al < 0.98:
+					soft += 1
+		check(soft == 0, "%s has hard edges (a pixel is there or it is not)" % id)
 	var h := Art.height_above_origin("player_body")
 	var img := Art.texture("player_body").get_image()
 	var top := 0
 	for y in img.get_height():
 		var any := false
-		for x in range(0, 512, 2):
+		for x in range(0, 256, 2):
 			if img.get_pixel(x, y).a > 0.5:
 				any = true
 				break
 		if any:
 			top = y
 			break
-	var tall: float = (Art.origin_of("player_body").y - top) * 0.5
+	var tall: float = Art.origin_of("player_body").y - top
 	check(tall > 128.0 and tall < 138.0 and h > tall, "he stands about 133 px tall on screen, as the old pig did (%.1f)" % tall)
 	check(Art.frame_count("player_body") == 5 and Art.frame_count("truck_cat") == 2, "five frames of pig, two of cat")
 
@@ -71,7 +80,7 @@ func _ready() -> void:
 	check(run.truck_cat != null and run.truck.is_ancestor_of(run.truck_cat) and (run.truck_cat.get_parent() as Control).clip_contents, "the cat is his own sprite in the window, clipped at the counter")
 	var paws: Vector2 = run.truck_cat.global_position
 	check(paws.distance_to(sill) < 2.0, "his paws rest on the counter (%s; the sill is at %s)" % [str(paws), str(sill)])
-	check(is_equal_approx(run.truck_cat.global_scale.y, 0.5) or absf(run.truck_cat.global_scale.y - 0.5) < 0.02, "he is drawn at half his art's size, like the truck (%.3f)" % run.truck_cat.global_scale.y)
+	check(absf(run.truck_cat.global_scale.y - 1.0) < 0.03, "he is drawn at his art's size, like the truck (%.3f)" % run.truck_cat.global_scale.y)
 	run._cat_look(1, true)
 	check(run.truck_cat.texture == Art.frame_texture("truck_cat", 1) and run.truck_cat.flip_h, "he can look aside, toward the fight")
 	run._cat_look(0, false)

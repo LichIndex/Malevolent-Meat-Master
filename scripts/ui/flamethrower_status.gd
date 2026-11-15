@@ -82,6 +82,7 @@ func _fill_rig() -> void:
 	if _rig:
 		_rig.queue_free()
 	_rig = GunRig.new()
+	_rig.preview = true
 	rig_holder.add_child(_rig)
 	var parts := {}
 	for slot in ItemDB.SLOTS:

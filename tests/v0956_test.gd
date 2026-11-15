@@ -142,8 +142,8 @@ func _fight() -> void:
 	add_child(run)
 	await get_tree().process_frame
 	await get_tree().process_frame
-	check(run.camera.position == Vector2(0, 720 - 1080), "the fight's view opens upward: the ground stays at the bottom")
-	check(is_equal_approx(Balance.SPAWN_X, 1920.0 + 130.0), "mutants appear just past the right edge of the wider field (%d)" % int(Balance.SPAWN_X))
+	check(run.camera.position == Vector2(-run.VIEW_LEFT, 720 - 1080), "the fight's view opens upward: the ground stays at the bottom (v0.9.62: and sits a little left, for the roof tanks)")
+	check(is_equal_approx(Balance.SPAWN_X, 1920.0 - run.VIEW_LEFT + 130.0), "mutants appear just past the right edge of the wider field (%d)" % int(Balance.SPAWN_X))
 	var bth: float = run.background.texture.get_height() * run.background.scale.y
 	var btw: float = run.background.texture.get_width() * run.background.scale.x
 	check(bth >= 1080.0 - 0.5 and btw * (run._bg_more.size() + 1) >= 1920.0, "the backdrop covers the bigger screen (v0.9.59: a place's own painting, scaled up to cover; it was mirrored to the right with a flat sky above)")

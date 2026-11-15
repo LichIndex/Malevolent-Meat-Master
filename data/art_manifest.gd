@@ -32,12 +32,12 @@ const S := 1.0   # HD art is drawn at native resolution and shown 1:1 (the old l
 const SPRITES := {
 	# ------------------------------------------------------------- player
 	# v0.9.61: the new pig man, cut from the pictures in art_src/pig_v0961 (tools/art_v4/pig_v0961.py).
-	# His art is saved at twice its size on screen and drawn at half ("scale"), so it stays sharp when
-	# the UI is enlarged. Points are in the texture's px.
+	# v0.9.62: at his size on screen, drawn pixel for pixel like the gun and the mutants (v0.9.61 saved
+	# him at twice that and smoothed him down, which blurred him).
 	"player_body": {
-		"path": "res://assets/sprites/player/pigman_body.png", "size": Vector2(2560, 288),
-		"hframes": 5, "vframes": 1, "scale": 0.5,
-		"origin": Vector2(256, 282),
+		"path": "res://assets/sprites/player/pigman_body.png", "size": Vector2(1280, 144),
+		"hframes": 5, "vframes": 1, "scale": S,
+		"origin": Vector2(128, 141),
 		"anims": {
 			"idle": {"frames": [0, 0, 0, 0, 0, 0, 0, 1], "fps": 5.0, "loop": true},
 			"hurt": {"frames": [2], "fps": 1.0, "loop": false},
@@ -46,7 +46,7 @@ const SPRITES := {
 		},
 		# shoulder = the aim pivot: the fist at his chest that holds the grip; arm_shoulder = where the
 		# far arm turns (behind his apron); fist = the far hand's palm.
-		"points": {"shoulder": Vector2(297.1, 119.1), "arm_shoulder": Vector2(314.1, 118.2), "fist": Vector2(360.9, 106.6)},
+		"points": {"shoulder": Vector2(148.6, 59.5), "arm_shoulder": Vector2(157.0, 59.1), "fist": Vector2(180.4, 53.3)},
 	},
 	"player_arm": {
 		"path": "res://assets/sprites/player/pigman_arm.png", "size": Vector2(432, 72),
@@ -64,10 +64,26 @@ const SPRITES := {
 		"cut": [144, 144, 144], "recoil": [0, -4, -2],
 	},
 	# the fist at his chest, drawn over the gun's grip (origin = the pivot; it doesn't turn)
-	"player_hands": {"path": "res://assets/sprites/player/pigman_hands.png", "size": Vector2(26, 20), "scale": 0.5, "origin": Vector2(12.5, 10.7)},
+	"player_hands": {"path": "res://assets/sprites/player/pigman_hands.png", "size": Vector2(13, 10), "scale": S, "origin": Vector2(6.3, 5.4)},
 	# his far arm (origin = its shoulder): turned so its hand stays on the barrel; drawn behind his body
-	"player_forearm": {"path": "res://assets/sprites/player/pigman_forearm.png", "size": Vector2(74, 52), "scale": 0.5, "origin": Vector2(10.1, 27.1),
-		"points": {"fist": Vector2(56.9, 15.5)}},
+	"player_forearm": {"path": "res://assets/sprites/player/pigman_forearm.png", "size": Vector2(37, 26), "scale": S, "origin": Vector2(5.1, 13.6),
+		"points": {"fist": Vector2(28.4, 7.7)}},
+	# v0.9.62: the roof tanks, one look a fuel (tools/art_v4/tanks_v0962.py): a tank (a full-height
+	# slice of its four-tank assembly; valve = where the fuel line leaves) and the row's left end.
+	"roof_tank_fryer": {"path": "res://assets/sprites/rig/roof_tank_fryer.png", "size": Vector2(41, 84), "scale": 1.0, "origin": Vector2(0, 0), "points": {"valve": Vector2(20, 21)}},
+	"roof_cap_fryer": {"path": "res://assets/sprites/rig/roof_cap_fryer.png", "size": Vector2(39, 84), "scale": 1.0, "origin": Vector2(0, 0)},
+	"roof_tank_napalm": {"path": "res://assets/sprites/rig/roof_tank_napalm.png", "size": Vector2(41, 84), "scale": 1.0, "origin": Vector2(0, 0), "points": {"valve": Vector2(20, 13)}},
+	"roof_cap_napalm": {"path": "res://assets/sprites/rig/roof_cap_napalm.png", "size": Vector2(45, 84), "scale": 1.0, "origin": Vector2(0, 0)},
+	"roof_tank_lard": {"path": "res://assets/sprites/rig/roof_tank_lard.png", "size": Vector2(46, 84), "scale": 1.0, "origin": Vector2(0, 0), "points": {"valve": Vector2(23, 13)}},
+	"roof_cap_lard": {"path": "res://assets/sprites/rig/roof_cap_lard.png", "size": Vector2(45, 84), "scale": 1.0, "origin": Vector2(0, 0)},
+	"roof_tank_thermite": {"path": "res://assets/sprites/rig/roof_tank_thermite.png", "size": Vector2(50, 84), "scale": 1.0, "origin": Vector2(0, 0), "points": {"valve": Vector2(25, 13)}},
+	"roof_cap_thermite": {"path": "res://assets/sprites/rig/roof_cap_thermite.png", "size": Vector2(43, 84), "scale": 1.0, "origin": Vector2(0, 0)},
+	"roof_tank_ion": {"path": "res://assets/sprites/rig/roof_tank_ion.png", "size": Vector2(41, 84), "scale": 1.0, "origin": Vector2(0, 0), "points": {"valve": Vector2(20, 14)}},
+	"roof_cap_ion": {"path": "res://assets/sprites/rig/roof_cap_ion.png", "size": Vector2(41, 84), "scale": 1.0, "origin": Vector2(0, 0)},
+	"roof_tank_hooch": {"path": "res://assets/sprites/rig/roof_tank_hooch.png", "size": Vector2(50, 84), "scale": 1.0, "origin": Vector2(0, 0), "points": {"valve": Vector2(25, 14)}},
+	"roof_cap_hooch": {"path": "res://assets/sprites/rig/roof_cap_hooch.png", "size": Vector2(35, 84), "scale": 1.0, "origin": Vector2(0, 0)},
+	"roof_tank_rad": {"path": "res://assets/sprites/rig/roof_tank_rad.png", "size": Vector2(48, 84), "scale": 1.0, "origin": Vector2(0, 0), "points": {"valve": Vector2(24, 14)}},
+	"roof_cap_rad": {"path": "res://assets/sprites/rig/roof_cap_rad.png", "size": Vector2(42, 84), "scale": 1.0, "origin": Vector2(0, 0)},
 	# ------------------------------------------------------------- modular flamethrower parts
 	# origin = the pixel that sits on the arm's mount point. Nozzles also name the "tip" (muzzle).
 	"part_nozzle_pinhole": {"path": "res://assets/sprites/parts/nozzle_pinhole.png", "size": Vector2(39, 24), "scale": S, "origin": Vector2(0, 9), "points": {"tip": Vector2(39, 9)}},
@@ -455,14 +471,14 @@ const SPRITES := {
 	# the deck, where the pig stands on the roof; exhaust = the stack over the cab (engine smoke);
 	# tail = the tip of the rear spikes; front = the bumper.
 	# v0.8.7: from Brian's sheet (tools/art_v4/sheet_cut.py); origin = where the pig stands on the rear deck
-	# v0.9.61: the new MEAT truck (art at twice its size on screen). origin = where the pig stands on
+	# v0.9.61: the new MEAT truck (at its size on screen). origin = where the pig stands on
 	# the rear deck; sill = the serving counter's top, where the cat's paws rest.
-	"meat_truck": {"path": "res://assets/sprites/env/meat_truck.png", "size": Vector2(1118, 622), "scale": 0.5, "origin": Vector2(905.6, 145.6),
-		"points": {"exhaust": Vector2(1100.0, 169.6), "tail": Vector2(1108.8, 520.0), "front": Vector2(4.8, 600.0), "roof": Vector2(905.6, 145.6), "sill": Vector2(651.2, 415.2)}},
+	"meat_truck": {"path": "res://assets/sprites/env/meat_truck.png", "size": Vector2(559, 311), "scale": S, "origin": Vector2(452.8, 72.8),
+		"points": {"exhaust": Vector2(550.0, 84.8), "tail": Vector2(554.4, 260.0), "front": Vector2(2.4, 300.0), "roof": Vector2(452.8, 72.8), "sill": Vector2(325.6, 207.6)}},
 	# the deck's rail and banner again, drawn over the pig's feet (he stands inside the rail)
-	"meat_truck_rail": {"path": "res://assets/sprites/env/meat_truck_rail.png", "size": Vector2(254, 110), "scale": 0.5, "origin": Vector2(132.8, 76.8)},
+	"meat_truck_rail": {"path": "res://assets/sprites/env/meat_truck_rail.png", "size": Vector2(127, 55), "scale": S, "origin": Vector2(66.4, 38.4)},
 	# the chef cat in the serving window: facing front, looking aside (origin = his paws on the sill)
-	"truck_cat": {"path": "res://assets/sprites/env/truck_cat.png", "size": Vector2(222, 124), "hframes": 2, "vframes": 1, "scale": 0.5, "origin": Vector2(55.5, 124)},
+	"truck_cat": {"path": "res://assets/sprites/env/truck_cat.png", "size": Vector2(116, 64), "hframes": 2, "vframes": 1, "scale": S, "origin": Vector2(29, 64)},
 	"food_truck": {
 		"path": "res://assets/sprites/env/food_truck.png", "size": Vector2(600, 150),
 		"hframes": 2, "vframes": 1, "scale": S, "origin": Vector2(150, 147),

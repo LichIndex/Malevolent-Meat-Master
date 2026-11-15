@@ -17,14 +17,14 @@ the art stays sharp when the UI is enlarged.
 """
 import os
 import numpy as np
-from PIL import Image, ImageDraw
+from PIL import Image, ImageDraw, ImageFilter
 from scipy import ndimage
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 SRC = os.path.join(ROOT, "art_src", "pig_v0961")
 ENV = os.path.join(ROOT, "assets", "sprites", "env")
 PLAYER = os.path.join(ROOT, "assets", "sprites", "player")
-SS = 2                                # texture px per screen px
+SS = 1                                # texture px per screen px (v0.9.62: 1, drawn pixel for pixel like the gun and the mutants; 2 with smoothing came out blurred)
 
 # ---- the pig (coordinates are px of pig_hold.png / pig_stand.png, 1024 x 1024)
 PIG_H = 133.0                         # his height on screen, as before
@@ -67,7 +67,12 @@ CAT_SIDE_BOX = (370, 60, 1170, 925)
 def cut(path, tol=40, holes=False):
     """The picture with its flat backdrop made clear: everything close to the backdrop's colour and
     joined to the picture's edge goes."""
-    im = Image.open(path).convert("RGB")
+    src = Image.open(path)
+    if src.mode == "RGBA":
+        got = np.asarray(src)
+        if (got[..., 3] < 8).mean() > 0.05:        # v0.9.62: already cut out (the *_clear.png pictures)
+            return got.copy()
+    im = src.convert("RGB")
     a = np.asarray(im).astype(np.int32)
     h, w, _ = a.shape
     corners = np.concatenate([a[:12, :12].reshape(-1, 3), a[:12, -12:].reshape(-1, 3), a[-12:, :12].reshape(-1, 3), a[-12:, -12:].reshape(-1, 3)])
@@ -113,18 +118,28 @@ def drop_shadow(rgba, y_from, x_keep=None):
     return rgba
 
 
-def shrink(rgba, k):
-    """Scales an RGBA array by k with premultiplied alpha (no backdrop-coloured fringe)."""
+def shrink(rgba, k, sharp=110):
+    """Scales an RGBA array by k for drawing pixel for pixel: premultiplied Lanczos (no backdrop
+    fringe), then an unsharp mask to bring back the edges the shrink softened, and a hard edge
+    (a pixel is there or it is not), as the game's other sprites have."""
     im = Image.fromarray(rgba, "RGBA")
     w, h = max(1, round(im.width * k)), max(1, round(im.height * k))
     a = np.asarray(im).astype(np.float32) / 255.0
     pm = np.dstack([a[..., :3] * a[..., 3:4], a[..., 3]])
     chans = [Image.fromarray((pm[..., i] * 255.0).astype(np.uint8)).resize((w, h), Image.LANCZOS) for i in range(4)]
     p = np.dstack([np.asarray(c).astype(np.float32) / 255.0 for c in chans])
-    al = p[..., 3:4]
-    rgb = np.where(al > 0.004, p[..., :3] / np.maximum(al, 0.004), 0)
-    out = np.dstack([np.clip(rgb, 0, 1), np.where(al < 0.06, 0, al)])
-    return Image.fromarray((out * 255.0 + 0.5).astype(np.uint8), "RGBA")
+    al = p[..., 3]
+    rgb = np.where(al[..., None] > 0.02, p[..., :3] / np.maximum(al[..., None], 0.02), 0)
+    solid = al >= 0.5
+    if solid.any() and not solid.all():
+        # spread the figure's colours outward so sharpening at the edge has real colour to work with
+        idx = ndimage.distance_transform_edt(al < 0.35, return_distances=False, return_indices=True)
+        rgb = rgb[idx[0], idx[1]]
+    flat = Image.fromarray((np.clip(rgb, 0, 1) * 255.0 + 0.5).astype(np.uint8), "RGB")
+    if sharp > 0:
+        flat = flat.filter(ImageFilter.UnsharpMask(radius=0.9, percent=sharp, threshold=1))
+    out = np.dstack([np.asarray(flat), np.where(solid, 255, 0).astype(np.uint8)])
+    return Image.fromarray(out, "RGBA")
 
 
 def poly_mask(shape, pts):
@@ -217,7 +232,7 @@ def pig():
 
 
 def truck():
-    t = cut(os.path.join(SRC, "truck.png"), tol=34, holes=True)
+    t = cut(os.path.join(SRC, "truck_clear.png"), tol=34, holes=True)
     t[TRUCK_BOX[3]:, :, 3] = 0
     # the backdrop seen through the roof's rails: small backdrop-coloured patches above the roof line
     a = t[..., :3].astype(np.int32)
@@ -231,10 +246,10 @@ def truck():
             t[lab == i + 1, 3] = 0
     t = drop_shadow(t, 1000)
     b = TRUCK_BOX
-    whole = shrink(t[b[1]:b[3], b[0]:b[2]], TK)
+    whole = shrink(t[b[1]:b[3], b[0]:b[2]], TK, 70)
     whole.save(os.path.join(ENV, "meat_truck.png"))
     r = RAIL_BOX
-    rail = shrink(t[r[1]:r[3], r[0]:r[2]], TK)
+    rail = shrink(t[r[1]:r[3], r[0]:r[2]], TK, 70)
     rail.save(os.path.join(ENV, "meat_truck_rail.png"))
 
     def pt(p):
@@ -247,7 +262,7 @@ def truck():
 
 def cat():
     frames = []
-    for name, box in [("cat_front.png", CAT_FRONT_BOX), ("cat_side.png", CAT_SIDE_BOX)]:
+    for name, box in [("cat_front_clear.png", CAT_FRONT_BOX), ("cat_side_clear.png", CAT_SIDE_BOX)]:
         c = cut(os.path.join(SRC, name), tol=36)
         c = c[box[1]:box[3], box[0]:box[2]]
         ys, xs = np.nonzero(c[..., 3])

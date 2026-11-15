@@ -1,0 +1,82 @@
+{
+  "source_dimensions": [
+    2172,
+    724
+  ],
+  "canvas_dimensions": [
+    1448,
+    1086
+  ],
+  "common_mount_bounds": [
+    395,
+    226,
+    560,
+    209
+  ],
+  "coordinate_system": "(x,y) from top-left corner",
+  "variants": [
+    {
+      "filename": "01_deep_fry_drum.png",
+      "display_bounds": [
+        415,
+        243,
+        520,
+        192
+      ]
+    },
+    {
+      "filename": "02_bog_gas_fermenter.png",
+      "display_bounds": [
+        415,
+        243,
+        520,
+        192
+      ]
+    },
+    {
+      "filename": "03_tallow_drums.png",
+      "display_bounds": [
+        415,
+        243,
+        520,
+        192
+      ]
+    },
+    {
+      "filename": "04_crucible_furnace.png",
+      "display_bounds": [
+        415,
+        243,
+        520,
+        192
+      ]
+    },
+    {
+      "filename": "05_capacitor_stack.png",
+      "display_bounds": [
+        415,
+        243,
+        520,
+        192
+      ]
+    },
+    {
+      "filename": "06_copper_moonshine_still.png",
+      "display_bounds": [
+        415,
+        243,
+        520,
+        192
+      ]
+    },
+    {
+      "filename": "07_glow_vat.png",
+      "display_bounds": [
+        415,
+        243,
+        520,
+        192
+      ]
+    }
+  ]
+}

@@ -139,6 +139,7 @@ var _sky: ColorRect
 var _bg_scale := 1.0                  # v0.9.59: the backdrop's scale on a 1280 x 720 screen
 var _field_top := 400.0              # v0.9.60: the far edge of the field here (Balance.ARENA_TOP, or lower where a backdrop has less ground)
 var _bg_ground := 0.0                # px of flat ground along the backdrop's bottom (0: it does not say)
+const VIEW_LEFT := 140.0             # v0.9.62: px of the world left of x 0 that the view takes in
 const GROUND_FEET := 8.0             # px of painted ground kept above the far lane
 var _bg_own := false                 # this place has its own backdrop (not the old shared wasteland)
 
@@ -148,8 +149,10 @@ func _fit_view(s: Vector2) -> void:
 		return
 	var w := maxf(1280.0, s.x)
 	var h := maxf(720.0, s.y)
-	camera.position = Vector2(0, 720.0 - h)
-	Balance.SPAWN_X = maxf(Balance.SPAWN_X_BASE, w + 130.0)
+	# v0.9.62: the view sits VIEW_LEFT px further left than the field's own zero, so the roof tanks
+	# behind the pig are on screen. Nothing in the fight moves: only what is looked at.
+	camera.position = Vector2(-VIEW_LEFT, 720.0 - h)
+	Balance.SPAWN_X = maxf(Balance.SPAWN_X_BASE, w - VIEW_LEFT + 130.0)
 	if background == null or background.texture == null:     # (v0.9.57: a place with no backdrop still gets the wider field)
 		return
 	# v0.9.59: the backdrop sits with its bottom-left corner at the screen's, at its own scale; a
@@ -160,7 +163,7 @@ func _fit_view(s: Vector2) -> void:
 	background.scale = Vector2.ONE * sc
 	var tw := float(background.texture.get_width()) * sc
 	var th := float(background.texture.get_height()) * sc
-	background.position = Vector2(0, 720.0 - th)
+	background.position = Vector2(-VIEW_LEFT, 720.0 - th)
 	var need := int(ceil(w / tw)) - 1
 	while _bg_more.size() < need:
 		var b := Sprite2D.new()
@@ -193,7 +196,7 @@ func _fit_view(s: Vector2) -> void:
 			_sky.color.a = 1.0
 			background.get_parent().add_child(_sky)
 			background.get_parent().move_child(_sky, background.get_index())
-		_sky.position = Vector2(0, 720.0 - h)
+		_sky.position = Vector2(-VIEW_LEFT, 720.0 - h)
 		_sky.size = Vector2(tw * (_bg_more.size() + 1), h - th + 2.0)
 	if _sky != null:
 		_sky.visible = h > th + 0.5
@@ -272,7 +275,7 @@ func _ready() -> void:
 	# Every backdrop made so far has ground for the whole field, so the lanes are where they were.
 	set_ground(float(Art.def(bg_id).get("ground", 0)) if own else 0.0)
 	if own:
-		background.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS     # (drawn smaller than painted)
+		background.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR     # (drawn a little smaller than painted; v0.9.62: without mipmaps, which softened it)
 	background.modulate = Color.WHITE if own else Color(dest["tint"])
 	Settings.screen_resized.connect(_fit_view)       # v0.9.56: a bigger screen shows more of the field
 	_fit_view(Settings.screen_size())
@@ -1475,7 +1478,6 @@ func _add_truck_cat() -> void:
 	truck_cat.texture = Art.frame_texture("truck_cat", 0)
 	truck_cat.centered = false
 	truck_cat.offset = -Art.origin_of("truck_cat")
-	truck_cat.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	# (a child of the truck, which is drawn at half its art's size: so is he, in the art's own px)
 	truck_cat.scale = Vector2.ONE * (Art.scale_of("truck_cat") / Art.scale_of("meat_truck"))
 	truck_cat.position = _cat_spot()

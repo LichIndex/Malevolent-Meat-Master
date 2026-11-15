@@ -73,7 +73,7 @@ func _run_in() -> void:
 	add_child(run)
 	await get_tree().process_frame
 	await get_tree().process_frame
-	check(is_equal_approx(Balance.SPAWN_X, 2690.0), "a 2560-wide fight spawns mutants past its right edge (%s, screen %s)" % [Balance.SPAWN_X, Settings.screen_size()])
+	check(is_equal_approx(Balance.SPAWN_X, 2690.0 - run.VIEW_LEFT), "a 2560-wide fight spawns mutants past its right edge (%s, screen %s)" % [Balance.SPAWN_X, Settings.screen_size()])
 	var e: Enemy = load("res://scenes/enemy.tscn").instantiate() if ResourceLoader.exists("res://scenes/enemy.tscn") else null
 	if e == null:
 		for i in 1200:                              # (wait for the run's first mutant)

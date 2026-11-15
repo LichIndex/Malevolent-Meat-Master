@@ -52,7 +52,7 @@ func _ready() -> void:
 		var tw: float = bg.texture.get_width() * bg.scale.x
 		var th: float = bg.texture.get_height() * bg.scale.y
 		check(bg.texture == Art.texture("bg_" + String(case[0])) and bg.modulate == Color.WHITE, "%s: the fight shows its own backdrop, untinted" % case[0])
-		check(is_equal_approx(bg.position.x, 0.0) and is_equal_approx(bg.position.y + th, 720.0), "%s at %s: its bottom-left corner is the screen's" % [case[0], sz])
+		check(is_equal_approx(bg.position.x, -run.VIEW_LEFT) and is_equal_approx(bg.position.y + th, 720.0), "%s at %s: its bottom-left corner is the view's (v0.9.62: the view sits VIEW_LEFT px left)" % [case[0], sz])
 		check(th >= sz.y - 0.5 and tw * (run._bg_more.size() + 1) >= sz.x - 2.0, "%s at %s: it covers the screen (%d x %d, %d more beside it)" % [case[0], sz, tw, th, run._bg_more.size()])
 		check(run._sky == null or not run._sky.visible, "%s at %s: no flat sky above it" % [case[0], sz])
 		check(is_equal_approx(run._field_top, Balance.ARENA_TOP) and run.ground_top() <= run._field_top - run.GROUND_FEET + 0.01, "%s: the field keeps its lanes and they are on the painted ground (ground from y %d)" % [case[0], run.ground_top()])
