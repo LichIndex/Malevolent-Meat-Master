@@ -80,7 +80,7 @@ func _ready() -> void:
 	_best_pick = OptionButton.new()
 	_best_pick.name = "EquipBestPick"
 	_best_pick.position = Vector2(160, 6)
-	_best_pick.size = Vector2(250, 32)
+	_best_pick.size = Vector2(158, 32)
 	_best_pick.clip_text = true
 	_best_pick.fit_to_longest_item = false
 	_best_pick.focus_mode = Control.FOCUS_NONE

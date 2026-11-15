@@ -673,7 +673,7 @@ func _update_remote() -> void:
 	if rc.called != "":
 		truck = "IT STARTED THE TRUCK"
 	elif run.state == RunController.State.RUNNING and rc.on:
-		truck = (("TRUCK AT THREAT %d OR: " % int(ceil(rc.truck_at))) if rc.truck_at > 0.0 else "TRUCK: ") + GameState.remote_call_text()
+		truck = ("TRUCK AT THREAT %d" % int(ceil(rc.truck_at))) if rc.truck_at > 0.0 else ""      # (v0.9.63: the rest is on TRUCK CALL)
 	var parts := ["ATE %d CUT%s" % [rc.eaten, "" if rc.eaten == 1 else "S"]]
 	if truck != "":
 		parts.append(truck)

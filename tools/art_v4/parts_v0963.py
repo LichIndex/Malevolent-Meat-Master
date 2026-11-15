@@ -56,6 +56,7 @@ def canvas(w, h):
     return Image.new("RGBA", (w, h), (0, 0, 0, 0))
 
 
+TIP = {"bell": 77, "fan": 77, "shower": 78, "pinhole": 81, "blower": 80}
 made = {}        # id -> (image, origin, points)
 mapping = []     # (label, id)
 
@@ -72,8 +73,9 @@ def nozzle(kind, head, head_len, barrel="barrel", barrel_len=50, label=""):
     hd = to_w(cut("sheet_gun", G[head]), head_len) if head else None
     hh = max(b.height if b else 0, hd.height if hd else 0) + 2
     hh += hh % 2
-    x_head = 65 - 20                                # the head starts 20 px short of the nozzle point
-    w = (x_head + hd.width + 1) if hd else (barrel_len + 1)
+    tip = TIP[kind]                                 # where the mouth is, as far out as the old nozzle's (the pilot sits past it)
+    x_head = (tip + 2 - hd.width) if hd else 0
+    w = tip + 3
     c = canvas(w, hh)
     if b:
         c.alpha_composite(b, (0, (hh - b.height) // 2))
@@ -84,11 +86,11 @@ def nozzle(kind, head, head_len, barrel="barrel", barrel_len=50, label=""):
 
 def main():
     os.makedirs(OUT, exist_ok=True)
-    nozzle("bell", "horn", 36, label="Bell nozzle: the horn on the barrel")
-    nozzle("fan", "fan", 35, label="Fan nozzle: the flat fan on the barrel")
-    nozzle("shower", "shower", 40, label="Shower nozzle: the shower head on the barrel")
-    nozzle("pinhole", None, 0, barrel="barrel", barrel_len=84, label="Pinhole nozzle: the stepped barrel alone")
-    nozzle("blower", "horn", 44, barrel="barrel_rust", barrel_len=52, label="Blower nozzle: the rusty barrel, a bigger horn")
+    nozzle("bell", "horn", 35, barrel_len=48, label="Bell nozzle: the horn on the barrel")
+    nozzle("fan", "fan", 34, barrel_len=48, label="Fan nozzle: the flat fan on the barrel")
+    nozzle("shower", "shower", 38, barrel_len=46, label="Shower nozzle: the shower head on the barrel")
+    nozzle("pinhole", None, 0, barrel="barrel", barrel_len=83, label="Pinhole nozzle: the stepped barrel alone")
+    nozzle("blower", "horn", 42, barrel="barrel_rust", barrel_len=46, label="Blower nozzle: the rusty barrel, a bigger horn")
     # igniters: a pilot line under the barrel, its tip by the nozzle (origin and pilot point as before)
     for kind, src, tip_frac, label in [("spark", "line_spark", 0.2, "Spark igniter"), ("flare", "line_flame", 0.2, "Flare igniter"), ("arc", "line_arc", 0.25, "Arc igniter")]:
         ln = to_w(cut("sheet_gun", G[src]), 88)

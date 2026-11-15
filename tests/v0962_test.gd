@@ -54,8 +54,8 @@ func _ready() -> void:
 	pv.preview = true
 	add_child(pv)
 	pv.build({}, fuels)
-	var left: float = pv.roof_cap.position.x
-	check(pv.tank_nodes[0].position.x + Art.texture("roof_tank_ion").get_width() <= GunRig.PREVIEW_ROW_RIGHT.x + 0.01 and left > -190.0, "in a panel the row stands behind him and overlaps to fit (%d px wide)" % (GunRig.PREVIEW_ROW_RIGHT.x - left))
+	var left: float = pv.rack_frame.position.x      # (v0.9.63: a preview shows the new rack and upright tanks)
+	check(pv.tank_nodes[0].position.x + Art.texture("rack_tank_a").get_width() <= GunRig.PREVIEW_ROW_RIGHT.x + 0.01 and left > -190.0, "in a panel the row stands behind him and overlaps to fit (%d px wide)" % (GunRig.PREVIEW_ROW_RIGHT.x - left))
 	check(pv.tank_nodes[0].get_index() > pv.tank_nodes[3].get_index(), "the tank beside him is drawn over the others")
 	pv.queue_free()
 
