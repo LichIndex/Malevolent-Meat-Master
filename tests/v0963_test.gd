@@ -33,7 +33,8 @@ func _ready() -> void:
 	_calls(run)
 	run.queue_free()
 	await get_tree().process_frame
-	_equip()
+	await _equip()
+	_parts()
 	print("v0.9.63 checks: %d passed, %d failed" % [passed, failed])
 	get_tree().quit(1 if failed > 0 else 0)
 
@@ -342,3 +343,42 @@ func _equip() -> void:
 	check(G.equip_mode == "power", "changing it there changes the one setting")
 	tab.queue_free()
 	G.new_game()
+
+
+## Item 1: the new parts art, cut at its on-screen size and shown as drawn.
+func _parts() -> void:
+	var ids := ["rig_nozzle_bell", "rig_nozzle_fan", "rig_nozzle_shower", "rig_nozzle_pinhole", "rig_nozzle_blower", "rig_igniter_spark", "rig_igniter_flare", "rig_igniter_arc",
+		"rig_body", "rig_pump_turbo", "rig_shroud_cryo", "rig_shroud_radiator", "rig_shroud_tape", "rack_frame_1", "rack_frame_2", "rack_frame_3", "rack_frame_4", "rack_tank_a", "rack_tank_b", "rack_tank_c"]
+	var ok := true
+	for id in ids:
+		var d: Dictionary = Art.def(id) if Art.has_sprite(id) else {}
+		var t := Art.texture(id) if Art.has_sprite(id) else null
+		if d.is_empty() or t == null or not GunRig.as_drawn(id) or not is_equal_approx(float(d["scale"]), 1.0) or Vector2(t.get_size()) != Vector2(d["size"]):
+			ok = false
+			print("    ", id)
+	check(ok, "the twenty new sprites are cut at the size they are drawn (scale 1) and marked as drawn")
+	check(not GunRig.as_drawn("rig_pump_hand") and not GunRig.as_drawn("roof_tank_lard"), "the parts with no new drawing keep their old look")
+	var parts := {}
+	for pair in [["nozzle", "fan"], ["igniter", "flare"], ["shroud", "cryo"], ["pump", "turbo"]]:
+		for base in ItemDB.PARTS:
+			var d: Dictionary = ItemDB.PARTS[base]
+			if String(d.get("slot", "")) == pair[0] and String(d.get("art", "")).ends_with("_" + pair[1]):
+				parts[pair[0]] = {"base": base}
+				break
+	var rig := GunRig.new()
+	rig.preview = true
+	add_child(rig)
+	rig.build(parts, ["fuel_lard", "fuel_napalm", "fuel_ion"])
+	var plain := true
+	for slot in ["nozzle", "igniter", "shroud", "pump", "body"]:
+		if not rig.part_nodes.has(slot) or (rig.part_nodes[slot] as CanvasItem).material != null:
+			plain = false
+	check(plain, "on the gun they wear no tier or set tint")
+	check(rig.rack_frame != null and rig.rack_frame.texture == Art.texture("rack_frame_3") and rig.tank_nodes.size() == 3 and rig.roof_cap == null
+		and String(rig.tank_nodes[0].get_meta("art")) == "rack_tank_a", "the Loadout picture shows the new rack for three tanks with upright tanks in it")
+	rig.queue_free()
+	var fight := GunRig.new()
+	add_child(fight)
+	fight.build(parts, ["fuel_lard", "fuel_napalm", "fuel_ion"])
+	check(fight.rack_frame == null and String(fight.tank_nodes[0].get_meta("art")) == GunRig.roof_id("tank", "fuel_lard"), "in a fight the roof tanks are as they were")
+	fight.queue_free()

@@ -34,6 +34,7 @@ const BODY_STEEL := Color("5a5662")
 const TANK_BASE := Color("8a8470")         # the tanks' khaki, under their fuel's colour
 ## v0.8.7: tank 1's bottom centre beside the pig's feet (the rack's origin); the others go left.
 const RACK_AT := Vector2(-62, 0)
+const RACK_PITCH := 22.0                   # v0.9.63: px between the upright tanks in the Loadout picture's rack
 const PREVIEW_ROW_RIGHT := Vector2(-46.0, -80.0)  # the same row in a preview: behind him, on the ground
 const ROOF_ROW_RIGHT := Vector2(-93.2, -82.4)   # v0.9.62: the roof tanks' row: its right end and top, from his feet (the truck's rack)
 ## v0.9.4: each fuel style's hose: [colour, pattern] ("" ribbed, "smooth", "tape" bands, "drip").
@@ -52,6 +53,7 @@ const KINDS := {
 
 var body: AnimatedSprite2D
 var arm_back: Node2D                      # v0.9.61: the far arm's holder, under the body
+var rack_frame: Sprite2D                   # v0.9.63: the new rack in a preview (null in a fight)
 var forearm: Sprite2D                     # v0.8.7: his reaching arm (turned to keep its fist on the barrel)
 var hands: Sprite2D                       # v0.8.7: the fist at his chest, over the grip
 var arm_pivot: Node2D
@@ -112,6 +114,8 @@ func build(parts: Dictionary, tank_fuels: Array) -> void:
 	for c in get_children():
 		c.queue_free()
 	tank_nodes.clear()
+	roof_cap = null
+	rack_frame = null
 	part_nodes.clear()
 	_style_nodes.clear()
 	style_fuel = ""
@@ -124,7 +128,35 @@ func build(parts: Dictionary, tank_fuels: Array) -> void:
 	chassis.position = RACK_AT
 	_paint(chassis, part_color(parts.get("chassis", {})))
 	var roof := Art.has_sprite("roof_tank_lard")       # v0.9.62: the roof tanks have their own art
-	if roof:
+	# v0.9.63: a preview (the Loadout picture) shows the new rack: its frame for this many tanks and
+	# the upright tanks standing in it. The truck's roof tanks in a fight are as they were.
+	var rack_new := preview and roof and Art.has_sprite("rack_frame_%d" % n)
+	if rack_new:
+		var fid0 := "rack_frame_%d" % n
+		var right0 := PREVIEW_ROW_RIGHT + Vector2(0, 84.0)      # the row's right end, on the ground
+		var fw := float(Art.def(fid0)["size"].x)
+		var x0 := right0.x - fw
+		var made0 := []
+		for i in mini(n, tank_fuels.size()):
+			var fuel_id: String = tank_fuels[i]
+			if fuel_id == "":
+				continue
+			var tid := "rack_tank_%s" % ["a", "b", "c"][i % 3]
+			var t := Art.make_static(tid)
+			# tank 1 is beside him (the right end); the rest step left, RACK_PITCH apart
+			t.position = Vector2(right0.x - 3.0 - float(Art.def(tid)["size"].x) - RACK_PITCH * i, right0.y - 3.0)
+			t.set_meta("index", i)
+			t.set_meta("fuel", fuel_id)
+			t.set_meta("art", tid)
+			made0.append(t)
+			tank_nodes.append(t)
+		for k in range(made0.size() - 1, -1, -1):
+			add_child(made0[k])
+		rack_frame = Art.make_static(fid0)
+		rack_frame.position = Vector2(x0, right0.y)
+		add_child(rack_frame)
+		chassis.visible = false
+	elif roof:
 		# One tank a fuel, each in its fuel's own look, lined up from beside him leftward along the
 		# truck's roof rack, with the left end (pipes and gauge) of the last one's fuel on the row's end.
 		# In a preview (no truck under him) the row stands on the ground behind him and the tanks
@@ -159,7 +191,7 @@ func build(parts: Dictionary, tank_fuels: Array) -> void:
 			add_child(made[k])
 		chassis.visible = false                        # (the old rack: kept for what reads it, not drawn)
 	for i in range(mini(n, tank_fuels.size()) - 1, -1, -1):
-		if roof:
+		if roof or rack_new:
 			break
 		var fid: String = tank_fuels[i]
 		if fid == "":
@@ -259,22 +291,31 @@ func _build_gun(parts: Dictionary) -> String:
 	_part(parts, "nozzle", nid, noz_at)
 	var grip := Art.make_static("rig_body")
 	grip.position = at
-	_paint(grip, BODY_STEEL)
+	if not as_drawn("rig_body"):
+		_paint(grip, BODY_STEEL)
 	gun.add_child(grip)
 	part_nodes["body"] = grip
-	_style_nodes["body"] = _style_slot(grip, Vector2.ZERO)
+	if not as_drawn("rig_body"):                     # (v0.9.63: a part shown as drawn wears no fuel style over it)
+		_style_nodes["body"] = _style_slot(grip, Vector2.ZERO)
 	_hose_in = at + Art.point("rig_body", "hose_in")
 	if _has(parts, "shroud"):
 		_part(parts, "shroud", "rig_shroud_%s" % _kind(parts["shroud"], "shroud"), at)
-		_style_nodes["shroud"] = _style_slot(part_nodes["shroud"], Vector2.ZERO)
+		if not as_drawn("rig_shroud_%s" % _kind(parts["shroud"], "shroud")):
+			_style_nodes["shroud"] = _style_slot(part_nodes["shroud"], Vector2.ZERO)
 	if _has(parts, "igniter"):
 		var iid := "rig_igniter_%s" % _kind(parts["igniter"], "igniter")
-		_style_nodes["pilot"] = _style_slot(part_nodes["igniter"], Art.point(iid, "pilot"))
+		if not as_drawn(iid):
+			_style_nodes["pilot"] = _style_slot(part_nodes["igniter"], Art.point(iid, "pilot"))
 	if _has(parts, "pump"):
 		var pid := "rig_pump_%s" % _kind(parts["pump"], "pump")
 		_part(parts, "pump", pid, at)
 		_hose_in = at + Art.point(pid, "hose_in")
 	return nid
+
+
+## v0.9.63: a sprite shown as it was drawn, not recoloured to its part's tier or set ("drawn" in data/rig_art.gd).
+static func as_drawn(id: String) -> bool:
+	return Art.has_sprite(id) and bool(Art.def(id).get("drawn", false))
 
 
 func _has(parts: Dictionary, slot: String) -> bool:
@@ -294,7 +335,8 @@ func _kind(pd: Dictionary, slot: String) -> String:
 func _part(parts: Dictionary, slot: String, id: String, pos: Vector2) -> void:
 	var spr := Art.make_static(id)
 	spr.position = pos
-	_paint(spr, part_color(parts.get(slot, {})))
+	if not as_drawn(id):                             # v0.9.63: the new parts are shown as drawn (steel and rust)
+		_paint(spr, part_color(parts.get(slot, {})))
 	gun.add_child(spr)
 	part_nodes[slot] = spr
 

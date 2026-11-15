@@ -282,8 +282,11 @@ func _slot_color(slot: int) -> Color:
 # ------------------------------------------------------------------ building
 func _build() -> void:
 	for c in get_children():
+		remove_child(c)              # (v0.9.63: out of the tree at once, so an old layer never draws again on its way out)
 		c.queue_free()
 	if _scorch_view:
+		if _scorch_view.get_parent():
+			_scorch_view.get_parent().remove_child(_scorch_view)
 		_scorch_view.queue_free()
 		_scorch_view = null
 	_fuel = null
