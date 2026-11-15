@@ -28,6 +28,13 @@ extends RefCounted
 ##    vents fast was pinned at 100% heat at half flow, burning its own armor, with a boss at the truck.
 ## Measured and left alone (no gain): weighting elites and bosses, an earlier heat resume, swapping tanks
 ## sooner, smaller reloads, banking fuel for a boss, bigger panic bursts, never pushing the heat.
+## v0.9.64 (the Shoggoth after the waves rework, lab pilot0964, about 2,600 runs):
+##  - it swaps tanks to set fuel reactions off: a tank counts for more by the share of the mutants in reach it
+##    would react on (burning with another fuel, last hit by another), at most every 2 s. Plain two-tank kits
+##    went from 15 reactions a minute to 43 and held +0.3 threat; the juggler builds +0.3.
+## Measured again under the new waves and left alone (no gain): judging a mutant by its turn on the bite clock,
+## weighting the next to bite, firing on dying mutants, a shorter panic distance, banking fuel for a boss,
+## treating a boss in reach as a panic.
 ## Call step() every frame from a node that processes before the run.
 ## Every knob can be overridden per job ("bot": {"heat_stop": 0.95, ...}).
 
@@ -66,6 +73,13 @@ var redline_edge := 0.08             # ...the calm cycle wins unless the redline
 var boss_bank := 0.0                 # with a boss on its way (not yet in reach), hold fire until the tank is this full
 var boss_push := false               # a boss in reach is a panic: the heat is pushed and the reload is cut short
 var panic_live := false              # only a mutant that isn't already done for (or stunned) is a panic
+
+## v0.9.64 (the Shoggoth after the waves rework): knobs for the bite clock and for fuel reactions.
+var pile_aware := false              # a mutant has until its TURN to bite (its walk, then the queue at the truck), not just its walk
+var bite_w := 0.0                    # extra urgency for a mutant at the truck, shared out by its place in the queue (the next to bite gets it all)
+var react_bonus := 3.0               # a tank is worth this much more per share of the mutants in reach it would set a reaction off on (0: reactions are ignored, as before v0.9.64)
+var react_cd := 2.0                  # ...and a swap made for a reaction may follow the last swap this soon (s). Lab pilot0964: 2 s beat 1 s and 0.5 s (a swap is 0.4 s of no fire)
+var rotate := 0.0                    # (lab only) swap to the next tank every this many seconds, whatever is out there
 
 var run: RunController
 var _aim_t := 0.0
@@ -266,6 +280,8 @@ func _urgency(e: Enemy) -> float:
 	var w := 1.0 + 3.0 * clampf(1.0 - d / 700.0, 0.0, 1.0)
 	if d < panic_dist:
 		w += 10.0
+	if bite_w > 0.0 and e.at_truck:
+		w += bite_w / float(1 + maxi(0, run._pile.find(e)))
 	if _doomed_ids.has(e.get_instance_id()):
 		if doomed_w <= 0.0 or not _flush:
 			return 0.0
@@ -301,7 +317,7 @@ func _doomed(e: Enemy) -> bool:
 		return false
 	var spd := maxf(1.0, e.speed * (1.0 - clampf(e.slow, 0.0, 0.8)))
 	var now := e.local_clock(run.clock)
-	var until := now + minf(e.position.distance_to(e.target) / spd, 30.0) * doom_frac
+	var until := now + minf((_time_to_bite(e, spd) if pile_aware else e.position.distance_to(e.target) / spd), 30.0) * doom_frac
 	var tanks: Array = run.lo["tanks"]
 	var share := 0.0
 	for key in e.burns:
@@ -316,6 +332,41 @@ func _doomed(e: Enemy) -> bool:
 			return true
 		share += b.pending_damage(now, until) / eff_hp
 	return share >= 1.05
+
+
+## v0.9.64: seconds until this mutant can take a heart: its walk to the truck, its half second there, and
+## every turn in front of it on the bite clock (Balance.BITE_EVERY apart).
+func _time_to_bite(e: Enemy, spd: float) -> float:
+	var walk := 0.0 if e.at_truck else e.position.distance_to(e.target) / spd
+	var own := e.bite_wait if e.at_truck else walk + Balance.BITE_WINDUP
+	var idx := run._pile.find(e) if e.at_truck else run._pile.size()
+	return maxf(own, run._bite_t + float(maxi(0, idx)) * Balance.BITE_EVERY)
+
+
+## v0.9.64: the share (by urgency) of the mutants in reach that tank `i` would set a reaction off on: ones
+## burning with another fuel, whose last stacks were not this tank's fuel.
+func _react_share(th: Flamethrower, i: int) -> float:
+	var fuel := String(th.tanks[i].get("fuel", ""))
+	if fuel == "" or run.reactions == null or not run.reactions.on():
+		return 0.0
+	var origin := run.player.muzzle_position()
+	var reach: float = run.lo["range"]
+	var all := 0.0
+	var hit := 0.0
+	for e in run.enemies:
+		if e.dead:
+			continue
+		if ((e.position + e.hit_offset) - origin).length() > reach + e.radius:
+			continue
+		var w := maxf(0.05, _urgency(e))
+		all += w
+		if e.last_fuel == "" or e.last_fuel == fuel:
+			continue
+		for k in e.burns:
+			if (e.burns[k] as BurnStacks).stack_count > 0 and run.reactions.fuel_of(int(k)) != fuel:
+				hit += w
+				break
+	return hit / all if all > 0.0 else 0.0
 
 
 func _nearest_dist() -> float:
@@ -409,7 +460,19 @@ func _tank_value(prof: Dictionary) -> float:
 
 
 func _choose_tank(th: Flamethrower) -> void:
-	if _swap_cd > 0.0 or th.swap_t > 0.0:
+	if th.swap_t > 0.0:
+		return
+	if rotate > 0.0 and th.tanks.size() > 1:                # (lab only: a blind rotation, to measure against)
+		if _swap_cd <= swap_cooldown - rotate and th.firing:
+			var nxt: int = (th.active + 1) % th.tanks.size()
+			if float(th.fuel[nxt]) >= float(th.tanks[nxt]["capacity"]) * 0.25:
+				th.swap_to(nxt)
+				swaps += 1
+				_swap_cd = swap_cooldown
+		return
+	# v0.9.64: a swap that sets reactions off may come sooner than the usual cooldown
+	var for_react := react_bonus > 0.0 and _swap_cd <= swap_cooldown - react_cd
+	if _swap_cd > 0.0 and not for_react:
 		return
 	if th.xr != null and th.xr.bot_alternate() and th.tanks.size() > 1:      # LAB (exotics0940): a rule pays for alternating
 		var other: int = (th.active + 1) % th.tanks.size()
@@ -429,6 +492,13 @@ func _choose_tank(th: Flamethrower) -> void:
 		if float(th.fuel[i]) < cap * 0.25:
 			continue
 		var v: float = _tank_value(th.tanks[i]) * (th.xr.bot_value(i) if th.xr != null else 1.0)
+		if react_bonus > 0.0:
+			var rs := _react_share(th, i)
+			if _swap_cd > 0.0 and rs <= 0.0:
+				continue                         # inside the usual cooldown only a reaction earns a swap
+			v *= 1.0 + react_bonus * rs
+		elif _swap_cd > 0.0:
+			continue
 		if v > best_v * gain:
 			best_v = v
 			best = i

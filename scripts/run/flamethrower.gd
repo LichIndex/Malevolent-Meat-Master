@@ -24,6 +24,10 @@ var active := 0
 var flow := 8.0
 var cone_deg := 24.0
 var range_px := 500.0
+## v0.9.63.1: this node rides the pig's arm, and the pig is drawn 1/FIELD the field's size (pixel for
+## pixel), so anything here that shows the range (the cone's outline, the old particle flame, its glow)
+## is drawn FIELD times bigger to land where the cone really reaches.
+const FX := Balance.FIELD
 var heat := 0.0
 var heat_cap := 100.0
 var cool := 25.0
@@ -207,8 +211,8 @@ func _ready() -> void:
 
 	_glow = Art.make_static("fx_glow")
 	_glow.material = add
-	_glow.position = Vector2(range_px * 0.35, 0)
-	_glow.scale = Vector2(range_px / 40.0, maxf(2.5, range_px * tan(deg_to_rad(cone_deg * 0.5)) / 18.0))
+	_glow.position = Vector2(range_px * FX * 0.35, 0)
+	_glow.scale = Vector2(range_px * FX / 40.0, maxf(2.5, range_px * FX * tan(deg_to_rad(cone_deg * 0.5)) / 18.0))
 	_glow.modulate = Color(1.0, 0.5, 0.15, 0.0)
 	add_child(_glow)
 
@@ -220,10 +224,10 @@ func _ready() -> void:
 	_smoke.emitting = false
 	_smoke.direction = Vector2.RIGHT
 	_smoke.spread = cone_deg * 0.5
-	_smoke.initial_velocity_min = range_px * 0.35
-	_smoke.initial_velocity_max = range_px * 0.6
-	_smoke.damping_min = range_px * 0.2
-	_smoke.damping_max = range_px * 0.3
+	_smoke.initial_velocity_min = range_px * FX * 0.35
+	_smoke.initial_velocity_max = range_px * FX * 0.6
+	_smoke.damping_min = range_px * FX * 0.2
+	_smoke.damping_max = range_px * FX * 0.3
 	_smoke.gravity = Vector2(0, -50)
 	_smoke.scale_amount_min = 3.0
 	_smoke.scale_amount_max = 5.5
@@ -248,7 +252,7 @@ func _ready() -> void:
 	_flames.gravity = Vector2(0, -70)
 	_flames.emission_shape = CPUParticles2D.EMISSION_SHAPE_SPHERE
 	_flames.emission_sphere_radius = 4.0
-	var v := range_px / _flames.lifetime
+	var v := range_px * FX / _flames.lifetime
 	_flames.initial_velocity_min = v * 0.72
 	_flames.initial_velocity_max = v * 1.0
 	_flames.angle_min = -180.0
@@ -643,20 +647,21 @@ func _draw() -> void:
 	if not enabled or tanks.is_empty():
 		return
 	var half := deg_to_rad(cone_deg * 0.5)
+	var reach := range_px * FX               # v0.9.63.1: the outline is drawn on the pig, who is 1/FIELD the field's size
 	var tint: Color = profile()["color"]
 	var fill_a := (0.03 if RunController.live_fire else 0.10) if firing else 0.035
 	var fill := Color(tint.r, tint.g * 0.7, tint.b * 0.4, fill_a)
 	var edge := Color(tint.r, tint.g, tint.b * 0.7, 0.45 if firing else 0.22)
 	if cone_deg >= 359.0:                      # Backdraft Ring: a full circle around the pig
-		draw_circle(Vector2.ZERO, range_px, fill)
-		draw_arc(Vector2.ZERO, range_px, 0.0, TAU, 48, edge, 2.0)
+		draw_circle(Vector2.ZERO, reach, fill)
+		draw_arc(Vector2.ZERO, reach, 0.0, TAU, 48, edge, 2.0)
 		return
 	var pts := PackedVector2Array([Vector2.ZERO])
 	var steps := 18
 	for i in steps + 1:
 		var a := -half + (2.0 * half) * i / steps
-		pts.append(Vector2.from_angle(a) * range_px)
+		pts.append(Vector2.from_angle(a) * reach)
 	draw_colored_polygon(pts, fill)
-	draw_dashed_line(Vector2.ZERO, Vector2.from_angle(-half) * range_px, edge, 2.0, 8.0)
-	draw_dashed_line(Vector2.ZERO, Vector2.from_angle(half) * range_px, edge, 2.0, 8.0)
-	draw_arc(Vector2.ZERO, range_px, -half, half, steps, edge, 2.0)
+	draw_dashed_line(Vector2.ZERO, Vector2.from_angle(-half) * reach, edge, 2.0, 8.0)
+	draw_dashed_line(Vector2.ZERO, Vector2.from_angle(half) * reach, edge, 2.0, 8.0)
+	draw_arc(Vector2.ZERO, reach, -half, half, steps, edge, 2.0)
