@@ -935,8 +935,10 @@ func _runs(kit: PanelKit) -> void:
 		var sb := _btn("-" if step < 0 else "+", "Truck%s" % ("Minus" if step < 0 else "Plus"), func(): G.cycle_remote_truck(step), 40)
 		sb.disabled = (step < 0 and at <= 0) or (step > 0 and at >= ch.size() - 1)
 		trow.add_child(sb)
-	_small(kit, "THE SHOGGOTH AIMS, BURNS, VENTS AND SWAPS TANKS, AND STARTS THE TRUCK AT THAT THREAT OR WHEN THE PIG IS DOWN TO THIS MANY HP:", UITheme.TEXT_DIM)
-	_choices(kit, "RemoteHurt", "hurt_", G.REMOTE_HURTS.map(func(h): return [str(h), "%d HP" % h]), str(G.remote_hurt), func(v: String): G.set_remote_hurt(int(v)))      # v0.9.38: was 5, fixed
+	_small(kit, "THE SHOGGOTH AIMS, BURNS, VENTS AND SWAPS TANKS. IT STARTS THE TRUCK AT THAT THREAT, OR WHEN ANY OF THESE THAT IS ON HAPPENS:", UITheme.TEXT_DIM)
+	var calls := RemoteCallRows.new()                    # v0.9.63: four conditions, each on or off (it was one HP number)
+	calls.name = "RemoteCalls"
+	kit.add_child(calls)
 	if _no_eightball(kit):
 		return
 	var eb := G.eightball
@@ -1112,6 +1114,14 @@ func _workshop(kit: PanelKit) -> void:
 	var wl := _small(kit, ("IT DRESSES YOU FOR: %s (WEAR, ON THE BUILD'S GOAL)." % String(BuildAds.get_ad(String(wo["ad"])).get("product", "")).to_upper()) if not wo.is_empty()
 		else "IT DOESN'T TOUCH YOUR KIT: NO BUILD IS MARKED WEAR. AN ORDER'S PARTS ARE LOCKED AND KEPT IN ITS SAVED LOADOUT.", UITheme.TEXT if not wo.is_empty() else UITheme.TEXT_DIM)
 	wl.name = "EightBallWear"
+	# v0.9.63: the one EQUIP BEST setting, the same picker as beside the Loadout tab's button
+	var erow := HBoxContainer.new()
+	erow.name = "EquipBestRow"
+	kit.add_child(erow)
+	erow.add_child(UITheme.label("EQUIP BEST PUTS ON:", 15, UITheme.TEXT))
+	var modes := G.equip_modes()
+	var ep := _option("EquipBestPick", modes.map(func(m): return String(m[1])), maxi(0, modes.map(func(m): return String(m[0])).find(G.equip_mode)), func(i: int): G.set_equip_mode(String(modes[i][0])))
+	erow.add_child(ep)
 	_switch(kit, "EightBallTemper", "TEMPER WORN PARTS (LEAST TEMPERED FIRST, BEFORE EACH RUN)", bool(eb.get("temper", false)), func(): G.set_eightball_temper(not bool(G.eightball.get("temper", false))),
 		"On: before each 8-Ball run it tempers the Malevolent T4 and T5 parts you wear, the least tempered first, while it can pay without going under the reserve. Tempered so far: %d." % int(eb.get("tempered", 0)))
 	# v0.9.46: SCRAP WHAT NO ORDER WANTS is a ready-made loot filter (NO ORDER WANTS); this is a shortcut that

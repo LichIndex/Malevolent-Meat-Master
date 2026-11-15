@@ -123,7 +123,21 @@ var _crew_back := 0                  # cats that came home this advance_time
 
 # v0.7.3: Shoggoth Remote Control (see scripts/run/shoggoth_remote.gd)
 var remote_on := false               # start runs with the Shoggoth driving
-var remote_hurt := 5                 # v0.9.38: the Shoggoth starts the truck at this many HP or fewer (3, 5, 10, 20)
+## v0.9.63: when the Shoggoth starts the truck besides the threat: any one of these that is on. "any": the
+## pig lost any HP or armor heart; "hp": HP at or under hp_at; "armor": armor hearts at or under armor_at;
+## "boss": a boss it will not stop before the boss stops the pig (see ShoggothRemote.boss_lost).
+var remote_call := {"any": false, "hp": true, "hp_at": 5, "armor": false, "armor_at": 0, "boss": true}
+const REMOTE_CALL_RANGE := {"hp_at": [1, 30], "armor_at": [0, 10]}
+var remote_hurt: int:                 # v0.9.38's one HP number: now remote_call's hp_at (kept under its old name)
+	get:
+		return int(remote_call["hp_at"])
+	set(v):
+		remote_call["hp_at"] = int(v)
+## v0.9.63: what EQUIP BEST puts on (the picker beside the button on the Loadout tab; the 8-BALL tab shows
+## the same one): "order" the 8-Ball's current order, or the most power when there is none (as it always
+## was); "power" the most power; "place" the most power and the fuels for the place about to be fought;
+## "build:<ad id>" a Showroom build; "loadout:<name>" a saved loadout.
+var equip_mode := "order"
 var remote_truck := -1.0             # when it starts the truck: -1 AUTO, 0 only when hurt, N at threat N
 
 # v0.7.5: the chef cat (Production > Kitchen > CHEF): brews and sauces for a cut of meat sales
@@ -411,6 +425,8 @@ func _reset_state() -> void:
 	next_crew_id = 1
 	remote_on = false
 	remote_truck = -1.0
+	equip_mode = "order"
+	remote_call = {"any": false, "hp": true, "hp_at": Balance.REMOTE_HURT_HP, "armor": false, "armor_at": 0, "boss": true}
 	chef = {}
 	_chef_acc = 0.0
 	_sale_acc = 0.0
@@ -463,7 +479,7 @@ func save_game() -> void:
 		"custom_ads": custom_ads, "next_custom": next_custom, "showroom": showroom, "showroom_seen": showroom_seen,
 		"target_pick": target_pick, "board": board,
 		"crew": crew, "next_crew_id": next_crew_id,
-		"remote_on": remote_on, "remote_truck": remote_truck, "remote_hurt": remote_hurt,
+		"remote_on": remote_on, "remote_truck": remote_truck, "remote_hurt": remote_hurt, "remote_call": remote_call, "equip_mode": equip_mode,
 		"chef": chef, "chef_acc": _chef_acc, "sale_acc": _sale_acc,
 		"eightball": eightball, "start_dial": start_dial, "run_mutator": run_mutator,
 		"favor": favor, "exotic_blueprints": exotic_blueprints, "exo_mats": exo_mats, "affix_ver": AFFIX_VER, "econ_ver": ECON_VER, "meat_farm": meat_farm,
@@ -1071,6 +1087,14 @@ func _load_data(d: Dictionary) -> bool:
 	remote_on = bool(d.get("remote_on", false))
 	remote_truck = clampf(float(d.get("remote_truck", -1.0)), -1.0, 99.0)
 	remote_hurt = int(d.get("remote_hurt", Balance.REMOTE_HURT_HP)) if REMOTE_HURTS.has(int(d.get("remote_hurt", Balance.REMOTE_HURT_HP))) else Balance.REMOTE_HURT_HP
+	equip_mode = str(d.get("equip_mode", "order"))
+	# v0.9.63: the four call conditions (an older save had only the HP number)
+	remote_call = {"any": false, "hp": true, "hp_at": int(remote_call["hp_at"]), "armor": false, "armor_at": 0, "boss": true}
+	var rc0 = d.get("remote_call", {})
+	if rc0 is Dictionary:
+		for k in remote_call:
+			if rc0.has(k):
+				remote_call[k] = clampi(int(rc0[k]), int(REMOTE_CALL_RANGE[k][0]), int(REMOTE_CALL_RANGE[k][1])) if REMOTE_CALL_RANGE.has(k) else bool(rc0[k])
 	chef = _sanitize_chef(d.get("chef", {}))
 	_chef_acc = clampf(float(d.get("chef_acc", 0.0)), 0.0, 1.0)
 	_sale_acc = clampf(float(d.get("sale_acc", 0.0)), 0.0, 1.0)
@@ -5230,6 +5254,10 @@ func set_wear(ad_id: String) -> void:
 		return
 	eightball["wear"] = ad_id
 	eightball["auto_equip"] = false
+	if ad_id != "":                                  # v0.9.63: the one setting: EQUIP BEST follows the mark
+		equip_mode = "build:" + ad_id
+	elif equip_mode.begins_with("build:"):
+		equip_mode = "order"
 	_note("EIGHTBALL", ("WEAR: %s" % String(BuildAds.get_ad(ad_id).get("product", ad_id))) if ad_id != "" else "WEAR: no build (the kit is yours)")
 	var w := wear_order()
 	if not w.is_empty():
@@ -5980,14 +6008,77 @@ func _apply_plan(plan: Dictionary, why: String, only_uids: Array = []) -> Array:
 ## or none: the most power for you, the best free parts for a cat). Every button that dressed somebody
 ## (EQUIP BEST, PUT IT ON, WEAR ITS ORDER, BEST FREE PARTS) calls this.
 func equip_best(for_id := 0, ad: Dictionary = {}) -> Dictionary:
-	if ad.is_empty():
-		ad = BuildAds.get_ad(String(order_of(for_id).get("ad", "")))
 	if for_id > 0:                                   # v0.9.29: cats wear no parts; nothing to dress
 		return {"on": [], "ad": "", "held": ""}
+	# v0.9.63: with no build named, the picker's choice decides (equip_mode)
+	var mode := equip_mode if ad.is_empty() else ""
+	if mode.begins_with("loadout:"):
+		var li := _loadout_named(mode.trim_prefix("loadout:"))
+		if li >= 0:
+			var p0 := kit_power(compute_loadout())
+			var eq0 := equipped.duplicate()
+			apply_loadout(li)
+			var changed := []
+			for slot in equipped:
+				if int(equipped[slot]) != int(eq0.get(slot, 0)) and not find_item(int(equipped[slot])).is_empty():
+					changed.append(item_name(find_item(int(equipped[slot]))))
+			return {"on": changed, "before": p0, "after": kit_power(compute_loadout()), "ad": str(loadouts[li].get("name", "")), "held": ""}
+	if mode.begins_with("build:"):
+		ad = BuildAds.get_ad(mode.trim_prefix("build:"))
+	elif mode == "order" or (ad.is_empty() and mode == ""):
+		ad = BuildAds.get_ad(String(order_of(for_id).get("ad", "")))
 	var plan := plan_for_ad(ad) if not ad.is_empty() else plan_best_power()
 	var on := _apply_plan(plan, "equip best" + (" for " + String(ad["product"]) if not ad.is_empty() else ""))
+	if mode == "place":                              # the fuels that suit the place too
+		auto_fuels(destination)
 	return {"on": on, "before": float(plan["before"]), "after": kit_power(compute_loadout()), "ad": ad.get("product", ""),
 		"held": held_warning(ad, 0)}
+
+
+## v0.9.63: the picker's choices, [[id, label], ...]: the three rules, every Showroom build shown now or on
+## order, and every saved loadout. The current choice is always among them.
+func equip_modes() -> Array:
+	var out := [["order", "THE 8-BALL'S ORDER (ELSE MOST POWER)"], ["power", "MOST POWER"],
+		["place", "BEST FOR %s" % String(WorldDB.DESTINATIONS.get(destination, {}).get("name", "THE PLACE")).to_upper()]]
+	var seen := {}
+	var ids: Array = showroom.duplicate()
+	for o in goals():
+		if goal_kind(o) == "gear" and int(o.get("for", 0)) == 0:
+			ids.append(String(o.get("ad", "")))
+	if equip_mode.begins_with("build:"):
+		ids.append(equip_mode.trim_prefix("build:"))
+	for id in ids:
+		var ad := BuildAds.get_ad(String(id))
+		if ad.is_empty() or seen.has(id):
+			continue
+		seen[id] = true
+		out.append(["build:" + String(id), "BUILD: " + String(ad["product"]).to_upper()])
+	for l in loadouts:
+		out.append(["loadout:" + str(l.get("name", "")), "LOADOUT: " + str(l.get("name", "")).to_upper()])
+	return out
+
+
+## Pick what EQUIP BEST puts on. It is the one setting: a build picked here becomes the build the 8-Ball
+## dresses you for (WEAR) when it is on the 8-Ball's list, and any other choice clears that mark.
+func set_equip_mode(id: String) -> void:
+	equip_mode = id
+	if not eightball.is_empty():
+		var ad_id := id.trim_prefix("build:") if id.begins_with("build:") else ""
+		var listed := false
+		for o in goals():
+			if goal_kind(o) == "gear" and int(o.get("for", 0)) == 0 and String(o.get("ad", "")) == ad_id:
+				listed = true
+		eightball["wear"] = ad_id if listed else ""
+		eightball["auto_equip"] = false
+	_note("EQUIP", "equip best: " + equip_mode_text())
+	_commit()
+
+
+func equip_mode_text() -> String:
+	for m in equip_modes():
+		if String(m[0]) == equip_mode:
+			return String(m[1])
+	return "MOST POWER"
 
 
 ## v0.7.12: whether a part belongs in an ad's box: its keystone, its exotic upgrade, a piece of its
@@ -9149,6 +9240,8 @@ func set_remote_hurt(hp: int) -> void:
 	if not REMOTE_HURTS.has(hp):
 		return
 	remote_hurt = hp
+	remote_call["hp"] = true
+	remote_call["hp_at"] = hp
 	_note("REMOTE", "starts the truck at %d HP" % hp)
 	_commit()
 
@@ -9169,6 +9262,32 @@ func remote_auto_threat(dest: String = "") -> float:
 		dest = destination
 	var power := kit_power(compute_loadout())
 	return maxf(2.0, hold_for_power(power, dest, true) - Balance.REMOTE_AUTO_MARGIN)
+
+
+## v0.9.63: one of the Shoggoth's call conditions (a switch, or hp_at / armor_at's number).
+func set_remote_call(key: String, v) -> void:
+	if not remote_call.has(key):
+		return
+	if REMOTE_CALL_RANGE.has(key):
+		remote_call[key] = clampi(int(v), int(REMOTE_CALL_RANGE[key][0]), int(REMOTE_CALL_RANGE[key][1]))
+	else:
+		remote_call[key] = bool(v)
+	_note("REMOTE", "truck call: " + remote_call_text())
+	_commit()
+
+
+## "HURT AT ALL · 5 HP · 1 ARMOR · A LOST BOSS FIGHT", or "NEVER FOR ITS HEALTH".
+func remote_call_text() -> String:
+	var parts := PackedStringArray()
+	if bool(remote_call["any"]):
+		parts.append("HURT AT ALL")
+	if bool(remote_call["hp"]):
+		parts.append("%d HP LEFT" % int(remote_call["hp_at"]))
+	if bool(remote_call["armor"]):
+		parts.append("%d ARMOR LEFT" % int(remote_call["armor_at"]))
+	if bool(remote_call["boss"]):
+		parts.append("A LOST BOSS FIGHT")
+	return " · ".join(parts) if not parts.is_empty() else "NEVER FOR ITS HEALTH"
 
 
 func remote_truck_text(dest: String = "") -> String:

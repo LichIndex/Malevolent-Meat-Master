@@ -4,7 +4,7 @@ extends Node
 ## the flame covers the most urgent mutants, fires only at mutants that aren't already done
 ## for, vents before the heat warning, picks the tank that does most to what's coming and
 ## swaps when one runs dry (the balance lab's pilot, LabBot, the same rules every build is
-## measured with). It starts the truck when the pig is hurt (your setting), at the threat you chose
+## measured with). It starts the truck when the pig is hurt (v0.9.63: four conditions you switch on and off), at the threat you chose
 ## (AUTO: a couple of levels under what the kit holds there), or (v0.9.43) for a boss it is not going
 ## to kill before the boss kills the pig, while the truck can still make it.
 ##
@@ -103,9 +103,10 @@ func _process(delta: float) -> void:
 	_watch_boss(delta)
 	if run.state == RunController.State.RUNNING:
 		var why := ""
-		if hurt():                                    # v0.9.38: a setting (3, 5, 10 or 20 HP)
-			why = "hurt (%d HP)" % p.hp
-		elif boss_lost():                             # v0.9.43: a boss it can't kill before the boss kills the pig
+		var hw := hurt_why()                          # v0.9.63: the call conditions that are switched on
+		if hw != "":
+			why = hw
+		elif bool(GameState.remote_call.get("boss", true)) and boss_lost():      # v0.9.43: a boss it can't kill before the boss kills the pig
 			why = "a boss it can't stop"
 		elif truck_at > 0.0 and run.threat >= truck_at:
 			why = "threat %.1f reached" % run.threat
@@ -114,16 +115,31 @@ func _process(delta: float) -> void:
 			if run.run_log:
 				run.run_log.remote_truck(why)
 			run.start_extraction()
-			if hurt() or why == "a boss it can't stop":
+			if hw != "" or why == "a boss it can't stop":
 				run.quiet_exit()                       # v0.9.25: a hurt call goes quietly (no horn wave for a pig on its last legs)
 			run._banner("THE SHOGGOTH STARTS THE TRUCK!" + (" QUIETLY." if run.extract_quiet else ""), Color("8fe06a"), 2.0)
 
 
-## v0.9.43: hurt means hurt. A setting at or above the pig's full health (10 HP on a pig with 10) used to start
-## the truck in the first second of every run; now the pig has to have lost something.
-func hurt() -> bool:
+## v0.9.63: why the pig's state starts the truck now ("" = it doesn't): the first of the call
+## conditions switched on (GameState.remote_call) that holds. Hurt means hurt (v0.9.43): a number at
+## or above what the pig started with does nothing until it has lost something.
+func hurt_why() -> String:
 	var p := run.player
-	return p.hp < p.hp_max and p.hp <= GameState.remote_hurt
+	var c: Dictionary = GameState.remote_call
+	var hp_lost := p.hp < p.hp_max
+	var armor_lost := p.temp_max >= 1.0 and p.temp_hp < p.temp_max - 0.01
+	var hearts := int(floor(p.temp_hp + 0.001))
+	if bool(c.get("any", false)) and (hp_lost or armor_lost):
+		return "hurt (%d HP, %d armor)" % [p.hp, hearts]
+	if bool(c.get("hp", false)) and hp_lost and p.hp <= int(c.get("hp_at", 5)):
+		return "hurt (%d HP)" % p.hp
+	if bool(c.get("armor", false)) and armor_lost and hearts <= int(c.get("armor_at", 0)):
+		return "armor down (%d left)" % hearts
+	return ""
+
+
+func hurt() -> bool:
+	return hurt_why() != ""
 
 
 func _boss_pools(b: Enemy) -> float:

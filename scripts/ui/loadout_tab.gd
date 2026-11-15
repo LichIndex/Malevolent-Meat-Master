@@ -54,6 +54,7 @@ var _lo_confirm := -1                # loadout waiting for a second DELETE press
 var _import_code := ""               # a pasted build code being shown as a wishlist
 var _best: Button                    # v0.7.12: EQUIP BEST
 var _best_for: Label
+var _best_pick: OptionButton          # v0.9.63: what EQUIP BEST puts on
 
 
 func _ready() -> void:
@@ -75,6 +76,21 @@ func _ready() -> void:
 	_best.add_theme_font_size_override("font_size", 15)
 	_best.pressed.connect(_equip_best)
 	frame.add_child(_best)
+	# v0.9.63: what it equips, picked to its right (the one setting; the 8-BALL tab shows the same picker)
+	_best_pick = OptionButton.new()
+	_best_pick.name = "EquipBestPick"
+	_best_pick.position = Vector2(160, 6)
+	_best_pick.size = Vector2(250, 32)
+	_best_pick.clip_text = true
+	_best_pick.fit_to_longest_item = false
+	_best_pick.focus_mode = Control.FOCUS_NONE
+	_best_pick.add_theme_font_size_override("font_size", 13)
+	_best_pick.tooltip_text = "What EQUIP BEST puts on. Changing it here changes it everywhere (the 8-Ball dresses you by it too)."
+	_best_pick.item_selected.connect(func(i: int):
+		var modes := GameState.equip_modes()
+		if i >= 0 and i < modes.size():
+			GameState.set_equip_mode(String(modes[i][0])))
+	frame.add_child(_best_pick)
 	_best_for = UITheme.label("", 13, UITheme.ACCENT)
 	_best_for.name = "EquipBestFor"
 	_best_for.position = Vector2(8, 40)
@@ -260,7 +276,8 @@ func _rebuild() -> void:
 func _build_rig() -> void:
 	var ad := BuildAds.get_ad(String(GameState.order_of(0).get("ad", "")))     # v0.8.2: the first order for you
 	if _best:
-		_best_for.text = ("FOR THE ORDER: %s" % String(ad["product"]).to_upper()) if not ad.is_empty() else ""
+		_best_for.text = ("FOR THE ORDER: %s" % String(ad["product"]).to_upper()) if (not ad.is_empty() and GameState.equip_mode == "order") else ""
+		fill_equip_pick(_best_pick)
 		_best.tooltip_text = ("Put on the best you have for the 8-Ball's order (%s): its keystone, its lanes (highest tier first), 4 of its set's pieces, its exotic upgrade and its fuels. Parts on a cat stay there." % ad["product"]) if not ad.is_empty() \
 			else "Put on the parts that give the kit the most power (the number the crew and the Shoggoth judge kits by). It keeps a keystone you wear, never breaks a set bonus you have, leaves your fuels alone and never takes a part from a cat."
 	if _rig:
@@ -279,6 +296,20 @@ func _build_rig() -> void:
 			fuels.append(t["fuel"])
 	_rig.build(parts, fuels)
 	_rig.set_aim(deg_to_rad(-12))
+
+
+## v0.9.63: fill an EQUIP BEST picker with GameState.equip_modes() and select the current one.
+static func fill_equip_pick(ob: OptionButton) -> void:
+	if ob == null:
+		return
+	ob.clear()
+	var modes := GameState.equip_modes()
+	var at := 0
+	for i in modes.size():
+		ob.add_item(String(modes[i][1]))
+		if String(modes[i][0]) == GameState.equip_mode:
+			at = i
+	ob.select(at)
 
 
 func _equip_best() -> void:

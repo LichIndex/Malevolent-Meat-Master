@@ -55,6 +55,9 @@ var _result_body: RichTextLabel
 var _log_copy: Button                # v0.7.1: COPY RUN LOG on the result screen
 var _remote_label: Label             # v0.7.3: "ATE 3 CUTS · TRUCK AT THREAT 8 OR WHEN HURT", beside the button
 var _remote_btn: Button              # v0.7.3: hands the controls back and forth
+var _call_btn: Button                # v0.9.63: opens the Shoggoth's truck-call panel
+var _call_panel: Control
+var _call_rows: RemoteCallRows
 var _remote_row: Control             # v0.9.1: under the top-left panel, however tall its tank rows make it
 var _tl: Control
 var _result_scroll: ScrollContainer  # v0.7.5: the result lines never push the leave button off screen
@@ -303,6 +306,26 @@ func _build() -> void:
 		if run.remote and (run.state == RunController.State.RUNNING or run.state == RunController.State.EXTRACTING):
 			run.remote.toggle())
 	rrow.add_child(_remote_btn)
+	# v0.9.63: the Shoggoth's panel: when it starts the truck (the same four rows as the 8-BALL tab)
+	_call_btn = UITheme.button("TRUCK CALL")
+	_call_btn.name = "RemoteCallButton"
+	_call_btn.custom_minimum_size = Vector2(0, 42)
+	_call_btn.add_theme_font_size_override("font_size", 16)
+	_call_btn.focus_mode = Control.FOCUS_NONE
+	_call_btn.tooltip_text = "When the Shoggoth starts the truck."
+	_call_btn.pressed.connect(func(): _call_panel.visible = not _call_panel.visible)
+	rrow.add_child(_call_btn)
+	_call_panel = PanelContainer.new()
+	_call_panel.name = "RemoteCallPanel"
+	_call_panel.visible = false
+	_call_panel.custom_minimum_size = Vector2(430, 0)
+	_root.add_child(_call_panel)
+	var cv := VBoxContainer.new()
+	_call_panel.add_child(cv)
+	cv.add_child(UITheme.label("THE SHOGGOTH STARTS THE TRUCK WHEN:", UITheme.SIZE_SMALL, REMOTE_COLOR))
+	_call_rows = RemoteCallRows.new()
+	_call_rows.name = "RemoteCalls"
+	cv.add_child(_call_rows)
 	_remote_label = UITheme.label("", UITheme.SIZE_SMALL, REMOTE_COLOR)
 	_remote_label.name = "RemoteLabel"
 	_remote_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
@@ -635,6 +658,9 @@ func _update_remote() -> void:
 	var rc := run.remote
 	var live := rc != null and (run.state == RunController.State.RUNNING or run.state == RunController.State.EXTRACTING)
 	_remote_btn.visible = live
+	_call_btn.visible = live
+	_call_panel.visible = _call_panel.visible and live
+	_call_panel.position = Vector2(_remote_row.position.x, _remote_row.position.y + 48.0)
 	if rc == null:
 		_remote_label.visible = false
 		return
@@ -647,7 +673,7 @@ func _update_remote() -> void:
 	if rc.called != "":
 		truck = "IT STARTED THE TRUCK"
 	elif run.state == RunController.State.RUNNING and rc.on:
-		truck = ("TRUCK AT THREAT %d OR WHEN HURT" % int(ceil(rc.truck_at))) if rc.truck_at > 0.0 else "TRUCK WHEN HURT"
+		truck = (("TRUCK AT THREAT %d OR: " % int(ceil(rc.truck_at))) if rc.truck_at > 0.0 else "TRUCK: ") + GameState.remote_call_text()
 	var parts := ["ATE %d CUT%s" % [rc.eaten, "" if rc.eaten == 1 else "S"]]
 	if truck != "":
 		parts.append(truck)

@@ -423,7 +423,7 @@ func _shoggoth() -> void:
 	G.set_remote_hurt(7)
 	check(G.remote_hurt == 20, "a number that isn't offered is refused")
 	var src := FileAccess.get_file_as_string("res://scripts/run/shoggoth_remote.gd")
-	check(src.contains("p.hp <= GameState.remote_hurt") and not src.contains("p.hp <= Balance.REMOTE_HURT_HP"), "and it's the number the Shoggoth uses")
+	check(src.contains("p.hp <= int(c.get(\"hp_at\", 5))") and not src.contains("p.hp <= Balance.REMOTE_HURT_HP"), "and it's the number the Shoggoth uses")
 	var run_src := FileAccess.get_file_as_string("res://scripts/run/run.gd")
 	check(run_src.contains("eb_run = GameState._eb_run and GameState.eightball_on()") and run_src.contains("remote.setup(self, GameState.remote_on or eb_run)"),
 		"a run the 8-Ball didn't start is yours: no Shoggoth unless REMOTE CONTROL is on")
@@ -521,7 +521,7 @@ func _hub() -> void:
 	a.show_section("runs")
 	await _frames(3)
 	check(a.find_child("EbDelay", true, false) != null and a.find_child("EbStopAfterToggle", true, false) != null and a.find_child("EbRuns", true, false) != null and a.find_child("EbStash", true, false) != null
-		and a.find_child("RemoteHurt", true, false) != null, "RUNS has the wait, the three stops and the Shoggoth's HP")
+		and a.find_child("RemoteCalls", true, false) != null, "RUNS has the wait, the three stops and the Shoggoth's HP")
 	check(a.find_child("EbStashTrim", true, false) == null, "KEEP GOING shows only with a stash limit set")
 	(a.find_child("stash_500", true, false) as Button).pressed.emit()
 	await _frames(3)
