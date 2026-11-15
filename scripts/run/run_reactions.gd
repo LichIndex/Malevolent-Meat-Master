@@ -208,6 +208,7 @@ func _pop(e: Enemy) -> void:
 		if left <= 0.0:
 			continue
 		var prof: Dictionary = run.lo["tanks"][k]
+		Enemy.src = "reaction"
 		e.apply_burn(left, {"health": prof["mult_health"], "shield": prof["mult_shield"], "armor": prof["mult_armor"]})
 		e.last_damage = run.clock
 	counts["pop"] = int(counts.get("pop", 0)) + 1
@@ -271,6 +272,7 @@ func _flashover(e: Enemy, ka: int, lc: float, pw: float) -> void:
 	var prof: Dictionary = run.lo["tanks"][ka]
 	var mult := 1.0 + (Balance.FLASHOVER_MULT - 1.0) * pw
 	if left > 0.0:
+		Enemy.src = "reaction"
 		e.apply_burn(left * mult, {"health": prof["mult_health"], "shield": prof["mult_shield"], "armor": prof["mult_armor"]})
 		e.last_damage = run.clock
 	_went(e, "flashover", ka)

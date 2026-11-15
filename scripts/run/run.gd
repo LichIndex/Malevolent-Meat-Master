@@ -577,15 +577,25 @@ func _combat(delta: float) -> void:
 	if xr.any:
 		xr.frame(delta)
 	var hell: bool = lo.get("hellmouth", false)
+	var cooked: Array[Enemy] = []
 	for e in enemies:
 		_rule_events(e)                       # v0.9.28: plates off, shields popped
 		if e.advance(delta, clock, hell):
 			# v0.9.63: a mutant at the truck waits its turn (it can still be burnt); see _bites
 			if not e.at_truck:
+				# v0.9.65: Oven Mitts reads a mutant the moment it arrives, as it did before the bite clock.
+				# (Read at its bite, after its wait in the fire, nearly every one was "cooked": lab dmg0965.)
+				if not e.boss and set_rules.contact(e):
+					cooked.append(e)
+					continue
 				e.at_truck = true
 				e.bite_wait = Balance.BITE_WINDUP
 				_pile.append(e)
 			e.bite_wait = maxf(0.0, e.bite_wait - delta)
+	for e in cooked:
+		enemies.erase(e)
+		contacts += 1
+		e.vanish()
 	_bites(delta)
 
 	if state == State.EXTRACTING:
@@ -975,6 +985,7 @@ func _on_units_fired(units: int, tank: int) -> void:
 				fm *= 1.0 + xr.enemy_bonus(e, clock) + xr.tick_bonus(e, tank, clock)
 				xr.tick_mults(e, tank, fmults, clock)
 				xr.landed(e, tank, n, e.local_clock(clock), burn)
+			Enemy.src = "flash"
 			e.apply_burn(dmg * n * ticks * fm, fmults)
 			e.last_damage = clock
 		else:
@@ -1209,6 +1220,7 @@ func _death_behaviors(e: Enemy, counts: Dictionary, center: Vector2) -> void:
 		if best:
 			var k0: int = counts.keys()[0]
 			var p0: Dictionary = tanks[k0]
+			Enemy.src = "overkill"
 			best.apply_burn(e.overkill_raw * ok, {"health": p0["mult_health"], "shield": p0["mult_shield"], "armor": p0["mult_armor"]})
 			best.last_damage = clock
 
@@ -1379,7 +1391,7 @@ func _on_contact(e: Enemy) -> void:
 	enemies.erase(e)
 	_pile.erase(e)
 	contacts += 1
-	if set_rules.contact(e) or (xr.any and xr.contact(e)):               # v0.9.39: Oven Mitts: it arrived cooked
+	if xr.any and xr.contact(e):                     # (v0.9.65: Oven Mitts is read when it arrives, above)
 		e.vanish()
 		return
 	if sim:

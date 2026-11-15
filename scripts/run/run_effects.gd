@@ -43,6 +43,7 @@ func blast(pos: Vector2, radius: float, key: int, raw: float, color: Color) -> v
 			continue
 		if (e.position + e.hit_offset).distance_to(pos) <= radius + e.radius:
 			var alive := not e.is_dead()
+			Enemy.src = "blast"
 			e.apply_burn(raw, mults)
 			e.last_damage = run.clock
 			if alive and e.is_dead():

@@ -295,6 +295,14 @@ func advance(delta: float, clock: float, hellmouth: bool) -> bool:
 
 ## Spill raw burn damage shield -> armor -> health with one fuel's multipliers.
 ## Returns true if this damage broke the shield.
+## LAB (dmg0965): what every mutant took this run, by how it landed (burn: stacks ticking; flash: Flashpoint;
+## blast: blasts and pools; exotic: an exotic's own damage; reaction: Flashover and Thermal shock; overkill:
+## damage carried to the next mutant) and by pool. A caller names its source in `src` just before the call;
+## it is "burn" again after every call. Counted in lab runs only.
+static var ledger := {}
+static var src := "burn"
+
+
 func apply_burn(raw: float, mults: Dictionary) -> bool:
 	var had_shield: bool = pools["shield"] > 0.0
 	var had_armor: bool = pools["armor"] > 0.0
@@ -319,6 +327,9 @@ func apply_burn(raw: float, mults: Dictionary) -> bool:
 			remaining = 0.0
 	if remaining > 0.0 and pools["health"] <= 0.0:
 		overkill_raw += remaining
+	if RunController.sim:
+		ledger[src] = float(ledger.get(src, 0.0)) + dealt_total
+	src = "burn"
 	_flash = 0.08
 	num_acc += dealt_total
 	if _bars:

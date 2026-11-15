@@ -36,7 +36,7 @@ const COLUMNS := ["id", "seed", "dest", "dial", "end", "time", "threat", "kills"
 	# v0.9.3: bosses killed; v0.9.4: fuel reactions ("id:n|...")
 	"bosses", "reactions",
 	# LAB (sets0938): the haul's value, the pig's state and what the candidate sets did
-	"meat_value", "exo", "hp", "armor", "contacts", "negated", "elites", "ns", "horned", "retargets", "blind", "bosses_seen", "toggles", "called"]
+	"meat_value", "exo", "hp", "armor", "contacts", "negated", "elites", "ns", "horned", "retargets", "blind", "bosses_seen", "toggles", "called", "dmg", "dmg_src", "t_fire"]
 
 var jobs: Array = []
 var job_i := -1
@@ -110,6 +110,8 @@ func _next_job() -> void:
 	_setup_state(job)
 	RunController.sim_seed = int(job.get("seed", 1))
 	RunController.sim_start_threat = float(job.get("start_threat", 0.0))
+	Enemy.ledger = {}
+	Enemy.src = "burn"
 	run = load("res://scenes/run.tscn").instantiate()
 	add_child(run)
 	bot = LabBot.new(run, job.get("bot", {}))
@@ -203,6 +205,12 @@ func _record(end: String) -> void:
 	row.append_array(["%.1f" % mv, exo_n, run.player.hp if run.player else 0, "%.1f" % (run.player.temp_hp if run.player else 0.0), run.contacts, run.set_rules.negated + run.xr.negated, run.elite_kills, run.set_rules.summary() + ("|" if run.set_rules.summary() != "" and run.xr.summary() != "" else "") + run.xr.summary(), 1 if run.horned or run.set_rules.encored else 0])
 	row.append_array(["%.2f" % float(s.get("retargets", 0.0)), "%.3f" % float(s.get("blind", 0.0)), run.bosses_seen, "%.2f" % float(s.get("toggles", 0.0))])
 	row.append(String(run.remote.called).replace(",", ";") if run.remote != null else "")
+	var dsum := 0.0
+	var dparts := PackedStringArray()
+	for k in Enemy.ledger:
+		dsum += float(Enemy.ledger[k])
+		dparts.append("%s:%d" % [k, int(Enemy.ledger[k])])
+	row.append_array(["%d" % int(dsum), "|".join(dparts), "%.1f" % bot.t_firing])
 	out.store_line(",".join(PackedStringArray(row.map(func(v): return str(v)))))
 	out.flush()
 	_ran += 1

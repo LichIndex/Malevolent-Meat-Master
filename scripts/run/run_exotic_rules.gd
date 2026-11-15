@@ -967,6 +967,7 @@ func enemy_tick(e, t: float, lc: float) -> float:
 		var left: float = e.burns[k].remaining_damage(lc) * tv(k, "x_crit_share", 0.5)
 		var c: Vector2 = e.position + e.hit_offset
 		for o in _around(c, tv(k, "x_crit_r", 120.0), e):
+			Enemy.src = "exotic"
 			o.apply_burn(left, _mults(k))
 			o.last_damage = t
 			_give(o, k, int(tv(k, "x_crit_stacks", 20.0)), 1.0, false)
@@ -1039,6 +1040,7 @@ func shell_broke(e, pool: String) -> void:
 			if key2 == "x_spray":                            # round 3: the molten armor sprays the armor around it
 				var raw2: float = float(e.max_pools["armor"]) * tv(k, "x_spray") / maxf(0.01, float(_prof(k)["mult_armor"]))
 				for o in _around(e.position + e.hit_offset, tv(k, "x_spray_r", 130.0), e):
+					Enemy.src = "exotic"
 					o.apply_burn(raw2, _mults(k))
 					o.last_damage = t
 				_count("spray")
@@ -1073,6 +1075,7 @@ func shell_broke(e, pool: String) -> void:
 			var c: Vector2 = e.position + e.hit_offset
 			var raw: float = float(e.max_pools["shield"]) * tv(k, "x_emp") / maxf(0.01, float(_prof(k)["mult_shield"]))
 			for o in _around(c, tv(k, "x_emp_r", 120.0), e):
+				Enemy.src = "exotic"
 				o.apply_burn(raw, _mults(k))
 				o.last_damage = t
 			_count("emp")
@@ -1130,6 +1133,7 @@ func on_kill(e, kcounts: Dictionary, center: Vector2) -> void:
 			var left: float = e.burns[k].remaining_damage(lc) * tv(k, "x_fireball")
 			if left > 0.0:
 				for o in _around(center, tv(k, "x_fireball_r", 90.0), e):
+					Enemy.src = "exotic"
 					o.apply_burn(left, _mults(k))
 					o.last_damage = run.clock
 				_count("fireball")
