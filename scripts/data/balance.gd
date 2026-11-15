@@ -204,24 +204,28 @@ const WAVE_WARN := 3.0                  # v0.9.25: the HUD announces the next wa
 const THREAT_INTERVAL := 30.0
 const SPEED_GROWTH_PER_THREAT := 0.02
 const SPEED_GROWTH_CAP := 1.6
-static var SPAWN_INTERVAL_START := 1.7
-static var SPAWN_INTERVAL_DECAY := 0.83
-static var SPAWN_INTERVAL_MIN := 0.22
-static var PACK_CHANCE_PER_THREAT := 0.05
-static var PACK_CHANCE_MAX := 0.55
-const MAX_ENEMIES := 240
-## v0.7.7: fewer, tougher mutants. wave_share(threat) is the share of the old spawn rate: from
-## WAVE_SHARE_START at threat 0 down to WAVE_SHARE_END at threat WAVE_SHARE_RAMP and beyond (about a
-## third fewer over a run, more of the cut late). Elites keep their old count (their chance rises to
-## match), every mutant's pools grow by wave_tough(threat) = (1 / share) ^ WAVE_TOUGH_EXP, and each
-## ordinary mutant's drops (and reputation) count 1 / share, so a run's loot holds.
-## v0.9.10 tried a full crowd at threat 0, 35% from threat 12, carried at ^0.85; v0.9.13 (the balance
-## check) went back to 80%, 60% and 0.3: the v0.9.10 numbers cost every build 1.4 levels of hold, halved
-## the kills, and flattened the builds to within a level of each other.
-static var WAVE_SHARE_START := 0.8
-static var WAVE_SHARE_END := 0.6
-static var WAVE_SHARE_RAMP := 12.0
-static var WAVE_TOUGH_EXP := 0.3
+# ======================================================================= v0.9.63: THE WAVES
+## The whole of how many mutants come, in five settings (they are on the BALANCE menu). Mutants
+## come in waves with a lull between: WAVES_PER_MIN waves a minute, each WAVE_START mutants at
+## threat 0 and one more every WAVE_GROW_EVERY threat levels up to WAVE_CAP. A fight never has
+## more than ALIVE_CAP ordinary mutants alive (a wave waits for room). From there on a run gets
+## harder because each mutant is tougher: + TOUGH_PER_THREAT of its pools a threat level for the first
+## TOUGH_LEVELS levels, on top of each place's own growth. Mutants that reach the truck wait
+## there (they can still be burnt) and bite one at a time: a heart every BITE_EVERY seconds at
+## the very most, bosses included.
+static var WAVES_PER_MIN := 10.0        # a wave every 6 s
+static var WAVE_START := 1              # mutants in a wave at threat 0
+static var WAVE_CAP := 4                # the most that arrive together
+static var TOUGH_PER_THREAT := 0.18     # each threat level adds this much of a mutant's toughness (see TOUGH_LEVELS)
+static var BITE_EVERY := 1.5            # seconds, at least, between hearts lost
+static var INCOME_FIT := 1.1            # the lab's correction to loot_weight (measured against v0.9.62 with the test bot)
+const WAVE_GROW_EVERY := 2.0            # threat levels for a wave to grow by one mutant
+const ALIVE_CAP := 20                   # ordinary mutants alive at once
+const TOUGH_LEVELS := 12.0              # TOUGH_PER_THREAT stops adding here (the old crowd stopped growing here too)
+const BITE_WINDUP := 0.5                # a mutant stands at the truck this long before its first bite
+const HORN_WAVE := 8                    # the horn's wave: twice the cap, all at once
+const ELITE_SHARE_MAX := 0.4            # at most this share of a wave's mutants are elites (the rest of their loot rides on the ones that are)
+const MAX_ENEMIES := 240                # (a safety stop for summons and splits; waves stop at ALIVE_CAP)
 const ROSTER_LEAN_THREAT_SHIFT := 2     # a destination's favoured mutants show up 2 levels early
 
 # ======================================================================= meat
@@ -342,8 +346,7 @@ static var BOSS_WARN := 10.0
 static var BOSS_POOL_MULT := 14.0
 const BOSS_SPEED_MULT := 0.55
 const BOSS_SIZE := 1.9                  # sprite, height and radius
-const BOSS_HIT := 3                     # a blow at the truck: 3 armor or HP
-const BOSS_HIT_EVERY := 2.5             # seconds between blows while it stands at the truck
+const BOSS_HIT := 1                     # v0.9.63: a boss bites like any mutant: a heart a turn on the one bite clock (it was 3 every 2.5 s)
 const BOSS_MATERIALS := 4               # exotic material: 4, +1 every 4 threat levels
 const BOSS_KEYSTONE_CHANCE := 0.5
 # v0.9.4: FUEL REACTIONS (RunReactions). A stack of one fuel landing on a mutant burning with
@@ -562,17 +565,9 @@ static var MAL_UPGRADE_MULT := 0.4
 
 # ======================================================================= v0.7.7: the BALANCE menu
 ## The knobs the in-game BALANCE menu sets (the Tuning autoload; saved in user://balance.cfg and
-## written to the debug log). 1.0 = as shipped. WAVE_SHARE_END, WAVE_TOUGH_EXP, GLUT_MINUTES and
+## written to the debug log). 1.0 = as shipped. The five wave settings (v0.9.63), GLUT_MINUTES and
 ## START_THREAT_GAP are on the menu too.
-static var TUNE_DENSITY := 1.0          # how many mutants spawn
 static var TUNE_TOUGH := 1.0            # every mutant pool
-## v0.9.10 (the economy defaults): what the menu's 1.0 means now. Half as many mutants, each twice as
-## tough (v0.9.9's 1.0 is 2.0 on density and 0.5 on toughness), and the three materials cost 5 times
-## as much to craft with (Energy Sprinkles, Shards and Mutagen unchanged).
-## v0.9.13: toughness back to 1 (x2 cost every build 1.4 levels of hold); density stays at half, and
-## each ordinary mutant's drops count 1 / density too, so half the crowd drops the same loot an hour.
-const BASE_DENSITY := 0.5
-const BASE_TOUGH := 1.0
 const CRAFT_COST_BASE := {"scrap": 5.0, "bits": 5.0, "chem": 5.0}
 static var TUNE_ELITES := 1.0           # elite chance
 static var TUNE_BOSSES := 1.0           # v0.9.3: how often bosses come
@@ -610,22 +605,46 @@ static func tune_craft_cost(c: Dictionary) -> Dictionary:
 	return out
 
 
-## v0.9.10: how many mutants spawn and how tough they are (the menu's knob times its default).
-static func density() -> float:
-	return BASE_DENSITY * maxf(0.05, TUNE_DENSITY)
-
-
+## The BALANCE menu's toughness knob.
 static func toughness() -> float:
-	return BASE_TOUGH * TUNE_TOUGH
+	return TUNE_TOUGH
 
 
-static func wave_share(threat: float) -> float:
-	return lerpf(WAVE_SHARE_START, WAVE_SHARE_END, clampf(threat / maxf(0.001, WAVE_SHARE_RAMP), 0.0, 1.0))
+## v0.9.63: mutants in a wave at a threat.
+static func wave_size(threat: float) -> int:
+	return clampi(WAVE_START + int(floor(maxf(0.0, threat) / WAVE_GROW_EVERY)), 1, maxi(1, WAVE_CAP))
 
 
-## Pool multiplier for every mutant at a threat (v0.7.7, see WAVE_SHARE_*).
+## Mutants a second the waves send at a threat.
+static func wave_rate(threat: float) -> float:
+	return maxf(0.5, WAVES_PER_MIN) / 60.0 * float(wave_size(threat))
+
+
+## Pool multiplier for every mutant at a threat (v0.9.63: TOUGH_PER_THREAT a level).
 static func wave_tough(threat: float) -> float:
-	return pow(1.0 / maxf(0.01, wave_share(threat)), WAVE_TOUGH_EXP)
+	return 1.0 + TOUGH_PER_THREAT * clampf(threat, 0.0, TOUGH_LEVELS)
+
+
+## The yardstick for income: mutants a second the game sent before v0.9.63's waves, counted as
+## whole crowds (what each ordinary mutant's drops were measured against). Fixed numbers: it is
+## a record of the old game, not a setting.
+static func legacy_rate(threat: float) -> float:
+	var p := minf(0.55, 0.05 * threat)
+	var hi := float(mini(6, 2 + int(floor(threat / 3.0))))
+	return ((1.0 - p) + p * (2.0 + hi) * 0.5) / maxf(0.22, 1.7 * pow(0.83, threat))
+
+
+## What one ordinary mutant's drops and reputation count for: the old crowd's a second over
+## today's, times INCOME_FIT (the lab's last correction), so a minute at a threat level pays
+## what it did however few mutants come.
+static func loot_weight(threat: float) -> float:
+	return legacy_rate(threat) / wave_rate(threat) * INCOME_FIT
+
+
+## Crew trips are worked out, not fought: they keep the numbers they had before v0.9.63 (the
+## share of a whole crowd a crew kills: 40% at threat 0 down to 30% from threat 12).
+static func crew_share(threat: float) -> float:
+	return lerpf(0.8, 0.6, clampf(threat / 12.0, 0.0, 1.0)) * 0.5
 
 
 static func curve_mult(threat: float) -> float:

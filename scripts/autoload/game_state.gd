@@ -8798,7 +8798,7 @@ func crew_pace(hold: float, threat: float) -> float:
 func crew_trip_kills(hold: float, threat: float, minutes: int, trait_id := "") -> int:
 	var i: int = Balance.CREW_TRIP_MINUTES.find(minutes)
 	var tire := float(Balance.CREW_TRIP_PACE[i]) if i >= 0 and i < Balance.CREW_TRIP_PACE.size() else 1.0
-	return int(round(Balance.CREW_KILLS_PER_MIN * minutes * tire * crew_pace(hold, threat) * Balance.wave_share(threat) * Balance.density() * trait_pace(trait_id, minutes)))     # v0.9.29: the trait     # v0.7.7: fewer, tougher (v0.9.13: and the density)
+	return int(round(Balance.CREW_KILLS_PER_MIN * minutes * tire * crew_pace(hold, threat) * Balance.crew_share(threat) * trait_pace(trait_id, minutes)))     # v0.9.29: the trait     # v0.7.7: fewer, tougher (v0.9.13: and the density)
 
 
 ## Rough expectations for a trip (for the planner): raw cuts and salvage crates.
@@ -8806,7 +8806,7 @@ func crew_expect(coat: String, dest: String, threat: int, kills: int, trait_id :
 	var perk: Dictionary = WorldDB.CREW_PERKS.get(coat, {})
 	var trd: Dictionary = WorldDB.CREW_TRAITS.get(trait_id, {})
 	var tf := float(threat)
-	var share := Balance.wave_share(tf) * Balance.density()      # v0.7.7: fewer, tougher mutants drop more each (v0.9.13: the density too)
+	var share := Balance.crew_share(tf)      # v0.7.7: fewer, tougher mutants drop more each (v0.9.13: the density too)
 	var elite := minf(0.95, (Balance.ELITE_CHANCE_BASE + Balance.ELITE_CHANCE_PER_THREAT * tf) / share)
 	var meat := Balance.MEAT_DROP_CHANCE * (1.0 + float(perk.get("meat", 0.0)) + float(trd.get("meat", 0.0))) / share
 	var taper := gear_taper(tf)
@@ -8917,8 +8917,8 @@ func crew_haul(coat: String, dest_id: String, threat: int, kills: int, r: Random
 	var trd: Dictionary = WorldDB.CREW_TRAITS.get(trait_id, {})        # v0.9.29: the cat's trait
 	var tf := float(threat)
 	var taper := gear_taper(tf)
-	var lm := 1.0 / (Balance.wave_share(tf) * Balance.density())      # v0.7.7: fewer, tougher mutants drop more each (v0.9.13: the density too)
-	var elite_chance := minf(0.95, (Balance.ELITE_CHANCE_BASE + Balance.ELITE_CHANCE_PER_THREAT * tf) / (Balance.wave_share(tf) * Balance.density()))
+	var lm := 1.0 / (Balance.crew_share(tf))      # v0.7.7: fewer, tougher mutants drop more each (v0.9.13: the density too)
+	var elite_chance := minf(0.95, (Balance.ELITE_CHANCE_BASE + Balance.ELITE_CHANCE_PER_THREAT * tf) / (Balance.crew_share(tf)))
 	var meat_chance := Balance.MEAT_DROP_CHANCE * (1.0 + float(perk.get("meat", 0.0)) + float(trd.get("meat", 0.0))) * lm
 	var set_mult := 1.0 + float(perk.get("sets", 0.0))
 	var ing_mult := 1.0 + float(perk.get("ingredients", 0.0))

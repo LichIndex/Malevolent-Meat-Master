@@ -60,10 +60,8 @@ func _identity() -> void:
 
 
 func _enemies() -> void:
-	check(is_equal_approx(Balance.WAVE_SHARE_START, 0.8) and is_equal_approx(Balance.WAVE_SHARE_END, 0.6) and is_equal_approx(Balance.WAVE_TOUGH_EXP, 0.3), "the v0.9.9 waves: 80%, 60% from threat 12, carried at 0.3")
-	check(is_equal_approx(float(Tuning.knob("wave_start")[7]), 0.8) and is_equal_approx(float(Tuning.knob("wave_end")[7]), 0.6) and is_equal_approx(float(Tuning.knob("wave_exp")[7]), 0.3), "and the BALANCE menu's 1.0 is those")
-	check(is_equal_approx(Balance.toughness(), 1.0) and is_equal_approx(Balance.density(), 0.5), "mutants as tough as v0.9.9's, half as many")
-	check(is_equal_approx(Balance.wave_tough(12.0), pow(1.0 / 0.6, 0.3)), "a mutant from threat 12 carries x%.2f" % Balance.wave_tough(12.0))
+	# v0.9.63: the v0.9.9 wave shares are gone; mutants are tougher by the threat instead
+	check(is_equal_approx(Balance.toughness(), 1.0) and Balance.wave_tough(12.0) > 2.0, "a mutant from threat 12 carries x%.2f" % Balance.wave_tough(12.0))
 
 
 func _drops() -> void:
@@ -71,26 +69,17 @@ func _drops() -> void:
 	# the run's loot_mult and elite chance count the density (a mutant spawned by the run)
 	var run_s: GDScript = load("res://scripts/run/run.gd")
 	var src := run_s.source_code
-	check(src.contains("1.0 / (share * Balance.density())") and src.contains("_elite_mult / (share * Balance.density())"), "a run's ordinary mutants drop 1 / (wave share x density) each, and elites keep their count")
-	# the crew's model agrees
+	check(src.contains("Balance.loot_weight(threat)") and src.contains("Balance.legacy_rate(threat) / Balance.wave_rate(threat)"), "a run's ordinary mutants drop for the old crowd they stand in for, and elites keep their count as far as a wave's share allows")
+	# the crew's model keeps the numbers it had (v0.9.63: crew trips are worked out, not fought)
 	G.new_game()
-	var k_half := G.crew_trip_kills(10.0, 10.0, 60)
-	Balance.TUNE_DENSITY = 2.0
-	var k_full := G.crew_trip_kills(10.0, 10.0, 60)
-	var ex_full := G.crew_expect("long", "outskirts", 10, 100)
-	Balance.TUNE_DENSITY = 1.0
-	var ex_half := G.crew_expect("long", "outskirts", 10, 100)
-	check(k_half * 2 == k_full or absi(k_half * 2 - k_full) <= 1, "a crew trip at half density kills half as many (%d, %d at full)" % [k_half, k_full])
-	check(float(ex_half.get("cuts", 0)) > float(ex_full.get("cuts", 0)) * 1.8, "and each kill brings about twice the meat (%d against %d cuts per 100 kills)" % [int(ex_half.get("cuts", 0)), int(ex_full.get("cuts", 0))])
+	check(is_equal_approx(Balance.crew_share(0.0), 0.4) and is_equal_approx(Balance.crew_share(12.0), 0.3) and G.crew_trip_kills(10.0, 10.0, 60) > 0, "a crew trip meets the crowd it always did")
 	# the crew's hold: toughness counts, density doesn't (the lab measured half density at +0.2 levels)
 	var pw := 50.0
-	var h_half := G.hold_for_power(pw, "outskirts")
-	Balance.TUNE_DENSITY = 2.0
 	var h_full := G.hold_for_power(pw, "outskirts")
 	Balance.TUNE_TOUGH = 2.0
 	var h_tough := G.hold_for_power(pw, "outskirts")
 	Tuning.apply()
-	check(is_equal_approx(h_half, h_full) and h_tough < h_full, "the crew's hold model: density doesn't count, toughness does (%.1f, %.1f, x2 tough %.1f)" % [h_half, h_full, h_tough])
+	check(h_tough < h_full, "the crew's hold model: toughness counts (%.1f, x2 tough %.1f)" % [h_full, h_tough])
 
 
 func _meat() -> void:
@@ -149,4 +138,4 @@ func _chef() -> void:
 
 func _guide() -> void:
 	var md := Wiki.markdown()
-	check(md.contains("the half crowd counts too") and md.contains("in an hour (v0.9.13") and md.contains("leaves what THE HANDS KEEP (v0.9.13"), "the guide has the drops' density, the chef's hour of raw meat and its contract reserve")
+	check(md.contains("count for the crowd it stands in for") and md.contains("in an hour (v0.9.13") and md.contains("leaves what THE HANDS KEEP (v0.9.13"), "the guide has the drops' density, the chef's hour of raw meat and its contract reserve")

@@ -73,22 +73,16 @@ func _knob(id: String) -> Array:
 func _defaults() -> void:
 	var G := GameState
 	# the menu's numbers as shipped: every multiplier at 1.0, the wave numbers at the new defaults
-	for id in ["price", "density", "tough", "craft_cash", "craft_scrap", "craft_bits", "craft_chem", "craft_shards", "exotic_favor"]:      # (v0.9.26: no counter speed, no Mutagen)
+	for id in ["price", "tough", "craft_cash", "craft_scrap", "craft_bits", "craft_chem", "craft_shards", "exotic_favor"]:      # (v0.9.26: no counter speed, no Mutagen)
 		check(is_equal_approx(float(_knob(id)[7]), 1.0) and is_equal_approx(Tuning.value(id), 1.0), "the BALANCE menu's %s ships at 1.0" % id)
-	var ws := float(_knob("wave_start")[7])
-	var we := float(_knob("wave_end")[7])
-	var wx := float(_knob("wave_exp")[7])
-	check(is_equal_approx(Balance.WAVE_SHARE_START, ws) and is_equal_approx(Balance.WAVE_SHARE_END, we) and is_equal_approx(Balance.WAVE_TOUGH_EXP, wx), "the wave numbers ship at the menu's 1.0 (%.2f, %.2f, %.2f)" % [ws, we, wx])
-	check(is_equal_approx(Balance.wave_share(0.0), ws) and is_equal_approx(Balance.wave_share(12.0), we) and is_equal_approx(Balance.wave_share(30.0), we)
-		and is_equal_approx(Balance.wave_tough(12.0), pow(1.0 / we, wx)), "the waves follow them")
+	# v0.9.63: the wave shares and the density knob are gone: five settings, shipped at the menu's numbers
+	check(is_equal_approx(Balance.WAVES_PER_MIN, float(_knob("waves_min")[7])) and Balance.WAVE_START == int(_knob("wave_start")[7]) and Balance.WAVE_CAP == int(_knob("wave_cap")[7])
+		and is_equal_approx(Balance.TOUGH_PER_THREAT, float(_knob("tough_level")[7])) and is_equal_approx(Balance.BITE_EVERY, float(_knob("bite_every")[7])), "the five wave settings ship at the menu's numbers")
 	# what 1.0 means now
 	G.new_game()
 	G.upgrades["counter"] = 0
 	check(is_equal_approx(G.sell_interval(), 10.0 / 25.0), "the counter sells 25 times as fast (a cut every %.2f s)" % G.sell_interval())
-	check(is_equal_approx(Balance.density(), 0.5) and is_equal_approx(Balance.toughness(), Balance.BASE_TOUGH), "half as many mutants (toughness at the build's base, %.1f)" % Balance.BASE_TOUGH)
-	Balance.TUNE_DENSITY = 2.0
-	Balance.TUNE_TOUGH = 1.0 / Balance.BASE_TOUGH
-	check(is_equal_approx(Balance.density(), 1.0) and is_equal_approx(Balance.toughness(), 1.0), "(the menu at 2.0 and 1/base is v0.9.9's crowd)")
+	check(is_equal_approx(Balance.toughness(), 1.0), "toughness at 1.0")
 	Tuning.apply()                           # (back to the menu's numbers)
 	var c := Balance.tune_craft_cost({"cash": 1000, "scrap": 10, "bits": 12, "chem": 8, "shards": 20, "mutagen": 2})
 	check(int(c["cash"]) == 1000 and int(c["scrap"]) == 50 and int(c["bits"]) == 60 and int(c["chem"]) == 40 and int(c["shards"]) == 20 and int(c["mutagen"]) == 2,
@@ -97,7 +91,6 @@ func _defaults() -> void:
 	check(G.exotic_favor_cost(xid) == 360, "an exotic blueprint costs 360 favor (3 times 120; %d)" % G.exotic_favor_cost(xid))
 	# the crew's (and the Shoggoth's) estimate of what a kit holds
 	var p0 := G.hold_for_power(1000.0, "outskirts")
-	Balance.TUNE_DENSITY = 2.0
 	Balance.TUNE_TOUGH = 0.5
 	var p1 := G.hold_for_power(1000.0, "outskirts")
 	Tuning.apply()

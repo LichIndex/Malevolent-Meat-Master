@@ -14,21 +14,18 @@ const LOG_DELAY := 1.5               # a slider drag logs once, when it stops
 ## id, label, group, Balance var (craft costs: "CRAFT_COST_TUNE:<currency>"), min, max, step,
 ## shipped value, format ("x" multiplier, "pct" share, "min" minutes, "lv" levels, "n" a count), tooltip.
 const KNOBS := [
-	["density", "Enemy density", "ENEMIES", "TUNE_DENSITY", 0.25, 2.0, 0.05, 1.0, "x", "How many mutants spawn, times this (on top of the wave sizes below)."],
 	["tough", "Enemy toughness", "ENEMIES", "TUNE_TOUGH", 0.25, 4.0, 0.05, 1.0, "x", "Every mutant's health, armor and shields."],
 	["speed", "Enemy speed", "ENEMIES", "TUNE_SPEED", 0.5, 2.0, 0.05, 1.0, "x", "How fast mutants walk."],
 	["elites", "Elite chance", "ENEMIES", "TUNE_ELITES", 0.0, 4.0, 0.1, 1.0, "x", "How often a mutant spawns as an elite."],
 	["bosses", "Boss beat (0 = no bosses)", "ENEMIES", "TUNE_BOSSES", 0.0, 4.0, 0.1, 1.0, "x", "How often a map boss comes: x1 = every 5 threat levels a run reaches, x2 = every 2 or 3 (v0.9.18). 0 turns bosses off."],
 	["boss_tough", "Boss toughness", "ENEMIES", "TUNE_BOSS_TOUGH", 0.25, 4.0, 0.05, 1.0, "x", "A map boss's health, armor and shields."],
 	["reactions", "Fuel reactions (0 = off)", "ENEMIES", "TUNE_REACTIONS", 0.0, 3.0, 0.05, 1.0, "x", "How strong every fuel reaction is (v0.9.4): a different fuel landing on a burning mutant sets off the burning fuel's reaction. 0 turns them off."],
-	# v0.9.2: reworded (the numbers are the same): a wave's size as a share of a full crowd, and how
-	# much of the missing mutants' health the ones that do come carry
-	["wave_start", "Wave size at threat 0 (% of a full crowd)", "WAVES", "WAVE_SHARE_START", 0.3, 1.0, 0.05, 0.8, "pct",
-		"How many mutants a wave sends at threat 0, as a share of a full crowd (100% = everyone). It slides to the next number by threat 12. Fewer mutants come tougher: see the third number."],
-	["wave_end", "Wave size from threat 12 on (% of a full crowd)", "WAVES", "WAVE_SHARE_END", 0.3, 1.0, 0.05, 0.6, "pct",
-		"How many mutants a wave sends from threat 12 up, as a share of a full crowd (100% = everyone)."],
-	["wave_exp", "Fewer mutants, tougher mutants (how much)", "WAVES", "WAVE_TOUGH_EXP", 0.0, 1.5, 0.05, 0.3, "x1",
-		"When a wave is smaller than a full crowd, how much tougher each mutant in it is, on a scale where 0 = not at all and 1.00 = all the missing mutants' health and armor shared out among the ones that came. 0.30 kept every kit at the same depth in the lab (v0.7.7); v0.9.10 tried 0.85 and v0.9.13 went back."],
+	# v0.9.63: the waves, in five settings (the old wave shares and the density knob are gone)
+	["waves_min", "Waves a minute", "WAVES", "WAVES_PER_MIN", 4.0, 30.0, 1.0, 10.0, "n", "How many waves of mutants come each minute. 10 is a wave every 6 seconds, with a lull between."],
+	["wave_start", "Mutants in a wave at threat 0", "WAVES", "WAVE_START", 1.0, 8.0, 1.0, 1.0, "n", "How many mutants the first waves send. A wave grows by one mutant every 2 threat levels."],
+	["wave_cap", "Most mutants in a wave", "WAVES", "WAVE_CAP", 1.0, 12.0, 1.0, 4.0, "n", "The most mutants that ever arrive together. (Never more than 20 are alive at once.)"],
+	["tough_level", "Toughness gained a threat level", "WAVES", "TOUGH_PER_THREAT", 0.0, 0.5, 0.01, 0.18, "pct", "How much tougher every mutant is for each threat level, for the first 12 levels, on top of the place's own growth. This is where a run gets hard now."],
+	["bite_every", "Seconds between bites", "WAVES", "BITE_EVERY", 0.5, 4.0, 0.1, 1.5, "sec", "Mutants at the truck bite one at a time. This is the least time between two hearts lost, bosses included."],
 	["start_gap", "START THREAT dial: how far below your best", "WAVES", "START_THREAT_GAP", 0.0, 15.0, 1.0, 3.0, "lv",
 		"How many threat levels below your best at a destination its START THREAT dial lets a run begin (v0.9.25: 3, with a warm-up wave worth double meat for the first level; 7 before)."],
 	["rep", "Reputation rate", "MARKET", "TUNE_REP", 0.25, 5.0, 0.05, 1.0, "x", "Every reputation gain: fights, crew trips and sales."],
@@ -208,6 +205,8 @@ static func fmt(k: Array, v: float) -> String:
 			return "%d" % int(round(v))
 		"x1":
 			return "%.2f" % v
+		"sec":
+			return "%.1f S" % v
 	return "x%.2f" % v
 
 

@@ -202,7 +202,11 @@ func _flood() -> void:
 		if plan.size() >= 2:
 			min_pack = mini(min_pack, plan.size())
 			max_pack = maxi(max_pack, plan.size())
-	check(min_pack >= 2 + Balance.RULE_FLOOD_EXTRA and max_pack == 6 + Balance.RULE_FLOOD_EXTRA, "a flooded pack is %d bigger (%d to %d)" % [Balance.RULE_FLOOD_EXTRA, min_pack, max_pack])
+	# v0.9.63: a full wave cannot grow past WAVE_CAP: the extra mutant brings the next wave sooner instead
+	check(min_pack == Balance.WAVE_CAP and max_pack == Balance.WAVE_CAP and is_equal_approx(_run._wave_owed, float(Balance.WAVE_CAP + Balance.RULE_FLOOD_EXTRA) / Balance.WAVE_CAP), "a flooded full wave stays at the cap and the next comes sooner (x%.2f)" % _run._wave_owed)
+	_run.threat = 2.0
+	_run.threat_level = 2
+	check(_run._plan_wave().size() == Balance.wave_size(2.0) + Balance.RULE_FLOOD_EXTRA, "a flooded small wave is %d bigger" % Balance.RULE_FLOOD_EXTRA)
 	await _end_run()
 
 

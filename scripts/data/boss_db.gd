@@ -4,7 +4,7 @@ extends RefCounted
 ## at a time). It is the map made flesh: on a health map its pools are nearly all health, on an
 ## armor map armor, on a shield map shields, on a balanced map all three alike, so the fuel that
 ## answers the map's theme is the one that brings it down. It walks in slowly; at the truck it
-## stays and hits like one (Balance.BOSS_HIT every Balance.BOSS_HIT_EVERY s) until it dies. It drops
+## stays and hits like one (v0.9.63: a heart a turn on the bite clock, Balance.BITE_EVERY) until it dies. It drops
 ## a pile of the map's exotic material (a theme-mate's, where the map has none) and maybe a keystone.
 
 ## The share of a boss's pools in each, by the map's theme (Enemy.POOLS order: shield, armor, health).

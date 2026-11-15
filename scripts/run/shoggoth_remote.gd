@@ -23,7 +23,7 @@ var eaten := 0                       # cuts it ate
 var truck_at := -1.0                 # the threat it starts the truck at (0 = only when hurt)
 var called := ""                     # why it started the truck ("" = it didn't)
 var _tax_acc := 0.0
-# v0.9.43: the boss watch. A boss at the truck takes Balance.BOSS_HIT every BOSS_HIT_EVERY s and the truck takes
+# v0.9.43: the boss watch. A boss at the truck takes Balance.BOSS_HIT every BITE_EVERY s (v0.9.63: the one bite clock) and the truck takes
 # EXTRACTION_TIME to come, so a call made when the pig is already hurt is too late. It measures how fast the boss
 # is going down and starts the truck while there is still time to leave.
 var _boss_id := 0
@@ -168,6 +168,6 @@ func boss_lost() -> bool:
 		return false
 	var p := run.player
 	var blows := ceilf((float(p.hp) + p.temp_hp) / float(Balance.BOSS_HIT))
-	var pig_time := boss_eta() + blows * Balance.BOSS_HIT_EVERY
+	var pig_time := boss_eta() + blows * Balance.BITE_EVERY
 	var boss_time := _boss_pools(b) / _boss_rate
 	return boss_time > pig_time and pig_time <= Balance.EXTRACTION_TIME + Balance.REMOTE_BOSS_MARGIN

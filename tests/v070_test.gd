@@ -156,16 +156,14 @@ func _model() -> void:
 	var want := {22.63: 5.8, 466.2: 11.9, 1729.6: 15.3, 31560.0: 22.8}
 	var ok := true
 	var got := []
-	var keep := [Balance.TUNE_TOUGH, Balance.TUNE_DENSITY]
-	Balance.TUNE_TOUGH = 1.0 / Balance.BASE_TOUGH         # (v0.9.10: the lab measured these at v0.9.9's toughness and density)
-	Balance.TUNE_DENSITY = 1.0 / Balance.BASE_DENSITY
+	var keep := [Balance.TUNE_TOUGH]
+	Balance.TUNE_TOUGH = 1.0
 	for p in want:
 		var h := G.hold_for_power(p, "outskirts")
 		got.append(snappedf(h, 0.1))
 		if absf(h - float(want[p])) > 0.15:
 			ok = false
 	Balance.TUNE_TOUGH = keep[0]
-	Balance.TUNE_DENSITY = keep[1]
 	check(ok, "the fitted model gives the lab's holds for the ladder kits %s" % str(got))
 	check(G.hold_for_power(1000.0, "outskirts") < G.hold_for_power(2000.0, "outskirts") and G.hold_for_power(0.0, "outskirts") == 0.0, "more power holds more")
 	G.set_dial("outskirts", 3)

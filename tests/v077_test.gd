@@ -307,24 +307,12 @@ func _production_map() -> void:
 
 # ----------------------------------------------------------------------- waves
 func _waves() -> void:
-	# (v0.9.10: the BALANCE menu's defaults moved to 100%, 35% and 0.85; these follow whatever they are)
-	var s0 := Balance.WAVE_SHARE_START
-	var s1 := Balance.WAVE_SHARE_END
-	check(is_equal_approx(Balance.wave_share(0.0), s0) and is_equal_approx(Balance.wave_share(12.0), s1) and is_equal_approx(Balance.wave_share(30.0), s1) and s1 < s0,
-		"waves come at %d%% of a full crowd at threat 0, %d%% from threat 12" % [int(round(s0 * 100.0)), int(round(s1 * 100.0))])
-	check(is_equal_approx(Balance.wave_tough(12.0), pow(1.0 / s1, Balance.WAVE_TOUGH_EXP)) and Balance.wave_tough(12.0) > Balance.wave_tough(0.0) and Balance.wave_tough(0.0) >= 1.0,
+	# v0.9.63: the wave shares are gone (see the five settings in Balance and tests/v0963_test.gd)
+	check(Balance.wave_size(0.0) == Balance.WAVE_START and Balance.wave_size(30.0) == Balance.WAVE_CAP and Balance.wave_size(30.0) > Balance.wave_size(0.0),
+		"waves grow from %d mutant to %d" % [Balance.WAVE_START, Balance.WAVE_CAP])
+	check(is_equal_approx(Balance.wave_tough(12.0), 1.0 + Balance.TOUGH_PER_THREAT * 12.0) and Balance.wave_tough(12.0) > Balance.wave_tough(0.0) and Balance.wave_tough(0.0) >= 1.0,
 		"each mutant is tougher for the ones that don't come (x%.2f deep in)" % Balance.wave_tough(12.0))
-	# about a third fewer over a run to threat 16 (the same pacing model as run.gd)
-	var old := 0.0
-	var now := 0.0
-	var sec := 0.0
-	while sec / 30.0 < 16.0:
-		var t := sec / 30.0
-		var iv := maxf(Balance.SPAWN_INTERVAL_MIN, Balance.SPAWN_INTERVAL_START * pow(Balance.SPAWN_INTERVAL_DECAY, t))
-		old += 0.5 / iv
-		now += 0.5 / iv * Balance.wave_share(t)
-		sec += 0.5
-	check(now / old > s1 and now / old < s0, "fewer waves over a run to threat 16 (%d%%)" % int(round(100.0 * now / old)))
+	check(Balance.wave_rate(16.0) < Balance.legacy_rate(16.0) * Balance.crew_share(16.0), "fewer mutants over a run than the old crowds (%.2f a second for %.2f)" % [Balance.wave_rate(16.0), Balance.legacy_rate(16.0) * Balance.crew_share(16.0)])
 
 
 func _wave_run() -> void:
@@ -350,7 +338,7 @@ func _wave_run() -> void:
 	var ref := Enemy.new()
 	ref.setup(e.type_id, run.growth, 14.0, 1.0, false)
 	check(is_equal_approx(e.max_pools["health"], ref.max_pools["health"] * Balance.wave_tough(14.0) * Balance.toughness()), "a mutant at threat 14 carries x%.2f its pools" % Balance.wave_tough(14.0))
-	check(is_equal_approx(e.loot_mult, 1.0 / (Balance.wave_share(14.0) * Balance.density())), "and drops for %.2f of the old mutants (v0.9.13: the half crowd counts too)" % e.loot_mult)
+	check(e.loot_mult >= Balance.loot_weight(14.0) - 0.001 and e.loot_mult > 1.0, "and drops for %.2f of the old mutants (v0.9.63: the old crowd a second over today's)" % e.loot_mult)
 	ref.free()
 	# its drops count for the ones it stands in for
 	run.remote.set_on(false)
@@ -391,7 +379,7 @@ func _crew_waves() -> void:
 	G.new_game()
 	var k_old := Balance.CREW_KILLS_PER_MIN * 60.0 * G.crew_pace(12.0, 12.0)
 	var k := G.crew_trip_kills(12.0, 12.0, 60)
-	check(absf(float(k) - k_old * Balance.CREW_TRIP_PACE[Balance.CREW_TRIP_MINUTES.find(60)] * Balance.wave_share(12.0) * Balance.density()) < 2.0, "a crew trip meets the same fewer mutants (%d kills)" % k)
+	check(absf(float(k) - k_old * Balance.CREW_TRIP_PACE[Balance.CREW_TRIP_MINUTES.find(60)] * Balance.crew_share(12.0)) < 2.0, "a crew trip meets the same fewer mutants (%d kills)" % k)
 	var r := RandomNumberGenerator.new()
 	r.seed = 77
 	var h := G.crew_haul("long", "rust_flats", 12, 600, r)
@@ -583,18 +571,18 @@ func _balance() -> void:
 	var G := GameState
 	check(Tuning.KNOBS.size() >= 18, "the BALANCE menu has %d numbers" % Tuning.KNOBS.size())
 	var ids := Tuning.KNOBS.map(func(k): return k[0])
-	for want in ["density", "tough", "speed", "elites", "wave_start", "wave_end", "wave_exp", "start_gap", "rep", "price",
+	for want in ["tough", "speed", "elites", "waves_min", "wave_start", "wave_cap", "tough_level", "bite_every", "start_gap", "rep", "price",
 			"craft_cash", "craft_scrap", "craft_bits", "craft_chem", "craft_shards"]:
 		if not ids.has(want):
 			check(false, "a knob for " + want)
 	check(true, "with enemy density, toughness and speed, elites, the waves, start threat, reputation, the counter, meat price, the glut and a crafting cost for each currency")
-	Tuning.set_value("density", 0.5)
+	Tuning.set_value("waves_min", 12.0)
 	Tuning.set_value("tough", 2.0)
-	Tuning.set_value("wave_end", 0.7)
+	Tuning.set_value("wave_cap", 5.0)
 	Tuning.set_value("start_gap", 5.0)
-	check(is_equal_approx(Balance.TUNE_DENSITY, 0.5) and is_equal_approx(Balance.TUNE_TOUGH, 2.0) and is_equal_approx(Balance.WAVE_SHARE_END, 0.7) and Balance.START_THREAT_GAP == 5,
+	check(is_equal_approx(Balance.WAVES_PER_MIN, 12.0) and is_equal_approx(Balance.TUNE_TOUGH, 2.0) and Balance.WAVE_CAP == 5 and Balance.START_THREAT_GAP == 5,
 		"its numbers reach the game")
-	check(Tuning.text().contains("enemy density x0.50") and Tuning.text().contains("enemy toughness x2.00"), "and read back as text (%s)" % Tuning.text())
+	check(Tuning.text().contains("waves a minute 12") and Tuning.text().contains("enemy toughness x2.00"), "and read back as text (%s)" % Tuning.text())
 	G.new_game()
 	var p := G.kit_power(G.compute_loadout())
 	Tuning.set_value("tough", 1.0)
@@ -608,7 +596,7 @@ func _balance() -> void:
 	Tuning.reset("tough")
 	check(is_equal_approx(Tuning.value("tough"), 2.0), "or reset")
 	Tuning.reset_all()
-	check(is_equal_approx(Tuning.value("tough"), 2.0) and is_equal_approx(Tuning.value("density"), 1.0), "RESET ALL skips it")
+	check(is_equal_approx(Tuning.value("tough"), 2.0) and is_equal_approx(Tuning.value("waves_min"), 10.0), "RESET ALL skips it")
 	# saved
 	var cf := ConfigFile.new()
 	check(cf.load(Tuning.PATH) == OK and is_equal_approx(float(cf.get_value("balance", "tough", 1.0)), 2.0) and bool(cf.get_value("locked", "tough", false)), "numbers and locks are saved")
@@ -618,9 +606,9 @@ func _balance() -> void:
 		fresh.values[k[0]] = float(k[7])
 	fresh.read_config(cf)
 	check(is_equal_approx(float(fresh.values["tough"]), 2.0) and fresh.locked.has("tough"), "and read back")
-	cf.set_value("balance", "density", 99.0)
+	cf.set_value("balance", "tough", 99.0)
 	fresh.read_config(cf)
-	check(is_equal_approx(float(fresh.values["density"]), 2.0), "out-of-range numbers are pulled back in")
+	check(is_equal_approx(float(fresh.values["tough"]), 4.0), "out-of-range numbers are pulled back in")
 	fresh.free()
 	Tuning.set_locked("tough", false)
 	Tuning.reset_all()
@@ -697,6 +685,6 @@ func _balance_ui() -> void:
 func _guide() -> void:
 	var md := Wiki.markdown()
 	check(md.contains("### The Magic 8-Ball") and md.contains("### Start threat") and md.contains("### The BALANCE menu"), "the guide covers the 8-Ball, START THREAT and the BALANCE menu")
-	check(md.contains("**Fighting on their turf:**") and not md.contains("**Glut:**") and md.contains("**Fewer, tougher mutants:**"), "reputation from fighting, no glut (v0.9.26), and fewer, tougher mutants")
+	check(md.contains("**Fighting on their turf:**") and not md.contains("**Glut:**") and md.contains("**Fewer, tougher mutants.**"), "reputation from fighting, no glut (v0.9.26), and fewer, tougher mutants")
 	check(md.contains("**REFINE tab:**") and md.contains("**Craft**, **Refine**"), "and the new tabs")
 	check(Wiki.page("smokehouse")["md"].contains("HIDE MAP"), "and HIDE MAP")

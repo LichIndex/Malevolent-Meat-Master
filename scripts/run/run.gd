@@ -103,6 +103,11 @@ var _elite_mult := 1.0
 var _shield_regen := 0.0
 
 var _spawn_timer := 1.2
+var _wave_owed := 1.0                 # v0.9.63: the crowd the next gap owes (a multiplier past the cap comes sooner, not bigger)
+var _ord_weight := 1.0                # v0.9.63: what an ordinary mutant's loot counts for (Balance.loot_weight, and the elites' share of the wave)
+var _elite_weight := 1.0              # v0.9.63: what an elite's loot counts for when ELITE_SHARE_MAX holds their number down
+var _pile: Array[Enemy] = []          # v0.9.63: mutants standing at the truck, in the order they came: they bite in turn
+var _bite_t := 0.0                    # seconds until the next bite may land (Balance.BITE_EVERY after each)
 var next_wave: Array = []              # v0.9.25: the wave coming, planned when the timer is set: [{type, elite}]
 var _hud_ready := false
 var _early_banner: Array = []
@@ -544,10 +549,12 @@ func _combat(delta: float) -> void:
 	_spawn_timer -= delta
 	if _spawn_timer <= 0.0:
 		_spawn_wave()
-		var interval := maxf(Balance.SPAWN_INTERVAL_MIN,
-			Balance.SPAWN_INTERVAL_START * pow(Balance.SPAWN_INTERVAL_DECAY, threat))
-		interval /= Balance.wave_share(threat) * Balance.density()   # v0.7.7: fewer waves, tougher mutants (and the BALANCE menu; v0.9.10: its default)
-		_spawn_timer = interval * spawn_rng.randf_range(0.7, 1.3)
+		# v0.9.63: a wave, then a lull. A crowd multiplier that would send more than WAVE_CAP at once
+		# (a mutator, the flood rule) brings the next wave sooner instead: `_wave_owed` is how many
+		# times the usual number of mutants the next gap owes.
+		var interval := 60.0 / maxf(0.5, Balance.WAVES_PER_MIN) / maxf(1.0, _wave_owed)
+		_wave_owed = 1.0
+		_spawn_timer = interval * spawn_rng.randf_range(0.85, 1.15)
 		next_wave = _plan_wave()                                       # v0.9.25: the HUD reads it WAVE_WARN s ahead
 
 	# v0.9.18: a map boss on a beat: every BossDB.every() threat levels, a warning BOSS_WARN s before
@@ -570,16 +577,16 @@ func _combat(delta: float) -> void:
 	if xr.any:
 		xr.frame(delta)
 	var hell: bool = lo.get("hellmouth", false)
-	var arrived: Array[Enemy] = []
 	for e in enemies:
 		_rule_events(e)                       # v0.9.28: plates off, shields popped
 		if e.advance(delta, clock, hell):
-			if e.boss:
-				_boss_blow(e, delta)                  # v0.9.3: a boss stays at the truck and keeps hitting
-			else:
-				arrived.append(e)
-	for e in arrived:
-		_on_contact(e)
+			# v0.9.63: a mutant at the truck waits its turn (it can still be burnt); see _bites
+			if not e.at_truck:
+				e.at_truck = true
+				e.bite_wait = Balance.BITE_WINDUP
+				_pile.append(e)
+			e.bite_wait = maxf(0.0, e.bite_wait - delta)
+	_bites(delta)
 
 	if state == State.EXTRACTING:
 		extract_timer -= delta
@@ -627,19 +634,29 @@ func _rule_events(e: Enemy) -> void:
 
 ## v0.9.25: the make-up of the next wave (its count, types and elites), rolled when the spawn timer is
 ## set so the HUD can announce it WAVE_WARN s ahead; _spawn_wave spawns what was planned.
-func _plan_wave(mult := 1.0) -> Array:
-	var count := 1
-	if spawn_rng.randf() < minf(Balance.PACK_CHANCE_MAX, Balance.PACK_CHANCE_PER_THREAT * threat):
-		count = spawn_rng.randi_range(2, mini(6, 2 + floori(threat_level / 3.0)))
-		if rule == "flood":
-			count += Balance.RULE_FLOOD_EXTRA         # v0.9.28: funnelled packs run one bigger
-	var cm := _count_mult * mult
-	if cm != 1.0:
-		var c := float(count) * cm
-		count = maxi(1, int(floor(c)) + (1 if spawn_rng.randf() < c - floor(c) else 0))
-	var share := Balance.wave_share(threat)
-	# v0.7.7: as many elites a minute as before, from fewer spawns
-	var elite_chance := minf(0.95, (Balance.ELITE_CHANCE_BASE + Balance.ELITE_CHANCE_PER_THREAT * threat) * _elite_mult / (share * Balance.density()) * Balance.TUNE_ELITES)      # v0.9.13: elites keep their count at half density too
+func _plan_wave(mult := 1.0, horn := false) -> Array:
+	# v0.9.63: a wave is Balance.wave_size(threat) mutants. A crowd multiplier (a mutator, the flood
+	# rule, the horn) raises it only as far as the cap (the horn's own, bigger cap); what is left over
+	# brings the next wave sooner (_wave_owed).
+	var base := Balance.wave_size(threat)
+	var want := float(base) * _count_mult * (1.0 if horn else mult)
+	if rule == "flood":
+		want += float(Balance.RULE_FLOOD_EXTRA)
+	var cap := Balance.HORN_WAVE if horn else Balance.WAVE_CAP
+	if horn:
+		want = maxf(want, float(Balance.HORN_WAVE))
+	var count := clampi(int(floor(want)) + (1 if spawn_rng.randf() < want - floor(want) else 0), 1, cap)
+	if not horn:
+		_wave_owed = maxf(1.0, want / float(count))
+	# v0.9.63: as many elites a minute as the old crowds had, as far as ELITE_SHARE_MAX of a wave; past
+	# that each elite carries the others' loot (its loot weight)
+	var elite_want := (Balance.ELITE_CHANCE_BASE + Balance.ELITE_CHANCE_PER_THREAT * threat) * _elite_mult * Balance.TUNE_ELITES \
+			* Balance.legacy_rate(threat) / Balance.wave_rate(threat)
+	var elite_chance := minf(Balance.ELITE_SHARE_MAX, elite_want)
+	_elite_weight = maxf(1.0, elite_want / maxf(0.001, elite_chance))
+	# ordinary mutants give up more of a wave to elites than the old crowds did: each one left counts for that too
+	var elite_old := minf(0.95, (Balance.ELITE_CHANCE_BASE + Balance.ELITE_CHANCE_PER_THREAT * threat) * _elite_mult * Balance.TUNE_ELITES / Balance.crew_share(threat))
+	_ord_weight = Balance.loot_weight(threat) * (1.0 - elite_old) / (1.0 - elite_chance)
 	var plan := []
 	for i in count:
 		var type_id := EnemyDB.pick(threat, spawn_rng, dest["roster"])
@@ -666,14 +683,17 @@ func wave_in() -> float:
 	return maxf(0.0, _spawn_timer)
 
 
-func _spawn_wave() -> void:
-	if enemies.size() >= Balance.MAX_ENEMIES:
-		next_wave = []
-		return
+func _spawn_wave(force := false) -> void:
 	var plan: Array = next_wave if not next_wave.is_empty() else _plan_wave()
 	next_wave = []
+	# v0.9.63: never more than ALIVE_CAP ordinary mutants alive: a wave sends what there is room for
+	# (the horn's wave may go over by its own size)
+	var room := Balance.ALIVE_CAP - _alive_ordinary() + (Balance.HORN_WAVE if force else 0)
+	if room <= 0 or enemies.size() >= Balance.MAX_ENEMIES:
+		return
+	if plan.size() > room:
+		plan = plan.slice(0, room)
 	var speed_mult := minf(Balance.SPEED_GROWTH_CAP, 1.0 + Balance.SPEED_GROWTH_PER_THREAT * threat)
-	var share := Balance.wave_share(threat)
 	var tough := Balance.wave_tough(threat) * Balance.toughness()
 	speed_mult *= Balance.TUNE_SPEED
 	var base_y := spawn_rng.randf_range(_field_top, Balance.ARENA_BOTTOM)
@@ -698,7 +718,7 @@ func _spawn_wave() -> void:
 			for p in Enemy.POOLS:
 				e.max_pools[p] *= tough
 				e.pools[p] = e.max_pools[p]
-		e.loot_mult = 1.0 if e.elite else 1.0 / (share * Balance.density())      # v0.9.13: and 1 / density
+		e.loot_mult = _elite_weight if e.elite else _ord_weight                    # v0.9.63: what its drops and reputation count for
 		var y := clampf(base_y + spawn_rng.randf_range(-spread, spread), _field_top, Balance.ARENA_BOTTOM)
 		if rule == "two_fronts":                # v0.9.28: high and low at once (a lone mutant takes turns)
 			var side := (i % 2) if plan.size() > 1 else _front
@@ -740,7 +760,7 @@ func _spawn_boss() -> void:
 	var speed_mult := minf(Balance.SPEED_GROWTH_CAP, 1.0 + Balance.SPEED_GROWTH_PER_THREAT * threat) * Balance.TUNE_SPEED
 	var th := BossDB.theme_of(dest_id)
 	e.setup(type_id, growth, threat, speed_mult, true, EnemyDB.pick_art(type_id, boss_rng, th), boss_rng)
-	var tough := Balance.wave_tough(threat) * Balance.toughness() * _health_mult
+	var tough := sqrt(Balance.wave_tough(threat)) * Balance.toughness() * _health_mult      # (v0.9.63: a boss takes half the waves' new toughness: it bites softer now too)
 	# v0.9.40: it wears its theme's boss body and its map's head piece (BossDB)
 	e.make_boss(BossDB.boss_name(dest_id), BossDB.color(dest_id), BossDB.THEME_POOLS[th], Balance.BOSS_POOL_MULT * Balance.TUNE_BOSS_TOUGH * tough, BossDB.body_art(dest_id), BossDB.piece_art(dest_id))
 	e.position = Vector2(Balance.SPAWN_X + 30.0, (_field_top + Balance.ARENA_BOTTOM) * 0.5 + boss_rng.randf_range(-40, 40))
@@ -755,14 +775,46 @@ func _spawn_boss() -> void:
 	_sfx("crate", 2.0, 0.0)
 
 
-func _boss_blow(e: Enemy, delta: float) -> void:
-	e.blow_t -= delta
-	if e.blow_t > 0.0:
+## v0.9.63: ordinary mutants not counting bosses (what ALIVE_CAP counts).
+func _alive_ordinary() -> int:
+	var n := 0
+	for e in enemies:
+		if not e.boss and not e.dead:
+			n += 1
+	return n
+
+
+## v0.9.63: the bite clock. Mutants at the truck bite one at a time, the one that has waited
+## longest first, never sooner than Balance.BITE_EVERY after the last heart went. An ordinary
+## mutant is spent by its bite; a boss stays and takes its turn again.
+func _bites(delta: float) -> void:
+	_bite_t = maxf(0.0, _bite_t - delta)
+	var i := 0
+	while i < _pile.size():                     # the dead, the freed and the pushed-back leave the pile
+		var e: Enemy = _pile[i]
+		if not is_instance_valid(e) or e.dead or not e.at_truck or not enemies.has(e):
+			_pile.remove_at(i)
+		else:
+			i += 1
+	if _bite_t > 0.0 or player == null or not player.alive:
 		return
-	e.blow_t = Balance.BOSS_HIT_EVERY
-	if not sim:
-		_shake = 22.0
-	player.take_hit(Balance.BOSS_HIT)
+	for e in _pile:
+		if e.stun > 0.0 or e.bite_wait > 0.0:
+			continue
+		_bite_t = Balance.BITE_EVERY
+		if e.boss:
+			contacts += 1
+			if not sim:
+				_shake = 22.0
+			player.take_hit(Balance.BOSS_HIT)
+		else:
+			_on_contact(e)
+		return
+
+
+## Seconds until a mutant at the truck may bite (0: the next one to arrive does at once, after its wind-up).
+func bite_in() -> float:
+	return _bite_t
 
 
 ## One propellant unit = one stack of the ACTIVE tank's fuel on every mutant in the cone.
@@ -1086,7 +1138,7 @@ func _kill(e: Enemy) -> void:
 	streak = streak_now(Balance.STREAK_HOLD, Balance.STREAK_DECAY) + (5.0 if e.elite else 1.0)
 	streak_t = clock
 	streak_peak = maxf(streak_peak, streak)
-	rep_weight += Balance.REP_ELITE_KILLS if e.elite else e.loot_mult      # v0.7.7: the turf's reputation
+	rep_weight += Balance.REP_ELITE_KILLS * e.loot_mult if e.elite else e.loot_mult      # v0.7.7: the turf's reputation
 	if e.elite:
 		elite_kills += 1
 	if e.boss:
@@ -1191,8 +1243,11 @@ func _drop_loot(e: Enemy, center: Vector2, killer := -1) -> void:
 	if e.elite or rng.randf() < meat_chance:
 		var cut: String = e.cut
 		var value: float = float(WorldDB.CUTS[cut]["base"]) * Balance.MEAT_VALUE_BASE * (1.0 + Balance.MEAT_VALUE_PER_THREAT * threat_level) * meat_mult()
-		var qty := 2 if e.elite else 1
-		if meat_chance > 1.0:
+		var qty := 1
+		if e.elite:                              # v0.9.63: an elite's two cuts, times its loot weight
+			var want := 2.0 * lm
+			qty = int(floor(want)) + (1 if rng.randf() < want - floor(want) else 0)
+		elif meat_chance > 1.0:
 			var extra := meat_chance - 1.0
 			qty += int(floor(extra)) + (1 if rng.randf() < extra - floor(extra) else 0)
 		if remote and remote.on:                 # v0.7.3: the Shoggoth's fee, one cut in five
@@ -1219,23 +1274,26 @@ func _drop_loot(e: Enemy, center: Vector2, killer := -1) -> void:
 		_fly_pickup("pickup_meat", int(WorldDB.CUTS[cut]["frame"]), center)
 	# Mutagen from elites past threat 15
 	var taper := GameState.gear_taper(threat)
-	if e.elite and threat_level >= 15 and rng.randf() < EndgameDB.MUTAGEN_ELITE_CHANCE * _mutagen_mult() * taper:
+	if e.elite and threat_level >= 15 and rng.randf() < EndgameDB.MUTAGEN_ELITE_CHANCE * _mutagen_mult() * taper * lm:
 		mutagen += 1
 	# materials, by the pools the mutant carried
 	for m in EnemyDB.material_of(e.type_id):
 		var chance := Balance.MAT_DROP_CHANCE * float(dest["mats"].get(m, 1.0)) * lm * drops_mult
 		if e.elite or set_rules.on("wh_mats") or rng.randf() < chance:
-			var amount := (1.0 + floorf(threat_level / 6.0)) * (3.0 if e.elite else 1.0) * (lm if set_rules.on("wh_mats") and not e.elite else 1.0)
+			var amount := (1.0 + floorf(threat_level / 6.0)) * (3.0 * lm if e.elite else 1.0) * (lm if set_rules.on("wh_mats") and not e.elite else 1.0)
+			if not e.elite and not set_rules.on("wh_mats") and chance > 1.0:
+				amount *= chance                     # v0.9.63: a chance past certain is that many times the material
 			mats[m] += amount
 			pass                                 # (v0.9.63: materials tick up in the RAW CUTS window; no text)
 	# ingredients
-	if rng.randf() < Balance.INGREDIENT_DROP_CHANCE * (2.0 if e.elite else 1.0) * lm * drops_mult:
+	var ing_chance := Balance.INGREDIENT_DROP_CHANCE * (2.0 if e.elite else 1.0) * lm * drops_mult
+	for i in int(floor(ing_chance)) + (1 if rng.randf() < ing_chance - floor(ing_chance) else 0):      # (v0.9.63: past certain, more than one)
 		var ing := _pick_weighted(dest["ingredients"])
 		ings[ing] = int(ings.get(ing, 0)) + 1
 	# v0.7.8: exotic materials, each at its own destination, from threat ExoticDB.DROP_FROM
 	if threat_level >= ExoticDB.DROP_FROM:
 		for xm in ExoticDB.materials_at(dest_id):
-			if rng.randf() < (ExoticDB.ELITE_CHANCE if e.elite else ExoticDB.DROP_CHANCE * lm):
+			if rng.randf() < (ExoticDB.ELITE_CHANCE * lm if e.elite else ExoticDB.DROP_CHANCE * lm):
 				var xn := 1 + int(floor((threat_level - ExoticDB.DROP_FROM) / 5.0))
 				exo[xm] = int(exo.get(xm, 0)) + xn
 				_num(center + Vector2(0, 40), "+%d %s" % [xn, String(ExoticDB.MATERIALS[xm]["name"]).to_upper()], Color(ExoticDB.MATERIALS[xm]["color"]), 20, 1.1, 25.0)
@@ -1292,6 +1350,14 @@ func _drop_loot(e: Enemy, center: Vector2, killer := -1) -> void:
 			_banner(("KEYSTONE: " if is_key else "SET PIECE: " if is_set else "SALVAGE: ") + GameState.item_name(it).to_upper(),
 				Color("ff5a2a") if is_key else GameState.item_color(it), 2.4 if is_key else 1.6)
 		_sfx("crate", -4.0, 0.0)
+	# v0.9.63: an elite that stands for more than one (ELITE_SHARE_MAX) drops the others' crates too
+	if elite_drop and lm > 1.0:
+		var more := lm - 1.0
+		for i in int(floor(more)) + (1 if rng.randf() < more - floor(more) else 0):
+			var x: Dictionary = GameState.random_set_piece(dest_id, threat, qb) if rng.randf() < minf(0.95, Balance.ELITE_SET_CHANCE * drops_mult) else GameState.random_salvage(threat + 2.0, qb, dest_id)
+			if not x.is_empty():
+				salvage.append(x)
+				_feed(("FILTERED: " if not GameState.loot_keeps(x) else "") + GameState.item_name(x).to_upper(), UITheme.TEXT_DIM if not GameState.loot_keeps(x) else GameState.item_color(x))
 
 
 func _pick_weighted(w: Dictionary) -> String:
@@ -1308,8 +1374,10 @@ func _pick_weighted(w: Dictionary) -> String:
 
 func _on_contact(e: Enemy) -> void:
 	if xr.any and xr.bounce(e):
+		e.at_truck = false                           # pushed back: it walks in again
 		return
 	enemies.erase(e)
+	_pile.erase(e)
 	contacts += 1
 	if set_rules.contact(e) or (xr.any and xr.contact(e)):               # v0.9.39: Oven Mitts: it arrived cooked
 		e.vanish()
@@ -1515,8 +1583,8 @@ func _horn() -> void:
 	horned = true
 	_sfx("threat_up", 0.0, -0.4)
 	_banner("THE HORN! ALL IN: X%d MEAT FOR %d S" % [int(Balance.HOT_MEAT), int(Balance.HOT_WINDOW)], UITheme.HOT, 2.2)
-	next_wave = _plan_wave(Balance.HOT_WAVE_MULT)
-	_spawn_wave()
+	next_wave = _plan_wave(Balance.HOT_WAVE_MULT, true)
+	_spawn_wave(true)
 	_spawn_timer = maxf(_spawn_timer, 1.0)
 	next_wave = _plan_wave()
 

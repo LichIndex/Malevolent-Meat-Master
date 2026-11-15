@@ -140,10 +140,12 @@ func _run_boss() -> void:
 	run.player.hp = 10
 	run.player.temp_hp = 0.0
 	spawned.position = spawned.target
-	spawned.blow_t = 0.0
+	run._bite_t = 0.0                    # (v0.9.63: the one bite clock; a mutant stands BITE_WINDUP s first)
 	var hp0: int = run.player.hp
 	for i in 4:
 		await get_tree().physics_frame
+	spawned.bite_wait = 0.0
+	run._bites(0.016)
 	check(run.enemies.has(spawned) and not spawned.dead and run.player.hp <= hp0 - Balance.BOSS_HIT, "at the truck it stays and hits for %d (HP %d -> %d)" % [Balance.BOSS_HIT, hp0, run.player.hp])
 	run.player.hp = 10
 	# killed: the hoard
