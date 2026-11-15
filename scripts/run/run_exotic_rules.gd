@@ -158,6 +158,7 @@ func _give(e, tank: int, n: int, dmg_mult := 1.0, react := true) -> void:
 		return
 	var p: Dictionary = _prof(tank)
 	var lc: float = e.local_clock(run.clock)
+	BurnStacks.src = BurnStacks.SRC_EXOTIC
 	e.add_stacks(tank, float(p["dmg"]) * dmg_mult, n, lc + float(p["burn"]), lc)
 	if react:
 		run.reactions.landed(e, tank)
@@ -612,6 +613,7 @@ func land(e, tank: int, dmg: float, n: int, burn_s: float) -> bool:
 				best = o
 		if best != null:                                     # (round 2: what slid off lands there too; the shell keeps its own)
 			var lc: float = best.local_clock(run.clock)
+			BurnStacks.src = BurnStacks.SRC_EXOTIC
 			best.add_stacks(tank, dmg * tv(tank, "x_slide"), n, lc + burn_s, lc)
 			run.reactions.landed(best, tank)
 			_count("slide", n)
@@ -839,7 +841,7 @@ func pre_prune(e, key: int, b: BurnStacks, lc: float) -> void:
 		if gone > 0 and not e.dead:
 			var pool := "shield" if float(e.pools["shield"]) > 0.0 else ("armor" if float(e.pools["armor"]) > 0.0 else "health")
 			var bite: float = float(e.pools[pool]) * minf(0.5, tv(key, "x_clean") * gone) * (0.25 if e.boss else 1.0)
-			e.pools[pool] = maxf(0.0, float(e.pools[pool]) - bite)
+			e.lab_cut(pool, maxf(0.0, float(e.pools[pool]) - bite), "exotic")
 			e.num_acc += bite
 			e.last_damage = run.clock
 			if pool != "health" and float(e.pools[pool]) <= 0.0:
@@ -858,7 +860,7 @@ func pre_prune(e, key: int, b: BurnStacks, lc: float) -> void:
 ## A fuel's tick on one mutant. True: the rule dealt it (the usual shield, armor, health order is skipped).
 func direct(e, key: int, raw: float, b: BurnStacks, t: float, base_frac := 1.0) -> bool:
 	if has(key, "x_seep") and _shelled(e):                   # Napalm seeps through the shell
-		e.pools["health"] = maxf(0.0, float(e.pools["health"]) - raw * float(_prof(key)["mult_health"]) * tv(key, "x_seep"))
+		e.lab_cut("health", maxf(0.0, float(e.pools["health"]) - raw * float(_prof(key)["mult_health"]) * tv(key, "x_seep")), "exotic")
 		e.num_acc += raw * float(_prof(key)["mult_health"]) * tv(key, "x_seep")
 		return true
 	if has(key, "x_hard2") and _shelled(e) and b.damage_sum > 0.0:     # round 3: the aged part bites shells harder
@@ -874,7 +876,7 @@ func direct(e, key: int, raw: float, b: BurnStacks, t: float, base_frac := 1.0) 
 		var aged: float = raw - unaged
 		e.apply_burn(unaged, _mults(key))
 		if aged > 0.0:
-			e.pools["health"] = maxf(0.0, float(e.pools["health"]) - aged * float(_prof(key)["mult_health"]) * tv(key, "x_hard"))
+			e.lab_cut("health", maxf(0.0, float(e.pools["health"]) - aged * float(_prof(key)["mult_health"]) * tv(key, "x_hard")), "exotic")
 			e.num_acc += aged
 		return true
 	return false
@@ -919,7 +921,7 @@ func enemy_tick(e, t: float, lc: float) -> float:
 		for pool in ["shield", "armor"]:
 			if float(e.pools[pool]) > 0.0:
 				var bite: float = maxf(float(e.pools[pool]) * f, float(e.max_pools[pool]) * f * 0.25)
-				e.pools[pool] = maxf(0.0, float(e.pools[pool]) - bite)
+				e.lab_cut(pool, maxf(0.0, float(e.pools[pool]) - bite), "exotic")
 				e.num_acc += bite
 				if float(e.pools[pool]) <= 0.0:
 					if pool == "shield":
@@ -933,12 +935,13 @@ func enemy_tick(e, t: float, lc: float) -> float:
 		e.remove_meta("clar")
 		if int(held[1]) > 0:
 			var p: Dictionary = _prof(ck)
+			BurnStacks.src = BurnStacks.SRC_EXOTIC
 			e.add_stacks(ck, float(held[0]) / float(held[1]) * tv(ck, "x_clar", 1.0), int(held[1]), lc + float(p["burn"]), lc)
 			_count("clar", int(held[1]))
 	if e.has_meta("mt"):                                     # Thermite: molten armor running over it
 		var mt: Array = e.get_meta("mt")
 		if t <= float(mt[1]):
-			e.pools["health"] = maxf(0.0, float(e.pools["health"]) - float(mt[0]))
+			e.lab_cut("health", maxf(0.0, float(e.pools["health"]) - float(mt[0])), "exotic")
 			e.num_acc += float(mt[0])
 			e.last_damage = t
 		else:
@@ -959,7 +962,7 @@ func enemy_tick(e, t: float, lc: float) -> float:
 			e.set_meta("crisp", false)
 		if bool(e.get_meta("crisp", false)) and not e.boss and not _shelled(e) and float(e.pools["health"]) > 0.0 \
 				and e.health_frac() < tv(k, "x_crisp_kill", 0.15):
-			e.pools["health"] = 0.0
+			e.lab_cut("health", 0.0, "exotic")
 			_count("crisp_kill")
 	k = tk("x_crit")                                         # Rad Syrup: critical mass
 	if k >= 0 and not e.has_meta("crit") and _stacks(e, k) >= int(tv(k, "x_crit", 100.0)):
@@ -1127,6 +1130,7 @@ func on_kill(e, kcounts: Dictionary, center: Vector2) -> void:
 				var o = near2[0]
 				var now: float = o.local_clock(run.clock)
 				for lot in e.burns[k].sample(minf(1.0, tv(k, "x_plague")), lc):
+					BurnStacks.src = BurnStacks.SRC_EXOTIC
 					o.add_stacks(k, float(lot[1]), int(lot[2]), now + float(lot[0]), -1.0, int(lot[3]))
 				_count("plague", n)
 		if has(k, "x_fireball") and e.burns.has(k):          # Hooch: what was left goes up
@@ -1144,6 +1148,7 @@ func on_kill(e, kcounts: Dictionary, center: Vector2) -> void:
 			for o in run.effects._nearest(e.position, int(tv(k, "x_dirty")), tv(k, "x_dirty_reach", 160.0), {e: true}):
 				var now2: float = o.local_clock(run.clock)
 				for lot in lots:
+					BurnStacks.src = BurnStacks.SRC_EXOTIC
 					o.add_stacks(k, float(lot[1]), int(lot[2]), now2 + float(lot[0]), now2 - float(lot[3]), int(lot[4]))
 				_give(o, k, int(tv(k, "x_dirty_stacks")), 1.0, false)
 			_count("dirty")

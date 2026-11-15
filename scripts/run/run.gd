@@ -985,6 +985,9 @@ func _on_units_fired(units: int, tank: int) -> void:
 				fm *= 1.0 + xr.enemy_bonus(e, clock) + xr.tick_bonus(e, tank, clock)
 				xr.tick_mults(e, tank, fmults, clock)
 				xr.landed(e, tank, n, e.local_clock(clock), burn)
+			if sim:
+				Enemy.ledger["flash_base"] = float(Enemy.ledger.get("flash_base", 0.0)) + dmg * n * ticks
+				Enemy.ledger["flash_final"] = float(Enemy.ledger.get("flash_final", 0.0)) + dmg * n * ticks * fm
 			Enemy.src = "flash"
 			e.apply_burn(dmg * n * ticks * fm, fmults)
 			e.last_damage = clock
@@ -1092,6 +1095,11 @@ func _dot_tick(t: float) -> void:
 					mults["health"] = float(mults["health"]) * (1.0 + Balance.HOT_OIL_BONUS * e.hot_oil_pow)
 				if xr.any:
 					xr.tick_mults(e, key, mults, t)
+				if sim:                               # LAB (dmg0966): the stacks' own damage, what the multipliers made of it, and whose stacks
+					Enemy.ledger["tick_base"] = float(Enemy.ledger.get("tick_base", 0.0)) + b.damage_sum
+					Enemy.ledger["tick_aged"] = float(Enemy.ledger.get("tick_aged", 0.0)) + pre_mult
+					Enemy.ledger["tick_final"] = float(Enemy.ledger.get("tick_final", 0.0)) + raw_dmg
+					Enemy.split = b.src_split()
 				if xr.any and xr.direct(e, key, raw_dmg, b, t, b.damage_sum / maxf(0.0001, pre_mult)):
 					pass
 				elif e.apply_burn(raw_dmg, mults) and beh.has("stun_on_shield_break"):
@@ -1112,7 +1120,7 @@ func _dot_tick(t: float) -> void:
 		if _shield_regen > 0.0 and e.max_pools["shield"] > 0.0 and e.pools["shield"] < e.max_pools["shield"] and t - e.last_damage >= _shield_regen:
 			e.pools["shield"] = e.max_pools["shield"]        # Static Front
 		if shatter > 0.0 and e.health_frac() < shatter and e.pools["health"] > 0.0:
-			e.pools["health"] = 0.0
+			e.lab_cut("health", 0.0, "gear")
 			_num(e.position + e.hit_offset, "SHATTER", Color("9fe8ff"), 20, 0.7)
 		e.num_timer += Balance.TICK_INTERVAL
 		if e.num_timer >= 0.5:
@@ -1444,6 +1452,7 @@ func _on_vented(heat_spent: float, radius: float) -> void:
 		if e.dead or center.distance_to(e.position + e.hit_offset) > radius + e.radius:
 			continue
 		var lc := e.local_clock(clock)
+		BurnStacks.src = BurnStacks.SRC_GEAR
 		e.add_stacks(tank, float(prof["dmg"]), stacks, lc + float(prof["burn"]), lc)
 		reactions.landed(e, tank)
 		e.last_hit = clock
@@ -1482,6 +1491,7 @@ func _on_burst(stacks: int, radius: float) -> void:
 		elif center.distance_to(e.position + e.hit_offset) > radius + e.radius:
 			continue
 		var lc := e.local_clock(clock)
+		BurnStacks.src = BurnStacks.SRC_GEAR
 		e.add_stacks(tank, float(prof["dmg"]), stacks, lc + float(prof["burn"]), lc)
 		if radius < 200.0:                     # the Pit Boss set is gear and sets off reactions; Backfire (a mutation) doesn't
 			reactions.landed(e, tank)

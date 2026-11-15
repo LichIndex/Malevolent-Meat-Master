@@ -147,7 +147,7 @@ func execute(e, _t: float) -> void:
 	if not on("fz_kill") or e.boss or e.pools["health"] <= 0.0 or e.pools["shield"] > 0.0 or e.pools["armor"] > 0.0:
 		return
 	if _frozen(e) and e.health_frac() < v("fz_kill"):
-		e.pools["health"] = 0.0
+		e.lab_cut("health", 0.0, "set")
 		_count("fz_kill")
 
 
@@ -171,6 +171,7 @@ func tick(t: float) -> void:
 				if e.dead or e.position.distance_to(p["pos"]) > r + e.radius * 0.5:
 					continue
 				var lc: float = e.local_clock(run.clock)
+				BurnStacks.src = BurnStacks.SRC_SET
 				e.add_stacks(int(p["key"]), float(prof["dmg"]), n, lc + float(prof["burn"]), lc)
 				run.reactions.landed(e, int(p["key"]))
 				_count("patch_stacks", n)
@@ -224,6 +225,7 @@ func _potluck() -> void:
 		var o = g[0]
 		var k: int = g[1]
 		var lc: float = o.local_clock(run.clock)
+		BurnStacks.src = BurnStacks.SRC_SET
 		o.add_stacks(k, float(tanks[k]["dmg"]), per, lc + float(tanks[k]["burn"]), lc)
 		_count("pass", per)
 	if on("pk_zero") and top != null and top_n >= 8:
@@ -236,6 +238,7 @@ func _potluck() -> void:
 			for o in run.effects._nearest(top.position, 12, v("pk_zero_reach", 150.0), {top: true}):
 				var now: float = o.local_clock(run.clock)
 				for lot in lots:
+					BurnStacks.src = BurnStacks.SRC_SET
 					o.add_stacks(int(k), float(lot[1]), int(lot[2]), now + float(lot[0]), -1.0, int(lot[3]) | BurnStacks.FLAG_PASSED)
 					_count("zero", int(lot[2]))
 					shared = true
@@ -303,7 +306,7 @@ func shell_broke(e, pool: String, depth := 0) -> void:
 			continue
 		if c.distance_to(o.position + o.hit_offset) > reach + o.radius:
 			continue
-		o.pools[pool] = maxf(0.0, float(o.pools[pool]) - cut)
+		o.lab_cut(pool, maxf(0.0, float(o.pools[pool]) - cut), "set")
 		o.last_damage = run.clock
 		if float(o.pools[pool]) <= 0.0:
 			broke.append(o)

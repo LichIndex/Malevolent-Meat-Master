@@ -29,6 +29,7 @@ func explode(pos: Vector2, radius: float, key: int, stacks: int, color: Color) -
 		if e.dead:
 			continue
 		if (e.position + e.hit_offset).distance_to(pos) <= radius + e.radius:
+			BurnStacks.src = BurnStacks.SRC_GEAR
 			e.add_stacks(key, prof["dmg"], stacks, e.local_clock(run.clock) + prof["burn"])
 	bursts.append({"pos": pos, "radius": radius, "t": 0.0, "color": color})
 
@@ -66,6 +67,7 @@ func spread(from: Enemy, counts: Dictionary, share: float, targets: int, reach: 
 		var now: float = e.local_clock(run.clock)
 		for key in lots:
 			for lot in lots[key]:
+				BurnStacks.src = BurnStacks.SRC_SPREAD
 				e.add_stacks(key, float(lot[1]), int(lot[2]), now + float(lot[0]))
 		bursts.append({"pos": e.position + e.hit_offset, "radius": 24.0, "t": 0.0, "color": Color(1, 0.6, 0.2)})
 
@@ -92,6 +94,7 @@ func chain(hits: Array, key: int, units: int, links: int) -> void:
 		if pool.is_empty():
 			continue
 		for n in _nearest(e.position, links, CHAIN_REACH, taken, pool):
+			BurnStacks.src = BurnStacks.SRC_GEAR
 			n.add_stacks(key, cdmg, units, n.local_clock(run.clock) + prof["burn"])
 			if run.reactions:
 				run.reactions.landed(n, key)          # v0.9.4: a chain is gear: it can set off a reaction
@@ -168,6 +171,7 @@ func tick() -> void:
 			if e.dead:
 				continue
 			if e.position.distance_to(a["pos"]) <= float(a["radius"]) + e.radius * 0.5:
+				BurnStacks.src = BurnStacks.SRC_GEAR
 				e.add_stacks(a["key"], prof["dmg"], a["stacks"], e.local_clock(run.clock) + prof["burn"])
 				if bool(a.get("reacts", false)) and run.reactions:
 					run.reactions.landed(e, int(a["key"]))

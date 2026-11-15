@@ -13,6 +13,17 @@ var _damage := PackedFloat32Array()     # total damage per tick for the entry
 var _count := PackedInt32Array()
 var _born := PackedFloat64Array()       # when the entry was applied (aging fuels)
 var _flags := PackedByteArray()         # v0.9.4: reactions already applied to the entry (FLAG_*)
+## LAB (dmg0966): who put each entry there. A caller names it in `src` just before it adds stacks; it is the
+## gun again after every add. Kept for every run (a byte an entry); only the lab reads it.
+var _src := PackedByteArray()
+const SRC := ["gun", "gear", "spread", "set", "exotic", "reaction"]
+const SRC_GUN := 0
+const SRC_GEAR := 1                     # vents, bursts, pools, blasts' stacks, chains: what parts and keystones add
+const SRC_SPREAD := 2                   # stacks copied onto neighbours by a part's Spreading
+const SRC_SET := 3
+const SRC_EXOTIC := 4
+const SRC_REACTION := 5                 # Spatter, Inferno, Isotope arc
+static var src := 0
 const FLAG_BURNOFF := 1
 const FLAG_TAR := 2
 const FLAG_PASSED := 4                  # v0.9.39: a stack Potluck's Patient Zero shared (it isn't shared again)
@@ -23,6 +34,8 @@ var stack_count := 0                    # live stacks
 
 func add(damage_per_stack: float, stacks: int, expires_at: float, born := -1.0, flags := 0) -> void:
 	var dmg := damage_per_stack * stacks
+	var who := src
+	src = SRC_GUN
 	if born < 0.0:
 		born = expires_at
 	var n := _expiry.size()
@@ -32,6 +45,7 @@ func add(damage_per_stack: float, stacks: int, expires_at: float, born := -1.0, 
 		_count.append(stacks)
 		_born.append(born)
 		_flags.append(flags)
+		_src.append(who)
 	else:
 		var i := maxi(_expiry.bsearch(expires_at, true), _head)
 		_expiry.insert(i, expires_at)
@@ -39,6 +53,7 @@ func add(damage_per_stack: float, stacks: int, expires_at: float, born := -1.0, 
 		_count.insert(i, stacks)
 		_born.insert(i, born)
 		_flags.insert(i, flags)
+		_src.insert(i, who)
 	damage_sum += dmg
 	stack_count += stacks
 
@@ -56,6 +71,7 @@ func prune(now: float) -> void:
 		_count.clear()
 		_born.clear()
 		_flags.clear()
+		_src.clear()
 		_head = 0
 		damage_sum = 0.0
 		stack_count = 0
@@ -65,6 +81,7 @@ func prune(now: float) -> void:
 		_count = _count.slice(_head)
 		_born = _born.slice(_head)
 		_flags = _flags.slice(_head)
+		_src = _src.slice(_head)
 		_head = 0
 
 
@@ -97,14 +114,24 @@ func prune_keep(now: float, burn: float, share: float) -> int:
 		var k := int(floor(acc + 0.0001))
 		if k > 0:
 			acc -= k
-			keep.append([_damage[i] / maxf(1.0, float(_count[i])), k, _born[i], _flags[i]])
+			keep.append([_damage[i] / maxf(1.0, float(_count[i])), k, _born[i], _flags[i], _src[i]])
 		i += 1
 	prune(now)
 	var total := 0
 	for lot in keep:
+		src = int(lot[4])
 		add(float(lot[0]), int(lot[1]), now + burn, float(lot[2]), int(lot[3]))
 		total += int(lot[1])
 	return total
+
+
+## LAB (dmg0966): the live stacks' damage a tick, by who put them there (indexed like SRC).
+func src_split() -> PackedFloat32Array:
+	var out := PackedFloat32Array()
+	out.resize(SRC.size())
+	for i in range(_head, _damage.size()):
+		out[_src[i]] += _damage[i]
+	return out
 
 
 ## Damage per tick when every stack deals `rate` more for each second it has
@@ -187,6 +214,7 @@ func _apply_once(now: float, flag: int, time_mult: float, add_s: float, dmg_mult
 	var c2 := PackedInt32Array()
 	var b2 := PackedFloat64Array()
 	var f2 := PackedByteArray()
+	var s2 := PackedByteArray()
 	damage_sum = 0.0
 	for i in idx:
 		e2.append(_expiry[i])
@@ -194,12 +222,14 @@ func _apply_once(now: float, flag: int, time_mult: float, add_s: float, dmg_mult
 		c2.append(_count[i])
 		b2.append(_born[i])
 		f2.append(_flags[i])
+		s2.append(_src[i])
 		damage_sum += _damage[i]
 	_expiry = e2
 	_damage = d2
 	_count = c2
 	_born = b2
 	_flags = f2
+	_src = s2
 	_head = 0
 
 

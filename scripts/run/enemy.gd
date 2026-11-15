@@ -301,9 +301,18 @@ func advance(delta: float, clock: float, hellmouth: bool) -> bool:
 ## it is "burn" again after every call. Counted in lab runs only.
 static var ledger := {}
 static var src := "burn"
+## LAB (dmg0966): for burning stacks, the tick's damage by who placed the stacks (BurnStacks.src_split());
+## the caller sets it for one call. The ledger then holds "burn:gun", "burn:set"... and besides, for every
+## channel, "boss/<channel>" (what bosses took), "pool/<pool>", and "waste" (raw damage past a mutant's death).
+static var split := PackedFloat32Array()
+## The lab's channel dial: {"burn": 2.0} doubles what lands down that channel (burn, flash, blast, exotic,
+## reaction, overkill). Empty in the game.
+static var ch_mult := {}
 
 
 func apply_burn(raw: float, mults: Dictionary) -> bool:
+	if not ch_mult.is_empty():
+		raw *= float(ch_mult.get(src, 1.0))
 	var had_shield: bool = pools["shield"] > 0.0
 	var had_armor: bool = pools["armor"] > 0.0
 	var remaining := raw
@@ -321,14 +330,34 @@ func apply_burn(raw: float, mults: Dictionary) -> bool:
 			dealt_total += cur
 			remaining -= cur / m
 			pools[p] = 0.0
+			if RunController.sim:
+				ledger["pool/" + p] = float(ledger.get("pool/" + p, 0.0)) + cur
 		else:
 			pools[p] = cur - eff
 			dealt_total += eff
 			remaining = 0.0
+			if RunController.sim:
+				ledger["pool/" + p] = float(ledger.get("pool/" + p, 0.0)) + eff
 	if remaining > 0.0 and pools["health"] <= 0.0:
 		overkill_raw += remaining
 	if RunController.sim:
 		ledger[src] = float(ledger.get(src, 0.0)) + dealt_total
+		ledger["raw/" + src] = float(ledger.get("raw/" + src, 0.0)) + raw
+		if boss:
+			ledger["boss/" + src] = float(ledger.get("boss/" + src, 0.0)) + dealt_total
+		if remaining > 0.0:
+			ledger["waste"] = float(ledger.get("waste", 0.0)) + remaining
+		if src == "burn" and not split.is_empty():
+			var all := 0.0
+			for v in split:
+				all += v
+			if all > 0.0:
+				for i in split.size():
+					if split[i] > 0.0:
+						var k: String = "burn:" + String(BurnStacks.SRC[i])
+						ledger[k] = float(ledger.get(k, 0.0)) + dealt_total * split[i] / all
+	if not split.is_empty():
+		split = PackedFloat32Array()
 	src = "burn"
 	_flash = 0.08
 	num_acc += dealt_total
@@ -344,6 +373,19 @@ func apply_burn(raw: float, mults: Dictionary) -> bool:
 	return had_shield and pools["shield"] <= 0.0
 
 
+## LAB (dmg0966): an effect that sets a pool itself (an execute, a share of a shell, Thermal shock) goes
+## through here so lab runs count it down its channel. In the game it only sets the pool.
+func lab_cut(pool: String, value: float, source: String) -> void:
+	if RunController.sim:
+		var took := maxf(0.0, float(pools[pool]) - maxf(0.0, value))
+		ledger[source] = float(ledger.get(source, 0.0)) + took
+		ledger["raw/" + source] = float(ledger.get("raw/" + source, 0.0)) + took
+		ledger["pool/" + pool] = float(ledger.get("pool/" + pool, 0.0)) + took
+		if boss:
+			ledger["boss/" + source] = float(ledger.get("boss/" + source, 0.0)) + took
+	pools[pool] = value
+
+
 func health_frac() -> float:
 	return pools["health"] / maxf(1.0, max_pools["health"])
 
@@ -353,6 +395,11 @@ func is_dead() -> bool:
 
 
 func die() -> void:
+	if RunController.sim:                 # LAB (dmg0966): fire still on it when it dies is fire that did nothing
+		var left := 0.0
+		for k in burns:
+			left += (burns[k] as BurnStacks).damage_sum
+		ledger["left_on_dead"] = float(ledger.get("left_on_dead", 0.0)) + left
 	dead = true
 	burns.clear()
 	if _sprite == null:

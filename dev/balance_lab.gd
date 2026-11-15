@@ -112,6 +112,9 @@ func _next_job() -> void:
 	RunController.sim_start_threat = float(job.get("start_threat", 0.0))
 	Enemy.ledger = {}
 	Enemy.src = "burn"
+	Enemy.ch_mult = job.get("ch_mult", {})
+	Enemy.split = PackedFloat32Array()
+	BurnStacks.src = BurnStacks.SRC_GUN
 	run = load("res://scenes/run.tscn").instantiate()
 	add_child(run)
 	bot = LabBot.new(run, job.get("bot", {}))
@@ -208,8 +211,9 @@ func _record(end: String) -> void:
 	var dsum := 0.0
 	var dparts := PackedStringArray()
 	for k in Enemy.ledger:
-		dsum += float(Enemy.ledger[k])
-		dparts.append("%s:%d" % [k, int(Enemy.ledger[k])])
+		if not String(k).contains("/") and not String(k).contains(":") and not String(k).contains("_") and String(k) != "waste":
+			dsum += float(Enemy.ledger[k])
+		dparts.append("%s=%d" % [k, int(Enemy.ledger[k])])
 	row.append_array(["%d" % int(dsum), "|".join(dparts), "%.1f" % bot.t_firing])
 	out.store_line(",".join(PackedStringArray(row.map(func(v): return str(v)))))
 	out.flush()
