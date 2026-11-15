@@ -112,14 +112,18 @@ var truck: Sprite2D                  # v0.8.7: the MEAT truck, parked under the 
 var _engine_t := 0.0                 # v0.8.7: smoke puffs while the engine starts
 var _engine_caught := false
 var _truck_off := Vector2.ZERO       # the truck sprite's own offset (its origin), shudder added on top
-var truck_cat: Sprite2D = null       # v0.9.18: the chef cat in the serving window, cut out of the truck so it can move
+var truck_cat: Sprite2D = null       # the chef cat in the serving window (v0.9.61: his own sprite, two poses)
+var truck_rail: Sprite2D = null      # v0.9.61: the deck's rail, drawn over the pig's feet
+var _rail_off := Vector2.ZERO
 var _cat_t := 0.0
 var _cat_walk := 0                   # -1 / 0 / 1
-var _cat_x := 0.0                    # px from its spot
+var _cat_x := 0.0                    # screen px from his spot
 var _cat_decide := 2.0
-const TRUCK_CAT_RECT := Rect2i(280, 60, 56, 47)     # the cat's pixels in meat_truck.png (above the sill)
-const TRUCK_CAT_BG_X := 338                          # clean window interior to its right, sampled per row
-const TRUCK_CAT_BG_W := 22
+var _cat_duck := 0.0                 # s left of ducking under the counter (the pig was just hit)
+var _cat_win := Vector2.ZERO         # the window he shows in, in the truck's px
+var _cat_down := 0.0                 # 0 up .. 1 fully down
+const CAT_RANGE := 16.0              # how far he pads either side of his spot (screen px)
+const CAT_DUCK := 34.0               # how far down he ducks (screen px)
 var _finished := false
 var _add_mat: CanvasItemMaterial
 var run_log: RunLog                  # v0.7.1: this run's part of the debug log (null when it's off)
@@ -287,13 +291,20 @@ func _ready() -> void:
 		truck.position = Balance.PLAYER_POS
 		_truck_off = truck.offset
 		world.add_child(truck)
-		_split_truck_cat()
+		_add_truck_cat()
 	player = Player.new()
 	player.position = Balance.PLAYER_POS
 	player.setup(lo)
 	player.death_save = set_rules.death_save        # v0.9.39: Oven Mitts' Second Wind
 	player.rng.seed = rng.seed ^ 0xb0b5      # v0.6.2: Burning Man rolls on the run's seed
 	world.add_child(player)
+	if truck != null and Art.has_sprite("meat_truck_rail"):
+		# v0.9.61: he stands inside the deck's rail: the rail is drawn again over his feet
+		truck_rail = Art.make_static("meat_truck_rail")
+		truck_rail.name = "TruckRail"
+		truck_rail.position = truck.position
+		_rail_off = truck_rail.offset
+		world.add_child(truck_rail)
 	player.thrower.units_fired.connect(_on_units_fired)
 	if xr.any:
 		player.thrower.xr = xr
@@ -1265,6 +1276,7 @@ func _on_contact(e: Enemy) -> void:
 
 
 func _on_player_damaged(soaked: bool) -> void:
+	cat_duck()                                   # v0.9.61: the cat ducks under the counter
 	player.thrower.hit_vent()
 	if sim:
 		return
@@ -1452,70 +1464,91 @@ func _horn() -> void:
 	next_wave = _plan_wave()
 
 
-## v0.9.18: the chef cat in the serving window is part of the truck's art. Here it's cut out into its
-## own sprite (its pixels keyed against the window's dark interior) and the window behind it filled from
-## the clean interior beside it, so it can bob, turn and pad back and forth behind the counter.
-func _split_truck_cat() -> void:
-	if truck == null or truck.texture == null:
+## v0.9.61: the chef cat is his own sprite behind the serving counter (he used to be cut out of the
+## truck's picture): two poses, facing front and looking aside. He breathes, glances about, pads
+## along the counter and ducks under it when the pig is hit.
+func _add_truck_cat() -> void:
+	if truck == null or not Art.has_sprite("truck_cat"):
 		return
-	var src := truck.texture.get_image()
-	if src == null or src.is_empty():
-		return
-	if src.is_compressed():
-		src.decompress()
-	src.convert(Image.FORMAT_RGBA8)
-	var r := TRUCK_CAT_RECT
-	if r.end.x > src.get_width() or r.end.y > src.get_height():
-		return
-	var cat := Image.create(r.size.x, r.size.y, false, Image.FORMAT_RGBA8)
-	var patched := src.duplicate()
-	for y in r.size.y:
-		for x in r.size.x:
-			var p := src.get_pixel(r.position.x + x, r.position.y + y)
-			var bg := src.get_pixel(TRUCK_CAT_BG_X + (x % TRUCK_CAT_BG_W), r.position.y + y)
-			var d := absf(p.r - bg.r) + absf(p.g - bg.g) + absf(p.b - bg.b)
-			cat.set_pixel(x, y, p if d > 0.16 and p.a > 0.5 else Color(0, 0, 0, 0))
-			patched.set_pixel(r.position.x + x, r.position.y + y, bg)
-	truck.texture = ImageTexture.create_from_image(patched)
 	truck_cat = Sprite2D.new()
 	truck_cat.name = "TruckCat"
-	truck_cat.texture = ImageTexture.create_from_image(cat)
-	truck_cat.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	truck_cat.texture = Art.frame_texture("truck_cat", 0)
 	truck_cat.centered = false
-	truck_cat.position = _truck_off + Vector2(r.position) + Vector2(r.size.x * 0.5, r.size.y)   # its feet, mid-sill
-	truck_cat.offset = Vector2(-r.size.x * 0.5, -r.size.y)
-	truck_cat.z_index = 0
-	truck.add_child(truck_cat)
-	truck_cat.show_behind_parent = false
+	truck_cat.offset = -Art.origin_of("truck_cat")
+	truck_cat.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	# (a child of the truck, which is drawn at half its art's size: so is he, in the art's own px)
+	truck_cat.scale = Vector2.ONE * (Art.scale_of("truck_cat") / Art.scale_of("meat_truck"))
+	truck_cat.position = _cat_spot()
+	# only what is above the counter shows: he ducks behind it
+	var clip := Control.new()
+	clip.name = "CatWindow"
+	clip.clip_contents = true
+	clip.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var sill := _cat_spot()
+	var k := 1.0 / Art.scale_of("meat_truck")
+	_cat_win = sill + Vector2(-70.0, -90.0) * k
+	clip.position = _cat_win
+	clip.size = Vector2(140.0, 90.0) * k
+	truck.add_child(clip)
+	clip.add_child(truck_cat)
+	truck_cat.position = Vector2(70.0, 90.0) * k
 	_cat_decide = 1.5 + rng.randf() * 2.0
 
 
+## The cat's spot (his paws on the sill), in the truck's own px from its origin.
+func _cat_spot() -> Vector2:
+	return Art.point("meat_truck", "sill") / Art.scale_of("meat_truck")
+
+
+func cat_duck(secs: float = 1.2) -> void:
+	_cat_duck = maxf(_cat_duck, secs)
+
+
 func _truck_cat_idle(delta: float) -> void:
+	if truck_rail != null and truck != null:
+		truck_rail.position = truck.position
+		truck_rail.offset = _rail_off + (truck.offset - _truck_off)
 	if truck_cat == null:
 		return
+	(truck_cat.get_parent() as Control).position = _cat_win + (truck.offset - _truck_off)     # (he shudders with the truck)
 	_cat_t += delta
 	_cat_decide -= delta
-	if _cat_decide <= 0.0:
+	_cat_duck = maxf(0.0, _cat_duck - delta)
+	_cat_down = move_toward(_cat_down, 1.0 if _cat_duck > 0.0 else 0.0, delta * (7.0 if _cat_duck > 0.0 else 2.5))
+	if _cat_decide <= 0.0 and _cat_duck <= 0.0:
 		var k := rng.randf()
-		if _cat_walk != 0 or k < 0.5:
-			_cat_walk = 0
+		if _cat_walk != 0 or k < 0.4:
+			_cat_walk = 0                                              # sits, facing front
+			_cat_look(0, false)
 			_cat_decide = rng.randf_range(1.5, 5.0)
-		elif k < 0.7:
-			truck_cat.flip_h = not truck_cat.flip_h                    # looks the other way
+		elif k < 0.75:
+			_cat_look(1, rng.randf() < 0.65)                           # glances aside (more often at the fight)
 			_cat_decide = rng.randf_range(1.0, 3.0)
 		else:
 			_cat_walk = 1 if rng.randf() < 0.5 else -1
-			if absf(_cat_x + _cat_walk * 6.0) > 12.0:
+			if absf(_cat_x + _cat_walk * 6.0) > CAT_RANGE:
 				_cat_walk = -_cat_walk
-			truck_cat.flip_h = _cat_walk > 0
+			_cat_look(1, _cat_walk > 0)
 			_cat_decide = rng.randf_range(0.5, 1.6)
-	if _cat_walk != 0:
-		_cat_x = clampf(_cat_x + _cat_walk * 9.0 * delta, -12.0, 12.0)
-		if absf(_cat_x) >= 12.0:
+	if _cat_walk != 0 and _cat_duck <= 0.0:
+		_cat_x = clampf(_cat_x + _cat_walk * 9.0 * delta, -CAT_RANGE, CAT_RANGE)
+		if absf(_cat_x) >= CAT_RANGE:
 			_cat_walk = 0
-	var bob := (absf(sin(_cat_t * 9.0)) * 1.5) if _cat_walk != 0 else (sin(_cat_t * 2.0) * 0.8)
-	var r := TRUCK_CAT_RECT
-	truck_cat.position = _truck_off + Vector2(r.position) + Vector2(r.size.x * 0.5 + _cat_x, r.size.y - bob)
+			_cat_look(0, false)
+	var bob := (absf(sin(_cat_t * 9.0)) * 1.5) if _cat_walk != 0 else 0.0
+	var k2 := 1.0 / Art.scale_of("meat_truck")
+	truck_cat.position = Vector2(70.0 + _cat_x, 90.0 - bob + _cat_down * CAT_DUCK) * k2
+	# breathing: he swells a little, from the sill up
+	var breath := 1.0 + sin(_cat_t * 2.2) * 0.018
+	var base := Art.scale_of("truck_cat") / Art.scale_of("meat_truck")
+	truck_cat.scale = Vector2(base * (2.0 - breath), base * breath)
+
+
+## Which way the cat looks: frame 0 faces front, frame 1 looks aside (drawn looking left; flipped it
+## looks right, toward the fight).
+func _cat_look(frame: int, right: bool) -> void:
+	truck_cat.texture = Art.frame_texture("truck_cat", frame)
+	truck_cat.flip_h = right and frame == 1
 
 
 ## v0.8.7: the engine turning over while you hold on: puffs from low on the truck's back, the truck

@@ -49,6 +49,7 @@ const KINDS := {
 }
 
 var body: AnimatedSprite2D
+var arm_back: Node2D                      # v0.9.61: the far arm's holder, under the body
 var forearm: Sprite2D                     # v0.8.7: his reaching arm (turned to keep its fist on the barrel)
 var hands: Sprite2D                       # v0.8.7: the fist at his chest, over the grip
 var arm_pivot: Node2D
@@ -141,6 +142,10 @@ func build(parts: Dictionary, tank_fuels: Array) -> void:
 		part_nodes["filter"] = f
 		_hose_out = fpt + Art.point(fid, "out")
 
+	# v0.9.61: his far arm is behind his body (it comes out from behind the apron): it hangs on a
+	# node that copies the arm's pivot but is drawn first
+	arm_back = Node2D.new()
+	add_child(arm_back)
 	body = Art.make_sprite("player_body", "idle")
 	add_child(body)
 
@@ -162,6 +167,9 @@ func build(parts: Dictionary, tank_fuels: Array) -> void:
 	arm_pivot = Node2D.new()
 	arm_pivot.position = shoulder
 	add_child(arm_pivot)
+	arm_pivot.visibility_changed.connect(func():
+		if arm_back != null and arm_pivot != null:
+			arm_back.visible = arm_pivot.visible)
 	arm = AnimatedSprite2D.new()
 	arm.sprite_frames = _arm_frames()
 	arm.centered = false
@@ -180,7 +188,7 @@ func build(parts: Dictionary, tank_fuels: Array) -> void:
 	# v0.8.7: his fists. The reaching arm turns about its shoulder; the fist at his chest holds the
 	# grip at the pivot and stays upright.
 	forearm = Art.make_static("player_forearm")
-	arm_pivot.add_child(forearm)
+	arm_back.add_child(forearm)
 	hands = Art.make_static("player_hands")
 	arm_pivot.add_child(hands)
 	_arm_shoulder = Art.point("player_body", "arm_shoulder") - shoulder
@@ -405,6 +413,8 @@ func _pose_arms() -> void:
 	var fist := Vector2(s.x + sqrt(maxf(0.0, _arm_len * _arm_len - dy * dy)), _fist_y)
 	forearm.position = s
 	forearm.rotation = (fist - s).angle() - _arm_rest
+	arm_back.transform = arm_pivot.transform
+	arm_back.visible = arm_pivot.visible
 	hands.rotation = -arm_pivot.rotation
 
 
@@ -422,6 +432,9 @@ func set_bob(offset_y: float) -> void:
 
 func _process(_delta: float) -> void:
 	_update_hose()
+	if arm_back != null and arm_pivot != null:
+		arm_back.transform = arm_pivot.transform
+		arm_back.visible = arm_pivot.visible
 	if forearm != null and body != null and forearm.modulate != body.modulate:
 		forearm.modulate = body.modulate          # his fists flash with him when he's hit
 		hands.modulate = body.modulate

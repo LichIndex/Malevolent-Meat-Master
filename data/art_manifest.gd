@@ -31,20 +31,22 @@ const S := 1.0   # HD art is drawn at native resolution and shown 1:1 (the old l
 
 const SPRITES := {
 	# ------------------------------------------------------------- player
+	# v0.9.61: the new pig man, cut from the pictures in art_src/pig_v0961 (tools/art_v4/pig_v0961.py).
+	# His art is saved at twice its size on screen and drawn at half ("scale"), so it stays sharp when
+	# the UI is enlarged. Points are in the texture's px.
 	"player_body": {
-		"path": "res://assets/sprites/player/pigman_body.png", "size": Vector2(1280, 144),
-		"hframes": 5, "vframes": 1, "scale": S,
-		"origin": Vector2(128, 141),
+		"path": "res://assets/sprites/player/pigman_body.png", "size": Vector2(2560, 288),
+		"hframes": 5, "vframes": 1, "scale": 0.5,
+		"origin": Vector2(256, 282),
 		"anims": {
 			"idle": {"frames": [0, 0, 0, 0, 0, 0, 0, 1], "fps": 5.0, "loop": true},
 			"hurt": {"frames": [2], "fps": 1.0, "loop": false},
 			"dead": {"frames": [3], "fps": 1.0, "loop": false},
 			"stand": {"frames": [4], "fps": 1.0, "loop": false},
 		},
-		# v0.8.7: the pig from Brian's sheet (tools/art_v4/sheet_cut.py): the Holding Pose without his
-		# reaching arm, the Dead render, the Standing render (spare). shoulder = the aim pivot: the fist
-		# at his chest that holds the grip; arm_shoulder = where the reaching arm turns.
-		"points": {"shoulder": Vector2(138.5, 61.9), "arm_shoulder": Vector2(151.8, 57.7), "fist": Vector2(179.1, 57.7)},
+		# shoulder = the aim pivot: the fist at his chest that holds the grip; arm_shoulder = where the
+		# far arm turns (behind his apron); fist = the far hand's palm.
+		"points": {"shoulder": Vector2(297.1, 119.1), "arm_shoulder": Vector2(314.1, 118.2), "fist": Vector2(360.9, 106.6)},
 	},
 	"player_arm": {
 		"path": "res://assets/sprites/player/pigman_arm.png", "size": Vector2(432, 72),
@@ -61,11 +63,11 @@ const SPRITES := {
 		"points": {"gun": Vector2(19, 24), "shroud": Vector2(61, 24), "nozzle": Vector2(103, 23), "fist_line": Vector2(40, 27)},
 		"cut": [144, 144, 144], "recoil": [0, -4, -2],
 	},
-	# v0.8.7: the fist at his chest, drawn over the gun's grip (origin = the pivot; it doesn't turn)
-	"player_hands": {"path": "res://assets/sprites/player/pigman_hands.png", "size": Vector2(11, 15), "scale": S, "origin": Vector2(5.5, 7.0)},
-	# v0.8.7: his reaching arm (origin = its shoulder): turned so the fist stays on the barrel
-	"player_forearm": {"path": "res://assets/sprites/player/pigman_forearm.png", "size": Vector2(40, 28), "scale": S, "origin": Vector2(3.8, 12.8),
-		"points": {"fist": Vector2(31.1, 12.8)}},
+	# the fist at his chest, drawn over the gun's grip (origin = the pivot; it doesn't turn)
+	"player_hands": {"path": "res://assets/sprites/player/pigman_hands.png", "size": Vector2(26, 20), "scale": 0.5, "origin": Vector2(12.5, 10.7)},
+	# his far arm (origin = its shoulder): turned so its hand stays on the barrel; drawn behind his body
+	"player_forearm": {"path": "res://assets/sprites/player/pigman_forearm.png", "size": Vector2(74, 52), "scale": 0.5, "origin": Vector2(10.1, 27.1),
+		"points": {"fist": Vector2(56.9, 15.5)}},
 	# ------------------------------------------------------------- modular flamethrower parts
 	# origin = the pixel that sits on the arm's mount point. Nozzles also name the "tip" (muzzle).
 	"part_nozzle_pinhole": {"path": "res://assets/sprites/parts/nozzle_pinhole.png", "size": Vector2(39, 24), "scale": S, "origin": Vector2(0, 9), "points": {"tip": Vector2(39, 9)}},
@@ -453,8 +455,14 @@ const SPRITES := {
 	# the deck, where the pig stands on the roof; exhaust = the stack over the cab (engine smoke);
 	# tail = the tip of the rear spikes; front = the bumper.
 	# v0.8.7: from Brian's sheet (tools/art_v4/sheet_cut.py); origin = where the pig stands on the rear deck
-	"meat_truck": {"path": "res://assets/sprites/env/meat_truck.png", "size": Vector2(508, 205), "scale": S, "origin": Vector2(451, 26),
-		"points": {"exhaust": Vector2(478, 155), "tail": Vector2(480, 170), "front": Vector2(0, 185), "roof": Vector2(451, 21)}},
+	# v0.9.61: the new MEAT truck (art at twice its size on screen). origin = where the pig stands on
+	# the rear deck; sill = the serving counter's top, where the cat's paws rest.
+	"meat_truck": {"path": "res://assets/sprites/env/meat_truck.png", "size": Vector2(1118, 622), "scale": 0.5, "origin": Vector2(905.6, 145.6),
+		"points": {"exhaust": Vector2(1100.0, 169.6), "tail": Vector2(1108.8, 520.0), "front": Vector2(4.8, 600.0), "roof": Vector2(905.6, 145.6), "sill": Vector2(651.2, 415.2)}},
+	# the deck's rail and banner again, drawn over the pig's feet (he stands inside the rail)
+	"meat_truck_rail": {"path": "res://assets/sprites/env/meat_truck_rail.png", "size": Vector2(254, 110), "scale": 0.5, "origin": Vector2(132.8, 76.8)},
+	# the chef cat in the serving window: facing front, looking aside (origin = his paws on the sill)
+	"truck_cat": {"path": "res://assets/sprites/env/truck_cat.png", "size": Vector2(222, 124), "hframes": 2, "vframes": 1, "scale": 0.5, "origin": Vector2(55.5, 124)},
 	"food_truck": {
 		"path": "res://assets/sprites/env/food_truck.png", "size": Vector2(600, 150),
 		"hframes": 2, "vframes": 1, "scale": S, "origin": Vector2(150, 147),

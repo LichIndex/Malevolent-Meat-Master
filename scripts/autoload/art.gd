@@ -117,6 +117,8 @@ func make_sprite(id: String, anim: String = "") -> AnimatedSprite2D:
 	spr.offset = -origin_of(id)
 	var s := scale_of(id)
 	spr.scale = Vector2(s, s)
+	if s < 1.0:                              # v0.9.61: art saved larger than it is shown is smoothed, not point-sampled
+		spr.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	var names := spr.sprite_frames.get_animation_names()
 	if anim == "" and names.size() > 0:
 		anim = names[0]
@@ -133,6 +135,8 @@ func make_static(id: String, index: int = 0) -> Sprite2D:
 	spr.offset = -origin_of(id)
 	var s := scale_of(id)
 	spr.scale = Vector2(s, s)
+	if s < 1.0:                              # v0.9.61: art saved larger than it is shown is smoothed, not point-sampled
+		spr.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	return spr
 
 
