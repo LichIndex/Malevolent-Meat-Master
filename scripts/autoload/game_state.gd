@@ -11,7 +11,7 @@ signal wallet_changed                # v0.8.3: only amounts changed (Sprinkles, 
 signal notify(text: String, color: Color)
 signal cat_fived(res: Dictionary)          # v0.9.7: the High-Five Machine high-fived a cat
 
-const SAVE_PATH := "user://meatmaster_v0971_save.json"
+const SAVE_PATH := "user://meatmaster_v0972_save.json"
 ## v0.7.10: three save slots. Slot 1 is SAVE_PATH; slots 2 and 3 add "_2" and "_3" before ".json"
 ## (slot_path). The slot last played is remembered in Settings (save_slot).
 const SLOT_COUNT := 3
@@ -557,6 +557,7 @@ func _set_aside(path: String) -> String:
 ## Saves from earlier versions, newest first: label, user folder, file, save version.
 ## Each version keeps its own user folder, so playing one never touches another.
 const OLD_SAVES := [
+	["v0.9.71", "MalevolentMeatMaster_v0971", "meatmaster_v0971_save.json", 3, 3],
 	["v0.9.70", "MalevolentMeatMaster_v0970", "meatmaster_v0970_save.json", 3, 3],
 	["v0.9.69", "MalevolentMeatMaster_v0969", "meatmaster_v0969_save.json", 3, 3],
 	["v0.9.68", "MalevolentMeatMaster_v0968", "meatmaster_v0968_save.json", 3, 3],
@@ -5801,7 +5802,7 @@ func _set_counts(eq: Dictionary) -> Dictionary:
 
 
 static func _set_step(n: int) -> int:
-	return 4 if n >= 4 else (3 if n >= 3 else (2 if n >= 2 else 0))
+	return 5 if n >= 5 else (4 if n >= 4 else (3 if n >= 3 else (2 if n >= 2 else 0)))          # v0.9.72: the five-piece bonus counts (it stopped at 4)
 
 
 ## EQUIP BEST with no order: the parts that give the kit the most power
@@ -5866,7 +5867,7 @@ func _ad_rank(it: Dictionary, ad: Dictionary, lane: String) -> int:
 
 ## EQUIP BEST for an ad: its keystone, then for every other slot the best part on the ad's lane
 ## (tier, then a set piece, then quality and the ad's affixes; power breaks ties), enough of its
-## set's pieces swapped in to reach 4 (the cheapest swaps first), its exotic upgrade on the
+## set's pieces swapped in to reach the count it wants, 5 for an ad (the cheapest swaps first), its exotic upgrade on the
 ## igniter if you own it (unless that would break the set) and its fuels in the tanks. Never takes
 ## a part from a cat. {eq, tanks, before, after}.
 func plan_for_ad(ad: Dictionary) -> Dictionary:
@@ -5908,7 +5909,7 @@ func plan_for_ad(ad: Dictionary) -> Dictionary:
 		eq[slot] = int(best_it["uid"])
 	if only != "":
 		return {"eq": eq, "tanks": tk, "before": before, "after": _power_with(eq, tk)}
-	# the set: swap pieces in (cheapest first) until 4 are worn (v0.9.2: each set it wants, in
+	# the set: swap pieces in (cheapest first) until the count it wants is worn (v0.9.2: each set it wants, in
 	# order, never taking a slot from a piece of another set it wants)
 	for sw_set in BuildAds.set_wants(ad):
 		_plan_set_swaps(ad, eq, kslot, String(sw_set[0]), int(sw_set[1]))
@@ -6167,7 +6168,7 @@ func ad_wants(it: Dictionary, ad: Dictionary, worth := true) -> bool:
 
 
 ## Whether the pig wears the ad: its keystone, every other slot on the ad's lane at your top tier,
-## 4 of its set's pieces and its fuels loaded.
+## the pieces of its set it wants (5 for an ad) and its fuels loaded.
 func ad_matched(ad: Dictionary) -> bool:
 	return ad_match_missing(ad).is_empty()
 
@@ -6382,7 +6383,7 @@ func _crew_order_loot(kept: Array) -> void:
 ## With CRAFT FOR THE ORDER on, before each 8-Ball run and after it, the 8-Ball crafts what the
 ## order still lacks, as far as your money allows without going under its reserve (a share of
 ## your Sprinkles it keeps, 0-75%) and your shards and materials allow:
-##   1. set pieces up to 4 (buying a piece's blueprint with shards when you don't have it),
+##   1. set pieces up to the count it wants, 5 for an ad (buying a piece's blueprint with shards when you don't have it),
 ##      for the slots the build doesn't fill from its set yet; then it re-forges the set's pieces
 ##      that rolled another lane into the build's lane for their slot (lanes you know);
 ##   2. a lane part at your top tier for every slot below it, when you know
@@ -10579,7 +10580,7 @@ func _sanitize_custom_ad(d: Dictionary) -> Dictionary:
 	var name := String(d.get("product", "")).strip_edges().substr(0, CUSTOM_NAME_MAX)
 	if name == "":
 		name = "MY BUILD"
-	# v0.9.2: a second set (mix and match) and how many pieces of each: 2-4 apiece, and no more
+	# v0.9.2: a second set (mix and match) and how many pieces of each: 2-5 apiece, and no more
 	# pieces than the slots the keystone leaves (when there are too many, the second set gives way first)
 	var set_n := clampi(int(d.get("set_n", BuildAds.SET_NEEDS)), 2, BuildAds.SET_NEEDS)
 	var s2 := String(d.get("set2", ""))
@@ -10649,7 +10650,7 @@ func _sanitize_custom_ad(d: Dictionary) -> Dictionary:
 ## Change one thing in a custom build. field: "product", "set" ("" none), "key" (a keystone id, ""
 ## none), "dest", "exotic" ("" none), "lane:<slot>", "aff:<i>" or "fuel:<i>" ("" takes it
 ## out; fuel 0 is the signature). A keystone and an exotic in the same slot: the newer one stays.
-## v0.9.2: "set_n" and "set2_n" (pieces, 2-4), "set2" (a second set, "" none), "mut:<i>" (a mutation
+## v0.9.2: "set_n" and "set2_n" (pieces, 2-5), "set2" (a second set, "" none), "mut:<i>" (a mutation
 ## to seek, "" takes it out).
 func set_custom_field(id: String, field: String, value) -> bool:
 	var i := _custom_index(id)

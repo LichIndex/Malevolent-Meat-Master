@@ -556,12 +556,12 @@ func _custom(ad: Dictionary) -> void:
 	_pick(g, "SET", "CustomSet", sets.map(func(x): return "NO SET" if x == "" else String(SetDB.SETS[x]["name"])), sets.find(String(ad["set"])),
 		func(i): _set_field(id, "set", sets[i]), "", sets.map(_set_desc))
 	# v0.9.2: how many pieces of it, and a second set to mix in
-	var counts := [2, 3, 4]
+	var counts := range(2, BuildAds.SET_NEEDS + 1)          # v0.9.72: up to the five-piece bonus (it stopped at 4)
 	if BuildAds.has_set(ad):
 		var sd: Dictionary = SetDB.SETS.get(String(ad["set"]), {})
 		_pick(g, "SET PIECES", "CustomSetN", counts.map(func(n): return "%d (UP TO THE %d-PIECE BONUS)" % [n, n]), counts.find(int(ad.get("set_n", BuildAds.SET_NEEDS))),
-			func(i): _set_field(id, "set_n", counts[i]), "How many pieces of the set to wear: 2, 3 and 4 pieces each turn on one more of its bonuses.",
-			counts.map(func(n): return String(sd.get("bonus", {}).get(n, {}).get("text", ""))))
+			func(i): _set_field(id, "set_n", counts[i]), "How many pieces of the set to wear: 2, 3, 4 and 5 pieces each turn on one more of its bonuses.",
+			counts.map(func(n): return _bonus_desc(String(ad["set"]), n)))
 		var sets2 := [""] + SetDB.SETS.keys().filter(func(x): return x != String(ad["set"]))
 		_pick(g, "SECOND SET", "CustomSet2", sets2.map(func(x): return "NONE" if x == "" else String(SetDB.SETS[x]["name"])), sets2.find(String(ad.get("set2", ""))),
 			func(i): _set_field(id, "set2", sets2[i]), "Mix and match: a second set's 2- or 3-piece bonus beside the first set's. Both counts together can't be more than the slots the keystone leaves.",
@@ -569,7 +569,7 @@ func _custom(ad: Dictionary) -> void:
 		if String(ad.get("set2", "")) != "":
 			var sd2: Dictionary = SetDB.SETS.get(String(ad["set2"]), {})
 			_pick(g, "SECOND SET PIECES", "CustomSet2N", counts.map(func(n): return "%d" % n), counts.find(int(ad.get("set2_n", 2))),
-				func(i): _set_field(id, "set2_n", counts[i]), "", counts.map(func(n): return String(sd2.get("bonus", {}).get(n, {}).get("text", ""))))
+				func(i): _set_field(id, "set2_n", counts[i]), "", counts.map(func(n): return _bonus_desc(String(ad["set2"]), n)))
 	var keys := [""] + ItemDB.KEYSTONES.keys()
 	_pick(g, "KEYSTONE", "CustomKey", keys.map(func(x): return "NONE" if x == "" else "%s (%s)" % [ItemDB.KEYSTONES[x]["name"], ItemDB.SLOT_NAMES[ItemDB.KEYSTONES[x]["slot"]]]),
 		keys.find(BuildAds.key_id(ad)), func(i): _set_field(id, "key", keys[i]), "", keys.map(_key_desc))
@@ -679,6 +679,14 @@ func _pick(g: GridContainer, label: String, nm: String, items: Array, selected: 
 	ob.item_selected.connect(cb)
 	g.add_child(ob)
 	return ob
+
+
+## v0.9.72: what a set's n-piece bonus does (the five-piece one is the set's T5 line).
+static func _bonus_desc(sid: String, n: int) -> String:
+	var sd: Dictionary = SetDB.SETS.get(sid, {})
+	if n >= 5:
+		return SetDB.flare_text(sid)
+	return String(sd.get("bonus", {}).get(n, {}).get("text", ""))
 
 
 ## v0.9.7: what each kind of choice does, for the pickers.
@@ -801,7 +809,7 @@ func _box(k: PanelKit, ad: Dictionary, col: Color) -> void:
 		sw.name = "SetLine%d" % si
 		sw.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		sw.custom_minimum_size = Vector2(300, 0)
-		sw.tooltip_text = "2, 3 and 4 pieces each turn on one more of the set's bonuses. Each piece rolls a lane of its slot: keep the ones on this build's lanes."
+		sw.tooltip_text = "2, 3, 4 and 5 pieces each turn on one more of the set's bonuses. Each piece rolls a lane of its slot: keep the ones on this build's lanes."
 		sw.mouse_filter = Control.MOUSE_FILTER_PASS
 		g.add_child(sw)
 		var sm := UITheme.label("%d/%d" % [int(st["have"]), int(st["need"])] if String(st["id"]) != "" else "", 15, UITheme.GOOD if int(st["have"]) >= int(st["need"]) else UITheme.BAD)

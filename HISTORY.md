@@ -2,6 +2,16 @@
 
 Every release before the ten in README.md, newest first.
 
+## What's new in v0.9.62 (roof tanks)
+
+- **The new art is crisp again.** v0.9.61 saved the pig, truck and cat at twice their size on screen and let the game smooth them down to fit, which blurred them, while the gun and the mutants beside them are drawn pixel for pixel. They (and the roof tanks) are now cut at exactly their size on screen with a sharpening pass and hard edges, and drawn pixel for pixel like everything else (`SS = 1` in `tools/art_v4/pig_v0961.py`). The fight backdrops are drawn without mipmaps, which were softening them too.
+
+- **The roof tanks have their own art, one look a fuel**: Fryer Oil's deep-fry drum, Swamp Napalm's bog-gas fermenter, Rendered Lard's tallow drum, Thermite Slurry's crucible furnace, Ion Gel's capacitor stack, Rocket Hooch's copper still, Rad Syrup's glow vat. They are cut from the seven four-tank assemblies in `art_src/tanks_v0962/` by `tools/art_v4/tanks_v0962.py`.
+- **How a row is built.** The game racks one to four tanks and each can hold a different fuel, so an assembly is not used whole: from each, its first tank (a full-height slice, rail and all) and its left end (pipes and gauge) are saved. The rig lines the tanks up along the truck's roof rack from beside the pig leftward, each in its fuel's look, and ends the row with the last tank's fuel's left end (`GunRig.ROOF_ROW_RIGHT`, `roof_id`). The loaded tank is lit and the fuel line leaves its top; the rest are dimmed. The old rack, tank and filter sprites are no longer drawn in a fight.
+- **The fight's view sits 140 px further left** (`RunController.VIEW_LEFT`) so a full row of four is on screen behind him. Nothing in the fight moved: the pig, the lanes, the spawn line and every range are where they were; you see 140 px less of the far right, where mutants are still off the flame's reach.
+- **Previews** (the Loadout tab, FLAMETHROWER STATUS, the main menu) have no truck: the row stands on the ground behind him with the tanks overlapped so four fit (`GunRig.preview`).
+- **The truck and the cat are recut from the transparent pictures** (`truck_clear.png`, `cat_*_clear.png` in `art_src/pig_v0961/`) instead of my own flood-cut.
+
 ## What's new in v0.9.61 (the new pig)
 
 - **A new pig man, MEAT truck and chef cat**, cut straight from the full-size pictures in `art_src/pig_v0961/` by `tools/art_v4/pig_v0961.py`: the backdrop is flooded away and each picture is scaled down once. No AI redraw (a PixelLab conversion was tried and threw away too much).

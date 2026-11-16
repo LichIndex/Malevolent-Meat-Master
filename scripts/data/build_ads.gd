@@ -13,8 +13,8 @@ extends RefCounted
 ## part in that slot), fuels (the first is the signature), three affixes on every part and a home map.
 ##
 ## lab / lab5: the threat a robot pig held at the build's home map from a start at 16, every part at T4 / T5
-## Malevolent with near-perfect rolls (mean of seeds 601 and 602, tools/showroom/builds0967.json: measured
-## again in v0.9.67 under the v0.9.63 waves, tools/balance/fix0967.py refresh).
+## Malevolent with near-perfect rolls (mean of seeds 601, 602 and 603, tools/showroom/builds0972.json: every build
+## flown again in v0.9.72 on the game as it stood, tools/balance/ads0972.py).
 
 const ARCH_ORDER := ["Brawler", "Lancer", "Furnace", "Miser", "Juggler"]
 const ARCH_COLOR := {
@@ -48,7 +48,7 @@ const ADS := [
 		"set": "deep_fryer", "dest": "flesh_farms", "fuels": ["fuel_fryer", "fuel_lard"],
 		"lanes": {"line": "gusher", "nozzle": "bloom", "chassis": "saddle", "pump": "booster", "igniter": "smoulder", "filter": "distiller", "shroud": "vent"},
 		"key": ["nozzle", "feeding_frenzy"], "aff": ["potent", "recycling", "sticky"],
-		"lab": 32.50, "lab5": 34.90, "upgrade": {"exotic": "exo_fryer_shroud_1", "gain": 4.30, "quip": "The exotic is the build. Accept no substitutes."},
+		"lab": 32.50, "lab5": 34.20, "upgrade": {"exotic": "exo_fryer_shroud_1", "gain": 3.70, "quip": "The exotic is the build. Accept no substitutes."},
 		"fire": "Keep the kills coming. Two seconds without one and the streak drains. Let them come inside 280 px first.", "channels": [["gun stacks", 100]],
 	},
 	{
@@ -65,7 +65,7 @@ const ADS := [
 		"set": "deep_fryer", "dest": "flesh_farms", "fuels": ["fuel_lard", "fuel_fryer"],
 		"lanes": {"line": "gusher", "nozzle": "bloom", "chassis": "saddle", "pump": "booster", "igniter": "smoulder", "filter": "distiller", "shroud": "vent"},
 		"key": ["igniter", "flashpoint"], "aff": ["potent", "recycling", "sticky"],
-		"lab": 33.60, "lab5": 37.00, "upgrade": {"exotic": "exo_lard_line_3", "gain": 6.10, "quip": "The exotic is the build. Accept no substitutes."},
+		"lab": 33.30, "lab5": 36.70, "upgrade": {"exotic": "exo_lard_line_3", "gain": 6.00, "quip": "The exotic is the build. Accept no substitutes."},
 		"fire": "Short volleys at whatever is closest. The whole burn lands at once, and double on the six nearest. Let them come inside 280 px first.", "channels": [["Flashpoint", 100]],
 	},
 	{
@@ -82,7 +82,7 @@ const ADS := [
 		"set": "grease", "dest": "outskirts", "fuels": ["fuel_napalm", "fuel_hooch"],
 		"lanes": {"line": "gusher", "nozzle": "bloom", "chassis": "saddle", "pump": "booster", "igniter": "smoulder", "filter": "distiller", "shroud": "vent"},
 		"key": ["igniter", "flashpoint"], "aff": ["potent", "recycling", "sticky"],
-		"lab": 31.20, "lab5": 32.50, "upgrade": {"exotic": "exo_napalm_chassis_3", "gain": 3.00, "quip": "The exotic is the build. Accept no substitutes."},
+		"lab": 31.30, "lab5": 32.50, "upgrade": {"exotic": "exo_napalm_chassis_3", "gain": 2.70, "quip": "The exotic is the build. Accept no substitutes."},
 		"fire": "Short volleys at whatever is closest. The whole burn lands at once, and double on the six nearest. Let them come inside 280 px first.", "channels": [["Flashpoint", 100]],
 	},
 	{
@@ -99,7 +99,7 @@ const ADS := [
 		"set": "grease", "dest": "outskirts", "fuels": ["fuel_thermite", "fuel_hooch"],
 		"lanes": {"line": "gusher", "nozzle": "bloom", "chassis": "saddle", "pump": "booster", "igniter": "smoulder", "filter": "distiller", "shroud": "vent"},
 		"key": ["igniter", "flashpoint"], "aff": ["potent", "recycling", "sticky"],
-		"lab": 27.80, "lab5": 32.20, "upgrade": {"exotic": "exo_thermite_chassis_3", "gain": 3.70, "quip": "The exotic is the build. Accept no substitutes."},
+		"lab": 27.60, "lab5": 32.20, "upgrade": {"exotic": "exo_thermite_chassis_3", "gain": 2.90, "quip": "The exotic is the build. Accept no substitutes."},
 		"fire": "Short volleys at whatever is closest. The whole burn lands at once, and double on the six nearest. Let them come inside 280 px first.", "channels": [["Flashpoint", 100]],
 	},
 	{
@@ -116,7 +116,7 @@ const ADS := [
 		"set": "oven_mitts", "dest": "rust_flats", "fuels": ["fuel_lard", "fuel_thermite"],
 		"lanes": {"line": "gusher", "nozzle": "bloom", "chassis": "saddle", "pump": "booster", "igniter": "smoulder", "filter": "distiller", "shroud": "vent"},
 		"key": ["nozzle", "feeding_frenzy"], "aff": ["potent", "recycling", "sticky"],
-		"lab": 28.50, "lab5": 30.70, "upgrade": {"exotic": "exo_lard_chassis_3", "gain": 2.10, "quip": "The exotic is the build. Accept no substitutes."},
+		"lab": 29.40, "lab5": 32.60, "upgrade": {"exotic": "exo_lard_chassis_3", "gain": 4.50, "quip": "The exotic is the build. Accept no substitutes."},
 		"fire": "Keep the kills coming. Two seconds without one and the streak drains. Let them come inside 280 px first.", "channels": [["gun stacks", 97]],
 	},
 	{
@@ -133,7 +133,7 @@ const ADS := [
 		"set": "oven_mitts", "dest": "rust_flats", "fuels": ["fuel_rad", "fuel_thermite"],
 		"lanes": {"line": "gusher", "nozzle": "bloom", "chassis": "saddle", "pump": "booster", "igniter": "smoulder", "filter": "distiller", "shroud": "vent"},
 		"key": ["nozzle", "feeding_frenzy"], "aff": ["potent", "recycling", "sticky"],
-		"lab": 25.10, "lab5": 28.80, "upgrade": {"exotic": "exo_rad_chassis_3", "gain": 3.60, "quip": "The exotic is the build. Accept no substitutes."},
+		"lab": 24.90, "lab5": 29.30, "upgrade": {"exotic": "exo_rad_chassis_3", "gain": 4.50, "quip": "The exotic is the build. Accept no substitutes."},
 		"fire": "Keep the kills coming. Two seconds without one and the streak drains. Let them come inside 280 px first.", "channels": [["gun stacks", 100]],
 	},
 	{
@@ -150,7 +150,7 @@ const ADS := [
 		"set": "whole_hog", "dest": "flesh_farms", "fuels": ["fuel_napalm", "fuel_lard"],
 		"lanes": {"line": "gusher", "nozzle": "bloom", "chassis": "saddle", "pump": "booster", "igniter": "smoulder", "filter": "distiller", "shroud": "vent"},
 		"key": ["igniter", "flashpoint"], "aff": ["potent", "recycling", "sticky"],
-		"lab": 32.30, "lab5": 33.80, "upgrade": {"exotic": "exo_napalm_chassis_3", "gain": 2.00, "quip": "The exotic is the build. Accept no substitutes."},
+		"lab": 32.30, "lab5": 33.40, "upgrade": {"exotic": "exo_napalm_chassis_3", "gain": 1.50, "quip": "The exotic is the build. Accept no substitutes."},
 		"fire": "Short volleys at whatever is closest. The whole burn lands at once, and double on the six nearest. Let them come inside 280 px first.", "channels": [["Flashpoint", 100]],
 	},
 	{
@@ -167,7 +167,7 @@ const ADS := [
 		"set": "whole_hog", "dest": "flesh_farms", "fuels": ["fuel_thermite", "fuel_lard"],
 		"lanes": {"line": "gusher", "nozzle": "bloom", "chassis": "saddle", "pump": "booster", "igniter": "smoulder", "filter": "distiller", "shroud": "vent"},
 		"key": ["igniter", "flashpoint"], "aff": ["potent", "recycling", "sticky"],
-		"lab": 29.00, "lab5": 32.40, "upgrade": {"exotic": "exo_thermite_filter_2", "gain": 1.60, "quip": "The exotic is the build. Accept no substitutes."},
+		"lab": 28.80, "lab5": 32.10, "upgrade": {"exotic": "exo_thermite_filter_2", "gain": 1.60, "quip": "The exotic is the build. Accept no substitutes."},
 		"fire": "Short volleys at whatever is closest. The whole burn lands at once, and double on the six nearest. Let them come inside 280 px first.", "channels": [["Flashpoint", 87], ["the exotic", 13]],
 	},
 	{
@@ -184,7 +184,7 @@ const ADS := [
 		"set": "meltdown", "dest": "reactor_row", "fuels": ["fuel_hooch", "fuel_ion"],
 		"lanes": {"line": "capillary", "nozzle": "lance", "chassis": "saddle", "pump": "accumulator", "igniter": "stoker", "filter": "distiller", "shroud": "heatsink"},
 		"key": ["igniter", "flashpoint"], "aff": ["potent", "recycling", "sticky"],
-		"lab": 26.90, "lab5": 31.50, "upgrade": {"exotic": "exo_hooch_chassis_3", "gain": 3.20, "quip": "The exotic is the build. Accept no substitutes."},
+		"lab": 26.40, "lab5": 31.50, "upgrade": {"exotic": "exo_hooch_chassis_3", "gain": 3.00, "quip": "The exotic is the build. Accept no substitutes."},
 		"fire": "Short volleys at whatever is closest. The whole burn lands at once, and double on the six nearest. Stand off: it pays beyond 450 px.", "channels": [["Flashpoint", 97]],
 	},
 	{
@@ -201,7 +201,7 @@ const ADS := [
 		"set": "meltdown", "dest": "reactor_row", "fuels": ["fuel_ion", "fuel_hooch"],
 		"lanes": {"line": "capillary", "nozzle": "lance", "chassis": "saddle", "pump": "accumulator", "igniter": "stoker", "filter": "distiller", "shroud": "heatsink"},
 		"key": ["line", "can_opener"], "aff": ["potent", "recycling", "sticky"],
-		"lab": 29.70, "lab5": 31.80, "upgrade": {"exotic": "exo_ion_pump_2", "gain": 2.50, "quip": "The exotic is the build. Accept no substitutes."},
+		"lab": 29.90, "lab5": 31.80, "upgrade": {"exotic": "exo_ion_pump_2", "gain": 2.50, "quip": "The exotic is the build. Accept no substitutes."},
 		"fire": "Hold the flame on one target until it drops. Stacks pile up, and the fuel bites every pool alike. Stand off: it pays beyond 450 px.", "channels": [["gun stacks", 100]],
 	},
 	{
@@ -218,8 +218,8 @@ const ADS := [
 		"set": "nutcracker", "dest": "tank_graveyard", "fuels": ["fuel_ion", "fuel_thermite"],
 		"lanes": {"line": "capillary", "nozzle": "lance", "chassis": "saddle", "pump": "accumulator", "igniter": "stoker", "filter": "distiller", "shroud": "heatsink"},
 		"key": ["line", "can_opener"], "aff": ["potent", "recycling", "sticky"],
-		"lab": 23.10, "lab5": 29.40, "upgrade": {"exotic": "exo_ion_shroud_1", "gain": 1.10, "quip": "The exotic is the build. Accept no substitutes."},
-		"fire": "Hold the flame on one target until it drops. Stacks pile up, and the fuel bites every pool alike. Stand off: it pays beyond 450 px.", "channels": [["gun stacks", 72], ["the set", 25]],
+		"lab": 24.10, "lab5": 30.00, "upgrade": {"exotic": "exo_ion_shroud_1", "gain": 1.40, "quip": "The exotic is the build. Accept no substitutes."},
+		"fire": "Hold the flame on one target until it drops. Stacks pile up, and the fuel bites every pool alike. Stand off: it pays beyond 450 px.", "channels": [["gun stacks", 65], ["the set", 33]],
 	},
 	{
 		"id": "nutcracker_thermite", "product": "Nutcracker Lance", "arch": "Lancer",
@@ -235,8 +235,8 @@ const ADS := [
 		"set": "nutcracker", "dest": "tank_graveyard", "fuels": ["fuel_thermite", "fuel_hooch"],
 		"lanes": {"line": "capillary", "nozzle": "lance", "chassis": "saddle", "pump": "accumulator", "igniter": "stoker", "filter": "distiller", "shroud": "heatsink"},
 		"key": ["igniter", "flashpoint"], "aff": ["potent", "recycling", "sticky"],
-		"lab": 22.80, "lab5": 32.70, "upgrade": {"exotic": "exo_thermite_nozzle_3", "gain": 4.10, "quip": "The exotic is the build. Accept no substitutes."},
-		"fire": "Short volleys at whatever is closest. The whole burn lands at once, and double on the six nearest. Stand off: it pays beyond 450 px.", "channels": [["the set", 60], ["Flashpoint", 40]],
+		"lab": 24.20, "lab5": 32.60, "upgrade": {"exotic": "exo_thermite_nozzle_3", "gain": 3.90, "quip": "The exotic is the build. Accept no substitutes."},
+		"fire": "Short volleys at whatever is closest. The whole burn lands at once, and double on the six nearest. Stand off: it pays beyond 450 px.", "channels": [["the set", 57], ["Flashpoint", 43]],
 	},
 	{
 		"id": "tesla_hooch", "product": "Coilworks Kick", "arch": "Lancer",
@@ -252,7 +252,7 @@ const ADS := [
 		"set": "tesla", "dest": "glow_crater", "fuels": ["fuel_hooch", "fuel_ion"],
 		"lanes": {"line": "capillary", "nozzle": "lance", "chassis": "saddle", "pump": "accumulator", "igniter": "stoker", "filter": "distiller", "shroud": "heatsink"},
 		"key": ["igniter", "flashpoint"], "aff": ["potent", "recycling", "sticky"],
-		"lab": 26.90, "lab5": 32.20, "upgrade": {"exotic": "exo_hooch_chassis_3", "gain": 3.50, "quip": "The exotic is the build. Accept no substitutes."},
+		"lab": 27.20, "lab5": 32.10, "upgrade": {"exotic": "exo_hooch_chassis_3", "gain": 2.50, "quip": "The exotic is the build. Accept no substitutes."},
 		"fire": "Short volleys at whatever is closest. The whole burn lands at once, and double on the six nearest. Stand off: it pays beyond 450 px.", "channels": [["Flashpoint", 97]],
 	},
 	{
@@ -269,8 +269,8 @@ const ADS := [
 		"set": "tesla", "dest": "glow_crater", "fuels": ["fuel_ion", "fuel_hooch"],
 		"lanes": {"line": "capillary", "nozzle": "lance", "chassis": "saddle", "pump": "accumulator", "igniter": "stoker", "filter": "distiller", "shroud": "heatsink"},
 		"key": ["line", "can_opener"], "aff": ["potent", "recycling", "sticky"],
-		"lab": 29.40, "lab5": 32.00, "upgrade": {"exotic": "exo_ion_igniter_3", "gain": 0.30, "quip": "The exotic is the build. Accept no substitutes."},
-		"fire": "Hold the flame on one target until it drops. Stacks pile up, and the fuel bites every pool alike. Stand off: it pays beyond 450 px.", "channels": [["gear stacks", 44], ["gun stacks", 42], ["the exotic", 14]],
+		"lab": 29.50, "lab5": 32.10, "upgrade": {"exotic": "exo_ion_igniter_3", "gain": 0.60, "quip": "The exotic is the build. Accept no substitutes."},
+		"fire": "Hold the flame on one target until it drops. Stacks pile up, and the fuel bites every pool alike. Stand off: it pays beyond 450 px.", "channels": [["gear stacks", 43], ["gun stacks", 41], ["the exotic", 16]],
 	},
 	{
 		"id": "boiler_room_hooch", "product": "Boiler Room Fireball", "arch": "Furnace",
@@ -286,8 +286,8 @@ const ADS := [
 		"set": "boiler_room", "dest": "smelter_pits", "fuels": ["fuel_hooch", "fuel_thermite"],
 		"lanes": {"line": "spool", "nozzle": "bloom", "chassis": "saddle", "pump": "booster", "igniter": "smoulder", "filter": "distiller", "shroud": "insulated"},
 		"key": ["shroud", "fever_grip"], "aff": ["potent", "recycling", "sticky"],
-		"lab": 23.30, "lab5": 29.60, "upgrade": {"exotic": "exo_hooch_nozzle_3", "gain": 1.10, "quip": "The exotic is the build. Accept no substitutes."},
-		"fire": "Run it hot and never to the top. Damage climbs with the heat, and a lockout lasts twice as long. Let them come inside 280 px first.", "channels": [["gun stacks", 75], ["the exotic", 25]],
+		"lab": 24.20, "lab5": 29.60, "upgrade": {"exotic": "exo_hooch_nozzle_3", "gain": 1.10, "quip": "The exotic is the build. Accept no substitutes."},
+		"fire": "Run it hot and never to the top. Damage climbs with the heat, and a lockout lasts twice as long. Let them come inside 280 px first.", "channels": [["gun stacks", 74], ["the exotic", 26]],
 	},
 	{
 		"id": "boiler_room_lard", "product": "Boiler Room Rendering", "arch": "Furnace",
@@ -303,7 +303,7 @@ const ADS := [
 		"set": "boiler_room", "dest": "smelter_pits", "fuels": ["fuel_lard", "fuel_thermite"],
 		"lanes": {"line": "spool", "nozzle": "bloom", "chassis": "saddle", "pump": "booster", "igniter": "smoulder", "filter": "distiller", "shroud": "insulated"},
 		"key": ["shroud", "fever_grip"], "aff": ["potent", "recycling", "sticky"],
-		"lab": 28.10, "lab5": 31.10, "upgrade": {"exotic": "exo_lard_line_3", "gain": 8.60, "quip": "The exotic is the build. Accept no substitutes."},
+		"lab": 28.10, "lab5": 31.30, "upgrade": {"exotic": "exo_lard_line_3", "gain": 9.30, "quip": "The exotic is the build. Accept no substitutes."},
 		"fire": "Run it hot and never to the top. Damage climbs with the heat, and a lockout lasts twice as long. Let them come inside 280 px first.", "channels": [["gun stacks", 100]],
 	},
 	{
@@ -320,8 +320,8 @@ const ADS := [
 		"set": "hellmouth", "dest": "junk_bazaar", "fuels": ["fuel_hooch", "fuel_thermite"],
 		"lanes": {"line": "spool", "nozzle": "bloom", "chassis": "saddle", "pump": "booster", "igniter": "smoulder", "filter": "distiller", "shroud": "insulated"},
 		"key": ["shroud", "fever_grip"], "aff": ["potent", "recycling", "sticky"],
-		"lab": 29.10, "lab5": 35.00, "upgrade": {"exotic": "exo_hooch_nozzle_3", "gain": 2.60, "quip": "The exotic is the build. Accept no substitutes."},
-		"fire": "Run it hot and never to the top. Damage climbs with the heat, and a lockout lasts twice as long. Let them come inside 280 px first.", "channels": [["the exotic", 55], ["gun stacks", 45]],
+		"lab": 29.00, "lab5": 35.00, "upgrade": {"exotic": "exo_hooch_nozzle_3", "gain": 2.50, "quip": "The exotic is the build. Accept no substitutes."},
+		"fire": "Run it hot and never to the top. Damage climbs with the heat, and a lockout lasts twice as long. Let them come inside 280 px first.", "channels": [["the exotic", 56], ["gun stacks", 44]],
 	},
 	{
 		"id": "hellmouth_napalm", "product": "Hellmouth Tar Pit", "arch": "Furnace",
@@ -337,7 +337,7 @@ const ADS := [
 		"set": "hellmouth", "dest": "junk_bazaar", "fuels": ["fuel_napalm", "fuel_hooch"],
 		"lanes": {"line": "spool", "nozzle": "bloom", "chassis": "saddle", "pump": "booster", "igniter": "smoulder", "filter": "distiller", "shroud": "insulated"},
 		"key": ["filter", "double_distill"], "aff": ["potent", "recycling", "sticky"],
-		"lab": 28.40, "lab5": 30.90, "upgrade": {"exotic": "exo_napalm_shroud_1", "gain": 8.30, "quip": "The exotic is the build. Accept no substitutes."},
+		"lab": 28.30, "lab5": 31.10, "upgrade": {"exotic": "exo_napalm_shroud_1", "gain": 8.00, "quip": "The exotic is the build. Accept no substitutes."},
 		"fire": "Hold the flame and watch the tank. Every stack hits double and every unit costs a quarter more. Let them come inside 280 px first.", "channels": [["gun stacks", 100]],
 	},
 	{
@@ -354,8 +354,8 @@ const ADS := [
 		"set": "hot_plate", "dest": "smelter_pits", "fuels": ["fuel_napalm", "fuel_thermite"],
 		"lanes": {"line": "spool", "nozzle": "bloom", "chassis": "saddle", "pump": "booster", "igniter": "smoulder", "filter": "distiller", "shroud": "insulated"},
 		"key": ["shroud", "fever_grip"], "aff": ["potent", "recycling", "sticky"],
-		"lab": 32.80, "lab5": 33.30, "upgrade": {"exotic": "exo_napalm_filter_2", "gain": 10.10, "quip": "The exotic is the build. Accept no substitutes."},
-		"fire": "Run it hot and never to the top. Damage climbs with the heat, and a lockout lasts twice as long. Let them come inside 280 px first.", "channels": [["the exotic", 88], ["gun stacks", 10]],
+		"lab": 32.70, "lab5": 33.10, "upgrade": {"exotic": "exo_napalm_filter_2", "gain": 8.90, "quip": "The exotic is the build. Accept no substitutes."},
+		"fire": "Run it hot and never to the top. Damage climbs with the heat, and a lockout lasts twice as long. Let them come inside 280 px first.", "channels": [["the exotic", 87], ["gun stacks", 11]],
 	},
 	{
 		"id": "hot_plate_thermite", "product": "Hot Plate Lance", "arch": "Furnace",
@@ -371,8 +371,8 @@ const ADS := [
 		"set": "hot_plate", "dest": "smelter_pits", "fuels": ["fuel_thermite", "fuel_hooch"],
 		"lanes": {"line": "spool", "nozzle": "bloom", "chassis": "saddle", "pump": "booster", "igniter": "smoulder", "filter": "distiller", "shroud": "insulated"},
 		"key": ["shroud", "fever_grip"], "aff": ["potent", "recycling", "sticky"],
-		"lab": 28.60, "lab5": 31.50, "upgrade": {"exotic": "exo_thermite_nozzle_3", "gain": 2.50, "quip": "The exotic is the build. Accept no substitutes."},
-		"fire": "Run it hot and never to the top. Damage climbs with the heat, and a lockout lasts twice as long. Let them come inside 280 px first.", "channels": [["gun stacks", 95], ["set stacks", 5]],
+		"lab": 28.30, "lab5": 31.70, "upgrade": {"exotic": "exo_thermite_nozzle_3", "gain": 2.50, "quip": "The exotic is the build. Accept no substitutes."},
+		"fire": "Run it hot and never to the top. Damage climbs with the heat, and a lockout lasts twice as long. Let them come inside 280 px first.", "channels": [["gun stacks", 94], ["set stacks", 6]],
 	},
 	{
 		"id": "freezer_ion", "product": "Walk-In Freezer Static Field", "arch": "Miser",
@@ -388,8 +388,8 @@ const ADS := [
 		"set": "freezer", "dest": "static_fields", "fuels": ["fuel_ion", "fuel_hooch"],
 		"lanes": {"line": "capillary", "nozzle": "fan", "chassis": "saddle", "pump": "siphon", "igniter": "smoulder", "filter": "mesh", "shroud": "heatsink"},
 		"key": ["line", "can_opener"], "aff": ["potent", "recycling", "sticky"],
-		"lab": 33.30, "lab5": 35.90, "upgrade": {"exotic": "exo_ion_shroud_1", "gain": 4.10, "quip": "The exotic is the build. Accept no substitutes."},
-		"fire": "Hold the flame on one target until it drops. Stacks pile up, and the fuel bites every pool alike.", "channels": [["blasts", 59], ["gun stacks", 38]],
+		"lab": 33.20, "lab5": 36.50, "upgrade": {"exotic": "exo_ion_shroud_1", "gain": 4.70, "quip": "The exotic is the build. Accept no substitutes."},
+		"fire": "Hold the flame on one target until it drops. Stacks pile up, and the fuel bites every pool alike.", "channels": [["blasts", 65], ["gun stacks", 31]],
 	},
 	{
 		"id": "freezer_napalm", "product": "Walk-In Freezer Tar Pit", "arch": "Miser",
@@ -405,8 +405,8 @@ const ADS := [
 		"set": "freezer", "dest": "static_fields", "fuels": ["fuel_napalm", "fuel_ion"],
 		"lanes": {"line": "capillary", "nozzle": "fan", "chassis": "saddle", "pump": "siphon", "igniter": "smoulder", "filter": "mesh", "shroud": "heatsink"},
 		"key": ["line", "can_opener"], "aff": ["potent", "recycling", "sticky"],
-		"lab": 32.70, "lab5": 34.80, "upgrade": {"exotic": "exo_napalm_shroud_1", "gain": 2.90, "quip": "The exotic is the build. Accept no substitutes."},
-		"fire": "Hold the flame on one target until it drops. Stacks pile up, and the fuel bites every pool alike.", "channels": [["gun stacks", 55], ["blasts", 43]],
+		"lab": 32.70, "lab5": 34.60, "upgrade": {"exotic": "exo_napalm_shroud_1", "gain": 3.30, "quip": "The exotic is the build. Accept no substitutes."},
+		"fire": "Hold the flame on one target until it drops. Stacks pile up, and the fuel bites every pool alike.", "channels": [["gun stacks", 52], ["blasts", 46]],
 	},
 	{
 		"id": "glacier_napalm", "product": "Glacier Works Ferment", "arch": "Miser",
@@ -422,7 +422,7 @@ const ADS := [
 		"set": "glacier", "dest": "sewer_delta", "fuels": ["fuel_napalm", "fuel_lard"],
 		"lanes": {"line": "capillary", "nozzle": "fan", "chassis": "saddle", "pump": "siphon", "igniter": "smoulder", "filter": "mesh", "shroud": "heatsink"},
 		"key": ["igniter", "flashpoint"], "aff": ["potent", "recycling", "sticky"],
-		"lab": 25.80, "lab5": 32.70, "upgrade": {"exotic": "exo_napalm_chassis_3", "gain": 1.40, "quip": "The exotic is the build. Accept no substitutes."},
+		"lab": 26.70, "lab5": 32.60, "upgrade": {"exotic": "exo_napalm_chassis_3", "gain": 1.20, "quip": "The exotic is the build. Accept no substitutes."},
 		"fire": "Short volleys at whatever is closest. The whole burn lands at once, and double on the six nearest.", "channels": [["Flashpoint", 100]],
 	},
 	{
@@ -439,7 +439,7 @@ const ADS := [
 		"set": "glacier", "dest": "sewer_delta", "fuels": ["fuel_thermite", "fuel_lard"],
 		"lanes": {"line": "capillary", "nozzle": "fan", "chassis": "saddle", "pump": "siphon", "igniter": "smoulder", "filter": "mesh", "shroud": "heatsink"},
 		"key": ["igniter", "flashpoint"], "aff": ["potent", "recycling", "sticky"],
-		"lab": 26.00, "lab5": 32.40, "upgrade": {"exotic": "exo_thermite_shroud_1", "gain": 6.60, "quip": "The exotic is the build. Accept no substitutes."},
+		"lab": 26.70, "lab5": 32.40, "upgrade": {"exotic": "exo_thermite_shroud_1", "gain": 6.10, "quip": "The exotic is the build. Accept no substitutes."},
 		"fire": "Short volleys at whatever is closest. The whole burn lands at once, and double on the six nearest.", "channels": [["Flashpoint", 100]],
 	},
 	{
@@ -456,7 +456,7 @@ const ADS := [
 		"set": "slow_cooker", "dest": "fungal_bog", "fuels": ["fuel_lard", "fuel_fryer"],
 		"lanes": {"line": "capillary", "nozzle": "fan", "chassis": "saddle", "pump": "siphon", "igniter": "smoulder", "filter": "mesh", "shroud": "heatsink"},
 		"key": ["igniter", "flashpoint"], "aff": ["potent", "recycling", "sticky"],
-		"lab": 30.30, "lab5": 33.20, "upgrade": {"exotic": "exo_lard_shroud_1", "gain": 1.30, "quip": "The exotic is the build. Accept no substitutes."},
+		"lab": 29.50, "lab5": 34.00, "upgrade": {"exotic": "exo_lard_shroud_1", "gain": 2.60, "quip": "The exotic is the build. Accept no substitutes."},
 		"fire": "Short volleys at whatever is closest. The whole burn lands at once, and double on the six nearest.", "channels": [["Flashpoint", 100]],
 	},
 	{
@@ -473,7 +473,7 @@ const ADS := [
 		"set": "slow_cooker", "dest": "fungal_bog", "fuels": ["fuel_thermite", "fuel_lard"],
 		"lanes": {"line": "capillary", "nozzle": "fan", "chassis": "saddle", "pump": "siphon", "igniter": "smoulder", "filter": "mesh", "shroud": "heatsink"},
 		"key": ["igniter", "flashpoint"], "aff": ["potent", "recycling", "sticky"],
-		"lab": 26.60, "lab5": 32.60, "upgrade": {"exotic": "exo_thermite_chassis_3", "gain": 4.40, "quip": "The exotic is the build. Accept no substitutes."},
+		"lab": 26.80, "lab5": 32.50, "upgrade": {"exotic": "exo_thermite_chassis_3", "gain": 4.00, "quip": "The exotic is the build. Accept no substitutes."},
 		"fire": "Short volleys at whatever is closest. The whole burn lands at once, and double on the six nearest.", "channels": [["Flashpoint", 100]],
 	},
 	{
@@ -490,7 +490,7 @@ const ADS := [
 		"set": "bandolier", "dest": "scrap_mountain", "fuels": ["fuel_napalm", "fuel_thermite", "fuel_ion"],
 		"lanes": {"line": "gusher", "nozzle": "fan", "chassis": "rack", "pump": "accumulator", "igniter": "flash", "filter": "catalyst", "shroud": "heatsink"},
 		"key": ["chassis", "gatling_drum"], "aff": ["potent", "recycling", "sticky"],
-		"lab": 23.30, "lab5": 33.30, "upgrade": {"exotic": "exo_napalm_shroud_1", "gain": 10.50, "quip": "The exotic is the build. Accept no substitutes."},
+		"lab": 24.20, "lab5": 33.30, "upgrade": {"exotic": "exo_napalm_shroud_1", "gain": 9.50, "quip": "The exotic is the build. Accept no substitutes."},
 		"fire": "Every tank fires at once and the gun heats twice as fast. Fire in bursts and let it cool between them.", "channels": [["gun stacks", 63], ["reactions", 37]],
 	},
 	{
@@ -507,8 +507,8 @@ const ADS := [
 		"set": "bandolier", "dest": "scrap_mountain", "fuels": ["fuel_thermite", "fuel_napalm", "fuel_hooch"],
 		"lanes": {"line": "gusher", "nozzle": "fan", "chassis": "rack", "pump": "accumulator", "igniter": "flash", "filter": "catalyst", "shroud": "heatsink"},
 		"key": ["chassis", "gatling_drum"], "aff": ["potent", "recycling", "sticky"],
-		"lab": 22.10, "lab5": 25.00, "upgrade": {"exotic": "exo_thermite_igniter_3", "gain": 2.20, "quip": "The exotic is the build. Accept no substitutes."},
-		"fire": "Every tank fires at once and the gun heats twice as fast. Fire in bursts and let it cool between them.", "channels": [["gun stacks", 42], ["reactions", 25], ["the exotic", 18], ["reaction stacks", 15]],
+		"lab": 21.80, "lab5": 26.20, "upgrade": {"exotic": "exo_thermite_igniter_3", "gain": 1.70, "quip": "The exotic is the build. Accept no substitutes."},
+		"fire": "Every tank fires at once and the gun heats twice as fast. Fire in bursts and let it cool between them.", "channels": [["gun stacks", 41], ["reactions", 25], ["reaction stacks", 20], ["the exotic", 14]],
 	},
 	{
 		"id": "last_call_fryer", "product": "Last Call Fried Stiff", "arch": "Juggler",
@@ -524,8 +524,8 @@ const ADS := [
 		"set": "last_call", "dest": "drive_in", "fuels": ["fuel_fryer", "fuel_hooch", "fuel_thermite"],
 		"lanes": {"line": "gusher", "nozzle": "fan", "chassis": "rack", "pump": "accumulator", "igniter": "flash", "filter": "catalyst", "shroud": "heatsink"},
 		"key": ["chassis", "gatling_drum"], "aff": ["potent", "recycling", "sticky"],
-		"lab": 23.60, "lab5": 31.30, "upgrade": {"exotic": "exo_fryer_shroud_1", "gain": 5.20, "quip": "The exotic is the build. Accept no substitutes."},
-		"fire": "Every tank fires at once and the gun heats twice as fast. Fire in bursts and let it cool between them.", "channels": [["gun stacks", 51], ["reactions", 49]],
+		"lab": 23.20, "lab5": 31.30, "upgrade": {"exotic": "exo_fryer_shroud_1", "gain": 5.10, "quip": "The exotic is the build. Accept no substitutes."},
+		"fire": "Every tank fires at once and the gun heats twice as fast. Fire in bursts and let it cool between them.", "channels": [["reactions", 50], ["gun stacks", 50]],
 	},
 	{
 		"id": "last_call_rad", "product": "Last Call Radiation Sickness", "arch": "Juggler",
@@ -541,7 +541,7 @@ const ADS := [
 		"set": "last_call", "dest": "drive_in", "fuels": ["fuel_rad", "fuel_hooch", "fuel_thermite"],
 		"lanes": {"line": "gusher", "nozzle": "fan", "chassis": "rack", "pump": "accumulator", "igniter": "flash", "filter": "catalyst", "shroud": "heatsink"},
 		"key": ["igniter", "flashpoint"], "aff": ["potent", "recycling", "sticky"],
-		"lab": 22.20, "lab5": 29.70, "upgrade": {"exotic": "exo_rad_chassis_3", "gain": 0.40, "quip": "The exotic is the build. Accept no substitutes."},
+		"lab": 23.00, "lab5": 29.50, "upgrade": {"exotic": "exo_rad_chassis_3", "gain": 0.50, "quip": "The exotic is the build. Accept no substitutes."},
 		"fire": "Short volleys at whatever is closest. The whole burn lands at once, and double on the six nearest.", "channels": [["Flashpoint", 100]],
 	},
 	{
@@ -558,8 +558,8 @@ const ADS := [
 		"set": "moonshine_run", "dest": "drive_in", "fuels": ["fuel_lard", "fuel_hooch", "fuel_thermite"],
 		"lanes": {"line": "gusher", "nozzle": "fan", "chassis": "rack", "pump": "accumulator", "igniter": "flash", "filter": "catalyst", "shroud": "heatsink"},
 		"key": ["pump", "reaction_chamber"], "aff": ["potent", "recycling", "sticky"],
-		"lab": 23.60, "lab5": 32.70, "upgrade": {"exotic": "exo_lard_shroud_1", "gain": 3.70, "quip": "The exotic is the build. Accept no substitutes."},
-		"fire": "Keep changing tanks on the same mutants. The reactions are the damage.", "channels": [["reactions", 53], ["gun stacks", 37], ["reaction stacks", 10]],
+		"lab": 24.80, "lab5": 32.70, "upgrade": {"exotic": "exo_lard_shroud_1", "gain": 3.50, "quip": "The exotic is the build. Accept no substitutes."},
+		"fire": "Keep changing tanks on the same mutants. The reactions are the damage.", "channels": [["reactions", 53], ["gun stacks", 36], ["reaction stacks", 11]],
 	},
 	{
 		"id": "moonshine_run_rad", "product": "Moonshine Run Radiation Sickness", "arch": "Juggler",
@@ -575,8 +575,8 @@ const ADS := [
 		"set": "moonshine_run", "dest": "drive_in", "fuels": ["fuel_rad", "fuel_hooch", "fuel_thermite"],
 		"lanes": {"line": "gusher", "nozzle": "fan", "chassis": "rack", "pump": "accumulator", "igniter": "flash", "filter": "catalyst", "shroud": "heatsink"},
 		"key": ["pump", "reaction_chamber"], "aff": ["potent", "recycling", "sticky"],
-		"lab": 22.70, "lab5": 30.90, "upgrade": {"exotic": "exo_rad_chassis_3", "gain": 2.10, "quip": "The exotic is the build. Accept no substitutes."},
-		"fire": "Keep changing tanks on the same mutants. The reactions are the damage.", "channels": [["reactions", 55], ["gun stacks", 45]],
+		"lab": 22.60, "lab5": 30.80, "upgrade": {"exotic": "exo_rad_chassis_3", "gain": 2.10, "quip": "The exotic is the build. Accept no substitutes."},
+		"fire": "Keep changing tanks on the same mutants. The reactions are the damage.", "channels": [["reactions", 58], ["gun stacks", 42]],
 	},
 	{
 		"id": "potluck_fryer", "product": "Potluck Fried Stiff", "arch": "Juggler",
@@ -592,8 +592,8 @@ const ADS := [
 		"set": "potluck", "dest": "bloat_marsh", "fuels": ["fuel_fryer", "fuel_lard", "fuel_thermite"],
 		"lanes": {"line": "gusher", "nozzle": "fan", "chassis": "rack", "pump": "accumulator", "igniter": "flash", "filter": "catalyst", "shroud": "heatsink"},
 		"key": ["chassis", "gatling_drum"], "aff": ["potent", "recycling", "sticky"],
-		"lab": 26.50, "lab5": 30.80, "upgrade": {"exotic": "exo_fryer_shroud_1", "gain": 6.70, "quip": "The exotic is the build. Accept no substitutes."},
-		"fire": "Every tank fires at once and the gun heats twice as fast. Fire in bursts and let it cool between them.", "channels": [["set stacks", 58], ["gun stacks", 38]],
+		"lab": 25.60, "lab5": 30.30, "upgrade": {"exotic": "exo_fryer_shroud_1", "gain": 5.30, "quip": "The exotic is the build. Accept no substitutes."},
+		"fire": "Every tank fires at once and the gun heats twice as fast. Fire in bursts and let it cool between them.", "channels": [["set stacks", 59], ["gun stacks", 37]],
 	},
 	{
 		"id": "potluck_hooch", "product": "Potluck Rocket Vent", "arch": "Juggler",
@@ -609,8 +609,8 @@ const ADS := [
 		"set": "potluck", "dest": "bloat_marsh", "fuels": ["fuel_hooch", "fuel_napalm", "fuel_thermite"],
 		"lanes": {"line": "gusher", "nozzle": "fan", "chassis": "rack", "pump": "accumulator", "igniter": "flash", "filter": "catalyst", "shroud": "heatsink"},
 		"key": ["chassis", "gatling_drum"], "aff": ["potent", "recycling", "sticky"],
-		"lab": 24.00, "lab5": 28.40, "upgrade": {"exotic": "exo_hooch_shroud_1", "gain": 2.20, "quip": "The exotic is the build. Accept no substitutes."},
-		"fire": "Every tank fires at once and the gun heats twice as fast. Fire in bursts and let it cool between them.", "channels": [["reaction stacks", 39], ["set stacks", 27], ["reactions", 17], ["gun stacks", 16]],
+		"lab": 23.40, "lab5": 29.70, "upgrade": {"exotic": "exo_hooch_shroud_1", "gain": 2.70, "quip": "The exotic is the build. Accept no substitutes."},
+		"fire": "Every tank fires at once and the gun heats twice as fast. Fire in bursts and let it cool between them.", "channels": [["reaction stacks", 40], ["set stacks", 27], ["reactions", 16], ["gun stacks", 16]],
 	},
 	{
 		"id": "test_kitchen_fryer", "product": "Test Kitchen Fried Stiff", "arch": "Juggler",
@@ -626,7 +626,7 @@ const ADS := [
 		"set": "test_kitchen", "dest": "food_court", "fuels": ["fuel_fryer", "fuel_hooch", "fuel_thermite"],
 		"lanes": {"line": "gusher", "nozzle": "fan", "chassis": "rack", "pump": "accumulator", "igniter": "flash", "filter": "catalyst", "shroud": "heatsink"},
 		"key": ["chassis", "gatling_drum"], "aff": ["potent", "recycling", "sticky"],
-		"lab": 26.20, "lab5": 33.70, "upgrade": {"exotic": "exo_fryer_shroud_1", "gain": 3.10, "quip": "The exotic is the build. Accept no substitutes."},
+		"lab": 26.60, "lab5": 33.60, "upgrade": {"exotic": "exo_fryer_shroud_1", "gain": 3.30, "quip": "The exotic is the build. Accept no substitutes."},
 		"fire": "Every tank fires at once and the gun heats twice as fast. Fire in bursts and let it cool between them.", "channels": [["reactions", 91], ["gun stacks", 9]],
 	},
 	{
@@ -643,7 +643,7 @@ const ADS := [
 		"set": "test_kitchen", "dest": "food_court", "fuels": ["fuel_rad", "fuel_hooch", "fuel_thermite"],
 		"lanes": {"line": "gusher", "nozzle": "fan", "chassis": "rack", "pump": "accumulator", "igniter": "flash", "filter": "catalyst", "shroud": "heatsink"},
 		"key": ["chassis", "gatling_drum"], "aff": ["potent", "recycling", "sticky"],
-		"lab": 23.70, "lab5": 31.40, "upgrade": {"exotic": "exo_rad_nozzle_3", "gain": 1.00, "quip": "The exotic is the build. Accept no substitutes."},
+		"lab": 24.00, "lab5": 31.00, "upgrade": {"exotic": "exo_rad_nozzle_3", "gain": 0.80, "quip": "The exotic is the build. Accept no substitutes."},
 		"fire": "Every tank fires at once and the gun heats twice as fast. Fire in bursts and let it cool between them.", "channels": [["reactions", 91], ["gun stacks", 8]],
 	},
 ]

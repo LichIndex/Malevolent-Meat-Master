@@ -1094,7 +1094,7 @@ func _workshop(kit: PanelKit) -> void:
 	else:
 		txt += ": " + ", ".join(PackedStringArray(names.slice(0, 4))) + (" +%d MORE" % (names.size() - 4) if names.size() > 4 else "")
 	_switch(kit, "EightBallCraft", txt, bool(eb.get("craft", false)), func(): G.set_eightball_craft(not bool(G.eightball.get("craft", false))),
-		"On: before and after each 8-Ball run it crafts what the 8-Ball's first order lacks: set pieces up to 4 (buying their blueprints with the set's faction's favor), a lane part at your top tier for each slot below it (lanes you know), and the exotic upgrade. Crafted so far: %d." % int(eb.get("crafted", 0)))
+		"On: before and after each 8-Ball run it crafts what the 8-Ball's first order lacks: set pieces up to the count the order asks for, 5 for an ad (buying their blueprints with the set's faction's favor), a lane part at your top tier for each slot below it (lanes you know), and the exotic upgrade. Crafted so far: %d." % int(eb.get("crafted", 0)))
 	# v0.9.47: a switch for each kind of work it does for an order
 	var kg := GridContainer.new()
 	kg.columns = 2
