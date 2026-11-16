@@ -48,7 +48,7 @@ T = {
   "chassis": ("Heat Sink", lambda m: "Above half heat Thermite burns the gun's heat instead of fuel, and hits +%s" % pct(m.get("x_sink_bonus", 0.0))),
   "pump": ("Forge Blast", lambda m: "The hotter the gun, the harder Thermite hits: up to +%s at full heat. It heats the gun 20%% faster" % pct(m["x_forge"])),
   "igniter": ("Spray", lambda m: "Armor Thermite breaks sprays %s of its weight onto the armor of everything within 130 px" % pct(m["x_spray"]), {"name": "Molten Slag", "color": "ff9a4a"}),
-  "filter": ("Cracked Open", lambda m: "Armor Thermite breaks stuns everything within %d px for %s%s, and that mutant takes +%s from everything for %s" % (int(m.get("x_crackstun_r", 110)), sec(m.get("x_crackstun_stun", 1.0)), (" and cracks %s of their armor off (half that on a boss)" % pct(m["x_crackstun_cut"])) if m.get("x_crackstun_cut") else "", pct(m["x_crackstun"]), sec(m.get("x_crackstun_s", 4.0)))),
+  "filter": ("Cracked Open", lambda m: "Armor Thermite breaks stuns everything within %d px for %s%s, and that mutant takes +%s from everything for %s. The break jumps: the weakest armor within reach breaks the same way, up to %d in a row (a boss's armor loses %s instead, and stops it)" % (int(m.get("x_crackstun_r", 110)), sec(m.get("x_crackstun_stun", 1.0)), "", pct(m["x_crackstun"]), sec(m.get("x_crackstun_s", 4.0)), int(m.get("x_crackstun_links", 0)), pct(m.get("x_crackstun_boss", 0.0)))),
   "shroud": ("Tempered", lambda m: "Each armor Thermite breaks makes the next %d units of any fuel hit +%s" % (int(m.get("x_temper_units", 40)), pct(m["x_temper"]))),
  },
  "ion": {

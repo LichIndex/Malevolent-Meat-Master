@@ -84,14 +84,14 @@ func _ready() -> void:
 	check(none == 0 and c.stack_count() - n0 == 6, "a chain with nowhere to go lands half its stacks back on the mutant that was hit (6 of 12)")
 	beh.erase("chain_self")
 	# the result screen's DAMAGE line
-	check(RunHUD.channel_text({"burn": 60.0, "flash": 30.0, "blast": 9.7, "set": 0.3}) == "STACKS 60%   FLASHPOINT 30%   BLASTS 10%" and RunHUD.channel_text({}) == "",
+	check(RunHUD.channel_text({"burn": 60.0, "flash": 30.0, "blast": 9.7, "set": 0.3}).replace(RunHUD.NBSP, " ") == "STACKS 60%   FLASHPOINT 30%   BLASTS 10%" and RunHUD.channel_text({}) == "",
 		"the result screen names the channels, largest first, and leaves out what is under 1%")
 	RunController.sim = false
 	Enemy.tally = {}
 	Enemy.src = "blast"
 	c.apply_burn(2.0, {"health": 1.0, "shield": 1.0, "armor": 1.0})
 	c.apply_burn(1.0, {"health": 1.0, "shield": 1.0, "armor": 1.0})
-	check(is_equal_approx(float(Enemy.tally.get("blast", 0.0)), 2.0) and is_equal_approx(float(Enemy.tally.get("burn", 0.0)), 1.0), "and a real fight keeps the tally")
+	check(is_equal_approx(float(Enemy.tally.get("blast", 0.0)), 2.0) and is_equal_approx(float(Enemy.tally.get("burn:gun", 0.0)), 1.0), "and a real fight keeps the tally")
 	RunController.sim = true
 	check((load("res://scripts/run/run.gd") as GDScript).source_code.contains("\"channels\": Enemy.tally.duplicate()"), "the run hands it to the result")
 	# the Showroom's kits

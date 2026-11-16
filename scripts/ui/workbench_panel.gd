@@ -515,9 +515,15 @@ func bench_upgrades(kit: PanelKit) -> void:
 		var w := maxf(0.0, float(qd["weight"]) + float(qd["shift"]) * lvl)
 		weights.append(w)
 		total += w
+	var top := GameState.craft_max_quality()          # v0.9.69: a roll above the best you can craft comes out as that
+	for q in range(top + 1, weights.size()):
+		weights[top] = float(weights[top]) + float(weights[q])
+		weights[q] = 0.0
 	for q in weights.size():
 		if float(weights[q]) > 0.0:
 			kit.stat(ItemDB.QUALITIES[q]["name"], "%.1f%%" % (100.0 * float(weights[q]) / total), ItemDB.quality_color(q))
+	if top < weights.size() - 1:
+		kit.note("%s PARTS CAN BE CRAFTED ONCE YOUR BEST THREAT IS PAST %d." % [String(ItemDB.QUALITIES[top + 1]["name"]).to_upper(), EndgameDB.INFESTED_FROM], UITheme.TEXT_DIM)
 
 
 func bench_blueprints(kit: PanelKit) -> void:

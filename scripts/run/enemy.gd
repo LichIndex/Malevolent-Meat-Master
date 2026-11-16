@@ -295,6 +295,11 @@ func advance(delta: float, clock: float, hellmouth: bool) -> bool:
 
 ## Spill raw burn damage shield -> armor -> health with one fuel's multipliers.
 ## Returns true if this damage broke the shield.
+## ---- LAB ONLY (kept in the game's script on purpose, v0.9.69) -------------------------------------------
+## `ledger`, `split` for the ledger, `ch_mult` and the sim branch of lab_cut are the balance lab's instruments.
+## Every write to `ledger` sits under `if RunController.sim`, and `ch_mult` is empty outside the lab, so a real
+## fight pays one empty-dictionary check for them (tests/v0969_test.gd holds that). The result screen's own
+## count is `tally` / `tally_boss` below, which is always on.
 ## LAB (dmg0965): what every mutant took this run, by how it landed (burn: stacks ticking; flash: Flashpoint;
 ## blast: blasts and pools; exotic: an exotic's own damage; reaction: Flashover and Thermal shock; overkill:
 ## damage carried to the next mutant) and by pool. A caller names its source in `src` just before the call;
@@ -309,7 +314,16 @@ static var split := PackedFloat32Array()
 ## reaction, overkill). Empty in the game.
 static var ch_mult := {}
 ## v0.9.67: what the run's damage landed as, by channel (the result screen's DAMAGE line). Kept in every run.
+## v0.9.69: burning stacks are counted by who placed them ("burn:gun", "burn:set", "burn:exotic", "burn:reaction",
+## "burn:gear", "burn:spread"), and tally_boss holds what bosses took the same way.
 static var tally := {}
+static var tally_boss := {}
+
+
+func _tally(key: String, amount: float) -> void:
+	tally[key] = float(tally.get(key, 0.0)) + amount
+	if boss:
+		tally_boss[key] = float(tally_boss.get(key, 0.0)) + amount
 
 
 func apply_burn(raw: float, mults: Dictionary) -> bool:
@@ -342,7 +356,18 @@ func apply_burn(raw: float, mults: Dictionary) -> bool:
 				ledger["pool/" + p] = float(ledger.get("pool/" + p, 0.0)) + eff
 	if remaining > 0.0 and pools["health"] <= 0.0:
 		overkill_raw += remaining
-	tally[src] = float(tally.get(src, 0.0)) + dealt_total
+	if src != "burn":
+		_tally(src, dealt_total)
+	else:
+		var whole := 0.0
+		for v in split:
+			whole += v
+		if whole <= 0.0:
+			_tally("burn:gun", dealt_total)
+		else:
+			for i in split.size():
+				if split[i] > 0.0:
+					_tally("burn:" + String(BurnStacks.SRC[i]), dealt_total * split[i] / whole)
 	if RunController.sim:
 		ledger[src] = float(ledger.get(src, 0.0)) + dealt_total
 		ledger["raw/" + src] = float(ledger.get("raw/" + src, 0.0)) + raw
@@ -379,7 +404,7 @@ func apply_burn(raw: float, mults: Dictionary) -> bool:
 ## LAB (dmg0966): an effect that sets a pool itself (an execute, a share of a shell, Thermal shock) goes
 ## through here so lab runs count it down its channel. In the game it only sets the pool.
 func lab_cut(pool: String, value: float, source: String) -> void:
-	tally[source] = float(tally.get(source, 0.0)) + maxf(0.0, float(pools[pool]) - maxf(0.0, value))
+	_tally(source, maxf(0.0, float(pools[pool]) - maxf(0.0, value)))
 	if RunController.sim:
 		var took := maxf(0.0, float(pools[pool]) - maxf(0.0, value))
 		ledger[source] = float(ledger.get(source, 0.0)) + took

@@ -249,6 +249,7 @@ func _exit_tree() -> void:
 
 func _ready() -> void:
 	Enemy.tally = {}                 # v0.9.67: the run's damage by channel
+	Enemy.tally_boss = {}
 	if sim:
 		rng.seed = sim_seed
 		seed(sim_seed)               # cosmetic randomness (v0.6.2: enemy jitter has its own jitter_rng)
@@ -1103,6 +1104,8 @@ func _dot_tick(t: float) -> void:
 					Enemy.ledger["tick_aged"] = float(Enemy.ledger.get("tick_aged", 0.0)) + pre_mult
 					Enemy.ledger["tick_final"] = float(Enemy.ledger.get("tick_final", 0.0)) + raw_dmg
 					Enemy.split = b.src_split()
+				elif b.mixed:                         # v0.9.69: the result screen says whose stacks burned (a gun-only burn needs no count)
+					Enemy.split = b.src_split()
 				if xr.any and xr.direct(e, key, raw_dmg, b, t, b.damage_sum / maxf(0.0001, pre_mult)):
 					pass
 				elif e.apply_burn(raw_dmg, mults) and beh.has("stun_on_shield_break"):
@@ -1794,7 +1797,7 @@ func _finish(extracted: bool) -> void:
 		"blueprint": blueprint, "cook_frac": cook_frac(), "smoker_total": smoker_total,
 		"fried": fried.duplicate(true), "mutagen": mutagen, "mutators": mutators.duplicate(), "gauntlet": gauntlet,
 		"fuel_units": player.thrower.units_by_fuel(), "loadout_code": GameState.build_code(),
-		"dial": dial, "threat_f": threat, "elites": elite_kills, "bosses": boss_kills, "channels": Enemy.tally.duplicate(), "reactions": reactions.counts.duplicate() if reactions else {}, "hp_left": player.hp if player else 0,     # v0.7.2: the career journal
+		"dial": dial, "threat_f": threat, "elites": elite_kills, "bosses": boss_kills, "channels": Enemy.tally.duplicate(), "channels_boss": Enemy.tally_boss.duplicate(), "reactions": reactions.counts.duplicate() if reactions else {}, "hp_left": player.hp if player else 0,     # v0.7.2: the career journal
 		"remote_share": remote.share() if remote else 0.0, "remote_eaten": remote.eaten if remote else 0,         # v0.7.3
 		"remote_called": remote.called if remote else "",
 		"rep_weight": rep_weight,                                                                          # v0.7.7

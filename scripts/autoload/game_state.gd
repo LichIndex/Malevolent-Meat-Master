@@ -11,7 +11,7 @@ signal wallet_changed                # v0.8.3: only amounts changed (Sprinkles, 
 signal notify(text: String, color: Color)
 signal cat_fived(res: Dictionary)          # v0.9.7: the High-Five Machine high-fived a cat
 
-const SAVE_PATH := "user://meatmaster_v0968_save.json"
+const SAVE_PATH := "user://meatmaster_v0969_save.json"
 ## v0.7.10: three save slots. Slot 1 is SAVE_PATH; slots 2 and 3 add "_2" and "_3" before ".json"
 ## (slot_path). The slot last played is remembered in Settings (save_slot).
 const SLOT_COUNT := 3
@@ -557,6 +557,7 @@ func _set_aside(path: String) -> String:
 ## Saves from earlier versions, newest first: label, user folder, file, save version.
 ## Each version keeps its own user folder, so playing one never touches another.
 const OLD_SAVES := [
+	["v0.9.68", "MalevolentMeatMaster_v0968", "meatmaster_v0968_save.json", 3, 3],
 	["v0.9.67", "MalevolentMeatMaster_v0967", "meatmaster_v0967_save.json", 3, 3],
 	["v0.9.66", "MalevolentMeatMaster_v0966", "meatmaster_v0966_save.json", 3, 3],
 	["v0.9.65", "MalevolentMeatMaster_v0965", "meatmaster_v0965_save.json", 3, 3],
@@ -2099,6 +2100,13 @@ func infested_quality(threat: float) -> float:
 	return maxf(0.0, threat - float(EndgameDB.INFESTED_FROM)) * Balance.INFESTED_QUALITY_PER_LEVEL
 
 
+## v0.9.69: the best quality the Workbench can craft: Malevolent only once you have been past the Infested line
+## yourself (your best threat), the same line salvage has always had. Crafting had no gate, so a high Workbench
+## rolled Malevolent parts long before any could drop.
+func craft_max_quality() -> int:
+	return salvage_max_quality(float(stats.get("best_threat", 0)))
+
+
 ## v0.6: the best quality salvage can roll at a threat. Malevolent drops only
 ## come from Infested runs; before that salvage tops out at PRE_INFESTED_MAX_QUALITY.
 ## The gate is the run's decimal threat ("past threat 21", as the map says), and
@@ -2220,7 +2228,7 @@ func _fallback_faction() -> String:
 func craft(base: String) -> Dictionary:
 	if not pay(craft_cost(base), "crafting"):
 		return {}
-	var it := roll_part(base)
+	var it := roll_part(base, 0.0, craft_max_quality())
 	stash.append(it)
 	_note("CRAFT", "%s for %s" % [DebugLog.item(it), cost_text(craft_cost(base))])
 	_check_milestones()
@@ -2231,7 +2239,7 @@ func craft(base: String) -> Dictionary:
 func craft_set_piece(piece: String) -> Dictionary:
 	if not set_blueprints.has(piece) or not pay(craft_cost(piece), "crafting set pieces"):
 		return {}
-	var q := roll_quality(float(upgrades["workbench"]) + 1.0)
+	var q := mini(roll_quality(float(upgrades["workbench"]) + 1.0), craft_max_quality())
 	var it := make_item(piece, q, roll_affixes(q), roll_behavior(q))
 	_shape_set_piece(it, max_craft_tier())
 	if _roll_plus(item_tier(it)):
@@ -4983,7 +4991,7 @@ func craft_exotic(id: String, lane := "") -> Dictionary:
 	var ex := ExoticDB.get_exotic(id)
 	if ex.is_empty() or not exotic_blueprints.has(id) or not pay(exotic_cost(id), "exotic crafting"):
 		return {}
-	var q := roll_quality(float(upgrades["workbench"]) + 1.0)
+	var q := mini(roll_quality(float(upgrades["workbench"]) + 1.0), craft_max_quality())
 	var it := make_item(id, q, roll_affixes(q), roll_behavior(q))
 	it["lane"] = lane if ItemDB.ARCHETYPES.has(lane) and ItemDB.ARCHETYPES[lane]["slot"] == ex["slot"] else ex["lane"]
 	it["tier"] = ExoticDB.EXO_TIER        # v0.9.41: T5 (it was T4)

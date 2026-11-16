@@ -719,7 +719,7 @@ static func apply_rules(rules: Dictionary) -> void:
 
 
 # ======================================================================= v0.8.2: sinks
-## Tempering (Refine): Malevolent T4 parts only, +1 to +10. Level n adds TEMPER_GAIN[n-1] to the part's
+## Tempering (Refine): Malevolent T4 and T5 parts, +1 to +10. Level n adds TEMPER_GAIN[n-1] to the part's
 ## primary stat, its lane lines and its affix rolls (a multiplier, x1.155 at +10). The cost of reaching
 ## level n: TEMPER_CASH x TEMPER_CASH_STEP^(n-1) Sprinkles, TEMPER_MAT x n of the slot's material,
 ## and TEMPER_MUTAGEN x TEMPER_MUTAGEN_STEP^(n-1) Mutagen.

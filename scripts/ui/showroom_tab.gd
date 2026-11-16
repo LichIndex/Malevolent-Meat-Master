@@ -247,6 +247,16 @@ func _ad(ad: Dictionary) -> void:
 		UITheme.SIZE_SMALL, UITheme.TEXT)
 	lab.name = "Lab"
 	k.add_child(lab)
+	# v0.9.69: how its damage lands in the lab, and how to fire it
+	var ch_text := BuildAds.channels_text(ad)
+	if ch_text != "":
+		var chl := _wrap("ITS DAMAGE IN THE LAB: %s." % ch_text.to_upper(), UITheme.SIZE_SMALL, UITheme.TEXT_DIM)
+		chl.name = "Channels"
+		k.add_child(chl)
+	if String(ad.get("fire", "")) != "":
+		var fl := _wrap("HOW TO FIRE IT: %s" % String(ad["fire"]).to_upper(), UITheme.SIZE_SMALL, UITheme.TEXT)
+		fl.name = "Fire"
+		k.add_child(fl)
 	var up := BuildAds.upgrade(ad)
 	if not up.is_empty():
 		_head(k, "THE EXOTIC" if not bool(ad.get("custom", false)) else "THE EXOTIC UPGRADE", Color(ItemDB.EXOTIC_COLOR))

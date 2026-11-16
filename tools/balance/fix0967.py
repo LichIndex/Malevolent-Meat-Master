@@ -281,7 +281,7 @@ def refresh(seeds=(601, 602)) -> list:
     """Every Showroom build as the game now has it (no set overrides): T5, T4 and T5 without its exotic."""
     jobs = []
     only = sys.argv[2].split(",") if len(sys.argv) > 2 else None        # v0.9.68: refresh ID,ID from builds0968.json
-    for b in json.load(open(BS.OUT / ("builds0968.json" if only else "builds0967.json"))):
+    for b in json.load(open(BS.OUT / ("builds0969.json" if only else "builds0967.json"))):
         if only and b["id"] not in only:
             continue
         for v in ("t5", "t4", "noexo"):

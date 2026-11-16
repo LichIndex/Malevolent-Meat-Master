@@ -15,47 +15,60 @@ OUT = Path(__file__).resolve().parent
 SLOT_NAMES = {"line": "fuel line", "nozzle": "nozzle", "chassis": "chassis", "pump": "pump", "igniter": "igniter", "filter": "filter", "shroud": "shroud"}
 FIVE = {"far": "Long Shot", "hot": "Blowoff", "low": "Second Helping", "swap": "Fresh Tank"}
 # the brand each set's builds are sold under, and its pitch
-BRAND = {
- "grease": ("Grease Monkey", "It starts as a spill and ends as a block party. Every kill is the next one's fuse."),
- "deep_fryer": ("Fry Station", "Get close, get them battered, and sell what's left by the crate."),
- "meltdown": ("Meltdown", "Long barrel, short temper. Two fuels meet on one mutant and the argument is loud."),
- "tesla": ("Coilworks", "Stand well back. It prefers to work from across the yard."),
- "boiler_room": ("Boiler Room", "Runs at a temperature the warranty calls 'ambitious' and likes it there."),
- "hellmouth": ("Hellmouth", "Found, not made. It wants the trigger held and it does not explain itself."),
- "glacier": ("Glacier Works", "A cool head, a full tank and all the time in the world."),
- "slow_cooker": ("Slow Cooker", "Set it, forget it, come back to dinner. Nothing here is in a hurry."),
- "bandolier": ("Bandolier", "Why choose a fuel? Wear all of them and let the mutants sort it out."),
- "moonshine_run": ("Moonshine Run", "A fresh tank is a fresh start, and this one starts fresh every two seconds."),
- "freezer": ("Walk-In Freezer", "Everything in the yard, kept at a brisk standstill."),
- "hot_plate": ("Hot Plate", "A little heat under everything, all the time."),
- "last_call": ("Last Call", "The bottom of the tank is where it does its best work."),
- "nutcracker": ("Nutcracker", "For the customer whose problems wear plating."),
- "oven_mitts": ("Oven Mitts", "Lets you handle the hot ones. Recommended for close company."),
- "potluck": ("Potluck", "Everyone brings a fuel. Nobody leaves hungry."),
- "test_kitchen": ("Test Kitchen", "Two fuels walk into a mutant. The results are peer-reviewed."),
- "whole_hog": ("Whole Hog", "Uses every part of the mutant, and then the next mutant."),
+BRAND = {  # v0.9.69: every pitch rewritten against the sets as they are now
+ "grease": ("Grease Monkey", "One goes up, and the blast lights the ones beside it. Sold to people who like a crowd."),
+ "deep_fryer": ("Fry Station", "Works at arm's length and nowhere else. The closer they get, the worse it goes for them, and the meat sells itself."),
+ "meltdown": ("Meltdown", "A long barrel with a grudge against anything big. Elites and bosses get the gun's full attention, twice over."),
+ "tesla": ("Coilworks", "One hit, seven mutants. And when there is only one left standing, the arc comes back for it."),
+ "boiler_room": ("Boiler Room", "The hotter it runs the harder it hits, and at the top of the gauge it gets three seconds the warranty does not mention."),
+ "hellmouth": ("Hellmouth", "Found, not made. Nothing it lights goes out while you keep it in the flame."),
+ "glacier": ("Glacier Works", "Cools in half the time and hits hardest after a rest. For the patient."),
+ "slow_cooker": ("Slow Cooker", "Paint them once and look away. It does its best work on whatever you are not aiming at."),
+ "bandolier": ("Bandolier", "A fourth tank and no time lost changing between them. Every swap hits harder than the last shot did."),
+ "moonshine_run": ("Moonshine Run", "Bigger tanks, faster hands, and every second shot carries a taste of the fuel before it."),
+ "freezer": ("Walk-In Freezer", "They slow, they stop, and the ones that die frozen take a piece of the neighbours with them."),
+ "hot_plate": ("Hot Plate", "Leaves the ground burning where your flame ends, and keeps it burning for as long as you feed it."),
+ "last_call": ("Last Call", "Earns its keep in the last half minute. A longer horn, a cold gun while the engine turns over, and then the horn again."),
+ "nutcracker": ("Nutcracker", "Break one shell and the ones next to it crack. Break those and it keeps going."),
+ "oven_mitts": ("Oven Mitts", "For when they reach you anyway. The well-done ones cannot bite, and one killing blow a run does not count."),
+ "potluck": ("Potluck", "Light one and it passes the plate. The hungriest mutant in the yard feeds everything near it."),
+ "test_kitchen": ("Test Kitchen", "Two fuels on one mutant is an experiment. This set publishes the results on the two beside it."),
+ "whole_hog": ("Whole Hog", "Every kill drops its materials and every boss pays twice. It fights for the haul."),
 }
 FUEL_LINE = {
  "fuel_lard": "Rendered Lard runs cool and sticks to flesh", "fuel_napalm": "Swamp Napalm sticks, spreads and burns the longest",
  "fuel_thermite": "Thermite Slurry runs hot and eats armor", "fuel_ion": "Ion Gel pops shields", "fuel_hooch": "Rocket Hooch burns hot, short and against everything",
  "fuel_rad": "Rad Syrup hits harder the longer it clings", "fuel_fryer": "Fryer Oil's kills come out fried and sell for more"}
 TAG = {  # one line for each exotic rule
- "Rendering": "Nothing goes to waste, least of all them.", "Slip": "Mind the floor.", "Greased Feed": "It coughs. Stand clear.", "Gusher": "Never runs hot. Never runs out.",
- "Grease Bomb": "If it moves, light it. If it stops, stand back.", "Clarified": "Now gets under shields.", "Slick": "Everything it touches loses its footing.",
- "Never Dries": "Still burning from last Tuesday.", "Contagion": "Catching.", "Ferment": "Aged in the tank. Bites through plating.", "Glob Launcher": "Serving sizes have increased.",
- "Plague": "One gets it. Then they all get it.", "Seeps Through": "Shells are a suggestion.", "Tar Pit": "They check in. They don't check out.",
- "Smelter": "Armor is just fuel you haven't melted.", "Lance": "Thin, long and straight through.", "Heat Sink": "Burns its own fever.", "Forge Blast": "Hotter is better. Hottest is best.",
- "Spray": "One tin can opens the rest.", "Cracked Open": "Opens with a bang.", "Tempered": "Every plate it melts sharpens the next shot.",
- "Storm Line": "Weather included.", "Chain Lightning": "It keeps going after you stop aiming.", "Parallel Circuit": "Teaches your other fuel about shields.", "Pulse": "Hold. Hold. Now.",
- "EMP": "Pop one bubble, pop the room.", "Overload": "One shield goes and nobody moves.", "Static Field": "Keep your distance. It insists.",
- "Rocket Line": "Delivers to the thickest part of the crowd.", "Fireball": "Goes up. Takes the neighbours.", "Kick": "Mind the recoil. They won't.", "Redline": "The needle belongs in the red.",
- "Flashbang": "Every kill is a camera flash.", "Door-Kicker": "Knocks first. Loudly.", "Rocket Vent": "Overheating is a feature now.",
- "Half-Life": "It never quite goes away.", "Dirty Bomb": "Shares generously on the way out.", "Radiation Sickness": "They slow down. You don't.", "Dose": "It remembers every drop.",
+ "Rendering": "The big ones fill the tank back up.", "Slip": "Mind the floor.", "Greased Feed": "Every four seconds it clears its throat.", "Gusher": "Never runs hot. Never runs out.",
+ "Grease Bomb": "If it moves, light it. If it stops, stand back.", "Clarified": "Now gets under shields.", "Slick": "Whatever you hit loses its footing and its nerve.",
+ "Never Dries": "Still burning from last Tuesday.", "Contagion": "Catching.", "Ferment": "Aged in the tank until it eats plating.", "Glob Launcher": "Serving sizes have increased.",
+ "Plague": "One gets it. Then they all get it.", "Seeps Through": "Burns what is under the shell first.", "Tar Pit": "Stuck fast, and swinging at nothing.",
+ "Smelter": "Armor is just fuel you haven't melted.", "Lance": "Narrow, long, and through the plating.", "Heat Sink": "Past half heat it burns the fever, not the fuel.", "Forge Blast": "Hotter is better. Hottest is best.",
+ "Spray": "The armor it melts lands on the next one.", "Cracked Open": "One plate goes and the rest follow.", "Tempered": "Every plate it breaks sharpens the next tank.",
+ "Storm Line": "Weather included.", "Chain Lightning": "It keeps going after you stop aiming.", "Parallel Circuit": "Teaches your other fuel about shields.", "Pulse": "Two seconds of nothing, then all of it.",
+ "EMP": "Pop one shield and the room hears about it.", "Overload": "One shield goes and nobody moves.", "Static Field": "Personal space, enforced every two and a half seconds.",
+ "Rocket Line": "Delivers to the thickest part of the crowd.", "Fireball": "The dead ones do the rest.", "Kick": "Fifty units in, the tank has an opinion.", "Redline": "The needle belongs in the red.",
+ "Flashbang": "Every kill is a camera flash.", "Door-Kicker": "Knocks first. Loudly.", "Rocket Vent": "Overheat forward.",
+ "Half-Life": "It never quite goes away.", "Dirty Bomb": "Leaves everything it had to three neighbours.", "Radiation Sickness": "One dose. It only gets worse for them.", "Dose": "It remembers every drop.",
  "Critical Mass": "Sixty stacks and counting down.", "Hard Glow": "Past half dead, it lights the rest.", "Glow": "Stand next to the glowing one. Go on.",
  "Seasoned Oil": "Ten thousand batches deep and still bubbling.", "Fry Basket": "Wide basket. Cooks the shell too.", "Fry Station": "The more you carry, the hotter it fries.",
- "Crispy": "Two seconds a side.", "Battered": "If it moves, batter it.", "Tenderise": "Softens the tough cuts for whatever comes next.", "Fried Stiff": "Golden brown and going nowhere.",
+ "Crispy": "Two seconds a side.", "Battered": "If it moves, batter it.", "Tenderise": "Softens the tough cuts for whatever comes next.", "Fried Stiff": "Golden, crisp and not going anywhere.",
 }
 QUIP = "The exotic is the build. Accept no substitutes."
+# v0.9.69: how to fire a build, by its keystone (and a second line by what else it carries)
+FIRE = {
+ "flashpoint": "Short volleys at whatever is closest. The whole burn lands at once, and double on the six nearest.",
+ "gatling_drum": "Every tank fires at once and the gun heats twice as fast. Fire in bursts and let it cool between them.",
+ "reaction_chamber": "Keep changing tanks on the same mutants. The reactions are the damage.",
+ "fever_grip": "Run it hot and never to the top. Damage climbs with the heat, and a lockout lasts twice as long.",
+ "feeding_frenzy": "Keep the kills coming. Two seconds without one and the streak drains.",
+ "can_opener": "Hold the flame on one target until it drops. Stacks pile up, and the fuel bites every pool alike.",
+ "double_distill": "Hold the flame and watch the tank. Every stack hits double and every unit costs a quarter more.",
+}
+FIRE_MORE = {"lance": " Stand off: it pays beyond 450 px.", "bloom": " Let them come inside 280 px first."}
+CHANNEL_NAMES = {"burn:gun": "gun stacks", "burn:set": "set stacks", "burn:exotic": "exotic stacks", "burn:reaction": "reaction stacks", "burn:gear": "gear stacks", "burn:spread": "spread stacks",
+                 "flash": "Flashpoint", "blast": "blasts", "reaction": "reactions", "exotic": "the exotic", "set": "the set", "gear": "gear", "overkill": "overkill"}
 
 
 def gd(v, ind=2):
@@ -126,7 +139,9 @@ def make(b: dict, C: dict, X: dict) -> dict:
     ad = {"id": b["id"], "product": "%s %s" % (brand, rule), "arch": b["arch"], "tagline": TAG[rule],
           "pitch": "%s This one runs %s and is built around the %s." % (pitch, fname(f0), exotic_name(xid)),
           "how": how, "set": sid, "dest": b["dest"], "fuels": b["fuels"], "lanes": b["lanes"], "key": b.get("key") or [], "aff": b["aff"],
-          "lab": float(b["lab"]), "lab5": float(b["lab5"]), "upgrade": {"exotic": xid, "gain": float(b["exo_gain"]), "quip": QUIP}}
+          "lab": float(b["lab"]), "lab5": float(b["lab5"]), "upgrade": {"exotic": xid, "gain": float(b["exo_gain"]), "quip": QUIP},
+          "fire": FIRE[b["key"][1]] + FIRE_MORE.get(b["lanes"]["nozzle"], ""),
+          "channels": [[CHANNEL_NAMES.get(k, k), int(v)] for k, v in b.get("channels", [])]}
     return ad
 
 
@@ -151,6 +166,7 @@ def main() -> None:
         L.append('\t\t"lanes": %s,' % gd(ad["lanes"]))
         L.append('\t\t"key": %s, "aff": %s,' % (gd(ad["key"]), gd(ad["aff"])))
         L.append('\t\t"lab": %s, "lab5": %s, "upgrade": %s,' % (gd(ad["lab"]), gd(ad["lab5"]), gd(ad["upgrade"])))
+        L.append('\t\t"fire": %s, "channels": %s,' % (gd(ad["fire"]), gd(ad["channels"])))
         L.append("\t},")
     L.append("]")
     p = ROOT / "scripts/data/build_ads.gd"

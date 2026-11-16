@@ -16,6 +16,7 @@ var _flags := PackedByteArray()         # v0.9.4: reactions already applied to t
 ## LAB (dmg0966): who put each entry there. A caller names it in `src` just before it adds stacks; it is the
 ## gun again after every add. Kept for every run (a byte an entry); only the lab reads it.
 var _src := PackedByteArray()
+var mixed := false                    # v0.9.69: true once anything but the gun has placed a stack here (until it empties)
 const SRC := ["gun", "gear", "spread", "set", "exotic", "reaction"]
 const SRC_GUN := 0
 const SRC_GEAR := 1                     # vents, bursts, pools, blasts' stacks, chains: what parts and keystones add
@@ -36,6 +37,8 @@ func add(damage_per_stack: float, stacks: int, expires_at: float, born := -1.0, 
 	var dmg := damage_per_stack * stacks
 	var who := src
 	src = SRC_GUN
+	if who != SRC_GUN:
+		mixed = true
 	if born < 0.0:
 		born = expires_at
 	var n := _expiry.size()
@@ -72,6 +75,7 @@ func prune(now: float) -> void:
 		_born.clear()
 		_flags.clear()
 		_src.clear()
+		mixed = false
 		_head = 0
 		damage_sum = 0.0
 		stack_count = 0

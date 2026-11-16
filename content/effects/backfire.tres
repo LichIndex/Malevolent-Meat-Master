@@ -8,5 +8,5 @@ id = "backfire"
 label = "Backfire"
 kind = "behavior"
 min_quality = 3
-description = "Locking out at 100% heat blasts 3 stacks onto every mutant in the flame"
-backfire = 3
+description = "Letting go of the trigger at 70% heat or hotter blasts 12 stacks onto every mutant in the flame (once every 3 s)"
+backfire = 12

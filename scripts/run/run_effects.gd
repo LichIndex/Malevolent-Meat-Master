@@ -56,6 +56,13 @@ func blast(pos: Vector2, radius: float, key: int, raw: float, color: Color) -> v
 ## stacks keep the burn time they had left on the dying mutant.
 func spread(from: Enemy, counts: Dictionary, share: float, targets: int, reach: float) -> void:
 	var near := _nearest(from.position, targets, reach, {from: true})
+	# v0.9.69: with a boss on the field one of the jumps always lands on it, however far (it takes the place of
+	# the furthest neighbour). The crowd's burn used to stay in the crowd, and the boss is what ends a run.
+	var big = run.boss
+	if big != null and is_instance_valid(big) and not big.dead and big != from and not near.has(big):
+		if near.size() >= targets and not near.is_empty():
+			near.pop_back()
+		near.append(big)
 	if near.is_empty():
 		return
 	var from_now: float = from.local_clock(run.clock)

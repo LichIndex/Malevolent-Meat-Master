@@ -323,6 +323,7 @@ func _process(delta: float) -> void:
 				swap_to(k)
 	swap_t = maxf(0.0, swap_t - delta)
 	_vent_cd = maxf(0.0, _vent_cd - delta)
+	_backfire_cd = maxf(0.0, _backfire_cd - delta)
 	_clock += delta
 	_swap_rush = maxf(0.0, _swap_rush - delta)
 	_swap_surge = maxf(0.0, _swap_surge - delta)
@@ -589,9 +590,7 @@ func _start_lock() -> void:
 	firing = false
 	_acc = 0.0
 	locked.emit(_lock_total)
-	var bf := int(mech("backfire"))
-	if bf > 0:
-		burst.emit(bf, 200.0)              # (200 marks Backfire: it lands on every mutant in the cone)
+	# (v0.9.69: Backfire no longer goes off on a lockout; see _try_backfire)
 	if not RunController.sim:
 		Sfx.play("sputter", 0.0)
 
@@ -602,8 +601,22 @@ func _check_cooker() -> void:
 		_cooker_cd = Balance.COOKER_CD
 
 
+## v0.9.69: Backfire: letting go of the trigger at BACKFIRE_HEAT or hotter blasts its stacks down the flame, at
+## most once every BACKFIRE_CD seconds. (It went off on a lockout, and a lockout costs far more than it paid:
+## 3.3 threat levels on ten finished builds, mut0968.)
+const BACKFIRE_HEAT := 0.7
+const BACKFIRE_CD := 3.0
+var _backfire_cd := 0.0
+func _try_backfire() -> void:
+	var bf := int(mech("backfire"))
+	if bf > 0 and _backfire_cd <= 0.0 and heat >= heat_cap * BACKFIRE_HEAT:
+		_backfire_cd = BACKFIRE_CD
+		burst.emit(bf, 200.0)              # (200 marks Backfire: it lands on every mutant in the cone)
+
+
 ## Vent Cowl: letting go above the threshold dumps the heat as a burst around the pig.
 func _try_vent() -> void:
+	_try_backfire()
 	var r := mech("vent_radius")
 	if r <= 0.0:
 		return

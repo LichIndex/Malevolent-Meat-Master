@@ -859,7 +859,10 @@ static func cond_text(c: Dictionary) -> String:
 
 ## v0.9.67: the result screen's DAMAGE line: the share of the run's damage that landed down each channel
 ## (Enemy.tally), largest first, channels under 1% left out. "" when nothing was dealt.
-const CHANNEL_NAMES := {"burn": "STACKS", "flash": "FLASHPOINT", "blast": "BLASTS", "reaction": "REACTIONS", "exotic": "EXOTIC", "set": "SET", "gear": "GEAR", "overkill": "OVERKILL"}
+const CHANNEL_NAMES := {"burn:gun": "GUN STACKS", "burn:set": "SET STACKS", "burn:exotic": "EXOTIC STACKS", "burn:reaction": "REACTION STACKS", "burn:gear": "GEAR STACKS", "burn:spread": "SPREAD STACKS",
+	"burn": "STACKS", "flash": "FLASHPOINT", "blast": "BLASTS", "reaction": "REACTIONS", "exotic": "EXOTIC", "set": "SET", "gear": "GEAR", "overkill": "OVERKILL"}
+const CHANNELS_SHOWN := 5
+const NBSP := "\u00a0"
 static func channel_text(ch: Dictionary) -> String:
 	var total := 0.0
 	for k in ch:
@@ -868,11 +871,19 @@ static func channel_text(ch: Dictionary) -> String:
 		return ""
 	var keys := ch.keys()
 	keys.sort_custom(func(a, b): return float(ch[a]) > float(ch[b]))
+	# v0.9.69: at most CHANNELS_SHOWN by name and the rest as OTHER; a name and its number never part at a line's end
 	var parts := PackedStringArray()
+	var other := 0.0
 	for k in keys:
 		var pct := int(round(100.0 * float(ch[k]) / total))
-		if pct >= 1:
-			parts.append("%s %d%%" % [String(CHANNEL_NAMES.get(k, String(k).to_upper())), pct])
+		if pct < 1:
+			continue
+		if parts.size() < CHANNELS_SHOWN:
+			parts.append(("%s %d%%" % [String(CHANNEL_NAMES.get(k, String(k).to_upper())), pct]).replace(" ", NBSP))
+		else:
+			other += float(ch[k])
+	if other > 0.0 and int(round(100.0 * other / total)) >= 1:
+		parts.append(("OTHER %d%%" % int(round(100.0 * other / total))).replace(" ", NBSP))
 	return "   ".join(parts)
 
 
@@ -904,6 +915,9 @@ func show_result(r: Dictionary) -> void:
 	var chline := channel_text(r.get("channels", {}))        # v0.9.67: how the run's damage landed
 	if chline != "":
 		lines.append(dim % "DAMAGE" + chline)
+	var bline := channel_text(r.get("channels_boss", {}))    # v0.9.69: and what the bosses took
+	if bline != "":
+		lines.append(dim % "ON BOSSES" + bline)
 	var good := "#8fe06a"
 	var bad := "#ff4a3a"
 	lines.append(dim % "RAW MEAT" + "[color=%s]%d cuts %s[/color]" % [good if extracted else bad, int(r.get("raw_count", 0)), "brought home" if extracted else "lost"])
