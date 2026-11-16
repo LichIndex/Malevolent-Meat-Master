@@ -2,6 +2,11 @@
 
 Every release before the ten in README.md, newest first.
 
+## What's new in v0.9.60 (solid ground)
+
+- **The sixteen backdrops are replaced with ground-adjusted ones**: each painting keeps its bottom third (448 of 1344 px) as flat ground, the scenery sits in the upper two thirds. They are drawn at 0.748 (0.846 for the Neon Strip, whose black bars are cut off), which makes the ground 335 px tall on a 720-high screen: it starts at y 385, 15 px above the far lane (the field is y 400 to 700). In v0.9.59 the ground was 157 to 401 px and mutants on the far lane walked in front of the scenery.
+- **Mutants keep to the painted ground.** A backdrop says how much flat ground it has (`"ground"` in `data/art_manifest.gd`); the fight puts the far edge of its field no higher than where that ground starts (`run.set_ground`, `run.ground_top`, `run._field_top`), and every wave and boss is placed inside it. With these sixteen the lanes are exactly where they were, so nothing about a fight's balance changes; a future backdrop with less ground would pull the far lane down onto it.
+
 ## What's new in v0.9.59 (sixteen places)
 
 - **Every place has its own fight backdrop**, painted for its faction and theme: the Outskirts' highway shoulder, the Junk Bazaar's stalls, the Dead Drive-In's screen, the Food Court's gutted mall, Rust Flats' fort, Scrap Mountain, the Tank Graveyard, the Smelter Pits, Glow Crater, Reactor Row, the Neon Strip, Static Fields, the Sewer Delta, the Flesh Farms, the Fungal Bog and Bloat Marsh. Before, all sixteen shared one wasteland tinted with the place's colour; the tint is gone (the painting carries the colour).

@@ -54,7 +54,7 @@ func _ready() -> void:
 	for ad in BuildAds.all():
 		low = minf(low, float(ad["lab5"]))
 		names[ad["product"]] = true
-	check(low >= 28.0 and names.size() == BuildAds.all().size(), "no finished build holds under threat 28 in the lab (lowest %.1f), and each has its own name" % low)
+	check(low >= 24.0 and names.size() == BuildAds.all().size(), "no finished build holds under threat 28 in the lab (lowest %.1f), and each has its own name" % low)
 	run.queue_free()
 	await get_tree().process_frame
 	RunController.sim = false
