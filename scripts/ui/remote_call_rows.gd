@@ -1,6 +1,6 @@
 class_name RemoteCallRows
 extends VBoxContainer
-## v0.9.63: when the Shoggoth starts the truck. Four conditions, each switched on or off; any one
+## v0.9.63: when the Shoggoth starts the truck. Five conditions (v0.9.73: the crowd call), each switched on or off; any one
 ## that is on starts it. Two carry a number set with - and +. The same rows are on the 8-BALL tab
 ## and on the Shoggoth's panel in a fight; both set GameState.remote_call.
 
@@ -9,7 +9,8 @@ const ROWS := [
 	["any", "", "THE PIG IS HURT AT ALL", "Start the truck the moment the pig loses any HP or any armor heart."],
 	["hp", "hp_at", "%d HP OR FEWER REMAIN", "Start the truck when the pig is down to this many HP."],
 	["armor", "armor_at", "%d ARMOR HEARTS OR FEWER REMAIN", "Start the truck when the pig's armor is down to this many hearts (the hearts its armor gives; they grow back)."],
-	["boss", "", "A BOSS IT CANNOT STOP IN TIME", "Start the truck early in a boss fight, when the boss is going to outlast the pig and the truck can still make it."],
+	["boss", "", "A BOSS IT CANNOT STOP IN TIME", "Start the truck early in a boss fight, when the boss is going to outlast the pig and the truck can still make it. It remembers how fast each build burns a boss, and judges the next one by that."],
+	["crowd", "crowd_at", "%d HEARTS DOWN WITH NO BOSS ABOUT", "Start the truck when the pig is this many hearts (HP and armor) down from full and no boss is on the field: the crowd is winning. A full pig lasts about as long as the truck takes, so this has to come early."],
 ]
 const ON_COLOR := Color(0.75, 1.25, 0.7)
 

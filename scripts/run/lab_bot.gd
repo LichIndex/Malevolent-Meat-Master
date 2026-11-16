@@ -80,6 +80,10 @@ var bite_w := 0.0                    # extra urgency for a mutant at the truck, 
 var react_bonus := 3.0               # a tank is worth this much more per share of the mutants in reach it would set a reaction off on (0: reactions are ignored, as before v0.9.64)
 var react_cd := 2.0                  # ...and a swap made for a reaction may follow the last swap this soon (s). Lab pilot0964: 2 s beat 1 s and 0.5 s (a swap is 0.4 s of no fire)
 var rotate := 0.0                    # (lab only) swap to the next tank every this many seconds, whatever is out there
+## v0.9.73 (lab pilot0973): a panic that lasts (a boss at the truck) with no armor to burn kept the gun between 87% and 97%
+## heat, where it flows at 70% and vents in short gasps. After this many seconds of panic it goes back to the calm cycle (0: never).
+var panic_calm := 0.0
+var _panic_t := 0.0
 
 var run: RunController
 var _aim_t := 0.0
@@ -102,6 +106,16 @@ var _trace_t := 0.0
 var toggles := 0                     # times it pressed or let go of the trigger
 var retargets := 0                   # times it changed its mind about the angle (the lab reads it)
 var t_blind := 0.0                   # seconds it fired with nothing worth burning in the cone
+
+## v0.9.73: every boss fight of the run, as it went (the Shoggoth's truck call reads it, and so does the lab):
+## {threat, pools (at its full), t_seen (run clock), t_hit (first damage), t_truck (it reached the truck), t_end,
+##  won, left (share of its pools left at the end), hearts (the pig's hearts when it came)}
+var boss_fights: Array = []
+var _bf: Dictionary = {}
+var _bf_id := 0
+var run_series := false              # (lab only) a sample every half second of the run: t:threat:boss (share of its pools left, -1 none):s to the truck:hp:armor:mutants at the truck
+var _bs_t := 0.0
+var series: PackedStringArray = []
 
 # stats for the lab's results
 var t_firing := 0.0
@@ -127,6 +141,12 @@ func step(delta: float) -> void:
 		return
 	var th: Flamethrower = p.thrower
 	t_alive += delta
+	_track_boss()
+	if run_series and run.clock >= _bs_t:
+		_bs_t = run.clock + 0.5
+		var bl: bool = run.boss != null and is_instance_valid(run.boss) and not run.boss.dead
+		series.append("%.1f:%.2f:%.4f:%.1f:%d:%.1f:%d:%.4f" % [run.clock, run.threat, float(_bf.get("left", -1.0)) if bl else -1.0, boss_eta(run.boss) if bl else -1.0,
+			p.hp, p.temp_hp, run._pile.size(), float(_bf.get("eff_left", -1.0)) if bl else -1.0])
 	peak_enemies = maxi(peak_enemies, run.enemies.size())
 	p._mouse_aim = false
 	_aim_t -= delta
@@ -201,6 +221,9 @@ func step(delta: float) -> void:
 		if calm >= Balance.REDLINE_FLOW - redline_edge:
 			push = false
 			may_redline = false
+	_panic_t = _panic_t + delta if panic else 0.0
+	if panic_calm > 0.0 and push and _panic_t > panic_calm and stop < 0.99 and not (may_redline and p.temp_hp >= 1.0):
+		push = false
 	if may_redline and panic and p.temp_hp >= 1.0 and th.mech("pressure_cooker") <= 0.0:
 		stop = 1.01                               # v0.9.25: ride the redline while the armor holds
 		panic_stop = 1.01
@@ -265,6 +288,74 @@ func step(delta: float) -> void:
 		t_dry += delta
 	if _cooling:
 		t_cooling += delta
+
+
+## v0.9.73: keeps boss_fights. A fight ends when the boss dies or goes; the one in progress is the last entry.
+func _track_boss() -> void:
+	var b = run.boss
+	var live: bool = b != null and is_instance_valid(b) and not b.dead
+	if not live or b.get_instance_id() != _bf_id:
+		if not _bf.is_empty() and float(_bf["t_end"]) < 0.0:
+			_bf["t_end"] = run.clock
+			_bf["won"] = run.player != null and run.player.alive and run.state <= RunController.State.EXTRACTING
+			if bool(_bf["won"]):
+				_bf["left"] = 0.0
+		_bf = {}
+		_bf_id = 0
+		if not live:
+			return
+		_bf_id = b.get_instance_id()
+		_bf = {"threat": run.threat, "pools": boss_pools(b), "t_seen": run.clock, "t_hit": -1.0, "t_truck": -1.0, "t_end": -1.0, "won": false, "left": 1.0,
+			"hearts": (float(run.player.hp) + run.player.temp_hp) if run.player != null else 0.0, "eff": boss_eff(b), "eff_left": 1.0}
+		boss_fights.append(_bf)
+	var now := boss_pools(b)
+	_bf["pools"] = maxf(float(_bf["pools"]), now)
+	_bf["left"] = now / maxf(1.0, float(_bf["pools"]))
+	_bf["eff"] = maxf(float(_bf["eff"]), boss_eff(b))
+	_bf["eff_left"] = boss_eff(b) / maxf(1.0, float(_bf["eff"]))
+	if float(_bf["t_hit"]) < 0.0 and now < float(_bf["pools"]) - 0.5:
+		_bf["t_hit"] = run.clock
+	if float(_bf["t_truck"]) < 0.0 and b.at_truck:
+		_bf["t_truck"] = run.clock
+
+
+## Seconds until this boss stands at the truck (0: it is there).
+static func boss_eta(b: Enemy) -> float:
+	if b.at_truck:
+		return 0.0
+	var spd := maxf(1.0, b.speed * (1.0 - clampf(b.slow, 0.0, 0.8)))
+	return b.position.distance_to(b.target) / spd + maxf(0.0, b.stun)
+
+
+func series_text() -> String:
+	return ";".join(series)
+
+
+static func boss_pools(b: Enemy) -> float:
+	return float(b.pools["shield"]) + float(b.pools["armor"]) + float(b.pools["health"])
+
+
+## v0.9.73: what is left of a boss in this kit's terms: each pool over the best any mounted tank does to it
+## (a shield is worth four times as much to a kit with nothing that eats shields).
+func boss_eff(b: Enemy) -> float:
+	var eff := 0.0
+	for pool in Enemy.POOLS:
+		var best := Balance.MIN_FUEL_MULT
+		for prof in run.lo["tanks"]:
+			best = maxf(best, float(prof["mult_" + pool]))
+		eff += float(b.pools[pool]) / best
+	return eff
+
+
+## The lab's column: "threat:pools:hit:truck:end:won:left:hearts|..." (times in seconds after the boss came).
+func boss_text() -> String:
+	var parts := PackedStringArray()
+	for f in boss_fights:
+		var t0 := float(f["t_seen"])
+		var end := float(f["t_end"]) if float(f["t_end"]) >= 0.0 else run.clock
+		parts.append("%.1f:%d:%.1f:%.1f:%.1f:%d:%.2f:%.0f:%d" % [float(f["threat"]), int(f["pools"]), (float(f["t_hit"]) - t0) if float(f["t_hit"]) >= 0.0 else -1.0,
+			(float(f["t_truck"]) - t0) if float(f["t_truck"]) >= 0.0 else -1.0, end - t0, 1 if bool(f["won"]) else 0, float(f["left"]), float(f["hearts"]), int(f["eff"])])
+	return "|".join(parts)
 
 
 func _urgency(e: Enemy) -> float:

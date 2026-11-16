@@ -36,7 +36,9 @@ const COLUMNS := ["id", "seed", "dest", "dial", "end", "time", "threat", "kills"
 	# v0.9.3: bosses killed; v0.9.4: fuel reactions ("id:n|...")
 	"bosses", "reactions",
 	# LAB (sets0938): the haul's value, the pig's state and what the candidate sets did
-	"meat_value", "exo", "hp", "armor", "contacts", "negated", "elites", "ns", "horned", "retargets", "blind", "bosses_seen", "toggles", "called", "dmg", "dmg_src", "t_fire"]
+	"meat_value", "exo", "hp", "armor", "contacts", "negated", "elites", "ns", "horned", "retargets", "blind", "bosses_seen", "toggles", "called", "dmg", "dmg_src", "t_fire",
+	# LAB (pilot0973): the threat AUTO would start the truck at with this kit here, and what the model says it holds
+	"auto_at", "model_hold", "boss_fights", "boss_series", "shog_c"]
 
 var jobs: Array = []
 var job_i := -1
@@ -107,7 +109,12 @@ func _next_job() -> void:
 		return
 	job = jobs[job_i]
 	_apply_overrides(job.get("overrides", {}))
+	var mem_keep: Dictionary = GameState.shog_mem.duplicate(true)      # LAB (pilot0973): "shog_keep" carries what it learned over the new game below
+	var mem_at: int = GameState._shog_at
 	_setup_state(job)
+	if bool(job.get("shog_keep", false)):
+		GameState.shog_mem = mem_keep
+		GameState._shog_at = mem_at
 	RunController.sim_seed = int(job.get("seed", 1))
 	RunController.sim_start_threat = float(job.get("start_threat", 0.0))
 	Enemy.ledger = {}
@@ -121,6 +128,13 @@ func _next_job() -> void:
 	# LAB (pilot0964): "remote": fly it as the Shoggoth does in the game, truck calls and all ("remote_call": its
 	# conditions, "truck_at": a threat, or leave it out for AUTO). The run's own pilot is the Shoggoth's then.
 	_remote = bool(job.get("remote", false))
+	GameState.remote_call = {"any": false, "hp": true, "hp_at": Balance.REMOTE_HURT_HP, "armor": false, "armor_at": 0, "boss": true, "crowd": true, "crowd_at": Balance.REMOTE_CROWD_HEARTS}
+	if not bool(job.get("shog_keep", false)):    # ("shog_keep": what it learned in the runs before stays, as in a career)
+		GameState.shog_mem = {}                  # each run starts with no memory, or with "shog_c" (what it remembers of this build)
+	if float(job.get("shog_c", 0.0)) > 0.0:
+		GameState.shog_learn(run.lo, float(job["shog_c"]) * float(run.lo["peak_dps"]), true)
+	if job.has("shog_died"):
+		GameState.shog_died(run.lo, run.dest_id, float(job["shog_died"]))
 	if _remote:
 		if job.has("remote_call"):
 			for k in job["remote_call"]:
@@ -130,7 +144,7 @@ func _next_job() -> void:
 			run.remote = ShoggothRemote.new()
 			run.add_child(run.remote)
 			run.remote.setup(run, false)
-		run.remote.truck_at = GameState.run_truck_at(run.dest_id)
+		run.remote.set_truck()
 		for k in job.get("bot", {}):
 			if k in run.remote.bot:
 				run.remote.bot.set(k, job["bot"][k])
@@ -236,6 +250,12 @@ func _record(end: String) -> void:
 			dsum += float(Enemy.ledger[k])
 		dparts.append("%s=%d" % [k, int(Enemy.ledger[k])])
 	row.append_array(["%d" % int(dsum), "|".join(dparts), "%.1f" % bot.t_firing])
+	row.append_array(["%.2f" % GameState.remote_auto_threat(run.dest_id), "%.2f" % GameState.hold_for_power(GameState.kit_power(GameState.compute_loadout()), run.dest_id, true)])
+	row.append(bot.boss_text())
+	row.append(bot.series_text())
+	if run.remote != null:
+		run.remote._close()
+	row.append("%.5f" % float(GameState.shog_mem.get(GameState.kit_signature(run.lo), {}).get("c", 0.0)))
 	out.store_line(",".join(PackedStringArray(row.map(func(v): return str(v)))))
 	out.flush()
 	_ran += 1

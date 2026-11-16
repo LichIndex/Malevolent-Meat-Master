@@ -11,7 +11,7 @@ signal wallet_changed                # v0.8.3: only amounts changed (Sprinkles, 
 signal notify(text: String, color: Color)
 signal cat_fived(res: Dictionary)          # v0.9.7: the High-Five Machine high-fived a cat
 
-const SAVE_PATH := "user://meatmaster_v0972_save.json"
+const SAVE_PATH := "user://meatmaster_v0973_save.json"
 ## v0.7.10: three save slots. Slot 1 is SAVE_PATH; slots 2 and 3 add "_2" and "_3" before ".json"
 ## (slot_path). The slot last played is remembered in Settings (save_slot).
 const SLOT_COUNT := 3
@@ -126,8 +126,12 @@ var remote_on := false               # start runs with the Shoggoth driving
 ## v0.9.63: when the Shoggoth starts the truck besides the threat: any one of these that is on. "any": the
 ## pig lost any HP or armor heart; "hp": HP at or under hp_at; "armor": armor hearts at or under armor_at;
 ## "boss": a boss it will not stop before the boss stops the pig (see ShoggothRemote.boss_lost).
-var remote_call := {"any": false, "hp": true, "hp_at": 5, "armor": false, "armor_at": 0, "boss": true}
-const REMOTE_CALL_RANGE := {"hp_at": [1, 30], "armor_at": [0, 10]}
+var remote_call := {"any": false, "hp": true, "hp_at": 5, "armor": false, "armor_at": 0, "boss": true, "crowd": true, "crowd_at": 3}
+const REMOTE_CALL_RANGE := {"hp_at": [1, 30], "armor_at": [0, 10], "crowd_at": [1, 20]}
+## v0.9.73: what the Shoggoth has learned about each build it drove (kit_signature -> {"c": the boss it burns a second, in the
+## kit's own terms, over the sheet's peak damage, "n": fights, "died": {map: [threat, runs left]}, "at": a counter for the oldest})
+var shog_mem := {}
+var _shog_at := 0
 var remote_hurt: int:                 # v0.9.38's one HP number: now remote_call's hp_at (kept under its old name)
 	get:
 		return int(remote_call["hp_at"])
@@ -426,7 +430,9 @@ func _reset_state() -> void:
 	remote_on = false
 	remote_truck = -1.0
 	equip_mode = "order"
-	remote_call = {"any": false, "hp": true, "hp_at": Balance.REMOTE_HURT_HP, "armor": false, "armor_at": 0, "boss": true}
+	remote_call = {"any": false, "hp": true, "hp_at": Balance.REMOTE_HURT_HP, "armor": false, "armor_at": 0, "boss": true, "crowd": true, "crowd_at": Balance.REMOTE_CROWD_HEARTS}
+	shog_mem = {}
+	_shog_at = 0
 	chef = {}
 	_chef_acc = 0.0
 	_sale_acc = 0.0
@@ -479,7 +485,7 @@ func save_game() -> void:
 		"custom_ads": custom_ads, "next_custom": next_custom, "showroom": showroom, "showroom_seen": showroom_seen,
 		"target_pick": target_pick, "board": board,
 		"crew": crew, "next_crew_id": next_crew_id,
-		"remote_on": remote_on, "remote_truck": remote_truck, "remote_hurt": remote_hurt, "remote_call": remote_call, "equip_mode": equip_mode,
+		"remote_on": remote_on, "remote_truck": remote_truck, "remote_hurt": remote_hurt, "remote_call": remote_call, "shog_mem": shog_mem, "equip_mode": equip_mode,
 		"chef": chef, "chef_acc": _chef_acc, "sale_acc": _sale_acc,
 		"eightball": eightball, "start_dial": start_dial, "run_mutator": run_mutator,
 		"favor": favor, "exotic_blueprints": exotic_blueprints, "exo_mats": exo_mats, "affix_ver": AFFIX_VER, "econ_ver": ECON_VER, "meat_farm": meat_farm,
@@ -557,6 +563,7 @@ func _set_aside(path: String) -> String:
 ## Saves from earlier versions, newest first: label, user folder, file, save version.
 ## Each version keeps its own user folder, so playing one never touches another.
 const OLD_SAVES := [
+	["v0.9.72", "MalevolentMeatMaster_v0972", "meatmaster_v0972_save.json", 3, 3],
 	["v0.9.71", "MalevolentMeatMaster_v0971", "meatmaster_v0971_save.json", 3, 3],
 	["v0.9.70", "MalevolentMeatMaster_v0970", "meatmaster_v0970_save.json", 3, 3],
 	["v0.9.69", "MalevolentMeatMaster_v0969", "meatmaster_v0969_save.json", 3, 3],
@@ -1099,7 +1106,23 @@ func _load_data(d: Dictionary) -> bool:
 	remote_hurt = int(d.get("remote_hurt", Balance.REMOTE_HURT_HP)) if REMOTE_HURTS.has(int(d.get("remote_hurt", Balance.REMOTE_HURT_HP))) else Balance.REMOTE_HURT_HP
 	equip_mode = str(d.get("equip_mode", "order"))
 	# v0.9.63: the four call conditions (an older save had only the HP number)
-	remote_call = {"any": false, "hp": true, "hp_at": int(remote_call["hp_at"]), "armor": false, "armor_at": 0, "boss": true}
+	remote_call = {"any": false, "hp": true, "hp_at": int(remote_call["hp_at"]), "armor": false, "armor_at": 0, "boss": true, "crowd": true, "crowd_at": Balance.REMOTE_CROWD_HEARTS}
+	shog_mem = {}                        # v0.9.73
+	_shog_at = 0
+	var sm0 = d.get("shog_mem", {})
+	if sm0 is Dictionary:
+		for k in sm0:
+			var e0 = sm0[k]
+			if not (e0 is Dictionary):
+				continue
+			var died := {}
+			if e0.get("died", {}) is Dictionary:
+				for dk in e0["died"]:
+					var dv = e0["died"][dk]
+					if dv is Array and dv.size() >= 2:
+						died[str(dk)] = [float(dv[0]), int(dv[1])]
+			shog_mem[str(k)] = {"c": maxf(0.0, float(e0.get("c", 0.0))), "n": int(e0.get("n", 0)), "died": died, "at": int(e0.get("at", 0))}
+			_shog_at = maxi(_shog_at, int(e0.get("at", 0)))
 	var rc0 = d.get("remote_call", {})
 	if rc0 is Dictionary:
 		for k in remote_call:
@@ -9310,6 +9333,123 @@ func remote_auto_threat(dest: String = "") -> float:
 	return maxf(2.0, hold_for_power(power, dest, true) - Balance.REMOTE_AUTO_MARGIN)
 
 
+## v0.9.73: the threat AUTO starts the truck at. With the boss call and the crowd call on, none (0): it stays
+## while it is winning, and those two calls say when it is not. The sheet's estimate (remote_auto_threat) is ten
+## levels low for a finished build, and bosses differ too much for a threat to say where a fight is lost. After a
+## death it leaves under where it died, for a couple of runs. With either call off, or for a build it has not yet
+## beaten a boss with, the sheet's estimate as before (the Shoggoth drops it the moment the build beats a boss).
+func remote_auto_trigger(dest: String = "") -> float:
+	if dest == "":
+		dest = destination
+	if not (bool(remote_call.get("boss", true)) and bool(remote_call.get("crowd", true))):
+		return remote_auto_threat(dest)
+	var lo := compute_loadout()
+	var cap := shog_cap(lo, dest)
+	if cap > 0.0:
+		return cap
+	if shog_rate(lo) > 0.0:
+		return 0.0
+	return remote_auto_threat(dest)             # a build it has never beaten a boss with: the sheet's estimate, until it has
+
+
+## v0.9.73: AUTO is on the sheet's estimate because the Shoggoth knows nothing of this build yet (remote_auto_trigger).
+func remote_auto_cold() -> bool:
+	if not (bool(remote_call.get("boss", true)) and bool(remote_call.get("crowd", true))):
+		return false
+	var lo := compute_loadout()
+	return shog_cap(lo, destination) <= 0.0 and shog_rate(lo) <= 0.0
+
+
+## v0.9.73: what makes a build a build, for the Shoggoth's memory: its fuels, sets (and how many pieces), keystones,
+## mutations and exotics. A better roll or tier of the same build is the same build (the sheet's damage covers that).
+func kit_signature(lo: Dictionary) -> String:
+	var parts := PackedStringArray()
+	var fuels := PackedStringArray()
+	for prof in lo.get("tanks", []):
+		fuels.append(String(prof.get("fuel", "")).trim_prefix("fuel_"))
+	fuels.sort()
+	parts.append(",".join(fuels))
+	var sets := PackedStringArray()
+	for sid in lo.get("set_counts", {}):
+		if int(lo["set_counts"][sid]) >= 2:
+			sets.append("%s%d" % [sid, int(lo["set_counts"][sid])])
+	sets.sort()
+	parts.append(",".join(sets))
+	var beh := PackedStringArray()
+	for bid in lo.get("behavior_ids", []):
+		beh.append(String(bid))
+	beh.sort()
+	parts.append(",".join(beh))
+	return "|".join(parts)
+
+
+func _shog_entry(lo: Dictionary, make := false) -> Dictionary:
+	var sig := kit_signature(lo)
+	if shog_mem.has(sig):
+		return shog_mem[sig]
+	if not make:
+		return {}
+	_shog_at += 1
+	shog_mem[sig] = {"c": 0.0, "n": 0, "died": {}, "at": _shog_at}
+	while shog_mem.size() > Balance.REMOTE_MEMORY:           # the oldest goes
+		var old := ""
+		for k in shog_mem:
+			if k != sig and (old == "" or int(shog_mem[k]["at"]) < int(shog_mem[old]["at"])):
+				old = k
+		shog_mem.erase(old)
+	return shog_mem[sig]
+
+
+## v0.9.73: the boss this build burns a second (in the kit's own terms), as the Shoggoth remembers it. 0: it has no idea yet.
+func shog_rate(lo: Dictionary) -> float:
+	var e := _shog_entry(lo)
+	return float(e.get("c", 0.0)) * maxf(1.0, float(lo.get("peak_dps", 0.0)))
+
+
+## v0.9.73: a boss fight it drove, for the memory. A fight won moves what it remembers half way to this one; a fight
+## lost or left can only raise it (the first seconds of a fight burn slowly, so a cut-off fight reads low).
+func shog_learn(lo: Dictionary, rate: float, won: bool) -> void:
+	if rate <= 0.0 or float(lo.get("peak_dps", 0.0)) <= 0.0:
+		return
+	var c := rate / float(lo["peak_dps"])
+	var e := _shog_entry(lo, true)
+	_shog_at += 1
+	e["at"] = _shog_at
+	if float(e["c"]) <= 0.0:
+		e["c"] = c
+	elif won:
+		e["c"] = lerpf(float(e["c"]), c, 0.5)
+	else:
+		e["c"] = maxf(float(e["c"]), c)
+	e["n"] = int(e["n"]) + 1
+
+
+## v0.9.73: the pig died with the Shoggoth driving: for the next runs there with this build it leaves under that threat.
+func shog_died(lo: Dictionary, dest: String, threat: float) -> void:
+	var e := _shog_entry(lo, true)
+	_shog_at += 1
+	e["at"] = _shog_at
+	var was: Array = e["died"].get(dest, [])
+	e["died"][dest] = [minf(threat, float(was[0])) if was.size() >= 2 and int(was[1]) > 0 else threat, Balance.REMOTE_DEATH_RUNS]
+
+
+## The threat it leaves at after a death there (0: no such memory).
+func shog_cap(lo: Dictionary, dest: String) -> float:
+	var e := _shog_entry(lo)
+	var d: Array = (e.get("died", {}) as Dictionary).get(dest, [])
+	if d.size() < 2 or int(d[1]) <= 0:
+		return 0.0
+	return maxf(2.0, float(d[0]) - Balance.REMOTE_DEATH_BACKOFF)
+
+
+## A run with the Shoggoth driving came home from there: one of the careful runs is used up.
+func shog_home(lo: Dictionary, dest: String) -> void:
+	var e := _shog_entry(lo)
+	var d: Array = (e.get("died", {}) as Dictionary).get(dest, [])
+	if d.size() >= 2 and int(d[1]) > 0:
+		d[1] = int(d[1]) - 1
+
+
 ## v0.9.63: one of the Shoggoth's call conditions (a switch, or hp_at / armor_at's number).
 func set_remote_call(key: String, v) -> void:
 	if not remote_call.has(key):
@@ -9333,12 +9473,21 @@ func remote_call_text() -> String:
 		parts.append("%d ARMOR LEFT" % int(remote_call["armor_at"]))
 	if bool(remote_call["boss"]):
 		parts.append("A LOST BOSS FIGHT")
+	if bool(remote_call.get("crowd", false)):
+		parts.append("%d HEARTS DOWN TO THE CROWD" % int(remote_call.get("crowd_at", 3)))
 	return " · ".join(parts) if not parts.is_empty() else "NEVER FOR ITS HEALTH"
 
 
 func remote_truck_text(dest: String = "") -> String:
 	if remote_truck < 0.0:
-		return "AUTO (about threat %d here)" % int(remote_auto_threat(dest))
+		var trig := remote_auto_trigger(dest)       # v0.9.73
+		if not (bool(remote_call.get("boss", true)) and bool(remote_call.get("crowd", true))):
+			return "AUTO (about threat %d here)" % int(trig)
+		if remote_auto_cold():
+			return "AUTO (about threat %d here, until this build beats a boss)" % int(trig)
+		if trig > 0.0:
+			return "AUTO (at threat %d: it died here)" % int(trig)
+		return "AUTO (while it is winning)"
 	if remote_truck == 0.0:
 		return "ONLY WHEN HURT"
 	return "AT THREAT %d" % int(remote_truck)
@@ -12908,7 +13057,7 @@ func run_truck_at(dest: String) -> float:
 	if _eb_run and _eb_truck_set > -2.0:      # v0.9.48: an instruction's own truck call
 		t = _eb_truck_set
 	if t < 0.0:
-		t = remote_auto_threat(dest)
+		t = remote_auto_trigger(dest)           # v0.9.73: AUTO stays while it is winning (it was the sheet's estimate less a margin)
 		if _eb_run and _eb_truck > t:         # v0.8.6: a threat goal pushes past AUTO's margin
 			t = _eb_truck
 	if _eb_run and _eb_adj > 0 and t > 0.0:
@@ -12930,6 +13079,8 @@ func _goal_truck(p: Dictionary, dest: String) -> float:
 	var target := int(p.get("truck_at", (p.get("leaf", {}) as Dictionary).get("threat", 0)))     # v0.9.6: a still blueprint's threat
 	if target <= 0:
 		return -1.0
+	if bool(remote_call.get("boss", true)) and bool(remote_call.get("crowd", true)):
+		return float(target)                  # v0.9.73: the boss call and the crowd call say when it is losing; the sheet's estimate no longer cuts a goal short
 	return float(mini(target, int(floor(hold_for_power(kit_power(compute_loadout()), dest, true)))))
 
 
@@ -13087,7 +13238,7 @@ func _apply_goal_set(g: Dictionary, dest: String) -> void:
 	if st.has("truck"):
 		_eb_truck_set = float(int(st["truck"]))
 		if int(st["truck"]) == -1:
-			_eb_truck_set = remote_auto_threat(dest)
+			_eb_truck_set = remote_auto_trigger(dest)
 	var li := _loadout_named(str(st.get("loadout", "")))
 	if str(st.get("loadout", "")) == AUTO_KIT and wear_order().is_empty():       # v0.9.51: the strongest kit, and the fuels for the map
 		_kit_before = {"eq": equipped.duplicate(), "tanks": tanks.duplicate(true)}

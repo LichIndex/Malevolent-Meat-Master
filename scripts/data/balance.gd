@@ -418,7 +418,17 @@ const FIVE_MACHINE_RATE := 0.5          # v0.9.7: the High-Five Machine's high f
 static var REMOTE_TAX := 0.2
 static var REMOTE_AIM_RATE := 720.0     # degrees a second the pig turns at (no snapping)
 static var REMOTE_HURT_HP := 5          # it starts the truck at this many HP or fewer
-static var REMOTE_BOSS_MARGIN := 16.0   # it starts the truck for a boss it can't stop when the pig has the truck's time plus this left (v0.9.64: 16, it was 4: other mutants bite on the same clock before the boss arrives, and 4 s got 81% of runs home; lab pilot0964)
+static var REMOTE_BOSS_MARGIN := 14.0   # it judges a boss fight when the pig has the truck's time plus this left (v0.9.64: 16, it was 4: other mutants bite on the same clock before the boss arrives; v0.9.73: 14, with the rate it remembers; lab pilot0973)
+## v0.9.73 (the Shoggoth after the balance passes, lab pilot0973): its truck calls.
+##  - It remembers how fast this build burns a boss (in the kit's own terms: each pool over the best fuel it has for it)
+##    and leaves a boss fight it would need more than REMOTE_BOSS_SAFETY of the pig's remaining time to win.
+##  - With no boss on the field it leaves when the pig is REMOTE_CROWD_HEARTS hearts down from full (the crowd is winning).
+##  - After a death it leaves REMOTE_DEATH_BACKOFF levels under where it died, for the next REMOTE_DEATH_RUNS runs there with that build.
+static var REMOTE_BOSS_SAFETY := 0.6
+static var REMOTE_CROWD_HEARTS := 3
+static var REMOTE_DEATH_BACKOFF := 1.5
+const REMOTE_DEATH_RUNS := 2
+const REMOTE_MEMORY := 24               # builds it remembers
 static var REMOTE_AUTO_MARGIN := 2.0    # AUTO starts the truck this many threat levels under what the kit holds
 
 ## v0.7.5: the chef cat (Production > Kitchen > CHEF) brews and sauces for this share of

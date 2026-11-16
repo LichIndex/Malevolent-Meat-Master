@@ -30,6 +30,11 @@ var _boss_id := 0
 var _boss_hp := 0.0                  # the boss's pools at the last sample
 var _boss_rate := 0.0                # pools a second it is losing (smoothed)
 var _boss_t := 0.0
+# v0.9.73: what it has learned. The fights the pilot kept (bot.boss_fights) go into GameState's memory as they end.
+var _learned := 0                    # fights already filed
+var _closed := false                 # the run's end is filed
+var _cold := false                   # truck_at is the sheet's estimate, for want of knowing the build (it goes when a boss does)
+const COLD_PAST_BOSS := 4.0          # ...and on a run that starts deep, not before this far past its first boss
 
 
 func setup(r: RunController, start_on: bool) -> void:
@@ -38,11 +43,24 @@ func setup(r: RunController, start_on: bool) -> void:
 	process_priority = -10           # before the pig and the gun, so they act on its choices this frame
 	bot = LabBot.new(run)
 	bot.aim_rate = Balance.REMOTE_AIM_RATE
-	truck_at = GameState.run_truck_at(run.dest_id)       # v0.8.4: AUTO, less an 8-Ball goal's threat cut
-	if truck_at > 0.0 and run.start_threat > 0:
-		truck_at = maxf(truck_at, float(run.start_threat) + 2.0)      # v0.7.7: never the moment a START THREAT run begins
+	set_truck()
 	if start_on:
 		set_on(true)
+
+
+## The threat it starts the truck at, from the settings as they stand.
+func set_truck() -> void:
+	truck_at = GameState.run_truck_at(run.dest_id)       # v0.8.4: AUTO, less an 8-Ball goal's threat cut
+	# v0.9.73: AUTO on a build it knows nothing of is the sheet's estimate, and only until the build beats a boss
+	_cold = GameState.remote_auto_cold() and truck_at > 0.0 and is_equal_approx(truck_at, GameState.remote_auto_trigger(run.dest_id))
+	var started := maxf(float(run.start_threat), RunController.sim_start_threat if RunController.sim else 0.0)      # (a lab run starts by sim_start_threat)
+	if truck_at > 0.0 and started > 0.0:
+		truck_at = maxf(truck_at, started + 2.0)      # v0.7.7: never the moment a START THREAT run begins
+		if _cold:
+			# a run that starts deep meets its first boss, or it would never learn what the build can do
+			var every := float(Balance.BOSS_EVERY)
+			var first := maxf(ceilf(started / every) * every, ceilf(Balance.BOSS_FROM / every) * every)
+			truck_at = maxf(truck_at, first + COLD_PAST_BOSS)
 
 
 func set_on(v: bool) -> void:
@@ -86,7 +104,11 @@ func tax(qty: int) -> int:
 
 
 func _process(delta: float) -> void:
-	if run == null or run.player == null or not run.player.alive:
+	if run == null or run.player == null:
+		return
+	if not run.player.alive or run.state > RunController.State.EXTRACTING:
+		_close()
+	if not run.player.alive:
 		return
 	if run.state != RunController.State.RUNNING and run.state != RunController.State.EXTRACTING:
 		if on:
@@ -101,6 +123,10 @@ func _process(delta: float) -> void:
 	# turning itself, so it knows where the flame points when it decides to fire)
 	bot.step(delta)
 	_watch_boss(delta)
+	_learn()
+	if _cold and known_rate() > 0.0:                 # it has beaten a boss with this build: it stays while it is winning
+		_cold = false
+		truck_at = 0.0
 	if run.state == RunController.State.RUNNING:
 		var why := ""
 		var hw := hurt_why()                          # v0.9.63: the call conditions that are switched on
@@ -135,7 +161,18 @@ func hurt_why() -> String:
 		return "hurt (%d HP)" % p.hp
 	if bool(c.get("armor", false)) and armor_lost and hearts <= int(c.get("armor_at", 0)):
 		return "armor down (%d left)" % hearts
+	# v0.9.73: with no boss on the field, a pig this many hearts down from full is losing to the crowd. On the one
+	# bite clock a full pig lasts about as long as the truck takes, so 5 HP left is too late (lab pilot0973).
+	if bool(c.get("crowd", false)) and not _boss_live():
+		var down := (float(p.hp_max) + p.temp_max) - (float(p.hp) + p.temp_hp)
+		if down >= float(int(c.get("crowd_at", Balance.REMOTE_CROWD_HEARTS))) - 0.001:
+			return "losing to the crowd (%d hearts down)" % int(floor(down + 0.001))
 	return ""
+
+
+func _boss_live() -> bool:
+	var b = run.boss
+	return b != null and is_instance_valid(b) and not b.dead
 
 
 func hurt() -> bool:
@@ -175,15 +212,79 @@ func boss_eta() -> float:
 	return b.position.distance_to(b.target) / spd + maxf(0.0, b.stun)
 
 
-## True when the boss will outlast the pig and now is the last moment the truck can still make it: the boss
-## is being burned (so its rate means something), it will not die before the pig does, and the pig has about
-## as long to live as the truck takes.
+## v0.9.73: the boss this kit burns a second, in the kit's own terms (LabBot.boss_eff): as the last boss it beat
+## in this run went, or else as it remembers this build doing. 0: it has nothing to go on.
+func known_rate() -> float:
+	for i in range(bot.boss_fights.size() - 1, -1, -1):
+		var f: Dictionary = bot.boss_fights[i]
+		if bool(f["won"]):
+			var r := fight_rate(f)
+			if r > 0.0:
+				return r
+	return GameState.shog_rate(run.lo)
+
+
+## A finished (or cut-off) fight's rate: what it burned off the boss, over the time from its first damage. 0: too short to say.
+static func fight_rate(f: Dictionary, now := -1.0) -> float:
+	if float(f["t_hit"]) < 0.0:
+		return 0.0
+	var end := float(f["t_end"]) if float(f["t_end"]) >= 0.0 else now
+	var dur := end - float(f["t_hit"])
+	if dur < 3.0:
+		return 0.0
+	return float(f["eff"]) * (1.0 - (0.0 if bool(f["won"]) else float(f["eff_left"]))) / dur
+
+
+## Files the fights that have ended since the last look.
+func _learn() -> void:
+	while _learned < bot.boss_fights.size() and float(bot.boss_fights[_learned]["t_end"]) >= 0.0:
+		var f: Dictionary = bot.boss_fights[_learned]
+		_learned += 1
+		var r := fight_rate(f)
+		if r > 0.0 and (bool(f["won"]) or float(f["t_end"]) - float(f["t_hit"]) >= 10.0):
+			GameState.shog_learn(run.lo, r, bool(f["won"]))
+
+
+## The run is over: the fight it was in (if any) is filed, and a death or a trip home is remembered.
+func _close() -> void:
+	if _closed:
+		return
+	_closed = true
+	if t_on <= 0.0:
+		return
+	_learn()
+	if _learned < bot.boss_fights.size():            # the boss was still up
+		var f: Dictionary = bot.boss_fights[_learned]
+		_learned = bot.boss_fights.size()
+		var r := fight_rate(f, run.clock)
+		if r > 0.0 and run.clock - float(f["t_hit"]) >= 10.0:
+			GameState.shog_learn(run.lo, r, false)
+	if not on:
+		return
+	if not run.player.alive:
+		GameState.shog_died(run.lo, run.dest_id, run.threat)
+	elif run.state == RunController.State.EXTRACTED:
+		GameState.shog_home(run.lo, run.dest_id)
+
+
+## True when the boss will outlast the pig and now is the last moment the truck can still make it. The pig has
+## about as long to live as the truck takes (plus the margin); then, v0.9.73:
+##  - if it knows how fast this kit burns a boss (known_rate), the boss is lost when what is left of it would take
+##    more than REMOTE_BOSS_SAFETY of the pig's time. The first seconds of a fight say little: most bosses are
+##    barely dented when the choice has to be made, and a boss's pools differ two hundredfold from one to the next;
+##  - if it knows nothing yet, as before: the boss is being burned and, at the rate it is going down, outlasts the pig.
 func boss_lost() -> bool:
 	var b = run.boss
-	if b == null or not is_instance_valid(b) or b.dead or _boss_rate <= 0.0:
+	if b == null or not is_instance_valid(b) or b.dead:
 		return false
 	var p := run.player
-	var blows := ceilf((float(p.hp) + p.temp_hp) / float(Balance.BOSS_HIT))
+	var blows := ceilf(float(p.hp) + p.temp_hp)
 	var pig_time := boss_eta() + blows * Balance.BITE_EVERY
-	var boss_time := _boss_pools(b) / _boss_rate
-	return boss_time > pig_time and pig_time <= Balance.EXTRACTION_TIME + Balance.REMOTE_BOSS_MARGIN
+	if pig_time > Balance.EXTRACTION_TIME + Balance.REMOTE_BOSS_MARGIN:
+		return false
+	var rate := known_rate()
+	if rate > 0.0:
+		return bot.boss_eff(b) / rate > pig_time * Balance.REMOTE_BOSS_SAFETY
+	if _boss_rate <= 0.0:
+		return false
+	return _boss_pools(b) / _boss_rate > pig_time

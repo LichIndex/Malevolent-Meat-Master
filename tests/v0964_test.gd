@@ -74,7 +74,7 @@ func _ready() -> void:
 	bot.react_bonus = 0.0
 	check(not (bot.react_bonus > 0.0 and bot._swap_cd <= bot.swap_cooldown - bot.react_cd), "with the knob at 0 it swaps as it did before")
 	# the boss call
-	check(is_equal_approx(Balance.REMOTE_BOSS_MARGIN, 16.0), "it leaves a lost boss fight with 16 s of slack (it was 4)")
+	check(is_equal_approx(Balance.REMOTE_BOSS_MARGIN, 14.0), "it judges a boss fight with 14 s of slack (v0.9.73; 16 in v0.9.64, 4 before)")
 	check(Wiki.markdown().contains("It plays fuel reactions now") and Wiki.markdown().contains("v0.9.64"), "the guide says so")
 	e.burns.clear()
 	run.queue_free()

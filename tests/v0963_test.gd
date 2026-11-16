@@ -256,7 +256,8 @@ func _calls(run) -> void:
 	var G := GameState
 	var rc: ShoggothRemote = run.remote
 	var p = run.player
-	check(G.remote_call == {"any": false, "hp": true, "hp_at": 5, "armor": false, "armor_at": 0, "boss": true}, "as shipped: 5 HP and the boss call on, the other two off")
+	check(G.remote_call == {"any": false, "hp": true, "hp_at": 5, "armor": false, "armor_at": 0, "boss": true, "crowd": true, "crowd_at": 3}, "as shipped: 5 HP, the boss call and (v0.9.73) the crowd call on, the other two off")
+	G.set_remote_call("crowd", false)        # (the checks below are about the other four)
 	p.hp_max = 10
 	p.hp = 9
 	p.temp_max = 2.0
@@ -289,7 +290,7 @@ func _calls(run) -> void:
 	check(src.contains("bool(GameState.remote_call.get(\"boss\", true)) and boss_lost()"), "the boss call has its own switch")
 	var rows := RemoteCallRows.new()
 	add_child(rows)
-	check(rows.get_child_count() == 4 and rows.get_node("Call_hp/Minus") != null and rows.get_node("Call_armor/Plus") != null and rows.get_node_or_null("Call_any/Plus") == null, "four rows; the HP and armor rows have - and +")
+	check(rows.get_child_count() == 5 and rows.get_node("Call_hp/Minus") != null and rows.get_node("Call_armor/Plus") != null and rows.get_node_or_null("Call_any/Plus") == null, "four rows; the HP and armor rows have - and +")
 	(rows.get_node("Call_hp/Toggle") as Button).pressed.emit()
 	check(bool(G.remote_call["hp"]), "a row's switch sets the condition")
 	(rows.get_node("Call_hp/Minus") as Button).pressed.emit()
@@ -299,11 +300,12 @@ func _calls(run) -> void:
 	check(hud._call_btn != null and hud._call_panel.find_child("RemoteCalls", true, false) is RemoteCallRows, "the same rows are on the Shoggoth's panel in the fight")
 	G.save_game()
 	var keep: Dictionary = G.remote_call.duplicate()
-	G.remote_call = {"any": true, "hp": false, "hp_at": 1, "armor": true, "armor_at": 9, "boss": true}
+	G.remote_call = {"any": true, "hp": false, "hp_at": 1, "armor": true, "armor_at": 9, "boss": true, "crowd": true, "crowd_at": 9}
 	G.load_game()
 	check(G.remote_call == keep, "the conditions are saved")
 	G.set_remote_call("hp_at", 5)
 	G.set_remote_call("boss", true)
+	G.set_remote_call("crowd", true)
 
 
 ## Item 6: EQUIP BEST and its picker.
