@@ -321,12 +321,24 @@ static var ch_mult := {}
 ## "burn:gear", "burn:spread"), and tally_boss holds what bosses took the same way.
 static var tally := {}
 static var tally_boss := {}
+## v0.9.71: the same by fuel, for the meter's other view. `fuel` is set by whoever deals the damage (a tick, a
+## Flashpoint volley, a blast, a reaction that knows its tank); "" counts as "other".
+static var tally_fuel := {}
+static var tally_fuel_boss := {}
+static var fuel := ""
 
 
 func _tally(key: String, amount: float) -> void:
 	tally[key] = float(tally.get(key, 0.0)) + amount
 	if boss:
 		tally_boss[key] = float(tally_boss.get(key, 0.0)) + amount
+
+
+func _tally_fuel(amount: float) -> void:
+	var f := fuel if fuel != "" else "other"
+	tally_fuel[f] = float(tally_fuel.get(f, 0.0)) + amount
+	if boss:
+		tally_fuel_boss[f] = float(tally_fuel_boss.get(f, 0.0)) + amount
 
 
 func apply_burn(raw: float, mults: Dictionary) -> bool:
@@ -361,6 +373,8 @@ func apply_burn(raw: float, mults: Dictionary) -> bool:
 				ledger["pool/" + p] = float(ledger.get("pool/" + p, 0.0)) + eff
 	if remaining > 0.0 and pools["health"] <= 0.0:
 		overkill_raw += remaining
+	_tally_fuel(dealt_total)
+	fuel = ""
 	if src != "burn":
 		_tally(src, dealt_total)
 	else:

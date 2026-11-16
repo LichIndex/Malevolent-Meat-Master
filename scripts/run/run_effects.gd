@@ -55,6 +55,7 @@ func blast(pos: Vector2, radius: float, key: int, raw: float, color: Color, big 
 		if (e.position + e.hit_offset).distance_to(pos) <= radius + e.radius:
 			var alive := not e.is_dead()
 			Enemy.src = "blast"
+			Enemy.fuel = String(prof.get("fuel", ""))
 			e.apply_burn(raw + (float(e.max_pools["health"]) * big if big > 0.0 and e.elite else 0.0), mults)
 			e.last_damage = run.clock
 			if alive and e.is_dead():

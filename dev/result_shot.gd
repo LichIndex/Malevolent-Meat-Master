@@ -26,9 +26,36 @@ func _ready() -> void:
 	add_child(run)
 
 
+var mstep := 0
+const LIVE := {"burn:gun": 4900.0, "reaction": 2100.0, "burn:set": 1400.0, "blast": 900.0, "exotic": 500.0, "burn:exotic": 150.0, "overkill": 50.0}
+const LIVE_BOSS := {"burn:gun": 1500.0, "reaction": 200.0, "burn:set": 500.0, "blast": 100.0, "exotic": 150.0}
+
+
 func _process(delta: float) -> void:
 	t += delta
-	if step == 0 and t > 2.0:
+	if step == 0:                    # v0.9.71: the meter in the fight: all, on bosses, by fuel
+		for k in LIVE:
+			Enemy.tally[k] = float(Enemy.tally.get(k, 0.0)) + float(LIVE[k]) * delta * 2.0
+		for k in LIVE_BOSS:
+			Enemy.tally_boss[k] = float(Enemy.tally_boss.get(k, 0.0)) + float(LIVE_BOSS[k]) * delta * 2.0
+		var fi := 0
+		for p in run.lo["tanks"]:
+			Enemy.tally_fuel[String(p["fuel"])] = float(Enemy.tally_fuel.get(String(p["fuel"]), 0.0)) + (9000.0 if fi == 0 else 4000.0) * delta
+			Enemy.tally_fuel_boss[String(p["fuel"])] = float(Enemy.tally_fuel_boss.get(String(p["fuel"]), 0.0)) + (1500.0 if fi == 0 else 2500.0) * delta
+			fi += 1
+		if mstep == 0 and t > 3.0:
+			get_viewport().get_texture().get_image().save_png("%s/meter_all.png" % out)
+			run.hud.meter_flip("meter_tab")
+			mstep = 1
+		elif mstep == 1 and t > 5.0:
+			get_viewport().get_texture().get_image().save_png("%s/meter_boss.png" % out)
+			run.hud.meter_flip("meter_tab")
+			run.hud.meter_flip("meter_view")
+			mstep = 2
+		elif mstep == 2 and t > 7.0:
+			get_viewport().get_texture().get_image().save_png("%s/meter_fuels.png" % out)
+			mstep = 3
+	if step == 0 and t > 8.0:
 		Enemy.tally = CASES[0]["ch"].duplicate()
 		Enemy.tally_boss = CASES[0]["boss"].duplicate()
 		run._finish(false)

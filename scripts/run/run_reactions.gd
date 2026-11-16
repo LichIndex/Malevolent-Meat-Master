@@ -276,6 +276,7 @@ func _flashover(e: Enemy, ka: int, lc: float, pw: float) -> void:
 	var mult := 1.0 + (Balance.FLASHOVER_MULT - 1.0) * pw
 	if left > 0.0:
 		Enemy.src = "reaction"
+		Enemy.fuel = String(prof.get("fuel", ""))
 		e.apply_burn(left * mult, {"health": prof["mult_health"], "shield": prof["mult_shield"], "armor": prof["mult_armor"]})
 		e.last_damage = run.clock
 	_went(e, "flashover", ka)

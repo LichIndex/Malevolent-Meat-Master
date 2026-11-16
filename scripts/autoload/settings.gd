@@ -10,6 +10,7 @@ const PATH := "user://settings.cfg"
 
 var volume := 0.8                    # master volume, 0..1
 var music := 0.7                     # v0.9.18: the ambient score, 0..1 (0 = off)
+var dps_meter := true                # v0.9.71: the damage meter under the loot readout
 var hud_small := false               # v0.9.22: the run's stat window folded to icons and bars
 var fullscreen := false
 ## v0.6.3: the windowed size. 0 x 0 = the largest of SIZES that fits the screen.
@@ -75,6 +76,7 @@ func read_config(cf: ConfigFile) -> void:
 	volume = clampf(float(cf.get_value("audio", "volume", volume)), 0.0, 1.0)
 	music = clampf(float(cf.get_value("audio", "music", music)), 0.0, 1.0)
 	hud_small = bool(cf.get_value("video", "hud_small", hud_small))
+	dps_meter = bool(cf.get_value("video", "dps_meter", dps_meter))
 	fullscreen = bool(cf.get_value("video", "fullscreen", fullscreen))
 	window_w = int(cf.get_value("video", "window_w", window_w))
 	window_h = int(cf.get_value("video", "window_h", window_h))
@@ -312,6 +314,7 @@ func save() -> void:
 	cf.set_value("audio", "volume", volume)
 	cf.set_value("audio", "music", music)
 	cf.set_value("video", "hud_small", hud_small)
+	cf.set_value("video", "dps_meter", dps_meter)
 	cf.set_value("video", "fullscreen", fullscreen)
 	cf.set_value("video", "window_w", window_w)
 	cf.set_value("video", "window_h", window_h)

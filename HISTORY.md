@@ -2,6 +2,14 @@
 
 Every release before the ten in README.md, newest first.
 
+## What's new in v0.9.61 (the new pig)
+
+- **A new pig man, MEAT truck and chef cat**, cut straight from the full-size pictures in `art_src/pig_v0961/` by `tools/art_v4/pig_v0961.py`: the backdrop is flooded away and each picture is scaled down once. No AI redraw (a PixelLab conversion was tried and threw away too much).
+- (v0.9.61 saved these sprites at twice their size on screen and drew them at half, smoothed. That blurred them: see v0.9.62.)
+- **The pig** stands 133 px tall, as before. Body frames: idle (the holding pose without his far arm), blink (his eye goes dark), hurt, dead (the lying-down picture), stand (spare). His far arm is its own piece and turns to keep its hand on the barrel; it is drawn **behind** his body now (it comes out from behind the apron). The fist at his chest is drawn over the gun's grip.
+- **The truck** is the picture with the bare roof rack, 0.40 of its size (the tanks are still the game's own). He stands inside the rear deck's rail, which is drawn again over his feet. The truck is taller than the old one: its tyres run off the bottom of the screen.
+- **The cat** is his own sprite in the serving window, in two poses (facing front, looking aside). He breathes, glances about (more often toward the fight), pads along the counter, and ducks under it when the pig is hit. Before, he was cut out of the truck's picture at run time.
+
 ## What's new in v0.9.60 (solid ground)
 
 - **The sixteen backdrops are replaced with ground-adjusted ones**: each painting keeps its bottom third (448 of 1344 px) as flat ground, the scenery sits in the upper two thirds. They are drawn at 0.748 (0.846 for the Neon Strip, whose black bars are cut off), which makes the ground 335 px tall on a 720-high screen: it starts at y 385, 15 px above the far lane (the field is y 400 to 700). In v0.9.59 the ground was 157 to 401 px and mutants on the far lane walked in front of the scenery.

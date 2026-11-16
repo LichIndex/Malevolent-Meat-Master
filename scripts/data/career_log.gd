@@ -158,6 +158,13 @@ static func _runs(L: PackedStringArray, runs: Array) -> void:
 			int(d.get("kl", 0)), UITheme.grouped(int(d.get("pk", 0))), UITheme.grouped(int(d.get("pw", 0))), float(d.get("hold", 0.0)),
 			"%d/%d" % [salv.size(), int(d.get("filt", 0))], int(d.get("cuts", 0)), UITheme.grouped(int(d.get("cash", 0))), int(d.get("best", 0))])
 	L.append("  (parts = kept/salvaged by the loot filter; power and holds = the crew model's kit power and the threat it should hold there; G = Gauntlet; S80 = the Shoggoth drove 80% of it)")
+	# v0.9.71: each run's meter
+	L.append("  damage by run (whole run | on bosses):")
+	for e in runs:
+		var d: Dictionary = e["d"]
+		if (d.get("dmg", {}) as Dictionary).is_empty():
+			continue
+		L.append("    run %d: %s | %s" % [int(d.get("n", 0)), meter_line(d["dmg"]), meter_line(d.get("dmg_boss", {}))])
 	# the kit as it changed: one line each time it differs from the run before
 	L.append("  kit changes:")
 	var last := {}
@@ -408,3 +415,15 @@ static func _timeline(L: PackedStringArray, J: Array) -> void:
 static func _date(unix: float) -> String:
 	var local := int(unix) + int(Time.get_time_zone_from_system().get("bias", 0)) * 60
 	return Time.get_datetime_string_from_unix_time(local, true)
+
+
+## v0.9.71: a run's meter as the journal kept it (channel -> percent), biggest first.
+static func meter_line(shares: Dictionary) -> String:
+	if shares.is_empty():
+		return "none"
+	var keys := shares.keys()
+	keys.sort_custom(func(a, b): return float(shares[a]) > float(shares[b]))
+	var parts := []
+	for k in keys:
+		parts.append("%s %d%%" % [String((DpsMeter.CHANNELS.get(k, [String(k).to_upper()]) as Array)[0]), int(shares[k])])
+	return ", ".join(parts)

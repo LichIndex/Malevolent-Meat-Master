@@ -11,7 +11,7 @@ signal wallet_changed                # v0.8.3: only amounts changed (Sprinkles, 
 signal notify(text: String, color: Color)
 signal cat_fived(res: Dictionary)          # v0.9.7: the High-Five Machine high-fived a cat
 
-const SAVE_PATH := "user://meatmaster_v0970_save.json"
+const SAVE_PATH := "user://meatmaster_v0971_save.json"
 ## v0.7.10: three save slots. Slot 1 is SAVE_PATH; slots 2 and 3 add "_2" and "_3" before ".json"
 ## (slot_path). The slot last played is remembered in Settings (save_slot).
 const SLOT_COUNT := 3
@@ -557,6 +557,7 @@ func _set_aside(path: String) -> String:
 ## Saves from earlier versions, newest first: label, user folder, file, save version.
 ## Each version keeps its own user folder, so playing one never touches another.
 const OLD_SAVES := [
+	["v0.9.70", "MalevolentMeatMaster_v0970", "meatmaster_v0970_save.json", 3, 3],
 	["v0.9.69", "MalevolentMeatMaster_v0969", "meatmaster_v0969_save.json", 3, 3],
 	["v0.9.68", "MalevolentMeatMaster_v0968", "meatmaster_v0968_save.json", 3, 3],
 	["v0.9.67", "MalevolentMeatMaster_v0967", "meatmaster_v0967_save.json", 3, 3],
@@ -9456,7 +9457,23 @@ func _journal_run(r: Dictionary) -> void:
 		"muts": r.get("mutators", []), "pk": int(lo["peak_dps"]), "pw": int(kf["power"]), "hold": snappedf(hold_for_power(float(kf["power"]), dest), 0.1),
 		"kit": kit_words(), "tanks": tanks_txt, "armor": armor_id, "cash": int(cash), "best": int(stats["best_threat"]), "stash": stash.size(),
 		"rc": snappedf(float(r.get("remote_share", 0.0)), 0.01), "eaten": int(r.get("remote_eaten", 0))}
+	d["dmg"] = meter_shares(r.get("channels", {}))        # v0.9.71: the run's meter: channel -> percent, and what bosses took
+	d["dmg_boss"] = meter_shares(r.get("channels_boss", {}))
 	journal("RUN", "", d)
+
+
+## v0.9.71: a tally as whole percents (channels under 1% left out), for the journal's RUN line.
+func meter_shares(tally: Dictionary) -> Dictionary:
+	var total := 0.0
+	for k in tally:
+		total += float(tally[k])
+	var out := {}
+	if total > 0.0:
+		for k in tally:
+			var pct := int(round(100.0 * float(tally[k]) / total))
+			if pct >= 1:
+				out[k] = pct
+	return out
 
 
 ## First-time events, each kept once in stats["milestones"] with when it happened (play time,

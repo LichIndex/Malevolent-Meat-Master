@@ -30,6 +30,16 @@ var _rule_t := 0.0
 var _wave_label: RichTextLabel       # v0.9.25: the next wave's make-up, WAVE_WARN s ahead, at the edge they come from
 var _hint_label: Label
 var _loot_panel: Control
+# v0.9.71: the damage meter under the loot readout
+var _meter_panel: PanelContainer
+var _meter: DpsMeter
+var _meter_t := 0.0
+var meter_tab := 0                   # 0 all damage, 1 on bosses
+var meter_fuels := false             # bars by fuel, not by channel
+var _meter_samples: Array = []       # [clock, tally copy] every METER_EVERY, for damage a second
+const METER_EVERY := 0.25
+const METER_WINDOW := 5.0
+var _result_meters: HBoxContainer
 var _loot_icon: TextureRect
 var _meat_label: Label
 var _mat_labels := {}
@@ -255,6 +265,16 @@ func _build() -> void:
 	_loot_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_loot_panel.position = Vector2(1000, 10)
 	_root.add_child(_loot_panel)
+	_meter_panel = PanelContainer.new()
+	_meter_panel.name = "Meter"
+	_meter_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_meter_panel.visible = Settings.dps_meter
+	_root.add_child(_meter_panel)
+	_meter = DpsMeter.new()
+	_meter.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_meter.tabs = ["ALL", "BOSS"]
+	_meter.foot = "[M] HIDE   [N] BOSS   [V] FUELS"
+	_meter_panel.add_child(_meter)
 	var lv := VBoxContainer.new()
 	lv.add_theme_constant_override("separation", 4)
 	_loot_panel.add_child(lv)
@@ -432,6 +452,11 @@ func _build_result() -> void:
 	_result_body.scroll_active = false
 	_result_body.custom_minimum_size = Vector2(640, 0)
 	_result_body.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_result_meters = HBoxContainer.new()                  # v0.9.71: the whole run, and on bosses
+	_result_meters.name = "Meters"
+	_result_meters.add_theme_constant_override("separation", 16)
+	_result_meters.alignment = BoxContainer.ALIGNMENT_CENTER
+	v.add_child(_result_meters)
 	_result_scroll = ScrollContainer.new()
 	_result_scroll.name = "ResultScroll"
 	_result_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
@@ -498,8 +523,53 @@ func rule_line(rule_name: String, desc: String, color: Color) -> void:
 	_rule_t = RULE_SHOW
 
 
+## v0.9.71: the meter in the fight. Bars are shares of the whole fight; the figure at the top and the one on each
+## bar are damage a second over the last METER_WINDOW seconds. N: what bosses took. V: by fuel.
+func update_meter(force := false) -> void:
+	_meter_t -= METER_EVERY if force else 0.0
+	var src: Dictionary = (Enemy.tally_fuel_boss if meter_fuels else Enemy.tally_boss) if meter_tab == 1 else (Enemy.tally_fuel if meter_fuels else Enemy.tally)
+	_meter_samples.append([run.clock, src.duplicate()])
+	while _meter_samples.size() > 1 and float(_meter_samples[0][0]) < run.clock - METER_WINDOW:
+		_meter_samples.pop_front()
+	var old: Dictionary = _meter_samples[0][1]
+	var span := maxf(0.25, run.clock - float(_meter_samples[0][0]))
+	var rate := {}
+	var total_rate := 0.0
+	for k in src:
+		rate[k] = maxf(0.0, (float(src[k]) - float(old.get(k, 0.0))) / span)
+		total_rate += float(rate[k])
+	_meter.title = "ON BOSSES" if meter_tab == 1 else "DAMAGE"
+	_meter.tab = meter_tab
+	_meter.names = run.fuel_look() if meter_fuels else {}
+	_meter.right = "%s/S" % DpsMeter.short(total_rate)
+	_meter.foot = "[M] HIDE   [N] %s   [V] %s" % ["ALL" if meter_tab == 1 else "BOSS", "CHANNELS" if meter_fuels else "FUELS"]
+	_meter.show_tally(src, ({} if meter_tab == 1 else (Enemy.tally_fuel_boss if meter_fuels else Enemy.tally_boss)), rate)
+	_meter_panel.reset_size()
+	_meter_panel.position = Vector2(_sw - 10.0 - _meter_panel.size.x, _loot_panel.position.y + _loot_panel.size.y + 6.0)
+	_wave_label.position.y = maxf(330.0, _meter_panel.position.y + _meter_panel.size.y + 6.0) if _meter_panel.visible else 330.0
+
+
+func meter_flip(what: String) -> void:
+	match what:
+		"meter":
+			Settings.set_value("dps_meter", not Settings.dps_meter)
+			_meter_panel.visible = Settings.dps_meter
+		"meter_tab":
+			meter_tab = 1 - meter_tab
+		"meter_view":
+			meter_fuels = not meter_fuels
+	_meter_samples.clear()           # (the samples are of one view)
+	update_meter()
+	Sfx.play("ui_click", -10.0)
+
+
 func _process(delta: float) -> void:
 	_tick_feed(delta)
+	_meter_t += delta
+	if _meter_t >= METER_EVERY and _meter_panel != null and not (_result_panel and _result_panel.visible):
+		_meter_t = 0.0
+		if _meter_panel.visible:
+			update_meter()
 	_tick_reaction(delta)
 	if _rule_t > 0.0:
 		_rule_t -= delta
@@ -696,6 +766,11 @@ func _unhandled_input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 		run.return_to_hub()
 		return
+	for act in ["meter", "meter_tab", "meter_view"]:      # v0.9.71
+		if not _menu.visible and not _result_panel.visible and event.is_action_pressed(act) and (act == "meter" or Settings.dps_meter):
+			meter_flip(act)
+			get_viewport().set_input_as_handled()
+			return
 	if not _menu.visible and not _result_panel.visible and event.is_action_pressed("hud_size"):     # v0.9.22
 		toggle_hud_size()
 		get_viewport().set_input_as_handled()
@@ -887,6 +962,30 @@ static func channel_text(ch: Dictionary) -> String:
 	return "   ".join(parts)
 
 
+## v0.9.71: the result screen's two meters: the whole run, and on bosses (none if no boss was hurt). The figures
+## at the top are the total dealt and the average damage a second.
+func fill_result_meters(r: Dictionary) -> void:
+	for c in _result_meters.get_children():
+		_result_meters.remove_child(c)
+		c.queue_free()
+	_meter_panel.visible = false
+	for spec in [["DAMAGE", r.get("channels", {})], ["ON BOSSES", r.get("channels_boss", {})]]:
+		var t: Dictionary = spec[1]
+		var total := 0.0
+		for k in t:
+			total += float(t[k])
+		if total <= 0.0:
+			continue
+		var m := DpsMeter.new()
+		m.name = String(spec[0]).capitalize().replace(" ", "")
+		m.title = String(spec[0])
+		m.custom_minimum_size.x = 316.0
+		m.right = "%s   %s/S" % [DpsMeter.short(total), DpsMeter.short(total / maxf(1.0, float(r.get("time", 0.0))))] if String(spec[0]) == "DAMAGE" else DpsMeter.short(total)
+		m.show_tally(t)
+		_result_meters.add_child(m)
+	_result_meters.visible = _result_meters.get_child_count() > 0
+
+
 func show_result(r: Dictionary) -> void:
 	get_tree().paused = false
 	_menu.visible = false
@@ -912,12 +1011,7 @@ func show_result(r: Dictionary) -> void:
 	var cline := cond_text(r.get("cond", {}))                # v0.9.34: how much of the fuel met each condition
 	if cline != "":
 		lines.append(dim % "YOUR FUEL" + cline)
-	var chline := channel_text(r.get("channels", {}))        # v0.9.67: how the run's damage landed
-	if chline != "":
-		lines.append(dim % "DAMAGE" + chline)
-	var bline := channel_text(r.get("channels_boss", {}))    # v0.9.69: and what the bosses took
-	if bline != "":
-		lines.append(dim % "ON BOSSES" + bline)
+	fill_result_meters(r)                                    # v0.9.71: the meter replaces the DAMAGE and ON BOSSES lines
 	var good := "#8fe06a"
 	var bad := "#ff4a3a"
 	lines.append(dim % "RAW MEAT" + "[color=%s]%d cuts %s[/color]" % [good if extracted else bad, int(r.get("raw_count", 0)), "brought home" if extracted else "lost"])
