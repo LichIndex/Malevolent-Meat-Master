@@ -8,5 +8,5 @@ id = "dregs"
 label = "Dregs"
 kind = "behavior"
 min_quality = 3
-description = "The last quarter of a tank hits +50%"
-dregs = 0.5
+description = "The last quarter of a tank hits +80%"
+dregs = 0.8

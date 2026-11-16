@@ -8,5 +8,5 @@ id = "overkill"
 label = "Overkill"
 kind = "behavior"
 min_quality = 3
-description = "Damage past a kill carries to the toughest burning mutant within 300 px"
-overkill = 1.0
+description = "Damage past a kill carries, doubled, to the toughest burning mutant within 300 px"
+overkill = 2.0

@@ -804,6 +804,14 @@ func tick_mults(e, key: int, mults: Dictionary, t: float) -> void:
 	if has(key, "x_basket2") and t - e.last_hit <= 0.3:      # Fryer Oil cooks the shell of what is in the stream
 		mults["shield"] = maxf(float(mults["shield"]), tv(key, "x_basket2"))
 		mults["armor"] = maxf(float(mults["armor"]), tv(key, "x_basket2"))
+	# v0.9.70: Cracked Open: a boss is cracked open as soon as Thermite has its armor under x_crackstun_at of its
+	# full weight (its armor breaks late, and by then the fight is nearly over)
+	if (e.boss or tv(key, "x_crackstun_all") > 0.0) and e.cracked <= 0.0 and has(key, "x_crackstun_at") and float(e.max_pools["armor"]) > 0.0 \
+			and float(e.pools["armor"]) < float(e.max_pools["armor"]) * tv(key, "x_crackstun_at"):
+		e.cracked = tv(key, "x_crackstun")
+		_count("crackboss_open" if e.boss else "crack_open")
+		if e.elite:
+			_word(e.position + e.hit_offset + Vector2(0, -40), "CRACKED OPEN", Color("ffd27a"), 22)
 	if has(key, "x_crack"):                                  # Hooch cracks a shell that is under half
 		for pool in ["shield", "armor"]:
 			if float(e.pools[pool]) > 0.0 and float(e.pools[pool]) < float(e.max_pools[pool]) * 0.5:
@@ -1057,6 +1065,8 @@ func shell_broke(e, pool: String) -> void:
 				seen[next] = true
 				if next.boss:
 					next.lab_cut("armor", maxf(0.0, float(next.pools["armor"]) - float(next.max_pools["armor"]) * tv(k, "x_crackstun_boss")), "exotic")
+					if tv(k, "x_crackstun_bossopen") > 0.0:      # LAB knob (night0970): a jump onto a boss cracks it open too
+						next.cracked = maxf(next.cracked, tv(k, "x_crackstun"))
 					_count("crackboss")
 					break
 				next.lab_cut("armor", 0.0, "exotic")

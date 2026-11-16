@@ -63,8 +63,8 @@ def crack_jobs(seeds) -> list:
     hosts = [OLD["hot_plate_thermite"], OLD["glacier_thermite"], BUILDS["whole_hog_thermite"]]
     for s in seeds:
         for b in hosts:
-            for v in (0.0, 0.5, 1.0, 2.0):
-                out.append(job(f"crack x{1 + v:g}", b, s, exo_mech={"x_crackstun": v}))
+            out.append(job("crack: none", b, s, exo_mech={"x_crackstun": 0.0, "x_crackstun_at": 0.0, "x_crackstun_links": 0.0}))
+            out.append(job("crack: as shipped", b, s))
             for x in (["exo_thermite_nozzle_3", "nozzle"], ["exo_thermite_shroud_1", "shroud"], ["exo_thermite_pump_2", "pump"]):
                 if not (b.get("key") and b["key"][0] == x[1]):
                     out.append(job(f"other {x[0][13:]}", b, s, spec={"exo": x}))

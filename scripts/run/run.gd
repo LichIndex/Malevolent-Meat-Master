@@ -815,17 +815,23 @@ func _bites(delta: float) -> void:
 		if e.stun > 0.0 or e.bite_wait > 0.0:
 			continue
 		_bite_t = Balance.BITE_EVERY
-		if e.chill_bite > 0.0 and e.chill_bite_until > clock:      # v0.9.70: Chilling: the next bite waits that much longer
-			_bite_t = Balance.BITE_EVERY / maxf(0.2, 1.0 - e.chill_bite)
+		# v0.9.70: Chilling: after a chilled elite or boss lands a bite, the next bite waits that much longer
+		# (only a bite that lands: with Oven Mitts' misses on top, slowing every turn made that build hold 55)
+		var chilled: bool = e.elite and e.chill_bite > 0.0 and e.chill_bite_until > clock
 		if e.boss:
 			contacts += 1
 			if set_rules.boss_misses(e):             # v0.9.67: Oven Mitts: a cooked boss misses some of its turns
 				return
+			if chilled:
+				_bite_t = Balance.BITE_EVERY / maxf(0.2, 1.0 - e.chill_bite)
 			if not sim:
 				_shake = 22.0
 			player.take_hit(Balance.BOSS_HIT)
 		else:
+			var h0: int = player.hp + int(player.temp_hp)
 			_on_contact(e)
+			if chilled and player.hp + int(player.temp_hp) < h0:
+				_bite_t = Balance.BITE_EVERY / maxf(0.2, 1.0 - e.chill_bite)
 		return
 
 
