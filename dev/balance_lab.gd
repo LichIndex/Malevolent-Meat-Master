@@ -148,6 +148,27 @@ func _process(delta: float) -> void:
 	if not run._finished:
 		if not _remote:
 			bot.step(delta)
+		if job.has("debug2") and Engine.get_process_frames() % 300 == 0:      # LAB (night0970): what is big when a run crawls
+			var ent := 0
+			var top := 0
+			for e in run.enemies:
+				for k in e.burns:
+					var n: int = e.burns[k]._expiry.size() - e.burns[k]._head
+					ent += n
+					top = maxi(top, n)
+					if n > 20000 and not has_meta("dumped"):
+						set_meta("dumped", true)
+						var b: BurnStacks = e.burns[k]
+						var hist := {}
+						for i in range(b._head, b._expiry.size(), 50):
+							var hk := "src%d flags%d" % [b._src[i], b._flags[i]]
+							hist[hk] = int(hist.get(hk, 0)) + 1
+						print("DBG3 fuel=%s boss=%s stacks=%d expiry %.2f..%.2f now=%.2f hist=%s" % [str(run.lo["tanks"][k].get("fuel")), str(e.boss), b.stack_count, b._expiry[b._head], b._expiry[b._expiry.size() - 1], e.local_clock(run.clock), str(hist)])
+						var line := ""
+						for i in range(b._expiry.size() - 12, b._expiry.size()):
+							line += "[%.3f c%d b%.3f] " % [b._expiry[i], b._count[i], b._born[i]]
+						print("DBG3 last ", line)
+			print("DBG2 t=%.0f wall=%.0fs enemies=%d entries=%d top=%d areas=%d bursts=%d pile=%d" % [run.clock, (Time.get_ticks_msec() - _wall) / 1000.0, run.enemies.size(), ent, top, run.effects.areas.size(), run.effects.bursts.size(), run._pile.size()])
 		var cap := float(job.get("cap", 900.0))
 		var ex := float(job.get("extract_at", 0.0))
 		if ex > 0.0 and run.state == RunController.State.RUNNING and run.elapsed >= ex:

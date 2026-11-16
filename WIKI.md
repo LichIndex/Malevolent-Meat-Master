@@ -327,18 +327,18 @@ Numeric rolls on a part: **eight affixes** (v0.9.24; fourteen before: the six th
 | Anvil | At full Fixated focus every 10th unit lands 4 stacks (it needs Fixated on another part) | Mutated |
 | Backfire | Letting go of the trigger at 70% heat or hotter blasts 12 stacks onto every mutant in the flame (once every 3 s) | Mutated |
 | Chilling | Burning mutants are slowed 20%, and a chilled elite or boss bites 20% slower | Mutated |
-| Culling | A burning mutant under 6% of its health dies at once (a boss too) | Mutated |
+| Culling | A burning mutant under 10% of its health dies at once (a boss too) | Mutated |
 | Deadeye | The first unit to hit an elite or boss each second lands 4 more stacks | Mutated |
-| Dregs | The last quarter of a tank hits +50% | Mutated |
+| Dregs | The last quarter of a tank hits +80% | Mutated |
 | Fixated | Each second you fire one fuel, its stacks deal +8% more (up to +160%); a swap to another fuel starts it again, and it drains 2% a second while you aren't firing | Mutated |
-| Marked | Hitting an elite or boss marks it: every stack on it deals x1.25 for 5 s, after every other bonus | Mutated |
+| Marked | Hitting an elite or boss marks it: every stack on it deals x1.4 for 5 s, after every other bonus | Mutated |
 | Opportunist | Stacks hit +30% on slowed mutants | Mutated |
-| Overkill | Damage past a kill carries to the toughest burning mutant within 300 px | Mutated |
+| Overkill | Damage past a kill carries, doubled, to the toughest burning mutant within 300 px | Mutated |
 | Pent-Up | Each second you aren't firing with mutants about, your next burst charges +20% stack damage (up to +100%), spent over your next 30 units (90 with a boss on the field) | Mutated |
 | Primed | The first 25 units from a full tank hit +60% | Mutated |
 | Spreading | Burns jump to 2 nearby mutants when a burning mutant dies. With a boss on the field one of the jumps always lands on it | Mutated |
-| Steady Aim | After 2 s without firing, your next unit lands 8 stacks | Mutated |
-| Toxic | Kills leave a toxic cloud that burns 2 stacks a tick for 2 s (70 px). With a boss on the field a second cloud forms on the boss | Mutated |
+| Steady Aim | After 2 s without firing, your next unit lands 12 stacks | Mutated |
+| Toxic | Kills leave a toxic cloud that burns 4 stacks a tick for 2 s (70 px). With a boss on the field a second cloud forms on the boss | Mutated |
 | Volatile | Burning kills explode for 10% of the mutant's max health on mutants nearby (a blast's own kills don't explode). An elite or boss in the blast also loses 0.5% of its own health | Mutated |
 
 ### Keystones
@@ -560,7 +560,7 @@ Blueprints from the Rust Barons; crafted with Slag Heart (Smelter Pits).
 | Tank Chassis | Forge-Heart Altar | HEAT SINK: Above half heat Thermite burns the gun's heat instead of fuel, and hits +50% |
 | Pump | Crucible Bellows | FORGE BLAST: The hotter the gun, the harder Thermite hits: up to +200% at full heat. It heats the gun 20% faster |
 | Igniter | Forge-Heart Crown | SPRAY: Armor Thermite breaks sprays 150% of its weight onto the armor of everything within 130 px |
-| Filter | Crucible Sieve | CRACKED OPEN: Armor Thermite breaks stuns everything within 160 px for 2 s, and that mutant is cracked open for good: it takes 100% more from everything, after every other bonus. The break jumps: the weakest armor within reach breaks the same way, up to 4 in a row (a boss's armor loses 15% instead, and stops it) |
+| Filter | Crucible Sieve | CRACKED OPEN: Armor Thermite breaks stuns everything within 160 px for 2 s, and that mutant is cracked open for good: it takes 200% more from everything, after every other bonus. A boss is cracked open as soon as Thermite has its armor under 50%. The break jumps: the weakest armor within reach breaks the same way, up to 4 in a row (a boss's armor loses 15% instead, and stops it) |
 | Shroud & Grip | Slag Mitt | TEMPERED: Each armor Thermite breaks makes the next 160 units of any fuel hit +220% |
 
 ### Ion Gel
@@ -1441,7 +1441,7 @@ The Smokehouse's **SHOWROOM** tab sells flamethrowers. The ads are jokes; the bu
 
 **Set:** 5 Whole Hog pieces. **Fuels:** Thermite Slurry, Rendered Lard. **Affixes:** Potent, Recycling, Sticky. **Home:** The Flesh Farms. **Lab:** threat 27.8 at T4, 31.6 at T5.
 
-**The exotic:** Crucible Sieve (the exotic Thermite Slurry filter II, in the filter slot). CRACKED OPEN: Armor Thermite breaks stuns everything within 160 px for 2 s, and that mutant is cracked open for good: it takes 100% more from everything, after every other bonus. The break jumps: the weakest armor within reach breaks the same way, up to 4 in a row (a boss's armor loses 15% instead, and stops it). Lab: +0.8 threat.
+**The exotic:** Crucible Sieve (the exotic Thermite Slurry filter II, in the filter slot). CRACKED OPEN: Armor Thermite breaks stuns everything within 160 px for 2 s, and that mutant is cracked open for good: it takes 200% more from everything, after every other bonus. A boss is cracked open as soon as Thermite has its armor under 50%. The break jumps: the weakest armor within reach breaks the same way, up to 4 in a row (a boss's armor loses 15% instead, and stops it). Lab: +0.8 threat.
 
 ### Meltdown Kick
 **Lancer** (long reach, one target at a time, Meltdown). "Fifty units in, the tank has an opinion." A long barrel with a grudge against anything big. Elites and bosses get the gun's full attention, twice over. This one runs Rocket Hooch and is built around the Rocket Altar.

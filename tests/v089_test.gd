@@ -85,7 +85,7 @@ func _affixes() -> void:
 	var A := ItemDB.AFFIXES
 	check(not A.has("greasy") and not A.has("molten") and not A.has("ionized"), "Greasy, Molten and Ionized are gone (v0.9.24: eight affixes; v0.8.9 re-ranged them)")
 	var t: Dictionary = ItemDB.BEHAVIORS["toxic"]["mechanics"]
-	check(int(t["cloud_stacks"]) == 2 and is_equal_approx(float(t["cloud_seconds"]), 2.0) and is_equal_approx(float(t["cloud_radius"]), 70.0), "Toxic: a 2-stack cloud for 2 s, 70 px")
+	check(int(t["cloud_stacks"]) == 4 and is_equal_approx(float(t["cloud_seconds"]), 2.0) and is_equal_approx(float(t["cloud_radius"]), 70.0), "Toxic: a 4-stack cloud for 2 s, 70 px (v0.9.70: was 2)")
 
 
 func _keystones() -> void:

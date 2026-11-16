@@ -323,7 +323,7 @@ func _in_run() -> void:
 	var el := _mutant(muzzle + Vector2.from_angle(run.player.aim_radians()) * 120.0 - Vector2(0, -45), true)
 	run.player.thrower.bot_trigger = 0
 	run._on_units_fired(1, 0)
-	check(el.mark_until > run.clock and is_equal_approx(el.mark_pow, 0.25), "an elite hit is marked for 5 s")
+	check(el.mark_until > run.clock and is_equal_approx(el.mark_pow, 0.4), "an elite hit is marked for 5 s (v0.9.70: x1.4)")
 	# Overkill: what lands past a kill carries to the nearest burning mutant
 	var a := _mutant(Vector2(900, 300))
 	var b := _mutant(Vector2(960, 300))
@@ -338,7 +338,7 @@ func _in_run() -> void:
 	var ha: float = b.pools["health"] + b.pools["armor"] + b.pools["shield"]
 	# Volatile hits b for 10% of a's max health (5000) too; the overkill is 100
 	var mh := float(run.lo["tanks"][0]["mult_health"])
-	check(absf((hb - ha) - (100.0 + 500.0) * mh) < 1.0, "Overkill carries 100 and Volatile blasts 10%% of max health (took %d, x%.2f)" % [int(hb - ha), mh])
+	check(absf((hb - ha) - (200.0 + 500.0) * mh) < 1.0, "Overkill carries 100, doubled (v0.9.70), and Volatile blasts 10%% of max health (took %d, x%.2f)" % [int(hb - ha), mh])
 	# no chain reactions: a mutant the blast kills doesn't explode in turn
 	var c := _mutant(Vector2(1100, 300))
 	var d := _mutant(Vector2(1160, 300))

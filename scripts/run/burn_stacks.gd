@@ -16,6 +16,7 @@ var _flags := PackedByteArray()         # v0.9.4: reactions already applied to t
 ## LAB (dmg0966): who put each entry there. A caller names it in `src` just before it adds stacks; it is the
 ## gun again after every add. Kept for every run (a byte an entry); only the lab reads it.
 var _src := PackedByteArray()
+const MERGE_DT := 0.1                 # v0.9.70: lots this close in expiry and birth are kept as one
 var mixed := false                    # v0.9.69: true once anything but the gun has placed a stack here (until it empties)
 const SRC := ["gun", "gear", "spread", "set", "exotic", "reaction"]
 const SRC_GUN := 0
@@ -42,6 +43,18 @@ func add(damage_per_stack: float, stacks: int, expires_at: float, born := -1.0, 
 	if born < 0.0:
 		born = expires_at
 	var n := _expiry.size()
+	# v0.9.70: a lot that would sit within MERGE_DT of a like one (same placer, same flags, born together) joins it.
+	# Without this a set that passes stacks on (Potluck) copied every lot onto every neighbour every second: one
+	# boss carried 26,000 lots and a fight crawled at 2 frames a second (night0970).
+	if n > _head:
+		var j := n - 1 if expires_at >= _expiry[n - 1] else maxi(_expiry.bsearch(expires_at, true), _head)
+		for c in [j, j - 1]:
+			if c >= _head and c < n and absf(_expiry[c] - expires_at) < MERGE_DT and _flags[c] == flags and _src[c] == who and absf(_born[c] - born) < MERGE_DT:
+				_damage[c] += dmg
+				_count[c] += stacks
+				damage_sum += dmg
+				stack_count += stacks
+				return
 	if n == _head or expires_at >= _expiry[n - 1]:
 		_expiry.append(expires_at)
 		_damage.append(dmg)
