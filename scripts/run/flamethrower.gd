@@ -11,7 +11,6 @@ signal swapped(tank: int)
 signal overheating(delta: float)     # emitted every frame the gun sits at max heat while firing
 ## v0.4 mechanics the Run resolves (it owns the mutants and the pig)
 signal vented(heat_spent: float, radius: float)    # Vent Cowl / Pit Boss: burn everything near the pig
-signal blood_cost(points: int)                     # Blood Line: firing on the pig's blood
 signal swap_pool(tank: int)                        # Molotov Mix: the tank you left leaves a pool
 ## v0.9.9: the hold limit's lockout started (seconds), and a burst of stacks around the pig
 ## (Backfire on a lockout, the Pit Boss set on a hit)
@@ -53,8 +52,6 @@ var _clock := 0.0
 var _mix: Array = []                 # [fuel id, time] of recent swaps (Cocktail Hour)
 var _primed: Array = []              # units left at the primer bonus, per tank (Primer Cell)
 var _leftover_cd: Array = []         # seconds until Leftovers can refill again, per tank
-var _blood_acc := 0.0                # units fired on blood since the last point (Blood Line)
-var blood_frac := 0.0                 # share of the units just fired that were paid in blood (v0.9.24)
 var _units_total := 0                # every unit fired (Simmer)
 var _cooker_t := 0.0                 # Pressure Cooker window left
 var _cooker_cd := 0.0
@@ -339,9 +336,8 @@ func _process(delta: float) -> void:
 		trigger = false
 	var prof: Dictionary = profile() if not tanks.is_empty() else {}
 	var cost := maxf(1.0, mech("unit_cost", 1.0))
-	var blood := int(mech("blood_line")) > 0
 	var gatling := mech("gatling") > 0.0
-	var has_fuel: bool = not tanks.is_empty() and (fuel[active] >= cost or blood or (gatling and _any_fuel(cost)))
+	var has_fuel: bool = not tanks.is_empty() and (fuel[active] >= cost or (gatling and _any_fuel(cost)))
 	if trigger and swap_t <= 0.0 and has_fuel:
 		if not firing and not RunController.sim:
 			Sfx.play("flame_start", -6.0)
@@ -357,16 +353,12 @@ func _process(delta: float) -> void:
 		var eff_flow := flow * _flow_mult()
 		_acc += eff_flow * delta
 		var units := 0
-		var own := 0                 # units the active tank (or the pig's blood) paid for
+		var own := 0                 # units the active tank paid for
 		var extra_stacks := 0
-		var on_blood := 0
 		while _acc >= 1.0:
 			if fuel[active] >= cost:
 				if not _unit_is_free():
 					fuel[active] -= cost
-				own += 1
-			elif blood:
-				on_blood += 1
 				own += 1
 			elif not gatling or not _any_fuel(cost):
 				break
@@ -384,8 +376,6 @@ func _process(delta: float) -> void:
 			_steady = false
 		# v0.9.9 (the hold limit): a hold heats the gun at least heat_cap / HOLD_MAX_SECONDS a second
 		var unit_heat := units * float(prof["heat"])
-		if mech("afterburner") > 0.0 and heat >= heat_cap * 0.75:
-			unit_heat *= 0.5                                   # v0.9.24: Afterburner: hot units make half the heat
 		if xr != null:
 			unit_heat = xr.unit_heat(self, unit_heat)
 		_streak_t += delta
@@ -396,8 +386,6 @@ func _process(delta: float) -> void:
 		_streak_extra += floor_add
 		if not no_heat:
 			heat = clampf(heat + unit_heat + floor_add, 0.0, heat_cap)
-		if mech("afterburner") > 0.0:
-			heat = maxf(heat, heat_cap * 0.5)                  # v0.9.24: Afterburner: the gun runs hot; firing never leaves it under 50%
 		var fr := _focus_rate()                 # v0.9.9: Fixated builds while one fuel fires
 		if fr > 0.0:
 			var fid := String(prof.get("fuel", ""))
@@ -417,9 +405,7 @@ func _process(delta: float) -> void:
 						units_fired.emit(units, i)
 			if own > 0:
 				_count_units(active, own)
-				blood_frac = float(on_blood) / float(own)      # v0.9.24: Blood Line's units hit harder
 				units_fired.emit(own + extra_stacks, active)
-				blood_frac = 0.0
 			if mech("still_hot") > 0.0 and _prev_tank >= 0 and _prev_tank < tanks.size() and _prev_tank != active:
 				# v0.9.9: a share of the units (Moonshine Run's: every other unit), all of them by default
 				var sh := mech("still_hot_share")
@@ -429,14 +415,8 @@ func _process(delta: float) -> void:
 				if n_still > 0:
 					units_fired.emit(n_still, _prev_tank)
 			if _pent > 0.0:                    # v0.9.9: Pent-Up: a full charge is spent over 30 units
-				_pent = maxf(0.0, _pent - mech("pent_cap", 1.0) / 30.0 * units)
-		if on_blood > 0:
-			_blood_acc += on_blood
-			var per := float(mech("blood_line"))
-			if _blood_acc >= per:
-				var pts := int(_blood_acc / per)
-				_blood_acc -= pts * per
-				blood_cost.emit(pts)
+				# v0.9.70: with a boss on the field the charge lasts pent_boss times as long
+				_pent = maxf(0.0, _pent - mech("pent_cap", 1.0) / 30.0 * units / (maxf(1.0, mech("pent_boss", 1.0)) if boss_about else 1.0))
 		_check_cooker()
 		if xr != null and overheated() and not cooker_open():
 			xr.overheat(self)
@@ -546,18 +526,11 @@ func _unit_is_free() -> bool:
 
 
 ## Everything that scales flow this frame: heat, spool-up, stored pressure,
-## swap surge, Burning Man, Pressure Cooker and Afterburner.
+## swap surge, Burning Man and Pressure Cooker.
 func _flow_mult() -> float:
 	var m := 1.0
-	var ab := mech("afterburner")
 	if firing and overheated() and not cooker_open():
-		m *= Balance.REDLINE_FLOW                  # v0.9.25: the redline: half flow while held at 100% (in place of the warm slowdown; Afterburner's climb still counts)
-		if ab > 0.0:
-			m *= ab
-	elif ab > 0.0:                                 # v0.9.24: Afterburner: flow climbs with heat from 50% up, no slowdown
-		var share := heat / maxf(1.0, heat_cap)
-		if share > 0.5:
-			m *= lerpf(1.0, ab, (share - 0.5) / 0.5)
+		m *= Balance.REDLINE_FLOW                  # v0.9.25: the redline: half flow while held at 100% (in place of the warm slowdown)
 	elif warm():
 		m *= Balance.HEAT_WARN_FLOW
 	var smax := mech("spool_max")
@@ -607,6 +580,7 @@ func _check_cooker() -> void:
 const BACKFIRE_HEAT := 0.7
 const BACKFIRE_CD := 3.0
 var _backfire_cd := 0.0
+var boss_about := false             # v0.9.70: the run says when a boss is on the field (Pent-Up)
 func _try_backfire() -> void:
 	var bf := int(mech("backfire"))
 	if bf > 0 and _backfire_cd <= 0.0 and heat >= heat_cap * BACKFIRE_HEAT:

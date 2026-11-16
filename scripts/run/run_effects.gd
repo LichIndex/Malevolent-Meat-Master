@@ -22,6 +22,15 @@ func add_area(pos: Vector2, radius: float, key: int, stacks_per_tick: int, durat
 		areas.pop_front()
 
 
+## v0.9.70: Toxic's second cloud, on the boss. One at a time: a new one replaces the last.
+func boss_area(boss: Enemy, radius: float, key: int, stacks_per_tick: int, duration: float, color: Color) -> void:
+	for i in range(areas.size() - 1, -1, -1):
+		if bool(areas[i].get("boss", false)):
+			areas.remove_at(i)
+	areas.append({"pos": boss.position, "radius": radius, "key": key, "stacks": stacks_per_tick,
+				  "until": run.clock + duration, "born": run.clock, "color": color, "reacts": false, "boss": true})
+
+
 ## Instant: put `stacks` of a tank's fuel on every mutant within radius.
 func explode(pos: Vector2, radius: float, key: int, stacks: int, color: Color) -> void:
 	var prof: Dictionary = run.lo["tanks"][key]
@@ -36,7 +45,8 @@ func explode(pos: Vector2, radius: float, key: int, stacks: int, color: Color) -
 
 ## v0.9.9 (Volatile): raw damage that lands at once on every mutant within the radius, with one
 ## tank's multipliers. A mutant the blast kills doesn't explode in turn.
-func blast(pos: Vector2, radius: float, key: int, raw: float, color: Color) -> void:
+## v0.9.70: `big`: an elite or boss in the blast also takes that share of its own full health (Volatile's clause).
+func blast(pos: Vector2, radius: float, key: int, raw: float, color: Color, big := 0.0) -> void:
 	var prof: Dictionary = run.lo["tanks"][key]
 	var mults := {"health": prof["mult_health"], "shield": prof["mult_shield"], "armor": prof["mult_armor"]}
 	for e in run.enemies:
@@ -45,7 +55,7 @@ func blast(pos: Vector2, radius: float, key: int, raw: float, color: Color) -> v
 		if (e.position + e.hit_offset).distance_to(pos) <= radius + e.radius:
 			var alive := not e.is_dead()
 			Enemy.src = "blast"
-			e.apply_burn(raw, mults)
+			e.apply_burn(raw + (float(e.max_pools["health"]) * big if big > 0.0 and e.elite else 0.0), mults)
 			e.last_damage = run.clock
 			if alive and e.is_dead():
 				e.blast_killed = true          # no chain reactions: a mutant a blast kills doesn't explode

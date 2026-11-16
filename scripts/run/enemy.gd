@@ -60,6 +60,9 @@ var tar_until := -99.0               # Tar: slowed hard
 var tar_pow := 1.0
 var mark_until := -99.0               # v0.9.9: Marked: every stack on it deals more until then
 var mark_pow := 0.0
+var cracked := 0.0                    # v0.9.70: Cracked Open: this much more from everything, for good (a true multiplier)
+var chill_bite := 0.0                 # v0.9.70: Chilling: how much slower this elite or boss bites while chilled
+var chill_bite_until := -99.0
 var overkill_raw := 0.0               # v0.9.9: raw damage that landed after its health ran out (Overkill)
 var blast_killed := false            # v0.9.9: a Volatile blast took its last health (it does not explode in turn)
 var word_t := -99.0                  # when a reaction's word last popped here, and how many are up
@@ -327,6 +330,8 @@ func _tally(key: String, amount: float) -> void:
 
 
 func apply_burn(raw: float, mults: Dictionary) -> bool:
+	if cracked > 0.0:
+		raw *= 1.0 + cracked
 	if not ch_mult.is_empty():
 		raw *= float(ch_mult.get(src, 1.0))
 	var had_shield: bool = pools["shield"] > 0.0

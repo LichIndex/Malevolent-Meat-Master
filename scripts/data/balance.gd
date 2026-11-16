@@ -546,6 +546,9 @@ static var DEST_AFFIX_LEAN := {}
 ## attachments, new stills, plot expansions) and Smokehouse upgrades.
 ## Best quality salvage and set pieces can drop at before the Infested levels (4 = Malevolent, i.e. no cap).
 static var PRE_INFESTED_MAX_QUALITY := 3
+## v0.9.70: the Workbench's second band. Levels 9 to 14 craft by this table: [Tuned, Mutated, Malevolent] percent
+## (level 8, the old top, crafts 60 / 28.5 / 8.5 and 3 Scavenged). The last level is three Malevolent parts in four.
+const BENCH_BAND := [[46.0, 40.0, 14.0], [34.0, 44.0, 22.0], [22.0, 46.0, 32.0], [10.0, 46.0, 44.0], [0.0, 42.0, 58.0], [0.0, 25.0, 75.0]]
 ## Extra quality levels per Infested level for salvage and set pieces (on top of the mutators' own bonus).
 static var INFESTED_QUALITY_PER_LEVEL := 2.0
 ## Boiler Room 4-piece (Pressure Cooker): the window's length, its flow bonus and how often it can open.

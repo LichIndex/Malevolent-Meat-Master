@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="EffectDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/content/effect_def.gd" id="1_eff70"]
+
+[resource]
+script = ExtResource("1_eff70")
+id = "steady"
+label = "Steady Aim"
+kind = "behavior"
+min_quality = 3
+description = "After 2 s without firing, your next unit lands 8 stacks"
+deadeye_pause = 8

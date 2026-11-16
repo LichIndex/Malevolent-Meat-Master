@@ -324,15 +324,22 @@ Numeric rolls on a part: **eight affixes** (v0.9.24; fourteen before: the six th
 
 | Behavior | What it does | From quality |
 |---|---|---|
+| Anvil | At full Fixated focus every 10th unit lands 4 stacks (it needs Fixated on another part) | Mutated |
 | Backfire | Letting go of the trigger at 70% heat or hotter blasts 12 stacks onto every mutant in the flame (once every 3 s) | Mutated |
-| Chilling | Burning mutants are slowed 20% | Mutated |
+| Chilling | Burning mutants are slowed 20%, and a chilled elite or boss bites 20% slower | Mutated |
+| Culling | A burning mutant under 6% of its health dies at once (a boss too) | Mutated |
+| Deadeye | The first unit to hit an elite or boss each second lands 4 more stacks | Mutated |
+| Dregs | The last quarter of a tank hits +50% | Mutated |
 | Fixated | Each second you fire one fuel, its stacks deal +8% more (up to +160%); a swap to another fuel starts it again, and it drains 2% a second while you aren't firing | Mutated |
-| Marked | Hitting an elite marks it: every stack on it deals +25% for 5 s | Mutated |
-| Overkill | Damage past a kill carries to the nearest burning mutant | Mutated |
-| Pent-Up | Each second you aren't firing with mutants about, your next burst charges +20% stack damage (up to +100%), spent over your next 30 units | Mutated |
+| Marked | Hitting an elite or boss marks it: every stack on it deals x1.25 for 5 s, after every other bonus | Mutated |
+| Opportunist | Stacks hit +30% on slowed mutants | Mutated |
+| Overkill | Damage past a kill carries to the toughest burning mutant within 300 px | Mutated |
+| Pent-Up | Each second you aren't firing with mutants about, your next burst charges +20% stack damage (up to +100%), spent over your next 30 units (90 with a boss on the field) | Mutated |
+| Primed | The first 25 units from a full tank hit +60% | Mutated |
 | Spreading | Burns jump to 2 nearby mutants when a burning mutant dies. With a boss on the field one of the jumps always lands on it | Mutated |
-| Toxic | Kills leave a toxic cloud that burns 2 stacks a tick for 2 s (70 px) | Mutated |
-| Volatile | Burning kills explode for 10% of the mutant's max health on mutants nearby (a blast's own kills don't explode) | Mutated |
+| Steady Aim | After 2 s without firing, your next unit lands 8 stacks | Mutated |
+| Toxic | Kills leave a toxic cloud that burns 2 stacks a tick for 2 s (70 px). With a boss on the field a second cloud forms on the boss | Mutated |
+| Volatile | Burning kills explode for 10% of the mutant's max health on mutants nearby (a blast's own kills don't explode). An elite or boss in the blast also loses 0.5% of its own health | Mutated |
 
 ### Keystones
 Rare T4 parts that break one rule, at a cost. They only drop (from threat 15; more in Infested runs) and are never crafted.
@@ -553,7 +560,7 @@ Blueprints from the Rust Barons; crafted with Slag Heart (Smelter Pits).
 | Tank Chassis | Forge-Heart Altar | HEAT SINK: Above half heat Thermite burns the gun's heat instead of fuel, and hits +50% |
 | Pump | Crucible Bellows | FORGE BLAST: The hotter the gun, the harder Thermite hits: up to +200% at full heat. It heats the gun 20% faster |
 | Igniter | Forge-Heart Crown | SPRAY: Armor Thermite breaks sprays 150% of its weight onto the armor of everything within 130 px |
-| Filter | Crucible Sieve | CRACKED OPEN: Armor Thermite breaks stuns everything within 160 px for 2 s, and that mutant takes +200% from everything for 6 s. The break jumps: the weakest armor within reach breaks the same way, up to 4 in a row (a boss's armor loses 15% instead, and stops it) |
+| Filter | Crucible Sieve | CRACKED OPEN: Armor Thermite breaks stuns everything within 160 px for 2 s, and that mutant is cracked open for good: it takes 100% more from everything, after every other bonus. The break jumps: the weakest armor within reach breaks the same way, up to 4 in a row (a boss's armor loses 15% instead, and stops it) |
 | Shroud & Grip | Slag Mitt | TEMPERED: Each armor Thermite breaks makes the next 160 units of any fuel hit +220% |
 
 ### Ion Gel
@@ -1002,7 +1009,7 @@ The hub between runs. Tabs: **Loadout**, **Craft**, **Refine**, **Production**, 
 
 | Upgrade | Where | What it does | Max level | First level |
 |---|---|---|---|---|
-| Workbench | Shack | Crafted parts roll higher qualities. | 8 | ◆250 + 5 Scrap Metal |
+| Workbench | Shack | Crafted parts roll higher qualities. Levels 9 to 14 climb to a 75% chance of Malevolent. | 8 (14 with the second band) | ◆250 + 5 Scrap Metal |
 | Sauce Kitchen | Shack | More brewing pots (1 + level/2), faster brews, and the taste dials reach 1 further every 2 levels (to 3). Levels 9 and 10 raise the taste ceiling past 5. | 8 (14 with the second band) | ◆250 + 6 Mutant Bits + 3 Chemicals |
 | Pantry | Shack | +20 ingredient storage per type per level (+50 a level past 8), and each of the first 5 levels halves how fast raw meat spoils. | 8 (14 with the second band) | ◆200 + 4 Mutant Bits + 2 Chemicals |
 | Storage Shed | Yard | +150 storage for each material per level (+600 a level past 8). | 8 (14 with the second band) | ◆200 + 8 Scrap Metal |
@@ -1138,7 +1145,7 @@ Every automation setting is on the **8-BALL** tab. Hands are still hired where t
 - **STOPS WHEN MET or KEEPS IMPROVING** (v0.9.47, on the order's goal). A met order leaves the list, or stays and trades up. **LIMIT** is the order's budget in Sprinkles for the 8-Ball's crafting (none, 10,000, 50,000, 250,000 or 1,000,000); used up, the order only farms. The Workshop has a switch for each kind of work: craft set pieces, buy blueprints, craft lane parts, re-forge lanes, roll behaviors, craft the exotic, temper to the order's level.
 - **CRAFT WHAT I CAN** (v0.9.7), on an ad and on an order card in 8-BALL: one click crafts everything the build still lacks that you can make and afford now (set pieces and their blueprints, lane parts at your top tier, re-forges onto its lanes, the exotic upgrade, the mutations it seeks). It spends freely and locks what it makes.
 - **Mix and match sets** (v0.9.2). A custom build picks how many pieces of its set to wear (2, 3 or 4: each turns on one more bonus) and can add a **second set** with its own count, say 4 Grease Fire + 2 Glacier Works, or 2 + 2. Both counts together fit in the slots the keystone leaves (when they don't, the second set's count gives way first). The 8-Ball farms, crafts, re-forges and puts on pieces of both, never taking a slot from one set for the other.
-- **Behaviors to seek** (v0.9.2 as mutations; v0.9.24: one layer, one word). An order can seek up to 7 behaviors (v0.9.18: one a slot) (Backfire, Chilling, Fixated, Marked, Overkill, Pent-Up, Spreading, Toxic, Volatile). One part of the build with each is all a kit uses (they don't stack). Every part has one behavior slot: Mutated and Malevolent parts roll one 30% of the time, and Refine > **BEHAVIOR** rolls or changes one on any part for Chemicals (v0.9.54: on an exotic too). The order's plan adds a step for each, PUT IT ON swaps in a part of the build that carries one, an order isn't done until they're worn, and with **CRAFT FOR THE ORDER** on, the 8-Ball rolls a part of the build one roll at a time until it has the one sought (v0.9.55: the keystone and the exotic first, since they are never traded up). Every ad seeks the behavior that helped its build most in the lab.
+- **Behaviors to seek** (v0.9.2 as mutations; v0.9.24: one layer, one word). An order can seek up to 7 behaviors (v0.9.18: one a slot) (Anvil, Backfire, Chilling, Culling, Deadeye, Dregs, Fixated, Marked, Opportunist, Overkill, Pent-Up, Primed, Spreading, Steady Aim, Toxic, Volatile). One part of the build with each is all a kit uses (they don't stack). Every part has one behavior slot: Mutated and Malevolent parts roll one 30% of the time, and Refine > **BEHAVIOR** rolls or changes one on any part for Chemicals (v0.9.54: on an exotic too). The order's plan adds a step for each, PUT IT ON swaps in a part of the build that carries one, an order isn't done until they're worn, and with **CRAFT FOR THE ORDER** on, the 8-Ball rolls a part of the build one roll at a time until it has the one sought (v0.9.55: the keystone and the exotic first, since they are never traded up). Every ad seeks the behavior that helped its build most in the lab.
 - **Order loadouts** (v0.8.8). Every order keeps a saved loadout (v0.9.29: every order is yours), **ORDER: <NAME>** on the Loadout tab: the best kit you own for it right now (what the 8-Ball would put on), kept up to date as parts come in, are crafted or go. You can rename it. When the order is matched its loadout stays, as an ordinary one; cancel the order and its loadout goes too, unless you renamed it. Delete it while the order is on and that order keeps none. Like every saved loadout, its parts are never scrapped.
 - **The order list**: every build you order is yours and goes on the 8-Ball's list (cats wear no parts since v0.9.29). X on the goal takes it off and removes its saved loadout, as CANCEL ORDER in the Showroom does.
 - **Its loot and your kit** (v0.9.38). New salvage an order wants (its keystone, its exotic, its set's pieces and parts on its lanes, from one tier below your top) is **locked** on the way home, kept whatever your loot filter says, and kept in the order's saved loadout (Loadout tab). The 8-Ball puts parts on you for **one build only: the one marked WEAR** (on the build's goal, or WEAR IT in the Showroom); its best kit goes on before and after the 8-Ball's runs. With no build marked it **never touches your kit**. An order is **done when you own its whole kit**, worn or not: it leaves the list and its loadout stays for you to put on. (EQUIP BEST AFTER EACH RUN is gone: off, it still put new parts on.) **SCRAP WHAT NO ORDER WANTS** spares a part that beats what you wear in its slot on the lane you wear (a higher tier, or the same tier and a better quality).
@@ -1434,7 +1441,7 @@ The Smokehouse's **SHOWROOM** tab sells flamethrowers. The ads are jokes; the bu
 
 **Set:** 5 Whole Hog pieces. **Fuels:** Thermite Slurry, Rendered Lard. **Affixes:** Potent, Recycling, Sticky. **Home:** The Flesh Farms. **Lab:** threat 27.8 at T4, 31.6 at T5.
 
-**The exotic:** Crucible Sieve (the exotic Thermite Slurry filter II, in the filter slot). CRACKED OPEN: Armor Thermite breaks stuns everything within 160 px for 2 s, and that mutant takes +200% from everything for 6 s. The break jumps: the weakest armor within reach breaks the same way, up to 4 in a row (a boss's armor loses 15% instead, and stops it). Lab: +0.8 threat.
+**The exotic:** Crucible Sieve (the exotic Thermite Slurry filter II, in the filter slot). CRACKED OPEN: Armor Thermite breaks stuns everything within 160 px for 2 s, and that mutant is cracked open for good: it takes 100% more from everything, after every other bonus. The break jumps: the weakest armor within reach breaks the same way, up to 4 in a row (a boss's armor loses 15% instead, and stops it). Lab: +0.8 threat.
 
 ### Meltdown Kick
 **Lancer** (long reach, one target at a time, Meltdown). "Fifty units in, the tank has an opinion." A long barrel with a grudge against anything big. Elites and bosses get the gun's full attention, twice over. This one runs Rocket Hooch and is built around the Rocket Altar.

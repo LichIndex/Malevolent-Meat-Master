@@ -45,10 +45,7 @@ const MECHANICS := {
 	"cool_delay": {"label": "Cooling delay", "desc": "Seconds after you stop firing before cooling starts (default 0.5)."},
 	"pool_floor": {"label": "All-rounder", "desc": "The tank's fuel deals at least this multiplier against health, shields and armor."},
 	# --- v0.4: keystones ---
-	"blood_line": {"label": "Blood Line", "desc": "With the tank empty, keeps firing; every this-many units cost the pig 1 armor, then 1 HP."},
-	"ring_radius": {"label": "Backdraft Ring", "desc": "Fires a 360-degree ring of fire this many pixels out instead of a cone."},
 	"gatling": {"label": "Gatling Drum", "desc": "Every unit fires from all mounted tanks at once, draining them together; every tank refills like an idle one."},
-	"afterburner": {"label": "Afterburner", "desc": "Firing never leaves the gun under 50% heat; flow climbs from 50% (x1) to 100% (this); above 75% heat units make half the heat; the slowdown above 80% does not apply."},
 	"flashpoint": {"label": "Flashpoint", "desc": "A stack's whole burn damage lands the instant it is applied; nothing lingers."},
 	"fever": {"label": "Fever", "desc": "Extra stack damage per point of heat share (0.5 = +1% per 2% heat)."},
 	"kill_refill": {"label": "Kill refill", "desc": "Units refilled for every kill this fuel makes."},
@@ -92,6 +89,10 @@ const MECHANICS := {
 	"pent_up": {"label": "Pent-Up", "desc": "Each second you aren't firing (with mutants about) charges this much stack damage, up to pent_cap, spent over your next 30 units."},
 	"pent_cap": {"label": "Pent-Up cap", "desc": "The most the charge can hold.", "needs": "pent_up"},
 	"pent_set": {"label": "Cold start", "desc": "Pent-Up without the behavior, at this much a second; with the behavior too, it charges twice as fast."},
+	"cloud_boss": {"label": "Cloud on the boss", "desc": "With a boss on the field a kill's cloud also forms on the boss (1: yes).", "needs": "cloud_stacks"},
+	"explode_big": {"label": "Blast on the big ones", "desc": "An elite or boss in the blast also takes this share of its own full health.", "needs": "explode_pct"},
+	"chill_bite": {"label": "Chilled bite", "desc": "A chilled elite or boss bites this much slower.", "needs": "chill"},
+	"pent_boss": {"label": "Pent-Up on a boss", "desc": "With a boss on the field the charge lasts this many times as long.", "needs": "pent_up"},
 	"backfire": {"label": "Backfire", "desc": "Letting go of the trigger at 70% heat or hotter blasts this many stacks onto every mutant in the flame's cone (once every 3 s)."},
 	"marked": {"label": "Marked", "desc": "Hitting an elite marks it: a marked mutant takes this much more from every stack for 5 s."},
 	"overkill": {"label": "Overkill", "desc": "Damage past a kill carries to the nearest burning mutant (this share of it)."},
@@ -100,7 +101,6 @@ const MECHANICS := {
 	"lock_mult": {"label": "Long lockout", "desc": "The lockout at 100% heat lasts this many times as long."},
 	# --- v0.9.24: the keystone redesigns ---
 	"stack_mult": {"label": "Stack multiplier", "desc": "Every stack's damage is multiplied by this, after every stat and cap."},
-	"blood_mult": {"label": "Blood burns hotter", "desc": "Units fired on the pig's blood (Blood Line) hit this many times as hard."},
 	"heat_damage": {"label": "Heat is damage", "desc": "Extra stack damage per point of heat share (0.5 = +1% per 2% heat)."},
 	"mix_bonus": {"label": "Molotov mix", "desc": "Stacks deal this much more for every distinct fuel burning on the mutant (up to 4)."},
 	"hit_burst": {"label": "Hit burst", "desc": "Each hit the pig takes bursts this many stacks onto mutants within 120 px."},
@@ -156,6 +156,11 @@ const MECHANICS := {
 	"fz_kill": {"label": "Shatter break", "desc": "A frozen mutant under this share of its health breaks at once (0-1; never a boss)."},
 }
 
+## v0.9.70: mechanics that work in a fight and that nothing in the game gives (kept on purpose, survey four0970):
+## a part, set, keystone or exotic may be given one again at any time. tests/v0970_test.gd holds the list true.
+const UNUSED := ["pool_floor", "kill_refill", "hit_vent", "burning_man", "hot_bonus", "leftovers", "leftovers_cd", "swap_mix", "molotov",
+	"inactive_regen", "fixated_set", "mix_bonus", "hit_burst"]
+
 @export_group("Mechanics (0 = off)")
 ## When a burning mutant dies, its burn jumps to this many nearby mutants.
 @export_range(0, 8) var spread_targets: int = 0
@@ -204,10 +209,7 @@ const MECHANICS := {
 @export_range(0.0, 2.0, 0.05) var pool_floor: float = 0.0
 
 @export_group("Keystone mechanics (0 = off)")
-@export_range(0, 100) var blood_line: int = 0
-@export_range(0.0, 1000.0, 10.0) var ring_radius: float = 0.0
 @export var gatling: bool = false
-@export_range(0.0, 3.0, 0.05) var afterburner: float = 0.0
 @export var flashpoint: bool = false
 @export_range(0.0, 6.0, 0.05) var fever: float = 0.0
 @export_range(0.0, 20.0, 0.5) var kill_refill: float = 0.0
@@ -246,13 +248,16 @@ const MECHANICS := {
 @export_range(0.0, 3.0, 0.05) var pent_cap: float = 1.0
 @export_range(0.0, 1.0, 0.05) var pent_set: float = 0.0
 @export_range(0, 60) var backfire: int = 0
+@export_range(0.0, 1.0, 1.0) var cloud_boss: float = 0.0
+@export_range(0.0, 0.1, 0.001) var explode_big: float = 0.0
+@export_range(0.0, 0.8, 0.05) var chill_bite: float = 0.0
+@export_range(0.0, 10.0, 0.5) var pent_boss: float = 0.0
 @export_range(0.0, 2.0, 0.05) var marked: float = 0.0
 @export_range(0.0, 1.0, 0.05) var overkill: float = 0.0
 @export_range(0.0, 1.0, 0.01) var explode_pct: float = 0.0
 @export_range(20.0, 250.0, 5.0) var explode_pct_radius: float = 80.0
 @export_range(0.0, 4.0, 0.25) var lock_mult: float = 0.0
 @export_range(0.0, 4.0, 0.05) var stack_mult: float = 0.0
-@export_range(0.0, 4.0, 0.05) var blood_mult: float = 0.0
 @export_range(0.0, 2.0, 0.05) var heat_damage: float = 0.0
 @export_range(0.0, 1.0, 0.05) var mix_bonus: float = 0.0
 @export_range(0, 10) var hit_burst: int = 0
@@ -322,13 +327,13 @@ const SIMPLE := {
 	"spool_max": ["spool_min", "spool_seconds"], "accum_bonus": ["accum_seconds"], "fire_regen": [], "free_unit": [],
 	"swap_bonus": ["swap_bonus_seconds"], "primer_units": ["primer_bonus"], "stoker": ["stoker_cap"],
 	"vent_radius": ["vent_threshold"], "near_pct": ["near_range"], "cool_delay": [], "pool_floor": [],
-	"blood_line": [], "ring_radius": [], "gatling": [], "afterburner": [], "flashpoint": [], "fever": [], "kill_refill": [], "unit_cost": [],
+	"gatling": [], "flashpoint": [], "fever": [], "kill_refill": [], "unit_cost": [],
 	"kill_cuts": [], "battered": ["battered_cap", "battered_range"], "hit_vent": [], "burning_man": [], "age_speed": [],
 	"elite_bonus": [], "critical_mass": [], "far_bonus": [], "deadeye": [], "hot_bonus": [], "pressure_cooker": [],
 	"leftovers": [], "outside_bonus": [], "simmer": [], "swap_mix": [], "molotov": [], "quick_draw": [], "swap_flow": [],
 	"still_hot": [], "inactive_regen": [], "age_bonus": ["age_cap"], "fried": [],
 	"fixated": ["fixated_cap"], "fixated_set": ["fixated_cap"], "anvil": [], "pent_up": ["pent_cap"], "pent_set": ["pent_cap"],
-	"backfire": [], "marked": [], "overkill": [], "explode_pct": ["explode_pct_radius"], "lock_mult": [], "heat_damage": [], "stack_mult": [], "blood_mult": [],
+	"backfire": [], "cloud_boss": [], "explode_big": [], "chill_bite": [], "pent_boss": [], "marked": [], "overkill": [], "explode_pct": ["explode_pct_radius"], "lock_mult": [], "heat_damage": [], "stack_mult": [], 
 	"fan_bonus": [], "flash_bonus": [], "flash_close": [], "gatling_mult": [], "streak_per": ["streak_cap"], "pierce": [],
 	"mix_bonus": [], "hit_burst": [], "deadeye_pause": [], "chain_bonus": [], "chain_self": [], "idle_regen": [], "dregs": [], "leftovers_cd": [], "slowed_bonus": [], "still_hot_share": [],
 	# v0.9.39
@@ -411,13 +416,13 @@ static func describe(m: Dictionary) -> String:
 				parts.append("%s x%s to x%s over %s s" % [label, str(snappedf(float(m.get("spool_min", 0.6)), 0.01)), str(snappedf(v, 0.01)), str(snappedf(float(m.get("spool_seconds", 3.0)), 0.1))])
 			"free_unit", "fire_regen", "swap_bonus", "near_pct", "far_bonus", "hot_bonus", "outside_bonus", "elite_bonus", "kill_cuts", "age_speed", "swap_mix", "swap_flow", "inactive_regen", "leftovers", "fried", "fan_bonus", "flash_bonus", "streak_per", "accum_bonus", "marked", "overkill", "explode_pct", "mix_bonus", "chain_bonus", "dregs", "pent_up", "pent_set", "slowed_bonus":
 				parts.append("%s %d%%" % [label, int(round(v * 100))])
-			"primer_units", "blood_line", "critical_mass", "deadeye", "burning_man":
+			"primer_units", "critical_mass", "deadeye", "burning_man":
 				parts.append("%s %d" % [label, int(v)])
 			"stoker", "battered", "age_bonus", "fixated", "fixated_set":
 				parts.append("%s +%s%%" % [label, str(snappedf(v * 100.0, 0.1))])
-			"afterburner", "unit_cost", "pool_floor", "lock_mult", "stack_mult", "blood_mult", "gatling_mult", "pierce":
+			"unit_cost", "pool_floor", "lock_mult", "stack_mult", "gatling_mult", "pierce":
 				parts.append("%s x%s" % [label, str(snappedf(v, 0.01))])
-			"ring_radius", "vent_radius", "hit_vent", "kill_refill", "cool_delay", "fever", "heat_damage", "idle_regen", "leftovers_cd":
+			"vent_radius", "hit_vent", "kill_refill", "cool_delay", "fever", "heat_damage", "idle_regen", "leftovers_cd":
 				parts.append("%s %s" % [label, str(snappedf(v, 0.01))])
 			_:
 				parts.append("%s %d" % [label, int(v)])

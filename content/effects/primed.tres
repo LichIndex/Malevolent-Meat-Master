@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="EffectDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/content/effect_def.gd" id="1_eff70"]
+
+[resource]
+script = ExtResource("1_eff70")
+id = "primed"
+label = "Primed"
+kind = "behavior"
+min_quality = 3
+description = "The first 25 units from a full tank hit +60%"
+primer_units = 25
+primer_bonus = 0.6

@@ -1017,10 +1017,10 @@ func _spread_touch(k: int, amount: float, touch: float, label: String) -> void:
 
 
 # ======================================================================= events
-## Cracked Open on one mutant: it is open for x_crackstun_s, and everything near it is stunned.
-func _crack_open(e, k: int, t: float) -> void:
-	e.set_meta("ovl", t + tv(k, "x_crackstun_s", 4.0))
-	e.set_meta("ovl_b", tv(k, "x_crackstun"))
+## Cracked Open on one mutant: it is open for good (v0.9.70: Enemy.cracked, a true multiplier on everything it
+## takes; it was +200% for 6 s added to the pile of other bonuses), and everything near it is stunned.
+func _crack_open(e, k: int, _t: float) -> void:
+	e.cracked = maxf(e.cracked, tv(k, "x_crackstun"))
 	for o in _around(e.position + e.hit_offset, tv(k, "x_crackstun_r", 110.0)):
 		o.stun = maxf(o.stun, tv(k, "x_crackstun_stun", 1.0) * (0.5 if o.boss else 1.0))
 
@@ -1062,7 +1062,11 @@ func shell_broke(e, pool: String) -> void:
 				next.lab_cut("armor", 0.0, "exotic")
 				_crack_open(next, k, t)
 				_count("crackchain")
+				# v0.9.70: a spark from the one that broke to the next
+				run.effects.bursts.append({"pos": next.position + next.hit_offset, "radius": 18.0, "t": 0.0, "color": Color("ffd27a"), "from": at.position + at.hit_offset})
 				at = next
+			if at != e:
+				_word(at.position + at.hit_offset + Vector2(0, -30), "CRACKED", Color("ffd27a"), 18)
 			_count("crackstun")
 		for key2 in ["x_spray", "x_temper"]:
 			k = tk(key2)

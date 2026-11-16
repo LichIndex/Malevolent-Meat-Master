@@ -160,10 +160,7 @@ func step(delta: float) -> void:
 	var resume := heat_resume
 	var panic_stop := heat_panic_stop
 	if adaptive_heat:
-		if th.mech("afterburner") > 0.0:
-			stop = 0.95
-			resume = 0.82
-		elif th.mech("fever") > 0.0:
+		if th.mech("fever") > 0.0:
 			stop = 0.93
 			resume = 0.7
 		elif th.mech("hot_bonus") > 0.0:
@@ -245,11 +242,6 @@ func step(delta: float) -> void:
 	var fire := _has_target and not hold and fuel >= 1.0
 	if fire_on_aim and not _on_aim:
 		fire = false                 # still turning, and nothing in the flame yet: don't burn fuel on the dirt
-	# v0.9.24: Blood Line: with the tank dry and nothing worth swapping to, fire on blood while the pig
-	# has armor to pay with (a human would; the keystone is worth nothing otherwise)
-	if not fire and _has_target and not _cooling and fuel < 1.0 and th.mech("blood_line") > 0.0 \
-			and p.temp_hp >= 1.0:
-		fire = true
 	if (1 if fire else 0) != th.bot_trigger and th.bot_trigger >= 0:
 		toggles += 1
 	th.bot_trigger = 1 if fire else 0

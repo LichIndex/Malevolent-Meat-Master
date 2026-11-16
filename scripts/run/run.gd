@@ -348,7 +348,6 @@ func _ready() -> void:
 	player.damaged.connect(_on_player_damaged)
 	player.heat_damaged.connect(_on_heat_damaged)
 	player.thrower.vented.connect(_on_vented)
-	player.thrower.blood_cost.connect(func(pts): player.blood(pts))
 	player.thrower.swap_pool.connect(_on_swap_pool)
 	player.thrower.locked.connect(_on_locked)                  # v0.9.9: the hold limit
 	player.thrower.burst.connect(_on_burst)                    # v0.9.9: Backfire, the Pit Boss set
@@ -800,6 +799,8 @@ func _alive_ordinary() -> int:
 ## longest first, never sooner than Balance.BITE_EVERY after the last heart went. An ordinary
 ## mutant is spent by its bite; a boss stays and takes its turn again.
 func _bites(delta: float) -> void:
+	if player != null and player.thrower != null:          # v0.9.70: Pent-Up lasts longer with a boss on the field
+		player.thrower.boss_about = boss != null and is_instance_valid(boss) and not boss.dead
 	_bite_t = maxf(0.0, _bite_t - delta)
 	var i := 0
 	while i < _pile.size():                     # the dead, the freed and the pushed-back leave the pile
@@ -814,6 +815,8 @@ func _bites(delta: float) -> void:
 		if e.stun > 0.0 or e.bite_wait > 0.0:
 			continue
 		_bite_t = Balance.BITE_EVERY
+		if e.chill_bite > 0.0 and e.chill_bite_until > clock:      # v0.9.70: Chilling: the next bite waits that much longer
+			_bite_t = Balance.BITE_EVERY / maxf(0.2, 1.0 - e.chill_bite)
 		if e.boss:
 			contacts += 1
 			if set_rules.boss_misses(e):             # v0.9.67: Oven Mitts: a cooked boss misses some of its turns
@@ -843,9 +846,6 @@ func _on_units_fired(units: int, tank: int) -> void:
 	var sm := float(beh.get("stack_mult", 0.0))                                         # v0.9.24: Double Distill, over everything
 	if sm > 0.0:
 		base *= sm
-	var bm := float(beh.get("blood_mult", 0.0))                                         # v0.9.24: Blood Line's blood units
-	if bm > 0.0 and player.thrower.blood_frac > 0.0:
-		base *= 1.0 + (bm - 1.0) * player.thrower.blood_frac
 	var near_pct := maxf(float(beh.get("near_pct", 0.0)), float(lo.get("near_pct", 0.0)))
 	var near_reach := maxf(float(beh.get("near_range", 0.0)) if beh.has("near_pct") else 0.0, float(lo.get("near_range", 0.0)))
 	var far := float(beh.get("far_bonus", 0.0)) + float(prof.get("far_pct", 0.0))      # v0.9.9: + Far-Reaching, Steeple Works
@@ -1082,14 +1082,14 @@ func _dot_tick(t: float) -> void:
 			var m := mult
 			if outside:
 				m += float(beh.get("outside_bonus", 0.0))
-			if e.mark_until > t:                                  # v0.9.9: Marked
-				m += e.mark_pow
 			if e.slow > 0.0:                                      # v0.9.9: the shroud exotic: more on the slowed
 				m += float(beh.get("slowed_bonus", 0.0))
 			var pre_mult := raw_dmg
 			if xr.any:
 				m += xr.tick_bonus(e, key, t)
 			raw_dmg *= m
+			if e.mark_until > t:                                  # v0.9.70: Marked multiplies after everything else
+				raw_dmg *= 1.0 + e.mark_pow                       # (it was added to the pile of other bonuses, and vanished in it)
 			if raw_dmg > 0.0001:
 				e.last_damage = t
 				var mults := {"health": prof["mult_health"], "shield": prof["mult_shield"], "armor": prof["mult_armor"]}
@@ -1112,6 +1112,9 @@ func _dot_tick(t: float) -> void:
 					e.stun = float(beh["stun_on_shield_break"])
 			if beh.has("chill"):
 				slow = maxf(slow, float(beh["chill"]))
+				if e.elite and float(beh.get("chill_bite", 0.0)) > 0.0:      # v0.9.70: a chilled elite or boss bites slower
+					e.chill_bite = float(beh["chill_bite"])
+					e.chill_bite_until = clock + 1.0
 			if beh.has("shatter"):
 				shatter = maxf(shatter, float(beh["shatter"]))
 		if e.tar_until > t:                                     # v0.9.4: Tar
@@ -1214,22 +1217,28 @@ func _death_behaviors(e: Enemy, counts: Dictionary, center: Vector2) -> void:
 		if int(beh.get("cloud_stacks", 0)) > 0:
 			effects.add_area(e.position, float(beh.get("cloud_radius", 70.0)), key, int(beh["cloud_stacks"]),
 				float(beh.get("cloud_seconds", 3.0)), prof["color"])
+			# v0.9.70: with a boss on the field a second cloud forms on it (one cloud at a time: a new one moves it)
+			if float(beh.get("cloud_boss", 0.0)) > 0.0 and boss != null and is_instance_valid(boss) and not boss.dead and boss != e:
+				effects.boss_area(boss, maxf(float(beh.get("cloud_radius", 70.0)), boss.radius + 10.0), key, int(beh["cloud_stacks"]),
+					float(beh.get("cloud_seconds", 3.0)), prof["color"])
 		if int(beh.get("explode_stacks", 0)) > 0:
 			effects.explode(center, float(beh.get("explode_radius", 80.0)), key, int(beh["explode_stacks"]), prof["color"])
 		if float(beh.get("explode_pct", 0.0)) > 0.0 and not volatile_done and not e.blast_killed:      # v0.9.9: Volatile (no chains)
-			effects.blast(center, float(beh.get("explode_pct_radius", 80.0)), key, float(e.max_pools["health"]) * float(beh["explode_pct"]), prof["color"])
+			effects.blast(center, float(beh.get("explode_pct_radius", 80.0)), key, float(e.max_pools["health"]) * float(beh["explode_pct"]), prof["color"],
+				float(beh.get("explode_big", 0.0)))
 			volatile_done = true
 	# v0.9.9: Overkill: what landed past the kill carries to the nearest burning mutant
 	var ok := float(lo["behaviors"].get("overkill", 0.0))
 	if ok > 0.0 and e.overkill_raw > 0.0 and not counts.is_empty():
+		# v0.9.70: to the toughest burning mutant within 300 px, boss or not (it went to the nearest, so it stayed in the crowd)
 		var best: Enemy = null
-		var bd := 300.0
+		var bd := 0.0
 		for o in enemies:
-			if o.dead or o == e or o.stack_count() <= 0:
+			if o.dead or o == e or o.stack_count() <= 0 or center.distance_to(o.position + o.hit_offset) > 300.0 + o.radius:
 				continue
-			var d := center.distance_to(o.position + o.hit_offset)
-			if d < bd:
-				bd = d
+			var left := float(o.pools["health"]) + float(o.pools["armor"]) + float(o.pools["shield"])
+			if left > bd:
+				bd = left
 				best = o
 		if best:
 			var k0: int = counts.keys()[0]

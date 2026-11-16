@@ -697,8 +697,7 @@ func _item_details(it: Dictionary) -> void:
 	var eq_uid := int(GameState.equipped.get(slot, 0))
 	if ItemDB.SLOTS.has(slot) and eq_uid != it["uid"]:
 		var eq := GameState.find_item(eq_uid)
-		var ring := func(x: Dictionary) -> bool: return float(GameState.item_archetype(x).get("mechanics", {}).get("ring_radius", 0.0)) > 0.0
-		if not eq.is_empty() and not ring.call(it) and not ring.call(eq):
+		if not eq.is_empty():
 			var d := GameState.item_primary_lane(it) - GameState.item_primary_lane(eq)
 			if absf(d) > 0.001:
 				lines.append("[color=%s]%s %s vs equipped[/color]" % ["#8fe06a" if d > 0 else "#ff4a3a", "▲" if d > 0 else "▼",

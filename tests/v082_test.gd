@@ -149,7 +149,7 @@ func _shards() -> void:
 func _band() -> void:
 	var G := GameState
 	_rich()
-	check(G.upgrade_max("smoker") == 16 and G.upgrade_max("shed") == 14 and G.upgrade_max("engine") == 5 and G.upgrade_max("workbench") == 8, "the second band: Smoker to 16, Shed to 14 (v0.9.27: six levels), Engine and Workbench as they were")
+	check(G.upgrade_max("smoker") == 16 and G.upgrade_max("shed") == 14 and G.upgrade_max("engine") == 5 and G.upgrade_max("workbench") == 14, "the second band: Smoker to 16, Shed to 14 (v0.9.27: six levels), the Engine as it was (v0.9.70: the Workbench to 14)")
 	G.upgrades["smoker"] = 10
 	var c := G.upgrade_cost("smoker")
 	var last := WorldDB.cost_at(WorldDB.UPGRADES["smoker"]["cost"], 9)

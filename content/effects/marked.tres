@@ -8,5 +8,5 @@ id = "marked"
 label = "Marked"
 kind = "behavior"
 min_quality = 3
-description = "Hitting an elite marks it: every stack on it deals +25% for 5 s"
+description = "Hitting an elite or boss marks it: every stack on it deals x1.25 for 5 s, after every other bonus"
 marked = 0.25

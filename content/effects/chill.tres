@@ -8,5 +8,6 @@ id = "chill"
 label = "Chilling"
 kind = "behavior"
 min_quality = 3
-description = "Burning mutants are slowed 20%"
+description = "Burning mutants are slowed 20%, and a chilled elite or boss bites 20% slower"
 chill = 0.2
+chill_bite = 0.2

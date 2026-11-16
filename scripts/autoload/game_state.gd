@@ -2012,6 +2012,32 @@ func is_equipped(uid: int) -> bool:
 	return equipped.values().has(uid)
 
 
+## v0.9.70: the weight of each quality when the Workbench crafts at `level` (its level, plus 1 for set pieces and
+## exotics). Up to its old top the weights follow the qualities' own slopes; past it, Balance.BENCH_BAND.
+func craft_weights(level: float) -> Array:
+	var top := int(WorldDB.UPGRADES["workbench"]["max"])
+	var out := []
+	if level <= float(top) + 0.001:
+		for q in ItemDB.QUALITIES:
+			out.append(maxf(0.0, q["weight"] + q["shift"] * level))
+		return out
+	var row: Array = Balance.BENCH_BAND[clampi(int(level) - top - 1, 0, Balance.BENCH_BAND.size() - 1)]
+	return [0.0, 0.0, float(row[0]), float(row[1]), float(row[2])]
+
+
+func roll_craft_quality(bonus := 0.0) -> int:
+	var weights := craft_weights(float(upgrades["workbench"]) + bonus)
+	var total := 0.0
+	for w in weights:
+		total += float(w)
+	var r := rng.randf() * total
+	for i in weights.size():
+		r -= float(weights[i])
+		if r <= 0.0:
+			return maxi(1, i)
+	return weights.size() - 1
+
+
 func roll_quality(level: float) -> int:
 	var weights := []
 	var total := 0.0
@@ -2076,8 +2102,9 @@ func _weighted_pick(weights: Dictionary) -> String:
 
 
 ## threat: the run's threat for salvage (the half-step rolls by it); -1 for a crafted part (the Workbench).
-func roll_part(base: String, bonus_level: float = 0.0, max_quality := 4, lean: Dictionary = {}, threat := -1.0) -> Dictionary:
-	var q := mini(roll_quality(float(upgrades["workbench"]) + bonus_level), max_quality)
+func roll_part(base: String, bonus_level: float = 0.0, max_quality := 4, lean: Dictionary = {}, threat := -1.0, crafted := false) -> Dictionary:
+	# (v0.9.70: a part the Workbench crafts rolls by its own table; salvage and drops by the old slopes)
+	var q := mini(roll_craft_quality(bonus_level) if crafted else roll_quality(float(upgrades["workbench"]) + bonus_level), max_quality)
 	var it := make_item(base, q, roll_affixes(q, lean), roll_behavior(q))
 	if _roll_plus(item_tier(it), threat):
 		it["plus"] = true
@@ -2228,7 +2255,7 @@ func _fallback_faction() -> String:
 func craft(base: String) -> Dictionary:
 	if not pay(craft_cost(base), "crafting"):
 		return {}
-	var it := roll_part(base, 0.0, craft_max_quality())
+	var it := roll_part(base, 0.0, craft_max_quality(), {}, -1.0, true)
 	stash.append(it)
 	_note("CRAFT", "%s for %s" % [DebugLog.item(it), cost_text(craft_cost(base))])
 	_check_milestones()
@@ -2239,7 +2266,7 @@ func craft(base: String) -> Dictionary:
 func craft_set_piece(piece: String) -> Dictionary:
 	if not set_blueprints.has(piece) or not pay(craft_cost(piece), "crafting set pieces"):
 		return {}
-	var q := mini(roll_quality(float(upgrades["workbench"]) + 1.0), craft_max_quality())
+	var q := mini(roll_craft_quality(1.0), craft_max_quality())
 	var it := make_item(piece, q, roll_affixes(q), roll_behavior(q))
 	_shape_set_piece(it, max_craft_tier())
 	if _roll_plus(item_tier(it)):
@@ -3164,9 +3191,17 @@ func forge_up(uid: int) -> bool:
 	return true
 
 
+## v0.9.70: why Refine cannot lift this part a quality ("" if it can): the step up to Malevolent has the line
+## crafting and salvage have. A part that is Malevolent already stays so.
+func quality_up_block(it: Dictionary) -> String:
+	if not it.is_empty() and int(it.get("quality", 0)) + 1 > craft_max_quality():
+		return "%s once your best threat is past %d" % [String(ItemDB.QUALITIES[int(it["quality"]) + 1]["name"]), EndgameDB.INFESTED_FROM]
+	return ""
+
+
 func upgrade_quality(uid: int) -> bool:
 	var it := find_item(uid)
-	if it.is_empty() or part_out(uid) or int(it["quality"]) >= 4 or not pay(upgrade_quality_cost(it), "refine: quality up"):
+	if it.is_empty() or part_out(uid) or int(it["quality"]) >= 4 or quality_up_block(it) != "" or not pay(upgrade_quality_cost(it), "refine: quality up"):
 		return false
 	it["quality"] = int(it["quality"]) + 1
 	var want: int = ItemDB.QUALITIES[it["quality"]]["affixes"][0]
@@ -3952,9 +3987,8 @@ static func hold_seconds(lo: Dictionary, tank := 0) -> float:
 	var cap := float(lo["heat_cap"])
 	var floor_rate := cap / Balance.HOLD_MAX_SECONDS
 	var h := float(lo["flow"]) * float(p["heat"])
-	var ab := float(p["behaviors"].get("afterburner", 0.0))
 	var r1 := maxf(h, floor_rate)
-	var r2 := maxf(h * (lerpf(1.0, ab, 0.8) if ab > 0.0 else Balance.HEAT_WARN_FLOW), floor_rate)   # v0.9.24: Afterburner ramps
+	var r2 := maxf(h * Balance.HEAT_WARN_FLOW, floor_rate)
 	return minf(Balance.HOLD_MAX_SECONDS, cap * Balance.HEAT_WARN / r1 + cap * (1.0 - Balance.HEAT_WARN) / r2)
 
 
@@ -4076,8 +4110,6 @@ func item_primary_text(it: Dictionary) -> String:
 					cone *= 1.0 + lane_amount(l, it)
 				elif l["stat"] == "range_pct":
 					reach *= 1.0 + lane_amount(l, it)
-			if float(arch.get("mechanics", {}).get("ring_radius", 0.0)) > 0.0:
-				return "A 360° ring, %d px out" % int(arch["mechanics"]["ring_radius"])
 			var t := "Cone %d°  Range %d" % [int(clampf(cone, 4.0, 120.0)), int(reach)]
 			if float(p.get("near_pct", 0.0)) > 0.0:
 				t += ", +%d%% stack damage within %d" % [int(round(float(p["near_pct"]) * 100)), int(p.get("near_range", 0.0))]
@@ -4541,9 +4573,6 @@ func compute_loadout() -> Dictionary:
 	s["near_pct"] = maxf(float(nd.get("near_pct", 0.0)), float(beh.get("near_pct", 0.0)))
 	s["near_range"] = maxf(float(nd.get("near_range", 0.0)), float(beh.get("near_range", 0.0)) if beh.has("near_pct") else 0.0)
 	g["heat_pct"] += float(nd.get("heat_pct", 0.0))
-	if float(beh.get("ring_radius", 0.0)) > 0.0:      # Backdraft Ring: a full circle around the pig
-		s["cone"] = 360.0
-		s["range"] = float(beh["ring_radius"])
 	s["lanes"] = lane_lines
 	# tanks
 	var mounted := []
@@ -4991,7 +5020,7 @@ func craft_exotic(id: String, lane := "") -> Dictionary:
 	var ex := ExoticDB.get_exotic(id)
 	if ex.is_empty() or not exotic_blueprints.has(id) or not pay(exotic_cost(id), "exotic crafting"):
 		return {}
-	var q := mini(roll_quality(float(upgrades["workbench"]) + 1.0), craft_max_quality())
+	var q := mini(roll_craft_quality(1.0), craft_max_quality())
 	var it := make_item(id, q, roll_affixes(q), roll_behavior(q))
 	it["lane"] = lane if ItemDB.ARCHETYPES.has(lane) and ItemDB.ARCHETYPES[lane]["slot"] == ex["slot"] else ex["lane"]
 	it["tier"] = ExoticDB.EXO_TIER        # v0.9.41: T5 (it was T4)

@@ -388,7 +388,7 @@ const OPEN_PLOTS_AT_START := 2
 ## Level 0 = not built for devices whose min is 0.
 const UPGRADES := {
 	"workbench":  {"name": "Workbench", "where": "shack", "max": 8, "icon": "icon_bench",
-				   "desc": "Crafted parts roll higher qualities.", "cost": {"cash": [250, 1.7], "scrap": 5}},
+				   "desc": "Crafted parts roll higher qualities. Levels 9 to 14 climb to a 75% chance of Malevolent.", "cost": {"cash": [250, 1.7], "scrap": 5}, "band": "scrap"},
 	# v0.9.27: the Spice Rack, Sugar Press, Stock Pot and Flavor Overdrive folded into the kitchen's levels
 	"kitchen":    {"name": "Sauce Kitchen", "where": "shack", "max": 8, "icon": "icon_kitchen",
 				   "desc": "More brewing pots (1 + level/2), faster brews, and the taste dials reach 1 further every 2 levels (to 3). Levels 9 and 10 raise the taste ceiling past 5.", "cost": {"cash": [250, 1.6], "bits": 6, "chem": 3}, "band": "bits"},

@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="EffectDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/content/effect_def.gd" id="1_eff70"]
+
+[resource]
+script = ExtResource("1_eff70")
+id = "dregs"
+label = "Dregs"
+kind = "behavior"
+min_quality = 3
+description = "The last quarter of a tank hits +50%"
+dregs = 0.5

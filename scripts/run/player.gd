@@ -124,8 +124,6 @@ func _on_overheating(delta: float) -> void:
 	_overheat_acc += delta
 	var fever := thrower.mech("fever") > 0.0          # Fever Grip: overheating skips armor
 	var interval := Balance.OVERHEAT_ARMOR_INTERVAL if temp_hp >= 1.0 and not fever else Balance.OVERHEAT_CORE_INTERVAL
-	if thrower.mech("afterburner") > 0.0:
-		interval *= 0.5                                  # Afterburner: overheat damage x2
 	if _overheat_acc >= interval:
 		_overheat_acc = 0.0
 		var soaked := false

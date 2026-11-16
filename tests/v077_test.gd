@@ -218,6 +218,7 @@ func _refine_tab() -> void:
 	await _frames(2)
 	check(rt.shown.size() == G.equipped.size() - G.equipped.values().count(0), "EQUIPPED")
 	# picking, and REFINE THIS PART from the Loadout tab
+	GameState.stats["best_threat"] = 30       # (v0.9.70: the step up to Malevolent needs a best threat past the Infested line)
 	hub.show_tab(hub.TAB_LOADOUT)
 	hub.loadout_tab._select({"kind": "item", "uid": a["uid"]})
 	await _frames(2)

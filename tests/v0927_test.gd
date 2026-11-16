@@ -140,7 +140,7 @@ func _band() -> void:
 	G.new_game()
 	check(WorldDB.BAND_LEVELS == 6, "the second band is six levels")
 	check(G.upgrade_max("smoker") == 16 and G.upgrade_max("counter") == 16 and G.upgrade_max("catnip") == 16 and G.upgrade_max("kitchen") == 14 and G.upgrade_max("pantry") == 14 and G.upgrade_max("shed") == 14 and G.upgrade_max("cat_queue") == 12, "Smoker, Counter, Catnip and the Yard to 16; Kitchen, Pantry and Shed to 14; the Bigger Counter to 12")
-	check(G.upgrade_max("workbench") == 8 and G.upgrade_max("engine") == 5 and G.upgrade_max("five_machine") == 3, "the Workbench, Engine and High-Five Machine have no band")
+	check(G.upgrade_max("workbench") == 14 and G.upgrade_max("engine") == 5 and G.upgrade_max("five_machine") == 3, "the Engine and High-Five Machine have no band (v0.9.70: the Workbench has one, to 14)")
 	for id in WorldDB.UPGRADES:
 		if WorldDB.UPGRADES[id].has("band"):
 			G.upgrades[id] = int(WorldDB.UPGRADES[id]["max"])

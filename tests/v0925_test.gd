@@ -103,12 +103,12 @@ func _gun() -> void:
 	_run_for(th, 0.1)
 	check(locks.size() == 1 and th.locked_out() and not th.firing and is_equal_approx(float(locks[0]), Balance.LOCKOUT_SECONDS), "letting go above 100% locks the gun out for 2 s")
 	th.free()
-	# Afterburner on the redline: x1.8 on the half, and its double lockout
-	th = _make_gun({"afterburner": 1.8, "lock_mult": 2.0})
+	# a doubled lockout (Fever Grip's lock_mult). v0.9.70: the Afterburner mechanic was deleted, so the redline is x0.5 here too
+	th = _make_gun({"lock_mult": 2.0})
 	locks = []
 	th.locked.connect(func(s): locks.append(s))
 	_run_for(th, 15.5)
-	check(th.redline() and absf(th._flow_mult() - 0.9) < 0.001, "Afterburner on the redline: flow x0.9 (x0.5 of x1.8)")
+	check(th.redline() and absf(th._flow_mult() - 0.5) < 0.001, "on the redline: flow x0.5")
 	th.bot_trigger = 0
 	_run_for(th, 0.1)
 	check(locks.size() == 1 and is_equal_approx(float(locks[0]), 4.0), "and its lockout is 4 s")

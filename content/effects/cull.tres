@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="EffectDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/content/effect_def.gd" id="1_eff70"]
+
+[resource]
+script = ExtResource("1_eff70")
+id = "cull"
+label = "Culling"
+kind = "behavior"
+min_quality = 3
+description = "A burning mutant under 6% of its health dies at once (a boss too)"
+shatter = 0.06

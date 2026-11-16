@@ -115,6 +115,7 @@ func _hooks() -> void:
 	G.stash.append(junk)
 	G.scrap(int(junk["uid"]))
 	G.set_locked(int(made["uid"]), true)
+	G.stats["best_threat"] = 30               # (v0.9.70: the step up to Malevolent needs a best threat past the Infested line)
 	G.upgrade_quality(int(made["uid"]))
 	G.park("outskirts")                        # (v0.9.11: the heat dial is gone; parking the truck logs a map line)
 	G.cat_queue = ["calico", "long"]

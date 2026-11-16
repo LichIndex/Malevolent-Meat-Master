@@ -304,19 +304,11 @@ func _retune() -> void:
 	check(is_equal_approx(float(dd["mechanics"]["unit_cost"]), 1.25) and dd["lines"].any(func(l): return l["stat"] == "heat_pct"), "for 1.25 fuel a unit and the heat")
 	check(not K.has("afterburner") and not K.has("blood_line") and not K.has("backdraft_ring"), "v0.9.34: Afterburner, Blood Line and Backdraft Ring were replaced")
 	check(is_equal_approx(float(K["fever_grip"]["mechanics"]["fever"]), 5.0), "Fever Grip 5.0 (+25% per 5% heat, v0.9.34; 1.4 from v0.9.24)")
-	check(EffectMechanics.MECHANICS.has("stack_mult") and EffectMechanics.MECHANICS.has("blood_mult") and EffectMechanics.SIMPLE.has("stack_mult") and EffectMechanics.SIMPLE.has("blood_mult"), "the two new mechanics are registered")
-	check(EffectMechanics.describe({"stack_mult": 2.2, "blood_mult": 1.5}).contains("x2.2"), "and describe as multipliers: %s" % EffectMechanics.describe({"stack_mult": 2.2, "blood_mult": 1.5}))
-	# the afterburner curve on a live thrower
+	check(EffectMechanics.MECHANICS.has("stack_mult") and EffectMechanics.SIMPLE.has("stack_mult") and not EffectMechanics.MECHANICS.has("blood_mult"), "the two new mechanics are registered")
+	check(EffectMechanics.describe({"stack_mult": 2.2}).contains("x2.2"), "and describe as multipliers: %s" % EffectMechanics.describe({"stack_mult": 2.2}))
+	# (v0.9.70: the Afterburner mechanic was deleted with Blood Line and the Backdraft Ring; survey four0970)
 	var th = load("res://scripts/run/flamethrower.gd").new()
-	th.tanks = [{"behaviors": {"afterburner": 1.8}, "capacity": 100.0, "heat": 1.0, "fuel": "fuel_lard"}]
 	th.heat_cap = 100.0
-	th.heat = 40.0
-	var m40: float = th._flow_mult()
-	th.heat = 75.0
-	var m75: float = th._flow_mult()
-	th.heat = 100.0
-	var m100: float = th._flow_mult()
-	check(is_equal_approx(m40, 1.0) and absf(m75 - 1.4) < 0.01 and absf(m100 - 1.8) < 0.01, "Afterburner flow x1.0 at 40%%, x1.4 at 75%%, x1.8 at 100%% (%.2f %.2f %.2f)" % [m40, m75, m100])
 	th.tanks = [{"behaviors": {}, "capacity": 100.0, "heat": 1.0, "fuel": "fuel_lard"}]
 	th.heat = 90.0
 	check(is_equal_approx(th._flow_mult(), Balance.HEAT_WARN_FLOW), "without it the warm slowdown still applies")

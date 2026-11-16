@@ -36,16 +36,16 @@ func _ready() -> void:
 	G.slot_base = TEST_SAVE
 	G.new_game()
 	# crafting's quality line
-	G.upgrades["workbench"] = 8
+	G.upgrades["workbench"] = 14
 	G.stats["best_threat"] = 0
 	var top := 0
 	for i in 300:
-		top = maxi(top, int(G.roll_part("nozzle_fan_t1", 0.0, G.craft_max_quality())["quality"]))
+		top = maxi(top, int(G.roll_part("nozzle_fan_t1", 0.0, G.craft_max_quality(), {}, -1.0, true)["quality"]))
 	check(G.craft_max_quality() == Balance.PRE_INFESTED_MAX_QUALITY and top == Balance.PRE_INFESTED_MAX_QUALITY, "before you have been past the Infested line the Workbench crafts nothing above Mutated (best of 300: %d)" % top)
 	G.stats["best_threat"] = EndgameDB.INFESTED_FROM + 1
 	check(G.craft_max_quality() == 4, "past it, Malevolent can be crafted")
 	var gs: String = (load("res://scripts/autoload/game_state.gd") as GDScript).source_code
-	check(gs.count("craft_max_quality())") >= 3, "parts, set pieces and exotics all craft under that line")
+	check(gs.count("craft_max_quality()") >= 5, "parts, set pieces and exotics all craft under that line")
 	G.stats["best_threat"] = 0
 	G.upgrades["workbench"] = 0
 
@@ -141,7 +141,7 @@ func _ready() -> void:
 	xr.shell_broke(a, "armor")
 	check(is_equal_approx(float(weak.pools["armor"]), 0.0) and is_equal_approx(float(third.pools["armor"]), 0.0) and is_equal_approx(float(strong.pools["armor"]), 300.0) and is_equal_approx(float(far.pools["armor"]), 10.0),
 		"a break breaks the weakest armor in reach, and the weakest in reach of that one, two links and no more")
-	check(float(weak.get_meta("ovl", -99.0)) > run.clock and third.stun > 0.0, "each link is cracked open and stuns what is near it")
+	check(weak.cracked > 0.0 and third.stun > 0.0, "each link is cracked open and stuns what is near it")
 	for e2 in [weak, third, strong]:
 		e2.dead = true
 	var big := _mutant(run, Vector2(650, 600), 1000.0)

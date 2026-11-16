@@ -336,7 +336,10 @@ func refine_quality(kit: PanelKit, it: Dictionary) -> void:
 		ub.name = "ForgeUp"
 	if int(it["quality"]) < 4:
 		var nq: Dictionary = ItemDB.QUALITIES[int(it["quality"]) + 1]
-		kit.action("UPGRADE TO %s  (+1 AFFIX)" % String(nq["name"]).to_upper(), GameState.upgrade_quality_cost(it), _upgrade_q.bind(uid))
+		if GameState.quality_up_block(it) != "":
+			kit.note("UPGRADE TO %s." % GameState.quality_up_block(it).to_upper(), UITheme.TEXT_DIM)      # v0.9.70
+		else:
+			kit.action("UPGRADE TO %s  (+1 AFFIX)" % String(nq["name"]).to_upper(), GameState.upgrade_quality_cost(it), _upgrade_q.bind(uid))
 	else:
 		kit.note("MALEVOLENT: EVERY AFFIX SLOT FILLED.", UITheme.GOOD)
 
@@ -509,12 +512,10 @@ func bench_upgrades(kit: PanelKit) -> void:
 	kit.sep()
 	kit.note("QUALITY ODDS AT THIS LEVEL:", UITheme.ACCENT)
 	var lvl := float(GameState.upgrades["workbench"])
-	var weights := []
+	var weights: Array = GameState.craft_weights(lvl)
 	var total := 0.0
-	for qd in ItemDB.QUALITIES:
-		var w := maxf(0.0, float(qd["weight"]) + float(qd["shift"]) * lvl)
-		weights.append(w)
-		total += w
+	for w0 in weights:
+		total += float(w0)
 	var top := GameState.craft_max_quality()          # v0.9.69: a roll above the best you can craft comes out as that
 	for q in range(top + 1, weights.size()):
 		weights[top] = float(weights[top]) + float(weights[q])
