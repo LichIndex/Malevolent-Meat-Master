@@ -11,7 +11,7 @@ signal wallet_changed                # v0.8.3: only amounts changed (Sprinkles, 
 signal notify(text: String, color: Color)
 signal cat_fived(res: Dictionary)          # v0.9.7: the High-Five Machine high-fived a cat
 
-const SAVE_PATH := "user://meatmaster_v0974_save.json"
+const SAVE_PATH := "user://meatmaster_v0975_save.json"
 ## v0.7.10: three save slots. Slot 1 is SAVE_PATH; slots 2 and 3 add "_2" and "_3" before ".json"
 ## (slot_path). The slot last played is remembered in Settings (save_slot).
 const SLOT_COUNT := 3
@@ -563,6 +563,7 @@ func _set_aside(path: String) -> String:
 ## Saves from earlier versions, newest first: label, user folder, file, save version.
 ## Each version keeps its own user folder, so playing one never touches another.
 const OLD_SAVES := [
+	["v0.9.74", "MalevolentMeatMaster_v0974", "meatmaster_v0974_save.json", 3, 3],
 	["v0.9.73", "MalevolentMeatMaster_v0973", "meatmaster_v0973_save.json", 3, 3],
 	["v0.9.72", "MalevolentMeatMaster_v0972", "meatmaster_v0972_save.json", 3, 3],
 	["v0.9.71", "MalevolentMeatMaster_v0971", "meatmaster_v0971_save.json", 3, 3],
@@ -5295,7 +5296,9 @@ func eightball_start() -> String:
 	var w := wear_order()                         # v0.9.38: only the build marked WEAR is ever put on
 	if not w.is_empty() and not order_worn(w):
 		equip_order(w)
-	_note("EIGHTBALL", "run %d at %s: %s%s%s" % [int(stats.get("runs", 0)) + 1, d,       # v0.9.74: the career's run number, as the RUN lines have it (it was the 8-Ball's own count) eightball_reason(), (" (bought the %s pick)" % bought) if bought != "" else "",
+	# v0.9.74: the career's run number, as the RUN lines have it (it was the 8-Ball's own count).
+	# v0.9.75: that comment sat inside the line and swallowed two of its five arguments: an error on every 8-Ball run.
+	_note("EIGHTBALL", "run %d at %s: %s%s%s" % [int(stats.get("runs", 0)) + 1, d, eightball_reason(), (" (bought the %s pick)" % bought) if bought != "" else "",
 		(" (starts at threat %d)" % run_start_threat(d)) if run_start_threat(d) > 0 else ""])
 	return d
 
@@ -7091,10 +7094,20 @@ func chef_park_pick(t: float) -> String:
 			var d := faction_dest(f) if f != "" else ""
 			if d != "" and dest_unlocked(d):
 				return d
-	var lots := []
+	# v0.9.75: priced by kind, not lot by lot. A pantry of 2,500 lots took 125 ms here, once a minute: a dropped
+	# frame a minute in every run. Lots of one cut, taste and doneness price alike but for value, freshness and size.
+	var kinds := {}
 	for l in cooked_meat + smoker + sauced_meat:
-		lots.append(l)
-	if lots.is_empty():
+		if not l.has("taste"):
+			continue
+		var key := "%s|%s|%s" % [l["cut"], l["taste"], l.get("over", false)]
+		var w := float(l["value"]) * float(l.get("fresh", 1.0)) * float(l.get("value_mult", 1.0)) * int(l["qty"])
+		if kinds.has(key):
+			kinds[key]["value"] = float(kinds[key]["value"]) + w
+		else:
+			kinds[key] = {"cut": l["cut"], "taste": l["taste"], "over": l.get("over", false), "value": w, "fresh": 1.0, "value_mult": 1.0, "qty": 1}
+	var lots: Array = kinds.values()
+	if lots.is_empty() and (cooked_meat + smoker + sauced_meat).is_empty():
 		return parked
 	var best := parked
 	var here := _park_value(parked, lots, t)
