@@ -11,7 +11,7 @@ signal wallet_changed                # v0.8.3: only amounts changed (Sprinkles, 
 signal notify(text: String, color: Color)
 signal cat_fived(res: Dictionary)          # v0.9.7: the High-Five Machine high-fived a cat
 
-const SAVE_PATH := "user://meatmaster_v0975_save.json"
+const SAVE_PATH := "user://meatmaster_v0976_save.json"
 ## v0.7.10: three save slots. Slot 1 is SAVE_PATH; slots 2 and 3 add "_2" and "_3" before ".json"
 ## (slot_path). The slot last played is remembered in Settings (save_slot).
 const SLOT_COUNT := 3
@@ -563,6 +563,7 @@ func _set_aside(path: String) -> String:
 ## Saves from earlier versions, newest first: label, user folder, file, save version.
 ## Each version keeps its own user folder, so playing one never touches another.
 const OLD_SAVES := [
+	["v0.9.75", "MalevolentMeatMaster_v0975", "meatmaster_v0975_save.json", 3, 3],
 	["v0.9.74", "MalevolentMeatMaster_v0974", "meatmaster_v0974_save.json", 3, 3],
 	["v0.9.73", "MalevolentMeatMaster_v0973", "meatmaster_v0973_save.json", 3, 3],
 	["v0.9.72", "MalevolentMeatMaster_v0972", "meatmaster_v0972_save.json", 3, 3],
@@ -1118,12 +1119,18 @@ func _load_data(d: Dictionary) -> bool:
 			if not (e0 is Dictionary):
 				continue
 			var died := {}
-			if e0.get("died", {}) is Dictionary:
-				for dk in e0["died"]:
-					var dv = e0["died"][dk]
+			var d0 = e0.get("died", {})
+			if d0 is Dictionary:
+				for dk in d0:
+					var dv = d0[dk]
 					if dv is Array and dv.size() >= 2:
 						died[str(dk)] = [float(dv[0]), int(dv[1])]
-			shog_mem[str(k)] = {"c": maxf(0.0, float(e0.get("c", 0.0))), "n": int(e0.get("n", 0)), "died": died, "at": int(e0.get("at", 0))}
+			var hold := {}                       # v0.9.76
+			var h0 = e0.get("hold", {})          # (a v0.9.73 save has none)
+			if h0 is Dictionary:
+				for hk in h0:
+					hold[str(hk)] = maxf(0.0, float(h0[hk]))
+			shog_mem[str(k)] = {"c": maxf(0.0, float(e0.get("c", 0.0))), "n": int(e0.get("n", 0)), "died": died, "hold": hold, "at": int(e0.get("at", 0))}
 			_shog_at = maxi(_shog_at, int(e0.get("at", 0)))
 	var rc0 = d.get("remote_call", {})
 	if rc0 is Dictionary:
@@ -5248,6 +5255,7 @@ func eightball_start() -> String:
 	_run_goal = {}
 	_run_leaf = {}
 	_eb_start = -1
+	_eb_hold = false
 	_eb_truck = -1.0
 	_eb_deep = 0.0
 	_eb_adj = 0
@@ -5285,6 +5293,7 @@ func eightball_start() -> String:
 	else:
 		_eb_adj = _fallback_adj()
 	_eb_start = _goal_start(p, d, _eb_adj)
+	_eb_hold = true
 	_eb_truck = _goal_truck(p, d)
 	_eb_deep = order_drop_floor(ad) if goal_kind(g) == "gear" else 0.0
 	_apply_goal_set(g, d)                         # v0.9.48: the instruction's own start, truck call, loadout, filter and feast
@@ -5299,7 +5308,7 @@ func eightball_start() -> String:
 	# v0.9.74: the career's run number, as the RUN lines have it (it was the 8-Ball's own count).
 	# v0.9.75: that comment sat inside the line and swallowed two of its five arguments: an error on every 8-Ball run.
 	_note("EIGHTBALL", "run %d at %s: %s%s%s" % [int(stats.get("runs", 0)) + 1, d, eightball_reason(), (" (bought the %s pick)" % bought) if bought != "" else "",
-		(" (starts at threat %d)" % run_start_threat(d)) if run_start_threat(d) > 0 else ""])
+		(" (starts at threat %d%s)" % [run_start_threat(d), (": " + run_start_held(d)) if run_start_held(d) != "" else ""]) if run_start_threat(d) > 0 else ""])
 	return d
 
 
@@ -9411,7 +9420,7 @@ func _shog_entry(lo: Dictionary, make := false) -> Dictionary:
 	if not make:
 		return {}
 	_shog_at += 1
-	shog_mem[sig] = {"c": 0.0, "n": 0, "died": {}, "at": _shog_at}
+	shog_mem[sig] = {"c": 0.0, "n": 0, "died": {}, "hold": {}, "at": _shog_at}
 	while shog_mem.size() > Balance.REMOTE_MEMORY:           # the oldest goes
 		var old := ""
 		for k in shog_mem:
@@ -9469,6 +9478,50 @@ func shog_home(lo: Dictionary, dest: String) -> void:
 	var d: Array = (e.get("died", {}) as Dictionary).get(dest, [])
 	if d.size() >= 2 and int(d[1]) > 0:
 		d[1] = int(d[1]) - 1
+
+
+## v0.9.76: how deep this build lasts there with the Shoggoth driving, for where the 8-Ball starts its runs. A run
+## that was forced home (the pig died, was hurt, or met a boss it could not stop) says where the build stops: a
+## lower mark is taken at once, a higher one half way. A run that left of its own accord only says it lasts that far.
+## lasted: the seconds the run went before that. One forced home in under a third of EB_HOLD_SECS never held at all:
+## its mark goes as far again under.
+func shog_held(lo: Dictionary, dest: String, threat: float, forced: bool, died := false, lasted := INF) -> void:
+	var e := _shog_entry(lo, true)
+	_shog_at += 1
+	e["at"] = _shog_at
+	if not e.has("hold"):
+		e["hold"] = {}
+	var mark := threat - (Balance.EB_HOLD_DEATH if died else 0.0)
+	if forced and lasted < Balance.EB_HOLD_SECS / 3.0:
+		mark -= Balance.EB_HOLD_SECS / Balance.THREAT_INTERVAL
+	mark = maxf(0.0, mark)
+	var was := float(e["hold"].get(dest, -1.0))
+	if was < 0.0:
+		if forced:
+			e["hold"][dest] = mark
+		return                                    # (a first run that left on its own says nothing of where the build stops)
+	if not forced:
+		e["hold"][dest] = maxf(was, mark)
+	elif mark < was:
+		e["hold"][dest] = mark
+	else:
+		e["hold"][dest] = lerpf(was, mark, 0.5)
+
+
+## The threat this build lasts to there, as the Shoggoth remembers it (-1: it has not been forced home there yet).
+func shog_hold(lo: Dictionary, dest: String) -> float:
+	var h: Dictionary = _shog_entry(lo).get("hold", {})
+	return float(h[dest]) if h.has(dest) else -1.0
+
+
+## v0.9.76: where an 8-Ball run starts so that it lasts: Balance.EB_HOLD_SECS of threat under where the build stops.
+## A build with no mark there yet starts at what the sheet says the kit holds: that estimate runs low for a finished
+## build (it knows nothing of sets, keystones or mutations), which is the safe side, and the first run sets the mark.
+func eb_hold_start(lo: Dictionary, dest: String) -> int:
+	var h := shog_hold(lo, dest)
+	if h < 0.0:
+		return maxi(0, int(floor(hold_for_power(kit_power(lo), dest, true))))
+	return maxi(0, int(floor(h - Balance.EB_HOLD_SECS / Balance.THREAT_INTERVAL)))
 
 
 ## v0.9.63: one of the Shoggoth's call conditions (a switch, or hp_at / armor_at's number).
@@ -11807,6 +11860,7 @@ var _run_goal := {}                      # the goal this 8-Ball run works (and i
 var _run_leaf := {}
 var _run_snap := 0.0                     # what the leaf stood at when the run left
 var _eb_start := -1                      # the start threat the 8-Ball picked for this run (-1 = none)
+var _eb_hold := false                    # v0.9.76: that start gives way to where the build lasts (not an instruction's own number)
 var _eb_deep := 0.0                      # v0.9.74: an order's parts drop only past this threat: no threat call under it
 var _eb_truck := -1.0                    # v0.8.6: a threat goal's truck call (-1 = the truck setting)
 var _eb_adj := 0                         # threat levels this run is lowered by after deaths
@@ -13086,7 +13140,22 @@ func _goal_metric(g: Dictionary) -> float:
 func run_start_threat(dest: String) -> int:
 	if _eb_start < 0:
 		return start_threat(dest)
-	return clampi(_eb_start, 0, start_dial_max(dest))
+	var at := clampi(_eb_start, 0, start_dial_max(dest))
+	if _eb_hold:
+		# v0.9.76: no deeper than where the build it wears lasts (it was your best there minus 3, whatever you wore)
+		at = mini(at, maxi(0, eb_hold_start(compute_loadout(), dest) - _eb_adj))
+	return at
+
+
+## v0.9.76: why an 8-Ball run starts under the dial's top ("" when it does not), for the log.
+func run_start_held(dest: String) -> String:
+	if _eb_start < 0 or not _eb_hold:
+		return ""
+	var lo := compute_loadout()
+	if eb_hold_start(lo, dest) - _eb_adj >= clampi(_eb_start, 0, start_dial_max(dest)):
+		return ""
+	var h := shog_hold(lo, dest)
+	return ("this build lasts to about threat %d here" % int(floor(h))) if h >= 0.0 else "a build the Shoggoth has not flown here: the sheet's estimate"
 
 
 ## Where the Shoggoth starts the truck: the truck setting (AUTO: what the kit holds minus 2), lowered
@@ -13151,6 +13220,7 @@ func _goal_after_run(result: Dictionary) -> void:
 	var was_eb := _eb_run
 	var started := run_start_threat(String(result.get("dest", destination)))
 	_eb_start = -1
+	_eb_hold = false
 	_eb_truck = -1.0
 	_eb_deep = 0.0
 	_eb_truck_set = -2.0
@@ -13295,12 +13365,15 @@ func _apply_goal_set(g: Dictionary, dest: String) -> void:
 	var top := start_dial_max(dest)
 	match str(st.get("start", "")):
 		"high":
+			_eb_hold = false                     # v0.9.76: HIGH is the dial's top, as every run was before: you asked for it
 			_eb_start = clampi(top - _eb_adj, 0, top)
 		"comfort":
+			_eb_hold = false
 			_eb_start = clampi(int(floor(hold_for_power(kit_power(compute_loadout()), dest, true))) - 2 - _eb_adj, 0, top)
 		"":
 			pass
 		_:
+			_eb_hold = false                     # (an instruction's own number stands)
 			_eb_start = clampi(int(str(st["start"])) - _eb_adj, 0, top)
 	if st.has("truck"):
 		_eb_truck_set = float(int(st["truck"]))

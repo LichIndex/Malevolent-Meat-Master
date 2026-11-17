@@ -429,6 +429,11 @@ static var REMOTE_CROWD_HEARTS := 3
 static var REMOTE_DEATH_BACKOFF := 1.5
 const REMOTE_DEATH_RUNS := 2
 const REMOTE_MEMORY := 24               # builds it remembers
+## v0.9.76: an 8-Ball run starts this many seconds of threat under where the build it wears stops (as the Shoggoth
+## remembers it), so a run lasts about that long. It was your best there minus START_THREAT_GAP, whatever you wore:
+## a session's runs began at threat 32 to 62, were bitten at 10 s and 274 of 296 were over inside 90 s.
+static var EB_HOLD_SECS := 180.0
+static var EB_HOLD_DEATH := 1.0         # a death marks the build as stopping this far under where it died
 static var REMOTE_AUTO_MARGIN := 2.0    # AUTO starts the truck this many threat levels under what the kit holds
 
 ## v0.7.5: the chef cat (Production > Kitchen > CHEF) brews and sauces for this share of

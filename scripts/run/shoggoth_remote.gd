@@ -22,6 +22,8 @@ var t_total := 0.0                   # seconds of the run (not counting pauses)
 var eaten := 0                       # cuts it ate
 var truck_at := -1.0                 # the threat it starts the truck at (0 = only when hurt)
 var called := ""                     # why it started the truck ("" = it didn't)
+var called_threat := 0.0             # v0.9.76: and the threat it did so at
+var called_at := 0.0                 # and how long it had been driving
 var _tax_acc := 0.0
 # v0.9.43: the boss watch. A boss at the truck takes Balance.BOSS_HIT every BITE_EVERY s (v0.9.63: the one bite clock) and the truck takes
 # EXTRACTION_TIME to come, so a call made when the pig is already hurt is too late. It measures how fast the boss
@@ -58,9 +60,11 @@ func set_truck() -> void:
 		truck_at = maxf(truck_at, started + 2.0)      # v0.7.7: never the moment a START THREAT run begins
 		if _cold:
 			# a run that starts deep meets its first boss, or it would never learn what the build can do
-			var every := float(Balance.BOSS_EVERY)
-			var first := maxf(ceilf(started / every) * every, ceilf(Balance.BOSS_FROM / every) * every)
-			truck_at = maxf(truck_at, first + COLD_PAST_BOSS)
+			# v0.9.76: the run's own first beat. A run that starts on a boss level meets no boss there (the next comes a
+			# beat on): it was counted as one, so such a run left a threat short of any boss and the build never learned.
+			var first := float(BossDB.next_beat(int(floor(started))))
+			if first > 0.0:
+				truck_at = maxf(truck_at, first + COLD_PAST_BOSS)
 
 
 func set_on(v: bool) -> void:
@@ -138,6 +142,8 @@ func _process(delta: float) -> void:
 			why = "threat %.1f reached" % run.threat
 		if why != "":
 			called = why
+			called_threat = run.threat
+			called_at = t_on
 			if run.run_log:
 				run.run_log.remote_truck(why)
 			run.start_extraction()
@@ -263,8 +269,12 @@ func _close() -> void:
 		return
 	if not run.player.alive:
 		GameState.shog_died(run.lo, run.dest_id, run.threat)
+		GameState.shog_held(run.lo, run.dest_id, run.threat, true, true, t_on)
 	elif run.state == RunController.State.EXTRACTED:
 		GameState.shog_home(run.lo, run.dest_id)
+		# v0.9.76: a truck it called for the pig's sake says where the build stops; one called at a threat only that it lasts that far
+		GameState.shog_held(run.lo, run.dest_id, called_threat if called_threat > 0.0 else run.threat, called != "" and not called.begins_with("threat"), false,
+				INF if called.begins_with("a boss") else called_at)       # (a boss it met on the way in says nothing of how it holds the crowd)
 
 
 ## True when the boss will outlast the pig and now is the last moment the truck can still make it. The pig has

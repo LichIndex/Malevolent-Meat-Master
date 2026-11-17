@@ -38,7 +38,9 @@ const COLUMNS := ["id", "seed", "dest", "dial", "end", "time", "threat", "kills"
 	# LAB (sets0938): the haul's value, the pig's state and what the candidate sets did
 	"meat_value", "exo", "hp", "armor", "contacts", "negated", "elites", "ns", "horned", "retargets", "blind", "bosses_seen", "toggles", "called", "dmg", "dmg_src", "t_fire",
 	# LAB (pilot0973): the threat AUTO would start the truck at with this kit here, and what the model says it holds
-	"auto_at", "model_hold", "boss_fights", "boss_series", "shog_c"]
+	"auto_at", "model_hold", "boss_fights", "boss_series", "shog_c",
+	# LAB (pilot0976): the threat the run started at, and where the Shoggoth now says the build stops there
+	"eb_start", "eb_hold"]
 
 var jobs: Array = []
 var job_i := -1
@@ -46,6 +48,7 @@ var job: Dictionary = {}
 var run: RunController
 var bot: LabBot
 var _remote := false
+var _eb_started := 0.0
 var out: FileAccess
 var done_ids := {}
 var _wall := 0
@@ -117,6 +120,12 @@ func _next_job() -> void:
 		GameState._shog_at = mem_at
 	RunController.sim_seed = int(job.get("seed", 1))
 	RunController.sim_start_threat = float(job.get("start_threat", 0.0))
+	if job.has("eb_best"):                       # LAB (pilot0976): start as the 8-Ball would, with this as the best threat there
+		var d0 := String(job.get("dest", GameState.destination))
+		GameState.best_threat_at[d0] = int(job["eb_best"])
+		var top := GameState.start_dial_max(d0)
+		RunController.sim_start_threat = float(top if bool(job.get("eb_old", false)) else mini(top, GameState.eb_hold_start(GameState.compute_loadout(), d0)))
+	_eb_started = RunController.sim_start_threat
 	Enemy.ledger = {}
 	Enemy.src = "burn"
 	Enemy.ch_mult = job.get("ch_mult", {})
@@ -256,6 +265,7 @@ func _record(end: String) -> void:
 	if run.remote != null:
 		run.remote._close()
 	row.append("%.5f" % float(GameState.shog_mem.get(GameState.kit_signature(run.lo), {}).get("c", 0.0)))
+	row.append_array(["%.1f" % _eb_started, "%.2f" % GameState.shog_hold(run.lo, run.dest_id)])
 	out.store_line(",".join(PackedStringArray(row.map(func(v): return str(v)))))
 	out.flush()
 	_ran += 1

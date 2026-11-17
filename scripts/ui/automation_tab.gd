@@ -493,7 +493,7 @@ func _goal_settings(box: VBoxContainer, i: int, g: Dictionary) -> void:
 	var s_cur := str(st.get("start", ""))
 	var s_opts := ["", "high", "comfort"] + [5, 10, 15, 20, 30, 40].filter(func(n): return n <= maxi(5, top)).map(func(n): return str(n))
 	ra.add_child(_cycle("SetStart", "START: " + ("PLAN" if s_cur == "" else s_cur.to_upper()), s_opts, s_cur, func(v): G.set_goal_setting(g, "start", v),
-		"Where this instruction's runs start. PLAN: what the planner picks. HIGH: as high as the map's dial goes. COMFORT: two under what your kit holds. Or a threat (capped by the dial)."))
+		"Where this instruction's runs start. PLAN: where the build you wear lasts. HIGH: as high as the map's dial goes, whatever you wear. COMFORT: two under what your kit holds. Or a threat (capped by the dial)."))
 	var t_cur := int(st.get("truck", -2))
 	var t_txt := "SAME" if t_cur == -2 else ("AUTO" if t_cur == -1 else ("WHEN HURT" if t_cur == 0 else "AT %d" % t_cur))
 	ra.add_child(_cycle("SetTruck", "TRUCK: " + t_txt, [-2, -1, 0, 10, 20, 30, 40, 50], t_cur, func(v): G.set_goal_setting(g, "truck", v),
@@ -944,7 +944,7 @@ func _runs(kit: PanelKit) -> void:
 	var eb := G.eightball
 	kit.sep()
 	_small(kit, "WHERE ITS RUNS START", UITheme.ACCENT)
-	_small(kit, "AS HIGH AS THE MAP'S START THREAT DIAL MAY GO: YOUR BEST THERE MINUS %d. 2 DEATHS IN A ROW LOWER A GOAL'S START AND TRUCK BY 1 UNTIL THE KIT'S POWER IS UP %d%%." % [int(Balance.START_THREAT_GAP), int(round((Balance.GOAL_RESUME_POWER - 1.0) * 100.0))], UITheme.TEXT)
+	_small(kit, "WHERE THE BUILD YOU WEAR LASTS: %d MINUTES OF THREAT UNDER WHERE THE SHOGGOTH WAS LAST FORCED HOME WITH IT THERE (A BUILD IT HAS NOT FLOWN THERE: THE SHEET'S ESTIMATE), AND NEVER PAST YOUR BEST THERE MINUS %d. 2 DEATHS IN A ROW LOWER A GOAL'S START AND TRUCK BY 1 UNTIL THE KIT'S POWER IS UP %d%%." % [int(round(Balance.EB_HOLD_SECS / 60.0)), int(Balance.START_THREAT_GAP), int(round((Balance.GOAL_RESUME_POWER - 1.0) * 100.0))], UITheme.TEXT)
 	_small(kit, "WHEN ITS LIST IS EMPTY (OR EVERY GOAL WAITS)", UITheme.ACCENT)
 	_choices(kit, "IdleMode", "idle_", [["help", "FARM REPUTATION", "The turf of the open faction with the lowest reputation. Reputation, favor and exotics are goals you add above."],
 		["stop", "STOP", "Switch itself off."]], String(eb.get("idle", "help")), func(v): G.set_eightball_idle(v))
