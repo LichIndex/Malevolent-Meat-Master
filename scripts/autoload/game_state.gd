@@ -11,7 +11,7 @@ signal wallet_changed                # v0.8.3: only amounts changed (Sprinkles, 
 signal notify(text: String, color: Color)
 signal cat_fived(res: Dictionary)          # v0.9.7: the High-Five Machine high-fived a cat
 
-const SAVE_PATH := "user://meatmaster_v0973_save.json"
+const SAVE_PATH := "user://meatmaster_v0974_save.json"
 ## v0.7.10: three save slots. Slot 1 is SAVE_PATH; slots 2 and 3 add "_2" and "_3" before ".json"
 ## (slot_path). The slot last played is remembered in Settings (save_slot).
 const SLOT_COUNT := 3
@@ -563,6 +563,7 @@ func _set_aside(path: String) -> String:
 ## Saves from earlier versions, newest first: label, user folder, file, save version.
 ## Each version keeps its own user folder, so playing one never touches another.
 const OLD_SAVES := [
+	["v0.9.73", "MalevolentMeatMaster_v0973", "meatmaster_v0973_save.json", 3, 3],
 	["v0.9.72", "MalevolentMeatMaster_v0972", "meatmaster_v0972_save.json", 3, 3],
 	["v0.9.71", "MalevolentMeatMaster_v0971", "meatmaster_v0971_save.json", 3, 3],
 	["v0.9.70", "MalevolentMeatMaster_v0970", "meatmaster_v0970_save.json", 3, 3],
@@ -1607,6 +1608,7 @@ func _repair_loadout() -> void:
 
 ## v0.9.41: a build wears Balance.EXOTIC_MAX exotics (one). The one in `keep` stays (else the igniter's, else
 ## the first by slot); the others come off the gun and stay in the stash. Returns the names taken off.
+var _on_paper := false               # v0.9.74: equipped is a kit being priced, not the gun
 func _one_exotic(keep := "") -> Array:
 	var worn := []
 	for slot in ItemDB.SLOTS:
@@ -1621,6 +1623,8 @@ func _one_exotic(keep := "") -> Array:
 		if slot != keep:
 			off.append(item_name(find_item(int(equipped[slot]))))
 			equipped.erase(slot)
+	if _on_paper:                                # v0.9.74: a kit the planner is only pricing (_power_with): no note, nothing recorded
+		return off
 	exo_taken_off.append_array(off)
 	if not off.is_empty():
 		notify.emit("One exotic at a time: %s went back to the stash." % ", ".join(PackedStringArray(off)), Color(ItemDB.EXOTIC_COLOR))
@@ -5244,6 +5248,7 @@ func eightball_start() -> String:
 	_run_leaf = {}
 	_eb_start = -1
 	_eb_truck = -1.0
+	_eb_deep = 0.0
 	_eb_adj = 0
 	if _eightball_gauntlet():                 # v0.8.4: this week's Gauntlet first, when that's on
 		eightball["runs"] = int(eightball.get("runs", 0)) + 1
@@ -5280,6 +5285,7 @@ func eightball_start() -> String:
 		_eb_adj = _fallback_adj()
 	_eb_start = _goal_start(p, d, _eb_adj)
 	_eb_truck = _goal_truck(p, d)
+	_eb_deep = order_drop_floor(ad) if goal_kind(g) == "gear" else 0.0
 	_apply_goal_set(g, d)                         # v0.9.48: the instruction's own start, truck call, loadout, filter and feast
 	if not ad.is_empty() and goal_kind(g) == "gear" and bool(eightball.get("picks", true)):
 		bought = String(_owner_call(int(o["for"]), func(): return _eightball_pick(d, ad)))
@@ -5289,7 +5295,7 @@ func eightball_start() -> String:
 	var w := wear_order()                         # v0.9.38: only the build marked WEAR is ever put on
 	if not w.is_empty() and not order_worn(w):
 		equip_order(w)
-	_note("EIGHTBALL", "run %d at %s: %s%s%s" % [int(eightball["runs"]), d, eightball_reason(), (" (bought the %s pick)" % bought) if bought != "" else "",
+	_note("EIGHTBALL", "run %d at %s: %s%s%s" % [int(stats.get("runs", 0)) + 1, d,       # v0.9.74: the career's run number, as the RUN lines have it (it was the 8-Ball's own count) eightball_reason(), (" (bought the %s pick)" % bought) if bought != "" else "",
 		(" (starts at threat %d)" % run_start_threat(d)) if run_start_threat(d) > 0 else ""])
 	return d
 
@@ -5770,7 +5776,9 @@ func _power_with(eq: Dictionary, tk: Array) -> float:
 	var st := tanks
 	equipped = eq
 	tanks = tk.duplicate(true)
+	_on_paper = true                             # v0.9.74: it told you "One exotic at a time: ... went back to the stash" about a kit nobody wore
 	_fix_tanks()
+	_on_paper = false
 	var p := kit_power(compute_loadout())
 	equipped = se
 	tanks = st
@@ -9713,17 +9721,34 @@ func advance_time() -> void:
 			wallet_changed.emit()
 
 
+## v0.9.74: "Sauce ready" once for the pots that finish together, and for one recipe no more than once in
+## SAUCE_NOTE_EVERY seconds (a chef keeps eight pots of one rub going; the rest are counted into the next note).
+const SAUCE_NOTE_EVERY := 60.0
+var _sauce_noted := {}                 # recipe -> [time of its last note, pots done since]
+func _sauce_notes(ready: Dictionary, t: float) -> void:
+	for r in ready:
+		var e: Array = _sauce_noted.get(r, [-INF, 0])
+		e[1] = int(e[1]) + int(ready[r])
+		if t - float(e[0]) >= SAUCE_NOTE_EVERY:
+			var n := int(e[1])
+			notify.emit("Sauce ready: %s%s" % [WorldDB.RECIPES[r]["name"], (" (%d pots)" % n) if n > 1 else ""], UITheme.GOOD)
+			e = [t, 0]
+		_sauce_noted[r] = e
+
+
 func _tick_systems(dt: float, t: float) -> void:
 	var hours := dt / 3600.0
 	# brewing
 	var still_brewing := []
+	var ready := {}                              # v0.9.74: recipe -> pots done this tick (one note, not one a pot: 2,082 in a session)
 	for p in pots:
 		if float(p["end"]) <= t:
 			sauces.append({"recipe": p["recipe"], "taste": p["taste"], "portions": p["portions"], "value_mult": p["value_mult"]})
-			notify.emit("Sauce ready: " + WorldDB.RECIPES[p["recipe"]]["name"], UITheme.GOOD)
+			ready[p["recipe"]] = int(ready.get(p["recipe"], 0)) + 1
 		else:
 			still_brewing.append(p)
 	pots = still_brewing
+	_sauce_notes(ready, t)
 	# v0.7.5: the chef cat sauces what's waiting and keeps the pots going
 	if not chef.is_empty():
 		_chef_work(t)
@@ -11769,6 +11794,7 @@ var _run_goal := {}                      # the goal this 8-Ball run works (and i
 var _run_leaf := {}
 var _run_snap := 0.0                     # what the leaf stood at when the run left
 var _eb_start := -1                      # the start threat the 8-Ball picked for this run (-1 = none)
+var _eb_deep := 0.0                      # v0.9.74: an order's parts drop only past this threat: no threat call under it
 var _eb_truck := -1.0                    # v0.8.6: a threat goal's truck call (-1 = the truck setting)
 var _eb_adj := 0                         # threat levels this run is lowered by after deaths
 var _eb_run := false                     # this run was started by the 8-Ball
@@ -13062,7 +13088,22 @@ func run_truck_at(dest: String) -> float:
 			t = _eb_truck
 	if _eb_run and _eb_adj > 0 and t > 0.0:
 		t = maxf(2.0, t - float(_eb_adj))
+	if _eb_run and _eb_deep > 0.0 and t > 0.0 and t < _eb_deep + ORDER_DEEP_STAY:
+		t = _eb_deep + ORDER_DEEP_STAY           # v0.9.74: the parts it is out for drop past the floor: a threat call under it is no use
 	return t
+
+
+## v0.9.74: the threat an order's missing parts start dropping past (0: anywhere). An order that asks for Malevolent
+## parts (qmin 4) and still lacks rolls gets them only past the Infested line: salvage tops out at Mutated before it.
+## The 8-Ball ran such an order 41 times from threat 8 to 11, where they cannot drop.
+const ORDER_DEEP_STAY := 4.0
+func order_drop_floor(ad: Dictionary) -> float:
+	if ad.is_empty() or int(ad.get("qmin", 0)) <= Balance.PRE_INFESTED_MAX_QUALITY:
+		return 0.0
+	var home := String(ad.get("dest", destination))
+	if bool(_wants_step(ad, home).get("done", true)):
+		return 0.0
+	return float(EndgameDB.INFESTED_FROM)
 
 
 ## v0.9.11: every 8-Ball run starts as high as it may ("push"); the old choice is gone.
@@ -13098,6 +13139,7 @@ func _goal_after_run(result: Dictionary) -> void:
 	var started := run_start_threat(String(result.get("dest", destination)))
 	_eb_start = -1
 	_eb_truck = -1.0
+	_eb_deep = 0.0
 	_eb_truck_set = -2.0
 	_eb_run = false
 	_restore_goal_kit()                          # v0.9.48: back into what you wore before an instruction's loadout
@@ -13141,6 +13183,18 @@ func _goal_after_run(result: Dictionary) -> void:
 	if moved:
 		g.erase("fails")
 		return
+	if goal_kind(leaf) == "gear":
+		# v0.9.74: luck is one thing; a run that ends under the threat the order's parts drop past cannot find them
+		var floor_at := order_drop_floor(BuildAds.get_ad(String(leaf.get("ad", ""))))
+		if floor_at > 0.0 and float(result.get("threat", 0.0)) <= floor_at:
+			g["shallow"] = int(g.get("shallow", 0)) + 1
+			result["goal_fail"] = int(g["shallow"])
+			if int(g["shallow"]) >= eb_num("fail_runs"):
+				g.erase("shallow")
+				_pause_goal(g, "it asks for Malevolent parts, which drop past threat %d, and the last %d runs ended under that" % [int(floor_at), eb_num("fail_runs")])
+				result["goal_paused"] = true
+		else:
+			g.erase("shallow")
 	if goal_kind(leaf) in ["gear", "farm", "hunt", "key"]:
 		return                                   # v0.9.24: an order farming parts never pauses on luck (G1); v0.9.48: nor a farm, a hunt or a keystone
 	g["fails"] = int(g.get("fails", 0)) + 1
