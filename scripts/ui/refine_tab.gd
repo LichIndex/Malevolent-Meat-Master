@@ -9,8 +9,8 @@ extends Control
 const SHOW := ["ALL PARTS", "EQUIPPED", "UNEQUIPPED", "LOCKED", "IN A LOADOUT", "HAS A BEHAVIOR", "CAN UPGRADE"]     # (v0.9.29: ON THE CREW is gone)
 const SHOW_IDS := ["all", "equipped", "unequipped", "locked", "loadout", "behavior", "upgradable"]
 const SLOT_IDS := ["", "line", "nozzle", "chassis", "pump", "igniter", "filter", "shroud", "set"]
-const TIER_SETS := [[], [0], [1], [2], [3], [4], [3, 4]]
-const TIER_NAMES := ["ANY TIER", "T0", "T1", "T2", "T3", "T4", "T3 & T4"]
+const TIER_SETS := LoadoutTab.TIER_SETS       # v0.9.78: the Loadout tab's list (this one stopped at T4, with T3 & T4)
+const TIER_NAMES := LoadoutTab.TIER_NAMES
 const SORTS := ["SORT: SLOT", "SORT: TIER", "SORT: QUALITY", "SORT: NEWEST"]
 
 var wb := WorkbenchPanel.new()
@@ -53,7 +53,7 @@ func _ready() -> void:
 	add_child(left)
 	_show = _dropdown(SHOW, "Which parts to list. CAN UPGRADE: below Malevolent quality.")
 	_show.item_selected.connect(func(i): show_i = i; _refresh_list())
-	_tier = _dropdown(TIER_NAMES, "One tier, or T3 and T4 together.")
+	_tier = _dropdown(TIER_NAMES, "One tier, a tier and everything below it, or a tier and everything above it.")
 	_tier.item_selected.connect(func(i): tier_i = i; _refresh_list())
 	left.add_child(_row([_show, _tier], [1.3, 1.0]))
 	var slot_names := []

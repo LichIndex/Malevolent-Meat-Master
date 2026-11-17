@@ -23,12 +23,14 @@ var _show: OptionButton              # v0.6.7: all / unequipped / equipped / loc
 var _show_ids := ["all", "unequipped", "equipped", "locked", "unlocked", "exotic", "keystone", "filtered", "unwanted", "search"]     # (v0.9.29: ON THE CREW is gone; cats wear no parts)     # v0.9.7: + unlocked, exotics, keystones; v0.9.17: + no order wants
 var _show_i := 0
 var _tier: OptionButton
-const TIER_SETS := [[], [0], [1], [2], [3], [4], [0, 1, 2], [0, 1, 2, 3], [5], [4, 5], [3, 4, 5]]      # v0.9.55: + T5, T4 & UP, T3 & UP
-const TIER_NAMES := ["ANY TIER", "T0", "T1", "T2", "T3", "T4", "T2 & BELOW", "T3 & BELOW", "T5", "T4 & UP", "T3 & UP"]
+# v0.9.78: in order (single tiers, then & BELOW, then & UP), with T4 & BELOW. The list had grown at the end:
+# T0-T4, T2 & BELOW, T3 & BELOW, T5, T4 & UP, T3 & UP. The Refine tab shows the same list (it had no T5).
+const TIER_SETS := [[], [0], [1], [2], [3], [4], [5], [0, 1, 2], [0, 1, 2, 3], [0, 1, 2, 3, 4], [3, 4, 5], [4, 5]]
+const TIER_NAMES := ["ANY TIER", "T0", "T1", "T2", "T3", "T4", "T5", "T2 & BELOW", "T3 & BELOW", "T4 & BELOW", "T3 & UP", "T4 & UP"]
 ## v0.9.55: the list's quality filter (the qualities shown), one more test picked from a list (_more_opts),
 ## a box to find a part by any word on it, and how the list is ordered.
-const QUAL_SETS := [[], [0], [1], [2], [3], [4], [0, 1], [3, 4], [2, 3, 4]]
-const QUAL_NAMES := ["ANY QUALITY", "JUNK", "SCAVENGED", "TUNED", "MUTATED", "MALEVOLENT", "SCAVENGED & BELOW", "MUTATED & UP", "TUNED & UP"]
+const QUAL_SETS := [[], [0], [1], [2], [3], [4], [0, 1], [0, 1, 2], [0, 1, 2, 3], [2, 3, 4], [3, 4]]      # v0.9.78: in order, + TUNED & BELOW, MUTATED & BELOW
+const QUAL_NAMES := ["ANY QUALITY", "JUNK", "SCAVENGED", "TUNED", "MUTATED", "MALEVOLENT", "SCAVENGED & BELOW", "TUNED & BELOW", "MUTATED & BELOW", "TUNED & UP", "MUTATED & UP"]
 const SORTS := [["slot", "SORT: BY SLOT"], ["rank", "SORT: STRONGEST"], ["new", "SORT: NEWEST"], ["temper", "SORT: MOST TEMPERED"], ["affix", "SORT: MOST AFFIXES"]]
 var _qual: OptionButton
 var _more: OptionButton
@@ -123,7 +125,7 @@ func _ready() -> void:
 		_refresh_stash())
 	mh.add_child(_show)
 	_tier = _dropdown(TIER_NAMES, 1.0)
-	_tier.tooltip_text = "Show one tier, or a tier and everything below it."
+	_tier.tooltip_text = "Show one tier, a tier and everything below it, or a tier and everything above it."
 	_tier.item_selected.connect(func(i):
 		_tier_i = i
 		_disarm()
