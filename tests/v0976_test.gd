@@ -103,6 +103,7 @@ func _ready() -> void:
 	check(G.run_start_threat("outskirts") == G.start_threat("outskirts"), "your own runs start where your dial says")
 	G.start_dial["outskirts"] = 0
 	# the 8-Ball's own start goes through it
+	G.hire_eightball()
 	G.set_eightball(true)
 	var dest := String(G.eightball_start())
 	check(dest != "" and G._eb_hold and G.run_start_threat(dest) <= G.eb_hold_start(G.compute_loadout(), dest) and G.run_start_threat(dest) < G.start_dial_max(dest),

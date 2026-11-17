@@ -11,7 +11,7 @@ signal wallet_changed                # v0.8.3: only amounts changed (Sprinkles, 
 signal notify(text: String, color: Color)
 signal cat_fived(res: Dictionary)          # v0.9.7: the High-Five Machine high-fived a cat
 
-const SAVE_PATH := "user://meatmaster_v0976_save.json"
+const SAVE_PATH := "user://meatmaster_v0977_save.json"
 ## v0.7.10: three save slots. Slot 1 is SAVE_PATH; slots 2 and 3 add "_2" and "_3" before ".json"
 ## (slot_path). The slot last played is remembered in Settings (save_slot).
 const SLOT_COUNT := 3
@@ -563,6 +563,7 @@ func _set_aside(path: String) -> String:
 ## Saves from earlier versions, newest first: label, user folder, file, save version.
 ## Each version keeps its own user folder, so playing one never touches another.
 const OLD_SAVES := [
+	["v0.9.76", "MalevolentMeatMaster_v0976", "meatmaster_v0976_save.json", 3, 3],
 	["v0.9.75", "MalevolentMeatMaster_v0975", "meatmaster_v0975_save.json", 3, 3],
 	["v0.9.74", "MalevolentMeatMaster_v0974", "meatmaster_v0974_save.json", 3, 3],
 	["v0.9.73", "MalevolentMeatMaster_v0973", "meatmaster_v0973_save.json", 3, 3],
@@ -5249,6 +5250,7 @@ func _lowest_rep_dest() -> String:
 func eightball_start() -> String:
 	if _eb_stops(false):                      # v0.9.38: the stash limit
 		return ""
+	eightball_armor()                         # v0.9.77: armor before anything else is bought
 	goals_tick()                              # v0.8.4: buy, craft and deliver what's ready first
 	auto_temper()
 	_eb_run = true
@@ -5305,6 +5307,7 @@ func eightball_start() -> String:
 	var w := wear_order()                         # v0.9.38: only the build marked WEAR is ever put on
 	if not w.is_empty() and not order_worn(w):
 		equip_order(w)
+		eightball_armor()                         # (a saved build may carry the armor it was saved in)
 	# v0.9.74: the career's run number, as the RUN lines have it (it was the 8-Ball's own count).
 	# v0.9.75: that comment sat inside the line and swallowed two of its five arguments: an error on every 8-Ball run.
 	_note("EIGHTBALL", "run %d at %s: %s%s%s" % [int(stats.get("runs", 0)) + 1, d, eightball_reason(), (" (bought the %s pick)" % bought) if bought != "" else "",
@@ -9515,13 +9518,30 @@ func shog_hold(lo: Dictionary, dest: String) -> float:
 
 
 ## v0.9.76: where an 8-Ball run starts so that it lasts: Balance.EB_HOLD_SECS of threat under where the build stops.
-## A build with no mark there yet starts at what the sheet says the kit holds: that estimate runs low for a finished
-## build (it knows nothing of sets, keystones or mutations), which is the safe side, and the first run sets the mark.
+## A build with no mark there yet starts at what the sheet says the kit holds, and the first run sets the mark.
+## v0.9.77: or that far under the mark of the build it flew there last, if that is lower. The sheet runs low for a
+## finished build, but not for a young one: a part crafted between runs made a new build, and the next run started
+## at the dial's top again (two of a session's deaths).
 func eb_hold_start(lo: Dictionary, dest: String) -> int:
+	var back := Balance.EB_HOLD_SECS / Balance.THREAT_INTERVAL
 	var h := shog_hold(lo, dest)
-	if h < 0.0:
-		return maxi(0, int(floor(hold_for_power(kit_power(lo), dest, true))))
-	return maxi(0, int(floor(h - Balance.EB_HOLD_SECS / Balance.THREAT_INTERVAL)))
+	if h >= 0.0:
+		return maxi(0, int(floor(h - back)))
+	var at := maxi(0, int(floor(hold_for_power(kit_power(lo), dest, true))))
+	var last := shog_hold_last(dest)
+	return at if last < 0.0 else mini(at, maxi(0, int(floor(last - back))))
+
+
+## The mark of the build the Shoggoth flew there last (-1: none).
+func shog_hold_last(dest: String) -> float:
+	var best := -1.0
+	var best_at := -1
+	for k in shog_mem:
+		var o: Dictionary = shog_mem[k]
+		if (o.get("hold", {}) as Dictionary).has(dest) and int(o.get("at", 0)) > best_at:
+			best_at = int(o["at"])
+			best = float(o["hold"][dest])
+	return best
 
 
 ## v0.9.63: one of the Shoggoth's call conditions (a switch, or hp_at / armor_at's number).
@@ -12522,7 +12542,54 @@ func _hold_cost(cost: Dictionary) -> void:
 
 
 func hands_floor() -> int:
-	return maxi(_eb_floor(), saving_for)
+	return maxi(maxi(_eb_floor(), saving_for), eb_armor_floor())
+
+
+## v0.9.77: armor first. The next armor up from the best you own ("" when you own the best): the 8-Ball buys it
+## before anything else, a step at a time (each is cheap next to the one after, and each comes sooner).
+func eb_armor_next() -> String:
+	var have := 0.0
+	for a in owned_armors:
+		have = maxf(have, float(ItemDB.ARMORS.get(a, {}).get("pool", 0.0)))
+	var best := ""
+	for a in ItemDB.ARMORS:
+		var pool := float(ItemDB.ARMORS[a]["pool"])
+		if pool > have and (best == "" or int(ItemDB.ARMORS[a]["cost"]) < int(ItemDB.ARMORS[best]["cost"])):
+			best = a
+	return best
+
+
+## What the Overseer, the chef and the 8-Ball's own crafting and picks leave alone while the 8-Ball is on and
+## there is armor to buy: its price over THE HANDS KEEP (0 otherwise).
+func eb_armor_floor() -> int:
+	if not eightball_on():
+		return 0
+	var nxt := eb_armor_next()
+	return (int(ItemDB.ARMORS[nxt]["cost"]) + keep_cash) if nxt != "" else 0
+
+
+## Before an 8-Ball run: buy every armor step it can pay for (THE HANDS KEEP stays), and put on the best you own.
+## Returns the names of what it bought.
+func eightball_armor() -> Array:
+	var got := []
+	while true:
+		var nxt := eb_armor_next()
+		if nxt == "" or cash - int(ItemDB.ARMORS[nxt]["cost"]) < keep_cash or not pay({"cash": int(ItemDB.ARMORS[nxt]["cost"])}, "armor"):
+			break
+		owned_armors.append(nxt)
+		got.append(String(ItemDB.ARMORS[nxt]["name"]))
+	var best := armor_id
+	for a in owned_armors:
+		if float(ItemDB.ARMORS.get(a, {}).get("pool", 0.0)) > float(ItemDB.ARMORS.get(best, {}).get("pool", 0.0)):
+			best = a
+	if best != armor_id:
+		armor_id = best
+		_note("EQUIP", "armor " + best)
+	if not got.is_empty():
+		eightball["armor"] = int(eightball.get("armor", 0)) + got.size()
+		_note("EIGHTBALL", "bought armor: %s" % ", ".join(PackedStringArray(got)))
+		_commit()
+	return got
 
 
 ## The highest threat any cat on the crew is safe at there.
@@ -13155,7 +13222,12 @@ func run_start_held(dest: String) -> String:
 	if eb_hold_start(lo, dest) - _eb_adj >= clampi(_eb_start, 0, start_dial_max(dest)):
 		return ""
 	var h := shog_hold(lo, dest)
-	return ("this build lasts to about threat %d here" % int(floor(h))) if h >= 0.0 else "a build the Shoggoth has not flown here: the sheet's estimate"
+	if h >= 0.0:
+		return "this build lasts to about threat %d here" % int(floor(h))
+	var last := shog_hold_last(dest)
+	if last >= 0.0 and int(floor(last - Balance.EB_HOLD_SECS / Balance.THREAT_INTERVAL)) < int(floor(hold_for_power(kit_power(lo), dest, true))):
+		return "a build the Shoggoth has not flown here: the last one lasted to about threat %d" % int(floor(last))
+	return "a build the Shoggoth has not flown here: the sheet's estimate"
 
 
 ## Where the Shoggoth starts the truck: the truck setting (AUTO: what the kit holds minus 2), lowered
@@ -13170,9 +13242,20 @@ func run_truck_at(dest: String) -> float:
 			t = _eb_truck
 	if _eb_run and _eb_adj > 0 and t > 0.0:
 		t = maxf(2.0, t - float(_eb_adj))
-	if _eb_run and _eb_deep > 0.0 and t > 0.0 and t < _eb_deep + ORDER_DEEP_STAY:
+	if _eb_run and _eb_deep > 0.0 and t > 0.0 and t < _eb_deep + ORDER_DEEP_STAY and _eb_deep_ok(dest):
 		t = _eb_deep + ORDER_DEEP_STAY           # v0.9.74: the parts it is out for drop past the floor: a threat call under it is no use
 	return t
+
+
+## v0.9.77: staying out for an order's deep parts is for a build that can get there. Not after a death there with
+## this build (the Shoggoth's careful runs), nor when it was last forced home short of where they drop: a session's
+## pig with no armor died five runs running at threat 11 with the truck held for threat 25.
+func _eb_deep_ok(dest: String) -> bool:
+	var lo := compute_loadout()
+	if shog_cap(lo, dest) > 0.0:
+		return false
+	var h := shog_hold(lo, dest)
+	return h < 0.0 or h >= _eb_deep
 
 
 ## v0.9.74: the threat an order's missing parts start dropping past (0: anywhere). An order that asks for Malevolent
