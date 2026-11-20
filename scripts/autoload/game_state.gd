@@ -11,7 +11,7 @@ signal wallet_changed                # v0.8.3: only amounts changed (Sprinkles, 
 signal notify(text: String, color: Color)
 signal cat_fived(res: Dictionary)          # v0.9.7: the High-Five Machine high-fived a cat
 
-const SAVE_PATH := "user://meatmaster_v0979_save.json"
+const SAVE_PATH := "user://meatmaster_v0980_save.json"
 ## v0.7.10: three save slots. Slot 1 is SAVE_PATH; slots 2 and 3 add "_2" and "_3" before ".json"
 ## (slot_path). The slot last played is remembered in Settings (save_slot).
 const SLOT_COUNT := 3
@@ -563,6 +563,7 @@ func _set_aside(path: String) -> String:
 ## Saves from earlier versions, newest first: label, user folder, file, save version.
 ## Each version keeps its own user folder, so playing one never touches another.
 const OLD_SAVES := [
+	["v0.9.79", "MalevolentMeatMaster_v0979", "meatmaster_v0979_save.json", 3, 3],
 	["v0.9.78", "MalevolentMeatMaster_v0978", "meatmaster_v0978_save.json", 3, 3],
 	["v0.9.77", "MalevolentMeatMaster_v0977", "meatmaster_v0977_save.json", 3, 3],
 	["v0.9.76", "MalevolentMeatMaster_v0976", "meatmaster_v0976_save.json", 3, 3],
@@ -5638,6 +5639,7 @@ func ad_plan(ad: Dictionary) -> Array:
 func ad_next_step(ad: Dictionary) -> Dictionary:
 	var plan := ad_plan(ad)
 	var locked := []
+	var locked_ids := []
 	for i in plan.size():
 		var st: Dictionary = plan[i]
 		if st["done"] or not st["farm"]:
@@ -5648,6 +5650,7 @@ func ad_next_step(ad: Dictionary) -> Dictionary:
 		if not dest_unlocked(d):
 			if not locked.has(BuildAds.dest_name(d)):
 				locked.append(BuildAds.dest_name(d))
+				locked_ids.append(d)
 			continue
 		return {"dest": d, "why": String(st["text"]).to_lower(), "step": i, "locked": locked, "sub": _step_sub_goal(st)}
 	var home: String = ad["dest"] if dest_unlocked(ad["dest"]) else destination
@@ -5660,7 +5663,10 @@ func ad_next_step(ad: Dictionary) -> Dictionary:
 		if not bool(st["done"]) and String(st["kind"]) in ["fuel", "exotic"]:
 			sub = _step_sub_goal(st)
 			break
-	return {"dest": home, "why": why, "step": -1, "locked": locked, "sub": sub}
+	# v0.9.80: a step's place is not open: opening it is the order's next job. It was skipped for "better rolls"
+	# (436 runs of a session, for want of one reputation level).
+	var open := {"kind": "unlock", "dest": String(locked_ids[0])} if not locked_ids.is_empty() else {}
+	return {"dest": home, "why": why, "step": -1, "locked": locked, "sub": sub, "open": open}
 
 
 ## v0.9.23: the goal behind an order's step: a still for a fuel step, the exotic for an exotic step;
@@ -6526,7 +6532,7 @@ func eightball_craft_plan(ad: Dictionary) -> Array:
 		if slot2 == kslot2 or not ad["lanes"].has(slot2):
 			continue
 		var want := String(ad["lanes"][slot2])
-		if item_lane(it) != want and can_reforge(it, want):
+		if item_lane(it) != want and can_reforge(it, want) and not _other_order_keeps(it, ad):
 			out.append({"kind": "reforge", "id": int(it["uid"]), "lane": want, "label": "%s INTO %s" % [item_name(it), BuildAds.lane_name(want)]})
 	# 2. lane parts below the top tier
 	for l in ck["lines"]:
@@ -11332,6 +11338,23 @@ func order_better_part(uid: int) -> String:
 	return id
 
 
+## v0.9.80: whether another order on a list wants this set piece on the lane it has now. Such a piece is not
+## re-forged for `ad`: two orders that share a set and differ in a lane sent two nozzles to one lane and back
+## inside 70 seconds.
+func _other_order_keeps(it: Dictionary, ad: Dictionary) -> bool:
+	var slot := item_slot(it)
+	for o in orders():
+		var id2 := String(o.get("ad", ""))
+		if id2 == String(ad.get("id", "")):
+			continue
+		var ad2 := BuildAds.get_ad(id2)
+		if ad2.is_empty() or BuildAds.set_need(ad2, item_set(it)) == 0:
+			continue
+		if String((ad2.get("lanes", {}) as Dictionary).get(slot, "")) == item_lane(it):
+			return true
+	return false
+
+
 ## B10: a switch for each kind of work the 8-Ball does for an order (all on at first).
 const CRAFT_KINDS := ["set", "bp", "lane", "reforge", "mutate", "exotic", "temper"]
 const CRAFT_KIND_NAMES := {"set": "CRAFT SET PIECES", "bp": "BUY BLUEPRINTS", "lane": "CRAFT LANE PARTS", "reforge": "RE-FORGE LANES",
@@ -12656,8 +12679,10 @@ func _goal_plan(g: Dictionary, depth := 0, for_crew := false) -> Dictionary:
 			# v0.9.23: a still or an exotic the build needs is worked as a goal of its own: the still blueprint's
 			# run pushed to its threat, reputation and favor counted as progress (the order used to pause after
 			# two runs that brought no part), the still built and the exotic bought and crafted by the hands
-			var sub: Dictionary = st.get("sub", {})
-			if not sub.is_empty():
+			# v0.9.80: then a map one of its steps drops at that is not open ("open"): opening it is the order's job too
+			for sub in [st.get("sub", {}), st.get("open", {})]:
+				if (sub as Dictionary).is_empty():
+					continue
 				var sp := goal_plan(sub, depth + 1, for_crew)
 				if sp.has("dest") or sp.has("act"):      # (blocked, e.g. a kit too weak for the blueprint's threat: farm the parts as before)
 					return _then(sp, "for %s" % String(BuildAds.get_ad(String(g.get("ad", "")))["product"]))
@@ -13223,7 +13248,18 @@ func run_start_threat(dest: String) -> int:
 	if _eb_hold:
 		# v0.9.76: no deeper than where the build it wears lasts (it was your best there minus 3, whatever you wore)
 		at = mini(at, maxi(0, eb_hold_start(compute_loadout(), dest) - _eb_adj))
+		# v0.9.80: an order out for parts that drop past a threat starts a level under it, if the build lasts past it.
+		# Six under where the build stops, a build that stopped at 20 to 22 never saw threat 21 (the fix in play was
+		# START: HIGH: 355 runs of about a minute).
+		if _eb_deep_start(dest):
+			at = maxi(at, mini(start_dial_max(dest), int(_eb_deep) - 1))
 	return at
+
+
+## Whether this run's start is raised to a level under where the order's parts drop: the build it wears was last
+## forced home at least a level past that.
+func _eb_deep_start(dest: String) -> bool:
+	return _eb_hold and _eb_deep > 0.0 and shog_hold(compute_loadout(), dest) >= _eb_deep + 1.0
 
 
 ## v0.9.76: why an 8-Ball run starts under the dial's top ("" when it does not), for the log.
@@ -13234,6 +13270,10 @@ func run_start_held(dest: String) -> String:
 	if eb_hold_start(lo, dest) - _eb_adj >= clampi(_eb_start, 0, start_dial_max(dest)):
 		return ""
 	var h := shog_hold(lo, dest)
+	if h >= 0.0 and _eb_deep > 0.0:              # v0.9.80: an order out for parts that drop past a threat
+		if _eb_deep_start(dest):
+			return "this build lasts to about threat %d here, and the order's parts drop past %d" % [int(floor(h)), int(_eb_deep)]
+		return "this build lasts to about threat %d here: short of threat %d, where the order's parts drop" % [int(floor(h)), int(_eb_deep)]
 	if h >= 0.0:
 		return "this build lasts to about threat %d here" % int(floor(h))
 	var last := shog_hold_last(dest)

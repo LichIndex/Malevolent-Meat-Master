@@ -1,6 +1,19 @@
-# Malevolent Meat Master: v0.9.79 (not busy; v0.9.78 tiers in order; v0.9.77 armor first; v0.9.76 where it lasts; v0.9.75 more fixes from the logs; v0.9.74 fixes from the logs; v0.9.73 the Shoggoth remembers; v0.9.72 five pieces; v0.9.71 the damage meter; v0.9.70 four decisions; v0.9.69 the open items; v0.9.68 the mutation audit; v0.9.67 the under performers; v0.9.66 the five channels; v0.9.65 the damage audit; v0.9.64 the Shoggoth plays reactions; v0.9.63 the big rework: a 1080 field, waves in five settings, bites in turn; fuel icons, the clear-out, show more, a stash you can search, behaviors on exotics, scrap steel and copper, new icons and frames, the 8-BALL tab, cat high fives from scratch, the cats redrawn, the 8-Ball's instructions, orders that ask for rolls, the loot filter as rules, the mutants recast, new mutants, everything on screen, bug fixes, any screen size, a quicker Rust Flats, a rebuilt flamethrower, a smoker that keeps going, locks and a loot filter, clearer part lists, fire that fills the cone, sets in any slot, heat to manage, the cat crew, a debug log, career logs, Shoggoth Remote Control, the guide, LIVE ULTRA fire, a chef cat, VSync and a frame limit, Craft and Refine tabs, the Magic 8-Ball, a BALANCE menu, exotic parts, the Showroom, save slots, orders for the 8-Ball, equip best, order queues, the Overseer, sixteen places and twelve new factions, an economy ledger, crew orders and crafting for the order, contracts, tempering and feasts, a smoother Smokehouse, one AUTOMATION tab with goal lists, a flamethrower rebuilt to the layout sheet, a performance pass, the MEAT truck, custom orders, the balance pass, sixty Showroom ads, layout fixes, mutations, mixed sets and LOCK ALL, map bosses, fuel reactions, dropdowns that stay open, new automation goals, fewer moving parts, everything on screen, itemization, the economy defaults, a list for every cat, contracts every five minutes, the balance check, favor re-rolls, the bug sweep, the audit's housekeeping, one button a job, the hands, tidied, the flame, the first hour, a new truck, the small hud, the bug hunt, the parts, the fight, the meat, the yard, the climb, the cats, the sweep, the second sweep, the fifth tier, the flare-up, the itemization build, the hands, punched up, and eight sets outside the styles)
+# Malevolent Meat Master: v0.9.80 (orders unstuck; v0.9.79 not busy; v0.9.78 tiers in order; v0.9.77 armor first; v0.9.76 where it lasts; v0.9.75 more fixes from the logs; v0.9.74 fixes from the logs; v0.9.73 the Shoggoth remembers; v0.9.72 five pieces; v0.9.71 the damage meter; v0.9.70 four decisions; v0.9.69 the open items; v0.9.68 the mutation audit; v0.9.67 the under performers; v0.9.66 the five channels; v0.9.65 the damage audit; v0.9.64 the Shoggoth plays reactions; v0.9.63 the big rework: a 1080 field, waves in five settings, bites in turn; fuel icons, the clear-out, show more, a stash you can search, behaviors on exotics, scrap steel and copper, new icons and frames, the 8-BALL tab, cat high fives from scratch, the cats redrawn, the 8-Ball's instructions, orders that ask for rolls, the loot filter as rules, the mutants recast, new mutants, everything on screen, bug fixes, any screen size, a quicker Rust Flats, a rebuilt flamethrower, a smoker that keeps going, locks and a loot filter, clearer part lists, fire that fills the cone, sets in any slot, heat to manage, the cat crew, a debug log, career logs, Shoggoth Remote Control, the guide, LIVE ULTRA fire, a chef cat, VSync and a frame limit, Craft and Refine tabs, the Magic 8-Ball, a BALANCE menu, exotic parts, the Showroom, save slots, orders for the 8-Ball, equip best, order queues, the Overseer, sixteen places and twelve new factions, an economy ledger, crew orders and crafting for the order, contracts, tempering and feasts, a smoother Smokehouse, one AUTOMATION tab with goal lists, a flamethrower rebuilt to the layout sheet, a performance pass, the MEAT truck, custom orders, the balance pass, sixty Showroom ads, layout fixes, mutations, mixed sets and LOCK ALL, map bosses, fuel reactions, dropdowns that stay open, new automation goals, fewer moving parts, everything on screen, itemization, the economy defaults, a list for every cat, contracts every five minutes, the balance check, favor re-rolls, the bug sweep, the audit's housekeeping, one button a job, the hands, tidied, the flame, the first hour, a new truck, the small hud, the bug hunt, the parts, the fight, the meat, the yard, the climb, the cats, the sweep, the second sweep, the fifth tier, the flare-up, the itemization build, the hands, punched up, and eight sets outside the styles)
 
 The sixth build of the pig-with-a-flamethrower extraction game. It is v0.5 (live fire) with a full balance pass and an FPS counter. v0.6.1 is v0.6 with one map change, v0.6.2 is v0.6.1 after a bug pass, v0.6.3 is v0.6.2 with screen-size options, v0.6.4 is v0.6.3 with a quicker Rust Flats climb, v0.6.5 is v0.6.4 with the flamethrower's look rebuilt, v0.6.6 is v0.6.5 with a smoker that also smokes between runs, v0.6.7 is v0.6.6 with part locks, stash filters, mass scrapping and a loot filter, v0.6.8 is v0.6.7 with part lists that show whole names and colour parts by tier, v0.6.9 is v0.6.8 with live fire that fills wide cones, v0.6.10 is v0.6.9 with sets that roll in any slot, heat you have to manage, a cat for every resource and a Tab fix, v0.7.0 is v0.6.10 with the cat crew, v0.7.1 is v0.7.0 with a debug log, v0.7.2 is v0.7.1 with career logs and a stronger loot filter, v0.7.3 is v0.7.2 with Shoggoth Remote Control (the pig can play itself), v0.7.4 is v0.7.3 with the guide (the wiki, in the game and on the download page), v0.7.5 is v0.7.4 with LIVE ULTRA fire, a chef cat and a shorter result screen, v0.7.6 is v0.7.5 with VSync and a frame limit in Settings, v0.7.7 is v0.7.6 with Craft and Refine tabs, the Magic 8-Ball, reputation from fighting, a market glut, fewer but tougher mutants, a START THREAT dial and a BALANCE menu, v0.7.8 is v0.7.7 with sets, affixes and mutations on every fuel and 168 exotic parts, v0.7.9 is v0.7.8 with the SHOWROOM, a tab of tongue-in-cheek flamethrower ads that are really the lab's tested builds, v0.7.10 is v0.7.9 with three save slots, v0.7.11 is v0.7.10 with orders: a Showroom ad handed to the Magic 8-Ball, which then farms for that build, v0.7.12 is v0.7.11 with EQUIP BEST, orders that lock and put on their loot, a queue of orders, and the Overseer, v0.8.0 is v0.7.12 with sixteen places in four themes, twelve new factions and an economy ledger in the career log, v0.8.1 is v0.8.0 with orders for the cat crew and an 8-Ball that crafts what its order lacks, v0.8.2 is v0.8.1 with faction contracts, tempering, feasts, a second band of building levels and one order list for you and the crew, v0.8.3 is v0.8.2 with a smoother Smokehouse and an 8-Ball that lets go of obsolete parts, v0.8.4 is v0.8.3 with one AUTOMATION tab and goal lists for the 8-Ball and the crew, v0.8.5 is v0.8.4 with the flamethrower rebuilt to the layout sheet, v0.8.6 is v0.8.5 with a smoother Smokehouse at hundreds of parts and a smarter 8-Ball, v0.8.7 is v0.8.6 with the MEAT truck: the pig fights from its roof, and the pig, his arms, the tanks and the gun have a new look, v0.8.8 is v0.8.7 with custom orders and order loadouts, and v0.8.9 is v0.8.8 with the balance pass's adopted changes. **BALANCE_REPORT.md** has every number behind it; **BALANCE_LAB.md** the method.
+
+## What's new in v0.9.80 (orders unstuck)
+
+The three fixes from the v0.9.79 logs that needed no decision. The larger change they came out of (one build, improved in place) is in `design-brief-v0979-itemization-autoequip` and is not built.
+
+- **An order goes and opens the map it needs.** When a step of an order drops at a map that is not open, the 8-Ball skipped the step and farmed "better rolls" at the build's home. In the logs that was 436 of 498 runs, for want of one Reels reputation level to open the Food Court. Now opening that map is the order's next job: the reputation, the best threat or the truck engine it takes, by the same plan an OPEN A MAP goal uses. A still or an exotic the build lacks still comes first, and if the map cannot be opened yet it farms rolls as before.
+- **A set piece another order wants is not re-forged.** Two orders that share a set and differ in a lane sent two Bunsen Nozzles to one lane and back in 70 seconds. A piece that another order on the list wants on the lane it has now is left alone.
+- **A deep order starts where its parts drop.** An order that asks for Malevolent parts needs threat 21. Starting six under where the build stops, a build that stopped at 20 to 22 never got there, and the fix in play was START: HIGH (355 runs of about a minute). Now such an order starts at 20, a level under where the parts drop, when the build was last forced home at 22 or deeper. When the build stops short of that, the run starts six under as before and the 8-Ball's run line says "short of threat 21, where the order's parts drop".
+
+### What this does not do
+
+- A build that stops at 22 and starts at 20 still gets short runs. It gets them where the parts drop, without START: HIGH's deaths at the dial's top; it does not make the build stronger. Raising the worn parts is what did that, and that is the next build.
+- Tested by `tests/v0980_test` (21 checks) and the full suite. None of the three was flown in the lab.
 
 ## What's new in v0.9.79 (not busy)
 
@@ -241,74 +254,9 @@ The damage readout is a meter now, the kind a raid has, not a line of text (surv
 - `DpsMeter` (`scripts/ui/dps_meter.gd`) only draws; the numbers are the tally the result screen already used.
 - Tests: `tests/v0971_test` (25 checks).
 
-## What's new in v0.9.70 (four decisions)
-
-The four things v0.9.69 left waiting, as answered in a survey (`survey/four0970`; brief `claude/design-brief-v0970-four-decisions.md`), and a long night in the lab: about 5,200 runs in `tools/balance/night0970.py`, six seeds for what shipped. The lab also found a way two Showroom builds could bring the game to a crawl, which is fixed.
-
-### A fight that crawled (found, fixed)
-
-**Bandolier Thermite and Potluck Hooch could slow a fight to a crawl** past threat 26, in half the seeds I flew: fights the lab finishes in five seconds ran for over two minutes and had to be cut off. Both have carried Napalm with a second fuel since v0.9.67, and the reactions that copy stacks (Inferno, Spatter) copied a share of a mutant's Napalm onto its neighbours, copies included. Copies of copies grew without end: one mutant carried 273,000 stacks.
-
-- **A stack a reaction or a set has copied is not copied again** (Spatter, Inferno, the Isotope arc; Potluck already worked this way).
-- **Stacks that land close together are kept as one lot** (same placer, within 0.1 s), so a long fight no longer tracks tens of thousands of them.
-- The slowest of 1,768 fights now takes 21.5 ms of machine time for a second of fight (no drawing); before, 295, and 18 fights were cut off. The ten test builds average 5.2 (5.4 in v0.9.69).
-
-It moves two ads: Freezer Napalm reads 34.8 (was 36.9), and Bandolier Thermite reads 25.0 on the Showroom's two seeds (was 29.4) and 28.2 on four others. Its v0.9.67 fix had leaned on the runaway. **It is the weakest ad again.**
-
-### Mutations: a boss clause each, and seven new ones
-
-| Mutation | New | Threat gained, six seeds, ten builds |
-|---|---|---|
-| Chilling | a chilled elite or boss bites 20% slower (after a bite that lands) | +0.9 |
-| Spreading | (v0.9.69) one jump always lands on the boss | +0.5 on all 36 builds; five gain 1 or more, none loses 1 |
-| Toxic | a second cloud forms on the boss; clouds burn 4 stacks (was 2) | +0.4 |
-| Marked | a true multiplier, x1.4 (was +25% added to the pile) | +0.4 |
-| Overkill | carries, doubled, to the toughest burning mutant within 300 px | +0.35 |
-| Volatile | an elite or boss in the blast also loses 0.5% of its own health | +0.2 |
-| Pent-Up | with a boss on the field the charge lasts 90 units (was 30) | 0.0 |
-| Backfire | (v0.9.69) | +0.05 |
-| Fixated | untouched, for scale | +1.1 |
-| **Dregs** (new) | the last quarter of a tank hits +80% | +0.6 |
-| **Opportunist** (new) | stacks hit +30% on slowed mutants | +0.15 |
-| **Anvil** (new) | at full Fixated focus every 10th unit lands 4 stacks | +0.5 on top of Fixated |
-| **Primed** (new) | the first 25 units from a full tank hit +60% | 0.0 |
-| **Steady Aim** (new) | after 2 s without firing the next unit lands 12 stacks | 0.0 |
-| **Culling** (new) | a burning mutant under 10% health dies at once | -0.1 |
-| **Deadeye** (new) | the first unit to hit an elite or boss each second lands 4 more stacks | -0.2 |
-
-**The target was about +1, what Fixated is worth. Only Chilling comes close.** The clauses turned five mutations from nothing or a loss into a small gain, and none of them costs a build a point. A second round with every number turned up (four seeds) moved almost none of them, so I shipped the versions that helped a little (Toxic, Marked, Overkill, Dregs, Culling) and left the rest. With bosses off the same mutations are worth more (Fixated +3.8, Deadeye, Dregs and Chilling +1.4), and on T3 and T4 kits less (Chilling +0.8, nothing else over +0.4). The best build with any one mutation holds 38.2, inside the 40 you allowed.
-
-Chilling's first version made Oven Mitts Lard hold 55: slowing every one of a boss's turns stacked with that set's misses. It now slows only after a bite that lands.
-
-### The mechanics nothing gave
-
-- **Seven found a home** as the mutations above (Shatter is Culling, Primer is Primed, Steady aim, Slowed bonus is Opportunist, Deadeye, Anvil, Dregs).
-- **Four are deleted**, code and all: Blood Line, the Backdraft Ring, Afterburner, Blood burns hotter.
-- **Thirteen are kept and listed as unused** (`EffectMechanics.UNUSED`), with a test that they still work and that nothing gives them.
-- None went onto an exotic besides Cracked Open's own change; that part of the answer is not done.
-
-### Cracked Open
-
-A mutant whose armor Thermite breaks is **cracked open for good: it takes 200% more from everything, as a true multiplier**. A boss is cracked open as soon as Thermite has its armor under half. The chain stays (4 links), and each link now shows a spark and the word CRACKED.
-
-On the three kits (six seeds) it holds **30.1 against 28.0 with no exotic**. Forge Blast holds 30.3, Lance 31.0, Tempered 31.6. So it is a real exotic now, level with one of the others and 1 to 1.5 short of the best two. That is not the "level with the others" you asked for; four versions were flown (a boss opened by a jump, at half armor, from the first touch; every mutant at half armor) and none did better without becoming a plain damage bonus.
-
-### Crafting and Refine
-
-- **The Workbench has six more levels, 9 to 14.** Malevolent chance when crafting: 8.5% at level 8 as before, then 14, 22, 32, 44, 58 and **75% at level 14**. The rest shifts from Tuned to Mutated on the way. They cost what second-band levels cost elsewhere (Sprinkles and Scrap, steeply).
-- **Refine's step up to Malevolent has the same line as crafting**: your best threat must be past 21, and the panel says so. Parts that are already Malevolent stay so.
-
-### Checks run
-
-- Six seeds for everything that shipped; the whole suite (109 tests) passes.
-- Saves made by v0.9.67, v0.9.68 and v0.9.69 load and play a fight; their Malevolent parts and mutations are intact.
-- Two unattended careers of 300 runs with the 8-Ball choosing every run and every hand working: no errors.
-- Screenshots of the Workbench's bench page and Refine looked at. The "not yet" note on Refine is covered by a test, not seen on a screen.
-- All 36 ads flown again; the Showroom's figures are from this build.
-
 ## Older releases
 
-Everything before v0.9.70 is in [HISTORY.md](HISTORY.md).
+Everything before v0.9.71 is in [HISTORY.md](HISTORY.md).
 
 ## Opening it
 
