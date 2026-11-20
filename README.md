@@ -1,6 +1,24 @@
-# Malevolent Meat Master: v0.9.78 (tiers in order; v0.9.77 armor first; v0.9.76 where it lasts; v0.9.75 more fixes from the logs; v0.9.74 fixes from the logs; v0.9.73 the Shoggoth remembers; v0.9.72 five pieces; v0.9.71 the damage meter; v0.9.70 four decisions; v0.9.69 the open items; v0.9.68 the mutation audit; v0.9.67 the under performers; v0.9.66 the five channels; v0.9.65 the damage audit; v0.9.64 the Shoggoth plays reactions; v0.9.63 the big rework: a 1080 field, waves in five settings, bites in turn; fuel icons, the clear-out, show more, a stash you can search, behaviors on exotics, scrap steel and copper, new icons and frames, the 8-BALL tab, cat high fives from scratch, the cats redrawn, the 8-Ball's instructions, orders that ask for rolls, the loot filter as rules, the mutants recast, new mutants, everything on screen, bug fixes, any screen size, a quicker Rust Flats, a rebuilt flamethrower, a smoker that keeps going, locks and a loot filter, clearer part lists, fire that fills the cone, sets in any slot, heat to manage, the cat crew, a debug log, career logs, Shoggoth Remote Control, the guide, LIVE ULTRA fire, a chef cat, VSync and a frame limit, Craft and Refine tabs, the Magic 8-Ball, a BALANCE menu, exotic parts, the Showroom, save slots, orders for the 8-Ball, equip best, order queues, the Overseer, sixteen places and twelve new factions, an economy ledger, crew orders and crafting for the order, contracts, tempering and feasts, a smoother Smokehouse, one AUTOMATION tab with goal lists, a flamethrower rebuilt to the layout sheet, a performance pass, the MEAT truck, custom orders, the balance pass, sixty Showroom ads, layout fixes, mutations, mixed sets and LOCK ALL, map bosses, fuel reactions, dropdowns that stay open, new automation goals, fewer moving parts, everything on screen, itemization, the economy defaults, a list for every cat, contracts every five minutes, the balance check, favor re-rolls, the bug sweep, the audit's housekeeping, one button a job, the hands, tidied, the flame, the first hour, a new truck, the small hud, the bug hunt, the parts, the fight, the meat, the yard, the climb, the cats, the sweep, the second sweep, the fifth tier, the flare-up, the itemization build, the hands, punched up, and eight sets outside the styles)
+# Malevolent Meat Master: v0.9.79 (not busy; v0.9.78 tiers in order; v0.9.77 armor first; v0.9.76 where it lasts; v0.9.75 more fixes from the logs; v0.9.74 fixes from the logs; v0.9.73 the Shoggoth remembers; v0.9.72 five pieces; v0.9.71 the damage meter; v0.9.70 four decisions; v0.9.69 the open items; v0.9.68 the mutation audit; v0.9.67 the under performers; v0.9.66 the five channels; v0.9.65 the damage audit; v0.9.64 the Shoggoth plays reactions; v0.9.63 the big rework: a 1080 field, waves in five settings, bites in turn; fuel icons, the clear-out, show more, a stash you can search, behaviors on exotics, scrap steel and copper, new icons and frames, the 8-BALL tab, cat high fives from scratch, the cats redrawn, the 8-Ball's instructions, orders that ask for rolls, the loot filter as rules, the mutants recast, new mutants, everything on screen, bug fixes, any screen size, a quicker Rust Flats, a rebuilt flamethrower, a smoker that keeps going, locks and a loot filter, clearer part lists, fire that fills the cone, sets in any slot, heat to manage, the cat crew, a debug log, career logs, Shoggoth Remote Control, the guide, LIVE ULTRA fire, a chef cat, VSync and a frame limit, Craft and Refine tabs, the Magic 8-Ball, a BALANCE menu, exotic parts, the Showroom, save slots, orders for the 8-Ball, equip best, order queues, the Overseer, sixteen places and twelve new factions, an economy ledger, crew orders and crafting for the order, contracts, tempering and feasts, a smoother Smokehouse, one AUTOMATION tab with goal lists, a flamethrower rebuilt to the layout sheet, a performance pass, the MEAT truck, custom orders, the balance pass, sixty Showroom ads, layout fixes, mutations, mixed sets and LOCK ALL, map bosses, fuel reactions, dropdowns that stay open, new automation goals, fewer moving parts, everything on screen, itemization, the economy defaults, a list for every cat, contracts every five minutes, the balance check, favor re-rolls, the bug sweep, the audit's housekeeping, one button a job, the hands, tidied, the flame, the first hour, a new truck, the small hud, the bug hunt, the parts, the fight, the meat, the yard, the climb, the cats, the sweep, the second sweep, the fifth tier, the flare-up, the itemization build, the hands, punched up, and eight sets outside the styles)
 
 The sixth build of the pig-with-a-flamethrower extraction game. It is v0.5 (live fire) with a full balance pass and an FPS counter. v0.6.1 is v0.6 with one map change, v0.6.2 is v0.6.1 after a bug pass, v0.6.3 is v0.6.2 with screen-size options, v0.6.4 is v0.6.3 with a quicker Rust Flats climb, v0.6.5 is v0.6.4 with the flamethrower's look rebuilt, v0.6.6 is v0.6.5 with a smoker that also smokes between runs, v0.6.7 is v0.6.6 with part locks, stash filters, mass scrapping and a loot filter, v0.6.8 is v0.6.7 with part lists that show whole names and colour parts by tier, v0.6.9 is v0.6.8 with live fire that fills wide cones, v0.6.10 is v0.6.9 with sets that roll in any slot, heat you have to manage, a cat for every resource and a Tab fix, v0.7.0 is v0.6.10 with the cat crew, v0.7.1 is v0.7.0 with a debug log, v0.7.2 is v0.7.1 with career logs and a stronger loot filter, v0.7.3 is v0.7.2 with Shoggoth Remote Control (the pig can play itself), v0.7.4 is v0.7.3 with the guide (the wiki, in the game and on the download page), v0.7.5 is v0.7.4 with LIVE ULTRA fire, a chef cat and a shorter result screen, v0.7.6 is v0.7.5 with VSync and a frame limit in Settings, v0.7.7 is v0.7.6 with Craft and Refine tabs, the Magic 8-Ball, reputation from fighting, a market glut, fewer but tougher mutants, a START THREAT dial and a BALANCE menu, v0.7.8 is v0.7.7 with sets, affixes and mutations on every fuel and 168 exotic parts, v0.7.9 is v0.7.8 with the SHOWROOM, a tab of tongue-in-cheek flamethrower ads that are really the lab's tested builds, v0.7.10 is v0.7.9 with three save slots, v0.7.11 is v0.7.10 with orders: a Showroom ad handed to the Magic 8-Ball, which then farms for that build, v0.7.12 is v0.7.11 with EQUIP BEST, orders that lock and put on their loot, a queue of orders, and the Overseer, v0.8.0 is v0.7.12 with sixteen places in four themes, twelve new factions and an economy ledger in the career log, v0.8.1 is v0.8.0 with orders for the cat crew and an 8-Ball that crafts what its order lacks, v0.8.2 is v0.8.1 with faction contracts, tempering, feasts, a second band of building levels and one order list for you and the crew, v0.8.3 is v0.8.2 with a smoother Smokehouse and an 8-Ball that lets go of obsolete parts, v0.8.4 is v0.8.3 with one AUTOMATION tab and goal lists for the 8-Ball and the crew, v0.8.5 is v0.8.4 with the flamethrower rebuilt to the layout sheet, v0.8.6 is v0.8.5 with a smoother Smokehouse at hundreds of parts and a smarter 8-Ball, v0.8.7 is v0.8.6 with the MEAT truck: the pig fights from its roof, and the pig, his arms, the tanks and the gun have a new look, v0.8.8 is v0.8.7 with custom orders and order loadouts, and v0.8.9 is v0.8.8 with the balance pass's adopted changes. **BALANCE_REPORT.md** has every number behind it; **BALANCE_LAB.md** the method.
+
+## What's new in v0.9.79 (not busy)
+
+Your find (a tooltip on screen makes the 8-Ball wait), and two things from the v0.9.78 logs.
+
+- **A tooltip no longer holds the 8-Ball.** Its countdown waits while you type or have a drop-down list open. The engine shows a tooltip as a pop-up too, and any pop-up counted: with the pointer resting on anything that has a tooltip (most of the hub), FIGHT read "8-BALL WAITS: YOU'RE BUSY" for as long as it stayed there. Typing, an open list and any other pop-up still hold it. Checked against a real engine tooltip under a display, not only a stand-in.
+- **Armor comes out of THE HANDS KEEP.** v0.9.77's armor first waited until you had the price over THE HANDS KEEP, and that is 5,000 on a new truck. In the logs the pig flew 64 runs and 4h25m bare after a new truck, with 694 Sprinkles on hand an hour in and 3,179 at four hours; the poncho (180) was bought once it had 5,180, and the vest (420) 33 runs after that. That rule was my mistake. Now the 8-Ball buys the next armor as soon as you have its price, whatever the hands keep and whatever a list step is saving for.
+- **A pig that keeps dying at the same place gets more careful runs each time.** After a death the Shoggoth leaves 1.5 levels under where the pig died for 2 runs, then tries again. In the logs a bare pig at the Sewer Delta died at threat 10 to 11, flew two careful runs, and died again: 14 deaths in runs 50 to 94, eight of them exactly two runs after the last. Now it is 2 careful runs, then 4, 8 and 16 each time it dies there again with that build, until an ordinary run comes home from as deep as it died.
+
+### The v0.9.78 logs (42 minutes and 18 runs; then a new truck, 11h26m and 157 runs)
+
+- No script errors in either.
+- First session: 18 runs, none died.
+- After the new truck: 135 out, 20 died, 2 abandoned. 19 of the 20 deaths came in the first 97 runs, with no armor or only the poncho; 1 in the 60 runs after.
+- Runs lasted a median 3m55s; 3 of 157 were under 90 seconds. The wait between runs was a median 16 s and never over 49 s, so the tooltip hold does not show in these logs (the log does not record it).
+- Hitches: 12 in the first session's 18 runs (frames of 130 to 150 ms mid-run, with a 345-part stash), 9 in the second's 157. Not chased down yet.
+- Not tested in the lab: the doubled careful runs (tests only).
+- Tests: `tests/v0979_test` (16 checks; 18 under a display).
 
 ## What's new in v0.9.78 (tiers in order)
 
@@ -288,54 +306,9 @@ On the three kits (six seeds) it holds **30.1 against 28.0 with no exotic**. For
 - Screenshots of the Workbench's bench page and Refine looked at. The "not yet" note on Refine is covered by a test, not seen on a screen.
 - All 36 ads flown again; the Showroom's figures are from this build.
 
-## What's new in v0.9.69 (the open items)
-
-Balance and art are parked. This release works through everything else that was open, as answered in a survey (`survey/open0969`; the brief is `claude/design-brief-v0969-open-items.md` in the project). The measurements are in `tools/balance/open0969.py` (about 620 runs) and written up in `claude/reports-v0969-open-items.md`.
-
-### The result screen
-
-- **DAMAGE** now splits burning stacks by who placed them: gun stacks, set stacks, exotic stacks, reaction stacks, gear stacks, spread stacks. At most five channels are named; the rest is OTHER.
-- **ON BOSSES**, a second line: what the bosses took, by the same channels.
-- A channel and its number no longer part at the end of a line. I looked at the screen with a short, a long and the longest possible line (`dev/result_shot.tscn`); all fit.
-
-### Crafting
-
-**The Workbench crafts nothing above Mutated until your best threat is past 21**, the same line salvage has always had. Crafting had no line at all, so a high Workbench rolled Malevolent parts long before one could drop. It covers parts, set pieces and exotics, and the bench's odds page shows it. Refine's quality-up to Malevolent is **not** gated; that is a question for you.
-
-### Three rules
-
-- **Backfire** goes off when you let go of the trigger at 70% heat or hotter (once every 3 s), not on a lockout, and blasts 12 stacks (was 3). In the lab it is worth 0 to +3 where it cost 3.3.
-- **Spreading**: with a boss on the field one of its two jumps always lands on the boss, however far away. On five finished builds it went from -0.1 to +1.5 on average (Hellmouth Napalm +6.2, Freezer Napalm +3.4, the other three -0.3 to -0.9; two seeds).
-- **Cracked Open** is the chain reaction the survey chose: a break jumps to the weakest armor in reach and breaks it the same way, up to 4 in a row; a boss's armor loses 15% and stops it. The 30% crack of v0.9.68 is gone. **It still does not reach the other Thermite exotics**: 2, 4 and 8 links all landed within 0.4 of no chain at all on three kits (four seeds). Breaking armor in the crowd does not decide a run. One build wears it, Whole Hog Thermite (I said none did; that was wrong).
-
-The other six mutations are unchanged. The survey asked for a boss clause on each; I stopped at the two the survey spelled out, because each of the rest is a design choice. Proposals are in the reports doc.
-
-### The Showroom
-
-- **New copy**: every set's pitch rewritten against the set as it is now (Meltdown's and Last Call's described rules they no longer have), and new taglines for the 20 exotics the ads use.
-- Each ad says **how its damage lands in the lab** ("gun stacks 62%, reactions 38%") and **how to fire it**.
-- Growing the pool to about 60 needs the build search, so it waits for balance.
-
-### Cleanup
-
-- **The test that always failed** (v0711) was wrong, not the game: it ordered a build that was retired into another, whose stills and blueprints the 8-Ball rightly goes for before it buys a pick.
-- **`tools/run_tests.sh`** runs the suite four at a time with each test in its own user folder. That covers the tests that failed only side by side; one of them also timed real seconds and is now tolerant of a loaded machine. The whole suite passes: 108 ran, none failed.
-- 239 lab result files from before v0.9.60 moved to `tools/balance/results/archive/`.
-- This README keeps the last ten releases; the rest is in `HISTORY.md`.
-- The lab's ledger and channel dial stay in the game's scripts, marked, with a test that they do nothing in a real fight.
-- A stale comment said tempering was T4 only (it is T4 and T5).
-
-### What the measurements said (nothing was changed for these)
-
-- **The Saddle Tank** is on 26 of the 36 builds and is level for 19 of them (within 1.5 of a Rack). It costs a lot on five: both Oven Mitts builds (+14), Hellmouth Napalm (+5 on a Rack, +14 on a Carousel), Nutcracker Ion (+4), Deep Fryer Fryer (+4). The cause is one thing: **one mount means no fuel reactions at all**, and those five carry a second fuel that reacts well with the first. It is better than a Rack on two (Freezer Napalm, Hellmouth Hooch).
-- **The Carousel at about 70** was that test's own boss rule (a cooked boss missing two bites in three). With the set as shipped it is 44. No bug.
-- **The game before T5**, a plain kit with no set, keystone or exotic: the starter gun holds 6.4 and never kills the first boss (it comes at threat 5). T1 holds 9.7, T2 12.0, T3 12.3 to 13.2, T4 14.6 to 17.2, a perfect T4 17.5. The unlock lines are T2 at 6, T3 at 12, T4 at 16, T5 at 24. A plain T2 kit only just reaches T3's line, a plain T3 kit does not reach T4's from a cold start (it does from its usual head start), and nothing plain reaches 24: T5 needs a real build.
-- **Three ways of firing** (as now, trigger down whenever heat allows, saving fuel and heat for bosses) held 32.1, 32.1 and 32.1 across all 36 builds; a hotter trigger held 31.8. The time spent firing barely moved (38 to 40%), so the knobs I had did not really change how much it fires: heat, fuel and targets decide that. The Shoggoth learns nothing new from this.
-- **Automation** is one tab now (8-BALL: instructions, orders, loot filters, runs, the crew, workshop, kitchen, the Overseer, log). The truck call conditions show in two places (that tab and the fight's TRUCK CALL button) and are the same setting. I found nothing still split, reading the code; I have not played it.
-
 ## Older releases
 
-Everything before v0.9.69 is in [HISTORY.md](HISTORY.md).
+Everything before v0.9.70 is in [HISTORY.md](HISTORY.md).
 
 ## Opening it
 

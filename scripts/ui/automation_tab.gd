@@ -779,7 +779,7 @@ func _hands_side() -> void:
 		_small(kit, "HELD FOR THE 8-BALL'S NEXT STEP (THE OVERSEER LEAVES IT): %s." % ", ".join(PackedStringArray(held)), UITheme.CASH).name = "HeldLine"
 	if G.eb_armor_floor() > 0:                                # v0.9.77: armor first
 		var an: Dictionary = ItemDB.ARMORS[G.eb_armor_next()]
-		_small(kit, "ARMOR FIRST: THE 8-BALL BUYS THE %s (%s) BEFORE ITS NEXT RUN ONCE YOU HAVE IT. UNTIL THEN THE OVERSEER AND THE 8-BALL'S CRAFTING LEAVE THAT MUCH ALONE." % [String(an["name"]).to_upper(), UITheme.money(float(an["cost"]))], UITheme.CASH).name = "ArmorLine"
+		_small(kit, "ARMOR FIRST: THE 8-BALL BUYS THE %s (%s) BEFORE ITS NEXT RUN ONCE YOU HAVE IT, OUT OF THE HANDS KEEP TOO." % [String(an["name"]).to_upper(), UITheme.money(float(an["cost"]))], UITheme.CASH).name = "ArmorLine"
 	_away_card(kit)
 	var tabs := HFlowContainer.new()
 	tabs.name = "Sections"

@@ -37,11 +37,11 @@ func _ready() -> void:
 	var got: Array = G.eightball_armor()
 	check(got == ["Bottlecap Poncho"] and G.armor_id == "armor_poncho" and G.cash == 0 and G.owned_armors.has("armor_poncho"), "180: bought and worn (%s)" % str(got))
 	check(G.eb_armor_next() == "armor_hubcap" and G.eb_armor_floor() == 420, "then the Hubcap Vest's 420 is held")
-	G.keep_cash = 100
-	G.cash = 519
-	check(G.eb_armor_floor() == 520 and G.eightball_armor().is_empty(), "THE HANDS KEEP 100: at 519 it waits")
-	G.cash = 520
-	check(G.eightball_armor() == ["Hubcap Vest"] and G.cash == 100 and G.armor_id == "armor_hubcap", "at 520 it buys, and the 100 stays")
+	G.keep_cash = 5000                        # v0.9.79: THE HANDS KEEP (5,000 on a new truck) does not hold armor back
+	G.cash = 419
+	check(G.eb_armor_floor() == 420 and G.eightball_armor().is_empty(), "THE HANDS KEEP 5,000, 419 on hand: it waits for the price, no more")
+	G.cash = 420
+	check(G.eightball_armor() == ["Hubcap Vest"] and G.cash == 0 and G.armor_id == "armor_hubcap", "at 420 it buys, out of what the hands keep")
 	G.keep_cash = 0
 	G.cash = 5000
 	got = G.eightball_armor()

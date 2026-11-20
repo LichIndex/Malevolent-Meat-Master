@@ -423,11 +423,12 @@ static var REMOTE_BOSS_MARGIN := 14.0   # it judges a boss fight when the pig ha
 ##  - It remembers how fast this build burns a boss (in the kit's own terms: each pool over the best fuel it has for it)
 ##    and leaves a boss fight it would need more than REMOTE_BOSS_SAFETY of the pig's remaining time to win.
 ##  - With no boss on the field it leaves when the pig is REMOTE_CROWD_HEARTS hearts down from full (the crowd is winning).
-##  - After a death it leaves REMOTE_DEATH_BACKOFF levels under where it died, for the next REMOTE_DEATH_RUNS runs there with that build.
+##  - After a death it leaves REMOTE_DEATH_BACKOFF levels under where it died, for the next REMOTE_DEATH_RUNS runs there with that build (twice as many each time it dies there again).
 static var REMOTE_BOSS_SAFETY := 0.6
 static var REMOTE_CROWD_HEARTS := 3
 static var REMOTE_DEATH_BACKOFF := 1.5
 const REMOTE_DEATH_RUNS := 2
+const REMOTE_DEATH_RUNS_MAX := 16       # v0.9.79: it doubles each time the pig dies there again, up to this
 const REMOTE_MEMORY := 24               # builds it remembers
 ## v0.9.76: an 8-Ball run starts this many seconds of threat under where the build it wears stops (as the Shoggoth
 ## remembers it), so a run lasts about that long. It was your best there minus START_THREAT_GAP, whatever you wore:

@@ -333,9 +333,17 @@ func eb_waiting() -> bool:
 	if fo is LineEdit or fo is TextEdit:
 		return true
 	for w in get_viewport().get_embedded_subwindows():
-		if w is Popup and w.visible:
+		# v0.9.79: not a tooltip. The engine shows one as a pop-up too, so the pointer resting on anything with a
+		# tooltip (most of the hub) held the 8-Ball for as long as it stayed there.
+		if w is Popup and w.visible and not _is_tooltip(w):
 			return true
 	return false
+
+
+## The engine's tooltip pop-up: a PopupPanel themed "TooltipPanel", that takes no focus and lets the pointer through.
+static func _is_tooltip(w: Window) -> bool:
+	return w is PopupPanel and ((w as PopupPanel).theme_type_variation == &"TooltipPanel"
+		or (w.get_flag(Window.FLAG_NO_FOCUS) and w.get_flag(Window.FLAG_MOUSE_PASSTHROUGH)))
 
 
 ## The 8-Ball's next run, now (the countdown's end, or FIGHT pressed while it counts).

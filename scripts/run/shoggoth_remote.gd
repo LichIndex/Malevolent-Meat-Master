@@ -271,7 +271,7 @@ func _close() -> void:
 		GameState.shog_died(run.lo, run.dest_id, run.threat)
 		GameState.shog_held(run.lo, run.dest_id, run.threat, true, true, t_on)
 	elif run.state == RunController.State.EXTRACTED:
-		GameState.shog_home(run.lo, run.dest_id)
+		GameState.shog_home(run.lo, run.dest_id, run.threat)
 		# v0.9.76: a truck it called for the pig's sake says where the build stops; one called at a threat only that it lasts that far
 		GameState.shog_held(run.lo, run.dest_id, called_threat if called_threat > 0.0 else run.threat, called != "" and not called.begins_with("threat"), false,
 				INF if called.begins_with("a boss") else called_at)       # (a boss it met on the way in says nothing of how it holds the crowd)

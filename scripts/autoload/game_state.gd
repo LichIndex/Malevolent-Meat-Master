@@ -11,7 +11,7 @@ signal wallet_changed                # v0.8.3: only amounts changed (Sprinkles, 
 signal notify(text: String, color: Color)
 signal cat_fived(res: Dictionary)          # v0.9.7: the High-Five Machine high-fived a cat
 
-const SAVE_PATH := "user://meatmaster_v0978_save.json"
+const SAVE_PATH := "user://meatmaster_v0979_save.json"
 ## v0.7.10: three save slots. Slot 1 is SAVE_PATH; slots 2 and 3 add "_2" and "_3" before ".json"
 ## (slot_path). The slot last played is remembered in Settings (save_slot).
 const SLOT_COUNT := 3
@@ -563,6 +563,7 @@ func _set_aside(path: String) -> String:
 ## Saves from earlier versions, newest first: label, user folder, file, save version.
 ## Each version keeps its own user folder, so playing one never touches another.
 const OLD_SAVES := [
+	["v0.9.78", "MalevolentMeatMaster_v0978", "meatmaster_v0978_save.json", 3, 3],
 	["v0.9.77", "MalevolentMeatMaster_v0977", "meatmaster_v0977_save.json", 3, 3],
 	["v0.9.76", "MalevolentMeatMaster_v0976", "meatmaster_v0976_save.json", 3, 3],
 	["v0.9.75", "MalevolentMeatMaster_v0975", "meatmaster_v0975_save.json", 3, 3],
@@ -1126,7 +1127,7 @@ func _load_data(d: Dictionary) -> bool:
 				for dk in d0:
 					var dv = d0[dk]
 					if dv is Array and dv.size() >= 2:
-						died[str(dk)] = [float(dv[0]), int(dv[1])]
+						died[str(dk)] = [float(dv[0]), int(dv[1]), int(dv[2]) if dv.size() >= 3 else 0]      # v0.9.79: + deaths in a row there
 			var hold := {}                       # v0.9.76
 			var h0 = e0.get("hold", {})          # (a v0.9.73 save has none)
 			if h0 is Dictionary:
@@ -9459,12 +9460,17 @@ func shog_learn(lo: Dictionary, rate: float, won: bool) -> void:
 
 
 ## v0.9.73: the pig died with the Shoggoth driving: for the next runs there with this build it leaves under that threat.
+## v0.9.79: for twice as many each time it dies there again (2, 4, 8, up to REMOTE_DEATH_RUNS_MAX), until an
+## ordinary run comes home from as deep as it died. It was always 2: a pig that could not live there died, flew two
+## careful runs and died again: 14 deaths in 45 runs of a session.
 func shog_died(lo: Dictionary, dest: String, threat: float) -> void:
 	var e := _shog_entry(lo, true)
 	_shog_at += 1
 	e["at"] = _shog_at
 	var was: Array = e["died"].get(dest, [])
-	e["died"][dest] = [minf(threat, float(was[0])) if was.size() >= 2 and int(was[1]) > 0 else threat, Balance.REMOTE_DEATH_RUNS]
+	var streak := (int(was[2]) if was.size() >= 3 else 0) + 1
+	var runs := mini(Balance.REMOTE_DEATH_RUNS << mini(streak - 1, 8), Balance.REMOTE_DEATH_RUNS_MAX)
+	e["died"][dest] = [minf(threat, float(was[0])) if was.size() >= 2 and int(was[1]) > 0 else threat, runs, streak]
 
 
 ## The threat it leaves at after a death there (0: no such memory).
@@ -9476,12 +9482,15 @@ func shog_cap(lo: Dictionary, dest: String) -> float:
 	return maxf(2.0, float(d[0]) - Balance.REMOTE_DEATH_BACKOFF)
 
 
-## A run with the Shoggoth driving came home from there: one of the careful runs is used up.
-func shog_home(lo: Dictionary, dest: String) -> void:
+## A run with the Shoggoth driving came home from there (at that threat): one of the careful runs is used up. An
+## ordinary run home from as deep as it died says the build lives there now: the next death starts from 2 again.
+func shog_home(lo: Dictionary, dest: String, threat := 0.0) -> void:
 	var e := _shog_entry(lo)
 	var d: Array = (e.get("died", {}) as Dictionary).get(dest, [])
 	if d.size() >= 2 and int(d[1]) > 0:
 		d[1] = int(d[1]) - 1
+	elif d.size() >= 3 and threat >= float(d[0]):
+		d[2] = 0
 
 
 ## v0.9.76: how deep this build lasts there with the Shoggoth driving, for where the 8-Ball starts its runs. A run
@@ -12561,21 +12570,23 @@ func eb_armor_next() -> String:
 
 
 ## What the Overseer, the chef and the 8-Ball's own crafting and picks leave alone while the 8-Ball is on and
-## there is armor to buy: its price over THE HANDS KEEP (0 otherwise).
+## there is armor to buy: its price (0 otherwise). (THE HANDS KEEP is usually more, and then nothing changes.)
 func eb_armor_floor() -> int:
 	if not eightball_on():
 		return 0
 	var nxt := eb_armor_next()
-	return (int(ItemDB.ARMORS[nxt]["cost"]) + keep_cash) if nxt != "" else 0
+	return int(ItemDB.ARMORS[nxt]["cost"]) if nxt != "" else 0
 
 
-## Before an 8-Ball run: buy every armor step it can pay for (THE HANDS KEEP stays), and put on the best you own.
+## Before an 8-Ball run: buy every armor step it can pay for (out of THE HANDS KEEP too), and put on the best you own.
 ## Returns the names of what it bought.
 func eightball_armor() -> Array:
 	var got := []
 	while true:
 		var nxt := eb_armor_next()
-		if nxt == "" or cash - int(ItemDB.ARMORS[nxt]["cost"]) < keep_cash or not pay({"cash": int(ItemDB.ARMORS[nxt]["cost"])}, "armor"):
+		# v0.9.79: THE HANDS KEEP does not hold armor back. It is 5,000 on a new truck: with v0.9.77's rule a pig
+		# flew 64 runs and 4h25m with no armor, with 3,179 Sprinkles in hand at one point.
+		if nxt == "" or cash < int(ItemDB.ARMORS[nxt]["cost"]) or not pay({"cash": int(ItemDB.ARMORS[nxt]["cost"])}, "armor"):
 			break
 		owned_armors.append(nxt)
 		got.append(String(ItemDB.ARMORS[nxt]["name"]))
