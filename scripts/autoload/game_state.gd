@@ -11,7 +11,7 @@ signal wallet_changed                # v0.8.3: only amounts changed (Sprinkles, 
 signal notify(text: String, color: Color)
 signal cat_fived(res: Dictionary)          # v0.9.7: the High-Five Machine high-fived a cat
 
-const SAVE_PATH := "user://meatmaster_v0980_save.json"
+const SAVE_PATH := "user://meatmaster_v0981_save.json"
 ## v0.7.10: three save slots. Slot 1 is SAVE_PATH; slots 2 and 3 add "_2" and "_3" before ".json"
 ## (slot_path). The slot last played is remembered in Settings (save_slot).
 const SLOT_COUNT := 3
@@ -142,6 +142,16 @@ var remote_hurt: int:                 # v0.9.38's one HP number: now remote_call
 ## was); "power" the most power; "place" the most power and the fuels for the place about to be fought;
 ## "build:<ad id>" a Showroom build; "loadout:<name>" a saved loadout.
 var equip_mode := "order"
+## v0.9.81: what the hands may do to the kit you wear. "off": nothing automatic touches it. "place": the 8-Ball
+## raises the parts you wear and never changes which part is in a slot. "swap": that, and it puts on MY BUILD's
+## pieces and a better copy of a piece you wear. A new truck starts on "swap"; a save from before starts "off".
+var kit_hands := "swap"
+const KIT_HANDS := ["off", "place", "swap"]
+const KIT_HANDS_NAMES := {"off": "OFF", "place": "IMPROVE IN PLACE", "swap": "IMPROVE AND SWAP"}
+const IMPROVE_PER_GO := 16               # steps a go (before and after an 8-Ball run)
+var kit_undo := {}                       # the hands' last change to the kit, for UNDO (not saved)
+var _batch := 0                          # > 0: _commit waits (one save for many steps)
+var _batch_dirty := false
 var remote_truck := -1.0             # when it starts the truck: -1 AUTO, 0 only when hurt, N at threat N
 
 # v0.7.5: the chef cat (Production > Kitchen > CHEF): brews and sauces for a cut of meat sales
@@ -430,6 +440,8 @@ func _reset_state() -> void:
 	remote_on = false
 	remote_truck = -1.0
 	equip_mode = "order"
+	kit_hands = "swap"
+	kit_undo = {}
 	remote_call = {"any": false, "hp": true, "hp_at": Balance.REMOTE_HURT_HP, "armor": false, "armor_at": 0, "boss": true, "crowd": true, "crowd_at": Balance.REMOTE_CROWD_HEARTS}
 	shog_mem = {}
 	_shog_at = 0
@@ -487,7 +499,7 @@ func save_game() -> void:
 		"crew": crew, "next_crew_id": next_crew_id,
 		"remote_on": remote_on, "remote_truck": remote_truck, "remote_hurt": remote_hurt, "remote_call": remote_call, "shog_mem": shog_mem, "equip_mode": equip_mode,
 		"chef": chef, "chef_acc": _chef_acc, "sale_acc": _sale_acc,
-		"eightball": eightball, "start_dial": start_dial, "run_mutator": run_mutator,
+		"eightball": eightball, "kit_hands": kit_hands, "start_dial": start_dial, "run_mutator": run_mutator,
 		"favor": favor, "exotic_blueprints": exotic_blueprints, "exo_mats": exo_mats, "affix_ver": AFFIX_VER, "econ_ver": ECON_VER, "meat_farm": meat_farm,
 		"overseer": overseer, "ledger": ledger,
 		"flux": flux, "contracts": contracts, "feast": feast, "feast_auto": feast_auto,
@@ -563,6 +575,7 @@ func _set_aside(path: String) -> String:
 ## Saves from earlier versions, newest first: label, user folder, file, save version.
 ## Each version keeps its own user folder, so playing one never touches another.
 const OLD_SAVES := [
+	["v0.9.80", "MalevolentMeatMaster_v0980", "meatmaster_v0980_save.json", 3, 3],
 	["v0.9.79", "MalevolentMeatMaster_v0979", "meatmaster_v0979_save.json", 3, 3],
 	["v0.9.78", "MalevolentMeatMaster_v0978", "meatmaster_v0978_save.json", 3, 3],
 	["v0.9.77", "MalevolentMeatMaster_v0977", "meatmaster_v0977_save.json", 3, 3],
@@ -1112,6 +1125,7 @@ func _load_data(d: Dictionary) -> bool:
 	remote_truck = clampf(float(d.get("remote_truck", -1.0)), -1.0, 99.0)
 	remote_hurt = int(d.get("remote_hurt", Balance.REMOTE_HURT_HP)) if REMOTE_HURTS.has(int(d.get("remote_hurt", Balance.REMOTE_HURT_HP))) else Balance.REMOTE_HURT_HP
 	equip_mode = str(d.get("equip_mode", "order"))
+	kit_hands = str(d.get("kit_hands", "")) if KIT_HANDS.has(str(d.get("kit_hands", ""))) else "off"      # v0.9.81: a save from before: OFF
 	# v0.9.63: the four call conditions (an older save had only the HP number)
 	remote_call = {"any": false, "hp": true, "hp_at": int(remote_call["hp_at"]), "armor": false, "armor_at": 0, "boss": true, "crowd": true, "crowd_at": Balance.REMOTE_CROWD_HEARTS}
 	shog_mem = {}                        # v0.9.73
@@ -5308,8 +5322,9 @@ func eightball_start() -> String:
 		_owner_call(int(o["for"]), func(): return eightball_craft(ad))
 		_owner_call(int(o["for"]), func(): return temper_for_order(ad))      # v0.9.47
 	var w := wear_order()                         # v0.9.38: only the build marked WEAR is ever put on
-	if not w.is_empty() and not order_worn(w):
-		equip_order(w)
+	improve_kit()                                 # v0.9.81: the parts you wear, raised; then MY BUILD's pieces, if the hands may swap
+	if not w.is_empty():
+		hands_dress()
 		eightball_armor()                         # (a saved build may carry the armor it was saved in)
 	# v0.9.74: the career's run number, as the RUN lines have it (it was the 8-Ball's own count).
 	# v0.9.75: that comment sat inside the line and swallowed two of its five arguments: an error on every 8-Ball run.
@@ -5331,9 +5346,7 @@ func wear_order() -> Dictionary:
 			if goal_kind(o) == "gear" and int(o.get("for", 0)) == 0 and String(o.get("ad", "")) == id:
 				return o
 		return {}
-	if bool(eightball.get("auto_equip", false)):
-		return eightball_order()
-	return {}
+	return {}                                         # (v0.9.81: EQUIP BEST AFTER EACH RUN is gone: an old save's first build is marked on load)
 
 
 func is_wear_order(o: Dictionary) -> bool:
@@ -5351,10 +5364,8 @@ func set_wear(ad_id: String) -> void:
 		equip_mode = "build:" + ad_id
 	elif equip_mode.begins_with("build:"):
 		equip_mode = "order"
-	_note("EIGHTBALL", ("WEAR: %s" % String(BuildAds.get_ad(ad_id).get("product", ad_id))) if ad_id != "" else "WEAR: no build (the kit is yours)")
-	var w := wear_order()
-	if not w.is_empty():
-		equip_order(w)
+	_note("EIGHTBALL", ("MY BUILD: %s" % String(BuildAds.get_ad(ad_id).get("product", ad_id))) if ad_id != "" else "MY BUILD: none")
+	hands_dress()                                     # v0.9.81: only when the hands may swap (it put the kit on at once, whatever)
 	_commit()
 
 
@@ -5368,6 +5379,410 @@ func order_worn(o: Dictionary) -> bool:
 		if int(eq.get(slot, 0)) != int(equipped.get(slot, 0)):
 			return false
 	return true
+
+
+
+# ======================================================================= v0.9.81: one build, improved in place
+## MY BUILD: the one build on the 8-Ball's list that is yours ({} with none marked). The mark was WEAR.
+func my_build() -> Dictionary:
+	var w := wear_order()
+	return BuildAds.get_ad(String(w.get("ad", ""))) if not w.is_empty() else {}
+
+
+func set_kit_hands(id: String) -> void:
+	if not KIT_HANDS.has(id) or id == kit_hands:
+		return
+	kit_hands = id
+	_note("EQUIP", "the hands and the kit: " + String(KIT_HANDS_NAMES[id]))
+	_commit()
+
+
+## An old save: the build marked WEAR is MY BUILD; with none, the first build on the list. The switch starts OFF
+## (nothing changes until you turn it on). EQUIP BEST AFTER EACH RUN is gone.
+func _my_build_from_save() -> void:
+	if eightball.is_empty():
+		return
+	eightball["auto_equip"] = false
+	var id := String(eightball.get("wear", ""))
+	for o in eightball.get("orders", []):
+		if o is Dictionary and goal_kind(o) == "gear" and int(o.get("for", 0)) == 0:
+			if id == "":
+				id = String(o.get("ad", ""))
+			if String(o.get("ad", "")) == id:
+				eightball["wear"] = id
+				return
+	eightball["wear"] = ""
+
+
+## How far along a part is, for "the weakest first": tier, the half-step, quality, temper.
+func part_level(it: Dictionary) -> int:
+	return item_tier(it) * 100 + (50 if item_plus(it) else 0) + int(it.get("quality", 0)) * 10 + temper_level(it)
+
+
+## The next thing to do to a part, {kind, cost, ...} ({} when there is nothing). In order: its lane (the one
+## MY BUILD names for the slot), a tier, the half-step, a quality, an affix MY BUILD asks for (a reroll), an affix's
+## roll (optimize), temper. top_only: tier, half-step, quality and temper (BRING TO TOP). skip_reroll: uids that
+## have had their reroll this go.
+func raise_step(it: Dictionary, ad: Dictionary = {}, top_only := false, skip_reroll: Dictionary = {}) -> Dictionary:
+	if it.is_empty():
+		return {}
+	var slot := item_slot(it)
+	var special := _is_keystone(it) or is_exotic(it)
+	if not top_only and not ad.is_empty() and not special and slot != BuildAds.key_slot(ad) and (ad.get("lanes", {}) as Dictionary).has(slot):
+		var want := String(ad["lanes"][slot])
+		if want != item_lane(it) and can_reforge(it, want):
+			return {"kind": "lane", "lane": want, "cost": reforge_cost(it)}
+	if can_forge_up(it):
+		return {"kind": "tier", "cost": forge_up_cost(it)}
+	if can_forge_plus(it) and not _is_keystone(it):
+		return {"kind": "half", "cost": plus_cost(it)}
+	if int(it.get("quality", 0)) < 4 and quality_up_block(it) == "" and not is_exotic(it):
+		return {"kind": "qual", "cost": upgrade_quality_cost(it)}
+	if not top_only and not special:
+		var affs: Array = it.get("affixes", [])
+		if not ad.is_empty() and not skip_reroll.has(int(it.get("uid", 0))):
+			var musts: Array = ad_musts(ad, slot)
+			var have := affs.map(func(a): return String(a.get("id", "")))
+			if musts.any(func(m): return not have.has(String(m))):
+				for i in affs.size():
+					if not musts.has(String(affs[i].get("id", ""))) and not is_great(it, i):
+						return {"kind": "reroll", "i": i, "cost": reroll_affix_cost(it, i)}
+		for i in affs.size():
+			if can_optimize(it, i):
+				return {"kind": "opt", "i": i, "cost": optimize_cost(it, i)}
+	if can_temper(it):
+		return {"kind": "temper", "cost": temper_cost(it)}
+	return {}
+
+
+func _raise_do(it: Dictionary, st: Dictionary) -> String:
+	var uid := int(it["uid"])
+	match String(st["kind"]):
+		"lane":
+			return ("%s to the %s lane" % [item_name(it), BuildAds.lane_name(String(st["lane"]))]) if reforge(uid, String(st["lane"])) else ""
+		"tier":
+			return ("%s to T%d" % [item_name(it), item_tier(it)]) if forge_up(uid) else ""
+		"half":
+			return ("%s: the half-step" % item_name(it)) if forge_plus(uid) else ""
+		"qual":
+			return ("%s to %s" % [item_name(it), String(ItemDB.QUALITIES[int(it["quality"])]["name"])]) if upgrade_quality(uid) else ""
+		"reroll":
+			return ("%s: an affix rerolled" % item_name(it)) if reroll_affix(uid, int(st["i"])) else ""
+		"opt":
+			return ("%s: a roll raised" % item_name(it)) if optimize(uid, int(st["i"])) else ""
+		"temper":
+			return ("%s +%d" % [item_name(it), temper_level(it)]) if temper(uid) else ""
+	return ""
+
+
+## The same step on a copy that is not in the stash, to total what BRING TO TOP will cost.
+func _raise_sim(it: Dictionary, st: Dictionary) -> void:
+	match String(st["kind"]):
+		"tier":
+			var tier := item_tier(it) + 1
+			if ItemDB.part_def(it["base"]).has("set"):
+				it["tier"] = tier
+			else:
+				it["base"] = ItemDB.lane_part(item_lane(it), tier)
+				it.erase("tier")
+		"half":
+			it["plus"] = true
+		"qual":
+			it["quality"] = int(it["quality"]) + 1
+		"temper":
+			it["temper"] = temper_level(it) + 1
+
+
+static func _cost_add(total: Dictionary, c: Dictionary) -> void:
+	for k in c:
+		if c[k] is String:
+			total[k] = c[k]
+		else:
+			total[k] = float(total.get(k, 0)) + float(c[k])
+
+
+## BRING TO TOP for one part: {steps, cost, what: ["T5", "MALEVOLENT", "THE HALF-STEP", "+10"]}. Top is your
+## Workbench's top tier, Malevolent (once your best threat allows), the half-step, and temper +10.
+func top_plan(it: Dictionary) -> Dictionary:
+	var out := {"steps": 0, "cost": {}, "what": []}
+	if it.is_empty():
+		return out
+	var c: Dictionary = it.duplicate(true)
+	for n in 40:
+		var st := raise_step(c, {}, true)
+		if st.is_empty():
+			break
+		_cost_add(out["cost"], st["cost"])
+		_raise_sim(c, st)
+		out["steps"] = int(out["steps"]) + 1
+	if int(out["steps"]) > 0:
+		if item_tier(c) != item_tier(it):
+			out["what"].append("T%d" % item_tier(c))
+		if int(c["quality"]) != int(it["quality"]):
+			out["what"].append(String(ItemDB.QUALITIES[int(c["quality"])]["name"]).to_upper())
+		if item_plus(c) and not item_plus(it):
+			out["what"].append("THE HALF-STEP")
+		if temper_level(c) != temper_level(it):
+			out["what"].append("+%d" % temper_level(c))
+	for k in out["cost"]:
+		if not (out["cost"][k] is String):
+			out["cost"][k] = int(round(float(out["cost"][k])))
+	return out
+
+
+## Do it: every step you can pay for, in order (a click is yours: THE HANDS KEEP does not hold it back).
+## {done: [...], left: steps it could not pay for}.
+func bring_to_top(uid: int) -> Dictionary:
+	var it := find_item(uid)
+	var done := []
+	_batch += 1
+	for n in 40:
+		var st := raise_step(it, {}, true)
+		if st.is_empty() or part_out(uid) or not can_afford(st["cost"]):
+			break
+		var did := _raise_do(it, st)
+		if did == "":
+			break
+		done.append(did)
+	_batch_end()
+	return {"done": done, "left": int(top_plan(it)["steps"])}
+
+
+## BRING THE KIT TO TOP: what it would cost for every part you wear.
+func kit_top_plan() -> Dictionary:
+	var out := {"steps": 0, "cost": {}}
+	for slot in ItemDB.SLOTS:
+		var p := top_plan(find_item(int(equipped.get(slot, 0))))
+		out["steps"] = int(out["steps"]) + int(p["steps"])
+		_cost_add(out["cost"], p["cost"])
+	for k in out["cost"]:
+		if not (out["cost"][k] is String):
+			out["cost"][k] = int(round(float(out["cost"][k])))
+	return out
+
+
+## The weakest part first, a step at a time, until nothing more can be paid for.
+func bring_kit_to_top() -> Dictionary:
+	var done := []
+	_batch += 1
+	for n in 300:
+		var best := {}
+		var best_st := {}
+		for slot in ItemDB.SLOTS:
+			var it := find_item(int(equipped.get(slot, 0)))
+			if it.is_empty() or part_out(int(it["uid"])):
+				continue
+			var st := raise_step(it, {}, true)
+			if st.is_empty() or not can_afford(st["cost"]):
+				continue
+			if best.is_empty() or part_level(it) < part_level(best):
+				best = it
+				best_st = st
+		if best.is_empty():
+			break
+		var did := _raise_do(best, best_st)
+		if did == "":
+			break
+		done.append(did)
+	_batch_end()
+	if not done.is_empty():
+		_note("EQUIP", "bring the kit to top: %d steps" % done.size())
+	return {"done": done, "left": int(kit_top_plan()["steps"])}
+
+
+func _batch_end() -> void:
+	_batch = maxi(0, _batch - 1)
+	if _batch == 0 and _batch_dirty:
+		_batch_dirty = false
+		_commit()
+
+
+## UNDO for the hands' last change to the kit: what was worn, each worn part as it was, and what was spent.
+func _undo_begin() -> Dictionary:
+	var items := {}
+	for slot in ItemDB.SLOTS:
+		var it := find_item(int(equipped.get(slot, 0)))
+		if not it.is_empty():
+			items[int(it["uid"])] = it.duplicate(true)
+	return {"eq": equipped.duplicate(), "tanks": tanks.duplicate(true), "items": items, "cash": cash, "mats": mats.duplicate(), "favor": favor.duplicate(true)}
+
+
+func _undo_end(u: Dictionary, what: Array) -> void:
+	if what.is_empty():
+		return
+	var spent := {"cash": int(u["cash"]) - cash, "mats": {}, "favor": {}}
+	for k in u["mats"]:
+		if float(u["mats"][k]) - float(mats.get(k, 0)) > 0.0:
+			spent["mats"][k] = float(u["mats"][k]) - float(mats.get(k, 0))
+	for k in u["favor"]:
+		if float(u["favor"][k]) - float(favor.get(k, 0.0)) > 0.0:
+			spent["favor"][k] = float(u["favor"][k]) - float(favor.get(k, 0.0))
+	var shown: Array = what.slice(0, 3)
+	var text := "THE 8-BALL: %s%s" % ["; ".join(PackedStringArray(shown)), (" and %d more" % (what.size() - 3)) if what.size() > 3 else ""]
+	kit_undo = {"text": text, "eq": u["eq"], "tanks": u["tanks"], "items": u["items"], "spent": spent, "n": what.size()}
+	notify.emit(text + " (UNDO on the Loadout tab)", UITheme.ACCENT)
+
+
+func kit_undo_text() -> String:
+	return String(kit_undo.get("text", ""))
+
+
+## Put the kit back as it was before the hands' last change, and give back what it cost. A part that has gone
+## since (scrapped, sent out) is left out.
+func kit_undo_apply() -> bool:
+	if kit_undo.is_empty():
+		return false
+	var items: Dictionary = kit_undo["items"]
+	for i in stash.size():
+		var uid := int(stash[i]["uid"])
+		if items.has(uid) and not part_out(uid):
+			var locked := is_locked(stash[i])
+			stash[i] = (items[uid] as Dictionary).duplicate(true)
+			if locked and not is_locked(stash[i]):
+				stash[i]["locked"] = true
+	var eq: Dictionary = kit_undo["eq"]
+	for slot in ItemDB.SLOTS:
+		var uid := int(eq.get(slot, 0))
+		if uid == 0 or not find_item(uid).is_empty():
+			equipped[slot] = uid
+	tanks = (kit_undo["tanks"] as Array).duplicate(true)
+	var spent: Dictionary = kit_undo["spent"]
+	if int(spent["cash"]) > 0:
+		cash += int(spent["cash"])
+		book("cash", int(spent["cash"]), "undo")
+	for k in spent["mats"]:
+		mats[k] = float(mats.get(k, 0)) + float(spent["mats"][k])
+		book(k, float(spent["mats"][k]), "undo")
+	for k in spent["favor"]:
+		favor[k] = float(favor.get(k, 0.0)) + float(spent["favor"][k])
+		book("favor", float(spent["favor"][k]), "undo")
+	_fix_tanks()
+	_note("EQUIP", "undo: " + String(kit_undo["text"]))
+	kit_undo = {}
+	_commit()
+	return true
+
+
+## IMPROVE IN PLACE: the 8-Ball raises the parts you wear, the weakest first, a step at a time, with what is over
+## the hands' floor (THE HANDS KEEP, a list step's savings, armor). It never changes which part is in a slot.
+## With a build marked MY BUILD it also re-forges a worn part to the lane the build names, rerolls toward the
+## affixes it asks for and rolls the behaviors it seeks. Returns what it did.
+func improve_kit(cap := IMPROVE_PER_GO) -> Array:
+	var done := []
+	if kit_hands == "off" or not eightball_on():
+		return done
+	var ad := my_build()
+	var floor_cash := hands_floor()
+	var u := _undo_begin()
+	var rerolled := {}
+	_batch += 1
+	for n in cap:
+		var best := {}
+		var best_st := {}
+		for slot in ItemDB.SLOTS:
+			var it := find_item(int(equipped.get(slot, 0)))
+			if it.is_empty() or part_out(int(it["uid"])):
+				continue
+			var st := raise_step(it, ad, false, rerolled)
+			if st.is_empty() or not _eb_affords(st["cost"], floor_cash):
+				continue
+			if best.is_empty() or part_level(it) < part_level(best):
+				best = it
+				best_st = st
+		if best.is_empty():
+			break
+		if String(best_st["kind"]) == "reroll":
+			rerolled[int(best["uid"])] = true
+		var did := _raise_do(best, best_st)
+		if did == "":
+			break
+		done.append(did)
+	if not ad.is_empty() and done.size() < cap:           # the behaviors MY BUILD seeks (one roll a go, as an order's)
+		_eightball_craft_pass(ad, floor_cash, done, done.size() + 1, ["mutate"])
+	_batch_end()
+	if not done.is_empty():
+		eightball["improved"] = int(eightball.get("improved", 0)) + done.size()
+		_note("EIGHTBALL", "improved in place: %s" % ", ".join(PackedStringArray(done)))
+		_undo_end(u, done)
+	return done
+
+
+## Whether two parts are the same piece: the same keystone, exotic or set piece, or lane parts on one lane.
+func same_piece(a: Dictionary, b: Dictionary) -> bool:
+	if a.is_empty() or b.is_empty():
+		return false
+	var da := ItemDB.part_def(String(a["base"]))
+	var db := ItemDB.part_def(String(b["base"]))
+	if da.has("keystone") or db.has("keystone"):
+		return String(da.get("keystone", "")) == String(db.get("keystone", "-"))
+	if is_exotic(a) or is_exotic(b) or da.has("set") or db.has("set"):
+		return String(a["base"]) == String(b["base"])
+	return item_lane(a) == item_lane(b)
+
+
+## Tier, the half-step, quality, temper, then the affixes' rolls: a copy of a piece that beats the one worn.
+func _copy_better(a: Dictionary, b: Dictionary) -> bool:
+	var la := part_level(a)
+	var lb := part_level(b)
+	if la != lb:
+		return la > lb
+	var ra := 0.0
+	var rb := 0.0
+	for x in a.get("affixes", []):
+		ra += LootRules.roll_pct(x, int(a.get("quality", 1)))
+	for x in b.get("affixes", []):
+		rb += LootRules.roll_pct(x, int(b.get("quality", 1)))
+	return ra > rb + 0.5
+
+
+## A part that makes the build what it is: its keystone, its exotic, a piece of a set it wants.
+func _build_piece(it: Dictionary, ad: Dictionary) -> bool:
+	if it.is_empty() or ad.is_empty():
+		return false
+	var d := ItemDB.part_def(String(it["base"]))
+	if d.has("keystone"):
+		return String(d["keystone"]) == BuildAds.key_id(ad)
+	if is_exotic(it):
+		return String(it["base"]) == String(BuildAds.upgrade(ad).get("id", ""))
+	return BuildAds.set_need(ad, item_set(it)) > 0
+
+
+## IMPROVE AND SWAP: MY BUILD's kit as the hands may put it on. A slot changes only for a better copy of the
+## same piece, for a piece of the build (its keystone, its exotic, a set piece) where you wear none, or where
+## what you wear is not on the build's lane. A part of the build is never traded for a different part.
+## {eq, tanks, before, after}.
+func plan_my_swap(ad: Dictionary) -> Dictionary:
+	var plan := plan_for_ad(ad)
+	var eq := equipped.duplicate()
+	var want: Dictionary = plan["eq"]
+	for slot in ItemDB.SLOTS:
+		var cur := find_item(int(equipped.get(slot, 0)))
+		var pick := find_item(int(want.get(slot, 0)))
+		if pick.is_empty() or (not cur.is_empty() and int(pick["uid"]) == int(cur["uid"])):
+			continue
+		var ok := cur.is_empty()
+		if not ok and same_piece(pick, cur):
+			ok = _copy_better(pick, cur)
+		elif not ok:
+			var fits := _build_piece(cur, ad) or (not _is_keystone(cur) and not is_exotic(cur) and item_lane(cur) == String((ad.get("lanes", {}) as Dictionary).get(slot, "")))
+			ok = not fits or (_build_piece(pick, ad) and not _build_piece(cur, ad))
+		if ok:
+			eq[slot] = int(pick["uid"])
+	return {"eq": eq, "tanks": plan["tanks"], "before": plan["before"], "after": _power_with(eq, plan["tanks"])}
+
+
+## The hands put MY BUILD's pieces on (only on IMPROVE AND SWAP, and only with a build marked). Returns the names.
+func hands_dress() -> Array:
+	if kit_hands != "swap" or eightball.is_empty():
+		return []
+	var ad := my_build()
+	if ad.is_empty():
+		return []
+	var u := _undo_begin()
+	var on := _apply_plan(plan_my_swap(ad), "my build (%s)" % String(ad["product"]))
+	if not on.is_empty():
+		_undo_end(u, on.map(func(n): return "%s put on" % String(n)))
+	return on
 
 
 # ----------------------------------------------------------------------- v0.9.38: the wait, the stops, the notice
@@ -6110,23 +6525,10 @@ func _apply_plan(plan: Dictionary, why: String, only_uids: Array = []) -> Array:
 func equip_best(for_id := 0, ad: Dictionary = {}) -> Dictionary:
 	if for_id > 0:                                   # v0.9.29: cats wear no parts; nothing to dress
 		return {"on": [], "ad": "", "held": ""}
-	# v0.9.63: with no build named, the picker's choice decides (equip_mode)
-	var mode := equip_mode if ad.is_empty() else ""
-	if mode.begins_with("loadout:"):
-		var li := _loadout_named(mode.trim_prefix("loadout:"))
-		if li >= 0:
-			var p0 := kit_power(compute_loadout())
-			var eq0 := equipped.duplicate()
-			apply_loadout(li)
-			var changed := []
-			for slot in equipped:
-				if int(equipped[slot]) != int(eq0.get(slot, 0)) and not find_item(int(equipped[slot])).is_empty():
-					changed.append(item_name(find_item(int(equipped[slot]))))
-			return {"on": changed, "before": p0, "after": kit_power(compute_loadout()), "ad": str(loadouts[li].get("name", "")), "held": ""}
-	if mode.begins_with("build:"):
-		ad = BuildAds.get_ad(mode.trim_prefix("build:"))
-	elif mode == "order" or (ad.is_empty() and mode == ""):
-		ad = BuildAds.get_ad(String(order_of(for_id).get("ad", "")))
+	# v0.9.81: with no build named it is MY BUILD (the picker of v0.9.63 is gone); with none marked, the most power
+	if ad.is_empty():
+		ad = my_build()
+	var mode := ""
 	var plan := plan_for_ad(ad) if not ad.is_empty() else plan_best_power()
 	var on := _apply_plan(plan, "equip best" + (" for " + String(ad["product"]) if not ad.is_empty() else ""))
 	if mode == "place":                              # the fuels that suit the place too
@@ -6292,9 +6694,8 @@ func _order_after_run(fresh: Array) -> Dictionary:
 				out["locked"] = int(out["locked"]) + 1
 			if ad_wants(it, ad):
 				wanted.append(int(it["uid"]))
-	var w := wear_order()                              # v0.9.38: only the build marked WEAR is put on; no mark, no change
-	if not w.is_empty() and not order_worn(w):
-		out["on"] = equip_order(w)
+	improve_kit()                                      # v0.9.81
+	out["on"] = hands_dress()                          # (MY BUILD's pieces, when the hands may swap)
 	if int(out["locked"]) > 0:
 		_note("LOCK", "%d new part(s) for the orders" % int(out["locked"]))
 	var done := _check_orders()
@@ -6387,9 +6788,7 @@ func crew_autosend() -> Array:
 			continue
 		var cg: Dictionary = cp.get("goal", {})
 		var mine := order_of(int(e["id"]))           # v0.8.2: a cat with an order wears it first
-		var wr := wear_order()
-		if not wr.is_empty() and not order_worn(wr):
-			equip_order(wr)
+		hands_dress()                                # v0.9.81
 		crew_fill(int(e["id"]))
 		var th := crew_safe_threat(crew_hold(e, dest))
 		if String(cp.get("start", "")) == "drop" and th < ExoticDB.DROP_FROM:
@@ -6428,7 +6827,7 @@ func _crew_order_loot(kept: Array) -> void:
 		if int(o.get("for", 0)) > 0:
 			equip_order(o, mine)
 		elif is_wear_order(o):
-			equip_order(o)
+			hands_dress()
 	_check_orders()
 	release_order_locks()                    # v0.8.3
 
@@ -6616,13 +7015,13 @@ func craft_for_ad_steps(ad: Dictionary, for_id := 0) -> int:
 	return int(n) if n != null else 0
 
 
-func _eightball_craft_pass(ad: Dictionary, floor_cash: int, made: Array, cap := EIGHTBALL_CRAFTS_PER_GO) -> void:
+func _eightball_craft_pass(ad: Dictionary, floor_cash: int, made: Array, cap := EIGHTBALL_CRAFTS_PER_GO, only: Array = []) -> void:
 	var done_reforge := {}
 	var goal := order_goal(String(ad.get("id", "")))         # v0.9.47: the order's budget, and a switch a kind of work
 	for step in eightball_craft_plan(ad):
 		if made.size() >= cap:
 			break
-		if not craft_kind_on(String(step["kind"])):
+		if not craft_kind_on(String(step["kind"])) or (not only.is_empty() and not only.has(String(step["kind"]))):
 			continue
 		if _order_budget_left(ad) == 0:
 			break
@@ -9950,6 +10349,9 @@ func _smoke_idle(dt: float) -> void:
 func _commit() -> void:
 	_rev += 1                      # v0.8.6: a real change (cached plans are stale)
 	_memo.clear()
+	if _batch > 0:                 # v0.9.81: many steps, one save
+		_batch_dirty = true
+		return
 	if _owner > 0:                 # v0.8.2: a cat's kit is swapped in; save once it's swapped back
 		_commit_pending = true
 		return
@@ -10532,7 +10934,10 @@ func order_ad(id: String, for_id := 0) -> bool:
 	else:
 		_note("EIGHTBALL", "queued: %s for %s (number %d)" % [ad["product"], who, l.size()])
 		notify.emit("Queued for the Magic 8-Ball: %s for %s (number %d)" % [ad["product"], who.capitalize(), l.size()], UITheme.ACCENT)
-	sync_order_loadouts()                    # v0.8.8: its loadout, at once
+	if for_id == 0 and String(eightball.get("wear", "")) == "":      # v0.9.81: the first build you order is MY BUILD
+		eightball["wear"] = id
+		_note("EIGHTBALL", "MY BUILD: %s" % String(ad["product"]))
+	sync_order_loadouts()
 	_commit()
 	return true
 
@@ -11057,36 +11462,11 @@ static func order_loadout_name(ad: Dictionary, who: String) -> String:
 ## Bring every order's loadout up to date (and let go of those whose order is gone). Whether any
 ## loadout changed. The caller commits.
 func sync_order_loadouts() -> bool:
+	# v0.9.81: an order keeps no saved loadout any more (MY BUILD is what you wear; the others are a wish list).
+	# One an older save made stays, as an ordinary loadout of yours.
 	var any := false
-	var live := {}
-	for o in orders():
-		var fid := int(o["for"])
-		if fid > 0:
-			continue                              # v0.9.12: an order for a cat keeps no loadout
-		live["%s/%d" % [o["ad"], fid]] = true
-		if bool(o.get("loadout_off", false)):
-			continue
-		var ad := BuildAds.get_ad(String(o["ad"]))
-		if ad.is_empty():
-			continue
-		var snap = _owner_call(fid, func(): return _order_snapshot(ad))
-		if not snap is Dictionary:
-			continue
-		var i := order_loadout_index(o)
-		if i < 0:
-			loadouts.append({"name": order_loadout_name(ad, order_for_name(fid)), "note": ORDER_LOADOUT_NOTE, "parts": snap["parts"],
-				"armor": armor_id, "tanks": snap["tanks"], "order": {"ad": String(o["ad"]), "for": fid}})
-			_note("LOADOUT", "order loadout for %s (%s)" % [ad["product"], order_for_name(fid)])
-			any = true
-			continue
-		var l: Dictionary = loadouts[i]
-		if JSON.stringify(l["parts"]) != JSON.stringify(snap["parts"]) or JSON.stringify(l["tanks"]) != JSON.stringify(snap["tanks"]):
-			l["parts"] = snap["parts"]
-			l["tanks"] = snap["tanks"]
-			any = true
 	for l in loadouts:
-		var lo = l.get("order", null)
-		if lo is Dictionary and not live.has("%s/%d" % [lo.get("ad", ""), int(lo.get("for", 0))]):
+		if l.get("order", null) is Dictionary:
 			l.erase("order")
 			l["note"] = ORDER_LOADOUT_DONE
 			any = true
@@ -11316,8 +11696,18 @@ func _wants_step(ad: Dictionary, home: String) -> Dictionary:
 			if item_slot(it) == slot and item_lane(it) == lane and item_tier(it) >= mini(top, Balance.TOP_DROP_TIER) and not _is_keystone(it) and not is_exotic(it) and part_meets(it, ad, slot):
 				met += 1
 				break
+	# v0.9.81: for MY BUILD, with the hands on the kit, rolls are bought: the hands raise the quality, reroll toward
+	# the affixes asked for and optimize the rolls of the parts you wear. No run goes looking for them.
+	if hands_buy_rolls(ad):
+		return {"kind": "wants", "text": "PARTS WITH THE ROLLS IT ASKS FOR: %d OF %d (THE HANDS RAISE THE PARTS YOU WEAR TO IT)" % [met, n],
+			"dest": home, "done": met >= n, "farm": false}
 	return {"kind": "wants", "text": "PARTS WITH THE ROLLS IT ASKS FOR: %d OF %d (THEY DROP AT %s)" % [met, n, BuildAds.dest_name(home)],
 		"dest": home, "done": met >= n, "farm": true}
+
+
+## Whether an order's rolls are the hands' to buy: it is MY BUILD and the hands may work on the kit.
+func hands_buy_rolls(ad: Dictionary) -> bool:
+	return kit_hands != "off" and not ad.is_empty() and String(my_build().get("id", "-")) == String(ad.get("id", ""))
 
 
 ## An order for one part: a better one of a part in the stash. Its lane, with the affixes it has
@@ -11788,6 +12178,7 @@ func _orders_from(raw: Dictionary) -> void:
 			load_notes.append("SCRAP WHAT NO ORDER WANTS is a loot filter now (NO ORDER WANTS): your runs, the 8-Ball's and the crew's use it.")
 	for k in ["ad", "queue", "crew_ad", "crew_queue", "crew_done"]:
 		eightball.erase(k)
+	_my_build_from_save()
 	if bool(eightball.get("idle_exo_all", false)):     # v0.9.18: the old EXOTIC BLUEPRINTS idle, as a goal
 		eightball.erase("idle_exo_all")
 		if _index_same(eightball["orders"], {"kind": "exo_all"}) < 0 and not goal_done({"kind": "exo_all"}):
@@ -12673,6 +13064,10 @@ func _goal_plan(g: Dictionary, depth := 0, for_crew := false) -> Dictionary:
 				return {"dest": hd, "why": "the %s keystone drops anywhere from threat %d" % [ItemDB.KEYSTONES[g["key"]]["name"], int(ItemDB.KEYSTONES[g["key"]]["min_threat"])], "leaf": g, "start": "farm"}
 			return {"dest": hd, "why": "%d of %d parts found" % [int(g.get("got", 0)), int(g["count"])], "leaf": g, "start": "farm"}
 		"gear":
+			# v0.9.81: one build is yours. The other builds on the list are a wish list: their pieces are kept when they
+			# drop, and the runs go for MY BUILD.
+			if not for_crew and int(g.get("for", 0)) == 0 and not wear_order().is_empty() and not is_wear_order(g):
+				return {"blocked": "on the wish list (its pieces are kept; the runs are for MY BUILD)"}
 			var st := order_next_step(g)
 			if st.is_empty():
 				return {"blocked": "that build is gone"}
@@ -12693,6 +13088,12 @@ func _goal_plan(g: Dictionary, depth := 0, for_crew := false) -> Dictionary:
 				var cp = _owner_call(int(g["for"]), func(): return eightball_craft_plan(BuildAds.get_ad(String(g.get("ad", "")))))
 				if cp is Array and not (cp as Array).is_empty():
 					why = "%s; CRAFT is off: the 8-Ball could craft or re-forge %d part%s for it (8-BALL)" % [why, (cp as Array).size(), "" if (cp as Array).size() == 1 else "s"]
+			# v0.9.81: nothing left to find: raising the build takes Sprinkles and materials, so it farms where meat pays
+			# (it farmed "better rolls" at the build's home; a roll is something the hands buy now)
+			if int(st.get("step", -1)) < 0 and is_wear_order(g) and kit_hands != "off":
+				var cp2 := goal_plan({"kind": "cash", "amount": 2000000000}, depth + 1, for_crew)
+				if cp2.has("dest"):
+					return {"dest": String(cp2["dest"]), "why": "every piece is in: Sprinkles and materials to raise it", "leaf": g, "start": "farm"}
 			return {"dest": String(st["dest"]), "why": why, "leaf": g, "start": "farm"}
 		"rep", "favor":
 			var fac := String(g["fac"])
@@ -13318,7 +13719,8 @@ func order_drop_floor(ad: Dictionary) -> float:
 	if ad.is_empty() or int(ad.get("qmin", 0)) <= Balance.PRE_INFESTED_MAX_QUALITY:
 		return 0.0
 	var home := String(ad.get("dest", destination))
-	if bool(_wants_step(ad, home).get("done", true)):
+	var ws := _wants_step(ad, home)
+	if bool(ws.get("done", true)) or not bool(ws.get("farm", true)):      # (v0.9.81: rolls the hands buy need no depth)
 		return 0.0
 	return float(EndgameDB.INFESTED_FROM)
 

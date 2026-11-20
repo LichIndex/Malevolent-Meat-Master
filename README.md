@@ -1,6 +1,59 @@
-# Malevolent Meat Master: v0.9.80 (orders unstuck; v0.9.79 not busy; v0.9.78 tiers in order; v0.9.77 armor first; v0.9.76 where it lasts; v0.9.75 more fixes from the logs; v0.9.74 fixes from the logs; v0.9.73 the Shoggoth remembers; v0.9.72 five pieces; v0.9.71 the damage meter; v0.9.70 four decisions; v0.9.69 the open items; v0.9.68 the mutation audit; v0.9.67 the under performers; v0.9.66 the five channels; v0.9.65 the damage audit; v0.9.64 the Shoggoth plays reactions; v0.9.63 the big rework: a 1080 field, waves in five settings, bites in turn; fuel icons, the clear-out, show more, a stash you can search, behaviors on exotics, scrap steel and copper, new icons and frames, the 8-BALL tab, cat high fives from scratch, the cats redrawn, the 8-Ball's instructions, orders that ask for rolls, the loot filter as rules, the mutants recast, new mutants, everything on screen, bug fixes, any screen size, a quicker Rust Flats, a rebuilt flamethrower, a smoker that keeps going, locks and a loot filter, clearer part lists, fire that fills the cone, sets in any slot, heat to manage, the cat crew, a debug log, career logs, Shoggoth Remote Control, the guide, LIVE ULTRA fire, a chef cat, VSync and a frame limit, Craft and Refine tabs, the Magic 8-Ball, a BALANCE menu, exotic parts, the Showroom, save slots, orders for the 8-Ball, equip best, order queues, the Overseer, sixteen places and twelve new factions, an economy ledger, crew orders and crafting for the order, contracts, tempering and feasts, a smoother Smokehouse, one AUTOMATION tab with goal lists, a flamethrower rebuilt to the layout sheet, a performance pass, the MEAT truck, custom orders, the balance pass, sixty Showroom ads, layout fixes, mutations, mixed sets and LOCK ALL, map bosses, fuel reactions, dropdowns that stay open, new automation goals, fewer moving parts, everything on screen, itemization, the economy defaults, a list for every cat, contracts every five minutes, the balance check, favor re-rolls, the bug sweep, the audit's housekeeping, one button a job, the hands, tidied, the flame, the first hour, a new truck, the small hud, the bug hunt, the parts, the fight, the meat, the yard, the climb, the cats, the sweep, the second sweep, the fifth tier, the flare-up, the itemization build, the hands, punched up, and eight sets outside the styles)
+# Malevolent Meat Master: v0.9.81 (one build; v0.9.80 orders unstuck; v0.9.79 not busy; v0.9.78 tiers in order; v0.9.77 armor first; v0.9.76 where it lasts; v0.9.75 more fixes from the logs; v0.9.74 fixes from the logs; v0.9.73 the Shoggoth remembers; v0.9.72 five pieces; v0.9.71 the damage meter; v0.9.70 four decisions; v0.9.69 the open items; v0.9.68 the mutation audit; v0.9.67 the under performers; v0.9.66 the five channels; v0.9.65 the damage audit; v0.9.64 the Shoggoth plays reactions; v0.9.63 the big rework: a 1080 field, waves in five settings, bites in turn; fuel icons, the clear-out, show more, a stash you can search, behaviors on exotics, scrap steel and copper, new icons and frames, the 8-BALL tab, cat high fives from scratch, the cats redrawn, the 8-Ball's instructions, orders that ask for rolls, the loot filter as rules, the mutants recast, new mutants, everything on screen, bug fixes, any screen size, a quicker Rust Flats, a rebuilt flamethrower, a smoker that keeps going, locks and a loot filter, clearer part lists, fire that fills the cone, sets in any slot, heat to manage, the cat crew, a debug log, career logs, Shoggoth Remote Control, the guide, LIVE ULTRA fire, a chef cat, VSync and a frame limit, Craft and Refine tabs, the Magic 8-Ball, a BALANCE menu, exotic parts, the Showroom, save slots, orders for the 8-Ball, equip best, order queues, the Overseer, sixteen places and twelve new factions, an economy ledger, crew orders and crafting for the order, contracts, tempering and feasts, a smoother Smokehouse, one AUTOMATION tab with goal lists, a flamethrower rebuilt to the layout sheet, a performance pass, the MEAT truck, custom orders, the balance pass, sixty Showroom ads, layout fixes, mutations, mixed sets and LOCK ALL, map bosses, fuel reactions, dropdowns that stay open, new automation goals, fewer moving parts, everything on screen, itemization, the economy defaults, a list for every cat, contracts every five minutes, the balance check, favor re-rolls, the bug sweep, the audit's housekeeping, one button a job, the hands, tidied, the flame, the first hour, a new truck, the small hud, the bug hunt, the parts, the fight, the meat, the yard, the climb, the cats, the sweep, the second sweep, the fifth tier, the flare-up, the itemization build, the hands, punched up, and eight sets outside the styles)
 
 The sixth build of the pig-with-a-flamethrower extraction game. It is v0.5 (live fire) with a full balance pass and an FPS counter. v0.6.1 is v0.6 with one map change, v0.6.2 is v0.6.1 after a bug pass, v0.6.3 is v0.6.2 with screen-size options, v0.6.4 is v0.6.3 with a quicker Rust Flats climb, v0.6.5 is v0.6.4 with the flamethrower's look rebuilt, v0.6.6 is v0.6.5 with a smoker that also smokes between runs, v0.6.7 is v0.6.6 with part locks, stash filters, mass scrapping and a loot filter, v0.6.8 is v0.6.7 with part lists that show whole names and colour parts by tier, v0.6.9 is v0.6.8 with live fire that fills wide cones, v0.6.10 is v0.6.9 with sets that roll in any slot, heat you have to manage, a cat for every resource and a Tab fix, v0.7.0 is v0.6.10 with the cat crew, v0.7.1 is v0.7.0 with a debug log, v0.7.2 is v0.7.1 with career logs and a stronger loot filter, v0.7.3 is v0.7.2 with Shoggoth Remote Control (the pig can play itself), v0.7.4 is v0.7.3 with the guide (the wiki, in the game and on the download page), v0.7.5 is v0.7.4 with LIVE ULTRA fire, a chef cat and a shorter result screen, v0.7.6 is v0.7.5 with VSync and a frame limit in Settings, v0.7.7 is v0.7.6 with Craft and Refine tabs, the Magic 8-Ball, reputation from fighting, a market glut, fewer but tougher mutants, a START THREAT dial and a BALANCE menu, v0.7.8 is v0.7.7 with sets, affixes and mutations on every fuel and 168 exotic parts, v0.7.9 is v0.7.8 with the SHOWROOM, a tab of tongue-in-cheek flamethrower ads that are really the lab's tested builds, v0.7.10 is v0.7.9 with three save slots, v0.7.11 is v0.7.10 with orders: a Showroom ad handed to the Magic 8-Ball, which then farms for that build, v0.7.12 is v0.7.11 with EQUIP BEST, orders that lock and put on their loot, a queue of orders, and the Overseer, v0.8.0 is v0.7.12 with sixteen places in four themes, twelve new factions and an economy ledger in the career log, v0.8.1 is v0.8.0 with orders for the cat crew and an 8-Ball that crafts what its order lacks, v0.8.2 is v0.8.1 with faction contracts, tempering, feasts, a second band of building levels and one order list for you and the crew, v0.8.3 is v0.8.2 with a smoother Smokehouse and an 8-Ball that lets go of obsolete parts, v0.8.4 is v0.8.3 with one AUTOMATION tab and goal lists for the 8-Ball and the crew, v0.8.5 is v0.8.4 with the flamethrower rebuilt to the layout sheet, v0.8.6 is v0.8.5 with a smoother Smokehouse at hundreds of parts and a smarter 8-Ball, v0.8.7 is v0.8.6 with the MEAT truck: the pig fights from its roof, and the pig, his arms, the tanks and the gun have a new look, v0.8.8 is v0.8.7 with custom orders and order loadouts, and v0.8.9 is v0.8.8 with the balance pass's adopted changes. **BALANCE_REPORT.md** has every number behind it; **BALANCE_LAB.md** the method.
+
+## What's new in v0.9.81 (one build, improved in place)
+
+The first of three builds from the One Build survey (`design-decisions-v0981-one-build-survey`). This one is your kit and the hands. The score ("holds threat N") is the second; drops are the third.
+
+### MY BUILD
+
+- **One build on the 8-Ball's list is yours.** It is marked **MINE** on its goal (the mark was WEAR), or MY BUILD in the Showroom. The first build you order is marked for you.
+- **The runs go for MY BUILD.** The other builds on the list are a **wish list**: their pieces are locked and kept when they drop, and no runs go for them. With no build marked, the list is worked in turn as before.
+- **EQUIP BEST is PUT ON MY BUILD.** One meaning, no picker. With no build marked it still puts on the most power, until the score build replaces that.
+- **Gone:** the five-way EQUIP BEST picker, the WEAR mark's name, EQUIP BEST AFTER EACH RUN, and the saved loadout kept for every order (one an older save made stays as a loadout of yours). AUTO KIT on an instruction and your own saved loadouts stay. (AUTO KIT applies only while no build is marked MINE, as it did with WEAR.)
+
+### The hands and your kit: one switch
+
+On the Loadout tab beside EQUIP BEST, and on the 8-BALL tab.
+
+- **OFF:** nothing automatic touches what you wear.
+- **IMPROVE IN PLACE:** before and after its runs the 8-Ball raises the parts you wear. It never changes which part is in a slot.
+- **IMPROVE AND SWAP:** that, and it puts on MY BUILD's pieces.
+- A new truck starts on IMPROVE AND SWAP. A save from before starts OFF, with its WEAR build as MY BUILD (or its first build, with none marked).
+
+**What improving in place does.** The weakest worn part first, a step at a time, up to 16 steps a go, with what is over THE HANDS KEEP:
+
+- a tier, the half-step, a quality, an affix's roll (optimize), temper;
+- with MY BUILD marked: a re-forge to the lane the build names, a reroll toward an affix it asks for, and the behaviors it seeks.
+
+Until now the 8-Ball could craft new parts, re-forge, roll behaviors and temper, and nothing else. In the v0.9.79 logs it flew for 12 hours with millions banked while the kit stayed T4 Mutated.
+
+**What swapping does, and does not.** A slot changes only for a better copy of the same piece, for a piece of the build (its keystone, its exotic, a set piece) where you wear none, or where what you wear is off the build's lane. A piece of the build is never traded for a different part. That is the 06:14 case in the logs: a set piece you had re-forged gave way to a tempered part on the order's lane.
+
+- **UNDO.** The hands' last change is one line (THE 8-BALL: ...), and UNDO THE 8-BALL on the Loadout tab puts the kit back as it was and gives back what it cost.
+- **No pins** (your answer): the switch is the control.
+
+### BRING TO TOP
+
+- On a part in Refine, and **BRING KIT TO TOP** on the Loadout tab, with the cost shown first.
+- Top is your Workbench's top tier, Malevolent, the half-step and temper +10.
+- It does what you can pay for; a click is yours, so THE HANDS KEEP does not hold it back. Refine's own buttons stay.
+
+### Orders
+
+- **Rolls are bought, not farmed.** For MY BUILD with the hands on, an order's quality floor, MUST affixes and roll are the hands' work on the parts you wear. No run goes looking for them, and such an order no longer needs threat 21.
+- **When every piece is in,** the runs farm where meat pays, for the Sprinkles and materials raising takes. It farmed "better rolls" at the build's home.
+- **A lane changed on MY BUILD** is re-forged onto the worn part at the hands' next go.
+
+### What was not done or checked
+
+- **Not flown in the lab.** The logic is covered by `tests/v0981_test` (56 checks) and the full suite; how fast a real career's kit rises, and what it does to the bank, is not measured.
+- **"Better" in IMPROVE AND SWAP is an interim ladder** (tier, the half-step, quality, temper, then the affix rolls), until the score build.
+- **An old save with several builds on its list:** only MY BUILD gets runs from now on; the others are the wish list. Mark a different one MINE to change which.
+- **UNDO covers the last change only**, and is not kept across a restart.
+- **A reroll is a gamble:** one a part a go, only toward an affix the build asks for that the part lacks.
+- From the survey, still to come: section C (the score, and MOST POWER going) and section E (drops: the movable greater roll, boss marks, fewer parts and more materials).
 
 ## What's new in v0.9.80 (orders unstuck)
 
@@ -234,29 +287,9 @@ The standard error of each is about 0.1; nothing clears it on both benches. This
 - Bandolier Thermite is still the weakest ad (26.2). On Oven Mitts Rad the keystone costs the build 2.6 levels: it holds more with a plain part in that slot.
 - Tests: `tests/v0972_test` (13 checks).
 
-## What's new in v0.9.71 (the damage meter)
-
-The damage readout is a meter now, the kind a raid has, not a line of text (survey dps0971).
-
-**In the fight**
-- A meter sits under the loot readout for the whole fight. One bar for each damage channel, the biggest on top: the top five, and the rest as OTHER. Each channel keeps one colour everywhere.
-- A bar's length is that channel's share of the whole fight. The number beside it, and the big figure at the top, are damage a second over the last 5 s.
-- The thin white line in each bar is that channel's share of what bosses took, so one look says whether the build that clears the field is also the one hurting the boss.
-- **N** flips between all damage and what bosses took. **V** flips between channels and fuels (which tank's fuel did the damage). **M** hides the meter and shows it, and the game remembers. The wave line moves down to sit under the meter.
-- The meter is the same when the Shoggoth flies.
-
-**At the end**
-- The result screen shows two meters side by side: the whole run, with total damage and the run's average damage a second, and what bosses took. The DAMAGE and ON BOSSES text lines are gone.
-- The career log keeps each run's meter: a "damage by run" block under the runs table.
-
-**Under it**
-- Damage is now tallied by fuel as well as by channel (`Enemy.tally_fuel`, `Enemy.tally_fuel_boss`). Damage no fuel dealt counts as OTHER.
-- `DpsMeter` (`scripts/ui/dps_meter.gd`) only draws; the numbers are the tally the result screen already used.
-- Tests: `tests/v0971_test` (25 checks).
-
 ## Older releases
 
-Everything before v0.9.71 is in [HISTORY.md](HISTORY.md).
+Everything before v0.9.72 is in [HISTORY.md](HISTORY.md).
 
 ## Opening it
 

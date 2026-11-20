@@ -430,7 +430,7 @@ func _order(k: PanelKit, ad: Dictionary, col: Color) -> void:
 		# v0.9.38: WEAR marks this build (once ordered) as the one the 8-Ball dresses you for; AUTO-EQUIP is gone
 		var on_order: bool = GameState.orders().any(func(o): return String(o.get("ad", "")) == String(ad["id"]) and int(o.get("for", 0)) == 0)
 		var auto: bool = on_order and GameState.is_wear_order({"ad": String(ad["id"]), "for": 0})
-		var ae := UITheme.button("WEAR IT: %s" % ("ON" if auto else "OFF"))
+		var ae := UITheme.button("MY BUILD: %s" % ("ON" if auto else "OFF"))
 		ae.name = "AutoEquip"
 		ae.disabled = not on_order
 		ae.toggle_mode = true
@@ -438,7 +438,7 @@ func _order(k: PanelKit, ad: Dictionary, col: Color) -> void:
 		ae.custom_minimum_size = Vector2(0, 42)
 		ae.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		ae.add_theme_font_size_override("font_size", 15)
-		ae.tooltip_text = "On: the 8-Ball puts this build's best kit on you before and after its runs (one build at a time; order it first). Off: it never touches your kit; the order's parts are locked and kept in its saved loadout."
+		ae.tooltip_text = "On: this is MY BUILD (one at a time; order it first). The 8-Ball's runs go for it and the hands raise and dress you by it, as far as HANDS on the Loadout tab allows. Off: it is on the wish list: its pieces are kept when they drop."
 		ae.pressed.connect(func():
 			GameState.set_wear("" if GameState.is_wear_order({"ad": String(ad["id"]), "for": 0}) else String(ad["id"]))
 			Sfx.play("ui_click", -8.0)

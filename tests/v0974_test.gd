@@ -25,6 +25,7 @@ func _ready() -> void:
 	G.slot_base = TEST_SAVE
 	G.autosave = false
 	G.new_game()
+	G.set_kit_hands("off")                        # (v0.9.81: with the hands on the kit an order's rolls are bought, not farmed; this is the farming)
 	G.notify.connect(func(text, _c): notes.append(String(text)))
 
 	# the sauces

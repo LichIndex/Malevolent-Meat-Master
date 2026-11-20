@@ -56,7 +56,10 @@ var _lo_confirm := -1                # loadout waiting for a second DELETE press
 var _import_code := ""               # a pasted build code being shown as a wishlist
 var _best: Button                    # v0.7.12: EQUIP BEST
 var _best_for: Label
-var _best_pick: OptionButton          # v0.9.63: what EQUIP BEST puts on
+var _best_pick: OptionButton          # v0.9.81: what the hands may do to the kit (it was v0.9.63's EQUIP BEST picker)
+var _top: Button                      # BRING KIT TO TOP
+var _undo: Button                     # the hands' last change, undone
+const KIT_HANDS_TIP := "What the 8-Ball may do to the kit you wear. OFF: nothing automatic touches it. IMPROVE IN PLACE: it raises the parts you wear (a tier, the half-step, quality, an affix's roll, temper), the weakest first, with what is over THE HANDS KEEP; it never changes which part is in a slot. IMPROVE AND SWAP: that, and it puts on MY BUILD's pieces and a better copy of a piece you wear. It works before and after the 8-Ball's runs."
 
 
 func _ready() -> void:
@@ -78,21 +81,41 @@ func _ready() -> void:
 	_best.add_theme_font_size_override("font_size", 15)
 	_best.pressed.connect(_equip_best)
 	frame.add_child(_best)
-	# v0.9.63: what it equips, picked to its right (the one setting; the 8-BALL tab shows the same picker)
+	# v0.9.81: what the hands may do to the kit, to its right (the five-way picker of v0.9.63 is gone: EQUIP BEST
+	# puts on MY BUILD, the build marked MINE on the 8-Ball's list)
 	_best_pick = OptionButton.new()
-	_best_pick.name = "EquipBestPick"
+	_best_pick.name = "KitHands"
 	_best_pick.position = Vector2(160, 6)
 	_best_pick.size = Vector2(158, 32)
 	_best_pick.clip_text = true
 	_best_pick.fit_to_longest_item = false
 	_best_pick.focus_mode = Control.FOCUS_NONE
 	_best_pick.add_theme_font_size_override("font_size", 13)
-	_best_pick.tooltip_text = "What EQUIP BEST puts on. Changing it here changes it everywhere (the 8-Ball dresses you by it too)."
+	_best_pick.tooltip_text = KIT_HANDS_TIP
+	for id in GameState.KIT_HANDS:
+		_best_pick.add_item("HANDS: " + String(GameState.KIT_HANDS_NAMES[id]))
 	_best_pick.item_selected.connect(func(i: int):
-		var modes := GameState.equip_modes()
-		if i >= 0 and i < modes.size():
-			GameState.set_equip_mode(String(modes[i][0])))
+		if i >= 0 and i < GameState.KIT_HANDS.size():
+			GameState.set_kit_hands(String(GameState.KIT_HANDS[i])))
 	frame.add_child(_best_pick)
+	_top = UITheme.button("BRING KIT TO TOP")
+	_top.name = "KitTop"
+	_top.position = Vector2(6, 60)
+	_top.size = Vector2(150, 26)
+	_top.add_theme_font_size_override("font_size", 13)
+	_top.pressed.connect(_kit_top)
+	frame.add_child(_top)
+	_undo = UITheme.button("UNDO")
+	_undo.name = "KitUndo"
+	_undo.position = Vector2(160, 60)
+	_undo.size = Vector2(158, 26)
+	_undo.clip_text = true
+	_undo.add_theme_font_size_override("font_size", 13)
+	_undo.pressed.connect(func():
+		if GameState.kit_undo_apply():
+			Sfx.play("ui_click", -6.0)
+			GameState.notify.emit("Put back as it was", UITheme.GOOD))
+	frame.add_child(_undo)
 	_best_for = UITheme.label("", 13, UITheme.ACCENT)
 	_best_for.name = "EquipBestFor"
 	_best_for.position = Vector2(8, 40)
@@ -278,10 +301,19 @@ func _rebuild() -> void:
 func _build_rig() -> void:
 	var ad := BuildAds.get_ad(String(GameState.order_of(0).get("ad", "")))     # v0.8.2: the first order for you
 	if _best:
-		_best_for.text = ("FOR THE ORDER: %s" % String(ad["product"]).to_upper()) if (not ad.is_empty() and GameState.equip_mode == "order") else ""
-		fill_equip_pick(_best_pick)
-		_best.tooltip_text = ("Put on the best you have for the 8-Ball's order (%s): its keystone, its lanes (highest tier first), 4 of its set's pieces, its exotic upgrade and its fuels. Parts on a cat stay there." % ad["product"]) if not ad.is_empty() \
-			else "Put on the parts that give the kit the most power (the number the crew and the Shoggoth judge kits by). It keeps a keystone you wear, never breaks a set bonus you have, leaves your fuels alone and never takes a part from a cat."
+		ad = GameState.my_build()                 # v0.9.81
+		_best_for.text = ("MY BUILD: %s" % String(ad["product"]).to_upper()) if not ad.is_empty() else "NO BUILD IS MINE (8-BALL TAB: MINE)"
+		_best.text = "PUT ON MY BUILD" if not ad.is_empty() else "EQUIP BEST"
+		_best_pick.select(maxi(0, GameState.KIT_HANDS.find(GameState.kit_hands)))
+		_best.tooltip_text = ("Put on the best you have for MY BUILD (%s): its keystone, its lanes (highest tier first), its set's pieces, its exotic upgrade and its fuels." % ad["product"]) if not ad.is_empty() \
+			else "No build is marked MINE, so this puts on the parts that give the kit the most power. Order a build (Showroom) and it becomes MY BUILD."
+		var tp := GameState.kit_top_plan()
+		_top.disabled = int(tp["steps"]) == 0
+		_top.tooltip_text = ("Raise every part you wear to the top: your Workbench's top tier, Malevolent, the half-step and temper +10. %d steps, %s in all. It does what you can pay for, the weakest part first." % [int(tp["steps"]), GameState.cost_text(tp["cost"])]) if int(tp["steps"]) > 0 \
+			else "Every part you wear is at the top."
+		_undo.visible = GameState.kit_undo_text() != ""
+		_undo.text = "UNDO THE 8-BALL"
+		_undo.tooltip_text = GameState.kit_undo_text() + ". Press to put the kit back as it was and get back what it cost."
 	if _rig:
 		_rig.queue_free()
 	_rig = GunRig.new()
@@ -300,18 +332,17 @@ func _build_rig() -> void:
 	_rig.set_aim(deg_to_rad(-12))
 
 
-## v0.9.63: fill an EQUIP BEST picker with GameState.equip_modes() and select the current one.
-static func fill_equip_pick(ob: OptionButton) -> void:
-	if ob == null:
+func _kit_top() -> void:
+	var tp := GameState.kit_top_plan()
+	if int(tp["steps"]) == 0:
 		return
-	ob.clear()
-	var modes := GameState.equip_modes()
-	var at := 0
-	for i in modes.size():
-		ob.add_item(String(modes[i][1]))
-		if String(modes[i][0]) == GameState.equip_mode:
-			at = i
-	ob.select(at)
+	var r := GameState.bring_kit_to_top()
+	var n: int = (r["done"] as Array).size()
+	if n == 0:
+		GameState.blocked("You can't pay for the next step (%s in all)" % GameState.cost_text(tp["cost"]))
+		return
+	Sfx.play("craft", -4.0)
+	GameState.notify.emit("Raised the kit: %d step%s%s" % [n, "" if n == 1 else "s", (", %d left to pay for" % int(r["left"])) if int(r["left"]) > 0 else ": every part is at the top"], UITheme.GOOD)
 
 
 func _equip_best() -> void:

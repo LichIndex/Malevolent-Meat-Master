@@ -418,10 +418,10 @@ func _goal_card(kit: PanelKit, i: int, g: Dictionary, active: Dictionary) -> voi
 		# (v0.9.17's FOR: label went in v0.9.29: cats wear no parts, so every build is yours)
 		if which == "eb" and int(g.get("for", 0)) == 0:        # v0.9.38: the one build the 8-Ball dresses you for
 			var worn := G.is_wear_order(g)
-			var wb := _btn("WEAR: ON" if worn else "WEAR", "GoalWear", func():
+			var wb := _btn("MINE: ON" if worn else "MINE", "GoalWear", func():
 				G.set_wear("" if G.is_wear_order(g) else String(g["ad"]))
 				Sfx.play("ui_click", -8.0), 0, worn, true)
-			wb.tooltip_text = "On: the 8-Ball puts this build's best kit on you before and after its runs. One build at a time. With no build marked it never touches your kit: an order's parts are locked and kept in its saved loadout (Loadout tab), and the order is done when you own the whole kit."
+			wb.tooltip_text = "MY BUILD: the one build that is yours. The 8-Ball's runs go for it, the hands raise and dress you by it (as far as HANDS allows, below and on the Loadout tab), and EQUIP BEST puts it on. The other builds on the list are a wish list: their pieces are kept when they drop."
 			row2.add_child(wb)
 		var see := _btn("AD", "GoalAd", func():
 			if hub:
@@ -1112,19 +1112,19 @@ func _workshop(kit: PanelKit) -> void:
 		kbtn.clip_text = true
 		kbtn.add_theme_font_size_override("font_size", 13)
 		kg.add_child(kbtn)
-	# v0.9.38: EQUIP BEST AFTER EACH RUN is gone: the build marked WEAR (on its goal, left) is the one it dresses you for
+	# v0.9.81: MY BUILD (the mark was WEAR) and the one switch for what the hands may do to the kit
 	var wo := G.wear_order()
-	var wl := _small(kit, ("IT DRESSES YOU FOR: %s (WEAR, ON THE BUILD'S GOAL)." % String(BuildAds.get_ad(String(wo["ad"])).get("product", "")).to_upper()) if not wo.is_empty()
-		else "IT DOESN'T TOUCH YOUR KIT: NO BUILD IS MARKED WEAR. AN ORDER'S PARTS ARE LOCKED AND KEPT IN ITS SAVED LOADOUT.", UITheme.TEXT if not wo.is_empty() else UITheme.TEXT_DIM)
+	var wl := _small(kit, ("MY BUILD: %s. THE RUNS GO FOR IT; THE OTHER BUILDS ARE A WISH LIST." % String(BuildAds.get_ad(String(wo["ad"])).get("product", "")).to_upper()) if not wo.is_empty()
+		else "NO BUILD IS MINE: MARK ONE (MINE, ON THE BUILD'S GOAL). THE FIRST BUILD YOU ORDER IS MARKED FOR YOU.", UITheme.TEXT if not wo.is_empty() else UITheme.TEXT_DIM)
 	wl.name = "EightBallWear"
-	# v0.9.63: the one EQUIP BEST setting, the same picker as beside the Loadout tab's button
 	var erow := HBoxContainer.new()
-	erow.name = "EquipBestRow"
+	erow.name = "KitHandsRow"
 	kit.add_child(erow)
-	erow.add_child(UITheme.label("EQUIP BEST PUTS ON:", 15, UITheme.TEXT))
-	var modes := G.equip_modes()
-	var ep := _option("EquipBestPick", modes.map(func(m): return String(m[1])), maxi(0, modes.map(func(m): return String(m[0])).find(G.equip_mode)), func(i: int): G.set_equip_mode(String(modes[i][0])))
+	erow.add_child(UITheme.label("THE HANDS AND YOUR KIT:", 15, UITheme.TEXT))
+	var ep := _option("KitHands", G.KIT_HANDS.map(func(m): return String(G.KIT_HANDS_NAMES[m])), maxi(0, G.KIT_HANDS.find(G.kit_hands)), func(i: int): G.set_kit_hands(String(G.KIT_HANDS[i])))
+	ep.tooltip_text = LoadoutTab.KIT_HANDS_TIP
 	erow.add_child(ep)
+	_small(kit, "IMPROVED IN PLACE SO FAR: %d STEPS." % int(eb.get("improved", 0)), UITheme.TEXT_DIM).name = "KitImproved"
 	_switch(kit, "EightBallTemper", "TEMPER WORN PARTS (LEAST TEMPERED FIRST, BEFORE EACH RUN)", bool(eb.get("temper", false)), func(): G.set_eightball_temper(not bool(G.eightball.get("temper", false))),
 		"On: before each 8-Ball run it tempers the Malevolent T4 and T5 parts you wear, the least tempered first, while it can pay without going under the reserve. Tempered so far: %d." % int(eb.get("tempered", 0)))
 	# v0.9.46: SCRAP WHAT NO ORDER WANTS is a ready-made loot filter (NO ORDER WANTS); this is a shortcut that

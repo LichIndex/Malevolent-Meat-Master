@@ -2,6 +2,26 @@
 
 Every release before the ten in README.md, newest first.
 
+## What's new in v0.9.71 (the damage meter)
+
+The damage readout is a meter now, the kind a raid has, not a line of text (survey dps0971).
+
+**In the fight**
+- A meter sits under the loot readout for the whole fight. One bar for each damage channel, the biggest on top: the top five, and the rest as OTHER. Each channel keeps one colour everywhere.
+- A bar's length is that channel's share of the whole fight. The number beside it, and the big figure at the top, are damage a second over the last 5 s.
+- The thin white line in each bar is that channel's share of what bosses took, so one look says whether the build that clears the field is also the one hurting the boss.
+- **N** flips between all damage and what bosses took. **V** flips between channels and fuels (which tank's fuel did the damage). **M** hides the meter and shows it, and the game remembers. The wave line moves down to sit under the meter.
+- The meter is the same when the Shoggoth flies.
+
+**At the end**
+- The result screen shows two meters side by side: the whole run, with total damage and the run's average damage a second, and what bosses took. The DAMAGE and ON BOSSES text lines are gone.
+- The career log keeps each run's meter: a "damage by run" block under the runs table.
+
+**Under it**
+- Damage is now tallied by fuel as well as by channel (`Enemy.tally_fuel`, `Enemy.tally_fuel_boss`). Damage no fuel dealt counts as OTHER.
+- `DpsMeter` (`scripts/ui/dps_meter.gd`) only draws; the numbers are the tally the result screen already used.
+- Tests: `tests/v0971_test` (25 checks).
+
 ## What's new in v0.9.70 (four decisions)
 
 The four things v0.9.69 left waiting, as answered in a survey (`survey/four0970`; brief `claude/design-brief-v0970-four-decisions.md`), and a long night in the lab: about 5,200 runs in `tools/balance/night0970.py`, six seeds for what shipped. The lab also found a way two Showroom builds could bring the game to a crawl, which is fixed.

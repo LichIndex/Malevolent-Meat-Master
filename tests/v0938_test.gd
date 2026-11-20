@@ -86,10 +86,10 @@ func _ready() -> void:
 
 func _identity() -> void:
 	var dir := String(ProjectSettings.get_setting("application/config/custom_user_dir_name"))
-	check(dir in ["MalevolentMeatMaster_v0938", "MalevolentMeatMaster_v0939", "MalevolentMeatMaster_v0940", "MalevolentMeatMaster_v0941", "MalevolentMeatMaster_v0942", "MalevolentMeatMaster_v0943", "MalevolentMeatMaster_v0944", "MalevolentMeatMaster_v0945", "MalevolentMeatMaster_v0946", "MalevolentMeatMaster_v0947", "MalevolentMeatMaster_v0948", "MalevolentMeatMaster_v0949", "MalevolentMeatMaster_v0950", "MalevolentMeatMaster_v0951", "MalevolentMeatMaster_v0952", "MalevolentMeatMaster_v0953", "MalevolentMeatMaster_v0954", "MalevolentMeatMaster_v0955", "MalevolentMeatMaster_v0956", "MalevolentMeatMaster_v0957", "MalevolentMeatMaster_v0958", "MalevolentMeatMaster_v0959", "MalevolentMeatMaster_v0960", "MalevolentMeatMaster_v0961", "MalevolentMeatMaster_v0962", "MalevolentMeatMaster_v0963", "MalevolentMeatMaster_v0964", "MalevolentMeatMaster_v0965", "MalevolentMeatMaster_v0966", "MalevolentMeatMaster_v0967", "MalevolentMeatMaster_v0968", "MalevolentMeatMaster_v0969", "MalevolentMeatMaster_v0970", "MalevolentMeatMaster_v0971", "MalevolentMeatMaster_v0972", "MalevolentMeatMaster_v0973", "MalevolentMeatMaster_v0974", "MalevolentMeatMaster_v0975", "MalevolentMeatMaster_v0976", "MalevolentMeatMaster_v0977", "MalevolentMeatMaster_v0978", "MalevolentMeatMaster_v0979", "MalevolentMeatMaster_v0980"] and GameState.SAVE_PATH == "user://meatmaster_%s_save.json" % dir.trim_prefix("MalevolentMeatMaster_"), "this build keeps its own save folder and file")
+	check(dir in ["MalevolentMeatMaster_v0938", "MalevolentMeatMaster_v0939", "MalevolentMeatMaster_v0940", "MalevolentMeatMaster_v0941", "MalevolentMeatMaster_v0942", "MalevolentMeatMaster_v0943", "MalevolentMeatMaster_v0944", "MalevolentMeatMaster_v0945", "MalevolentMeatMaster_v0946", "MalevolentMeatMaster_v0947", "MalevolentMeatMaster_v0948", "MalevolentMeatMaster_v0949", "MalevolentMeatMaster_v0950", "MalevolentMeatMaster_v0951", "MalevolentMeatMaster_v0952", "MalevolentMeatMaster_v0953", "MalevolentMeatMaster_v0954", "MalevolentMeatMaster_v0955", "MalevolentMeatMaster_v0956", "MalevolentMeatMaster_v0957", "MalevolentMeatMaster_v0958", "MalevolentMeatMaster_v0959", "MalevolentMeatMaster_v0960", "MalevolentMeatMaster_v0961", "MalevolentMeatMaster_v0962", "MalevolentMeatMaster_v0963", "MalevolentMeatMaster_v0964", "MalevolentMeatMaster_v0965", "MalevolentMeatMaster_v0966", "MalevolentMeatMaster_v0967", "MalevolentMeatMaster_v0968", "MalevolentMeatMaster_v0969", "MalevolentMeatMaster_v0970", "MalevolentMeatMaster_v0971", "MalevolentMeatMaster_v0972", "MalevolentMeatMaster_v0973", "MalevolentMeatMaster_v0974", "MalevolentMeatMaster_v0975", "MalevolentMeatMaster_v0976", "MalevolentMeatMaster_v0977", "MalevolentMeatMaster_v0978", "MalevolentMeatMaster_v0979", "MalevolentMeatMaster_v0980", "MalevolentMeatMaster_v0981"] and GameState.SAVE_PATH == "user://meatmaster_%s_save.json" % dir.trim_prefix("MalevolentMeatMaster_"), "this build keeps its own save folder and file")
 	var e: Array = GameState.OLD_SAVES[GameState.OLD_SAVES.find_custom(func(x): return str(x[0]) == "v0.9.37")]
-	check(str(GameState.OLD_SAVES[0][0]) in ["v0.9.37", "v0.9.38", "v0.9.39", "v0.9.40", "v0.9.41", "v0.9.42", "v0.9.43", "v0.9.44", "v0.9.45", "v0.9.46", "v0.9.47", "v0.9.48", "v0.9.49", "v0.9.50", "v0.9.51", "v0.9.52", "v0.9.53", "v0.9.54", "v0.9.55", "v0.9.56", "v0.9.57", "v0.9.58", "v0.9.59", "v0.9.60", "v0.9.61", "v0.9.62", "v0.9.63", "v0.9.64", "v0.9.65", "v0.9.66", "v0.9.67", "v0.9.68", "v0.9.69", "v0.9.70", "v0.9.71", "v0.9.72", "v0.9.73", "v0.9.74", "v0.9.75", "v0.9.76", "v0.9.77", "v0.9.78", "v0.9.79"] and str(e[2]) == "meatmaster_v0937_save.json" and e.size() == 5 and int(e[4]) == 3, "a v0.9.37 save is offered, slot by slot")
-	check(Wiki._version() in ["v0.9.38", "v0.9.39", "v0.9.40", "v0.9.41", "v0.9.42", "v0.9.43", "v0.9.44", "v0.9.45", "v0.9.46", "v0.9.47", "v0.9.48", "v0.9.49", "v0.9.50", "v0.9.51", "v0.9.52", "v0.9.53", "v0.9.54", "v0.9.55", "v0.9.56", "v0.9.57", "v0.9.58", "v0.9.59", "v0.9.60", "v0.9.61", "v0.9.62", "v0.9.63", "v0.9.64", "v0.9.65", "v0.9.66", "v0.9.67", "v0.9.68", "v0.9.69", "v0.9.70", "v0.9.71", "v0.9.72", "v0.9.73", "v0.9.74", "v0.9.75", "v0.9.76", "v0.9.77", "v0.9.78", "v0.9.79", "v0.9.80"], "the guide is for this build")
+	check(str(GameState.OLD_SAVES[0][0]) in ["v0.9.37", "v0.9.38", "v0.9.39", "v0.9.40", "v0.9.41", "v0.9.42", "v0.9.43", "v0.9.44", "v0.9.45", "v0.9.46", "v0.9.47", "v0.9.48", "v0.9.49", "v0.9.50", "v0.9.51", "v0.9.52", "v0.9.53", "v0.9.54", "v0.9.55", "v0.9.56", "v0.9.57", "v0.9.58", "v0.9.59", "v0.9.60", "v0.9.61", "v0.9.62", "v0.9.63", "v0.9.64", "v0.9.65", "v0.9.66", "v0.9.67", "v0.9.68", "v0.9.69", "v0.9.70", "v0.9.71", "v0.9.72", "v0.9.73", "v0.9.74", "v0.9.75", "v0.9.76", "v0.9.77", "v0.9.78", "v0.9.79", "v0.9.80"] and str(e[2]) == "meatmaster_v0937_save.json" and e.size() == 5 and int(e[4]) == 3, "a v0.9.37 save is offered, slot by slot")
+	check(Wiki._version() in ["v0.9.38", "v0.9.39", "v0.9.40", "v0.9.41", "v0.9.42", "v0.9.43", "v0.9.44", "v0.9.45", "v0.9.46", "v0.9.47", "v0.9.48", "v0.9.49", "v0.9.50", "v0.9.51", "v0.9.52", "v0.9.53", "v0.9.54", "v0.9.55", "v0.9.56", "v0.9.57", "v0.9.58", "v0.9.59", "v0.9.60", "v0.9.61", "v0.9.62", "v0.9.63", "v0.9.64", "v0.9.65", "v0.9.66", "v0.9.67", "v0.9.68", "v0.9.69", "v0.9.70", "v0.9.71", "v0.9.72", "v0.9.73", "v0.9.74", "v0.9.75", "v0.9.76", "v0.9.77", "v0.9.78", "v0.9.79", "v0.9.80", "v0.9.81"], "the guide is for this build")
 	var mm := (load("res://scenes/main_menu.tscn") as PackedScene).instantiate()
 	check((mm.get_node("Footer") as Label).text.begins_with(Wiki._version()), "the main menu says this build")
 	mm.free()
@@ -146,6 +146,8 @@ func _run_order() -> void:
 	G.order_ad("frost_miser")
 	var s1 := String(BuildAds.get_ad("bandolier_lard")["set"])
 	var s2 := String(BuildAds.get_ad("frost_miser")["set"])
+	G.set_kit_hands("off")                        # (v0.9.81: this is about crafting, not the hands on the kit)
+	G.set_wear("frost_miser")                     # v0.9.81: the runs go for MY BUILD; the other build is a wish
 	G.eightball["rr"] = 1
 	var d: String = G.eightball_start()
 	retired(String(G._run_goal.get("ad", "")) == "frost_miser" and d != "", "the list's turn is the second build: the run is for it")
@@ -169,15 +171,14 @@ func _wear() -> void:
 	check(String(G.eightball.get("wear", "x")) == "" and G.wear_order().is_empty(), "a new 8-Ball marks no build WEAR")
 	G.eightball["craft"] = false
 	G.order_ad("bandolier_lard")
+	G.set_wear("")                                # (the checks below are about no build being marked)
 	var ad := BuildAds.get_ad("bandolier_lard")
 	var before: Dictionary = G.equipped.duplicate()
 	var it: Dictionary = G.make_item(ItemDB.lane_part(String(ad["lanes"]["nozzle"]), 4), 4, [])
 	G.stash.append(it)
 	var out: Dictionary = G._order_after_run([it])
 	check(G.equipped == before and (out.get("on", []) as Array).is_empty(), "no mark: a run's loot changes nothing you wear")
-	G.sync_order_loadouts()
-	var li: int = G.order_loadout_index(G.orders()[0])
-	check(G.is_locked(it) and li >= 0 and (G.loadouts[li]["parts"] as Dictionary).values().has(int(it["uid"])), "the loot is locked and kept in the order's saved loadout")
+	check(G.is_locked(it) and G.order_loadout_index(G.orders()[0]) < 0, "the loot is locked (v0.9.81: an order keeps no saved loadout)")
 	G.eightball["craft"] = true
 	out = G._order_after_run([])
 	check(not (out.get("crafted", []) as Array).is_empty() and G.equipped == before, "the build's parts are crafted, and still nothing you wear changes (%d crafted)" % (out.get("crafted", []) as Array).size())
@@ -303,7 +304,7 @@ func _put_away() -> void:
 	G.stash.append(it)
 	G._order_after_run([it])
 	G.sync_order_loadouts()
-	check(G.stash.any(func(x): return bool(x.get("eb_lock", false))) and G.loadouts.size() == 1, "an order: parts locked by the 8-Ball, a saved loadout")
+	check(G.stash.any(func(x): return bool(x.get("eb_lock", false))) and G.loadouts.is_empty(), "an order: parts locked by the 8-Ball (v0.9.81: no saved loadout)")
 	G.let_eightball_go()
 	check(G.eightball.is_empty() and not G.stash.any(func(x): return bool(x.get("eb_lock", false)) or bool(x.get("locked", false))) and G.loadouts.is_empty(),
 		"PUT AWAY: what it locked is unlocked and the order's loadout goes")

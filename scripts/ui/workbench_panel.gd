@@ -327,6 +327,11 @@ func refine_head(kit: PanelKit, it: Dictionary) -> bool:
 
 func refine_quality(kit: PanelKit, it: Dictionary) -> void:
 	var uid := int(it["uid"])
+	var tp := GameState.top_plan(it)             # v0.9.81: every step below in one button
+	if int(tp["steps"]) > 1:
+		var tb := kit.action("BRING TO TOP: %s  (%d STEPS)" % [", ".join(PackedStringArray(tp["what"])), int(tp["steps"])], tp["cost"], _bring_top.bind(uid), true)
+		tb.name = "BringTop"
+		tb.tooltip_text = "Every step you can pay for, in order: a tier at a time to your Workbench's top, the half-step, quality to Malevolent, then temper to +10. The buttons below do one step each."
 	# v0.9.24: power is the tier (and its half-step); rarity is the affix count
 	if GameState.can_forge_plus(it):
 		var fb := kit.action("FORGE TO %s+  (MAIN STAT x%.2f, HALFWAY TO THE NEXT TIER)" % [GameState.tier_text(it), ItemDB.half_step(GameState.item_slot(it), GameState.item_tier(it))], GameState.plus_cost(it), _forge_plus.bind(uid))
@@ -342,6 +347,16 @@ func refine_quality(kit: PanelKit, it: Dictionary) -> void:
 			kit.action("UPGRADE TO %s  (+1 AFFIX)" % String(nq["name"]).to_upper(), GameState.upgrade_quality_cost(it), _upgrade_q.bind(uid))
 	else:
 		kit.note("MALEVOLENT: EVERY AFFIX SLOT FILLED.", UITheme.GOOD)
+
+
+func _bring_top(uid: int) -> void:
+	var r := GameState.bring_to_top(uid)
+	var n: int = (r["done"] as Array).size()
+	if n == 0:
+		GameState.blocked("You can't pay for the next step")
+		return
+	Sfx.play("craft", -4.0)
+	GameState.notify.emit("Raised: %d step%s%s" % [n, "" if n == 1 else "s", (", %d left to pay for" % int(r["left"])) if int(r["left"]) > 0 else ""], UITheme.GOOD)
 
 
 func _forge_up(uid: int) -> void:

@@ -308,46 +308,30 @@ func _calls(run) -> void:
 	G.set_remote_call("crowd", true)
 
 
-## Item 6: EQUIP BEST and its picker.
+## Item 6: EQUIP BEST and its picker. v0.9.81: the picker is gone (the One Build survey): EQUIP BEST puts on
+## MY BUILD, or the most power with none marked, and the switch beside it says what the hands may do to the kit.
 func _equip() -> void:
 	var G := GameState
 	G.new_game()
-	check(G.equip_mode == "order", "EQUIP BEST starts as it was: the 8-Ball's order, else the most power")
-	var ids: Array = G.equip_modes().map(func(m): return String(m[0]))
-	check(ids.slice(0, 3) == ["order", "power", "place"], "the picker offers the order, the most power and the best for the place")
-	G.save_loadout("Test Kit") if G.has_method("save_loadout") else null
-	G.showroom = [String(BuildAds.ADS[0]["id"])]
-	ids = G.equip_modes().map(func(m): return String(m[0]))
-	check(ids.has("build:" + String(BuildAds.ADS[0]["id"])), "a Showroom build")
-	check(G.loadouts.is_empty() or ids.has("loadout:" + str(G.loadouts[0]["name"])), "and a saved loadout")
-	G.set_equip_mode("power")
 	var r: Dictionary = G.equip_best()
-	check(G.equip_mode == "power" and String(r["ad"]) == "", "MOST POWER dresses by power")
-	G.set_equip_mode("build:" + String(BuildAds.ADS[0]["id"]))
+	check(String(r["ad"]) == "" and r.has("after"), "v0.9.81: with no build marked MINE, EQUIP BEST dresses by power")
+	G.order_ad(String(BuildAds.ADS[0]["id"]))
 	r = G.equip_best()
-	check(String(r["ad"]) == String(BuildAds.ADS[0]["product"]), "a picked build dresses for that build (%s)" % String(r["ad"]))
-	G.set_equip_mode("place")
-	r = G.equip_best()
-	check(String(r["ad"]) == "" and r.has("after"), "BEST FOR THE PLACE dresses by power with the place's fuels")
-	G.save_game()
-	G.equip_mode = "order"
-	G.load_game()
-	check(G.equip_mode == "place", "the choice is saved")
+	check(String(r["ad"]) == String(BuildAds.ADS[0]["product"]), "v0.9.81: with MY BUILD marked it dresses for that build (%s)" % String(r["ad"]))
 	var tab: Control = load("res://scripts/ui/loadout_tab.gd").new()
 	add_child(tab)
 	await get_tree().process_frame
-	var pick := tab.find_child("EquipBestPick", true, false) as OptionButton
+	var pick := tab.find_child("KitHands", true, false) as OptionButton
 	var best := tab.find_child("EquipBest", true, false) as Button
-	check(pick != null and best != null and pick.position.x >= best.position.x + best.size.x, "the picker sits to the right of EQUIP BEST")
-	check(pick != null and pick.item_count == G.equip_modes().size() and pick.get_item_text(pick.selected) == G.equip_mode_text(), "and shows the current choice (%s)" % G.equip_mode_text())
+	check(tab.find_child("EquipBestPick", true, false) == null, "v0.9.81: the five-way picker is gone")
+	check(pick != null and best != null and pick.position.x >= best.position.x + best.size.x, "the hands' switch sits to the right of EQUIP BEST")
+	check(pick != null and pick.item_count == 3 and pick.selected == G.KIT_HANDS.find(G.kit_hands) and best.text == "PUT ON MY BUILD", "it shows the current level, and the button reads PUT ON MY BUILD")
 	if pick:
-		pick.item_selected.emit(1)
-	check(G.equip_mode == "power", "changing it there changes the one setting")
+		pick.item_selected.emit(0)
+	check(G.kit_hands == "off", "changing it there changes the one setting")
 	tab.queue_free()
 	G.new_game()
 
-
-## Item 1: the new parts art, cut at its on-screen size and shown as drawn.
 func _parts() -> void:
 	var ids := ["rig_nozzle_bell", "rig_nozzle_fan", "rig_nozzle_shower", "rig_nozzle_pinhole", "rig_nozzle_blower", "rig_igniter_spark", "rig_igniter_flare", "rig_igniter_arc",
 		"rig_body", "rig_pump_turbo", "rig_shroud_cryo", "rig_shroud_radiator", "rig_shroud_tape", "rack_frame_1", "rack_frame_2", "rack_frame_3", "rack_frame_4", "rack_tank_a", "rack_tank_b", "rack_tank_c"]
