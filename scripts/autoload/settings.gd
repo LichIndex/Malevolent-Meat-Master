@@ -54,6 +54,7 @@ var save_slot := 1
 ## v0.9.4: the rig wears its fuels' styles (each tank its own fuel's; the gun, hose and rack the
 ## loaded tank's). Off, every part keeps the neutral look.
 var rig_styles := true
+var fire_flow := 0                   # v0.9.83: 0 = the fire's air on the full grid, 1 = on half (lighter on the graphics chip; a wide flame fills its cone less)
 var flame_style := 1                 # v0.9.37: 1 = the new flames (licks and rolling gouts on wide cones, woven fuels, reaction shapes), 0 = classic
 
 var _fps_layer: CanvasLayer
@@ -93,6 +94,7 @@ func read_config(cf: ConfigFile) -> void:
 	save_slot = clampi(int(cf.get_value("game", "save_slot", save_slot)), 1, 3)
 	rig_styles = bool(cf.get_value("video", "rig_styles", rig_styles))
 	flame_style = clampi(int(cf.get_value("video", "flame_style", flame_style)), 0, 1)
+	fire_flow = clampi(int(cf.get_value("video", "fire_flow", fire_flow)), 0, 1)
 	ui_scale = float(cf.get_value("video", "ui_scale", ui_scale))
 	if not UI_SCALES.has(ui_scale):
 		ui_scale = 1.0
@@ -111,6 +113,7 @@ func apply() -> void:
 	var bus := AudioServer.get_bus_index("Master")
 	AudioServer.set_bus_volume_db(bus, linear_to_db(maxf(volume, 0.0001)))
 	AudioServer.set_bus_mute(bus, volume <= 0.001)
+	FireSim.FLOW_HALF = 2 if fire_flow == 1 else 9                              # v0.9.83 (LIVE HIGH and ULTRA; LIVE LOW's grid is coarse already)
 	FireSim.STYLE = 7 if flame_style == 1 and fire_quality >= 2 else 0          # v0.9.37 (LIVE LOW keeps the old flames: its cells are too coarse for licks)
 	_apply_frame_pacing()
 	_fit_screen()
@@ -329,6 +332,7 @@ func save() -> void:
 	cf.set_value("game", "save_slot", save_slot)
 	cf.set_value("video", "rig_styles", rig_styles)
 	cf.set_value("video", "flame_style", flame_style)
+	cf.set_value("video", "fire_flow", fire_flow)
 	cf.set_value("video", "ui_scale", ui_scale)
 	cf.save(PATH)
 

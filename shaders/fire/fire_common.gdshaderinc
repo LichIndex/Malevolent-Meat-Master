@@ -9,6 +9,10 @@ uniform float cell_px = 2.0;
 uniform float dt = 0.0166667;
 uniform float t = 0.0;
 uniform float reset = 0.0;
+// v0.9.83: the flow can run on a coarser grid than the dye: fs = dye cells per flow cell (1 or 2).
+// Positions, lengths and speeds stay in dye cells everywhere; only the flow passes' own neighbour
+// look-ups (and the spacing of their differences) are in flow cells.
+uniform float fs = 1.0;
 uniform sampler2D mask_tex : filter_nearest, repeat_disable;
 
 // The nozzle. mode 0 = cone, 1 = ring around the pig (Backdraft Ring).
@@ -58,6 +62,14 @@ float burn_of(float F, float T) {
 
 ivec2 clampc(ivec2 c) {
 	return clamp(c, ivec2(0), ivec2(grid) - 1);
+}
+
+ivec2 fclamp(ivec2 c) {
+	return clamp(c, ivec2(0), ivec2(grid / fs) - 1);
+}
+
+bool in_flow(ivec2 c) {
+	return c.x >= 0 && c.y >= 0 && c.x < int(grid.x / fs) && c.y < int(grid.y / fs);
 }
 
 bool in_grid(ivec2 c) {

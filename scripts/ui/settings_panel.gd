@@ -29,6 +29,7 @@ var limit_option: OptionButton       # v0.7.6
 var _size_row: HBoxContainer
 var _fire_row: HBoxContainer
 var flame_option: OptionButton
+var flow_option: OptionButton
 var _limit_row: HBoxContainer
 var _log_row: HBoxContainer
 var _size_choices: Array = []
@@ -135,6 +136,14 @@ func _add_fire_row() -> void:
 	flame_option.tooltip_text = "NEW FLAMES: a wide cone burns as licks of flame rolling out in gouts, fatter with more flow; a multi-fuel kit weaves its fuels' colours; each fuel reaction has its own shape. OLD FLAMES: the fire as it was before v0.9.37. Narrow jets look the same either way. (LIVE fire only.)"
 	flame_option.item_selected.connect(func(i: int): Settings.set_value("flame_style", flame_option.get_item_id(i)))
 	row.add_child(flame_option)
+	# v0.9.83: the grid the fire's air is worked out on
+	flow_option = OptionButton.new()
+	flow_option.name = "FireFlow"
+	flow_option.add_item("FULL AIR GRID", 0)
+	flow_option.add_item("HALF AIR GRID", 1)
+	flow_option.tooltip_text = "FULL AIR GRID: the fire's air is worked out on the same grid as the flame (the default). HALF AIR GRID: on half of it, a quarter of the work for the heaviest part of the fire simulation. Lighter on the graphics chip, but a wide flame fills less of its cone and thin jets are coarser. LIVE HIGH and ULTRA only; takes effect on the next run. Damage is the same either way."
+	flow_option.item_selected.connect(func(i: int): Settings.set_value("fire_flow", flow_option.get_item_id(i)))
+	row.add_child(flow_option)
 	_fire_row = row
 	var box := numbers_check.get_parent()
 	box.add_child(row)
@@ -356,6 +365,8 @@ func _sync() -> void:
 		fire_option.select(Settings.fire_quality)
 	if flame_option:
 		flame_option.select(flame_option.get_item_index(Settings.flame_style))
+	if flow_option:
+		flow_option.select(flow_option.get_item_index(Settings.fire_flow))
 	if fps_check:
 		fps_check.set_pressed_no_signal(Settings.show_fps)
 	if vsync_check:

@@ -6,14 +6,14 @@ render_mode unshaded, blend_disabled;
 #include "res://shaders/fire/fire_common.gdshaderinc"
 
 uniform sampler2D scr : hint_screen_texture, filter_linear, repeat_disable;
-uniform sampler2D flow_tex : filter_nearest, repeat_disable;
+uniform sampler2D flow_tex : filter_linear, repeat_disable;
 
 void fragment() {
 	vec2 cell = UV * grid;
 	ivec2 ci = ivec2(floor(cell));
 	vec4 outc = vec4(0.0);
 	if (reset < 0.5) {
-		vec2 v = texelFetch(flow_tex, ci, 0).xy;
+		vec2 v = texture(flow_tex, UV).xy;
 		vec4 w = texture(scr, (cell - v * dt) / grid);
 		vec4 mk = texelFetch(mask_tex, ci, 0);
 		vec2 dir;

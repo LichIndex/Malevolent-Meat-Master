@@ -100,12 +100,29 @@ static var LIGHT_GAIN := 7.5           # fire_glow's gain (6 before)
 static var RIDE := 1.0
 static var DETAIL_SECS := 1.1
 static var RELIEF := 1.0
+## v0.9.83: the flow on a grid half the dye's (a quarter of the cells for the pressure passes). FLOW_HALF is
+## the lowest quality that takes it (2 = LIVE HIGH and ULTRA, 3 = ULTRA only, 9 = none).
+## v0.9.83: the sharper carry for the heat (0 = off: the plain carry and no extra pass). LIVE HIGH and ULTRA.
+static var SHARP := 0.7
+## v0.9.83 (LIVE ULTRA): SHADOW = how much a mutant's body cuts the fire's light behind it (0 = the
+## plain blur and no extra pass); EMBER_RIDE = how hard the air carries an ember (per second; 0 = off, and
+## nothing is read back); EMBER_EVERY = the air is read back for the embers once in this many frames.
+static var SHADOW := 0.85
+static var FAR_LIGHT := 0.6            # the light gathered along rays past the blur (0 = none)
+static var FAR_PX := 240.0             # game pixels: how far it reaches
+static var EMBER_RIDE := 5.0
+static var EMBER_EVERY := 3
+const EMBER_VMAX := 1000.0             # cells a second: the top speed the read-back picture holds
+const EMBER_CELLS := 8                 # sim cells to one pixel of that picture
+static var FLOW_HALF := 9
+static var HALF_VORT := 1.8
 static var CORE_LEN_FRAC := 0.32
 static var CORE_GAIN := 0.9
 
 var run: RunController
 var quality := 2                       # 3 = LIVE ULTRA, 2 = LIVE HIGH, 1 = LIVE LOW
 var ultra := false
+var flow_step := 1                       # v0.9.83: dye cells per flow cell (2 = the flow runs at half the grid)
 var cell_px := 2.0
 var grid := Vector2i(640, 360)
 var asleep := false
@@ -122,6 +139,12 @@ var _grad: ShaderMaterial
 var _dye: ShaderMaterial
 var _tint: ShaderMaterial
 var _detail: ShaderMaterial
+var _hat_vp: SubViewport                 # v0.9.83: the heat carried one step (fire_dye_hat.gdshader), for the sharper carry
+var _hat: ShaderMaterial
+var _occ_vp: SubViewport                 # v0.9.83: the mutants' shapes, for the light's shadows
+var _occ_draw: Node2D
+var _ember_vp: SubViewport               # v0.9.83: the air, small and 8-bit, read back for the embers
+var _ember_n := 0
 var _detail_seen := -1                   # the last half-turn of the detail clock a layer began on
 var _render: TextureRect
 var _render_mat: ShaderMaterial
@@ -302,6 +325,8 @@ func _build() -> void:
 	_light = null
 	_detail = null
 	_detail_vp = null
+	_hat = null
+	_hat_vp = null
 	_mask_vp = SubViewport.new()
 	_mask_vp.size = grid
 	_mask_vp.transparent_bg = true
@@ -317,7 +342,10 @@ func _build() -> void:
 	_mask_draw.draw.connect(_draw_mask)
 	_mask_vp.add_child(_mask_draw)
 
-	_flow_vp = _sim_vp()
+	flow_step = 2 if quality >= FLOW_HALF and quality >= 2 else 1
+	_flow_vp = _sim_vp(grid / flow_step)
+	if quality >= 2 and SHARP > 0.0:
+		_hat_vp = _sim_vp()              # (before the dye in the tree: it reads the dye as the dye pass is about to)
 	_dye_vp = _sim_vp()
 	_tint_vp = _sim_vp()
 	_adv = _pass(_flow_vp, "res://shaders/fire/fire_flow_advect.gdshader", false)
@@ -329,6 +357,12 @@ func _build() -> void:
 	_grad = _pass(_flow_vp, "res://shaders/fire/fire_flow_grad.gdshader", true)
 	_dye = _pass(_dye_vp, "res://shaders/fire/fire_dye.gdshader", false)
 	_tint = _pass(_tint_vp, "res://shaders/fire/fire_tint.gdshader", false)
+	if _hat_vp:
+		_hat = _pass(_hat_vp, "res://shaders/fire/fire_dye_hat.gdshader", false)
+		_hat.set_shader_parameter("dye_tex", _dye_vp.get_texture())
+		_hat.set_shader_parameter("flow_tex", _flow_vp.get_texture())
+		_dye.set_shader_parameter("hat_tex", _hat_vp.get_texture())
+	_dye.set_shader_parameter("sharp", SHARP if _hat else 0.0)
 	if quality >= 2 and RIDE > 0.0:
 		_detail_vp = _sim_vp()
 		_detail = _pass(_detail_vp, "res://shaders/fire/fire_detail.gdshader", false)
@@ -347,7 +381,9 @@ func _build() -> void:
 	for m in _all_mats():
 		m.set_shader_parameter("grid", Vector2(grid))
 		m.set_shader_parameter("cell_px", cell_px)
+		m.set_shader_parameter("fs", float(flow_step))
 		m.set_shader_parameter("mask_tex", _mask_vp.get_texture())
+	_adv.set_shader_parameter("half_vort", HALF_VORT if flow_step > 1 else 1.0)
 
 	if ultra:
 		_build_ultra_under()
@@ -401,6 +437,30 @@ func _build_ultra_under() -> void:
 	_glow_mat.set_shader_parameter("light_tex", _light_vp.get_texture())
 	_glow_mat.set_shader_parameter("size", Vector2(lsize))
 	_glow_mat.set_shader_parameter("gain", LIGHT_GAIN)
+	_occ_vp = null
+	if SHADOW > 0.0:
+		# the mutants' shapes at twice the light's resolution (4 game pixels), cleared and redrawn each frame
+		_occ_vp = _small_vp(lsize * 2)
+		_occ_vp.use_hdr_2d = false
+		_occ_vp.canvas_transform = Transform2D(Vector2(2.0 / LIGHT_PX, 0), Vector2(0, 2.0 / LIGHT_PX), Vector2(0, oy * 2.0 / LIGHT_PX))
+		_occ_draw = Node2D.new()
+		var om := ShaderMaterial.new()
+		om.shader = load("res://shaders/fire/fire_occ.gdshader")
+		_occ_draw.material = om
+		_occ_draw.draw.connect(_draw_occ)
+		_occ_vp.add_child(_occ_draw)
+		_glow_mat.set_shader_parameter("occ_tex", _occ_vp.get_texture())
+	_glow_mat.set_shader_parameter("shadow", SHADOW if _occ_vp else 0.0)
+	_glow_mat.set_shader_parameter("far", FAR_LIGHT if _occ_vp else 0.0)
+	_glow_mat.set_shader_parameter("far_px", FAR_PX / LIGHT_PX)
+	_ember_vp = null
+	if EMBER_RIDE > 0.0:
+		_ember_vp = _small_vp(Vector2i(maxi(1, grid.x / EMBER_CELLS), maxi(1, grid.y / EMBER_CELLS)))
+		_ember_vp.use_hdr_2d = false
+		_ember_vp.transparent_bg = false
+		var em := _small_pass(_ember_vp, "res://shaders/fire/fire_flow_small.gdshader")
+		em.set_shader_parameter("flow_tex", _flow_vp.get_texture())
+		em.set_shader_parameter("vmax", EMBER_VMAX)
 	_light_mul_mat = _view_mat(0)
 	_light_add_mat = _view_mat(1)
 	_light_add_mat.set_shader_parameter("dye_tex", _dye_vp.get_texture())
@@ -508,9 +568,9 @@ func _layer(tex: Texture2D, mat: Material, smooth: bool) -> TextureRect:
 	return r
 
 
-func _sim_vp() -> SubViewport:
+func _sim_vp(size := Vector2i.ZERO) -> SubViewport:
 	var v := SubViewport.new()
-	v.size = grid
+	v.size = size if size != Vector2i.ZERO else grid
 	v.use_hdr_2d = true
 	v.transparent_bg = true
 	v.disable_3d = true
@@ -527,7 +587,7 @@ func _pass(v: SubViewport, path: String, copy_first: bool, mat: ShaderMaterial =
 		b.copy_mode = BackBufferCopy.COPY_MODE_VIEWPORT
 		v.add_child(b)
 	var r := ColorRect.new()
-	r.size = Vector2(grid)
+	r.size = Vector2(v.size)
 	var m := mat
 	if m == null:
 		m = ShaderMaterial.new()
@@ -538,7 +598,7 @@ func _pass(v: SubViewport, path: String, copy_first: bool, mat: ShaderMaterial =
 
 
 func _all_mats() -> Array:
-	return [_adv, _div, _jac, _grad, _dye, _tint] + ([_fuel] if _fuel else []) + ([_detail] if _detail else [])
+	return [_adv, _div, _jac, _grad, _dye, _tint] + ([_fuel] if _fuel else []) + ([_detail] if _detail else []) + ([_hat] if _hat else [])
 
 
 ## Palettes (one row per tank slot) and the per-slot colours for the render pass.
@@ -654,12 +714,21 @@ func _process(delta: float) -> void:
 		return
 	_check_speed(dt, ft)
 	_feed(dt, ft)
+	if ultra:
+		_read_air()
 	_mask_draw.queue_redraw()
 	var vps := [_mask_vp, _flow_vp, _dye_vp, _tint_vp]
 	if _detail:
 		vps.append(_detail_vp)
+	if _hat:
+		vps.append(_hat_vp)
 	if ultra:
 		vps += [_fuel_vp, _light_vp, _glow_vp]
+		if _occ_vp:
+			_occ_draw.queue_redraw()
+			vps.append(_occ_vp)
+		if _ember_vp:
+			vps.append(_ember_vp)
 	for v in vps:
 		v.render_target_update_mode = SubViewport.UPDATE_ONCE
 
@@ -1108,6 +1177,32 @@ func _draw_mask() -> void:
 	for b in bodies:
 		_ellipse(n, b[0], b[1], b[2])
 	n.draw_set_transform_matrix(Transform2D.IDENTITY)
+
+
+## v0.9.83: what casts a shadow in the fire's light: each living mutant's body, an upright ellipse (a flat
+## footprint at the feet was tried first and cast almost nothing). The pig and the truck cast none.
+func _draw_occ() -> void:
+	for e in run.enemies:
+		if e.dead:
+			continue
+		_ellipse(_occ_draw, e.position + Vector2(0, -e.height * 0.42), Vector2(e.height * 0.17, e.height * 0.4), Color.WHITE)
+	_occ_draw.draw_set_transform_matrix(Transform2D.IDENTITY)
+
+
+## v0.9.83: the air, read back small for the embers (the picture drawn last frame, so the graphics chip has
+## finished it). Every EMBER_EVERY frames; the embers keep the last one in between.
+func _read_air() -> void:
+	if _ember_vp == null or embers == null:
+		return
+	_ember_n += 1
+	if _ember_n % maxi(1, EMBER_EVERY) != 0 or embers.count == 0:
+		return
+	var img := _ember_vp.get_texture().get_image()
+	if img == null or img.is_empty():
+		return
+	if img.get_format() != Image.FORMAT_RGBA8:
+		img.convert(Image.FORMAT_RGBA8)
+	embers.set_air(img.get_data(), img.get_width(), img.get_height(), EMBER_CELLS * cell_px, oy, EMBER_VMAX * 2.0 * cell_px / 255.0, EMBER_RIDE)
 
 
 func _ellipse(n: Node2D, c: Vector2, r: Vector2, col: Color) -> void:

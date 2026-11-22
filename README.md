@@ -1,6 +1,47 @@
-# Malevolent Meat Master: v0.9.82 (fire that rides the flow; v0.9.81 one build; v0.9.80 orders unstuck; v0.9.79 not busy; v0.9.78 tiers in order; v0.9.77 armor first; v0.9.76 where it lasts; v0.9.75 more fixes from the logs; v0.9.74 fixes from the logs; v0.9.73 the Shoggoth remembers; v0.9.72 five pieces; v0.9.71 the damage meter; v0.9.70 four decisions; v0.9.69 the open items; v0.9.68 the mutation audit; v0.9.67 the under performers; v0.9.66 the five channels; v0.9.65 the damage audit; v0.9.64 the Shoggoth plays reactions; v0.9.63 the big rework: a 1080 field, waves in five settings, bites in turn; fuel icons, the clear-out, show more, a stash you can search, behaviors on exotics, scrap steel and copper, new icons and frames, the 8-BALL tab, cat high fives from scratch, the cats redrawn, the 8-Ball's instructions, orders that ask for rolls, the loot filter as rules, the mutants recast, new mutants, everything on screen, bug fixes, any screen size, a quicker Rust Flats, a rebuilt flamethrower, a smoker that keeps going, locks and a loot filter, clearer part lists, fire that fills the cone, sets in any slot, heat to manage, the cat crew, a debug log, career logs, Shoggoth Remote Control, the guide, LIVE ULTRA fire, a chef cat, VSync and a frame limit, Craft and Refine tabs, the Magic 8-Ball, a BALANCE menu, exotic parts, the Showroom, save slots, orders for the 8-Ball, equip best, order queues, the Overseer, sixteen places and twelve new factions, an economy ledger, crew orders and crafting for the order, contracts, tempering and feasts, a smoother Smokehouse, one AUTOMATION tab with goal lists, a flamethrower rebuilt to the layout sheet, a performance pass, the MEAT truck, custom orders, the balance pass, sixty Showroom ads, layout fixes, mutations, mixed sets and LOCK ALL, map bosses, fuel reactions, dropdowns that stay open, new automation goals, fewer moving parts, everything on screen, itemization, the economy defaults, a list for every cat, contracts every five minutes, the balance check, favor re-rolls, the bug sweep, the audit's housekeeping, one button a job, the hands, tidied, the flame, the first hour, a new truck, the small hud, the bug hunt, the parts, the fight, the meat, the yard, the climb, the cats, the sweep, the second sweep, the fifth tier, the flare-up, the itemization build, the hands, punched up, and eight sets outside the styles)
+# Malevolent Meat Master: v0.9.83 (light, shadow and embers; v0.9.82 fire that rides the flow; v0.9.81 one build; v0.9.80 orders unstuck; v0.9.79 not busy; v0.9.78 tiers in order; v0.9.77 armor first; v0.9.76 where it lasts; v0.9.75 more fixes from the logs; v0.9.74 fixes from the logs; v0.9.73 the Shoggoth remembers; v0.9.72 five pieces; v0.9.71 the damage meter; v0.9.70 four decisions; v0.9.69 the open items; v0.9.68 the mutation audit; v0.9.67 the under performers; v0.9.66 the five channels; v0.9.65 the damage audit; v0.9.64 the Shoggoth plays reactions; v0.9.63 the big rework: a 1080 field, waves in five settings, bites in turn; fuel icons, the clear-out, show more, a stash you can search, behaviors on exotics, scrap steel and copper, new icons and frames, the 8-BALL tab, cat high fives from scratch, the cats redrawn, the 8-Ball's instructions, orders that ask for rolls, the loot filter as rules, the mutants recast, new mutants, everything on screen, bug fixes, any screen size, a quicker Rust Flats, a rebuilt flamethrower, a smoker that keeps going, locks and a loot filter, clearer part lists, fire that fills the cone, sets in any slot, heat to manage, the cat crew, a debug log, career logs, Shoggoth Remote Control, the guide, LIVE ULTRA fire, a chef cat, VSync and a frame limit, Craft and Refine tabs, the Magic 8-Ball, a BALANCE menu, exotic parts, the Showroom, save slots, orders for the 8-Ball, equip best, order queues, the Overseer, sixteen places and twelve new factions, an economy ledger, crew orders and crafting for the order, contracts, tempering and feasts, a smoother Smokehouse, one AUTOMATION tab with goal lists, a flamethrower rebuilt to the layout sheet, a performance pass, the MEAT truck, custom orders, the balance pass, sixty Showroom ads, layout fixes, mutations, mixed sets and LOCK ALL, map bosses, fuel reactions, dropdowns that stay open, new automation goals, fewer moving parts, everything on screen, itemization, the economy defaults, a list for every cat, contracts every five minutes, the balance check, favor re-rolls, the bug sweep, the audit's housekeeping, one button a job, the hands, tidied, the flame, the first hour, a new truck, the small hud, the bug hunt, the parts, the fight, the meat, the yard, the climb, the cats, the sweep, the second sweep, the fifth tier, the flare-up, the itemization build, the hands, punched up, and eight sets outside the styles)
 
 The sixth build of the pig-with-a-flamethrower extraction game. It is v0.5 (live fire) with a full balance pass and an FPS counter. v0.6.1 is v0.6 with one map change, v0.6.2 is v0.6.1 after a bug pass, v0.6.3 is v0.6.2 with screen-size options, v0.6.4 is v0.6.3 with a quicker Rust Flats climb, v0.6.5 is v0.6.4 with the flamethrower's look rebuilt, v0.6.6 is v0.6.5 with a smoker that also smokes between runs, v0.6.7 is v0.6.6 with part locks, stash filters, mass scrapping and a loot filter, v0.6.8 is v0.6.7 with part lists that show whole names and colour parts by tier, v0.6.9 is v0.6.8 with live fire that fills wide cones, v0.6.10 is v0.6.9 with sets that roll in any slot, heat you have to manage, a cat for every resource and a Tab fix, v0.7.0 is v0.6.10 with the cat crew, v0.7.1 is v0.7.0 with a debug log, v0.7.2 is v0.7.1 with career logs and a stronger loot filter, v0.7.3 is v0.7.2 with Shoggoth Remote Control (the pig can play itself), v0.7.4 is v0.7.3 with the guide (the wiki, in the game and on the download page), v0.7.5 is v0.7.4 with LIVE ULTRA fire, a chef cat and a shorter result screen, v0.7.6 is v0.7.5 with VSync and a frame limit in Settings, v0.7.7 is v0.7.6 with Craft and Refine tabs, the Magic 8-Ball, reputation from fighting, a market glut, fewer but tougher mutants, a START THREAT dial and a BALANCE menu, v0.7.8 is v0.7.7 with sets, affixes and mutations on every fuel and 168 exotic parts, v0.7.9 is v0.7.8 with the SHOWROOM, a tab of tongue-in-cheek flamethrower ads that are really the lab's tested builds, v0.7.10 is v0.7.9 with three save slots, v0.7.11 is v0.7.10 with orders: a Showroom ad handed to the Magic 8-Ball, which then farms for that build, v0.7.12 is v0.7.11 with EQUIP BEST, orders that lock and put on their loot, a queue of orders, and the Overseer, v0.8.0 is v0.7.12 with sixteen places in four themes, twelve new factions and an economy ledger in the career log, v0.8.1 is v0.8.0 with orders for the cat crew and an 8-Ball that crafts what its order lacks, v0.8.2 is v0.8.1 with faction contracts, tempering, feasts, a second band of building levels and one order list for you and the crew, v0.8.3 is v0.8.2 with a smoother Smokehouse and an 8-Ball that lets go of obsolete parts, v0.8.4 is v0.8.3 with one AUTOMATION tab and goal lists for the 8-Ball and the crew, v0.8.5 is v0.8.4 with the flamethrower rebuilt to the layout sheet, v0.8.6 is v0.8.5 with a smoother Smokehouse at hundreds of parts and a smarter 8-Ball, v0.8.7 is v0.8.6 with the MEAT truck: the pig fights from its roof, and the pig, his arms, the tanks and the gun have a new look, v0.8.8 is v0.8.7 with custom orders and order loadouts, and v0.8.9 is v0.8.8 with the balance pass's adopted changes. **BALANCE_REPORT.md** has every number behind it; **BALANCE_LAB.md** the method.
+
+## What's new in v0.9.83 (light, shadow and embers)
+
+The next four candidates from the fire rendering study. As before, nothing about damage, range or the cone
+changes. Three are on by default; one is a setting, off by default, because measuring it showed a cost.
+
+- **The fire's light reaches further, and mutants block it** (LIVE ULTRA). The light used to be a blur of the
+  heat that reached about 40 pixels and passed through everything. Now, past the blur, light is gathered
+  along 12 rays out to 240 pixels, and each ray is cut by the mutants it crosses. The ground round a blaze is
+  lit in a wide warm pool, and a mutant at the edge of the fire throws a shadow behind it and shades the ones
+  it stands in front of.
+  - **This is not radiance cascades**, which is what the study named. The light is worked out at 1/8
+    resolution (160 x 90: 14,400 pixels), small enough to march the rays outright, at about 550 texture
+    reads a light pixel. Cascades are for doing this at full resolution; say if you want that built as its
+    own piece.
+  - **What you will not see:** a shadow from a mutant standing inside the flame. The fire is all round it,
+    so there is nothing to block. Shadows show at the fire's edges and tip.
+- **Embers ride the fire's air** (LIVE ULTRA). The air is drawn small (80 x 45) and read back by the game one
+  frame in three; an ember in moving air is pulled to its speed, so embers follow the jet and its swirls.
+  Sparks still fly their own way, and an ember in still air floats as before.
+- **The heat is carried more sharply** (LIVE HIGH and ULTRA). One smooth look-up a frame blurs the flame's
+  fine shapes away. The heat is now carried, carried back, and corrected by 70% of half the difference
+  (MacCormack), held between the cells it read so it cannot ring. One more pass. The flame's fit to the
+  damage cone did not move (solid cover 35% with it on and off, on the T4 fan).
+- **HALF AIR GRID** (a new setting beside the fire effects; **off by default**). The fire's air is worked out
+  on half the grid, a quarter of the cells for the pressure passes.
+  - Measured on a software renderer, frame time fell from about 213 to 138 ms on LIVE HIGH (35% less) and by
+    about a quarter on LIVE ULTRA.
+  - But a wide flame fills less of its cone: solid cover on the T4 fan fell from 35% to 25%, under the 33%
+    the game's own fire probe asks for. A stronger swirl push and a fairer nozzle feed got it from 19% to
+    25% and no further. So it ships as a choice for a machine that needs the frames, not as the default.
+- **Cost of the three that are on:** LIVE ULTRA took about 12% longer a frame on a software renderer (260 ms
+  against 232). **Frame cost on a real graphics chip is not measured**, here or in v0.9.82. The air read-back
+  for the embers is the one part that could hitch on some drivers; `FireSim.EMBER_RIDE = 0` turns it off.
+- **Not judged:** any of it in motion. Tuned on stills.
+- Each has a switch for the lab: `FireSim.SHARP`, `SHADOW`, `FAR_LIGHT`, `EMBER_RIDE`, `FLOW_HALF`. At 0 (or
+  9 for the last) nothing extra is built and the look is v0.9.82's. `dev/fire_cone_probe` now prints a frame
+  time and the air ahead of the nozzle, and takes `mobs=`, `glow=`, `half=`, `sharp=`, `shadow=`, `far=`,
+  `eride=`.
+
+**Tests:** `tests/v0983_test` (51 checks).
 
 ## What's new in v0.9.82 (fire that rides the flow)
 
@@ -215,78 +256,7 @@ From a scan of a seven-hour v0.9.72 session's logs (136 runs, no script errors, 
 - **The lab tests one mutation at a time; the game is played with one on every part.** The lab's ceilings (38.2 for the best build) are for kits nobody will fly at the top. Flying fully mutated builds is the next lab job.
 - **"Keep all keystones scrapped some" (a player's report): not reproduced.** In the run he sent, 24 parts were scrapped and none is a keystone (23 lane parts and a T0 Rusty Bell). Every ready-made filter and MY FILTER keeps every keystone at every quality in a test. The one thing in the game that scraps a keystone without being asked part by part is the Loadout tab's SCRAP SHOWN, which has taken keystones since v0.9.12 whatever the filter says. His session's log counts one error that is not in the part he sent.
 
-## What's new in v0.9.73 (the Shoggoth remembers)
-
-The Shoggoth's play tested against the game as it stands (bosses on one bite clock, the v0.9.70 mutations, Cracked Open, the crawl fix), in the lab: about 4,400 runs (`tools/balance/pilot0973.py`, `tools/balance/replay0973.py`). Its firing habits were already right. **Its truck calls were not: on a finished build AUTO took the pig home ten levels early, with about a tenth of the meat the run could have had.** They are rewritten.
-
-### What was wrong
-
-- **AUTO started the truck two levels under what the sheet says the kit holds.** The sheet counts fuel, heat and the gun's damage; it does not count sets, keystones, exotics or mutations. For a plain kit it is right (it says 17.8 of one, which holds 17.2). For the 36 Showroom builds at T5 it says 14 to 22 and they hold 29 to 36. So a build that holds threat 32 went home at 18.
-- **The boss call judged a boss by its first seconds of burning.** A boss has to be judged before it reaches the truck (the truck takes 30 s; a pig with 20 hearts lasts 30 s once something stands at the truck), and by then most bosses are barely dented, lost or not: the stacks that kill it have not built. A boss's pools also differ two hundredfold from one boss to the next. Over 423 boss fights in the replay, the best line that can be drawn through that early rate sorts the fights lost from the fights won 62 times in 100.
-- **"5 HP left" came too late.** On the one bite clock, 5 HP is 7.5 s. Of 26 such calls in the replay, 5 got home.
-- **A quarter of deaths have no boss in them**: the crowd wears the pig down over about 70 s. Nothing watched for that.
-
-### What it does now
-
-- **It remembers how fast each build burns a boss.** It measures a boss in the build's own terms (each pool over the best fuel the kit carries for it, so a shield is worth four times as much to a kit with nothing that eats shields) and keeps, for each build, how much of that it burned a second, as a multiple of the sheet's damage. A build is its fuels, sets, keystones, mutations and exotics; better rolls of the same build are the same build. It keeps 24 builds, in the save.
-- **The boss call** uses that: when the pig has the truck's time plus 14 s left, it leaves if what is left of the boss would take more than 60% of the pig's time. In a run it goes by the last boss it beat; before that, by what it remembers; knowing nothing, by the old rule. Where a fight had a win before it in the same run (177 of them), the remembered rate sorts lost from won 86 times in 100.
-- **The crowd call** (new, on, yours to set: 3 hearts): with no boss on the field, it starts the truck when the pig is 3 hearts (HP and armor) down from full.
-- **AUTO stays while it is winning.** Once a build has beaten a boss, AUTO has no threat of its own: the two calls above say when to go. A build it knows nothing of keeps the sheet's estimate until it beats a boss; a run that starts deep stays 4 levels past its first boss to find out. With the boss call or the crowd call switched off, AUTO is the sheet's estimate as before.
-- **After a death** with the Shoggoth driving, it leaves 1.5 levels under where it died: there, with that build, for the next two runs.
-- **A threat goal runs to its target.** The 8-Ball's threat goals used to stop at the sheet's estimate; with both calls on they go to the goal's own threat.
-- The TRUCK line says which it is: "AUTO (while it is winning)", "AUTO (about threat 12 here, until this build beats a boss)", "AUTO (at threat 30: it died here)".
-
-### What it is worth
-
-Every kit (the 36 builds at T4 and T5 from threat 16, eight plain kits from threat 0), flown with no truck to see where it dies, then with the Shoggoth and its truck on the same seeds. Seeds the rules were not tuned on.
-
-| | gets home | leaves at threat | meat value kept a run | of what the run could earn |
-|---|---|---|---|---|
-| v0.9.72 (seeds 911 to 913) | 100% | 16.5 | 4,800 | 8% |
-| v0.9.73, a build it has never driven (seeds 921 to 923) | 99% | 24.4 | 29,500 | 60% |
-| v0.9.73, once it knows the build (seeds 921 to 923) | 97% | 24.9 | 31,300 | 63% |
-
-The same kits die at threat 27.2 on average with no truck. "Kept" counts a death as a quarter of the haul. The old Shoggoth never died because it left long before anything could go wrong; the new one loses 1 to 3 runs in 100. On the plain kits alone (the early game) it is 100% home either way and 3,300 kept against 2,000.
-
-By the replay's own measure (threat levels gained, a death counting a quarter), a truck call that knew how every boss fight ends scores 84%; the new calls score 83% once they know the build and 75% cold; the old ones 22%, under the 25% of never leaving at all.
-
-**As in a career** (six builds, five runs each in a row from threat 16, the memory kept between them): the first run with a build left at threat 21 to 32; from the second run on most go deeper, some all the way. Deep Fryer Lard, which holds about 36: 21.3, then 31.8, 35.4, 31.9, 35.5. Not every run: Freezer Ion, which holds about 36 too, went 21.3, 23.3, 33.8, 24.4, 32.0 (it left one boss fight early and once for the crowd). Two of the 30 runs died; the one run after a death that reached its cap left 1.5 levels under the death and got home.
-
-### The firing habits: 17 measured, none changed
-
-On the 36 builds at T5 from threat 21 (two seeds) and the eight plain kits (three seeds), one habit changed at a time, in threat held against the pilot as it is:
-
-| Habit | Finished builds | Plain kits |
-|---|---|---|
-| Panic bursts at 30% of a tank / 60% | +0.1 / -0.2 | 0.0 / 0.0 |
-| Reload to 20% / 70% | +0.1 / 0.0 | 0.0 / 0.0 |
-| Hold fuel for a boss on its way (60% / full) | +0.1 / +0.05 | 0.0 / 0.0 |
-| A boss in reach counts as a panic | +0.2 | -0.2 |
-| Elites x2, bosses x6 when choosing the aim | +0.15 | 0.0 |
-| A shorter panic distance | +0.1 | -0.1 |
-| Resume firing at 60% heat | 0.0 | -0.2 |
-| Always push the heat in a panic | -0.2 | -0.15 |
-| Never redline | -0.2 | -0.2 |
-| Keep the angle unless another is 30% better | -0.1 | -0.05 |
-| Ignore fuel reactions when picking a tank | +0.15 | -0.35 |
-| Swap tanks for a 20% gain | +0.2 | 0.0 |
-| In a long panic, go back to the calm heat cycle (3 s / 8 s) | 0.0 / 0.0 | 0.0 / 0.0 |
-
-The standard error of each is about 0.1; nothing clears it on both benches. This is the third time these habits have come out flat (v0.9.43, v0.9.64).
-
-### Also
-
-- The lab's rows carry what AUTO would do, each boss fight (pools, first damage, when it reached the truck, how it ended) and, on request, the run twice a second.
-- `LabBot` keeps the boss fights (`boss_fights`); `ShoggothRemote` files them (`_learn`, `_close`). `GameState`: `shog_mem`, `kit_signature`, `shog_rate`, `shog_learn`, `shog_died`, `shog_cap`, `remote_auto_trigger`.
-- Tests: `tests/v0973_test` (45 checks); four older tests updated for the new defaults.
-
-### Not done
-
-- **The sheet's estimate is still ten levels low for a finished build**, and other things still read it: where a "comfort" run starts, what the 8-Ball thinks a kit holds when it plans, the career log's "holds". Only the Shoggoth's truck stopped trusting it.
-- The Showroom's lab figures are flown with no truck and are unchanged.
-- The crowd call still loses about 1 run in 100 to a crowd that turns too fast.
-
-Everything before v0.9.73 is in [HISTORY.md](HISTORY.md).
+Everything before v0.9.74 is in [HISTORY.md](HISTORY.md).
 
 ## Opening it
 

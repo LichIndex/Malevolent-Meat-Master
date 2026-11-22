@@ -10,6 +10,11 @@ extends Node
 var nozzle := "nozzle_bell"
 var fuel := "fuel_lard"
 var shot := ""
+var mobs := 0                        # stand this many mutants in the fire (to see the light's shadows)
+var _mobs: Array = []
+var mob_y := 30.0
+var mob_x := 130.0
+var glow := ""                       # save the light texture here
 var shot2 := ""                      # a second picture, a tenth of a second after the first (to see what moved)
 var tag := ""
 var sim_q := 2
@@ -17,6 +22,8 @@ var check := false                   # fail (exit 1) unless the fire fits the co
 var run: RunController
 var _t := 0.0
 var _samples := 0
+var _tick0 := 0                      # wall clock at the start of the sampling span, and the frames in it
+var _frames := 0
 var _acc := {}                       # Vector2i(r_step, a_step) -> summed heat
 const WARM := 1.5                    # seconds of firing before sampling
 const SPAN := 1.5                    # seconds of sampling
@@ -40,6 +47,16 @@ func _ready() -> void:
 			"cut": FireSim.REACH_CUT = float(kv[1])
 			"cutrate": FireSim.REACH_COOL = float(kv[1])
 			"q": sim_q = int(kv[1])
+			"half": FireSim.FLOW_HALF = int(kv[1])
+			"shadow": FireSim.SHADOW = float(kv[1])
+			"far": FireSim.FAR_LIGHT = float(kv[1])
+			"moby": mob_y = float(kv[1])
+			"mobx": mob_x = float(kv[1])
+			"glow": glow = kv[1]
+			"eride": FireSim.EMBER_RIDE = float(kv[1])
+			"mobs": mobs = int(kv[1])
+			"sharp": FireSim.SHARP = float(kv[1])
+			"hvort": FireSim.HALF_VORT = float(kv[1])
 			"ride": FireSim.RIDE = float(kv[1])
 			"relief": FireSim.RELIEF = float(kv[1])
 			"dsecs": FireSim.DETAIL_SECS = float(kv[1])
@@ -60,6 +77,18 @@ func _ready() -> void:
 	run = load("res://scenes/run.tscn").instantiate()
 	add_child(run)
 	run.player._mouse_aim = false
+	for i in mobs:
+		var e := Enemy.new()
+		e.setup(EnemyDB.TYPES.keys()[i % EnemyDB.TYPES.size()], {"health": 1.17, "armor": 1.17, "shield": 1.17}, 10.0, 0.0, false, "", null)
+		for pl in Enemy.POOLS:
+			e.max_pools[pl] = 1.0e12
+			e.pools[pl] = 1.0e12
+		e.target = e.position
+		e.position = run.player.muzzle_position() + Vector2(mob_x + 75.0 * i, mob_y + 26.0 * (i % 3))
+		e.target = e.position + Vector2(-3000, 0)
+		run.world.add_child(e)
+		run.enemies.append(e)
+		_mobs.append([e, e.position])
 
 
 func _process(delta: float) -> void:
@@ -74,11 +103,31 @@ func _process(delta: float) -> void:
 	ft.fuel[0] = float(ft.tanks[0]["capacity"])
 	ft.bot_trigger = 1
 	p.aim_deg = 0.0
+	for m in _mobs:
+		if is_instance_valid(m[0]):
+			m[0].position = m[1]
+			for pl in Enemy.POOLS:
+				m[0].pools[pl] = 1.0e12
+	if _t > WARM and _t < WARM + SPAN:
+		if _tick0 == 0:
+			_tick0 = Time.get_ticks_usec()
+		_frames += 1
 	if _t > WARM and _t < WARM + SPAN and Engine.get_process_frames() % 6 == 0:
 		_sample()
 	if shot != "" and _t >= WARM + SPAN * 0.5:
 		get_viewport().get_texture().get_image().save_png(shot)
 		shot = ""
+	if glow != "" and _t >= WARM + SPAN * 0.5 and run.fire_sim._glow_vp:
+		# the fire's light on its own (and what blocks it), blown up 4 times
+		var gi: Image = run.fire_sim._glow_vp.get_texture().get_image()
+		gi.convert(Image.FORMAT_RGB8)
+		gi.resize(gi.get_width() * 4, gi.get_height() * 4, Image.INTERPOLATE_NEAREST)
+		gi.save_png(glow)
+		if run.fire_sim._occ_vp:
+			var oi: Image = run.fire_sim._occ_vp.get_texture().get_image()
+			oi.convert(Image.FORMAT_RGB8)
+			oi.save_png(glow.replace(".png", "_occ.png"))
+		glow = ""
 	if shot2 != "" and _t >= WARM + SPAN * 0.5 + 0.1:
 		get_viewport().get_texture().get_image().save_png(shot2)
 		shot2 = ""
@@ -143,6 +192,12 @@ func _report() -> void:
 				w = maxf(w, absf(key.y * A_STEP))
 		widths.append(w)
 	var mz := run.player.muzzle_position()
+	# (wall time a frame over the span: on a software renderer this follows the pixels drawn, so it compares
+	# one set-up with another; it is not what a graphics chip would take)
+	print("PROBE TIME %s q=%d half=%d %.1f ms a frame over %d frames" % [tag, sim_q, FireSim.FLOW_HALF, (Time.get_ticks_usec() - _tick0) / 1000.0 / maxf(1.0, _frames), _frames])
+	if run.fire_sim.embers:
+		var em: FireEmbers = run.fire_sim.embers
+		print("PROBE AIR %s ahead of the nozzle (80, 160, 240 px): %s %s %s | above it: %s | embers %d" % [tag, em.air_at(mz + Vector2(80, 0)).round(), em.air_at(mz + Vector2(160, 0)).round(), em.air_at(mz + Vector2(240, 0)).round(), em.air_at(mz + Vector2(0, -150)).round(), em.count])
 	print("PROBE %s nozzle=%s fuel=%s muzzle=%.0f,%.0f cone=%.0f range=%.0f samples=%d | faint(>=0.12): cover %.0f%% spill %.0f%% reach %.0f%% | solid(>=0.35): cover %.0f%% spill %.0f%% reach %.0f%% | half-width at 25/50/75/100%%: %s vs %.1f" % [
 		tag, nozzle, fuel, mz.x, mz.y, ft.cone_deg, reach, _samples,
 		100.0 * out[0.12][0], 100.0 * out[0.12][1], 100.0 * out[0.12][2],

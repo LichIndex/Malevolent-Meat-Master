@@ -2,6 +2,77 @@
 
 Every release before the ten in README.md, newest first.
 
+## What's new in v0.9.73 (the Shoggoth remembers)
+
+The Shoggoth's play tested against the game as it stands (bosses on one bite clock, the v0.9.70 mutations, Cracked Open, the crawl fix), in the lab: about 4,400 runs (`tools/balance/pilot0973.py`, `tools/balance/replay0973.py`). Its firing habits were already right. **Its truck calls were not: on a finished build AUTO took the pig home ten levels early, with about a tenth of the meat the run could have had.** They are rewritten.
+
+### What was wrong
+
+- **AUTO started the truck two levels under what the sheet says the kit holds.** The sheet counts fuel, heat and the gun's damage; it does not count sets, keystones, exotics or mutations. For a plain kit it is right (it says 17.8 of one, which holds 17.2). For the 36 Showroom builds at T5 it says 14 to 22 and they hold 29 to 36. So a build that holds threat 32 went home at 18.
+- **The boss call judged a boss by its first seconds of burning.** A boss has to be judged before it reaches the truck (the truck takes 30 s; a pig with 20 hearts lasts 30 s once something stands at the truck), and by then most bosses are barely dented, lost or not: the stacks that kill it have not built. A boss's pools also differ two hundredfold from one boss to the next. Over 423 boss fights in the replay, the best line that can be drawn through that early rate sorts the fights lost from the fights won 62 times in 100.
+- **"5 HP left" came too late.** On the one bite clock, 5 HP is 7.5 s. Of 26 such calls in the replay, 5 got home.
+- **A quarter of deaths have no boss in them**: the crowd wears the pig down over about 70 s. Nothing watched for that.
+
+### What it does now
+
+- **It remembers how fast each build burns a boss.** It measures a boss in the build's own terms (each pool over the best fuel the kit carries for it, so a shield is worth four times as much to a kit with nothing that eats shields) and keeps, for each build, how much of that it burned a second, as a multiple of the sheet's damage. A build is its fuels, sets, keystones, mutations and exotics; better rolls of the same build are the same build. It keeps 24 builds, in the save.
+- **The boss call** uses that: when the pig has the truck's time plus 14 s left, it leaves if what is left of the boss would take more than 60% of the pig's time. In a run it goes by the last boss it beat; before that, by what it remembers; knowing nothing, by the old rule. Where a fight had a win before it in the same run (177 of them), the remembered rate sorts lost from won 86 times in 100.
+- **The crowd call** (new, on, yours to set: 3 hearts): with no boss on the field, it starts the truck when the pig is 3 hearts (HP and armor) down from full.
+- **AUTO stays while it is winning.** Once a build has beaten a boss, AUTO has no threat of its own: the two calls above say when to go. A build it knows nothing of keeps the sheet's estimate until it beats a boss; a run that starts deep stays 4 levels past its first boss to find out. With the boss call or the crowd call switched off, AUTO is the sheet's estimate as before.
+- **After a death** with the Shoggoth driving, it leaves 1.5 levels under where it died: there, with that build, for the next two runs.
+- **A threat goal runs to its target.** The 8-Ball's threat goals used to stop at the sheet's estimate; with both calls on they go to the goal's own threat.
+- The TRUCK line says which it is: "AUTO (while it is winning)", "AUTO (about threat 12 here, until this build beats a boss)", "AUTO (at threat 30: it died here)".
+
+### What it is worth
+
+Every kit (the 36 builds at T4 and T5 from threat 16, eight plain kits from threat 0), flown with no truck to see where it dies, then with the Shoggoth and its truck on the same seeds. Seeds the rules were not tuned on.
+
+| | gets home | leaves at threat | meat value kept a run | of what the run could earn |
+|---|---|---|---|---|
+| v0.9.72 (seeds 911 to 913) | 100% | 16.5 | 4,800 | 8% |
+| v0.9.73, a build it has never driven (seeds 921 to 923) | 99% | 24.4 | 29,500 | 60% |
+| v0.9.73, once it knows the build (seeds 921 to 923) | 97% | 24.9 | 31,300 | 63% |
+
+The same kits die at threat 27.2 on average with no truck. "Kept" counts a death as a quarter of the haul. The old Shoggoth never died because it left long before anything could go wrong; the new one loses 1 to 3 runs in 100. On the plain kits alone (the early game) it is 100% home either way and 3,300 kept against 2,000.
+
+By the replay's own measure (threat levels gained, a death counting a quarter), a truck call that knew how every boss fight ends scores 84%; the new calls score 83% once they know the build and 75% cold; the old ones 22%, under the 25% of never leaving at all.
+
+**As in a career** (six builds, five runs each in a row from threat 16, the memory kept between them): the first run with a build left at threat 21 to 32; from the second run on most go deeper, some all the way. Deep Fryer Lard, which holds about 36: 21.3, then 31.8, 35.4, 31.9, 35.5. Not every run: Freezer Ion, which holds about 36 too, went 21.3, 23.3, 33.8, 24.4, 32.0 (it left one boss fight early and once for the crowd). Two of the 30 runs died; the one run after a death that reached its cap left 1.5 levels under the death and got home.
+
+### The firing habits: 17 measured, none changed
+
+On the 36 builds at T5 from threat 21 (two seeds) and the eight plain kits (three seeds), one habit changed at a time, in threat held against the pilot as it is:
+
+| Habit | Finished builds | Plain kits |
+|---|---|---|
+| Panic bursts at 30% of a tank / 60% | +0.1 / -0.2 | 0.0 / 0.0 |
+| Reload to 20% / 70% | +0.1 / 0.0 | 0.0 / 0.0 |
+| Hold fuel for a boss on its way (60% / full) | +0.1 / +0.05 | 0.0 / 0.0 |
+| A boss in reach counts as a panic | +0.2 | -0.2 |
+| Elites x2, bosses x6 when choosing the aim | +0.15 | 0.0 |
+| A shorter panic distance | +0.1 | -0.1 |
+| Resume firing at 60% heat | 0.0 | -0.2 |
+| Always push the heat in a panic | -0.2 | -0.15 |
+| Never redline | -0.2 | -0.2 |
+| Keep the angle unless another is 30% better | -0.1 | -0.05 |
+| Ignore fuel reactions when picking a tank | +0.15 | -0.35 |
+| Swap tanks for a 20% gain | +0.2 | 0.0 |
+| In a long panic, go back to the calm heat cycle (3 s / 8 s) | 0.0 / 0.0 | 0.0 / 0.0 |
+
+The standard error of each is about 0.1; nothing clears it on both benches. This is the third time these habits have come out flat (v0.9.43, v0.9.64).
+
+### Also
+
+- The lab's rows carry what AUTO would do, each boss fight (pools, first damage, when it reached the truck, how it ended) and, on request, the run twice a second.
+- `LabBot` keeps the boss fights (`boss_fights`); `ShoggothRemote` files them (`_learn`, `_close`). `GameState`: `shog_mem`, `kit_signature`, `shog_rate`, `shog_learn`, `shog_died`, `shog_cap`, `remote_auto_trigger`.
+- Tests: `tests/v0973_test` (45 checks); four older tests updated for the new defaults.
+
+### Not done
+
+- **The sheet's estimate is still ten levels low for a finished build**, and other things still read it: where a "comfort" run starts, what the 8-Ball thinks a kit holds when it plans, the career log's "holds". Only the Shoggoth's truck stopped trusting it.
+- The Showroom's lab figures are flown with no truck and are unchanged.
+- The crowd call still loses about 1 run in 100 to a crowd that turns too fast.
+
 ## What's new in v0.9.72 (five pieces)
 
 **Orders count a set's fifth piece**

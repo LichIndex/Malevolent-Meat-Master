@@ -9,7 +9,7 @@ render_mode unshaded, blend_disabled;
 #include "res://shaders/fire/fire_common.gdshaderinc"
 
 uniform sampler2D scr : hint_screen_texture, filter_linear, repeat_disable;
-uniform sampler2D flow_tex : filter_nearest, repeat_disable;
+uniform sampler2D flow_tex : filter_linear, repeat_disable;
 uniform vec2 begin = vec2(0.0);          // 1 = this layer starts over this frame (x: RG, y: BA)
 
 void fragment() {
@@ -17,7 +17,7 @@ void fragment() {
 	ivec2 ci = ivec2(floor(cell));
 	vec4 outc = vec4(0.0);
 	if (reset < 0.5) {
-		vec2 v = texelFetch(flow_tex, ci, 0).xy;
+		vec2 v = texture(flow_tex, UV).xy;
 		vec2 back = v * dt;
 		vec4 o = texture(scr, (cell - back) / grid);
 		// the fire here was at cell - back a frame ago, and that place's own start lay o further off

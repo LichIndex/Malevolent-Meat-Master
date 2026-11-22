@@ -8,7 +8,7 @@ render_mode unshaded, blend_disabled;
 #include "res://shaders/fire/fire_common.gdshaderinc"
 
 uniform sampler2D scr : hint_screen_texture, filter_linear, repeat_disable;
-uniform sampler2D flow_tex : filter_nearest, repeat_disable;
+uniform sampler2D flow_tex : filter_linear, repeat_disable;
 uniform sampler2D dye_tex : filter_nearest, repeat_disable;
 uniform vec4 rich4 = vec4(1.0);     // vapour the nozzle puts out, per tank slot
 uniform float vapour_fade = 0.6;    // per second: unburnt vapour thins out
@@ -18,7 +18,7 @@ void fragment() {
 	ivec2 ci = ivec2(floor(cell));
 	float F = 0.0;
 	if (reset < 0.5) {
-		vec2 v = texelFetch(flow_tex, ci, 0).xy;
+		vec2 v = texture(flow_tex, UV).xy;
 		F = texture(scr, (cell - v * dt) / grid).r;
 		float T = texelFetch(dye_tex, ci, 0).r;
 		F = max(0.0, F - burn_of(F, T) * dt) * exp(-vapour_fade * dt);

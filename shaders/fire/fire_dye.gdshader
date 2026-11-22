@@ -10,7 +10,7 @@ render_mode unshaded, blend_disabled;
 #include "res://shaders/fire/fire_common.gdshaderinc"
 
 uniform sampler2D scr : hint_screen_texture, filter_linear, repeat_disable;
-uniform sampler2D flow_tex : filter_nearest, repeat_disable;
+uniform sampler2D flow_tex : filter_linear, repeat_disable;
 uniform sampler2D tint_tex : filter_nearest, repeat_disable;
 uniform int active_slot = 0;
 uniform float ground_drop = 35.0;   // nozzle height above the pig's feet, cells
@@ -26,13 +26,18 @@ uniform sampler2D fuel_tex : filter_nearest, repeat_disable;   // LIVE ULTRA: fu
 uniform float heat_gain = 1.2;      // heat from a unit of vapour burnt
 uniform float pilot = 0.7;          // the jet's heat at the nozzle under combustion
 uniform float linger = 1.0;         // puddles last this many times longer
+// v0.9.83: a sharper carry for the heat (MacCormack). One smooth look-up a step blurs the fire's fine
+// shapes away; carrying the result back again shows how much, and half of that is put back. The result
+// is held between the four cells the look-up read, so it can never ring or make heat from nothing.
+uniform sampler2D hat_tex : filter_linear, repeat_disable;
+uniform float sharp = 0.0;          // 0 = the plain carry, 1 = the full correction
 
 void fragment() {
 	vec2 cell = UV * grid;
 	ivec2 ci = ivec2(floor(cell));
 	vec4 outc = vec4(0.0);
 	if (reset < 0.5) {
-		vec2 v = texelFetch(flow_tex, ci, 0).xy;
+		vec2 v = texture(flow_tex, UV).xy;
 		vec4 w = texelFetch(tint_tex, ci, 0);
 		float ws = w.x + w.y + w.z + w.w;
 		w = ws > 0.001 ? w / ws : onehot(float(active_slot));
@@ -47,6 +52,18 @@ void fragment() {
 		float L = texelFetch(scr, ci, 0).w;
 		float S = texture(scr, (cell - v * dt + vec2(0.0, 25.0 / cell_px * dt)) / grid).y;
 		float T = a.x;
+		if (sharp > 0.0) {
+			vec2 src = cell - v * dt;
+			float back = texture(hat_tex, (cell + v * dt) / grid).r;          // carried one step, then back: where it began, blurred twice
+			float fixed = a.x + 0.5 * sharp * (texelFetch(scr, ci, 0).x - back);
+			ivec2 s0 = clampc(ivec2(floor(src - 0.5)));
+			ivec2 s1 = clampc(s0 + ivec2(1));
+			float q00 = texelFetch(scr, s0, 0).x;
+			float q10 = texelFetch(scr, ivec2(s1.x, s0.y), 0).x;
+			float q01 = texelFetch(scr, ivec2(s0.x, s1.y), 0).x;
+			float q11 = texelFetch(scr, s1, 0).x;
+			T = clamp(fixed, min(min(q00, q10), min(q01, q11)), max(max(q00, q10), max(q01, q11)));
+		}
 		float Tc = T * exp(-dot(w, cool4) * dt);
 		if (reach_cells > 0.0 && mode == 0 && length(cell - muzzle) > reach_cells) {
 			Tc *= exp(-reach_cool * dt);       // v0.6.9: past the gun's range the flame dies off fast

@@ -21,6 +21,16 @@ var _c1 := PackedColorArray()
 var _spark := PackedByteArray()
 var _seed := PackedFloat32Array()
 var _drawn := false
+# v0.9.83: the sim's air, read back small (FireSim._read_air): two bytes a pixel in an RGBA picture, 127.5 =
+# still. An ember is pulled toward the air's speed where the air is moving, so it follows the jet and its swirls.
+var _air := PackedByteArray()
+var _air_w := 0
+var _air_h := 0
+var _air_px := 16.0                  # game pixels to one pixel of the picture
+var _air_oy := 0.0                   # the picture starts this far above y = 0
+var _air_k := 1.0                    # game pixels a second for one step of a byte
+var _air_ride := 0.0                 # how hard the air carries an ember, per second (0 = not at all)
+const AIR_MIN := 20.0                # pixels a second: slower air than this leaves an ember to float as before
 
 
 func _ready() -> void:
@@ -60,6 +70,28 @@ func clear() -> void:
 	count = 0
 
 
+func set_air(data: PackedByteArray, w: int, h: int, px: float, oy: float, k: float, ride: float) -> void:
+	_air = data
+	_air_w = w
+	_air_h = h
+	_air_px = px
+	_air_oy = oy
+	_air_k = k
+	_air_ride = ride if data.size() >= w * h * 4 else 0.0
+
+
+## The air's speed at a spot (game pixels a second; zero outside the picture or with none read yet).
+func air_at(p: Vector2) -> Vector2:
+	if _air_ride <= 0.0 or _air_w == 0:
+		return Vector2.ZERO
+	var x := floori(p.x / _air_px)
+	var y := floori((p.y + _air_oy) / _air_px)
+	if x < 0 or y < 0 or x >= _air_w or y >= _air_h:
+		return Vector2.ZERO
+	var at := (y * _air_w + x) * 4
+	return Vector2(_air[at] - 127.5, _air[at + 1] - 127.5) * _air_k
+
+
 func _process(delta: float) -> void:
 	if count == 0:
 		if _drawn:
@@ -87,6 +119,10 @@ func _process(delta: float) -> void:
 		v.y += _grav[i] * dt
 		if _spark[i] == 0:
 			v *= pow(0.35, dt)                                   # embers lose their push and float
+			if _air_ride > 0.0:
+				var a := air_at(_p[i])
+				if a.length_squared() > AIR_MIN * AIR_MIN:
+					v = v.lerp(a, minf(1.0, _air_ride * dt))         # v0.9.83: and ride the fire's own air
 			v.x += sin(_seed[i] + _life[i] * 5.0) * 40.0 * dt    # and wander
 		else:
 			v *= pow(0.6, dt)
