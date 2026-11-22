@@ -81,11 +81,13 @@ func _ready() -> void:
 	var lo: Dictionary = G.compute_loadout()
 	var sheet := int(floor(G.hold_for_power(G.kit_power(lo), "outskirts", true)))
 	check(G.start_dial_max("outskirts") == 57 and sheet < 57, "(a starter kit with a best of 60: the dial goes to 57, the sheet says it holds %d)" % sheet)
-	check(G.eb_hold_start(lo, "outskirts") == sheet, "a build with no mark starts at the sheet's estimate")
+	# (v0.9.86: six under the estimate, as a marked build starts six under its mark; it started at the estimate)
+	sheet = maxi(0, int(floor(G.hold_for_power(G.kit_power(lo), "outskirts", true) - Balance.EB_HOLD_SECS / Balance.THREAT_INTERVAL)))
+	check(G.eb_hold_start(lo, "outskirts") == sheet, "a build with no mark starts three minutes of threat under the estimate")
 	G._eb_start = 57
 	G._eb_hold = true
 	G._eb_adj = 0
-	check(G.run_start_threat("outskirts") == sheet and G.run_start_held("outskirts").contains("the sheet's estimate"), "an 8-Ball run with it starts there, not at 57 (%d: %s)" % [G.run_start_threat("outskirts"), G.run_start_held("outskirts")])
+	check(G.run_start_threat("outskirts") == sheet and G.run_start_held("outskirts").contains("under what the score says"), "an 8-Ball run with it starts there, not at 57 (%d: %s)" % [G.run_start_threat("outskirts"), G.run_start_held("outskirts")])
 	G.shog_held(lo, "outskirts", 41.3, true, false, 300.0)
 	check(G.run_start_threat("outskirts") == 35 and G.run_start_held("outskirts") == "this build lasts to about threat 41 here", "forced home at 41.3 with it, the next starts at 35 (%s)" % G.run_start_held("outskirts"))
 	G._eb_adj = 2

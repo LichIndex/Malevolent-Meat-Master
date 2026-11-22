@@ -90,10 +90,12 @@ func _ready() -> void:
 	var sheet := int(floor(G.hold_for_power(G.kit_power(lo), "outskirts", true)))
 	var other := {"tanks": [{"fuel": "fuel_lard"}], "set_counts": {}, "behavior_ids": ["key_other"], "peak_dps": 1.0}
 	G.shog_held(other, "outskirts", float(sheet) + 20.0, true, false, 300.0)
-	check(G.eb_hold_start(lo, "outskirts") == sheet, "a new build, the last one lasted far past the sheet's estimate: the estimate (%d)" % sheet)
+	# (v0.9.86: a build with no mark starts six under the estimate, as a marked one starts six under its mark)
+	var under := maxi(0, int(floor(G.hold_for_power(G.kit_power(lo), "outskirts", true) - 6.0)))
+	check(G.eb_hold_start(lo, "outskirts") == under, "a new build, the last one lasted far past the estimate: six under the estimate (%d)" % under)
 	G.shog_held(other, "outskirts", float(sheet) + 2.5, true, false, 300.0)
-	check(G.eb_hold_start(lo, "outskirts") == maxi(0, sheet + 2 - 6), "the last one lasted to just past it: six under that mark (%d), not the estimate" % G.eb_hold_start(lo, "outskirts"))
-	check(G.eb_hold_start(lo, "rust_flats") == int(floor(G.hold_for_power(G.kit_power(lo), "rust_flats", true))), "a mark is that place's")
+	check(G.eb_hold_start(lo, "outskirts") == mini(under, maxi(0, sheet + 2 - 6)), "the last one lasted to just past it: six under that mark or the estimate, whichever is lower (%d)" % G.eb_hold_start(lo, "outskirts"))
+	check(G.eb_hold_start(lo, "rust_flats") == maxi(0, int(floor(G.hold_for_power(G.kit_power(lo), "rust_flats", true) - 6.0))), "a mark is that place's")
 	G.shog_held(lo, "outskirts", float(sheet) + 9.0, true, false, 300.0)
 	check(G.eb_hold_start(lo, "outskirts") == sheet + 3, "its own mark, once it has one")
 

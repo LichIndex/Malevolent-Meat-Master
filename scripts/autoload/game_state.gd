@@ -11,7 +11,7 @@ signal wallet_changed                # v0.8.3: only amounts changed (Sprinkles, 
 signal notify(text: String, color: Color)
 signal cat_fived(res: Dictionary)          # v0.9.7: the High-Five Machine high-fived a cat
 
-const SAVE_PATH := "user://meatmaster_v0985_save.json"
+const SAVE_PATH := "user://meatmaster_v0986_save.json"
 ## v0.7.10: three save slots. Slot 1 is SAVE_PATH; slots 2 and 3 add "_2" and "_3" before ".json"
 ## (slot_path). The slot last played is remembered in Settings (save_slot).
 const SLOT_COUNT := 3
@@ -132,6 +132,10 @@ const REMOTE_CALL_RANGE := {"hp_at": [1, 30], "armor_at": [0, 10], "crowd_at": [
 ## kit's own terms, over the sheet's peak damage, "n": fights, "died": {map: [threat, runs left]}, "at": a counter for the oldest})
 var shog_mem := {}
 var _shog_at := 0
+## v0.9.86, the score: how far this truck's builds have run from the lab's figure, by place: {place: [levels, runs]}.
+## The lab's pig has no legacy hit points and no feast, and flew each build at its set's home; the Shoggoth's own
+## marks say what those are worth on this truck (shog_held), a third of the way each time.
+var score_cal := {}
 var remote_hurt: int:                 # v0.9.38's one HP number: now remote_call's hp_at (kept under its old name)
 	get:
 		return int(remote_call["hp_at"])
@@ -444,6 +448,7 @@ func _reset_state() -> void:
 	kit_undo = {}
 	remote_call = {"any": false, "hp": true, "hp_at": Balance.REMOTE_HURT_HP, "armor": false, "armor_at": 0, "boss": true, "crowd": true, "crowd_at": Balance.REMOTE_CROWD_HEARTS}
 	shog_mem = {}
+	score_cal = {}
 	_shog_at = 0
 	chef = {}
 	_chef_acc = 0.0
@@ -498,7 +503,7 @@ func save_game() -> void:
 		"custom_ads": custom_ads, "next_custom": next_custom, "showroom": showroom, "showroom_seen": showroom_seen,
 		"target_pick": target_pick, "board": board,
 		"crew": crew, "next_crew_id": next_crew_id,
-		"remote_on": remote_on, "remote_truck": remote_truck, "remote_hurt": remote_hurt, "remote_call": remote_call, "shog_mem": shog_mem, "equip_mode": equip_mode,
+		"remote_on": remote_on, "remote_truck": remote_truck, "remote_hurt": remote_hurt, "remote_call": remote_call, "shog_mem": shog_mem, "score_cal": score_cal, "equip_mode": equip_mode,
 		"chef": chef, "chef_acc": _chef_acc, "sale_acc": _sale_acc,
 		"eightball": eightball, "kit_hands": kit_hands, "start_dial": start_dial, "run_mutator": run_mutator,
 		"favor": favor, "exotic_blueprints": exotic_blueprints, "exo_mats": exo_mats, "affix_ver": AFFIX_VER, "econ_ver": ECON_VER, "meat_farm": meat_farm,
@@ -576,6 +581,7 @@ func _set_aside(path: String) -> String:
 ## Saves from earlier versions, newest first: label, user folder, file, save version.
 ## Each version keeps its own user folder, so playing one never touches another.
 const OLD_SAVES := [
+	["v0.9.85", "MalevolentMeatMaster_v0985", "meatmaster_v0985_save.json", 3, 3],
 	["v0.9.84", "MalevolentMeatMaster_v0984", "meatmaster_v0984_save.json", 3, 3],
 	["v0.9.83", "MalevolentMeatMaster_v0983", "meatmaster_v0983_save.json", 3, 3],
 	["v0.9.82", "MalevolentMeatMaster_v0982", "meatmaster_v0982_save.json", 3, 3],
@@ -1136,6 +1142,12 @@ func _load_data(d: Dictionary) -> bool:
 	remote_call = {"any": false, "hp": true, "hp_at": int(remote_call["hp_at"]), "armor": false, "armor_at": 0, "boss": true, "crowd": true, "crowd_at": Balance.REMOTE_CROWD_HEARTS}
 	shog_mem = {}                        # v0.9.73
 	_shog_at = 0
+	score_cal = {}
+	var sc0 = d.get("score_cal", {})
+	if sc0 is Dictionary:
+		for k in sc0:
+			if WorldDB.DESTINATIONS.has(String(k)) and sc0[k] is Array and (sc0[k] as Array).size() >= 2:
+				score_cal[String(k)] = [clampf(float(sc0[k][0]), -Balance.SCORE_CAL_MAX, Balance.SCORE_CAL_MAX), int(sc0[k][1])]
 	var sm0 = d.get("shog_mem", {})
 	if sm0 is Dictionary:
 		for k in sm0:
@@ -2964,7 +2976,7 @@ func kit_stronger_with(it: Dictionary) -> bool:
 	if not mine:
 		stash.erase(it)
 		_score_cache["by"].erase(int(it["uid"]))
-	return sc > 0.005
+	return sc > 0.02                             # (v0.9.86: threat levels the kit holds; it was a share of the sheet's power)
 
 
 # --- editing
@@ -4513,6 +4525,8 @@ func compute_loadout() -> Dictionary:
 		fbeh[fid] = {}
 	var beh := {}                     # mechanics every fuel gets (part behaviors, all-fuel sets)
 	var behavior_ids := []
+	var worn_key := ""
+	var worn_exo := ""
 	var set_counts := {}
 	var flare := 0.0                  # flare-up chance from the Brawler sets' pieces
 	var t5fx := {}                    # v0.9.34: kind -> chance
@@ -4535,6 +4549,11 @@ func compute_loadout() -> Dictionary:
 		if bid != "" and ItemDB.BEHAVIORS.has(bid):
 			EffectMechanics.merge_max(beh, ItemDB.BEHAVIORS[bid]["mechanics"])
 			behavior_ids.append(bid)
+		var pdef := ItemDB.part_def(it.get("base", ""))      # v0.9.86: the score counts the keystone and the exotic worn
+		if pdef.has("keystone"):
+			worn_key = String(pdef["keystone"])
+		elif pdef.has("exotic"):
+			worn_exo = String(it.get("base", ""))
 		var sid := item_set(it)
 		if sid != "":
 			set_counts[sid] = int(set_counts.get(sid, 0)) + 1
@@ -4765,6 +4784,8 @@ func compute_loadout() -> Dictionary:
 	s["exotic_lines"] = exotic_lines
 	s["behaviors"] = beh
 	s["behavior_ids"] = behavior_ids
+	s["keystone"] = worn_key
+	s["exotic"] = worn_exo
 	s["hellmouth"] = endless
 	var p0: Dictionary = profiles[0]
 	s["peak_dps"] = s["flow"] * p0["burn"] * p0["dmg"] / Balance.TICK_INTERVAL
@@ -5894,11 +5915,21 @@ func plan_my_swap(ad: Dictionary, may_raise := true) -> Dictionary:
 			continue
 		var ok := cur.is_empty()
 		if not ok and same_piece(pick, cur):
-			ok = _copy_better(pick, cur)
+			# v0.9.86: copies at the same level (tier, the half-step, quality, temper) are told apart by the score:
+			# the one the kit holds more with (its rolls and its mutation count for what they do). When the score
+			# cannot tell them apart, the rolls; when the levels differ, the higher level, as before. (The score
+			# does not overrule a tier: on a kit short of fuel it reads a bigger line as worse.)
+			if part_level(pick) == part_level(cur):
+				var gain := part_score(pick)
+				ok = gain > Balance.SWAP_SCORE_SLACK or (gain > -Balance.SWAP_SCORE_SLACK and _copy_better(pick, cur))
+			else:
+				ok = _copy_better(pick, cur)
 		elif not ok:
 			var fits := _build_piece(cur, ad) or (not _is_keystone(cur) and not is_exotic(cur) and item_lane(cur) == String((ad.get("lanes", {}) as Dictionary).get(slot, "")))
 			ok = not fits or (_build_piece(pick, ad) and not _build_piece(cur, ad))
-			if ok and part_level(pick) < part_level(cur):
+			# v0.9.86: a piece behind in level still goes on as it is when the kit holds more with it by the score
+			# (a set piece that brings the set's next bonus, say); else it is raised to match, as before.
+			if ok and part_level(pick) < part_level(cur) and part_score(pick) <= Balance.SWAP_SCORE_SLACK:
 				ok = false
 				if may_raise:
 					var mp := match_plan(pick, part_level(cur))
@@ -6136,9 +6167,20 @@ func trim_stash(cap: int) -> int:
 		var ra := item_tier(a) * 1000 + int(a.get("quality", 0)) * 100 + temper_level(a)
 		var rb := item_tier(b) * 1000 + int(b.get("quality", 0)) * 100 + temper_level(b)
 		return ra < rb or (ra == rb and int(a["uid"]) < int(b["uid"])))
+	# v0.9.86: the weakest by the score. The ladder above (tier, quality, temper) picks who is looked at: three
+	# times as many as must go, 60 at least; of those the ones that would do the least for the kit you wear go.
+	# (Scoring every part costs a loadout sum each: half a second for a stash of 1,000.)
+	var look := cands.slice(0, mini(cands.size(), maxi(60, over * 3)))
+	var sc := {}
+	for it in look:
+		sc[int(it["uid"])] = part_score(it)
+	look.sort_custom(func(a, b):
+		var sa := float(sc[int(a["uid"])])
+		var sb := float(sc[int(b["uid"])])
+		return sa < sb or (sa == sb and int(a["uid"]) < int(b["uid"])))
 	var uids := []
-	for i in mini(over, cands.size()):
-		uids.append(int(cands[i]["uid"]))
+	for i in mini(over, look.size()):
+		uids.append(int(look[i]["uid"]))
 	if not uids.is_empty():
 		scrap_many(uids)
 	return uids.size()
@@ -6498,10 +6540,27 @@ func _power_with(eq: Dictionary, tk: Array) -> float:
 	return p
 
 
-## v0.9.24 (the deep dive's C9): what wearing this part instead of the one in its slot does to the kit's
-## power, as a share (+0.12 = 12% more). 0 for the worn part and for anything that isn't a gun part. The
-## number the hands already use (kit_power), worked out once per part per change.
-var _score_cache := {"rev": -1, "base": 0.0, "by": {}}
+## v0.9.86, the score: the threat the kit you wear holds at a place (the one picked on the Map by default).
+## One number for the whole kit: the sheet's power and what the sheet cannot see (ScoreFit), put on the scale
+## the Shoggoth's marks are on.
+func kit_holds(dest := "") -> float:
+	return holds_for(compute_loadout(), dest)
+
+
+func holds_for(lo: Dictionary, dest := "") -> float:
+	return hold_for_power(kit_power(lo), dest if dest != "" else destination, true)
+
+
+## The kit's score with these parts and tanks worn (nothing is changed).
+func _holds_with(eq: Dictionary, tk: Array) -> float:
+	return hold_for_power(_power_with(eq, tk), destination, true)
+
+
+## What wearing this part instead of the one in its slot does to the threat the kit holds: +0.4 is four tenths
+## of a threat level more. 0 for the worn part and for anything that isn't a gun part. Worked out once per part
+## per change. (v0.9.24 to v0.9.85: a share of the sheet's power, +12%, which could not see a set, a keystone, an
+## exotic or a mutation.)
+var _score_cache := {"rev": -1, "dest": "", "base": 0.0, "by": {}}
 
 
 func part_score(it: Dictionary) -> float:
@@ -6513,26 +6572,32 @@ func part_score(it: Dictionary) -> float:
 	var uid := int(it["uid"])
 	if int(equipped.get(slot, 0)) == uid:
 		return 0.0
-	if int(_score_cache["rev"]) != _rev:
-		_score_cache = {"rev": _rev, "base": kit_power(compute_loadout()), "by": {}}
+	if int(_score_cache["rev"]) != _rev or String(_score_cache["dest"]) != destination:
+		_score_cache = {"rev": _rev, "dest": destination, "base": kit_holds(), "by": {}}
 	var by: Dictionary = _score_cache["by"]
 	if by.has(uid):
 		return float(by[uid])
 	var eq := equipped.duplicate()
 	eq[slot] = uid
-	var base := float(_score_cache["base"])
-	var sc := 0.0 if base <= 0.0 else _power_with(eq, tanks) / base - 1.0
+	var sc := _holds_with(eq, tanks) - float(_score_cache["base"])
 	by[uid] = sc
 	return sc
 
 
-## "+12%" / "-5%" / "" (the worn part, or no change).
+## "+0.4" / "-1.2" / "" (the worn part, or no change you would see).
 func part_score_text(it: Dictionary) -> String:
 	var sc := part_score(it)
-	var pct := int(round(sc * 100.0))
-	if pct == 0:
+	if absf(sc) < 0.05:
 		return ""
-	return "%+d%%" % pct
+	return "%+.1f" % sc
+
+
+## The header's line for the kit: what it should hold at the place picked, and what the Shoggoth has seen it do.
+func kit_holds_text(dest := "") -> String:
+	var d := dest if dest != "" else destination
+	var lo := compute_loadout()
+	var flown := shog_hold(lo, d)
+	return "%.1f%s" % [holds_for(lo, d), (" (flown here: lasted to %.1f)" % flown) if flown >= 0.0 else " (not flown here yet)"]
 
 
 ## Each set's count worn (slots only).
@@ -6841,59 +6906,14 @@ func equip_best(for_id := 0, ad: Dictionary = {}) -> Dictionary:
 	# v0.9.81: with no build named it is MY BUILD (the picker of v0.9.63 is gone); with none marked, the most power
 	if ad.is_empty():
 		ad = my_build()
-	var mode := ""
 	var plan := plan_for_ad(ad) if not ad.is_empty() else plan_best_power()
 	var on := _apply_plan(plan, "equip best" + (" for " + String(ad["product"]) if not ad.is_empty() else ""))
-	if mode == "place":                              # the fuels that suit the place too
-		auto_fuels(destination)
 	return {"on": on, "before": float(plan["before"]), "after": kit_power(compute_loadout()), "ad": ad.get("product", ""),
 		"held": held_warning(ad, 0)}
 
 
-## v0.9.63: the picker's choices, [[id, label], ...]: the three rules, every Showroom build shown now or on
-## order, and every saved loadout. The current choice is always among them.
-func equip_modes() -> Array:
-	var out := [["order", "THE 8-BALL'S ORDER (ELSE MOST POWER)"], ["power", "MOST POWER"],
-		["place", "BEST FOR %s" % String(WorldDB.DESTINATIONS.get(destination, {}).get("name", "THE PLACE")).to_upper()]]
-	var seen := {}
-	var ids: Array = showroom.duplicate()
-	for o in goals():
-		if goal_kind(o) == "gear" and int(o.get("for", 0)) == 0:
-			ids.append(String(o.get("ad", "")))
-	if equip_mode.begins_with("build:"):
-		ids.append(equip_mode.trim_prefix("build:"))
-	for id in ids:
-		var ad := BuildAds.get_ad(String(id))
-		if ad.is_empty() or seen.has(id):
-			continue
-		seen[id] = true
-		out.append(["build:" + String(id), "BUILD: " + String(ad["product"]).to_upper()])
-	for l in loadouts:
-		out.append(["loadout:" + str(l.get("name", "")), "LOADOUT: " + str(l.get("name", "")).to_upper()])
-	return out
-
-
-## Pick what EQUIP BEST puts on. It is the one setting: a build picked here becomes the build the 8-Ball
-## dresses you for (WEAR) when it is on the 8-Ball's list, and any other choice clears that mark.
-func set_equip_mode(id: String) -> void:
-	equip_mode = id
-	if not eightball.is_empty():
-		var ad_id := id.trim_prefix("build:") if id.begins_with("build:") else ""
-		var listed := false
-		for o in goals():
-			if goal_kind(o) == "gear" and int(o.get("for", 0)) == 0 and String(o.get("ad", "")) == ad_id:
-				listed = true
-		eightball["wear"] = ad_id if listed else ""
-		eightball["auto_equip"] = false
-	_note("EQUIP", "equip best: " + equip_mode_text())
-	_commit()
-
-
-func equip_mode_text() -> String:
-	for m in equip_modes():
-		if String(m[0]) == equip_mode:
-			return String(m[1])
-	return "MOST POWER"
+## (v0.9.86: the EQUIP BEST picker's rules are gone: MOST POWER and BEST FOR THE PLACE went with the score, the
+## picker itself in v0.9.81. EQUIP BEST puts on MY BUILD, or with none marked the kit that holds the most.)
 
 
 ## v0.7.12: whether a part belongs in an ad's box: its keystone, its exotic upgrade, a piece of its
@@ -9652,7 +9672,7 @@ func kit_factors(lo: Dictionary) -> Dictionary:
 	var dps := maxf(0.0, float(lo.get("peak_dps", 0.0)))
 	var tk: Array = lo.get("tanks", [])
 	if tk.is_empty() or dps <= 0.0:
-		return {"power": 0.0, "dps": 0.0, "duty": 0.0, "fuel": 0.0, "mix": 0.0, "reach": 0.0}
+		return {"power": 0.0, "sheet": 0.0, "fx": 1.0, "dps": 0.0, "duty": 0.0, "fuel": 0.0, "mix": 0.0, "reach": 0.0}
 	var flow := maxf(1.0, float(lo["flow"]))
 	var p0: Dictionary = tk[0]
 	# fire time: seconds of fire to overheat against the seconds to cool back down
@@ -9678,9 +9698,13 @@ func kit_factors(lo: Dictionary) -> Dictionary:
 		mix += best / e0 / 3.0
 	mix = clampf(mix, 0.05, 5.0)
 	var reach := clampf(float(lo.get("range", Balance.CREW_REACH_REF)) / Balance.CREW_REACH_REF, 0.2, 3.0)
-	var power := dps * pow(duty, Balance.CREW_EXP_DUTY) * pow(fuel, Balance.CREW_EXP_FUEL) \
+	var sheet := dps * pow(duty, Balance.CREW_EXP_DUTY) * pow(fuel, Balance.CREW_EXP_FUEL) \
 		* pow(mix, Balance.CREW_EXP_MIX) * pow(reach, Balance.CREW_EXP_REACH)
-	return {"power": power, "dps": dps, "duty": duty, "fuel": fuel, "mix": mix, "reach": reach}
+	# v0.9.86 (the score): the sheet's numbers cannot see a set's mechanics, a keystone, an exotic or a mutation.
+	# What each is worth was measured in the lab on finished builds (ScoreFit) and counts here as a multiplier,
+	# so everything that judges a kit by its power judges the whole kit. "sheet" is the old figure.
+	var fx := exp(ScoreFit.fx(lo))
+	return {"power": sheet * fx, "sheet": sheet, "fx": fx, "dps": dps, "duty": duty, "fuel": fuel, "mix": mix, "reach": reach}
 
 
 func kit_power(lo: Dictionary) -> float:
@@ -9702,7 +9726,20 @@ func hold_for_power(power: float, dest: String, with_dial := false) -> float:
 		return 0.0
 	# v0.7.7: the BALANCE menu's toughness and density count as less power
 	power /= Balance.toughness()         # (fitted at toughness 1; v0.9.13: the density doesn't count, the lab measured half density at +0.2 levels)
-	var target := Balance.CREW_HOLD_SLOPE * log(power) + Balance.CREW_HOLD_ICPT
+	# v0.9.86: the line is the one it always was (v0.7.0, on plain kits that stop under threat 20: a starter gun, 6.4).
+	# What changed is the power: a set's mechanics, the keystone, the exotic and the mutations count in it now
+	# (ScoreFit, fitted on finished kits flown deep), where the sheet alone read a kit that reaches 45 as 21.6.
+	var died := _threat_at(ScoreFit.SLOPE * log(power) + ScoreFit.ICPT, dest, with_dial)     # where the lab's pig dies
+	if died <= 0.0:
+		return 0.0
+	# Deep, the Shoggoth is forced home well under that (a boss it cannot stop: ScoreFit.UNDER, measured on finished
+	# kits). Bosses start at threat 20, so the gap opens from SCORE_UNDER_FROM to SCORE_UNDER_FULL; under that, nothing.
+	var under := ScoreFit.UNDER * clampf((died - Balance.SCORE_UNDER_FROM) / (Balance.SCORE_UNDER_FULL - Balance.SCORE_UNDER_FROM), 0.0, 1.0)
+	return maxf(0.0, died - under + score_offset(dest))          # (and this truck's own marks move it)
+
+
+## The threat at which a place's mutants are this tough (log), 0 to 120.
+func _threat_at(target: float, dest: String, with_dial := false) -> float:
 	if target <= 0.0:
 		return 0.0
 	var lo := 0.0
@@ -9716,6 +9753,36 @@ func hold_for_power(power: float, dest: String, with_dial := false) -> float:
 		else:
 			hi = mid
 	return lo
+
+
+## v0.9.86: what this truck's marks have added to the lab's figure at a place (levels). A place with no mark of its
+## own takes the others' middle, each counted for up to three runs.
+func score_offset(dest: String) -> float:
+	if score_cal.has(dest):
+		return float(score_cal[dest][0])
+	var sum := 0.0
+	var n := 0
+	for d in score_cal:
+		var k := mini(3, int(score_cal[d][1]))
+		sum += float(score_cal[d][0]) * k
+		n += k
+	return sum / n if n > 0 else 0.0
+
+
+## A mark the Shoggoth was forced to (the build stops here) against what the lab's figure said: the place's offset
+## goes a third of the way to the difference (all the way the first time).
+func _score_learn(lo: Dictionary, dest: String, mark: float) -> void:
+	if not WorldDB.DESTINATIONS.has(dest) or not lo.has("flow") or not lo.has("heat_cap") or not lo.has("tanks"):
+		return                                   # (not a whole loadout: nothing to compare the mark with)
+	var lab := hold_for_power(kit_power(lo), dest, true) - score_offset(dest)
+	if lab <= 0.0:
+		return
+	var diff := clampf(mark - lab, -Balance.SCORE_CAL_MAX, Balance.SCORE_CAL_MAX)
+	if score_cal.has(dest):
+		score_cal[dest] = [lerpf(float(score_cal[dest][0]), diff, Balance.SCORE_CAL_STEP), int(score_cal[dest][1]) + 1]
+	else:
+		score_cal[dest] = [diff, 1]
+	_score_cache["rev"] = -1
 
 
 ## v0.9.29 (F1): a cat's hold is the Crew Training level, its trait and the map (no kit).
@@ -10273,6 +10340,7 @@ func shog_held(lo: Dictionary, dest: String, threat: float, forced: bool, died :
 	if was < 0.0:
 		if forced:
 			e["hold"][dest] = mark
+			_score_learn(lo, dest, mark)
 		return                                    # (a first run that left on its own says nothing of where the build stops)
 	if not forced:
 		e["hold"][dest] = maxf(was, mark)
@@ -10280,6 +10348,8 @@ func shog_held(lo: Dictionary, dest: String, threat: float, forced: bool, died :
 		e["hold"][dest] = mark
 	else:
 		e["hold"][dest] = lerpf(was, mark, 0.5)
+	if forced:
+		_score_learn(lo, dest, float(e["hold"][dest]))
 
 
 ## The threat this build lasts to there, as the Shoggoth remembers it (-1: it has not been forced home there yet).
@@ -10289,7 +10359,7 @@ func shog_hold(lo: Dictionary, dest: String) -> float:
 
 
 ## v0.9.76: where an 8-Ball run starts so that it lasts: Balance.EB_HOLD_SECS of threat under where the build stops.
-## A build with no mark there yet starts at what the sheet says the kit holds, and the first run sets the mark.
+## A build with no mark there yet starts that far under what the score says the kit holds, and the first run sets the mark.
 ## v0.9.77: or that far under the mark of the build it flew there last, if that is lower. The sheet runs low for a
 ## finished build, but not for a young one: a part crafted between runs made a new build, and the next run started
 ## at the dial's top again (two of a session's deaths).
@@ -10298,7 +10368,9 @@ func eb_hold_start(lo: Dictionary, dest: String) -> int:
 	var h := shog_hold(lo, dest)
 	if h >= 0.0:
 		return maxi(0, int(floor(h - back)))
-	var at := maxi(0, int(floor(hold_for_power(kit_power(lo), dest, true))))
+	# v0.9.86: the score is on the marks' scale now (it read a kit that reaches 45 as 21.6 before, which was its own
+	# margin), so a build with no mark starts as far under it as a marked one starts under its mark
+	var at := maxi(0, int(floor(hold_for_power(kit_power(lo), dest, true) - back)))
 	var last := shog_hold_last(dest)
 	return at if last < 0.0 else mini(at, maxi(0, int(floor(last - back))))
 
@@ -14270,7 +14342,7 @@ func run_start_held(dest: String) -> String:
 	var last := shog_hold_last(dest)
 	if last >= 0.0 and int(floor(last - Balance.EB_HOLD_SECS / Balance.THREAT_INTERVAL)) < int(floor(hold_for_power(kit_power(lo), dest, true))):
 		return "a build the Shoggoth has not flown here: the last one lasted to about threat %d" % int(floor(last))
-	return "a build the Shoggoth has not flown here: the sheet's estimate"
+	return "a build the Shoggoth has not flown here: starting under what the score says it holds"
 
 
 ## Where the Shoggoth starts the truck: the truck setting (AUTO: what the kit holds minus 2), lowered
@@ -14496,7 +14568,7 @@ func _apply_goal_set(g: Dictionary, dest: String) -> void:
 			_eb_start = clampi(top - _eb_adj, 0, top)
 		"comfort":
 			_eb_hold = false
-			_eb_start = clampi(int(floor(hold_for_power(kit_power(compute_loadout()), dest, true))) - 2 - _eb_adj, 0, top)
+			_eb_start = clampi(int(floor(hold_for_power(kit_power(compute_loadout()), dest, true) - Balance.EB_HOLD_SECS / Balance.THREAT_INTERVAL)) - _eb_adj, 0, top)
 		"":
 			pass
 		_:
@@ -14608,7 +14680,7 @@ func goal_when_blocked(g: Dictionary) -> String:
 			if goals().any(func(o): return _goal_key(o) == str(c["v"])):
 				return _when_text(c)
 			continue
-		var have := float(cash) if k == "cash" else (float(stash.size()) if k == "stash" else (kit_power(compute_loadout()) if k == "power" else float(mats.get(k.substr(4), 0.0))))
+		var have := float(cash) if k == "cash" else (float(stash.size()) if k == "stash" else (float(kit_factors(compute_loadout())["sheet"]) if k == "power" else float(mats.get(k.substr(4), 0.0))))
 		if (str(c["op"]) == "<" and not have < float(c["v"])) or (str(c["op"]) == ">" and not have > float(c["v"])):
 			return _when_text(c)
 	return ""

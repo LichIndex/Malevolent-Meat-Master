@@ -447,6 +447,13 @@ const REMOTE_MEMORY := 24               # builds it remembers
 ## kit has lasted to anywhere else (it started no deeper than the truck's best there: from 0 at a new place,
 ## and three such runs in the v0.9.83 logs took 18 to 23 minutes each).
 const EB_NEW_PLACE_UNDER := 10
+## v0.9.86: IMPROVE AND SWAP and the score. Of two copies of a piece at the same level, the better is the one the
+## kit holds this much more threat with; a piece behind in level goes on as it is when the kit holds this much more.
+const SWAP_SCORE_SLACK := 0.1
+const SCORE_CAL_STEP := 0.34          # v0.9.86: a forced mark moves a place's offset this share of the way to what it says
+const SCORE_CAL_MAX := 15.0           # and the offset never passes this many levels
+const SCORE_UNDER_FROM := 18.0        # v0.9.86: where the pig dies and where the Shoggoth is forced home part ways from here (bosses come from 20)
+const SCORE_UNDER_FULL := 28.0        # and are ScoreFit.UNDER apart from here on (the weakest finished kit dies at 28)
 static var EB_HOLD_SECS := 180.0
 static var EB_HOLD_DEATH := 1.0         # a death marks the build as stopping this far under where it died
 static var REMOTE_AUTO_MARGIN := 2.0    # AUTO starts the truck this many threat levels under what the kit holds

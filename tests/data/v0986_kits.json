@@ -1,0 +1,1990 @@
+{
+ "bandolier_thermite": {
+  "job": {
+   "parts": {
+    "line": [
+     "bandolier_line",
+     4,
+     [
+      [
+       "potent",
+       0.166
+      ],
+      [
+       "recycling",
+       0.286
+      ],
+      [
+       "sticky",
+       0.226
+      ]
+     ],
+     "spread",
+     {
+      "lane": "gusher",
+      "tier": 5,
+      "plus": true,
+      "temper": 10
+     }
+    ],
+    "nozzle": [
+     "bandolier_nozzle",
+     4,
+     [
+      [
+       "potent",
+       0.166
+      ],
+      [
+       "recycling",
+       0.286
+      ],
+      [
+       "sticky",
+       0.226
+      ]
+     ],
+     "chill",
+     {
+      "lane": "fan",
+      "tier": 5,
+      "plus": true,
+      "temper": 10
+     }
+    ],
+    "chassis": [
+     "key_gatling_drum",
+     4,
+     [
+      [
+       "potent",
+       0.166
+      ],
+      [
+       "recycling",
+       0.286
+      ],
+      [
+       "sticky",
+       0.226
+      ]
+     ],
+     "deadeye",
+     {
+      "temper": 10
+     }
+    ],
+    "pump": [
+     "bandolier_pump",
+     4,
+     [
+      [
+       "potent",
+       0.166
+      ],
+      [
+       "recycling",
+       0.286
+      ],
+      [
+       "sticky",
+       0.226
+      ]
+     ],
+     "overkill",
+     {
+      "lane": "accumulator",
+      "tier": 5,
+      "plus": true,
+      "temper": 10
+     }
+    ],
+    "igniter": [
+     "exo_thermite_igniter_3",
+     4,
+     [
+      [
+       "potent",
+       0.166
+      ],
+      [
+       "recycling",
+       0.286
+      ],
+      [
+       "sticky",
+       0.226
+      ]
+     ],
+     "toxic",
+     {
+      "lane": "flash",
+      "tier": 5,
+      "temper": 10
+     }
+    ],
+    "filter": [
+     "bandolier_filter",
+     4,
+     [
+      [
+       "potent",
+       0.166
+      ],
+      [
+       "recycling",
+       0.286
+      ],
+      [
+       "sticky",
+       0.226
+      ]
+     ],
+     "fixated",
+     {
+      "lane": "catalyst",
+      "tier": 5,
+      "plus": true,
+      "temper": 10
+     }
+    ],
+    "shroud": [
+     "bandolier_shroud",
+     4,
+     [
+      [
+       "potent",
+       0.166
+      ],
+      [
+       "recycling",
+       0.286
+      ],
+      [
+       "sticky",
+       0.226
+      ]
+     ],
+     "cull",
+     {
+      "lane": "heatsink",
+      "tier": 5,
+      "plus": true,
+      "temper": 10
+     }
+    ]
+   },
+   "tanks": [
+    [
+     "fuel_thermite",
+     null
+    ],
+    [
+     "fuel_napalm",
+     null
+    ],
+    [
+     "fuel_hooch",
+     null
+    ]
+   ],
+   "stills": {
+    "fuel_thermite": [
+     10,
+     10,
+     [
+      [
+       "drip_feeder",
+       3
+      ],
+      [
+       "drip_feeder",
+       3
+      ],
+      [
+       "potency_mixer",
+       3
+      ],
+      [
+       "thickener",
+       3
+      ]
+     ]
+    ],
+    "fuel_napalm": [
+     10,
+     10,
+     [
+      [
+       "drip_feeder",
+       3
+      ],
+      [
+       "drip_feeder",
+       3
+      ],
+      [
+       "potency_mixer",
+       3
+      ],
+      [
+       "thickener",
+       3
+      ]
+     ]
+    ],
+    "fuel_hooch": [
+     10,
+     10,
+     [
+      [
+       "drip_feeder",
+       3
+      ],
+      [
+       "drip_feeder",
+       3
+      ],
+      [
+       "potency_mixer",
+       3
+      ],
+      [
+       "thickener",
+       3
+      ]
+     ]
+    ]
+   },
+   "armor": "armor_fridge",
+   "upgrades": {
+    "workbench": 14
+   },
+   "dest": "scrap_mountain"
+  },
+  "threat": 28.02,
+  "key": "gatling_drum",
+  "exo": "exo_thermite_igniter_3",
+  "set": "bandolier"
+ },
+ "last_call_rad": {
+  "job": {
+   "parts": {
+    "line": [
+     "last_call_line",
+     4,
+     [
+      [
+       "potent",
+       0.166
+      ],
+      [
+       "recycling",
+       0.286
+      ],
+      [
+       "sticky",
+       0.226
+      ]
+     ],
+     "deadeye",
+     {
+      "lane": "gusher",
+      "tier": 5,
+      "plus": true,
+      "temper": 10
+     }
+    ],
+    "nozzle": [
+     "last_call_nozzle",
+     4,
+     [
+      [
+       "potent",
+       0.166
+      ],
+      [
+       "recycling",
+       0.286
+      ],
+      [
+       "sticky",
+       0.226
+      ]
+     ],
+     "dregs",
+     {
+      "lane": "fan",
+      "tier": 5,
+      "plus": true,
+      "temper": 10
+     }
+    ],
+    "chassis": [
+     "exo_rad_chassis_3",
+     4,
+     [
+      [
+       "potent",
+       0.166
+      ],
+      [
+       "recycling",
+       0.286
+      ],
+      [
+       "sticky",
+       0.226
+      ]
+     ],
+     "fixated",
+     {
+      "lane": "rack",
+      "tier": 5,
+      "temper": 10
+     }
+    ],
+    "pump": [
+     "last_call_pump",
+     4,
+     [
+      [
+       "potent",
+       0.166
+      ],
+      [
+       "recycling",
+       0.286
+      ],
+      [
+       "sticky",
+       0.226
+      ]
+     ],
+     "spread",
+     {
+      "lane": "accumulator",
+      "tier": 5,
+      "plus": true,
+      "temper": 10
+     }
+    ],
+    "igniter": [
+     "key_flashpoint",
+     4,
+     [
+      [
+       "potent",
+       0.166
+      ],
+      [
+       "recycling",
+       0.286
+      ],
+      [
+       "sticky",
+       0.226
+      ]
+     ],
+     "cull",
+     {
+      "temper": 10
+     }
+    ],
+    "filter": [
+     "last_call_filter",
+     4,
+     [
+      [
+       "potent",
+       0.166
+      ],
+      [
+       "recycling",
+       0.286
+      ],
+      [
+       "sticky",
+       0.226
+      ]
+     ],
+     "pent_up",
+     {
+      "lane": "catalyst",
+      "tier": 5,
+      "plus": true,
+      "temper": 10
+     }
+    ],
+    "shroud": [
+     "last_call_shroud",
+     4,
+     [
+      [
+       "potent",
+       0.166
+      ],
+      [
+       "recycling",
+       0.286
+      ],
+      [
+       "sticky",
+       0.226
+      ]
+     ],
+     "overkill",
+     {
+      "lane": "heatsink",
+      "tier": 5,
+      "plus": true,
+      "temper": 10
+     }
+    ]
+   },
+   "tanks": [
+    [
+     "fuel_rad",
+     null
+    ],
+    [
+     "fuel_hooch",
+     null
+    ],
+    [
+     "fuel_thermite",
+     null
+    ]
+   ],
+   "stills": {
+    "fuel_rad": [
+     10,
+     10,
+     [
+      [
+       "drip_feeder",
+       3
+      ],
+      [
+       "drip_feeder",
+       3
+      ],
+      [
+       "potency_mixer",
+       3
+      ],
+      [
+       "thickener",
+       3
+      ]
+     ]
+    ],
+    "fuel_hooch": [
+     10,
+     10,
+     [
+      [
+       "drip_feeder",
+       3
+      ],
+      [
+       "drip_feeder",
+       3
+      ],
+      [
+       "potency_mixer",
+       3
+      ],
+      [
+       "thickener",
+       3
+      ]
+     ]
+    ],
+    "fuel_thermite": [
+     10,
+     10,
+     [
+      [
+       "drip_feeder",
+       3
+      ],
+      [
+       "drip_feeder",
+       3
+      ],
+      [
+       "potency_mixer",
+       3
+      ],
+      [
+       "thickener",
+       3
+      ]
+     ]
+    ]
+   },
+   "armor": "armor_fridge",
+   "upgrades": {
+    "workbench": 14
+   },
+   "dest": "drive_in"
+  },
+  "threat": 32.32,
+  "key": "flashpoint",
+  "exo": "exo_rad_chassis_3",
+  "set": "last_call"
+ },
+ "meltdown_hooch": {
+  "job": {
+   "parts": {
+    "line": [
+     "meltdown_line",
+     4,
+     [
+      [
+       "potent",
+       0.166
+      ],
+      [
+       "recycling",
+       0.286
+      ],
+      [
+       "sticky",
+       0.226
+      ]
+     ],
+     "chill",
+     {
+      "lane": "capillary",
+      "tier": 5,
+      "plus": true,
+      "temper": 10
+     }
+    ],
+    "nozzle": [
+     "meltdown_nozzle",
+     4,
+     [
+      [
+       "potent",
+       0.166
+      ],
+      [
+       "recycling",
+       0.286
+      ],
+      [
+       "sticky",
+       0.226
+      ]
+     ],
+     "dregs",
+     {
+      "lane": "lance",
+      "tier": 5,
+      "plus": true,
+      "temper": 10
+     }
+    ],
+    "chassis": [
+     "exo_hooch_chassis_3",
+     4,
+     [
+      [
+       "potent",
+       0.166
+      ],
+      [
+       "recycling",
+       0.286
+      ],
+      [
+       "sticky",
+       0.226
+      ]
+     ],
+     "volatile",
+     {
+      "lane": "saddle",
+      "tier": 5,
+      "temper": 10
+     }
+    ],
+    "pump": [
+     "meltdown_pump",
+     4,
+     [
+      [
+       "potent",
+       0.166
+      ],
+      [
+       "recycling",
+       0.286
+      ],
+      [
+       "sticky",
+       0.226
+      ]
+     ],
+     "fixated",
+     {
+      "lane": "accumulator",
+      "tier": 5,
+      "plus": true,
+      "temper": 10
+     }
+    ],
+    "igniter": [
+     "key_flashpoint",
+     4,
+     [
+      [
+       "potent",
+       0.166
+      ],
+      [
+       "recycling",
+       0.286
+      ],
+      [
+       "sticky",
+       0.226
+      ]
+     ],
+     "steady",
+     {
+      "temper": 10
+     }
+    ],
+    "filter": [
+     "meltdown_filter",
+     4,
+     [
+      [
+       "potent",
+       0.166
+      ],
+      [
+       "recycling",
+       0.286
+      ],
+      [
+       "sticky",
+       0.226
+      ]
+     ],
+     "spread",
+     {
+      "lane": "distiller",
+      "tier": 5,
+      "plus": true,
+      "temper": 10
+     }
+    ],
+    "shroud": [
+     "meltdown_shroud",
+     4,
+     [
+      [
+       "potent",
+       0.166
+      ],
+      [
+       "recycling",
+       0.286
+      ],
+      [
+       "sticky",
+       0.226
+      ]
+     ],
+     "overkill",
+     {
+      "lane": "heatsink",
+      "tier": 5,
+      "plus": true,
+      "temper": 10
+     }
+    ]
+   },
+   "tanks": [
+    [
+     "fuel_hooch",
+     null
+    ],
+    [
+     "fuel_ion",
+     null
+    ]
+   ],
+   "stills": {
+    "fuel_hooch": [
+     10,
+     10,
+     [
+      [
+       "drip_feeder",
+       3
+      ],
+      [
+       "drip_feeder",
+       3
+      ],
+      [
+       "potency_mixer",
+       3
+      ],
+      [
+       "thickener",
+       3
+      ]
+     ]
+    ],
+    "fuel_ion": [
+     10,
+     10,
+     [
+      [
+       "drip_feeder",
+       3
+      ],
+      [
+       "drip_feeder",
+       3
+      ],
+      [
+       "potency_mixer",
+       3
+      ],
+      [
+       "thickener",
+       3
+      ]
+     ]
+    ]
+   },
+   "armor": "armor_fridge",
+   "upgrades": {
+    "workbench": 14
+   },
+   "dest": "reactor_row"
+  },
+  "threat": 35.46,
+  "key": "flashpoint",
+  "exo": "exo_hooch_chassis_3",
+  "set": "meltdown"
+ },
+ "tesla_hooch": {
+  "job": {
+   "parts": {
+    "line": [
+     "tesla_cable",
+     4,
+     [
+      [
+       "potent",
+       0.166
+      ],
+      [
+       "recycling",
+       0.286
+      ],
+      [
+       "sticky",
+       0.226
+      ]
+     ],
+     "chill",
+     {
+      "lane": "capillary",
+      "tier": 5,
+      "plus": true,
+      "temper": 10
+     }
+    ],
+    "nozzle": [
+     "tesla_nozzle",
+     4,
+     [
+      [
+       "potent",
+       0.166
+      ],
+      [
+       "recycling",
+       0.286
+      ],
+      [
+       "sticky",
+       0.226
+      ]
+     ],
+     "overkill",
+     {
+      "lane": "lance",
+      "tier": 5,
+      "plus": true,
+      "temper": 10
+     }
+    ],
+    "chassis": [
+     "exo_hooch_chassis_3",
+     4,
+     [
+      [
+       "potent",
+       0.166
+      ],
+      [
+       "recycling",
+       0.286
+      ],
+      [
+       "sticky",
+       0.226
+      ]
+     ],
+     "volatile",
+     {
+      "lane": "saddle",
+      "tier": 5,
+      "temper": 10
+     }
+    ],
+    "pump": [
+     "tesla_pump",
+     4,
+     [
+      [
+       "potent",
+       0.166
+      ],
+      [
+       "recycling",
+       0.286
+      ],
+      [
+       "sticky",
+       0.226
+      ]
+     ],
+     "dregs",
+     {
+      "lane": "accumulator",
+      "tier": 5,
+      "plus": true,
+      "temper": 10
+     }
+    ],
+    "igniter": [
+     "key_flashpoint",
+     4,
+     [
+      [
+       "potent",
+       0.166
+      ],
+      [
+       "recycling",
+       0.286
+      ],
+      [
+       "sticky",
+       0.226
+      ]
+     ],
+     "marked",
+     {
+      "temper": 10
+     }
+    ],
+    "filter": [
+     "tesla_filter",
+     4,
+     [
+      [
+       "potent",
+       0.166
+      ],
+      [
+       "recycling",
+       0.286
+      ],
+      [
+       "sticky",
+       0.226
+      ]
+     ],
+     "spread",
+     {
+      "lane": "distiller",
+      "tier": 5,
+      "plus": true,
+      "temper": 10
+     }
+    ],
+    "shroud": [
+     "tesla_shroud",
+     4,
+     [
+      [
+       "potent",
+       0.166
+      ],
+      [
+       "recycling",
+       0.286
+      ],
+      [
+       "sticky",
+       0.226
+      ]
+     ],
+     "fixated",
+     {
+      "lane": "heatsink",
+      "tier": 5,
+      "plus": true,
+      "temper": 10
+     }
+    ]
+   },
+   "tanks": [
+    [
+     "fuel_hooch",
+     null
+    ],
+    [
+     "fuel_ion",
+     null
+    ]
+   ],
+   "stills": {
+    "fuel_hooch": [
+     10,
+     10,
+     [
+      [
+       "drip_feeder",
+       3
+      ],
+      [
+       "drip_feeder",
+       3
+      ],
+      [
+       "potency_mixer",
+       3
+      ],
+      [
+       "thickener",
+       3
+      ]
+     ]
+    ],
+    "fuel_ion": [
+     10,
+     10,
+     [
+      [
+       "drip_feeder",
+       3
+      ],
+      [
+       "drip_feeder",
+       3
+      ],
+      [
+       "potency_mixer",
+       3
+      ],
+      [
+       "thickener",
+       3
+      ]
+     ]
+    ]
+   },
+   "armor": "armor_fridge",
+   "upgrades": {
+    "workbench": 14
+   },
+   "dest": "glow_crater"
+  },
+  "threat": 36.67,
+  "key": "flashpoint",
+  "exo": "exo_hooch_chassis_3",
+  "set": "tesla"
+ },
+ "whole_hog_thermite": {
+  "job": {
+   "parts": {
+    "line": [
+     "whole_hog_line",
+     4,
+     [
+      [
+       "potent",
+       0.166
+      ],
+      [
+       "recycling",
+       0.286
+      ],
+      [
+       "sticky",
+       0.226
+      ]
+     ],
+     "fixated",
+     {
+      "lane": "gusher",
+      "tier": 5,
+      "plus": true,
+      "temper": 10
+     }
+    ],
+    "nozzle": [
+     "whole_hog_nozzle",
+     4,
+     [
+      [
+       "potent",
+       0.166
+      ],
+      [
+       "recycling",
+       0.286
+      ],
+      [
+       "sticky",
+       0.226
+      ]
+     ],
+     "dregs",
+     {
+      "lane": "bloom",
+      "tier": 5,
+      "plus": true,
+      "temper": 10
+     }
+    ],
+    "chassis": [
+     "whole_hog_chassis",
+     4,
+     [
+      [
+       "potent",
+       0.166
+      ],
+      [
+       "recycling",
+       0.286
+      ],
+      [
+       "sticky",
+       0.226
+      ]
+     ],
+     "chill",
+     {
+      "lane": "saddle",
+      "tier": 5,
+      "plus": true,
+      "temper": 10
+     }
+    ],
+    "pump": [
+     "whole_hog_pump",
+     4,
+     [
+      [
+       "potent",
+       0.166
+      ],
+      [
+       "recycling",
+       0.286
+      ],
+      [
+       "sticky",
+       0.226
+      ]
+     ],
+     "marked",
+     {
+      "lane": "booster",
+      "tier": 5,
+      "plus": true,
+      "temper": 10
+     }
+    ],
+    "igniter": [
+     "key_flashpoint",
+     4,
+     [
+      [
+       "potent",
+       0.166
+      ],
+      [
+       "recycling",
+       0.286
+      ],
+      [
+       "sticky",
+       0.226
+      ]
+     ],
+     "toxic",
+     {
+      "temper": 10
+     }
+    ],
+    "filter": [
+     "exo_thermite_filter_2",
+     4,
+     [
+      [
+       "potent",
+       0.166
+      ],
+      [
+       "recycling",
+       0.286
+      ],
+      [
+       "sticky",
+       0.226
+      ]
+     ],
+     "cull",
+     {
+      "lane": "distiller",
+      "tier": 5,
+      "temper": 10
+     }
+    ],
+    "shroud": [
+     "whole_hog_shroud",
+     4,
+     [
+      [
+       "potent",
+       0.166
+      ],
+      [
+       "recycling",
+       0.286
+      ],
+      [
+       "sticky",
+       0.226
+      ]
+     ],
+     "spread",
+     {
+      "lane": "vent",
+      "tier": 5,
+      "plus": true,
+      "temper": 10
+     }
+    ]
+   },
+   "tanks": [
+    [
+     "fuel_thermite",
+     null
+    ],
+    [
+     "fuel_lard",
+     null
+    ]
+   ],
+   "stills": {
+    "fuel_thermite": [
+     10,
+     10,
+     [
+      [
+       "drip_feeder",
+       3
+      ],
+      [
+       "drip_feeder",
+       3
+      ],
+      [
+       "potency_mixer",
+       3
+      ],
+      [
+       "thickener",
+       3
+      ]
+     ]
+    ],
+    "fuel_lard": [
+     10,
+     10,
+     [
+      [
+       "drip_feeder",
+       3
+      ],
+      [
+       "drip_feeder",
+       3
+      ],
+      [
+       "potency_mixer",
+       3
+      ],
+      [
+       "thickener",
+       3
+      ]
+     ]
+    ]
+   },
+   "armor": "armor_fridge",
+   "upgrades": {
+    "workbench": 14
+   },
+   "dest": "flesh_farms"
+  },
+  "threat": 36.96,
+  "key": "flashpoint",
+  "exo": "exo_thermite_filter_2",
+  "set": "whole_hog"
+ },
+ "glacier_thermite": {
+  "job": {
+   "parts": {
+    "line": [
+     "glacier_line",
+     4,
+     [
+      [
+       "potent",
+       0.166
+      ],
+      [
+       "recycling",
+       0.286
+      ],
+      [
+       "sticky",
+       0.226
+      ]
+     ],
+     "fixated",
+     {
+      "lane": "capillary",
+      "tier": 5,
+      "plus": true,
+      "temper": 10
+     }
+    ],
+    "nozzle": [
+     "glacier_bell",
+     4,
+     [
+      [
+       "potent",
+       0.166
+      ],
+      [
+       "recycling",
+       0.286
+      ],
+      [
+       "sticky",
+       0.226
+      ]
+     ],
+     "backfire",
+     {
+      "lane": "fan",
+      "tier": 5,
+      "plus": true,
+      "temper": 10
+     }
+    ],
+    "chassis": [
+     "glacier_chassis",
+     4,
+     [
+      [
+       "potent",
+       0.166
+      ],
+      [
+       "recycling",
+       0.286
+      ],
+      [
+       "sticky",
+       0.226
+      ]
+     ],
+     "marked",
+     {
+      "lane": "saddle",
+      "tier": 5,
+      "plus": true,
+      "temper": 10
+     }
+    ],
+    "pump": [
+     "glacier_pump",
+     4,
+     [
+      [
+       "potent",
+       0.166
+      ],
+      [
+       "recycling",
+       0.286
+      ],
+      [
+       "sticky",
+       0.226
+      ]
+     ],
+     "primed",
+     {
+      "lane": "siphon",
+      "tier": 5,
+      "plus": true,
+      "temper": 10
+     }
+    ],
+    "igniter": [
+     "key_flashpoint",
+     4,
+     [
+      [
+       "potent",
+       0.166
+      ],
+      [
+       "recycling",
+       0.286
+      ],
+      [
+       "sticky",
+       0.226
+      ]
+     ],
+     "pent_up",
+     {
+      "temper": 10
+     }
+    ],
+    "filter": [
+     "glacier_filter",
+     4,
+     [
+      [
+       "potent",
+       0.166
+      ],
+      [
+       "recycling",
+       0.286
+      ],
+      [
+       "sticky",
+       0.226
+      ]
+     ],
+     "steady",
+     {
+      "lane": "mesh",
+      "tier": 5,
+      "plus": true,
+      "temper": 10
+     }
+    ],
+    "shroud": [
+     "exo_thermite_shroud_1",
+     4,
+     [
+      [
+       "potent",
+       0.166
+      ],
+      [
+       "recycling",
+       0.286
+      ],
+      [
+       "sticky",
+       0.226
+      ]
+     ],
+     "chill",
+     {
+      "lane": "heatsink",
+      "tier": 5,
+      "temper": 10
+     }
+    ]
+   },
+   "tanks": [
+    [
+     "fuel_thermite",
+     null
+    ],
+    [
+     "fuel_lard",
+     null
+    ]
+   ],
+   "stills": {
+    "fuel_thermite": [
+     10,
+     10,
+     [
+      [
+       "drip_feeder",
+       3
+      ],
+      [
+       "drip_feeder",
+       3
+      ],
+      [
+       "potency_mixer",
+       3
+      ],
+      [
+       "thickener",
+       3
+      ]
+     ]
+    ],
+    "fuel_lard": [
+     10,
+     10,
+     [
+      [
+       "drip_feeder",
+       3
+      ],
+      [
+       "drip_feeder",
+       3
+      ],
+      [
+       "potency_mixer",
+       3
+      ],
+      [
+       "thickener",
+       3
+      ]
+     ]
+    ]
+   },
+   "armor": "armor_fridge",
+   "upgrades": {
+    "workbench": 14
+   },
+   "dest": "sewer_delta"
+  },
+  "threat": 37.59,
+  "key": "flashpoint",
+  "exo": "exo_thermite_shroud_1",
+  "set": "glacier"
+ },
+ "slow_cooker_lard": {
+  "job": {
+   "parts": {
+    "line": [
+     "slow_cooker_line",
+     4,
+     [
+      [
+       "potent",
+       0.166
+      ],
+      [
+       "recycling",
+       0.286
+      ],
+      [
+       "sticky",
+       0.226
+      ]
+     ],
+     "marked",
+     {
+      "lane": "capillary",
+      "tier": 5,
+      "plus": true,
+      "temper": 10
+     }
+    ],
+    "nozzle": [
+     "slow_cooker_nozzle",
+     4,
+     [
+      [
+       "potent",
+       0.166
+      ],
+      [
+       "recycling",
+       0.286
+      ],
+      [
+       "sticky",
+       0.226
+      ]
+     ],
+     "backfire",
+     {
+      "lane": "fan",
+      "tier": 5,
+      "plus": true,
+      "temper": 10
+     }
+    ],
+    "chassis": [
+     "slow_cooker_chassis",
+     4,
+     [
+      [
+       "potent",
+       0.166
+      ],
+      [
+       "recycling",
+       0.286
+      ],
+      [
+       "sticky",
+       0.226
+      ]
+     ],
+     "fixated",
+     {
+      "lane": "saddle",
+      "tier": 5,
+      "plus": true,
+      "temper": 10
+     }
+    ],
+    "pump": [
+     "slow_cooker_pump",
+     4,
+     [
+      [
+       "potent",
+       0.166
+      ],
+      [
+       "recycling",
+       0.286
+      ],
+      [
+       "sticky",
+       0.226
+      ]
+     ],
+     "steady",
+     {
+      "lane": "siphon",
+      "tier": 5,
+      "plus": true,
+      "temper": 10
+     }
+    ],
+    "igniter": [
+     "key_flashpoint",
+     4,
+     [
+      [
+       "potent",
+       0.166
+      ],
+      [
+       "recycling",
+       0.286
+      ],
+      [
+       "sticky",
+       0.226
+      ]
+     ],
+     "primed",
+     {
+      "temper": 10
+     }
+    ],
+    "filter": [
+     "slow_cooker_filter",
+     4,
+     [
+      [
+       "potent",
+       0.166
+      ],
+      [
+       "recycling",
+       0.286
+      ],
+      [
+       "sticky",
+       0.226
+      ]
+     ],
+     "deadeye",
+     {
+      "lane": "mesh",
+      "tier": 5,
+      "plus": true,
+      "temper": 10
+     }
+    ],
+    "shroud": [
+     "exo_lard_shroud_1",
+     4,
+     [
+      [
+       "potent",
+       0.166
+      ],
+      [
+       "recycling",
+       0.286
+      ],
+      [
+       "sticky",
+       0.226
+      ]
+     ],
+     "chill",
+     {
+      "lane": "heatsink",
+      "tier": 5,
+      "temper": 10
+     }
+    ]
+   },
+   "tanks": [
+    [
+     "fuel_lard",
+     null
+    ],
+    [
+     "fuel_fryer",
+     null
+    ]
+   ],
+   "stills": {
+    "fuel_lard": [
+     10,
+     10,
+     [
+      [
+       "drip_feeder",
+       3
+      ],
+      [
+       "drip_feeder",
+       3
+      ],
+      [
+       "potency_mixer",
+       3
+      ],
+      [
+       "thickener",
+       3
+      ]
+     ]
+    ],
+    "fuel_fryer": [
+     10,
+     10,
+     [
+      [
+       "drip_feeder",
+       3
+      ],
+      [
+       "drip_feeder",
+       3
+      ],
+      [
+       "potency_mixer",
+       3
+      ],
+      [
+       "thickener",
+       3
+      ]
+     ]
+    ]
+   },
+   "armor": "armor_fridge",
+   "upgrades": {
+    "workbench": 14
+   },
+   "dest": "fungal_bog"
+  },
+  "threat": 37.94,
+  "key": "flashpoint",
+  "exo": "exo_lard_shroud_1",
+  "set": "slow_cooker"
+ },
+ "glacier_napalm": {
+  "job": {
+   "parts": {
+    "line": [
+     "glacier_line",
+     4,
+     [
+      [
+       "potent",
+       0.166
+      ],
+      [
+       "recycling",
+       0.286
+      ],
+      [
+       "sticky",
+       0.226
+      ]
+     ],
+     "fixated",
+     {
+      "lane": "capillary",
+      "tier": 5,
+      "plus": true,
+      "temper": 10
+     }
+    ],
+    "nozzle": [
+     "glacier_bell",
+     4,
+     [
+      [
+       "potent",
+       0.166
+      ],
+      [
+       "recycling",
+       0.286
+      ],
+      [
+       "sticky",
+       0.226
+      ]
+     ],
+     "backfire",
+     {
+      "lane": "fan",
+      "tier": 5,
+      "plus": true,
+      "temper": 10
+     }
+    ],
+    "chassis": [
+     "exo_napalm_chassis_3",
+     4,
+     [
+      [
+       "potent",
+       0.166
+      ],
+      [
+       "recycling",
+       0.286
+      ],
+      [
+       "sticky",
+       0.226
+      ]
+     ],
+     "deadeye",
+     {
+      "lane": "saddle",
+      "tier": 5,
+      "temper": 10
+     }
+    ],
+    "pump": [
+     "glacier_pump",
+     4,
+     [
+      [
+       "potent",
+       0.166
+      ],
+      [
+       "recycling",
+       0.286
+      ],
+      [
+       "sticky",
+       0.226
+      ]
+     ],
+     "marked",
+     {
+      "lane": "siphon",
+      "tier": 5,
+      "plus": true,
+      "temper": 10
+     }
+    ],
+    "igniter": [
+     "key_flashpoint",
+     4,
+     [
+      [
+       "potent",
+       0.166
+      ],
+      [
+       "recycling",
+       0.286
+      ],
+      [
+       "sticky",
+       0.226
+      ]
+     ],
+     "pent_up",
+     {
+      "temper": 10
+     }
+    ],
+    "filter": [
+     "glacier_filter",
+     4,
+     [
+      [
+       "potent",
+       0.166
+      ],
+      [
+       "recycling",
+       0.286
+      ],
+      [
+       "sticky",
+       0.226
+      ]
+     ],
+     "steady",
+     {
+      "lane": "mesh",
+      "tier": 5,
+      "plus": true,
+      "temper": 10
+     }
+    ],
+    "shroud": [
+     "glacier_shroud",
+     4,
+     [
+      [
+       "potent",
+       0.166
+      ],
+      [
+       "recycling",
+       0.286
+      ],
+      [
+       "sticky",
+       0.226
+      ]
+     ],
+     "primed",
+     {
+      "lane": "heatsink",
+      "tier": 5,
+      "plus": true,
+      "temper": 10
+     }
+    ]
+   },
+   "tanks": [
+    [
+     "fuel_napalm",
+     null
+    ],
+    [
+     "fuel_lard",
+     null
+    ]
+   ],
+   "stills": {
+    "fuel_napalm": [
+     10,
+     10,
+     [
+      [
+       "drip_feeder",
+       3
+      ],
+      [
+       "drip_feeder",
+       3
+      ],
+      [
+       "potency_mixer",
+       3
+      ],
+      [
+       "thickener",
+       3
+      ]
+     ]
+    ],
+    "fuel_lard": [
+     10,
+     10,
+     [
+      [
+       "drip_feeder",
+       3
+      ],
+      [
+       "drip_feeder",
+       3
+      ],
+      [
+       "potency_mixer",
+       3
+      ],
+      [
+       "thickener",
+       3
+      ]
+     ]
+    ]
+   },
+   "armor": "armor_fridge",
+   "upgrades": {
+    "workbench": 14
+   },
+   "dest": "sewer_delta"
+  },
+  "threat": 39.04,
+  "key": "flashpoint",
+  "exo": "exo_napalm_chassis_3",
+  "set": "glacier"
+ }
+}

@@ -106,8 +106,9 @@ func _start() -> void:
 	DebugLog.detail("kit: peak DPS %s, flow %.1f/s (pressure %.2f), cone %.1f°, range %d, heat cap %d, cooling %.1f/s, armor %d (+%.2f/s), %d tank%s" % [
 		UITheme.grouped(int(lo["peak_dps"])), float(lo["flow"]), float(lo.get("pressure", 0.0)), float(lo["cone"]), int(lo["range"]), int(lo["heat_cap"]), float(lo["cool"]),
 		int(lo.get("armor_pool", 0)), float(lo.get("armor_regen", 0.0)), lo["tanks"].size(), "" if lo["tanks"].size() == 1 else "s"])
-	DebugLog.detail("crew model: fire time %d%%, fuel %d%%, mix x%.2f, reach x%.2f -> holds about threat %.1f here (best here %d, best anywhere %d)" % [
-		int(round(float(f["duty"]) * 100)), int(round(float(f["fuel"]) * 100)), float(f["mix"]), float(f["reach"]), hold,
+	# v0.9.86: the score (the sheet's factors, and what the lab found the set, keystone, exotic and mutations worth)
+	DebugLog.detail("the score: fire time %d%%, fuel %d%%, mix x%.2f, reach x%.2f, set and effects x%.2f -> holds about threat %.1f here (best here %d, best anywhere %d)" % [
+		int(round(float(f["duty"]) * 100)), int(round(float(f["fuel"]) * 100)), float(f["mix"]), float(f["reach"]), float(f.get("fx", 1.0)), hold,
 		int(G.best_threat_at.get(run.dest_id, 0)), int(G.stats["best_threat"])])
 	for slot in ItemDB.SLOTS:
 		DebugLog.detail("%-8s %s" % [slot + ":", DebugLog.item(G.find_item(int(G.equipped.get(slot, 0))))])

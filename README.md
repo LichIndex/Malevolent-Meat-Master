@@ -1,6 +1,92 @@
-# Malevolent Meat Master: v0.9.85 (the meat pile; v0.9.84 the issues survey; v0.9.83 light, shadow and embers; v0.9.82 fire that rides the flow; v0.9.81 one build; v0.9.80 orders unstuck; v0.9.79 not busy; v0.9.78 tiers in order; v0.9.77 armor first; v0.9.76 where it lasts; v0.9.75 more fixes from the logs; v0.9.74 fixes from the logs; v0.9.73 the Shoggoth remembers; v0.9.72 five pieces; v0.9.71 the damage meter; v0.9.70 four decisions; v0.9.69 the open items; v0.9.68 the mutation audit; v0.9.67 the under performers; v0.9.66 the five channels; v0.9.65 the damage audit; v0.9.64 the Shoggoth plays reactions; v0.9.63 the big rework: a 1080 field, waves in five settings, bites in turn; fuel icons, the clear-out, show more, a stash you can search, behaviors on exotics, scrap steel and copper, new icons and frames, the 8-BALL tab, cat high fives from scratch, the cats redrawn, the 8-Ball's instructions, orders that ask for rolls, the loot filter as rules, the mutants recast, new mutants, everything on screen, bug fixes, any screen size, a quicker Rust Flats, a rebuilt flamethrower, a smoker that keeps going, locks and a loot filter, clearer part lists, fire that fills the cone, sets in any slot, heat to manage, the cat crew, a debug log, career logs, Shoggoth Remote Control, the guide, LIVE ULTRA fire, a chef cat, VSync and a frame limit, Craft and Refine tabs, the Magic 8-Ball, a BALANCE menu, exotic parts, the Showroom, save slots, orders for the 8-Ball, equip best, order queues, the Overseer, sixteen places and twelve new factions, an economy ledger, crew orders and crafting for the order, contracts, tempering and feasts, a smoother Smokehouse, one AUTOMATION tab with goal lists, a flamethrower rebuilt to the layout sheet, a performance pass, the MEAT truck, custom orders, the balance pass, sixty Showroom ads, layout fixes, mutations, mixed sets and LOCK ALL, map bosses, fuel reactions, dropdowns that stay open, new automation goals, fewer moving parts, everything on screen, itemization, the economy defaults, a list for every cat, contracts every five minutes, the balance check, favor re-rolls, the bug sweep, the audit's housekeeping, one button a job, the hands, tidied, the flame, the first hour, a new truck, the small hud, the bug hunt, the parts, the fight, the meat, the yard, the climb, the cats, the sweep, the second sweep, the fifth tier, the flare-up, the itemization build, the hands, punched up, and eight sets outside the styles)
+# Malevolent Meat Master: v0.9.86 (the score; v0.9.85 the meat pile; v0.9.84 the issues survey; v0.9.83 light, shadow and embers; v0.9.82 fire that rides the flow; v0.9.81 one build; v0.9.80 orders unstuck; v0.9.79 not busy; v0.9.78 tiers in order; v0.9.77 armor first; v0.9.76 where it lasts; v0.9.75 more fixes from the logs; v0.9.74 fixes from the logs; v0.9.73 the Shoggoth remembers; v0.9.72 five pieces; v0.9.71 the damage meter; v0.9.70 four decisions; v0.9.69 the open items; v0.9.68 the mutation audit; v0.9.67 the under performers; v0.9.66 the five channels; v0.9.65 the damage audit; v0.9.64 the Shoggoth plays reactions; v0.9.63 the big rework: a 1080 field, waves in five settings, bites in turn; fuel icons, the clear-out, show more, a stash you can search, behaviors on exotics, scrap steel and copper, new icons and frames, the 8-BALL tab, cat high fives from scratch, the cats redrawn, the 8-Ball's instructions, orders that ask for rolls, the loot filter as rules, the mutants recast, new mutants, everything on screen, bug fixes, any screen size, a quicker Rust Flats, a rebuilt flamethrower, a smoker that keeps going, locks and a loot filter, clearer part lists, fire that fills the cone, sets in any slot, heat to manage, the cat crew, a debug log, career logs, Shoggoth Remote Control, the guide, LIVE ULTRA fire, a chef cat, VSync and a frame limit, Craft and Refine tabs, the Magic 8-Ball, a BALANCE menu, exotic parts, the Showroom, save slots, orders for the 8-Ball, equip best, order queues, the Overseer, sixteen places and twelve new factions, an economy ledger, crew orders and crafting for the order, contracts, tempering and feasts, a smoother Smokehouse, one AUTOMATION tab with goal lists, a flamethrower rebuilt to the layout sheet, a performance pass, the MEAT truck, custom orders, the balance pass, sixty Showroom ads, layout fixes, mutations, mixed sets and LOCK ALL, map bosses, fuel reactions, dropdowns that stay open, new automation goals, fewer moving parts, everything on screen, itemization, the economy defaults, a list for every cat, contracts every five minutes, the balance check, favor re-rolls, the bug sweep, the audit's housekeeping, one button a job, the hands, tidied, the flame, the first hour, a new truck, the small hud, the bug hunt, the parts, the fight, the meat, the yard, the climb, the cats, the sweep, the second sweep, the fifth tier, the flare-up, the itemization build, the hands, punched up, and eight sets outside the styles)
 
 The sixth build of the pig-with-a-flamethrower extraction game. It is v0.5 (live fire) with a full balance pass and an FPS counter. v0.6.1 is v0.6 with one map change, v0.6.2 is v0.6.1 after a bug pass, v0.6.3 is v0.6.2 with screen-size options, v0.6.4 is v0.6.3 with a quicker Rust Flats climb, v0.6.5 is v0.6.4 with the flamethrower's look rebuilt, v0.6.6 is v0.6.5 with a smoker that also smokes between runs, v0.6.7 is v0.6.6 with part locks, stash filters, mass scrapping and a loot filter, v0.6.8 is v0.6.7 with part lists that show whole names and colour parts by tier, v0.6.9 is v0.6.8 with live fire that fills wide cones, v0.6.10 is v0.6.9 with sets that roll in any slot, heat you have to manage, a cat for every resource and a Tab fix, v0.7.0 is v0.6.10 with the cat crew, v0.7.1 is v0.7.0 with a debug log, v0.7.2 is v0.7.1 with career logs and a stronger loot filter, v0.7.3 is v0.7.2 with Shoggoth Remote Control (the pig can play itself), v0.7.4 is v0.7.3 with the guide (the wiki, in the game and on the download page), v0.7.5 is v0.7.4 with LIVE ULTRA fire, a chef cat and a shorter result screen, v0.7.6 is v0.7.5 with VSync and a frame limit in Settings, v0.7.7 is v0.7.6 with Craft and Refine tabs, the Magic 8-Ball, reputation from fighting, a market glut, fewer but tougher mutants, a START THREAT dial and a BALANCE menu, v0.7.8 is v0.7.7 with sets, affixes and mutations on every fuel and 168 exotic parts, v0.7.9 is v0.7.8 with the SHOWROOM, a tab of tongue-in-cheek flamethrower ads that are really the lab's tested builds, v0.7.10 is v0.7.9 with three save slots, v0.7.11 is v0.7.10 with orders: a Showroom ad handed to the Magic 8-Ball, which then farms for that build, v0.7.12 is v0.7.11 with EQUIP BEST, orders that lock and put on their loot, a queue of orders, and the Overseer, v0.8.0 is v0.7.12 with sixteen places in four themes, twelve new factions and an economy ledger in the career log, v0.8.1 is v0.8.0 with orders for the cat crew and an 8-Ball that crafts what its order lacks, v0.8.2 is v0.8.1 with faction contracts, tempering, feasts, a second band of building levels and one order list for you and the crew, v0.8.3 is v0.8.2 with a smoother Smokehouse and an 8-Ball that lets go of obsolete parts, v0.8.4 is v0.8.3 with one AUTOMATION tab and goal lists for the 8-Ball and the crew, v0.8.5 is v0.8.4 with the flamethrower rebuilt to the layout sheet, v0.8.6 is v0.8.5 with a smoother Smokehouse at hundreds of parts and a smarter 8-Ball, v0.8.7 is v0.8.6 with the MEAT truck: the pig fights from its roof, and the pig, his arms, the tanks and the gun have a new look, v0.8.8 is v0.8.7 with custom orders and order loadouts, and v0.8.9 is v0.8.8 with the balance pass's adopted changes. **BALANCE_REPORT.md** has every number behind it; **BALANCE_LAB.md** the method.
+
+## What's new in v0.9.86 (the score)
+
+Section C of the One Build survey, built on lab flights of finished, fully mutated kits (E2 of the Issues
+Survey). One number for a whole kit, in threat levels, in place of the sheet's "power".
+
+- **A kit holds threat N.** The Loadout tab shows it under the kit's numbers, for the place picked on the
+  Map, with where the Shoggoth was last forced home with that build there: "31.8 (flown here: lasted to
+  33.5)", or "(not flown here yet)".
+- **A part shows +0.4 or -1.2**: what wearing it in place of the part in its slot does to that number. It
+  was a share of the sheet's power (+12%), which could not see a set, a keystone, an exotic or a mutation.
+- **What it is.** The sheet's power times what the sheet cannot see. A mutation, a keystone and an exotic
+  count for what the lab found them worth inside a build: the same kit with it and without. A set counts by
+  how many pieces are worn.
+- **The scale.** The line from power to threat is the one the game has had since v0.7.0, so a kit with no
+  set, keystone, exotic or mutation reads as it always did up to threat 18 (a starter gun: about 6). Deep, the number is
+  where the Shoggoth is forced home, not where the pig would die: the two part ways from threat 18 and are
+  6.4 levels apart from 28 on.
+- **Your truck moves it.** The lab's pig has no legacy hit points and no feast and flew each build at its
+  set's home. Each time the Shoggoth is forced home, the place's number moves a third of the way to what
+  that mark says (all the way the first time, 15 levels at most); a place with no mark of its own takes the
+  others' middle. A part's +0.4 does not change with it. The save keeps it.
+- **What goes by it:** the list's rows; EQUIP BEST when no build is marked MINE; the loot filter's MY KIT IS
+  STRONGER WITH IT and BEATS WHAT I WEAR; the stash trim (of the lowest parts by tier, quality and temper,
+  the ones that do least for the kit go first); the truck's AUTO call; where the 8-Ball starts a build the
+  Shoggoth has not flown.
+- **IMPROVE AND SWAP** uses it in two places only. Of two copies of a piece at the same level, the one the
+  kit holds more with goes on. A build's piece that is behind in level goes on as it is when the kit holds
+  more with it (a set's next bonus, say); otherwise it is raised to match or waits, as in v0.9.84.
+- **A build the Shoggoth has not flown starts three minutes of threat (6 levels) under the number**, as a
+  flown build starts under its mark. COMFORT too. Before, it started at the sheet's own figure, which read
+  low enough to be its own margin (a kit that reaches 45 read 21.6).
+- An instruction's ONLY WHEN KIT POWER still reads the sheet's power, so a number you set means what it did.
+- MOST POWER and BEST FOR THE PLACE: the code behind them is gone (the picker went in v0.9.81).
+- The run log's score line and the career log add "set and effects x1.85".
+
+### The lab flights
+
+All 36 Showroom builds as finished kits: five set pieces, the keystone and the exotic, T5, Malevolent, the
+half-step, temper +10, top rolls, flown from threat 20 to the pig's death with bosses on, two seeds each.
+
+| Stage | Flights | What it flew |
+|---|---|---|
+| Finished, no mutations | 72 | the base |
+| One mutation | 1,152 | each of the 16 alone on every build |
+| Seven mutations | 72 | each build's best seven, one a slot |
+| Layers | 360 | the full kit without its set, with three pieces, with four, without the keystone, without the exotic |
+| Ladder | 216 | T5 plain, T4 Infested, T3 Mutated |
+| The Shoggoth | 108 | three runs in a row with its memory kept, where the 8-Ball would start them |
+| A late start | 72 | started ten under where it died |
+
+- **Finished kits die at threat 33.4 with no mutations and 36.6 with seven** (mean of 36). Best: Walk-In
+  Freezer Tar Pit 41.5. Weakest: Bandolier Thermite 28.0, Nutcracker Thermite 28.1, Boiler Room Hooch 28.6,
+  Bandolier Napalm 29.9, Last Call Rad 32.3.
+- **Mutations, one worn alone, in threat levels:** Fixated +1.0, Spreading +0.7, Chilling +0.6, Marked +0.6,
+  Dregs +0.3, Overkill +0.3, Deadeye +0.2, Culling +0.2, Toxic +0.2, Opportunist +0.1, Backfire +0.1,
+  Primed +0.1, Pent-Up +0.1, Volatile +0.1, Anvil 0.0, Steady Aim -0.1. Each average is good to
+  about 0.2 either way, so only the first five are clearly more than nothing. Anvil was flown without the Fixated it needs.
+- **Keystones** (the same kit with and without): Gatling Drum +4.0, Fever Grip +2.5, Flashpoint +2.4, Can
+  Opener +1.7, Reaction Chamber +0.3, Double Distill +0.1, **Feeding Frenzy 0.0** on all three of its builds.
+- **Exotics** run from Jelly Sieve +12.6 and Batter Mitt +6.3 to Forge-Heart Crown 0.0 and Half-Life Throat
+  -0.5. The guide has all twenty, and every set at three, four and five pieces.
+- **The Shoggoth is forced home 6.4 levels under where the pig dies** (the median of 36 builds); the number
+  is on that scale, the scale its marks are on.
+- **Starting ten under its death instead of at 20 gets a kit 0.6 deeper.** Where a run starts hardly matters.
+- These tables are the input to the balance work that comes next. Nothing was rebalanced here.
+
+### How good the number is
+
+- **The number is off by 2.4 threat levels on the Showroom's finished builds and 3.4 on a build the lab has
+  not flown** (root mean square; a line of the sheet's power alone: 3.8). Most kits die at a boss, and bosses
+  come every five levels, so where a kit dies moves in steps.
+- **A set's weight carries its builds' strength.** A build is its set, and the fit cannot tell "Oven Mitts
+  pieces are strong" from "Oven Mitts builds are strong". It tells a Showroom build's level well and one
+  more piece's worth roughly: Oven Mitts' five pieces count for 12.3 levels where the lab measured 10.9
+  inside the build, Nutcracker's for 1.5 where it measured 2.8.
+- **A mutation that measured under nothing counts as nothing** (Culling, Overkill, Primed in the fit).
+- **It does not know how you play.** The lab's pilot fires in short bursts and never overheats.
+- **It has to be fitted again after any balance change:** `python3 tools/balance/score0986.py fit` from the
+  flights, about an hour and a half of flying on this machine for all of them.
+- The lab flew a truck with no legacy bonuses and no feast. On your truck the number starts from that and
+  moves with the Shoggoth's marks; I have not seen it against your save.
+
+**Tests:** `tests/v0986_test` (42 checks); the suite's 125 tests pass (six older tests say the new start
+rule, scale and wording). The deep unattended run passes: 30 game minutes, 19 runs, deepest threat 43, no frame of a
+second or more (the slowest 0.48 s, a run coming home).
 
 ## What's new in v0.9.85 (the meat pile)
 
@@ -342,40 +428,7 @@ Your call (the 8-Ball should buy armor first), and three hours of v0.9.76 logs: 
 - Not measured: how much armor is worth in the lab. The fix follows your call and the 14 deaths.
 - Tests: `tests/v0977_test` (25 checks).
 
-## What's new in v0.9.76 (where it lasts)
-
-The decision from the v0.9.74 logs: the 8-Ball starts its runs where the build you wear lasts.
-
-- **Before:** every 8-Ball run started three levels under the best you ever reached at the place, whatever you wore. In the logged session that was threat 32 to 62: bitten at 10 s, the truck called at 21 s, 274 of 296 runs over inside 90 s, 53 deaths.
-- **Now:** the Shoggoth remembers, build by build and place by place, the threat it was last forced home at: the pig died, was hurt, or met a boss it could not stop. The next 8-Ball run with that build there starts three minutes of threat (six levels) under that mark, so a run lasts about three minutes before it gets that deep. Never past the dial's top (your best there minus 3).
-  - A lower mark is taken at once; a higher one half way. A death marks a level under where the pig died. A run forced home inside a minute never held there at all: its mark goes six further under.
-  - A truck called at a threat (AUTO's, yours, a goal's) is no mark: it only says the build lasts that far, and can raise one.
-  - A build it has not flown there starts at what the sheet says the kit holds. That estimate runs low for a finished build (it knows nothing of sets, keystones or mutations), which is the safe side: the first run sets the mark.
-  - A build that lasts past your best starts at the dial's top, as before.
-- **The log says why:** the 8-Ball's run line reads "(starts at threat 35: this build lasts to about threat 41 here)".
-- **Your own choices stand.** Your runs start where your dial says. An instruction's START set to a number, COMFORT or HIGH is taken as written: HIGH is the dial's top whatever you wear, which is how every run started before.
-- **A cold AUTO truck counts the run's own first boss.** With a build it has never beaten a boss with, AUTO waits four levels past the run's first boss. A run that started on a boss level (20, 25...) meets none there, but was counted as if it did, so it left at 24 and the build never learned. Found by the lab runs below: one build did ten such runs in a row.
-- **A v0.9.73 memory loads.** Found by this release's test before it shipped: the new marks would have thrown an error on loading a save without them.
-
-### In the lab (`tools/balance/pilot0976.py`)
-
-Six Showroom builds, ten runs in a row each with the memory kept, a best of 55 at the place. Old rule: T5, truck ONLY WHEN HURT (60 runs). New rule: T4 and T5, ONLY WHEN HURT and AUTO (240 runs).
-
-| | old rule | new rule |
-|---|---|---|
-| runs over inside 90 s | 100% | 2.5% |
-| runs the pig died in | 65% | 8% |
-| a run lasts (median) | 41 s | 4 min 5 s |
-| kills a run (median) | 0 | 167 |
-| parts salvaged a run | 0.2 | 49 |
-| where runs start (run 4 on, median) | threat 52 | threat 19 |
-
-- The old rule reproduces the logged loop: every run at 52, every run short.
-- **Meat is the one number that does not clearly improve.** Meat banked a minute was 12,800 under the old rule against 7,000 under the new. All of the old rule's came from 2 of its 60 runs (a few kills at threat 52 pay hundreds of thousands); the other 58 banked nothing. The new rule banks on 221 of 240. START: HIGH on an instruction is there for a build you want gambling at the deep end.
-- Not tested: builds with a mutation on every slot (the lab's Showroom kits carry none), and play by hand.
-- Tests: `tests/v0976_test` (32 checks).
-
-Everything before v0.9.76 is in [HISTORY.md](HISTORY.md).
+Everything before v0.9.77 is in [HISTORY.md](HISTORY.md).
 
 ## Opening it
 
@@ -580,6 +633,8 @@ dev/rig_preview.tscn           press F6 to check the assembled pig in six builds
 dev/fire_cone_probe.tscn       how well the live fire fills a nozzle's cone (needs a display; -- check fails a bad fit)
 dev/deep_soak.tscn             the deep unattended run (v0.9.84): tools/release/deep_soak.sh runs it; fails on a frame of a second or more
 dev/meat_pile_probe.tscn       a long career's meat pile through the game's own kitchen (v0.9.85): what sells, what it is worth, what it costs in time
+scripts/data/score_fit.gd      the score's fit (v0.9.86): written by tools/balance/score0986.py fit, never by hand
+tools/balance/score0986.py     the score's lab flights and fit (v0.9.86): base, muts, full, layers, ladder, remote, deepstart, fit, export
 dev/balance_lab.tscn           headless batch runner: seeded, visuals-off runs played by LabBot (scripts/run/lab_bot.gd,
                                which also drives Shoggoth Remote Control: scripts/run/shoggoth_remote.gd)
 dev/progression_lab.tscn       long-play bot: plays a whole career from a fresh save

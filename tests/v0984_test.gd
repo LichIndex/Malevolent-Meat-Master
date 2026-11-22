@@ -495,6 +495,8 @@ func _swap_rule() -> void:
 		G.stash.append(p)
 		pieces.append(p)
 		worn[ps] = _wear(ol, 4, 3)
+		# (v0.9.86: the score has the say first, so the worn parts carry good rolls: the kit plainly holds less without them)
+		worn[ps]["affixes"] = [{"id": "potent", "value": float(ItemDB.AFFIXES["potent"]["max"]) * 1.25}, {"id": "recycling", "value": float(ItemDB.AFFIXES["recycling"]["max"]) * 1.25}]
 	check(pieces.size() == 2, "(two of its pieces, and a stronger part worn in each one's slot)")
 	G.set_kit_hands("swap")
 	G.set_eightball(true)
@@ -513,6 +515,7 @@ func _swap_rule() -> void:
 	var cur: Dictionary = worn[ps0]
 	var lvl: int = G.part_level(cur)
 	check(G.part_level(p0) < lvl, "(the piece is behind the part you wear: %d against %d)" % [G.part_level(p0), lvl])
+	check(G.part_score(p0) < -Balance.SWAP_SCORE_SLACK, "(and by the score the kit holds less with it: %s)" % G.part_score_text(p0))
 	# no Sprinkles, no materials: it stays in the stash
 	_broke()
 	var sp: Dictionary = G.plan_my_swap(ad)

@@ -40,7 +40,10 @@ const COLUMNS := ["id", "seed", "dest", "dial", "end", "time", "threat", "kills"
 	# LAB (pilot0973): the threat AUTO would start the truck at with this kit here, and what the model says it holds
 	"auto_at", "model_hold", "boss_fights", "boss_series", "shog_c",
 	# LAB (pilot0976): the threat the run started at, and where the Shoggoth now says the build stops there
-	"eb_start", "eb_hold"]
+	"eb_start", "eb_hold",
+	# LAB (score0986): the sheet's factors for the kit (dps|duty|fuel|mix|reach|sheet power), and the mutants' toughness (log)
+	# at the threat the run ended at, for the fit of the score
+	"kf", "tough"]
 
 var jobs: Array = []
 var job_i := -1
@@ -266,6 +269,9 @@ func _record(end: String) -> void:
 		run.remote._close()
 	row.append("%.5f" % float(GameState.shog_mem.get(GameState.kit_signature(run.lo), {}).get("c", 0.0)))
 	row.append_array(["%.1f" % _eb_started, "%.2f" % GameState.shog_hold(run.lo, run.dest_id)])
+	var kf: Dictionary = GameState.kit_factors(run.lo)
+	row.append_array(["|".join(PackedStringArray(["dps", "duty", "fuel", "mix", "reach", "sheet"].map(func(k): return String.num(float(kf[k]), 6)))),
+		"%.5f" % GameState._log_tough(run.dest_id, run.threat, true)])
 	out.store_line(",".join(PackedStringArray(row.map(func(v): return str(v)))))
 	out.flush()
 	_ran += 1
@@ -293,6 +299,8 @@ func _item(spec: Array) -> Dictionary:
 			it["tier"] = int(spec[4]["tier"])
 		if bool(spec[4].get("plus", false)):          # LAB (sets0938): the half-step, as the ads' lab kits wore it
 			it["plus"] = true
+		if int(spec[4].get("temper", 0)) > 0:         # LAB (score0986): a finished kit is tempered
+			it["temper"] = clampi(int(spec[4]["temper"]), 0, Balance.TEMPER_MAX)
 	elif GameState.item_set(it) != "":
 		GameState._shape_set_piece(it, int(ItemDB.part_def(it["base"]).get("tier", 3)))
 	GameState.stash.append(it)
