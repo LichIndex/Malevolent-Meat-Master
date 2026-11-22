@@ -2,6 +2,37 @@
 
 Every release before the ten in README.md, newest first.
 
+## What's new in v0.9.72 (five pieces)
+
+**Orders count a set's fifth piece**
+- A custom order's **SET PIECES** list stopped at 4. An ad asks for five pieces (the five-piece bonus), so a custom order made from an ad showed no count at all, and picking one could only take it down to 4. The list is now 2, 3, 4 and 5, the 5 says what the five-piece bonus does, and a second set's list goes as far (the two together still never ask for more pieces than the keystone leaves slots).
+- **EQUIP BEST** with no order would not drop a set below the bonus it had reached, but it counted bonuses only up to four, so it could trade a fifth piece away for a little power. It now holds five.
+- The words that said "up to 4" (the 8-Ball's CRAFT FOR THE ORDERS line, the guide, a tooltip) say what the game does: up to the count the order asks for, 5 for an ad.
+
+**The Showroom, flown again**
+- All 36 builds were flown again on the game as it stands: T5 and T4, and at T5 without the exotic, without the keystone, without the set and without the affixes. Three seeds each (601 to 603; it was two), 648 runs, none stuck (`tools/balance/ads0972.py`, `tools/showroom/builds0972.json`, `tools/balance/results/ads0972_fly_runs.csv`).
+- Every ad's T4 and T5 lab figure, its exotic's gain and its channels are from these runs.
+- T5: mean 32.1, from 26.2 to 36.7 (it was 32.0, 25.0 to 37.0). T4: mean 27.4, from 21.8 to 33.3.
+- Nothing in the balance changed since v0.9.70, so most figures moved by 0.3 or less; the third seed is what moved the rest. The builds that moved half a level or more:
+
+| build | was | now | change |
+|---|---|---|---|
+| oven_mitts_lard | 30.7 | 32.6 | +1.9 |
+| potluck_hooch | 28.4 | 29.7 | +1.3 |
+| bandolier_thermite | 25.0 | 26.2 | +1.2 |
+| slow_cooker_lard | 33.2 | 34.0 | +0.8 |
+| freezer_ion | 35.9 | 36.5 | +0.6 |
+| nutcracker_ion | 29.4 | 30.0 | +0.6 |
+| oven_mitts_rad | 28.8 | 29.3 | +0.5 |
+| potluck_fryer | 30.8 | 30.3 | -0.5 |
+| deep_fryer_fryer | 34.9 | 34.2 | -0.7 |
+
+- What a part of a finished build is worth, on average, in threat levels held (it was last measured in v0.9.42): the set 6.1, the keystone 4.1, the affixes 4.0, the exotic 3.6.
+- Bandolier Thermite is still the weakest ad (26.2). On Oven Mitts Rad the keystone costs the build 2.6 levels: it holds more with a plain part in that slot.
+- Tests: `tests/v0972_test` (13 checks).
+
+## Older releases
+
 ## What's new in v0.9.71 (the damage meter)
 
 The damage readout is a meter now, the kind a raid has, not a line of text (survey dps0971).

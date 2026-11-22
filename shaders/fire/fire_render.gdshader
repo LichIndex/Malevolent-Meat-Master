@@ -57,6 +57,12 @@ uniform vec4 lick_lag = vec4(0.0);          // how far the aim has turned since 
 uniform int lane_n = 1;                    // how many fuels are firing, and which tank slots
 uniform vec4 lane_slots = vec4(0.0);
 uniform float lane_fuel = 0.0;             // fire-style study: 1 = where fuels mix, each lick shows one of them (woven tongues, not confetti)
+// v0.9.82: detail that rides the flow (ride_tex: per cell, how far back its fire was when each of two
+// layers began; see fire_detail.gdshader), and the flame shaded as a body (relief)
+uniform sampler2D ride_tex : filter_linear, repeat_disable;
+uniform float ride = 0.0;
+uniform vec2 ride_w = vec2(1.0, 0.0);
+uniform float relief = 0.0;
 uniform float flow_k = 0.5;                // fire-style study: 0 = a starter's flow, 1 = the most a late kit pumps
 uniform float lick_reach = 220.0;        // cells: the gun's range                 // 0 = off
 
@@ -222,6 +228,31 @@ void fragment() {
 		cell = floor(UV * grid * 2.0);
 		float n = fl_noise(cell * vec2(0.21, 0.15) + vec2(0.0, TIME * 7.0));
 		d.x = clamp(d.x * (0.8 + 0.42 * n), 0.0, 1.0);
+	}
+	vec2 simc = UV * grid;
+	if (relief > 0.0 && d.x > 0.08) {
+		// the heat read as a height: the side of each billow that faces the gun (and a little, the sky) is
+		// lit hotter, the far side falls a band cooler, so the body reads as rolls of flame, not a flat sheet
+		vec2 px = 1.5 / grid;
+		vec2 g = vec2(texture(dye_lin, UV + vec2(px.x, 0.0)).x - texture(dye_lin, UV - vec2(px.x, 0.0)).x,
+				texture(dye_lin, UV + vec2(0.0, px.y)).x - texture(dye_lin, UV - vec2(0.0, px.y)).x);
+		vec2 tg = torch_pos - simc;
+		vec2 ldir = normalize(tg / max(length(tg), 1.0) + vec2(0.0, -0.45));
+		float sh = clamp(dot(-g, ldir) * 1.6, -0.22, 0.22);
+		d.x = clamp(d.x + relief * sh * smoothstep(0.08, 0.3, d.x), 0.0, 1.0);
+	}
+	if (ride > 0.0 && d.x > 0.03) {
+		// fine detail looked up where this fire came from, so it travels, stretches and curls with the flow
+		vec4 o = texture(ride_tex, UV);
+		vec2 pa = simc + o.xy;
+		vec2 pb = simc + o.zw + vec2(37.0, 91.0);
+		float na = fl_noise(pa * 0.1) * 0.6 + fl_noise(pa * 0.26) * 0.4;
+		float nb = fl_noise(pb * 0.1) * 0.6 + fl_noise(pb * 0.26) * 0.4;
+		float rn = na * ride_w.x + nb * ride_w.y;
+		// (two layers part-blended are flatter than one: stretch the middle back out)
+		rn = clamp(0.5 + (rn - 0.5) * (1.0 + 0.6 * (1.0 - abs(ride_w.x - ride_w.y))), 0.0, 1.0);
+		float far = smoothstep(6.0, 26.0, length(simc - torch_pos));
+		d.x = clamp(d.x * mix(1.0, 0.46 + 1.08 * rn, min(ride, 1.0) * far), 0.0, 1.0);
 	}
 	float lane_id = 0.0;
 	float lane_on = 0.0;

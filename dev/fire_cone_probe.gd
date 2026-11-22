@@ -10,6 +10,7 @@ extends Node
 var nozzle := "nozzle_bell"
 var fuel := "fuel_lard"
 var shot := ""
+var shot2 := ""                      # a second picture, a tenth of a second after the first (to see what moved)
 var tag := ""
 var sim_q := 2
 var check := false                   # fail (exit 1) unless the fire fits the cone (see _report)
@@ -39,6 +40,10 @@ func _ready() -> void:
 			"cut": FireSim.REACH_CUT = float(kv[1])
 			"cutrate": FireSim.REACH_COOL = float(kv[1])
 			"q": sim_q = int(kv[1])
+			"ride": FireSim.RIDE = float(kv[1])
+			"relief": FireSim.RELIEF = float(kv[1])
+			"dsecs": FireSim.DETAIL_SECS = float(kv[1])
+			"shot2": shot2 = kv[1]
 			"check": check = true
 	Settings.fire_quality = sim_q
 	FireSim.auto_quality = false
@@ -74,6 +79,9 @@ func _process(delta: float) -> void:
 	if shot != "" and _t >= WARM + SPAN * 0.5:
 		get_viewport().get_texture().get_image().save_png(shot)
 		shot = ""
+	if shot2 != "" and _t >= WARM + SPAN * 0.5 + 0.1:
+		get_viewport().get_texture().get_image().save_png(shot2)
+		shot2 = ""
 	if _t >= WARM + SPAN:
 		_report()
 		if not check:

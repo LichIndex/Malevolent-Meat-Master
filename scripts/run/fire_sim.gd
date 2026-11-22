@@ -94,6 +94,12 @@ static var SMOKE_LIT := 1.2
 static var SMOKE_DARK := 0.7
 static var LIGHT_GAIN := 7.5           # fire_glow's gain (6 before)
 ## v0.9.19 (E1): the drawn flame core: its reach (share of the range) and heat (0 = off, the v0.9.15 look).
+## v0.9.82: detail that rides the flow, and the flame shaded as a body. RIDE = how much of the flame's
+## fine detail is carried on the air (0 = off: the v0.9.81 look, no extra pass), DETAIL_SECS = how long a
+## layer of it runs before it starts over, RELIEF = how strongly the billows are shaded (0 = flat).
+static var RIDE := 1.0
+static var DETAIL_SECS := 1.1
+static var RELIEF := 1.0
 static var CORE_LEN_FRAC := 0.32
 static var CORE_GAIN := 0.9
 
@@ -107,6 +113,7 @@ var _mask_vp: SubViewport
 var _flow_vp: SubViewport
 var _dye_vp: SubViewport
 var _tint_vp: SubViewport
+var _detail_vp: SubViewport              # v0.9.82: where each bit of fire came from (fire_detail.gdshader); LIVE HIGH and ULTRA
 var _mask_draw: Node2D
 var _adv: ShaderMaterial
 var _div: ShaderMaterial
@@ -114,6 +121,8 @@ var _jac: ShaderMaterial
 var _grad: ShaderMaterial
 var _dye: ShaderMaterial
 var _tint: ShaderMaterial
+var _detail: ShaderMaterial
+var _detail_seen := -1                   # the last half-turn of the detail clock a layer began on
 var _render: TextureRect
 var _render_mat: ShaderMaterial
 var _mask_mat: ShaderMaterial
@@ -291,6 +300,8 @@ func _build() -> void:
 		_scorch_view = null
 	_fuel = null
 	_light = null
+	_detail = null
+	_detail_vp = null
 	_mask_vp = SubViewport.new()
 	_mask_vp.size = grid
 	_mask_vp.transparent_bg = true
@@ -318,6 +329,10 @@ func _build() -> void:
 	_grad = _pass(_flow_vp, "res://shaders/fire/fire_flow_grad.gdshader", true)
 	_dye = _pass(_dye_vp, "res://shaders/fire/fire_dye.gdshader", false)
 	_tint = _pass(_tint_vp, "res://shaders/fire/fire_tint.gdshader", false)
+	if quality >= 2 and RIDE > 0.0:
+		_detail_vp = _sim_vp()
+		_detail = _pass(_detail_vp, "res://shaders/fire/fire_detail.gdshader", false)
+		_detail.set_shader_parameter("flow_tex", _flow_vp.get_texture())
 	if ultra:
 		_fuel_vp = _sim_vp()
 		_fuel = _pass(_fuel_vp, "res://shaders/fire/fire_fuel.gdshader", false)
@@ -352,6 +367,10 @@ func _build() -> void:
 	_render.material = _render_mat
 	add_child(_render)
 	_render_mat.set_shader_parameter("detail", 1.0 if ultra else 0.0)
+	_render_mat.set_shader_parameter("ride", RIDE if _detail else 0.0)
+	_render_mat.set_shader_parameter("relief", (RELIEF if ultra else RELIEF * 0.5) if quality >= 2 else 0.0)      # (LIVE HIGH's coarser cells take half)
+	if _detail:
+		_render_mat.set_shader_parameter("ride_tex", _detail_vp.get_texture())
 	_render_mat.set_shader_parameter("dye_lin", _dye_vp.get_texture())
 	_render_mat.set_shader_parameter("tone", TONE if ultra else 0.0)             # v0.9.15: the look pass is ULTRA's
 	_render_mat.set_shader_parameter("smoke_dark", SMOKE_DARK if ultra else 1.0)
@@ -519,7 +538,7 @@ func _pass(v: SubViewport, path: String, copy_first: bool, mat: ShaderMaterial =
 
 
 func _all_mats() -> Array:
-	return [_adv, _div, _jac, _grad, _dye, _tint] + ([_fuel] if _fuel else [])
+	return [_adv, _div, _jac, _grad, _dye, _tint] + ([_fuel] if _fuel else []) + ([_detail] if _detail else [])
 
 
 ## Palettes (one row per tank slot) and the per-slot colours for the render pass.
@@ -637,6 +656,8 @@ func _process(delta: float) -> void:
 	_feed(dt, ft)
 	_mask_draw.queue_redraw()
 	var vps := [_mask_vp, _flow_vp, _dye_vp, _tint_vp]
+	if _detail:
+		vps.append(_detail_vp)
 	if ultra:
 		vps += [_fuel_vp, _light_vp, _glow_vp]
 	for v in vps:
@@ -886,6 +907,22 @@ func _feed(dt: float, ft: Flamethrower) -> void:
 	for m in _all_mats():
 		for k in common:
 			m.set_shader_parameter(k, common[k])
+	if _detail:
+		# the two layers of carried detail start over in turn, half a turn apart; each is shown most at the
+		# middle of its run and not at all as it starts over
+		var ph := t / DETAIL_SECS
+		var half := int(floor(ph * 2.0))
+		var begin := Vector2.ZERO
+		if half != _detail_seen:
+			_detail_seen = half
+			if half % 2 == 0:
+				begin.x = 1.0
+			else:
+				begin.y = 1.0
+		_detail.set_shader_parameter("begin", begin)
+		var fa := fposmod(ph, 1.0)
+		var wa := 1.0 - absf(2.0 * fa - 1.0)
+		_render_mat.set_shader_parameter("ride_w", Vector2(wa, 1.0 - wa))
 	# a tank swap: once the new fuel lights, its front runs out at the jet's speed; the old fuel's reaction shows where it is overrun
 	if _swap_seen != ft.active and not gatling:
 		if _swap_seen >= 0:

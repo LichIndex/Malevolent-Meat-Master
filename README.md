@@ -1,6 +1,34 @@
-# Malevolent Meat Master: v0.9.81 (one build; v0.9.80 orders unstuck; v0.9.79 not busy; v0.9.78 tiers in order; v0.9.77 armor first; v0.9.76 where it lasts; v0.9.75 more fixes from the logs; v0.9.74 fixes from the logs; v0.9.73 the Shoggoth remembers; v0.9.72 five pieces; v0.9.71 the damage meter; v0.9.70 four decisions; v0.9.69 the open items; v0.9.68 the mutation audit; v0.9.67 the under performers; v0.9.66 the five channels; v0.9.65 the damage audit; v0.9.64 the Shoggoth plays reactions; v0.9.63 the big rework: a 1080 field, waves in five settings, bites in turn; fuel icons, the clear-out, show more, a stash you can search, behaviors on exotics, scrap steel and copper, new icons and frames, the 8-BALL tab, cat high fives from scratch, the cats redrawn, the 8-Ball's instructions, orders that ask for rolls, the loot filter as rules, the mutants recast, new mutants, everything on screen, bug fixes, any screen size, a quicker Rust Flats, a rebuilt flamethrower, a smoker that keeps going, locks and a loot filter, clearer part lists, fire that fills the cone, sets in any slot, heat to manage, the cat crew, a debug log, career logs, Shoggoth Remote Control, the guide, LIVE ULTRA fire, a chef cat, VSync and a frame limit, Craft and Refine tabs, the Magic 8-Ball, a BALANCE menu, exotic parts, the Showroom, save slots, orders for the 8-Ball, equip best, order queues, the Overseer, sixteen places and twelve new factions, an economy ledger, crew orders and crafting for the order, contracts, tempering and feasts, a smoother Smokehouse, one AUTOMATION tab with goal lists, a flamethrower rebuilt to the layout sheet, a performance pass, the MEAT truck, custom orders, the balance pass, sixty Showroom ads, layout fixes, mutations, mixed sets and LOCK ALL, map bosses, fuel reactions, dropdowns that stay open, new automation goals, fewer moving parts, everything on screen, itemization, the economy defaults, a list for every cat, contracts every five minutes, the balance check, favor re-rolls, the bug sweep, the audit's housekeeping, one button a job, the hands, tidied, the flame, the first hour, a new truck, the small hud, the bug hunt, the parts, the fight, the meat, the yard, the climb, the cats, the sweep, the second sweep, the fifth tier, the flare-up, the itemization build, the hands, punched up, and eight sets outside the styles)
+# Malevolent Meat Master: v0.9.82 (fire that rides the flow; v0.9.81 one build; v0.9.80 orders unstuck; v0.9.79 not busy; v0.9.78 tiers in order; v0.9.77 armor first; v0.9.76 where it lasts; v0.9.75 more fixes from the logs; v0.9.74 fixes from the logs; v0.9.73 the Shoggoth remembers; v0.9.72 five pieces; v0.9.71 the damage meter; v0.9.70 four decisions; v0.9.69 the open items; v0.9.68 the mutation audit; v0.9.67 the under performers; v0.9.66 the five channels; v0.9.65 the damage audit; v0.9.64 the Shoggoth plays reactions; v0.9.63 the big rework: a 1080 field, waves in five settings, bites in turn; fuel icons, the clear-out, show more, a stash you can search, behaviors on exotics, scrap steel and copper, new icons and frames, the 8-BALL tab, cat high fives from scratch, the cats redrawn, the 8-Ball's instructions, orders that ask for rolls, the loot filter as rules, the mutants recast, new mutants, everything on screen, bug fixes, any screen size, a quicker Rust Flats, a rebuilt flamethrower, a smoker that keeps going, locks and a loot filter, clearer part lists, fire that fills the cone, sets in any slot, heat to manage, the cat crew, a debug log, career logs, Shoggoth Remote Control, the guide, LIVE ULTRA fire, a chef cat, VSync and a frame limit, Craft and Refine tabs, the Magic 8-Ball, a BALANCE menu, exotic parts, the Showroom, save slots, orders for the 8-Ball, equip best, order queues, the Overseer, sixteen places and twelve new factions, an economy ledger, crew orders and crafting for the order, contracts, tempering and feasts, a smoother Smokehouse, one AUTOMATION tab with goal lists, a flamethrower rebuilt to the layout sheet, a performance pass, the MEAT truck, custom orders, the balance pass, sixty Showroom ads, layout fixes, mutations, mixed sets and LOCK ALL, map bosses, fuel reactions, dropdowns that stay open, new automation goals, fewer moving parts, everything on screen, itemization, the economy defaults, a list for every cat, contracts every five minutes, the balance check, favor re-rolls, the bug sweep, the audit's housekeeping, one button a job, the hands, tidied, the flame, the first hour, a new truck, the small hud, the bug hunt, the parts, the fight, the meat, the yard, the climb, the cats, the sweep, the second sweep, the fifth tier, the flare-up, the itemization build, the hands, punched up, and eight sets outside the styles)
 
 The sixth build of the pig-with-a-flamethrower extraction game. It is v0.5 (live fire) with a full balance pass and an FPS counter. v0.6.1 is v0.6 with one map change, v0.6.2 is v0.6.1 after a bug pass, v0.6.3 is v0.6.2 with screen-size options, v0.6.4 is v0.6.3 with a quicker Rust Flats climb, v0.6.5 is v0.6.4 with the flamethrower's look rebuilt, v0.6.6 is v0.6.5 with a smoker that also smokes between runs, v0.6.7 is v0.6.6 with part locks, stash filters, mass scrapping and a loot filter, v0.6.8 is v0.6.7 with part lists that show whole names and colour parts by tier, v0.6.9 is v0.6.8 with live fire that fills wide cones, v0.6.10 is v0.6.9 with sets that roll in any slot, heat you have to manage, a cat for every resource and a Tab fix, v0.7.0 is v0.6.10 with the cat crew, v0.7.1 is v0.7.0 with a debug log, v0.7.2 is v0.7.1 with career logs and a stronger loot filter, v0.7.3 is v0.7.2 with Shoggoth Remote Control (the pig can play itself), v0.7.4 is v0.7.3 with the guide (the wiki, in the game and on the download page), v0.7.5 is v0.7.4 with LIVE ULTRA fire, a chef cat and a shorter result screen, v0.7.6 is v0.7.5 with VSync and a frame limit in Settings, v0.7.7 is v0.7.6 with Craft and Refine tabs, the Magic 8-Ball, reputation from fighting, a market glut, fewer but tougher mutants, a START THREAT dial and a BALANCE menu, v0.7.8 is v0.7.7 with sets, affixes and mutations on every fuel and 168 exotic parts, v0.7.9 is v0.7.8 with the SHOWROOM, a tab of tongue-in-cheek flamethrower ads that are really the lab's tested builds, v0.7.10 is v0.7.9 with three save slots, v0.7.11 is v0.7.10 with orders: a Showroom ad handed to the Magic 8-Ball, which then farms for that build, v0.7.12 is v0.7.11 with EQUIP BEST, orders that lock and put on their loot, a queue of orders, and the Overseer, v0.8.0 is v0.7.12 with sixteen places in four themes, twelve new factions and an economy ledger in the career log, v0.8.1 is v0.8.0 with orders for the cat crew and an 8-Ball that crafts what its order lacks, v0.8.2 is v0.8.1 with faction contracts, tempering, feasts, a second band of building levels and one order list for you and the crew, v0.8.3 is v0.8.2 with a smoother Smokehouse and an 8-Ball that lets go of obsolete parts, v0.8.4 is v0.8.3 with one AUTOMATION tab and goal lists for the 8-Ball and the crew, v0.8.5 is v0.8.4 with the flamethrower rebuilt to the layout sheet, v0.8.6 is v0.8.5 with a smoother Smokehouse at hundreds of parts and a smarter 8-Ball, v0.8.7 is v0.8.6 with the MEAT truck: the pig fights from its roof, and the pig, his arms, the tanks and the gun have a new look, v0.8.8 is v0.8.7 with custom orders and order loadouts, and v0.8.9 is v0.8.8 with the balance pass's adopted changes. **BALANCE_REPORT.md** has every number behind it; **BALANCE_LAB.md** the method.
+
+## What's new in v0.9.82 (fire that rides the flow)
+
+Two changes to how the live fire is drawn, the first two candidates from the fire rendering study. Nothing
+about damage, range or the cone changes: the fire sim is the same, and so is every number that hits a mutant.
+
+- **The fine detail rides the flow.** The wisps and veins in the flame used to be noise that scrolled past in
+  place: it moved outward at a fixed speed whatever the fire under it was doing. Now a new pass carries, for
+  every cell, where its fire came from, and the renderer looks the noise up there. So the detail travels with
+  the fire, stretches into streaks along the jet, curls where the flame billows, trails a swing, and wraps
+  round whatever the fire splashes off. (Left alone such a field stretches for ever, so two copies run half a
+  turn apart, each starting over every 1.1 seconds, and the renderer fades between them: you never see one
+  start over.)
+- **The flame is shaded as a body.** The heat is read as a height. The side of each billow that faces the
+  gun (and, a little, the sky) burns a band hotter; the far side falls a band cooler. The body reads as rolls
+  of flame, not a flat sheet, and a narrow jet gets a lit edge.
+- **Where:** LIVE ULTRA and LIVE HIGH (HIGH takes half the shading: its cells are coarser). LIVE LOW and
+  CLASSIC are untouched.
+- **Cost:** one more pass at the sim's grid (one texture read a cell; the sim already runs 18 passes on
+  ULTRA and 25 on HIGH), and five more texture reads a pixel in the renderer. It was judged from pictures taken on a software
+  renderer, which says nothing about frame rate: **the frame cost on a real graphics chip is not measured.**
+  If the game can't keep up it still steps down a quality by itself, as before.
+- **Not judged:** how it looks in motion. Stills (and a debug view of the carried field, which showed the
+  streaks and curls following the flow) are what it was tuned on; say if it reads as too busy or crawls.
+- `FireSim.RIDE` and `FireSim.RELIEF` set to 0 give the v0.9.81 look exactly (and no extra pass);
+  `dev/fire_cone_probe` takes `ride=`, `relief=`, `dsecs=` and a second picture (`shot2=`).
+
+**Tests:** `tests/v0982_test` (23 checks).
 
 ## What's new in v0.9.81 (one build, improved in place)
 
@@ -258,38 +286,7 @@ The standard error of each is about 0.1; nothing clears it on both benches. This
 - The Showroom's lab figures are flown with no truck and are unchanged.
 - The crowd call still loses about 1 run in 100 to a crowd that turns too fast.
 
-## What's new in v0.9.72 (five pieces)
-
-**Orders count a set's fifth piece**
-- A custom order's **SET PIECES** list stopped at 4. An ad asks for five pieces (the five-piece bonus), so a custom order made from an ad showed no count at all, and picking one could only take it down to 4. The list is now 2, 3, 4 and 5, the 5 says what the five-piece bonus does, and a second set's list goes as far (the two together still never ask for more pieces than the keystone leaves slots).
-- **EQUIP BEST** with no order would not drop a set below the bonus it had reached, but it counted bonuses only up to four, so it could trade a fifth piece away for a little power. It now holds five.
-- The words that said "up to 4" (the 8-Ball's CRAFT FOR THE ORDERS line, the guide, a tooltip) say what the game does: up to the count the order asks for, 5 for an ad.
-
-**The Showroom, flown again**
-- All 36 builds were flown again on the game as it stands: T5 and T4, and at T5 without the exotic, without the keystone, without the set and without the affixes. Three seeds each (601 to 603; it was two), 648 runs, none stuck (`tools/balance/ads0972.py`, `tools/showroom/builds0972.json`, `tools/balance/results/ads0972_fly_runs.csv`).
-- Every ad's T4 and T5 lab figure, its exotic's gain and its channels are from these runs.
-- T5: mean 32.1, from 26.2 to 36.7 (it was 32.0, 25.0 to 37.0). T4: mean 27.4, from 21.8 to 33.3.
-- Nothing in the balance changed since v0.9.70, so most figures moved by 0.3 or less; the third seed is what moved the rest. The builds that moved half a level or more:
-
-| build | was | now | change |
-|---|---|---|---|
-| oven_mitts_lard | 30.7 | 32.6 | +1.9 |
-| potluck_hooch | 28.4 | 29.7 | +1.3 |
-| bandolier_thermite | 25.0 | 26.2 | +1.2 |
-| slow_cooker_lard | 33.2 | 34.0 | +0.8 |
-| freezer_ion | 35.9 | 36.5 | +0.6 |
-| nutcracker_ion | 29.4 | 30.0 | +0.6 |
-| oven_mitts_rad | 28.8 | 29.3 | +0.5 |
-| potluck_fryer | 30.8 | 30.3 | -0.5 |
-| deep_fryer_fryer | 34.9 | 34.2 | -0.7 |
-
-- What a part of a finished build is worth, on average, in threat levels held (it was last measured in v0.9.42): the set 6.1, the keystone 4.1, the affixes 4.0, the exotic 3.6.
-- Bandolier Thermite is still the weakest ad (26.2). On Oven Mitts Rad the keystone costs the build 2.6 levels: it holds more with a plain part in that slot.
-- Tests: `tests/v0972_test` (13 checks).
-
-## Older releases
-
-Everything before v0.9.72 is in [HISTORY.md](HISTORY.md).
+Everything before v0.9.73 is in [HISTORY.md](HISTORY.md).
 
 ## Opening it
 
