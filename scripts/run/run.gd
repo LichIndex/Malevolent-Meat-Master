@@ -778,6 +778,25 @@ func _spawn_boss() -> void:
 	var speed_mult := minf(Balance.SPEED_GROWTH_CAP, 1.0 + Balance.SPEED_GROWTH_PER_THREAT * threat) * Balance.TUNE_SPEED
 	var th := BossDB.theme_of(dest_id)
 	e.setup(type_id, growth, threat, speed_mult, true, EnemyDB.pick_art(type_id, boss_rng, th), boss_rng)
+	if Balance.BOSS_EVEN > 0:
+		# LAB (bal0987): a boss the same size whatever mutant it was drawn as: the middle (geometric mean) of what the
+		# place's mutants would make at this threat, by how often each comes. Off in the game.
+		var w: Dictionary = EnemyDB.weights_at(threat, dest["roster"])
+		var lg := 0.0
+		var ws := 0.0
+		var own := 0.0
+		for id in w:
+			var tot := 0.0
+			for p in Enemy.POOLS:
+				tot += float(EnemyDB.TYPES[id][p]) * pow(float(growth[p]), threat)
+			lg += float(w[id]) * log(maxf(tot, 0.0001))
+			ws += float(w[id])
+			if id == type_id:
+				own = tot
+		if ws > 0.0 and own > 0.0:
+			for p in Enemy.POOLS:
+				e.max_pools[p] *= exp(lg / ws) / own
+				e.pools[p] = e.max_pools[p]
 	var tough := sqrt(Balance.wave_tough(threat)) * Balance.toughness() * _health_mult      # (v0.9.63: a boss takes half the waves' new toughness: it bites softer now too)
 	# v0.9.40: it wears its theme's boss body and its map's head piece (BossDB)
 	e.make_boss(BossDB.boss_name(dest_id), BossDB.color(dest_id), BossDB.THEME_POOLS[th], Balance.BOSS_POOL_MULT * Balance.TUNE_BOSS_TOUGH * tough, BossDB.body_art(dest_id), BossDB.piece_art(dest_id))
@@ -1612,6 +1631,11 @@ func _pick_mutator() -> String:
 		return ""
 	var unused := ids.filter(func(id): return not mutators.has(id))
 	var pool: Array = unused if not unused.is_empty() else ids
+	if Balance.MUTATOR_MAX > 0 and unused.is_empty():
+		# LAB (bal0987): a mutator lands at most this many times a run; when all have, none lands. Off in the game.
+		pool = ids.filter(func(id): return mutators.count(id) < Balance.MUTATOR_MAX)
+		if pool.is_empty():
+			return ""
 	var w := {}
 	for id in pool:
 		w[id] = float(EndgameDB.MUTATORS[id]["weight"])

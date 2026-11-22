@@ -52,6 +52,8 @@ func _ready() -> void:
 	var auto0: bool = FireSim.auto_quality
 	var flow0: int = Settings.fire_flow
 	var half0: int = FireSim.FLOW_HALF
+	var rc0: int = FireSim.RC
+	FireSim.RC = 0                       # (v0.9.87: these checks are of the light as v0.9.83 made it, kept behind FireSim.RC = 0)
 
 	# ---- defaults and sources
 	check(Settings.fire_flow == 0 and FireSim.FLOW_HALF == 9, "the air runs on the full grid unless the setting says otherwise")
@@ -181,6 +183,7 @@ func _ready() -> void:
 	Settings.fire_flow = flow0
 	Settings.apply()
 	FireSim.FLOW_HALF = half0
+	FireSim.RC = rc0
 	FireSim.auto_quality = auto0
 	for p in [TEST_SAVE, TEST_SAVE + ".bak"]:
 		if FileAccess.file_exists(ProjectSettings.globalize_path(p)):

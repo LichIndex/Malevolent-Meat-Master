@@ -160,18 +160,36 @@ def full() -> None:
     print("mean: %.2f without, %.2f with seven" % (b.mean(), f.mean()))
 
 
-def layers() -> None:
+MORE = (603, 604, 605, 606)
+
+
+def more() -> None:
+    """v0.9.87: four more seeds of the finished kits, bare and fully mutated, and of the layers. A seed fixes which
+    mutators land when and which mutant each boss is, for every build alike: with two seeds a build's figure carried
+    its home's luck with those two draws (a boss at an Armor place was ten times the size)."""
+    import shutil
+    run("base2", [job("base", a, s) for a in ads().values() for s in MORE])
+    picks = json.loads((RESULTS / "score0986_best_muts.json").read_text())
+    src = RESULTS / "bal0987_seeds_runs.csv"
+    if src.exists():                               # (tools/balance/bal0987.py seeds flew the same kits)
+        shutil.copy(src, RESULTS / "score0986_full2_runs.csv")
+    else:
+        run("full2", [job("full", a, s, muts=full_muts(a, picks)) for a in ads().values() for s in MORE])
+    layers(MORE, "layers2")
+
+
+def layers(seeds=None, name: str = "layers") -> None:
     picks = json.loads((RESULTS / "score0986_best_muts.json").read_text())
     js = []
     for a in ads().values():
         m = full_muts(a, picks)
-        for s in SEEDS:
+        for s in (seeds or SEEDS):
             js.append(job("noset", a, s, muts=m, set_n=0))
             js.append(job("set3", a, s, muts=m, set_n=3))
             js.append(job("set4", a, s, muts=m, set_n=4))
             js.append(job("nokey", a, s, muts=m, key=False))
             js.append(job("noexo", a, s, muts=m, exo=False))
-    run("layers", js)
+    run(name, js)
 
 
 def ladder() -> None:
@@ -207,7 +225,7 @@ def remote() -> None:
 
 
 # ----------------------------------------------------------------------- the fit
-STAGES = ["base", "muts", "full", "layers", "ladder"]
+STAGES = ["base", "muts", "full", "layers", "ladder", "base2", "full2", "layers2"]      # (the "2" stages: four more seeds, v0.9.87)
 
 
 def rows() -> pd.DataFrame:
@@ -216,7 +234,7 @@ def rows() -> pd.DataFrame:
         f = RESULTS / f"score0986_{st}_runs.csv"
         if f.exists():
             d = load(st)
-            d["stage"] = st
+            d["stage"] = st.rstrip("2")
             fs.append(d)
     d = pd.concat(fs, ignore_index=True)
     d = d[d["end"] == "dead"].copy()
@@ -476,7 +494,8 @@ def deepstart() -> None:
 def export(n: int = 8) -> None:
     """The kits the game's own test checks the score against: every n-th finished kit by how far it got, with the threat the lab flew it to."""
     picks = json.loads((RESULTS / "score0986_best_muts.json").read_text())
-    f = load("full").groupby("ad")["threat"].mean().sort_values()
+    fl = [load("full")] + ([load("full2")] if (RESULTS / "score0986_full2_runs.csv").exists() else [])
+    f = pd.concat(fl, ignore_index=True).groupby("ad")["threat"].mean().sort_values()
     step = max(1, len(f) // n)
     out = {}
     for aid in list(f.index)[::step][:n]:
@@ -492,5 +511,5 @@ def export(n: int = 8) -> None:
 
 if __name__ == "__main__":
     cmds = {"base": base, "muts": muts, "mut_table": mut_table, "full": full, "layers": layers, "ladder": ladder, "remote": remote,
-            "fit": fit, "export": export, "deepstart": deepstart, "try": lambda: [fit(l, False) for l in (2.0, 6.0, 15.0)]}
+            "fit": fit, "export": export, "deepstart": deepstart, "more": more, "try": lambda: [fit(l, False) for l in (2.0, 6.0, 15.0)]}
     cmds[sys.argv[1]]()

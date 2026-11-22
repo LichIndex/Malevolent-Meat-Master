@@ -1,6 +1,71 @@
-# Malevolent Meat Master: v0.9.86 (the score; v0.9.85 the meat pile; v0.9.84 the issues survey; v0.9.83 light, shadow and embers; v0.9.82 fire that rides the flow; v0.9.81 one build; v0.9.80 orders unstuck; v0.9.79 not busy; v0.9.78 tiers in order; v0.9.77 armor first; v0.9.76 where it lasts; v0.9.75 more fixes from the logs; v0.9.74 fixes from the logs; v0.9.73 the Shoggoth remembers; v0.9.72 five pieces; v0.9.71 the damage meter; v0.9.70 four decisions; v0.9.69 the open items; v0.9.68 the mutation audit; v0.9.67 the under performers; v0.9.66 the five channels; v0.9.65 the damage audit; v0.9.64 the Shoggoth plays reactions; v0.9.63 the big rework: a 1080 field, waves in five settings, bites in turn; fuel icons, the clear-out, show more, a stash you can search, behaviors on exotics, scrap steel and copper, new icons and frames, the 8-BALL tab, cat high fives from scratch, the cats redrawn, the 8-Ball's instructions, orders that ask for rolls, the loot filter as rules, the mutants recast, new mutants, everything on screen, bug fixes, any screen size, a quicker Rust Flats, a rebuilt flamethrower, a smoker that keeps going, locks and a loot filter, clearer part lists, fire that fills the cone, sets in any slot, heat to manage, the cat crew, a debug log, career logs, Shoggoth Remote Control, the guide, LIVE ULTRA fire, a chef cat, VSync and a frame limit, Craft and Refine tabs, the Magic 8-Ball, a BALANCE menu, exotic parts, the Showroom, save slots, orders for the 8-Ball, equip best, order queues, the Overseer, sixteen places and twelve new factions, an economy ledger, crew orders and crafting for the order, contracts, tempering and feasts, a smoother Smokehouse, one AUTOMATION tab with goal lists, a flamethrower rebuilt to the layout sheet, a performance pass, the MEAT truck, custom orders, the balance pass, sixty Showroom ads, layout fixes, mutations, mixed sets and LOCK ALL, map bosses, fuel reactions, dropdowns that stay open, new automation goals, fewer moving parts, everything on screen, itemization, the economy defaults, a list for every cat, contracts every five minutes, the balance check, favor re-rolls, the bug sweep, the audit's housekeeping, one button a job, the hands, tidied, the flame, the first hour, a new truck, the small hud, the bug hunt, the parts, the fight, the meat, the yard, the climb, the cats, the sweep, the second sweep, the fifth tier, the flare-up, the itemization build, the hands, punched up, and eight sets outside the styles)
+# Malevolent Meat Master: v0.9.87 (radiance cascades; v0.9.86 the score; v0.9.85 the meat pile; v0.9.84 the issues survey; v0.9.83 light, shadow and embers; v0.9.82 fire that rides the flow; v0.9.81 one build; v0.9.80 orders unstuck; v0.9.79 not busy; v0.9.78 tiers in order; v0.9.77 armor first; v0.9.76 where it lasts; v0.9.75 more fixes from the logs; v0.9.74 fixes from the logs; v0.9.73 the Shoggoth remembers; v0.9.72 five pieces; v0.9.71 the damage meter; v0.9.70 four decisions; v0.9.69 the open items; v0.9.68 the mutation audit; v0.9.67 the under performers; v0.9.66 the five channels; v0.9.65 the damage audit; v0.9.64 the Shoggoth plays reactions; v0.9.63 the big rework: a 1080 field, waves in five settings, bites in turn; fuel icons, the clear-out, show more, a stash you can search, behaviors on exotics, scrap steel and copper, new icons and frames, the 8-BALL tab, cat high fives from scratch, the cats redrawn, the 8-Ball's instructions, orders that ask for rolls, the loot filter as rules, the mutants recast, new mutants, everything on screen, bug fixes, any screen size, a quicker Rust Flats, a rebuilt flamethrower, a smoker that keeps going, locks and a loot filter, clearer part lists, fire that fills the cone, sets in any slot, heat to manage, the cat crew, a debug log, career logs, Shoggoth Remote Control, the guide, LIVE ULTRA fire, a chef cat, VSync and a frame limit, Craft and Refine tabs, the Magic 8-Ball, a BALANCE menu, exotic parts, the Showroom, save slots, orders for the 8-Ball, equip best, order queues, the Overseer, sixteen places and twelve new factions, an economy ledger, crew orders and crafting for the order, contracts, tempering and feasts, a smoother Smokehouse, one AUTOMATION tab with goal lists, a flamethrower rebuilt to the layout sheet, a performance pass, the MEAT truck, custom orders, the balance pass, sixty Showroom ads, layout fixes, mutations, mixed sets and LOCK ALL, map bosses, fuel reactions, dropdowns that stay open, new automation goals, fewer moving parts, everything on screen, itemization, the economy defaults, a list for every cat, contracts every five minutes, the balance check, favor re-rolls, the bug sweep, the audit's housekeeping, one button a job, the hands, tidied, the flame, the first hour, a new truck, the small hud, the bug hunt, the parts, the fight, the meat, the yard, the climb, the cats, the sweep, the second sweep, the fifth tier, the flare-up, the itemization build, the hands, punched up, and eight sets outside the styles)
 
 The sixth build of the pig-with-a-flamethrower extraction game. It is v0.5 (live fire) with a full balance pass and an FPS counter. v0.6.1 is v0.6 with one map change, v0.6.2 is v0.6.1 after a bug pass, v0.6.3 is v0.6.2 with screen-size options, v0.6.4 is v0.6.3 with a quicker Rust Flats climb, v0.6.5 is v0.6.4 with the flamethrower's look rebuilt, v0.6.6 is v0.6.5 with a smoker that also smokes between runs, v0.6.7 is v0.6.6 with part locks, stash filters, mass scrapping and a loot filter, v0.6.8 is v0.6.7 with part lists that show whole names and colour parts by tier, v0.6.9 is v0.6.8 with live fire that fills wide cones, v0.6.10 is v0.6.9 with sets that roll in any slot, heat you have to manage, a cat for every resource and a Tab fix, v0.7.0 is v0.6.10 with the cat crew, v0.7.1 is v0.7.0 with a debug log, v0.7.2 is v0.7.1 with career logs and a stronger loot filter, v0.7.3 is v0.7.2 with Shoggoth Remote Control (the pig can play itself), v0.7.4 is v0.7.3 with the guide (the wiki, in the game and on the download page), v0.7.5 is v0.7.4 with LIVE ULTRA fire, a chef cat and a shorter result screen, v0.7.6 is v0.7.5 with VSync and a frame limit in Settings, v0.7.7 is v0.7.6 with Craft and Refine tabs, the Magic 8-Ball, reputation from fighting, a market glut, fewer but tougher mutants, a START THREAT dial and a BALANCE menu, v0.7.8 is v0.7.7 with sets, affixes and mutations on every fuel and 168 exotic parts, v0.7.9 is v0.7.8 with the SHOWROOM, a tab of tongue-in-cheek flamethrower ads that are really the lab's tested builds, v0.7.10 is v0.7.9 with three save slots, v0.7.11 is v0.7.10 with orders: a Showroom ad handed to the Magic 8-Ball, which then farms for that build, v0.7.12 is v0.7.11 with EQUIP BEST, orders that lock and put on their loot, a queue of orders, and the Overseer, v0.8.0 is v0.7.12 with sixteen places in four themes, twelve new factions and an economy ledger in the career log, v0.8.1 is v0.8.0 with orders for the cat crew and an 8-Ball that crafts what its order lacks, v0.8.2 is v0.8.1 with faction contracts, tempering, feasts, a second band of building levels and one order list for you and the crew, v0.8.3 is v0.8.2 with a smoother Smokehouse and an 8-Ball that lets go of obsolete parts, v0.8.4 is v0.8.3 with one AUTOMATION tab and goal lists for the 8-Ball and the crew, v0.8.5 is v0.8.4 with the flamethrower rebuilt to the layout sheet, v0.8.6 is v0.8.5 with a smoother Smokehouse at hundreds of parts and a smarter 8-Ball, v0.8.7 is v0.8.6 with the MEAT truck: the pig fights from its roof, and the pig, his arms, the tanks and the gun have a new look, v0.8.8 is v0.8.7 with custom orders and order loadouts, and v0.8.9 is v0.8.8 with the balance pass's adopted changes. **BALANCE_REPORT.md** has every number behind it; **BALANCE_LAB.md** the method.
+
+## What's new in v0.9.87 (radiance cascades)
+
+F8 of the Issues Survey: the fire's light by radiance cascades proper (LIVE ULTRA). Nothing about damage,
+range or the cone changes. And the score is fitted again, on six seeds.
+
+- **How it works.** Near a spot, light from a few directions is enough, and spots must be close together;
+  far from it, many directions are needed and spots can be far apart. So the light is kept in four
+  cascades. The lowest has a probe every 4 pixels with 4 directions and looks 6 pixels out. Each one above
+  has a quarter of the probes, four times the directions, and looks four times further: 16 directions to 30
+  pixels, 64 to 126, 256 to 510. Every cascade is about the same size (640 x 360). They are worked out from the
+  top down, and each ray that gets through its own stretch takes what lies beyond from the cascade above.
+- **What changes on the screen:**
+  - The light reaches 510 pixels and fades smoothly. It stopped at 240.
+  - It is worked out every 4 pixels. It was every 8.
+  - No grain. The twelve rays were turned by a random angle at each spot and then blurred to hide it; the
+    cascades have nothing to hide, and that blur pass is gone.
+  - A mutant's shadow has a soft edge and runs as far as the light does.
+  - A mutant is lit like the ground it stands on (the two lowest cascades see out of a body). It was a
+    darker spot.
+  - Near the flame the light is a little lower than before and follows the flame's shape; further out it
+    is higher. At 100 pixels from the flame it is level with the old light, at 200 about twice it.
+- **Checked against a plain march.** The fire probe saves the scene the cascades trace and their result;
+  `tools/fire/rc_check.py` marches 256 rays from every fourth probe through the same scene, half a cell at
+  a time, by the same rules. The cascades' light is off by 6.5% (root mean square), correlation 0.9990,
+  108% of the march's light in total (with half again as many steps along each ray: 4.4% and 104%; the
+  game ships the fewer).
+- **Cost.** The scene and the two near cascades are worked out every frame, the two far ones every other
+  frame, turn about. With nothing burning for three seconds none are. On a software
+  renderer LIVE ULTRA took about 16% longer a frame than with the old light (255 ms against 220; with no
+  far light at all, 195). So the cascades cost about two and a half times what the twelve rays did.
+  **Frame cost on a real graphics chip is not measured**, as with every fire change since v0.9.82.
+- **Not judged in motion.** Tuned on stills, like the light before it.
+- `FireSim.RC = 0` is v0.9.84's light, untouched. The cascades need `FireSim.SHADOW` on. The probe takes
+  `rc=`, `rcc=` (cascades), `rcgain=`, `rcfade=`, `rct0=`, `rcevery=` and `rcdump=`.
+
+### The score, fitted again on six seeds
+
+Found while measuring balance (nothing is rebalanced here; the Balance Survey asks first).
+
+- **A seed is the draw.** It fixes which mutators land when and which mutant each boss is, for every build
+  alike. v0.9.86's flights had two seeds, so a build's number carried its home's luck with two draws.
+- **And the draw is big.** A boss is one of the place's mutants grown huge, and its size follows that
+  mutant: on six seeds the first boss (threat 25) had from 366 thousand to 81 million pools. The same
+  finished kit stops over 5.5 threat levels from its lowest seed to its highest on average (Bandolier Napalm
+  29.4 to 46.0, Hot Plate Napalm 38.2 to 54.2).
+- **A correction to v0.9.86's notes.** They named Bandolier Napalm among the four weakest builds (29.9).
+  On six seeds it holds 34.9. The bottom three are Bandolier Thermite (29.0), Boiler Room Hooch (29.9) and
+  Nutcracker Thermite (30.1).
+- **The new fit:** 2,880 flights (four more seeds of the finished kits, bare and mutated, and of the
+  layers). One flight of a finished Showroom build is off by 2.8 levels, most of it the draw; a build's
+  six-seed mean is off by 1.7; a build the lab has not flown, 3.7. The two-seed fit read 2.4 because it had
+  only two draws to be wrong about.
+- The guide's tables of what the lab measured (keystones, sets, exotics) are six-seed figures now:
+  Feeding Frenzy +0.2, Gatling Drum +3.7, Jelly Sieve +16.4, Bandolier's five pieces +4.7 (it read +1.5).
+- **Two lab knobs, off in the game** (`Balance.BOSS_EVEN`, `Balance.MUTATOR_MAX`): a boss the same size
+  whatever mutant it is drawn as, and a mutator landing at most n times a run. They exist so the survey's
+  proposals could be flown before being asked; nothing in the game sets them.
+- `tools/balance/bal0987.py` is the balance measuring (the ten open items); its results and the report are
+  in the project (`balance-report-v0987`).
+
+**Tests:** `tests/v0987_test` (31 checks); the suite's 126 tests pass (`tests/v0983_test` now checks the old
+light behind `FireSim.RC = 0`). The deep unattended run passes: 30 game minutes, 22 runs, deepest threat 39, no
+frame of a second or more (the slowest 0.6 s, a run coming home). It runs without a screen, so the fire's
+cost is not in it.
 
 ## What's new in v0.9.86 (the score)
 
@@ -409,26 +474,7 @@ Your find (a tooltip on screen makes the 8-Ball wait), and two things from the v
 - All 6 deaths came the same way: the truck was called around threat 26 (a boss it could not stop 3 times, hurt twice, the crowd once) and the pig died in the 30 seconds it takes to come. That is the open item on how late the call is, not the start.
 - The order sat at 4 of 5 parts for 38 runs at the Junk Bazaar, then went to the Rust Flats for Rust Barons reputation (the Rocket Throat blueprint) and was done three runs later. Whether it could have gone for the reputation sooner is not looked into yet.
 
-## What's new in v0.9.77 (armor first)
-
-Your call (the 8-Ball should buy armor first), and three hours of v0.9.76 logs: a new truck, then 48 runs on the 8-Ball.
-
-- **The 8-Ball buys armor before anything else.** Before a run it buys the next armor up from the best you own as soon as you can pay for it over THE HANDS KEEP, and puts on the best armor you own. A step at a time: Bottlecap Poncho 180, Hubcap Vest 420, Tire-Rubber Plate 950, Fridge-Door Cuirass 2,200.
-  - While the 8-Ball is on and there is armor left to buy, the next one's price is held back from the Overseer and from the 8-Ball's own crafting. The 8-BALL tab says what it is waiting for.
-  - In the logs: after the new truck the pig flew 45 runs in Bare Bristles and died in 14 of them. The log shows 441 Sprinkles on hand 48 minutes in (a poncho, or a vest) and 552 at 1h07; they were spent on other things. The armor was bought by hand at the three-hour mark.
-  - Not held back: a cash step on the 8-Ball's own list (that is your instruction) and what you buy yourself.
-- **An order out for deep parts no longer holds the truck for a build that cannot get there.** Since v0.9.74 an order that asks for Malevolent parts keeps the truck until threat 25 (they drop past 21). It did so whatever the build: the logged pig, forced home around threat 10 every time, died five runs running at threat 11 with the truck set for 25, and the Shoggoth's careful runs after a death were overridden too. Now the truck waits for 25 only with a build that was not last forced home short of 21 and has no death to be careful about there.
-- **A new build starts no deeper than the last one lasted.** v0.9.76 started a build the Shoggoth had not flown at the sheet's estimate. That runs low for a finished build but not for a young one, and every part crafted between runs makes a new build: the logged runs went threat 4, 9, 4, 9, and two of the starts at the dial's top died inside 95 seconds. A build with no mark now starts at the estimate or three minutes under the last build's mark there, whichever is lower.
-
-### How v0.9.76's start rule did in the logs
-
-- 48 runs after the new truck: 33 out, 14 died, 1 abandoned. No script errors, no hitches (worst frames are the run's first).
-- With a mark, runs started six under it and lasted 3 to 5 minutes, as meant (median of all runs 3m27s; under v0.9.74 it was 51 s).
-- 12 of the 14 deaths were not the start's doing: no armor, and the truck held for threat 25 (above). The other 2 are the starts at the dial's top.
-- Not measured: how much armor is worth in the lab. The fix follows your call and the 14 deaths.
-- Tests: `tests/v0977_test` (25 checks).
-
-Everything before v0.9.77 is in [HISTORY.md](HISTORY.md).
+Everything before v0.9.78 is in [HISTORY.md](HISTORY.md).
 
 ## Opening it
 
@@ -635,6 +681,8 @@ dev/deep_soak.tscn             the deep unattended run (v0.9.84): tools/release/
 dev/meat_pile_probe.tscn       a long career's meat pile through the game's own kitchen (v0.9.85): what sells, what it is worth, what it costs in time
 scripts/data/score_fit.gd      the score's fit (v0.9.86): written by tools/balance/score0986.py fit, never by hand
 tools/balance/score0986.py     the score's lab flights and fit (v0.9.86): base, muts, full, layers, ladder, remote, deepstart, fit, export
+tools/balance/bal0987.py       balance measurements for the ten open items (v0.9.87): every candidate change is a lab override, no game file is edited
+tools/fire/rc_check.py         the radiance cascades' light against a plain ray march of the same scene (v0.9.87)
 dev/balance_lab.tscn           headless batch runner: seeded, visuals-off runs played by LabBot (scripts/run/lab_bot.gd,
                                which also drives Shoggoth Remote Control: scripts/run/shoggoth_remote.gd)
 dev/progression_lab.tscn       long-play bot: plays a whole career from a fresh save

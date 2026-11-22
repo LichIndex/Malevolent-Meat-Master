@@ -354,6 +354,11 @@ static var BOSS_FROM := 4.0
 static var BOSS_EVERY := 5
 static var BOSS_WARN := 10.0
 static var BOSS_POOL_MULT := 14.0
+## LAB (bal0987), for measuring only; nothing in the game sets them. BOSS_EVEN 1: a boss's pools are the same
+## whatever mutant it is drawn as (the middle of the place's mutants), where the game's follow the mutant (a boss
+## drawn as a Behemoth starts with 21 times a Creeper's). MUTATOR_MAX n: a mutator lands at most n times a run.
+static var BOSS_EVEN := 0
+static var MUTATOR_MAX := 0
 const BOSS_SPEED_MULT := 0.55
 const BOSS_SIZE := 1.9                  # sprite, height and radius
 const BOSS_HIT := 1                     # v0.9.63: a boss bites like any mutant: a heart a turn on the one bite clock (it was 3 every 2.5 s)

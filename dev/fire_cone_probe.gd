@@ -15,6 +15,7 @@ var _mobs: Array = []
 var mob_y := 30.0
 var mob_x := 130.0
 var glow := ""                       # save the light texture here
+var rcdump := ""                     # v0.9.87: save the cascades' scene and their light as raw floats here (a check against a plain march)
 var shot2 := ""                      # a second picture, a tenth of a second after the first (to see what moved)
 var tag := ""
 var sim_q := 2
@@ -50,6 +51,13 @@ func _ready() -> void:
 			"half": FireSim.FLOW_HALF = int(kv[1])
 			"shadow": FireSim.SHADOW = float(kv[1])
 			"far": FireSim.FAR_LIGHT = float(kv[1])
+			"rc": FireSim.RC = int(kv[1])
+			"rcgain": FireSim.RC_GAIN = float(kv[1])
+			"rcc": FireSim.RC_CASCADES = int(kv[1])
+			"rcfade": FireSim.RC_FADE = float(kv[1])
+			"rct0": FireSim.RC_T0 = float(kv[1])
+			"rcevery": FireSim.RC_EVERY_FROM = int(kv[1])
+			"rcdump": rcdump = kv[1]
 			"moby": mob_y = float(kv[1])
 			"mobx": mob_x = float(kv[1])
 			"glow": glow = kv[1]
@@ -128,6 +136,15 @@ func _process(delta: float) -> void:
 			oi.convert(Image.FORMAT_RGB8)
 			oi.save_png(glow.replace(".png", "_occ.png"))
 		glow = ""
+	if rcdump != "" and _t >= WARM + SPAN * 0.5 and not run.fire_sim._rc_vps.is_empty():
+		# the scene the cascades trace (RGB light, A solid) and cascade 0 (four blocks of probes), as 32-bit floats
+		for pair in [["scene", run.fire_sim._rc_vps[0]], ["c0", run.fire_sim._rc_vps[-1]]]:
+			var im: Image = (pair[1] as SubViewport).get_texture().get_image()
+			im.convert(Image.FORMAT_RGBAF)
+			var fa := FileAccess.open("%s_%s_%dx%d.f32" % [rcdump, pair[0], im.get_width(), im.get_height()], FileAccess.WRITE)
+			fa.store_buffer(im.get_data())
+			fa.close()
+		rcdump = ""
 	if shot2 != "" and _t >= WARM + SPAN * 0.5 + 0.1:
 		get_viewport().get_texture().get_image().save_png(shot2)
 		shot2 = ""
