@@ -1,0 +1,194 @@
+extends Node
+## v0.9.84: the deep unattended run, a check before every release. The v0.9.83 freeze (one elite dropping
+## 3,000 parts, a minute's stand-still) was found by a player; no test flew deep with a full stash and
+## builds on the 8-Ball's list. This does: the 8-Ball picks each run and its hands work between runs, the
+## Shoggoth drives, every run starts deep (start=) with a mutator for every level skipped, the stash holds
+## stash= parts and the list builds= builds. The pig cannot die and every mutant falls at a touch
+## (Balance.TUNE_TOUGH), so the loot is what is tested, not the fight. It fails on any frame of a second or
+## longer by the wall clock (a run's banking counts as a frame), and on any script error.
+##   godot --headless --path . res://dev/deep_soak.tscn -- minutes=30 scale=8 start=35 stash=1000 builds=6
+## Prints "SOAK OK ..." or "SOAK FAIL ...", and exits 1 on a failure.
+
+const SAVE := "user://deep_soak_save.json"
+const SLOW_MS := 250.0
+const FAIL_MS := 1000.0
+
+var minutes := 30.0                  # game time to fly, in all
+var scale := 8.0                     # the game clock's speed
+var start := 35                      # every run's start threat
+var stash_n := 1000
+var builds := 6
+var run_minutes := 8.0               # a run is brought home after this long (threat start + 16)
+
+var run: RunController
+var _game_s := 0.0
+var _run_s := 0.0
+var _last_usec := 0
+var _frames := 0
+var _worst := 0.0
+var _worst_what := ""
+var _slow := 0
+var _fail := 0
+var _fail_lines := []
+var _runs := 0
+var _parts := 0
+var _over := 0
+var _haul_max := 0
+var _bank_worst := 0.0
+var _deepest := 0
+var _busy := false
+
+
+func _ready() -> void:
+	for a in OS.get_cmdline_user_args():
+		var kv := a.split("=")
+		if kv.size() != 2:
+			continue
+		match kv[0]:
+			"minutes": minutes = float(kv[1])
+			"scale": scale = float(kv[1])
+			"start": start = int(kv[1])
+			"stash": stash_n = int(kv[1])
+			"builds": builds = int(kv[1])
+			"run": run_minutes = float(kv[1])
+	var G := GameState
+	G.save_path = SAVE
+	G.slot_base = SAVE
+	G.autosave = false
+	G.new_game()
+	G.rng.seed = 84
+	G.cash = 5000000
+	for m in G.mats:
+		G.mats[m] = float(G.mat_cap())
+	G.stats["best_threat"] = 50
+	for d in WorldDB.DESTINATIONS:
+		G.best_threat_at[d] = 50
+	G.hire_eightball()
+	var ids: Array = BuildAds.ids()
+	for i in mini(builds, ids.size() / 5):
+		G.order_ad(String(ids[i * 5]))
+	if G.has_method("set_wear"):
+		G.set_wear("")                           # (no build marked: the list is worked in turn, as in the logs)
+	var nm := String(G.add_ready_filter("upgrades", true))
+	if nm != "":
+		for src in ["mine", "eb"]:
+			G.set_filter_use(src, nm)
+	G.set_eightball_opt("stash_max", 1000)
+	G.set_eightball_opt("stash_trim", true)
+	while G.stash.size() < stash_n:
+		var it: Dictionary = G.random_set_piece("sewer_delta", 30.0, 1.0) if G.stash.size() % 2 == 0 else G.random_salvage(30.0, 1.0, "sewer_delta")
+		if not it.is_empty():
+			G.stash.append(it)
+	G.remote_on = true
+	G.remote_truck = 0.0                         # ONLY WHEN HURT, and the pig is never hurt
+	G.set_eightball(true)
+	Balance.TUNE_TOUGH = 0.00001
+	Balance.TUNE_BOSS_TOUGH = 0.00001
+	Engine.time_scale = scale
+	print("SOAK start: %d parts in the stash, %d builds on the list, runs start at threat %d, %.0f game minutes at x%.0f" % [G.stash.size(), G.orders().size(), start, minutes, scale])
+	_next_run()
+
+
+func _next_run() -> void:
+	var G := GameState
+	_busy = true
+	var t0 := Time.get_ticks_usec()
+	var d := String(G.eightball_start())
+	if d == "":
+		d = "sewer_delta"
+		G.choose_destination(d)
+	G.set("_eb_start", start)                    # deep, whatever the marks say
+	G.set("_eb_hold", false)
+	G.prepare_run()
+	run = load("res://scenes/run.tscn").instantiate()
+	add_child(run)
+	_note_frame((Time.get_ticks_usec() - t0) / 1000.0, "the hands before run %d" % (_runs + 1))
+	_run_s = 0.0
+	_runs += 1
+	_last_usec = 0
+	_busy = false
+
+
+func _note_frame(ms: float, what: String) -> void:
+	_frames += 1
+	if ms > _worst:
+		_worst_what = what
+	_worst = maxf(_worst, ms)
+	if ms >= SLOW_MS:
+		_slow += 1
+	if ms >= FAIL_MS:
+		_fail += 1
+		if _fail_lines.size() < 12:
+			_fail_lines.append("%.1f s: %s" % [ms / 1000.0, what])
+		print("SOAK FREEZE %.1f s: %s" % [ms / 1000.0, what])
+	var pf = GameState.get("PF")
+	if pf != null:
+		if ms >= SLOW_MS:
+			var ks: Array = pf.keys()
+			ks.sort_custom(func(a, b): return pf[a][0] > pf[b][0])
+			print("SOAK slow %.0f ms: %s" % [ms, what])
+			for k in ks.slice(0, 14):
+				if pf[k][0] > 5000:
+					print("SOAK    %7.1f ms  %6d calls  %s" % [pf[k][0] / 1000.0, pf[k][1], k])
+		pf.clear()
+
+
+func _process(delta: float) -> void:
+	if _busy or run == null:
+		return
+	var now := Time.get_ticks_usec()
+	if _last_usec > 0:
+		# (a run that ends by itself, the truck called or the boss beaten, banks inside its own frame)
+		_note_frame((now - _last_usec) / 1000.0, ("run %d ending by itself: banking %d parts" % [_runs, run.salvage.size()]) if run._finished
+			else "run %d at threat %d, %d parts in the haul, %d mutants up" % [_runs, run.threat_level, run.salvage.size(), run.enemies.size()])
+	_last_usec = now
+	_game_s += delta
+	_run_s += delta
+	if run.player != null:
+		run.player.hp = Balance.PLAYER_MAX_HP
+		var th = run.player.thrower
+		th.heat = 0.0
+		for i in th.fuel.size():
+			th.fuel[i] = float(th.tanks[i]["capacity"])
+	_deepest = maxi(_deepest, run.threat_level)
+	if _run_s >= run_minutes * 60.0 or _game_s >= minutes * 60.0 or run._finished:
+		_bank()
+
+
+func _bank() -> void:
+	_busy = true
+	var over = run.get("over_parts")
+	_parts += run.salvage.size() + (int(over) if over != null else 0)
+	_over += int(over) if over != null else 0
+	_haul_max = maxi(_haul_max, run.salvage.size())
+	var t0 := Time.get_ticks_usec()
+	if not run._finished:
+		run._finish(true)
+	var ms := (Time.get_ticks_usec() - t0) / 1000.0
+	_bank_worst = maxf(_bank_worst, ms)
+	_note_frame(ms, "banking run %d (%d parts)" % [_runs, run.salvage.size()])
+	run.queue_free()
+	run = null
+	GameState.clear_eb_notice()
+	if _game_s >= minutes * 60.0:
+		_done()
+		return
+	await get_tree().process_frame
+	await get_tree().process_frame
+	_next_run()
+
+
+func _done() -> void:
+	Engine.time_scale = 1.0
+	var G := GameState
+	var kb = G.get("keep_builds")
+	print("SOAK %s: %d runs, %.1f game minutes, deepest threat %d; %d frames, the slowest %.0f ms, %d of %d ms or more, %d of a second or more; %d parts dropped (%d of them over a kill's limit, as scrap), the biggest haul %d parts, the slowest banking %.0f ms; stash %d; keep list worked out %s times" % [
+		"OK" if _fail == 0 else "FAIL", _runs, _game_s / 60.0, _deepest, _frames, _worst, _slow, int(SLOW_MS), _fail, _parts, _over, _haul_max, _bank_worst,
+		G.stash.size(), str(kb) if kb != null else "?"])
+	print("SOAK   the slowest frame: %.0f ms, %s" % [_worst, _worst_what])
+	for l in _fail_lines:
+		print("SOAK   ", l)
+	for p in [SAVE, SAVE + ".bak"]:
+		if FileAccess.file_exists(ProjectSettings.globalize_path(p)):
+			DirAccess.remove_absolute(ProjectSettings.globalize_path(p))
+	get_tree().quit(0 if _fail == 0 else 1)

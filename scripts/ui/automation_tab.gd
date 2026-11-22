@@ -418,9 +418,21 @@ func _goal_card(kit: PanelKit, i: int, g: Dictionary, active: Dictionary) -> voi
 		# (v0.9.17's FOR: label went in v0.9.29: cats wear no parts, so every build is yours)
 		if which == "eb" and int(g.get("for", 0)) == 0:        # v0.9.38: the one build the 8-Ball dresses you for
 			var worn := G.is_wear_order(g)
+			var hold := {}                               # (the button, for its own handler)
 			var wb := _btn("MINE: ON" if worn else "MINE", "GoalWear", func():
+				# v0.9.84: marking a build that would change the kit shows what would change and asks first
+				var b: Button = hold["b"]
+				var would: Array = [] if G.is_wear_order(g) else G.my_build_would_change(String(g["ad"]))
+				if not would.is_empty() and not b.has_meta("armed"):
+					b.set_meta("armed", true)
+					b.set_pressed_no_signal(false)
+					b.text = "PUT ON %d PART%s? CLICK AGAIN" % [would.size(), "" if would.size() == 1 else "S"]
+					b.add_theme_color_override("font_color", UITheme.HOT)
+					G.notify.emit("Marking it as MY BUILD puts on: %s. Click MINE again to go ahead (UNDO is on the Loadout tab)." % ", ".join(PackedStringArray(would)), UITheme.HOT)
+					return
 				G.set_wear("" if G.is_wear_order(g) else String(g["ad"]))
 				Sfx.play("ui_click", -8.0), 0, worn, true)
+			hold["b"] = wb
 			wb.tooltip_text = "MY BUILD: the one build that is yours. The 8-Ball's runs go for it, the hands raise and dress you by it (as far as HANDS allows, below and on the Loadout tab), and EQUIP BEST puts it on. The other builds on the list are a wish list: their pieces are kept when they drop."
 			row2.add_child(wb)
 		var see := _btn("AD", "GoalAd", func():

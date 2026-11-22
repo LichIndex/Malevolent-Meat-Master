@@ -48,6 +48,10 @@ var _lane_ids := [""]
 var _lane_f := ""
 var _mass: Button
 var _mass_uids := []                 # what SCRAP SHOWN would take (the list minus protected parts)
+var _lock_uids := []                 # v0.9.84: what LOCK SHOWN would lock (shown, and not locked by you or an order)
+var _unlock_uids := []               # what UNLOCK SHOWN would unlock (shown, and locked by you)
+var _lock_all: Button
+var _unlock_all: Button
 var _mass_armed_at := -100000        # ticks of the first press; a second within 5 s scraps
 var _mass_timer: Timer               # puts the button back when the 5 s run out
 var _kit: PanelKit                   # used only for deferred rebuilds
@@ -238,6 +242,29 @@ func _ready() -> void:
 	_mass.size_flags_stretch_ratio = 1.5
 	_mass.pressed.connect(_mass_scrap)
 	bottom.add_child(_mass)
+	# v0.9.84: your own lock on everything the list shows, and off again
+	_lock_all = UITheme.button("LOCK SHOWN")
+	_lock_all.name = "LockShown"
+	_lock_all.tooltip_text = "Locks every part the list shows that is not locked yet. A locked part can't be scrapped or broken down. A lock an order holds is left alone."
+	_unlock_all = UITheme.button("UNLOCK SHOWN")
+	_unlock_all.name = "UnlockShown"
+	_unlock_all.tooltip_text = "Takes your lock off every part the list shows. A lock an order holds is left alone (the 8-Ball lets go of it when no build needs the part)."
+	var bottom2 := HBoxContainer.new()           # (a row of their own: the list's column is under 300 px wide)
+	bottom2.add_theme_constant_override("separation", 3)
+	mid.add_child(bottom2)
+	for lb: Button in [_lock_all, _unlock_all]:
+		lb.clip_text = true
+		lb.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+		lb.custom_minimum_size = Vector2(0, 30)
+		lb.add_theme_font_size_override("font_size", 13)
+		lb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		bottom2.add_child(lb)
+	_lock_all.pressed.connect(func():
+		GameState.set_locked_many(_lock_uids, true)
+		Sfx.play("ui_click", -6.0))
+	_unlock_all.pressed.connect(func():
+		GameState.set_locked_many(_unlock_uids, false)
+		Sfx.play("ui_click", -6.0))
 	var clr := UITheme.button("CLEAR")
 	clr.name = "StashClear"
 	clr.tooltip_text = "Back to every part: clears every filter of the list."
@@ -595,12 +622,19 @@ func _refresh_stash() -> void:
 			items.sort_custom(func(a, b): return (a.get("affixes", []) as Array).size() > (b.get("affixes", []) as Array).size())
 	var shown := 0
 	_mass_uids = []
+	_lock_uids = []
+	_unlock_uids = []
 	var rows := []
 	for it in items:
 		if not _item_matches_filter(it):
 			continue
 		if GameState.shown_scrap_ok(it):            # v0.9.12: keystones too
 			_mass_uids.append(int(it["uid"]))
+		if not bool(it.get("eb_lock", false)):       # v0.9.84
+			if GameState.is_locked(it):
+				_unlock_uids.append(int(it["uid"]))
+			else:
+				_lock_uids.append(int(it["uid"]))
 		rows.append(it)
 		shown += 1
 	# v0.8.3: rows are kept between rebuilds; only changed parts get a new one
@@ -633,6 +667,11 @@ func _refresh_mass() -> void:
 	else:
 		_mass.text = "SCRAP SHOWN (%d)" % n
 		_mass.remove_theme_color_override("font_color")
+	if _lock_all:
+		_lock_all.text = "LOCK SHOWN (%d)" % _lock_uids.size()
+		_lock_all.disabled = _lock_uids.is_empty()
+		_unlock_all.text = "UNLOCK SHOWN (%d)" % _unlock_uids.size()
+		_unlock_all.disabled = _unlock_uids.is_empty()
 
 
 ## v0.6.7: the first press arms it (5 s), the second scraps everything the list shows that

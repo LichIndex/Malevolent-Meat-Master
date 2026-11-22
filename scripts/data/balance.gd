@@ -224,6 +224,16 @@ const ALIVE_CAP := 20                   # ordinary mutants alive at once
 const TOUGH_LEVELS := 12.0              # TOUGH_PER_THREAT stops adding here (the old crowd stopped growing here too)
 const BITE_WINDUP := 0.5                # a mutant stands at the truck this long before its first bite
 const HORN_WAVE := 8                    # the horn's wave: twice the cap, all at once
+## v0.9.84: one kill drops at most this many parts. What an elite's loot weight says is over that comes
+## home as scrap: up to KILL_OVER_SAMPLES sample parts are made, each standing for its share of the rest,
+## and scrapped at the truck (materials and favor, the overflow sold). In the v0.9.83 logs one elite
+## dropped 3,011 parts and the game stood still for a minute.
+const KILL_PARTS_MAX := 6
+const KILL_OVER_SAMPLES := 8
+## The work one frame may do for drops: an elite's extra parts and its samples are made this many a frame
+## (the kill's own part drops at once). FINISH_DROP_WORK: what the end of a run may still make of them.
+const FRAME_DROP_WORK := 6
+const FINISH_DROP_WORK := 240
 const ELITE_SHARE_MAX := 0.4            # at most this share of a wave's mutants are elites (the rest of their loot rides on the ones that are)
 const MAX_ENEMIES := 240                # (a safety stop for summons and splits; waves stop at ALIVE_CAP)
 const ROSTER_LEAN_THREAT_SHIFT := 2     # a destination's favoured mutants show up 2 levels early
@@ -433,6 +443,10 @@ const REMOTE_MEMORY := 24               # builds it remembers
 ## v0.9.76: an 8-Ball run starts this many seconds of threat under where the build it wears stops (as the Shoggoth
 ## remembers it), so a run lasts about that long. It was your best there minus START_THREAT_GAP, whatever you wore:
 ## a session's runs began at threat 32 to 62, were bitten at 10 s and 274 of 296 were over inside 90 s.
+## v0.9.84: at a place where no build has a mark yet, an 8-Ball run starts this far under the lowest threat the
+## kit has lasted to anywhere else (it started no deeper than the truck's best there: from 0 at a new place,
+## and three such runs in the v0.9.83 logs took 18 to 23 minutes each).
+const EB_NEW_PLACE_UNDER := 10
 static var EB_HOLD_SECS := 180.0
 static var EB_HOLD_DEATH := 1.0         # a death marks the build as stopping this far under where it died
 static var REMOTE_AUTO_MARGIN := 2.0    # AUTO starts the truck this many threat levels under what the kit holds

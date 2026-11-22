@@ -71,13 +71,14 @@ func _ready() -> void:
 	G.set_custom_field(id, "qmin", 3)
 	check(is_zero_approx(G.order_drop_floor(G.custom_ad(id))), "Mutated or better: anywhere")
 	G.set_custom_field(id, "qmin", 4)
-	check(is_equal_approx(G.order_drop_floor(G.custom_ad(id)), float(EndgameDB.INFESTED_FROM)) and G.salvage_max_quality(21.0) < 4 and G.salvage_max_quality(21.5) == 4,
-		"Malevolent: only past threat %d, where salvage can be Malevolent" % EndgameDB.INFESTED_FROM)
+	# v0.9.84: a quality an order asks for is bought (rolls are bought for every build), so no run has to stay deep for it
+	check(is_zero_approx(G.order_drop_floor(G.custom_ad(id))) and G.salvage_max_quality(21.0) < 4 and G.salvage_max_quality(21.5) == 4,
+		"Malevolent: bought, not farmed, so the order asks for no depth (salvage is Malevolent only past threat %d)" % EndgameDB.INFESTED_FROM)
 	# the truck is not called under it
 	G.remote_truck = 12.0
 	G._eb_run = true
-	G._eb_deep = G.order_drop_floor(G.custom_ad(id))
-	check(is_equal_approx(G.run_truck_at("outskirts"), 25.0), "a run for it does not start the truck at threat 12: at %d, four levels into where the parts drop" % int(G.run_truck_at("outskirts")))
+	G._eb_deep = float(EndgameDB.INFESTED_FROM)       # (the rule itself, for a run that does have a depth to reach)
+	check(is_equal_approx(G.run_truck_at("outskirts"), 25.0), "a run with a depth to reach does not start the truck at threat 12: at %d, four levels into it" % int(G.run_truck_at("outskirts")))
 	G.remote_truck = 30.0
 	check(is_equal_approx(G.run_truck_at("outskirts"), 30.0), "a later call stays as it is")
 	G.remote_truck = 0.0
@@ -101,9 +102,8 @@ func _ready() -> void:
 		G._run_leaf = g
 		G._run_snap = G._goal_metric(g)
 		G._goal_after_run({"extracted": true, "threat": 11, "dest": "outskirts", "time": 100.0})
-		if i == 0:
-			check(int(g.get("shallow", 0)) == 1 and not g.has("why_paused"), "a run for it that ends at threat 11 is counted")
-	check(String(g.get("why_paused", "")).contains("Malevolent parts, which drop past threat 21"), "two in a row pause it and say why (%s)" % String(g.get("why_paused", "")))
+	# v0.9.84: with its quality bought, a shallow run is not held against the order
+	check(int(g.get("shallow", 0)) == 0 and not g.has("why_paused"), "runs for it that end at threat 11 are not counted against it any more (%s)" % String(g.get("why_paused", "")))
 	g.erase("why_paused")
 	g.erase("paused_until")
 	G._eb_run = true

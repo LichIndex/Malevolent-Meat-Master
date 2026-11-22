@@ -2,6 +2,24 @@
 
 Every release before the ten in README.md, newest first.
 
+## What's new in v0.9.74 (fixes from the logs)
+
+From a scan of a seven-hour v0.9.72 session's logs (136 runs, no script errors, every run home).
+
+- **An order for Malevolent parts is no longer farmed where they cannot drop.** Salvage tops out at Mutated until a run passes threat 21. The 8-Ball ran such an order 41 times from threat 8 to 11, and 88 times in all at "0 of 5", because an order's runs never pause for want of luck. Now:
+  - a run for such an order does not start the truck by threat before 25 (four levels into where the parts drop); ONLY WHEN HURT and AUTO's "while it is winning" are left as they are;
+  - two runs in a row that end at threat 21 or under pause the goal, and it says why. A run that went deep and found nothing is still luck, and still never pauses it.
+- **No more "One exotic at a time: ... went back to the stash" about a kit nobody wore.** The planner prices kits on paper, some with two exotics on them, and the rule that takes the second one off spoke up each time: 137 times in that session, once a run. On paper it is silent now; putting a second exotic on for real still takes the first off and says so.
+- **"Sauce ready" once for pots that finish together**, and for one recipe at most once a minute, with the count ("Sauce ready: Haggler's Hash Rub (8 pots)"). It was one note a pot: 2,082 in the session.
+- **The 8-Ball's log line carries the career's run number**, the one the RUN lines use. It showed the 8-Ball's own count, two behind.
+- Tests: `tests/v0974_test` (18 checks).
+
+### Not changed
+
+- **The Test Kitchen build that reached threat 45 untouched** is left alone, as asked. For the record: Test Kitchen, the Reaction Chamber keystone, the Jelly Sieve, three fuels and a mutation on every part killed 1.9 quadrillion hp a second on a sheet that says 6,260.
+- **The lab tests one mutation at a time; the game is played with one on every part.** The lab's ceilings (38.2 for the best build) are for kits nobody will fly at the top. Flying fully mutated builds is the next lab job.
+- **"Keep all keystones scrapped some" (a player's report): not reproduced.** In the run he sent, 24 parts were scrapped and none is a keystone (23 lane parts and a T0 Rusty Bell). Every ready-made filter and MY FILTER keeps every keystone at every quality in a test. The one thing in the game that scraps a keystone without being asked part by part is the Loadout tab's SCRAP SHOWN, which has taken keystones since v0.9.12 whatever the filter says. His session's log counts one error that is not in the part he sent.
+
 ## What's new in v0.9.73 (the Shoggoth remembers)
 
 The Shoggoth's play tested against the game as it stands (bosses on one bite clock, the v0.9.70 mutations, Cracked Open, the crawl fix), in the lab: about 4,400 runs (`tools/balance/pilot0973.py`, `tools/balance/replay0973.py`). Its firing habits were already right. **Its truck calls were not: on a finished build AUTO took the pig home ten levels early, with about a tenth of the meat the run could have had.** They are rewritten.

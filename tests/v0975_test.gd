@@ -86,7 +86,7 @@ func _ready() -> void:
 		and not _swallowed("\tvar s := \"a # b %d\" % [n]      # a note")
 		and not _swallowed("\tfoo(\"%d of %d\" % [a, b],      # the count"), "(the check catches v0.9.74's line and passes a comment after the list, or a # in a string)")
 	var src := FileAccess.get_file_as_string("res://scripts/autoload/game_state.gd")
-	check(src.contains("\"run %d at %s: %s%s%s\" % [int(stats.get(\"runs\", 0)) + 1, d, eightball_reason(), (\" (bought the %s pick)\" % bought) if bought != \"\" else \"\","),
+	check(src.contains("\"run %d at %s: %s%s%s\" % [int(stats.get(\"runs\", 0)) + 1, d, why_run, (\" (bought the %s pick)\" % bought) if bought != \"\" else \"\","),
 		"the 8-Ball's run line has its five arguments")
 
 	# the 8-Ball starts a run and writes that line without an error

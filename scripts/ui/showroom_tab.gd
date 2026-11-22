@@ -440,7 +440,16 @@ func _order(k: PanelKit, ad: Dictionary, col: Color) -> void:
 		ae.add_theme_font_size_override("font_size", 15)
 		ae.tooltip_text = "On: this is MY BUILD (one at a time; order it first). The 8-Ball's runs go for it and the hands raise and dress you by it, as far as HANDS on the Loadout tab allows. Off: it is on the wish list: its pieces are kept when they drop."
 		ae.pressed.connect(func():
-			GameState.set_wear("" if GameState.is_wear_order({"ad": String(ad["id"]), "for": 0}) else String(ad["id"]))
+			# v0.9.84: marking a build that would change the kit shows what would change and asks first
+			var mine := GameState.is_wear_order({"ad": String(ad["id"]), "for": 0})
+			var would: Array = [] if mine else GameState.my_build_would_change(String(ad["id"]))
+			if not would.is_empty() and not ae.has_meta("armed"):
+				ae.set_meta("armed", true)
+				ae.text = "PUT ON %d PART%s? CLICK AGAIN" % [would.size(), "" if would.size() == 1 else "S"]
+				ae.add_theme_color_override("font_color", UITheme.HOT)
+				GameState.notify.emit("Marking it as MY BUILD puts on: %s. Click again to go ahead (UNDO is on the Loadout tab)." % ", ".join(PackedStringArray(would)), UITheme.HOT)
+				return
+			GameState.set_wear("" if mine else String(ad["id"]))
 			Sfx.play("ui_click", -8.0)
 			_rebuild())
 		row.add_child(ae)

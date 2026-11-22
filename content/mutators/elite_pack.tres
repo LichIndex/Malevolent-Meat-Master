@@ -6,5 +6,5 @@
 script = ExtResource("1_yj161")
 id = "elite_pack"
 display_name = "Elite Pack"
-description = "Three times as many elites."
+description = "Three times as many elites, as far as 40% of a wave; past that each elite pays for the rest in loot. A second pack makes it five times, then seven, nine."
 elite_mult = 3.0

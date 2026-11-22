@@ -1043,6 +1043,8 @@ func show_result(r: Dictionary) -> void:
 			+ ("" if extracted else "  [color=%s](LOST)[/color]" % bad))
 	if extracted and int(filt.get("n", 0)) > 0:
 		lines.append(dim % (String(GameState.filter_for()["name"])) + "[color=#a8977c]scrapped %d for %s[/color]" % [int(filt["n"]), GameState.gains_text(filt).to_lower()])
+	if extracted and int(r.get("over_parts", 0)) > 0:     # v0.9.84: a kill drops KILL_PARTS_MAX parts at most
+		lines.append(dim % "OVER THE LIMIT" + "[color=#a8977c]%d more parts came home as scrap, for %s[/color]" % [int(r["over_parts"]), GameState.gains_text(r.get("over", {})).to_lower()])
 	if int(r.get("overflow", 0)) > 0:                     # v0.8.2: storage caps apply to run loot
 		lines.append(dim % "STORAGE FULL" + "[color=#a8977c]sold what didn't fit for %s (build the Shed and Pantry higher to keep more)[/color]" % UITheme.money(int(r["overflow"])))
 	if String(r.get("boosts", "")) != "":                 # v0.9.50: the cats' boosts

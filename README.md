@@ -1,6 +1,120 @@
-# Malevolent Meat Master: v0.9.83 (light, shadow and embers; v0.9.82 fire that rides the flow; v0.9.81 one build; v0.9.80 orders unstuck; v0.9.79 not busy; v0.9.78 tiers in order; v0.9.77 armor first; v0.9.76 where it lasts; v0.9.75 more fixes from the logs; v0.9.74 fixes from the logs; v0.9.73 the Shoggoth remembers; v0.9.72 five pieces; v0.9.71 the damage meter; v0.9.70 four decisions; v0.9.69 the open items; v0.9.68 the mutation audit; v0.9.67 the under performers; v0.9.66 the five channels; v0.9.65 the damage audit; v0.9.64 the Shoggoth plays reactions; v0.9.63 the big rework: a 1080 field, waves in five settings, bites in turn; fuel icons, the clear-out, show more, a stash you can search, behaviors on exotics, scrap steel and copper, new icons and frames, the 8-BALL tab, cat high fives from scratch, the cats redrawn, the 8-Ball's instructions, orders that ask for rolls, the loot filter as rules, the mutants recast, new mutants, everything on screen, bug fixes, any screen size, a quicker Rust Flats, a rebuilt flamethrower, a smoker that keeps going, locks and a loot filter, clearer part lists, fire that fills the cone, sets in any slot, heat to manage, the cat crew, a debug log, career logs, Shoggoth Remote Control, the guide, LIVE ULTRA fire, a chef cat, VSync and a frame limit, Craft and Refine tabs, the Magic 8-Ball, a BALANCE menu, exotic parts, the Showroom, save slots, orders for the 8-Ball, equip best, order queues, the Overseer, sixteen places and twelve new factions, an economy ledger, crew orders and crafting for the order, contracts, tempering and feasts, a smoother Smokehouse, one AUTOMATION tab with goal lists, a flamethrower rebuilt to the layout sheet, a performance pass, the MEAT truck, custom orders, the balance pass, sixty Showroom ads, layout fixes, mutations, mixed sets and LOCK ALL, map bosses, fuel reactions, dropdowns that stay open, new automation goals, fewer moving parts, everything on screen, itemization, the economy defaults, a list for every cat, contracts every five minutes, the balance check, favor re-rolls, the bug sweep, the audit's housekeeping, one button a job, the hands, tidied, the flame, the first hour, a new truck, the small hud, the bug hunt, the parts, the fight, the meat, the yard, the climb, the cats, the sweep, the second sweep, the fifth tier, the flare-up, the itemization build, the hands, punched up, and eight sets outside the styles)
+# Malevolent Meat Master: v0.9.84 (the issues survey; v0.9.83 light, shadow and embers; v0.9.82 fire that rides the flow; v0.9.81 one build; v0.9.80 orders unstuck; v0.9.79 not busy; v0.9.78 tiers in order; v0.9.77 armor first; v0.9.76 where it lasts; v0.9.75 more fixes from the logs; v0.9.74 fixes from the logs; v0.9.73 the Shoggoth remembers; v0.9.72 five pieces; v0.9.71 the damage meter; v0.9.70 four decisions; v0.9.69 the open items; v0.9.68 the mutation audit; v0.9.67 the under performers; v0.9.66 the five channels; v0.9.65 the damage audit; v0.9.64 the Shoggoth plays reactions; v0.9.63 the big rework: a 1080 field, waves in five settings, bites in turn; fuel icons, the clear-out, show more, a stash you can search, behaviors on exotics, scrap steel and copper, new icons and frames, the 8-BALL tab, cat high fives from scratch, the cats redrawn, the 8-Ball's instructions, orders that ask for rolls, the loot filter as rules, the mutants recast, new mutants, everything on screen, bug fixes, any screen size, a quicker Rust Flats, a rebuilt flamethrower, a smoker that keeps going, locks and a loot filter, clearer part lists, fire that fills the cone, sets in any slot, heat to manage, the cat crew, a debug log, career logs, Shoggoth Remote Control, the guide, LIVE ULTRA fire, a chef cat, VSync and a frame limit, Craft and Refine tabs, the Magic 8-Ball, a BALANCE menu, exotic parts, the Showroom, save slots, orders for the 8-Ball, equip best, order queues, the Overseer, sixteen places and twelve new factions, an economy ledger, crew orders and crafting for the order, contracts, tempering and feasts, a smoother Smokehouse, one AUTOMATION tab with goal lists, a flamethrower rebuilt to the layout sheet, a performance pass, the MEAT truck, custom orders, the balance pass, sixty Showroom ads, layout fixes, mutations, mixed sets and LOCK ALL, map bosses, fuel reactions, dropdowns that stay open, new automation goals, fewer moving parts, everything on screen, itemization, the economy defaults, a list for every cat, contracts every five minutes, the balance check, favor re-rolls, the bug sweep, the audit's housekeeping, one button a job, the hands, tidied, the flame, the first hour, a new truck, the small hud, the bug hunt, the parts, the fight, the meat, the yard, the climb, the cats, the sweep, the second sweep, the fifth tier, the flare-up, the itemization build, the hands, punched up, and eight sets outside the styles)
 
 The sixth build of the pig-with-a-flamethrower extraction game. It is v0.5 (live fire) with a full balance pass and an FPS counter. v0.6.1 is v0.6 with one map change, v0.6.2 is v0.6.1 after a bug pass, v0.6.3 is v0.6.2 with screen-size options, v0.6.4 is v0.6.3 with a quicker Rust Flats climb, v0.6.5 is v0.6.4 with the flamethrower's look rebuilt, v0.6.6 is v0.6.5 with a smoker that also smokes between runs, v0.6.7 is v0.6.6 with part locks, stash filters, mass scrapping and a loot filter, v0.6.8 is v0.6.7 with part lists that show whole names and colour parts by tier, v0.6.9 is v0.6.8 with live fire that fills wide cones, v0.6.10 is v0.6.9 with sets that roll in any slot, heat you have to manage, a cat for every resource and a Tab fix, v0.7.0 is v0.6.10 with the cat crew, v0.7.1 is v0.7.0 with a debug log, v0.7.2 is v0.7.1 with career logs and a stronger loot filter, v0.7.3 is v0.7.2 with Shoggoth Remote Control (the pig can play itself), v0.7.4 is v0.7.3 with the guide (the wiki, in the game and on the download page), v0.7.5 is v0.7.4 with LIVE ULTRA fire, a chef cat and a shorter result screen, v0.7.6 is v0.7.5 with VSync and a frame limit in Settings, v0.7.7 is v0.7.6 with Craft and Refine tabs, the Magic 8-Ball, reputation from fighting, a market glut, fewer but tougher mutants, a START THREAT dial and a BALANCE menu, v0.7.8 is v0.7.7 with sets, affixes and mutations on every fuel and 168 exotic parts, v0.7.9 is v0.7.8 with the SHOWROOM, a tab of tongue-in-cheek flamethrower ads that are really the lab's tested builds, v0.7.10 is v0.7.9 with three save slots, v0.7.11 is v0.7.10 with orders: a Showroom ad handed to the Magic 8-Ball, which then farms for that build, v0.7.12 is v0.7.11 with EQUIP BEST, orders that lock and put on their loot, a queue of orders, and the Overseer, v0.8.0 is v0.7.12 with sixteen places in four themes, twelve new factions and an economy ledger in the career log, v0.8.1 is v0.8.0 with orders for the cat crew and an 8-Ball that crafts what its order lacks, v0.8.2 is v0.8.1 with faction contracts, tempering, feasts, a second band of building levels and one order list for you and the crew, v0.8.3 is v0.8.2 with a smoother Smokehouse and an 8-Ball that lets go of obsolete parts, v0.8.4 is v0.8.3 with one AUTOMATION tab and goal lists for the 8-Ball and the crew, v0.8.5 is v0.8.4 with the flamethrower rebuilt to the layout sheet, v0.8.6 is v0.8.5 with a smoother Smokehouse at hundreds of parts and a smarter 8-Ball, v0.8.7 is v0.8.6 with the MEAT truck: the pig fights from its roof, and the pig, his arms, the tanks and the gun have a new look, v0.8.8 is v0.8.7 with custom orders and order loadouts, and v0.8.9 is v0.8.8 with the balance pass's adopted changes. **BALANCE_REPORT.md** has every number behind it; **BALANCE_LAB.md** the method.
+
+## What's new in v0.9.84 (the issues survey)
+
+Everything chosen in the issues survey, as one release, tested together. Two of the fixes are stopgaps: **six
+parts a kill** and **one copy of each piece**. The next piece of design is drops of materials only, with the
+parts crafted, and nothing more is built on part drops or the loot filter until that is settled.
+
+**The freeze**
+
+- **What it was.** Past threat 21 every level adds a mutator, and there are five, so the same one lands again
+  and again. Elite Pack multiplied each time: 3 times the elites, then 9, 27, 81. A wave holds elites up to 40%
+  and each elite carries the loot of the ones that could not come, so one elite came to stand for thousands.
+  Then every part it dropped made the 8-Ball work out its whole keep list again: 54 ms a part with six builds
+  on the list and 1,000 parts in the stash. One elite dropped 3,011 parts and the game stood still for a minute.
+- **Elite Pack adds:** 3 times, then 5, 7, 9. The other four mutators stack as before.
+- **Six parts a kill, at most.** What an elite carried past that comes home as scrap: the materials, Favor
+  and Chemicals that scrapping those parts would have paid, worked out from eight sample parts. The feed says
+  OVER THE LIMIT: N PARTS AS SCRAP and the result screen has a line for it.
+- **A frame's drop work has a limit.** The kill's own part drops at once; an elite's other five and its eight
+  samples are made six a frame, so a frame in which many elites fall does no more of this work than any other.
+- **The keep list is worked out once a run**, not once a part, and while a haul comes home it is kept up part
+  by part.
+- **A freeze is logged as one.** The engine stops counting a frame at about 150 ms, so the log read a
+  minute's stand-still as a short hitch. Frames are now timed by the wall clock, and one of a second or more
+  is a FREEZE line with its length, every time.
+
+**The hands before and after a run**
+
+- The deep run below found a second stall. With six builds on the list and 1,000 parts in the stash, the
+  hands took 1.5 s before every run and over a second after it, each a single frame. Each build's plan ranked
+  every part twice and looked parts up by walking the stash, 250 times a build; the plans were drawn two or
+  three times over; and the run's log line asked the whole list once more.
+- Now the hands take about 0.15 s before a run and 0.2 s after one, on the same machine. The plans come to
+  the same answers (the tests check the rank of every part and the plan's pick in every slot against the long
+  way).
+
+**A deep unattended run, before every release**
+
+- `tools/release/deep_soak.sh`: the 8-Ball picks every run and its hands work between them, the Shoggoth
+  drives, every run starts at threat 35 with a mutator for each level skipped, the stash holds 1,000 parts and
+  the list six builds. It fails on any frame of a second or more by the wall clock, and on any script error.
+- **On v0.9.83 it fails**: 7 frames of a second or more in 4 game minutes, the worst 9.2 s (a haul of 99 parts
+  coming home) and 6.9 s in the field.
+- **On v0.9.84 it passes**: 30 game minutes, 16 runs, deepest threat 45, no frame of a second or more. The
+  slowest was 0.55 s, a run coming home. 392 parts dropped, 300 of them over a kill's limit.
+- **What it does not measure.** It runs without a screen, so nothing is drawn: the fire's cost is not in it.
+  The pig cannot die and every mutant falls at a touch, so it tests the loot and the hands, not the fight.
+  The times are this machine's; yours will differ. A run still starts and ends with one long frame each, 0.3
+  to 0.55 s here with the run's own start-up and the result screen in it, while the screen is changing anyway.
+
+**The 8-Ball and MY BUILD**
+
+- **A piece goes on only if it is as good.** IMPROVE AND SWAP put MY BUILD's piece on whatever its level: a T1
+  Scavenged set piece replaced a T4 Mutated part and the kit's peak fell from 1,613 DPS to 450 for the night.
+  Now a piece goes on over a part you wear only when it is at least as far along (tier, the half-step,
+  quality, temper), or when the hands can pay to raise it to match, and then they raise it first. UNDO puts
+  both back.
+- **Marking a build asks first.** If marking a build as MY BUILD would change your kit, the button lists the
+  parts that would go on and wants a second click.
+- **MY BUILD: NONE is kept.** It lasted until the game was next started, when the first build on the list
+  was marked again.
+- **The kit never changes while a run is on.** A cat sent out mid-run let the hands dress you in the field.
+- **Exotics are raised** like any other part. One sat at Scavenged for nine hours beside six Malevolent +10
+  parts.
+- **The 8-Ball says where MY BUILD stands.** With every piece in, its run line names the next step and what
+  it costs (it said "Sprinkles and materials to raise it" whatever was left). When nothing more can be raised
+  it says MY BUILD IS FINISHED once, on the FIGHT button, and farms where it pays best. MY BUILD stays on the
+  list. If the kit lacks something the hands cannot buy, the line says what.
+- **Spare copies are left alone.** The hands re-forged every off-lane copy of a set piece; now only the best
+  one a slot, and only if it beats what the build already has there.
+- With no build marked, each build on the list is finished in turn, as before.
+
+**The 8-Ball's runs**
+
+- **The feast for every run is skipped** while a goal on the list is saving Sprinkles, and whenever it costs
+  more than the last run's meat sold for. On a young truck it cost about 3,900 a run when a run brought 3,700.
+- **A place no build has flown:** the run starts 10 under the lowest threat your kit has lasted to anywhere
+  else. It started at 0, because the START THREAT dial has no room at a place you have never been.
+- **Rolls are bought, never farmed, for every build.** No run goes looking for better rolls (New Kitchen's
+  read "0 of 5" on five visits to the Food Court). For a build that is not MY BUILD, with CRAFT FOR THE ORDERS
+  on, the hands buy what it asks of its own parts in the stash: lane, tier, the half-step, quality, an affix
+  it must have, a must's roll.
+- The hurt call is as it was.
+
+**The stash**
+
+- **One copy of each piece.** The 8-Ball keeps the best copy of each piece a build on the list names. A worse
+  copy it had locked is let go and scrapped when a better one arrives, unless the loot filter its runs use
+  would keep that part for a reason of its own. The parts of a build that leaves the list are let go and left.
+- **LOCK SHOWN and UNLOCK SHOWN** on the Loadout tab, under SCRAP SHOWN, each with its count. Your own lock,
+  on everything the filters show; a lock an order holds is left alone both ways.
+
+**The fire**
+
+- The far light is brighter (0.9 of the gathered light, was 0.6) and is smoothed once more before it is used,
+  for the grain. **Judged on stills only.** Radiance cascades are their own piece of work, later.
+
+**Small things**
+
+- The guide says that mutators repeat past threat 21, and what Elite Pack does.
+- The log's money lines no longer print Shards and Mutagen, gone since v0.9.26 and always 0.
+- "Sauce ready" for one recipe at most once in a quarter of an hour (it was a minute: 118 notes in a session).
+
+**Not in this build**
+
+- **Not changed:** how the other four mutators stack; Sprinkles at depth; the hurt call.
+- **Still to settle, in the drops work:** materials at their cap.
+- **Reports owed, no game change:** the meat pile; whether an order could have gone for reputation sooner.
+- **Not explained:** five runs in the v0.9.83 logs have ten seconds under 60 fps with no loot burst in them,
+  and one run started at threat 0 at a place where the best was 40. The new FREEZE lines and the run line's
+  reason for its start should show more in the next logs.
+
+**Tests:** `tests/v0984_test` (134 checks). `tools/release/deep_soak.sh` is the deep run; `tools/dev/prof_wrap.py`
+times the game's own functions for a look at a slow frame.
 
 ## What's new in v0.9.83 (light, shadow and embers)
 
@@ -238,25 +352,7 @@ From a 7h44m v0.9.74 session's logs (296 runs).
 - **The crowd call cannot save a pig that is bitten from the first seconds.** A full pig is 20 hearts, which is 30 s under steady biting, and the truck takes 30 s. Three hearts down is already too late there.
 - No keystone was scrapped in this session: every keystone that dropped was kept.
 
-## What's new in v0.9.74 (fixes from the logs)
-
-From a scan of a seven-hour v0.9.72 session's logs (136 runs, no script errors, every run home).
-
-- **An order for Malevolent parts is no longer farmed where they cannot drop.** Salvage tops out at Mutated until a run passes threat 21. The 8-Ball ran such an order 41 times from threat 8 to 11, and 88 times in all at "0 of 5", because an order's runs never pause for want of luck. Now:
-  - a run for such an order does not start the truck by threat before 25 (four levels into where the parts drop); ONLY WHEN HURT and AUTO's "while it is winning" are left as they are;
-  - two runs in a row that end at threat 21 or under pause the goal, and it says why. A run that went deep and found nothing is still luck, and still never pauses it.
-- **No more "One exotic at a time: ... went back to the stash" about a kit nobody wore.** The planner prices kits on paper, some with two exotics on them, and the rule that takes the second one off spoke up each time: 137 times in that session, once a run. On paper it is silent now; putting a second exotic on for real still takes the first off and says so.
-- **"Sauce ready" once for pots that finish together**, and for one recipe at most once a minute, with the count ("Sauce ready: Haggler's Hash Rub (8 pots)"). It was one note a pot: 2,082 in the session.
-- **The 8-Ball's log line carries the career's run number**, the one the RUN lines use. It showed the 8-Ball's own count, two behind.
-- Tests: `tests/v0974_test` (18 checks).
-
-### Not changed
-
-- **The Test Kitchen build that reached threat 45 untouched** is left alone, as asked. For the record: Test Kitchen, the Reaction Chamber keystone, the Jelly Sieve, three fuels and a mutation on every part killed 1.9 quadrillion hp a second on a sheet that says 6,260.
-- **The lab tests one mutation at a time; the game is played with one on every part.** The lab's ceilings (38.2 for the best build) are for kits nobody will fly at the top. Flying fully mutated builds is the next lab job.
-- **"Keep all keystones scrapped some" (a player's report): not reproduced.** In the run he sent, 24 parts were scrapped and none is a keystone (23 lane parts and a T0 Rusty Bell). Every ready-made filter and MY FILTER keeps every keystone at every quality in a test. The one thing in the game that scraps a keystone without being asked part by part is the Loadout tab's SCRAP SHOWN, which has taken keystones since v0.9.12 whatever the filter says. His session's log counts one error that is not in the part he sent.
-
-Everything before v0.9.74 is in [HISTORY.md](HISTORY.md).
+Everything before v0.9.75 is in [HISTORY.md](HISTORY.md).
 
 ## Opening it
 
@@ -459,6 +555,7 @@ WIKI.md                        v0.7.4: the in-game guide as Markdown (scripts/da
                                regenerate: godot --headless --path . -- --write-wiki=$PWD/WIKI.md)
 dev/rig_preview.tscn           press F6 to check the assembled pig in six builds (1 to 4 tanks) and aim angles
 dev/fire_cone_probe.tscn       how well the live fire fills a nozzle's cone (needs a display; -- check fails a bad fit)
+dev/deep_soak.tscn             the deep unattended run (v0.9.84): tools/release/deep_soak.sh runs it; fails on a frame of a second or more
 dev/balance_lab.tscn           headless batch runner: seeded, visuals-off runs played by LabBot (scripts/run/lab_bot.gd,
                                which also drives Shoggoth Remote Control: scripts/run/shoggoth_remote.gd)
 dev/progression_lab.tscn       long-play bot: plays a whole career from a fresh save

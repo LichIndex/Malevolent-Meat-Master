@@ -108,7 +108,7 @@ static var SHARP := 0.7
 ## plain blur and no extra pass); EMBER_RIDE = how hard the air carries an ember (per second; 0 = off, and
 ## nothing is read back); EMBER_EVERY = the air is read back for the embers once in this many frames.
 static var SHADOW := 0.85
-static var FAR_LIGHT := 0.6            # the light gathered along rays past the blur (0 = none)
+static var FAR_LIGHT := 0.9            # the light gathered along rays past the blur (0 = none); v0.9.84: was 0.6 ("could be brighter")
 static var FAR_PX := 240.0             # game pixels: how far it reaches
 static var EMBER_RIDE := 5.0
 static var EMBER_EVERY := 3
@@ -165,6 +165,7 @@ var _fuel: ShaderMaterial
 var _light_vp: SubViewport
 var _light: ShaderMaterial
 var _glow_vp: SubViewport
+var _glow2_vp: SubViewport               # v0.9.84: the light, smoothed (the far light's grain)
 var _glow_mat: ShaderMaterial
 var _light_mul: TextureRect
 var _light_add: TextureRect
@@ -411,7 +412,7 @@ func _build() -> void:
 	_render_mat.set_shader_parameter("tone", TONE if ultra else 0.0)             # v0.9.15: the look pass is ULTRA's
 	_render_mat.set_shader_parameter("smoke_dark", SMOKE_DARK if ultra else 1.0)
 	if ultra:
-		_render_mat.set_shader_parameter("light_tex", _glow_vp.get_texture())     # v0.9.15: lit smoke
+		_render_mat.set_shader_parameter("light_tex", _glow_tex())     # v0.9.15: lit smoke
 		_render_mat.set_shader_parameter("fuel_tex", _fuel_vp.get_texture())      # v0.9.19: soot
 		_render_mat.set_shader_parameter("soot", SOOT)
 		_render_mat.set_shader_parameter("smoke_lit", SMOKE_LIT)
@@ -452,6 +453,12 @@ func _build_ultra_under() -> void:
 		_glow_mat.set_shader_parameter("occ_tex", _occ_vp.get_texture())
 	_glow_mat.set_shader_parameter("shadow", SHADOW if _occ_vp else 0.0)
 	_glow_mat.set_shader_parameter("far", FAR_LIGHT if _occ_vp else 0.0)
+	_glow2_vp = null
+	if _occ_vp and FAR_LIGHT > 0.0:
+		_glow2_vp = _small_vp(lsize)
+		var sm := _small_pass(_glow2_vp, "res://shaders/fire/fire_glow_smooth.gdshader")
+		sm.set_shader_parameter("glow_tex", _glow_vp.get_texture())
+		sm.set_shader_parameter("size", Vector2(lsize))
 	_glow_mat.set_shader_parameter("far_px", FAR_PX / LIGHT_PX)
 	_ember_vp = null
 	if EMBER_RIDE > 0.0:
@@ -464,9 +471,9 @@ func _build_ultra_under() -> void:
 	_light_mul_mat = _view_mat(0)
 	_light_add_mat = _view_mat(1)
 	_light_add_mat.set_shader_parameter("dye_tex", _dye_vp.get_texture())
-	_light_mul = _layer(_glow_vp.get_texture(), _light_mul_mat, true)
+	_light_mul = _layer(_glow_tex(), _light_mul_mat, true)
 	_light_mul.name = "FireDim"
-	_light_add = _layer(_glow_vp.get_texture(), _light_add_mat, true)
+	_light_add = _layer(_glow_tex(), _light_add_mat, true)
 	_light_add.name = "FireLight"
 	# scorch: grid-sized, kept frame to frame
 	_scorch_vp = SubViewport.new()
@@ -521,7 +528,7 @@ func _build_ultra_over() -> void:
 	_haze.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_haze_mat = ShaderMaterial.new()
 	_haze_mat.shader = load("res://shaders/fire/fire_haze.gdshader")
-	_haze_mat.set_shader_parameter("light_tex", _glow_vp.get_texture())
+	_haze_mat.set_shader_parameter("light_tex", _glow_tex())
 	_haze.material = _haze_mat
 	add_child(_haze)
 
@@ -536,6 +543,11 @@ func _small_vp(size: Vector2i) -> SubViewport:
 	v.render_target_update_mode = SubViewport.UPDATE_DISABLED
 	add_child(v)
 	return v
+
+
+## The fire's light as the layers read it: smoothed when the far light is on.
+func _glow_tex() -> Texture2D:
+	return (_glow2_vp if _glow2_vp else _glow_vp).get_texture()
 
 
 func _small_pass(v: SubViewport, path: String) -> ShaderMaterial:
@@ -724,6 +736,8 @@ func _process(delta: float) -> void:
 		vps.append(_hat_vp)
 	if ultra:
 		vps += [_fuel_vp, _light_vp, _glow_vp]
+		if _glow2_vp:
+			vps.append(_glow2_vp)
 		if _occ_vp:
 			_occ_draw.queue_redraw()
 			vps.append(_occ_vp)

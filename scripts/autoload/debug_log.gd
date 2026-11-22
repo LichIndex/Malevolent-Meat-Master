@@ -352,9 +352,10 @@ func econ(tag := "ECON") -> void:
 	for e in G.crew:
 		crew.append("%s %s" % [e["name"], G.crew_status(e)])
 	var fps := ", fps %d" % Engine.get_frames_per_second() if Engine.get_frames_drawn() > 120 else ""
-	event(tag, "Sprinkles %s (sales +%s since last), meat raw %d / sauced %d / smoker %d / counter %d, %s, shards %d, mutagen %d, stash %d, crew [%s]%s" % [
+	# (v0.9.84: Shards and Mutagen went away in v0.9.26 and were still printed here, always 0)
+	event(tag, "Sprinkles %s (sales +%s since last), meat raw %d / sauced %d / smoker %d / counter %d, %s, stash %d, crew [%s]%s" % [
 		UITheme.grouped(int(G.cash)), UITheme.grouped(since), G.raw_count(), G.sauced_count(), G.smoker_count(), G.cooked_count(),
-		", ".join(PackedStringArray(mats)), int(G.shards), int(G.mutagen), G.stash.size(), ", ".join(PackedStringArray(crew)), fps])
+		", ".join(PackedStringArray(mats)), G.stash.size(), ", ".join(PackedStringArray(crew)), fps])
 
 
 ## "Tuned Lance Nozzle T3 q2 lance [burn +12%, range +8%] *toxic #482"

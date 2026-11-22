@@ -91,6 +91,8 @@ func _ready() -> void:
 	# an old save: WEAR is MY BUILD; none: the first build; EQUIP BEST AFTER EACH RUN is gone
 	G.eightball["wear"] = ""
 	G.eightball["auto_equip"] = true
+	G.eightball.erase("wear_set")                 # (v0.9.84: only a save from before v0.9.81 is given a build)
+	G.eightball["wear_none"] = false
 	G._my_build_from_save()
 	check(String(G.my_build().get("id", "")) == String(a["id"]) and not bool(G.eightball["auto_equip"]), "an old save with no mark: its first build is MY BUILD")
 	G.eightball["wear"] = String(b["id"])
@@ -319,7 +321,8 @@ func _ready() -> void:
 		check(String(pd.get("why", "")).contains("every piece is in") and not String(pd.get("why", "")).contains("better rolls"), "nothing left to find: it farms Sprinkles and materials to raise the build (%s)" % String(pd.get("why", "")))
 		G.set_kit_hands("off")
 		var poff: Dictionary = G.goal_plan(G.orders()[0])
-		check(not G.hands_buy_rolls(done_ad) and String(poff.get("why", "")).contains("rolls") and not String(poff.get("why", "")).contains("every piece"), "with the hands OFF: it farms for the rolls, as before (%s)" % String(poff.get("why", "")).substr(0, 90))
+		# v0.9.84: rolls are bought for every build, never farmed: with the hands off the kit it goes where the Sprinkles are too
+		check(not G.hands_buy_rolls(done_ad) and String(poff.get("why", "")).contains("every piece is in") and not String(poff.get("why", "")).contains("better rolls"), "with the hands OFF: still no run goes looking for rolls (%s)" % String(poff.get("why", "")))
 
 	check(Wiki.markdown().contains("**MY BUILD** (v0.9.81)") and Wiki.markdown().contains("IMPROVE IN PLACE"), "the guide has it")
 	for p in [TEST_SAVE, TEST_SAVE + ".bak"]:

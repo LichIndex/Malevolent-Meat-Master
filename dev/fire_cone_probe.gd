@@ -119,7 +119,7 @@ func _process(delta: float) -> void:
 		shot = ""
 	if glow != "" and _t >= WARM + SPAN * 0.5 and run.fire_sim._glow_vp:
 		# the fire's light on its own (and what blocks it), blown up 4 times
-		var gi: Image = run.fire_sim._glow_vp.get_texture().get_image()
+		var gi: Image = run.fire_sim._glow_tex().get_image()
 		gi.convert(Image.FORMAT_RGB8)
 		gi.resize(gi.get_width() * 4, gi.get_height() * 4, Image.INTERPOLATE_NEAREST)
 		gi.save_png(glow)

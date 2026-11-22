@@ -11,6 +11,11 @@ extends Node
 
 static var SNAPSHOT_EVERY := 10.0       # seconds between snapshot lines (tests shorten it)
 const HITCH_MS := 120.0               # a frame slower than this, and 3x the recent average, is logged (at most one a second)
+## v0.9.84: a frame's length is read off the wall clock. The engine never reports more than about 150 ms for
+## a frame (a 900 ms stall read as 149), so every hitch in the logs before this said "125 to 150 ms" however
+## long the game really stood still: the v0.9.83 logs held freezes of 34 to 61 seconds that read as 140 ms.
+## A frame of FREEZE_MS or longer is logged as a FREEZE, every time.
+const FREEZE_MS := 1000.0
 
 var run: RunController
 var _t := 0.0                         # seconds of play (not paused)
@@ -44,6 +49,9 @@ var _hitches := 0
 var _last_hitch_t := -9.0
 var _fps_min := 9999.0
 var _avg_ms := 16.7                   # recent frame time (a slow machine's steady pace isn't a hitch)
+var _last_usec := 0                   # v0.9.84: the wall clock at the last frame (0: skip the next measure, after a pause)
+var _freezes := 0
+var _freeze_s := 0.0
 # the snapshot window
 var _w := {}
 
@@ -124,6 +132,22 @@ func _start() -> void:
 	_last_state = run.state
 
 
+## v0.9.84: how long this frame took, by the wall clock (never less than the engine's own figure, which stops
+## at about 150 ms). now_usec is passed in so a test can stand in for the clock. (The engine's figure is game
+## time: on a sped-up clock, which only the dev tools use, it is brought back to real time first.)
+func frame_ms(delta: float, now_usec: int) -> float:
+	var ms := delta * 1000.0 / maxf(Engine.time_scale, 0.001)
+	if _last_usec > 0:
+		ms = maxf(ms, (now_usec - _last_usec) / 1000.0)
+	_last_usec = now_usec
+	return ms
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_PAUSED or what == NOTIFICATION_UNPAUSED:
+		_last_usec = 0                    # (a pause is not a freeze)
+
+
 # ======================================================================= every frame
 func _process(delta: float) -> void:
 	if run == null or run.player == null or run._finished:
@@ -146,16 +170,21 @@ func _process(delta: float) -> void:
 		_overheat_time += d
 		_ev("HEAT", "overheat over after %.1fs (hp %d, armor %.1f)" % [d, run.player.hp, run.player.temp_hp])
 	_peak_alive = maxi(_peak_alive, run.enemies.size())
-	var ms := delta * 1000.0
+	var ms := frame_ms(delta, Time.get_ticks_usec())
 	_frames += 1
 	_w["frames"] = int(_w["frames"]) + 1
 	_w["worst"] = maxf(float(_w["worst"]), ms)
 	_worst_ms = maxf(_worst_ms, ms)
 	var spike := ms > HITCH_MS and ms > 3.0 * _avg_ms
-	_avg_ms = lerpf(_avg_ms, ms, 0.05)
+	_avg_ms = lerpf(_avg_ms, minf(ms, 250.0), 0.05)      # (one long freeze must not hide the hitches after it)
 	if spike and _t > 1.0:
 		_hitches += 1
-		if _t - _last_hitch_t >= 1.0:
+		if ms >= FREEZE_MS:
+			_freezes += 1
+			_freeze_s += ms / 1000.0
+			_ev("FREEZE", "the game stood still for %.1f s (usually %.0f ms a frame; %d mutants, fire %s, %d parts in the haul)" % [ms / 1000.0, _avg_ms,
+				run.enemies.size(), "live" if RunController.live_fire else "classic", run.salvage.size()])
+		elif _t - _last_hitch_t >= 1.0:
 			_last_hitch_t = _t
 			_ev("HITCH", "%.0f ms frame (usually %.0f ms; %d mutants, fire %s)" % [ms, _avg_ms, run.enemies.size(), "live" if RunController.live_fire else "classic"])
 	_w["t"] = float(_w["t"]) + delta
@@ -287,17 +316,21 @@ func finish(extracted: bool) -> void:
 	if rc and rc.t_on > 0.0:
 		DebugLog.detail("Shoggoth remote: drove %d%% of the run (%s), ate %d cuts, %s" % [int(round(rc.share() * 100.0)), DebugLog.dur(rc.t_on), rc.eaten,
 			("started the truck: " + rc.called) if rc.called != "" else "didn't start the truck"])
-	DebugLog.detail("most mutants up at once %d; %d frames (%.0f fps average), slowest %.0f ms, %d hitches, lowest %ds average %.0f fps (%s)" % [
-		_peak_alive, _frames, _frames / a, _worst_ms, _hitches, int(SNAPSHOT_EVERY), _fps_min if _fps_min < 9999.0 else _frames / a, Settings.pacing_text()])
+	DebugLog.detail("most mutants up at once %d; %d frames (%.0f fps average), slowest %.0f ms, %d hitches%s, lowest %ds average %.0f fps (%s)" % [
+		_peak_alive, _frames, _frames / a, _worst_ms, _hitches, ("" if _freezes == 0 else " (%d of them freezes, %.1f s in all)" % [_freezes, _freeze_s]),
+		int(SNAPSHOT_EVERY), _fps_min if _fps_min < 9999.0 else _frames / a, Settings.pacing_text()])
 	var mats := []
 	for m in WorldDB.MAT_ORDER:
 		mats.append("%d %s" % [int(floor(float(r.get("mats", {}).get(m, 0.0)))), m])
 	var filt: Dictionary = r.get("filtered", {})
-	DebugLog.detail("haul: %d raw cuts%s, %s%s, %d ingredients, %d salvage %s%s, mutagen %d%s, smoker %d of %d cooked" % [int(r.get("raw_count", 0)),
+	DebugLog.detail("haul: %d raw cuts%s, %s%s, %d ingredients, %d salvage %s%s, %d Chemicals from elites%s, smoker %d of %d cooked" % [int(r.get("raw_count", 0)),
 		"" if extracted else " (lost)", ", ".join(PackedStringArray(mats)), "" if float(r.get("lost_share", 0.0)) <= 0.0 else " (-%d%% lost)" % int(float(r["lost_share"]) * 100),
 		int(r.get("ingredients_banked", 0)), r.get("salvage", []).size(), str(r.get("salvage_names", [])), "" if int(filt.get("n", 0)) == 0 else ", filter scrapped %d" % int(filt["n"]),
-		int(r.get("mutagen", 0)), "" if String(r.get("blueprint", "")) == "" else ", blueprint " + String(r["blueprint"]),
+		int(r.get("mutagen", 0)) * Balance.MUTAGEN_CHEM, "" if String(r.get("blueprint", "")) == "" else ", blueprint " + String(r["blueprint"]),
 		int(r.get("smoker_cooked", 0)), int(r.get("smoker_total", 0))])
+	if int(r.get("over_parts", 0)) > 0:                   # v0.9.84
+		DebugLog.detail("over a kill's limit of %d parts: %d more came home as scrap%s" % [Balance.KILL_PARTS_MAX, int(r["over_parts"]),
+			(" (%s)" % GameState.gains_text(r.get("over", {}))) if extracted else " (lost)"])
 	DebugLog.detail("after banking: %s" % GameState.save_summary())
 	if DebugLog.run_log == self:
 		DebugLog.run_log = null
