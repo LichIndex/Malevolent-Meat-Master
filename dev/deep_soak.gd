@@ -4,9 +4,11 @@ extends Node
 ## builds on the 8-Ball's list. This does: the 8-Ball picks each run and its hands work between runs, the
 ## Shoggoth drives, every run starts deep (start=) with a mutator for every level skipped, the stash holds
 ## stash= parts and the list builds= builds. The pig cannot die and every mutant falls at a touch
-## (Balance.TUNE_TOUGH), so the loot is what is tested, not the fight. It fails on any frame of a second or
+## (Balance.TUNE_TOUGH), so the loot is what is tested, not the fight. v0.9.85: the kitchen is a long career's
+## too: the chef, the upgrades of the v0.9.83 logs, and meat= sauced cuts in lots of 60 (a pile of 260,000
+## in 5,000 lots made every smoker load 0.6 s, and the soak had no kitchen to show it). It fails on any frame of a second or
 ## longer by the wall clock (a run's banking counts as a frame), and on any script error.
-##   godot --headless --path . res://dev/deep_soak.tscn -- minutes=30 scale=8 start=35 stash=1000 builds=6
+##   godot --headless --path . res://dev/deep_soak.tscn -- minutes=30 scale=8 start=35 stash=1000 builds=6 meat=260000
 ## Prints "SOAK OK ..." or "SOAK FAIL ...", and exits 1 on a failure.
 
 const SAVE := "user://deep_soak_save.json"
@@ -19,6 +21,7 @@ var start := 35                      # every run's start threat
 var stash_n := 1000
 var builds := 6
 var run_minutes := 8.0               # a run is brought home after this long (threat start + 16)
+var meat_n := 260000                 # sauced cuts waiting for the smoker
 
 var run: RunController
 var _game_s := 0.0
@@ -51,6 +54,7 @@ func _ready() -> void:
 			"stash": stash_n = int(kv[1])
 			"builds": builds = int(kv[1])
 			"run": run_minutes = float(kv[1])
+			"meat": meat_n = int(kv[1])
 	var G := GameState
 	G.save_path = SAVE
 	G.slot_base = SAVE
@@ -79,13 +83,27 @@ func _ready() -> void:
 		var it: Dictionary = G.random_set_piece("sewer_delta", 30.0, 1.0) if G.stash.size() % 2 == 0 else G.random_salvage(30.0, 1.0, "sewer_delta")
 		if not it.is_empty():
 			G.stash.append(it)
+	# the kitchen of a long career (the v0.9.83 logs: Kitchen 14, Smoker 16, Counter 16, Pantry 14, the chef)
+	for k in [["kitchen", 14], ["smoker", 16], ["counter", 16], ["pantry", 14]]:
+		G.upgrades[k[0]] = k[1]
+	if G.chef.is_empty():
+		G.hire_chef()
+	var kinds := [["brisket", 18.0], ["ribs", 7.0], ["belly", 6.0]]
+	var lot_i := 0
+	while G.sauced_count() < meat_n:
+		var kd: Array = kinds[lot_i % kinds.size()]
+		var th := 30 + lot_i % 16
+		G.sauced_meat.append({"cut": kd[0], "qty": 60, "value": snappedf(float(kd[1]) * Balance.MEAT_VALUE_BASE * (1.0 + Balance.MEAT_VALUE_PER_THREAT * th), 0.001),
+			"fresh": 1.0 - 0.0001 * (lot_i % 50), "taste": [1.0, 0.0, 1.0], "value_mult": 1.4, "recipe": "basic_rub"})
+		lot_i += 1
 	G.remote_on = true
 	G.remote_truck = 0.0                         # ONLY WHEN HURT, and the pig is never hurt
 	G.set_eightball(true)
 	Balance.TUNE_TOUGH = 0.00001
 	Balance.TUNE_BOSS_TOUGH = 0.00001
 	Engine.time_scale = scale
-	print("SOAK start: %d parts in the stash, %d builds on the list, runs start at threat %d, %.0f game minutes at x%.0f" % [G.stash.size(), G.orders().size(), start, minutes, scale])
+	print("SOAK start: %d parts in the stash, %d builds on the list, %d sauced cuts in %d lots, runs start at threat %d, %.0f game minutes at x%.0f" % [G.stash.size(), G.orders().size(),
+		G.sauced_count(), G.sauced_meat.size(), start, minutes, scale])
 	_next_run()
 
 

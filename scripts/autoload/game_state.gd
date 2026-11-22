@@ -11,7 +11,7 @@ signal wallet_changed                # v0.8.3: only amounts changed (Sprinkles, 
 signal notify(text: String, color: Color)
 signal cat_fived(res: Dictionary)          # v0.9.7: the High-Five Machine high-fived a cat
 
-const SAVE_PATH := "user://meatmaster_v0984_save.json"
+const SAVE_PATH := "user://meatmaster_v0985_save.json"
 ## v0.7.10: three save slots. Slot 1 is SAVE_PATH; slots 2 and 3 add "_2" and "_3" before ".json"
 ## (slot_path). The slot last played is remembered in Settings (save_slot).
 const SLOT_COUNT := 3
@@ -576,6 +576,7 @@ func _set_aside(path: String) -> String:
 ## Saves from earlier versions, newest first: label, user folder, file, save version.
 ## Each version keeps its own user folder, so playing one never touches another.
 const OLD_SAVES := [
+	["v0.9.84", "MalevolentMeatMaster_v0984", "meatmaster_v0984_save.json", 3, 3],
 	["v0.9.83", "MalevolentMeatMaster_v0983", "meatmaster_v0983_save.json", 3, 3],
 	["v0.9.82", "MalevolentMeatMaster_v0982", "meatmaster_v0982_save.json", 3, 3],
 	["v0.9.81", "MalevolentMeatMaster_v0981", "meatmaster_v0981_save.json", 3, 3],
@@ -988,6 +989,7 @@ func _load_data(d: Dictionary) -> bool:
 		for lots in [raw_meat, sauced_meat, smoker, cooked_meat]:
 			for l in lots:
 				l["value"] = snappedf(float(l["value"]) * Balance.MEAT_VALUE_BASE / was, 0.001)
+	sauced_meat = _sauced_merged(sauced_meat)    # v0.9.85: a save's thousands of small lots, as the few they are
 	sauces = []
 	for s in d.get("sauces", []):
 		sauces.append({"recipe": str(s.get("recipe", "basic_rub")), "taste": _taste(s.get("taste", [0, 0, 0])),
@@ -4967,6 +4969,55 @@ func _brew_at(recipe: String, slot_ingredients: Array, dial_offsets: Array, at: 
 
 
 ## Applies a ready sauce to raw meat, most valuable cuts first. Locks freshness.
+## v0.9.85: what makes two sauced lots the same meat: the cut, what a cut of it is worth, and the sauce.
+## (Their freshness may differ: a merged lot takes the cuts' average, which keeps what the lot sells for.)
+func _sauced_key(l: Dictionary) -> String:
+	return "%s|%.4f|%s|%.4f|%s|%s" % [String(l["cut"]), float(l["value"]), str(l.get("recipe", "")), float(l.get("value_mult", 1.0)), str(l.get("taste", [])),
+		"o" if bool(l.get("over", false)) else ""]
+
+
+## Sauced cuts go onto the lot of the same meat if there is one. Every batch of sauce used to make a lot of
+## its own (60 cuts): a long career's pile was 260,000 cuts in 5,000 lots, and each time the smoker was
+## loaded all of them were sorted, with the price worked out afresh for every comparison: 0.6 s a load, and
+## 19 s of catching up after two hours away.
+func _sauced_add(lot: Dictionary) -> void:
+	var n := int(lot.get("qty", 0))
+	if n <= 0:
+		return
+	for l in sauced_meat:
+		if _sauced_same(l, lot):
+			var have := int(l["qty"])
+			l["fresh"] = (float(l.get("fresh", 1.0)) * have + float(lot.get("fresh", 1.0)) * n) / float(have + n)
+			l["qty"] = have + n
+			return
+	sauced_meat.append(lot)
+
+
+func _sauced_same(a: Dictionary, b: Dictionary) -> bool:
+	return a["cut"] == b["cut"] and absf(float(a["value"]) - float(b["value"])) < 0.00005 and str(a.get("recipe", "")) == str(b.get("recipe", "")) \
+		and absf(float(a.get("value_mult", 1.0)) - float(b.get("value_mult", 1.0))) < 0.00005 and a.get("taste", []) == b.get("taste", []) \
+		and bool(a.get("over", false)) == bool(b.get("over", false))
+
+
+func _sauced_merged(lots: Array) -> Array:
+	var by := {}
+	var out := []
+	for l in lots:
+		var n := int(l.get("qty", 0))
+		if n <= 0:
+			continue
+		var key := _sauced_key(l)
+		if by.has(key):
+			var m: Dictionary = by[key]
+			var have := int(m["qty"])
+			m["fresh"] = (float(m.get("fresh", 1.0)) * have + float(l.get("fresh", 1.0)) * n) / float(have + n)
+			m["qty"] = have + n
+		else:
+			by[key] = l
+			out.append(l)
+	return out
+
+
 func apply_sauce(sauce_i: int) -> int:
 	if sauce_i < 0 or sauce_i >= sauces.size():
 		return 0
@@ -4992,7 +5043,7 @@ func _apply_sauce(sauce_i: int, hold := {}, only := "", most := -1) -> int:
 		var n := mini(int(lot["qty"]), int(sauce["portions"]))
 		if most >= 0:
 			n = mini(n, most - used)
-		sauced_meat.append({"cut": lot["cut"], "qty": n, "value": lot["value"], "fresh": lot["fresh"],
+		_sauced_add({"cut": lot["cut"], "qty": n, "value": lot["value"], "fresh": lot["fresh"],
 							"taste": sauce["taste"].duplicate(), "value_mult": sauce["value_mult"], "recipe": sauce["recipe"]})
 		lot["qty"] = int(lot["qty"]) - n
 		sauce["portions"] = int(sauce["portions"]) - n
@@ -8151,7 +8202,19 @@ func _fill_smoker() -> int:
 	var fac := target_faction()
 	var t := now()
 	var held := _contract_hold()                 # v0.9.10: the chef keeps a contract's cuts for it
-	sauced_meat.sort_custom(func(a, b): return Market.unit_price(a, fac, t) > Market.unit_price(b, fac, t))
+	# v0.9.85: each lot priced once, then sorted (the price was worked out twice for every comparison); and a
+	# pile that has come apart into many lots is put together first
+	if sauced_meat.size() > 200:
+		var whole := _sauced_merged(sauced_meat)
+		sauced_meat.clear()
+		sauced_meat.append_array(whole)
+	var priced := []
+	for l in sauced_meat:
+		priced.append([Market.unit_price(l, fac, t), l])
+	priced.sort_custom(func(a, b): return float(a[0]) > float(b[0]))
+	sauced_meat.clear()
+	for pl in priced:
+		sauced_meat.append(pl[1])
 	var room := smoker_capacity() - smoker_count()
 	var moved := 0
 	while room > 0 and not sauced_meat.is_empty():
@@ -8165,7 +8228,8 @@ func _fill_smoker() -> int:
 			sauced_meat.remove_at(0)
 		room -= n
 		moved += n
-	sauced_meat.append_array(held)
+	for h in held:
+		_sauced_add(h)
 	return moved
 
 
@@ -8593,7 +8657,7 @@ func sell_to(fac: String) -> bool:
 func unload_smoker() -> void:
 	settle_smoker()
 	for l in smoker:
-		sauced_meat.append(l)
+		_sauced_add(l)
 	smoker.clear()
 	smoker_cook = 0.0
 	smoker_hold = true
@@ -8737,7 +8801,8 @@ func _bank_run(result: Dictionary) -> void:
 				leftover.append(rest)
 		smoker.clear()
 		smoker_cook = 0.0
-		sauced_meat.append_array(leftover)
+		for lo_lot in leftover:
+			_sauced_add(lo_lot)                       # (v0.9.85: back onto the lots they came from)
 		result["smoker_cooked"] = cooked_n      # v0.6.2: what was really cooked (rounded per batch), for the result screen
 	else:
 		stats["deaths"] = int(stats["deaths"]) + 1
