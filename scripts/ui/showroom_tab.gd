@@ -316,8 +316,7 @@ func _ad(ad: Dictionary) -> void:
 
 
 ## v0.7.11: ORDER NOW. The ad as an instruction set: the Magic 8-Ball's plan for this build (what
-## it farms, in order, and what's yours to do in the Smokehouse), ORDER IT / CANCEL ORDER, and a
-## loot filter for the build.
+## it farms, in order, and what's yours to do in the Smokehouse) and ORDER IT / CANCEL ORDER.
 func _order(k: PanelKit, ad: Dictionary, col: Color) -> void:
 	if order_for > 0 and GameState.find_crew(order_for).is_empty():
 		order_for = 0
@@ -344,10 +343,7 @@ func _order(k: PanelKit, ad: Dictionary, col: Color) -> void:
 	var pt := k.text("\n".join(lines))
 	pt.name = "Plan"
 	pt.add_theme_font_size_override("normal_font_size", 16)
-	var tgt := GameState.ad_target_slot(ad)
-	k.add_child(_wrap(("EACH RUN IT GOES WHERE THE NEXT STEP DROPS AND BUYS THAT PLACE'S TARGETED-LOOT PICK FOR THE %s (%d FAVOR WITH THE PLACE'S FACTION, IF IT ISN'T TODAY'S FEATURED SLOT ALREADY). " % [
-		String(ItemDB.SLOT_NAMES[tgt]).to_upper(), EndgameDB.TARGET_PICK_SHARDS] if tgt != "" else "EVERY LANE IS IN AT YOUR TOP TIER, SO IT BUYS NO TARGETED-LOOT PICKS. ") +
-		"YOUR LOADOUT IS YOURS: IT FIGHTS WITH WHAT YOU WEAR.", 15, UITheme.TEXT_DIM))
+	k.add_child(_wrap("EACH RUN IT GOES WHERE THE SCARCEST MATERIAL THE BUILD LACKS DROPS, AND BUILDS A PIECE WHEN ITS MATERIALS ARE IN. YOUR LOADOUT IS YOURS: IT FIGHTS WITH WHAT YOU WEAR.", 15, UITheme.TEXT_DIM))
 	# v0.7.12: what the pig (v0.8.2: or the chosen cat) wears against the ad, and PUT IT ON
 	var who := GameState.order_for_name(order_for)
 	var miss := GameState.order_missing({"ad": ad["id"], "for": order_for})
@@ -417,15 +413,6 @@ func _order(k: PanelKit, ad: Dictionary, col: Color) -> void:
 	row2.add_theme_constant_override("separation", 8)
 	k.add_child(row2)
 	row = row2
-	var lf := UITheme.button("LOOT FILTER FOR THIS BUILD")
-	lf.name = "LootFilter"
-	lf.custom_minimum_size = Vector2(0, 42)
-	lf.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	lf.add_theme_font_size_override("font_size", 15)
-	lf.clip_text = true
-	lf.tooltip_text = "Set the loot filter to keep this build's lanes from T%d up (plus set pieces, Malevolent parts and keystones, as always). Your filter changes only when you press this." % maxi(1, GameState.top_tier() - 1)
-	lf.pressed.connect(_on_filter.bind(ad["id"]))
-	row.add_child(lf)
 	if not GameState.eightball.is_empty():
 		# v0.9.38: WEAR marks this build (once ordered) as the one the 8-Ball dresses you for; AUTO-EQUIP is gone
 		var on_order: bool = GameState.orders().any(func(o): return String(o.get("ad", "")) == String(ad["id"]) and int(o.get("for", 0)) == 0)
@@ -492,12 +479,6 @@ func _on_craft(id: String) -> void:
 		Sfx.play("craft", -6.0)
 		GameState.notify.emit("Crafted for the %s: %s" % [ad["product"], ", ".join(PackedStringArray(made))], UITheme.GOOD)
 	_rebuild()
-
-
-func _on_filter(id: String) -> void:
-	if GameState.apply_ad_loot_filter(id):
-		Sfx.play("ui_click", -6.0)
-		GameState.notify.emit("Your runs and the 8-Ball's now use the filter %s (%s)" % [String(GameState.filter_use["mine"]), LootRules.filter_text(GameState.filter_for("mine"))], UITheme.ACCENT)
 
 
 # ----------------------------------------------------------------------- v0.8.8: custom orders

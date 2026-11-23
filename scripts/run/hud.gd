@@ -646,7 +646,10 @@ func _process(delta: float) -> void:
 	for k in run.ings:
 		ni += int(run.ings[k])
 	_ing_label.text = str(ni)
-	_crate_label.text = str(run.salvage.size())
+	var nn := 0                                    # v0.9.89: the crate counts the named materials won this run (it counted parts)
+	for nk in run.named:
+		nn += int(run.named[nk])
+	_crate_label.text = str(nn)
 	_loot_panel.position.x = _sw - 10.0 - _loot_panel.size.x
 	_update_wave_warn(th)
 	var extracting: bool = run.state == RunController.State.EXTRACTING
@@ -1004,7 +1007,7 @@ func show_result(r: Dictionary) -> void:
 	else:
 		_result_title.text = "ROASTED"
 		_result_title.add_theme_color_override("font_color", UITheme.BAD)
-		_result_sub.text = "Raw meat and salvage are gone. Some materials were lost. The smoker batch came out overcooked."
+		_result_sub.text = "Raw meat is gone. Some materials were lost. The smoker batch came out overcooked."
 	var dim := "[color=#a8977c]%s[/color]   "
 	var lines := []
 	lines.append(dim % "SURVIVED" + UITheme.time_text(r["time"]) + "     " + dim % "THREAT" + str(r["threat"]) + "     " + dim % "KILLS" + str(r["kills"]))
@@ -1026,25 +1029,6 @@ func show_result(r: Dictionary) -> void:
 		ni += int(r["ingredients"][k])
 	if ni > 0:
 		lines.append(dim % "INGREDIENTS" + "%d" % int(r.get("ingredients_banked", floor(ni * (1.0 - share)))))
-	var names: Array = r.get("salvage_names", [])
-	var filt: Dictionary = r.get("filtered", {})
-	if extracted and int(filt.get("n", 0)) > 0:
-		# v0.6.7: the loot filter scrapped some of it on the way home
-		var kept := names.duplicate()
-		for nm in r.get("filtered_names", []):
-			kept.erase(nm)
-		names = kept
-	if names.size() > 0:
-		# v0.7.5: a count by tier, not every part's name (a long haul pushed the leave button off screen)
-		var kept_items: Array = r.get("salvage", [])
-		if extracted and int(filt.get("n", 0)) > 0:
-			kept_items = kept_items.filter(func(it): return GameState.loot_keeps(it))
-		lines.append(dim % "SALVAGE" + salvage_summary(kept_items if not kept_items.is_empty() else r.get("salvage", []), names.size())
-			+ ("" if extracted else "  [color=%s](LOST)[/color]" % bad))
-	if extracted and int(filt.get("n", 0)) > 0:
-		lines.append(dim % (String(GameState.filter_for()["name"])) + "[color=#a8977c]scrapped %d for %s[/color]" % [int(filt["n"]), GameState.gains_text(filt).to_lower()])
-	if extracted and int(r.get("over_parts", 0)) > 0:     # v0.9.84: a kill drops KILL_PARTS_MAX parts at most
-		lines.append(dim % "OVER THE LIMIT" + "[color=#a8977c]%d more parts came home as scrap, for %s[/color]" % [int(r["over_parts"]), GameState.gains_text(r.get("over", {})).to_lower()])
 	if int(r.get("overflow", 0)) > 0:                     # v0.8.2: storage caps apply to run loot
 		lines.append(dim % "STORAGE FULL" + "[color=#a8977c]sold what didn't fit for %s (build the Shed and Pantry higher to keep more)[/color]" % UITheme.money(int(r["overflow"])))
 	if String(r.get("boosts", "")) != "":                 # v0.9.50: the cats' boosts
@@ -1076,6 +1060,14 @@ func show_result(r: Dictionary) -> void:
 		for nid in ids:
 			ns.append("[color=#%s]%d %s[/color]" % [RecipeDB.color(nid).to_html(false), int(nb.get(nid, 0)), RecipeDB.mat_name(nid).to_upper()])
 		lines.append(dim % "MATERIALS" + ", ".join(PackedStringArray(ns)) + ("" if extracted else "  [color=%s](THE REST LOST)[/color]" % bad))
+		# v0.9.89 (Next Steps Survey B2): how far they bring MY BUILD: a line a material it needs, then what can be built now
+		var mine: Array = GameState.my_build_haul(nb)
+		for m in mine:
+			lines.append(dim % "MY BUILD" + "[color=#%s]%s +%d[/color]  [color=#a8977c](%d OF %d)[/color]" % [RecipeDB.color(String(m["id"])).to_html(false),
+				String(m["name"]).to_upper(), int(m["got"]), int(m["have"]), int(m["need"])])
+		var ready: int = GameState.my_build_ready() if not GameState.my_build().is_empty() else 0
+		if ready > 0:
+			lines.append(dim % "MY BUILD" + "[color=%s]%d PIECE%s CAN BE BUILT OR RAISED NOW[/color]" % [good, ready, "" if ready == 1 else "S"])
 	if int(r.get("flux_banked", 0)) > 0:                   # v0.9.18: bosses drop Flux
 		lines.append(dim % "FAVOR" + "[color=%s]+%d[/color]  [color=#a8977c](the map's faction, from %d boss%s)[/color]" % [good, int(r["flux_banked"]) * Balance.FLUX_FAVOR + int(GameState.shop_bonus("flux")) * int(r["flux_banked"]), int(r.get("bosses", 0)), "" if int(r.get("bosses", 0)) == 1 else "es"])
 	var od: Dictionary = r.get("order", {})                # v0.7.12: the 8-Ball's order: locked, put on, matched
@@ -1115,9 +1107,6 @@ func show_result(r: Dictionary) -> void:
 		var eaten := int(r.get("remote_eaten", 0))
 		lines.append(dim % "SHOGGOTH" + "[color=#8fe06a]drove %d%% of the run, ate %d cut%s of meat%s[/color]" % [int(round(rshare * 100.0)), eaten, "" if eaten == 1 else "s",
 			("; it started the truck (%s)" % String(r.get("remote_called", ""))) if String(r.get("remote_called", "")) != "" else ""])
-	elif extracted and names.size() >= 6 and not LootRules.rules_of(GameState.filter_for("mine")).any(func(fr): return String(fr.get("act", "")) in ["scrap", "cap"]):
-		# v0.7.2: point at the loot filter when the stash is filling up
-		lines.append(dim % "TIP" + "[color=#a8977c]a loot filter (Loadout tab, or the 8-BALL tab) scraps what you don't want on the way home[/color]")
 	if r.get("blueprint", "") != "":
 		lines.append(dim % "BLUEPRINT" + "[color=%s]%s still%s[/color]" % [good if extracted else bad,
 			FuelDB.FUELS[r["blueprint"]]["name"], "" if extracted else " (LOST)"])
@@ -1162,35 +1151,3 @@ func _fit_result() -> void:
 	var h := _result_body.get_content_height()
 	_result_scroll.custom_minimum_size.y = minf(float(h), RESULT_MAX_H)
 
-
-## v0.7.5: "12 PARTS: 3 T3, 9 T2 · 2 SET PIECES · 1 KEYSTONE" (count = how many to name;
-## items = the parts, for the tiers).
-static func salvage_summary(items: Array, count := -1) -> String:
-	var n := count if count >= 0 else items.size()
-	var tiers := {}
-	var sets := 0
-	var keys := 0
-	var mal := 0
-	for it in items:
-		var t := GameState.item_tier(it)
-		tiers[t] = int(tiers.get(t, 0)) + 1
-		if GameState.item_set(it) != "":
-			sets += 1
-		if ItemDB.part_def(it["base"]).has("keystone"):
-			keys += 1
-		if int(it.get("quality", 0)) >= 4:
-			mal += 1
-	var tl := []
-	for t in range(4, -1, -1):
-		if tiers.has(t):
-			tl.append("%d T%d" % [int(tiers[t]), t])
-	var out := "%d part%s" % [n, "" if n == 1 else "s"]
-	if not tl.is_empty():
-		out += ": " + ", ".join(PackedStringArray(tl))
-	if sets > 0:
-		out += "  ·  %d set piece%s" % [sets, "" if sets == 1 else "s"]
-	if keys > 0:
-		out += "  ·  %d keystone%s" % [keys, "" if keys == 1 else "s"]
-	if mal > 0:
-		out += "  ·  %d Malevolent" % mal
-	return out

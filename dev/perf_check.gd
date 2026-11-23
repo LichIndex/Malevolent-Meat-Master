@@ -88,7 +88,6 @@ func _ready() -> void:
 	_t("crew_plan", 10, G.crew_plan)
 	_t("advance_time (the 1 s tick)", 20, G.advance_time)
 	_t("overseer_next", 20, G.overseer_next)
-	_t("unwanted_parts", 10, G.unwanted_parts)
 	_t("old_order_locks", 10, G.old_order_locks)
 	_t("release_order_locks", 10, G.release_order_locks)
 	# a minute of the Smokehouse with every hand at work (GameState._process at 60 fps)

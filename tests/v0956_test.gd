@@ -22,12 +22,11 @@ func _ready() -> void:
 	var v := String(ProjectSettings.get_setting("application/config/name")).get_slice(" v", 1).split(".")
 	check(v.size() == 3 and int(v[0]) * 10000 + int(v[1]) * 100 + int(v[2]) >= 956, "the build is v0.9.56 or later")
 	check(G.OLD_SAVES.any(func(e): return str(e[0]) == "v0.9.55"), "a v0.9.55 save is offered")
-	check(Wiki.markdown().contains("UI SIZE") and Wiki.markdown().contains("The rules are all there is"), "the guide has the window and the filters")
+	check(Wiki.markdown().contains("UI SIZE") and Wiki.markdown().contains("The loot filter is gone"), "the guide has the window (v0.9.89: and says the loot filter is gone)")
 	_scale()
 	_fit()
 	await _hub()
 	await _fight()
-	_filters()
 	Settings.test_screen = Vector2.ZERO
 	print("v0.9.56 checks: %d passed, %d failed" % [passed, failed])
 	get_tree().quit(1 if failed > 0 else 0)
@@ -117,10 +116,7 @@ func _hub() -> void:
 	hub.show_tab(hub.TAB_PRODUCTION)
 	await get_tree().process_frame
 	check(hub.production_tab._scene.size == Vector2(618, 600) and hub.production_tab._right.size.x > 372.0 + 500.0, "the yard's picture keeps its size; the panel beside it takes the room")
-	hub.show_tab(hub.TAB_AUTOMATION)
-	hub.auto_tab.show_page("filters")
-	await get_tree().process_frame
-	check(hub.auto_tab._filters.size.x > 700.0 and hub.auto_tab._filters._dsc.size.y > 800.0, "the 8-BALL tab's filter editor takes its place too")
+	# (v0.9.89: the 8-BALL tab's filter editor went with the loot filter)
 	# the settings row
 	var found := false
 	for o in hub.find_children("UiScale", "OptionButton", true, false):
@@ -161,57 +157,3 @@ func _part(base: String, quality := 1) -> Dictionary:
 	G.next_uid += 1
 	return it
 
-
-func _filters() -> void:
-	G.new_game()
-	var lane := String(ItemDB.lanes_for_slot("nozzle")[0])
-	var key := _part(String(ItemDB.KEYSTONES[ItemDB.KEYSTONES.keys()[0]]["part"]))
-	var t5 := _part(ItemDB.lane_part(lane, 5))
-	var junk := _part(ItemDB.lane_part(lane, 1))
-	# a filter with no rules keeps everything
-	var empty: String = G.add_filter(LootRules.new_filter("EMPTY"))
-	G.set_filter_use("mine", empty)
-	check(G.loot_keeps(junk) and G.loot_keeps(key) and LootRules.filter_text(G.filter_named(empty)).contains("keeps everything"), "a filter with no rules keeps everything")
-	# one rule: scrap anything. Nothing is kept behind it.
-	G.add_rule(empty, LootRules.scrap_rest())
-	check(not G.loot_keeps(junk) and not G.loot_keeps(key) and not G.loot_keeps(t5), "SCRAP: ANYTHING scraps everything: no keystone, exotic or T5 part is kept behind the rules")
-	check(not G.filter_named(empty).has("else") and not G.filter_named(empty).has("panel") and not G.my_filter().has("panel"), "a filter has no setting for the rest and no switches")
-	# a new rule goes at the bottom
-	var at: int = G.add_rule(empty, {"conds": [{"k": "keystone", "v": []}], "act": "keep"})
-	check(at == 1 and (G.filter_named(empty)["rules"] as Array).size() == 2 and not G.loot_keeps(key), "a new rule goes at the bottom (under SCRAP: ANYTHING it is never reached)")
-	G.move_rule(empty, 1, -1)
-	check(G.loot_keeps(key) and not G.loot_keeps(junk), "moved up, it keeps keystones")
-	# a rule with no conditions is a rule
-	check(LootRules.rule_text(LootRules.scrap_rest()) == "SCRAP: anything" and LootRules.is_scrap_rest(G.filter_named(empty)["rules"][1]), "a rule with no conditions reads SCRAP: anything")
-	# what no rule matches is kept
-	var only_scrap_t1: String = G.add_filter(LootRules.new_filter("NO T1", [LootRules.rule([LootRules.cond("tier", [1])], "scrap")]))
-	G.set_filter_use("mine", only_scrap_t1)
-	check(not G.loot_keeps(junk) and G.loot_keeps(t5) and G.loot_keeps(_part(ItemDB.lane_part(lane, 3))), "a part no rule matches is kept")
-	# ready-made filters: rules, with the old always-kept things as rules at the top
-	for id in LootRules.READY:
-		var f := LootRules.ready(id)
-		var texts := (f["rules"] as Array).map(func(r): return LootRules.rule_text(r))
-		check(not f.has("panel") and not f.has("else") and texts[0].contains("an order wants it") and texts.has("KEEP: any keystone") and texts.has("KEEP: any exotic") and texts.has("KEEP: T5")
-			and LootRules.is_scrap_rest(f["rules"][-1]), "ready-made %s: an order's wants, keystones, exotics and T5 as rules, ending in SCRAP: anything" % id)
-	# an older filter is written out
-	var old := LootRules.sanitize_filter({"name": "OLD", "rules": [{"conds": [{"k": "quality", "v": [4]}], "act": "lock"}], "else": "scrap"})
-	var ot := (old["rules"] as Array).map(func(r): return LootRules.rule_text(r))
-	check(ot == ["KEEP: any keystone", "KEEP: any exotic", "KEEP: T5", "KEEP AND LOCK: Malevolent", "SCRAP: anything"], "an older filter becomes rules that do what it did (%s)" % str(ot))
-	var again := LootRules.sanitize_filter(old)
-	check((again["rules"] as Array).size() == 5, "and is converted once")
-	var kept := LootRules.sanitize_filter({"name": "OLD2", "rules": [], "else": "keep"})
-	check((kept["rules"] as Array).size() == 3 and not LootRules.is_scrap_rest(kept["rules"][-1]), "one that kept the rest gets no scrap rule")
-	# an older save's switches
-	var d := {"mine": [{"conds": [{"k": "beh", "v": []}], "act": "mark", "mark": "red"}], "more": [], "use": {}}
-	G.loot_filter = G._sanitize_loot_filter({"on": true, "tiers": [3, 4], "keep_sets": true, "keep_mal": false, "qualities": [0, 1, 2, 3, 4], "slots": G.LOOT_SLOTS, "upgrades": false})
-	G._loot_rules_load(d)
-	var mt: Array = G.loot_rules_mine.map(func(r): return LootRules.rule_text(r))
-	check(mt[0] == "KEEP: any keystone" and mt[3].begins_with("KEEP AND MARK RED") and mt.has("KEEP: any set piece") and mt.has("KEEP: T3, T4") and mt[-1] == "SCRAP: anything",
-		"an older save's MY FILTER: its own rules, then its switches, written out (%s)" % str(mt))
-	check(not G.loot_keeps(_part(ItemDB.lane_part(lane, 2))) and G.loot_keeps(_part(ItemDB.lane_part(lane, 3))) and G.loot_keeps(key), "and it filters as it did")
-	var saved: Dictionary = JSON.parse_string(JSON.stringify(G._loot_rules_save()))
-	G._loot_rules_load(saved)
-	check(int(saved["v"]) == LootRules.VERSION and G.loot_rules_mine.map(func(r): return LootRules.rule_text(r)) == mt, "saved, it is loaded as it is (not converted again)")
-	# a new game
-	G.new_game()
-	check(G.my_filter_untouched() and LootRules.is_scrap_rest(G.loot_rules_mine[-1]) and G.loot_keeps(key), "a new game's MY FILTER is the starter rules")

@@ -124,7 +124,6 @@ func _parts_and_boosts() -> void:
 	check(int(G.run_boosts["meat"]) + int(G.run_boosts["salvage"]) == Balance.CAT_BOOST_CAP and String(full["kind"]) == "cash", "at %d a boost is paid in Sprinkles instead" % Balance.CAT_BOOST_CAP)
 	var d := String(WorldDB.DEST_ORDER[0])
 	n = G.stash.size()
-	G.set_filter_use("mine", "")
 	var res := {"dest": d, "extracted": true, "threat": 5, "salvage": [], "raw": {"ribs@1": [10, 2.0]}, "mats": {}}
 	G.bank_run(res)
 	check(String(res.get("boosts", "")) != "" and int(G.run_boosts["meat"]) == 0 and int(G.run_boosts["salvage"]) == 0, "the next run that gets out spends them")

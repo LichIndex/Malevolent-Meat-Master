@@ -8,6 +8,12 @@ extends Control
 var _res_labels := {}
 var _go: Button
 const GO_WIDTH := 260.0
+const GO_HEIGHT := 34.0
+const GO_LINE_WIDTH := 770.0         # v0.9.89: from the currencies' left edge to the FIGHT button's right
+const GO_LINE_FONT := 14
+const GO_LINE_Y := 36.0
+const GO_LINE_H := 20.0              # (to the tabs' top edge, at 56)
+var _go_line: Label
 var _tabs: TabContainer
 var _toasts: VBoxContainer
 var loadout_tab: LoadoutTab
@@ -65,7 +71,7 @@ func _ready() -> void:
 	title.position = Vector2(14, 12)
 	add_child(title)
 	var res := HBoxContainer.new()
-	res.position = Vector2(262, 14)
+	res.position = Vector2(262, 6)       # v0.9.89: 6 (was 14): the FIGHT button's line runs under the row
 	res.add_theme_constant_override("separation", 4)
 	add_child(res)
 	for id in ["cash", "scrap", "bits", "chem"]:
@@ -83,16 +89,27 @@ func _ready() -> void:
 		res.add_child(l)
 		_res_labels[id] = l
 	_go = UITheme.button("ENTER THE WASTES", "icon_flame")
-	_go.position = Vector2(1032.0 - GO_WIDTH, 6)   # v0.6.2: 772 / 260 (was 782 / 250); the shorter cash label makes room
-	_go.size = Vector2(GO_WIDTH, 44)
+	_go.position = Vector2(1032.0 - GO_WIDTH, 2)   # v0.6.2: 772 / 260 (was 782 / 250); the shorter cash label makes room
+	_go.size = Vector2(GO_WIDTH, GO_HEIGHT)        # v0.9.89: 34 high (was 44): the line of what the run is for sits under it
 	_go.clip_text = true
 	_go.pressed.connect(_go_pressed)
 	add_child(_go)
+	# v0.9.89 (Next Steps Survey B1): where the 8-Ball flies next and what for, one line under the button
+	_go_line = UITheme.label("", GO_LINE_FONT, UITheme.TEXT_DIM)
+	_go_line.name = "FightLine"
+	_go_line.position = Vector2(1032.0 - GO_LINE_WIDTH, GO_LINE_Y)
+	_go_line.size = Vector2(GO_LINE_WIDTH, GO_LINE_H)
+	_go_line.clip_contents = true
+	_go_line.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	_go_line.clip_text = true
+	_go_line.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	_go_line.mouse_filter = Control.MOUSE_FILTER_PASS
+	add_child(_go_line)
 	# v0.9.38: HOLD stops the 8-Ball's countdown (and FIGHT is then your own run) until you resume
 	_hold_btn = UITheme.button("HOLD 8-BALL")
 	_hold_btn.name = "HoldButton"
-	_hold_btn.position = Vector2(624, 10)
-	_hold_btn.size = Vector2(142, 36)
+	_hold_btn.position = Vector2(624, 2)
+	_hold_btn.size = Vector2(142, GO_HEIGHT)
 	_hold_btn.clip_text = true
 	_hold_btn.add_theme_font_size_override("font_size", 14)
 	_hold_btn.visible = false
@@ -222,8 +239,10 @@ func _fit() -> void:
 	_dy = maxf(0.0, s.y - 720.0)
 	if _tabs == null or cat_panel == null or guide_btn == null:
 		return
-	_go.position = Vector2(1032.0 - GO_WIDTH + _dx, 6)
-	_hold_btn.position = Vector2(624 + _dx, 10)
+	_go.position = Vector2(1032.0 - GO_WIDTH + _dx, 2)
+	_go_line.position = Vector2(1032.0 - GO_LINE_WIDTH + _dx, GO_LINE_Y)
+	_go_line.size = Vector2(GO_LINE_WIDTH, GO_LINE_H)
+	_hold_btn.position = Vector2(624 + _dx, 2)
 	_tabs.size = Vector2(1024 + _dx, 656 + _dy)
 	cat_panel.position = Vector2(1040 + _dx, 8)
 	cat_panel.size = Vector2(232, 704 + _dy)
@@ -299,7 +318,7 @@ func _refresh_tabs() -> void:
 	if nxt != "":
 		var hint: Array = GameState.TAB_HINTS.get(nxt, ["", ""])
 		_first_hour.text = String(hint[0])
-		_first_hour.tooltip_text = String(hint[1]) + "\n\nThe Smokehouse's tabs open in order with what you do: CRAFT at your first salvage, PRODUCTION at your first raw meat, REFINE at your first Mutated part, CREW at your first hire, the SHOWROOM at threat 6, 8-BALL with the 8-Ball."
+		_first_hour.tooltip_text = String(hint[1]) + "\n\nThe Smokehouse's tabs open in order with what you do: CRAFT at your first run that gets out, PRODUCTION at your first raw meat, REFINE at threat %d or your first Mutated part, CREW at your first hire, the SHOWROOM at threat 6, 8-BALL with the 8-Ball." % int(Balance.TIER_UNLOCK[2])
 		var bar := _tabs.get_tab_bar()
 		var right := 0.0
 		for i in _tabs.get_tab_count():
@@ -444,6 +463,18 @@ func _refresh() -> void:
 	if _go.text != go_text:
 		_go.text = go_text
 		UITheme.fit_button_text(_go, GO_WIDTH, UITheme.SIZE_NORMAL, 11)
+	# v0.9.89 (B1): the line under it. A Gauntlet run is its own thing, and a message from the 8-Ball is on the button.
+	var line := "" if GameState.gauntlet_armed else GameState.fight_line()
+	if _go_line.text != line:
+		_go_line.text = line
+		var font := _go_line.get_theme_font("font")
+		var fs := GO_LINE_FONT
+		while fs > 11 and font.get_string_size(line, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x > GO_LINE_WIDTH:
+			fs -= 1
+		_go_line.add_theme_font_size_override("font_size", fs)
+		_go_line.size = Vector2(GO_LINE_WIDTH, GO_LINE_H)      # (a Label grows with its font and does not shrink back: it would lie over the tabs)
+		_go_line.tooltip_text = "" if line == "" else "%s\n%s" % [line, "Where the 8-Ball flies next, and what for." if GameState.eightball_on()
+			else "The 8-Ball is off: this is where it would fly, and what for."]
 
 
 ## v0.7.0: a toast for every cat back from a trip (also ones that came home while the game
@@ -500,19 +531,6 @@ func _welcome() -> void:
 		toast("Last run: extracted %d raw cuts. Sauce them in the Kitchen before they spoil." % cuts, UITheme.GOOD)
 		if r.get("blueprint", "") != "":
 			toast("Blueprint found: " + String(FuelDB.FUELS[r["blueprint"]]["still"]) + ". Build it in Production.", UITheme.ACCENT)
-		var unknown := {}
-		for it in r.get("salvage", []):
-			var pd := ItemDB.part_def(String(it.get("base", "")))
-			if pd.has("keystone"):
-				toast("Keystone found: %s! It's in your stash." % pd["name"], Color("ff5a2a"))
-			var ln := GameState.item_lane(it)
-			if ln != "" and not GameState.lane_blueprints.has(ln):
-				unknown[ln] = true
-		if not unknown.is_empty():
-			var names := []
-			for ln in unknown:
-				names.append(ItemDB.ARCHETYPES[ln]["name"])
-			toast("New lanes in your salvage (%s). Scrap one to learn its blueprint." % ", ".join(PackedStringArray(names)), UITheme.ACCENT)
 	else:
 		toast("Last run: roasted at threat %d. Lost %d%% of the materials; the smoker load came out overcooked." % [int(r.get("threat", 0)), int(round(float(r.get("lost_share", 0.0)) * 100))], UITheme.BAD)
 

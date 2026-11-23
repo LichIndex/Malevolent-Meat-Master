@@ -67,29 +67,21 @@ Each is built with its own test file and the full suite kept green (old tests fo
 - Crew: `_crew_drop`, WorldDB.CATS / CREW_PERKS / CREW_TRAITS.
 - Map: `scripts/ui/map_tab.gd`. Run summary: `scripts/run/hud.gd` (the result screen).
 
-## Progress (23 November, released as v0.9.88)
+## Progress (23 November, v0.9.89)
 
-- [x] 1 materials and drops: RecipeDB, `GameState.named`, a run's drops (`_drop_named`), banking, the result
-  screen's MATERIALS line. `Balance.PART_DROPS = 0` gates crates, the boss's keystone and a cat's salvage
-  (1 = the old rules, for the tests of what is still to be taken out).
-- [x] 2 recipes: `step_cost`, `build_cost`, `craft_cost`, `set_piece_cost`, keystones built, BUILD NEXT TIER,
-  chosen mutations, boss marks (`bmark`), greater rolls from Black Ichor, scrap returns half. Every lane known
-  from the start (`_starter_lanes`, Recipe Survey D5).
-  Still to do: a Workbench list to build keystones by hand; the set piece card's text.
-- [~] 3 the bill of materials: `ad_bill`, `ad_needs`, `cost_needs`, `need_dest`, `needs_by_place`; a build's plan
-  lists the materials it lacks; the 8-Ball flies for the first; its craft plan builds, builds the keystone,
-  raises a tier at a time, names its mutations. The Map's place panel (`_materials_here`). The 8-Ball's
-  A KEYSTONE instruction farms and builds (`key_craft`); A PART HUNT is blocked with a reason.
-  Still to do: marks on the Map's pins; the FIGHT button's line; the run summary's "how far"; BRING TO TOP
-  with materials short.
-- [ ] 4 what goes: the loot filter (state, rules, UI), ONLY UPGRADES, six parts a kill, one copy, stash-full
-  scrapping, the drop queue, the stash cap, salvage tables, targeted-loot picks (the Map hides them already).
-- [x] 5 the crew: trips bring named materials by the hour (`crew_named_rates`, `crew_haul(..., hours)`), coats and
-  the Scrounger rewritten, cats hold 34 at the top, strays' gifts (`WorldDB.CATS`: mutant, place, trophy), the
-  Cinder cat's offers, the MATERIAL boost.
-- [x] 6 places levelled (WorldDB growth; flown: `bal0988.py level`, `lab_lev`).
-- [~] 7 old saves: every lane known, CRAFT FOR THE ORDERS on once, a note. Still to do: filter rules and keep
-  lists dropped on load (with compartment 4).
-- [~] 8 the guide (Starting out > Materials and recipes, and the stale lines of ten sections), the Showroom's ads
-  regenerated (`make_ads.py`, `builds0988.json`: Bandolier Thermite's kit, the lab figures flown again), tests.
-  Still to do: unattended careers and `RecipeDB.SCALE`; the rest of the guide's old pages; the score's refit.
+- [x] 1 materials and drops (v0.9.88).
+- [x] 2 recipes (v0.9.88). v0.9.89: CRAFT > KEYSTONES builds a keystone by hand; the set piece card says what its
+  pieces are built with.
+- [x] 3 the bill of materials (v0.9.88: `ad_bill`, `ad_needs`, `cost_needs`, `need_dest`, `needs_by_place`).
+  v0.9.89: the FIGHT button's line (`fight_line`), the Map's marks (`my_build_places`), the run summary's
+  "how far" (`my_build_haul`, `my_build_ready`), CRAFT > MATERIALS (`material_demand`).
+- [x] 4 what goes (v0.9.89): the loot filter (state, rules, UI), the drop queue, six parts a kill, stash-full
+  scrapping and the stash stop, the targeted pick, A PART HUNT, the drop chances, an order's drop floor.
+  `LootRules` is `PartTests`. `random_salvage` and its kin stay as part makers for tests and dev tools.
+- [x] 5 the crew (v0.9.88).
+- [x] 6 places levelled (v0.9.88).
+- [x] 7 old saves: every lane known, a note (v0.9.88); filters, saved searches and marks dropped on load with a
+  note (v0.9.89).
+- [~] 8 the guide's old pages rewritten (v0.9.89). MY BUILD first, then the next build down the list (C2).
+  Still to do: unattended careers on v0.9.87 and on the new build, and `RecipeDB.SCALE` from them (C1); the
+  score's refit on six seeds.

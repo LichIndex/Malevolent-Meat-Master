@@ -1,8 +1,9 @@
 class_name RunController
 extends Node2D
 ## One trip to a destination. Mutants grow health/armor/shields at the
-## destination's rates. Kills drop raw meat, materials, ingredients and
-## salvage; the truck's smoker cooks last run's sauced meat while you survive.
+## destination's rates. Kills drop raw meat, materials, ingredients and the
+## named materials the Workbench builds with (v0.9.88: no parts); the truck's smoker
+## cooks last run's sauced meat while you survive.
 
 enum State { RUNNING, EXTRACTING, EXTRACTED, DEAD }
 
@@ -83,10 +84,6 @@ var ings := {}
 var exo := {}                        # v0.7.8: exotic materials (at their own destinations)
 var named := {}                      # v0.9.88: named materials won this run (RecipeDB ids -> count)
 var _place_due := -1.0               # v0.9.88: the threat at which the next elite killed carries the place's material
-var salvage: Array = []
-var salvage_over: Array = []          # v0.9.84: sample parts over a kill's limit (each with "stands"), scrapped at the truck
-var over_parts := 0                   # how many parts those stand for
-var _drop_queue: Array = []           # v0.9.84: an elite's extra parts, made a few a frame (_drain_drops)
 var blueprint := ""
 var bp_info := {}
 var smoker_total := 0
@@ -435,8 +432,6 @@ func field_at(screen: Vector2) -> Vector2:
 func _process(delta: float) -> void:
 	if not sim:
 		_update_shake(delta)
-	if not _drop_queue.is_empty():
-		_drain_drops(Balance.FRAME_DROP_WORK)     # v0.9.84
 	if truck_rail != null and truck != null:            # v0.9.63: the deck's rail goes wherever the truck goes (it stayed behind when the truck left)
 		truck_rail.position = truck.position
 		truck_rail.offset = _rail_off + (truck.offset - _truck_off)
@@ -1428,7 +1423,7 @@ func _drop_loot(e: Enemy, center: Vector2, killer := -1) -> void:
 				exo[xm] = int(exo.get(xm, 0)) + xn
 				_num(center + Vector2(0, 40), "+%d %s" % [xn, String(ExoticDB.MATERIALS[xm]["name"]).to_upper()], Color(ExoticDB.MATERIALS[xm]["color"]), 20, 1.1, 25.0)
 	_drop_named(e, center, lm * drops_mult)
-	# v0.9.3: a boss's hoard: a pile of the map's exotic material (from any threat) and maybe a keystone
+	# v0.9.3: a boss's hoard: a pile of the map's exotic material (from any threat)
 	if e.boss:
 		var mats := BossDB.materials(dest_id)
 		if not mats.is_empty():
@@ -1436,12 +1431,7 @@ func _drop_loot(e: Enemy, center: Vector2, killer := -1) -> void:
 			var xn := BossDB.material_count(threat_level)
 			exo[xm] = int(exo.get(xm, 0)) + xn
 			_num(center + Vector2(0, 60), "+%d %s" % [xn, String(ExoticDB.MATERIALS[xm]["name"]).to_upper()], Color(ExoticDB.MATERIALS[xm]["color"]), 24, 1.6, 25.0)
-		if Balance.PART_DROPS > 0 and rng.randf() < Balance.BOSS_KEYSTONE_CHANCE:
-			var kit := GameState.random_keystone(threat_level)
-			if not kit.is_empty():
-				salvage.append(kit)
-				_feed("KEYSTONE: " + GameState.item_name(kit).to_upper(), GameState.item_color(kit))
-	# v0.9.39 (Whole Hog 3): an elite's or a boss's second hoard: its materials, exotic material, Chemicals and gear again
+	# v0.9.39 (Whole Hog 3): an elite's or a boss's second hoard: its materials, exotic material and Chemicals again
 	if set_rules.on("wh_hoard") and e.elite and not _hoarding:
 		_hoarding = true
 		set_rules._count("hoard")
@@ -1451,105 +1441,6 @@ func _drop_loot(e: Enemy, center: Vector2, killer := -1) -> void:
 		raw = raw0                                   # (the hoard is gear and materials; the meat isn't doubled)
 		fried = fried0
 		_hoarding = false
-	# salvage + set pieces (v0.9.88: nothing drops a part; Balance.PART_DROPS is the old rule, for the tests that still read it)
-	if Balance.PART_DROPS <= 0:
-		return
-	var it := {}
-	var qb := _quality_bonus()
-	var elite_drop := e.elite and (taper >= 1.0 or rng.randf() < taper)
-	var crate := elite_drop or rng.randf() < minf(Balance.SALVAGE_CHANCE_MAX, Balance.SALVAGE_DROP_CHANCE + Balance.SALVAGE_CHANCE_PER_THREAT * threat) * drops_mult * taper * lm
-	if crate and rng.randf() < GameState.keystone_chance(threat_level) * (3.0 if e.elite else 1.0):
-		it = GameState.random_keystone(threat_level)
-	if it.is_empty() and elite_drop:
-		if rng.randf() < minf(0.95, Balance.ELITE_SET_CHANCE * drops_mult):
-			it = GameState.random_set_piece(dest_id, threat, qb)
-		else:
-			it = GameState.random_salvage(threat + 2.0, qb, dest_id)
-	elif it.is_empty() and crate:
-		if rng.randf() < Balance.SET_CRATE_CHANCE * drops_mult:
-			it = GameState.random_set_piece(dest_id, threat, qb)
-		else:
-			it = GameState.random_salvage(threat, qb, dest_id)
-	if not it.is_empty():
-		salvage.append(it)
-		_fly_pickup("pickup_crate", 0, center)
-		var is_set := GameState.item_set(it) != ""
-		var is_key := ItemDB.part_def(it["base"]).has("keystone")
-		# v0.9.63: every part and crate that drops is a line in the RAW CUTS window's feed
-		var keeps := GameState.loot_keeps(it)    # (asked once: v0.9.84)
-		_feed(("FILTERED: " if not keeps else "") + GameState.item_name(it).to_upper(), UITheme.TEXT_DIM if not keeps else GameState.item_color(it))
-		if not keeps:                          # v0.6.7: the loot filter will scrap it on the way home
-			_banner("FILTERED: " + GameState.item_name(it).to_upper(), UITheme.TEXT_DIM, 1.0)
-		else:
-			_banner(("KEYSTONE: " if is_key else "SET PIECE: " if is_set else "SALVAGE: ") + GameState.item_name(it).to_upper(),
-				Color("ff5a2a") if is_key else GameState.item_color(it), 2.4 if is_key else 1.6)
-		_sfx("crate", -4.0, 0.0)
-	# v0.9.63: an elite that stands for more than one (ELITE_SHARE_MAX) drops the others' crates too
-	# v0.9.84: KILL_PARTS_MAX parts a kill at most; the rest comes home as scrap (salvage_over)
-	# The extra parts and the samples are made a few a frame (_drain_drops: FRAME_DROP_WORK), so a frame in which
-	# many elites fall does no more of this work than any other.
-	if elite_drop and lm > 1.0:
-		var more := lm - 1.0
-		var n_more := int(floor(more)) + (1 if rng.randf() < more - floor(more) else 0)
-		var as_parts := mini(n_more, maxi(0, Balance.KILL_PARTS_MAX - (0 if it.is_empty() else 1)))
-		var over := n_more - as_parts
-		var n_s := mini(over, Balance.KILL_OVER_SAMPLES)
-		if as_parts + n_s > 0:
-			# (each sample stands for over / n_s parts)
-			_drop_queue.append({"parts": as_parts, "samples": n_s, "stands": (float(over) / float(n_s)) if n_s > 0 else 0.0, "qb": qb, "dm": drops_mult, "threat": threat})
-		if over > 0:
-			over_parts += over
-			_feed("OVER THE LIMIT: %d PARTS AS SCRAP" % over_parts, UITheme.TEXT_DIM, "over")
-		if sim:
-			_drain_drops(1 << 30)                  # (a lab run has no frames to spread them over)
-
-
-## One of an elite's extra parts (v0.9.63: a set piece most of the time, else salvage two levels up).
-func _elite_part(qb: float, drops_mult: float, at := -1.0) -> Dictionary:
-	var th := threat if at < 0.0 else at
-	if rng.randf() < minf(0.95, Balance.ELITE_SET_CHANCE * drops_mult):
-		return GameState.random_set_piece(dest_id, th, qb)
-	return GameState.random_salvage(th + 2.0, qb, dest_id)
-
-
-## v0.9.84: the work one frame may do for drops. Makes up to `budget` of the parts and samples that wait
-## (an elite's extra parts first, then the samples that stand for what was over its limit). Returns how many.
-func _drain_drops(budget: int) -> int:
-	var made := 0
-	while made < budget and not _drop_queue.is_empty():
-		var q: Dictionary = _drop_queue[0]
-		if int(q["parts"]) > 0:
-			q["parts"] = int(q["parts"]) - 1
-			made += 1
-			var x := _elite_part(float(q["qb"]), float(q["dm"]), float(q["threat"]))
-			if not x.is_empty():
-				salvage.append(x)
-				var keeps_x := GameState.loot_keeps(x)
-				_feed(("FILTERED: " if not keeps_x else "") + GameState.item_name(x).to_upper(), UITheme.TEXT_DIM if not keeps_x else GameState.item_color(x))
-		elif int(q["samples"]) > 0:
-			q["samples"] = int(q["samples"]) - 1
-			made += 1
-			var x := _elite_part(float(q["qb"]), float(q["dm"]), float(q["threat"]))
-			if not x.is_empty():
-				x["stands"] = float(q["stands"])       # this sample stands for that many parts
-				salvage_over.append(x)
-		else:
-			_drop_queue.pop_front()
-	return made
-
-
-## The run is over: what still waits is made now, up to FINISH_DROP_WORK; past that (a queue that long means
-## elites fell faster than any run has seen) the parts left over are counted onto the samples as scrap.
-func _flush_drops() -> void:
-	_drain_drops(Balance.FINISH_DROP_WORK)
-	var left := 0.0
-	for q in _drop_queue:
-		left += float(int(q["parts"])) + float(int(q["samples"])) * float(q["stands"])
-		over_parts += int(q["parts"])
-	_drop_queue.clear()
-	if left > 0.0 and not salvage_over.is_empty():
-		for x in salvage_over:
-			x["stands"] = float(x.get("stands", 1.0)) + left / float(salvage_over.size())
 
 
 func _pick_weighted(w: Dictionary) -> String:
@@ -1739,13 +1630,6 @@ func _add_mutator(id: String, chosen := false) -> void:
 		_banner("INFESTED: " + String(m["name"]).to_upper(), Color("c070ff"), 2.0)
 
 
-func _quality_bonus() -> float:
-	var q := 0.0
-	for id in mutators:
-		q += float(EndgameDB.MUTATORS[id]["quality_bonus"])
-	return q
-
-
 func _mutagen_mult() -> float:
 	var m := 1.0
 	for id in mutators:
@@ -1926,9 +1810,9 @@ func _puff(at: Vector2, strength: float) -> void:
 
 func _extraction_complete() -> void:
 	state = State.EXTRACTED
-	if set_rules.on("wh_tail"):              # v0.9.39 (Whole Hog 4): a crate for every boss killed, the run's tier at a better quality
+	if set_rules.on("wh_tail"):              # v0.9.39 (Whole Hog 4): v0.9.89: one more of the place's trophy for every boss killed (it was a crate)
 		for i in boss_kills:
-			salvage.append(GameState.random_salvage(threat, _quality_bonus() + 2.0, dest_id))      # (the run's tier, a better quality)
+			_win_named(RecipeDB.trophy_id(dest_id), 1)
 			set_rules._count("tail")
 	player.thrower.stop()
 	if sim:
@@ -1975,14 +1859,11 @@ func _finish(extracted: bool) -> void:
 	_finished = true
 	if not sim:
 		Sfx.set_flame(false)
-	_flush_drops()                               # v0.9.84
 	var result := {
 		"extracted": extracted, "time": elapsed - start_elapsed, "threat": threat_level, "kills": kills, "dest": dest_id,
 		"cond": cond.duplicate(),                                                                             # v0.9.34
 		"start_threat": start_threat, "eightball": GameState.eightball_on() and eb_run,                                  # v0.7.7
 		"raw": raw.duplicate(true), "raw_count": raw_count(), "mats": mats.duplicate(), "ingredients": ings.duplicate(),
-		"salvage": salvage.duplicate(), "salvage_names": salvage.map(func(it): return GameState.item_name(it)),
-		"salvage_over": salvage_over.duplicate(), "over_parts": over_parts,
 		"blueprint": blueprint, "cook_frac": cook_frac(), "smoker_total": smoker_total,
 		"fried": fried.duplicate(true), "mutagen": mutagen, "mutators": mutators.duplicate(), "gauntlet": gauntlet,
 		"fuel_units": player.thrower.units_by_fuel(), "loadout_code": GameState.build_code(),

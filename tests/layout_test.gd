@@ -441,8 +441,6 @@ func _hub_screens() -> void:
 	await _audit("Loadout, a keystone", hub)
 	lt._select({"kind": "tank", "mount": 0})
 	await _audit("Loadout, a tank", hub)
-	lt.show_loot_filter()
-	await _audit("Loadout, the loot filter", hub)
 	# CRAFT: every page
 	hub.show_tab(hub.TAB_CRAFT)
 	for p in CraftTab.PAGES:
@@ -601,8 +599,8 @@ func _run_screens() -> void:
 	# a big haul, so the result screen has the most to list
 	run.kills = 1234
 	run.elite_kills = 56
-	for i in 12:
-		run.salvage.append(GameState.make_item(ItemDB.lane_part(ItemDB.ARCHETYPES.keys()[i], 4), 1 + i % 4, []))
+	for id in RecipeDB.all_ids().slice(0, 12):       # (v0.9.89: materials by name; it listed twelve dropped parts)
+		run.named[id] = 40
 	for m in run.mats:
 		run.mats[m] = 9999.0
 	run._finish(true)

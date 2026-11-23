@@ -135,7 +135,7 @@ const MECHANICS := {
 	"om_wind": {"label": "Second Wind", "desc": "Oven Mitts: once a run a killing hit leaves the pig at this much health with full armor, and lights everything near the truck."},
 	"wh_mats": {"label": "Every kill's materials", "desc": "Whole Hog: every kill drops its materials. 1 = on."},
 	"wh_hoard": {"label": "Second hoard", "desc": "Whole Hog: an elite or a boss drops its hoard twice (not its meat). 1 = on."},
-	"wh_tail": {"label": "Nose to Tail", "desc": "Whole Hog: a run that gets out brings one more crate for every boss killed. 1 = on."},
+	"wh_tail": {"label": "Nose to Tail", "desc": "Whole Hog: a run that gets out brings one more of the place's trophy for every boss killed (v0.9.89; a crate, while parts dropped). 1 = on."},
 	"lc_meat": {"label": "Horn window meat", "desc": "Last Call: what a kill in the horn's window pays, as a multiple (3 without the set)."},
 	"lc_window": {"label": "Horn window", "desc": "Last Call: seconds before the truck that the horn sounds (10 without the set)."},
 	"lc_noheat": {"label": "Cold engine", "desc": "Last Call: the gun makes no heat while the engine is catching. 1 = on."},

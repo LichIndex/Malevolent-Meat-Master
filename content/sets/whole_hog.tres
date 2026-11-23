@@ -18,7 +18,7 @@ wh_hoard = 1.0
 
 [sub_resource type="Resource" id="Bonus_4"]
 script = ExtResource("1_bonus")
-text = "NOSE TO TAIL: a run that gets out brings one more crate for every boss killed, at a better quality"
+text = "NOSE TO TAIL: a run that gets out brings one more of the place's trophy for every boss killed"
 wh_tail = 1.0
 
 [sub_resource type="Resource" id="Piece_line"]

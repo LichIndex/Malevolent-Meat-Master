@@ -90,8 +90,8 @@ func _ready() -> void:
 	check(G.named_count("mut_hulk") == 7 and G.named_count("tro@armor") == 3, "the store is saved with the truck")
 
 	# ---- what a run drops
-	check(Balance.PART_DROPS == 0, "nothing drops a part")
 	var run: RunController = await _run("rust_flats")
+	check(not ("salvage" in run) and not ("_drop_queue" in run), "nothing drops a part: a run has no salvage and no drop queue")
 	run.rng.seed = 11
 	run.threat = 12.0
 	run.threat_level = 12
@@ -167,11 +167,11 @@ func _ready() -> void:
 	check(not run.named.has("tro_rust_flats"), "Whole Hog's second hoard is not a second trophy")
 	# the run's result carries them, and no parts
 	run.named = {"mut_hulk": 9, "plc_rust_flats": 3, "tro_rust_flats": 1}
-	run.salvage.clear()
+	var stash_before_kills: int = G.stash.size()
 	run.rng.seed = 13
 	for i in 300:
 		run._drop_loot(elite, Vector2.ZERO, 0)
-	check(run.salvage.is_empty(), "three hundred elite kills drop no part")
+	check(G.stash.size() == stash_before_kills, "three hundred elite kills drop no part")
 	run.queue_free()
 	await get_tree().process_frame
 
@@ -429,7 +429,7 @@ func _crew() -> void:
 	for k in nm:
 		if String(k).begins_with("mut_"):
 			muts += int(nm[k])
-	check((h["salvage"] as Array).is_empty(), "a cat brings no parts home")
+	check(not h.has("salvage"), "a cat brings no parts home")
 	check(int(nm.get("plc_rust_flats", 0)) == 8 and muts == 24 and not nm.has("tro_rust_flats") and not nm.has(RecipeDB.RARE),
 		"eight hours at Rust Flats: 8 Baron's Rivets and 24 mutant materials, no trophy, no Black Ichor (%s)" % str(nm))
 	check(nm.keys().all(func(k): return not String(k).begins_with("mut_") or EnemyDB.TYPES.has(String(k).trim_prefix("mut_"))), "the mutant materials are of mutants that live there")
@@ -527,7 +527,6 @@ func _rest() -> void:
 	# an old save's first load: the 8-Ball builds, and a note says what changed
 	G.new_game()
 	G.hire_eightball()
-	G.set_eightball_craft(false)
 	G.autosave = true
 	G.save_game()
 	G.autosave = false
@@ -535,18 +534,23 @@ func _rest() -> void:
 	var d: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(path))
 	d.erase("named")
 	d["lane_blueprints"] = ["gusher"]
+	d["loot_rules"] = {"mine": [], "more": [], "use": {}}      # (as a save from before v0.9.89 holds them)
+	d["eightball"]["orders"].append({"kind": "hunt", "conds": [{"k": "tier", "v": [4]}], "count": 2})
 	var f := FileAccess.open(path, FileAccess.WRITE)
 	f.store_string(JSON.stringify(d))
 	f.close()
 	G.load_game()
-	check(bool(G.eightball.get("craft", false)) and G.load_notes.any(func(n): return String(n).contains("no part drops any more")), "a save from before: CRAFT FOR THE ORDERS comes on once, and a note says what changed")
+	check(G.load_notes.any(func(n): return String(n).contains("No part drops any more")) and G.load_notes.any(func(n): return String(n).contains("The loot filter is gone")),
+		"a save from before: one note says no part drops, one that the loot filter and its rules are gone")
 	check(G.lane_blueprints.size() == ItemDB.ARCHETYPES.size(), "and it knows every lane")
-	G.set_eightball_craft(false)
+	check(not G.goals().any(func(g): return String(g.get("kind", "")) == "hunt") and not G.eightball.has("craft") and not G.eightball.has("stash_max"), "its part hunt is dropped, and the 8-Ball has no craft switch or stash stop")
 	G.autosave = true
 	G.save_game()
 	G.autosave = false
+	var d2: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(path))
+	check(not d2.has("loot_rules") and not d2.has("loot_filter") and not d2.has("target_pick"), "and the save it writes holds no filter")
 	G.load_game()
-	check(not bool(G.eightball.get("craft", true)) and not G.load_notes.any(func(n): return String(n).contains("no part drops any more")), "after that the switch is yours, and the note is not said again")
+	check(not G.load_notes.any(func(n): return String(n).contains("No part drops any more") or String(n).contains("The loot filter is gone")), "neither note is said again")
 
 	# the 8-Ball's A KEYSTONE instruction: it farms what the recipe lacks, then the hands build it; a part hunt is blocked
 	G.new_game()
@@ -569,8 +573,7 @@ func _rest() -> void:
 	var said: String = G._goal_act(kp)
 	check(said.begins_with("built ") and G.stash.any(func(x): return String(ItemDB.part_def(x["base"]).get("keystone", "")) == "flashpoint") and G.goal_done(kg) if G.has_method("goal_done") else G._owns_keystone("flashpoint"),
 		"and the hands build it (%s)" % said)
-	var hunt: Dictionary = G.goal_plan({"kind": "hunt", "count": 3, "conds": [], "got": 0, "dest": ""})
-	check(String(hunt.get("blocked", "")).contains("no part drops any more"), "a part hunt says there is nothing to hunt")
+	check(not G.add_goal({"kind": "hunt", "count": 3, "conds": [PartTests.cond("tier", [4])]}), "a part hunt is no longer an instruction (v0.9.89)")
 
 	# the Map's place panel: what drops here, what the truck holds, what the builds on the list need from here
 	G.new_game()

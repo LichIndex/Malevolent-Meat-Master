@@ -226,16 +226,6 @@ const ALIVE_CAP := 20                   # ordinary mutants alive at once
 const TOUGH_LEVELS := 12.0              # TOUGH_PER_THREAT stops adding here (the old crowd stopped growing here too)
 const BITE_WINDUP := 0.5                # a mutant stands at the truck this long before its first bite
 const HORN_WAVE := 8                    # the horn's wave: twice the cap, all at once
-## v0.9.84: one kill drops at most this many parts. What an elite's loot weight says is over that comes
-## home as scrap: up to KILL_OVER_SAMPLES sample parts are made, each standing for its share of the rest,
-## and scrapped at the truck (materials and favor, the overflow sold). In the v0.9.83 logs one elite
-## dropped 3,011 parts and the game stood still for a minute.
-const KILL_PARTS_MAX := 6
-const KILL_OVER_SAMPLES := 8
-## The work one frame may do for drops: an elite's extra parts and its samples are made this many a frame
-## (the kill's own part drops at once). FINISH_DROP_WORK: what the end of a run may still make of them.
-const FRAME_DROP_WORK := 6
-const FINISH_DROP_WORK := 240
 const ELITE_SHARE_MAX := 0.4            # at most this share of a wave's mutants are elites (the rest of their loot rides on the ones that are)
 const MAX_ENEMIES := 240                # (a safety stop for summons and splits; waves stop at ALIVE_CAP)
 const ROSTER_LEAN_THREAT_SHIFT := 2     # a destination's favoured mutants show up 2 levels early
@@ -330,19 +320,14 @@ static var OVERFLOW_ING_PRICE := 1.0           # ...and each ingredient
 const INGREDIENT_DROP_CHANCE := 0.12
 
 # ======================================================================= loot / elites / sets
-## v0.9.88, the loot overhaul: nothing drops a part (a run's crates, a boss's hoard, the crew, strays). 1 is the
-## rule before it, kept only for the tests of what is being taken out; it goes when they do.
-static var PART_DROPS := 0
-static var SALVAGE_DROP_CHANCE := 0.010
-static var SALVAGE_CHANCE_PER_THREAT := 0.001
-static var SALVAGE_CHANCE_MAX := 0.03
+## v0.9.89: no part drops (v0.9.88), so the salvage chances are gone. This one is what a part made for a test or
+## a dev tool rolls its quality by (GameState.random_salvage and its kin).
 static var SALVAGE_QUALITY_PER_THREAT := 0.2
-## v0.4: gear drops (salvage crates, set pieces, keystones, elite Mutagen) taper off
-## past this threat, x GEAR_TAPER_PER_LEVEL per level, because kills per minute
-## explode at the top end. Materials, meat and ingredients are not tapered.
+## v0.4: elite Chemicals taper off past this threat, x GEAR_TAPER_PER_LEVEL per level, because kills per minute
+## explode at the top end (it tapered salvage crates, set pieces and keystones too, while those dropped).
+## Materials, meat and ingredients are not tapered.
 static var GEAR_TAPER_FROM := 6.0
 static var GEAR_TAPER_PER_LEVEL := 0.88
-static var SET_CRATE_CHANCE := 0.05
 const SCRAP_MAT_REFUND := 0.5           # scrapping a part returns half its crafting materials (x quality)...
 const SCRAP_METAL_BASE := 1             # ...plus Scrap Metal: 1 + 2 per tier. Never Energy Sprinkles.
 const SCRAP_METAL_PER_TIER := 2
@@ -382,7 +367,6 @@ const BOSS_SPEED_MULT := 0.55
 const BOSS_SIZE := 1.9                  # sprite, height and radius
 const BOSS_HIT := 1                     # v0.9.63: a boss bites like any mutant: a heart a turn on the one bite clock (it was 3 every 2.5 s)
 const BOSS_MATERIALS := 4               # exotic material: 4, +1 every 4 threat levels
-const BOSS_KEYSTONE_CHANCE := 0.5
 # v0.9.4: FUEL REACTIONS (RunReactions). A stack of one fuel landing on a mutant burning with
 # another sets off the burning fuel's reaction, when the landing fuel isn't the last one that landed
 # there. REACT_CD: the least time between two of the same reaction on one mutant. The numbers below
@@ -412,10 +396,9 @@ static var TAR_EXTEND := 0.5            # ...this much longer
 static var ARC_SHARE := 0.5             # Ion + Rad: a jolt carries this share of the Rad stacks...
 static var ARC_REACH := 170.0           # ...to the nearest mutant this close
 static var MUTANT_POOL_MULT := 0.4             # every mutant pool (v0.3: offsets the nozzle and behavior nerfs so a starter rig reaches threat 5-6 again)
-const ELITE_SET_CHANCE := 0.4
 const BEHAVIOR_CHANCE := 0.3            # chance a part rolls a behavior (each behavior's min_quality gates it; built-ins need Mutated+)
-const RARE_SET_CHANCE := 0.05           # a set-piece drop comes from a rare set
-const HOME_SET_CHANCE := 0.70           # ...from a set that drops at this destination (else any common set)
+const RARE_SET_CHANCE := 0.05           # (a set piece made for a test or a dev tool: from a rare set this often...
+const HOME_SET_CHANCE := 0.70           # ...from the place's own set this often, else any common set. Nothing drops one.)
 const SHARDS_PER_BREAKDOWN := 10
 static var SHARD_TAPER := 0.75                 # v0.8.2: set pieces break down for x(1 - 0.75 x the share of set blueprints you own)
 const SET_BLUEPRINT_COST := 30
@@ -591,7 +574,7 @@ const KEYBOARD_AIM_SPEED := 110.0
 ## Highest gear tier you can craft or find, by threat: T2 from TIER_UNLOCK[2], and so on.
 ## Crafting goes by your best threat anywhere; salvage by the threat of the run.
 static var TIER_UNLOCK := [0, 0, 6, 12, 16, 24]     # v0.9.28 (E3): T5 at 24, crafted only
-const TOP_DROP_TIER := 4                              # salvage never rolls past T4; T5 is the Workbench's
+const TOP_DROP_TIER := 4                              # (a part made for a test or a dev tool never rolls past T4: T5 is built)
 ## Every destination's per-level growth gets this added (one global difficulty slope).
 static var GROWTH_BONUS := 0.0
 ## The difficulty curve: every mutant pool is multiplied, level by level, by the

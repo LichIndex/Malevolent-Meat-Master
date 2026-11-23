@@ -22,7 +22,6 @@ var _t := 0.0                         # seconds of play (not paused)
 var _snap_t := 0.0
 var _last_level := -1
 var _last_mut := 0
-var _last_salvage := 0
 var _last_state := -1
 var _last_bp := ""
 var _kill_types := {}
@@ -126,8 +125,8 @@ func _start() -> void:
 		DebugLog.detail("gun effects: " + str((lo["behaviors"] as Dictionary).keys()))
 	if not run.mutators.is_empty():
 		DebugLog.detail("mutators: " + str(run.mutators))
-	DebugLog.detail("going in with: %s Sprinkles, %d parts in the stash, smoker %d cuts, loot filter %s, Shoggoth remote %s (truck: %s)" % [UITheme.grouped(int(G.cash)), G.stash.size(),
-		run.smoker_total, String(G.filter_for("").get("name", "?")), "ON" if G.remote_on else "off", G.remote_truck_text(run.dest_id)])
+	DebugLog.detail("going in with: %s Sprinkles, %d parts in the stash, smoker %d cuts, Shoggoth remote %s (truck: %s)" % [UITheme.grouped(int(G.cash)), G.stash.size(),
+		run.smoker_total, "ON" if G.remote_on else "off", G.remote_truck_text(run.dest_id)])
 	_last_level = run.threat_level
 	_last_mut = run.mutators.size()
 	_last_state = run.state
@@ -183,8 +182,8 @@ func _process(delta: float) -> void:
 		if ms >= FREEZE_MS:
 			_freezes += 1
 			_freeze_s += ms / 1000.0
-			_ev("FREEZE", "the game stood still for %.1f s (usually %.0f ms a frame; %d mutants, fire %s, %d parts in the haul)" % [ms / 1000.0, _avg_ms,
-				run.enemies.size(), "live" if RunController.live_fire else "classic", run.salvage.size()])
+			_ev("FREEZE", "the game stood still for %.1f s (usually %.0f ms a frame; %d mutants, fire %s)" % [ms / 1000.0, _avg_ms,
+				run.enemies.size(), "live" if RunController.live_fire else "classic"])
 		elif _t - _last_hitch_t >= 1.0:
 			_last_hitch_t = _t
 			_ev("HITCH", "%.0f ms frame (usually %.0f ms; %d mutants, fire %s)" % [ms, _avg_ms, run.enemies.size(), "live" if RunController.live_fire else "classic"])
@@ -205,11 +204,6 @@ func _poll_state() -> void:
 			var id: String = run.mutators[i]
 			_ev("MUTATOR", "%s (%s)" % [EndgameDB.MUTATORS.get(id, {}).get("name", id), id])
 		_last_mut = run.mutators.size()
-	if run.salvage.size() != _last_salvage:
-		for i in range(_last_salvage, run.salvage.size()):
-			var it: Dictionary = run.salvage[i]
-			_ev("LOOT", "%s%s" % [DebugLog.item(it), "" if GameState.loot_keeps(it) else " (the loot filter will scrap it)"])
-		_last_salvage = run.salvage.size()
 	if run.blueprint != _last_bp:
 		_last_bp = run.blueprint
 		_ev("LOOT", "still blueprint: " + run.blueprint)
@@ -323,15 +317,14 @@ func finish(extracted: bool) -> void:
 	var mats := []
 	for m in WorldDB.MAT_ORDER:
 		mats.append("%d %s" % [int(floor(float(r.get("mats", {}).get(m, 0.0)))), m])
-	var filt: Dictionary = r.get("filtered", {})
-	DebugLog.detail("haul: %d raw cuts%s, %s%s, %d ingredients, %d salvage %s%s, %d Chemicals from elites%s, smoker %d of %d cooked" % [int(r.get("raw_count", 0)),
+	var named_n := 0
+	for nk in r.get("named", {}):
+		named_n += int(r["named"][nk])
+	DebugLog.detail("haul: %d raw cuts%s, %s%s, %d ingredients, %d named materials %s, %d Chemicals from elites%s, smoker %d of %d cooked" % [int(r.get("raw_count", 0)),
 		"" if extracted else " (lost)", ", ".join(PackedStringArray(mats)), "" if float(r.get("lost_share", 0.0)) <= 0.0 else " (-%d%% lost)" % int(float(r["lost_share"]) * 100),
-		int(r.get("ingredients_banked", 0)), r.get("salvage", []).size(), str(r.get("salvage_names", [])), "" if int(filt.get("n", 0)) == 0 else ", filter scrapped %d" % int(filt["n"]),
+		int(r.get("ingredients_banked", 0)), named_n, str(r.get("named", {})),
 		int(r.get("mutagen", 0)) * Balance.MUTAGEN_CHEM, "" if String(r.get("blueprint", "")) == "" else ", blueprint " + String(r["blueprint"]),
 		int(r.get("smoker_cooked", 0)), int(r.get("smoker_total", 0))])
-	if int(r.get("over_parts", 0)) > 0:                   # v0.9.84
-		DebugLog.detail("over a kill's limit of %d parts: %d more came home as scrap%s" % [Balance.KILL_PARTS_MAX, int(r["over_parts"]),
-			(" (%s)" % GameState.gains_text(r.get("over", {}))) if extracted else " (lost)"])
 	DebugLog.detail("after banking: %s" % GameState.save_summary())
 	if DebugLog.run_log == self:
 		DebugLog.run_log = null

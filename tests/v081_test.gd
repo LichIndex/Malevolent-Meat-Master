@@ -68,10 +68,10 @@ func _frames(n := 2) -> void:
 func _identity() -> void:
 	var dir := String(ProjectSettings.get_setting("application/config/custom_user_dir_name"))
 	# (v0.8.2 runs these checks too)
-	check(dir in ["MalevolentMeatMaster_v081", "MalevolentMeatMaster_v082", "MalevolentMeatMaster_v083", "MalevolentMeatMaster_v084", "MalevolentMeatMaster_v085", "MalevolentMeatMaster_v086", "MalevolentMeatMaster_v087", "MalevolentMeatMaster_v088", "MalevolentMeatMaster_v089", "MalevolentMeatMaster_v090", "MalevolentMeatMaster_v091", "MalevolentMeatMaster_v092", "MalevolentMeatMaster_v093", "MalevolentMeatMaster_v094", "MalevolentMeatMaster_v095", "MalevolentMeatMaster_v096", "MalevolentMeatMaster_v097", "MalevolentMeatMaster_v098", "MalevolentMeatMaster_v099", "MalevolentMeatMaster_v0910", "MalevolentMeatMaster_v0911", "MalevolentMeatMaster_v0912", "MalevolentMeatMaster_v0913", "MalevolentMeatMaster_v0914", "MalevolentMeatMaster_v0915", "MalevolentMeatMaster_v0916", "MalevolentMeatMaster_v0917", "MalevolentMeatMaster_v0918", "MalevolentMeatMaster_v0919", "MalevolentMeatMaster_v0920", "MalevolentMeatMaster_v0921", "MalevolentMeatMaster_v0922", "MalevolentMeatMaster_v0923", "MalevolentMeatMaster_v0924", "MalevolentMeatMaster_v0925", "MalevolentMeatMaster_v0926", "MalevolentMeatMaster_v0927", "MalevolentMeatMaster_v0928", "MalevolentMeatMaster_v0929", "MalevolentMeatMaster_v0930", "MalevolentMeatMaster_v0931", "MalevolentMeatMaster_v0932", "MalevolentMeatMaster_v0933", "MalevolentMeatMaster_v0934", "MalevolentMeatMaster_v0935", "MalevolentMeatMaster_v0936", "MalevolentMeatMaster_v0937", "MalevolentMeatMaster_v0938", "MalevolentMeatMaster_v0939", "MalevolentMeatMaster_v0940", "MalevolentMeatMaster_v0941", "MalevolentMeatMaster_v0942", "MalevolentMeatMaster_v0943", "MalevolentMeatMaster_v0944", "MalevolentMeatMaster_v0945", "MalevolentMeatMaster_v0946", "MalevolentMeatMaster_v0947", "MalevolentMeatMaster_v0948", "MalevolentMeatMaster_v0949", "MalevolentMeatMaster_v0950", "MalevolentMeatMaster_v0951", "MalevolentMeatMaster_v0952", "MalevolentMeatMaster_v0953", "MalevolentMeatMaster_v0954", "MalevolentMeatMaster_v0955", "MalevolentMeatMaster_v0956", "MalevolentMeatMaster_v0957", "MalevolentMeatMaster_v0958", "MalevolentMeatMaster_v0959", "MalevolentMeatMaster_v0960", "MalevolentMeatMaster_v0961", "MalevolentMeatMaster_v0962", "MalevolentMeatMaster_v0963", "MalevolentMeatMaster_v0964", "MalevolentMeatMaster_v0965", "MalevolentMeatMaster_v0966", "MalevolentMeatMaster_v0967", "MalevolentMeatMaster_v0968", "MalevolentMeatMaster_v0969", "MalevolentMeatMaster_v0970", "MalevolentMeatMaster_v0971", "MalevolentMeatMaster_v0972", "MalevolentMeatMaster_v0973", "MalevolentMeatMaster_v0974", "MalevolentMeatMaster_v0975", "MalevolentMeatMaster_v0976", "MalevolentMeatMaster_v0977", "MalevolentMeatMaster_v0978", "MalevolentMeatMaster_v0979", "MalevolentMeatMaster_v0980", "MalevolentMeatMaster_v0981", "MalevolentMeatMaster_v0982", "MalevolentMeatMaster_v0983", "MalevolentMeatMaster_v0984", "MalevolentMeatMaster_v0985", "MalevolentMeatMaster_v0986", "MalevolentMeatMaster_v0987", "MalevolentMeatMaster_v0988"] and GameState.SAVE_PATH == "user://meatmaster_%s_save.json" % dir.trim_prefix("MalevolentMeatMaster_"), "this build keeps its own save folder and file")
+	check(dir in ["MalevolentMeatMaster_v081", "MalevolentMeatMaster_v082", "MalevolentMeatMaster_v083", "MalevolentMeatMaster_v084", "MalevolentMeatMaster_v085", "MalevolentMeatMaster_v086", "MalevolentMeatMaster_v087", "MalevolentMeatMaster_v088", "MalevolentMeatMaster_v089", "MalevolentMeatMaster_v090", "MalevolentMeatMaster_v091", "MalevolentMeatMaster_v092", "MalevolentMeatMaster_v093", "MalevolentMeatMaster_v094", "MalevolentMeatMaster_v095", "MalevolentMeatMaster_v096", "MalevolentMeatMaster_v097", "MalevolentMeatMaster_v098", "MalevolentMeatMaster_v099", "MalevolentMeatMaster_v0910", "MalevolentMeatMaster_v0911", "MalevolentMeatMaster_v0912", "MalevolentMeatMaster_v0913", "MalevolentMeatMaster_v0914", "MalevolentMeatMaster_v0915", "MalevolentMeatMaster_v0916", "MalevolentMeatMaster_v0917", "MalevolentMeatMaster_v0918", "MalevolentMeatMaster_v0919", "MalevolentMeatMaster_v0920", "MalevolentMeatMaster_v0921", "MalevolentMeatMaster_v0922", "MalevolentMeatMaster_v0923", "MalevolentMeatMaster_v0924", "MalevolentMeatMaster_v0925", "MalevolentMeatMaster_v0926", "MalevolentMeatMaster_v0927", "MalevolentMeatMaster_v0928", "MalevolentMeatMaster_v0929", "MalevolentMeatMaster_v0930", "MalevolentMeatMaster_v0931", "MalevolentMeatMaster_v0932", "MalevolentMeatMaster_v0933", "MalevolentMeatMaster_v0934", "MalevolentMeatMaster_v0935", "MalevolentMeatMaster_v0936", "MalevolentMeatMaster_v0937", "MalevolentMeatMaster_v0938", "MalevolentMeatMaster_v0939", "MalevolentMeatMaster_v0940", "MalevolentMeatMaster_v0941", "MalevolentMeatMaster_v0942", "MalevolentMeatMaster_v0943", "MalevolentMeatMaster_v0944", "MalevolentMeatMaster_v0945", "MalevolentMeatMaster_v0946", "MalevolentMeatMaster_v0947", "MalevolentMeatMaster_v0948", "MalevolentMeatMaster_v0949", "MalevolentMeatMaster_v0950", "MalevolentMeatMaster_v0951", "MalevolentMeatMaster_v0952", "MalevolentMeatMaster_v0953", "MalevolentMeatMaster_v0954", "MalevolentMeatMaster_v0955", "MalevolentMeatMaster_v0956", "MalevolentMeatMaster_v0957", "MalevolentMeatMaster_v0958", "MalevolentMeatMaster_v0959", "MalevolentMeatMaster_v0960", "MalevolentMeatMaster_v0961", "MalevolentMeatMaster_v0962", "MalevolentMeatMaster_v0963", "MalevolentMeatMaster_v0964", "MalevolentMeatMaster_v0965", "MalevolentMeatMaster_v0966", "MalevolentMeatMaster_v0967", "MalevolentMeatMaster_v0968", "MalevolentMeatMaster_v0969", "MalevolentMeatMaster_v0970", "MalevolentMeatMaster_v0971", "MalevolentMeatMaster_v0972", "MalevolentMeatMaster_v0973", "MalevolentMeatMaster_v0974", "MalevolentMeatMaster_v0975", "MalevolentMeatMaster_v0976", "MalevolentMeatMaster_v0977", "MalevolentMeatMaster_v0978", "MalevolentMeatMaster_v0979", "MalevolentMeatMaster_v0980", "MalevolentMeatMaster_v0981", "MalevolentMeatMaster_v0982", "MalevolentMeatMaster_v0983", "MalevolentMeatMaster_v0984", "MalevolentMeatMaster_v0985", "MalevolentMeatMaster_v0986", "MalevolentMeatMaster_v0987", "MalevolentMeatMaster_v0988", "MalevolentMeatMaster_v0989"] and GameState.SAVE_PATH == "user://meatmaster_%s_save.json" % dir.trim_prefix("MalevolentMeatMaster_"), "this build keeps its own save folder and file")
 	var e: Array = GameState.OLD_SAVES.filter(func(x): return str(x[0]) == "v0.8.0")[0]
-	check(str(GameState.OLD_SAVES[0][0]) in ["v0.8.0", "v0.8.1", "v0.8.2", "v0.8.3", "v0.8.4", "v0.8.5", "v0.8.6", "v0.8.7", "v0.8.8", "v0.8.9", "v0.9.0", "v0.9.1", "v0.9.2", "v0.9.3", "v0.9.4", "v0.9.5", "v0.9.6", "v0.9.7", "v0.9.8", "v0.9.9", "v0.9.10", "v0.9.11", "v0.9.12", "v0.9.13", "v0.9.14", "v0.9.15", "v0.9.16", "v0.9.17", "v0.9.18", "v0.9.19", "v0.9.20", "v0.9.21", "v0.9.22", "v0.9.23", "v0.9.24", "v0.9.25", "v0.9.26", "v0.9.27", "v0.9.28", "v0.9.29", "v0.9.30", "v0.9.31", "v0.9.32", "v0.9.33", "v0.9.34", "v0.9.35", "v0.9.36", "v0.9.37", "v0.9.38", "v0.9.39", "v0.9.40", "v0.9.41", "v0.9.42", "v0.9.43", "v0.9.44", "v0.9.45", "v0.9.46", "v0.9.47", "v0.9.48", "v0.9.49", "v0.9.50", "v0.9.51", "v0.9.52", "v0.9.53", "v0.9.54", "v0.9.55", "v0.9.56", "v0.9.57", "v0.9.58", "v0.9.59", "v0.9.60", "v0.9.61", "v0.9.62", "v0.9.63", "v0.9.64", "v0.9.65", "v0.9.66", "v0.9.67", "v0.9.68", "v0.9.69", "v0.9.70", "v0.9.71", "v0.9.72", "v0.9.73", "v0.9.74", "v0.9.75", "v0.9.76", "v0.9.77", "v0.9.78", "v0.9.79", "v0.9.80", "v0.9.81", "v0.9.82", "v0.9.83", "v0.9.84", "v0.9.85", "v0.9.86", "v0.9.87"] and str(e[2]) == "meatmaster_v080_save.json" and e.size() == 5 and int(e[4]) == 3, "a v0.8.0 save is offered, slot by slot")
-	check(Wiki._version() in ["v0.8.1", "v0.8.2", "v0.8.3", "v0.8.4", "v0.8.5", "v0.8.6", "v0.8.7", "v0.8.8", "v0.8.9", "v0.9.0", "v0.9.1", "v0.9.2", "v0.9.3", "v0.9.4", "v0.9.5", "v0.9.6", "v0.9.7", "v0.9.8", "v0.9.9", "v0.9.10", "v0.9.11", "v0.9.12", "v0.9.13", "v0.9.14", "v0.9.15", "v0.9.16", "v0.9.17", "v0.9.18", "v0.9.19", "v0.9.20", "v0.9.21", "v0.9.22", "v0.9.23", "v0.9.24", "v0.9.25", "v0.9.26", "v0.9.27", "v0.9.28", "v0.9.29", "v0.9.30", "v0.9.31", "v0.9.32", "v0.9.33", "v0.9.34", "v0.9.35", "v0.9.36", "v0.9.37", "v0.9.38", "v0.9.39", "v0.9.40", "v0.9.41", "v0.9.42", "v0.9.43", "v0.9.44", "v0.9.45", "v0.9.46", "v0.9.47", "v0.9.48", "v0.9.49", "v0.9.50", "v0.9.51", "v0.9.52", "v0.9.53", "v0.9.54", "v0.9.55", "v0.9.56", "v0.9.57", "v0.9.58", "v0.9.59", "v0.9.60", "v0.9.61", "v0.9.62", "v0.9.63", "v0.9.64", "v0.9.65", "v0.9.66", "v0.9.67", "v0.9.68", "v0.9.69", "v0.9.70", "v0.9.71", "v0.9.72", "v0.9.73", "v0.9.74", "v0.9.75", "v0.9.76", "v0.9.77", "v0.9.78", "v0.9.79", "v0.9.80", "v0.9.81", "v0.9.82", "v0.9.83", "v0.9.84", "v0.9.85", "v0.9.86", "v0.9.87", "v0.9.88"], "the guide is for this build")
+	check(str(GameState.OLD_SAVES[0][0]) in ["v0.8.0", "v0.8.1", "v0.8.2", "v0.8.3", "v0.8.4", "v0.8.5", "v0.8.6", "v0.8.7", "v0.8.8", "v0.8.9", "v0.9.0", "v0.9.1", "v0.9.2", "v0.9.3", "v0.9.4", "v0.9.5", "v0.9.6", "v0.9.7", "v0.9.8", "v0.9.9", "v0.9.10", "v0.9.11", "v0.9.12", "v0.9.13", "v0.9.14", "v0.9.15", "v0.9.16", "v0.9.17", "v0.9.18", "v0.9.19", "v0.9.20", "v0.9.21", "v0.9.22", "v0.9.23", "v0.9.24", "v0.9.25", "v0.9.26", "v0.9.27", "v0.9.28", "v0.9.29", "v0.9.30", "v0.9.31", "v0.9.32", "v0.9.33", "v0.9.34", "v0.9.35", "v0.9.36", "v0.9.37", "v0.9.38", "v0.9.39", "v0.9.40", "v0.9.41", "v0.9.42", "v0.9.43", "v0.9.44", "v0.9.45", "v0.9.46", "v0.9.47", "v0.9.48", "v0.9.49", "v0.9.50", "v0.9.51", "v0.9.52", "v0.9.53", "v0.9.54", "v0.9.55", "v0.9.56", "v0.9.57", "v0.9.58", "v0.9.59", "v0.9.60", "v0.9.61", "v0.9.62", "v0.9.63", "v0.9.64", "v0.9.65", "v0.9.66", "v0.9.67", "v0.9.68", "v0.9.69", "v0.9.70", "v0.9.71", "v0.9.72", "v0.9.73", "v0.9.74", "v0.9.75", "v0.9.76", "v0.9.77", "v0.9.78", "v0.9.79", "v0.9.80", "v0.9.81", "v0.9.82", "v0.9.83", "v0.9.84", "v0.9.85", "v0.9.86", "v0.9.87", "v0.9.88"] and str(e[2]) == "meatmaster_v080_save.json" and e.size() == 5 and int(e[4]) == 3, "a v0.8.0 save is offered, slot by slot")
+	check(Wiki._version() in ["v0.8.1", "v0.8.2", "v0.8.3", "v0.8.4", "v0.8.5", "v0.8.6", "v0.8.7", "v0.8.8", "v0.8.9", "v0.9.0", "v0.9.1", "v0.9.2", "v0.9.3", "v0.9.4", "v0.9.5", "v0.9.6", "v0.9.7", "v0.9.8", "v0.9.9", "v0.9.10", "v0.9.11", "v0.9.12", "v0.9.13", "v0.9.14", "v0.9.15", "v0.9.16", "v0.9.17", "v0.9.18", "v0.9.19", "v0.9.20", "v0.9.21", "v0.9.22", "v0.9.23", "v0.9.24", "v0.9.25", "v0.9.26", "v0.9.27", "v0.9.28", "v0.9.29", "v0.9.30", "v0.9.31", "v0.9.32", "v0.9.33", "v0.9.34", "v0.9.35", "v0.9.36", "v0.9.37", "v0.9.38", "v0.9.39", "v0.9.40", "v0.9.41", "v0.9.42", "v0.9.43", "v0.9.44", "v0.9.45", "v0.9.46", "v0.9.47", "v0.9.48", "v0.9.49", "v0.9.50", "v0.9.51", "v0.9.52", "v0.9.53", "v0.9.54", "v0.9.55", "v0.9.56", "v0.9.57", "v0.9.58", "v0.9.59", "v0.9.60", "v0.9.61", "v0.9.62", "v0.9.63", "v0.9.64", "v0.9.65", "v0.9.66", "v0.9.67", "v0.9.68", "v0.9.69", "v0.9.70", "v0.9.71", "v0.9.72", "v0.9.73", "v0.9.74", "v0.9.75", "v0.9.76", "v0.9.77", "v0.9.78", "v0.9.79", "v0.9.80", "v0.9.81", "v0.9.82", "v0.9.83", "v0.9.84", "v0.9.85", "v0.9.86", "v0.9.87", "v0.9.88", "v0.9.89"], "the guide is for this build")
 	var mm := (load("res://scenes/main_menu.tscn") as PackedScene).instantiate()
 	check((mm.get_node("Footer") as Label).text.begins_with(Wiki._version()), "the main menu says this build")
 	mm.free()
@@ -122,7 +122,6 @@ func _crew_orders() -> void:
 	retired(G.order_list() == ["slow_cooker", "frost_miser"], "X drops one")
 	G.set_crew_farm(true)
 	G.set_crew_minutes(240)
-	G.set_eightball_craft(true)
 	G.set_eightball_craft_reserve(25000)
 	for e in G.crew:                       # (switching crew farming on sent the cat; bring it home for the save)
 		e.erase("trip")
@@ -137,7 +136,7 @@ func _crew_orders() -> void:
 	G.eightball = {}
 	G._load_file(TEST_SAVE)
 	retired(G.order_list() == ["slow_cooker", "frost_miser"], "the orders are saved and loaded (an unknown ad is dropped; one \"for\" a cat is yours)")
-	check(bool(G.eightball["crew_farm"]) and int(G.eightball["crew_minutes"]) == 240 and bool(G.eightball["craft"]) and G.keep_cash == 25000, "and so are CREW FARMS TOO, the trip length and the crafting settings")
+	check(bool(G.eightball["crew_farm"]) and int(G.eightball["crew_minutes"]) == 240 and G.keep_cash == 25000, "and so are CREW FARMS TOO, the trip length and what the hands keep")
 	G.cancel_order()
 	retired(G.order_list() == ["frost_miser"], "cancelling moves the list on")
 	# an older 8-Ball (v0.7.12) loads with the new settings off
@@ -145,11 +144,10 @@ func _crew_orders() -> void:
 	G.grant_named(100000)      # v0.9.88: recipes ask for named materials
 	G.hire_eightball()
 	G.eightball.erase("crew_farm")
-	G.eightball.erase("craft")
 	G.save_game()
 	G.eightball = {}
 	G._load_file(TEST_SAVE)
-	check(not bool(G.eightball.get("crew_farm", true)) and not bool(G.eightball.get("craft", true)) and G.keep_cash == Balance.KEEP_DEFAULT, "an older 8-Ball loads with crew farming and crafting off (its keys gone) and the default keep")
+	check(not bool(G.eightball.get("crew_farm", true)) and G.keep_cash == Balance.KEEP_DEFAULT, "an older 8-Ball loads with crew farming and crafting off (its keys gone) and the default keep")
 
 
 func _crew_farming() -> void:
@@ -254,23 +252,7 @@ func _crew_loot() -> void:
 	G.hire_cat()
 	G.order_ad("grease_bomber")
 	G.order_crew("frost_miser")
-	G.loot_filter = G.default_loot_filter()
-	G.loot_filter["on"] = true
-	G.loot_filter["tiers"] = [4]
-	G.loot_filter["keep_sets"] = false
-	G.loot_filter["keep_mal"] = false
-	var fm := BuildAds.get_ad("frost_miser")
-	var gb := BuildAds.get_ad("grease_bomber")
-	var top := G.top_tier()
-	var a := G.make_item(ItemDB.lane_part(String(fm["lanes"]["nozzle"]), top - 1), 2, [], "")
-	var b := G.make_item(ItemDB.lane_part(String(gb["lanes"]["nozzle"]), top), 3, [], "")
-	var junk := G.make_item(ItemDB.lane_part("fan" if String(gb["lanes"]["nozzle"]) != "fan" else "lance", 1), 1, [], "")
-	var haul := {"kills": 100, "elites": 0, "raw": {}, "mats": {}, "ingredients": {}, "mutagen": 0, "salvage": [a, b, junk]}
-	var rep := G._bank_crew_haul(haul, 20)
-	check(G.find_item(int(a["uid"])) != {} and G.is_locked(G.find_item(int(a["uid"]))), "a part the second order wants is kept past the loot filter and locked")
-	check(G.find_item(int(b["uid"])) != {} and G.is_locked(G.find_item(int(b["uid"]))), "so is one the first order wants")
-	check(int(G.equipped["nozzle"]) == int(b["uid"]) or G.orders().size() == 2, "and the first order's part is put on when the 8-Ball dresses you (both orders yours, v0.9.29)")
-	check(G.find_item(int(junk["uid"])).is_empty() and int(rep["filtered"]) >= 1, "the rest still goes to the loot filter")
+	# (v0.9.89: a cat brings no parts, so there is no haul for the orders to keep from)
 
 
 func _crafting() -> void:
@@ -289,17 +271,11 @@ func _crafting() -> void:
 	# a set piece the build already has from its set isn't planned again
 	G.stash.append(G.make_item(String(SetDB.SETS["grease"]["pieces"][1]), 2, [], ""))
 	retired(G.eightball_craft_plan(ad).filter(func(st): return st["kind"] == "set").size() == 3, "a piece you have counts toward the 4")
-	# off: nothing
-	G.set_eightball_craft(false)
-	var before := G.stash.size()
-	G.eightball_start()
-	check(G.stash.size() == before, "with CRAFT FOR THE ORDER off it crafts nothing")
 	# a reserve it can't spend into (set pieces are cheap: it gets those)
 	var miss_before := G.ad_match_missing(ad).size()
 	var bp_before := G.set_blueprints.size()
 	var gfac := G.set_faction("grease")
 	var favor_before := float(G.favor.get(gfac, 0.0))
-	G.set_eightball_craft(true)
 	G.set_eightball_craft_reserve(1000)
 	G.cash = 10000
 	var made := G.eightball_craft(ad)
@@ -329,7 +305,6 @@ func _crafting() -> void:
 	_rich()
 	G.order_ad("grease_bomber")
 	G.eightball["auto_equip"] = true           # v0.9.35: off by default now
-	G.set_eightball_craft(true)
 	G.set_eightball_craft_reserve(0)
 	var mb := G.ad_match_missing(G.eightball_ad()).size()
 	G.eightball_start()
@@ -363,12 +338,10 @@ func _ui() -> void:
 	var mt: AutomationTab = hub.auto_tab
 	mt.show_section("workshop")
 	await _frames(3)
-	var ct := mt.find_child("EightBallCraftToggle", true, false) as Button
-	check(ct != null and mt.find_child("keep_5000", true, false) != null, "the AUTOMATION tab has CRAFT FOR THE ORDERS and what the hands keep")
-	G.eightball["craft"] = false
-	ct.pressed.emit()
-	await _frames(3)
-	check(bool(G.eightball["craft"]), "switching it on")
+	# v0.9.89: the 8-Ball always builds for its builds; CRAFT FOR THE ORDERS was a switch and is a line now
+	var ct := mt.find_child("EightBallCraft", true, false) as Label
+	check(ct != null and ct.text.begins_with("IT BUILDS FOR ITS BUILDS") and mt.find_child("EightBallCraftToggle", true, false) == null and mt.find_child("keep_5000", true, false) != null,
+		"the 8-BALL tab says the 8-Ball builds for its builds (no switch), and has what the hands keep")
 	(mt.find_child("keep_25000", true, false) as Button).pressed.emit()
 	await _frames(2)
 	check(G.keep_cash == 25000, "keep 25,000")
@@ -390,4 +363,4 @@ func _ui() -> void:
 
 func _guide() -> void:
 	var md := Wiki.markdown()
-	check(md.contains("**Crafting for the order**") and not md.contains("**Builds for the crew**") and md.contains("**CREW FARMS TOO**"), "the guide explains crew orders, crew farming and crafting for the order")
+	check(md.contains("**Building for its builds**") and not md.contains("**Builds for the crew**") and md.contains("**CREW FARMS TOO**"), "the guide explains crew orders, crew farming and crafting for the order")

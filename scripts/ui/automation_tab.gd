@@ -19,12 +19,11 @@ var which := "eb"                    # the list shown on the left
 var section := "runs"
 var log_who := ""                # v0.9.38: the LOG's filter ("", EIGHTBALL, OVERSEER, CHEF)
 ## v0.9.51: this is the 8-BALL tab. Three pages: INSTRUCTIONS (the lists and the hands, as before),
-## ORDERS (the builds on order and the crafting done for them) and FILTERS (the loot filter editor).
-const PAGES := [["instructions", "INSTRUCTIONS"], ["orders", "ORDERS"], ["filters", "LOOT FILTERS"]]
+## ORDERS (the builds on order and the building done for them). (v0.9.89: the LOOT FILTERS page went with the filter.)
+const PAGES := [["instructions", "INSTRUCTIONS"], ["orders", "ORDERS"]]
 const PAGE_Y := 32.0
 var page := "instructions"
 var _pages: HBoxContainer
-var _filters: LoadoutTab
 var _left_sc: ScrollContainer
 var _right_sc: ScrollContainer
 var _left: PanelKit
@@ -90,8 +89,10 @@ func show_section(s: String) -> void:
 	_rebuild()
 
 
-## Show a page of the tab (instructions, orders, filters).
+## Show a page of the tab (instructions, orders).
 func show_page(p: String) -> void:
+	if p == "filters":                           # v0.9.89: the LOOT FILTERS page is gone; an old link to it opens ORDERS
+		p = "orders"
 	page = p if PAGES.any(func(x): return x[0] == p) else "instructions"
 	_left_sc.scroll_vertical = 0
 	_right_sc.scroll_vertical = 0
@@ -105,17 +106,8 @@ func _rebuild() -> void:
 	_right.clear()
 	for b in _pages.get_children():
 		(b as Button).set_pressed_no_signal(b.name == "Page_" + page)
-	if page == "filters" and _filters == null and not GameState.eightball.is_empty():
-		_filters = LoadoutTab.new()
-		_filters.name = "FilterEditor"
-		_filters.filters_only = true
-		_filters.position = Vector2(0, PAGE_Y)
-		_filters.size = Vector2(COL_W, H - PAGE_Y)
-		add_child(_filters)
-		Fit.again(self)                           # v0.9.56: it takes its place on a bigger screen too
-	if _filters != null:
-		_filters.visible = page == "filters"
-	_left_sc.visible = page != "filters" or _filters == null
+	if page == "filters":                     # (an old link to the page that went)
+		page = "orders"
 	GameState.memo_begin()                    # v0.8.6: each goal is planned once per rebuild
 	match page if not GameState.eightball.is_empty() else "instructions":
 		"orders":
@@ -123,8 +115,6 @@ func _rebuild() -> void:
 			_hands_row(_right)
 			_right.sep()
 			_workshop(_right)
-		"filters":
-			_filters_side()
 		_:
 			_goals_side()
 			_hands_side()
@@ -137,7 +127,7 @@ func _restore(a: int, b: int) -> void:
 	_right_sc.scroll_vertical = b
 
 
-# ======================================================================= v0.9.51: ORDERS and FILTERS
+# ======================================================================= v0.9.51: ORDERS
 ## Every build on order: its card (what it waits for, its budget, WEAR, CRAFT), what it still lacks,
 ## and the way to order another.
 func _orders_side() -> void:
@@ -165,30 +155,6 @@ func _orders_side() -> void:
 			hub.show_tab(hub.TAB_SHOWROOM), true, "icon_flame")
 	sb.name = "GoShowroomOrders"
 	_small(kit, "ORDERS TAKE THEIR TURN WITH THE OTHER INSTRUCTIONS (INSTRUCTIONS PAGE: THE ORDER OF WORK). THE SWITCHES FOR WHAT THE 8-BALL CRAFTS FOR THEM ARE ON THE RIGHT.", UITheme.TEXT_DIM)
-
-
-## Beside the filter editor: every filter, who uses it and what it says.
-func _filters_side() -> void:
-	var G := GameState
-	var kit := _right
-	kit.header("Your filters", UITheme.ACCENT, "icon_crate", "what decides which parts come home")
-	for src in G.LOOT_SOURCES:
-		_small(kit, "%s: %s" % [String(G.LOOT_SOURCE_NAMES[src]), String(G.filter_for(src).get("name", "?")).to_upper()], UITheme.TEXT).name = "Uses_" + src
-	var own := 0
-	for g in G.goals():
-		var fn := String((g.get("set", {}) as Dictionary).get("filter", ""))
-		if fn != "":
-			own += 1
-			_small(kit, "%s: %s" % [G.goal_label(g).to_upper(), fn.to_upper()], UITheme.TEXT)
-	if own == 0:
-		_small(kit, "NO INSTRUCTION HAS A FILTER OF ITS OWN (SET ONE WITH LOOT: ON AN INSTRUCTION'S CARD).", UITheme.TEXT_DIM)
-	for f in G.all_filters():
-		kit.sep()
-		_small(kit, String(f.get("name", "")).to_upper(), UITheme.ACCENT)
-		var t := _small(kit, LootRules.filter_text(f).to_upper(), UITheme.TEXT_DIM)
-		t.add_theme_font_size_override("font_size", 13)
-	kit.sep()
-	_small(kit, "THE SAME EDITOR IS ON THE LOADOUT TAB (LOOT FILTER), BESIDE YOUR STASH.", UITheme.TEXT_DIM)
 
 
 # ======================================================================= small builders
@@ -523,11 +489,7 @@ func _goal_settings(box: VBoxContainer, i: int, g: Dictionary) -> void:
 	var l_cur := str(st.get("loadout", ""))
 	rb.add_child(_cycle("SetLoadout", "KIT: " + ("AS WORN" if l_cur == "" else l_cur.to_upper()), los, l_cur, func(v): G.set_goal_setting(g, "loadout", v),
 		"What to wear for this instruction's runs; what you wore before goes back on after. AUTO: the strongest kit you own, and the fuels that do most to what grows fastest on the map. Or a saved loadout. Not used while a build is marked WEAR."))
-	var fls := [""] + G.all_filters().map(func(f): return str(f.get("name", "")))
-	var f_cur := str(st.get("filter", ""))
-	rb.add_child(_cycle("SetFilter", "LOOT: " + ("SAME" if f_cur == "" else f_cur.to_upper()), fls, f_cur, func(v): G.set_goal_setting(g, "filter", v),
-		"The loot filter this instruction's runs use. SAME: the one set for the 8-Ball's runs on the Loadout tab."))
-	# v0.9.51: a feast and a targeted pick of its own
+	# v0.9.51: a feast of its own (v0.9.89: the loot filter and the targeted pick of its own went)
 	var rc := HBoxContainer.new()
 	rc.name = "GoalSetRow3"
 	rc.add_theme_constant_override("separation", 3)
@@ -535,9 +497,6 @@ func _goal_settings(box: VBoxContainer, i: int, g: Dictionary) -> void:
 	var fe_cur := str(st.get("feast", ""))
 	rc.add_child(_cycle("SetFeast", "FEAST: " + ("NONE" if fe_cur == "" else str(WorldDB.FEASTS[fe_cur]["name"]).to_upper()), [""] + WorldDB.FEAST_ORDER, fe_cur, func(v): G.set_goal_setting(g, "feast", v),
 		"A feast cooked before each of this instruction's runs, when you have the cut and ingredients."))
-	var pk_cur := str(st.get("pick", ""))
-	rc.add_child(_cycle("SetPick", "PICK: " + ("NONE" if pk_cur == "" else str(ItemDB.SLOT_NAMES.get(pk_cur, pk_cur)).to_upper()), [""] + ItemDB.SLOTS, pk_cur, func(v): G.set_goal_setting(g, "pick", v),
-		"The targeted-loot pick bought where this instruction fights (%d favor with the place's faction), unless that slot is today's featured one there." % EndgameDB.TARGET_PICK_SHARDS))
 	# ONLY WHEN (v0.9.51: materials too; a list, not a button to go round)
 	var whs: Array = WHENS.map(func(c): return c.duplicate(true))
 	whs[7][0]["v"] = int(ceil(float(G.kit_factors(G.compute_loadout())["sheet"]) * 1.25))      # (v0.9.86: the sheet's own power, as before the score)
@@ -565,7 +524,7 @@ func _goal_settings(box: VBoxContainer, i: int, g: Dictionary) -> void:
 # ----------------------------------------------------------------------- ADD GOAL
 ## v0.9.24 (the deep dive's G4): six kinds you add; the rest (favor, a still, materials, exotic materials,
 ## Shards, one exotic, a blueprint, contracts) stay as steps the planner takes on the way to these.
-const ADD_KINDS := ["gear", "farm", "hunt", "key", "rep", "unlock", "threat", "exo_all", "cash", "mats", "favor", "still", "exomat", "exo", "bp", "contract"]      # v0.9.48: every kind
+const ADD_KINDS := ["gear", "farm", "key", "rep", "unlock", "threat", "exo_all", "cash", "mats", "favor", "still", "exomat", "exo", "bp", "contract"]      # v0.9.48: every kind
 
 
 func _add_form(kit: PanelKit) -> void:
@@ -686,29 +645,13 @@ func _add_form(kit: PanelKit) -> void:
 			row.add_child(_option("GoalDest", fo.map(func(d): return String(WorldDB.DESTINATIONS[d]["name"])), maxi(0, fo.find(_form["dest"])), func(idx): _form["dest"] = fo[idx]))
 			var rn := [0, 5, 10, 25, 50]
 			row.add_child(_option("GoalRuns", rn.map(func(n): return "until told" if n == 0 else "%d runs" % n), maxi(0, rn.find(int(_form.get("runs", 0)))), func(idx): _form["runs"] = rn[idx]))
-			_small(kit, "RUNS AT THAT MAP, NOTHING ELSE. SET ITS START, TRUCK CALL, KIT AND LOOT FILTER ON ITS CARD ONCE IT IS ON THE LIST.", UITheme.TEXT_DIM)
-		"hunt":
-			var hf: Array = G.all_filters()
-			var fi := clampi(int(_form.get("hfilter", 0)), 0, hf.size() - 1)
-			var rules: Array = LootRules.rules_of(hf[fi]).filter(func(r): return not (r.get("conds", []) as Array).is_empty())
-			row.add_child(_option("HuntFilter", hf.map(func(f): return String(f.get("name", ""))), fi, func(idx):
-				_form["hfilter"] = idx
-				_form["hrule"] = 0
-				_rebuild()))
-			var hn := [1, 2, 3, 5, 10, 25]
-			row.add_child(_option("GoalCount", hn.map(func(n): return "%d part%s" % [n, "" if n == 1 else "s"]), maxi(0, hn.find(int(_form.get("hcount", 1)))), func(idx): _form["hcount"] = hn[idx]))
-			if rules.is_empty():
-				_small(kit, "THAT FILTER HAS NO RULE WITH A CONDITION. WRITE ONE ON THE LOADOUT TAB (LOOT FILTER), THEN HUNT FOR WHAT IT MATCHES.", UITheme.BAD)
-				return
-			var ri := clampi(int(_form.get("hrule", 0)), 0, rules.size() - 1)
-			kit.add_child(_option("HuntRule", rules.map(func(r): return LootRules.rule_text(r).substr(0, 60)), ri, func(idx): _form["hrule"] = idx))
-			_form["hconds"] = rules[ri]["conds"]
-			_small(kit, "RUNS YOUR DEEPEST MAP UNTIL THAT MANY PARTS THE RULE MATCHES HAVE COME HOME AND BEEN KEPT.", UITheme.TEXT_DIM)
+			_small(kit, "RUNS AT THAT MAP, NOTHING ELSE. SET ITS START, TRUCK CALL AND KIT ON ITS CARD ONCE IT IS ON THE LIST.", UITheme.TEXT_DIM)
 		"key":
 			var ks: Array = ItemDB.KEYSTONES.keys()
 			if not ks.has(String(_form.get("key", ""))):
 				_form["key"] = ks[0]
 			row.add_child(_option("GoalKey", ks.map(func(k): return "%s (%s)" % [ItemDB.KEYSTONES[k]["name"], ItemDB.SLOT_NAMES.get(ItemDB.KEYSTONES[k]["slot"], "")]), ks.find(_form["key"]), func(idx): _form["key"] = ks[idx]))
+			_small(kit, "FLIES FOR WHAT THE KEYSTONE'S RECIPE LACKS, THE SCARCEST FIRST, AND BUILDS IT WHEN THE MATERIALS ARE IN: %s." % G.cost_text(G.keystone_cost(String(_form["key"]))), UITheme.TEXT_DIM)
 		"gear":
 			_small(kit, "BUILDS ARE ORDERED IN THE SHOWROOM: PICK AN AD (OR + CUSTOM ORDER FOR ONE OF YOUR OWN), AND PRESS ORDER. IT GOES ON THE 8-BALL'S LIST. EVERY ORDER KEEPS A LOADOUT OF ITS BEST KIT ON THE LOADOUT TAB.", UITheme.TEXT_DIM)
 			var sb := kit.action("ORDER A BUILD IN THE SHOWROOM", {}, func():
@@ -750,7 +693,6 @@ func _form_goal() -> Dictionary:
 				fg["budget"] = "runs"
 				fg["budget_n"] = int(f["runs"])
 			return fg
-		"hunt": return {"kind": "hunt", "conds": f.get("hconds", []), "count": f.get("hcount", 1)}
 		"key": return {"kind": "key", "key": f.get("key", "")}
 	return {}
 
@@ -898,7 +840,7 @@ func _away_card(kit: PanelKit) -> void:
 	var runs := int(a.get("runs", 0))
 	var deaths := int(a.get("deaths", 0))
 	var lines := ["%d RUN%s, %s." % [runs, "" if runs == 1 else "S", ("%d DEATH%s" % [deaths, "" if deaths == 1 else "S"]) if deaths > 0 else "NO DEATHS"],
-		"PARTS: %d KEPT, %d SCRAPPED ON THE WAY HOME, %d CRAFTED." % [int(a.get("kept", 0)), int(a.get("scrapped", 0)), int(a.get("crafted", 0))]]
+		"MATERIALS: %s WON. PARTS: %d BUILT." % [UITheme.grouped(int(a.get("named", 0))), int(a.get("crafted", 0))]]
 	var d := int(a.get("cash1", G.cash)) - int(a.get("cash0", G.cash))
 	lines.append("ENERGY SPRINKLES: %s%s%s." % ["+" if d >= 0 else "-", UITheme.money(absf(float(d))),
 		(" (THE OVERSEER SPENT %s ON %d UPGRADES)" % [UITheme.money(float(int(a.get("bought_cash", 0)))), int(a.get("bought", 0))]) if int(a.get("bought", 0)) > 0 else ""])
@@ -963,14 +905,6 @@ func _runs(kit: PanelKit) -> void:
 	_small(kit, "WHEN ITS LIST IS EMPTY (OR EVERY GOAL WAITS)", UITheme.ACCENT)
 	_choices(kit, "IdleMode", "idle_", [["help", "FARM REPUTATION", "The turf of the open faction with the lowest reputation. Reputation, favor and exotics are goals you add above."],
 		["stop", "STOP", "Switch itself off."]], String(eb.get("idle", "help")), func(v): G.set_eightball_idle(v))
-	var ad := G.eightball_ad()
-	var o := G.eightball_order()
-	var tgt = G._owner_call(int(o.get("for", 0)), func(): return G.ad_target_slot(ad)) if not ad.is_empty() else ""
-	tgt = String(tgt) if tgt != null else ""
-	var picks := bool(eb.get("picks", true))
-	_switch(kit, "EightBallPicks", ("TARGETED LOOT: BUYS THE %s PICK (%d FAVOR WITH THE PLACE'S FACTION) WHERE IT FIGHTS FOR A BUILD" % [String(ItemDB.SLOT_NAMES[tgt]).to_upper(), EndgameDB.TARGET_PICK_SHARDS]) if tgt != ""
-		else "TARGETED LOOT PICKS FOR ITS BUILDS (%d FAVOR WITH THE PLACE'S FACTION)" % EndgameDB.TARGET_PICK_SHARDS, picks, func(): G.set_eightball_picks(not bool(G.eightball.get("picks", true))),
-		"On: on a run for a build it buys the targeted-loot pick for the slot the build needs (unless it's today's featured slot there already). Picks bought: %d." % int(eb.get("bought", 0)))
 	var gw := bool(eb.get("gauntlet", false))
 	_switch(kit, "EightBallGauntlet", "THE WEEKLY GAUNTLET: ITS FIRST RUN EACH WEEK" + ("" if G.can_run_gauntlet() else " (REACH THREAT %d FIRST)" % EndgameDB.GAUNTLET_START_THREAT), gw,
 		func(): G.set_eightball_gauntlet(not bool(G.eightball.get("gauntlet", false))), "On: once a week, the 8-Ball's first run is this week's Gauntlet (your score goes on the board).")
@@ -982,16 +916,10 @@ func _runs(kit: PanelKit) -> void:
 	_small(kit, "STOP AFTER THIS MANY RUNS" + ((" (%d LEFT)" % int(eb.get("runs_left", 0))) if int(eb.get("runs_left", 0)) > 0 else ""), UITheme.TEXT_DIM)
 	_choices(kit, "EbRuns", "runs_", G.EB_RUNS.map(func(n): return [str(n), "OFF" if n == 0 else str(n)]), str(int(eb.get("runs_left", 0))) if G.EB_RUNS.has(int(eb.get("runs_left", 0))) else "",
 		func(v: String): G.set_eightball_opt("runs_left", int(v)))
-	_small(kit, "STOP WHEN THE STASH PASSES THIS MANY PARTS (YOU HAVE %d)" % G.stash.size(), UITheme.TEXT_DIM)
-	_choices(kit, "EbStash", "stash_", G.EB_STASH.map(func(n): return [str(n), "OFF" if n == 0 else str(n)]), str(int(eb.get("stash_max", 0))), func(v: String): G.set_eightball_opt("stash_max", int(v)))
-	if int(eb.get("stash_max", 0)) > 0:
-		_switch(kit, "EbStashTrim", "KEEP GOING INSTEAD: SCRAP THE WEAKEST UNLOCKED PARTS DOWN TO THE LIMIT", bool(eb.get("stash_trim", false)), func(): G.set_eightball_opt("stash_trim", not bool(G.eightball.get("stash_trim", false))),
-			"On: past the limit, before and after its runs, the 8-Ball scraps the weakest parts (lowest tier, then quality, then temper) until the stash is at the limit. Never a worn part, one in a loadout, a locked part, a keystone or an exotic. If nothing is left to scrap, it stops.")
 	# v0.9.48: more stops, the order of work, the numbers that were fixed, programs, what comes next
 	_small(kit, "STOP AFTER THIS MANY MINUTES", UITheme.TEXT_DIM)
 	_choices(kit, "EbMins", "mins_", [0, 15, 30, 60, 120].map(func(n): return [str(n), "OFF" if n == 0 else str(n)]), str(int(eb.get("stop_mins", 0))), func(v: String): G.set_eightball_opt("stop_mins", int(v)))
 	_switch(kit, "EbStopGoal", "STOP WHEN ANY INSTRUCTION FINISHES", bool(eb.get("stop_goal", false)), func(): G.set_eightball_opt("stop_goal", not bool(G.eightball.get("stop_goal", false))))
-	_switch(kit, "EbStopDrop", "STOP WHEN A KEYSTONE, AN EXOTIC OR A MARKED PART COMES HOME", bool(eb.get("stop_drop", false)), func(): G.set_eightball_opt("stop_drop", not bool(G.eightball.get("stop_drop", false))))
 	kit.sep()
 	_small(kit, "THE ORDER OF WORK", UITheme.ACCENT)
 	_choices(kit, "EbMode", "mode_", [["turn", "IN TURN", "A run for each instruction in turn; a weight gives one more turns."], ["top", "TOP FIRST", "Always the highest instruction that can move."]],
@@ -1101,15 +1029,17 @@ func _workshop(kit: PanelKit) -> void:
 	var ad := G.eightball_ad()
 	var plan := G.eightball_craft_plan(ad)
 	var names := plan.map(func(st): return String(st["label"]).to_upper())
-	var txt := "CRAFT FOR THE ORDERS"
+	# v0.9.89 (Next Steps Survey C3): the 8-Ball always builds for its builds; CRAFT FOR THE ORDERS was a switch.
+	var txt := "IT BUILDS FOR ITS BUILDS BEFORE AND AFTER EVERY RUN"
 	if ad.is_empty():
-		txt += ": NO ORDER ON THE 8-BALL'S LIST"
+		txt += ": NO BUILD ON ITS LIST"
 	elif names.is_empty():
-		txt += ": NOTHING IT CAN CRAFT NOW"
+		txt += ": NOTHING IT CAN BUILD NOW"
 	else:
-		txt += ": " + ", ".join(PackedStringArray(names.slice(0, 4))) + (" +%d MORE" % (names.size() - 4) if names.size() > 4 else "")
-	_switch(kit, "EightBallCraft", txt, bool(eb.get("craft", false)), func(): G.set_eightball_craft(not bool(G.eightball.get("craft", false))),
-		"On: before and after each 8-Ball run it crafts what the 8-Ball's first order lacks: set pieces up to the count the order asks for, 5 for an ad (buying their blueprints with the set's faction's favor), a lane part at your top tier for each slot below it (lanes you know), and the exotic upgrade. Crafted so far: %d." % int(eb.get("crafted", 0)))
+		txt += ". NEXT: " + ", ".join(PackedStringArray(names.slice(0, 4))) + (" +%d MORE" % (names.size() - 4) if names.size() > 4 else "")
+	var cl := _small(kit, txt, UITheme.TEXT)
+	cl.name = "EightBallCraft"
+	cl.tooltip_text = "Before and after each 8-Ball run it builds what the build that run is for still lacks and can pay for: set pieces (buying their blueprints with the set's faction's favor), lane parts at T1, the keystone, the next tier of a part it owns, re-forges onto the build's lanes, its mutations, the exotic. The Sprinkles LIMIT on each order and the switches below say how far it may go."
 	# v0.9.47: a switch for each kind of work it does for an order
 	var kg := GridContainer.new()
 	kg.columns = 2
@@ -1126,7 +1056,7 @@ func _workshop(kit: PanelKit) -> void:
 		kg.add_child(kbtn)
 	# v0.9.81: MY BUILD (the mark was WEAR) and the one switch for what the hands may do to the kit
 	var wo := G.wear_order()
-	var wl := _small(kit, ("MY BUILD: %s. THE RUNS GO FOR IT; THE OTHER BUILDS ARE A WISH LIST." % String(BuildAds.get_ad(String(wo["ad"])).get("product", "")).to_upper()) if not wo.is_empty()
+	var wl := _small(kit, ("MY BUILD: %s. THE RUNS GO FOR IT; WHEN IT IS FINISHED THE NEXT BUILD ON THE LIST TAKES ITS PLACE." % String(BuildAds.get_ad(String(wo["ad"])).get("product", "")).to_upper()) if not wo.is_empty()
 		else "NO BUILD IS MINE: MARK ONE (MINE, ON THE BUILD'S GOAL). THE FIRST BUILD YOU ORDER IS MARKED FOR YOU.", UITheme.TEXT if not wo.is_empty() else UITheme.TEXT_DIM)
 	wl.name = "EightBallWear"
 	var erow := HBoxContainer.new()
@@ -1139,22 +1069,6 @@ func _workshop(kit: PanelKit) -> void:
 	_small(kit, "IMPROVED IN PLACE SO FAR: %d STEPS." % int(eb.get("improved", 0)), UITheme.TEXT_DIM).name = "KitImproved"
 	_switch(kit, "EightBallTemper", "TEMPER WORN PARTS (LEAST TEMPERED FIRST, BEFORE EACH RUN)", bool(eb.get("temper", false)), func(): G.set_eightball_temper(not bool(G.eightball.get("temper", false))),
 		"On: before each 8-Ball run it tempers the Malevolent T4 and T5 parts you wear, the least tempered first, while it can pay without going under the reserve. Tempered so far: %d." % int(eb.get("tempered", 0)))
-	# v0.9.46: SCRAP WHAT NO ORDER WANTS is a ready-made loot filter (NO ORDER WANTS); this is a shortcut that
-	# puts your runs, the 8-Ball's and the crew's on it, or back on MY FILTER. The Loadout tab edits filters.
-	var sc := str(G.filter_for("eb").get("made", "")) == "noorder"
-	var srow := _switch(kit, "ScrapUnwanted", "LOOT FILTER: NO ORDER WANTS" if sc else "LOOT FILTER: %s" % str(G.filter_for("eb")["name"]), sc, func(): G.set_scrap_unwanted(str(G.filter_for("eb").get("made", "")) != "noorder"),
-		"On: every source of loot uses the ready-made filter NO ORDER WANTS: what an order wants is kept (the order locks it), an upgrade on the lane you wear is kept, and while an order is on the list the rest is scrapped. Off: MY FILTER. Pick a filter for each source, and edit them, on the Loadout tab (LOOT FILTER).")
-	(srow.get_node("ScrapUnwantedToggle") as Button).name = "ScrapUnwantedToggle"
-	# v0.9.17: scrapping by hand is one thing, SCRAP SHOWN on the Loadout tab: this shows them there
-	var n_now := G.unwanted_parts().size()
-	var sn := _btn("SHOW THE %d IN THE STASH" % n_now, "ScrapUnwantedNow", func():
-		if hub:
-			hub.show_tab(hub.TAB_LOADOUT)
-			hub.loadout_tab.show_filter("unwanted"), 0)
-	sn.disabled = n_now == 0
-	sn.tooltip_text = "Shows the %d parts in your stash no order wants on the Loadout tab (NO ORDER WANTS), where SCRAP SHOWN takes them (never worn, locked, loadout parts or exotics)." % n_now
-	srow.add_child(sn)
-	srow.move_child(sn, 1)
 	var old_locks := G.old_order_locks().size()
 	if old_locks > 0:
 		var ub := UITheme.button("UNLOCK %d LOCKED PARTS NO ORDER USES" % old_locks)
@@ -1172,7 +1086,6 @@ func _workshop(kit: PanelKit) -> void:
 			Sfx.play("ui_click", -8.0)
 			G.notify.emit("Unlocked %d parts no order uses" % k, UITheme.ACCENT))
 		kit.add_child(ub)
-	_small(kit, "LOOT FILTERS ARE EDITED ON THE LOADOUT TAB: YOUR RUNS, THE 8-BALL'S AND THE CREW'S TRIPS CAN EACH USE THEIR OWN.", UITheme.TEXT_DIM)
 
 
 # ----------------------------------------------------------------------- KITCHEN

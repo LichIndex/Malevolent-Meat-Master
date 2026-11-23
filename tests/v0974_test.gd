@@ -65,27 +65,16 @@ func _ready() -> void:
 	G.equip(int(b["uid"]))
 	check(not G.is_equipped(int(a["uid"])) and G.is_equipped(int(b["uid"])), "putting a second exotic on for real still takes the first one off")
 
-	# an order for Malevolent parts
+	# an order for Malevolent parts. v0.9.89: the threat its parts drop past (order_drop_floor), the truck held for
+	# it and the start raised to it went with dropped parts: a quality is bought, and no run has a depth to reach
 	var id := G.new_custom_ad(String(BuildAds.all()[0]["id"]))
-	check(is_zero_approx(G.order_drop_floor(G.custom_ad(id))), "an order that asks for no quality: its parts drop anywhere")
-	G.set_custom_field(id, "qmin", 3)
-	check(is_zero_approx(G.order_drop_floor(G.custom_ad(id))), "Mutated or better: anywhere")
 	G.set_custom_field(id, "qmin", 4)
-	# v0.9.84: a quality an order asks for is bought (rolls are bought for every build), so no run has to stay deep for it
-	check(is_zero_approx(G.order_drop_floor(G.custom_ad(id))) and G.salvage_max_quality(21.0) < 4 and G.salvage_max_quality(21.5) == 4,
-		"Malevolent: bought, not farmed, so the order asks for no depth (salvage is Malevolent only past threat %d)" % EndgameDB.INFESTED_FROM)
-	# the truck is not called under it
+	check(not G.has_method("order_drop_floor") and not ("_eb_deep" in G), "an order's drop floor is gone: nothing drops a part")
 	G.remote_truck = 12.0
 	G._eb_run = true
-	G._eb_deep = float(EndgameDB.INFESTED_FROM)       # (the rule itself, for a run that does have a depth to reach)
-	check(is_equal_approx(G.run_truck_at("outskirts"), 25.0), "a run with a depth to reach does not start the truck at threat 12: at %d, four levels into it" % int(G.run_truck_at("outskirts")))
-	G.remote_truck = 30.0
-	check(is_equal_approx(G.run_truck_at("outskirts"), 30.0), "a later call stays as it is")
+	check(is_equal_approx(G.run_truck_at("outskirts"), 12.0), "an 8-Ball run for it calls the truck where you set it")
 	G.remote_truck = 0.0
 	check(is_zero_approx(G.run_truck_at("outskirts")), "and ONLY WHEN HURT stays so")
-	G._eb_deep = 0.0
-	G.remote_truck = 12.0
-	check(is_equal_approx(G.run_truck_at("outskirts"), 12.0), "any other run: your setting")
 	G._eb_run = false
 	G.remote_truck = -1.0
 	# runs that end under it pause the goal
@@ -114,7 +103,7 @@ func _ready() -> void:
 	check(not g.has("why_paused") and int(g.get("shallow", 0)) == 0, "a run that went deep enough and found nothing is luck: no pause")
 
 	var src: String = (load("res://scripts/autoload/game_state.gd") as GDScript).source_code
-	check(src.contains("\"run %d at %s: %s%s%s\" % [int(stats.get(\"runs\", 0)) + 1, d,"), "the 8-Ball's log line carries the career's run number")
+	check(src.contains("\"run %d at %s: %s%s\" % [int(stats.get(\"runs\", 0)) + 1, d,"), "the 8-Ball's log line carries the career's run number")
 
 	for p in [TEST_SAVE, TEST_SAVE + ".bak"]:
 		if FileAccess.file_exists(p):

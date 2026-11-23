@@ -69,7 +69,7 @@ func _craft(kit: PanelKit) -> void:
 		tb.disabled = t > top
 		tb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		tb.custom_minimum_size = Vector2(0, 34)
-		tb.tooltip_text = ("Tier %d" % t if t < 5 else "Tier 5: crafted only, never found") if t <= top else "Tier %d unlocks at best threat %d%s" % [t, int(Balance.TIER_UNLOCK[t]), " (crafted only)" if t == 5 else ""]
+		tb.tooltip_text = ("Tier %d" % t) if t <= top else "Tier %d unlocks at best threat %d" % [t, int(Balance.TIER_UNLOCK[t])]
 		tb.pressed.connect(_pick_tier.bind(t))
 		tiers.add_child(tb)
 	if top < TierTable.TOP:
@@ -101,7 +101,7 @@ func lane_card(kit: PanelKit, lane: String) -> void:
 	if GameState.lane_blueprints.has(lane):
 		kit.action("CRAFT T%d" % craft_tier, GameState.craft_cost(base), _do_craft.bind(base), GameState.can_craft_lane(lane, craft_tier), ItemDB.SLOT_ICONS[slot])
 	else:
-		kit.note("NO BLUEPRINT YET: FIND A %s PART IN SALVAGE AND SCRAP IT TO LEARN THE LANE." % String(a["name"]).to_upper(), UITheme.HOT)
+		kit.note("THE %s LANE IS NOT KNOWN ON THIS SAVE." % String(a["name"]).to_upper(), UITheme.HOT)      # (every lane is known from the start since v0.9.88)
 
 
 func starters_for(slot: String) -> Array:
@@ -168,11 +168,11 @@ func _sets(kit: PanelKit) -> void:
 func _set_block(kit: PanelKit, sid: String) -> void:
 	var sd: Dictionary = SetDB.SETS[sid]
 	var col := SetDB.set_color(sid)
-	var where := ""
-	if sd.get("dest", "") != "":
-		where = "drops at " + String(WorldDB.DESTINATIONS[sd["dest"]]["name"])
-	else:
-		where = "rare drop anywhere"
+	# v0.9.89: where its pieces' material comes from (it said where the set dropped; nothing drops a part)
+	var home := RecipeDB.set_home(sid)
+	var where := "built at the Workbench"
+	if home != "":
+		where = "built with %s (%s)" % [RecipeDB.mat_name(RecipeDB.place_id(home)), String(WorldDB.DESTINATIONS[home]["name"])]
 	kit.header(sd["name"], col, "icon_crate", ("%s · " % FuelDB.FUELS[sd["fuel"]]["name"] if sd["fuel"] != "" and FuelDB.FUELS.has(sd["fuel"]) else "all fuels · ") + where)
 	var lines := []
 	for tier in [2, 3, 4]:
@@ -195,11 +195,11 @@ func _set_block(kit: PanelKit, sid: String) -> void:
 		kit.add_child(row)
 		if GameState.set_blueprints.has(piece):
 			var cb := kit.action("CRAFT " + label, GameState.craft_cost(piece), _craft_set.bind(piece), true, ItemDB.SLOT_ICONS[pd["slot"]])
-			cb.tooltip_text = "Craft the %s (%s) for %s: it rolls a random %s lane at your best tier (T%d)." % [pd["name"], ItemDB.SLOT_NAMES[pd["slot"]], GameState.cost_text(GameState.craft_cost(piece)), String(ItemDB.SLOT_NAMES[pd["slot"]]).to_lower(), GameState.max_craft_tier()]
+			cb.tooltip_text = "Build the %s (%s) at T1 for %s. Refine > BUILD THE NEXT TIER raises it a tier at a time.\n%s" % [pd["name"], ItemDB.SLOT_NAMES[pd["slot"]], GameState.cost_text(GameState.craft_cost(piece)), _needs_tip(GameState.craft_cost(piece))]
 			cb.reparent(row)
 			cb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		elif rare_locked:
-			var n := UITheme.label(label + ": FIND ONE PIECE%s FIRST." % _reward_source(sid), 14, UITheme.TEXT_DIM)
+			var n := UITheme.label(label + ":%s FIRST." % (_reward_source(sid) if _reward_source(sid) != "" else " OWN ONE PIECE OF THE SET"), 14, UITheme.TEXT_DIM)      # v0.9.89: "FIND ONE PIECE OR": nothing drops one
 			n.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 			n.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 			row.add_child(n)
@@ -251,7 +251,7 @@ func _reward_source(sid: String) -> String:
 		var rewards: Dictionary = WorldDB.FACTIONS[fac]["rewards"]
 		for lvl in rewards:
 			if rewards[lvl].get("set_blueprint", "") == sid:
-				return " OR EARN %s REP %d" % [String(WorldDB.FACTIONS[fac]["name"]).to_upper(), int(lvl)]
+				return " EARN %s REP %d" % [String(WorldDB.FACTIONS[fac]["name"]).to_upper(), int(lvl)]
 	return ""
 
 

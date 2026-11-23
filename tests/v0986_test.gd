@@ -188,10 +188,7 @@ func _ready() -> void:
 		G.stash.append(j)
 		junk.append(int(j["uid"]))
 	G._commit()
-	var n0: int = G.stash.size()
-	var gone: int = G.trim_stash(n0 - 4)
-	check(gone == 4 and G.stash.size() == n0 - 4, "the stash trim scraps what must go (%d)" % gone)
-	check(not G.find_item(int(keep_me["uid"])).is_empty() or G.part_score(keep_me) <= G.part_score(G.find_item(junk[7])), "and of the lowest parts, the ones that do the least for the kit go first")
+	# (v0.9.89: the stash trim went with the stash cap)
 
 	# ---- EQUIP BEST with no build marked: the kit that holds the most
 	G.new_game()

@@ -315,17 +315,7 @@ func _endgame() -> void:
 		if G.item_tier(s) != 4 and G.item_tier(s) != 5:
 			tiers_ok = false
 	check(tiers_ok, "Infested drops are all T4 (v0.9.34: or T5, a tenth of them)")
-	var dest := "outskirts"
-	var feat: String = G.featured_slot(dest)
-	var hits := 0
-	for k in 600:
-		if G.item_slot(G.random_salvage(10.0, 0.0, dest)) == feat:
-			hits += 1
-	check(hits > 600 * 0.25, "featured slot drops far more often (%d/600 %s)" % [hits, feat])
-	var pick := "pump" if feat != "pump" else "line"
-	var pfac := Market.faction_of_dest("junk_bazaar")
-	G.favor[pfac] = 500.0
-	check(G.pick_target("junk_bazaar", pick) and G.featured_slot("junk_bazaar") == pick and is_equal_approx(float(G.favor[pfac]), 500.0 - EndgameDB.TARGET_PICK_SHARDS), "paid targeted-loot pick (favor with the place's faction; v0.9.26)")
+	# (v0.9.89: the featured slot and the targeted-loot pick went with dropped parts)
 	# set pieces roll a lane and tier
 	var sp: Dictionary = G.random_set_piece("rust_flats", 12.0)
 	if not sp.is_empty():

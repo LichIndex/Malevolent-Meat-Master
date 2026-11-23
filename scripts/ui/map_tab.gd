@@ -13,6 +13,7 @@ const PIN_H := 30.0
 var hub: Node                # set by the hub (v0.7.11: the 8-Ball's order links to the Showroom)
 var _scene: Control
 var _pins := {}               # dest -> Button
+var _marks := {}              # dest -> Label (v0.9.89: what MY BUILD needs there, counted)
 var _truck: TextureRect
 var _flag: Label
 var _sel: String = ""
@@ -62,6 +63,26 @@ func _ready() -> void:
 		var pos: Vector2 = d["map_pos"]
 		b.position = Vector2(clampf(pos.x - b.size.x * 0.5, 6, SCENE_SIZE.x - b.size.x - 6), clampf(pos.y - PIN_H * 0.5, 50, SCENE_SIZE.y - 66 - PIN_H))
 		_pins[dest] = b
+		# v0.9.89 (Next Steps Survey B3): a mark with the count where MY BUILD needs something
+		var mk := Label.new()
+		mk.name = "Need_" + dest
+		mk.add_theme_font_size_override("font_size", 15)
+		mk.add_theme_color_override("font_color", UITheme.GOOD)
+		mk.add_theme_constant_override("outline_size", 0)
+		var msb := StyleBoxFlat.new()
+		msb.bg_color = Color(0.03, 0.07, 0.06, 0.96)
+		msb.border_color = UITheme.GOOD
+		msb.set_border_width_all(1)
+		msb.set_corner_radius_all(3)
+		msb.content_margin_left = 5
+		msb.content_margin_right = 5
+		msb.content_margin_top = 0
+		msb.content_margin_bottom = 0
+		mk.add_theme_stylebox_override("normal", msb)
+		mk.mouse_filter = Control.MOUSE_FILTER_IGNORE      # (it lies over the pin's corner: the pin's tooltip has the list)
+		mk.visible = false
+		_scene.add_child(mk)
+		_marks[dest] = mk
 	_truck = TextureRect.new()
 	_truck.texture = Art.frame_texture("food_truck", 0)
 	_truck.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
@@ -76,7 +97,7 @@ func _ready() -> void:
 	_flag.add_theme_color_override("font_outline_color", UITheme.OUTLINE)
 	_flag.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_scene.add_child(_flag)
-	var legend := UITheme.label("CLICK A PLACE. FIGHT THERE, OR PARK THE TRUCK TO SELL THERE.", UITheme.SIZE_SMALL, UITheme.TEXT)
+	var legend := UITheme.label("CLICK A PLACE TO FIGHT OR PARK THERE. A GREEN NUMBER: WHAT MY BUILD STILL NEEDS FROM THERE.", UITheme.SIZE_SMALL, UITheme.TEXT)
 	legend.add_theme_constant_override("outline_size", 8)
 	legend.add_theme_color_override("font_outline_color", UITheme.OUTLINE)
 	legend.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -131,6 +152,7 @@ func _rebuild() -> void:
 	var fb: Button = _pins[GameState.destination]
 	_flag.reset_size()
 	_flag.position = fb.position + Vector2(fb.size.x * 0.5 - _flag.size.x * 0.5, -26)
+	_mark_pins()
 	_panel.clear()
 	if _sel == "gauntlet":
 		_gauntlet_panel()
@@ -141,6 +163,49 @@ func _rebuild() -> void:
 
 func _restore(v: int) -> void:
 	_scroll.scroll_vertical = v
+
+
+## v0.9.89 (Next Steps Survey B3): the count on every pin where something MY BUILD still lacks drops; the tooltip
+## says what, and what for.
+func _mark_pins() -> void:
+	var by := GameState.my_build_places()
+	var product := String(GameState.my_build().get("product", "MY BUILD"))
+	for dest in _marks:
+		var mk: Label = _marks[dest]
+		var b: Button = _pins[dest]
+		var e: Dictionary = by.get(dest, {})
+		mk.visible = not e.is_empty()
+		b.tooltip_text = String(WorldDB.DESTINATIONS[dest]["name"])
+		if e.is_empty():
+			continue
+		mk.text = UITheme.compact(int(e["count"]))
+		var lines := []
+		for n in e["needs"]:
+			lines.append("%d %s for %s" % [int(n["short"]), String(n["name"]), String(n["for"])])
+		var tip := "MY BUILD (%s) needs from here:\n%s" % [product, "\n".join(PackedStringArray(lines))]
+		mk.tooltip_text = tip
+		b.tooltip_text += "\n" + tip
+		mk.reset_size()
+		mk.position = _mark_place(b, mk.size)
+
+
+## Where a pin's mark goes: beside the pin, never on it or on another pin, the FIGHT flag or the truck. The first
+## free corner, above before below and right before left; then beside it.
+func _mark_place(b: Button, sz: Vector2) -> Vector2:
+	var r := Rect2(b.position, b.size)
+	var avoid := [Rect2(_flag.position, _flag.size), Rect2(_truck.position + Vector2(22, 8), _truck.size - Vector2(44, 12)), Rect2(_gauntlet_btn.position, _gauntlet_btn.size)]
+	for d in _pins:
+		avoid.append(Rect2((_pins[d] as Button).position, (_pins[d] as Button).size))
+	var tries := [Vector2(r.end.x - sz.x, r.position.y - sz.y), Vector2(r.end.x - sz.x, r.end.y), Vector2(r.position.x, r.position.y - sz.y), Vector2(r.position.x, r.end.y),
+		Vector2(r.end.x + 1.0, r.position.y + (r.size.y - sz.y) * 0.5), Vector2(r.position.x - sz.x - 1.0, r.position.y + (r.size.y - sz.y) * 0.5)]
+	var bounds := Rect2(Vector2.ZERO, SCENE_SIZE - Vector2(0, 62))        # (the legend has the bottom strip)
+	for t in tries:
+		var m := Rect2(t, sz)
+		if not bounds.encloses(m):
+			continue
+		if not avoid.any(func(a): return (a as Rect2).grow(-0.5).intersects(m)):
+			return t
+	return tries[0]
 
 
 static func _fac_icon(fac: String) -> String:
@@ -174,10 +239,6 @@ func _dest_panel(dest: String) -> void:
 	_panel.stat("Shields grow", "x%.2f / threat" % GameState.growth(dest, "shield"), UITheme.SHIELD)
 	for line in Balance.curve_notes(GameState.growth(dest, "health")):   # v0.6: the curve on top of the growth above
 		_panel.note(line, UITheme.TEXT_DIM)
-	var lean := GameState.affix_lean(dest)            # v0.6.4
-	for aid in lean:
-		if Balance.PART_DROPS > 0 and float(lean[aid]) > 1.0 and ItemDB.AFFIXES.has(aid):      # (v0.9.88: no salvage, nothing leans)
-			_panel.stat("Salvage leans", "%s x%s" % [String(ItemDB.AFFIXES[aid]["label"]), str(snappedf(float(lean[aid]), 0.1)).trim_suffix(".0")], UITheme.GOOD)
 	var roster: Dictionary = d["roster"]
 	if not roster.is_empty():
 		var names := []
@@ -192,7 +253,7 @@ func _dest_panel(dest: String) -> void:
 	if float(mats[best_m]) > 1.0:
 		_panel.stat("Extra drops", String(WorldDB.MATERIALS[best_m]["name"]), Color(WorldDB.MATERIALS[best_m]["color"]))
 	for sid in SetDB.sets_at(dest):
-		_panel.stat("Set pieces" if Balance.PART_DROPS > 0 else "Home of the set", SetDB.SETS[sid]["name"], SetDB.set_color(sid))
+		_panel.stat("Home of the set", SetDB.SETS[sid]["name"], SetDB.set_color(sid))
 	var bp := GameState.blueprint_for_dest(dest)
 	if not bp.is_empty():
 		_panel.stat("Still blueprint", "%s @ threat %d" % [FuelDB.FUELS[bp["fuel"]]["still"], int(bp["threat"])], FuelDB.color_of(bp["fuel"]))
@@ -201,13 +262,8 @@ func _dest_panel(dest: String) -> void:
 	_panel.stat("Your best here", "threat %d" % int(GameState.best_threat_at.get(dest, 0)))
 	_materials_here(dest)                               # v0.9.88: what drops here for the Workbench, and what your builds need of it
 	_hands_here(dest)                                   # v0.9.18 (C8): the 8-Ball's next pick and the cats' next trips
-	if unlocked and Balance.PART_DROPS > 0:             # (v0.9.88: no parts drop, so there is no slot to feature)
-		_targeted_loot(dest)
 	if int(GameState.stats.get("best_threat", 0)) >= 15:
-		if Balance.PART_DROPS > 0:
-			_panel.note("PAST THREAT %d THE RUN TURNS INFESTED: SALVAGE IS T4 ONLY, MALEVOLENT PARTS DROP, EVERY LEVEL ADDS A MUTATOR, AND QUALITY AND ELITE CHEMICALS GO UP. ELITES DROP LOOT FROM 2 LEVELS HIGHER, SO THEIRS TURNS INFESTED PAST THREAT %d." % [EndgameDB.INFESTED_FROM, EndgameDB.INFESTED_FROM - 2], UITheme.MUTAGEN)
-		else:
-			_panel.note("PAST THREAT %d THE RUN TURNS INFESTED: EVERY LEVEL ADDS A MUTATOR AND ELITE CHEMICALS GO UP. FROM THREAT %d EVERY NAMED MATERIAL DROPS IN TWOS, FROM %d IN THREES." % [EndgameDB.INFESTED_FROM, int(RecipeDB.DEPTH[0][0]), int(RecipeDB.DEPTH[1][0])], UITheme.MUTAGEN)
+		_panel.note("PAST THREAT %d THE RUN TURNS INFESTED: EVERY LEVEL ADDS A MUTATOR AND ELITE CHEMICALS GO UP. FROM THREAT %d EVERY NAMED MATERIAL DROPS IN TWOS, FROM %d IN THREES." % [EndgameDB.INFESTED_FROM, int(RecipeDB.DEPTH[0][0]), int(RecipeDB.DEPTH[1][0])], UITheme.MUTAGEN)
 	_start_dial(dest)                                   # (v0.9.11: the heat dial is gone)
 	_mutator_row(dest)                                  # v0.9.25: a mutator a run, your pick
 	var is_dest := GameState.destination == dest
@@ -251,33 +307,6 @@ func _materials_here(dest: String) -> void:
 		if nl:
 			nl.name = "Need_%d" % shown
 		shown += 1
-
-
-func _targeted_loot(dest: String) -> void:
-	var slot := GameState.featured_slot(dest)
-	var pick: Dictionary = GameState.target_pick.get(dest, {})
-	var picked := not pick.is_empty() and int(pick.get("day", -1)) == GameState.day_index()
-	_panel.stat("Featured today", "%s x%d drops%s" % [ItemDB.SLOT_NAMES[slot], int(EndgameDB.TARGET_WEIGHT), " (your pick)" if picked else ""], UITheme.ACCENT)
-	_panel.note("PICK THE FEATURED SLOT HERE FOR TODAY (%s):" % GameState.cost_text(GameState.pick_cost(dest)))
-	var flow := HFlowContainer.new()
-	flow.add_theme_constant_override("h_separation", 3)
-	flow.add_theme_constant_override("v_separation", 3)
-	_panel.add_child(flow)
-	for sl in ItemDB.SLOTS:
-		var b := UITheme.button("", ItemDB.SLOT_ICONS[sl])
-		b.custom_minimum_size = Vector2(38, 38)
-		b.toggle_mode = true
-		b.set_pressed_no_signal(sl == slot)
-		b.disabled = sl == slot or not GameState.can_afford(GameState.pick_cost(dest))
-		b.tooltip_text = "Feature %s here today" % ItemDB.SLOT_NAMES[sl]
-		b.pressed.connect(_pick_target.bind(dest, sl))
-		flow.add_child(b)
-
-
-func _pick_target(dest: String, slot: String) -> void:
-	if GameState.pick_target(dest, slot):
-		Sfx.play("buy", -6.0)
-		GameState.notify.emit("%s featured at %s today" % [ItemDB.SLOT_NAMES[slot], WorldDB.DESTINATIONS[dest]["name"]], UITheme.ACCENT)
 
 
 ## Pick which saved loadout the pig takes on the next run.
@@ -530,6 +559,8 @@ func _mutator_row(dest: String) -> void:
 	var cur := G.run_mutator
 	var head := UITheme.label("MUTATOR THIS RUN · +%d%% DROPS AND MEAT" % int(round(Balance.MUTATOR_PICK_BONUS * 100.0)), UITheme.SIZE_SMALL, UITheme.MUTAGEN if cur != "" else UITheme.TEXT_DIM)
 	head.name = "MutatorHead"
+	head.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART      # v0.9.89: on one line it was 416 wide: it pushed the whole panel past the tab's edge
+	head.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_panel.add_child(head)
 	var flow := HFlowContainer.new()
 	flow.name = "MutatorRow"

@@ -43,7 +43,9 @@ const COLUMNS := ["id", "seed", "dest", "dial", "end", "time", "threat", "kills"
 	"eb_start", "eb_hold",
 	# LAB (score0986): the sheet's factors for the kit (dps|duty|fuel|mix|reach|sheet power), and the mutants' toughness (log)
 	# at the threat the run ended at, for the fit of the score
-	"kf", "tough"]
+	"kf", "tough",
+	# LAB (bal0989, the walls report): the last 30 seconds of the run (LabBot.wall_text)
+	"wall"]
 
 var jobs: Array = []
 var job_i := -1
@@ -272,6 +274,7 @@ func _record(end: String) -> void:
 	var kf: Dictionary = GameState.kit_factors(run.lo)
 	row.append_array(["|".join(PackedStringArray(["dps", "duty", "fuel", "mix", "reach", "sheet"].map(func(k): return String.num(float(kf[k]), 6)))),
 		"%.5f" % GameState._log_tough(run.dest_id, run.threat, true)])
+	row.append(bot.wall_text())
 	out.store_line(",".join(PackedStringArray(row.map(func(v): return str(v)))))
 	out.flush()
 	_ran += 1

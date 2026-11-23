@@ -103,9 +103,9 @@ func _process(delta: float) -> void:
 		for e in run.enemies:
 			max_stacks = maxi(max_stacks, e.stack_count())
 		var th2: Flamethrower = p.thrower
-		print("t=%5.1f st=%d threat=%d en=%d kills=%d raw=%d mats=%s ing=%d crates=%d fuel=%s heat=%d hp=%d temp=%.1f stacks=%d" % [
+		print("t=%5.1f st=%d threat=%d en=%d kills=%d raw=%d mats=%s ing=%d named=%d fuel=%s heat=%d hp=%d temp=%.1f stacks=%d" % [
 			run.elapsed, run.state, run.threat_level, run.enemies.size(), run.kills, run.raw_count(),
-			str([int(run.mats["scrap"]), int(run.mats["bits"]), int(run.mats["chem"])]), run.ings.size(), run.salvage.size(),
+			str([int(run.mats["scrap"]), int(run.mats["bits"]), int(run.mats["chem"])]), run.ings.size(), run.named.size(),
 			str(th2.fuel.map(func(f): return int(f))), int(th2.heat), p.hp, p.temp_hp, max_stacks])
 	if shot_dir != "" and not shot_times.is_empty() and t >= float(shot_times[0]):
 		shot_times.pop_front()

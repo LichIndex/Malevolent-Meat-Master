@@ -51,30 +51,9 @@ func _kinds() -> void:
 	var p: Dictionary = G.goal_plan(farm, 0, false)
 	check(String(p.get("dest", "")) == d and not G.goal_done(farm), "it runs that map and is never done by itself")
 	check(not G.add_goal({"kind": "farm", "dest": "nowhere"}), "not a map that doesn't exist")
-	check(not G.crew_can("farm") and not G.crew_can("hunt") and not G.crew_can("key"), "the three new kinds are the 8-Ball's")
-	var conds := [LootRules.cond("tier", [4, 5])]
-	check(G.add_goal({"kind": "hunt", "conds": conds, "count": 2}), "a part hunt goes on the list")
-	var hunt: Dictionary = G.goals()[1]
-	# v0.9.88: no part drops, so a hunt has nothing to hunt and says so (under the old rule it has a place to go)
-	check(G.goal_label(hunt).begins_with("hunt 2") and String(G.goal_plan(hunt, 0, false).get("blocked", "")).contains("no part drops"), "it has a name, and says there is nothing to hunt")
-	Balance.PART_DROPS = 1
-	G.memo_end()
-	check(G._goal_plan(hunt, 0, false).has("dest"), "(with part drops switched back on it has a place to go)")
-	Balance.PART_DROPS = 0
-	G._eb_run = true
-	G._run_goal = hunt
-	var lane := String(ItemDB.ARCHETYPES.keys()[0])
-	var t4: Dictionary = G.make_item(ItemDB.lane_part(lane, 4), 2, [], "")
-	var t1: Dictionary = G.make_item(ItemDB.lane_part(lane, 1), 2, [], "")
-	G._loot_came_home([t4, t1])
-	check(int(hunt["got"]) == 1, "a kept part the rule matches counts, one it doesn't match does not ")
-	hunt["got"] = 1
-	check(is_equal_approx(G.goal_progress(hunt), 0.5) and not G.goal_done(hunt), "half way")
-	hunt["got"] = 2
-	check(G.goal_done(hunt), "done at the count")
-	G._eb_run = false
-	G._run_goal = {}
-	check(not G.add_goal({"kind": "hunt", "conds": [], "count": 2}), "a hunt needs a rule")
+	check(not G.crew_can("farm") and not G.crew_can("key"), "the new kinds are the 8-Ball's")
+	# v0.9.89: A PART HUNT went with part drops
+	check(not G.GOAL_KINDS.has("hunt") and G._sanitize_goal({"kind": "hunt", "conds": [], "count": 2}).is_empty() and not G.add_goal({"kind": "hunt", "conds": [PartTests.cond("tier", [4, 5])], "count": 2}), "a part hunt is no longer an instruction (a save's is dropped)")
 	var kid := String(ItemDB.KEYSTONES.keys()[0])
 	check(G.add_goal({"kind": "key", "key": kid}), "a named keystone goes on the list")
 	var key: Dictionary = G.goals().back()
@@ -116,16 +95,6 @@ func _settings() -> void:
 	G.set_goal_setting(g, "start", "")
 	G.set_goal_setting(g, "truck", -2)
 	check(not g.has("set") or not g["set"].has("start"), "settings come off")
-	# its loot filter
-	G.add_ready_filter("tier")
-	var fname := String(G.all_filters().back()["name"])
-	G.set_goal_setting(g, "filter", fname)
-	G._eb_run = true
-	G._run_goal = g
-	check(String(G.filter_for("eb").get("name", "")) == fname, "its runs use its own loot filter")
-	G._run_goal = {}
-	check(String(G.filter_for("eb").get("name", "")) != fname or String(G.filter_use.get("eb", "")) == fname, "other runs use the 8-Ball's")
-	G._eb_run = false
 	# its kit
 	var worn: Dictionary = G.equipped.duplicate()
 	G.save_loadout("FARMKIT")
@@ -195,15 +164,6 @@ func _stops_and_numbers() -> void:
 	G.eightball["on_since"] = G.now() - 16 * 60
 	check(G._eb_stops(true) and not G.eightball_on(), "STOP AFTER 15 MINUTES stops it")
 	G.set_eightball_opt("stop_mins", 0)
-	# a notable drop
-	G.set_eightball(true)
-	G.set_eightball_opt("stop_drop", true)
-	var kid := String(ItemDB.KEYSTONES.keys()[0])
-	G._loot_came_home([G.make_item(String(ItemDB.KEYSTONES[kid]["part"]), 2, [], "")])
-	check(G._eb_stops(true) and not G.eightball_on() and G.eb_notice.contains("came home"), "a keystone coming home stops it")
-	G.set_eightball(true)
-	check(not G._eb_stops(true) and G.eightball_on(), "nothing notable: it carries on")
-	G.set_eightball_opt("stop_drop", false)
 	# an instruction finishing
 	G.goals().clear()
 	G.add_goal({"kind": "cash", "amount": 100000})
@@ -256,7 +216,7 @@ func _ui() -> void:
 	add_child(tab)
 	tab._rebuild()
 	check(tab.find_child("SetStart", true, false) != null and tab.find_child("SetTruck", true, false) != null and tab.find_child("SetLoadout", true, false) != null
-		and tab.find_child("SetFilter", true, false) != null and tab.find_child("SetWhen", true, false) != null and tab.find_child("SetWeight", true, false) != null, "an instruction's card has its settings")
+		and tab.find_child("SetFilter", true, false) == null and tab.find_child("SetPick", true, false) == null and tab.find_child("SetWhen", true, false) != null and tab.find_child("SetWeight", true, false) != null, "an instruction's card has its settings")
 	(tab.find_child("SetStart", true, false) as Button).pressed.emit()
 	check(String(G.goals()[0].get("set", {}).get("start", "")) == "high", "pressing START goes to HIGH")
 	check(tab.find_child("GoalFallback", true, false) != null, "the form can make a standing instruction")

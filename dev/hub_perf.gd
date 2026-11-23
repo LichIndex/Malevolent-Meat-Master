@@ -126,7 +126,6 @@ func _run() -> void:
 	print("the order code those rebuilds call:")
 	for o in GameState.orders():
 		_time("order_missing %s for %d" % [o["ad"], int(o.get("for", 0))], func(): GameState.order_missing(o))
-	_time("unwanted_parts", func(): GameState.unwanted_parts())
 	_time("old_order_locks", func(): GameState.old_order_locks())
 	for o in GameState.orders():
 		_time("order_next_step %s" % o["ad"], func(): GameState.order_next_step(o))

@@ -19,6 +19,7 @@ tank_name = "Swamp Bladder Jug"
 art_still = "still_napalm"
 art_tank = "tank_napalm"
 blueprint_dest = "sewer_delta"
+blueprint_threat = 3
 build_cash = 600
 build_bits = 10
 build_chem = 15

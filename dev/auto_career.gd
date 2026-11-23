@@ -60,8 +60,6 @@ func _ready() -> void:
 	G.order_ad(oid)
 	G.set_eightball(true)
 	G.set_crew_farm(true)
-	G.set_scrap_unwanted(true)      # v0.9.23: a player scraps what no order wants (shards for the Bellows, the Shed)
-	G.eightball["craft"] = true     # and lets the 8-Ball craft and re-forge for its orders
 	print("start: %d goals + %d crew goals, %d cats" % [G.goals().size(), G.crew_goals().size(), G.crew.size()])
 	var worst := {}
 	var t_all := Time.get_ticks_msec()
@@ -136,8 +134,6 @@ func _ready() -> void:
 		# halfway through once it's offered, then Berries spent on whatever is cheapest
 		if n % 7 == 3 and not G.cat_queue.is_empty():
 			G.high_five()
-		if n % 10 == 9:
-			G.scrap_unwanted_now()
 		if trucks == 0 and n >= runs / 2 and G.can_new_truck():
 			var before := {"recipes": G.recipes.size(), "cats": G.crew.size(), "customs": G.custom_ads.size(), "loadouts": mini(G.loadouts.size(), G.loadouts_kept())}
 			var pay: Dictionary = G.berries_now()
@@ -159,7 +155,6 @@ func _ready() -> void:
 				G.hire_eightball()
 				G.hire_overseer()
 				G.hire_chef()
-				G.set_scrap_unwanted(true)
 				G.set_crew_farm(true)
 				G.eightball["craft"] = true
 				G.cat_queue = ["long", "short", "calico"]

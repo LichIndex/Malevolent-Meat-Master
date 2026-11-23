@@ -5,8 +5,8 @@ extends Control
 ## for PARTS the slot and tier, for EXOTICS (v0.7.8) the fuel and slot. Right: the page laid out
 ## in two columns of cards. The actions and texts are WorkbenchPanel's (exotics: GameState's).
 
-const PAGES := ["PARTS", "SETS", "EXOTICS", "BENCH"]
-const PAGE_NAMES := {"PARTS": "PARTS", "SETS": "SET BLUEPRINTS", "EXOTICS": "EXOTICS", "BENCH": "BENCH"}
+const PAGES := ["PARTS", "SETS", "KEYSTONES", "EXOTICS", "MATERIALS", "BENCH"]       # v0.9.89: KEYSTONES and MATERIALS
+const PAGE_NAMES := {"PARTS": "PARTS", "SETS": "SET BLUEPRINTS", "KEYSTONES": "KEYSTONES", "EXOTICS": "EXOTICS", "MATERIALS": "MATERIALS", "BENCH": "BENCH"}
 const CARD_W := 356.0
 
 var wb := WorkbenchPanel.new()
@@ -14,6 +14,7 @@ var page := "PARTS"
 var exo_fuel := "fuel_lard"          # v0.7.8: the EXOTICS page's fuel
 var exo_slot := ""                   # "" = every slot
 var exo_lane := {}                   # v0.9.9: exotic id -> the lane chosen for its next craft
+var mat_lacking := false             # v0.9.89: the MATERIALS page shows only what the builds on the list still lack
 var _left: PanelKit
 var _scroll: ScrollContainer
 var _body: VBoxContainer
@@ -73,6 +74,10 @@ func _rebuild() -> void:
 			_sets()
 		"EXOTICS":
 			_exotics()
+		"KEYSTONES":
+			_keystones()
+		"MATERIALS":
+			_materials()
 		"BENCH":
 			_bench()
 	_restore.call_deferred(keep)
@@ -96,6 +101,23 @@ func _build_left() -> void:
 		_left.add_child(b)
 	if page == "EXOTICS":
 		_exotic_left()
+		return
+	if page == "MATERIALS":
+		_left.sep()
+		var lb := UITheme.button("ONLY WHAT MY BUILDS LACK")
+		lb.name = "MatLacking"
+		lb.toggle_mode = true
+		lb.set_pressed_no_signal(mat_lacking)
+		lb.custom_minimum_size = Vector2(0, 36)
+		lb.add_theme_font_size_override("font_size", 14)
+		lb.clip_text = true
+		lb.tooltip_text = "Only the materials a build on the 8-Ball's list still lacks (MY BUILD and the builds below it)."
+		lb.pressed.connect(func():
+			mat_lacking = not mat_lacking
+			Sfx.play("ui_click", -10.0)
+			_scroll.scroll_vertical = 0
+			_rebuild())
+		_left.add_child(lb)
 		return
 	if page != "PARTS":
 		return
@@ -127,7 +149,7 @@ func _build_left() -> void:
 		tb.disabled = t > top
 		tb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		tb.custom_minimum_size = Vector2(0, 34)
-		tb.tooltip_text = ("Tier %d" % t if t < 5 else "Tier 5: crafted only, never found") if t <= top else "Tier %d unlocks at best threat %d%s" % [t, int(Balance.TIER_UNLOCK[t]), " (crafted only)" if t == 5 else ""]
+		tb.tooltip_text = ("Tier %d" % t) if t <= top else "Tier %d unlocks at best threat %d" % [t, int(Balance.TIER_UNLOCK[t])]
 		tb.pressed.connect(_pick_tier.bind(t))
 		tiers.add_child(tb)
 	if top < TierTable.TOP:
@@ -188,7 +210,7 @@ func _note(t: String, col: Color = UITheme.TEXT_DIM) -> void:
 
 
 func _parts() -> void:
-	_note("%s · T%d. A LANE IS CRAFTED FROM ITS BLUEPRINT (SCRAP A SALVAGED PART OF THAT LANE TO LEARN IT). QUALITY ROLLS BY YOUR BENCH LEVEL." % [
+	_note("%s · T%d. EVERY LANE IS KNOWN FROM THE START. T1 AND T2 TAKE THE COMMON MATERIALS; FROM T3 A PART ALSO ASKS FOR ITS SLOT'S MUTANT MATERIAL. QUALITY ROLLS BY YOUR BENCH LEVEL." % [
 		String(ItemDB.SLOT_NAMES[wb.craft_slot]).to_upper(), wb.craft_tier], UITheme.ACCENT)
 	var g := _grid()
 	for lane in ItemDB.lanes_for_slot(wb.craft_slot):
@@ -198,8 +220,7 @@ func _parts() -> void:
 
 
 func _sets() -> void:
-	_note("A BLUEPRINT COSTS %d FAVOR WITH THE SET'S FACTION (v0.9.26: IT WAS SHARDS) AND LETS YOU CRAFT THAT PIECE FOREVER, ON ITS OWN LANE, AT YOUR BEST TIER (T%d). BREAKING A SET PIECE DOWN PAYS ITS FACTION'S FAVOR." % [
-		Balance.SET_BLUEPRINT_COST, GameState.max_craft_tier()], UITheme.TEXT)
+	_note("A BLUEPRINT COSTS %d FAVOR WITH THE SET'S FACTION AND LETS YOU BUILD THAT PIECE FOREVER: AT T1, FROM ITS HOME'S ELITE MATERIAL, THEN A TIER AT A TIME (REFINE > BUILD THE NEXT TIER). BREAKING A SET PIECE DOWN PAYS ITS FACTION'S FAVOR." % Balance.SET_BLUEPRINT_COST, UITheme.TEXT)
 	var by_build := {}
 	var order := []
 	for sid in SetDB.SETS:
@@ -331,6 +352,211 @@ func _craft_exotic(id: String) -> void:
 		return
 	Sfx.play("craft", -2.0)
 	GameState.notify.emit("Crafted: " + GameState.item_name(it), Color(ItemDB.EXOTIC_COLOR))
+
+
+# ----------------------------------------------------------------------- v0.9.89: keystones (Next Steps Survey B4)
+## Every keystone: what it does, its recipe with what the truck holds toward it, and BUILD.
+func _keystones() -> void:
+	var G := GameState
+	_note("A KEYSTONE IS BUILT, NOT FOUND: BOSS TROPHIES AND ELITE MATERIALS OF ITS THEME (ANY MIX OF THAT THEME'S PLACES), ITS SLOT'S MUTANT MATERIAL AND BLACK ICHOR. IT TAKES ITS SLOT IN PLACE OF A LANE PART AND ROLLS QUALITY AND AFFIXES AS A CRAFTED PART DOES. THE 8-BALL BUILDS THE ONE ITS BUILD ASKS FOR BY ITSELF.", UITheme.TEXT)
+	var mine := BuildAds.key_id(G.my_build()) if not G.my_build().is_empty() else ""
+	var ids := ItemDB.KEYSTONES.keys().filter(func(k): return float(ItemDB.KEYSTONES[k].get("weight", 1.0)) > 0.0)
+	ids.sort_custom(func(a, b):
+		if (String(a) == mine) != (String(b) == mine):       # (the one MY BUILD asks for first)
+			return String(a) == mine
+		var sa := ItemDB.SLOTS.find(String(ItemDB.KEYSTONES[a]["slot"]))
+		var sb2 := ItemDB.SLOTS.find(String(ItemDB.KEYSTONES[b]["slot"]))
+		return sa < sb2 if sa != sb2 else String(a) < String(b))
+	var g := _grid()
+	for kid in ids:
+		_keystone_card(_card(g), String(kid), String(kid) == mine)
+
+
+func _keystone_card(k: PanelKit, kid: String, mine: bool) -> void:
+	var G := GameState
+	var kd: Dictionary = ItemDB.KEYSTONES[kid]
+	var slot := String(kd["slot"])
+	var th := String(RecipeDB.KEY_THEME.get(kid, "balanced"))
+	var cost := G.keystone_cost(kid)
+	k.name = "key_" + kid
+	k.header(String(kd["name"]), UITheme.ACCENT, ItemDB.SLOT_ICONS[slot], "keystone · %s · %s" % [ItemDB.SLOT_NAMES[slot], WorldDB.THEMES[th]["name"]])
+	k.text("[color=#ffd27a]%s[/color]" % String(kd.get("rule", "")).to_upper())
+	if String(kd.get("cost_text", "")) != "":
+		k.note(String(kd["cost_text"]).to_upper())
+	recipe_rows(k, cost)
+	var owned := G.stash.filter(func(it): return str(ItemDB.part_def(str(it.get("base", ""))).get("keystone", "")) == kid).size()
+	if mine:
+		var ml := k.note("MY BUILD ASKS FOR THIS ONE%s." % (": YOU HAVE IT" if owned > 0 else ""), UITheme.GOOD)
+		ml.name = "Mine"
+	elif owned > 0:
+		k.note("YOU HAVE %d." % owned, UITheme.GOOD)
+	var b := k.action("BUILD", {}, _build_key.bind(kid), G.can_craft_keystone(kid), ItemDB.SLOT_ICONS[slot])
+	b.name = "BuildKey"
+	b.tooltip_text = wb._needs_tip(cost)
+
+
+## A recipe's named materials, a row each: what it asks, and what the truck holds (green when that is enough).
+## The row's tooltip says where the material comes from.
+func recipe_rows(k: PanelKit, cost: Dictionary) -> void:
+	for id in cost:
+		if not (RecipeDB.has(id) or RecipeDB.is_pool(id)) or int(cost[id]) <= 0:
+			continue
+		var need := int(cost[id])
+		var have := GameState.named_count(id)
+		var row := HBoxContainer.new()
+		row.name = "Need_" + String(id).replace("@", "_")
+		row.tooltip_text = "%s: %s" % [RecipeDB.mat_name(id), RecipeDB.source(id)]
+		k.add_child(row)
+		var nl := UITheme.label("%d %s" % [need, RecipeDB.mat_name(id).to_upper()], 16, RecipeDB.color(id))
+		nl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		nl.clip_text = true
+		nl.mouse_filter = Control.MOUSE_FILTER_PASS
+		row.add_child(nl)
+		var hl := UITheme.label("HOLD %s" % UITheme.compact(have), 16, UITheme.GOOD if have >= need else UITheme.HOT)
+		hl.mouse_filter = Control.MOUSE_FILTER_PASS
+		row.add_child(hl)
+
+
+func _build_key(kid: String) -> void:
+	var it := GameState.craft_keystone(kid)
+	if it.is_empty():
+		GameState.blocked("The recipe isn't in yet")
+		return
+	Sfx.play("craft", -2.0)
+	GameState.notify.emit("Built: " + GameState.item_name(it), UITheme.ACCENT)
+
+
+# ----------------------------------------------------------------------- v0.9.89: materials (Next Steps Survey B5)
+## Every material a recipe asks for: how many the truck holds, where it drops, and which builds on the 8-Ball's
+## list ask for it (MY BUILD first).
+func _materials() -> void:
+	var G := GameState
+	var demand := G.material_demand()
+	var deep := []
+	for row in RecipeDB.DEPTH:
+		deep.append("X%d FROM THREAT %d" % [int(row[1]), int(row[0])])
+	_note("WHAT THE TRUCK HOLDS, WHERE EACH THING DROPS, AND WHICH BUILDS ON THE 8-BALL'S LIST ASK FOR IT. A DEEPER RUN BRINGS MORE OF A DROP (%s), NEVER A BETTER ONE. THERE IS NO CAP ON THESE." % ", ".join(PackedStringArray(deep)), UITheme.TEXT)
+	if G.eightball.is_empty():
+		_note("WITH THE MAGIC 8-BALL HIRED, THE BUILDS ON ITS LIST ARE COUNTED HERE.")
+	elif demand.is_empty():
+		_note("NO BUILD ON THE 8-BALL'S LIST ASKS FOR A MATERIAL NOW (ORDER ONE IN THE SHOWROOM).")
+	var mutants := []
+	var place := []
+	var trophy := []
+	for t in RecipeDB.MUTANT_ORDER:
+		mutants.append(RecipeDB.mutant_id(t))
+	for d in WorldDB.DEST_ORDER:
+		place.append(RecipeDB.place_id(d))
+		trophy.append(RecipeDB.trophy_id(d))
+	_mat_section("MUTANT MATERIALS", "FROM THEIR KIND OF MUTANT, ANYWHERE", mutants, demand, [])
+	_mat_section("PLACE MATERIALS", "FROM A PLACE'S ELITES", place, demand, _pools("plc@"))
+	_mat_section("BOSS TROPHIES", "ONE FROM EVERY BOSS KILLED", trophy, demand, _pools("tro@"))
+	_mat_section("BLACK ICHOR", "SETS A GREATER ROLL; A KEYSTONE ASKS FOR ONE", [RecipeDB.RARE], demand, [])
+	_mat_section("EXOTIC MATERIALS", "FOR EXOTIC PARTS", ExoticDB.MAT_ORDER, demand, [])
+
+
+func _pools(prefix: String) -> Array:
+	var out := []
+	for th in WorldDB.THEMES:
+		out.append(prefix + String(th))
+	return out
+
+
+func _mat_have(id: String) -> int:
+	return int(GameState.exo_mats.get(id, 0)) if ExoticDB.MATERIALS.has(id) else GameState.named_count(id)
+
+
+func _mat_color(id: String) -> Color:
+	return Color(ItemDB.EXOTIC_COLOR) if ExoticDB.MATERIALS.has(id) else RecipeDB.color(id)
+
+
+func _mat_source(id: String) -> String:
+	if ExoticDB.MATERIALS.has(id):
+		var md: Dictionary = ExoticDB.MATERIALS[id]
+		return "%s, from threat %d" % [String(WorldDB.DESTINATIONS[md["dest"]]["name"]), ExoticDB.DROP_FROM]
+	return RecipeDB.source(id)
+
+
+func _mat_section(title: String, sub: String, ids: Array, demand: Dictionary, pools: Array) -> void:
+	var rows := []
+	for id in ids:
+		var needs: Array = demand.get(id, [])
+		var in_pool := pools.any(func(p): return RecipeDB.pool_ids(p).has(id) and (demand.get(p, []) as Array).any(func(n): return int(n["short"]) > 0))
+		if mat_lacking and not needs.any(func(n): return int(n["short"]) > 0) and not in_pool:
+			continue
+		rows.append(id)
+	var pool_lines := []
+	for p in pools:
+		for n in demand.get(p, []):
+			if mat_lacking and int(n["short"]) <= 0:
+				continue
+			pool_lines.append([p, n])
+	if rows.is_empty() and pool_lines.is_empty():
+		return
+	_note("%s  ·  %s" % [title, sub], UITheme.ACCENT)
+	for pl in pool_lines:
+		var n: Dictionary = pl[1]
+		var l := UITheme.label(_need_text(n, "ANY %s: " % RecipeDB.mat_name(String(pl[0])).to_upper()), 16, UITheme.GOOD if int(n["short"]) > 0 else UITheme.TEXT_DIM)
+		l.name = "Pool_" + String(pl[0]).replace("@", "_")
+		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		_body.add_child(l)
+	for id in rows:
+		_mat_row(String(id), demand.get(id, []))
+
+
+## "MY BUILD: 21 OF 98 (THE OVEN MITTS LINE AND 1 MORE)"; another build by its name.
+func _need_text(n: Dictionary, lead := "") -> String:
+	var who := "MY BUILD" if bool(n["mine"]) else String(n["build"]).to_upper()
+	if int(n["short"]) <= 0:
+		return "%s%s: ALL %d IN" % [lead, who, int(n["need"])]
+	return "%s%s: %d OF %d (%s)" % [lead, who, int(n["have"]), int(n["need"]), String(n["for"]).to_upper()]
+
+
+func _mat_row(id: String, needs: Array) -> void:
+	var frame := PanelContainer.new()
+	frame.name = "Mat_" + id
+	var sb := StyleBoxFlat.new()
+	sb.bg_color = Color(0.078, 0.106, 0.125, 0.82)
+	sb.border_color = Color(0.294, 0.365, 0.404)
+	sb.set_border_width_all(1)
+	sb.content_margin_left = 8
+	sb.content_margin_right = 8
+	sb.content_margin_top = 3
+	sb.content_margin_bottom = 3
+	frame.add_theme_stylebox_override("panel", sb)
+	_body.add_child(frame)
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 8)
+	frame.add_child(row)
+	var have := _mat_have(id)
+	var nm := UITheme.label((String(ExoticDB.MATERIALS[id]["name"]) if ExoticDB.MATERIALS.has(id) else RecipeDB.mat_name(id)).to_upper(), 17, _mat_color(id))
+	nm.custom_minimum_size = Vector2(220, 0)
+	nm.clip_text = true
+	row.add_child(nm)
+	var cl := UITheme.label(UITheme.compact(have), 17, UITheme.TEXT if have > 0 else UITheme.TEXT_DIM)
+	cl.name = "Count"
+	cl.custom_minimum_size = Vector2(54, 0)
+	cl.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	cl.tooltip_text = "The truck holds %s" % UITheme.grouped(have)
+	cl.mouse_filter = Control.MOUSE_FILTER_PASS
+	row.add_child(cl)
+	var v := VBoxContainer.new()
+	v.add_theme_constant_override("separation", 0)
+	v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	row.add_child(v)
+	var sl := UITheme.label(_mat_source(id).to_upper(), 15, UITheme.TEXT_DIM)
+	sl.name = "Source"
+	sl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	v.add_child(sl)
+	var i := 0
+	for n in needs:
+		if mat_lacking and int(n["short"]) <= 0:
+			continue
+		var nl := UITheme.label(_need_text(n), 15, UITheme.GOOD if int(n["short"]) > 0 else UITheme.TEXT_DIM)
+		nl.name = "Need_%d" % i
+		nl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		v.add_child(nl)
+		i += 1
 
 
 func _bench() -> void:

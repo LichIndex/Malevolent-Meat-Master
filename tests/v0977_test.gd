@@ -67,23 +67,16 @@ func _ready() -> void:
 	check(dest != "" and G.armor_id == "armor_poncho" and G.cash <= 20, "the 8-Ball's run start buys it (%s, %d Sprinkles left)" % [G.armor_id, G.cash])
 	G._goal_after_run({"dest": dest, "extracted": true, "threat": 3, "time": 60.0})
 	G.set_eightball(false)
-	# staying out for an order's deep parts is for a build that can get there
+	# (v0.9.89: staying out for an order's deep parts went with dropped parts: the truck's call is the setting's)
 	G.new_game()
 	G._eb_run = true
-	G._eb_deep = 21.0
 	G._eb_adj = 0
 	G._eb_truck_set = -2.0
-	G.remote_truck = -1.0
+	G.remote_truck = 12.0
 	var lo: Dictionary = G.compute_loadout()
-	check(is_equal_approx(G.run_truck_at("outskirts"), 21.0 + G.ORDER_DEEP_STAY), "an order out for parts that drop past 21: the truck waits for threat 25")
-	G.shog_held(lo, "outskirts", 10.4, true, false, 300.0)
-	check(G.run_truck_at("outskirts") < 21.0, "not with a build last forced home at 10 (%.1f)" % G.run_truck_at("outskirts"))
-	G.shog_held(lo, "outskirts", 40.0, false)
-	check(is_equal_approx(G.run_truck_at("outskirts"), 25.0), "a build that lasts to 40: it waits again")
-	G.shog_died(lo, "outskirts", 11.3)
-	check(G.run_truck_at("outskirts") <= 11.3, "nor after a death there: the careful runs come first (%.1f)" % G.run_truck_at("outskirts"))
+	check(is_equal_approx(G.run_truck_at("outskirts"), 12.0), "an 8-Ball run calls the truck where you set it: no order holds it for deeper parts")
 	G._eb_run = false
-	G._eb_deep = 0.0
+	G.remote_truck = -1.0
 	# a build it has not flown starts no deeper than the last one lasted
 	G.new_game()
 	lo = G.compute_loadout()

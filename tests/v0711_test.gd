@@ -38,8 +38,6 @@ func _ready() -> void:
 	_import_slot()
 	_order()
 	_plan()
-	_picks()
-	_filter()
 	await _showroom()
 	await _map()
 	_guide()
@@ -67,10 +65,10 @@ func _frames(n := 2) -> void:
 func _identity() -> void:
 	var dir := String(ProjectSettings.get_setting("application/config/custom_user_dir_name"))
 	# (v0.7.12 runs these checks too)
-	check(dir in ["MalevolentMeatMaster_v0711", "MalevolentMeatMaster_v0712", "MalevolentMeatMaster_v080", "MalevolentMeatMaster_v081", "MalevolentMeatMaster_v082", "MalevolentMeatMaster_v083", "MalevolentMeatMaster_v084", "MalevolentMeatMaster_v085", "MalevolentMeatMaster_v086", "MalevolentMeatMaster_v087", "MalevolentMeatMaster_v088", "MalevolentMeatMaster_v089", "MalevolentMeatMaster_v090", "MalevolentMeatMaster_v091", "MalevolentMeatMaster_v092", "MalevolentMeatMaster_v093", "MalevolentMeatMaster_v094", "MalevolentMeatMaster_v095", "MalevolentMeatMaster_v096", "MalevolentMeatMaster_v097", "MalevolentMeatMaster_v098", "MalevolentMeatMaster_v099", "MalevolentMeatMaster_v0910", "MalevolentMeatMaster_v0911", "MalevolentMeatMaster_v0912", "MalevolentMeatMaster_v0913", "MalevolentMeatMaster_v0914", "MalevolentMeatMaster_v0915", "MalevolentMeatMaster_v0916", "MalevolentMeatMaster_v0917", "MalevolentMeatMaster_v0918", "MalevolentMeatMaster_v0919", "MalevolentMeatMaster_v0920", "MalevolentMeatMaster_v0921", "MalevolentMeatMaster_v0922", "MalevolentMeatMaster_v0923", "MalevolentMeatMaster_v0924", "MalevolentMeatMaster_v0925", "MalevolentMeatMaster_v0926", "MalevolentMeatMaster_v0927", "MalevolentMeatMaster_v0928", "MalevolentMeatMaster_v0929", "MalevolentMeatMaster_v0930", "MalevolentMeatMaster_v0931", "MalevolentMeatMaster_v0932", "MalevolentMeatMaster_v0933", "MalevolentMeatMaster_v0934", "MalevolentMeatMaster_v0935", "MalevolentMeatMaster_v0936", "MalevolentMeatMaster_v0937", "MalevolentMeatMaster_v0938", "MalevolentMeatMaster_v0939", "MalevolentMeatMaster_v0940", "MalevolentMeatMaster_v0941", "MalevolentMeatMaster_v0942", "MalevolentMeatMaster_v0943", "MalevolentMeatMaster_v0944", "MalevolentMeatMaster_v0945", "MalevolentMeatMaster_v0946", "MalevolentMeatMaster_v0947", "MalevolentMeatMaster_v0948", "MalevolentMeatMaster_v0949", "MalevolentMeatMaster_v0950", "MalevolentMeatMaster_v0951", "MalevolentMeatMaster_v0952", "MalevolentMeatMaster_v0953", "MalevolentMeatMaster_v0954", "MalevolentMeatMaster_v0955", "MalevolentMeatMaster_v0956", "MalevolentMeatMaster_v0957", "MalevolentMeatMaster_v0958", "MalevolentMeatMaster_v0959", "MalevolentMeatMaster_v0960", "MalevolentMeatMaster_v0961", "MalevolentMeatMaster_v0962", "MalevolentMeatMaster_v0963", "MalevolentMeatMaster_v0964", "MalevolentMeatMaster_v0965", "MalevolentMeatMaster_v0966", "MalevolentMeatMaster_v0967", "MalevolentMeatMaster_v0968", "MalevolentMeatMaster_v0969", "MalevolentMeatMaster_v0970", "MalevolentMeatMaster_v0971", "MalevolentMeatMaster_v0972", "MalevolentMeatMaster_v0973", "MalevolentMeatMaster_v0974", "MalevolentMeatMaster_v0975", "MalevolentMeatMaster_v0976", "MalevolentMeatMaster_v0977", "MalevolentMeatMaster_v0978", "MalevolentMeatMaster_v0979", "MalevolentMeatMaster_v0980", "MalevolentMeatMaster_v0981", "MalevolentMeatMaster_v0982", "MalevolentMeatMaster_v0983", "MalevolentMeatMaster_v0984", "MalevolentMeatMaster_v0985", "MalevolentMeatMaster_v0986", "MalevolentMeatMaster_v0987", "MalevolentMeatMaster_v0988"] and GameState.SAVE_PATH == "user://meatmaster_%s_save.json" % dir.trim_prefix("MalevolentMeatMaster_"), "this build keeps its own save folder and file")
+	check(dir in ["MalevolentMeatMaster_v0711", "MalevolentMeatMaster_v0712", "MalevolentMeatMaster_v080", "MalevolentMeatMaster_v081", "MalevolentMeatMaster_v082", "MalevolentMeatMaster_v083", "MalevolentMeatMaster_v084", "MalevolentMeatMaster_v085", "MalevolentMeatMaster_v086", "MalevolentMeatMaster_v087", "MalevolentMeatMaster_v088", "MalevolentMeatMaster_v089", "MalevolentMeatMaster_v090", "MalevolentMeatMaster_v091", "MalevolentMeatMaster_v092", "MalevolentMeatMaster_v093", "MalevolentMeatMaster_v094", "MalevolentMeatMaster_v095", "MalevolentMeatMaster_v096", "MalevolentMeatMaster_v097", "MalevolentMeatMaster_v098", "MalevolentMeatMaster_v099", "MalevolentMeatMaster_v0910", "MalevolentMeatMaster_v0911", "MalevolentMeatMaster_v0912", "MalevolentMeatMaster_v0913", "MalevolentMeatMaster_v0914", "MalevolentMeatMaster_v0915", "MalevolentMeatMaster_v0916", "MalevolentMeatMaster_v0917", "MalevolentMeatMaster_v0918", "MalevolentMeatMaster_v0919", "MalevolentMeatMaster_v0920", "MalevolentMeatMaster_v0921", "MalevolentMeatMaster_v0922", "MalevolentMeatMaster_v0923", "MalevolentMeatMaster_v0924", "MalevolentMeatMaster_v0925", "MalevolentMeatMaster_v0926", "MalevolentMeatMaster_v0927", "MalevolentMeatMaster_v0928", "MalevolentMeatMaster_v0929", "MalevolentMeatMaster_v0930", "MalevolentMeatMaster_v0931", "MalevolentMeatMaster_v0932", "MalevolentMeatMaster_v0933", "MalevolentMeatMaster_v0934", "MalevolentMeatMaster_v0935", "MalevolentMeatMaster_v0936", "MalevolentMeatMaster_v0937", "MalevolentMeatMaster_v0938", "MalevolentMeatMaster_v0939", "MalevolentMeatMaster_v0940", "MalevolentMeatMaster_v0941", "MalevolentMeatMaster_v0942", "MalevolentMeatMaster_v0943", "MalevolentMeatMaster_v0944", "MalevolentMeatMaster_v0945", "MalevolentMeatMaster_v0946", "MalevolentMeatMaster_v0947", "MalevolentMeatMaster_v0948", "MalevolentMeatMaster_v0949", "MalevolentMeatMaster_v0950", "MalevolentMeatMaster_v0951", "MalevolentMeatMaster_v0952", "MalevolentMeatMaster_v0953", "MalevolentMeatMaster_v0954", "MalevolentMeatMaster_v0955", "MalevolentMeatMaster_v0956", "MalevolentMeatMaster_v0957", "MalevolentMeatMaster_v0958", "MalevolentMeatMaster_v0959", "MalevolentMeatMaster_v0960", "MalevolentMeatMaster_v0961", "MalevolentMeatMaster_v0962", "MalevolentMeatMaster_v0963", "MalevolentMeatMaster_v0964", "MalevolentMeatMaster_v0965", "MalevolentMeatMaster_v0966", "MalevolentMeatMaster_v0967", "MalevolentMeatMaster_v0968", "MalevolentMeatMaster_v0969", "MalevolentMeatMaster_v0970", "MalevolentMeatMaster_v0971", "MalevolentMeatMaster_v0972", "MalevolentMeatMaster_v0973", "MalevolentMeatMaster_v0974", "MalevolentMeatMaster_v0975", "MalevolentMeatMaster_v0976", "MalevolentMeatMaster_v0977", "MalevolentMeatMaster_v0978", "MalevolentMeatMaster_v0979", "MalevolentMeatMaster_v0980", "MalevolentMeatMaster_v0981", "MalevolentMeatMaster_v0982", "MalevolentMeatMaster_v0983", "MalevolentMeatMaster_v0984", "MalevolentMeatMaster_v0985", "MalevolentMeatMaster_v0986", "MalevolentMeatMaster_v0987", "MalevolentMeatMaster_v0988", "MalevolentMeatMaster_v0989"] and GameState.SAVE_PATH == "user://meatmaster_%s_save.json" % dir.trim_prefix("MalevolentMeatMaster_"), "this build keeps its own save folder and file")
 	var e: Array = _entry("v0.7.10")
-	check(str(GameState.OLD_SAVES[0][0]) in ["v0.7.10", "v0.7.11", "v0.7.12", "v0.8.0", "v0.8.1", "v0.8.2", "v0.8.3", "v0.8.4", "v0.8.5", "v0.8.6", "v0.8.7", "v0.8.8", "v0.8.9", "v0.9.0", "v0.9.1", "v0.9.2", "v0.9.3", "v0.9.4", "v0.9.5", "v0.9.6", "v0.9.7", "v0.9.8", "v0.9.9", "v0.9.10", "v0.9.11", "v0.9.12", "v0.9.13", "v0.9.14", "v0.9.15", "v0.9.16", "v0.9.17", "v0.9.18", "v0.9.19", "v0.9.20", "v0.9.21", "v0.9.22", "v0.9.23", "v0.9.24", "v0.9.25", "v0.9.26", "v0.9.27", "v0.9.28", "v0.9.29", "v0.9.30", "v0.9.31", "v0.9.32", "v0.9.33", "v0.9.34", "v0.9.35", "v0.9.36", "v0.9.37", "v0.9.38", "v0.9.39", "v0.9.40", "v0.9.41", "v0.9.42", "v0.9.43", "v0.9.44", "v0.9.45", "v0.9.46", "v0.9.47", "v0.9.48", "v0.9.49", "v0.9.50", "v0.9.51", "v0.9.52", "v0.9.53", "v0.9.54", "v0.9.55", "v0.9.56", "v0.9.57", "v0.9.58", "v0.9.59", "v0.9.60", "v0.9.61", "v0.9.62", "v0.9.63", "v0.9.64", "v0.9.65", "v0.9.66", "v0.9.67", "v0.9.68", "v0.9.69", "v0.9.70", "v0.9.71", "v0.9.72", "v0.9.73", "v0.9.74", "v0.9.75", "v0.9.76", "v0.9.77", "v0.9.78", "v0.9.79", "v0.9.80", "v0.9.81", "v0.9.82", "v0.9.83", "v0.9.84", "v0.9.85", "v0.9.86", "v0.9.87"] and str(e[2]) == "meatmaster_v0710_save.json" and e.size() == 5 and int(e[4]) == 3, "the newest older save is offered first; v0.7.10's has its three slots")
-	check(Wiki._version() in ["v0.7.11", "v0.7.12", "v0.8.0", "v0.8.1", "v0.8.2", "v0.8.3", "v0.8.4", "v0.8.5", "v0.8.6", "v0.8.7", "v0.8.8", "v0.8.9", "v0.9.0", "v0.9.1", "v0.9.2", "v0.9.3", "v0.9.4", "v0.9.5", "v0.9.6", "v0.9.7", "v0.9.8", "v0.9.9", "v0.9.10", "v0.9.11", "v0.9.12", "v0.9.13", "v0.9.14", "v0.9.15", "v0.9.16", "v0.9.17", "v0.9.18", "v0.9.19", "v0.9.20", "v0.9.21", "v0.9.22", "v0.9.23", "v0.9.24", "v0.9.25", "v0.9.26", "v0.9.27", "v0.9.28", "v0.9.29", "v0.9.30", "v0.9.31", "v0.9.32", "v0.9.33", "v0.9.34", "v0.9.35", "v0.9.36", "v0.9.37", "v0.9.38", "v0.9.39", "v0.9.40", "v0.9.41", "v0.9.42", "v0.9.43", "v0.9.44", "v0.9.45", "v0.9.46", "v0.9.47", "v0.9.48", "v0.9.49", "v0.9.50", "v0.9.51", "v0.9.52", "v0.9.53", "v0.9.54", "v0.9.55", "v0.9.56", "v0.9.57", "v0.9.58", "v0.9.59", "v0.9.60", "v0.9.61", "v0.9.62", "v0.9.63", "v0.9.64", "v0.9.65", "v0.9.66", "v0.9.67", "v0.9.68", "v0.9.69", "v0.9.70", "v0.9.71", "v0.9.72", "v0.9.73", "v0.9.74", "v0.9.75", "v0.9.76", "v0.9.77", "v0.9.78", "v0.9.79", "v0.9.80", "v0.9.81", "v0.9.82", "v0.9.83", "v0.9.84", "v0.9.85", "v0.9.86", "v0.9.87", "v0.9.88"], "the guide is for this build")
+	check(str(GameState.OLD_SAVES[0][0]) in ["v0.7.10", "v0.7.11", "v0.7.12", "v0.8.0", "v0.8.1", "v0.8.2", "v0.8.3", "v0.8.4", "v0.8.5", "v0.8.6", "v0.8.7", "v0.8.8", "v0.8.9", "v0.9.0", "v0.9.1", "v0.9.2", "v0.9.3", "v0.9.4", "v0.9.5", "v0.9.6", "v0.9.7", "v0.9.8", "v0.9.9", "v0.9.10", "v0.9.11", "v0.9.12", "v0.9.13", "v0.9.14", "v0.9.15", "v0.9.16", "v0.9.17", "v0.9.18", "v0.9.19", "v0.9.20", "v0.9.21", "v0.9.22", "v0.9.23", "v0.9.24", "v0.9.25", "v0.9.26", "v0.9.27", "v0.9.28", "v0.9.29", "v0.9.30", "v0.9.31", "v0.9.32", "v0.9.33", "v0.9.34", "v0.9.35", "v0.9.36", "v0.9.37", "v0.9.38", "v0.9.39", "v0.9.40", "v0.9.41", "v0.9.42", "v0.9.43", "v0.9.44", "v0.9.45", "v0.9.46", "v0.9.47", "v0.9.48", "v0.9.49", "v0.9.50", "v0.9.51", "v0.9.52", "v0.9.53", "v0.9.54", "v0.9.55", "v0.9.56", "v0.9.57", "v0.9.58", "v0.9.59", "v0.9.60", "v0.9.61", "v0.9.62", "v0.9.63", "v0.9.64", "v0.9.65", "v0.9.66", "v0.9.67", "v0.9.68", "v0.9.69", "v0.9.70", "v0.9.71", "v0.9.72", "v0.9.73", "v0.9.74", "v0.9.75", "v0.9.76", "v0.9.77", "v0.9.78", "v0.9.79", "v0.9.80", "v0.9.81", "v0.9.82", "v0.9.83", "v0.9.84", "v0.9.85", "v0.9.86", "v0.9.87", "v0.9.88"] and str(e[2]) == "meatmaster_v0710_save.json" and e.size() == 5 and int(e[4]) == 3, "the newest older save is offered first; v0.7.10's has its three slots")
+	check(Wiki._version() in ["v0.7.11", "v0.7.12", "v0.8.0", "v0.8.1", "v0.8.2", "v0.8.3", "v0.8.4", "v0.8.5", "v0.8.6", "v0.8.7", "v0.8.8", "v0.8.9", "v0.9.0", "v0.9.1", "v0.9.2", "v0.9.3", "v0.9.4", "v0.9.5", "v0.9.6", "v0.9.7", "v0.9.8", "v0.9.9", "v0.9.10", "v0.9.11", "v0.9.12", "v0.9.13", "v0.9.14", "v0.9.15", "v0.9.16", "v0.9.17", "v0.9.18", "v0.9.19", "v0.9.20", "v0.9.21", "v0.9.22", "v0.9.23", "v0.9.24", "v0.9.25", "v0.9.26", "v0.9.27", "v0.9.28", "v0.9.29", "v0.9.30", "v0.9.31", "v0.9.32", "v0.9.33", "v0.9.34", "v0.9.35", "v0.9.36", "v0.9.37", "v0.9.38", "v0.9.39", "v0.9.40", "v0.9.41", "v0.9.42", "v0.9.43", "v0.9.44", "v0.9.45", "v0.9.46", "v0.9.47", "v0.9.48", "v0.9.49", "v0.9.50", "v0.9.51", "v0.9.52", "v0.9.53", "v0.9.54", "v0.9.55", "v0.9.56", "v0.9.57", "v0.9.58", "v0.9.59", "v0.9.60", "v0.9.61", "v0.9.62", "v0.9.63", "v0.9.64", "v0.9.65", "v0.9.66", "v0.9.67", "v0.9.68", "v0.9.69", "v0.9.70", "v0.9.71", "v0.9.72", "v0.9.73", "v0.9.74", "v0.9.75", "v0.9.76", "v0.9.77", "v0.9.78", "v0.9.79", "v0.9.80", "v0.9.81", "v0.9.82", "v0.9.83", "v0.9.84", "v0.9.85", "v0.9.86", "v0.9.87", "v0.9.88", "v0.9.89"], "the guide is for this build")
 	var mm := (load("res://scenes/main_menu.tscn") as PackedScene).instantiate()
 	check((mm.get_node("Footer") as Label).text.begins_with(Wiki._version()), "the main menu says the build's version")
 	mm.free()
@@ -123,12 +121,12 @@ func _order() -> void:
 	G.new_game()
 	check(G.eightball.is_empty() and G.eightball_ad().is_empty(), "a new game has no 8-Ball and no order")
 	retired(G.order_ad("grease_bomber") and not G.eightball.is_empty() and G.eightball_ad()["id"] == "grease_bomber", "ORDER IT hires the 8-Ball (free) and hands it the ad")
-	check(not G.eightball_on() and bool(G.eightball["picks"]), "it isn't switched on; targeted-loot picks are on")
+	check(not G.eightball_on(), "it isn't switched on")
 	check(not G.order_ad("no_such_ad"), "an unknown ad can't be ordered")
 	G.eightball["bought"] = 2
 	G.save_game()
 	G.load_game()
-	retired(G.eightball_ad()["id"] == "grease_bomber" and int(G.eightball["bought"]) == 2 and bool(G.eightball["picks"]), "the order saves and loads")
+	retired(G.eightball_ad()["id"] == "grease_bomber" and true, "the order saves and loads")
 	var raw: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(TEST_SAVE))
 	raw["eightball"]["orders"] = [{"ad": "gone_build", "for": 0}]     # v0.8.2: the order list
 	var f := FileAccess.open(TEST_SAVE, FileAccess.WRITE)
@@ -240,83 +238,6 @@ func ad_plan_locked(ad: Dictionary) -> int:
 	return n
 
 
-func _picks() -> void:
-	var G := GameState
-	G.new_game()
-	_open_all()
-	var ad := BuildAds.get_ad("grease_bomber")
-	G.order_ad("grease_bomber")
-	G.still_blueprints.append("fuel_hooch")
-	# v0.9.69: the order is Grease Monkey Ferment now (grease_bomber was retired into it). The 8-Ball buys a pick
-	# only once the build wants nothing else first: its stills are built and its exotic and set blueprints bought.
-	var fi := 0
-	for f in ad["fuels"]:
-		if not G.still_blueprints.has(f):
-			G.still_blueprints.append(f)
-		G.plots[fi % G.plots.size()]["fuel"] = f
-		G.plots[fi % G.plots.size()]["level"] = 4
-		fi += 1
-	G.exotic_blueprints.append(String(BuildAds.upgrade(ad).get("id", "")))
-	for w in BuildAds.set_wants(ad):
-		for piece in SetDB.SETS[String(w[0])]["pieces"]:
-			G.set_blueprints.append(piece)
-	# T4 everything but the pump (a T2) and the nozzle (a T1)
-	for slot in ItemDB.SLOTS:
-		if slot != BuildAds.key_slot(ad) and slot not in ["pump", "nozzle"]:
-			G.stash.append(G.make_item("%s_%s_t4" % [slot, ad["lanes"][slot]], 2, [], ""))
-	G.stash.append(G.make_item("pump_%s_t2" % ad["lanes"]["pump"], 2, [], ""))
-	G.stash.append(G.make_item("nozzle_%s_t1" % ad["lanes"]["nozzle"], 2, [], ""))
-	check(G.ad_target_slot(ad) == "nozzle", "the slot it targets is the worst one below the top tier (the T1 nozzle over the T2 pump)")
-	for fk in WorldDB.FACTIONS:               # (v0.9.26: a pick costs the place's faction's favor)
-		G.favor[fk] = 100.0
-	G.eightball["on"] = true
-	var d := G.eightball_start()
-	var want_slot := "nozzle"
-	var already := false
-	check(d == G.destination, "the 8-Ball's run starts at the place it chose (%s)" % d)
-	var pick: Dictionary = G.target_pick.get(d, {})
-	var dfac := String(G.pick_cost(d).get("favor_fac", ""))       # (the Outskirts: the faction that stands in)
-	if is_equal_approx(float(G.favor.get(dfac, 0.0)), 100.0):
-		already = true                  # today's free featured slot was the nozzle already
-	check(already or (pick.get("slot", "") == want_slot and is_equal_approx(float(G.favor.get(dfac, 0.0)), 100.0 - EndgameDB.TARGET_PICK_SHARDS) and int(G.eightball["bought"]) == 1),
-		"it bought that place's targeted-loot pick for the nozzle (%d favor with %s; v0.9.26)" % [EndgameDB.TARGET_PICK_SHARDS, dfac])
-	check(G.featured_slot(d) == want_slot, "so nozzles drop x%d there today" % int(EndgameDB.TARGET_WEIGHT))
-	var s0 := G.shards
-	G.eightball_start()
-	check(G.shards == s0, "the next run there buys nothing (it's featured already)")
-	# picks off, or not enough shards
-	G.target_pick.clear()
-	G.set_eightball_picks(false)
-	var s1 := G.shards
-	var d2 := G.eightball_start()
-	check(G.shards == s1 and (G.featured_slot(d2) != want_slot or not G.target_pick.has(d2)), "with picks off it buys nothing")
-	G.set_eightball_picks(true)
-	G.shards = EndgameDB.TARGET_PICK_SHARDS - 1
-	G.eightball_start()
-	check(G.shards == EndgameDB.TARGET_PICK_SHARDS - 1, "nor without the shards")
-	# nothing missing: nothing to target
-	G.stash.append(G.make_item("pump_%s_t4" % ad["lanes"]["pump"], 2, [], ""))
-	G.stash.append(G.make_item("nozzle_%s_t4" % ad["lanes"]["nozzle"], 2, [], ""))
-	check(G.ad_target_slot(ad) == "", "with every lane at T4 there's nothing to target")
-
-
-func _filter() -> void:
-	var G := GameState
-	G.new_game()
-	_open_all()
-	var ad := BuildAds.get_ad("arc_lancer")
-	var f := G.ad_loot_filter(ad)
-	var nz := String(ad["lanes"]["nozzle"])                 # (v0.9.0: whichever nozzle the ad has)
-	var other := "fan" if nz != "fan" else "lance"
-	check(bool(f["on"]) and (f["lanes"] as Array).size() == 7 and (f["lanes"] as Array).has(nz), "the build's loot filter keeps its seven lanes")
-	check(f["tiers"] == [3, 4] and bool(f["keep_sets"]) and bool(f["keep_mal"]), "from one tier below the top (T3, T4), with sets and Malevolent parts kept")
-	check(G.loot_keeps(G.make_item("nozzle_%s_t4" % nz, 2, [], ""), f) and not G.loot_keeps(G.make_item("nozzle_%s_t4" % other, 2, [], ""), f), "a nozzle on its lane is kept, another isn't")
-	check(G.loot_keeps(G.make_item("nozzle_%s_t4" % other, 4, [], ""), f), "(a Malevolent one is, as always)")
-	var before: Dictionary = G.loot_filter.duplicate(true)
-	check(bool(before.get("on", false)), "(a new game's filter is on, the default one: v0.9.16)")
-	check(G.apply_ad_loot_filter("arc_lancer") and String(G.filter_use["mine"]).begins_with("FOR ") and G.loot_keeps(G.make_item("nozzle_%s_t4" % nz, 2, [], "")) and not G.loot_keeps(G.make_item("nozzle_%s_t4" % other, 2, [], "")), "LOOT FILTER FOR THIS BUILD makes a filter of rules for it and uses it (v0.9.56: it set the old switches)")
-
-
 func _showroom() -> void:
 	var G := GameState
 	G.new_game()
@@ -339,9 +260,7 @@ func _showroom() -> void:
 	check(ob.text == "CANCEL ORDER", "the button now cancels")
 	var lb := sr.find_child("ad_frost_miser", true, false) as Button
 	retired(lb != null and lb.text.begins_with("8 · "), "the list marks the ad on order")
-	(sr.find_child("LootFilter", true, false) as Button).pressed.emit()
-	await _frames(2)
-	check(String(G.filter_use["mine"]).begins_with("FOR ") and G.loot_keeps(G.make_item("pump_%s_t4" % String(BuildAds.get_ad("frost_miser")["lanes"]["pump"]), 2, [], "")), "LOOT FILTER FOR THIS BUILD sets the Frost Miser's lanes")
+	check(sr.find_child("LootFilter", true, false) == null, "LOOT FILTER FOR THIS BUILD is gone from the ad (v0.9.89)")
 	ob = sr.find_child("Order", true, false) as Button
 	ob.pressed.emit()
 	await _frames(3)
@@ -375,11 +294,7 @@ func _map() -> void:
 	retired(row != null and (row.find_child("GoalLabel", true, false) as Label).text.contains("SLOW COOKER FOR YOU"), "the list shows the order (v0.8.2: and who it's for)")
 	at.show_section("runs")
 	await _frames(2)
-	var pt := at.find_child("EightBallPicksToggle", true, false) as Button
-	check(pt != null and pt.text == "ON", "targeted-loot picks: ON")
-	pt.pressed.emit()
-	await _frames(3)
-	check(not bool(G.eightball["picks"]), "OFF switches them off")
+	check(at.find_child("EightBallPicksToggle", true, false) == null and not G.eightball.has("picks"), "the targeted-loot picks switch is gone (v0.9.89)")
 	(at.find_child("goal_0", true, false).find_child("GoalAd", true, false) as Button).pressed.emit()
 	await _frames(2)
 	retired(hub._tabs.current_tab == hub.TAB_SHOWROOM and hub.showroom_tab.current == "slow_cooker", "AD opens its ad")
@@ -394,5 +309,5 @@ func _map() -> void:
 
 func _guide() -> void:
 	var all := Wiki.markdown()
-	check(all.contains("**Orders.** Press **ORDER IT**") and all.contains("**targeted-loot pick**"), "the guide explains orders and the picks")
-	check(String(Wiki.page("showroom")["md"]).contains("**ORDER IT**") and String(Wiki.page("showroom")["md"]).contains("**LOOT FILTER FOR THIS BUILD**"), "the Showroom page mentions ORDER IT and the loot filter")
+	check(all.contains("**Orders.** Press **ORDER IT**") and not all.contains("**targeted-loot pick**"), "the guide explains orders (v0.9.89: the picks are gone)")
+	check(String(Wiki.page("showroom")["md"]).contains("**ORDER IT**") and String(Wiki.page("showroom")["md"]).contains("**CRAFT WHAT I CAN**"), "the Showroom page mentions ORDER IT and CRAFT WHAT I CAN (v0.9.89: no loot filter)")

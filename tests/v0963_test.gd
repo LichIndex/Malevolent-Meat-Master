@@ -83,7 +83,7 @@ func _feed(run) -> void:
 	check(hud._feed.size() == 1 and hud._feed_labels[2].text == "SHOGGOTH -2" and hud.feed_has("shog"), "the Shoggoth's cuts count up on one line while it shows")
 	hud._tick_feed(hud.FEED_SECONDS + 0.1)
 	check(not src.contains("_feed(\"+%d CHEM\"") and not src.contains("INGREDIENTS[ing][\"name\"]).to_upper(), Color(WorldDB.INGREDIENTS[ing][\"color\"]))\n\t\t_feed"), "materials and ingredients stay out of the feed")
-	check(src.contains("_feed((\"FILTERED: \"") and src.contains("_feed(\"KEYSTONE: \""), "every part that drops is a feed line")
+	check(src.contains("_feed(\"TROPHY: %s%s\"") and src.contains("_feed(RecipeDB.RARE_NAME.to_upper()") and not src.contains("FILTERED: "), "a trophy and Black Ichor are feed lines (v0.9.89: no part drops, so no FILTERED or KEYSTONE line)")
 	check(not src.contains("_num(center + Vector2(0, -50), \"SHOGGOTH") and src.contains("_feed(\"SHOGGOTH -%d\""), "the Shoggoth's -1 no longer floats over the field")
 
 

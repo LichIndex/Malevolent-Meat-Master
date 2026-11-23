@@ -19,7 +19,7 @@ const MAT_ORDER := ["scrap", "bits", "chem"]
 ## unlock: {} free | {"threat": n} best threat anywhere | {"engine": n} truck engine level |
 ##         {"rep": [faction, level]}
 ## short (v0.8.0) = the map pin's label. theme (v0.8.0) = balanced / armor / shield / health (THEMES).
-## affix_lean (v0.6.4, optional) = affix -> weight multiplier for parts salvaged here
+## affix_lean (v0.6.4, optional) = affix -> weight multiplier for parts salvaged here (v0.9.88: nothing is salvaged; only a part made for a test or a dev tool rolls by it)
 ## (drops, elite drops and set pieces; crafting and upgrades don't care where you fight).
 const DESTINATIONS := {
 	"outskirts": {

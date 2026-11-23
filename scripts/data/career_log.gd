@@ -279,7 +279,6 @@ static func _now(L: PackedStringArray) -> void:
 			qq.append("%s %d" % [ItemDB.QUALITIES[q]["name"], int(by_q[q])])
 	L.append("  stash: %d parts (%s; %s); %d set pieces, %d keystones, %d locked; by slot %s" % [G.stash.size(), ", ".join(PackedStringArray(tt)),
 		", ".join(PackedStringArray(qq)), sets, keys, locked, str(by_slot)])
-	L.append("  loot filter: " + G.loot_filter_text())
 	L.append("  money and stock: %s Sprinkles, scrap %d, bits %d, chem %d; meat raw %d, sauced %d, smoker %d, counter %d" % [
 		UITheme.grouped(int(G.cash)), int(G.mats.get("scrap", 0)), int(G.mats.get("bits", 0)), int(G.mats.get("chem", 0)),
 		G.raw_count(), G.sauced_count(), G.smoker_count(), G.cooked_count()])

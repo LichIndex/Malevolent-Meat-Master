@@ -159,19 +159,14 @@ func _ready() -> void:
 	G._eb_start = 57
 	G._eb_hold = true
 	G._eb_adj = 0
-	G._eb_deep = 21.0
+	# (v0.9.89: an order out for parts that drop past a threat started a level under it; nothing drops a part)
 	G.shog_held(lo, "outskirts", 20.6, true, false, 300.0)
-	check(G.run_start_threat("outskirts") == 14 and G.run_start_held("outskirts") == "this build lasts to about threat 20 here: short of threat 21, where the order's parts drop",
-		"a build that stops at 20.6: six under, and the log says it is short (%d: %s)" % [G.run_start_threat("outskirts"), G.run_start_held("outskirts")])
+	check(G.run_start_threat("outskirts") == 14 and G.run_start_held("outskirts") == "this build lasts to about threat 20 here",
+		"a build that stops at 20.6: six under, and the log says where it lasts (%d: %s)" % [G.run_start_threat("outskirts"), G.run_start_held("outskirts")])
 	G.shog_held(lo, "outskirts", 23.6, true, false, 300.0)       # (half way up: 22.1)
-	check(is_equal_approx(G.shog_hold(lo, "outskirts"), 22.1) and G.run_start_threat("outskirts") == 20, "one that stops at 22.1: it starts at 20, a level under where the parts drop (six under was 16)")
-	check(G.run_start_held("outskirts") == "this build lasts to about threat 22 here, and the order's parts drop past 21", "and the log says why (%s)" % G.run_start_held("outskirts"))
-	G._eb_deep = 0.0
-	check(G.run_start_threat("outskirts") == 16 and G.run_start_held("outskirts") == "this build lasts to about threat 22 here", "no deep order: six under, as before")
-	G._eb_deep = 21.0
+	check(is_equal_approx(G.shog_hold(lo, "outskirts"), 22.1) and G.run_start_threat("outskirts") == 16 and G.run_start_held("outskirts") == "this build lasts to about threat 22 here", "one that stops at 22.1: six under")
 	G.shog_held(lo, "outskirts", 40.0, false)
-	check(G.run_start_threat("outskirts") == 34, "a build that lasts to 40: six under is deeper already, and stands")
-	G.shog_held(lo, "outskirts", 22.1, true, false, 300.0)
+	check(G.run_start_threat("outskirts") == 34, "a build that lasts to 40: six under")
 	for d in WorldDB.DEST_ORDER:
 		G.best_threat_at[d] = 20
 	check(G.start_dial_max("outskirts") == 17 and G.run_start_threat("outskirts") == 17, "never past the dial's top")
@@ -179,7 +174,6 @@ func _ready() -> void:
 	G._eb_start = 5
 	check(G.run_start_threat("outskirts") == 5, "an instruction's own start stands")
 	G._eb_start = -1
-	G._eb_deep = 0.0
 
 	for p in [TEST_SAVE, TEST_SAVE + ".bak"]:
 		if FileAccess.file_exists(p):

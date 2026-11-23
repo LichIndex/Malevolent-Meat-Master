@@ -30,8 +30,6 @@ func _ready() -> void:
 	_identity()
 	await _crew_marks()
 	await _no_scrap()
-	_filter()
-	await _filter_ui()
 	_journal()
 	_dump()
 	_old_save()
@@ -86,9 +84,9 @@ func _part(lane: String, tier: int, q := 2) -> Dictionary:
 func _identity() -> void:
 	# (v0.7.3 runs these checks too: whichever build this is keeps its own folder and file)
 	var dir := String(ProjectSettings.get_setting("application/config/custom_user_dir_name"))
-	check(dir in ["MalevolentMeatMaster_v072", "MalevolentMeatMaster_v073", "MalevolentMeatMaster_v074", "MalevolentMeatMaster_v075", "MalevolentMeatMaster_v076", "MalevolentMeatMaster_v077", "MalevolentMeatMaster_v078", "MalevolentMeatMaster_v079", "MalevolentMeatMaster_v0710", "MalevolentMeatMaster_v0711", "MalevolentMeatMaster_v0712", "MalevolentMeatMaster_v080", "MalevolentMeatMaster_v081", "MalevolentMeatMaster_v082", "MalevolentMeatMaster_v083", "MalevolentMeatMaster_v084", "MalevolentMeatMaster_v085", "MalevolentMeatMaster_v086", "MalevolentMeatMaster_v087", "MalevolentMeatMaster_v088", "MalevolentMeatMaster_v089", "MalevolentMeatMaster_v090", "MalevolentMeatMaster_v091", "MalevolentMeatMaster_v092", "MalevolentMeatMaster_v093", "MalevolentMeatMaster_v094", "MalevolentMeatMaster_v095", "MalevolentMeatMaster_v096", "MalevolentMeatMaster_v097", "MalevolentMeatMaster_v098", "MalevolentMeatMaster_v099", "MalevolentMeatMaster_v0910", "MalevolentMeatMaster_v0911", "MalevolentMeatMaster_v0912", "MalevolentMeatMaster_v0913", "MalevolentMeatMaster_v0914", "MalevolentMeatMaster_v0915", "MalevolentMeatMaster_v0916", "MalevolentMeatMaster_v0917", "MalevolentMeatMaster_v0918", "MalevolentMeatMaster_v0919", "MalevolentMeatMaster_v0920", "MalevolentMeatMaster_v0921", "MalevolentMeatMaster_v0922", "MalevolentMeatMaster_v0923", "MalevolentMeatMaster_v0924", "MalevolentMeatMaster_v0925", "MalevolentMeatMaster_v0926", "MalevolentMeatMaster_v0927", "MalevolentMeatMaster_v0928", "MalevolentMeatMaster_v0929", "MalevolentMeatMaster_v0930", "MalevolentMeatMaster_v0931", "MalevolentMeatMaster_v0932", "MalevolentMeatMaster_v0933", "MalevolentMeatMaster_v0934", "MalevolentMeatMaster_v0935", "MalevolentMeatMaster_v0936", "MalevolentMeatMaster_v0937", "MalevolentMeatMaster_v0938", "MalevolentMeatMaster_v0939", "MalevolentMeatMaster_v0940", "MalevolentMeatMaster_v0941", "MalevolentMeatMaster_v0942", "MalevolentMeatMaster_v0943", "MalevolentMeatMaster_v0944", "MalevolentMeatMaster_v0945", "MalevolentMeatMaster_v0946", "MalevolentMeatMaster_v0947", "MalevolentMeatMaster_v0948", "MalevolentMeatMaster_v0949", "MalevolentMeatMaster_v0950", "MalevolentMeatMaster_v0951", "MalevolentMeatMaster_v0952", "MalevolentMeatMaster_v0953", "MalevolentMeatMaster_v0954", "MalevolentMeatMaster_v0955", "MalevolentMeatMaster_v0956", "MalevolentMeatMaster_v0957", "MalevolentMeatMaster_v0958", "MalevolentMeatMaster_v0959", "MalevolentMeatMaster_v0960", "MalevolentMeatMaster_v0961", "MalevolentMeatMaster_v0962", "MalevolentMeatMaster_v0963", "MalevolentMeatMaster_v0964", "MalevolentMeatMaster_v0965", "MalevolentMeatMaster_v0966", "MalevolentMeatMaster_v0967", "MalevolentMeatMaster_v0968", "MalevolentMeatMaster_v0969", "MalevolentMeatMaster_v0970", "MalevolentMeatMaster_v0971", "MalevolentMeatMaster_v0972", "MalevolentMeatMaster_v0973", "MalevolentMeatMaster_v0974", "MalevolentMeatMaster_v0975", "MalevolentMeatMaster_v0976", "MalevolentMeatMaster_v0977", "MalevolentMeatMaster_v0978", "MalevolentMeatMaster_v0979", "MalevolentMeatMaster_v0980", "MalevolentMeatMaster_v0981", "MalevolentMeatMaster_v0982", "MalevolentMeatMaster_v0983", "MalevolentMeatMaster_v0984", "MalevolentMeatMaster_v0985", "MalevolentMeatMaster_v0986", "MalevolentMeatMaster_v0987", "MalevolentMeatMaster_v0988"] and GameState.SAVE_PATH == "user://meatmaster_%s_save.json" % dir.trim_prefix("MalevolentMeatMaster_"),
+	check(dir in ["MalevolentMeatMaster_v072", "MalevolentMeatMaster_v073", "MalevolentMeatMaster_v074", "MalevolentMeatMaster_v075", "MalevolentMeatMaster_v076", "MalevolentMeatMaster_v077", "MalevolentMeatMaster_v078", "MalevolentMeatMaster_v079", "MalevolentMeatMaster_v0710", "MalevolentMeatMaster_v0711", "MalevolentMeatMaster_v0712", "MalevolentMeatMaster_v080", "MalevolentMeatMaster_v081", "MalevolentMeatMaster_v082", "MalevolentMeatMaster_v083", "MalevolentMeatMaster_v084", "MalevolentMeatMaster_v085", "MalevolentMeatMaster_v086", "MalevolentMeatMaster_v087", "MalevolentMeatMaster_v088", "MalevolentMeatMaster_v089", "MalevolentMeatMaster_v090", "MalevolentMeatMaster_v091", "MalevolentMeatMaster_v092", "MalevolentMeatMaster_v093", "MalevolentMeatMaster_v094", "MalevolentMeatMaster_v095", "MalevolentMeatMaster_v096", "MalevolentMeatMaster_v097", "MalevolentMeatMaster_v098", "MalevolentMeatMaster_v099", "MalevolentMeatMaster_v0910", "MalevolentMeatMaster_v0911", "MalevolentMeatMaster_v0912", "MalevolentMeatMaster_v0913", "MalevolentMeatMaster_v0914", "MalevolentMeatMaster_v0915", "MalevolentMeatMaster_v0916", "MalevolentMeatMaster_v0917", "MalevolentMeatMaster_v0918", "MalevolentMeatMaster_v0919", "MalevolentMeatMaster_v0920", "MalevolentMeatMaster_v0921", "MalevolentMeatMaster_v0922", "MalevolentMeatMaster_v0923", "MalevolentMeatMaster_v0924", "MalevolentMeatMaster_v0925", "MalevolentMeatMaster_v0926", "MalevolentMeatMaster_v0927", "MalevolentMeatMaster_v0928", "MalevolentMeatMaster_v0929", "MalevolentMeatMaster_v0930", "MalevolentMeatMaster_v0931", "MalevolentMeatMaster_v0932", "MalevolentMeatMaster_v0933", "MalevolentMeatMaster_v0934", "MalevolentMeatMaster_v0935", "MalevolentMeatMaster_v0936", "MalevolentMeatMaster_v0937", "MalevolentMeatMaster_v0938", "MalevolentMeatMaster_v0939", "MalevolentMeatMaster_v0940", "MalevolentMeatMaster_v0941", "MalevolentMeatMaster_v0942", "MalevolentMeatMaster_v0943", "MalevolentMeatMaster_v0944", "MalevolentMeatMaster_v0945", "MalevolentMeatMaster_v0946", "MalevolentMeatMaster_v0947", "MalevolentMeatMaster_v0948", "MalevolentMeatMaster_v0949", "MalevolentMeatMaster_v0950", "MalevolentMeatMaster_v0951", "MalevolentMeatMaster_v0952", "MalevolentMeatMaster_v0953", "MalevolentMeatMaster_v0954", "MalevolentMeatMaster_v0955", "MalevolentMeatMaster_v0956", "MalevolentMeatMaster_v0957", "MalevolentMeatMaster_v0958", "MalevolentMeatMaster_v0959", "MalevolentMeatMaster_v0960", "MalevolentMeatMaster_v0961", "MalevolentMeatMaster_v0962", "MalevolentMeatMaster_v0963", "MalevolentMeatMaster_v0964", "MalevolentMeatMaster_v0965", "MalevolentMeatMaster_v0966", "MalevolentMeatMaster_v0967", "MalevolentMeatMaster_v0968", "MalevolentMeatMaster_v0969", "MalevolentMeatMaster_v0970", "MalevolentMeatMaster_v0971", "MalevolentMeatMaster_v0972", "MalevolentMeatMaster_v0973", "MalevolentMeatMaster_v0974", "MalevolentMeatMaster_v0975", "MalevolentMeatMaster_v0976", "MalevolentMeatMaster_v0977", "MalevolentMeatMaster_v0978", "MalevolentMeatMaster_v0979", "MalevolentMeatMaster_v0980", "MalevolentMeatMaster_v0981", "MalevolentMeatMaster_v0982", "MalevolentMeatMaster_v0983", "MalevolentMeatMaster_v0984", "MalevolentMeatMaster_v0985", "MalevolentMeatMaster_v0986", "MalevolentMeatMaster_v0987", "MalevolentMeatMaster_v0988", "MalevolentMeatMaster_v0989"] and GameState.SAVE_PATH == "user://meatmaster_%s_save.json" % dir.trim_prefix("MalevolentMeatMaster_"),
 		"this build keeps its own save folder and file (%s)" % dir)
-	check(str(GameState.OLD_SAVES[0][0]) in ["v0.7.1", "v0.7.2", "v0.7.3", "v0.7.4", "v0.7.5", "v0.7.6", "v0.7.7", "v0.7.8", "v0.7.9", "v0.7.10", "v0.7.11", "v0.7.12", "v0.8.0", "v0.8.1", "v0.8.2", "v0.8.3", "v0.8.4", "v0.8.5", "v0.8.6", "v0.8.7", "v0.8.8", "v0.8.9", "v0.9.0", "v0.9.1", "v0.9.2", "v0.9.3", "v0.9.4", "v0.9.5", "v0.9.6", "v0.9.7", "v0.9.8", "v0.9.9", "v0.9.10", "v0.9.11", "v0.9.12", "v0.9.13", "v0.9.14", "v0.9.15", "v0.9.16", "v0.9.17", "v0.9.18", "v0.9.19", "v0.9.20", "v0.9.21", "v0.9.22", "v0.9.23", "v0.9.24", "v0.9.25", "v0.9.26", "v0.9.27", "v0.9.28", "v0.9.29", "v0.9.30", "v0.9.31", "v0.9.32", "v0.9.33", "v0.9.34", "v0.9.35", "v0.9.36", "v0.9.37", "v0.9.38", "v0.9.39", "v0.9.40", "v0.9.41", "v0.9.42", "v0.9.43", "v0.9.44", "v0.9.45", "v0.9.46", "v0.9.47", "v0.9.48", "v0.9.49", "v0.9.50", "v0.9.51", "v0.9.52", "v0.9.53", "v0.9.54", "v0.9.55", "v0.9.56", "v0.9.57", "v0.9.58", "v0.9.59", "v0.9.60", "v0.9.61", "v0.9.62", "v0.9.63", "v0.9.64", "v0.9.65", "v0.9.66", "v0.9.67", "v0.9.68", "v0.9.69", "v0.9.70", "v0.9.71", "v0.9.72", "v0.9.73", "v0.9.74", "v0.9.75", "v0.9.76", "v0.9.77", "v0.9.78", "v0.9.79", "v0.9.80", "v0.9.81", "v0.9.82", "v0.9.83", "v0.9.84", "v0.9.85", "v0.9.86", "v0.9.87"] and str(GameState.OLD_SAVES[0][1]) != dir, "the newest older build's save is the first one offered for import (%s)" % str(GameState.OLD_SAVES[0][0]))
+	check(str(GameState.OLD_SAVES[0][0]) in ["v0.7.1", "v0.7.2", "v0.7.3", "v0.7.4", "v0.7.5", "v0.7.6", "v0.7.7", "v0.7.8", "v0.7.9", "v0.7.10", "v0.7.11", "v0.7.12", "v0.8.0", "v0.8.1", "v0.8.2", "v0.8.3", "v0.8.4", "v0.8.5", "v0.8.6", "v0.8.7", "v0.8.8", "v0.8.9", "v0.9.0", "v0.9.1", "v0.9.2", "v0.9.3", "v0.9.4", "v0.9.5", "v0.9.6", "v0.9.7", "v0.9.8", "v0.9.9", "v0.9.10", "v0.9.11", "v0.9.12", "v0.9.13", "v0.9.14", "v0.9.15", "v0.9.16", "v0.9.17", "v0.9.18", "v0.9.19", "v0.9.20", "v0.9.21", "v0.9.22", "v0.9.23", "v0.9.24", "v0.9.25", "v0.9.26", "v0.9.27", "v0.9.28", "v0.9.29", "v0.9.30", "v0.9.31", "v0.9.32", "v0.9.33", "v0.9.34", "v0.9.35", "v0.9.36", "v0.9.37", "v0.9.38", "v0.9.39", "v0.9.40", "v0.9.41", "v0.9.42", "v0.9.43", "v0.9.44", "v0.9.45", "v0.9.46", "v0.9.47", "v0.9.48", "v0.9.49", "v0.9.50", "v0.9.51", "v0.9.52", "v0.9.53", "v0.9.54", "v0.9.55", "v0.9.56", "v0.9.57", "v0.9.58", "v0.9.59", "v0.9.60", "v0.9.61", "v0.9.62", "v0.9.63", "v0.9.64", "v0.9.65", "v0.9.66", "v0.9.67", "v0.9.68", "v0.9.69", "v0.9.70", "v0.9.71", "v0.9.72", "v0.9.73", "v0.9.74", "v0.9.75", "v0.9.76", "v0.9.77", "v0.9.78", "v0.9.79", "v0.9.80", "v0.9.81", "v0.9.82", "v0.9.83", "v0.9.84", "v0.9.85", "v0.9.86", "v0.9.87", "v0.9.88"] and str(GameState.OLD_SAVES[0][1]) != dir, "the newest older build's save is the first one offered for import (%s)" % str(GameState.OLD_SAVES[0][0]))
 
 
 # ----------------------------------------------------------------------- crew parts: their own cat
@@ -136,110 +134,6 @@ func _no_scrap() -> void:
 
 
 # ----------------------------------------------------------------------- the loot filter
-func _filter() -> void:
-	var G := GameState
-	_fresh()
-	var f := G.blank_loot_filter()           # (v0.9.16: the new game's default is on; the blank filter is the old default)
-	check(f["qualities"] == [0, 1, 2, 3, 4] and f["slots"] == G.LOOT_SLOTS and not bool(f["upgrades"]) and not bool(f["on"]), "the blank filter keeps every quality and slot (and is off)")
-	var old := G._sanitize_loot_filter({"on": true, "tiers": [2, 3], "lanes": [], "keep_sets": true, "keep_mal": true})
-	check(old["qualities"] == [0, 1, 2, 3, 4] and old["slots"] == G.LOOT_SLOTS and old["tiers"] == [2, 3], "an older filter loads keeping every quality and slot, as it did")
-	var scav := G.make_item(ItemDB.lane_part("lance", 2), 1, [])
-	var tuned := G.make_item(ItemDB.lane_part("lance", 2), 2, [])
-	var mod_it := G.make_item(ItemDB.lane_part("rack", 2), 2, [])
-	var lf := G._sanitize_loot_filter({"on": true, "qualities": [2, 3, 4]})
-	check(not G.loot_keeps(scav, lf) and G.loot_keeps(tuned, lf), "qualities: salvage Scavenged, keep Tuned")
-	lf = G._sanitize_loot_filter({"on": true, "slots": ["line", "nozzle", "pump", "igniter", "filter", "shroud"]})
-	check(not G.loot_keeps(mod_it, lf) and G.loot_keeps(tuned, lf), "slots: salvage every chassis, keep nozzles")
-	# only upgrades: you wear a starter (T0); a T2 beats it, but not once you wear a T3
-	lf = G._sanitize_loot_filter({"on": true, "upgrades": true})
-	check(G.is_upgrade(tuned) and G.loot_keeps(tuned, lf), "only upgrades: a T2 nozzle beats your starter, so it's kept")
-	var t3 := _part("lance", 3, 2)
-	G.equip(int(t3["uid"]))
-	check(not G.is_upgrade(tuned) and not G.loot_keeps(tuned, lf), "but not once you wear a T3")
-	var t3q3 := G.make_item(ItemDB.lane_part("fan", 3), 3, [])
-	check(G.is_upgrade(t3q3) and G.loot_keeps(t3q3, lf), "a same-tier part of a better quality is an upgrade")
-	var beh := G.make_item(ItemDB.lane_part("fan", 1), 1, [], "toxic")
-	lf["keep_beh"] = true
-	check(G.loot_keeps(beh, lf), "ALWAYS KEEP BEHAVIORS keeps a * part whatever else it is")
-	var sp := G.random_set_piece("outskirts", 4.0)
-	check(G.loot_keeps(sp, lf), "set pieces are still always kept")
-	G.apply_loot_preset("light")
-	check(bool(G.loot_filter["on"]) and G.loot_filter["qualities"] == [2, 3, 4], "quick pick NO JUNK: Tuned and up")
-	G.apply_loot_preset("tier")
-	var low := 4
-	for slot in ItemDB.SLOTS:
-		low = mini(low, maxi(1, G.item_tier(G.find_item(int(G.equipped[slot])))))
-	check(G.loot_filter["tiers"] == range(low, 5), "quick pick NO LOW TIERS: your lowest worn tier and up (%s)" % str(G.loot_filter["tiers"]))
-	G.apply_loot_preset("upgrades")
-	check(bool(G.loot_filter["upgrades"]) and bool(G.loot_filter["keep_beh"]), "quick pick ONLY UPGRADES")
-	check(G.loot_filter_text().contains("only upgrades") and G.loot_filter_text().contains("always keystones, sets, Malevolent, behaviors"), "the filter in words (%s)" % G.loot_filter_text())
-	# SALVAGE NOW cleans the stash by the filter, never what you wear, a lock, a loadout part or a keystone
-	_fresh()
-	var junk := []
-	for i in 5:
-		junk.append(_part("lance", 1, 1))
-	var keep := _part("lance", 1, 1)
-	keep["locked"] = true
-	var good := _part("fan", 3, 3)
-	G.loot_filter = G._sanitize_loot_filter({"on": false, "qualities": [2, 3, 4]})
-	var n0 := G.stash.size()
-	var sum := G.salvage_by_filter()
-	check(int(sum["n"]) == 5 and G.stash.size() == n0 - 5 and not G.find_item(int(keep["uid"])).is_empty() and not G.find_item(int(good["uid"])).is_empty()
-		and not G.find_item(int(G.equipped["line"])).is_empty(), "SALVAGE NOW scraps the 5 Scavenged parts (even with the filter off), not the locked one or what you wear")
-	# the crew's salvage goes through the new rules too
-	G.loot_filter = G._sanitize_loot_filter({"on": true, "qualities": [4]})
-	G._switches_to_my_filter()                  # (v0.9.56: the switches are written out as MY FILTER's rules)
-	var r := RandomNumberGenerator.new()
-	r.seed = 5
-	Balance.PART_DROPS = 1                      # (v0.9.88: no part drops; this is the old rule, kept under its dev switch)
-	var haul := G.crew_haul("long", "outskirts", 12, 3000, r)
-	Balance.PART_DROPS = 0
-	var rep := G._bank_crew_haul(haul, 12)
-	check(int(rep["filtered"]) > 0, "and so does the crew's salvage (%d salvaged)" % int(rep["filtered"]))
-	G.reset_loot_filter()
-
-
-func _filter_ui() -> void:
-	var G := GameState
-	_fresh()
-	var hub = load("res://scenes/hub.tscn").instantiate()
-	add_child(hub)
-	await _frames(3)
-	# v0.9.8: the tab row's LOOT button is gone; the Loadout tab's LOOT FILTER row opens it
-	check(hub.find_child("LootFilterButton", false, false) == null, "(no LOOT button in the tab row since v0.9.8)")
-	hub.show_tab(0)
-	hub.loadout_tab.show_loot_filter()
-	await _frames(2)
-	var tab: LoadoutTab = hub.loadout_tab
-	check(hub._tabs.current_tab == 0 and tab._sel.get("kind", "") == "loot", "it opens the loot filter")
-	var d := tab._details
-	print("RETIRED with quick picks, qualities, slots, ONLY KEEP UPGRADES and SALVAGE NOW (v0.9.56: a filter is its rules)")
-	check(d.find_child("preset_light", true, false) == null and d.find_child("q_1", true, false) == null and d.find_child("upgrades", true, false) == null and d.find_child("SalvageNow", true, false) != null,
-		"v0.9.56: no quick picks or switches; SHOW THOSE IN THE STASH is still there")
-	G.apply_loot_preset("light")
-	await _frames(3)
-	var row_on := tab._slots.find_children("*", "Button", true, false).any(func(x): return String((x as Button).text).contains("LOOT FILTER: MY FILTER"))
-	check(row_on, "the Loadout's LOOT FILTER row names the filter your runs use")
-	for i in 3:
-		_part("lance", 1, 1)
-	G.changed.emit()
-	await _frames(3)
-	var sb := tab._details.find_child("SalvageNow", true, false) as Button
-	var n0 := G.stash.size()
-	sb.pressed.emit()                           # (v0.9.17: SHOW THOSE n IN THE STASH: the list shows them, SCRAP SHOWN takes them)
-	await _frames(3)
-	check(G.stash.size() == n0 and tab._show_ids[tab._show_i] == "filtered" and tab._mass.text == "SCRAP SHOWN (3)", "SHOW THOSE 3 IN THE STASH shows what fails the filter (%s)" % tab._mass.text)
-	tab._mass.pressed.emit()
-	await _frames(2)
-	tab._mass.pressed.emit()
-	await _frames(3)
-	check(G.stash.size() == n0 - 3, "then SCRAP SHOWN salvages them")
-	hub.queue_free()
-	await _frames(2)
-	G.reset_loot_filter()
-	G.set_loot_filter("on", false)
-
-
 # ----------------------------------------------------------------------- the career journal
 func _jlines() -> Array:
 	return CareerLog.read_journal(GameState.journal_path())
@@ -259,10 +153,11 @@ func _journal() -> void:
 	var J := _jlines()
 	check(J.any(func(e): return e["c"] == "CRAFT") and J.any(func(e): return e["c"] == "CAT"), "hub actions go in the journal (crafting, high fives)")
 	check(J.all(func(e): return e.has("t") and e.has("pt") and e.has("r")), "each line has the date, the play time and the run count")
-	# a run
+	# a run (v0.9.89: it brings named materials; the first T2 part is one you built)
+	G.stash.append(G.make_item(ItemDB.lane_part("lance", 2), 2, []))
 	G.prepare_run()
 	G.bank_run({"extracted": true, "time": 200.0, "threat": 6, "threat_f": 6.4, "kills": 250, "dest": "outskirts", "raw": {}, "raw_count": 40,
-		"mats": {"scrap": 3.0}, "ingredients": {}, "salvage": [G.make_item(ItemDB.lane_part("lance", 2), 2, [])], "salvage_names": ["x"], "blueprint": "",
+		"mats": {"scrap": 3.0}, "ingredients": {}, "named": {"mut_skitter": 4}, "blueprint": "",
 		"cook_frac": 1.0, "smoker_total": 0, "fried": {}, "mutagen": 0, "mutators": [], "gauntlet": false, "fuel_units": {}, "loadout_code": "",
 		"dial": 0, "elites": 3, "hp_left": 7})
 	J = _jlines()
@@ -270,8 +165,8 @@ func _journal() -> void:
 	check(runs.size() == 1, "a banked run adds a RUN line")
 	var d: Dictionary = runs[0]["d"]
 	check(int(d["n"]) == 1 and d["dest"] == "outskirts" and bool(d["x"]) and absf(float(d["th"]) - 6.4) < 0.01 and int(d["kl"]) == 250 and int(d["el"]) == 3
-		and int(d["hp"]) == 7 and (d["salv"] as Array).size() == 1 and int(d["pk"]) > 0 and float(d["hold"]) > 0.0 and (d["kit"] as Dictionary).has("nozzle")
-		and int(d["cash"]) == int(G.cash), "with the run in numbers: destination, outcome, threat, kills, elites, salvage, the kit and its power, the money after")
+		and int(d["hp"]) == 7 and d.has("named") and not d.has("salv") and int(d["pk"]) > 0 and float(d["hold"]) > 0.0 and (d["kit"] as Dictionary).has("nozzle")
+		and int(d["cash"]) == int(G.cash), "with the run in numbers: destination, outcome, threat, kills, elites, the named materials, the kit and its power, the money after")
 	var ms: Dictionary = G.stats["milestones"]
 	check(ms.has("first_run") and ms.has("first_extract") and ms.has("threat_5") and ms.has("tier_2") and int(ms["first_run"]["runs"]) == 1
 		and not bool(ms["first_run"]["pre"]), "milestones: first run, first extraction, threat 5, first T2 part (when, at which run)")

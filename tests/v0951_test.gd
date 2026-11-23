@@ -90,14 +90,14 @@ func _feast_and_pick() -> void:
 	var d := _fresh()
 	G.add_goal({"kind": "farm", "dest": d, "set": {"feast": "firebelly_chili", "pick": "nozzle", "junk": 1}})
 	var g: Dictionary = G.goals()[0]
-	check(String(g["set"]["feast"]) == "firebelly_chili" and String(g["set"]["pick"]) == "nozzle", "an instruction keeps a feast and a pick of its own")
-	check(not G._sanitize_goal_set({"feast": "nope", "pick": "nope"}).has("feast") and not G._sanitize_goal_set({"pick": "nope"}).has("pick"), "not ones that don't exist")
-	check(G.goal_set_text(g).contains("feast Firebelly Chili") and G.goal_set_text(g).contains("pick"), "said in words (%s)" % G.goal_set_text(g))
+	check(String(g["set"]["feast"]) == "firebelly_chili" and not (g["set"] as Dictionary).has("pick"), "an instruction keeps a feast of its own (v0.9.89: the targeted pick went)")
+	check(not G._sanitize_goal_set({"feast": "nope", "pick": "nope"}).has("feast"), "not one that doesn't exist")
+	check(G.goal_set_text(g).contains("feast Firebelly Chili"), "said in words (%s)" % G.goal_set_text(g))
 	# with nothing to cook it or pay for it, nothing happens
 	G.favor = {}
 	G.eightball["on"] = true
 	G.eightball_start()
-	check(G.feast == "" and not G.target_pick.has(d), "without the cut, the ingredients or the favor it does neither")
+	check(G.feast == "", "without the cut and the ingredients it cooks nothing")
 	G._goal_after_run({"dest": d, "extracted": true})
 	# with them, both
 	var f: Dictionary = WorldDB.FEASTS["firebelly_chili"]
@@ -109,11 +109,9 @@ func _feast_and_pick() -> void:
 	for fk in WorldDB.FACTIONS:
 		G.favor[fk] = 1000.0
 	var can: bool = G.feast_missing("firebelly_chili").is_empty()
-	G.target_pick.clear()
 	G.eightball["on"] = true
 	G.eightball_start()
 	check(not can or G.feast == "firebelly_chili" or G.run_feast == "firebelly_chili", "its feast is cooked before the run (%s)" % str(G.feast_missing("firebelly_chili")))
-	check(G.featured_slot(d) == "nozzle", "and nozzles are the targeted loot where it fights")
 
 
 func _when_mats() -> void:
@@ -166,10 +164,11 @@ func _tab() -> void:
 	check(tabs.get_tab_title(hub.TAB_AUTOMATION) == "8-BALL", "the tab is the 8-BALL tab")
 	hub.show_tab(hub.TAB_AUTOMATION)
 	var tab: AutomationTab = hub.auto_tab
-	for pg in ["instructions", "orders", "filters"]:
+	for pg in ["instructions", "orders"]:
 		check(tab.find_child("Page_" + pg, true, false) != null, "it has a page for %s" % pg)
+	check(tab.find_child("Page_filters", true, false) == null, "and none for loot filters (v0.9.89)")
 	tab.show_page("instructions")
-	check(tab.find_child("SetFeast", true, false) != null and tab.find_child("SetPick", true, false) != null and tab.find_child("SetWhen", true, false) is OptionButton, "an instruction's card has FEAST, PICK and a list for ONLY WHEN")
+	check(tab.find_child("SetFeast", true, false) != null and tab.find_child("SetPick", true, false) == null and tab.find_child("SetWhen", true, false) is OptionButton, "an instruction's card has FEAST and a list for ONLY WHEN (v0.9.89: no PICK)")
 	var when := tab.find_child("SetWhen", true, false) as OptionButton
 	var has_mat := false
 	for i in when.item_count:
@@ -188,10 +187,8 @@ func _tab() -> void:
 		if (l as Label).text.contains("FARM"):
 			farm_shown = true
 	check(not farm_shown, "and nothing that is not an order")
-	tab.show_page("filters")
-	var ed := tab.find_child("FilterEditor", true, false)
-	check(ed != null and (ed as Control).visible and ed.find_child("FilterPick", true, false) != null and not tab._left_sc.visible, "LOOT FILTERS holds the filter editor")
-	check(tab.find_child("Uses_eb", true, false) != null and tab.find_child("Uses_cats", true, false) != null, "and says which filter each source of loot uses")
+	tab.show_page("filters")                # (v0.9.89: an old link to the filters page lands on ORDERS)
+	check(tab.page == "orders" and tab.find_child("FilterEditor", true, false) == null, "the LOOT FILTERS page and its editor are gone: a link to it opens ORDERS")
 	tab.show_page("instructions")
-	check(not (ed as Control).visible and tab._left_sc.visible, "back on INSTRUCTIONS the editor is put away")
+	check(tab._left_sc.visible, "back on INSTRUCTIONS")
 	hub.queue_free()

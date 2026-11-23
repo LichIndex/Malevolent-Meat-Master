@@ -73,12 +73,6 @@ func _ready() -> void:
 		G.order_ad(String(ids[i * 5]))
 	if G.has_method("set_wear"):
 		G.set_wear("")                           # (no build marked: the list is worked in turn, as in the logs)
-	var nm := String(G.add_ready_filter("upgrades", true))
-	if nm != "":
-		for src in ["mine", "eb"]:
-			G.set_filter_use(src, nm)
-	G.set_eightball_opt("stash_max", 1000)
-	G.set_eightball_opt("stash_trim", true)
 	while G.stash.size() < stash_n:
 		var it: Dictionary = G.random_set_piece("sewer_delta", 30.0, 1.0) if G.stash.size() % 2 == 0 else G.random_salvage(30.0, 1.0, "sewer_delta")
 		if not it.is_empty():
@@ -112,15 +106,21 @@ func _next_run() -> void:
 	_busy = true
 	var t0 := Time.get_ticks_usec()
 	var d := String(G.eightball_start())
+	var t1 := Time.get_ticks_usec()
 	if d == "":
 		d = "sewer_delta"
 		G.choose_destination(d)
 	G.set("_eb_start", start)                    # deep, whatever the marks say
 	G.set("_eb_hold", false)
 	G.prepare_run()
+	var t2 := Time.get_ticks_usec()
 	run = load("res://scenes/run.tscn").instantiate()
 	add_child(run)
-	_note_frame((Time.get_ticks_usec() - t0) / 1000.0, "the hands before run %d" % (_runs + 1))
+	var t3 := Time.get_ticks_usec()
+	# v0.9.89: the three parts of it, so a slow one says which (the 8-Ball's run start, the kit for the run, the field)
+	if (t3 - t0) / 1000.0 >= FAIL_MS * 0.7:
+		print("SOAK   before run %d: the 8-Ball's start %d ms, preparing the run %d ms, the field %d ms" % [_runs + 1, (t1 - t0) / 1000, (t2 - t1) / 1000, (t3 - t2) / 1000])
+	_note_frame((t3 - t0) / 1000.0, "the hands before run %d" % (_runs + 1))
 	_run_s = 0.0
 	_runs += 1
 	_last_usec = 0
@@ -157,8 +157,8 @@ func _process(delta: float) -> void:
 	var now := Time.get_ticks_usec()
 	if _last_usec > 0:
 		# (a run that ends by itself, the truck called or the boss beaten, banks inside its own frame)
-		_note_frame((now - _last_usec) / 1000.0, ("run %d ending by itself: banking %d parts" % [_runs, run.salvage.size()]) if run._finished
-			else "run %d at threat %d, %d parts in the haul, %d mutants up" % [_runs, run.threat_level, run.salvage.size(), run.enemies.size()])
+		_note_frame((now - _last_usec) / 1000.0, ("run %d ending by itself: banking %d materials" % [_runs, _named(run)]) if run._finished
+			else "run %d at threat %d, %d materials in the haul, %d mutants up" % [_runs, run.threat_level, _named(run), run.enemies.size()])
 	_last_usec = now
 	_game_s += delta
 	_run_s += delta
@@ -175,16 +175,14 @@ func _process(delta: float) -> void:
 
 func _bank() -> void:
 	_busy = true
-	var over = run.get("over_parts")
-	_parts += run.salvage.size() + (int(over) if over != null else 0)
-	_over += int(over) if over != null else 0
-	_haul_max = maxi(_haul_max, run.salvage.size())
+	_parts += _named(run)                        # (v0.9.89: named materials; no part drops)
+	_haul_max = maxi(_haul_max, _named(run))
 	var t0 := Time.get_ticks_usec()
 	if not run._finished:
 		run._finish(true)
 	var ms := (Time.get_ticks_usec() - t0) / 1000.0
 	_bank_worst = maxf(_bank_worst, ms)
-	_note_frame(ms, "banking run %d (%d parts)" % [_runs, run.salvage.size()])
+	_note_frame(ms, "banking run %d (%d materials)" % [_runs, _named(run)])
 	run.queue_free()
 	run = null
 	GameState.clear_eb_notice()
@@ -200,8 +198,8 @@ func _done() -> void:
 	Engine.time_scale = 1.0
 	var G := GameState
 	var kb = G.get("keep_builds")
-	print("SOAK %s: %d runs, %.1f game minutes, deepest threat %d; %d frames, the slowest %.0f ms, %d of %d ms or more, %d of a second or more; %d parts dropped (%d of them over a kill's limit, as scrap), the biggest haul %d parts, the slowest banking %.0f ms; stash %d; keep list worked out %s times" % [
-		"OK" if _fail == 0 else "FAIL", _runs, _game_s / 60.0, _deepest, _frames, _worst, _slow, int(SLOW_MS), _fail, _parts, _over, _haul_max, _bank_worst,
+	print("SOAK %s: %d runs, %.1f game minutes, deepest threat %d; %d frames, the slowest %.0f ms, %d of %d ms or more, %d of a second or more; %d named materials won, the biggest haul %d, the slowest banking %.0f ms; stash %d; keep list worked out %s times" % [
+		"OK" if _fail == 0 else "FAIL", _runs, _game_s / 60.0, _deepest, _frames, _worst, _slow, int(SLOW_MS), _fail, _parts, _haul_max, _bank_worst,
 		G.stash.size(), str(kb) if kb != null else "?"])
 	print("SOAK   the slowest frame: %.0f ms, %s" % [_worst, _worst_what])
 	for l in _fail_lines:
@@ -210,3 +208,11 @@ func _done() -> void:
 		if FileAccess.file_exists(ProjectSettings.globalize_path(p)):
 			DirAccess.remove_absolute(ProjectSettings.globalize_path(p))
 	get_tree().quit(0 if _fail == 0 else 1)
+
+
+## The named materials a run has won so far.
+static func _named(r) -> int:
+	var n := 0
+	for k in r.named:
+		n += int(r.named[k])
+	return n

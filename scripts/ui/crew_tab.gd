@@ -75,8 +75,7 @@ func _on_changed() -> void:
 
 func _signature() -> String:
 	return JSON.stringify([GameState.crew, GameState.stash.size(), GameState.next_uid, GameState.equipped, GameState.tanks,
-		GameState.built_fuels(), GameState.stats.get("best_threat", 0), GameState.cat_queue.size(), GameState.can_hire(),
-		GameState.filter_use, GameState.loot_rules_mine.size()])
+		GameState.built_fuels(), GameState.stats.get("best_threat", 0), GameState.cat_queue.size(), GameState.can_hire()])
 
 
 func rebuild() -> void:
@@ -233,7 +232,7 @@ func _build_report() -> void:
 	var e := GameState.find_crew(sel_id)
 	if e.is_empty():
 		_report.note("THE CREW", UITheme.ACCENT)
-		_report.note("HIRE A CAT FROM THE CAT COUNTER (RIGHT) AND IT FIGHTS FOR YOU ON EXPEDITIONS: PICK A DESTINATION, A THREAT AND HOW LONG, AND IT COMES BACK WITH MEAT, MATERIALS, INGREDIENTS AND SALVAGE, EVEN WHILE THE GAME IS CLOSED.")
+		_report.note("HIRE A CAT FROM THE CAT COUNTER (RIGHT) AND IT FIGHTS FOR YOU ON EXPEDITIONS: PICK A DESTINATION, A THREAT AND HOW LONG, AND IT COMES BACK WITH MEAT, MATERIALS AND INGREDIENTS, EVEN WHILE THE GAME IS CLOSED.")
 		_report.note("GIVE IT PARTS FROM YOUR STASH. A PART IS WORN BY ONE FIGHTER AT A TIME: YOU OR ONE CAT. A SLOT WITH NOTHING IN IT FIGHTS BARE-PAWED, ABOUT LIKE A STARTER PART.")
 		_report.note("ITS COAT IS ITS KNACK: MORE MEAT, MORE OF ONE MATERIAL, MORE INGREDIENTS, SET PIECES OR CHEMICALS.")
 		return
