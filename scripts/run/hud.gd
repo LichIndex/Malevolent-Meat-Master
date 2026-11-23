@@ -1066,6 +1066,16 @@ func show_result(r: Dictionary) -> void:
 		for xm in r["exo_mats"]:
 			xs.append("%d %s" % [int(xb.get(xm, 0)), String(ExoticDB.MATERIALS[xm]["name"]).to_upper()])
 		lines.append(dim % "EXOTIC" + "[color=#%s]%s[/color]%s" % [ItemDB.EXOTIC_COLOR, ", ".join(PackedStringArray(xs)), "" if extracted else "  [color=%s](THE REST LOST)[/color]" % bad])
+	# v0.9.88: the named materials the run banked, the rarest first (Black Ichor, trophies, the place's, the mutants')
+	var nb: Dictionary = r.get("named_banked", {})
+	if not (r.get("named", {}) as Dictionary).is_empty():
+		var order := {"rare": 0, "trophy": 1, "place": 2, "mutant": 3}
+		var ids: Array = (r["named"] as Dictionary).keys()
+		ids.sort_custom(func(a, b): return int(order.get(RecipeDB.family(a), 9)) < int(order.get(RecipeDB.family(b), 9)))
+		var ns := []
+		for nid in ids:
+			ns.append("[color=#%s]%d %s[/color]" % [RecipeDB.color(nid).to_html(false), int(nb.get(nid, 0)), RecipeDB.mat_name(nid).to_upper()])
+		lines.append(dim % "MATERIALS" + ", ".join(PackedStringArray(ns)) + ("" if extracted else "  [color=%s](THE REST LOST)[/color]" % bad))
 	if int(r.get("flux_banked", 0)) > 0:                   # v0.9.18: bosses drop Flux
 		lines.append(dim % "FAVOR" + "[color=%s]+%d[/color]  [color=#a8977c](the map's faction, from %d boss%s)[/color]" % [good, int(r["flux_banked"]) * Balance.FLUX_FAVOR + int(GameState.shop_bonus("flux")) * int(r["flux_banked"]), int(r.get("bosses", 0)), "" if int(r.get("bosses", 0)) == 1 else "es"])
 	var od: Dictionary = r.get("order", {})                # v0.7.12: the 8-Ball's order: locked, put on, matched

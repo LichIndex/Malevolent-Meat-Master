@@ -1,4 +1,4 @@
-"""v0.9.41: write the Showroom's builds into scripts/data/build_ads.gd from tools/showroom/builds0941.json
+"""v0.9.41: write the Showroom's builds into scripts/data/build_ads.gd from tools/showroom/builds0988.json (v0.9.88: Bandolier Thermite's new kit; pass another file to use it)
 (build_search.py's picks and their lab figures) and the exotic table.
     python3 tools/showroom/make_ads.py
 """
@@ -62,7 +62,7 @@ FIRE = {
  "gatling_drum": "Every tank fires at once and the gun heats twice as fast. Fire in bursts and let it cool between them.",
  "reaction_chamber": "Keep changing tanks on the same mutants. The reactions are the damage.",
  "fever_grip": "Run it hot and never to the top. Damage climbs with the heat, and a lockout lasts twice as long.",
- "feeding_frenzy": "Keep the kills coming. Two seconds without one and the streak drains.",
+ "feeding_frenzy": "Keep the kills coming inside 280 px. Six seconds without one and the streak drains.",
  "can_opener": "Hold the flame on one target until it drops. Stacks pile up, and the fuel bites every pool alike.",
  "double_distill": "Hold the flame and watch the tank. Every stack hits double and every unit costs a quarter more.",
 }
@@ -148,7 +148,7 @@ def make(b: dict, C: dict, X: dict) -> dict:
 def main() -> None:
     C = B.content()
     X = exotic_table()
-    builds = json.load(open(OUT / (sys.argv[1] if len(sys.argv) > 1 else "builds0941.json")))
+    builds = json.load(open(OUT / (sys.argv[1] if len(sys.argv) > 1 else "builds0988.json")))
     order = ["Brawler", "Lancer", "Furnace", "Miser", "Juggler"]
     builds.sort(key=lambda b: (order.index(b["arch"]), b["set"], b["id"]))
     L = ["const ADS := ["]

@@ -33,6 +33,8 @@ func _ready() -> void:
 	check(G.is_exotic(ex) and String(ex["behavior"]) == "", "an exotic with an empty behavior slot")
 	check(G.can_mutate(ex) and not G.mutate_cost(ex).is_empty(), "BEHAVIOR can be rolled on it, at a cost (%s)" % str(G.mutate_cost(ex)))
 	var chem: float = G.mats["chem"]
+	for kind in RecipeDB.MUTANT_ORDER:              # v0.9.88: a mutation asks for its mutant material
+		G.add_named(RecipeDB.mutant_id(kind), 100, "test")
 	check(G.mutate(int(ex["uid"])) and ItemDB.BEHAVIORS.has(String(ex["behavior"])) and G.mats["chem"] < chem, "rolling one fills the slot and is paid for (%s)" % String(ex["behavior"]))
 	var first := String(ex["behavior"])
 	check(G.mutate(int(ex["uid"])) and String(ex["behavior"]) != first and String(ex["behavior"]) != "", "rolling again changes it (%s to %s)" % [first, String(ex["behavior"])])
@@ -59,8 +61,8 @@ func _ready() -> void:
 		wb.wb.refine_uid = int(ex["uid"])
 		wb._refresh_details()
 		for b in wb.find_children("*", "Button", true, false):
-			if (b as Button).text.begins_with("BEHAVIOR: ROLL ANOTHER"):
+			if String((b as Button).name).begins_with("Mut_"):      # v0.9.88: the mutation picker (it was BEHAVIOR: ROLL ANOTHER)
 				found = true
-	check(found, "Refine offers BEHAVIOR: ROLL ANOTHER on the exotic")
+	check(found, "Refine offers the mutation picker on the exotic")
 	print("v0.9.54 checks: %d passed, %d failed" % [passed, failed])
 	get_tree().quit(1 if failed > 0 else 0)

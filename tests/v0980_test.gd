@@ -31,7 +31,7 @@ func _ready() -> void:
 	for id in BuildAds.ids():
 		var ad := BuildAds.get_ad(String(id))
 		var st: Dictionary = G.ad_next_step(ad)
-		if int(st.get("step", 0)) < 0 and not (st.get("locked", []) as Array).is_empty():
+		if not (st.get("open", {}) as Dictionary).is_empty() and not (st.get("locked", []) as Array).is_empty():      # (v0.9.88: a material it lacks waits at a locked map)
 			found = {"ad": ad, "st": st}
 			break
 	check(not found.is_empty(), "(a new truck: some Showroom build has a step at a map that is not open)")
@@ -40,7 +40,7 @@ func _ready() -> void:
 		var ad: Dictionary = found["ad"]
 		var open: Dictionary = st.get("open", {})
 		check(String(open.get("kind", "")) == "unlock" and WorldDB.DESTINATIONS.has(String(open.get("dest", ""))) and not G.dest_unlocked(String(open["dest"]))
-			and String(st["why"]).contains("isn't open yet"), "its step carries the job of opening that map (%s)" % str(open))
+			and (int(st.get("step", -1)) >= 0 or String(st["why"]).contains("isn't open yet")), "its step carries the job of opening that map (%s)" % str(open))
 		var d := String(open.get("dest", ""))
 		check(G.order_ad(String(ad["id"])), "(the build is ordered)")
 		var g: Dictionary = G.orders()[0]
@@ -61,6 +61,11 @@ func _ready() -> void:
 			G.plots[i]["open"] = true
 			G.plots[i]["fuel"] = String(fuels[i])
 		G._commit()
+		# v0.9.88: with everything that drops where the truck can go already in it, only a locked place's materials are missing
+		for nid in RecipeDB.all_ids():
+			var where: Array = RecipeDB.places(String(nid))
+			if String(nid).begins_with("mut_") or String(nid) == RecipeDB.RARE or where.any(func(dd): return G.dest_unlocked(String(dd))):
+				G.add_named(String(nid), 100000, "test")
 		var hit := {}
 		for id in BuildAds.ids():
 			var a1 := BuildAds.get_ad(String(id))
@@ -70,7 +75,7 @@ func _ready() -> void:
 			d1.erase("upgrade")
 			var a2 := BuildAds.get_ad(G._add_custom_ad(d1, "NO EXOTIC %s" % String(id)))
 			var s2: Dictionary = G.ad_next_step(a2)
-			if int(s2.get("step", 0)) < 0 and (s2.get("sub", {}) as Dictionary).is_empty() and not (s2.get("open", {}) as Dictionary).is_empty():
+			if (s2.get("sub", {}) as Dictionary).is_empty() and not (s2.get("open", {}) as Dictionary).is_empty():      # (v0.9.88: other materials may still be farmable)
 				var u2: Dictionary = G.goal_plan(s2["open"])
 				if u2.has("dest") or u2.has("act"):
 					hit = {"ad": a2, "open": s2["open"], "up": u2}

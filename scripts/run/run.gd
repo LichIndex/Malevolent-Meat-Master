@@ -81,6 +81,8 @@ var raw := {}                        # "cut@value" -> [qty, value]
 var mats := {"scrap": 0.0, "bits": 0.0, "chem": 0.0}
 var ings := {}
 var exo := {}                        # v0.7.8: exotic materials (at their own destinations)
+var named := {}                      # v0.9.88: named materials won this run (RecipeDB ids -> count)
+var _place_due := -1.0               # v0.9.88: the threat at which the next elite killed carries the place's material
 var salvage: Array = []
 var salvage_over: Array = []          # v0.9.84: sample parts over a kill's limit (each with "stands"), scrapped at the truck
 var over_parts := 0                   # how many parts those stand for
@@ -779,8 +781,8 @@ func _spawn_boss() -> void:
 	var th := BossDB.theme_of(dest_id)
 	e.setup(type_id, growth, threat, speed_mult, true, EnemyDB.pick_art(type_id, boss_rng, th), boss_rng)
 	if Balance.BOSS_EVEN > 0:
-		# LAB (bal0987): a boss the same size whatever mutant it was drawn as: the middle (geometric mean) of what the
-		# place's mutants would make at this threat, by how often each comes. Off in the game.
+		# v0.9.88: a boss the same size whatever mutant it was drawn as: the middle (geometric mean) of what the
+		# place's mutants would make at this threat, by how often each comes (Balance.BOSS_EVEN).
 		var w: Dictionary = EnemyDB.weights_at(threat, dest["roster"])
 		var lg := 0.0
 		var ws := 0.0
@@ -1034,6 +1036,8 @@ func _on_units_fired(units: int, tank: int) -> void:
 				Enemy.ledger["flash_final"] = float(Enemy.ledger.get("flash_final", 0.0)) + dmg * n * ticks * fm
 			Enemy.src = "flash"
 			Enemy.fuel = String(prof.get("fuel", ""))
+			e.flash_key = tank
+			e.flash_t = clock
 			e.apply_burn(dmg * n * ticks * fm, fmults)
 			e.last_damage = clock
 		else:
@@ -1224,7 +1228,10 @@ func _kill(e: Enemy) -> void:
 	for key in e.burns:
 		if e.burns[key].stack_count > 0:
 			counts[key] = e.burns[key].stack_count
-	_death_behaviors(e, counts, center)
+	# v0.9.88 (Follow-up Survey M5): a kill is a kill. A mutant Flashpoint killed has no fuel on it, so its
+	# death set nothing off. Toxic, Volatile and Overkill now take the flash's tank for the killer's.
+	var flashed := e.flash_key if counts.is_empty() and Balance.FLASH_KILLS > 0 and clock - e.flash_t <= 0.25 else -1
+	_death_behaviors(e, counts, center, flashed)
 	set_rules.on_kill(e, center)
 	if xr.any:
 		xr.on_kill(e, counts, center)
@@ -1246,25 +1253,30 @@ func _kill(e: Enemy) -> void:
 		run_log.kill(e)
 
 
-func _death_behaviors(e: Enemy, counts: Dictionary, center: Vector2) -> void:
+## flashed: the tank whose Flashpoint volley made the kill, when the mutant died with no fuel on it (-1: not so).
+func _death_behaviors(e: Enemy, counts: Dictionary, center: Vector2, flashed := -1) -> void:
 	var tanks: Array = lo["tanks"]
 	var spread_done := false
 	var volatile_done := false
-	for key in counts:
+	var keys: Array = counts.keys()
+	var by_flash := keys.is_empty() and flashed >= 0 and flashed < tanks.size()
+	if by_flash:
+		keys = [flashed]
+	for key in keys:
 		var prof: Dictionary = tanks[key]
 		var beh: Dictionary = prof["behaviors"]
 		# mechanics come from content (EffectMechanics); see CONTENT_GUIDE.md
-		if int(beh.get("spread_targets", 0)) > 0 and not spread_done:
+		if int(beh.get("spread_targets", 0)) > 0 and not spread_done and not by_flash:      # (Spreading passes the fuel on it: there is none)
 			effects.spread(e, counts, float(beh.get("spread_share", 0.5)), int(beh["spread_targets"]), 160.0)
 			spread_done = true
 		if int(beh.get("cloud_stacks", 0)) > 0:
 			effects.add_area(e.position, float(beh.get("cloud_radius", 70.0)), key, int(beh["cloud_stacks"]),
-				float(beh.get("cloud_seconds", 3.0)), prof["color"])
+				float(beh.get("cloud_seconds", 3.0)), prof["color"], false, true)
 			# v0.9.70: with a boss on the field a second cloud forms on it (one cloud at a time: a new one moves it)
 			if float(beh.get("cloud_boss", 0.0)) > 0.0 and boss != null and is_instance_valid(boss) and not boss.dead and boss != e:
 				effects.boss_area(boss, maxf(float(beh.get("cloud_radius", 70.0)), boss.radius + 10.0), key, int(beh["cloud_stacks"]),
 					float(beh.get("cloud_seconds", 3.0)), prof["color"])
-		if int(beh.get("explode_stacks", 0)) > 0:
+		if int(beh.get("explode_stacks", 0)) > 0 and (not by_flash or Balance.FLASH_SPLASH > 0):      # v0.9.88 (Recipe Survey A3): Grease Fire's splash goes off on a flash kill too
 			effects.explode(center, float(beh.get("explode_radius", 80.0)), key, int(beh["explode_stacks"]), prof["color"])
 		if float(beh.get("explode_pct", 0.0)) > 0.0 and not volatile_done and not e.blast_killed:      # v0.9.9: Volatile (no chains)
 			effects.blast(center, float(beh.get("explode_pct_radius", 80.0)), key, float(e.max_pools["health"]) * float(beh["explode_pct"]), prof["color"],
@@ -1272,19 +1284,20 @@ func _death_behaviors(e: Enemy, counts: Dictionary, center: Vector2) -> void:
 			volatile_done = true
 	# v0.9.9: Overkill: what landed past the kill carries to the nearest burning mutant
 	var ok := float(lo["behaviors"].get("overkill", 0.0))
-	if ok > 0.0 and e.overkill_raw > 0.0 and not counts.is_empty():
+	if ok > 0.0 and e.overkill_raw > 0.0 and not keys.is_empty():
 		# v0.9.70: to the toughest burning mutant within 300 px, boss or not (it went to the nearest, so it stayed in the crowd)
+		# v0.9.88: after a flash kill nothing is burning, so it goes to the toughest mutant within 300 px
 		var best: Enemy = null
 		var bd := 0.0
 		for o in enemies:
-			if o.dead or o == e or o.stack_count() <= 0 or center.distance_to(o.position + o.hit_offset) > 300.0 + o.radius:
+			if o.dead or o == e or (o.stack_count() <= 0 and not by_flash) or center.distance_to(o.position + o.hit_offset) > 300.0 + o.radius:
 				continue
 			var left := float(o.pools["health"]) + float(o.pools["armor"]) + float(o.pools["shield"])
 			if left > bd:
 				bd = left
 				best = o
 		if best:
-			var k0: int = counts.keys()[0]
+			var k0: int = keys[0]
 			var p0: Dictionary = tanks[k0]
 			Enemy.src = "overkill"
 			best.apply_burn(e.overkill_raw * ok, {"health": p0["mult_health"], "shield": p0["mult_shield"], "armor": p0["mult_armor"]})
@@ -1310,6 +1323,45 @@ func warmup() -> bool:
 
 
 var _hoarding := false
+
+
+## v0.9.88, the loot overhaul: what a kill gives of the named materials (RecipeDB). Every five threat levels:
+## the boss's trophy, three of the place's material from elites, and about nine mutant materials.
+##  - a mutant's own material: one time in RecipeDB.DROP_ONE_IN (times `weight`: its loot weight and the run's
+##    drop bonus);
+##  - the place's material: the next elite killed carries one, RecipeDB.PLACE_PER_LEVEL times a level;
+##  - a boss: its trophy, and now and then Black Ichor.
+## From threat 30 each drop is two, from 40 three (RecipeDB.DEPTH).
+func _drop_named(e: Enemy, center: Vector2, weight: float) -> void:
+	var n := RecipeDB.depth_mult(threat_level)
+	if RecipeDB.DROP_ONE_IN.has(e.type_id):
+		var chance := weight / float(RecipeDB.DROP_ONE_IN[e.type_id])
+		var got := int(floor(chance)) + (1 if rng.randf() < chance - floor(chance) else 0)
+		if got > 0:
+			_win_named(RecipeDB.mutant_id(e.type_id), got * n)
+	if e.elite and not e.boss:
+		if _place_due < 0.0:
+			_place_due = floorf(threat) + 1.0 / RecipeDB.PLACE_PER_LEVEL
+		if threat >= _place_due:
+			_place_due += 1.0 / RecipeDB.PLACE_PER_LEVEL
+			_win_named(RecipeDB.place_id(dest_id), n)
+	if e.boss and not _hoarding:
+		if threat_level >= RecipeDB.TROPHY_FROM:
+			var tid := RecipeDB.trophy_id(dest_id)
+			_win_named(tid, n)
+			_feed("TROPHY: %s%s" % [RecipeDB.mat_name(tid).to_upper(), " x%d" % n if n > 1 else ""], RecipeDB.color(tid), "trophy")
+			_num(center + Vector2(0, 80), "+%d %s" % [n, RecipeDB.mat_name(tid).to_upper()], RecipeDB.color(tid), 24, 1.6, 25.0)
+			_sfx("crate", -2.0, 0.0)
+		var one_in := RecipeDB.ichor_one_in(threat_level)
+		if one_in > 0 and rng.randf() < 1.0 / float(one_in):
+			_win_named(RecipeDB.RARE, 1)
+			_feed(RecipeDB.RARE_NAME.to_upper(), RecipeDB.color(RecipeDB.RARE), "ichor")
+			_banner(RecipeDB.RARE_NAME.to_upper(), RecipeDB.color(RecipeDB.RARE), 2.0)
+			_sfx("extract_success", -4.0, 0.0)
+
+
+func _win_named(id: String, n: int) -> void:
+	named[id] = int(named.get(id, 0)) + n
 
 
 func _drop_loot(e: Enemy, center: Vector2, killer := -1) -> void:
@@ -1375,6 +1427,7 @@ func _drop_loot(e: Enemy, center: Vector2, killer := -1) -> void:
 				var xn := 1 + int(floor((threat_level - ExoticDB.DROP_FROM) / 5.0))
 				exo[xm] = int(exo.get(xm, 0)) + xn
 				_num(center + Vector2(0, 40), "+%d %s" % [xn, String(ExoticDB.MATERIALS[xm]["name"]).to_upper()], Color(ExoticDB.MATERIALS[xm]["color"]), 20, 1.1, 25.0)
+	_drop_named(e, center, lm * drops_mult)
 	# v0.9.3: a boss's hoard: a pile of the map's exotic material (from any threat) and maybe a keystone
 	if e.boss:
 		var mats := BossDB.materials(dest_id)
@@ -1383,7 +1436,7 @@ func _drop_loot(e: Enemy, center: Vector2, killer := -1) -> void:
 			var xn := BossDB.material_count(threat_level)
 			exo[xm] = int(exo.get(xm, 0)) + xn
 			_num(center + Vector2(0, 60), "+%d %s" % [xn, String(ExoticDB.MATERIALS[xm]["name"]).to_upper()], Color(ExoticDB.MATERIALS[xm]["color"]), 24, 1.6, 25.0)
-		if rng.randf() < Balance.BOSS_KEYSTONE_CHANCE:
+		if Balance.PART_DROPS > 0 and rng.randf() < Balance.BOSS_KEYSTONE_CHANCE:
 			var kit := GameState.random_keystone(threat_level)
 			if not kit.is_empty():
 				salvage.append(kit)
@@ -1398,7 +1451,9 @@ func _drop_loot(e: Enemy, center: Vector2, killer := -1) -> void:
 		raw = raw0                                   # (the hoard is gear and materials; the meat isn't doubled)
 		fried = fried0
 		_hoarding = false
-	# salvage + set pieces
+	# salvage + set pieces (v0.9.88: nothing drops a part; Balance.PART_DROPS is the old rule, for the tests that still read it)
+	if Balance.PART_DROPS <= 0:
+		return
 	var it := {}
 	var qb := _quality_bonus()
 	var elite_drop := e.elite and (taper >= 1.0 or rng.randf() < taper)
@@ -1586,6 +1641,20 @@ func _on_locked(seconds: float) -> void:
 
 
 ## v0.9.9: a burst of the active fuel's stacks around the pig (Backfire on a lockout, Pit Boss on a hit).
+## What one stack is worth when a mutation lands it (Backfire, Toxic). Bare: the tank's own damage. With
+## Balance.LANDED_FULL (the lab, v0.9.88) it is what a stack fired at this moment is worth before the
+## target's own multipliers: the kit's standing bonuses and Double Distill.
+func landed_dmg(tank: int) -> float:
+	var prof: Dictionary = lo["tanks"][tank]
+	var d := float(prof["dmg"])
+	if Balance.LANDED_FULL > 0:
+		d *= 1.0 + player.thrower.unit_bonus(tank)
+		var sm := float(prof["behaviors"].get("stack_mult", 0.0))
+		if sm > 0.0:
+			d *= sm
+	return d
+
+
 func _on_burst(stacks: int, radius: float) -> void:
 	if stacks <= 0 or lo["tanks"].is_empty():
 		return
@@ -1609,7 +1678,7 @@ func _on_burst(stacks: int, radius: float) -> void:
 			continue
 		var lc := e.local_clock(clock)
 		BurnStacks.src = BurnStacks.SRC_GEAR
-		e.add_stacks(tank, float(prof["dmg"]), stacks, lc + float(prof["burn"]), lc)
+		e.add_stacks(tank, landed_dmg(tank) if cone else float(prof["dmg"]), stacks, lc + float(prof["burn"]), lc)
 		if radius < 200.0:                     # the Pit Boss set is gear and sets off reactions; Backfire (a mutation) doesn't
 			reactions.landed(e, tank)
 		e.last_hit = clock
@@ -1632,7 +1701,7 @@ func _pick_mutator() -> String:
 	var unused := ids.filter(func(id): return not mutators.has(id))
 	var pool: Array = unused if not unused.is_empty() else ids
 	if Balance.MUTATOR_MAX > 0 and unused.is_empty():
-		# LAB (bal0987): a mutator lands at most this many times a run; when all have, none lands. Off in the game.
+		# v0.9.88: a mutator lands at most Balance.MUTATOR_MAX times a run; when all have, none lands.
 		pool = ids.filter(func(id): return mutators.count(id) < Balance.MUTATOR_MAX)
 		if pool.is_empty():
 			return ""
@@ -1921,7 +1990,7 @@ func _finish(extracted: bool) -> void:
 		"remote_share": remote.share() if remote else 0.0, "remote_eaten": remote.eaten if remote else 0,         # v0.7.3
 		"remote_called": remote.called if remote else "",
 		"rep_weight": rep_weight,                                                                          # v0.7.7
-		"exo_mats": exo.duplicate(),                                                                       # v0.7.8
+		"exo_mats": exo.duplicate(), "named": named.duplicate(),                                                                       # v0.7.8
 		"flux": flux_won,                                                                                  # v0.9.18: from bosses
 		"mutator": chosen_mutator, "quiet": extract_quiet, "horned": horned,                              # v0.9.25: the run's shape
 	}

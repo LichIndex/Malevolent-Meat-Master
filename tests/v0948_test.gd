@@ -55,7 +55,12 @@ func _kinds() -> void:
 	var conds := [LootRules.cond("tier", [4, 5])]
 	check(G.add_goal({"kind": "hunt", "conds": conds, "count": 2}), "a part hunt goes on the list")
 	var hunt: Dictionary = G.goals()[1]
-	check(G.goal_label(hunt).begins_with("hunt 2") and G.goal_plan(hunt, 0, false).has("dest"), "it has a name and a place to go")
+	# v0.9.88: no part drops, so a hunt has nothing to hunt and says so (under the old rule it has a place to go)
+	check(G.goal_label(hunt).begins_with("hunt 2") and String(G.goal_plan(hunt, 0, false).get("blocked", "")).contains("no part drops"), "it has a name, and says there is nothing to hunt")
+	Balance.PART_DROPS = 1
+	G.memo_end()
+	check(G._goal_plan(hunt, 0, false).has("dest"), "(with part drops switched back on it has a place to go)")
+	Balance.PART_DROPS = 0
 	G._eb_run = true
 	G._run_goal = hunt
 	var lane := String(ItemDB.ARCHETYPES.keys()[0])

@@ -40,7 +40,7 @@ const ADS := [
 		"pitch": "Works at arm's length and nowhere else. The closer they get, the worse it goes for them, and the meat sells itself. This one runs Fryer Oil and is built around the Batter Mitt.",
 		"how": [
 			"Deep Fryer set, five pieces: Kills drop +25% raw meat; +40% stack damage; +150% stack damage within 220 px; BATTERED: mutants within 220 px take +8% per stack on them (up to +300%). Five pieces: the FLARE-UP, a chance for a close volley to hit harder and cost no fuel.",
-			"Feeding Frenzy keystone (nozzle): A kill streak: every kill adds +10% to all your stacks (an elite counts five), up to +250%. A wide nozzle: cone +80%. After 2 s without a kill the streak drains, four kills' worth a second.",
+			"Feeding Frenzy keystone (nozzle): A kill streak: every kill adds +10% to all your stacks (an elite counts five), up to +250%. A Bloom nozzle under it: cone x2, +220% stack damage within 280 px, -20% heat. After 6 s without a kill the streak drains, four kills' worth a second.",
 			"Batter Mitt, the exotic (shroud): FRIED STIFF. A mutant Fryer Oil touched in the last 3 s is slowed 60%.",
 			"Fryer Oil's kills come out fried and sell for more. With it, Rendered Lard. Home: the The Flesh Farms.",
 			"The pieces sit on: Gusher fuel line (Flow x1.35), Saddle Tank chassis (One mount with +200% capacity and +200% regen), Booster pump (Pressure x1.5, +10% range), Smoulder igniter (Burn duration x1.6), Distiller filter (Stack damage x1.5), Vent Cowl shroud (Letting go above 50% heat vents it, burning everything within 120 px).",
@@ -48,8 +48,8 @@ const ADS := [
 		"set": "deep_fryer", "dest": "flesh_farms", "fuels": ["fuel_fryer", "fuel_lard"],
 		"lanes": {"line": "gusher", "nozzle": "bloom", "chassis": "saddle", "pump": "booster", "igniter": "smoulder", "filter": "distiller", "shroud": "vent"},
 		"key": ["nozzle", "feeding_frenzy"], "aff": ["potent", "recycling", "sticky"],
-		"lab": 32.50, "lab5": 34.20, "upgrade": {"exotic": "exo_fryer_shroud_1", "gain": 3.70, "quip": "The exotic is the build. Accept no substitutes."},
-		"fire": "Keep the kills coming. Two seconds without one and the streak drains. Let them come inside 280 px first.", "channels": [["gun stacks", 100]],
+		"lab": 31.80, "lab5": 34.90, "upgrade": {"exotic": "exo_fryer_shroud_1", "gain": 3.70, "quip": "The exotic is the build. Accept no substitutes."},
+		"fire": "Keep the kills coming inside 280 px. Six seconds without one and the streak drains. Let them come inside 280 px first.", "channels": [["gun stacks", 100]],
 	},
 	{
 		"id": "deep_fryer_lard", "product": "Fry Station Rendering", "arch": "Brawler",
@@ -57,7 +57,7 @@ const ADS := [
 		"pitch": "Works at arm's length and nowhere else. The closer they get, the worse it goes for them, and the meat sells itself. This one runs Rendered Lard and is built around the Schmaltz Aorta.",
 		"how": [
 			"Deep Fryer set, five pieces: Kills drop +25% raw meat; +40% stack damage; +150% stack damage within 220 px; BATTERED: mutants within 220 px take +8% per stack on them (up to +300%). Five pieces: the FLARE-UP, a chance for a close volley to hit harder and cost no fuel.",
-			"Flashpoint keystone (igniter): A stack's whole burn lands the instant it is applied, at 1.4 times its total, and at 2.8 times that on anything close (the six nearest mutants, or within 220 px). Nothing lingers: Spreading, Toxic and Hellmouth do nothing (burn duration still counts: a longer burn lands more).",
+			"Flashpoint keystone (igniter): A stack's whole burn lands the instant it is applied, at 1.4 times its total, and at 2.8 times that on anything close (the six nearest mutants, or within 220 px). Nothing lingers: Spreading, Chilling, Opportunist, Culling and Hellmouth do nothing (burn duration still counts: a longer burn lands more). A kill still sets off Toxic, Volatile and Overkill.",
 			"Schmaltz Aorta, the exotic (fuel line): RENDERING. Lard bites armor at x2 and shields at x1. A mutant that dies with Lard on it puts fuel back in the tank, more from a big one.",
 			"Rendered Lard runs cool and sticks to flesh. With it, Fryer Oil. Home: the The Flesh Farms.",
 			"The pieces sit on: Gusher fuel line (Flow x1.35), Bloom nozzle (Cone x2, +220% stack damage within 280 px, -20% heat), Saddle Tank chassis (One mount with +200% capacity and +200% regen), Booster pump (Pressure x1.5, +10% range), Distiller filter (Stack damage x1.5), Vent Cowl shroud (Letting go above 50% heat vents it, burning everything within 120 px).",
@@ -65,7 +65,7 @@ const ADS := [
 		"set": "deep_fryer", "dest": "flesh_farms", "fuels": ["fuel_lard", "fuel_fryer"],
 		"lanes": {"line": "gusher", "nozzle": "bloom", "chassis": "saddle", "pump": "booster", "igniter": "smoulder", "filter": "distiller", "shroud": "vent"},
 		"key": ["igniter", "flashpoint"], "aff": ["potent", "recycling", "sticky"],
-		"lab": 33.30, "lab5": 36.70, "upgrade": {"exotic": "exo_lard_line_3", "gain": 6.00, "quip": "The exotic is the build. Accept no substitutes."},
+		"lab": 30.70, "lab5": 34.70, "upgrade": {"exotic": "exo_lard_line_3", "gain": 6.00, "quip": "The exotic is the build. Accept no substitutes."},
 		"fire": "Short volleys at whatever is closest. The whole burn lands at once, and double on the six nearest. Let them come inside 280 px first.", "channels": [["Flashpoint", 100]],
 	},
 	{
@@ -73,8 +73,8 @@ const ADS := [
 		"tagline": "Aged in the tank until it eats plating.",
 		"pitch": "One goes up, and the blast lights the ones beside it. Sold to people who like a crowd. This one runs Swamp Napalm and is built around the Swamp-King Altar.",
 		"how": [
-			"Grease Fire set, five pieces: Stacks +60% damage; Burning kills splash 2 stacks nearby; GREASE FIRE: burning kills explode for 6 stacks in a wide blast; +60% stack damage. Five pieces: the FLARE-UP, a chance for a close volley to hit harder and cost no fuel.",
-			"Flashpoint keystone (igniter): A stack's whole burn lands the instant it is applied, at 1.4 times its total, and at 2.8 times that on anything close (the six nearest mutants, or within 220 px). Nothing lingers: Spreading, Toxic and Hellmouth do nothing (burn duration still counts: a longer burn lands more).",
+			"Grease Fire set, five pieces: Stacks +60% damage; Kills splash 2 stacks nearby; GREASE FIRE: kills explode for 6 stacks in a wide blast; +60% stack damage. Five pieces: the FLARE-UP, a chance for a close volley to hit harder and cost no fuel.",
+			"Flashpoint keystone (igniter): A stack's whole burn lands the instant it is applied, at 1.4 times its total, and at 2.8 times that on anything close (the six nearest mutants, or within 220 px). Nothing lingers: Spreading, Chilling, Opportunist, Culling and Hellmouth do nothing (burn duration still counts: a longer burn lands more). A kill still sets off Toxic, Volatile and Overkill.",
 			"Swamp-King Altar, the exotic (chassis): FERMENT. Napalm ferments in the tank into acid: it bites shields and armor at x1.3.",
 			"Swamp Napalm sticks, spreads and burns the longest. With it, Rocket Hooch. Home: the Smokehouse Outskirts.",
 			"The pieces sit on: Gusher fuel line (Flow x1.35), Bloom nozzle (Cone x2, +220% stack damage within 280 px, -20% heat), Saddle Tank chassis (One mount with +200% capacity and +200% regen), Booster pump (Pressure x1.5, +10% range), Distiller filter (Stack damage x1.5), Vent Cowl shroud (Letting go above 50% heat vents it, burning everything within 120 px).",
@@ -82,7 +82,7 @@ const ADS := [
 		"set": "grease", "dest": "outskirts", "fuels": ["fuel_napalm", "fuel_hooch"],
 		"lanes": {"line": "gusher", "nozzle": "bloom", "chassis": "saddle", "pump": "booster", "igniter": "smoulder", "filter": "distiller", "shroud": "vent"},
 		"key": ["igniter", "flashpoint"], "aff": ["potent", "recycling", "sticky"],
-		"lab": 31.30, "lab5": 32.50, "upgrade": {"exotic": "exo_napalm_chassis_3", "gain": 2.70, "quip": "The exotic is the build. Accept no substitutes."},
+		"lab": 31.70, "lab5": 35.80, "upgrade": {"exotic": "exo_napalm_chassis_3", "gain": 2.70, "quip": "The exotic is the build. Accept no substitutes."},
 		"fire": "Short volleys at whatever is closest. The whole burn lands at once, and double on the six nearest. Let them come inside 280 px first.", "channels": [["Flashpoint", 100]],
 	},
 	{
@@ -90,8 +90,8 @@ const ADS := [
 		"tagline": "Past half heat it burns the fever, not the fuel.",
 		"pitch": "One goes up, and the blast lights the ones beside it. Sold to people who like a crowd. This one runs Thermite Slurry and is built around the Forge-Heart Altar.",
 		"how": [
-			"Grease Fire set, five pieces: Stacks +60% damage; Burning kills splash 2 stacks nearby; GREASE FIRE: burning kills explode for 6 stacks in a wide blast; +60% stack damage. Five pieces: the FLARE-UP, a chance for a close volley to hit harder and cost no fuel.",
-			"Flashpoint keystone (igniter): A stack's whole burn lands the instant it is applied, at 1.4 times its total, and at 2.8 times that on anything close (the six nearest mutants, or within 220 px). Nothing lingers: Spreading, Toxic and Hellmouth do nothing (burn duration still counts: a longer burn lands more).",
+			"Grease Fire set, five pieces: Stacks +60% damage; Kills splash 2 stacks nearby; GREASE FIRE: kills explode for 6 stacks in a wide blast; +60% stack damage. Five pieces: the FLARE-UP, a chance for a close volley to hit harder and cost no fuel.",
+			"Flashpoint keystone (igniter): A stack's whole burn lands the instant it is applied, at 1.4 times its total, and at 2.8 times that on anything close (the six nearest mutants, or within 220 px). Nothing lingers: Spreading, Chilling, Opportunist, Culling and Hellmouth do nothing (burn duration still counts: a longer burn lands more). A kill still sets off Toxic, Volatile and Overkill.",
 			"Forge-Heart Altar, the exotic (chassis): HEAT SINK. Above half heat Thermite burns the gun's heat instead of fuel, and hits +50%.",
 			"Thermite Slurry runs hot and eats armor. With it, Rocket Hooch. Home: the Smokehouse Outskirts.",
 			"The pieces sit on: Gusher fuel line (Flow x1.35), Bloom nozzle (Cone x2, +220% stack damage within 280 px, -20% heat), Saddle Tank chassis (One mount with +200% capacity and +200% regen), Booster pump (Pressure x1.5, +10% range), Distiller filter (Stack damage x1.5), Vent Cowl shroud (Letting go above 50% heat vents it, burning everything within 120 px).",
@@ -99,7 +99,7 @@ const ADS := [
 		"set": "grease", "dest": "outskirts", "fuels": ["fuel_thermite", "fuel_hooch"],
 		"lanes": {"line": "gusher", "nozzle": "bloom", "chassis": "saddle", "pump": "booster", "igniter": "smoulder", "filter": "distiller", "shroud": "vent"},
 		"key": ["igniter", "flashpoint"], "aff": ["potent", "recycling", "sticky"],
-		"lab": 27.60, "lab5": 32.20, "upgrade": {"exotic": "exo_thermite_chassis_3", "gain": 2.90, "quip": "The exotic is the build. Accept no substitutes."},
+		"lab": 29.00, "lab5": 32.60, "upgrade": {"exotic": "exo_thermite_chassis_3", "gain": 2.90, "quip": "The exotic is the build. Accept no substitutes."},
 		"fire": "Short volleys at whatever is closest. The whole burn lands at once, and double on the six nearest. Let them come inside 280 px first.", "channels": [["Flashpoint", 100]],
 	},
 	{
@@ -108,7 +108,7 @@ const ADS := [
 		"pitch": "For when they reach you anyway. The well-done ones cannot bite, and one killing blow a run does not count. This one runs Rendered Lard and is built around the Schmaltz Altar.",
 		"how": [
 			"Oven Mitts set, five pieces: The pig heals 1 HP each time the threat level rises; COOKED: a mutant carrying 30 or more stacks does no damage when it reaches you, at most one every 3 s. A boss carrying them misses three bites in five; SECOND WIND: once a run, a hit that would kill you leaves you at 3 HP with full armor and lights everything near the truck.",
-			"Feeding Frenzy keystone (nozzle): A kill streak: every kill adds +10% to all your stacks (an elite counts five), up to +250%. A wide nozzle: cone +80%. After 2 s without a kill the streak drains, four kills' worth a second.",
+			"Feeding Frenzy keystone (nozzle): A kill streak: every kill adds +10% to all your stacks (an elite counts five), up to +250%. A Bloom nozzle under it: cone x2, +220% stack damage within 280 px, -20% heat. After 6 s without a kill the streak drains, four kills' worth a second.",
 			"Schmaltz Altar, the exotic (chassis): GREASED FEED. Every 4 s the feed coughs grease over the cone: 12 Lard stacks, a 0.25 s stun and a 60% slow for 3 s.",
 			"Rendered Lard runs cool and sticks to flesh. With it, Thermite Slurry. Home: the Rust Flats.",
 			"The pieces sit on: Gusher fuel line (Flow x1.35), Saddle Tank chassis (One mount with +200% capacity and +200% regen), Booster pump (Pressure x1.5, +10% range), Smoulder igniter (Burn duration x1.6), Distiller filter (Stack damage x1.5), Vent Cowl shroud (Letting go above 50% heat vents it, burning everything within 120 px).",
@@ -116,8 +116,8 @@ const ADS := [
 		"set": "oven_mitts", "dest": "rust_flats", "fuels": ["fuel_lard", "fuel_thermite"],
 		"lanes": {"line": "gusher", "nozzle": "bloom", "chassis": "saddle", "pump": "booster", "igniter": "smoulder", "filter": "distiller", "shroud": "vent"},
 		"key": ["nozzle", "feeding_frenzy"], "aff": ["potent", "recycling", "sticky"],
-		"lab": 29.40, "lab5": 32.60, "upgrade": {"exotic": "exo_lard_chassis_3", "gain": 4.50, "quip": "The exotic is the build. Accept no substitutes."},
-		"fire": "Keep the kills coming. Two seconds without one and the streak drains. Let them come inside 280 px first.", "channels": [["gun stacks", 97]],
+		"lab": 32.50, "lab5": 41.20, "upgrade": {"exotic": "exo_lard_chassis_3", "gain": 4.50, "quip": "The exotic is the build. Accept no substitutes."},
+		"fire": "Keep the kills coming inside 280 px. Six seconds without one and the streak drains. Let them come inside 280 px first.", "channels": [["gun stacks", 97]],
 	},
 	{
 		"id": "oven_mitts_rad", "product": "Oven Mitts Radiation Sickness", "arch": "Brawler",
@@ -125,7 +125,7 @@ const ADS := [
 		"pitch": "For when they reach you anyway. The well-done ones cannot bite, and one killing blow a run does not count. This one runs Rad Syrup and is built around the Half-Life Altar.",
 		"how": [
 			"Oven Mitts set, five pieces: The pig heals 1 HP each time the threat level rises; COOKED: a mutant carrying 30 or more stacks does no damage when it reaches you, at most one every 3 s. A boss carrying them misses three bites in five; SECOND WIND: once a run, a hit that would kill you leaves you at 3 HP with full armor and lights everything near the truck.",
-			"Feeding Frenzy keystone (nozzle): A kill streak: every kill adds +10% to all your stacks (an elite counts five), up to +250%. A wide nozzle: cone +80%. After 2 s without a kill the streak drains, four kills' worth a second.",
+			"Feeding Frenzy keystone (nozzle): A kill streak: every kill adds +10% to all your stacks (an elite counts five), up to +250%. A Bloom nozzle under it: cone x2, +220% stack damage within 280 px, -20% heat. After 6 s without a kill the streak drains, four kills' worth a second.",
 			"Half-Life Altar, the exotic (chassis): RADIATION SICKNESS. From its first dose a mutant sickens every 2 s: 12% slower and +48% from everything each time, down to half speed and +200%.",
 			"Rad Syrup hits harder the longer it clings. With it, Thermite Slurry. Home: the Rust Flats.",
 			"The pieces sit on: Gusher fuel line (Flow x1.35), Saddle Tank chassis (One mount with +200% capacity and +200% regen), Booster pump (Pressure x1.5, +10% range), Smoulder igniter (Burn duration x1.6), Distiller filter (Stack damage x1.5), Vent Cowl shroud (Letting go above 50% heat vents it, burning everything within 120 px).",
@@ -133,8 +133,8 @@ const ADS := [
 		"set": "oven_mitts", "dest": "rust_flats", "fuels": ["fuel_rad", "fuel_thermite"],
 		"lanes": {"line": "gusher", "nozzle": "bloom", "chassis": "saddle", "pump": "booster", "igniter": "smoulder", "filter": "distiller", "shroud": "vent"},
 		"key": ["nozzle", "feeding_frenzy"], "aff": ["potent", "recycling", "sticky"],
-		"lab": 24.90, "lab5": 29.30, "upgrade": {"exotic": "exo_rad_chassis_3", "gain": 4.50, "quip": "The exotic is the build. Accept no substitutes."},
-		"fire": "Keep the kills coming. Two seconds without one and the streak drains. Let them come inside 280 px first.", "channels": [["gun stacks", 100]],
+		"lab": 31.60, "lab5": 41.10, "upgrade": {"exotic": "exo_rad_chassis_3", "gain": 4.50, "quip": "The exotic is the build. Accept no substitutes."},
+		"fire": "Keep the kills coming inside 280 px. Six seconds without one and the streak drains. Let them come inside 280 px first.", "channels": [["gun stacks", 100]],
 	},
 	{
 		"id": "whole_hog_napalm", "product": "Whole Hog Ferment", "arch": "Brawler",
@@ -142,7 +142,7 @@ const ADS := [
 		"pitch": "Every kill drops its materials and every boss pays twice. It fights for the haul. This one runs Swamp Napalm and is built around the Swamp-King Altar.",
 		"how": [
 			"Whole Hog set, five pieces: Every kill drops its materials; Elites and bosses drop their hoard twice (not the meat); NOSE TO TAIL: a run that gets out brings one more crate for every boss killed, at a better quality.",
-			"Flashpoint keystone (igniter): A stack's whole burn lands the instant it is applied, at 1.4 times its total, and at 2.8 times that on anything close (the six nearest mutants, or within 220 px). Nothing lingers: Spreading, Toxic and Hellmouth do nothing (burn duration still counts: a longer burn lands more).",
+			"Flashpoint keystone (igniter): A stack's whole burn lands the instant it is applied, at 1.4 times its total, and at 2.8 times that on anything close (the six nearest mutants, or within 220 px). Nothing lingers: Spreading, Chilling, Opportunist, Culling and Hellmouth do nothing (burn duration still counts: a longer burn lands more). A kill still sets off Toxic, Volatile and Overkill.",
 			"Swamp-King Altar, the exotic (chassis): FERMENT. Napalm ferments in the tank into acid: it bites shields and armor at x1.3.",
 			"Swamp Napalm sticks, spreads and burns the longest. With it, Rendered Lard. Home: the The Flesh Farms.",
 			"The pieces sit on: Gusher fuel line (Flow x1.35), Bloom nozzle (Cone x2, +220% stack damage within 280 px, -20% heat), Saddle Tank chassis (One mount with +200% capacity and +200% regen), Booster pump (Pressure x1.5, +10% range), Distiller filter (Stack damage x1.5), Vent Cowl shroud (Letting go above 50% heat vents it, burning everything within 120 px).",
@@ -150,7 +150,7 @@ const ADS := [
 		"set": "whole_hog", "dest": "flesh_farms", "fuels": ["fuel_napalm", "fuel_lard"],
 		"lanes": {"line": "gusher", "nozzle": "bloom", "chassis": "saddle", "pump": "booster", "igniter": "smoulder", "filter": "distiller", "shroud": "vent"},
 		"key": ["igniter", "flashpoint"], "aff": ["potent", "recycling", "sticky"],
-		"lab": 32.30, "lab5": 33.40, "upgrade": {"exotic": "exo_napalm_chassis_3", "gain": 1.50, "quip": "The exotic is the build. Accept no substitutes."},
+		"lab": 30.60, "lab5": 33.60, "upgrade": {"exotic": "exo_napalm_chassis_3", "gain": 1.50, "quip": "The exotic is the build. Accept no substitutes."},
 		"fire": "Short volleys at whatever is closest. The whole burn lands at once, and double on the six nearest. Let them come inside 280 px first.", "channels": [["Flashpoint", 100]],
 	},
 	{
@@ -159,7 +159,7 @@ const ADS := [
 		"pitch": "Every kill drops its materials and every boss pays twice. It fights for the haul. This one runs Thermite Slurry and is built around the Crucible Sieve.",
 		"how": [
 			"Whole Hog set, five pieces: Every kill drops its materials; Elites and bosses drop their hoard twice (not the meat); NOSE TO TAIL: a run that gets out brings one more crate for every boss killed, at a better quality.",
-			"Flashpoint keystone (igniter): A stack's whole burn lands the instant it is applied, at 1.4 times its total, and at 2.8 times that on anything close (the six nearest mutants, or within 220 px). Nothing lingers: Spreading, Toxic and Hellmouth do nothing (burn duration still counts: a longer burn lands more).",
+			"Flashpoint keystone (igniter): A stack's whole burn lands the instant it is applied, at 1.4 times its total, and at 2.8 times that on anything close (the six nearest mutants, or within 220 px). Nothing lingers: Spreading, Chilling, Opportunist, Culling and Hellmouth do nothing (burn duration still counts: a longer burn lands more). A kill still sets off Toxic, Volatile and Overkill.",
 			"Crucible Sieve, the exotic (filter): CRACKED OPEN. Armor Thermite breaks stuns everything within 160 px for 2 s, and that mutant is cracked open for good: it takes 200% more from everything, after every other bonus. A boss is cracked open as soon as Thermite has its armor under 50%. The break jumps: the weakest armor within reach breaks the same way, up to 4 in a row (a boss's armor loses 15% instead, and stops it).",
 			"Thermite Slurry runs hot and eats armor. With it, Rendered Lard. Home: the The Flesh Farms.",
 			"The pieces sit on: Gusher fuel line (Flow x1.35), Bloom nozzle (Cone x2, +220% stack damage within 280 px, -20% heat), Saddle Tank chassis (One mount with +200% capacity and +200% regen), Booster pump (Pressure x1.5, +10% range), Distiller filter (Stack damage x1.5), Vent Cowl shroud (Letting go above 50% heat vents it, burning everything within 120 px).",
@@ -167,7 +167,7 @@ const ADS := [
 		"set": "whole_hog", "dest": "flesh_farms", "fuels": ["fuel_thermite", "fuel_lard"],
 		"lanes": {"line": "gusher", "nozzle": "bloom", "chassis": "saddle", "pump": "booster", "igniter": "smoulder", "filter": "distiller", "shroud": "vent"},
 		"key": ["igniter", "flashpoint"], "aff": ["potent", "recycling", "sticky"],
-		"lab": 28.80, "lab5": 32.10, "upgrade": {"exotic": "exo_thermite_filter_2", "gain": 1.60, "quip": "The exotic is the build. Accept no substitutes."},
+		"lab": 27.50, "lab5": 29.70, "upgrade": {"exotic": "exo_thermite_filter_2", "gain": 1.60, "quip": "The exotic is the build. Accept no substitutes."},
 		"fire": "Short volleys at whatever is closest. The whole burn lands at once, and double on the six nearest. Let them come inside 280 px first.", "channels": [["Flashpoint", 87], ["the exotic", 13]],
 	},
 	{
@@ -176,7 +176,7 @@ const ADS := [
 		"pitch": "A long barrel with a grudge against anything big. Elites and bosses get the gun's full attention, twice over. This one runs Rocket Hooch and is built around the Rocket Altar.",
 		"how": [
 			"Meltdown set, five pieces: Aging fuels (Rad Syrup) age 25% faster, +20% vs elites and bosses, and +20% stack damage beyond 300 px; Elites and bosses take +25% more from every fuel, and every stack the gun lands on them hits twice as hard; CRITICAL MASS: a mutant carrying 30+ stacks of one fuel takes +50% from every burn. Five pieces: LONG SHOT.",
-			"Flashpoint keystone (igniter): A stack's whole burn lands the instant it is applied, at 1.4 times its total, and at 2.8 times that on anything close (the six nearest mutants, or within 220 px). Nothing lingers: Spreading, Toxic and Hellmouth do nothing (burn duration still counts: a longer burn lands more).",
+			"Flashpoint keystone (igniter): A stack's whole burn lands the instant it is applied, at 1.4 times its total, and at 2.8 times that on anything close (the six nearest mutants, or within 220 px). Nothing lingers: Spreading, Chilling, Opportunist, Culling and Hellmouth do nothing (burn duration still counts: a longer burn lands more). A kill still sets off Toxic, Volatile and Overkill.",
 			"Rocket Altar, the exotic (chassis): KICK. Every 50 units of Hooch the tank kicks: everything in the cone takes 36 extra stacks and a 0.4 s stun.",
 			"Rocket Hooch burns hot, short and against everything. With it, Ion Gel. Home: the Reactor Row.",
 			"The pieces sit on: Capillary fuel line (+35% stack damage, -20% heat), Lance nozzle (Range x1.2, +40% burn duration, and +110% on what stands beyond the long-range line (450 px)), Saddle Tank chassis (One mount with +200% capacity and +200% regen), Accumulator pump (Stores pressure while idle; the first 3 s of a burst fire up to +125% flow), Distiller filter (Stack damage x1.5), Heatsink shroud (Cooling x1.6).",
@@ -184,7 +184,7 @@ const ADS := [
 		"set": "meltdown", "dest": "reactor_row", "fuels": ["fuel_hooch", "fuel_ion"],
 		"lanes": {"line": "capillary", "nozzle": "lance", "chassis": "saddle", "pump": "accumulator", "igniter": "stoker", "filter": "distiller", "shroud": "heatsink"},
 		"key": ["igniter", "flashpoint"], "aff": ["potent", "recycling", "sticky"],
-		"lab": 26.40, "lab5": 31.50, "upgrade": {"exotic": "exo_hooch_chassis_3", "gain": 3.00, "quip": "The exotic is the build. Accept no substitutes."},
+		"lab": 29.30, "lab5": 33.10, "upgrade": {"exotic": "exo_hooch_chassis_3", "gain": 3.00, "quip": "The exotic is the build. Accept no substitutes."},
 		"fire": "Short volleys at whatever is closest. The whole burn lands at once, and double on the six nearest. Stand off: it pays beyond 450 px.", "channels": [["Flashpoint", 97]],
 	},
 	{
@@ -201,7 +201,7 @@ const ADS := [
 		"set": "meltdown", "dest": "reactor_row", "fuels": ["fuel_ion", "fuel_hooch"],
 		"lanes": {"line": "capillary", "nozzle": "lance", "chassis": "saddle", "pump": "accumulator", "igniter": "stoker", "filter": "distiller", "shroud": "heatsink"},
 		"key": ["line", "can_opener"], "aff": ["potent", "recycling", "sticky"],
-		"lab": 29.90, "lab5": 31.80, "upgrade": {"exotic": "exo_ion_pump_2", "gain": 2.50, "quip": "The exotic is the build. Accept no substitutes."},
+		"lab": 32.20, "lab5": 34.20, "upgrade": {"exotic": "exo_ion_pump_2", "gain": 2.50, "quip": "The exotic is the build. Accept no substitutes."},
 		"fire": "Hold the flame on one target until it drops. Stacks pile up, and the fuel bites every pool alike. Stand off: it pays beyond 450 px.", "channels": [["gun stacks", 100]],
 	},
 	{
@@ -218,7 +218,7 @@ const ADS := [
 		"set": "nutcracker", "dest": "tank_graveyard", "fuels": ["fuel_ion", "fuel_thermite"],
 		"lanes": {"line": "capillary", "nozzle": "lance", "chassis": "saddle", "pump": "accumulator", "igniter": "stoker", "filter": "distiller", "shroud": "heatsink"},
 		"key": ["line", "can_opener"], "aff": ["potent", "recycling", "sticky"],
-		"lab": 24.10, "lab5": 30.00, "upgrade": {"exotic": "exo_ion_shroud_1", "gain": 1.40, "quip": "The exotic is the build. Accept no substitutes."},
+		"lab": 27.50, "lab5": 30.30, "upgrade": {"exotic": "exo_ion_shroud_1", "gain": 1.40, "quip": "The exotic is the build. Accept no substitutes."},
 		"fire": "Hold the flame on one target until it drops. Stacks pile up, and the fuel bites every pool alike. Stand off: it pays beyond 450 px.", "channels": [["gun stacks", 65], ["the set", 33]],
 	},
 	{
@@ -227,7 +227,7 @@ const ADS := [
 		"pitch": "Break one shell and the ones next to it crack. Break those and it keeps going. This one runs Thermite Slurry and is built around the Forge-Heart Throat.",
 		"how": [
 			"Nutcracker set, five pieces: A broken shield drops Chemicals and broken armor drops Scrap; +40% vs shields and armor; A shell that breaks bursts: 60% of it comes off the same shell of mutants within 120 px; CRACK: the burst is 120%, and a shell a burst breaks bursts too.",
-			"Flashpoint keystone (igniter): A stack's whole burn lands the instant it is applied, at 1.4 times its total, and at 2.8 times that on anything close (the six nearest mutants, or within 220 px). Nothing lingers: Spreading, Toxic and Hellmouth do nothing (burn duration still counts: a longer burn lands more).",
+			"Flashpoint keystone (igniter): A stack's whole burn lands the instant it is applied, at 1.4 times its total, and at 2.8 times that on anything close (the six nearest mutants, or within 220 px). Nothing lingers: Spreading, Chilling, Opportunist, Culling and Hellmouth do nothing (burn duration still counts: a longer burn lands more). A kill still sets off Toxic, Volatile and Overkill.",
 			"Forge-Heart Throat, the exotic (nozzle): LANCE. The cone narrows to 67% of its width and reaches 40% further; everything in the line takes +60%, and its armor x3.5.",
 			"Thermite Slurry runs hot and eats armor. With it, Rocket Hooch. Home: the Tank Graveyard.",
 			"The pieces sit on: Capillary fuel line (+35% stack damage, -20% heat), Lance nozzle (Range x1.2, +40% burn duration, and +110% on what stands beyond the long-range line (450 px)), Saddle Tank chassis (One mount with +200% capacity and +200% regen), Accumulator pump (Stores pressure while idle; the first 3 s of a burst fire up to +125% flow), Distiller filter (Stack damage x1.5), Heatsink shroud (Cooling x1.6).",
@@ -235,7 +235,7 @@ const ADS := [
 		"set": "nutcracker", "dest": "tank_graveyard", "fuels": ["fuel_thermite", "fuel_hooch"],
 		"lanes": {"line": "capillary", "nozzle": "lance", "chassis": "saddle", "pump": "accumulator", "igniter": "stoker", "filter": "distiller", "shroud": "heatsink"},
 		"key": ["igniter", "flashpoint"], "aff": ["potent", "recycling", "sticky"],
-		"lab": 24.20, "lab5": 32.60, "upgrade": {"exotic": "exo_thermite_nozzle_3", "gain": 3.90, "quip": "The exotic is the build. Accept no substitutes."},
+		"lab": 28.10, "lab5": 33.10, "upgrade": {"exotic": "exo_thermite_nozzle_3", "gain": 3.90, "quip": "The exotic is the build. Accept no substitutes."},
 		"fire": "Short volleys at whatever is closest. The whole burn lands at once, and double on the six nearest. Stand off: it pays beyond 450 px.", "channels": [["the set", 57], ["Flashpoint", 43]],
 	},
 	{
@@ -244,7 +244,7 @@ const ADS := [
 		"pitch": "One hit, seven mutants. And when there is only one left standing, the arc comes back for it. This one runs Rocket Hooch and is built around the Rocket Altar.",
 		"how": [
 			"Tesla Coilworks set, five pieces: +30% vs shields; Breaking a shield stuns for 1 s; ARC: every hit chains to 6 nearby mutants, and chained stacks deal +100%. A link with no mutant to jump to arcs back onto the one that was hit, at half strength. Five pieces: LONG SHOT.",
-			"Flashpoint keystone (igniter): A stack's whole burn lands the instant it is applied, at 1.4 times its total, and at 2.8 times that on anything close (the six nearest mutants, or within 220 px). Nothing lingers: Spreading, Toxic and Hellmouth do nothing (burn duration still counts: a longer burn lands more).",
+			"Flashpoint keystone (igniter): A stack's whole burn lands the instant it is applied, at 1.4 times its total, and at 2.8 times that on anything close (the six nearest mutants, or within 220 px). Nothing lingers: Spreading, Chilling, Opportunist, Culling and Hellmouth do nothing (burn duration still counts: a longer burn lands more). A kill still sets off Toxic, Volatile and Overkill.",
 			"Rocket Altar, the exotic (chassis): KICK. Every 50 units of Hooch the tank kicks: everything in the cone takes 36 extra stacks and a 0.4 s stun.",
 			"Rocket Hooch burns hot, short and against everything. With it, Ion Gel. Home: the Glow Crater.",
 			"The pieces sit on: Capillary fuel line (+35% stack damage, -20% heat), Lance nozzle (Range x1.2, +40% burn duration, and +110% on what stands beyond the long-range line (450 px)), Saddle Tank chassis (One mount with +200% capacity and +200% regen), Accumulator pump (Stores pressure while idle; the first 3 s of a burst fire up to +125% flow), Distiller filter (Stack damage x1.5), Heatsink shroud (Cooling x1.6).",
@@ -252,7 +252,7 @@ const ADS := [
 		"set": "tesla", "dest": "glow_crater", "fuels": ["fuel_hooch", "fuel_ion"],
 		"lanes": {"line": "capillary", "nozzle": "lance", "chassis": "saddle", "pump": "accumulator", "igniter": "stoker", "filter": "distiller", "shroud": "heatsink"},
 		"key": ["igniter", "flashpoint"], "aff": ["potent", "recycling", "sticky"],
-		"lab": 27.20, "lab5": 32.10, "upgrade": {"exotic": "exo_hooch_chassis_3", "gain": 2.50, "quip": "The exotic is the build. Accept no substitutes."},
+		"lab": 31.80, "lab5": 33.60, "upgrade": {"exotic": "exo_hooch_chassis_3", "gain": 2.50, "quip": "The exotic is the build. Accept no substitutes."},
 		"fire": "Short volleys at whatever is closest. The whole burn lands at once, and double on the six nearest. Stand off: it pays beyond 450 px.", "channels": [["Flashpoint", 97]],
 	},
 	{
@@ -269,7 +269,7 @@ const ADS := [
 		"set": "tesla", "dest": "glow_crater", "fuels": ["fuel_ion", "fuel_hooch"],
 		"lanes": {"line": "capillary", "nozzle": "lance", "chassis": "saddle", "pump": "accumulator", "igniter": "stoker", "filter": "distiller", "shroud": "heatsink"},
 		"key": ["line", "can_opener"], "aff": ["potent", "recycling", "sticky"],
-		"lab": 29.50, "lab5": 32.10, "upgrade": {"exotic": "exo_ion_igniter_3", "gain": 0.60, "quip": "The exotic is the build. Accept no substitutes."},
+		"lab": 31.10, "lab5": 33.50, "upgrade": {"exotic": "exo_ion_igniter_3", "gain": 0.60, "quip": "The exotic is the build. Accept no substitutes."},
 		"fire": "Hold the flame on one target until it drops. Stacks pile up, and the fuel bites every pool alike. Stand off: it pays beyond 450 px.", "channels": [["gear stacks", 43], ["gun stacks", 41], ["the exotic", 16]],
 	},
 	{
@@ -286,7 +286,7 @@ const ADS := [
 		"set": "boiler_room", "dest": "smelter_pits", "fuels": ["fuel_hooch", "fuel_thermite"],
 		"lanes": {"line": "spool", "nozzle": "bloom", "chassis": "saddle", "pump": "booster", "igniter": "smoulder", "filter": "distiller", "shroud": "insulated"},
 		"key": ["shroud", "fever_grip"], "aff": ["potent", "recycling", "sticky"],
-		"lab": 24.20, "lab5": 29.60, "upgrade": {"exotic": "exo_hooch_nozzle_3", "gain": 1.10, "quip": "The exotic is the build. Accept no substitutes."},
+		"lab": 28.10, "lab5": 29.30, "upgrade": {"exotic": "exo_hooch_nozzle_3", "gain": 1.10, "quip": "The exotic is the build. Accept no substitutes."},
 		"fire": "Run it hot and never to the top. Damage climbs with the heat, and a lockout lasts twice as long. Let them come inside 280 px first.", "channels": [["gun stacks", 74], ["the exotic", 26]],
 	},
 	{
@@ -303,7 +303,7 @@ const ADS := [
 		"set": "boiler_room", "dest": "smelter_pits", "fuels": ["fuel_lard", "fuel_thermite"],
 		"lanes": {"line": "spool", "nozzle": "bloom", "chassis": "saddle", "pump": "booster", "igniter": "smoulder", "filter": "distiller", "shroud": "insulated"},
 		"key": ["shroud", "fever_grip"], "aff": ["potent", "recycling", "sticky"],
-		"lab": 28.10, "lab5": 31.30, "upgrade": {"exotic": "exo_lard_line_3", "gain": 9.30, "quip": "The exotic is the build. Accept no substitutes."},
+		"lab": 29.20, "lab5": 30.60, "upgrade": {"exotic": "exo_lard_line_3", "gain": 9.30, "quip": "The exotic is the build. Accept no substitutes."},
 		"fire": "Run it hot and never to the top. Damage climbs with the heat, and a lockout lasts twice as long. Let them come inside 280 px first.", "channels": [["gun stacks", 100]],
 	},
 	{
@@ -320,7 +320,7 @@ const ADS := [
 		"set": "hellmouth", "dest": "junk_bazaar", "fuels": ["fuel_hooch", "fuel_thermite"],
 		"lanes": {"line": "spool", "nozzle": "bloom", "chassis": "saddle", "pump": "booster", "igniter": "smoulder", "filter": "distiller", "shroud": "insulated"},
 		"key": ["shroud", "fever_grip"], "aff": ["potent", "recycling", "sticky"],
-		"lab": 29.00, "lab5": 35.00, "upgrade": {"exotic": "exo_hooch_nozzle_3", "gain": 2.50, "quip": "The exotic is the build. Accept no substitutes."},
+		"lab": 31.20, "lab5": 34.80, "upgrade": {"exotic": "exo_hooch_nozzle_3", "gain": 2.50, "quip": "The exotic is the build. Accept no substitutes."},
 		"fire": "Run it hot and never to the top. Damage climbs with the heat, and a lockout lasts twice as long. Let them come inside 280 px first.", "channels": [["the exotic", 56], ["gun stacks", 44]],
 	},
 	{
@@ -337,7 +337,7 @@ const ADS := [
 		"set": "hellmouth", "dest": "junk_bazaar", "fuels": ["fuel_napalm", "fuel_hooch"],
 		"lanes": {"line": "spool", "nozzle": "bloom", "chassis": "saddle", "pump": "booster", "igniter": "smoulder", "filter": "distiller", "shroud": "insulated"},
 		"key": ["filter", "double_distill"], "aff": ["potent", "recycling", "sticky"],
-		"lab": 28.30, "lab5": 31.10, "upgrade": {"exotic": "exo_napalm_shroud_1", "gain": 8.00, "quip": "The exotic is the build. Accept no substitutes."},
+		"lab": 29.60, "lab5": 32.00, "upgrade": {"exotic": "exo_napalm_shroud_1", "gain": 8.00, "quip": "The exotic is the build. Accept no substitutes."},
 		"fire": "Hold the flame and watch the tank. Every stack hits double and every unit costs a quarter more. Let them come inside 280 px first.", "channels": [["gun stacks", 100]],
 	},
 	{
@@ -347,14 +347,14 @@ const ADS := [
 		"how": [
 			"Hot Plate set, five pieces: The far end of your flame leaves a burning patch (4 s): 32 stacks a second on mutants in it; The patch burns 64 stacks a second and slows mutants on it 30%; FIREBREAK: 96 stacks a second, and patches that touch last as long as any one is fed.",
 			"Fever Grip keystone (shroud): +25% stack damage per 5% heat, and heat cap +40%. A lockout at 100% heat lasts twice as long.",
-			"Jelly Sieve, the exotic (filter): SEEPS THROUGH. Under a shield or armor, Napalm burns the health beneath at x1.5. On bare health it hits +80%.",
+			"Jelly Sieve, the exotic (filter): SEEPS THROUGH. Under a shield or armor, Napalm also burns the health beneath, at 15% of its strength. On bare health it hits +40%.",
 			"Swamp Napalm sticks, spreads and burns the longest. With it, Thermite Slurry. Home: the Smelter Pits.",
 			"The pieces sit on: Spool-Up Coil fuel line (Flow climbs from x0.6 to x1.6 over 3 s of held fire), Bloom nozzle (Cone x2, +220% stack damage within 280 px, -20% heat), Saddle Tank chassis (One mount with +200% capacity and +200% regen), Booster pump (Pressure x1.5, +10% range), Smoulder igniter (Burn duration x1.6), Distiller filter (Stack damage x1.5).",
 		],
 		"set": "hot_plate", "dest": "smelter_pits", "fuels": ["fuel_napalm", "fuel_thermite"],
 		"lanes": {"line": "spool", "nozzle": "bloom", "chassis": "saddle", "pump": "booster", "igniter": "smoulder", "filter": "distiller", "shroud": "insulated"},
 		"key": ["shroud", "fever_grip"], "aff": ["potent", "recycling", "sticky"],
-		"lab": 32.70, "lab5": 33.10, "upgrade": {"exotic": "exo_napalm_filter_2", "gain": 8.90, "quip": "The exotic is the build. Accept no substitutes."},
+		"lab": 31.90, "lab5": 36.10, "upgrade": {"exotic": "exo_napalm_filter_2", "gain": 8.90, "quip": "The exotic is the build. Accept no substitutes."},
 		"fire": "Run it hot and never to the top. Damage climbs with the heat, and a lockout lasts twice as long. Let them come inside 280 px first.", "channels": [["the exotic", 87], ["gun stacks", 11]],
 	},
 	{
@@ -371,7 +371,7 @@ const ADS := [
 		"set": "hot_plate", "dest": "smelter_pits", "fuels": ["fuel_thermite", "fuel_hooch"],
 		"lanes": {"line": "spool", "nozzle": "bloom", "chassis": "saddle", "pump": "booster", "igniter": "smoulder", "filter": "distiller", "shroud": "insulated"},
 		"key": ["shroud", "fever_grip"], "aff": ["potent", "recycling", "sticky"],
-		"lab": 28.30, "lab5": 31.70, "upgrade": {"exotic": "exo_thermite_nozzle_3", "gain": 2.50, "quip": "The exotic is the build. Accept no substitutes."},
+		"lab": 28.50, "lab5": 30.80, "upgrade": {"exotic": "exo_thermite_nozzle_3", "gain": 2.50, "quip": "The exotic is the build. Accept no substitutes."},
 		"fire": "Run it hot and never to the top. Damage climbs with the heat, and a lockout lasts twice as long. Let them come inside 280 px first.", "channels": [["gun stacks", 94], ["set stacks", 6]],
 	},
 	{
@@ -388,7 +388,7 @@ const ADS := [
 		"set": "freezer", "dest": "static_fields", "fuels": ["fuel_ion", "fuel_hooch"],
 		"lanes": {"line": "capillary", "nozzle": "fan", "chassis": "saddle", "pump": "siphon", "igniter": "smoulder", "filter": "mesh", "shroud": "heatsink"},
 		"key": ["line", "can_opener"], "aff": ["potent", "recycling", "sticky"],
-		"lab": 33.20, "lab5": 36.50, "upgrade": {"exotic": "exo_ion_shroud_1", "gain": 4.70, "quip": "The exotic is the build. Accept no substitutes."},
+		"lab": 31.80, "lab5": 36.60, "upgrade": {"exotic": "exo_ion_shroud_1", "gain": 4.70, "quip": "The exotic is the build. Accept no substitutes."},
 		"fire": "Hold the flame on one target until it drops. Stacks pile up, and the fuel bites every pool alike.", "channels": [["blasts", 65], ["gun stacks", 31]],
 	},
 	{
@@ -405,7 +405,7 @@ const ADS := [
 		"set": "freezer", "dest": "static_fields", "fuels": ["fuel_napalm", "fuel_ion"],
 		"lanes": {"line": "capillary", "nozzle": "fan", "chassis": "saddle", "pump": "siphon", "igniter": "smoulder", "filter": "mesh", "shroud": "heatsink"},
 		"key": ["line", "can_opener"], "aff": ["potent", "recycling", "sticky"],
-		"lab": 32.70, "lab5": 34.60, "upgrade": {"exotic": "exo_napalm_shroud_1", "gain": 3.30, "quip": "The exotic is the build. Accept no substitutes."},
+		"lab": 29.00, "lab5": 32.60, "upgrade": {"exotic": "exo_napalm_shroud_1", "gain": 3.30, "quip": "The exotic is the build. Accept no substitutes."},
 		"fire": "Hold the flame on one target until it drops. Stacks pile up, and the fuel bites every pool alike.", "channels": [["gun stacks", 52], ["blasts", 46]],
 	},
 	{
@@ -414,7 +414,7 @@ const ADS := [
 		"pitch": "Cools in half the time and hits hardest after a rest. For the patient. This one runs Swamp Napalm and is built around the Swamp-King Altar.",
 		"how": [
 			"Glacier Works set, five pieces: The gun cools 50% faster; Burning mutants slow 30%; COLD START: Pent-Up without the behavior (+60% a second idle, up to +200%), twice as fast with it; +40% stack damage. Five pieces: SECOND HELPING.",
-			"Flashpoint keystone (igniter): A stack's whole burn lands the instant it is applied, at 1.4 times its total, and at 2.8 times that on anything close (the six nearest mutants, or within 220 px). Nothing lingers: Spreading, Toxic and Hellmouth do nothing (burn duration still counts: a longer burn lands more).",
+			"Flashpoint keystone (igniter): A stack's whole burn lands the instant it is applied, at 1.4 times its total, and at 2.8 times that on anything close (the six nearest mutants, or within 220 px). Nothing lingers: Spreading, Chilling, Opportunist, Culling and Hellmouth do nothing (burn duration still counts: a longer burn lands more). A kill still sets off Toxic, Volatile and Overkill.",
 			"Swamp-King Altar, the exotic (chassis): FERMENT. Napalm ferments in the tank into acid: it bites shields and armor at x1.3.",
 			"Swamp Napalm sticks, spreads and burns the longest. With it, Rendered Lard. Home: the Sewer Delta.",
 			"The pieces sit on: Capillary fuel line (+35% stack damage, -20% heat), Fan nozzle (Cone x1.5, and +90% on every stack (a plain bonus, outside the stack damage cap)), Saddle Tank chassis (One mount with +200% capacity and +200% regen), Siphon pump (The active tank refills at its full idle rate while firing; +10% range), Coarse Mesh filter (20% of units cost no fuel), Heatsink shroud (Cooling x1.6).",
@@ -422,7 +422,7 @@ const ADS := [
 		"set": "glacier", "dest": "sewer_delta", "fuels": ["fuel_napalm", "fuel_lard"],
 		"lanes": {"line": "capillary", "nozzle": "fan", "chassis": "saddle", "pump": "siphon", "igniter": "smoulder", "filter": "mesh", "shroud": "heatsink"},
 		"key": ["igniter", "flashpoint"], "aff": ["potent", "recycling", "sticky"],
-		"lab": 26.70, "lab5": 32.60, "upgrade": {"exotic": "exo_napalm_chassis_3", "gain": 1.20, "quip": "The exotic is the build. Accept no substitutes."},
+		"lab": 27.60, "lab5": 32.10, "upgrade": {"exotic": "exo_napalm_chassis_3", "gain": 1.20, "quip": "The exotic is the build. Accept no substitutes."},
 		"fire": "Short volleys at whatever is closest. The whole burn lands at once, and double on the six nearest.", "channels": [["Flashpoint", 100]],
 	},
 	{
@@ -431,7 +431,7 @@ const ADS := [
 		"pitch": "Cools in half the time and hits hardest after a rest. For the patient. This one runs Thermite Slurry and is built around the Slag Mitt.",
 		"how": [
 			"Glacier Works set, five pieces: The gun cools 50% faster; Burning mutants slow 30%; COLD START: Pent-Up without the behavior (+60% a second idle, up to +200%), twice as fast with it; +40% stack damage. Five pieces: SECOND HELPING.",
-			"Flashpoint keystone (igniter): A stack's whole burn lands the instant it is applied, at 1.4 times its total, and at 2.8 times that on anything close (the six nearest mutants, or within 220 px). Nothing lingers: Spreading, Toxic and Hellmouth do nothing (burn duration still counts: a longer burn lands more).",
+			"Flashpoint keystone (igniter): A stack's whole burn lands the instant it is applied, at 1.4 times its total, and at 2.8 times that on anything close (the six nearest mutants, or within 220 px). Nothing lingers: Spreading, Chilling, Opportunist, Culling and Hellmouth do nothing (burn duration still counts: a longer burn lands more). A kill still sets off Toxic, Volatile and Overkill.",
 			"Slag Mitt, the exotic (shroud): TEMPERED. Each armor Thermite breaks makes the next 160 units of any fuel hit +220%.",
 			"Thermite Slurry runs hot and eats armor. With it, Rendered Lard. Home: the Sewer Delta.",
 			"The pieces sit on: Capillary fuel line (+35% stack damage, -20% heat), Fan nozzle (Cone x1.5, and +90% on every stack (a plain bonus, outside the stack damage cap)), Saddle Tank chassis (One mount with +200% capacity and +200% regen), Siphon pump (The active tank refills at its full idle rate while firing; +10% range), Coarse Mesh filter (20% of units cost no fuel), Heatsink shroud (Cooling x1.6).",
@@ -439,7 +439,7 @@ const ADS := [
 		"set": "glacier", "dest": "sewer_delta", "fuels": ["fuel_thermite", "fuel_lard"],
 		"lanes": {"line": "capillary", "nozzle": "fan", "chassis": "saddle", "pump": "siphon", "igniter": "smoulder", "filter": "mesh", "shroud": "heatsink"},
 		"key": ["igniter", "flashpoint"], "aff": ["potent", "recycling", "sticky"],
-		"lab": 26.70, "lab5": 32.40, "upgrade": {"exotic": "exo_thermite_shroud_1", "gain": 6.10, "quip": "The exotic is the build. Accept no substitutes."},
+		"lab": 27.60, "lab5": 31.20, "upgrade": {"exotic": "exo_thermite_shroud_1", "gain": 6.10, "quip": "The exotic is the build. Accept no substitutes."},
 		"fire": "Short volleys at whatever is closest. The whole burn lands at once, and double on the six nearest.", "channels": [["Flashpoint", 100]],
 	},
 	{
@@ -448,7 +448,7 @@ const ADS := [
 		"pitch": "Paint them once and look away. It does its best work on whatever you are not aiming at. This one runs Rendered Lard and is built around the Tallow Mitt.",
 		"how": [
 			"Slow Cooker set, five pieces: +25% burn duration; tanks regen +1.5 units/s while you aren't firing; Stacks on mutants outside the cone deal +45% damage; SIMMER: every 10th unit applies 2 stacks, and stacks outside the cone deal +25% more; all fuels +57% stack damage. Five pieces: SECOND HELPING.",
-			"Flashpoint keystone (igniter): A stack's whole burn lands the instant it is applied, at 1.4 times its total, and at 2.8 times that on anything close (the six nearest mutants, or within 220 px). Nothing lingers: Spreading, Toxic and Hellmouth do nothing (burn duration still counts: a longer burn lands more).",
+			"Flashpoint keystone (igniter): A stack's whole burn lands the instant it is applied, at 1.4 times its total, and at 2.8 times that on anything close (the six nearest mutants, or within 220 px). Nothing lingers: Spreading, Chilling, Opportunist, Culling and Hellmouth do nothing (burn duration still counts: a longer burn lands more). A kill still sets off Toxic, Volatile and Overkill.",
 			"Tallow Mitt, the exotic (shroud): SLICK. Whatever the gun hits, with any fuel, is slick for 2 s: slowed 50%, and it takes +30% from everything.",
 			"Rendered Lard runs cool and sticks to flesh. With it, Fryer Oil. Home: the Fungal Bog.",
 			"The pieces sit on: Capillary fuel line (+35% stack damage, -20% heat), Fan nozzle (Cone x1.5, and +90% on every stack (a plain bonus, outside the stack damage cap)), Saddle Tank chassis (One mount with +200% capacity and +200% regen), Siphon pump (The active tank refills at its full idle rate while firing; +10% range), Coarse Mesh filter (20% of units cost no fuel), Heatsink shroud (Cooling x1.6).",
@@ -456,7 +456,7 @@ const ADS := [
 		"set": "slow_cooker", "dest": "fungal_bog", "fuels": ["fuel_lard", "fuel_fryer"],
 		"lanes": {"line": "capillary", "nozzle": "fan", "chassis": "saddle", "pump": "siphon", "igniter": "smoulder", "filter": "mesh", "shroud": "heatsink"},
 		"key": ["igniter", "flashpoint"], "aff": ["potent", "recycling", "sticky"],
-		"lab": 29.50, "lab5": 34.00, "upgrade": {"exotic": "exo_lard_shroud_1", "gain": 2.60, "quip": "The exotic is the build. Accept no substitutes."},
+		"lab": 28.50, "lab5": 32.00, "upgrade": {"exotic": "exo_lard_shroud_1", "gain": 2.60, "quip": "The exotic is the build. Accept no substitutes."},
 		"fire": "Short volleys at whatever is closest. The whole burn lands at once, and double on the six nearest.", "channels": [["Flashpoint", 100]],
 	},
 	{
@@ -465,7 +465,7 @@ const ADS := [
 		"pitch": "Paint them once and look away. It does its best work on whatever you are not aiming at. This one runs Thermite Slurry and is built around the Forge-Heart Altar.",
 		"how": [
 			"Slow Cooker set, five pieces: +25% burn duration; tanks regen +1.5 units/s while you aren't firing; Stacks on mutants outside the cone deal +45% damage; SIMMER: every 10th unit applies 2 stacks, and stacks outside the cone deal +25% more; all fuels +57% stack damage. Five pieces: SECOND HELPING.",
-			"Flashpoint keystone (igniter): A stack's whole burn lands the instant it is applied, at 1.4 times its total, and at 2.8 times that on anything close (the six nearest mutants, or within 220 px). Nothing lingers: Spreading, Toxic and Hellmouth do nothing (burn duration still counts: a longer burn lands more).",
+			"Flashpoint keystone (igniter): A stack's whole burn lands the instant it is applied, at 1.4 times its total, and at 2.8 times that on anything close (the six nearest mutants, or within 220 px). Nothing lingers: Spreading, Chilling, Opportunist, Culling and Hellmouth do nothing (burn duration still counts: a longer burn lands more). A kill still sets off Toxic, Volatile and Overkill.",
 			"Forge-Heart Altar, the exotic (chassis): HEAT SINK. Above half heat Thermite burns the gun's heat instead of fuel, and hits +50%.",
 			"Thermite Slurry runs hot and eats armor. With it, Rendered Lard. Home: the Fungal Bog.",
 			"The pieces sit on: Capillary fuel line (+35% stack damage, -20% heat), Fan nozzle (Cone x1.5, and +90% on every stack (a plain bonus, outside the stack damage cap)), Saddle Tank chassis (One mount with +200% capacity and +200% regen), Siphon pump (The active tank refills at its full idle rate while firing; +10% range), Coarse Mesh filter (20% of units cost no fuel), Heatsink shroud (Cooling x1.6).",
@@ -473,7 +473,7 @@ const ADS := [
 		"set": "slow_cooker", "dest": "fungal_bog", "fuels": ["fuel_thermite", "fuel_lard"],
 		"lanes": {"line": "capillary", "nozzle": "fan", "chassis": "saddle", "pump": "siphon", "igniter": "smoulder", "filter": "mesh", "shroud": "heatsink"},
 		"key": ["igniter", "flashpoint"], "aff": ["potent", "recycling", "sticky"],
-		"lab": 26.80, "lab5": 32.50, "upgrade": {"exotic": "exo_thermite_chassis_3", "gain": 4.00, "quip": "The exotic is the build. Accept no substitutes."},
+		"lab": 27.40, "lab5": 31.80, "upgrade": {"exotic": "exo_thermite_chassis_3", "gain": 4.00, "quip": "The exotic is the build. Accept no substitutes."},
 		"fire": "Short volleys at whatever is closest. The whole burn lands at once, and double on the six nearest.", "channels": [["Flashpoint", 100]],
 	},
 	{
@@ -490,25 +490,25 @@ const ADS := [
 		"set": "bandolier", "dest": "scrap_mountain", "fuels": ["fuel_napalm", "fuel_thermite", "fuel_ion"],
 		"lanes": {"line": "gusher", "nozzle": "fan", "chassis": "rack", "pump": "accumulator", "igniter": "flash", "filter": "catalyst", "shroud": "heatsink"},
 		"key": ["chassis", "gatling_drum"], "aff": ["potent", "recycling", "sticky"],
-		"lab": 24.20, "lab5": 33.30, "upgrade": {"exotic": "exo_napalm_shroud_1", "gain": 9.50, "quip": "The exotic is the build. Accept no substitutes."},
+		"lab": 28.00, "lab5": 38.60, "upgrade": {"exotic": "exo_napalm_shroud_1", "gain": 9.50, "quip": "The exotic is the build. Accept no substitutes."},
 		"fire": "Every tank fires at once and the gun heats twice as fast. Fire in bursts and let it cool between them.", "channels": [["gun stacks", 63], ["reactions", 37]],
 	},
 	{
-		"id": "bandolier_thermite", "product": "Bandolier Spray", "arch": "Juggler",
-		"tagline": "The armor it melts lands on the next one.",
-		"pitch": "A fourth tank and no time lost changing between them. Every swap hits harder than the last shot did. This one runs Thermite Slurry and is built around the Forge-Heart Crown.",
+		"id": "bandolier_thermite", "product": "Bandolier Lance", "arch": "Juggler",
+		"tagline": "Narrow, long, and through the plating.",
+		"pitch": "A fourth tank and no time lost changing between them. Every swap hits harder than the last shot did. This one runs Thermite Slurry and is built around the Forge-Heart Throat.",
 		"how": [
 			"Bandolier set, five pieces: +1 tank mount on any chassis (up to 4); Swapping tanks gives +50% stack damage for 3 s; QUICK DRAW: a swap within 1 s of the last costs no swap time. Five pieces: FRESH TANK.",
-			"Gatling Drum keystone (chassis): Each unit fires from every mounted tank at once, each applying its own fuel's stack, and every tank refills like an idle one. Drains every tank together, each unit makes double heat, and every stack lands at 60%.",
-			"Forge-Heart Crown, the exotic (igniter): SPRAY. Armor Thermite breaks sprays 150% of its weight onto the armor of everything within 130 px.",
-			"Thermite Slurry runs hot and eats armor. With it, Swamp Napalm and Rocket Hooch. Home: the Scrap Mountain.",
-			"The pieces sit on: Gusher fuel line (Flow x1.35), Fan nozzle (Cone x1.5, and +90% on every stack (a plain bonus, outside the stack damage cap)), Accumulator pump (Stores pressure while idle; the first 3 s of a burst fire up to +125% flow), Flash igniter (+55% on every stack (a plain bonus, outside the stack damage cap)), Catalyst filter (+35% vs shields and armor), Heatsink shroud (Cooling x1.6).",
+			"Flashpoint keystone (igniter): A stack's whole burn lands the instant it is applied, at 1.4 times its total, and at 2.8 times that on anything close (the six nearest mutants, or within 220 px). Nothing lingers: Spreading, Chilling, Opportunist, Culling and Hellmouth do nothing (burn duration still counts: a longer burn lands more). A kill still sets off Toxic, Volatile and Overkill.",
+			"Forge-Heart Throat, the exotic (nozzle): LANCE. The cone narrows to 67% of its width and reaches 40% further; everything in the line takes +60%, and its armor x3.5.",
+			"Thermite Slurry runs hot and eats armor. With it, Rad Syrup and Rendered Lard. Home: the Scrap Mountain.",
+			"The pieces sit on: Gusher fuel line (Flow x1.35), Bloom nozzle (Cone x2, +220% stack damage within 280 px, -20% heat), Rack chassis (+1 tank mount), Siphon pump (The active tank refills at its full idle rate while firing; +10% range), Catalyst filter (+35% vs shields and armor), Heatsink shroud (Cooling x1.6).",
 		],
-		"set": "bandolier", "dest": "scrap_mountain", "fuels": ["fuel_thermite", "fuel_napalm", "fuel_hooch"],
-		"lanes": {"line": "gusher", "nozzle": "fan", "chassis": "rack", "pump": "accumulator", "igniter": "flash", "filter": "catalyst", "shroud": "heatsink"},
-		"key": ["chassis", "gatling_drum"], "aff": ["potent", "recycling", "sticky"],
-		"lab": 21.80, "lab5": 26.20, "upgrade": {"exotic": "exo_thermite_igniter_3", "gain": 1.70, "quip": "The exotic is the build. Accept no substitutes."},
-		"fire": "Every tank fires at once and the gun heats twice as fast. Fire in bursts and let it cool between them.", "channels": [["gun stacks", 41], ["reactions", 25], ["reaction stacks", 20], ["the exotic", 14]],
+		"set": "bandolier", "dest": "scrap_mountain", "fuels": ["fuel_thermite", "fuel_rad", "fuel_lard"],
+		"lanes": {"line": "gusher", "nozzle": "bloom", "chassis": "rack", "pump": "siphon", "igniter": "flash", "filter": "catalyst", "shroud": "heatsink"},
+		"key": ["igniter", "flashpoint"], "aff": ["potent", "recycling", "sticky"],
+		"lab": 29.00, "lab5": 31.90, "upgrade": {"exotic": "exo_thermite_nozzle_3", "gain": 1.70, "quip": "The exotic is the build. Accept no substitutes."},
+		"fire": "Short volleys at whatever is closest. The whole burn lands at once, and double on the six nearest. Let them come inside 280 px first.", "channels": [["Flashpoint", 100]],
 	},
 	{
 		"id": "last_call_fryer", "product": "Last Call Fried Stiff", "arch": "Juggler",
@@ -524,7 +524,7 @@ const ADS := [
 		"set": "last_call", "dest": "drive_in", "fuels": ["fuel_fryer", "fuel_hooch", "fuel_thermite"],
 		"lanes": {"line": "gusher", "nozzle": "fan", "chassis": "rack", "pump": "accumulator", "igniter": "flash", "filter": "catalyst", "shroud": "heatsink"},
 		"key": ["chassis", "gatling_drum"], "aff": ["potent", "recycling", "sticky"],
-		"lab": 23.20, "lab5": 31.30, "upgrade": {"exotic": "exo_fryer_shroud_1", "gain": 5.10, "quip": "The exotic is the build. Accept no substitutes."},
+		"lab": 27.40, "lab5": 33.00, "upgrade": {"exotic": "exo_fryer_shroud_1", "gain": 5.10, "quip": "The exotic is the build. Accept no substitutes."},
 		"fire": "Every tank fires at once and the gun heats twice as fast. Fire in bursts and let it cool between them.", "channels": [["reactions", 50], ["gun stacks", 50]],
 	},
 	{
@@ -533,7 +533,7 @@ const ADS := [
 		"pitch": "Earns its keep in the last half minute. A longer horn, a cold gun while the engine turns over, and then the horn again. This one runs Rad Syrup and is built around the Half-Life Altar.",
 		"how": [
 			"Last Call set, five pieces: The horn sounds 15 s before the truck (not 10), and kills in its window pay x4 (not x3); The gun makes no heat while the truck is starting; ENCORE: when the truck arrives the horn sounds once more: another wave, another window, another 30 s.",
-			"Flashpoint keystone (igniter): A stack's whole burn lands the instant it is applied, at 1.4 times its total, and at 2.8 times that on anything close (the six nearest mutants, or within 220 px). Nothing lingers: Spreading, Toxic and Hellmouth do nothing (burn duration still counts: a longer burn lands more).",
+			"Flashpoint keystone (igniter): A stack's whole burn lands the instant it is applied, at 1.4 times its total, and at 2.8 times that on anything close (the six nearest mutants, or within 220 px). Nothing lingers: Spreading, Chilling, Opportunist, Culling and Hellmouth do nothing (burn duration still counts: a longer burn lands more). A kill still sets off Toxic, Volatile and Overkill.",
 			"Half-Life Altar, the exotic (chassis): RADIATION SICKNESS. From its first dose a mutant sickens every 2 s: 12% slower and +48% from everything each time, down to half speed and +200%.",
 			"Rad Syrup hits harder the longer it clings. With it, Rocket Hooch and Thermite Slurry. Home: the Dead Drive-In.",
 			"The pieces sit on: Gusher fuel line (Flow x1.35), Fan nozzle (Cone x1.5, and +90% on every stack (a plain bonus, outside the stack damage cap)), Rack chassis (+1 tank mount), Accumulator pump (Stores pressure while idle; the first 3 s of a burst fire up to +125% flow), Catalyst filter (+35% vs shields and armor), Heatsink shroud (Cooling x1.6).",
@@ -541,7 +541,7 @@ const ADS := [
 		"set": "last_call", "dest": "drive_in", "fuels": ["fuel_rad", "fuel_hooch", "fuel_thermite"],
 		"lanes": {"line": "gusher", "nozzle": "fan", "chassis": "rack", "pump": "accumulator", "igniter": "flash", "filter": "catalyst", "shroud": "heatsink"},
 		"key": ["igniter", "flashpoint"], "aff": ["potent", "recycling", "sticky"],
-		"lab": 23.00, "lab5": 29.50, "upgrade": {"exotic": "exo_rad_chassis_3", "gain": 0.50, "quip": "The exotic is the build. Accept no substitutes."},
+		"lab": 27.10, "lab5": 32.00, "upgrade": {"exotic": "exo_rad_chassis_3", "gain": 0.50, "quip": "The exotic is the build. Accept no substitutes."},
 		"fire": "Short volleys at whatever is closest. The whole burn lands at once, and double on the six nearest.", "channels": [["Flashpoint", 100]],
 	},
 	{
@@ -558,7 +558,7 @@ const ADS := [
 		"set": "moonshine_run", "dest": "drive_in", "fuels": ["fuel_lard", "fuel_hooch", "fuel_thermite"],
 		"lanes": {"line": "gusher", "nozzle": "fan", "chassis": "rack", "pump": "accumulator", "igniter": "flash", "filter": "catalyst", "shroud": "heatsink"},
 		"key": ["pump", "reaction_chamber"], "aff": ["potent", "recycling", "sticky"],
-		"lab": 24.80, "lab5": 32.70, "upgrade": {"exotic": "exo_lard_shroud_1", "gain": 3.50, "quip": "The exotic is the build. Accept no substitutes."},
+		"lab": 28.90, "lab5": 37.20, "upgrade": {"exotic": "exo_lard_shroud_1", "gain": 3.50, "quip": "The exotic is the build. Accept no substitutes."},
 		"fire": "Keep changing tanks on the same mutants. The reactions are the damage.", "channels": [["reactions", 53], ["gun stacks", 36], ["reaction stacks", 11]],
 	},
 	{
@@ -575,7 +575,7 @@ const ADS := [
 		"set": "moonshine_run", "dest": "drive_in", "fuels": ["fuel_rad", "fuel_hooch", "fuel_thermite"],
 		"lanes": {"line": "gusher", "nozzle": "fan", "chassis": "rack", "pump": "accumulator", "igniter": "flash", "filter": "catalyst", "shroud": "heatsink"},
 		"key": ["pump", "reaction_chamber"], "aff": ["potent", "recycling", "sticky"],
-		"lab": 22.60, "lab5": 30.80, "upgrade": {"exotic": "exo_rad_chassis_3", "gain": 2.10, "quip": "The exotic is the build. Accept no substitutes."},
+		"lab": 25.50, "lab5": 34.10, "upgrade": {"exotic": "exo_rad_chassis_3", "gain": 2.10, "quip": "The exotic is the build. Accept no substitutes."},
 		"fire": "Keep changing tanks on the same mutants. The reactions are the damage.", "channels": [["reactions", 58], ["gun stacks", 42]],
 	},
 	{
@@ -592,7 +592,7 @@ const ADS := [
 		"set": "potluck", "dest": "bloat_marsh", "fuels": ["fuel_fryer", "fuel_lard", "fuel_thermite"],
 		"lanes": {"line": "gusher", "nozzle": "fan", "chassis": "rack", "pump": "accumulator", "igniter": "flash", "filter": "catalyst", "shroud": "heatsink"},
 		"key": ["chassis", "gatling_drum"], "aff": ["potent", "recycling", "sticky"],
-		"lab": 25.60, "lab5": 30.30, "upgrade": {"exotic": "exo_fryer_shroud_1", "gain": 5.30, "quip": "The exotic is the build. Accept no substitutes."},
+		"lab": 28.70, "lab5": 31.30, "upgrade": {"exotic": "exo_fryer_shroud_1", "gain": 5.30, "quip": "The exotic is the build. Accept no substitutes."},
 		"fire": "Every tank fires at once and the gun heats twice as fast. Fire in bursts and let it cool between them.", "channels": [["set stacks", 59], ["gun stacks", 37]],
 	},
 	{
@@ -609,7 +609,7 @@ const ADS := [
 		"set": "potluck", "dest": "bloat_marsh", "fuels": ["fuel_hooch", "fuel_napalm", "fuel_thermite"],
 		"lanes": {"line": "gusher", "nozzle": "fan", "chassis": "rack", "pump": "accumulator", "igniter": "flash", "filter": "catalyst", "shroud": "heatsink"},
 		"key": ["chassis", "gatling_drum"], "aff": ["potent", "recycling", "sticky"],
-		"lab": 23.40, "lab5": 29.70, "upgrade": {"exotic": "exo_hooch_shroud_1", "gain": 2.70, "quip": "The exotic is the build. Accept no substitutes."},
+		"lab": 27.30, "lab5": 31.90, "upgrade": {"exotic": "exo_hooch_shroud_1", "gain": 2.70, "quip": "The exotic is the build. Accept no substitutes."},
 		"fire": "Every tank fires at once and the gun heats twice as fast. Fire in bursts and let it cool between them.", "channels": [["reaction stacks", 40], ["set stacks", 27], ["reactions", 16], ["gun stacks", 16]],
 	},
 	{
@@ -626,7 +626,7 @@ const ADS := [
 		"set": "test_kitchen", "dest": "food_court", "fuels": ["fuel_fryer", "fuel_hooch", "fuel_thermite"],
 		"lanes": {"line": "gusher", "nozzle": "fan", "chassis": "rack", "pump": "accumulator", "igniter": "flash", "filter": "catalyst", "shroud": "heatsink"},
 		"key": ["chassis", "gatling_drum"], "aff": ["potent", "recycling", "sticky"],
-		"lab": 26.60, "lab5": 33.60, "upgrade": {"exotic": "exo_fryer_shroud_1", "gain": 3.30, "quip": "The exotic is the build. Accept no substitutes."},
+		"lab": 31.10, "lab5": 38.20, "upgrade": {"exotic": "exo_fryer_shroud_1", "gain": 3.30, "quip": "The exotic is the build. Accept no substitutes."},
 		"fire": "Every tank fires at once and the gun heats twice as fast. Fire in bursts and let it cool between them.", "channels": [["reactions", 91], ["gun stacks", 9]],
 	},
 	{
@@ -643,7 +643,7 @@ const ADS := [
 		"set": "test_kitchen", "dest": "food_court", "fuels": ["fuel_rad", "fuel_hooch", "fuel_thermite"],
 		"lanes": {"line": "gusher", "nozzle": "fan", "chassis": "rack", "pump": "accumulator", "igniter": "flash", "filter": "catalyst", "shroud": "heatsink"},
 		"key": ["chassis", "gatling_drum"], "aff": ["potent", "recycling", "sticky"],
-		"lab": 24.00, "lab5": 31.00, "upgrade": {"exotic": "exo_rad_nozzle_3", "gain": 0.80, "quip": "The exotic is the build. Accept no substitutes."},
+		"lab": 26.60, "lab5": 34.60, "upgrade": {"exotic": "exo_rad_nozzle_3", "gain": 0.80, "quip": "The exotic is the build. Accept no substitutes."},
 		"fire": "Every tank fires at once and the gun heats twice as fast. Fire in bursts and let it cool between them.", "channels": [["reactions", 91], ["gun stacks", 8]],
 	},
 ]

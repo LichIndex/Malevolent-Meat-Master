@@ -30,6 +30,7 @@ func _ready() -> void:
 	GameState.save_path = "user://test_save.json"
 	var G := GameState
 	G.new_game()
+	G.grant_named(100000)      # v0.9.88: recipes ask for named materials
 	G.rng.seed = 777
 
 	# ------------------------------------------------------------------ new game

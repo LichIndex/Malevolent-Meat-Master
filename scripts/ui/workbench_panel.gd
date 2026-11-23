@@ -295,6 +295,7 @@ func _refine_item(kit: PanelKit, it: Dictionary) -> void:
 	refine_affixes(kit, it)
 	kit.sep()
 	refine_mutate(kit, it)
+	refine_mark(kit, it)
 	refine_reforge(kit, it)
 
 
@@ -337,8 +338,10 @@ func refine_quality(kit: PanelKit, it: Dictionary) -> void:
 		var fb := kit.action("FORGE TO %s+  (MAIN STAT x%.2f, HALFWAY TO THE NEXT TIER)" % [GameState.tier_text(it), ItemDB.half_step(GameState.item_slot(it), GameState.item_tier(it))], GameState.plus_cost(it), _forge_plus.bind(uid))
 		fb.name = "ForgePlus"
 	if GameState.can_forge_up(it):                  # v0.9.34
-		var ub := kit.action("FORGE UP TO T%d  (KEEPS ITS AFFIXES, BEHAVIOR AND TEMPER)" % (GameState.item_tier(it) + 1), GameState.forge_up_cost(it), _forge_up.bind(uid))
+		# v0.9.88: BUILD THE NEXT TIER: the part goes into the new one (it was FORGE UP, for 90% of a fresh craft)
+		var ub := kit.action("BUILD T%d FROM THIS PART  (IT KEEPS ITS AFFIXES, MUTATION, TEMPER AND MARK)" % (GameState.item_tier(it) + 1), GameState.forge_up_cost(it), _forge_up.bind(uid))
 		ub.name = "ForgeUp"
+		ub.tooltip_text = _needs_tip(GameState.forge_up_cost(it))
 	if int(it["quality"]) < 4:
 		var nq: Dictionary = ItemDB.QUALITIES[int(it["quality"]) + 1]
 		if GameState.quality_up_block(it) != "":
@@ -385,6 +388,13 @@ func refine_affixes(kit: PanelKit, it: Dictionary) -> void:
 		kit.text("[color=#ffb43b]%s[/color]  %s  [color=#a8977c](TOP %s · RUNG %d %s)[/color]" % [
 			String(ad["label"]).to_upper(), GameState.affix_text(a).to_upper(),
 			GameState.affix_text({"id": a["id"], "value": cap}).to_upper(), rung + 1, RUNG_NAMES[mini(rung, 2)]])
+		if GameState.is_great(it, i):
+			kit.note("GREATER ROLL: x%s OF ITS TOP." % String.num(Balance.GREAT_MULT, 2), UITheme.GOOD)
+		elif GameState.can_set_greater(it, i):         # v0.9.88: Black Ichor sets one (it only dropped)
+			var gb := kit.action("SET A GREATER ROLL HERE  (x%s OF ITS TOP%s)" % [String.num(Balance.GREAT_MULT, 2), "; MOVES THE ONE THIS PART HAS" if String(it.get("great", "")) != "" else ""],
+				GameState.greater_cost(), _set_greater.bind(uid, i))
+			gb.name = "Greater_%d" % i
+			gb.tooltip_text = _needs_tip(GameState.greater_cost())
 		kit.action("REROLL", GameState.reroll_affix_cost(it, i), _reroll_affix.bind(uid, i))
 		_favor_action(kit, it, "REROLL FOR %s FAVOR", false, _favor_reroll.bind(uid, i))
 		if GameState.can_optimize(it, i):
@@ -395,14 +405,99 @@ func refine_affixes(kit: PanelKit, it: Dictionary) -> void:
 		kit.note("JUNK AND PLAIN PARTS CARRY NO AFFIXES. UPGRADE QUALITY TO GET SOME.")
 
 
+## v0.9.88: the mutation is chosen, and asks for its mutant material (it was a roll).
+var mutate_pick := ""               # the mutation the picker shows the price of
 func refine_mutate(kit: PanelKit, it: Dictionary) -> void:
 	var uid := int(it["uid"])
-	if GameState.can_mutate(it):
-		var bl := "BEHAVIOR: ROLL ANOTHER" if it.get("behavior", "") != "" else "BEHAVIOR: ROLL ONE"
-		kit.action(bl, GameState.mutate_cost(it), _mutate.bind(uid))
-		_favor_action(kit, it, "BEHAVIOR FOR %s FAVOR", true, _favor_mutate.bind(uid))
+	if not GameState.can_mutate(it):
+		kit.note("MUTATION: A STARTER PART (TIER 0) HAS NO SLOT FOR ONE. ANY PART FROM TIER 1 UP HAS ONE, EXOTICS TOO.")
+		return
+	var choices: Array = GameState.mutations_for(it)
+	if not choices.has(mutate_pick):
+		mutate_pick = ""
+	kit.note("MUTATION: CHOOSE ONE. EACH ASKS FOR 9 OF A MUTANT'S MATERIAL AND CHEMICALS.", UITheme.TEXT)
+	var grid := GridContainer.new()
+	grid.name = "MutationPicker"
+	grid.columns = 3
+	grid.add_theme_constant_override("h_separation", 4)
+	grid.add_theme_constant_override("v_separation", 4)
+	kit.add_child(grid)
+	for kind in RecipeDB.MUTANT_ORDER:
+		for id in choices:
+			if String(RecipeDB.MUTATION_MUTANT.get(id, "")) != kind:
+				continue
+			var mat := RecipeDB.mutant_id(kind)
+			var b := kit.list_button(String(ItemDB.BEHAVIORS[id]["label"]).to_upper(), "", RecipeDB.color(mat) if GameState.named_count(mat) >= RecipeDB.MUTATION else UITheme.TEXT_DIM,
+				_pick_mutation.bind(id), mutate_pick == id, grid)
+			b.name = "Mut_" + id
+			b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			b.tooltip_text = "%s\n%s (you have %d)" % [String(ItemDB.BEHAVIORS[id].get("desc", ItemDB.BEHAVIORS[id].get("description", ""))), GameState.cost_text(RecipeDB.mutation_cost(id)), GameState.named_count(mat)]
+	if mutate_pick != "":
+		var bd: Dictionary = ItemDB.BEHAVIORS[mutate_pick]
+		kit.text("[color=#c070ff]%s[/color]  %s" % [String(bd["label"]).to_upper(), String(bd.get("desc", bd.get("description", "")))])
+		var mb := kit.action("MUTATE: " + String(bd["label"]).to_upper(), GameState.mutate_cost(it, mutate_pick), _mutate.bind(uid))
+		mb.name = "MutateButton"
+		mb.tooltip_text = _needs_tip(GameState.mutate_cost(it, mutate_pick))
+		_favor_action(kit, it, "THE SAME FOR %s FAVOR", true, _favor_mutate.bind(uid))
+
+
+func _pick_mutation(id: String) -> void:
+	mutate_pick = "" if mutate_pick == id else id
+	Sfx.play("ui_click", -10.0)
+	host.refresh_panel()
+
+
+## What a cost still lacks of the named materials, and where each drops (a button's tooltip).
+func _needs_tip(cost: Dictionary) -> String:
+	var short: Dictionary = GameState.named_short(cost)
+	if short.is_empty():
+		return GameState.cost_text(cost)
+	var lines := [GameState.cost_text(cost), "", "STILL NEEDED:"]
+	for k in short:
+		lines.append("%d %s: %s" % [int(short[k]), RecipeDB.mat_name(k), RecipeDB.source(k)])
+	return "\n".join(PackedStringArray(lines))
+
+
+## v0.9.88: a boss's mark, set into a lane part or a set piece with its trophy.
+var mark_theme := ""
+func refine_mark(kit: PanelKit, it: Dictionary) -> void:
+	if not GameState.can_boss_mark(it):
+		return
+	var uid := int(it["uid"])
+	kit.sep()
+	var cur := String(it.get("bmark", ""))
+	if cur != "":
+		kit.note("MARK: %s (%s)" % [BossDB.boss_name(cur).to_upper(), RecipeDB.mark_text(cur).to_upper()], RecipeDB.color(RecipeDB.trophy_id(cur)))
 	else:
-		kit.note("BEHAVIOR: A STARTER PART (TIER 0) HAS NO BEHAVIOR SLOT. ANY PART FROM TIER 1 UP HAS ONE, EXOTICS TOO.")
+		kit.note("A BOSS'S MARK: ONE A PART. THE KIT HITS HARDER AGAINST ITS THEME'S POOL; THE SAME BOSS'S MARK COUNTS ONCE.", UITheme.TEXT)
+	var row := HBoxContainer.new()
+	row.name = "MarkThemes"
+	row.add_theme_constant_override("separation", 4)
+	kit.add_child(row)
+	for th in WorldDB.THEME_ORDER:
+		var tb := kit.list_button(String(WorldDB.THEMES[th]["name"]).to_upper(), "", Color(String(WorldDB.THEMES[th]["color"])), _pick_mark_theme.bind(th), mark_theme == th, row)
+		tb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	if mark_theme == "":
+		return
+	for d in WorldDB.DEST_ORDER:
+		if String(WorldDB.DESTINATIONS[d]["theme"]) != mark_theme or d == cur:
+			continue
+		var cost: Dictionary = GameState.boss_mark_cost(it, d)
+		var b := kit.action("MARK: %s  (%s)" % [BossDB.boss_name(d).to_upper(), RecipeDB.mark_text(d).to_upper()], cost, _set_mark.bind(uid, d))
+		b.name = "Mark_" + d
+		b.tooltip_text = _needs_tip(cost)
+
+
+func _pick_mark_theme(th: String) -> void:
+	mark_theme = "" if mark_theme == th else th
+	Sfx.play("ui_click", -10.0)
+	host.refresh_panel()
+
+
+func _set_mark(uid: int, dest: String) -> void:
+	if GameState.set_boss_mark(uid, dest):
+		Sfx.play("craft", -2.0)
+		GameState.notify.emit("Marked: %s (%s)" % [BossDB.boss_name(dest), RecipeDB.mark_text(dest)], UITheme.GOOD)
 
 
 ## v0.8.2: TEMPER (+1 to +10) on Malevolent T4 parts.
@@ -477,10 +572,16 @@ func _favor_reroll(uid: int, i: int) -> void:
 
 
 func _favor_mutate(uid: int) -> void:
-	if GameState.favor_mutate(uid):
+	if mutate_pick != "" and GameState.favor_mutate(uid, mutate_pick):
 		Sfx.play("craft", -2.0)
 		var it := GameState.find_item(uid)
 		GameState.notify.emit("Behavior: " + String(ItemDB.BEHAVIORS[it["behavior"]]["label"]), UITheme.MUTAGEN)
+
+
+func _set_greater(uid: int, i: int) -> void:
+	if GameState.set_greater(uid, i):
+		Sfx.play("craft", -2.0)
+		GameState.notify.emit("Greater roll set: " + GameState.item_name(GameState.find_item(uid)), UITheme.GOOD)
 
 
 func _reroll_affix(uid: int, i: int) -> void:
@@ -494,7 +595,7 @@ func _optimize(uid: int, i: int) -> void:
 
 
 func _mutate(uid: int) -> void:
-	if GameState.mutate(uid):
+	if mutate_pick != "" and GameState.mutate(uid, mutate_pick):
 		Sfx.play("craft", -2.0)
 		var it := GameState.find_item(uid)
 		GameState.notify.emit("Behavior: " + String(ItemDB.BEHAVIORS[it["behavior"]]["label"]), UITheme.MUTAGEN)
@@ -543,7 +644,7 @@ func bench_upgrades(kit: PanelKit) -> void:
 
 
 func bench_blueprints(kit: PanelKit) -> void:
-	kit.header("Lane blueprints", UITheme.TEXT, "icon_crate", "%d of %d learned" % [GameState.lane_blueprints.size(), ItemDB.ARCHETYPES.size()])
+	kit.header("Lanes", UITheme.TEXT, "icon_crate", "every lane can be built" if GameState.lane_blueprints.size() >= ItemDB.ARCHETYPES.size() else "%d of %d" % [GameState.lane_blueprints.size(), ItemDB.ARCHETYPES.size()])
 	var rows := []
 	for slot in CRAFT_SLOTS:
 		var names := []

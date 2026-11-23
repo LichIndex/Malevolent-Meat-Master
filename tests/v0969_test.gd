@@ -103,7 +103,7 @@ func _ready() -> void:
 	check(cold == 0 and _bursts.size() == 1 and int(_bursts[0][0]) == 12 and is_equal_approx(float(_bursts[0][1]), 200.0), "Backfire goes off when you let go at 70% heat or hotter, once every 3 s")
 	var fsrc: String = (load("res://scripts/run/flamethrower.gd") as GDScript).source_code
 	var lock := fsrc.substr(fsrc.find("func _start_lock"), 900)
-	check(not lock.contains("burst.emit") and int(ItemDB.BEHAVIORS["backfire"]["mechanics"]["backfire"]) == 12 and not LabBot.new(run, {}).ride_backfire, "not on a lockout, and the pilot does not ride the heat for it")
+	check(not lock.contains("burst.emit") and is_equal_approx(float(ItemDB.BEHAVIORS["backfire"]["mechanics"].get("backfire_secs", 0.0)), 5.0) and not LabBot.new(run, {}).ride_backfire, "not on a lockout, and the pilot does not ride the heat for it")
 	beh.erase("backfire")
 
 	# Spreading's boss clause

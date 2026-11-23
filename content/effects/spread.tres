@@ -8,6 +8,6 @@ id = "spread"
 label = "Spreading"
 kind = "behavior"
 min_quality = 3
-description = "Burns jump to 2 nearby mutants when a burning mutant dies. With a boss on the field one of the jumps always lands on it"
+description = "Burns jump to 2 nearby mutants when a burning mutant dies. With a boss on the field one of the jumps always lands on it. There has to be fuel on it: nothing with Flashpoint"
 spread_targets = 2
 spread_share = 0.2

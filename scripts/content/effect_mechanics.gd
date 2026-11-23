@@ -94,6 +94,7 @@ const MECHANICS := {
 	"chill_bite": {"label": "Chilled bite", "desc": "A chilled elite or boss bites this much slower.", "needs": "chill"},
 	"pent_boss": {"label": "Pent-Up on a boss", "desc": "With a boss on the field the charge lasts this many times as long.", "needs": "pent_up"},
 	"backfire": {"label": "Backfire", "desc": "Letting go of the trigger at 70% heat or hotter blasts this many stacks onto every mutant in the flame's cone (once every 3 s)."},
+	"backfire_secs": {"label": "Backfire (by the gun's flow)", "desc": "Letting go of the trigger at 70% heat or hotter blasts what the gun fires in this many seconds onto every mutant in the flame's cone (once every 3 s)."},
 	"marked": {"label": "Marked", "desc": "Hitting an elite marks it: a marked mutant takes this much more from every stack for 5 s."},
 	"overkill": {"label": "Overkill", "desc": "Damage past a kill carries to the nearest burning mutant (this share of it)."},
 	"explode_pct": {"label": "Volatile blast", "desc": "Burning kills explode for this share of the mutant's max health on every mutant nearby. A mutant the blast kills doesn't explode in turn."},
@@ -175,7 +176,7 @@ const UNUSED := ["pool_floor", "kill_refill", "hit_vent", "burning_man", "hot_bo
 ## Every hit also coats this many nearby mutants.
 @export_range(0, 6) var chain: int = 0
 ## Kills leave a burning area that adds this many stacks per tick to mutants inside.
-@export_range(0, 10) var cloud_stacks: int = 0
+@export_range(0, 40) var cloud_stacks: int = 0
 ## How long the death cloud lasts, in seconds.
 @export_range(0.25, 10.0, 0.25) var cloud_seconds: float = 3.0
 ## Death cloud radius in pixels (a mutant is about 60 px wide).
@@ -243,17 +244,18 @@ const UNUSED := ["pool_floor", "kill_refill", "hit_vent", "burning_man", "hot_bo
 @export_range(0.0, 0.2, 0.005) var fixated: float = 0.0
 @export_range(0.0, 3.0, 0.05) var fixated_cap: float = 0.6
 @export_range(0.0, 0.2, 0.005) var fixated_set: float = 0.0
-@export_range(0, 10) var anvil: int = 0
-@export_range(0.0, 1.0, 0.05) var pent_up: float = 0.0
-@export_range(0.0, 3.0, 0.05) var pent_cap: float = 1.0
+@export_range(0, 40) var anvil: int = 0
+@export_range(0.0, 2.0, 0.05) var pent_up: float = 0.0
+@export_range(0.0, 6.0, 0.05) var pent_cap: float = 1.0
 @export_range(0.0, 1.0, 0.05) var pent_set: float = 0.0
 @export_range(0, 60) var backfire: int = 0
+@export_range(0.0, 10.0, 0.1) var backfire_secs: float = 0.0
 @export_range(0.0, 1.0, 1.0) var cloud_boss: float = 0.0
 @export_range(0.0, 0.1, 0.001) var explode_big: float = 0.0
 @export_range(0.0, 0.8, 0.05) var chill_bite: float = 0.0
 @export_range(0.0, 10.0, 0.5) var pent_boss: float = 0.0
 @export_range(0.0, 2.0, 0.05) var marked: float = 0.0
-@export_range(0.0, 4.0, 0.05) var overkill: float = 0.0
+@export_range(0.0, 10.0, 0.05) var overkill: float = 0.0
 @export_range(0.0, 1.0, 0.01) var explode_pct: float = 0.0
 @export_range(20.0, 250.0, 5.0) var explode_pct_radius: float = 80.0
 @export_range(0.0, 4.0, 0.25) var lock_mult: float = 0.0
@@ -333,7 +335,7 @@ const SIMPLE := {
 	"leftovers": [], "outside_bonus": [], "simmer": [], "swap_mix": [], "molotov": [], "quick_draw": [], "swap_flow": [],
 	"still_hot": [], "inactive_regen": [], "age_bonus": ["age_cap"], "fried": [],
 	"fixated": ["fixated_cap"], "fixated_set": ["fixated_cap"], "anvil": [], "pent_up": ["pent_cap"], "pent_set": ["pent_cap"],
-	"backfire": [], "cloud_boss": [], "explode_big": [], "chill_bite": [], "pent_boss": [], "marked": [], "overkill": [], "explode_pct": ["explode_pct_radius"], "lock_mult": [], "heat_damage": [], "stack_mult": [], 
+	"backfire": [], "backfire_secs": [], "cloud_boss": [], "explode_big": [], "chill_bite": [], "pent_boss": [], "marked": [], "overkill": [], "explode_pct": ["explode_pct_radius"], "lock_mult": [], "heat_damage": [], "stack_mult": [], 
 	"fan_bonus": [], "flash_bonus": [], "flash_close": [], "gatling_mult": [], "streak_per": ["streak_cap"], "pierce": [],
 	"mix_bonus": [], "hit_burst": [], "deadeye_pause": [], "chain_bonus": [], "chain_self": [], "idle_regen": [], "dregs": [], "leftovers_cd": [], "slowed_bonus": [], "still_hot_share": [],
 	# v0.9.39

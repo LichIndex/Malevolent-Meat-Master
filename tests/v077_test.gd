@@ -24,6 +24,7 @@ func check(cond: bool, what: String) -> void:
 func _ready() -> void:
 	GameState.save_path = TEST_SAVE
 	GameState.new_game()
+	GameState.grant_named(100000)      # v0.9.88: recipes ask for named materials
 	_tuning_defaults()
 	_identity()
 	await _tabs()
@@ -95,8 +96,8 @@ func _hub() -> Node:
 func _identity() -> void:
 	var dir := String(ProjectSettings.get_setting("application/config/custom_user_dir_name"))
 	# (v0.7.8 runs these checks too)
-	check(dir in ["MalevolentMeatMaster_v077", "MalevolentMeatMaster_v078", "MalevolentMeatMaster_v079", "MalevolentMeatMaster_v0710", "MalevolentMeatMaster_v0711", "MalevolentMeatMaster_v0712", "MalevolentMeatMaster_v080", "MalevolentMeatMaster_v081", "MalevolentMeatMaster_v082", "MalevolentMeatMaster_v083", "MalevolentMeatMaster_v084", "MalevolentMeatMaster_v085", "MalevolentMeatMaster_v086", "MalevolentMeatMaster_v087", "MalevolentMeatMaster_v088", "MalevolentMeatMaster_v089", "MalevolentMeatMaster_v090", "MalevolentMeatMaster_v091", "MalevolentMeatMaster_v092", "MalevolentMeatMaster_v093", "MalevolentMeatMaster_v094", "MalevolentMeatMaster_v095", "MalevolentMeatMaster_v096", "MalevolentMeatMaster_v097", "MalevolentMeatMaster_v098", "MalevolentMeatMaster_v099", "MalevolentMeatMaster_v0910", "MalevolentMeatMaster_v0911", "MalevolentMeatMaster_v0912", "MalevolentMeatMaster_v0913", "MalevolentMeatMaster_v0914", "MalevolentMeatMaster_v0915", "MalevolentMeatMaster_v0916", "MalevolentMeatMaster_v0917", "MalevolentMeatMaster_v0918", "MalevolentMeatMaster_v0919", "MalevolentMeatMaster_v0920", "MalevolentMeatMaster_v0921", "MalevolentMeatMaster_v0922", "MalevolentMeatMaster_v0923", "MalevolentMeatMaster_v0924", "MalevolentMeatMaster_v0925", "MalevolentMeatMaster_v0926", "MalevolentMeatMaster_v0927", "MalevolentMeatMaster_v0928", "MalevolentMeatMaster_v0929", "MalevolentMeatMaster_v0930", "MalevolentMeatMaster_v0931", "MalevolentMeatMaster_v0932", "MalevolentMeatMaster_v0933", "MalevolentMeatMaster_v0934", "MalevolentMeatMaster_v0935", "MalevolentMeatMaster_v0936", "MalevolentMeatMaster_v0937", "MalevolentMeatMaster_v0938", "MalevolentMeatMaster_v0939", "MalevolentMeatMaster_v0940", "MalevolentMeatMaster_v0941", "MalevolentMeatMaster_v0942", "MalevolentMeatMaster_v0943", "MalevolentMeatMaster_v0944", "MalevolentMeatMaster_v0945", "MalevolentMeatMaster_v0946", "MalevolentMeatMaster_v0947", "MalevolentMeatMaster_v0948", "MalevolentMeatMaster_v0949", "MalevolentMeatMaster_v0950", "MalevolentMeatMaster_v0951", "MalevolentMeatMaster_v0952", "MalevolentMeatMaster_v0953", "MalevolentMeatMaster_v0954", "MalevolentMeatMaster_v0955", "MalevolentMeatMaster_v0956", "MalevolentMeatMaster_v0957", "MalevolentMeatMaster_v0958", "MalevolentMeatMaster_v0959", "MalevolentMeatMaster_v0960", "MalevolentMeatMaster_v0961", "MalevolentMeatMaster_v0962", "MalevolentMeatMaster_v0963", "MalevolentMeatMaster_v0964", "MalevolentMeatMaster_v0965", "MalevolentMeatMaster_v0966", "MalevolentMeatMaster_v0967", "MalevolentMeatMaster_v0968", "MalevolentMeatMaster_v0969", "MalevolentMeatMaster_v0970", "MalevolentMeatMaster_v0971", "MalevolentMeatMaster_v0972", "MalevolentMeatMaster_v0973", "MalevolentMeatMaster_v0974", "MalevolentMeatMaster_v0975", "MalevolentMeatMaster_v0976", "MalevolentMeatMaster_v0977", "MalevolentMeatMaster_v0978", "MalevolentMeatMaster_v0979", "MalevolentMeatMaster_v0980", "MalevolentMeatMaster_v0981", "MalevolentMeatMaster_v0982", "MalevolentMeatMaster_v0983", "MalevolentMeatMaster_v0984", "MalevolentMeatMaster_v0985", "MalevolentMeatMaster_v0986", "MalevolentMeatMaster_v0987"] and GameState.SAVE_PATH == "user://meatmaster_%s_save.json" % dir.trim_prefix("MalevolentMeatMaster_"), "this build keeps its own save folder and file")
-	check(str(GameState.OLD_SAVES[0][0]) in ["v0.7.6", "v0.7.7", "v0.7.8", "v0.7.9", "v0.7.10", "v0.7.11", "v0.7.12", "v0.8.0", "v0.8.1", "v0.8.2", "v0.8.3", "v0.8.4", "v0.8.5", "v0.8.6", "v0.8.7", "v0.8.8", "v0.8.9", "v0.9.0", "v0.9.1", "v0.9.2", "v0.9.3", "v0.9.4", "v0.9.5", "v0.9.6", "v0.9.7", "v0.9.8", "v0.9.9", "v0.9.10", "v0.9.11", "v0.9.12", "v0.9.13", "v0.9.14", "v0.9.15", "v0.9.16", "v0.9.17", "v0.9.18", "v0.9.19", "v0.9.20", "v0.9.21", "v0.9.22", "v0.9.23", "v0.9.24", "v0.9.25", "v0.9.26", "v0.9.27", "v0.9.28", "v0.9.29", "v0.9.30", "v0.9.31", "v0.9.32", "v0.9.33", "v0.9.34", "v0.9.35", "v0.9.36", "v0.9.37", "v0.9.38", "v0.9.39", "v0.9.40", "v0.9.41", "v0.9.42", "v0.9.43", "v0.9.44", "v0.9.45", "v0.9.46", "v0.9.47", "v0.9.48", "v0.9.49", "v0.9.50", "v0.9.51", "v0.9.52", "v0.9.53", "v0.9.54", "v0.9.55", "v0.9.56", "v0.9.57", "v0.9.58", "v0.9.59", "v0.9.60", "v0.9.61", "v0.9.62", "v0.9.63", "v0.9.64", "v0.9.65", "v0.9.66", "v0.9.67", "v0.9.68", "v0.9.69", "v0.9.70", "v0.9.71", "v0.9.72", "v0.9.73", "v0.9.74", "v0.9.75", "v0.9.76", "v0.9.77", "v0.9.78", "v0.9.79", "v0.9.80", "v0.9.81", "v0.9.82", "v0.9.83", "v0.9.84", "v0.9.85", "v0.9.86"] and str(GameState.OLD_SAVES[0][1]) != dir, "the newest older build's save is the first one offered for import")
+	check(dir in ["MalevolentMeatMaster_v077", "MalevolentMeatMaster_v078", "MalevolentMeatMaster_v079", "MalevolentMeatMaster_v0710", "MalevolentMeatMaster_v0711", "MalevolentMeatMaster_v0712", "MalevolentMeatMaster_v080", "MalevolentMeatMaster_v081", "MalevolentMeatMaster_v082", "MalevolentMeatMaster_v083", "MalevolentMeatMaster_v084", "MalevolentMeatMaster_v085", "MalevolentMeatMaster_v086", "MalevolentMeatMaster_v087", "MalevolentMeatMaster_v088", "MalevolentMeatMaster_v089", "MalevolentMeatMaster_v090", "MalevolentMeatMaster_v091", "MalevolentMeatMaster_v092", "MalevolentMeatMaster_v093", "MalevolentMeatMaster_v094", "MalevolentMeatMaster_v095", "MalevolentMeatMaster_v096", "MalevolentMeatMaster_v097", "MalevolentMeatMaster_v098", "MalevolentMeatMaster_v099", "MalevolentMeatMaster_v0910", "MalevolentMeatMaster_v0911", "MalevolentMeatMaster_v0912", "MalevolentMeatMaster_v0913", "MalevolentMeatMaster_v0914", "MalevolentMeatMaster_v0915", "MalevolentMeatMaster_v0916", "MalevolentMeatMaster_v0917", "MalevolentMeatMaster_v0918", "MalevolentMeatMaster_v0919", "MalevolentMeatMaster_v0920", "MalevolentMeatMaster_v0921", "MalevolentMeatMaster_v0922", "MalevolentMeatMaster_v0923", "MalevolentMeatMaster_v0924", "MalevolentMeatMaster_v0925", "MalevolentMeatMaster_v0926", "MalevolentMeatMaster_v0927", "MalevolentMeatMaster_v0928", "MalevolentMeatMaster_v0929", "MalevolentMeatMaster_v0930", "MalevolentMeatMaster_v0931", "MalevolentMeatMaster_v0932", "MalevolentMeatMaster_v0933", "MalevolentMeatMaster_v0934", "MalevolentMeatMaster_v0935", "MalevolentMeatMaster_v0936", "MalevolentMeatMaster_v0937", "MalevolentMeatMaster_v0938", "MalevolentMeatMaster_v0939", "MalevolentMeatMaster_v0940", "MalevolentMeatMaster_v0941", "MalevolentMeatMaster_v0942", "MalevolentMeatMaster_v0943", "MalevolentMeatMaster_v0944", "MalevolentMeatMaster_v0945", "MalevolentMeatMaster_v0946", "MalevolentMeatMaster_v0947", "MalevolentMeatMaster_v0948", "MalevolentMeatMaster_v0949", "MalevolentMeatMaster_v0950", "MalevolentMeatMaster_v0951", "MalevolentMeatMaster_v0952", "MalevolentMeatMaster_v0953", "MalevolentMeatMaster_v0954", "MalevolentMeatMaster_v0955", "MalevolentMeatMaster_v0956", "MalevolentMeatMaster_v0957", "MalevolentMeatMaster_v0958", "MalevolentMeatMaster_v0959", "MalevolentMeatMaster_v0960", "MalevolentMeatMaster_v0961", "MalevolentMeatMaster_v0962", "MalevolentMeatMaster_v0963", "MalevolentMeatMaster_v0964", "MalevolentMeatMaster_v0965", "MalevolentMeatMaster_v0966", "MalevolentMeatMaster_v0967", "MalevolentMeatMaster_v0968", "MalevolentMeatMaster_v0969", "MalevolentMeatMaster_v0970", "MalevolentMeatMaster_v0971", "MalevolentMeatMaster_v0972", "MalevolentMeatMaster_v0973", "MalevolentMeatMaster_v0974", "MalevolentMeatMaster_v0975", "MalevolentMeatMaster_v0976", "MalevolentMeatMaster_v0977", "MalevolentMeatMaster_v0978", "MalevolentMeatMaster_v0979", "MalevolentMeatMaster_v0980", "MalevolentMeatMaster_v0981", "MalevolentMeatMaster_v0982", "MalevolentMeatMaster_v0983", "MalevolentMeatMaster_v0984", "MalevolentMeatMaster_v0985", "MalevolentMeatMaster_v0986", "MalevolentMeatMaster_v0987", "MalevolentMeatMaster_v0988"] and GameState.SAVE_PATH == "user://meatmaster_%s_save.json" % dir.trim_prefix("MalevolentMeatMaster_"), "this build keeps its own save folder and file")
+	check(str(GameState.OLD_SAVES[0][0]) in ["v0.7.6", "v0.7.7", "v0.7.8", "v0.7.9", "v0.7.10", "v0.7.11", "v0.7.12", "v0.8.0", "v0.8.1", "v0.8.2", "v0.8.3", "v0.8.4", "v0.8.5", "v0.8.6", "v0.8.7", "v0.8.8", "v0.8.9", "v0.9.0", "v0.9.1", "v0.9.2", "v0.9.3", "v0.9.4", "v0.9.5", "v0.9.6", "v0.9.7", "v0.9.8", "v0.9.9", "v0.9.10", "v0.9.11", "v0.9.12", "v0.9.13", "v0.9.14", "v0.9.15", "v0.9.16", "v0.9.17", "v0.9.18", "v0.9.19", "v0.9.20", "v0.9.21", "v0.9.22", "v0.9.23", "v0.9.24", "v0.9.25", "v0.9.26", "v0.9.27", "v0.9.28", "v0.9.29", "v0.9.30", "v0.9.31", "v0.9.32", "v0.9.33", "v0.9.34", "v0.9.35", "v0.9.36", "v0.9.37", "v0.9.38", "v0.9.39", "v0.9.40", "v0.9.41", "v0.9.42", "v0.9.43", "v0.9.44", "v0.9.45", "v0.9.46", "v0.9.47", "v0.9.48", "v0.9.49", "v0.9.50", "v0.9.51", "v0.9.52", "v0.9.53", "v0.9.54", "v0.9.55", "v0.9.56", "v0.9.57", "v0.9.58", "v0.9.59", "v0.9.60", "v0.9.61", "v0.9.62", "v0.9.63", "v0.9.64", "v0.9.65", "v0.9.66", "v0.9.67", "v0.9.68", "v0.9.69", "v0.9.70", "v0.9.71", "v0.9.72", "v0.9.73", "v0.9.74", "v0.9.75", "v0.9.76", "v0.9.77", "v0.9.78", "v0.9.79", "v0.9.80", "v0.9.81", "v0.9.82", "v0.9.83", "v0.9.84", "v0.9.85", "v0.9.86", "v0.9.87"] and str(GameState.OLD_SAVES[0][1]) != dir, "the newest older build's save is the first one offered for import")
 	check(Wiki._version() == "v" + dir.trim_prefix("MalevolentMeatMaster_v").insert(1, ".").insert(3, "."), "the guide is for this build")
 
 
@@ -130,6 +131,7 @@ func _tabs() -> void:
 func _craft_tab() -> void:
 	var G := GameState
 	G.new_game()
+	G.grant_named(100000)      # v0.9.88: recipes ask for named materials
 	G.cash = 999999
 	for m in G.mats:
 		G.mats[m] = 9999.0
@@ -171,6 +173,7 @@ func _craft_tab() -> void:
 func _refine_tab() -> void:
 	var G := GameState
 	G.new_game()
+	G.grant_named(100000)      # v0.9.88: recipes ask for named materials
 	G.cash = 999999
 	var a := G.make_item(ItemDB.lane_part("lance", 3), 3, [{"id": "sticky", "value": 0.2}], "spread")
 	var b := G.make_item(ItemDB.lane_part("fan", 2), 1, [], "")
@@ -319,6 +322,7 @@ func _waves() -> void:
 func _wave_run() -> void:
 	var G := GameState
 	G.new_game()
+	G.grant_named(100000)      # v0.9.88: recipes ask for named materials
 	G.prepare_run()
 	var run: RunController = load("res://scenes/run.tscn").instantiate()
 	add_child(run)
@@ -378,6 +382,7 @@ func _wave_run() -> void:
 func _crew_waves() -> void:
 	var G := GameState
 	G.new_game()
+	G.grant_named(100000)      # v0.9.88: recipes ask for named materials
 	var k_old := Balance.CREW_KILLS_PER_MIN * 60.0 * G.crew_pace(12.0, 12.0)
 	var k := G.crew_trip_kills(12.0, 12.0, 60)
 	check(absf(float(k) - k_old * Balance.CREW_TRIP_PACE[Balance.CREW_TRIP_MINUTES.find(60)] * Balance.crew_share(12.0)) < 2.0, "a crew trip meets the same fewer mutants (%d kills)" % k)
@@ -394,6 +399,7 @@ func _crew_waves() -> void:
 func _reputation() -> void:
 	var G := GameState
 	G.new_game()
+	G.grant_named(100000)      # v0.9.88: recipes ask for named materials
 	G.bank_run({"extracted": true, "threat": 12, "time": 360.0, "kills": 900, "rep_weight": 1500.0, "dest": "rust_flats", "raw": {}, "mats": {}, "ingredients": {}, "salvage": []})
 	check(is_equal_approx(float(G.rep["rust"]), 1500.0 * Balance.REP_PER_KILL) and is_equal_approx(float(G.last_run.get("rep_gain", 0.0)), 45.0), "getting out of the Rust Flats earns the Rust Barons %s a kill (+45)" % str(Balance.REP_PER_KILL))
 	check(Market.rep_level("rust") == 1, "which opens level 1 (the Sewer Delta road)")
@@ -407,6 +413,7 @@ func _reputation() -> void:
 	check(runs_to_max <= 20.0, "a late run earns about %d, so ~%d of them (8 min each) max all three factions in well under 4 hours" % [int(per_run), int(runs_to_max)])
 	# the crew
 	G.new_game()
+	G.grant_named(100000)      # v0.9.88: recipes ask for named materials
 	var e := {"id": 1, "name": "Ash", "coat": "long", "equipped": {}, "tanks": [], "trip": {"dest": "glow_crater", "threat": 10, "minutes": 60, "kills": 400,
 		"odds": 1.0, "seed": 5, "start": G.now() - 3600.0, "end": G.now()}, "trips": 0, "kills": 0}
 	G.crew.append(e)
@@ -414,6 +421,7 @@ func _reputation() -> void:
 	check(float(G.rep["glow"]) > 400.0 * Balance.REP_PER_KILL * Balance.CREW_REP_SHARE, "a crew trip earns half as much at its turf (%.1f)" % float(G.rep["glow"]))
 	# the BALANCE menu's rate
 	G.new_game()
+	G.grant_named(100000)      # v0.9.88: recipes ask for named materials
 	Tuning.set_value("rep", 2.0)
 	G._add_rep("sewer", 10.0)
 	check(is_equal_approx(float(G.rep["sewer"]), 20.0), "the reputation rate scales every gain")
@@ -424,6 +432,7 @@ func _reputation() -> void:
 func _glut() -> void:
 	var G := GameState
 	G.new_game()
+	G.grant_named(100000)      # v0.9.88: recipes ask for named materials
 	G.upgrades["counter"] = 10
 	G.parked = "outskirts"
 	var lot := {"cut": "ribs", "qty": 4500, "value": 10.0, "fresh": 1.0, "taste": [4.0, 1.0, 3.0], "value_mult": 1.0, "recipe": "basic_rub"}
@@ -440,6 +449,7 @@ func _glut() -> void:
 func _start_dial() -> void:
 	var G := GameState
 	G.new_game()
+	G.grant_named(100000)      # v0.9.88: recipes ask for named materials
 	G.best_threat_at["rust_flats"] = 20
 	G.stats["best_threat"] = 20
 	check(G.start_dial_max("rust_flats") == 20 - int(Balance.START_THREAT_GAP) and G.start_dial_max("outskirts") == 0, "START THREAT reaches your best there minus %d (%d at a best of 20; v0.9.25: the gap was 7)" % [int(Balance.START_THREAT_GAP), 20 - int(Balance.START_THREAT_GAP)])
@@ -486,6 +496,7 @@ func _start_dial() -> void:
 func _eightball() -> void:
 	var G := GameState
 	G.new_game()
+	G.grant_named(100000)      # v0.9.88: recipes ask for named materials
 	G.stats["best_threat"] = 12
 	G.upgrades["engine"] = 1
 	G.rep["rust"] = 300.0
@@ -585,6 +596,7 @@ func _balance() -> void:
 		"its numbers reach the game")
 	check(Tuning.text().contains("waves a minute 12") and Tuning.text().contains("enemy toughness x2.00"), "and read back as text (%s)" % Tuning.text())
 	G.new_game()
+	G.grant_named(100000)      # v0.9.88: recipes ask for named materials
 	var p := G.kit_power(G.compute_loadout())
 	Tuning.set_value("tough", 1.0)
 	var h1 := G.hold_for_power(p, "rust_flats")
@@ -615,6 +627,7 @@ func _balance() -> void:
 	Tuning.reset_all()
 	# crafting costs
 	G.new_game()
+	G.grant_named(100000)      # v0.9.88: recipes ask for named materials
 	var base := ItemDB.lane_part("lance", 2)
 	var c0 := G.craft_cost(base)
 	Tuning.set_value("craft_cash", 2.0)

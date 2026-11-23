@@ -582,7 +582,8 @@ const BACKFIRE_CD := 3.0
 var _backfire_cd := 0.0
 var boss_about := false             # v0.9.70: the run says when a boss is on the field (Pent-Up)
 func _try_backfire() -> void:
-	var bf := int(mech("backfire"))
+	# v0.9.88 (Follow-up Survey M3): by the gun's flow as well (backfire_secs), so the blast grows with the kit
+	var bf := int(mech("backfire")) + int(round(mech("backfire_secs") * flow))
 	if bf > 0 and _backfire_cd <= 0.0 and heat >= heat_cap * BACKFIRE_HEAT:
 		_backfire_cd = BACKFIRE_CD
 		burst.emit(bf, 200.0)              # (200 marks Backfire: it lands on every mutant in the cone)

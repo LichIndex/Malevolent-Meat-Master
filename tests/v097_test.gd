@@ -75,10 +75,10 @@ func _toasted(part: String) -> bool:
 
 func _identity() -> void:
 	var dir := String(ProjectSettings.get_setting("application/config/custom_user_dir_name"))
-	check(dir in ["MalevolentMeatMaster_v097", "MalevolentMeatMaster_v098", "MalevolentMeatMaster_v099", "MalevolentMeatMaster_v0910", "MalevolentMeatMaster_v0911", "MalevolentMeatMaster_v0912", "MalevolentMeatMaster_v0913", "MalevolentMeatMaster_v0914", "MalevolentMeatMaster_v0915", "MalevolentMeatMaster_v0916", "MalevolentMeatMaster_v0917", "MalevolentMeatMaster_v0918", "MalevolentMeatMaster_v0919", "MalevolentMeatMaster_v0920", "MalevolentMeatMaster_v0921", "MalevolentMeatMaster_v0922", "MalevolentMeatMaster_v0923", "MalevolentMeatMaster_v0924", "MalevolentMeatMaster_v0925", "MalevolentMeatMaster_v0926", "MalevolentMeatMaster_v0927", "MalevolentMeatMaster_v0928", "MalevolentMeatMaster_v0929", "MalevolentMeatMaster_v0930", "MalevolentMeatMaster_v0931", "MalevolentMeatMaster_v0932", "MalevolentMeatMaster_v0933", "MalevolentMeatMaster_v0934", "MalevolentMeatMaster_v0935", "MalevolentMeatMaster_v0936", "MalevolentMeatMaster_v0937", "MalevolentMeatMaster_v0938", "MalevolentMeatMaster_v0939", "MalevolentMeatMaster_v0940", "MalevolentMeatMaster_v0941", "MalevolentMeatMaster_v0942", "MalevolentMeatMaster_v0943", "MalevolentMeatMaster_v0944", "MalevolentMeatMaster_v0945", "MalevolentMeatMaster_v0946", "MalevolentMeatMaster_v0947", "MalevolentMeatMaster_v0948", "MalevolentMeatMaster_v0949", "MalevolentMeatMaster_v0950", "MalevolentMeatMaster_v0951", "MalevolentMeatMaster_v0952", "MalevolentMeatMaster_v0953", "MalevolentMeatMaster_v0954", "MalevolentMeatMaster_v0955", "MalevolentMeatMaster_v0956", "MalevolentMeatMaster_v0957", "MalevolentMeatMaster_v0958", "MalevolentMeatMaster_v0959", "MalevolentMeatMaster_v0960", "MalevolentMeatMaster_v0961", "MalevolentMeatMaster_v0962", "MalevolentMeatMaster_v0963", "MalevolentMeatMaster_v0964", "MalevolentMeatMaster_v0965", "MalevolentMeatMaster_v0966", "MalevolentMeatMaster_v0967", "MalevolentMeatMaster_v0968", "MalevolentMeatMaster_v0969", "MalevolentMeatMaster_v0970", "MalevolentMeatMaster_v0971", "MalevolentMeatMaster_v0972", "MalevolentMeatMaster_v0973", "MalevolentMeatMaster_v0974", "MalevolentMeatMaster_v0975", "MalevolentMeatMaster_v0976", "MalevolentMeatMaster_v0977", "MalevolentMeatMaster_v0978", "MalevolentMeatMaster_v0979", "MalevolentMeatMaster_v0980", "MalevolentMeatMaster_v0981", "MalevolentMeatMaster_v0982", "MalevolentMeatMaster_v0983", "MalevolentMeatMaster_v0984", "MalevolentMeatMaster_v0985", "MalevolentMeatMaster_v0986", "MalevolentMeatMaster_v0987"] and GameState.SAVE_PATH == "user://meatmaster_%s_save.json" % dir.trim_prefix("MalevolentMeatMaster_"), "this build keeps its own save folder and file")
+	check(dir in ["MalevolentMeatMaster_v097", "MalevolentMeatMaster_v098", "MalevolentMeatMaster_v099", "MalevolentMeatMaster_v0910", "MalevolentMeatMaster_v0911", "MalevolentMeatMaster_v0912", "MalevolentMeatMaster_v0913", "MalevolentMeatMaster_v0914", "MalevolentMeatMaster_v0915", "MalevolentMeatMaster_v0916", "MalevolentMeatMaster_v0917", "MalevolentMeatMaster_v0918", "MalevolentMeatMaster_v0919", "MalevolentMeatMaster_v0920", "MalevolentMeatMaster_v0921", "MalevolentMeatMaster_v0922", "MalevolentMeatMaster_v0923", "MalevolentMeatMaster_v0924", "MalevolentMeatMaster_v0925", "MalevolentMeatMaster_v0926", "MalevolentMeatMaster_v0927", "MalevolentMeatMaster_v0928", "MalevolentMeatMaster_v0929", "MalevolentMeatMaster_v0930", "MalevolentMeatMaster_v0931", "MalevolentMeatMaster_v0932", "MalevolentMeatMaster_v0933", "MalevolentMeatMaster_v0934", "MalevolentMeatMaster_v0935", "MalevolentMeatMaster_v0936", "MalevolentMeatMaster_v0937", "MalevolentMeatMaster_v0938", "MalevolentMeatMaster_v0939", "MalevolentMeatMaster_v0940", "MalevolentMeatMaster_v0941", "MalevolentMeatMaster_v0942", "MalevolentMeatMaster_v0943", "MalevolentMeatMaster_v0944", "MalevolentMeatMaster_v0945", "MalevolentMeatMaster_v0946", "MalevolentMeatMaster_v0947", "MalevolentMeatMaster_v0948", "MalevolentMeatMaster_v0949", "MalevolentMeatMaster_v0950", "MalevolentMeatMaster_v0951", "MalevolentMeatMaster_v0952", "MalevolentMeatMaster_v0953", "MalevolentMeatMaster_v0954", "MalevolentMeatMaster_v0955", "MalevolentMeatMaster_v0956", "MalevolentMeatMaster_v0957", "MalevolentMeatMaster_v0958", "MalevolentMeatMaster_v0959", "MalevolentMeatMaster_v0960", "MalevolentMeatMaster_v0961", "MalevolentMeatMaster_v0962", "MalevolentMeatMaster_v0963", "MalevolentMeatMaster_v0964", "MalevolentMeatMaster_v0965", "MalevolentMeatMaster_v0966", "MalevolentMeatMaster_v0967", "MalevolentMeatMaster_v0968", "MalevolentMeatMaster_v0969", "MalevolentMeatMaster_v0970", "MalevolentMeatMaster_v0971", "MalevolentMeatMaster_v0972", "MalevolentMeatMaster_v0973", "MalevolentMeatMaster_v0974", "MalevolentMeatMaster_v0975", "MalevolentMeatMaster_v0976", "MalevolentMeatMaster_v0977", "MalevolentMeatMaster_v0978", "MalevolentMeatMaster_v0979", "MalevolentMeatMaster_v0980", "MalevolentMeatMaster_v0981", "MalevolentMeatMaster_v0982", "MalevolentMeatMaster_v0983", "MalevolentMeatMaster_v0984", "MalevolentMeatMaster_v0985", "MalevolentMeatMaster_v0986", "MalevolentMeatMaster_v0987", "MalevolentMeatMaster_v0988"] and GameState.SAVE_PATH == "user://meatmaster_%s_save.json" % dir.trim_prefix("MalevolentMeatMaster_"), "this build keeps its own save folder and file")
 	var e: Array = GameState.OLD_SAVES[GameState.OLD_SAVES.find_custom(func(x): return str(x[0]) == "v0.9.6")]
-	check(str(GameState.OLD_SAVES[0][0]) in ["v0.9.6", "v0.9.7", "v0.9.8", "v0.9.9", "v0.9.10", "v0.9.11", "v0.9.12", "v0.9.13", "v0.9.14", "v0.9.15", "v0.9.16", "v0.9.17", "v0.9.18", "v0.9.19", "v0.9.20", "v0.9.21", "v0.9.22", "v0.9.23", "v0.9.24", "v0.9.25", "v0.9.26", "v0.9.27", "v0.9.28", "v0.9.29", "v0.9.30", "v0.9.31", "v0.9.32", "v0.9.33", "v0.9.34", "v0.9.35", "v0.9.36", "v0.9.37", "v0.9.38", "v0.9.39", "v0.9.40", "v0.9.41", "v0.9.42", "v0.9.43", "v0.9.44", "v0.9.45", "v0.9.46", "v0.9.47", "v0.9.48", "v0.9.49", "v0.9.50", "v0.9.51", "v0.9.52", "v0.9.53", "v0.9.54", "v0.9.55", "v0.9.56", "v0.9.57", "v0.9.58", "v0.9.59", "v0.9.60", "v0.9.61", "v0.9.62", "v0.9.63", "v0.9.64", "v0.9.65", "v0.9.66", "v0.9.67", "v0.9.68", "v0.9.69", "v0.9.70", "v0.9.71", "v0.9.72", "v0.9.73", "v0.9.74", "v0.9.75", "v0.9.76", "v0.9.77", "v0.9.78", "v0.9.79", "v0.9.80", "v0.9.81", "v0.9.82", "v0.9.83", "v0.9.84", "v0.9.85", "v0.9.86"] and str(e[2]) == "meatmaster_v096_save.json" and e.size() == 5 and int(e[4]) == 3, "a v0.9.6 save is offered, slot by slot")
-	check(Wiki._version() in ["v0.9.7", "v0.9.8", "v0.9.9", "v0.9.10", "v0.9.11", "v0.9.12", "v0.9.13", "v0.9.14", "v0.9.15", "v0.9.16", "v0.9.17", "v0.9.18", "v0.9.19", "v0.9.20", "v0.9.21", "v0.9.22", "v0.9.23", "v0.9.24", "v0.9.25", "v0.9.26", "v0.9.27", "v0.9.28", "v0.9.29", "v0.9.30", "v0.9.31", "v0.9.32", "v0.9.33", "v0.9.34", "v0.9.35", "v0.9.36", "v0.9.37", "v0.9.38", "v0.9.39", "v0.9.40", "v0.9.41", "v0.9.42", "v0.9.43", "v0.9.44", "v0.9.45", "v0.9.46", "v0.9.47", "v0.9.48", "v0.9.49", "v0.9.50", "v0.9.51", "v0.9.52", "v0.9.53", "v0.9.54", "v0.9.55", "v0.9.56", "v0.9.57", "v0.9.58", "v0.9.59", "v0.9.60", "v0.9.61", "v0.9.62", "v0.9.63", "v0.9.64", "v0.9.65", "v0.9.66", "v0.9.67", "v0.9.68", "v0.9.69", "v0.9.70", "v0.9.71", "v0.9.72", "v0.9.73", "v0.9.74", "v0.9.75", "v0.9.76", "v0.9.77", "v0.9.78", "v0.9.79", "v0.9.80", "v0.9.81", "v0.9.82", "v0.9.83", "v0.9.84", "v0.9.85", "v0.9.86", "v0.9.87"], "the guide is for this build")
+	check(str(GameState.OLD_SAVES[0][0]) in ["v0.9.6", "v0.9.7", "v0.9.8", "v0.9.9", "v0.9.10", "v0.9.11", "v0.9.12", "v0.9.13", "v0.9.14", "v0.9.15", "v0.9.16", "v0.9.17", "v0.9.18", "v0.9.19", "v0.9.20", "v0.9.21", "v0.9.22", "v0.9.23", "v0.9.24", "v0.9.25", "v0.9.26", "v0.9.27", "v0.9.28", "v0.9.29", "v0.9.30", "v0.9.31", "v0.9.32", "v0.9.33", "v0.9.34", "v0.9.35", "v0.9.36", "v0.9.37", "v0.9.38", "v0.9.39", "v0.9.40", "v0.9.41", "v0.9.42", "v0.9.43", "v0.9.44", "v0.9.45", "v0.9.46", "v0.9.47", "v0.9.48", "v0.9.49", "v0.9.50", "v0.9.51", "v0.9.52", "v0.9.53", "v0.9.54", "v0.9.55", "v0.9.56", "v0.9.57", "v0.9.58", "v0.9.59", "v0.9.60", "v0.9.61", "v0.9.62", "v0.9.63", "v0.9.64", "v0.9.65", "v0.9.66", "v0.9.67", "v0.9.68", "v0.9.69", "v0.9.70", "v0.9.71", "v0.9.72", "v0.9.73", "v0.9.74", "v0.9.75", "v0.9.76", "v0.9.77", "v0.9.78", "v0.9.79", "v0.9.80", "v0.9.81", "v0.9.82", "v0.9.83", "v0.9.84", "v0.9.85", "v0.9.86", "v0.9.87"] and str(e[2]) == "meatmaster_v096_save.json" and e.size() == 5 and int(e[4]) == 3, "a v0.9.6 save is offered, slot by slot")
+	check(Wiki._version() in ["v0.9.7", "v0.9.8", "v0.9.9", "v0.9.10", "v0.9.11", "v0.9.12", "v0.9.13", "v0.9.14", "v0.9.15", "v0.9.16", "v0.9.17", "v0.9.18", "v0.9.19", "v0.9.20", "v0.9.21", "v0.9.22", "v0.9.23", "v0.9.24", "v0.9.25", "v0.9.26", "v0.9.27", "v0.9.28", "v0.9.29", "v0.9.30", "v0.9.31", "v0.9.32", "v0.9.33", "v0.9.34", "v0.9.35", "v0.9.36", "v0.9.37", "v0.9.38", "v0.9.39", "v0.9.40", "v0.9.41", "v0.9.42", "v0.9.43", "v0.9.44", "v0.9.45", "v0.9.46", "v0.9.47", "v0.9.48", "v0.9.49", "v0.9.50", "v0.9.51", "v0.9.52", "v0.9.53", "v0.9.54", "v0.9.55", "v0.9.56", "v0.9.57", "v0.9.58", "v0.9.59", "v0.9.60", "v0.9.61", "v0.9.62", "v0.9.63", "v0.9.64", "v0.9.65", "v0.9.66", "v0.9.67", "v0.9.68", "v0.9.69", "v0.9.70", "v0.9.71", "v0.9.72", "v0.9.73", "v0.9.74", "v0.9.75", "v0.9.76", "v0.9.77", "v0.9.78", "v0.9.79", "v0.9.80", "v0.9.81", "v0.9.82", "v0.9.83", "v0.9.84", "v0.9.85", "v0.9.86", "v0.9.87", "v0.9.88"], "the guide is for this build")
 	var mm := (load("res://scenes/main_menu.tscn") as PackedScene).instantiate()
 	check((mm.get_node("Footer") as Label).text.begins_with(Wiki._version()), "the main menu says this build")
 	mm.free()
@@ -88,6 +88,7 @@ func _identity() -> void:
 func _no_tank_mods() -> void:
 	var G := GameState
 	G.new_game()
+	G.grant_named(100000)      # v0.9.88: recipes ask for named materials
 	check(not ItemDB.SLOT_NAMES.has("tankmod") and ItemDB.lanes_for_slot("tankmod").is_empty() and not ItemDB.STARTER_IDS.has("tankmod_jug"), "no tank-mod slot, lanes or starter")
 	check(not ItemDB.PARTS.keys().any(func(b): return String(ItemDB.PARTS[b].get("slot", "")) == "tankmod"), "no tank-mod parts")
 	check(not ItemDB.KEYSTONES.has("shoggoth_bladder") and ItemDB.KEYSTONES.size() == 7, "no Shoggoth Bladder (7 keystones)")
@@ -100,6 +101,7 @@ func _no_tank_mods() -> void:
 func _chassis_capacity() -> void:
 	var G := GameState
 	G.new_game()
+	G.grant_named(100000)      # v0.9.88: recipes ask for named materials
 	var cap0: float = G.compute_loadout()["tanks"][0]["capacity"]
 	check(is_zero_approx(float(G.compute_loadout()["rack_capacity"])), "the starter strap adds no capacity")
 	var ch := _give("chassis_saddle_t4", 2)
@@ -113,6 +115,7 @@ func _chassis_capacity() -> void:
 func _old_save() -> void:
 	var G := GameState
 	G.new_game()
+	G.grant_named(100000)      # v0.9.88: recipes ask for named materials
 	G.save_game()
 	var d: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(TEST_SAVE))
 	var nu := int(d["next_uid"])
@@ -164,6 +167,7 @@ func _no_library() -> void:
 func _craft_what_i_can() -> void:
 	var G := GameState
 	G.new_game()
+	G.grant_named(100000)      # v0.9.88: recipes ask for named materials
 	G.stats["best_threat"] = 30
 	G.cash = 10000000
 	G.upgrades["shed"] = 18
@@ -180,13 +184,14 @@ func _craft_what_i_can() -> void:
 	var n0 := G.stash.size()
 	var made := G.craft_for_ad(ad)
 	check(made.size() > G.EIGHTBALL_CRAFTS_PER_GO and G.stash.size() > n0, "CRAFT WHAT I CAN makes all of it at once (%d things)" % made.size())
-	check(G.craft_for_ad_steps(ad) < steps, "and leaves less to do (%d)" % G.craft_for_ad_steps(ad))
+	check(G.eightball_craft_plan(ad).all(func(st): return String(st["kind"]) in ["raise", "mutate"]), "and what is left is raising what it built (v0.9.88: %d steps)" % G.craft_for_ad_steps(ad))
 
 
 # ----------------------------------------------------------------------- blocked changes
 func _blocked() -> void:
 	var G := GameState
 	G.new_game()
+	G.grant_named(100000)      # v0.9.88: recipes ask for named materials
 	_toasts.clear()
 	G.equip(987654)
 	check(_toasted("that part is gone"), "equipping a part that's gone says so")
@@ -212,6 +217,7 @@ func _blocked() -> void:
 func _held() -> void:
 	var G := GameState
 	G.new_game()
+	G.grant_named(100000)      # v0.9.88: recipes ask for named materials
 	G.stats["best_threat"] = 30
 	G.cash = 100000
 	var ad := BuildAds.get_ad("grease_bomber")
@@ -236,6 +242,7 @@ func _held() -> void:
 func _cats() -> void:
 	var G := GameState
 	G.new_game()
+	G.grant_named(100000)      # v0.9.88: recipes ask for named materials
 	check(WorldDB.CATS.has("hoarder") and WorldDB.CATS.has("eldritch") and WorldDB.CREW_PERKS.has("hoarder") and WorldDB.CREW_PERKS.has("eldritch"), "two new cats, with knacks")
 	check(ResourceLoader.exists("res://assets/sprites/cats/cat_hoarder.png") and ResourceLoader.exists("res://assets/sprites/cats/cat_eldritch.png") and Art.def("cat_eldritch").size() > 0, "and their pictures")
 	check(float(WorldDB.CATS["eldritch"]["weight"]) < float(WorldDB.CATS["radiant"]["weight"]), "the Eldritch cat is the rarest")
@@ -250,14 +257,16 @@ func _cats() -> void:
 	check(r["kind"] == "exomat" and em1 - em0 == int(r["amount"]) and int(r["amount"]) >= Balance.CAT_EXO_MIN, "a Spirit cat (the Hoarder) brings %s" % r["text"])
 	G.cat_queue = ["eldritch"]
 	var n := G.stash.size()
-	r = G.high_five("keystone")
-	check(r["kind"] == "keystone" and G.stash.size() == n + 1 and ItemDB.part_def(String(G.stash[-1]["base"])).has("keystone"), "an Eldritch cat brings a keystone (%s)" % r.get("text", ""))
-	check(G.cat_reward_name("hoarder") == "EXOTIC MATERIAL / A PART" and G.cat_reward_name("eldritch") == "PICK OF THREE", "the counter names what they bring")
+	var ich0 := G.named_count(RecipeDB.RARE)
+	r = G.high_five("ichor")                    # (v0.9.88: it offers trophies, exotic material or Black Ichor; a keystone is built)
+	check(r["kind"] == "named" and G.stash.size() == n and G.named_count(RecipeDB.RARE) == ich0 + 1, "a Cinder cat (the Eldritch) brings Black Ichor, and no part (%s)" % r.get("text", ""))
+	check(G.cat_reward_name("hoarder") == "EXOTIC MATERIAL / A TROPHY" and G.cat_reward_name("eldritch") == "PICK OF THREE", "the counter names what they bring")
 
 
 func _machine() -> void:
 	var G := GameState
 	G.new_game()
+	G.grant_named(100000)      # v0.9.88: recipes ask for named materials
 	var fived := []
 	var cb := func(res): fived.append(res)
 	G.cat_fived.connect(cb)
@@ -270,7 +279,7 @@ func _machine() -> void:
 	G.cat_acc = 0.0
 	G.five_acc = 0.0
 	G._tick_systems(G.cat_interval() / Balance.FIVE_MACHINE_RATE + 0.01, G.now())
-	check(fived.size() == 1 and bool(fived[0].get("machine", false)) and String(fived[0]["kind"]) in ["cash", "boost"], "the machine high-fives one cat per two that arrive (%d)" % fived.size())
+	check(fived.size() == 1 and bool(fived[0].get("machine", false)) and String(fived[0]["kind"]) in ["cash", "boost", "named"], "the machine high-fives one cat per two that arrive (%d)" % fived.size())      # (v0.9.88: a Persian can bring Drudge Knuckle)
 	G.set_five_machine(false)
 	check(G.five_on and G.five_machine_running(), "v0.9.29: it has no off switch (the coats it stops at are its setting)")
 	G.save_game()
@@ -284,6 +293,7 @@ func _machine() -> void:
 func _loadout_filters() -> void:
 	var G := GameState
 	G.new_game()
+	G.grant_named(100000)      # v0.9.88: recipes ask for named materials
 	var hub = load("res://scenes/hub.tscn").instantiate()
 	add_child(hub)
 	await _frames(4)
@@ -309,6 +319,7 @@ func _loadout_filters() -> void:
 func _editor() -> void:
 	var G := GameState
 	G.new_game()
+	G.grant_named(100000)      # v0.9.88: recipes ask for named materials
 	var tab := ShowroomTab.new()
 	tab.size = Vector2(1000, 600)
 	add_child(tab)
@@ -346,6 +357,7 @@ func _editor() -> void:
 func _set_rows() -> void:
 	var G := GameState
 	G.new_game()
+	G.grant_named(100000)      # v0.9.88: recipes ask for named materials
 	var hub = load("res://scenes/hub.tscn").instantiate()
 	add_child(hub)
 	await _frames(4)

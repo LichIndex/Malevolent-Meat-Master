@@ -1,0 +1,1759 @@
+{
+	"behaviors": {
+		"anvil": {
+			"kind": "behavior",
+			"name": "Anvil"
+		},
+		"backfire": {
+			"kind": "behavior",
+			"name": "Backfire"
+		},
+		"chill": {
+			"kind": "behavior",
+			"name": "Chilling"
+		},
+		"cull": {
+			"kind": "behavior",
+			"name": "Culling"
+		},
+		"deadeye": {
+			"kind": "behavior",
+			"name": "Deadeye"
+		},
+		"dregs": {
+			"kind": "behavior",
+			"name": "Dregs"
+		},
+		"fixated": {
+			"kind": "behavior",
+			"name": "Fixated"
+		},
+		"marked": {
+			"kind": "behavior",
+			"name": "Marked"
+		},
+		"opportunist": {
+			"kind": "behavior",
+			"name": "Opportunist"
+		},
+		"overkill": {
+			"kind": "behavior",
+			"name": "Overkill"
+		},
+		"pent_up": {
+			"kind": "behavior",
+			"name": "Pent-Up"
+		},
+		"primed": {
+			"kind": "behavior",
+			"name": "Primed"
+		},
+		"spread": {
+			"kind": "behavior",
+			"name": "Spreading"
+		},
+		"steady": {
+			"kind": "behavior",
+			"name": "Steady Aim"
+		},
+		"toxic": {
+			"kind": "behavior",
+			"name": "Toxic"
+		},
+		"volatile": {
+			"kind": "behavior",
+			"name": "Volatile"
+		}
+	},
+	"exo_mats": {
+		"exo_amber": {
+			"color": "a8c84a",
+			"dest": "fungal_bog",
+			"fuel": "fuel_napalm",
+			"name": "Napalm Amber"
+		},
+		"exo_copper": {
+			"color": "d89058",
+			"dest": "scrap_mountain",
+			"fuel": "fuel_hooch",
+			"name": "Still Copper"
+		},
+		"exo_crackling": {
+			"color": "ffb347",
+			"dest": "food_court",
+			"fuel": "fuel_fryer",
+			"name": "Crackling"
+		},
+		"exo_crystal": {
+			"color": "4fe0ff",
+			"dest": "static_fields",
+			"fuel": "fuel_ion",
+			"name": "Ion Crystal"
+		},
+		"exo_isotope": {
+			"color": "b6ff3a",
+			"dest": "neon_strip",
+			"fuel": "fuel_rad",
+			"name": "Isotope Seed"
+		},
+		"exo_slag": {
+			"color": "ff7a3a",
+			"dest": "smelter_pits",
+			"fuel": "fuel_thermite",
+			"name": "Slag Heart"
+		},
+		"exo_tallow": {
+			"color": "f0d090",
+			"dest": "bloat_marsh",
+			"fuel": "fuel_lard",
+			"name": "Tallow Brick"
+		}
+	},
+	"exotics": {},
+	"factions": {
+		"choir": {
+			"name": "Reactor Choir"
+		},
+		"glow": {
+			"name": "Glow Cult"
+		},
+		"gluttons": {
+			"name": "Gluttons' Court"
+		},
+		"hagglers": {
+			"name": "Bazaar Hagglers"
+		},
+		"ironsides": {
+			"name": "The Ironsides"
+		},
+		"mallrats": {
+			"name": "Mallrat Gangs"
+		},
+		"neon": {
+			"name": "Neon Saints"
+		},
+		"ranchers": {
+			"name": "Meat Ranchers"
+		},
+		"reels": {
+			"name": "Reel Cult"
+		},
+		"rust": {
+			"name": "Rust Barons"
+		},
+		"sewer": {
+			"name": "Sewer Kings"
+		},
+		"slaggers": {
+			"name": "Slag Brothers"
+		},
+		"spores": {
+			"name": "Spore Mothers"
+		},
+		"storm": {
+			"name": "Storm Callers"
+		},
+		"tinkers": {
+			"name": "Tin Monks"
+		}
+	},
+	"keystones": {
+		"can_opener": {
+			"feeds": [
+				"Brawler",
+				"Lancer"
+			],
+			"name": "Can Opener",
+			"slot": "line"
+		},
+		"double_distill": {
+			"feeds": [
+				"Lancer",
+				"Furnace"
+			],
+			"name": "Double Distill",
+			"slot": "filter"
+		},
+		"feeding_frenzy": {
+			"feeds": [
+				"Brawler"
+			],
+			"name": "Feeding Frenzy",
+			"slot": "nozzle"
+		},
+		"fever_grip": {
+			"feeds": [
+				"Furnace"
+			],
+			"name": "Fever Grip",
+			"slot": "shroud"
+		},
+		"flashpoint": {
+			"feeds": [
+				"Lancer",
+				"Brawler"
+			],
+			"name": "Flashpoint",
+			"slot": "igniter"
+		},
+		"gatling_drum": {
+			"feeds": [
+				"Juggler"
+			],
+			"name": "Gatling Drum",
+			"slot": "chassis"
+		},
+		"reaction_chamber": {
+			"feeds": [
+				"Juggler",
+				"Lancer"
+			],
+			"name": "Reaction Chamber",
+			"slot": "pump"
+		}
+	},
+	"lanes": {
+		"accumulator": {
+			"name": "Accumulator",
+			"slot": "pump"
+		},
+		"bloom": {
+			"name": "Bloom",
+			"slot": "nozzle"
+		},
+		"booster": {
+			"name": "Booster",
+			"slot": "pump"
+		},
+		"capillary": {
+			"name": "Capillary",
+			"slot": "line"
+		},
+		"carousel": {
+			"name": "Carousel",
+			"slot": "chassis"
+		},
+		"catalyst": {
+			"name": "Catalyst",
+			"slot": "filter"
+		},
+		"distiller": {
+			"name": "Distiller",
+			"slot": "filter"
+		},
+		"fan": {
+			"name": "Fan",
+			"slot": "nozzle"
+		},
+		"flash": {
+			"name": "Flash",
+			"slot": "igniter"
+		},
+		"gusher": {
+			"name": "Gusher",
+			"slot": "line"
+		},
+		"heatsink": {
+			"name": "Heatsink",
+			"slot": "shroud"
+		},
+		"insulated": {
+			"name": "Insulated",
+			"slot": "shroud"
+		},
+		"lance": {
+			"name": "Lance",
+			"slot": "nozzle"
+		},
+		"mesh": {
+			"name": "Coarse Mesh",
+			"slot": "filter"
+		},
+		"rack": {
+			"name": "Rack",
+			"slot": "chassis"
+		},
+		"saddle": {
+			"name": "Saddle Tank",
+			"slot": "chassis"
+		},
+		"siphon": {
+			"name": "Siphon",
+			"slot": "pump"
+		},
+		"smoulder": {
+			"name": "Smoulder",
+			"slot": "igniter"
+		},
+		"spool": {
+			"name": "Spool-Up Coil",
+			"slot": "line"
+		},
+		"stoker": {
+			"name": "Stoker",
+			"slot": "igniter"
+		},
+		"vent": {
+			"name": "Vent Cowl",
+			"slot": "shroud"
+		}
+	},
+	"places": [
+		{
+			"boss": "Old Gristle",
+			"faction": "",
+			"id": "outskirts",
+			"mats": {
+				"bits": 1.0,
+				"chem": 1.0,
+				"scrap": 1.0
+			},
+			"name": "Smokehouse Outskirts",
+			"roster": {},
+			"theme": "balanced",
+			"unlock": {}
+		},
+		{
+			"boss": "The Haggler King",
+			"faction": "hagglers",
+			"id": "junk_bazaar",
+			"mats": {
+				"bits": 1.0,
+				"chem": 1.0,
+				"scrap": 1.0
+			},
+			"name": "The Junk Bazaar",
+			"roster": {
+				"scrapper": 1.3,
+				"skitter": 1.8
+			},
+			"theme": "balanced",
+			"unlock": {
+				"threat": 6
+			}
+		},
+		{
+			"boss": "The Double Feature",
+			"faction": "reels",
+			"id": "drive_in",
+			"mats": {
+				"bits": 1.0,
+				"chem": 1.0,
+				"scrap": 1.0
+			},
+			"name": "Dead Drive-In",
+			"roster": {
+				"glowbag": 1.4,
+				"shambler": 1.6
+			},
+			"theme": "balanced",
+			"unlock": {
+				"rep": [
+					"hagglers",
+					1
+				]
+			}
+		},
+		{
+			"boss": "The All-You-Can-Eat",
+			"faction": "mallrats",
+			"id": "food_court",
+			"mats": {
+				"bits": 1.0,
+				"chem": 1.0,
+				"scrap": 1.0
+			},
+			"name": "The Food Court",
+			"roster": {
+				"hulk": 1.5,
+				"skitter": 1.4
+			},
+			"theme": "balanced",
+			"unlock": {
+				"rep": [
+					"reels",
+					1
+				]
+			}
+		},
+		{
+			"boss": "The Rust Colossus",
+			"faction": "rust",
+			"id": "rust_flats",
+			"mats": {
+				"bits": 0.7,
+				"chem": 0.7,
+				"scrap": 2.0
+			},
+			"name": "Rust Flats",
+			"roster": {
+				"scrapper": 2.0
+			},
+			"theme": "armor",
+			"unlock": {
+				"threat": 3
+			}
+		},
+		{
+			"boss": "The Scrapheap Titan",
+			"faction": "tinkers",
+			"id": "scrap_mountain",
+			"mats": {
+				"bits": 0.7,
+				"chem": 0.7,
+				"scrap": 2.0
+			},
+			"name": "Scrap Mountain",
+			"roster": {
+				"scrapper": 1.6,
+				"skitter": 1.6
+			},
+			"theme": "armor",
+			"unlock": {
+				"rep": [
+					"rust",
+					2
+				]
+			}
+		},
+		{
+			"boss": "The Iron Hog",
+			"faction": "ironsides",
+			"id": "tank_graveyard",
+			"mats": {
+				"bits": 0.7,
+				"chem": 0.7,
+				"scrap": 2.0
+			},
+			"name": "Tank Graveyard",
+			"roster": {
+				"hulk": 1.6,
+				"scrapper": 1.5
+			},
+			"theme": "armor",
+			"unlock": {
+				"rep": [
+					"tinkers",
+					1
+				]
+			}
+		},
+		{
+			"boss": "The Slag Golem",
+			"faction": "slaggers",
+			"id": "smelter_pits",
+			"mats": {
+				"bits": 0.7,
+				"chem": 0.7,
+				"scrap": 2.0
+			},
+			"name": "Smelter Pits",
+			"roster": {
+				"glowbag": 1.4,
+				"scrapper": 1.8
+			},
+			"theme": "armor",
+			"unlock": {
+				"rep": [
+					"ironsides",
+					1
+				]
+			}
+		},
+		{
+			"boss": "The Glowing One",
+			"faction": "glow",
+			"id": "glow_crater",
+			"mats": {
+				"bits": 0.7,
+				"chem": 2.0,
+				"scrap": 0.7
+			},
+			"name": "Glow Crater",
+			"roster": {
+				"glowbag": 2.0
+			},
+			"theme": "shield",
+			"unlock": {
+				"engine": 1
+			}
+		},
+		{
+			"boss": "The Choirmaster",
+			"faction": "choir",
+			"id": "reactor_row",
+			"mats": {
+				"bits": 0.7,
+				"chem": 2.0,
+				"scrap": 0.7
+			},
+			"name": "Reactor Row",
+			"roster": {
+				"glowbag": 1.6,
+				"scrapper": 1.4
+			},
+			"theme": "shield",
+			"unlock": {
+				"rep": [
+					"glow",
+					1
+				]
+			}
+		},
+		{
+			"boss": "The Bouncer",
+			"faction": "neon",
+			"id": "neon_strip",
+			"mats": {
+				"bits": 0.7,
+				"chem": 2.0,
+				"scrap": 0.7
+			},
+			"name": "The Neon Strip",
+			"roster": {
+				"glowbag": 1.7,
+				"skitter": 1.6
+			},
+			"theme": "shield",
+			"unlock": {
+				"rep": [
+					"choir",
+					1
+				]
+			}
+		},
+		{
+			"boss": "The Storm Caller",
+			"faction": "storm",
+			"id": "static_fields",
+			"mats": {
+				"bits": 0.7,
+				"chem": 2.0,
+				"scrap": 0.7
+			},
+			"name": "Static Fields",
+			"roster": {
+				"glowbag": 1.5,
+				"hulk": 1.5
+			},
+			"theme": "shield",
+			"unlock": {
+				"rep": [
+					"neon",
+					1
+				]
+			}
+		},
+		{
+			"boss": "The Bloated Matriarch",
+			"faction": "sewer",
+			"id": "sewer_delta",
+			"mats": {
+				"bits": 2.0,
+				"chem": 0.7,
+				"scrap": 0.7
+			},
+			"name": "Sewer Delta",
+			"roster": {
+				"hulk": 1.8,
+				"skitter": 1.5
+			},
+			"theme": "health",
+			"unlock": {
+				"rep": [
+					"rust",
+					1
+				]
+			}
+		},
+		{
+			"boss": "The Prize Steer",
+			"faction": "ranchers",
+			"id": "flesh_farms",
+			"mats": {
+				"bits": 2.0,
+				"chem": 0.7,
+				"scrap": 0.7
+			},
+			"name": "The Flesh Farms",
+			"roster": {
+				"hulk": 1.6,
+				"shambler": 1.6
+			},
+			"theme": "health",
+			"unlock": {
+				"rep": [
+					"sewer",
+					1
+				]
+			}
+		},
+		{
+			"boss": "The Sporemother",
+			"faction": "spores",
+			"id": "fungal_bog",
+			"mats": {
+				"bits": 2.0,
+				"chem": 0.7,
+				"scrap": 0.7
+			},
+			"name": "Fungal Bog",
+			"roster": {
+				"glowbag": 1.3,
+				"shambler": 1.8
+			},
+			"theme": "health",
+			"unlock": {
+				"rep": [
+					"ranchers",
+					1
+				]
+			}
+		},
+		{
+			"boss": "The Big Bloat",
+			"faction": "gluttons",
+			"id": "bloat_marsh",
+			"mats": {
+				"bits": 2.0,
+				"chem": 0.7,
+				"scrap": 0.7
+			},
+			"name": "Bloat Marsh",
+			"roster": {
+				"hulk": 2.0,
+				"scrapper": 1.3
+			},
+			"theme": "health",
+			"unlock": {
+				"rep": [
+					"spores",
+					1
+				]
+			}
+		}
+	],
+	"sets": {
+		"bandolier": {
+			"build": "Juggler",
+			"dest": "scrap_mountain",
+			"fuel": "",
+			"name": "Bandolier",
+			"pieces": [
+				{
+					"id": "bandolier_chassis",
+					"lane": "carousel",
+					"name": "Bandolier Harness",
+					"slot": "chassis",
+					"tier": 3
+				},
+				{
+					"id": "bandolier_shroud",
+					"lane": "vent",
+					"name": "Bandolier Strap",
+					"slot": "shroud",
+					"tier": 3
+				},
+				{
+					"id": "bandolier_line",
+					"lane": "gusher",
+					"name": "Bandolier Feed",
+					"slot": "line",
+					"tier": 3
+				},
+				{
+					"id": "bandolier_igniter",
+					"lane": "flash",
+					"name": "Bandolier Striker",
+					"slot": "igniter",
+					"tier": 3
+				},
+				{
+					"id": "bandolier_nozzle",
+					"lane": "bloom",
+					"name": "Bandolier Muzzle",
+					"slot": "nozzle",
+					"tier": 3
+				},
+				{
+					"id": "bandolier_pump",
+					"lane": "booster",
+					"name": "Bandolier Squeeze",
+					"slot": "pump",
+					"tier": 3
+				},
+				{
+					"id": "bandolier_filter",
+					"lane": "catalyst",
+					"name": "Bandolier Pouch",
+					"slot": "filter",
+					"tier": 3
+				}
+			],
+			"rare": false
+		},
+		"boiler_room": {
+			"build": "Furnace",
+			"dest": "smelter_pits",
+			"fuel": "",
+			"name": "Boiler Room",
+			"pieces": [
+				{
+					"id": "boiler_room_shroud",
+					"lane": "insulated",
+					"name": "Boiler Jacket",
+					"slot": "shroud",
+					"tier": 3
+				},
+				{
+					"id": "boiler_room_pump",
+					"lane": "booster",
+					"name": "Boiler Feed",
+					"slot": "pump",
+					"tier": 3
+				},
+				{
+					"id": "boiler_room_line",
+					"lane": "spool",
+					"name": "Boiler Pipe",
+					"slot": "line",
+					"tier": 3
+				},
+				{
+					"id": "boiler_room_filter",
+					"lane": "distiller",
+					"name": "Scale Trap",
+					"slot": "filter",
+					"tier": 3
+				},
+				{
+					"id": "boiler_room_nozzle",
+					"lane": "lance",
+					"name": "Boiler Whistle",
+					"slot": "nozzle",
+					"tier": 3
+				},
+				{
+					"id": "boiler_room_chassis",
+					"lane": "rack",
+					"name": "Boiler Cradle",
+					"slot": "chassis",
+					"tier": 3
+				},
+				{
+					"id": "boiler_room_igniter",
+					"lane": "smoulder",
+					"name": "Boiler Pilot",
+					"slot": "igniter",
+					"tier": 3
+				}
+			],
+			"rare": false
+		},
+		"deep_fryer": {
+			"build": "Brawler",
+			"dest": "flesh_farms",
+			"fuel": "",
+			"name": "Deep Fryer",
+			"pieces": [
+				{
+					"id": "deep_fryer_nozzle",
+					"lane": "bloom",
+					"name": "Fry Basket Spout",
+					"slot": "nozzle",
+					"tier": 3
+				},
+				{
+					"id": "deep_fryer_filter",
+					"lane": "distiller",
+					"name": "Grease Strainer",
+					"slot": "filter",
+					"tier": 3
+				},
+				{
+					"id": "deep_fryer_igniter",
+					"lane": "flash",
+					"name": "Fryer Element",
+					"slot": "igniter",
+					"tier": 3
+				},
+				{
+					"id": "deep_fryer_shroud",
+					"lane": "vent",
+					"name": "Splatter Guard",
+					"slot": "shroud",
+					"tier": 3
+				},
+				{
+					"id": "deep_fryer_line",
+					"lane": "gusher",
+					"name": "Fryer Hose",
+					"slot": "line",
+					"tier": 3
+				},
+				{
+					"id": "deep_fryer_chassis",
+					"lane": "rack",
+					"name": "Fryer Rack",
+					"slot": "chassis",
+					"tier": 3
+				},
+				{
+					"id": "deep_fryer_pump",
+					"lane": "booster",
+					"name": "Oil Skimmer",
+					"slot": "pump",
+					"tier": 3
+				}
+			],
+			"rare": false
+		},
+		"freezer": {
+			"build": "",
+			"dest": "static_fields",
+			"fuel": "",
+			"name": "Walk-In Freezer",
+			"pieces": [
+				{
+					"id": "freezer_line",
+					"lane": "gusher",
+					"name": "Frost Line",
+					"slot": "line",
+					"tier": 2
+				},
+				{
+					"id": "freezer_nozzle",
+					"lane": "bloom",
+					"name": "Cold Snap",
+					"slot": "nozzle",
+					"tier": 2
+				},
+				{
+					"id": "freezer_chassis",
+					"lane": "rack",
+					"name": "Meat Hook Frame",
+					"slot": "chassis",
+					"tier": 2
+				},
+				{
+					"id": "freezer_pump",
+					"lane": "booster",
+					"name": "Coolant Pump",
+					"slot": "pump",
+					"tier": 2
+				},
+				{
+					"id": "freezer_igniter",
+					"lane": "stoker",
+					"name": "Freezer Burn",
+					"slot": "igniter",
+					"tier": 2
+				},
+				{
+					"id": "freezer_filter",
+					"lane": "distiller",
+					"name": "Ice Tray",
+					"slot": "filter",
+					"tier": 2
+				},
+				{
+					"id": "freezer_shroud",
+					"lane": "vent",
+					"name": "Walk-In Door",
+					"slot": "shroud",
+					"tier": 2
+				}
+			],
+			"rare": false
+		},
+		"glacier": {
+			"build": "Miser",
+			"dest": "sewer_delta",
+			"fuel": "",
+			"name": "Glacier Works",
+			"pieces": [
+				{
+					"id": "glacier_line",
+					"lane": "capillary",
+					"name": "Glacier Line",
+					"slot": "line",
+					"tier": 2
+				},
+				{
+					"id": "glacier_bell",
+					"lane": "bloom",
+					"name": "Glacier Bell",
+					"slot": "nozzle",
+					"tier": 2
+				},
+				{
+					"id": "glacier_igniter",
+					"lane": "stoker",
+					"name": "Glacier Igniter",
+					"slot": "igniter",
+					"tier": 2
+				},
+				{
+					"id": "glacier_filter",
+					"lane": "distiller",
+					"name": "Glacier Filter",
+					"slot": "filter",
+					"tier": 2
+				},
+				{
+					"id": "glacier_chassis",
+					"lane": "rack",
+					"name": "Glacier Sled",
+					"slot": "chassis",
+					"tier": 2
+				},
+				{
+					"id": "glacier_pump",
+					"lane": "booster",
+					"name": "Glacier Bellows",
+					"slot": "pump",
+					"tier": 2
+				},
+				{
+					"id": "glacier_shroud",
+					"lane": "vent",
+					"name": "Glacier Mantle",
+					"slot": "shroud",
+					"tier": 2
+				}
+			],
+			"rare": false
+		},
+		"grease": {
+			"build": "Brawler",
+			"dest": "outskirts",
+			"fuel": "",
+			"name": "Grease Fire",
+			"pieces": [
+				{
+					"id": "grease_gun",
+					"lane": "lance",
+					"name": "Grease Gun",
+					"slot": "nozzle",
+					"tier": 1
+				},
+				{
+					"id": "grease_mitt",
+					"lane": "vent",
+					"name": "Grease Mitt",
+					"slot": "shroud",
+					"tier": 1
+				},
+				{
+					"id": "grease_trap",
+					"lane": "distiller",
+					"name": "Grease Trap",
+					"slot": "filter",
+					"tier": 1
+				},
+				{
+					"id": "grease_rack",
+					"lane": "carousel",
+					"name": "Grease Rack",
+					"slot": "chassis",
+					"tier": 1
+				},
+				{
+					"id": "grease_line",
+					"lane": "gusher",
+					"name": "Grease Drip Line",
+					"slot": "line",
+					"tier": 1
+				},
+				{
+					"id": "grease_pump",
+					"lane": "siphon",
+					"name": "Grease Pump",
+					"slot": "pump",
+					"tier": 1
+				},
+				{
+					"id": "grease_igniter",
+					"lane": "smoulder",
+					"name": "Grease Lighter",
+					"slot": "igniter",
+					"tier": 1
+				}
+			],
+			"rare": false
+		},
+		"hellmouth": {
+			"build": "Furnace",
+			"dest": "",
+			"fuel": "",
+			"name": "Hellmouth",
+			"pieces": [
+				{
+					"id": "hellmouth_vein",
+					"lane": "spool",
+					"name": "Hellmouth Vein",
+					"slot": "line",
+					"tier": 3
+				},
+				{
+					"id": "hellmouth_maw",
+					"lane": "lance",
+					"name": "Hellmouth Maw",
+					"slot": "nozzle",
+					"tier": 3
+				},
+				{
+					"id": "hellmouth_spark",
+					"lane": "stoker",
+					"name": "Hellmouth Spark",
+					"slot": "igniter",
+					"tier": 3
+				},
+				{
+					"id": "hellmouth_hood",
+					"lane": "insulated",
+					"name": "Hellmouth Hood",
+					"slot": "shroud",
+					"tier": 3
+				},
+				{
+					"id": "hellmouth_chassis",
+					"lane": "rack",
+					"name": "Hellmouth Ribcage",
+					"slot": "chassis",
+					"tier": 3
+				},
+				{
+					"id": "hellmouth_pump",
+					"lane": "booster",
+					"name": "Hellmouth Heart",
+					"slot": "pump",
+					"tier": 3
+				},
+				{
+					"id": "hellmouth_filter",
+					"lane": "distiller",
+					"name": "Hellmouth Gullet",
+					"slot": "filter",
+					"tier": 3
+				}
+			],
+			"rare": true
+		},
+		"hot_plate": {
+			"build": "",
+			"dest": "smelter_pits",
+			"fuel": "",
+			"name": "Hot Plate",
+			"pieces": [
+				{
+					"id": "hot_plate_line",
+					"lane": "gusher",
+					"name": "Griddle Line",
+					"slot": "line",
+					"tier": 2
+				},
+				{
+					"id": "hot_plate_nozzle",
+					"lane": "bloom",
+					"name": "Burner Ring",
+					"slot": "nozzle",
+					"tier": 2
+				},
+				{
+					"id": "hot_plate_chassis",
+					"lane": "rack",
+					"name": "Trivet Frame",
+					"slot": "chassis",
+					"tier": 2
+				},
+				{
+					"id": "hot_plate_pump",
+					"lane": "booster",
+					"name": "Grease Trap Pump",
+					"slot": "pump",
+					"tier": 2
+				},
+				{
+					"id": "hot_plate_igniter",
+					"lane": "stoker",
+					"name": "Pilot Ring",
+					"slot": "igniter",
+					"tier": 2
+				},
+				{
+					"id": "hot_plate_filter",
+					"lane": "distiller",
+					"name": "Splatter Screen",
+					"slot": "filter",
+					"tier": 2
+				},
+				{
+					"id": "hot_plate_shroud",
+					"lane": "vent",
+					"name": "Backsplash",
+					"slot": "shroud",
+					"tier": 2
+				}
+			],
+			"rare": false
+		},
+		"last_call": {
+			"build": "",
+			"dest": "drive_in",
+			"fuel": "",
+			"name": "Last Call",
+			"pieces": [
+				{
+					"id": "last_call_line",
+					"lane": "gusher",
+					"name": "Tap Line",
+					"slot": "line",
+					"tier": 2
+				},
+				{
+					"id": "last_call_nozzle",
+					"lane": "bloom",
+					"name": "Last Round",
+					"slot": "nozzle",
+					"tier": 2
+				},
+				{
+					"id": "last_call_chassis",
+					"lane": "rack",
+					"name": "Bar Stool",
+					"slot": "chassis",
+					"tier": 2
+				},
+				{
+					"id": "last_call_pump",
+					"lane": "booster",
+					"name": "Keg Pump",
+					"slot": "pump",
+					"tier": 2
+				},
+				{
+					"id": "last_call_igniter",
+					"lane": "stoker",
+					"name": "Closing Time",
+					"slot": "igniter",
+					"tier": 2
+				},
+				{
+					"id": "last_call_filter",
+					"lane": "distiller",
+					"name": "Coaster",
+					"slot": "filter",
+					"tier": 2
+				},
+				{
+					"id": "last_call_shroud",
+					"lane": "vent",
+					"name": "Shutters",
+					"slot": "shroud",
+					"tier": 2
+				}
+			],
+			"rare": false
+		},
+		"meltdown": {
+			"build": "Lancer",
+			"dest": "reactor_row",
+			"fuel": "",
+			"name": "Meltdown",
+			"pieces": [
+				{
+					"id": "meltdown_nozzle",
+					"lane": "lance",
+					"name": "Meltdown Spire",
+					"slot": "nozzle",
+					"tier": 3
+				},
+				{
+					"id": "meltdown_igniter",
+					"lane": "stoker",
+					"name": "Meltdown Core",
+					"slot": "igniter",
+					"tier": 3
+				},
+				{
+					"id": "meltdown_filter",
+					"lane": "distiller",
+					"name": "Meltdown Rods",
+					"slot": "filter",
+					"tier": 3
+				},
+				{
+					"id": "meltdown_pump",
+					"lane": "booster",
+					"name": "Coolant Pump",
+					"slot": "pump",
+					"tier": 3
+				},
+				{
+					"id": "meltdown_line",
+					"lane": "capillary",
+					"name": "Meltdown Conduit",
+					"slot": "line",
+					"tier": 3
+				},
+				{
+					"id": "meltdown_chassis",
+					"lane": "rack",
+					"name": "Meltdown Housing",
+					"slot": "chassis",
+					"tier": 3
+				},
+				{
+					"id": "meltdown_shroud",
+					"lane": "vent",
+					"name": "Meltdown Hazmat",
+					"slot": "shroud",
+					"tier": 3
+				}
+			],
+			"rare": false
+		},
+		"moonshine_run": {
+			"build": "Juggler",
+			"dest": "drive_in",
+			"fuel": "",
+			"name": "Moonshine Run",
+			"pieces": [
+				{
+					"id": "moonshine_run_line",
+					"lane": "gusher",
+					"name": "Moonshine Coil",
+					"slot": "line",
+					"tier": 3
+				},
+				{
+					"id": "moonshine_run_pump",
+					"lane": "booster",
+					"name": "Moonshine Thumper",
+					"slot": "pump",
+					"tier": 3
+				},
+				{
+					"id": "moonshine_run_filter",
+					"lane": "catalyst",
+					"name": "Moonshine Charcoal",
+					"slot": "filter",
+					"tier": 3
+				},
+				{
+					"id": "moonshine_run_nozzle",
+					"lane": "bloom",
+					"name": "Jug Spout",
+					"slot": "nozzle",
+					"tier": 3
+				},
+				{
+					"id": "moonshine_run_chassis",
+					"lane": "carousel",
+					"name": "Moonshine Crate",
+					"slot": "chassis",
+					"tier": 3
+				},
+				{
+					"id": "moonshine_run_igniter",
+					"lane": "flash",
+					"name": "Moonshine Wick",
+					"slot": "igniter",
+					"tier": 3
+				},
+				{
+					"id": "moonshine_run_shroud",
+					"lane": "heatsink",
+					"name": "Moonshine Overalls",
+					"slot": "shroud",
+					"tier": 3
+				}
+			],
+			"rare": false
+		},
+		"nutcracker": {
+			"build": "",
+			"dest": "tank_graveyard",
+			"fuel": "",
+			"name": "Nutcracker",
+			"pieces": [
+				{
+					"id": "nutcracker_line",
+					"lane": "gusher",
+					"name": "Lever Line",
+					"slot": "line",
+					"tier": 2
+				},
+				{
+					"id": "nutcracker_nozzle",
+					"lane": "bloom",
+					"name": "Cracker Jaw",
+					"slot": "nozzle",
+					"tier": 2
+				},
+				{
+					"id": "nutcracker_chassis",
+					"lane": "rack",
+					"name": "Hinge Frame",
+					"slot": "chassis",
+					"tier": 2
+				},
+				{
+					"id": "nutcracker_pump",
+					"lane": "booster",
+					"name": "Squeeze Pump",
+					"slot": "pump",
+					"tier": 2
+				},
+				{
+					"id": "nutcracker_igniter",
+					"lane": "stoker",
+					"name": "Shell Spark",
+					"slot": "igniter",
+					"tier": 2
+				},
+				{
+					"id": "nutcracker_filter",
+					"lane": "distiller",
+					"name": "Husk Sieve",
+					"slot": "filter",
+					"tier": 2
+				},
+				{
+					"id": "nutcracker_shroud",
+					"lane": "vent",
+					"name": "Shell Guard",
+					"slot": "shroud",
+					"tier": 2
+				}
+			],
+			"rare": false
+		},
+		"oven_mitts": {
+			"build": "",
+			"dest": "rust_flats",
+			"fuel": "",
+			"name": "Oven Mitts",
+			"pieces": [
+				{
+					"id": "oven_mitts_line",
+					"lane": "gusher",
+					"name": "Quilted Line",
+					"slot": "line",
+					"tier": 2
+				},
+				{
+					"id": "oven_mitts_nozzle",
+					"lane": "bloom",
+					"name": "Mitt Nozzle",
+					"slot": "nozzle",
+					"tier": 2
+				},
+				{
+					"id": "oven_mitts_chassis",
+					"lane": "rack",
+					"name": "Pot Holder",
+					"slot": "chassis",
+					"tier": 2
+				},
+				{
+					"id": "oven_mitts_pump",
+					"lane": "booster",
+					"name": "Apron Pump",
+					"slot": "pump",
+					"tier": 2
+				},
+				{
+					"id": "oven_mitts_igniter",
+					"lane": "stoker",
+					"name": "Pilot Thumb",
+					"slot": "igniter",
+					"tier": 2
+				},
+				{
+					"id": "oven_mitts_filter",
+					"lane": "distiller",
+					"name": "Trivet Filter",
+					"slot": "filter",
+					"tier": 2
+				},
+				{
+					"id": "oven_mitts_shroud",
+					"lane": "vent",
+					"name": "Oven Door",
+					"slot": "shroud",
+					"tier": 2
+				}
+			],
+			"rare": false
+		},
+		"potluck": {
+			"build": "",
+			"dest": "bloat_marsh",
+			"fuel": "",
+			"name": "Potluck",
+			"pieces": [
+				{
+					"id": "potluck_line",
+					"lane": "gusher",
+					"name": "Serving Line",
+					"slot": "line",
+					"tier": 2
+				},
+				{
+					"id": "potluck_nozzle",
+					"lane": "bloom",
+					"name": "Ladle",
+					"slot": "nozzle",
+					"tier": 2
+				},
+				{
+					"id": "potluck_chassis",
+					"lane": "rack",
+					"name": "Folding Table",
+					"slot": "chassis",
+					"tier": 2
+				},
+				{
+					"id": "potluck_pump",
+					"lane": "booster",
+					"name": "Punch Bowl Pump",
+					"slot": "pump",
+					"tier": 2
+				},
+				{
+					"id": "potluck_igniter",
+					"lane": "stoker",
+					"name": "Sterno",
+					"slot": "igniter",
+					"tier": 2
+				},
+				{
+					"id": "potluck_filter",
+					"lane": "distiller",
+					"name": "Casserole Lid",
+					"slot": "filter",
+					"tier": 2
+				},
+				{
+					"id": "potluck_shroud",
+					"lane": "vent",
+					"name": "Tinfoil",
+					"slot": "shroud",
+					"tier": 2
+				}
+			],
+			"rare": false
+		},
+		"slow_cooker": {
+			"build": "Miser",
+			"dest": "fungal_bog",
+			"fuel": "",
+			"name": "Slow Cooker",
+			"pieces": [
+				{
+					"id": "slow_cooker_igniter",
+					"lane": "stoker",
+					"name": "Slow Cooker Element",
+					"slot": "igniter",
+					"tier": 3
+				},
+				{
+					"id": "slow_cooker_shroud",
+					"lane": "vent",
+					"name": "Slow Cooker Lid",
+					"slot": "shroud",
+					"tier": 3
+				},
+				{
+					"id": "slow_cooker_pump",
+					"lane": "booster",
+					"name": "Slow Cooker Valve",
+					"slot": "pump",
+					"tier": 3
+				},
+				{
+					"id": "slow_cooker_line",
+					"lane": "gusher",
+					"name": "Slow Cooker Cord",
+					"slot": "line",
+					"tier": 3
+				},
+				{
+					"id": "slow_cooker_nozzle",
+					"lane": "bloom",
+					"name": "Slow Cooker Spout",
+					"slot": "nozzle",
+					"tier": 3
+				},
+				{
+					"id": "slow_cooker_chassis",
+					"lane": "rack",
+					"name": "Slow Cooker Crock",
+					"slot": "chassis",
+					"tier": 3
+				},
+				{
+					"id": "slow_cooker_filter",
+					"lane": "mesh",
+					"name": "Slow Cooker Liner",
+					"slot": "filter",
+					"tier": 3
+				}
+			],
+			"rare": false
+		},
+		"tesla": {
+			"build": "Lancer",
+			"dest": "glow_crater",
+			"fuel": "",
+			"name": "Tesla Coilworks",
+			"pieces": [
+				{
+					"id": "tesla_filter",
+					"lane": "distiller",
+					"name": "Tesla Filter",
+					"slot": "filter",
+					"tier": 2
+				},
+				{
+					"id": "tesla_arc",
+					"lane": "stoker",
+					"name": "Tesla Arc",
+					"slot": "igniter",
+					"tier": 2
+				},
+				{
+					"id": "tesla_pump",
+					"lane": "booster",
+					"name": "Tesla Pump",
+					"slot": "pump",
+					"tier": 2
+				},
+				{
+					"id": "tesla_cable",
+					"lane": "capillary",
+					"name": "Tesla Cable",
+					"slot": "line",
+					"tier": 2
+				},
+				{
+					"id": "tesla_nozzle",
+					"lane": "lance",
+					"name": "Tesla Prong",
+					"slot": "nozzle",
+					"tier": 2
+				},
+				{
+					"id": "tesla_chassis",
+					"lane": "rack",
+					"name": "Tesla Frame",
+					"slot": "chassis",
+					"tier": 2
+				},
+				{
+					"id": "tesla_shroud",
+					"lane": "vent",
+					"name": "Tesla Cage",
+					"slot": "shroud",
+					"tier": 2
+				}
+			],
+			"rare": false
+		},
+		"test_kitchen": {
+			"build": "",
+			"dest": "food_court",
+			"fuel": "",
+			"name": "Test Kitchen",
+			"pieces": [
+				{
+					"id": "test_kitchen_line",
+					"lane": "gusher",
+					"name": "Pipette Line",
+					"slot": "line",
+					"tier": 2
+				},
+				{
+					"id": "test_kitchen_nozzle",
+					"lane": "bloom",
+					"name": "Bunsen Nozzle",
+					"slot": "nozzle",
+					"tier": 2
+				},
+				{
+					"id": "test_kitchen_chassis",
+					"lane": "rack",
+					"name": "Test Rack",
+					"slot": "chassis",
+					"tier": 2
+				},
+				{
+					"id": "test_kitchen_pump",
+					"lane": "booster",
+					"name": "Centrifuge Pump",
+					"slot": "pump",
+					"tier": 2
+				},
+				{
+					"id": "test_kitchen_igniter",
+					"lane": "stoker",
+					"name": "Catalyst Spark",
+					"slot": "igniter",
+					"tier": 2
+				},
+				{
+					"id": "test_kitchen_filter",
+					"lane": "distiller",
+					"name": "Litmus Filter",
+					"slot": "filter",
+					"tier": 2
+				},
+				{
+					"id": "test_kitchen_shroud",
+					"lane": "vent",
+					"name": "Fume Hood",
+					"slot": "shroud",
+					"tier": 2
+				}
+			],
+			"rare": false
+		},
+		"whole_hog": {
+			"build": "",
+			"dest": "flesh_farms",
+			"fuel": "",
+			"name": "Whole Hog",
+			"pieces": [
+				{
+					"id": "whole_hog_line",
+					"lane": "gusher",
+					"name": "Gut Line",
+					"slot": "line",
+					"tier": 2
+				},
+				{
+					"id": "whole_hog_nozzle",
+					"lane": "bloom",
+					"name": "Snout",
+					"slot": "nozzle",
+					"tier": 2
+				},
+				{
+					"id": "whole_hog_chassis",
+					"lane": "rack",
+					"name": "Spit Frame",
+					"slot": "chassis",
+					"tier": 2
+				},
+				{
+					"id": "whole_hog_pump",
+					"lane": "booster",
+					"name": "Trotter Pump",
+					"slot": "pump",
+					"tier": 2
+				},
+				{
+					"id": "whole_hog_igniter",
+					"lane": "stoker",
+					"name": "Crackling",
+					"slot": "igniter",
+					"tier": 2
+				},
+				{
+					"id": "whole_hog_filter",
+					"lane": "distiller",
+					"name": "Cheesecloth",
+					"slot": "filter",
+					"tier": 2
+				},
+				{
+					"id": "whole_hog_shroud",
+					"lane": "vent",
+					"name": "Butcher's Apron",
+					"slot": "shroud",
+					"tier": 2
+				}
+			],
+			"rare": false
+		}
+	},
+	"slots": [
+		"line",
+		"nozzle",
+		"chassis",
+		"pump",
+		"igniter",
+		"filter",
+		"shroud"
+	],
+	"themes": [
+		"balanced",
+		"armor",
+		"shield",
+		"health"
+	],
+	"types": {
+		"glowbag": {
+			"armor": 0.0,
+			"art": "enemy_glowbag",
+			"cut": "belly",
+			"health": 30.0,
+			"min_threat": 2,
+			"name": "Leaker",
+			"radius": 34.0,
+			"shield": 45.0,
+			"speed": 40.0,
+			"weight": 3.5
+		},
+		"hulk": {
+			"armor": 80.0,
+			"art": "enemy_hulk",
+			"cut": "brisket",
+			"health": 260.0,
+			"min_threat": 6,
+			"name": "Behemoth",
+			"radius": 60.0,
+			"shield": 0.0,
+			"speed": 24.0,
+			"weight": 1.2
+		},
+		"scrapper": {
+			"armor": 70.0,
+			"art": "enemy_scrapper",
+			"cut": "ribs",
+			"health": 35.0,
+			"min_threat": 3,
+			"name": "Platehide",
+			"radius": 40.0,
+			"shield": 0.0,
+			"speed": 34.0,
+			"weight": 3.0
+		},
+		"shambler": {
+			"armor": 0.0,
+			"art": "enemy_shambler",
+			"cut": "shank",
+			"health": 40.0,
+			"min_threat": 0,
+			"name": "Drudge",
+			"radius": 30.0,
+			"shield": 0.0,
+			"speed": 46.0,
+			"weight": 10.0
+		},
+		"skitter": {
+			"armor": 0.0,
+			"art": "enemy_skitter",
+			"cut": "drumettes",
+			"health": 16.0,
+			"min_threat": 1,
+			"name": "Creeper",
+			"radius": 24.0,
+			"shield": 0.0,
+			"speed": 105.0,
+			"weight": 4.0
+		}
+	}
+}

@@ -8,5 +8,5 @@ id = "deadeye"
 label = "Deadeye"
 kind = "behavior"
 min_quality = 3
-description = "The first unit to hit an elite or boss each second lands 4 more stacks"
-deadeye = 4
+description = "The first unit to hit an elite or boss each second lands 20 more stacks"
+deadeye = 20

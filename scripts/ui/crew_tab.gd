@@ -382,9 +382,13 @@ func _planner(e: Dictionary) -> void:
 	var ex := GameState.crew_expect(String(e["coat"]), dest, threat, kills, String(e.get("trait", "")))
 	var ol := _side.note("ODDS OF A CLEAN TRIP: %d%%" % int(round(odds * 100)), _grade(odds, 0.6, 0.85))
 	ol.name = "odds"
-	var crates := float(ex["crates"])
-	_side.note("ABOUT %s KILLS: ~%s RAW CUTS, ~%s SALVAGE CRATES, PLUS MATERIALS AND INGREDIENTS." % [UITheme.grouped(kills), UITheme.grouped(int(ex["cuts"])),
-		("%d" % int(round(crates))) if crates >= 10.0 else ("%.1f" % crates)], UITheme.TEXT)
+	# v0.9.88: a cat brings no parts: the place's material and its mutants', by the hour
+	var nr := GameState.crew_named_rates(String(e["coat"]), threat, minutes / 60.0, String(e.get("trait", "")))
+	var nt := "~%s %s, ~%s MUTANT MATERIALS" % [_amount(float(nr["place"])), RecipeDB.mat_name(RecipeDB.place_id(dest)).to_upper(), _amount(float(nr["mutant"]))]
+	if float(nr["trophy"]) > 0.0:
+		nt += ", ~%s %s" % [_amount(float(nr["trophy"])), RecipeDB.mat_name(RecipeDB.trophy_id(dest)).to_upper()]
+	var haul_l := _side.note("ABOUT %s KILLS: ~%s RAW CUTS, %s, PLUS SCRAP, CHEMICALS, BITS AND INGREDIENTS." % [UITheme.grouped(kills), UITheme.grouped(int(ex["cuts"])), nt], UITheme.TEXT)
+	haul_l.name = "haul"
 	var send := _side.action("SEND %s FOR %s" % [nm, _len_text(minutes)], {}, _send.bind(dest, threat, minutes), status == "home")
 	send.name = "send"
 	send.custom_minimum_size = Vector2(0, 44)
@@ -497,3 +501,8 @@ func _lbl(t: String, px: int, col: Color) -> Label:
 	l.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	l.add_theme_font_size_override("font_size", px)
 	return l
+
+
+## A small expected count: "12", or "0.8" under ten.
+static func _amount(v: float) -> String:
+	return ("%d" % int(round(v))) if v >= 10.0 else ("%.1f" % v).trim_suffix(".0")

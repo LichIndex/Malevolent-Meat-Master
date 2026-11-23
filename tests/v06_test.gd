@@ -74,8 +74,8 @@ func _curve_and_tiers() -> void:
 	check(G.salvage_tiers(18.0) == Vector2i(3, 4), "threat 18 salvage: T3-T4")
 	check(EndgameDB.INFESTED_FROM == 21 and G.salvage_tiers(22.0) == Vector2i(4, 4), "Infested from threat 22: T4 only")
 	check(absf(G.growth("glow_crater", "health") - 1.18) < 1e-6, "Glow Crater health grows x1.18")
-	check(absf(G.growth("sewer_delta", "health") - 1.20) < 1e-6, "Sewer Delta health grows x1.20")
-	check(absf(G.growth("rust_flats", "armor") - 1.28) < 1e-6, "Rust Flats armor grows x1.28")
+	check(absf(G.growth("sewer_delta", "health") - 1.24) < 1e-6, "Sewer Delta health grows x1.24 (v0.9.88: the places levelled; it was x1.20)")
+	check(absf(G.growth("rust_flats", "armor") - 1.29) < 1e-6, "Rust Flats armor grows x1.29")
 	check(absf(G.growth("outskirts", "health") - 1.17) < 1e-6, "Outskirts unchanged")
 	G.stats["best_threat"] = 0
 	G.still_blueprints = ["fuel_lard"]
@@ -163,7 +163,7 @@ func _rules_hook() -> void:
 ## v0.6.1: Rust Flats health grows x1.12 a level (was x1.13), armor still x1.28.
 func _rust_flats_v061() -> void:
 	var G := GameState
-	check(absf(G.growth("rust_flats", "health") - 1.12) < 1e-6 and absf(G.growth("rust_flats", "armor") - 1.28) < 1e-6, "v0.6.1: Rust Flats health x1.12, armor x1.28")
+	check(absf(G.growth("rust_flats", "health") - 1.12) < 1e-6 and absf(G.growth("rust_flats", "armor") - 1.29) < 1e-6, "v0.6.1: Rust Flats health x1.12, armor x1.29 (v0.9.88)")
 	var dir := String(ProjectSettings.get_setting("application/config/custom_user_dir_name"))
 	check((dir.begins_with("MalevolentMeatMaster_v06") or dir.begins_with("MalevolentMeatMaster_v07") or dir.begins_with("MalevolentMeatMaster_v08") or dir.begins_with("MalevolentMeatMaster_v09")) and GameState.SAVE_PATH == "user://meatmaster_%s_save.json" % dir.trim_prefix("MalevolentMeatMaster_"), "this build keeps its own save folder and file (%s)" % dir)
 

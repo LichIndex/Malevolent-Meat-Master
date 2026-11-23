@@ -52,7 +52,7 @@ func _table() -> void:
 		for pay in cd["pays"]:
 			kinds[pay[0]] = true
 		check(G.cat_reward_name(c) != "?", "%s says what it brings (%s)" % [cd["name"], G.cat_reward_name(c)])
-	for k in ["cash", "mat", "ingredient", "rare_ingredient", "favor", "exomat", "part", "boost", "choice"]:
+	for k in ["cash", "mat", "ingredient", "rare_ingredient", "favor", "exomat", "mutant", "place", "trophy", "boost", "choice"]:      # (v0.9.88: no coat pays a part)
 		check(kinds.has(k), "some coat pays %s" % k)
 	check(String(WorldDB.CATS["calico"]["name"]) == "Siamese cat" and String(WorldDB.CATS["eldritch"]["name"]) == "Cinder cat", "the coats are named after the art")
 	# every line of every table pays
@@ -107,23 +107,17 @@ func _parts_and_boosts() -> void:
 	G.new_game()
 	G.stats["best_threat"] = 12
 	var n: int = G.stash.size()
-	var r: Dictionary = _five("red", "part")
-	check(String(r["kind"]) == "part" and G.stash.size() == n + int(r["amount"]), "a Crimson cat brings a part (%s)" % r["text"])
-	check(G.LOOT_SOURCES.has("cats") and G.LOOT_SOURCE_NAMES.has("cats"), "parts from cats are a source of loot with its own filter")
-	var f: Dictionary = LootRules.new_filter("NOTHING", [], "scrap")      # (v0.9.56: SCRAP: ANYTHING, its one rule)
-	G.add_filter(f, true)
-	G.set_filter_use("cats", "NOTHING")
-	n = G.stash.size()
-	var got := 0
-	for i in 8:
-		got += int(_five("red", "part")["amount"])
-	check(G.stash.size() == n + got and got == 0, "a filter that scraps everything scraps what the cats bring (%d of 8 kept)" % got)
-	G.set_filter_use("cats", "")
+	# v0.9.88: no cat brings a part. A Crimson cat brings the material of the place set on the Map.
+	G.destination = "rust_flats"
+	var pm0: int = G.named_count("plc_rust_flats")
+	var r: Dictionary = _five("red", "place")
+	check(String(r["kind"]) == "named" and String(r["id"]) == "plc_rust_flats" and G.named_count("plc_rust_flats") == pm0 + int(r["amount"]) and G.stash.size() == n,
+		"a Crimson cat brings the place's material, and no part (%s)" % r["text"])
 	# boosts
 	check(String(_five("long", "meat")["kind"]) == "boost" and int(G.run_boosts["meat"]) == 1, "a meat boost for the next run")
 	_five("cyclops", "salvage")
 	_five("cyclops", "salvage")
-	check(int(G.run_boosts["salvage"]) == 2 and G.run_boosts_text().contains("+20% meat value") and G.run_boosts_text().contains("+2 parts"), "they stack, and say what they do (%s)" % G.run_boosts_text())
+	check(int(G.run_boosts["salvage"]) == 2 and G.run_boosts_text().contains("+20% meat value") and G.run_boosts_text().contains("+%d of the place's material" % (2 * Balance.CAT_BOOST_PLACE)), "they stack, and say what they do (%s)" % G.run_boosts_text())
 	_five("long", "meat")
 	_five("long", "meat")
 	var full: Dictionary = _five("long", "meat")
@@ -134,7 +128,7 @@ func _parts_and_boosts() -> void:
 	var res := {"dest": d, "extracted": true, "threat": 5, "salvage": [], "raw": {"ribs@1": [10, 2.0]}, "mats": {}}
 	G.bank_run(res)
 	check(String(res.get("boosts", "")) != "" and int(G.run_boosts["meat"]) == 0 and int(G.run_boosts["salvage"]) == 0, "the next run that gets out spends them")
-	check((res["salvage"] as Array).size() == 2, "two more parts were in its haul")
+	check(int((res.get("named", {}) as Dictionary).get(RecipeDB.place_id(d), 0)) == 2 * Balance.CAT_BOOST_PLACE and (res["salvage"] as Array).is_empty(), "%d more of the place's material were in its haul, and no part" % (2 * Balance.CAT_BOOST_PLACE))
 	var res2 := {"dest": d, "extracted": true, "threat": 5, "salvage": [], "raw": {}, "mats": {}}
 	G.bank_run(res2)
 	check(not res2.has("boosts") and (res2["salvage"] as Array).is_empty(), "and the run after has none")
@@ -143,24 +137,21 @@ func _parts_and_boosts() -> void:
 func _cinder() -> void:
 	G.new_game()
 	G.stats["best_threat"] = 25
-	check(G.cat_keystone_left(), "keystones are left to find")
-	var r: Dictionary = _five("eldritch", "keystone")
-	check(String(r["kind"]) == "keystone" and G._is_keystone(G.find_item(int(r["uid"]))), "the Cinder cat's keystone (%s)" % r["text"])
-	r = _five("eldritch", "malevolent")
-	var it: Dictionary = G.find_item(int(r["uid"]))
-	check(String(r["kind"]) == "part" and int(it["quality"]) == 4 and not G._is_keystone(it), "or a random Malevolent part (%s)" % r["text"])
-	var bases := {}
-	for i in 12:
-		bases[String(G.find_item(int(_five("eldritch", "malevolent")["uid"]))["base"])] = true
-	check(bases.size() >= 4, "random: %d different parts in 12" % bases.size())
+	G.destination = "sewer_delta"
+	var n: int = G.stash.size()
+	# v0.9.88: five trophies of the place set on the Map, exotic material, or one Black Ichor
+	var t0: int = G.named_count("tro_sewer_delta")
+	var r: Dictionary = _five("eldritch", "trophies")
+	check(String(r["kind"]) == "named" and G.named_count("tro_sewer_delta") == t0 + WorldDB.CAT_CHOICE_TROPHIES, "the Cinder cat's five trophies (%s)" % r["text"])
+	var i0: int = G.named_count(RecipeDB.RARE)
+	r = _five("eldritch", "ichor")
+	check(String(r["kind"]) == "named" and G.named_count(RecipeDB.RARE) == i0 + 1, "or one Black Ichor (%s)" % r["text"])
 	r = _five("eldritch", "exopile")
 	check(String(r["kind"]) == "exomat" and int(r["amount"]) >= 14, "or a pile of exotic material (%d)" % int(r["amount"]))
+	t0 = G.named_count("tro_sewer_delta")
 	r = _five("eldritch", "", true)
-	check(String(r["kind"]) == "keystone", "left to the machine it takes the keystone")
-	for k in ItemDB.KEYSTONES:
-		if not G.owned_keystones().has(k):
-			G.stash.append(G.make_item(String(ItemDB.KEYSTONES[k]["part"]), 2, [], ""))
-	check(not G.cat_keystone_left() and String(_five("eldritch", "keystone")["kind"]) == "exomat", "with every keystone owned it is the pile")
+	check(String(r["kind"]) == "named" and G.named_count("tro_sewer_delta") == t0 + WorldDB.CAT_CHOICE_TROPHIES, "left to the machine it takes the trophies")
+	check(G.stash.size() == n, "none of them is a part")
 
 
 func _lures_and_rarity() -> void:
@@ -222,7 +213,7 @@ func _machine() -> void:
 
 func _saves() -> void:
 	G.new_game()
-	_five("red", "part")
+	_five("red", "place")
 	G.cat_shelf.assign(["hoarder"])
 	G.run_boosts["meat"] = 2
 	G._haul_seen({"extracted": true, "sold": 5000, "mats": {"chem": 30.0}})
@@ -264,7 +255,8 @@ func _ui() -> void:
 			lure_buttons += 1
 		check(not (b as Button).text.contains("CYCLOPS LURE"), "no lure for a coat not met") if (b as Button).text.contains("LURE") else null
 	check(lure_buttons == 1, "the lure of the one coat met is offered")
-	(panel._choice.get_node("Choice_malevolent") as Button).pressed.emit()
+	check((panel._choice.get_node("Choice_trophies") as Button).text.contains(RecipeDB.mat_name(RecipeDB.trophy_id(G.cat_place())).to_upper()), "FIVE TROPHIES names the trophy of the place set on the Map (%s)" % (panel._choice.get_node("Choice_trophies") as Button).text)
+	(panel._choice.get_node("Choice_ichor") as Button).pressed.emit()
 	check(panel._pop.visible and panel._pop.text != "" and G.cat_queue == ["long"], "picking one pays it, and the reward pops up over the cat (%s)" % panel._pop.text)
 	panel._refresh()
 	check(panel._five.visible and not panel._choice.visible, "then HIGH FIVE! is back")

@@ -176,7 +176,7 @@ func _dest_panel(dest: String) -> void:
 		_panel.note(line, UITheme.TEXT_DIM)
 	var lean := GameState.affix_lean(dest)            # v0.6.4
 	for aid in lean:
-		if float(lean[aid]) > 1.0 and ItemDB.AFFIXES.has(aid):
+		if Balance.PART_DROPS > 0 and float(lean[aid]) > 1.0 and ItemDB.AFFIXES.has(aid):      # (v0.9.88: no salvage, nothing leans)
 			_panel.stat("Salvage leans", "%s x%s" % [String(ItemDB.AFFIXES[aid]["label"]), str(snappedf(float(lean[aid]), 0.1)).trim_suffix(".0")], UITheme.GOOD)
 	var roster: Dictionary = d["roster"]
 	if not roster.is_empty():
@@ -192,18 +192,22 @@ func _dest_panel(dest: String) -> void:
 	if float(mats[best_m]) > 1.0:
 		_panel.stat("Extra drops", String(WorldDB.MATERIALS[best_m]["name"]), Color(WorldDB.MATERIALS[best_m]["color"]))
 	for sid in SetDB.sets_at(dest):
-		_panel.stat("Set pieces", SetDB.SETS[sid]["name"], SetDB.set_color(sid))
+		_panel.stat("Set pieces" if Balance.PART_DROPS > 0 else "Home of the set", SetDB.SETS[sid]["name"], SetDB.set_color(sid))
 	var bp := GameState.blueprint_for_dest(dest)
 	if not bp.is_empty():
 		_panel.stat("Still blueprint", "%s @ threat %d" % [FuelDB.FUELS[bp["fuel"]]["still"], int(bp["threat"])], FuelDB.color_of(bp["fuel"]))
 	for xm in ExoticDB.materials_at(dest):               # v0.8.0: each exotic material drops at one place
 		_panel.stat("Exotic material", "%s @ threat %d" % [ExoticDB.MATERIALS[xm]["name"], int(ExoticDB.DROP_FROM)], Color(ExoticDB.MATERIALS[xm]["color"]))
 	_panel.stat("Your best here", "threat %d" % int(GameState.best_threat_at.get(dest, 0)))
+	_materials_here(dest)                               # v0.9.88: what drops here for the Workbench, and what your builds need of it
 	_hands_here(dest)                                   # v0.9.18 (C8): the 8-Ball's next pick and the cats' next trips
-	if unlocked:
+	if unlocked and Balance.PART_DROPS > 0:             # (v0.9.88: no parts drop, so there is no slot to feature)
 		_targeted_loot(dest)
 	if int(GameState.stats.get("best_threat", 0)) >= 15:
-		_panel.note("PAST THREAT %d THE RUN TURNS INFESTED: SALVAGE IS T4 ONLY, MALEVOLENT PARTS DROP, EVERY LEVEL ADDS A MUTATOR, AND QUALITY AND ELITE CHEMICALS GO UP. ELITES DROP LOOT FROM 2 LEVELS HIGHER, SO THEIRS TURNS INFESTED PAST THREAT %d." % [EndgameDB.INFESTED_FROM, EndgameDB.INFESTED_FROM - 2], UITheme.MUTAGEN)
+		if Balance.PART_DROPS > 0:
+			_panel.note("PAST THREAT %d THE RUN TURNS INFESTED: SALVAGE IS T4 ONLY, MALEVOLENT PARTS DROP, EVERY LEVEL ADDS A MUTATOR, AND QUALITY AND ELITE CHEMICALS GO UP. ELITES DROP LOOT FROM 2 LEVELS HIGHER, SO THEIRS TURNS INFESTED PAST THREAT %d." % [EndgameDB.INFESTED_FROM, EndgameDB.INFESTED_FROM - 2], UITheme.MUTAGEN)
+		else:
+			_panel.note("PAST THREAT %d THE RUN TURNS INFESTED: EVERY LEVEL ADDS A MUTATOR AND ELITE CHEMICALS GO UP. FROM THREAT %d EVERY NAMED MATERIAL DROPS IN TWOS, FROM %d IN THREES." % [EndgameDB.INFESTED_FROM, int(RecipeDB.DEPTH[0][0]), int(RecipeDB.DEPTH[1][0])], UITheme.MUTAGEN)
 	_start_dial(dest)                                   # (v0.9.11: the heat dial is gone)
 	_mutator_row(dest)                                  # v0.9.25: a mutator a run, your pick
 	var is_dest := GameState.destination == dest
@@ -225,6 +229,30 @@ func _dest_panel(dest: String) -> void:
 
 
 # ----------------------------------------------------------------------- v0.4: targeted loot, loadouts
+## v0.9.88: the named materials that drop here, what the truck holds of each, and what the builds on the 8-Ball's
+## list still need from this place.
+func _materials_here(dest: String) -> void:
+	var pid := RecipeDB.place_id(dest)
+	var tid := RecipeDB.trophy_id(dest)
+	_panel.stat("Elites drop", "%s (you hold %d)" % [RecipeDB.mat_name(pid), GameState.named_count(pid)], RecipeDB.color(pid))
+	_panel.stat("The boss drops", "%s (you hold %d)" % [RecipeDB.mat_name(tid), GameState.named_count(tid)], RecipeDB.color(tid))
+	var fav := []
+	for t in WorldDB.DESTINATIONS[dest]["roster"]:
+		if float(WorldDB.DESTINATIONS[dest]["roster"][t]) > 1.0:
+			fav.append(RecipeDB.mat_name(RecipeDB.mutant_id(String(t))))
+	_panel.stat("Mutants drop", "their own kind's material%s" % ("" if fav.is_empty() else " (most: %s)" % ", ".join(PackedStringArray(fav))))
+	var needs: Array = GameState.needs_by_place().get(dest, [])
+	var shown := 0
+	for n in needs:
+		if shown >= 6:
+			_panel.note("AND %d MORE." % (needs.size() - shown), UITheme.TEXT_DIM)
+			break
+		var nl := _panel.note("NEEDED: %d %s FOR %s (%s)" % [int(n["short"]), String(n["name"]).to_upper(), String(n["build"]).to_upper(), String(n["for"]).to_upper()], UITheme.GOOD)
+		if nl:
+			nl.name = "Need_%d" % shown
+		shown += 1
+
+
 func _targeted_loot(dest: String) -> void:
 	var slot := GameState.featured_slot(dest)
 	var pick: Dictionary = GameState.target_pick.get(dest, {})

@@ -48,6 +48,7 @@ func _ready() -> void:
 
 	# ---- the switch
 	G.new_game()
+	G.grant_named(100000)      # v0.9.88: recipes ask for named materials
 	check(G.kit_hands == "swap", "a new truck: the hands are on IMPROVE AND SWAP")
 	G.autosave = true
 	G.save_game()
@@ -71,6 +72,7 @@ func _ready() -> void:
 
 	# ---- MY BUILD
 	G.new_game()
+	G.grant_named(100000)      # v0.9.88: recipes ask for named materials
 	var ids: Array = BuildAds.ids()
 	var a: Dictionary = BuildAds.get_ad(String(ids[0]))
 	var b: Dictionary = BuildAds.get_ad(String(ids[1]))
@@ -104,6 +106,7 @@ func _ready() -> void:
 
 	# ---- improving in place
 	G.new_game()
+	G.grant_named(100000)      # v0.9.88: recipes ask for named materials
 	G.hire_eightball()
 	G.set_eightball(true)
 	_rich()
@@ -201,6 +204,7 @@ func _ready() -> void:
 
 	# ---- IMPROVE AND SWAP
 	G.new_game()
+	G.grant_named(100000)      # v0.9.88: recipes ask for named materials
 	G.hire_eightball()
 	_rich()
 	var ad := {}
@@ -303,6 +307,7 @@ func _ready() -> void:
 
 	# ---- every piece in: it farms what raising takes
 	G.new_game()
+	G.grant_named(100000)      # v0.9.88: recipes ask for named materials
 	G.hire_eightball()
 	G.set_kit_hands("place")
 	for sl in ItemDB.SLOTS:

@@ -163,7 +163,9 @@ func _ready() -> void:
 	FireSim.RC_CASCADES = keep[2]
 
 	# ---- the lab's two measuring knobs (bal0987): off in the game, and what they do when the lab turns them on
-	check(Balance.BOSS_EVEN == 0 and Balance.MUTATOR_MAX == 0, "the lab's knobs for even bosses and capped mutators are off in the game")
+	# (v0.9.88: the Balance Survey made both the game's rules: even bosses, three landings a mutator)
+	var rules0 := [Balance.BOSS_EVEN, Balance.MUTATOR_MAX]
+	check(Balance.BOSS_EVEN == 1 and Balance.MUTATOR_MAX == 3, "even bosses and three landings a mutator are the game's rules since v0.9.88")
 	run = await _run(0)
 	run.threat = 25.0
 	var totals := {}
@@ -181,7 +183,7 @@ func _ready() -> void:
 			run.enemies.erase(b)
 			b.queue_free()
 			run.boss = null
-	Balance.BOSS_EVEN = 0
+	Balance.BOSS_EVEN = rules0[0]
 	var lo0 := INF
 	var hi0 := 0.0
 	var lo1 := INF
@@ -192,8 +194,8 @@ func _ready() -> void:
 	for id in totals[1]:
 		lo1 = minf(lo1, float(totals[1][id]))
 		hi1 = maxf(hi1, float(totals[1][id]))
-	check((totals[0] as Dictionary).size() >= 3 and hi0 / lo0 > 5.0, "in the game a boss's size follows the mutant it is drawn as: %d kinds drawn, the biggest %.0f times the smallest" % [(totals[0] as Dictionary).size(), hi0 / lo0])
-	check((totals[1] as Dictionary).size() >= 3 and hi1 / lo1 < 1.001 and lo1 > lo0 and hi1 < hi0, "with the lab's knob every kind makes the same boss, between the two")
+	check((totals[0] as Dictionary).size() >= 3 and hi0 / lo0 > 5.0, "with the old rule a boss's size follows the mutant it is drawn as: %d kinds drawn, the biggest %.0f times the smallest" % [(totals[0] as Dictionary).size(), hi0 / lo0])
+	check((totals[1] as Dictionary).size() >= 3 and hi1 / lo1 < 1.001 and lo1 > lo0 and hi1 < hi0, "with even bosses every kind makes the same boss, between the two")
 	var seen_m := 0
 	Balance.MUTATOR_MAX = 1
 	run.mutators.clear()
@@ -202,7 +204,7 @@ func _ready() -> void:
 		if mid != "":
 			run.mutators.append(mid)
 			seen_m += 1
-	Balance.MUTATOR_MAX = 0
+	Balance.MUTATOR_MAX = rules0[1]
 	check(seen_m == EndgameDB.MUTATORS.size(), "and with the other, each mutator lands once and then none do (%d landings in 12 levels)" % seen_m)
 	run.mutators.clear()
 	await _drop(run)

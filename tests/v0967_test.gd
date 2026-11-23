@@ -100,8 +100,9 @@ func _ready() -> void:
 	for ad in ads:
 		names[ad["product"]] = true
 	check(names.size() == ads.size(), "every Showroom build still has its own name (%d)" % ads.size())
-	check(_ad("bandolier_thermite")["fuels"] == ["fuel_thermite", "fuel_napalm", "fuel_hooch"] and _ad("bandolier_thermite")["upgrade"]["exotic"] == "exo_thermite_igniter_3",
-		"Bandolier Thermite carries Napalm and Hooch and the Spray exotic")
+	# v0.9.88: its new kit (the best found in the lab): Rad and Lard beside the Thermite, Lance, Flashpoint
+	check(_ad("bandolier_thermite")["fuels"] == ["fuel_thermite", "fuel_rad", "fuel_lard"] and _ad("bandolier_thermite")["upgrade"]["exotic"] == "exo_thermite_nozzle_3"
+		and BuildAds.key_id(_ad("bandolier_thermite")) == "flashpoint", "Bandolier Thermite carries Rad and Lard, the Lance exotic and Flashpoint")
 	check(_ad("potluck_hooch")["fuels"] == ["fuel_hooch", "fuel_napalm", "fuel_thermite"] and _ad("potluck_hooch")["upgrade"]["exotic"] == "exo_hooch_shroud_1", "Potluck Hooch carries Napalm and Thermite and Rocket Vent")
 	check(_ad("hot_plate_thermite")["upgrade"]["exotic"] == "exo_thermite_nozzle_3" and _ad("glacier_thermite")["upgrade"]["exotic"] == "exo_thermite_shroud_1"
 		and _ad("meltdown_ion")["upgrade"]["exotic"] == "exo_ion_pump_2" and _ad("tesla_hooch")["upgrade"]["exotic"] == "exo_hooch_chassis_3", "four builds changed their exotic")

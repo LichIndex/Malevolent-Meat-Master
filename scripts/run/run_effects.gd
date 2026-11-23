@@ -15,9 +15,9 @@ func _ready() -> void:
 ## A patch of ground that keeps putting stacks on mutants standing in it.
 ## v0.9.4: `reacts`: its stacks can set off fuel reactions (gear like Molotov pools: yes; a dying
 ## mutant's clouds: no).
-func add_area(pos: Vector2, radius: float, key: int, stacks_per_tick: int, duration: float, color: Color, reacts := false) -> void:
+func add_area(pos: Vector2, radius: float, key: int, stacks_per_tick: int, duration: float, color: Color, reacts := false, mut := false) -> void:
 	areas.append({"pos": pos, "radius": radius, "key": key, "stacks": stacks_per_tick,
-				  "until": run.clock + duration, "born": run.clock, "color": color, "reacts": reacts})
+				  "until": run.clock + duration, "born": run.clock, "color": color, "reacts": reacts, "mut": mut})
 	if areas.size() > 40:
 		areas.pop_front()
 
@@ -28,7 +28,7 @@ func boss_area(boss: Enemy, radius: float, key: int, stacks_per_tick: int, durat
 		if bool(areas[i].get("boss", false)):
 			areas.remove_at(i)
 	areas.append({"pos": boss.position, "radius": radius, "key": key, "stacks": stacks_per_tick,
-				  "until": run.clock + duration, "born": run.clock, "color": color, "reacts": false, "boss": true})
+				  "until": run.clock + duration, "born": run.clock, "color": color, "reacts": false, "boss": true, "mut": true})
 
 
 ## Instant: put `stacks` of a tank's fuel on every mutant within radius.
@@ -203,7 +203,7 @@ func tick() -> void:
 				continue
 			if e.position.distance_to(a["pos"]) <= float(a["radius"]) + e.radius * 0.5:
 				BurnStacks.src = BurnStacks.SRC_GEAR
-				e.add_stacks(a["key"], prof["dmg"], a["stacks"], e.local_clock(run.clock) + prof["burn"])
+				e.add_stacks(a["key"], run.landed_dmg(int(a["key"])) if bool(a.get("mut", false)) else prof["dmg"], a["stacks"], e.local_clock(run.clock) + prof["burn"])
 				if bool(a.get("reacts", false)) and run.reactions:
 					run.reactions.landed(e, int(a["key"]))
 	areas = keep

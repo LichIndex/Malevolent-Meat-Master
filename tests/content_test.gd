@@ -34,7 +34,7 @@ func _ready() -> void:
 	check(is_equal_approx(st["min"], 0.06) and is_equal_approx(st["max"], 0.15) and st["fmt"] == "+%d%% burn duration", "sticky matches the table (v0.9.34: half of v0.9.24's)")
 	check(not ItemDB.AFFIXES.has("greasy") and ItemDB.AFFIXES.has("potent") and not ItemDB.AFFIXES["potent"].has("fuel"), "greasy is gone (v0.9.24); potent works on every fuel")
 	check(not ItemDB.AFFIXES["sticky"].has("fuel"), "sticky applies to every fuel")
-	check(is_equal_approx(float(ItemDB.BEHAVIORS["volatile"]["mechanics"]["explode_pct"]), 0.1) and not ItemDB.BEHAVIORS["volatile"]["mechanics"].has("explode_stacks"), "volatile explodes for 10% of max health (v0.9.9)")
+	check(is_equal_approx(float(ItemDB.BEHAVIORS["volatile"]["mechanics"]["explode_pct"]), 0.3) and not ItemDB.BEHAVIORS["volatile"]["mechanics"].has("explode_stacks"), "volatile explodes for 30% of max health (v0.9.9: 10%; v0.9.88: 30%)")
 	check(int(ItemDB.BEHAVIORS["spread"]["mechanics"]["spread_targets"]) == 2, "spread jumps to 2 mutants")
 	check(int(ItemDB.BEHAVIORS["spread"]["min_quality"]) == 3, "behaviors need Mutated quality")
 	var grease: Dictionary = SetDB.SETS["grease"]
