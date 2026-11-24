@@ -11,7 +11,7 @@ signal wallet_changed                # v0.8.3: only amounts changed (Sprinkles, 
 signal notify(text: String, color: Color)
 signal cat_fived(res: Dictionary)          # v0.9.7: the High-Five Machine high-fived a cat
 
-const SAVE_PATH := "user://meatmaster_v0989_save.json"
+const SAVE_PATH := "user://meatmaster_v0990_save.json"
 ## v0.7.10: three save slots. Slot 1 is SAVE_PATH; slots 2 and 3 add "_2" and "_3" before ".json"
 ## (slot_path). The slot last played is remembered in Settings (save_slot).
 const SLOT_COUNT := 3
@@ -333,13 +333,15 @@ func _default_stats() -> Dictionary:
 	return {"runs": 0, "extractions": 0, "deaths": 0, "best_threat": 0, "best_time": 0.0,
 			"kills": 0, "sales_cash": 0, "cuts_sold": 0, "cats": 0, "best_haul": 0,
 			"cat_cash": 0, "shoggoth_cash": 0,
-			"play_time": 0.0, "milestones": {},     # v0.7.2: seconds of play; first-time events (see _check_milestones)
+			"play_time": 0.0, "milestones": {}, "finished": {}, "build_since": {},     # v0.7.2: seconds of play; first-time events (see _check_milestones)
 			"tabs_open": {}}                        # v0.9.20: the Smokehouse tabs that have opened (see tab_open)
 
 
 func new_game() -> void:
 	slot_live = true
 	load_notes = []                      # v0.9.89: another save's notes (read when the game started) are not this game's
+	_ft_key = ""                         # v0.9.90
+	finished_cards = []
 	_reset_state()
 	_journal_reset()
 	save_game()
@@ -579,6 +581,7 @@ func _set_aside(path: String) -> String:
 ## Saves from earlier versions, newest first: label, user folder, file, save version.
 ## Each version keeps its own user folder, so playing one never touches another.
 const OLD_SAVES := [
+	["v0.9.89", "MalevolentMeatMaster_v0989", "meatmaster_v0989_save.json", 3, 3],
 	["v0.9.88", "MalevolentMeatMaster_v0988", "meatmaster_v0988_save.json", 3, 3],
 	["v0.9.87", "MalevolentMeatMaster_v0987", "meatmaster_v0987_save.json", 3, 3],
 	["v0.9.86", "MalevolentMeatMaster_v0986", "meatmaster_v0986_save.json", 3, 3],
@@ -1161,7 +1164,8 @@ func _load_data(d: Dictionary) -> bool:
 				for dk in d0:
 					var dv = d0[dk]
 					if dv is Array and dv.size() >= 2:
-						died[str(dk)] = [float(dv[0]), int(dv[1]), int(dv[2]) if dv.size() >= 3 else 0]      # v0.9.79: + deaths in a row there
+						died[str(dk)] = [float(dv[0]), int(dv[1]), int(dv[2]) if dv.size() >= 3 else 0,      # v0.9.79: + deaths in a row there
+							maxf(0.0, float(dv[3])) if dv.size() >= 4 else 0.0]                                  # v0.9.90: + what the kit held there by the score
 			var hold := {}                       # v0.9.76
 			var h0 = e0.get("hold", {})          # (a v0.9.73 save has none)
 			if h0 is Dictionary:
@@ -1169,6 +1173,8 @@ func _load_data(d: Dictionary) -> bool:
 					hold[str(hk)] = maxf(0.0, float(h0[hk]))
 			shog_mem[str(k)] = {"c": maxf(0.0, float(e0.get("c", 0.0))), "n": int(e0.get("n", 0)), "died": died, "hold": hold, "at": int(e0.get("at", 0))}
 			_shog_at = maxi(_shog_at, int(e0.get("at", 0)))
+		_shog_migrate()                      # v0.9.90: by build
+	_ft_key = ""
 	var rc0 = d.get("remote_call", {})
 	if rc0 is Dictionary:
 		for k in remote_call:
@@ -1206,6 +1212,15 @@ func _load_data(d: Dictionary) -> bool:
 			"runs_left": maxi(0, int(eb.get("runs_left", 0))), "stop_after": bool(eb.get("stop_after", false))}
 		# v0.9.48: the order of work, the new stops, the numbers, the standing instruction, programs
 		eightball["mode"] = "top" if String(eb.get("mode", "turn")) == "top" else "turn"
+		# v0.9.90: the places where runs for a boss's drop have killed no boss: {place: {n, hold}}
+		for dry_key in ["dry", "dry_push"]:
+			var dry_in = eb.get(dry_key, {})
+			if dry_in is Dictionary:
+				var dry_out := {}
+				for dk in dry_in:
+					if WorldDB.DESTINATIONS.has(String(dk)) and dry_in[dk] is Dictionary:
+						dry_out[String(dk)] = {"n": maxi(0, int(dry_in[dk].get("n", 0))), "hold": float(dry_in[dk].get("hold", 0.0))}
+				eightball[dry_key] = dry_out
 		eightball["stop_mins"] = clampi(int(eb.get("stop_mins", 0)), 0, 600)
 		eightball["stop_goal"] = bool(eb.get("stop_goal", false))
 		for k in EB_NUMS:
@@ -5036,7 +5051,8 @@ func eightball_start() -> String:
 func _eightball_start() -> String:
 	if _eb_stops(false):                      # v0.9.38: the stash limit
 		return ""
-	eightball_armor()                         # v0.9.77: armor before anything else is bought
+	eightball_armor()                         # v0.9.77: armor before anything else is bought (v0.9.90: the first two)
+	eightball_still()                         # v0.9.90 (B1): the still for MY BUILD's fuel, with its first tier
 	goals_tick()                              # v0.8.4: buy, craft and deliver what's ready first
 	auto_temper()
 	_eb_run = true
@@ -5072,6 +5088,7 @@ func _eightball_start() -> String:
 	var ad := BuildAds.get_ad(String(o.get("ad", ""))) if not o.is_empty() else {}
 	# v0.8.4: the goal this run works, what it stands at now, and where the run starts
 	_run_goal = g
+	_run_boss = d if RecipeDB.family(String(p.get("mat", ""))) in ["trophy", "rare"] else ""       # v0.9.90: a run for a boss's drop
 	if not g.is_empty():
 		_run_leaf = p.get("leaf", g)
 		_run_snap = _goal_metric(_run_leaf)
@@ -5128,6 +5145,7 @@ func set_wear(ad_id: String) -> void:
 	if eightball.is_empty():
 		return
 	eightball["wear"] = ad_id
+	_mark_build_since(ad_id)                         # v0.9.90
 	eightball["wear_none"] = ad_id == ""             # v0.9.84: NONE is a choice, and it is kept
 	eightball["wear_set"] = true
 	eightball["done_told"] = ""
@@ -5239,6 +5257,27 @@ func raise_step(it: Dictionary, ad: Dictionary = {}, top_only := false, skip_rer
 	if can_temper(it):
 		return {"kind": "temper", "cost": temper_cost(it)}
 	return {}
+
+
+## v0.9.90 (B2, E4): the next thing the hands do to a worn part for MY BUILD ({} when nothing). With a build named
+## they work only on what is the build's: a part it is going to replace gets no quality, lane or affix work (in
+## four test careers of eight all seven starter parts were still worn at hour 4, five with quality bought), and a
+## set piece, keystone or exotic of another build is left as it is (a second build re-forged the first one's
+## pieces to its own lanes). A stand-in gets its tier and its quality only. With no build named, any worn part.
+func build_raise_step(it: Dictionary, ad: Dictionary, skip_reroll: Dictionary = {}) -> Dictionary:
+	if ad.is_empty():
+		return raise_step(it, ad, false, skip_reroll)
+	var role := build_role(it, ad)
+	if role == "":
+		# IMPROVE IN PLACE never changes which part is in a slot, so a plain part you wear is not one the build
+		# replaces: it is raised, and re-forged to the build's lane, as before
+		if kit_hands == "place" and item_set(it) == "" and not _is_keystone(it) and not is_exotic(it):
+			return raise_step(it, ad, false, skip_reroll)
+		return {}
+	if role == "piece":
+		return raise_step(it, ad, false, skip_reroll)
+	var st := raise_step(it, ad, true)          # a stand-in: tier and quality (top_only skips the lane and the rolls)
+	return st if not st.is_empty() and String(st["kind"]) in STANDIN_STEPS else {}
 
 
 func _raise_do(it: Dictionary, st: Dictionary) -> String:
@@ -5469,8 +5508,8 @@ func improve_kit(cap := IMPROVE_PER_GO) -> Array:
 			var it := find_item(int(equipped.get(slot, 0)))
 			if it.is_empty() or part_out(int(it["uid"])):
 				continue
-			var st := raise_step(it, ad, false, rerolled)
-			if st.is_empty() or not _eb_affords(st["cost"], floor_cash):
+			var st := build_raise_step(it, ad, rerolled)
+			if st.is_empty() or not _eb_affords(st["cost"], floor_cash) or first_tier_holds(st["cost"]):
 				continue
 			if best.is_empty() or part_level(it) < part_level(best):
 				best = it
@@ -5519,6 +5558,115 @@ func _copy_better(a: Dictionary, b: Dictionary) -> bool:
 	for x in b.get("affixes", []):
 		rb += PartTests.roll_pct(x, int(b.get("quality", 1)))
 	return ra > rb + 0.5
+
+
+# ======================================================================= v0.9.90: a build's slots
+## Career Progression Survey (C2, B2, B3, E4). A Showroom build is five set pieces, a keystone and an exotic, one slot
+## each. The hands used to put a set piece in the exotic's slot (seven test careers of eight built the exotic and
+## never wore it) and bought quality on parts the build was going to replace.
+
+## How many of a build's fuels its chassis carries: the tanks of the lane it names for the chassis, at your top tier
+## (a Saddle Tank has one whatever is on it). Its fuels past that are not asked for (E1).
+func build_tanks(ad: Dictionary) -> int:
+	var lane := String((ad.get("lanes", {}) as Dictionary).get("chassis", ""))
+	var arch: Dictionary = ItemDB.ARCHETYPES.get(lane, {})
+	if arch.is_empty():
+		return maxi(1, tanks.size())
+	if int(arch.get("mounts_set", 0)) > 0:
+		return int(arch["mounts_set"])
+	var probe := {"uid": -1, "base": ItemDB.lane_part(lane, maxi(1, order_tier())), "quality": 1, "affixes": [], "lane": lane}
+	return maxi(1, int(part_stats(probe).get("mounts", 1)))
+
+
+## The slot a build's exotic goes in ("" for a build with none, or when that is the keystone's slot).
+func build_xslot(ad: Dictionary) -> String:
+	if ad.is_empty():
+		return ""
+	var up := BuildAds.upgrade(ad)
+	var xs := String(up.get("slot", "")) if not up.is_empty() else ""
+	return xs if xs != "" and xs != BuildAds.key_slot(ad) and xs in ItemDB.SLOTS else ""
+
+
+## Whether every slot outside the keystone's and the exotic's holds a set piece in the finished build (an ad's five
+## pieces do; a custom build that asks for fewer leaves plain parts as its own).
+func build_sets_fill(ad: Dictionary) -> bool:
+	var need := 0
+	for w in BuildAds.set_wants(ad):
+		need += int(w[1])
+	var free := ItemDB.SLOTS.size() - (1 if BuildAds.key_slot(ad) != "" else 0) - (1 if build_xslot(ad) != "" else 0)
+	return need > 0 and need >= free
+
+
+## Whether you own the piece the finished build has in that slot: its keystone, its exotic, or (where its sets fill
+## every other slot) a piece of its set for the slot.
+func build_slot_piece_owned(ad: Dictionary, slot: String) -> bool:
+	if ad.is_empty():
+		return false
+	# One walk of the stash for a build and a state of it: the plan asks slot by slot and part by part, and with
+	# 1,000 parts a walk each made the hands' plan eight times slower (130 ms a build).
+	var key := "%d|%d|%d" % [_rev, stash.size(), _owner]
+	if key != _bspo_key:
+		_bspo_key = key
+		_bspo_val = {}
+	var ak := "%s|%d" % [String(ad.get("id", "")), ad.hash()]
+	if not _bspo_val.has(ak):
+		_bspo_val[ak] = _build_slots_owned(ad)
+	return bool((_bspo_val[ak] as Dictionary).get(slot, false))
+
+
+var _bspo_key := ""
+var _bspo_val := {}
+func _build_slots_owned(ad: Dictionary) -> Dictionary:
+	var out := {}
+	var kslot := BuildAds.key_slot(ad)
+	var kid := BuildAds.key_id(ad)
+	var xslot := build_xslot(ad)
+	var xid := String(BuildAds.upgrade(ad).get("id", ""))
+	var fill := build_sets_fill(ad)
+	for it in stash:
+		if not available_to_owner(it):
+			continue
+		var base := String(it.get("base", ""))
+		if kslot != "" and String(ItemDB.part_def(base).get("keystone", "")) == kid:
+			out[kslot] = true
+		elif xslot != "" and base == xid:
+			out[xslot] = true
+		elif fill:
+			var sid := item_set(it)
+			if sid != "" and BuildAds.set_need(ad, sid) > 0:
+				var s := item_slot(it)
+				if s != kslot and s != xslot:
+					out[s] = true
+	return out
+
+
+## What a part is to a build: "piece" (its keystone, its exotic, a piece of its set outside the keystone's and the
+## exotic's slot, or a plain part on its lane where no piece is meant to go), "standin" (a plain part on the build's
+## lane holding a slot until that slot's piece is built), or "" (not the build's: the hands do no work on it).
+func build_role(it: Dictionary, ad: Dictionary) -> String:
+	if it.is_empty() or ad.is_empty():
+		return ""
+	var slot := item_slot(it)
+	var d := ItemDB.part_def(String(it["base"]))
+	if d.has("keystone"):
+		return "piece" if String(d["keystone"]) == BuildAds.key_id(ad) else ""
+	if is_exotic(it):
+		return "piece" if String(it["base"]) == String(BuildAds.upgrade(ad).get("id", "")) else ""
+	var sid := item_set(it)
+	if sid != "":
+		return "piece" if BuildAds.set_need(ad, sid) > 0 and slot != BuildAds.key_slot(ad) and slot != build_xslot(ad) else ""
+	if String(ad.get("only", "")) != "":
+		return "piece" if slot == String(ad["only"]) else ""
+	if item_tier(it) < 1 or item_lane(it) != String((ad.get("lanes", {}) as Dictionary).get(slot, "")):
+		return ""
+	if slot == BuildAds.key_slot(ad) or slot == build_xslot(ad) or build_sets_fill(ad):
+		return "" if build_slot_piece_owned(ad, slot) else "standin"
+	return "piece"
+
+
+## The steps the hands take on a stand-in: its tier and its quality, so the kit stays level. Its half-step, its
+## rolls and its temper are kept for the piece that takes its place.
+const STANDIN_STEPS := ["tier", "qual"]
 
 
 ## A part that makes the build what it is: its keystone, its exotic, a piece of a set it wants.
@@ -5616,13 +5764,39 @@ func my_build_status() -> Dictionary:
 	if ad.is_empty():
 		return out
 	var floor_cash := hands_floor()
+	# v0.9.90: a piece still to build comes first, and the line says so (it said "every piece is in" with none built,
+	# whenever no run could bring anything)
+	var cplan := eightball_craft_plan(ad)
+	for b in cplan:
+		var bk := String(b.get("kind", ""))
+		if not bk in ["set", "lane", "key", "exotic"]:
+			continue
+		var bcost := {}
+		var bfloor := floor_cash
+		match bk:
+			"set":
+				bcost = craft_cost(String(b["id"]))
+				if not set_blueprints.has(String(b["id"])):
+					bcost = bcost.duplicate()
+					_cost_add(bcost, set_blueprint_cost(String(b["id"])))
+				bfloor = first_tier_floor(floor_cash)
+			"lane":
+				bcost = craft_cost(ItemDB.lane_part(String(b["id"]), 1))
+				bfloor = first_tier_floor(floor_cash)
+			"key":
+				bcost = keystone_cost(String(b["id"]))
+			"exotic":
+				bcost = exotic_cost(String(b["id"]))
+		out["next"] = "%s (%s)" % [String(b.get("label", "a piece")).to_lower(), cost_text(bcost)]
+		out["why"] = "next, build %s%s" % [out["next"], "" if _eb_affords(bcost, bfloor) else "; farming for it"]
+		return out
 	var best := {}
 	var best_st := {}
 	for slot in ItemDB.SLOTS:
 		var it := find_item(int(equipped.get(slot, 0)))
 		if it.is_empty():
 			continue
-		var st := raise_step(it, ad)
+		var st := build_raise_step(it, ad)
 		if st.is_empty():
 			continue
 		if best.is_empty() or part_level(it) < part_level(best):
@@ -5633,7 +5807,7 @@ func my_build_status() -> Dictionary:
 		out["why"] = "every piece is in: next, %s%s" % [out["next"], "" if _eb_affords(best_st["cost"], floor_cash) else "; farming for it"]
 		return out
 	var rolling := []                    # behaviors the build names that the hands are still rolling for (one roll a go)
-	for b in eightball_craft_plan(ad):
+	for b in cplan:
 		if String(b.get("kind", "")) == "mutate":
 			rolling.append(String(b.get("label", "a behavior")).to_lower())
 	if not rolling.is_empty():
@@ -5691,12 +5865,59 @@ func _my_build_done_check() -> void:
 			eightball["done_told"] = String(ad["id"])
 			_note("EIGHTBALL", "MY BUILD is finished: %s" % String(ad["product"]))
 			var nxt := next_build()                  # v0.9.89 (C2)
+			var nxt_name := String(BuildAds.get_ad(String(nxt.get("ad", ""))).get("product", "the next build")) if not nxt.is_empty() else ""
 			if not nxt.is_empty():
-				_eb_tell("MY BUILD IS FINISHED: %s. THE 8-BALL WORKS %s NEXT." % [String(ad["product"]).to_upper(), String(BuildAds.get_ad(String(nxt.get("ad", ""))).get("product", "the next build")).to_upper()], UITheme.GOOD)
+				_eb_tell("MY BUILD IS FINISHED: %s. THE 8-BALL WORKS %s NEXT." % [String(ad["product"]).to_upper(), nxt_name.to_upper()], UITheme.GOOD)
 			else:
-				_eb_tell("MY BUILD IS FINISHED: %s. THE 8-BALL FARMS WHERE IT PAYS BEST." % String(ad["product"]).to_upper(), UITheme.GOOD)
+				_eb_tell("MY BUILD IS FINISHED: %s. THE 8-BALL FLIES IT FOR DEPTH." % String(ad["product"]).to_upper(), UITheme.GOOD)
+			_build_finished(ad, nxt_name)            # v0.9.90 (E2, E4): the card, the milestone, the loadout
 	else:
 		eightball["done_told"] = ""
+
+
+# ----------------------------------------------------------------------- v0.9.90: a finished build
+## Career Progression Survey E2 and E4. The first time a build is finished on this truck: a card (FINISHED, the
+## hours it took since it became MY BUILD, the best threat), a milestone the journal keeps, and the kit saved as a
+## loadout. Nothing marked it before. stats["finished"]: {ad id: {pt, hours, best, runs}} for this truck;
+## the milestone "finished_<ad id>" is kept across trucks with the rest.
+var finished_cards := []                 # cards the Smokehouse has yet to show: [{product, hours, best, runs, next}]
+
+func _build_finished(ad: Dictionary, next_name: String) -> void:
+	var id := String(ad.get("id", ""))
+	var fin: Dictionary = stats.get("finished", {}) if stats.get("finished", {}) is Dictionary else {}
+	if id == "" or fin.has(id):
+		return
+	var pt := float(stats.get("play_time", 0.0))
+	var since_all: Dictionary = stats.get("build_since", {}) if stats.get("build_since", {}) is Dictionary else {}
+	var hours := maxf(0.0, pt - float(since_all.get(id, 0.0))) / 3600.0
+	var best := int(stats.get("best_threat", 0))
+	fin[id] = {"pt": int(pt), "hours": snappedf(hours, 0.1), "best": best, "runs": int(stats.get("runs", 0))}
+	stats["finished"] = fin
+	var ms: Dictionary = stats.get("milestones", {})
+	var key := "finished_" + id
+	if not ms.has(key):
+		ms[key] = {"t": int(now()), "pt": int(pt), "runs": int(stats.get("runs", 0)), "pre": false, "name": "%s finished" % String(ad["product"]), "best": best}
+		stats["milestones"] = ms
+	_note("MILESTONE", "%s finished (%s after it became MY BUILD, best threat %d, run %d)" % [String(ad["product"]), DebugLog.dur(hours * 3600.0), best, int(stats.get("runs", 0))], {"id": key})
+	finished_cards.append({"product": String(ad["product"]), "hours": snappedf(hours, 0.1), "best": best, "runs": int(stats.get("runs", 0)), "next": next_name})
+	# the kit, kept: the order's own loadout holds it while the order is on the list; else a loadout of its own
+	var w := wear_order()
+	if w.is_empty() or order_loadout_index(w) < 0:
+		var nm := "%s (finished)" % String(ad["product"])
+		if not loadouts.any(func(l): return String(l.get("name", "")) == nm):
+			loadouts.append(_snapshot(nm, "Saved when the build was finished"))
+			_note("LOADOUT", "saved \"%s\"" % nm)
+	changed.emit()
+
+
+## v0.9.90: when a build became MY BUILD, in seconds of play (the first time: a build taken up again keeps its start).
+func _mark_build_since(ad_id: String) -> void:
+	if ad_id == "":
+		return
+	var since_all: Dictionary = stats.get("build_since", {}) if stats.get("build_since", {}) is Dictionary else {}
+	if not since_all.has(ad_id):
+		since_all[ad_id] = float(stats.get("play_time", 0.0))
+		stats["build_since"] = since_all
 
 
 ## The names of the parts the hands would put on if this build were MY BUILD now (for the ask before marking).
@@ -5888,13 +6109,16 @@ func _ad_bill(ad: Dictionary) -> Dictionary:
 	var kslot := BuildAds.key_slot(ad)
 	var up := BuildAds.upgrade(ad)
 	var xslot := String(up.get("slot", "")) if not up.is_empty() else ""
+	var first_now := [false]             # v0.9.90: the step being added is a set piece's first (the piece is not built)
 	var add := func(cost: Dictionary, what: String) -> void:
 		for k in cost:
 			if RecipeDB.has(k) or RecipeDB.is_pool(k):
 				if not out.has(k):
-					out[k] = [0, what, {}]
+					out[k] = [0, what, {}, 0]
 				out[k][0] = int(out[k][0]) + int(cost[k])
 				out[k][2][what] = true               # (every thing it is for: the Map says "and 4 more")
+				if first_now[0]:
+					out[k][3] = int(out[k][3]) + int(cost[k])       # v0.9.90: how many of it the set pieces not built yet ask
 	# the keystone
 	if kslot != "":
 		for l in ck["lines"]:
@@ -5925,7 +6149,9 @@ func _ad_bill(ad: Dictionary) -> Dictionary:
 		if set_slot.has(slot):
 			var sid2 := String(set_slot[slot])
 			for t in range(int(own_set.get(slot, 0)) + 1, top + 1):
+				first_now[0] = t == 1
 				add.call(RecipeDB.set_step(sid2, slot, t), "the %s %s" % [BuildAds.set_title(sid2), String(ItemDB.SLOT_NAMES[slot]).to_lower()])
+				first_now[0] = false
 		else:
 			for l in ck["lines"]:
 				if l["kind"] == "lane" and String(l["slot"]) == slot:
@@ -5979,10 +6205,16 @@ func _ad_needs(ad: Dictionary, all := false) -> Array:
 			if need - have <= 0 and not all:
 				continue
 			var fam := RecipeDB.family(k)
-			out.append({"id": k, "name": RecipeDB.mat_name(k), "need": need, "have": have, "short": need - have, "places": RecipeDB.places(k),
+			# v0.9.90: what the set pieces not built yet wait on comes before anything scarcer. A test career hunted its
+			# keystone's trophies for 7.5 hours with four set pieces one Crater Glass each from being built.
+			var first_short := clampi(int(bill[k][3]) - have, 0, need - have) if (bill[k] as Array).size() > 3 else 0
+			out.append({"id": k, "name": RecipeDB.mat_name(k), "need": need, "have": have, "short": need - have, "places": RecipeDB.places(k), "first": first_short,
 				"for": String(bill[k][1]) + ((" and %d more" % ((bill[k][2] as Dictionary).size() - 1)) if (bill[k][2] as Dictionary).size() > 1 else ""),
 				"runs": float(need - have) / float(NEED_RATE.get(fam, 1.0))})
-	out.sort_custom(func(a, b): return float(a["runs"]) > float(b["runs"]))
+	out.sort_custom(func(a, b):
+		if (int(a["first"]) > 0) != (int(b["first"]) > 0):
+			return int(a["first"]) > 0
+		return float(a["runs"]) > float(b["runs"]))
 	return out
 
 
@@ -6087,13 +6319,29 @@ func material_demand() -> Dictionary:
 ## Where to go for a material a build lacks: an open place it drops at, the build's home first.
 func need_dest(need: Dictionary, home: String) -> String:
 	var places: Array = need.get("places", [])
-	if places.has(home) and dest_unlocked(home):
+	# v0.9.90: a boss's drop is hunted where the kit beats the boss, when there is such a place among them
+	var boss := RecipeDB.family(String(need.get("id", ""))) in ["trophy", "rare"]
+	if places.has(home) and dest_unlocked(home) and not (boss and boss_out_of_reach(home)):
 		return home
+	var dry := ""
 	for d in places:
 		if dest_unlocked(String(d)):
+			if boss and boss_out_of_reach(String(d)):
+				if dry == "":
+					dry = String(d)
+				continue
 			return String(d)
+	if dry != "":
+		return dry
 	if places.is_empty() or RecipeDB.family(String(need.get("id", ""))) == "mutant":
-		return home if dest_unlocked(home) else destination      # (it drops anywhere; a mutant's only drops more where its kind is favoured)
+		var anywhere := home if dest_unlocked(home) else destination      # (it drops anywhere; a mutant's only drops more where its kind is favoured)
+		if boss and boss_out_of_reach(anywhere):
+			var best := -1
+			for d in WorldDB.DEST_ORDER:
+				if dest_unlocked(String(d)) and not boss_out_of_reach(String(d)) and int(best_threat_at.get(d, 0)) > best:
+					best = int(best_threat_at.get(d, 0))
+					anywhere = String(d)
+		return anywhere
 	return ""                                # (it drops only where the truck cannot go yet)
 
 
@@ -6134,7 +6382,13 @@ func ad_plan(ad: Dictionary) -> Array:
 			out.append(_wants_step(ad, home))
 		return out
 	# fuels: the still blueprint (farmed where it drops), then the still (Production)
-	for f in ad["fuels"]:
+	# v0.9.90 (E1): as many of them as its chassis has tanks (a one-tank build's second fuel was a step of its plan,
+	# and its still blueprint a run's errand)
+	var carry := build_tanks(ad)
+	for fi in (ad["fuels"] as Array).size():
+		if fi >= carry:
+			break
+		var f: String = ad["fuels"][fi]
 		var fname := BuildAds.fuel_name(f)
 		if fuel_built(f):
 			out.append({"kind": "fuel", "text": "%s STILL" % fname, "dest": "", "done": true, "farm": false})
@@ -6221,6 +6475,7 @@ func ad_next_step(ad: Dictionary) -> Dictionary:
 	var plan := ad_plan(ad)
 	var locked := []
 	var locked_ids := []
+	var waits := []                          # v0.9.90 (B5): what no run of this kit can reach yet, in words
 	for i in plan.size():
 		var st: Dictionary = plan[i]
 		if st["done"] or not st["farm"]:
@@ -6233,9 +6488,15 @@ func ad_next_step(ad: Dictionary) -> Dictionary:
 				locked.append(BuildAds.dest_name(d))
 				locked_ids.append(d)
 			continue
+		var wait := step_out_of_reach(st)
+		if wait != "":
+			if not waits.has(wait):
+				waits.append(wait)
+			continue
 		# v0.9.88: a scarcer material waits at a place that is not open: opening it is the order's job first
 		var open_first := {"kind": "unlock", "dest": String(locked_ids[0])} if not locked_ids.is_empty() else {}
-		return {"dest": d, "why": String(st["text"]).to_lower(), "step": i, "locked": locked, "sub": _step_sub_goal(st), "open": open_first}
+		return {"dest": d, "why": String(st["text"]).to_lower() + _waits_text(waits), "step": i, "locked": locked, "sub": _step_sub_goal(st), "open": open_first, "waits": waits,
+			"mat": String(st.get("mat", "")), "opens": _unlock_goals(locked_ids)}
 	var home: String = ad["dest"] if dest_unlocked(ad["dest"]) else destination
 	# v0.9.84: with nothing left to farm, what is left is bought (it said "better rolls at <the build's home>")
 	var why := "everything it can farm is in: what it still asks for is bought"
@@ -6250,7 +6511,209 @@ func ad_next_step(ad: Dictionary) -> Dictionary:
 	# v0.9.80: a step's place is not open: opening it is the order's next job. It was skipped for "better rolls"
 	# (436 runs of a session, for want of one reputation level).
 	var open := {"kind": "unlock", "dest": String(locked_ids[0])} if not locked_ids.is_empty() else {}
-	return {"dest": home, "why": why, "step": -1, "locked": locked, "sub": sub, "open": open}
+	return {"dest": home, "why": why, "step": -1, "locked": locked, "sub": sub, "open": open, "waits": waits, "opens": _unlock_goals(locked_ids)}
+
+
+## v0.9.90 (B1): the truck engine that opens a place is paid like MY BUILD's first tier while there is a build to
+## work for: out of THE HANDS KEEP, once the first two armors are bought. The first engine is 500 Sprinkles; saving
+## it over the reserve's 5,000 took two test careers an hour and a half of the first hours' runs.
+func _engine_floor() -> int:
+	if my_build().is_empty() or kit_hands == "off" or eightball.is_empty():
+		return _eb_floor()
+	return first_tier_floor(_eb_floor())
+
+
+## The set pieces in the stash that are this owner's to use: {base: true}. One walk of the stash for a state of it
+## (a plan asks for every piece of every build on the list: with 1,000 parts that was 90 ms of a run's start).
+var _osb_key := ""
+var _osb_val := {}
+func _owned_set_bases() -> Dictionary:
+	var key := "%d|%d|%d" % [_rev, stash.size(), _owner]
+	if key != _osb_key:
+		_osb_key = key
+		_osb_val = {}
+		for it in stash:
+			if item_set(it) != "" and available_to_owner(it):
+				_osb_val[String(it.get("base", ""))] = true
+	return _osb_val
+
+
+## v0.9.90: the favor a set piece's blueprint asks is the order's job, before anything else it flies for. The
+## 8-Ball flew for named materials only; favor came with them when the set's home was where it hunted. A test
+## career had its home's material in hand after four runs there and favor for one blueprint: its other four
+## pieces waited while it hunted the keystone's trophies elsewhere. {} when no piece waits on favor.
+func _set_favor_goal(ad: Dictionary) -> Dictionary:
+	if ad.is_empty():
+		return {}
+	var xslot := build_xslot(ad)
+	var kslot := BuildAds.key_slot(ad)
+	var owned := _owned_set_bases()
+	for w in BuildAds.set_wants(ad):
+		var sid := String(w[0])
+		if not SetDB.SETS.has(sid):
+			continue
+		var fac := set_faction(sid)
+		if fac == "" or faction_dest(fac) == "":
+			continue
+		var have := 0
+		var missing := []
+		for piece in SetDB.SETS[sid]["pieces"]:
+			var slot := String(ItemDB.part_def(piece).get("slot", ""))
+			if slot == kslot or slot == xslot:
+				continue
+			if set_blueprints.has(piece) or owned.has(String(piece)):
+				have += 1
+			else:
+				missing.append(String(piece))
+		if have >= int(w[1]) or missing.is_empty():
+			continue
+		var cost := int(set_blueprint_cost(String(missing[0])).get("favor", 0))
+		if cost > 0 and float(favor.get(fac, 0.0)) < float(cost):
+			return {"kind": "favor", "fac": fac, "amount": cost}
+	return {}
+
+
+## v0.9.90: every place a build's steps wait at that is not open, as goals, in the plan's order. Only the first
+## was the order's job. A test career's fuel waited behind the truck engine (20 Scrap it did not have) and its
+## set's home behind best threat 6, which a run could reach: for five and a half hours it flew for neither.
+func _unlock_goals(ids: Array) -> Array:
+	var out := []
+	for d in ids:
+		out.append({"kind": "unlock", "dest": String(d)})
+	return out
+
+
+# ----------------------------------------------------------------------- v0.9.90: only what a run can reach
+## Career Progression Survey B5. Of the 1,027 runs eight test careers flew before their first boss kill, 639 were
+## flown for trophies or Black Ichor while the truck left before the boss, and 151 for a still blueprint's threat
+## the kit could not hold (107 of them to "reach threat 12 at the Flesh Farms", ending at 3.7 on average).
+
+## Whether the Shoggoth's truck stays to meet the first boss there with the kit as it is: with the Remote off (your
+## own hands), with the truck on ONLY WHEN HURT, at a threat from the first boss up, or on AUTO once it stays while
+## it is winning (a build it has beaten a boss with) or its careful threat is the boss's or more.
+func truck_meets_boss(dest: String) -> bool:
+	var first := BossDB.next_beat(0)
+	if first <= 0:
+		return false
+	if not remote_on:
+		return true
+	if remote_truck == 0.0:
+		return true
+	if remote_truck > 0.0:
+		return remote_truck >= float(first)
+	var t := remote_auto_trigger(dest)
+	return t <= 0.0 or t >= float(first)
+
+
+## Why no run of this kit can do a plan's step yet ("" when one can): a material only a boss drops while the truck
+## leaves before the first boss, or a still blueprint's threat the kit does not hold.
+func step_out_of_reach(st: Dictionary) -> String:
+	var d := String(st.get("dest", ""))
+	match String(st.get("kind", "")):
+		"material":
+			var fam := RecipeDB.family(String(st.get("mat", "")))
+			if fam in ["trophy", "rare"] and not truck_meets_boss(d):
+				return "the first boss (the truck leaves before it)"
+			if fam in ["trophy", "rare"] and boss_out_of_reach(d):
+				return "a kit that holds %.1f at %s, to beat its boss (it holds %.1f)" % [boss_wait_hold(d), BuildAds.dest_name(d), _dry_hold(d)]
+		"fuel":
+			var f := String(st.get("fuel", ""))
+			if f != "" and not still_blueprints.has(f) and remote_on and remote_truck < 0.0:
+				var bp: Dictionary = FuelDB.FUELS[f].get("blueprint", {})
+				var bt := int(bp.get("threat", 0))
+				var hold := int(floor(hold_for_power(kit_power(compute_loadout()), d, true)))
+				if bt > 0 and hold < bt:
+					return "a kit that holds threat %d at %s, for the %s still blueprint (it holds about %d)" % [bt, BuildAds.dest_name(d), BuildAds.fuel_name(f), hold]
+	return ""
+
+
+## v0.9.90 (B5, the other half): the truck stays for the boss and the kit cannot kill it. An order's step never
+## pauses on luck, so a test career flew 110 runs over 7.5 hours for "5 armor trophies" at the Rust Flats and killed
+## no boss there. A run flown for a boss's drop (a trophy, Black Ichor) that kills no boss is a dry run. After
+## DRY_RUNS in a row at a place the step waits for a better kit: one the score says holds DRY_HOLD threat levels
+## more there than the kit of the last dry run. Then it gets one run each time the kit has grown that much. A boss
+## killed there clears it.
+const DRY_RUNS := 3
+const DRY_HOLD := 1.5
+var _run_boss := ""                      # the place, when this run is flown for a boss's drop
+var _dh_key := ""
+var _dh_val := {}
+
+
+## The threat the worn kit holds at a place by the score, worked out once for a state of the stash.
+func _dry_hold(dest: String) -> float:
+	var key := "%d|%d|%d" % [_rev, stash.size(), equipped.hash()]
+	if key != _dh_key:
+		_dh_key = key
+		_dh_val = {}
+	if not _dh_val.has(dest):
+		_dh_val[dest] = holds_for(compute_loadout(), dest)
+	return float(_dh_val[dest])
+
+
+func boss_out_of_reach(dest: String) -> bool:
+	if eightball.is_empty() or dest == "":
+		return false
+	var need := boss_wait_hold(dest)
+	return need > 0.0 and _dry_hold(dest) < need
+
+
+## The threat the kit has to hold at a place for a boss's drop there to get a run (0 when nothing waits): DRY_HOLD
+## over the most it held at any place where DRY_RUNS runs in a row killed no boss. A kit that could not beat a boss
+## where it holds 5.6 is not sent to try three more where it holds 5.2: a theme's trophies and Black Ichor drop at
+## several places, and a test career flew three dry runs at each of eight, an hour and a half of them.
+func boss_wait_hold(_dest := "") -> float:
+	var need := 0.0
+	if eightball.is_empty():
+		return need
+	var dry: Dictionary = eightball.get("dry", {})
+	for p in dry:
+		if int((dry[p] as Dictionary).get("n", 0)) >= DRY_RUNS:
+			need = maxf(need, float(dry[p].get("hold", 0.0)) + DRY_HOLD)
+	return need
+
+
+func _boss_run_done(dest: String, killed: bool, key := "dry") -> void:
+	if eightball.is_empty() or dest == "":
+		return
+	var dry: Dictionary = eightball.get(key, {})
+	if killed:
+		dry.erase(dest)
+	else:
+		dry[dest] = {"n": int((dry.get(dest, {}) as Dictionary).get("n", 0)) + 1, "hold": _dry_hold(dest)}
+	eightball[key] = dry
+
+
+## The same for a push past your best threat (a threat goal's run) that did not pass it: {place: {n, hold}}.
+func push_out_of_reach(dest: String) -> bool:
+	if eightball.is_empty() or dest == "":
+		return false
+	var e: Dictionary = (eightball.get("dry_push", {}) as Dictionary).get(dest, {})
+	return int(e.get("n", 0)) >= DRY_RUNS and _dry_hold(dest) < float(e.get("hold", 0.0)) + DRY_HOLD
+
+
+func push_wait_hold(dest: String) -> float:
+	var e: Dictionary = (eightball.get("dry_push", {}) as Dictionary).get(dest, {}) if not eightball.is_empty() else {}
+	return float(e.get("hold", 0.0)) + DRY_HOLD if int(e.get("n", 0)) >= DRY_RUNS else 0.0
+
+
+## v0.9.90 (E2): a finished MY BUILD with no build below it is flown where it has gone deepest, to go deeper: the
+## place with your best threat (the nearest on a tie). {} with no map open.
+func _depth_plan() -> Dictionary:
+	var best_d := ""
+	var best := -1
+	for d in WorldDB.DEST_ORDER:
+		if dest_unlocked(d) and int(best_threat_at.get(d, 0)) > best:
+			best = int(best_threat_at.get(d, 0))
+			best_d = String(d)
+	if best_d == "":
+		return {}
+	return {"dest": best_d, "why": "MY BUILD is finished: flying it for depth at %s (best threat %d there)" % [BuildAds.dest_name(best_d), best], "start": "push"}
+
+
+## What the 8-Ball's line adds about steps it has put off ("" with none).
+func _waits_text(waits: Array) -> String:
+	return "" if waits.is_empty() else "; waiting on %s" % " and ".join(PackedStringArray(waits.slice(0, 2)))
 
 
 ## v0.9.23: the goal behind an order's step: a still for a fuel step, the exotic for an exotic step;
@@ -6591,6 +7054,7 @@ func _plan_set_swaps(ad: Dictionary, eq: Dictionary, kslot: String, sid: String,
 	var have := int(counts.get(sid, 0))
 	if have < need:
 		var swaps := []
+		var xslot := build_xslot(ad)
 		for slot in ItemDB.SLOTS:
 			if slot == kslot and _is_keystone(find_item(int(eq.get(slot, 0)))):
 				continue
@@ -6610,6 +7074,8 @@ func _plan_set_swaps(ad: Dictionary, eq: Dictionary, kslot: String, sid: String,
 					best_piece = pieces[i]
 			var cur := find_item(int(eq.get(slot, 0)))
 			var cost := (_ad_rank(cur, ad, lane) if not cur.is_empty() else 0) - best_r
+			if slot == xslot:
+				cost += 100000000                # v0.9.90 (C2): the exotic's slot last, only when the count cannot be reached without it
 			swaps.append({"slot": slot, "uid": int(best_piece["uid"]), "cost": cost})
 		swaps.sort_custom(func(a, b): return int(a["cost"]) < int(b["cost"]))
 		if have + swaps.size() >= 2:
@@ -6789,6 +7255,7 @@ func ad_match_missing(ad: Dictionary) -> Array:
 		else:
 			miss.append_array(_wants_missing(oit, ad, only))
 		return miss
+	var xslot := build_xslot(ad)
 	for slot in ItemDB.SLOTS:
 		var it := find_item(int(equipped.get(slot, 0)))
 		if slot == kslot:
@@ -6797,6 +7264,11 @@ func ad_match_missing(ad: Dictionary) -> Array:
 			continue
 		if String(it.get("base", "")) == String(ad.get("upgrade", {}).get("exotic", "")):
 			continue                       # (the exotic upgrade, in whichever slot it goes)
+		# v0.9.90 (E1): a build with an exotic is not finished without it (it was an extra: Last Call was called
+		# finished with its exotic in the stash)
+		if slot == xslot:
+			miss.append(String(BuildAds.upgrade(ad).get("name", "its exotic")))
+			continue
 		if item_lane(it) != String(ad["lanes"][slot]) or item_tier(it) < top:
 			miss.append("%s T%d" % [BuildAds.lane_name(ad["lanes"][slot]), top])
 		else:
@@ -6810,10 +7282,13 @@ func ad_match_missing(ad: Dictionary) -> Array:
 	for m in BuildAds.mutations(ad):
 		if not worn_b.has(m):
 			miss.append("%s behavior" % BuildAds.mutation_name(m))
+	# v0.9.90 (E1): as many of its fuels as the chassis has tanks. 26 of the 36 Showroom builds sit on the one-tank
+	# Saddle chassis and name two fuels: they "still lacked" the second for ever, so none was ever finished.
 	var loaded := tanks.map(func(t): return String(t["fuel"]))
-	for f in ad["fuels"]:
-		if not loaded.has(f):
-			miss.append(BuildAds.fuel_name(f))
+	var fuels: Array = ad["fuels"]
+	for i in mini(fuels.size(), mini(maxi(1, tanks.size()), build_tanks(ad))):
+		if not loaded.has(fuels[i]):
+			miss.append(BuildAds.fuel_name(fuels[i]))
 	return miss
 
 
@@ -6975,7 +7450,21 @@ func _eb_affords(cost: Dictionary, floor_cash: int) -> bool:
 
 
 ## What the 8-Ball would craft for the ad now, in order: [{kind, id, label}] (no money check).
+## v0.9.90: one answer for a build inside a memo scope, as its bill has: the hands' line, the first tier's bill and
+## the plan each ask, and with 1,000 parts each asking was 25 ms.
 func eightball_craft_plan(ad: Dictionary) -> Array:
+	if ad.is_empty():
+		return _eightball_craft_plan(ad)
+	memo_begin()
+	var key := "ecp|%s|%d|%d|%d|%d" % [String(ad.get("id", "")), ad.hash(), _owner, stash.size(), _rev]
+	if not _memo.has(key):
+		_memo[key] = _eightball_craft_plan(ad)
+	var out: Array = (_memo[key] as Array).duplicate(true)
+	memo_end()
+	return out
+
+
+func _eightball_craft_plan(ad: Dictionary) -> Array:
 	var out := []
 	if ad.is_empty():
 		return out
@@ -6984,16 +7473,19 @@ func eightball_craft_plan(ad: Dictionary) -> Array:
 	# 1. set pieces (v0.9.2: of each set it wants; a slot the first set's pieces take isn't
 	# offered to the second)
 	var kslot := BuildAds.key_slot(ad)
+	var xslot := build_xslot(ad)             # v0.9.90 (C2): the exotic's slot is kept free of set pieces
 	var taken := {}
 	for st in ck["sets"]:
 		var sid := String(st["id"])
-		var have := int(st["have"])
+		var have := 0
 		var owned_slots := {}
 		for it in stash:
 			if item_set(it) == sid and available_to_owner(it):
 				owned_slots[item_slot(it)] = true
 		for sl in owned_slots:
 			taken[sl] = true
+			if sl != kslot and sl != xslot:      # (a piece in the keystone's or the exotic's slot is not one of the five)
+				have += 1
 		if not SetDB.SETS.has(sid) or have >= int(st["need"]):
 			continue
 		# v0.9.24: a piece's lane is fixed, so the pieces whose lane is the build's for their slot come first
@@ -7008,7 +7500,7 @@ func eightball_craft_plan(ad: Dictionary) -> Array:
 			if have >= int(st["need"]):
 				break
 			var slot := String(ItemDB.part_def(piece).get("slot", ""))
-			if owned_slots.has(slot) or slot == kslot or taken.has(slot):
+			if owned_slots.has(slot) or slot == kslot or slot == xslot or taken.has(slot):
 				continue
 			out.append({"kind": "set", "id": piece, "label": "%s (%s)" % [ItemDB.part_def(piece).get("name", piece), String(st["name"])]})
 			taken[slot] = true
@@ -7027,7 +7519,9 @@ func eightball_craft_plan(ad: Dictionary) -> Array:
 			wanted = BuildAds.set_need(ad, rsid) > 0 and rslot != kslot
 		else:
 			wanted = String(ad["lanes"].get(rslot, "")) == item_lane(it) and ad_wants(it, ad, false)
-		if not wanted:
+		# v0.9.90 (B2): not a part the build is going to replace (a plain part where the slot's piece is owned, a set
+		# piece in the exotic's slot). Six plain parts were raised to tier 5 beside the five set pieces that wore their slots.
+		if not wanted or build_role(it, ad) == "":
 			continue
 		# the best copy for its slot only: one part a slot is raised
 		var key := "%s:%s" % [rslot, rsid if rsid != "" else item_lane(it)]
@@ -7043,7 +7537,7 @@ func eightball_craft_plan(ad: Dictionary) -> Array:
 		if BuildAds.set_need(ad, item_set(it)) == 0 or not available_to_owner(it):
 			continue
 		var slot2 := item_slot(it)
-		if slot2 == kslot2 or not ad["lanes"].has(slot2):
+		if slot2 == kslot2 or slot2 == xslot or not ad["lanes"].has(slot2):
 			continue
 		var want := String(ad["lanes"][slot2])
 		if item_lane(it) == want:
@@ -7060,9 +7554,17 @@ func eightball_craft_plan(ad: Dictionary) -> Array:
 		if l["kind"] != "lane" or int(l["tier"]) >= 1:
 			continue
 		var lane := String(l["id"])
-		if not can_craft_lane(lane, 1):
+		# v0.9.90: not where the slot's own piece is owned (a set piece waiting to be re-forged, the exotic)
+		if not can_craft_lane(lane, 1) or build_slot_piece_owned(ad, String(l["slot"])):
 			continue
-		out.append({"kind": "lane", "id": lane, "label": "%s T1" % BuildAds.lane_name(lane)})
+		out.append({"kind": "lane", "id": lane, "slot": String(l["slot"]), "label": "%s T1" % BuildAds.lane_name(lane)})
+	# 2b. v0.9.90 (B3): a plain part of the build's lane holds the keystone's slot until the keystone is built. The
+	# slot kept its starter part, and the keystone asks for boss kills.
+	if kslot != "" and String(ad.get("only", "")) == "" and not build_slot_piece_owned(ad, kslot):
+		var klane := String((ad.get("lanes", {}) as Dictionary).get(kslot, ""))
+		if klane != "" and can_craft_lane(klane, 1) and not stash.any(func(it): return item_slot(it) == kslot and item_lane(it) == klane and item_tier(it) >= 1 \
+				and not _is_keystone(it) and not is_exotic(it) and available_to_owner(it)):
+			out.append({"kind": "lane", "id": klane, "slot": kslot, "label": "%s T1 (UNTIL THE KEYSTONE)" % BuildAds.lane_name(klane)})
 	# 2a. v0.9.88: the keystone, built (it only dropped)
 	if kslot != "":
 		for l in ck["lines"]:
@@ -7073,7 +7575,8 @@ func eightball_craft_plan(ad: Dictionary) -> Array:
 	if not up.is_empty():
 		var xid := String(up["id"])
 		if not stash.any(func(it): return String(it.get("base", "")) == xid and available_to_owner(it)) and (exotic_blueprints.has(xid) or can_buy_exotic_blueprint(xid)):
-			out.append({"kind": "exotic", "id": xid, "label": String(up["name"])})
+			# v0.9.90 (C2): built on the build's lane for its slot (it was the exotic's own lane: a Carousel chassis on a Saddle build)
+			out.append({"kind": "exotic", "id": xid, "lane": String((ad.get("lanes", {}) as Dictionary).get(build_xslot(ad), "")), "label": String(up["name"])})
 	# 4. v0.9.2: a mutation it seeks that no part of the build has: MUTATE a worn part of the build
 	# (Mutated or Malevolent, not the keystone or the exotic, not one carrying another it seeks)
 	var muts := BuildAds.mutations(ad)
@@ -7115,6 +7618,7 @@ func eightball_craft(ad: Dictionary) -> Array:
 		if made.size() == before or made.size() >= EIGHTBALL_CRAFTS_PER_GO:
 			break
 	if not made.is_empty():
+		_ft_key = ""                         # v0.9.90: the first tier's bill is worked out again
 		eightball["crafted"] = int(eightball.get("crafted", 0)) + made.size()
 		_note("EIGHTBALL", "crafted for %s: %s" % [ad["product"], ", ".join(PackedStringArray(made))])
 	return made
@@ -7149,7 +7653,16 @@ func craft_for_ad_steps(ad: Dictionary, for_id := 0) -> int:
 func _eightball_craft_pass(ad: Dictionary, floor_cash: int, made: Array, cap := EIGHTBALL_CRAFTS_PER_GO, only: Array = []) -> void:
 	var done_reforge := {}
 	var goal := order_goal(String(ad.get("id", "")))         # v0.9.47: the order's budget, and a switch a kind of work
-	for step in eightball_craft_plan(ad):
+	var cplan := eightball_craft_plan(ad)
+	# v0.9.90: a slot whose keystone or exotic this same go is about to build gets no stand-in first
+	var soon := {}
+	for step in cplan:
+		if String(step["kind"]) == "key" and _eb_affords(keystone_cost(String(step["id"])), floor_cash):
+			soon[BuildAds.key_slot(ad)] = true
+		elif String(step["kind"]) == "exotic" and (exotic_blueprints.has(String(step["id"])) or can_buy_exotic_blueprint(String(step["id"]))) \
+				and _eb_affords(exotic_cost(String(step["id"])), floor_cash):
+			soon[build_xslot(ad)] = true
+	for step in cplan:
 		if made.size() >= cap:
 			break
 		if not craft_kind_on(String(step["kind"])) or (not only.is_empty() and not only.has(String(step["kind"]))):
@@ -7173,14 +7686,18 @@ func _eightball_craft_pass(ad: Dictionary, floor_cash: int, made: Array, cap := 
 				continue
 			"set":
 				var piece := String(step["id"])
+				var set_floor := first_tier_floor(floor_cash)      # v0.9.90 (B1): the build's first tier comes before the reserve
 				if not set_blueprints.has(piece):
-					if not craft_kind_on("bp") or not _eb_affords(set_blueprint_cost(piece), floor_cash) or not buy_set_blueprint(piece):
+					if not craft_kind_on("bp") or not _eb_affords(set_blueprint_cost(piece), set_floor) or not buy_set_blueprint(piece):
 						continue
-				if _eb_affords(craft_cost(piece), floor_cash):
+				if _eb_affords(craft_cost(piece), set_floor):
 					it = craft_set_piece(piece)
 			"lane":
 				var base := ItemDB.lane_part(String(step["id"]), 1)
-				if _eb_affords(craft_cost(base), floor_cash):
+				# v0.9.90: not where a set piece built a moment ago holds the slot (both were built in one go)
+				if String(step.get("slot", "")) != "" and (build_slot_piece_owned(ad, String(step["slot"])) or soon.has(String(step["slot"]))):
+					continue
+				if _eb_affords(craft_cost(base), first_tier_floor(floor_cash)):
 					it = craft_lane(String(step["id"]), 1)
 			"raise":                                     # v0.9.88: BUILD NEXT TIER, a tier a go
 				var up_it := find_item(int(step["id"]))
@@ -7200,7 +7717,7 @@ func _eightball_craft_pass(ad: Dictionary, floor_cash: int, made: Array, cap := 
 				if not exotic_blueprints.has(xid) and craft_kind_on("bp"):
 					buy_exotic_blueprint(xid)
 				if exotic_blueprints.has(xid) and _eb_affords(exotic_cost(xid), floor_cash):
-					it = craft_exotic(xid)
+					it = craft_exotic(xid, String(step.get("lane", "")))
 			"mutate":                                    # v0.9.88: the mutation it seeks, named (it was a reroll that might miss)
 				var mit := find_item(int(step["id"]))
 				var want_b := String(step.get("beh", ""))
@@ -7362,6 +7879,8 @@ func overseer_affords(cost: Dictionary) -> bool:
 	for m in hold_mats:                    # v0.9.38: materials the 8-Ball's next step is waiting on stay
 		if cost.has(m) and float(mats.get(m, 0.0)) - float(cost[m]) < float(hold_mats[m]):
 			return false
+	if first_tier_holds(cost):             # v0.9.90 (B1): and what MY BUILD's first tier waits on
+		return false
 	return cash - int(cost.get("cash", 0)) >= hands_floor()     # v0.8.4: the shared reserve (v0.9.23: and what the 8-Ball saves for)
 
 
@@ -10032,34 +10551,63 @@ func remote_auto_cold() -> bool:
 ## v0.9.73: what makes a build a build, for the Shoggoth's memory: its fuels, sets (and how many pieces), keystones,
 ## mutations and exotics. A better roll or tier of the same build is the same build (the sheet's damage covers that).
 func kit_signature(lo: Dictionary) -> String:
-	var parts := PackedStringArray()
+	# v0.9.90 (Career Progression Survey B4): by build. Its fuels, its sets (two pieces on or more; not how many)
+	# and its keystone. It was the exact kit: every new set piece, mutation or exotic made "a build it knows nothing
+	# of", and the truck went back to leaving two levels under the sheet's estimate. In a test career one new part
+	# did that, and the next 84 runs left before the first boss and killed none.
 	var fuels := PackedStringArray()
 	for prof in lo.get("tanks", []):
 		fuels.append(String(prof.get("fuel", "")).trim_prefix("fuel_"))
 	fuels.sort()
-	parts.append(",".join(fuels))
 	var sets := PackedStringArray()
 	for sid in lo.get("set_counts", {}):
 		if int(lo["set_counts"][sid]) >= 2:
-			sets.append("%s%d" % [sid, int(lo["set_counts"][sid])])
+			sets.append(String(sid))
 	sets.sort()
-	parts.append(",".join(sets))
-	var beh := PackedStringArray()
-	for bid in lo.get("behavior_ids", []):
-		beh.append(String(bid))
-	beh.sort()
-	parts.append(",".join(beh))
-	return "|".join(parts)
+	return "b:%s|%s|%s" % [",".join(fuels), ",".join(sets), String(lo.get("keystone", ""))]
+
+
+## v0.9.90: what the Shoggoth knows of the same build with less on it, for one it has no memory of yet: the build
+## without its keystone, then with no set either ({} when it knows neither).
+func _shog_kin(sig: String) -> Dictionary:
+	var p := sig.split("|")
+	if p.size() < 3:
+		return {}
+	for k in ["%s|%s|" % [p[0], p[1]], "%s||" % p[0]]:
+		if k != sig and shog_mem.has(k):
+			return shog_mem[k]
+	return {}
+
+
+## A save's memory from before v0.9.90 (keyed by the exact kit: "fuels|set and count|behaviors") under the build's
+## key: its fuels and sets, with no keystone named, so the build with its keystone takes it over. Of two kits of one
+## build the one flown last is kept.
+func _shog_migrate() -> void:
+	var out := {}
+	for k in shog_mem:
+		var key := String(k)
+		if not key.begins_with("b:"):
+			var p := key.split("|")
+			var sets := PackedStringArray()
+			for sc in (String(p[1]) if p.size() > 1 else "").split(",", false):
+				sets.append(String(sc).rstrip("0123456789"))
+			sets.sort()
+			key = "b:%s|%s|" % [String(p[0]), ",".join(sets)]
+		if not out.has(key) or int(shog_mem[k].get("at", 0)) > int(out[key].get("at", 0)):
+			out[key] = shog_mem[k]
+	shog_mem = out
 
 
 func _shog_entry(lo: Dictionary, make := false) -> Dictionary:
 	var sig := kit_signature(lo)
 	if shog_mem.has(sig):
 		return shog_mem[sig]
+	var kin := _shog_kin(sig)
 	if not make:
-		return {}
+		return kin
 	_shog_at += 1
-	shog_mem[sig] = {"c": 0.0, "n": 0, "died": {}, "hold": {}, "at": _shog_at}
+	shog_mem[sig] = (kin.duplicate(true) if not kin.is_empty() else {"c": 0.0, "n": 0, "died": {}, "hold": {}})
+	shog_mem[sig]["at"] = _shog_at
 	while shog_mem.size() > Balance.REMOTE_MEMORY:           # the oldest goes
 		var old := ""
 		for k in shog_mem:
@@ -10104,7 +10652,7 @@ func shog_died(lo: Dictionary, dest: String, threat: float) -> void:
 	var was: Array = e["died"].get(dest, [])
 	var streak := (int(was[2]) if was.size() >= 3 else 0) + 1
 	var runs := mini(Balance.REMOTE_DEATH_RUNS << mini(streak - 1, 8), Balance.REMOTE_DEATH_RUNS_MAX)
-	e["died"][dest] = [minf(threat, float(was[0])) if was.size() >= 2 and int(was[1]) > 0 else threat, runs, streak]
+	e["died"][dest] = [minf(threat, float(was[0])) if was.size() >= 2 and int(was[1]) > 0 else threat, runs, streak, _dry_hold(dest)]
 
 
 ## The threat it leaves at after a death there (0: no such memory).
@@ -10113,7 +10661,17 @@ func shog_cap(lo: Dictionary, dest: String) -> float:
 	var d: Array = (e.get("died", {}) as Dictionary).get(dest, [])
 	if d.size() < 2 or int(d[1]) <= 0:
 		return 0.0
-	return maxf(2.0, float(d[0]) - Balance.REMOTE_DEATH_BACKOFF)
+	var cap := maxf(2.0, float(d[0]) - Balance.REMOTE_DEATH_BACKOFF)
+	# v0.9.90: the careful threat is for the kit that died. It rises by as much as the score says the kit holds more
+	# there now. The careful runs are only used up by runs that come home from there, and the 8-Ball does not fly for
+	# a boss's drop where the truck leaves before the boss: a test career died at the Rust Flats with tier 1 parts
+	# and, with tier 5 on, still waited "on the first boss (the truck leaves before it)" fifteen hours later.
+	if d.size() >= 4:
+		var now_hold := _dry_hold(dest)           # (the kit worn: the one the next run flies)
+		if float(d[3]) <= 0.0:
+			d[3] = now_hold                       # (a save from before: counted from here)
+		cap += maxf(0.0, now_hold - float(d[3]))
+	return cap
 
 
 ## A run with the Shoggoth driving came home from there (at that threat): one of the careful runs is used up. An
@@ -11221,6 +11779,7 @@ func order_ad(id: String, for_id := 0) -> bool:
 		notify.emit("Queued for the Magic 8-Ball: %s for %s (number %d)" % [ad["product"], who.capitalize(), l.size()], UITheme.ACCENT)
 	if for_id == 0 and String(eightball.get("wear", "")) == "" and not bool(eightball.get("wear_none", false)):      # v0.9.81: the first build you order is MY BUILD (v0.9.84: unless you chose NONE)
 		eightball["wear"] = id
+		_mark_build_since(id)                      # v0.9.90
 		_note("EIGHTBALL", "MY BUILD: %s" % String(ad["product"]))
 	sync_order_loadouts()
 	_commit()
@@ -13316,7 +13875,134 @@ func _hold_cost(cost: Dictionary) -> void:
 
 
 func hands_floor() -> int:
-	return maxi(maxi(_eb_floor(), saving_for), eb_armor_floor())
+	return maxi(maxi(maxi(_eb_floor(), saving_for), eb_armor_floor()), first_tier_cash())
+
+
+# ----------------------------------------------------------------------- v0.9.90: MY BUILD's first tier comes first
+## Career Progression Survey B1. The first Sprinkles went to the four armors (3,750), then THE HANDS KEEP filled
+## (5,000), then the Overseer bought the cheapest upgrade every four seconds: at hour 2 of eight test careers no kit
+## had changed, and at hour 4 the Smokehouse had had 4,800 to 20,000 Sprinkles and the kit 1,560 to 3,770. Now: the
+## first two armors, then MY BUILD's first tier (its set pieces and plain parts at tier 1) and the still for its
+## fuel, paid for out of the reserve; after that the reserve, the last two armors and the Overseer, as before.
+const FIRST_TIER_ARMORS := 2
+const FIRST_TIER_EVERY := 20.0
+
+## The Sprinkles MY BUILD's first tier still asks for that only Sprinkles hold up: its tier 1 set pieces and plain
+## parts whose materials (and blueprint, or the favor for it) are in hand, and its fuel's still when the blueprint is
+## in. 0 with the hands off, with no MY BUILD, or when what is left waits on something a run must bring.
+var _ft_key := ""
+var _ft_val := 0
+var _ft_mats := {}
+var _ft_at := -1000.0
+func first_tier_cash() -> int:
+	if eightball.is_empty() or not eightball_on() or kit_hands == "off" or _owner > 0:
+		_ft_mats = {}
+		return 0
+	var ad := my_build()
+	if ad.is_empty():
+		_ft_mats = {}
+		return 0
+	# Worked out again when the hands have built something or the stash changed, and every FIRST_TIER_EVERY seconds
+	# of the game's clock at most (the Overseer asks every four seconds, and the plan walks the stash); never
+	# during a run, when nothing of it can be built.
+	var key := "%s|%d" % [String(ad.get("id", "")), stash.size()]
+	var t := now()
+	if key == _ft_key and (in_run or absf(t - _ft_at) < FIRST_TIER_EVERY):
+		return _ft_val
+	var total := 0
+	var held := {}                           # the Scrap, Bits and Chemicals of what could be built but for them
+	for st in eightball_craft_plan(ad):
+		var cost := {}
+		match String(st.get("kind", "")):
+			"set":
+				var piece := String(st["id"])
+				if not set_blueprints.has(piece) and not can_afford(set_blueprint_cost(piece)):
+					continue
+				cost = craft_cost(piece)
+			"lane":
+				cost = craft_cost(ItemDB.lane_part(String(st["id"]), 1))
+			_:
+				continue
+		var rest: Dictionary = cost.duplicate()
+		rest.erase("cash")
+		if can_afford(rest):
+			total += int(cost.get("cash", 0))
+		_ft_hold(held, cost)
+	var f := first_tier_still(ad)
+	if f != "":
+		var sc: Dictionary = build_still_cost(f)
+		var srest: Dictionary = sc.duplicate()
+		srest.erase("cash")
+		if can_afford(srest):
+			total += int(sc.get("cash", 0))
+		_ft_hold(held, sc)
+	_ft_key = key
+	_ft_val = total
+	_ft_mats = held
+	_ft_at = t
+	return total
+
+
+## v0.9.90 (B1): and its Scrap, Bits and Chemicals. A test career's first tier stood at five parts of seven for five
+## hours: an igniter and a filter cost 30 Chemicals each, 10 had come in by hour 2 and 191 by hour 4, and the
+## Overseer's buildings and the stills took them as they came. What a tier 1 part of MY BUILD or its fuel's still
+## asks of the three commons is held: the Overseer spends none of it, and the hands buy no quality with it. A part
+## that waits on something else too (a place's material, a blueprint's favor) holds nothing.
+func _ft_hold(held: Dictionary, cost: Dictionary) -> void:
+	var other: Dictionary = cost.duplicate()
+	for k in ["cash", "scrap", "bits", "chem"]:
+		other.erase(k)
+	if not can_afford(other):
+		return
+	for k in ["scrap", "bits", "chem"]:
+		if cost.has(k):
+			held[k] = float(held.get(k, 0.0)) + float(cost[k])
+
+
+func first_tier_mats() -> Dictionary:
+	first_tier_cash()                        # (worked out with the bill, at most every FIRST_TIER_EVERY seconds)
+	return _ft_mats
+
+
+## Whether paying this would take a common the first tier is waiting on.
+func first_tier_holds(cost: Dictionary) -> bool:
+	var held := first_tier_mats()
+	for m in held:
+		if cost.has(m) and float(mats.get(m, 0.0)) - float(cost[m]) < float(held[m]):
+			return true
+	return false
+
+
+## The floor a first-tier step is paid over: nothing once the first two armors are owned (the price of the next of
+## them before that), and never more than the hands' own floor.
+func first_tier_floor(floor_cash: int) -> int:
+	if armors_bought() >= FIRST_TIER_ARMORS:
+		return 0
+	var nxt := eb_armor_next()
+	return mini(floor_cash, int(ItemDB.ARMORS[nxt]["cost"]) if nxt != "" else 0)
+
+
+## The fuel of MY BUILD whose still the hands build with its first tier: its first fuel, when you hold the
+## blueprint, have not built it and a plot is free ("" otherwise).
+func first_tier_still(ad: Dictionary) -> String:
+	var fuels: Array = ad.get("fuels", [])
+	if fuels.is_empty():
+		return ""
+	var f := String(fuels[0])
+	return f if still_blueprints.has(f) and not fuel_built(f) and _free_plot() >= 0 else ""
+
+
+## Before an 8-Ball run: the still for MY BUILD's fuel, as soon as its blueprint is in. Returns the fuel built ("").
+func eightball_still() -> String:
+	if eightball.is_empty() or kit_hands == "off":
+		return ""
+	var ad := my_build()
+	var f := first_tier_still(ad) if not ad.is_empty() else ""
+	if f == "" or not _eb_affords(build_still_cost(f), first_tier_floor(hands_floor())) or not build_still(_free_plot(), f):
+		return ""
+	_ft_key = ""
+	_note("EIGHTBALL", "built the %s for MY BUILD" % String(FuelDB.FUELS[f]["still"]))
+	return f
 
 
 ## v0.9.77: armor first. The next armor up from the best you own ("" when you own the best): the 8-Ball buys it
@@ -13339,7 +14025,19 @@ func eb_armor_floor() -> int:
 	if not eightball_on():
 		return 0
 	var nxt := eb_armor_next()
+	if nxt != "" and _armor_waits():
+		return 0
 	return int(ItemDB.ARMORS[nxt]["cost"]) if nxt != "" else 0
+
+
+## v0.9.90 (B1): the armors after the first two wait while MY BUILD's first tier is being bought.
+func _armor_waits() -> bool:
+	return armors_bought() >= FIRST_TIER_ARMORS and first_tier_cash() > 0
+
+
+## The armors bought (the one a truck starts with is not one of them).
+func armors_bought() -> int:
+	return owned_armors.filter(func(a): return String(a) != ItemDB.STARTER_ARMOR).size()
 
 
 ## Before an 8-Ball run: buy every armor step it can pay for (out of THE HANDS KEEP too), and put on the best you own.
@@ -13350,7 +14048,7 @@ func eightball_armor() -> Array:
 		var nxt := eb_armor_next()
 		# v0.9.79: THE HANDS KEEP does not hold armor back. It is 5,000 on a new truck: with v0.9.77's rule a pig
 		# flew 64 runs and 4h25m with no armor, with 3,179 Sprinkles in hand at one point.
-		if nxt == "" or cash < int(ItemDB.ARMORS[nxt]["cost"]) or not pay({"cash": int(ItemDB.ARMORS[nxt]["cost"])}, "armor"):
+		if nxt == "" or _armor_waits() or cash < int(ItemDB.ARMORS[nxt]["cost"]) or not pay({"cash": int(ItemDB.ARMORS[nxt]["cost"])}, "armor"):
 			break
 		owned_armors.append(nxt)
 		got.append(String(ItemDB.ARMORS[nxt]["name"]))
@@ -13439,8 +14137,10 @@ func _goal_plan(g: Dictionary, depth := 0, for_crew := false) -> Dictionary:
 			# run pushed to its threat, reputation and favor counted as progress (the order used to pause after
 			# two runs that brought no part), the still built and the exotic bought and crafted by the hands
 			# v0.9.80: then a map one of its steps drops at that is not open ("open"): opening it is the order's job too
-			for sub in [st.get("sub", {}), st.get("open", {})]:
-				if (sub as Dictionary).is_empty():
+			var subs: Array = [_owner_call(int(g.get("for", 0)), func(): return _set_favor_goal(BuildAds.get_ad(String(g.get("ad", ""))))), st.get("sub", {})]      # v0.9.90: a set blueprint's favor first
+			subs.append_array(st.get("opens", [st.get("open", {})]))        # v0.9.90: every place that is not open, not the first alone
+			for sub in subs:
+				if not (sub is Dictionary) or (sub as Dictionary).is_empty():
 					continue
 				var sp := goal_plan(sub, depth + 1, for_crew)
 				if sp.has("dest") or sp.has("act"):      # (blocked, e.g. a kit too weak for the blueprint's threat: farm the parts as before)
@@ -13458,9 +14158,16 @@ func _goal_plan(g: Dictionary, depth := 0, for_crew := false) -> Dictionary:
 						var np := goal_plan(nb2, depth + 1, for_crew)
 						if np.has("dest") or np.has("act"):
 							return {"blocked": "finished: the runs are for %s, the next build on the list" % String(BuildAds.get_ad(String(nb2.get("ad", ""))).get("product", "the next build"))}
+				# v0.9.90 (E2): finished, and nothing below it on the list: the finished build is flown for depth
+				if my_build_finished():
+					var dp := _depth_plan()
+					if dp.has("dest"):
+						dp["leaf"] = g
+						return dp
 				var cp2 := goal_plan({"kind": "cash", "amount": 2000000000}, depth + 1, for_crew)
 				if cp2.has("dest"):
-					return {"dest": String(cp2["dest"]), "why": my_build_status()["why"], "leaf": g, "start": "farm"}
+					# v0.9.90 (B5): and it says what it has put off until the kit can reach it
+					return {"dest": String(cp2["dest"]), "why": String(my_build_status()["why"]) + _waits_text(st.get("waits", [])), "leaf": g, "start": "farm"}
 			# v0.9.84: any other build with nothing left to farm: what it still asks for is bought, so the run
 			# goes where the Sprinkles are (it farmed "better rolls" at the build's home)
 			elif int(st.get("step", -1)) < 0 and (st.get("locked", []) as Array).is_empty():
@@ -13469,7 +14176,7 @@ func _goal_plan(g: Dictionary, depth := 0, for_crew := false) -> Dictionary:
 					var lacks: Array = order_missing(g)
 					var what := (": " + ", ".join(PackedStringArray(lacks.slice(0, 3)))) if not lacks.is_empty() else ""
 					return {"dest": String(cp3["dest"]), "why": "every piece is in: the hands buy what it still asks for%s" % what, "leaf": g, "start": "farm"}
-			return {"dest": String(st["dest"]), "why": why, "leaf": g, "start": "farm"}
+			return {"dest": String(st["dest"]), "why": why, "leaf": g, "start": "farm", "mat": String(st.get("mat", ""))}
 		"rep", "favor":
 			var fac := String(g["fac"])
 			if fac == "":
@@ -13516,8 +14223,20 @@ func _goal_plan(g: Dictionary, depth := 0, for_crew := false) -> Dictionary:
 				return _then(goal_plan({"kind": "threat", "threat": int(u["threat"]), "dest": ""}, depth + 1, for_crew), "to open " + name)
 			if u.has("engine") and int(upgrades["engine"]) < int(u["engine"]):
 				var c := upgrade_cost("engine")
-				if _eb_affords(c, _eb_floor()):
+				var efloor := _engine_floor()
+				if _eb_affords(c, efloor):
 					return {"act": "engine", "why": "the truck engine, to open " + name}
+				# v0.9.90: what it costs is farmed and held. It waited: the first engine is 500 Sprinkles and 20 Scrap, and the
+				# Overseer spent the Scrap as it came.
+				if int(c.get("cash", 0)) + efloor > cash:
+					_hold_cost(c)
+					return _then(goal_plan({"kind": "cash", "amount": int(c.get("cash", 0)) + efloor}, depth + 1, for_crew), "for the truck engine, to open " + name)
+				_hold_cost(c)
+				for m in ["scrap", "bits", "chem"]:
+					if float(c.get(m, 0.0)) > float(mats.get(m, 0.0)):
+						var mp := goal_plan({"kind": "mats", "mat": m, "amount": int(ceil(float(c[m])))}, depth + 1, for_crew)
+						if mp.has("dest"):
+							return _then(mp, "for the truck engine, to open " + name)
 				return {"blocked": "the truck engine (%s) to open %s" % [cost_text(c), name]}
 			return {"done": true}
 		"mats":
@@ -13689,8 +14408,13 @@ func _goal_plan(g: Dictionary, depth := 0, for_crew := false) -> Dictionary:
 			var best := int(best_threat_at.get(g["dest"], 0)) if String(g["dest"]) != "" else int(stats.get("best_threat", 0))
 			# v0.8.6: runs that can't pass your best only pause the goal; say what it needs instead
 			var hold := int(floor(hold_for_power(kit_power(compute_loadout()), d, true)))
-			if remote_truck < 0.0 and hold <= best:
-				return {"blocked": "the kit holds about threat %d at %s: it needs more power to pass %d" % [hold, WorldDB.DESTINATIONS[d]["name"], best]}
+			# v0.9.90: by what its pushes did, not by the sheet alone. A test career's set was made two maps away, behind
+			# best threat 6. The sheet said its tier 1 parts held about 4, its best, so the push was not flown: 96 runs left
+			# at threat 3 instead. When the push was flown, the same kit went to 6.5, and to 11.8 at the next place. A push
+			# the sheet doubts is flown until DRY_RUNS in a row have not passed your best; then it waits for a better kit.
+			if remote_truck < 0.0 and hold <= best and push_out_of_reach(d):
+				return {"blocked": "the kit holds about threat %d at %s and %d pushes in a row did not pass %d: it waits for a kit that holds %.1f there" % [hold,
+					WorldDB.DESTINATIONS[d]["name"], DRY_RUNS, best, push_wait_hold(d)]}
 			return {"dest": d, "why": "best threat %d of %d" % [best, int(g["threat"])], "leaf": g, "start": "push"}
 		"cash":
 			var d := _deepest_dest()
@@ -13909,7 +14633,7 @@ func goals_tick() -> Array:
 func _goal_act(p: Dictionary) -> String:
 	match String(p.get("act", "")):
 		"engine":
-			if _eb_affords(upgrade_cost("engine"), _eb_floor()) and buy_upgrade("engine"):
+			if _eb_affords(upgrade_cost("engine"), _engine_floor()) and buy_upgrade("engine"):
 				return "bought the truck engine (%s)" % p["why"]
 		"shed":                                         # v0.8.6
 			if _eb_affords(upgrade_cost("shed"), _eb_floor()) and buy_upgrade("shed"):
@@ -13919,7 +14643,10 @@ func _goal_act(p: Dictionary) -> String:
 				return "bought the %s blueprint" % ExoticDB.get_exotic(String(p["exo"]))["name"]
 		"exo_craft":
 			if _eb_affords(exotic_cost(String(p["exo"])), _eb_floor()):
-				var it := craft_exotic(String(p["exo"]))
+				# v0.9.90 (C2): MY BUILD's exotic is built on the build's lane for its slot
+				var mb := my_build()
+				var xl := String((mb.get("lanes", {}) as Dictionary).get(build_xslot(mb), "")) if not mb.is_empty() and String(BuildAds.upgrade(mb).get("id", "")) == String(p["exo"]) else ""
+				var it := craft_exotic(String(p["exo"]), xl)
 				if not it.is_empty():
 					return "crafted %s" % item_name(it)
 		"deliver":
@@ -14150,6 +14877,11 @@ func _goal_after_run(result: Dictionary) -> void:
 	_away_run(result)
 	_eb_stops(true)
 	var died := not bool(result.get("extracted", false))
+	if _run_boss != "":                           # v0.9.90: a run for a boss's drop that killed no boss is a dry run
+		_boss_run_done(_run_boss, int(result.get("bosses", 0)) > 0)
+		_run_boss = ""
+	if not _run_leaf.is_empty() and goal_kind(_run_leaf) == "threat":      # v0.9.90: and a push that did not pass your best
+		_boss_run_done(String(result.get("dest", destination)), _goal_metric(_run_leaf) > _run_snap + 0.0001, "dry_push")
 	if bool(result.get("gauntlet", false)):
 		_run_goal = {}
 		return

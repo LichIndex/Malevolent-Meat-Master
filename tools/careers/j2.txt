@@ -1,0 +1,14 @@
+v_help build=oven_mitts_lard seed=1 hours=9 keep=0 help=1 cats=0
+v_truck6 build=oven_mitts_lard seed=1 hours=9 truck=6 cats=0
+om_away build=oven_mitts_lard seed=1 hours=22 cats=0 snap=6,14
+grease_thermite build=grease_thermite seed=1 hours=26 cats=0 snap=8,16
+glacier_napalm build=glacier_napalm seed=1 hours=26 cats=0 snap=8,16
+tesla_ion build=tesla_ion seed=1 hours=26 cats=0 snap=8,16
+deep_fryer_fryer build=deep_fryer_fryer seed=1 hours=26 cats=0 snap=8,16
+boiler_room_hooch build=boiler_room_hooch seed=1 hours=26 cats=0 snap=8,16
+last_call_rad build=last_call_rad seed=1 hours=26 cats=0 snap=8,16
+freezer_ion build=freezer_ion seed=1 hours=26 cats=0 snap=8,16
+potluck_hooch build=potluck_hooch seed=1 hours=26 cats=0 snap=8,16
+nutcracker_thermite build=nutcracker_thermite seed=1 hours=26 cats=0 snap=8,16
+test_kitchen_fryer build=test_kitchen_fryer seed=1 hours=26 cats=0 snap=8,16
+hellmouth_hooch build=hellmouth_hooch seed=1 hours=26 cats=0 snap=8,16

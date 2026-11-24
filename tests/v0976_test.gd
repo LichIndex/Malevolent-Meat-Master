@@ -24,7 +24,7 @@ func _frames(n := 2) -> void:
 
 
 func _lo(beh: Array) -> Dictionary:
-	return {"tanks": [{"fuel": "fuel_lard"}], "set_counts": {}, "behavior_ids": beh, "peak_dps": 1000.0}
+	return {"tanks": [{"fuel": "fuel_lard"}], "set_counts": {}, "behavior_ids": beh, "keystone": String(beh[0]) if not beh.is_empty() else "", "peak_dps": 1000.0}     # v0.9.90: by build
 
 
 func _ready() -> void:
@@ -71,7 +71,7 @@ func _ready() -> void:
 	G.save_game()
 	G.autosave = false
 	G.load_game()
-	check(G.shog_mem.has("old|save|") and (G.shog_mem["old|save|"]["hold"] as Dictionary).is_empty(), "an older save's memory loads with no marks")
+	check(G.shog_mem.has("b:old|save|") and (G.shog_mem["b:old|save|"]["hold"] as Dictionary).is_empty(), "an older save's memory loads with no marks (v0.9.90: under the build's key)")
 
 	# where the 8-Ball starts
 	G.new_game()

@@ -41,7 +41,7 @@ func _ready() -> void:
 	for i in 3:
 		await get_tree().process_frame
 	# the sets
-	check(_mech("oven_mitts", 3) == {"om_cooked": 30.0, "om_cooked_cd": 3.0, "om_boss": 0.6}, "Oven Mitts: Cooked at 30 stacks, one every 3 s, a boss misses three bites in five")
+	check(_mech("oven_mitts", 3) == {"om_cooked": 30.0, "om_cooked_cd": 3.0, "om_boss": 0.2}, "Oven Mitts: Cooked at 30 stacks, one every 3 s, a boss misses one bite in five (v0.9.90: it was three)")
 	check(is_equal_approx(float(_mech("meltdown", 3).get("elite_bonus", 0.0)), 1.0) and is_equal_approx(float(SetDB.SETS["meltdown"]["bonus"][3]["stats"].get("elite_pct", 0.0)), 0.25),
 		"Meltdown at three pieces: +25% from every fuel and the gun's own stacks at double on elites and bosses")
 	var tm := _mech("tesla", 4)

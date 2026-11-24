@@ -158,7 +158,9 @@ func _ready() -> void:
 	G.save_game()
 	G.autosave = false
 	G.load_game()
-	check((G.shog_mem["old|save|"]["died"]["outskirts"] as Array).size() == 3, "a v0.9.78 save's death record loads")
+	var old_rec: Array = G.shog_mem["b:old|save|"]["died"]["outskirts"]
+	check(old_rec.size() == 4 and int(old_rec[1]) == 1 and int(old_rec[2]) == 0 and float(old_rec[3]) == 0.0,
+		"a v0.9.78 save's death record loads (v0.9.90: under the build's key, with room for what the kit held)")
 	for p in ["user://v0979_test_save.json", "user://v0979_test_save.json.bak"]:
 		if FileAccess.file_exists(p):
 			DirAccess.remove_absolute(ProjectSettings.globalize_path(p))

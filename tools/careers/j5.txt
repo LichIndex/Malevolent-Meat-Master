@@ -1,0 +1,8 @@
+last_call_rad build=last_call_rad seed=1 hours=26 cats=0 snap=8,16 stopdone=0
+tesla_ion build=tesla_ion seed=1 hours=26 cats=0 snap=8,16 stopdone=0
+freezer_ion build=freezer_ion seed=1 hours=26 cats=0 snap=8,16 stopdone=0
+boiler_room_hooch build=boiler_room_hooch seed=1 hours=26 cats=0 snap=8,16 stopdone=0
+deep_fryer_fryer build=deep_fryer_fryer seed=1 hours=26 cats=0 snap=8,16 stopdone=0
+glacier_napalm build=glacier_napalm seed=1 hours=26 cats=0 snap=8,16 stopdone=0
+om_away build=oven_mitts_lard seed=1 hours=26 cats=0 snap=8,16 stopdone=0
+grease_thermite build=grease_thermite seed=1 hours=26 cats=0 snap=8,16 stopdone=0

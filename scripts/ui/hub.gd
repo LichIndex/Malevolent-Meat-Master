@@ -215,6 +215,7 @@ func _ready() -> void:
 	GameState.ticked.connect(_refresh)
 	GameState.notify.connect(toast)
 	GameState.changed.connect(_refresh_tabs)              # v0.9.20
+	GameState.changed.connect(_show_finished)             # v0.9.90
 	GameState.kitchen_changed.connect(_refresh_tabs)
 	_refresh_tabs()
 	_refresh()
@@ -508,7 +509,43 @@ func toast(text: String, color: Color = UITheme.TEXT) -> void:
 	tw.tween_callback(l.queue_free)
 
 
+# ----------------------------------------------------------------------- v0.9.90: MY BUILD IS FINISHED
+## Career Progression Survey E2: a card that says so, with the hours the build took and its best threat. It stays
+## until it is closed and stops nothing (the 8-Ball keeps flying behind it).
+var _fin_card: PanelContainer
+
+func _show_finished() -> void:
+	if GameState.finished_cards.is_empty() or is_instance_valid(_fin_card):
+		return
+	var c: Dictionary = GameState.finished_cards.pop_front()
+	_fin_card = PanelContainer.new()
+	_fin_card.name = "FinishedCard"
+	var box := VBoxContainer.new()
+	box.add_theme_constant_override("separation", 6)
+	_fin_card.add_child(box)
+	box.add_child(UITheme.label("MY BUILD IS FINISHED", UITheme.SIZE_BIG, UITheme.GOOD))
+	box.add_child(UITheme.label(String(c.get("product", "")).to_upper(), UITheme.SIZE_NORMAL, UITheme.TEXT))
+	box.add_child(UITheme.label("%s HOURS SINCE IT BECAME MY BUILD  ·  BEST THREAT %d  ·  RUN %d" % [String.num(float(c.get("hours", 0.0)), 1), int(c.get("best", 0)), int(c.get("runs", 0))],
+		UITheme.SIZE_SMALL, UITheme.ACCENT))
+	var nxt := String(c.get("next", ""))
+	box.add_child(UITheme.label(("THE 8-BALL WORKS %s NEXT." % nxt.to_upper()) if nxt != "" else "NOTHING BELOW IT ON THE LIST: THE 8-BALL FLIES IT FOR DEPTH.", UITheme.SIZE_SMALL, UITheme.TEXT))
+	box.add_child(UITheme.label("THE KIT IS SAVED AS A LOADOUT, AND THE JOURNAL HAS THE DAY.", UITheme.SIZE_SMALL, UITheme.TEXT))
+	var ok := UITheme.button("CLOSE")
+	ok.name = "FinishedClose"
+	ok.size_flags_horizontal = Control.SIZE_SHRINK_END
+	ok.pressed.connect(func():
+		if is_instance_valid(_fin_card):
+			_fin_card.queue_free()
+			_fin_card = null
+		_show_finished.call_deferred())
+	box.add_child(ok)
+	add_child(_fin_card)
+	_fin_card.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
+	_fin_card.position.y = 110.0
+
+
 func _welcome() -> void:
+	_show_finished()
 	var r := GameState.last_run
 	for note in GameState.load_notes:          # v0.9.7: e.g. an old save's tank mods were scrapped
 		toast(String(note), UITheme.ACCENT)

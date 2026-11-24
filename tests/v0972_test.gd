@@ -104,4 +104,4 @@ func _ready() -> void:
 
 const LO5 := 29.0          # (v0.9.88: flown again under today's rules: even bosses, the places levelled)
 const HI5 := 41.5
-const MEAN5 := 33.73
+const MEAN5 := 33.87          # (v0.9.90: Boiler Room Hooch's new kit, 34.4 for 29.3)

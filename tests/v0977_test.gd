@@ -81,7 +81,7 @@ func _ready() -> void:
 	G.new_game()
 	lo = G.compute_loadout()
 	var sheet := int(floor(G.hold_for_power(G.kit_power(lo), "outskirts", true)))
-	var other := {"tanks": [{"fuel": "fuel_lard"}], "set_counts": {}, "behavior_ids": ["key_other"], "peak_dps": 1.0}
+	var other := {"tanks": [{"fuel": "fuel_lard"}], "set_counts": {}, "behavior_ids": ["key_other"], "keystone": "key_other", "peak_dps": 1.0}     # v0.9.90: another build is another keystone
 	G.shog_held(other, "outskirts", float(sheet) + 20.0, true, false, 300.0)
 	# (v0.9.86: a build with no mark starts six under the estimate, as a marked one starts six under its mark)
 	var under := maxi(0, int(floor(G.hold_for_power(G.kit_power(lo), "outskirts", true) - 6.0)))

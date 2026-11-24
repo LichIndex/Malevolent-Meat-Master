@@ -221,7 +221,7 @@ func _next_build() -> void:
 	G.unqueue("boiler_room_hooch")
 	G._rev += 1
 	p1 = G.goal_plan(G.orders()[0])
-	check(G.next_build().is_empty() and p1.has("dest") and String(p1.get("why", "")).contains("MY BUILD is finished"), "with none below it the 8-Ball farms where it pays best")
+	check(G.next_build().is_empty() and p1.has("dest") and String(p1.get("why", "")).contains("MY BUILD is finished"), "with none below it the 8-Ball flies it for depth (v0.9.90; it farmed where it paid best)")
 	G.set_eightball(false)
 
 
@@ -251,7 +251,7 @@ func _screens() -> void:
 	var dem: Dictionary = G.material_demand()
 	var rivet: Array = dem.get(RecipeDB.place_id("rust_flats"), [])
 	check(rivet.size() >= 1 and bool(rivet[0]["mine"]) and int(rivet[0]["have"]) == 21 and int(rivet[0]["need"]) > 21, "material demand: MY BUILD holds 21 of the %d Baron's Rivet it asks for" % (int(rivet[0]["need"]) if not rivet.is_empty() else 0))
-	check(dem.keys().any(func(k): return RecipeDB.is_pool(String(k))) and dem.values().any(func(l): return (l as Array).any(func(n): return String(n["build"]) == "Boiler Room Fireball" and not bool(n["mine"]))),
+	check(dem.keys().any(func(k): return RecipeDB.is_pool(String(k))) and dem.values().any(func(l): return (l as Array).any(func(n): return String(n["build"]) == "Boiler Room Redline" and not bool(n["mine"]))),
 		"a theme's mix is listed as its own line, and the other build's needs beside MY BUILD's")
 	var hub: Control = load("res://scenes/hub.tscn").instantiate()
 	add_child(hub)

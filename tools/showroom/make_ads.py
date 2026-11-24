@@ -1,4 +1,4 @@
-"""v0.9.41: write the Showroom's builds into scripts/data/build_ads.gd from tools/showroom/builds0988.json (v0.9.88: Bandolier Thermite's new kit; pass another file to use it)
+"""v0.9.41: write the Showroom's builds into scripts/data/build_ads.gd from tools/showroom/builds0990.json (v0.9.90: Boiler Room Hooch's new kit; v0.9.88: Bandolier Thermite's; pass another file to use it)
 (build_search.py's picks and their lab figures) and the exotic table.
     python3 tools/showroom/make_ads.py
 """
@@ -148,7 +148,7 @@ def make(b: dict, C: dict, X: dict) -> dict:
 def main() -> None:
     C = B.content()
     X = exotic_table()
-    builds = json.load(open(OUT / (sys.argv[1] if len(sys.argv) > 1 else "builds0988.json")))
+    builds = json.load(open(OUT / (sys.argv[1] if len(sys.argv) > 1 else "builds0990.json")))
     order = ["Brawler", "Lancer", "Furnace", "Miser", "Juggler"]
     builds.sort(key=lambda b: (order.index(b["arch"]), b["set"], b["id"]))
     L = ["const ADS := ["]

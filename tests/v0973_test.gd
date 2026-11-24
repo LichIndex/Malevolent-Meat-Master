@@ -41,7 +41,11 @@ func _lo(fuels: Array, sets := {}, beh := [], dps := 1000.0) -> Dictionary:
 	var tanks := []
 	for f in fuels:
 		tanks.append({"fuel": f, "mult_health": 1.0, "mult_armor": 0.25, "mult_shield": 0.25})
-	return {"tanks": tanks, "set_counts": sets, "behavior_ids": beh, "peak_dps": dps}
+	var key := ""                          # v0.9.90: the memory is by build (fuels, sets, keystone): the "key_" behavior is its keystone
+	for bid in beh:
+		if String(bid).begins_with("key_"):
+			key = String(bid)
+	return {"tanks": tanks, "set_counts": sets, "behavior_ids": beh, "keystone": key, "peak_dps": dps}
 
 
 func _memory() -> void:
@@ -54,9 +58,9 @@ func _memory() -> void:
 	# a build is its fuels, sets, keystones, mutations and exotics
 	var a := _lo(["fuel_lard", "fuel_napalm"], {"grease": 5, "tesla": 1}, ["key_x", "mut_y"], 1000.0)
 	var a2 := _lo(["fuel_napalm", "fuel_lard"], {"grease": 5}, ["mut_y", "key_x"], 4000.0)
-	var b := _lo(["fuel_lard", "fuel_napalm"], {"grease": 4}, ["key_x", "mut_y"])
+	var b := _lo(["fuel_lard", "fuel_napalm"], {"tesla": 4}, ["key_x", "mut_y"])        # (v0.9.90: another set; a piece fewer is the same build)
 	check(G.kit_signature(a) == G.kit_signature(a2) and G.kit_signature(a) != G.kit_signature(b) and G.kit_signature(a) != G.kit_signature(_lo(["fuel_lard"], {"grease": 5}, ["key_x", "mut_y"])),
-		"a build is its fuels, sets, keystones, mutations and exotics; better parts of the same build are the same build (%s)" % G.kit_signature(a))
+		"a build is its fuels, sets and keystone; better parts of the same build are the same build (%s)" % G.kit_signature(a))
 	check(is_zero_approx(G.shog_rate(a)), "a build it never drove: it knows nothing")
 	G.shog_learn(a, 5000.0, true)
 	check(is_equal_approx(G.shog_rate(a), 5000.0) and is_equal_approx(G.shog_rate(a2), 20000.0), "a boss fight won is remembered as a multiple of the sheet's damage: the same build with four times the sheet burns four times as fast")
@@ -85,8 +89,8 @@ func _memory() -> void:
 	G.load_game()
 	check(G.shog_mem.size() == keep.size() and is_equal_approx(G.shog_rate(a), 12000.0) and is_equal_approx(G.shog_cap(a, "outskirts"), 18.5), "what it learned is saved with the game (%d of %d builds, %.0f, %.1f)" % [G.shog_mem.size(), keep.size(), G.shog_rate(a), G.shog_cap(a, "outskirts")])
 	for i in 40:
-		G.shog_learn(_lo(["fuel_lard"], {}, ["b%d" % i]), 100.0, true)
-	check(G.shog_mem.size() == Balance.REMOTE_MEMORY and is_zero_approx(G.shog_rate(a)) and G.shog_rate(_lo(["fuel_lard"], {}, ["b39"])) > 0.0, "it remembers %d builds; the oldest goes" % Balance.REMOTE_MEMORY)
+		G.shog_learn(_lo(["fuel_lard"], {}, ["key_b%d" % i]), 100.0, true)
+	check(G.shog_mem.size() == Balance.REMOTE_MEMORY and is_zero_approx(G.shog_rate(a)) and G.shog_rate(_lo(["fuel_lard"], {}, ["key_b39"])) > 0.0, "it remembers %d builds; the oldest goes" % Balance.REMOTE_MEMORY)
 
 
 func _mutant(run: RunController, at: Vector2, type_id := "shambler") -> Enemy:

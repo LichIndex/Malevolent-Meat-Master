@@ -259,6 +259,14 @@ def ks_d(tag: str = "brh") -> None:
     ks_table(f"{tag}_d")
 
 
+def ks_e(tag: str = "brh") -> None:
+    """v0.9.90: the best kit found without its exotic, six seeds (the Showroom's figure for the build before the exotic)."""
+    aid, fuel = KS[tag]
+    a2, _lab = ks_variant(S.ads()[aid], fuel, **_ks_best(f"{tag}_d", fuel, 1)[0])
+    run(f"{tag}_e", [B.fulljob("ks;best;no_exotic", a2, s, exo=False) for s in SIX])
+    ks_table(f"{tag}_e")
+
+
 # ------------------------------------------------------------------ D4: what stops a finished kit
 WALLS = {"w_now": None,
          "w_no_bosses": {"rules": {"BOSS_FROM": 999.0}},
@@ -354,6 +362,6 @@ def walls_table() -> None:
 
 if __name__ == "__main__":
     a = sys.argv[1]
-    {"om": om, "om_table": om_table, "om2": om2, "om2_table": om2_table, "ks_a": ks_a, "ks_b": ks_b, "ks_c": ks_c, "ks_d": ks_d, "walls": walls, "walls_table": walls_table, "walls2": walls2, "walls2_table": walls2_table,
+    {"om": om, "om_table": om_table, "om2": om2, "om2_table": om2_table, "ks_a": ks_a, "ks_b": ks_b, "ks_c": ks_c, "ks_d": ks_d, "ks_e": ks_e, "walls": walls, "walls_table": walls_table, "walls2": walls2, "walls2_table": walls2_table,
      "ks_a_table": lambda: ks_table("brh_a"), "ks_b_table": lambda: ks_table("brh_b"), "ks_c_table": lambda: ks_table("brh_c"),
      "ks_d_table": lambda: ks_table("brh_d")}[a](*sys.argv[2:])

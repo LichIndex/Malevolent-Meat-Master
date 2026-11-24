@@ -1,0 +1,1 @@
+second build=oven_mitts_lard seed=1 hours=12 cats=0 load=/tmp/car/b2/om_away.json then=tesla_ion

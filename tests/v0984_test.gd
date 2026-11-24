@@ -587,8 +587,8 @@ func _new_place() -> void:
 	G._eb_hold = false
 	check(G.eb_new_place_start("bloat_marsh") == -1, "an instruction's own start stands")
 	G._eb_hold = true
-	var lo2: Dictionary = lo.duplicate(true)       # another build (its behaviors differ): a kit with no marks of its own
-	lo2["behavior_ids"] = ["some_other_behavior"]
+	var lo2: Dictionary = lo.duplicate(true)       # another build (v0.9.90: its fuel differs; a keystone more is the same build): a kit with no marks of its own
+	lo2["tanks"] = [{"fuel": "fuel_some_other"}]
 	check(G.kit_signature(lo2) != G.kit_signature(lo) and G.shog_hold(lo2, "rust_flats") < 0.0 and is_equal_approx(G.eb_elsewhere(lo2, "bloat_marsh"), 26.0),
 		"a kit with no marks yet goes by the build flown last at each place")
 	G._eb_start = -1

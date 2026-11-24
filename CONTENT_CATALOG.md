@@ -400,7 +400,7 @@ no build · All fuels · drops at Rust Flats
 | Oven Door | Shroud & Grip | tier baseline, random lane | ◆1200 | `oven_mitts_shroud` |
 
 - **2 pieces:** The pig heals 1 HP each time the threat level rises  _(Heal a threat level 1.0)_
-- **3 pieces:** COOKED: a mutant carrying 30 or more stacks does no damage when it reaches you, at most one every 3 s. A boss carrying them misses three bites in five  _(Cooked 30.0, Cooked, at most every 3.0, Cooked boss 0.6)_
+- **3 pieces:** COOKED: a mutant carrying 30 or more stacks does no damage when it reaches you, at most one every 3 s. A boss carrying them misses one bite in five  _(Cooked 30.0, Cooked, at most every 3.0, Cooked boss 0.2)_
 - **4 pieces:** SECOND WIND: once a run, a hit that would kill you leaves you at 3 HP with full armor and lights everything near the truck  _(Second Wind 3.0)_
 
 ### Potluck (`potluck`)
