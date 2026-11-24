@@ -60,7 +60,9 @@ const SLOT_MUTANT := {"line": "skitter", "nozzle": "shambler", "chassis": "hulk"
 ## A step to this tier: a lane part asks this many of its slot's mutant material...
 const LANE_STEP := {1: 0, 2: 0, 3: 3, 4: 6, 5: 9}
 ## ...and a set piece [its home's boss's trophies, its home's material, its slot's mutant material].
-const SET_STEP := {1: [0, 1, 0], 2: [0, 2, 0], 3: [0, 3, 9], 4: [0, 6, 18], 5: [3, 9, 27]}
+static var SET_STEP := {1: [0, 1, 0], 2: [0, 2, 0], 3: [0, 3, 9], 4: [1, 9, 18], 5: [5, 18, 27]}      # v0.9.91 (D2): tiers 4 and 5 ask real amounts (they were [0, 6, 18] and [3, 9, 27])
+## v0.9.91 (D2): an exotic asks [trophies, place materials] of its faction's turf, beside its Sprinkles and its fuel's material.
+static var EXOTIC := [5, 20]
 ## A keystone: [trophies of its theme (any mix), that theme's place materials (any mix), its slot's mutant material, Black Ichor].
 const KEYSTONE := [5, 15, 45, 1]
 const KEY_THEME := {"can_opener": "armor", "fever_grip": "armor", "double_distill": "balanced", "gatling_drum": "balanced",

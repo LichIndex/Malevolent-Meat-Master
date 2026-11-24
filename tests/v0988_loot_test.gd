@@ -252,22 +252,22 @@ func _recipes() -> void:
 	var piece := "oven_mitts_nozzle"
 	var s1: Dictionary = _named_of(G.set_piece_cost(piece, 1))
 	var s5: Dictionary = _named_of(G.set_piece_cost(piece, 5))
-	check(s1 == {"plc_rust_flats": 1} and s5 == {"tro_rust_flats": 3, "plc_rust_flats": 21, "mut_shambler": 54},
-		"an Oven Mitts nozzle: 1 of Rust Flats' material at T1; to T5 in all 3 Colossus Rivets, 21 Baron's Rivets, 54 Knuckles")
-	check(_named_of(G.step_cost("bloom", 4, "oven_mitts")) == {"plc_rust_flats": 6, "mut_shambler": 18} and _named_of(G.step_cost("bloom", 5, "oven_mitts")) == {"tro_rust_flats": 3, "plc_rust_flats": 9, "mut_shambler": 27},
-		"T4 asks 6 and 18 (no trophy), T5 asks 3, 9 and 27")
+	check(s1 == {"plc_rust_flats": 1} and s5 == {"tro_rust_flats": 6, "plc_rust_flats": 33, "mut_shambler": 54},
+		"an Oven Mitts nozzle: 1 of Rust Flats' material at T1; to T5 in all 6 Colossus Rivets, 33 Baron's Rivets, 54 Knuckles (v0.9.91: it was 3 and 21)")
+	check(_named_of(G.step_cost("bloom", 4, "oven_mitts")) == {"tro_rust_flats": 1, "plc_rust_flats": 9, "mut_shambler": 18} and _named_of(G.step_cost("bloom", 5, "oven_mitts")) == {"tro_rust_flats": 5, "plc_rust_flats": 18, "mut_shambler": 27},
+		"v0.9.91: T4 asks 1, 9 and 18, T5 asks 5, 18 and 27 (it was 6 and 18 with no trophy, and 3, 9 and 27)")
 	check(RecipeDB.set_home("hellmouth") == "neon_strip" and _named_of(G.step_cost("lance", 1, "hellmouth")) == {"plc_neon_strip": 1}, "Hellmouth has a home: the Neon Strip")
 	G.set_blueprints.append(piece)
 	check(G.craft_set_piece(piece).is_empty(), "with no Baron's Rivet the piece cannot be built")
-	G.add_named("plc_rust_flats", 30, "test")
-	G.add_named("tro_rust_flats", 5, "test")
+	G.add_named("plc_rust_flats", 42, "test")
+	G.add_named("tro_rust_flats", 8, "test")
 	var sp: Dictionary = G.craft_set_piece(piece)
-	check(not sp.is_empty() and G.item_tier(sp) == 1 and G.named_count("plc_rust_flats") == 29, "with one it is built, at T1")
+	check(not sp.is_empty() and G.item_tier(sp) == 1 and G.named_count("plc_rust_flats") == 41, "with one it is built, at T1")
 	var sid: int = sp["uid"]
 	for t in 4:
 		G.forge_up(sid)
 	check(G.item_tier(G.find_item(sid)) == 5 and G.named_count("plc_rust_flats") == 9 and G.named_count("tro_rust_flats") == 2 and G.named_count("mut_shambler") == 91 - 54,
-		"raised to T5 a tier at a time: 21 Baron's Rivets, 3 Colossus Rivets and 54 Knuckles in all")
+		"raised to T5 a tier at a time: 33 Baron's Rivets, 6 Colossus Rivets and 54 Knuckles in all")
 	check(not G.can_forge_up(G.find_item(sid)), "T5 is the top")
 	# ---- a keystone is built
 	var kc: Dictionary = G.keystone_cost("flashpoint")
@@ -328,14 +328,14 @@ func _recipes() -> void:
 	# ---- scrapping returns half
 	G.unequip("nozzle") if G.has_method("unequip") else null
 	var rn: Dictionary = G.recipe_named(G.find_item(sid))
-	check(rn == {"tro_rust_flats": 3, "plc_rust_flats": 21, "mut_shambler": 54}, "what went into the T5 set piece: 3, 21 and 54")
+	check(rn == {"tro_rust_flats": 6, "plc_rust_flats": 33, "mut_shambler": 54}, "what went into the T5 set piece: 6, 33 and 54")
 	var pl0: int = G.named_count("plc_rust_flats")
 	var tr0: int = G.named_count("tro_rust_flats")
 	var kn0: int = G.named_count("mut_shambler")
 	G.find_item(sid).erase("locked")
 	G.scrap(sid)
-	check(G.find_item(sid).is_empty() and G.named_count("plc_rust_flats") == pl0 + 10 and G.named_count("tro_rust_flats") == tr0 + 1 and G.named_count("mut_shambler") == kn0 + 27,
-		"scrapped, it gives half back: 10 Baron's Rivets, 1 Colossus Rivet, 27 Knuckles")
+	check(G.find_item(sid).is_empty() and G.named_count("plc_rust_flats") == pl0 + 16 and G.named_count("tro_rust_flats") == tr0 + 3 and G.named_count("mut_shambler") == kn0 + 27,
+		"scrapped, it gives half back: 16 Baron's Rivets, 3 Colossus Rivets, 27 Knuckles")
 	var krn: Dictionary = G.recipe_named(key)
 	var ktro := 0
 	for k in krn:

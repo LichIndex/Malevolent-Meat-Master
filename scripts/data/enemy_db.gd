@@ -103,6 +103,22 @@ static func creature_name(art: String, id: String = "") -> String:
 	return String(TYPES[id]["name"]) if TYPES.has(id) else ""
 
 
+## v0.9.91 (B6): a kill's common drop, by a roll from 0 to 1: a plain mutant's is Scrap or Chemicals a share of the
+## time (Balance.PLAIN_DROP), Bits the rest; anything else drops by its pools as before.
+static func drop_of(id: String, roll: float) -> Array:
+	var out := material_of(id)
+	if out.size() == 1 and String(out[0]) == "bits":
+		if roll < float(Balance.PLAIN_DROP[0]):
+			return ["scrap"]
+		if roll < float(Balance.PLAIN_DROP[0]) + float(Balance.PLAIN_DROP[1]):
+			return ["chem"]
+	return out
+
+
+static func plain_split() -> bool:
+	return float(Balance.PLAIN_DROP[0]) + float(Balance.PLAIN_DROP[1]) > 0.0
+
+
 static func material_of(id: String) -> Array:
 	var t: Dictionary = TYPES[id]
 	var out := []

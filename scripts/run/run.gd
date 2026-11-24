@@ -43,6 +43,7 @@ var effects: RunEffects
 var fire_sim: FireSim
 var enemies: Array[Enemy] = []
 var rng := RandomNumberGenerator.new()
+var plain_rng := RandomNumberGenerator.new()
 ## v0.6: spawns and Infested mutators draw from their own generators, so two
 ## builds on the same seed meet the same horde (the lab compares builds on
 ## common seeds). Loot and everything else stay on rng.
@@ -266,6 +267,7 @@ func _ready() -> void:
 		for holder in [world, fx, decals]:
 			holder.child_entered_tree.connect(_own_size)
 	spawn_rng.seed = rng.seed ^ 0x5eed5
+	plain_rng.seed = rng.seed ^ 0x91a1b6       # v0.9.91 (B6): its own stream, so the fight's rolls are the ones they were
 	mut_rng.seed = rng.seed ^ 0x3a7a7
 	boss_rng.seed = rng.seed ^ 0xb0557
 	flare_rng.seed = rng.seed ^ 0xf1a4e
@@ -1402,7 +1404,7 @@ func _drop_loot(e: Enemy, center: Vector2, killer := -1) -> void:
 	if e.elite and threat_level >= 15 and rng.randf() < EndgameDB.MUTAGEN_ELITE_CHANCE * _mutagen_mult() * taper * lm:
 		mutagen += 1
 	# materials, by the pools the mutant carried
-	for m in EnemyDB.material_of(e.type_id):
+	for m in (EnemyDB.drop_of(e.type_id, plain_rng.randf()) if EnemyDB.plain_split() else EnemyDB.material_of(e.type_id)):      # v0.9.91 (B6)
 		var chance := Balance.MAT_DROP_CHANCE * float(dest["mats"].get(m, 1.0)) * lm * drops_mult
 		if e.elite or set_rules.on("wh_mats") or rng.randf() < chance:
 			var amount := (1.0 + floorf(threat_level / 6.0)) * (3.0 * lm if e.elite else 1.0) * (lm if set_rules.on("wh_mats") and not e.elite else 1.0)
@@ -1642,6 +1644,7 @@ func _start_gauntlet() -> void:
 	var g: Dictionary = GameState.gauntlet_week()
 	rng.seed = int(g["seed"])
 	spawn_rng.seed = rng.seed ^ 0x5eed5
+	plain_rng.seed = rng.seed ^ 0x91a1b6       # v0.9.91 (B6): its own stream, so the fight's rolls are the ones they were
 	mut_rng.seed = rng.seed ^ 0x3a7a7
 	boss_rng.seed = rng.seed ^ 0xb0557
 	flare_rng.seed = rng.seed ^ 0xf1a4e

@@ -1,6 +1,123 @@
-# Malevolent Meat Master: v0.9.90 (the road to a finished build; v0.9.89 what MY BUILD needs; v0.9.88 parts are built; v0.9.87 radiance cascades; v0.9.86 the score; v0.9.85 the meat pile; v0.9.84 the issues survey; v0.9.83 light, shadow and embers; v0.9.82 fire that rides the flow; v0.9.81 one build; v0.9.80 orders unstuck; v0.9.79 not busy; v0.9.78 tiers in order; v0.9.77 armor first; v0.9.76 where it lasts; v0.9.75 more fixes from the logs; v0.9.74 fixes from the logs; v0.9.73 the Shoggoth remembers; v0.9.72 five pieces; v0.9.71 the damage meter; v0.9.70 four decisions; v0.9.69 the open items; v0.9.68 the mutation audit; v0.9.67 the under performers; v0.9.66 the five channels; v0.9.65 the damage audit; v0.9.64 the Shoggoth plays reactions; v0.9.63 the big rework: a 1080 field, waves in five settings, bites in turn; fuel icons, the clear-out, show more, a stash you can search, behaviors on exotics, scrap steel and copper, new icons and frames, the 8-BALL tab, cat high fives from scratch, the cats redrawn, the 8-Ball's instructions, orders that ask for rolls, the loot filter as rules, the mutants recast, new mutants, everything on screen, bug fixes, any screen size, a quicker Rust Flats, a rebuilt flamethrower, a smoker that keeps going, locks and a loot filter, clearer part lists, fire that fills the cone, sets in any slot, heat to manage, the cat crew, a debug log, career logs, Shoggoth Remote Control, the guide, LIVE ULTRA fire, a chef cat, VSync and a frame limit, Craft and Refine tabs, the Magic 8-Ball, a BALANCE menu, exotic parts, the Showroom, save slots, orders for the 8-Ball, equip best, order queues, the Overseer, sixteen places and twelve new factions, an economy ledger, crew orders and crafting for the order, contracts, tempering and feasts, a smoother Smokehouse, one AUTOMATION tab with goal lists, a flamethrower rebuilt to the layout sheet, a performance pass, the MEAT truck, custom orders, the balance pass, sixty Showroom ads, layout fixes, mutations, mixed sets and LOCK ALL, map bosses, fuel reactions, dropdowns that stay open, new automation goals, fewer moving parts, everything on screen, itemization, the economy defaults, a list for every cat, contracts every five minutes, the balance check, favor re-rolls, the bug sweep, the audit's housekeeping, one button a job, the hands, tidied, the flame, the first hour, a new truck, the small hud, the bug hunt, the parts, the fight, the meat, the yard, the climb, the cats, the sweep, the second sweep, the fifth tier, the flare-up, the itemization build, the hands, punched up, and eight sets outside the styles)
+# Malevolent Meat Master: v0.9.91 (the pace; v0.9.90 the road to a finished build; v0.9.89 what MY BUILD needs; v0.9.88 parts are built; v0.9.87 radiance cascades; v0.9.86 the score; v0.9.85 the meat pile; v0.9.84 the issues survey; v0.9.83 light, shadow and embers; v0.9.82 fire that rides the flow; v0.9.81 one build; v0.9.80 orders unstuck; v0.9.79 not busy; v0.9.78 tiers in order; v0.9.77 armor first; v0.9.76 where it lasts; v0.9.75 more fixes from the logs; v0.9.74 fixes from the logs; v0.9.73 the Shoggoth remembers; v0.9.72 five pieces; v0.9.71 the damage meter; v0.9.70 four decisions; v0.9.69 the open items; v0.9.68 the mutation audit; v0.9.67 the under performers; v0.9.66 the five channels; v0.9.65 the damage audit; v0.9.64 the Shoggoth plays reactions; v0.9.63 the big rework: a 1080 field, waves in five settings, bites in turn; fuel icons, the clear-out, show more, a stash you can search, behaviors on exotics, scrap steel and copper, new icons and frames, the 8-BALL tab, cat high fives from scratch, the cats redrawn, the 8-Ball's instructions, orders that ask for rolls, the loot filter as rules, the mutants recast, new mutants, everything on screen, bug fixes, any screen size, a quicker Rust Flats, a rebuilt flamethrower, a smoker that keeps going, locks and a loot filter, clearer part lists, fire that fills the cone, sets in any slot, heat to manage, the cat crew, a debug log, career logs, Shoggoth Remote Control, the guide, LIVE ULTRA fire, a chef cat, VSync and a frame limit, Craft and Refine tabs, the Magic 8-Ball, a BALANCE menu, exotic parts, the Showroom, save slots, orders for the 8-Ball, equip best, order queues, the Overseer, sixteen places and twelve new factions, an economy ledger, crew orders and crafting for the order, contracts, tempering and feasts, a smoother Smokehouse, one AUTOMATION tab with goal lists, a flamethrower rebuilt to the layout sheet, a performance pass, the MEAT truck, custom orders, the balance pass, sixty Showroom ads, layout fixes, mutations, mixed sets and LOCK ALL, map bosses, fuel reactions, dropdowns that stay open, new automation goals, fewer moving parts, everything on screen, itemization, the economy defaults, a list for every cat, contracts every five minutes, the balance check, favor re-rolls, the bug sweep, the audit's housekeeping, one button a job, the hands, tidied, the flame, the first hour, a new truck, the small hud, the bug hunt, the parts, the fight, the meat, the yard, the climb, the cats, the sweep, the second sweep, the fifth tier, the flare-up, the itemization build, the hands, punched up, and eight sets outside the styles)
 
 The sixth build of the pig-with-a-flamethrower extraction game. It is v0.5 (live fire) with a full balance pass and an FPS counter. v0.6.1 is v0.6 with one map change, v0.6.2 is v0.6.1 after a bug pass, v0.6.3 is v0.6.2 with screen-size options, v0.6.4 is v0.6.3 with a quicker Rust Flats climb, v0.6.5 is v0.6.4 with the flamethrower's look rebuilt, v0.6.6 is v0.6.5 with a smoker that also smokes between runs, v0.6.7 is v0.6.6 with part locks, stash filters, mass scrapping and a loot filter, v0.6.8 is v0.6.7 with part lists that show whole names and colour parts by tier, v0.6.9 is v0.6.8 with live fire that fills wide cones, v0.6.10 is v0.6.9 with sets that roll in any slot, heat you have to manage, a cat for every resource and a Tab fix, v0.7.0 is v0.6.10 with the cat crew, v0.7.1 is v0.7.0 with a debug log, v0.7.2 is v0.7.1 with career logs and a stronger loot filter, v0.7.3 is v0.7.2 with Shoggoth Remote Control (the pig can play itself), v0.7.4 is v0.7.3 with the guide (the wiki, in the game and on the download page), v0.7.5 is v0.7.4 with LIVE ULTRA fire, a chef cat and a shorter result screen, v0.7.6 is v0.7.5 with VSync and a frame limit in Settings, v0.7.7 is v0.7.6 with Craft and Refine tabs, the Magic 8-Ball, reputation from fighting, a market glut, fewer but tougher mutants, a START THREAT dial and a BALANCE menu, v0.7.8 is v0.7.7 with sets, affixes and mutations on every fuel and 168 exotic parts, v0.7.9 is v0.7.8 with the SHOWROOM, a tab of tongue-in-cheek flamethrower ads that are really the lab's tested builds, v0.7.10 is v0.7.9 with three save slots, v0.7.11 is v0.7.10 with orders: a Showroom ad handed to the Magic 8-Ball, which then farms for that build, v0.7.12 is v0.7.11 with EQUIP BEST, orders that lock and put on their loot, a queue of orders, and the Overseer, v0.8.0 is v0.7.12 with sixteen places in four themes, twelve new factions and an economy ledger in the career log, v0.8.1 is v0.8.0 with orders for the cat crew and an 8-Ball that crafts what its order lacks, v0.8.2 is v0.8.1 with faction contracts, tempering, feasts, a second band of building levels and one order list for you and the crew, v0.8.3 is v0.8.2 with a smoother Smokehouse and an 8-Ball that lets go of obsolete parts, v0.8.4 is v0.8.3 with one AUTOMATION tab and goal lists for the 8-Ball and the crew, v0.8.5 is v0.8.4 with the flamethrower rebuilt to the layout sheet, v0.8.6 is v0.8.5 with a smoother Smokehouse at hundreds of parts and a smarter 8-Ball, v0.8.7 is v0.8.6 with the MEAT truck: the pig fights from its roof, and the pig, his arms, the tanks and the gun have a new look, v0.8.8 is v0.8.7 with custom orders and order loadouts, and v0.8.9 is v0.8.8 with the balance pass's adopted changes. **BALANCE_REPORT.md** has every number behind it; **BALANCE_LAB.md** the method.
+
+## What's new in v0.9.91 (the pace)
+
+The second of the two releases the Career Progression Survey asked for. Its numbers were flown in test careers
+first and brought back in a second survey, The Pace Numbers; this is what was chosen there. The flights are in
+`claude/pace-flights-v0991`.
+
+### The end: tempering is spread over the tiers
+
+Seven parts to +10 cost ◆9,519,727, and all of it came after tier 5: five to eight hours of every career.
+
+- **A tier holds so many levels.** Tier 2 holds +4, tier 3 +6, tier 4 +8, tier 5 +10. A keystone goes by the
+  top tier you can build; an exotic is tier 5. Any quality can be tempered (it was Malevolent tier 4 and 5 only).
+- **A level's Sprinkles are its own:** +1 to +4 are ◆300, 400, 600 and 800; +5 and +6 are ◆2,000 and 3,000;
+  +7 and +8 are ◆8,000 and 12,000; +9 and +10 are ◆100,000 and 160,000. That is ◆287,100 a part and ◆2,009,700
+  a build. It was ◆12,000 × 1.5 a level: ◆1,359,961 a part. The materials and Chemicals are as they were.
+- **The hands temper along the road:** a part is tempered before its next tier step when the temper costs
+  less Sprinkles, and before its rolls are worked. Left in the old order, the first temper still came at hour 8.5.
+- **Finished is at the top tier.** A kit with nothing left to raise at tier 4 before tier 5 opens is waiting,
+  and its line says so: TIER 5 OPENS AT THREAT 22 (BEST 18).
+
+### Tiers 4 and 5 ask real amounts
+
+- **Tier 5 opens at threat 22** (it was 24). The weaker builds sat under 24 for hours.
+- **A set piece's step to tier 4** asks 1 trophy and 9 of its home's material (it asked none and 6). **To
+  tier 5:** 5 trophies and 18 (it asked 3 and 9). The mutant materials are as they were.
+- **An exotic** asks 5 trophies and 20 of the material of its faction's turf, beside its Sprinkles and its
+  fuel's material. They are on MY BUILD's bill, so the 8-Ball flies for them.
+- Flown: between hour 2 and hour 16 a career flew 7 to 33 of about 195 runs for a named material. It flew 4
+  to 14.
+
+### Favor buys materials
+
+- **A faction sells its place's material for 200 favor and its boss's trophy for 1,000**, on the Map's place
+  panel. The trophy is sold once you have beaten that boss.
+- **The hands buy what MY BUILD's bill is short of** before a run, and keep the favor its blueprints still ask.
+- It is a small help: 6 to 23 materials a career in the flights. A short bill is at the set's home and the
+  favor is where the career farms.
+
+### The first hour
+
+- **The Showroom opens after 5 runs** (or at threat 6, as before). It was 12 runs with every other tab: 25
+  minutes in which no build could be ordered.
+- **A tier 1 part is ◆270** (it was ◆450).
+- **A plain mutant drops Bits, Scrap or Chemicals at even odds.** A mutant drops by its pools: armor drops
+  Scrap, a shield drops Chemicals, and one with neither dropped Bits every time. Under threat 5 almost nothing
+  is armored or shielded. Flown, Oven Mitts' first two hours brought 4,749 Scrap, 3,670 Bits and 2,516
+  Chemicals; they brought 1,664, 7,139 and 641.
+- The first boss was meant to die at half an hour. No number does that: these two put it at 0.7 to 1.1 hours
+  in the three builds flown (0.9 to 1.3 in v0.9.90). It dies about when the build's five pieces are on, and
+  the pieces wait on runs.
+
+### The Shed
+
+A tier 4 step asks 400 of a common and a tier 5 step 900; the Shed holds 150 a level. A career that reached
+tier 5 early waited two hours on a Shed that held 600. When a step of MY BUILD asks more than the Shed holds,
+the hands build the Shed up before a run, and the Overseer leaves its Sprinkles.
+
+### Flown and not taken
+
+**MY BUILD's next step is not kept back from the Overseer.** That was the stronger answer to the first
+survey's B1, and v0.9.90's flights made the case for it: a tier step waits hours after its tier opens. Flown
+three ways, it put tiers on two to four hours sooner and finished the build one to two and a half hours later,
+because the Smokehouse pays for the end. Kept back whatever it cost, it bought four Smokehouse upgrades in
+seven hours. The cheap tempers fill the middle's gaps instead: the longest stretch with no step on the kit
+was 1.3 and 1.5 hours. The switch is in the code, off (`Balance.SAVE_NEXT_STEP`).
+
+### The release, flown
+
+Four of the eight builds, 18 hours each on this build, nobody at the controls. Hours of play, v0.9.90 → v0.9.91.
+
+| build | first boss | five pieces | tier 3 | tier 4 | tier 5 | finished |
+|---|---|---|---|---|---|---|
+| Oven Mitts Greased Feed | 1.0 → 0.8 | 1.0 → 0.7 | 7.3 → 6.1 | 9.6 → 8.0 | 11.3 → 9.6 | 18.1 → 13.1 |
+| Boiler Room Redline | 0.9 → 0.8 | 1.3 → 1.1 | 6.6 → 4.5 | 8.1 → 8.5 | 9.3 → 9.7 | 15.6 → 12.4 |
+| Coilworks EMP | 1.3 → 1.0 | 1.6 → 1.2 | 5.6 → 3.5 | 7.6 → 7.2 | 8.9 → 8.5 | 14.3 → 11.0 |
+| Last Call Radiation Sickness | 1.3 → 1.1 | 1.6 → 1.5 | 9.9 → 9.4 | 12.5 → 13.2 | 14.1 → 14.9 | 21.1 → not by 18 |
+
+- Three of the four finish between hour 11.0 and 13.1; the target was about twelve. Last Call had tier 5 on at
+  hour 14.9 and every part at +10 at hour 18, with rolls left to work.
+- **Worse:** Last Call's tier 4 and tier 5 are 0.7 and 0.8 hours later, and Boiler Room's 0.4. The tempers a
+  part takes before a tier step are paid for there.
+- The longest stretch with no step on the kit before the finish: 1.2 hours (Oven Mitts), 1.3 (Coilworks), 2.6
+  (Boiler Room, hour 1.1 to 3.7) and 2.5 (Last Call, hour 1.5 to 4.0). The target was an hour. The long ones are
+  early: the five pieces are on, and the keystone and tier 2 wait on runs and Sprinkles.
+- The hands bought 12 to 27 materials with favor.
+
+### Not done
+
+- The New Truck careers (E5) and the Showroom's FINISHED count (E3). They are next.
+- The amounts half as much again, the cheaper favor prices and the cheaper last tempers were not flown on
+  their own, and were not chosen.
+- One seed a build in every flight here.
+
+### Under the hood
+
+- `Balance.TEMPER_TIER_CAP` and `TEMPER_CASH_TABLE`; `GameState.temper_cap`; the order is in `raise_step`.
+- `RecipeDB.SET_STEP` is a variable now and `RecipeDB.EXOTIC` is new; `exotic_cost` and `_ad_bill` carry the
+  exotic's amounts.
+- `GameState.favor_named_price`, `favor_named_block`, `buy_named`, `favor_kept`, `eightball_favor_buy`.
+- `EnemyDB.drop_of` rolls a plain mutant's drop on its own stream (`run.gd`'s `plain_rng`), so a fight's rolls
+  are the ones they were.
+- `GameState.next_step_cash` and `eightball_shed`; `Balance.SHOWROOM_RUNS`, `TIER1_CASH_MULT`, `PLAIN_DROP`,
+  `EXOTIC_AFTER_TIER` (0: off).
+- `dev/career_lab.tscn` takes `tune=` (numbers to try) and writes the kit's level, its tempers and what favor
+  bought.
+
+### Tests
+
+- `tests/v0991_test` (47 checks): the Showroom after 5 runs and tier 1 at ◆270, what a plain mutant drops,
+  tempering's caps, costs and order, what tiers 4 and 5 and the exotic ask, favor buying materials and the
+  hands' use of it, the Shed, no saving past the first tier, and the line when the next tier is not open.
+- Fourteen older tests follow the new numbers: tier 5 at 22 (`v0712`, `v0928`, `v0932`), tempering (`v082`,
+  `v0924`, `v0981`), the amounts (`v0988_loot`), an exotic's trophies (`v078`, `v084`, `v096`, `v099`, `v0923`),
+  tier 1's price (`state`) and the finished line (`v0984`). The suite's 129 tests pass.
+- The deep unattended run passed: 23 runs, deepest threat 38, the slowest frame 692 ms, none of a second or
+  more.
 
 ## What's new in v0.9.90 (the road to a finished build)
 
@@ -780,60 +897,7 @@ about damage, range or the cone changes: the fire sim is the same, and so is eve
 
 **Tests:** `tests/v0982_test` (23 checks).
 
-## What's new in v0.9.81 (one build, improved in place)
-
-The first of three builds from the One Build survey (`design-decisions-v0981-one-build-survey`). This one is your kit and the hands. The score ("holds threat N") is the second; drops are the third.
-
-### MY BUILD
-
-- **One build on the 8-Ball's list is yours.** It is marked **MINE** on its goal (the mark was WEAR), or MY BUILD in the Showroom. The first build you order is marked for you.
-- **The runs go for MY BUILD.** The other builds on the list are a **wish list**: their pieces are locked and kept when they drop, and no runs go for them. With no build marked, the list is worked in turn as before.
-- **EQUIP BEST is PUT ON MY BUILD.** One meaning, no picker. With no build marked it still puts on the most power, until the score build replaces that.
-- **Gone:** the five-way EQUIP BEST picker, the WEAR mark's name, EQUIP BEST AFTER EACH RUN, and the saved loadout kept for every order (one an older save made stays as a loadout of yours). AUTO KIT on an instruction and your own saved loadouts stay. (AUTO KIT applies only while no build is marked MINE, as it did with WEAR.)
-
-### The hands and your kit: one switch
-
-On the Loadout tab beside EQUIP BEST, and on the 8-BALL tab.
-
-- **OFF:** nothing automatic touches what you wear.
-- **IMPROVE IN PLACE:** before and after its runs the 8-Ball raises the parts you wear. It never changes which part is in a slot.
-- **IMPROVE AND SWAP:** that, and it puts on MY BUILD's pieces.
-- A new truck starts on IMPROVE AND SWAP. A save from before starts OFF, with its WEAR build as MY BUILD (or its first build, with none marked).
-
-**What improving in place does.** The weakest worn part first, a step at a time, up to 16 steps a go, with what is over THE HANDS KEEP:
-
-- a tier, the half-step, a quality, an affix's roll (optimize), temper;
-- with MY BUILD marked: a re-forge to the lane the build names, a reroll toward an affix it asks for, and the behaviors it seeks.
-
-Until now the 8-Ball could craft new parts, re-forge, roll behaviors and temper, and nothing else. In the v0.9.79 logs it flew for 12 hours with millions banked while the kit stayed T4 Mutated.
-
-**What swapping does, and does not.** A slot changes only for a better copy of the same piece, for a piece of the build (its keystone, its exotic, a set piece) where you wear none, or where what you wear is off the build's lane. A piece of the build is never traded for a different part. That is the 06:14 case in the logs: a set piece you had re-forged gave way to a tempered part on the order's lane.
-
-- **UNDO.** The hands' last change is one line (THE 8-BALL: ...), and UNDO THE 8-BALL on the Loadout tab puts the kit back as it was and gives back what it cost.
-- **No pins** (your answer): the switch is the control.
-
-### BRING TO TOP
-
-- On a part in Refine, and **BRING KIT TO TOP** on the Loadout tab, with the cost shown first.
-- Top is your Workbench's top tier, Malevolent, the half-step and temper +10.
-- It does what you can pay for; a click is yours, so THE HANDS KEEP does not hold it back. Refine's own buttons stay.
-
-### Orders
-
-- **Rolls are bought, not farmed.** For MY BUILD with the hands on, an order's quality floor, MUST affixes and roll are the hands' work on the parts you wear. No run goes looking for them, and such an order no longer needs threat 21.
-- **When every piece is in,** the runs farm where meat pays, for the Sprinkles and materials raising takes. It farmed "better rolls" at the build's home.
-- **A lane changed on MY BUILD** is re-forged onto the worn part at the hands' next go.
-
-### What was not done or checked
-
-- **Not flown in the lab.** The logic is covered by `tests/v0981_test` (56 checks) and the full suite; how fast a real career's kit rises, and what it does to the bank, is not measured.
-- **"Better" in IMPROVE AND SWAP is an interim ladder** (tier, the half-step, quality, temper, then the affix rolls), until the score build.
-- **An old save with several builds on its list:** only MY BUILD gets runs from now on; the others are the wish list. Mark a different one MINE to change which.
-- **UNDO covers the last change only**, and is not kept across a restart.
-- **A reroll is a gamble:** one a part a go, only toward an affix the build asks for that the part lacks.
-- From the survey, still to come: section C (the score, and MOST POWER going) and section E (drops: the movable greater roll, boss marks, fewer parts and more materials).
-
-Everything before v0.9.81 is in [HISTORY.md](HISTORY.md).
+Everything before v0.9.82 is in [HISTORY.md](HISTORY.md).
 
 ## Opening it
 
@@ -1074,7 +1138,8 @@ The test scenes write to their own save files and never touch your real save.
 v0.9.89: the checks older tests held for the loot filter, the targeted pick, dropped parts and the stash limit
 went with those features. The entries below still name them where they were written.
 
-* `v0990_test.tscn` (69 checks) covers v0.9.90: its own save file; the first two armors, then MY BUILD's first tier and its fuel's still out of the reserve, the third armor waiting; what a part is to a build (a starter part gets no work, a stand-in gets tier and quality, another build's piece is left alone); a plain part for the keystone's slot; no set piece in the exotic's slot, the exotic built on the build's lane, worn and tempered; an old save's set piece in that slot; finished with the exotic and with one fuel on a one-tank chassis; the Shoggoth's memory by build and an old save's memory under the new keys; boss drops and a blueprint's threat out of a careful truck's reach, and the line that says so; the finished card, milestone, loadout and depth runs; Oven Mitts' one bite in five; Boiler Room Redline.
+* `v0991_test.tscn` (47 checks) covers v0.9.91: its own save file; the Showroom after 5 runs and tier 1 at ◆270; what a plain mutant drops; tempering's caps, costs and order; what tiers 4 and 5 and the exotic ask; favor buying materials and the hands' use of it; the Shed; no saving past the first tier; the line when the next tier is not open.
+* `v0990_test.tscn` (106 checks) covers v0.9.90: its own save file; the first two armors, then MY BUILD's first tier and its fuel's still out of the reserve, the third armor waiting; what a part is to a build (a starter part gets no work, a stand-in gets tier and quality, another build's piece is left alone); a plain part for the keystone's slot; no set piece in the exotic's slot, the exotic built on the build's lane, worn and tempered; an old save's set piece in that slot; finished with the exotic and with one fuel on a one-tank chassis; the Shoggoth's memory by build and an old save's memory under the new keys; boss drops and a blueprint's threat out of a careful truck's reach, and the line that says so; the finished card, milestone, loadout and depth runs; Oven Mitts' one bite in five; Boiler Room Redline.
 * `v0989_test.tscn` (52 checks) covers v0.9.89: its own save file; the loot filter's functions, state and numbers are gone, A PART HUNT is not an instruction, the 8-Ball builds with no switch; the stash's filters and the 8-BALL tab's two pages; the guide's rewritten pages; CRAFT at the first run that gets out and REFINE at threat 6; the Swamp Napalm blueprint at threat 3; MY BUILD first, then the next build down the list (who waits, who is worked, what the 8-Ball says, MY BUILD stays on the pig); the FIGHT button's line and where it sits; the Map's marks and its panel's width; CRAFT > KEYSTONES (cards, recipe rows, BUILD) and CRAFT > MATERIALS (a row a material, who asks for it, ONLY WHAT MY BUILDS LACK).
 * `v0988_loot_test.tscn` (119 checks) covers v0.9.88's loot overhaul: its own save file; the 38 named materials, their families, pools and sources; what a run drops (a mutant's own, the place's on a credit, the boss's trophy, Black Ichor by depth) and how it is banked; costs that name materials and a theme's mix; lane parts and set pieces built at T1 and raised a step at a time; keystones built; chosen mutations; a boss's mark and the kit's multiplier; a greater roll from Black Ichor; scrap returning half; a build's bill, its needs by place and its plan; the 8-Ball's craft plan (build, key, raise); every lane known; the cats (a trip's materials by the hour, coats, the Scrounger, a hired Cinder cat's trophies, how deep they hold, strays' gifts, the Cinder cat's three offers, a MATERIAL boost); the places levelled; an old save's first load; the 8-Ball's A KEYSTONE instruction (it flies for what the recipe lacks, then builds) and a part hunt that is refused (v0.9.89); the Map's place panel.
 * `v0988_test.tscn` (19 checks) covers v0.9.88's balance rules: even bosses; a mutator three times at most; Anvil; the chef waiting for the smoker; a landed stack as strong as a fired one.

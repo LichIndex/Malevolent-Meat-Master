@@ -11,7 +11,7 @@ signal wallet_changed                # v0.8.3: only amounts changed (Sprinkles, 
 signal notify(text: String, color: Color)
 signal cat_fived(res: Dictionary)          # v0.9.7: the High-Five Machine high-fived a cat
 
-const SAVE_PATH := "user://meatmaster_v0990_save.json"
+const SAVE_PATH := "user://meatmaster_v0991_save.json"
 ## v0.7.10: three save slots. Slot 1 is SAVE_PATH; slots 2 and 3 add "_2" and "_3" before ".json"
 ## (slot_path). The slot last played is remembered in Settings (save_slot).
 const SLOT_COUNT := 3
@@ -581,6 +581,7 @@ func _set_aside(path: String) -> String:
 ## Saves from earlier versions, newest first: label, user folder, file, save version.
 ## Each version keeps its own user folder, so playing one never touches another.
 const OLD_SAVES := [
+	["v0.9.90", "MalevolentMeatMaster_v0990", "meatmaster_v0990_save.json", 3, 3],
 	["v0.9.89", "MalevolentMeatMaster_v0989", "meatmaster_v0989_save.json", 3, 3],
 	["v0.9.88", "MalevolentMeatMaster_v0988", "meatmaster_v0988_save.json", 3, 3],
 	["v0.9.87", "MalevolentMeatMaster_v0987", "meatmaster_v0987_save.json", 3, 3],
@@ -2385,7 +2386,7 @@ func _shape_set_piece(it: Dictionary, tier: int) -> void:
 
 ## The Sprinkles and the slot's common material a part of this tier costs (what a craft was before v0.9.88).
 func _tier_cost(base: String) -> Dictionary:
-	var c := {"cash": int(round(float(ItemDB.part_def(base).get("cost", 0)) * Balance.GEAR_COST_MULT))}
+	var c := {"cash": int(round(float(ItemDB.part_def(base).get("cost", 0)) * Balance.GEAR_COST_MULT * (Balance.TIER1_CASH_MULT if int(ItemDB.part_def(base).get("tier", 0)) == 1 else 1.0)))}
 	c.merge(ItemDB.material_cost(base))
 	return Balance.tune_craft_cost(c)
 
@@ -4805,6 +4806,104 @@ func exotic_seller(id: String) -> String:
 	return ""
 
 
+# ----------------------------------------------------------------------- v0.9.91 (D3): favor buys named materials
+## A faction sells its own place's material ("plc_<place>") and its boss's trophy ("tro_<place>") for favor: a
+## second way to fill a short bill, and somewhere for favor to go (a career ended holding 95,000 to 206,000).
+func favor_named_price(id: String) -> int:
+	if id.begins_with("plc_"):
+		return Balance.FAVOR_PLACE
+	if id.begins_with("tro_"):
+		return Balance.FAVOR_TROPHY
+	return 0
+
+
+func favor_named_faction(id: String) -> String:
+	return Market.faction_of_dest(id.substr(4)) if favor_named_price(id) > 0 else ""
+
+
+## Why it cannot be bought ("" when it can): a trophy is sold only once its boss has been beaten.
+func favor_named_block(id: String) -> String:
+	var price := favor_named_price(id)
+	var dest := id.substr(4)
+	var fac := favor_named_faction(id)
+	if price <= 0 or fac == "" or not RecipeDB.has(id):
+		return "NOT SOLD"
+	if not dest_unlocked(dest):
+		return "NOT ON YOUR MAP YET"
+	if id.begins_with("tro_") and int(best_threat_at.get(dest, 0)) <= BossDB.next_beat(0):
+		return "BEAT ITS BOSS ONCE FIRST"
+	if float(favor.get(fac, 0.0)) < float(price):
+		return "NEEDS %d FAVOR" % price
+	return ""
+
+
+## Buys up to n of it; returns how many it bought.
+func buy_named(id: String, n := 1) -> int:
+	var got := 0
+	var fac := favor_named_faction(id)
+	for i in n:
+		if favor_named_block(id) != "" or not _pay_favor(fac, favor_named_price(id), "named materials"):
+			break
+		got += 1
+	if got > 0:
+		add_named(id, got, "favor")
+		changed.emit()
+	return got
+
+
+## The favor MY BUILD still has to pay a faction for blueprints (its set pieces', its exotic's): the hands keep it.
+func favor_kept(fac: String, ad: Dictionary) -> int:
+	var keep := 0
+	if ad.is_empty() or fac == "":
+		return keep
+	var xid := String(BuildAds.upgrade(ad).get("id", ""))
+	if xid != "" and not exotic_blueprints.has(xid) and not stash.any(func(it): return String(it.get("base", "")) == xid):
+		var seller := exotic_seller(xid) if exotic_seller(xid) != "" else String(ExoticDB.get_exotic(xid).get("faction", ""))
+		if seller == fac:
+			keep += maxi(exotic_favor_cost(xid), int(round(float(ExoticDB.RANK_FAVOR[int(ExoticDB.get_exotic(xid).get("rank", 1))]) * Balance.EXOTIC_FAVOR_TUNE)))
+	for w in BuildAds.set_wants(ad):
+		var sid := String(w[0])
+		if not SetDB.SETS.has(sid) or set_faction(sid) != fac:
+			continue
+		for piece in SetDB.SETS[sid]["pieces"]:
+			if not set_blueprints.has(piece):
+				keep += int(set_blueprint_cost(piece)["favor"])
+	return keep
+
+
+## The hands fill what MY BUILD's bill is short of with favor, before a run (it keeps the favor its blueprints
+## still ask). A theme's mix ("5 Shield trophies") is bought where the most favor is spare. Returns what it bought.
+func eightball_favor_buy() -> Array:
+	var out := []
+	var ad := my_build()
+	if ad.is_empty() or eightball.is_empty() or kit_hands == "off":
+		return out
+	for n in ad_needs(ad):
+		var short := int(n["short"])
+		var ids: Array = RecipeDB.pool_ids(String(n["id"])) if RecipeDB.is_pool(String(n["id"])) else [String(n["id"])]
+		var got := 0
+		while short > 0:
+			var best := ""
+			var spare_best := 0.0
+			for id in ids:
+				var fac := favor_named_faction(String(id))
+				if fac == "" or favor_named_block(String(id)) != "":
+					continue
+				var spare := float(favor.get(fac, 0.0)) - float(favor_kept(fac, ad)) - float(favor_named_price(String(id)))
+				if spare >= 0.0 and (best == "" or spare > spare_best):
+					best = String(id)
+					spare_best = spare
+			if best == "" or buy_named(best, 1) <= 0:
+				break
+			short -= 1
+			got += 1
+		if got > 0:
+			out.append("%d %s" % [got, String(n["name"])])
+	if not out.is_empty():
+		_note("EIGHTBALL", "bought with favor for %s: %s" % [String(ad.get("product", "MY BUILD")), ", ".join(PackedStringArray(out))])
+	return out
+
+
 ## The rep level an exotic's blueprint needs, and whether you have it (or its rival's level 4).
 func exotic_open(id: String) -> bool:
 	return exotic_seller(id) != ""
@@ -4853,6 +4952,12 @@ func exotic_cost(id: String) -> Dictionary:
 	if int(ExoticDB.RANK_SHARDS[r]) > 0:          # (v0.9.24: none; the lab's knob stays)
 		c["shards"] = int(ExoticDB.RANK_SHARDS[r])
 	c[ItemDB.SLOT_MATERIAL.get(ex["slot"], "scrap")] = int(ItemDB.TIER_MATERIAL_COST[4])
+	var turf := faction_dest(String(ex.get("faction", "")))      # v0.9.91 (D2): trophies and place materials of its faction's turf
+	if turf != "":
+		if int(RecipeDB.EXOTIC[0]) > 0:
+			c[RecipeDB.trophy_id(turf)] = int(RecipeDB.EXOTIC[0])
+		if int(RecipeDB.EXOTIC[1]) > 0:
+			c[RecipeDB.place_id(turf)] = int(RecipeDB.EXOTIC[1])
 	return Balance.tune_craft_cost(c)
 
 
@@ -5053,6 +5158,8 @@ func _eightball_start() -> String:
 		return ""
 	eightball_armor()                         # v0.9.77: armor before anything else is bought (v0.9.90: the first two)
 	eightball_still()                         # v0.9.90 (B1): the still for MY BUILD's fuel, with its first tier
+	eightball_favor_buy()                     # v0.9.91 (D3): what MY BUILD's bill is short of, where favor can buy it
+	eightball_shed()                          # v0.9.91: the Shed, when a step of MY BUILD asks more than it holds
 	goals_tick()                              # v0.8.4: buy, craft and deliver what's ready first
 	auto_temper()
 	_eb_run = true
@@ -5233,7 +5340,13 @@ func raise_step(it: Dictionary, ad: Dictionary = {}, top_only := false, skip_rer
 		var want := String(ad["lanes"][slot])
 		if want != item_lane(it) and can_reforge(it, want):
 			return {"kind": "lane", "lane": want, "cost": reforge_cost(it)}
+	# v0.9.91 (D1): tempering is spread along the road. A temper its tier allows comes before the tier step when it
+	# costs less Sprinkles than that step, and before the rolls when no tier step is open (it came last of all: a
+	# test career with the new caps still bought its first temper at hour 8.5, after its last tier).
+	var can_t := not top_only and can_temper(it)
 	if can_forge_up(it):
+		if can_t and int(temper_cost(it).get("cash", 0)) < int(forge_up_cost(it).get("cash", 0)):
+			return {"kind": "temper", "cost": temper_cost(it)}
 		return {"kind": "tier", "cost": forge_up_cost(it)}
 	if can_forge_plus(it) and not _is_keystone(it):
 		return {"kind": "half", "cost": plus_cost(it)}
@@ -5241,6 +5354,8 @@ func raise_step(it: Dictionary, ad: Dictionary = {}, top_only := false, skip_rer
 	# Scavenged for nine hours beside six parts at Malevolent +10)
 	if int(it.get("quality", 0)) < 4 and quality_up_block(it) == "":
 		return {"kind": "qual", "cost": upgrade_quality_cost(it)}
+	if can_t:
+		return {"kind": "temper", "cost": temper_cost(it)}
 	if not top_only:
 		var affs: Array = it.get("affixes", [])
 		# (a keystone and an exotic are asked for no affixes, so they are never rerolled; their rolls are still raised)
@@ -5816,9 +5931,15 @@ func my_build_status() -> Dictionary:
 		return out
 	var wants := ad_match_missing(ad)
 	out["lacks"] = wants
-	if wants.is_empty():
+	# v0.9.91: finished is at the top tier. With tempering held by tier a kit can have nothing left to raise at tier 4
+	# before tier 5 opens; that is a wait, not a finish.
+	if wants.is_empty() and max_craft_tier() >= TierTable.TOP:
 		out["done"] = true
-		out["why"] = "MY BUILD is finished: farming where it pays best"
+		out["why"] = "MY BUILD is finished: the 8-Ball flies it for depth"
+	elif max_craft_tier() < TierTable.TOP:
+		# v0.9.91 (C1): the line says what the next tier waits on
+		var nt := max_craft_tier() + 1
+		out["why"] = "every piece is in, as far as tier %d goes: tier %d opens at threat %d (best %d)" % [nt - 1, nt, int(Balance.TIER_UNLOCK[nt]), int(stats.get("best_threat", 0))]
 	else:
 		out["why"] = "every piece is in and nothing more can be raised; it still lacks %s" % ", ".join(PackedStringArray(wants.slice(0, 3)))
 	return out
@@ -6161,6 +6282,9 @@ func _ad_bill(ad: Dictionary) -> Dictionary:
 	for m in ck["muts"]:
 		if not bool(m["have"]):
 			add.call(RecipeDB.mutation_cost(String(m["id"])), String(m["name"]))
+	# v0.9.91 (D2): the exotic's trophies and place materials, until it is owned
+	if not up.is_empty() and not stash.any(func(it): return String(it.get("base", "")) == String(up["id"]) and available_to_owner(it)):
+		add.call(exotic_cost(String(up["id"])), String(up["name"]))
 	return out
 
 
@@ -6571,6 +6695,24 @@ func _set_favor_goal(ad: Dictionary) -> Dictionary:
 		if cost > 0 and float(favor.get(fac, 0.0)) < float(cost):
 			return {"kind": "favor", "fac": fac, "amount": cost}
 	return {}
+
+
+## v0.9.91: whether MY BUILD's exotic waits for its parts' tiers (Balance.EXOTIC_AFTER_TIER): a worn part of the
+## build (a set piece or a stand-in) is under that tier and could be forged up.
+func exotic_waits_for_tiers() -> bool:
+	var want := mini(int(Balance.EXOTIC_AFTER_TIER), max_craft_tier())
+	if want <= 1 or kit_hands == "off":
+		return false
+	var ad := my_build()
+	if ad.is_empty():
+		return false
+	for slot in ItemDB.SLOTS:
+		var it := find_item(int(equipped.get(slot, 0)))
+		if it.is_empty() or _is_keystone(it) or is_exotic(it) or build_role(it, ad) == "":
+			continue
+		if item_tier(it) < want and can_forge_up(it):
+			return true
+	return false
 
 
 ## v0.9.90: every place a build's steps wait at that is not open, as goals, in the plan's order. Only the first
@@ -7881,7 +8023,7 @@ func overseer_affords(cost: Dictionary) -> bool:
 			return false
 	if first_tier_holds(cost):             # v0.9.90 (B1): and what MY BUILD's first tier waits on
 		return false
-	return cash - int(cost.get("cash", 0)) >= hands_floor()     # v0.8.4: the shared reserve (v0.9.23: and what the 8-Ball saves for)
+	return cash - int(cost.get("cash", 0)) >= hands_floor() + next_step_cash()     # v0.8.4: the shared reserve (v0.9.23: and what the 8-Ball saves for; v0.9.91: and MY BUILD's next step)
 
 
 ## The next thing it will buy ({} if nothing it can afford).
@@ -8965,6 +9107,8 @@ func tab_open(tab: String) -> bool:
 		"automation":
 			open = not eightball.is_empty()
 	if int(stats.get("runs", 0)) >= 12 or int(stats.get("best_threat", 0)) >= 8:
+		open = true
+	if tab == "showroom" and int(stats.get("runs", 0)) >= Balance.SHOWROOM_RUNS:      # v0.9.91 (A2): the Showroom sooner
 		open = true
 	if open:
 		open_tab(tab)
@@ -10311,7 +10455,7 @@ func crew_haul(coat: String, dest_id: String, threat: int, kills: int, r: Random
 			out["raw"][cut] = int(out["raw"].get(cut, 0)) + q
 		if elite and threat >= mut_from and r.randf() < EndgameDB.MUTAGEN_ELITE_CHANCE * mut_mult * taper:
 			out["mutagen"] = int(out["mutagen"]) + 1
-		for m in EnemyDB.material_of(type):
+		for m in (EnemyDB.drop_of(type, r.randf()) if EnemyDB.plain_split() else EnemyDB.material_of(type)):      # v0.9.91 (B6)
 			if elite or r.randf() < Balance.MAT_DROP_CHANCE * float(dest["mats"].get(m, 1.0)) * lm:
 				var amount := (1.0 + floorf(tf / 6.0)) * (3.0 if elite else 1.0) * (mat_bonus if m == perk_mat else 1.0)
 				out["mats"][m] = float(out["mats"].get(m, 0.0)) + amount
@@ -11249,24 +11393,35 @@ func temper_next_mult(it: Dictionary) -> float:
 
 
 func can_temper(it: Dictionary) -> bool:
-	return not it.is_empty() and int(it.get("quality", 0)) >= 4 and item_tier(it) >= 4 and temper_level(it) < Balance.TEMPER_MAX
+	return not it.is_empty() and temper_level(it) < temper_cap(it)
+
+
+## v0.9.91 (D1): how far a part can be tempered where it stands: two levels a tier from tier 2 (+4) to tier 5 (+10).
+## A keystone has no tier of its own to raise: it goes by the top tier you can build.
+func temper_cap(it: Dictionary) -> int:
+	if it.is_empty():
+		return 0
+	var tier := max_craft_tier() if _is_keystone(it) else item_tier(it)
+	return mini(Balance.TEMPER_MAX, int(Balance.TEMPER_TIER_CAP[clampi(tier, 0, Balance.TEMPER_TIER_CAP.size() - 1)]))
 
 
 ## Why a part can't be tempered ("" if it can).
 func temper_block(it: Dictionary) -> String:
 	if it.is_empty():
 		return "NO PART"
-	if int(it.get("quality", 0)) < 4 or item_tier(it) < 4:
-		return "ONLY MALEVOLENT T4 AND T5 PARTS CAN BE TEMPERED"
 	if temper_level(it) >= Balance.TEMPER_MAX:
 		return "FULLY TEMPERED (+%d)" % Balance.TEMPER_MAX
+	if temper_cap(it) <= 0:
+		return "TEMPERING OPENS AT TIER 2"
+	if temper_level(it) >= temper_cap(it):
+		return "TIER %d HOLDS +%d: A TIER MORE HOLDS TWO MORE" % [max_craft_tier() if _is_keystone(it) else item_tier(it), temper_cap(it)]
 	return ""
 
 
 func temper_cost(it: Dictionary) -> Dictionary:
 	var n := temper_level(it) + 1
 	var mat: String = ItemDB.SLOT_MATERIAL.get(item_slot(it), "scrap")
-	return {"cash": int(round(float(Balance.TEMPER_CASH) * pow(Balance.TEMPER_CASH_STEP, n - 1))),
+	return {"cash": int(Balance.TEMPER_CASH_TABLE[clampi(n - 1, 0, Balance.TEMPER_CASH_TABLE.size() - 1)]),
 		mat: Balance.TEMPER_MAT * n, "chem": int(round(float(Balance.TEMPER_MUTAGEN) * pow(Balance.TEMPER_MUTAGEN_STEP, n - 1))) * Balance.MUTAGEN_CHEM}     # v0.9.26: Chemicals, not Mutagen
 
 
@@ -13878,6 +14033,85 @@ func hands_floor() -> int:
 	return maxi(maxi(maxi(_eb_floor(), saving_for), eb_armor_floor()), first_tier_cash())
 
 
+# ----------------------------------------------------------------------- v0.9.91: MY BUILD's next step is saved for
+## Career Progression Survey B1's stronger option, flown after v0.9.90: the Overseer buys every four seconds down to
+## THE HANDS KEEP and the hands spend at the hub between runs, so a ◆1,200 tier step waited two hours in a test
+## career (tier 2 opened at hour 0.6 and was worn at hour 4.1). The Overseer now leaves the Sprinkles of the step the
+## hands take next for MY BUILD (a piece to build, or the weakest worn part's step), when everything else it asks is
+## in hand. Worked out at most every NEXT_STEP_EVERY seconds of the game's clock, and never during a run.
+const NEXT_STEP_EVERY := 20.0
+var _ns_key := ""
+var _ns_val := 0
+var _ns_at := -1000.0
+func next_step_cash() -> int:
+	if eightball.is_empty() or not eightball_on() or kit_hands == "off" or _owner > 0:
+		_ns_shed = false
+		return 0
+	var ad := my_build()
+	if ad.is_empty():
+		_ns_shed = false
+		return 0
+	var key := "%s|%d" % [String(ad.get("id", "")), stash.size()]
+	var t := now()
+	if key == _ns_key and (in_run or absf(t - _ns_at) < NEXT_STEP_EVERY):
+		return _ns_val
+	var val := 0
+	var best := {}
+	var best_st := {}
+	var shed := false
+	var cap := float(mat_cap())
+	for slot in ItemDB.SLOTS:
+		var it := find_item(int(equipped.get(slot, 0)))
+		if it.is_empty() or part_out(int(it["uid"])):
+			continue
+		var st := build_raise_step(it, ad)
+		if st.is_empty():
+			continue
+		var rest: Dictionary = (st["cost"] as Dictionary).duplicate()
+		rest.erase("cash")
+		for m in mats:
+			if float(rest.get(m, 0.0)) > cap:
+				shed = true                           # (it asks more of a common than the Shed holds)
+		if not can_afford(rest):
+			continue
+		if best.is_empty() or part_level(it) < part_level(best):
+			best = it
+			best_st = st
+	if not best.is_empty():
+		val = int((best_st["cost"] as Dictionary).get("cash", 0))
+	# The Smokehouse is what pays for the kit, so the step is only kept for when a few runs pay for it
+	# (Balance.SAVE_STEP_RUNS of what a run brings lately). A test career that kept a ◆100,000 temper back while its
+	# runs brought ◆20,000 bought four Smokehouse upgrades in seven hours.
+	# v0.9.91 ships with the saving off (the Pace Numbers survey, B1): flown, it put tiers on two to four hours
+	# sooner and finished the build one to two and a half hours later.
+	if not Balance.SAVE_NEXT_STEP or float(val) > float(haul_avg.get("sold", 0.0)) * Balance.SAVE_STEP_RUNS:
+		val = 0
+	# A step that asks more of a common than the Shed holds can never be paid: the Shed is the next step then, and
+	# its Sprinkles are the ones left alone. (A test career's tier 5 steps asked 900 Bits of a Shed that held 600 to
+	# 750: two hours, while the Overseer bought 26 other things.)
+	_ns_shed = shed and not upgrade_maxed("shed")
+	if _ns_shed:
+		val = maxi(val, int(upgrade_cost("shed").get("cash", 0)))
+	_ns_key = key
+	_ns_val = val
+	_ns_at = t
+	return val
+
+
+var _ns_shed := false
+## The hands build the Shed up before a run when a step of MY BUILD asks more of a common than it holds.
+func eightball_shed() -> String:
+	next_step_cash()
+	if not _ns_shed or upgrade_maxed("shed"):
+		return ""
+	var c := upgrade_cost("shed")
+	if not _eb_affords(c, _eb_floor()) or not buy_upgrade("shed"):
+		return ""
+	_ns_key = ""
+	_note("EIGHTBALL", "built the Shed up to level %d: MY BUILD's next step asks more than it held" % int(upgrades["shed"]))
+	return "shed"
+
+
 # ----------------------------------------------------------------------- v0.9.90: MY BUILD's first tier comes first
 ## Career Progression Survey B1. The first Sprinkles went to the four armors (3,750), then THE HANDS KEEP filled
 ## (5,000), then the Overseer bought the cheapest upgrade every four seconds: at hour 2 of eight test careers no kit
@@ -14141,6 +14375,8 @@ func _goal_plan(g: Dictionary, depth := 0, for_crew := false) -> Dictionary:
 			subs.append_array(st.get("opens", [st.get("open", {})]))        # v0.9.90: every place that is not open, not the first alone
 			for sub in subs:
 				if not (sub is Dictionary) or (sub as Dictionary).is_empty():
+					continue
+				if String(sub.get("kind", "")) == "exo" and is_wear_order(g) and exotic_waits_for_tiers():      # v0.9.91: the cheap tiers first
 					continue
 				var sp := goal_plan(sub, depth + 1, for_crew)
 				if sp.has("dest") or sp.has("act"):      # (blocked, e.g. a kit too weak for the blueprint's threat: farm the parts as before)

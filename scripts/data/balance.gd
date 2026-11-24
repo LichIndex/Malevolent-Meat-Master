@@ -573,7 +573,7 @@ const KEYBOARD_AIM_SPEED := 110.0
 # ======================================================================= v0.6 progression
 ## Highest gear tier you can craft or find, by threat: T2 from TIER_UNLOCK[2], and so on.
 ## Crafting goes by your best threat anywhere; salvage by the threat of the run.
-static var TIER_UNLOCK := [0, 0, 6, 12, 16, 24]     # v0.9.28 (E3): T5 at 24, crafted only
+static var TIER_UNLOCK := [0, 0, 6, 12, 16, 22]     # v0.9.28 (E3): T5 at 24, crafted only; v0.9.91 (C1): at 22, where the weaker builds sat for hours
 const TOP_DROP_TIER := 4                              # (a part made for a test or a dev tool never rolls past T4: T5 is built)
 ## Every destination's per-level growth gets this added (one global difficulty slope).
 static var GROWTH_BONUS := 0.0
@@ -776,6 +776,29 @@ static func apply_rules(rules: Dictionary) -> void:
 const TEMPER_MAX := 10
 const TEMPER_GAIN := [0.02, 0.019, 0.018, 0.017, 0.016, 0.015, 0.014, 0.013, 0.012, 0.011]
 static var TEMPER_CASH := 12000
+## v0.9.91 (Career Progression Survey D1): tempering is spread along the road. It opens with tier 2 and each tier
+## holds two more levels; a level's Sprinkles are its own, by the tier band it belongs to (they were 12,000 x 1.5 a
+## level, 1.36 million a part, all of it at the end).
+static var TEMPER_TIER_CAP := [0, 0, 4, 6, 8, 10]
+static var TEMPER_CASH_TABLE := [300, 400, 600, 800, 2000, 3000, 8000, 12000, 100000, 160000]
+## v0.9.91 (D3): what a faction asks in favor for one of its place's material, and for one of its boss's trophies.
+static var FAVOR_PLACE := 200
+static var FAVOR_TROPHY := 1000
+## v0.9.91 (B1's stronger option): the Overseer leaves the Sprinkles of MY BUILD's next step.
+static var SAVE_NEXT_STEP := false
+## ...when this many runs pay for it (of what a run has brought lately).
+static var SAVE_STEP_RUNS := 3.0
+## v0.9.91: MY BUILD's exotic (24,000 Sprinkles, and the hands spend nothing while they are saved) is worked for once
+## every part of the build is at this tier, or as far as its tier is open. 0: as soon as a run can work for it.
+static var EXOTIC_AFTER_TIER := 0
+## v0.9.91 (A2): the Showroom opens at threat 6, or after this many runs (it was 12, with every other tab).
+static var SHOWROOM_RUNS := 5
+## v0.9.91 (A2): a tier 1 part's Sprinkles, times this.
+static var TIER1_CASH_MULT := 0.6
+## v0.9.91 (B6): a mutant with neither armor nor a shield dropped Bits every time. This share of the time it drops
+## [Scrap, Chemicals] instead (Bits the rest). Under threat 5 almost nothing is armored or shielded: in the first two
+## hours a test career took in 10 Chemicals and about 4,900 Bits.
+static var PLAIN_DROP := [1.0 / 3.0, 1.0 / 3.0]
 static var TEMPER_CASH_STEP := 1.5
 static var TEMPER_MAT := 60
 static var TEMPER_MUTAGEN := 2

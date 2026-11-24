@@ -67,6 +67,30 @@ func _ready() -> void:
 		var kv := a.split("=", true, 1)
 		args[kv[0]] = kv[1] if kv.size() > 1 else ""
 	build = String(args.get("build", build))
+	# v0.9.91: numbers to try, "tune=t5:22;set4:1,9,18;set5:5,18,27;exo:5,20;tcost:2000,...;tcap:0,0,4,6,8,10;fplace:200;ftrophy:1000;savestep:1;showroom:4;t1:0.5"
+	for kv in String(args.get("tune", "")).split(";", false):
+		var p := kv.split(":")
+		if p.size() < 2:
+			continue
+		var nums := []
+		for x in p[1].split(",", false):
+			nums.append(float(x))
+		match p[0]:
+			"t5": Balance.TIER_UNLOCK[5] = int(nums[0])
+			"set4": RecipeDB.SET_STEP[4] = nums.map(func(v): return int(v))
+			"set5": RecipeDB.SET_STEP[5] = nums.map(func(v): return int(v))
+			"exo": RecipeDB.EXOTIC = nums.map(func(v): return int(v))
+			"tcost": Balance.TEMPER_CASH_TABLE = nums.map(func(v): return int(v))
+			"tcap": Balance.TEMPER_TIER_CAP = nums.map(func(v): return int(v))
+			"fplace": Balance.FAVOR_PLACE = int(nums[0])
+			"ftrophy": Balance.FAVOR_TROPHY = int(nums[0])
+			"savestep": Balance.SAVE_NEXT_STEP = nums[0] > 0.5
+			"showroom": Balance.SHOWROOM_RUNS = int(nums[0])
+			"t1": Balance.TIER1_CASH_MULT = nums[0]
+			"plain": Balance.PLAIN_DROP = [nums[0], nums[1]]
+			"exotier": Balance.EXOTIC_AFTER_TIER = int(nums[0])
+			"saveruns": Balance.SAVE_STEP_RUNS = nums[0]
+			_: push_error("career_lab: unknown tune %s" % p[0])
 	next_ads = Array(String(args.get("next", "")).split(",", false))
 	hours = float(args.get("hours", "30"))
 	cats = String(args.get("cats", "1")) != "0"
@@ -101,7 +125,7 @@ func _ready() -> void:
 		_ordered = not G.my_build().is_empty()
 		build = String(G.my_build().get("id", build))
 	out = FileAccess.open(String(args.get("out", "user://careerlab.csv")), FileAccess.WRITE)
-	out.store_line("build,seed,run,t,dest,start,threat,end,called,secs,kills,bosses,goal_kind,goal,why,best,best_here,hold,cash,scrap,bits,chem,named,named_kinds,exo_mats,favor,rep,stash,tier_min,tier_mean,q_mean,set_worn,key,exotic,needs,short,steps,status,upgrades,stills,dests,crew,crafted,bought,deaths,stops,meat_earned,named_runs,named_cats,named_crew,capped,armor,helped")
+	out.store_line("build,seed,run,t,dest,start,threat,end,called,secs,kills,bosses,goal_kind,goal,why,best,best_here,hold,cash,scrap,bits,chem,named,named_kinds,exo_mats,favor,rep,stash,tier_min,tier_mean,q_mean,set_worn,key,exotic,needs,short,steps,status,upgrades,stills,dests,crew,crafted,bought,deaths,stops,meat_earned,named_runs,named_cats,named_crew,capped,armor,helped,klevel,ktemper,named_favor")
 	ev = FileAccess.open(String(args.get("events", "user://careerlab.jsonl")), FileAccess.WRITE)
 	_wall0 = Time.get_ticks_msec()
 	# the hands, from the first minute: the 8-Ball is a line on the Map tab, free
@@ -306,7 +330,7 @@ func _record(r: Dictionary) -> void:
 		G.cash, int(G.mats["scrap"]), int(G.mats["bits"]), int(G.mats["chem"]), named, G.named.size(), exo, int(favor), int(rep), G.stash.size(),
 		k["tmin"], "%.2f" % k["tmean"], "%.2f" % k["qmean"], k["set"], k["key"], k["exotic"], needs.size(), short, steps.size(), _q(String(st.get("why", ""))),
 		ups, stills, dests, G.crew.size(), int(G.eightball.get("crafted", 0)), int(G.overseer.get("bought", 0)) if not G.overseer.is_empty() else 0, _deaths, _stops,
-		int(G.last_run_earned), _named_from("runs"), _named_from("cats"), _named_from("crew trips"), int(_capped()), G.owned_armors.size(), _helped]
+		int(G.last_run_earned), _named_from("runs"), _named_from("cats"), _named_from("crew trips"), int(_capped()), G.owned_armors.size(), _helped, _klevel(), _ktemper(), _named_from("favor")]
 	out.store_line(",".join(PackedStringArray(row.map(func(x): return str(x)))))
 	out.flush()
 	if not bool(r.get("extracted", false)):
@@ -518,3 +542,22 @@ func _finish() -> void:
 		if FileAccess.file_exists(p):
 			DirAccess.remove_absolute(ProjectSettings.globalize_path(p))
 	get_tree().quit()
+
+
+## v0.9.91: the worn kit's level (tier, the half-step, quality and temper of every part) and its tempers, summed.
+func _klevel() -> int:
+	var n := 0
+	for slot in G.equipped:
+		var it: Dictionary = G.find_item(int(G.equipped[slot]))
+		if not it.is_empty():
+			n += int(G.part_level(it))
+	return n
+
+
+func _ktemper() -> int:
+	var n := 0
+	for slot in G.equipped:
+		var it: Dictionary = G.find_item(int(G.equipped[slot]))
+		if not it.is_empty():
+			n += int(G.temper_level(it))
+	return n

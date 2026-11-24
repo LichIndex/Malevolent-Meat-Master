@@ -512,7 +512,7 @@ func refine_temper(kit: PanelKit, it: Dictionary) -> void:
 	if lv >= Balance.TEMPER_MAX:
 		kit.note("TEMPERED +%d: STATS AND ROLLS x%.3f. FULLY TEMPERED." % [lv, GameState.temper_mult(it)], UITheme.GOOD)
 		return
-	kit.note("TEMPERED +%d: STATS AND ROLLS x%.3f. +%d MAKES IT x%.3f. SPRINKLES AND CHEMICALS CLIMB x%.1f A LEVEL." % [lv, GameState.temper_mult(it), lv + 1, GameState.temper_next_mult(it), Balance.TEMPER_CASH_STEP], UITheme.TEXT)
+	kit.note("TEMPERED +%d: STATS AND ROLLS x%.3f. +%d MAKES IT x%.3f. ITS TIER HOLDS +%d." % [lv, GameState.temper_mult(it), lv + 1, GameState.temper_next_mult(it), GameState.temper_cap(it)], UITheme.TEXT)
 	var b := kit.action("TEMPER TO +%d" % (lv + 1), GameState.temper_cost(it), _temper.bind(uid))
 	b.name = "TemperButton"
 

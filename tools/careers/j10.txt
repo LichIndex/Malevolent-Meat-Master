@@ -1,0 +1,4 @@
+f_om build=oven_mitts_lard seed=1 hours=18 cats=0 stopdone=0
+f_boiler build=boiler_room_hooch seed=1 hours=18 cats=0 stopdone=0
+f_tesla build=tesla_ion seed=1 hours=18 cats=0 stopdone=0
+f_lastcall build=last_call_rad seed=1 hours=18 cats=0 stopdone=0

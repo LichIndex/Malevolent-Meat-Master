@@ -133,9 +133,9 @@ func _ready() -> void:
 	check(String(st.get("kind", "")) == "tier", "a T1 part's next step is a tier")
 	var cash0: int = G.cash
 	var did: Array = G.improve_kit(2)
-	check(did.size() == 2 and G.item_tier(weak) == 3 and _worn_uids() == before, "two steps: the weakest part goes T1 to T3, and no slot changes part (%s)" % str(did))
+	check(did.size() == 2 and G.item_tier(weak) == 2 and G.temper_level(weak) == 1 and _worn_uids() == before, "two steps: the weakest part goes T1 to T2 and is tempered +1 (v0.9.91: a temper its tier holds comes before a dearer tier step), and no slot changes part (%s)" % str(did))
 	check(G.cash < cash0 and G._batch == 0, "it paid for them")
-	check(G.kit_undo_text().begins_with("THE 8-BALL: ") and G.kit_undo_text().contains("to T3"), "one line says what it did (%s)" % G.kit_undo_text())
+	check(G.kit_undo_text().begins_with("THE 8-BALL: ") and G.kit_undo_text().contains("to T2"), "one line says what it did (%s)" % G.kit_undo_text())
 	# undo
 	var mats0: Dictionary = G.mats.duplicate()
 	check(G.kit_undo_apply() and G.item_tier(G.find_item(int(weak["uid"]))) == 1 and G.cash == cash0 and G.kit_undo_text() == "", "UNDO: the part is T1 again and the Sprinkles are back")

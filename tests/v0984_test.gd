@@ -504,7 +504,7 @@ func _finished() -> void:
 		print("NOTE raised all the way, the worn kit still lacks: %s" % str(stt["lacks"]))
 		G.set_eightball(false)
 		return
-	check(String(stt["why"]) == "MY BUILD is finished: farming where it pays best", "then MY BUILD is finished")
+	check(String(stt["why"]) == "MY BUILD is finished: the 8-Ball flies it for depth", "then MY BUILD is finished")
 	G._my_build_done_check()
 	var said := _told.filter(func(t): return String(t).begins_with("MY BUILD IS FINISHED")).size()
 	check(String(G.eightball.get("done_told", "")) == kid and (said == 1 or String(G.eb_notice_text() if G.has_method("eb_notice_text") else "MY BUILD IS FINISHED").contains("MY BUILD IS FINISHED")), "the 8-Ball says so")

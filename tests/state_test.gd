@@ -47,7 +47,7 @@ func _ready() -> void:
 	G.mats = {"scrap": 400.0, "bits": 400.0, "chem": 400.0}
 	G.upgrades["shed"] = 8                # v0.8.2: storage caps apply to everything coming home; room for these checks
 	var line := G.craft("line_gusher_t1")
-	check(not line.is_empty() and G.cash == 500000 - 450 and int(G.mats["bits"]) == 400 - 6 * int(Balance.CRAFT_COST_BASE.get("bits", 1.0)), "craft spends cash + bits")     # (v0.9.10: materials x5)
+	check(not line.is_empty() and G.cash == 500000 - 270 and int(G.mats["bits"]) == 400 - 6 * int(Balance.CRAFT_COST_BASE.get("bits", 1.0)), "craft spends cash + bits")     # (v0.9.10: materials x5)
 	G.equip(line["uid"])
 	check(G.compute_loadout()["flow"] > 8.0, "braided line raises flow")
 	var hose_uid := 0

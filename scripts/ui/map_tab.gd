@@ -297,6 +297,19 @@ func _materials_here(dest: String) -> void:
 		if float(WorldDB.DESTINATIONS[dest]["roster"][t]) > 1.0:
 			fav.append(RecipeDB.mat_name(RecipeDB.mutant_id(String(t))))
 	_panel.stat("Mutants drop", "their own kind's material%s" % ("" if fav.is_empty() else " (most: %s)" % ", ".join(PackedStringArray(fav))))
+	# v0.9.91 (D3): the faction here sells both for favor
+	var fac := Market.faction_of_dest(dest)
+	if fac != "":
+		for id in [pid, tid]:
+			var block := String(GameState.favor_named_block(id))
+			var soft := block.begins_with("NEEDS")
+			if block != "" and not soft:
+				_panel.note("%s FOR FAVOR: %s." % [RecipeDB.mat_name(id).to_upper(), block], UITheme.TEXT_DIM)
+				continue
+			var b = _panel.action("BUY 1 %s FOR %d %s FAVOR (HAVE %d)" % [RecipeDB.mat_name(id).to_upper(), GameState.favor_named_price(id), String(WorldDB.FACTIONS[fac]["name"]).to_upper(), int(GameState.favor.get(fac, 0.0))],
+				{}, _buy_named.bind(id), block == "", "icon_ingredient")
+			if b:
+				b.name = "BuyNamed_%s" % ("place" if id == pid else "trophy")
 	var needs: Array = GameState.needs_by_place().get(dest, [])
 	var shown := 0
 	for n in needs:
@@ -637,6 +650,11 @@ func _park(dest: String) -> void:
 	GameState.park(dest)
 	Sfx.play("craft", -8.0)
 	GameState.notify.emit("Truck parked at " + String(WorldDB.DESTINATIONS[dest]["name"]), UITheme.ACCENT)
+
+
+func _buy_named(id: String) -> void:
+	if GameState.buy_named(id, 1) > 0:
+		Sfx.play("buy", -6.0)
 
 
 func _buy_rare(ing: String) -> void:
