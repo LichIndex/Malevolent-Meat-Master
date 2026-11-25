@@ -147,7 +147,7 @@ func _owns_piece_of(sid: String) -> bool:
 func _sets(kit: PanelKit) -> void:
 	kit.header("Set blueprints", UITheme.SHARDS, "icon_shards",
 		"favor with a set's faction buys its blueprints · break down set pieces for more")
-	kit.note("A BLUEPRINT COSTS %d FAVOR WITH THE SET'S FACTION (ITS HOME MAP'S; v0.9.26: IT WAS SHARDS) AND LETS YOU CRAFT THAT PIECE FOREVER, ON ITS OWN LANE, AT YOUR BEST TIER (T%d)." % [Balance.SET_BLUEPRINT_COST, GameState.max_craft_tier()], UITheme.TEXT)
+	kit.note("A BLUEPRINT COSTS %d FAVOR WITH THE SET'S FACTION (ITS HOME MAP'S) AND LETS YOU BUILD THAT PIECE FOREVER, ON ITS OWN LANE: AT TIER 1, THEN A TIER AT A TIME IN REFINE, UP TO T%d." % [Balance.SET_BLUEPRINT_COST, GameState.max_craft_tier()], UITheme.TEXT)
 	var by_build := {}
 	var order := []
 	for sid in SetDB.SETS:
@@ -377,7 +377,7 @@ func refine_affixes(kit: PanelKit, it: Dictionary) -> void:
 	var affixes: Array = it.get("affixes", [])
 	if not affixes.is_empty():
 		kit.sep()
-		kit.note("AFFIXES: REROLL ONE AT A TIME. THE FIRST YOU TOUCH COSTS SPRINKLES, THE SECOND ADDS MATERIALS, THE THIRD ADDS SHARDS. EACH TRY COSTS 30% MORE (UP TO 2X).", UITheme.TEXT)
+		kit.note("AFFIXES: REROLL ONE AT A TIME. THE FIRST YOU TOUCH COSTS SPRINKLES, THE SECOND ADDS MATERIALS, THE THIRD ADDS FAVOR. EACH TRY COSTS 30% MORE (UP TO 2X).", UITheme.TEXT)
 	for i in affixes.size():
 		var a: Dictionary = affixes[i]
 		var ad: Dictionary = ItemDB.AFFIXES.get(a["id"], {})

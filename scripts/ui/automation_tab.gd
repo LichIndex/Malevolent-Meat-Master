@@ -420,7 +420,7 @@ func _goal_card(kit: PanelKit, i: int, g: Dictionary, active: Dictionary) -> voi
 		# v0.9.47: STOP WHEN MET or KEEP IMPROVING, and the order's budget
 		var keep := bool(g.get("keep", false))
 		var kb := _btn("KEEPS IMPROVING" if keep else "STOPS WHEN MET", "GoalKeep", func(): G.set_order_keep(String(g["ad"]), not bool(g.get("keep", false))), 0, keep, true)
-		kb.tooltip_text = "STOPS WHEN MET: the order leaves the list when you own its whole kit with everything it asks for. KEEPS IMPROVING: it stays and trades up."
+		kb.tooltip_text = "STOPS WHEN MET: the order leaves the list when you own its whole kit with everything it asks for. KEEPS IMPROVING: it stays on the list and the hands keep raising its parts."
 		var row3 := HBoxContainer.new()
 		row3.name = "GoalOrderRow"
 		row3.add_theme_constant_override("separation", 4)
@@ -1068,7 +1068,7 @@ func _workshop(kit: PanelKit) -> void:
 	erow.add_child(ep)
 	_small(kit, "IMPROVED IN PLACE SO FAR: %d STEPS." % int(eb.get("improved", 0)), UITheme.TEXT_DIM).name = "KitImproved"
 	_switch(kit, "EightBallTemper", "TEMPER WORN PARTS (LEAST TEMPERED FIRST, BEFORE EACH RUN)", bool(eb.get("temper", false)), func(): G.set_eightball_temper(not bool(G.eightball.get("temper", false))),
-		"On: before each 8-Ball run it tempers the Malevolent T4 and T5 parts you wear, the least tempered first, while it can pay without going under the reserve. Tempered so far: %d." % int(eb.get("tempered", 0)))
+		"On: before each 8-Ball run it tempers the parts you wear (any quality, as far as each part's tier holds), the least tempered first, while it can pay without going under the reserve. Tempered so far: %d." % int(eb.get("tempered", 0)))
 	var old_locks := G.old_order_locks().size()
 	if old_locks > 0:
 		var ub := UITheme.button("UNLOCK %d LOCKED PARTS NO ORDER USES" % old_locks)

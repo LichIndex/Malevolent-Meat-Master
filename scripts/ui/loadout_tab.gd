@@ -736,7 +736,7 @@ func _item_details(it: Dictionary) -> void:
 	for a in it.get("affixes", []):
 		var great := String(it.get("great", "")) == String(a["id"])       # v0.9.34
 		lines.append("[color=#ffb43b]%s:[/color] %s%s" % [String(ItemDB.AFFIXES[a["id"]]["label"]).to_upper(), GameState.affix_text(a),
-			"  [color=#ffe08a]◆ GREATER ROLL (DROPS ONLY; A REROLL LOSES IT)[/color]" if great else ""])
+			"  [color=#ffe08a]◆ GREATER ROLL (SET IN REFINE FOR BLACK ICHOR; A REROLL LOSES IT)[/color]" if great else ""])
 	if it.get("behavior", "") != "" and ItemDB.BEHAVIORS.has(it["behavior"]):
 		var bd: Dictionary = ItemDB.BEHAVIORS[it["behavior"]]
 		lines.append("[color=#c070ff]* %s:[/color] %s" % [String(bd["label"]).to_upper(), bd["desc"]])

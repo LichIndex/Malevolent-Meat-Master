@@ -153,7 +153,7 @@ func _ad_row(ad: Dictionary, sum: Dictionary) -> void:
 	var ck := BuildAds.check(ad, sum)
 	if GameState.order_index(ad["id"], 0) >= 0:
 		b.text = "8 · " + b.text                 # v0.7.11: on order with the 8-Ball (for you)
-		b.tooltip_text += " (on order for you: the Magic 8-Ball farms for it)"
+		b.tooltip_text += " (on order: the Magic 8-Ball works for it)"
 	elif GameState.order_index(ad["id"]) >= 0:
 		b.text = "C · " + b.text                 # v0.8.2: on order for a cat
 		b.tooltip_text += " (on order for a cat on the crew)"
@@ -850,7 +850,7 @@ func _box(k: PanelKit, ad: Dictionary, col: Color) -> void:
 		fm.tooltip_text = "A still for it in Production" if f["have"] else "No still for it yet (Production)"
 		fm.mouse_filter = Control.MOUSE_FILTER_PASS
 		g.add_child(fm)
-	var extra := k.text("[color=#%s]AFFIXES TO HUNT (ON EVERY PART):[/color] %s\n[color=#%s]HOME TURF:[/color] %s" % [
+	var extra := k.text("[color=#%s]AFFIXES IT ASKS FOR (ON EVERY PART):[/color] %s\n[color=#%s]HOME TURF:[/color] %s" % [
 		UITheme.TEXT_DIM.to_html(false), ", ".join(PackedStringArray(BuildAds.affix_names(ad))).to_upper(),
 		UITheme.TEXT_DIM.to_html(false), BuildAds.dest_name(ad["dest"]).to_upper()])
 	extra.name = "Extras"

@@ -2,6 +2,47 @@
 
 Every release before the ten in README.md, newest first.
 
+## What's new in v0.9.83 (light, shadow and embers)
+
+The next four candidates from the fire rendering study. As before, nothing about damage, range or the cone
+changes. Three are on by default; one is a setting, off by default, because measuring it showed a cost.
+
+- **The fire's light reaches further, and mutants block it** (LIVE ULTRA). The light used to be a blur of the
+  heat that reached about 40 pixels and passed through everything. Now, past the blur, light is gathered
+  along 12 rays out to 240 pixels, and each ray is cut by the mutants it crosses. The ground round a blaze is
+  lit in a wide warm pool, and a mutant at the edge of the fire throws a shadow behind it and shades the ones
+  it stands in front of.
+  - **This is not radiance cascades**, which is what the study named. The light is worked out at 1/8
+    resolution (160 x 90: 14,400 pixels), small enough to march the rays outright, at about 550 texture
+    reads a light pixel. Cascades are for doing this at full resolution; say if you want that built as its
+    own piece.
+  - **What you will not see:** a shadow from a mutant standing inside the flame. The fire is all round it,
+    so there is nothing to block. Shadows show at the fire's edges and tip.
+- **Embers ride the fire's air** (LIVE ULTRA). The air is drawn small (80 x 45) and read back by the game one
+  frame in three; an ember in moving air is pulled to its speed, so embers follow the jet and its swirls.
+  Sparks still fly their own way, and an ember in still air floats as before.
+- **The heat is carried more sharply** (LIVE HIGH and ULTRA). One smooth look-up a frame blurs the flame's
+  fine shapes away. The heat is now carried, carried back, and corrected by 70% of half the difference
+  (MacCormack), held between the cells it read so it cannot ring. One more pass. The flame's fit to the
+  damage cone did not move (solid cover 35% with it on and off, on the T4 fan).
+- **HALF AIR GRID** (a new setting beside the fire effects; **off by default**). The fire's air is worked out
+  on half the grid, a quarter of the cells for the pressure passes.
+  - Measured on a software renderer, frame time fell from about 213 to 138 ms on LIVE HIGH (35% less) and by
+    about a quarter on LIVE ULTRA.
+  - But a wide flame fills less of its cone: solid cover on the T4 fan fell from 35% to 25%, under the 33%
+    the game's own fire probe asks for. A stronger swirl push and a fairer nozzle feed got it from 19% to
+    25% and no further. So it ships as a choice for a machine that needs the frames, not as the default.
+- **Cost of the three that are on:** LIVE ULTRA took about 12% longer a frame on a software renderer (260 ms
+  against 232). **Frame cost on a real graphics chip is not measured**, here or in v0.9.82. The air read-back
+  for the embers is the one part that could hitch on some drivers; `FireSim.EMBER_RIDE = 0` turns it off.
+- **Not judged:** any of it in motion. Tuned on stills.
+- Each has a switch for the lab: `FireSim.SHARP`, `SHADOW`, `FAR_LIGHT`, `EMBER_RIDE`, `FLOW_HALF`. At 0 (or
+  9 for the last) nothing extra is built and the look is v0.9.82's. `dev/fire_cone_probe` now prints a frame
+  time and the air ahead of the nozzle, and takes `mobs=`, `glow=`, `half=`, `sharp=`, `shadow=`, `far=`,
+  `eride=`.
+
+**Tests:** `tests/v0983_test` (51 checks).
+
 ## What's new in v0.9.82 (fire that rides the flow)
 
 Two changes to how the live fire is drawn, the first two candidates from the fire rendering study. Nothing

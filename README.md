@@ -1,6 +1,53 @@
-# Malevolent Meat Master: v0.9.92 (finished, counted; v0.9.91 the pace; v0.9.90 the road to a finished build; v0.9.89 what MY BUILD needs; v0.9.88 parts are built; v0.9.87 radiance cascades; v0.9.86 the score; v0.9.85 the meat pile; v0.9.84 the issues survey; v0.9.83 light, shadow and embers; v0.9.82 fire that rides the flow; v0.9.81 one build; v0.9.80 orders unstuck; v0.9.79 not busy; v0.9.78 tiers in order; v0.9.77 armor first; v0.9.76 where it lasts; v0.9.75 more fixes from the logs; v0.9.74 fixes from the logs; v0.9.73 the Shoggoth remembers; v0.9.72 five pieces; v0.9.71 the damage meter; v0.9.70 four decisions; v0.9.69 the open items; v0.9.68 the mutation audit; v0.9.67 the under performers; v0.9.66 the five channels; v0.9.65 the damage audit; v0.9.64 the Shoggoth plays reactions; v0.9.63 the big rework: a 1080 field, waves in five settings, bites in turn; fuel icons, the clear-out, show more, a stash you can search, behaviors on exotics, scrap steel and copper, new icons and frames, the 8-BALL tab, cat high fives from scratch, the cats redrawn, the 8-Ball's instructions, orders that ask for rolls, the loot filter as rules, the mutants recast, new mutants, everything on screen, bug fixes, any screen size, a quicker Rust Flats, a rebuilt flamethrower, a smoker that keeps going, locks and a loot filter, clearer part lists, fire that fills the cone, sets in any slot, heat to manage, the cat crew, a debug log, career logs, Shoggoth Remote Control, the guide, LIVE ULTRA fire, a chef cat, VSync and a frame limit, Craft and Refine tabs, the Magic 8-Ball, a BALANCE menu, exotic parts, the Showroom, save slots, orders for the 8-Ball, equip best, order queues, the Overseer, sixteen places and twelve new factions, an economy ledger, crew orders and crafting for the order, contracts, tempering and feasts, a smoother Smokehouse, one AUTOMATION tab with goal lists, a flamethrower rebuilt to the layout sheet, a performance pass, the MEAT truck, custom orders, the balance pass, sixty Showroom ads, layout fixes, mutations, mixed sets and LOCK ALL, map bosses, fuel reactions, dropdowns that stay open, new automation goals, fewer moving parts, everything on screen, itemization, the economy defaults, a list for every cat, contracts every five minutes, the balance check, favor re-rolls, the bug sweep, the audit's housekeeping, one button a job, the hands, tidied, the flame, the first hour, a new truck, the small hud, the bug hunt, the parts, the fight, the meat, the yard, the climb, the cats, the sweep, the second sweep, the fifth tier, the flare-up, the itemization build, the hands, punched up, and eight sets outside the styles)
+# Malevolent Meat Master: v0.9.93 (paid in Berries; v0.9.92 finished, counted; v0.9.91 the pace; v0.9.90 the road to a finished build; v0.9.89 what MY BUILD needs; v0.9.88 parts are built; v0.9.87 radiance cascades; v0.9.86 the score; v0.9.85 the meat pile; v0.9.84 the issues survey; v0.9.83 light, shadow and embers; v0.9.82 fire that rides the flow; v0.9.81 one build; v0.9.80 orders unstuck; v0.9.79 not busy; v0.9.78 tiers in order; v0.9.77 armor first; v0.9.76 where it lasts; v0.9.75 more fixes from the logs; v0.9.74 fixes from the logs; v0.9.73 the Shoggoth remembers; v0.9.72 five pieces; v0.9.71 the damage meter; v0.9.70 four decisions; v0.9.69 the open items; v0.9.68 the mutation audit; v0.9.67 the under performers; v0.9.66 the five channels; v0.9.65 the damage audit; v0.9.64 the Shoggoth plays reactions; v0.9.63 the big rework: a 1080 field, waves in five settings, bites in turn; fuel icons, the clear-out, show more, a stash you can search, behaviors on exotics, scrap steel and copper, new icons and frames, the 8-BALL tab, cat high fives from scratch, the cats redrawn, the 8-Ball's instructions, orders that ask for rolls, the loot filter as rules, the mutants recast, new mutants, everything on screen, bug fixes, any screen size, a quicker Rust Flats, a rebuilt flamethrower, a smoker that keeps going, locks and a loot filter, clearer part lists, fire that fills the cone, sets in any slot, heat to manage, the cat crew, a debug log, career logs, Shoggoth Remote Control, the guide, LIVE ULTRA fire, a chef cat, VSync and a frame limit, Craft and Refine tabs, the Magic 8-Ball, a BALANCE menu, exotic parts, the Showroom, save slots, orders for the 8-Ball, equip best, order queues, the Overseer, sixteen places and twelve new factions, an economy ledger, crew orders and crafting for the order, contracts, tempering and feasts, a smoother Smokehouse, one AUTOMATION tab with goal lists, a flamethrower rebuilt to the layout sheet, a performance pass, the MEAT truck, custom orders, the balance pass, sixty Showroom ads, layout fixes, mutations, mixed sets and LOCK ALL, map bosses, fuel reactions, dropdowns that stay open, new automation goals, fewer moving parts, everything on screen, itemization, the economy defaults, a list for every cat, contracts every five minutes, the balance check, favor re-rolls, the bug sweep, the audit's housekeeping, one button a job, the hands, tidied, the flame, the first hour, a new truck, the small hud, the bug hunt, the parts, the fight, the meat, the yard, the climb, the cats, the sweep, the second sweep, the fifth tier, the flare-up, the itemization build, the hands, punched up, and eight sets outside the styles)
 
 The sixth build of the pig-with-a-flamethrower extraction game. It is v0.5 (live fire) with a full balance pass and an FPS counter. v0.6.1 is v0.6 with one map change, v0.6.2 is v0.6.1 after a bug pass, v0.6.3 is v0.6.2 with screen-size options, v0.6.4 is v0.6.3 with a quicker Rust Flats climb, v0.6.5 is v0.6.4 with the flamethrower's look rebuilt, v0.6.6 is v0.6.5 with a smoker that also smokes between runs, v0.6.7 is v0.6.6 with part locks, stash filters, mass scrapping and a loot filter, v0.6.8 is v0.6.7 with part lists that show whole names and colour parts by tier, v0.6.9 is v0.6.8 with live fire that fills wide cones, v0.6.10 is v0.6.9 with sets that roll in any slot, heat you have to manage, a cat for every resource and a Tab fix, v0.7.0 is v0.6.10 with the cat crew, v0.7.1 is v0.7.0 with a debug log, v0.7.2 is v0.7.1 with career logs and a stronger loot filter, v0.7.3 is v0.7.2 with Shoggoth Remote Control (the pig can play itself), v0.7.4 is v0.7.3 with the guide (the wiki, in the game and on the download page), v0.7.5 is v0.7.4 with LIVE ULTRA fire, a chef cat and a shorter result screen, v0.7.6 is v0.7.5 with VSync and a frame limit in Settings, v0.7.7 is v0.7.6 with Craft and Refine tabs, the Magic 8-Ball, reputation from fighting, a market glut, fewer but tougher mutants, a START THREAT dial and a BALANCE menu, v0.7.8 is v0.7.7 with sets, affixes and mutations on every fuel and 168 exotic parts, v0.7.9 is v0.7.8 with the SHOWROOM, a tab of tongue-in-cheek flamethrower ads that are really the lab's tested builds, v0.7.10 is v0.7.9 with three save slots, v0.7.11 is v0.7.10 with orders: a Showroom ad handed to the Magic 8-Ball, which then farms for that build, v0.7.12 is v0.7.11 with EQUIP BEST, orders that lock and put on their loot, a queue of orders, and the Overseer, v0.8.0 is v0.7.12 with sixteen places in four themes, twelve new factions and an economy ledger in the career log, v0.8.1 is v0.8.0 with orders for the cat crew and an 8-Ball that crafts what its order lacks, v0.8.2 is v0.8.1 with faction contracts, tempering, feasts, a second band of building levels and one order list for you and the crew, v0.8.3 is v0.8.2 with a smoother Smokehouse and an 8-Ball that lets go of obsolete parts, v0.8.4 is v0.8.3 with one AUTOMATION tab and goal lists for the 8-Ball and the crew, v0.8.5 is v0.8.4 with the flamethrower rebuilt to the layout sheet, v0.8.6 is v0.8.5 with a smoother Smokehouse at hundreds of parts and a smarter 8-Ball, v0.8.7 is v0.8.6 with the MEAT truck: the pig fights from its roof, and the pig, his arms, the tanks and the gun have a new look, v0.8.8 is v0.8.7 with custom orders and order loadouts, and v0.8.9 is v0.8.8 with the balance pass's adopted changes. **BALANCE_REPORT.md** has every number behind it; **BALANCE_LAB.md** the method.
+
+## What's new in v0.9.93 (paid in Berries)
+
+One number you approved, and a pass over the panels and the guide for what the old mechanics left behind.
+
+### A finished build pays Harry Berries
+
+- **The first time you ever finish a build it pays 15 Harry Berries**, there and then. Once a build, across
+  every truck: finishing it again on a later truck pays nothing, a different build pays again.
+- The **MY BUILD IS FINISHED** card names them, and the journal's line does.
+- **The Emporium opens with your first Berries.** It opened with the first truck sold; a build finished before
+  any truck is sold opens it too, at Spicy Level 0. The first New Truck is still the first (its early purse and
+  its threat are unchanged), and the Berries cross with the truck's own.
+- For scale: the New Truck careers of v0.9.92 paid 2.4 to 5.1 Berries an hour, and a build took 20 hours or
+  more to finish. The number is `Balance.FINISH_BERRIES`.
+
+### What the old mechanics left behind
+
+Text that described something the game no longer does. Nothing about play changes.
+
+- **Tempering.** The 8-Ball's TEMPER WORN PARTS switch and the guide said it tempers "the Malevolent T4 and T5
+  parts". Since v0.9.91 it tempers any quality, as far as each part's tier holds.
+- **Dropped parts.** The guide still had an order "farming parts", "waiting on part luck", a plan step farming
+  "parts with the rolls it asks for", a death losing "the run's meat and parts", and a greater roll that comes
+  from "drops only" (Refine sets one for Black Ichor). An ad's AFFIXES TO HUNT is AFFIXES IT ASKS FOR, and an
+  order that KEEPS IMPROVING no longer "trades up": the hands keep raising its parts.
+- **Shards, Mutagen and Flux.** A boss "drops Flux" (it pays favor), a contract "pays Flux", the third reroll
+  "adds Shards" (favor), the hard caps listed Shards and Flux, a high five paid "Blueprint Shards", and the
+  8-Ball's goals listed them.
+- **Cats and parts.** The idle HELP "farms a build for a cat" and the Crew tab's EQUIP BEST buttons were
+  described; cats have worn no parts since v0.9.29.
+- **Recipes.** A set blueprint lets you build the piece "at your best tier": it is built at tier 1 and raised.
+  An exotic's recipe in the guide lacked the trophies and turf material of v0.9.91. A custom build's set count
+  read "2, 3 or 4" (it is 2 to 5). FORGE UP had its own entry beside BUILD THE NEXT TIER, which replaced it.
+- **What a plain mutant drops.** The resource table said Mutant Bits come from "mutants with only health";
+  since v0.9.91 those drop Bits, Scrap or Chemicals at even odds.
+- The guide is 265 thousand characters and much of it is written as history ("it was X before"). This pass
+  went after what reads as a rule and is not one any more; it did not rewrite the history.
+
+### Tests
+
+- `tests/v0993_test` (37 checks): the 15 Berries, once a build and across a New Truck, the Emporium before a
+  truck is sold, the card's line, and the phrases above gone from the guide and the panels. The suite's 131
+  tests pass.
+- The deep unattended run passed: 25 runs, deepest threat 39, the slowest frame 732 ms, none of a second or
+  more. Its first pass caught a broken format string in the guide's exotic recipe (a line of this release),
+  fixed before this one.
 
 ## What's new in v0.9.92 (finished, counted)
 
@@ -884,48 +931,7 @@ parts crafted, and nothing more is built on part drops or the loot filter until 
 **Tests:** `tests/v0984_test` (134 checks). `tools/release/deep_soak.sh` is the deep run; `tools/dev/prof_wrap.py`
 times the game's own functions for a look at a slow frame.
 
-## What's new in v0.9.83 (light, shadow and embers)
-
-The next four candidates from the fire rendering study. As before, nothing about damage, range or the cone
-changes. Three are on by default; one is a setting, off by default, because measuring it showed a cost.
-
-- **The fire's light reaches further, and mutants block it** (LIVE ULTRA). The light used to be a blur of the
-  heat that reached about 40 pixels and passed through everything. Now, past the blur, light is gathered
-  along 12 rays out to 240 pixels, and each ray is cut by the mutants it crosses. The ground round a blaze is
-  lit in a wide warm pool, and a mutant at the edge of the fire throws a shadow behind it and shades the ones
-  it stands in front of.
-  - **This is not radiance cascades**, which is what the study named. The light is worked out at 1/8
-    resolution (160 x 90: 14,400 pixels), small enough to march the rays outright, at about 550 texture
-    reads a light pixel. Cascades are for doing this at full resolution; say if you want that built as its
-    own piece.
-  - **What you will not see:** a shadow from a mutant standing inside the flame. The fire is all round it,
-    so there is nothing to block. Shadows show at the fire's edges and tip.
-- **Embers ride the fire's air** (LIVE ULTRA). The air is drawn small (80 x 45) and read back by the game one
-  frame in three; an ember in moving air is pulled to its speed, so embers follow the jet and its swirls.
-  Sparks still fly their own way, and an ember in still air floats as before.
-- **The heat is carried more sharply** (LIVE HIGH and ULTRA). One smooth look-up a frame blurs the flame's
-  fine shapes away. The heat is now carried, carried back, and corrected by 70% of half the difference
-  (MacCormack), held between the cells it read so it cannot ring. One more pass. The flame's fit to the
-  damage cone did not move (solid cover 35% with it on and off, on the T4 fan).
-- **HALF AIR GRID** (a new setting beside the fire effects; **off by default**). The fire's air is worked out
-  on half the grid, a quarter of the cells for the pressure passes.
-  - Measured on a software renderer, frame time fell from about 213 to 138 ms on LIVE HIGH (35% less) and by
-    about a quarter on LIVE ULTRA.
-  - But a wide flame fills less of its cone: solid cover on the T4 fan fell from 35% to 25%, under the 33%
-    the game's own fire probe asks for. A stronger swirl push and a fairer nozzle feed got it from 19% to
-    25% and no further. So it ships as a choice for a machine that needs the frames, not as the default.
-- **Cost of the three that are on:** LIVE ULTRA took about 12% longer a frame on a software renderer (260 ms
-  against 232). **Frame cost on a real graphics chip is not measured**, here or in v0.9.82. The air read-back
-  for the embers is the one part that could hitch on some drivers; `FireSim.EMBER_RIDE = 0` turns it off.
-- **Not judged:** any of it in motion. Tuned on stills.
-- Each has a switch for the lab: `FireSim.SHARP`, `SHADOW`, `FAR_LIGHT`, `EMBER_RIDE`, `FLOW_HALF`. At 0 (or
-  9 for the last) nothing extra is built and the look is v0.9.82's. `dev/fire_cone_probe` now prints a frame
-  time and the air ahead of the nozzle, and takes `mobs=`, `glow=`, `half=`, `sharp=`, `shadow=`, `far=`,
-  `eride=`.
-
-**Tests:** `tests/v0983_test` (51 checks).
-
-Everything before v0.9.83 is in [HISTORY.md](HISTORY.md).
+Everything before v0.9.84 is in [HISTORY.md](HISTORY.md).
 
 ## Opening it
 
@@ -1167,6 +1173,7 @@ v0.9.89: the checks older tests held for the loot filter, the targeted pick, dro
 went with those features. The entries below still name them where they were written.
 
 * `v0992_test.tscn` (11 checks) covers v0.9.92: its own save file; the builds finished, counted once, kept in the save and across a New Truck; the Showroom's FINISHED count, the star on a row and the stamp on an ad.
+* `v0993_test.tscn` (37 checks) covers v0.9.93: its own save file; 15 Harry Berries for the first time a build is finished, once a build and across a New Truck; the Emporium before a truck is sold; the finished card's line; the old mechanics' phrases gone from the guide and the panels.
 * `v0991_test.tscn` (47 checks) covers v0.9.91: its own save file; the Showroom after 5 runs and tier 1 at ◆270; what a plain mutant drops; tempering's caps, costs and order; what tiers 4 and 5 and the exotic ask; favor buying materials and the hands' use of it; the Shed; no saving past the first tier; the line when the next tier is not open.
 * `v0990_test.tscn` (106 checks) covers v0.9.90: its own save file; the first two armors, then MY BUILD's first tier and its fuel's still out of the reserve, the third armor waiting; what a part is to a build (a starter part gets no work, a stand-in gets tier and quality, another build's piece is left alone); a plain part for the keystone's slot; no set piece in the exotic's slot, the exotic built on the build's lane, worn and tempered; an old save's set piece in that slot; finished with the exotic and with one fuel on a one-tank chassis; the Shoggoth's memory by build and an old save's memory under the new keys; boss drops and a blueprint's threat out of a careful truck's reach, and the line that says so; the finished card, milestone, loadout and depth runs; Oven Mitts' one bite in five; Boiler Room Redline.
 * `v0989_test.tscn` (52 checks) covers v0.9.89: its own save file; the loot filter's functions, state and numbers are gone, A PART HUNT is not an instruction, the 8-Ball builds with no switch; the stash's filters and the 8-BALL tab's two pages; the guide's rewritten pages; CRAFT at the first run that gets out and REFINE at threat 6; the Swamp Napalm blueprint at threat 3; MY BUILD first, then the next build down the list (who waits, who is worked, what the 8-Ball says, MY BUILD stays on the pig); the FIGHT button's line and where it sits; the Map's marks and its panel's width; CRAFT > KEYSTONES (cards, recipe rows, BUILD) and CRAFT > MATERIALS (a row a material, who asks for it, ONLY WHAT MY BUILDS LACK).

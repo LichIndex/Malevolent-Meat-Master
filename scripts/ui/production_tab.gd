@@ -520,7 +520,7 @@ func _device_panel(id: String) -> void:
 			_panel.stat("Storage per material", str(GameState.mat_cap()))
 			for m in WorldDB.MAT_ORDER:
 				_panel.stat(WorldDB.MATERIALS[m]["name"], "%d / %d" % [int(GameState.mats[m]), GameState.mat_cap()], Color(WorldDB.MATERIALS[m]["color"]))
-			_panel.note("RUN LOOT CAN OVERFILL THE SHED; THE SALVAGE YARD AND CATS STOP AT THE CAP.")
+			_panel.note("A RUN'S HAUL CAN OVERFILL THE SHED; THE SALVAGE YARD AND CATS STOP AT THE CAP.")
 		"yard":
 			for m in WorldDB.MAT_ORDER:
 				_panel.stat("%s / hour" % String(WorldDB.MATERIALS[m]["name"]), "%d   (%d / %d stored)" % [int(GameState.vat_rate(lvl)), int(GameState.mats[m]), GameState.mat_cap()], Color(WorldDB.MATERIALS[m]["color"]))

@@ -529,6 +529,10 @@ func _show_finished() -> void:
 		UITheme.SIZE_SMALL, UITheme.ACCENT))
 	var nxt := String(c.get("next", ""))
 	box.add_child(UITheme.label(("THE 8-BALL WORKS %s NEXT." % nxt.to_upper()) if nxt != "" else "NOTHING BELOW IT ON THE LIST: THE 8-BALL FLIES IT FOR DEPTH.", UITheme.SIZE_SMALL, UITheme.TEXT))
+	if int(c.get("berries", 0)) > 0:           # v0.9.93: the first finish of a build pays Harry Berries
+		var bl := UITheme.label("+%d HARRY BERRIES: THE FIRST TIME THIS BUILD IS FINISHED. SPEND THEM AT THE EMPORIUM." % int(c["berries"]), UITheme.SIZE_SMALL, UITheme.ACCENT)
+		bl.name = "FinishedBerries"
+		box.add_child(bl)
 	box.add_child(UITheme.label("THE KIT IS SAVED AS A LOADOUT, AND THE JOURNAL HAS THE DAY.", UITheme.SIZE_SMALL, UITheme.TEXT))
 	var ok := UITheme.button("CLOSE")
 	ok.name = "FinishedClose"

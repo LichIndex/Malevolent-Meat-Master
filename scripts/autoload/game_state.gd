@@ -11,7 +11,7 @@ signal wallet_changed                # v0.8.3: only amounts changed (Sprinkles, 
 signal notify(text: String, color: Color)
 signal cat_fived(res: Dictionary)          # v0.9.7: the High-Five Machine high-fived a cat
 
-const SAVE_PATH := "user://meatmaster_v0992_save.json"
+const SAVE_PATH := "user://meatmaster_v0993_save.json"
 ## v0.7.10: three save slots. Slot 1 is SAVE_PATH; slots 2 and 3 add "_2" and "_3" before ".json"
 ## (slot_path). The slot last played is remembered in Settings (save_slot).
 const SLOT_COUNT := 3
@@ -581,6 +581,7 @@ func _set_aside(path: String) -> String:
 ## Saves from earlier versions, newest first: label, user folder, file, save version.
 ## Each version keeps its own user folder, so playing one never touches another.
 const OLD_SAVES := [
+	["v0.9.92", "MalevolentMeatMaster_v0992", "meatmaster_v0992_save.json", 3, 3],
 	["v0.9.91", "MalevolentMeatMaster_v0991", "meatmaster_v0991_save.json", 3, 3],
 	["v0.9.90", "MalevolentMeatMaster_v0990", "meatmaster_v0990_save.json", 3, 3],
 	["v0.9.89", "MalevolentMeatMaster_v0989", "meatmaster_v0989_save.json", 3, 3],
@@ -6033,11 +6034,19 @@ func _build_finished(ad: Dictionary, next_name: String) -> void:
 	stats["finished"] = fin
 	var ms: Dictionary = stats.get("milestones", {})
 	var key := "finished_" + id
+	var paid := 0
 	if not ms.has(key):
 		ms[key] = {"t": int(now()), "pt": int(pt), "runs": int(stats.get("runs", 0)), "pre": false, "name": "%s finished" % String(ad["product"]), "best": best}
 		stats["milestones"] = ms
+		# v0.9.93: the first time a build is ever finished pays Harry Berries, once a build (the milestone outlives the truck)
+		paid = Balance.FINISH_BERRIES
+		if paid > 0:
+			if legacy.is_empty():
+				legacy = _sanitize_legacy({"level": 0})
+			legacy["berries"] = berries() + paid
+			_note("PRESTIGE", "%d berries for finishing %s the first time" % [paid, String(ad["product"])], {"id": key})
 	_note("MILESTONE", "%s finished (%s after it became MY BUILD, best threat %d, run %d)" % [String(ad["product"]), DebugLog.dur(hours * 3600.0), best, int(stats.get("runs", 0))], {"id": key})
-	finished_cards.append({"product": String(ad["product"]), "hours": snappedf(hours, 0.1), "best": best, "runs": int(stats.get("runs", 0)), "next": next_name})
+	finished_cards.append({"product": String(ad["product"]), "hours": snappedf(hours, 0.1), "best": best, "runs": int(stats.get("runs", 0)), "next": next_name, "berries": paid})
 	# the kit, kept: the order's own loadout holds it while the order is on the list; else a loadout of its own
 	var w := wear_order()
 	if w.is_empty() or order_loadout_index(w) < 0:

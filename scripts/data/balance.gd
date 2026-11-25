@@ -793,6 +793,8 @@ static var SAVE_STEP_RUNS := 3.0
 static var EXOTIC_AFTER_TIER := 0
 ## v0.9.91 (A2): the Showroom opens at threat 6, or after this many runs (it was 12, with every other tab).
 static var SHOWROOM_RUNS := 5
+## v0.9.93: Harry Berries for the first time a build is ever finished (once a build, across trucks).
+static var FINISH_BERRIES := 15
 ## v0.9.91 (A2): a tier 1 part's Sprinkles, times this.
 static var TIER1_CASH_MULT := 0.6
 ## v0.9.91 (B6): a mutant with neither armor nor a shield dropped Bits every time. This share of the time it drops
