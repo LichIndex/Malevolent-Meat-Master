@@ -11,7 +11,7 @@ signal wallet_changed                # v0.8.3: only amounts changed (Sprinkles, 
 signal notify(text: String, color: Color)
 signal cat_fived(res: Dictionary)          # v0.9.7: the High-Five Machine high-fived a cat
 
-const SAVE_PATH := "user://meatmaster_v0991_save.json"
+const SAVE_PATH := "user://meatmaster_v0992_save.json"
 ## v0.7.10: three save slots. Slot 1 is SAVE_PATH; slots 2 and 3 add "_2" and "_3" before ".json"
 ## (slot_path). The slot last played is remembered in Settings (save_slot).
 const SLOT_COUNT := 3
@@ -581,6 +581,7 @@ func _set_aside(path: String) -> String:
 ## Saves from earlier versions, newest first: label, user folder, file, save version.
 ## Each version keeps its own user folder, so playing one never touches another.
 const OLD_SAVES := [
+	["v0.9.91", "MalevolentMeatMaster_v0991", "meatmaster_v0991_save.json", 3, 3],
 	["v0.9.90", "MalevolentMeatMaster_v0990", "meatmaster_v0990_save.json", 3, 3],
 	["v0.9.89", "MalevolentMeatMaster_v0989", "meatmaster_v0989_save.json", 3, 3],
 	["v0.9.88", "MalevolentMeatMaster_v0988", "meatmaster_v0988_save.json", 3, 3],
@@ -6001,6 +6002,22 @@ func _my_build_done_check() -> void:
 ## hours it took since it became MY BUILD, the best threat), a milestone the journal keeps, and the kit saved as a
 ## loadout. Nothing marked it before. stats["finished"]: {ad id: {pt, hours, best, runs}} for this truck;
 ## the milestone "finished_<ad id>" is kept across trucks with the rest.
+## v0.9.92 (E3): the builds ever finished, on any truck (the milestones cross a New Truck): for the Showroom's count
+## and stamp. {} when it never was; else the milestone ({best, runs, pt, ...}).
+func build_finished_ever(id: String) -> Dictionary:
+	var ms: Dictionary = stats.get("milestones", {}) if stats.get("milestones", {}) is Dictionary else {}
+	var m = ms.get("finished_" + id, {})
+	return m if m is Dictionary else {}
+
+
+func builds_finished() -> int:
+	var n := 0
+	for ad in BuildAds.ADS:
+		if not build_finished_ever(String(ad["id"])).is_empty():
+			n += 1
+	return n
+
+
 var finished_cards := []                 # cards the Smokehouse has yet to show: [{product, hours, best, runs, next}]
 
 func _build_finished(ad: Dictionary, next_name: String) -> void:

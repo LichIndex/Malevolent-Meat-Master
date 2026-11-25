@@ -2,6 +2,34 @@
 
 Every release before the ten in README.md, newest first.
 
+## What's new in v0.9.82 (fire that rides the flow)
+
+Two changes to how the live fire is drawn, the first two candidates from the fire rendering study. Nothing
+about damage, range or the cone changes: the fire sim is the same, and so is every number that hits a mutant.
+
+- **The fine detail rides the flow.** The wisps and veins in the flame used to be noise that scrolled past in
+  place: it moved outward at a fixed speed whatever the fire under it was doing. Now a new pass carries, for
+  every cell, where its fire came from, and the renderer looks the noise up there. So the detail travels with
+  the fire, stretches into streaks along the jet, curls where the flame billows, trails a swing, and wraps
+  round whatever the fire splashes off. (Left alone such a field stretches for ever, so two copies run half a
+  turn apart, each starting over every 1.1 seconds, and the renderer fades between them: you never see one
+  start over.)
+- **The flame is shaded as a body.** The heat is read as a height. The side of each billow that faces the
+  gun (and, a little, the sky) burns a band hotter; the far side falls a band cooler. The body reads as rolls
+  of flame, not a flat sheet, and a narrow jet gets a lit edge.
+- **Where:** LIVE ULTRA and LIVE HIGH (HIGH takes half the shading: its cells are coarser). LIVE LOW and
+  CLASSIC are untouched.
+- **Cost:** one more pass at the sim's grid (one texture read a cell; the sim already runs 18 passes on
+  ULTRA and 25 on HIGH), and five more texture reads a pixel in the renderer. It was judged from pictures taken on a software
+  renderer, which says nothing about frame rate: **the frame cost on a real graphics chip is not measured.**
+  If the game can't keep up it still steps down a quality by itself, as before.
+- **Not judged:** how it looks in motion. Stills (and a debug view of the carried field, which showed the
+  streaks and curls following the flow) are what it was tuned on; say if it reads as too busy or crawls.
+- `FireSim.RIDE` and `FireSim.RELIEF` set to 0 give the v0.9.81 look exactly (and no extra pass);
+  `dev/fire_cone_probe` takes `ride=`, `relief=`, `dsecs=` and a second picture (`shot2=`).
+
+**Tests:** `tests/v0982_test` (23 checks).
+
 ## What's new in v0.9.81 (one build, improved in place)
 
 The first of three builds from the One Build survey (`design-decisions-v0981-one-build-survey`). This one is your kit and the hands. The score ("holds threat N") is the second; drops are the third.

@@ -1,0 +1,6 @@
+t_first_om build=oven_mitts_lard seed=1 hours=30 cats=0 stopdone=0 sell=first trucks=3
+t_first_tesla build=tesla_ion seed=1 hours=30 cats=0 stopdone=0 sell=first trucks=3
+t_h8_om build=oven_mitts_lard seed=1 hours=30 cats=0 stopdone=0 sell=h8 trucks=3
+t_h8_tesla build=tesla_ion seed=1 hours=30 cats=0 stopdone=0 sell=h8 trucks=3
+t_fin_om build=oven_mitts_lard seed=1 hours=40 cats=0 stopdone=0 sell=finish trucks=3
+t_fin_tesla build=tesla_ion seed=1 hours=40 cats=0 stopdone=0 sell=finish trucks=3

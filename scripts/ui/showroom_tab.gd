@@ -97,6 +97,10 @@ func _restore(v: int) -> void:
 func _build_left() -> void:
 	_left.clear()
 	_left.header("Showroom", UITheme.ACCENT, "icon_flame", "%d of %d in stock, new every run" % [GameState.showroom.size(), BuildAds.ADS.size()])
+	var fc := _left.note("FINISHED %d OF %d" % [GameState.builds_finished(), BuildAds.ADS.size()], UITheme.GOOD if GameState.builds_finished() > 0 else UITheme.TEXT_DIM)      # v0.9.92 (E3)
+	if fc:
+		fc.name = "FinishedCount"
+		fc.tooltip_text = "Builds you have finished, on this truck or any before it: five set pieces, the keystone and the exotic worn, every part at tier 5, Malevolent and +10."
 	var sum := BuildAds.stash_summary()          # v0.8.6: the stash read once for the whole list
 	# v0.8.8: your own builds
 	var nb := UITheme.button("+ CUSTOM ORDER")
@@ -153,6 +157,9 @@ func _ad_row(ad: Dictionary, sum: Dictionary) -> void:
 	elif GameState.order_index(ad["id"]) >= 0:
 		b.text = "C · " + b.text                 # v0.8.2: on order for a cat
 		b.tooltip_text += " (on order for a cat on the crew)"
+	if not GameState.build_finished_ever(ad["id"]).is_empty():
+		b.text = "★ " + b.text                   # v0.9.92 (E3): finished, on this truck or one before
+		b.tooltip_text += " (FINISHED)"
 	var own := UITheme.label("%d/%d" % [ck["have"], ck["total"]], 14, UITheme.GOOD if ck["have"] == ck["total"] else UITheme.TEXT_DIM)
 	own.name = "own_" + ad["id"]
 	own.tooltip_text = "You own %d of the %d things in this box (lanes, keystone, 4 set pieces, fuels)." % [ck["have"], ck["total"]]
@@ -217,6 +224,11 @@ func _ad(ad: Dictionary) -> void:
 	var tag := _wrap("\"%s\"" % String(ad["tagline"]).to_upper(), UITheme.SIZE_SMALL, UITheme.TEXT_DIM)
 	tag.name = "Tagline"
 	tv.add_child(tag)
+	var fin: Dictionary = GameState.build_finished_ever(ad["id"])
+	if not fin.is_empty():                       # v0.9.92 (E3): the stamp
+		var stamp := _wrap("★ FINISHED  ·  BEST THREAT %d  ·  RUN %d" % [int(fin.get("best", 0)), int(fin.get("runs", 0))], 15, UITheme.GOOD)
+		stamp.name = "FinishedStamp"
+		tv.add_child(stamp)
 	var star := Starburst.new()
 	star.name = "Starburst"
 	star.custom_minimum_size = Vector2(136, 136)

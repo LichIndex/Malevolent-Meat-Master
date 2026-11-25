@@ -56,6 +56,11 @@ var _load := ""                      # load=: the career goes on from this save 
 var _then := ""                      # then=: the build the player orders and makes MY BUILD when the hands have nothing left for the first
 var _save := ""                      # save=: the save is written here at the end (and at snap= hours, as <save>.h<N>.json)
 var _snaps := []
+var _sell := ""                      # sell=first|h8|finish: when the player sells the truck (v0.9.92, the New Truck careers)
+var _trucks := 3                     # trucks=: the career ends when this many trucks have met that
+var _sold := 0
+var _truck_t0 := 0.0
+var _truck_runs0 := 0
 var _kit_next := 0.0                 # a kit and ledger event every KIT_EVERY game seconds
 const KIT_EVERY := 7200.0
 
@@ -104,6 +109,8 @@ func _ready() -> void:
 	_save = String(args.get("save", ""))
 	_load = String(args.get("load", ""))
 	_then = String(args.get("then", ""))
+	_sell = String(args.get("sell", ""))
+	_trucks = int(args.get("trucks", "3"))
 	for h in String(args.get("snap", "")).split(",", false):
 		_snaps.append(float(h))
 	rng.seed = seed_n
@@ -237,6 +244,9 @@ func _next() -> void:
 	while not _snaps.is_empty() and _t >= float(_snaps[0]) * 3600.0:
 		_write_save("%s.h%d.json" % [_save, int(_snaps[0])])
 		_snaps.remove_at(0)
+	if _sell != "" and _sell_due():
+		if _sell_truck():
+			return
 	if _t >= hours * 3600.0 or (stopdone and _done_at >= 0.0 and _t - _done_at >= 3600.0):
 		_finish()
 		return
@@ -525,6 +535,71 @@ func _write_save(path: String) -> void:
 	G.save_game()
 	G.save_path = keep_path
 	G.autosave = keep_auto
+
+
+## v0.9.92: the New Truck careers. first: the moment it is offered. h8: at eight hours on the truck. finish: when MY
+## BUILD is finished. The last truck is not sold: the career ends when it meets the same mark.
+func _sell_due() -> bool:
+	if not G.can_new_truck():
+		return false
+	match _sell:
+		"first":
+			return true
+		"h8":
+			return _t - _truck_t0 >= 8.0 * 3600.0
+		"finish":
+			return G.my_build_finished()
+	return false
+
+
+func _sell_truck() -> bool:
+	var pay: Dictionary = G.berries_now()
+	_kit_event()
+	_ledger_event()
+	_event("truck", {"n": _sold + 1, "hours": (_t - _truck_t0) / 3600.0, "runs": _runs - _truck_runs0, "truck_best": int(G.stats.get("best_threat", 0)), "berries": int(pay["total"]),
+		"early": bool(pay.get("early", false)), "held": G.berries(), "finished": G.my_build_finished(), "tier": G.max_craft_tier()})
+	_sold += 1
+	if _sold >= _trucks:
+		_finish()
+		return true
+	G.new_truck()
+	# the Emporium, the way a player in a hurry would: the 8-Ball and the Rust Flats along, then the cheapest line
+	var bought := []
+	for id in ["eightball", "rust"]:
+		if G.buy_shop(id):
+			bought.append(id)
+	var guard := 0
+	while guard < 400:
+		guard += 1
+		var best := ""
+		var bc := 1 << 30
+		for id in PrestigeDB.LINES:
+			var lvl: int = G.shop_level(String(id))
+			if lvl >= int(PrestigeDB.LINES[id]["levels"]):
+				continue
+			var c: int = PrestigeDB.cost(String(id), lvl)
+			if c < bc:
+				bc = c
+				best = String(id)
+		if best == "" or not G.buy_shop(best):
+			break
+		bought.append(best)
+	_event("emporium", {"bought": bought.size(), "left": G.berries(), "level": G.spicy_level()})
+	G.set_remote(true)
+	G.remote_truck = _truck
+	if G.eightball.is_empty():
+		G.hire_eightball()
+	G.set_eightball(true)
+	if _keep >= 0:
+		G.set_keep_cash(_keep)
+	_seen = {}
+	_was_paused = {}
+	_ordered = false
+	_done_at = -1.0
+	_truck_t0 = _t
+	_truck_runs0 = _runs
+	_hub_left = 2.0
+	return true
 
 
 func _finish() -> void:
