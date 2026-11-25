@@ -56,6 +56,7 @@ var _mass_timer: Timer               # puts the button back when the 5 s run out
 var _kit: PanelKit                   # used only for deferred rebuilds
 var _lo_sel := -1                    # selected saved loadout
 var _lo_confirm := -1                # loadout waiting for a second DELETE press
+var _lo_confirm_name := ""           # v0.9.94: and its name when SURE? was shown
 var _import_code := ""               # a pasted build code being shown as a wishlist
 var _best: Button                    # v0.7.12: EQUIP BEST
 var _best_for: Label
@@ -945,7 +946,7 @@ func _loadout_controls(i: int) -> void:
 	r3.add_theme_constant_override("separation", 4)
 	box.add_child(r3)
 	for spec in [["UP", _move_loadout.bind(i, -1), i > 0], ["DOWN", _move_loadout.bind(i, 1), i < GameState.loadouts.size() - 1],
-			["CLONE", _duplicate_loadout.bind(i), true], [("SURE?" if _lo_confirm == i else "DELETE"), _delete_loadout.bind(i), true]]:
+			["CLONE", _duplicate_loadout.bind(i), true], [("SURE?" if _lo_confirm == i and _lo_confirm_name == String(l.get("name", "")) else "DELETE"), _delete_loadout.bind(i), true]]:
 		var b := UITheme.button(spec[0])
 		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		b.custom_minimum_size = Vector2(0, 34)
@@ -1063,8 +1064,12 @@ func _duplicate_loadout(i: int) -> void:
 
 
 func _delete_loadout(i: int) -> void:
-	if _lo_confirm != i:
+	# v0.9.94: SURE? is for the loadout it was pressed on. The hands save and drop loadouts (an order's, a finished
+	# build's): if the one in this place is another one now, the second press asks again and deletes nothing.
+	var nm := String(GameState.loadouts[i].get("name", "")) if i >= 0 and i < GameState.loadouts.size() else ""
+	if _lo_confirm != i or _lo_confirm_name != nm:
 		_lo_confirm = i
+		_lo_confirm_name = nm
 		_refresh_details()
 		return
 	_lo_confirm = -1

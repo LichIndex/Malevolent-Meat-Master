@@ -255,6 +255,7 @@ func _ui() -> void:
 		check(not (b as Button).text.contains("CYCLOPS LURE"), "no lure for a coat not met") if (b as Button).text.contains("LURE") else null
 	check(lure_buttons == 1, "the lure of the one coat met is offered")
 	check((panel._choice.get_node("Choice_trophies") as Button).text.contains(RecipeDB.mat_name(RecipeDB.trophy_id(G.cat_place())).to_upper()), "FIVE TROPHIES names the trophy of the place set on the Map (%s)" % (panel._choice.get_node("Choice_trophies") as Button).text)
+	panel._shift_ms = -100000                 # (v0.9.94: an offer is not taken in the half second after it appears)
 	(panel._choice.get_node("Choice_ichor") as Button).pressed.emit()
 	check(panel._pop.visible and panel._pop.text != "" and G.cat_queue == ["long"], "picking one pays it, and the reward pops up over the cat (%s)" % panel._pop.text)
 	panel._refresh()

@@ -29,6 +29,14 @@ var _log: VBoxContainer
 var _extras: PanelKit
 var _anim := 0.0
 var _shown_coat := ""
+## v0.9.94: when the counter's buttons last moved or changed under the pointer (ms): the golden visitor's button
+## came or went, HIGH FIVE! gave way to the Cinder cat's three offers or came back, or the machine took the cat
+## you were looking at. A click on an offer or on HIRE within SHIFT_GUARD of that is not counted: it was aimed at
+## what was there a moment before. (HIGH FIVE! and the golden button always count.)
+var _shift_ms := -100000
+const SHIFT_GUARD := 0.45
+var _queue_sig := ""                  # what the line's icons show, so they are made again only when it changes
+var _coming_sig := ""
 # v0.9.18: the counter cat is alive: it bobs, and now and then turns and pads back and forth
 var _idle_t := 0.0                    # time, for the bob
 var _walk_dir := 0                    # -1 / 0 / 1: padding left, standing, padding right
@@ -119,7 +127,7 @@ func _ready() -> void:
 		cb.custom_minimum_size = Vector2(0, 30)
 		cb.add_theme_font_size_override("font_size", 14)
 		cb.clip_text = true
-		cb.pressed.connect(_high_five.bind(pick))
+		cb.pressed.connect(_choose.bind(pick))
 		_choice.add_child(cb)
 	_pop = UITheme.label("", UITheme.SIZE_NORMAL, UITheme.GOOD)
 	_pop.name = "RewardPop"
@@ -148,7 +156,7 @@ func _ready() -> void:
 	_extras.add_theme_constant_override("separation", 4)
 	sc.add_child(_extras)
 	GameState.changed.connect(func(): _extras.request_change(_rebuild))
-	GameState.kitchen_changed.connect(func(): _extras.request_rebuild(_rebuild))    # v0.8.3: a cat came or went
+	GameState.kitchen_changed.connect(func(): _extras.request_rebuild(_rebuild, true))    # v0.8.3: a cat came or went
 	GameState.wallet_changed.connect(func(): _extras.request_soft(_rebuild, 3.0))
 	GameState.ticked.connect(_refresh)
 	GameState.cat_fived.connect(_on_machine)
@@ -317,11 +325,13 @@ func _refresh() -> void:
 	var q: Array = GameState.cat_queue
 	# v0.9.50: the golden visitor, and the Cinder cat's offers
 	var gl := GameState.gold_left()
-	_gold.visible = gl > 0.0
 	if gl > 0.0:
 		_gold.text = "GOLDEN %s x%d · %dS" % [String(WorldDB.CATS[GameState.cat_gold["coat"]]["name"]).trim_suffix(" cat").to_upper(), int(Balance.CAT_GOLD_MULT), int(ceil(gl))]
 		_gold.tooltip_text = "A golden %s: one high five worth %d. It leaves when the time is up; the machine does not take it." % [String(WorldDB.CATS[GameState.cat_gold["coat"]]["name"]).to_lower(), int(Balance.CAT_GOLD_MULT)]
 	var choosing: bool = not q.is_empty() and String(WorldDB.CATS[q[0]]["pays"][0][0]) == "choice"
+	if _gold.visible != (gl > 0.0) or _choice.visible != choosing:
+		_shift_ms = Time.get_ticks_msec()             # v0.9.94: the buttons move: see SHIFT_GUARD
+	_gold.visible = gl > 0.0
 	_five.visible = not choosing
 	_choice.visible = choosing
 	if choosing:                                         # v0.9.88: the trophies are those of the place set on the Map
@@ -337,32 +347,40 @@ func _refresh() -> void:
 		_timer.text = "NEXT CAT IN %ds" % int(ceil((1.0 - GameState.cat_acc) * GameState.cat_interval()))
 	if GameState.five_machine_running():               # v0.9.7
 		_timer.text += "\nMACHINE: " + _machine_state(q)
-	for c in _queue.get_children():
-		_queue.remove_child(c)
-		c.queue_free()
-	for i in range(1, mini(q.size(), 13)):
-		var icon := UITheme.icon_rect(WorldDB.CATS[q[i]]["art"], 30)
-		icon.tooltip_text = "%s: %s" % [WorldDB.CATS[q[i]]["name"], GameState.cat_reward_name(q[i]).to_lower()]
-		_queue.add_child(icon)
-	if q.size() > 13:
-		_queue.add_child(UITheme.label("+%d" % (q.size() - 13), UITheme.SIZE_SMALL, UITheme.TEXT_DIM))
+	# v0.9.94: the line's icons are made again only when the line changed (they were made again every tick, and
+	# a tooltip over one went each time)
+	var qs := ",".join(PackedStringArray(q.slice(1, 13))) + "|%d|%s" % [q.size(), GameState.cat_place()]
+	if qs != _queue_sig:
+		_queue_sig = qs
+		for c in _queue.get_children():
+			_queue.remove_child(c)
+			c.queue_free()
+		for i in range(1, mini(q.size(), 13)):
+			var icon := UITheme.icon_rect(WorldDB.CATS[q[i]]["art"], 30)
+			icon.tooltip_text = "%s: %s" % [WorldDB.CATS[q[i]]["name"], GameState.cat_reward_name(q[i]).to_lower()]
+			_queue.add_child(icon)
+		if q.size() > 13:
+			_queue.add_child(UITheme.label("+%d" % (q.size() - 13), UITheme.SIZE_SMALL, UITheme.TEXT_DIM))
 	# v0.9.29: the next three coats to arrive
-	for c in _coming.get_children():
-		_coming.remove_child(c)
-		c.queue_free()
-	_coming.add_child(UITheme.label("COMING:", UITheme.SIZE_SMALL, UITheme.TEXT_DIM))
-	var rare := false
-	for coat in GameState.cat_coming:
-		var ic := UITheme.icon_rect(WorldDB.CATS[coat]["art"], 24)
-		ic.tooltip_text = "%s: %s%s" % [WorldDB.CATS[coat]["name"], GameState.cat_reward_name(coat).to_lower(), "\n(worth the wait)" if bool(WorldDB.CATS[coat].get("rare", false)) else ""]
-		if bool(WorldDB.CATS[coat].get("rare", false)):
-			ic.modulate = Color(1.2, 1.1, 0.8)
-			rare = true
-		_coming.add_child(ic)
-	if rare:
-		var rl := UITheme.label("RARE!", UITheme.SIZE_SMALL, UITheme.ACCENT)
-		rl.tooltip_text = "A rare coat is on its way: worth the wait."
-		_coming.add_child(rl)
+	var cs := ",".join(PackedStringArray(GameState.cat_coming)) + "|" + GameState.cat_place()
+	if cs != _coming_sig:
+		_coming_sig = cs
+		for c in _coming.get_children():
+			_coming.remove_child(c)
+			c.queue_free()
+		_coming.add_child(UITheme.label("COMING:", UITheme.SIZE_SMALL, UITheme.TEXT_DIM))
+		var rare := false
+		for coat in GameState.cat_coming:
+			var ic := UITheme.icon_rect(WorldDB.CATS[coat]["art"], 24)
+			ic.tooltip_text = "%s: %s%s" % [WorldDB.CATS[coat]["name"], GameState.cat_reward_name(coat).to_lower(), "\n(worth the wait)" if bool(WorldDB.CATS[coat].get("rare", false)) else ""]
+			if bool(WorldDB.CATS[coat].get("rare", false)):
+				ic.modulate = Color(1.2, 1.1, 0.8)
+				rare = true
+			_coming.add_child(ic)
+		if rare:
+			var rl := UITheme.label("RARE!", UITheme.SIZE_SMALL, UITheme.ACCENT)
+			rl.tooltip_text = "A rare coat is on its way: worth the wait."
+			_coming.add_child(rl)
 	_five.disabled = q.is_empty()
 	_refresh_hire()
 	if _anim <= 0.0:
@@ -393,12 +411,26 @@ func _show_front() -> void:
 
 func _high_five(pick := "") -> void:
 	_show_reward(GameState.high_five(pick), "")
+	_refresh()                                    # (the next cat's buttons now, not at the next tick)
+
+
+## v0.9.94: did the counter's buttons move or change a moment ago (SHIFT_GUARD)?
+func shifted_just_now() -> bool:
+	return Time.get_ticks_msec() - _shift_ms < int(SHIFT_GUARD * 1000.0)
+
+
+## One of the Cinder cat's three offers. Not counted while the offers have only just appeared under the pointer.
+func _choose(pick: String) -> void:
+	if shifted_just_now():
+		return
+	_high_five(pick)
 
 
 ## v0.9.7: the machine high-fived a cat: the same bounce and log line as a high five of yours.
 func _on_machine(r: Dictionary) -> void:
 	if not is_inside_tree() or not is_visible_in_tree():
 		return
+	_shift_ms = Time.get_ticks_msec()             # v0.9.94: the cat on the counter is another one now
 	_show_reward(r, "MACHINE: ", false)
 
 
@@ -445,6 +477,9 @@ func _refresh_hire() -> void:
 
 
 func _do_hire() -> void:
+	if shifted_just_now():                        # v0.9.94: the button, or the cat it hires, changed under the click
+		GameState.notify.emit("The counter changed as you clicked: nothing was hired. Click HIRE again for the cat on it now.", UITheme.HOT)
+		return
 	var e := GameState.hire_cat()
 	if e.is_empty():
 		return

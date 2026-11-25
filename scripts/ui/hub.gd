@@ -352,6 +352,8 @@ func eb_waiting() -> bool:
 	var fo := get_viewport().gui_get_focus_owner()
 	if fo is LineEdit or fo is TextEdit:
 		return true
+	if Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT):     # v0.9.94: mid-click, or dragging a slider or a scroll bar
+		return true
 	for w in get_viewport().get_embedded_subwindows():
 		# v0.9.79: not a tooltip. The engine shows one as a pop-up too, so the pointer resting on anything with a
 		# tooltip (most of the hub) held the 8-Ball for as long as it stayed there.

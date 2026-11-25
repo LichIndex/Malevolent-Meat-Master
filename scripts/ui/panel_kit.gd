@@ -10,6 +10,13 @@ var _dirty := false              # v0.8.3: a change came while hidden: rebuild w
 var _last_ms := -100000          # when it last rebuilt
 var _soft_waiting := false
 var _popup_wait := false         # v0.9.5: a dropdown's list is open: the rebuild waits for it
+## v0.9.94: whether the rebuild that is waiting was asked for only by the hands' work (a cat high-fived, the
+## counter's sales, the Overseer). Such a rebuild waits while your hands are busy on the panel; one a click asked
+## for never waits for that.
+var _bg_req := true
+## v0.9.94: when a key was last pressed, anywhere (ms). A rebuild frees the field you are typing in.
+static var last_key_ms := -100000
+const TYPING_HOLD := 2.5         # seconds after the last key before the hands' rebuild may land on a field in use
 ## v0.8.3: the node whose visibility counts. A tab's hidden helper kit (only there for deferred
 ## rebuilds) watches its tab; a kit on screen watches itself.
 var watch: CanvasItem = null:
@@ -26,8 +33,10 @@ func _init() -> void:
 
 ## Deferred rebuild: safe to call from inside a button's own pressed signal. v0.8.3: a panel
 ## that isn't on screen (another tab is open) only notes it, and rebuilds when it's shown.
-func request_rebuild(cb: Callable) -> void:
+func request_rebuild(cb: Callable, bg := false) -> void:
 	_rebuild_cb = cb
+	if not bg:
+		_bg_req = false
 	if not _shown():
 		_dirty = true
 		return
@@ -61,7 +70,7 @@ func request_soft(cb: Callable, gap := 3.0) -> void:
 		return
 	var wait := gap - (Time.get_ticks_msec() - _last_ms) / 1000.0
 	if wait <= 0.0 or not is_inside_tree():
-		request_rebuild(cb)
+		request_rebuild(cb, true)
 		return
 	_soft_waiting = true
 	get_tree().create_timer(wait).timeout.connect(_soft_fire)
@@ -69,7 +78,7 @@ func request_soft(cb: Callable, gap := 3.0) -> void:
 
 func _soft_fire() -> void:
 	_soft_waiting = false
-	request_rebuild(_rebuild_cb)
+	request_rebuild(_rebuild_cb, true)
 
 
 func _shown() -> bool:
@@ -85,7 +94,7 @@ func _notification(what: int) -> void:
 func _on_watch_shown() -> void:
 	if _dirty and _shown() and _rebuild_cb.is_valid():
 		_dirty = false
-		request_rebuild(_rebuild_cb)
+		request_rebuild(_rebuild_cb)             # (shown just now: nothing of yours is in it yet)
 
 
 ## v0.9.5: is a dropdown's list (or any popup menu) open? A rebuild then would free the dropdown
@@ -113,23 +122,89 @@ static func is_tooltip(w: Window) -> bool:
 
 func _do_rebuild() -> void:
 	_pending = false
-	if popup_open(self):
+	if popup_open(self) or (_bg_req and hands_busy()):
 		if not _popup_wait:
 			_popup_wait = true
 			_wait_popup()
 		return
 	_dirty = false
+	var was_bg := _bg_req
+	_bg_req = true
 	_last_ms = Time.get_ticks_msec()
 	if _rebuild_cb.is_valid():
+		# (a rebuild your own click asked for makes its fields afresh, as it always did: SAVE empties the name)
+		var kept := _keep_field() if was_bg else {}
 		_rebuild_cb.call()
+		_restore_field(kept)
 
 
 func _wait_popup() -> void:
-	while is_inside_tree() and popup_open(self):
-		await get_tree().create_timer(0.2, true).timeout
+	while is_inside_tree() and (popup_open(self) or (_bg_req and hands_busy())):
+		await get_tree().create_timer(0.1 if not popup_open(self) else 0.2, true).timeout
 	_popup_wait = false
 	if is_inside_tree() and _rebuild_cb.is_valid():
-		request_rebuild(_rebuild_cb)
+		request_rebuild(_rebuild_cb, true)
+
+
+func _input(event: InputEvent) -> void:
+	if event is InputEventKey and (event as InputEventKey).pressed:
+		last_key_ms = Time.get_ticks_msec()
+
+
+## v0.9.94: the part of the screen this kit's rebuild replaces: its tab when it is a tab's helper, else itself.
+func _area() -> Node:
+	return watch if watch != null else self
+
+
+## v0.9.94: are your hands on this panel? A mouse button is down (a click between press and release, a slider or a
+## scroll bar being dragged: a rebuild frees the button under the pointer and the click is lost), or you typed
+## into one of its fields a moment ago. The hands' rebuilds wait for it; your own click's rebuild does not.
+func hands_busy() -> bool:
+	if not is_inside_tree():
+		return false
+	if Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT):
+		return true
+	var fo := get_viewport().gui_get_focus_owner()
+	if (fo is LineEdit or fo is TextEdit) and _area().is_ancestor_of(fo):
+		return Time.get_ticks_msec() - last_key_ms < int(TYPING_HOLD * 1000.0)
+	return false
+
+
+## v0.9.94: a field with the cursor in it comes back as it was after a rebuild: its text, the caret, the focus.
+## The fields are found again by their place among the panel's fields with the same placeholder.
+func _fields(n: Node, ph: String, out: Array) -> void:
+	for c in n.get_children():
+		if c is LineEdit and String((c as LineEdit).placeholder_text) == ph and not c.is_queued_for_deletion():
+			out.append(c)
+		_fields(c, ph, out)
+
+
+func _keep_field() -> Dictionary:
+	if not is_inside_tree():
+		return {}
+	var fo := get_viewport().gui_get_focus_owner()
+	if not (fo is LineEdit) or not _area().is_ancestor_of(fo):
+		return {}
+	var le := fo as LineEdit
+	var same := []
+	_fields(_area(), String(le.placeholder_text), same)
+	return {"node": le, "ph": String(le.placeholder_text), "i": same.find(le), "text": le.text, "caret": le.caret_column, "n": same.size()}
+
+
+func _restore_field(kept: Dictionary) -> void:
+	if kept.is_empty() or not is_inside_tree():
+		return
+	var old = kept["node"]
+	if is_instance_valid(old) and not (old as Node).is_queued_for_deletion() and (old as Node).is_inside_tree():
+		return                                   # the field outlived the rebuild (a filter above the list)
+	var same := []
+	_fields(_area(), String(kept["ph"]), same)
+	if same.size() != int(kept["n"]) or int(kept["i"]) < 0 or int(kept["i"]) >= same.size():
+		return                                   # the panel changed shape: nothing to put it back into
+	var le := same[int(kept["i"])] as LineEdit
+	le.text = String(kept["text"])
+	le.grab_focus()
+	le.caret_column = int(kept["caret"])
 
 
 func clear() -> void:

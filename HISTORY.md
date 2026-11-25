@@ -2,6 +2,120 @@
 
 Every release before the ten in README.md, newest first.
 
+## What's new in v0.9.84 (the issues survey)
+
+Everything chosen in the issues survey, as one release, tested together. Two of the fixes are stopgaps: **six
+parts a kill** and **one copy of each piece**. The next piece of design is drops of materials only, with the
+parts crafted, and nothing more is built on part drops or the loot filter until that is settled.
+
+**The freeze**
+
+- **What it was.** Past threat 21 every level adds a mutator, and there are five, so the same one lands again
+  and again. Elite Pack multiplied each time: 3 times the elites, then 9, 27, 81. A wave holds elites up to 40%
+  and each elite carries the loot of the ones that could not come, so one elite came to stand for thousands.
+  Then every part it dropped made the 8-Ball work out its whole keep list again: 54 ms a part with six builds
+  on the list and 1,000 parts in the stash. One elite dropped 3,011 parts and the game stood still for a minute.
+- **Elite Pack adds:** 3 times, then 5, 7, 9. The other four mutators stack as before.
+- **Six parts a kill, at most.** What an elite carried past that comes home as scrap: the materials, Favor
+  and Chemicals that scrapping those parts would have paid, worked out from eight sample parts. The feed says
+  OVER THE LIMIT: N PARTS AS SCRAP and the result screen has a line for it.
+- **A frame's drop work has a limit.** The kill's own part drops at once; an elite's other five and its eight
+  samples are made six a frame, so a frame in which many elites fall does no more of this work than any other.
+- **The keep list is worked out once a run**, not once a part, and while a haul comes home it is kept up part
+  by part.
+- **A freeze is logged as one.** The engine stops counting a frame at about 150 ms, so the log read a
+  minute's stand-still as a short hitch. Frames are now timed by the wall clock, and one of a second or more
+  is a FREEZE line with its length, every time.
+
+**The hands before and after a run**
+
+- The deep run below found a second stall. With six builds on the list and 1,000 parts in the stash, the
+  hands took 1.5 s before every run and over a second after it, each a single frame. Each build's plan ranked
+  every part twice and looked parts up by walking the stash, 250 times a build; the plans were drawn two or
+  three times over; and the run's log line asked the whole list once more.
+- Now the hands take about 0.15 s before a run and 0.2 s after one, on the same machine. The plans come to
+  the same answers (the tests check the rank of every part and the plan's pick in every slot against the long
+  way).
+
+**A deep unattended run, before every release**
+
+- `tools/release/deep_soak.sh`: the 8-Ball picks every run and its hands work between them, the Shoggoth
+  drives, every run starts at threat 35 with a mutator for each level skipped, the stash holds 1,000 parts and
+  the list six builds. It fails on any frame of a second or more by the wall clock, and on any script error.
+- **On v0.9.83 it fails**: 7 frames of a second or more in 4 game minutes, the worst 9.2 s (a haul of 99 parts
+  coming home) and 6.9 s in the field.
+- **On v0.9.84 it passes**: 30 game minutes, 16 runs, deepest threat 45, no frame of a second or more. The
+  slowest was 0.55 s, a run coming home. 392 parts dropped, 300 of them over a kill's limit.
+- **What it does not measure.** It runs without a screen, so nothing is drawn: the fire's cost is not in it.
+  The pig cannot die and every mutant falls at a touch, so it tests the loot and the hands, not the fight.
+  The times are this machine's; yours will differ. A run still starts and ends with one long frame each, 0.3
+  to 0.55 s here with the run's own start-up and the result screen in it, while the screen is changing anyway.
+
+**The 8-Ball and MY BUILD**
+
+- **A piece goes on only if it is as good.** IMPROVE AND SWAP put MY BUILD's piece on whatever its level: a T1
+  Scavenged set piece replaced a T4 Mutated part and the kit's peak fell from 1,613 DPS to 450 for the night.
+  Now a piece goes on over a part you wear only when it is at least as far along (tier, the half-step,
+  quality, temper), or when the hands can pay to raise it to match, and then they raise it first. UNDO puts
+  both back.
+- **Marking a build asks first.** If marking a build as MY BUILD would change your kit, the button lists the
+  parts that would go on and wants a second click.
+- **MY BUILD: NONE is kept.** It lasted until the game was next started, when the first build on the list
+  was marked again.
+- **The kit never changes while a run is on.** A cat sent out mid-run let the hands dress you in the field.
+- **Exotics are raised** like any other part. One sat at Scavenged for nine hours beside six Malevolent +10
+  parts.
+- **The 8-Ball says where MY BUILD stands.** With every piece in, its run line names the next step and what
+  it costs (it said "Sprinkles and materials to raise it" whatever was left). When nothing more can be raised
+  it says MY BUILD IS FINISHED once, on the FIGHT button, and farms where it pays best. MY BUILD stays on the
+  list. If the kit lacks something the hands cannot buy, the line says what.
+- **Spare copies are left alone.** The hands re-forged every off-lane copy of a set piece; now only the best
+  one a slot, and only if it beats what the build already has there.
+- With no build marked, each build on the list is finished in turn, as before.
+
+**The 8-Ball's runs**
+
+- **The feast for every run is skipped** while a goal on the list is saving Sprinkles, and whenever it costs
+  more than the last run's meat sold for. On a young truck it cost about 3,900 a run when a run brought 3,700.
+- **A place no build has flown:** the run starts 10 under the lowest threat your kit has lasted to anywhere
+  else. It started at 0, because the START THREAT dial has no room at a place you have never been.
+- **Rolls are bought, never farmed, for every build.** No run goes looking for better rolls (New Kitchen's
+  read "0 of 5" on five visits to the Food Court). For a build that is not MY BUILD, with CRAFT FOR THE ORDERS
+  on, the hands buy what it asks of its own parts in the stash: lane, tier, the half-step, quality, an affix
+  it must have, a must's roll.
+- The hurt call is as it was.
+
+**The stash**
+
+- **One copy of each piece.** The 8-Ball keeps the best copy of each piece a build on the list names. A worse
+  copy it had locked is let go and scrapped when a better one arrives, unless the loot filter its runs use
+  would keep that part for a reason of its own. The parts of a build that leaves the list are let go and left.
+- **LOCK SHOWN and UNLOCK SHOWN** on the Loadout tab, under SCRAP SHOWN, each with its count. Your own lock,
+  on everything the filters show; a lock an order holds is left alone both ways.
+
+**The fire**
+
+- The far light is brighter (0.9 of the gathered light, was 0.6) and is smoothed once more before it is used,
+  for the grain. **Judged on stills only.** Radiance cascades are their own piece of work, later.
+
+**Small things**
+
+- The guide says that mutators repeat past threat 21, and what Elite Pack does.
+- The log's money lines no longer print Shards and Mutagen, gone since v0.9.26 and always 0.
+- "Sauce ready" for one recipe at most once in a quarter of an hour (it was a minute: 118 notes in a session).
+
+**Not in this build**
+
+- **Not changed:** how the other four mutators stack; Sprinkles at depth; the hurt call.
+- **Still to settle, in the drops work:** materials at their cap.
+- **Reports owed, no game change:** the meat pile; whether an order could have gone for reputation sooner.
+- **Not explained:** five runs in the v0.9.83 logs have ten seconds under 60 fps with no loot burst in them,
+  and one run started at threat 0 at a place where the best was 40. The new FREEZE lines and the run line's
+  reason for its start should show more in the next logs.
+
+**Tests:** `tests/v0984_test` (134 checks). `tools/release/deep_soak.sh` is the deep run; `tools/dev/prof_wrap.py`
+times the game's own functions for a look at a slow frame.
+
 ## What's new in v0.9.83 (light, shadow and embers)
 
 The next four candidates from the fire rendering study. As before, nothing about damage, range or the cone
