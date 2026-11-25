@@ -152,12 +152,14 @@ func _rebuild() -> void:
 	var fb: Button = _pins[GameState.destination]
 	_flag.reset_size()
 	_flag.position = fb.position + Vector2(fb.size.x * 0.5 - _flag.size.x * 0.5, -26)
+	GameState.memo_begin(true)               # v0.9.95: MY BUILD's plan is shared with the other tabs' and kept
 	_mark_pins()
 	_panel.clear()
 	if _sel == "gauntlet":
 		_gauntlet_panel()
 	else:
 		_dest_panel(_sel)
+	GameState.memo_end()
 	_restore.call_deferred(keep)
 
 
@@ -608,7 +610,7 @@ func _automation_line() -> void:
 	if G.eightball.is_empty():
 		txt = "MAGIC 8-BALL: NOT HIRED"
 	elif G.eightball_on():
-		var en := G.eightball_next()
+		var en := G.eightball_next_cached()
 		var g: Dictionary = en["goal"]
 		txt = "MAGIC 8-BALL ON [B]: NEXT %s%s" % [String(WorldDB.DESTINATIONS.get(en["dest"], {}).get("name", "?")).to_upper(),
 			(" FOR " + G.goal_label(g).to_upper()) if not g.is_empty() else ""]

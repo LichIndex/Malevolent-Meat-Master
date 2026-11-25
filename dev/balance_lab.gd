@@ -223,7 +223,7 @@ func _record(end: String) -> void:
 	for prof in run.lo["tanks"]:
 		fuels.append(String(prof["fuel"]).trim_prefix("fuel_"))
 	var row := [job["id"], job.get("seed", 1), run.dest_id, run.dial, end, "%.2f" % run.elapsed, "%.3f" % run.threat,
-		run.kills, run.raw_count(), int(run.mats["scrap"]), int(run.mats["bits"]), int(run.mats["chem"]), run.salvage.size(),
+		run.kills, run.raw_count(), int(run.mats["scrap"]), int(run.mats["bits"]), int(run.mats["chem"]), 0,
 		"%.3f" % s["uptime"], "%.3f" % s["dry"], "%.3f" % s["cooling"], s["swaps"], s["peak_enemies"],
 		"%.2f" % float(run.lo["flow"]), int(run.lo["cone"]), int(run.lo["range"]), int(run.lo["peak_dps"]),
 		"|".join(PackedStringArray(fuels)), "|".join(PackedStringArray(sets)),
@@ -232,7 +232,7 @@ func _record(end: String) -> void:
 	var t4 := 0
 	var keys := 0
 	var sp := 0
-	for it in run.salvage:
+	for it in []:                                # (v0.9.86: a run brings home no parts)
 		q[clampi(int(it["quality"]), 0, 4)] += 1
 		if GameState.item_tier(it) >= 4:
 			t4 += 1

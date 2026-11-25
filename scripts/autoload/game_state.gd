@@ -11,7 +11,7 @@ signal wallet_changed                # v0.8.3: only amounts changed (Sprinkles, 
 signal notify(text: String, color: Color)
 signal cat_fived(res: Dictionary)          # v0.9.7: the High-Five Machine high-fived a cat
 
-const SAVE_PATH := "user://meatmaster_v0994_save.json"
+const SAVE_PATH := "user://meatmaster_v0995_save.json"
 ## v0.7.10: three save slots. Slot 1 is SAVE_PATH; slots 2 and 3 add "_2" and "_3" before ".json"
 ## (slot_path). The slot last played is remembered in Settings (save_slot).
 const SLOT_COUNT := 3
@@ -581,6 +581,7 @@ func _set_aside(path: String) -> String:
 ## Saves from earlier versions, newest first: label, user folder, file, save version.
 ## Each version keeps its own user folder, so playing one never touches another.
 const OLD_SAVES := [
+	["v0.9.94", "MalevolentMeatMaster_v0994", "meatmaster_v0994_save.json", 3, 3],
 	["v0.9.93", "MalevolentMeatMaster_v0993", "meatmaster_v0993_save.json", 3, 3],
 	["v0.9.92", "MalevolentMeatMaster_v0992", "meatmaster_v0992_save.json", 3, 3],
 	["v0.9.91", "MalevolentMeatMaster_v0991", "meatmaster_v0991_save.json", 3, 3],
@@ -11308,6 +11309,8 @@ func _smoke_idle(dt: float) -> void:
 func _commit() -> void:
 	_rev += 1                      # v0.8.6: a real change (cached plans are stale)
 	_memo.clear()
+	_memo_kept = {}
+	_memo_kept_sig = 0
 	if _batch > 0:                 # v0.9.81: many steps, one save
 		_batch_dirty = true
 		return
@@ -11351,14 +11354,45 @@ func ad_summary() -> Dictionary:
 	return _memo[key]
 
 
-func memo_begin() -> void:
+## v0.9.95: memo_begin(true) is a panel's scope: what it worked out is kept for the next panel scope, as long as
+## nothing has been committed since (_rev), the wallet and the lists read the same, and it is under MEMO_KEEP_MS
+## old. A tab drawn again for the counter's sales, or the next tab opened, plans each build once, not once each.
+## The hands' own scopes (memo_begin()) never see what a panel kept.
+const MEMO_KEEP_MS := 4000
+var _memo_kept := {}
+var _memo_kept_sig := 0
+var _memo_kept_ms := -100000
+var _memo_keep := false
+
+
+func _memo_sig() -> int:
+	return [_rev, cash, mats.hash(), favor.hash(), rep.hash(), stash.size(), equipped.hash(), named.hash(), eightball.hash(), upgrades.hash(),
+		int(stats.get("best_threat", 0)), destination, _owner].hash()
+
+
+func memo_begin(keep := false) -> void:
+	if _memo_depth == 0 and keep:
+		var sig := _memo_sig()
+		var ms := Time.get_ticks_msec()
+		if sig == _memo_kept_sig and ms - _memo_kept_ms < MEMO_KEEP_MS:
+			_memo = _memo_kept
+		else:
+			_memo = {}
+			_memo_kept_sig = sig
+			_memo_kept_ms = ms
+		_memo_keep = true
 	_memo_depth += 1
 
 
 func memo_end() -> void:
 	_memo_depth = maxi(0, _memo_depth - 1)
 	if _memo_depth == 0:
-		_memo.clear()
+		if _memo_keep:
+			_memo_kept = _memo
+			_memo = {}
+			_memo_keep = false
+		else:
+			_memo.clear()
 
 
 ## Where the 8-Ball goes next, worked out again only after a real change or every 5 s (the hub's

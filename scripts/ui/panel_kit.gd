@@ -26,6 +26,90 @@ var watch: CanvasItem = null:
 			v.visibility_changed.connect(_on_watch_shown)
 
 
+## v0.9.95: what a built panel shows, as one number: every node's class and name and what it says (text, tooltip,
+## whether it is disabled, pressed, visible, its colours, its picture, its value). Two panels with the same number
+## look and read the same.
+static func tree_sig(n: Node) -> int:
+	var parts: Array = []
+	_sig_walk(n, parts)
+	return parts.hash()
+
+
+static func _sig_walk(n: Node, out: Array) -> void:
+	var nm := String(n.name)
+	out.append(n.get_class())
+	out.append("" if nm.begins_with("@") else nm)
+	out.append(n.get_child_count())
+	if n is Control:
+		var c := n as Control
+		out.append(c.visible)
+		out.append(c.tooltip_text)
+		out.append(c.modulate)
+		out.append(c.custom_minimum_size)
+		if c is Label:
+			out.append((c as Label).text)
+			out.append(c.get_theme_color("font_color") if c.has_theme_color_override("font_color") else null)
+		elif c is OptionButton:
+			var ob := c as OptionButton
+			out.append(ob.selected)
+			out.append(ob.disabled)
+			for i in ob.item_count:
+				out.append(ob.get_item_text(i))
+		elif c is BaseButton:
+			var b := c as BaseButton
+			out.append(b.disabled)
+			out.append(b.button_pressed)
+			if b is Button:
+				out.append((b as Button).text)
+				out.append((b as Button).icon)
+				out.append(b.get_theme_color("font_color") if b.has_theme_color_override("font_color") else null)
+		elif c is LineEdit:
+			out.append((c as LineEdit).text)
+			out.append((c as LineEdit).placeholder_text)
+			out.append((c as LineEdit).editable)
+		elif c is Range:
+			out.append((c as Range).value)
+			out.append((c as Range).max_value)
+		elif c is TextureRect:
+			out.append((c as TextureRect).texture)
+		elif c is RichTextLabel:
+			out.append((c as RichTextLabel).text)
+		elif c is ColorRect:
+			out.append((c as ColorRect).color)
+		if c.has_method("panel_sig"):                 # (a control of the game's own says what it shows)
+			out.append(c.call("panel_sig"))
+	for k in n.get_children():
+		_sig_walk(k, out)
+
+
+## v0.9.95: put a freshly built panel in an old one's place, unless it shows exactly what the old one shows and
+## nothing in the game has changed since the old one was built (GameState._rev): then the old one stays, with its
+## buttons, hover, tooltips and focus untouched, and the new one is thrown away without ever entering the scene.
+## (Entering the scene is what a node costs: about 0.15 ms each, against 0.01 ms to make it.) `fresh` is built
+## outside the tree. Returns the one that is in the tree afterwards.
+static var swaps := 0            # (how often a new panel went in, and how often the old one stayed: tests, dev/ui_cost)
+static var stays := 0
+
+
+static func swap(old: Control, fresh: Control) -> Control:
+	var sig := tree_sig(fresh)
+	var rev := int(GameState._rev)
+	if is_instance_valid(old) and old.has_meta("pk_sig") and int(old.get_meta("pk_sig")) == sig and int(old.get_meta("pk_rev")) == rev:
+		fresh.free()
+		stays += 1
+		return old
+	fresh.set_meta("pk_sig", sig)
+	fresh.set_meta("pk_rev", rev)
+	var par := old.get_parent()
+	var at := old.get_index()
+	par.remove_child(old)
+	old.queue_free()
+	par.add_child(fresh)
+	par.move_child(fresh, at)
+	swaps += 1
+	return fresh
+
+
 func _init() -> void:
 	add_theme_constant_override("separation", 6)
 	size_flags_horizontal = Control.SIZE_EXPAND_FILL

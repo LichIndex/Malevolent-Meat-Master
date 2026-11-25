@@ -28,6 +28,7 @@ var _left_sc: ScrollContainer
 var _right_sc: ScrollContainer
 var _left: PanelKit
 var _right: PanelKit
+var _kit: PanelKit                   # v0.9.95: deferred rebuilds only
 var _form := {"kind": "rep", "fac": "", "level": 1, "amount": 100, "dest": "", "mat": "scrap", "fuel": "", "slot": "nozzle",
 	"rank": 1, "count": 1, "threat": 0, "cash": 1000000, "xmat": "", "xamount": 50, "sfuel": "", "shards": 100}
 
@@ -48,19 +49,20 @@ func _ready() -> void:
 	_left_sc.size = Vector2(COL_W, H - PAGE_Y)
 	_left_sc.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	add_child(_left_sc)
-	_left = PanelKit.new()
-	_left.name = "Goals"
+	_left = _new_side("Goals")
 	_left_sc.add_child(_left)
 	_right_sc = ScrollContainer.new()
 	_right_sc.position = Vector2(RIGHT_X, PAGE_Y)
 	_right_sc.size = Vector2(COL_W, H - PAGE_Y)
 	_right_sc.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	add_child(_right_sc)
-	_right = PanelKit.new()
-	_right.name = "Hands"
+	_right = _new_side("Hands")
 	_right_sc.add_child(_right)
-	_left.watch = self
-	_right.watch = self
+	_kit = PanelKit.new()                # v0.9.95: the rebuilds are asked of this one; the two sides are made anew
+	_kit.name = "Asker"
+	_kit.visible = false
+	add_child(_kit)
+	_kit.watch = self
 	GameState.changed.connect(_request)
 	GameState.wallet_changed.connect(_request_soft)
 	GameState.kitchen_changed.connect(_request_soft)
@@ -68,11 +70,17 @@ func _ready() -> void:
 
 
 func _request() -> void:
-	_left.request_change(_rebuild)     # v0.8.6: the hands' changes at most every few seconds
+	_kit.request_change(_rebuild)      # v0.8.6: the hands' changes at most every few seconds
 
 
 func _request_soft() -> void:
-	_left.request_soft(_rebuild, 3.0)
+	_kit.request_soft(_rebuild, 3.0)
+
+
+func _new_side(nm: String) -> PanelKit:
+	var k := PanelKit.new()
+	k.name = nm
+	return k
 
 
 ## Show a list ("eb", or a cat's: "cat:<id>"; "crew" = the first cat's) on the left.
@@ -102,13 +110,16 @@ func show_page(p: String) -> void:
 func _rebuild() -> void:
 	var kl := _left_sc.scroll_vertical
 	var kr := _right_sc.scroll_vertical
-	_left.clear()
-	_right.clear()
+	# v0.9.95: both sides are built outside the scene and put in only if they show something else (PanelKit.swap)
+	var old_l := _left
+	var old_r := _right
+	_left = _new_side("Goals")
+	_right = _new_side("Hands")
 	for b in _pages.get_children():
 		(b as Button).set_pressed_no_signal(b.name == "Page_" + page)
 	if page == "filters":                     # (an old link to the page that went)
 		page = "orders"
-	GameState.memo_begin()                    # v0.8.6: each goal is planned once per rebuild
+	GameState.memo_begin(true)                # v0.8.6: each goal is planned once per rebuild
 	match page if not GameState.eightball.is_empty() else "instructions":
 		"orders":
 			_orders_side()
@@ -119,6 +130,8 @@ func _rebuild() -> void:
 			_goals_side()
 			_hands_side()
 	GameState.memo_end()
+	_left = PanelKit.swap(old_l, _left)
+	_right = PanelKit.swap(old_r, _right)
 	_restore.call_deferred(kl, kr)
 
 
@@ -136,7 +149,7 @@ func _orders_side() -> void:
 	kit.header("Orders", UITheme.ACCENT, "icon_flame", "builds the 8-Ball farms, crafts and keeps a loadout for")
 	which = "eb"
 	var list := G.goals()
-	var active: Dictionary = G.eightball_next()["goal"]
+	var active: Dictionary = G.eightball_next_cached()["goal"]
 	var n := 0
 	for i in list.size():
 		if G.goal_kind(list[i]) != "gear":
@@ -245,7 +258,7 @@ func _goals_side() -> void:
 	var on := G.eightball_on()
 	_switch(kit, "EightBall", "MAGIC 8-BALL [B]", on, func(): G.set_eightball(not G.eightball_on()),
 		"On: Shoggoth runs one after another for its list (B does the same anywhere).")
-	var en := G.eightball_next()
+	var en := G.eightball_next_cached()
 	var p: Dictionary = en["plan"]
 	var nxt := _small(kit, ("NEXT: %s. %s." % [String(WorldDB.DESTINATIONS.get(en["dest"], {}).get("name", "?")).to_upper(), String(en["reason"]).to_upper()]) if not p.is_empty() or not en["goal"].is_empty()
 		else "NEXT: NOTHING. " + String(en["reason"]).to_upper() + ".", UITheme.ACCENT if on else UITheme.TEXT)

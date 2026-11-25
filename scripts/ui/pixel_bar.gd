@@ -12,6 +12,11 @@ var ghost := -1.0                  # trailing value (damage preview)
 var _t := 0.0
 
 
+## v0.9.95: what it shows, for PanelKit.tree_sig.
+func panel_sig() -> Array:
+	return [snappedf(value, 0.001), snappedf(max_value, 0.001), fill_color, segments, flash]
+
+
 func set_values(v: float, m: float) -> void:
 	value = v
 	max_value = maxf(m, 0.0001)

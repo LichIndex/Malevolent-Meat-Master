@@ -26,18 +26,14 @@ func _ready() -> void:
 	lsc.size = Vector2(250, 600)
 	lsc.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	add_child(lsc)
-	_left = PanelKit.new()
-	_left.name = "Ads"
+	_left = _new_left()
 	lsc.add_child(_left)
 	_scroll = ScrollContainer.new()
 	_scroll.position = Vector2(258, 0)
 	_scroll.size = Vector2(740, 600)
 	_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	add_child(_scroll)
-	_body = VBoxContainer.new()
-	_body.name = "Body"
-	_body.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_body.add_theme_constant_override("separation", 8)
+	_body = _new_body()
 	_scroll.add_child(_body)
 	_kit = PanelKit.new()
 	_kit.visible = false
@@ -45,6 +41,20 @@ func _ready() -> void:
 	_kit.watch = self                  # v0.8.3: rebuild only while this tab is open
 	GameState.changed.connect(func(): _kit.request_change(_rebuild))
 	_rebuild()
+
+
+func _new_left() -> PanelKit:
+	var k := PanelKit.new()
+	k.name = "Ads"
+	return k
+
+
+func _new_body() -> VBoxContainer:
+	var b := VBoxContainer.new()
+	b.name = "Body"
+	b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	b.add_theme_constant_override("separation", 8)
+	return b
 
 
 func refresh_panel() -> void:
@@ -74,28 +84,35 @@ func set_arch(a: String) -> void:
 
 func _rebuild() -> void:
 	var keep := _scroll.scroll_vertical
-	GameState.memo_begin()                      # v0.8.6: plans and stash reads shared across the page
+	GameState.memo_begin(true)                  # v0.8.6: plans and stash reads shared across the page
 	if BuildAds.get_ad(current).is_empty():
 		current = String(BuildAds.shown("")[0]["id"])     # (a custom build that was thrown away)
+	# v0.9.95: the list and the ad are built outside the scene and put in only if they show something else
+	var old_left := _left
+	var old_body := _body
+	var lsc := old_left.get_parent() as ScrollContainer
+	var keep_l := lsc.scroll_vertical
+	_left = _new_left()
+	_body = _new_body()
 	_build_left()
-	for c in _body.get_children():
-		_body.remove_child(c)
-		c.queue_free()
 	var cur := BuildAds.get_ad(current)
 	if bool(cur.get("custom", false)):
 		_custom(cur)
 	else:
 		_ad(cur)
 	GameState.memo_end()
-	_restore.call_deferred(keep)
+	_left = PanelKit.swap(old_left, _left)
+	_body = PanelKit.swap(old_body, _body)
+	_restore.call_deferred(keep, keep_l)
 
 
-func _restore(v: int) -> void:
+func _restore(v: int, l := -1) -> void:
 	_scroll.scroll_vertical = v
+	if l >= 0 and is_instance_valid(_left) and _left.get_parent() is ScrollContainer:
+		(_left.get_parent() as ScrollContainer).scroll_vertical = l
 
 
 func _build_left() -> void:
-	_left.clear()
 	_left.header("Showroom", UITheme.ACCENT, "icon_flame", "%d of %d in stock, new every run" % [GameState.showroom.size(), BuildAds.ADS.size()])
 	var fc := _left.note("FINISHED %d OF %d" % [GameState.builds_finished(), BuildAds.ADS.size()], UITheme.GOOD if GameState.builds_finished() > 0 else UITheme.TEXT_DIM)      # v0.9.92 (E3)
 	if fc:

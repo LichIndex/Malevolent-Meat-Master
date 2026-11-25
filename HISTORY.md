@@ -2,6 +2,44 @@
 
 Every release before the ten in README.md, newest first.
 
+## What's new in v0.9.85 (the meat pile)
+
+A fix found while looking into whether the meat pile can ever sell. Nothing about what meat is worth, what is
+smoked first or what sells changes.
+
+- **A big pile of sauced meat slowed the game down.** Every batch of sauce left a lot of its own, 60 cuts or
+  fewer, and lots were never put together: a long career's pile of 260,000 cuts was about 5,000 lots. Each
+  time the smoker was loaded (at the start of every run, and every three minutes between runs) all of them
+  were sorted, with the price worked out again for each comparison.
+- **Sauced cuts of the same meat now share one lot**, and a save's small lots are put together when it loads.
+  The smoker's load prices each lot once.
+
+| With a pile of 265,000 sauced cuts | Before | v0.9.85 |
+|---|---|---|
+| Lots in the pile | 5,217 | 32 |
+| One load of the smoker | 616 ms | 0.2 ms |
+| The meat's share of saving the game | 53 ms | 1.3 ms |
+| Catching up after two hours away | 19.4 s | 0.6 s |
+
+- The same 84 runs through the same kitchen come out the same before and after: 56,440 cuts sold, 1,162,980
+  down the hatch, the pile worth 42.79 million either way.
+- **The deep unattended run now carries a long career's kitchen**: the chef, the upgrades of the v0.9.83 logs
+  and 260,000 sauced cuts in 4,334 lots. v0.9.84's passed without one, which is how this got through.
+  - With the kitchen, **v0.9.84 fails**: four frames of over a second in six game minutes, each a run coming
+    home.
+  - **v0.9.85 passes**: 30 game minutes, 16 runs, deepest threat 42, no frame of a second or more;
+    the slowest 0.54 s, the hands before a run.
+  - As before it runs without a screen on one machine: it does not measure the fire or your PC.
+- The guide says what the smoker gets through: one load a run however long the run, and one every three
+  minutes between runs.
+- `dev/meat_pile_probe.tscn` is the probe the numbers above come from.
+
+**The report itself** (no game change): in play the pile cannot sell. The pots sauce about 29,800 cuts an hour
+and the smoker smokes about 4,800; the pile was 263,000 cuts, worth roughly 60 million Sprinkles, and would take
+19 hours parked to empty. What to do about that is a question for the next survey.
+
+**Tests:** `tests/v0985_test` (21 checks).
+
 ## What's new in v0.9.84 (the issues survey)
 
 Everything chosen in the issues survey, as one release, tested together. Two of the fixes are stopgaps: **six
