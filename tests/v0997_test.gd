@@ -222,8 +222,6 @@ func _ready() -> void:
 	var src := FileAccess.get_file_as_string("res://scripts/data/career_log.gd")
 	check(not src.contains("kept/salvaged by the loot filter") and not src.contains("\"parts kept\"") and src.contains("named materials banked"), "the career log's columns are the named materials, not parts kept and salvaged")
 	check(CareerLog._named_n({"named": {"mut_hulk": 3, "plc_glow_crater": 5}}) == 8 and CareerLog._named_n({}) == 0, "a run's named materials counted")
-	var st := FileAccess.get_file_as_string("res://scripts/ui/flamethrower_status.gd")
-	check(st.contains("val.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART") and st.contains("fx_col.custom_minimum_size.x = 340"), "the status sheet's columns share the width")
 	for p in [TEST_SAVE, TEST_SAVE + ".bak", TEST_SAVE + ".tmp"]:
 		if FileAccess.file_exists(p):
 			DirAccess.remove_absolute(ProjectSettings.globalize_path(p))

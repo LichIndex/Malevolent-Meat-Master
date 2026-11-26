@@ -1,6 +1,50 @@
-# Malevolent Meat Master: v0.9.98 (eight hours, and a build first; v0.9.97 hands first; v0.9.96 the score, flown again; v0.9.95 lighter panels; v0.9.94 hands off my hands; v0.9.93 paid in Berries; v0.9.92 finished, counted; v0.9.91 the pace; v0.9.90 the road to a finished build; v0.9.89 what MY BUILD needs; v0.9.88 parts are built; v0.9.87 radiance cascades; v0.9.86 the score; v0.9.85 the meat pile; v0.9.84 the issues survey; v0.9.83 light, shadow and embers; v0.9.82 fire that rides the flow; v0.9.81 one build; v0.9.80 orders unstuck; v0.9.79 not busy; v0.9.78 tiers in order; v0.9.77 armor first; v0.9.76 where it lasts; v0.9.75 more fixes from the logs; v0.9.74 fixes from the logs; v0.9.73 the Shoggoth remembers; v0.9.72 five pieces; v0.9.71 the damage meter; v0.9.70 four decisions; v0.9.69 the open items; v0.9.68 the mutation audit; v0.9.67 the under performers; v0.9.66 the five channels; v0.9.65 the damage audit; v0.9.64 the Shoggoth plays reactions; v0.9.63 the big rework: a 1080 field, waves in five settings, bites in turn; fuel icons, the clear-out, show more, a stash you can search, behaviors on exotics, scrap steel and copper, new icons and frames, the 8-BALL tab, cat high fives from scratch, the cats redrawn, the 8-Ball's instructions, orders that ask for rolls, the loot filter as rules, the mutants recast, new mutants, everything on screen, bug fixes, any screen size, a quicker Rust Flats, a rebuilt flamethrower, a smoker that keeps going, locks and a loot filter, clearer part lists, fire that fills the cone, sets in any slot, heat to manage, the cat crew, a debug log, career logs, Shoggoth Remote Control, the guide, LIVE ULTRA fire, a chef cat, VSync and a frame limit, Craft and Refine tabs, the Magic 8-Ball, a BALANCE menu, exotic parts, the Showroom, save slots, orders for the 8-Ball, equip best, order queues, the Overseer, sixteen places and twelve new factions, an economy ledger, crew orders and crafting for the order, contracts, tempering and feasts, a smoother Smokehouse, one AUTOMATION tab with goal lists, a flamethrower rebuilt to the layout sheet, a performance pass, the MEAT truck, custom orders, the balance pass, sixty Showroom ads, layout fixes, mutations, mixed sets and LOCK ALL, map bosses, fuel reactions, dropdowns that stay open, new automation goals, fewer moving parts, everything on screen, itemization, the economy defaults, a list for every cat, contracts every five minutes, the balance check, favor re-rolls, the bug sweep, the audit's housekeeping, one button a job, the hands, tidied, the flame, the first hour, a new truck, the small hud, the bug hunt, the parts, the fight, the meat, the yard, the climb, the cats, the sweep, the second sweep, the fifth tier, the flare-up, the itemization build, the hands, punched up, and eight sets outside the styles)
+# Malevolent Meat Master: v0.9.99 (a rail and cards; v0.9.98 eight hours, and a build first; v0.9.97 hands first; v0.9.96 the score, flown again; v0.9.95 lighter panels; v0.9.94 hands off my hands; v0.9.93 paid in Berries; v0.9.92 finished, counted; v0.9.91 the pace; v0.9.90 the road to a finished build; v0.9.89 what MY BUILD needs; v0.9.88 parts are built; v0.9.87 radiance cascades; v0.9.86 the score; v0.9.85 the meat pile; v0.9.84 the issues survey; v0.9.83 light, shadow and embers; v0.9.82 fire that rides the flow; v0.9.81 one build; v0.9.80 orders unstuck; v0.9.79 not busy; v0.9.78 tiers in order; v0.9.77 armor first; v0.9.76 where it lasts; v0.9.75 more fixes from the logs; v0.9.74 fixes from the logs; v0.9.73 the Shoggoth remembers; v0.9.72 five pieces; v0.9.71 the damage meter; v0.9.70 four decisions; v0.9.69 the open items; v0.9.68 the mutation audit; v0.9.67 the under performers; v0.9.66 the five channels; v0.9.65 the damage audit; v0.9.64 the Shoggoth plays reactions; v0.9.63 the big rework: a 1080 field, waves in five settings, bites in turn; fuel icons, the clear-out, show more, a stash you can search, behaviors on exotics, scrap steel and copper, new icons and frames, the 8-BALL tab, cat high fives from scratch, the cats redrawn, the 8-Ball's instructions, orders that ask for rolls, the loot filter as rules, the mutants recast, new mutants, everything on screen, bug fixes, any screen size, a quicker Rust Flats, a rebuilt flamethrower, a smoker that keeps going, locks and a loot filter, clearer part lists, fire that fills the cone, sets in any slot, heat to manage, the cat crew, a debug log, career logs, Shoggoth Remote Control, the guide, LIVE ULTRA fire, a chef cat, VSync and a frame limit, Craft and Refine tabs, the Magic 8-Ball, a BALANCE menu, exotic parts, the Showroom, save slots, orders for the 8-Ball, equip best, order queues, the Overseer, sixteen places and twelve new factions, an economy ledger, crew orders and crafting for the order, contracts, tempering and feasts, a smoother Smokehouse, one AUTOMATION tab with goal lists, a flamethrower rebuilt to the layout sheet, a performance pass, the MEAT truck, custom orders, the balance pass, sixty Showroom ads, layout fixes, mutations, mixed sets and LOCK ALL, map bosses, fuel reactions, dropdowns that stay open, new automation goals, fewer moving parts, everything on screen, itemization, the economy defaults, a list for every cat, contracts every five minutes, the balance check, favor re-rolls, the bug sweep, the audit's housekeeping, one button a job, the hands, tidied, the flame, the first hour, a new truck, the small hud, the bug hunt, the parts, the fight, the meat, the yard, the climb, the cats, the sweep, the second sweep, the fifth tier, the flare-up, the itemization build, the hands, punched up, and eight sets outside the styles)
 
 The sixth build of the pig-with-a-flamethrower extraction game. It is v0.5 (live fire) with a full balance pass and an FPS counter. v0.6.1 is v0.6 with one map change, v0.6.2 is v0.6.1 after a bug pass, v0.6.3 is v0.6.2 with screen-size options, v0.6.4 is v0.6.3 with a quicker Rust Flats climb, v0.6.5 is v0.6.4 with the flamethrower's look rebuilt, v0.6.6 is v0.6.5 with a smoker that also smokes between runs, v0.6.7 is v0.6.6 with part locks, stash filters, mass scrapping and a loot filter, v0.6.8 is v0.6.7 with part lists that show whole names and colour parts by tier, v0.6.9 is v0.6.8 with live fire that fills wide cones, v0.6.10 is v0.6.9 with sets that roll in any slot, heat you have to manage, a cat for every resource and a Tab fix, v0.7.0 is v0.6.10 with the cat crew, v0.7.1 is v0.7.0 with a debug log, v0.7.2 is v0.7.1 with career logs and a stronger loot filter, v0.7.3 is v0.7.2 with Shoggoth Remote Control (the pig can play itself), v0.7.4 is v0.7.3 with the guide (the wiki, in the game and on the download page), v0.7.5 is v0.7.4 with LIVE ULTRA fire, a chef cat and a shorter result screen, v0.7.6 is v0.7.5 with VSync and a frame limit in Settings, v0.7.7 is v0.7.6 with Craft and Refine tabs, the Magic 8-Ball, reputation from fighting, a market glut, fewer but tougher mutants, a START THREAT dial and a BALANCE menu, v0.7.8 is v0.7.7 with sets, affixes and mutations on every fuel and 168 exotic parts, v0.7.9 is v0.7.8 with the SHOWROOM, a tab of tongue-in-cheek flamethrower ads that are really the lab's tested builds, v0.7.10 is v0.7.9 with three save slots, v0.7.11 is v0.7.10 with orders: a Showroom ad handed to the Magic 8-Ball, which then farms for that build, v0.7.12 is v0.7.11 with EQUIP BEST, orders that lock and put on their loot, a queue of orders, and the Overseer, v0.8.0 is v0.7.12 with sixteen places in four themes, twelve new factions and an economy ledger in the career log, v0.8.1 is v0.8.0 with orders for the cat crew and an 8-Ball that crafts what its order lacks, v0.8.2 is v0.8.1 with faction contracts, tempering, feasts, a second band of building levels and one order list for you and the crew, v0.8.3 is v0.8.2 with a smoother Smokehouse and an 8-Ball that lets go of obsolete parts, v0.8.4 is v0.8.3 with one AUTOMATION tab and goal lists for the 8-Ball and the crew, v0.8.5 is v0.8.4 with the flamethrower rebuilt to the layout sheet, v0.8.6 is v0.8.5 with a smoother Smokehouse at hundreds of parts and a smarter 8-Ball, v0.8.7 is v0.8.6 with the MEAT truck: the pig fights from its roof, and the pig, his arms, the tanks and the gun have a new look, v0.8.8 is v0.8.7 with custom orders and order loadouts, and v0.8.9 is v0.8.8 with the balance pass's adopted changes. **BALANCE_REPORT.md** has every number behind it; **BALANCE_LAB.md** the method.
+
+## What's new in v0.9.99 (a rail and cards)
+
+The Flamethrower Status sheet, rebuilt from your answers to "The Flamethrower Status Sheet (before its
+rework)" (every recommendation taken). Nothing about play changes.
+
+### The layout (A1: a rail and cards)
+
+- **The kit stays on the left**: the rig, the headline numbers and the seven parts.
+- **Everything else is a card**, and the cards fill the rest of the window in as many columns as fit: two at
+  1280 wide, three at 1920, four at 2560. A bigger window shows more columns, not bigger text. A small one
+  scrolls the cards.
+- A card for each thing an effect comes from (B3): the set with its ladder, the exotic, the keystone, the
+  lanes, the behaviors, the affix totals; then FLOW & HEAT, one card a tank, the Emporium's lines and the
+  armor.
+- Looked at on real pictures at 1280, 1920 and 2560 wide (`dev/status_shot.tscn` makes them), not only by the
+  layout test.
+
+### What is in it
+
+- **Five headline numbers (A2)**: PEAK DPS, HOLDS THREAT (the score, at the place you are set to go: it was
+  nowhere on the sheet), RANGE, seconds TO THE HISS and seconds A TANK lasts.
+- **An affix a line, with a bar for its roll (B2)**: green from 75%, which is what a build asks for. Hover
+  says the number.
+- **The Emporium's lines on their own card, a line each (B4).**
+- **The same sheet in a run (B5)**, from the pause menu.
+
+### One answer I could not build: ordinary case (B1)
+
+- You chose names and numbers in capitals and sentences in ordinary case. **The game's font has no small
+  letters**: it draws "kills explode" as KILLS EXPLODE at any size. The sheet's sentences are written in
+  ordinary case in the code now, with a capital and a full stop, and still show as capitals.
+- What does make them easier to read is in: each sentence sits under its name at the note size, in its own
+  card, a column wide and no wider.
+- Real ordinary case needs a second font for sentences (here, the guide and every tooltip would want it too).
+  That is a look decision for you; say so and I will bring three candidates on the sheet's own text.
+
+### Tests
+
+- `tests/v0999_test` (23 checks): the columns at each width, the five numbers and the score among them, the
+  parts with a bar an affix, every card by name and in a column, the Emporium's lines, opened twice, opened
+  from a run's loadout. The layout audit passes at every size it checks. The suite's 136 tests pass.
+- The deep unattended run passed: 25 runs, deepest threat 38, the slowest frame 784 ms, none of a second or
+  more.
 
 ## What's new in v0.9.98 (eight hours, and a build first)
 
@@ -722,118 +766,7 @@ The report: `claude/careers-report-v0990`.
   whether a build's piece was owned, and with 1,000 parts that made the hands' plan eight times slower than
   v0.9.89's (130 ms a build). It is one walk of the stash for a state of it now.
 
-## What's new in v0.9.89 (what MY BUILD needs)
-
-The Next Steps Survey, the first of its three parts (E1): what goes, and the screens. The careers and the
-amounts (C1), and the score's refit, come next. **Balance:** the Swamp Napalm blueprint moves to threat 3,
-and Whole Hog's fourth bonus changes (below). Nothing else in the fight changes.
-
-### What went (A1 to A3, C3)
-
-- **The loot filter and its kin** are out of the menus, the rules, the code and the guide: the filter's rules
-  and ready-made filters, the 8-BALL tab's LOOT FILTERS page, the LOOT FILTER row on the Loadout tab, FAILS
-  LOOT FILTER, NO ORDER WANTS and FOUND, NOT CRAFTED among the stash's filters, the coloured marks, SCRAP WHAT
-  NO ORDER WANTS, the stash limit and its stop, the targeted-loot pick, A PART HUNT, the six-parts-a-kill
-  numbers and the drop chances. About 4,300 lines went.
-- **SCRAP SHOWN, LOCK SHOWN and UNLOCK SHOWN stay**, with the stash's filters, FIND and MORE.
-- **An old save** loads with its filters, saved searches and marks dropped, and says so in one note. Every
-  part stays.
-- **CRAFT FOR THE ORDERS is gone as a switch**: the 8-Ball always builds for its builds. SPRINKLES LIMIT and
-  the switch for each kind of work stay (8-BALL > ORDERS).
-- The 8-Ball no longer holds the truck, or raises a run's start, for "parts that drop past threat 21". That
-  rule had been dead since rolls became something the hands buy.
-
-### The screens (B1 to B5)
-
-- **The line under the FIGHT button** (B1): where the 8-Ball flies next and what for, as
-  `RUST FLATS · 12 BARON'S RIVET FOR THE OVEN MITTS FUEL LINE`. With the 8-Ball off it is where it would fly.
-  The FIGHT button is 34 high (was 44) to make room.
-- **The result screen** (B2): under MATERIALS, a line for each material MY BUILD's recipes ask for that the
-  run brought, as `MY BUILD  BARON'S RIVET +9 (21 OF 98)`, and how many pieces can be built or raised now.
-- **The Map** (B3): a green number on every place where something MY BUILD still lacks drops, with the list
-  in the pin's tooltip. A place's own material and trophy count, and a theme's mix at every place of the
-  theme. A mutant's material drops anywhere, so it marks no place: that is my choice, to keep the marks from
-  lighting every pin.
-- **CRAFT > KEYSTONES** (B4): a card for each of the seven, the one MY BUILD asks for first: what it does,
-  its recipe with what the truck holds toward each line, and BUILD.
-- **CRAFT > MATERIALS** (B5): every material (38 named, 7 exotic): how many the truck holds, where it drops,
-  and which builds on the 8-Ball's list ask for it. ONLY WHAT MY BUILDS LACK shortens the list.
-
-### The 8-Ball (C2)
-
-- **MY BUILD first, then the next build down the list.** When MY BUILD is finished (every piece in, nothing
-  left for the hands to raise, roll or buy), the runs go for the build below it and the hands build its
-  pieces. When that one is whole it leaves the list and the one below takes its place. MY BUILD stays on the
-  pig throughout. With no build below it, the 8-Ball farms where the meat pays, as before.
-
-### Found on the way
-
-- **Whole Hog's fourth bonus still brought parts home in v0.9.88** (a crate for every boss killed), against
-  "no part drops". It now brings one more of the place's trophy for every boss killed. The survey did not ask
-  this: say if you want something else there.
-- **A new game's CRAFT tab stayed shut until run 12 or threat 8 in v0.9.88.** It waited for a salvaged part,
-  and nothing drops one. It now opens at the first run that gets out. REFINE opens at threat 6, where tier 2
-  opens, or at the first Mutated part.
-- **The stash's condition search and saved views went with the filter editor.** They were built with its rule
-  editor, and the survey did not ask about them. FIND and the MORE list cover most of what they did.
-- **The Map's panel was cut off on the right** once a place offered a mutator: a heading that did not wrap
-  pushed it 54 px past the tab's edge. Seen in v0.9.88; not checked further back. Fixed.
-- **A build that names a mutation** sent the 8-Ball to the build's home for "a part with" it. A mutation is
-  chosen and paid for now, so that step is the hands'; the runs go for its material.
-- The while-you-were-away card counted parts kept and scrapped; it counts materials won and parts built.
-- A new game showed the load notes of the save the game had opened with.
-- Texts that still spoke of salvage: the CRAFT tab's notes, a set's card (it says what its pieces are built
-  with), Hellmouth's blueprints (they come with the Glow Cult's top reputation; "find one piece" is gone), the
-  first hour's hints.
-
-### From the lab (D1, D2, D4): reports only, nothing changed in the game
-
-The full report is in the project: `claude/reports-v0989-oven-mitts-hooch-walls`.
-
-- **Oven Mitts (D1).** Both builds hold 47.4 (six seeds). The set is the lift: with two pieces or none they
-  hold 28. Its third bonus, COOKED, makes a boss carrying the stacks miss 3 bites in 5. **One number would
-  bring them to about 42: a boss misses 1 bite in 5** (41.6: Lard 40.7, Rad 42.4). Not applied: it waits for
-  a yes.
-- **Boiler Room Hooch (D2).** As it is: 29.8. The best kit found: the Redline pump exotic, Feeding Frenzy in
-  place of Fever Grip, Lard beside the Hooch in place of Thermite, a Siphon pump and a Catalyst filter: 34.4.
-  Not applied.
-- **What kills a finished kit at its wall (D4).** Three answers, by build. Thirty of the 36 die to the crowd,
-  not the boss: with no bosses at all they hold 0.1 higher. The four Napalm builds die to the threat-40 boss
-  (no bosses: +7.6). Oven Mitts dies when the pile at the truck out-bites its healing (a bite every 3 s: it
-  never dies). For the thirty no single change moved the wall far: mutants half as tough +1.4, a bite every
-  3 s +1.1, no Infested mutators +2.2.
-
-### Not done
-
-- The unattended careers on v0.9.87 and on this build, and `RecipeDB.SCALE` set from them (C1): next.
-- The score's refit on six seeds: after that.
-- The Showroom's lab figures were not flown again: nothing in the fight changed but Whole Hog's fourth bonus,
-  which adds no damage.
-
-### Under the hood
-
-- `LootRules` is `PartTests` (`scripts/data/part_tests.gd`): the part conditions the stash's MORE list still
-  uses. `random_salvage` and its kin stay as part makers for tests and dev tools; nothing in a run calls them.
-- `dev/compile_all.tscn` loads every script and counts the ones that fail. `dev/screens_shot.tscn` takes
-  screenshots of the new screens (needs a display).
-- `tools/balance/bal0989.py`: the lab flights behind the three reports. The lab's runs CSV has a `wall`
-  column: the last 30 seconds of a flight.
-
-### Tests
-
-- `tests/v0989_test` (52 checks). Two tests went with what they tested (`v0930_test`, `v0946_test`); about
-  forty others lost the sections that tested removed things. The suite's 127 tests pass.
-- One check in `v084_test` failed two runs in five on this build: with the hands on, a rich truck's run start
-  raises the worn parts, and what those raises rolled decided the check. The test now turns the hands off
-  for it. I do not know how long it has been able to fail.
-- The deep unattended run was run three times on this build. The first **failed**: one frame of 1,066 ms (the
-  hands before run 5). The next two passed: 25 runs, deepest threat 38 and 39, the slowest frame 717 and 797
-  ms, none of a second or more. That frame is three things in one: the 8-Ball's run start (160 to 330 ms),
-  the kit for the run (70 to 170) and loading the field (140 to 360). I timed the 8-Ball's part and found
-  nothing new in it slow; I did not find what made the first run's frame long. v0.9.88's was 715 ms, so the
-  margin under a second is thin. The soak now prints the three parts of a slow frame.
-
-Everything before v0.9.89 is in [HISTORY.md](HISTORY.md).
+Everything before v0.9.90 is in [HISTORY.md](HISTORY.md).
 
 ## Opening it
 
@@ -1080,6 +1013,7 @@ went with those features. The entries below still name them where they were writ
 * `v0995_test.tscn` (35 checks) covers v0.9.95: what a panel shows as one number (PanelKit.tree_sig) and when the panel on screen stays (PanelKit.swap); the 8-BALL tab's and the Showroom's sides kept through a redraw with nothing new, and made anew after a change; plans kept between panels and never seen by the hands' scope; the Loadout's and Refine's lists with 400 parts (rows in view only, scrolled, clicked) and with sixty.
 * `v0997_test.tscn` (18 checks) covers v0.9.97: the 8-Ball's hands before the Overseer, and their turn made due by a banking; the Overseer's stills (MY BUILD's fuels only while it is unfinished, a Drip Feeder fitted in the fuel regen slots, no tuning fitted); the time away caught up without a signal for every high five; the career log's named-materials columns.
 * `v0998_test.tscn` (12 checks) covers v0.9.98: the High-Five Machine's eight hours of time away (forty hours pay what eight do, the line says so, the cats wait in line); a truck's first run waiting for a build (the countdown, the button, a build chosen, a run flown).
+* `v0999_test.tscn` (23 checks) covers v0.9.99: the Flamethrower Status sheet as a rail and cards (columns by width, the five headline numbers with the score, an affix a line with its roll's bar, a card for each source of effects, the Emporium's card, the sheet opened twice and from a run's loadout).
 * `v0991_test.tscn` (47 checks) covers v0.9.91: its own save file; the Showroom after 5 runs and tier 1 at ◆270; what a plain mutant drops; tempering's caps, costs and order; what tiers 4 and 5 and the exotic ask; favor buying materials and the hands' use of it; the Shed; no saving past the first tier; the line when the next tier is not open.
 * `v0990_test.tscn` (106 checks) covers v0.9.90: its own save file; the first two armors, then MY BUILD's first tier and its fuel's still out of the reserve, the third armor waiting; what a part is to a build (a starter part gets no work, a stand-in gets tier and quality, another build's piece is left alone); a plain part for the keystone's slot; no set piece in the exotic's slot, the exotic built on the build's lane, worn and tempered; an old save's set piece in that slot; finished with the exotic and with one fuel on a one-tank chassis; the Shoggoth's memory by build and an old save's memory under the new keys; boss drops and a blueprint's threat out of a careful truck's reach, and the line that says so; the finished card, milestone, loadout and depth runs; Oven Mitts' one bite in five; Boiler Room Redline.
 * `v0989_test.tscn` (52 checks) covers v0.9.89: its own save file; the loot filter's functions, state and numbers are gone, A PART HUNT is not an instruction, the 8-Ball builds with no switch; the stash's filters and the 8-BALL tab's two pages; the guide's rewritten pages; CRAFT at the first run that gets out and REFINE at threat 6; the Swamp Napalm blueprint at threat 3; MY BUILD first, then the next build down the list (who waits, who is worked, what the 8-Ball says, MY BUILD stays on the pig); the FIGHT button's line and where it sits; the Map's marks and its panel's width; CRAFT > KEYSTONES (cards, recipe rows, BUILD) and CRAFT > MATERIALS (a row a material, who asks for it, ONLY WHAT MY BUILDS LACK).
