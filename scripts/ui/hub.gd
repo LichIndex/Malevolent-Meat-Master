@@ -338,6 +338,9 @@ func _process(delta: float) -> void:
 		return
 	if game_menu.visible or eb_hold or eb_waiting():
 		return
+	if GameState.eightball_waits_for_build():      # v0.9.98: a truck's first run waits for a build
+		_eb_t = GameState.eightball_delay()
+		return
 	var before := int(ceil(_eb_t))
 	_eb_t -= delta
 	if int(ceil(_eb_t)) != before:
@@ -448,6 +451,8 @@ func _refresh() -> void:
 			go_text = "HELD. " + ("GAUNTLET: " if GameState.gauntlet_armed else "FIGHT: ") + String(WorldDB.DESTINATIONS[GameState.destination]["name"]).to_upper()
 		elif eb_waiting():
 			go_text = "8-BALL WAITS: YOU'RE BUSY"
+		elif GameState.eightball_waits_for_build():
+			go_text = "8-BALL WAITS FOR A BUILD (PRESS TO GO NOW)"
 	if GameState.eightball_on() and GameState.gauntlet_armed:
 		go_text = "GAUNTLET (8-BALL WAITS): " + String(WorldDB.DESTINATIONS[GameState.destination]["name"]).to_upper()
 	if _hold_btn:

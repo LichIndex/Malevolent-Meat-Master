@@ -488,6 +488,10 @@ static var STASH_WARN := 500
 ## v0.7.12: the Overseer buys one Production upgrade every OVERSEER_EVERY seconds at most, the
 ## cheapest first, keeping its reserve (a share of your Energy Sprinkles) untouched.
 static var OVERSEER_EVERY := 4.0
+## v0.9.98: the High-Five Machine works this many hours of the time you were away, no more (39 hours away paid
+## 32,870 high fives and ◆20.3 million; the cats that come after wait in line). The smoker, the stills and the
+## crew are not capped.
+static var AWAY_FIVE_HOURS := 8.0
 const OVERSEER_RESERVES := [0.0, 0.25, 0.5, 0.75]
 const KEEP_AMOUNTS := [0, 1000, 5000, 25000, 100000, 500000]      # v0.9.24: THE HANDS KEEP, an amount (v0.8.4: a share)
 const KEEP_DEFAULT := 5000

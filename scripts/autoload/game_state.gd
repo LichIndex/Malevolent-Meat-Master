@@ -11,7 +11,7 @@ signal wallet_changed                # v0.8.3: only amounts changed (Sprinkles, 
 signal notify(text: String, color: Color)
 signal cat_fived(res: Dictionary)          # v0.9.7: the High-Five Machine high-fived a cat
 
-const SAVE_PATH := "user://meatmaster_v0997_save.json"
+const SAVE_PATH := "user://meatmaster_v0998_save.json"
 ## v0.7.10: three save slots. Slot 1 is SAVE_PATH; slots 2 and 3 add "_2" and "_3" before ".json"
 ## (slot_path). The slot last played is remembered in Settings (save_slot).
 const SLOT_COUNT := 3
@@ -586,6 +586,7 @@ func _set_aside(path: String) -> String:
 ## Saves from earlier versions, newest first: label, user folder, file, save version.
 ## Each version keeps its own user folder, so playing one never touches another.
 const OLD_SAVES := [
+	["v0.9.97", "MalevolentMeatMaster_v0997", "meatmaster_v0997_save.json", 3, 3],
 	["v0.9.96", "MalevolentMeatMaster_v0996", "meatmaster_v0996_save.json", 3, 3],
 	["v0.9.95", "MalevolentMeatMaster_v0995", "meatmaster_v0995_save.json", 3, 3],
 	["v0.9.94", "MalevolentMeatMaster_v0994", "meatmaster_v0994_save.json", 3, 3],
@@ -11190,6 +11191,14 @@ func _check_milestones(pre := false) -> void:
 const CATCH_UP_FROM := 120.0           # v0.9.97: seconds since the last tick from which it is time away being caught up
 var _catching_up := false
 var _away_fives := 0
+var _away_five_left := 0.0             # v0.9.98: seconds of the time away the High-Five Machine may still work
+
+
+## v0.9.98: a truck's first run waits for a build. The 8-Ball is on from the start of a New Truck and flew a run
+## a minute in, before a build was chosen. With no run flown on this truck and no build of yours, its countdown
+## does not start; picking a build starts it, and FIGHT still sends it at once.
+func eightball_waits_for_build() -> bool:
+	return eightball_on() and int(stats.get("runs", 0)) == 0 and my_build().is_empty()
 
 
 func advance_time() -> void:
@@ -11205,6 +11214,8 @@ func advance_time() -> void:
 	var clock := last_tick
 	_catching_up = dt > CATCH_UP_FROM
 	_away_fives = 0
+	_away_five_left = Balance.AWAY_FIVE_HOURS * 3600.0
+	var five_capped := _catching_up and five_machine_running() and dt > _away_five_left
 	var cat_cash0 := int(stats.get("cat_cash", 0))
 	while remaining > 0.0:
 		var step := minf(remaining, 300.0)
@@ -11215,8 +11226,9 @@ func advance_time() -> void:
 	if _catching_up:
 		_catching_up = false
 		if _away_fives > 0:
-			_note("CAT", "%d high fives by the High-Five Machine while you were away: +%s and materials" % [_away_fives, UITheme.money(int(stats.get("cat_cash", 0)) - cat_cash0)])
-			notify.emit("The High-Five Machine high-fived %s cats while you were away: +%s" % [UITheme.grouped(_away_fives), UITheme.money(int(stats.get("cat_cash", 0)) - cat_cash0)], UITheme.GOOD)
+			var cap_txt := (" (it works the first %d hours you are away)" % int(Balance.AWAY_FIVE_HOURS)) if five_capped else ""
+			_note("CAT", "%d high fives by the High-Five Machine while you were away: +%s and materials%s" % [_away_fives, UITheme.money(int(stats.get("cat_cash", 0)) - cat_cash0), cap_txt])
+			notify.emit("The High-Five Machine high-fived %s cats while you were away: +%s%s" % [UITheme.grouped(_away_fives), UITheme.money(int(stats.get("cat_cash", 0)) - cat_cash0), cap_txt], UITheme.GOOD)
 	if _smoked_cuts > 0:
 		notify.emit("Smoker: %d cuts smoked and onto the counter" % _smoked_cuts, UITheme.GOOD)
 	if _crew_back > 0:
@@ -11301,7 +11313,11 @@ func _tick_systems(dt: float, t: float) -> void:
 		cat_gold = {}
 		kitchen_changed.emit()
 	if five_machine_running():
-		five_acc += dt * five_machine_rate() / cat_interval()
+		var fdt := dt
+		if _catching_up:                        # v0.9.98: time away, capped for the machine (Balance.AWAY_FIVE_HOURS)
+			fdt = minf(dt, _away_five_left)
+			_away_five_left -= fdt
+		five_acc += fdt * five_machine_rate() / cat_interval()
 		while five_acc >= 1.0 and not cat_queue.is_empty() and five_kept() == "":
 			if five_keep.has(String(cat_queue[0])):      # v0.9.50: a coat you keep goes on the shelf, and the line moves on
 				cat_shelf.append(cat_queue.pop_front())

@@ -30,6 +30,7 @@ func _ready() -> void:
 	G.hire_eightball()
 	G.add_goal({"kind": "cash", "amount": 2000000000})
 	G.set_eightball(true)
+	G.stats["runs"] = maxi(1, int(G.stats.get("runs", 0)))      # (v0.9.98: a truck's first run waits for a build)
 	G.set_eightball_opt("delay", 60)
 	var hub = load("res://scenes/hub.tscn").instantiate()
 	add_child(hub)
