@@ -2,325 +2,325 @@
  "deep_fryer_fryer": [
   "fixated",
   "dregs",
-  "chill",
-  "toxic",
-  "spread",
-  "primed",
-  "anvil"
+  "opportunist",
+  "volatile",
+  "pent_up",
+  "overkill",
+  "steady"
  ],
  "deep_fryer_lard": [
   "fixated",
   "dregs",
-  "toxic",
-  "anvil",
   "backfire",
+  "toxic",
   "opportunist",
-  "marked"
+  "volatile",
+  "overkill"
  ],
  "grease_napalm": [
   "fixated",
   "dregs",
+  "pent_up",
+  "opportunist",
+  "volatile",
   "steady",
-  "marked",
-  "chill",
-  "spread",
-  "toxic"
+  "overkill"
  ],
  "grease_thermite": [
   "fixated",
-  "marked",
   "dregs",
+  "volatile",
+  "overkill",
   "chill",
-  "deadeye",
-  "spread",
-  "toxic"
+  "marked",
+  "deadeye"
  ],
  "oven_mitts_lard": [
-  "chill",
   "fixated",
-  "marked",
-  "toxic",
-  "spread",
   "dregs",
-  "pent_up"
+  "pent_up",
+  "opportunist",
+  "spread",
+  "marked",
+  "chill"
  ],
  "oven_mitts_rad": [
   "fixated",
-  "marked",
-  "spread",
-  "chill",
-  "cull",
-  "backfire",
-  "anvil"
+  "dregs",
+  "volatile",
+  "opportunist",
+  "pent_up",
+  "deadeye",
+  "spread"
  ],
  "whole_hog_napalm": [
   "fixated",
   "dregs",
-  "marked",
-  "chill",
-  "spread",
-  "toxic",
-  "cull"
+  "overkill",
+  "pent_up",
+  "volatile",
+  "opportunist",
+  "toxic"
  ],
  "whole_hog_thermite": [
   "fixated",
   "dregs",
-  "chill",
+  "overkill",
+  "volatile",
   "marked",
-  "spread",
-  "toxic",
-  "cull"
+  "pent_up",
+  "opportunist"
  ],
  "meltdown_hooch": [
-  "chill",
   "dregs",
   "fixated",
-  "spread",
+  "volatile",
+  "marked",
   "overkill",
-  "steady",
-  "volatile"
+  "chill",
+  "steady"
  ],
  "meltdown_ion": [
   "fixated",
-  "chill",
   "dregs",
-  "spread",
-  "overkill",
   "pent_up",
-  "volatile"
+  "volatile",
+  "marked",
+  "chill",
+  "toxic"
  ],
  "nutcracker_ion": [
-  "chill",
-  "dregs",
-  "overkill",
   "fixated",
-  "spread",
-  "deadeye",
-  "volatile"
- ],
- "nutcracker_thermite": [
   "chill",
-  "fixated",
-  "dregs",
-  "overkill",
-  "spread",
   "volatile",
+  "dregs",
+  "primed",
+  "cull",
   "steady"
  ],
- "tesla_hooch": [
-  "chill",
+ "nutcracker_thermite": [
+  "fixated",
+  "volatile",
   "overkill",
   "dregs",
-  "spread",
-  "fixated",
+  "primed",
   "marked",
-  "volatile"
+  "pent_up"
+ ],
+ "tesla_hooch": [
+  "dregs",
+  "chill",
+  "fixated",
+  "volatile",
+  "overkill",
+  "backfire",
+  "pent_up"
  ],
  "tesla_ion": [
+  "overkill",
   "chill",
   "fixated",
-  "spread",
-  "overkill",
   "dregs",
   "volatile",
-  "marked"
+  "marked",
+  "primed"
  ],
  "boiler_room_hooch": [
-  "chill",
   "fixated",
+  "chill",
   "marked",
-  "spread",
-  "deadeye",
+  "pent_up",
   "dregs",
-  "toxic"
+  "opportunist",
+  "spread"
  ],
  "boiler_room_lard": [
   "fixated",
   "chill",
-  "marked",
-  "spread",
-  "deadeye",
   "pent_up",
-  "backfire"
+  "backfire",
+  "dregs",
+  "marked",
+  "toxic"
  ],
  "hellmouth_hooch": [
   "fixated",
-  "marked",
+  "dregs",
+  "pent_up",
   "chill",
   "spread",
-  "overkill",
-  "primed",
-  "opportunist"
+  "steady",
+  "backfire"
  ],
  "hellmouth_napalm": [
-  "spread",
   "fixated",
-  "marked",
-  "chill",
+  "dregs",
+  "pent_up",
+  "opportunist",
   "toxic",
-  "deadeye",
-  "opportunist"
+  "spread",
+  "marked"
  ],
  "hot_plate_napalm": [
-  "fixated",
-  "marked",
   "spread",
+  "fixated",
+  "pent_up",
+  "dregs",
   "chill",
-  "deadeye",
   "opportunist",
-  "dregs"
+  "toxic"
  ],
  "hot_plate_thermite": [
-  "chill",
   "fixated",
-  "marked",
-  "spread",
-  "deadeye",
-  "primed",
-  "dregs"
+  "opportunist",
+  "dregs",
+  "steady",
+  "pent_up",
+  "chill",
+  "marked"
  ],
  "freezer_ion": [
-  "backfire",
-  "marked",
-  "primed",
-  "chill",
-  "anvil",
-  "dregs",
-  "pent_up"
- ],
- "freezer_napalm": [
-  "spread",
-  "marked",
-  "toxic",
   "fixated",
   "backfire",
-  "chill",
+  "overkill",
+  "anvil",
+  "dregs",
+  "steady",
+  "primed"
+ ],
+ "freezer_napalm": [
+  "overkill",
+  "fixated",
+  "backfire",
+  "primed",
+  "toxic",
+  "marked",
   "steady"
  ],
  "glacier_napalm": [
   "fixated",
   "backfire",
-  "marked",
-  "steady",
+  "volatile",
+  "overkill",
   "primed",
-  "pent_up",
-  "deadeye"
+  "toxic",
+  "marked"
  ],
  "glacier_thermite": [
   "fixated",
   "backfire",
-  "marked",
   "primed",
-  "steady",
-  "pent_up",
-  "chill"
+  "marked",
+  "volatile",
+  "overkill",
+  "toxic"
  ],
  "slow_cooker_lard": [
-  "marked",
-  "backfire",
   "fixated",
-  "steady",
-  "deadeye",
   "primed",
-  "chill"
+  "overkill",
+  "backfire",
+  "volatile",
+  "marked",
+  "toxic"
  ],
  "slow_cooker_thermite": [
   "fixated",
-  "marked",
-  "backfire",
-  "steady",
+  "overkill",
   "primed",
-  "pent_up",
-  "chill"
+  "volatile",
+  "backfire",
+  "marked",
+  "toxic"
  ],
  "bandolier_napalm": [
   "spread",
   "toxic",
-  "fixated",
-  "cull",
-  "deadeye",
-  "overkill",
-  "chill"
+  "marked",
+  "opportunist",
+  "volatile",
+  "chill",
+  "overkill"
  ],
  "bandolier_thermite": [
-  "spread",
-  "chill",
-  "overkill",
   "fixated",
-  "cull",
-  "deadeye",
-  "toxic"
+  "marked",
+  "volatile",
+  "overkill",
+  "spread",
+  "dregs",
+  "backfire"
  ],
  "last_call_fryer": [
   "spread",
-  "overkill",
-  "toxic",
   "opportunist",
-  "dregs",
   "marked",
-  "fixated"
+  "overkill",
+  "volatile",
+  "toxic",
+  "chill"
  ],
  "last_call_rad": [
-  "deadeye",
-  "dregs",
-  "spread",
-  "pent_up",
+  "marked",
+  "volatile",
   "overkill",
-  "cull",
-  "fixated"
+  "deadeye",
+  "spread",
+  "backfire",
+  "opportunist"
  ],
  "moonshine_run_lard": [
   "spread",
-  "cull",
+  "volatile",
   "opportunist",
-  "overkill",
   "marked",
-  "fixated",
-  "chill"
+  "chill",
+  "overkill",
+  "steady"
  ],
  "moonshine_run_rad": [
-  "deadeye",
-  "overkill",
+  "volatile",
   "chill",
-  "spread",
-  "toxic",
-  "fixated",
-  "cull"
+  "marked",
+  "pent_up",
+  "overkill",
+  "opportunist",
+  "spread"
  ],
  "potluck_fryer": [
+  "volatile",
   "spread",
-  "deadeye",
-  "opportunist",
-  "cull",
-  "fixated",
-  "primed",
-  "marked"
+  "chill",
+  "marked",
+  "overkill",
+  "toxic",
+  "deadeye"
  ],
  "potluck_hooch": [
   "spread",
   "chill",
-  "fixated",
+  "marked",
+  "volatile",
+  "opportunist",
   "overkill",
-  "cull",
-  "toxic",
-  "opportunist"
+  "toxic"
  ],
  "test_kitchen_fryer": [
-  "spread",
-  "fixated",
+  "pent_up",
+  "volatile",
+  "primed",
   "toxic",
-  "overkill",
-  "opportunist",
-  "cull",
-  "primed"
+  "chill",
+  "marked",
+  "overkill"
  ],
  "test_kitchen_rad": [
+  "volatile",
   "spread",
   "chill",
+  "opportunist",
+  "primed",
   "cull",
-  "fixated",
-  "overkill",
-  "toxic",
-  "primed"
+  "dregs"
  ]
 }

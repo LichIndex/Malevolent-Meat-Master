@@ -102,6 +102,6 @@ func _ready() -> void:
 	print("\nv0.9.72 checks: %d passed, %d failed" % [passed, failed])
 	get_tree().quit(1 if failed > 0 else 0)
 
-const LO5 := 29.0          # (v0.9.88: flown again under today's rules: even bosses, the places levelled)
-const HI5 := 41.5
-const MEAN5 := 33.87          # (v0.9.90: Boiler Room Hooch's new kit, 34.4 for 29.3)
+const LO5 := 29.5          # (v0.9.88: flown again under today's rules: even bosses, the places levelled)
+const HI5 := 37.2
+const MEAN5 := 33.2          # (v0.9.90: Boiler Room Hooch's new kit, 34.4 for 29.3)

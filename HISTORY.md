@@ -2,6 +2,92 @@
 
 Every release before the ten in README.md, newest first.
 
+## What's new in v0.9.86 (the score)
+
+Section C of the One Build survey, built on lab flights of finished, fully mutated kits (E2 of the Issues
+Survey). One number for a whole kit, in threat levels, in place of the sheet's "power".
+
+- **A kit holds threat N.** The Loadout tab shows it under the kit's numbers, for the place picked on the
+  Map, with where the Shoggoth was last forced home with that build there: "31.8 (flown here: lasted to
+  33.5)", or "(not flown here yet)".
+- **A part shows +0.4 or -1.2**: what wearing it in place of the part in its slot does to that number. It
+  was a share of the sheet's power (+12%), which could not see a set, a keystone, an exotic or a mutation.
+- **What it is.** The sheet's power times what the sheet cannot see. A mutation, a keystone and an exotic
+  count for what the lab found them worth inside a build: the same kit with it and without. A set counts by
+  how many pieces are worn.
+- **The scale.** The line from power to threat is the one the game has had since v0.7.0, so a kit with no
+  set, keystone, exotic or mutation reads as it always did up to threat 18 (a starter gun: about 6). Deep, the number is
+  where the Shoggoth is forced home, not where the pig would die: the two part ways from threat 18 and are
+  6.4 levels apart from 28 on.
+- **Your truck moves it.** The lab's pig has no legacy hit points and no feast and flew each build at its
+  set's home. Each time the Shoggoth is forced home, the place's number moves a third of the way to what
+  that mark says (all the way the first time, 15 levels at most); a place with no mark of its own takes the
+  others' middle. A part's +0.4 does not change with it. The save keeps it.
+- **What goes by it:** the list's rows; EQUIP BEST when no build is marked MINE; the loot filter's MY KIT IS
+  STRONGER WITH IT and BEATS WHAT I WEAR; the stash trim (of the lowest parts by tier, quality and temper,
+  the ones that do least for the kit go first); the truck's AUTO call; where the 8-Ball starts a build the
+  Shoggoth has not flown.
+- **IMPROVE AND SWAP** uses it in two places only. Of two copies of a piece at the same level, the one the
+  kit holds more with goes on. A build's piece that is behind in level goes on as it is when the kit holds
+  more with it (a set's next bonus, say); otherwise it is raised to match or waits, as in v0.9.84.
+- **A build the Shoggoth has not flown starts three minutes of threat (6 levels) under the number**, as a
+  flown build starts under its mark. COMFORT too. Before, it started at the sheet's own figure, which read
+  low enough to be its own margin (a kit that reaches 45 read 21.6).
+- An instruction's ONLY WHEN KIT POWER still reads the sheet's power, so a number you set means what it did.
+- MOST POWER and BEST FOR THE PLACE: the code behind them is gone (the picker went in v0.9.81).
+- The run log's score line and the career log add "set and effects x1.85".
+
+### The lab flights
+
+All 36 Showroom builds as finished kits: five set pieces, the keystone and the exotic, T5, Malevolent, the
+half-step, temper +10, top rolls, flown from threat 20 to the pig's death with bosses on, two seeds each.
+
+| Stage | Flights | What it flew |
+|---|---|---|
+| Finished, no mutations | 72 | the base |
+| One mutation | 1,152 | each of the 16 alone on every build |
+| Seven mutations | 72 | each build's best seven, one a slot |
+| Layers | 360 | the full kit without its set, with three pieces, with four, without the keystone, without the exotic |
+| Ladder | 216 | T5 plain, T4 Infested, T3 Mutated |
+| The Shoggoth | 108 | three runs in a row with its memory kept, where the 8-Ball would start them |
+| A late start | 72 | started ten under where it died |
+
+- **Finished kits die at threat 33.4 with no mutations and 36.6 with seven** (mean of 36). Best: Walk-In
+  Freezer Tar Pit 41.5. Weakest: Bandolier Thermite 28.0, Nutcracker Thermite 28.1, Boiler Room Hooch 28.6,
+  Bandolier Napalm 29.9, Last Call Rad 32.3.
+- **Mutations, one worn alone, in threat levels:** Fixated +1.0, Spreading +0.7, Chilling +0.6, Marked +0.6,
+  Dregs +0.3, Overkill +0.3, Deadeye +0.2, Culling +0.2, Toxic +0.2, Opportunist +0.1, Backfire +0.1,
+  Primed +0.1, Pent-Up +0.1, Volatile +0.1, Anvil 0.0, Steady Aim -0.1. Each average is good to
+  about 0.2 either way, so only the first five are clearly more than nothing. Anvil was flown without the Fixated it needs.
+- **Keystones** (the same kit with and without): Gatling Drum +4.0, Fever Grip +2.5, Flashpoint +2.4, Can
+  Opener +1.7, Reaction Chamber +0.3, Double Distill +0.1, **Feeding Frenzy 0.0** on all three of its builds.
+- **Exotics** run from Jelly Sieve +12.6 and Batter Mitt +6.3 to Forge-Heart Crown 0.0 and Half-Life Throat
+  -0.5. The guide has all twenty, and every set at three, four and five pieces.
+- **The Shoggoth is forced home 6.4 levels under where the pig dies** (the median of 36 builds); the number
+  is on that scale, the scale its marks are on.
+- **Starting ten under its death instead of at 20 gets a kit 0.6 deeper.** Where a run starts hardly matters.
+- These tables are the input to the balance work that comes next. Nothing was rebalanced here.
+
+### How good the number is
+
+- **The number is off by 2.4 threat levels on the Showroom's finished builds and 3.4 on a build the lab has
+  not flown** (root mean square; a line of the sheet's power alone: 3.8). Most kits die at a boss, and bosses
+  come every five levels, so where a kit dies moves in steps.
+- **A set's weight carries its builds' strength.** A build is its set, and the fit cannot tell "Oven Mitts
+  pieces are strong" from "Oven Mitts builds are strong". It tells a Showroom build's level well and one
+  more piece's worth roughly: Oven Mitts' five pieces count for 12.3 levels where the lab measured 10.9
+  inside the build, Nutcracker's for 1.5 where it measured 2.8.
+- **A mutation that measured under nothing counts as nothing** (Culling, Overkill, Primed in the fit).
+- **It does not know how you play.** The lab's pilot fires in short bursts and never overheats.
+- **It has to be fitted again after any balance change:** `python3 tools/balance/score0986.py fit` from the
+  flights, about an hour and a half of flying on this machine for all of them.
+- The lab flew a truck with no legacy bonuses and no feast. On your truck the number starts from that and
+  moves with the Shoggoth's marks; I have not seen it against your save.
+
+**Tests:** `tests/v0986_test` (42 checks); the suite's 125 tests pass (six older tests say the new start
+rule, scale and wording). The deep unattended run passes: 30 game minutes, 19 runs, deepest threat 43, no frame of a
+second or more (the slowest 0.48 s, a run coming home).
+
 ## What's new in v0.9.85 (the meat pile)
 
 A fix found while looking into whether the meat pile can ever sell. Nothing about what meat is worth, what is
