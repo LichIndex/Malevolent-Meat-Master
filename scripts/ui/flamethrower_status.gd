@@ -34,6 +34,15 @@ func _ready() -> void:
 		open()                       # run on its own (F6 in the editor)
 	close_button.pressed.connect(close)
 	UITheme.wire_buttons(self)
+	# v0.9.97: the three columns share the width. A long value in CORE STATS (the Emporium's lines, on one line)
+	# made that column as wide as its text and left EFFECTS & SETS a strip a word wide on a maximized window.
+	var stats_col := core_grid.get_parent() as Control
+	var fx_col := effect_text.get_parent().get_parent() as Control
+	stats_col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	stats_col.size_flags_stretch_ratio = 1.0
+	fx_col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	fx_col.size_flags_stretch_ratio = 1.15
+	fx_col.custom_minimum_size.x = 340
 
 
 ## Shows the sheet. Pass a run's loadout to show exactly what that run uses;
@@ -273,6 +282,8 @@ func _stat(label_text: String, value: String, color: Color = UITheme.TEXT, note 
 	core_grid.add_child(v)
 	var val := UITheme.label(value, UITheme.SIZE_SMALL, color)
 	val.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	val.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART      # v0.9.97: a long value wraps in its column
+	val.custom_minimum_size.x = 150
 	v.add_child(val)
 	if note != "":
 		var nl := UITheme.label(note, 10, UITheme.TEXT_DIM)

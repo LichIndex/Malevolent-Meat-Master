@@ -138,17 +138,27 @@ static func _milestones(L: PackedStringArray) -> void:
 			L.append("  %-34s %8s · run %-4d · %s" % [String(m.get("name", k)), DebugLog.dur(float(m.get("pt", 0))), int(m.get("runs", 0)), _date(float(m.get("t", 0)))])
 
 
+## v0.9.97: the named materials a run banked (the journal's "named": {id: n}). The column counted parts kept and
+## salvaged by the loot filter, which went in v0.9.86.
+static func _named_n(d: Dictionary) -> int:
+	var n := 0
+	var nm = d.get("named", {})
+	if nm is Dictionary:
+		for k in nm:
+			n += int(nm[k])
+	return n
+
+
 static func _runs(L: PackedStringArray, runs: Array) -> void:
 	L.append("RUNS (%d in the journal)" % runs.size())
 	if runs.is_empty():
 		L.append("  none yet")
 		return
 	L.append("  %-5s %-11s %-7s %-12s %-4s %-10s %-6s %-6s %-6s %-9s %-8s %-5s %-6s %-7s %-10s %-4s" % ["run", "date", "played", "destination", "dial", "result", "threat", "time",
-		"kills", "peak DPS", "power", "holds", "parts", "cuts", "Sprinkles", "best"])
+		"kills", "peak DPS", "power", "holds", "named", "cuts", "Sprinkles", "best"])
 	for e in runs:
 		var d: Dictionary = e["d"]
-		var salv: Array = d.get("salv", [])
-		var res := "out" if bool(d.get("x", false)) else "died"
+		var res := "out" if bool(d.get("x", false)) else ("left" if bool(d.get("ab", false)) else "died")      # v0.9.97: a run you walked out of
 		if bool(d.get("g", false)):
 			res += " G"
 		if float(d.get("rc", 0.0)) > 0.0:
@@ -156,8 +166,8 @@ static func _runs(L: PackedStringArray, runs: Array) -> void:
 		L.append("  %-5d %-11s %-7s %-12s %-4d %-10s %-6.1f %-6s %-6d %-9s %-8s %-5.1f %-6s %-7d %-10s %-4d" % [int(d.get("n", 0)), _date(float(e["t"])).substr(5, 11),
 			DebugLog.dur(float(e.get("pt", 0))), String(d.get("dest", "?")).left(12), int(d.get("dial", 0)), res, float(d.get("th", 0.0)), DebugLog.dur(float(d.get("s", 0))),
 			int(d.get("kl", 0)), UITheme.grouped(int(d.get("pk", 0))), UITheme.grouped(int(d.get("pw", 0))), float(d.get("hold", 0.0)),
-			"%d/%d" % [salv.size(), int(d.get("filt", 0))], int(d.get("cuts", 0)), UITheme.grouped(int(d.get("cash", 0))), int(d.get("best", 0))])
-	L.append("  (parts = kept/salvaged by the loot filter; power and holds = the crew model's kit power and the threat it should hold there; G = Gauntlet; S80 = the Shoggoth drove 80% of it)")
+			str(_named_n(d)), int(d.get("cuts", 0)), UITheme.grouped(int(d.get("cash", 0))), int(d.get("best", 0))])
+	L.append("  (named = named materials banked; left = a run walked out of, counted with the deaths; power and holds = the crew model's kit power and the threat it should hold there; G = Gauntlet; S80 = the Shoggoth drove 80% of it)")
 	# v0.9.71: each run's meter
 	L.append("  damage by run (whole run | on bosses):")
 	for e in runs:
@@ -197,8 +207,7 @@ static func _hours(L: PackedStringArray, runs: Array, J: Array) -> void:
 		hours[h]["out"] += 1 if bool(d.get("x", false)) else 0
 		hours[h]["best"] = maxf(float(hours[h]["best"]), float(d.get("th", 0.0)))
 		hours[h]["kills"] += int(d.get("kl", 0))
-		hours[h]["kept"] += (d.get("salv", []) as Array).size()
-		hours[h]["filt"] += int(d.get("filt", 0))
+		hours[h]["kept"] += _named_n(d)
 		hours[h]["cash"] = int(d.get("cash", 0))
 		hours[h]["dps"] = int(d.get("pk", 0))
 	for e in J:
@@ -209,11 +218,11 @@ static func _hours(L: PackedStringArray, runs: Array, J: Array) -> void:
 			hours[h]["sales"] = int(e["d"].get("sales", 0))
 	var keys := hours.keys()
 	keys.sort()
-	L.append("  %-5s %-5s %-9s %-11s %-8s %-11s %-10s %-12s %-12s" % ["hour", "runs", "extracted", "best threat", "kills", "parts kept", "salvaged", "Sprinkles", "peak DPS"])
+	L.append("  %-5s %-5s %-9s %-11s %-8s %-11s %-12s %-12s" % ["hour", "runs", "extracted", "best threat", "kills", "named mats", "Sprinkles", "peak DPS"])
 	for h in keys:
 		var x: Dictionary = hours[h]
-		L.append("  %-5d %-5d %-9d %-11.1f %-8d %-11d %-10d %-12s %-12s" % [int(h) + 1, int(x["runs"]), int(x["out"]), float(x["best"]), int(x["kills"]), int(x["kept"]),
-			int(x["filt"]), UITheme.grouped(int(x["cash"])), UITheme.grouped(int(x["dps"]))])
+		L.append("  %-5d %-5d %-9d %-11.1f %-8d %-11d %-12s %-12s" % [int(h) + 1, int(x["runs"]), int(x["out"]), float(x["best"]), int(x["kills"]), int(x["kept"]),
+			UITheme.grouped(int(x["cash"])), UITheme.grouped(int(x["dps"]))])
 
 
 static func _trips(L: PackedStringArray, trips: Array) -> void:
@@ -399,9 +408,9 @@ static func _timeline(L: PackedStringArray, J: Array) -> void:
 			var d: Dictionary = e["d"]
 			match c:
 				"RUN":
-					msg = "run %d at %s: %s at threat %.1f after %s, %d kills, peak DPS %s, %d parts kept, %d salvaged, %d cuts" % [int(d.get("n", 0)), d.get("dest", "?"),
-						"extracted" if bool(d.get("x", false)) else "died", float(d.get("th", 0.0)), DebugLog.dur(float(d.get("s", 0))), int(d.get("kl", 0)),
-						UITheme.grouped(int(d.get("pk", 0))), (d.get("salv", []) as Array).size(), int(d.get("filt", 0)), int(d.get("cuts", 0))]
+					msg = "run %d at %s: %s at threat %.1f after %s, %d kills, peak DPS %s, %d named materials, %d cuts" % [int(d.get("n", 0)), d.get("dest", "?"),
+						"extracted" if bool(d.get("x", false)) else ("walked out" if bool(d.get("ab", false)) else "died"), float(d.get("th", 0.0)), DebugLog.dur(float(d.get("s", 0))), int(d.get("kl", 0)),
+						UITheme.grouped(int(d.get("pk", 0))), _named_n(d), int(d.get("cuts", 0))]
 				"ECON":
 					msg = "Sprinkles %s, sales %s, stash %d, best %d, mats %s, shards %d, mutagen %d, meat %d/%d/%d/%d, stills %s" % [UITheme.grouped(int(d.get("cash", 0))),
 						UITheme.grouped(int(d.get("sales", 0))), int(d.get("stash", 0)), int(d.get("best", 0)), str(d.get("mats", {})), int(d.get("shards", 0)),

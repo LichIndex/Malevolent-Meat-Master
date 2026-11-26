@@ -353,8 +353,8 @@ func econ(tag := "ECON") -> void:
 		crew.append("%s %s" % [e["name"], G.crew_status(e)])
 	var fps := ", fps %d" % Engine.get_frames_per_second() if Engine.get_frames_drawn() > 120 else ""
 	# (v0.9.84: Shards and Mutagen went away in v0.9.26 and were still printed here, always 0)
-	event(tag, "Sprinkles %s (sales +%s since last), meat raw %d / sauced %d / smoker %d / counter %d, %s, stash %d, crew [%s]%s" % [
-		UITheme.grouped(int(G.cash)), UITheme.grouped(since), G.raw_count(), G.sauced_count(), G.smoker_count(), G.cooked_count(),
+	event(tag, "Sprinkles %s (sales %s since last), meat raw %d / sauced %d / smoker %d / counter %d, %s, stash %d, crew [%s]%s" % [
+		UITheme.grouped(int(G.cash)), ("+" if since >= 0 else "") + UITheme.grouped(since), G.raw_count(), G.sauced_count(), G.smoker_count(), G.cooked_count(),
 		", ".join(PackedStringArray(mats)), G.stash.size(), ", ".join(PackedStringArray(crew)), fps])
 
 

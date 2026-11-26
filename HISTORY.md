@@ -2,6 +2,71 @@
 
 Every release before the ten in README.md, newest first.
 
+## What's new in v0.9.87 (radiance cascades)
+
+F8 of the Issues Survey: the fire's light by radiance cascades proper (LIVE ULTRA). Nothing about damage,
+range or the cone changes. And the score is fitted again, on six seeds.
+
+- **How it works.** Near a spot, light from a few directions is enough, and spots must be close together;
+  far from it, many directions are needed and spots can be far apart. So the light is kept in four
+  cascades. The lowest has a probe every 4 pixels with 4 directions and looks 6 pixels out. Each one above
+  has a quarter of the probes, four times the directions, and looks four times further: 16 directions to 30
+  pixels, 64 to 126, 256 to 510. Every cascade is about the same size (640 x 360). They are worked out from the
+  top down, and each ray that gets through its own stretch takes what lies beyond from the cascade above.
+- **What changes on the screen:**
+  - The light reaches 510 pixels and fades smoothly. It stopped at 240.
+  - It is worked out every 4 pixels. It was every 8.
+  - No grain. The twelve rays were turned by a random angle at each spot and then blurred to hide it; the
+    cascades have nothing to hide, and that blur pass is gone.
+  - A mutant's shadow has a soft edge and runs as far as the light does.
+  - A mutant is lit like the ground it stands on (the two lowest cascades see out of a body). It was a
+    darker spot.
+  - Near the flame the light is a little lower than before and follows the flame's shape; further out it
+    is higher. At 100 pixels from the flame it is level with the old light, at 200 about twice it.
+- **Checked against a plain march.** The fire probe saves the scene the cascades trace and their result;
+  `tools/fire/rc_check.py` marches 256 rays from every fourth probe through the same scene, half a cell at
+  a time, by the same rules. The cascades' light is off by 6.5% (root mean square), correlation 0.9990,
+  108% of the march's light in total (with half again as many steps along each ray: 4.4% and 104%; the
+  game ships the fewer).
+- **Cost.** The scene and the two near cascades are worked out every frame, the two far ones every other
+  frame, turn about. With nothing burning for three seconds none are. On a software
+  renderer LIVE ULTRA took about 16% longer a frame than with the old light (255 ms against 220; with no
+  far light at all, 195). So the cascades cost about two and a half times what the twelve rays did.
+  **Frame cost on a real graphics chip is not measured**, as with every fire change since v0.9.82.
+- **Not judged in motion.** Tuned on stills, like the light before it.
+- `FireSim.RC = 0` is v0.9.84's light, untouched. The cascades need `FireSim.SHADOW` on. The probe takes
+  `rc=`, `rcc=` (cascades), `rcgain=`, `rcfade=`, `rct0=`, `rcevery=` and `rcdump=`.
+
+### The score, fitted again on six seeds
+
+Found while measuring balance (nothing is rebalanced here; the Balance Survey asks first).
+
+- **A seed is the draw.** It fixes which mutators land when and which mutant each boss is, for every build
+  alike. v0.9.86's flights had two seeds, so a build's number carried its home's luck with two draws.
+- **And the draw is big.** A boss is one of the place's mutants grown huge, and its size follows that
+  mutant: on six seeds the first boss (threat 25) had from 366 thousand to 81 million pools. The same
+  finished kit stops over 5.5 threat levels from its lowest seed to its highest on average (Bandolier Napalm
+  29.4 to 46.0, Hot Plate Napalm 38.2 to 54.2).
+- **A correction to v0.9.86's notes.** They named Bandolier Napalm among the four weakest builds (29.9).
+  On six seeds it holds 34.9. The bottom three are Bandolier Thermite (29.0), Boiler Room Hooch (29.9) and
+  Nutcracker Thermite (30.1).
+- **The new fit:** 2,880 flights (four more seeds of the finished kits, bare and mutated, and of the
+  layers). One flight of a finished Showroom build is off by 2.8 levels, most of it the draw; a build's
+  six-seed mean is off by 1.7; a build the lab has not flown, 3.7. The two-seed fit read 2.4 because it had
+  only two draws to be wrong about.
+- The guide's tables of what the lab measured (keystones, sets, exotics) are six-seed figures now:
+  Feeding Frenzy +0.2, Gatling Drum +3.7, Jelly Sieve +16.4, Bandolier's five pieces +4.7 (it read +1.5).
+- **Two lab knobs, off in the game** (`Balance.BOSS_EVEN`, `Balance.MUTATOR_MAX`): a boss the same size
+  whatever mutant it is drawn as, and a mutator landing at most n times a run. They exist so the survey's
+  proposals could be flown before being asked; nothing in the game sets them.
+- `tools/balance/bal0987.py` is the balance measuring (the ten open items); its results and the report are
+  in the project (`balance-report-v0987`).
+
+**Tests:** `tests/v0987_test` (31 checks); the suite's 126 tests pass (`tests/v0983_test` now checks the old
+light behind `FireSim.RC = 0`). The deep unattended run passes: 30 game minutes, 22 runs, deepest threat 39, no
+frame of a second or more (the slowest 0.6 s, a run coming home). It runs without a screen, so the fire's
+cost is not in it.
+
 ## What's new in v0.9.86 (the score)
 
 Section C of the One Build survey, built on lab flights of finished, fully mutated kits (E2 of the Issues

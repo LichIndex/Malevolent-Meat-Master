@@ -11,7 +11,7 @@ signal wallet_changed                # v0.8.3: only amounts changed (Sprinkles, 
 signal notify(text: String, color: Color)
 signal cat_fived(res: Dictionary)          # v0.9.7: the High-Five Machine high-fived a cat
 
-const SAVE_PATH := "user://meatmaster_v0996_save.json"
+const SAVE_PATH := "user://meatmaster_v0997_save.json"
 ## v0.7.10: three save slots. Slot 1 is SAVE_PATH; slots 2 and 3 add "_2" and "_3" before ".json"
 ## (slot_path). The slot last played is remembered in Settings (save_slot).
 const SLOT_COUNT := 3
@@ -300,18 +300,23 @@ func _hands_work(delta: float) -> void:
 	if _tick_timer >= 1.0:
 		_tick_timer = 0.0
 		advance_time()
-	if overseer_on():                      # v0.7.12: the Overseer (runs too: what it buys counts from the next run)
-		_overseer_t += delta
-		if _overseer_t >= Balance.OVERSEER_EVERY:
-			_overseer_t = 0.0
-			overseer_buy()
 	if (saving_for > 0 or not hold_mats.is_empty()) and (eightball.is_empty() or not (eightball_on() or bool(eightball.get("crew_farm", false)))):
 		hands_floor_reset()                # v0.9.38
+	# v0.9.97: the 8-Ball's hands before the Overseer. A run's meat is paid for when it is banked, and the Overseer,
+	# buying every four seconds, spent that down to THE HANDS KEEP a second later; the hands, at work every five,
+	# came after it and found nothing over the floor (a playtest: 50 runs and ◆1.4 million through the Overseer
+	# while a ◆3,200 tier step for MY BUILD waited two hours). Banking makes the hands' turn due and the Overseer's
+	# four seconds start again (_bank_run), and here the hands are asked first.
 	if not eightball.is_empty() and (eightball_on() or bool(eightball.get("crew_farm", false))) and not in_run:
 		_goals_t += delta                  # v0.8.4: buy, craft and deliver for the goals now and then
 		if _goals_t >= 5.0:
 			_goals_t = 0.0
 			goals_tick()
+	if overseer_on():                      # v0.7.12: the Overseer (runs too: what it buys counts from the next run)
+		_overseer_t += delta
+		if _overseer_t >= Balance.OVERSEER_EVERY:
+			_overseer_t = 0.0
+			overseer_buy()
 	if not eightball.is_empty() and bool(eightball.get("crew_farm", false)):   # v0.8.1: the 8-Ball sends idle cats
 		_crew_send_t += delta
 		if _crew_send_t >= 5.0:
@@ -581,6 +586,7 @@ func _set_aside(path: String) -> String:
 ## Saves from earlier versions, newest first: label, user folder, file, save version.
 ## Each version keeps its own user folder, so playing one never touches another.
 const OLD_SAVES := [
+	["v0.9.96", "MalevolentMeatMaster_v0996", "meatmaster_v0996_save.json", 3, 3],
 	["v0.9.95", "MalevolentMeatMaster_v0995", "meatmaster_v0995_save.json", 3, 3],
 	["v0.9.94", "MalevolentMeatMaster_v0994", "meatmaster_v0994_save.json", 3, 3],
 	["v0.9.93", "MalevolentMeatMaster_v0993", "meatmaster_v0993_save.json", 3, 3],
@@ -5410,13 +5416,13 @@ func _raise_do(it: Dictionary, st: Dictionary) -> String:
 		"half":
 			return ("%s: the half-step" % item_name(it)) if forge_plus(uid) else ""
 		"qual":
-			return ("%s to %s" % [item_name(it), String(ItemDB.QUALITIES[int(it["quality"])]["name"])]) if upgrade_quality(uid) else ""
+			return ("%s to %s" % [item_short_name(it), String(ItemDB.QUALITIES[int(it["quality"])]["name"])]) if upgrade_quality(uid) else ""      # (v0.9.97: it read "Mutated X to Mutated")
 		"reroll":
 			return ("%s: an affix rerolled" % item_name(it)) if reroll_affix(uid, int(st["i"])) else ""
 		"opt":
 			return ("%s: a roll raised" % item_name(it)) if optimize(uid, int(st["i"])) else ""
 		"temper":
-			return ("%s +%d" % [item_name(it), temper_level(it)]) if temper(uid) else ""
+			return item_name(it) if temper(uid) else ""      # (v0.9.97: the name carries the level: it read "X +1 +1")
 	return ""
 
 
@@ -7983,6 +7989,8 @@ func overseer_options() -> Array:
 					empty = i
 				continue
 			var nm := String(FuelDB.FUELS[p["fuel"]]["still"])
+			if not overseer_wants_fuel(String(p["fuel"])):       # v0.9.97: a fuel MY BUILD does not burn waits
+				continue
 			if int(p["level"]) < Balance.STILL_MAX_LEVEL:
 				out.append({"cat": "stills", "label": "%s level %d" % [nm, int(p["level"]) + 1], "cost": still_upgrade_cost(i), "act": upgrade_still.bind(i)})
 			if int(p["tank_level"]) < Balance.TANK_LEVEL_MAX:
@@ -7992,9 +8000,14 @@ func overseer_options() -> Array:
 				if a != null and int(a["lvl"]) < Balance.ATTACHMENT_MAX_LEVEL:
 					out.append({"cat": "stills", "label": "%s %s level %d" % [nm, FuelDB.ATTACHMENTS[a["id"]]["name"], int(a["lvl"]) + 1],
 						"cost": attachment_cost(a["id"], int(a["lvl"])), "act": upgrade_attachment.bind(i, sub)})
+				# v0.9.97: it fits an empty fuel regen slot itself (there is one thing to fit there). A tuning slot
+				# is yours to choose; it raises what you fitted.
+				elif a == null and FuelDB.SUBSLOT_KINDS[sub] == "regen" and subslot_open(i, sub):
+					out.append({"cat": "stills", "label": "%s %s (regen slot %d)" % [nm, FuelDB.ATTACHMENTS[OVERSEER_REGEN]["name"], sub + 1],
+						"cost": attachment_cost(OVERSEER_REGEN, 0), "act": set_attachment.bind(i, sub, OVERSEER_REGEN)})
 		if empty >= 0:
 			for fid in FuelDB.ORDER:
-				if still_blueprints.has(fid) and not fuel_built(fid):
+				if still_blueprints.has(fid) and not fuel_built(fid) and overseer_wants_fuel(fid):
 					out.append({"cat": "stills", "label": "build the %s" % FuelDB.FUELS[fid]["still"], "cost": build_still_cost(fid), "act": build_still.bind(empty, fid)})
 		var ex := expansion_cost()
 		if not ex.is_empty():
@@ -8015,6 +8028,22 @@ func overseer_options() -> Array:
 			return ia < ib
 		return int(a["cost"].get("cash", 0)) < int(b["cost"].get("cash", 0)))
 	return out
+
+
+const OVERSEER_REGEN := "drip_feeder"       # v0.9.97: what the Overseer fits in a still's fuel regen slots
+
+
+## v0.9.97: does the Overseer spend on this fuel's still? While MY BUILD is not finished, only on the fuels it
+## burns (a playtest: ◆146,000 on the stills and tanks of three fuels the build never loaded, while the build
+## waited for Sprinkles). With no build of yours, or once it is finished, on every fuel as before.
+func overseer_wants_fuel(fuel: String) -> bool:
+	var ad := my_build()
+	if ad.is_empty() or _owner > 0:
+		return true
+	var fuels: Array = ad.get("fuels", [])
+	if fuels.is_empty() or fuels.has(fuel):
+		return true
+	return my_build_finished()
 
 
 ## v0.9.38: the order the Overseer works its groups in (every group, the saved order first).
@@ -9236,6 +9265,8 @@ func bank_run(result: Dictionary) -> void:
 	memo_begin()                                 # v0.9.84: one scope for the whole way home (a change still empties it)
 	_bank_run(result)
 	memo_end()
+	_goals_t = 5.0                               # v0.9.97: the haul is in: the hands' turn first, then the Overseer's
+	_overseer_t = 0.0
 
 
 func _bank_run(result: Dictionary) -> void:
@@ -9840,6 +9871,12 @@ func _cat_reward(coat: String, pick: String, mult: float) -> Dictionary:
 	cats_met[coat] = int(cats_met.get(coat, 0)) + 1
 	var res := {"coat": coat}
 	res.merge(_cat_pay(_cat_roll(coat, pick if pick in WorldDB.CAT_CHOICES or pick == "" else pick), mult, pick))
+	# v0.9.97: while the time away is caught up the high fives are counted, not each written to the log and the
+	# journal and signalled to the panels (39 hours away were 32,870 of them, and 2 minutes 18 seconds of a
+	# window standing still)
+	if _catching_up:
+		_away_fives += 1
+		return res
 	_note("CAT", "high five %s: %s" % [coat, res.get("text", "")])
 	if String(res.get("kind", "")) in ["part", "keystone"]:
 		_commit()
@@ -10611,7 +10648,8 @@ func crew_report_brief(rep: Dictionary) -> String:
 ## v0.7.1: a cat's kit in one line for the debug log.
 ## v0.9.29: what makes the cat, for the debug log (cats wear no parts).
 func _crew_kit_text(e: Dictionary) -> String:
-	return "%s, %s, training %d" % [String(e.get("coat", "")), String(e.get("trait", "")), int(upgrades.get("crew", 0))]
+	var tr := String(e.get("trait", ""))
+	return "%s, %straining %d" % [String(e.get("coat", "")), (tr + ", ") if tr != "" else "", int(upgrades.get("crew", 0))]
 
 
 ## v0.7.1: what a save holds, in one line for the debug log.
@@ -11071,7 +11109,7 @@ func _journal_run(r: Dictionary) -> void:
 	for p in lo["tanks"]:
 		tanks_txt.append(String(p["name"]))
 	var d := {"n": int(stats["runs"]), "dest": dest, "dial": int(r.get("dial", 0)), "g": bool(r.get("gauntlet", false)),
-		"x": bool(r.get("extracted", false)), "th": snappedf(float(r.get("threat_f", r.get("threat", 0))), 0.1), "s": int(r.get("time", 0.0)),
+		"x": bool(r.get("extracted", false)), "ab": not bool(r.get("extracted", false)) and int(r.get("hp_left", 0)) > 0, "th": snappedf(float(r.get("threat_f", r.get("threat", 0))), 0.1), "s": int(r.get("time", 0.0)),
 		"kl": int(r.get("kills", 0)), "el": int(r.get("elites", 0)), "hp": int(r.get("hp_left", -1)), "cuts": int(r.get("raw_count", 0)),
 		"named": r.get("named_banked", r.get("named", {})), "mats": r.get("mats", {}),      # (v0.9.89: the named materials banked; "salv" and "filt" were the parts kept and scrapped) "mut": int(r.get("mutagen", 0)), "bp": String(r.get("blueprint", "")),
 		"muts": r.get("mutators", []), "pk": int(lo["peak_dps"]), "pw": int(kf["power"]), "hold": snappedf(hold_for_power(float(kf["power"]), dest), 0.1),
@@ -11149,6 +11187,11 @@ func _check_milestones(pre := false) -> void:
 
 
 # ======================================================================= real time
+const CATCH_UP_FROM := 120.0           # v0.9.97: seconds since the last tick from which it is time away being caught up
+var _catching_up := false
+var _away_fives := 0
+
+
 func advance_time() -> void:
 	var t := now()
 	var dt := t - last_tick
@@ -11160,12 +11203,20 @@ func advance_time() -> void:
 	_crew_back = 0
 	var remaining := dt
 	var clock := last_tick
+	_catching_up = dt > CATCH_UP_FROM
+	_away_fives = 0
+	var cat_cash0 := int(stats.get("cat_cash", 0))
 	while remaining > 0.0:
 		var step := minf(remaining, 300.0)
 		clock += step
 		_tick_systems(step, clock)
 		remaining -= step
 	last_tick = t
+	if _catching_up:
+		_catching_up = false
+		if _away_fives > 0:
+			_note("CAT", "%d high fives by the High-Five Machine while you were away: +%s and materials" % [_away_fives, UITheme.money(int(stats.get("cat_cash", 0)) - cat_cash0)])
+			notify.emit("The High-Five Machine high-fived %s cats while you were away: +%s" % [UITheme.grouped(_away_fives), UITheme.money(int(stats.get("cat_cash", 0)) - cat_cash0)], UITheme.GOOD)
 	if _smoked_cuts > 0:
 		notify.emit("Smoker: %d cuts smoked and onto the counter" % _smoked_cuts, UITheme.GOOD)
 	if _crew_back > 0:
@@ -11260,7 +11311,8 @@ func _tick_systems(dt: float, t: float) -> void:
 			var fr := high_five("", true)
 			if not fr.is_empty():
 				fr["machine"] = true
-				cat_fived.emit(fr)
+				if not _catching_up:
+					cat_fived.emit(fr)
 		var kept := five_kept()                  # v0.9.8: it stops at a cat you keep, and says so once
 		if kept != "" and _five_told != kept:
 			_five_told = kept
@@ -12964,7 +13016,7 @@ func temper_for_order(ad: Dictionary) -> Array:
 				best = it
 		if best.is_empty() or not temper(int(best["uid"])):
 			break
-		out.append("%s +%d" % [item_name(best), temper_level(best)])
+		out.append(item_name(best))
 	if not out.is_empty():
 		_note("EIGHTBALL", "tempered for %s: %s" % [ad["product"], ", ".join(PackedStringArray(out))])
 		eightball["tempered"] = int(eightball.get("tempered", 0)) + out.size()
@@ -15705,7 +15757,7 @@ func auto_temper() -> Array:
 				best = it
 		if best.is_empty() or not temper(int(best["uid"])):
 			break
-		out.append("%s +%d" % [item_name(best), temper_level(best)])
+		out.append(item_name(best))
 	if not out.is_empty():
 		_note("EIGHTBALL", "tempered %s" % ", ".join(PackedStringArray(out)))
 		eightball["tempered"] = int(eightball.get("tempered", 0)) + out.size()
