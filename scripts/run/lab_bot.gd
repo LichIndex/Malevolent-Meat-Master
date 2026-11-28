@@ -61,6 +61,8 @@ var redline := true                  # v0.9.25: in a panic, with armor to burn, 
 var aim_rate := Balance.REMOTE_AIM_RATE   # degrees a second the pig turns at (0: it snaps). The lab and the Shoggoth turn alike now
 var fire_on_aim := true              # fire only when the cone, where it points NOW, holds a mutant worth burning
 var stick := 0.15                    # keep the angle it has unless another scores this much better (0.15 = 15%)
+var far_w := 1.0                     # LAB (the Hunter's pilot): how much more a mutant beyond Balance.FAR_FROM counts
+var age_aware := false               # LAB (the Slow Burn's pilot): "done for" counts what an aging fuel's stacks will grow into
 var elite_w := 1.0                   # how much more an elite counts than a plain mutant at the same distance
 var boss_w := 1.0                    # ...and a boss
 var tank_all := false                # judge a tank by every mutant coming (not the first 30 that spawned)
@@ -270,6 +272,11 @@ func step(delta: float) -> void:
 	var fire := _has_target and not hold and fuel >= 1.0
 	if fire_on_aim and not _on_aim:
 		fire = false                 # still turning, and nothing in the flame yet: don't burn fuel on the dirt
+	if charger and th.mech("chg") > 0.0:       # LAB (archetypes): the Charger's pilot: hold fire until the charge is full, then fire it out
+		if th.firing and th.charge > 0.0:
+			fire = true
+		elif th.charge < 0.999 and _nearest_dist() > panic_dist * charger_panic:
+			fire = false
 	if (1 if fire else 0) != th.bot_trigger and th.bot_trigger >= 0:
 		toggles += 1
 	th.bot_trigger = 1 if fire else 0
@@ -432,7 +439,10 @@ func _doomed(e: Enemy) -> bool:
 			eff_hp += float(e.pools[pool]) / maxf(float(prof["mult_" + pool]), Balance.MIN_FUEL_MULT)
 		if eff_hp <= 0.0:
 			return true
-		share += b.pending_damage(now, until) / eff_hp
+		var pend := b.pending_damage(now, until)
+		if age_aware and prof["behaviors"].has("age_bonus"):       # the stacks age on the way in: count them at the age they will average
+			pend *= 1.0 + minf(float(prof["behaviors"].get("age_cap", 1.5)), float(prof["behaviors"]["age_bonus"]) * (b.oldest_age(now) + (until - now)) * 0.5)
+		share += pend / eff_hp
 	return share >= 1.05
 
 
@@ -482,7 +492,114 @@ func _nearest_dist() -> float:
 	return best
 
 
+## LAB (archetypes): the Stacker's pilot. It stays on one mutant: the one already carrying the most stacks, or with none
+## burning the toughest in reach. It changes target only when that one dies or leaves its reach.
+var stacker := false
+var stacker_boss := false           # ...and a boss in reach comes first, whatever else is burning
+var _stacker_id := 0
+
+
+var charger := false             # LAB: the Charger's pilot
+var charger_panic := 0.6         # ...which fires early only when something is this share of the panic distance away
+var stacker_bite := 0.0          # LAB: seconds; the Stacker's pilot leaves its target for a mutant that will bite sooner than this
+
+
+func _choose_stacker(p: Player) -> void:
+	var origin := p.muzzle_position()
+	var reach: float = run.lo["range"]
+	var cur: Enemy = null
+	var best: Enemy = null
+	var best_key := -1.0
+	for e in run.enemies:
+		if e.dead:
+			continue
+		var to := (e.position + e.hit_offset) - origin
+		if to.length() > reach + e.radius:
+			continue
+		var deg := rad_to_deg(to.angle())
+		if deg < Balance.AIM_MIN_DEG - 1.0 or deg > Balance.AIM_MAX_DEG + 1.0:
+			continue
+		if e.get_instance_id() == _stacker_id:
+			cur = e
+		var key := float(e.stack_count()) * 1000000.0 + float(e.pools["health"]) + float(e.pools["shield"]) + float(e.pools["armor"])
+		if key > best_key:
+			best_key = key
+			best = e
+	var pick: Enemy = cur if cur != null else best
+	if stacker_bite > 0.0:            # LAB: break off for a mutant about to bite, the soonest first
+		var soon: Enemy = null
+		var soon_t := stacker_bite
+		for e2 in run.enemies:
+			if e2.dead or e2.boss:
+				continue
+			var to2 := (e2.position + e2.hit_offset) - origin
+			if to2.length() > reach + e2.radius:
+				continue
+			var tb2 := _time_to_bite(e2, maxf(1.0, e2.speed))
+			if tb2 < soon_t:
+				soon_t = tb2
+				soon = e2
+		if soon != null:
+			pick = soon
+	if stacker_boss and run.boss != null and is_instance_valid(run.boss) and not run.boss.dead:
+		var tb: Vector2 = (run.boss.position + run.boss.hit_offset) - origin
+		if tb.length() <= reach + run.boss.radius:
+			pick = run.boss
+	_has_target = pick != null
+	if pick == null:
+		return
+	if pick.get_instance_id() != _stacker_id:
+		retargets += 1
+	_stacker_id = pick.get_instance_id()
+	_target_deg = clampf(rad_to_deg(((pick.position + pick.hit_offset) - origin).angle()), Balance.AIM_MIN_DEG, Balance.AIM_MAX_DEG)
+
+
+## LAB (archetypes): the Blanket's pilot. It aims where the most mutants that are not alight stand, and moves on as soon as
+## everything in the flame is alight. With nothing unlit in reach it flies as today's pilot does.
+var blanket := false
+
+
+func _choose_blanket(p: Player) -> bool:
+	var origin := p.muzzle_position()
+	var reach: float = run.lo["range"]
+	var half := deg_to_rad(float(run.lo["cone"]) * 0.5)
+	var unlit: Array = []             # [angle, dist, radius]
+	for e in run.enemies:
+		if e.dead or e.stack_count() > 0:
+			continue
+		var to := (e.position + e.hit_offset) - origin
+		var d := to.length()
+		if d > reach + e.radius:
+			continue
+		unlit.append([to.angle(), d, e.radius])
+	if unlit.is_empty():
+		return false
+	var best_n := 0
+	var best_a := 0.0
+	var best_d := INF
+	for c in unlit:
+		var a: float = clampf(float(c[0]), deg_to_rad(Balance.AIM_MIN_DEG), deg_to_rad(Balance.AIM_MAX_DEG))
+		var n := 0
+		for u in unlit:
+			if absf(wrapf(float(u[0]) - a, -PI, PI)) <= half + atan2(float(u[2]), maxf(1.0, float(u[1]))):
+				n += 1
+		if n > best_n or (n == best_n and float(c[1]) < best_d):      # a tie goes to the nearer knot
+			best_n = n
+			best_a = a
+			best_d = float(c[1])
+	if best_n <= 0:
+		return false
+	_has_target = true
+	_target_deg = rad_to_deg(best_a)
+	return true
+
+
 func _choose_aim(p: Player) -> void:
+	if stacker:
+		_choose_stacker(p)
+		return
+	if blanket and _choose_blanket(p):
+		return
 	var origin := p.muzzle_position()
 	var reach: float = run.lo["range"]
 	var half := deg_to_rad(float(run.lo["cone"]) * 0.5)
@@ -502,7 +619,7 @@ func _choose_aim(p: Player) -> void:
 		var dist := to.length()
 		if dist <= reach + e.radius + 60.0 and _doomed(e):
 			_doomed_ids[e.get_instance_id()] = true
-		info.append([to.angle(), dist, e.radius, _urgency(e), e.elite and (elite_w > 1.0 or boss_w > 1.0)])
+		info.append([to.angle(), dist, e.radius, _urgency(e) * (far_w if dist >= Balance.FAR_FROM else 1.0), e.elite and (elite_w > 1.0 or boss_w > 1.0)])
 	var best_score := -1.0
 	var best_angle: float = info[0][0]
 	for ci in info.size():

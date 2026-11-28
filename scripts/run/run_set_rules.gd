@@ -178,7 +178,7 @@ func tick(t: float) -> void:
 				run.reactions.landed(e, int(p["key"]))
 				_count("patch_stacks", n)
 		patches = keep
-	if on("pk_pass") or on("pk_zero"):
+	if on("pk_pass") or on("pk_zero") or on("pk_share"):
 		_pass_acc += 0.25
 		if _pass_acc >= 1.0:
 			_pass_acc -= 1.0
@@ -230,6 +230,27 @@ func _potluck() -> void:
 		BurnStacks.src = BurnStacks.SRC_SET
 		o.add_stacks(k, float(tanks[k]["dmg"]), per, lc + float(tanks[k]["burn"]), lc)
 		_count("pass", per)
+	# LAB (archetypes, the Spreader): "pk_share": every burning mutant shares that part of its unshared stacks a second with the pk_share_n
+	# nearest within pk_share_r px. "pk_fuel": fuel back for every stack that moves.
+	if on("pk_share"):
+		var moved := 0
+		for e in live:
+			if e.stack_count() < 4:
+				continue
+			var e_now: float = e.local_clock(run.clock)
+			for k in e.burns:
+				var lots2: Array = e.burns[k].sample(minf(1.0, v("pk_share")), e_now, BurnStacks.FLAG_PASSED)
+				if lots2.is_empty():
+					continue
+				for o in run.effects._nearest(e.position, int(v("pk_share_n", 4.0)), v("pk_share_r", 100.0), {e: true}):
+					var o_now: float = o.local_clock(run.clock)
+					for lot in lots2:
+						BurnStacks.src = BurnStacks.SRC_SET
+						o.add_stacks(int(k), float(lot[1]) * (1.0 + v("pk_hot")), int(lot[2]), o_now + float(lot[0]), -1.0, int(lot[3]) | BurnStacks.FLAG_PASSED)
+						moved += int(lot[2])
+		_count("share", moved)
+		if moved > 0 and v("pk_fuel") > 0.0 and run.player != null:
+			run.player.thrower.refill(run.player.thrower.active, moved * v("pk_fuel"))
 	if on("pk_zero") and top != null and top_n >= 8:
 		var from_now: float = top.local_clock(run.clock)
 		var shared := false

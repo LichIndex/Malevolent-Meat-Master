@@ -106,6 +106,21 @@ func clear() -> void:
 	prune(INF)
 
 
+## LAB (archetypes): Napalm clings. Prune, but when every stack has run out one stays, with `burn` seconds more.
+func prune_cling(now: float, burn: float) -> void:
+	var n := _expiry.size()
+	if n <= _head or _expiry[n - 1] > now:
+		prune(now)
+		return
+	var per := _damage[n - 1] / maxf(1.0, float(_count[n - 1]))
+	var born := _born[n - 1]
+	var flags := int(_flags[n - 1])
+	var who := int(_src[n - 1])
+	prune(now)
+	src = who
+	add(per, 1, now + burn, born, flags)
+
+
 ## LAB (exotics0940): every live stack burns for `burn` seconds from now (Never dries).
 func refresh(now: float, burn: float) -> void:
 	for i in range(_head, _expiry.size()):
@@ -153,15 +168,24 @@ func src_split() -> PackedFloat32Array:
 
 ## Damage per tick when every stack deals `rate` more for each second it has
 ## burned, up to `cap` (Rad Syrup). Equals damage_sum when rate is 0.
-func aged_damage(now: float, rate: float, cap: float) -> float:
+func aged_damage(now: float, rate: float, cap: float, offset := 0.0) -> float:
 	if rate <= 0.0:
 		return damage_sum
 	var total := 0.0
 	for i in range(_head, _expiry.size()):
 		if _expiry[i] <= now:
 			continue
-		total += _damage[i] * (1.0 + minf(cap, rate * maxf(0.0, now - _born[i])))
+		total += _damage[i] * (1.0 + minf(cap, rate * maxf(0.0, now - _born[i] + offset)))
 	return total
+
+
+## LAB (archetypes, the Slow Burn): seconds the oldest live stack has burned (0 with none).
+func oldest_age(now: float) -> float:
+	var a := 0.0
+	for i in range(_head, _expiry.size()):
+		if _expiry[i] > now:
+			a = maxf(a, now - _born[i])
+	return a
 
 
 ## About `share` of the live stacks, taken evenly across expiry times, as

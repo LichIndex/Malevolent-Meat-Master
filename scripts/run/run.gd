@@ -64,6 +64,10 @@ var reactions: RunReactions                   # v0.9.4: fuel reactions
 var set_rules: RunSetRules                    # v0.9.39: the rules of the sets outside the styles
 var xr: RunExoticRules                        # LAB (exotics0940): the reworked exotics' rules
 var contacts := 0                             # v0.9.39: mutants that reached the pig (tests and the lab read it)
+var lab_state := [0.0, 0.0, 0.0, 0.0, 0.0, 0.0]      # LAB: ticks, streak sum, ticks at the flow cap, heat share sum, firing ticks, heat share sum while firing
+var _age_credit := {}                         # LAB ("age_pass"): mutant instance id -> seconds of age passed on to it
+var age_passed := 0
+var _trophies := 0                            # LAB ("trophy"): elites and bosses killed this run
 var _rad_age := [0.12, 0.8]                   # Fallout: Rad Syrup's aging (per second, cap)
 var _boss_beat := 0                           # v0.9.18: the threat level the next boss comes at (0 = none)
 var _boss_warned := false                     # its warning line has shown
@@ -280,6 +284,11 @@ func _ready() -> void:
 	xr = RunExoticRules.new(self)
 	var rm: Dictionary = FuelDB.FUELS.get("fuel_rad", {}).get("mechanics", {})
 	_rad_age = [float(rm.get("age_bonus", 0.12)), float(rm.get("age_cap", 0.8))]
+	for t0 in lo["tanks"]:               # LAB candidate ("long_barrel", "long_narrow"): the flame reaches that much further and is that much narrower
+		if t0["behaviors"].has("long_barrel"):
+			lo["range"] = float(lo["range"]) * (1.0 + float(t0["behaviors"]["long_barrel"]))
+			lo["cone"] = float(lo["cone"]) * (1.0 - float(t0["behaviors"].get("long_narrow", 0.0)))
+			break
 	gauntlet = GameState.gauntlet_armed
 	if not gauntlet:
 		GameState.apply_feast(lo)          # v0.8.2: the feast eaten before this run
@@ -507,6 +516,8 @@ func _fx_when(when: String, th, tank: int) -> bool:
 			return th._clock - th._last_swap <= Balance.T5FX_SWAP_WINDOW
 		"round":
 			return clock - level_t <= Balance.T5FX_ROUND_WINDOW
+		"streak":                      # LAB (archetypes, the Frenzy): the kill streak at Balance.T5FX_STREAK or more
+			return streak_now(Balance.STREAK_HOLD, Balance.STREAK_DECAY) >= Balance.T5FX_STREAK
 	return true
 
 
@@ -885,6 +896,43 @@ func _on_units_fired(units: int, tank: int) -> void:
 	var sm := float(beh.get("stack_mult", 0.0))                                         # v0.9.24: Double Distill, over everything
 	if sm > 0.0:
 		base *= sm
+	base *= player.thrower.focus_mult(tank)                                             # LAB (archetypes): Fixated as its own multiplier
+	# LAB (archetypes, the Burst family). Inert without these mechanics.
+	#   "go_up": that share of a stack's whole burn lands at once as well. "fresh_hit", "fresh_s": a mutant the flame has not touched for
+	#   fresh_s seconds takes the volley that much harder. "exec": a volley that leaves a mutant that is not an elite under that share of
+	#   its health kills it. "encore", "encore_s": for encore_s seconds after a kill, volleys hit that much harder.
+	#   "chg_bite": while the gun holds any charge the fuel bites every pool at its best bite. "chg_kill": a kill gives that much charge back.
+	base *= player.thrower.burst_mult(tank)
+	var bu_enc := float(beh.get("encore", 0.0))
+	if bu_enc > 0.0 and clock - _last_kill_t <= float(beh.get("encore_s", 1.0)):
+		base *= 1.0 + bu_enc
+	var bu_go := float(beh.get("go_up", 0.0))
+	var bu_x := 1.0 + float(beh.get("flash_x", 0.0))      # "flash_x": what lands at once lands that much more
+	var bu_fresh := float(beh.get("fresh_hit", 0.0))
+	var bu_fresh_s := float(beh.get("fresh_s", 1.0))
+	var bu_exec := float(beh.get("exec", 0.0))
+	var bu_low := float(beh.get("low_hit", 0.0))
+	var bu_efuel := float(beh.get("elite_fuel", 0.0))
+	var bu_efuel_done := false
+	var bu_bite := beh.has("chg_bite") and player.thrower.charge > 0.0
+	# LAB (archetypes, the Stacker's kit): rules about the one mutant you stay on. Inert without these mechanics.
+	var stk_dig := float(beh.get("dig_in", 0.0))
+	var stk_grip := float(beh.get("grip", 0.0))
+	var stk_anvil := int(beh.get("anvil_top", 0))
+	var stk_banked := float(beh.get("banked", 0.0))
+	var stk_drip := float(beh.get("drip", 0.0))
+	var stk_on := (stk_dig > 0.0 or stk_grip > 0.0 or stk_anvil > 0 or stk_banked > 0.0 or stk_drip > 0.0 or beh.has("carry") or beh.has("splash")) and not beh.has("flashpoint")
+	# LAB (archetypes, the Blanket's kit): rules about how many mutants are alight. Inert without these mechanics.
+	var blk_on := _blk_rules() and not beh.has("flashpoint")
+	var blk_lit := []
+	if blk_on:
+		var arc := float(beh.get("sprinkler", 0.0))
+		if arc > 0.0:
+			aim += deg_to_rad(arc * 0.5) * sin(TAU * clock / maxf(0.2, float(beh.get("sprinkler_s", 2.0))))
+		var crowd_b := float(beh.get("crowd", 0.0))
+		if crowd_b > 0.0 and _blk_last_hits >= int(beh.get("crowd_n", 5)):
+			base *= 1.0 + crowd_b
+	var hit_dmg := PackedFloat32Array()
 	var near_pct := maxf(float(beh.get("near_pct", 0.0)), float(lo.get("near_pct", 0.0)))
 	var near_reach := maxf(float(beh.get("near_range", 0.0)) if beh.has("near_pct") else 0.0, float(lo.get("near_range", 0.0)))
 	var far := float(beh.get("far_bonus", 0.0)) + float(prof.get("far_pct", 0.0))      # v0.9.9: + Far-Reaching, Steeple Works
@@ -942,6 +990,63 @@ func _on_units_fired(units: int, tank: int) -> void:
 	var front_th := (_ds[mini(_ds.size(), Balance.FRONT_N) - 1] if _ds.size() > 0 and Balance.FRONT_N > 0 else -1.0)
 	if player.thrower.heat >= player.thrower.heat_cap * 0.5:
 		cond["hot"] += units
+	# LAB (archetypes, the Hunter's keystone candidates). Inert without these mechanics.
+	#   "standoff": with nothing within standoff_px of the muzzle the gun hits that much harder. "trophy": that much harder for every elite
+	#   or boss killed this run, up to trophy_cap. "furthest": the furthest mutant in the flame takes the volley that much harder.
+	#   "elite_far": elites and bosses count as far off at any range.
+	var rg_stand := float(beh.get("standoff", 0.0))
+	if rg_stand > 0.0 and (_ds.is_empty() or _ds[0] > float(beh.get("standoff_px", 250.0))):
+		base *= 1.0 + rg_stand
+	# LAB (archetypes, the Brawler). "brawl": the gun hits that much harder for every second a mutant has stood within brawl_r px of the muzzle,
+	# up to brawl_cap; it drains twice as fast with none there. "close_fuel": with a mutant that close, that share of a volley's fuel comes back.
+	var bw := float(beh.get("brawl", 0.0))
+	var bw_close := not _ds.is_empty() and _ds[0] <= float(beh.get("brawl_r", 200.0))
+	if bw > 0.0:
+		var bdt := clampf(clock - _brawl_t, 0.0, 1.0)
+		_brawl_t = clock
+		_brawl = clampf(_brawl + (bw if bw_close else -2.0 * bw) * bdt, 0.0, float(beh.get("brawl_cap", 3.0)))
+		base *= 1.0 + _brawl
+		brawl_sum += _brawl
+		brawl_n += 1
+	if bw_close and beh.has("close_fuel"):
+		player.thrower.refill(tank, units * float(beh["close_fuel"]))
+	var rg_trophy := float(beh.get("trophy", 0.0))
+	if rg_trophy > 0.0:
+		base *= 1.0 + minf(float(beh.get("trophy_cap", 2.0)), rg_trophy * _trophies)
+	# LAB candidate (the Detonator's first kill): "weakest": the mutant in the flame with the least health left takes the volley that much harder
+	var cw_weak := float(beh.get("weakest", 0.0))
+	var cw_e: Enemy = null
+	if cw_weak > 0.0 and only == null:
+		var least := INF
+		for e2 in enemies:
+			if e2.dead:
+				continue
+			var to2 := (e2.position + e2.hit_offset) - origin
+			var d2 := to2.length()
+			if d2 > reach + e2.radius:
+				continue
+			if d2 > e2.radius and absf(wrapf(to2.angle() - aim, -PI, PI)) > half + atan2(e2.radius, d2):
+				continue
+			var hl := _hp_left(e2)
+			if hl < least:
+				least = hl
+				cw_e = e2
+	var rg_efar := beh.has("elite_far")
+	var rg_furthest := float(beh.get("furthest", 0.0))
+	var rg_far_e: Enemy = null
+	if rg_furthest > 0.0 and only == null:
+		var far_d := -1.0
+		for e1 in enemies:
+			if e1.dead:
+				continue
+			var to1 := (e1.position + e1.hit_offset) - origin
+			var d1 := to1.length()
+			if d1 > reach + e1.radius or d1 <= far_d:
+				continue
+			if d1 > e1.radius and absf(wrapf(to1.angle() - aim, -PI, PI)) > half + atan2(e1.radius, d1):
+				continue
+			far_d = d1
+			rg_far_e = e1
 	if float(beh.get("gatling", 0.0)) > 0.0 and float(beh.get("gatling_mult", 0.0)) > 0.0:
 		base *= float(beh["gatling_mult"])                              # v0.9.34: the Gatling Drum's stacks land smaller
 	var sp := float(beh.get("streak_per", 0.0))                # v0.9.34: Feeding Frenzy
@@ -977,8 +1082,12 @@ func _on_units_fired(units: int, tank: int) -> void:
 			dmg *= xr.hit_mult(e, tank)
 		if near_pct > 0.0 and (is_front or (dist <= near_reach + e.radius)):
 			dmg *= 1.0 + near_pct
-		if far > 0.0 and dist >= Balance.FAR_FROM:
+		if far > 0.0 and (dist >= Balance.FAR_FROM or (rg_efar and e.elite)):
 			dmg *= 1.0 + far
+		if rg_far_e == e:
+			dmg *= 1.0 + rg_furthest
+		if cw_e == e:
+			dmg *= 1.0 + cw_weak
 		if close > 0.0 and (is_front or (dist <= 220.0 + e.radius)):
 			dmg *= 1.0 + close
 		if mix > 0.0:
@@ -990,12 +1099,19 @@ func _on_units_fired(units: int, tank: int) -> void:
 		if mark > 0.0 and e.elite:
 			e.mark_until = clock + 5.0
 			e.mark_pow = maxf(e.mark_pow, mark)
+		if bu_fresh > 0.0 and clock - e.last_hit > bu_fresh_s:
+			dmg *= 1.0 + bu_fresh
+		if bu_low > 0.0 and _hp_share(e) < 0.5:          # LAB candidate ("low_hit"): a mutant under half its health takes the volley that much harder
+			dmg *= 1.0 + bu_low
+		if bu_efuel > 0.0 and e.elite and not bu_efuel_done:      # LAB candidate ("elite_fuel"): a volley that lands on an elite or a boss gives that share of its fuel back
+			bu_efuel_done = true
+			player.thrower.refill(tank, units * bu_efuel)
 		if bat > 0.0 and (is_front or (dist <= bat_range + e.radius)):
 			dmg *= 1.0 + minf(bat_cap, bat * e.stack_count())
 		if elite_b > 0.0 and e.elite:
 			dmg *= 1.0 + elite_b
 		for fd2 in fx_on:
-			if _fx_fits(e, String(fd2.get("target", "")), dist, reach, is_front):
+			if _fx_fits(e, String(fd2.get("target", "")), dist, reach, is_front) or (rg_efar and e.elite and String(fd2.get("target", "")) == "far"):
 				dmg *= float(fd2.get("mult", Balance.T5FX_MULT)) * (float(fd2.get("elite_mult", 1.0)) if e.elite else 1.0)
 				if fd2.has("stun"):
 					e.stun = maxf(e.stun, float(fd2["stun"]) * (0.5 if e.boss else 1.0))
@@ -1014,6 +1130,8 @@ func _on_units_fired(units: int, tank: int) -> void:
 				if not sim and clock - e.flare_t > 0.25:
 					e.flare_t = clock
 					_num(e.position + Vector2(0, -e.height - 6), "FLARE", UITheme.HOT, 18, 0.5, 26.0)
+		if blk_on:
+			blk_lit.append(e.stack_count() > 0)
 		var n := units
 		if dead_n > 0 and e.elite and clock - e.deadeye_t >= 1.0:
 			n += dead_n
@@ -1024,6 +1142,10 @@ func _on_units_fired(units: int, tank: int) -> void:
 			if is_front or dist <= 220.0 + e.radius:
 				fm *= 1.0 + float(beh.get("flash_close", 0.0))               # ...and what it adds up close
 			var fmults := {"health": prof["mult_health"], "shield": prof["mult_shield"], "armor": prof["mult_armor"]}
+			fm *= (1.0 + bu_go) * bu_x              # LAB: Hooch goes up: on top of a burn that already lands whole
+			if bu_bite:
+				var top0 := maxf(float(fmults["health"]), maxf(float(fmults["shield"]), float(fmults["armor"])))
+				fmults = {"health": top0, "shield": top0, "armor": top0}
 			if xr.any:                        # LAB (exotics0940): the rules read a flashed volley as they read a tick
 				fm *= 1.0 + xr.enemy_bonus(e, clock) + xr.tick_bonus(e, tank, clock)
 				xr.tick_mults(e, tank, fmults, clock)
@@ -1037,6 +1159,8 @@ func _on_units_fired(units: int, tank: int) -> void:
 			e.flash_t = clock
 			e.apply_burn(dmg * n * ticks * fm, fmults)
 			e.last_damage = clock
+			if bu_exec > 0.0 and not e.elite and not e.dead and _hp_share(e) < bu_exec:
+				e.apply_burn(_hp_left(e) + 1.0, {"health": 1.0, "shield": 1.0, "armor": 1.0})      # just enough: nothing is left over to carry on
 		else:
 			var lc := e.local_clock(clock)
 			if xr.any:
@@ -1046,19 +1170,380 @@ func _on_units_fired(units: int, tank: int) -> void:
 					xr.landed(e, tank, n, lc, burn)
 			else:
 				e.add_stacks(tank, dmg, n, lc + burn, lc)
+				if beh.has("carrier"):         # LAB candidate (the Spreader): that share of a volley's stacks also lands on the carrier_n nearest within carrier_r
+					var cn := int(round(n * float(beh["carrier"])))
+					if cn > 0:
+						for o_c in effects._nearest(e.position, int(beh.get("carrier_n", 2.0)), float(beh.get("carrier_r", 100.0)), {e: true}):
+							var lc_c: float = o_c.local_clock(clock)
+							o_c.add_stacks(tank, dmg, cn, lc_c + burn, lc_c)
 				reactions.landed(e, tank)              # v0.9.4: a different fuel on a burning mutant reacts
+			if bu_go > 0.0:                         # LAB: Hooch goes up: a share of the whole burn lands at once as well
+				var gm := {"health": prof["mult_health"], "shield": prof["mult_shield"], "armor": prof["mult_armor"]}
+				Enemy.src = "go_up"
+				Enemy.fuel = String(prof.get("fuel", ""))
+				e.apply_burn(dmg * n * maxf(1.0, floorf(burn / Balance.TICK_INTERVAL)) * bu_go * bu_x, gm)
+				e.last_damage = clock
+			if bu_exec > 0.0 and not e.elite and not e.dead and _hp_share(e) < bu_exec:
+				e.apply_burn(_hp_left(e) + 1.0, {"health": 1.0, "shield": 1.0, "armor": 1.0})      # just enough: nothing is left over to carry on
 		if clock - e.last_hit > 0.35:
 			_impact(e, tank, origin)               # v0.9.19 (E5): the cone first touching it: a splash
 		e.last_hit = clock
 		hits.append(e)
+		if stk_on:
+			hit_dmg.append(dmg)
 	if flared and Balance.FLARE_REFUND > 0.0:       # a flare gives fuel back (once a volley)
 		player.thrower.refill(tank, units * Balance.FLARE_REFUND)
+	if blk_on:
+		_blanket_volley(hits, blk_lit, tank, units, base, burn, beh, origin, aim, half, reach)
+	if stk_on and not hits.is_empty():
+		_stacker_volley(hits, hit_dmg, tank, units, burn, beh, stk_dig, stk_grip, stk_anvil, stk_banked, stk_drip)
 	var links := int(prof["behaviors"].get("chain", 0))
 	if links > 0 and not hits.is_empty():
 		effects.chain(hits, tank, units, links)
 	set_rules.after_volley(tank, origin, aim, reach)
 	if xr.any:
 		xr.after_volley(tank, hits, units)
+
+
+## LAB (archetypes, the Stacker's kit): the mutant in the flame carrying the most stacks is the one you are on.
+##   Dig In ("dig_in", "dig_in_s"): the longer you stay on it, the more stacks each unit lands on it (x(1 + dig_in) at dig_in_s).
+##   Dead Man's Grip ("grip", "grip_cap"): more stacks a unit the longer the burst has run.
+##   Anvil ("anvil_top"): every tenth unit lands that many stacks on it.
+##   Banked Fire ("banked", "banked_cap"): the gun makes less heat for every 100 stacks it carries.
+##   Drip Tray ("drip", "drip_fuel"): every `drip` stacks landed on it put drip_fuel back in the tank.
+var _stk_id := 0                 # the instance id of the mutant you are on
+var _stk_carry := 0              # LAB ("carry"): stacks waiting for the next mutant
+var _stk_carry_share := 0.0
+var _stk_carry_cap := 1200.0
+# LAB (archetypes, the Blanket's kit): rules about how many mutants are alight. Inert without these mechanics.
+#   Clings ("clings", the fuel's): a mutant's last stack of the fuel does not run out.
+#   Fresh Ground ("fresh"): a volley that lights a mutant that was not alight gives that share of its fuel back.
+#     ("fresh_fuel": every mutant lit that was not alight, by the flame or by Catching or Seeps Through, puts that much fuel back.)
+#   Catching ("catching", "catch_deg", "catch_reach"): each volley also lights that many mutants just outside the flame.
+#   The Dead Count ("dead_count"): a mutant that dies alight counts as alight for that many seconds.
+#   Whole Hog (the five-piece, Balance.WHOLE_HOG_*): every mutant alight makes every burn hit harder.
+#   Sprinkler ("sprinkler", "sprinkler_s"): the flame swings across that many degrees, there and back in sprinkler_s seconds.
+#   Ferment ("ferment_n"): with that many alight the fuel bites shells as it bites health.
+#   Seeps Through ("seep", "seep_n", "seep_r"): fuel landing on a mutant already alight also lands, at that share, on the nearest one that is not.
+#   Kindling ("kindling"): a mutant catching for the first time takes that many extra stacks.
+#   Crowd-Pleaser ("crowd", "crowd_n"): a volley hits harder when the last one touched crowd_n mutants or more.
+#   Mist ("mist", "mist_s"): where the flame was hangs for mist_s seconds; a mutant not alight that is in it takes `mist` stacks.
+#   Head Count ("heads", "heads_boss"): an elite alight counts as `heads` mutants and a boss as heads_boss.
+#   Candidates (survey 6, C4), each flown before it is offered:
+#   "cling_fuel": every mutant alight trickles that much fuel a second back into the fuel's tank.
+#   "cling_hold": while that many mutants are alight the fuel's stacks do not run out.
+#   "glob_light", "glob_s", "glob_r": every glob_s seconds of fire a glob lands on the thickest knot of mutants not alight, anywhere, with glob_light stacks each.
+#   "roast", "roast_n": while roast_n mutants are alight, each mutant alight takes `roast` stacks a second with no fuel spent.
+const BLK_KEYS := ["clings", "fresh", "fresh_fuel", "catching", "dead_count", "sprinkler", "ferment_n", "seep", "kindling", "crowd", "mist", "heads",
+		"cling_fuel", "cling_hold", "glob_light", "roast", "cling_more"]
+var _blk_tank := -1              # the tank that carries the rules above
+var _blk_base := 0.0             # the damage of one of its stacks at the last volley
+var _blk_burn := 0.0
+var _blk_glob_t := 0.0
+var _blk_roast_t := 0.0
+var _blk_heads := 0
+var _blk_heads_boss := 0
+var _mist := []                  # [until, origin, aim, half, reach, tank, damage a stack, burn, stacks, fuel back]
+var alight_n := 0                # mutants alight now (the dead that still count among them)
+var _dead_alight := PackedFloat64Array()
+var _blk_dead := 0.0
+var _blk_state := -1             # -1 not looked yet, 0 no Blanket rule in this gun, 1 some
+var _blk_last_hits := 0
+var blk_peak := 0                # the lab reads these four
+var blk_sum := 0.0
+var blk_ticks := 0
+var blk_free := 0.0
+var blk_caught := 0
+
+
+func _blk_rules() -> bool:
+	if _blk_state < 0:
+		_blk_state = 0
+		for t in lo["tanks"]:
+			for k in BLK_KEYS:
+				if t["behaviors"].has(k):
+					_blk_state = 1
+			_blk_dead = maxf(_blk_dead, float(t["behaviors"].get("dead_count", 0.0)))
+			_blk_heads = maxi(_blk_heads, int(t["behaviors"].get("heads", 0)))
+			_blk_heads_boss = maxi(_blk_heads_boss, int(t["behaviors"].get("heads_boss", 0)))
+		for i in lo["tanks"].size():
+			for k in ["cling_fuel", "cling_hold", "glob_light", "roast"]:
+				if lo["tanks"][i]["behaviors"].has(k):
+					_blk_tank = i
+	return _blk_state == 1
+
+
+## Mist: a mutant not alight that stands where the flame was a moment ago catches.
+func _mist_tick(t: float) -> void:
+	var live := []
+	for z in _mist:
+		if float(z[0]) > t:
+			live.append(z)
+	_mist = live
+	if live.is_empty():
+		return
+	for e in enemies:
+		if e.dead or e.stack_count() > 0:
+			continue
+		for z in live:
+			var to: Vector2 = (e.position + e.hit_offset) - z[1]
+			var d := to.length()
+			if d > float(z[4]) + e.radius:
+				continue
+			if d > e.radius and absf(wrapf(to.angle() - float(z[2]), -PI, PI)) > float(z[3]) + atan2(e.radius, d):
+				continue
+			var lc := e.local_clock(clock)
+			e.add_stacks(int(z[5]), float(z[6]), int(z[8]), lc + float(z[7]), lc)
+			e.set_meta("blk_lit", true)
+			blk_caught += int(z[8])
+			if float(z[9]) > 0.0:
+				player.thrower.refill(int(z[5]), float(z[9]))
+				blk_free += float(z[9])
+			break
+
+
+func _count_alight(t: float) -> void:
+	if not _mist.is_empty():
+		_mist_tick(t)
+	var n := 0
+	for e in enemies:
+		if not e.dead and e.stack_count() > 0:
+			n += 1
+			if _blk_heads > 1 and e.elite:
+				n += (_blk_heads_boss if e.boss and _blk_heads_boss > 1 else _blk_heads) - 1
+	var keep := PackedFloat64Array()
+	for x in _dead_alight:
+		if x > t:
+			keep.append(x)
+	_dead_alight = keep
+	alight_n = n + keep.size()
+	blk_peak = maxi(blk_peak, alight_n)
+	blk_sum += alight_n
+	blk_ticks += 1
+	if _blk_tank >= 0:
+		var cb: Dictionary = lo["tanks"][_blk_tank]["behaviors"]
+		var cf := float(cb.get("cling_fuel", 0.0))
+		if cf > 0.0 and alight_n > 0 and player != null:
+			player.thrower.refill(_blk_tank, cf * alight_n * Balance.TICK_INTERVAL)
+			blk_free += cf * alight_n * Balance.TICK_INTERVAL
+		var roast := int(cb.get("roast", 0))
+		if roast > 0 and _blk_base > 0.0 and alight_n >= int(cb.get("roast_n", 1)) and t - _blk_roast_t >= 1.0:
+			_blk_roast_t = t
+			for e2 in enemies:
+				if e2.dead or e2.stack_count() <= 0:
+					continue
+				var lc2 := e2.local_clock(clock)
+				e2.add_stacks(_blk_tank, _blk_base, roast, lc2 + _blk_burn, lc2)
+				blk_caught += roast
+
+
+## The Blanket's rules after a volley has landed. `lit` holds, for each mutant hit, whether it was alight before.
+func _blanket_volley(hits: Array, lit: Array, tank: int, units: int, base: float, burn: float, beh: Dictionary, origin: Vector2, aim: float, half: float, reach: float) -> void:
+	var fresh := float(beh.get("fresh", 0.0))
+	var new_n := 0
+	var kind := int(beh.get("kindling", 0))
+	for i in hits.size():
+		var e: Enemy = hits[i]
+		if not lit[i]:
+			new_n += 1
+		if kind > 0 and not e.has_meta("blk_lit"):
+			var lc0 := e.local_clock(clock)
+			e.add_stacks(tank, base, kind, lc0 + burn, lc0)
+			blk_caught += kind
+		e.set_meta("blk_lit", true)
+	if fresh > 0.0 and new_n > 0:
+		player.thrower.refill(tank, units * fresh)
+		blk_free += units * fresh
+	var catching := int(beh.get("catching", 0))
+	if catching > 0:
+		var deg := deg_to_rad(float(beh.get("catch_deg", 20.0)))
+		var far := reach * (1.0 + float(beh.get("catch_reach", 0.25)))
+		var cand := []
+		for e2 in enemies:
+			if e2.dead or e2.stack_count() > 0 or hits.has(e2):
+				continue
+			var to := (e2.position + e2.hit_offset) - origin
+			var d := to.length()
+			if d > far + e2.radius:
+				continue
+			var off := absf(wrapf(to.angle() - aim, -PI, PI))
+			if off > half + deg + atan2(e2.radius, maxf(1.0, d)):
+				continue
+			cand.append([off + maxf(0.0, d - reach) / maxf(1.0, reach), e2])
+		cand.sort_custom(func(a, b): return a[0] < b[0])
+		for j in mini(catching, cand.size()):
+			var c: Enemy = cand[j][1]
+			var lc := c.local_clock(clock)
+			c.add_stacks(tank, base, units, lc + burn, lc)
+			c.set_meta("blk_lit", true)
+			blk_caught += units
+			new_n += 1
+	var seep := float(beh.get("seep", 0.0))
+	if seep > 0.0:
+		var left := int(beh.get("seep_n", 3))
+		var r := float(beh.get("seep_r", 200.0))
+		var n := maxi(1, int(round(units * seep)))
+		var taken := []
+		for i2 in hits.size():
+			if left <= 0:
+				break
+			if not lit[i2]:
+				continue
+			var src: Enemy = hits[i2]
+			var best: Enemy = null
+			var bd := r
+			for e3 in enemies:
+				if e3.dead or e3.stack_count() > 0 or taken.has(e3):
+					continue
+				var d3 := e3.position.distance_to(src.position)
+				if d3 <= bd:
+					bd = d3
+					best = e3
+			if best != null:
+				var lc3 := best.local_clock(clock)
+				best.add_stacks(tank, base, n, lc3 + burn, lc3)
+				best.set_meta("blk_lit", true)
+				taken.append(best)
+				blk_caught += n
+				left -= 1
+				new_n += 1
+	var mist := int(beh.get("mist", 0))
+	if mist > 0:
+		var until := clock + float(beh.get("mist_s", 2.0))
+		if not _mist.is_empty() and absf(wrapf(float(_mist[-1][2]) - aim, -PI, PI)) < deg_to_rad(4.0) and until - float(_mist[-1][0]) < 0.3:
+			_mist[-1][0] = until            # the flame has not moved: the same mist, a little longer
+		else:
+			_mist.append([until, origin, aim, half, reach, tank, base, burn, mist, float(beh.get("fresh_fuel", 0.0))])
+	_blk_base = base
+	_blk_burn = burn
+	var more := float(beh.get("cling_more", 0.0))      # LAB candidate: a mutant already alight takes that many more stacks a unit
+	if more > 0.0:
+		var mn := maxi(1, int(round(units * more)))
+		for i7 in hits.size():
+			if lit[i7]:
+				var h7: Enemy = hits[i7]
+				var lc7 := h7.local_clock(clock)
+				h7.add_stacks(tank, base, mn, lc7 + burn, lc7)
+				blk_caught += mn
+	var gl := int(beh.get("glob_light", 0))
+	if gl > 0 and clock - _blk_glob_t >= float(beh.get("glob_s", 0.5)):
+		_blk_glob_t = clock
+		var gr := float(beh.get("glob_r", 150.0))
+		var dark := []
+		for e4 in enemies:
+			if not e4.dead and e4.stack_count() <= 0:
+				dark.append(e4)
+		var best_c: Enemy = null
+		var best_k := 0
+		for c4 in dark:
+			var k4 := 0
+			for o4 in dark:
+				if o4.position.distance_to(c4.position) <= gr:
+					k4 += 1
+			if k4 > best_k:
+				best_k = k4
+				best_c = c4
+		if best_c != null:
+			for o5 in dark:
+				if o5.position.distance_to(best_c.position) <= gr:
+					var lc5: float = o5.local_clock(clock)
+					o5.add_stacks(tank, base, gl, lc5 + burn, lc5)
+					o5.set_meta("blk_lit", true)
+					blk_caught += gl
+					new_n += 1
+	var per := float(beh.get("fresh_fuel", 0.0))
+	if per > 0.0 and new_n > 0:
+		player.thrower.refill(tank, new_n * per)
+		blk_free += new_n * per
+	_blk_last_hits = hits.size()
+
+var _stk_t := 0.0                # seconds on it
+var _stk_last := -99.0
+var _stk_acc := 0.0              # extra stacks owed (fractions carry)
+var _stk_anvil_n := 0
+var _stk_drip_n := 0.0
+var stk_extra := 0               # extra stacks landed this run (the lab reads it)
+var stk_peak := 0                # the most stacks one mutant has carried
+
+
+## LAB ("dig_keep"): true when the mutant you were on is dead or gone.
+func _stk_killed() -> bool:
+	if _stk_id == 0:
+		return false
+	var o: Object = instance_from_id(_stk_id)
+	return o == null or not is_instance_valid(o) or (o is Enemy and (o as Enemy).dead)
+
+
+func _stacker_volley(hits: Array, hit_dmg: PackedFloat32Array, tank: int, units: int, burn: float, beh: Dictionary,
+		dig: float, grip: float, anvil: int, banked: float, drip: float) -> void:
+	var ti := 0
+	var most := -1
+	for i in hits.size():
+		var n: int = hits[i].stack_count()
+		if n > most:
+			most = n
+			ti = i
+	var te: Enemy = hits[ti]
+	var id := te.get_instance_id()
+	if id == _stk_id and clock - _stk_last <= 0.6:
+		_stk_t += clock - _stk_last
+	elif beh.has("dig_keep") and clock - _stk_last <= 0.6 and _stk_killed():
+		_stk_t += clock - _stk_last      # LAB: a kill keeps the time; only looking away from a living mutant starts it again
+	else:
+		_stk_t = 0.0
+	# LAB ("carry", "carry_cap"): the mutant you were on died: a share of the stacks it carried lands on the next one you hold on
+	_stk_carry_share = float(beh.get("carry", 0.0))
+	_stk_carry_cap = float(beh.get("carry_cap", 1200.0))
+	if _stk_carry > 0 and id != _stk_id and ti < hit_dmg.size():
+		var lcc := te.local_clock(clock)
+		te.add_stacks(tank, hit_dmg[ti], _stk_carry, lcc + burn, lcc)
+		stk_extra += _stk_carry
+		_stk_carry = 0
+	# LAB candidate ("splash", "splash_r"): the volley also lands on that many mutants nearest the one you hold
+	var sp := int(beh.get("splash", 0))
+	if sp > 0 and ti < hit_dmg.size():
+		var sr := float(beh.get("splash_r", 200.0))
+		var near := []
+		for e6 in enemies:
+			if e6 == te or e6.dead:
+				continue
+			var d6 := e6.position.distance_to(te.position)
+			if d6 <= sr:
+				near.append([d6, e6])
+		near.sort_custom(func(a, b): return a[0] < b[0])
+		for j6 in mini(sp, near.size()):
+			var n6: Enemy = near[j6][1]
+			var lc6 := n6.local_clock(clock)
+			n6.add_stacks(tank, hit_dmg[ti], units, lc6 + burn, lc6)
+			stk_extra += units
+	_stk_id = id
+	_stk_last = clock
+	var mult := 1.0
+	if dig > 0.0:
+		mult *= 1.0 + dig * clampf(_stk_t / maxf(0.1, float(beh.get("dig_in_s", 6.0))), 0.0, 1.0)
+	if grip > 0.0:
+		mult *= 1.0 + minf(float(beh.get("grip_cap", 1.0)), grip * player.thrower.held_seconds())
+	_stk_acc += units * (mult - 1.0)
+	if anvil > 0:
+		_stk_anvil_n += units
+		while _stk_anvil_n >= 10:
+			_stk_anvil_n -= 10
+			_stk_acc += anvil
+	var ex := int(_stk_acc)
+	_stk_acc -= ex
+	if ex > 0 and ti < hit_dmg.size():
+		var lc := te.local_clock(clock)
+		te.add_stacks(tank, hit_dmg[ti], ex, lc + burn, lc)
+		stk_extra += ex
+	stk_peak = maxi(stk_peak, te.stack_count())
+	if banked > 0.0:
+		player.thrower.heat_relief = minf(float(beh.get("banked_cap", 0.5)), banked * te.stack_count() / 100.0)
+	if drip > 0.0:
+		var give := float(units + ex) / drip * float(beh.get("drip_fuel", 1.0))
+		var cap := float(beh.get("drip_cap", 0.0))          # the ceiling: never more than this share of the fuel the volley spent
+		if cap > 0.0:
+			give = minf(give, units * cap * player.thrower._pour_cost())
+		player.thrower.refill(tank, give)
 
 
 ## v0.9.19 (E5): where the cone first touches a mutant: a short flash on the body and a spray of sparks
@@ -1084,6 +1569,12 @@ func _dot_tick(t: float) -> void:
 	var tanks: Array = lo["tanks"]
 	var stoker := float(lo["behaviors"].get("stoker", 0.0))
 	var stoker_cap := float(lo["behaviors"].get("stoker_cap", 0.6))
+	var well_done := minf(1.0, float(lo.get("t5fx", {}).get("welldone", 0.0)))
+	var whole := minf(1.0, float(lo.get("t5fx", {}).get("wholehog", 0.0)))     # LAB (archetypes): the Blanket
+	var wh := 1.0
+	if _blk_rules() or whole > 0.0:
+		_count_alight(t)
+		wh = 1.0 + minf(Balance.WHOLE_HOG_CAP, Balance.WHOLE_HOG_PER * alight_n) * whole
 	var muzzle := player.muzzle_position()
 	var crowd := 0
 	for e in enemies:
@@ -1107,18 +1598,46 @@ func _dot_tick(t: float) -> void:
 		var outside := t - e.last_hit > 0.3
 		if xr.any:
 			mult += xr.enemy_bonus(e, t)
+		var wd := 1.0                    # LAB (archetypes): Well Done: every WELL_DONE_STEP stacks on it is a step, and each step multiplies
+		if well_done > 0.0 and total >= Balance.WELL_DONE_STEP:
+			wd = pow(1.0 + Balance.WELL_DONE_MULT * well_done, float(mini(Balance.WELL_DONE_STEPS, total / Balance.WELL_DONE_STEP)))
+		for key in e.burns:              # LAB candidate ("deep_n", "deep_mult"): from deep_n stacks of the fuel on it, they hit deep_mult times as hard
+			var dbh: Dictionary = tanks[key]["behaviors"]
+			if dbh.has("deep_n") and e.burns[key].stack_count >= int(dbh["deep_n"]):
+				wd *= float(dbh.get("deep_mult", 1.0))
+				break
 		for key in e.burns:
 			var b: BurnStacks = e.burns[key]
 			if xr.any:
 				xr.pre_prune(e, key, b, lc)
-			b.prune(lc)
+			if tanks[key]["behaviors"].has("clings"):                  # LAB (archetypes): Napalm clings: its last stack stays
+				b.prune_cling(lc, float(tanks[key]["burn"]))
+			# LAB candidate ("outside_hold"): the fuel's stacks do not run out while the mutant is outside the flame
+			if not (tanks[key]["behaviors"].has("cling_hold") and alight_n >= int(tanks[key]["behaviors"]["cling_hold"])) \
+					and not (outside and tanks[key]["behaviors"].has("outside_hold")):
+				b.prune(lc)
 			if b.stack_count <= 0:
 				continue
 			var prof: Dictionary = tanks[key]
 			var beh: Dictionary = prof["behaviors"]
 			var raw_dmg := b.damage_sum
 			if beh.has("age_bonus"):
-				raw_dmg = b.aged_damage(lc, float(beh["age_bonus"]) * (1.0 + float(beh.get("age_speed", 0.0))), float(beh.get("age_cap", 1.5)))
+				# LAB (archetypes, the Slow Burn). "age_start": stacks start that many seconds old. "age_pass": a mutant that dies passes its age on
+				# (see _kill). "age_oldest": everything on the mutant burns as old as its oldest stack. "ripe": from ripe_s seconds old the fuel hits
+				# that much harder. "age_slow": the mutant walks that much slower a second its oldest stack has burned, up to age_slow_cap.
+				var a_rate := float(beh["age_bonus"]) * (1.0 + float(beh.get("age_speed", 0.0)))
+				var a_cap := float(beh.get("age_cap", 1.5))
+				var a_off := float(beh.get("age_start", 0.0)) + (float(_age_credit.get(e.get_instance_id(), 0.0)) if beh.has("age_pass") else 0.0)
+				if beh.has("age_oldest"):
+					raw_dmg = b.damage_sum * (1.0 + minf(a_cap, a_rate * (b.oldest_age(lc) + a_off)))
+				else:
+					raw_dmg = b.aged_damage(lc, a_rate, a_cap, a_off)
+				if beh.has("ripe") or beh.has("age_slow"):
+					var a_old := b.oldest_age(lc) + a_off
+					if beh.has("ripe") and a_old >= float(beh.get("ripe_s", 4.0)):
+						raw_dmg *= 1.0 + float(beh["ripe"])
+					if beh.has("age_slow"):
+						slow = maxf(slow, minf(float(beh.get("age_slow_cap", 0.6)), float(beh["age_slow"]) * a_old))
 			elif float(e.fallout.get(key, -99.0)) > t:            # v0.9.4: Fallout: it ages like Rad Syrup
 				raw_dmg = b.aged_damage(lc, _rad_age[0], _rad_age[1])
 			var m := mult
@@ -1132,6 +1651,8 @@ func _dot_tick(t: float) -> void:
 			raw_dmg *= m
 			if e.mark_until > t:                                  # v0.9.70: Marked multiplies after everything else
 				raw_dmg *= 1.0 + e.mark_pow                       # (it was added to the pile of other bonuses, and vanished in it)
+			raw_dmg *= wd
+			raw_dmg *= wh
 			if raw_dmg > 0.0001:
 				e.last_damage = t
 				var mults := {"health": prof["mult_health"], "shield": prof["mult_shield"], "armor": prof["mult_armor"]}
@@ -1141,6 +1662,17 @@ func _dot_tick(t: float) -> void:
 					mults["health"] = float(mults["health"]) * (1.0 + Balance.HOT_OIL_BONUS * e.hot_oil_pow)
 				if xr.any:
 					xr.tick_mults(e, key, mults, t)
+				if beh.has("clar2") and b.stack_count >= int(beh["clar2"]):      # LAB (archetypes): Clarified: enough of this fuel on it and it bites the shells as it bites health
+					mults["shield"] = maxf(float(mults["shield"]), float(mults["health"]))
+					mults["armor"] = maxf(float(mults["armor"]), float(mults["health"]))
+				if beh.has("chg_bite") and player != null and player.thrower.charge > 0.0:      # LAB: charged, the fuel bites every pool at its best bite
+					var top1 := maxf(float(mults["health"]), maxf(float(mults["shield"]), float(mults["armor"])))
+					mults["shield"] = top1
+					mults["armor"] = top1
+					mults["health"] = top1
+				if beh.has("ferment_n") and alight_n >= int(beh["ferment_n"]):   # LAB (archetypes): Ferment: enough mutants alight and this fuel bites the shells as it bites health
+					mults["shield"] = maxf(float(mults["shield"]), float(mults["health"]))
+					mults["armor"] = maxf(float(mults["armor"]), float(mults["health"]))
 				if sim:                               # LAB (dmg0966): the stacks' own damage, what the multipliers made of it, and whose stacks
 					Enemy.ledger["tick_base"] = float(Enemy.ledger.get("tick_base", 0.0)) + b.damage_sum
 					Enemy.ledger["tick_aged"] = float(Enemy.ledger.get("tick_aged", 0.0)) + pre_mult
@@ -1185,8 +1717,47 @@ func _dot_tick(t: float) -> void:
 		if e.is_dead():
 			dying.append(e)
 	player.thrower.crowd = crowd
+	player.thrower.frenzy_streak = streak_now(Balance.STREAK_HOLD, Balance.STREAK_DECAY)
+	var bh := player.thrower.mech("boom_half")     # LAB candidate: a mutant blasts once, that share of its full health, when it falls under half
+	if bh > 0.0:
+		for e3 in enemies:
+			if e3.dead or _halved.has(e3.get_instance_id()) or float(e3.pools["health"]) > float(e3.max_pools["health"]) * 0.5:
+				continue
+			_halved[e3.get_instance_id()] = true
+			_boom_q.append([e3.position, (float(e3.max_pools["health"]) + float(e3.max_pools["shield"]) + float(e3.max_pools["armor"])) * bh,
+				player.thrower.mech("boom_r", 100.0), 0, 0.0])
+	if sim:                      # LAB (archetypes, the State family): how the streak and the heat sat over the run
+		var th_s: Flamethrower = player.thrower
+		var hs := th_s.heat / maxf(1.0, th_s.heat_cap)
+		lab_state[0] += 1.0
+		lab_state[1] += th_s.frenzy_streak
+		lab_state[2] += 1.0 if (th_s.mech("frenzy") > 0.0 and th_s.frenzy_bonus() >= th_s.mech("frenzy_cap", 1.0) - 0.001) else 0.0
+		lab_state[3] += hs
+		if th_s.firing:
+			lab_state[4] += 1.0
+			lab_state[5] += hs
 	player.thrower.field_live = enemies.size() > dying.size()  # v0.9.9: Pent-Up charges only with mutants about
+	# LAB (archetypes, the Detonator): last tick's blasts land now, so a chain runs a tick at a time
+	if not _boom_q.is_empty():
+		var q := _boom_q
+		_boom_q = []
+		for bq in q:
+			for o in enemies:
+				if o.dead or dying.has(o) or o.position.distance_to(bq[0]) > float(bq[2]) + o.radius:
+					continue
+				o.apply_burn(float(bq[1]), {"health": 1.0, "shield": 1.0, "armor": 1.0})
+				boom_hits += 1
+				# "boom_exec": a blast finishes a mutant it leaves under that share of its health (not a boss)
+				if not o.is_dead() and float(bq[4]) > 0.0 and not o.boss and float(o.pools["health"]) <= float(o.max_pools["health"]) * float(bq[4]):
+					o.apply_burn(_hp_left(o) + 1.0, {"health": 1.0, "shield": 1.0, "armor": 1.0})
+				if o.is_dead():
+					dying.append(o)
+					_boom_gen[o.get_instance_id()] = int(bq[3]) + 1
 	for e in dying:
+		if _stk_carry_share > 0.0 and e.get_instance_id() == _stk_id:
+			_stk_carry = int(minf(_stk_carry_cap, e.stack_count() * _stk_carry_share))
+		if _blk_dead > 0.0 and e.stack_count() > 0:                # LAB (archetypes): The Dead Count: it died alight and goes on counting
+			_dead_alight.append(t + _blk_dead)
 		_kill(e)
 	effects.tick()
 	set_rules.tick(t)
@@ -1201,13 +1772,89 @@ var streak_t := -99.0
 var streak_peak := 0.0
 
 
+## LAB candidates (the Frenzy): "streak_leak": the streak loses that share of itself every second, from its last kill on.
+## "streak_floor": it never reads below that.
+var _stk_leak := -1.0
+var _stk_floor := 0.0
 func streak_now(hold: float, decay: float) -> float:
-	return maxf(0.0, streak - maxf(0.0, clock - streak_t - hold) * decay)
+	if _stk_leak < 0.0:
+		var th0 = player.thrower if player != null else null
+		if th0 == null or th0.tanks.is_empty():
+			return maxf(0.0, streak - maxf(0.0, clock - streak_t - hold) * decay)
+		_stk_leak = th0.mech("streak_leak")
+		_stk_floor = th0.mech("streak_floor")
+	var v := streak
+	if _stk_leak > 0.0:
+		v *= exp(-_stk_leak * maxf(0.0, clock - streak_t))
+	return maxf(_stk_floor, v - maxf(0.0, clock - streak_t - hold) * decay)
 
 
+var _last_kill_t := -99.0
+
+
+func _hp_left(e: Enemy) -> float:
+	var a := 0.0
+	for p in Enemy.POOLS:
+		a += float(e.pools[p])
+	return a
+
+
+func _hp_share(e: Enemy) -> float:
+	var a := 0.0
+	var b := 0.0
+	for p in Enemy.POOLS:
+		a += float(e.pools[p])
+		b += float(e.max_pools[p])
+	return a / maxf(1.0, b)
+
+
+var _brawl := 0.0                    # LAB ("brawl"): the Brawler's bonus right now
+var _brawl_t := 0.0
+var brawl_sum := 0.0
+var brawl_n := 0
+var _halved := {}                    # LAB ("boom_half"): mutants that have already blasted at half health
+var _boom_gen := {}                  # LAB: mutant instance id -> the link of the chain that killed it
+var _boom_q := []                    # LAB ("boom_hp"): [where, damage, reach] blasts waiting for the next tick
+var boom_hits := 0
 func _kill(e: Enemy) -> void:
 	kills += 1
-	streak = streak_now(Balance.STREAK_HOLD, Balance.STREAK_DECAY) + (5.0 if e.elite else 1.0)
+	_last_kill_t = clock
+	if player != null and player.thrower != null and player.thrower.mech("boom_hp") > 0.0:
+		# LAB candidate: a mutant that dies blasts that share of its full health into everything within boom_r; "boom_fuel" puts fuel back a kill
+		var th_b: Flamethrower = player.thrower
+		var hp_all := float(e.max_pools["health"]) + float(e.max_pools["shield"]) + float(e.max_pools["armor"])
+		var gen := int(_boom_gen.get(e.get_instance_id(), 0))      # "boom_chain": every link of a chain blasts that much harder than the last
+		_boom_gen.erase(e.get_instance_id())
+		_boom_q.append([e.position, hp_all * th_b.mech("boom_hp") * (th_b.mech("boom_elite", 1.0) if e.elite else 1.0) * pow(1.0 + th_b.mech("boom_chain"), gen),
+			th_b.mech("boom_r", 100.0), gen, th_b.mech("boom_exec")])
+		if th_b.mech("boom_fuel") > 0.0:
+			th_b.refill(th_b.active, th_b.mech("boom_fuel"))
+	if e.elite:
+		_trophies += 1
+	for akey in e.burns:                 # LAB candidate ("age_pass"): the age of what burned on it passes to the nearest mutant within age_pass_r px
+		var abeh: Dictionary = lo["tanks"][akey]["behaviors"]
+		if not abeh.has("age_pass"):
+			continue
+		var age: float = (e.burns[akey].oldest_age(e.local_clock(clock)) + float(_age_credit.get(e.get_instance_id(), 0.0))) * float(abeh["age_pass"])
+		var near: Enemy = null
+		var near_d := float(abeh.get("age_pass_r", 250.0))
+		for o in enemies:
+			if o != e and not o.dead and o.position.distance_to(e.position) <= near_d:
+				near_d = o.position.distance_to(e.position)
+				near = o
+		if near != null and age > 0.0:
+			_age_credit[near.get_instance_id()] = maxf(float(_age_credit.get(near.get_instance_id(), 0.0)), age)
+			age_passed += 1
+	_age_credit.erase(e.get_instance_id())
+	if player != null and player.thrower != null and player.thrower.mech("kill_fuel") > 0.0:      # LAB candidate: a kill puts that much fuel back
+		player.thrower.refill(player.thrower.active, player.thrower.mech("kill_fuel"))
+	if player != null and player.thrower != null and player.thrower.mech("chg_kill") > 0.0:
+		player.thrower.charge = minf(1.0, player.thrower.charge + player.thrower.mech("chg_kill"))
+	# LAB candidates: "streak_x": a kill counts that much more toward the streak. "kill_vent": a kill vents that share of the heat cap.
+	var th_k = player.thrower if player != null else null
+	streak = streak_now(Balance.STREAK_HOLD, Balance.STREAK_DECAY) + (5.0 if e.elite else 1.0) * (1.0 + (th_k.mech("streak_x") if th_k != null else 0.0))
+	if th_k != null and th_k.mech("kill_vent") > 0.0:
+		th_k.heat = maxf(0.0, th_k.heat - th_k.heat_cap * th_k.mech("kill_vent"))
 	streak_t = clock
 	streak_peak = maxf(streak_peak, streak)
 	rep_weight += Balance.REP_ELITE_KILLS * e.loot_mult if e.elite else e.loot_mult      # v0.7.7: the turf's reputation

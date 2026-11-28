@@ -45,7 +45,10 @@ const COLUMNS := ["id", "seed", "dest", "dial", "end", "time", "threat", "kills"
 	# at the threat the run ended at, for the fit of the score
 	"kf", "tough",
 	# LAB (bal0989, the walls report): the last 30 seconds of the run (LabBot.wall_text)
-	"wall"]
+	"wall",
+	# LAB (archetypes): the Stacker's kit: extra stacks landed on the mutant it stayed on, the most stacks one mutant carried, lockouts
+	"stk_extra", "stk_peak", "locks", "units", "blk_peak", "blk_avg", "blk_free", "blk_caught",
+	"streak_avg", "streak_full", "heat_avg", "heat_fire"]
 
 var jobs: Array = []
 var job_i := -1
@@ -275,6 +278,11 @@ func _record(end: String) -> void:
 	row.append_array(["|".join(PackedStringArray(["dps", "duty", "fuel", "mix", "reach", "sheet"].map(func(k): return String.num(float(kf[k]), 6)))),
 		"%.5f" % GameState._log_tough(run.dest_id, run.threat, true)])
 	row.append(bot.wall_text())
+	row.append_array([run.stk_extra, run.stk_peak, run.player.thrower.locks if run.player != null and run.player.thrower != null else 0,
+		run.player.thrower._units_total if run.player != null and run.player.thrower != null else 0,
+		run.blk_peak, "%.2f" % (run.blk_sum / maxf(1.0, float(run.blk_ticks))), int(run.blk_free), run.blk_caught,
+		"%.1f" % (run.lab_state[1] / maxf(1.0, run.lab_state[0])), "%.2f" % (run.lab_state[2] / maxf(1.0, run.lab_state[0])),
+		"%.2f" % (run.lab_state[3] / maxf(1.0, run.lab_state[0])), "%.2f" % (run.lab_state[5] / maxf(1.0, run.lab_state[4]))])
 	out.store_line(",".join(PackedStringArray(row.map(func(v): return str(v)))))
 	out.flush()
 	_ran += 1
@@ -400,7 +408,9 @@ func _apply_overrides(ov: Dictionary) -> void:
 			if not target.has(id):             # v0.9.7: content that's gone (the Shoggoth Bladder, the tank-mod lanes)
 				continue
 			for k in ov[tbl][id]:
-				if k == "mechanics" and target[id].has("mechanics"):
+				if k == "_replace":                # LAB: the mechanics below replace what it has (a blank keystone, to weigh its part alone)
+					continue
+				if k == "mechanics" and target[id].has("mechanics") and not bool(ov[tbl][id].get("_replace", false)):
 					for mk in ov[tbl][id]["mechanics"]:
 						target[id]["mechanics"][mk] = ov[tbl][id]["mechanics"][mk]
 				else:

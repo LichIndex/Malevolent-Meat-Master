@@ -37,6 +37,7 @@ var dry := false
 var swap_t := 0.0
 var xr = null                        # LAB (exotics0940): the reworked exotics' rules (RunExoticRules)
 var no_heat := false                 # v0.9.39: Last Call: no heat while the engine catches
+var heat_relief := 0.0               # LAB (archetypes): Banked Fire: the share of a held burst's heat taken off (the Run sets it each volley)
 var bot_trigger := -1                # balance lab bots: 0 or 1 overrides the fire button
 
 var _acc := 0.0
@@ -70,6 +71,15 @@ var _streak_extra := 0.0
 var _focus := 0.0                    # Fixated: the bonus so far, and the fuel it is on
 var _focus_fuel := ""
 var _pent := 0.0                     # Pent-Up: the charge
+# LAB (archetypes, the Burst family). Inert without these mechanics.
+#   The Charger: "chg" (how much harder a full charge hits), "chg_fill" (seconds of held fire to fill it), "chg_spend" (seconds of
+#   fire a full charge lasts), "chg_regen" (the tank refills that much faster while fire is held), "chg_over" (held fire on a full
+#   tank overfills it by that share), "cap_gate" (the gun fires only from a full charge, and fires until it is spent).
+#   The Flash: "opener" (units after a pause of opener_s that take no fuel), "front" and "front_s" (the first seconds of a burst
+#   hit that much harder), "lastcall" and "lastcall_frac" (units from the last share of the tank hit that much harder).
+var charge := 0.0                    # 0 to 1
+var _over := 0.0                     # units held over a full tank
+var _opener_left := 0
 var _steady := false                 # Steeple Works: the next unit after a 2 s pause applies more stacks
 var locks := 0                       # lockouts this run (the lab reads it)
 var _still_acc := 0.0                # Still Hot: units owed to the fuel fired before
@@ -178,7 +188,7 @@ func unit_bonus(tank: int) -> float:
 		bonus += float(b.get("hot_bonus", 0.0)) + float(tanks[tank].get("hot_pct", 0.0))
 	bonus += (float(b.get("fever", 0.0)) + float(b.get("heat_damage", 0.0))) * share
 	# v0.9.9: Fixated (the fuel it's on), Pent-Up (the charge, on whatever fires next), Thrift Shop's dregs
-	if _focus > 0.0 and String(tanks[tank].get("fuel", "")) == _focus_fuel:
+	if _focus > 0.0 and String(tanks[tank].get("fuel", "")) == _focus_fuel and float(b.get("fixated_own", 0.0)) <= 0.0:
 		bonus += _focus
 	bonus += _pent
 	var dregs := float(b.get("dregs", 0.0))
@@ -192,6 +202,64 @@ func unit_bonus(tank: int) -> float:
 				seen[m[0]] = true
 		bonus += mixv * mini(3, seen.size())
 	return bonus
+
+
+## LAB (archetypes): Fixated as a multiplier of its own ("fixated_own"), outside the plain sum above.
+## LAB (archetypes): the pour as fuel ("pour_fuel"): the longer the trigger is held, the less fuel a unit takes, down to
+## 1 - pour_fuel (Gusher's "pour_x" doubles the saving; never under a tenth). 1.0 without the mechanic.
+## LAB (archetypes, the Frenzy): the kill streak makes the gun pour faster. "frenzy": the share of flow a point of streak adds, up to
+## "frenzy_cap". "frenzy_free": the share of that added flow that takes no fuel (1: all of it).
+var frenzy_streak := 0.0             # the run's kill streak, set by the run every frame
+func frenzy_bonus() -> float:
+	var per := mech("frenzy")
+	return minf(mech("frenzy_cap", 1.0), per * frenzy_streak) if per > 0.0 else 0.0
+
+
+func _frenzy_cost() -> float:
+	var fb := frenzy_bonus()
+	return (1.0 + fb * (1.0 - clampf(mech("frenzy_free"), 0.0, 1.0))) / (1.0 + fb) if fb > 0.0 else 1.0
+
+
+## LAB candidate ("hot_fuel"): the hotter the gun, the less fuel a unit takes: that share less at full heat.
+func _hot_cost() -> float:
+	var hf := mech("hot_fuel")
+	return maxf(0.05, 1.0 - hf * clampf(heat / maxf(1.0, heat_cap), 0.0, 1.0)) if hf > 0.0 else 1.0
+
+
+func _pour_cost() -> float:
+	var pf := mech("pour_fuel")
+	if pf <= 0.0:
+		return 1.0
+	return maxf(0.1, 1.0 - pf * maxf(1.0, mech("pour_x", 1.0)) * clampf(_streak_t / maxf(0.1, mech("pour_s", 4.0)), 0.0, 1.0))
+
+
+## LAB (archetypes, the Burst family): what the charge, the front of a burst and the bottom of the tank multiply a volley by.
+func burst_mult(tank: int) -> float:
+	if tank < 0 or tank >= tanks.size():
+		return 1.0
+	var b: Dictionary = tanks[tank]["behaviors"]
+	var m := 1.0
+	var pw := float(b.get("chg", 0.0))
+	if pw > 0.0:
+		m *= 1.0 + pw * (1.0 + float(b.get("cap_gate", 0.0))) * charge
+	var fr := float(b.get("front", 0.0))
+	if fr > 0.0 and _streak_t <= float(b.get("front_s", 1.0)):
+		m *= 1.0 + fr
+	var lcl := float(b.get("lastcall", 0.0))
+	if lcl > 0.0 and fuel[tank] <= float(tanks[tank]["capacity"]) * float(b.get("lastcall_frac", 0.25)):
+		m *= 1.0 + lcl
+	return m
+
+
+func focus_mult(tank: int) -> float:
+	if tank < 0 or tank >= tanks.size() or float(tanks[tank]["behaviors"].get("fixated_own", 0.0)) <= 0.0:
+		return 1.0
+	return 1.0 + _focus if _focus > 0.0 and String(tanks[tank].get("fuel", "")) == _focus_fuel else 1.0
+
+
+## Seconds the trigger has been held this burst (Dead Man's Grip counts them).
+func held_seconds() -> float:
+	return _streak_t if firing else 0.0
 
 
 func _ready() -> void:
@@ -334,10 +402,18 @@ func _process(delta: float) -> void:
 			heat = 0.0
 	if _lock > 0.0:
 		trigger = false
+	# LAB (archetypes): Dead Man's Grip: once the gun fires it fires on, until the tank is dry or it reaches 100% (then it locks out)
+	if mech("grip") > 0.0 and firing and _lock <= 0.0 and enabled:
+		trigger = not overheated()
+	if mech("cap_gate") > 0.0 and enabled and _lock <= 0.0:          # LAB: the Capacitor: only from a full charge, and until it is spent
+		if not firing and charge < 0.999:
+			trigger = false
+		elif firing and charge > 0.0:
+			trigger = true
 	var prof: Dictionary = profile() if not tanks.is_empty() else {}
 	var cost := maxf(1.0, mech("unit_cost", 1.0))
 	var gatling := mech("gatling") > 0.0
-	var has_fuel: bool = not tanks.is_empty() and (fuel[active] >= cost or (gatling and _any_fuel(cost)))
+	var has_fuel: bool = not tanks.is_empty() and (fuel[active] >= cost or _over >= cost or (gatling and _any_fuel(cost)))
 	if trigger and swap_t <= 0.0 and has_fuel:
 		if not firing and not RunController.sim:
 			Sfx.play("flame_start", -6.0)
@@ -345,6 +421,8 @@ func _process(delta: float) -> void:
 			_streak_t = 0.0
 			_streak_heat = 0.0
 			_streak_extra = 0.0
+			if mech("opener") > 0.0 and _since_fire >= mech("opener_s", 1.0):
+				_opener_left = int(mech("opener"))
 			_steady = mech("deadeye_pause") > 0.0 and _since_fire >= 2.0
 		firing = true
 		dry = false
@@ -357,8 +435,13 @@ func _process(delta: float) -> void:
 		var extra_stacks := 0
 		while _acc >= 1.0:
 			if fuel[active] >= cost:
-				if not _unit_is_free():
-					fuel[active] -= cost
+				if _opener_left > 0:
+					_opener_left -= 1
+				elif _over >= cost:
+					_over -= cost
+				elif not _unit_is_free():
+					# LAB candidate ("short_cost", "short_s"): the first seconds of a burst take that much less fuel
+					fuel[active] -= cost * _pour_cost() * _frenzy_cost() * _hot_cost() * ((1.0 - mech("short_cost")) if (mech("short_cost") > 0.0 and _streak_t <= mech("short_s", 1.0)) else 1.0)
 				own += 1
 			elif not gatling or not _any_fuel(cost):
 				break
@@ -378,11 +461,16 @@ func _process(delta: float) -> void:
 		var unit_heat := units * float(prof["heat"])
 		if xr != null:
 			unit_heat = xr.unit_heat(self, unit_heat)
+		if heat_relief > 0.0 and unit_heat > 0.0:             # LAB (archetypes): Banked Fire
+			unit_heat *= 1.0 - heat_relief
+		if unit_heat > 0.0 and mech("streak_cool") > 0.0 and frenzy_streak >= mech("streak_cool"):      # LAB candidate: at that kill streak the gun makes no heat
+			unit_heat = -0.000001                    # (under zero: the held trigger's own heat is skipped too, as for any volley that makes no heat)
 		_streak_t += delta
 		_streak_heat += maxf(0.0, unit_heat)
 		var floor_add := maxf(0.0, _streak_t * heat_cap / Balance.HOLD_MAX_SECONDS - _streak_heat - _streak_extra)
 		if unit_heat < 0.0:
 			floor_add = 0.0
+		floor_add *= 1.0 - heat_relief                        # (...and the hold's own floor eases with it)
 		_streak_extra += floor_add
 		if not no_heat:
 			heat = clampf(heat + unit_heat + floor_add, 0.0, heat_cap)
@@ -414,6 +502,8 @@ func _process(delta: float) -> void:
 				_still_acc -= n_still
 				if n_still > 0:
 					units_fired.emit(n_still, _prev_tank)
+			if charge > 0.0:                   # LAB: the Charger's charge is spent over seconds of fire
+				charge = maxf(0.0, charge - delta / maxf(0.2, mech("chg_spend", 3.0)))
 			if _pent > 0.0:                    # v0.9.9: Pent-Up: a full charge is spent over 30 units
 				# v0.9.70: with a boss on the field the charge lasts pent_boss times as long
 				_pent = maxf(0.0, _pent - mech("pent_cap", 1.0) / 30.0 * units / (maxf(1.0, mech("pent_boss", 1.0)) if boss_about else 1.0))
@@ -440,19 +530,27 @@ func _process(delta: float) -> void:
 		firing = false
 		_acc = 0.0
 		_spool_t = 0.0
+		heat_relief = 0.0
 		_since_fire += delta
 		if _focus > 0.0:                        # v0.9.9: Fixated drains 2% a second while you aren't firing
 			_focus = maxf(0.0, _focus - 0.02 * delta)
 		var pr := _pent_rate()                  # v0.9.9: Pent-Up charges in real pauses, with mutants about
 		if pr > 0.0 and field_live and swap_t <= 0.0:
 			_pent = minf(mech("pent_cap", 1.0), _pent + pr * delta)
+		if mech("chg") > 0.0 and field_live and swap_t <= 0.0:
+			charge = minf(1.0, charge + delta * (1.0 + mech("chg_fast")) / maxf(0.2, mech("chg_fill", 4.0)))
+		var ov := mech("chg_over")
+		if ov > 0.0 and not tanks.is_empty() and fuel[active] >= float(tanks[active]["capacity"]) - 0.001:
+			_over = minf(float(tanks[active]["capacity"]) * ov, _over + float(tanks[active]["regen"]) * delta)
 		_store = minf(mech("accum_seconds", 2.0), _store + delta) if mech("accum_bonus") > 0.0 else 0.0
 		var delay := mech("cool_delay", Balance.HEAT_COOL_DELAY)
 		if _venting > 0.0:
 			_venting -= delta
 			heat = maxf(0.0, heat - heat_cap * 2.0 * delta)
 		elif _since_fire >= delay and _lock <= 0.0:
-			heat = maxf(0.0, heat - cool * delta)
+			# LAB candidate ("hot_floor"): with mutants about, the gun does not cool below that share of its heat cap
+			var hf := heat_cap * mech("hot_floor") if field_live else 0.0
+			heat = maxf(minf(heat, hf), heat - cool * delta)
 	if _cooker_t > 0.0:
 		_cooker_t -= delta
 		if _cooker_t <= 0.0:
@@ -469,6 +567,7 @@ func _process(delta: float) -> void:
 		var rate := float(t["regen"])
 		if not firing:
 			rate += float(t["behaviors"].get("idle_regen", 0.0))   # v0.9.9: Thrift Shop: refills while you aren't firing
+			rate *= 1.0 + float(t["behaviors"].get("chg_regen", 0.0))
 		if i == active and not gatling and (firing or _since_fire < Balance.FUEL_REGEN_DELAY):
 			var fr := float(t["behaviors"].get("fire_regen", 0.0))
 			if fr <= 0.0:
@@ -537,6 +636,10 @@ func _flow_mult() -> float:
 	if smax > 0.0:
 		var smin := mech("spool_min", 0.6)
 		m *= lerpf(smin, smax, clampf(_spool_t / maxf(0.1, mech("spool_seconds", 3.0)), 0.0, 1.0))
+	m *= 1.0 + frenzy_bonus()
+	var pour := mech("pour")                              # LAB (archetypes): Lard pours: its flow climbs while the trigger is held
+	if pour > 0.0:
+		m *= 1.0 + pour * maxf(1.0, mech("pour_x", 1.0)) * clampf(_streak_t / maxf(0.1, mech("pour_s", 4.0)), 0.0, 1.0)
 	if _store > 0.0:
 		m *= 1.0 + mech("accum_bonus")
 	if _swap_surge > 0.0:

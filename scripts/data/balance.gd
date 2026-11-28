@@ -118,9 +118,23 @@ static var T5FX := {"meltdown": "far", "tesla": "far", "boiler_room": "hot", "he
 	# the mutants its own bonuses are about (see SetDB.flare_text for the words).
 	"freezer": "cold", "hot_plate": "sear", "nutcracker": "seam", "potluck": "plate", "test_kitchen": "eureka",
 	"oven_mitts": "mitt", "whole_hog": "prime", "last_call": "round"}
+## LAB (archetypes): a keystone's part follows its tier like any other part (it is the slot's T4 baseline as shipped). Off: as shipped.
+static var KEY_SCALES := false
 static var T5FX_CHANCE := 0.06
+## LAB (archetypes, the Stacker's kit): Well Done, a five-piece payoff that is always on. lo["t5fx"]["welldone"] is its
+## strength (1.0 with five T5 pieces). Every WELL_DONE_STEP stacks on a mutant is a step, and each step multiplies every
+## burn on it by 1 + WELL_DONE_MULT x strength, up to WELL_DONE_STEPS steps. Inert until a set's T5FX kind is "welldone"
+## (only the lab's overrides say so).
+static var WELL_DONE_STEP := 300
+static var WELL_DONE_MULT := 0.4
+static var WELL_DONE_STEPS := 4
+## LAB (archetypes, the Blanket's kit): Whole Hog's five-piece effect. Every mutant alight makes every burn hit WHOLE_HOG_PER
+## harder, up to WHOLE_HOG_CAP, times the effect's strength (1.0 with five T5 pieces). Inert until a set's T5FX kind is "wholehog".
+static var WHOLE_HOG_PER := 0.05
+static var WHOLE_HOG_CAP := 1.0
 static var T5FX_KIND_CHANCE := {"far": 0.09, "hot": 0.1667, "low": 0.13, "swap": 0.12,
-	"cold": 0.08, "sear": 0.1667, "seam": 0.1667, "plate": 0.06, "eureka": 0.05, "mitt": 0.1667, "prime": 0.09, "round": 0.1667}
+	"cold": 0.08, "sear": 0.1667, "seam": 0.1667, "plate": 0.06, "eureka": 0.05, "mitt": 0.1667, "prime": 0.09, "round": 0.1667, "frenzy": 0.1667, "frenzy2": 0.1667}
+static var T5FX_STREAK := 20.0                # LAB (the Frenzy's five-piece): the kill streak it needs
 static var T5FX_MULT := 2.0
 static var T5FX_SWAP_WINDOW := 2.5
 static var T5FX_PLATE_STACKS := 20            # Heaped Plate: a mutant carrying this many stacks
@@ -146,10 +160,12 @@ static var T5FX_DEF := {
 	"mitt": {"target": "close", "mult": 2.0, "stun": 0.3},
 	"prime": {"target": "elite", "mult": 2.0},
 	"round": {"when": "round", "mult": 2.0, "noheat": 1.0},
+	"frenzy": {"when": "streak", "mult": 2.0, "noheat": 1.0},      # LAB (archetypes): no shipped set carries it
+	"frenzy2": {"when": "streak", "mult": 2.0},                    # LAB: the same without the heat perk
 }
 const T5FX_NAMES := {"far": "Long Shot", "hot": "Blowoff", "low": "Second Helping", "swap": "Fresh Tank",
 	"cold": "Cold Snap", "sear": "Sear", "seam": "Seam", "plate": "Heaped Plate", "eureka": "Eureka", "mitt": "Hot Handle",
-	"prime": "Prime Cut", "round": "One More Round"}
+	"prime": "Prime Cut", "round": "One More Round", "frenzy": "Feeding Time", "frenzy2": "Feeding Time"}
 ## v0.9.34: every exotic adds this to its fuel's stacks, outside the cap.
 static var EXO_BONUS := 0.0          # v0.9.41: gone: an exotic is its rule (it was +100% to its fuel's stacks)
 ## v0.9.34: Feeding Frenzy's kill streak holds this long without a kill, then drains this many a second.

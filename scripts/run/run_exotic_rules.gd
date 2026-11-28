@@ -43,6 +43,8 @@ var _stun_volley := 0.0
 var _stun_skip := {}                  # v0.9.42: mutants the volley's stun passes over
 var _slip_flip := false
 var _temper_units := 0                # round 3
+var _kick_rest := {}                 # LAB: mutant instance id -> when a kick last stunned it
+var _kick_t := -99.0
 var _kick_units := 0
 var _kick_now := false
 var _static_t := 0.0
@@ -468,9 +470,11 @@ func volley_mult(tank: int, units: int) -> float:
 		_temper_units -= units
 	if has(tank, "x_kick"):                                  # round 3: Hooch: the tank kicks every so many units
 		_kick_units += units
-		if _kick_units >= int(tv(tank, "x_kick_units", 50.0)):
+		# LAB (archetypes): "x_kick_floor": at least that many seconds between kicks, so a fast gun cannot keep a crowd stunned (0: as shipped)
+		if _kick_units >= int(tv(tank, "x_kick_units", 50.0)) and run.clock - _kick_t >= tv(tank, "x_kick_floor", 0.0):
 			_kick_units = 0
 			_kick_now = true
+			_kick_t = run.clock
 	return m
 
 
@@ -735,6 +739,12 @@ func after_volley(tank: int, hits: Array, units: int) -> void:
 		_kick_now = false
 		for e in hits:
 			_give(e, tank, int(tv(tank, "x_kick")))
+			# LAB (archetypes): "x_kick_rest": a mutant a kick has stunned is not stunned by one again for that many seconds (0: as shipped)
+			var rest := tv(tank, "x_kick_rest", 0.0)
+			if rest > 0.0:
+				if run.clock - float(_kick_rest.get(e.get_instance_id(), -99.0)) < rest:
+					continue
+				_kick_rest[e.get_instance_id()] = run.clock
 			e.stun = maxf(e.stun, tv(tank, "x_kick_stun") * (0.5 if e.boss else 1.0))
 		_count("kick")
 	if has(tank, "x_cap") and _cap >= 1.0 and not hits.is_empty():      # Ion Gel: the capacitor lets go
