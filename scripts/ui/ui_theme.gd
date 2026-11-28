@@ -239,14 +239,13 @@ static func icon_rect(art_id: String, px := 32, frame := 0) -> TextureRect:
 	return r
 
 
-## Pixel art stays crisp when it is enlarged (nearest) and smooth when it is
-## shrunk to fit a smaller slot (linear), so HD art never drops whole pixels.
+## Pixel art stays crisp when enlarged or 1:1 (nearest) and uses mipmaps when shrunk into small slots.
 static func fit_filter(r: TextureRect, target: Vector2) -> void:
 	var t := r.texture
 	if t == null:
 		return
 	var shrink := t.get_width() > target.x + 0.5 or t.get_height() > target.y + 0.5
-	r.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS if shrink else CanvasItem.TEXTURE_FILTER_NEAREST      # v0.9.52: the icons carry mipmaps
+	r.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS if shrink else CanvasItem.TEXTURE_FILTER_NEAREST
 
 
 static func button(text: String, art_icon := "") -> Button:

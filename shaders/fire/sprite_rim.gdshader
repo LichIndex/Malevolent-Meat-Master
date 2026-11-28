@@ -18,8 +18,8 @@ void fragment() {
 		// a second, fainter band one step in (so the rim is 2 to 3 pixels on big sprites)
 		float a3 = texture(TEXTURE, UV + light_dir * px * 3.0).a;
 		float inner = clamp((c.a - a3) * 1.5, 0.0, 1.0) * 0.4;
-		float k = max(edge, inner) * strength;
-		k = floor(k * 3.0 + 0.5) / 3.0;
+		float k = clamp(max(edge, inner) * strength, 0.0, 1.0);
+		k = k * k * (3.0 - 2.0 * k);
 		c.rgb += rim_color * k * c.a;
 	}
 	COLOR = c;

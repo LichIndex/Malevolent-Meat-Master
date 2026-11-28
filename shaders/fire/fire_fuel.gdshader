@@ -36,6 +36,17 @@ void fragment() {
 			int slot = int(pick4(stripe_slot, k) + 0.5);
 			F = max(F, pick4(rich4, slot));
 		}
+		// Sustain structured fuel vapour across the gameplay cone core so the outer half of the cone stays lit
+		float u_rad_f, u_ang_f, sa_f;
+		float env_f = cone_envelope(cell, u_rad_f, u_ang_f, sa_f);
+		if (env_f > 0.02) {
+			float tex_f = vn(vec2(sa_f * 9.0 + t * 1.6, u_rad_f * 14.0 - t * 9.5));
+			F = max(F, env_f * dot(w, rich4) * (0.42 + 0.46 * tex_f));
+		}
+		// Trim unburnt vapour past the cone's reach so supersonic jets don't overshoot 25% past the cone arc
+		if (firing == 1 && mode == 0 && u_rad_f > 0.98) {
+			F *= exp(-22.0 * (u_rad_f - 0.98) * 4.0 * dt);
+		}
 		for (int i = 0; i < 4; i++) {
 			if (i >= n_bursts) {
 				break;

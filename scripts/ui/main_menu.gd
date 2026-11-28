@@ -28,6 +28,7 @@ var leave_for_hub := true            # tests turn this off so CONTINUE doesn't c
 var guide: GuidePanel                # v0.7.4: the guide (GUIDE or F1)
 var balance: BalancePanel            # v0.7.7: the BALANCE menu
 var _flame: CPUParticles2D
+var _rig: GunRig
 var _t := 0.0
 var _title_y := 0.0
 var _base := {}
@@ -47,6 +48,7 @@ func _fit_menu(_s = null) -> void:
 func _ready() -> void:
 	theme = UITheme.get_theme()
 	background.texture = Art.texture("bg_wasteland")
+	background.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	_build_pig()
 	_title_y = title_box.position.y
 	# v0.9.56: on a bigger screen the menu keeps its size and sits in the middle; the footer keeps its corner
@@ -154,6 +156,7 @@ func _build_pig() -> void:
 		c.queue_free()
 	var rig := GunRig.new()
 	rig.preview = true
+	_rig = rig
 	pig_stage.add_child(rig)
 	var parts := {}
 	for slot in ItemDB.SLOTS:
@@ -197,6 +200,9 @@ func _process(delta: float) -> void:
 	_t += delta
 	if _flame:
 		_flame.emitting = fmod(_t, 2.4) < 1.5
+		if _rig != null and is_instance_valid(_rig):
+			_rig.set_firing(_flame.emitting)
+			_rig.set_bob(sin(_t * 22.0) * 1.1 if _flame.emitting else sin(_t * 3.2) * 0.9)
 	title_box.position.y = _title_y + round(sin(_t * 1.6) * 2.0) * 3.0
 
 

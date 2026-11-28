@@ -854,7 +854,7 @@ static func _mutants() -> String:
 	var L := PackedStringArray()
 	L.append("Pools below are at threat 0; they grow with the destination's rates and the difficulty curve every level. Elites have %s." % _x(Balance.ELITE_POOL_MULT))
 	L.append("")
-	L.append("**Forty-three creatures across four map themes.** Each of the five mutant types (Drudge, Creeper, Leaker, Platehide and Behemoth) appears as its own theme-specific creature on Balanced, Armor, Shield and Health maps, with variant looks mixed into the waves.")
+	L.append("**Fifty-six unique creatures across four map themes and sixteen bosses.** Each of the five mutant types (Drudge, Creeper, Leaker, Platehide and Behemoth) appears as its own theme-specific creature and variant look on Balanced, Armor, Shield and Health maps (forty mutant designs in all), and every destination fields its own unique boss.")
 	L.append("")
 	var who := []
 	for id in EnemyDB.TYPES:
@@ -892,7 +892,7 @@ static func _mutants() -> String:
 	L.append("A run brings the map's boss: grown huge (%sx the size, %d%% of the speed), with %s times the geometric-mean elite pools of that place, shared out by the map's theme. Bosses arrive on a beat at every multiple of %d threat levels (from threat %d up), with a warning line %s s ahead, one at a time (a living boss holds the next beat until it dies; the BALANCE menu's bosses knob scales the beat, 0 turns them off). A boss counts as an elite. At the truck it stays and takes its turn on the bite clock (**%d** heart every %s s at most) until it dies. Killing it awards **favor** with the map's faction: (1 + threat / 10) x 20, alongside its trophy and Black Ichor." % [
 		_n(Balance.BOSS_SIZE), int(Balance.BOSS_SPEED_MULT * 100.0), _n(Balance.BOSS_POOL_MULT), Balance.BOSS_EVERY, int(Balance.BOSS_FROM), _n(Balance.BOSS_WARN), Balance.BOSS_HIT, _n(Balance.BITE_EVERY)])
 	L.append("")
-	L.append("- **How they look.** Each map theme has its own boss body (The Furnace on Balanced maps, The Stack on Armor, The Twin Dynamo on Shield, The Skullsquid on Health), and each map's boss wears its own head piece. An elite carries a radiation sign over its bars; a boss carries a burning skull.")
+	L.append("- **How they look.** Each destination has its own unique boss body and wears its own head piece. An elite carries a radiation sign over its bars; a boss carries a burning skull.")
 	L.append("- **Its pools follow the map's theme.** Health maps: %d%% health. Armor maps: %d%% armor. Shield maps: %d%% shields. Balanced maps: a third each. Bring the fuel that answers the theme." % [
 		int(BossDB.THEME_POOLS["health"]["health"] * 100.0), int(BossDB.THEME_POOLS["armor"]["armor"] * 100.0), int(BossDB.THEME_POOLS["shield"]["shield"] * 100.0)])
 	L.append("- **Its hoard:** %d of the map's exotic material, +1 every 4 threat levels (at a place with none of its own, one of its theme-mates'), its **trophy** and a chance at **Black Ichor**, on top of an elite's drops." % Balance.BOSS_MATERIALS)

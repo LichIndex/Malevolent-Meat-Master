@@ -1,4 +1,4 @@
-# Malevolent Meat Master v0.10.0: the wiki
+# Malevolent Meat Master v0.10.1: the wiki
 
 Everything in the game, from the game's own data (written by the build you can download, so the numbers match it). The same pages are in the game: press **F1**, or **GUIDE** in the Smokehouse or the Esc menu. [Download the game](https://github.com/LichIndex/MMM-Malevolent-Meat-Master#readme).
 
@@ -769,15 +769,15 @@ Swap fuels and they **react**. When stacks of one fuel land on a mutant that is 
 
 Pools below are at threat 0; they grow with the destination's rates and the difficulty curve every level. Elites have ×3.
 
-**Forty-three creatures across four map themes.** Each of the five mutant types (Drudge, Creeper, Leaker, Platehide and Behemoth) appears as its own theme-specific creature on Balanced, Armor, Shield and Health maps, with variant looks mixed into the waves.
+**Fifty-six unique creatures across four map themes and sixteen bosses.** Each of the five mutant types (Drudge, Creeper, Leaker, Platehide and Behemoth) appears as its own theme-specific creature and variant look on Balanced, Armor, Shield and Health maps (forty mutant designs in all), and every destination fields its own unique boss.
 
 | Type | Balanced maps | Armor maps | Shield maps | Health maps |
 |---|---|---|---|---|
-| Drudge | Fallout Lug / Jaundiced Lug | Rubbleback | Coil Ghoul | Gulper / Lasher |
-| Creeper | Sludge Wisp / Geiger Wisp | Shellhound | Grub Hopper / Barrelhead | Brainling |
-| Leaker | Geiger Ghost / Meltdown Porter | Tank Porter | Live Wire | Melter / Sump Porter |
-| Platehide | Hazmat Bruiser | Pipe Hunch / Porthole Hog | Springback | Bolted Heap |
-| Behemoth | Slimeback | Boiler Mule / Maul-Tail | Capacitor | Big Maw / Valve Tick |
+| Drudge | Fallout Lug / Claw Trefoil | Rubbleback / Visor Hound | Coil Ghoul / Reactor Stalker | Gulper / Plate Stalker |
+| Creeper | Cavern Ooze / Pod Strider | Shellhound / Cortex Pod | Grub Hopper / Arc Hound | Brainling / Eye Slime |
+| Leaker | Rad Bloater / Tube Leaker | Tank Porter / Chem Hopper | Live Wire / Vat Brute | Bile Toad / Pustule Mound |
+| Platehide | Ironhide Brute / Magma Maw | Pipe Hunch / Porthole Hog | Springback / Volt Ape | Bolted Heap / Cyst Walker |
+| Behemoth | Slimeback / Bile Gargant | Boiler Mule / Rust Ape | Capacitor / Insulator Beast | Big Maw / Cortex Mound |
 
 | Mutant | Health | Shields | Armor | Speed | Shows up from | Meat | Drops | Common at |
 |---|---|---|---|---|---|---|---|---|
@@ -793,7 +793,7 @@ Pools below are at threat 0; they grow with the destination's rates and the diff
 ### Map bosses
 A run brings the map's boss: grown huge (1.9x the size, 55% of the speed), with 14 times the geometric-mean elite pools of that place, shared out by the map's theme. Bosses arrive on a beat at every multiple of 5 threat levels (from threat 4 up), with a warning line 10 s ahead, one at a time (a living boss holds the next beat until it dies; the BALANCE menu's bosses knob scales the beat, 0 turns them off). A boss counts as an elite. At the truck it stays and takes its turn on the bite clock (**1** heart every 1.5 s at most) until it dies. Killing it awards **favor** with the map's faction: (1 + threat / 10) x 20, alongside its trophy and Black Ichor.
 
-- **How they look.** Each map theme has its own boss body (The Furnace on Balanced maps, The Stack on Armor, The Twin Dynamo on Shield, The Skullsquid on Health), and each map's boss wears its own head piece. An elite carries a radiation sign over its bars; a boss carries a burning skull.
+- **How they look.** Each destination has its own unique boss body and wears its own head piece. An elite carries a radiation sign over its bars; a boss carries a burning skull.
 - **Its pools follow the map's theme.** Health maps: 90% health. Armor maps: 72% armor. Shield maps: 72% shields. Balanced maps: a third each. Bring the fuel that answers the theme.
 - **Its hoard:** 4 of the map's exotic material, +1 every 4 threat levels (at a place with none of its own, one of its theme-mates'), its **trophy** and a chance at **Black Ichor**, on top of an elite's drops.
 - The BALANCE menu's **Boss chance** (0 turns them off) and **Boss toughness** change both.

@@ -78,12 +78,13 @@ func _process(delta: float) -> void:
 	if RunController.sim:
 		return
 	_bob_t += delta
-	rig.set_bob(BOB_PX if fmod(_bob_t, 1.4) > 0.7 else 0.0)
+	var bob := sin(_bob_t * 22.0) * 1.2 if thrower.firing else sin(_bob_t * 3.2) * 1.0
+	rig.set_bob(bob)
 	rig.set_firing(thrower.firing)
 	if _hurt_t > 0.0:
 		_hurt_t -= delta
 		if _hurt_t <= 0.0:
-			rig.body.play("idle")
+			rig.body.play("fire" if thrower.firing else "idle")
 
 
 func _update_aim(delta: float) -> void:

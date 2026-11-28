@@ -143,26 +143,26 @@ vec4 react_shape(int kind, vec3 col, vec2 rel, float R, float age, vec2 cell) {
 	return vec4(col, 0.0);
 }
 
-// Shader-native supersonic Mach shock diamonds along Rocket Hooch plumes (1 on narrow, 3 on wide cones).
+// Shader-native supersonic Mach shock diamonds along Rocket Hooch plumes spanning the cone.
 float mach_diamonds(vec2 simc, float lag_ang) {
 	vec2 rel = simc - torch_pos;
 	float rr = length(rel);
-	if (rr < 5.0 || rr > lick_reach * 0.92) {
+	if (rr < 5.0 || rr > lick_reach * 0.96) {
 		return 0.0;
 	}
 	float aa = atan(rel.y, rel.x) - atan(torch_dir.y, torch_dir.x) + lag_ang * 0.5;
 	aa = mod(aa + 3.14159265, 6.2831853) - 3.14159265;
-	float cone_h = lick_half * 0.82;
-	int n_jets = lick_half > 0.26 ? 3 : 1;
+	float cone_h = lick_half * 0.96;
+	int n_jets = lick_half > 0.38 ? 5 : (lick_half > 0.22 ? 3 : 1);
 	float da = abs(aa);
-	float jet_w = 4.2 + rr * 0.032;
+	float jet_w = 4.2 + rr * 0.036;
 	if (n_jets > 1) {
 		float u_norm = clamp(aa / max(cone_h, 0.03), -1.0, 1.0);
 		float jf = (u_norm * 0.5 + 0.5) * float(n_jets);
 		float ji = clamp(floor(jf), 0.0, float(n_jets - 1));
-		float ja = -cone_h * 0.78 + (2.0 * cone_h * 0.78) * ji / float(n_jets - 1);
+		float ja = -cone_h * 0.85 + (2.0 * cone_h * 0.85) * ji / float(n_jets - 1);
 		da = abs(aa - ja);
-		jet_w = max(3.0, rr * max(0.025, (cone_h / float(n_jets)) * 0.26));
+		jet_w = max(3.0, rr * max(0.028, (cone_h / float(n_jets)) * 0.32));
 	}
 	float side_px = rr * sin(min(da, 1.4));
 	if (side_px > jet_w * 1.25) {
@@ -174,7 +174,7 @@ float mach_diamonds(vec2 simc, float lag_ang) {
 	float d_shape = abs(cell_u - 0.46) * 2.4 + (side_px / max(jet_w, 1.0)) * 0.95;
 	float node = 1.0 - smoothstep(0.32, 0.72, d_shape);
 	float xwave = 1.0 - smoothstep(0.0, 0.20, abs(abs(cell_u - 0.46) * 1.5 - side_px / max(jet_w, 1.0)));
-	float len_fade = (1.0 - smoothstep(lick_reach * 0.45, lick_reach * 0.90, rr)) * smoothstep(4.0, 11.0, rr);
+	float len_fade = (1.0 - smoothstep(lick_reach * 0.55, lick_reach * 0.95, rr)) * smoothstep(4.0, 11.0, rr);
 	return clamp((node * 1.25 + xwave * 0.55) * len_fade, 0.0, 1.4);
 }
 

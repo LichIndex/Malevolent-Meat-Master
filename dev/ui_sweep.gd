@@ -20,6 +20,7 @@ var skipped := 0
 var per_tab := {}
 var verbose := false
 var keep_saves := false
+var shots_prefix := ""
 var _step := ""
 var _beat := 0.0
 
@@ -40,15 +41,61 @@ func _ready() -> void:
 			stash_n = int(a.substr(6))
 		elif a.begins_with("rounds="):
 			rounds = int(a.substr(7))
+		elif a.begins_with("shots="):
+			shots_prefix = a.substr(6)
 		elif a == "verbose":
 			verbose = true
 		elif a == "saves":
 			keep_saves = true
+	if shots_prefix != "":
+		DisplayServer.window_set_size(Vector2i(1920, 1080))
+		get_Window_or_root_resize()
 	_keep_files()
 	_state()
 	hub = load("res://scenes/hub.tscn").instantiate()
 	add_child(hub)
-	_run.call_deferred()
+	if shots_prefix != "":
+		_capture_shots.call_deferred()
+	else:
+		_run.call_deferred()
+
+
+func get_Window_or_root_resize() -> void:
+	get_tree().root.size = Vector2i(1920, 1080)
+
+
+func _capture_shots() -> void:
+	await _frames(6)
+	for tab_id in ["production", "loadout", "map", "crew", "showroom"]:
+		var idx := GameState.TAB_ORDER.find(tab_id)
+		if idx < 0:
+			continue
+		hub.show_tab(idx)
+		if tab_id == "production":
+			var pt = hub._tabs.get_current_tab_control()
+			if pt and pt.has_method("set_map_open"):
+				pt.set_map_open(true, false)
+		await _frames(5)
+		await RenderingServer.frame_post_draw
+		get_viewport().get_texture().get_image().save_png("%s_%s.png" % [shots_prefix, tab_id])
+	hub.open_status()
+	await _frames(5)
+	await RenderingServer.frame_post_draw
+	get_viewport().get_texture().get_image().save_png("%s_status.png" % shots_prefix)
+	hub.visible = false
+	var mm: Control = load("res://scenes/main_menu.tscn").instantiate()
+	add_child(mm)
+	await _frames(6)
+	await RenderingServer.frame_post_draw
+	get_viewport().get_texture().get_image().save_png("%s_main_menu.png" % shots_prefix)
+	mm.queue_free()
+	_restore_files()
+	var real := ProjectSettings.globalize_path(SAVE)
+	for f in DirAccess.get_files_at(real.get_base_dir()):
+		if f.begins_with(real.get_file().trim_suffix(".json")):
+			DirAccess.remove_absolute(real.get_base_dir().path_join(f))
+	print("saved shots: %s_{production,loadout,map,crew,showroom,status,main_menu}.png" % shots_prefix)
+	get_tree().quit(0)
 
 
 func _state() -> void:

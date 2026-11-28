@@ -47,14 +47,16 @@ static func theme_of(dest: String) -> String:
 	return String(WorldDB.DESTINATIONS.get(dest, {}).get("theme", "balanced"))
 
 
-## v0.9.40: the art a place's boss wears: its theme's body ("boss_<theme>") and its own head piece
-## ("bosspiece_<destination>"). v0.9.45: the bodies are The Furnace (Balanced), The Stack (Armor), The
-## Twin Dynamo (Shield) and The Skullsquid (Health); a theme with a second body ("boss_<theme>_alt")
-## gives it to every other one of its maps, so a map's boss always looks the same.
+## v0.9.40: the art a place's boss wears: its own unique boss sheet ("boss_<destination>", v0.10.1)
+## and its own head piece ("bosspiece_<destination>"), falling back to its theme's body if needed.
 static func body_art(dest: String) -> String:
+	var sprites: Dictionary = preload("res://data/art_manifest.gd").SPRITES
+	var own := "boss_%s" % dest
+	if sprites.has(own):
+		return own
 	var th := theme_of(dest)
 	var art := "boss_%s" % th
-	if preload("res://data/art_manifest.gd").SPRITES.has(art + "_alt"):
+	if sprites.has(art + "_alt"):
 		var n := 0
 		for d in WorldDB.DESTINATIONS:
 			if d == dest:

@@ -10,7 +10,7 @@ const BUILDS := [
 	{"parts": ["line_gusher_t3", "nozzle_bloom_t2", "chassis_rack_t3", "pump_booster_t3", "igniter_smoulder_t3", "filter_distiller_t3", "shroud_insulated_t3"], "tanks": ["fuel_napalm", "fuel_ion", "fuel_hooch"], "aim": 10.0},
 	{"parts": ["line_gusher_t4", "nozzle_lance_t1", "chassis_carousel_t2", "pump_booster_t3", "igniter_smoulder_t3", "filter_distiller_t3", "shroud_insulated_t3"], "tanks": ["fuel_ion", "fuel_napalm"], "aim": -30.0},
 	{"parts": ["line_gusher_t2", "nozzle_bloom_t3", "chassis_rack_t4", "pump_booster_t1", "igniter_smoulder_t1", "filter_sock", "shroud_heatsink_t1"], "tanks": ["fuel_hooch", "fuel_lard", "fuel_thermite", "fuel_ion"], "aim": 25.0},
-	{"parts": ["glacier_line", "glacier_bell", "foundry_cradle", "tesla_pump", "hellmouth_spark", "grease_trap", "hellmouth_hood"], "tanks": ["fuel_napalm", "fuel_lard"], "aim": 0.0},
+	{"parts": ["glacier_line", "glacier_bell", "boiler_room_chassis", "tesla_pump", "hellmouth_spark", "grease_trap", "hellmouth_hood"], "tanks": ["fuel_napalm", "fuel_lard"], "aim": 0.0},
 ]
 
 

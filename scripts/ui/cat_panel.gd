@@ -89,7 +89,7 @@ func _ready() -> void:
 	_cat = TextureRect.new()
 	_cat.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	_cat.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	_cat.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR      # v0.9.49: the cats are drawn a little larger than the counter shows them
+	_cat.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	# v0.9.25: the cat walks WALK_RANGE either way, so its rect is that much narrower and starts that much in:
 	# it never pokes past the counter (the layout audit caught it a few pixels off the screen's right edge)
 	_cat.position = Vector2(4 + WALK_RANGE, 4)

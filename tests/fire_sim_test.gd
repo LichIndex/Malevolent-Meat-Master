@@ -102,6 +102,14 @@ func _ready() -> void:
 	check(reg_vec == Vector4(1, 2, 3, 4), "regime4 matches mounted tanks [Gel=1, Slag=2, Plasma=3, Jet=4] (%s)" % str(reg_vec))
 	check(br_vec.w > br_vec.x and lng_vec.x > lng_vec.w and coh_vec.x > 0.8 and is_zero_approx(coh_vec.w),
 		"per-slot burn_rate4, linger4, and cohesion4 propagate into simulation shaders")
+	var th3: Flamethrower = run3.player.thrower
+	var fan_h_param := float(fs._dye.get_shader_parameter("fan_half"))
+	var reach_c_param := float(fs._dye.get_shader_parameter("reach_cells"))
+	var steer_l_param := float(fs._adv.get_shader_parameter("steer_len"))
+	var expected_half := deg_to_rad(minf(th3.cone_deg, 150.0)) * 0.5
+	check(is_equal_approx(fan_h_param, expected_half) and reach_c_param > th3.range_px / fs.cell_px * 0.94
+		and steer_l_param > th3.range_px / fs.cell_px * 0.85,
+		"cone-anchored simulation parameters track active nozzle cone_deg and range_px")
 	fs.reaction(Vector2(500, 420), "shock", 2, 95.0)
 	fs.reaction(Vector2(540, 420), "tar", 0, 95.0)
 	await _frames(2)

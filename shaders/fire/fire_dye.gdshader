@@ -46,7 +46,9 @@ void fragment() {
 		if (mode == 1) {
 			ramp = clamp((length(cell - ring_c) - ring_r0) * cell_px / 60.0, 0.0, 1.0);
 		}
-		float fall = dot(w, fall4) * ramp * (1.0 - mk.r);
+		float u_rad_d, u_ang_d, sa_d;
+		float env_d = cone_envelope(cell, u_rad_d, u_ang_d, sa_d);
+		float fall = dot(w, fall4) * ramp * (1.0 - mk.r) * mix(1.0, 0.28, env_d);
 		float coh = dot(w, cohesion4);
 		vec2 m_src = (cell - (v + vec2(0.0, fall)) * dt) / grid;
 		float M = texture(scr, m_src).z;
@@ -85,10 +87,22 @@ void fragment() {
 		}
 
 		float Tc = T * exp(-dot(w, cool4) * dt);
-		if (reach_cells > 0.0 && mode == 0 && dist_mz > reach_cells) {
-			Tc *= exp(-reach_cool * dt);
+		float out_cool = 1.0;
+		if (reach_cells > 0.0 && mode == 0) {
+			// Let flames & billows color outside the cone lines by ~14-22% organically,
+			// then cool stray airborne gas & overshoot past ~102% of range!
+			float over_r = max(0.0, dist_mz / max(reach_cells, 1.0) - 0.93);
+			float over_a = firing == 1 ? max(0.0, u_ang_d - (reg == 5 ? 1.18 : 1.10)) : 0.0;
+			if (over_r > 0.0 || over_a > 0.0) {
+				out_cool = exp(-(over_r * reach_cool * 3.4 + over_a * 16.0) * dt);
+				Tc *= out_cool;
+			}
 		}
 		S = (S + (T - Tc) * dot(w, soot4)) * exp(-dot(w, smoke_fade4) * dt);
+		if (reach_cells > 0.0 && mode == 0 && dist_mz > reach_cells * 1.04) {
+			// Fade smoke smoothly past the cone tip so a solid black wall doesn't swallow the screen
+			S *= exp(-4.0 * (dist_mz / reach_cells - 1.04) * dt * 4.0);
+		}
 
 		// Per-slot combustion
 		float vap = combust > 0.5 ? texelFetch(fuel_tex, ci, 0).r : 0.0;
@@ -98,7 +112,16 @@ void fragment() {
 		S += br * dt * dot(w, soot4) * 0.25;
 		S *= pow(0.8, mk.r * dt * 60.0);
 
-		T = min(1.0, Tc + dot(w, liquid_burn4) * (M + L * 0.55) * dt);
+		// Evaporate airborne spray droplets once they fly past ~104% of the cone's range or wide outside the cone
+		if (reach_cells > 0.0 && mode == 0) {
+			float m_over_r = max(0.0, dist_mz / max(reach_cells, 1.0) - 0.98);
+			float m_over_a = firing == 1 ? max(0.0, u_ang_d - (reg == 5 ? 1.32 : 1.18)) : 0.0;
+			if (m_over_r > 0.0 || m_over_a > 0.0) {
+				M *= exp(-(m_over_r * 28.0 + m_over_a * 12.0) * dt);
+			}
+		}
+
+		T = min(1.0, (Tc + dot(w, liquid_burn4) * (M * out_cool + L * 0.55) * dt));
 		M *= exp(-dot(w, liquid_fade4) * dt);
 		float lng = max(0.25, combust > 0.5 ? dot(w, linger4) : 1.0);
 		L *= exp(-dot(w, liquid_fade4) * 0.5 * dt / lng);
@@ -131,11 +154,45 @@ void fragment() {
 			int sreg = int(pick4(regime4, slot) + 0.5);
 			float hot_p = combust > 0.5 ? (sreg == 4 ? 0.78 : (sreg == 2 ? 0.88 : pilot)) : 1.0;
 			float fade_f = smoothstep(0.0, max(12.0, tongue_feed * 1.15), dist_mz);
-			T = max(T, mix(hot_p, hot_p * 0.76, fade_f));
+			T = max(T, mix(hot_p, hot_p * 0.72, fade_f));
 			float b = pick4(blob4, slot) * liq_out;
 			if (b > 0.0) {
 				M = max(M, b);
 			}
+		}
+		// Organic cone-core thermal floor: keeps the gameplay cone visibly active out to ~92% of range
+		// with animated per-regime structure (including discrete ropes/plumes), while letting licks & billows spill outside!
+		if (env_d > 0.02) {
+			float n_c1 = vn(vec2(sa_d * (reg == 4 ? 14.0 : 7.5) + t * 1.8, dist_mz * 0.075 - t * (reg == 4 ? 16.0 : 8.5)));
+			float n_c2 = vn(vec2(sa_d * 16.0 - t * 2.9, dist_mz * 0.14 - t * 13.0));
+			float pat = clamp(n_c1 * 0.62 + n_c2 * 0.44, 0.0, 1.0);
+			float rib_mask = 1.0;
+			if (reg == 4) {
+				// Preserve crisp dark-cobalt separation between Rocket Hooch's Mach-diamond plumes across the cone!
+				int nj = fan_half > 0.38 ? 5 : (fan_half > 0.22 ? 3 : 1);
+				if (nj > 1) {
+					float u_n = clamp(sa_d / max(fan_half * 0.96, 0.03), -1.0, 1.0);
+					float jf = (u_n * 0.5 + 0.5) * float(nj);
+					float ji = clamp(floor(jf), 0.0, float(nj - 1));
+					float ja = -fan_half * 0.82 + (2.0 * fan_half * 0.82) * ji / float(nj - 1);
+					float jh = max(0.026, (fan_half * 0.96 / float(nj)) * 0.36);
+					rib_mask = 1.0 - smoothstep(jh * 0.38, jh * 1.02, abs(sa_d - ja));
+				}
+			} else if (reg == 1) {
+				// Preserve ropy viscoelastic lanes on Napalm
+				int nr = fan_half > 0.34 ? clamp(int(floor(fan_half * 1.96 / 0.28 + 0.5)), 3, 5) : (fan_half > 0.18 ? 2 : 1);
+				if (nr > 1) {
+					float u_n = clamp(sa_d / max(fan_half * 0.98, 0.03), -1.0, 1.0);
+					float rf = (u_n * 0.5 + 0.5) * float(nr);
+					float ri = clamp(floor(rf), 0.0, float(nr - 1));
+					float rc_a = -fan_half * 0.82 + (2.0 * fan_half * 0.82) * ri / float(nr - 1);
+					rc_a += sin(dist_mz * 0.058 - t * 8.6 + ri * 2.3) * (fan_half / float(nr)) * 0.35;
+					float rh = max(0.028, (fan_half * 0.98 / float(nr)) * 0.42);
+					rib_mask = 0.22 + 0.78 * (1.0 - smoothstep(rh * 0.4, rh * 1.1, abs(sa_d - rc_a)));
+				}
+			}
+			float core_floor = env_d * rib_mask * (0.20 + 0.38 * pat);
+			T = max(T, core_floor);
 		}
 
 		// Burning mutants: regime-flavoured flames licking off bodies
