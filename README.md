@@ -8,6 +8,6 @@ Loose work files from the cloud workspace used to build Malevolent Meat Master, 
 - `old-worktrees/`: a small dev helper (`_mk_save`) left untracked in three old worktrees.
 
 - `uploads/`: the files the owner uploaded to the workspace (screenshots, playtest logs, art zips).
-- `project-docs/`: docs exported from the claude.ai Project. So far only the handoff doc; the rest still live only in the Project.
+- `project-docs/`: all 155 docs of the claude.ai Project, exported one by one. Read `project-docs/PROVENANCE.md` first: it says which copies were verified and which were not.
 
 Not here: Godot's `.godot/` cache and Python `__pycache__/` (rebuilt by the tools). The archetype survey builders and helper scripts are on the `lab/archetypes` branch under `tools/archetypes/` and `tools/shell/`.
