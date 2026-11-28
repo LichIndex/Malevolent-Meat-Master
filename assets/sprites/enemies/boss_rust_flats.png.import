@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://cx4uxbyji0kp4"
-path="res://.godot/imported/boss_armor.png-07a3311b042e2d7c98e3e0e92274641c.ctex"
+uid="uid://cgs3ui78sygca"
+path="res://.godot/imported/boss_rust_flats.png-5117f3a5f8a3764b6af037c4b47eb303.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/sprites/enemies/boss_armor.png"
-dest_files=["res://.godot/imported/boss_armor.png-07a3311b042e2d7c98e3e0e92274641c.ctex"]
+source_file="res://assets/sprites/enemies/boss_rust_flats.png"
+dest_files=["res://.godot/imported/boss_rust_flats.png-5117f3a5f8a3764b6af037c4b47eb303.ctex"]
 
 [params]
 

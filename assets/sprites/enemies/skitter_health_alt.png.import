@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://m3jwr6xarn38"
-path="res://.godot/imported/boss_health.png-a959b6885f16188155595a604c7f953a.ctex"
+uid="uid://bp1h4xlsxk3g6"
+path="res://.godot/imported/skitter_health_alt.png-8b0d1b4178598b9762387a6952566ac3.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/sprites/enemies/boss_health.png"
-dest_files=["res://.godot/imported/boss_health.png-a959b6885f16188155595a604c7f953a.ctex"]
+source_file="res://assets/sprites/enemies/skitter_health_alt.png"
+dest_files=["res://.godot/imported/skitter_health_alt.png-8b0d1b4178598b9762387a6952566ac3.ctex"]
 
 [params]
 

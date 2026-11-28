@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://dny4fqmbge6g2"
-path="res://.godot/imported/boss_balanced.png-68911bda836c6d155ee7afbe28dbce5a.ctex"
+uid="uid://b6desuuahygmn"
+path="res://.godot/imported/boss_scrap_mountain.png-f1df5cd3a1a3bc097d3811c8668f5f49.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/sprites/enemies/boss_balanced.png"
-dest_files=["res://.godot/imported/boss_balanced.png-68911bda836c6d155ee7afbe28dbce5a.ctex"]
+source_file="res://assets/sprites/enemies/boss_scrap_mountain.png"
+dest_files=["res://.godot/imported/boss_scrap_mountain.png-f1df5cd3a1a3bc097d3811c8668f5f49.ctex"]
 
 [params]
 

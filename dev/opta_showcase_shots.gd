@@ -39,11 +39,11 @@ func _start_step(s: int) -> void:
 		_cur = null
 	match s:
 		0:
-			_spawn_combat("glow_crater", "fuel_rad", "boss_shield", ["enemy_shambler_shield", "enemy_skitter_shield", "enemy_glowbag_shield", "enemy_scrapper_shield_alt"])
+			_spawn_combat("glow_crater", "fuel_rad", BossDB.body_art("glow_crater"), ["enemy_shambler_shield", "enemy_skitter_shield", "enemy_glowbag_shield", "enemy_scrapper_shield_alt"])
 		1:
-			_spawn_combat("neon_strip", "fuel_hooch", "boss_shield", ["enemy_shambler_shield_alt", "enemy_skitter_alt", "enemy_glowbag_shield_alt", "enemy_scrapper_shield"])
+			_spawn_combat("neon_strip", "fuel_hooch", BossDB.body_art("neon_strip"), ["enemy_shambler_shield_alt", "enemy_skitter_alt", "enemy_glowbag_shield_alt", "enemy_scrapper_shield"])
 		2:
-			_spawn_combat("flesh_farms", "fuel_lard", "boss_health", ["enemy_shambler_health", "enemy_skitter_health", "enemy_glowbag_health", "enemy_scrapper_health"])
+			_spawn_combat("flesh_farms", "fuel_lard", BossDB.body_art("flesh_farms"), ["enemy_shambler_health", "enemy_skitter_health_alt", "enemy_glowbag_health", "enemy_scrapper_health"])
 		_:
 			get_tree().quit(0)
 

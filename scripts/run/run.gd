@@ -125,6 +125,8 @@ var truck_rail: Sprite2D = null      # v0.9.61: the deck's rail, drawn over the 
 var _rail_off := Vector2.ZERO
 var _cat_t := 0.0
 var _cat_walk := 0                   # -1 / 0 / 1
+var _cat_pose := 0                   # 0 front sit/knead, 1 watch aside, 2 walk
+var _cat_right := false              # true when facing right toward the fight
 var _cat_x := 0.0                    # screen px from his spot
 var _cat_decide := 2.0
 var _cat_duck := 0.0                 # s left of ducking under the counter (the pig was just hit)
@@ -2017,37 +2019,62 @@ func _truck_cat_idle(delta: float) -> void:
 	if _cat_decide <= 0.0 and _cat_duck <= 0.0:
 		var k := rng.randf()
 		if _cat_walk != 0 or k < 0.4:
-			_cat_walk = 0                                              # sits, facing front
-			_cat_look(0, false)
-			_cat_decide = rng.randf_range(1.5, 5.0)
+			_cat_walk = 0                                              # sits, facing front & kneading paws
+			_cat_pose = 0
+			_cat_right = false
+			_cat_decide = rng.randf_range(1.5, 4.2)
 		elif k < 0.75:
-			_cat_look(1, rng.randf() < 0.65)                           # glances aside (more often at the fight)
-			_cat_decide = rng.randf_range(1.0, 3.0)
+			_cat_pose = 1
+			_cat_right = rng.randf() < 0.72                            # glances aside (more often at the fight)
+			_cat_decide = rng.randf_range(1.0, 2.8)
 		else:
 			_cat_walk = 1 if rng.randf() < 0.5 else -1
 			if absf(_cat_x + _cat_walk * 6.0) > CAT_RANGE:
 				_cat_walk = -_cat_walk
-			_cat_look(1, _cat_walk > 0)
-			_cat_decide = rng.randf_range(0.5, 1.6)
+			_cat_pose = 2
+			_cat_right = _cat_walk > 0
+			_cat_decide = rng.randf_range(0.6, 1.7)
 	if _cat_walk != 0 and _cat_duck <= 0.0:
-		_cat_x = clampf(_cat_x + _cat_walk * 9.0 * delta, -CAT_RANGE, CAT_RANGE)
+		_cat_x = clampf(_cat_x + _cat_walk * 11.0 * delta, -CAT_RANGE, CAT_RANGE)
 		if absf(_cat_x) >= CAT_RANGE:
 			_cat_walk = 0
-			_cat_look(0, false)
-	var bob := (absf(sin(_cat_t * 9.0)) * 1.5) if _cat_walk != 0 else 0.0
+			_cat_pose = 0
+			_cat_right = false
+	var firing_now := player != null and player.thrower != null and player.thrower.firing
+	var frame_idx := 0
+	var face_right := _cat_right
+	if _cat_duck > 0.0:
+		frame_idx = 7                                                  # startled airplane-ears duck
+		face_right = false
+	elif _cat_walk != 0:
+		frame_idx = 5 + (int(_cat_t * 7.5) % 2)                        # counter paw-stepping walk stride
+		face_right = _cat_walk > 0
+	elif firing_now or horned:
+		frame_idx = 3 + (int(_cat_t * 5.5) % 2)                        # cheers/watches firefight (ears & meow!)
+		face_right = true
+	elif _cat_pose == 1:
+		frame_idx = 4 if fmod(_cat_t, 2.6) > 2.15 else 3               # watching aside with occasional meow flick
+	else:
+		const FRONT_SEQ := [0, 0, 1, 0, 2, 0]                          # front sit, slow-blink & left/right paw knead
+		frame_idx = int(FRONT_SEQ[int(_cat_t * 3.2) % FRONT_SEQ.size()])
+		face_right = false
+	_cat_look(frame_idx, face_right)
+	var bob := (absf(sin(_cat_t * 11.0)) * 1.8) if _cat_walk != 0 else ((absf(sin(_cat_t * 9.0)) * 1.1) if firing_now else 0.0)
 	var k2 := 1.0 / Art.scale_of("meat_truck")
 	truck_cat.position = Vector2(70.0 + _cat_x, 90.0 - bob + _cat_down * CAT_DUCK) * k2
 	# breathing: he swells a little, from the sill up
-	var breath := 1.0 + sin(_cat_t * 2.2) * 0.018
+	var breath := 1.0 + sin(_cat_t * 2.8) * 0.022
 	var base := Art.scale_of("truck_cat") / Art.scale_of("meat_truck")
 	truck_cat.scale = Vector2(base * (2.0 - breath), base * breath)
 
 
-## Which way the cat looks: frame 0 faces front, frame 1 looks aside (drawn looking left; flipped it
-## looks right, toward the fight).
+## Which way the cat looks: frames 0..2 & 7 face front; frames 3..6 look/walk aside (drawn facing right
+## toward the fight; flipped horizontally they face left, toward the cab).
 func _cat_look(frame: int, right: bool) -> void:
-	truck_cat.texture = Art.frame_texture("truck_cat", frame)
-	truck_cat.flip_h = right and frame == 1
+	var n := maxi(1, int(Art.def("truck_cat").get("hframes", 2)))
+	var f := clampi(frame, 0, n - 1)
+	truck_cat.texture = Art.frame_texture("truck_cat", f)
+	truck_cat.flip_h = (not right) and f >= 3 and f <= 6
 
 
 ## v0.8.7: the engine turning over while you hold on: puffs from low on the truck's back, the truck

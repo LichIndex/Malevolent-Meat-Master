@@ -516,6 +516,9 @@ func set_firing(on: bool) -> void:
 	var want := "fire" if on else "idle"
 	if arm.animation != want:
 		arm.play(want)
+	if body != null and body.animation != "hurt" and body.animation != "dead" and body.sprite_frames != null and body.sprite_frames.has_animation(want):
+		if body.animation != want:
+			body.play(want)
 
 
 func set_bob(offset_y: float) -> void:

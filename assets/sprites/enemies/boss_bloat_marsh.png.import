@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://upgr8kubm2n1"
-path="res://.godot/imported/boss_health_alt.png-7d9f217c1df0527e149f7f1a5213ce41.ctex"
+uid="uid://bmb36jxfd6bla"
+path="res://.godot/imported/boss_bloat_marsh.png-014ce3c7ae5f638e029778a2ff2012d4.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/sprites/enemies/boss_health_alt.png"
-dest_files=["res://.godot/imported/boss_health_alt.png-7d9f217c1df0527e149f7f1a5213ce41.ctex"]
+source_file="res://assets/sprites/enemies/boss_bloat_marsh.png"
+dest_files=["res://.godot/imported/boss_bloat_marsh.png-014ce3c7ae5f638e029778a2ff2012d4.ctex"]
 
 [params]
 
