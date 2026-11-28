@@ -292,6 +292,10 @@ func _place_window(size: Vector2i) -> void:
 	var win := get_tree().root
 	if win.mode != Window.MODE_WINDOWED:
 		return
+	if OS.get_cmdline_user_args().has("offscreen"):
+		win.size = BASE
+		win.position = Vector2i(-32000, -32000)
+		return
 	var scr := win.current_screen
 	var area := DisplayServer.screen_get_usable_rect(scr)
 	if area.size.x <= 0 or area.size.y <= 0:

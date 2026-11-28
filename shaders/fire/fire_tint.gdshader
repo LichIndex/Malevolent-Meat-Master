@@ -17,9 +17,9 @@ void fragment() {
 		vec4 w = texture(scr, (cell - v * dt) / grid);
 		vec4 mk = texelFetch(mask_tex, ci, 0);
 		vec2 dir;
-		bool core;
+		float liq_out;
 		bool air_only;
-		int k = jet_at(cell, dir, core, air_only);
+		int k = jet_at(cell, dir, liq_out, air_only);
 		if (k >= 0 && !air_only) {
 			w = onehot(pick4(stripe_slot, k));
 		}

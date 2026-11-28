@@ -78,6 +78,18 @@ extends EffectMechanics
 @export_range(0.0, 2.0, 0.05) var fire_crackle: float = 0.0
 ## v0.9.4: a white-hot core in the hottest part of the flame (Thermite Slurry).
 @export_range(0.0, 2.0, 0.05) var fire_core: float = 0.0
+## Physical flow & rendering regime: 0 Grease, 1 Gel, 2 Slag, 3 Plasma, 4 Jet, 5 Sludge, 6 Mist.
+@export_enum("Grease:0", "Gel:1", "Slag:2", "Plasma:3", "Jet:4", "Sludge:5", "Mist:6") var fire_regime: int = 0
+## Vapour combustion rate per second in LIVE ULTRA (higher = explosive flash burn near the muzzle).
+@export_range(0.5, 16.0, 0.1) var fire_burn_rate: float = 5.0
+## How fast unburnt vapour thins out per second.
+@export_range(0.2, 8.0, 0.1) var fire_vapour_fade: float = 2.2
+## Multiplier on how long ground pools keep burning (higher = persistent ground hazards).
+@export_range(0.1, 8.0, 0.1) var fire_linger: float = 2.0
+## Surface-tension cohesion of thrown liquid (0 = diffuse mist, 1 = ropy cohesive ligaments/globs).
+@export_range(0.0, 1.0, 0.05) var fire_cohesion: float = 0.0
+## Ground residue / hot-ember colour left in the scorch layer (alpha = residue intensity).
+@export var fire_scorch: Color = Color(1.0, 0.55, 0.15, 1.0)
 
 @export_group("Still")
 ## Still name, e.g. "Rendering Kettle".
@@ -127,4 +139,7 @@ func fire_recipe() -> Dictionary:
 			"buoy": fire_rise, "cool": fire_cooling, "drag": fire_drag, "soot": fire_soot,
 			"smoke_decay": fire_smoke_fade, "mass": fire_liquid, "blob_hz": fire_liquid_pulse,
 			"fall": fire_liquid_fall, "weight": fire_liquid_weight, "mass_burn": fire_liquid_burn,
-			"mass_decay": fire_liquid_fade, "pops": fire_pops, "crackle": fire_crackle, "core": fire_core}
+			"mass_decay": fire_liquid_fade, "pops": fire_pops, "crackle": fire_crackle, "core": fire_core,
+			"regime": fire_regime, "burn_rate": fire_burn_rate, "vapour_fade": fire_vapour_fade,
+			"linger": fire_linger, "cohesion": fire_cohesion,
+			"scorch": [fire_scorch.r, fire_scorch.g, fire_scorch.b, fire_scorch.a]}

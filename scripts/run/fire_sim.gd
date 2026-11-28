@@ -196,6 +196,7 @@ var _scorch_vp: SubViewport
 var _scorch: ShaderMaterial
 var _scorch_stamp: Node2D
 var _scorch_view: TextureRect
+var _scorch_view_mat: ShaderMaterial
 var _haze_copy: BackBufferCopy
 var _haze: ColorRect
 var _haze_mat: ShaderMaterial
@@ -302,15 +303,10 @@ const REACTION_RADIUS := {"spatter": 26.0, "breach": 34.0, "jolt": 30.0, "burnof
 func reaction(world_pos: Vector2, id: String, slot: int, height: float) -> void:
 	if quality < 2:
 		return
-	# (the study's styles draw the reaction's own shape instead of the plain burst of fire, so the spot doesn't wash out white)
 	if STYLE < 4:
 		add_burst(world_pos, float(REACTION_RADIUS.get(id, 30.0)) * clampf(height / 90.0, 0.8, 1.8), slot)
 	var col := _slot_color(slot)
 	_rx.append({"pos": world_pos, "r": float(REACTION_RADIUS.get(id, 30.0)) * clampf(height / 90.0, 0.8, 1.8) * RX_SIZE, "t": 0.0, "kind": int(REACT_KIND.get(id, 3)), "col": col})
-	while _rx.size() > RX_MAX:
-		_rx.pop_front()
-	if STYLE >= 4:
-		return                              # (and not the older fuel-fx flash on top of it)
 	while _rx.size() > RX_MAX:
 		_rx.pop_front()
 	for fx in _fuel_fx:
@@ -394,6 +390,7 @@ func _build() -> void:
 		_fuel = _pass(_fuel_vp, "res://shaders/fire/fire_fuel.gdshader", false)
 		_fuel.set_shader_parameter("flow_tex", _flow_vp.get_texture())
 		_fuel.set_shader_parameter("dye_tex", _dye_vp.get_texture())
+		_fuel.set_shader_parameter("tint_tex", _tint_vp.get_texture())
 		_dye.set_shader_parameter("fuel_tex", _fuel_vp.get_texture())
 	_adv.set_shader_parameter("dye_tex", _dye_vp.get_texture())
 	_adv.set_shader_parameter("tint_tex", _tint_vp.get_texture())
@@ -516,6 +513,7 @@ func _build_ultra_under() -> void:
 	_scorch.shader = load("res://shaders/fire/fire_scorch.gdshader")
 	_scorch.set_shader_parameter("dye_tex", _dye_vp.get_texture())
 	_scorch.set_shader_parameter("mask_tex", _mask_vp.get_texture())
+	_scorch.set_shader_parameter("tint_tex", _tint_vp.get_texture())
 	_scorch.set_shader_parameter("grid", Vector2(grid))
 	sr.material = _scorch
 	_scorch_vp.add_child(sr)
@@ -527,9 +525,9 @@ func _build_ultra_under() -> void:
 	_scorch_stamp.material = am
 	_scorch_stamp.draw.connect(_draw_stamps)
 	_scorch_vp.add_child(_scorch_stamp)
-	var vm := ShaderMaterial.new()
-	vm.shader = load("res://shaders/fire/fire_scorch_view.gdshader")
-	_scorch_view = _layer(_scorch_vp.get_texture(), vm, false)
+	_scorch_view_mat = ShaderMaterial.new()
+	_scorch_view_mat.shader = load("res://shaders/fire/fire_scorch_view.gdshader")
+	_scorch_view = _layer(_scorch_vp.get_texture(), _scorch_view_mat, false)
 	_scorch_view.name = "FireScorch"
 	remove_child(_scorch_view)
 	run.add_child(_scorch_view)
@@ -705,6 +703,9 @@ func _apply_looks() -> void:
 	var opac := Vector4.ZERO
 	var crack := Vector4.ZERO
 	var core := Vector4.ZERO
+	var reg4 := Vector4.ZERO
+	var pops4 := Vector4.ZERO
+	var scorch_cols := []
 	for s in SLOTS:
 		var r: Dictionary = _recipes[s]
 		var pal: Array = r["palette"]
@@ -712,7 +713,7 @@ func _apply_looks() -> void:
 			var i := clampi(int(float(x) / w * pal.size()), 0, pal.size() - 1)
 			img.set_pixel(x, s, Color(str(pal[i])))
 		var sm: Array = r["smoke"]
-		smoke.append(Vector4(sm[0], sm[1], sm[2], float(sm[3]) * (0.7 if ultra and PUFFS > 0.0 else 1.0)))   # v0.9.19: a thinner wash under the puffs
+		smoke.append(Vector4(sm[0], sm[1], sm[2], float(sm[3]) * (0.7 if ultra and PUFFS > 0.0 else 1.0)))
 		if _smoke_cols.size() <= s:
 			_smoke_cols.resize(SLOTS)
 		_smoke_cols[s] = Color(float(sm[0]), float(sm[1]), float(sm[2]))
@@ -723,10 +724,14 @@ func _apply_looks() -> void:
 		opac[s] = float(r["opacity"])
 		crack[s] = float(r["crackle"])
 		core[s] = float(r.get("core", 0.0))
+		reg4[s] = float(r.get("regime", 0))
+		pops4[s] = float(r.get("pops", 0.0))
+		var sc: Array = r.get("scorch", [1.0, 0.55, 0.15, 1.0])
+		scorch_cols.append(Vector4(float(sc[0]), float(sc[1]), float(sc[2]), float(sc[3])))
 	_render_mat.set_shader_parameter("palettes", ImageTexture.create_from_image(img))
-	# v0.9.4: the fire flavour (LIVE HIGH and ULTRA): Thermite's white-hot core, and fuels that
-	# blend where they meet, with a seam (LIVE LOW keeps the crisp v0.5 look)
 	_render_mat.set_shader_parameter("core4", core if quality >= 2 else Vector4.ZERO)
+	_render_mat.set_shader_parameter("regime4", reg4)
+	_render_mat.set_shader_parameter("pops4", pops4)
 	_render_mat.set_shader_parameter("blend_pow", 2.0 if quality >= 2 else 6.0)
 	_render_mat.set_shader_parameter("seam", 0.8 if quality >= 2 else 0.0)
 	_render_mat.set_shader_parameter("smoke4", PackedVector4Array(smoke))
@@ -734,6 +739,11 @@ func _apply_looks() -> void:
 	_render_mat.set_shader_parameter("gel_hot4", PackedVector4Array(gel_hot))
 	_render_mat.set_shader_parameter("opacity4", opac)
 	_render_mat.set_shader_parameter("crackle4", crack)
+	if _scorch:
+		_scorch.set_shader_parameter("regime4", reg4)
+	if _scorch_view_mat:
+		_scorch_view_mat.set_shader_parameter("regime4", reg4)
+		_scorch_view_mat.set_shader_parameter("scorch_col4", PackedVector4Array(scorch_cols))
 	if _light:
 		var lc := []
 		for s in SLOTS:
@@ -754,9 +764,13 @@ func _slot_vec(key: String, scale := 1.0) -> Vector4:
 
 func _blob(r: Dictionary, t: float) -> float:
 	var hz := float(r["blob_hz"])
-	if hz <= 0.0 or float(r["mass"]) <= 0.0:
+	var mass := float(r["mass"])
+	if hz <= 0.0 or mass <= 0.0:
 		return 0.0
-	return float(r["mass"]) * pow(0.5 + 0.5 * sin(TAU * hz * t), 6.0)
+	var coh := float(r.get("cohesion", 0.0))
+	if coh >= 0.65:
+		return mass * (0.38 + 0.62 * pow(0.5 + 0.5 * sin(TAU * hz * t), 2.8))
+	return mass * pow(0.5 + 0.5 * sin(TAU * hz * t), 4.8)
 
 
 ## Heat level 0..1 and which tank's fuel dominates on a mutant.
@@ -946,10 +960,11 @@ func _ultra_frame(dt: float, ft: Flamethrower) -> void:
 			var q := Vector2.from_angle(_erng.randf() * TAU) * sqrt(_erng.randf())
 			_puff(a["pos"] + Vector2(q.x * ar * 0.8, q.y * ar * 0.35 - 6.0), Vector2(_erng.randf_range(-8, 8), -_erng.randf_range(15, 35)),
 				_erng.randf_range(1.6, 2.6), _erng.randf_range(6.0, 11.0), clampi(int(a["key"]), 0, SLOTS - 1))
-	# the jet: embers thrown along it, sparks off the nozzle
+	# the jet: regime-distinct embers, sparks, falling fallout droplets, and smoke puffs
 	if live and ft.firing:
 		var slot := mini(ft.active, SLOTS - 1)
 		var r: Dictionary = _recipes[slot]
+		var reg := int(r.get("regime", 0))
 		var col: Array = _ember_cols[slot]
 		var mz := run.player.muzzle_position()
 		var aim := run.player.aim_radians()
@@ -958,29 +973,37 @@ func _ultra_frame(dt: float, ft: Flamethrower) -> void:
 		var mass := clampf(float(r.get("mass", 0.0)), 0.0, 1.5)
 		var crack := float(r.get("crackle", 0.0))
 		var pops := float(r.get("pops", 0.0))
-		for i in _owed("jet", 70.0 * clampf(ft.range_px / BASE_RANGE, 0.6, 1.6), dt):
+		var ember_rate := 80.0 if reg == 2 else (32.0 if reg == 4 else (52.0 if reg == 5 else 65.0))
+		var ember_grav := 150.0 if reg == 5 else (110.0 if reg == 1 else (90.0 if reg == 2 else (-10.0 if reg == 3 else -65.0)))
+		for i in _owed("jet", ember_rate * clampf(ft.range_px / BASE_RANGE, 0.6, 1.6), dt):
 			var ang := _erng.randf() * TAU if ring else aim + _erng.randf_range(-half, half)
-			var along := _erng.randf_range(0.12, 1.0) * ft.range_px
+			var along := _erng.randf_range(0.12, 0.96) * ft.range_px
 			var from := (run.player.position + Vector2(0, -50)) if ring else mz
-			embers.emit(from + Vector2.from_angle(ang) * along + Vector2(0, -_erng.randf_range(0, 18)), Vector2.from_angle(ang) * _erng.randf_range(40, 180) + Vector2(0, -_erng.randf_range(70, 170)),
-				_erng.randf_range(0.6, 1.4), _erng.randf_range(2.0, 3.0), -60.0, col[0], col[2])
-		for i in _owed("spark", 28.0 * (1.0 + 2.0 * crack + mass * 0.6 + pops), dt):
-			var ang2 := _erng.randf() * TAU if ring else aim + _erng.randf_range(-half, half) * 0.7
-			var c0 := Color(0.85, 0.95, 1.0) if crack > 0.0 else Color(1.0, 0.96, 0.8)
-			embers.emit(mz + Vector2.from_angle(ang2) * _erng.randf_range(4, 30), Vector2.from_angle(ang2) * _erng.randf_range(350, 750),
-				_erng.randf_range(0.12, 0.32), 1.0, 120.0 + 260.0 * mass / 1.5, c0, col[1], true)
-		# v0.9.19: smoke puffs where the jet burns out (its last third), carried on along the aim
-		for i in _owed("pjet", 7.0 * PUFFS * (0.6 + 0.6 * float(r.get("smoke", [0, 0, 0, 0.5])[3])), dt):
-			var ang4 := _erng.randf() * TAU if ring else aim + _erng.randf_range(-half, half) * 0.8
-			var along4 := _erng.randf_range(0.7, 1.08) * ft.range_px
+			var up_v := _erng.randf_range(15, 55) if (reg == 5 or reg == 1) else -_erng.randf_range(65, 165)
+			embers.emit(from + Vector2.from_angle(ang) * along + Vector2(0, -_erng.randf_range(0, 14)), Vector2.from_angle(ang) * _erng.randf_range(40, 190) + Vector2(0, up_v),
+				_erng.randf_range(0.6, 1.45), _erng.randf_range(2.0, 3.2 if reg == 1 or reg == 5 else 2.6), ember_grav, col[0], col[2])
+		var spark_rate := 85.0 if reg == 2 else (28.0 * (1.0 + 2.0 * crack + mass * 0.6 + pops))
+		for i in _owed("spark", spark_rate, dt):
+			var ang2 := _erng.randf() * TAU if ring else aim + _erng.randf_range(-half, half) * (0.45 if reg == 4 or reg == 2 else 0.78)
+			var c0 := Color(0.85, 0.96, 1.0) if (crack > 0.0 or reg == 4) else Color(1.0, 0.97, 0.84)
+			var sp_v := _erng.randf_range(520, 980) if (reg == 2 or reg == 4) else _erng.randf_range(340, 720)
+			embers.emit(mz + Vector2.from_angle(ang2) * _erng.randf_range(4, 34), Vector2.from_angle(ang2) * sp_v,
+				_erng.randf_range(0.12, 0.34), 1.0, 140.0 + 240.0 * mass / 1.5, c0, col[1], true)
+		# Smoke puffs: rich on Grease (0) and Gel (1), moderate on Mist (6), minimal/none on clean Plasma (3) & Jet (4)
+		var sm_a := float(r.get("smoke", [0, 0, 0, 0.35])[3])
+		var puff_mult := 1.85 if reg == 0 else (1.15 if reg == 1 else (0.0 if (reg == 3 or reg == 4) else 0.55))
+		for i in _owed("pjet", 7.5 * PUFFS * puff_mult * (0.4 + 0.8 * sm_a), dt):
+			var ang4 := _erng.randf() * TAU if ring else aim + _erng.randf_range(-half, half) * 0.82
+			var along4 := _erng.randf_range(0.58 if reg == 0 else 0.72, 1.06) * ft.range_px
 			var from4 := (run.player.position + Vector2(0, -50)) if ring else mz
-			_puff(from4 + Vector2.from_angle(ang4) * along4 + Vector2(0, -_erng.randf_range(0, 14)), Vector2.from_angle(ang4) * _erng.randf_range(30, 80) + Vector2(0, -_erng.randf_range(10, 30)),
-				_erng.randf_range(1.2, 2.2), _erng.randf_range(7.0, 12.0), slot)
+			_puff(from4 + Vector2.from_angle(ang4) * along4 + Vector2(0, -_erng.randf_range(0, 16)), Vector2.from_angle(ang4) * _erng.randf_range(25, 75) + Vector2(0, -_erng.randf_range(16, 42)),
+				_erng.randf_range(1.4, 2.5), _erng.randf_range(8.0, 15.0 if reg == 0 else 12.0), slot)
 		if pops > 0.0:
-			for i in _owed("pop", 24.0 * pops, dt):
+			for i in _owed("pop", 28.0 * pops, dt):
 				var ang3 := aim + _erng.randf_range(-half, half)
-				embers.emit(mz + Vector2.from_angle(ang3) * _erng.randf_range(0.2, 0.8) * ft.range_px,
-					Vector2(_erng.randf_range(-90, 90), -_erng.randf_range(80, 200)), _erng.randf_range(0.4, 0.8), 2.0, 420.0, col[0], col[1])
+				embers.emit(mz + Vector2.from_angle(ang3) * _erng.randf_range(0.18, 0.85) * ft.range_px,
+					Vector2(_erng.randf_range(-110, 110), -_erng.randf_range(90, 220)), _erng.randf_range(0.35, 0.75), 2.0, 440.0, col[0], col[1])
+	_scorch.set_shader_parameter("active_slot", mini(ft.active, SLOTS - 1))
 	_scorch_stamp.queue_redraw()
 	_scorch_vp.render_target_update_mode = SubViewport.UPDATE_ONCE
 	# the light: flicker, and dim the arena a touch the more is burning
@@ -1087,6 +1110,7 @@ func _feed(dt: float, ft: Flamethrower) -> void:
 		"n_stripes": maxi(1, slots.size()), "stripe_slot": stripe_slot, "stripe_speed": stripe_speed,
 		"stripe_half": stripe_half, "bursts": bursts, "n_bursts": mini(4, _bursts.size()), "burst_slot": burst_slot,
 		"combust": 1.0 if ultra else 0.0, "burn_rate": BURN_RATE, "ignite_lo": IGNITE.x, "ignite_hi": IGNITE.y,
+		"regime4": _slot_vec("regime"), "burn_rate4": _slot_vec("burn_rate", BURN_RATE / 5.0),
 	}
 	for m in _all_mats():
 		for k in common:
@@ -1187,6 +1211,7 @@ func _feed(dt: float, ft: Flamethrower) -> void:
 	_adv.set_shader_parameter("vort4", _slot_vec("vort", 2.0 / cell_px))
 	_adv.set_shader_parameter("noise4", _slot_vec("noise", 8.0 / cell_px))
 	_adv.set_shader_parameter("drag4", _slot_vec("drag"))
+	_adv.set_shader_parameter("pops4", _slot_vec("pops"))
 	_dye.set_shader_parameter("active_slot", active)
 	_dye.set_shader_parameter("ground_drop", (run.player.position.y - mz_world.y) / cell_px)
 	_dye.set_shader_parameter("cool4", _slot_vec("cool"))
@@ -1196,21 +1221,22 @@ func _feed(dt: float, ft: Flamethrower) -> void:
 	_dye.set_shader_parameter("liquid_burn4", _slot_vec("mass_burn"))
 	_dye.set_shader_parameter("fall4", _slot_vec("fall", 1.0 / cell_px))
 	_dye.set_shader_parameter("pops4", _slot_vec("pops"))
+	_dye.set_shader_parameter("linger4", _slot_vec("linger", LINGER / 2.5))
+	_dye.set_shader_parameter("cohesion4", _slot_vec("cohesion"))
 	var blob := Vector4.ZERO
 	for s in SLOTS:
 		blob[s] = _blob(_recipes[s], t)
 	_dye.set_shader_parameter("blob4", blob)
 	_dye.set_shader_parameter("pilot", PILOT)
 	_dye.set_shader_parameter("heat_gain", HEAT_GAIN)
-	_dye.set_shader_parameter("linger", LINGER if ultra else 1.0)
 	if _fuel:
-		# fuels that throw a lot of burning liquid (gel, slag, oil) already burn as they fly:
-		# they spray less vapour, so the flame keeps its colours instead of washing out
 		var rich := Vector4.ONE
 		for i in SLOTS:
-			rich[i] = clampf(1.15 - 0.45 * float(_recipes[i].get("mass", 0.0)), 0.35, 1.0)
+			var reg_i := int(_recipes[i].get("regime", 0))
+			rich[i] = 0.92 if reg_i == 4 else (0.52 if (reg_i == 1 or reg_i == 5) else clampf(1.02 - 0.35 * float(_recipes[i].get("mass", 0.0)), 0.45, 0.92))
+		_fuel.set_shader_parameter("active_slot", active)
 		_fuel.set_shader_parameter("rich4", rich)
-		_fuel.set_shader_parameter("vapour_fade", VAPOUR_FADE)
+		_fuel.set_shader_parameter("vapour_fade4", _slot_vec("vapour_fade", VAPOUR_FADE / 2.5))
 	_render_mat.set_shader_parameter("active_slot", active)
 	# v0.9.15: the torch root follows the nozzle (off between bursts and on ring nozzles)
 	if ultra:
@@ -1307,7 +1333,7 @@ func _draw_occ() -> void:
 ## v0.9.83: the air, read back small for the embers (the picture drawn last frame, so the graphics chip has
 ## finished it). Every EMBER_EVERY frames; the embers keep the last one in between.
 func _read_air() -> void:
-	if _ember_vp == null or embers == null:
+	if _ember_vp == null or embers == null or DisplayServer.get_name() == "headless":
 		return
 	_ember_n += 1
 	if _ember_n % maxi(1, EMBER_EVERY) != 0 or embers.count == 0:

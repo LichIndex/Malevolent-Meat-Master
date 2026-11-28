@@ -294,15 +294,45 @@ func _ready() -> void:
 func _apply_fuel_look() -> void:
 	if tanks.is_empty() or _flames == null:
 		return
-	var tint: Color = profile()["color"]
+	var prof: Dictionary = profile()
+	var tint: Color = prof["color"]
+	var fid := String(prof.get("fuel", ""))
+	var fdef: Dictionary = FuelDB.FUELS.get(fid, {})
+	var fire: Dictionary = fdef.get("fire", {})
+	var pal: Array = fire.get("palette", [])
 	var g := Gradient.new()
-	g.set_color(0, Color(1.0, 0.98, 0.85, 1.0))
-	g.set_color(1, tint.darkened(0.7) * Color(1, 1, 1, 0))
-	g.add_point(0.12, Color(1.0, 0.85, 0.35, 1.0).lerp(tint, 0.35))
-	g.add_point(0.35, Color(1.0, 0.55, 0.12, 0.95).lerp(tint, 0.55))
-	g.add_point(0.65, Color(0.9, 0.25, 0.08, 0.75).lerp(tint, 0.3))
+	if pal.size() >= 4:
+		g.set_color(0, Color(str(pal[pal.size() - 1])))
+		g.set_color(1, Color(str(pal[0])) * Color(1, 1, 1, 0))
+		for idx in range(1, pal.size() - 1):
+			var pos := 1.0 - float(idx) / float(pal.size() - 1)
+			var pc := Color(str(pal[idx]))
+			pc.a = lerpf(0.98, 0.65, pos)
+			g.add_point(clampf(pos, 0.05, 0.95), pc)
+	else:
+		g.set_color(0, Color(1.0, 0.98, 0.85, 1.0))
+		g.set_color(1, tint.darkened(0.7) * Color(1, 1, 1, 0))
+		g.add_point(0.12, Color(1.0, 0.85, 0.35, 1.0).lerp(tint, 0.35))
+		g.add_point(0.35, Color(1.0, 0.55, 0.12, 0.95).lerp(tint, 0.55))
+		g.add_point(0.65, Color(0.9, 0.25, 0.08, 0.75).lerp(tint, 0.3))
 	_flames.color_ramp = g
-	_glow.modulate = Color(tint.r, tint.g * 0.7, tint.b * 0.5, _glow.modulate.a)
+	var buoy := float(fire.get("buoy", 350.0))
+	var spd_k := clampf(float(fire.get("speed", 1250.0)) / 1250.0, 0.65, 1.65)
+	_flames.lifetime = clampf(0.5 / spd_k, 0.28, 0.78)
+	var v := range_px * FX / _flames.lifetime
+	_flames.initial_velocity_min = v * 0.72
+	_flames.initial_velocity_max = v * 1.02
+	_flames.gravity = Vector2(0, -buoy * 0.22)
+	_flames.spread = cone_deg * 0.5 * clampf(float(fire.get("cone", 20.0)) / 22.0, 0.55, 1.25)
+	if _smoke:
+		var sm: Array = fire.get("smoke", [0.3, 0.27, 0.26, 0.35])
+		var sg := Gradient.new()
+		var sc := Color(float(sm[0]), float(sm[1]), float(sm[2]), 0.0)
+		sg.set_color(0, sc)
+		sg.set_color(1, sc.darkened(0.35))
+		sg.add_point(0.25, Color(float(sm[0]), float(sm[1]), float(sm[2]), float(sm[3]) * 0.55))
+		_smoke.color_ramp = sg
+	_glow.modulate = Color(tint.r, tint.g * 0.85, tint.b * 0.75, _glow.modulate.a)
 
 
 func swap_to(i: int) -> void:

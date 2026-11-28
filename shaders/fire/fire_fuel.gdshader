@@ -1,7 +1,4 @@
-// LIVE ULTRA (v0.7.5): unburnt fuel vapour on the air. The nozzle sprays it, it rides the
-// flow, thins out, and burns wherever the air is hot enough (burn_of); the dye pass turns what
-// burns into heat and soot. Fuel thrown ahead of the flame catches as it goes, which makes the
-// jet roll and billow into fireballs instead of starting white-hot at the nozzle.
+// LIVE ULTRA: unburnt fuel vapour on the air, with per-slot combustion and fade rates.
 // R = fuel vapour.
 shader_type canvas_item;
 render_mode unshaded, blend_disabled;
@@ -10,8 +7,10 @@ render_mode unshaded, blend_disabled;
 uniform sampler2D scr : hint_screen_texture, filter_linear, repeat_disable;
 uniform sampler2D flow_tex : filter_linear, repeat_disable;
 uniform sampler2D dye_tex : filter_nearest, repeat_disable;
-uniform vec4 rich4 = vec4(1.0);     // vapour the nozzle puts out, per tank slot
-uniform float vapour_fade = 0.6;    // per second: unburnt vapour thins out
+uniform sampler2D tint_tex : filter_nearest, repeat_disable;
+uniform int active_slot = 0;
+uniform vec4 rich4 = vec4(1.0);       // vapour the nozzle puts out, per tank slot
+uniform vec4 vapour_fade4 = vec4(2.2);
 
 void fragment() {
 	vec2 cell = UV * grid;
@@ -21,16 +20,22 @@ void fragment() {
 		vec2 v = texture(flow_tex, UV).xy;
 		F = texture(scr, (cell - v * dt) / grid).r;
 		float T = texelFetch(dye_tex, ci, 0).r;
-		F = max(0.0, F - burn_of(F, T) * dt) * exp(-vapour_fade * dt);
+		vec4 w = texelFetch(tint_tex, ci, 0);
+		float ws = w.x + w.y + w.z + w.w;
+		w = ws > 0.001 ? w / ws : onehot(float(active_slot));
+		int dom = w.x >= max(w.y, max(w.z, w.w)) ? 0 : (w.y >= max(w.z, w.w) ? 1 : (w.z >= w.w ? 2 : 3));
+		int reg = int(pick4(regime4, dom) + 0.5);
+		float br = dot(w, burn_rate4);
+		float vf = dot(w, vapour_fade4);
+		F = max(0.0, F - burn_of_slot(F, T, br, reg) * dt) * exp(-vf * dt);
 		vec2 dir;
-		bool core;
+		float liq_out;
 		bool air_only;
-		int k = jet_at(cell, dir, core, air_only);
+		int k = jet_at(cell, dir, liq_out, air_only);
 		if (k >= 0 && !air_only) {
 			int slot = int(pick4(stripe_slot, k) + 0.5);
 			F = max(F, pick4(rich4, slot));
 		}
-		// a blast throws burning fuel about: a fireball
 		for (int i = 0; i < 4; i++) {
 			if (i >= n_bursts) {
 				break;

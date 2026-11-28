@@ -25,9 +25,9 @@ void fragment() {
 		// at the nozzle the fire is new: there is no "where it was", so it counts as having come down a
 		// line behind the gun at the speed it leaves (else every flame would trace back to the same spot)
 		vec2 dir;
-		bool core;
+		float liq_out;
 		bool air_only;
-		if (jet_at(cell, dir, core, air_only) >= 0) {
+		if (jet_at(cell, dir, liq_out, air_only) >= 0) {
 			vec4 own = texelFetch(scr, ci, 0);
 			outc = vec4(own.xy - back, own.zw - back);
 		}

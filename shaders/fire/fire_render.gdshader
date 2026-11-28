@@ -1,70 +1,65 @@
-// Live fire: draws the sim (heat, smoke, liquid, puddles) in each fuel's
-// colours, mixed by which tank's fuel is in each cell. Pixel-crisp: hard
-// palette bands, dithered smoke. Premultiplied: smoke and liquid hide what
-// is behind them, flame adds light.
-// LIVE ULTRA (v0.7.5, detail = 1): the sim is read smoothly and drawn at 1 game pixel, with
-// fine flickering licks, so the flame's edges are finer than the sim's 2 x 2 cells.
+// Live fire renderer: draws heat, smoke, airborne liquid, and ground pools in each fuel's
+// physical regime (0 Grease, 1 Gel, 2 Slag, 3 Plasma, 4 Jet, 5 Sludge, 6 Mist), mixed by
+// which tank's fuel occupies each cell. Pixel-crisp on 2x2 / 1x1 grids, premultiplied alpha.
 shader_type canvas_item;
 render_mode unshaded, blend_premul_alpha;
 
 uniform vec2 grid = vec2(640.0, 360.0);
 uniform sampler2D tint_tex : filter_nearest, repeat_disable;
-uniform sampler2D palettes : filter_nearest, repeat_disable;   // one row per tank slot, coolest -> hottest
+uniform sampler2D palettes : filter_nearest, repeat_disable;
 uniform vec4 smoke4[4];
 uniform vec4 gel4[4];
 uniform vec4 gel_hot4[4];
 uniform vec4 opacity4 = vec4(1.0);
 uniform vec4 crackle4 = vec4(0.0);
-uniform vec4 core4 = vec4(0.0);        // v0.9.4: a white-hot core in the hottest flame (Thermite)
-uniform float blend_pow = 6.0;         // v0.9.4: how crisply fuels part where they meet (6 = the v0.5 look)
-uniform float seam = 0.0;              // v0.9.4: a flickering seam where two fuels meet
+uniform vec4 core4 = vec4(0.0);
+uniform vec4 regime4 = vec4(0.0);      // 0 Grease, 1 Gel, 2 Slag, 3 Plasma, 4 Jet, 5 Sludge, 6 Mist
+uniform vec4 pops4 = vec4(0.0);
+uniform float blend_pow = 2.0;
+uniform float seam = 0.0;
 uniform int active_slot = 0;
 uniform float detail = 0.0;
 uniform sampler2D dye_lin : filter_linear, repeat_disable;
-// v0.9.15 (LIVE ULTRA): the torch root, the tonal range and lit smoke
-uniform vec2 torch_pos = vec2(-1000.0);   // the nozzle, in sim cells
+uniform vec2 torch_pos = vec2(-1000.0);
 uniform vec2 torch_dir = vec2(1.0, 0.0);
-uniform float torch_len = 0.0;            // cells: how far from the nozzle the root glows white-hot (0 = off)
-uniform float torch_half = 0.3;           // the root cone's half angle (radians)
-uniform float tone = 0.0;                 // 0 = the v0.7.5 look; 1 = deeper reds at the edges, brighter inside
-uniform float smoke_lit = 0.0;            // how much the fire's own light colours the smoke
-uniform float smoke_dark = 1.0;           // the smoke's colour, scaled
+uniform float torch_len = 0.0;
+uniform float torch_half = 0.3;
+uniform float tone = 0.0;
+uniform float smoke_lit = 0.0;
+uniform float smoke_dark = 1.0;
 uniform sampler2D light_tex : filter_linear, repeat_disable;
-// v0.9.19 (LIVE ULTRA): the flame core, a drawn torch shape along the aim for the first part of the
-// range, blended into the sim's heat so the jet leaves the gun as one flame (the sim fed each tongue a
-// thin line for the first ~80 px and the billow took over past it)
-uniform float core_len = 0.0;             // cells: how far the core reaches (0 = off)
-uniform float core_half = 0.2;            // radians: the core cone's half angle
-uniform float core_gain = 1.0;            // how hot the core reads (1 = the palette's top at its spine)
-// v0.9.19 (E2): soot: heat with no fuel vapour left in it is burnt-out and reads darker orange, so the
-// body of the flame has structure that moves with the flow (fresh vapour burns bright)
+uniform float core_len = 0.0;
+uniform float core_half = 0.2;
+uniform float core_gain = 1.0;
 uniform sampler2D fuel_tex : filter_linear, repeat_disable;
 uniform float soot = 0.0;
-uniform float lick = 0.0;                 // fire-style study: 1 = licks and veins drawn into a wide fan
+uniform float lick = 0.0;
 uniform float lick_half = 0.5;
-uniform float gout = 0.0;                  // fire-style study: 1 = the licks swell and thin with the gouts rolling out (the sim's own wave)
+uniform float gout = 0.0;
 uniform float sim_t = 0.0;
-uniform float front_r = -1.0;              // cells: how far the new fuel has got since a tank swap (-1 = no swap under way)
+uniform float front_r = -1.0;
 uniform float front_gain = 0.0;
-uniform int react_kind = 0;                // the old fuel's reaction where the new fuel overruns it: 1 specks, 2 arcs, 3 flare, 4 flash, 5 glow
+uniform int react_kind = 0;
 uniform vec3 react_col = vec3(1.0);
 uniform int old_slot = 0;
-uniform vec4 rx[8];                        // reactions going off: x, y (cells), radius (cells), age 0..1
+uniform vec4 rx[8];
 uniform float rx_kind[8];
 uniform vec3 rx_col[8];
-uniform float react_t = 9.0;               // seconds since the new fuel lit
-uniform vec4 lick_lag = vec4(0.0);          // how far the aim has turned since fire now at 1/3, 2/3, 3/3 and 4/3 of the range left the gun (radians)
-uniform int lane_n = 1;                    // how many fuels are firing, and which tank slots
+uniform float react_t = 9.0;
+uniform vec4 lick_lag = vec4(0.0);
+uniform int lane_n = 1;
 uniform vec4 lane_slots = vec4(0.0);
-uniform float lane_fuel = 0.0;             // fire-style study: 1 = where fuels mix, each lick shows one of them (woven tongues, not confetti)
-// v0.9.82: detail that rides the flow (ride_tex: per cell, how far back its fire was when each of two
-// layers began; see fire_detail.gdshader), and the flame shaded as a body (relief)
+uniform float lane_fuel = 0.0;
 uniform sampler2D ride_tex : filter_linear, repeat_disable;
 uniform float ride = 0.0;
 uniform vec2 ride_w = vec2(1.0, 0.0);
 uniform float relief = 0.0;
-uniform float flow_k = 0.5;                // fire-style study: 0 = a starter's flow, 1 = the most a late kit pumps
-uniform float lick_reach = 220.0;        // cells: the gun's range                 // 0 = off
+uniform float flow_k = 0.5;
+uniform float lick_reach = 220.0;
+
+float pick4r(vec4 v, int i) {
+	return i == 0 ? v.x : (i == 1 ? v.y : (i == 2 ? v.z : v.w));
+}
 
 float fl_hash(vec2 p) {
 	p = fract(p * vec2(123.34, 456.21));
@@ -87,34 +82,6 @@ float bayer4(vec2 px) {
 	return (float(m[i]) + 0.5) / 16.0;
 }
 
-// fire-style study: what a reaction looks like. 1 specks (Spatter, Breach, Hot oil), 2 arcs (Static jolt),
-// 3 flare (Burn-off), 4 flash (Flashover), 5 glow (Fallout). rgb = its colour, a = how much of it here.
-vec4 react_look(int kind, vec3 col, vec2 cell, float r) {
-	if (kind == 1) {
-		return vec4(mix(col, vec3(1.0), 0.5), step(0.88, fl_hash(floor(cell * 0.5) + floor(TIME * 24.0) * 7.0)) * 1.5);
-	} else if (kind == 2) {
-		float rdg = 1.0 - abs(fl_noise(cell * 0.085 + floor(TIME * 18.0) * vec2(3.1, -1.7)) * 2.0 - 1.0);
-		return vec4(mix(col, vec3(1.0), 0.65), smoothstep(0.90, 0.985, rdg) * 1.7);
-	} else if (kind == 3) {
-		return vec4(mix(col, vec3(1.0, 0.95, 0.75), 0.55), 0.75 + 0.25 * sin(TIME * 30.0 + cell.x * 0.3));
-	} else if (kind == 4) {
-		return vec4(1.0, 0.97, 0.9, 1.3);
-	}
-	if (kind == 6) {                                            // tar: dark sticky gobs
-		return vec4(vec3(0.10, 0.06, 0.04), step(0.55, fl_noise(cell * 0.16 + vec2(0.0, -TIME * 1.5))) * 1.2);
-	} else if (kind == 8) {                                     // thermal shock: a white crack with arcs in it
-		float rdg = 1.0 - abs(fl_noise(cell * 0.06 + floor(TIME * 14.0) * vec2(2.3, 1.9)) * 2.0 - 1.0);
-		return vec4(mix(vec3(1.0), col, 0.25 * rdg), 0.55 + smoothstep(0.85, 0.98, rdg) * 1.2);
-	}
-	return vec4(col, 0.5 + 0.5 * sin(TIME * 16.0 - r * 0.2));
-}
-
-// fire-style study: a reaction's shape. rel = cells from the mutant, R = its size (cells), age 0..1.
-//   1 Spatter: droplets thrown out in a ring       7 Breach: a shower of sparks straight up
-//   9 Hot oil: popping bubbles                     2 Static jolt: a bolt down onto it, forks at the foot
-//   3 Burn-off: a tall tongue of flame             4 Flashover: a flash, then a shock ring racing out
-//   5 Fallout: slow ripples                        6 Tar: dark gobs running down
-//  10 Inferno: a wide toothed ring of fire         8 Thermal shock: a white cross crack
 vec4 react_shape(int kind, vec3 col, vec2 rel, float R, float age, vec2 cell) {
 	float dist = length(rel);
 	float fade = (1.0 - age) * (1.0 - age);
@@ -176,240 +143,320 @@ vec4 react_shape(int kind, vec3 col, vec2 rel, float R, float age, vec2 cell) {
 	return vec4(col, 0.0);
 }
 
-vec4 look(int s, float T, float S, float M, float L, vec2 cell, vec3 lit, float root, float sooty) {
-	float sa = clamp(S * smoke4[s].a * 1.6, 0.0, 0.66);
+// Shader-native supersonic Mach shock diamonds along Rocket Hooch plumes (1 on narrow, 3 on wide cones).
+float mach_diamonds(vec2 simc, float lag_ang) {
+	vec2 rel = simc - torch_pos;
+	float rr = length(rel);
+	if (rr < 5.0 || rr > lick_reach * 0.92) {
+		return 0.0;
+	}
+	float aa = atan(rel.y, rel.x) - atan(torch_dir.y, torch_dir.x) + lag_ang * 0.5;
+	aa = mod(aa + 3.14159265, 6.2831853) - 3.14159265;
+	float cone_h = lick_half * 0.82;
+	int n_jets = lick_half > 0.26 ? 3 : 1;
+	float da = abs(aa);
+	float jet_w = 4.2 + rr * 0.032;
+	if (n_jets > 1) {
+		float u_norm = clamp(aa / max(cone_h, 0.03), -1.0, 1.0);
+		float jf = (u_norm * 0.5 + 0.5) * float(n_jets);
+		float ji = clamp(floor(jf), 0.0, float(n_jets - 1));
+		float ja = -cone_h * 0.78 + (2.0 * cone_h * 0.78) * ji / float(n_jets - 1);
+		da = abs(aa - ja);
+		jet_w = max(3.0, rr * max(0.025, (cone_h / float(n_jets)) * 0.26));
+	}
+	float side_px = rr * sin(min(da, 1.4));
+	if (side_px > jet_w * 1.25) {
+		return 0.0;
+	}
+	float spacing = 16.0 + 2.5 * flow_k;
+	float breath = 1.0 + 0.04 * sin(TIME * 44.0);
+	float cell_u = fract((rr - 4.0) / (spacing * breath));
+	float d_shape = abs(cell_u - 0.46) * 2.4 + (side_px / max(jet_w, 1.0)) * 0.95;
+	float node = 1.0 - smoothstep(0.32, 0.72, d_shape);
+	float xwave = 1.0 - smoothstep(0.0, 0.20, abs(abs(cell_u - 0.46) * 1.5 - side_px / max(jet_w, 1.0)));
+	float len_fade = (1.0 - smoothstep(lick_reach * 0.45, lick_reach * 0.90, rr)) * smoothstep(4.0, 11.0, rr);
+	return clamp((node * 1.25 + xwave * 0.55) * len_fade, 0.0, 1.4);
+}
+
+vec4 look(int s, int reg, float T, float S, float M, float L, vec2 cell, vec2 simc, vec3 lit, float root, float sooty, float lag_ang) {
+	float row = (float(s) + 0.5) / 4.0;
+	vec3 pal_cool = texture(palettes, vec2(0.06, row)).rgb;
+	vec3 pal_mid = texture(palettes, vec2(0.52, row)).rgb;
+	vec3 pal_hot = texture(palettes, vec2(0.97, row)).rgb;
+
+	// 1. Smoke base (suppressed inside bright active flame cores so smoke wraps billowing edges/tails)
+	float smoke_mask = 1.0 - smoothstep(0.40, 0.84, T);
+	float sa = clamp(S * smoke4[s].a * 1.55 * (0.24 + 0.76 * smoke_mask), 0.0, 0.74);
 	float lvl = sa * 3.0;
 	sa = (floor(lvl) + step(bayer4(cell), fract(lvl))) / 3.0;
-	// v0.9.15: darker smoke, lit from below by the fire near it (the glow pass), in bands
 	vec3 sc = smoke4[s].rgb * smoke_dark;
 	float lq = floor(clamp(dot(lit, vec3(0.333)) * smoke_lit, 0.0, 1.0) * 3.0 + 0.5) / 3.0;
-	sc = sc * (1.0 + lq * 0.8);          // a touch brighter where the fire lights it (its own colour; never a glow of its own)
+	sc = sc * (1.0 + lq * 0.75);
 	vec3 col = sc * sa;
 	float a = sa;
-	float liq = max(M, L * 0.8);
-	float ga = step(0.2, liq) * 0.95;
-	vec3 gc = mix(gel4[s].rgb, gel_hot4[s].rgb, clamp(T * 1.3, 0.0, 1.0));
-	col = gc * ga + col * (1.0 - ga);
-	a = ga + a * (1.0 - ga);
-	float lo = 0.14;
+
+	// 2. Liquid / Gel / Sludge / Mist body
+	float liq = max(M, L * 0.90);
+	float liq_thresh = (reg == 1 || reg == 5) ? 0.12 : 0.20;
+	bool has_liq = liq > liq_thresh;
+	vec3 liq_col = vec3(0.0);
+	float liq_a = 0.0;
+	if (has_liq) {
+		liq_a = (reg == 1 || reg == 5) ? 0.92 : 0.84;
+		liq_col = mix(gel4[s].rgb, gel_hot4[s].rgb, clamp(T * 0.85, 0.0, 1.0));
+		if (reg == 1) {
+			// GEL (Napalm): dark olive-green bog gel core with bright lime specular highlights
+			float spec = step(0.66, fl_noise(cell * 0.24 + vec2(-TIME * 2.5, TIME * 1.2))) * step(0.30, liq);
+			liq_col = mix(gel4[s].rgb * 0.82, gel_hot4[s].rgb, spec * 0.85);
+		} else if (reg == 5) {
+			// SLUDGE (Rad Syrup): dark toxic emerald sludge + pulsing neon-chartreuse Cherenkov rings!
+			float rip = pow(0.5 + 0.5 * sin(length(simc - torch_pos) * 0.42 - TIME * 7.5), 2.0);
+			liq_col = mix(gel4[s].rgb * 0.75, gel_hot4[s].rgb, 0.30 + 0.70 * rip);
+		} else if (reg == 6) {
+			liq_a *= step(0.38, fl_hash(cell + floor(TIME * 24.0)));
+		}
+		col = liq_col * liq_a + col * (1.0 - liq_a);
+		a = liq_a + a * (1.0 - liq_a);
+	}
+
+	// 3. Flame body: uses real premultiplied body opacity `fa` so colours stay saturated & crisp
+	// against bright daytime/sunset arenas instead of blowing out to solid white!
+	float lo = (reg == 4) ? 0.14 : ((reg == 3 || reg == 5) ? 0.10 : 0.12);
 	if (T > lo) {
 		float tt = clamp((T - lo) / (1.0 - lo), 0.0, 0.999);
-		// v0.9.15 tone: the edges sit deeper in the palette's reds, the inside climbs to its yellows
-		tt = mix(tt, pow(tt, 1.3), tone);
-		vec3 fc = texture(palettes, vec2(tt, (float(s) + 0.5) / 4.0)).rgb;
-		// the hottest band climbs toward white (a spine down the jet), the coolest edge drops toward ember-red
-		fc = mix(fc, vec3(1.0, 0.97, 0.86), tone * 0.55 * smoothstep(0.86, 1.0, tt));
-		fc = mix(fc, fc * vec3(0.72, 0.42, 0.3), tone * (1.0 - smoothstep(0.0, 0.16, tt)));
-		// v0.9.19 soot: the burnt-out middle of the body drops toward a darker orange, in a band
-		fc = mix(fc, fc * vec3(0.7, 0.5, 0.38), sooty * (1.0 - smoothstep(0.55, 0.9, tt)) * smoothstep(0.05, 0.3, tt));
-		col += fc * opacity4[s];
+		// Compress T curve so only the true spine reaches the top white band (prevents flat white interior!)
+		float curve = reg == 2 ? 1.15 : (reg == 4 ? 2.2 : (reg == 1 || reg == 5 ? 1.95 : 1.75));
+		tt = pow(tt, curve);
+		// Quantize slightly into 6 crisp pixel-art tonal bands
+		float t_band = mix(tt, floor(tt * 6.0 + 0.35 * fl_hash(cell)) / 6.0, 0.45);
+		vec3 fc = texture(palettes, vec2(clamp(t_band, 0.02, 0.98), row)).rgb;
+
+		fc = mix(fc, pal_cool * 0.82, tone * (1.0 - smoothstep(0.0, 0.22, tt)));
+		if (reg == 0 || reg == 1 || reg == 6) {
+			float soot_amt = sooty * (reg == 0 ? 1.3 : (reg == 1 ? 0.9 : 0.6));
+			fc = mix(fc, pal_cool * 0.55, clamp(soot_amt, 0.0, 0.85) * (1.0 - smoothstep(0.50, 0.86, tt)) * smoothstep(0.06, 0.32, tt));
+		} else if (reg == 3) {
+			// PLASMA (Ion): cellular deep-cobalt to electric-cyan bands
+			float cell_band = step(0.52, fl_noise(cell * 0.19 + vec2(floor(TIME * 16.0) * 2.3, 0.0)));
+			fc = mix(pal_cool * 1.1, fc, 0.55 + 0.45 * cell_band);
+		} else if (reg == 4) {
+			// JET (Rocket Hooch): clean cobalt-blue Bunsen outer sheath + brilliant white-ice Mach shock diamonds!
+			float md = mach_diamonds(simc, lag_ang);
+			vec3 bunsen = mix(vec3(0.08, 0.22, 0.84), vec3(0.38, 0.72, 1.0), clamp(T * 0.9 + md * 0.35, 0.0, 1.0));
+			fc = mix(bunsen, vec3(0.97, 0.99, 1.0) * 1.42, clamp(md * smoothstep(0.14, 0.32, T), 0.0, 1.0));
+		} else if (reg == 2) {
+			// SLAG (Thermite): fast incandescent molten streaks
+			vec2 rels = simc - torch_pos;
+			float streak = step(0.74, fl_noise(vec2(atan(rels.y, rels.x) * 28.0, length(rels) * 0.09 - TIME * 26.0)));
+			fc = mix(fc, vec3(1.0, 0.96, 0.82) * 1.25, streak * smoothstep(0.35, 0.75, T) * 0.7);
+		}
+
+		// Body opacity attenuates bright background orange so blue/cyan/green/amber stay rich,
+		// while a controlled emissive boost makes hot spines glow!
+		float base_op = reg == 4 ? 0.72 : (reg == 3 ? 0.68 : (reg == 2 ? 0.82 : 0.78));
+		float fa = clamp(smoothstep(0.0, 0.35, (T - lo) / (1.0 - lo)) * base_op * opacity4[s], 0.0, 0.88);
+		float emissive = reg == 2 ? 0.45 : (reg == 4 ? 0.18 : 0.22);
+		if (has_liq && (reg == 1 || reg == 5)) {
+			// Keep liquid gel/sludge texture visible inside the flame instead of washing over it!
+			vec3 blend_c = mix(liq_col, fc, 0.52 * smoothstep(0.25, 0.9, T));
+			col = blend_c * max(a, fa) + fc * emissive * tt;
+			a = max(a, fa);
+		} else {
+			col = fc * fa + col * (1.0 - fa) + fc * emissive * tt;
+			a = fa + a * (1.0 - fa);
+		}
 	}
-	float co = max(core4[s], root);
-	if (co > 0.0 && T > 0.5) {
-		float k = clamp((T - 0.5) / 0.35, 0.0, 1.0) * co;
-		col = mix(col, vec3(1.0, 0.99, 0.96) * 1.6, clamp(k, 0.0, 1.0));
+
+	// 4. Incandescent core (dominant on Thermite Slag 2, tight throat on others)
+	float co = max(core4[s] * (reg == 2 ? 1.0 : 0.45), root * (reg == 2 ? 1.1 : (reg == 4 ? 0.65 : 0.35)));
+	if (co > 0.0 && T > 0.62) {
+		float k = clamp((T - 0.62) / 0.32, 0.0, 1.0) * co;
+		vec3 core_col = reg == 3 ? vec3(0.85, 0.98, 1.0) : (reg == 5 ? vec3(0.88, 1.0, 0.68) : vec3(1.0, 0.99, 0.92));
+		col = mix(col, core_col * 1.35, clamp(k, 0.0, 0.92));
 	}
+
+	// 5. PLASMA (Ion Gel): sharp branching Lichtenberg lightning veins over deep electric plasma!
 	float cr = crackle4[s];
-	if (cr > 0.0 && T > 0.3) {
-		float tq = floor(TIME * 15.0);
-		float n = fl_noise(cell * 0.11 + vec2(tq * 7.13, tq * 3.71));
-		float n2 = fl_noise(cell * 0.23 + vec2(tq * 1.7, -tq * 5.3));
-		float ln = step(0.5, 1.0 - smoothstep(0.0, 0.035, abs(n - 0.5) + abs(n2 - 0.5) * 0.35));
-		col += vec3(0.75, 0.95, 1.0) * ln * cr * smoothstep(0.3, 0.6, T) * 1.4;
+	if (cr > 0.0 && T > 0.18) {
+		float tq = floor(TIME * 18.0);
+		float n = fl_noise(cell * 0.10 + vec2(tq * 7.13, tq * 3.71));
+		float n2 = fl_noise(cell * 0.24 + vec2(tq * 1.7, -tq * 5.3));
+		float main_bolt = step(0.5, 1.0 - smoothstep(0.0, 0.036, abs(n - 0.5) + abs(n2 - 0.5) * 0.32));
+		float branch = step(0.5, 1.0 - smoothstep(0.0, 0.020, abs(n2 - 0.5))) * smoothstep(0.38, 0.52, n);
+		float bolt_k = clamp((main_bolt * 1.2 + branch * 0.65) * cr * smoothstep(0.18, 0.50, T), 0.0, 1.3);
+		col = mix(col, vec3(0.92, 0.99, 1.0) * 1.35, clamp(bolt_k, 0.0, 0.95));
+		a = max(a, clamp(bolt_k, 0.0, 0.9));
 	}
+
+	// 6. MIST (Fryer Oil): sizzling micro-pop cross-sparkles!
+	float pp = pick4r(pops4, s);
+	if (pp > 0.0 && T > 0.65) {
+		vec2 pg = floor(simc * 0.22);
+		float hp = fl_hash(pg + floor(TIME * 24.0) * 3.1);
+		if (hp < 0.065 * pp) {
+			vec2 d_px = abs(floor(simc) - floor((pg + 0.5) / 0.22));
+			float star = (d_px.x <= 1.0 && d_px.y <= 3.0) || (d_px.y <= 1.0 && d_px.x <= 3.0) ? 1.0 : 0.0;
+			col = mix(col, vec3(1.0, 0.98, 0.82) * 1.35, star * 0.9);
+		}
+	}
+
 	return vec4(col, a);
 }
 
 void fragment() {
 	vec4 d = texture(TEXTURE, UV);
 	vec2 cell = floor(UV * grid);
+	vec2 simc = UV * grid;
+
+	vec4 w_raw = texture(tint_tex, UV);
+	float ws_raw = w_raw.x + w_raw.y + w_raw.z + w_raw.w;
+	vec4 w_dom = ws_raw > 0.001 ? w_raw / ws_raw : vec4(active_slot == 0 ? 1.0 : 0.0, active_slot == 1 ? 1.0 : 0.0, active_slot == 2 ? 1.0 : 0.0, active_slot == 3 ? 1.0 : 0.0);
+	int dom_slot = w_dom.x >= max(w_dom.y, max(w_dom.z, w_dom.w)) ? 0 : (w_dom.y >= max(w_dom.z, w_dom.w) ? 1 : (w_dom.z >= w_dom.w ? 2 : 3));
+	int dom_reg = int(pick4r(regime4, dom_slot) + 0.5);
+
 	if (detail > 0.5) {
 		d = texture(dye_lin, UV);
 		cell = floor(UV * grid * 2.0);
-		float n = fl_noise(cell * vec2(0.21, 0.15) + vec2(0.0, TIME * 7.0));
-		d.x = clamp(d.x * (0.8 + 0.42 * n), 0.0, 1.0);
+		float flick_amp = dom_reg == 4 ? 0.10 : (dom_reg == 3 ? 0.34 : 0.38);
+		float n = fl_noise(cell * vec2(0.21, 0.15) + vec2(0.0, TIME * (dom_reg == 3 ? 14.0 : 7.0)));
+		d.x = clamp(d.x * (1.0 - flick_amp * 0.52 + flick_amp * n), 0.0, 1.0);
 	}
-	vec2 simc = UV * grid;
+
 	if (relief > 0.0 && d.x > 0.08) {
-		// the heat read as a height: the side of each billow that faces the gun (and a little, the sky) is
-		// lit hotter, the far side falls a band cooler, so the body reads as rolls of flame, not a flat sheet
+		float rel_k = dom_reg == 0 ? 1.45 : ((dom_reg == 4 || dom_reg == 3) ? 0.25 : 1.0);
 		vec2 px = 1.5 / grid;
 		vec2 g = vec2(texture(dye_lin, UV + vec2(px.x, 0.0)).x - texture(dye_lin, UV - vec2(px.x, 0.0)).x,
 				texture(dye_lin, UV + vec2(0.0, px.y)).x - texture(dye_lin, UV - vec2(0.0, px.y)).x);
 		vec2 tg = torch_pos - simc;
 		vec2 ldir = normalize(tg / max(length(tg), 1.0) + vec2(0.0, -0.45));
-		float sh = clamp(dot(-g, ldir) * 1.6, -0.22, 0.22);
-		d.x = clamp(d.x + relief * sh * smoothstep(0.08, 0.3, d.x), 0.0, 1.0);
+		float sh = clamp(dot(-g, ldir) * 1.8, -0.26, 0.24);
+		d.x = clamp(d.x + relief * rel_k * sh * smoothstep(0.08, 0.3, d.x), 0.0, 1.0);
 	}
-	if (ride > 0.0 && d.x > 0.03) {
-		// fine detail looked up where this fire came from, so it travels, stretches and curls with the flow
+
+	if (ride > 0.0 && d.x > 0.03 && dom_reg != 4) {
 		vec4 o = texture(ride_tex, UV);
-		vec2 pa = simc + o.xy;
-		vec2 pb = simc + o.zw + vec2(37.0, 91.0);
-		float na = fl_noise(pa * 0.1) * 0.6 + fl_noise(pa * 0.26) * 0.4;
-		float nb = fl_noise(pb * 0.1) * 0.6 + fl_noise(pb * 0.26) * 0.4;
+		vec2 scale_p = dom_reg == 1 ? vec2(0.06, 0.20) : (dom_reg == 6 ? vec2(0.24, 0.24) : vec2(0.11, 0.11));
+		vec2 pa = (simc + o.xy) * scale_p;
+		vec2 pb = (simc + o.zw + vec2(37.0, 91.0)) * scale_p;
+		float na = fl_noise(pa) * 0.6 + fl_noise(pa * 2.5) * 0.4;
+		float nb = fl_noise(pb) * 0.6 + fl_noise(pb * 2.5) * 0.4;
 		float rn = na * ride_w.x + nb * ride_w.y;
-		// (two layers part-blended are flatter than one: stretch the middle back out)
 		rn = clamp(0.5 + (rn - 0.5) * (1.0 + 0.6 * (1.0 - abs(ride_w.x - ride_w.y))), 0.0, 1.0);
-		float far = smoothstep(6.0, 26.0, length(simc - torch_pos));
-		d.x = clamp(d.x * mix(1.0, 0.46 + 1.08 * rn, min(ride, 1.0) * far), 0.0, 1.0);
+		float far = smoothstep(6.0, 22.0, length(simc - torch_pos));
+		float ride_amt = dom_reg == 1 ? 1.15 : (dom_reg == 3 ? 0.65 : 0.95);
+		d.x = clamp(d.x * mix(1.0, 0.38 + 1.08 * rn, min(ride * ride_amt, 1.0) * far), 0.0, 1.0);
 	}
+
+	vec2 relk = simc - torch_pos;
+	float rr = length(relk);
+	float lg = clamp(rr / max(lick_reach, 1.0), 0.0, 1.33) * 3.0;
+	float lag = lg < 1.0 ? mix(0.0, lick_lag.x, lg) : (lg < 2.0 ? mix(lick_lag.x, lick_lag.y, lg - 1.0) : (lg < 3.0 ? mix(lick_lag.y, lick_lag.z, lg - 2.0) : mix(lick_lag.z, lick_lag.w, lg - 3.0)));
+
 	float lane_id = 0.0;
 	float lane_on = 0.0;
-	if (lick > 0.0 && d.x > 0.03) {
-		// licks: tongues of flame as noise stretched along the rays from the nozzle and travelling outward;
-		// between them the heat is cut back, so the fan reads as many flames with darker veins, not one sheet
-		vec2 relk = (UV * grid) - torch_pos;
-		float rr = length(relk);
+	if (lick > 0.0 && d.x > 0.04) {
 		float aa = atan(relk.y, relk.x) - atan(torch_dir.y, torch_dir.x);
-		// fire further out left the gun earlier, when the aim was elsewhere: the licks trail a swing like the fire does
-		float lg = clamp(rr / max(lick_reach, 1.0), 0.0, 1.33) * 3.0;
-		float lag = lg < 1.0 ? mix(0.0, lick_lag.x, lg) : (lg < 2.0 ? mix(lick_lag.x, lick_lag.y, lg - 1.0) : (lg < 3.0 ? mix(lick_lag.y, lick_lag.z, lg - 2.0) : mix(lick_lag.z, lick_lag.w, lg - 3.0)));
 		aa = mod(aa + lag + 3.14159265, 6.2831853) - 3.14159265;
 		float lanes = max(5.0, lick_half * 2.0 * 8.0);
 		float u = aa / max(lick_half, 0.05);
-		float bend = (fl_noise(vec2(rr * 0.022 - TIME * 1.4, u * 2.0)) - 0.5) * 2.4;      // the tongues curl as they go out
-		float k1 = fl_noise(vec2(u * lanes * 0.5 + bend, rr * 0.014 - TIME * (2.4 + 1.6 * flow_k)));
-		float k2 = fl_noise(vec2(u * lanes * 1.3 - bend * 0.6, rr * 0.045 - TIME * 7.0));
-		float k = clamp(k1 * 0.72 + k2 * 0.42, 0.0, 1.0);
-		// more flow: fatter tongues, shallower veins, a longer whole root; less: thin and wispy
-		float tongue = smoothstep(0.36 - 0.12 * flow_k, 0.72 - 0.12 * flow_k, k);
-		// the lanes the woven fuels ride: ragged at the edges and shifting along their length, so they break up like flame, not ribbon
-		float xl = u * lanes * 0.5 + bend + (fl_noise(vec2(rr * 0.06 - TIME * 5.0, u * 9.0)) - 0.5) * 0.55 + (fl_noise(floor(UV * grid) * 0.21 + vec2(0.0, TIME * 2.0)) - 0.5) * 0.4;
-		float crest = 0.5;
-		if (gout > 0.0) {
-			float ph = rr * (0.105 - 0.035 * flow_k) - sim_t * (9.0 + 4.0 * flow_k) + sin(aa * 2.0 + sim_t * 0.6) * 1.5;
-			crest = pow(0.5 + 0.5 * sin(ph), 2.0);
-			tongue = clamp(tongue * (0.75 + 0.5 * crest) + 0.35 * crest * crest, 0.0, 1.0);
-		}
-		if (lane_fuel > 0.0) {
-			// woven fuels: a dark seam where one fuel's lick meets the next
-			float edge = abs(fract(xl) - 0.5) * 2.0;
-			tongue *= 1.0 - 0.45 * smoothstep(0.62, 1.0, edge);
-		}
-		float near = 1.0 - smoothstep(8.0, 22.0 + 26.0 * flow_k, rr);
-		lane_id = floor(xl);
-		lane_id += floor(fl_noise(vec2(lane_id * 5.3, rr * 0.007 - TIME * 0.8)) * 1.6);       // a lick changes fuel now and then along its length
-		// liquid fire (pools, thrown blobs, fire running on the ground) keeps the fuel it really is
-		lane_on = step(abs(u), 1.25) * (1.0 - smoothstep(lick_reach * 0.92, lick_reach * 1.05, rr)) * (1.0 - smoothstep(0.05, 0.2, max(d.z, d.w)));          // the root stays whole
-		float out_r = clamp(rr / max(lick_reach, 1.0), 0.0, 1.3);
-		if (lick < 1.5) {
-			float keep = mix(0.58 + 0.10 * flow_k + 0.46 * tongue, 1.0, near);
-			d.x = clamp(d.x * keep + 0.16 * tongue * step(0.25, d.x), 0.0, 1.0);
-			// white-hot only at the root and down a thin spine: the body keeps its fuel's colour at any flow
-			float hot = max(near, (1.0 - smoothstep(0.0, 0.10, abs(u))) * (1.0 - smoothstep(0.10 + 0.15 * flow_k, 0.25 + 0.30 * flow_k, out_r)));
-			d.x = mix(d.x * 0.95, d.x, hot);
-			if (gout > 0.0) {
-				d.x = clamp(d.x * mix(0.92 + 0.26 * crest, 1.0, near), 0.0, 1.0);
+		float bend = (fl_noise(vec2(rr * 0.022 - TIME * 1.4, u * 2.0)) - 0.5) * (dom_reg == 4 || dom_reg == 2 ? 0.45 : 2.2);
+		float xl = u * lanes * 0.5 + bend + (fl_noise(vec2(rr * 0.06 - TIME * 5.0, u * 9.0)) - 0.5) * 0.5;
+		lane_id = floor(xl) + floor(fl_noise(vec2(floor(xl) * 5.3, rr * 0.007 - TIME * 0.8)) * 1.6);
+		lane_on = step(abs(u), 1.25) * (1.0 - smoothstep(lick_reach * 0.92, lick_reach * 1.05, rr)) * (1.0 - smoothstep(0.06, 0.22, max(d.z, d.w)));
+
+		float pool_protect = 1.0 - smoothstep(0.08, 0.28, d.w);
+		if (dom_reg == 0 || dom_reg == 6 || dom_reg == 3) {
+			float k1 = fl_noise(vec2(u * lanes * 0.5 + bend, rr * 0.016 - TIME * (2.6 + 1.6 * flow_k)));
+			float k2 = fl_noise(vec2(u * lanes * 1.3 - bend * 0.6, rr * 0.048 - TIME * 7.5));
+			float tongue = smoothstep(0.36 - 0.08 * flow_k, 0.74 - 0.08 * flow_k, clamp(k1 * 0.72 + k2 * 0.42, 0.0, 1.0));
+			if (gout > 0.0 && dom_reg == 0) {
+				float ph = rr * (0.10 - 0.025 * flow_k) - sim_t * (8.5 + 3.5 * flow_k) + sin(aa * 2.5 + sim_t * 0.8) * 1.4;
+				float crest = pow(0.5 + 0.5 * sin(ph), 2.2);
+				tongue = clamp(tongue * (0.68 + 0.55 * crest) + 0.25 * crest * crest, 0.0, 1.0);
 			}
-		} else {
-			// one big flame: hottest down the spine and near the gun, cooling to the rim and the tips;
-			// the licks only bite where it has cooled, so the body stays whole and the edge is ragged
-			float spine = 1.0 - pow(clamp(abs(u), 0.0, 1.0), 1.6) * 0.62;
-			float len = 1.0 - smoothstep(0.20 + 0.20 * flow_k, 0.95 + 0.15 * flow_k, out_r) * (0.65 - 0.15 * flow_k);
-			float body = spine * len;
-			float rim = smoothstep(0.75, 0.35, body);
-			float keep = mix(1.0, 0.30 + 0.85 * tongue, rim * (1.0 - near));
-			d.x = clamp(d.x * (0.34 + 0.95 * body) * keep + (0.06 + 0.16 * flow_k) * (1.0 - rim) * step(0.2, d.x), 0.0, 1.0);
-			float hot6 = max(near, (1.0 - smoothstep(0.0, 0.16, abs(u))) * (1.0 - smoothstep(0.20 + 0.20 * flow_k, 0.40 + 0.35 * flow_k, out_r)));
-			d.x = mix(d.x * 0.84, d.x, hot6);
+			float near = 1.0 - smoothstep(5.0, 16.0 + 14.0 * flow_k, rr);
+			float carve = mix(0.46 + 0.58 * tongue, 1.0, max(near, 1.0 - pool_protect));
+			d.x = clamp(d.x * carve, 0.0, 1.0);
+		}
+		if (lane_fuel > 0.0 && lane_on > 0.0) {
+			float edge = abs(fract(xl) - 0.5) * 2.0;
+			d.x *= 1.0 - 0.35 * smoothstep(0.65, 1.0, edge) * pool_protect;
 		}
 	}
-	// a tank swap: the new fuel leaves as one strong gout, and its front lights up as it runs out
-	float zone = 0.0;
-	float rr_f = length((UV * grid) - torch_pos);
+
 	if (front_r >= 0.0) {
-		float fb = 1.0 - smoothstep(0.0, 22.0, abs(rr_f - front_r + 10.0));
+		float fb = 1.0 - smoothstep(0.0, 22.0, abs(rr - front_r + 10.0));
 		d.x = clamp(d.x + 0.12 * fb * front_gain * step(0.06, d.x), 0.0, 1.0);
-		zone = smoothstep(front_r - 14.0, front_r + 2.0, rr_f) * (1.0 - smoothstep(front_r + 34.0, front_r + 80.0, rr_f)) * front_gain;
 	}
-	vec4 w = texture(tint_tex, UV);
-	float ws = w.x + w.y + w.z + w.w;
-	if (ws < 0.001) {
-		w = vec4(active_slot == 0 ? 1.0 : 0.0, active_slot == 1 ? 1.0 : 0.0, active_slot == 2 ? 1.0 : 0.0, active_slot == 3 ? 1.0 : 0.0);
-		ws = 1.0;
-	}
-	// pixel-crisp: each patch of fire shows its main fuel, with only a thin blend where fuels meet
-	// (v0.9.4: on LIVE HIGH and ULTRA a softer blend, and a seam that flickers where two meet)
-	vec4 w0 = w / ws;
+
+	vec4 w0 = w_dom;
 	if (lane_fuel > 0.0 && lane_on > 0.0 && d.x > 0.12) {
-		// each lick takes one of the fuels mixed here (by its share), so mixed fire reads as woven tongues
 		int li = int(mod(lane_id, float(max(lane_n, 1))));
 		float sl = li == 0 ? lane_slots.x : (li == 1 ? lane_slots.y : (li == 2 ? lane_slots.z : lane_slots.w));
 		vec4 one = sl < 0.5 ? vec4(1.0, 0.0, 0.0, 0.0) : (sl < 1.5 ? vec4(0.0, 1.0, 0.0, 0.0) : (sl < 2.5 ? vec4(0.0, 0.0, 1.0, 0.0) : vec4(0.0, 0.0, 0.0, 1.0)));
 		w0 = mix(w0, one, 0.95 * lane_on * lane_fuel);
 	}
-	w = pow(w0, vec4(blend_pow));
+	vec4 w = pow(w0, vec4(blend_pow));
 	w /= max(0.0001, w.x + w.y + w.z + w.w);
 	float meet = 0.0;
 	if (seam > 0.0) {
-		vec4 s4 = w0;
-		float m1 = max(max(s4.x, s4.y), max(s4.z, s4.w));
-		float sum2 = s4.x + s4.y + s4.z + s4.w - m1;
-		meet = clamp(4.0 * m1 * sum2 - 0.55, 0.0, 1.0) * seam;
-		meet *= 0.6 + 0.4 * sin(TIME * 28.0 + cell.x * 0.35 + cell.y * 0.2);
+		float m1 = max(max(w0.x, w0.y), max(w0.z, w0.w));
+		float sum2 = w0.x + w0.y + w0.z + w0.w - m1;
+		meet = clamp(4.0 * m1 * sum2 - 0.55, 0.0, 1.0) * seam * (0.6 + 0.4 * sin(TIME * 28.0 + cell.x * 0.35 + cell.y * 0.2));
 	}
-	// v0.9.19: the flame core: hottest down its spine, cooler to the edges, the edges licking outward
-	// and the whole fading along its length into the sim's own heat (max, so the hand-off is seamless)
+
 	if (core_len > 0.0) {
-		vec2 relc = (UV * grid) - torch_pos;
-		float along = dot(relc, torch_dir);
-		float side = relc.x * torch_dir.y - relc.y * torch_dir.x;
-		if (along > -3.0 && along < core_len) {
-			float u = clamp(along / core_len, 0.0, 1.0);
-			float wdt = 2.5 + max(along, 0.0) * tan(core_half);
-			// licks: noise travelling outward along the jet, a different lane each side, displaces the edge
-			float lane = side > 0.0 ? 7.0 : 19.0;
-			float n1 = fl_noise(vec2(along * 0.10 - TIME * 9.0, lane + along * 0.02));
-			float n2 = fl_noise(vec2(along * 0.27 - TIME * 14.0, lane * 1.7));
-			wdt *= 0.78 + 0.34 * n1 + 0.16 * n2;
+		float c_scale = dom_reg == 2 ? 0.65 : (dom_reg == 4 ? 0.22 : 0.12);
+		float clen = core_len * c_scale;
+		float along = dot(relk, torch_dir);
+		float side = relk.x * torch_dir.y - relk.y * torch_dir.x;
+		if (along > -2.5 && along < clen) {
+			float u = clamp(along / max(clen, 1.0), 0.0, 1.0);
+			float wdt = 2.0 + max(along, 0.0) * tan(core_half * (dom_reg == 2 ? 0.65 : 0.45));
+			float n1 = fl_noise(vec2(along * 0.12 - TIME * 11.0, side > 0.0 ? 7.0 : 19.0));
+			wdt *= 0.80 + 0.35 * n1;
 			float across = clamp(1.0 - abs(side) / max(wdt, 0.5), 0.0, 1.0);
-			float fade = 1.0 - smoothstep(0.5, 1.0, u);
-			float flick = 0.9 + 0.1 * sin(TIME * 27.0 + along * 0.3);
-			float coreT = pow(across, 1.15) * fade * flick * core_gain;
-			// the first cells out of the nozzle are the torch's throat: always the full flame
-			coreT = max(coreT, (along < 4.0 && abs(side) < 2.0) ? 0.8 : 0.0);
+			float fade = 1.0 - smoothstep(0.30, 1.0, u);
+			float coreT = pow(across, 1.25) * fade * core_gain * (dom_reg == 2 ? 0.95 : 0.72);
+			coreT = max(coreT, (along < 3.5 && abs(side) < 2.0) ? 0.76 : 0.0);
 			d.x = max(d.x, coreT);
 		}
 	}
+
 	vec4 outc = vec4(0.0);
-	if (d.x > 0.02 || d.y > 0.02 || d.z > 0.1 || d.w > 0.1) {
+	if (d.x > 0.02 || d.y > 0.02 || d.z > 0.10 || d.w > 0.10) {
 		vec3 lit = smoke_lit > 0.0 ? texture(light_tex, UV).rgb : vec3(0.0);
-		// v0.9.15: the torch root: within torch_len of the nozzle, inside the cone, the flame runs white-hot,
-		// fading out along its length (a flicker rides it), so the jet leaves the gun as a torch, not a line
 		float root = 0.0;
 		if (torch_len > 0.0) {
-			vec2 rel = (UV * grid) - torch_pos;
-			float along = dot(rel, torch_dir);
-			float side = abs(rel.x * torch_dir.y - rel.y * torch_dir.x);
-			if (along > -4.0 && along < torch_len) {
-				// v0.9.19: a thin white spine (it was the whole root cone, which read as a white blob once the core drew the cone)
-				float spine_w = core_len > 0.0 ? (1.5 + along * tan(torch_half) * 0.3) : (6.0 + along * tan(torch_half));
+			float tlen = torch_len * (dom_reg == 2 ? 1.0 : (dom_reg == 4 ? 0.45 : 0.35));
+			float along = dot(relk, torch_dir);
+			float side = abs(relk.x * torch_dir.y - relk.y * torch_dir.x);
+			if (along > -3.0 && along < tlen) {
+				float spine_w = 1.5 + max(along, 0.0) * tan(torch_half) * 0.22;
 				float cone = side < spine_w ? 1.0 : 0.0;
-				float fade = 1.0 - smoothstep(torch_len * 0.35, torch_len, along);
-				float flick = 0.8 + 0.2 * sin(TIME * 31.0 + along * 0.25);
-				root = cone * fade * flick * 0.7;
+				float fade = 1.0 - smoothstep(tlen * 0.25, tlen, along);
+				root = cone * fade * (0.8 + 0.2 * sin(TIME * 31.0 + along * 0.25)) * 0.65;
 			}
 		}
 		float sooty = 0.0;
 		if (soot > 0.0 && d.x > 0.14) {
 			float vap = texture(fuel_tex, UV).r;
 			float n3 = fl_noise(cell * vec2(0.09, 0.13) + vec2(-TIME * 3.0, TIME * 1.1));
-			sooty = clamp((1.0 - vap * 6.0) * soot, 0.0, 1.0) * (0.55 + 0.45 * n3);
+			sooty = clamp((1.0 - vap * 5.5) * soot, 0.0, 1.0) * (0.55 + 0.45 * n3);
 			sooty = floor(sooty * 3.0 + 0.5) / 3.0;
 		}
 		for (int s = 0; s < 4; s++) {
 			float ww = w[s];
 			if (ww > 0.02) {
-				outc += look(s, d.x, d.y, d.z, d.w, cell, lit, root, sooty) * ww;
+				int sreg = int(pick4r(regime4, s) + 0.5);
+				outc += look(s, sreg, d.x, d.y, d.z, d.w, cell, simc, lit, root, sooty, lag) * ww;
 			}
 		}
 		if (meet > 0.0 && d.x > 0.2) {
-			outc.rgb += vec3(1.0, 0.95, 0.8) * meet * clamp(d.x, 0.0, 1.0) * 0.7;
+			outc.rgb += vec3(1.0, 0.95, 0.8) * meet * clamp(d.x, 0.0, 1.0) * 0.55;
 		}
 	}
-	// reactions going off on mutants (and where they jump to): each has its own shape and colour, so they
-	// tell apart at a glance; drawn over the fire in the fuel's colour (not added as white)
+
 	for (int q = 0; q < 8; q++) {
 		vec4 e = rx[q];
 		if (e.w < 1.0 && e.z > 0.0) {
