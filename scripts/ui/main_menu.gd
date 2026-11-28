@@ -47,7 +47,7 @@ func _fit_menu(_s = null) -> void:
 func _ready() -> void:
 	theme = UITheme.get_theme()
 	background.texture = Art.texture("bg_wasteland")
-	background.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	background.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	_build_pig()
 	_title_y = title_box.position.y
 	# v0.9.56: on a bigger screen the menu keeps its size and sits in the middle; the footer keeps its corner

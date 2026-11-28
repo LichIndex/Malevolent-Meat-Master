@@ -32,7 +32,7 @@ func _ready() -> void:
 	_tex = ImageTexture.create_from_image(_img)
 	_rect = TextureRect.new()
 	_rect.texture = _tex
-	_rect.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+	_rect.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	_rect.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	_rect.stretch_mode = TextureRect.STRETCH_SCALE
 	_rect.size = Vector2(VIEW_W, VIEW_H)
@@ -128,16 +128,17 @@ func _redraw() -> void:
 				var d := absf(float(x) - xc)
 				if d > half_w + 1.1:
 					continue
-				var aa := clampf(half_w + 1.0 - d, 0.0, 1.0)
-				var core := clampf(1.0 - d / maxf(0.5, half_w), 0.0, 1.0)
+				var aa := 1.0 if d <= half_w + 0.5 else 0.0
+				if aa <= 0.0:
+					continue
+				var core := snappedf(clampf(1.0 - d / maxf(0.5, half_w), 0.0, 1.0), 0.5)
 				var tc := lid_lo.lerp(lid_hi, core * (1.0 - 0.45 * t_len))
-				tc = outline.lerp(tc, clampf(half_w + 0.25 - d, 0.0, 1.0))
-				tc = Color(tc.r * dim, tc.g * dim, tc.b * dim, aa)
-				var prev := _img.get_pixel(x, y)
-				if tc.a > prev.a:
-					_img.set_pixel(x, y, tc)
+				if d >= half_w - 0.45:
+					tc = outline
+				tc = Color(tc.r * dim, tc.g * dim, tc.b * dim, 1.0)
+				_img.set_pixel(x, y, tc)
 
-	# 2. Almond eye body, sculpted eyelids, spherical sclera, and iris
+	# 2. Almond eye body, sculpted eyelids, spherical sclera, and iris (Crunch-Ink pixel clusters)
 	var ic := Vector2(cx + lx, cy + ly)
 	var y_min := maxi(0, int(cy - bf - 3.0))
 	var y_max := mini(TEX_H, int(cy + bf + 4.0))
@@ -147,62 +148,43 @@ func _redraw() -> void:
 		for x in range(2, TEX_W - 2):
 			var dx := (float(x) - cx) / a
 			var vf := pow(absf(dx), 1.65) + dyf * dyf
-			if vf > 1.18:
+			if vf > 1.12:
 				continue
-			var outer_aa := clampf((1.16 - vf) / 0.10, 0.0, 1.0)
-			var border_mix := clampf((1.02 - vf) / 0.11, 0.0, 1.0)
+			var is_outer_ink := vf >= 0.96
 
 			var dy_open := dy_raw / maxf(1.1, b)
 			var v_lens := pow(absf(dx), 1.65) + dy_open * dy_open
 			var col: Color
 
 			if v_lens < 1.04:
-				# Sclera with spherical shading + upper lid cast shadow
-				var sph := clampf(dx * dx * 0.65 + (dy_raw / bf) * (dy_raw / bf) * 0.85, 0.0, 1.0)
+				var sph := snappedf(clampf(dx * dx * 0.65 + (dy_raw / bf) * (dy_raw / bf) * 0.85, 0.0, 1.0), 0.5)
 				var sc := sclera_base.lerp(sclera_edge, sph)
 				if dy_raw < -b * 0.45:
-					sc = sc.darkened(clampf((-dy_raw - b * 0.45) / maxf(2.0, b * 0.55), 0.0, 1.0) * 0.24)
+					sc = sc.darkened(0.20)
 
-				# Iris & vertical slit pupil when open
 				if open > 0.18:
 					var ir_d := Vector2(float(x) - ic.x, float(y) - ic.y).length()
-					if ir_d < 13.8:
-						var ir_aa := clampf(13.6 - ir_d, 0.0, 1.0)
-						var r_norm := clampf(ir_d / 13.2, 0.0, 1.0)
-						var ic_col := iris_hot.lerp(iris_mid, smoothstep(0.18, 0.72, r_norm))
-						ic_col = ic_col.lerp(iris_rim, smoothstep(0.70, 0.98, r_norm))
-						# Radial iris striations
-						var ang := atan2(float(y) - ic.y, float(x) - ic.x)
-						ic_col = ic_col.lightened(0.07 * sin(ang * 12.0))
-						# Slit pupil
-						var px_slit := absf(float(x) - ic.x) / 2.35
-						var py_slit := absf(float(y) - ic.y) / 9.8
-						var slit_d := px_slit + py_slit * py_slit
-						if slit_d < 1.15:
-							ic_col = ic_col.lerp(outline, clampf((1.12 - slit_d) * 3.2, 0.0, 1.0))
-						# Dual glossy catchlights
-						var hl1 := Vector2(float(x) - (ic.x - 4.2), float(y) - (ic.y - 4.0)).length()
-						var hl2 := Vector2(float(x) - (ic.x + 3.6), float(y) - (ic.y + 3.2)).length()
-						if hl1 < 2.6:
-							ic_col = ic_col.lerp(Color("fffaf0"), clampf(2.4 - hl1, 0.0, 1.0) * 0.95)
-						elif hl2 < 1.5:
-							ic_col = ic_col.lerp(Color("ffe6c2"), clampf(1.4 - hl2, 0.0, 1.0) * 0.65)
-						sc = sc.lerp(ic_col, ir_aa)
+					if ir_d < 13.4:
+						var r_norm := clampf(ir_d / 13.0, 0.0, 1.0)
+						var ic_col := iris_hot if r_norm < 0.42 else (iris_mid if r_norm < 0.78 else iris_rim)
+						if ir_d >= 12.1:
+							ic_col = outline
+						var px_slit := absf(float(x) - ic.x) / 2.2
+						var py_slit := absf(float(y) - ic.y) / 9.6
+						if px_slit + py_slit * py_slit < 1.05:
+							ic_col = outline
+						if Vector2(float(x) - (ic.x - 4.0), float(y) - (ic.y - 4.0)).length() < 2.1:
+							ic_col = Color("fffaf0")
+						sc = ic_col
 
-				# Blend lens edge smoothly into dark lash line
-				var lid_rim := clampf((v_lens - 0.88) / 0.16, 0.0, 1.0)
-				col = sc.lerp(outline, lid_rim)
+				col = outline if v_lens >= 0.90 else sc
 			else:
-				# Painted fleshy eyelid with top highlight & crease
 				var v_norm := (dy_raw / bf) * 0.5 + 0.5
-				var skin := lid_hi.lerp(lid_mid, clampf(v_norm * 1.15, 0.0, 1.0))
-				skin = skin.lerp(lid_lo, clampf(dx * dx * 0.65 + maxf(0.0, v_norm - 0.65) * 1.4, 0.0, 1.0))
-				var rim_d := clampf(1.0 - (v_lens - 1.04) / 0.22, 0.0, 1.0)
-				col = skin.lerp(outline, rim_d * 0.85)
+				var skin := lid_hi if v_norm < 0.36 else (lid_mid if v_norm < 0.72 else lid_lo)
+				col = outline if v_lens < 1.14 else skin
 
-			col = Color(col.r * dim, col.g * dim, col.b * dim, 1.0)
-			col = outline.lerp(col, border_mix)
-			col.a = outer_aa
+			col = outline if is_outer_ink else Color(col.r * dim, col.g * dim, col.b * dim, 1.0)
+			col.a = 1.0
 			_img.set_pixel(x, y, col)
 
 	# 3. Soft bloodshot veins over sclera when open
