@@ -1,0 +1,1366 @@
+=== Malevolent Meat Master v0.9.76 · career log · dumped 2026-11-17 10:11:23 ===
+save: C:/Users/Brian/AppData/Roaming/MalevolentMeatMaster_v0976/meatmaster_v0976_save.json
+journal: C:/Users/Brian/AppData/Roaming/MalevolentMeatMaster_v0976/meatmaster_v0976_save.json.career.jsonl (1088 entries, 2026-11-17 07:07:46 to 2026-11-17 10:11:14)
+
+CAREER
+  play time 3h02m (counted from v0.7.2 on), 2h41m of it in runs; 0 sessions in the journal
+  runs 49: 33 extracted, 15 died; 4,785 kills; best threat 16; longest run 8m17s
+  best threat by destination: The Junk Bazaar 16, Dead Drive-In 11, Rust Flats 11, Sewer Delta 16, The Flesh Farms 14
+  Sprinkles 460 now; 5,915 from sales (100 cuts sold), 45 from cats (31 high fives), 0 from the shoggoth
+  runs in the journal by destination: rust_flats 3 runs (1 out, best 11.6), junk_bazaar 42 runs (30 out, best 16.0), drive_in 1 runs (0 out, best 11.6), sewer_delta 1 runs (1 out, best 16.6), flesh_farms 1 runs (1 out, best 14.2)
+  Shoggoth Remote Control: drove in 48 runs (2h41m at the controls), ate 4196 cuts
+
+MILESTONES (play time · run · date)
+  first set piece                       5m31s · run 1    · 2026-11-07 05:55:12
+  first run                             5m31s · run 1    · 2026-11-07 05:55:12
+  first extraction                      5m31s · run 1    · 2026-11-07 05:55:12
+  Rust Flats opened                     5m31s · run 1    · 2026-11-07 05:55:12
+  first T2 part                         9m16s · run 2    · 2026-11-07 05:58:57
+  threat 5                              9m16s · run 2    · 2026-11-07 05:58:57
+  The Junk Bazaar opened                9m16s · run 2    · 2026-11-07 05:58:57
+  Dead Drive-In opened                 22m58s · run 7    · 2026-11-07 06:12:38
+  threat 10                             1h21m · run 23   · 2026-11-07 07:10:59
+  10,000 Sprinkles from sales           2h02m · run 23   · 2026-11-07 07:52:23
+  crew of 1                             2h02m · run 23   · 2026-11-07 07:52:23
+  Glow Crater opened                    2h11m · run 25   · 2026-11-07 08:01:19
+  The Food Court opened                 2h59m · run 38   · 2026-11-07 08:52:27
+  first T3 part                         3h26m · run 45   · 2026-11-07 09:18:32
+  crew of 2                             4h35m · run 63   · 2026-11-07 10:29:08
+  Sewer Delta opened                    4h45m · run 64   · 2026-11-07 10:39:20
+  100,000 Sprinkles from sales          4h45m · run 64   · 2026-11-07 10:39:20
+  The Flesh Farms opened                4h57m · run 65   · 2026-11-07 10:50:57
+  first T4 part                         5h12m · run 68   · 2026-11-07 11:08:02
+  threat 15                             5h12m · run 68   · 2026-11-07 11:08:01
+  Scrap Mountain opened                 5h22m · run 70   · 2026-11-07 11:18:36
+  crew of 3                             5h50m · run 77   · 2026-11-07 11:46:34
+  first Malevolent part                 5h56m · run 78   · 2026-11-07 11:52:46
+  Tank Graveyard opened                 6h26m · run 87   · 2026-11-07 12:22:50
+  Smelter Pits opened                   7h13m · run 99   · 2026-11-07 13:09:26
+  Fungal Bog opened                     7h49m · run 108  · 2026-11-07 13:46:59
+  Reactor Row opened                    8h04m · run 108  · 2026-11-07 14:02:00
+  The Neon Strip opened                 8h55m · run 108  · 2026-11-07 14:53:09
+  first keystone                        9h11m · run 109  · 2026-11-07 15:18:44
+  Static Fields opened                  9h46m · run 112  · 2026-11-07 15:53:15
+  1,000,000 Sprinkles from sales       10h00m · run 112  · 2026-11-07 16:07:17
+  Bloat Marsh opened                   10h40m · run 119  · 2026-11-07 16:47:20
+  threat 20                            13h40m · run 146  · 2026-11-07 19:56:54
+  threat 30                            18h24m · run 498  · 2026-11-16 12:55:22
+  threat 35                            18h56m · run 500  · 2026-11-16 13:27:30
+  threat 40                            18h56m · run 500  · 2026-11-16 13:27:30
+  threat 21 (Infested)                 25h37m · run 321  · 2026-11-08 10:13:02
+  threat 25                            38h32m · run 1024 · 2026-11-14 07:07:11
+
+RUNS (48 in the journal)
+  run   date        played  destination  dial result     threat time   kills  peak DPS  power    holds parts  cuts    Sprinkles  best
+  1     11-17 07:08 52s     rust_flats   0    died S100  0.1    3s     0      144       48       7.4   0/0    0       0          0   
+  2     11-17 07:12 4m40s   rust_flats   0    died S100  6.0    3m00s  44     144       48       7.4   10/0   68      0          6   
+  3     11-17 07:16 8m14s   junk_bazaar  0    died S100  6.6    3m17s  50     144       48       7.3   4/0    80      0          6   
+  4     11-17 07:19 11m55s  junk_bazaar  0    died S100  6.8    3m25s  54     144       48       7.3   5/0    87      0          6   
+  5     11-17 07:22 15m11s  junk_bazaar  0    out S100   6.0    3m00s  41     347       55       7.5   6/2    64      0          6   
+  6     11-17 07:25 17m22s  junk_bazaar  0    out S100   6.9    1m56s  47     554       36       6.7   6/2    80      10         6   
+  7     11-17 07:27 19m38s  junk_bazaar  0    out S100   7.0    2m00s  50     554       36       6.7   8/4    85      31         7   
+  8     11-17 07:31 23m24s  junk_bazaar  0    out S100   7.0    3m29s  64     568       47       7.2   6/1    104     51         7   
+  9     11-17 07:34 26m57s  junk_bazaar  0    out S100   6.6    3m17s  63     568       278      10.7  8/6    104     80         7   
+  10    11-17 07:40 33m05s  junk_bazaar  0    out S100   11.7   5m52s  152    594       251      10.5  32/17  430     396        11  
+  11    11-17 07:45 38m09s  junk_bazaar  0    died S100  11.6   4m48s  135    594       319      11.0  15/0   368     165        11  
+  12    11-17 07:50 42m24s  junk_bazaar  0    died S100  11.0   3m59s  118    594       319      11.0  19/0   308     235        11  
+  13    11-17 07:55 47m19s  junk_bazaar  0    died S100  11.3   4m38s  129    594       319      11.0  27/0   320     441        11  
+  14    11-17 08:00 52m11s  junk_bazaar  0    died S100  11.2   4m36s  131    594       319      11.0  24/0   344     520        11  
+  15    11-17 08:04 57m07s  junk_bazaar  0    died S100  11.4   4m40s  139    594       319      11.0  18/0   377     611        11  
+  16    11-17 08:07 59m48s  junk_bazaar  0    died S100  10.8   2m24s  74     594       319      11.0  18/0   236     76         11  
+  17    11-17 08:13 1h05m   junk_bazaar  0    out S100   11.4   5m40s  150    594       319      11.0  39/23  417     552        11  
+  18    11-17 08:19 1h11m   junk_bazaar  0    out S100   11.7   5m22s  154    642       345      11.2  28/11  462     907        11  
+  19    11-17 08:23 1h15m   junk_bazaar  0    out S100   12.2   3m35s  113    634       351      11.2  34/22  412     822        12  
+  20    11-17 08:24 1h17m   junk_bazaar  0    died S100  12.1   1m31s  37     634       351      11.2  11/0   184     260        12  
+  21    11-17 08:32 1h24m   junk_bazaar  0    died S100  11.1   3m01s  96     634       351      11.2  16/0   288     333        12  
+  22    11-17 08:34 1h27m   junk_bazaar  0    out S100   7.4    2m12s  53     634       351      11.2  6/6    96      405        12  
+  23    11-17 08:40 1h33m   drive_in     0    died S100  11.6   5m47s  143    1,229     773      13.2  29/0   354     623        12  
+  24    11-17 08:42 1h34m   junk_bazaar  0    out S100   11.9   1m27s  46     1,429     342      11.1  23/9   214     482        12  
+  25    11-17 08:46 1h38m   junk_bazaar  0    out S100   11.8   3m54s  133    1,620     360      11.3  24/8   429     836        12  
+  26    11-17 08:49 1h41m   junk_bazaar  0    out S100   11.4   1m11s  35     1,620     360      11.3  11/3   166     195        12  
+  27    11-17 08:53 1h45m   junk_bazaar  0    out S100   11.5   3m45s  129    1,678     373      11.4  25/10  387     634        12  
+  28    11-17 08:54 1h46m   junk_bazaar  0    out S100   11.9   1m28s  50     1,744     388      11.5  22/6   244     251        12  
+  29    11-17 09:00 1h52m   junk_bazaar  0    out S100   15.2   5m37s  193    1,839     308      10.9  54/22  844     813        15  
+  30    11-17 09:03 1h55m   junk_bazaar  0    out S100   14.4   2m13s  73     2,127     382      11.4  28/11  495     1,026      15  
+  31    11-17 09:05 1h57m   junk_bazaar  0    out S100   14.6   1m48s  54     2,264     476      12.0  21/6   399     649        15  
+  32    11-17 09:07 2h00m   junk_bazaar  0    out S100   11.9   2m28s  88     2,264     476      12.0  15/7   370     651        15  
+  33    11-17 09:11 2h03m   junk_bazaar  0    out S100   11.0   3m30s  122    1,568     722      13.1  24/12  360     480        15  
+  34    11-17 09:13 2h05m   junk_bazaar  0    out S100   15.5   1m43s  51     1,647     662      12.8  20/8   412     947        15  
+  35    11-17 09:15 2h07m   junk_bazaar  0    out S100   15.5   1m45s  47     1,647     631      12.7  15/9   367     591        15  
+  36    11-17 09:18 2h10m   junk_bazaar  0    out S100   16.0   2m01s  64     1,714     689      12.9  26/10  494     1,157      16  
+  37    11-17 09:21 2h13m   junk_bazaar  0    died S100  15.9   3m27s  121    1,714     689      12.9  39/0   774     527        16  
+  38    11-17 09:24 2h15m   junk_bazaar  0    out S100   11.8   1m54s  67     1,714     689      12.9  20/9   278     908        16  
+  39    11-17 09:28 2h20m   junk_bazaar  0    out S100   11.7   3m51s  135    1,926     902      13.6  28/22  424     483        16  
+  40    11-17 09:32 2h24m   rust_flats   0    out S100   11.6   4m16s  141    1,926     902      13.9  37/21  431     935        16  
+  41    11-17 09:41 2h33m   sewer_delta  0    out S100   16.6   8m17s  326    1,926     902      15.2  80/56  1388    3,004      16  
+  42    11-17 09:48 2h40m   flesh_farms  0    out S100   14.2   7m06s  256    1,794     906      15.3  61/41  928     2,620      16  
+  43    11-17 09:50 2h42m   junk_bazaar  0    died S100  15.6   1m19s  29     1,794     906      13.6  11/0   246     592        16  
+  44    11-17 09:52 2h44m   junk_bazaar  0    out S100   11.4   1m41s  58     1,794     906      13.6  23/19  273     858        16  
+  45    11-17 09:56 2h48m   junk_bazaar  0    out S100   12.0   4m00s  139    1,794     906      13.6  32/22  463     1,397      16  
+  46    11-17 10:00 2h52m   junk_bazaar  0    out S100   11.5   3m45s  129    1,794     906      13.6  28/20  399     1,775      16  
+  47    11-17 10:05 2h57m   junk_bazaar  0    out S100   11.8   3m53s  137    1,794     1,175    14.3  29/24  460     3,252      16  
+  48    11-17 10:09 3h01m   junk_bazaar  0    out S100   11.1   3m33s  125    2,243     1,334    14.6  29/20  363     3,390      16  
+  (parts = kept/salvaged by the loot filter; power and holds = the crew model's kit power and the threat it should hold there; G = Gauntlet; S80 = the Shoggoth drove 80% of it)
+  damage by run (whole run | on bosses):
+    run 2: GUN STACKS 100% | GUN STACKS 100%
+    run 3: GUN STACKS 100% | GUN STACKS 100%
+    run 4: GUN STACKS 100% | GUN STACKS 100%
+    run 5: GUN STACKS 100% | GUN STACKS 100%
+    run 6: GUN STACKS 99%, GEAR STACKS 1% | GUN STACKS 99%, GEAR STACKS 1%
+    run 7: GUN STACKS 100% | GUN STACKS 100%
+    run 8: GUN STACKS 100% | GUN STACKS 100%
+    run 9: GUN STACKS 100% | GUN STACKS 100%
+    run 10: GUN STACKS 100% | GUN STACKS 100%
+    run 11: GUN STACKS 100% | GUN STACKS 100%
+    run 12: GUN STACKS 100% | GUN STACKS 100%
+    run 13: GUN STACKS 100% | GUN STACKS 100%
+    run 14: GUN STACKS 100% | GUN STACKS 100%
+    run 15: GUN STACKS 100% | GUN STACKS 100%
+    run 16: GUN STACKS 99%, GEAR 1% | GUN STACKS 100%
+    run 17: GUN STACKS 98%, GEAR 2% | GUN STACKS 100%
+    run 18: GUN STACKS 98%, GEAR 2% | GUN STACKS 99%, GEAR 1%
+    run 19: GUN STACKS 95%, GEAR 3%, OVERKILL 3% | GUN STACKS 96%, OVERKILL 4%
+    run 20: GUN STACKS 96%, GEAR 2%, OVERKILL 2% | GUN STACKS 94%, OVERKILL 6%
+    run 21: GUN STACKS 96%, OVERKILL 3%, GEAR 1% | none
+    run 22: GUN STACKS 95%, OVERKILL 3%, GEAR 2% | GUN STACKS 96%, GEAR 2%, OVERKILL 1%
+    run 23: GUN STACKS 96%, GEAR 2%, OVERKILL 2% | GUN STACKS 98%, GEAR 1%, OVERKILL 1%
+    run 24: GUN STACKS 96%, OVERKILL 3%, GEAR 2% | GUN STACKS 90%, OVERKILL 10%
+    run 25: GUN STACKS 94%, OVERKILL 5%, GEAR 1% | GUN STACKS 89%, OVERKILL 11%
+    run 26: GUN STACKS 98%, GEAR 2%, GEAR STACKS 1% | GUN STACKS 100%
+    run 27: GUN STACKS 98%, GEAR 2% | GUN STACKS 100%
+    run 28: GUN STACKS 99%, GEAR 1% | GUN STACKS 100%
+    run 29: GUN STACKS 98%, GEAR 2% | GUN STACKS 100%
+    run 30: GUN STACKS 98%, GEAR 2% | none
+    run 31: GUN STACKS 98%, GEAR 2% | none
+    run 32: GUN STACKS 99%, GEAR 1% | GUN STACKS 100%
+    run 33: GUN STACKS 100% | GUN STACKS 100%
+    run 34: GUN STACKS 98%, GEAR 2% | none
+    run 35: GUN STACKS 91%, GEAR STACKS 5%, BLASTS 2%, GEAR 2% | none
+    run 36: GUN STACKS 90%, GEAR STACKS 9%, GEAR 1% | GUN STACKS 76%, GEAR STACKS 24%
+    run 37: GUN STACKS 89%, GEAR STACKS 10%, GEAR 1% | GUN STACKS 66%, GEAR STACKS 34%
+    run 38: GUN STACKS 72%, GEAR STACKS 26%, GEAR 2% | GUN STACKS 63%, GEAR STACKS 34%, GEAR 3%
+    run 39: GUN STACKS 78%, GEAR STACKS 21%, GEAR 1% | GUN STACKS 71%, GEAR STACKS 29%
+    run 40: GUN STACKS 79%, GEAR STACKS 21% | GUN STACKS 53%, GEAR STACKS 47%
+    run 41: GUN STACKS 84%, GEAR STACKS 12%, GEAR 3% | GUN STACKS 70%, GEAR STACKS 30%
+    run 42: GUN STACKS 75%, GEAR STACKS 21%, GEAR 3% | GEAR STACKS 61%, GUN STACKS 38%, GEAR 1%
+    run 43: GUN STACKS 91%, GEAR STACKS 7%, GEAR 1% | none
+    run 44: GUN STACKS 73%, GEAR STACKS 26%, GEAR 1% | GUN STACKS 59%, GEAR STACKS 41%
+    run 45: GUN STACKS 71%, GEAR STACKS 28%, GEAR 1% | GEAR STACKS 52%, GUN STACKS 48%
+    run 46: GUN STACKS 74%, GEAR STACKS 25%, GEAR 1% | GUN STACKS 54%, GEAR STACKS 44%, GEAR 2%
+    run 47: GUN STACKS 79%, GEAR STACKS 19%, GEAR 2% | GUN STACKS 58%, GEAR STACKS 42%
+    run 48: GUN STACKS 80%, GEAR STACKS 19%, GEAR 1% | GEAR STACKS 56%, GUN STACKS 44%
+  kit changes:
+    from run 1: line=hose T0 q1, nozzle=bell T0 q1, chassis=strap T0 q1, pump=hand T0 q1, igniter=spark T0 q1, filter=sock T0 q1, shroud=tape T0 q1; tanks ["Rendered Lard"]
+    from run 5: line=spool T1 q2, nozzle=bloom T2 q1, chassis=carousel T1 q1, pump=siphon T1 q1 set:grease, igniter=smoulder T1 q2 set:grease, filter=distiller T1 q1 set:grease, shroud=heatsink T1 q2; tanks ["Rendered Lard"]
+    from run 6: line=spool T2 q1, pump=siphon T2 q1, shroud=heatsink T2 q1; tanks ["Rendered Lard"]
+    from run 7: line=spool T2 q2; tanks ["Rendered Lard"]
+    from run 8: chassis=rack T1 q2, igniter=smoulder T2 q1, filter=distiller T2 q1, shroud=insulated T2 q3; tanks ["Rendered Lard"]
+    from run 9: chassis=saddle T1 q2; tanks ["Rendered Lard"]
+    from run 10: pump=booster T2 q2 set:slow_cooker; tanks ["Rendered Lard"]
+    from run 11: chassis=saddle T2 q1 set:hellmouth; tanks ["Rendered Lard"]
+    from run 17: igniter=smoulder T2 q2; tanks ["Rendered Lard"]
+    from run 18: nozzle=bloom T2 q2 set:slow_cooker; tanks ["Rendered Lard"]
+    from run 19: nozzle=bloom T2 q3; tanks ["Rendered Lard"]
+    from run 23: nozzle=lance T1 q1 set:hellmouth; tanks ["Rendered Lard"]
+    from run 24: line=spool T3 q2, nozzle=bloom T1 q1 set:hellmouth; tanks ["Rendered Lard"]
+    from run 25: igniter=smoulder T3 q2; tanks ["Rendered Lard"]
+    from run 28: filter=distiller T3 q1; tanks ["Rendered Lard"]
+    from run 29: pump=booster T3 q2 set:slow_cooker, shroud=insulated T3 q3; tanks ["Rendered Lard"]
+    from run 30: pump=booster T3 q3 set:hellmouth, igniter=smoulder T2 q2 set:hellmouth; tanks ["Rendered Lard"]
+    from run 31: igniter=smoulder T3 q3 set:hellmouth; tanks ["Rendered Lard"]
+    from run 33: line=spool T2 q2 set:hellmouth; tanks ["Rendered Lard"]
+    from run 34: chassis=saddle T3 q3, shroud=insulated T3 q1 set:hellmouth; tanks ["Rendered Lard"]
+    from run 35: chassis=saddle T4 q1; tanks ["Rendered Lard"]
+    from run 36: chassis=saddle T4 q2, filter=distiller T4 q3; tanks ["Rendered Lard"]
+    from run 39: nozzle=bloom T2 q3 set:slow_cooker, chassis=saddle T3 q3 set:hellmouth; tanks ["Rendered Lard"]
+    from run 42: nozzle=bloom T4 q2 set:glacier; tanks ["Rendered Lard"]
+    from run 48: line=spool T2 q3 set:hellmouth; tanks ["Rendered Lard"]
+
+BY HOUR OF PLAY
+  hour  runs  extracted best threat kills    parts kept  salvaged   Sprinkles    peak DPS    
+  1     16    6         11.7        1291     206         32         76           594         
+  2     15    12        15.2        1459     371         137        649          2,264       
+  3     16    14        16.6        1910     488         280        3,252        1,794       
+  4     1     1         11.1        125      29          20         3,390        2,243       
+
+CREW TRIPS (35 in the journal)
+  11-17 07:22  outskirts    T1     15m  clean    79 of    79 kills (odds 96%), 3 parts, 116 cuts  Flicker
+  11-17 07:22  outskirts    T1     15m  clean    79 of    79 kills (odds 96%), 3 parts, 124 cuts  Pickles
+  11-17 07:22  outskirts    T1     15m  clean    79 of    79 kills (odds 96%), 1 parts, 124 cuts  Gristle
+  11-17 07:37  junk_bazaar  T2     15m  clean    69 of    69 kills (odds 90%), 1 parts, 106 cuts  Flicker
+  11-17 07:37  junk_bazaar  T2     15m  clean    69 of    69 kills (odds 90%), 1 parts, 108 cuts  Pickles
+  11-17 07:37  junk_bazaar  T2     15m  clean    69 of    69 kills (odds 90%), 3 parts, 113 cuts  Gristle
+  11-17 07:52  junk_bazaar  T2     15m  clean    69 of    69 kills (odds 90%), 2 parts, 105 cuts  Flicker
+  11-17 07:52  junk_bazaar  T2     15m  clean    69 of    69 kills (odds 90%), 4 parts, 114 cuts  Pickles
+  11-17 07:52  junk_bazaar  T2     15m  clean    69 of    69 kills (odds 90%), 0 parts, 105 cuts  Gristle
+  11-17 08:07  junk_bazaar  T2     15m  clean    69 of    69 kills (odds 90%), 0 parts, 110 cuts  Flicker
+  11-17 08:07  junk_bazaar  T2     15m  clean    69 of    69 kills (odds 90%), 1 parts, 110 cuts  Pickles
+  11-17 08:07  junk_bazaar  T2     15m  clean    69 of    69 kills (odds 90%), 1 parts, 110 cuts  Gristle
+  11-17 08:22  junk_bazaar  T2     15m  clean    69 of    69 kills (odds 90%), 1 parts, 104 cuts  Flicker
+  11-17 08:22  junk_bazaar  T2     15m  clean    69 of    69 kills (odds 90%), 5 parts, 112 cuts  Pickles
+  11-17 08:22  junk_bazaar  T2     15m  clean    69 of    69 kills (odds 90%), 0 parts, 103 cuts  Gristle
+  11-17 08:37  junk_bazaar  T2     15m  clean    69 of    69 kills (odds 90%), 0 parts, 111 cuts  Flicker
+  11-17 08:37  junk_bazaar  T2     15m  clean    69 of    69 kills (odds 90%), 4 parts, 113 cuts  Pickles
+  11-17 08:37  junk_bazaar  T2     15m  clean    69 of    69 kills (odds 90%), 1 parts, 107 cuts  Gristle
+  11-17 08:53  drive_in     T2     15m  clean    69 of    69 kills (odds 90%), 1 parts, 106 cuts  Flicker
+  11-17 08:53  junk_bazaar  T2     15m  clean    69 of    69 kills (odds 90%), 0 parts, 110 cuts  Pickles
+  11-17 08:53  junk_bazaar  T2     15m  clean    69 of    69 kills (odds 90%), 1 parts, 106 cuts  Gristle
+  11-17 09:08  junk_bazaar  T2     15m  clean    69 of    69 kills (odds 90%), 2 parts, 109 cuts  Flicker
+  11-17 09:08  junk_bazaar  T2     15m  clean    69 of    69 kills (odds 90%), 3 parts, 101 cuts  Pickles
+  11-17 09:08  junk_bazaar  T2     15m  clean    69 of    69 kills (odds 90%), 3 parts, 110 cuts  Gristle
+  11-17 09:23  junk_bazaar  T2     15m  clean    69 of    69 kills (odds 90%), 3 parts, 113 cuts  Flicker
+  11-17 09:23  junk_bazaar  T2     15m  WRONG    37 of    69 kills (odds 90%), 2 parts, 60 cuts  Pickles
+  11-17 09:23  junk_bazaar  T2     15m  clean    69 of    69 kills (odds 90%), 1 parts, 109 cuts  Gristle
+  11-17 09:38  junk_bazaar  T2     15m  clean    69 of    69 kills (odds 90%), 2 parts, 110 cuts  Flicker
+  11-17 09:38  junk_bazaar  T2     15m  clean    69 of    69 kills (odds 90%), 0 parts, 101 cuts  Gristle
+  11-17 09:48  sewer_delta  T2     15m  clean    69 of    69 kills (odds 90%), 2 parts, 103 cuts  Pickles
+  11-17 09:53  sewer_delta  T2     15m  clean    69 of    69 kills (odds 90%), 2 parts, 106 cuts  Flicker
+  11-17 09:53  sewer_delta  T2     15m  clean    69 of    69 kills (odds 90%), 0 parts, 101 cuts  Gristle
+  11-17 10:03  junk_bazaar  T2     15m  clean    69 of    69 kills (odds 90%), 1 parts, 102 cuts  Pickles
+  11-17 10:08  junk_bazaar  T2     15m  clean    69 of    69 kills (odds 90%), 0 parts, 102 cuts  Flicker
+  11-17 10:08  junk_bazaar  T2     15m  clean    69 of    69 kills (odds 90%), 1 parts, 107 cuts  Gristle
+  34 clean of 35, 2,413 kills
+
+THE SAVE NOW
+  kit: peak DPS 2,243, flow 35.6/s, cone 92.0°, range 531, heat cap 326, cooling 62.8/s, 1 tank; power 1,334 (fire time 89%, fuel 93%, mix x0.73, reach x1.06)
+  holds about: Smokehouse Outskirts 14.6, The Junk Bazaar 14.6, Dead Drive-In 14.6, Rust Flats 14.9, Sewer Delta 16.4, The Flesh Farms 16.4, Fungal Bog 16.4
+    line:    Mutated Hellmouth Vein T2 q3 spool set:hellmouth [+15% tank capacity, -13% heat and +13% cooling] #1249
+    nozzle:  Tuned Glacier Bell T4 q2 bloom set:glacier [+8% reaction power] #1023
+    chassis: Mutated Hellmouth Ribcage T3 q3 saddle set:hellmouth [-15% heat and +15% cooling, +26% tank capacity] locked #787
+    pump:    Mutated Hellmouth Heart T3 q3 booster set:hellmouth [+20% stack damage above 50% heat, +5% stack damage] *cull locked #646
+    igniter: Mutated Hellmouth Spark T3 q3 smoulder set:hellmouth [-11% heat and +11% cooling, +5% stack damage] *anvil locked #640
+    filter:  Mutated Reflux Column T4 q3 distiller [+13% fuel regen, +30% tank capacity] locked #789
+    shroud:  Scavenged Hellmouth Hood T3 q1 insulated set:hellmouth locked #746
+    tank 1:  Rendered Lard (capacity 720, regen 21.2/s)
+    armor:   armor_tire
+  stash: 441 parts (T0 9, T1 96, T2 223, T3 106, T4 7; Scavenged 186, Tuned 147, Mutated 108); 258 set pieces, 0 keystones, 15 locked; by slot { "line": 72, "nozzle": 79, "chassis": 94, "pump": 55, "igniter": 45, "filter": 52, "shroud": 44 }
+  loot filter: keeps no tier; no quality; no slot; always keystones
+  money and stock: 460 Sprinkles, scrap 450, bits 450, chem 450, shards 0, mutagen 0; meat raw 1388, sauced 160, smoker 40, counter 0
+  stills: Rendered Lard L2 tank L2
+  upgrades: pantry 2, shed 2, catnip 1, crew 2, cat_queue 1, five_machine 1
+  blueprints: stills ["fuel_lard", "fuel_hooch", "fuel_thermite", "fuel_napalm", "fuel_fryer", "fuel_rad", "fuel_ion"]; set pieces 7; lanes 21
+  crew: Flicker (eldritch, away): 405 trips, 24741 kills; kit eldritch, , training 2
+  crew: Pickles (tuxedo, away): 394 trips, 23968 kills; kit tuxedo, , training 2
+  crew: Gristle (hoarder, away): 399 trips, 24609 kills; kit hoarder, , training 2
+  loadouts saved: 1; destination junk_bazaar
+
+ECONOMY (the ledger: earned and spent since v0.8.0, by source and by sink)
+  resource               earned        spent          now     capped  spent%  from / to
+  Sprinkles              25,111       24,651          460          0     98%  from storage overflow 59%, meat sales 24%, the shoggoth hatch 17%, cats 0%
+                                                                              to   refine: mutate 34%, feasts 26%, refine: re-forge 15%, building: five_machine 12%, building: crew 4%, armor 4%, +5 more
+  Scrap Metal               650          200          450      9,622     31%  from runs 45%, runs: loot filter 32%, crew trips: loot filter 9%, cats 7%, crew trips 4%, cats: loot filter 4%
+                                                                              to   refine: re-forge 65%, building: five_machine 20%, stills: tank level 8%, building: crew 6%, building: cat_queue 2%
+  Mutant Bits               533           83          450     25,473     16%  from crew trips 45%, runs 43%, cats 8%, runs: loot filter 4%, crew trips: loot filter 0%
+                                                                              to   refine: re-forge 51%, building: five_machine 24%, building: crew 22%, building: catnip 4%
+  Chemicals                 757          307          450      5,557     41%  from runs 71%, runs: loot filter 17%, crew trips: loot filter 8%, crew trips 3%, cats 1%
+                                                                              to   refine: re-forge 55%, refine: mutate 43%, stills: level 2%
+  favor                   2,097          360        1,737          0     17%  from bosses 44%, hagglers 42%, sewer 7%, ranchers 4%, rust 2%, cats 1%, +1 more
+                                                                              to   targeted loot 100%
+  Tallow Brick               22            0           22          0      0%  from runs 100%
+  Napalm Amber                4            0            4          0      0%  from cats 100%
+  Slag Heart                  6            0            6          0      0%  from runs 100%
+  Ion Crystal                21            0           21          0      0%  from cats 100%
+  Still Copper               13            0           13          0      0%  from cats 62%, runs 38%
+  Crackling                 149            0          149          0      0%  from runs 100%
+  Rad Pepper                 70           26           47      1,046     37%  from runs 51%, crew trips 49%
+                                                                              to   feasts 100%
+  Rust Salt                  74           30           46        589     41%  from runs 70%, crew trips 27%, cats 3%
+                                                                              to   feasts 87%, brewing 13%
+  Glow Honey                 57            0           60      1,055      0%  from runs 61%, crew trips 39%
+  Sludge Molasses            60            0           60        575      0%  from runs 82%, crew trips 18%
+  Bone Marrow                57            0           60      1,002      0%  from runs 60%, crew trips 40%
+  Mushroom Mash              60            0           60        507      0%  from runs 82%, crew trips 18%
+  Glowberry Syrup             3            0            3          0      0%  from cats 100%
+  Ghost Chili Paste            2            0            2          0      0%  from cats 100%
+  cuts                    3,600       18,505            0          0    514%  from the mystery meat farm 100%
+                                                                              to   the shoggoth hatch 99%, feasts 1%
+
+TIMELINE (every journal entry)
+  [2026-11-17 07:07:46]      0s  SAVE      new game
+  [2026-11-17 07:07:46]      0s  HUB       the LOADOUT tab opens
+  [2026-11-17 07:07:46]      0s  HUB       the MAP tab opens
+  [2026-11-17 07:07:46]      0s  ORDER     custom build custom_19: NEW ONE (ORDER) (Fuel Line Gusher, Nozzle Bloom, Tank Chassis Carousel, Pump Reaction Chamber (keystone), Igniter Stoker, Filter Catalyst, Shroud & Grip Vent Cowl)
+  [2026-11-17 07:07:46]      0s  ORDER     custom build custom_20: ORDER: NEW ONE (ORDER) (ORDER) (Fuel Line Gusher, Nozzle Bloom, Tank Chassis Carousel, Pump Reaction Chamber (keystone), Igniter Stoker, Filter Catalyst, Shroud & Grip Vent Cowl)
+  [2026-11-17 07:07:46]      0s  ORDER     custom build custom_21: ORDER: A BETTER STOKER (ORDER) (Fuel Line Gusher, Nozzle Lance, Tank Chassis Rack, Pump Booster, Igniter Stoker, Filter Distiller, Shroud & Grip Heatsink)
+  [2026-11-17 07:07:46]      0s  ORDER     custom build custom_22: ORDER: FRY STATION FRIED STIFF ( (Fuel Line Gusher, Nozzle Feeding Frenzy (keystone), Tank Chassis Saddle Tank, Pump Booster, Igniter Smoulder, Filter Distiller, Shroud & Grip Heatsink)
+  [2026-11-17 07:07:46]      0s  ORDER     custom build custom_23: ORDER: NUTCRACKER STATIC FIELD ( (Fuel Line Can Opener (keystone), Nozzle Lance, Tank Chassis Saddle Tank, Pump Accumulator, Igniter Stoker, Filter Distiller, Shroud & Grip Heatsink)
+  [2026-11-17 07:07:46]      0s  EIGHTBALL hired the Magic 8-Ball
+  [2026-11-17 07:07:46]      0s  EIGHTBALL on: next run at outskirts
+  [2026-11-17 07:07:51]      4s  CREW      Flicker sent: outskirts T1 for 15m; holds 4.0, odds 96%, ~79 kills (eldritch, , training 0)
+  [2026-11-17 07:07:51]      4s  CREW      Pickles sent: outskirts T1 for 15m; holds 4.0, odds 96%, ~79 kills (tuxedo, , training 0)
+  [2026-11-17 07:07:51]      4s  CREW      Gristle sent: outskirts T1 for 15m; holds 4.0, odds 96%, ~79 kills (hoarder, , training 0)
+  [2026-11-17 07:07:51]      4s  EIGHTBALL sent Flicker to outskirts (no faction turf open yet: fighting at Smokehouse Outskirts); Pickles to outskirts (no faction turf open yet: fighting at Smokehouse Outskirts); Gristle to outskirts (no faction turf open yet: fighting at Smokehouse Outskirts) for 15m
+  [2026-11-17 07:08:01]     15s  PRESTIGE  bought pots level 1 for 1 berries
+  [2026-11-17 07:08:01]     15s  PRESTIGE  bought pots level 2 for 1 berries
+  [2026-11-17 07:08:02]     15s  PRESTIGE  bought pots level 3 for 1 berries
+  [2026-11-17 07:08:02]     16s  PRESTIGE  bought pots level 4 for 1 berries
+  [2026-11-17 07:08:02]     16s  PRESTIGE  bought pots level 5 for 1 berries
+  [2026-11-17 07:08:02]     16s  PRESTIGE  bought pots level 6 for 2 berries
+  [2026-11-17 07:08:02]     16s  PRESTIGE  bought pots level 7 for 3 berries
+  [2026-11-17 07:08:02]     16s  PRESTIGE  bought pots level 8 for 4 berries
+  [2026-11-17 07:08:02]     16s  PRESTIGE  bought pots level 9 for 6 berries
+  [2026-11-17 07:08:03]     16s  PRESTIGE  bought pots level 10 for 10 berries
+  [2026-11-17 07:08:03]     17s  PRESTIGE  bought crew level 1 for 1 berries
+  [2026-11-17 07:08:04]     17s  PRESTIGE  bought crew level 2 for 1 berries
+  [2026-11-17 07:08:04]     17s  PRESTIGE  bought crew level 3 for 1 berries
+  [2026-11-17 07:08:04]     18s  PRESTIGE  bought crew level 4 for 1 berries
+  [2026-11-17 07:08:04]     18s  PRESTIGE  bought crew level 5 for 1 berries
+  [2026-11-17 07:08:04]     18s  PRESTIGE  bought crew level 6 for 2 berries
+  [2026-11-17 07:08:04]     18s  PRESTIGE  bought crew level 7 for 3 berries
+  [2026-11-17 07:08:05]     18s  PRESTIGE  bought crew level 8 for 4 berries
+  [2026-11-17 07:08:05]     18s  PRESTIGE  bought crew level 9 for 6 berries
+  [2026-11-17 07:08:05]     19s  PRESTIGE  bought crew level 10 for 10 berries
+  [2026-11-17 07:08:10]     24s  PRESTIGE  bought rust for 10 berries
+  [2026-11-17 07:08:11]     24s  PRESTIGE  bought chef_cat for 15 berries
+  [2026-11-17 07:08:14]     27s  PRESTIGE  bought flow level 3 for 1 berries
+  [2026-11-17 07:08:14]     27s  PRESTIGE  bought flow level 4 for 1 berries
+  [2026-11-17 07:08:14]     28s  PRESTIGE  bought flow level 5 for 2 berries
+  [2026-11-17 07:08:14]     28s  PRESTIGE  bought flow level 6 for 3 berries
+  [2026-11-17 07:08:14]     28s  PRESTIGE  bought flow level 7 for 5 berries
+  [2026-11-17 07:08:14]     28s  PRESTIGE  bought flow level 8 for 7 berries
+  [2026-11-17 07:08:14]     28s  PRESTIGE  bought flow level 9 for 10 berries
+  [2026-11-17 07:08:14]     28s  PRESTIGE  bought flow level 10 for 15 berries
+  [2026-11-17 07:08:15]     29s  PRESTIGE  bought potency level 9 for 10 berries
+  [2026-11-17 07:08:15]     29s  PRESTIGE  bought potency level 10 for 15 berries
+  [2026-11-17 07:08:17]     31s  PRESTIGE  bought heat level 8 for 4 berries
+  [2026-11-17 07:08:17]     31s  PRESTIGE  bought heat level 9 for 6 berries
+  [2026-11-17 07:08:17]     31s  PRESTIGE  bought heat level 10 for 10 berries
+  [2026-11-17 07:08:18]     31s  PRESTIGE  bought cool level 8 for 4 berries
+  [2026-11-17 07:08:18]     32s  PRESTIGE  bought cool level 9 for 6 berries
+  [2026-11-17 07:08:18]     32s  PRESTIGE  bought cool level 10 for 10 berries
+  [2026-11-17 07:08:19]     32s  PRESTIGE  bought cap level 9 for 6 berries
+  [2026-11-17 07:08:19]     32s  PRESTIGE  bought cap level 10 for 10 berries
+  [2026-11-17 07:08:19]     33s  PRESTIGE  bought capacity level 8 for 4 berries
+  [2026-11-17 07:08:20]     33s  PRESTIGE  bought capacity level 9 for 6 berries
+  [2026-11-17 07:08:20]     34s  PRESTIGE  bought regen level 7 for 3 berries
+  [2026-11-17 07:08:22]     35s  PRESTIGE  bought burn level 1 for 1 berries
+  [2026-11-17 07:08:22]     36s  PRESTIGE  bought burn level 2 for 1 berries
+  [2026-11-17 07:08:22]     36s  PRESTIGE  bought burn level 3 for 1 berries
+  [2026-11-17 07:08:36]     49s  MAP       destination: rust_flats
+  [2026-11-17 07:08:36]     49s  EIGHTBALL run 1 at rust_flats: Rust Barons has the lowest reputation (0, level 0)
+  [2026-11-17 07:08:36]     49s  RUN       prepared run 1: smoker loaded with 0 cuts, 0 raw / 0 sauced / 0 on the counter
+  [2026-11-17 07:08:40]     52s  RUN       run 1 at rust_flats: died at threat 0.1 after 3s, 0 kills, peak DPS 144, 0 parts kept, 0 salvaged, 0 cuts
+  [2026-11-17 07:08:42]     54s  EIGHTBALL off
+  [2026-11-17 07:09:05]   1m18s  EIGHTBALL order: Hellmouth Fireball (MINE) for YOU (rocket throat blueprint: rust barons level 4 and 360 favor (have level 0, 0))
+  [2026-11-17 07:09:05]   1m18s  LOADOUT   order loadout for Hellmouth Fireball (MINE) (YOU)
+  [2026-11-17 07:09:06]   1m19s  EIGHTBALL WEAR: Hellmouth Fireball (MINE)
+  [2026-11-17 07:09:12]   1m25s  EIGHTBALL order custom_18: keep improving
+  [2026-11-17 07:09:17]   1m30s  EIGHTBALL on: next run at rust_flats
+  [2026-11-17 07:09:25]   1m38s  EIGHTBALL run 2 at rust_flats: Hellmouth Fireball (MINE) for You: Rust Barons reputation 0 of 400, for the Rocket Throat blueprint, for Hellmouth Fireball (MINE)
+  [2026-11-17 07:09:25]   1m38s  RUN       prepared run 2: smoker loaded with 0 cuts, 0 raw / 0 sauced / 0 on the counter
+  [2026-11-17 07:12:27]   4m40s  RUN       run 2 at rust_flats: died at threat 6.0 after 3m00s, 44 kills, peak DPS 144, 10 parts kept, 0 salvaged, 68 cuts
+  [2026-11-17 07:12:41]   4m54s  MAP       destination: junk_bazaar
+  [2026-11-17 07:12:41]   4m54s  EIGHTBALL run 3 at junk_bazaar: Hellmouth Fireball (MINE) for You: 0 of 5 hellmouth pieces (they drop most at the junk bazaar)
+  [2026-11-17 07:12:41]   4m54s  RUN       prepared run 3: smoker loaded with 0 cuts, 0 raw / 0 sauced / 0 on the counter
+  [2026-11-17 07:15:40]   7m53s  ECON      Sprinkles 0, sales 0, stash 7, best 6, mats { "bits": 30.0, "chem": 1.0, "scrap": 26.0 }, shards 0, mutagen 0, meat 100/0/0/0, stills [["fuel_lard", 1.0, 0.0]]
+  [2026-11-17 07:16:01]   8m14s  EIGHTBALL Hellmouth Fireball (MINE) for You: threat lowered by 1 after 2 deaths in a row
+  [2026-11-17 07:16:01]   8m14s  RUN       run 3 at junk_bazaar: died at threat 6.6 after 3m17s, 50 kills, peak DPS 144, 4 parts kept, 0 salvaged, 80 cuts
+  [2026-11-17 07:16:15]   8m28s  EIGHTBALL run 4 at junk_bazaar: Hellmouth Fireball (MINE) for You: 0 of 5 hellmouth pieces (they drop most at the junk bazaar)
+  [2026-11-17 07:16:15]   8m28s  RUN       prepared run 4: smoker loaded with 0 cuts, 100 raw / 0 sauced / 0 on the counter
+  [2026-11-17 07:19:42]  11m55s  RUN       run 4 at junk_bazaar: died at threat 6.8 after 3m25s, 54 kills, peak DPS 144, 5 parts kept, 0 salvaged, 87 cuts
+  [2026-11-17 07:19:56]  12m09s  EIGHTBALL run 5 at junk_bazaar: Hellmouth Fireball (MINE) for You: 0 of 5 hellmouth pieces (they drop most at the junk bazaar)
+  [2026-11-17 07:19:56]  12m09s  RUN       prepared run 5: smoker loaded with 0 cuts, 200 raw / 0 sauced / 0 on the counter
+  [2026-11-17 07:22:51]  15m03s  LOOT      scrapped Scavenged Duct-Tape Grip T0 q1 #33: SCRAP: anything (UPGRADES)
+  [2026-11-17 07:22:51]  15m03s  LOCK      2 crew-found part(s) for the orders
+  [2026-11-17 07:22:51]  15m03s  EQUIP     the 8-Ball's order (Hellmouth Fireball (MINE) for you): Scavenged Lazy Susan, Tuned Grease Lighter, Scavenged Grease Trap
+  [2026-11-17 07:22:51]  15m03s  CREW      Flicker back from outskirts T1 (15m): clean, 79 of 79 planned kills (odds were 96%): 79 kills: 116 raw cuts, 3 parts kept (2 set pieces), 1 scrapped by the loot filter, 81 Mutant Bits, 25 ingredients
+  [2026-11-17 07:22:51]  15m03s  LOOT      scrapped Scavenged Poker T1 q1 stoker #37: SCRAP: anything (UPGRADES)
+  [2026-11-17 07:22:51]  15m03s  LOOT      scrapped Scavenged Lazy Susan T1 q1 carousel #39: SCRAP: anything (UPGRADES)
+  [2026-11-17 07:22:51]  15m03s  LOOT      scrapped Scavenged Rusty Bell T0 q1 #41: SCRAP: anything (UPGRADES)
+  [2026-11-17 07:22:51]  15m03s  LOOT      scrapped Scavenged Strap Frame T0 q1 #43: SCRAP: anything (UPGRADES)
+  [2026-11-17 07:22:51]  15m03s  EQUIP     the 8-Ball's order (Hellmouth Fireball (MINE) for you): Scavenged Grease Pump, Scavenged Grease Mitt
+  [2026-11-17 07:22:51]  15m03s  CREW      Pickles back from outskirts T1 (15m): clean, 79 of 79 planned kills (odds were 96%): 79 kills: 124 raw cuts, 3 parts kept (3 set pieces), 4 scrapped by the loot filter, 80 Mutant Bits, 28 ingredients
+  [2026-11-17 07:22:52]  15m04s  LOOT      scrapped Scavenged Strap Frame T0 q1 #44: SCRAP: anything (UPGRADES)
+  [2026-11-17 07:22:52]  15m04s  LOOT      scrapped Scavenged Strap Frame T0 q1 #46: SCRAP: anything (UPGRADES)
+  [2026-11-17 07:22:52]  15m04s  LOCK      1 crew-found part(s) for the orders
+  [2026-11-17 07:22:52]  15m04s  EQUIP     the 8-Ball's order (Hellmouth Fireball (MINE) for you): Tuned Coiled Hose
+  [2026-11-17 07:22:52]  15m04s  CREW      Gristle back from outskirts T1 (15m): clean, 79 of 79 planned kills (odds were 96%): 79 kills: 124 raw cuts, 1 part kept, 2 scrapped by the loot filter, 80 Mutant Bits, 23 ingredients
+  [2026-11-17 07:22:53]  15m05s  CREW      Flicker sent: junk_bazaar T2 for 15m; holds 4.0, odds 90%, ~69 kills (eldritch, , training 0)
+  [2026-11-17 07:22:53]  15m05s  CREW      Pickles sent: junk_bazaar T2 for 15m; holds 4.0, odds 90%, ~69 kills (tuxedo, , training 0)
+  [2026-11-17 07:22:53]  15m05s  CREW      Gristle sent: junk_bazaar T2 for 15m; holds 4.0, odds 90%, ~69 kills (hoarder, , training 0)
+  [2026-11-17 07:22:53]  15m05s  EIGHTBALL sent Flicker to junk_bazaar (helping the 8-Ball: Hellmouth Fireball (MINE) for You: 0 of 5 hellmouth pieces (they drop most at the junk bazaar)); Pickles to junk_bazaar (helping the 8-Ball: Hellmouth Fireball (MINE) for You: 0 of 5 hellmouth pieces (they drop most at the junk bazaar)); Gristle to junk_bazaar (helping the 8-Ball: Hellmouth Fireball (MINE) for You: 0 of 5 hellmouth pieces (they drop most at the junk bazaar)) for 15m
+  [2026-11-17 07:22:58]  15m11s  LOOT      scrapped Tuned Flash Cap T1 q2 flash [+12% tank capacity] #27: SCRAP: anything (UPGRADES)
+  [2026-11-17 07:22:58]  15m11s  LOOT      scrapped Scavenged Coiled Hose T1 q1 spool #31: SCRAP: anything (UPGRADES)
+  [2026-11-17 07:22:58]  15m11s  EQUIP     the 8-Ball's order (Hellmouth Fireball (MINE) for you): Scavenged Bucket Bloom, Tuned Fin Wrap
+  [2026-11-17 07:22:58]  15m11s  LOCK      1 new part(s) for the orders
+  [2026-11-17 07:22:58]  15m11s  RUN       run 5 at junk_bazaar: extracted at threat 6.0 after 3m00s, 41 kills, peak DPS 347, 6 parts kept, 2 salvaged, 64 cuts
+  [2026-11-17 07:23:12]  15m25s  EIGHTBALL run 6 at junk_bazaar: Hellmouth Fireball (MINE) for You: 0 of 5 hellmouth pieces (they drop most at the junk bazaar) (starts at threat 3)
+  [2026-11-17 07:23:12]  15m25s  RUN       prepared run 6: smoker loaded with 0 cuts, 728 raw / 0 sauced / 0 on the counter
+  [2026-11-17 07:25:10]  17m22s  LOOT      scrapped Scavenged Horn Bloom T1 q1 bloom #47: SCRAP: anything (UPGRADES)
+  [2026-11-17 07:25:10]  17m22s  LOOT      scrapped Scavenged Coiled Hose T1 q1 spool #50: SCRAP: anything (UPGRADES)
+  [2026-11-17 07:25:10]  17m22s  EQUIP     the 8-Ball's order (Hellmouth Fireball (MINE) for you): Scavenged Spring Coil, Scavenged Siphon Bulb, Scavenged Heatsink Sleeve
+  [2026-11-17 07:25:10]  17m22s  LOCK      1 new part(s) for the orders
+  [2026-11-17 07:25:10]  17m22s  LOCK      the 8-Ball let go of 1 part(s) no order needs any more
+  [2026-11-17 07:25:10]  17m22s  RUN       run 6 at junk_bazaar: extracted at threat 6.9 after 1m56s, 47 kills, peak DPS 554, 6 parts kept, 2 salvaged, 80 cuts
+  [2026-11-17 07:25:24]  17m36s  EIGHTBALL run 7 at junk_bazaar: Hellmouth Fireball (MINE) for You: 0 of 5 hellmouth pieces (they drop most at the junk bazaar) (starts at threat 3)
+  [2026-11-17 07:25:24]  17m36s  RUN       prepared run 7: smoker loaded with 0 cuts, 808 raw / 0 sauced / 0 on the counter
+  [2026-11-17 07:25:41]  17m53s  ECON      Sprinkles 10, sales 0, stash 22, best 6, mats { "bits": 450.0, "chem": 25.0, "scrap": 79.0 }, shards 0, mutagen 0, meat 808/0/0/0, stills [["fuel_lard", 1.0, 0.0]]
+  [2026-11-17 07:27:25]  19m38s  LOOT      scrapped Scavenged Poker T1 q1 stoker #54: SCRAP: anything (UPGRADES)
+  [2026-11-17 07:27:25]  19m38s  LOOT      scrapped Tuned Garden Hose T0 q2 [+3% reaction power] #56: SCRAP: anything (UPGRADES)
+  [2026-11-17 07:27:25]  19m38s  LOOT      scrapped Scavenged Ember Plug T1 q1 smoulder #58: SCRAP: anything (UPGRADES)
+  [2026-11-17 07:27:25]  19m38s  LOOT      scrapped Scavenged Storm Drain Line T2 q1 gusher #60: SCRAP: anything (UPGRADES)
+  [2026-11-17 07:27:25]  19m38s  EQUIP     the 8-Ball's order (Hellmouth Fireball (MINE) for you): Tuned Spring Coil
+  [2026-11-17 07:27:25]  19m38s  LOCK      1 new part(s) for the orders
+  [2026-11-17 07:27:25]  19m38s  LOCK      the 8-Ball let go of 1 part(s) no order needs any more
+  [2026-11-17 07:27:25]  19m38s  RUN       run 7 at junk_bazaar: extracted at threat 7.0 after 2m00s, 50 kills, peak DPS 554, 8 parts kept, 4 salvaged, 85 cuts
+  [2026-11-17 07:27:39]  19m52s  EIGHTBALL run 8 at junk_bazaar: Hellmouth Fireball (MINE) for You: 0 of 5 hellmouth pieces (they drop most at the junk bazaar)
+  [2026-11-17 07:27:39]  19m52s  RUN       prepared run 8: smoker loaded with 0 cuts, 893 raw / 0 sauced / 0 on the counter
+  [2026-11-17 07:31:11]  23m24s  LOOT      scrapped Scavenged Garden Hose T0 q1 #61: SCRAP: anything (UPGRADES)
+  [2026-11-17 07:31:12]  23m24s  EQUIP     the 8-Ball's order (Hellmouth Fireball (MINE) for you): Tuned Pipe Rack, Scavenged Smoulder Wick, Scavenged Still Coil, Mutated Asbestos Sleeve, tanks
+  [2026-11-17 07:31:12]  23m24s  LOCK      3 new part(s) for the orders
+  [2026-11-17 07:31:12]  23m24s  LOCK      the 8-Ball let go of 2 part(s) no order needs any more
+  [2026-11-17 07:31:12]  23m24s  RUN       run 8 at junk_bazaar: extracted at threat 7.0 after 3m29s, 64 kills, peak DPS 568, 6 parts kept, 1 salvaged, 104 cuts
+  [2026-11-17 07:31:26]  23m38s  EIGHTBALL run 9 at junk_bazaar: Hellmouth Fireball (MINE) for You: 0 of 5 hellmouth pieces (they drop most at the junk bazaar)
+  [2026-11-17 07:31:26]  23m38s  RUN       prepared run 9: smoker loaded with 0 cuts, 1097 raw / 0 sauced / 0 on the counter
+  [2026-11-17 07:34:45]  26m57s  LOOT      scrapped Scavenged Oven Mitt Wrap T1 q1 insulated #68: SCRAP: anything (UPGRADES)
+  [2026-11-17 07:34:45]  26m57s  LOOT      scrapped Scavenged Strap Frame T0 q1 #69: SCRAP: anything (UPGRADES)
+  [2026-11-17 07:34:45]  26m57s  LOOT      scrapped Tuned IV Line T2 q2 capillary [-12% heat and +12% cooling] #71: SCRAP: anything (UPGRADES)
+  [2026-11-17 07:34:45]  26m57s  LOOT      scrapped Scavenged Flash Cap T1 q1 flash #72: SCRAP: anything (UPGRADES)
+  [2026-11-17 07:34:45]  26m57s  LOOT      scrapped Scavenged Squeeze Bottle T1 q1 accumulator #73: SCRAP: anything (UPGRADES)
+  [2026-11-17 07:34:45]  26m57s  LOOT      scrapped Scavenged Fat Hose T1 q1 gusher #74: SCRAP: anything (UPGRADES)
+  [2026-11-17 07:34:45]  26m57s  EQUIP     the 8-Ball's order (Hellmouth Fireball (MINE) for you): Tuned Saddle Can, tanks
+  [2026-11-17 07:34:45]  26m57s  LOCK      1 new part(s) for the orders
+  [2026-11-17 07:34:45]  26m57s  RUN       run 9 at junk_bazaar: extracted at threat 6.6 after 3m17s, 63 kills, peak DPS 568, 8 parts kept, 6 salvaged, 104 cuts
+  [2026-11-17 07:34:59]  27m11s  TARGET    junk_bazaar: pump
+  [2026-11-17 07:34:59]  27m11s  EIGHTBALL run 10 at junk_bazaar: Hellmouth Fireball (MINE) for You: 0 of 5 hellmouth pieces (they drop most at the junk bazaar) (bought the pump pick)
+  [2026-11-17 07:34:59]  27m11s  RUN       prepared run 10: smoker loaded with 0 cuts, 1301 raw / 0 sauced / 0 on the counter
+  [2026-11-17 07:35:41]  27m53s  ECON      Sprinkles 80, sales 0, stash 33, best 7, mats { "bits": 450.0, "chem": 80.0, "scrap": 159.0 }, shards 0, mutagen 0, meat 1301/0/0/0, stills [["fuel_lard", 1.0, 0.0]]
+  [2026-11-17 07:37:53]  30m05s  LOOT      scrapped Scavenged Squeeze Bottle T1 q1 accumulator #85: SCRAP: anything (UPGRADES)
+  [2026-11-17 07:37:53]  30m05s  LOOT      scrapped Scavenged Hand Pump T0 q1 #86: SCRAP: anything (UPGRADES)
+  [2026-11-17 07:37:53]  30m05s  LOOT      scrapped Mutated Drip Tube T1 q3 capillary [+17% stack damage above 50% heat, +9% reaction power] #87: SCRAP: anything (UPGRADES)
+  [2026-11-17 07:37:53]  30m05s  CREW      Flicker back from junk_bazaar T2 (15m): clean, 69 of 69 planned kills (odds were 90%): 69 kills: 106 raw cuts, 1 part kept (1 set piece), 3 scrapped by the loot filter, 9 Scrap Metal, 66 Mutant Bits, 2 Chemicals, 19 ingredients
+  [2026-11-17 07:37:53]  30m05s  LOOT      scrapped Tuned Vent Collar T1 q2 vent [+8% stack damage] #89: SCRAP: anything (UPGRADES)
+  [2026-11-17 07:37:53]  30m05s  LOOT      scrapped Scavenged Lazy Susan T1 q1 carousel #90: SCRAP: anything (UPGRADES)
+  [2026-11-17 07:37:53]  30m05s  LOOT      scrapped Scavenged Duct-Tape Grip T0 q1 #91: SCRAP: anything (UPGRADES)
+  [2026-11-17 07:37:53]  30m05s  LOOT      scrapped Scavenged Coffee Filter T1 q1 distiller #93: SCRAP: anything (UPGRADES)
+  [2026-11-17 07:37:53]  30m05s  CREW      Pickles back from junk_bazaar T2 (15m): clean, 69 of 69 planned kills (odds were 90%): 69 kills: 108 raw cuts, 1 part kept (1 set piece), 4 scrapped by the loot filter, 6 Scrap Metal, 68 Mutant Bits, 18 ingredients
+  [2026-11-17 07:37:53]  30m05s  LOOT      scrapped Scavenged Flash Cap T1 q1 flash #96: SCRAP: anything (UPGRADES)
+  [2026-11-17 07:37:53]  30m05s  LOOT      scrapped Tuned Siphon Tube T1 q2 siphon [+32% stack damage above 50% heat] #98: SCRAP: anything (UPGRADES)
+  [2026-11-17 07:37:53]  30m05s  LOOT      scrapped Scavenged Poker T1 q1 stoker #99: SCRAP: anything (UPGRADES)
+  [2026-11-17 07:37:53]  30m05s  LOCK      1 crew-found part(s) for the orders
+  [2026-11-17 07:37:53]  30m05s  EQUIP     the 8-Ball's order (Hellmouth Fireball (MINE) for you): Tuned Bike Booster
+  [2026-11-17 07:37:53]  30m05s  CREW      Gristle back from junk_bazaar T2 (15m): clean, 69 of 69 planned kills (odds were 90%): 69 kills: 113 raw cuts, 3 parts kept (1 set piece), 3 scrapped by the loot filter, 11 Scrap Metal, 70 Mutant Bits, 5 Chemicals, 16 ingredients
+  [2026-11-17 07:37:54]  30m05s  CREW      Flicker sent: junk_bazaar T2 for 15m; holds 4.0, odds 90%, ~69 kills (eldritch, , training 0)
+  [2026-11-17 07:37:54]  30m05s  CREW      Pickles sent: junk_bazaar T2 for 15m; holds 4.0, odds 90%, ~69 kills (tuxedo, , training 0)
+  [2026-11-17 07:37:54]  30m05s  CREW      Gristle sent: junk_bazaar T2 for 15m; holds 4.0, odds 90%, ~69 kills (hoarder, , training 0)
+  [2026-11-17 07:37:54]  30m05s  EIGHTBALL sent Flicker to junk_bazaar (helping the 8-Ball: Hellmouth Fireball (MINE) for You: 0 of 5 hellmouth pieces (they drop most at the junk bazaar)); Pickles to junk_bazaar (helping the 8-Ball: Hellmouth Fireball (MINE) for You: 0 of 5 hellmouth pieces (they drop most at the junk bazaar)); Gristle to junk_bazaar (helping the 8-Ball: Hellmouth Fireball (MINE) for You: 0 of 5 hellmouth pieces (they drop most at the junk bazaar)) for 15m
+  [2026-11-17 07:40:53]  33m05s  LOOT      scrapped Tuned Hand Pump T0 q2 [+6% reaction power] #75: SCRAP: anything (UPGRADES)
+  [2026-11-17 07:40:53]  33m05s  LOOT      scrapped Scavenged Squeeze Bottle T1 q1 accumulator #76: SCRAP: anything (UPGRADES)
+  [2026-11-17 07:40:53]  33m05s  LOOT      scrapped Scavenged Rusty Bell T0 q1 #77: SCRAP: anything (UPGRADES)
+  [2026-11-17 07:40:53]  33m05s  LOOT      scrapped Scavenged Oven Mitt Wrap T1 q1 insulated #78: SCRAP: anything (UPGRADES)
+  [2026-11-17 07:40:53]  33m05s  LOOT      scrapped Tuned Bike Booster T1 q2 booster [+21% tank capacity] #81: SCRAP: anything (UPGRADES)
+  [2026-11-17 07:40:53]  33m05s  LOOT      scrapped Tuned Coffee Filter T1 q2 distiller [-12% heat and +12% cooling] #82: SCRAP: anything (UPGRADES)
+  [2026-11-17 07:40:53]  33m05s  LOOT      scrapped Scavenged Bike Booster T1 q1 booster #100: SCRAP: anything (UPGRADES)
+  [2026-11-17 07:40:53]  33m05s  LOOT      scrapped Scavenged Acid Catalyst T2 q1 catalyst #102: SCRAP: anything (UPGRADES)
+  [2026-11-17 07:40:53]  33m05s  LOOT      scrapped Tuned Coffee Filter T1 q2 distiller [+5% flow] #103: SCRAP: anything (UPGRADES)
+  [2026-11-17 07:40:53]  33m05s  LOOT      scrapped Scavenged Spring Coil T2 q1 spool #104: SCRAP: anything (UPGRADES)
+  [2026-11-17 07:40:53]  33m05s  LOOT      scrapped Mutated Fat Hose T1 q3 gusher [+35% stack damage above 50% heat, -12% heat and +12% cooling] #108: SCRAP: anything (UPGRADES)
+  [2026-11-17 07:40:53]  33m05s  LOOT      scrapped Scavenged Stoker's Rod T2 q1 stoker #109: SCRAP: anything (UPGRADES)
+  [2026-11-17 07:40:53]  33m05s  LOOT      scrapped Scavenged Vent Collar T1 q1 vent #110: SCRAP: anything (UPGRADES)
+  [2026-11-17 07:40:53]  33m05s  LOOT      scrapped Scavenged Flashbulb T2 q1 flash #112: SCRAP: anything (UPGRADES)
+  [2026-11-17 07:40:53]  33m05s  LOOT      scrapped Scavenged Bike Booster T1 q1 booster #113: SCRAP: anything (UPGRADES)
+  [2026-11-17 07:40:53]  33m05s  LOOT      scrapped Scavenged Squeeze Bottle T1 q1 accumulator #118: SCRAP: anything (UPGRADES)
+  [2026-11-17 07:40:53]  33m05s  LOOT      scrapped Scavenged Squeeze Bottle T1 q1 accumulator #121: SCRAP: anything (UPGRADES)
+  [2026-11-17 07:40:53]  33m05s  EQUIP     the 8-Ball's order (Hellmouth Fireball (MINE) for you): Tuned Slow Cooker Valve
+  [2026-11-17 07:40:53]  33m05s  LOCK      2 new part(s) for the orders
+  [2026-11-17 07:40:53]  33m05s  LOCK      the 8-Ball let go of 1 part(s) no order needs any more
+  [2026-11-17 07:40:53]  33m05s  RUN       run 10 at junk_bazaar: extracted at threat 11.7 after 5m52s, 152 kills, peak DPS 594, 32 parts kept, 17 salvaged, 430 cuts
+  [2026-11-17 07:41:07]  33m19s  TARGET    junk_bazaar: chassis
+  [2026-11-17 07:41:07]  33m19s  REFINE    reforge to saddle -> Scavenged Hellmouth Ribcage T2 q1 saddle set:hellmouth locked #111
+  [2026-11-17 07:41:08]  33m19s  EIGHTBALL crafted for Hellmouth Fireball (MINE): Scavenged Hellmouth Ribcage re-forged
+  [2026-11-17 07:41:08]  33m19s  EQUIP     the 8-Ball's order (Hellmouth Fireball (MINE) for you): Scavenged Hellmouth Ribcage
+  [2026-11-17 07:41:08]  33m19s  EIGHTBALL run 11 at junk_bazaar: Hellmouth Fireball (MINE) for You: 1 of 5 hellmouth pieces (they drop most at the junk bazaar) (bought the chassis pick) (starts at threat 2: this build lasts to about threat 8 here)
+  [2026-11-17 07:41:08]  33m19s  RUN       prepared run 11: smoker loaded with 0 cuts, 2158 raw / 0 sauced / 0 on the counter
+  [2026-11-17 07:45:41]  37m53s  ECON      Sprinkles 96, sales 0, stash 53, best 11, mats { "bits": 450.0, "chem": 224.0, "scrap": 395.0 }, shards 0, mutagen 0, meat 2258/0/0/0, stills [["fuel_lard", 1.0, 0.0]]
+  [2026-11-17 07:45:58]  38m09s  RUN       run 11 at junk_bazaar: died at threat 11.6 after 4m48s, 135 kills, peak DPS 594, 15 parts kept, 0 salvaged, 368 cuts
+  [2026-11-17 07:46:12]  38m23s  EIGHTBALL run 12 at junk_bazaar: Hellmouth Fireball (MINE) for You: 1 of 5 hellmouth pieces (they drop most at the junk bazaar) (starts at threat 3: this build lasts to about threat 9 here)
+  [2026-11-17 07:46:12]  38m23s  RUN       prepared run 12: smoker loaded with 0 cuts, 2258 raw / 0 sauced / 0 on the counter
+  [2026-11-17 07:50:13]  42m24s  EIGHTBALL Hellmouth Fireball (MINE) for You: threat lowered by 1 after 2 deaths in a row
+  [2026-11-17 07:50:13]  42m24s  RUN       run 12 at junk_bazaar: died at threat 11.0 after 3m59s, 118 kills, peak DPS 594, 19 parts kept, 0 salvaged, 308 cuts
+  [2026-11-17 07:50:27]  42m38s  EIGHTBALL run 13 at junk_bazaar: Hellmouth Fireball (MINE) for You: 1 of 5 hellmouth pieces (they drop most at the junk bazaar) (starts at threat 2: this build lasts to about threat 9 here)
+  [2026-11-17 07:50:27]  42m38s  RUN       prepared run 13: smoker loaded with 0 cuts, 2358 raw / 0 sauced / 0 on the counter
+  [2026-11-17 07:52:54]  45m05s  LOOT      scrapped Scavenged Window Screen T1 q1 mesh #165: SCRAP: anything (UPGRADES)
+  [2026-11-17 07:52:54]  45m05s  LOOT      scrapped Scavenged Window Screen T1 q1 mesh #166: SCRAP: anything (UPGRADES)
+  [2026-11-17 07:52:54]  45m05s  LOOT      scrapped Scavenged Strap Frame T0 q1 #168: SCRAP: anything (UPGRADES)
+  [2026-11-17 07:52:54]  45m05s  CREW      Flicker back from junk_bazaar T2 (15m): clean, 69 of 69 planned kills (odds were 90%): 69 kills: 105 raw cuts, 2 parts kept (2 set pieces), 3 scrapped by the loot filter, 6 Scrap Metal, 62 Mutant Bits, 2 Chemicals, 24 ingredients
+  [2026-11-17 07:52:54]  45m05s  LOOT      scrapped Scavenged Bike Booster T1 q1 booster #170: SCRAP: anything (UPGRADES)
+  [2026-11-17 07:52:54]  45m05s  LOOT      scrapped Scavenged Oven Mitt Wrap T1 q1 insulated #174: SCRAP: anything (UPGRADES)
+  [2026-11-17 07:52:54]  45m05s  LOOT      scrapped Scavenged Saddle Can T1 q1 saddle #175: SCRAP: anything (UPGRADES)
+  [2026-11-17 07:52:54]  45m05s  LOOT      scrapped Scavenged Pipe Rack T1 q1 rack #177: SCRAP: anything (UPGRADES)
+  [2026-11-17 07:52:54]  45m05s  LOOT      scrapped Scavenged Saddle Can T1 q1 saddle #178: SCRAP: anything (UPGRADES)
+  [2026-11-17 07:52:54]  45m05s  CREW      Pickles back from junk_bazaar T2 (15m): clean, 69 of 69 planned kills (odds were 90%): 69 kills: 114 raw cuts, 4 parts kept (4 set pieces), 5 scrapped by the loot filter, 3 Scrap Metal, 79 Mutant Bits, 2 Chemicals, 23 ingredients
+  [2026-11-17 07:52:54]  45m05s  LOOT      scrapped Scavenged Saddle Can T1 q1 saddle #179: SCRAP: anything (UPGRADES)
+  [2026-11-17 07:52:54]  45m05s  CREW      Gristle back from junk_bazaar T2 (15m): clean, 69 of 69 planned kills (odds were 90%): 69 kills: 105 raw cuts, 1 scrapped by the loot filter, 16 Scrap Metal, 50 Mutant Bits, 2 Chemicals, 19 ingredients
+  [2026-11-17 07:52:55]  45m06s  CREW      Flicker sent: junk_bazaar T2 for 15m; holds 4.0, odds 90%, ~69 kills (eldritch, , training 0)
+  [2026-11-17 07:52:55]  45m06s  CREW      Pickles sent: junk_bazaar T2 for 15m; holds 4.0, odds 90%, ~69 kills (tuxedo, , training 0)
+  [2026-11-17 07:52:55]  45m06s  CREW      Gristle sent: junk_bazaar T2 for 15m; holds 4.0, odds 90%, ~69 kills (hoarder, , training 0)
+  [2026-11-17 07:52:55]  45m06s  EIGHTBALL sent Flicker to junk_bazaar (helping the 8-Ball: Hellmouth Fireball (MINE) for You: 1 of 5 hellmouth pieces (they drop most at the junk bazaar)); Pickles to junk_bazaar (helping the 8-Ball: Hellmouth Fireball (MINE) for You: 1 of 5 hellmouth pieces (they drop most at the junk bazaar)); Gristle to junk_bazaar (helping the 8-Ball: Hellmouth Fireball (MINE) for You: 1 of 5 hellmouth pieces (they drop most at the junk bazaar)) for 15m
+  [2026-11-17 07:55:07]  47m19s  RUN       run 13 at junk_bazaar: died at threat 11.3 after 4m38s, 129 kills, peak DPS 594, 27 parts kept, 0 salvaged, 320 cuts
+  [2026-11-17 07:55:22]  47m33s  EIGHTBALL run 14 at junk_bazaar: Hellmouth Fireball (MINE) for You: 1 of 5 hellmouth pieces (they drop most at the junk bazaar) (starts at threat 2: this build lasts to about threat 9 here)
+  [2026-11-17 07:55:22]  47m33s  RUN       prepared run 14: smoker loaded with 0 cuts, 2782 raw / 0 sauced / 0 on the counter
+  [2026-11-17 07:55:42]  47m53s  ECON      Sprinkles 441, sales 0, stash 59, best 11, mats { "bits": 450.0, "chem": 323.0, "scrap": 450.0 }, shards 0, mutagen 0, meat 2782/0/0/0, stills [["fuel_lard", 1.0, 0.0]]
+  [2026-11-17 08:00:00]  52m11s  EIGHTBALL Hellmouth Fireball (MINE) for You: threat lowered by 2 after 2 deaths in a row
+  [2026-11-17 08:00:00]  52m11s  RUN       run 14 at junk_bazaar: died at threat 11.2 after 4m36s, 131 kills, peak DPS 594, 24 parts kept, 0 salvaged, 344 cuts
+  [2026-11-17 08:00:14]  52m25s  EIGHTBALL run 15 at junk_bazaar: Hellmouth Fireball (MINE) for You: 1 of 5 hellmouth pieces (they drop most at the junk bazaar) (starts at threat 2: this build lasts to about threat 10 here)
+  [2026-11-17 08:00:14]  52m25s  RUN       prepared run 15: smoker loaded with 0 cuts, 2882 raw / 0 sauced / 0 on the counter
+  [2026-11-17 08:04:56]  57m07s  RUN       run 15 at junk_bazaar: died at threat 11.4 after 4m40s, 139 kills, peak DPS 594, 18 parts kept, 0 salvaged, 377 cuts
+  [2026-11-17 08:05:11]  57m21s  REFINE    mutate -> Scavenged Hellmouth Ribcage T2 q1 saddle set:hellmouth *cull locked #111
+  [2026-11-17 08:05:11]  57m21s  EIGHTBALL crafted for Hellmouth Fireball (MINE): Scavenged Hellmouth Ribcage given a behavior (Culling)
+  [2026-11-17 08:05:11]  57m21s  EIGHTBALL run 16 at junk_bazaar: Hellmouth Fireball (MINE) for You: 1 of 5 hellmouth pieces (they drop most at the junk bazaar) (starts at threat 6)
+  [2026-11-17 08:05:11]  57m21s  RUN       prepared run 16: smoker loaded with 0 cuts, 2982 raw / 0 sauced / 0 on the counter
+  [2026-11-17 08:05:42]  57m53s  ECON      Sprinkles 11, sales 0, stash 59, best 11, mats { "bits": 450.0, "chem": 377.0, "scrap": 450.0 }, shards 0, mutagen 0, meat 2982/0/0/0, stills [["fuel_lard", 1.0, 0.0]]
+  [2026-11-17 08:07:37]  59m48s  EIGHTBALL Hellmouth Fireball (MINE) for You: threat lowered by 3 after 2 deaths in a row
+  [2026-11-17 08:07:37]  59m48s  RUN       run 16 at junk_bazaar: died at threat 10.8 after 2m24s, 74 kills, peak DPS 594, 18 parts kept, 0 salvaged, 236 cuts
+  [2026-11-17 08:07:52]   1h00m  EIGHTBALL run 17 at junk_bazaar: Hellmouth Fireball (MINE) for You: 1 of 5 hellmouth pieces (they drop most at the junk bazaar)
+  [2026-11-17 08:07:52]   1h00m  RUN       prepared run 17: smoker loaded with 0 cuts, 3082 raw / 0 sauced / 0 on the counter
+  [2026-11-17 08:07:56]   1h00m  LOOT      scrapped Scavenged Coffee Filter T1 q1 distiller #258: SCRAP: anything (UPGRADES)
+  [2026-11-17 08:07:56]   1h00m  LOOT      scrapped Scavenged Pin Jet T1 q1 lance #259: SCRAP: anything (UPGRADES)
+  [2026-11-17 08:07:56]   1h00m  LOOT      scrapped Scavenged Vent Collar T1 q1 vent #260: SCRAP: anything (UPGRADES)
+  [2026-11-17 08:07:56]   1h00m  LOOT      scrapped Scavenged Strap Frame T0 q1 #261: SCRAP: anything (UPGRADES)
+  [2026-11-17 08:07:56]   1h00m  LOOT      scrapped Scavenged Flat Spreader T1 q1 fan #262: SCRAP: anything (UPGRADES)
+  [2026-11-17 08:07:56]   1h00m  CREW      Flicker back from junk_bazaar T2 (15m): clean, 69 of 69 planned kills (odds were 90%): 69 kills: 110 raw cuts, 5 scrapped by the loot filter, 9 Scrap Metal, 67 Mutant Bits, 3 Chemicals, 19 ingredients
+  [2026-11-17 08:07:56]   1h00m  CREW      Pickles back from junk_bazaar T2 (15m): clean, 69 of 69 planned kills (odds were 90%): 69 kills: 110 raw cuts, 1 part kept (1 set piece), 13 Scrap Metal, 61 Mutant Bits, 5 Chemicals, 20 ingredients
+  [2026-11-17 08:07:56]   1h00m  LOOT      scrapped Scavenged Squeeze Bottle T1 q1 accumulator #264: SCRAP: anything (UPGRADES)
+  [2026-11-17 08:07:56]   1h00m  LOOT      scrapped Tuned Garden Hose T0 q2 [+3% flow] #265: SCRAP: anything (UPGRADES)
+  [2026-11-17 08:07:56]   1h00m  LOOT      scrapped Mutated Spark Plug T0 q3 [+20% stack damage above 50% heat, -24% heat and +24% cooling] #266: SCRAP: anything (UPGRADES)
+  [2026-11-17 08:07:56]   1h00m  LOOT      scrapped Scavenged Lazy Susan T1 q1 carousel #267: SCRAP: anything (UPGRADES)
+  [2026-11-17 08:07:56]   1h00m  LOOT      scrapped Tuned Coffee Filter T1 q2 distiller [+4% flow] #269: SCRAP: anything (UPGRADES)
+  [2026-11-17 08:07:56]   1h00m  LOOT      scrapped Scavenged Coffee Filter T1 q1 distiller #270: SCRAP: anything (UPGRADES)
+  [2026-11-17 08:07:56]   1h00m  CREW      Gristle back from junk_bazaar T2 (15m): clean, 69 of 69 planned kills (odds were 90%): 69 kills: 110 raw cuts, 1 part kept (1 set piece), 6 scrapped by the loot filter, 10 Scrap Metal, 74 Mutant Bits, 1 Chemicals, 21 ingredients
+  [2026-11-17 08:07:56]   1h00m  CREW      Flicker sent: junk_bazaar T2 for 15m; holds 4.0, odds 90%, ~69 kills (eldritch, , training 0)
+  [2026-11-17 08:07:56]   1h00m  CREW      Pickles sent: junk_bazaar T2 for 15m; holds 4.0, odds 90%, ~69 kills (tuxedo, , training 0)
+  [2026-11-17 08:07:56]   1h00m  CREW      Gristle sent: junk_bazaar T2 for 15m; holds 4.0, odds 90%, ~69 kills (hoarder, , training 0)
+  [2026-11-17 08:07:56]   1h00m  EIGHTBALL sent Flicker to junk_bazaar (helping the 8-Ball: Hellmouth Fireball (MINE) for You: 1 of 5 hellmouth pieces (they drop most at the junk bazaar)); Pickles to junk_bazaar (helping the 8-Ball: Hellmouth Fireball (MINE) for You: 1 of 5 hellmouth pieces (they drop most at the junk bazaar)); Gristle to junk_bazaar (helping the 8-Ball: Hellmouth Fireball (MINE) for You: 1 of 5 hellmouth pieces (they drop most at the junk bazaar)) for 15m
+  [2026-11-17 08:13:34]   1h05m  LOOT      scrapped Scavenged Drip Tube T1 q1 capillary #271: SCRAP: anything (UPGRADES)
+  [2026-11-17 08:13:34]   1h05m  LOOT      scrapped Tuned Flash Cap T1 q2 flash [+11% fuel regen] #272: SCRAP: anything (UPGRADES)
+  [2026-11-17 08:13:34]   1h05m  LOOT      scrapped Tuned Pipe Rack T1 q2 rack [+9% stack damage] #273: SCRAP: anything (UPGRADES)
+  [2026-11-17 08:13:34]   1h05m  LOOT      scrapped Scavenged Oven Mitt Wrap T1 q1 insulated #274: SCRAP: anything (UPGRADES)
+  [2026-11-17 08:13:34]   1h05m  LOOT      scrapped Scavenged Strap Frame T0 q1 #275: SCRAP: anything (UPGRADES)
+  [2026-11-17 08:13:34]   1h05m  LOOT      scrapped Scavenged Lazy Susan T1 q1 carousel #278: SCRAP: anything (UPGRADES)
+  [2026-11-17 08:13:34]   1h05m  LOOT      scrapped Scavenged Pipe Rack T1 q1 rack #281: SCRAP: anything (UPGRADES)
+  [2026-11-17 08:13:34]   1h05m  LOOT      scrapped Tuned Lazy Susan T1 q2 carousel [+27% stack damage above 50% heat] #283: SCRAP: anything (UPGRADES)
+  [2026-11-17 08:13:34]   1h05m  LOOT      scrapped Scavenged Asbestos Sleeve T2 q1 insulated #285: SCRAP: anything (UPGRADES)
+  [2026-11-17 08:13:34]   1h05m  LOOT      scrapped Tuned Flat Spreader T1 q2 fan [+7% reaction power] #287: SCRAP: anything (UPGRADES)
+  [2026-11-17 08:13:34]   1h05m  LOOT      scrapped Scavenged Flash Cap T1 q1 flash #289: SCRAP: anything (UPGRADES)
+  [2026-11-17 08:13:34]   1h05m  LOOT      scrapped Scavenged IV Line T2 q1 capillary #290: SCRAP: anything (UPGRADES)
+  [2026-11-17 08:13:34]   1h05m  LOOT      scrapped Scavenged Spring Coil T2 q1 spool #291: SCRAP: anything (UPGRADES)
+  [2026-11-17 08:13:34]   1h05m  LOOT      scrapped Tuned Window Screen T1 q2 mesh [+8% stack damage] #293: SCRAP: anything (UPGRADES)
+  [2026-11-17 08:13:34]   1h05m  LOOT      scrapped Tuned Saddle Can T1 q2 saddle [+21% stack damage above 50% heat] #294: SCRAP: anything (UPGRADES)
+  [2026-11-17 08:13:34]   1h05m  LOOT      scrapped Scavenged Pipe Rack T1 q1 rack #296: SCRAP: anything (UPGRADES)
+  [2026-11-17 08:13:34]   1h05m  LOOT      scrapped Mutated Flash Cap T1 q3 flash [-7% heat and +7% cooling, +11% burn duration] #297: SCRAP: anything (UPGRADES)
+  [2026-11-17 08:13:34]   1h05m  LOOT      scrapped Scavenged Window Screen T1 q1 mesh #298: SCRAP: anything (UPGRADES)
+  [2026-11-17 08:13:34]   1h05m  LOOT      scrapped Scavenged Spinner Frame T2 q1 carousel #299: SCRAP: anything (UPGRADES)
+  [2026-11-17 08:13:34]   1h05m  LOOT      scrapped Scavenged Ember Plug T1 q1 smoulder #300: SCRAP: anything (UPGRADES)
+  [2026-11-17 08:13:34]   1h05m  LOOT      scrapped Scavenged Exhaust Cowl T2 q1 vent #303: SCRAP: anything (UPGRADES)
+  [2026-11-17 08:13:34]   1h05m  LOOT      scrapped Scavenged Window Screen T1 q1 mesh #304: SCRAP: anything (UPGRADES)
+  [2026-11-17 08:13:34]   1h05m  LOOT      scrapped Scavenged Siphon Tube T1 q1 siphon #308: SCRAP: anything (UPGRADES)
+  [2026-11-17 08:13:34]   1h05m  EQUIP     the 8-Ball's order (Hellmouth Fireball (MINE) for you): Tuned Smoulder Wick
+  [2026-11-17 08:13:34]   1h05m  LOCK      3 new part(s) for the orders
+  [2026-11-17 08:13:34]   1h05m  LOCK      the 8-Ball let go of 2 part(s) no order needs any more
+  [2026-11-17 08:13:34]   1h05m  RUN       run 17 at junk_bazaar: extracted at threat 11.4 after 5m40s, 150 kills, peak DPS 594, 39 parts kept, 23 salvaged, 417 cuts
+  [2026-11-17 08:13:48]   1h05m  EIGHTBALL run 18 at junk_bazaar: Hellmouth Fireball (MINE) for You: 1 of 5 hellmouth pieces (they drop most at the junk bazaar) (starts at threat 1: this build lasts to about threat 10 here)
+  [2026-11-17 08:13:48]   1h05m  RUN       prepared run 18: smoker loaded with 0 cuts, 3929 raw / 0 sauced / 0 on the counter
+  [2026-11-17 08:15:43]   1h07m  ECON      Sprinkles 552, sales 0, stash 77, best 11, mats { "bits": 450.0, "chem": 450.0, "scrap": 450.0 }, shards 0, mutagen 0, meat 3929/0/0/0, stills [["fuel_lard", 1.0, 0.0]]
+  [2026-11-17 08:19:12]   1h11m  LOOT      scrapped Scavenged Coiled Hose T1 q1 spool #311: SCRAP: anything (UPGRADES)
+  [2026-11-17 08:19:12]   1h11m  LOOT      scrapped Scavenged Duct-Tape Grip T0 q1 #312: SCRAP: anything (UPGRADES)
+  [2026-11-17 08:19:12]   1h11m  LOOT      scrapped Tuned Fin Wrap T1 q2 heatsink [+5% reaction power] #313: SCRAP: anything (UPGRADES)
+  [2026-11-17 08:19:12]   1h11m  LOOT      scrapped Tuned Pin Jet T1 q2 lance [+12% reaction power] #314: SCRAP: anything (UPGRADES)
+  [2026-11-17 08:19:12]   1h11m  LOOT      scrapped Scavenged Air Tank T2 q1 accumulator #315: SCRAP: anything (UPGRADES)
+  [2026-11-17 08:19:12]   1h11m  LOOT      scrapped Scavenged Exhaust Cowl T2 q1 vent #319: SCRAP: anything (UPGRADES)
+  [2026-11-17 08:19:12]   1h11m  LOOT      scrapped Scavenged Saddle Can T1 q1 saddle #321: SCRAP: anything (UPGRADES)
+  [2026-11-17 08:19:12]   1h11m  LOOT      scrapped Scavenged Fin Wrap T1 q1 heatsink #326: SCRAP: anything (UPGRADES)
+  [2026-11-17 08:19:12]   1h11m  LOOT      scrapped Scavenged Poker T1 q1 stoker #332: SCRAP: anything (UPGRADES)
+  [2026-11-17 08:19:12]   1h11m  LOOT      scrapped Scavenged Poker T1 q1 stoker #334: SCRAP: anything (UPGRADES)
+  [2026-11-17 08:19:12]   1h11m  LOOT      scrapped Tuned Coffee Filter T1 q2 distiller [+12% burn duration] #337: SCRAP: anything (UPGRADES)
+  [2026-11-17 08:19:12]   1h11m  EQUIP     the 8-Ball's order (Hellmouth Fireball (MINE) for you): Tuned Slow Cooker Spout
+  [2026-11-17 08:19:12]   1h11m  LOCK      2 new part(s) for the orders
+  [2026-11-17 08:19:12]   1h11m  LOCK      the 8-Ball let go of 3 part(s) no order needs any more
+  [2026-11-17 08:19:12]   1h11m  RUN       run 18 at junk_bazaar: extracted at threat 11.7 after 5m22s, 154 kills, peak DPS 642, 28 parts kept, 11 salvaged, 462 cuts
+  [2026-11-17 08:19:26]   1h11m  REFINE    mutate -> Mutated Asbestos Sleeve T2 q3 insulated [-12% heat and +12% cooling, +9% stack damage] *overkill locked #66
+  [2026-11-17 08:19:26]   1h11m  EIGHTBALL crafted for Hellmouth Fireball (MINE): Mutated Asbestos Sleeve given a behavior (Overkill)
+  [2026-11-17 08:19:26]   1h11m  EIGHTBALL run 19 at junk_bazaar: Hellmouth Fireball (MINE) for You: 1 of 5 hellmouth pieces (they drop most at the junk bazaar) (starts at threat 5)
+  [2026-11-17 08:19:26]   1h11m  RUN       prepared run 19: smoker loaded with 0 cuts, 4491 raw / 0 sauced / 0 on the counter
+  [2026-11-17 08:22:56]   1h15m  LOOT      scrapped Scavenged Saddle Can T1 q1 saddle #371: SCRAP: anything (UPGRADES)
+  [2026-11-17 08:22:56]   1h15m  LOOT      scrapped Mutated Fin Wrap T1 q3 heatsink [+32% tank capacity, +14% fuel regen] #372: SCRAP: anything (UPGRADES)
+  [2026-11-17 08:22:56]   1h15m  LOOT      scrapped Scavenged Pin Jet T1 q1 lance #373: SCRAP: anything (UPGRADES)
+  [2026-11-17 08:22:56]   1h15m  LOOT      scrapped Scavenged Pipe Rack T1 q1 rack #374: SCRAP: anything (UPGRADES)
+  [2026-11-17 08:22:56]   1h15m  CREW      Flicker back from junk_bazaar T2 (15m): clean, 69 of 69 planned kills (odds were 90%): 69 kills: 104 raw cuts, 1 part kept (1 set piece), 4 scrapped by the loot filter, 13 Scrap Metal, 68 Mutant Bits, 20 ingredients
+  [2026-11-17 08:22:56]   1h15m  LOOT      scrapped Scavenged Oven Mitt Wrap T1 q1 insulated #376: SCRAP: anything (UPGRADES)
+  [2026-11-17 08:22:56]   1h15m  LOOT      scrapped Scavenged Ember Plug T1 q1 smoulder #377: SCRAP: anything (UPGRADES)
+  [2026-11-17 08:22:56]   1h15m  LOOT      scrapped Scavenged Pipe Rack T1 q1 rack #378: SCRAP: anything (UPGRADES)
+  [2026-11-17 08:22:56]   1h15m  CREW      Pickles back from junk_bazaar T2 (15m): clean, 69 of 69 planned kills (odds were 90%): 69 kills: 112 raw cuts, 5 parts kept (5 set pieces), 3 scrapped by the loot filter, 13 Scrap Metal, 70 Mutant Bits, 1 Chemicals, 23 ingredients
+  [2026-11-17 08:22:56]   1h15m  LOOT      scrapped Scavenged Bike Booster T1 q1 booster #384: SCRAP: anything (UPGRADES)
+  [2026-11-17 08:22:56]   1h15m  LOOT      scrapped Scavenged Saddle Can T1 q1 saddle #385: SCRAP: anything (UPGRADES)
+  [2026-11-17 08:22:56]   1h15m  LOOT      scrapped Tuned Poker T1 q2 stoker [+24% stack damage above 50% heat] #386: SCRAP: anything (UPGRADES)
+  [2026-11-17 08:22:56]   1h15m  CREW      Gristle back from junk_bazaar T2 (15m): clean, 69 of 69 planned kills (odds were 90%): 69 kills: 103 raw cuts, 3 scrapped by the loot filter, 10 Scrap Metal, 55 Mutant Bits, 2 Chemicals, 17 ingredients
+  [2026-11-17 08:22:57]   1h15m  CREW      Flicker sent: junk_bazaar T2 for 15m; holds 4.0, odds 90%, ~69 kills (eldritch, , training 0)
+  [2026-11-17 08:22:57]   1h15m  CREW      Pickles sent: junk_bazaar T2 for 15m; holds 4.0, odds 90%, ~69 kills (tuxedo, , training 0)
+  [2026-11-17 08:22:57]   1h15m  CREW      Gristle sent: junk_bazaar T2 for 15m; holds 4.0, odds 90%, ~69 kills (hoarder, , training 0)
+  [2026-11-17 08:22:57]   1h15m  EIGHTBALL sent Flicker to junk_bazaar (helping the 8-Ball: Hellmouth Fireball (MINE) for You: 1 of 5 hellmouth pieces (they drop most at the junk bazaar)); Pickles to junk_bazaar (helping the 8-Ball: Hellmouth Fireball (MINE) for You: 1 of 5 hellmouth pieces (they drop most at the junk bazaar)); Gristle to junk_bazaar (helping the 8-Ball: Hellmouth Fireball (MINE) for You: 1 of 5 hellmouth pieces (they drop most at the junk bazaar)) for 15m
+  [2026-11-17 08:23:03]   1h15m  LOOT      scrapped Scavenged Horn Bloom T1 q1 bloom #338: SCRAP: anything (UPGRADES)
+  [2026-11-17 08:23:03]   1h15m  LOOT      scrapped Scavenged Spring Coil T2 q1 spool #340: SCRAP: anything (UPGRADES)
+  [2026-11-17 08:23:03]   1h15m  LOOT      scrapped Mutated Poker T1 q3 stoker [+19% stack damage above 50% heat, -8% heat and +8% cooling] #341: SCRAP: anything (UPGRADES)
+  [2026-11-17 08:23:03]   1h15m  LOOT      scrapped Scavenged Stoker's Rod T2 q1 stoker #343: SCRAP: anything (UPGRADES)
+  [2026-11-17 08:23:03]   1h15m  LOOT      scrapped Scavenged Siphon Bulb T2 q1 siphon #344: SCRAP: anything (UPGRADES)
+  [2026-11-17 08:23:03]   1h15m  LOOT      scrapped Tuned Poker T1 q2 stoker [+4% reaction power] #345: SCRAP: anything (UPGRADES)
+  [2026-11-17 08:23:03]   1h15m  LOOT      scrapped Scavenged Siphon Bulb T2 q1 siphon #346: SCRAP: anything (UPGRADES)
+  [2026-11-17 08:23:03]   1h15m  LOOT      scrapped Tuned Asbestos Sleeve T2 q2 insulated [-12% heat and +12% cooling] #347: SCRAP: anything (UPGRADES)
+  [2026-11-17 08:23:03]   1h15m  LOOT      scrapped Mutated Lazy Susan T1 q3 carousel [-24% heat and +24% cooling, +9% flow] #349: SCRAP: anything (UPGRADES)
+  [2026-11-17 08:23:03]   1h15m  LOOT      scrapped Scavenged Needle Jet T2 q1 lance #352: SCRAP: anything (UPGRADES)
+  [2026-11-17 08:23:03]   1h15m  LOOT      scrapped Tuned Siphon Tube T1 q2 siphon [+16% stack damage above 50% heat] #353: SCRAP: anything (UPGRADES)
+  [2026-11-17 08:23:03]   1h15m  LOOT      scrapped Scavenged Siphon Bulb T2 q1 siphon #354: SCRAP: anything (UPGRADES)
+  [2026-11-17 08:23:03]   1h15m  LOOT      scrapped Mutated Drip Tube T1 q3 capillary [+9% burn duration, +31% fuel regen] #357: SCRAP: anything (UPGRADES)
+  [2026-11-17 08:23:03]   1h15m  LOOT      scrapped Scavenged Saddle Drum T2 q1 saddle #359: SCRAP: anything (UPGRADES)
+  [2026-11-17 08:23:03]   1h15m  LOOT      scrapped Scavenged Coffee Filter T1 q1 distiller #360: SCRAP: anything (UPGRADES)
+  [2026-11-17 08:23:03]   1h15m  LOOT      scrapped Scavenged Asbestos Sleeve T2 q1 insulated #363: SCRAP: anything (UPGRADES)
+  [2026-11-17 08:23:03]   1h15m  LOOT      scrapped Scavenged Lazy Susan T1 q1 carousel #364: SCRAP: anything (UPGRADES)
+  [2026-11-17 08:23:03]   1h15m  LOOT      scrapped Scavenged IV Line T2 q1 capillary #365: SCRAP: anything (UPGRADES)
+  [2026-11-17 08:23:03]   1h15m  LOOT      scrapped Tuned Lazy Susan T1 q2 carousel [+10% fuel regen] #366: SCRAP: anything (UPGRADES)
+  [2026-11-17 08:23:03]   1h15m  LOOT      scrapped Tuned Smoulder Wick T2 q2 smoulder [+14% fuel regen] #367: SCRAP: anything (UPGRADES)
+  [2026-11-17 08:23:03]   1h15m  LOOT      scrapped Scavenged Saddle Can T1 q1 saddle #368: SCRAP: anything (UPGRADES)
+  [2026-11-17 08:23:03]   1h15m  LOOT      scrapped Scavenged Pipe Rack T1 q1 rack #369: SCRAP: anything (UPGRADES)
+  [2026-11-17 08:23:03]   1h15m  EQUIP     the 8-Ball's order (Hellmouth Fireball (MINE) for you): Mutated Bucket Bloom
+  [2026-11-17 08:23:03]   1h15m  LOCK      1 new part(s) for the orders
+  [2026-11-17 08:23:03]   1h15m  LOCK      the 8-Ball let go of 1 part(s) no order needs any more
+  [2026-11-17 08:23:03]   1h15m  RUN       run 19 at junk_bazaar: extracted at threat 12.2 after 3m35s, 113 kills, peak DPS 634, 34 parts kept, 22 salvaged, 412 cuts
+  [2026-11-17 08:23:17]   1h15m  TARGET    junk_bazaar: line
+  [2026-11-17 08:23:17]   1h15m  REFINE    mutate -> Mutated Bucket Bloom T2 q3 bloom [+9% reaction power, +9% burn duration] *overkill locked #361
+  [2026-11-17 08:23:17]   1h15m  EIGHTBALL crafted for Hellmouth Fireball (MINE): Mutated Bucket Bloom given a behavior (Overkill)
+  [2026-11-17 08:23:17]   1h15m  EIGHTBALL run 20 at junk_bazaar: Hellmouth Fireball (MINE) for You: 1 of 5 hellmouth pieces (they drop most at the junk bazaar) (bought the line pick) (starts at threat 9)
+  [2026-11-17 08:23:17]   1h15m  RUN       prepared run 20: smoker loaded with 0 cuts, 5322 raw / 0 sauced / 0 on the counter
+  [2026-11-17 08:24:51]   1h17m  RUN       run 20 at junk_bazaar: died at threat 12.1 after 1m31s, 37 kills, peak DPS 634, 11 parts kept, 0 salvaged, 184 cuts
+  [2026-11-17 08:25:43]   1h17m  ECON      Sprinkles 260, sales 0, stash 112, best 12, mats { "bits": 450.0, "chem": 450.0, "scrap": 450.0 }, shards 0, mutagen 0, meat 5322/0/0/0, stills [["fuel_lard", 1.0, 0.0]]
+  [2026-11-17 08:29:21]   1h21m  EIGHTBALL run 21 at junk_bazaar: Hellmouth Fireball (MINE) for You: 1 of 5 hellmouth pieces (they drop most at the junk bazaar) (starts at threat 5: this build lasts to about threat 11 here)
+  [2026-11-17 08:29:21]   1h21m  RUN       prepared run 21: smoker loaded with 0 cuts, 5422 raw / 0 sauced / 0 on the counter
+  [2026-11-17 08:32:24]   1h24m  EIGHTBALL Hellmouth Fireball (MINE) for You: threat lowered by 1 after 2 deaths in a row
+  [2026-11-17 08:32:24]   1h24m  RUN       run 21 at junk_bazaar: died at threat 11.1 after 3m01s, 96 kills, peak DPS 634, 16 parts kept, 0 salvaged, 288 cuts
+  [2026-11-17 08:32:39]   1h24m  EIGHTBALL run 22 at junk_bazaar: Hellmouth Fireball (MINE) for You: 1 of 5 hellmouth pieces (they drop most at the junk bazaar) (starts at threat 3: this build lasts to about threat 10 here)
+  [2026-11-17 08:32:39]   1h24m  RUN       prepared run 22: smoker loaded with 0 cuts, 5422 raw / 0 sauced / 0 on the counter
+  [2026-11-17 08:34:53]   1h27m  LOOT      scrapped Scavenged Pipe Rack T1 q1 rack #415: SCRAP: anything (UPGRADES)
+  [2026-11-17 08:34:53]   1h27m  LOOT      scrapped Tuned Drip Tube T1 q2 capillary [+13% fuel regen] #416: SCRAP: anything (UPGRADES)
+  [2026-11-17 08:34:53]   1h27m  LOOT      scrapped Tuned Bike Booster T1 q2 booster [+6% reaction power] #417: SCRAP: anything (UPGRADES)
+  [2026-11-17 08:34:53]   1h27m  LOOT      scrapped Tuned Coffee Filter T1 q2 distiller [+6% reaction power] #418: SCRAP: anything (UPGRADES)
+  [2026-11-17 08:34:53]   1h27m  LOOT      scrapped Scavenged Drip Tube T1 q1 capillary #419: SCRAP: anything (UPGRADES)
+  [2026-11-17 08:34:53]   1h27m  LOOT      scrapped Scavenged Fin Wrap T1 q1 heatsink #420: SCRAP: anything (UPGRADES)
+  [2026-11-17 08:34:53]   1h27m  EIGHTBALL goal paused: Hellmouth Fireball (MINE) for You (it asks for Malevolent parts, which drop past threat 21, and the last 2 runs ended under that)
+  [2026-11-17 08:34:53]   1h27m  RUN       run 22 at junk_bazaar: extracted at threat 7.4 after 2m12s, 53 kills, peak DPS 634, 6 parts kept, 6 salvaged, 96 cuts
+  [2026-11-17 08:35:07]   1h27m  MAP       destination: drive_in
+  [2026-11-17 08:35:07]   1h27m  EIGHTBALL run 23 at drive_in: every goal is waiting (see the list), so Reel Cult has the lowest reputation (0, level 0)
+  [2026-11-17 08:35:07]   1h27m  RUN       prepared run 23: smoker loaded with 0 cuts, 5618 raw / 0 sauced / 0 on the counter
+  [2026-11-17 08:35:44]   1h27m  ECON      Sprinkles 405, sales 0, stash 112, best 12, mats { "bits": 450.0, "chem": 450.0, "scrap": 450.0 }, shards 0, mutagen 0, meat 5618/0/0/0, stills [["fuel_lard", 1.0, 0.0]]
+  [2026-11-17 08:37:58]   1h30m  LOOT      scrapped Mutated Window Screen T1 q3 mesh [+29% stack damage above 50% heat, +5% stack damage] #428: SCRAP: anything (UPGRADES)
+  [2026-11-17 08:37:58]   1h30m  CREW      Flicker back from junk_bazaar T2 (15m): clean, 69 of 69 planned kills (odds were 90%): 69 kills: 111 raw cuts, 1 scrapped by the loot filter, 6 Scrap Metal, 57 Mutant Bits, 5 Chemicals, 23 ingredients
+  [2026-11-17 08:37:58]   1h30m  CREW      Pickles back from junk_bazaar T2 (15m): clean, 69 of 69 planned kills (odds were 90%): 69 kills: 113 raw cuts, 4 parts kept (4 set pieces), 18 Scrap Metal, 57 Mutant Bits, 2 Chemicals, 21 ingredients
+  [2026-11-17 08:37:58]   1h30m  LOOT      scrapped Scavenged Coiled Hose T1 q1 spool #433: SCRAP: anything (UPGRADES)
+  [2026-11-17 08:37:58]   1h30m  LOOT      scrapped Tuned Poker T1 q2 stoker [+7% stack damage] #434: SCRAP: anything (UPGRADES)
+  [2026-11-17 08:37:58]   1h30m  LOOT      scrapped Scavenged Rusty Bell T0 q1 #436: SCRAP: anything (UPGRADES)
+  [2026-11-17 08:37:58]   1h30m  CREW      Gristle back from junk_bazaar T2 (15m): clean, 69 of 69 planned kills (odds were 90%): 69 kills: 107 raw cuts, 1 part kept (1 set piece), 3 scrapped by the loot filter, 5 Scrap Metal, 67 Mutant Bits, 3 Chemicals, 22 ingredients
+  [2026-11-17 08:37:59]   1h30m  EQUIP     the 8-Ball's order (Hellmouth Fireball (MINE) for you): Scavenged Hellmouth Maw
+  [2026-11-17 08:37:59]   1h30m  CREW      Flicker sent: drive_in T2 for 15m; holds 4.0, odds 90%, ~69 kills (eldritch, , training 0)
+  [2026-11-17 08:37:59]   1h30m  CREW      Pickles sent: junk_bazaar T2 for 15m; holds 4.0, odds 90%, ~69 kills (tuxedo, , training 0)
+  [2026-11-17 08:37:59]   1h30m  CREW      Gristle sent: junk_bazaar T2 for 15m; holds 4.0, odds 90%, ~69 kills (hoarder, , training 0)
+  [2026-11-17 08:37:59]   1h30m  EIGHTBALL sent Flicker to drive_in (Reel Cult has the lowest reputation (0, level 0)); Pickles to junk_bazaar (helping the 8-Ball: Hellmouth Fireball (MINE) for You: 2 of 5 hellmouth pieces (they drop most at the junk bazaar)); Gristle to junk_bazaar (helping the 8-Ball: Hellmouth Fireball (MINE) for You: 2 of 5 hellmouth pieces (they drop most at the junk bazaar)) for 15m
+  [2026-11-17 08:40:56]   1h33m  EIGHTBALL  for You: threat lowered by 1 after 2 deaths in a row
+  [2026-11-17 08:40:56]   1h33m  RUN       run 23 at drive_in: died at threat 11.6 after 5m47s, 143 kills, peak DPS 1,229, 29 parts kept, 0 salvaged, 354 cuts
+  [2026-11-17 08:41:10]   1h33m  MAP       destination: junk_bazaar
+  [2026-11-17 08:41:10]   1h33m  REFINE    reforge to bloom -> Scavenged Hellmouth Maw T1 q1 bloom set:hellmouth #431
+  [2026-11-17 08:41:10]   1h33m  REFINE    mutate -> Scavenged Hellmouth Maw T1 q1 bloom set:hellmouth *fixated locked #431
+  [2026-11-17 08:41:10]   1h33m  EIGHTBALL crafted for Hellmouth Fireball (MINE): Scavenged Hellmouth Maw re-forged, Scavenged Hellmouth Maw given a behavior (Fixated)
+  [2026-11-17 08:41:10]   1h33m  EIGHTBALL run 24 at junk_bazaar: Hellmouth Fireball (MINE) for You: 2 of 5 hellmouth pieces (they drop most at the junk bazaar) (starts at threat 9)
+  [2026-11-17 08:41:10]   1h33m  RUN       prepared run 24: smoker loaded with 0 cuts, 6049 raw / 0 sauced / 0 on the counter
+  [2026-11-17 08:42:39]   1h34m  LOOT      scrapped Scavenged Coiled Hose T1 q1 spool #461: SCRAP: anything (UPGRADES)
+  [2026-11-17 08:42:39]   1h34m  LOOT      scrapped Tuned Flash Cap T1 q2 flash [+5% reaction power] #462: SCRAP: anything (UPGRADES)
+  [2026-11-17 08:42:39]   1h34m  LOOT      scrapped Scavenged Still Coil T2 q1 distiller #464: SCRAP: anything (UPGRADES)
+  [2026-11-17 08:42:39]   1h34m  LOOT      scrapped Scavenged Spring Coil T2 q1 spool #465: SCRAP: anything (UPGRADES)
+  [2026-11-17 08:42:39]   1h34m  LOOT      scrapped Scavenged Coiled Hose T1 q1 spool #466: SCRAP: anything (UPGRADES)
+  [2026-11-17 08:42:39]   1h34m  LOOT      scrapped Scavenged Car Booster T2 q1 booster #469: SCRAP: anything (UPGRADES)
+  [2026-11-17 08:42:39]   1h34m  LOOT      scrapped Tuned Spring Coil T2 q2 spool [+7% stack damage] #471: SCRAP: anything (UPGRADES)
+  [2026-11-17 08:42:39]   1h34m  LOOT      scrapped Scavenged Acid Catalyst T2 q1 catalyst #476: SCRAP: anything (UPGRADES)
+  [2026-11-17 08:42:39]   1h34m  LOOT      scrapped Tuned Vent Collar T1 q2 vent [+7% stack damage] #477: SCRAP: anything (UPGRADES)
+  [2026-11-17 08:42:39]   1h34m  EQUIP     the 8-Ball's order (Hellmouth Fireball (MINE) for you): Tuned Turbine Coil
+  [2026-11-17 08:42:39]   1h34m  LOCK      2 new part(s) for the orders
+  [2026-11-17 08:42:39]   1h34m  LOCK      the 8-Ball let go of 1 part(s) no order needs any more
+  [2026-11-17 08:42:39]   1h34m  RUN       run 24 at junk_bazaar: extracted at threat 11.9 after 1m27s, 46 kills, peak DPS 1,429, 23 parts kept, 9 salvaged, 214 cuts
+  [2026-11-17 08:42:53]   1h35m  TARGET    junk_bazaar: nozzle
+  [2026-11-17 08:42:53]   1h35m  EIGHTBALL run 25 at junk_bazaar: Hellmouth Fireball (MINE) for You: 2 of 5 hellmouth pieces (they drop most at the junk bazaar) (bought the nozzle pick) (starts at threat 4: this build lasts to about threat 10 here)
+  [2026-11-17 08:42:53]   1h35m  RUN       prepared run 25: smoker loaded with 0 cuts, 6363 raw / 0 sauced / 0 on the counter
+  [2026-11-17 08:42:54]   1h35m  EIGHTBALL off
+  [2026-11-17 08:42:58]   1h35m  EIGHTBALL on: next run at junk_bazaar
+  [2026-11-17 08:45:45]   1h37m  ECON      Sprinkles 482, sales 0, stash 131, best 12, mats { "bits": 450.0, "chem": 450.0, "scrap": 450.0 }, shards 0, mutagen 0, meat 6363/0/0/0, stills [["fuel_lard", 1.0, 0.0]]
+  [2026-11-17 08:46:49]   1h38m  LOOT      scrapped Scavenged Pin Jet T1 q1 lance #488: SCRAP: anything (UPGRADES)
+  [2026-11-17 08:46:49]   1h38m  LOOT      scrapped Tuned Stoker's Rod T2 q2 stoker [+19% tank capacity] #489: SCRAP: anything (UPGRADES)
+  [2026-11-17 08:46:49]   1h38m  LOOT      scrapped Scavenged Stoker's Rod T2 q1 stoker #490: SCRAP: anything (UPGRADES)
+  [2026-11-17 08:46:49]   1h38m  LOOT      scrapped Scavenged Pin Jet T1 q1 lance #491: SCRAP: anything (UPGRADES)
+  [2026-11-17 08:46:49]   1h38m  LOOT      scrapped Tuned Window Screen T1 q2 mesh [-12% heat and +12% cooling] #495: SCRAP: anything (UPGRADES)
+  [2026-11-17 08:46:49]   1h38m  LOOT      scrapped Scavenged Flash Cap T1 q1 flash #497: SCRAP: anything (UPGRADES)
+  [2026-11-17 08:46:49]   1h38m  LOOT      scrapped Scavenged Siphon Bulb T2 q1 siphon #501: SCRAP: anything (UPGRADES)
+  [2026-11-17 08:46:49]   1h38m  LOOT      scrapped Tuned Siphon Bulb T2 q2 siphon [-11% heat and +11% cooling] #502: SCRAP: anything (UPGRADES)
+  [2026-11-17 08:46:49]   1h38m  EQUIP     the 8-Ball's order (Hellmouth Fireball (MINE) for you): Tuned Coal Bed
+  [2026-11-17 08:46:49]   1h38m  LOCK      2 new part(s) for the orders
+  [2026-11-17 08:46:49]   1h38m  LOCK      the 8-Ball let go of 2 part(s) no order needs any more
+  [2026-11-17 08:46:49]   1h38m  RUN       run 25 at junk_bazaar: extracted at threat 11.8 after 3m54s, 133 kills, peak DPS 1,620, 24 parts kept, 8 salvaged, 429 cuts
+  [2026-11-17 08:47:48]   1h39m  REFINE    mutate -> Mutated Asbestos Sleeve T2 q3 insulated [-12% heat and +12% cooling, +9% stack damage] *backfire locked #66
+  [2026-11-17 08:47:48]   1h39m  EIGHTBALL crafted for Hellmouth Fireball (MINE): Mutated Asbestos Sleeve given a behavior (Backfire)
+  [2026-11-17 08:47:48]   1h39m  EIGHTBALL run 26 at junk_bazaar: Hellmouth Fireball (MINE) for You: 2 of 5 hellmouth pieces (they drop most at the junk bazaar) (starts at threat 9)
+  [2026-11-17 08:47:48]   1h39m  RUN       prepared run 26: smoker loaded with 0 cuts, 6892 raw / 0 sauced / 0 on the counter
+  [2026-11-17 08:49:01]   1h41m  LOOT      scrapped Scavenged Flash Cap T1 q1 flash #506: SCRAP: anything (UPGRADES)
+  [2026-11-17 08:49:01]   1h41m  LOOT      scrapped Scavenged Smoulder Wick T2 q1 smoulder #511: SCRAP: anything (UPGRADES)
+  [2026-11-17 08:49:01]   1h41m  LOOT      scrapped Scavenged Flash Cap T1 q1 flash #513: SCRAP: anything (UPGRADES)
+  [2026-11-17 08:49:01]   1h41m  LOCK      1 new part(s) for the orders
+  [2026-11-17 08:49:01]   1h41m  RUN       run 26 at junk_bazaar: extracted at threat 11.4 after 1m11s, 35 kills, peak DPS 1,620, 11 parts kept, 3 salvaged, 166 cuts
+  [2026-11-17 08:49:15]   1h41m  EIGHTBALL run 27 at junk_bazaar: Hellmouth Fireball (MINE) for You: 2 of 5 hellmouth pieces (they drop most at the junk bazaar) (starts at threat 4: this build lasts to about threat 10 here)
+  [2026-11-17 08:49:15]   1h41m  RUN       prepared run 27: smoker loaded with 0 cuts, 7058 raw / 0 sauced / 0 on the counter
+  [2026-11-17 08:53:00]   1h45m  LOOT      scrapped Scavenged Ember Plug T1 q1 smoulder #541: SCRAP: anything (UPGRADES)
+  [2026-11-17 08:53:00]   1h45m  LOOT      scrapped Scavenged Poker T1 q1 stoker #543: SCRAP: anything (UPGRADES)
+  [2026-11-17 08:53:00]   1h45m  LOOT      scrapped Scavenged Spark Plug T0 q1 #544: SCRAP: anything (UPGRADES)
+  [2026-11-17 08:53:00]   1h45m  LOOT      scrapped Tuned Garden Hose T0 q2 [+9% fuel regen] #545: SCRAP: anything (UPGRADES)
+  [2026-11-17 08:53:00]   1h45m  CREW      Flicker back from drive_in T2 (15m): clean, 69 of 69 planned kills (odds were 90%): 69 kills: 106 raw cuts, 1 part kept, 4 scrapped by the loot filter, 59 Mutant Bits, 22 Chemicals, 16 ingredients
+  [2026-11-17 08:53:00]   1h45m  LOOT      scrapped Scavenged Rusty Bell T0 q1 #546: SCRAP: anything (UPGRADES)
+  [2026-11-17 08:53:00]   1h45m  LOOT      scrapped Scavenged Fin Wrap T1 q1 heatsink #547: SCRAP: anything (UPGRADES)
+  [2026-11-17 08:53:00]   1h45m  CREW      Pickles back from junk_bazaar T2 (15m): clean, 69 of 69 planned kills (odds were 90%): 69 kills: 110 raw cuts, 2 scrapped by the loot filter, 6 Scrap Metal, 57 Mutant Bits, 5 Chemicals, 23 ingredients
+  [2026-11-17 08:53:00]   1h45m  LOOT      scrapped Scavenged Horn Bloom T1 q1 bloom #548: SCRAP: anything (UPGRADES)
+  [2026-11-17 08:53:00]   1h45m  LOOT      scrapped Scavenged Saddle Can T1 q1 saddle #549: SCRAP: anything (UPGRADES)
+  [2026-11-17 08:53:00]   1h45m  CREW      Gristle back from junk_bazaar T2 (15m): clean, 69 of 69 planned kills (odds were 90%): 69 kills: 106 raw cuts, 1 part kept (1 set piece), 2 scrapped by the loot filter, 9 Scrap Metal, 57 Mutant Bits, 2 Chemicals, 12 ingredients
+  [2026-11-17 08:53:01]   1h45m  CREW      Flicker sent: junk_bazaar T2 for 15m; holds 4.0, odds 90%, ~69 kills (eldritch, , training 0)
+  [2026-11-17 08:53:01]   1h45m  CREW      Pickles sent: junk_bazaar T2 for 15m; holds 4.0, odds 90%, ~69 kills (tuxedo, , training 0)
+  [2026-11-17 08:53:01]   1h45m  CREW      Gristle sent: junk_bazaar T2 for 15m; holds 4.0, odds 90%, ~69 kills (hoarder, , training 0)
+  [2026-11-17 08:53:01]   1h45m  EIGHTBALL sent Flicker to junk_bazaar (helping the 8-Ball: Hellmouth Fireball (MINE) for You: 2 of 5 hellmouth pieces (they drop most at the junk bazaar)); Pickles to junk_bazaar (helping the 8-Ball: Hellmouth Fireball (MINE) for You: 2 of 5 hellmouth pieces (they drop most at the junk bazaar)); Gristle to junk_bazaar (helping the 8-Ball: Hellmouth Fireball (MINE) for You: 2 of 5 hellmouth pieces (they drop most at the junk bazaar)) for 15m
+  [2026-11-17 08:53:02]   1h45m  LOOT      scrapped Scavenged Siphon Tube T1 q1 siphon #517: SCRAP: anything (UPGRADES)
+  [2026-11-17 08:53:02]   1h45m  LOOT      scrapped Scavenged Hand Pump T0 q1 #519: SCRAP: anything (UPGRADES)
+  [2026-11-17 08:53:02]   1h45m  LOOT      scrapped Scavenged Pin Jet T1 q1 lance #521: SCRAP: anything (UPGRADES)
+  [2026-11-17 08:53:02]   1h45m  LOOT      scrapped Tuned Poker T1 q2 stoker [+4% reaction power] #524: SCRAP: anything (UPGRADES)
+  [2026-11-17 08:53:02]   1h45m  LOOT      scrapped Scavenged Horn Bloom T1 q1 bloom #525: SCRAP: anything (UPGRADES)
+  [2026-11-17 08:53:02]   1h45m  LOOT      scrapped Scavenged Flat Spreader T1 q1 fan #527: SCRAP: anything (UPGRADES)
+  [2026-11-17 08:53:02]   1h45m  LOOT      scrapped Scavenged Fat Hose T1 q1 gusher #528: SCRAP: anything (UPGRADES)
+  [2026-11-17 08:53:02]   1h45m  LOOT      scrapped Scavenged Squeeze Bottle T1 q1 accumulator #537: SCRAP: anything (UPGRADES)
+  [2026-11-17 08:53:02]   1h45m  LOOT      scrapped Scavenged Siphon Bulb T2 q1 siphon #540: SCRAP: anything (UPGRADES)
+  [2026-11-17 08:53:02]   1h45m  LOOT      scrapped Scavenged Burst Main T3 q1 gusher #551: SCRAP: anything (UPGRADES)
+  [2026-11-17 08:53:02]   1h45m  EQUIP     the 8-Ball's order (Hellmouth Fireball (MINE) for you): Tuned Slow Cooker Valve
+  [2026-11-17 08:53:02]   1h45m  LOCK      2 new part(s) for the orders
+  [2026-11-17 08:53:02]   1h45m  LOCK      the 8-Ball let go of 2 part(s) no order needs any more
+  [2026-11-17 08:53:02]   1h45m  RUN       run 27 at junk_bazaar: extracted at threat 11.5 after 3m45s, 129 kills, peak DPS 1,678, 25 parts kept, 10 salvaged, 387 cuts
+  [2026-11-17 08:53:16]   1h45m  REFINE    mutate -> Tuned Slow Cooker Valve T2 q2 booster set:slow_cooker [+8% stack damage] *marked locked #520
+  [2026-11-17 08:53:16]   1h45m  EIGHTBALL crafted for Hellmouth Fireball (MINE): Tuned Slow Cooker Valve given a behavior (Marked)
+  [2026-11-17 08:53:16]   1h45m  EIGHTBALL run 28 at junk_bazaar: Hellmouth Fireball (MINE) for You: 2 of 5 hellmouth pieces (they drop most at the junk bazaar) (starts at threat 9)
+  [2026-11-17 08:53:16]   1h45m  RUN       prepared run 28: smoker loaded with 0 cuts, 7867 raw / 0 sauced / 0 on the counter
+  [2026-11-17 08:54:46]   1h46m  LOOT      scrapped Scavenged Chicken Wire T2 q1 mesh #556: SCRAP: anything (UPGRADES)
+  [2026-11-17 08:54:46]   1h46m  LOOT      scrapped Scavenged Pin Jet T1 q1 lance #557: SCRAP: anything (UPGRADES)
+  [2026-11-17 08:54:46]   1h46m  LOOT      scrapped Scavenged Siphon Bulb T2 q1 siphon #561: SCRAP: anything (UPGRADES)
+  [2026-11-17 08:54:46]   1h46m  LOOT      scrapped Tuned Flashbulb T2 q2 flash [+11% burn duration] #563: SCRAP: anything (UPGRADES)
+  [2026-11-17 08:54:46]   1h46m  LOOT      scrapped Scavenged Car Booster T2 q1 booster #566: SCRAP: anything (UPGRADES)
+  [2026-11-17 08:54:46]   1h46m  LOOT      scrapped Scavenged Asbestos Sleeve T2 q1 insulated #567: SCRAP: anything (UPGRADES)
+  [2026-11-17 08:54:46]   1h46m  EQUIP     the 8-Ball's order (Hellmouth Fireball (MINE) for you): Scavenged Distiller
+  [2026-11-17 08:54:46]   1h46m  LOCK      2 new part(s) for the orders
+  [2026-11-17 08:54:46]   1h46m  LOCK      the 8-Ball let go of 2 part(s) no order needs any more
+  [2026-11-17 08:54:46]   1h46m  RUN       run 28 at junk_bazaar: extracted at threat 11.9 after 1m28s, 50 kills, peak DPS 1,744, 22 parts kept, 6 salvaged, 244 cuts
+  [2026-11-17 08:55:01]   1h47m  TARGET    junk_bazaar: chassis
+  [2026-11-17 08:55:01]   1h47m  EIGHTBALL run 29 at junk_bazaar: Hellmouth Fireball (MINE) for You: 2 of 5 hellmouth pieces (they drop most at the junk bazaar) (bought the chassis pick) (starts at threat 4: this build lasts to about threat 10 here)
+  [2026-11-17 08:55:01]   1h47m  RUN       prepared run 29: smoker loaded with 0 cuts, 8111 raw / 0 sauced / 0 on the counter
+  [2026-11-17 08:55:47]   1h47m  ECON      Sprinkles 251, sales 0, stash 188, best 12, mats { "bits": 450.0, "chem": 450.0, "scrap": 450.0 }, shards 0, mutagen 0, meat 8111/0/0/0, stills [["fuel_lard", 1.0, 0.0]]
+  [2026-11-17 09:00:40]   1h52m  LOOT      scrapped Scavenged Pin Jet T1 q1 lance #574: SCRAP: anything (UPGRADES)
+  [2026-11-17 09:00:40]   1h52m  LOOT      scrapped Scavenged Still Coil T2 q1 distiller #575: SCRAP: anything (UPGRADES)
+  [2026-11-17 09:00:40]   1h52m  LOOT      scrapped Scavenged Pin Jet T1 q1 lance #578: SCRAP: anything (UPGRADES)
+  [2026-11-17 09:00:40]   1h52m  LOOT      scrapped Scavenged Spinner Frame T2 q1 carousel #579: SCRAP: anything (UPGRADES)
+  [2026-11-17 09:00:40]   1h52m  LOOT      scrapped Tuned Vent Collar T1 q2 vent [+30% stack damage above 50% heat] #580: SCRAP: anything (UPGRADES)
+  [2026-11-17 09:00:40]   1h52m  LOOT      scrapped Mutated Stoker's Rod T2 q3 stoker [-12% heat and +12% cooling, +7% reaction power] #581: SCRAP: anything (UPGRADES)
+  [2026-11-17 09:00:40]   1h52m  LOOT      scrapped Scavenged Air Tank T2 q1 accumulator #582: SCRAP: anything (UPGRADES)
+  [2026-11-17 09:00:40]   1h52m  LOOT      scrapped Scavenged Saddle Can T1 q1 saddle #584: SCRAP: anything (UPGRADES)
+  [2026-11-17 09:00:40]   1h52m  LOOT      scrapped Mutated Drip Tube T1 q3 capillary [+6% stack damage, -9% heat and +9% cooling] #586: SCRAP: anything (UPGRADES)
+  [2026-11-17 09:00:40]   1h52m  LOOT      scrapped Scavenged Car Booster T2 q1 booster #591: SCRAP: anything (UPGRADES)
+  [2026-11-17 09:00:40]   1h52m  LOOT      scrapped Scavenged Distiller T3 q1 distiller #595: SCRAP: anything (UPGRADES)
+  [2026-11-17 09:00:40]   1h52m  LOOT      scrapped Tuned Bellows Spark T3 q2 stoker [+15% tank capacity] #596: SCRAP: anything (UPGRADES)
+  [2026-11-17 09:00:40]   1h52m  LOOT      scrapped Mutated Drip Tube T1 q3 capillary [+15% fuel regen, +24% tank capacity] #598: SCRAP: anything (UPGRADES)
+  [2026-11-17 09:00:40]   1h52m  LOOT      scrapped Mutated Bike Booster T1 q3 booster [-9% heat and +9% cooling, +7% reaction power] #600: SCRAP: anything (UPGRADES)
+  [2026-11-17 09:00:40]   1h52m  LOOT      scrapped Scavenged Etching Catalyst T3 q1 catalyst #611: SCRAP: anything (UPGRADES)
+  [2026-11-17 09:00:40]   1h52m  LOOT      scrapped Scavenged Saddle Drum T2 q1 saddle #612: SCRAP: anything (UPGRADES)
+  [2026-11-17 09:00:40]   1h52m  LOOT      scrapped Scavenged Turbine Coil T3 q1 spool #613: SCRAP: anything (UPGRADES)
+  [2026-11-17 09:00:40]   1h52m  LOOT      scrapped Scavenged Spring Coil T2 q1 spool #614: SCRAP: anything (UPGRADES)
+  [2026-11-17 09:00:40]   1h52m  LOOT      scrapped Tuned Exhaust Cowl T2 q2 vent [-13% heat and +13% cooling] #615: SCRAP: anything (UPGRADES)
+  [2026-11-17 09:00:40]   1h52m  LOOT      scrapped Scavenged Magnesium Strip T3 q1 flash #616: SCRAP: anything (UPGRADES)
+  [2026-11-17 09:00:40]   1h52m  LOOT      scrapped Tuned Acid Catalyst T2 q2 catalyst [+16% fuel regen] #617: SCRAP: anything (UPGRADES)
+  [2026-11-17 09:00:40]   1h52m  LOOT      scrapped Scavenged Stoker's Rod T2 q1 stoker #621: SCRAP: anything (UPGRADES)
+  [2026-11-17 09:00:40]   1h52m  REFINE    reforge to saddle -> Scavenged Hellmouth Ribcage T2 q1 saddle set:hellmouth #593
+  [2026-11-17 09:00:40]   1h52m  EIGHTBALL crafted for Hellmouth Fireball (MINE): Scavenged Hellmouth Ribcage re-forged
+  [2026-11-17 09:00:40]   1h52m  EQUIP     the 8-Ball's order (Hellmouth Fireball (MINE) for you): Tuned Slow Cooker Valve, Mutated Kiln Jacket
+  [2026-11-17 09:00:40]   1h52m  LOCK      4 new part(s) for the orders
+  [2026-11-17 09:00:40]   1h52m  LOCK      the 8-Ball let go of 4 part(s) no order needs any more
+  [2026-11-17 09:00:40]   1h52m  RUN       run 29 at junk_bazaar: extracted at threat 15.2 after 5m37s, 193 kills, peak DPS 1,839, 54 parts kept, 22 salvaged, 844 cuts
+  [2026-11-17 09:00:54]   1h52m  EIGHTBALL run 30 at junk_bazaar: Hellmouth Fireball (MINE) for You: 2 of 5 hellmouth pieces (they drop most at the junk bazaar) (starts at threat 10: a build the Shoggoth has not flown here: the sheet's estimate)
+  [2026-11-17 09:00:54]   1h52m  RUN       prepared run 30: smoker loaded with 0 cuts, 9055 raw / 0 sauced / 0 on the counter
+  [2026-11-17 09:03:09]   1h55m  LOOT      scrapped Scavenged Ember Plug T1 q1 smoulder #628: SCRAP: anything (UPGRADES)
+  [2026-11-17 09:03:09]   1h55m  LOOT      scrapped Scavenged Asbestos Sleeve T2 q1 insulated #634: SCRAP: anything (UPGRADES)
+  [2026-11-17 09:03:09]   1h55m  LOOT      scrapped Scavenged Distiller T3 q1 distiller #635: SCRAP: anything (UPGRADES)
+  [2026-11-17 09:03:09]   1h55m  LOOT      scrapped Scavenged Saddle Drum T2 q1 saddle #636: SCRAP: anything (UPGRADES)
+  [2026-11-17 09:03:09]   1h55m  LOOT      scrapped Scavenged Saddle Drum T2 q1 saddle #638: SCRAP: anything (UPGRADES)
+  [2026-11-17 09:03:09]   1h55m  LOOT      scrapped Scavenged Truck Booster T3 q1 booster #639: SCRAP: anything (UPGRADES)
+  [2026-11-17 09:03:09]   1h55m  LOOT      scrapped Scavenged Bellows Spark T3 q1 stoker #642: SCRAP: anything (UPGRADES)
+  [2026-11-17 09:03:09]   1h55m  LOOT      scrapped Scavenged Spring Coil T2 q1 spool #643: SCRAP: anything (UPGRADES)
+  [2026-11-17 09:03:09]   1h55m  LOOT      scrapped Scavenged Chicken Wire T2 q1 mesh #645: SCRAP: anything (UPGRADES)
+  [2026-11-17 09:03:09]   1h55m  LOOT      scrapped Scavenged Spinner Frame T2 q1 carousel #653: SCRAP: anything (UPGRADES)
+  [2026-11-17 09:03:09]   1h55m  LOOT      scrapped Mutated Kiln Jacket T3 q3 insulated [+9% stack damage, +6% reaction power] #655: SCRAP: anything (UPGRADES)
+  [2026-11-17 09:03:09]   1h55m  REFINE    reforge to smoulder -> Tuned Hellmouth Spark T2 q2 smoulder set:hellmouth [+6% flow] #630
+  [2026-11-17 09:03:09]   1h55m  EIGHTBALL crafted for Hellmouth Fireball (MINE): Tuned Hellmouth Spark re-forged
+  [2026-11-17 09:03:09]   1h55m  EQUIP     the 8-Ball's order (Hellmouth Fireball (MINE) for you): Mutated Hellmouth Heart, Tuned Hellmouth Spark
+  [2026-11-17 09:03:09]   1h55m  LOCK      3 new part(s) for the orders
+  [2026-11-17 09:03:09]   1h55m  LOCK      the 8-Ball let go of 1 part(s) no order needs any more
+  [2026-11-17 09:03:09]   1h55m  RUN       run 30 at junk_bazaar: extracted at threat 14.4 after 2m13s, 73 kills, peak DPS 2,127, 28 parts kept, 11 salvaged, 495 cuts
+  [2026-11-17 09:03:24]   1h55m  REFINE    reforge to smoulder -> Mutated Hellmouth Spark T3 q3 smoulder set:hellmouth [-11% heat and +11% cooling, +5% stack damage] locked #640
+  [2026-11-17 09:03:24]   1h55m  EIGHTBALL crafted for Hellmouth Fireball (MINE): Mutated Hellmouth Spark re-forged
+  [2026-11-17 09:03:24]   1h55m  EQUIP     the 8-Ball's order (Hellmouth Fireball (MINE) for you): Mutated Hellmouth Spark
+  [2026-11-17 09:03:24]   1h55m  EIGHTBALL run 31 at junk_bazaar: Hellmouth Fireball (MINE) for You: 4 of 5 hellmouth pieces (they drop most at the junk bazaar) (starts at threat 11: a build the Shoggoth has not flown here: the sheet's estimate)
+  [2026-11-17 09:03:24]   1h55m  RUN       prepared run 31: smoker loaded with 0 cuts, 9650 raw / 0 sauced / 0 on the counter
+  [2026-11-17 09:05:14]   1h57m  LOOT      scrapped Scavenged Truck Booster T3 q1 booster #659: SCRAP: anything (UPGRADES)
+  [2026-11-17 09:05:14]   1h57m  LOOT      scrapped Scavenged Bed-Frame Rack T2 q1 rack #660: SCRAP: anything (UPGRADES)
+  [2026-11-17 09:05:14]   1h57m  LOOT      scrapped Scavenged Kiln Jacket T3 q1 insulated #667: SCRAP: anything (UPGRADES)
+  [2026-11-17 09:05:14]   1h57m  LOOT      scrapped Scavenged Stoker's Rod T2 q1 stoker #669: SCRAP: anything (UPGRADES)
+  [2026-11-17 09:05:14]   1h57m  LOOT      scrapped Scavenged Siphon Loop T3 q1 siphon #673: SCRAP: anything (UPGRADES)
+  [2026-11-17 09:05:14]   1h57m  LOOT      scrapped Scavenged Burst Main T3 q1 gusher #676: SCRAP: anything (UPGRADES)
+  [2026-11-17 09:05:14]   1h57m  LOCK      3 new part(s) for the orders
+  [2026-11-17 09:05:14]   1h57m  LOCK      the 8-Ball let go of 4 part(s) no order needs any more
+  [2026-11-17 09:05:14]   1h57m  RUN       run 31 at junk_bazaar: extracted at threat 14.6 after 1m48s, 54 kills, peak DPS 2,264, 21 parts kept, 6 salvaged, 399 cuts
+  [2026-11-17 09:05:28]   1h57m  EIGHTBALL run 32 at junk_bazaar: Hellmouth Fireball (MINE) for You: 4 of 5 hellmouth pieces (they drop most at the junk bazaar) (starts at threat 7: this build lasts to about threat 13 here)
+  [2026-11-17 09:05:28]   1h57m  RUN       prepared run 32: smoker loaded with 0 cuts, 10049 raw / 0 sauced / 0 on the counter
+  [2026-11-17 09:05:49]   1h57m  ECON      Sprinkles 649, sales 0, stash 252, best 15, mats { "bits": 450.0, "chem": 450.0, "scrap": 450.0 }, shards 0, mutagen 0, meat 10049/0/0/0, stills [["fuel_lard", 1.0, 0.0]]
+  [2026-11-17 09:07:58]   2h00m  LOOT      scrapped Scavenged Car Booster T2 q1 booster #677: SCRAP: anything (UPGRADES)
+  [2026-11-17 09:07:58]   2h00m  LOOT      scrapped Tuned Saddle Can T1 q2 saddle [-6% heat and +6% cooling] #679: SCRAP: anything (UPGRADES)
+  [2026-11-17 09:07:58]   2h00m  LOOT      scrapped Scavenged Pipe Rack T1 q1 rack #681: SCRAP: anything (UPGRADES)
+  [2026-11-17 09:07:58]   2h00m  LOOT      scrapped Scavenged Chicken Wire T2 q1 mesh #683: SCRAP: anything (UPGRADES)
+  [2026-11-17 09:07:58]   2h00m  LOOT      scrapped Scavenged IV Line T2 q1 capillary #685: SCRAP: anything (UPGRADES)
+  [2026-11-17 09:07:58]   2h00m  LOOT      scrapped Scavenged Saddle Drum T2 q1 saddle #688: SCRAP: anything (UPGRADES)
+  [2026-11-17 09:07:58]   2h00m  LOOT      scrapped Tuned Saddle Can T1 q2 saddle [+5% reaction power] #689: SCRAP: anything (UPGRADES)
+  [2026-11-17 09:07:58]   2h00m  REFINE    reforge to bloom -> Mutated Hellmouth Maw T2 q3 bloom set:hellmouth [+14% tank capacity, +34% stack damage above 50% heat] #680
+  [2026-11-17 09:07:58]   2h00m  EIGHTBALL crafted for Hellmouth Fireball (MINE): Mutated Hellmouth Maw re-forged
+  [2026-11-17 09:07:58]   2h00m  RUN       run 32 at junk_bazaar: extracted at threat 11.9 after 2m28s, 88 kills, peak DPS 2,264, 15 parts kept, 7 salvaged, 370 cuts
+  [2026-11-17 09:08:02]   2h00m  LOOT      scrapped Scavenged Sock Filter T0 q1 #692: SCRAP: anything (UPGRADES)
+  [2026-11-17 09:08:02]   2h00m  LOOT      scrapped Scavenged Strap Frame T0 q1 #693: SCRAP: anything (UPGRADES)
+  [2026-11-17 09:08:02]   2h00m  CREW      Flicker back from junk_bazaar T2 (15m): clean, 69 of 69 planned kills (odds were 90%): 69 kills: 109 raw cuts, 2 parts kept (2 set pieces), 2 scrapped by the loot filter, 9 Scrap Metal, 62 Mutant Bits, 3 Chemicals, 19 ingredients
+  [2026-11-17 09:08:02]   2h00m  LOOT      scrapped Tuned Pipe Rack T1 q2 rack [+4% reaction power] #696: SCRAP: anything (UPGRADES)
+  [2026-11-17 09:08:02]   2h00m  LOOT      scrapped Tuned Pipe Rack T1 q2 rack [+12% fuel regen] #700: SCRAP: anything (UPGRADES)
+  [2026-11-17 09:08:02]   2h00m  CREW      Pickles back from junk_bazaar T2 (15m): clean, 69 of 69 planned kills (odds were 90%): 69 kills: 101 raw cuts, 3 parts kept (3 set pieces), 2 scrapped by the loot filter, 7 Scrap Metal, 53 Mutant Bits, 7 Chemicals, 18 ingredients
+  [2026-11-17 09:08:02]   2h00m  LOOT      scrapped Tuned Flash Cap T1 q2 flash [+13% tank capacity] #701: SCRAP: anything (UPGRADES)
+  [2026-11-17 09:08:02]   2h00m  LOOT      scrapped Tuned Pipe Rack T1 q2 rack [+9% burn duration] #703: SCRAP: anything (UPGRADES)
+  [2026-11-17 09:08:02]   2h00m  LOOT      scrapped Scavenged Coiled Hose T1 q1 spool #705: SCRAP: anything (UPGRADES)
+  [2026-11-17 09:08:02]   2h00m  CREW      Gristle back from junk_bazaar T2 (15m): clean, 69 of 69 planned kills (odds were 90%): 69 kills: 110 raw cuts, 3 parts kept (3 set pieces), 3 scrapped by the loot filter, 13 Scrap Metal, 68 Mutant Bits, 3 Chemicals, 22 ingredients
+  [2026-11-17 09:08:05]   2h00m  CREW      Flicker sent: junk_bazaar T2 for 15m; holds 4.0, odds 90%, ~69 kills (eldritch, , training 0)
+  [2026-11-17 09:08:05]   2h00m  CREW      Pickles sent: junk_bazaar T2 for 15m; holds 4.0, odds 90%, ~69 kills (tuxedo, , training 0)
+  [2026-11-17 09:08:05]   2h00m  CREW      Gristle sent: junk_bazaar T2 for 15m; holds 4.0, odds 90%, ~69 kills (hoarder, , training 0)
+  [2026-11-17 09:08:05]   2h00m  EIGHTBALL sent Flicker to junk_bazaar (helping the 8-Ball: Hellmouth Fireball (MINE) for You: 4 of 5 hellmouth pieces (they drop most at the junk bazaar)); Pickles to junk_bazaar (helping the 8-Ball: Hellmouth Fireball (MINE) for You: 4 of 5 hellmouth pieces (they drop most at the junk bazaar)); Gristle to junk_bazaar (helping the 8-Ball: Hellmouth Fireball (MINE) for You: 4 of 5 hellmouth pieces (they drop most at the junk bazaar)) for 15m
+  [2026-11-17 09:08:13]   2h00m  EIGHTBALL run 33 at junk_bazaar: Hellmouth Fireball (MINE) for You: 4 of 5 hellmouth pieces (they drop most at the junk bazaar) (starts at threat 4: this build lasts to about threat 10 here)
+  [2026-11-17 09:08:13]   2h00m  RUN       prepared run 33: smoker loaded with 0 cuts, 10839 raw / 0 sauced / 0 on the counter
+  [2026-11-17 09:11:45]   2h03m  LOOT      scrapped Scavenged Vent Collar T1 q1 vent #707: SCRAP: anything (UPGRADES)
+  [2026-11-17 09:11:45]   2h03m  LOOT      scrapped Scavenged Still Coil T2 q1 distiller #708: SCRAP: anything (UPGRADES)
+  [2026-11-17 09:11:45]   2h03m  LOOT      scrapped Mutated Saddle Can T1 q3 saddle [+32% tank capacity, -10% heat and +10% cooling] #710: SCRAP: anything (UPGRADES)
+  [2026-11-17 09:11:45]   2h03m  LOOT      scrapped Scavenged Asbestos Sleeve T2 q1 insulated #711: SCRAP: anything (UPGRADES)
+  [2026-11-17 09:11:45]   2h03m  LOOT      scrapped Scavenged Pin Jet T1 q1 lance #712: SCRAP: anything (UPGRADES)
+  [2026-11-17 09:11:45]   2h03m  LOOT      scrapped Scavenged Pipe Rack T1 q1 rack #717: SCRAP: anything (UPGRADES)
+  [2026-11-17 09:11:45]   2h03m  LOOT      scrapped Scavenged Pipe Rack T1 q1 rack #719: SCRAP: anything (UPGRADES)
+  [2026-11-17 09:11:45]   2h03m  LOOT      scrapped Scavenged Chicken Wire T2 q1 mesh #720: SCRAP: anything (UPGRADES)
+  [2026-11-17 09:11:45]   2h03m  LOOT      scrapped Tuned Car Booster T2 q2 booster [+5% flow] #725: SCRAP: anything (UPGRADES)
+  [2026-11-17 09:11:45]   2h03m  LOOT      scrapped Scavenged Bed-Frame Rack T2 q1 rack #726: SCRAP: anything (UPGRADES)
+  [2026-11-17 09:11:45]   2h03m  LOOT      scrapped Scavenged Pin Jet T1 q1 lance #727: SCRAP: anything (UPGRADES)
+  [2026-11-17 09:11:45]   2h03m  LOOT      scrapped Tuned Vent Collar T1 q2 vent [+9% fuel regen] #729: SCRAP: anything (UPGRADES)
+  [2026-11-17 09:11:45]   2h03m  REFINE    mutate -> Tuned Hellmouth Vein T2 q2 spool set:hellmouth [+9% fuel regen] *anvil #715
+  [2026-11-17 09:11:45]   2h03m  EIGHTBALL crafted for Hellmouth Fireball (MINE): Tuned Hellmouth Vein given a behavior (Anvil)
+  [2026-11-17 09:11:45]   2h03m  EQUIP     the 8-Ball's order (Hellmouth Fireball (MINE) for you): Tuned Hellmouth Vein
+  [2026-11-17 09:11:45]   2h03m  RUN       run 33 at junk_bazaar: extracted at threat 11.0 after 3m30s, 122 kills, peak DPS 1,568, 24 parts kept, 12 salvaged, 360 cuts
+  [2026-11-17 09:11:59]   2h04m  EIGHTBALL run 34 at junk_bazaar: Hellmouth Fireball (MINE) for You: parts with the rolls it asks for: 0 of 5 (they drop at the junk bazaar) (starts at threat 12)
+  [2026-11-17 09:11:59]   2h04m  RUN       prepared run 34: smoker loaded with 0 cuts, 11199 raw / 0 sauced / 0 on the counter
+  [2026-11-17 09:13:45]   2h05m  LOOT      scrapped Tuned Car Booster T2 q2 booster [-12% heat and +12% cooling] #732: SCRAP: anything (UPGRADES)
+  [2026-11-17 09:13:45]   2h05m  LOOT      scrapped Tuned Blowoff Cowl T3 q2 vent [+24% stack damage above 50% heat] #733: SCRAP: anything (UPGRADES)
+  [2026-11-17 09:13:45]   2h05m  LOOT      scrapped Tuned Spring Coil T2 q2 spool [+4% stack damage] #735: SCRAP: anything (UPGRADES)
+  [2026-11-17 09:13:45]   2h05m  LOOT      scrapped Scavenged Acid Catalyst T2 q1 catalyst #739: SCRAP: anything (UPGRADES)
+  [2026-11-17 09:13:45]   2h05m  LOOT      scrapped Scavenged Magnesium Strip T3 q1 flash #740: SCRAP: anything (UPGRADES)
+  [2026-11-17 09:13:45]   2h05m  LOOT      scrapped Tuned Coal Bed T3 q2 smoulder [+8% fuel regen] #741: SCRAP: anything (UPGRADES)
+  [2026-11-17 09:13:45]   2h05m  LOOT      scrapped Tuned Chicken Wire T2 q2 mesh [+14% tank capacity] #742: SCRAP: anything (UPGRADES)
+  [2026-11-17 09:13:45]   2h05m  LOOT      scrapped Tuned Blowoff Cowl T3 q2 vent [+20% stack damage above 50% heat] #743: SCRAP: anything (UPGRADES)
+  [2026-11-17 09:13:45]   2h05m  EQUIP     the 8-Ball's order (Hellmouth Fireball (MINE) for you): Mutated Saddle Keg, Scavenged Hellmouth Hood
+  [2026-11-17 09:13:45]   2h05m  LOCK      2 new part(s) for the orders
+  [2026-11-17 09:13:45]   2h05m  LOCK      the 8-Ball let go of 1 part(s) no order needs any more
+  [2026-11-17 09:13:45]   2h05m  RUN       run 34 at junk_bazaar: extracted at threat 15.5 after 1m43s, 51 kills, peak DPS 1,647, 20 parts kept, 8 salvaged, 412 cuts
+  [2026-11-17 09:14:00]   2h06m  REFINE    mutate -> Tuned Hellmouth Vein T2 q2 spool set:hellmouth [+9% fuel regen] *toxic locked #715
+  [2026-11-17 09:14:00]   2h06m  EIGHTBALL crafted for Hellmouth Fireball (MINE): Tuned Hellmouth Vein given a behavior (Toxic)
+  [2026-11-17 09:14:00]   2h06m  EIGHTBALL run 35 at junk_bazaar: Hellmouth Fireball (MINE) for You: parts with the rolls it asks for: 0 of 5 (they drop at the junk bazaar) (starts at threat 12)
+  [2026-11-17 09:14:00]   2h06m  RUN       prepared run 35: smoker loaded with 0 cuts, 11711 raw / 0 sauced / 0 on the counter
+  [2026-11-17 09:15:47]   2h07m  LOOT      scrapped Tuned Bed-Frame Rack T2 q2 rack [+8% reaction power] #752: SCRAP: anything (UPGRADES)
+  [2026-11-17 09:15:47]   2h07m  LOOT      scrapped Tuned Scaffold Rack T3 q2 rack [+4% stack damage] #753: SCRAP: anything (UPGRADES)
+  [2026-11-17 09:15:47]   2h07m  LOOT      scrapped Tuned Carousel Rig T3 q2 carousel [+9% fuel regen] #755: SCRAP: anything (UPGRADES)
+  [2026-11-17 09:15:47]   2h07m  LOOT      scrapped Tuned Saddle Keg T3 q2 saddle [+8% reaction power] #756: SCRAP: anything (UPGRADES)
+  [2026-11-17 09:15:47]   2h07m  LOOT      scrapped Scavenged Saddle Drum T2 q1 saddle #757: SCRAP: anything (UPGRADES)
+  [2026-11-17 09:15:47]   2h07m  LOOT      scrapped Mutated Siphon Loop T3 q3 siphon [+10% burn duration, +9% fuel regen] #761: SCRAP: anything (UPGRADES)
+  [2026-11-17 09:15:47]   2h07m  LOOT      scrapped Scavenged Heatsink Sleeve T2 q1 heatsink #762: SCRAP: anything (UPGRADES)
+  [2026-11-17 09:15:47]   2h07m  LOOT      scrapped Scavenged Bed-Frame Rack T2 q1 rack #763: SCRAP: anything (UPGRADES)
+  [2026-11-17 09:15:47]   2h07m  LOOT      scrapped Scavenged Radiator Stack T3 q1 heatsink #765: SCRAP: anything (UPGRADES)
+  [2026-11-17 09:15:47]   2h07m  EQUIP     the 8-Ball's order (Hellmouth Fireball (MINE) for you): Scavenged Saddle Tanker
+  [2026-11-17 09:15:47]   2h07m  LOCK      1 new part(s) for the orders
+  [2026-11-17 09:15:47]   2h07m  LOCK      the 8-Ball let go of 1 part(s) no order needs any more
+  [2026-11-17 09:15:47]   2h07m  RUN       run 35 at junk_bazaar: extracted at threat 15.5 after 1m45s, 47 kills, peak DPS 1,647, 15 parts kept, 9 salvaged, 367 cuts
+  [2026-11-17 09:15:51]   2h07m  ECON      Sprinkles 591, sales 0, stash 298, best 15, mats { "bits": 450.0, "chem": 450.0, "scrap": 450.0 }, shards 0, mutagen 0, meat 12078/0/0/0, stills [["fuel_lard", 1.0, 0.0]]
+  [2026-11-17 09:16:02]   2h08m  EIGHTBALL run 36 at junk_bazaar: Hellmouth Fireball (MINE) for You: parts with the rolls it asks for: 0 of 5 (they drop at the junk bazaar) (starts at threat 12)
+  [2026-11-17 09:16:02]   2h08m  RUN       prepared run 36: smoker loaded with 0 cuts, 12078 raw / 0 sauced / 0 on the counter
+  [2026-11-17 09:18:05]   2h10m  LOOT      scrapped Scavenged Bed-Frame Rack T2 q1 rack #766: SCRAP: anything (UPGRADES)
+  [2026-11-17 09:18:05]   2h10m  LOOT      scrapped Scavenged Spinner Frame T2 q1 carousel #767: SCRAP: anything (UPGRADES)
+  [2026-11-17 09:18:05]   2h10m  LOOT      scrapped Tuned Spring Coil T2 q2 spool [+5% flow] #768: SCRAP: anything (UPGRADES)
+  [2026-11-17 09:18:05]   2h10m  LOOT      scrapped Scavenged Saddle Drum T2 q1 saddle #770: SCRAP: anything (UPGRADES)
+  [2026-11-17 09:18:05]   2h10m  LOOT      scrapped Tuned Spinner Frame T2 q2 carousel [+5% reaction power] #771: SCRAP: anything (UPGRADES)
+  [2026-11-17 09:18:05]   2h10m  LOOT      scrapped Scavenged Spinner Frame T2 q1 carousel #773: SCRAP: anything (UPGRADES)
+  [2026-11-17 09:18:05]   2h10m  LOOT      scrapped Scavenged Revolver Rig T4 q1 carousel #778: SCRAP: anything (UPGRADES)
+  [2026-11-17 09:18:05]   2h10m  LOOT      scrapped Scavenged Scaffold Rack T3 q1 rack #784: SCRAP: anything (UPGRADES)
+  [2026-11-17 09:18:05]   2h10m  LOOT      scrapped Scavenged Bed-Frame Rack T2 q1 rack #785: SCRAP: anything (UPGRADES)
+  [2026-11-17 09:18:05]   2h10m  LOOT      scrapped Tuned Still Coil T2 q2 distiller [+12% fuel regen] #791: SCRAP: anything (UPGRADES)
+  [2026-11-17 09:18:05]   2h10m  EQUIP     the 8-Ball's order (Hellmouth Fireball (MINE) for you): Tuned Saddle Tanker, Mutated Reflux Column
+  [2026-11-17 09:18:05]   2h10m  LOCK      5 new part(s) for the orders
+  [2026-11-17 09:18:05]   2h10m  LOCK      the 8-Ball let go of 5 part(s) no order needs any more
+  [2026-11-17 09:18:05]   2h10m  RUN       run 36 at junk_bazaar: extracted at threat 16.0 after 2m01s, 64 kills, peak DPS 1,714, 26 parts kept, 10 salvaged, 494 cuts
+  [2026-11-17 09:18:19]   2h10m  TARGET    junk_bazaar: line
+  [2026-11-17 09:18:19]   2h10m  REFINE    reforge to smoulder -> Mutated Hellmouth Spark T3 q3 smoulder set:hellmouth [+9% fuel regen, +25% tank capacity] #783
+  [2026-11-17 09:18:19]   2h10m  EIGHTBALL crafted for Hellmouth Fireball (MINE): Mutated Hellmouth Spark re-forged
+  [2026-11-17 09:18:19]   2h10m  EIGHTBALL run 37 at junk_bazaar: Hellmouth Fireball (MINE) for You: lane parts at t4: 3 of 6 (featuring fuel line) (bought the line pick) (starts at threat 9: this build lasts to about threat 15 here)
+  [2026-11-17 09:18:19]   2h10m  RUN       prepared run 37: smoker loaded with 0 cuts, 12672 raw / 0 sauced / 0 on the counter
+  [2026-11-17 09:21:49]   2h13m  RUN       run 37 at junk_bazaar: died at threat 15.9 after 3m27s, 121 kills, peak DPS 1,714, 39 parts kept, 0 salvaged, 774 cuts
+  [2026-11-17 09:22:03]   2h14m  EIGHTBALL run 38 at junk_bazaar: Hellmouth Fireball (MINE) for You: lane parts at t4: 3 of 6 (featuring fuel line) (starts at threat 8: this build lasts to about threat 14 here)
+  [2026-11-17 09:22:03]   2h14m  RUN       prepared run 38: smoker loaded with 0 cuts, 12672 raw / 0 sauced / 0 on the counter
+  [2026-11-17 09:23:06]   2h15m  LOOT      scrapped Scavenged Sock Filter T0 q1 #839: SCRAP: anything (UPGRADES)
+  [2026-11-17 09:23:06]   2h15m  LOOT      scrapped Scavenged Ember Plug T1 q1 smoulder #840: SCRAP: anything (UPGRADES)
+  [2026-11-17 09:23:06]   2h15m  LOOT      scrapped Scavenged Lazy Susan T1 q1 carousel #842: SCRAP: anything (UPGRADES)
+  [2026-11-17 09:23:06]   2h15m  LOOT      scrapped Scavenged Garden Hose T0 q1 #843: SCRAP: anything (UPGRADES)
+  [2026-11-17 09:23:06]   2h15m  LOOT      scrapped Scavenged Garden Hose T0 q1 #845: SCRAP: anything (UPGRADES)
+  [2026-11-17 09:23:06]   2h15m  LOOT      scrapped Tuned Drip Tube T1 q2 capillary [+31% stack damage above 50% heat] #846: SCRAP: anything (UPGRADES)
+  [2026-11-17 09:23:06]   2h15m  CREW      Flicker back from junk_bazaar T2 (15m): clean, 69 of 69 planned kills (odds were 90%): 69 kills: 113 raw cuts, 3 parts kept (1 set piece), 6 scrapped by the loot filter, 23 Scrap Metal, 50 Mutant Bits, 2 Chemicals, 22 ingredients
+  [2026-11-17 09:23:06]   2h15m  LOOT      scrapped Scavenged Coffee Filter T1 q1 distiller #848: SCRAP: anything (UPGRADES)
+  [2026-11-17 09:23:06]   2h15m  LOOT      scrapped Mutated Garden Hose T0 q3 [+9% fuel regen, +9% burn duration] #850: SCRAP: anything (UPGRADES)
+  [2026-11-17 09:23:06]   2h15m  CREW      Pickles back from junk_bazaar T2 (15m): WENT WRONG, resting, 37 of 69 planned kills (odds were 90%): 37 kills: 60 raw cuts, 2 parts kept (2 set pieces), 2 scrapped by the loot filter, 14 Scrap Metal, 33 Mutant Bits, 5 ingredients
+  [2026-11-17 09:23:06]   2h15m  LOOT      scrapped Tuned Garden Hose T0 q2 [-9% heat and +9% cooling] #853: SCRAP: anything (UPGRADES)
+  [2026-11-17 09:23:06]   2h15m  LOOT      scrapped Tuned Vent Collar T1 q2 vent [-19% heat and +19% cooling] #854: SCRAP: anything (UPGRADES)
+  [2026-11-17 09:23:06]   2h15m  LOOT      scrapped Scavenged Drip Tube T1 q1 capillary #855: SCRAP: anything (UPGRADES)
+  [2026-11-17 09:23:06]   2h15m  LOOT      scrapped Scavenged Duct-Tape Grip T0 q1 #856: SCRAP: anything (UPGRADES)
+  [2026-11-17 09:23:06]   2h15m  CREW      Gristle back from junk_bazaar T2 (15m): clean, 69 of 69 planned kills (odds were 90%): 69 kills: 109 raw cuts, 1 part kept (1 set piece), 4 scrapped by the loot filter, 2 Scrap Metal, 79 Mutant Bits, 2 Chemicals, 18 ingredients
+  [2026-11-17 09:23:11]   2h15m  CREW      Flicker sent: junk_bazaar T2 for 15m; holds 4.0, odds 90%, ~69 kills (eldritch, , training 0)
+  [2026-11-17 09:23:11]   2h15m  CREW      Gristle sent: junk_bazaar T2 for 15m; holds 4.0, odds 90%, ~69 kills (hoarder, , training 0)
+  [2026-11-17 09:23:11]   2h15m  EIGHTBALL sent Flicker to junk_bazaar (helping the 8-Ball: Hellmouth Fireball (MINE) for You: lane parts at t4: 3 of 6 (featuring fuel line)); Gristle to junk_bazaar (helping the 8-Ball: Hellmouth Fireball (MINE) for You: lane parts at t4: 3 of 6 (featuring fuel line)) for 15m
+  [2026-11-17 09:24:00]   2h15m  LOOT      scrapped Scavenged Coiled Hose T1 q1 spool #833: SCRAP: anything (UPGRADES)
+  [2026-11-17 09:24:00]   2h15m  LOOT      scrapped Scavenged Coiled Hose T1 q1 spool #834: SCRAP: anything (UPGRADES)
+  [2026-11-17 09:24:00]   2h15m  LOOT      scrapped Mutated Coiled Hose T1 q3 spool [+27% stack damage above 50% heat, -12% heat and +12% cooling] #835: SCRAP: anything (UPGRADES)
+  [2026-11-17 09:24:00]   2h15m  LOOT      scrapped Tuned Stoker's Rod T2 q2 stoker [+4% reaction power] #838: SCRAP: anything (UPGRADES)
+  [2026-11-17 09:24:00]   2h15m  LOOT      scrapped Scavenged Bellows Spark T3 q1 stoker #858: SCRAP: anything (UPGRADES)
+  [2026-11-17 09:24:00]   2h15m  LOOT      scrapped Tuned Air Tank T2 q2 accumulator [+6% stack damage] #859: SCRAP: anything (UPGRADES)
+  [2026-11-17 09:24:00]   2h15m  LOOT      scrapped Tuned Drip Tube T1 q2 capillary [+3% reaction power] #862: SCRAP: anything (UPGRADES)
+  [2026-11-17 09:24:00]   2h15m  LOOT      scrapped Tuned IV Line T2 q2 capillary [-12% heat and +12% cooling] #864: SCRAP: anything (UPGRADES)
+  [2026-11-17 09:24:00]   2h15m  LOOT      scrapped Tuned Distiller T3 q2 distiller [+16% tank capacity] #867: SCRAP: anything (UPGRADES)
+  [2026-11-17 09:24:00]   2h15m  LOCK      1 new part(s) for the orders
+  [2026-11-17 09:24:00]   2h15m  LOCK      the 8-Ball let go of 1 part(s) no order needs any more
+  [2026-11-17 09:24:00]   2h15m  RUN       run 38 at junk_bazaar: extracted at threat 11.8 after 1m54s, 67 kills, peak DPS 1,714, 20 parts kept, 9 salvaged, 278 cuts
+  [2026-11-17 09:24:15]   2h16m  REFINE    reforge to saddle -> Mutated Hellmouth Ribcage T3 q3 saddle set:hellmouth [-15% heat and +15% cooling, +26% tank capacity] locked #787
+  [2026-11-17 09:24:15]   2h16m  EIGHTBALL crafted for Hellmouth Fireball (MINE): Mutated Hellmouth Ribcage re-forged
+  [2026-11-17 09:24:15]   2h16m  EQUIP     the 8-Ball's order (Hellmouth Fireball (MINE) for you): Mutated Slow Cooker Spout, Mutated Hellmouth Ribcage
+  [2026-11-17 09:24:15]   2h16m  EIGHTBALL run 39 at junk_bazaar: Hellmouth Fireball (MINE) for You: lane parts at t4: 3 of 6 (featuring fuel line) (starts at threat 4: this build lasts to about threat 10 here)
+  [2026-11-17 09:24:15]   2h16m  RUN       prepared run 39: smoker loaded with 0 cuts, 13332 raw / 0 sauced / 0 on the counter
+  [2026-11-17 09:25:55]   2h17m  ECON      Sprinkles 108, sales 0, stash 331, best 16, mats { "bits": 450.0, "chem": 450.0, "scrap": 380.0 }, shards 0, mutagen 0, meat 13332/0/0/0, stills [["fuel_lard", 1.0, 0.0]]
+  [2026-11-17 09:28:08]   2h20m  LOOT      scrapped Scavenged Air Tank T2 q1 accumulator #869: SCRAP: anything (UPGRADES)
+  [2026-11-17 09:28:08]   2h20m  LOOT      scrapped Scavenged Pin Jet T1 q1 lance #871: SCRAP: anything (UPGRADES)
+  [2026-11-17 09:28:08]   2h20m  LOOT      scrapped Mutated Flash Cap T1 q3 flash [+12% stack damage, +32% tank capacity] #872: SCRAP: anything (UPGRADES)
+  [2026-11-17 09:28:08]   2h20m  LOOT      scrapped Scavenged Storm Drain Line T2 q1 gusher #873: SCRAP: anything (UPGRADES)
+  [2026-11-17 09:28:08]   2h20m  LOOT      scrapped Scavenged Needle Jet T2 q1 lance #874: SCRAP: anything (UPGRADES)
+  [2026-11-17 09:28:08]   2h20m  LOOT      scrapped Scavenged Bucket Bloom T2 q1 bloom #875: SCRAP: anything (UPGRADES)
+  [2026-11-17 09:28:08]   2h20m  LOOT      scrapped Scavenged Lazy Susan T1 q1 carousel #876: SCRAP: anything (UPGRADES)
+  [2026-11-17 09:28:08]   2h20m  LOOT      scrapped Tuned Bike Booster T1 q2 booster [-7% heat and +7% cooling] #878: SCRAP: anything (UPGRADES)
+  [2026-11-17 09:28:08]   2h20m  LOOT      scrapped Scavenged IV Line T2 q1 capillary #879: SCRAP: anything (UPGRADES)
+  [2026-11-17 09:28:08]   2h20m  LOOT      scrapped Scavenged Car Booster T2 q1 booster #880: SCRAP: anything (UPGRADES)
+  [2026-11-17 09:28:08]   2h20m  LOOT      scrapped Scavenged IV Line T2 q1 capillary #883: SCRAP: anything (UPGRADES)
+  [2026-11-17 09:28:08]   2h20m  LOOT      scrapped Tuned Drip Tube T1 q2 capillary [+12% burn duration] #884: SCRAP: anything (UPGRADES)
+  [2026-11-17 09:28:08]   2h20m  LOOT      scrapped Tuned Fat Hose T1 q2 gusher [+5% stack damage] #885: SCRAP: anything (UPGRADES)
+  [2026-11-17 09:28:08]   2h20m  LOOT      scrapped Scavenged Fat Hose T1 q1 gusher #886: SCRAP: anything (UPGRADES)
+  [2026-11-17 09:28:08]   2h20m  LOOT      scrapped Tuned IV Line T2 q2 capillary [+10% burn duration] #887: SCRAP: anything (UPGRADES)
+  [2026-11-17 09:28:08]   2h20m  LOOT      scrapped Tuned Truck Booster T3 q2 booster [+16% stack damage above 50% heat] #888: SCRAP: anything (UPGRADES)
+  [2026-11-17 09:28:08]   2h20m  LOOT      scrapped Scavenged Squeeze Bottle T1 q1 accumulator #889: SCRAP: anything (UPGRADES)
+  [2026-11-17 09:28:08]   2h20m  LOOT      scrapped Tuned Squeeze Bottle T1 q2 accumulator [-10% heat and +10% cooling] #890: SCRAP: anything (UPGRADES)
+  [2026-11-17 09:28:08]   2h20m  LOOT      scrapped Tuned Storm Drain Line T2 q2 gusher [+7% burn duration] #891: SCRAP: anything (UPGRADES)
+  [2026-11-17 09:28:08]   2h20m  LOOT      scrapped Tuned Siphon Bulb T2 q2 siphon [+12% fuel regen] #894: SCRAP: anything (UPGRADES)
+  [2026-11-17 09:28:08]   2h20m  LOOT      scrapped Scavenged Fan Spreader T2 q1 fan #895: SCRAP: anything (UPGRADES)
+  [2026-11-17 09:28:08]   2h20m  LOOT      scrapped Mutated Bed-Frame Rack T2 q3 rack [+8% burn duration, +25% stack damage above 50% heat] #896: SCRAP: anything (UPGRADES)
+  [2026-11-17 09:28:08]   2h20m  LOCK      the 8-Ball let go of 1 part(s) no order needs any more
+  [2026-11-17 09:28:08]   2h20m  EIGHTBALL goal paused: Hellmouth Fireball (MINE) for You (it asks for Malevolent parts, which drop past threat 21, and the last 2 runs ended under that)
+  [2026-11-17 09:28:08]   2h20m  RUN       run 39 at junk_bazaar: extracted at threat 11.7 after 3m51s, 135 kills, peak DPS 1,926, 28 parts kept, 22 salvaged, 424 cuts
+  [2026-11-17 09:28:23]   2h20m  MAP       destination: rust_flats
+  [2026-11-17 09:28:23]   2h20m  EIGHTBALL run 40 at rust_flats: every goal is waiting (see the list), so Rust Barons has the lowest reputation (0, level 0) (starts at threat 3)
+  [2026-11-17 09:28:23]   2h20m  RUN       prepared run 40: smoker loaded with 0 cuts, 13856 raw / 0 sauced / 0 on the counter
+  [2026-11-17 09:32:42]   2h24m  LOOT      scrapped Scavenged Siphon Tube T1 q1 siphon #897: SCRAP: anything (UPGRADES)
+  [2026-11-17 09:32:42]   2h24m  LOOT      scrapped Tuned Squeeze Bottle T1 q2 accumulator [+25% tank capacity] #898: SCRAP: anything (UPGRADES)
+  [2026-11-17 09:32:42]   2h24m  LOOT      scrapped Tuned Acid Catalyst T2 q2 catalyst [+7% flow] #899: SCRAP: anything (UPGRADES)
+  [2026-11-17 09:32:42]   2h24m  LOOT      scrapped Scavenged Bike Booster T1 q1 booster #900: SCRAP: anything (UPGRADES)
+  [2026-11-17 09:32:42]   2h24m  LOOT      scrapped Scavenged Vent Collar T1 q1 vent #906: SCRAP: anything (UPGRADES)
+  [2026-11-17 09:32:42]   2h24m  LOOT      scrapped Scavenged Squeeze Bottle T1 q1 accumulator #907: SCRAP: anything (UPGRADES)
+  [2026-11-17 09:32:42]   2h24m  LOOT      scrapped Scavenged Air Tank T2 q1 accumulator #908: SCRAP: anything (UPGRADES)
+  [2026-11-17 09:32:42]   2h24m  LOOT      scrapped Scavenged Pin Jet T1 q1 lance #909: SCRAP: anything (UPGRADES)
+  [2026-11-17 09:32:42]   2h24m  LOOT      scrapped Scavenged Acid Catalyst T2 q1 catalyst #911: SCRAP: anything (UPGRADES)
+  [2026-11-17 09:32:42]   2h24m  LOOT      scrapped Tuned Siphon Bulb T2 q2 siphon [+23% stack damage above 50% heat] #914: SCRAP: anything (UPGRADES)
+  [2026-11-17 09:32:42]   2h24m  LOOT      scrapped Mutated Flash Cap T1 q3 flash [+9% reaction power, +9% flow] #920: SCRAP: anything (UPGRADES)
+  [2026-11-17 09:32:42]   2h24m  LOOT      scrapped Scavenged Car Booster T2 q1 booster #922: SCRAP: anything (UPGRADES)
+  [2026-11-17 09:32:42]   2h24m  LOOT      scrapped Scavenged Flat Spreader T1 q1 fan #923: SCRAP: anything (UPGRADES)
+  [2026-11-17 09:32:42]   2h24m  LOOT      scrapped Scavenged Squeeze Bottle T1 q1 accumulator #924: SCRAP: anything (UPGRADES)
+  [2026-11-17 09:32:42]   2h24m  LOOT      scrapped Scavenged Saddle Drum T2 q1 saddle #925: SCRAP: anything (UPGRADES)
+  [2026-11-17 09:32:42]   2h24m  LOOT      scrapped Scavenged Scaffold Rack T3 q1 rack #926: SCRAP: anything (UPGRADES)
+  [2026-11-17 09:32:42]   2h24m  LOOT      scrapped Tuned Air Tank T2 q2 accumulator [+9% burn duration] #927: SCRAP: anything (UPGRADES)
+  [2026-11-17 09:32:42]   2h24m  LOOT      scrapped Scavenged Saddle Keg T3 q1 saddle #929: SCRAP: anything (UPGRADES)
+  [2026-11-17 09:32:42]   2h24m  LOOT      scrapped Tuned Air Tank T2 q2 accumulator [-11% heat and +11% cooling] #930: SCRAP: anything (UPGRADES)
+  [2026-11-17 09:32:42]   2h24m  LOOT      scrapped Scavenged Pipe Rack T1 q1 rack #931: SCRAP: anything (UPGRADES)
+  [2026-11-17 09:32:42]   2h24m  LOOT      scrapped Scavenged Siphon Tube T1 q1 siphon #932: SCRAP: anything (UPGRADES)
+  [2026-11-17 09:32:42]   2h24m  RUN       run 40 at rust_flats: extracted at threat 11.6 after 4m16s, 141 kills, peak DPS 1,926, 37 parts kept, 21 salvaged, 431 cuts
+  [2026-11-17 09:32:56]   2h24m  MAP       destination: sewer_delta
+  [2026-11-17 09:32:56]   2h24m  EIGHTBALL run 41 at sewer_delta: every goal is waiting (see the list), so Sewer Kings has the lowest reputation (0, level 0)
+  [2026-11-17 09:32:56]   2h24m  RUN       prepared run 41: smoker loaded with 0 cuts, 14387 raw / 0 sauced / 0 on the counter
+  [2026-11-17 09:33:09]   2h25m  CREW      Pickles sent: sewer_delta T2 for 15m; holds 4.0, odds 90%, ~69 kills (tuxedo, , training 0)
+  [2026-11-17 09:33:09]   2h25m  EIGHTBALL sent Pickles to sewer_delta (Sewer Kings has the lowest reputation (0, level 0)) for 15m
+  [2026-11-17 09:35:57]   2h27m  ECON      Sprinkles 935, sales 0, stash 353, best 16, mats { "bits": 450.0, "chem": 450.0, "scrap": 450.0 }, shards 0, mutagen 0, meat 14387/0/0/0, stills [["fuel_lard", 1.0, 0.0]]
+  [2026-11-17 09:38:11]   2h30m  LOOT      scrapped Scavenged Pipe Rack T1 q1 rack #967: SCRAP: anything (UPGRADES)
+  [2026-11-17 09:38:11]   2h30m  LOOT      scrapped Tuned Ember Plug T1 q2 smoulder [+5% reaction power] #968: SCRAP: anything (UPGRADES)
+  [2026-11-17 09:38:11]   2h30m  LOOT      scrapped Scavenged Coiled Hose T1 q1 spool #969: SCRAP: anything (UPGRADES)
+  [2026-11-17 09:38:11]   2h30m  LOOT      scrapped Scavenged Poker T1 q1 stoker #970: SCRAP: anything (UPGRADES)
+  [2026-11-17 09:38:11]   2h30m  LOOT      scrapped Scavenged Coiled Hose T1 q1 spool #971: SCRAP: anything (UPGRADES)
+  [2026-11-17 09:38:11]   2h30m  LOOT      scrapped Mutated Flash Cap T1 q3 flash [+5% flow, +7% burn duration] #974: SCRAP: anything (UPGRADES)
+  [2026-11-17 09:38:11]   2h30m  CREW      Flicker back from junk_bazaar T2 (15m): clean, 69 of 69 planned kills (odds were 90%): 69 kills: 110 raw cuts, 2 parts kept (2 set pieces), 6 scrapped by the loot filter, 6 Scrap Metal, 76 Mutant Bits, 2 Chemicals, 18 ingredients
+  [2026-11-17 09:38:11]   2h30m  LOOT      scrapped Mutated Vent Collar T1 q3 vent [+15% fuel regen, +15% burn duration] #975: SCRAP: anything (UPGRADES)
+  [2026-11-17 09:38:11]   2h30m  LOOT      scrapped Scavenged Drip Tube T1 q1 capillary #976: SCRAP: anything (UPGRADES)
+  [2026-11-17 09:38:11]   2h30m  CREW      Gristle back from junk_bazaar T2 (15m): clean, 69 of 69 planned kills (odds were 90%): 69 kills: 101 raw cuts, 2 scrapped by the loot filter, 3 Scrap Metal, 67 Mutant Bits, 1 Chemicals, 21 ingredients
+  [2026-11-17 09:38:14]   2h30m  CREW      Flicker sent: sewer_delta T2 for 15m; holds 4.0, odds 90%, ~69 kills (eldritch, , training 0)
+  [2026-11-17 09:38:14]   2h30m  CREW      Gristle sent: sewer_delta T2 for 15m; holds 4.0, odds 90%, ~69 kills (hoarder, , training 0)
+  [2026-11-17 09:38:14]   2h30m  EIGHTBALL sent Flicker to sewer_delta (Sewer Kings has the lowest reputation (0, level 0)); Gristle to sewer_delta (Sewer Kings has the lowest reputation (0, level 0)) for 15m
+  [2026-11-17 09:41:20]   2h33m  LOOT      scrapped Scavenged Pipe Rack T1 q1 rack #935: SCRAP: anything (UPGRADES)
+  [2026-11-17 09:41:20]   2h33m  LOOT      scrapped Mutated Oven Mitt Wrap T1 q3 insulated [+6% flow, +9% reaction power] #936: SCRAP: anything (UPGRADES)
+  [2026-11-17 09:41:20]   2h33m  LOOT      scrapped Scavenged Coffee Filter T1 q1 distiller #938: SCRAP: anything (UPGRADES)
+  [2026-11-17 09:41:20]   2h33m  LOOT      scrapped Scavenged Ember Plug T1 q1 smoulder #940: SCRAP: anything (UPGRADES)
+  [2026-11-17 09:41:20]   2h33m  LOOT      scrapped Scavenged Pipe Rack T1 q1 rack #941: SCRAP: anything (UPGRADES)
+  [2026-11-17 09:41:20]   2h33m  LOOT      scrapped Tuned Saddle Can T1 q2 saddle [+8% stack damage] #942: SCRAP: anything (UPGRADES)
+  [2026-11-17 09:41:20]   2h33m  LOOT      scrapped Tuned Still Coil T2 q2 distiller [+25% fuel regen] #943: SCRAP: anything (UPGRADES)
+  [2026-11-17 09:41:20]   2h33m  LOOT      scrapped Tuned Acid Catalyst T2 q2 catalyst [-8% heat and +8% cooling] #944: SCRAP: anything (UPGRADES)
+  [2026-11-17 09:41:20]   2h33m  LOOT      scrapped Mutated Ember Plug T1 q3 smoulder [+16% burn duration, +13% tank capacity] #945: SCRAP: anything (UPGRADES)
+  [2026-11-17 09:41:20]   2h33m  LOOT      scrapped Scavenged Bucket Bloom T2 q1 bloom #946: SCRAP: anything (UPGRADES)
+  [2026-11-17 09:41:20]   2h33m  LOOT      scrapped Scavenged Acid Catalyst T2 q1 catalyst #947: SCRAP: anything (UPGRADES)
+  [2026-11-17 09:41:20]   2h33m  LOOT      scrapped Scavenged Window Screen T1 q1 mesh #948: SCRAP: anything (UPGRADES)
+  [2026-11-17 09:41:20]   2h33m  LOOT      scrapped Scavenged Fin Wrap T1 q1 heatsink #950: SCRAP: anything (UPGRADES)
+  [2026-11-17 09:41:20]   2h33m  LOOT      scrapped Scavenged Still Coil T2 q1 distiller #951: SCRAP: anything (UPGRADES)
+  [2026-11-17 09:41:20]   2h33m  LOOT      scrapped Scavenged Heatsink Sleeve T2 q1 heatsink #952: SCRAP: anything (UPGRADES)
+  [2026-11-17 09:41:20]   2h33m  LOOT      scrapped Tuned Rust Catalyst T1 q2 catalyst [+8% stack damage] #953: SCRAP: anything (UPGRADES)
+  [2026-11-17 09:41:20]   2h33m  LOOT      scrapped Scavenged Heatsink Sleeve T2 q1 heatsink #956: SCRAP: anything (UPGRADES)
+  [2026-11-17 09:41:20]   2h33m  LOOT      scrapped Tuned Acid Catalyst T2 q2 catalyst [-8% heat and +8% cooling] #958: SCRAP: anything (UPGRADES)
+  [2026-11-17 09:41:20]   2h33m  LOOT      scrapped Scavenged Coiled Hose T1 q1 spool #961: SCRAP: anything (UPGRADES)
+  [2026-11-17 09:41:20]   2h33m  LOOT      scrapped Mutated Flashbulb T2 q3 flash [+7% flow, +10% stack damage] #963: SCRAP: anything (UPGRADES)
+  [2026-11-17 09:41:20]   2h33m  LOOT      scrapped Scavenged Etching Catalyst T3 q1 catalyst #964: SCRAP: anything (UPGRADES)
+  [2026-11-17 09:41:20]   2h33m  LOOT      scrapped Tuned Acid Catalyst T2 q2 catalyst [+5% stack damage] #965: SCRAP: anything (UPGRADES)
+  [2026-11-17 09:41:20]   2h33m  LOOT      scrapped Tuned Carousel Rig T3 q2 carousel [+9% burn duration] #966: SCRAP: anything (UPGRADES)
+  [2026-11-17 09:41:20]   2h33m  LOOT      scrapped Scavenged Blowoff Cowl T3 q1 vent #977: SCRAP: anything (UPGRADES)
+  [2026-11-17 09:41:21]   2h33m  LOOT      scrapped Scavenged Carousel Rig T3 q1 carousel #978: SCRAP: anything (UPGRADES)
+  [2026-11-17 09:41:21]   2h33m  LOOT      scrapped Scavenged Horn Bloom T1 q1 bloom #979: SCRAP: anything (UPGRADES)
+  [2026-11-17 09:41:21]   2h33m  LOOT      scrapped Scavenged Flashbulb T2 q1 flash #981: SCRAP: anything (UPGRADES)
+  [2026-11-17 09:41:21]   2h33m  LOOT      scrapped Scavenged Spring Coil T2 q1 spool #985: SCRAP: anything (UPGRADES)
+  [2026-11-17 09:41:21]   2h33m  LOOT      scrapped Scavenged Etching Catalyst T3 q1 catalyst #987: SCRAP: anything (UPGRADES)
+  [2026-11-17 09:41:21]   2h33m  LOOT      scrapped Scavenged Flashbulb T2 q1 flash #988: SCRAP: anything (UPGRADES)
+  [2026-11-17 09:41:21]   2h33m  LOOT      scrapped Tuned Drip Tube T1 q2 capillary [+9% stack damage] #989: SCRAP: anything (UPGRADES)
+  [2026-11-17 09:41:21]   2h33m  LOOT      scrapped Scavenged Carousel Rig T3 q1 carousel #990: SCRAP: anything (UPGRADES)
+  [2026-11-17 09:41:21]   2h33m  LOOT      scrapped Scavenged Storm Drain Line T2 q1 gusher #991: SCRAP: anything (UPGRADES)
+  [2026-11-17 09:41:21]   2h33m  LOOT      scrapped Tuned Distiller T3 q2 distiller [+4% stack damage] #993: SCRAP: anything (UPGRADES)
+  [2026-11-17 09:41:21]   2h33m  LOOT      scrapped Scavenged Acid Catalyst T2 q1 catalyst #994: SCRAP: anything (UPGRADES)
+  [2026-11-17 09:41:21]   2h33m  LOOT      scrapped Tuned Needle Jet T2 q2 lance [+6% stack damage] #995: SCRAP: anything (UPGRADES)
+  [2026-11-17 09:41:21]   2h33m  LOOT      scrapped Mutated Grate Mesh T3 q3 mesh [+9% flow, +5% reaction power] #996: SCRAP: anything (UPGRADES)
+  [2026-11-17 09:41:21]   2h33m  LOOT      scrapped Scavenged Grate Mesh T3 q1 mesh #998: SCRAP: anything (UPGRADES)
+  [2026-11-17 09:41:21]   2h33m  LOOT      scrapped Tuned Acid Catalyst T2 q2 catalyst [+12% burn duration] #999: SCRAP: anything (UPGRADES)
+  [2026-11-17 09:41:21]   2h33m  LOOT      scrapped Scavenged Acid Catalyst T2 q1 catalyst #1000: SCRAP: anything (UPGRADES)
+  [2026-11-17 09:41:21]   2h33m  LOOT      scrapped Tuned Acid Catalyst T2 q2 catalyst [+7% reaction power] #1003: SCRAP: anything (UPGRADES)
+  [2026-11-17 09:41:21]   2h33m  LOOT      scrapped Mutated Distiller T3 q3 distiller [+8% reaction power, +24% tank capacity] #1004: SCRAP: anything (UPGRADES)
+  [2026-11-17 09:41:21]   2h33m  LOOT      scrapped Scavenged Still Coil T2 q1 distiller #1006: SCRAP: anything (UPGRADES)
+  [2026-11-17 09:41:21]   2h33m  LOOT      scrapped Scavenged Etching Catalyst T3 q1 catalyst #1007: SCRAP: anything (UPGRADES)
+  [2026-11-17 09:41:21]   2h33m  LOOT      scrapped Scavenged Sewer Grate T4 q1 mesh #1008: SCRAP: anything (UPGRADES)
+  [2026-11-17 09:41:21]   2h33m  LOOT      scrapped Scavenged Bucket Bloom T2 q1 bloom #1010: SCRAP: anything (UPGRADES)
+  [2026-11-17 09:41:21]   2h33m  LOOT      scrapped Tuned Exhaust Cowl T2 q2 vent [+7% flow] #1011: SCRAP: anything (UPGRADES)
+  [2026-11-17 09:41:21]   2h33m  LOOT      scrapped Tuned Bellows Spark T3 q2 stoker [+30% stack damage above 50% heat] #1012: SCRAP: anything (UPGRADES)
+  [2026-11-17 09:41:21]   2h33m  LOOT      scrapped Scavenged Accumulator T3 q1 accumulator #1013: SCRAP: anything (UPGRADES)
+  [2026-11-17 09:41:21]   2h33m  LOOT      scrapped Scavenged Bucket Bloom T2 q1 bloom #1015: SCRAP: anything (UPGRADES)
+  [2026-11-17 09:41:21]   2h33m  LOOT      scrapped Mutated Reflux Column T4 q3 distiller [+28% stack damage above 50% heat, +8% burn duration] #1016: SCRAP: anything (UPGRADES)
+  [2026-11-17 09:41:21]   2h33m  LOOT      scrapped Mutated Carousel Rig T3 q3 carousel [-7% heat and +7% cooling, +18% stack damage] #1017: SCRAP: anything (UPGRADES)
+  [2026-11-17 09:41:21]   2h33m  LOOT      scrapped Scavenged Distiller T3 q1 distiller #1018: SCRAP: anything (UPGRADES)
+  [2026-11-17 09:41:21]   2h33m  LOOT      scrapped Tuned Scaffold Rack T3 q2 rack [+9% burn duration] #1020: SCRAP: anything (UPGRADES)
+  [2026-11-17 09:41:21]   2h33m  LOOT      scrapped Mutated Sewer Grate T4 q3 mesh [+40% stack damage above 50% heat, -16% heat and +16% cooling] #1021: SCRAP: anything (UPGRADES)
+  [2026-11-17 09:41:21]   2h33m  LOOT      scrapped Tuned Bellows Spark T3 q2 stoker [+19% tank capacity] #1022: SCRAP: anything (UPGRADES)
+  [2026-11-17 09:41:21]   2h33m  RUN       run 41 at sewer_delta: extracted at threat 16.6 after 8m17s, 326 kills, peak DPS 1,926, 80 parts kept, 56 salvaged, 1388 cuts
+  [2026-11-17 09:41:35]   2h33m  MAP       destination: flesh_farms
+  [2026-11-17 09:41:35]   2h33m  EQUIP     the 8-Ball's order (Hellmouth Fireball (MINE) for you): Tuned Glacier Bell
+  [2026-11-17 09:41:35]   2h33m  EIGHTBALL run 42 at flesh_farms: every goal is waiting (see the list), so Meat Ranchers has the lowest reputation (0, level 0)
+  [2026-11-17 09:41:35]   2h33m  RUN       prepared run 42: smoker loaded with 0 cuts, 16086 raw / 0 sauced / 0 on the counter
+  [2026-11-17 09:46:03]   2h37m  ECON      Sprinkles 3,004, sales 0, stash 379, best 16, mats { "bits": 450.0, "chem": 450.0, "scrap": 450.0 }, shards 0, mutagen 0, meat 16186/0/0/0, stills [["fuel_lard", 1.0, 0.0]]
+  [2026-11-17 09:48:10]   2h40m  LOOT      scrapped Tuned Horn Bloom T1 q2 bloom [+24% stack damage above 50% heat] #1077: SCRAP: anything (UPGRADES)
+  [2026-11-17 09:48:10]   2h40m  LOOT      scrapped Mutated Coffee Filter T1 q3 distiller [+9% flow, +8% stack damage] #1080: SCRAP: anything (UPGRADES)
+  [2026-11-17 09:48:10]   2h40m  LOCK      the 8-Ball let go of 1 part(s) no order needs any more
+  [2026-11-17 09:48:10]   2h40m  CREW      Pickles back from sewer_delta T2 (15m): clean, 69 of 69 planned kills (odds were 90%): 69 kills: 103 raw cuts, 2 parts kept (2 set pieces), 2 scrapped by the loot filter, 89 Mutant Bits, 2 Chemicals, 21 ingredients
+  [2026-11-17 09:48:11]   2h40m  CREW      Pickles sent: junk_bazaar T2 for 15m; holds 4.0, odds 90%, ~69 kills (tuxedo, , training 0)
+  [2026-11-17 09:48:11]   2h40m  EIGHTBALL sent Pickles to junk_bazaar (helping the 8-Ball: Hellmouth Fireball (MINE) for You: lane parts at t4: 4 of 6 (featuring fuel line)) for 15m
+  [2026-11-17 09:48:44]   2h40m  LOOT      scrapped Scavenged Pipe Rack T1 q1 rack #1024: SCRAP: anything (UPGRADES)
+  [2026-11-17 09:48:44]   2h40m  LOOT      scrapped Scavenged Rusty Bell T0 q1 #1026: SCRAP: anything (UPGRADES)
+  [2026-11-17 09:48:44]   2h40m  LOOT      scrapped Scavenged Spark Plug T0 q1 #1029: SCRAP: anything (UPGRADES)
+  [2026-11-17 09:48:44]   2h40m  LOOT      scrapped Scavenged Poker T1 q1 stoker #1030: SCRAP: anything (UPGRADES)
+  [2026-11-17 09:48:44]   2h40m  LOOT      scrapped Scavenged Saddle Drum T2 q1 saddle #1033: SCRAP: anything (UPGRADES)
+  [2026-11-17 09:48:44]   2h40m  LOOT      scrapped Tuned Squeeze Bottle T1 q2 accumulator [+4% stack damage] #1035: SCRAP: anything (UPGRADES)
+  [2026-11-17 09:48:44]   2h40m  LOOT      scrapped Scavenged Saddle Can T1 q1 saddle #1037: SCRAP: anything (UPGRADES)
+  [2026-11-17 09:48:44]   2h40m  LOOT      scrapped Scavenged Asbestos Sleeve T2 q1 insulated #1038: SCRAP: anything (UPGRADES)
+  [2026-11-17 09:48:44]   2h40m  LOOT      scrapped Scavenged Horn Bloom T1 q1 bloom #1039: SCRAP: anything (UPGRADES)
+  [2026-11-17 09:48:44]   2h40m  LOOT      scrapped Scavenged Storm Drain Line T2 q1 gusher #1041: SCRAP: anything (UPGRADES)
+  [2026-11-17 09:48:44]   2h40m  LOOT      scrapped Scavenged Rust Catalyst T1 q1 catalyst #1042: SCRAP: anything (UPGRADES)
+  [2026-11-17 09:48:44]   2h40m  LOOT      scrapped Mutated Fin Wrap T1 q3 heatsink [+15% fuel regen, +8% reaction power] #1044: SCRAP: anything (UPGRADES)
+  [2026-11-17 09:48:44]   2h40m  LOOT      scrapped Tuned Exhaust Cowl T2 q2 vent [+9% burn duration] #1045: SCRAP: anything (UPGRADES)
+  [2026-11-17 09:48:44]   2h40m  LOOT      scrapped Scavenged Flash Cap T1 q1 flash #1046: SCRAP: anything (UPGRADES)
+  [2026-11-17 09:48:44]   2h40m  LOOT      scrapped Tuned Bucket Bloom T2 q2 bloom [+7% flow] #1047: SCRAP: anything (UPGRADES)
+  [2026-11-17 09:48:44]   2h40m  LOOT      scrapped Scavenged Stoker's Rod T2 q1 stoker #1048: SCRAP: anything (UPGRADES)
+  [2026-11-17 09:48:44]   2h40m  LOOT      scrapped Tuned Bucket Bloom T2 q2 bloom [+8% burn duration] #1050: SCRAP: anything (UPGRADES)
+  [2026-11-17 09:48:44]   2h40m  LOOT      scrapped Tuned Needle Jet T2 q2 lance [+12% reaction power] #1051: SCRAP: anything (UPGRADES)
+  [2026-11-17 09:48:44]   2h40m  LOOT      scrapped Tuned Coffee Filter T1 q2 distiller [+4% stack damage] #1052: SCRAP: anything (UPGRADES)
+  [2026-11-17 09:48:44]   2h40m  LOOT      scrapped Tuned Bucket Bloom T2 q2 bloom [+5% burn duration] #1053: SCRAP: anything (UPGRADES)
+  [2026-11-17 09:48:44]   2h40m  LOOT      scrapped Tuned Pin Jet T1 q2 lance [+4% reaction power] #1054: SCRAP: anything (UPGRADES)
+  [2026-11-17 09:48:44]   2h40m  LOOT      scrapped Scavenged Still Coil T2 q1 distiller #1055: SCRAP: anything (UPGRADES)
+  [2026-11-17 09:48:44]   2h40m  LOOT      scrapped Scavenged Wide Fan T3 q1 fan #1056: SCRAP: anything (UPGRADES)
+  [2026-11-17 09:48:44]   2h40m  LOOT      scrapped Tuned Lance Tip T3 q2 lance [+8% burn duration] #1057: SCRAP: anything (UPGRADES)
+  [2026-11-17 09:48:44]   2h40m  LOOT      scrapped Scavenged Saddle Drum T2 q1 saddle #1058: SCRAP: anything (UPGRADES)
+  [2026-11-17 09:48:44]   2h40m  LOOT      scrapped Tuned Exhaust Cowl T2 q2 vent [+12% fuel regen] #1060: SCRAP: anything (UPGRADES)
+  [2026-11-17 09:48:44]   2h40m  LOOT      scrapped Scavenged Fan Spreader T2 q1 fan #1062: SCRAP: anything (UPGRADES)
+  [2026-11-17 09:48:44]   2h40m  LOOT      scrapped Tuned Ember Plug T1 q2 smoulder [+24% tank capacity] #1064: SCRAP: anything (UPGRADES)
+  [2026-11-17 09:48:44]   2h40m  LOOT      scrapped Scavenged Heatsink Sleeve T2 q1 heatsink #1066: SCRAP: anything (UPGRADES)
+  [2026-11-17 09:48:44]   2h40m  LOOT      scrapped Tuned Poker T1 q2 stoker [+5% flow] #1067: SCRAP: anything (UPGRADES)
+  [2026-11-17 09:48:44]   2h40m  LOOT      scrapped Mutated Scaffold Rack T3 q3 rack [+27% tank capacity, -7% heat and +7% cooling] #1068: SCRAP: anything (UPGRADES)
+  [2026-11-17 09:48:44]   2h40m  LOOT      scrapped Tuned Accumulator T3 q2 accumulator [+10% fuel regen] #1069: SCRAP: anything (UPGRADES)
+  [2026-11-17 09:48:44]   2h40m  LOOT      scrapped Scavenged Fan Spreader T2 q1 fan #1070: SCRAP: anything (UPGRADES)
+  [2026-11-17 09:48:44]   2h40m  LOOT      scrapped Scavenged Lance Tip T3 q1 lance #1073: SCRAP: anything (UPGRADES)
+  [2026-11-17 09:48:44]   2h40m  LOOT      scrapped Scavenged Still Coil T2 q1 distiller #1074: SCRAP: anything (UPGRADES)
+  [2026-11-17 09:48:44]   2h40m  LOOT      scrapped Scavenged Heatsink Sleeve T2 q1 heatsink #1075: SCRAP: anything (UPGRADES)
+  [2026-11-17 09:48:44]   2h40m  LOOT      scrapped Scavenged Shower Bloom T3 q1 bloom #1076: SCRAP: anything (UPGRADES)
+  [2026-11-17 09:48:44]   2h40m  LOOT      scrapped Mutated Exhaust Cowl T2 q3 vent [-12% heat and +12% cooling, +16% fuel regen] #1082: SCRAP: anything (UPGRADES)
+  [2026-11-17 09:48:44]   2h40m  LOOT      scrapped Scavenged Siphon Loop T3 q1 siphon #1083: SCRAP: anything (UPGRADES)
+  [2026-11-17 09:48:44]   2h40m  LOOT      scrapped Tuned Truck Booster T3 q2 booster [+14% stack damage] #1086: SCRAP: anything (UPGRADES)
+  [2026-11-17 09:48:44]   2h40m  LOOT      scrapped Tuned Wide Fan T3 q2 fan [+8% fuel regen] #1087: SCRAP: anything (UPGRADES)
+  [2026-11-17 09:48:44]   2h40m  REFINE    mutate -> Mutated Hellmouth Spark T3 q3 smoulder set:hellmouth [-11% heat and +11% cooling, +5% stack damage] *overkill locked #640
+  [2026-11-17 09:48:44]   2h40m  EIGHTBALL crafted for Hellmouth Fireball (MINE): Mutated Hellmouth Spark given a behavior (Overkill)
+  [2026-11-17 09:48:44]   2h40m  RUN       run 42 at flesh_farms: extracted at threat 14.2 after 7m06s, 256 kills, peak DPS 1,794, 61 parts kept, 41 salvaged, 928 cuts
+  [2026-11-17 09:48:59]   2h40m  MAP       destination: junk_bazaar
+  [2026-11-17 09:48:59]   2h40m  REFINE    mutate -> Mutated Hellmouth Spark T3 q3 smoulder set:hellmouth [-11% heat and +11% cooling, +5% stack damage] *anvil locked #640
+  [2026-11-17 09:48:59]   2h40m  EIGHTBALL crafted for Hellmouth Fireball (MINE): Mutated Hellmouth Spark given a behavior (Anvil)
+  [2026-11-17 09:48:59]   2h40m  EIGHTBALL run 43 at junk_bazaar: Hellmouth Fireball (MINE) for You: lane parts at t4: 4 of 6 (featuring fuel line) (starts at threat 13)
+  [2026-11-17 09:48:59]   2h40m  RUN       prepared run 43: smoker loaded with 0 cuts, 17317 raw / 0 sauced / 0 on the counter
+  [2026-11-17 09:50:20]   2h42m  RUN       run 43 at junk_bazaar: died at threat 15.6 after 1m19s, 29 kills, peak DPS 1,794, 11 parts kept, 0 salvaged, 246 cuts
+  [2026-11-17 09:50:35]   2h42m  EIGHTBALL run 44 at junk_bazaar: Hellmouth Fireball (MINE) for You: lane parts at t4: 4 of 6 (featuring fuel line) (starts at threat 8: this build lasts to about threat 14 here)
+  [2026-11-17 09:50:35]   2h42m  RUN       prepared run 44: smoker loaded with 0 cuts, 17317 raw / 0 sauced / 0 on the counter
+  [2026-11-17 09:52:19]   2h44m  LOOT      scrapped Tuned Spring Coil T2 q2 spool [+5% flow] #1100: SCRAP: anything (UPGRADES)
+  [2026-11-17 09:52:19]   2h44m  LOOT      scrapped Scavenged IV Line T2 q1 capillary #1101: SCRAP: anything (UPGRADES)
+  [2026-11-17 09:52:19]   2h44m  LOOT      scrapped Tuned Fat Hose T1 q2 gusher [+12% burn duration] #1103: SCRAP: anything (UPGRADES)
+  [2026-11-17 09:52:19]   2h44m  LOOT      scrapped Scavenged Oven Mitt Wrap T1 q1 insulated #1104: SCRAP: anything (UPGRADES)
+  [2026-11-17 09:52:19]   2h44m  LOOT      scrapped Tuned Coiled Hose T1 q2 spool [+14% stack damage above 50% heat] #1105: SCRAP: anything (UPGRADES)
+  [2026-11-17 09:52:19]   2h44m  LOOT      scrapped Tuned Coiled Hose T1 q2 spool [-7% heat and +7% cooling] #1106: SCRAP: anything (UPGRADES)
+  [2026-11-17 09:52:19]   2h44m  LOOT      scrapped Tuned Squeeze Bottle T1 q2 accumulator [+22% stack damage above 50% heat] #1107: SCRAP: anything (UPGRADES)
+  [2026-11-17 09:52:19]   2h44m  LOOT      scrapped Scavenged Drip Tube T1 q1 capillary #1108: SCRAP: anything (UPGRADES)
+  [2026-11-17 09:52:19]   2h44m  LOOT      scrapped Scavenged Spring Coil T2 q1 spool #1109: SCRAP: anything (UPGRADES)
+  [2026-11-17 09:52:19]   2h44m  LOOT      scrapped Scavenged Siphon Bulb T2 q1 siphon #1110: SCRAP: anything (UPGRADES)
+  [2026-11-17 09:52:19]   2h44m  LOOT      scrapped Mutated Window Screen T1 q3 mesh [-15% heat and +15% cooling, +27% stack damage above 50% heat] #1111: SCRAP: anything (UPGRADES)
+  [2026-11-17 09:52:19]   2h44m  LOOT      scrapped Tuned Storm Drain Line T2 q2 gusher [+9% fuel regen] #1112: SCRAP: anything (UPGRADES)
+  [2026-11-17 09:52:19]   2h44m  LOOT      scrapped Tuned Saddle Keg T3 q2 saddle [+10% burn duration] #1115: SCRAP: anything (UPGRADES)
+  [2026-11-17 09:52:19]   2h44m  LOOT      scrapped Tuned Spring Coil T2 q2 spool [+13% burn duration] #1116: SCRAP: anything (UPGRADES)
+  [2026-11-17 09:52:19]   2h44m  LOOT      scrapped Tuned Exhaust Cowl T2 q2 vent [+28% stack damage above 50% heat] #1117: SCRAP: anything (UPGRADES)
+  [2026-11-17 09:52:19]   2h44m  LOOT      scrapped Tuned IV Line T2 q2 capillary [+4% reaction power] #1118: SCRAP: anything (UPGRADES)
+  [2026-11-17 09:52:19]   2h44m  LOOT      scrapped Tuned Storm Drain Line T2 q2 gusher [+49% stack damage above 50% heat] #1119: SCRAP: anything (UPGRADES)
+  [2026-11-17 09:52:19]   2h44m  LOOT      scrapped Scavenged Storm Drain Line T2 q1 gusher #1120: SCRAP: anything (UPGRADES)
+  [2026-11-17 09:52:19]   2h44m  LOOT      scrapped Scavenged Spring Coil T2 q1 spool #1121: SCRAP: anything (UPGRADES)
+  [2026-11-17 09:52:19]   2h44m  RUN       run 44 at junk_bazaar: extracted at threat 11.4 after 1m41s, 58 kills, peak DPS 1,794, 23 parts kept, 19 salvaged, 273 cuts
+  [2026-11-17 09:52:34]   2h44m  EIGHTBALL run 45 at junk_bazaar: Hellmouth Fireball (MINE) for You: lane parts at t4: 4 of 6 (featuring fuel line) (starts at threat 4: this build lasts to about threat 10 here)
+  [2026-11-17 09:52:34]   2h44m  RUN       prepared run 45: smoker loaded with 0 cuts, 17590 raw / 0 sauced / 0 on the counter
+  [2026-11-17 09:53:14]   2h45m  LOOT      scrapped Scavenged Oven Mitt Wrap T1 q1 insulated #1123: SCRAP: anything (UPGRADES)
+  [2026-11-17 09:53:14]   2h45m  LOOT      scrapped Tuned Rust Catalyst T1 q2 catalyst [+27% stack damage above 50% heat] #1124: SCRAP: anything (UPGRADES)
+  [2026-11-17 09:53:14]   2h45m  LOOT      scrapped Tuned Poker T1 q2 stoker [-9% heat and +9% cooling] #1126: SCRAP: anything (UPGRADES)
+  [2026-11-17 09:53:14]   2h45m  LOOT      scrapped Tuned Window Screen T1 q2 mesh [+7% reaction power] #1128: SCRAP: anything (UPGRADES)
+  [2026-11-17 09:53:14]   2h45m  CREW      Flicker back from sewer_delta T2 (15m): clean, 69 of 69 planned kills (odds were 90%): 69 kills: 106 raw cuts, 2 parts kept (2 set pieces), 4 scrapped by the loot filter, 102 Mutant Bits, 21 ingredients
+  [2026-11-17 09:53:14]   2h45m  LOOT      scrapped Scavenged Pin Jet T1 q1 lance #1129: SCRAP: anything (UPGRADES)
+  [2026-11-17 09:53:14]   2h45m  LOOT      scrapped Scavenged Fat Hose T1 q1 gusher #1130: SCRAP: anything (UPGRADES)
+  [2026-11-17 09:53:14]   2h45m  LOOT      scrapped Tuned Pin Jet T1 q2 lance [-19% heat and +19% cooling] #1131: SCRAP: anything (UPGRADES)
+  [2026-11-17 09:53:14]   2h45m  LOOT      scrapped Scavenged Rust Catalyst T1 q1 catalyst #1132: SCRAP: anything (UPGRADES)
+  [2026-11-17 09:53:14]   2h45m  CREW      Gristle back from sewer_delta T2 (15m): clean, 69 of 69 planned kills (odds were 90%): 69 kills: 101 raw cuts, 4 scrapped by the loot filter, 91 Mutant Bits, 1 Chemicals, 23 ingredients
+  [2026-11-17 09:53:19]   2h45m  CREW      Flicker sent: junk_bazaar T2 for 15m; holds 4.0, odds 90%, ~69 kills (eldritch, , training 0)
+  [2026-11-17 09:53:19]   2h45m  CREW      Gristle sent: junk_bazaar T2 for 15m; holds 4.0, odds 90%, ~69 kills (hoarder, , training 0)
+  [2026-11-17 09:53:19]   2h45m  EIGHTBALL sent Flicker to junk_bazaar (helping the 8-Ball: Hellmouth Fireball (MINE) for You: lane parts at t4: 4 of 6 (featuring fuel line)); Gristle to junk_bazaar (helping the 8-Ball: Hellmouth Fireball (MINE) for You: lane parts at t4: 4 of 6 (featuring fuel line)) for 15m
+  [2026-11-17 09:56:07]   2h47m  ECON      Sprinkles 963, sales 0, stash 407, best 16, mats { "bits": 450.0, "chem": 450.0, "scrap": 450.0 }, shards 0, mutagen 0, meat 17897/0/0/0, stills [["fuel_lard", 1.0, 0.0]]
+  [2026-11-17 09:56:36]   2h48m  LOOT      scrapped Scavenged Drip Tube T1 q1 capillary #1134: SCRAP: anything (UPGRADES)
+  [2026-11-17 09:56:36]   2h48m  LOOT      scrapped Tuned Pipe Rack T1 q2 rack [+5% flow] #1135: SCRAP: anything (UPGRADES)
+  [2026-11-17 09:56:36]   2h48m  LOOT      scrapped Tuned Spring Coil T2 q2 spool [+16% fuel regen] #1136: SCRAP: anything (UPGRADES)
+  [2026-11-17 09:56:36]   2h48m  LOOT      scrapped Scavenged Pipe Rack T1 q1 rack #1138: SCRAP: anything (UPGRADES)
+  [2026-11-17 09:56:36]   2h48m  LOOT      scrapped Scavenged IV Line T2 q1 capillary #1139: SCRAP: anything (UPGRADES)
+  [2026-11-17 09:56:36]   2h48m  LOOT      scrapped Mutated Rust Catalyst T1 q3 catalyst [+9% flow, +26% stack damage above 50% heat] #1141: SCRAP: anything (UPGRADES)
+  [2026-11-17 09:56:36]   2h48m  LOOT      scrapped Scavenged IV Line T2 q1 capillary #1143: SCRAP: anything (UPGRADES)
+  [2026-11-17 09:56:36]   2h48m  LOOT      scrapped Mutated Chicken Wire T2 q3 mesh [+20% fuel regen, +7% flow] #1144: SCRAP: anything (UPGRADES)
+  [2026-11-17 09:56:36]   2h48m  LOOT      scrapped Scavenged Siphon Tube T1 q1 siphon #1145: SCRAP: anything (UPGRADES)
+  [2026-11-17 09:56:36]   2h48m  LOOT      scrapped Scavenged Smoulder Wick T2 q1 smoulder #1147: SCRAP: anything (UPGRADES)
+  [2026-11-17 09:56:36]   2h48m  LOOT      scrapped Scavenged Pipe Rack T1 q1 rack #1148: SCRAP: anything (UPGRADES)
+  [2026-11-17 09:56:36]   2h48m  LOOT      scrapped Mutated Rust Catalyst T1 q3 catalyst [+20% fuel regen, -10% heat and +10% cooling] #1150: SCRAP: anything (UPGRADES)
+  [2026-11-17 09:56:36]   2h48m  LOOT      scrapped Tuned Siphon Bulb T2 q2 siphon [+11% burn duration] #1151: SCRAP: anything (UPGRADES)
+  [2026-11-17 09:56:36]   2h48m  LOOT      scrapped Scavenged Coiled Hose T1 q1 spool #1152: SCRAP: anything (UPGRADES)
+  [2026-11-17 09:56:36]   2h48m  LOOT      scrapped Scavenged Ember Plug T1 q1 smoulder #1153: SCRAP: anything (UPGRADES)
+  [2026-11-17 09:56:36]   2h48m  LOOT      scrapped Mutated Car Booster T2 q3 booster [+28% tank capacity, +35% stack damage above 50% heat] #1155: SCRAP: anything (UPGRADES)
+  [2026-11-17 09:56:36]   2h48m  LOOT      scrapped Tuned IV Line T2 q2 capillary [+16% tank capacity] #1156: SCRAP: anything (UPGRADES)
+  [2026-11-17 09:56:36]   2h48m  LOOT      scrapped Scavenged Siphon Tube T1 q1 siphon #1157: SCRAP: anything (UPGRADES)
+  [2026-11-17 09:56:36]   2h48m  LOOT      scrapped Tuned IV Line T2 q2 capillary [+15% stack damage above 50% heat] #1158: SCRAP: anything (UPGRADES)
+  [2026-11-17 09:56:36]   2h48m  LOOT      scrapped Scavenged Ember Plug T1 q1 smoulder #1159: SCRAP: anything (UPGRADES)
+  [2026-11-17 09:56:36]   2h48m  LOOT      scrapped Scavenged Etching Catalyst T3 q1 catalyst #1161: SCRAP: anything (UPGRADES)
+  [2026-11-17 09:56:36]   2h48m  LOOT      scrapped Mutated Asbestos Sleeve T2 q3 insulated [+9% reaction power, +10% stack damage] #1162: SCRAP: anything (UPGRADES)
+  [2026-11-17 09:56:36]   2h48m  RUN       run 45 at junk_bazaar: extracted at threat 12.0 after 4m00s, 139 kills, peak DPS 1,794, 32 parts kept, 22 salvaged, 463 cuts
+  [2026-11-17 09:56:51]   2h48m  EIGHTBALL run 46 at junk_bazaar: Hellmouth Fireball (MINE) for You: lane parts at t4: 4 of 6 (featuring fuel line) (starts at threat 4: this build lasts to about threat 10 here)
+  [2026-11-17 09:56:51]   2h48m  RUN       prepared run 46: smoker loaded with 0 cuts, 18360 raw / 0 sauced / 0 on the counter
+  [2026-11-17 09:58:53]   2h50m  EIGHTBALL off
+  [2026-11-17 10:00:38]   2h52m  LOOT      scrapped Scavenged Oven Mitt Wrap T1 q1 insulated #1165: SCRAP: anything (UPGRADES)
+  [2026-11-17 10:00:38]   2h52m  LOOT      scrapped Scavenged Fan Spreader T2 q1 fan #1167: SCRAP: anything (UPGRADES)
+  [2026-11-17 10:00:38]   2h52m  LOOT      scrapped Scavenged Exhaust Cowl T2 q1 vent #1168: SCRAP: anything (UPGRADES)
+  [2026-11-17 10:00:38]   2h52m  LOOT      scrapped Scavenged Horn Bloom T1 q1 bloom #1171: SCRAP: anything (UPGRADES)
+  [2026-11-17 10:00:38]   2h52m  LOOT      scrapped Scavenged Bike Booster T1 q1 booster #1172: SCRAP: anything (UPGRADES)
+  [2026-11-17 10:00:38]   2h52m  LOOT      scrapped Scavenged Horn Bloom T1 q1 bloom #1175: SCRAP: anything (UPGRADES)
+  [2026-11-17 10:00:38]   2h52m  LOOT      scrapped Scavenged Drip Tube T1 q1 capillary #1176: SCRAP: anything (UPGRADES)
+  [2026-11-17 10:00:38]   2h52m  LOOT      scrapped Scavenged Spinner Frame T2 q1 carousel #1179: SCRAP: anything (UPGRADES)
+  [2026-11-17 10:00:38]   2h52m  LOOT      scrapped Scavenged Acid Catalyst T2 q1 catalyst #1180: SCRAP: anything (UPGRADES)
+  [2026-11-17 10:00:38]   2h52m  LOOT      scrapped Scavenged Storm Drain Line T2 q1 gusher #1181: SCRAP: anything (UPGRADES)
+  [2026-11-17 10:00:38]   2h52m  LOOT      scrapped Tuned Flat Spreader T1 q2 fan [+7% reaction power] #1182: SCRAP: anything (UPGRADES)
+  [2026-11-17 10:00:38]   2h52m  LOOT      scrapped Tuned Siphon Tube T1 q2 siphon [+5% flow] #1183: SCRAP: anything (UPGRADES)
+  [2026-11-17 10:00:38]   2h52m  LOOT      scrapped Tuned Smoulder Wick T2 q2 smoulder [+25% tank capacity] #1184: SCRAP: anything (UPGRADES)
+  [2026-11-17 10:00:38]   2h52m  LOOT      scrapped Tuned Coiled Hose T1 q2 spool [+16% tank capacity] #1185: SCRAP: anything (UPGRADES)
+  [2026-11-17 10:00:38]   2h52m  LOOT      scrapped Tuned Stoker's Rod T2 q2 stoker [-6% heat and +6% cooling] #1186: SCRAP: anything (UPGRADES)
+  [2026-11-17 10:00:38]   2h52m  LOOT      scrapped Tuned Saddle Drum T2 q2 saddle [+19% burn duration] #1188: SCRAP: anything (UPGRADES)
+  [2026-11-17 10:00:38]   2h52m  LOOT      scrapped Mutated Siphon Bulb T2 q3 siphon [+11% fuel regen, +9% flow] #1189: SCRAP: anything (UPGRADES)
+  [2026-11-17 10:00:38]   2h52m  LOOT      scrapped Mutated Spinner Frame T2 q3 carousel [+16% tank capacity, +8% flow] #1190: SCRAP: anything (UPGRADES)
+  [2026-11-17 10:00:38]   2h52m  LOOT      scrapped Scavenged Grate Mesh T3 q1 mesh #1191: SCRAP: anything (UPGRADES)
+  [2026-11-17 10:00:38]   2h52m  LOOT      scrapped Tuned Asbestos Sleeve T2 q2 insulated [+28% stack damage above 50% heat] #1192: SCRAP: anything (UPGRADES)
+  [2026-11-17 10:00:38]   2h52m  EIGHTBALL goal paused: Hellmouth Fireball (MINE) for You (it asks for Malevolent parts, which drop past threat 21, and the last 2 runs ended under that)
+  [2026-11-17 10:00:38]   2h52m  RUN       run 46 at junk_bazaar: extracted at threat 11.5 after 3m45s, 129 kills, peak DPS 1,794, 28 parts kept, 20 salvaged, 399 cuts
+  [2026-11-17 10:00:48]   2h52m  EQUIP     armor armor_tire
+  [2026-11-17 10:00:56]   2h52m  OVERSEER  hired the Overseer
+  [2026-11-17 10:00:56]   2h52m  CHEF      hired Chef Rusty (takes 6% of meat sales)
+  [2026-11-17 10:00:56]   2h52m  CHEF      brewed haggle_hash ["", "", ""] for neutral (x0.90)
+  [2026-11-17 10:00:56]   2h52m  CHEF      fed 17299 surplus raw cuts to the Shoggoth
+  [2026-11-17 10:00:59]   2h52m  BUILD     still 0 tank level 1
+  [2026-11-17 10:00:59]   2h52m  OVERSEER  bought Rendering Kettle tank level 1 for ◆120 + 5 SCRAP
+  [2026-11-17 10:01:03]   2h52m  BUILD     still 0 level 2
+  [2026-11-17 10:01:03]   2h52m  OVERSEER  bought Rendering Kettle level 2 for ◆150 + 5 CHEM
+  [2026-11-17 10:01:05]   2h52m  BUILD     five_machine -> level 1
+  [2026-11-17 10:01:07]   2h52m  BUILD     crew -> level 1
+  [2026-11-17 10:01:07]   2h52m  BUILD     still 0 tank level 2
+  [2026-11-17 10:01:07]   2h52m  OVERSEER  bought Rendering Kettle tank level 2 for ◆210 + 10 SCRAP
+  [2026-11-17 10:01:08]   2h52m  BUILD     cat_queue -> level 1
+  [2026-11-17 10:01:08]   2h52m  BUILD     crew -> level 2
+  [2026-11-17 10:01:11]   2h52m  BUILD     catnip -> level 1
+  [2026-11-17 10:01:11]   2h52m  OVERSEER  bought Catnip Plant level 1 for ◆100 + 3 BITS
+  [2026-11-17 10:01:17]   2h53m  EIGHTBALL the hands keep ◆5,000
+  [2026-11-17 10:01:38]   2h53m  LOOT      scrapped Tuned Accumulator T3 q2 accumulator [+22% tank capacity] #1193: SCRAP: anything (UPGRADES)
+  [2026-11-17 10:01:38]   2h53m  CAT       high five red: Tuned Accumulator (scrapped by your filter)
+  [2026-11-17 10:01:39]   2h53m  CAT       high five hoarder: +9 Ion Crystal
+  [2026-11-17 10:01:39]   2h53m  CAT       high five hairless: +3 Glow Honey
+  [2026-11-17 10:01:39]   2h53m  CAT       high five mutant: +73 Mutant Bits
+  [2026-11-17 10:01:39]   2h53m  CAT       high five red: +12 Ion Crystal
+  [2026-11-17 10:01:39]   2h53m  CAT       high five hairless: +3 Sludge Molasses
+  [2026-11-17 10:01:39]   2h53m  CAT       high five calico: +8 favor with Spore Mothers
+  [2026-11-17 10:01:39]   2h53m  CAT       high five tuxedo: +16 favor with Spore Mothers
+  [2026-11-17 10:01:40]   2h53m  CAT       high five radiant: +42 Chemicals
+  [2026-11-17 10:01:40]   2h53m  CAT       high five glow: +10 Chemicals
+  [2026-11-17 10:01:40]   2h53m  CAT       high five mutant: +158 Scrap Metal
+  [2026-11-17 10:01:40]   2h53m  CAT       high five long: +◆18
+  [2026-11-17 10:01:40]   2h53m  CAT       high five glow: +3 Bone Marrow
+  [2026-11-17 10:01:53]   2h53m  EIGHTBALL on: next run at junk_bazaar
+  [2026-11-17 10:01:57]   2h53m  CHEF      parked the truck at sewer_delta
+  [2026-11-17 10:02:01]   2h53m  EIGHTBALL run 47 at junk_bazaar: Hellmouth Fireball (MINE) for You: lane parts at t4: 4 of 6 (featuring fuel line) (starts at threat 4: this build lasts to about threat 10 here)
+  [2026-11-17 10:02:01]   2h53m  RUN       prepared run 47: smoker loaded with 40 cuts, 1500 raw / 6 sauced / 14 on the counter
+  [2026-11-17 10:02:10]   2h53m  CAT       high five mutant: +45 Mutant Bits
+  [2026-11-17 10:02:43]   2h54m  CAT       high five glow: +8 Chemicals
+  [2026-11-17 10:02:48]   2h54m  CHEF      fed 100 surplus raw cuts to the Shoggoth
+  [2026-11-17 10:03:11]   2h54m  LOOT      scrapped Scavenged Coiled Hose T1 q1 spool #1198: SCRAP: anything (UPGRADES)
+  [2026-11-17 10:03:11]   2h54m  LOOT      scrapped Tuned Drip Tube T1 q2 capillary [-6% heat and +6% cooling] #1199: SCRAP: anything (UPGRADES)
+  [2026-11-17 10:03:11]   2h54m  LOOT      scrapped Scavenged Drip Tube T1 q1 capillary #1200: SCRAP: anything (UPGRADES)
+  [2026-11-17 10:03:11]   2h54m  CREW      Pickles back from junk_bazaar T2 (15m): clean, 69 of 69 planned kills (odds were 90%): 69 kills: 102 raw cuts, 1 part kept (1 set piece), 3 scrapped by the loot filter, 11 Scrap Metal, 45 Mutant Bits, 3 Chemicals, 29 ingredients
+  [2026-11-17 10:03:12]   2h54m  CHEF      fed 102 surplus raw cuts to the Shoggoth
+  [2026-11-17 10:03:12]   2h54m  CREW      Pickles sent: junk_bazaar T6 for 15m; holds 8.0, odds 90%, ~63 kills (tuxedo, , training 2)
+  [2026-11-17 10:03:12]   2h54m  EIGHTBALL sent Pickles to junk_bazaar (helping the 8-Ball: Hellmouth Fireball (MINE) for You: lane parts at t4: 4 of 6 (featuring fuel line)) for 15m
+  [2026-11-17 10:03:15]   2h54m  CAT       high five mutant: +46 Mutant Bits
+  [2026-11-17 10:03:27]   2h55m  CHEF      brewed rancher_gravy ["", "", "rust_salt"] for sewer (x1.40)
+  [2026-11-17 10:03:46]   2h55m  CAT       high five short: +12 Scrap Metal
+  [2026-11-17 10:04:18]   2h56m  CAT       high five short: +◆12
+  [2026-11-17 10:04:50]   2h56m  CAT       high five short: +14 Scrap Metal
+  [2026-11-17 10:05:23]   2h57m  LOOT      scrapped Mutated Shower Bloom T3 q3 bloom [+8% flow, +14% fuel regen] #1217: SCRAP: anything (UPGRADES)
+  [2026-11-17 10:05:23]   2h57m  CAT       high five red: Mutated Shower Bloom (scrapped by your filter)
+  [2026-11-17 10:05:54]   2h57m  CAT       high five glow: +6 Chemicals
+  [2026-11-17 10:05:57]   2h57m  LOOT      scrapped Scavenged Smoulder Wick T2 q1 smoulder #1194: SCRAP: anything (UPGRADES)
+  [2026-11-17 10:05:57]   2h57m  LOOT      scrapped Mutated Oven Mitt Wrap T1 q3 insulated [+9% flow, +25% stack damage above 50% heat] #1196: SCRAP: anything (UPGRADES)
+  [2026-11-17 10:05:57]   2h57m  LOOT      scrapped Scavenged Fan Spreader T2 q1 fan #1197: SCRAP: anything (UPGRADES)
+  [2026-11-17 10:05:57]   2h57m  LOOT      scrapped Tuned Spring Coil T2 q2 spool [+28% stack damage above 50% heat] #1202: SCRAP: anything (UPGRADES)
+  [2026-11-17 10:05:57]   2h57m  LOOT      scrapped Tuned Air Tank T2 q2 accumulator [+12% flow] #1203: SCRAP: anything (UPGRADES)
+  [2026-11-17 10:05:57]   2h57m  LOOT      scrapped Tuned Lazy Susan T1 q2 carousel [+9% burn duration] #1204: SCRAP: anything (UPGRADES)
+  [2026-11-17 10:05:57]   2h57m  LOOT      scrapped Scavenged Stoker's Rod T2 q1 stoker #1205: SCRAP: anything (UPGRADES)
+  [2026-11-17 10:05:57]   2h57m  LOOT      scrapped Tuned Fat Hose T1 q2 gusher [+20% tank capacity] #1206: SCRAP: anything (UPGRADES)
+  [2026-11-17 10:05:57]   2h57m  LOOT      scrapped Scavenged Drip Tube T1 q1 capillary #1207: SCRAP: anything (UPGRADES)
+  [2026-11-17 10:05:57]   2h57m  LOOT      scrapped Scavenged Fat Hose T1 q1 gusher #1208: SCRAP: anything (UPGRADES)
+  [2026-11-17 10:05:57]   2h57m  LOOT      scrapped Scavenged Siphon Tube T1 q1 siphon #1209: SCRAP: anything (UPGRADES)
+  [2026-11-17 10:05:57]   2h57m  LOOT      scrapped Scavenged Acid Catalyst T2 q1 catalyst #1210: SCRAP: anything (UPGRADES)
+  [2026-11-17 10:05:57]   2h57m  LOOT      scrapped Scavenged Rust Catalyst T1 q1 catalyst #1211: SCRAP: anything (UPGRADES)
+  [2026-11-17 10:05:57]   2h57m  LOOT      scrapped Tuned Ember Plug T1 q2 smoulder [+21% tank capacity] #1212: SCRAP: anything (UPGRADES)
+  [2026-11-17 10:05:57]   2h57m  LOOT      scrapped Scavenged Stoker's Rod T2 q1 stoker #1213: SCRAP: anything (UPGRADES)
+  [2026-11-17 10:05:57]   2h57m  LOOT      scrapped Scavenged Coiled Hose T1 q1 spool #1214: SCRAP: anything (UPGRADES)
+  [2026-11-17 10:05:57]   2h57m  LOOT      scrapped Scavenged Storm Drain Line T2 q1 gusher #1219: SCRAP: anything (UPGRADES)
+  [2026-11-17 10:05:57]   2h57m  LOOT      scrapped Mutated Lazy Susan T1 q3 carousel [+5% flow, +15% fuel regen] #1220: SCRAP: anything (UPGRADES)
+  [2026-11-17 10:05:57]   2h57m  LOOT      scrapped Scavenged Coffee Filter T1 q1 distiller #1221: SCRAP: anything (UPGRADES)
+  [2026-11-17 10:05:57]   2h57m  LOOT      scrapped Mutated Squeeze Bottle T1 q3 accumulator [-15% heat and +15% cooling, +5% flow] #1222: SCRAP: anything (UPGRADES)
+  [2026-11-17 10:05:57]   2h57m  LOOT      scrapped Tuned Flashbulb T2 q2 flash [+8% reaction power] #1223: SCRAP: anything (UPGRADES)
+  [2026-11-17 10:05:57]   2h57m  LOOT      scrapped Scavenged Smoulder Wick T2 q1 smoulder #1224: SCRAP: anything (UPGRADES)
+  [2026-11-17 10:05:57]   2h57m  LOOT      scrapped Tuned Siphon Loop T3 q2 siphon [+8% burn duration] #1226: SCRAP: anything (UPGRADES)
+  [2026-11-17 10:05:57]   2h57m  LOOT      scrapped Tuned Coiled Hose T1 q2 spool [+6% flow] #1227: SCRAP: anything (UPGRADES)
+  [2026-11-17 10:05:57]   2h57m  LOCK      1 new part(s) for the orders
+  [2026-11-17 10:05:57]   2h57m  LOCK      the 8-Ball let go of 1 part(s) no order needs any more
+  [2026-11-17 10:05:57]   2h57m  RUN       run 47 at junk_bazaar: extracted at threat 11.8 after 3m53s, 137 kills, peak DPS 1,794, 29 parts kept, 24 salvaged, 460 cuts
+  [2026-11-17 10:05:57]   2h57m  CHEF      brewed rancher_gravy ["", "", "rust_salt"] for sewer (x1.40)
+  [2026-11-17 10:05:57]   2h57m  CHEF      fed 340 surplus raw cuts to the Shoggoth
+  [2026-11-17 10:06:10]   2h57m  ECON      Sprinkles 3,332, sales 2,711, stash 431, best 16, mats { "bits": 450.0, "chem": 450.0, "scrap": 450.0 }, shards 0, mutagen 0, meat 1500/86/40/0, stills [["fuel_lard", 2.0, 2.0]]
+  [2026-11-17 10:06:12]   2h57m  EIGHTBALL run 48 at junk_bazaar: Hellmouth Fireball (MINE) for You: lane parts at t4: 4 of 6 (featuring fuel line) (starts at threat 4: this build lasts to about threat 10 here)
+  [2026-11-17 10:06:12]   2h57m  FEAST     cooked firebelly_chili
+  [2026-11-17 10:06:12]   2h57m  RUN       prepared run 48: smoker loaded with 40 cuts, 1448 raw / 83 sauced / 3 on the counter
+  [2026-11-17 10:06:26]   2h58m  CAT       high five hairless: +2 Rust Salt
+  [2026-11-17 10:06:59]   2h58m  CAT       high five glow: +2 Glow Honey
+  [2026-11-17 10:07:31]   2h59m  CAT       high five radiant: NEXT RUN: +1 part
+  [2026-11-17 10:07:47]   2h59m  CHEF      fed 48 surplus raw cuts to the Shoggoth
+  [2026-11-17 10:08:02]   2h59m  CAT       high five long: +◆15
+  [2026-11-17 10:08:20]   3h00m  LOOT      scrapped Scavenged Saddle Can T1 q1 saddle #1239: SCRAP: anything (UPGRADES)
+  [2026-11-17 10:08:20]   3h00m  LOOT      scrapped Scavenged Squeeze Bottle T1 q1 accumulator #1240: SCRAP: anything (UPGRADES)
+  [2026-11-17 10:08:20]   3h00m  LOOT      scrapped Scavenged Garden Hose T0 q1 #1241: SCRAP: anything (UPGRADES)
+  [2026-11-17 10:08:20]   3h00m  CREW      Flicker back from junk_bazaar T2 (15m): clean, 69 of 69 planned kills (odds were 90%): 69 kills: 102 raw cuts, 3 scrapped by the loot filter, 7 Scrap Metal, 67 Mutant Bits, 1 Chemicals, 22 ingredients
+  [2026-11-17 10:08:20]   3h00m  CREW      Gristle back from junk_bazaar T2 (15m): clean, 69 of 69 planned kills (odds were 90%): 69 kills: 107 raw cuts, 1 part kept (1 set piece), 11 Scrap Metal, 55 Mutant Bits, 5 Chemicals, 28 ingredients
+  [2026-11-17 10:08:21]   3h00m  CHEF      fed 209 surplus raw cuts to the Shoggoth
+  [2026-11-17 10:08:24]   3h00m  CREW      Flicker sent: junk_bazaar T6 for 15m; holds 8.0, odds 90%, ~63 kills (eldritch, , training 2)
+  [2026-11-17 10:08:24]   3h00m  CREW      Gristle sent: junk_bazaar T6 for 15m; holds 8.0, odds 90%, ~63 kills (hoarder, , training 2)
+  [2026-11-17 10:08:24]   3h00m  EIGHTBALL sent Flicker to junk_bazaar (helping the 8-Ball: Hellmouth Fireball (MINE) for You: lane parts at t4: 4 of 6 (featuring fuel line)); Gristle to junk_bazaar (helping the 8-Ball: Hellmouth Fireball (MINE) for You: lane parts at t4: 4 of 6 (featuring fuel line)) for 15m
+  [2026-11-17 10:08:27]   3h00m  CHEF      brewed rancher_gravy ["", "", "rust_salt"] for sewer (x1.40)
+  [2026-11-17 10:08:34]   3h00m  CAT       high five hairless: +2 Ghost Chili Paste
+  [2026-11-17 10:09:06]   3h00m  CAT       high five hoarder: +8 Still Copper
+  [2026-11-17 10:09:39]   3h01m  CAT       high five tuxedo: +3 Glowberry Syrup
+  [2026-11-17 10:09:47]   3h01m  LOOT      scrapped Scavenged Garden Hose T0 q1 #1228: SCRAP: anything (UPGRADES)
+  [2026-11-17 10:09:47]   3h01m  LOOT      scrapped Scavenged Still Coil T2 q1 distiller #1229: SCRAP: anything (UPGRADES)
+  [2026-11-17 10:09:47]   3h01m  LOOT      scrapped Mutated Ember Plug T1 q3 smoulder [+28% tank capacity, +9% flow] #1230: SCRAP: anything (UPGRADES)
+  [2026-11-17 10:09:47]   3h01m  LOOT      scrapped Scavenged Spring Coil T2 q1 spool #1231: SCRAP: anything (UPGRADES)
+  [2026-11-17 10:09:47]   3h01m  LOOT      scrapped Tuned Saddle Can T1 q2 saddle [-6% heat and +6% cooling] #1233: SCRAP: anything (UPGRADES)
+  [2026-11-17 10:09:47]   3h01m  LOOT      scrapped Tuned Fat Hose T1 q2 gusher [+3% flow] #1234: SCRAP: anything (UPGRADES)
+  [2026-11-17 10:09:47]   3h01m  LOOT      scrapped Scavenged Fat Hose T1 q1 gusher #1235: SCRAP: anything (UPGRADES)
+  [2026-11-17 10:09:47]   3h01m  LOOT      scrapped Tuned Storm Drain Line T2 q2 gusher [+3% flow] #1236: SCRAP: anything (UPGRADES)
+  [2026-11-17 10:09:47]   3h01m  LOOT      scrapped Tuned Storm Drain Line T2 q2 gusher [+12% fuel regen] #1237: SCRAP: anything (UPGRADES)
+  [2026-11-17 10:09:47]   3h01m  LOOT      scrapped Tuned Coiled Hose T1 q2 spool [+4% reaction power] #1238: SCRAP: anything (UPGRADES)
+  [2026-11-17 10:09:47]   3h01m  LOOT      scrapped Scavenged Needle Jet T2 q1 lance #1243: SCRAP: anything (UPGRADES)
+  [2026-11-17 10:09:47]   3h01m  LOOT      scrapped Scavenged Spring Coil T2 q1 spool #1244: SCRAP: anything (UPGRADES)
+  [2026-11-17 10:09:47]   3h01m  LOOT      scrapped Tuned Car Booster T2 q2 booster [+13% fuel regen] #1245: SCRAP: anything (UPGRADES)
+  [2026-11-17 10:09:47]   3h01m  LOOT      scrapped Tuned Heatsink Sleeve T2 q2 heatsink [+21% stack damage above 50% heat] #1246: SCRAP: anything (UPGRADES)
+  [2026-11-17 10:09:47]   3h01m  LOOT      scrapped Scavenged Fin Wrap T1 q1 heatsink #1250: SCRAP: anything (UPGRADES)
+  [2026-11-17 10:09:47]   3h01m  LOOT      scrapped Mutated Coal Bed T3 q3 smoulder [+13% burn duration, +5% flow] #1251: SCRAP: anything (UPGRADES)
+  [2026-11-17 10:09:47]   3h01m  LOOT      scrapped Tuned Bike Booster T1 q2 booster [-19% heat and +19% cooling] #1252: SCRAP: anything (UPGRADES)
+  [2026-11-17 10:09:47]   3h01m  LOOT      scrapped Tuned Needle Jet T2 q2 lance [-7% heat and +7% cooling] #1256: SCRAP: anything (UPGRADES)
+  [2026-11-17 10:09:47]   3h01m  LOOT      scrapped Mutated Fin Wrap T1 q3 heatsink [+20% stack damage above 50% heat, +9% flow] #1257: SCRAP: anything (UPGRADES)
+  [2026-11-17 10:09:47]   3h01m  LOOT      scrapped Scavenged Asbestos Sleeve T2 q1 insulated #1258: SCRAP: anything (UPGRADES)
+  [2026-11-17 10:09:47]   3h01m  EQUIP     the 8-Ball's order (Hellmouth Fireball (MINE) for you): Mutated Hellmouth Vein
+  [2026-11-17 10:09:47]   3h01m  LOCK      the 8-Ball let go of 1 part(s) no order needs any more
+  [2026-11-17 10:09:47]   3h01m  RUN       run 48 at junk_bazaar: extracted at threat 11.1 after 3m33s, 125 kills, peak DPS 2,243, 29 parts kept, 20 salvaged, 363 cuts
+  [2026-11-17 10:09:48]   3h01m  CHEF      fed 303 surplus raw cuts to the Shoggoth
+  [2026-11-17 10:10:02]   3h01m  EIGHTBALL run 49 at junk_bazaar: Hellmouth Fireball (MINE) for You: lane parts at t4: 4 of 6 (featuring fuel line) (starts at threat 13)
+  [2026-11-17 10:10:02]   3h01m  FEAST     cooked firebelly_chili
+  [2026-11-17 10:10:02]   3h01m  RUN       prepared run 49: smoker loaded with 40 cuts, 1448 raw / 100 sauced / 3 on the counter
+  [2026-11-17 10:10:10]   3h01m  CAT       high five glow: +8 Chemicals
+  [2026-11-17 10:10:42]   3h02m  CAT       high five cyclops: +4 Napalm Amber
+  [2026-11-17 10:10:58]   3h02m  CHEF      brewed rancher_gravy ["", "", "rust_salt"] for sewer (x1.40)
+  [2026-11-17 10:11:14]   3h02m  CAT       high five glow: +5 Chemicals

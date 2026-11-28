@@ -7,4 +7,7 @@ Loose work files from the cloud workspace used to build Malevolent Meat Master, 
 - `repo-ignored/balance-work/`: the balance lab's ignored scratch (`tools/balance/work/`: job lists and per-process saves).
 - `old-worktrees/`: a small dev helper (`_mk_save`) left untracked in three old worktrees.
 
-Not here: Godot's `.godot/` cache and Python `__pycache__/` (rebuilt by the tools), the files the owner uploaded to the workspace, and the design decision docs, which live in the claude.ai Project. The archetype survey builders and helper scripts are on the `lab/archetypes` branch under `tools/archetypes/` and `tools/shell/`.
+- `uploads/`: the files the owner uploaded to the workspace (screenshots, playtest logs, art zips).
+- `project-docs/`: docs exported from the claude.ai Project. So far only the handoff doc; the rest still live only in the Project.
+
+Not here: Godot's `.godot/` cache and Python `__pycache__/` (rebuilt by the tools). The archetype survey builders and helper scripts are on the `lab/archetypes` branch under `tools/archetypes/` and `tools/shell/`.

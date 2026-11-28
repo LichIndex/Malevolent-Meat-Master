@@ -1,0 +1,284 @@
+Malevolent Meat Master v0.9.72 debug log (mmm_2026-11-16_14-10-32_v0.9.72.log)
+[15:38:13.312] RUN      ===== run 12 START: The Junk Bazaar (junk_bazaar), fire LIVE ULTRA =====
+               balance: as shipped
+               kit: peak DPS 2,364, flow 58.0/s (pressure 0.45), cone 82.8°, range 484, heat cap 224, cooling 38.2/s, armor 2 (+2.00/s), 1 tank
+               crew model: fire time 62%, fuel 98%, mix x1.56, reach x0.97 -> holds about threat 15.8 here (best here 0, best anywhere 12)
+               line:    Scavenged Can Opener T4 q1 [+13% fuel regen] #43
+               nozzle:  Mutated Feeding Frenzy T4 q3 [-13% heat and +13% cooling, +13% fuel regen] *spread #191
+               chassis: Scavenged Saddle Drum T2 q1 saddle [+13% stack damage above 50% heat] #40
+               pump:    Scavenged Hellmouth Heart T3 q1 booster set:hellmouth #194
+               igniter: Mutated Coal Bed T3 q3 smoulder [+5% reaction power, -16% heat and +16% cooling] #119
+               filter:  Mutated Double Distill T4 q3 [+16% fuel regen, +9% burn duration] #15
+               shroud:  Scavenged Hellmouth Hood T1 q1 insulated set:hellmouth *opportunist #55
+               tank 1:  Rendered Lard: 2.2 dmg x 4.60s burn (x1.56 health, x1.56 shields, x1.56 armor), heat 0.37/unit, capacity 648, regen 46.2/s, effects ["spread_targets", "spread_share", "slowed_bonus", "pierce", "streak_per", "streak_cap", "unit_cost", "stack_mult", "cool_delay"]
+               armor: armor_poncho
+               sets: Hellmouth (2): All fuels +220% stack damage
+               gun effects: ["spread_targets", "spread_share", "slowed_bonus", "pierce", "streak_per", "streak_cap", "unit_cost", "stack_mult", "cool_delay"]
+               going in with: 523 Sprinkles, 7 parts in the stash, smoker 100 cuts, loot filter NO ORDER WANTS, Shoggoth remote off (truck: AUTO (about threat 13 here))
+[15:38:23.207] SNAP     00:10 T0.3 kills 0 (+0) up 2 hp 10 armor 2.0 heat 0% fuel *648/648 | firing 1% | killed 0 hp/s | fps 59 (worst frame 143 ms)
+[15:38:25.471] REMOTE   00:12 Shoggoth Remote Control ON: it drives, and eats 1 cut in 5 (starts the truck at threat 13.8 or when hurt)
+[15:38:33.223] SNAP     00:20 T0.7 kills 2 (+2) up 2 hp 10 armor 2.0 heat 0% fuel *648/648 | firing 1% | killed 2 hp/s | fps 60 (worst frame 17 ms) | SHOGGOTH driving, ate 0
+[15:38:38.805] CAT      high five red: +8 Ion Crystal
+[15:38:41.707] ELITE    00:28 killed an elite shambler (59 pool)
+[15:38:41.707] LOOT     00:28 Tuned Rusty Bell T0 q2 [+3% flow] #196 (the loot filter will scrap it)
+[15:38:43.206] THREAT   00:30 threat 1 (kills 4, 2 mutants up, hp 10, armor 2.0)
+[15:38:43.240] SNAP     00:30 T1.0 kills 4 (+2) up 2 hp 10 armor 2.0 heat 0% fuel *648/648 | firing 1% | killed 8 hp/s | fps 60 (worst frame 17 ms) | SHOGGOTH driving, ate 1
+[15:38:47.621] REMOTE   00:34 Shoggoth Remote Control OFF: you drive
+[15:38:48.704] REMOTE   00:35 Shoggoth Remote Control ON: it drives, and eats 1 cut in 5 (starts the truck at threat 13.8 or when hurt)
+[15:38:53.255] SNAP     00:40 T1.3 kills 5 (+1) up 2 hp 10 armor 2.0 heat 0% fuel *648/648 | firing 1% | killed 2 hp/s | fps 60 (worst frame 17 ms) | SHOGGOTH driving, ate 2
+[15:38:57.505] REMOTE   truck call: 5 HP LEFT
+[15:39:00.470] REMOTE   truck call: HURT AT ALL · 5 HP LEFT
+[15:39:03.055] REMOTE   truck call: HURT AT ALL · 5 HP LEFT · 0 ARMOR LEFT
+[15:39:03.272] SNAP     00:50 T1.7 kills 7 (+2) up 2 hp 10 armor 2.0 heat 0% fuel *648/648 | firing 2% | killed 5 hp/s | fps 60 (worst frame 17 ms) | SHOGGOTH driving, ate 3
+[15:39:04.805] REMOTE   truck call: HURT AT ALL · 5 HP LEFT
+[15:39:10.321] CAT      high five long: +◆44 (boosts are full)
+[15:39:13.204] THREAT   01:00 threat 2 (kills 9, 2 mutants up, hp 10, armor 2.0)
+[15:39:13.288] SNAP     01:00 T2.0 kills 9 (+2) up 2 hp 10 armor 2.0 heat 1% fuel *647/648 | firing 2% | killed 6 hp/s | fps 60 (worst frame 17 ms) | SHOGGOTH driving, ate 4
+[15:39:23.303] SNAP     01:10 T2.3 kills 11 (+2) up 1 hp 10 armor 2.0 heat 0% fuel *648/648 | firing 1% | killed 5 hp/s | fps 60 (worst frame 17 ms) | SHOGGOTH driving, ate 5
+[15:39:24.753] REMOTE   truck call: HURT AT ALL · 5 HP LEFT · 0 ARMOR LEFT
+[15:39:33.319] SNAP     01:20 T2.7 kills 12 (+1) up 4 hp 10 armor 2.0 heat 0% fuel *648/648 | firing 1% | killed 1 hp/s | fps 60 (worst frame 17 ms) | SHOGGOTH driving, ate 5
+[15:39:42.852] CAT      high five mutant: +3 Scrap Metal
+[15:39:43.203] THREAT   01:30 threat 3 (kills 16, 4 mutants up, hp 10, armor 2.0)
+[15:39:43.336] SNAP     01:30 T3.0 kills 16 (+4) up 4 hp 10 armor 2.0 heat 0% fuel *648/648 | firing 3% | killed 11 hp/s | fps 60 (worst frame 17 ms) | SHOGGOTH driving, ate 7
+[15:39:53.352] SNAP     01:40 T3.3 kills 19 (+3) up 3 hp 10 armor 2.0 heat 0% fuel *648/648 | firing 3% | killed 26 hp/s | fps 60 (worst frame 17 ms) | SHOGGOTH driving, ate 7
+[15:40:03.368] SNAP     01:50 T3.7 kills 20 (+1) up 6 hp 10 armor 2.0 heat 0% fuel *648/648 | firing 1% | killed 17 hp/s | fps 60 (worst frame 17 ms) | SHOGGOTH driving, ate 8
+[15:40:11.318] NOTE     Sauce ready: Haggler's Hash Rub
+[15:40:13.203] THREAT   02:00 threat 4 (kills 24, 6 mutants up, hp 10, armor 2.0)
+[15:40:13.385] SNAP     02:00 T4.0 kills 24 (+4) up 6 hp 10 armor 2.0 heat 1% fuel *640/648 | firing 3% | killed 42 hp/s | fps 60 (worst frame 17 ms) | SHOGGOTH driving, ate 9
+[15:40:14.368] CAT      high five mutant: +8 Mutant Bits
+[15:40:23.401] SNAP     02:10 T4.3 kills 28 (+4) up 4 hp 10 armor 2.0 heat 0% fuel *648/648 | firing 2% | killed 39 hp/s | fps 60 (worst frame 17 ms) | SHOGGOTH driving, ate 11
+[15:40:25.701] ELITE    02:12 killed an elite skitter (133 pool)
+[15:40:25.703] LOOT     02:12 Scavenged Slow Cooker Crock T1 q1 rack set:slow_cooker #197
+[15:40:33.417] SNAP     02:20 T4.7 kills 33 (+5) up 5 hp 10 armor 2.0 heat 0% fuel *648/648 | firing 6% | killed 91 hp/s | fps 60 (worst frame 17 ms) | SHOGGOTH driving, ate 13
+               boss: The Haggler King at threat 5.0 (shield 639, armor 639, health 659)
+[15:40:43.200] THREAT   02:30 threat 5 (kills 36, 6 mutants up, hp 10, armor 2.0)
+[15:40:43.434] SNAP     02:30 T5.0 kills 36 (+3) up 6 hp 10 armor 2.0 heat 1% fuel *640/648 | firing 3% | killed 40 hp/s | fps 60 (worst frame 17 ms) | SHOGGOTH driving, ate 14
+[15:40:46.901] NOTE     A golden six-eyed cat is at the counter for a minute: worth 10 high fives.
+[15:40:46.901] CAT      high five hairless: +1 Ghost Chili Paste
+[15:40:53.450] SNAP     02:40 T5.3 kills 40 (+4) up 8 hp 10 armor 2.0 heat 0% fuel *648/648 | firing 3% | killed 56 hp/s | fps 60 (worst frame 17 ms) | SHOGGOTH driving, ate 16
+[15:40:57.451] ELITE    02:44 killed an elite skitter (1,938 pool)
+[15:40:57.453] LOOT     02:44 Tuned Slow Cooker Spout T1 q2 bloom set:slow_cooker [+16% fuel regen] #198
+[15:40:58.200] ELITE    02:44 killed an elite skitter (211 pool)
+[15:40:58.201] LOOT     02:45 Scavenged Horn Bloom T1 q1 bloom #199 (the loot filter will scrap it)
+[15:41:03.467] SNAP     02:50 T5.7 kills 45 (+5) up 9 hp 10 armor 2.0 heat 2% fuel *640/648 | firing 8% | killed 276 hp/s | fps 60 (worst frame 17 ms) | SHOGGOTH driving, ate 18
+[15:41:03.950] ELITE    02:50 killed an elite glowbag (922 pool)
+[15:41:03.953] LOOT     02:50 Tuned Asbestos Sleeve T2 q2 insulated [+8% stack damage] #200
+[15:41:04.200] ELITE    02:50 killed an elite skitter (232 pool)
+[15:41:04.201] LOOT     02:51 Mutated Exhaust Cowl T2 q3 vent [+15% fuel regen, -10% heat and +10% cooling] #201
+[15:41:13.200] THREAT   03:00 threat 6 (kills 52, 5 mutants up, hp 10, armor 2.0)
+[15:41:13.483] SNAP     03:00 T6.0 kills 52 (+7) up 5 hp 10 armor 2.0 heat 0% fuel *648/648 | firing 4% | killed 201 hp/s | fps 60 (worst frame 17 ms) | SHOGGOTH driving, ate 21
+[15:41:16.200] ELITE    03:02 killed an elite skitter (277 pool)
+[15:41:16.201] LOOT     03:03 Scavenged Asbestos Sleeve T2 q1 insulated #202
+[15:41:18.415] CAT      high five tuxedo: +3 Ghost Chili Paste
+[15:41:23.500] SNAP     03:10 T6.3 kills 58 (+6) up 6 hp 10 armor 2.0 heat 1% fuel *648/648 | firing 6% | killed 125 hp/s | fps 60 (worst frame 17 ms) | SHOGGOTH driving, ate 24
+[15:41:28.200] LOOT     03:15 Tuned Oven Mitt Wrap T1 q2 insulated [+8% stack damage] #203
+[15:41:33.516] SNAP     03:20 T6.7 kills 60 (+2) up 8 hp 10 armor 2.0 heat 0% fuel *648/648 | firing 3% | killed 57 hp/s | fps 60 (worst frame 17 ms) | SHOGGOTH driving, ate 25
+[15:41:43.198] THREAT   03:30 threat 7 (kills 69, 7 mutants up, hp 10, armor 2.0)
+[15:41:43.532] SNAP     03:30 T7.0 kills 69 (+9) up 7 hp 10 armor 2.0 heat 0% fuel *648/648 | firing 7% | killed 292 hp/s | fps 60 (worst frame 17 ms) | SHOGGOTH driving, ate 29
+[15:41:50.947] CAT      high five mutant: +8 Mutant Bits
+[15:41:53.548] SNAP     03:40 T7.3 kills 74 (+5) up 10 hp 10 armor 2.0 heat 3% fuel *624/648 | firing 7% | killed 155 hp/s | fps 60 (worst frame 17 ms) | SHOGGOTH driving, ate 32
+[15:41:54.200] LOOT     03:41 Mutated Flash Cap T1 q3 flash [+22% tank capacity, +12% fuel regen] #204 (the loot filter will scrap it)
+[15:42:03.563] SNAP     03:50 T7.7 kills 81 (+7) up 7 hp 10 armor 2.0 heat 0% fuel *648/648 | firing 3% | killed 320 hp/s | fps 60 (worst frame 17 ms) | SHOGGOTH driving, ate 35
+[15:42:06.700] LOOT     03:53 Tuned Saddle Can T1 q2 saddle [+9% stack damage] #205 (the loot filter will scrap it)
+[15:42:13.198] THREAT   04:00 threat 8 (kills 85, 11 mutants up, hp 10, armor 2.0)
+[15:42:13.198] LOOT     04:00 still blueprint: fuel_hooch
+[15:42:13.582] SNAP     04:00 T8.0 kills 86 (+5) up 10 hp 10 armor 2.0 heat 3% fuel *628/648 | firing 6% | killed 189 hp/s | fps 60 (worst frame 17 ms) | SHOGGOTH driving, ate 38
+[15:42:19.447] ELITE    04:06 killed an elite skitter (638 pool)
+[15:42:19.448] LOOT     04:06 Tuned Slow Cooker Element T2 q2 stoker set:slow_cooker [+9% stack damage] #206
+[15:42:22.450] LOOT     04:09 Tuned Squeeze Bottle T1 q2 accumulator [+29% stack damage above 50% heat] #207 (the loot filter will scrap it)
+[15:42:22.463] CAT      high five short: +2 Scrap Metal
+[15:42:23.596] SNAP     04:10 T8.3 kills 96 (+10) up 8 hp 10 armor 2.0 heat 0% fuel *648/648 | firing 7% | killed 418 hp/s | fps 60 (worst frame 17 ms) | SHOGGOTH driving, ate 45
+[15:42:31.697] ELITE    04:18 killed an elite scrapper (4,188 pool)
+[15:42:31.698] LOOT     04:18 Tuned Tinfoil T2 q2 vent set:potluck [+8% flow] #208
+[15:42:31.947] ELITE    04:18 killed an elite shambler (1,718 pool)
+[15:42:31.948] LOOT     04:18 Tuned Slow Cooker Cord T2 q2 gusher set:slow_cooker [-9% heat and +9% cooling] #209
+[15:42:33.614] SNAP     04:20 T8.7 kills 99 (+3) up 9 hp 10 armor 2.0 heat 1% fuel *586/648 | firing 16% | killed 614 hp/s | fps 60 (worst frame 17 ms) | SHOGGOTH driving, ate 46
+[15:42:33.697] ELITE    04:20 killed an elite scrapper (4,188 pool)
+[15:42:33.698] LOOT     04:20 Mutated Oven Mitt Wrap T1 q3 insulated [+15% burn duration, +25% tank capacity] *deadeye #210
+[15:42:35.198] LOOT     04:22 Scavenged Fan Spreader T2 q1 fan #211 (the loot filter will scrap it)
+[15:42:43.197] THREAT   04:30 threat 9 (kills 105, 11 mutants up, hp 10, armor 2.0)
+[15:42:43.630] SNAP     04:30 T9.0 kills 105 (+6) up 11 hp 10 armor 2.0 heat 0% fuel *648/648 | firing 3% | killed 852 hp/s | fps 60 (worst frame 17 ms) | SHOGGOTH driving, ate 51
+[15:42:45.947] LOOT     04:32 Scavenged Pin Jet T1 q1 lance #212 (the loot filter will scrap it)
+[15:42:47.197] LOOT     04:34 Tuned Oven Mitt Wrap T1 q2 insulated [+6% reaction power] #213
+[15:42:47.878] NOTE     Sauce ready: Haggler's Hash Rub
+[15:42:48.447] ELITE    04:35 killed an elite skitter (967 pool)
+[15:42:48.448] LOOT     04:35 Scavenged Exhaust Cowl T2 q1 vent #214
+[15:42:51.446] ELITE    04:38 killed an elite shambler (2,244 pool)
+[15:42:52.947] ELITE    04:39 killed an elite scrapper (5,374 pool)
+[15:42:52.947] LOOT     04:39 Scavenged Asbestos Sleeve T2 q1 insulated #215
+[15:42:53.645] SNAP     04:40 T9.3 kills 113 (+8) up 7 hp 10 armor 2.0 heat 4% fuel *615/648 | firing 17% | killed 1,302 hp/s | fps 60 (worst frame 17 ms) | SHOGGOTH driving, ate 57
+[15:42:54.994] CAT      high five calico: +1 Ghost Chili Paste
+[15:43:00.697] LOOT     04:47 Scavenged Spinner Frame T2 q1 carousel #216 (the loot filter will scrap it)
+[15:43:03.661] SNAP     04:50 T9.7 kills 120 (+7) up 8 hp 10 armor 2.0 heat 2% fuel *631/648 | firing 8% | killed 1,108 hp/s | fps 60 (worst frame 17 ms) | SHOGGOTH driving, ate 64
+[15:43:05.446] ELITE    04:52 killed an elite shambler (2,648 pool)
+[15:43:05.447] LOOT     04:52 Scavenged Slow Cooker Element T2 q1 stoker set:slow_cooker #217
+               boss: The Haggler King at threat 10.0 (shield 4063, armor 4063, health 4186)
+[15:43:13.194] THREAT   05:00 threat 10 (kills 127, 10 mutants up, hp 10, armor 2.0)
+[15:43:13.677] SNAP     05:00 T10.0 kills 127 (+7) up 10 hp 10 armor 2.0 heat 1% fuel *640/648 | firing 8% | killed 829 hp/s | fps 60 (worst frame 17 ms) | SHOGGOTH driving, ate 73
+[15:43:18.697] LOOT     05:05 Scavenged Acid Catalyst T2 q1 catalyst #218 (the loot filter will scrap it)
+[15:43:23.696] SNAP     05:10 T10.4 kills 132 (+5) up 13 hp 10 armor 2.0 heat 1% fuel *640/648 | firing 7% | killed 483 hp/s | fps 60 (worst frame 17 ms) | SHOGGOTH driving, ate 80
+[15:43:24.944] ELITE    05:11 killed an elite skitter (1,556 pool)
+[15:43:24.947] LOOT     05:11 Mutated Heatsink Sleeve T2 q3 heatsink [+6% stack damage, +28% tank capacity] #219
+[15:43:26.510] CAT      high five red: Tuned Siphon Loop
+[15:43:27.694] ELITE    05:14 killed an elite skitter (12,312 pool)
+[15:43:27.697] LOOT     05:14 Scavenged Ladle T2 q1 bloom set:potluck #221
+[15:43:27.947] LOOT     05:14 Mutated Flash Cap T1 q3 flash [+5% stack damage, +28% stack damage above 50% heat] #222 (the loot filter will scrap it)
+[15:43:29.944] ELITE    05:16 killed an elite glowbag (6,739 pool)
+[15:43:29.944] ELITE    05:16 killed an elite skitter (1,680 pool)
+[15:43:31.194] ELITE    05:17 killed an elite scrapper (9,435 pool)
+[15:43:31.196] LOOT     05:18 Tuned Boiler Pipe T2 q2 spool set:boiler_room [+17% stack damage above 50% heat] #223
+[15:43:31.694] ELITE    05:18 killed an elite shambler (3,890 pool)
+[15:43:31.697] LOOT     05:18 Mutated Blowoff Cowl T3 q3 vent [+28% stack damage above 50% heat, +8% burn duration] #224
+[15:43:33.710] SNAP     05:20 T10.7 kills 141 (+9) up 8 hp 10 armor 2.0 heat 2% fuel *502/648 | firing 38% | killed 3,887 hp/s | fps 60 (worst frame 17 ms) | SHOGGOTH driving, ate 88
+[15:43:34.446] ELITE    05:21 killed an elite hulk (28,371 pool)
+[15:43:34.447] LOOT     05:21 Tuned Bucket Bloom T2 q2 bloom [+7% stack damage] #225 (the loot filter will scrap it)
+[15:43:36.944] ELITE    05:23 killed an elite skitter (1,835 pool)
+[15:43:40.944] ELITE    05:27 killed an elite shambler (4,200 pool)
+[15:43:40.946] LOOT     05:27 Mutated Needle Jet T2 q3 lance [+22% stack damage above 50% heat, -12% heat and +12% cooling] #226 (the loot filter will scrap it)
+[15:43:43.194] THREAT   05:30 threat 11 (kills 147, 10 mutants up, hp 10, armor 2.0)
+[15:43:43.727] SNAP     05:30 T11.0 kills 147 (+6) up 10 hp 10 armor 2.0 heat 1% fuel *641/648 | firing 11% | killed 3,897 hp/s | fps 60 (worst frame 17 ms) | SHOGGOTH driving, ate 96
+[15:43:44.444] ELITE    05:31 killed an elite glowbag (7,875 pool)
+[15:43:44.446] LOOT     05:31 Scavenged Accumulator T3 q1 accumulator #227 (the loot filter will scrap it)
+[15:43:45.194] ELITE    05:31 killed an elite skitter (1,997 pool)
+[15:43:45.194] LOOT     05:32 Scavenged Siphon Loop T3 q1 siphon #228 (the loot filter will scrap it)
+[15:43:50.194] ELITE    05:36 killed an elite skitter (2,147 pool)
+[15:43:50.194] LOOT     05:37 Scavenged Slow Cooker Cord T2 q1 gusher set:slow_cooker #229
+[15:43:50.694] ELITE    05:37 killed an elite skitter (2,147 pool)
+[15:43:52.194] ELITE    05:38 killed an elite shambler (4,993 pool)
+[15:43:52.944] ELITE    05:39 killed an elite shambler (4,993 pool)
+[15:43:52.946] LOOT     05:39 Tuned Exhaust Cowl T2 q2 vent [+5% flow] #230
+[15:43:53.743] SNAP     05:40 T11.4 kills 155 (+8) up 6 hp 10 armor 2.0 heat 0% fuel *648/648 | firing 8% | killed 2,875 hp/s | fps 60 (worst frame 17 ms) | SHOGGOTH driving, ate 102
+[15:43:56.443] ELITE    05:43 killed an elite skitter (2,313 pool)
+[15:43:58.193] ELITE    05:44 killed an elite skitter (2,313 pool)
+[15:43:59.042] CAT      high five hoarder: +8 Still Copper
+[15:44:03.693] ELITE    05:50 killed an elite scrapper (14,091 pool)
+[15:44:03.759] SNAP     05:50 T11.7 kills 160 (+5) up 9 hp 10 armor 2.0 heat 0% fuel *648/648 | firing 13% | killed 2,414 hp/s | fps 60 (worst frame 17 ms) | SHOGGOTH driving, ate 109
+[15:44:09.444] LOOT     05:56 Mutated Vent Collar T1 q3 vent [+40% stack damage above 50% heat, -7% heat and +7% cooling] #231
+[15:44:09.694] ELITE    05:56 killed an elite glowbag (10,843 pool)
+[15:44:09.696] LOOT     05:56 Scavenged Kiln Jacket T3 q1 insulated #232
+[15:44:13.193] THREAT   06:00 threat 12 (kills 163, 14 mutants up, hp 10, armor 2.0)
+[15:44:13.776] SNAP     06:00 T12.0 kills 163 (+3) up 14 hp 10 armor 2.0 heat 0% fuel *645/648 | firing 11% | killed 1,496 hp/s | fps 60 (worst frame 17 ms) | SHOGGOTH driving, ate 114
+[15:44:16.444] LOOT     06:03 Tuned Radiator Stack T3 q2 heatsink [+12% burn duration] #233
+[15:44:17.193] ELITE    06:03 killed an elite scrapper (16,305 pool)
+[15:44:17.194] LOOT     06:04 Tuned Kiln Jacket T3 q2 insulated [+15% tank capacity] #234
+[15:44:18.943] ELITE    06:05 killed an elite shambler (6,605 pool)
+[15:44:20.193] ELITE    06:06 killed an elite glowbag (12,385 pool)
+[15:44:20.194] LOOT     06:07 Mutated Siphon Loop T3 q3 siphon [+9% fuel regen, +6% flow] #235
+[15:44:20.443] ELITE    06:07 killed an elite skitter (2,968 pool)
+[15:44:20.444] LOOT     06:07 Scavenged Asbestos Sleeve T2 q1 insulated #236
+[15:44:20.444] LOOT     06:07 Tuned Slow Cooker Cord T3 q2 gusher set:slow_cooker [+8% stack damage] #237
+[15:44:20.693] ELITE    06:07 killed an elite skitter (2,968 pool)
+[15:44:20.694] LOOT     06:07 Scavenged Blowoff Cowl T3 q1 vent #238
+[15:44:21.444] LOOT     06:08 Tuned Magnesium Strip T3 q2 flash [+13% burn duration] #239 (the loot filter will scrap it)
+[15:44:22.193] ELITE    06:08 killed an elite shambler (7,016 pool)
+[15:44:22.194] LOOT     06:09 Scavenged Asbestos Sleeve T2 q1 insulated #240
+[15:44:22.194] LOOT     06:09 Mutated Slow Cooker Lid T3 q3 vent set:slow_cooker [+15% fuel regen, +5% reaction power] #241
+[15:44:23.792] SNAP     06:10 T12.4 kills 173 (+10) up 8 hp 10 armor 2.0 heat 3% fuel *610/648 | firing 25% | killed 5,906 hp/s | fps 60 (worst frame 17 ms) | SHOGGOTH driving, ate 127
+[15:44:25.443] ELITE    06:12 killed an elite shambler (7,016 pool)
+[15:44:25.444] LOOT     06:12 Scavenged Fan Spreader T2 q1 fan #242 (the loot filter will scrap it)
+[15:44:25.444] LOOT     06:12 Scavenged Saddle Keg T3 q1 saddle #243
+[15:44:25.943] ELITE    06:12 killed an elite skitter (3,130 pool)
+[15:44:25.944] LOOT     06:12 Scavenged Slow Cooker Liner T3 q1 mesh set:slow_cooker #244
+[15:44:25.944] LOOT     06:12 Scavenged Shower Bloom T3 q1 bloom #245 (the loot filter will scrap it)
+[15:44:26.441] ELITE    06:13 killed an elite skitter (3,130 pool)
+[15:44:27.191] ELITE    06:13 killed an elite skitter (3,130 pool)
+[15:44:30.441] ELITE    06:17 killed an elite glowbag (13,916 pool)
+[15:44:30.558] CAT      high five short: +3 Scrap Metal
+[15:44:31.941] ELITE    06:18 killed an elite hulk (56,147 pool)
+[15:44:32.943] ELITE    06:19 killed an elite skitter (3,288 pool)
+[15:44:32.944] LOOT     06:19 Scavenged Meltdown Core T3 q1 stoker set:meltdown #246
+[15:44:33.808] SNAP     06:20 T12.7 kills 181 (+8) up 8 hp 10 armor 2.0 heat 2% fuel *523/648 | firing 34% | killed 9,424 hp/s | fps 60 (worst frame 17 ms) | SHOGGOTH driving, ate 134
+[15:44:37.190] ELITE    06:23 killed an elite shambler (7,826 pool)
+[15:44:38.941] ELITE    06:25 killed an elite skitter (3,467 pool)
+[15:44:38.944] LOOT     06:25 Tuned Tesla Filter T3 q2 distiller set:tesla [+4% stack damage] #247
+[15:44:38.944] LOOT     06:25 Scavenged Husk Sieve T3 q1 distiller set:nutcracker #248
+[15:44:43.190] THREAT   06:30 threat 13 (kills 184, 13 mutants up, hp 10, armor 2.0)
+[15:44:43.825] SNAP     06:30 T13.0 kills 184 (+3) up 13 hp 10 armor 2.0 heat 9% fuel *580/648 | firing 14% | killed 1,401 hp/s | fps 60 (worst frame 17 ms) | SHOGGOTH driving, ate 137
+[15:44:43.940] ELITE    06:30 killed an elite skitter (3,629 pool)
+[15:44:46.193] ELITE    06:32 killed an elite scrapper (21,579 pool)
+[15:44:46.194] LOOT     06:33 Tuned Exhaust Cowl T2 q2 vent [+28% stack damage above 50% heat] #249
+[15:44:46.194] LOOT     06:33 Scavenged Hellmouth Hood T3 q1 insulated set:hellmouth #250
+[15:44:46.941] ELITE    06:33 killed an elite shambler (8,668 pool)
+[15:44:46.943] LOOT     06:33 Scavenged Acid Catalyst T2 q1 catalyst #251 (the loot filter will scrap it)
+[15:44:46.944] LOOT     06:33 Tuned Truck Booster T3 q2 booster [+6% stack damage] #252
+[15:44:50.690] ELITE    06:37 killed an elite skitter (3,806 pool)
+[15:44:51.441] ELITE    06:38 killed an elite shambler (9,073 pool)
+[15:44:51.444] LOOT     06:38 Tuned Air Tank T2 q2 accumulator [+11% burn duration] #253 (the loot filter will scrap it)
+[15:44:53.691] ELITE    06:40 killed an elite scrapper (22,754 pool)
+[15:44:53.694] LOOT     06:40 Mutated Slow Cooker Liner T3 q3 mesh set:slow_cooker [+20% stack damage above 50% heat, +11% stack damage] *primed #254
+[15:44:53.694] LOOT     06:40 Scavenged Chicken Wire T2 q1 mesh #255 (the loot filter will scrap it)
+[15:44:53.841] SNAP     06:40 T13.4 kills 194 (+10) up 7 hp 10 armor 2.0 heat 3% fuel *531/648 | firing 32% | killed 10,451 hp/s | fps 60 (worst frame 17 ms) | SHOGGOTH driving, ate 151
+[15:44:54.194] LOOT     06:41 Tuned Spring Coil T2 q2 spool [+24% tank capacity] #256 (the loot filter will scrap it)
+[15:44:57.691] ELITE    06:44 killed an elite scrapper (23,817 pool)
+[15:44:57.693] LOOT     06:44 Tuned Still Coil T2 q2 distiller [+13% burn duration] #257 (the loot filter will scrap it)
+[15:44:57.693] LOOT     06:44 Scavenged Slow Cooker Crock T3 q1 rack set:slow_cooker #258
+[15:45:01.441] ELITE    06:48 killed an elite glowbag (17,843 pool)
+[15:45:01.443] LOOT     06:48 Tuned Slow Cooker Liner T3 q2 mesh set:slow_cooker [+6% stack damage] #259
+[15:45:01.444] LOOT     06:48 Mutated Carousel Rig T3 q3 carousel [+9% stack damage, -13% heat and +13% cooling] *dregs #260
+[15:45:03.089] CAT      high five tuxedo: +3 Glowberry Syrup
+[15:45:03.690] ELITE    06:50 killed an elite scrapper (24,980 pool)
+[15:45:03.857] SNAP     06:50 T13.7 kills 199 (+5) up 10 hp 10 armor 2.0 heat 12% fuel *494/648 | firing 29% | killed 6,929 hp/s | fps 60 (worst frame 17 ms) | SHOGGOTH driving, ate 158
+[15:45:05.190] ELITE    06:51 killed an elite shambler (10,077 pool)
+[15:45:05.193] LOOT     06:52 Tuned Slow Cooker Valve T3 q2 booster set:slow_cooker [+7% burn duration] #261
+[15:45:05.193] LOOT     06:52 Mutated Slow Cooker Cord T3 q3 gusher set:slow_cooker [+5% flow, +15% tank capacity] #262
+[15:45:08.022] REMOTE   06:54 the Shoggoth starts the truck: threat 13.8 reached
+[15:45:08.023] TRUCK    06:54 truck started at threat 13.8 (hp 10, armor 2.0, 9 mutants up)
+[15:45:08.443] LOOT     06:55 Scavenged Etching Catalyst T3 q1 catalyst #263 (the loot filter will scrap it)
+[15:45:08.691] ELITE    06:55 killed an elite skitter (4,501 pool)
+[15:45:08.694] LOOT     06:55 Tuned Blowoff Cowl T3 q2 vent [+3% flow] #264
+[15:45:08.694] LOOT     06:55 Scavenged Tesla Cable T3 q1 capillary set:tesla #265
+[15:45:10.190] ELITE    06:56 killed an elite skitter (4,501 pool)
+[15:45:10.690] ELITE    06:57 killed an elite scrapper (26,454 pool)
+[15:45:13.190] THREAT   07:00 threat 14 (kills 207, 6 mutants up, hp 10, armor 2.0)
+[15:45:13.874] SNAP     07:00 T14.0 kills 207 (+8) up 10 hp 10 armor 2.0 heat 7% fuel *473/648 | firing 29% | killed 7,171 hp/s | fps 60 (worst frame 17 ms) | SHOGGOTH driving, ate 171
+[15:45:15.190] ELITE    07:01 killed an elite glowbag (19,974 pool)
+[15:45:17.457] ELITE    07:04 killed an elite skitter (4,724 pool)
+[15:45:17.457] ELITE    07:04 killed an elite skitter (4,724 pool)
+[15:45:17.460] LOOT     07:04 Tuned Radiator Stack T3 q2 heatsink [+15% fuel regen] #266
+[15:45:23.707] ELITE    07:10 killed an elite skitter (4,948 pool)
+[15:45:23.890] SNAP     07:10 T14.4 kills 213 (+6) up 8 hp 10 armor 2.0 heat 0% fuel *645/648 | firing 10% | killed 4,572 hp/s | fps 60 (worst frame 17 ms) | SHOGGOTH driving, ate 180
+[15:45:24.438] NOTE     Sauce ready: Haggler's Hash Rub
+[15:45:26.457] ELITE    07:13 killed an elite skitter (5,207 pool)
+[15:45:27.456] ELITE    07:14 killed an elite skitter (5,207 pool)
+[15:45:27.957] ELITE    07:14 killed an elite skitter (5,207 pool)
+[15:45:29.207] ELITE    07:15 killed an elite scrapper (31,007 pool)
+[15:45:29.209] LOOT     07:16 Tuned Slow Cooker Cord T3 q2 gusher set:slow_cooker [-9% heat and +9% cooling] #267
+[15:45:29.209] LOOT     07:16 Tuned Saddle Keg T3 q2 saddle [+4% reaction power] #268
+[15:45:32.459] LOOT     07:19 Scavenged Air Tank T2 q1 accumulator #269 (the loot filter will scrap it)
+[15:45:33.905] SNAP     07:20 T14.7 kills 221 (+8) up 16 hp 10 armor 2.0 heat 3% fuel *627/648 | firing 25% | killed 6,764 hp/s | fps 60 (worst frame 17 ms) | SHOGGOTH driving, ate 193
+[15:45:34.605] CAT      high five long: +◆30
+[15:45:36.457] LOOT     07:23 Mutated Blowoff Cowl T3 q3 vent [+7% reaction power, +8% stack damage] #270
+[15:45:38.023] TRUCK    07:24 extracted
+[15:45:39.625] LOOT     scrapped Tuned Rusty Bell T0 q2 [+3% flow] #196: SCRAP: anything (NO ORDER WANTS)
+[15:45:39.627] LOOT     scrapped Scavenged Horn Bloom T1 q1 bloom #199: SCRAP: anything (NO ORDER WANTS)
+[15:45:39.631] LOOT     scrapped Mutated Flash Cap T1 q3 flash [+22% tank capacity, +12% fuel regen] #204: SCRAP: anything (NO ORDER WANTS)
+[15:45:39.637] LOOT     scrapped Tuned Saddle Can T1 q2 saddle [+9% stack damage] #205: SCRAP: anything (NO ORDER WANTS)
+[15:45:39.641] LOOT     scrapped Tuned Squeeze Bottle T1 q2 accumulator [+29% stack damage above 50% heat] #207: SCRAP: anything (NO ORDER WANTS)
+[15:45:39.648] LOOT     scrapped Scavenged Fan Spreader T2 q1 fan #211: SCRAP: anything (NO ORDER WANTS)
+[15:45:39.651] LOOT     scrapped Scavenged Pin Jet T1 q1 lance #212: SCRAP: anything (NO ORDER WANTS)
+[15:45:39.657] LOOT     scrapped Scavenged Spinner Frame T2 q1 carousel #216: SCRAP: anything (NO ORDER WANTS)
+[15:45:39.663] LOOT     scrapped Scavenged Acid Catalyst T2 q1 catalyst #218: SCRAP: anything (NO ORDER WANTS)
+[15:45:39.667] LOOT     scrapped Mutated Flash Cap T1 q3 flash [+5% stack damage, +28% stack damage above 50% heat] #222: SCRAP: anything (NO ORDER WANTS)
+[15:45:39.673] LOOT     scrapped Tuned Bucket Bloom T2 q2 bloom [+7% stack damage] #225: SCRAP: anything (NO ORDER WANTS)
+[15:45:39.677] LOOT     scrapped Mutated Needle Jet T2 q3 lance [+22% stack damage above 50% heat, -12% heat and +12% cooling] #226: SCRAP: anything (NO ORDER WANTS)
+[15:45:39.683] LOOT     scrapped Scavenged Accumulator T3 q1 accumulator #227: SCRAP: anything (NO ORDER WANTS)
+[15:45:39.688] LOOT     scrapped Scavenged Siphon Loop T3 q1 siphon #228: SCRAP: anything (NO ORDER WANTS)
+[15:45:39.694] LOOT     scrapped Tuned Magnesium Strip T3 q2 flash [+13% burn duration] #239: SCRAP: anything (NO ORDER WANTS)
+[15:45:39.698] LOOT     scrapped Scavenged Fan Spreader T2 q1 fan #242: SCRAP: anything (NO ORDER WANTS)
+[15:45:39.703] LOOT     scrapped Scavenged Shower Bloom T3 q1 bloom #245: SCRAP: anything (NO ORDER WANTS)
+[15:45:39.709] LOOT     scrapped Scavenged Acid Catalyst T2 q1 catalyst #251: SCRAP: anything (NO ORDER WANTS)
+[15:45:39.714] LOOT     scrapped Tuned Air Tank T2 q2 accumulator [+11% burn duration] #253: SCRAP: anything (NO ORDER WANTS)
+[15:45:39.719] LOOT     scrapped Scavenged Chicken Wire T2 q1 mesh #255: SCRAP: anything (NO ORDER WANTS)
+[15:45:39.723] LOOT     scrapped Tuned Spring Coil T2 q2 spool [+24% tank capacity] #256: SCRAP: anything (NO ORDER WANTS)
+[15:45:39.730] LOOT     scrapped Tuned Still Coil T2 q2 distiller [+13% burn duration] #257: SCRAP: anything (NO ORDER WANTS)
+[15:45:39.734] LOOT     scrapped Scavenged Etching Catalyst T3 q1 catalyst #263: SCRAP: anything (NO ORDER WANTS)
+[15:45:39.740] LOOT     scrapped Scavenged Air Tank T2 q1 accumulator #269: SCRAP: anything (NO ORDER WANTS)
+[15:45:39.753] RUN      ===== run 12 END: EXTRACTED after 7m25s at threat 14 (14.8), 224 kills (70 elites) =====
+               gun: firing 10%, cooling 36%, dry with the trigger held 0%; 0 overheats (0.0s), 0 empty tanks, 0 swaps; killed 1,696 hp/s
+               hits taken 0 (0 soaked by armor) by nothing; burned by your own gun 0 times
+               kills by type: skitter 83, shambler 79, scrapper 30, glowbag 28, hulk 4
+               Shoggoth remote: drove 97% of the run (7m11s), ate 201 cuts, started the truck: threat 13.8 reached
+               most mutants up at once 19; 26683 frames (60 fps average), slowest 143 ms, 0 hitches, lowest 10s average 59 fps (vsync on, frame limit 60)
+               haul: 807 raw cuts, 389 scrap, 1392 bits, 212 chem, 246 ingredients, 75 salvage ["Tuned Rusty Bell", "Scavenged Slow Cooker Crock", "Tuned Slow Cooker Spout", "Scavenged Horn Bloom", "Tuned Asbestos Sleeve", "Mutated Exhaust Cowl", "Scavenged Asbestos Sleeve", "Tuned Oven Mitt Wrap", "Mutated Flash Cap", "Tuned Saddle Can", "Tuned Slow Cooker Element", "Tuned Squeeze Bottle", "Tuned Tinfoil", "Tuned Slow Cooker Cord", "Mutated Oven Mitt Wrap", "Scavenged Fan Spreader", "Scavenged Pin Jet", "Tuned Oven Mitt Wrap", "Scavenged Exhaust Cowl", "Scavenged Asbestos Sleeve", "Scavenged Spinner Frame", "Scavenged Slow Cooker Element", "Scavenged Acid Catalyst", "Mutated Heatsink Sleeve", "Scavenged Ladle", "Mutated Flash Cap", "Tuned Boiler Pipe", "Mutated Blowoff Cowl", "Tuned Bucket Bloom", "Mutated Needle Jet", "Scavenged Accumulator", "Scavenged Siphon Loop", "Scavenged Slow Cooker Cord", "Tuned Exhaust Cowl", "Mutated Vent Collar", "Scavenged Kiln Jacket", "Tuned Radiator Stack", "Tuned Kiln Jacket", "Mutated Siphon Loop", "Scavenged Asbestos Sleeve", "Tuned Slow Cooker Cord", "Scavenged Blowoff Cowl", "Tuned Magnesium Strip", "Scavenged Asbestos Sleeve", "Mutated Slow Cooker Lid", "Scavenged Fan Spreader", "Scavenged Saddle Keg", "Scavenged Slow Cooker Liner", "Scavenged Shower Bloom", "Scavenged Meltdown Core", "Tuned Tesla Filter", "Scavenged Husk Sieve", "Tuned Exhaust Cowl", "Scavenged Hellmouth Hood", "Scavenged Acid Catalyst", "Tuned Truck Booster", "Tuned Air Tank", "Mutated Slow Cooker Liner", "Scavenged Chicken Wire", "Tuned Spring Coil", "Tuned Still Coil", "Scavenged Slow Cooker Crock", "Tuned Slow Cooker Liner", "Mutated Carousel Rig", "Tuned Slow Cooker Valve", "Mutated Slow Cooker Cord", "Scavenged Etching Catalyst", "Tuned Blowoff Cowl", "Scavenged Tesla Cable", "Tuned Radiator Stack", "Tuned Slow Cooker Cord", "Tuned Saddle Keg", "Scavenged Air Tank", "Mutated Blowoff Cowl"], filter scrapped 24, mutagen 0, blueprint fuel_hooch, smoker 100 of 100 cooked
+               after banking: slot 1, 12 runs, best threat 14, 1,575 Sprinkles, 59 parts, 7 still plots, crew 2, 1161 kills
+               errors so far this session: 1 errors, 0 warnings (search the log for ERROR / SCRIPT / WARNING)
