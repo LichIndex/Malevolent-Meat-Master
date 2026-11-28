@@ -1,0 +1,28 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+balance_lab: 24 jobs, 0 already done
+[1/24] fh_redline_fever3|junk_bazaar|601 dead t=1109 threat=36.96 wall=3.2s
+[2/24] z6_tender_cap200|junk_bazaar|601 dead t=1122 threat=37.41 wall=4.8s
+[3/24] fh_redline_fever3|sewer_delta|601 dead t=1053 threat=35.09 wall=3.3s
+[4/24] z6_tender_cap200|sewer_delta|601 dead t=1114 threat=37.12 wall=5.5s
+[5/24] fh_redline_fever3|rust_flats|601 dead t=877 threat=29.23 wall=1.7s
+[6/24] z6_tender_cap200|rust_flats|601 dead t=848 threat=28.28 wall=1.8s
+[7/24] fh_redline_fever3|junk_bazaar|602 dead t=1042 threat=34.74 wall=2.7s
+[8/24] z6_tender_cap200|junk_bazaar|602 dead t=1062 threat=35.41 wall=4.2s
+[9/24] fh_redline_fever3|sewer_delta|602 dead t=1053 threat=35.09 wall=2.9s
+[10/24] z6_tender_cap200|sewer_delta|602 dead t=1066 threat=35.53 wall=4.6s
+[11/24] fh_redline_fever3|rust_flats|602 dead t=884 threat=29.48 wall=1.9s
+[12/24] z6_tender_cap200|rust_flats|602 dead t=846 threat=28.20 wall=1.9s
+[13/24] fh_redline_fever3|junk_bazaar|603 dead t=1069 threat=35.62 wall=3.0s
+[14/24] z6_tender_cap200|junk_bazaar|603 dead t=1075 threat=35.83 wall=4.5s
+[15/24] fh_redline_fever3|sewer_delta|603 dead t=1088 threat=36.27 wall=3.5s
+[16/24] z6_tender_cap200|sewer_delta|603 dead t=1068 threat=35.59 wall=4.4s
+[17/24] fh_redline_fever3|rust_flats|603 dead t=880 threat=29.34 wall=1.8s
+[18/24] z6_tender_cap200|rust_flats|603 dead t=844 threat=28.14 wall=2.1s
+[19/24] fh_redline_fever3|junk_bazaar|604 dead t=1082 threat=36.06 wall=3.1s
+[20/24] z6_tender_cap200|junk_bazaar|604 dead t=1054 threat=35.14 wall=3.7s
+[21/24] fh_redline_fever3|sewer_delta|604 dead t=1064 threat=35.48 wall=3.2s
+[22/24] z6_tender_cap200|sewer_delta|604 dead t=1069 threat=35.63 wall=4.8s
+[23/24] fh_redline_fever3|rust_flats|604 dead t=904 threat=30.13 wall=2.0s
+[24/24] z6_tender_cap200|rust_flats|604 dead t=861 threat=28.69 wall=2.0s
+balance_lab: finished 24 runs in 76.8 s

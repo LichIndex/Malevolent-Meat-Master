@@ -1,0 +1,16 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+balance_lab: 12 jobs, 0 already done
+[1/12] s_age2_half|junk_bazaar|601 dead t=893 threat=29.76 wall=2.5s
+[2/12] s_age5|junk_bazaar|601 dead t=1037 threat=34.58 wall=3.0s
+[3/12] s_age5_sick|junk_bazaar|601 dead t=1155 threat=38.51 wall=5.3s
+[4/12] s_age2_half|sewer_delta|601 dead t=817 threat=27.25 wall=2.0s
+[5/12] s_age5|sewer_delta|601 dead t=900 threat=30.00 wall=2.3s
+[6/12] s_age5_sick|sewer_delta|601 dead t=978 threat=32.61 wall=3.9s
+[7/12] s_age2_half|junk_bazaar|602 dead t=901 threat=30.02 wall=2.6s
+[8/12] s_age5|junk_bazaar|602 dead t=1034 threat=34.47 wall=3.2s
+[9/12] s_age5_sick|junk_bazaar|602 dead t=1115 threat=37.16 wall=5.1s
+[10/12] s_age2_half|sewer_delta|602 dead t=828 threat=27.60 wall=2.2s
+[11/12] s_age5|sewer_delta|602 dead t=883 threat=29.42 wall=2.0s
+[12/12] s_age5_sick|sewer_delta|602 dead t=1007 threat=33.57 wall=3.9s
+balance_lab: finished 12 runs in 38.2 s

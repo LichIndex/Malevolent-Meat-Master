@@ -1,0 +1,9 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+balance_lab: 5 jobs, 0 already done
+[1/5] no_pour|junk_bazaar|601 dead t=999 threat=33.29 wall=3.3s
+[2/5] drip|junk_bazaar|601 dead t=1047 threat=34.89 wall=3.7s
+[3/5] full|junk_bazaar|602 dead t=1020 threat=34.00 wall=3.6s
+[4/5] pour_x4|junk_bazaar|602 dead t=1015 threat=33.82 wall=3.4s
+[5/5] gusher|junk_bazaar|602 dead t=950 threat=31.68 wall=2.9s
+balance_lab: finished 5 runs in 17.0 s

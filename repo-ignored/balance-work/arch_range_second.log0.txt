@@ -1,0 +1,36 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+balance_lab: 32 jobs, 0 already done
+[1/32] s_age|junk_bazaar|601 dead t=831 threat=27.69 wall=1.5s
+[2/32] s_age_burn4|junk_bazaar|601 dead t=823 threat=27.45 wall=1.4s
+[3/32] s_age2_burn4|junk_bazaar|601 dead t=863 threat=28.75 wall=1.8s
+[4/32] h_far3|junk_bazaar|601 dead t=840 threat=27.99 wall=1.3s
+[5/32] h_elite4_far3_dose|junk_bazaar|601 dead t=936 threat=31.21 wall=2.2s
+[6/32] hh_elite4_far3|junk_bazaar|601 dead t=979 threat=32.62 wall=1.9s
+[7/32] hh_no_4|junk_bazaar|601 dead t=884 threat=29.48 wall=1.5s
+[8/32] hh_no_keystone|junk_bazaar|601 dead t=906 threat=30.19 wall=1.6s
+[9/32] s_age|sewer_delta|601 dead t=737 threat=24.58 wall=1.0s
+[10/32] s_age_burn4|sewer_delta|601 dead t=742 threat=24.73 wall=1.0s
+[11/32] s_age2_burn4|sewer_delta|601 dead t=797 threat=26.56 wall=1.5s
+[12/32] h_far3|sewer_delta|601 dead t=732 threat=24.39 wall=0.8s
+[13/32] h_elite4_far3_dose|sewer_delta|601 dead t=838 threat=27.93 wall=1.6s
+[14/32] hh_elite4_far3|sewer_delta|601 dead t=885 threat=29.52 wall=1.5s
+[15/32] hh_no_4|sewer_delta|601 dead t=816 threat=27.20 wall=1.4s
+[16/32] hh_no_keystone|sewer_delta|601 dead t=850 threat=28.34 wall=1.4s
+[17/32] s_age|junk_bazaar|602 dead t=827 threat=27.58 wall=1.6s
+[18/32] s_age_burn4|junk_bazaar|602 dead t=835 threat=27.85 wall=1.5s
+[19/32] s_age2_burn4|junk_bazaar|602 dead t=906 threat=30.19 wall=2.1s
+[20/32] h_far3|junk_bazaar|602 dead t=849 threat=28.30 wall=1.3s
+[21/32] h_elite4_far3_dose|junk_bazaar|602 dead t=941 threat=31.38 wall=2.2s
+[22/32] hh_elite4_far3|junk_bazaar|602 dead t=972 threat=32.42 wall=1.8s
+[23/32] hh_no_4|junk_bazaar|602 dead t=890 threat=29.66 wall=1.6s
+[24/32] hh_no_keystone|junk_bazaar|602 dead t=888 threat=29.59 wall=1.4s
+[25/32] s_age|sewer_delta|602 dead t=749 threat=24.98 wall=1.1s
+[26/32] s_age_burn4|sewer_delta|602 dead t=750 threat=25.00 wall=1.1s
+[27/32] s_age2_burn4|sewer_delta|602 dead t=776 threat=25.88 wall=1.3s
+[28/32] h_far3|sewer_delta|602 dead t=739 threat=24.64 wall=0.8s
+[29/32] h_elite4_far3_dose|sewer_delta|602 dead t=816 threat=27.21 wall=1.4s
+[30/32] hh_elite4_far3|sewer_delta|602 dead t=923 threat=30.76 wall=1.7s
+[31/32] hh_no_4|sewer_delta|602 dead t=800 threat=26.66 wall=1.3s
+[32/32] hh_no_keystone|sewer_delta|602 dead t=812 threat=27.07 wall=1.1s
+balance_lab: finished 32 runs in 47.1 s

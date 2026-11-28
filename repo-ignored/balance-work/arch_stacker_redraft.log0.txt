@@ -1,0 +1,44 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+balance_lab: 40 jobs, 0 already done
+[1/40] none|junk_bazaar|601 dead t=1003 threat=33.42 wall=5.2s
+[2/40] gusher_flow|junk_bazaar|601 dead t=1006 threat=33.52 wall=5.2s
+[3/40] line_banked|junk_bazaar|601 dead t=928 threat=30.94 wall=4.0s
+[4/40] line_carry|junk_bazaar|601 dead t=952 threat=31.75 wall=4.0s
+[5/40] pilot_bite30|junk_bazaar|601 dead t=1064 threat=35.46 wall=5.4s
+[6/40] none|sewer_delta|601 dead t=1058 threat=35.27 wall=6.2s
+[7/40] gusher_flow|sewer_delta|601 dead t=1052 threat=35.08 wall=6.2s
+[8/40] line_banked|sewer_delta|601 dead t=921 threat=30.69 wall=4.2s
+[9/40] line_carry|sewer_delta|601 dead t=916 threat=30.54 wall=3.8s
+[10/40] pilot_bite30|sewer_delta|601 dead t=905 threat=30.17 wall=3.7s
+[11/40] none|junk_bazaar|602 dead t=1017 threat=33.89 wall=5.2s
+[12/40] gusher_flow|junk_bazaar|602 dead t=1008 threat=33.60 wall=5.2s
+[13/40] line_banked|junk_bazaar|602 dead t=973 threat=32.44 wall=4.2s
+[14/40] line_carry|junk_bazaar|602 dead t=1005 threat=33.51 wall=4.6s
+[15/40] pilot_bite30|junk_bazaar|602 dead t=1020 threat=34.02 wall=5.3s
+[16/40] none|sewer_delta|602 dead t=1014 threat=33.79 wall=5.8s
+[17/40] gusher_flow|sewer_delta|602 dead t=1019 threat=33.97 wall=5.6s
+[18/40] line_banked|sewer_delta|602 dead t=969 threat=32.28 wall=4.6s
+[19/40] line_carry|sewer_delta|602 dead t=988 threat=32.93 wall=4.9s
+[20/40] pilot_bite30|sewer_delta|602 dead t=1008 threat=33.59 wall=5.7s
+[21/40] none|junk_bazaar|603 dead t=1020 threat=34.01 wall=5.1s
+[22/40] gusher_flow|junk_bazaar|603 dead t=1019 threat=33.97 wall=5.6s
+[23/40] line_banked|junk_bazaar|603 dead t=980 threat=32.65 wall=4.7s
+[24/40] line_carry|junk_bazaar|603 dead t=968 threat=32.28 wall=4.4s
+[25/40] pilot_bite30|junk_bazaar|603 dead t=1035 threat=34.51 wall=5.3s
+[26/40] none|sewer_delta|603 dead t=1051 threat=35.03 wall=6.0s
+[27/40] gusher_flow|sewer_delta|603 dead t=1053 threat=35.09 wall=6.1s
+[28/40] line_banked|sewer_delta|603 dead t=918 threat=30.60 wall=4.2s
+[29/40] line_carry|sewer_delta|603 dead t=937 threat=31.22 wall=4.2s
+[30/40] pilot_bite30|sewer_delta|603 dead t=915 threat=30.49 wall=3.9s
+[31/40] none|junk_bazaar|604 dead t=1034 threat=34.45 wall=5.4s
+[32/40] gusher_flow|junk_bazaar|604 dead t=1051 threat=35.03 wall=5.9s
+[33/40] line_banked|junk_bazaar|604 dead t=978 threat=32.60 wall=4.6s
+[34/40] line_carry|junk_bazaar|604 dead t=989 threat=32.97 wall=4.7s
+[35/40] pilot_bite30|junk_bazaar|604 dead t=1039 threat=34.64 wall=5.0s
+[36/40] none|sewer_delta|604 dead t=1052 threat=35.07 wall=5.9s
+[37/40] gusher_flow|sewer_delta|604 dead t=1058 threat=35.27 wall=6.5s
+[38/40] line_banked|sewer_delta|604 dead t=926 threat=30.86 wall=4.3s
+[39/40] line_carry|sewer_delta|604 dead t=937 threat=31.24 wall=4.3s
+[40/40] pilot_bite30|sewer_delta|604 dead t=987 threat=32.90 wall=4.7s
+balance_lab: finished 40 runs in 200.5 s

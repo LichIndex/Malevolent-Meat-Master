@@ -1,0 +1,42 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+balance_lab: 38 jobs, 0 already done
+[1/38] s_D05_oldest|junk_bazaar|601 dead t=1124 threat=37.45 wall=5.0s
+[2/38] s_D05_age_slow|junk_bazaar|601 dead t=1093 threat=36.45 wall=4.8s
+[3/38] s_D035_oldest|junk_bazaar|601 dead t=1092 threat=36.41 wall=4.9s
+[4/38] s_D05_oldest|sewer_delta|601 dead t=943 threat=31.42 wall=3.5s
+[5/38] s_D05_age_slow|sewer_delta|601 dead t=933 threat=31.10 wall=3.5s
+[6/38] s_D035_oldest|sewer_delta|601 dead t=927 threat=30.89 wall=3.2s
+[7/38] s_D05_oldest|rust_flats|601 dead t=888 threat=29.59 wall=2.8s
+[8/38] s_D05_age_slow|rust_flats|601 dead t=920 threat=30.68 wall=3.5s
+[9/38] s_D035_oldest|rust_flats|601 dead t=884 threat=29.47 wall=2.7s
+[10/38] s_D05_none|junk_bazaar|602 dead t=1066 threat=35.54 wall=4.9s
+[11/38] s_D05_pass|junk_bazaar|602 dead t=1068 threat=35.59 wall=4.9s
+[12/38] s_D035_none|junk_bazaar|602 dead t=1065 threat=35.49 wall=4.8s
+[13/38] s_D05_none|sewer_delta|602 dead t=938 threat=31.26 wall=3.5s
+[14/38] s_D05_pass|sewer_delta|602 dead t=1016 threat=33.87 wall=4.4s
+[15/38] s_D035_none|sewer_delta|602 dead t=943 threat=31.45 wall=3.9s
+[16/38] s_D05_none|rust_flats|602 dead t=869 threat=28.95 wall=2.8s
+[17/38] s_D05_pass|rust_flats|602 dead t=860 threat=28.66 wall=2.6s
+[18/38] s_D035_none|rust_flats|602 dead t=852 threat=28.41 wall=2.8s
+[19/38] h_trophy05|rust_flats|602 dead t=876 threat=29.20 wall=1.9s
+[20/38] s_D05_oldest|junk_bazaar|603 dead t=1107 threat=36.89 wall=5.4s
+[21/38] s_D05_age_slow|junk_bazaar|603 dead t=1095 threat=36.49 wall=5.4s
+[22/38] s_D035_oldest|junk_bazaar|603 dead t=1086 threat=36.20 wall=4.9s
+[23/38] s_D05_oldest|sewer_delta|603 dead t=955 threat=31.83 wall=3.5s
+[24/38] s_D05_age_slow|sewer_delta|603 dead t=926 threat=30.87 wall=3.3s
+[25/38] s_D035_oldest|sewer_delta|603 dead t=915 threat=30.49 wall=3.2s
+[26/38] s_D05_oldest|rust_flats|603 dead t=865 threat=28.82 wall=2.7s
+[27/38] s_D05_age_slow|rust_flats|603 dead t=876 threat=29.20 wall=2.9s
+[28/38] s_D035_oldest|rust_flats|603 dead t=868 threat=28.93 wall=2.8s
+[29/38] s_D05_none|junk_bazaar|604 dead t=1080 threat=36.02 wall=5.0s
+[30/38] s_D05_pass|junk_bazaar|604 dead t=1075 threat=35.84 wall=4.7s
+[31/38] s_D035_none|junk_bazaar|604 dead t=1073 threat=35.77 wall=4.9s
+[32/38] s_D05_none|sewer_delta|604 dead t=861 threat=28.70 wall=2.6s
+[33/38] s_D05_pass|sewer_delta|604 dead t=994 threat=33.15 wall=4.1s
+[34/38] s_D035_none|sewer_delta|604 dead t=883 threat=29.45 wall=2.7s
+[35/38] s_D05_none|rust_flats|604 dead t=886 threat=29.53 wall=2.8s
+[36/38] s_D05_pass|rust_flats|604 dead t=890 threat=29.66 wall=3.1s
+[37/38] s_D035_none|rust_flats|604 dead t=902 threat=30.05 wall=3.1s
+[38/38] h_trophy05|rust_flats|604 dead t=862 threat=28.74 wall=1.7s
+balance_lab: finished 38 runs in 139.7 s

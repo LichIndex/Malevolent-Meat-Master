@@ -1,0 +1,34 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+balance_lab: 30 jobs, 0 already done
+[1/30] s1_fast_gush|junk_bazaar|601 dead t=837 threat=27.90 wall=2.2s
+[2/30] s2_double_gush|junk_bazaar|601 dead t=925 threat=30.84 wall=2.5s
+[3/30] s3_six_gush|junk_bazaar|601 dead t=1007 threat=33.57 wall=3.1s
+[4/30] s4_banked_gush|junk_bazaar|601 dead t=1088 threat=36.26 wall=3.9s
+[5/30] s5_four_gush|junk_bazaar|601 dead t=1071 threat=35.69 wall=3.9s
+[6/30] s1_fast_gush|sewer_delta|601 dead t=839 threat=27.96 wall=2.3s
+[7/30] s2_double_gush|sewer_delta|601 dead t=920 threat=30.68 wall=3.1s
+[8/30] s3_six_gush|sewer_delta|601 dead t=900 threat=30.02 wall=2.5s
+[9/30] s4_banked_gush|sewer_delta|601 dead t=984 threat=32.79 wall=3.2s
+[10/30] s5_four_gush|sewer_delta|601 dead t=1027 threat=34.25 wall=3.5s
+[11/30] s1_fast_gush|rust_flats|601 dead t=842 threat=28.07 wall=2.2s
+[12/30] s2_double_gush|rust_flats|601 dead t=845 threat=28.17 wall=2.0s
+[13/30] s3_six_gush|rust_flats|601 dead t=850 threat=28.33 wall=1.9s
+[14/30] s4_banked_gush|rust_flats|601 dead t=861 threat=28.71 wall=2.0s
+[15/30] s5_four_gush|rust_flats|601 dead t=871 threat=29.02 wall=2.1s
+[16/30] s1_fast_gush|junk_bazaar|602 dead t=847 threat=28.24 wall=2.0s
+[17/30] s2_double_gush|junk_bazaar|602 dead t=950 threat=31.68 wall=2.9s
+[18/30] s3_six_gush|junk_bazaar|602 dead t=1014 threat=33.81 wall=3.4s
+[19/30] s4_banked_gush|junk_bazaar|602 dead t=1019 threat=33.97 wall=3.5s
+[20/30] s5_four_gush|junk_bazaar|602 dead t=1020 threat=34.00 wall=3.3s
+[21/30] s1_fast_gush|sewer_delta|602 dead t=840 threat=27.99 wall=2.1s
+[22/30] s2_double_gush|sewer_delta|602 dead t=933 threat=31.11 wall=2.8s
+[23/30] s3_six_gush|sewer_delta|602 dead t=961 threat=32.05 wall=3.0s
+[24/30] s4_banked_gush|sewer_delta|602 dead t=986 threat=32.86 wall=3.3s
+[25/30] s5_four_gush|sewer_delta|602 dead t=987 threat=32.89 wall=3.4s
+[26/30] s1_fast_gush|rust_flats|602 dead t=791 threat=26.38 wall=1.6s
+[27/30] s2_double_gush|rust_flats|602 dead t=836 threat=27.85 wall=1.9s
+[28/30] s3_six_gush|rust_flats|602 dead t=846 threat=28.19 wall=2.1s
+[29/30] s4_banked_gush|rust_flats|602 dead t=849 threat=28.32 wall=1.9s
+[30/30] s5_four_gush|rust_flats|602 dead t=863 threat=28.75 wall=2.1s
+balance_lab: finished 30 runs in 80.2 s

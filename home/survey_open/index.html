@@ -1,0 +1,528 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Open Items Survey</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;800&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f3ede4; --surface:#fffaf3; --surface-2:#f8f1e7; --ink:#1f1a15; --ink-2:#5a4f46; --ink-3:#85786c;
+  --line:#e1d6c8; --line-2:#cfc1b0; --accent:#b8421a; --accent-ink:#ffffff; --accent-soft:#f9e2d5;
+  --rec:#2c6e45; --rec-soft:#dfefe4; --warn:#8a5a00; --warn-soft:#f7ebcf;
+  --shadow:0 1px 0 rgba(60,40,20,.06),0 2px 10px rgba(60,40,20,.05);
+  color-scheme:light; box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme:dark){
+  :root{
+    --bg:#14100d; --surface:#1e1814; --surface-2:#251e19; --ink:#f2e9de; --ink-2:#c4b6a7; --ink-3:#8f8173;
+    --line:#342a23; --line-2:#4a3d33; --accent:#ff7b40; --accent-ink:#1a0e07; --accent-soft:#3b2216;
+    --rec:#7fd39c; --rec-soft:#1c2e22; --warn:#f0c060; --warn-soft:#352a12;
+    --shadow:none; color-scheme:dark;
+  }
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "IBM Plex Sans",system-ui,sans-serif}
+[hidden]{display:none!important}
+.wrap{max-width:820px;margin:0 auto;padding:0 max(16px,env(safe-area-inset-right,0px)) 96px max(16px,env(safe-area-inset-left,0px))}
+header.top{padding:36px 0 18px}
+.kicker{font:600 12px/1.3 "IBM Plex Sans",sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--accent)}
+h1{font:800 44px/1 "Big Shoulders Display",sans-serif;letter-spacing:.01em;margin:10px 0 12px;text-transform:uppercase;text-wrap:balance}
+.lede{color:var(--ink-2);margin:0 0 10px;max-width:64ch}
+.howto{display:flex;flex-wrap:wrap;gap:6px 18px;color:var(--ink-3);font-size:13px;margin-top:12px}
+.howto b{color:var(--ink-2);font-weight:600}
+.bar{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);border-bottom:1px solid var(--line);margin:0 calc(-1 * max(16px,env(safe-area-inset-left,0px)));padding:10px max(16px,env(safe-area-inset-left,0px)) 8px}
+.bar-row{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.prog{flex:1 1 200px;min-width:160px}
+.prog-txt{font-size:13px;color:var(--ink-2);display:flex;justify-content:space-between;gap:8px}
+.prog-txt b{color:var(--ink);font-weight:600}
+.track{height:6px;border-radius:3px;background:var(--line);margin-top:5px;overflow:hidden}
+.fill{height:100%;width:0;background:var(--accent);border-radius:3px;transition:width .25s}
+.status{font-size:12px;color:var(--ink-3);display:flex;align-items:center;gap:6px}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--ink-3);flex:0 0 auto}
+.status[data-s="saved"] .dot{background:var(--rec)}
+.status[data-s="pending"] .dot{background:var(--warn)}
+.status[data-s="error"] .dot,.status[data-s="local"] .dot{background:var(--accent)}
+.btn{font:600 13px/1 "IBM Plex Sans",sans-serif;border:1px solid var(--line-2);background:var(--surface);color:var(--ink);border-radius:8px;padding:8px 12px;cursor:pointer;min-height:36px}
+.btn:hover{border-color:var(--ink-3)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.btn:focus-visible,.chip:focus-visible,.opt input:focus-visible+.ob{outline:2px solid var(--accent);outline-offset:2px}
+.chips{display:flex;gap:6px;overflow-x:auto;margin-top:8px;padding-bottom:2px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:0 0 auto;font:500 12px/1 "IBM Plex Sans",sans-serif;border:1px solid var(--line);background:var(--surface);color:var(--ink-2);border-radius:999px;padding:7px 10px;cursor:pointer;white-space:nowrap}
+.chip b{font-weight:600;color:var(--ink)}
+.chip.done{border-color:var(--rec);color:var(--rec)}
+.chip.done b{color:var(--rec)}
+section.sec{margin-top:40px}
+.sec-head{display:flex;align-items:baseline;gap:12px;border-bottom:2px solid var(--ink);padding-bottom:6px}
+.sec-letter{font:800 30px/1 "Big Shoulders Display",sans-serif;color:var(--accent)}
+.sec-head h2{font:800 28px/1.05 "Big Shoulders Display",sans-serif;text-transform:uppercase;margin:0;letter-spacing:.01em}
+.sec-intro{color:var(--ink-2);margin:12px 0 0;max-width:68ch}
+.sec-intro p{margin:0 0 8px}
+.today{margin-top:12px;border-left:3px solid var(--warn);background:var(--warn-soft);padding:10px 12px;border-radius:0 8px 8px 0;font-size:13.5px;color:var(--ink)}
+.today b{display:block;font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--warn);margin-bottom:4px}
+.today ul{margin:0;padding-left:18px}
+.today li{margin:2px 0}
+.q{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:16px 16px 14px;margin-top:14px;box-shadow:var(--shadow);scroll-margin-top:120px}
+.q.answered{border-color:var(--line-2)}
+.qh{display:flex;gap:10px;align-items:baseline}
+.qid{font:600 12px/1 "IBM Plex Sans",sans-serif;color:var(--ink-3);min-width:26px}
+.q h3{margin:0;font-size:16px;line-height:1.35;font-weight:600}
+.q .ctx{margin:6px 0 0 36px;color:var(--ink-2);font-size:14px}
+.q .multi{display:inline-block;margin-left:6px;font-size:11px;font-weight:600;color:var(--ink-3);text-transform:uppercase;letter-spacing:.06em}
+.check{margin-left:auto;font-size:12px;color:var(--rec);font-weight:600;white-space:nowrap;visibility:hidden}
+.q.answered .check{visibility:visible}
+.body{margin-left:36px}
+.opts{display:grid;gap:8px;margin-top:12px}
+.opt{display:block;position:relative;cursor:pointer}
+.opt input{position:absolute;opacity:0;width:1px;height:1px}
+.ob{display:block;border:1px solid var(--line);border-radius:10px;padding:10px 12px 10px 38px;background:var(--surface-2);transition:border-color .12s,background .12s;position:relative}
+.ob::before{content:"";position:absolute;left:12px;top:13px;width:16px;height:16px;border:2px solid var(--line-2);border-radius:50%;background:var(--surface)}
+.opt.many .ob::before{border-radius:4px}
+.opt:hover .ob{border-color:var(--ink-3)}
+.opt input:checked+.ob{border-color:var(--accent);background:var(--accent-soft)}
+.opt input:checked+.ob::before{border-color:var(--accent);background:var(--accent);box-shadow:inset 0 0 0 3px var(--surface)}
+.opt.many input:checked+.ob::before{box-shadow:none;background:var(--accent) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3.5 8.5l3 3 6-7' fill='none' stroke='white' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/12px no-repeat}
+.ol{font-weight:600;display:inline}
+.rec{display:inline-block;margin-left:8px;font:600 10.5px/1 "IBM Plex Sans",sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--rec);background:var(--rec-soft);border-radius:4px;padding:4px 6px;vertical-align:2px}
+.od{display:block;color:var(--ink-2);font-size:13.5px;margin-top:3px}
+.tools{display:flex;gap:14px;margin-top:8px}
+.link{font-size:12px;color:var(--ink-3);background:none;border:0;padding:6px 0;cursor:pointer;text-decoration:underline;text-underline-offset:2px}
+.note-wrap{margin-top:8px}
+.note{width:100%;min-height:38px;resize:vertical;font:14px/1.45 "IBM Plex Sans",sans-serif;color:var(--ink);background:var(--surface);border:1px dashed var(--line-2);border-radius:8px;padding:8px 10px}
+.note:focus{outline:none;border-style:solid;border-color:var(--accent)}
+.note::placeholder{color:var(--ink-3)}
+.end{margin-top:40px;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:18px 16px;box-shadow:var(--shadow)}
+.end h2{font:800 26px/1 "Big Shoulders Display",sans-serif;text-transform:uppercase;margin:0 0 8px}
+.end p{margin:0 0 12px;color:var(--ink-2)}
+.end .row{display:flex;gap:8px;flex-wrap:wrap}
+.sent{margin-top:12px;color:var(--rec);font-weight:600;display:none}
+.sent.on{display:block}
+dialog{border:1px solid var(--line-2);border-radius:12px;background:var(--surface);color:var(--ink);max-width:min(680px,calc(100vw - 32px));width:100%;padding:16px}
+dialog::backdrop{background:rgba(0,0,0,.45)}
+dialog textarea{width:100%;height:50vh;font:12.5px/1.45 ui-monospace,Menlo,monospace;background:var(--surface-2);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:10px}
+@media (max-width:560px){
+  h1{font-size:34px}
+  .q .ctx,.body{margin-left:0}
+  .q{padding:14px 12px 12px}
+}
+</style></head><body>
+<div class="wrap">
+  <header class="top">
+    <div class="kicker">Malevolent Meat Master · after v0.9.66 · the channel lab</div>
+    <h1>What is left, and how to handle it</h1>
+    <p class="lede">Balance and art are parked. This covers everything else that is open after v0.9.68: one new screen nobody has looked at, two design holes, the Showroom, cleanup, and a few things never measured. Pick how each is handled and I work through them in your order.</p>
+    <div class="howto">
+      <span><b>Pick one</b> per question (many let you pick several)</span>
+      <span><b>Recommended</b> options are marked</span>
+      <span><b>Take the recommendation</b> fills a question in one tap</span>
+      <span><b>Notes</b> anywhere</span>
+      <span><b>Saves</b> as you go</span>
+    </div>
+  </header>
+  <div class="bar" id="bar">
+    <div class="bar-row">
+      <div class="prog">
+        <div class="prog-txt"><span><b id="pc">0</b> of <b id="pt">0</b> answered</span><span class="status" id="status" data-s="local"><span class="dot"></span><span id="st">Loading…</span></span></div>
+        <div class="track"><div class="fill" id="pf"></div></div>
+      </div>
+      <button class="btn" id="next" type="button">Next unanswered</button>
+      <button class="btn" id="savenow" type="button" hidden>Save now</button>
+    </div>
+    <nav class="chips" id="chips" aria-label="Sections"></nav>
+  </div>
+  <main id="main"></main>
+  <div class="end" id="end">
+    <h2>Done?</h2>
+    <p>Press the button, then say "done" in the chat. Claude reads your answers from here and builds the new rewards from them.</p>
+    <div class="row">
+      <button class="btn primary" id="done" type="button">I'm done: send my answers</button>
+      <button class="btn" id="recall" type="button">Take every recommendation I left blank</button>
+      <button class="btn" id="copy" type="button">Copy answers as text</button>
+    </div>
+    <div class="sent" id="sent">Sent. Say "done" in the chat and Claude will pick them up.</div>
+  </div>
+</div>
+<dialog id="dlg">
+  <p style="margin:0 0 8px">Your answers as text. Copy them and paste them into the chat.</p>
+  <textarea id="dlgt" readonly></textarea>
+  <div style="display:flex;justify-content:flex-end;margin-top:10px"><button class="btn" id="dlgc" type="button">Close</button></div>
+</dialog>
+<script>
+(function(){
+"use strict";
+function o(id,label,desc,rec){return {id:id,label:label,desc:desc||"",rec:!!rec};}
+
+
+var SECTIONS = [
+{id:"A",title:"How we run through it",chip:"Order",
+ intro:["Balance is parked and the art is parked. What is left is a list of rough edges, cleanup, a few design holes and some things nobody has measured. This survey asks how you want each one handled; I then work through them in the order you pick here."],
+ today:["Every release gets a Windows build, as always.","Sections B to H each cover one group. Each question has a 'leave it' answer, so you can park anything."],
+ qs:[
+ {id:"A1",t:"What order do I work in?",
+  opts:[
+   o("safe","Small and safe first: the result screen, then cleanup, then the design holes, then the Showroom","Each step is checked before the next is built on it.",true),
+   o("design","Design holes first (Cracked Open, mutations, Saddle Tank), cleanup last"),
+   o("showroom","The Showroom first")]},
+ {id:"A2",t:"How do I ship it?",
+  opts:[
+   o("groups","One release per group","Easier to playtest and to roll back.",true),
+   o("one","One release with everything"),
+   o("each","A release per item")]},
+ {id:"A3",t:"When a fix turns out bigger than it looked",ctx:"For example a cleanup that would change how a build plays.",
+  opts:[
+   o("stop","Stop and ask before going on","",true),
+   o("judge","Use my judgement and report it after")]}
+ ]},
+{id:"B",title:"The result screen's DAMAGE line",chip:"Result screen",
+ intro:["v0.9.67 added a line to the result screen: the share of the run's damage that landed as stacks, Flashpoint, blasts, reactions, the exotic, the set, gear and overkill. Its text is tested. I have not looked at it on the screen."],
+ today:["It is one line of text, largest channel first, channels under 1% left out.","'Stacks' lumps together stacks the gun placed with stacks a set, an exotic or a reaction placed. The lab can tell those apart; the game's tally cannot yet."],
+ qs:[
+ {id:"B1",t:"Checking how it looks",
+  opts:[
+   o("shots","Take screenshots of the result screen with short and long lines and fix what breaks","",true),
+   o("you","Leave it for your own playtest")]},
+ {id:"B2",t:"How much should it say?",
+  opts:[
+   o("split","Split stacks by who placed them (gun, set, exotic, reaction, gear)","The same breakdown the lab uses.",true),
+   o("asis","Keep it as it is"),
+   o("boss","Also add a second line: what the bosses took, by channel","Bosses decide the run, so this is the line that explains a death.")],many:true},
+ {id:"B3",t:"Should it show anywhere else?",many:true,
+  opts:[
+   o("only","Only the result screen","",true),
+   o("journal","The career journal, per run"),
+   o("crew","The crew's run reports")]}
+ ]},
+{id:"C",title:"Cracked Open",chip:"Exotic",
+ intro:["The Thermite filter exotic. When Thermite breaks a mutant's armor it stuns what is near and that mutant takes +200% for 6 s. No number I changed moved it by a full threat level. It fails for two reasons: its +200% is added to a pile of other bonuses, and it only pays once the armor is gone, which on armored maps is when the fight is over."],
+ today:["v0.9.68 added: a break also cracks 30% of the armor off everything within 160 px. Worth +0.2 to +0.9 threat.","No Showroom build wears it now.","The other Thermite exotics all do their work while the armor is still on."],
+ qs:[
+ {id:"C1",t:"What should Cracked Open become?",
+  opts:[
+   o("chain","A chain reaction: a break breaks the weakest armor nearby too, which can break the next","Its own identity: armored crowds fall like dominoes. Needs a cap so it cannot clear a screen.",true),
+   o("opener","An opener: the first Thermite to touch a mutant strips a share of its armor at once","Pays at the start of the fight instead of the end."),
+   o("mult","Keep the rule, make the +200% a true multiplier and let it last on bosses","The smallest change. The lab says it still does little on armored maps."),
+   o("replace","Replace it with a different rule entirely","Say what in the notes, or leave it to me and I bring three candidates."),
+   o("leave","Leave it weak")]},
+ {id:"C2",t:"How strong should it be when it works?",
+  opts:[
+   o("par","Level with the other Thermite exotics on the same kit","",true),
+   o("best","The best Thermite exotic on armored maps, weak elsewhere"),
+   o("lab","Whatever the rule gives; do not tune it")]},
+ {id:"C3",t:"The 30% armor crack added in v0.9.68",
+  opts:[
+   o("fold","Fold it into the new rule or drop it, whichever the new rule needs","",true),
+   o("keep","Keep it whatever else changes"),
+   o("drop","Take it back out")]}
+ ]},
+{id:"D",title:"Mutations",chip:"Mutations",
+ intro:["The nine behaviors a part can roll: Spreading, Toxic, Volatile, Overkill, Backfire, Chilling, Marked, Fixated, Pent-Up. On ten finished builds eight of them are worth nothing. Only Fixated pays (+1.1 on average, +3.5 at best). Spreading, Volatile and Overkill do move 3 to 8% of a build's damage, and it buys no threat, because it lands on the crowd and the boss is what ends a run."],
+ today:["Turning Toxic and Volatile up five times changed nothing.","Spreading at five times its share made stacks multiply until 12 of 20 runs stalled.","Backfire was a loss of 3.3 threat because the Shoggoth rode the heat into the lockout to set it off. That is fixed; Backfire is now worth zero.","The audit only flew finished builds. Mutations may matter more early, when a part is most of a build."],
+ qs:[
+ {id:"D1",t:"What are mutations for?",
+  opts:[
+   o("early","Early and mid game power: measure them on T1 to T3 kits first, then decide","We do not know yet whether they already do this job.",true),
+   o("boss","End game power: rework them so each does something to elites and bosses"),
+   o("both","Both: a crowd effect that also has a boss clause"),
+   o("flavour","Flavour: leave them, and stop the 8-Ball and orders chasing them")]},
+ {id:"D2",t:"If they are reworked, how far?",
+  opts:[
+   o("clause","Keep each rule and add a clause that matters against big targets","For example Spreading: when the target is a boss, the stacks come back onto it instead.",true),
+   o("numbers","Numbers only"),
+   o("new","New rules where the old one cannot be saved"),
+   o("wait","Decide after the early game measurement")]},
+ {id:"D3",t:"Fixated is the only one that pays",
+  opts:[
+   o("leave","Leave it: it is the model for what a mutation should be worth","",true),
+   o("trim","Trim it toward the others"),
+   o("lift","Lift the others to it")]},
+ {id:"D4",t:"Backfire",ctx:"Locking out at 100% heat blasts 3 stacks onto everything in the flame. A lockout costs far more than that.",
+  opts:[
+   o("rework","Rework it so the trigger is not a lockout","For example: venting from high heat sets it off.",true),
+   o("bigger","Keep the lockout, make the blast worth it"),
+   o("leave","Leave it at zero"),
+   o("cut","Remove it from the game")]},
+ {id:"D5",t:"Spreading can run away",ctx:"At 20% a death it is safe. Nothing stops a future part, set or tuning change from pushing it past the point where stacks multiply.",
+  opts:[
+   o("cap","Add a hard ceiling on spread stacks per mutant and a test that fails if a run stalls","",true),
+   o("test","Just the test"),
+   o("leave","Leave it")]}
+ ]},
+{id:"E",title:"The Saddle Tank",chip:"Chassis",
+ intro:["The chassis lane that gives one mount with three times the capacity and regen. 26 of the 36 finished builds wear it, and all 26 list a second fuel it cannot mount. The lab found by accident how much it costs: the two Oven Mitts builds hold about 30 on a Saddle Tank, 40 to 50 on a Rack and about 70 on a Carousel, with the same parts otherwise."],
+ today:["That was measured on two builds only.","Balance is parked, so the default here is to learn, not to change."],
+ qs:[
+ {id:"E1",t:"What do I do about it?",
+  opts:[
+   o("measure","Measure it on every Saddle Tank build, change nothing, report","Then we know if this is two builds or thirteen.",true),
+   o("park","Park it with the rest of balance"),
+   o("fix","Measure it and bring the lane level with the other chassis lanes")]},
+ {id:"E2",t:"Carousel at about 70 with those parts",ctx:"That is twice what any Showroom build holds.",
+  opts:[
+   o("look","Find out why before anything else: it may be a bug or one bad interaction","",true),
+   o("park","Park it")]}
+ ]},
+{id:"F",title:"The Showroom",chip:"Showroom",
+ intro:["36 ads, 10 shown at a time (two per style). Their numbers and rule text are current. 29 of the 36 kits are still what the build search picked in v0.9.41, before the new waves, bosses and reactions. Your earlier plan was a pool of about 60."],
+ today:["Re-running the search for all 36 is 1,500 to 2,000 lab runs and would move the field's average.","Taglines and pitches are the v0.9.41 copy. They still match the builds."],
+ qs:[
+ {id:"F1",t:"The 29 old kits",
+  opts:[
+   o("park","Leave them: balance is parked","",true),
+   o("search","Run the search again now"),
+   o("worst","Only re-search the bottom third")]},
+ {id:"F2",t:"The size of the pool",
+  opts:[
+   o("keep","Keep 36","Two builds a set, 18 sets.",true),
+   o("grow","Grow to about 60 (a third build for most sets)","Needs the search, so it waits for balance."),
+   o("fewer","Cut to the best 20 to 24")]},
+ {id:"F3",t:"The ad copy",
+  opts:[
+   o("pass","A fresh pass over taglines and pitches for all 36","No lab time; it is writing.",true),
+   o("changed","Only the 7 whose kits changed"),
+   o("leave","Leave it")]},
+ {id:"F4",t:"What an ad tells you",many:true,ctx:"Small additions to the ad's page.",
+  opts:[
+   o("channel","Its damage channels, from the lab (for example: stacks 70%, blasts 30%)","",true),
+   o("boss","How many bosses it kills in the lab","",true),
+   o("how","A line on how to fire it (hold, short volleys, swap)"),
+   o("none","Nothing new")]}
+ ]},
+{id:"G",title:"Cleanup",chip:"Cleanup",
+ intro:["Things that do no harm today and make every later change slower or riskier."],
+ today:["About 25 mechanics exist in the code that no part, set, keystone or exotic uses.","The lab's damage ledger and channel dial live inside the game's own scripts, switched off outside the lab.","One test (v0711, nozzle drops) has failed for a long time. Four more fail only when the suite runs four at a time.","A comment in the balance file says tempering is T4 only; the game and the wiki say T4 and T5."],
+ qs:[
+ {id:"G1",t:"The orphan mechanics",
+  opts:[
+   o("list","List each one with what it does and where it came from, then you choose","Some are probably good ideas waiting for a home.",true),
+   o("delete","Delete them all"),
+   o("keep","Keep them all, mark them unused"),
+   o("reuse","Find each a home on a part or set")]},
+ {id:"G2",t:"Lab code inside the game",
+  opts:[
+   o("keep","Keep it there, clearly marked, with a test that it costs nothing in a real fight","Moving it out risks the lab and the game drifting apart.",true),
+   o("move","Move it out into the lab's own scripts"),
+   o("leave","Leave it as it is")]},
+ {id:"G3",t:"The test that always fails",
+  opts:[
+   o("find","Find out whether the test or the game is wrong and fix that one","",true),
+   o("retire","Retire the test")]},
+ {id:"G4",t:"Tests that fail only in parallel",
+  opts:[
+   o("fix","Give each test its own save folder so they cannot collide","",true),
+   o("serial","Run those four on their own"),
+   o("leave","Leave it")]},
+ {id:"G5",t:"Stale comments and old lab files",many:true,
+  opts:[
+   o("comments","Fix comments I know are wrong (tempering) as I meet them","",true),
+   o("results","Move lab result files older than v0.9.60 into an archive folder","The results folder holds 273 files."),
+   o("readme","Split the README: the last ten releases stay, the rest move to a history file","It is over 2,000 lines.")]}
+ ]},
+{id:"H",title:"Older items and things never measured",chip:"Loose ends",
+ intro:["Two items from your earlier notes that I have not re-checked, and three questions nobody has asked the lab."],
+ today:["Your note: crafting can roll Malevolent before Infested runs are reached. Salvage is capped before Infested; I have not checked crafting.","Your note: the automation settings felt disjointed. The 8-BALL tab (v0.9.51) and the loot filter, orders and instructions rebuilds (v0.9.46 to 48) came after that note.","Every lab since v0.9.63 flew finished T5 builds. Nothing from T1 to T4 has been measured under the new waves.","The Shoggoth fires each build its own way. Nobody has tested whether firing more, or holding back for bosses, is better."],
+ qs:[
+ {id:"H1",t:"Crafting Malevolent before Infested",
+  opts:[
+   o("check","Check it; if it is true, cap crafting the way salvage is capped","",true),
+   o("report","Check it and report only"),
+   o("leave","Leave it")]},
+ {id:"H2",t:"Automation",
+  opts:[
+   o("audit","A short audit: every automation setting, which tab it lives on, and what still feels split","Then a survey if there is anything to decide.",true),
+   o("done","It is fine now"),
+   o("notes","I will say what bothers me in the notes")]},
+ {id:"H3",t:"The game before T5",
+  opts:[
+   o("measure","Measure the ladder: a typical kit at each tier under the new waves, report only","Tells us whether a new player hits a wall. No changes.",true),
+   o("park","Park it with balance"),
+   o("first","Measure only the first hour")]},
+ {id:"H4",t:"How the Shoggoth fires",
+  opts:[
+   o("test","Test three pilots on the finished builds: as now, trigger held, and saving heat and fuel for bosses","If one is clearly better the Shoggoth learns it; that is not a balance change to the game's numbers.",true),
+   o("park","Park it")]},
+ {id:"H5",t:"Stack tick multipliers",ctx:"From the channel lab: most stack ticks land at x1.00 while Flashpoint volleys land at x3.0 to x4.8.",
+  opts:[
+   o("park","Park it: it is balance","",true),
+   o("note","Write up options for later, change nothing")]},
+ {id:"H6",t:"Anything I have missed",text:true,ctx:"Rough edges you have hit while playing, things your playtester said, items you thought were on the list."}
+ ]}
+];
+
+
+var KEY="mmm-open0969-survey-v1", DOC="survey/open0969";
+var state={answers:{},submitted:false,updated:0};
+var QS=[],COUNTED;
+SECTIONS.forEach(function(s){s.qs.forEach(function(q){q.sec=s.id;QS.push(q);});});
+COUNTED=QS.filter(function(q){return !q.text;});
+function loadLocal(){try{var r=localStorage.getItem(KEY);if(r){var d=JSON.parse(r);if(d&&d.answers)state=d;}}catch(e){}}
+function saveLocal(){try{localStorage.setItem(KEY,JSON.stringify(state));}catch(e){}}
+function ans(id){return state.answers[id]||(state.answers[id]={});}
+function isAnswered(q){var a=state.answers[q.id];if(!a)return false;if(q.text)return !!(a.note&&a.note.trim());if(q.many)return !!(a.picks&&a.picks.length);return !!a.pick;}
+function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e;}
+function takeRec(q){var a=ans(q.id);if(q.many){a.picks=q.opts.filter(function(p){return p.rec;}).map(function(p){return p.id;});}else{var r=q.opts.filter(function(p){return p.rec;})[0];if(r)a.pick=r.id;}}
+
+var noteT={};
+function renderQ(q){
+  var card=el("section","q");card.id="q-"+q.id;
+  var h=el("div","qh");h.appendChild(el("span","qid",q.id));
+  var t=el("h3",null,q.t);if(q.many)t.appendChild(el("span","multi","pick any"));h.appendChild(t);
+  h.appendChild(el("span","check",q.text?"✓ written":"✓ answered"));card.appendChild(h);
+  if(q.ctx)card.appendChild(el("p","ctx",q.ctx));
+  var body=el("div","body");
+  if(!q.text){
+    var opts=el("div","opts");opts.setAttribute("role",q.many?"group":"radiogroup");opts.setAttribute("aria-label",q.t);
+    q.opts.forEach(function(op){
+      var lab=el("label","opt"+(q.many?" many":""));
+      var inp=document.createElement("input");inp.type=q.many?"checkbox":"radio";inp.name="r-"+q.id;inp.value=op.id;
+      inp.addEventListener("change",function(){
+        var a=ans(q.id);
+        if(q.many){var s=(a.picks||[]).slice(),i=s.indexOf(op.id);if(inp.checked&&i<0)s.push(op.id);if(!inp.checked&&i>=0)s.splice(i,1);a.picks=s;}
+        else a.pick=op.id;
+        changed(q);
+      });
+      lab.appendChild(inp);
+      var ob=el("span","ob");ob.appendChild(el("span","ol",op.label));
+      if(op.rec)ob.appendChild(el("span","rec","Recommended"));
+      if(op.desc)ob.appendChild(el("span","od",op.desc));
+      lab.appendChild(ob);opts.appendChild(lab);
+    });
+    body.appendChild(opts);
+    var tools=el("div","tools");
+    var rb=el("button","link",q.many?"Take the recommended ones":"Take the recommendation");rb.type="button";
+    rb.addEventListener("click",function(){takeRec(q);applyQ(q);changed(q);});
+    var cb=el("button","link clear","Clear");cb.type="button";cb.hidden=true;
+    cb.addEventListener("click",function(){var a=ans(q.id);delete a.pick;delete a.picks;applyQ(q);changed(q);});
+    tools.appendChild(rb);tools.appendChild(cb);body.appendChild(tools);
+  }
+  var nw=el("div","note-wrap");var ta=document.createElement("textarea");ta.className="note";ta.rows=q.text?4:1;
+  ta.placeholder=q.text?"Write here…":"Note (optional)";ta.setAttribute("aria-label","Note for "+q.id);
+  ta.addEventListener("input",function(){
+    ans(q.id).note=ta.value;state.updated=Date.now();if(ref)dirty=true;
+    markCard(q);progress();saveLocal();setStatus(ref?"pending":"local",ref?"Unsaved":"Kept in this browser");
+    clearTimeout(noteT[q.id]);noteT[q.id]=setTimeout(function(){changed(q,true);},900);
+  });
+  nw.appendChild(ta);body.appendChild(nw);card.appendChild(body);return card;
+}
+function render(){
+  var main=document.getElementById("main"),chips=document.getElementById("chips");
+  SECTIONS.forEach(function(sec){
+    var s=el("section","sec");s.id="sec-"+sec.id;
+    var hd=el("div","sec-head");hd.appendChild(el("span","sec-letter",sec.id));hd.appendChild(el("h2",null,sec.title));s.appendChild(hd);
+    var it=el("div","sec-intro");(sec.intro||[]).forEach(function(p){it.appendChild(el("p",null,p));});s.appendChild(it);
+    if(sec.today){var td=el("div","today");td.appendChild(el("b",null,"How it works today"));var ul=el("ul");sec.today.forEach(function(x){ul.appendChild(el("li",null,x));});td.appendChild(ul);s.appendChild(td);}
+    sec.qs.forEach(function(q){s.appendChild(renderQ(q));});
+    main.appendChild(s);
+    var ch=el("button","chip");ch.type="button";ch.dataset.sec=sec.id;
+    ch.addEventListener("click",function(){document.getElementById("sec-"+sec.id).scrollIntoView({behavior:"smooth",block:"start"});});
+    chips.appendChild(ch);
+  });
+}
+function markCard(q){
+  var card=document.getElementById("q-"+q.id);if(!card)return;
+  card.classList.toggle("answered",isAnswered(q));
+  var c=card.querySelector(".clear");if(c){var a=state.answers[q.id]||{};c.hidden=!(a.pick||(a.picks&&a.picks.length));}
+}
+function applyQ(q){
+  var a=state.answers[q.id]||{},card=document.getElementById("q-"+q.id);
+  card.querySelectorAll("input").forEach(function(i){i.checked=q.many?(a.picks||[]).indexOf(i.value)>=0:a.pick===i.value;});
+  var ta=card.querySelector("textarea");if(document.activeElement!==ta)ta.value=a.note||"";
+  markCard(q);
+}
+function applyState(){QS.forEach(applyQ);document.getElementById("sent").classList.toggle("on",!!state.submitted);progress();}
+function progress(){
+  var n=COUNTED.filter(isAnswered).length;
+  document.getElementById("pc").textContent=n;document.getElementById("pt").textContent=COUNTED.length;
+  document.getElementById("pf").style.width=(n/COUNTED.length*100)+"%";
+  document.querySelectorAll(".chip").forEach(function(ch){
+    var sec=SECTIONS.filter(function(s){return s.id===ch.dataset.sec;})[0];
+    var qs=sec.qs.filter(function(q){return !q.text;}),k=qs.filter(isAnswered).length;
+    ch.textContent="";ch.appendChild(el("b",null,sec.id+" "));ch.appendChild(document.createTextNode(sec.chip+" · "+k+"/"+qs.length));
+    ch.classList.toggle("done",k===qs.length);
+  });
+}
+
+var ref=null,writing=false,dirty=false,saveT=null,failed=false;
+function setStatus(s,t){var e=document.getElementById("status");e.dataset.s=s;document.getElementById("st").textContent=t;
+  document.getElementById("savenow").hidden=!(ref&&(s==="error"||(s==="pending"&&failed)));}
+function changed(q,quiet){
+  state.updated=Date.now();if(q)markCard(q);progress();saveLocal();
+  if(!ref){setStatus("local","Kept in this browser");return;}
+  dirty=true;setStatus("pending","Unsaved");clearTimeout(saveT);saveT=setTimeout(flush,quiet?0:600);
+}
+function payload(){return {answers:state.answers,submitted:!!state.submitted,updated:state.updated,answered:COUNTED.filter(isAnswered).length,total:COUNTED.length};}
+function flush(){
+  if(!ref||writing||!dirty)return;
+  writing=true;dirty=false;setStatus("pending","Saving…");
+  ref.set(payload()).then(function(){failed=false;setStatus("saved","Saved");})
+   .catch(function(e){failed=true;dirty=true;setStatus("error","Not saved ("+((e&&e.code)||"error")+"). Kept in this browser.");})
+   .then(function(){writing=false;if(dirty&&!failed){clearTimeout(saveT);saveT=setTimeout(flush,600);}});
+}
+function connect(){
+  var c=window.claude;
+  if(!c||typeof c.use!=="function"){setStatus("local","Kept in this browser (not connected)");return;}
+  c.use("db").then(function(db){
+    if(!db){setStatus("local","Kept in this browser (saving unavailable)");return;}
+    ref=db.doc(DOC);setStatus("pending","Connecting…");
+    var loadT=setTimeout(function(){setStatus("error","Can't reach saved answers yet. Kept in this browser.");},10000);
+    var first=true;
+    ref.onSnapshot(function(snap){
+      if(!snap.fromCache)clearTimeout(loadT);
+      if(snap.hasPendingWrites)return;
+      if(snap.exists){
+        var d=snap.data()||{},newer=(d.updated||0)>=(state.updated||0);
+        if(!dirty&&!writing&&newer&&d.answers){state={answers:JSON.parse(JSON.stringify(d.answers)),submitted:!!d.submitted,updated:d.updated||0};saveLocal();applyState();}
+        if(first&&!newer){dirty=true;failed=true;setStatus("pending","This browser has newer answers");}
+        else if(!dirty&&!writing&&!snap.fromCache)setStatus("saved","Saved");
+      }else if(first){
+        if(Object.keys(state.answers).length>0){dirty=true;failed=true;setStatus("pending","Draft in this browser, not saved yet");}
+        else if(!snap.fromCache)setStatus("saved","Ready: answers save as you go");
+      }
+      if(!snap.fromCache)first=false;
+    },function(e){clearTimeout(loadT);setStatus("error","Saving stopped ("+((e&&e.code)||"error")+"). Kept in this browser.");});
+  }).catch(function(){setStatus("local","Kept in this browser (saving unavailable)");});
+}
+function asText(){
+  var L=["Cat high fives survey answers ("+COUNTED.filter(isAnswered).length+"/"+COUNTED.length+")"];
+  SECTIONS.forEach(function(sec){
+    L.push("");L.push(sec.id+". "+sec.title);
+    sec.qs.forEach(function(q){
+      var a=state.answers[q.id]||{},line=q.id+" "+q.t+": ";
+      if(q.text){L.push(line+((a.note||"").trim()||"(blank)"));return;}
+      var ids=q.many?(a.picks||[]):(a.pick?[a.pick]:[]);
+      var labs=ids.map(function(id){var op=q.opts.filter(function(x){return x.id===id;})[0];return op?op.label:id;});
+      line+=labs.length?labs.join("; "):"(blank)";
+      if(a.note&&a.note.trim())line+="  | note: "+a.note.trim();
+      L.push(line);
+    });
+  });
+  return L.join("\n");
+}
+loadLocal();render();applyState();setStatus("local","Kept in this browser");connect();
+document.getElementById("next").addEventListener("click",function(){
+  var q=COUNTED.filter(function(x){return !isAnswered(x);})[0];
+  (q?document.getElementById("q-"+q.id):document.getElementById("end")).scrollIntoView({behavior:"smooth",block:"start"});
+});
+document.getElementById("savenow").addEventListener("click",function(){failed=false;dirty=true;flush();});
+document.getElementById("recall").addEventListener("click",function(){
+  COUNTED.forEach(function(q){if(!isAnswered(q)){takeRec(q);applyQ(q);}});changed(null,true);
+});
+document.getElementById("done").addEventListener("click",function(){
+  state.submitted=true;changed(null,true);
+  var s=document.getElementById("sent");s.classList.add("on");
+  if(!ref)s.textContent="Saved in this browser only. Use \"Copy answers as text\" and paste them into the chat.";
+});
+var dlg=document.getElementById("dlg");
+document.getElementById("copy").addEventListener("click",function(){
+  var txt=asText();
+  var show=function(){document.getElementById("dlgt").value=txt;try{dlg.showModal();}catch(e){dlg.setAttribute("open","");}document.getElementById("dlgt").select();};
+  if(navigator.clipboard&&navigator.clipboard.writeText){
+    navigator.clipboard.writeText(txt).then(function(){var b=document.getElementById("copy");b.textContent="Copied";setTimeout(function(){b.textContent="Copy answers as text";},1600);}).catch(show);
+  }else show();
+});
+document.getElementById("dlgc").addEventListener("click",function(){try{dlg.close();}catch(e){dlg.removeAttribute("open");}});
+})();
+</script>
+</body></html>

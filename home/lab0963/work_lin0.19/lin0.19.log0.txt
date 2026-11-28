@@ -1,0 +1,19 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+balance_lab: 15 jobs, 0 already done
+[1/15] lad_lin0.19_S5_ideal_701 dead t=613 threat=20.44 wall=0.4s
+[2/15] lad_lin0.19_S4m_t4_701 dead t=555 threat=18.49 wall=0.7s
+[3/15] lad_lin0.19_S4_t4_701 dead t=483 threat=16.11 wall=0.9s
+[4/15] lad_lin0.19_S3m_t3_701 dead t=471 threat=15.69 wall=1.3s
+[5/15] lad_lin0.19_S3_t3_701 dead t=344 threat=11.45 wall=0.6s
+[6/15] lad_lin0.19_S2_t2_701 dead t=362 threat=12.06 wall=1.4s
+[7/15] lad_lin0.19_S1_t1_701 dead t=214 threat=7.14 wall=0.9s
+[8/15] lad_lin0.19_S0_starter_701 dead t=204 threat=6.81 wall=0.9s
+[9/15] flow_lin0.19_18_801 dead t=600 threat=20.00 wall=0.4s
+[10/15] flow_lin0.19_15_801 dead t=537 threat=17.90 wall=0.6s
+[11/15] flow_lin0.19_12_801 cap t=480 threat=16.00 wall=0.8s
+[12/15] flow_lin0.19_9_801 dead t=378 threat=12.61 wall=0.6s
+[13/15] flow_lin0.19_6_801 cap t=300 threat=10.00 wall=0.6s
+[14/15] flow_lin0.19_3_801 cap t=210 threat=7.00 wall=0.5s
+[15/15] flow_lin0.19_0_801 cap t=120 threat=4.00 wall=0.4s
+balance_lab: finished 15 runs in 11.2 s

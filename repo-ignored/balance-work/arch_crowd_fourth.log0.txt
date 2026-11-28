@@ -1,0 +1,44 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+balance_lab: 40 jobs, 0 already done
+[1/40] de_base|junk_bazaar|601 dead t=1017 threat=33.90 wall=3.9s
+[2/40] de_key_exec20|junk_bazaar|601 dead t=981 threat=32.69 wall=2.6s
+[3/40] de_key_chain50|junk_bazaar|601 dead t=1047 threat=34.89 wall=2.7s
+[4/40] de_exo_fireball|junk_bazaar|601 dead t=1023 threat=34.11 wall=3.4s
+[5/40] de_exo_kick|junk_bazaar|601 dead t=1319 threat=43.95 wall=7.6s
+[6/40] sp_base|junk_bazaar|601 dead t=918 threat=30.59 wall=2.5s
+[7/40] sp_4_hot|junk_bazaar|601 dead t=971 threat=32.37 wall=3.3s
+[8/40] sp_key_carrier100|junk_bazaar|601 dead t=977 threat=32.55 wall=4.1s
+[9/40] sp_exo_contagion|junk_bazaar|601 dead t=918 threat=30.59 wall=3.6s
+[10/40] sp_exo_never|junk_bazaar|601 dead t=968 threat=32.25 wall=4.0s
+[11/40] de_base|sewer_delta|601 dead t=855 threat=28.50 wall=1.5s
+[12/40] de_key_exec20|sewer_delta|601 dead t=830 threat=27.67 wall=1.5s
+[13/40] de_key_chain50|sewer_delta|601 dead t=845 threat=28.15 wall=1.5s
+[14/40] de_exo_fireball|sewer_delta|601 dead t=840 threat=28.01 wall=2.1s
+[15/40] de_exo_kick|sewer_delta|601 dead t=1266 threat=42.21 wall=7.9s
+[16/40] sp_base|sewer_delta|601 dead t=974 threat=32.48 wall=3.9s
+[17/40] sp_4_hot|sewer_delta|601 dead t=1054 threat=35.13 wall=4.6s
+[18/40] sp_key_carrier100|sewer_delta|601 dead t=1093 threat=36.42 wall=5.5s
+[19/40] sp_exo_contagion|sewer_delta|601 dead t=961 threat=32.04 wall=4.3s
+[20/40] sp_exo_never|sewer_delta|601 dead t=1044 threat=34.81 wall=5.4s
+[21/40] de_base|junk_bazaar|602 dead t=992 threat=33.05 wall=2.4s
+[22/40] de_key_exec20|junk_bazaar|602 dead t=1009 threat=33.63 wall=2.8s
+[23/40] de_key_chain50|junk_bazaar|602 dead t=1019 threat=33.97 wall=2.4s
+[24/40] de_exo_fireball|junk_bazaar|602 dead t=1033 threat=34.42 wall=3.6s
+[25/40] de_exo_kick|junk_bazaar|602 dead t=1150 threat=38.35 wall=4.9s
+[26/40] sp_base|junk_bazaar|602 dead t=912 threat=30.39 wall=2.4s
+[27/40] sp_4_hot|junk_bazaar|602 dead t=971 threat=32.37 wall=3.1s
+[28/40] sp_key_carrier100|junk_bazaar|602 dead t=1005 threat=33.50 wall=4.2s
+[29/40] sp_exo_contagion|junk_bazaar|602 dead t=931 threat=31.05 wall=3.7s
+[30/40] sp_exo_never|junk_bazaar|602 dead t=975 threat=32.49 wall=4.3s
+[31/40] de_base|sewer_delta|602 dead t=833 threat=27.77 wall=1.6s
+[32/40] de_key_exec20|sewer_delta|602 dead t=811 threat=27.04 wall=1.4s
+[33/40] de_key_chain50|sewer_delta|602 dead t=820 threat=27.33 wall=1.3s
+[34/40] de_exo_fireball|sewer_delta|602 dead t=811 threat=27.04 wall=1.7s
+[35/40] de_exo_kick|sewer_delta|602 dead t=1144 threat=38.14 wall=5.3s
+[36/40] sp_base|sewer_delta|602 dead t=977 threat=32.57 wall=3.6s
+[37/40] sp_4_hot|sewer_delta|602 dead t=1037 threat=34.58 wall=4.0s
+[38/40] sp_key_carrier100|sewer_delta|602 dead t=1039 threat=34.62 wall=5.4s
+[39/40] sp_exo_contagion|sewer_delta|602 dead t=1004 threat=33.46 wall=5.3s
+[40/40] sp_exo_never|sewer_delta|602 dead t=1053 threat=35.11 wall=5.7s
+balance_lab: finished 40 runs in 145.8 s

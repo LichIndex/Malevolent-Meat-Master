@@ -1,0 +1,32 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+balance_lab: 28 jobs, 0 already done
+[1/28] fx_short_half|junk_bazaar|601 dead t=1037 threat=34.58 wall=3.8s
+[2/28] fx_rocket_vent|junk_bazaar|601 dead t=1060 threat=35.35 wall=4.8s
+[3/28] fb_low_half|junk_bazaar|601 dead t=991 threat=33.04 wall=3.9s
+[4/28] cb_low_half|junk_bazaar|601 dead t=933 threat=31.09 wall=3.7s
+[5/28] fx_low_double|sewer_delta|601 dead t=962 threat=32.07 wall=3.3s
+[6/28] fb_kill_fuel|sewer_delta|601 dead t=943 threat=31.44 wall=3.4s
+[7/28] cb_front|sewer_delta|601 dead t=900 threat=30.01 wall=3.6s
+[8/28] fx_short_half|junk_bazaar|602 dead t=1012 threat=33.74 wall=3.6s
+[9/28] fx_rocket_vent|junk_bazaar|602 dead t=1049 threat=34.98 wall=4.4s
+[10/28] fb_low_half|junk_bazaar|602 dead t=1021 threat=34.04 wall=3.7s
+[11/28] cb_low_half|junk_bazaar|602 dead t=941 threat=31.37 wall=3.5s
+[12/28] fx_low_double|sewer_delta|602 dead t=1006 threat=33.54 wall=3.6s
+[13/28] fb_kill_fuel|sewer_delta|602 dead t=958 threat=31.94 wall=2.3s
+[14/28] cb_front|sewer_delta|602 dead t=929 threat=30.96 wall=1.9s
+[15/28] fx_short_half|junk_bazaar|603 dead t=1028 threat=34.28 wall=1.8s
+[16/28] fx_rocket_vent|junk_bazaar|603 dead t=1034 threat=34.47 wall=2.1s
+[17/28] fb_low_half|junk_bazaar|603 dead t=992 threat=33.06 wall=1.6s
+[18/28] cb_low_half|junk_bazaar|603 dead t=936 threat=31.21 wall=1.7s
+[19/28] fx_low_double|sewer_delta|603 dead t=1040 threat=34.67 wall=1.8s
+[20/28] fb_kill_fuel|sewer_delta|603 dead t=949 threat=31.62 wall=1.6s
+[21/28] cb_front|sewer_delta|603 dead t=909 threat=30.31 wall=1.6s
+[22/28] fx_short_half|junk_bazaar|604 dead t=1056 threat=35.19 wall=1.8s
+[23/28] fx_rocket_vent|junk_bazaar|604 dead t=1044 threat=34.81 wall=2.1s
+[24/28] fb_low_half|junk_bazaar|604 dead t=1029 threat=34.31 wall=1.8s
+[25/28] cb_low_half|junk_bazaar|604 dead t=976 threat=32.52 wall=2.1s
+[26/28] fx_low_double|sewer_delta|604 dead t=1035 threat=34.51 wall=1.8s
+[27/28] fb_kill_fuel|sewer_delta|604 dead t=1003 threat=33.43 wall=1.9s
+[28/28] cb_front|sewer_delta|604 dead t=906 threat=30.20 wall=1.6s
+balance_lab: finished 28 runs in 75.3 s

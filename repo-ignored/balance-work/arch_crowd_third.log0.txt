@@ -1,0 +1,24 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+balance_lab: 20 jobs, 0 already done
+[1/20] de_boom100_fuel_r200|junk_bazaar|601 dead t=1017 threat=33.90 wall=2.7s
+[2/20] de_boom400_fuel_r200|junk_bazaar|601 dead t=1096 threat=36.53 wall=2.6s
+[3/20] de_boom200_elite5_r200|junk_bazaar|601 dead t=1008 threat=33.61 wall=2.4s
+[4/20] sp_s50_r150_n8|junk_bazaar|601 dead t=982 threat=32.73 wall=3.1s
+[5/20] sp_s50_r150_n8_no_4|junk_bazaar|601 dead t=967 threat=32.23 wall=2.9s
+[6/20] de_boom100_fuel_r200|sewer_delta|601 dead t=855 threat=28.50 wall=1.5s
+[7/20] de_boom400_fuel_r200|sewer_delta|601 dead t=850 threat=28.35 wall=1.4s
+[8/20] de_boom200_elite5_r200|sewer_delta|601 dead t=840 threat=27.99 wall=1.4s
+[9/20] sp_s50_r150_n8|sewer_delta|601 dead t=1035 threat=34.51 wall=4.2s
+[10/20] sp_s50_r150_n8_no_4|sewer_delta|601 dead t=1005 threat=33.51 wall=3.6s
+[11/20] de_boom100_fuel_r200|junk_bazaar|602 dead t=992 threat=33.05 wall=2.2s
+[12/20] de_boom400_fuel_r200|junk_bazaar|602 dead t=1071 threat=35.69 wall=2.6s
+[13/20] de_boom200_elite5_r200|junk_bazaar|602 dead t=1030 threat=34.34 wall=2.8s
+[14/20] sp_s50_r150_n8|junk_bazaar|602 dead t=961 threat=32.04 wall=3.0s
+[15/20] sp_s50_r150_n8_no_4|junk_bazaar|602 dead t=947 threat=31.57 wall=2.8s
+[16/20] de_boom100_fuel_r200|sewer_delta|602 dead t=833 threat=27.77 wall=1.5s
+[17/20] de_boom400_fuel_r200|sewer_delta|602 dead t=860 threat=28.67 wall=1.7s
+[18/20] de_boom200_elite5_r200|sewer_delta|602 dead t=805 threat=26.84 wall=1.3s
+[19/20] sp_s50_r150_n8|sewer_delta|602 dead t=1060 threat=35.32 wall=4.6s
+[20/20] sp_s50_r150_n8_no_4|sewer_delta|602 dead t=1043 threat=34.76 wall=4.3s
+balance_lab: finished 20 runs in 52.9 s

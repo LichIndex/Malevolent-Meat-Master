@@ -1,0 +1,36 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+balance_lab: 32 jobs, 0 already done
+[1/32] fl_opener200|junk_bazaar|601 dead t=1037 threat=34.56 wall=1.8s
+[2/32] fl_alt4_exec30|junk_bazaar|601 dead t=1064 threat=35.48 wall=1.8s
+[3/32] fl_beh_overkill|junk_bazaar|601 dead t=1030 threat=34.32 wall=1.8s
+[4/32] fl_beh_volatile|junk_bazaar|601 dead t=1033 threat=34.45 wall=1.7s
+[5/32] fl_beh_spread|junk_bazaar|601 dead t=1019 threat=33.95 wall=1.7s
+[6/32] ch_beh_pent_up|junk_bazaar|601 dead t=934 threat=31.14 wall=1.6s
+[7/32] ch_beh_cull|junk_bazaar|601 dead t=934 threat=31.14 wall=1.7s
+[8/32] ch_beh_overkill|junk_bazaar|601 dead t=930 threat=30.99 wall=1.7s
+[9/32] fl_opener200|sewer_delta|601 dead t=1033 threat=34.44 wall=1.9s
+[10/32] fl_alt4_exec30|sewer_delta|601 dead t=928 threat=30.94 wall=1.4s
+[11/32] fl_beh_overkill|sewer_delta|601 dead t=1015 threat=33.82 wall=1.9s
+[12/32] fl_beh_volatile|sewer_delta|601 dead t=981 threat=32.70 wall=1.8s
+[13/32] fl_beh_spread|sewer_delta|601 dead t=940 threat=31.34 wall=1.5s
+[14/32] ch_beh_pent_up|sewer_delta|601 dead t=899 threat=29.95 wall=1.6s
+[15/32] ch_beh_cull|sewer_delta|601 dead t=894 threat=29.80 wall=1.8s
+[16/32] ch_beh_overkill|sewer_delta|601 dead t=855 threat=28.48 wall=1.4s
+[17/32] fl_opener200|junk_bazaar|602 dead t=1040 threat=34.65 wall=1.9s
+[18/32] fl_alt4_exec30|junk_bazaar|602 dead t=1030 threat=34.33 wall=1.7s
+[19/32] fl_beh_overkill|junk_bazaar|602 dead t=1031 threat=34.36 wall=1.8s
+[20/32] fl_beh_volatile|junk_bazaar|602 dead t=1027 threat=34.23 wall=1.8s
+[21/32] fl_beh_spread|junk_bazaar|602 dead t=1014 threat=33.80 wall=1.6s
+[22/32] ch_beh_pent_up|junk_bazaar|602 dead t=973 threat=32.45 wall=1.9s
+[23/32] ch_beh_cull|junk_bazaar|602 dead t=956 threat=31.87 wall=1.7s
+[24/32] ch_beh_overkill|junk_bazaar|602 dead t=948 threat=31.60 wall=1.8s
+[25/32] fl_opener200|sewer_delta|602 dead t=991 threat=33.03 wall=1.8s
+[26/32] fl_alt4_exec30|sewer_delta|602 dead t=959 threat=31.98 wall=1.6s
+[27/32] fl_beh_overkill|sewer_delta|602 dead t=975 threat=32.49 wall=1.8s
+[28/32] fl_beh_volatile|sewer_delta|602 dead t=1010 threat=33.68 wall=1.9s
+[29/32] fl_beh_spread|sewer_delta|602 dead t=955 threat=31.83 wall=1.6s
+[30/32] ch_beh_pent_up|sewer_delta|602 dead t=905 threat=30.16 wall=1.6s
+[31/32] ch_beh_cull|sewer_delta|602 dead t=938 threat=31.27 wall=2.0s
+[32/32] ch_beh_overkill|sewer_delta|602 dead t=908 threat=30.27 wall=1.7s
+balance_lab: finished 32 runs in 55.6 s

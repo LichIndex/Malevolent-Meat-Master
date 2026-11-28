@@ -1,0 +1,37 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+balance_lab: 33 jobs, 0 already done
+[1/33] n2_glob|junk_bazaar|601 dead t=850 threat=28.34 wall=2.0s
+[2/33] n2_fuel20|junk_bazaar|601 dead t=905 threat=30.15 wall=2.5s
+[3/33] n2_hog15|junk_bazaar|601 dead t=878 threat=29.28 wall=2.3s
+[4/33] n2_arc60|junk_bazaar|601 dead t=1025 threat=34.16 wall=3.7s
+[5/33] n2_no_keystone|junk_bazaar|601 dead t=1087 threat=36.24 wall=4.5s
+[6/33] n2_ferment|sewer_delta|601 dead t=860 threat=28.68 wall=2.5s
+[7/33] n2_seeps|sewer_delta|601 dead t=780 threat=26.00 wall=1.6s
+[8/33] n2_fuel80|sewer_delta|601 dead t=874 threat=29.13 wall=2.5s
+[9/33] n2_hog60|sewer_delta|601 dead t=921 threat=30.69 wall=2.8s
+[10/33] n2_arc180|sewer_delta|601 dead t=802 threat=26.75 wall=1.7s
+[11/33] n2_todays_pilot|sewer_delta|601 dead t=846 threat=28.20 wall=2.2s
+[12/33] n2_glob|rust_flats|601 dead t=809 threat=26.97 wall=1.7s
+[13/33] n2_fuel20|rust_flats|601 dead t=855 threat=28.51 wall=2.0s
+[14/33] n2_hog15|rust_flats|601 dead t=838 threat=27.94 wall=1.9s
+[15/33] n2_arc60|rust_flats|601 dead t=844 threat=28.12 wall=1.9s
+[16/33] n2_no_keystone|rust_flats|601 dead t=844 threat=28.12 wall=2.0s
+[17/33] n2_ferment|junk_bazaar|602 dead t=971 threat=32.35 wall=3.2s
+[18/33] n2_seeps|junk_bazaar|602 dead t=803 threat=26.76 wall=1.7s
+[19/33] n2_fuel80|junk_bazaar|602 dead t=989 threat=32.96 wall=3.3s
+[20/33] n2_hog60|junk_bazaar|602 dead t=1017 threat=33.90 wall=3.6s
+[21/33] n2_arc180|junk_bazaar|602 dead t=924 threat=30.80 wall=2.7s
+[22/33] n2_todays_pilot|junk_bazaar|602 dead t=977 threat=32.57 wall=3.2s
+[23/33] n2_glob|sewer_delta|602 dead t=853 threat=28.44 wall=2.3s
+[24/33] n2_fuel20|sewer_delta|602 dead t=827 threat=27.57 wall=2.0s
+[25/33] n2_hog15|sewer_delta|602 dead t=764 threat=25.48 wall=1.4s
+[26/33] n2_arc60|sewer_delta|602 dead t=978 threat=32.58 wall=3.7s
+[27/33] n2_no_keystone|sewer_delta|602 dead t=1010 threat=33.68 wall=3.8s
+[28/33] n2_ferment|rust_flats|602 dead t=812 threat=27.06 wall=1.7s
+[29/33] n2_seeps|rust_flats|602 dead t=724 threat=24.12 wall=1.0s
+[30/33] n2_fuel80|rust_flats|602 dead t=824 threat=27.45 wall=1.7s
+[31/33] n2_hog60|rust_flats|602 dead t=824 threat=27.45 wall=1.7s
+[32/33] n2_arc180|rust_flats|602 dead t=804 threat=26.80 wall=1.6s
+[33/33] n2_todays_pilot|rust_flats|602 dead t=816 threat=27.21 wall=1.7s
+balance_lab: finished 33 runs in 78.6 s

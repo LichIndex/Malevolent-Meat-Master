@@ -1,0 +1,36 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+balance_lab: 32 jobs, 0 already done
+[1/32] pourfuel30_clarified|junk_bazaar|601 dead t=1114 threat=37.13 wall=4.5s
+[2/32] pourfuel30_none|junk_bazaar|601 dead t=1030 threat=34.33 wall=3.7s
+[3/32] pourfuel50_clarified|junk_bazaar|601 dead t=1125 threat=37.49 wall=4.6s
+[4/32] pourfuel50_none|junk_bazaar|601 dead t=1003 threat=33.42 wall=3.4s
+[5/32] pourfuel30_clarified|sewer_delta|601 dead t=1100 threat=36.67 wall=5.0s
+[6/32] pourfuel30_none|sewer_delta|601 dead t=1058 threat=35.27 wall=5.2s
+[7/32] pourfuel50_clarified|sewer_delta|601 dead t=1090 threat=36.34 wall=5.2s
+[8/32] pourfuel50_none|sewer_delta|601 dead t=1045 threat=34.82 wall=4.2s
+[9/32] pourfuel30_clarified|junk_bazaar|602 dead t=1039 threat=34.64 wall=3.7s
+[10/32] pourfuel30_none|junk_bazaar|602 dead t=1017 threat=33.89 wall=3.7s
+[11/32] pourfuel50_clarified|junk_bazaar|602 dead t=1046 threat=34.86 wall=3.9s
+[12/32] pourfuel50_none|junk_bazaar|602 dead t=1022 threat=34.08 wall=3.8s
+[13/32] pourfuel30_clarified|sewer_delta|602 dead t=1052 threat=35.08 wall=4.1s
+[14/32] pourfuel30_none|sewer_delta|602 dead t=1014 threat=33.79 wall=3.9s
+[15/32] pourfuel50_clarified|sewer_delta|602 dead t=1041 threat=34.71 wall=4.1s
+[16/32] pourfuel50_none|sewer_delta|602 dead t=1036 threat=34.53 wall=4.1s
+[17/32] pourfuel30_clarified|junk_bazaar|603 dead t=1071 threat=35.70 wall=3.9s
+[18/32] pourfuel30_none|junk_bazaar|603 dead t=1020 threat=34.01 wall=3.6s
+[19/32] pourfuel50_clarified|junk_bazaar|603 dead t=1057 threat=35.25 wall=3.9s
+[20/32] pourfuel50_none|junk_bazaar|603 dead t=1034 threat=34.45 wall=3.7s
+[21/32] pourfuel30_clarified|sewer_delta|603 dead t=1057 threat=35.22 wall=4.2s
+[22/32] pourfuel30_none|sewer_delta|603 dead t=1051 threat=35.03 wall=4.2s
+[23/32] pourfuel50_clarified|sewer_delta|603 dead t=1040 threat=34.68 wall=4.1s
+[24/32] pourfuel50_none|sewer_delta|603 dead t=1038 threat=34.60 wall=4.2s
+[25/32] pourfuel30_clarified|junk_bazaar|604 dead t=1066 threat=35.54 wall=3.9s
+[26/32] pourfuel30_none|junk_bazaar|604 dead t=1034 threat=34.45 wall=3.7s
+[27/32] pourfuel50_clarified|junk_bazaar|604 dead t=1056 threat=35.19 wall=3.9s
+[28/32] pourfuel50_none|junk_bazaar|604 dead t=1029 threat=34.29 wall=3.8s
+[29/32] pourfuel30_clarified|sewer_delta|604 dead t=1056 threat=35.21 wall=4.1s
+[30/32] pourfuel30_none|sewer_delta|604 dead t=1052 threat=35.07 wall=4.1s
+[31/32] pourfuel50_clarified|sewer_delta|604 dead t=1056 threat=35.20 wall=4.2s
+[32/32] pourfuel50_none|sewer_delta|604 dead t=1052 threat=35.06 wall=4.1s
+balance_lab: finished 32 runs in 131.0 s

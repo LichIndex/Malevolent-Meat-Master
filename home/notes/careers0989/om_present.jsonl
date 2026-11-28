@@ -1,0 +1,53 @@
+{"best":0,"build":"oven_mitts_lard","ev":"start","hands":"swap","keep":5000,"run":0,"seed":1,"t":0}
+{"best":0,"dest":"outskirts","ev":"place","run":0,"t":2}
+{"best":0,"ev":"still","fuel":"fuel_lard","run":0,"t":2}
+{"best":0,"ev":"blueprint","fuel":"fuel_lard","run":0,"t":2}
+{"best":4,"ev":"hired","run":1,"t":165,"who":"the Overseer"}
+{"best":4,"ev":"hired","run":1,"t":165,"who":"the chef"}
+{"best":4,"ev":"tab","run":1,"t":165,"tab":"craft"}
+{"best":4,"ev":"tab","run":1,"t":165,"tab":"production"}
+{"best":4,"ev":"tab","run":1,"t":165,"tab":"crew"}
+{"best":4,"ev":"threat","level":3,"run":1,"t":165}
+{"best":4,"dest":"rust_flats","ev":"place","run":1,"t":165}
+{"best":4,"ev":"blueprint","fuel":"fuel_thermite","run":2,"t":328}
+{"best":4,"dest":"sewer_delta","ev":"place","run":5,"t":752}
+{"best":4,"dest":"scrap_mountain","ev":"place","run":6,"t":857}
+{"best":4,"ev":"blueprint","fuel":"fuel_napalm","run":6,"t":857}
+{"ad":"oven_mitts_lard","best":4,"ev":"ordered","my_build":"oven_mitts_lard","product":"Oven Mitts Greased Feed","run":12,"t":1481}
+{"best":4,"bill":["1 Black Ichor ()","3 Health trophies (sewer_delta, flesh_farms, fungal_bog, bloat_marsh)","6 Health place materials (sewer_delta, flesh_farms, fungal_bog, bloat_marsh)"],"ev":"plan","run":12,"steps":["[x] fuel rendered lard still (not a run's job)","[ ] fuel build a thermite slurry still (production) (not a run's job)","[ ] material 1 black ichor for the feeding frenzy keystone (rust flats)","[ ] material 3 health trophies for the feeding frenzy keystone (sewer delta)","[ ] material 6 health place materials for the feeding frenzy keystone (sewer delta)","[ ] set 0 of 5 oven mitts pieces (built with baron's rivet, from rust flats) (not a run's job)","[ ] lanes parts at t1: 0 of 6 (built at the workbench) (not a run's job)","[ ] keystone feeding frenzy keystone (built: 1 black ichor + 5 health trophies + 15 health place materials + 45 drudge knuckle) (not a run's job)","[ ] exotic schmaltz altar blueprint: sewer kings level 4 and 360 favor (have level 0, 11)"],"t":1481,"tier":1}
+{"best":4,"ev":"tab","run":12,"t":1481,"tab":"refine"}
+{"best":4,"ev":"tab","run":12,"t":1481,"tab":"showroom"}
+{"best":4,"crew":1,"ev":"hired","run":108,"t":11917,"who":"a cat"}
+{"best":5,"ev":"threat","level":5,"run":131,"t":15118}
+{"best":5,"ev":"still","fuel":"fuel_napalm","run":133,"t":15472}
+{"best":6,"ev":"threat","level":6,"run":138,"t":16382}
+{"best":6,"dest":"junk_bazaar","ev":"place","run":138,"t":16382}
+{"best":7,"dest":"glow_crater","ev":"place","run":147,"t":18314}
+{"best":8,"dest":"rust_flats","ev":"death","goal":"Oven Mitts Greased Feed for You","run":153,"t":19684,"threat":8.48111111111426}
+{"best":8,"ev":"threat","level":8,"run":153,"t":19698}
+{"best":8,"ev":"still","fuel":"fuel_thermite","run":153,"t":19698}
+{"best":8,"ev":"set","pieces worn":1,"run":160,"t":21292}
+{"best":8,"ev":"set","pieces worn":2,"run":162,"t":21665}
+{"best":8,"ev":"set","pieces worn":3,"run":163,"t":21900}
+{"best":8,"ev":"set","pieces worn":4,"run":163,"t":21900}
+{"best":8,"ev":"set","pieces worn":5,"run":165,"t":22389}
+{"best":12,"ev":"threat","level":10,"run":167,"t":23010}
+{"best":12,"ev":"threat","level":12,"run":167,"t":23010}
+{"best":12,"dest":"flesh_farms","ev":"place","run":175,"t":25143}
+{"best":16,"ev":"threat","level":15,"run":177,"t":25770}
+{"best":16,"ev":"keystone","run":177,"t":25770}
+{"best":17,"crew":2,"ev":"hired","run":180,"t":26658,"who":"a cat"}
+{"best":17,"crew":3,"ev":"hired","run":180,"t":26658,"who":"a cat"}
+{"best":19,"ev":"threat","level":18,"run":183,"t":27497}
+{"best":20,"ev":"threat","level":20,"run":185,"t":28063}
+{"best":20,"ev":"tier","every slot at":2,"run":185,"t":28063}
+{"best":20,"ev":"tier","every slot at":3,"run":187,"t":28435}
+{"best":22,"ev":"threat","level":21,"run":191,"t":29682}
+{"best":22,"ev":"tier","every slot at":4,"run":217,"t":36130}
+{"best":26,"ev":"threat","level":24,"run":235,"t":40785}
+{"best":26,"ev":"threat","level":25,"run":235,"t":40785}
+{"best":28,"ev":"threat","level":28,"run":245,"t":43514}
+{"best":31,"ev":"threat","level":30,"run":285,"t":53207}
+{"best":31,"bits":{"capped":2605666.10199868,"in":{"cats":11752.051595523,"crew trips":3436.80877181172,"runs":45325.7572540716,"vats":155.382378593685},"out":{"building: catnip":1425.0,"building: counter":1535.0,"building: crew":330.0,"building: five_machine":120.0,"building: kitchen":1476.0,"building: pantry":1404.0,"building: yard":1535.0,"crafting set pieces":30.0,"refine: forge up":1550.0,"refine: half-step":113.0,"refine: optimize":38556.0,"refine: quality up":966.0,"stills: build":10.0,"stills: expansion":70.0,"tempering":6600.0}},"cash":{"capped":0.0,"in":{"cats":8782584.0,"meat sales":24959898.0,"storage overflow":1024247.0,"the shoggoth hatch":114928.0},"out":{"armor":3750.0,"building: cat_queue":39366.0,"building: catnip":130653.0,"building: counter":261304.0,"building: crew":72633.0,"building: engine":21057.0,"building: five_machine":63000.0,"building: kitchen":168595.0,"building: pantry":134881.0,"building: shed":108554.0,"building: smoker":326632.0,"building: workbench":255540.0,"building: yard":685279.0,"crafting":450.0,"crafting set pieces":2250.0,"crew hire":10300.0,"exotic crafting":24000.0,"refine: forge up":314400.0,"refine: half-step":1800.0,"refine: quality up":116810.0,"refine: re-forge":112.0,"stills: attachments":50520.0,"stills: build":1500.0,"stills: expansion":9400.0,"stills: level":111015.0,"stills: tank level":128829.0,"tempering":9519727.0,"the chef's cut":1497595.0}},"chem":{"capped":499105.101998639,"in":{"cats":28652.7614237579,"crew trips":3090.40263150215,"runs":63116.7280587256,"vats":630.107886014389},"out":{"building: kitchen":108.0,"building: pantry":72.0,"building: yard":1535.0,"crafting":30.0,"crafting set pieces":30.0,"refine: forge up":3100.0,"refine: optimize":66980.0,"refine: quality up":1210.0,"stills: attachments":780.0,"stills: build":35.0,"stills: expansion":95.0,"stills: level":675.0,"tempering":15890.0}},"ev":"ledger","named_held":{"ichor":148,"mut_glowbag":15289,"mut_hulk":21349,"mut_scrapper":14123,"mut_shambler":15470,"mut_skitter":19324,"plc_outskirts":3,"plc_rust_flats":700,"plc_scrap_mountain":17,"plc_sewer_delta":11385,"tro_rust_flats":96,"tro_sewer_delta":2638},"named_in":{"cats":25702.0,"crew trips":419.0,"runs":74895.0},"run":508,"scrap":{"capped":432570.101998638,"in":{"cats":20731.3537183062,"crew trips":5521.51103813489,"runs":103536.498655641,"vats":770.636587917412},"out":{"building: cat_queue":1323.0,"building: crew":220.0,"building: engine":300.0,"building: five_machine":240.0,"building: shed":1548.0,"building: smoker":1590.0,"building: workbench":1440.0,"building: yard":1535.0,"crafting set pieces":90.0,"exotic crafting":400.0,"refine: forge up":4650.0,"refine: optimize":100689.0,"refine: quality up":498.0,"refine: re-forge":12.0,"stills: attachments":120.0,"stills: build":25.0,"stills: expansion":205.0,"stills: tank level":825.0,"tempering":9900.0}},"t":108182}
+{"best":31,"bill":[],"ev":"plan","run":508,"steps":["[x] fuel rendered lard still (not a run's job)","[x] fuel thermite slurry still (not a run's job)","[x] set 5 of 5 oven mitts pieces (built with baron's rivet, from rust flats) (not a run's job)","[x] lanes parts at t5: 6 of 6 (built at the workbench) (not a run's job)","[x] keystone feeding frenzy keystone (built: 1 black ichor + 5 health trophies + 15 health place materials + 45 drudge knuckle) (not a run's job)","[x] exotic schmaltz altar (exotic) (not a run's job)"],"t":108182,"tier":5}
+{"best":31,"deaths":1,"ev":"end","hours":30.0505972212094,"idle":0,"run":508,"runs":508,"runs_wall_s":935.591,"status":["Oven Mitts Greased Feed for You: Sewer Delta: every piece is in and nothing more can be raised; it still lacks Thermite Slurry"],"stops":0,"t":108182,"wall_s":965.065}

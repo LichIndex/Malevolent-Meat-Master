@@ -1,0 +1,5966 @@
+{
+  "slots": [
+    "line",
+    "nozzle",
+    "chassis",
+    "pump",
+    "igniter",
+    "filter",
+    "shroud"
+  ],
+  "parts": {
+    "line_hose": {
+      "slot": "line",
+      "name": "Garden Hose",
+      "flow": 8.0,
+      "cost": 60,
+      "tier": 0,
+      "hose": "5f8a3a",
+      "hose_w": 3.0,
+      "desc": "Green, cracked, smells like the old world."
+    },
+    "nozzle_bell": {
+      "slot": "nozzle",
+      "name": "Rusty Bell",
+      "cone": 24.0,
+      "range": 360.0,
+      "cost": 40,
+      "tier": 0,
+      "art": "part_nozzle_bell",
+      "desc": "A trumpet bell, mostly."
+    },
+    "chassis_strap": {
+      "slot": "chassis",
+      "name": "Strap Frame",
+      "mounts": 1,
+      "cost": 50,
+      "tier": 0,
+      "art": "part_chassis_strap",
+      "desc": "Belts and hope. One tank."
+    },
+    "pump_hand": {
+      "slot": "pump",
+      "name": "Hand Pump",
+      "pressure": 0.0,
+      "cost": 40,
+      "tier": 0,
+      "art": "part_pump_hand",
+      "desc": "You squeeze, it squirts."
+    },
+    "igniter_spark": {
+      "slot": "igniter",
+      "name": "Spark Plug",
+      "burn_pct": 0.05,
+      "cost": 40,
+      "tier": 0,
+      "art": "part_igniter_spark",
+      "desc": "Click. Click. Whoomph."
+    },
+    "filter_sock": {
+      "slot": "filter",
+      "name": "Sock Filter",
+      "potency_pct": 0.03,
+      "cost": 40,
+      "tier": 0,
+      "art": "part_filter_sock",
+      "desc": "It was a sock. It is still a sock."
+    },
+    "shroud_tape": {
+      "slot": "shroud",
+      "name": "Duct-Tape Grip",
+      "heat_cap": 100.0,
+      "cool": 25.0,
+      "cost": 40,
+      "tier": 0,
+      "art": "part_shroud_tape",
+      "desc": "Insulation, technically."
+    },
+    "chassis_carousel_t1": {
+      "slot": "chassis",
+      "tier": 1,
+      "cost": 450,
+      "mounts": 1,
+      "name": "Lazy Susan",
+      "lane": "carousel",
+      "desc": "Fast hands",
+      "art": "part_chassis_twin"
+    },
+    "chassis_carousel_t2": {
+      "slot": "chassis",
+      "tier": 2,
+      "cost": 1200,
+      "mounts": 2,
+      "name": "Spinner Frame",
+      "lane": "carousel",
+      "desc": "Fast hands",
+      "art": "part_chassis_twin"
+    },
+    "chassis_carousel_t3": {
+      "slot": "chassis",
+      "tier": 3,
+      "cost": 3200,
+      "mounts": 2,
+      "name": "Carousel Rig",
+      "lane": "carousel",
+      "desc": "Fast hands",
+      "art": "part_chassis_twin"
+    },
+    "chassis_carousel_t4": {
+      "slot": "chassis",
+      "tier": 4,
+      "cost": 12000,
+      "mounts": 3,
+      "name": "Revolver Rig",
+      "lane": "carousel",
+      "desc": "Fast hands",
+      "art": "part_chassis_twin"
+    },
+    "chassis_carousel_t5": {
+      "slot": "chassis",
+      "tier": 5,
+      "cost": 36000,
+      "mounts": 3,
+      "name": "Revolver Rig Prime",
+      "lane": "carousel",
+      "desc": "Fast hands",
+      "art": "part_chassis_twin"
+    },
+    "chassis_rack_t1": {
+      "slot": "chassis",
+      "tier": 1,
+      "cost": 450,
+      "mounts": 1,
+      "name": "Pipe Rack",
+      "lane": "rack",
+      "desc": "More tanks",
+      "art": "part_chassis_triple"
+    },
+    "chassis_rack_t2": {
+      "slot": "chassis",
+      "tier": 2,
+      "cost": 1200,
+      "mounts": 2,
+      "name": "Bed-Frame Rack",
+      "lane": "rack",
+      "desc": "More tanks",
+      "art": "part_chassis_triple"
+    },
+    "chassis_rack_t3": {
+      "slot": "chassis",
+      "tier": 3,
+      "cost": 3200,
+      "mounts": 2,
+      "name": "Scaffold Rack",
+      "lane": "rack",
+      "desc": "More tanks",
+      "art": "part_chassis_triple"
+    },
+    "chassis_rack_t4": {
+      "slot": "chassis",
+      "tier": 4,
+      "cost": 12000,
+      "mounts": 3,
+      "name": "Gantry Rack",
+      "lane": "rack",
+      "desc": "More tanks",
+      "art": "part_chassis_triple"
+    },
+    "chassis_rack_t5": {
+      "slot": "chassis",
+      "tier": 5,
+      "cost": 36000,
+      "mounts": 3,
+      "name": "Gantry Rack Prime",
+      "lane": "rack",
+      "desc": "More tanks",
+      "art": "part_chassis_triple"
+    },
+    "chassis_saddle_t1": {
+      "slot": "chassis",
+      "tier": 1,
+      "cost": 450,
+      "mounts": 1,
+      "name": "Saddle Can",
+      "lane": "saddle",
+      "desc": "One big tank",
+      "art": "part_chassis_strap"
+    },
+    "chassis_saddle_t2": {
+      "slot": "chassis",
+      "tier": 2,
+      "cost": 1200,
+      "mounts": 2,
+      "name": "Saddle Drum",
+      "lane": "saddle",
+      "desc": "One big tank",
+      "art": "part_chassis_strap"
+    },
+    "chassis_saddle_t3": {
+      "slot": "chassis",
+      "tier": 3,
+      "cost": 3200,
+      "mounts": 2,
+      "name": "Saddle Keg",
+      "lane": "saddle",
+      "desc": "One big tank",
+      "art": "part_chassis_strap"
+    },
+    "chassis_saddle_t4": {
+      "slot": "chassis",
+      "tier": 4,
+      "cost": 12000,
+      "mounts": 3,
+      "name": "Saddle Tanker",
+      "lane": "saddle",
+      "desc": "One big tank",
+      "art": "part_chassis_strap"
+    },
+    "chassis_saddle_t5": {
+      "slot": "chassis",
+      "tier": 5,
+      "cost": 36000,
+      "mounts": 3,
+      "name": "Saddle Tanker Prime",
+      "lane": "saddle",
+      "desc": "One big tank",
+      "art": "part_chassis_strap"
+    },
+    "filter_catalyst_t1": {
+      "slot": "filter",
+      "tier": 1,
+      "cost": 450,
+      "potency_pct": 0.119999997317791,
+      "name": "Rust Catalyst",
+      "lane": "catalyst",
+      "desc": "Breaks shells",
+      "art": "part_filter_charcoal"
+    },
+    "filter_catalyst_t2": {
+      "slot": "filter",
+      "tier": 2,
+      "cost": 1200,
+      "potency_pct": 0.180000007152557,
+      "name": "Acid Catalyst",
+      "lane": "catalyst",
+      "desc": "Breaks shells",
+      "art": "part_filter_charcoal"
+    },
+    "filter_catalyst_t3": {
+      "slot": "filter",
+      "tier": 3,
+      "cost": 3200,
+      "potency_pct": 0.239999994635582,
+      "name": "Etching Catalyst",
+      "lane": "catalyst",
+      "desc": "Breaks shells",
+      "art": "part_filter_charcoal"
+    },
+    "filter_catalyst_t4": {
+      "slot": "filter",
+      "tier": 4,
+      "cost": 12000,
+      "potency_pct": 0.319999992847443,
+      "name": "Shell Cracker",
+      "lane": "catalyst",
+      "desc": "Breaks shells",
+      "art": "part_filter_charcoal"
+    },
+    "filter_catalyst_t5": {
+      "slot": "filter",
+      "tier": 5,
+      "cost": 36000,
+      "potency_pct": 0.519999980926514,
+      "name": "Shell Cracker Prime",
+      "lane": "catalyst",
+      "desc": "Breaks shells",
+      "art": "part_filter_charcoal"
+    },
+    "filter_distiller_t1": {
+      "slot": "filter",
+      "tier": 1,
+      "cost": 450,
+      "potency_pct": 0.119999997317791,
+      "name": "Coffee Filter",
+      "lane": "distiller",
+      "desc": "Pure and hungry",
+      "art": "part_filter_centrifuge"
+    },
+    "filter_distiller_t2": {
+      "slot": "filter",
+      "tier": 2,
+      "cost": 1200,
+      "potency_pct": 0.180000007152557,
+      "name": "Still Coil",
+      "lane": "distiller",
+      "desc": "Pure and hungry",
+      "art": "part_filter_centrifuge"
+    },
+    "filter_distiller_t3": {
+      "slot": "filter",
+      "tier": 3,
+      "cost": 3200,
+      "potency_pct": 0.239999994635582,
+      "name": "Distiller",
+      "lane": "distiller",
+      "desc": "Pure and hungry",
+      "art": "part_filter_centrifuge"
+    },
+    "filter_distiller_t4": {
+      "slot": "filter",
+      "tier": 4,
+      "cost": 12000,
+      "potency_pct": 0.319999992847443,
+      "name": "Reflux Column",
+      "lane": "distiller",
+      "desc": "Pure and hungry",
+      "art": "part_filter_centrifuge"
+    },
+    "filter_distiller_t5": {
+      "slot": "filter",
+      "tier": 5,
+      "cost": 36000,
+      "potency_pct": 0.519999980926514,
+      "name": "Reflux Column Prime",
+      "lane": "distiller",
+      "desc": "Pure and hungry",
+      "art": "part_filter_centrifuge"
+    },
+    "filter_mesh_t1": {
+      "slot": "filter",
+      "tier": 1,
+      "cost": 450,
+      "potency_pct": 0.119999997317791,
+      "name": "Window Screen",
+      "lane": "mesh",
+      "desc": "Cheap fire",
+      "art": "part_filter_sock"
+    },
+    "filter_mesh_t2": {
+      "slot": "filter",
+      "tier": 2,
+      "cost": 1200,
+      "potency_pct": 0.180000007152557,
+      "name": "Chicken Wire",
+      "lane": "mesh",
+      "desc": "Cheap fire",
+      "art": "part_filter_sock"
+    },
+    "filter_mesh_t3": {
+      "slot": "filter",
+      "tier": 3,
+      "cost": 3200,
+      "potency_pct": 0.239999994635582,
+      "name": "Grate Mesh",
+      "lane": "mesh",
+      "desc": "Cheap fire",
+      "art": "part_filter_sock"
+    },
+    "filter_mesh_t4": {
+      "slot": "filter",
+      "tier": 4,
+      "cost": 12000,
+      "potency_pct": 0.319999992847443,
+      "name": "Sewer Grate",
+      "lane": "mesh",
+      "desc": "Cheap fire",
+      "art": "part_filter_sock"
+    },
+    "filter_mesh_t5": {
+      "slot": "filter",
+      "tier": 5,
+      "cost": 36000,
+      "potency_pct": 0.519999980926514,
+      "name": "Sewer Grate Prime",
+      "lane": "mesh",
+      "desc": "Cheap fire",
+      "art": "part_filter_sock"
+    },
+    "igniter_flash_t1": {
+      "slot": "igniter",
+      "tier": 1,
+      "cost": 450,
+      "burn_pct": 0.150000005960464,
+      "name": "Flash Cap",
+      "lane": "flash",
+      "desc": "Hits now",
+      "art": "part_igniter_arc"
+    },
+    "igniter_flash_t2": {
+      "slot": "igniter",
+      "tier": 2,
+      "cost": 1200,
+      "burn_pct": 0.200000002980232,
+      "name": "Flashbulb",
+      "lane": "flash",
+      "desc": "Hits now",
+      "art": "part_igniter_arc"
+    },
+    "igniter_flash_t3": {
+      "slot": "igniter",
+      "tier": 3,
+      "cost": 3200,
+      "burn_pct": 0.280000001192093,
+      "name": "Magnesium Strip",
+      "lane": "flash",
+      "desc": "Hits now",
+      "art": "part_igniter_arc"
+    },
+    "igniter_flash_t4": {
+      "slot": "igniter",
+      "tier": 4,
+      "cost": 12000,
+      "burn_pct": 0.379999995231628,
+      "name": "Flash Arc",
+      "lane": "flash",
+      "desc": "Hits now",
+      "art": "part_igniter_arc"
+    },
+    "igniter_flash_t5": {
+      "slot": "igniter",
+      "tier": 5,
+      "cost": 36000,
+      "burn_pct": 0.600000023841858,
+      "name": "Flash Arc Prime",
+      "lane": "flash",
+      "desc": "Hits now",
+      "art": "part_igniter_arc"
+    },
+    "igniter_smoulder_t1": {
+      "slot": "igniter",
+      "tier": 1,
+      "cost": 450,
+      "burn_pct": 0.150000005960464,
+      "name": "Ember Plug",
+      "lane": "smoulder",
+      "desc": "Long, low burns",
+      "art": "part_igniter_flare"
+    },
+    "igniter_smoulder_t2": {
+      "slot": "igniter",
+      "tier": 2,
+      "cost": 1200,
+      "burn_pct": 0.200000002980232,
+      "name": "Smoulder Wick",
+      "lane": "smoulder",
+      "desc": "Long, low burns",
+      "art": "part_igniter_flare"
+    },
+    "igniter_smoulder_t3": {
+      "slot": "igniter",
+      "tier": 3,
+      "cost": 3200,
+      "burn_pct": 0.280000001192093,
+      "name": "Coal Bed",
+      "lane": "smoulder",
+      "desc": "Long, low burns",
+      "art": "part_igniter_flare"
+    },
+    "igniter_smoulder_t4": {
+      "slot": "igniter",
+      "tier": 4,
+      "cost": 12000,
+      "burn_pct": 0.379999995231628,
+      "name": "Peat Core",
+      "lane": "smoulder",
+      "desc": "Long, low burns",
+      "art": "part_igniter_flare"
+    },
+    "igniter_smoulder_t5": {
+      "slot": "igniter",
+      "tier": 5,
+      "cost": 36000,
+      "burn_pct": 0.600000023841858,
+      "name": "Peat Core Prime",
+      "lane": "smoulder",
+      "desc": "Long, low burns",
+      "art": "part_igniter_flare"
+    },
+    "igniter_stoker_t1": {
+      "slot": "igniter",
+      "tier": 1,
+      "cost": 450,
+      "burn_pct": 0.150000005960464,
+      "name": "Poker",
+      "lane": "stoker",
+      "desc": "Builds on big targets",
+      "art": "part_igniter_spark"
+    },
+    "igniter_stoker_t2": {
+      "slot": "igniter",
+      "tier": 2,
+      "cost": 1200,
+      "burn_pct": 0.200000002980232,
+      "name": "Stoker's Rod",
+      "lane": "stoker",
+      "desc": "Builds on big targets",
+      "art": "part_igniter_spark"
+    },
+    "igniter_stoker_t3": {
+      "slot": "igniter",
+      "tier": 3,
+      "cost": 3200,
+      "burn_pct": 0.280000001192093,
+      "name": "Bellows Spark",
+      "lane": "stoker",
+      "desc": "Builds on big targets",
+      "art": "part_igniter_spark"
+    },
+    "igniter_stoker_t4": {
+      "slot": "igniter",
+      "tier": 4,
+      "cost": 12000,
+      "burn_pct": 0.379999995231628,
+      "name": "Forge Stoker",
+      "lane": "stoker",
+      "desc": "Builds on big targets",
+      "art": "part_igniter_spark"
+    },
+    "igniter_stoker_t5": {
+      "slot": "igniter",
+      "tier": 5,
+      "cost": 36000,
+      "burn_pct": 0.600000023841858,
+      "name": "Forge Stoker Prime",
+      "lane": "stoker",
+      "desc": "Builds on big targets",
+      "art": "part_igniter_spark"
+    },
+    "line_capillary_t1": {
+      "slot": "line",
+      "tier": 1,
+      "cost": 450,
+      "flow": 12.0,
+      "name": "Drip Tube",
+      "lane": "capillary",
+      "desc": "Fewer drops, each one meaner",
+      "hose": "c94a6a",
+      "hose_w": 4.0
+    },
+    "line_capillary_t2": {
+      "slot": "line",
+      "tier": 2,
+      "cost": 1200,
+      "flow": 18.0,
+      "name": "IV Line",
+      "lane": "capillary",
+      "desc": "Fewer drops, each one meaner",
+      "hose": "c94a6a",
+      "hose_w": 4.0
+    },
+    "line_capillary_t3": {
+      "slot": "line",
+      "tier": 3,
+      "cost": 3200,
+      "flow": 27.0,
+      "name": "Capillary Coil",
+      "lane": "capillary",
+      "desc": "Fewer drops, each one meaner",
+      "hose": "c94a6a",
+      "hose_w": 4.0
+    },
+    "line_capillary_t4": {
+      "slot": "line",
+      "tier": 4,
+      "cost": 12000,
+      "flow": 40.0,
+      "name": "Mutant Vein",
+      "lane": "capillary",
+      "desc": "Fewer drops, each one meaner",
+      "hose": "c94a6a",
+      "hose_w": 4.0
+    },
+    "line_capillary_t5": {
+      "slot": "line",
+      "tier": 5,
+      "cost": 36000,
+      "flow": 60.0,
+      "name": "Mutant Vein Prime",
+      "lane": "capillary",
+      "desc": "Fewer drops, each one meaner",
+      "hose": "c94a6a",
+      "hose_w": 4.0
+    },
+    "line_gusher_t1": {
+      "slot": "line",
+      "tier": 1,
+      "cost": 450,
+      "flow": 12.0,
+      "name": "Fat Hose",
+      "lane": "gusher",
+      "desc": "Big bore, big bursts",
+      "hose": "b8352a",
+      "hose_w": 4.0
+    },
+    "line_gusher_t2": {
+      "slot": "line",
+      "tier": 2,
+      "cost": 1200,
+      "flow": 18.0,
+      "name": "Storm Drain Line",
+      "lane": "gusher",
+      "desc": "Big bore, big bursts",
+      "hose": "b8352a",
+      "hose_w": 4.0
+    },
+    "line_gusher_t3": {
+      "slot": "line",
+      "tier": 3,
+      "cost": 3200,
+      "flow": 27.0,
+      "name": "Burst Main",
+      "lane": "gusher",
+      "desc": "Big bore, big bursts",
+      "hose": "b8352a",
+      "hose_w": 4.0
+    },
+    "line_gusher_t4": {
+      "slot": "line",
+      "tier": 4,
+      "cost": 12000,
+      "flow": 40.0,
+      "name": "Hydrant Trunk",
+      "lane": "gusher",
+      "desc": "Big bore, big bursts",
+      "hose": "b8352a",
+      "hose_w": 4.0
+    },
+    "line_gusher_t5": {
+      "slot": "line",
+      "tier": 5,
+      "cost": 36000,
+      "flow": 60.0,
+      "name": "Hydrant Trunk Prime",
+      "lane": "gusher",
+      "desc": "Big bore, big bursts",
+      "hose": "b8352a",
+      "hose_w": 4.0
+    },
+    "line_spool_t1": {
+      "slot": "line",
+      "tier": 1,
+      "cost": 450,
+      "flow": 12.0,
+      "name": "Coiled Hose",
+      "lane": "spool",
+      "desc": "Starts slow, ends hot",
+      "hose": "9aa2ab",
+      "hose_w": 4.0
+    },
+    "line_spool_t2": {
+      "slot": "line",
+      "tier": 2,
+      "cost": 1200,
+      "flow": 18.0,
+      "name": "Spring Coil",
+      "lane": "spool",
+      "desc": "Starts slow, ends hot",
+      "hose": "9aa2ab",
+      "hose_w": 4.0
+    },
+    "line_spool_t3": {
+      "slot": "line",
+      "tier": 3,
+      "cost": 3200,
+      "flow": 27.0,
+      "name": "Turbine Coil",
+      "lane": "spool",
+      "desc": "Starts slow, ends hot",
+      "hose": "9aa2ab",
+      "hose_w": 4.0
+    },
+    "line_spool_t4": {
+      "slot": "line",
+      "tier": 4,
+      "cost": 12000,
+      "flow": 40.0,
+      "name": "Reactor Coil",
+      "lane": "spool",
+      "desc": "Starts slow, ends hot",
+      "hose": "9aa2ab",
+      "hose_w": 4.0
+    },
+    "line_spool_t5": {
+      "slot": "line",
+      "tier": 5,
+      "cost": 36000,
+      "flow": 60.0,
+      "name": "Reactor Coil Prime",
+      "lane": "spool",
+      "desc": "Starts slow, ends hot",
+      "hose": "9aa2ab",
+      "hose_w": 4.0
+    },
+    "nozzle_bloom_t1": {
+      "slot": "nozzle",
+      "tier": 1,
+      "cost": 450,
+      "range": 380.0,
+      "cone": 40.0,
+      "name": "Horn Bloom",
+      "lane": "bloom",
+      "desc": "Lets them come close",
+      "art": "part_nozzle_shower"
+    },
+    "nozzle_bloom_t2": {
+      "slot": "nozzle",
+      "tier": 2,
+      "cost": 1200,
+      "range": 395.0,
+      "cone": 42.0,
+      "name": "Bucket Bloom",
+      "lane": "bloom",
+      "desc": "Lets them come close",
+      "art": "part_nozzle_shower"
+    },
+    "nozzle_bloom_t3": {
+      "slot": "nozzle",
+      "tier": 3,
+      "cost": 3200,
+      "range": 410.0,
+      "cone": 44.0,
+      "name": "Shower Bloom",
+      "lane": "bloom",
+      "desc": "Lets them come close",
+      "art": "part_nozzle_shower"
+    },
+    "nozzle_bloom_t4": {
+      "slot": "nozzle",
+      "tier": 4,
+      "cost": 12000,
+      "range": 425.0,
+      "cone": 46.0,
+      "name": "Floodlight Bloom",
+      "lane": "bloom",
+      "desc": "Lets them come close",
+      "art": "part_nozzle_shower"
+    },
+    "nozzle_bloom_t5": {
+      "slot": "nozzle",
+      "tier": 5,
+      "cost": 36000,
+      "range": 440.0,
+      "cone": 48.0,
+      "name": "Floodlight Bloom Prime",
+      "lane": "bloom",
+      "desc": "Lets them come close",
+      "art": "part_nozzle_shower"
+    },
+    "nozzle_fan_t1": {
+      "slot": "nozzle",
+      "tier": 1,
+      "cost": 450,
+      "range": 380.0,
+      "cone": 40.0,
+      "name": "Flat Spreader",
+      "lane": "fan",
+      "desc": "The steady all-rounder",
+      "art": "part_nozzle_fan"
+    },
+    "nozzle_fan_t2": {
+      "slot": "nozzle",
+      "tier": 2,
+      "cost": 1200,
+      "range": 395.0,
+      "cone": 42.0,
+      "name": "Fan Spreader",
+      "lane": "fan",
+      "desc": "The steady all-rounder",
+      "art": "part_nozzle_fan"
+    },
+    "nozzle_fan_t3": {
+      "slot": "nozzle",
+      "tier": 3,
+      "cost": 3200,
+      "range": 410.0,
+      "cone": 44.0,
+      "name": "Wide Fan",
+      "lane": "fan",
+      "desc": "The steady all-rounder",
+      "art": "part_nozzle_fan"
+    },
+    "nozzle_fan_t4": {
+      "slot": "nozzle",
+      "tier": 4,
+      "cost": 12000,
+      "range": 425.0,
+      "cone": 46.0,
+      "name": "Storm Fan",
+      "lane": "fan",
+      "desc": "The steady all-rounder",
+      "art": "part_nozzle_fan"
+    },
+    "nozzle_fan_t5": {
+      "slot": "nozzle",
+      "tier": 5,
+      "cost": 36000,
+      "range": 440.0,
+      "cone": 48.0,
+      "name": "Storm Fan Prime",
+      "lane": "fan",
+      "desc": "The steady all-rounder",
+      "art": "part_nozzle_fan"
+    },
+    "nozzle_lance_t1": {
+      "slot": "nozzle",
+      "tier": 1,
+      "cost": 450,
+      "range": 380.0,
+      "cone": 40.0,
+      "name": "Pin Jet",
+      "lane": "lance",
+      "desc": "A needle at long range",
+      "art": "part_nozzle_pinhole"
+    },
+    "nozzle_lance_t2": {
+      "slot": "nozzle",
+      "tier": 2,
+      "cost": 1200,
+      "range": 395.0,
+      "cone": 42.0,
+      "name": "Needle Jet",
+      "lane": "lance",
+      "desc": "A needle at long range",
+      "art": "part_nozzle_pinhole"
+    },
+    "nozzle_lance_t3": {
+      "slot": "nozzle",
+      "tier": 3,
+      "cost": 3200,
+      "range": 410.0,
+      "cone": 44.0,
+      "name": "Lance Tip",
+      "lane": "lance",
+      "desc": "A needle at long range",
+      "art": "part_nozzle_pinhole"
+    },
+    "nozzle_lance_t4": {
+      "slot": "nozzle",
+      "tier": 4,
+      "cost": 12000,
+      "range": 425.0,
+      "cone": 46.0,
+      "name": "Spire Lance",
+      "lane": "lance",
+      "desc": "A needle at long range",
+      "art": "part_nozzle_pinhole"
+    },
+    "nozzle_lance_t5": {
+      "slot": "nozzle",
+      "tier": 5,
+      "cost": 36000,
+      "range": 440.0,
+      "cone": 48.0,
+      "name": "Spire Lance Prime",
+      "lane": "lance",
+      "desc": "A needle at long range",
+      "art": "part_nozzle_pinhole"
+    },
+    "pump_accumulator_t1": {
+      "slot": "pump",
+      "tier": 1,
+      "cost": 450,
+      "pressure": 0.119999997317791,
+      "name": "Squeeze Bottle",
+      "lane": "accumulator",
+      "desc": "Saves it up",
+      "art": "part_pump_bilge"
+    },
+    "pump_accumulator_t2": {
+      "slot": "pump",
+      "tier": 2,
+      "cost": 1200,
+      "pressure": 0.180000007152557,
+      "name": "Air Tank",
+      "lane": "accumulator",
+      "desc": "Saves it up",
+      "art": "part_pump_bilge"
+    },
+    "pump_accumulator_t3": {
+      "slot": "pump",
+      "tier": 3,
+      "cost": 3200,
+      "pressure": 0.25,
+      "name": "Accumulator",
+      "lane": "accumulator",
+      "desc": "Saves it up",
+      "art": "part_pump_bilge"
+    },
+    "pump_accumulator_t4": {
+      "slot": "pump",
+      "tier": 4,
+      "cost": 12000,
+      "pressure": 0.349999994039536,
+      "name": "Pressure Bomb",
+      "lane": "accumulator",
+      "desc": "Saves it up",
+      "art": "part_pump_bilge"
+    },
+    "pump_accumulator_t5": {
+      "slot": "pump",
+      "tier": 5,
+      "cost": 36000,
+      "pressure": 0.550000011920929,
+      "name": "Pressure Bomb Prime",
+      "lane": "accumulator",
+      "desc": "Saves it up",
+      "art": "part_pump_bilge"
+    },
+    "pump_booster_t1": {
+      "slot": "pump",
+      "tier": 1,
+      "cost": 450,
+      "pressure": 0.119999997317791,
+      "name": "Bike Booster",
+      "lane": "booster",
+      "desc": "More pressure",
+      "art": "part_pump_turbo"
+    },
+    "pump_booster_t2": {
+      "slot": "pump",
+      "tier": 2,
+      "cost": 1200,
+      "pressure": 0.180000007152557,
+      "name": "Car Booster",
+      "lane": "booster",
+      "desc": "More pressure",
+      "art": "part_pump_turbo"
+    },
+    "pump_booster_t3": {
+      "slot": "pump",
+      "tier": 3,
+      "cost": 3200,
+      "pressure": 0.25,
+      "name": "Truck Booster",
+      "lane": "booster",
+      "desc": "More pressure",
+      "art": "part_pump_turbo"
+    },
+    "pump_booster_t4": {
+      "slot": "pump",
+      "tier": 4,
+      "cost": 12000,
+      "pressure": 0.349999994039536,
+      "name": "Jet Booster",
+      "lane": "booster",
+      "desc": "More pressure",
+      "art": "part_pump_turbo"
+    },
+    "pump_booster_t5": {
+      "slot": "pump",
+      "tier": 5,
+      "cost": 36000,
+      "pressure": 0.550000011920929,
+      "name": "Jet Booster Prime",
+      "lane": "booster",
+      "desc": "More pressure",
+      "art": "part_pump_turbo"
+    },
+    "pump_siphon_t1": {
+      "slot": "pump",
+      "tier": 1,
+      "cost": 450,
+      "pressure": 0.119999997317791,
+      "name": "Siphon Tube",
+      "lane": "siphon",
+      "desc": "Refills while it fires",
+      "art": "part_pump_hand"
+    },
+    "pump_siphon_t2": {
+      "slot": "pump",
+      "tier": 2,
+      "cost": 1200,
+      "pressure": 0.180000007152557,
+      "name": "Siphon Bulb",
+      "lane": "siphon",
+      "desc": "Refills while it fires",
+      "art": "part_pump_hand"
+    },
+    "pump_siphon_t3": {
+      "slot": "pump",
+      "tier": 3,
+      "cost": 3200,
+      "pressure": 0.25,
+      "name": "Siphon Loop",
+      "lane": "siphon",
+      "desc": "Refills while it fires",
+      "art": "part_pump_hand"
+    },
+    "pump_siphon_t4": {
+      "slot": "pump",
+      "tier": 4,
+      "cost": 12000,
+      "pressure": 0.349999994039536,
+      "name": "Siphon Heart",
+      "lane": "siphon",
+      "desc": "Refills while it fires",
+      "art": "part_pump_hand"
+    },
+    "pump_siphon_t5": {
+      "slot": "pump",
+      "tier": 5,
+      "cost": 36000,
+      "pressure": 0.550000011920929,
+      "name": "Siphon Heart Prime",
+      "lane": "siphon",
+      "desc": "Refills while it fires",
+      "art": "part_pump_hand"
+    },
+    "shroud_heatsink_t1": {
+      "slot": "shroud",
+      "tier": 1,
+      "cost": 450,
+      "heat_cap": 130.0,
+      "cool": 32.0,
+      "name": "Fin Wrap",
+      "lane": "heatsink",
+      "desc": "Sheds heat",
+      "art": "part_shroud_radiator"
+    },
+    "shroud_heatsink_t2": {
+      "slot": "shroud",
+      "tier": 2,
+      "cost": 1200,
+      "heat_cap": 150.0,
+      "cool": 36.0,
+      "name": "Heatsink Sleeve",
+      "lane": "heatsink",
+      "desc": "Sheds heat",
+      "art": "part_shroud_radiator"
+    },
+    "shroud_heatsink_t3": {
+      "slot": "shroud",
+      "tier": 3,
+      "cost": 3200,
+      "heat_cap": 170.0,
+      "cool": 42.0,
+      "name": "Radiator Stack",
+      "lane": "heatsink",
+      "desc": "Sheds heat",
+      "art": "part_shroud_radiator"
+    },
+    "shroud_heatsink_t4": {
+      "slot": "shroud",
+      "tier": 4,
+      "cost": 12000,
+      "heat_cap": 200.0,
+      "cool": 50.0,
+      "name": "Cooling Tower",
+      "lane": "heatsink",
+      "desc": "Sheds heat",
+      "art": "part_shroud_radiator"
+    },
+    "shroud_heatsink_t5": {
+      "slot": "shroud",
+      "tier": 5,
+      "cost": 36000,
+      "heat_cap": 260.0,
+      "cool": 70.0,
+      "name": "Cooling Tower Prime",
+      "lane": "heatsink",
+      "desc": "Sheds heat",
+      "art": "part_shroud_radiator"
+    },
+    "shroud_insulated_t1": {
+      "slot": "shroud",
+      "tier": 1,
+      "cost": 450,
+      "heat_cap": 130.0,
+      "cool": 32.0,
+      "name": "Oven Mitt Wrap",
+      "lane": "insulated",
+      "desc": "Holds heat",
+      "art": "part_shroud_cryo"
+    },
+    "shroud_insulated_t2": {
+      "slot": "shroud",
+      "tier": 2,
+      "cost": 1200,
+      "heat_cap": 150.0,
+      "cool": 36.0,
+      "name": "Asbestos Sleeve",
+      "lane": "insulated",
+      "desc": "Holds heat",
+      "art": "part_shroud_cryo"
+    },
+    "shroud_insulated_t3": {
+      "slot": "shroud",
+      "tier": 3,
+      "cost": 3200,
+      "heat_cap": 170.0,
+      "cool": 42.0,
+      "name": "Kiln Jacket",
+      "lane": "insulated",
+      "desc": "Holds heat",
+      "art": "part_shroud_cryo"
+    },
+    "shroud_insulated_t4": {
+      "slot": "shroud",
+      "tier": 4,
+      "cost": 12000,
+      "heat_cap": 200.0,
+      "cool": 50.0,
+      "name": "Furnace Lining",
+      "lane": "insulated",
+      "desc": "Holds heat",
+      "art": "part_shroud_cryo"
+    },
+    "shroud_insulated_t5": {
+      "slot": "shroud",
+      "tier": 5,
+      "cost": 36000,
+      "heat_cap": 260.0,
+      "cool": 70.0,
+      "name": "Furnace Lining Prime",
+      "lane": "insulated",
+      "desc": "Holds heat",
+      "art": "part_shroud_cryo"
+    },
+    "shroud_vent_t1": {
+      "slot": "shroud",
+      "tier": 1,
+      "cost": 450,
+      "heat_cap": 130.0,
+      "cool": 32.0,
+      "name": "Vent Collar",
+      "lane": "vent",
+      "desc": "Dumps it all at once",
+      "art": "part_shroud_tape"
+    },
+    "shroud_vent_t2": {
+      "slot": "shroud",
+      "tier": 2,
+      "cost": 1200,
+      "heat_cap": 150.0,
+      "cool": 36.0,
+      "name": "Exhaust Cowl",
+      "lane": "vent",
+      "desc": "Dumps it all at once",
+      "art": "part_shroud_tape"
+    },
+    "shroud_vent_t3": {
+      "slot": "shroud",
+      "tier": 3,
+      "cost": 3200,
+      "heat_cap": 170.0,
+      "cool": 42.0,
+      "name": "Blowoff Cowl",
+      "lane": "vent",
+      "desc": "Dumps it all at once",
+      "art": "part_shroud_tape"
+    },
+    "shroud_vent_t4": {
+      "slot": "shroud",
+      "tier": 4,
+      "cost": 12000,
+      "heat_cap": 200.0,
+      "cool": 50.0,
+      "name": "Chimney Cowl",
+      "lane": "vent",
+      "desc": "Dumps it all at once",
+      "art": "part_shroud_tape"
+    },
+    "shroud_vent_t5": {
+      "slot": "shroud",
+      "tier": 5,
+      "cost": 36000,
+      "heat_cap": 260.0,
+      "cool": 70.0,
+      "name": "Chimney Cowl Prime",
+      "lane": "vent",
+      "desc": "Dumps it all at once",
+      "art": "part_shroud_tape"
+    },
+    "key_can_opener": {
+      "slot": "line",
+      "tier": 4,
+      "cost": 0,
+      "flow": 40.0,
+      "name": "Can Opener",
+      "keystone": "can_opener",
+      "desc": "Shields, armor and health all take your fuel's best multiplier, and 30% more: whatever the fuel is good against, it is good against everything",
+      "hose": "bfbfcc",
+      "hose_w": 6.0
+    },
+    "key_double_distill": {
+      "slot": "filter",
+      "tier": 4,
+      "cost": 0,
+      "potency_pct": 0.319999992847443,
+      "name": "Double Distill",
+      "keystone": "double_distill",
+      "desc": "Every stack hits x2.0: a multiplier, over every stat and cap",
+      "art": "part_filter_centrifuge"
+    },
+    "key_feeding_frenzy": {
+      "slot": "nozzle",
+      "tier": 4,
+      "cost": 0,
+      "range": 425.0,
+      "cone": 46.0,
+      "name": "Feeding Frenzy",
+      "keystone": "feeding_frenzy",
+      "desc": "A kill streak: every kill adds +10% to all your stacks (an elite counts five), up to +250%. A Bloom nozzle under it: cone x2, +220% stack damage within 280 px, -20% heat",
+      "art": "part_nozzle_shower"
+    },
+    "key_fever_grip": {
+      "slot": "shroud",
+      "tier": 4,
+      "cost": 0,
+      "heat_cap": 200.0,
+      "cool": 50.0,
+      "name": "Fever Grip",
+      "keystone": "fever_grip",
+      "desc": "+25% stack damage per 5% heat, and heat cap +40%",
+      "art": "part_shroud_cryo"
+    },
+    "key_flashpoint": {
+      "slot": "igniter",
+      "tier": 4,
+      "cost": 0,
+      "burn_pct": 0.379999995231628,
+      "name": "Flashpoint",
+      "keystone": "flashpoint",
+      "desc": "A stack's whole burn lands the instant it is applied, at 1.4 times its total, and at 2.8 times that on anything close (the six nearest mutants, or within 220 px)",
+      "art": "part_igniter_arc"
+    },
+    "key_gatling_drum": {
+      "slot": "chassis",
+      "tier": 4,
+      "cost": 0,
+      "mounts": 3,
+      "name": "Gatling Drum",
+      "keystone": "gatling_drum",
+      "desc": "Each unit fires from every mounted tank at once, each applying its own fuel's stack, and every tank refills like an idle one",
+      "art": "part_chassis_triple"
+    },
+    "key_reaction_chamber": {
+      "slot": "pump",
+      "tier": 4,
+      "cost": 0,
+      "pressure": 0.349999994039536,
+      "name": "Reaction Chamber",
+      "keystone": "reaction_chamber",
+      "desc": "Fuel reactions hit four times as hard: +300% reaction power",
+      "art": "part_pump_turbo"
+    }
+  },
+  "set_pieces": {
+    "bandolier_chassis": {
+      "slot": "chassis",
+      "set": "bandolier",
+      "name": "Bandolier Harness",
+      "cost": 1800,
+      "tier": 3,
+      "desc": "Loops for everything.",
+      "scales": true,
+      "lane": "carousel",
+      "mounts": 2,
+      "art": "part_chassis_twin"
+    },
+    "bandolier_shroud": {
+      "slot": "shroud",
+      "set": "bandolier",
+      "name": "Bandolier Strap",
+      "cost": 1800,
+      "tier": 3,
+      "desc": "Worn smooth by shoulders.",
+      "scales": true,
+      "lane": "vent",
+      "heat_cap": 150.0,
+      "cool": 36.0,
+      "art": "part_shroud_radiator"
+    },
+    "bandolier_line": {
+      "slot": "line",
+      "set": "bandolier",
+      "name": "Bandolier Feed",
+      "cost": 1800,
+      "tier": 3,
+      "desc": "Feeds from whichever tank is closest.",
+      "scales": true,
+      "lane": "gusher",
+      "flow": 14.0,
+      "hose": "7d8a3a",
+      "hose_w": 4.0
+    },
+    "bandolier_igniter": {
+      "slot": "igniter",
+      "set": "bandolier",
+      "name": "Bandolier Striker",
+      "cost": 1800,
+      "tier": 3,
+      "desc": "One strike per loop.",
+      "scales": true,
+      "lane": "flash",
+      "burn_pct": 0.18,
+      "art": "part_igniter_flare"
+    },
+    "bandolier_nozzle": {
+      "slot": "nozzle",
+      "set": "bandolier",
+      "name": "Bandolier Muzzle",
+      "cost": 1800,
+      "tier": 3,
+      "desc": "Clipped on, clipped off, clipped on.",
+      "scales": true,
+      "lane": "bloom",
+      "cone": 30.0,
+      "range": 470.0,
+      "art": "part_nozzle_fan"
+    },
+    "bandolier_pump": {
+      "slot": "pump",
+      "set": "bandolier",
+      "name": "Bandolier Squeeze",
+      "cost": 1800,
+      "tier": 3,
+      "desc": "A bulb pump on a shoulder strap.",
+      "scales": true,
+      "lane": "booster",
+      "pressure": 0.15,
+      "art": "part_pump_bilge"
+    },
+    "bandolier_filter": {
+      "slot": "filter",
+      "set": "bandolier",
+      "name": "Bandolier Pouch",
+      "cost": 1800,
+      "tier": 3,
+      "desc": "Every pocket holds a strainer.",
+      "scales": true,
+      "lane": "catalyst",
+      "potency_pct": 0.14,
+      "art": "part_filter_charcoal"
+    },
+    "boiler_room_shroud": {
+      "slot": "shroud",
+      "set": "boiler_room",
+      "name": "Boiler Jacket",
+      "cost": 1800,
+      "tier": 3,
+      "desc": "Asbestos, probably.",
+      "scales": true,
+      "lane": "insulated",
+      "heat_cap": 150.0,
+      "cool": 36.0,
+      "art": "part_shroud_radiator"
+    },
+    "boiler_room_pump": {
+      "slot": "pump",
+      "set": "boiler_room",
+      "name": "Boiler Feed",
+      "cost": 1800,
+      "tier": 3,
+      "desc": "Clanks every third stroke.",
+      "scales": true,
+      "lane": "booster",
+      "pressure": 0.15,
+      "art": "part_pump_bilge"
+    },
+    "boiler_room_line": {
+      "slot": "line",
+      "set": "boiler_room",
+      "name": "Boiler Pipe",
+      "cost": 1800,
+      "tier": 3,
+      "desc": "Rated for twice the pressure. Once.",
+      "scales": true,
+      "lane": "spool",
+      "flow": 14.0,
+      "hose": "c27c3a",
+      "hose_w": 4.0
+    },
+    "boiler_room_filter": {
+      "slot": "filter",
+      "set": "boiler_room",
+      "name": "Scale Trap",
+      "cost": 1800,
+      "tier": 3,
+      "desc": "Full of boiler scale and regret.",
+      "scales": true,
+      "lane": "distiller",
+      "potency_pct": 0.14,
+      "art": "part_filter_charcoal"
+    },
+    "boiler_room_nozzle": {
+      "slot": "nozzle",
+      "set": "boiler_room",
+      "name": "Boiler Whistle",
+      "cost": 1800,
+      "tier": 3,
+      "desc": "Shrieks at full pressure.",
+      "scales": true,
+      "lane": "lance",
+      "cone": 30.0,
+      "range": 470.0,
+      "art": "part_nozzle_fan"
+    },
+    "boiler_room_chassis": {
+      "slot": "chassis",
+      "set": "boiler_room",
+      "name": "Boiler Cradle",
+      "cost": 1800,
+      "tier": 3,
+      "desc": "Bolted to a radiator stand.",
+      "scales": true,
+      "lane": "rack",
+      "mounts": 2,
+      "art": "part_chassis_twin"
+    },
+    "boiler_room_igniter": {
+      "slot": "igniter",
+      "set": "boiler_room",
+      "name": "Boiler Pilot",
+      "cost": 1800,
+      "tier": 3,
+      "desc": "The pilot light never goes out. Never.",
+      "scales": true,
+      "lane": "smoulder",
+      "burn_pct": 0.18,
+      "art": "part_igniter_flare"
+    },
+    "deep_fryer_nozzle": {
+      "slot": "nozzle",
+      "set": "deep_fryer",
+      "name": "Fry Basket Spout",
+      "cost": 1800,
+      "tier": 3,
+      "desc": "Drips something golden.",
+      "scales": true,
+      "lane": "bloom",
+      "cone": 30.0,
+      "range": 470.0,
+      "art": "part_nozzle_fan"
+    },
+    "deep_fryer_filter": {
+      "slot": "filter",
+      "set": "deep_fryer",
+      "name": "Grease Strainer",
+      "cost": 1800,
+      "tier": 3,
+      "desc": "Never been emptied.",
+      "scales": true,
+      "lane": "distiller",
+      "potency_pct": 0.14,
+      "art": "part_filter_charcoal"
+    },
+    "deep_fryer_igniter": {
+      "slot": "igniter",
+      "set": "deep_fryer",
+      "name": "Fryer Element",
+      "cost": 1800,
+      "tier": 3,
+      "desc": "Glows orange, smells of chips.",
+      "scales": true,
+      "lane": "flash",
+      "burn_pct": 0.18,
+      "art": "part_igniter_flare"
+    },
+    "deep_fryer_shroud": {
+      "slot": "shroud",
+      "set": "deep_fryer",
+      "name": "Splatter Guard",
+      "cost": 1800,
+      "tier": 3,
+      "desc": "Pockmarked by a decade of spit.",
+      "scales": true,
+      "lane": "vent",
+      "heat_cap": 150.0,
+      "cool": 36.0,
+      "art": "part_shroud_radiator"
+    },
+    "deep_fryer_line": {
+      "slot": "line",
+      "set": "deep_fryer",
+      "name": "Fryer Hose",
+      "cost": 1800,
+      "tier": 3,
+      "desc": "Slick inside and out.",
+      "scales": true,
+      "lane": "gusher",
+      "flow": 14.0,
+      "hose": "ffb347",
+      "hose_w": 4.0
+    },
+    "deep_fryer_chassis": {
+      "slot": "chassis",
+      "set": "deep_fryer",
+      "name": "Fryer Rack",
+      "cost": 1800,
+      "tier": 3,
+      "desc": "Holds two baskets, or two tanks.",
+      "scales": true,
+      "lane": "rack",
+      "mounts": 2,
+      "art": "part_chassis_twin"
+    },
+    "deep_fryer_pump": {
+      "slot": "pump",
+      "set": "deep_fryer",
+      "name": "Oil Skimmer",
+      "cost": 1800,
+      "tier": 3,
+      "desc": "Skims the good stuff off the top.",
+      "scales": true,
+      "lane": "booster",
+      "pressure": 0.15,
+      "art": "part_pump_bilge"
+    },
+    "freezer_line": {
+      "slot": "line",
+      "set": "freezer",
+      "name": "Frost Line",
+      "cost": 1200,
+      "tier": 2,
+      "desc": "Sweats in the heat.",
+      "scales": true,
+      "lane": "gusher",
+      "flow": 16.0,
+      "hose": "9ee8ff",
+      "hose_w": 4.0
+    },
+    "freezer_nozzle": {
+      "slot": "nozzle",
+      "set": "freezer",
+      "name": "Cold Snap",
+      "cost": 1200,
+      "tier": 2,
+      "desc": "Fire with a chill on it.",
+      "scales": true,
+      "lane": "bloom",
+      "cone": 30.0,
+      "range": 470.0,
+      "art": "part_nozzle_fan"
+    },
+    "freezer_chassis": {
+      "slot": "chassis",
+      "set": "freezer",
+      "name": "Meat Hook Frame",
+      "cost": 1200,
+      "tier": 2,
+      "desc": "Everything hangs off it.",
+      "scales": true,
+      "lane": "rack",
+      "mounts": 2,
+      "art": "part_chassis_twin"
+    },
+    "freezer_pump": {
+      "slot": "pump",
+      "set": "freezer",
+      "name": "Coolant Pump",
+      "cost": 1200,
+      "tier": 2,
+      "desc": "Hums like the back room.",
+      "scales": true,
+      "lane": "booster",
+      "pressure": 0.15,
+      "art": "part_pump_bilge"
+    },
+    "freezer_igniter": {
+      "slot": "igniter",
+      "set": "freezer",
+      "name": "Freezer Burn",
+      "cost": 1200,
+      "tier": 2,
+      "desc": "It's a kind of burn.",
+      "scales": true,
+      "lane": "stoker",
+      "burn_pct": 0.2,
+      "art": "part_igniter_flare"
+    },
+    "freezer_filter": {
+      "slot": "filter",
+      "set": "freezer",
+      "name": "Ice Tray",
+      "cost": 1200,
+      "tier": 2,
+      "desc": "Twist to release.",
+      "scales": true,
+      "lane": "distiller",
+      "potency_pct": 0.18,
+      "art": "part_filter_charcoal"
+    },
+    "freezer_shroud": {
+      "slot": "shroud",
+      "set": "freezer",
+      "name": "Walk-In Door",
+      "cost": 1200,
+      "tier": 2,
+      "desc": "Shut it behind you.",
+      "scales": true,
+      "lane": "vent",
+      "heat_cap": 150.0,
+      "cool": 36.0,
+      "art": "part_shroud_radiator"
+    },
+    "glacier_line": {
+      "slot": "line",
+      "set": "glacier",
+      "name": "Glacier Line",
+      "cost": 900,
+      "tier": 2,
+      "desc": "Frosted copper tubing.",
+      "scales": true,
+      "lane": "capillary",
+      "flow": 14.0,
+      "hose": "9fe8ff",
+      "hose_w": 4.0
+    },
+    "glacier_bell": {
+      "slot": "nozzle",
+      "set": "glacier",
+      "name": "Glacier Bell",
+      "cost": 900,
+      "tier": 2,
+      "desc": "Icicles hang off the rim.",
+      "scales": true,
+      "lane": "bloom",
+      "cone": 30.0,
+      "range": 420.0,
+      "art": "part_nozzle_bell"
+    },
+    "glacier_igniter": {
+      "slot": "igniter",
+      "set": "glacier",
+      "name": "Glacier Igniter",
+      "cost": 900,
+      "tier": 2,
+      "desc": "Lights with a blue flicker.",
+      "scales": true,
+      "lane": "stoker",
+      "burn_pct": 0.18,
+      "art": "part_igniter_flare"
+    },
+    "glacier_filter": {
+      "slot": "filter",
+      "set": "glacier",
+      "name": "Glacier Filter",
+      "cost": 900,
+      "tier": 2,
+      "desc": "Packed with permafrost.",
+      "scales": true,
+      "lane": "distiller",
+      "potency_pct": 0.14,
+      "art": "part_filter_charcoal"
+    },
+    "glacier_chassis": {
+      "slot": "chassis",
+      "set": "glacier",
+      "name": "Glacier Sled",
+      "cost": 900,
+      "tier": 2,
+      "desc": "The tanks ride on runners.",
+      "scales": true,
+      "lane": "rack",
+      "mounts": 2,
+      "art": "part_chassis_twin"
+    },
+    "glacier_pump": {
+      "slot": "pump",
+      "set": "glacier",
+      "name": "Glacier Bellows",
+      "cost": 900,
+      "tier": 2,
+      "desc": "Every breath fogs the air.",
+      "scales": true,
+      "lane": "booster",
+      "pressure": 0.15,
+      "art": "part_pump_bilge"
+    },
+    "glacier_shroud": {
+      "slot": "shroud",
+      "set": "glacier",
+      "name": "Glacier Mantle",
+      "cost": 900,
+      "tier": 2,
+      "desc": "Frost-rimed, always.",
+      "scales": true,
+      "lane": "vent",
+      "heat_cap": 150.0,
+      "cool": 36.0,
+      "art": "part_shroud_radiator"
+    },
+    "grease_gun": {
+      "slot": "nozzle",
+      "set": "grease",
+      "name": "Grease Gun",
+      "cost": 600,
+      "tier": 1,
+      "desc": "Drips constantly.",
+      "scales": true,
+      "lane": "lance",
+      "cone": 34.0,
+      "range": 400.0,
+      "art": "part_nozzle_fan"
+    },
+    "grease_mitt": {
+      "slot": "shroud",
+      "set": "grease",
+      "name": "Grease Mitt",
+      "cost": 600,
+      "tier": 1,
+      "desc": "An oven mitt, soaked through.",
+      "scales": true,
+      "lane": "vent",
+      "heat_cap": 120.0,
+      "cool": 30.0,
+      "art": "part_shroud_tape"
+    },
+    "grease_trap": {
+      "slot": "filter",
+      "set": "grease",
+      "name": "Grease Trap",
+      "cost": 600,
+      "tier": 1,
+      "desc": "Do not clean.",
+      "scales": true,
+      "lane": "distiller",
+      "potency_pct": 0.1,
+      "art": "part_filter_sock"
+    },
+    "grease_rack": {
+      "slot": "chassis",
+      "set": "grease",
+      "name": "Grease Rack",
+      "cost": 600,
+      "tier": 1,
+      "desc": "A fryer basket, upcycled.",
+      "scales": true,
+      "lane": "carousel",
+      "mounts": 2,
+      "art": "part_chassis_twin"
+    },
+    "grease_line": {
+      "slot": "line",
+      "set": "grease",
+      "name": "Grease Drip Line",
+      "cost": 600,
+      "tier": 1,
+      "desc": "Leaves a trail wherever you go.",
+      "scales": true,
+      "lane": "gusher",
+      "flow": 14.0,
+      "hose": "ffd060",
+      "hose_w": 4.0
+    },
+    "grease_pump": {
+      "slot": "pump",
+      "set": "grease",
+      "name": "Grease Pump",
+      "cost": 600,
+      "tier": 1,
+      "desc": "Squelches.",
+      "scales": true,
+      "lane": "siphon",
+      "pressure": 0.15,
+      "art": "part_pump_bilge"
+    },
+    "grease_igniter": {
+      "slot": "igniter",
+      "set": "grease",
+      "name": "Grease Lighter",
+      "cost": 600,
+      "tier": 1,
+      "desc": "One spark is plenty.",
+      "scales": true,
+      "lane": "smoulder",
+      "burn_pct": 0.18,
+      "art": "part_igniter_flare"
+    },
+    "hellmouth_vein": {
+      "slot": "line",
+      "set": "hellmouth",
+      "name": "Hellmouth Vein",
+      "cost": 2500,
+      "tier": 3,
+      "desc": "Something below is pumping it.",
+      "scales": true,
+      "lane": "spool",
+      "flow": 22.0,
+      "hose": "ff3050",
+      "hose_w": 6.0
+    },
+    "hellmouth_maw": {
+      "slot": "nozzle",
+      "set": "hellmouth",
+      "name": "Hellmouth Maw",
+      "cost": 2500,
+      "tier": 3,
+      "desc": "It has teeth.",
+      "scales": true,
+      "lane": "lance",
+      "cone": 36.0,
+      "range": 420.0,
+      "art": "part_nozzle_blower"
+    },
+    "hellmouth_spark": {
+      "slot": "igniter",
+      "set": "hellmouth",
+      "name": "Hellmouth Spark",
+      "cost": 2500,
+      "tier": 3,
+      "desc": "Lit from the other side.",
+      "scales": true,
+      "lane": "stoker",
+      "burn_pct": 0.25,
+      "art": "part_igniter_arc"
+    },
+    "hellmouth_hood": {
+      "slot": "shroud",
+      "set": "hellmouth",
+      "name": "Hellmouth Hood",
+      "cost": 2500,
+      "tier": 3,
+      "desc": "Cold to the touch, which is wrong.",
+      "scales": true,
+      "lane": "insulated",
+      "heat_cap": 160.0,
+      "cool": 40.0,
+      "art": "part_shroud_cryo"
+    },
+    "hellmouth_chassis": {
+      "slot": "chassis",
+      "set": "hellmouth",
+      "name": "Hellmouth Ribcage",
+      "cost": 2500,
+      "tier": 3,
+      "desc": "It breathes when you don't.",
+      "scales": true,
+      "lane": "rack",
+      "mounts": 2,
+      "art": "part_chassis_twin"
+    },
+    "hellmouth_pump": {
+      "slot": "pump",
+      "set": "hellmouth",
+      "name": "Hellmouth Heart",
+      "cost": 2500,
+      "tier": 3,
+      "desc": "Beats out of time with yours.",
+      "scales": true,
+      "lane": "booster",
+      "pressure": 0.15,
+      "art": "part_pump_bilge"
+    },
+    "hellmouth_filter": {
+      "slot": "filter",
+      "set": "hellmouth",
+      "name": "Hellmouth Gullet",
+      "cost": 2500,
+      "tier": 3,
+      "desc": "Swallows the impurities. And more.",
+      "scales": true,
+      "lane": "distiller",
+      "potency_pct": 0.14,
+      "art": "part_filter_charcoal"
+    },
+    "hot_plate_line": {
+      "slot": "line",
+      "set": "hot_plate",
+      "name": "Griddle Line",
+      "cost": 1200,
+      "tier": 2,
+      "desc": "Runs hot the whole way.",
+      "scales": true,
+      "lane": "gusher",
+      "flow": 16.0,
+      "hose": "ff7333",
+      "hose_w": 4.0
+    },
+    "hot_plate_nozzle": {
+      "slot": "nozzle",
+      "set": "hot_plate",
+      "name": "Burner Ring",
+      "cost": 1200,
+      "tier": 2,
+      "desc": "Leaves a mark where it points.",
+      "scales": true,
+      "lane": "bloom",
+      "cone": 30.0,
+      "range": 470.0,
+      "art": "part_nozzle_fan"
+    },
+    "hot_plate_chassis": {
+      "slot": "chassis",
+      "set": "hot_plate",
+      "name": "Trivet Frame",
+      "cost": 1200,
+      "tier": 2,
+      "desc": "Keeps the tanks off the counter.",
+      "scales": true,
+      "lane": "rack",
+      "mounts": 2,
+      "art": "part_chassis_twin"
+    },
+    "hot_plate_pump": {
+      "slot": "pump",
+      "set": "hot_plate",
+      "name": "Grease Trap Pump",
+      "cost": 1200,
+      "tier": 2,
+      "desc": "Nobody has emptied it.",
+      "scales": true,
+      "lane": "booster",
+      "pressure": 0.15,
+      "art": "part_pump_bilge"
+    },
+    "hot_plate_igniter": {
+      "slot": "igniter",
+      "set": "hot_plate",
+      "name": "Pilot Ring",
+      "cost": 1200,
+      "tier": 2,
+      "desc": "Always on. Always.",
+      "scales": true,
+      "lane": "stoker",
+      "burn_pct": 0.2,
+      "art": "part_igniter_flare"
+    },
+    "hot_plate_filter": {
+      "slot": "filter",
+      "set": "hot_plate",
+      "name": "Splatter Screen",
+      "cost": 1200,
+      "tier": 2,
+      "desc": "Catches most of it.",
+      "scales": true,
+      "lane": "distiller",
+      "potency_pct": 0.18,
+      "art": "part_filter_charcoal"
+    },
+    "hot_plate_shroud": {
+      "slot": "shroud",
+      "set": "hot_plate",
+      "name": "Backsplash",
+      "cost": 1200,
+      "tier": 2,
+      "desc": "Wipe-clean, in theory.",
+      "scales": true,
+      "lane": "vent",
+      "heat_cap": 150.0,
+      "cool": 36.0,
+      "art": "part_shroud_radiator"
+    },
+    "last_call_line": {
+      "slot": "line",
+      "set": "last_call",
+      "name": "Tap Line",
+      "cost": 1200,
+      "tier": 2,
+      "desc": "One more, then.",
+      "scales": true,
+      "lane": "gusher",
+      "flow": 16.0,
+      "hose": "f2d94d",
+      "hose_w": 4.0
+    },
+    "last_call_nozzle": {
+      "slot": "nozzle",
+      "set": "last_call",
+      "name": "Last Round",
+      "cost": 1200,
+      "tier": 2,
+      "desc": "On the house.",
+      "scales": true,
+      "lane": "bloom",
+      "cone": 30.0,
+      "range": 470.0,
+      "art": "part_nozzle_fan"
+    },
+    "last_call_chassis": {
+      "slot": "chassis",
+      "set": "last_call",
+      "name": "Bar Stool",
+      "cost": 1200,
+      "tier": 2,
+      "desc": "Spins.",
+      "scales": true,
+      "lane": "rack",
+      "mounts": 2,
+      "art": "part_chassis_twin"
+    },
+    "last_call_pump": {
+      "slot": "pump",
+      "set": "last_call",
+      "name": "Keg Pump",
+      "cost": 1200,
+      "tier": 2,
+      "desc": "Mostly foam.",
+      "scales": true,
+      "lane": "booster",
+      "pressure": 0.15,
+      "art": "part_pump_bilge"
+    },
+    "last_call_igniter": {
+      "slot": "igniter",
+      "set": "last_call",
+      "name": "Closing Time",
+      "cost": 1200,
+      "tier": 2,
+      "desc": "You don't have to go home.",
+      "scales": true,
+      "lane": "stoker",
+      "burn_pct": 0.2,
+      "art": "part_igniter_flare"
+    },
+    "last_call_filter": {
+      "slot": "filter",
+      "set": "last_call",
+      "name": "Coaster",
+      "cost": 1200,
+      "tier": 2,
+      "desc": "Soaked through.",
+      "scales": true,
+      "lane": "distiller",
+      "potency_pct": 0.18,
+      "art": "part_filter_charcoal"
+    },
+    "last_call_shroud": {
+      "slot": "shroud",
+      "set": "last_call",
+      "name": "Shutters",
+      "cost": 1200,
+      "tier": 2,
+      "desc": "Half down already.",
+      "scales": true,
+      "lane": "vent",
+      "heat_cap": 150.0,
+      "cool": 36.0,
+      "art": "part_shroud_radiator"
+    },
+    "meltdown_nozzle": {
+      "slot": "nozzle",
+      "set": "meltdown",
+      "name": "Meltdown Spire",
+      "cost": 1800,
+      "tier": 3,
+      "desc": "Hums at a pitch only mutants hear.",
+      "scales": true,
+      "lane": "lance",
+      "cone": 30.0,
+      "range": 470.0,
+      "art": "part_nozzle_fan"
+    },
+    "meltdown_igniter": {
+      "slot": "igniter",
+      "set": "meltdown",
+      "name": "Meltdown Core",
+      "cost": 1800,
+      "tier": 3,
+      "desc": "Warm to the touch. Always.",
+      "scales": true,
+      "lane": "stoker",
+      "burn_pct": 0.18,
+      "art": "part_igniter_flare"
+    },
+    "meltdown_filter": {
+      "slot": "filter",
+      "set": "meltdown",
+      "name": "Meltdown Rods",
+      "cost": 1800,
+      "tier": 3,
+      "desc": "Do not lick.",
+      "scales": true,
+      "lane": "distiller",
+      "potency_pct": 0.14,
+      "art": "part_filter_charcoal"
+    },
+    "meltdown_pump": {
+      "slot": "pump",
+      "set": "meltdown",
+      "name": "Coolant Pump",
+      "cost": 1800,
+      "tier": 3,
+      "desc": "Pumps the wrong way, on purpose.",
+      "scales": true,
+      "lane": "booster",
+      "pressure": 0.15,
+      "art": "part_pump_bilge"
+    },
+    "meltdown_line": {
+      "slot": "line",
+      "set": "meltdown",
+      "name": "Meltdown Conduit",
+      "cost": 1800,
+      "tier": 3,
+      "desc": "The rubber has gone soft and green.",
+      "scales": true,
+      "lane": "capillary",
+      "flow": 14.0,
+      "hose": "b6ff3a",
+      "hose_w": 4.0
+    },
+    "meltdown_chassis": {
+      "slot": "chassis",
+      "set": "meltdown",
+      "name": "Meltdown Housing",
+      "cost": 1800,
+      "tier": 3,
+      "desc": "Lead-lined. Mostly.",
+      "scales": true,
+      "lane": "rack",
+      "mounts": 2,
+      "art": "part_chassis_twin"
+    },
+    "meltdown_shroud": {
+      "slot": "shroud",
+      "set": "meltdown",
+      "name": "Meltdown Hazmat",
+      "cost": 1800,
+      "tier": 3,
+      "desc": "The suit is the warning.",
+      "scales": true,
+      "lane": "vent",
+      "heat_cap": 150.0,
+      "cool": 36.0,
+      "art": "part_shroud_radiator"
+    },
+    "moonshine_run_line": {
+      "slot": "line",
+      "set": "moonshine_run",
+      "name": "Moonshine Coil",
+      "cost": 1800,
+      "tier": 3,
+      "desc": "Copper, sweating.",
+      "scales": true,
+      "lane": "gusher",
+      "flow": 14.0,
+      "hose": "e8e0b0",
+      "hose_w": 4.0
+    },
+    "moonshine_run_pump": {
+      "slot": "pump",
+      "set": "moonshine_run",
+      "name": "Moonshine Thumper",
+      "cost": 1800,
+      "tier": 3,
+      "desc": "Thumps like a heartbeat.",
+      "scales": true,
+      "lane": "booster",
+      "pressure": 0.15,
+      "art": "part_pump_bilge"
+    },
+    "moonshine_run_filter": {
+      "slot": "filter",
+      "set": "moonshine_run",
+      "name": "Moonshine Charcoal",
+      "cost": 1800,
+      "tier": 3,
+      "desc": "Smells of oak and sin.",
+      "scales": true,
+      "lane": "catalyst",
+      "potency_pct": 0.14,
+      "art": "part_filter_charcoal"
+    },
+    "moonshine_run_nozzle": {
+      "slot": "nozzle",
+      "set": "moonshine_run",
+      "name": "Jug Spout",
+      "cost": 1800,
+      "tier": 3,
+      "desc": "XXX on the side.",
+      "scales": true,
+      "lane": "bloom",
+      "cone": 30.0,
+      "range": 470.0,
+      "art": "part_nozzle_fan"
+    },
+    "moonshine_run_chassis": {
+      "slot": "chassis",
+      "set": "moonshine_run",
+      "name": "Moonshine Crate",
+      "cost": 1800,
+      "tier": 3,
+      "desc": "Stamped MEDICINAL.",
+      "scales": true,
+      "lane": "carousel",
+      "mounts": 2,
+      "art": "part_chassis_twin"
+    },
+    "moonshine_run_igniter": {
+      "slot": "igniter",
+      "set": "moonshine_run",
+      "name": "Moonshine Wick",
+      "cost": 1800,
+      "tier": 3,
+      "desc": "A rag in a bottle neck.",
+      "scales": true,
+      "lane": "flash",
+      "burn_pct": 0.18,
+      "art": "part_igniter_flare"
+    },
+    "moonshine_run_shroud": {
+      "slot": "shroud",
+      "set": "moonshine_run",
+      "name": "Moonshine Overalls",
+      "cost": 1800,
+      "tier": 3,
+      "desc": "One strap. Pockets for jars.",
+      "scales": true,
+      "lane": "heatsink",
+      "heat_cap": 150.0,
+      "cool": 36.0,
+      "art": "part_shroud_radiator"
+    },
+    "nutcracker_line": {
+      "slot": "line",
+      "set": "nutcracker",
+      "name": "Lever Line",
+      "cost": 1200,
+      "tier": 2,
+      "desc": "Mechanical advantage, in a hose.",
+      "scales": true,
+      "lane": "gusher",
+      "flow": 16.0,
+      "hose": "ffd17a",
+      "hose_w": 4.0
+    },
+    "nutcracker_nozzle": {
+      "slot": "nozzle",
+      "set": "nutcracker",
+      "name": "Cracker Jaw",
+      "cost": 1200,
+      "tier": 2,
+      "desc": "Finds the seam.",
+      "scales": true,
+      "lane": "bloom",
+      "cone": 30.0,
+      "range": 470.0,
+      "art": "part_nozzle_fan"
+    },
+    "nutcracker_chassis": {
+      "slot": "chassis",
+      "set": "nutcracker",
+      "name": "Hinge Frame",
+      "cost": 1200,
+      "tier": 2,
+      "desc": "Squeaks before it bites.",
+      "scales": true,
+      "lane": "rack",
+      "mounts": 2,
+      "art": "part_chassis_twin"
+    },
+    "nutcracker_pump": {
+      "slot": "pump",
+      "set": "nutcracker",
+      "name": "Squeeze Pump",
+      "cost": 1200,
+      "tier": 2,
+      "desc": "Slow, then all at once.",
+      "scales": true,
+      "lane": "booster",
+      "pressure": 0.15,
+      "art": "part_pump_bilge"
+    },
+    "nutcracker_igniter": {
+      "slot": "igniter",
+      "set": "nutcracker",
+      "name": "Shell Spark",
+      "cost": 1200,
+      "tier": 2,
+      "desc": "For what's inside.",
+      "scales": true,
+      "lane": "stoker",
+      "burn_pct": 0.2,
+      "art": "part_igniter_flare"
+    },
+    "nutcracker_filter": {
+      "slot": "filter",
+      "set": "nutcracker",
+      "name": "Husk Sieve",
+      "cost": 1200,
+      "tier": 2,
+      "desc": "Keeps the bits out.",
+      "scales": true,
+      "lane": "distiller",
+      "potency_pct": 0.18,
+      "art": "part_filter_charcoal"
+    },
+    "nutcracker_shroud": {
+      "slot": "shroud",
+      "set": "nutcracker",
+      "name": "Shell Guard",
+      "cost": 1200,
+      "tier": 2,
+      "desc": "Made of the last one.",
+      "scales": true,
+      "lane": "vent",
+      "heat_cap": 150.0,
+      "cool": 36.0,
+      "art": "part_shroud_radiator"
+    },
+    "oven_mitts_line": {
+      "slot": "line",
+      "set": "oven_mitts",
+      "name": "Quilted Line",
+      "cost": 1200,
+      "tier": 2,
+      "desc": "Padded where it counts.",
+      "scales": true,
+      "lane": "gusher",
+      "flow": 16.0,
+      "hose": "ffb347",
+      "hose_w": 4.0
+    },
+    "oven_mitts_nozzle": {
+      "slot": "nozzle",
+      "set": "oven_mitts",
+      "name": "Mitt Nozzle",
+      "cost": 1200,
+      "tier": 2,
+      "desc": "Hold the hot end.",
+      "scales": true,
+      "lane": "bloom",
+      "cone": 30.0,
+      "range": 470.0,
+      "art": "part_nozzle_fan"
+    },
+    "oven_mitts_chassis": {
+      "slot": "chassis",
+      "set": "oven_mitts",
+      "name": "Pot Holder",
+      "cost": 1200,
+      "tier": 2,
+      "desc": "Holds pots. And tanks.",
+      "scales": true,
+      "lane": "rack",
+      "mounts": 2,
+      "art": "part_chassis_twin"
+    },
+    "oven_mitts_pump": {
+      "slot": "pump",
+      "set": "oven_mitts",
+      "name": "Apron Pump",
+      "cost": 1200,
+      "tier": 2,
+      "desc": "Ties at the back.",
+      "scales": true,
+      "lane": "booster",
+      "pressure": 0.15,
+      "art": "part_pump_bilge"
+    },
+    "oven_mitts_igniter": {
+      "slot": "igniter",
+      "set": "oven_mitts",
+      "name": "Pilot Thumb",
+      "cost": 1200,
+      "tier": 2,
+      "desc": "Singed, not burnt.",
+      "scales": true,
+      "lane": "stoker",
+      "burn_pct": 0.2,
+      "art": "part_igniter_flare"
+    },
+    "oven_mitts_filter": {
+      "slot": "filter",
+      "set": "oven_mitts",
+      "name": "Trivet Filter",
+      "cost": 1200,
+      "tier": 2,
+      "desc": "Takes the heat.",
+      "scales": true,
+      "lane": "distiller",
+      "potency_pct": 0.18,
+      "art": "part_filter_charcoal"
+    },
+    "oven_mitts_shroud": {
+      "slot": "shroud",
+      "set": "oven_mitts",
+      "name": "Oven Door",
+      "cost": 1200,
+      "tier": 2,
+      "desc": "Don't open it to check.",
+      "scales": true,
+      "lane": "vent",
+      "heat_cap": 150.0,
+      "cool": 36.0,
+      "art": "part_shroud_radiator"
+    },
+    "potluck_line": {
+      "slot": "line",
+      "set": "potluck",
+      "name": "Serving Line",
+      "cost": 1200,
+      "tier": 2,
+      "desc": "Everybody gets some.",
+      "scales": true,
+      "lane": "gusher",
+      "flow": 16.0,
+      "hose": "b8f061",
+      "hose_w": 4.0
+    },
+    "potluck_nozzle": {
+      "slot": "nozzle",
+      "set": "potluck",
+      "name": "Ladle",
+      "cost": 1200,
+      "tier": 2,
+      "desc": "Generous portions.",
+      "scales": true,
+      "lane": "bloom",
+      "cone": 30.0,
+      "range": 470.0,
+      "art": "part_nozzle_fan"
+    },
+    "potluck_chassis": {
+      "slot": "chassis",
+      "set": "potluck",
+      "name": "Folding Table",
+      "cost": 1200,
+      "tier": 2,
+      "desc": "One leg is short.",
+      "scales": true,
+      "lane": "rack",
+      "mounts": 2,
+      "art": "part_chassis_twin"
+    },
+    "potluck_pump": {
+      "slot": "pump",
+      "set": "potluck",
+      "name": "Punch Bowl Pump",
+      "cost": 1200,
+      "tier": 2,
+      "desc": "Don't ask what's in it.",
+      "scales": true,
+      "lane": "booster",
+      "pressure": 0.15,
+      "art": "part_pump_bilge"
+    },
+    "potluck_igniter": {
+      "slot": "igniter",
+      "set": "potluck",
+      "name": "Sterno",
+      "cost": 1200,
+      "tier": 2,
+      "desc": "Keeps it warm for hours.",
+      "scales": true,
+      "lane": "stoker",
+      "burn_pct": 0.2,
+      "art": "part_igniter_flare"
+    },
+    "potluck_filter": {
+      "slot": "filter",
+      "set": "potluck",
+      "name": "Casserole Lid",
+      "cost": 1200,
+      "tier": 2,
+      "desc": "Somebody's grandmother's.",
+      "scales": true,
+      "lane": "distiller",
+      "potency_pct": 0.18,
+      "art": "part_filter_charcoal"
+    },
+    "potluck_shroud": {
+      "slot": "shroud",
+      "set": "potluck",
+      "name": "Tinfoil",
+      "cost": 1200,
+      "tier": 2,
+      "desc": "Take some home.",
+      "scales": true,
+      "lane": "vent",
+      "heat_cap": 150.0,
+      "cool": 36.0,
+      "art": "part_shroud_radiator"
+    },
+    "slow_cooker_igniter": {
+      "slot": "igniter",
+      "set": "slow_cooker",
+      "name": "Slow Cooker Element",
+      "cost": 1800,
+      "tier": 3,
+      "desc": "Set to low. Forever.",
+      "scales": true,
+      "lane": "stoker",
+      "burn_pct": 0.18,
+      "art": "part_igniter_flare"
+    },
+    "slow_cooker_shroud": {
+      "slot": "shroud",
+      "set": "slow_cooker",
+      "name": "Slow Cooker Lid",
+      "cost": 1800,
+      "tier": 3,
+      "desc": "Rattles when it's ready.",
+      "scales": true,
+      "lane": "vent",
+      "heat_cap": 150.0,
+      "cool": 36.0,
+      "art": "part_shroud_radiator"
+    },
+    "slow_cooker_pump": {
+      "slot": "pump",
+      "set": "slow_cooker",
+      "name": "Slow Cooker Valve",
+      "cost": 1800,
+      "tier": 3,
+      "desc": "Lets the steam out, slowly.",
+      "scales": true,
+      "lane": "booster",
+      "pressure": 0.15,
+      "art": "part_pump_bilge"
+    },
+    "slow_cooker_line": {
+      "slot": "line",
+      "set": "slow_cooker",
+      "name": "Slow Cooker Cord",
+      "cost": 1800,
+      "tier": 3,
+      "desc": "Frayed. Still plugged in.",
+      "scales": true,
+      "lane": "gusher",
+      "flow": 14.0,
+      "hose": "8c5a3c",
+      "hose_w": 4.0
+    },
+    "slow_cooker_nozzle": {
+      "slot": "nozzle",
+      "set": "slow_cooker",
+      "name": "Slow Cooker Spout",
+      "cost": 1800,
+      "tier": 3,
+      "desc": "Pours when it's good and ready.",
+      "scales": true,
+      "lane": "bloom",
+      "cone": 30.0,
+      "range": 470.0,
+      "art": "part_nozzle_fan"
+    },
+    "slow_cooker_chassis": {
+      "slot": "chassis",
+      "set": "slow_cooker",
+      "name": "Slow Cooker Crock",
+      "cost": 1800,
+      "tier": 3,
+      "desc": "Heavy. Stays hot for hours.",
+      "scales": true,
+      "lane": "rack",
+      "mounts": 2,
+      "art": "part_chassis_twin"
+    },
+    "slow_cooker_filter": {
+      "slot": "filter",
+      "set": "slow_cooker",
+      "name": "Slow Cooker Liner",
+      "cost": 1800,
+      "tier": 3,
+      "desc": "Disposable. Never disposed of.",
+      "scales": true,
+      "lane": "mesh",
+      "potency_pct": 0.14,
+      "art": "part_filter_charcoal"
+    },
+    "tesla_filter": {
+      "slot": "filter",
+      "set": "tesla",
+      "name": "Tesla Filter",
+      "cost": 1200,
+      "tier": 2,
+      "desc": "Hums. Makes your teeth itch.",
+      "scales": true,
+      "lane": "distiller",
+      "potency_pct": 0.18,
+      "art": "part_filter_centrifuge"
+    },
+    "tesla_arc": {
+      "slot": "igniter",
+      "set": "tesla",
+      "name": "Tesla Arc",
+      "cost": 1200,
+      "tier": 2,
+      "desc": "Tiny lightning, permanently angry.",
+      "scales": true,
+      "lane": "stoker",
+      "burn_pct": 0.2,
+      "art": "part_igniter_arc"
+    },
+    "tesla_pump": {
+      "slot": "pump",
+      "set": "tesla",
+      "name": "Tesla Pump",
+      "cost": 1200,
+      "tier": 2,
+      "desc": "Electromagnetic. Allegedly.",
+      "scales": true,
+      "lane": "booster",
+      "pressure": 0.15,
+      "art": "part_pump_turbo"
+    },
+    "tesla_cable": {
+      "slot": "line",
+      "set": "tesla",
+      "name": "Tesla Cable",
+      "cost": 1200,
+      "tier": 2,
+      "desc": "A fuel line that sparks.",
+      "scales": true,
+      "lane": "capillary",
+      "flow": 16.0,
+      "hose": "6ff0ff",
+      "hose_w": 4.0
+    },
+    "tesla_nozzle": {
+      "slot": "nozzle",
+      "set": "tesla",
+      "name": "Tesla Prong",
+      "cost": 1200,
+      "tier": 2,
+      "desc": "Fire jumps the gap.",
+      "scales": true,
+      "lane": "lance",
+      "cone": 30.0,
+      "range": 470.0,
+      "art": "part_nozzle_fan"
+    },
+    "tesla_chassis": {
+      "slot": "chassis",
+      "set": "tesla",
+      "name": "Tesla Frame",
+      "cost": 1200,
+      "tier": 2,
+      "desc": "Grounded. Probably.",
+      "scales": true,
+      "lane": "rack",
+      "mounts": 2,
+      "art": "part_chassis_twin"
+    },
+    "tesla_shroud": {
+      "slot": "shroud",
+      "set": "tesla",
+      "name": "Tesla Cage",
+      "cost": 1200,
+      "tier": 2,
+      "desc": "Faraday-approved.",
+      "scales": true,
+      "lane": "vent",
+      "heat_cap": 150.0,
+      "cool": 36.0,
+      "art": "part_shroud_radiator"
+    },
+    "test_kitchen_line": {
+      "slot": "line",
+      "set": "test_kitchen",
+      "name": "Pipette Line",
+      "cost": 1200,
+      "tier": 2,
+      "desc": "Measured to the drop.",
+      "scales": true,
+      "lane": "gusher",
+      "flow": 16.0,
+      "hose": "c799ff",
+      "hose_w": 4.0
+    },
+    "test_kitchen_nozzle": {
+      "slot": "nozzle",
+      "set": "test_kitchen",
+      "name": "Bunsen Nozzle",
+      "cost": 1200,
+      "tier": 2,
+      "desc": "Adjust the collar.",
+      "scales": true,
+      "lane": "bloom",
+      "cone": 30.0,
+      "range": 470.0,
+      "art": "part_nozzle_fan"
+    },
+    "test_kitchen_chassis": {
+      "slot": "chassis",
+      "set": "test_kitchen",
+      "name": "Test Rack",
+      "cost": 1200,
+      "tier": 2,
+      "desc": "Labelled, mostly.",
+      "scales": true,
+      "lane": "rack",
+      "mounts": 2,
+      "art": "part_chassis_twin"
+    },
+    "test_kitchen_pump": {
+      "slot": "pump",
+      "set": "test_kitchen",
+      "name": "Centrifuge Pump",
+      "cost": 1200,
+      "tier": 2,
+      "desc": "Separates opinions.",
+      "scales": true,
+      "lane": "booster",
+      "pressure": 0.15,
+      "art": "part_pump_bilge"
+    },
+    "test_kitchen_igniter": {
+      "slot": "igniter",
+      "set": "test_kitchen",
+      "name": "Catalyst Spark",
+      "cost": 1200,
+      "tier": 2,
+      "desc": "Speeds things along.",
+      "scales": true,
+      "lane": "stoker",
+      "burn_pct": 0.2,
+      "art": "part_igniter_flare"
+    },
+    "test_kitchen_filter": {
+      "slot": "filter",
+      "set": "test_kitchen",
+      "name": "Litmus Filter",
+      "cost": 1200,
+      "tier": 2,
+      "desc": "Turns a colour. A bad one.",
+      "scales": true,
+      "lane": "distiller",
+      "potency_pct": 0.18,
+      "art": "part_filter_charcoal"
+    },
+    "test_kitchen_shroud": {
+      "slot": "shroud",
+      "set": "test_kitchen",
+      "name": "Fume Hood",
+      "cost": 1200,
+      "tier": 2,
+      "desc": "Keep the sash down.",
+      "scales": true,
+      "lane": "vent",
+      "heat_cap": 150.0,
+      "cool": 36.0,
+      "art": "part_shroud_radiator"
+    },
+    "whole_hog_line": {
+      "slot": "line",
+      "set": "whole_hog",
+      "name": "Gut Line",
+      "cost": 1200,
+      "tier": 2,
+      "desc": "Nothing wasted.",
+      "scales": true,
+      "lane": "gusher",
+      "flow": 16.0,
+      "hose": "ff9eb8",
+      "hose_w": 4.0
+    },
+    "whole_hog_nozzle": {
+      "slot": "nozzle",
+      "set": "whole_hog",
+      "name": "Snout",
+      "cost": 1200,
+      "tier": 2,
+      "desc": "Finds the good bits.",
+      "scales": true,
+      "lane": "bloom",
+      "cone": 30.0,
+      "range": 470.0,
+      "art": "part_nozzle_fan"
+    },
+    "whole_hog_chassis": {
+      "slot": "chassis",
+      "set": "whole_hog",
+      "name": "Spit Frame",
+      "cost": 1200,
+      "tier": 2,
+      "desc": "Turns slowly.",
+      "scales": true,
+      "lane": "rack",
+      "mounts": 2,
+      "art": "part_chassis_twin"
+    },
+    "whole_hog_pump": {
+      "slot": "pump",
+      "set": "whole_hog",
+      "name": "Trotter Pump",
+      "cost": 1200,
+      "tier": 2,
+      "desc": "Four on the floor.",
+      "scales": true,
+      "lane": "booster",
+      "pressure": 0.15,
+      "art": "part_pump_bilge"
+    },
+    "whole_hog_igniter": {
+      "slot": "igniter",
+      "set": "whole_hog",
+      "name": "Crackling",
+      "cost": 1200,
+      "tier": 2,
+      "desc": "The best part.",
+      "scales": true,
+      "lane": "stoker",
+      "burn_pct": 0.2,
+      "art": "part_igniter_flare"
+    },
+    "whole_hog_filter": {
+      "slot": "filter",
+      "set": "whole_hog",
+      "name": "Cheesecloth",
+      "cost": 1200,
+      "tier": 2,
+      "desc": "Strain twice.",
+      "scales": true,
+      "lane": "distiller",
+      "potency_pct": 0.18,
+      "art": "part_filter_charcoal"
+    },
+    "whole_hog_shroud": {
+      "slot": "shroud",
+      "set": "whole_hog",
+      "name": "Butcher's Apron",
+      "cost": 1200,
+      "tier": 2,
+      "desc": "Seen things.",
+      "scales": true,
+      "lane": "vent",
+      "heat_cap": 150.0,
+      "cool": 36.0,
+      "art": "part_shroud_radiator"
+    }
+  },
+  "sets": {
+    "bandolier": {
+      "id": "bandolier",
+      "name": "Bandolier",
+      "fuel": "",
+      "color": "7d8a3a",
+      "dest": "scrap_mountain",
+      "rare": false,
+      "build": "Juggler",
+      "pieces": [
+        "bandolier_chassis",
+        "bandolier_shroud",
+        "bandolier_line",
+        "bandolier_igniter",
+        "bandolier_nozzle",
+        "bandolier_pump",
+        "bandolier_filter"
+      ],
+      "bonus": {
+        "2": {
+          "text": "+1 tank mount on any chassis (up to 4)",
+          "stats": {
+            "mounts_flat": 1.0
+          },
+          "mechanics": {}
+        },
+        "3": {
+          "text": "Swapping tanks gives +50% stack damage for 3 s",
+          "stats": {},
+          "mechanics": {
+            "swap_bonus": 0.5,
+            "swap_bonus_seconds": 3.0
+          }
+        },
+        "4": {
+          "text": "QUICK DRAW: a swap within 1 s of the last costs no swap time",
+          "stats": {},
+          "mechanics": {
+            "quick_draw": 1.0
+          }
+        }
+      }
+    },
+    "boiler_room": {
+      "id": "boiler_room",
+      "name": "Boiler Room",
+      "fuel": "",
+      "color": "c27c3a",
+      "dest": "smelter_pits",
+      "rare": false,
+      "build": "Furnace",
+      "pieces": [
+        "boiler_room_shroud",
+        "boiler_room_pump",
+        "boiler_room_line",
+        "boiler_room_filter",
+        "boiler_room_nozzle",
+        "boiler_room_chassis",
+        "boiler_room_igniter"
+      ],
+      "bonus": {
+        "2": {
+          "text": "Heat cap +25%, +35% stack damage",
+          "stats": {
+            "heat_cap_pct": 0.25,
+            "potency_pct": 0.35
+          },
+          "mechanics": {}
+        },
+        "3": {
+          "text": "Stacks +1.2% for every 1% of heat (up to +120% at full heat)",
+          "stats": {},
+          "mechanics": {
+            "heat_damage": 1.2
+          }
+        },
+        "4": {
+          "text": "PRESSURE COOKER: reaching 100% heat starts 3 s without a lockout and +50% flow, then the gun locks out and vents to 0 (once per 45 s); +60% stack damage",
+          "stats": {
+            "potency_pct": 0.6
+          },
+          "mechanics": {
+            "pressure_cooker": 1.0
+          }
+        }
+      }
+    },
+    "deep_fryer": {
+      "id": "deep_fryer",
+      "name": "Deep Fryer",
+      "fuel": "",
+      "color": "ffb347",
+      "dest": "flesh_farms",
+      "rare": false,
+      "build": "Brawler",
+      "pieces": [
+        "deep_fryer_nozzle",
+        "deep_fryer_filter",
+        "deep_fryer_igniter",
+        "deep_fryer_shroud",
+        "deep_fryer_line",
+        "deep_fryer_chassis",
+        "deep_fryer_pump"
+      ],
+      "bonus": {
+        "2": {
+          "text": "Kills drop +25% raw meat; +40% stack damage",
+          "stats": {
+            "potency_pct": 0.4
+          },
+          "mechanics": {
+            "kill_cuts": 0.25
+          }
+        },
+        "3": {
+          "text": "+150% stack damage within 220 px",
+          "stats": {},
+          "mechanics": {
+            "near_pct": 1.5,
+            "near_range": 220.0
+          }
+        },
+        "4": {
+          "text": "BATTERED: mutants within 220 px take +8% per stack on them (up to +300%)",
+          "stats": {},
+          "mechanics": {
+            "battered": 0.08,
+            "battered_cap": 3.0,
+            "battered_range": 220.0
+          }
+        }
+      }
+    },
+    "freezer": {
+      "id": "freezer",
+      "name": "Walk-In Freezer",
+      "fuel": "",
+      "color": "9ee8ff",
+      "dest": "static_fields",
+      "rare": false,
+      "build": "",
+      "pieces": [
+        "freezer_line",
+        "freezer_nozzle",
+        "freezer_chassis",
+        "freezer_pump",
+        "freezer_igniter",
+        "freezer_filter",
+        "freezer_shroud"
+      ],
+      "bonus": {
+        "2": {
+          "text": "Burning mutants slow by 6% a second, up to 40%",
+          "stats": {},
+          "mechanics": {
+            "fz_chill": 0.06,
+            "fz_cap": 0.4
+          }
+        },
+        "3": {
+          "text": "At full chill a mutant freezes for 2 s, once every 6 s (a boss 1 s)",
+          "stats": {},
+          "mechanics": {
+            "fz_freeze": 2.0,
+            "fz_freeze_cd": 6.0
+          }
+        },
+        "4": {
+          "text": "SHATTER: a frozen mutant that dies bursts for 25% of its health onto mutants within 100 px; a frozen mutant under 15% health breaks",
+          "stats": {},
+          "mechanics": {
+            "fz_shatter": 0.25,
+            "fz_radius": 100.0,
+            "fz_kill": 0.15
+          }
+        }
+      }
+    },
+    "glacier": {
+      "id": "glacier",
+      "name": "Glacier Works",
+      "fuel": "",
+      "color": "9fe8ff",
+      "dest": "sewer_delta",
+      "rare": false,
+      "build": "Miser",
+      "pieces": [
+        "glacier_line",
+        "glacier_bell",
+        "glacier_igniter",
+        "glacier_filter",
+        "glacier_chassis",
+        "glacier_pump",
+        "glacier_shroud"
+      ],
+      "bonus": {
+        "2": {
+          "text": "The gun cools 50% faster",
+          "stats": {
+            "cool_pct": 0.5
+          },
+          "mechanics": {}
+        },
+        "3": {
+          "text": "Burning mutants slow 30%",
+          "stats": {},
+          "mechanics": {
+            "chill": 0.3
+          }
+        },
+        "4": {
+          "text": "COLD START: Pent-Up without the behavior (+60% a second idle, up to +200%), twice as fast with it; +40% stack damage",
+          "stats": {
+            "potency_pct": 0.4
+          },
+          "mechanics": {
+            "pent_set": 0.6,
+            "pent_cap": 2.0
+          }
+        }
+      }
+    },
+    "grease": {
+      "id": "grease",
+      "name": "Grease Fire",
+      "fuel": "",
+      "color": "ffd060",
+      "dest": "outskirts",
+      "rare": false,
+      "build": "Brawler",
+      "pieces": [
+        "grease_gun",
+        "grease_mitt",
+        "grease_trap",
+        "grease_rack",
+        "grease_line",
+        "grease_pump",
+        "grease_igniter"
+      ],
+      "bonus": {
+        "2": {
+          "text": "Stacks +60% damage",
+          "stats": {
+            "potency_pct": 0.6
+          },
+          "mechanics": {}
+        },
+        "3": {
+          "text": "Kills splash 2 stacks nearby",
+          "stats": {},
+          "mechanics": {
+            "explode_stacks": 2,
+            "explode_radius": 30.0
+          }
+        },
+        "4": {
+          "text": "GREASE FIRE: kills explode for 6 stacks in a wide blast; +60% stack damage",
+          "stats": {
+            "potency_pct": 0.6
+          },
+          "mechanics": {
+            "explode_stacks": 6,
+            "explode_radius": 120.0
+          }
+        }
+      }
+    },
+    "hellmouth": {
+      "id": "hellmouth",
+      "name": "Hellmouth",
+      "fuel": "",
+      "color": "ff3050",
+      "dest": "",
+      "rare": true,
+      "build": "Furnace",
+      "pieces": [
+        "hellmouth_vein",
+        "hellmouth_maw",
+        "hellmouth_spark",
+        "hellmouth_hood",
+        "hellmouth_chassis",
+        "hellmouth_pump",
+        "hellmouth_filter"
+      ],
+      "bonus": {
+        "2": {
+          "text": "All fuels +220% stack damage",
+          "stats": {
+            "potency_pct": 2.2
+          },
+          "mechanics": {}
+        },
+        "3": {
+          "text": "All fuels +20% burn duration and +30% stack damage",
+          "stats": {
+            "burn_pct": 0.2,
+            "potency_pct": 0.3
+          },
+          "mechanics": {}
+        },
+        "4": {
+          "text": "HELLMOUTH: stacks stop expiring while the mutant stays in the cone",
+          "stats": {},
+          "mechanics": {
+            "endless_burn": 1.0
+          }
+        }
+      }
+    },
+    "hot_plate": {
+      "id": "hot_plate",
+      "name": "Hot Plate",
+      "fuel": "",
+      "color": "ff7333",
+      "dest": "smelter_pits",
+      "rare": false,
+      "build": "",
+      "pieces": [
+        "hot_plate_line",
+        "hot_plate_nozzle",
+        "hot_plate_chassis",
+        "hot_plate_pump",
+        "hot_plate_igniter",
+        "hot_plate_filter",
+        "hot_plate_shroud"
+      ],
+      "bonus": {
+        "2": {
+          "text": "The far end of your flame leaves a burning patch (4 s): 32 stacks a second on mutants in it",
+          "stats": {},
+          "mechanics": {
+            "hp_patch": 8.0,
+            "hp_radius": 80.0,
+            "hp_seconds": 4.0
+          }
+        },
+        "3": {
+          "text": "The patch burns 64 stacks a second and slows mutants on it 30%",
+          "stats": {},
+          "mechanics": {
+            "hp_patch": 16.0,
+            "hp_slow": 0.3
+          }
+        },
+        "4": {
+          "text": "FIREBREAK: 96 stacks a second, and patches that touch last as long as any one is fed",
+          "stats": {},
+          "mechanics": {
+            "hp_patch": 24.0,
+            "hp_join": 1.0
+          }
+        }
+      }
+    },
+    "last_call": {
+      "id": "last_call",
+      "name": "Last Call",
+      "fuel": "",
+      "color": "f2d94d",
+      "dest": "drive_in",
+      "rare": false,
+      "build": "",
+      "pieces": [
+        "last_call_line",
+        "last_call_nozzle",
+        "last_call_chassis",
+        "last_call_pump",
+        "last_call_igniter",
+        "last_call_filter",
+        "last_call_shroud"
+      ],
+      "bonus": {
+        "2": {
+          "text": "The horn sounds 15 s before the truck (not 10), and kills in its window pay x4 (not x3)",
+          "stats": {},
+          "mechanics": {
+            "lc_meat": 4.0,
+            "lc_window": 15.0
+          }
+        },
+        "3": {
+          "text": "The gun makes no heat while the truck is starting",
+          "stats": {},
+          "mechanics": {
+            "lc_noheat": 1.0
+          }
+        },
+        "4": {
+          "text": "ENCORE: when the truck arrives the horn sounds once more: another wave, another window, another 30 s",
+          "stats": {},
+          "mechanics": {
+            "lc_encore": 1.0
+          }
+        }
+      }
+    },
+    "meltdown": {
+      "id": "meltdown",
+      "name": "Meltdown",
+      "fuel": "",
+      "color": "b6ff3a",
+      "dest": "reactor_row",
+      "rare": false,
+      "build": "Lancer",
+      "pieces": [
+        "meltdown_nozzle",
+        "meltdown_igniter",
+        "meltdown_filter",
+        "meltdown_pump",
+        "meltdown_line",
+        "meltdown_chassis",
+        "meltdown_shroud"
+      ],
+      "bonus": {
+        "2": {
+          "text": "Aging fuels (Rad Syrup) age 25% faster, +20% vs elites and bosses, and +20% stack damage beyond 300 px",
+          "stats": {
+            "elite_pct": 0.2,
+            "far_pct": 0.2
+          },
+          "mechanics": {
+            "age_speed": 0.25
+          }
+        },
+        "3": {
+          "text": "Elites and bosses take +25% more from every fuel, and every stack the gun lands on them hits twice as hard",
+          "stats": {
+            "elite_pct": 0.25
+          },
+          "mechanics": {
+            "elite_bonus": 1.0
+          }
+        },
+        "4": {
+          "text": "CRITICAL MASS: a mutant carrying 30+ stacks of one fuel takes +50% from every burn",
+          "stats": {},
+          "mechanics": {
+            "critical_mass": 30.0
+          }
+        }
+      }
+    },
+    "moonshine_run": {
+      "id": "moonshine_run",
+      "name": "Moonshine Run",
+      "fuel": "",
+      "color": "e8e0b0",
+      "dest": "drive_in",
+      "rare": false,
+      "build": "Juggler",
+      "pieces": [
+        "moonshine_run_line",
+        "moonshine_run_pump",
+        "moonshine_run_filter",
+        "moonshine_run_nozzle",
+        "moonshine_run_chassis",
+        "moonshine_run_igniter",
+        "moonshine_run_shroud"
+      ],
+      "bonus": {
+        "2": {
+          "text": "Tanks +25% capacity, swap time -25%",
+          "stats": {
+            "capacity_pct": 0.25,
+            "swap_pct": -0.25
+          },
+          "mechanics": {}
+        },
+        "3": {
+          "text": "Swapping tanks fires +25% flow for 2 s",
+          "stats": {},
+          "mechanics": {
+            "swap_flow": 0.25
+          }
+        },
+        "4": {
+          "text": "STILL HOT: every other unit also applies a stack of the fuel fired before it; +30% stack damage",
+          "stats": {
+            "potency_pct": 0.3
+          },
+          "mechanics": {
+            "still_hot": 1.0,
+            "still_hot_share": 0.5
+          }
+        }
+      }
+    },
+    "nutcracker": {
+      "id": "nutcracker",
+      "name": "Nutcracker",
+      "fuel": "",
+      "color": "ffd17a",
+      "dest": "tank_graveyard",
+      "rare": false,
+      "build": "",
+      "pieces": [
+        "nutcracker_line",
+        "nutcracker_nozzle",
+        "nutcracker_chassis",
+        "nutcracker_pump",
+        "nutcracker_igniter",
+        "nutcracker_filter",
+        "nutcracker_shroud"
+      ],
+      "bonus": {
+        "2": {
+          "text": "A broken shield drops Chemicals and broken armor drops Scrap; +40% vs shields and armor",
+          "stats": {
+            "breaker_pct": 0.4
+          },
+          "mechanics": {
+            "nc_drop": 1.0
+          }
+        },
+        "3": {
+          "text": "A shell that breaks bursts: 60% of it comes off the same shell of mutants within 120 px",
+          "stats": {},
+          "mechanics": {
+            "nc_burst": 0.6,
+            "nc_radius": 120.0
+          }
+        },
+        "4": {
+          "text": "CRACK: the burst is 120%, and a shell a burst breaks bursts too",
+          "stats": {},
+          "mechanics": {
+            "nc_burst": 1.2,
+            "nc_chain": 1.0
+          }
+        }
+      }
+    },
+    "oven_mitts": {
+      "id": "oven_mitts",
+      "name": "Oven Mitts",
+      "fuel": "",
+      "color": "ffb347",
+      "dest": "rust_flats",
+      "rare": false,
+      "build": "",
+      "pieces": [
+        "oven_mitts_line",
+        "oven_mitts_nozzle",
+        "oven_mitts_chassis",
+        "oven_mitts_pump",
+        "oven_mitts_igniter",
+        "oven_mitts_filter",
+        "oven_mitts_shroud"
+      ],
+      "bonus": {
+        "2": {
+          "text": "The pig heals 1 HP each time the threat level rises",
+          "stats": {},
+          "mechanics": {
+            "om_heal": 1.0
+          }
+        },
+        "3": {
+          "text": "COOKED: a mutant carrying 30 or more stacks does no damage when it reaches you, at most one every 3 s. A boss carrying them misses one bite in five",
+          "stats": {},
+          "mechanics": {
+            "om_cooked": 30.0,
+            "om_cooked_cd": 3.0,
+            "om_boss": 0.2
+          }
+        },
+        "4": {
+          "text": "SECOND WIND: once a run, a hit that would kill you leaves you at 3 HP with full armor and lights everything near the truck",
+          "stats": {},
+          "mechanics": {
+            "om_wind": 3.0
+          }
+        }
+      }
+    },
+    "potluck": {
+      "id": "potluck",
+      "name": "Potluck",
+      "fuel": "",
+      "color": "b8f061",
+      "dest": "bloat_marsh",
+      "rare": false,
+      "build": "",
+      "pieces": [
+        "potluck_line",
+        "potluck_nozzle",
+        "potluck_chassis",
+        "potluck_pump",
+        "potluck_igniter",
+        "potluck_filter",
+        "potluck_shroud"
+      ],
+      "bonus": {
+        "2": {
+          "text": "A burning mutant passes 5 stacks a second to each mutant touching it",
+          "stats": {},
+          "mechanics": {
+            "pk_pass": 5.0,
+            "pk_touch": 10.0
+          }
+        },
+        "3": {
+          "text": "10 stacks a second, to mutants within 40 px",
+          "stats": {},
+          "mechanics": {
+            "pk_pass": 10.0,
+            "pk_touch": 40.0
+          }
+        },
+        "4": {
+          "text": "PATIENT ZERO: the mutant carrying the most stacks shares half of them each second with everything within 150 px (a shared stack isn't shared again)",
+          "stats": {},
+          "mechanics": {
+            "pk_zero": 0.5,
+            "pk_zero_reach": 150.0
+          }
+        }
+      }
+    },
+    "slow_cooker": {
+      "id": "slow_cooker",
+      "name": "Slow Cooker",
+      "fuel": "",
+      "color": "8c5a3c",
+      "dest": "fungal_bog",
+      "rare": false,
+      "build": "Miser",
+      "pieces": [
+        "slow_cooker_igniter",
+        "slow_cooker_shroud",
+        "slow_cooker_pump",
+        "slow_cooker_line",
+        "slow_cooker_nozzle",
+        "slow_cooker_chassis",
+        "slow_cooker_filter"
+      ],
+      "bonus": {
+        "2": {
+          "text": "+25% burn duration; tanks regen +1.5 units/s while you aren't firing",
+          "stats": {
+            "burn_pct": 0.25
+          },
+          "mechanics": {
+            "idle_regen": 1.5
+          }
+        },
+        "3": {
+          "text": "Stacks on mutants outside the cone deal +45% damage",
+          "stats": {},
+          "mechanics": {
+            "outside_bonus": 0.45
+          }
+        },
+        "4": {
+          "text": "SIMMER: every 10th unit applies 2 stacks, and stacks outside the cone deal +25% more; all fuels +57% stack damage",
+          "stats": {
+            "potency_pct": 0.57
+          },
+          "mechanics": {
+            "outside_bonus": 0.7,
+            "simmer": 1.0
+          }
+        }
+      }
+    },
+    "tesla": {
+      "id": "tesla",
+      "name": "Tesla Coilworks",
+      "fuel": "",
+      "color": "6ff0ff",
+      "dest": "glow_crater",
+      "rare": false,
+      "build": "Lancer",
+      "pieces": [
+        "tesla_filter",
+        "tesla_arc",
+        "tesla_pump",
+        "tesla_cable",
+        "tesla_nozzle",
+        "tesla_chassis",
+        "tesla_shroud"
+      ],
+      "bonus": {
+        "2": {
+          "text": "+30% vs shields",
+          "stats": {
+            "mult_shield_pct": 0.3
+          },
+          "mechanics": {}
+        },
+        "3": {
+          "text": "Breaking a shield stuns for 1 s",
+          "stats": {},
+          "mechanics": {
+            "stun_on_shield_break": 1.0
+          }
+        },
+        "4": {
+          "text": "ARC: every hit chains to 6 nearby mutants, and chained stacks deal +100%. A link with no mutant to jump to arcs back onto the one that was hit, at half strength",
+          "stats": {},
+          "mechanics": {
+            "chain": 6,
+            "chain_bonus": 1.0,
+            "chain_self": 0.5
+          }
+        }
+      }
+    },
+    "test_kitchen": {
+      "id": "test_kitchen",
+      "name": "Test Kitchen",
+      "fuel": "",
+      "color": "c799ff",
+      "dest": "food_court",
+      "rare": false,
+      "build": "",
+      "pieces": [
+        "test_kitchen_line",
+        "test_kitchen_nozzle",
+        "test_kitchen_chassis",
+        "test_kitchen_pump",
+        "test_kitchen_igniter",
+        "test_kitchen_filter",
+        "test_kitchen_shroud"
+      ],
+      "bonus": {
+        "2": {
+          "text": "A fuel reaction lands 5% of everything burning on the mutant at once",
+          "stats": {},
+          "mechanics": {
+            "tk_pop": 0.05
+          }
+        },
+        "3": {
+          "text": "14%; reactions wait half as long, and each pair of fuels has its own wait (never Spatter)",
+          "stats": {},
+          "mechanics": {
+            "tk_pop": 0.14,
+            "tk_pair": 1.0,
+            "tk_cd": 0.5
+          }
+        },
+        "4": {
+          "text": "CHAIN REACTION: 23%, and a reaction goes off on the 2 nearest burning mutants too (never Spatter)",
+          "stats": {},
+          "mechanics": {
+            "tk_pop": 0.23,
+            "tk_chain": 2.0,
+            "tk_chain_reach": 150.0
+          }
+        }
+      }
+    },
+    "whole_hog": {
+      "id": "whole_hog",
+      "name": "Whole Hog",
+      "fuel": "",
+      "color": "ff9eb8",
+      "dest": "flesh_farms",
+      "rare": false,
+      "build": "",
+      "pieces": [
+        "whole_hog_line",
+        "whole_hog_nozzle",
+        "whole_hog_chassis",
+        "whole_hog_pump",
+        "whole_hog_igniter",
+        "whole_hog_filter",
+        "whole_hog_shroud"
+      ],
+      "bonus": {
+        "2": {
+          "text": "Every kill drops its materials",
+          "stats": {},
+          "mechanics": {
+            "wh_mats": 1.0
+          }
+        },
+        "3": {
+          "text": "Elites and bosses drop their hoard twice (not the meat)",
+          "stats": {},
+          "mechanics": {
+            "wh_hoard": 1.0
+          }
+        },
+        "4": {
+          "text": "NOSE TO TAIL: a run that gets out brings one more of the place's trophy for every boss killed",
+          "stats": {},
+          "mechanics": {
+            "wh_tail": 1.0
+          }
+        }
+      }
+    }
+  },
+  "affixes": {
+    "bulging": {
+      "kind": "affix",
+      "label": "Bulging",
+      "weight": 1.0,
+      "min_quality": 0,
+      "stat": "capacity_pct",
+      "min": 0.12,
+      "max": 0.3,
+      "fmt": "+%d%% tank capacity",
+      "pct": true
+    },
+    "catalytic": {
+      "kind": "affix",
+      "label": "Catalytic",
+      "weight": 1.0,
+      "min_quality": 0,
+      "stat": "react_pct",
+      "min": 0.04,
+      "max": 0.09,
+      "fmt": "+%d%% reaction power",
+      "pct": true
+    },
+    "cooled": {
+      "kind": "affix",
+      "label": "Cooled",
+      "weight": 1.0,
+      "min_quality": 0,
+      "stat": "cooled_pct",
+      "min": 0.06,
+      "max": 0.15,
+      "fmt": "-%d%% heat and +%d%% cooling",
+      "pct": true
+    },
+    "potent": {
+      "kind": "affix",
+      "label": "Potent",
+      "weight": 1.0,
+      "min_quality": 0,
+      "stat": "potency_pct",
+      "min": 0.045,
+      "max": 0.11,
+      "fmt": "+%d%% stack damage",
+      "pct": true
+    },
+    "pressurized": {
+      "kind": "affix",
+      "label": "Pressurized",
+      "weight": 1.0,
+      "min_quality": 0,
+      "stat": "flow_pct",
+      "min": 0.04,
+      "max": 0.09,
+      "fmt": "+%d%% flow",
+      "pct": true
+    },
+    "recycling": {
+      "kind": "affix",
+      "label": "Recycling",
+      "weight": 1.0,
+      "min_quality": 0,
+      "stat": "regen_pct",
+      "min": 0.075,
+      "max": 0.19,
+      "fmt": "%+d%% fuel regen",
+      "pct": true
+    },
+    "searing": {
+      "kind": "affix",
+      "label": "Searing",
+      "weight": 1.0,
+      "min_quality": 0,
+      "stat": "hot_pct",
+      "min": 0.15,
+      "max": 0.38,
+      "fmt": "+%d%% stack damage above 50%% heat",
+      "pct": true
+    },
+    "sticky": {
+      "kind": "affix",
+      "label": "Sticky",
+      "weight": 1.0,
+      "min_quality": 0,
+      "stat": "burn_pct",
+      "min": 0.06,
+      "max": 0.15,
+      "fmt": "+%d%% burn duration",
+      "pct": true
+    }
+  },
+  "behaviors": {
+    "anvil": {
+      "kind": "behavior",
+      "label": "Anvil",
+      "weight": 1.0,
+      "min_quality": 3,
+      "mechanics": {
+        "anvil": 12.0
+      },
+      "desc": "At full Fixated focus every 10th unit lands 12 stacks (it needs Fixated on another part)"
+    },
+    "backfire": {
+      "kind": "behavior",
+      "label": "Backfire",
+      "weight": 1.0,
+      "min_quality": 3,
+      "mechanics": {
+        "backfire_secs": 5.0
+      },
+      "desc": "Letting go of the trigger at 70% heat or hotter blasts what the gun fires in 5 seconds onto every mutant in the flame (once every 3 s)"
+    },
+    "chill": {
+      "kind": "behavior",
+      "label": "Chilling",
+      "weight": 1.0,
+      "min_quality": 3,
+      "mechanics": {
+        "chill": 0.2,
+        "chill_bite": 0.2
+      },
+      "desc": "Burning mutants are slowed 20%, and a chilled elite or boss bites 20% slower. Nothing with Flashpoint, where nothing is left burning"
+    },
+    "cull": {
+      "kind": "behavior",
+      "label": "Culling",
+      "weight": 1.0,
+      "min_quality": 3,
+      "mechanics": {
+        "shatter": 0.3
+      },
+      "desc": "A burning mutant under 30% of its health dies at once (a boss too). It has to be burning: nothing with Flashpoint"
+    },
+    "deadeye": {
+      "kind": "behavior",
+      "label": "Deadeye",
+      "weight": 1.0,
+      "min_quality": 3,
+      "mechanics": {
+        "deadeye": 20.0
+      },
+      "desc": "The first unit to hit an elite or boss each second lands 20 more stacks"
+    },
+    "dregs": {
+      "kind": "behavior",
+      "label": "Dregs",
+      "weight": 1.0,
+      "min_quality": 3,
+      "mechanics": {
+        "dregs": 0.8
+      },
+      "desc": "The last quarter of a tank hits +80%"
+    },
+    "fixated": {
+      "kind": "behavior",
+      "label": "Fixated",
+      "weight": 1.0,
+      "min_quality": 3,
+      "mechanics": {
+        "fixated": 0.08,
+        "fixated_cap": 1.6
+      },
+      "desc": "Each second you fire one fuel, its stacks deal +8% more (up to +160%); a swap to another fuel starts it again, and it drains 2% a second while you aren't firing"
+    },
+    "marked": {
+      "kind": "behavior",
+      "label": "Marked",
+      "weight": 1.0,
+      "min_quality": 3,
+      "mechanics": {
+        "marked": 0.4
+      },
+      "desc": "Hitting an elite or boss marks it: every stack on it deals x1.4 for 5 s, after every other bonus"
+    },
+    "opportunist": {
+      "kind": "behavior",
+      "label": "Opportunist",
+      "weight": 1.0,
+      "min_quality": 3,
+      "mechanics": {
+        "slowed_bonus": 0.9
+      },
+      "desc": "Stacks hit +90% on slowed mutants. It acts on a burn's ticks: nothing with Flashpoint"
+    },
+    "overkill": {
+      "kind": "behavior",
+      "label": "Overkill",
+      "weight": 1.0,
+      "min_quality": 3,
+      "mechanics": {
+        "overkill": 6.0
+      },
+      "desc": "Damage past a kill carries, six times over, to the toughest burning mutant within 300 px (after a Flashpoint kill: the toughest mutant)"
+    },
+    "pent_up": {
+      "kind": "behavior",
+      "label": "Pent-Up",
+      "weight": 1.0,
+      "min_quality": 3,
+      "mechanics": {
+        "pent_up": 1.0,
+        "pent_cap": 3.0,
+        "pent_boss": 3.0
+      },
+      "desc": "Each second you aren't firing with mutants about, your next burst charges +100% stack damage (up to +300%), spent over your next 30 units (90 with a boss on the field)"
+    },
+    "primed": {
+      "kind": "behavior",
+      "label": "Primed",
+      "weight": 1.0,
+      "min_quality": 3,
+      "mechanics": {
+        "primer_units": 25.0,
+        "primer_bonus": 1.8
+      },
+      "desc": "The first 25 units from a full tank hit +180%"
+    },
+    "spread": {
+      "kind": "behavior",
+      "label": "Spreading",
+      "weight": 1.0,
+      "min_quality": 3,
+      "mechanics": {
+        "spread_targets": 2,
+        "spread_share": 0.2
+      },
+      "desc": "Burns jump to 2 nearby mutants when a burning mutant dies. With a boss on the field one of the jumps always lands on it. There has to be fuel on it: nothing with Flashpoint"
+    },
+    "steady": {
+      "kind": "behavior",
+      "label": "Steady Aim",
+      "weight": 1.0,
+      "min_quality": 3,
+      "mechanics": {
+        "deadeye_pause": 36.0
+      },
+      "desc": "After 2 s without firing, your next unit lands 36 stacks"
+    },
+    "toxic": {
+      "kind": "behavior",
+      "label": "Toxic",
+      "weight": 1.0,
+      "min_quality": 3,
+      "mechanics": {
+        "cloud_stacks": 7,
+        "cloud_seconds": 2.0,
+        "cloud_radius": 70.0,
+        "cloud_boss": 1.0
+      },
+      "desc": "Kills leave a toxic cloud that burns 7 stacks a tick for 2 s (70 px), each as strong as a stack you fire. With a boss on the field a second cloud forms on the boss"
+    },
+    "volatile": {
+      "kind": "behavior",
+      "label": "Volatile",
+      "weight": 1.0,
+      "min_quality": 3,
+      "mechanics": {
+        "explode_big": 0.03,
+        "explode_pct": 0.3,
+        "explode_pct_radius": 80.0
+      },
+      "desc": "Kills explode for 30% of the mutant's max health on mutants nearby (a blast's own kills don't explode). An elite or boss in the blast also loses 3% of its own health"
+    }
+  },
+  "qualities": [
+    {
+      "name": "Junk",
+      "mult": 1.0,
+      "affixes": [
+        0,
+        0
+      ],
+      "power": 0.8,
+      "color": "8d8577",
+      "weight": 0.0,
+      "shift": 0.0
+    },
+    {
+      "name": "Scavenged",
+      "mult": 1.0,
+      "affixes": [
+        0,
+        0
+      ],
+      "power": 0.8,
+      "color": "d8cfb8",
+      "weight": 75.0,
+      "shift": -9.0
+    },
+    {
+      "name": "Tuned",
+      "mult": 1.0,
+      "affixes": [
+        1,
+        1
+      ],
+      "power": 1.0,
+      "color": "6fd06a",
+      "weight": 20.0,
+      "shift": 5.0
+    },
+    {
+      "name": "Mutated",
+      "mult": 1.0,
+      "affixes": [
+        2,
+        2
+      ],
+      "power": 1.25,
+      "color": "c070ff",
+      "weight": 4.5,
+      "shift": 3.0
+    },
+    {
+      "name": "Malevolent",
+      "mult": 1.0,
+      "affixes": [
+        3,
+        3
+      ],
+      "power": 1.6,
+      "color": "ff5a2a",
+      "weight": 0.5,
+      "shift": 1.0
+    }
+  ],
+  "fuels": {
+    "fuel_fryer": {
+      "name": "Fryer Oil",
+      "dmg": 0.85,
+      "mult_health": 1.2,
+      "mult_shield": 0.25,
+      "mult_armor": 0.25,
+      "burn": 0.8,
+      "heat": 1.3,
+      "color": "ffb347",
+      "still": "Deep-Fry Drum",
+      "tank": "Fry-Oil Tin",
+      "art_still": "still_fryer",
+      "art_tank": "tank_fryer",
+      "order": 70,
+      "blueprint": {
+        "dest": "flesh_farms",
+        "threat": 12
+      },
+      "build_cost": {
+        "cash": 6000,
+        "scrap": 60,
+        "bits": 40,
+        "chem": 40
+      },
+      "desc": "Ten thousand batches deep. Whatever it kills comes out crispy.",
+      "mechanics": {
+        "fried": 0.25
+      },
+      "fire": {
+        "palette": [
+          "3a1804",
+          "a8520c",
+          "eea024",
+          "ffd668",
+          "fffae0"
+        ],
+        "opacity": 1.0,
+        "smoke": [
+          0.550000011920929,
+          0.5,
+          0.449999988079071,
+          0.300000011920929
+        ],
+        "gel": "c88a20",
+        "gel_hot": "fffbe0",
+        "speed": 1250.0,
+        "cone": 28.0,
+        "vort": 0.192,
+        "noise": 64.0,
+        "buoy": 380.0,
+        "cool": 1.84,
+        "drag": 0.2,
+        "soot": 0.3,
+        "smoke_decay": 1.62,
+        "mass": 0.7,
+        "blob_hz": 10.0,
+        "fall": 90.0,
+        "weight": 80.0,
+        "mass_burn": 1.4,
+        "mass_decay": 0.7,
+        "pops": 2.0,
+        "crackle": 0.0,
+        "core": 0.0
+      }
+    },
+    "fuel_hooch": {
+      "name": "Rocket Hooch",
+      "dmg": 1.4,
+      "mult_health": 1.1,
+      "mult_shield": 1.1,
+      "mult_armor": 1.1,
+      "burn": 0.6,
+      "heat": 1.5,
+      "color": "f6f0d0",
+      "still": "Copper Moonshine Still",
+      "tank": "Finned Moonshine Jug",
+      "art_still": "still_hooch",
+      "art_tank": "tank_hooch",
+      "order": 50,
+      "blueprint": {
+        "dest": "junk_bazaar",
+        "threat": 8
+      },
+      "build_cost": {
+        "cash": 3500,
+        "scrap": 40,
+        "bits": 40,
+        "chem": 60
+      },
+      "desc": "Triple-distilled. Do not drink. Okay, maybe a sip.",
+      "mechanics": {},
+      "fire": {
+        "palette": [
+          "1c2b6e",
+          "2d55d6",
+          "6f9dff",
+          "c6d8ff",
+          "fff6e0"
+        ],
+        "opacity": 0.85,
+        "smoke": [
+          0.75,
+          0.800000011920929,
+          0.949999988079071,
+          0.119999997317791
+        ],
+        "gel": "ffffff",
+        "gel_hot": "ffffff",
+        "speed": 1800.0,
+        "cone": 9.0,
+        "vort": 0.05,
+        "noise": 26.0,
+        "buoy": 420.0,
+        "cool": 2.53,
+        "drag": 0.2,
+        "soot": 0.072,
+        "smoke_decay": 2.88,
+        "mass": 0.0,
+        "blob_hz": 0.0,
+        "fall": 0.0,
+        "weight": 0.0,
+        "mass_burn": 0.0,
+        "mass_decay": 1.0,
+        "pops": 0.0,
+        "crackle": 0.0,
+        "core": 0.0
+      }
+    },
+    "fuel_ion": {
+      "name": "Ion Gel",
+      "dmg": 1.0,
+      "mult_health": 0.7,
+      "mult_shield": 2.2,
+      "mult_armor": 0.25,
+      "burn": 0.9,
+      "heat": 1.0,
+      "color": "4fe0ff",
+      "still": "Capacitor Stack",
+      "tank": "Glowing Battery Cell",
+      "art_still": "still_ion",
+      "art_tank": "tank_ion",
+      "order": 40,
+      "blueprint": {
+        "dest": "glow_crater",
+        "threat": 4
+      },
+      "build_cost": {
+        "cash": 900,
+        "chem": 35
+      },
+      "desc": "Crackling blue goop. Pops rad-shields like soap bubbles.",
+      "mechanics": {},
+      "fire": {
+        "palette": [
+          "0a1450",
+          "1a48c8",
+          "38aaff",
+          "aef0ff",
+          "ffffff"
+        ],
+        "opacity": 0.85,
+        "smoke": [
+          0.600000023841858,
+          0.800000011920929,
+          1.0,
+          0.100000001490116
+        ],
+        "gel": "38aaff",
+        "gel_hot": "aef0ff",
+        "speed": 1450.0,
+        "cone": 20.0,
+        "vort": 0.4,
+        "noise": 112.0,
+        "buoy": 90.0,
+        "cool": 2.645,
+        "drag": 0.2,
+        "soot": 0.03,
+        "smoke_decay": 3.6,
+        "mass": 0.0,
+        "blob_hz": 0.0,
+        "fall": 0.0,
+        "weight": 0.0,
+        "mass_burn": 0.0,
+        "mass_decay": 1.0,
+        "pops": 0.0,
+        "crackle": 1.6,
+        "core": 0.0
+      }
+    },
+    "fuel_lard": {
+      "name": "Rendered Lard",
+      "dmg": 1.0,
+      "mult_health": 1.2,
+      "mult_shield": 0.25,
+      "mult_armor": 0.25,
+      "burn": 1.0,
+      "heat": 0.6,
+      "color": "e8c070",
+      "still": "Rendering Kettle",
+      "tank": "Greasy Oil Can",
+      "art_still": "still_lard",
+      "art_tank": "tank_lard",
+      "order": 10,
+      "blueprint": {},
+      "build_cost": {},
+      "desc": "Rendered from... best not to ask. Sticks to flesh, slides off metal.",
+      "mechanics": {},
+      "fire": {
+        "palette": [
+          "2a1206",
+          "8a2e0c",
+          "d8641a",
+          "f6a83a",
+          "ffe9a8"
+        ],
+        "opacity": 1.0,
+        "smoke": [
+          0.0399999991059303,
+          0.0299999993294477,
+          0.0280000008642673,
+          0.949999988079071
+        ],
+        "gel": "b8682a",
+        "gel_hot": "ffc870",
+        "speed": 1290.0,
+        "cone": 24.0,
+        "vort": 0.16,
+        "noise": 64.0,
+        "buoy": 220.0,
+        "cool": 1.61,
+        "drag": 0.15,
+        "soot": 1.8,
+        "smoke_decay": 0.45,
+        "mass": 0.9,
+        "blob_hz": 7.0,
+        "fall": 50.0,
+        "weight": 120.0,
+        "mass_burn": 1.6,
+        "mass_decay": 0.5,
+        "pops": 0.0,
+        "crackle": 0.0,
+        "core": 0.0
+      }
+    },
+    "fuel_napalm": {
+      "name": "Swamp Napalm",
+      "dmg": 1.0,
+      "mult_health": 1.35,
+      "mult_shield": 0.25,
+      "mult_armor": 0.25,
+      "burn": 1.6,
+      "heat": 0.8,
+      "color": "9cbf4a",
+      "still": "Bog-Gas Fermenter",
+      "tank": "Swamp Bladder Jug",
+      "art_still": "still_napalm",
+      "art_tank": "tank_napalm",
+      "order": 20,
+      "blueprint": {
+        "dest": "sewer_delta",
+        "threat": 3
+      },
+      "build_cost": {
+        "cash": 600,
+        "bits": 10,
+        "chem": 15
+      },
+      "desc": "Gelled bog-gas. Burns forever, mostly on meat.",
+      "mechanics": {},
+      "fire": {
+        "palette": [
+          "1a2608",
+          "3f6010",
+          "86b024",
+          "f09a28",
+          "ffe9a0"
+        ],
+        "opacity": 1.0,
+        "smoke": [
+          0.200000002980232,
+          0.239999994635582,
+          0.119999997317791,
+          0.600000023841858
+        ],
+        "gel": "6a8c18",
+        "gel_hot": "e6ff8a",
+        "speed": 1080.0,
+        "cone": 28.0,
+        "vort": 0.224,
+        "noise": 72.0,
+        "buoy": 160.0,
+        "cool": 1.725,
+        "drag": 0.2,
+        "soot": 0.54,
+        "smoke_decay": 1.08,
+        "mass": 1.6,
+        "blob_hz": 3.0,
+        "fall": 70.0,
+        "weight": 260.0,
+        "mass_burn": 2.6,
+        "mass_decay": 0.22,
+        "pops": 0.0,
+        "crackle": 0.0,
+        "core": 0.0
+      }
+    },
+    "fuel_rad": {
+      "name": "Rad Syrup",
+      "dmg": 0.19,
+      "mult_health": 1.0,
+      "mult_shield": 1.0,
+      "mult_armor": 0.8,
+      "burn": 1.4,
+      "heat": 0.7,
+      "color": "b6ff3a",
+      "still": "Glow Vat",
+      "tank": "Leaded Syrup Flask",
+      "art_still": "still_rad",
+      "art_tank": "tank_rad",
+      "order": 60,
+      "blueprint": {
+        "dest": "reactor_row",
+        "threat": 12
+      },
+      "build_cost": {
+        "cash": 6000,
+        "scrap": 30,
+        "bits": 30,
+        "chem": 90
+      },
+      "desc": "Sweet, sticky and glowing. The longer it clings, the worse it gets.",
+      "mechanics": {
+        "age_bonus": 0.12,
+        "age_cap": 0.8
+      },
+      "fire": {
+        "palette": [
+          "0e2606",
+          "2e7a10",
+          "74d01c",
+          "d2ff62",
+          "f6ffd6"
+        ],
+        "opacity": 0.95,
+        "smoke": [
+          0.449999988079071,
+          0.600000023841858,
+          0.200000002980232,
+          0.25
+        ],
+        "gel": "62a812",
+        "gel_hot": "d2ff62",
+        "speed": 920.0,
+        "cone": 22.0,
+        "vort": 0.096,
+        "noise": 40.0,
+        "buoy": -240.0,
+        "cool": 1.3,
+        "drag": 0.3,
+        "soot": 0.18,
+        "smoke_decay": 1.62,
+        "mass": 0.8,
+        "blob_hz": 5.0,
+        "fall": 40.0,
+        "weight": 300.0,
+        "mass_burn": 1.2,
+        "mass_decay": 0.3,
+        "pops": 0.0,
+        "crackle": 0.0,
+        "core": 0.0
+      }
+    },
+    "fuel_thermite": {
+      "name": "Thermite Slurry",
+      "dmg": 1.0,
+      "mult_health": 0.85,
+      "mult_shield": 0.25,
+      "mult_armor": 2.0,
+      "burn": 0.8,
+      "heat": 1.2,
+      "color": "ff7a3a",
+      "still": "Crucible Furnace",
+      "tank": "Crucible Canister",
+      "art_still": "still_thermite",
+      "art_tank": "tank_thermite",
+      "order": 30,
+      "blueprint": {
+        "dest": "rust_flats",
+        "threat": 4
+      },
+      "build_cost": {
+        "cash": 900,
+        "scrap": 25,
+        "chem": 20
+      },
+      "desc": "Eats through scrap plating like it owes money.",
+      "mechanics": {},
+      "fire": {
+        "palette": [
+          "5a1606",
+          "d24a0c",
+          "ff9a2e",
+          "ffe8a0",
+          "ffffff"
+        ],
+        "opacity": 1.0,
+        "smoke": [
+          0.5,
+          0.479999989271164,
+          0.449999988079071,
+          0.300000011920929
+        ],
+        "gel": "ff7a20",
+        "gel_hot": "ffffff",
+        "speed": 1640.0,
+        "cone": 12.0,
+        "vort": 0.08,
+        "noise": 32.0,
+        "buoy": 180.0,
+        "cool": 2.76,
+        "drag": 0.12,
+        "soot": 0.15,
+        "smoke_decay": 2.16,
+        "mass": 0.9,
+        "blob_hz": 18.0,
+        "fall": 90.0,
+        "weight": 0.0,
+        "mass_burn": 1.8,
+        "mass_decay": 0.9,
+        "pops": 0.0,
+        "crackle": 0.0,
+        "core": 1.0
+      }
+    }
+  },
+  "attachments": {
+    "drip_feeder": {
+      "kind": "regen",
+      "name": "Drip Feeder",
+      "per_level": 1.0,
+      "stat": "regen_flat",
+      "desc": "+1.0 fuel regen/s per level",
+      "cost": {
+        "cash": [
+          150,
+          1.7
+        ],
+        "chem": 4
+      }
+    },
+    "potency_mixer": {
+      "kind": "tuning",
+      "name": "Potency Mixer",
+      "per_level": 0.08,
+      "stat": "potency_pct",
+      "desc": "+8% stack damage per level",
+      "cost": {
+        "cash": [
+          250,
+          1.8
+        ],
+        "chem": 6
+      }
+    },
+    "thickener": {
+      "kind": "tuning",
+      "name": "Gel Thickener",
+      "per_level": 0.1,
+      "stat": "burn_pct",
+      "desc": "+10% burn duration per level",
+      "cost": {
+        "cash": [
+          250,
+          1.8
+        ],
+        "bits": 6
+      }
+    },
+    "breaker": {
+      "kind": "tuning",
+      "name": "Breaker Catalyst",
+      "per_level": 0.1,
+      "stat": "breaker_pct",
+      "desc": "+10% vs shields and armor per level",
+      "cost": {
+        "cash": [
+          300,
+          1.8
+        ],
+        "scrap": 6
+      }
+    },
+    "cool_runner": {
+      "kind": "tuning",
+      "name": "Cool Runner",
+      "per_level": -0.08,
+      "stat": "heat_pct",
+      "desc": "-8% heat per level",
+      "cost": {
+        "cash": [
+          250,
+          1.8
+        ],
+        "scrap": 4,
+        "chem": 2
+      }
+    }
+  },
+  "subslot_kinds": [
+    "regen",
+    "regen",
+    "tuning",
+    "tuning"
+  ],
+  "armors": {
+    "armor_none": {
+      "name": "Bare Bristles",
+      "pool": 0.0,
+      "regen": 0.0,
+      "cost": 0,
+      "desc": "Just a pig and his apron."
+    },
+    "armor_poncho": {
+      "name": "Bottlecap Poncho",
+      "pool": 2.0,
+      "regen": 2.0,
+      "cost": 180,
+      "desc": "Jingles. Recovers fast."
+    },
+    "armor_hubcap": {
+      "name": "Hubcap Vest",
+      "pool": 4.0,
+      "regen": 1.0,
+      "cost": 420,
+      "desc": "Four hubcaps and a prayer."
+    },
+    "armor_tire": {
+      "name": "Tire-Rubber Plate",
+      "pool": 7.0,
+      "regen": 0.45,
+      "cost": 950,
+      "desc": "Thick, slow to patch."
+    },
+    "armor_fridge": {
+      "name": "Fridge-Door Cuirass",
+      "pool": 10.0,
+      "regen": 0.2,
+      "cost": 2200,
+      "desc": "The maximum. Takes forever to re-seat."
+    }
+  },
+  "destinations": {
+    "outskirts": {
+      "name": "Smokehouse Outskirts",
+      "short": "OUTSKIRTS",
+      "faction": "",
+      "theme": "balanced",
+      "unlock": {},
+      "growth": {
+        "health": 1.17,
+        "armor": 1.17,
+        "shield": 1.17
+      },
+      "roster": {},
+      "mats": {
+        "scrap": 1.0,
+        "bits": 1.0,
+        "chem": 1.0
+      },
+      "ingredients": {
+        "rad_pepper": 2,
+        "glow_honey": 2,
+        "bone_marrow": 2,
+        "rust_salt": 1,
+        "sludge_molasses": 1,
+        "mushroom_mash": 1
+      },
+      "map_pos": "(300.0, 320.0)",
+      "tint": "ffffff",
+      "desc": "Home turf. Balanced mutants, a neutral market that pays a flat 0.9x."
+    },
+    "rust_flats": {
+      "name": "Rust Flats",
+      "short": "RUST FLATS",
+      "faction": "rust",
+      "theme": "armor",
+      "unlock": {
+        "threat": 3
+      },
+      "growth": {
+        "health": 1.12,
+        "armor": 1.29,
+        "shield": 1.11
+      },
+      "roster": {
+        "scrapper": 2.0
+      },
+      "mats": {
+        "scrap": 2.0,
+        "bits": 0.7,
+        "chem": 0.7
+      },
+      "ingredients": {
+        "rad_pepper": 1,
+        "rust_salt": 1,
+        "glow_honey": 3,
+        "sludge_molasses": 3,
+        "bone_marrow": 3,
+        "mushroom_mash": 3
+      },
+      "map_pos": "(120.0, 150.0)",
+      "tint": "ffcfa8",
+      "desc": "Rust Barons turf. Armor piles up fast; Platehide country. Their scrap comes out of the furnace still glowing."
+    },
+    "glow_crater": {
+      "name": "Glow Crater",
+      "short": "GLOW CRATER",
+      "faction": "glow",
+      "theme": "shield",
+      "unlock": {
+        "engine": 1
+      },
+      "growth": {
+        "health": 1.18,
+        "armor": 1.1,
+        "shield": 1.24
+      },
+      "roster": {
+        "glowbag": 2.0
+      },
+      "mats": {
+        "scrap": 0.7,
+        "bits": 0.7,
+        "chem": 2.0
+      },
+      "ingredients": {
+        "glow_honey": 1,
+        "sludge_molasses": 1,
+        "rad_pepper": 3,
+        "rust_salt": 3,
+        "bone_marrow": 3,
+        "mushroom_mash": 3
+      },
+      "map_pos": "(470.0, 130.0)",
+      "tint": "c8ffb0",
+      "desc": "Glow Cult turf. Shields everywhere; bring Ion Gel."
+    },
+    "sewer_delta": {
+      "name": "Sewer Delta",
+      "short": "SEWER DELTA",
+      "faction": "sewer",
+      "theme": "health",
+      "unlock": {
+        "rep": [
+          "rust",
+          1
+        ]
+      },
+      "growth": {
+        "health": 1.24,
+        "armor": 1.14,
+        "shield": 1.13
+      },
+      "roster": {
+        "hulk": 1.8,
+        "skitter": 1.5
+      },
+      "mats": {
+        "scrap": 0.7,
+        "bits": 2.0,
+        "chem": 0.7
+      },
+      "ingredients": {
+        "bone_marrow": 1,
+        "mushroom_mash": 1,
+        "rad_pepper": 3,
+        "rust_salt": 3,
+        "glow_honey": 3,
+        "sludge_molasses": 3
+      },
+      "map_pos": "(460.0, 460.0)",
+      "tint": "b8c4ff",
+      "desc": "Sewer Kings turf. Meat-heavy mutants grow huge."
+    },
+    "junk_bazaar": {
+      "name": "The Junk Bazaar",
+      "short": "JUNK BAZAAR",
+      "faction": "hagglers",
+      "theme": "balanced",
+      "unlock": {
+        "threat": 6
+      },
+      "growth": {
+        "health": 1.17,
+        "armor": 1.17,
+        "shield": 1.17
+      },
+      "roster": {
+        "skitter": 1.8,
+        "scrapper": 1.3
+      },
+      "mats": {
+        "scrap": 1.0,
+        "bits": 1.0,
+        "chem": 1.0
+      },
+      "ingredients": {
+        "rad_pepper": 2,
+        "glow_honey": 2,
+        "bone_marrow": 2,
+        "rust_salt": 1,
+        "sludge_molasses": 1,
+        "mushroom_mash": 1
+      },
+      "map_pos": "(110.0, 300.0)",
+      "tint": "ffe8b0",
+      "desc": "Bazaar Hagglers turf. A swap meet under tarps; creepers steal from the stalls."
+    },
+    "drive_in": {
+      "name": "Dead Drive-In",
+      "short": "DRIVE-IN",
+      "faction": "reels",
+      "theme": "balanced",
+      "unlock": {
+        "rep": [
+          "hagglers",
+          1
+        ]
+      },
+      "growth": {
+        "health": 1.17,
+        "armor": 1.17,
+        "shield": 1.17
+      },
+      "roster": {
+        "shambler": 1.6,
+        "glowbag": 1.4
+      },
+      "mats": {
+        "scrap": 1.0,
+        "bits": 1.0,
+        "chem": 1.0
+      },
+      "ingredients": {
+        "rad_pepper": 2,
+        "glow_honey": 2,
+        "bone_marrow": 2,
+        "rust_salt": 1,
+        "sludge_molasses": 1,
+        "mushroom_mash": 1
+      },
+      "map_pos": "(130.0, 420.0)",
+      "tint": "e0c0ff",
+      "desc": "Reel Cult turf. The last film still loops; drudges shuffle in for the late show."
+    },
+    "food_court": {
+      "name": "The Food Court",
+      "short": "FOOD COURT",
+      "faction": "mallrats",
+      "theme": "balanced",
+      "unlock": {
+        "rep": [
+          "reels",
+          1
+        ]
+      },
+      "growth": {
+        "health": 1.17,
+        "armor": 1.17,
+        "shield": 1.17
+      },
+      "roster": {
+        "hulk": 1.5,
+        "skitter": 1.4
+      },
+      "mats": {
+        "scrap": 1.0,
+        "bits": 1.0,
+        "chem": 1.0
+      },
+      "ingredients": {
+        "rad_pepper": 2,
+        "glow_honey": 2,
+        "bone_marrow": 2,
+        "rust_salt": 1,
+        "sludge_molasses": 1,
+        "mushroom_mash": 1
+      },
+      "map_pos": "(270.0, 470.0)",
+      "tint": "ffc8dc",
+      "desc": "Mallrat Gangs turf. A gutted mall; behemoths nest in the fry pits."
+    },
+    "scrap_mountain": {
+      "name": "Scrap Mountain",
+      "short": "SCRAP MOUNTAIN",
+      "faction": "tinkers",
+      "theme": "armor",
+      "unlock": {
+        "rep": [
+          "rust",
+          2
+        ]
+      },
+      "growth": {
+        "health": 1.12,
+        "armor": 1.29,
+        "shield": 1.11
+      },
+      "roster": {
+        "scrapper": 1.6,
+        "skitter": 1.6
+      },
+      "mats": {
+        "scrap": 2.0,
+        "bits": 0.7,
+        "chem": 0.7
+      },
+      "ingredients": {
+        "rad_pepper": 1,
+        "rust_salt": 1,
+        "glow_honey": 3,
+        "sludge_molasses": 3,
+        "bone_marrow": 3,
+        "mushroom_mash": 3
+      },
+      "map_pos": "(90.0, 70.0)",
+      "tint": "e0d4c4",
+      "desc": "Tin Monks turf. A peak of crushed cars; platehides and creepers climb it in swarms."
+    },
+    "tank_graveyard": {
+      "name": "Tank Graveyard",
+      "short": "TANK GRAVEYARD",
+      "faction": "ironsides",
+      "theme": "armor",
+      "unlock": {
+        "rep": [
+          "tinkers",
+          1
+        ]
+      },
+      "growth": {
+        "health": 1.12,
+        "armor": 1.29,
+        "shield": 1.11
+      },
+      "roster": {
+        "scrapper": 1.5,
+        "hulk": 1.6
+      },
+      "mats": {
+        "scrap": 2.0,
+        "bits": 0.7,
+        "chem": 0.7
+      },
+      "ingredients": {
+        "rad_pepper": 1,
+        "rust_salt": 1,
+        "glow_honey": 3,
+        "sludge_molasses": 3,
+        "bone_marrow": 3,
+        "mushroom_mash": 3
+      },
+      "map_pos": "(270.0, 120.0)",
+      "tint": "c8d0dc",
+      "desc": "Ironsides turf. Rusted tanks in rows; behemoths wear the turrets."
+    },
+    "smelter_pits": {
+      "name": "Smelter Pits",
+      "short": "SMELTER PITS",
+      "faction": "slaggers",
+      "theme": "armor",
+      "unlock": {
+        "rep": [
+          "ironsides",
+          1
+        ]
+      },
+      "growth": {
+        "health": 1.12,
+        "armor": 1.29,
+        "shield": 1.11
+      },
+      "roster": {
+        "scrapper": 1.8,
+        "glowbag": 1.4
+      },
+      "mats": {
+        "scrap": 2.0,
+        "bits": 0.7,
+        "chem": 0.7
+      },
+      "ingredients": {
+        "rad_pepper": 1,
+        "rust_salt": 1,
+        "glow_honey": 3,
+        "sludge_molasses": 3,
+        "bone_marrow": 3,
+        "mushroom_mash": 3
+      },
+      "map_pos": "(200.0, 220.0)",
+      "tint": "ffb890",
+      "desc": "Slag Brothers turf. Open furnaces; the platehides come out glowing hot."
+    },
+    "reactor_row": {
+      "name": "Reactor Row",
+      "short": "REACTOR ROW",
+      "faction": "choir",
+      "theme": "shield",
+      "unlock": {
+        "rep": [
+          "glow",
+          1
+        ]
+      },
+      "growth": {
+        "health": 1.18,
+        "armor": 1.1,
+        "shield": 1.24
+      },
+      "roster": {
+        "glowbag": 1.6,
+        "scrapper": 1.4
+      },
+      "mats": {
+        "scrap": 0.7,
+        "bits": 0.7,
+        "chem": 2.0
+      },
+      "ingredients": {
+        "glow_honey": 1,
+        "sludge_molasses": 1,
+        "rad_pepper": 3,
+        "rust_salt": 3,
+        "bone_marrow": 3,
+        "mushroom_mash": 3
+      },
+      "map_pos": "(510.0, 50.0)",
+      "tint": "b0fff0",
+      "desc": "Reactor Choir turf. Cooling towers hum hymns; leakers drift between them."
+    },
+    "neon_strip": {
+      "name": "The Neon Strip",
+      "short": "NEON STRIP",
+      "faction": "neon",
+      "theme": "shield",
+      "unlock": {
+        "rep": [
+          "choir",
+          1
+        ]
+      },
+      "growth": {
+        "health": 1.18,
+        "armor": 1.1,
+        "shield": 1.24
+      },
+      "roster": {
+        "glowbag": 1.7,
+        "skitter": 1.6
+      },
+      "mats": {
+        "scrap": 0.7,
+        "bits": 0.7,
+        "chem": 2.0
+      },
+      "ingredients": {
+        "glow_honey": 1,
+        "sludge_molasses": 1,
+        "rad_pepper": 3,
+        "rust_salt": 3,
+        "bone_marrow": 3,
+        "mushroom_mash": 3
+      },
+      "map_pos": "(385.0, 175.0)",
+      "tint": "ffb8f0",
+      "desc": "Neon Saints turf. Casino signs that never went dark; creepers under every one."
+    },
+    "static_fields": {
+      "name": "Static Fields",
+      "short": "STATIC FIELDS",
+      "faction": "storm",
+      "theme": "shield",
+      "unlock": {
+        "rep": [
+          "neon",
+          1
+        ]
+      },
+      "growth": {
+        "health": 1.18,
+        "armor": 1.1,
+        "shield": 1.24
+      },
+      "roster": {
+        "glowbag": 1.5,
+        "hulk": 1.5
+      },
+      "mats": {
+        "scrap": 0.7,
+        "bits": 0.7,
+        "chem": 2.0
+      },
+      "ingredients": {
+        "glow_honey": 1,
+        "sludge_molasses": 1,
+        "rad_pepper": 3,
+        "rust_salt": 3,
+        "bone_marrow": 3,
+        "mushroom_mash": 3
+      },
+      "map_pos": "(555.0, 215.0)",
+      "tint": "c8d4ff",
+      "desc": "Storm Callers turf. Lightning rods to the horizon; shielded behemoths walk through the strikes."
+    },
+    "flesh_farms": {
+      "name": "The Flesh Farms",
+      "short": "FLESH FARMS",
+      "faction": "ranchers",
+      "theme": "health",
+      "unlock": {
+        "rep": [
+          "sewer",
+          1
+        ]
+      },
+      "growth": {
+        "health": 1.24,
+        "armor": 1.14,
+        "shield": 1.13
+      },
+      "roster": {
+        "hulk": 1.6,
+        "shambler": 1.6
+      },
+      "mats": {
+        "scrap": 0.7,
+        "bits": 2.0,
+        "chem": 0.7
+      },
+      "ingredients": {
+        "bone_marrow": 1,
+        "mushroom_mash": 1,
+        "rad_pepper": 3,
+        "rust_salt": 3,
+        "glow_honey": 3,
+        "sludge_molasses": 3
+      },
+      "map_pos": "(540.0, 370.0)",
+      "tint": "ffc0b8",
+      "desc": "Meat Ranchers turf. Pens of mutant cattle that got loose; the behemoths are the bulls."
+    },
+    "fungal_bog": {
+      "name": "Fungal Bog",
+      "short": "FUNGAL BOG",
+      "faction": "spores",
+      "theme": "health",
+      "unlock": {
+        "rep": [
+          "ranchers",
+          1
+        ]
+      },
+      "growth": {
+        "health": 1.24,
+        "armor": 1.14,
+        "shield": 1.13
+      },
+      "roster": {
+        "shambler": 1.8,
+        "glowbag": 1.3
+      },
+      "mats": {
+        "scrap": 0.7,
+        "bits": 2.0,
+        "chem": 0.7
+      },
+      "ingredients": {
+        "bone_marrow": 1,
+        "mushroom_mash": 1,
+        "rad_pepper": 3,
+        "rust_salt": 3,
+        "glow_honey": 3,
+        "sludge_molasses": 3
+      },
+      "map_pos": "(395.0, 405.0)",
+      "tint": "d8e0a8",
+      "desc": "Spore Mothers turf. Knee-deep mushrooms; drudges sprout from the mud."
+    },
+    "bloat_marsh": {
+      "name": "Bloat Marsh",
+      "short": "BLOAT MARSH",
+      "faction": "gluttons",
+      "theme": "health",
+      "unlock": {
+        "rep": [
+          "spores",
+          1
+        ]
+      },
+      "growth": {
+        "health": 1.24,
+        "armor": 1.14,
+        "shield": 1.13
+      },
+      "roster": {
+        "hulk": 2.0,
+        "scrapper": 1.3
+      },
+      "mats": {
+        "scrap": 0.7,
+        "bits": 2.0,
+        "chem": 0.7
+      },
+      "ingredients": {
+        "bone_marrow": 1,
+        "mushroom_mash": 1,
+        "rad_pepper": 3,
+        "rust_salt": 3,
+        "glow_honey": 3,
+        "sludge_molasses": 3
+      },
+      "map_pos": "(520.0, 520.0)",
+      "tint": "c8e090",
+      "desc": "Gluttons' Court turf. A swamp of rendered fat; the biggest behemoths wallow here."
+    }
+  },
+  "enemies": {
+    "shambler": {
+      "name": "Drudge",
+      "art": "enemy_shambler",
+      "cut": "shank",
+      "health": 40.0,
+      "shield": 0.0,
+      "armor": 0.0,
+      "speed": 46.0,
+      "radius": 30.0,
+      "min_threat": 0,
+      "weight": 10.0
+    },
+    "skitter": {
+      "name": "Creeper",
+      "art": "enemy_skitter",
+      "cut": "drumettes",
+      "health": 16.0,
+      "shield": 0.0,
+      "armor": 0.0,
+      "speed": 105.0,
+      "radius": 24.0,
+      "min_threat": 1,
+      "weight": 4.0
+    },
+    "glowbag": {
+      "name": "Leaker",
+      "art": "enemy_glowbag",
+      "cut": "belly",
+      "health": 30.0,
+      "shield": 45.0,
+      "armor": 0.0,
+      "speed": 40.0,
+      "radius": 34.0,
+      "min_threat": 2,
+      "weight": 3.5
+    },
+    "scrapper": {
+      "name": "Platehide",
+      "art": "enemy_scrapper",
+      "cut": "ribs",
+      "health": 35.0,
+      "shield": 0.0,
+      "armor": 70.0,
+      "speed": 34.0,
+      "radius": 40.0,
+      "min_threat": 3,
+      "weight": 3.0
+    },
+    "hulk": {
+      "name": "Behemoth",
+      "art": "enemy_hulk",
+      "cut": "brisket",
+      "health": 260.0,
+      "shield": 0.0,
+      "armor": 80.0,
+      "speed": 24.0,
+      "radius": 60.0,
+      "min_threat": 6,
+      "weight": 1.2
+    }
+  },
+  "balance": {
+    "threat_interval": 30.0,
+    "behavior_chance": 0.3
+  },
+  "archetypes": {
+    "gusher": {
+      "slot": "line",
+      "name": "Gusher",
+      "feeds": [
+        "Juggler",
+        "Brawler"
+      ],
+      "plays_like": "Big bore, big bursts",
+      "benefit": "Flow x1.35",
+      "drawback": "+15% heat per unit, and the tank empties 35% sooner",
+      "art": "",
+      "primary_mult": 1.35,
+      "mounts_set": 0,
+      "lines": [
+        {
+          "stat": "heat_pct",
+          "amount": 0.15,
+          "step": 0.0,
+          "benefit": false
+        }
+      ],
+      "mechanics": {},
+      "order": 1
+    },
+    "capillary": {
+      "slot": "line",
+      "name": "Capillary",
+      "feeds": [
+        "Miser",
+        "Lancer"
+      ],
+      "plays_like": "Fewer drops, each one meaner",
+      "benefit": "+35% stack damage, -20% heat",
+      "drawback": "Flow x0.7: fewer stacks on a crowd per second",
+      "art": "",
+      "primary_mult": 0.7,
+      "mounts_set": 0,
+      "lines": [
+        {
+          "stat": "potency_pct",
+          "amount": 0.35,
+          "step": 0.0,
+          "benefit": true
+        },
+        {
+          "stat": "heat_pct",
+          "amount": -0.2,
+          "step": 0.0,
+          "benefit": true
+        }
+      ],
+      "mechanics": {},
+      "order": 2
+    },
+    "spool": {
+      "slot": "line",
+      "name": "Spool-Up Coil",
+      "feeds": [
+        "Furnace"
+      ],
+      "plays_like": "Starts slow, ends hot",
+      "benefit": "Flow climbs from x0.6 to x1.6 over 3 s of held fire",
+      "drawback": "Drops back to x0.6 whenever you let go or swap",
+      "art": "",
+      "primary_mult": 1.0,
+      "mounts_set": 0,
+      "lines": [],
+      "mechanics": {
+        "spool_max": 1.6,
+        "spool_min": 0.6,
+        "spool_seconds": 3.0
+      },
+      "order": 3
+    },
+    "lance": {
+      "slot": "nozzle",
+      "name": "Lance",
+      "feeds": [
+        "Lancer"
+      ],
+      "plays_like": "A needle at long range",
+      "benefit": "Range x1.2, +40% burn duration, and +110% on what stands beyond the long-range line (450 px)",
+      "drawback": "Cone x0.4",
+      "art": "part_nozzle_pinhole",
+      "primary_mult": 1.2,
+      "mounts_set": 0,
+      "lines": [
+        {
+          "stat": "burn_pct",
+          "amount": 0.4,
+          "step": 0.0,
+          "benefit": true
+        },
+        {
+          "stat": "cone_pct",
+          "amount": -0.6,
+          "step": 0.0,
+          "benefit": false
+        }
+      ],
+      "mechanics": {
+        "far_bonus": 1.1
+      },
+      "order": 1
+    },
+    "fan": {
+      "slot": "nozzle",
+      "name": "Fan",
+      "feeds": [
+        "Juggler",
+        "Miser"
+      ],
+      "plays_like": "The steady all-rounder",
+      "benefit": "Cone x1.5, and +90% on every stack (a plain bonus, outside the stack damage cap)",
+      "drawback": "No extra reach, and +10% heat",
+      "art": "part_nozzle_fan",
+      "primary_mult": 1.0,
+      "mounts_set": 0,
+      "lines": [
+        {
+          "stat": "cone_pct",
+          "amount": 0.5,
+          "step": 0.0,
+          "benefit": true
+        },
+        {
+          "stat": "heat_pct",
+          "amount": 0.1,
+          "step": 0.0,
+          "benefit": false
+        }
+      ],
+      "mechanics": {
+        "fan_bonus": 0.9
+      },
+      "order": 2
+    },
+    "bloom": {
+      "slot": "nozzle",
+      "name": "Bloom",
+      "feeds": [
+        "Brawler"
+      ],
+      "plays_like": "Lets them come close",
+      "benefit": "Cone x2, +220% stack damage within 280 px, -20% heat",
+      "drawback": "No extra reach, and the bonus only lands on what is already close",
+      "art": "part_nozzle_shower",
+      "primary_mult": 1.0,
+      "mounts_set": 0,
+      "lines": [
+        {
+          "stat": "cone_pct",
+          "amount": 1.0,
+          "step": 0.0,
+          "benefit": true
+        },
+        {
+          "stat": "heat_pct",
+          "amount": -0.2,
+          "step": 0.0,
+          "benefit": true
+        }
+      ],
+      "mechanics": {
+        "near_pct": 2.2,
+        "near_range": 280.0
+      },
+      "order": 3
+    },
+    "rack": {
+      "slot": "chassis",
+      "name": "Rack",
+      "feeds": [
+        "Juggler"
+      ],
+      "plays_like": "More tanks",
+      "benefit": "+1 tank mount",
+      "drawback": "-15% flow per extra tank, swaps take 0.6 s",
+      "art": "part_chassis_triple",
+      "primary_mult": 1.0,
+      "mounts_set": 0,
+      "lines": [
+        {
+          "stat": "mounts_flat",
+          "amount": 1.0,
+          "step": 0.0,
+          "benefit": true
+        },
+        {
+          "stat": "swap_pct",
+          "amount": 0.5,
+          "step": 0.0,
+          "benefit": false
+        }
+      ],
+      "mechanics": {},
+      "order": 1
+    },
+    "saddle": {
+      "slot": "chassis",
+      "name": "Saddle Tank",
+      "feeds": [
+        "Miser",
+        "Lancer",
+        "Furnace"
+      ],
+      "plays_like": "One big tank",
+      "benefit": "One mount with +200% capacity and +200% regen",
+      "drawback": "One fuel only: nothing to rotate to when it's the wrong one",
+      "art": "part_chassis_strap",
+      "primary_mult": 1.0,
+      "mounts_set": 1,
+      "lines": [
+        {
+          "stat": "capacity_pct",
+          "amount": 2.0,
+          "step": 0.0,
+          "benefit": true
+        },
+        {
+          "stat": "regen_pct",
+          "amount": 2.0,
+          "step": 0.0,
+          "benefit": true
+        }
+      ],
+      "mechanics": {},
+      "order": 2
+    },
+    "carousel": {
+      "slot": "chassis",
+      "name": "Carousel",
+      "feeds": [
+        "Juggler"
+      ],
+      "plays_like": "Fast hands",
+      "benefit": "Swaps take 0.1 s; +20% stack damage for 1 s after a swap",
+      "drawback": "-20% capacity on every tank",
+      "art": "part_chassis_twin",
+      "primary_mult": 1.0,
+      "mounts_set": 0,
+      "lines": [
+        {
+          "stat": "swap_pct",
+          "amount": -0.75,
+          "step": 0.0,
+          "benefit": true
+        },
+        {
+          "stat": "capacity_pct",
+          "amount": -0.2,
+          "step": 0.0,
+          "benefit": false
+        }
+      ],
+      "mechanics": {
+        "swap_bonus": 0.2,
+        "swap_bonus_seconds": 1.0
+      },
+      "order": 3
+    },
+    "booster": {
+      "slot": "pump",
+      "name": "Booster",
+      "feeds": [
+        "Brawler",
+        "Furnace"
+      ],
+      "plays_like": "More pressure",
+      "benefit": "Pressure x1.5, +10% range",
+      "drawback": "+20% heat",
+      "art": "part_pump_turbo",
+      "primary_mult": 1.5,
+      "mounts_set": 0,
+      "lines": [
+        {
+          "stat": "range_pct",
+          "amount": 0.1,
+          "step": 0.0,
+          "benefit": true
+        },
+        {
+          "stat": "heat_pct",
+          "amount": 0.2,
+          "step": 0.0,
+          "benefit": false
+        }
+      ],
+      "mechanics": {},
+      "order": 1
+    },
+    "siphon": {
+      "slot": "pump",
+      "name": "Siphon",
+      "feeds": [
+        "Miser"
+      ],
+      "plays_like": "Refills while it fires",
+      "benefit": "The active tank refills at its full idle rate while firing; +10% range",
+      "drawback": "Less pressure than a Booster (x1.2 against x1.5)",
+      "art": "part_pump_hand",
+      "primary_mult": 1.2,
+      "mounts_set": 0,
+      "lines": [
+        {
+          "stat": "range_pct",
+          "amount": 0.1,
+          "step": 0.0,
+          "benefit": true
+        }
+      ],
+      "mechanics": {
+        "fire_regen": 1.0
+      },
+      "order": 2
+    },
+    "accumulator": {
+      "slot": "pump",
+      "name": "Accumulator",
+      "feeds": [
+        "Juggler",
+        "Lancer"
+      ],
+      "plays_like": "Saves it up",
+      "benefit": "Stores pressure while idle; the first 3 s of a burst fire up to +125% flow",
+      "drawback": "Nothing more once the store is spent",
+      "art": "part_pump_bilge",
+      "primary_mult": 1.0,
+      "mounts_set": 0,
+      "lines": [],
+      "mechanics": {
+        "accum_bonus": 1.25,
+        "accum_seconds": 3.0
+      },
+      "order": 3
+    },
+    "smoulder": {
+      "slot": "igniter",
+      "name": "Smoulder",
+      "feeds": [
+        "Miser",
+        "Brawler"
+      ],
+      "plays_like": "Long, low burns",
+      "benefit": "Burn duration x1.6",
+      "drawback": "-15% stack damage",
+      "art": "part_igniter_flare",
+      "primary_mult": 1.6,
+      "mounts_set": 0,
+      "lines": [
+        {
+          "stat": "potency_pct",
+          "amount": -0.15,
+          "step": 0.0,
+          "benefit": false
+        }
+      ],
+      "mechanics": {},
+      "order": 1
+    },
+    "flash": {
+      "slot": "igniter",
+      "name": "Flash",
+      "feeds": [
+        "Brawler",
+        "Juggler"
+      ],
+      "plays_like": "Hits now",
+      "benefit": "+55% on every stack (a plain bonus, outside the stack damage cap)",
+      "drawback": "-30% burn duration, and half an igniter's burn bonus",
+      "art": "part_igniter_arc",
+      "primary_mult": 0.5,
+      "mounts_set": 0,
+      "lines": [
+        {
+          "stat": "burn_pct",
+          "amount": -0.3,
+          "step": 0.0,
+          "benefit": false
+        }
+      ],
+      "mechanics": {
+        "flash_bonus": 0.55
+      },
+      "order": 2
+    },
+    "stoker": {
+      "slot": "igniter",
+      "name": "Stoker",
+      "feeds": [
+        "Lancer"
+      ],
+      "plays_like": "Builds on big targets",
+      "benefit": "Each stack on a mutant past its 10th adds +0.8% to all its stacks (up to +20%)",
+      "drawback": "-20% burn duration, and only x0.8 of the baseline burn",
+      "art": "part_igniter_spark",
+      "primary_mult": 0.8,
+      "mounts_set": 0,
+      "lines": [
+        {
+          "stat": "burn_pct",
+          "amount": -0.2,
+          "step": 0.0,
+          "benefit": false
+        }
+      ],
+      "mechanics": {
+        "stoker": 0.008,
+        "stoker_cap": 0.2
+      },
+      "order": 3
+    },
+    "distiller": {
+      "slot": "filter",
+      "name": "Distiller",
+      "feeds": [
+        "Lancer",
+        "Furnace",
+        "Brawler"
+      ],
+      "plays_like": "Pure and hungry",
+      "benefit": "Stack damage x1.5",
+      "drawback": "-15% tank capacity",
+      "art": "part_filter_centrifuge",
+      "primary_mult": 1.5,
+      "mounts_set": 0,
+      "lines": [
+        {
+          "stat": "capacity_pct",
+          "amount": -0.15,
+          "step": 0.0,
+          "benefit": false
+        }
+      ],
+      "mechanics": {},
+      "order": 1
+    },
+    "catalyst": {
+      "slot": "filter",
+      "name": "Catalyst",
+      "feeds": [
+        "Juggler",
+        "Lancer"
+      ],
+      "plays_like": "Breaks shells",
+      "benefit": "+35% vs shields and armor",
+      "drawback": "Three-quarters of the baseline stack damage, and -15% vs health",
+      "art": "part_filter_charcoal",
+      "primary_mult": 0.75,
+      "mounts_set": 0,
+      "lines": [
+        {
+          "stat": "breaker_pct",
+          "amount": 0.35,
+          "step": 0.0,
+          "benefit": true
+        },
+        {
+          "stat": "mult_health_pct",
+          "amount": -0.15,
+          "step": 0.0,
+          "benefit": false
+        }
+      ],
+      "mechanics": {},
+      "order": 2
+    },
+    "mesh": {
+      "slot": "filter",
+      "name": "Coarse Mesh",
+      "feeds": [
+        "Miser"
+      ],
+      "plays_like": "Cheap fire",
+      "benefit": "20% of units cost no fuel",
+      "drawback": "No stack damage bonus",
+      "art": "part_filter_sock",
+      "primary_mult": 0.0,
+      "mounts_set": 0,
+      "lines": [],
+      "mechanics": {
+        "free_unit": 0.2
+      },
+      "order": 3
+    },
+    "heatsink": {
+      "slot": "shroud",
+      "name": "Heatsink",
+      "feeds": [
+        "Juggler",
+        "Miser",
+        "Lancer"
+      ],
+      "plays_like": "Sheds heat",
+      "benefit": "Cooling x1.6",
+      "drawback": "Heat cap x0.85",
+      "art": "part_shroud_radiator",
+      "primary_mult": 0.85,
+      "mounts_set": 0,
+      "lines": [
+        {
+          "stat": "cool_pct",
+          "amount": 0.6,
+          "step": 0.0,
+          "benefit": true
+        }
+      ],
+      "mechanics": {},
+      "order": 1
+    },
+    "insulated": {
+      "slot": "shroud",
+      "name": "Insulated",
+      "feeds": [
+        "Furnace"
+      ],
+      "plays_like": "Holds heat",
+      "benefit": "Heat cap x1.6",
+      "drawback": "Cooling x0.9, and it starts 1 s after you stop",
+      "art": "part_shroud_cryo",
+      "primary_mult": 1.6,
+      "mounts_set": 0,
+      "lines": [
+        {
+          "stat": "cool_pct",
+          "amount": -0.1,
+          "step": 0.0,
+          "benefit": false
+        }
+      ],
+      "mechanics": {
+        "cool_delay": 1.0
+      },
+      "order": 2
+    },
+    "vent": {
+      "slot": "shroud",
+      "name": "Vent Cowl",
+      "feeds": [
+        "Brawler",
+        "Furnace"
+      ],
+      "plays_like": "Dumps it all at once",
+      "benefit": "Letting go above 50% heat vents it, burning everything within 120 px",
+      "drawback": "Heat cap x0.7",
+      "art": "part_shroud_tape",
+      "primary_mult": 0.7,
+      "mounts_set": 0,
+      "lines": [],
+      "mechanics": {
+        "vent_radius": 120.0,
+        "vent_threshold": 0.5
+      },
+      "order": 3
+    }
+  },
+  "keystones": {
+    "can_opener": {
+      "slot": "line",
+      "name": "Can Opener",
+      "rule": "Shields, armor and health all take your fuel's best multiplier, and 30% more: whatever the fuel is good against, it is good against everything",
+      "cost_text": "It takes the fuel line's slot: no line lane's benefit",
+      "feeds": [
+        "Brawler",
+        "Lancer"
+      ],
+      "primary_mult": 1.0,
+      "lines": [],
+      "mechanics": {
+        "pierce": 1.3
+      },
+      "min_threat": 15,
+      "weight": 1.0,
+      "part": "key_can_opener"
+    },
+    "double_distill": {
+      "slot": "filter",
+      "name": "Double Distill",
+      "rule": "Every stack hits x2.0: a multiplier, over every stat and cap",
+      "cost_text": "Each unit costs 1.25 fuel and makes 15% more heat",
+      "feeds": [
+        "Lancer",
+        "Furnace"
+      ],
+      "primary_mult": 1.0,
+      "lines": [
+        {
+          "stat": "heat_pct",
+          "amount": 0.15,
+          "step": 0.0,
+          "benefit": false
+        }
+      ],
+      "mechanics": {
+        "unit_cost": 1.25,
+        "stack_mult": 2.0
+      },
+      "min_threat": 15,
+      "weight": 1.0,
+      "part": "key_double_distill"
+    },
+    "feeding_frenzy": {
+      "slot": "nozzle",
+      "name": "Feeding Frenzy",
+      "rule": "A kill streak: every kill adds +10% to all your stacks (an elite counts five), up to +250%. A Bloom nozzle under it: cone x2, +220% stack damage within 280 px, -20% heat",
+      "cost_text": "After 6 s without a kill the streak drains, four kills' worth a second",
+      "feeds": [
+        "Brawler"
+      ],
+      "primary_mult": 1.0,
+      "lines": [
+        {
+          "stat": "cone_pct",
+          "amount": 1.0,
+          "step": 0.0,
+          "benefit": false
+        },
+        {
+          "stat": "heat_pct",
+          "amount": -0.2,
+          "step": 0.0,
+          "benefit": false
+        }
+      ],
+      "mechanics": {
+        "near_pct": 2.2,
+        "near_range": 280.0,
+        "streak_per": 0.1,
+        "streak_cap": 2.5
+      },
+      "min_threat": 15,
+      "weight": 1.0,
+      "part": "key_feeding_frenzy"
+    },
+    "fever_grip": {
+      "slot": "shroud",
+      "name": "Fever Grip",
+      "rule": "+25% stack damage per 5% heat, and heat cap +40%",
+      "cost_text": "A lockout at 100% heat lasts twice as long",
+      "feeds": [
+        "Furnace"
+      ],
+      "primary_mult": 1.0,
+      "lines": [
+        {
+          "stat": "heat_cap_pct",
+          "amount": 0.4,
+          "step": 0.0,
+          "benefit": false
+        }
+      ],
+      "mechanics": {
+        "fever": 5.0,
+        "lock_mult": 2.0
+      },
+      "min_threat": 15,
+      "weight": 1.0,
+      "part": "key_fever_grip"
+    },
+    "flashpoint": {
+      "slot": "igniter",
+      "name": "Flashpoint",
+      "rule": "A stack's whole burn lands the instant it is applied, at 1.4 times its total, and at 2.8 times that on anything close (the six nearest mutants, or within 220 px)",
+      "cost_text": "Nothing lingers: Spreading, Chilling, Opportunist, Culling and Hellmouth do nothing (burn duration still counts: a longer burn lands more). A kill still sets off Toxic, Volatile and Overkill",
+      "feeds": [
+        "Lancer",
+        "Brawler"
+      ],
+      "primary_mult": 1.0,
+      "lines": [],
+      "mechanics": {
+        "flashpoint": 1.0,
+        "flash_close": 1.8
+      },
+      "min_threat": 15,
+      "weight": 1.0,
+      "part": "key_flashpoint"
+    },
+    "gatling_drum": {
+      "slot": "chassis",
+      "name": "Gatling Drum",
+      "rule": "Each unit fires from every mounted tank at once, each applying its own fuel's stack, and every tank refills like an idle one",
+      "cost_text": "Drains every tank together, each unit makes double heat, and every stack lands at 60%",
+      "feeds": [
+        "Juggler"
+      ],
+      "primary_mult": 1.0,
+      "lines": [
+        {
+          "stat": "heat_pct",
+          "amount": 1.0,
+          "step": 0.0,
+          "benefit": false
+        }
+      ],
+      "mechanics": {
+        "gatling": 1.0,
+        "gatling_mult": 0.6
+      },
+      "min_threat": 15,
+      "weight": 1.0,
+      "part": "key_gatling_drum"
+    },
+    "reaction_chamber": {
+      "slot": "pump",
+      "name": "Reaction Chamber",
+      "rule": "Fuel reactions hit four times as hard: +300% reaction power",
+      "cost_text": "+20% heat, and a plain pump's pressure where a Booster would give more",
+      "feeds": [
+        "Juggler",
+        "Lancer"
+      ],
+      "primary_mult": 1.0,
+      "lines": [
+        {
+          "stat": "react_pct",
+          "amount": 3.0,
+          "step": 0.0,
+          "benefit": false
+        },
+        {
+          "stat": "heat_pct",
+          "amount": 0.2,
+          "step": 0.0,
+          "benefit": false
+        }
+      ],
+      "mechanics": {},
+      "min_threat": 15,
+      "weight": 1.0,
+      "part": "key_reaction_chamber"
+    }
+  },
+  "mutators": {
+    "armored_season": {
+      "name": "Armored Season",
+      "desc": "Armor grows 6% faster per level.",
+      "weight": 1.0,
+      "growth": {
+        "health": 0.0,
+        "armor": 0.06,
+        "shield": 0.0
+      },
+      "count_mult": 1.0,
+      "health_mult": 1.0,
+      "elite_mult": 1.0,
+      "shield_regen_delay": 0.0,
+      "cool_mult": 1.0,
+      "quality_bonus": 0.5,
+      "mutagen_mult": 1.2
+    },
+    "elite_pack": {
+      "name": "Elite Pack",
+      "desc": "Three times as many elites, as far as 40% of a wave; past that each elite pays for the rest in loot. A second pack makes it five times, then seven, nine.",
+      "weight": 1.0,
+      "growth": {
+        "health": 0.0,
+        "armor": 0.0,
+        "shield": 0.0
+      },
+      "count_mult": 1.0,
+      "health_mult": 1.0,
+      "elite_mult": 3.0,
+      "shield_regen_delay": 0.0,
+      "cool_mult": 1.0,
+      "quality_bonus": 0.5,
+      "mutagen_mult": 1.2
+    },
+    "heat_wave": {
+      "name": "Heat Wave",
+      "desc": "The gun cools 30% slower.",
+      "weight": 1.0,
+      "growth": {
+        "health": 0.0,
+        "armor": 0.0,
+        "shield": 0.0
+      },
+      "count_mult": 1.0,
+      "health_mult": 1.0,
+      "elite_mult": 1.0,
+      "shield_regen_delay": 0.0,
+      "cool_mult": 0.7,
+      "quality_bonus": 0.5,
+      "mutagen_mult": 1.2
+    },
+    "static_front": {
+      "name": "Static Front",
+      "desc": "Shields refill after 3 s without damage.",
+      "weight": 1.0,
+      "growth": {
+        "health": 0.0,
+        "armor": 0.0,
+        "shield": 0.0
+      },
+      "count_mult": 1.0,
+      "health_mult": 1.0,
+      "elite_mult": 1.0,
+      "shield_regen_delay": 3.0,
+      "cool_mult": 1.0,
+      "quality_bonus": 0.5,
+      "mutagen_mult": 1.2
+    },
+    "swarm": {
+      "name": "Swarm",
+      "desc": "Half again as many mutants, each with 30% less health.",
+      "weight": 1.0,
+      "growth": {
+        "health": 0.0,
+        "armor": 0.0,
+        "shield": 0.0
+      },
+      "count_mult": 1.5,
+      "health_mult": 0.7,
+      "elite_mult": 1.0,
+      "shield_regen_delay": 0.0,
+      "cool_mult": 1.0,
+      "quality_bonus": 0.5,
+      "mutagen_mult": 1.2
+    }
+  },
+  "tier_material_cost": [
+    1,
+    6,
+    15,
+    35,
+    80,
+    180
+  ],
+  "slot_material": {
+    "line": "bits",
+    "nozzle": "bits",
+    "chassis": "scrap",
+    "pump": "scrap",
+    "igniter": "chem",
+    "filter": "chem",
+    "shroud": "scrap"
+  }
+}

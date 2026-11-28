@@ -1,0 +1,22 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+balance_lab: 18 jobs, 0 already done
+[1/18] tank_x3_deep|junk_bazaar|601 dead t=1123 threat=37.45 wall=4.6s
+[2/18] set2_drip_deep|junk_bazaar|601 dead t=1130 threat=37.67 wall=4.5s
+[3/18] deep_no_dig_in|junk_bazaar|601 dead t=1009 threat=33.62 wall=3.5s
+[4/18] deep_no_behaviors|junk_bazaar|601 dead t=1007 threat=33.58 wall=3.5s
+[5/18] tank_x3|sewer_delta|601 dead t=1102 threat=36.75 wall=4.4s
+[6/18] set2_drip|sewer_delta|601 dead t=1114 threat=37.15 wall=5.2s
+[7/18] deep_no_keystone|sewer_delta|601 dead t=865 threat=28.84 wall=2.5s
+[8/18] deep_no_five|sewer_delta|601 dead t=921 threat=30.69 wall=3.2s
+[9/18] deep_no_2_piece|sewer_delta|601 dead t=815 threat=27.16 wall=1.8s
+[10/18] tank_x3_deep|junk_bazaar|602 dead t=1033 threat=34.43 wall=3.4s
+[11/18] set2_drip_deep|junk_bazaar|602 dead t=1077 threat=35.89 wall=3.9s
+[12/18] deep_no_dig_in|junk_bazaar|602 dead t=1015 threat=33.83 wall=3.3s
+[13/18] deep_no_behaviors|junk_bazaar|602 dead t=1011 threat=33.69 wall=3.3s
+[14/18] tank_x3|sewer_delta|602 dead t=1048 threat=34.94 wall=3.8s
+[15/18] set2_drip|sewer_delta|602 dead t=1102 threat=36.72 wall=4.4s
+[16/18] deep_no_keystone|sewer_delta|602 dead t=866 threat=28.86 wall=2.1s
+[17/18] deep_no_five|sewer_delta|602 dead t=955 threat=31.84 wall=3.3s
+[18/18] deep_no_2_piece|sewer_delta|602 dead t=838 threat=27.94 wall=2.1s
+balance_lab: finished 18 runs in 63.2 s

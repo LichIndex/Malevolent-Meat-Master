@@ -1,0 +1,14 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+balance_lab: 10 jobs, 0 already done
+[1/10] a0_potent_flow_cool_nopour|junk_bazaar|601 dead t=999 threat=33.29 wall=3.4s
+[2/10] a1_potent_regen_cool_nopour|junk_bazaar|601 dead t=1028 threat=34.26 wall=3.5s
+[3/10] a2_potent_regen_tank_nopour|junk_bazaar|601 dead t=1044 threat=34.80 wall=3.6s
+[4/10] a3_regen_tank_cool_nopour|junk_bazaar|601 dead t=940 threat=31.32 wall=2.6s
+[5/10] a4_potent_regen_flow_nopour|junk_bazaar|601 dead t=1034 threat=34.45 wall=3.7s
+[6/10] a0_potent_flow_cool_nopour|junk_bazaar|602 dead t=1020 threat=34.00 wall=3.4s
+[7/10] a1_potent_regen_cool_nopour|junk_bazaar|602 dead t=1021 threat=34.02 wall=3.5s
+[8/10] a2_potent_regen_tank_nopour|junk_bazaar|602 dead t=1002 threat=33.40 wall=3.3s
+[9/10] a3_regen_tank_cool_nopour|junk_bazaar|602 dead t=969 threat=32.29 wall=3.0s
+[10/10] a4_potent_regen_flow_nopour|junk_bazaar|602 dead t=1041 threat=34.69 wall=3.7s
+balance_lab: finished 10 runs in 33.8 s

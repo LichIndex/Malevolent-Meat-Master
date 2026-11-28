@@ -1,0 +1,16 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+balance_lab: 12 jobs, 0 already done
+[1/12] seeps_roast320|junk_bazaar|601 dead t=979 threat=32.64 wall=2.2s
+[2/12] seeps_roast320|sewer_delta|601 dead t=1094 threat=36.47 wall=3.1s
+[3/12] seeps_roast320|rust_flats|601 dead t=844 threat=28.12 wall=1.4s
+[4/12] seeps_roast320|junk_bazaar|602 dead t=1017 threat=33.91 wall=2.4s
+[5/12] seeps_roast320|sewer_delta|602 dead t=1056 threat=35.21 wall=2.9s
+[6/12] seeps_roast320|rust_flats|602 dead t=824 threat=27.45 wall=1.3s
+[7/12] seeps_roast320|junk_bazaar|603 dead t=1006 threat=33.52 wall=2.3s
+[8/12] seeps_roast320|sewer_delta|603 dead t=1049 threat=34.96 wall=2.9s
+[9/12] seeps_roast320|rust_flats|603 dead t=813 threat=27.10 wall=1.4s
+[10/12] seeps_roast320|junk_bazaar|604 dead t=1010 threat=33.66 wall=2.4s
+[11/12] seeps_roast320|sewer_delta|604 dead t=1052 threat=35.05 wall=2.9s
+[12/12] seeps_roast320|rust_flats|604 dead t=828 threat=27.59 wall=1.3s
+balance_lab: finished 12 runs in 26.8 s

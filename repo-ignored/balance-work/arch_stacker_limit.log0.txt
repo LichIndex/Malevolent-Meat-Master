@@ -1,0 +1,24 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+balance_lab: 20 jobs, 0 already done
+[1/20] keep|junk_bazaar|601 dead t=1046 threat=34.86 wall=3.7s
+[2/20] fan_keep|junk_bazaar|601 dead t=1009 threat=33.64 wall=3.5s
+[3/20] deep_keep|junk_bazaar|601 dead t=952 threat=31.72 wall=3.1s
+[4/20] fan|sewer_delta|601 dead t=895 threat=29.83 wall=2.7s
+[5/20] deep|sewer_delta|601 dead t=821 threat=27.36 wall=2.0s
+[6/20] keep|junk_bazaar|602 dead t=1005 threat=33.51 wall=3.2s
+[7/20] fan_keep|junk_bazaar|602 dead t=1029 threat=34.29 wall=3.6s
+[8/20] deep_keep|junk_bazaar|602 dead t=950 threat=31.68 wall=2.9s
+[9/20] fan|sewer_delta|602 dead t=925 threat=30.85 wall=2.8s
+[10/20] deep|sewer_delta|602 dead t=811 threat=27.03 wall=1.7s
+[11/20] keep|junk_bazaar|603 dead t=1027 threat=34.25 wall=3.3s
+[12/20] fan_keep|junk_bazaar|603 dead t=1017 threat=33.90 wall=3.4s
+[13/20] deep_keep|junk_bazaar|603 dead t=935 threat=31.17 wall=2.7s
+[14/20] fan|sewer_delta|603 dead t=896 threat=29.88 wall=2.5s
+[15/20] deep|sewer_delta|603 dead t=798 threat=26.61 wall=1.7s
+[16/20] keep|junk_bazaar|604 dead t=1038 threat=34.61 wall=3.8s
+[17/20] fan_keep|junk_bazaar|604 dead t=1047 threat=34.90 wall=3.7s
+[18/20] deep_keep|junk_bazaar|604 dead t=949 threat=31.63 wall=2.7s
+[19/20] fan|sewer_delta|604 dead t=894 threat=29.80 wall=2.4s
+[20/20] deep|sewer_delta|604 dead t=823 threat=27.44 wall=1.8s
+balance_lab: finished 20 runs in 57.9 s

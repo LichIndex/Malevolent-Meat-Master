@@ -1,0 +1,6 @@
+r2_om build=oven_mitts_lard seed=1 hours=16 cats=0 snap=8 stopdone=0 tune=plain:0.33,0.33;exotier:3
+r2_boiler build=boiler_room_hooch seed=1 hours=16 cats=0 snap=8 stopdone=0 tune=plain:0.33,0.33;exotier:3
+r2_tesla build=tesla_ion seed=1 hours=16 cats=0 snap=8 stopdone=0 tune=plain:0.33,0.33;exotier:3
+r2_lastcall build=last_call_rad seed=1 hours=16 cats=0 snap=8 stopdone=0 tune=plain:0.33,0.33;exotier:3
+r2n_om build=oven_mitts_lard seed=1 hours=16 cats=0 snap=8 stopdone=0 tune=plain:0.33,0.33;savestep:0
+r2n_boiler build=boiler_room_hooch seed=1 hours=16 cats=0 snap=8 stopdone=0 tune=plain:0.33,0.33;savestep:0

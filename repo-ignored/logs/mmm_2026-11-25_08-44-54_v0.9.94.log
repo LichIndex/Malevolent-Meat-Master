@@ -1,0 +1,46 @@
+=== Malevolent Meat Master v0.9.94 · debug log · 2026-11-25 08:44:54 ===
+[08:44:54.537] SESSION  start: log /home/claude/mmm2/logs/mmm_2026-11-25_08-44-54_v0.9.94.log
+               build: v0.9.94, Godot 4.7.2-stable (official), run from Godot (/home/claude/mmm2/) (debug build: every script error is logged)
+               system: Linux 24.04, Intel(R) Xeon(R) Processor @ 2.10GHz (2 threads), 8023 MB RAM, locale en
+               settings: volume 80%, windowed, window 0x0, fire LIVE ULTRA, shake on, numbers on, fps on, vsync on, frame limit none
+               balance: as shipped
+               save: /tmp/tmp.rogyGdd0jR/MalevolentMeatMaster_v0994/
+[08:44:54.538] BALANCE  meat price x1.50
+[08:44:54.895] HUB      the LOADOUT tab opens
+[08:44:54.896] HUB      the MAP tab opens
+[08:44:54.933] BALANCE  as shipped
+[08:44:54.983] BALANCE  locked enemy speed
+[08:44:54.990] BALANCE  unlocked enemy speed
+[08:44:55.012] BALANCE  locked enemy speed
+[08:44:55.032] BALANCE  unlocked enemy speed
+[08:44:55.758] BALANCE  unlocked enemy toughness
+[08:44:55.758] BALANCE  unlocked enemy speed
+[08:44:55.758] BALANCE  unlocked elite chance
+[08:44:55.759] BALANCE  unlocked boss beat (0 = no bosses)
+[08:44:55.759] BALANCE  unlocked boss toughness
+[08:44:55.763] BALANCE  unlocked fuel reactions (0 = off)
+[08:44:55.763] BALANCE  unlocked waves a minute
+[08:44:55.764] BALANCE  unlocked mutants in a wave at threat 0
+[08:44:55.764] BALANCE  unlocked most mutants in a wave
+[08:44:55.764] BALANCE  unlocked toughness gained a threat level
+[08:44:55.765] BALANCE  unlocked seconds between bites
+[08:44:55.765] BALANCE  unlocked start threat dial: how far below your best
+[08:44:55.765] BALANCE  unlocked reputation rate
+[08:44:55.766] BALANCE  unlocked meat price
+[08:44:55.766] BALANCE  unlocked faction contracts: minutes to the next
+[08:44:55.766] BALANCE  unlocked mystery meat farm: cuts a harvest
+[08:44:55.766] BALANCE  unlocked mystery meat farm: minutes a harvest
+[08:44:55.767] BALANCE  unlocked crafting cost: energy sprinkles
+[08:44:55.767] BALANCE  unlocked crafting cost: scrap metal
+[08:44:55.767] BALANCE  unlocked crafting cost: mutant bits
+[08:44:55.767] BALANCE  unlocked crafting cost: chemicals
+[08:44:55.768] BALANCE  unlocked set blueprints: favor cost
+[08:44:55.768] BALANCE  unlocked exotic blueprints: favor price
+[08:44:55.768] BALANCE  unlocked crafting cost: tallow brick
+[08:44:55.770] BALANCE  unlocked crafting cost: napalm amber
+[08:44:55.770] BALANCE  unlocked crafting cost: slag heart
+[08:44:55.770] BALANCE  unlocked crafting cost: ion crystal
+[08:44:55.771] BALANCE  unlocked crafting cost: still copper
+[08:44:55.771] BALANCE  unlocked crafting cost: isotope seed
+[08:44:55.771] BALANCE  unlocked crafting cost: crackling
+[08:44:55.772] SESSION  end (the game closed) after 11s: 0 errors, 0 warnings

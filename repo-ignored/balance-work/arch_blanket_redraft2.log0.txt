@@ -1,0 +1,46 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+balance_lab: 42 jobs, 0 already done
+[1/42] ferment|junk_bazaar|601 dead t=1124 threat=37.47 wall=7.2s
+[2/42] rule_double|junk_bazaar|601 dead t=1132 threat=37.72 wall=7.5s
+[3/42] seeps_roast40|junk_bazaar|601 dead t=919 threat=30.64 wall=4.5s
+[4/42] glob_today_x3|junk_bazaar|601 dead t=1000 threat=33.33 wall=5.2s
+[5/42] none|sewer_delta|601 dead t=930 threat=30.99 wall=4.6s
+[6/42] rule_double_none|sewer_delta|601 dead t=1052 threat=35.07 wall=6.7s
+[7/42] seeps_roast80|sewer_delta|601 dead t=977 threat=32.57 wall=5.5s
+[8/42] ferment|rust_flats|601 dead t=844 threat=28.12 wall=3.3s
+[9/42] rule_double|rust_flats|601 dead t=847 threat=28.22 wall=3.2s
+[10/42] seeps_roast40|rust_flats|601 dead t=838 threat=27.94 wall=3.1s
+[11/42] glob_today_x3|rust_flats|601 dead t=844 threat=28.12 wall=2.9s
+[12/42] none|junk_bazaar|602 dead t=938 threat=31.27 wall=4.1s
+[13/42] rule_double_none|junk_bazaar|602 dead t=995 threat=33.16 wall=5.2s
+[14/42] seeps_roast80|junk_bazaar|602 dead t=941 threat=31.37 wall=4.5s
+[15/42] ferment|sewer_delta|602 dead t=1002 threat=33.42 wall=5.8s
+[16/42] rule_double|sewer_delta|602 dead t=1045 threat=34.84 wall=6.2s
+[17/42] seeps_roast40|sewer_delta|602 dead t=964 threat=32.12 wall=5.1s
+[18/42] glob_today_x3|sewer_delta|602 dead t=1013 threat=33.77 wall=5.7s
+[19/42] none|rust_flats|602 dead t=813 threat=27.11 wall=2.6s
+[20/42] rule_double_none|rust_flats|602 dead t=824 threat=27.45 wall=2.8s
+[21/42] seeps_roast80|rust_flats|602 dead t=824 threat=27.45 wall=2.8s
+[22/42] ferment|junk_bazaar|603 dead t=1090 threat=36.34 wall=6.7s
+[23/42] rule_double|junk_bazaar|603 dead t=1073 threat=35.76 wall=6.0s
+[24/42] seeps_roast40|junk_bazaar|603 dead t=917 threat=30.58 wall=3.5s
+[25/42] glob_today_x3|junk_bazaar|603 dead t=939 threat=31.31 wall=4.1s
+[26/42] none|sewer_delta|603 dead t=938 threat=31.27 wall=4.8s
+[27/42] rule_double_none|sewer_delta|603 dead t=1070 threat=35.67 wall=6.9s
+[28/42] seeps_roast80|sewer_delta|603 dead t=982 threat=32.72 wall=5.6s
+[29/42] ferment|rust_flats|603 dead t=835 threat=27.82 wall=3.0s
+[30/42] rule_double|rust_flats|603 dead t=840 threat=27.99 wall=3.4s
+[31/42] seeps_roast40|rust_flats|603 dead t=732 threat=24.39 wall=1.8s
+[32/42] glob_today_x3|rust_flats|603 dead t=810 threat=26.99 wall=2.8s
+[33/42] none|junk_bazaar|604 dead t=946 threat=31.55 wall=4.3s
+[34/42] rule_double_none|junk_bazaar|604 dead t=1029 threat=34.29 wall=5.1s
+[35/42] seeps_roast80|junk_bazaar|604 dead t=948 threat=31.60 wall=2.2s
+[36/42] ferment|sewer_delta|604 dead t=1030 threat=34.32 wall=2.8s
+[37/42] rule_double|sewer_delta|604 dead t=1054 threat=35.14 wall=2.9s
+[38/42] seeps_roast40|sewer_delta|604 dead t=992 threat=33.07 wall=2.6s
+[39/42] glob_today_x3|sewer_delta|604 dead t=1053 threat=35.10 wall=2.7s
+[40/42] none|rust_flats|604 dead t=778 threat=25.93 wall=1.1s
+[41/42] rule_double_none|rust_flats|604 dead t=825 threat=27.49 wall=1.5s
+[42/42] seeps_roast80|rust_flats|604 dead t=783 threat=26.11 wall=1.2s
+balance_lab: finished 42 runs in 174.4 s

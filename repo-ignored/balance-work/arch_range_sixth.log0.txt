@@ -1,0 +1,32 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+balance_lab: 28 jobs, 0 already done
+[1/28] h_none|junk_bazaar|601 dead t=1010 threat=33.65 wall=2.5s
+[2/28] h_at_line|junk_bazaar|601 dead t=960 threat=32.00 wall=2.2s
+[3/28] h_at_filter|junk_bazaar|601 dead t=1057 threat=35.22 wall=3.1s
+[4/28] h_at_nozzle|junk_bazaar|601 dead t=975 threat=32.51 wall=2.2s
+[5/28] h_at_shroud|junk_bazaar|601 dead t=990 threat=33.02 wall=2.3s
+[6/28] h_at_igniter|junk_bazaar|601 dead t=1030 threat=34.32 wall=2.6s
+[7/28] h_at_pump|junk_bazaar|601 dead t=1012 threat=33.73 wall=2.8s
+[8/28] h_none|junk_bazaar|602 dead t=1047 threat=34.91 wall=2.9s
+[9/28] h_at_line|junk_bazaar|602 dead t=958 threat=31.92 wall=2.2s
+[10/28] h_at_filter|junk_bazaar|602 dead t=975 threat=32.51 wall=2.2s
+[11/28] h_at_nozzle|junk_bazaar|602 dead t=1068 threat=35.61 wall=3.0s
+[12/28] h_at_shroud|junk_bazaar|602 dead t=991 threat=33.04 wall=2.4s
+[13/28] h_at_igniter|junk_bazaar|602 dead t=1047 threat=34.91 wall=3.4s
+[14/28] h_at_pump|junk_bazaar|602 dead t=969 threat=32.29 wall=2.3s
+[15/28] h_none|junk_bazaar|603 dead t=1103 threat=36.78 wall=3.5s
+[16/28] h_at_line|junk_bazaar|603 dead t=992 threat=33.05 wall=2.6s
+[17/28] h_at_filter|junk_bazaar|603 dead t=1045 threat=34.84 wall=3.0s
+[18/28] h_at_nozzle|junk_bazaar|603 dead t=1046 threat=34.87 wall=3.1s
+[19/28] h_at_shroud|junk_bazaar|603 dead t=996 threat=33.19 wall=2.3s
+[20/28] h_at_igniter|junk_bazaar|603 dead t=1103 threat=36.78 wall=3.3s
+[21/28] h_at_pump|junk_bazaar|603 dead t=1028 threat=34.27 wall=3.1s
+[22/28] h_none|junk_bazaar|604 dead t=1047 threat=34.89 wall=2.9s
+[23/28] h_at_line|junk_bazaar|604 dead t=1044 threat=34.79 wall=2.8s
+[24/28] h_at_filter|junk_bazaar|604 dead t=1072 threat=35.74 wall=3.3s
+[25/28] h_at_nozzle|junk_bazaar|604 dead t=1083 threat=36.10 wall=3.2s
+[26/28] h_at_shroud|junk_bazaar|604 dead t=971 threat=32.37 wall=2.0s
+[27/28] h_at_igniter|junk_bazaar|604 dead t=1047 threat=34.89 wall=2.7s
+[28/28] h_at_pump|junk_bazaar|604 dead t=1050 threat=35.01 wall=3.1s
+balance_lab: finished 28 runs in 77.2 s

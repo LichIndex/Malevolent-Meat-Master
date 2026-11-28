@@ -1,0 +1,2 @@
+r6_om build=oven_mitts_lard seed=1 hours=16 cats=0 stopdone=0 tune=plain:0.33,0.33;exotier:3;saveruns:6;tcost:300,400,600,800,2000,3000,8000,12000,60000,100000
+r6_boiler build=boiler_room_hooch seed=1 hours=16 cats=0 stopdone=0 tune=plain:0.33,0.33;exotier:3;saveruns:6;tcost:300,400,600,800,2000,3000,8000,12000,60000,100000

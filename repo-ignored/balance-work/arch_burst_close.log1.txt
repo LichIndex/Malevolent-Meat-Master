@@ -1,0 +1,28 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+balance_lab: 24 jobs, 0 already done
+[1/24] close120_none|junk_bazaar|601 dead t=1038 threat=34.60 wall=1.8s
+[2/24] close80_none|junk_bazaar|601 dead t=1014 threat=33.79 wall=1.7s
+[3/24] close120_none|sewer_delta|601 dead t=1020 threat=34.01 wall=2.0s
+[4/24] close80_none|sewer_delta|601 dead t=965 threat=32.16 wall=1.7s
+[5/24] close120_none|rust_flats|601 dead t=848 threat=28.28 wall=1.1s
+[6/24] close80_none|rust_flats|601 dead t=845 threat=28.17 wall=1.0s
+[7/24] close120_none|junk_bazaar|602 dead t=1013 threat=33.77 wall=1.8s
+[8/24] close80_none|junk_bazaar|602 dead t=955 threat=31.82 wall=1.5s
+[9/24] close120_none|sewer_delta|602 dead t=992 threat=33.06 wall=1.8s
+[10/24] close80_none|sewer_delta|602 dead t=951 threat=31.70 wall=1.6s
+[11/24] close120_none|rust_flats|602 dead t=847 threat=28.25 wall=1.0s
+[12/24] close80_none|rust_flats|602 dead t=824 threat=27.45 wall=0.9s
+[13/24] close120_none|junk_bazaar|603 dead t=1006 threat=33.54 wall=1.6s
+[14/24] close80_none|junk_bazaar|603 dead t=980 threat=32.67 wall=1.7s
+[15/24] close120_none|sewer_delta|603 dead t=957 threat=31.91 wall=1.7s
+[16/24] close80_none|sewer_delta|603 dead t=972 threat=32.39 wall=1.7s
+[17/24] close120_none|rust_flats|603 dead t=836 threat=27.86 wall=1.1s
+[18/24] close80_none|rust_flats|603 dead t=838 threat=27.93 wall=1.0s
+[19/24] close120_none|junk_bazaar|604 dead t=1046 threat=34.86 wall=1.7s
+[20/24] close80_none|junk_bazaar|604 dead t=1040 threat=34.68 wall=1.8s
+[21/24] close120_none|sewer_delta|604 dead t=993 threat=33.12 wall=1.8s
+[22/24] close80_none|sewer_delta|604 dead t=939 threat=31.29 wall=1.6s
+[23/24] close120_none|rust_flats|604 dead t=853 threat=28.42 wall=1.1s
+[24/24] close80_none|rust_flats|604 dead t=856 threat=28.52 wall=1.2s
+balance_lab: finished 24 runs in 36.3 s

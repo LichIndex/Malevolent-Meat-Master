@@ -1,0 +1,48 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+balance_lab: 24 jobs, 0 already done
+[1/24] pourfuel30_clarified|junk_bazaar|601 dead t=1100 threat=36.66 wall=9.2s
+[2/24] pourfuel30_none|junk_bazaar|601 dead t=996 threat=33.21 wall=7.2s
+[3/24] pourfuel50_gusher|junk_bazaar|601 dead t=987 threat=32.91 wall=6.8s
+[4/24] pourfuel30_clarified|sewer_delta|601 dead t=1070 threat=35.65 wall=9.4s
+[5/24] pourfuel30_none|sewer_delta|601 dead t=1081 threat=36.03 wall=9.6s
+[6/24] pourfuel50_gusher|sewer_delta|601 dead t=1044 threat=34.81 wall=8.9s
+[7/24] pourfuel30_clarified|junk_bazaar|602 dead t=1032 threat=34.38 wall=8.2s
+[8/24] pourfuel30_none|junk_bazaar|602 dead t=1022 threat=34.07 wall=8.2s
+[9/24] pourfuel50_gusher|junk_bazaar|602 dead t=1001 threat=33.38 wall=8.0s
+[10/24] pourfuel30_clarified|sewer_delta|602 dead t=1041 threat=34.70 wall=9.1s
+[11/24] pourfuel30_none|sewer_delta|602 dead t=1021 threat=34.05 wall=8.6s
+[12/24] pourfuel50_gusher|sewer_delta|602 dead t=1019 threat=33.98 wall=8.7s
+[13/24] pourfuel30_clarified|junk_bazaar|603 dead t=1069 threat=35.63 wall=8.7s
+[14/24] pourfuel30_none|junk_bazaar|603 dead t=1013 threat=33.75 wall=7.6s
+[15/24] pourfuel50_gusher|junk_bazaar|603 dead t=1024 threat=34.13 wall=8.0s
+[16/24] pourfuel30_clarified|sewer_delta|603 dead t=1055 threat=35.18 wall=9.0s
+[17/24] pourfuel30_none|sewer_delta|603 dead t=1050 threat=34.99 wall=9.3s
+[18/24] pourfuel50_gusher|sewer_delta|603 dead t=1033 threat=34.43 wall=8.6s
+[19/24] pourfuel30_clarified|junk_bazaar|604 dead t=1069 threat=35.64 wall=8.4s
+[20/24] pourfuel30_none|junk_bazaar|604 dead t=1039 threat=34.65 wall=8.0s
+[21/24] pourfuel50_gusher|junk_bazaar|604 dead t=1026 threat=34.20 wall=7.6s
+[22/24] pourfuel30_clarified|sewer_delta|604 dead t=1065 threat=35.49 wall=9.0s
+[23/24] pourfuel30_none|sewer_delta|604 dead t=1034 threat=34.47 wall=8.2s
+[24/24] pourfuel50_gusher|sewer_delta|604 dead t=1049 threat=34.97 wall=8.4s
+balance_lab: finished 24 runs in 203.2 s
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+balance_lab: 32 jobs, 24 already done
+[3/32] pourfuel50_clarified|junk_bazaar|601 dead t=1123 threat=37.45 wall=9.6s
+[4/32] pourfuel50_none|junk_bazaar|601 dead t=1003 threat=33.42 wall=7.0s
+[7/32] pourfuel50_clarified|sewer_delta|601 dead t=1090 threat=36.34 wall=9.7s
+[8/32] pourfuel50_none|sewer_delta|601 dead t=1045 threat=34.82 wall=8.4s
+[11/32] pourfuel50_clarified|junk_bazaar|602 dead t=1046 threat=34.86 wall=8.0s
+[12/32] pourfuel50_none|junk_bazaar|602 dead t=1022 threat=34.08 wall=7.8s
+[15/32] pourfuel50_clarified|sewer_delta|602 dead t=1041 threat=34.71 wall=8.7s
+[16/32] pourfuel50_none|sewer_delta|602 dead t=1036 threat=34.53 wall=8.3s
+[19/32] pourfuel50_clarified|junk_bazaar|603 dead t=1057 threat=35.25 wall=8.2s
+[20/32] pourfuel50_none|junk_bazaar|603 dead t=1034 threat=34.45 wall=7.5s
+[23/32] pourfuel50_clarified|sewer_delta|603 dead t=1040 threat=34.68 wall=4.4s
+[24/32] pourfuel50_none|sewer_delta|603 dead t=1038 threat=34.60 wall=4.1s
+[27/32] pourfuel50_clarified|junk_bazaar|604 dead t=1056 threat=35.19 wall=3.7s
+[28/32] pourfuel50_none|junk_bazaar|604 dead t=1029 threat=34.29 wall=4.0s
+[31/32] pourfuel50_clarified|sewer_delta|604 dead t=1056 threat=35.20 wall=4.6s
+[32/32] pourfuel50_none|sewer_delta|604 dead t=1052 threat=35.06 wall=4.1s
+balance_lab: finished 16 runs in 108.9 s

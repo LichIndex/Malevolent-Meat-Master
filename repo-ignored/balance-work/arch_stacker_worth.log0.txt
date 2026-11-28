@@ -1,0 +1,40 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+balance_lab: 36 jobs, 0 already done
+[1/36] full|junk_bazaar|601 dead t=994 threat=33.14 wall=3.5s
+[2/36] no_2_and_3|junk_bazaar|601 dead t=1000 threat=33.33 wall=4.3s
+[3/36] no_behaviors|junk_bazaar|601 dead t=919 threat=30.64 wall=3.1s
+[4/36] no_pour|junk_bazaar|601 dead t=1045 threat=34.82 wall=4.4s
+[5/36] agreed_pilot|junk_bazaar|601 dead t=1033 threat=34.45 wall=4.8s
+[6/36] no_keystone|sewer_delta|601 dead t=915 threat=30.49 wall=3.5s
+[7/36] no_five|sewer_delta|601 dead t=738 threat=24.61 wall=1.7s
+[8/36] no_exotic|sewer_delta|601 dead t=927 threat=30.89 wall=3.1s
+[9/36] todays_pilot|sewer_delta|601 dead t=933 threat=31.09 wall=3.2s
+[10/36] full|junk_bazaar|602 dead t=1020 threat=34.00 wall=4.5s
+[11/36] no_2_and_3|junk_bazaar|602 dead t=1024 threat=34.12 wall=4.0s
+[12/36] no_behaviors|junk_bazaar|602 dead t=936 threat=31.19 wall=2.8s
+[13/36] no_pour|junk_bazaar|602 dead t=1020 threat=34.00 wall=4.2s
+[14/36] agreed_pilot|junk_bazaar|602 dead t=1020 threat=34.00 wall=3.7s
+[15/36] no_keystone|sewer_delta|602 dead t=956 threat=31.87 wall=3.5s
+[16/36] no_five|sewer_delta|602 dead t=738 threat=24.61 wall=1.5s
+[17/36] no_exotic|sewer_delta|602 dead t=930 threat=31.01 wall=2.9s
+[18/36] todays_pilot|sewer_delta|602 dead t=972 threat=32.40 wall=4.3s
+[19/36] full|junk_bazaar|603 dead t=1033 threat=34.43 wall=4.9s
+[20/36] no_2_and_3|junk_bazaar|603 dead t=1032 threat=34.41 wall=5.1s
+[21/36] no_behaviors|junk_bazaar|603 dead t=924 threat=30.81 wall=3.1s
+[22/36] no_pour|junk_bazaar|603 dead t=1033 threat=34.43 wall=4.1s
+[23/36] agreed_pilot|junk_bazaar|603 dead t=1033 threat=34.43 wall=4.8s
+[24/36] no_keystone|sewer_delta|603 dead t=911 threat=30.38 wall=3.2s
+[25/36] no_five|sewer_delta|603 dead t=747 threat=24.91 wall=1.3s
+[26/36] no_exotic|sewer_delta|603 dead t=920 threat=30.67 wall=3.7s
+[27/36] todays_pilot|sewer_delta|603 dead t=926 threat=30.88 wall=3.7s
+[28/36] full|junk_bazaar|604 dead t=1026 threat=34.19 wall=5.0s
+[29/36] no_2_and_3|junk_bazaar|604 dead t=1026 threat=34.21 wall=4.4s
+[30/36] no_behaviors|junk_bazaar|604 dead t=932 threat=31.08 wall=3.3s
+[31/36] no_pour|junk_bazaar|604 dead t=1016 threat=33.87 wall=3.9s
+[32/36] agreed_pilot|junk_bazaar|604 dead t=1026 threat=34.19 wall=4.1s
+[33/36] no_keystone|sewer_delta|604 dead t=880 threat=29.33 wall=2.7s
+[34/36] no_five|sewer_delta|604 dead t=762 threat=25.40 wall=1.9s
+[35/36] no_exotic|sewer_delta|604 dead t=926 threat=30.88 wall=3.5s
+[36/36] todays_pilot|sewer_delta|604 dead t=926 threat=30.86 wall=4.2s
+balance_lab: finished 36 runs in 130.5 s

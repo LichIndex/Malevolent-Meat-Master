@@ -1,0 +1,30 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+balance_lab: 26 jobs, 0 already done
+[1/26] br_base|junk_bazaar|601 dead t=965 threat=32.15 wall=2.7s
+[2/26] br_cap10|junk_bazaar|601 dead t=1047 threat=34.90 wall=2.8s
+[3/26] br_x_pump|junk_bazaar|601 dead t=1089 threat=36.29 wall=3.6s
+[4/26] br_x_filter|junk_bazaar|601 dead t=1103 threat=36.77 wall=4.2s
+[5/26] br_x_nozzle|junk_bazaar|601 dead t=1092 threat=36.41 wall=4.2s
+[6/26] wa_big_never|junk_bazaar|601 dead t=1433 threat=47.76 wall=9.5s
+[7/26] wa_bigger|junk_bazaar|601 dead t=1007 threat=33.57 wall=2.5s
+[8/26] br_key_near220|sewer_delta|601 dead t=1059 threat=35.31 wall=3.1s
+[9/26] br_fuel60|sewer_delta|601 dead t=1017 threat=33.92 wall=3.0s
+[10/26] br_x_chassis|sewer_delta|601 dead t=1146 threat=38.20 wall=5.7s
+[11/26] br_x_line|sewer_delta|601 dead t=1151 threat=38.37 wall=7.1s
+[12/26] wa_big_tar|sewer_delta|601 dead t=1297 threat=43.25 wall=5.7s
+[13/26] wa_big_ferment|sewer_delta|601 dead t=1382 threat=46.07 wall=6.6s
+[14/26] br_base|junk_bazaar|602 dead t=1037 threat=34.57 wall=2.8s
+[15/26] br_cap10|junk_bazaar|602 dead t=1048 threat=34.94 wall=2.8s
+[16/26] br_x_pump|junk_bazaar|602 dead t=1063 threat=35.45 wall=3.5s
+[17/26] br_x_filter|junk_bazaar|602 dead t=1064 threat=35.46 wall=3.8s
+[18/26] br_x_nozzle|junk_bazaar|602 dead t=1113 threat=37.09 wall=4.6s
+[19/26] wa_big_never|junk_bazaar|602 dead t=1264 threat=42.13 wall=7.2s
+[20/26] wa_bigger|junk_bazaar|602 dead t=1363 threat=45.45 wall=5.9s
+[21/26] br_key_near220|sewer_delta|602 dead t=1054 threat=35.13 wall=3.2s
+[22/26] br_fuel60|sewer_delta|602 dead t=1014 threat=33.79 wall=3.4s
+[23/26] br_x_chassis|sewer_delta|602 dead t=1146 threat=38.21 wall=5.7s
+[24/26] br_x_line|sewer_delta|602 dead t=1309 threat=43.63 wall=10.1s
+[25/26] wa_big_tar|sewer_delta|602 dead t=1224 threat=40.79 wall=5.4s
+[26/26] wa_big_ferment|sewer_delta|602 dead t=1239 threat=41.29 wall=4.9s
+balance_lab: finished 26 runs in 125.2 s

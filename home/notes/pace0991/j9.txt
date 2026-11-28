@@ -1,0 +1,6 @@
+a2b_om build=oven_mitts_lard seed=1 hours=2 cats=0 stopdone=0 tune=plain:0.33,0.33;showroom:5;firstboss:0.6
+a2b_lastcall build=last_call_rad seed=1 hours=2 cats=0 stopdone=0 tune=plain:0.33,0.33;showroom:5;firstboss:0.6
+a2b_glacier build=glacier_napalm seed=1 hours=2 cats=0 stopdone=0 tune=plain:0.33,0.33;showroom:5;firstboss:0.6
+a2c_om build=oven_mitts_lard seed=1 hours=2 cats=0 stopdone=0 tune=plain:0.33,0.33;showroom:5;firstboss:0.4
+a2c_lastcall build=last_call_rad seed=1 hours=2 cats=0 stopdone=0 tune=plain:0.33,0.33;showroom:5;firstboss:0.4
+a2c_glacier build=glacier_napalm seed=1 hours=2 cats=0 stopdone=0 tune=plain:0.33,0.33;showroom:5;firstboss:0.4

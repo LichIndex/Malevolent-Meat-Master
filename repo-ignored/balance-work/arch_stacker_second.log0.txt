@@ -1,0 +1,31 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+balance_lab: 27 jobs, 0 already done
+[1/27] today_hellmouth_hooch|junk_bazaar|601 dead t=1054 threat=35.14 wall=3.9s
+[2/27] gusher|junk_bazaar|601 dead t=823 threat=27.45 wall=1.9s
+[3/27] clarified_boss|junk_bazaar|601 dead t=862 threat=28.74 wall=2.2s
+[4/27] clarified_boss_fan|junk_bazaar|601 dead t=929 threat=30.96 wall=2.9s
+[5/27] gusher_boss_big|junk_bazaar|601 dead t=857 threat=28.57 wall=2.2s
+[6/27] today_hellmouth_napalm|sewer_delta|601 dead t=899 threat=29.95 wall=3.8s
+[7/27] gusher_boss|sewer_delta|601 dead t=794 threat=26.46 wall=2.2s
+[8/27] drip_boss|sewer_delta|601 dead t=842 threat=28.08 wall=2.1s
+[9/27] clarified_boss_big|sewer_delta|601 dead t=829 threat=27.65 wall=2.6s
+[10/27] today_hellmouth_hooch|rust_flats|601 dead t=876 threat=29.18 wall=2.4s
+[11/27] gusher|rust_flats|601 dead t=838 threat=27.94 wall=2.2s
+[12/27] clarified_boss|rust_flats|601 dead t=842 threat=28.07 wall=2.2s
+[13/27] clarified_boss_fan|rust_flats|601 dead t=845 threat=28.17 wall=2.0s
+[14/27] gusher_boss_big|rust_flats|601 dead t=855 threat=28.51 wall=2.5s
+[15/27] today_hellmouth_napalm|junk_bazaar|602 dead t=975 threat=32.50 wall=4.7s
+[16/27] gusher_boss|junk_bazaar|602 dead t=811 threat=27.05 wall=1.6s
+[17/27] drip_boss|junk_bazaar|602 dead t=885 threat=29.49 wall=2.3s
+[18/27] clarified_boss_big|junk_bazaar|602 dead t=951 threat=31.70 wall=3.1s
+[19/27] today_hellmouth_hooch|sewer_delta|602 dead t=1026 threat=34.19 wall=4.0s
+[20/27] gusher|sewer_delta|602 dead t=765 threat=25.50 wall=1.5s
+[21/27] clarified_boss|sewer_delta|602 dead t=800 threat=26.65 wall=1.9s
+[22/27] clarified_boss_fan|sewer_delta|602 dead t=848 threat=28.26 wall=2.0s
+[23/27] gusher_boss_big|sewer_delta|602 dead t=826 threat=27.52 wall=1.8s
+[24/27] today_hellmouth_napalm|rust_flats|602 dead t=858 threat=28.58 wall=2.8s
+[25/27] gusher_boss|rust_flats|602 dead t=740 threat=24.67 wall=1.2s
+[26/27] drip_boss|rust_flats|602 dead t=803 threat=26.78 wall=1.8s
+[27/27] clarified_boss_big|rust_flats|602 dead t=858 threat=28.61 wall=2.2s
+balance_lab: finished 27 runs in 66.4 s

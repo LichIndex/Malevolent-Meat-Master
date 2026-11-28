@@ -1,0 +1,32 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+balance_lab: 28 jobs, 0 already done
+[1/28] de_boom10|junk_bazaar|601 dead t=827 threat=27.58 wall=1.5s
+[2/28] de_boom50|junk_bazaar|601 dead t=889 threat=29.64 wall=2.1s
+[3/28] de_boom25_fuel|junk_bazaar|601 dead t=846 threat=28.22 wall=1.7s
+[4/28] de_fryer_boom25_fuel_r200|junk_bazaar|601 dead t=814 threat=27.15 wall=1.5s
+[5/28] sp_share25|junk_bazaar|601 dead t=819 threat=27.30 wall=1.2s
+[6/28] sp_share25_fuel|junk_bazaar|601 dead t=888 threat=29.60 wall=2.0s
+[7/28] sp_share25_fuel_no_4|junk_bazaar|601 dead t=867 threat=28.89 wall=1.8s
+[8/28] de_boom10|sewer_delta|601 dead t=765 threat=25.49 wall=1.4s
+[9/28] de_boom50|sewer_delta|601 dead t=767 threat=25.58 wall=1.3s
+[10/28] de_boom25_fuel|sewer_delta|601 dead t=782 threat=26.08 wall=1.4s
+[11/28] de_fryer_boom25_fuel_r200|sewer_delta|601 dead t=787 threat=26.23 wall=1.4s
+[12/28] sp_share25|sewer_delta|601 dead t=803 threat=26.77 wall=1.3s
+[13/28] sp_share25_fuel|sewer_delta|601 dead t=927 threat=30.89 wall=2.8s
+[14/28] sp_share25_fuel_no_4|sewer_delta|601 dead t=916 threat=30.54 wall=2.7s
+[15/28] de_boom10|junk_bazaar|602 dead t=821 threat=27.36 wall=1.4s
+[16/28] de_boom50|junk_bazaar|602 dead t=849 threat=28.30 wall=1.6s
+[17/28] de_boom25_fuel|junk_bazaar|602 dead t=861 threat=28.70 wall=1.7s
+[18/28] de_fryer_boom25_fuel_r200|junk_bazaar|602 dead t=813 threat=27.11 wall=1.6s
+[19/28] sp_share25|junk_bazaar|602 dead t=812 threat=27.06 wall=1.0s
+[20/28] sp_share25_fuel|junk_bazaar|602 dead t=878 threat=29.26 wall=1.8s
+[21/28] sp_share25_fuel_no_4|junk_bazaar|602 dead t=864 threat=28.81 wall=1.6s
+[22/28] de_boom10|sewer_delta|602 dead t=749 threat=24.98 wall=1.1s
+[23/28] de_boom50|sewer_delta|602 dead t=761 threat=25.38 wall=1.1s
+[24/28] de_boom25_fuel|sewer_delta|602 dead t=754 threat=25.13 wall=1.1s
+[25/28] de_fryer_boom25_fuel_r200|sewer_delta|602 dead t=734 threat=24.48 wall=0.9s
+[26/28] sp_share25|sewer_delta|602 dead t=793 threat=26.42 wall=1.2s
+[27/28] sp_share25_fuel|sewer_delta|602 dead t=961 threat=32.02 wall=3.4s
+[28/28] sp_share25_fuel_no_4|sewer_delta|602 dead t=952 threat=31.72 wall=3.4s
+balance_lab: finished 28 runs in 47.1 s

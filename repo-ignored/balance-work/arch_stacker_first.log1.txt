@@ -1,0 +1,12 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+balance_lab: 8 jobs, 0 already done
+[1/8] today_hellmouth_napalm|junk_bazaar|601 dead t=939 threat=31.31 wall=3.9s
+[2/8] stacker_oldpilot|junk_bazaar|601 dead t=794 threat=26.46 wall=1.8s
+[3/8] stacker_nokey|junk_bazaar|601 dead t=772 threat=25.73 wall=1.5s
+[4/8] stacker_nofive|junk_bazaar|601 dead t=693 threat=23.10 wall=0.7s
+[5/8] today_hellmouth_napalm|junk_bazaar|602 dead t=975 threat=32.50 wall=4.2s
+[6/8] stacker_oldpilot|junk_bazaar|602 dead t=743 threat=24.78 wall=1.3s
+[7/8] stacker_nokey|junk_bazaar|602 dead t=731 threat=24.38 wall=0.9s
+[8/8] stacker_nofive|junk_bazaar|602 dead t=704 threat=23.45 wall=0.8s
+balance_lab: finished 8 runs in 15.3 s

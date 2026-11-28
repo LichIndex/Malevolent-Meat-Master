@@ -1,0 +1,237 @@
+=== Malevolent Meat Master v0.9.93 · career log · dumped 2026-11-25 08:14:26 ===
+save: /tmp/tmp.Tz95yvcnAB/MalevolentMeatMaster_v0993/test_save.json
+journal: /tmp/tmp.Tz95yvcnAB/MalevolentMeatMaster_v0993/test_save.json.career.jsonl (161 entries, 2026-11-25 08:13:54 to 2026-11-25 08:26:26)
+
+CAREER
+  play time 29s (counted from v0.7.2 on); 0 sessions in the journal
+  runs 0: 0 extracted, 0 died; 0 kills; best threat 12; longest run 0s
+  Sprinkles 1,840,843 now; 64 from sales (12 cuts sold), 33 from cats (26 high fives), 0 from the shoggoth
+
+MILESTONES (play time · run · date)
+  threat 5                                 5s · run 0    · 2026-11-25 08:14:02
+  threat 10                                5s · run 0    · 2026-11-25 08:14:02
+  first T2 part                            5s · run 0    · 2026-11-25 08:14:02
+  first set piece                          5s · run 0    · 2026-11-25 08:14:02
+  The Junk Bazaar opened                   5s · run 0    · 2026-11-25 08:14:02
+  Rust Flats opened                        5s · run 0    · 2026-11-25 08:14:02
+  crew of 1                                5s · run 0    · 2026-11-25 08:14:02
+  crew of 2                                5s · run 0    · 2026-11-25 08:14:02
+  crew of 3                                7s · run 0    · 2026-11-25 08:14:04
+  first T3 part                            8s · run 0    · 2026-11-25 08:16:05
+
+RUNS (0 in the journal)
+  none yet
+
+BY HOUR OF PLAY
+  hour  runs  extracted best threat kills    parts kept  salvaged   Sprinkles    peak DPS    
+
+CREW TRIPS (1 in the journal)
+  11-25 08:14  outskirts    T4    480m  clean     0 of  1592 kills (odds 96%), 0 parts, 0 cuts  Tinder
+  1 clean of 1, 0 kills
+
+THE SAVE NOW
+  kit: peak DPS 108, flow 8.3/s, cone 24.0°, range 360, heat cap 100, cooling 25.0/s, 1 tank; power 26 (fire time 75%, fuel 88%, mix x0.73, reach x0.72, set and effects x1.00)
+  holds about: Smokehouse Outskirts 6.1, The Junk Bazaar 6.1, Rust Flats 6.0
+    line:    Scavenged Garden Hose T0 q1 #1
+    nozzle:  Scavenged Rusty Bell T0 q1 #2
+    chassis: Scavenged Strap Frame T0 q1 #3
+    pump:    Mutated Hand Pump T0 q3 [+15% tank capacity, +4% flow] #4
+    igniter: Scavenged Spark Plug T0 q1 #5
+    filter:  Scavenged Sock Filter T0 q1 #6
+    shroud:  Scavenged Duct-Tape Grip T0 q1 #7
+    tank 1:  Rendered Lard (capacity 138, regen 5.0/s)
+    armor:   armor_none
+  stash: 17 parts (T0 9, T1 4, T2 2, T3 2; Scavenged 14, Tuned 1, Mutated 2); 1 set pieces, 0 keystones, 0 locked; by slot { "line": 4, "nozzle": 1, "chassis": 3, "pump": 2, "igniter": 2, "filter": 2, "shroud": 3 }
+  money and stock: 1,840,843 Sprinkles, scrap 133, bits 109, chem 880; meat raw 36, sauced 0, smoker 0, counter 0
+  stills: Rendered Lard L1 tank L0
+  upgrades: shed 5, crew 10, cat_queue 5, five_machine 3
+  blueprints: stills ["fuel_lard", "fuel_napalm", "fuel_thermite", "fuel_ion", "fuel_hooch", "fuel_rad", "fuel_fryer"]; set pieces 0; lanes 21
+  crew: Tinder (long, home): 1 trips, 0 kills; kit long, nightcat, training 10
+  crew: Scorch (short, home): 0 trips, 0 kills; kit short, scrounger, training 10
+  crew: Paws (long, home): 0 trips, 0 kills; kit long, nightcat, training 10
+  loadouts saved: 0; destination outskirts
+
+ECONOMY (the ledger: earned and spent since v0.8.0, by source and by sink)
+  resource               earned        spent          now     capped  spent%  from / to
+  Sprinkles                  99      159,256    1,840,843          0 160865%  from meat sales 65%, cats 33%, storage overflow 2%
+                                                                              to   building: crew 46%, building: five_machine 40%, crew hire 6%, crafting 3%, refine: forge up 2%, building: cat_queue 1%, +4 more
+  Scrap Metal                 2          769          133          0  38450%  from cats 100%
+                                                                              to   building: five_machine 31%, building: crew 29%, refine: forge up 23%, refine: re-forge 9%, building: cat_queue 6%, refine: quality up 2%
+  Mutant Bits                 9          800          109          0   8889%  from cats 100%
+                                                                              to   building: crew 41%, crafting 36%, building: five_machine 15%, tempering 8%
+  Chemicals                   0           20          880          9   2000%  from 
+                                                                              to   tempering 100%
+  Rad Pepper                  4            0           13          0      0%  from cats 100%
+  Marrow Butter               3            0            3          0      0%  from cats 100%
+  Ghost Chili Paste            7            0            7          0      0%  from cats 100%
+  mut_skitter                 8            3            0          0     38%  from cats 100%
+                                                                              to   crafting 100%
+  plc_outskirts               7            0            0          0      0%  from cats 100%
+  mut_hulk                    2            0            0          0      0%  from cats 100%
+  mut_glowbag                 3            0            0          0      0%  from cats 100%
+  mut_scrapper                3            3            0          0    100%  from cats 100%
+                                                                              to   refine: forge up 100%
+  mut_shambler                3            0            0          0      0%  from cats 100%
+
+TIMELINE (every journal entry)
+  [2026-11-25 08:13:54]      0s  SAVE      new game
+  [2026-11-25 08:13:56]      0s  HUB       the LOADOUT tab opens
+  [2026-11-25 08:13:56]      0s  HUB       the CRAFT tab opens
+  [2026-11-25 08:13:56]      0s  HUB       the REFINE tab opens
+  [2026-11-25 08:13:56]      0s  HUB       the PRODUCTION tab opens
+  [2026-11-25 08:13:56]      0s  HUB       the MAP tab opens
+  [2026-11-25 08:13:56]      0s  HUB       the CREW tab opens
+  [2026-11-25 08:13:56]      0s  HUB       the SHOWROOM tab opens
+  [2026-11-25 08:13:56]      0s  HUB       the AUTOMATION tab opens
+  [2026-11-25 08:13:58]      1s  EIGHTBALL hired the Magic 8-Ball
+  [2026-11-25 08:14:02]      5s  CREW      hired Tinder (long, id 1) for 300; crew 1
+  [2026-11-25 08:14:02]      5s  MILESTONE threat 5 (5s of play, run 0)
+  [2026-11-25 08:14:02]      5s  MILESTONE threat 10 (5s of play, run 0)
+  [2026-11-25 08:14:02]      5s  MILESTONE first T2 part (5s of play, run 0)
+  [2026-11-25 08:14:02]      5s  MILESTONE first set piece (5s of play, run 0)
+  [2026-11-25 08:14:02]      5s  MILESTONE The Junk Bazaar opened (5s of play, run 0)
+  [2026-11-25 08:14:02]      5s  MILESTONE Rust Flats opened (5s of play, run 0)
+  [2026-11-25 08:14:02]      5s  MILESTONE crew of 1 (5s of play, run 0)
+  [2026-11-25 08:14:02]      5s  CREW      hired Scorch (short, id 2) for 2000; crew 2
+  [2026-11-25 08:14:02]      5s  MILESTONE crew of 2 (5s of play, run 0)
+  [2026-11-25 08:14:02]      5s  BUILD     five_machine -> level 1
+  [2026-11-25 08:14:02]      5s  CAT       High-Five Machine keeps hoarder
+  [2026-11-25 08:14:03]      6s  CAT       High-Five Machine keeps long
+  [2026-11-25 08:14:03]      6s  CAT       High-Five Machine keeps red
+  [2026-11-25 08:14:03]      6s  CAT       High-Five Machine keeps short
+  [2026-11-25 08:14:03]      6s  CAT       high five hairless: +2 Marrow Butter
+  [2026-11-25 08:14:03]      6s  CAT       High-Five Machine keeps eldritch
+  [2026-11-25 08:14:03]      6s  CAT       High-Five Machine doesn't keep red
+  [2026-11-25 08:14:03]      6s  CAT       High-Five Machine doesn't keep short
+  [2026-11-25 08:14:03]      6s  CAT       high five mutant: +5 Creeper Sinew
+  [2026-11-25 08:14:03]      6s  CAT       High-Five Machine keeps calico
+  [2026-11-25 08:14:03]      6s  BUILD     crew -> level 1
+  [2026-11-25 08:14:03]      6s  CREW      Tinder sent: outskirts T4 for 480m; holds 7.0, odds 96%, ~1592 kills (long, nightcat, training 1)
+  [2026-11-25 08:14:03]      6s  CREW      Tinder back from outskirts T4 (480m, recalled): clean, 0 of 1592 planned kills (odds were 96%): 0 kills
+  [2026-11-25 08:14:03]      6s  CREW      Tinder recalled
+  [2026-11-25 08:14:03]      6s  BUILD     cat_queue -> level 1
+  [2026-11-25 08:14:04]      7s  CAT       High-Five Machine doesn't keep hoarder
+  [2026-11-25 08:14:04]      7s  CAT       High-Five Machine keeps hoarder
+  [2026-11-25 08:14:04]      7s  CAT       High-Five Machine keeps tuxedo
+  [2026-11-25 08:14:04]      7s  BUILD     crew -> level 2
+  [2026-11-25 08:14:04]      7s  CRAFT     Scavenged Garden Hose T0 q1 #15 for ◆60 + 5 BITS
+  [2026-11-25 08:14:04]      7s  CAT       High-Five Machine keeps mutant
+  [2026-11-25 08:14:04]      7s  CAT       High-Five Machine keeps red
+  [2026-11-25 08:14:04]      7s  CREW      hired Paws (long, id 3) for 8000; crew 3
+  [2026-11-25 08:14:04]      7s  MILESTONE crew of 3 (8s of play, run 0)
+  [2026-11-25 08:16:05]      8s  CAT       High-Five Machine keeps radiant
+  [2026-11-25 08:16:05]      8s  CAT       high five glow: +2 Rad Pepper
+  [2026-11-25 08:16:05]      8s  CAT       high five hairless: +1 Marrow Butter
+  [2026-11-25 08:16:05]      8s  CAT       high five glow: +3 Chemicals
+  [2026-11-25 08:16:05]      8s  CAT       High-Five Machine keeps short
+  [2026-11-25 08:16:05]      8s  CAT       High-Five Machine doesn't keep radiant
+  [2026-11-25 08:16:05]      8s  CRAFT     Scavenged Garden Hose T0 q1 #16 for ◆60 + 5 BITS
+  [2026-11-25 08:16:05]      8s  CAT       High-Five Machine doesn't keep mutant
+  [2026-11-25 08:16:05]      8s  CRAFT     Scavenged Turbine Coil T3 q1 spool #17 for ◆4,670 + 280 BITS + 3 CREEPER SINEW
+  [2026-11-25 08:16:05]      8s  MILESTONE first T3 part (9s of play, run 0)
+  [2026-11-25 08:16:05]      8s  CAT       High-Five Machine doesn't keep long
+  [2026-11-25 08:16:06]      9s  BUILD     five_machine -> level 2
+  [2026-11-25 08:16:06]      9s  CAT       High-Five Machine doesn't keep red
+  [2026-11-25 08:16:06]      9s  CAT       high five hairless: +2 Ghost Chili Paste
+  [2026-11-25 08:16:06]      9s  CAT       High-Five Machine keeps hairless
+  [2026-11-25 08:16:07]     10s  CAT       High-Five Machine keeps glow
+  [2026-11-25 08:16:07]     10s  CAT       High-Five Machine keeps radiant
+  [2026-11-25 08:16:07]     10s  CAT       High-Five Machine doesn't keep tuxedo
+  [2026-11-25 08:16:07]     10s  CAT       High-Five Machine doesn't keep hairless
+  [2026-11-25 08:16:07]     10s  CAT       High-Five Machine doesn't keep hoarder
+  [2026-11-25 08:16:08]     11s  CAT       High-Five Machine keeps tuxedo
+  [2026-11-25 08:18:08]     11s  CAT       High-Five Machine doesn't keep short
+  [2026-11-25 08:18:08]     11s  CAT       high five tuxedo: +4 Smokehouse Ash
+  [2026-11-25 08:18:09]     12s  CAT       High-Five Machine doesn't keep tuxedo
+  [2026-11-25 08:18:09]     12s  CAT       high five long: +◆7
+  [2026-11-25 08:18:09]     12s  CAT       High-Five Machine keeps cyclops
+  [2026-11-25 08:18:09]     12s  CAT       High-Five Machine keeps long
+  [2026-11-25 08:18:09]     12s  CAT       High-Five Machine keeps hoarder
+  [2026-11-25 08:18:09]     12s  CAT       High-Five Machine keeps short
+  [2026-11-25 08:18:10]     13s  CAT       High-Five Machine doesn't keep short
+  [2026-11-25 08:18:10]     13s  BUILD     crew -> level 3
+  [2026-11-25 08:18:10]     13s  BUILD     five_machine -> level 3
+  [2026-11-25 08:18:10]     13s  BUILD     crew -> level 4
+  [2026-11-25 08:18:10]     13s  CAT       High-Five Machine doesn't keep radiant
+  [2026-11-25 08:18:11]     13s  CAT       High-Five Machine doesn't keep cyclops
+  [2026-11-25 08:18:11]     14s  CAT       High-Five Machine keeps mutant
+  [2026-11-25 08:18:11]     14s  CAT       High-Five Machine keeps tuxedo
+  [2026-11-25 08:18:12]     15s  CAT       High-Five Machine keeps radiant
+  [2026-11-25 08:18:12]     15s  CAT       High-Five Machine keeps hairless
+  [2026-11-25 08:20:13]     16s  CAT       High-Five Machine keeps cyclops
+  [2026-11-25 08:20:13]     16s  CAT       High-Five Machine doesn't keep glow
+  [2026-11-25 08:20:13]     16s  CAT       high five glow: +2 Rad Pepper
+  [2026-11-25 08:20:13]     16s  CAT       high five glow: +3 Chemicals
+  [2026-11-25 08:20:13]     16s  CAT       High-Five Machine doesn't keep long
+  [2026-11-25 08:20:14]     16s  BUILD     cat_queue -> level 2
+  [2026-11-25 08:20:14]     17s  CAT       High-Five Machine doesn't keep tuxedo
+  [2026-11-25 08:20:14]     17s  BUILD     cat_queue -> level 3
+  [2026-11-25 08:20:14]     17s  CAT       High-Five Machine doesn't keep hairless
+  [2026-11-25 08:20:15]     18s  CAT       High-Five Machine doesn't keep eldritch
+  [2026-11-25 08:20:15]     18s  CAT       high five hairless: +2 Behemoth Tusk
+  [2026-11-25 08:20:16]     18s  CAT       High-Five Machine doesn't keep calico
+  [2026-11-25 08:20:16]     19s  CAT       High-Five Machine keeps hairless
+  [2026-11-25 08:20:16]     19s  CAT       High-Five Machine doesn't keep hairless
+  [2026-11-25 08:20:16]     19s  CAT       High-Five Machine keeps calico
+  [2026-11-25 08:20:16]     19s  CAT       High-Five Machine keeps red
+  [2026-11-25 08:22:17]     19s  CAT       High-Five Machine keeps eldritch
+  [2026-11-25 08:22:17]     19s  CAT       High-Five Machine doesn't keep cyclops
+  [2026-11-25 08:22:17]     20s  CAT       High-Five Machine keeps cyclops
+  [2026-11-25 08:22:17]     20s  BUILD     crew -> level 5
+  [2026-11-25 08:22:17]     20s  CAT       High-Five Machine keeps hairless
+  [2026-11-25 08:22:18]     20s  CAT       high five glow: +3 Leaker Gland
+  [2026-11-25 08:22:18]     20s  CAT       high five glow: +3 Chemicals
+  [2026-11-25 08:22:18]     20s  CAT       high five short: +3 Platehide Scute
+  [2026-11-25 08:22:18]     20s  CAT       high five long: +◆9
+  [2026-11-25 08:22:18]     20s  CAT       high five tuxedo: +3 Smokehouse Ash
+  [2026-11-25 08:22:18]     20s  CAT       high five long: +◆10
+  [2026-11-25 08:22:18]     21s  BUILD     crew -> level 6
+  [2026-11-25 08:22:18]     21s  CAT       High-Five Machine doesn't keep radiant
+  [2026-11-25 08:22:18]     21s  CAT       High-Five Machine keeps glow
+  [2026-11-25 08:22:18]     21s  CAT       High-Five Machine doesn't keep eldritch
+  [2026-11-25 08:22:18]     21s  CAT       High-Five Machine keeps radiant
+  [2026-11-25 08:22:18]     21s  CAT       high five tuxedo: +4 Ghost Chili Paste
+  [2026-11-25 08:22:18]     21s  CAT       High-Five Machine doesn't keep cyclops
+  [2026-11-25 08:22:19]     21s  CAT       High-Five Machine keeps long
+  [2026-11-25 08:22:19]     21s  BUILD     crew -> level 7
+  [2026-11-25 08:22:19]     22s  BUILD     crew -> level 8
+  [2026-11-25 08:22:19]     22s  CAT       High-Five Machine doesn't keep hoarder
+  [2026-11-25 08:22:19]     22s  CAT       High-Five Machine keeps tuxedo
+  [2026-11-25 08:24:20]     22s  CAT       High-Five Machine keeps eldritch
+  [2026-11-25 08:24:20]     22s  CAT       High-Five Machine keeps hoarder
+  [2026-11-25 08:24:20]     22s  CAT       high five short: +2 Scrap Metal
+  [2026-11-25 08:24:20]     22s  CAT       High-Five Machine doesn't keep mutant
+  [2026-11-25 08:24:20]     23s  BUILD     crew -> level 9
+  [2026-11-25 08:24:20]     23s  CAT       High-Five Machine doesn't keep long
+  [2026-11-25 08:24:20]     23s  CAT       High-Five Machine doesn't keep hairless
+  [2026-11-25 08:24:21]     23s  CAT       High-Five Machine doesn't keep red
+  [2026-11-25 08:24:21]     23s  CAT       high five mutant: +3 Mutant Bits
+  [2026-11-25 08:24:21]     24s  CAT       High-Five Machine doesn't keep hoarder
+  [2026-11-25 08:24:21]     24s  REFINE    reforge to carousel -> Scavenged Spinner Frame T2 q1 carousel #11
+  [2026-11-25 08:24:21]     24s  REFINE    reforge to accumulator -> Scavenged Squeeze Bottle T1 q1 accumulator #12
+  [2026-11-25 08:24:22]     24s  REFINE    quality up -> Tuned Hand Pump T0 q2 [+15% tank capacity] #4
+  [2026-11-25 08:24:22]     24s  REFINE    quality up -> Mutated Hand Pump T0 q3 [+15% tank capacity, +4% flow] #4
+  [2026-11-25 08:24:22]     24s  CAT       High-Five Machine keeps long
+  [2026-11-25 08:24:22]     25s  CAT       High-Five Machine doesn't keep eldritch
+  [2026-11-25 08:24:22]     25s  REFINE    reforge to heatsink -> Scavenged Heatsink Sleeve T2 q1 heatsink #13
+  [2026-11-25 08:26:23]     25s  CAT       High-Five Machine doesn't keep long
+  [2026-11-25 08:26:23]     25s  CAT       High-Five Machine doesn't keep radiant
+  [2026-11-25 08:26:23]     25s  CAT       high five hairless: +1 Ghost Chili Paste
+  [2026-11-25 08:26:23]     25s  CAT       high five mutant: +3 Mutant Bits
+  [2026-11-25 08:26:23]     25s  CAT       high five long: +◆7
+  [2026-11-25 08:26:23]     25s  CAT       high five long: +3 Drudge Knuckle
+  [2026-11-25 08:26:23]     25s  CAT       high five mutant: +3 Creeper Sinew
+  [2026-11-25 08:26:23]     25s  CAT       high five mutant: +3 Mutant Bits
+  [2026-11-25 08:26:23]     26s  REFINE    forged up to T3 -> Scavenged Radiator Stack T3 q1 heatsink #13
+  [2026-11-25 08:26:23]     26s  CAT       High-Five Machine doesn't keep calico
+  [2026-11-25 08:26:23]     26s  CAT       High-Five Machine keeps radiant
+  [2026-11-25 08:26:23]     26s  CAT       High-Five Machine doesn't keep tuxedo
+  [2026-11-25 08:26:24]     26s  BUILD     cat_queue -> level 4
+  [2026-11-25 08:26:24]     27s  CAT       High-Five Machine keeps tuxedo
+  [2026-11-25 08:26:24]     27s  CAT       High-Five Machine keeps long
+  [2026-11-25 08:26:25]     28s  REFINE    temper -> +1 Scavenged Turbine Coil +1 T3 q1 spool #17
+  [2026-11-25 08:26:26]     28s  CAT       High-Five Machine doesn't keep tuxedo
+  [2026-11-25 08:26:26]     28s  BUILD     crew -> level 10
+  [2026-11-25 08:26:26]     28s  CAT       High-Five Machine doesn't keep long
+  [2026-11-25 08:26:26]     29s  CAT       High-Five Machine keeps eldritch
+  [2026-11-25 08:26:26]     29s  BUILD     cat_queue -> level 5

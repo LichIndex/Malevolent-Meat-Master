@@ -1,0 +1,30 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+balance_lab: 26 jobs, 0 already done
+[1/26] fh_exo_redline|junk_bazaar|601 dead t=1148 threat=38.27 wall=4.4s
+[2/26] fh_exo_flashbang|junk_bazaar|601 dead t=1088 threat=36.27 wall=3.5s
+[3/26] fh_exo_rocket|junk_bazaar|601 dead t=1053 threat=35.09 wall=3.3s
+[4/26] z5_p3_l10|junk_bazaar|601 dead t=829 threat=27.64 wall=1.2s
+[5/26] z5_p4_l15|junk_bazaar|601 dead t=793 threat=26.44 wall=1.0s
+[6/26] z5_p5_l15|junk_bazaar|601 dead t=816 threat=27.20 wall=1.1s
+[7/26] z5_p2_l10_f20|junk_bazaar|601 dead t=882 threat=29.39 wall=1.6s
+[8/26] fh_exo_fireball|sewer_delta|601 dead t=950 threat=31.66 wall=2.1s
+[9/26] fh_exo_door|sewer_delta|601 dead t=946 threat=31.54 wall=2.5s
+[10/26] z5_p4_l10|sewer_delta|601 dead t=1031 threat=34.37 wall=3.6s
+[11/26] z5_p3_l10_f20|sewer_delta|601 dead t=1028 threat=34.28 wall=3.0s
+[12/26] z5_p4_l15_f20|sewer_delta|601 dead t=901 threat=30.02 wall=1.8s
+[13/26] z5_p3_l07|sewer_delta|601 dead t=1073 threat=35.77 wall=3.9s
+[14/26] fh_exo_redline|junk_bazaar|602 dead t=1046 threat=34.86 wall=2.7s
+[15/26] fh_exo_flashbang|junk_bazaar|602 dead t=1023 threat=34.10 wall=2.9s
+[16/26] fh_exo_rocket|junk_bazaar|602 dead t=1103 threat=36.78 wall=3.9s
+[17/26] z5_p3_l10|junk_bazaar|602 dead t=969 threat=32.29 wall=2.5s
+[18/26] z5_p4_l15|junk_bazaar|602 dead t=773 threat=25.75 wall=0.8s
+[19/26] z5_p5_l15|junk_bazaar|602 dead t=981 threat=32.71 wall=2.7s
+[20/26] z5_p2_l10_f20|junk_bazaar|602 dead t=913 threat=30.44 wall=1.6s
+[21/26] fh_exo_fireball|sewer_delta|602 dead t=1012 threat=33.74 wall=2.7s
+[22/26] fh_exo_door|sewer_delta|602 dead t=963 threat=32.11 wall=2.7s
+[23/26] z5_p4_l10|sewer_delta|602 dead t=1053 threat=35.09 wall=3.8s
+[24/26] z5_p3_l10_f20|sewer_delta|602 dead t=952 threat=31.74 wall=2.6s
+[25/26] z5_p4_l15_f20|sewer_delta|602 dead t=910 threat=30.35 wall=2.0s
+[26/26] z5_p3_l07|sewer_delta|602 dead t=1037 threat=34.57 wall=3.6s
+balance_lab: finished 26 runs in 68.0 s

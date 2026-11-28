@@ -1,0 +1,17 @@
+=== Malevolent Meat Master v0.9.98 · debug log · 2026-11-26 12:37:37 ===
+[12:37:37.677] SESSION  start: log /home/claude/mmm2/logs/mmm_2026-11-26_12-37-37_v0.9.98.log
+               build: v0.9.98, Godot 4.7.2-stable (official), run from Godot (/home/claude/mmm2/) (debug build: every script error is logged)
+               system: Linux 24.04, Intel(R) Xeon(R) Processor @ 2.10GHz (2 threads), 8023 MB RAM, locale en
+               graphics: llvmpipe (LLVM 20.1.2, 256 bits) / Mesa, gl_compatibility 4.5 (Core Profile) Mesa 25.2.8-0ubuntu0.24.04.4
+               screen: (2560, 1440) at ? Hz, scale 1.00; window (1280, 720) (windowed)
+               settings: volume 80%, windowed, window 0x0, fire LIVE ULTRA, shake on, numbers on, fps on, vsync on (window: off), frame limit none
+               balance: as shipped
+               save: /root/.local/share/MalevolentMeatMaster_v0998/
+[12:37:37.681] SAVE     loaded /root/.local/share/MalevolentMeatMaster_v0998/meatmaster_v0998_save.json: slot 1, 0 runs, best threat 0, 0 Sprinkles, 7 parts, 7 still plots, crew 0, 0 kills
+[12:37:37.682] AWAY     16m49s since the last session
+[12:37:37.682] AWAY     Sprinkles 0 (sales +0 since last), meat raw 0 / sauced 0 / smoker 0 / counter 0, scrap 0, bits 0, chem 0, stash 7, crew []
+[12:37:37.684] SAVE     new game
+[12:37:38.022] WINDOW   (1920, 1080) (windowed)
+[12:37:39.257] WINDOW   (2560, 1440) (windowed)
+[12:37:40.784] WINDOW   (1280, 720) (windowed)
+[12:37:41.369] SESSION  end (the game closed) after 4s: 0 errors, 0 warnings

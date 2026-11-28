@@ -1,0 +1,67 @@
+{
+ "rules": "With even bosses and three landings a mutator, the 36 builds on six seeds average 37.0 (37.1 before). One build's flights spread 3.4 levels from seed to seed (5.5 before). Every build kills the first boss, and the bosses at 25, 30, 35 and 40 are each within 3 to 6 times of one another (they were up to 100,000 times apart).",
+ "table": "Bottom: Bandolier Thermite 29.4, Boiler Room Hooch 30.1, Last Call Rad 33.0, Hot Plate Thermite 33.0. Top: Hot Plate Napalm 51.6, Oven Mitts Rad 44.1, Oven Mitts Lard 41.7, Deep Fryer Lard 40.2. Nutcracker Thermite is 34.9 (it was 30.1) and Bandolier Napalm 39.2 (34.9): those two were the draw.",
+ "bando": "Still the weakest: 29.4, stopping before the second boss on every seed. Bandolier Napalm, with the same set, holds 39.2, so the set is not what is wrong with it; its kit is. Molotov Mix 30% on the set adds 0.7 to Thermite and 3.3 to Napalm.",
+ "bando_opts": [
+  {
+   "id": "kit",
+   "label": "Search for a better kit for it (second fuel, lanes, keystone, exotic) and put the best in the Showroom; I report what changed",
+   "desc": "",
+   "rec": true
+  },
+  {
+   "id": "mix",
+   "label": "Add Molotov Mix 30% to the set as well",
+   "desc": "",
+   "rec": false
+  },
+  {
+   "id": "leave",
+   "label": "Leave it: some builds are weak",
+   "desc": "",
+   "rec": false
+  }
+ ],
+ "frenzy": "Still nothing. Its three builds hold 41.9 with it, 43.2 with a plain T5 nozzle in its place, and 42.9 with a streak that never drains. The keystone is a nozzle with a narrower cone than the Bloom it replaces (82 degrees against 104), and the streak does not pay for that.",
+ "frenzy_opts": [
+  {
+   "id": "rework",
+   "label": "Rework it until it measures about +2.5 on its builds, the middle of the keystones: a wider cone and a streak that holds; I report the numbers before it ships",
+   "desc": "",
+   "rec": true
+  },
+  {
+   "id": "leave",
+   "label": "Leave it",
+   "desc": "",
+   "rec": false
+  },
+  {
+   "id": "move",
+   "label": "Leave it weak, and move its three builds to another keystone",
+   "desc": "",
+   "rec": false
+  }
+ ],
+ "jelly": "On Hot Plate Napalm it is worth 21.8 levels: 29.1 without it, 50.9 with. On two other Napalm builds it is 2.5 and 3.3 better than the exotic they wear now; on three more it changed nothing at all. Hot Plate Napalm holds 51.6 and the next best build 44.1.",
+ "jelly_opts": [
+  {
+   "id": "leave",
+   "label": "Leave it: one build may be the best by a mile",
+   "desc": "In v0.9.67's survey you left the top builds alone.",
+   "rec": true
+  },
+  {
+   "id": "level",
+   "label": "Bring it down until Hot Plate Napalm is level with the next best, flown before it ships",
+   "desc": "",
+   "rec": false
+  },
+  {
+   "id": "half",
+   "label": "Half way: Hot Plate Napalm at about 48",
+   "desc": "",
+   "rec": false
+  }
+ ]
+}

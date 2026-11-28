@@ -1,0 +1,109 @@
+=== Malevolent Meat Master v0.9.99 · career log · dumped 2026-11-27 16:10:39 ===
+save: /tmp/tmp.jHlk45xxyT/MalevolentMeatMaster_v0999/test_save.json
+journal: /tmp/tmp.jHlk45xxyT/MalevolentMeatMaster_v0999/test_save.json.career.jsonl (45 entries, 2026-11-27 16:10:35 to 2026-11-27 16:10:39)
+
+CAREER
+  play time 4s (counted from v0.7.2 on); 0 sessions in the journal
+  runs 0: 0 extracted, 0 died; 0 kills; best threat 12; longest run 0s
+  Sprinkles 1,985,264 now; 64 from sales (12 cuts sold), 0 from cats (2 high fives), 0 from the shoggoth
+
+MILESTONES (play time · run · date)
+  threat 5                                 2s · run 0    · 2026-11-27 16:10:38
+  threat 10                                2s · run 0    · 2026-11-27 16:10:38
+  first T2 part                            2s · run 0    · 2026-11-27 16:10:38
+  first set piece                          2s · run 0    · 2026-11-27 16:10:38
+  The Junk Bazaar opened                   2s · run 0    · 2026-11-27 16:10:38
+  Rust Flats opened                        2s · run 0    · 2026-11-27 16:10:38
+  crew of 1                                2s · run 0    · 2026-11-27 16:10:38
+  crew of 2                                2s · run 0    · 2026-11-27 16:10:38
+  crew of 3                                3s · run 0    · 2026-11-27 16:10:39
+
+RUNS (0 in the journal)
+  none yet
+
+BY HOUR OF PLAY
+  hour  runs  extracted best threat kills    named mats  Sprinkles    peak DPS    
+
+CREW TRIPS (1 in the journal)
+  11-27 16:10  outskirts    T3    480m  clean     0 of  1215 kills (odds 96%), 0 parts, 0 cuts  Tinder
+  1 clean of 1, 0 kills
+
+THE SAVE NOW
+  kit: peak DPS 103, flow 8.0/s, cone 24.0°, range 360, heat cap 100, cooling 25.0/s, 1 tank; power 25 (fire time 75%, fuel 88%, mix x0.73, reach x0.72, set and effects x1.00)
+  holds about: Smokehouse Outskirts 6.0, The Junk Bazaar 6.0, Rust Flats 6.0
+    line:    Scavenged Garden Hose T0 q1 #1
+    nozzle:  Scavenged Rusty Bell T0 q1 #2
+    chassis: Scavenged Strap Frame T0 q1 #3
+    pump:    Scavenged Hand Pump T0 q1 #4
+    igniter: Scavenged Spark Plug T0 q1 #5
+    filter:  Scavenged Sock Filter T0 q1 #6
+    shroud:  Scavenged Duct-Tape Grip T0 q1 #7
+    tank 1:  Rendered Lard (capacity 120, regen 5.0/s)
+    armor:   armor_none
+  stash: 15 parts (T0 8, T1 3, T2 4; Scavenged 11, Tuned 4); 1 set pieces, 0 keystones, 0 locked; by slot { "line": 4, "nozzle": 2, "chassis": 2, "pump": 2, "igniter": 2, "filter": 1, "shroud": 2 }
+  money and stock: 1,985,264 Sprinkles, scrap 845, bits 857, chem 900; meat raw 36, sauced 0, smoker 0, counter 0
+  stills: Rendered Lard L1 tank L0
+  upgrades: shed 5, crew 2, cat_queue 1, five_machine 1
+  blueprints: stills ["fuel_lard", "fuel_napalm", "fuel_thermite", "fuel_ion", "fuel_hooch", "fuel_rad", "fuel_fryer"]; set pieces 0; lanes 21
+  crew: Tinder (long, home): 1 trips, 0 kills; kit long, glutton, training 2
+  crew: Flicker (short, home): 0 trips, 0 kills; kit short, sprinter, training 2
+  crew: Whiskers (long, home): 0 trips, 0 kills; kit long, glutton, training 2
+  loadouts saved: 0; destination outskirts
+
+ECONOMY (the ledger: earned and spent since v0.8.0, by source and by sink)
+  resource               earned        spent          now     capped  spent%  from / to
+  Sprinkles                  64       14,800    1,985,264          0  23125%  from meat sales 100%
+                                                                              to   crew hire 70%, building: five_machine 20%, building: crew 7%, lures 2%, building: cat_queue 1%, crafting 0%
+  Scrap Metal                 0           55          845          0   5500%  from 
+                                                                              to   building: five_machine 73%, building: crew 22%, building: cat_queue 5%
+  Mutant Bits                 0           43          857          0   4300%  from 
+                                                                              to   building: five_machine 47%, building: crew 42%, crafting 12%
+  mut_hulk                    2            0            0          0      0%  from cats 100%
+  mut_skitter                 5            0            0          0      0%  from cats 100%
+
+TIMELINE (every journal entry)
+  [2026-11-27 16:10:35]      0s  SAVE      new game
+  [2026-11-27 16:10:36]      0s  HUB       the LOADOUT tab opens
+  [2026-11-27 16:10:36]      0s  HUB       the CRAFT tab opens
+  [2026-11-27 16:10:36]      0s  HUB       the REFINE tab opens
+  [2026-11-27 16:10:36]      0s  HUB       the PRODUCTION tab opens
+  [2026-11-27 16:10:36]      0s  HUB       the MAP tab opens
+  [2026-11-27 16:10:36]      0s  HUB       the CREW tab opens
+  [2026-11-27 16:10:36]      0s  HUB       the SHOWROOM tab opens
+  [2026-11-27 16:10:36]      0s  HUB       the AUTOMATION tab opens
+  [2026-11-27 16:10:37]      1s  EIGHTBALL hired the Magic 8-Ball
+  [2026-11-27 16:10:38]      2s  CREW      hired Tinder (long, id 1) for 300; crew 1
+  [2026-11-27 16:10:38]      2s  MILESTONE threat 5 (2s of play, run 0)
+  [2026-11-27 16:10:38]      2s  MILESTONE threat 10 (2s of play, run 0)
+  [2026-11-27 16:10:38]      2s  MILESTONE first T2 part (2s of play, run 0)
+  [2026-11-27 16:10:38]      2s  MILESTONE first set piece (2s of play, run 0)
+  [2026-11-27 16:10:38]      2s  MILESTONE The Junk Bazaar opened (2s of play, run 0)
+  [2026-11-27 16:10:38]      2s  MILESTONE Rust Flats opened (2s of play, run 0)
+  [2026-11-27 16:10:38]      2s  MILESTONE crew of 1 (2s of play, run 0)
+  [2026-11-27 16:10:38]      2s  CREW      hired Flicker (short, id 2) for 2000; crew 2
+  [2026-11-27 16:10:38]      2s  MILESTONE crew of 2 (2s of play, run 0)
+  [2026-11-27 16:10:38]      2s  BUILD     five_machine -> level 1
+  [2026-11-27 16:10:38]      2s  CAT       High-Five Machine keeps hoarder
+  [2026-11-27 16:10:38]      2s  CAT       High-Five Machine keeps long
+  [2026-11-27 16:10:38]      2s  CAT       High-Five Machine keeps red
+  [2026-11-27 16:10:38]      2s  CAT       High-Five Machine keeps short
+  [2026-11-27 16:10:38]      2s  CAT       high five hairless: +2 Behemoth Tusk
+  [2026-11-27 16:10:38]      2s  CAT       High-Five Machine keeps eldritch
+  [2026-11-27 16:10:38]      2s  CAT       High-Five Machine doesn't keep red
+  [2026-11-27 16:10:38]      2s  CAT       High-Five Machine doesn't keep short
+  [2026-11-27 16:10:38]      2s  CAT       high five mutant: +5 Creeper Sinew
+  [2026-11-27 16:10:39]      2s  CAT       High-Five Machine keeps calico
+  [2026-11-27 16:10:39]      2s  BUILD     crew -> level 1
+  [2026-11-27 16:10:39]      2s  CREW      Tinder sent: outskirts T3 for 480m; holds 6.0, odds 96%, ~1215 kills (long, glutton, training 1)
+  [2026-11-27 16:10:39]      2s  CREW      Tinder back from outskirts T3 (480m, recalled): clean, 0 of 1215 planned kills (odds were 96%): 0 kills
+  [2026-11-27 16:10:39]      2s  CREW      Tinder recalled
+  [2026-11-27 16:10:39]      2s  BUILD     cat_queue -> level 1
+  [2026-11-27 16:10:39]      3s  CAT       High-Five Machine doesn't keep hoarder
+  [2026-11-27 16:10:39]      3s  CAT       High-Five Machine keeps hoarder
+  [2026-11-27 16:10:39]      3s  CAT       High-Five Machine keeps tuxedo
+  [2026-11-27 16:10:39]      3s  BUILD     crew -> level 2
+  [2026-11-27 16:10:39]      3s  CRAFT     Scavenged Garden Hose T0 q1 #15 for ◆60 + 5 BITS
+  [2026-11-27 16:10:39]      3s  CAT       High-Five Machine keeps mutant
+  [2026-11-27 16:10:39]      3s  CAT       High-Five Machine keeps red
+  [2026-11-27 16:10:39]      3s  CREW      hired Whiskers (long, id 3) for 8000; crew 3
+  [2026-11-27 16:10:39]      3s  MILESTONE crew of 3 (4s of play, run 0)

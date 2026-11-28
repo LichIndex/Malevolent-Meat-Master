@@ -1,0 +1,30 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+balance_lab: 26 jobs, 0 already done
+[1/26] br_slip_near100_brawl20|junk_bazaar|601 dead t=1095 threat=36.51 wall=4.2s
+[2/26] br_slip_near100_brawl10|junk_bazaar|601 dead t=1004 threat=33.47 wall=3.5s
+[3/26] br_slip_near220_brawl10|sewer_delta|601 dead t=957 threat=31.89 wall=3.3s
+[4/26] br_slip_near100_brawl20|rust_flats|601 dead t=1018 threat=33.92 wall=4.1s
+[5/26] br_slip_near100_brawl10|rust_flats|601 dead t=996 threat=33.20 wall=4.5s
+[6/26] br_slip_near220_brawl10|junk_bazaar|602 dead t=1098 threat=36.60 wall=4.3s
+[7/26] br_slip_near100_brawl20|sewer_delta|602 dead t=1044 threat=34.79 wall=4.0s
+[8/26] br_slip_near100_brawl10|sewer_delta|602 dead t=976 threat=32.52 wall=3.7s
+[9/26] br_slip_near220_brawl10|rust_flats|602 dead t=967 threat=32.24 wall=3.6s
+[10/26] br_slip_near100_brawl20|junk_bazaar|603 dead t=1050 threat=35.01 wall=3.9s
+[11/26] br_slip_near100_brawl10|junk_bazaar|603 dead t=974 threat=32.47 wall=3.1s
+[12/26] br_slip_near220_brawl10|sewer_delta|603 dead t=971 threat=32.38 wall=3.2s
+[13/26] br_slip_near100_brawl20|rust_flats|603 dead t=828 threat=27.59 wall=1.9s
+[14/26] br_slip_near100_brawl10|rust_flats|603 dead t=955 threat=31.83 wall=3.2s
+[15/26] br_slip_near220_brawl10|junk_bazaar|604 dead t=1075 threat=35.84 wall=4.0s
+[16/26] br_slip_near100_brawl20|sewer_delta|604 dead t=1052 threat=35.06 wall=3.9s
+[17/26] br_slip_near100_brawl10|sewer_delta|604 dead t=965 threat=32.15 wall=3.2s
+[18/26] br_slip_near220_brawl10|rust_flats|604 dead t=1006 threat=33.54 wall=3.8s
+[19/26] wl_big_feed|junk_bazaar|601 dead t=988 threat=32.93 wall=3.2s
+[20/26] wl_mid_feed|junk_bazaar|601 dead t=895 threat=29.82 wall=2.4s
+[21/26] wl_big_feed|sewer_delta|601 dead t=975 threat=32.51 wall=2.7s
+[22/26] wl_mid_feed|sewer_delta|601 dead t=953 threat=31.77 wall=2.9s
+[23/26] wl_big_feed|junk_bazaar|602 dead t=1058 threat=35.27 wall=3.9s
+[24/26] wl_mid_feed|junk_bazaar|602 dead t=895 threat=29.84 wall=2.4s
+[25/26] wl_big_feed|sewer_delta|602 dead t=1232 threat=41.07 wall=5.2s
+[26/26] wl_mid_feed|sewer_delta|602 dead t=1001 threat=33.37 wall=3.4s
+balance_lab: finished 26 runs in 92.1 s

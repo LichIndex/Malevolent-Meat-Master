@@ -1,0 +1,6 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+balance_lab: 2 jobs, 0 already done
+[1/2] dbg_banked_anvil_chassis|junk_bazaar|601 dead t=930 threat=30.99 wall=1.9s
+[2/2] dbg_none_no_anvil|junk_bazaar|601 dead t=1017 threat=33.90 wall=2.4s
+balance_lab: finished 2 runs in 4.4 s

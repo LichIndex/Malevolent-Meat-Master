@@ -1,0 +1,30 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+balance_lab: 26 jobs, 0 already done
+[1/26] fh_redline_blow06|junk_bazaar|601 dead t=1050 threat=34.99 wall=2.8s
+[2/26] z8_cool2_no_2|junk_bazaar|601 dead t=989 threat=32.96 wall=2.8s
+[3/26] fh_redline_blow10|sewer_delta|601 dead t=1047 threat=34.90 wall=3.0s
+[4/26] z8_cool2|sewer_delta|601 dead t=1077 threat=35.89 wall=4.4s
+[5/26] z8_cool2_no_five|sewer_delta|601 dead t=992 threat=33.06 wall=3.4s
+[6/26] fh_redline_blow06|rust_flats|601 dead t=868 threat=28.92 wall=1.6s
+[7/26] fh_redline_blow10|junk_bazaar|602 dead t=1033 threat=34.44 wall=2.6s
+[8/26] z8_cool2|junk_bazaar|602 dead t=1043 threat=34.76 wall=3.6s
+[9/26] z8_cool2_no_five|junk_bazaar|602 dead t=998 threat=33.27 wall=3.3s
+[10/26] fh_redline_blow06|sewer_delta|602 dead t=1022 threat=34.06 wall=2.9s
+[11/26] z8_cool2_no_2|sewer_delta|602 dead t=1010 threat=33.66 wall=3.4s
+[12/26] fh_redline_blow10|rust_flats|602 dead t=870 threat=29.01 wall=1.7s
+[13/26] z8_cool2|rust_flats|602 dead t=816 threat=27.21 wall=1.4s
+[14/26] fh_redline_blow06|junk_bazaar|603 dead t=1095 threat=36.52 wall=3.4s
+[15/26] z8_cool2_no_2|junk_bazaar|603 dead t=1021 threat=34.04 wall=3.2s
+[16/26] fh_redline_blow10|sewer_delta|603 dead t=1081 threat=36.05 wall=3.7s
+[17/26] z8_cool2|sewer_delta|603 dead t=1056 threat=35.20 wall=4.3s
+[18/26] z8_cool2_no_five|sewer_delta|603 dead t=944 threat=31.47 wall=3.3s
+[19/26] fh_redline_blow06|rust_flats|603 dead t=872 threat=29.08 wall=1.7s
+[20/26] fh_redline_blow10|junk_bazaar|604 dead t=1072 threat=35.73 wall=2.8s
+[21/26] z8_cool2|junk_bazaar|604 dead t=1063 threat=35.44 wall=3.7s
+[22/26] z8_cool2_no_five|junk_bazaar|604 dead t=1026 threat=34.20 wall=3.4s
+[23/26] fh_redline_blow06|sewer_delta|604 dead t=1074 threat=35.79 wall=3.2s
+[24/26] z8_cool2_no_2|sewer_delta|604 dead t=989 threat=32.98 wall=3.1s
+[25/26] fh_redline_blow10|rust_flats|604 dead t=889 threat=29.63 wall=1.8s
+[26/26] z8_cool2|rust_flats|604 dead t=855 threat=28.49 wall=1.9s
+balance_lab: finished 26 runs in 76.7 s

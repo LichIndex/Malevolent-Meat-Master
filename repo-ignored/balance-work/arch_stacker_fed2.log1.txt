@@ -1,0 +1,16 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+balance_lab: 12 jobs, 0 already done
+[1/12] both_no_pour|junk_bazaar|601 dead t=1113 threat=37.10 wall=4.4s
+[2/12] first_fed|junk_bazaar|601 dead t=928 threat=30.94 wall=2.6s
+[3/12] fast_fed|junk_bazaar|601 dead t=933 threat=31.09 wall=2.7s
+[4/12] both_no_pour|sewer_delta|601 dead t=1095 threat=36.49 wall=4.5s
+[5/12] first_fed|sewer_delta|601 dead t=856 threat=28.54 wall=2.4s
+[6/12] fast_fed|sewer_delta|601 dead t=864 threat=28.79 wall=2.3s
+[7/12] both_no_pour|junk_bazaar|602 dead t=1061 threat=35.37 wall=3.8s
+[8/12] first_fed|junk_bazaar|602 dead t=954 threat=31.81 wall=2.9s
+[9/12] fast_fed|junk_bazaar|602 dead t=979 threat=32.63 wall=3.1s
+[10/12] both_no_pour|sewer_delta|602 dead t=1063 threat=35.42 wall=4.0s
+[11/12] first_fed|sewer_delta|602 dead t=873 threat=29.12 wall=2.5s
+[12/12] fast_fed|sewer_delta|602 dead t=889 threat=29.64 wall=2.7s
+balance_lab: finished 12 runs in 38.1 s

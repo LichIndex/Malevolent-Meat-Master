@@ -1,0 +1,36 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+balance_lab: 32 jobs, 0 already done
+[1/32] fl_alt4_twice|junk_bazaar|601 dead t=1093 threat=36.44 wall=2.1s
+[2/32] fl_beh_primed|junk_bazaar|601 dead t=1019 threat=33.95 wall=1.7s
+[3/32] fl_beh_cull|junk_bazaar|601 dead t=1019 threat=33.95 wall=1.7s
+[4/32] fl_beh_marked|junk_bazaar|601 dead t=1023 threat=34.11 wall=1.7s
+[5/32] ch_kill30|junk_bazaar|601 dead t=967 threat=32.25 wall=1.9s
+[6/32] ch_beh_primed|junk_bazaar|601 dead t=930 threat=30.99 wall=1.7s
+[7/32] ch_beh_marked|junk_bazaar|601 dead t=933 threat=31.09 wall=1.7s
+[8/32] ch_beh_opportunist|junk_bazaar|601 dead t=930 threat=30.99 wall=1.7s
+[9/32] fl_alt4_twice|sewer_delta|601 dead t=1071 threat=35.70 wall=2.0s
+[10/32] fl_beh_primed|sewer_delta|601 dead t=940 threat=31.34 wall=1.4s
+[11/32] fl_beh_cull|sewer_delta|601 dead t=940 threat=31.34 wall=1.4s
+[12/32] fl_beh_marked|sewer_delta|601 dead t=934 threat=31.14 wall=1.4s
+[13/32] ch_kill30|sewer_delta|601 dead t=871 threat=29.02 wall=1.5s
+[14/32] ch_beh_primed|sewer_delta|601 dead t=855 threat=28.48 wall=1.4s
+[15/32] ch_beh_marked|sewer_delta|601 dead t=883 threat=29.44 wall=1.7s
+[16/32] ch_beh_opportunist|sewer_delta|601 dead t=855 threat=28.48 wall=1.4s
+[17/32] fl_alt4_twice|junk_bazaar|602 dead t=1051 threat=35.04 wall=1.6s
+[18/32] fl_beh_primed|junk_bazaar|602 dead t=1014 threat=33.80 wall=1.7s
+[19/32] fl_beh_cull|junk_bazaar|602 dead t=1014 threat=33.80 wall=1.7s
+[20/32] fl_beh_marked|junk_bazaar|602 dead t=1024 threat=34.14 wall=1.8s
+[21/32] ch_kill30|junk_bazaar|602 dead t=1006 threat=33.55 wall=2.1s
+[22/32] ch_beh_primed|junk_bazaar|602 dead t=937 threat=31.22 wall=1.6s
+[23/32] ch_beh_marked|junk_bazaar|602 dead t=943 threat=31.44 wall=1.7s
+[24/32] ch_beh_opportunist|junk_bazaar|602 dead t=937 threat=31.22 wall=1.7s
+[25/32] fl_alt4_twice|sewer_delta|602 dead t=1038 threat=34.60 wall=1.8s
+[26/32] fl_beh_primed|sewer_delta|602 dead t=955 threat=31.83 wall=1.6s
+[27/32] fl_beh_cull|sewer_delta|602 dead t=955 threat=31.82 wall=1.6s
+[28/32] fl_beh_marked|sewer_delta|602 dead t=1010 threat=33.65 wall=2.0s
+[29/32] ch_kill30|sewer_delta|602 dead t=940 threat=31.33 wall=2.0s
+[30/32] ch_beh_primed|sewer_delta|602 dead t=864 threat=28.79 wall=1.5s
+[31/32] ch_beh_marked|sewer_delta|602 dead t=918 threat=30.60 wall=1.8s
+[32/32] ch_beh_opportunist|sewer_delta|602 dead t=864 threat=28.79 wall=1.4s
+balance_lab: finished 32 runs in 54.2 s

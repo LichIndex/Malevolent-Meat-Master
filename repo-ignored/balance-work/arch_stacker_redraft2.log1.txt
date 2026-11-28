@@ -1,0 +1,34 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+balance_lab: 30 jobs, 0 already done
+[1/30] clarified|junk_bazaar|601 dead t=1114 threat=37.13 wall=6.5s
+[2/30] pump_splash4|junk_bazaar|601 dead t=1024 threat=34.15 wall=5.6s
+[3/30] none|sewer_delta|601 dead t=1058 threat=35.27 wall=6.8s
+[4/30] pump_splash2|sewer_delta|601 dead t=1058 threat=35.26 wall=7.0s
+[5/30] pump_deep2|sewer_delta|601 dead t=1106 threat=36.86 wall=6.9s
+[6/30] clarified|rust_flats|601 dead t=893 threat=29.75 wall=3.8s
+[7/30] pump_splash4|rust_flats|601 dead t=850 threat=28.33 wall=3.3s
+[8/30] none|junk_bazaar|602 dead t=1017 threat=33.89 wall=5.4s
+[9/30] pump_splash2|junk_bazaar|602 dead t=1025 threat=34.17 wall=5.5s
+[10/30] pump_deep2|junk_bazaar|602 dead t=1054 threat=35.12 wall=5.7s
+[11/30] clarified|sewer_delta|602 dead t=1052 threat=35.08 wall=5.9s
+[12/30] pump_splash4|sewer_delta|602 dead t=1041 threat=34.70 wall=6.1s
+[13/30] none|rust_flats|602 dead t=851 threat=28.38 wall=3.3s
+[14/30] pump_splash2|rust_flats|602 dead t=854 threat=28.47 wall=3.1s
+[15/30] pump_deep2|rust_flats|602 dead t=855 threat=28.52 wall=3.2s
+[16/30] clarified|junk_bazaar|603 dead t=1071 threat=35.70 wall=6.3s
+[17/30] pump_splash4|junk_bazaar|603 dead t=1028 threat=34.27 wall=5.7s
+[18/30] none|sewer_delta|603 dead t=1051 threat=35.03 wall=6.2s
+[19/30] pump_splash2|sewer_delta|603 dead t=1051 threat=35.05 wall=6.4s
+[20/30] pump_deep2|sewer_delta|603 dead t=1034 threat=34.48 wall=6.2s
+[21/30] clarified|rust_flats|603 dead t=879 threat=29.30 wall=3.5s
+[22/30] pump_splash4|rust_flats|603 dead t=845 threat=28.17 wall=2.9s
+[23/30] none|junk_bazaar|604 dead t=1034 threat=34.45 wall=5.7s
+[24/30] pump_splash2|junk_bazaar|604 dead t=1051 threat=35.05 wall=6.0s
+[25/30] pump_deep2|junk_bazaar|604 dead t=1065 threat=35.49 wall=6.0s
+[26/30] clarified|sewer_delta|604 dead t=1056 threat=35.21 wall=6.2s
+[27/30] pump_splash4|sewer_delta|604 dead t=1044 threat=34.79 wall=6.5s
+[28/30] none|rust_flats|604 dead t=850 threat=28.35 wall=3.5s
+[29/30] pump_splash2|rust_flats|604 dead t=849 threat=28.29 wall=3.3s
+[30/30] pump_deep2|rust_flats|604 dead t=891 threat=29.69 wall=3.8s
+balance_lab: finished 30 runs in 156.8 s

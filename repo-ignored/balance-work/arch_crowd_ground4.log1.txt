@@ -1,0 +1,36 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+balance_lab: 32 jobs, 0 already done
+[1/32] br_slip_brawl35|junk_bazaar|601 dead t=1152 threat=38.40 wall=5.1s
+[2/32] br_slip_brawl35|sewer_delta|601 dead t=1144 threat=38.15 wall=5.0s
+[3/32] br_slip_brawl35|rust_flats|601 dead t=1023 threat=34.11 wall=3.4s
+[4/32] br_slip_brawl35|junk_bazaar|602 dead t=1147 threat=38.22 wall=4.5s
+[5/32] br_slip_brawl35|sewer_delta|602 dead t=1121 threat=37.36 wall=4.8s
+[6/32] br_slip_brawl35|rust_flats|602 dead t=947 threat=31.56 wall=3.3s
+[7/32] br_slip_brawl35|junk_bazaar|603 dead t=1135 threat=37.83 wall=4.7s
+[8/32] br_slip_brawl35|sewer_delta|603 dead t=1118 threat=37.26 wall=4.8s
+[9/32] br_slip_brawl35|rust_flats|603 dead t=980 threat=32.66 wall=3.5s
+[10/32] br_slip_brawl35|junk_bazaar|604 dead t=1131 threat=37.69 wall=5.0s
+[11/32] br_slip_brawl35|sewer_delta|604 dead t=1124 threat=37.45 wall=4.7s
+[12/32] br_slip_brawl35|rust_flats|604 dead t=1076 threat=35.88 wall=4.1s
+[13/32] br20_no_3|junk_bazaar|601 dead t=954 threat=31.80 wall=3.1s
+[14/32] br20_no_five|junk_bazaar|601 dead t=950 threat=31.67 wall=2.6s
+[15/32] br20_no_exo|junk_bazaar|601 dead t=999 threat=33.29 wall=2.4s
+[16/32] wa_mid_never|junk_bazaar|601 dead t=994 threat=33.13 wall=3.5s
+[17/32] wa_mid|junk_bazaar|601 dead t=868 threat=28.93 wall=1.7s
+[18/32] br20_no_3|sewer_delta|601 dead t=943 threat=31.42 wall=3.2s
+[19/32] br20_no_five|sewer_delta|601 dead t=949 threat=31.64 wall=3.1s
+[20/32] br20_no_exo|sewer_delta|601 dead t=935 threat=31.18 wall=2.3s
+[21/32] wa_mid_never|sewer_delta|601 dead t=1127 threat=37.57 wall=5.0s
+[22/32] wa_mid|sewer_delta|601 dead t=938 threat=31.28 wall=2.1s
+[23/32] br20_no_3|junk_bazaar|602 dead t=964 threat=32.12 wall=3.2s
+[24/32] br20_no_five|junk_bazaar|602 dead t=964 threat=32.13 wall=2.8s
+[25/32] br20_no_exo|junk_bazaar|602 dead t=1020 threat=33.99 wall=2.5s
+[26/32] wa_mid_never|junk_bazaar|602 dead t=1103 threat=36.76 wall=4.6s
+[27/32] wa_mid|junk_bazaar|602 dead t=866 threat=28.86 wall=1.9s
+[28/32] br20_no_3|sewer_delta|602 dead t=944 threat=31.46 wall=3.3s
+[29/32] br20_no_five|sewer_delta|602 dead t=968 threat=32.27 wall=3.3s
+[30/32] br20_no_exo|sewer_delta|602 dead t=1000 threat=33.33 wall=3.0s
+[31/32] wa_mid_never|sewer_delta|602 dead t=1115 threat=37.18 wall=4.7s
+[32/32] wa_mid|sewer_delta|602 dead t=946 threat=31.53 wall=2.2s
+balance_lab: finished 32 runs in 114.0 s

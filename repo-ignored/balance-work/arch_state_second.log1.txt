@@ -1,0 +1,44 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+balance_lab: 40 jobs, 0 already done
+[1/40] fh_2_hot_fuel60|junk_bazaar|601 dead t=996 threat=33.19 wall=2.4s
+[2/40] fh_2_floor50|junk_bazaar|601 dead t=972 threat=32.39 wall=2.2s
+[3/40] fh_v2|junk_bazaar|601 dead t=994 threat=33.13 wall=2.5s
+[4/40] fh_v2_heat3_no_4|junk_bazaar|601 dead t=965 threat=32.16 wall=1.9s
+[5/40] fh_v2_heat3_no_five|junk_bazaar|601 dead t=922 threat=30.73 wall=1.6s
+[6/40] fl_kit|junk_bazaar|601 dead t=732 threat=24.41 wall=0.7s
+[7/40] z_kit|junk_bazaar|601 dead t=1020 threat=34.01 wall=3.3s
+[8/40] z_slow_hold12|junk_bazaar|601 dead t=1042 threat=34.73 wall=3.4s
+[9/40] z_slow_vent|junk_bazaar|601 dead t=1028 threat=34.28 wall=3.4s
+[10/40] z_slow_five100|junk_bazaar|601 dead t=1021 threat=34.03 wall=3.2s
+[11/40] fh_2_hot_fuel60|sewer_delta|601 dead t=937 threat=31.23 wall=2.0s
+[12/40] fh_2_floor50|sewer_delta|601 dead t=918 threat=30.61 wall=1.9s
+[13/40] fh_v2|sewer_delta|601 dead t=937 threat=31.23 wall=1.9s
+[14/40] fh_v2_heat3_no_4|sewer_delta|601 dead t=916 threat=30.54 wall=1.8s
+[15/40] fh_v2_heat3_no_five|sewer_delta|601 dead t=841 threat=28.03 wall=1.4s
+[16/40] fl_kit|sewer_delta|601 dead t=694 threat=23.15 wall=0.5s
+[17/40] z_kit|sewer_delta|601 dead t=1092 threat=36.41 wall=4.5s
+[18/40] z_slow_hold12|sewer_delta|601 dead t=1099 threat=36.64 wall=4.6s
+[19/40] z_slow_vent|sewer_delta|601 dead t=1099 threat=36.64 wall=4.7s
+[20/40] z_slow_five100|sewer_delta|601 dead t=1085 threat=36.15 wall=4.4s
+[21/40] fh_2_hot_fuel60|junk_bazaar|602 dead t=993 threat=33.12 wall=2.0s
+[22/40] fh_2_floor50|junk_bazaar|602 dead t=994 threat=33.14 wall=2.0s
+[23/40] fh_v2|junk_bazaar|602 dead t=1002 threat=33.41 wall=2.1s
+[24/40] fh_v2_heat3_no_4|junk_bazaar|602 dead t=953 threat=31.78 wall=1.7s
+[25/40] fh_v2_heat3_no_five|junk_bazaar|602 dead t=913 threat=30.43 wall=1.4s
+[26/40] fl_kit|junk_bazaar|602 dead t=759 threat=25.31 wall=0.7s
+[27/40] z_kit|junk_bazaar|602 dead t=1009 threat=33.63 wall=3.3s
+[28/40] z_slow_hold12|junk_bazaar|602 dead t=1026 threat=34.19 wall=3.4s
+[29/40] z_slow_vent|junk_bazaar|602 dead t=1020 threat=34.00 wall=3.3s
+[30/40] z_slow_five100|junk_bazaar|602 dead t=1021 threat=34.03 wall=3.2s
+[31/40] fh_2_hot_fuel60|sewer_delta|602 dead t=964 threat=32.14 wall=2.2s
+[32/40] fh_2_floor50|sewer_delta|602 dead t=949 threat=31.64 wall=2.1s
+[33/40] fh_v2|sewer_delta|602 dead t=964 threat=32.14 wall=2.2s
+[34/40] fh_v2_heat3_no_4|sewer_delta|602 dead t=899 threat=29.98 wall=1.9s
+[35/40] fh_v2_heat3_no_five|sewer_delta|602 dead t=835 threat=27.84 wall=1.5s
+[36/40] fl_kit|sewer_delta|602 dead t=713 threat=23.77 wall=0.7s
+[37/40] z_kit|sewer_delta|602 dead t=1070 threat=35.65 wall=4.4s
+[38/40] z_slow_hold12|sewer_delta|602 dead t=1075 threat=35.82 wall=4.6s
+[39/40] z_slow_vent|sewer_delta|602 dead t=1075 threat=35.82 wall=4.5s
+[40/40] z_slow_five100|sewer_delta|602 dead t=1038 threat=34.61 wall=3.9s
+balance_lab: finished 40 runs in 103.8 s

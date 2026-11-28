@@ -1,0 +1,40 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+balance_lab: 36 jobs, 0 already done
+[1/36] deep_fryer_lard|flesh_farms|601 dead t=1034 threat=34.46 wall=5.0s
+[2/36] grease_thermite|outskirts|601 dead t=948 threat=31.59 wall=3.0s
+[3/36] oven_mitts_rad|rust_flats|601 dead t=1179 threat=39.31 wall=7.9s
+[4/36] whole_hog_thermite|flesh_farms|601 dead t=881 threat=29.38 wall=2.6s
+[5/36] meltdown_ion|reactor_row|601 dead t=1043 threat=34.77 wall=3.9s
+[6/36] nutcracker_thermite|tank_graveyard|601 dead t=964 threat=32.14 wall=2.8s
+[7/36] tesla_ion|glow_crater|601 dead t=997 threat=33.23 wall=3.8s
+[8/36] boiler_room_lard|smelter_pits|601 dead t=901 threat=30.03 wall=3.5s
+[9/36] hellmouth_napalm|junk_bazaar|601 dead t=946 threat=31.53 wall=3.8s
+[10/36] hot_plate_thermite|smelter_pits|601 dead t=919 threat=30.62 wall=3.3s
+[11/36] freezer_napalm|static_fields|601 dead t=948 threat=31.58 wall=5.2s
+[12/36] glacier_thermite|sewer_delta|601 dead t=919 threat=30.64 wall=3.2s
+[13/36] slow_cooker_thermite|fungal_bog|601 dead t=943 threat=31.44 wall=4.1s
+[14/36] bandolier_thermite|scrap_mountain|601 dead t=973 threat=32.42 wall=4.1s
+[15/36] last_call_rad|drive_in|601 dead t=961 threat=32.02 wall=4.8s
+[16/36] moonshine_run_rad|drive_in|601 dead t=1012 threat=33.75 wall=11.9s
+[17/36] potluck_hooch|bloat_marsh|601 dead t=946 threat=31.54 wall=10.8s
+[18/36] test_kitchen_rad|food_court|601 dead t=1039 threat=34.62 wall=9.9s
+[19/36] deep_fryer_lard|flesh_farms|602 dead t=1035 threat=34.51 wall=5.4s
+[20/36] grease_thermite|outskirts|602 dead t=1010 threat=33.66 wall=4.2s
+[21/36] oven_mitts_rad|rust_flats|602 dead t=1146 threat=38.20 wall=6.9s
+[22/36] whole_hog_thermite|flesh_farms|602 dead t=903 threat=30.09 wall=2.7s
+[23/36] meltdown_ion|reactor_row|602 dead t=1008 threat=33.60 wall=3.1s
+[24/36] nutcracker_thermite|tank_graveyard|602 dead t=1020 threat=34.01 wall=3.3s
+[25/36] tesla_ion|glow_crater|602 dead t=1013 threat=33.76 wall=3.8s
+[26/36] boiler_room_lard|smelter_pits|602 dead t=935 threat=31.16 wall=3.5s
+[27/36] hellmouth_napalm|junk_bazaar|602 dead t=975 threat=32.50 wall=3.9s
+[28/36] hot_plate_thermite|smelter_pits|602 dead t=932 threat=31.06 wall=3.2s
+[29/36] freezer_napalm|static_fields|602 dead t=1010 threat=33.66 wall=5.9s
+[30/36] glacier_thermite|sewer_delta|602 dead t=953 threat=31.77 wall=3.5s
+[31/36] slow_cooker_thermite|fungal_bog|602 dead t=962 threat=32.07 wall=4.8s
+[32/36] bandolier_thermite|scrap_mountain|602 dead t=943 threat=31.43 wall=3.2s
+[33/36] last_call_rad|drive_in|602 dead t=957 threat=31.90 wall=3.6s
+[34/36] moonshine_run_rad|drive_in|602 dead t=1035 threat=34.49 wall=8.7s
+[35/36] potluck_hooch|bloat_marsh|602 dead t=968 threat=32.26 wall=10.1s
+[36/36] test_kitchen_rad|food_court|602 dead t=1035 threat=34.49 wall=8.4s
+balance_lab: finished 36 runs in 183.9 s

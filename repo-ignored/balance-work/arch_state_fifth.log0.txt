@@ -1,0 +1,36 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+balance_lab: 32 jobs, 0 already done
+[1/32] z4_p3_l10_kit|junk_bazaar|601 dead t=829 threat=27.64 wall=1.1s
+[2/32] z4_p3_l10_no_3|junk_bazaar|601 dead t=738 threat=24.61 wall=0.7s
+[3/32] z4_p4_l15_kit|junk_bazaar|601 dead t=798 threat=26.59 wall=1.0s
+[4/32] z4_p4_l15_no_3|junk_bazaar|601 dead t=743 threat=24.76 wall=0.9s
+[5/32] z4_p5_l20_kit|junk_bazaar|601 dead t=793 threat=26.44 wall=1.1s
+[6/32] z4_p5_l20_no_3|junk_bazaar|601 dead t=740 threat=24.66 wall=0.7s
+[7/32] z4_p4_l10_kit|junk_bazaar|601 dead t=893 threat=29.76 wall=1.8s
+[8/32] z4_p4_l10_no_3|junk_bazaar|601 dead t=794 threat=26.46 wall=1.0s
+[9/32] z4_p3_l10_kit|sewer_delta|601 dead t=794 threat=26.47 wall=1.0s
+[10/32] z4_p3_l10_no_3|sewer_delta|601 dead t=742 threat=24.72 wall=0.7s
+[11/32] z4_p4_l15_kit|sewer_delta|601 dead t=783 threat=26.09 wall=1.0s
+[12/32] z4_p4_l15_no_3|sewer_delta|601 dead t=711 threat=23.70 wall=0.6s
+[13/32] z4_p5_l20_kit|sewer_delta|601 dead t=726 threat=24.20 wall=0.7s
+[14/32] z4_p5_l20_no_3|sewer_delta|601 dead t=708 threat=23.60 wall=0.6s
+[15/32] z4_p4_l10_kit|sewer_delta|601 dead t=932 threat=31.06 wall=2.2s
+[16/32] z4_p4_l10_no_3|sewer_delta|601 dead t=747 threat=24.89 wall=0.9s
+[17/32] z4_p3_l10_kit|junk_bazaar|602 dead t=868 threat=28.94 wall=1.7s
+[18/32] z4_p3_l10_no_3|junk_bazaar|602 dead t=761 threat=25.36 wall=0.8s
+[19/32] z4_p4_l15_kit|junk_bazaar|602 dead t=861 threat=28.70 wall=1.5s
+[20/32] z4_p4_l15_no_3|junk_bazaar|602 dead t=762 threat=25.41 wall=0.8s
+[21/32] z4_p5_l20_kit|junk_bazaar|602 dead t=782 threat=26.06 wall=0.9s
+[22/32] z4_p5_l20_no_3|junk_bazaar|602 dead t=759 threat=25.31 wall=0.8s
+[23/32] z4_p4_l10_kit|junk_bazaar|602 dead t=898 threat=29.94 wall=1.8s
+[24/32] z4_p4_l10_no_3|junk_bazaar|602 dead t=767 threat=25.58 wall=0.8s
+[25/32] z4_p3_l10_kit|sewer_delta|602 dead t=811 threat=27.04 wall=1.2s
+[26/32] z4_p3_l10_no_3|sewer_delta|602 dead t=741 threat=24.71 wall=0.7s
+[27/32] z4_p4_l15_kit|sewer_delta|602 dead t=763 threat=25.43 wall=0.8s
+[28/32] z4_p4_l15_no_3|sewer_delta|602 dead t=720 threat=24.02 wall=0.6s
+[29/32] z4_p5_l20_kit|sewer_delta|602 dead t=746 threat=24.86 wall=0.7s
+[30/32] z4_p5_l20_no_3|sewer_delta|602 dead t=720 threat=24.02 wall=0.7s
+[31/32] z4_p4_l10_kit|sewer_delta|602 dead t=943 threat=31.44 wall=2.2s
+[32/32] z4_p4_l10_no_3|sewer_delta|602 dead t=749 threat=24.96 wall=0.8s
+balance_lab: finished 32 runs in 33.2 s

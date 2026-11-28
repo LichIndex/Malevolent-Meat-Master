@@ -1,0 +1,482 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Under Performers Survey</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;800&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f3ede4; --surface:#fffaf3; --surface-2:#f8f1e7; --ink:#1f1a15; --ink-2:#5a4f46; --ink-3:#85786c;
+  --line:#e1d6c8; --line-2:#cfc1b0; --accent:#b8421a; --accent-ink:#ffffff; --accent-soft:#f9e2d5;
+  --rec:#2c6e45; --rec-soft:#dfefe4; --warn:#8a5a00; --warn-soft:#f7ebcf;
+  --shadow:0 1px 0 rgba(60,40,20,.06),0 2px 10px rgba(60,40,20,.05);
+  color-scheme:light; box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme:dark){
+  :root{
+    --bg:#14100d; --surface:#1e1814; --surface-2:#251e19; --ink:#f2e9de; --ink-2:#c4b6a7; --ink-3:#8f8173;
+    --line:#342a23; --line-2:#4a3d33; --accent:#ff7b40; --accent-ink:#1a0e07; --accent-soft:#3b2216;
+    --rec:#7fd39c; --rec-soft:#1c2e22; --warn:#f0c060; --warn-soft:#352a12;
+    --shadow:none; color-scheme:dark;
+  }
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "IBM Plex Sans",system-ui,sans-serif}
+[hidden]{display:none!important}
+.wrap{max-width:820px;margin:0 auto;padding:0 max(16px,env(safe-area-inset-right,0px)) 96px max(16px,env(safe-area-inset-left,0px))}
+header.top{padding:36px 0 18px}
+.kicker{font:600 12px/1.3 "IBM Plex Sans",sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--accent)}
+h1{font:800 44px/1 "Big Shoulders Display",sans-serif;letter-spacing:.01em;margin:10px 0 12px;text-transform:uppercase;text-wrap:balance}
+.lede{color:var(--ink-2);margin:0 0 10px;max-width:64ch}
+.howto{display:flex;flex-wrap:wrap;gap:6px 18px;color:var(--ink-3);font-size:13px;margin-top:12px}
+.howto b{color:var(--ink-2);font-weight:600}
+.bar{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);border-bottom:1px solid var(--line);margin:0 calc(-1 * max(16px,env(safe-area-inset-left,0px)));padding:10px max(16px,env(safe-area-inset-left,0px)) 8px}
+.bar-row{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.prog{flex:1 1 200px;min-width:160px}
+.prog-txt{font-size:13px;color:var(--ink-2);display:flex;justify-content:space-between;gap:8px}
+.prog-txt b{color:var(--ink);font-weight:600}
+.track{height:6px;border-radius:3px;background:var(--line);margin-top:5px;overflow:hidden}
+.fill{height:100%;width:0;background:var(--accent);border-radius:3px;transition:width .25s}
+.status{font-size:12px;color:var(--ink-3);display:flex;align-items:center;gap:6px}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--ink-3);flex:0 0 auto}
+.status[data-s="saved"] .dot{background:var(--rec)}
+.status[data-s="pending"] .dot{background:var(--warn)}
+.status[data-s="error"] .dot,.status[data-s="local"] .dot{background:var(--accent)}
+.btn{font:600 13px/1 "IBM Plex Sans",sans-serif;border:1px solid var(--line-2);background:var(--surface);color:var(--ink);border-radius:8px;padding:8px 12px;cursor:pointer;min-height:36px}
+.btn:hover{border-color:var(--ink-3)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.btn:focus-visible,.chip:focus-visible,.opt input:focus-visible+.ob{outline:2px solid var(--accent);outline-offset:2px}
+.chips{display:flex;gap:6px;overflow-x:auto;margin-top:8px;padding-bottom:2px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:0 0 auto;font:500 12px/1 "IBM Plex Sans",sans-serif;border:1px solid var(--line);background:var(--surface);color:var(--ink-2);border-radius:999px;padding:7px 10px;cursor:pointer;white-space:nowrap}
+.chip b{font-weight:600;color:var(--ink)}
+.chip.done{border-color:var(--rec);color:var(--rec)}
+.chip.done b{color:var(--rec)}
+section.sec{margin-top:40px}
+.sec-head{display:flex;align-items:baseline;gap:12px;border-bottom:2px solid var(--ink);padding-bottom:6px}
+.sec-letter{font:800 30px/1 "Big Shoulders Display",sans-serif;color:var(--accent)}
+.sec-head h2{font:800 28px/1.05 "Big Shoulders Display",sans-serif;text-transform:uppercase;margin:0;letter-spacing:.01em}
+.sec-intro{color:var(--ink-2);margin:12px 0 0;max-width:68ch}
+.sec-intro p{margin:0 0 8px}
+.today{margin-top:12px;border-left:3px solid var(--warn);background:var(--warn-soft);padding:10px 12px;border-radius:0 8px 8px 0;font-size:13.5px;color:var(--ink)}
+.today b{display:block;font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--warn);margin-bottom:4px}
+.today ul{margin:0;padding-left:18px}
+.today li{margin:2px 0}
+.q{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:16px 16px 14px;margin-top:14px;box-shadow:var(--shadow);scroll-margin-top:120px}
+.q.answered{border-color:var(--line-2)}
+.qh{display:flex;gap:10px;align-items:baseline}
+.qid{font:600 12px/1 "IBM Plex Sans",sans-serif;color:var(--ink-3);min-width:26px}
+.q h3{margin:0;font-size:16px;line-height:1.35;font-weight:600}
+.q .ctx{margin:6px 0 0 36px;color:var(--ink-2);font-size:14px}
+.q .multi{display:inline-block;margin-left:6px;font-size:11px;font-weight:600;color:var(--ink-3);text-transform:uppercase;letter-spacing:.06em}
+.check{margin-left:auto;font-size:12px;color:var(--rec);font-weight:600;white-space:nowrap;visibility:hidden}
+.q.answered .check{visibility:visible}
+.body{margin-left:36px}
+.opts{display:grid;gap:8px;margin-top:12px}
+.opt{display:block;position:relative;cursor:pointer}
+.opt input{position:absolute;opacity:0;width:1px;height:1px}
+.ob{display:block;border:1px solid var(--line);border-radius:10px;padding:10px 12px 10px 38px;background:var(--surface-2);transition:border-color .12s,background .12s;position:relative}
+.ob::before{content:"";position:absolute;left:12px;top:13px;width:16px;height:16px;border:2px solid var(--line-2);border-radius:50%;background:var(--surface)}
+.opt.many .ob::before{border-radius:4px}
+.opt:hover .ob{border-color:var(--ink-3)}
+.opt input:checked+.ob{border-color:var(--accent);background:var(--accent-soft)}
+.opt input:checked+.ob::before{border-color:var(--accent);background:var(--accent);box-shadow:inset 0 0 0 3px var(--surface)}
+.opt.many input:checked+.ob::before{box-shadow:none;background:var(--accent) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3.5 8.5l3 3 6-7' fill='none' stroke='white' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/12px no-repeat}
+.ol{font-weight:600;display:inline}
+.rec{display:inline-block;margin-left:8px;font:600 10.5px/1 "IBM Plex Sans",sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--rec);background:var(--rec-soft);border-radius:4px;padding:4px 6px;vertical-align:2px}
+.od{display:block;color:var(--ink-2);font-size:13.5px;margin-top:3px}
+.tools{display:flex;gap:14px;margin-top:8px}
+.link{font-size:12px;color:var(--ink-3);background:none;border:0;padding:6px 0;cursor:pointer;text-decoration:underline;text-underline-offset:2px}
+.note-wrap{margin-top:8px}
+.note{width:100%;min-height:38px;resize:vertical;font:14px/1.45 "IBM Plex Sans",sans-serif;color:var(--ink);background:var(--surface);border:1px dashed var(--line-2);border-radius:8px;padding:8px 10px}
+.note:focus{outline:none;border-style:solid;border-color:var(--accent)}
+.note::placeholder{color:var(--ink-3)}
+.end{margin-top:40px;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:18px 16px;box-shadow:var(--shadow)}
+.end h2{font:800 26px/1 "Big Shoulders Display",sans-serif;text-transform:uppercase;margin:0 0 8px}
+.end p{margin:0 0 12px;color:var(--ink-2)}
+.end .row{display:flex;gap:8px;flex-wrap:wrap}
+.sent{margin-top:12px;color:var(--rec);font-weight:600;display:none}
+.sent.on{display:block}
+dialog{border:1px solid var(--line-2);border-radius:12px;background:var(--surface);color:var(--ink);max-width:min(680px,calc(100vw - 32px));width:100%;padding:16px}
+dialog::backdrop{background:rgba(0,0,0,.45)}
+dialog textarea{width:100%;height:50vh;font:12.5px/1.45 ui-monospace,Menlo,monospace;background:var(--surface-2);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:10px}
+@media (max-width:560px){
+  h1{font-size:34px}
+  .q .ctx,.body{margin-left:0}
+  .q{padding:14px 12px 12px}
+}
+</style></head><body>
+<div class="wrap">
+  <header class="top">
+    <div class="kicker">Malevolent Meat Master · after v0.9.66 · the channel lab</div>
+    <h1>Fixing the builds that fall behind</h1>
+    <p class="lede">The damage audit and the channel lab are in the project (damage-audit-v0965, damage-channels-v0966). This survey turns what they found into fixes: which builds, what kind of fix each gets, and how big. Nothing is changed until you answer. I size every fix in the lab afterwards.</p>
+    <div class="howto">
+      <span><b>Pick one</b> per question (many let you pick several)</span>
+      <span><b>Recommended</b> options are marked</span>
+      <span><b>Take the recommendation</b> fills a question in one tap</span>
+      <span><b>Notes</b> anywhere</span>
+      <span><b>Saves</b> as you go</span>
+    </div>
+  </header>
+  <div class="bar" id="bar">
+    <div class="bar-row">
+      <div class="prog">
+        <div class="prog-txt"><span><b id="pc">0</b> of <b id="pt">0</b> answered</span><span class="status" id="status" data-s="local"><span class="dot"></span><span id="st">Loading…</span></span></div>
+        <div class="track"><div class="fill" id="pf"></div></div>
+      </div>
+      <button class="btn" id="next" type="button">Next unanswered</button>
+      <button class="btn" id="savenow" type="button" hidden>Save now</button>
+    </div>
+    <nav class="chips" id="chips" aria-label="Sections"></nav>
+  </div>
+  <main id="main"></main>
+  <div class="end" id="end">
+    <h2>Done?</h2>
+    <p>Press the button, then say "done" in the chat. Claude reads your answers from here and builds the new rewards from them.</p>
+    <div class="row">
+      <button class="btn primary" id="done" type="button">I'm done: send my answers</button>
+      <button class="btn" id="recall" type="button">Take every recommendation I left blank</button>
+      <button class="btn" id="copy" type="button">Copy answers as text</button>
+    </div>
+    <div class="sent" id="sent">Sent. Say "done" in the chat and Claude will pick them up.</div>
+  </div>
+</div>
+<dialog id="dlg">
+  <p style="margin:0 0 8px">Your answers as text. Copy them and paste them into the chat.</p>
+  <textarea id="dlgt" readonly></textarea>
+  <div style="display:flex;justify-content:flex-end;margin-top:10px"><button class="btn" id="dlgc" type="button">Close</button></div>
+</dialog>
+<script>
+(function(){
+"use strict";
+function o(id,label,desc,rec){return {id:id,label:label,desc:desc||"",rec:!!rec};}
+
+
+var SECTIONS = [
+{id:"A",title:"Which builds, and how far",chip:"Scope",
+ intro:["The channel lab flew all 36 finished Showroom builds with bosses on. They hold 22.9 to 37.0 threat; the middle of the field is about 31.5. How far a build gets follows how many bosses it kills almost exactly, so most fixes below are about the boss a build cannot get past."],
+ today:["Three builds kill no boss at all and die to the first one they meet: Bandolier Thermite (22.9), Oven Mitts Rad (24.8), Oven Mitts Lard (25.0).",
+  "Last Call Rad holds 26.0. Its set adds no damage by design: it pays in what comes home.",
+  "The four Tesla and Meltdown builds (the Lancer sets) hold 27.5 to 28.8. Lancers are meant to pick apart big targets, and they kill 1.5 of the 2 to 2.5 bosses they meet.",
+  "Three more sit under 29: Potluck Hooch (28.1), Hot Plate Thermite (28.5), Glacier Thermite (28.7).",
+  "Two seeds a build, so about 1 threat either way is noise."],
+ qs:[
+ {id:"A1",t:"Which builds count as significant under performers?",many:true,ctx:"Pick every group you want fixed now.",
+  opts:[
+   o("first_boss","The three that die to their first boss","Bandolier Thermite, Oven Mitts Rad, Oven Mitts Lard.",true),
+   o("lancers","The four Lancer set builds","Tesla Ion, Tesla Hooch, Meltdown Ion, Meltdown Hooch.",true),
+   o("last_call","Last Call Rad","See section E first: it may be working as designed."),
+   o("under29","The other three under 29","Potluck Hooch, Hot Plate Thermite, Glacier Thermite. These are within noise of the builds just above them.")]},
+ {id:"A2",t:"Where should a fixed build land?",ctx:"With bosses on. The best build holds 37.0.",
+  opts:[
+   o("middle","The middle of the field: about 31 to 32","",true),
+   o("floor","Just off the bottom: about 30","Smaller changes; they stay the weakest, by less."),
+   o("upper","The upper third: about 33 to 34")]},
+ {id:"A3",t:"What do I change to fix a build?",ctx:"A set change moves every build that wears the set, and anything you build yourself with it. A kit change only moves that one Showroom build.",
+  opts:[
+   o("both","The set when both of its builds are weak; the build's own kit when only one is","Tesla, Meltdown and Oven Mitts are weak in both builds. Bandolier is weak in one of two.",true),
+   o("set","Always the set"),
+   o("kit","Always the build's kit (fuels, lanes, keystone)","The sets stay as they are.")]}
+ ]},
+{id:"B",title:"Bosses, since they decide it",chip:"Bosses",
+ intro:["Bosses take about 7% of a build's damage and decide where its run ends. With bosses off, the same builds spread from 26 to 57 threat; with them on, 23 to 37. This section is about the rule itself, not about any one build."],
+ today:["A boss comes every 5 threat levels. It has 14 times an elite's pools, and since v0.9.63 half of the waves' new toughness on top.",
+  "It bites on the same clock as everything else: one heart every 1.5 s at most. While it stands at the truck the waves keep coming.",
+  "Doubling a build's main channel is worth about 1.5 threat levels on average, and 5 to 10 for a build stuck under a boss."],
+ qs:[
+ {id:"B1",t:"Should the fixes aim at bosses in particular?",
+  opts:[
+   o("boss","Yes: give weak builds what they lack against one big target","The fix is something that works on a boss (and elites), so the build gets through, without making it stronger against the waves it already handles.",true),
+   o("general","No: raise their damage overall","Simpler. It also makes them stronger against waves, where some are already fine."),
+   o("mixed","Whichever the build's channel suits, case by case")]},
+ {id:"B2",t:"Is the boss wall itself right?",ctx:"Separate from fixing weak builds. Any change here moves all 36.",
+  opts:[
+   o("keep","Leave bosses as they are for now","Fix the weak builds first, then look again.",true),
+   o("softer","Bosses should be less of a wall","I would measure two or three ways (smaller pools at depth, a lull in the waves while a boss stands at the truck) and bring them to you."),
+   o("harder","Bosses should stay the wall, and the strongest builds should feel it more")]}
+ ]},
+{id:"C",title:"Oven Mitts",chip:"Oven Mitts",
+ intro:["Both Oven Mitts builds hold about 25 with bosses and never die without them. The set is too good against waves and gives nothing against a boss."],
+ today:["3 pieces, COOKED: a mutant carrying 30 or more stacks does no damage when it reaches you. With waves of at most four, almost every mutant arrives carrying 30: about 98% of bites were cancelled. A boss is never cancelled.",
+  "2 pieces heal 1 HP a threat level. 4 pieces, SECOND WIND: once a run a killing hit leaves you at 3 HP.",
+  "Five T5 pieces, Hot Handle: a volley that takes it hits x2 on everything close.",
+  "Oven Mitts Lard burns lard into armor (78% of its damage), where a point of lard takes off 0.28. Doubling its stacks did nothing. Oven Mitts Rad has the biggest tick multiplier of any build (x4.15) and doubling its stacks was worth +9.7."],
+ qs:[
+ {id:"C1",t:"COOKED against the new waves",
+  opts:[
+   o("clock","A cooked mutant is cancelled at most once every few seconds","Still strong, no longer total. I would fit the seconds in the lab.",true),
+   o("scale","The stacks needed grow with threat","30 at the start, more deeper in, so it fades as mutants get tougher."),
+   o("half","A cooked mutant's bite lands every other time"),
+   o("leave","Leave it: bosses already hold the set down")]},
+ {id:"C2",t:"What Oven Mitts gets against a boss",ctx:"Pick one. I size it in the lab to the target from A2.",
+  opts:[
+   o("boss_cooked","COOKED works on a boss in part","A boss carrying enough stacks misses every other turn to bite. The set's own idea, carried to the boss.",true),
+   o("truck","More damage to anything standing at the truck","Fits Hot Handle (close range). Helps against piles too."),
+   o("wind","SECOND WIND comes back each time a boss dies"),
+   o("none","Nothing from the set: fix the two kits instead")]},
+ {id:"C3",t:"Oven Mitts Lard's fuel",ctx:"Its listing names lard and thermite; it mounts one tank, lard.",
+  opts:[
+   o("second","Give the build a second tank of thermite for armor","It keeps its name and gains a way through armor.",true),
+   o("swap","Make thermite its main fuel"),
+   o("leave","Leave the kit: let the set fix carry it")]}
+ ]},
+{id:"D",title:"Bandolier Thermite",chip:"Bandolier",
+ intro:["The weakest build as played (22.9). Its sister, Bandolier Napalm, holds 33.4 on the same set, so this looks like the kit more than the set."],
+ today:["Three tanks: thermite, hooch, ion. Half its damage is burning stacks (all the gun's), half is reactions, mostly Thermal shock. 88% goes into armor.",
+  "It spends 21% of its damage on the one boss it meets and loses. Doubling its stacks was worth +5.3; doubling its reactions +1.0.",
+  "Thermal shock takes 20% of the shields and armor left, at most every 4 s, and at most 4 times what the thermite and ion stacks have left to deal. On a boss that cap is what binds.",
+  "The set: +1 tank mount; swapping gives +50% stack damage for 3 s; a quick second swap costs no time.",
+  "Bandolier Napalm's edge is its exotic, which cancels every other bite from a stuck mutant."],
+ qs:[
+ {id:"D1",t:"How to fix it",
+  opts:[
+   o("kit","Change its kit","Swap hooch for a fuel that stacks on a boss (napalm, as its sister carries), and re-pick its exotic in the lab. The set is untouched.",true),
+   o("shock","Let Thermal shock bite harder on bosses","A higher cap against bosses and elites. This also lifts Bandolier Napalm and anything else running thermite with ion."),
+   o("swap","Make the set's swap bonus bigger or longer","Lifts both Bandolier builds."),
+   o("lab","Try all three in the lab and show me")]}
+ ]},
+{id:"E",title:"The Lancer sets and Last Call",chip:"Lancers",
+ intro:["Lancer is the style for big, shielded and armored targets. Its two sets are the weakest pair against bosses."],
+ today:["Meltdown: +20% against elites and bosses and +20% beyond 300 px (2 pieces); elites and bosses take +25% (3); a mutant carrying 30 or more stacks of one fuel takes +50% (4).",
+  "Tesla Coilworks: +30% against shields (2); breaking a shield stuns 1 s (3); ARC: every hit chains to 6 nearby mutants and chained stacks deal double (4). A boss alone at the truck has nothing near it to chain from.",
+  "Tesla Ion and Meltdown Ion put about half their damage into shields, with the best fuel match of any builds. Doubling their stacks was worth +3.2 each.",
+  "Tesla Hooch and Meltdown Hooch are Flashpoint builds. Doubling Flashpoint was worth +2.1 and +3.1.",
+  "Last Call: an earlier, richer horn; no heat while the truck starts; an encore wave. It adds no damage, on purpose."],
+ qs:[
+ {id:"E1",t:"Meltdown",
+  opts:[
+   o("boss","Raise its elite and boss bonuses","They are the set's point. I fit the size in the lab.",true),
+   o("mass","Make CRITICAL MASS easier to reach or stronger","It needs 30 stacks of one fuel, which a Flashpoint build never has."),
+   o("both","Both, smaller")]},
+ {id:"E2",t:"Tesla Coilworks",
+  opts:[
+   o("arc_self","ARC with nothing to chain to strikes the same mutant again","A boss alone takes the chain itself. The set keeps its character and gains a single-target mode.",true),
+   o("pools","Its shield bonus counts in part against armor too"),
+   o("stun","Breaking a shield does more than stun","Say, the mutant takes more for a few seconds after.")]},
+ {id:"E3",t:"Last Call Rad",ctx:"It holds 26.0. I have not measured what it brings home against the others.",
+  opts:[
+   o("measure","Measure its haul first","If it brings home enough more meat to make up for the threat, it is fine. If not, it comes back in the next survey.",true),
+   o("damage","Give Last Call some damage anyway"),
+   o("leave","Leave it: it is a loot set")]}
+ ]},
+{id:"F",title:"The channels themselves",chip:"Channels",
+ intro:["Three things the channel lab showed that are bigger than any one build. None has to be done now."],
+ today:["Every Flashpoint build has a x3.0 to x4.8 multiplier on each volley. Fourteen of the 24 stack builds have no multiplier on a tick at all.",
+  "No finished build gets stacks from Spreading, and vents, bursts, pools and chains place almost none.",
+  "The sheet's DPS has a 0.36 correlation with threat held. It does not count a set's own damage, an exotic's own, or reactions."],
+ qs:[
+ {id:"F1",t:"Stack builds with no multiplier",
+  opts:[
+   o("later","Note it and leave it for now","The weak-build fixes come first.",true),
+   o("ramp","Look at a way for stacks to ramp on one target","Stoker does a little of this today (+20% at most)."),
+   o("fine","It is fine: stacks scale by count")]},
+ {id:"F2",t:"Spreading and gear-placed stacks that no finished build uses",
+  opts:[
+   o("audit","Find out why first","Whether they are too weak, or the Showroom's builds just never pick them.",true),
+   o("buff","Buff them until builds want them"),
+   o("leave","Leave them")]},
+ {id:"F3",t:"Showing the channels to the player",many:true,
+  opts:[
+   o("summary","The run summary shows how your damage landed","Stacks, Flashpoint, blasts, reactions, the set's own, the exotic's own.",true),
+   o("sheet","Fix the sheet's DPS so it counts more of the build"),
+   o("none","Neither for now")]}
+ ]},
+{id:"G",title:"How I go about it",chip:"Method",
+ qs:[
+ {id:"G1",t:"Sizing each fix",
+  opts:[
+   o("lab","Fit each one in the lab to the target, four seeds, and show you before and after","",true),
+   o("lab_survey","Fit them, then a second survey with the numbers before anything ships"),
+   o("guess","Your best number, ship, adjust later")]},
+ {id:"G2",t:"The builds at the top",ctx:"Hot Plate Napalm holds 57 without bosses (its exotic alone is worth 29 threat there). Bandolier Napalm holds 51. With bosses both hold 33.",
+  opts:[
+   o("leave","Leave the top alone in this pass","",true),
+   o("trim","Trim what makes them outliers without bosses"),
+   o("look","Just report on them")]},
+ {id:"G3",t:"Releases",
+  opts:[
+   o("one","One release with every fix","",true),
+   o("each","A release per set")]},
+ {id:"G4",t:"Anything I have not asked",text:true,ctx:"Builds you think are weak that the lab does not, numbers you have in mind, things that must not change."}
+ ]}
+];
+
+
+var KEY="mmm-fixes0967-survey-v1", DOC="survey/fixes0967";
+var state={answers:{},submitted:false,updated:0};
+var QS=[],COUNTED;
+SECTIONS.forEach(function(s){s.qs.forEach(function(q){q.sec=s.id;QS.push(q);});});
+COUNTED=QS.filter(function(q){return !q.text;});
+function loadLocal(){try{var r=localStorage.getItem(KEY);if(r){var d=JSON.parse(r);if(d&&d.answers)state=d;}}catch(e){}}
+function saveLocal(){try{localStorage.setItem(KEY,JSON.stringify(state));}catch(e){}}
+function ans(id){return state.answers[id]||(state.answers[id]={});}
+function isAnswered(q){var a=state.answers[q.id];if(!a)return false;if(q.text)return !!(a.note&&a.note.trim());if(q.many)return !!(a.picks&&a.picks.length);return !!a.pick;}
+function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e;}
+function takeRec(q){var a=ans(q.id);if(q.many){a.picks=q.opts.filter(function(p){return p.rec;}).map(function(p){return p.id;});}else{var r=q.opts.filter(function(p){return p.rec;})[0];if(r)a.pick=r.id;}}
+
+var noteT={};
+function renderQ(q){
+  var card=el("section","q");card.id="q-"+q.id;
+  var h=el("div","qh");h.appendChild(el("span","qid",q.id));
+  var t=el("h3",null,q.t);if(q.many)t.appendChild(el("span","multi","pick any"));h.appendChild(t);
+  h.appendChild(el("span","check",q.text?"✓ written":"✓ answered"));card.appendChild(h);
+  if(q.ctx)card.appendChild(el("p","ctx",q.ctx));
+  var body=el("div","body");
+  if(!q.text){
+    var opts=el("div","opts");opts.setAttribute("role",q.many?"group":"radiogroup");opts.setAttribute("aria-label",q.t);
+    q.opts.forEach(function(op){
+      var lab=el("label","opt"+(q.many?" many":""));
+      var inp=document.createElement("input");inp.type=q.many?"checkbox":"radio";inp.name="r-"+q.id;inp.value=op.id;
+      inp.addEventListener("change",function(){
+        var a=ans(q.id);
+        if(q.many){var s=(a.picks||[]).slice(),i=s.indexOf(op.id);if(inp.checked&&i<0)s.push(op.id);if(!inp.checked&&i>=0)s.splice(i,1);a.picks=s;}
+        else a.pick=op.id;
+        changed(q);
+      });
+      lab.appendChild(inp);
+      var ob=el("span","ob");ob.appendChild(el("span","ol",op.label));
+      if(op.rec)ob.appendChild(el("span","rec","Recommended"));
+      if(op.desc)ob.appendChild(el("span","od",op.desc));
+      lab.appendChild(ob);opts.appendChild(lab);
+    });
+    body.appendChild(opts);
+    var tools=el("div","tools");
+    var rb=el("button","link",q.many?"Take the recommended ones":"Take the recommendation");rb.type="button";
+    rb.addEventListener("click",function(){takeRec(q);applyQ(q);changed(q);});
+    var cb=el("button","link clear","Clear");cb.type="button";cb.hidden=true;
+    cb.addEventListener("click",function(){var a=ans(q.id);delete a.pick;delete a.picks;applyQ(q);changed(q);});
+    tools.appendChild(rb);tools.appendChild(cb);body.appendChild(tools);
+  }
+  var nw=el("div","note-wrap");var ta=document.createElement("textarea");ta.className="note";ta.rows=q.text?4:1;
+  ta.placeholder=q.text?"Write here…":"Note (optional)";ta.setAttribute("aria-label","Note for "+q.id);
+  ta.addEventListener("input",function(){
+    ans(q.id).note=ta.value;state.updated=Date.now();if(ref)dirty=true;
+    markCard(q);progress();saveLocal();setStatus(ref?"pending":"local",ref?"Unsaved":"Kept in this browser");
+    clearTimeout(noteT[q.id]);noteT[q.id]=setTimeout(function(){changed(q,true);},900);
+  });
+  nw.appendChild(ta);body.appendChild(nw);card.appendChild(body);return card;
+}
+function render(){
+  var main=document.getElementById("main"),chips=document.getElementById("chips");
+  SECTIONS.forEach(function(sec){
+    var s=el("section","sec");s.id="sec-"+sec.id;
+    var hd=el("div","sec-head");hd.appendChild(el("span","sec-letter",sec.id));hd.appendChild(el("h2",null,sec.title));s.appendChild(hd);
+    var it=el("div","sec-intro");(sec.intro||[]).forEach(function(p){it.appendChild(el("p",null,p));});s.appendChild(it);
+    if(sec.today){var td=el("div","today");td.appendChild(el("b",null,"How it works today"));var ul=el("ul");sec.today.forEach(function(x){ul.appendChild(el("li",null,x));});td.appendChild(ul);s.appendChild(td);}
+    sec.qs.forEach(function(q){s.appendChild(renderQ(q));});
+    main.appendChild(s);
+    var ch=el("button","chip");ch.type="button";ch.dataset.sec=sec.id;
+    ch.addEventListener("click",function(){document.getElementById("sec-"+sec.id).scrollIntoView({behavior:"smooth",block:"start"});});
+    chips.appendChild(ch);
+  });
+}
+function markCard(q){
+  var card=document.getElementById("q-"+q.id);if(!card)return;
+  card.classList.toggle("answered",isAnswered(q));
+  var c=card.querySelector(".clear");if(c){var a=state.answers[q.id]||{};c.hidden=!(a.pick||(a.picks&&a.picks.length));}
+}
+function applyQ(q){
+  var a=state.answers[q.id]||{},card=document.getElementById("q-"+q.id);
+  card.querySelectorAll("input").forEach(function(i){i.checked=q.many?(a.picks||[]).indexOf(i.value)>=0:a.pick===i.value;});
+  var ta=card.querySelector("textarea");if(document.activeElement!==ta)ta.value=a.note||"";
+  markCard(q);
+}
+function applyState(){QS.forEach(applyQ);document.getElementById("sent").classList.toggle("on",!!state.submitted);progress();}
+function progress(){
+  var n=COUNTED.filter(isAnswered).length;
+  document.getElementById("pc").textContent=n;document.getElementById("pt").textContent=COUNTED.length;
+  document.getElementById("pf").style.width=(n/COUNTED.length*100)+"%";
+  document.querySelectorAll(".chip").forEach(function(ch){
+    var sec=SECTIONS.filter(function(s){return s.id===ch.dataset.sec;})[0];
+    var qs=sec.qs.filter(function(q){return !q.text;}),k=qs.filter(isAnswered).length;
+    ch.textContent="";ch.appendChild(el("b",null,sec.id+" "));ch.appendChild(document.createTextNode(sec.chip+" · "+k+"/"+qs.length));
+    ch.classList.toggle("done",k===qs.length);
+  });
+}
+
+var ref=null,writing=false,dirty=false,saveT=null,failed=false;
+function setStatus(s,t){var e=document.getElementById("status");e.dataset.s=s;document.getElementById("st").textContent=t;
+  document.getElementById("savenow").hidden=!(ref&&(s==="error"||(s==="pending"&&failed)));}
+function changed(q,quiet){
+  state.updated=Date.now();if(q)markCard(q);progress();saveLocal();
+  if(!ref){setStatus("local","Kept in this browser");return;}
+  dirty=true;setStatus("pending","Unsaved");clearTimeout(saveT);saveT=setTimeout(flush,quiet?0:600);
+}
+function payload(){return {answers:state.answers,submitted:!!state.submitted,updated:state.updated,answered:COUNTED.filter(isAnswered).length,total:COUNTED.length};}
+function flush(){
+  if(!ref||writing||!dirty)return;
+  writing=true;dirty=false;setStatus("pending","Saving…");
+  ref.set(payload()).then(function(){failed=false;setStatus("saved","Saved");})
+   .catch(function(e){failed=true;dirty=true;setStatus("error","Not saved ("+((e&&e.code)||"error")+"). Kept in this browser.");})
+   .then(function(){writing=false;if(dirty&&!failed){clearTimeout(saveT);saveT=setTimeout(flush,600);}});
+}
+function connect(){
+  var c=window.claude;
+  if(!c||typeof c.use!=="function"){setStatus("local","Kept in this browser (not connected)");return;}
+  c.use("db").then(function(db){
+    if(!db){setStatus("local","Kept in this browser (saving unavailable)");return;}
+    ref=db.doc(DOC);setStatus("pending","Connecting…");
+    var loadT=setTimeout(function(){setStatus("error","Can't reach saved answers yet. Kept in this browser.");},10000);
+    var first=true;
+    ref.onSnapshot(function(snap){
+      if(!snap.fromCache)clearTimeout(loadT);
+      if(snap.hasPendingWrites)return;
+      if(snap.exists){
+        var d=snap.data()||{},newer=(d.updated||0)>=(state.updated||0);
+        if(!dirty&&!writing&&newer&&d.answers){state={answers:JSON.parse(JSON.stringify(d.answers)),submitted:!!d.submitted,updated:d.updated||0};saveLocal();applyState();}
+        if(first&&!newer){dirty=true;failed=true;setStatus("pending","This browser has newer answers");}
+        else if(!dirty&&!writing&&!snap.fromCache)setStatus("saved","Saved");
+      }else if(first){
+        if(Object.keys(state.answers).length>0){dirty=true;failed=true;setStatus("pending","Draft in this browser, not saved yet");}
+        else if(!snap.fromCache)setStatus("saved","Ready: answers save as you go");
+      }
+      if(!snap.fromCache)first=false;
+    },function(e){clearTimeout(loadT);setStatus("error","Saving stopped ("+((e&&e.code)||"error")+"). Kept in this browser.");});
+  }).catch(function(){setStatus("local","Kept in this browser (saving unavailable)");});
+}
+function asText(){
+  var L=["Cat high fives survey answers ("+COUNTED.filter(isAnswered).length+"/"+COUNTED.length+")"];
+  SECTIONS.forEach(function(sec){
+    L.push("");L.push(sec.id+". "+sec.title);
+    sec.qs.forEach(function(q){
+      var a=state.answers[q.id]||{},line=q.id+" "+q.t+": ";
+      if(q.text){L.push(line+((a.note||"").trim()||"(blank)"));return;}
+      var ids=q.many?(a.picks||[]):(a.pick?[a.pick]:[]);
+      var labs=ids.map(function(id){var op=q.opts.filter(function(x){return x.id===id;})[0];return op?op.label:id;});
+      line+=labs.length?labs.join("; "):"(blank)";
+      if(a.note&&a.note.trim())line+="  | note: "+a.note.trim();
+      L.push(line);
+    });
+  });
+  return L.join("\n");
+}
+loadLocal();render();applyState();setStatus("local","Kept in this browser");connect();
+document.getElementById("next").addEventListener("click",function(){
+  var q=COUNTED.filter(function(x){return !isAnswered(x);})[0];
+  (q?document.getElementById("q-"+q.id):document.getElementById("end")).scrollIntoView({behavior:"smooth",block:"start"});
+});
+document.getElementById("savenow").addEventListener("click",function(){failed=false;dirty=true;flush();});
+document.getElementById("recall").addEventListener("click",function(){
+  COUNTED.forEach(function(q){if(!isAnswered(q)){takeRec(q);applyQ(q);}});changed(null,true);
+});
+document.getElementById("done").addEventListener("click",function(){
+  state.submitted=true;changed(null,true);
+  var s=document.getElementById("sent");s.classList.add("on");
+  if(!ref)s.textContent="Saved in this browser only. Use \"Copy answers as text\" and paste them into the chat.";
+});
+var dlg=document.getElementById("dlg");
+document.getElementById("copy").addEventListener("click",function(){
+  var txt=asText();
+  var show=function(){document.getElementById("dlgt").value=txt;try{dlg.showModal();}catch(e){dlg.setAttribute("open","");}document.getElementById("dlgt").select();};
+  if(navigator.clipboard&&navigator.clipboard.writeText){
+    navigator.clipboard.writeText(txt).then(function(){var b=document.getElementById("copy");b.textContent="Copied";setTimeout(function(){b.textContent="Copy answers as text";},1600);}).catch(show);
+  }else show();
+});
+document.getElementById("dlgc").addEventListener("click",function(){try{dlg.close();}catch(e){dlg.removeAttribute("open");}});
+})();
+</script>
+</body></html>

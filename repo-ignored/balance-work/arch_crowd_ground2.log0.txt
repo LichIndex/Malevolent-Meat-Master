@@ -1,0 +1,30 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+balance_lab: 26 jobs, 0 already done
+[1/26] hu_rest2_trophy125|junk_bazaar|601 dead t=1074 threat=35.79 wall=3.0s
+[2/26] hu_rest2_trophy125|rust_flats|601 dead t=849 threat=28.32 wall=1.5s
+[3/26] hu_rest2_trophy125|sewer_delta|602 dead t=1039 threat=34.65 wall=3.3s
+[4/26] hu_rest2_trophy125|junk_bazaar|603 dead t=1051 threat=35.02 wall=2.6s
+[5/26] hu_rest2_trophy125|rust_flats|603 dead t=833 threat=27.76 wall=1.3s
+[6/26] hu_rest2_trophy125|sewer_delta|604 dead t=1031 threat=34.36 wall=2.7s
+[7/26] wa_big_killfuel5|junk_bazaar|601 dead t=957 threat=31.89 wall=2.1s
+[8/26] wa_mid_killfuel15|junk_bazaar|601 dead t=895 threat=29.84 wall=1.7s
+[9/26] br_fuel50_near300|junk_bazaar|601 dead t=912 threat=30.41 wall=1.8s
+[10/26] br_fuel50_brawl20|junk_bazaar|601 dead t=941 threat=31.35 wall=2.1s
+[11/26] br_fuel80_brawl50|junk_bazaar|601 dead t=1442 threat=48.06 wall=7.9s
+[12/26] wa_big_killfuel5|sewer_delta|601 dead t=961 threat=32.05 wall=2.2s
+[13/26] wa_mid_killfuel15|sewer_delta|601 dead t=949 threat=31.63 wall=2.2s
+[14/26] br_fuel50_near300|sewer_delta|601 dead t=894 threat=29.80 wall=2.1s
+[15/26] br_fuel50_brawl20|sewer_delta|601 dead t=914 threat=30.47 wall=2.3s
+[16/26] br_fuel80_brawl50|sewer_delta|601 dead t=1425 threat=47.50 wall=8.1s
+[17/26] wa_big_killfuel5|junk_bazaar|602 dead t=1023 threat=34.11 wall=3.0s
+[18/26] wa_mid_killfuel15|junk_bazaar|602 dead t=869 threat=28.98 wall=1.8s
+[19/26] br_fuel50_near300|junk_bazaar|602 dead t=900 threat=29.99 wall=1.8s
+[20/26] br_fuel50_brawl20|junk_bazaar|602 dead t=952 threat=31.75 wall=2.2s
+[21/26] br_fuel80_brawl50|junk_bazaar|602 dead t=1268 threat=42.28 wall=5.6s
+[22/26] wa_big_killfuel5|sewer_delta|602 dead t=1207 threat=40.24 wall=3.9s
+[23/26] wa_mid_killfuel15|sewer_delta|602 dead t=954 threat=31.80 wall=2.3s
+[24/26] br_fuel50_near300|sewer_delta|602 dead t=926 threat=30.87 wall=2.2s
+[25/26] br_fuel50_brawl20|sewer_delta|602 dead t=917 threat=30.55 wall=2.1s
+[26/26] br_fuel80_brawl50|sewer_delta|602 dead t=1292 threat=43.07 wall=6.3s
+balance_lab: finished 26 runs in 78.1 s

@@ -1,0 +1,16 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+balance_lab: 12 jobs, 0 already done
+[1/12] wl_today_rendering|junk_bazaar|601 dead t=916 threat=30.52 wall=2.7s
+[2/12] wl_today_rendering|sewer_delta|601 dead t=853 threat=28.44 wall=2.4s
+[3/12] wl_today_rendering|rust_flats|601 dead t=891 threat=29.71 wall=2.9s
+[4/12] wl_today_rendering|junk_bazaar|602 dead t=952 threat=31.75 wall=3.5s
+[5/12] wl_today_rendering|sewer_delta|602 dead t=858 threat=28.59 wall=2.6s
+[6/12] wl_today_rendering|rust_flats|602 dead t=841 threat=28.03 wall=2.3s
+[7/12] wl_today_rendering|junk_bazaar|603 dead t=942 threat=31.41 wall=3.2s
+[8/12] wl_today_rendering|sewer_delta|603 dead t=837 threat=27.89 wall=2.4s
+[9/12] wl_today_rendering|rust_flats|603 dead t=814 threat=27.14 wall=2.1s
+[10/12] wl_today_rendering|junk_bazaar|604 dead t=967 threat=32.23 wall=3.6s
+[11/12] wl_today_rendering|sewer_delta|604 dead t=881 threat=29.36 wall=2.7s
+[12/12] wl_today_rendering|rust_flats|604 dead t=852 threat=28.41 wall=2.6s
+balance_lab: finished 12 runs in 33.4 s

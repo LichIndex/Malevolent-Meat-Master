@@ -1,0 +1,40 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+balance_lab: 36 jobs, 0 already done
+[1/36] de_kick_floor0|junk_bazaar|601 dead t=1312 threat=43.72 wall=6.2s
+[2/36] de_kick_floor3|junk_bazaar|601 dead t=1131 threat=37.70 wall=3.6s
+[3/36] hu_kick_floor3|junk_bazaar|601 dead t=1010 threat=33.66 wall=2.5s
+[4/36] fl_kick_floor0|junk_bazaar|601 dead t=1075 threat=35.83 wall=2.9s
+[5/36] fl_kick_floor5|junk_bazaar|601 dead t=1059 threat=35.29 wall=2.6s
+[6/36] de_kick_floor2|sewer_delta|601 dead t=1113 threat=37.11 wall=3.5s
+[7/36] de_kick_floor5|sewer_delta|601 dead t=1098 threat=36.60 wall=3.3s
+[8/36] hu_kick_floor5|sewer_delta|601 dead t=982 threat=32.72 wall=2.8s
+[9/36] fl_kick_floor3|sewer_delta|601 dead t=973 threat=32.42 wall=2.3s
+[10/36] de_kick_floor0|junk_bazaar|602 dead t=1147 threat=38.22 wall=5.0s
+[11/36] de_kick_floor3|junk_bazaar|602 dead t=1026 threat=34.19 wall=3.1s
+[12/36] hu_kick_floor3|junk_bazaar|602 dead t=1012 threat=33.74 wall=3.1s
+[13/36] fl_kick_floor0|junk_bazaar|602 dead t=1055 threat=35.18 wall=2.8s
+[14/36] fl_kick_floor5|junk_bazaar|602 dead t=1037 threat=34.58 wall=3.4s
+[15/36] de_kick_floor2|sewer_delta|602 dead t=1101 threat=36.69 wall=3.5s
+[16/36] de_kick_floor5|sewer_delta|602 dead t=1082 threat=36.05 wall=3.5s
+[17/36] hu_kick_floor5|sewer_delta|602 dead t=1003 threat=33.44 wall=3.5s
+[18/36] fl_kick_floor3|sewer_delta|602 dead t=991 threat=33.04 wall=2.6s
+[19/36] de_kick_floor0|junk_bazaar|603 dead t=1278 threat=42.59 wall=6.6s
+[20/36] de_kick_floor3|junk_bazaar|603 dead t=1051 threat=35.03 wall=3.6s
+[21/36] hu_kick_floor3|junk_bazaar|603 dead t=1040 threat=34.67 wall=3.2s
+[22/36] fl_kick_floor0|junk_bazaar|603 dead t=1082 threat=36.07 wall=4.0s
+[23/36] fl_kick_floor5|junk_bazaar|603 dead t=1012 threat=33.73 wall=2.4s
+[24/36] de_kick_floor2|sewer_delta|603 dead t=1091 threat=36.37 wall=3.4s
+[25/36] de_kick_floor5|sewer_delta|603 dead t=1076 threat=35.86 wall=3.1s
+[26/36] hu_kick_floor5|sewer_delta|603 dead t=988 threat=32.92 wall=3.0s
+[27/36] fl_kick_floor3|sewer_delta|603 dead t=938 threat=31.27 wall=2.0s
+[28/36] de_kick_floor0|junk_bazaar|604 dead t=1104 threat=36.80 wall=3.7s
+[29/36] de_kick_floor3|junk_bazaar|604 dead t=1078 threat=35.92 wall=3.6s
+[30/36] hu_kick_floor3|junk_bazaar|604 dead t=1025 threat=34.18 wall=2.5s
+[31/36] fl_kick_floor0|junk_bazaar|604 dead t=1079 threat=35.97 wall=3.3s
+[32/36] fl_kick_floor5|junk_bazaar|604 dead t=1028 threat=34.27 wall=2.6s
+[33/36] de_kick_floor2|sewer_delta|604 dead t=1080 threat=36.00 wall=3.9s
+[34/36] de_kick_floor5|sewer_delta|604 dead t=1070 threat=35.68 wall=2.9s
+[35/36] hu_kick_floor5|sewer_delta|604 dead t=975 threat=32.51 wall=2.6s
+[36/36] fl_kick_floor3|sewer_delta|604 dead t=958 threat=31.92 wall=2.4s
+balance_lab: finished 36 runs in 119.5 s
