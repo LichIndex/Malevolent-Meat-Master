@@ -76,7 +76,6 @@ func _ready() -> void:
 	G.new_game()
 
 	# ---- 1. Shipped content checks
-	check(Balance.PAIR_GRID == 1, "Balance.PAIR_GRID defaults to 1 in shipped content")
 	check(String(Balance.T5FX.get("test_kitchen", "")) == "cascade" and String(Balance.T5FX.get("bandolier", "")) == "finisher",
 		"Test Kitchen (cascade) and Bandolier (finisher) five-piece effects are shipped")
 	check(ItemDB.KEYSTONES["reaction_chamber"]["mechanics"].has("rx_chamber_pop") and ItemDB.KEYSTONES["double_distill"]["mechanics"].has("cb_distill"),
@@ -87,6 +86,7 @@ func _ready() -> void:
 	# ---- 2. Structural check on the 42-cell pair grid
 	var ids := {}
 	var names := {}
+	var says_ok := true
 	var pair_count := 0
 	for fa_v in ALL_FUELS:
 		var fa: String = String(fa_v)
@@ -100,11 +100,35 @@ func _ready() -> void:
 				var info: Dictionary = RunArchRules.PAIRS_42[pk]
 				ids[String(info["id"])] = true
 				names[String(info["name"])] = true
-	check(pair_count == 42 and ids.size() == 42 and names.size() == 42,
-		"PAIRS_42 covers all 42 ordered pairs with 42 unique ids (%d) and 42 unique names (%d)" % [ids.size(), names.size()])
+				if String(info.get("says", "")) == "":
+					says_ok = false
+	check(pair_count == 42 and ids.size() == 42 and names.size() == 42 and says_ok,
+		"PAIRS_42 covers all 42 ordered pairs with 42 unique ids (%d), 42 unique names (%d), and HUD subtitles" % [ids.size(), names.size()])
 
 	await _start_two_tank("fuel_thermite", "fuel_hooch")
-	check(run.arch_rules.any, "shipped two-tank run: RunArchRules is active out of the box when PAIR_GRID == 1")
+	check(run.arch_rules.any and run.reactions.on(), "shipped two-tank run: RunArchRules and RunReactions are active out of the box")
+
+	# Verify 42-pair HUD callout wiring (when RunController.sim is false and HUD is initialized)
+	run.hud.setup(run)
+	run._hud_ready = true
+	RunController.sim = false
+	var hud_e: Enemy = _mutant(Vector2(400, 400), 0.0, 2000.0, 5000.0)
+	var hud_lc: float = hud_e.local_clock(run.clock)
+	hud_e.add_stacks(0, 25.0, 20, hud_lc + 4.0, hud_lc)
+	run.reactions.landed(hud_e, 0)
+	hud_e.add_stacks(1, 25.0, 10, hud_lc + 4.0, hud_lc)
+	run.reactions.landed(hud_e, 1)
+	check(run.hud._react.text == "BREACHING CHARGE!" and run.hud._react_say.text == String(RunArchRules.PAIRS_42["fuel_thermite>fuel_hooch"]["says"]),
+		"HUD banner displays the real 42-pair name and subtitle (%s / %s)" % [run.hud._react.text, run.hud._react_say.text])
+	var hud_e2: Enemy = _mutant(Vector2(460, 400), 0.0, 2000.0, 5000.0)
+	hud_e2.add_stacks(0, 25.0, 20, hud_lc + 4.0, hud_lc)
+	run.reactions.landed(hud_e2, 0)
+	hud_e2.add_stacks(1, 25.0, 10, hud_lc + 4.0, hud_lc)
+	run.reactions.landed(hud_e2, 1)
+	check(run.hud._react.text == "BREACHING CHARGE x2", "repeat pair pop within the banner window increments the HUD streak counter (%s)" % run.hud._react.text)
+	run._hud_ready = false
+	RunController.sim = true
+	run.reactions.counts.clear()
 
 	var fired_42 := 0
 	var th: Flamethrower = run.player.thrower

@@ -10,55 +10,55 @@ const SHELL_COL := Color("ffd27a")
 ## The burning fuel (`fa`) decides the kind of Mark; the landing fuel (`fb`) decides the kind of Pop;
 ## each ordered pair has its own name and mechanical twist.
 const PAIRS_42 := {
-	# Lard burning (Mark: Greased — slows and soaks burns deeper)
-	"fuel_lard>fuel_napalm":   {"id": "tar",              "name": "TAR!",              "fx": "tar"},
-	"fuel_lard>fuel_thermite": {"id": "sear",             "name": "SEAR!",             "fx": "breach"},
-	"fuel_lard>fuel_ion":      {"id": "live_wire",        "name": "LIVE WIRE!",        "fx": "jolt"},
-	"fuel_lard>fuel_hooch":    {"id": "chip_pan",         "name": "CHIP-PAN!",         "fx": "flashover"},
-	"fuel_lard>fuel_rad":      {"id": "marrow",           "name": "MARROW!",           "fx": "fallout"},
-	"fuel_lard>fuel_fryer":    {"id": "double_dip",       "name": "DOUBLE DIP!",       "fx": "hot_oil"},
-	# Napalm burning (Mark: Glued — holds/extends burns and sticks heat)
-	"fuel_napalm>fuel_lard":     {"id": "grease_trap",    "name": "GREASE TRAP!",      "fx": "spatter"},
-	"fuel_napalm>fuel_thermite": {"id": "weld",           "name": "WELD!",             "fx": "breach"},
-	"fuel_napalm>fuel_ion":      {"id": "ball_lightning", "name": "BALL LIGHTNING!",   "fx": "jolt"},
-	"fuel_napalm>fuel_hooch":    {"id": "inferno",        "name": "INFERNO!",          "fx": "inferno"},
-	"fuel_napalm>fuel_rad":      {"id": "hot_smoke",      "name": "HOT SMOKE!",        "fx": "fallout"},
-	"fuel_napalm>fuel_fryer":    {"id": "boil_over",      "name": "BOIL-OVER!",        "fx": "hot_oil"},
-	# Thermite burning (Mark: Breached — opens armor and softens plates)
-	"fuel_thermite>fuel_lard":   {"id": "basting",          "name": "BASTING!",          "fx": "spatter"},
-	"fuel_thermite>fuel_napalm": {"id": "slag_coat",        "name": "SLAG COAT!",        "fx": "burnoff"},
-	"fuel_thermite>fuel_ion":    {"id": "thermal_shock",    "name": "THERMAL SHOCK!",    "fx": "shock"},
-	"fuel_thermite>fuel_hooch":  {"id": "breaching_charge", "name": "BREACHING CHARGE!", "fx": "flashover"},
-	"fuel_thermite>fuel_rad":    {"id": "hot_core",         "name": "HOT CORE!",         "fx": "fallout"},
-	"fuel_thermite>fuel_fryer":  {"id": "quench",           "name": "QUENCH!",           "fx": "hot_oil"},
-	# Ion Gel burning (Mark: Conductive — opens shields and amplifies burn)
-	"fuel_ion>fuel_lard":     {"id": "short_fat",   "name": "SHORT-FAT!",   "fx": "spatter"},
-	"fuel_ion>fuel_napalm":   {"id": "plasma_gel",  "name": "PLASMA GEL!",  "fx": "burnoff"},
-	"fuel_ion>fuel_thermite": {"id": "arc_weld",    "name": "ARC WELD!",    "fx": "shock"},
-	"fuel_ion>fuel_hooch":    {"id": "vapour_arc",  "name": "VAPOUR ARC!",  "fx": "flashover"},
-	"fuel_ion>fuel_rad":      {"id": "isotope_arc", "name": "ISOTOPE ARC!", "fx": "arc"},
-	"fuel_ion>fuel_fryer":    {"id": "arc_fry",     "name": "ARC FRY!",     "fx": "hot_oil"},
+	# Lard burning (Mark: Grease Coat — slows and soaks burns deeper)
+	"fuel_lard>fuel_napalm":   {"id": "tar",              "name": "TAR!",              "fx": "tar",       "says": "GREASE COAT · GEL ERUPTION AND EXTENDED BURNS"},
+	"fuel_lard>fuel_thermite": {"id": "sear",             "name": "SEAR!",             "fx": "breach",    "says": "GREASE COAT · HEAVY SLAG BLAST AND ARMOR SHAVE"},
+	"fuel_lard>fuel_ion":      {"id": "live_wire",        "name": "LIVE WIRE!",        "fx": "jolt",      "says": "GREASE COAT · CHAINS JOLTS ACROSS GREASED MUTANTS"},
+	"fuel_lard>fuel_hooch":    {"id": "chip_pan",         "name": "CHIP-PAN!",         "fx": "flashover", "says": "GREASE COAT · WIDE BOILING OIL FLASHOVER"},
+	"fuel_lard>fuel_rad":      {"id": "marrow",           "name": "MARROW!",           "fx": "fallout",   "says": "GREASE COAT · AGES ALL BURNS AND PULSES FALLOUT"},
+	"fuel_lard>fuel_fryer":    {"id": "double_dip",       "name": "DOUBLE DIP!",       "fx": "hot_oil",   "says": "GREASE COAT · BOIL-OVER STACKS EXTRA FRYER OIL"},
+	# Napalm burning (Mark: Tarred — holds/extends burns and sticks heat)
+	"fuel_napalm>fuel_lard":     {"id": "grease_trap",    "name": "GREASE TRAP!",      "fx": "spatter",   "says": "TARRED MARK · SPATTERS BURNS TO THREE MUTANTS"},
+	"fuel_napalm>fuel_thermite": {"id": "weld",           "name": "WELD!",             "fx": "breach",    "says": "TARRED MARK · SLAG BLAST SHREDS ARMOR"},
+	"fuel_napalm>fuel_ion":      {"id": "ball_lightning", "name": "BALL LIGHTNING!",   "fx": "jolt",      "says": "TARRED MARK · HEAVY SHIELD JOLT ACROSS THE PACK"},
+	"fuel_napalm>fuel_hooch":    {"id": "inferno",        "name": "INFERNO!",          "fx": "inferno",   "says": "TARRED MARK · FLASHOVER FLINGS NAPALM NEARBY"},
+	"fuel_napalm>fuel_rad":      {"id": "hot_smoke",      "name": "HOT SMOKE!",        "fx": "fallout",   "says": "TARRED MARK · FALLOUT PULSE THROWS AGED RAD STACKS"},
+	"fuel_napalm>fuel_fryer":    {"id": "boil_over",      "name": "BOIL-OVER!",        "fx": "hot_oil",   "says": "TARRED MARK · SPLASHES NAPALM AND STAGGERS NEARBY"},
+	# Thermite burning (Mark: Slagged — opens armor and softens plates)
+	"fuel_thermite>fuel_lard":   {"id": "basting",          "name": "BASTING!",          "fx": "spatter",   "says": "SLAGGED MARK · SPATTERS BURNS TO NEAREST MUTANT"},
+	"fuel_thermite>fuel_napalm": {"id": "slag_coat",        "name": "SLAG COAT!",        "fx": "burnoff",   "says": "SLAGGED MARK · ARMOR-BITING GEL ERUPTION"},
+	"fuel_thermite>fuel_ion":    {"id": "thermal_shock",    "name": "THERMAL SHOCK!",    "fx": "shock",     "says": "SLAGGED MARK · CRACKS SHIELD AND ARMOR TOGETHER"},
+	"fuel_thermite>fuel_hooch":  {"id": "breaching_charge", "name": "BREACHING CHARGE!", "fx": "flashover", "says": "SLAGGED MARK · WIDE BLAST AND HEAVY ARMOR SHRED"},
+	"fuel_thermite>fuel_rad":    {"id": "hot_core",         "name": "HOT CORE!",         "fx": "fallout",   "says": "SLAGGED MARK · AGES ALL BURNS AND PULSES FALLOUT"},
+	"fuel_thermite>fuel_fryer":  {"id": "quench",           "name": "QUENCH!",           "fx": "hot_oil",   "says": "SLAGGED MARK · SCALDING OIL POP AND SPLASH"},
+	# Ion Gel burning (Mark: Magnetized — opens shields and amplifies burn)
+	"fuel_ion>fuel_lard":     {"id": "short_fat",   "name": "SHORT-FAT!",   "fx": "spatter",   "says": "MAGNETIZED MARK · SPATTERS AND JOLTS TWO MUTANTS"},
+	"fuel_ion>fuel_napalm":   {"id": "plasma_gel",  "name": "PLASMA GEL!",  "fx": "burnoff",   "says": "MAGNETIZED MARK · WIDE PLASMA GEL ERUPTION"},
+	"fuel_ion>fuel_thermite": {"id": "arc_weld",    "name": "ARC WELD!",    "fx": "shock",     "says": "MAGNETIZED MARK · DEEP SHIELD AND ARMOR SHAVE"},
+	"fuel_ion>fuel_hooch":    {"id": "vapour_arc",  "name": "VAPOUR ARC!",  "fx": "flashover", "says": "MAGNETIZED MARK · WIDE STUNNING FLASHOVER"},
+	"fuel_ion>fuel_rad":      {"id": "isotope_arc", "name": "ISOTOPE ARC!", "fx": "arc",       "says": "MAGNETIZED MARK · ARCS AGED RAD FIRE NEARBY"},
+	"fuel_ion>fuel_fryer":    {"id": "arc_fry",     "name": "ARC FRY!",     "fx": "hot_oil",   "says": "MAGNETIZED MARK · WIDE STAGGERING OIL BOIL-OVER"},
 	# Hooch burning (Mark: Fuming — volatile fumes amplify incoming fire)
-	"fuel_hooch>fuel_lard":     {"id": "grease_fire", "name": "GREASE FIRE!", "fx": "spatter"},
-	"fuel_hooch>fuel_napalm":   {"id": "sterno",      "name": "STERNO!",      "fx": "burnoff"},
-	"fuel_hooch>fuel_thermite": {"id": "blowtorch",   "name": "BLOWTORCH!",   "fx": "breach"},
-	"fuel_hooch>fuel_ion":      {"id": "arc_flash",   "name": "ARC FLASH!",   "fx": "jolt"},
-	"fuel_hooch>fuel_rad":      {"id": "spiked",      "name": "SPIKED!",      "fx": "fallout"},
-	"fuel_hooch>fuel_fryer":    {"id": "flash_fry",   "name": "FLASH-FRY!",   "fx": "hot_oil"},
+	"fuel_hooch>fuel_lard":     {"id": "grease_fire", "name": "GREASE FIRE!", "fx": "spatter",   "says": "FUMING MARK · SPATTERS BURNS TO THREE MUTANTS"},
+	"fuel_hooch>fuel_napalm":   {"id": "sterno",      "name": "STERNO!",      "fx": "burnoff",   "says": "FUMING MARK · HOTTER GEL ERUPTION AND LONGER BURNS"},
+	"fuel_hooch>fuel_thermite": {"id": "blowtorch",   "name": "BLOWTORCH!",   "fx": "breach",    "says": "FUMING MARK · HEAVY SLAG BLAST ON SHIELD AND ARMOR"},
+	"fuel_hooch>fuel_ion":      {"id": "arc_flash",   "name": "ARC FLASH!",   "fx": "jolt",      "says": "FUMING MARK · JOLTS AND ARCS ACROSS NEARBY MUTANTS"},
+	"fuel_hooch>fuel_rad":      {"id": "spiked",      "name": "SPIKED!",      "fx": "fallout",   "says": "FUMING MARK · SURGES STACK AGE AND PULSES FALLOUT"},
+	"fuel_hooch>fuel_fryer":    {"id": "flash_fry",   "name": "FLASH-FRY!",   "fx": "hot_oil",   "says": "FUMING MARK · HEAVY SCALDING BOIL-OVER AND STAGGER"},
 	# Rad Syrup burning (Mark: Irradiated — reactive per Rad stack, lends aging)
-	"fuel_rad>fuel_lard":     {"id": "tallow_shield", "name": "TALLOW SHIELD!", "fx": "spatter"},
-	"fuel_rad>fuel_napalm":   {"id": "fallout_gel",   "name": "FALLOUT GEL!",   "fx": "burnoff"},
-	"fuel_rad>fuel_thermite": {"id": "meltdown_core", "name": "MELTDOWN CORE!", "fx": "breach"},
-	"fuel_rad>fuel_ion":      {"id": "ionized",       "name": "IONIZED!",       "fx": "jolt"},
-	"fuel_rad>fuel_hooch":    {"id": "dirty_flash",   "name": "DIRTY FLASH!",   "fx": "flashover"},
-	"fuel_rad>fuel_fryer":    {"id": "baked_in",      "name": "BAKED IN!",      "fx": "hot_oil"},
+	"fuel_rad>fuel_lard":     {"id": "tallow_shield", "name": "TALLOW SHIELD!", "fx": "spatter",   "says": "IRRADIATED MARK · LONG MARK AND TWO-TARGET SPATTER"},
+	"fuel_rad>fuel_napalm":   {"id": "fallout_gel",   "name": "FALLOUT GEL!",   "fx": "burnoff",   "says": "IRRADIATED MARK · GEL ERUPTION AGES EVERY BURN"},
+	"fuel_rad>fuel_thermite": {"id": "meltdown_core", "name": "MELTDOWN CORE!", "fx": "breach",    "says": "IRRADIATED MARK · AGED BURNS FUEL SLAG BLAST"},
+	"fuel_rad>fuel_ion":      {"id": "ionized",       "name": "IONIZED!",       "fx": "jolt",      "says": "IRRADIATED MARK · STUNNING JOLT AND NEIGHBOUR ARC"},
+	"fuel_rad>fuel_hooch":    {"id": "dirty_flash",   "name": "DIRTY FLASH!",   "fx": "flashover", "says": "IRRADIATED MARK · AGED BURNS DETONATE HARDER"},
+	"fuel_rad>fuel_fryer":    {"id": "baked_in",      "name": "BAKED IN!",      "fx": "hot_oil",   "says": "IRRADIATED MARK · SURGES STACK AGE AND SPLASHES OIL"},
 	# Fryer Oil burning (Mark: Basted — deep meat bite and oil sear)
-	"fuel_fryer>fuel_lard":     {"id": "deep_baste",  "name": "DEEP BASTE!",  "fx": "spatter"},
-	"fuel_fryer>fuel_napalm":   {"id": "glaze",       "name": "GLAZE!",       "fx": "burnoff"},
-	"fuel_fryer>fuel_thermite": {"id": "temper_oil",  "name": "TEMPER OIL!",  "fx": "breach"},
-	"fuel_fryer>fuel_ion":      {"id": "spitting_oil","name": "SPITTING OIL!","fx": "jolt"},
-	"fuel_fryer>fuel_hooch":    {"id": "flambe",      "name": "FLAMBE!",      "fx": "flashover"},
-	"fuel_fryer>fuel_rad":      {"id": "rancid_glow", "name": "RANCID GLOW!", "fx": "fallout"},
+	"fuel_fryer>fuel_lard":     {"id": "deep_baste",   "name": "DEEP BASTE!",   "fx": "spatter",   "says": "BASTED MARK · HEAVY SPATTER TO TWO MUTANTS"},
+	"fuel_fryer>fuel_napalm":   {"id": "glaze",        "name": "GLAZE!",        "fx": "burnoff",   "says": "BASTED MARK · LONG MARK AND HOTTER GEL ERUPTION"},
+	"fuel_fryer>fuel_thermite": {"id": "temper_oil",   "name": "TEMPER OIL!",   "fx": "breach",    "says": "BASTED MARK · HEAVY ARMOR-BITING SLAG BLAST"},
+	"fuel_fryer>fuel_ion":      {"id": "spitting_oil", "name": "SPITTING OIL!", "fx": "jolt",      "says": "BASTED MARK · JOLTS AND STUNS NEARBY MUTANTS"},
+	"fuel_fryer>fuel_hooch":    {"id": "flambe",       "name": "FLAMBE!",       "fx": "flashover", "says": "BASTED MARK · FULL FLASHOVER ON OIL-SOAKED MUTANTS"},
+	"fuel_fryer>fuel_rad":      {"id": "rancid_glow",  "name": "RANCID GLOW!",  "fx": "fallout",   "says": "BASTED MARK · SURGES STACK AGE AND PULSES FALLOUT"},
 }
 
 var run                               # RunController
@@ -129,7 +129,7 @@ func refresh() -> void:
 	cascade_str = minf(1.0, float(t5.get("cascade", 0.0)))
 	finisher_str = minf(1.0, float(t5.get("finisher", 0.0)))
 	blastwave_str = minf(1.0, float(t5.get("blastwave", 0.0)))
-	any = (not m.is_empty()) or temper_str > 0.0 or cascade_str > 0.0 or finisher_str > 0.0 or blastwave_str > 0.0 or (Balance.PAIR_GRID > 0 and tanks.size() >= 2)
+	any = (not m.is_empty()) or temper_str > 0.0 or cascade_str > 0.0 or finisher_str > 0.0 or blastwave_str > 0.0 or tanks.size() >= 2
 	for i in tanks.size():
 		if i < _base_swaps.size():
 			tanks[i]["swap_time"] = _base_swaps[i]
@@ -932,7 +932,8 @@ func _on_pair_went(e: Enemy, fa: String, fb: String, ka: int, kb: int, pid: Stri
 		var cur_res := int(e.get_meta("pair_res", 0)) if float(e.get_meta("pair_res_until", -99.0)) >= run.clock else 0
 		e.set_meta("pair_res", mini(12, cur_res + 1))
 		e.set_meta("pair_res_until", run.clock + Balance.REACTOR_RES_S)
-	run.reaction_fx(e, fx_kind, kb)
+	var info: Dictionary = PAIRS_42.get(fa + ">" + fb, {})
+	run.reaction_fx(e, fx_kind, kb, pid, String(info.get("name", pid.to_upper() + "!")), String(info.get("says", "")))
 	if not _pair_chaining:
 		_give_pop_sustain(fa, fb)
 		if on("rx_chain"):
@@ -992,7 +993,8 @@ func _chain_pair_pop(e: Enemy, fa: String, fb: String, ka: int, kb: int, pid: St
 			var nr := int(n.get_meta("pair_res", 0)) if float(n.get_meta("pair_res_until", -99.0)) >= run.clock else 0
 			n.set_meta("pair_res", mini(12, nr + 1))
 			n.set_meta("pair_res_until", run.clock + Balance.REACTOR_RES_S)
-		run.reaction_fx(n, fx_kind, kb)
+		var cinfo: Dictionary = PAIRS_42.get(fa + ">" + fb, {})
+		run.reaction_fx(n, fx_kind, kb, pid, String(cinfo.get("name", pid.to_upper() + "!")), String(cinfo.get("says", "")))
 		_count("rx_chain")
 		hit_any += 1
 		n_left -= 1
@@ -1013,17 +1015,9 @@ func rule_events(e: Enemy) -> void:
 func before_kill(e: Enemy) -> void:
 	# If a mutant's shell broke on the same tick that killed it, fire its shell-break rules before it leaves `enemies`.
 	if e.shield_event:
-		if run.xr.any:
-			run.xr.shell_broke(e, "shield")
-		if run.set_rules.any:
-			run.set_rules.shell_broke(e, "shield")
 		shell_broke(e, "shield", 0)
 		e.shield_event = false
 	if e.armor_event:
-		if run.xr.any:
-			run.xr.shell_broke(e, "armor")
-		if run.set_rules.any:
-			run.set_rules.shell_broke(e, "armor")
 		shell_broke(e, "armor", 0)
 		e.armor_event = false
 

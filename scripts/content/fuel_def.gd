@@ -4,7 +4,7 @@ extends EffectMechanics
 ## One fuel and the still that makes it, saved as res://content/fuels/<id>.tres.
 ## A fuel exists in a save once its still is built; the still blueprint is
 ## found at blueprint_dest from blueprint_threat. Mechanics switched on here
-## (aging, fried cuts, ...) belong to this fuel only. See CONTENT_GUIDE.md.
+## (such as aging) belong to this fuel only. See CONTENT_GUIDE.md.
 ## NOTE: field defaults are part of the file format. Godot leaves values equal
 ## to the default out of .tres files, so changing a default below changes every
 ## content file that relied on it. Add new fields freely; don't change defaults.

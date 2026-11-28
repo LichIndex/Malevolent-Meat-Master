@@ -1,3 +1,0 @@
-{"affixes": {"bulging": {"stat": "heat_cap_pct", "min": 0.08, "max": 0.2}},
- "behaviors": {"toxic": {"cloud_stacks": 2, "cloud_seconds": 1.5, "cloud_radius": 60.0},
-               "volatile": {"explode_stacks": 3, "explode_radius": 90.0}}}

@@ -35,7 +35,6 @@ var stun := 0.0
 var at_truck := false                # v0.9.63: standing at the truck, waiting its turn to bite
 var bite_wait := 0.0                 # seconds it still stands there before it may bite
 var loot_mult := 1.0                 # v0.7.7: drops and reputation it counts for (1 / the wave share)
-var flare_t := -9.0                  # when it last showed a FLARE pop
 var shove_until := -99.0             # v0.9.42: a five-piece effect's slow: until when, and how hard
 var shove_pow := 0.0
 var plate := false                   # v0.9.28: wears a plate (the Armor theme's rule)
@@ -49,16 +48,11 @@ var boss_color := Color.WHITE
 var boss_body := false               # v0.9.40: it wears its theme's own boss sheet, at that sheet's size
 var boss_piece := ""                 # v0.9.40: the manifest id of the piece this map's boss wears on its head
 var blow_t := 0.0                    # to its next blow at the truck
-# v0.9.4: fuel reactions (RunReactions)
+# fuel reactions
 var last_fuel := ""                  # the fuel of the last stacks that landed (a reaction needs a change)
 var react_t := {}                    # reaction id -> when it last went off here (cooldowns)
-var breach_until := -99.0            # Breach: other fuels ignore their weakness to armor
-var hot_oil_until := -99.0           # Hot oil: other fuels hit harder against health
-var hot_oil_pow := 1.0               # (its strength: TUNE_REACTIONS x the Fryer tank's reaction power)
 var fallout := {}                    # Fallout: tank key -> until when its stacks age like Rad Syrup's
-var tar_until := -99.0               # Tar: slowed hard
-var tar_pow := 1.0
-var mark_until := -99.0               # v0.9.9: Marked: every stack on it deals more until then
+var mark_until := -99.0               # Marked: every stack on it deals more until then
 var mark_pow := 0.0
 var cracked := 0.0                    # v0.9.70: Cracked Open: this much more from everything, for good (a true multiplier)
 var chill_bite := 0.0                 # v0.9.70: Chilling: how much slower this elite or boss bites while chilled
@@ -300,10 +294,10 @@ func advance(delta: float, clock: float, hellmouth: bool) -> bool:
 
 ## Spill raw burn damage shield -> armor -> health with one fuel's multipliers.
 ## Returns true if this damage broke the shield.
-## ---- LAB ONLY (kept in the game's script on purpose, v0.9.69) -------------------------------------------
+## ---- LAB ONLY -------------------------------------------------------------------------------------------
 ## `ledger`, `split` for the ledger, `ch_mult` and the sim branch of lab_cut are the balance lab's instruments.
 ## Every write to `ledger` sits under `if RunController.sim`, and `ch_mult` is empty outside the lab, so a real
-## fight pays one empty-dictionary check for them (tests/v0969_test.gd holds that). The result screen's own
+## fight pays one empty-dictionary check for them. The result screen's own
 ## count is `tally` / `tally_boss` below, which is always on.
 ## LAB (dmg0965): what every mutant took this run, by how it landed (burn: stacks ticking; flash: Flashpoint;
 ## blast: blasts and pools; exotic: an exotic's own damage; reaction: Flashover and Thermal shock; overkill:

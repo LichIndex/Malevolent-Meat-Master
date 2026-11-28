@@ -103,7 +103,7 @@ func _state() -> void:
 		if i >= 0 and G.build_still(i, String(f)):
 			plots += 1
 	G.raw_meat.append({"cut": "ribs", "qty": 30, "value": 40.0, "fresh": 1.0})
-	G.cooked_meat.append({"cut": "ribs", "qty": 12, "value": 60.0, "fresh": 1.0, "taste": [1.0, 0.5, 0.0], "value_mult": 1.2, "recipe": "fried"})
+	G.cooked_meat.append({"cut": "ribs", "qty": 12, "value": 60.0, "fresh": 1.0, "taste": [1.0, 0.5, 0.0], "value_mult": 1.2, "recipe": "basic_rub"})
 	G.ingredients = {"rad_pepper": 20, "swamp_salt": 20}
 	# the Emporium: a Spicy Level and some Berries to spend
 	G.legacy["spicy_level"] = 1

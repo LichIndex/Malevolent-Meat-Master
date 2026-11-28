@@ -1,7 +1,0 @@
-{"affixes": {"bulging": {"stat": "heat_cap_pct", "min": 0.15, "max": 0.35},
-             "boggy": {"stat": "range_pct", "min": 0.05, "max": 0.12},
-             "ionized": {"min": 0.14, "max": 0.35},
-             "molten": {"min": 0.10, "max": 0.25},
-             "greasy": {"min": 0.06, "max": 0.15}},
- "behaviors": {"toxic": {"cloud_stacks": 2, "cloud_seconds": 1.5, "cloud_radius": 60.0},
-               "volatile": {"explode_stacks": 4, "explode_radius": 100.0}}}

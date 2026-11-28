@@ -160,7 +160,7 @@ Rolled values are multiplied by the part's affix strength (Tuned ×1.0, Malevole
 | Aftershock | Burning kills splash 8 stacks onto every mutant within 110 px | Explosion 8 stacks (r 110) | 1 | Mutated | `aftershock` |
 | Alchemist | Mutants burning with two or more fuels take +25% damage from all burns and volleys | Alchemist 0.25 | 1 | Mutated | `alchemist` |
 | Anvil | Every 10th unit lands 12 extra stacks on the mutant in the cone carrying the most stacks | Anvil 12 | 1 | Mutated | `anvil` |
-| Backfire | Letting go of the trigger at 70% heat or hotter blasts what the gun fires in 5 seconds onto every mutant in the flame (once every 3 s) | Backfire (by the gun's flow) 5 | 1 | Mutated | `backfire` |
+| Backfire | Letting go of the trigger at 70% heat or hotter blasts what the gun fires in 5 seconds onto every mutant in the flame (once every 3 s) | Backfire 5 | 1 | Mutated | `backfire` |
 | Bloodlust | While your kill streak is 10 or higher, all burns and volleys deal +25% damage | Bloodlust 0.25 | 1 | Mutated | `bloodlust` |
 | Catalytic Spark | Two-fuel reaction pops deal +40% more damage | Catalytic spark 0.4 | 1 | Mutated | `catalytic_spark` |
 | Chilling | Burning mutants are slowed 20%, and a chilled elite or boss bites 20% slower. Nothing with Flashpoint, where nothing is left burning | Chill 20% | 1 | Mutated | `chill` |
@@ -208,7 +208,7 @@ Juggler · All fuels · drops at Scrap Mountain
 
 - **2 pieces:** QUICK DRAW: swaps take 0 s, and for 2 s after a swap volleys refund 55% fuel and shed 45% of their heat  _(Quick draw 1.0, Fresh mag 0.55, Cool handoff 0.45)_
 - **3 pieces:** DEEP MARK: two-fuel reaction marks are +85% stronger and last 50% longer  _(Deep mark 0.85, Long mark 0.5)_
-- **4 pieces:** PRIMED MARK: marks scale up to +75% stronger with burning stacks (full at 50) and splash across 145 px  _(Deep mark 0.85, Long mark 0.5, Heavy primer 0.75,  Splashed mark 145.0)_
+- **4 pieces:** PRIMED MARK: marks scale up to +75% stronger with burning stacks (full at 50) and splash across 145 px  _(Deep mark 0.85, Long mark 0.5, Heavy primer 0.75, Splashed mark 145.0)_
 
 ### Boiler Room (`boiler_room`)
 
@@ -579,115 +579,52 @@ Infested runs (past threat 21) add one per level; the weekly Gauntlet uses 3. Ea
 | `accum_seconds` | Stored pressure time | How long a full store lasts once you fire. |
 | `fire_regen` | Regen while firing | The active tank refills while firing, at this share of its idle regen. |
 | `free_unit` | Free units | Chance (0-1) that a fired unit costs no fuel. |
-| `swap_bonus` | Swap rush | Extra stack damage for a moment after a tank swap. |
-| `swap_bonus_seconds` | Swap rush time | Seconds the swap rush lasts. |
-| `primer_units` | Primer | The first this-many units from a full tank deal primer_bonus extra stack damage. |
-| `primer_bonus` | Primer bonus | Extra stack damage of primed units. |
-| `stoker` | Stoker | Each stack on a mutant past its 10th adds this much to all its stacks. |
-| `stoker_cap` | Stoker cap | The most the stoker bonus can reach. |
 | `vent_radius` | Heat vent | Letting go above vent_threshold heat vents it, burning everything within this radius (1 stack per 10 heat). |
 | `vent_threshold` | Vent threshold | Share of the heat cap needed to vent. |
 | `near_pct` | Close-range bonus | Extra stack damage on mutants within near_range of the muzzle. |
 | `near_range` | Close range | Distance in pixels that counts as close. |
 | `cool_delay` | Cooling delay | Seconds after you stop firing before cooling starts (default 0.5). |
-| `pool_floor` | All-rounder | The tank's fuel deals at least this multiplier against health, shields and armor. |
 | `gatling` | Gatling Drum | Every unit fires from all mounted tanks at once, draining them together; every tank refills like an idle one. |
-| `flashpoint` | Flashpoint | A stack's whole burn damage lands the instant it is applied; nothing lingers. |
-| `fever` | Fever | Extra stack damage per point of heat share (0.5 = +1% per 2% heat). |
-| `kill_refill` | Kill refill | Units refilled for every kill this fuel makes. |
-| `unit_cost` | Unit cost | Fuel spent per unit fired (default 1). |
-| `kill_cuts` | Extra cuts | Kills by this fuel drop this much more raw meat (0.25 = +25%). |
-| `battered` | Battered | Mutants within battered_range take this much more per stack on them, up to battered_cap. |
-| `battered_cap` | Battered cap | The most the battered bonus can reach. |
-| `battered_range` | Battered range | Distance from the muzzle where battered works. |
-| `hit_vent` | Hit vent | Each hit the pig takes vents this much heat as a burst around the pig. |
-| `burning_man` | Burning Man | With this many mutants close by, flow +30% and the pig takes 30% less damage. |
-| `age_speed` | Faster aging | Aging fuels (Rad Syrup) age this much faster. |
-| `elite_bonus` | Elite bonus | Elites take this much more from this fuel. |
-| `critical_mass` | Critical Mass | A mutant carrying this many of this fuel's stacks takes +50% from every burn. |
-| `far_bonus` | Long-range bonus | Extra stack damage on mutants beyond the long-range line (450 pixels). |
-| `fan_bonus` | Fan bonus | A plain bonus on every stack, outside the stack damage cap (1 = +100%). |
-| `flash_bonus` | Flash bonus | A plain bonus on every stack, outside the stack damage cap (1 = +100%). |
-| `flash_close` | Flashpoint, close | Flashpoint lands this much harder again on anything close (1.8 = x2.8). |
 | `gatling_mult` | Gatling stacks | Every stack a Gatling Drum lays lands at this size. |
-| `streak_per` | Kill streak | Every kill adds this to all your stacks (an elite counts five); the streak drains after 2 s without a kill. |
+| `flashpoint` | Flashpoint | A stack's whole burn damage lands the instant it is applied; nothing lingers. |
+| `flash_close` | Flashpoint, close | Flashpoint lands this much harder again on anything close (1.8 = x2.8). |
+| `fever` | Fever | Extra stack damage per point of heat share (0.5 = +1% per 2% heat). |
+| `elite_bonus` | Elite bonus | Elites take this much more from this fuel. |
+| `far_bonus` | Long-range bonus | Extra stack damage on mutants beyond the long-range line (450 pixels). |
+| `streak_per` | Kill streak | Every kill adds this to all your stacks (an elite counts five); the streak drains after a lull without a kill. |
 | `streak_cap` | Kill streak cap | The most a kill streak adds. |
-| `pierce` | Can Opener | Every pool (shield, armor, health) takes the fuel's best multiplier, times this. |
 | `deadeye` | Deadeye | The first unit to hit an elite each second applies this many stacks. |
-| `hot_bonus` | Running hot | Extra stack damage while above 50% heat. |
 | `pressure_cooker` | Pressure Cooker | Reaching 100% heat starts 3 s without a lockout and +50% flow, then the gun locks out and vents to 0 (once per 45 s). |
-| `leftovers` | Leftovers | An empty tank of this fuel refills this share at once (once every 20 s). |
-| `outside_bonus` | Slow cooking | Stacks on mutants outside the cone deal this much more. |
-| `simmer` | Simmer | Every 10th unit applies 2 stacks. |
-| `swap_mix` | Cocktail | Swapping to a different fuel gives this much extra stack damage for 4 s, once per distinct fuel (up to 3). |
-| `molotov` | Molotov Mix | Each swap leaves a 120 px pool of the last fuel, burning 1 stack per tick for 2 s. |
-| `quick_draw` | Quick Draw | A swap within 1 s of the last costs no swap time and refunds 10 units to the tank you left. |
-| `swap_flow` | Swap surge | Swapping to this fuel fires this much extra flow for 2 s. |
-| `still_hot` | Still Hot | Units of this fuel also apply a stack of the fuel fired before it. |
-| `inactive_regen` | Rack regen | Inactive tanks refill this much faster. |
 | `fixated` | Fixated | Each second you fire the same fuel adds this much stack damage (up to fixated_cap); a swap to another fuel resets it, and it drains 2% a second while you aren't firing. |
 | `fixated_cap` | Fixated cap | The most Fixated can reach. |
-| `fixated_set` | One-fuel focus | Fixated without the behavior, at this much a second; with the behavior too, it builds 50% faster. |
-| `anvil` | Anvil | At full focus, every 10th unit applies this many stacks. |
 | `pent_up` | Pent-Up | Each second you aren't firing (with mutants about) charges this much stack damage, up to pent_cap, spent over your next 30 units. |
 | `pent_cap` | Pent-Up cap | The most the charge can hold. |
-| `pent_set` | Cold start | Pent-Up without the behavior, at this much a second; with the behavior too, it charges twice as fast. |
+| `pent_boss` | Pent-Up on a boss | With a boss on the field the charge lasts this many times as long. |
 | `cloud_boss` | Cloud on the boss | With a boss on the field a kill's cloud also forms on the boss (1: yes). |
 | `explode_big` | Blast on the big ones | An elite or boss in the blast also takes this share of its own full health. |
 | `chill_bite` | Chilled bite | A chilled elite or boss bites this much slower. |
-| `pent_boss` | Pent-Up on a boss | With a boss on the field the charge lasts this many times as long. |
-| `backfire` | Backfire | Letting go of the trigger at 70% heat or hotter blasts this many stacks onto every mutant in the flame's cone (once every 3 s). |
-| `backfire_secs` | Backfire (by the gun's flow) | Letting go of the trigger at 70% heat or hotter blasts what the gun fires in this many seconds onto every mutant in the flame's cone (once every 3 s). |
+| `backfire_secs` | Backfire | Letting go of the trigger at 70% heat or hotter blasts what the gun fires in this many seconds onto every mutant in the flame's cone (once every 3 s). |
 | `marked` | Marked | Hitting an elite marks it: a marked mutant takes this much more from every stack for 5 s. |
-| `overkill` | Overkill | Damage past a kill carries to the nearest burning mutant (this share of it). |
+| `overkill` | Overkill | Damage past a kill carries to the toughest burning mutant nearby (this share of it). |
 | `explode_pct` | Volatile blast | Burning kills explode for this share of the mutant's max health on every mutant nearby. A mutant the blast kills doesn't explode in turn. |
 | `explode_pct_radius` | Volatile blast size | Blast radius in pixels. |
 | `lock_mult` | Long lockout | The lockout at 100% heat lasts this many times as long. |
-| `stack_mult` | Stack multiplier | Every stack's damage is multiplied by this, after every stat and cap. |
 | `heat_damage` | Heat is damage | Extra stack damage per point of heat share (0.5 = +1% per 2% heat). |
-| `mix_bonus` | Molotov mix | Stacks deal this much more for every distinct fuel burning on the mutant (up to 4). |
-| `hit_burst` | Hit burst | Each hit the pig takes bursts this many stacks onto mutants within 120 px. |
 | `deadeye_pause` | Steady aim | After 2 s not firing, your next unit applies this many stacks. |
 | `chain_bonus` | Arc damage | Stacks a chain carries deal this much more. |
 | `chain_self` | Arc back | A link of a chain that finds no mutant to jump to lands this share of its stacks on the mutant that was hit. |
-| `idle_regen` | Idle regen | Every tank refills this many more units a second while you aren't firing. |
 | `dregs` | Dregs | The last 25% of a tank deals this much more stack damage. |
-| `leftovers_cd` | Leftovers wait | Seconds between Leftovers refills (default 20). |
 | `slowed_bonus` | Slowed bonus | Stacks deal this much more on slowed mutants. |
-| `still_hot_share` | Still Hot share | The share of units that also apply the fuel fired before (0 = all of them). |
 | `age_bonus` | Aging | Each stack deals this much more for every second it has burned (Rad Syrup). |
 | `age_cap` | Aging cap | The most aging can add. |
-| `fried` | Fried cuts | Kills by this fuel drop cuts already fried: they skip the smoker and sell for this much more. |
-| `tk_pop` | Reaction payout | Test Kitchen: a fuel reaction lands this share of everything still burning on the mutant at once (0-1). |
-| `tk_pair` | Reactions per pair | Test Kitchen: each pair of fuels has its own reaction wait (never Spatter). 1 = on. |
-| `tk_cd` | Reaction wait | Test Kitchen: every reaction's wait times this (0.5 = half as long; never Spatter). |
-| `tk_chain` | Chain Reaction | Test Kitchen: a reaction also goes off on this many of the nearest burning mutants (never Spatter). |
-| `tk_chain_reach` | Chain Reaction reach | How far Chain Reaction looks, in pixels. |
 | `hp_patch` | Hot Plate patch | Hot Plate: the far end of the flame leaves a patch that adds this many stacks a burn tick (four a second) to mutants on it. |
 | `hp_radius` | Patch size | Patch radius in pixels. |
 | `hp_seconds` | Patch life | Seconds a patch burns after it was last fed. |
 | `hp_slow` | Patch slow | Mutants on a patch move this much slower (0-1). |
 | `hp_join` | Firebreak | Hot Plate: patches that touch last as long as any one of them is fed. 1 = on. |
-| `om_heal` | Heal a threat level | Oven Mitts: health the pig gets back each time the threat level rises. |
 | `om_cooked` | Cooked | Oven Mitts: a mutant carrying at least this many stacks does no damage when it reaches the pig. |
 | `om_cooked_cd` | Cooked, at most every | Oven Mitts: seconds between two mutants cancelled by Cooked (0: no limit). |
 | `om_boss` | Cooked boss | Oven Mitts: a boss carrying the Cooked stacks misses this share of its turns to bite (0.5: every other one). |
-| `om_wind` | Second Wind | Oven Mitts: once a run a killing hit leaves the pig at this much health with full armor, and lights everything near the truck. |
-| `wh_mats` | Every kill's materials | Whole Hog: every kill drops its materials. 1 = on. |
-| `wh_hoard` | Second hoard | Whole Hog: an elite or a boss drops its hoard twice (not its meat). 1 = on. |
-| `wh_tail` | Nose to Tail | Whole Hog: a run that gets out brings one more of the place's trophy for every boss killed (v0.9.89; a crate, while parts dropped). 1 = on. |
-| `lc_meat` | Horn window meat | Last Call: what a kill in the horn's window pays, as a multiple (3 without the set). |
-| `lc_window` | Horn window | Last Call: seconds before the truck that the horn sounds (10 without the set). |
-| `lc_noheat` | Cold engine | Last Call: the gun makes no heat while the engine is catching. 1 = on. |
-| `lc_encore` | Encore | Last Call: when the truck arrives the horn sounds once more, for another 30 s. 1 = on. |
-| `pk_pass` | Potluck pass | Potluck: stacks a burning mutant passes each second to every mutant touching it. |
-| `pk_touch` | Potluck reach | How far apart two mutants can be and still touch, in pixels beyond their bodies. |
-| `pk_zero` | Patient Zero | Potluck: the mutant carrying the most stacks shares this share of them each second with everything near it (0-1). A shared stack isn't shared again. |
-| `pk_zero_reach` | Patient Zero reach | How far Patient Zero shares, in pixels. |
-| `nc_drop` | Shell materials | Nutcracker: a broken shield drops Chemicals and broken armor drops Scrap. 1 = on. |
-| `nc_burst` | Shell burst | Nutcracker: a shell that breaks takes this share of itself off the same shell of mutants nearby. |
-| `nc_radius` | Shell burst size | Shell burst radius in pixels. |
-| `nc_chain` | Crack | Nutcracker: a shell a burst breaks bursts too. 1 = on. |
 | `fz_chill` | Freezer chill | Walk-In Freezer: a burning mutant slows by this much more each second (0-1), up to the cap. |
 | `fz_cap` | Freezer cap | The most the Freezer slows a mutant (0-1). |
 | `fz_freeze` | Freeze | Walk-In Freezer: at the cap a mutant freezes for this many seconds (a boss half). |
@@ -808,7 +745,7 @@ Infested runs (past threat 21) add one per level; the weekly Gauntlet uses 3. Ea
 | `cb_mark_dur` | Long mark | Two-fuel reaction marks last this much longer. |
 | `cb_primer` | Heavy primer | Marks scale up to this much stronger with the burning fuel's stacks (full at cb_primer_n stacks). |
 | `cb_primer_n` | Primer stacks | Stacks of the burning fuel for full Heavy Primer bonus. |
-| `cb_mark_spread` |  Splashed mark | Applying a two-fuel mark spreads it at 75% strength across this radius in pixels. |
+| `cb_mark_spread` | Splashed mark | Applying a two-fuel mark spreads it at 75% strength across this radius in pixels. |
 | `cb_distill` | Double Distill | Firing for cb_prime_need seconds before a swap empowers the next tank by up to this much for cb_distill_s seconds. |
 | `cb_prime_need` | Distill prime | Seconds of firing needed to fully charge Double Distill. |
 | `cb_distill_s` | Distill window | Seconds after swapping that Double Distill boosts the new tank. |

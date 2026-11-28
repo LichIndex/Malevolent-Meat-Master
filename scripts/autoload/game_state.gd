@@ -4202,11 +4202,9 @@ func compute_loadout() -> Dictionary:
 	var worn_key := ""
 	var worn_exo := ""
 	var set_counts := {}
-	var flare := 0.0                  # flare-up chance from the Brawler sets' pieces
-	var t5fx := {}                    # v0.9.34: kind -> chance
-	var set_tiers := {}               # v0.9.34: set -> its worn pieces' tiers
+	var t5fx := {}                    # kind -> chance
+	var set_tiers := {}               # set -> its worn pieces' tiers
 	var set_line_factor := {}
-	var set_power := 0.0
 	var parts := {}
 	var lanes_on := {}                # slot -> [archetype or keystone entry, item]
 	var marks_on := {}                # v0.9.88: the bosses whose marks are worn
@@ -4244,10 +4242,8 @@ func compute_loadout() -> Dictionary:
 				set_tiers[sid] = []
 			set_tiers[sid].append(item_tier(it))
 			if Balance.SET_FIVE <= 0:                               # (before the five-piece bonus: a chance for every T5 piece)
-				if Balance.T5FX.has(sid) and item_tier(it) >= 5:        # v0.9.34: the other styles' T5 effects
+				if Balance.T5FX.has(sid) and item_tier(it) >= 5:
 					t5fx[Balance.T5FX[sid]] = float(t5fx.get(Balance.T5FX[sid], 0.0)) + float(Balance.T5FX_KIND_CHANCE.get(Balance.T5FX[sid], Balance.T5FX_CHANCE))
-				if Balance.FLARE_SETS.has(sid):            # flare-up: each Brawler-set piece, by its tier
-					flare += Balance.FLARE_T5 if item_tier(it) >= 5 else Balance.FLARE_LOW
 		var arch := item_archetype(it)
 		if not arch.is_empty():
 			lanes_on[slot] = [arch, it]
@@ -4275,11 +4271,6 @@ func compute_loadout() -> Dictionary:
 			for tv5 in tl.slice(0, Balance.SET_FIVE):
 				if Balance.T5FX.has(sid) and int(tv5) >= 5:
 					t5fx[Balance.T5FX[sid]] = float(t5fx.get(Balance.T5FX[sid], 0.0)) + float(Balance.T5FX_KIND_CHANCE.get(Balance.T5FX[sid], Balance.T5FX_CHANCE)) * Balance.SET_FIVE_SCALE
-				if Balance.FLARE_SETS.has(sid):
-					flare += (Balance.FLARE_T5 if int(tv5) >= 5 else Balance.FLARE_LOW) * Balance.SET_FIVE_SCALE
-		if not Balance.SET_PIECE_BONUS.is_empty() and n >= 2:
-			for tv in top4:
-				set_power += float(Balance.SET_PIECE_BONUS[clampi(int(tv), 0, Balance.SET_PIECE_BONUS.size() - 1)]) * float(Balance.SET_BONUS_MULT.get(sid, 1.0))
 		for tier in [2, 3, 4]:
 			if n < tier:
 				continue
@@ -4290,17 +4281,15 @@ func compute_loadout() -> Dictionary:
 				var tgt: Dictionary = stat_target if bool(ItemDB.STATS.get(k, {}).get("per_fuel", true)) else g
 				var sv := float(b["stats"][k])
 				if k != "mounts_flat":
-					sv *= Balance.SET_STAT_SCALE * set_line_factor.get(sid, 1.0)         # v0.9.24: the lab's knob; v0.9.34: by the pieces' tier
+					sv *= Balance.SET_STAT_SCALE * set_line_factor.get(sid, 1.0)
 				tgt[k] = float(tgt.get(k, 0.0)) + sv
 			EffectMechanics.merge_max(beh if fuel == "" else fbeh[fuel], b["mechanics"])
 			if b.has("transform"):
 				transforms[fuel if fuel != "" else "all"] = b["transform"]
-	if set_power > 0.0:
-		beh["set_bonus"] = set_power
-	# v0.7.8: exotic parts reshape their fuel wherever it's loaded (worn, or as any tank's mod)
+	# exotic parts reshape their fuel wherever it's loaded
 	var exo_items := []
 	for slot in parts:
-		if is_exotic(parts[slot]) and exo_items.size() < Balance.EXOTIC_MAX:        # v0.9.41: one exotic
+		if is_exotic(parts[slot]) and exo_items.size() < Balance.EXOTIC_MAX:
 			exo_items.append(parts[slot])
 	var exotic_lines := []
 	for xi in exo_items:
@@ -4314,8 +4303,6 @@ func compute_loadout() -> Dictionary:
 			var tgt: Dictionary = fm[xf] if bool(ItemDB.STATS.get(k, {}).get("per_fuel", true)) else g
 			tgt[k] = float(tgt.get(k, 0.0)) + float(xb["stats"][k])
 		EffectMechanics.merge_max(fbeh[xf], xb["mechanics"])
-		if Balance.EXO_BONUS > 0.0:                                  # v0.9.34: an exotic's plain bonus on its fuel's stacks
-			fbeh[xf]["exo_bonus"] = maxf(float(fbeh[xf].get("exo_bonus", 0.0)), Balance.EXO_BONUS)
 		if xb.has("transform"):
 			transforms[xf] = xb["transform"]
 	# archetype lanes and keystones: stat lines go to every fuel, mechanics to every tank
@@ -4414,13 +4401,11 @@ func compute_loadout() -> Dictionary:
 		var tr_all: Dictionary = transforms.get("all", {})
 		var pb := beh.duplicate()
 		EffectMechanics.merge_max(pb, fbeh[fid])
-		EffectMechanics.merge_max(pb, fd.get("mechanics", {}))       # the fuel's own rule (aging, fried cuts)
+		EffectMechanics.merge_max(pb, fd.get("mechanics", {}))       # the fuel's own rule (such as aging)
 		if pb.has("endless_burn"):
 			endless = true
 		var heat_mult := float(trf.get("heat_mult", 1.0)) * float(tr_all.get("heat_mult", 1.0))
-		var floor_m := float(pb.get("pool_floor", 0.0))          # Saddle Tank: the one fuel does everything
 		var still_level := int(plot.get("level", 1))
-		# v0.9.9: pooled, the conditional affixes join the stack damage sum: x(1 + P + c) = x(1 + P)(1 + c / (1 + P))
 		var cond_share := 1.0 / maxf(0.1, 1.0 + g["potency_pct"] + f["potency_pct"]) if Balance.COND_AFFIX_POOLED else 1.0
 		var prof := {
 			"fuel": fid,
@@ -4433,35 +4418,27 @@ func compute_loadout() -> Dictionary:
 			"swap_time": maxf(Balance.SWAP_TIME_FLOOR, Balance.TANK_SWAP_TIME * maxf(0.05, 1.0 + g["swap_pct"] + f["swap_pct"])),
 			"dmg": float(fd["dmg"]) * (1.0 + _capped(g["potency_pct"] + f["potency_pct"], Balance.CAP_POTENCY_PCT, "potency_pct", capped)),
 			"burn": Balance.BASE_BURN_DURATION * float(fd["burn"]) * (1.0 + _capped(g["burn_pct"] + f["burn_pct"], Balance.CAP_BURN_PCT, "burn_pct", capped)),
-			"mult_health": maxf(float(fd["mult_health"]), floor_m) * maxf(0.0, 1.0 + g["mult_health_pct"] + f["mult_health_pct"]),
-			"mult_shield": maxf(float(fd["mult_shield"]), floor_m) * (1.0 + g["mult_shield_pct"] + f["mult_shield_pct"] + g["breaker_pct"] + f["breaker_pct"]),
-			"mult_armor": maxf(float(fd["mult_armor"]), floor_m) * (1.0 + g["mult_armor_pct"] + f["mult_armor_pct"] + g["breaker_pct"] + f["breaker_pct"]),
-			# v0.9.9: every heat cut together (affixes, sets, exotics, a cold fuel) leaves at least 30% of the heat
+			"mult_health": float(fd["mult_health"]) * maxf(0.0, 1.0 + g["mult_health_pct"] + f["mult_health_pct"]),
+			"mult_shield": float(fd["mult_shield"]) * (1.0 + g["mult_shield_pct"] + f["mult_shield_pct"] + g["breaker_pct"] + f["breaker_pct"]),
+			"mult_armor": float(fd["mult_armor"]) * (1.0 + g["mult_armor_pct"] + f["mult_armor_pct"] + g["breaker_pct"] + f["breaker_pct"]),
 			"heat": float(fd["heat"]) * Balance.HEAT_PER_UNIT_SCALE * (1.0 + Balance.EXTRA_TANK_HEAT * extra)
 					* heat_factor(1.0 + g["heat_pct"] + f["heat_pct"] - g["cooled_pct"], heat_mult) * heat_curve(s["flow"]),
-			"hot_pct": _capped(g["hot_pct"] + f["hot_pct"], Balance.CAP_COND_PCT, "hot_pct", capped) * cond_share,     # v0.9.9: the conditional stack damage stats
+			"hot_pct": _capped(g["hot_pct"] + f["hot_pct"], Balance.CAP_COND_PCT, "hot_pct", capped) * cond_share,
 			"far_pct": _capped(g["far_pct"] + f["far_pct"], Balance.CAP_COND_PCT, "far_pct", capped) * cond_share,
 			"elite_pct": _capped(g["elite_pct"] + f["elite_pct"], Balance.CAP_COND_PCT, "elite_pct", capped) * cond_share,
 			"close_pct": _capped(g["close_pct"] + f["close_pct"], Balance.CAP_COND_PCT, "close_pct", capped) * cond_share,
 			"behaviors": pb,
-			"react": maxf(0.0, 1.0 + g["react_pct"] + f["react_pct"]),      # v0.9.4: this fuel's reaction power
+			"react": maxf(0.0, 1.0 + g["react_pct"] + f["react_pct"]),
 			"transformed": not trf.is_empty() and trf.get("name", "") != "",
 		}
-		var pierce := float(pb.get("pierce", 0.0))               # v0.9.34: Can Opener: every pool takes the fuel's best multiplier
-		if pierce > 0.0:
-			var pm := maxf(float(prof["mult_health"]), maxf(float(prof["mult_shield"]), float(prof["mult_armor"]))) * pierce
-			prof["mult_health"] = pm
-			prof["mult_shield"] = pm
-			prof["mult_armor"] = pm
 		profiles.append(prof)
 	s["tanks"] = profiles
-	s["capped"] = capped                                  # v0.9.21: the stats sitting on a hard cap (the sheet says CAPPED)
+	s["capped"] = capped
 	s["bonus_hp"] = int(round(shop_bonus("start_hp"))) if not legacy.is_empty() else 0
 	var armor: Dictionary = ItemDB.ARMORS[armor_id]
 	s["armor_pool"] = minf(float(armor["pool"]), Balance.ARMOR_POOL_CAP)
 	s["armor_regen"] = minf(float(armor["regen"]), Balance.ARMOR_REGEN_CAP)
 	s["set_counts"] = set_counts
-	s["flare"] = flare
 	s["t5fx"] = t5fx
 	s["set_lines"] = set_lines
 	s["exotic_lines"] = exotic_lines
@@ -9316,14 +9293,8 @@ func _bank_run(result: Dictionary) -> void:
 		for key in raw:
 			var e: Array = raw[key]
 			raw_meat.append({"cut": key.split("@")[0], "qty": int(e[0]), "value": snappedf(float(e[1]) * meat_m, 0.001), "fresh": 1.0})
-		result["order"] = _order_after_run([])           # v0.7.12 (v0.9.89: no part comes home from a run)
-		# Fryer Oil cuts come home already cooked: straight onto the counter
-		var fr: Dictionary = result.get("fried", {})
-		for key in fr:
-			var fe: Array = fr[key]
-			cooked_meat.append({"cut": key.split("@")[0], "qty": int(fe[0]), "value": float(fe[1]), "fresh": 1.0,
-				"taste": [1.0, 0.0, 1.0], "value_mult": 1.0, "recipe": "fried"})
-		_gain_mutagen(int(result.get("mutagen", 0)), "runs")                 # v0.9.26: Chemicals
+		result["order"] = _order_after_run([])
+		_gain_mutagen(int(result.get("mutagen", 0)), "runs")
 		var bp: String = result.get("blueprint", "")
 		if bp != "" and not still_blueprints.has(bp):
 			still_blueprints.append(bp)

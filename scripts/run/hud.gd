@@ -1113,11 +1113,6 @@ func show_result(r: Dictionary) -> void:
 	var mg := int(r.get("mutagen", 0))
 	if mg > 0:
 		lines.append(dim % "ELITE CHEM" + "[color=#c070ff]%d[/color]" % ((mg if extracted else int(floor(mg * (1.0 - share)))) * Balance.MUTAGEN_CHEM))
-	var fried := 0
-	for c in r.get("fried", {}):
-		fried += int(r["fried"][c][0])
-	if fried > 0:
-		lines.append(dim % "FRIED CUTS" + "[color=%s]%d %s[/color]" % [good if extracted else bad, fried, "ready to sell, no smoker needed" if extracted else "lost"])
 	var muts: Array = r.get("mutators", [])
 	if not muts.is_empty():
 		var mn := []

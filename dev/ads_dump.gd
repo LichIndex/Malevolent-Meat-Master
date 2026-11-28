@@ -5,7 +5,7 @@ func _ready() -> void:
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("out="):
 			path = a.substr(4)
-	var out := {"ads": BuildAds.ADS, "keystones": {}, "exotics": ExoticDB.EXOTICS.keys(), "rules": {"SET_BONUS_MULT": Balance.SET_BONUS_MULT, "T5FX": Balance.T5FX}}
+	var out := {"ads": BuildAds.ADS, "keystones": {}, "exotics": ExoticDB.EXOTICS.keys(), "rules": {"T5FX": Balance.T5FX}}
 	for k in ItemDB.KEYSTONES:
 		out["keystones"][k] = {"slot": ItemDB.KEYSTONES[k].get("slot", ""), "part": ItemDB.KEYSTONES[k].get("part", "")}
 	var f := FileAccess.open(path, FileAccess.WRITE)

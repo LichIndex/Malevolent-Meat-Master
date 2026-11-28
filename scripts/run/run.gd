@@ -50,9 +50,7 @@ var plain_rng := RandomNumberGenerator.new()
 var spawn_rng := RandomNumberGenerator.new()
 var jitter_rng := RandomNumberGenerator.new()   # v0.6.2: mutant speed jitter and wobble
 var mut_rng := RandomNumberGenerator.new()
-var flare_rng := RandomNumberGenerator.new()  # flare-up rolls (their own, so nothing else shifts)
-var flares := 0                               # units that flared this run
-var flare_tries := 0                          # units that could have (landed in range)
+var flare_rng := RandomNumberGenerator.new()  # five-piece bonus rolls (their own, so nothing else shifts)
 var t5fx_n := 0
 var bosses_seen := 0                          # v0.9.43: bosses that came (the lab reads it beside the bosses killed)
 var level_t := -99.0                          # v0.9.42: when the threat level last rose (One More Round)
@@ -91,7 +89,6 @@ var _place_due := -1.0               # v0.9.88: the threat at which the next eli
 var blueprint := ""
 var bp_info := {}
 var smoker_total := 0
-var fried := {}                      # "cut@value" -> [qty, value]: Fryer Oil cuts, already cooked
 var mutagen := 0
 # v0.4 endgame: Infested levels (past EndgameDB.INFESTED_FROM) and the weekly Gauntlet add mutators
 var mutators: Array = []
@@ -338,8 +335,6 @@ func _ready() -> void:
 	player = Player.new()
 	player.position = Balance.PLAYER_POS
 	player.setup(lo)
-	player.death_save = set_rules.death_save        # v0.9.39: Oven Mitts' Second Wind
-	player.rng.seed = rng.seed ^ 0xb0b5      # v0.6.2: Burning Man rolls on the run's seed
 	world.add_child(player)
 	if truck != null and Art.has_sprite("meat_truck_rail"):
 		# v0.9.61: he stands inside the deck's rail: the rail is drawn again over his feet
@@ -358,7 +353,6 @@ func _ready() -> void:
 	player.damaged.connect(_on_player_damaged)
 	player.heat_damaged.connect(_on_heat_damaged)
 	player.thrower.vented.connect(_on_vented)
-	player.thrower.swap_pool.connect(_on_swap_pool)
 	player.thrower.locked.connect(_on_locked)                  # v0.9.9: the hold limit
 	player.thrower.burst.connect(_on_burst)                    # v0.9.9: Backfire, the Pit Boss set
 	if live_fire:
@@ -549,7 +543,6 @@ func _combat(delta: float) -> void:
 	if int(threat) > threat_level:
 		threat_level = int(threat)
 		level_t = clock
-		set_rules.level_up()
 		_banner("THREAT LEVEL %d" % threat_level, UITheme.HOT, 1.4)
 		_sfx("threat_up", -2.0, 0.0)
 		if threat_level > EndgameDB.INFESTED_FROM and not gauntlet:
@@ -586,7 +579,6 @@ func _combat(delta: float) -> void:
 		_tick_acc -= Balance.TICK_INTERVAL
 		_dot_tick(clock - _tick_acc)
 
-	set_rules.frame(delta)
 	if xr.any:
 		xr.frame(delta)
 	var hell: bool = lo.get("hellmouth", false)
@@ -614,29 +606,15 @@ func _combat(delta: float) -> void:
 	if state == State.EXTRACTING:
 		extract_timer -= delta
 		_engine(delta)
-		if not horned and not extract_quiet and extract_timer <= set_rules.hot_window(Balance.HOT_WINDOW):
-			_horn()                                   # v0.9.25: the last HOT_WINDOW s: all in
+		if not horned and not extract_quiet and extract_timer <= Balance.HOT_WINDOW:
+			_horn()
 		if extract_timer <= 0.0:
-			if set_rules.encore():                # v0.9.39: Last Call: the horn again, another 30 s
-				extract_timer = Balance.EXTRACTION_TIME
-				horned = false
-			else:
-				_extraction_complete()
+			_extraction_complete()
 	_truck_cat_idle(delta)
 
 
 ## v0.9.28 (E1): what a theme's rule does to a mutant the moment it pops a shield or loses its plate.
 func _rule_events(e: Enemy) -> void:
-	if xr.any:
-		if e.shield_event:
-			xr.shell_broke(e, "shield")
-		if e.armor_event:
-			xr.shell_broke(e, "armor")
-	if set_rules.any:
-		if e.shield_event:
-			set_rules.shell_broke(e, "shield")
-		if e.armor_event:
-			set_rules.shell_broke(e, "armor")
 	if arch_rules.any:
 		arch_rules.rule_events(e)
 	e.armor_event = false
@@ -757,17 +735,17 @@ func _spawn_wave(force := false) -> void:
 		enemies.append(e)
 
 
-## v0.9.4: a fuel reaction went off on `e` (RunReactions): its word and its colour in the fire.
-func reaction_fx(e: Enemy, id: String, key: int) -> void:
+## A two-fuel pair reaction went off on `e`: shows its 42-pair name & subtitle on the HUD and triggers its fire look.
+func reaction_fx(e: Enemy, fx_kind: String, key: int, pair_id := "", pair_name := "", pair_says := "") -> void:
 	if sim:
 		return
 	var col: Color = lo["tanks"][key]["color"] if key >= 0 and key < lo["tanks"].size() else Color.WHITE
-	# v0.9.63: one line for the whole field under the notices, with what it does (it was a word
-	# floating over every mutant it went off on)
 	if _hud_ready:
-		hud.reaction(id, String(RunReactions.NAMES.get(id, id.to_upper())), String(RunReactions.SAYS.get(id, "")), col.lightened(0.25))
+		var hid := pair_id if pair_id != "" else fx_kind
+		var hname := pair_name if pair_name != "" else hid.to_upper() + "!"
+		hud.reaction(hid, hname, pair_says, col.lightened(0.25))
 	if fire_sim:
-		fire_sim.reaction(e.position + e.hit_offset, id, key, e.height)
+		fire_sim.reaction(e.position + e.hit_offset, fx_kind, key, e.height)
 
 
 ## v0.9.4: a reaction carried something from `a` to `b` (Spatter, Inferno, Isotope arc).
@@ -890,9 +868,6 @@ func _on_units_fired(units: int, tank: int) -> void:
 	var half := deg_to_rad(float(lo["cone"]) * 0.5)
 	var reach: float = lo["range"]
 	var base := float(prof["dmg"]) * (1.0 + player.thrower.unit_bonus(tank))
-	var sm := float(beh.get("stack_mult", 0.0))                                         # v0.9.24: Double Distill, over everything
-	if sm > 0.0:
-		base *= sm
 	base *= player.thrower.focus_mult(tank)
 	base *= player.thrower.burst_mult(tank)
 	var bu_go := float(beh.get("go_up", 0.0))
@@ -915,26 +890,21 @@ func _on_units_fired(units: int, tank: int) -> void:
 	var hit_dmg := PackedFloat32Array()
 	var near_pct := maxf(float(beh.get("near_pct", 0.0)), float(lo.get("near_pct", 0.0)))
 	var near_reach := maxf(float(beh.get("near_range", 0.0)) if beh.has("near_pct") else 0.0, float(lo.get("near_range", 0.0)))
-	var far := float(beh.get("far_bonus", 0.0)) + float(prof.get("far_pct", 0.0))      # v0.9.9: + Far-Reaching, Steeple Works
-	var close := float(prof.get("close_pct", 0.0))                                     # v0.9.9: Point-Blank
-	var mix := float(beh.get("mix_bonus", 0.0))                                         # v0.9.9: Cocktail Hour's Molotov Mix
-	var mark := float(beh.get("marked", 0.0))                                           # v0.9.9: Marked
-	var bat := float(beh.get("battered", 0.0))
-	var bat_cap := float(beh.get("battered_cap", 0.4))
-	var bat_range := float(beh.get("battered_range", 220.0))
-	var elite_b := float(beh.get("elite_bonus", 0.0)) + float(prof.get("elite_pct", 0.0))   # v0.9.9: + Headhunting, Meltdown
+	var far := float(beh.get("far_bonus", 0.0)) + float(prof.get("far_pct", 0.0))
+	var close := float(prof.get("close_pct", 0.0))
+	var mark := float(beh.get("marked", 0.0))
+	var elite_b := float(beh.get("elite_bonus", 0.0)) + float(prof.get("elite_pct", 0.0))
 	var dead_n := int(beh.get("deadeye", 0))
 	var flash := beh.has("flashpoint")
 	var burn := float(prof["burn"])
-	var fx: Dictionary = lo.get("t5fx", {})                     # v0.9.34: the T5 effects of the other styles
-	var fx_on: Array = []                  # the five-piece effects this volley took (Balance.T5FX_DEF entries)
+	var fx: Dictionary = lo.get("t5fx", {})
+	var fx_on: Array = []
 	var th := player.thrower
-	var only = null                        # LAB (exotics0940): a rule's own targets (null: the cone)
+	var only = null
 	xr.fired[tank] = int(xr.fired.get(tank, 0)) + units
 	if xr.any:
 		half = xr.half(tank, half)
 		reach = xr.reach(tank, reach)
-		burn = xr.burn(tank, burn)
 		base *= xr.volley_mult(tank, units)
 		only = xr.targets(tank, units, origin, aim, half, reach)
 		if only != null:
@@ -942,7 +912,7 @@ func _on_units_fired(units: int, tank: int) -> void:
 				return
 			if xr.units_override() > 0:
 				units = xr.units_override()
-	for kind in fx:                                     # v0.9.42: one roll a kind, while its condition holds
+	for kind in fx:
 		var fd: Dictionary = Balance.T5FX_DEF.get(kind, {})
 		if fd.is_empty() or not _fx_when(String(fd.get("when", "")), th, tank):
 			continue
@@ -957,9 +927,6 @@ func _on_units_fired(units: int, tank: int) -> void:
 		if only == null:
 			half *= float(fd.get("wide", 1.0))
 			reach *= float(fd.get("reach", 1.0))
-	var flare := float(lo.get("flare", 0.0))
-	var flared := false                    # this volley flared (one roll a volley, made at its first close target)
-	var flare_rolled := false
 	cond["vol"] += units
 	# v0.9.34: close is the front rank (the FRONT_N mutants nearest the muzzle) or anything within the old distance
 	var _ds := PackedFloat32Array()
@@ -1044,20 +1011,12 @@ func _on_units_fired(units: int, tank: int) -> void:
 			dmg *= 1.0 + cw_weak
 		if close > 0.0 and (is_front or (dist <= 220.0 + e.radius)):
 			dmg *= 1.0 + close
-		if mix > 0.0:
-			var nf := 1                              # the fuel landing, and every other fuel burning on it
-			for k in e.burns:
-				if int(k) != tank and e.burns[k].stack_count > 0:
-					nf += 1
-			dmg *= 1.0 + mix * mini(4, nf)
 		if mark > 0.0 and e.elite:
 			e.mark_until = clock + 5.0
 			e.mark_pow = maxf(e.mark_pow, mark)
 		if bu_efuel > 0.0 and e.elite and not bu_efuel_done:
 			bu_efuel_done = true
 			player.thrower.refill(tank, units * bu_efuel)
-		if bat > 0.0 and (is_front or (dist <= bat_range + e.radius)):
-			dmg *= 1.0 + minf(bat_cap, bat * e.stack_count())
 		if elite_b > 0.0 and e.elite:
 			dmg *= 1.0 + elite_b
 		for fd2 in fx_on:
@@ -1068,18 +1027,6 @@ func _on_units_fired(units: int, tank: int) -> void:
 				if fd2.has("slow"):
 					e.shove_until = clock + float(fd2.get("slow_s", 1.5))
 					e.shove_pow = float(fd2["slow"])
-		if flare > 0.0 and (is_front or (dist <= Balance.FLARE_RANGE + e.radius)):      # flare-up: a close volley may land double
-			if not flare_rolled:
-				flare_rolled = true
-				flare_tries += 1
-				flared = flare_rng.randf() < flare
-				if flared:
-					flares += 1
-			if flared:
-				dmg *= Balance.FLARE_MULT
-				if not sim and clock - e.flare_t > 0.25:
-					e.flare_t = clock
-					_num(e.position + Vector2(0, -e.height - 6), "FLARE", UITheme.HOT, 18, 0.5, 26.0)
 		if blk_on:
 			blk_lit.append(e.stack_count() > 0)
 		var n := units
@@ -1114,18 +1061,11 @@ func _on_units_fired(units: int, tank: int) -> void:
 			e.last_damage = clock
 		else:
 			var lc := e.local_clock(clock)
-			var did_land := true
+			e.add_stacks(tank, dmg, n, lc + burn, lc)
+			reactions.landed(e, tank)
 			if xr.any:
-				if xr.land(e, tank, dmg, n, burn):
-					did_land = false
-				else:
-					e.add_stacks(tank, dmg, n, lc + burn, xr.born(tank, lc))
-					reactions.landed(e, tank)
-					xr.landed(e, tank, n, lc, burn)
-			else:
-				e.add_stacks(tank, dmg, n, lc + burn, lc)
-				reactions.landed(e, tank)              # v0.9.4: a different fuel on a burning mutant reacts
-			if did_land and beh.has("carrier"):
+				xr.landed(e, tank, n, lc, burn)
+			if beh.has("carrier"):
 				var cn := int(round(n * float(beh["carrier"])))
 				if cn > 0:
 					for o_c in effects._nearest(e.position, int(beh.get("carrier_n", 2.0)), float(beh.get("carrier_r", 100.0)), {e: true}):
@@ -1143,8 +1083,6 @@ func _on_units_fired(units: int, tank: int) -> void:
 		hits.append(e)
 		if stk_on:
 			hit_dmg.append(dmg)
-	if flared and Balance.FLARE_REFUND > 0.0:       # a flare gives fuel back (once a volley)
-		player.thrower.refill(tank, units * Balance.FLARE_REFUND)
 	if blk_on:
 		_blanket_volley(hits, blk_lit, tank, units, base, burn, beh, origin, aim, half, reach)
 	if stk_on and not hits.is_empty():
@@ -1368,8 +1306,6 @@ func _impact(e: Enemy, tank: int, origin: Vector2) -> void:
 func _dot_tick(t: float) -> void:
 	var dying: Array[Enemy] = []
 	var tanks: Array = lo["tanks"]
-	var stoker := float(lo["behaviors"].get("stoker", 0.0))
-	var stoker_cap := float(lo["behaviors"].get("stoker_cap", 0.6))
 	var well_done := minf(1.0, float(lo.get("t5fx", {}).get("welldone", 0.0)))
 	var whole := minf(1.0, float(lo.get("t5fx", {}).get("wholehog", 0.0)))     # LAB (archetypes): the Blanket
 	var wh := 1.0
@@ -1386,17 +1322,8 @@ func _dot_tick(t: float) -> void:
 		var shatter := 0.0
 		if muzzle.distance_to(e.position + e.hit_offset) <= 220.0:
 			crowd += 1
-		# per-mutant multipliers: Stoker (stack count), Critical Mass (one fuel's stacks), Slow Cooker (outside the cone)
 		var total := e.stack_count()
 		var mult := 1.0
-		if stoker > 0.0 and total > 10:
-			mult += minf(stoker_cap, stoker * (total - 10))
-		for key in e.burns:
-			var cm := int(tanks[key]["behaviors"].get("critical_mass", 0))
-			if cm > 0 and e.burns[key].stack_count >= cm:
-				mult += 0.5
-				break
-		var outside := t - e.last_hit > 0.3
 		if xr.any:
 			mult += xr.enemy_bonus(e, t)
 		var wd := 1.0
@@ -1405,8 +1332,6 @@ func _dot_tick(t: float) -> void:
 		var chgbite_t5 := minf(1.0, float(lo.get("t5fx", {}).get("chgbite", 0.0)))
 		for key in e.burns:
 			var b: BurnStacks = e.burns[key]
-			if xr.any:
-				xr.pre_prune(e, key, b, lc)
 			if tanks[key]["behaviors"].has("clings"):
 				b.prune_cling(lc, float(tanks[key]["burn"]))
 			b.prune(lc)
@@ -1428,9 +1353,7 @@ func _dot_tick(t: float) -> void:
 			elif float(e.fallout.get(key, -99.0)) > t:            # v0.9.4: Fallout: it ages like Rad Syrup
 				raw_dmg = b.aged_damage(lc, _rad_age[0], _rad_age[1])
 			var m := mult
-			if outside:
-				m += float(beh.get("outside_bonus", 0.0))
-			if e.slow > 0.0:                                      # v0.9.9: the shroud exotic: more on the slowed
+			if e.slow > 0.0:
 				m += float(beh.get("slowed_bonus", 0.0))
 			var pre_mult := raw_dmg
 			if xr.any:
@@ -1445,10 +1368,6 @@ func _dot_tick(t: float) -> void:
 			if raw_dmg > 0.0001:
 				e.last_damage = t
 				var mults := {"health": prof["mult_health"], "shield": prof["mult_shield"], "armor": prof["mult_armor"]}
-				if e.breach_until > t and String(prof.get("fuel", "")) != "fuel_thermite":      # v0.9.4: Breach
-					mults["armor"] = maxf(float(mults["armor"]), Balance.BREACH_MULT)
-				if e.hot_oil_until > t and String(prof.get("fuel", "")) != "fuel_fryer":         # v0.9.4: Hot oil
-					mults["health"] = float(mults["health"]) * (1.0 + Balance.HOT_OIL_BONUS * e.hot_oil_pow)
 				if xr.any:
 					xr.tick_mults(e, key, mults, t)
 				if arch_rules.any:
@@ -1471,10 +1390,8 @@ func _dot_tick(t: float) -> void:
 					Enemy.split = b.src_split()
 				elif b.mixed:                         # v0.9.69: the result screen says whose stacks burned (a gun-only burn needs no count)
 					Enemy.split = b.src_split()
-				Enemy.fuel = String(prof.get("fuel", ""))          # v0.9.71: the meter's fuel view
-				if xr.any and xr.direct(e, key, raw_dmg, b, t, b.damage_sum / maxf(0.0001, pre_mult)):
-					pass
-				elif e.apply_burn(raw_dmg, mults) and beh.has("stun_on_shield_break"):
+				Enemy.fuel = String(prof.get("fuel", ""))
+				if e.apply_burn(raw_dmg, mults) and beh.has("stun_on_shield_break"):
 					e.stun = float(beh["stun_on_shield_break"])
 				Enemy.fuel = ""
 			if beh.has("chill"):
@@ -1484,8 +1401,6 @@ func _dot_tick(t: float) -> void:
 					e.chill_bite_until = clock + 1.0
 			if beh.has("shatter"):
 				shatter = maxf(shatter, float(beh["shatter"]))
-		if e.tar_until > t:                                     # v0.9.4: Tar
-			slow = maxf(slow, Balance.TAR_SLOW * minf(1.0, e.tar_pow))
 		if xr.any:
 			slow = maxf(slow, xr.enemy_tick(e, t, lc))
 		if e.shove_until > t:                                      # v0.9.42: Hot Handle's shove
@@ -1634,9 +1549,6 @@ func _kill(e: Enemy) -> void:
 		if int(counts[key]) > most:
 			most = int(counts[key])
 			killer = int(key)
-		var kr := float(lo["tanks"][key]["behaviors"].get("kill_refill", 0.0))
-		if kr > 0.0:
-			player.thrower.refill(int(key), kr)
 	if not sim:
 		_death_fx(e.position, center, e.height)
 	e.die()
@@ -1704,7 +1616,7 @@ func meat_mult() -> float:
 	if start_threat > 0 and elapsed - start_elapsed < Balance.THREAT_INTERVAL:
 		m *= Balance.WARMUP_MEAT
 	if horned and state == State.EXTRACTING:
-		m *= set_rules.hot_meat(Balance.HOT_MEAT)
+		m *= Balance.HOT_MEAT
 	if chosen_mutator != "":
 		m *= 1.0 + Balance.MUTATOR_PICK_BONUS
 	return m
@@ -1713,9 +1625,6 @@ func meat_mult() -> float:
 ## Whether the warm-up wave is on (for the HUD).
 func warmup() -> bool:
 	return start_threat > 0 and elapsed - start_elapsed < Balance.THREAT_INTERVAL and state == State.RUNNING
-
-
-var _hoarding := false
 
 
 ## v0.9.88, the loot overhaul: what a kill gives of the named materials (RecipeDB). Every five threat levels:
@@ -1738,7 +1647,7 @@ func _drop_named(e: Enemy, center: Vector2, weight: float) -> void:
 		if threat >= _place_due:
 			_place_due += 1.0 / RecipeDB.PLACE_PER_LEVEL
 			_win_named(RecipeDB.place_id(dest_id), n)
-	if e.boss and not _hoarding:
+	if e.boss:
 		if threat_level >= RecipeDB.TROPHY_FROM:
 			var tid := RecipeDB.trophy_id(dest_id)
 			_win_named(tid, n)
@@ -1757,12 +1666,10 @@ func _win_named(id: String, n: int) -> void:
 	named[id] = int(named.get(id, 0)) + n
 
 
-func _drop_loot(e: Enemy, center: Vector2, killer := -1) -> void:
-	var drops_mult := 1.0 if chosen_mutator == "" else 1.0 + Balance.MUTATOR_PICK_BONUS      # v0.9.25: the chosen mutator's bonus
-	var kb: Dictionary = lo["tanks"][killer]["behaviors"] if killer >= 0 and killer < lo["tanks"].size() else {}
-	# meat (Fryer Oil kills come out already fried and skip the smoker)
-	var lm := e.loot_mult                      # v0.7.7: fewer, tougher mutants drop more each
-	var meat_chance := Balance.MEAT_DROP_CHANCE * (1.0 + float(kb.get("kill_cuts", 0.0))) * lm
+func _drop_loot(e: Enemy, center: Vector2, _killer := -1) -> void:
+	var drops_mult := 1.0 if chosen_mutator == "" else 1.0 + Balance.MUTATOR_PICK_BONUS
+	var lm := e.loot_mult
+	var meat_chance := Balance.MEAT_DROP_CHANCE * lm
 	if e.elite or rng.randf() < meat_chance:
 		var cut: String = e.cut
 		var value: float = float(WorldDB.CUTS[cut]["base"]) * Balance.MEAT_VALUE_BASE * (1.0 + Balance.MEAT_VALUE_PER_THREAT * threat_level) * meat_mult()
@@ -1781,33 +1688,24 @@ func _drop_loot(e: Enemy, center: Vector2, killer := -1) -> void:
 				_shog_took += qty - kept
 				_feed("SHOGGOTH -%d" % _shog_took, Color("8fe06a"), "shog")
 			qty = kept
-		var fr := float(kb.get("fried", 0.0))
-		if fr > 0.0:
-			value = snappedf(value * (1.0 + fr), 0.01)
-			var fkey := "%s@%.2f" % [cut, value]
-			if not fried.has(fkey):
-				fried[fkey] = [0, value]
-			fried[fkey][0] = int(fried[fkey][0]) + qty
-		else:
-			value = snappedf(value, 0.01)
-			var key := "%s@%.2f" % [cut, value]
-			if not raw.has(key):
-				raw[key] = [0, value]
-			raw[key][0] = int(raw[key][0]) + qty
+		value = snappedf(value, 0.01)
+		var key := "%s@%.2f" % [cut, value]
+		if not raw.has(key):
+			raw[key] = [0, value]
+		raw[key][0] = int(raw[key][0]) + qty
 		_fly_pickup("pickup_meat", int(WorldDB.CUTS[cut]["frame"]), center)
 	# Mutagen from elites past threat 15
 	var taper := GameState.gear_taper(threat)
 	if e.elite and threat_level >= 15 and rng.randf() < EndgameDB.MUTAGEN_ELITE_CHANCE * _mutagen_mult() * taper * lm:
 		mutagen += 1
 	# materials, by the pools the mutant carried
-	for m in (EnemyDB.drop_of(e.type_id, plain_rng.randf()) if EnemyDB.plain_split() else EnemyDB.material_of(e.type_id)):      # v0.9.91 (B6)
+	for m in (EnemyDB.drop_of(e.type_id, plain_rng.randf()) if EnemyDB.plain_split() else EnemyDB.material_of(e.type_id)):
 		var chance := Balance.MAT_DROP_CHANCE * float(dest["mats"].get(m, 1.0)) * lm * drops_mult
-		if e.elite or set_rules.on("wh_mats") or rng.randf() < chance:
-			var amount := (1.0 + floorf(threat_level / 6.0)) * (3.0 * lm if e.elite else 1.0) * (lm if set_rules.on("wh_mats") and not e.elite else 1.0)
-			if not e.elite and not set_rules.on("wh_mats") and chance > 1.0:
-				amount *= chance                     # v0.9.63: a chance past certain is that many times the material
+		if e.elite or rng.randf() < chance:
+			var amount := (1.0 + floorf(threat_level / 6.0)) * (3.0 * lm if e.elite else 1.0)
+			if not e.elite and chance > 1.0:
+				amount *= chance
 			mats[m] += amount
-			pass                                 # (v0.9.63: materials tick up in the RAW CUTS window; no text)
 	# ingredients
 	var ing_chance := Balance.INGREDIENT_DROP_CHANCE * (2.0 if e.elite else 1.0) * lm * drops_mult
 	for i in int(floor(ing_chance)) + (1 if rng.randf() < ing_chance - floor(ing_chance) else 0):      # (v0.9.63: past certain, more than one)
@@ -1829,16 +1727,7 @@ func _drop_loot(e: Enemy, center: Vector2, killer := -1) -> void:
 			var xn := BossDB.material_count(threat_level)
 			exo[xm] = int(exo.get(xm, 0)) + xn
 			_num(center + Vector2(0, 60), "+%d %s" % [xn, String(ExoticDB.MATERIALS[xm]["name"]).to_upper()], Color(ExoticDB.MATERIALS[xm]["color"]), 24, 1.6, 25.0)
-	# v0.9.39 (Whole Hog 3): an elite's or a boss's second hoard: its materials, exotic material and Chemicals again
-	if set_rules.on("wh_hoard") and e.elite and not _hoarding:
-		_hoarding = true
-		set_rules._count("hoard")
-		var raw0 := raw.duplicate(true)
-		var fried0 := fried.duplicate(true)
-		_drop_loot(e, center, killer)
-		raw = raw0                                   # (the hoard is gear and materials; the meat isn't doubled)
-		fried = fried0
-		_hoarding = false
+
 
 
 func _pick_weighted(w: Dictionary) -> String:
@@ -1854,9 +1743,6 @@ func _pick_weighted(w: Dictionary) -> String:
 
 
 func _on_contact(e: Enemy) -> void:
-	if xr.any and xr.bounce(e):
-		e.at_truck = false                           # pushed back: it walks in again
-		return
 	enemies.erase(e)
 	_pile.erase(e)
 	contacts += 1
@@ -1882,8 +1768,7 @@ func _on_contact(e: Enemy) -> void:
 
 
 func _on_player_damaged(soaked: bool) -> void:
-	cat_duck()                                   # v0.9.61: the cat ducks under the counter
-	player.thrower.hit_vent()
+	cat_duck()
 	if sim:
 		return
 	_shake = 14.0 if not soaked else 7.0
@@ -1938,9 +1823,6 @@ func landed_dmg(tank: int) -> float:
 	var d := float(prof["dmg"])
 	if Balance.LANDED_FULL > 0:
 		d *= 1.0 + player.thrower.unit_bonus(tank)
-		var sm := float(prof["behaviors"].get("stack_mult", 0.0))
-		if sm > 0.0:
-			d *= sm
 	return d
 
 
@@ -1973,13 +1855,6 @@ func _on_burst(stacks: int, radius: float) -> void:
 		e.last_hit = clock
 	if not sim:
 		_banner("BACKFIRE!" if radius >= 200.0 else "BURST!", prof["color"], 0.5)
-
-
-## Molotov Mix: the tank you swapped away from leaves a burning pool where the flame was.
-func _on_swap_pool(tank: int) -> void:
-	var prof: Dictionary = lo["tanks"][tank]
-	var pos := player.muzzle_position() + Vector2.from_angle(player.aim_radians()) * float(lo["range"]) * 0.5
-	effects.add_area(pos, 120.0, tank, 1, 2.0, prof["color"], true)      # (v0.9.4: a gear pool: it can set off reactions)
 
 
 # ======================================================================= v0.4 endgame: mutators
@@ -2209,10 +2084,6 @@ func _puff(at: Vector2, strength: float) -> void:
 
 func _extraction_complete() -> void:
 	state = State.EXTRACTED
-	if set_rules.on("wh_tail"):              # v0.9.39 (Whole Hog 4): v0.9.89: one more of the place's trophy for every boss killed (it was a crate)
-		for i in boss_kills:
-			_win_named(RecipeDB.trophy_id(dest_id), 1)
-			set_rules._count("tail")
 	player.thrower.stop()
 	if sim:
 		_finish(true)
@@ -2264,7 +2135,7 @@ func _finish(extracted: bool) -> void:
 		"start_threat": start_threat, "eightball": GameState.eightball_on() and eb_run,                                  # v0.7.7
 		"raw": raw.duplicate(true), "raw_count": raw_count(), "mats": mats.duplicate(), "ingredients": ings.duplicate(),
 		"blueprint": blueprint, "cook_frac": cook_frac(), "smoker_total": smoker_total,
-		"fried": fried.duplicate(true), "mutagen": mutagen, "mutators": mutators.duplicate(), "gauntlet": gauntlet,
+		"mutagen": mutagen, "mutators": mutators.duplicate(), "gauntlet": gauntlet,
 		"fuel_units": player.thrower.units_by_fuel(), "loadout_code": GameState.build_code(),
 		"dial": dial, "threat_f": threat, "elites": elite_kills, "bosses": boss_kills, "channels": Enemy.tally.duplicate(), "channels_boss": Enemy.tally_boss.duplicate(), "fuels": Enemy.tally_fuel.duplicate(), "fuels_boss": Enemy.tally_fuel_boss.duplicate(), "fuel_look": fuel_look(), "reactions": reactions.counts.duplicate() if reactions else {}, "hp_left": player.hp if player else 0,     # v0.7.2: the career journal
 		"remote_share": remote.share() if remote else 0.0, "remote_eaten": remote.eaten if remote else 0,         # v0.7.3

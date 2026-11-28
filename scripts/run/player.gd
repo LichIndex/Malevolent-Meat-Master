@@ -21,12 +21,10 @@ var aim_deg := 0.0
 var rig: GunRig
 var thrower: Flamethrower
 
-var death_save := Callable()         # v0.9.39: Oven Mitts: asked when the pig would die; true = it doesn't
 var _armor_wait := 0.0
 var _hurt_t := 0.0
 var _bob_t := 0.0
 var _mouse_aim := true
-var rng := RandomNumberGenerator.new()   # v0.6.2: seeded by the run (Burning Man's rolls)
 var _overheat_acc := 0.0
 
 
@@ -151,9 +149,6 @@ func blood(points: int) -> void:
 func take_hit(amount: int) -> void:
 	if not alive:
 		return
-	var bm := int(thrower.mech("burning_man"))
-	if bm > 0 and thrower.crowd >= bm and rng.randf() < 0.3:
-		return                                           # Burning Man: 30% less damage in a crowd
 	var soaked := _absorb(amount)
 	damaged.emit(soaked)
 	_flash(soaked)
@@ -170,8 +165,6 @@ func _absorb(amount: int) -> bool:
 			hp -= 1
 	if hp <= 0:
 		hp = 0
-		if death_save.is_valid() and death_save.call():
-			return soaked
 		call_deferred("_die")
 	return soaked
 

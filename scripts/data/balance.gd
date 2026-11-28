@@ -86,25 +86,14 @@ static var LOCKOUT_SECONDS := 2.0
 ## of its flow and the heat burns the pig (1 armor a second, then HP; Afterburner twice as fast, Fever
 ## Grip straight to HP); the lockout comes when the trigger is let go above 100%.
 static var REDLINE_FLOW := 0.5
-## v0.9.33: the flare-up, the Brawler sets' crit. Every T5 piece of a FLARE_SETS set you wear adds FLARE_T5
-## to the chance (FLARE_LOW a piece below T5: nothing). One roll a volley, when its first target stands
-## within FLARE_RANGE of the muzzle: on a flare everything that close takes x FLARE_MULT burn from the
-## volley, and the volley's fuel goes back in the tank (FLARE_REFUND, the share). Lab (flare0933): T5 was
-## worth +0.32 threat to a Brawler against +0.97 for the other styles; with 6% a piece, +0.89.
-## v0.9.34: FORGE UP costs this share of crafting the part fresh at the new tier.
+## FORGE UP costs this share of crafting the part fresh at the new tier.
 static var FORGE_UP_COST := 0.9
-## v0.9.34: close is the front rank (the FRONT_N mutants nearest the muzzle) or anything within the old
-## distance; long range starts at FAR_FROM px (it was 300).
+## Close is the front rank (the FRONT_N mutants nearest the muzzle) or anything within 220 px;
+## long range starts at FAR_FROM px.
 static var FRONT_N := 6
 static var FAR_FROM := 450.0
-## v0.9.34: a set's stat lines x SET_TIER_LINES[tier] (the mean over its four best pieces); from 2 pieces each
-## of those four adds SET_PIECE_BONUS[tier] x SET_BONUS_MULT[set] to a plain bonus on every stack.
+## A set's stat lines x SET_TIER_LINES[tier] (the mean over its four best pieces).
 static var SET_TIER_LINES := [0.0, 0.3, 0.45, 0.65, 0.85, 1.0]
-static var SET_PIECE_BONUS := [0.0, 0.03, 0.05, 0.08, 0.11, 0.14]
-static var SET_BONUS_MULT := {"hellmouth": 0.0, "grease": 0.0, "deep_fryer": 0.0, "moonshine_run": 0.0, "glacier": 0.0, "meltdown": 0.0,
-	"slow_cooker": 0.0, "boiler_room": 0.0, "bandolier": 0.0, "tesla": 0.0,
-	"hot_plate": 0.0, "nutcracker": 0.0, "whole_hog": 0.0, "last_call": 0.0,
-	"freezer": 0.0, "potluck": 0.0, "test_kitchen": 0.0, "oven_mitts": 0.0}
 ## Each set's five-piece bonus (set -> kind). Worn with SET_FIVE pieces, each T5 piece among the five best adds
 ## its kind's chance x SET_FIVE_SCALE (up to 100% strength with five T5 pieces).
 static var T5FX := {
@@ -133,8 +122,7 @@ static var T5FX_KIND_CHANCE := {
 static var TEMPER_PER := 0.20                 # Breaker White-Hot five-piece: damage added per point of shell-break temper
 static var TEMPER_CAP := 0.80                 # ...up to this bonus, scaled by five-piece strength
 static var TEMPER_LEAK := 0.25                # ...share of temper lost per second without a break
-static var PAIR_GRID := 1                     # 1: 42-cell ordered two-fuel pair grid in RunArchRules (0: legacy RunReactions)
-static var PAIR_CD := 0.70                    # ...base wait per mutant on a burning fuel's pair (scaled by rx_cd)
+static var PAIR_CD := 0.70                    # base wait per mutant on a burning fuel's pair (scaled by rx_cd)
 static var PAIR_POP_BASE := 0.06              # ...base share of burning fire a pair's pop cashes in
 static var PAIR_MARK_DUR := 4.5               # ...base seconds a pair's mark holds (scaled by 1 + cb_mark_dur)
 static var REACTOR_RES_PER := 0.10            # Reactor five-piece (Cascade): damage bonus per reaction resonance stack on a mutant
@@ -184,37 +172,25 @@ const T5FX_NAMES := {
 	"welldone": "Well Done", "wholehog": "Whole Hog", "lastcall": "Last Drop", "chgbite": "Arc Bite",
 	"hotpass": "Hot Pass", "blastwave": "Blastwave", "temper": "White-Hot", "cascade": "Cascade", "finisher": "Finisher",
 }
-## v0.9.34: every exotic adds this to its fuel's stacks, outside the cap.
-static var EXO_BONUS := 0.0          # v0.9.41: gone: an exotic is its rule (it was +100% to its fuel's stacks)
-## v0.9.34: Feeding Frenzy's kill streak holds this long without a kill, then drains this many a second.
-## v0.9.88 (Follow-up Survey D2): 6 s, from 2. The keystone was worth a level LESS than the Bloom nozzle it replaces
-## (41.3 against 42.3 on its three builds, six seeds); with Bloom's own lines under it and the longer hold: 45.1.
+## Feeding Frenzy's kill streak holds this long without a kill, then drains this many a second.
 static var STREAK_HOLD := 6.0
 static var STREAK_DECAY := 4.0
-## v0.9.34: a greater roll: one affix of a salvaged part at GREAT_MULT of its top roll (GREAT_CHANCE of parts
-## with an affix; never crafted, never on a keystone or an exotic). T5 salvage: T5_DROP_CHANCE of a crate's
-## parts from threat T5_DROP_THREAT.
+## A greater roll: one affix of a part at GREAT_MULT of its top roll.
 static var GREAT_MULT := 1.5
 static var GREAT_CHANCE := 0.05
 static var T5_DROP_CHANCE := 0.10
 static var T5_DROP_THREAT := 24
-## v0.9.41: a finished build is five set pieces, one keystone and one exotic. A set's T5 effect is
+## A finished build is five set pieces, one keystone and one exotic. A set's T5 effect is
 ## its five-piece bonus: worn with SET_FIVE pieces, each T5 piece among the five best adds its chance x
-## SET_FIVE_SCALE (1.2: five T5 pieces give what six gave). 0 = the old rule (a chance for every T5 piece).
+## SET_FIVE_SCALE (1.2: five T5 pieces reach 100%).
 static var SET_FIVE := 5
 static var SET_FIVE_SCALE := 1.2
-## v0.9.41: every affix on a part counts for this much of its roll (the build-power split: affixes a quarter).
+## Every affix on a part counts for this much of its roll.
 static var AFFIX_SCALE := 0.86
-## v0.9.41: how many exotics a build may wear.
+## How many exotics a build may wear.
 static var EXOTIC_MAX := 1
-const FLARE_SETS := []
-static var FLARE_T5 := 0.055
-static var FLARE_LOW := 0.0
-static var FLARE_MULT := 2.0
-static var FLARE_RANGE := 220.0
-static var FLARE_REFUND := 1.0
-## v0.9.9: Flashpoint lands a stack's whole burn at once, at this many times its total.
-static var FLASHPOINT_MULT := 1.4           # v0.9.24: was 1.8
+## Flashpoint lands a stack's whole burn at once, at this many times its total.
+static var FLASHPOINT_MULT := 1.4
 ## v0.9.9: the conditional stack damage affixes (Searing, Far-Reaching, Headhunting, Point-Blank) add to
 ## the same sum as Potent and the other stack damage when true (so a set's +200% dilutes them too); when
 ## false they multiply on top of it (the lab measured that at more than Potent's worth: true ships).
@@ -317,9 +293,8 @@ const FATIGUE_RECOVERY_PER_HOUR := 0.2
 const FAD_PERIOD := 4.0 * 3600.0
 const FAD_DURATION := 12.0 * 3600.0
 const FAD_SHIFT := 2
-const SELL_INTERVAL := 0.4              # seconds per cut at counter level 0 (v0.9.10: 25 times as fast; was 10)
-const COUNTER_SPEED_PER_LEVEL := 0.5     # (unused since v0.9.16: the counter's levels raise the price)
-const COUNTER_PRICE_PER_LEVEL := 0.05    # v0.9.16: +5% on every cut sold, a level (the x25 counter was never the limit: the pots are)
+const SELL_INTERVAL := 0.4              # seconds per cut at counter level 0
+const COUNTER_PRICE_PER_LEVEL := 0.05    # +5% on every cut sold per level
 const REP_LEVELS := [20.0, 60.0, 150.0, 400.0]
 const REP_PER_GOOD_CUT := 2.0           # x (fit - 1.0), only when fit > 1
 ## v0.7.7: reputation from fighting. Extracting from a faction's destination earns it REP_PER_KILL
@@ -401,35 +376,10 @@ const BOSS_SPEED_MULT := 0.55
 const BOSS_SIZE := 1.9                  # sprite, height and radius
 const BOSS_HIT := 1                     # v0.9.63: a boss bites like any mutant: a heart a turn on the one bite clock (it was 3 every 2.5 s)
 const BOSS_MATERIALS := 4               # exotic material: 4, +1 every 4 threat levels
-# v0.9.4: FUEL REACTIONS (RunReactions). A stack of one fuel landing on a mutant burning with
-# another sets off the burning fuel's reaction, when the landing fuel isn't the last one that landed
-# there. REACT_CD: the least time between two of the same reaction on one mutant. The numbers below
-# are each reaction's strength (the lab tunes them; TUNE_REACTIONS scales them all, 0 = off).
-static var REACT_CD := 0.5
-static var SPATTER_SHARE := 0.3         # Lard: this share of its stacks jumps to the nearest mutant
-static var SPATTER_REACH := 150.0
-static var SPATTER_CD := 2.0            # ...at most this often on one mutant (lab: 0.5 let it nearly double Lard)
-static var BREACH_SECONDS := 4.0        # Thermite: for this long other fuels ignore their armor weakness...
-static var BREACH_MULT := 1.0           # ...hitting armor at least this hard
-static var JOLT_STUN := 0.5             # Ion: a stun this long (half on a boss)...
-static var JOLT_CD := 3.0               # ...at most this often
-static var BURNOFF_TIME := 0.5          # Napalm: its stacks' time left x this...
-static var BURNOFF_DMG := 2.4           # ...and their damage x this (1.2x the total, twice as fast)
-static var FLASHOVER_MULT := 1.75       # Hooch: everything its stacks had left, x this, at once
-static var FALLOUT_SECONDS := 6.0       # Rad: the arriving fuel's stacks age like Rad Syrup's this long
-static var HOT_OIL_BONUS := 0.5         # Fryer: other fuels +50% against health...
-static var HOT_OIL_SECONDS := 4.0       # ...this long
-static var SHOCK_SHARE := 0.2           # Thermite + Ion: this share of the shields and armor left, at once...
-static var SHOCK_CD := 4.0              # ...at most this often...
-static var SHOCK_CAP := 4.0             # ...and at most this x the Thermite and Ion stacks' damage left there (0 = no cap)
-static var INFERNO_SHARE := 0.5         # Napalm + Hooch: a flashover throws this share of the Napalm...
-static var INFERNO_TARGETS := 3         # ...onto this many mutants nearby
-static var TAR_SLOW := 0.3              # Lard + Napalm: slowed this much...
-static var TAR_SECONDS := 3.0           # ...this long, and every burn on it lasts...
-static var TAR_EXTEND := 0.5            # ...this much longer
-static var ARC_SHARE := 0.5             # Ion + Rad: a jolt carries this share of the Rad stacks...
-static var ARC_REACH := 170.0           # ...to the nearest mutant this close
-static var MUTANT_POOL_MULT := 0.4             # every mutant pool (v0.3: offsets the nozzle and behavior nerfs so a starter rig reaches threat 5-6 again)
+# FUEL REACTIONS (42-cell ordered two-fuel pair grid in RunArchRules).
+static var SPATTER_REACH := 150.0        # reach for Lard/Hooch reaction stack splashes
+static var JOLT_CD := 3.0                # per-mutant wait on reaction jolts and staggers
+static var MUTANT_POOL_MULT := 0.4       # global mutant pool scale
 const BEHAVIOR_CHANCE := 0.3            # chance a part rolls a behavior (each behavior's min_quality gates it; built-ins need Mutated+)
 const RARE_SET_CHANCE := 0.05           # (a set piece made for a test or a dev tool: from a rare set this often...
 const HOME_SET_CHANCE := 0.70           # ...from the place's own set this often, else any common set. Nothing drops one.)
@@ -658,10 +608,7 @@ const CRAFT_COST_BASE := {"scrap": 5.0, "bits": 5.0, "chem": 5.0}
 static var TUNE_ELITES := 1.0           # elite chance
 static var TUNE_BOSSES := 1.0           # v0.9.3: how often bosses come
 static var TUNE_BOSS_TOUGH := 1.0       # v0.9.3: boss pools
-static var TUNE_REACTIONS := 1.0        # v0.9.4: every fuel reaction's strength (0 = no reactions)
-## v0.9.9 (the lab): every reaction at 60% of its v0.9.4 strength (juggling fuels led every style); the
-## BALANCE menu's reactions knob scales on top of it
-static var REACT_POWER := 0.6
+static var TUNE_REACTIONS := 1.0        # every fuel reaction's strength (0 = no reactions)
 static var TUNE_SPEED := 1.0            # mutant walking speed
 static var TUNE_REP := 1.0              # every reputation gain
 ## v0.9.24 (the parts): what a build's layers are worth. Set bonus stat lines and keystone benefit lines

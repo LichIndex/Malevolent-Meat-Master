@@ -1,5 +1,5 @@
 extends Node
-## v0.9.4 dev tool: a screenshot of each fuel reaction's look in the fire (LIVE ULTRA), for a check
+## Dev tool: a screenshot of fuel pair reactions in the fire (LIVE ULTRA), for visual inspection
 ## by eye. Needs a display:
 ##   godot --path . --rendering-driver opengl3 res://dev/reaction_shot.tscn -- out=/abs/dir [delay=0.12]
 ## Writes <shot>.png (the whole screen, `delay` s after the reaction) and shots.json (each shot's

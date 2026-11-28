@@ -719,8 +719,6 @@ static func _set_desc(sid: String) -> String:
 		bits.append("%d: %s" % [n, sd["bonus"][n]["text"]])
 	if SetDB.flare_text(sid) != "":
 		bits.append("T5: %s" % SetDB.flare_text(sid))
-	if SetDB.piece_text(sid) != "":
-		bits.append("Pieces: %s" % SetDB.piece_text(sid))
 	return "%s. %s" % [where, "  ".join(PackedStringArray(bits))]
 
 

@@ -335,7 +335,7 @@ func _card_sets() -> void:
 			var on: bool = n >= tier
 			rows.append(["%s  %d  %s" % ["ON" if on else "  ", tier, _sentence(String(sd["bonus"][tier]["text"]))], Color(GREEN) if on else Color(DIM)])
 		if SetDB.flare_text(sid) != "":
-			var fl := float(lo.get("flare", 0.0)) if Balance.FLARE_SETS.has(sid) else float(lo.get("t5fx", {}).get(Balance.T5FX.get(sid, ""), 0.0))
+			var fl := float(lo.get("t5fx", {}).get(Balance.T5FX.get(sid, ""), 0.0))
 			var ft := SetDB.flare_text(sid)
 			rows.append(["%s  5  %s %s%%: %s" % ["ON" if fl > 0.0 else "  ", ft.get_slice(":", 0).to_upper(), String.num(fl * 100.0, 1).trim_suffix(".0"), _sentence(ft.get_slice(": ", 1))], Color(GREEN) if fl > 0.0 else Color(DIM)])
 		_card("Set_" + String(sid), "%s  %d/5" % [String(sd["name"]).to_upper(), n], SetDB.set_color(sid), rows)

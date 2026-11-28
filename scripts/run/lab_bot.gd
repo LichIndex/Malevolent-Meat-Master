@@ -222,10 +222,6 @@ func step(delta: float) -> void:
 		if th.mech("fever") > 0.0:
 			stop = 0.93
 			resume = 0.7
-		elif th.mech("hot_bonus") > 0.0:
-			resume = 0.55
-		if ride_backfire and th.mech("backfire") > 0.0:
-			stop = 1.01                       # Backfire: the lockout at 100% is the blast (not in a panic)
 		if th.xr != null:                     # LAB (exotics0940)
 			if th.xr.bot_ride(th):
 				stop = 1.01
@@ -759,14 +755,7 @@ func _choose_tank(th: Flamethrower) -> void:
 	var for_react := react_bonus > 0.0 and _swap_cd <= swap_cooldown - react_cd
 	if _swap_cd > 0.0 and not for_react:
 		return
-	if th.xr != null and th.xr.bot_alternate() and th.tanks.size() > 1:      # LAB (exotics0940): a rule pays for alternating
-		var other: int = (th.active + 1) % th.tanks.size()
-		if float(th.fuel[other]) >= float(th.tanks[other]["capacity"]) * 0.25:
-			th.swap_to(other)
-			swaps += 1
-			_swap_cd = swap_cooldown
-		return
-	var cur: float = (_tank_value(th.tanks[th.active]) * (th.xr.bot_value(th.active) if th.xr != null else 1.0)) if float(th.fuel[th.active]) >= 1.0 else 0.0
+	var cur: float = _tank_value(th.tanks[th.active]) if float(th.fuel[th.active]) >= 1.0 else 0.0
 	var gain := swap_gain * (2.0 if th._focus_rate() > 0.0 else 1.0)    # v0.9.9: Fixated: stay on one fuel unless another is far better
 	var best := th.active
 	var best_v := cur
@@ -776,7 +765,7 @@ func _choose_tank(th: Flamethrower) -> void:
 		var cap: float = th.tanks[i]["capacity"]
 		if float(th.fuel[i]) < cap * 0.25:
 			continue
-		var v: float = _tank_value(th.tanks[i]) * (th.xr.bot_value(i) if th.xr != null else 1.0)
+		var v: float = _tank_value(th.tanks[i])
 		if react_bonus > 0.0:
 			var rs := _react_share(th, i)
 			if _swap_cd > 0.0 and rs <= 0.0:

@@ -41,15 +41,9 @@ static func retired_piece(pid: String) -> String:
 const _OLD_PIECE_SLOTS := {"foundry_cradle": "chassis", "foundry_bellows": "pump", "foundry_spout": "nozzle"}
 
 
-## v0.9.33: the flare-up line of a Brawler set ("" for the others), for wherever a set's bonuses are listed.
+## A set's five-piece bonus line, for wherever a set's bonuses are listed.
 static func flare_text(set_id: String) -> String:
-	var out := ""
-	if Balance.FLARE_SETS.has(set_id) and Balance.FLARE_T5 > 0.0:
-		out = "Five pieces: Flare-up. Each T5 piece of the five adds %s%%. A volley landing on something close (the six nearest mutants, or within %d px) that flares hits x%s and costs no fuel." % [
-			_n(Balance.FLARE_T5 * Balance.SET_FIVE_SCALE * 100.0, 1), roundi(Balance.FLARE_RANGE), String.num(Balance.FLARE_MULT, 1).trim_suffix(".0")]
-	elif Balance.T5FX.has(set_id):
-		out = fx_text(String(Balance.T5FX[set_id]))
-	return out
+	return fx_text(String(Balance.T5FX[set_id])) if Balance.T5FX.has(set_id) else ""
 
 
 ## v0.9.42: a five-piece effect in words, from its entry in Balance.T5FX_DEF.
@@ -127,17 +121,6 @@ static func _n(x: float, places: int) -> String:
 	if t.contains("."):
 		t = t.rstrip("0").rstrip(".")
 	return t
-
-
-## v0.9.34: what a set's pieces add by themselves (the plain bonus on every stack, by the piece's tier), "" if nothing.
-static func piece_text(set_id: String) -> String:
-	var k := float(Balance.SET_BONUS_MULT.get(set_id, 1.0))
-	if k <= 0.0 or Balance.SET_PIECE_BONUS.is_empty():
-		return ""
-	var bits := PackedStringArray()
-	for tier in range(1, Balance.SET_PIECE_BONUS.size()):
-		bits.append("%s%%" % String.num(float(Balance.SET_PIECE_BONUS[tier]) * k * 100.0, 1).trim_suffix(".0"))
-	return "From 2 pieces, each of your four best adds to every stack by its tier (T1 to T5): %s." % " / ".join(bits)
 
 
 static func set_color(set_id: String) -> Color:

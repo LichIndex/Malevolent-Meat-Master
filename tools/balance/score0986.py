@@ -503,7 +503,7 @@ def export(n: int = 8) -> None:
         j = job("full", a, SEEDS[0], muts=full_muts(a, picks))
         out[aid] = {"job": {k: j[k] for k in ("parts", "tanks", "stills", "armor", "upgrades", "dest") if k in j}, "threat": round(float(f[aid]), 2),
                     "key": (a.get("key") or ["", ""])[1], "exo": (a.get("upgrade") or {}).get("exotic", ""), "set": a.get("set", "")}
-    path = ROOT / "tests" / "data" / "v0986_kits.json"
+    path = ROOT / "tests" / "data" / "score_kits.json"
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(out, indent=1))
     print("wrote", path, list(out))
