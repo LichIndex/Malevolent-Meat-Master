@@ -1,0 +1,499 @@
+{
+ "flash": {
+  "alt3_front": {
+   "junk_bazaar": 35.8,
+   "rust_flats": 28.5,
+   "sewer_delta": 35.1,
+   "units_s": 20,
+   "n": 12
+  },
+  "alt5_encore": {
+   "junk_bazaar": 31.4,
+   "rust_flats": 28.1,
+   "sewer_delta": 30.3,
+   "units_s": 17,
+   "n": 12
+  },
+  "exo_door": {
+   "junk_bazaar": 34.0,
+   "rust_flats": 28.4,
+   "sewer_delta": 32.3,
+   "units_s": 19,
+   "n": 12
+  },
+  "exo_fireball": {
+   "junk_bazaar": 34.1,
+   "rust_flats": 28.3,
+   "sewer_delta": 32.4,
+   "units_s": 19,
+   "n": 12
+  },
+  "exo_kick": {
+   "junk_bazaar": 35.9,
+   "rust_flats": 29.0,
+   "sewer_delta": 34.8,
+   "units_s": 21,
+   "n": 12
+  },
+  "exo_redline": {
+   "junk_bazaar": 35.1,
+   "rust_flats": 28.3,
+   "sewer_delta": 32.4,
+   "units_s": 18,
+   "n": 12
+  },
+  "exo_rocket": {
+   "junk_bazaar": 35.3,
+   "rust_flats": 28.5,
+   "sewer_delta": 33.3,
+   "units_s": 17,
+   "n": 12
+  },
+  "kit": {
+   "junk_bazaar": 34.6,
+   "rust_flats": 28.2,
+   "sewer_delta": 32.2,
+   "units_s": 19,
+   "n": 12
+  },
+  "no_2": {
+   "junk_bazaar": 33.8,
+   "rust_flats": 28.3,
+   "sewer_delta": 31.8,
+   "units_s": 17,
+   "n": 12
+  },
+  "no_3": {
+   "junk_bazaar": 34.6,
+   "rust_flats": 28.3,
+   "sewer_delta": 32.7,
+   "units_s": 20,
+   "n": 12
+  },
+  "no_4": {
+   "junk_bazaar": 34.3,
+   "rust_flats": 28.3,
+   "sewer_delta": 32.1,
+   "units_s": 19,
+   "n": 12
+  },
+  "no_behaviors": {
+   "junk_bazaar": 33.9,
+   "rust_flats": 28.2,
+   "sewer_delta": 31.8,
+   "units_s": 20,
+   "n": 12
+  },
+  "no_five": {
+   "junk_bazaar": 30.6,
+   "rust_flats": 27.3,
+   "sewer_delta": 28.3,
+   "units_s": 16,
+   "n": 12
+  },
+  "no_keystone": {
+   "junk_bazaar": 30.4,
+   "rust_flats": 26.5,
+   "sewer_delta": 27.1,
+   "units_s": 17,
+   "n": 12
+  },
+  "no_rule": {
+   "junk_bazaar": 32.7,
+   "rust_flats": 27.9,
+   "sewer_delta": 30.9,
+   "units_s": 19,
+   "n": 12
+  },
+  "todays_pilot": {
+   "junk_bazaar": 34.3,
+   "rust_flats": 28.2,
+   "sewer_delta": 32.2,
+   "units_s": 19,
+   "n": 12
+  }
+ },
+ "charger": {
+  "alt2_overfill": {
+   "junk_bazaar": 31.0,
+   "rust_flats": 27.3,
+   "sewer_delta": 27.6,
+   "units_s": 14,
+   "n": 12
+  },
+  "alt3_fast": {
+   "junk_bazaar": 31.7,
+   "rust_flats": 27.5,
+   "sewer_delta": 29.1,
+   "units_s": 20,
+   "n": 12
+  },
+  "alt4_cold_start": {
+   "junk_bazaar": 30.9,
+   "rust_flats": 27.5,
+   "sewer_delta": 28.4,
+   "units_s": 19,
+   "n": 12
+  },
+  "chg3": {
+   "junk_bazaar": 31.1,
+   "rust_flats": 27.8,
+   "sewer_delta": 28.5,
+   "units_s": 19,
+   "n": 6
+  },
+  "chg6": {
+   "junk_bazaar": 32.4,
+   "rust_flats": 27.9,
+   "sewer_delta": 30.8,
+   "units_s": 21,
+   "n": 6
+  },
+  "exo_chain": {
+   "junk_bazaar": 34.7,
+   "rust_flats": 28.2,
+   "sewer_delta": 31.7,
+   "units_s": 22,
+   "n": 12
+  },
+  "exo_parallel": {
+   "junk_bazaar": 34.3,
+   "rust_flats": 28.2,
+   "sewer_delta": 32.0,
+   "units_s": 22,
+   "n": 12
+  },
+  "exo_pulse": {
+   "junk_bazaar": 35.2,
+   "rust_flats": 28.5,
+   "sewer_delta": 33.6,
+   "units_s": 19,
+   "n": 12
+  },
+  "kit": {
+   "junk_bazaar": 31.8,
+   "rust_flats": 27.7,
+   "sewer_delta": 29.9,
+   "units_s": 20,
+   "n": 12
+  },
+  "no_2": {
+   "junk_bazaar": 31.2,
+   "rust_flats": 27.3,
+   "sewer_delta": 27.7,
+   "units_s": 14,
+   "n": 12
+  },
+  "no_3": {
+   "junk_bazaar": 31.3,
+   "rust_flats": 27.8,
+   "sewer_delta": 28.6,
+   "units_s": 20,
+   "n": 12
+  },
+  "no_4": {
+   "junk_bazaar": 30.9,
+   "rust_flats": 27.5,
+   "sewer_delta": 28.3,
+   "units_s": 19,
+   "n": 12
+  },
+  "no_behaviors": {
+   "junk_bazaar": 31.4,
+   "rust_flats": 27.6,
+   "sewer_delta": 28.7,
+   "units_s": 19,
+   "n": 12
+  },
+  "no_five": {
+   "junk_bazaar": 27.4,
+   "rust_flats": 24.6,
+   "sewer_delta": 25.5,
+   "units_s": 14,
+   "n": 12
+  },
+  "no_keystone": {
+   "junk_bazaar": 30.5,
+   "rust_flats": 26.7,
+   "sewer_delta": 27.1,
+   "units_s": 18,
+   "n": 12
+  },
+  "no_keystone_own_pilot": {
+   "junk_bazaar": 30.6,
+   "rust_flats": 27.5,
+   "sewer_delta": 26.9,
+   "units_s": 18,
+   "n": 6
+  },
+  "no_keystone_todays_pilot": {
+   "junk_bazaar": 30.2,
+   "rust_flats": 27.5,
+   "sewer_delta": 27.3,
+   "units_s": 17,
+   "n": 6
+  },
+  "no_rule_no_keystone": {
+   "junk_bazaar": 25.0,
+   "rust_flats": 24.5,
+   "sewer_delta": 22.0,
+   "units_s": 10,
+   "n": 12
+  },
+  "todays_pilot": {
+   "junk_bazaar": 31.9,
+   "rust_flats": 27.7,
+   "sewer_delta": 29.9,
+   "units_s": 20,
+   "n": 12
+  }
+ },
+ "flash_today": {
+  "today_last_call_fryer": {
+   "junk_bazaar": 32.7,
+   "rust_flats": 27.5,
+   "sewer_delta": 29.0,
+   "units_s": 23,
+   "n": 6
+  },
+  "today_last_call_rad": {
+   "junk_bazaar": 31.6,
+   "rust_flats": 27.6,
+   "sewer_delta": 28.4,
+   "units_s": 28,
+   "n": 6
+  },
+  "todays_pilot": {
+   "junk_bazaar": 43.1,
+   "sewer_delta": 36.1,
+   "units_s": 25,
+   "n": 4
+  }
+ },
+ "charger_today": {
+  "today_glacier_napalm": {
+   "junk_bazaar": 34.6,
+   "rust_flats": 28.3,
+   "sewer_delta": 32.1,
+   "units_s": 23,
+   "n": 6
+  },
+  "today_glacier_thermite": {
+   "junk_bazaar": 33.6,
+   "rust_flats": 28.2,
+   "sewer_delta": 31.2,
+   "units_s": 19,
+   "n": 6
+  },
+  "todays_pilot": {
+   "junk_bazaar": 31.0,
+   "sewer_delta": 27.2,
+   "units_s": 19,
+   "n": 4
+  }
+ },
+ "stk_trim": {
+  "wd50_clarified": {
+   "junk_bazaar": 34.9,
+   "rust_flats": 28.7,
+   "sewer_delta": 33.9,
+   "units_s": 128,
+   "n": 12
+  },
+  "wd50_none": {
+   "junk_bazaar": 33.0,
+   "rust_flats": 28.0,
+   "sewer_delta": 32.8,
+   "units_s": 123,
+   "n": 12
+  },
+  "wd60_clarified": {
+   "junk_bazaar": 35.9,
+   "rust_flats": 29.5,
+   "sewer_delta": 34.8,
+   "units_s": 133,
+   "n": 12
+  },
+  "wd60_none": {
+   "junk_bazaar": 33.5,
+   "rust_flats": 28.2,
+   "sewer_delta": 34.0,
+   "units_s": 127,
+   "n": 12
+  }
+ },
+ "blk_trim": {
+  "hog15_ferment": {
+   "junk_bazaar": 35.8,
+   "rust_flats": 28.2,
+   "sewer_delta": 34.4,
+   "units_s": 53,
+   "n": 12
+  },
+  "hog15_glob": {
+   "junk_bazaar": 32.2,
+   "rust_flats": 27.4,
+   "sewer_delta": 33.8,
+   "units_s": 42,
+   "n": 12
+  },
+  "hog15_none": {
+   "junk_bazaar": 31.3,
+   "rust_flats": 26.7,
+   "sewer_delta": 31.8,
+   "units_s": 44,
+   "n": 12
+  },
+  "hog15_seeps": {
+   "junk_bazaar": 31.5,
+   "rust_flats": 27.1,
+   "sewer_delta": 33.8,
+   "units_s": 47,
+   "n": 12
+  },
+  "hog20_ferment": {
+   "junk_bazaar": 35.8,
+   "rust_flats": 28.2,
+   "sewer_delta": 35.0,
+   "units_s": 53,
+   "n": 12
+  },
+  "hog20_glob": {
+   "junk_bazaar": 32.2,
+   "rust_flats": 27.5,
+   "sewer_delta": 33.9,
+   "units_s": 42,
+   "n": 12
+  },
+  "hog20_none": {
+   "junk_bazaar": 31.7,
+   "rust_flats": 27.1,
+   "sewer_delta": 32.8,
+   "units_s": 46,
+   "n": 12
+  },
+  "hog20_seeps": {
+   "junk_bazaar": 32.4,
+   "rust_flats": 27.4,
+   "sewer_delta": 34.7,
+   "units_s": 49,
+   "n": 12
+  }
+ },
+ "round2": {
+  "ch_beh_cull": {
+   "junk_bazaar": 31.5,
+   "sewer_delta": 30.5
+  },
+  "ch_beh_marked": {
+   "junk_bazaar": 31.3,
+   "sewer_delta": 30.0
+  },
+  "ch_beh_opportunist": {
+   "junk_bazaar": 31.1,
+   "sewer_delta": 28.6
+  },
+  "ch_beh_overkill": {
+   "junk_bazaar": 31.3,
+   "sewer_delta": 29.4
+  },
+  "ch_beh_pent_up": {
+   "junk_bazaar": 31.8,
+   "sewer_delta": 30.1
+  },
+  "ch_beh_primed": {
+   "junk_bazaar": 31.1,
+   "sewer_delta": 28.6
+  },
+  "ch_kill30": {
+   "junk_bazaar": 32.9,
+   "sewer_delta": 30.2
+  },
+  "fl_alt4_exec30": {
+   "junk_bazaar": 34.9,
+   "sewer_delta": 31.5
+  },
+  "fl_alt4_twice": {
+   "junk_bazaar": 35.7,
+   "sewer_delta": 35.2
+  },
+  "fl_beh_cull": {
+   "junk_bazaar": 33.9,
+   "sewer_delta": 31.6
+  },
+  "fl_beh_marked": {
+   "junk_bazaar": 34.1,
+   "sewer_delta": 32.4
+  },
+  "fl_beh_overkill": {
+   "junk_bazaar": 34.3,
+   "sewer_delta": 33.2
+  },
+  "fl_beh_primed": {
+   "junk_bazaar": 33.9,
+   "sewer_delta": 31.6
+  },
+  "fl_beh_spread": {
+   "junk_bazaar": 33.9,
+   "sewer_delta": 31.6
+  },
+  "fl_beh_volatile": {
+   "junk_bazaar": 34.3,
+   "sewer_delta": 33.2
+  },
+  "fl_opener200": {
+   "junk_bazaar": 34.6,
+   "sewer_delta": 33.7
+  },
+  "fl_ref_kit": {
+   "junk_bazaar": 34.1,
+   "rust_flats": 28.1,
+   "sewer_delta": 33.0
+  },
+  "fl_ref_no_2": {
+   "junk_bazaar": 33.5,
+   "rust_flats": 28.2,
+   "sewer_delta": 31.5
+  },
+  "fl_ref_no_3": {
+   "junk_bazaar": 34.6,
+   "rust_flats": 28.2,
+   "sewer_delta": 33.9
+  },
+  "fl_ref_no_4": {
+   "junk_bazaar": 34.1,
+   "rust_flats": 28.2,
+   "sewer_delta": 31.9
+  },
+  "fl_ref_no_behaviors": {
+   "junk_bazaar": 33.9,
+   "rust_flats": 28.1,
+   "sewer_delta": 31.6
+  },
+  "ch_ref_kit": {
+   "junk_bazaar": 31.7,
+   "rust_flats": 27.9,
+   "sewer_delta": 30.2
+  },
+  "ch_ref_no_2": {
+   "junk_bazaar": 31.0,
+   "rust_flats": 27.8,
+   "sewer_delta": 28.1
+  },
+  "ch_ref_no_3": {
+   "junk_bazaar": 31.2,
+   "rust_flats": 27.8,
+   "sewer_delta": 28.7
+  },
+  "ch_ref_no_4": {
+   "junk_bazaar": 31.0,
+   "rust_flats": 27.8,
+   "sewer_delta": 28.5
+  },
+  "ch_ref_no_behaviors": {
+   "junk_bazaar": 31.1,
+   "rust_flats": 27.8,
+   "sewer_delta": 28.6
+  }
+ }
+}

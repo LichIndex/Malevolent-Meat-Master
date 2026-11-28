@@ -1,0 +1,236 @@
+{
+ "arch_stacker_redraft": {
+  "clarified": {
+   "junk_bazaar": 35.8,
+   "sewer_delta": 35.5,
+   "units_s": 145,
+   "alight": 0.0
+  },
+  "gusher_flow": {
+   "junk_bazaar": 34.0,
+   "sewer_delta": 34.9,
+   "units_s": 148,
+   "alight": 0.0
+  },
+  "line_banked": {
+   "junk_bazaar": 32.2,
+   "sewer_delta": 31.1,
+   "units_s": 71,
+   "alight": 0.0
+  },
+  "line_carry": {
+   "junk_bazaar": 32.6,
+   "sewer_delta": 31.5,
+   "units_s": 73,
+   "alight": 0.0
+  },
+  "none": {
+   "junk_bazaar": 33.9,
+   "sewer_delta": 34.8,
+   "units_s": 141,
+   "alight": 0.0
+  },
+  "pilot_bite15": {
+   "junk_bazaar": 35.0,
+   "sewer_delta": 33.0,
+   "units_s": 127,
+   "alight": 0.0
+  },
+  "pilot_bite30": {
+   "junk_bazaar": 34.7,
+   "sewer_delta": 31.8,
+   "units_s": 123,
+   "alight": 0.0
+  },
+  "pilot_today": {
+   "junk_bazaar": 36.2,
+   "sewer_delta": 35.8,
+   "units_s": 147,
+   "alight": 0.0
+  },
+  "pump_banked": {
+   "junk_bazaar": 33.5,
+   "sewer_delta": 34.3,
+   "units_s": 130,
+   "alight": 0.0
+  },
+  "pump_carry": {
+   "junk_bazaar": 33.7,
+   "sewer_delta": 34.5,
+   "units_s": 123,
+   "alight": 0.0
+  }
+ },
+ "arch_stacker_redraft2": {
+  "clarified": {
+   "junk_bazaar": 35.8,
+   "rust_flats": 29.7,
+   "sewer_delta": 35.5,
+   "units_s": 133,
+   "alight": 0.0
+  },
+  "none": {
+   "junk_bazaar": 33.9,
+   "rust_flats": 28.3,
+   "sewer_delta": 34.8,
+   "units_s": 128,
+   "alight": 0.0
+  },
+  "pump_deep2": {
+   "junk_bazaar": 35.5,
+   "rust_flats": 28.8,
+   "sewer_delta": 35.2,
+   "units_s": 122,
+   "alight": 0.0
+  },
+  "pump_splash2": {
+   "junk_bazaar": 34.5,
+   "rust_flats": 28.3,
+   "sewer_delta": 35.0,
+   "units_s": 118,
+   "alight": 0.0
+  },
+  "pump_splash4": {
+   "junk_bazaar": 34.4,
+   "rust_flats": 28.4,
+   "sewer_delta": 35.2,
+   "units_s": 117,
+   "alight": 0.0
+  }
+ },
+ "arch_blanket_redraft": {
+  "ferment": {
+   "junk_bazaar": 35.9,
+   "sewer_delta": 33.9,
+   "units_s": 60,
+   "alight": 17.9
+  },
+  "glob_light6": {
+   "junk_bazaar": 30.9,
+   "sewer_delta": 31.2,
+   "units_s": 48,
+   "alight": 30.2
+  },
+  "glob_today_x3": {
+   "junk_bazaar": 33.3,
+   "sewer_delta": 34.6,
+   "units_s": 50,
+   "alight": 17.0
+  },
+  "none": {
+   "junk_bazaar": 31.0,
+   "sewer_delta": 31.7,
+   "units_s": 50,
+   "alight": 17.0
+  },
+  "rule_fuel2": {
+   "junk_bazaar": 35.6,
+   "sewer_delta": 34.3,
+   "units_s": 69,
+   "alight": 17.5
+  },
+  "rule_fuel5": {
+   "junk_bazaar": 36.0,
+   "sewer_delta": 33.7,
+   "units_s": 71,
+   "alight": 17.5
+  },
+  "rule_hold12": {
+   "junk_bazaar": 36.0,
+   "sewer_delta": 34.4,
+   "units_s": 61,
+   "alight": 17.9
+  },
+  "rule_hold8": {
+   "junk_bazaar": 35.8,
+   "sewer_delta": 34.4,
+   "units_s": 61,
+   "alight": 17.9
+  },
+  "rule_none": {
+   "junk_bazaar": 35.6,
+   "sewer_delta": 33.9,
+   "units_s": 60,
+   "alight": 17.8
+  },
+  "seeps_roast10": {
+   "junk_bazaar": 30.8,
+   "sewer_delta": 31.3,
+   "units_s": 49,
+   "alight": 17.1
+  },
+  "seeps_roast4": {
+   "junk_bazaar": 30.6,
+   "sewer_delta": 30.9,
+   "units_s": 48,
+   "alight": 16.7
+  }
+ },
+ "arch_blanket_redraft2": {
+  "ferment": {
+   "junk_bazaar": 35.9,
+   "rust_flats": 28.2,
+   "sewer_delta": 33.9,
+   "units_s": 53,
+   "alight": 16.2
+  },
+  "glob_today_x3": {
+   "junk_bazaar": 33.3,
+   "rust_flats": 27.5,
+   "sewer_delta": 34.6,
+   "units_s": 45,
+   "alight": 15.8
+  },
+  "none": {
+   "junk_bazaar": 31.0,
+   "rust_flats": 26.3,
+   "sewer_delta": 31.7,
+   "units_s": 43,
+   "alight": 15.7
+  },
+  "rule_double": {
+   "junk_bazaar": 36.0,
+   "rust_flats": 28.4,
+   "sewer_delta": 35.5,
+   "units_s": 54,
+   "alight": 15.1
+  },
+  "rule_double_none": {
+   "junk_bazaar": 33.1,
+   "rust_flats": 27.5,
+   "sewer_delta": 35.0,
+   "units_s": 50,
+   "alight": 15.7
+  },
+  "seeps_roast40": {
+   "junk_bazaar": 31.0,
+   "rust_flats": 26.4,
+   "sewer_delta": 32.3,
+   "units_s": 44,
+   "alight": 15.7
+  },
+  "seeps_roast80": {
+   "junk_bazaar": 31.2,
+   "rust_flats": 26.8,
+   "sewer_delta": 33.2,
+   "units_s": 46,
+   "alight": 15.9
+  }
+ },
+ "arch_blanket_roast": {
+  "seeps_roast160": {
+   "junk_bazaar": 32.3,
+   "rust_flats": 27.2,
+   "sewer_delta": 34.2,
+   "units_s": 48,
+   "alight": 15.7
+  },
+  "seeps_roast320": {
+   "junk_bazaar": 33.4,
+   "rust_flats": 27.6,
+   "sewer_delta": 35.4,
+   "units_s": 51,
+   "alight": 15.6
+  }
+ }
+}

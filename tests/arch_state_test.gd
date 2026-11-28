@@ -56,7 +56,7 @@ func _clear() -> void:
 	run.enemies.clear()
 
 
-const STATE_KEYS := ["frenzy", "frenzy_cap", "frenzy_free", "streak_leak", "streak_floor", "streak_x", "kill_vent", "hot_fuel", "hot_floor", "streak_cool", "boom_hp", "boom_fuel", "boom_half", "boom_exec", "boom_chain", "weakest", "carrier", "pk_share", "pk_fuel", "pk_hot"]
+const STATE_KEYS := ["frenzy", "frenzy_cap", "frenzy_free", "streak_leak", "streak_floor", "streak_x", "kill_vent", "hot_fuel", "hot_floor", "streak_cool", "boom_hp", "boom_fuel", "boom_half", "boom_exec", "boom_chain", "weakest", "carrier", "pk_share", "pk_fuel", "pk_hot", "brawl", "close_fuel"]
 
 
 func _ready() -> void:
@@ -237,5 +237,41 @@ func _ready() -> void:
 	check(side.burns.has(0) and side.burns[0].stack_count == w1.burns[0].stack_count and w1.burns[0].stack_count > 0,
 		"Carrier: a volley's stacks also land on a neighbour outside the flame (%d and %d)" % [w1.burns[0].stack_count, side.burns[0].stack_count if side.burns.has(0) else 0])
 	beh.erase("carrier")
+	# ---- the Brawler
+	_clear()
+	var b1 := _mutant(mz + Vector2.from_angle(am) * 90.0)
+	run._on_units_fired(10, 0)
+	var b_plain: float = b1.burns[0].damage_sum
+	beh["brawl"] = 0.5
+	beh["brawl_cap"] = 3.0
+	beh["brawl_r"] = 100.0
+	run._brawl = 0.0
+	run._brawl_t = run.clock - 1.0
+	var b_0: float = b1.burns[0].damage_sum
+	run._on_units_fired(10, 0)
+	var x1: float = (b1.burns[0].damage_sum - b_0) / b_plain
+	run.clock += 1.0
+	b_0 = b1.burns[0].damage_sum
+	run._on_units_fired(10, 0)
+	var x2: float = (b1.burns[0].damage_sum - b_0) / b_plain
+	b1.position = mz + Vector2.from_angle(am) * 150.0
+	run.clock += 1.0
+	b_0 = b1.burns[0].damage_sum
+	run._on_units_fired(10, 0)
+	var x3: float = (b1.burns[0].damage_sum - b_0) / b_plain
+	check(is_equal_approx(x1, 1.5) and is_equal_approx(x2, 2.0) and is_equal_approx(x3, 1.0),
+		"Brawl: a mutant close for a second x%.1f, for two x%.1f, and with none close it drains twice as fast (x%.1f)" % [x1, x2, x3])
+	beh.erase("brawl")
+	b1.position = mz + Vector2.from_angle(am) * 90.0
+	beh["close_fuel"] = 0.5
+	beh["brawl_r"] = 100.0
+	th.fuel[0] = cap * 0.5
+	run._on_units_fired(10, 0)
+	var back: float = th.fuel[0] - cap * 0.5
+	b1.position = mz + Vector2.from_angle(am) * 150.0
+	th.fuel[0] = cap * 0.5
+	run._on_units_fired(10, 0)
+	check(is_equal_approx(back, 5.0) and is_equal_approx(th.fuel[0], cap * 0.5), "Close fuel: with a mutant close, half of ten units' fuel comes back (%.1f), and none with it further off" % back)
+	beh.erase("close_fuel")
 	print("arch_state_test: %d passed, %d failed" % [passed, failed])
 	get_tree().quit(1 if failed > 0 else 0)

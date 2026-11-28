@@ -321,10 +321,10 @@ U.KIT["brawler_lard"] = dict(set="oven_mitts", fuel="fuel_lard", key=("key_flash
 U.KIT["warden_napalm"] = dict(set="freezer", fuel="fuel_napalm", key=("key_flashpoint", "igniter"), aff=AFF, exo={}, muts=MUTS, bot=None)
 
 
-def gjob(kind: str, label: str, seed: int, dest: str, m2: dict, m3: dict, m4: dict, five: str, keymech=None) -> dict:
+def gjob(kind: str, label: str, seed: int, dest: str, m2: dict, m3: dict, m4: dict, five: str, keymech=None, exo="") -> dict:
     """A kit whose three set lines are given outright (the Ground family)."""
     k = U.KIT[kind]
-    j = L.job(f"{label}|{dest}|{seed}", U.kit(kind, key=True, exo="", muts="default"), seed, dest=dest, cap=3000.0, start_threat=S.START,
+    j = L.job(f"{label}|{dest}|{seed}", U.kit(kind, key=not (exo and k["exo"][exo][1] == "igniter"), exo=exo, muts="default"), seed, dest=dest, cap=3000.0, start_threat=S.START,
               upgrades={"workbench": 14}, bot=None, tags={})
     ov = {"archetypes": dict(U.LANES_OFF), "rules": {"T5FX": dict(dict(ST.T5, oven_mitts="none", freezer="none"), **{k["set"]: five})}, "exotics": {},
           "fuels": {k["fuel"]: {"mechanics": dict(FUEL_RULE[k["fuel"]])}},
@@ -395,6 +395,86 @@ def ground2() -> None:
             br("fuel80_brawl50", {"close_fuel": 0.8}, {"brawl": 0.5, "brawl_cap": 6.0, "brawl_r": 200.0})
             br("fuel80_brawl50_r350", {"close_fuel": 0.8}, {"brawl": 0.5, "brawl_cap": 6.0, "brawl_r": 350.0})
     run("ground2", js)
+
+
+LA = {"x_pump": ("exo_lard_pump_2", "pump"), "x_chassis": ("exo_lard_chassis_3", "chassis"), "x_filter": ("exo_lard_filter_2", "filter"),
+      "x_line": ("exo_lard_line_3", "line"), "x_nozzle": ("exo_lard_nozzle_3", "nozzle")}
+U.KIT["brawler_lard"]["exo"] = LA
+U.KIT["warden_napalm"]["exo"] = dict(NA, tar=("exo_napalm_shroud_1", "shroud"))
+
+
+def ground3() -> None:
+    """The Brawler: a keystone, a higher cap, a little more fuel, Lard's exotics. The Warden: Napalm's exotics and bigger lines."""
+    js = []
+    BR = ({"close_fuel": 0.5}, {"brawl": 0.5, "brawl_cap": 6.0, "brawl_r": 200.0}, OM[1])
+    for s in SEEDS:
+        for dest in ("junk_bazaar", "sewer_delta"):
+            js.append(gjob("brawler_lard", "br_base", s, dest, *BR, "mitt"))
+            js.append(gjob("brawler_lard", "br_key_near220", s, dest, *BR, "mitt", keymech={"near_pct": 2.2, "near_range": 280.0}))
+            js.append(gjob("brawler_lard", "br_cap10", s, dest, BR[0], {"brawl": 0.5, "brawl_cap": 10.0, "brawl_r": 200.0}, BR[2], "mitt"))
+            js.append(gjob("brawler_lard", "br_fuel60", s, dest, {"close_fuel": 0.6}, BR[1], BR[2], "mitt"))
+            for x in LA:
+                js.append(gjob("brawler_lard", "br_" + x, s, dest, *BR, "mitt", exo=x))
+            for x in ("tar", "never", "ferment"):
+                js.append(gjob("warden_napalm", "wa_big_" + x, s, dest, *FZ_BIG, "cold", exo=x))
+            js.append(gjob("warden_napalm", "wa_bigger", s, dest, {"fz_chill": 0.2, "fz_cap": 0.85}, {"fz_freeze": 4.0, "fz_freeze_cd": 4.0}, FZ_BIG[2], "cold"))
+    run("ground3", js)
+
+
+def ground4() -> None:
+    """The Brawler sized: a close bonus on the keystone, Slip, and Brawl trimmed; each piece against the kit without it. The Warden with
+    smaller lines and an exotic."""
+    js = []
+    KEY = {"near_pct": 2.2, "near_range": 280.0}
+    def BRW(rate, cap):
+        return ({"close_fuel": 0.5}, {"brawl": rate, "brawl_cap": cap, "brawl_r": 200.0}, OM[1])
+    for s in FOUR:
+        for dest in PLACES:
+            js.append(gjob("brawler_lard", "br_slip_brawl20", s, dest, *BRW(0.2, 3.0), "mitt", keymech=KEY, exo="x_nozzle"))
+            js.append(gjob("brawler_lard", "br_slip_brawl35", s, dest, *BRW(0.35, 4.5), "mitt", keymech=KEY, exo="x_nozzle"))
+    for s in SEEDS:
+        for dest in ("junk_bazaar", "sewer_delta"):
+            b = BRW(0.2, 3.0)
+            js.append(gjob("brawler_lard", "br20_no_2", s, dest, {}, b[1], b[2], "mitt", keymech=KEY, exo="x_nozzle"))
+            js.append(gjob("brawler_lard", "br20_no_3", s, dest, b[0], {"brawl_r": 200.0}, b[2], "mitt", keymech=KEY, exo="x_nozzle"))
+            js.append(gjob("brawler_lard", "br20_no_4", s, dest, b[0], b[1], {}, "mitt", keymech=KEY, exo="x_nozzle"))
+            js.append(gjob("brawler_lard", "br20_no_five", s, dest, *b, "none", keymech=KEY, exo="x_nozzle"))
+            js.append(gjob("brawler_lard", "br20_no_key", s, dest, *b, "mitt", exo="x_nozzle"))
+            js.append(gjob("brawler_lard", "br20_no_exo", s, dest, *b, "mitt", keymech=KEY))
+            js.append(gjob("warden_napalm", "wa_mid_tar", s, dest, *FZ_MID, "cold", exo="tar"))
+            js.append(gjob("warden_napalm", "wa_mid_never", s, dest, *FZ_MID, "cold", exo="never"))
+            js.append(gjob("warden_napalm", "wa_today_never", s, dest, *FZ, "cold", exo="never"))
+            js.append(gjob("warden_napalm", "wa_mid", s, dest, *FZ_MID, "cold"))
+    run("ground4", js)
+
+
+U.KIT["warden_lard"]["exo"] = dict(LA, slick=("exo_lard_shroud_1", "shroud"))
+
+
+def ground5() -> None:
+    """The Brawler trimmed to the target. The Warden on Lard with Lard's ground-control exotics."""
+    js = []
+    for s in FOUR:
+        for dest in PLACES:
+            for tag, near, rate, cap in (("near100_brawl20", 1.0, 0.2, 3.0), ("near220_brawl10", 2.2, 0.1, 1.5), ("near100_brawl10", 1.0, 0.1, 1.5)):
+                js.append(gjob("brawler_lard", "br_slip_" + tag, s, dest, {"close_fuel": 0.5}, {"brawl": rate, "brawl_cap": cap, "brawl_r": 200.0}, OM[1], "mitt",
+                               keymech={"near_pct": near, "near_range": 280.0}, exo="x_nozzle"))
+    for s in SEEDS:
+        for dest in ("junk_bazaar", "sewer_delta"):
+            for tag, fz in (("big", FZ_BIG), ("mid", FZ_MID)):
+                js.append(gjob("warden_lard", f"wl_{tag}_feed", s, dest, *fz, "cold", exo="x_chassis"))
+                js.append(gjob("warden_lard", f"wl_{tag}_slick", s, dest, *fz, "cold", exo="slick"))
+    run("ground5", js)
+
+
+def ground6() -> None:
+    """The Warden on Lard with fuel: Rendering (a death with Lard on it puts fuel back), on big and middle lines; four seeds."""
+    js = []
+    for s in FOUR:
+        for dest in PLACES:
+            js.append(gjob("warden_lard", "wl_mid_rendering", s, dest, *FZ_MID, "cold", exo="x_line"))
+            js.append(gjob("warden_lard", "wl_today_rendering", s, dest, *FZ, "cold", exo="x_line"))
+    run("ground6", js)
 
 
 if __name__ == "__main__":
