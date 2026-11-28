@@ -139,7 +139,7 @@ func _card(e: Dictionary) -> Button:
 	pic.texture = Art.frame_texture(WorldDB.CATS[e["coat"]]["art"], 0)
 	pic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	pic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	pic.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	pic.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	pic.custom_minimum_size = Vector2(84, 0)
 	pic.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	h.add_child(pic)

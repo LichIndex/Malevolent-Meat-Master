@@ -66,7 +66,7 @@ func get_Window_or_root_resize() -> void:
 
 func _capture_shots() -> void:
 	await _frames(6)
-	for tab_id in ["production", "loadout", "map", "showroom"]:
+	for tab_id in ["production", "loadout", "map", "crew", "showroom"]:
 		var idx := GameState.TAB_ORDER.find(tab_id)
 		if idx < 0:
 			continue
@@ -82,12 +82,19 @@ func _capture_shots() -> void:
 	await _frames(5)
 	await RenderingServer.frame_post_draw
 	get_viewport().get_texture().get_image().save_png("%s_status.png" % shots_prefix)
+	hub.visible = false
+	var mm: Control = load("res://scenes/main_menu.tscn").instantiate()
+	add_child(mm)
+	await _frames(6)
+	await RenderingServer.frame_post_draw
+	get_viewport().get_texture().get_image().save_png("%s_main_menu.png" % shots_prefix)
+	mm.queue_free()
 	_restore_files()
 	var real := ProjectSettings.globalize_path(SAVE)
 	for f in DirAccess.get_files_at(real.get_base_dir()):
 		if f.begins_with(real.get_file().trim_suffix(".json")):
 			DirAccess.remove_absolute(real.get_base_dir().path_join(f))
-	print("saved shots: %s_{production,loadout,map,showroom,status}.png" % shots_prefix)
+	print("saved shots: %s_{production,loadout,map,crew,showroom,status,main_menu}.png" % shots_prefix)
 	get_tree().quit(0)
 
 
