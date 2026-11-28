@@ -199,9 +199,30 @@ static func _focus_box() -> StyleBoxFlat:
 
 
 static func _grabber_icon(c: Color) -> Texture2D:
-	var img := Image.create(12, 22, false, Image.FORMAT_RGBA8)
-	img.fill(OUTLINE)
-	img.fill_rect(Rect2i(2, 2, 8, 18), c)
+	var w := 16
+	var h := 26
+	var img := Image.create(w, h, false, Image.FORMAT_RGBA8)
+	var hw := (w - 1) * 0.5
+	var hh := (h - 1) * 0.5
+	for y in h:
+		var v_shade := 1.12 - 0.24 * (float(y) / float(h - 1))
+		for x in w:
+			var dx := absf(float(x) - hw) - (hw - 3.0)
+			var dy := absf(float(y) - hh) - (hh - 3.0)
+			var dist := Vector2(maxf(dx, 0.0), maxf(dy, 0.0)).length() + minf(maxf(dx, dy), 0.0)
+			if dist > 2.6:
+				img.set_pixel(x, y, Color(0, 0, 0, 0))
+				continue
+			var a := clampf(2.4 - dist, 0.0, 1.0)
+			var rim := clampf((dist - 0.35) / 1.5, 0.0, 1.0)
+			var col := Color(c.r * v_shade, c.g * v_shade, c.b * v_shade, 1.0)
+			if absf(float(y) - hh) < 1.1 and absf(float(x) - hw) < 3.6:
+				col = col.darkened(0.38)
+			elif x <= 3 or y <= 3:
+				col = col.lightened(0.18)
+			col = col.lerp(OUTLINE, rim)
+			col.a = a
+			img.set_pixel(x, y, col)
 	return ImageTexture.create_from_image(img)
 
 
@@ -239,14 +260,11 @@ static func icon_rect(art_id: String, px := 32, frame := 0) -> TextureRect:
 	return r
 
 
-## Pixel art stays crisp when it is enlarged (nearest) and smooth when it is
-## shrunk to fit a smaller slot (linear), so HD art never drops whole pixels.
-static func fit_filter(r: TextureRect, target: Vector2) -> void:
-	var t := r.texture
-	if t == null:
+## Smooth mipmapped filtering for all painterly HD UI icons across every slot size.
+static func fit_filter(r: TextureRect, _target: Vector2) -> void:
+	if r.texture == null:
 		return
-	var shrink := t.get_width() > target.x + 0.5 or t.get_height() > target.y + 0.5
-	r.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS if shrink else CanvasItem.TEXTURE_FILTER_NEAREST      # v0.9.52: the icons carry mipmaps
+	r.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 
 
 static func button(text: String, art_icon := "") -> Button:

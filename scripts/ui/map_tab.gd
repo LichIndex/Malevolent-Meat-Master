@@ -35,7 +35,7 @@ func _ready() -> void:
 	bg.texture = Art.texture("bg_world_map")
 	bg.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	bg.stretch_mode = TextureRect.STRETCH_SCALE
-	bg.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	bg.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 	bg.size = SCENE_SIZE
 	bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_scene.add_child(bg)
