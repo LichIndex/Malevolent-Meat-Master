@@ -1,16 +1,11 @@
 # Malevolent Meat Master — Workspace Rules
 
 - **Engine:** Godot 4.7.2 stable (GDScript only). Local executable is in `C:\Game Dev\Godot` (prefer the `_console.exe` binary for headless runs). Always set `$env:GODOT` before running Python lab scripts.
-- **Active Branch:** `lab/archetypes`. Never touch `main` or `versions/v*` branches.
-- **Current Phase:** Finish the Archetype Lab before migrating anything into `content/*.tres`, UI text, or `WIKI.md`.
-- **Architecture Rule:** Do not add more archetype code to `scripts/run/run.gd` (already 2,600+ lines). Put all new archetype rules for Breaker, Reactor, and Combo into a dedicated `scripts/run/run_arch_rules.gd` helper class.
+- **Branches & Releases:**
+  - Feature and lab work happens on dedicated branches (e.g. `lab/archetypes`), verified with `res://dev/compile_all.tscn` and headless tests before merging to `main`.
+  - Windows releases are tagged and shipped by bumping the version (`tools/release/bump_version.py`), regenerating `WIKI.md` (`-- --write-wiki=WIKI.md`) and `CONTENT_CATALOG.md` (`res://dev/content_catalog.tscn`), building/boot-testing locally via `tools/release/windows_release.py`, merging to `main`, and pushing a `versions/vX.Y.Z` branch to `origin` (which triggers `.github/workflows/windows-release.yml` to publish to `https://github.com/LichIndex/MMM-Malevolent-Meat-Master`).
+- **Architecture Rule:** Do not add new archetype rules directly to `scripts/run/run.gd`. Keep archetype combat rules modular in `scripts/run/run_arch_rules.gd`, `scripts/run/run_set_rules.gd`, and `scripts/run/run_exotic_rules.gd`.
 - **Lab Discipline:**
   - Every kit targets Threat 35 at `junk_bazaar` (also checked at `sewer_delta` and `rust_flats`).
   - `tools/balance/labcore.py` caches results by stage name—always use a new stage name after code changes.
-  - Keep all new rules inert unless activated by lab overrides, and add unit tests for every new mechanic.
-  - Commit cleanly to `lab/archetypes` after each verified milestone.
-- **Completed Fixes:** Charger's FPS-dependent `charge` drain, `streak_cool` sentinel cleanup, and Detonator `_boom_q` DPS-meter tracking are already committed.
-- **Remaining Lab Work:**
-  1. Design and fly **Breaker**, **Reactor**, and **Combo** (including the 42-cell two-fuel pair grid).
-  2. Close open pieces: Stacker's Gusher, Flash's behavior/pilot, Detonator's 5-piece/exotic, Spreader's Contagion, Warden's keystone, Gatling Drum's home, and the Kick stun-lock fix (`x_kick_rest`).
-  3. Clean up dead lab mechanics and migrate all 15 kits into `content/*.tres`.
+  - Add unit tests in `tests/` for every new mechanic or subsystem.

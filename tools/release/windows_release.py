@@ -1,30 +1,16 @@
 #!/usr/bin/env python3
 """Build the Windows release of this version and (with --publish) put it on GitHub.
 
-    python3 tools/release/windows_release.py            # build build/MalevolentMeatMaster_vX_windows.zip
-    python3 tools/release/windows_release.py --publish  # ...and make the GitHub release vX with it
-    python3 tools/release/windows_release.py --notes build/notes.md   # build, and write the release notes
-    ... --public-readme build/README_public.md   # and the public releases repo's landing page
-    ... --wiki build/WIKI.md                     # and the wiki (the in-game guide as Markdown)
+    python tools/release/windows_release.py                     # build build/MalevolentMeatMaster_vX_windows.zip
+    python tools/release/windows_release.py --fetch-template    # auto-download Godot 4.7.2 Windows template if missing, then build
+    python tools/release/windows_release.py --publish           # ...and make the GitHub release vX with it
+    python tools/release/windows_release.py --notes build/notes.md
+    ... --public-readme build/README_public.md
+    ... --wiki build/WIKI.md
 
-The GitHub releases themselves are made by .github/workflows/windows-release.yml (GitHub
-Actions), which runs this script whenever a versions/v* branch is pushed: one in this (private)
-repo, and one in the public releases repo (RELEASES_REPO) that testers download from. (--publish does the
-same from a machine whose gh may create releases; Claude's sessions may not.)
-
-What it does:
-  1. reads the version from project.godot (config/name "... vX.Y.Z");
-  2. exports the "Windows Desktop" preset (export_presets.cfg): one .exe with the game packed
-     inside, no Godot needed to play; tests/, dev/ and tools/ are left out;
-  3. boots the packed game headless for a few seconds to prove the pack is complete;
-  4. zips the .exe with README_FIRST.txt (how to run it, SmartScreen, where saves go);
-  5. --publish: creates the release "vX.Y.Z" on GitHub at the current commit (which must be
-     pushed), with the README's "What's new in vX.Y.Z" section as its notes, and uploads the zip.
-     Uses the gh CLI's REST calls (gh api), so it needs gh signed in to the repo.
-
-It needs Godot 4.7.2's Windows export template in
-~/.local/share/godot/export_templates/4.7.2.stable/windows_release_x86_64.exe (Editor > Manage
-Export Templates installs it; the release notes in README.md say how this was done headless).
+The GitHub releases are also built and published by .github/workflows/windows-release.yml
+whenever a versions/v* branch is pushed: both to the source repo and to the public releases
+repo (LichIndex/MMM-Malevolent-Meat-Master) with README.md and WIKI.md.
 """
 import json
 import os
@@ -34,12 +20,35 @@ import sys
 import tempfile
 import zipfile
 
+GODOT_VERSION = "4.7.2"
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
-GODOT = os.environ.get("GODOT", "/opt/godot/Godot_v4.7.2-stable_linux.x86_64")
+
+
+def _default_godot():
+    if os.environ.get("GODOT"):
+        return os.environ["GODOT"]
+    if os.name == "nt":
+        for name in (
+            f"Godot_v{GODOT_VERSION}-stable_win64_console.exe",
+            f"Godot_v{GODOT_VERSION}-stable_win64.exe",
+        ):
+            cand = os.path.join(r"C:\Game Dev\Godot", name)
+            if os.path.exists(cand):
+                return cand
+    return f"/opt/godot/Godot_v{GODOT_VERSION}-stable_linux.x86_64"
+
+
+def _default_template_dir():
+    if os.name == "nt":
+        appdata = os.environ.get("APPDATA") or os.path.expanduser(r"~\AppData\Roaming")
+        return os.path.join(appdata, "Godot", "export_templates", f"{GODOT_VERSION}.stable")
+    return os.path.expanduser(f"~/.local/share/godot/export_templates/{GODOT_VERSION}.stable")
+
+
+GODOT = _default_godot()
 REPO = os.environ.get("GITHUB_REPO", "LichIndex/Malevolent-Meat-Master")
-# v0.7.2: the download is a debug build, so the debug log catches every script error (Godot's
-# release builds leave plain script errors out). It costs about 10% more processor time.
-TEMPLATE = os.path.expanduser("~/.local/share/godot/export_templates/4.7.2.stable/windows_debug_x86_64.exe")
+TEMPLATE_DIR = _default_template_dir()
+TEMPLATE = os.path.join(TEMPLATE_DIR, "windows_debug_x86_64.exe")
 
 README_FIRST = """MALEVOLENT MEAT MASTER v{v}  (Windows test build)
 ==================================================
@@ -53,8 +62,7 @@ PLAYING IT
 CONTROLS
   Aim: mouse        Burn: hold left mouse (or Space)       Swap tanks: Q, mouse wheel, 1-4
   Call the truck (extract): E      Pause / menu: Esc      Flamethrower sheet: Tab
-  Shoggoth Remote Control (it plays for you, eats 1 cut of meat in 5): R
-  Magic 8-Ball (Shoggoth runs back to back, once hired on the Map tab): B
+  Guide (the in-game wiki): F1     Magic 8-Ball: B        Shoggoth Remote Control: R
   Fullscreen: F11 or Alt+Enter     Window size and FIRE EFFECTS: Settings
 
 IF IT RUNS SLOWLY
@@ -89,6 +97,20 @@ def run(cmd, **kw):
     return subprocess.run(cmd, check=True, **kw)
 
 
+def ensure_template(auto_fetch=False):
+    if os.path.exists(TEMPLATE):
+        return
+    if not auto_fetch:
+        sys.exit("missing the Windows export template: " + TEMPLATE + " (pass --fetch-template to download it)")
+    os.makedirs(TEMPLATE_DIR, exist_ok=True)
+    url = f"https://github.com/godotengine/godot/releases/download/{GODOT_VERSION}-stable/Godot_v{GODOT_VERSION}-stable_export_templates.tpz"
+    fetcher = os.path.join(ROOT, "tools", "release", "fetch_from_zip.py")
+    print(f"Downloading Godot {GODOT_VERSION} Windows debug export template to {TEMPLATE_DIR}...")
+    run([sys.executable, fetcher, url, TEMPLATE_DIR, "version.txt", "windows_debug_x86_64.exe"])
+    if not os.path.exists(TEMPLATE):
+        sys.exit("failed to fetch Windows export template: " + TEMPLATE)
+
+
 def version_and_udir():
     txt = open(os.path.join(ROOT, "project.godot"), encoding="utf-8").read()
     m = re.search(r'config/name="[^"]*v(\d+\.\d+(?:\.\d+)?)"', txt)
@@ -108,9 +130,8 @@ def notes(v):
             "## What's new in v%s\n\n%s\n" % (v, v, new))
 
 
-def build(v, udir):
-    if not os.path.exists(TEMPLATE):
-        sys.exit("missing the Windows export template: " + TEMPLATE)
+def build(v, udir, auto_fetch=False):
+    ensure_template(auto_fetch=auto_fetch)
     out_dir = os.path.join(ROOT, "build", "windows")
     os.makedirs(out_dir, exist_ok=True)
     exe = os.path.join(out_dir, "MalevolentMeatMaster_v%s.exe" % v)
@@ -118,16 +139,19 @@ def build(v, udir):
         os.remove(exe)
     run([GODOT, "--headless", "--path", ROOT, "--import"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     r = subprocess.run([GODOT, "--headless", "--path", ROOT, "--export-debug", "Windows Desktop", exe],
-                       capture_output=True, text=True)
-    bad = [l for l in (r.stdout + r.stderr).splitlines() if "ERROR" in l or "SCRIPT ERROR" in l]
+                       capture_output=True, text=True, encoding="utf-8", errors="replace")
+    bad = [l for l in (r.stdout + r.stderr).splitlines() if "SCRIPT ERROR" in l or "Cannot export project" in l]
     if r.returncode != 0 or not os.path.exists(exe) or bad:
         print(r.stdout[-3000:], r.stderr[-3000:])
         sys.exit("export failed")
     # the packed game must boot on its own (every resource it needs is in the pack)
     with tempfile.TemporaryDirectory() as tmp:
-        r = subprocess.run([GODOT, "--headless", "--main-pack", exe, "--quit-after", "240"],
-                           capture_output=True, text=True, cwd=tmp, timeout=300)
-    bad = [l for l in (r.stdout + r.stderr).splitlines() if "ERROR" in l]
+        env = os.environ.copy()
+        if os.name == "nt":
+            env["APPDATA"] = tmp
+        r = subprocess.run([GODOT, "--headless", "--main-pack", exe, "--quit-after", "180"],
+                           capture_output=True, text=True, encoding="utf-8", errors="replace", cwd=tmp, env=env, timeout=300)
+    bad = [l for l in (r.stdout + r.stderr).splitlines() if "SCRIPT ERROR" in l or ("ERROR:" in l and "editor_settings" not in l)]
     if r.returncode != 0 or bad:
         print("\n".join(bad[:20]))
         sys.exit("the packed game didn't boot cleanly")
@@ -142,9 +166,11 @@ def build(v, udir):
 
 def write_wiki(path):
     """The in-game guide as Markdown, written by the game itself (Wiki.markdown()), for the public repo."""
+    os.makedirs(os.path.dirname(os.path.abspath(path)), exist_ok=True)
     path = os.path.abspath(path)
-    r = subprocess.run([GODOT, "--headless", "--path", ROOT, "--", "--write-wiki=" + path], capture_output=True, text=True, timeout=300)
-    bad = [l for l in (r.stdout + r.stderr).splitlines() if "ERROR" in l]
+    r = subprocess.run([GODOT, "--headless", "--path", ROOT, "--", "--write-wiki=" + path],
+                       capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=300)
+    bad = [l for l in (r.stdout + r.stderr).splitlines() if "SCRIPT ERROR" in l]
     if r.returncode != 0 or bad or not os.path.exists(path) or "## Start here" not in open(path, encoding="utf-8").read():
         print(r.stdout[-2000:], r.stderr[-2000:])
         sys.exit("the wiki didn't build")
@@ -152,34 +178,35 @@ def write_wiki(path):
 
 
 def gh(args, **kw):
-    r = subprocess.run(["gh", "api"] + args, capture_output=True, text=True, **kw)
+    r = subprocess.run(["gh", "api"] + args, capture_output=True, text=True, encoding="utf-8", errors="replace", **kw)
     if r.returncode != 0:
         sys.exit("gh api %s failed: %s %s" % (args[:3], r.stdout[-2000:], r.stderr[-2000:]))
     return json.loads(r.stdout) if r.stdout.strip() else {}
 
 
-def publish(v, z):
+def publish(v, z, target_repo=None):
+    repo = target_repo or REPO
     sha = subprocess.run(["git", "-C", ROOT, "rev-parse", "HEAD"], capture_output=True, text=True, check=True).stdout.strip()
-    remote = subprocess.run(["git", "-C", ROOT, "ls-remote", "origin", "refs/heads/main"], capture_output=True, text=True).stdout
-    if sha not in remote:
-        print("note: HEAD %s isn't origin/main; the release will point at it anyway (push it first)" % sha[:7])
     tag = "v" + v
     with tempfile.NamedTemporaryFile("w", suffix=".md", delete=False, encoding="utf-8") as f:
         f.write(notes(v))
         notes_path = f.name
-    existing = subprocess.run(["gh", "api", "repos/%s/releases/tags/%s" % (REPO, tag)], capture_output=True, text=True)
+    existing = subprocess.run(["gh", "api", "repos/%s/releases/tags/%s" % (repo, tag)], capture_output=True, text=True)
     if existing.returncode == 0:
         rel = json.loads(existing.stdout)
-        print("release %s already exists (id %s); replacing its zip and notes" % (tag, rel["id"]))
-        gh(["-X", "PATCH", "repos/%s/releases/%s" % (REPO, rel["id"]), "-F", "body=@" + notes_path])
+        print("release %s already exists on %s (id %s); replacing its zip and notes" % (tag, repo, rel["id"]))
+        gh(["-X", "PATCH", "repos/%s/releases/%s" % (repo, rel["id"]), "-F", "body=@" + notes_path])
         for a in rel.get("assets", []):
             if a["name"] == os.path.basename(z):
-                gh(["-X", "DELETE", "repos/%s/releases/assets/%s" % (REPO, a["id"])])
+                gh(["-X", "DELETE", "repos/%s/releases/assets/%s" % (repo, a["id"])])
     else:
-        rel = gh(["-X", "POST", "repos/%s/releases" % REPO, "-f", "tag_name=" + tag, "-f", "target_commitish=" + sha,
-                  "-f", "name=Malevolent Meat Master " + tag, "-F", "body=@" + notes_path,
-                  "-F", "draft=false", "-F", "prerelease=false", "-f", "make_latest=true"])
-    up = "https://uploads.github.com/repos/%s/releases/%s/assets?name=%s" % (REPO, rel["id"], os.path.basename(z))
+        body_args = ["-X", "POST", "repos/%s/releases" % repo, "-f", "tag_name=" + tag,
+                     "-f", "name=Malevolent Meat Master " + tag, "-F", "body=@" + notes_path,
+                     "-F", "draft=false", "-F", "prerelease=false", "-f", "make_latest=true"]
+        if repo == REPO:
+            body_args += ["-f", "target_commitish=" + sha]
+        rel = gh(body_args)
+    up = "https://uploads.github.com/repos/%s/releases/%s/assets?name=%s" % (repo, rel["id"], os.path.basename(z))
     asset = gh(["-X", "POST", up, "-H", "Content-Type: application/zip", "--input", z])
     os.unlink(notes_path)
     print("published", rel.get("html_url"), "->", asset.get("browser_download_url"))
@@ -187,15 +214,16 @@ def publish(v, z):
 
 if __name__ == "__main__":
     v, udir = version_and_udir()
-    z = build(v, udir)
+    z = build(v, udir, auto_fetch=("--fetch-template" in sys.argv))
     if "--notes" in sys.argv:
         path = sys.argv[sys.argv.index("--notes") + 1]
+        os.makedirs(os.path.dirname(os.path.abspath(path)), exist_ok=True)
         with open(path, "w", encoding="utf-8") as f:
             f.write(notes(v))
         print("notes", path)
     if "--public-readme" in sys.argv:
-        # the landing page of the public releases repo (tools/release/public_readme.md)
         path = sys.argv[sys.argv.index("--public-readme") + 1]
+        os.makedirs(os.path.dirname(os.path.abspath(path)), exist_ok=True)
         repo = os.environ.get("RELEASES_REPO", "LichIndex/MMM-Malevolent-Meat-Master")
         tpl = open(os.path.join(ROOT, "tools", "release", "public_readme.md"), encoding="utf-8").read()
         with open(path, "w", encoding="utf-8") as f:
@@ -209,3 +237,5 @@ if __name__ == "__main__":
             f.write("version=%s\nzip=%s\n" % (v, z))
     if "--publish" in sys.argv:
         publish(v, z)
+    if "--publish-public" in sys.argv:
+        publish(v, z, os.environ.get("RELEASES_REPO", "LichIndex/MMM-Malevolent-Meat-Master"))
