@@ -8,5 +8,5 @@ id = "anvil"
 label = "Anvil"
 kind = "behavior"
 min_quality = 3
-description = "At full Fixated focus every 10th unit lands 12 stacks (it needs Fixated on another part)"
-anvil = 12
+description = "Every 10th unit lands 12 extra stacks on the mutant in the cone carrying the most stacks"
+anvil_top = 12

@@ -8,22 +8,22 @@
 
 [sub_resource type="Resource" id="Bonus_2"]
 script = ExtResource("1_bonus")
-text = "Burning mutants slow by 6% a second, up to 40%"
-fz_chill = 0.06
-fz_cap = 0.4
+text = "DEEP CHILL: burning mutants slow by 9% a second, up to 55%"
+fz_chill = 0.09
+fz_cap = 0.55
 
 [sub_resource type="Resource" id="Bonus_3"]
 script = ExtResource("1_bonus")
-text = "At full chill a mutant freezes for 2 s, once every 6 s (a boss 1 s)"
-fz_freeze = 2.0
-fz_freeze_cd = 6.0
+text = "FLASH FREEZE: at full chill a mutant freezes for 2.5 s, once every 5 s (a boss 1.25 s)"
+fz_freeze = 2.5
+fz_freeze_cd = 5.0
 
 [sub_resource type="Resource" id="Bonus_4"]
 script = ExtResource("1_bonus")
-text = "SHATTER: a frozen mutant that dies bursts for 25% of its health onto mutants within 100 px; a frozen mutant under 15% health breaks"
-fz_shatter = 0.25
-fz_radius = 100.0
-fz_kill = 0.15
+text = "SHATTER: a frozen mutant under 20% health breaks at once, and frozen deaths burst 50% max health across 150 px"
+fz_shatter = 0.5
+fz_radius = 150.0
+fz_kill = 0.2
 
 [sub_resource type="Resource" id="Piece_line"]
 script = ExtResource("2_piece")
@@ -43,7 +43,7 @@ slot = "nozzle"
 description = "Fire with a chill on it."
 cost = 1200
 art = "part_nozzle_fan"
-lane = "bloom"
+lane = "fan"
 
 [sub_resource type="Resource" id="Piece_chassis"]
 script = ExtResource("2_piece")
@@ -53,7 +53,7 @@ slot = "chassis"
 description = "Everything hangs off it."
 cost = 1200
 art = "part_chassis_twin"
-lane = "rack"
+lane = "saddle"
 
 [sub_resource type="Resource" id="Piece_pump"]
 script = ExtResource("2_piece")
@@ -63,7 +63,7 @@ slot = "pump"
 description = "Hums like the back room."
 cost = 1200
 art = "part_pump_bilge"
-lane = "booster"
+lane = "siphon"
 
 [sub_resource type="Resource" id="Piece_igniter"]
 script = ExtResource("2_piece")
@@ -74,7 +74,7 @@ description = "It's a kind of burn."
 cost = 1200
 burn_pct = 0.2
 art = "part_igniter_flare"
-lane = "stoker"
+lane = "smoulder"
 
 [sub_resource type="Resource" id="Piece_filter"]
 script = ExtResource("2_piece")
@@ -95,11 +95,12 @@ slot = "shroud"
 description = "Shut it behind you."
 cost = 1200
 art = "part_shroud_radiator"
-lane = "vent"
+lane = "heatsink"
 
 [resource]
 script = ExtResource("3_set")
 id = "freezer"
+build = "Miser"
 display_name = "Walk-In Freezer"
 color = Color(0.62, 0.91, 1.0, 1)
 drops_at = "static_fields"

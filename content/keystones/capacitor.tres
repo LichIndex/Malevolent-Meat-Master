@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="KeystoneDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/content/keystone_def.gd" id="1_cap01"]
+
+[resource]
+script = ExtResource("1_cap01")
+id = "capacitor"
+slot = "shroud"
+display_name = "Capacitor"
+rule = "Doubles your gun's charge bonus, and once triggered fires the entire charge out"
+cost_text = "The gun refuses to fire until its charge is 100% full"
+feeds = PackedStringArray("Miser", "Lancer")
+art = "part_shroud_cryo"
+cap_gate = 1.0

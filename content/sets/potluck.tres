@@ -8,21 +8,21 @@
 
 [sub_resource type="Resource" id="Bonus_2"]
 script = ExtResource("1_bonus")
-text = "A burning mutant passes 5 stacks a second to each mutant touching it"
-pk_pass = 5.0
-pk_touch = 10.0
+text = "PASS THE BOWL: every stack Potluck or Contagion shares onto another mutant refunds 0.2 fuel"
+pk_fuel = 0.2
 
 [sub_resource type="Resource" id="Bonus_3"]
 script = ExtResource("1_bonus")
-text = "10 stacks a second, to mutants within 40 px"
-pk_pass = 10.0
-pk_touch = 40.0
+text = "FAMILY STYLE: each second every burning mutant copies 25% of its unshared stacks onto the 4 nearest within 100 px"
+pk_share = 0.25
+pk_share_r = 100.0
+pk_share_n = 4.0
 
 [sub_resource type="Resource" id="Bonus_4"]
 script = ExtResource("1_bonus")
-text = "PATIENT ZERO: the mutant carrying the most stacks shares half of them each second with everything within 150 px (a shared stack isn't shared again)"
-pk_zero = 0.5
-pk_zero_reach = 150.0
+text = "FULL TABLE: Potluck shares across 150 px onto up to 8 nearby mutants each second"
+pk_share_r = 150.0
+pk_share_n = 8.0
 
 [sub_resource type="Resource" id="Piece_line"]
 script = ExtResource("2_piece")
@@ -42,7 +42,7 @@ slot = "nozzle"
 description = "Generous portions."
 cost = 1200
 art = "part_nozzle_fan"
-lane = "bloom"
+lane = "fan"
 
 [sub_resource type="Resource" id="Piece_chassis"]
 script = ExtResource("2_piece")
@@ -52,7 +52,7 @@ slot = "chassis"
 description = "One leg is short."
 cost = 1200
 art = "part_chassis_twin"
-lane = "rack"
+lane = "saddle"
 
 [sub_resource type="Resource" id="Piece_pump"]
 script = ExtResource("2_piece")
@@ -62,7 +62,7 @@ slot = "pump"
 description = "Don't ask what's in it."
 cost = 1200
 art = "part_pump_bilge"
-lane = "booster"
+lane = "siphon"
 
 [sub_resource type="Resource" id="Piece_igniter"]
 script = ExtResource("2_piece")
@@ -73,7 +73,7 @@ description = "Keeps it warm for hours."
 cost = 1200
 burn_pct = 0.2
 art = "part_igniter_flare"
-lane = "stoker"
+lane = "smoulder"
 
 [sub_resource type="Resource" id="Piece_filter"]
 script = ExtResource("2_piece")
@@ -94,11 +94,12 @@ slot = "shroud"
 description = "Take some home."
 cost = 1200
 art = "part_shroud_radiator"
-lane = "vent"
+lane = "heatsink"
 
 [resource]
 script = ExtResource("3_set")
 id = "potluck"
+build = "Miser"
 display_name = "Potluck"
 color = Color(0.72, 0.94, 0.38, 1)
 drops_at = "bloat_marsh"

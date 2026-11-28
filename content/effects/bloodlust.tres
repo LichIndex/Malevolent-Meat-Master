@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="EffectDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/content/effect_def.gd" id="1_beh05"]
+
+[resource]
+script = ExtResource("1_beh05")
+id = "bloodlust"
+label = "Bloodlust"
+kind = "behavior"
+min_quality = 3
+description = "While your kill streak is 10 or higher, all burns and volleys deal +25% damage"
+fr_rush = 0.25
+fr_rush_min = 10.0

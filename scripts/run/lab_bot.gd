@@ -135,9 +135,41 @@ var _wb := [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0, 0.0, 0]
 
 func _init(r: RunController, knobs: Dictionary = {}) -> void:
 	run = r
+	_auto_archetype()
 	for k in knobs:
 		if k in self:
 			set(k, knobs[k])
+
+
+func _auto_archetype() -> void:
+	if run == null or not (run.lo is Dictionary) or run.lo.is_empty():
+		return
+	var beh: Dictionary = run.lo.get("behaviors", {})
+	var sc: Dictionary = run.lo.get("set_counts", {})
+	var gat := float(beh.get("gatling", 0.0)) > 0.0
+	if int(sc.get("hellmouth", 0)) >= 3 or float(beh.get("grip", 0.0)) > 0.0:
+		stacker = true
+		stacker_boss = true
+		adaptive_heat = false
+		heat_stop = 0.97
+		heat_panic_stop = 0.97
+		heat_resume = 0.30
+	elif int(sc.get("whole_hog", 0)) >= 3 or float(beh.get("mist", 0.0)) > 0.0:
+		blanket = true
+	if int(sc.get("glacier", 0)) >= 3 or float(beh.get("cap_gate", 0.0)) > 0.0:
+		charger = true
+	elif int(sc.get("last_call", 0)) >= 3 and float(beh.get("flashpoint", 0.0)) > 0.0:
+		flash_pilot = true
+	if int(sc.get("meltdown", 0)) >= 3 or float(beh.get("trophy", 0.0)) > 0.0:
+		far_w = 2.0
+		elite_w = 3.0
+	if int(sc.get("slow_cooker", 0)) >= 3 or float(beh.get("age_oldest", 0.0)) > 0.0:
+		age_aware = true
+	if not gat:
+		if int(sc.get("test_kitchen", 0)) >= 3 or float(beh.get("rx_chamber_pop", 0.0)) > 0.0:
+			reactor = true
+		elif int(sc.get("bandolier", 0)) >= 3 or float(beh.get("cb_distill", 0.0)) > 0.0:
+			combo = true
 
 
 func step(delta: float) -> void:
@@ -504,17 +536,16 @@ var stacker_boss := false           # ...and a boss in reach comes first, whatev
 var _stacker_id := 0
 
 
-var charger := false             # LAB: the Charger's pilot
+var charger := false             # the Charger's pilot
 var charger_panic := 0.6         # ...which fires early only when something is this share of the panic distance away
-var stacker_bite := 0.0          # LAB: seconds; the Stacker's pilot leaves its target for a mutant that will bite sooner than this
-var reactor := false             # LAB: the Reactor's pilot: alternate fuels on a beat whenever mutants in reach carry another fuel
+var reactor := false             # the Reactor's pilot: alternate fuels on a beat whenever mutants in reach carry another fuel
 var reactor_beat := 0.9
-var combo := false               # LAB: the Combo's pilot: prime with one fuel, swap, then hold the finisher while marks hold
+var combo := false               # the Combo's pilot: prime with one fuel, swap, then hold the finisher while marks hold
 var combo_prime_s := 1.1
 var combo_finish_s := 2.2
 var _combo_mode := 0             # 0 = priming on tank 0, 1 = cashing in on tank 1
 var _combo_t := 0.0
-var flash_pilot := false         # LAB: the Flash's pilot: snap bursts inside front_s, pause past opener_s
+var flash_pilot := false         # the Flash's pilot: snap bursts inside front_s, pause past opener_s
 var flash_burst_s := 0.95
 var flash_pause_s := 1.05
 
@@ -541,21 +572,6 @@ func _choose_stacker(p: Player) -> void:
 			best_key = key
 			best = e
 	var pick: Enemy = cur if cur != null else best
-	if stacker_bite > 0.0:            # LAB: break off for a mutant about to bite, the soonest first
-		var soon: Enemy = null
-		var soon_t := stacker_bite
-		for e2 in run.enemies:
-			if e2.dead or e2.boss:
-				continue
-			var to2 := (e2.position + e2.hit_offset) - origin
-			if to2.length() > reach + e2.radius:
-				continue
-			var tb2 := _time_to_bite(e2, maxf(1.0, e2.speed))
-			if tb2 < soon_t:
-				soon_t = tb2
-				soon = e2
-		if soon != null:
-			pick = soon
 	if stacker_boss and run.boss != null and is_instance_valid(run.boss) and not run.boss.dead:
 		var tb: Vector2 = (run.boss.position + run.boss.hit_offset) - origin
 		if tb.length() <= reach + run.boss.radius:

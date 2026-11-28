@@ -8,22 +8,18 @@
 
 [sub_resource type="Resource" id="Resource_dk0cj"]
 script = ExtResource("1_3pbef")
-text = "The gun cools 50% faster"
-stat_1 = "cool_pct"
-amount_1 = 0.5
+text = "COLD BANK: tanks refill twice as fast (+100%) while you aren't firing"
+chg_regen = 1.0
 
 [sub_resource type="Resource" id="Resource_l8tmg"]
 script = ExtResource("1_3pbef")
-text = "Burning mutants slow 30%"
-chill = 0.3
+text = "RECAPTURE: every kill restores 30% of a full charge"
+chg_kill = 0.3
 
 [sub_resource type="Resource" id="Resource_n2ogf"]
 script = ExtResource("1_3pbef")
-text = "COLD START: Pent-Up without the behavior (+60% a second idle, up to +200%), twice as fast with it; +40% stack damage"
-stat_1 = "potency_pct"
-amount_1 = 0.4
-pent_set = 0.6
-pent_cap = 2.0
+text = "DEEP CELL: a full charge lasts 6 s of firing"
+chg_spend = 6.0
 
 [sub_resource type="Resource" id="Resource_pgw11"]
 script = ExtResource("2_pl278")
@@ -32,7 +28,7 @@ display_name = "Glacier Line"
 description = "Frosted copper tubing."
 cost = 900
 hose_color = Color(0.62352943, 0.9098039, 1, 1)
-lane = "capillary"
+lane = "gusher"
 
 [sub_resource type="Resource" id="Resource_hpc4w"]
 script = ExtResource("2_pl278")
@@ -43,7 +39,7 @@ description = "Icicles hang off the rim."
 cost = 900
 art = "part_nozzle_bell"
 reach = 420.0
-lane = "bloom"
+lane = "fan"
 
 [sub_resource type="Resource" id="Resource_6k1mb"]
 script = ExtResource("2_pl278")
@@ -53,7 +49,7 @@ slot = "igniter"
 description = "Lights with a blue flicker."
 cost = 900
 art = "part_igniter_flare"
-lane = "stoker"
+lane = "smoulder"
 
 [sub_resource type="Resource" id="Resource_myfkq"]
 script = ExtResource("2_pl278")
@@ -74,7 +70,7 @@ description = "The tanks ride on runners."
 cost = 900
 tier = 2
 art = "part_chassis_twin"
-lane = "rack"
+lane = "saddle"
 
 [sub_resource type="Resource" id="Resource_v0610_glacier_pump"]
 script = ExtResource("2_pl278")
@@ -96,7 +92,7 @@ description = "Frost-rimed, always."
 cost = 900
 tier = 2
 art = "part_shroud_radiator"
-lane = "vent"
+lane = "heatsink"
 
 [resource]
 script = ExtResource("3_qwqd2")

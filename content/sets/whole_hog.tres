@@ -8,18 +8,19 @@
 
 [sub_resource type="Resource" id="Bonus_2"]
 script = ExtResource("1_bonus")
-text = "Every kill drops its materials"
-wh_mats = 1.0
+text = "FRESH GROUND: every unlit mutant you set alight refunds 40 fuel"
+fresh_fuel = 40.0
 
 [sub_resource type="Resource" id="Bonus_3"]
 script = ExtResource("1_bonus")
-text = "Elites and bosses drop their hoard twice (not the meat)"
-wh_hoard = 1.0
+text = "HEAD COUNT: each burning elite counts as 3 mutants alight, and a burning boss counts as 10"
+heads = 3
+heads_boss = 10
 
 [sub_resource type="Resource" id="Bonus_4"]
 script = ExtResource("1_bonus")
-text = "NOSE TO TAIL: a run that gets out brings one more of the place's trophy for every boss killed"
-wh_tail = 1.0
+text = "THE DEAD COUNT: a mutant that dies burning keeps counting as alight for 6 s"
+dead_count = 6.0
 
 [sub_resource type="Resource" id="Piece_line"]
 script = ExtResource("2_piece")
@@ -39,7 +40,7 @@ slot = "nozzle"
 description = "Finds the good bits."
 cost = 1200
 art = "part_nozzle_fan"
-lane = "bloom"
+lane = "fan"
 
 [sub_resource type="Resource" id="Piece_chassis"]
 script = ExtResource("2_piece")
@@ -49,7 +50,7 @@ slot = "chassis"
 description = "Turns slowly."
 cost = 1200
 art = "part_chassis_twin"
-lane = "rack"
+lane = "saddle"
 
 [sub_resource type="Resource" id="Piece_pump"]
 script = ExtResource("2_piece")
@@ -59,7 +60,7 @@ slot = "pump"
 description = "Four on the floor."
 cost = 1200
 art = "part_pump_bilge"
-lane = "booster"
+lane = "siphon"
 
 [sub_resource type="Resource" id="Piece_igniter"]
 script = ExtResource("2_piece")
@@ -70,7 +71,7 @@ description = "The best part."
 cost = 1200
 burn_pct = 0.2
 art = "part_igniter_flare"
-lane = "stoker"
+lane = "smoulder"
 
 [sub_resource type="Resource" id="Piece_filter"]
 script = ExtResource("2_piece")
@@ -91,11 +92,12 @@ slot = "shroud"
 description = "Seen things."
 cost = 1200
 art = "part_shroud_radiator"
-lane = "vent"
+lane = "heatsink"
 
 [resource]
 script = ExtResource("3_set")
 id = "whole_hog"
+build = "Brawler"
 display_name = "Whole Hog"
 color = Color(1.0, 0.62, 0.72, 1)
 drops_at = "flesh_farms"

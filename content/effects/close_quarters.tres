@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="EffectDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/content/effect_def.gd" id="1_beh09"]
+
+[resource]
+script = ExtResource("1_beh09")
+id = "close_quarters"
+label = "Close Quarters"
+kind = "behavior"
+min_quality = 3
+description = "Mutants in the front rank or within 220 px take +35% stack damage"
+near_pct = 0.35
+near_range = 220.0

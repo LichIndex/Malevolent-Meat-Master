@@ -64,25 +64,18 @@ func _ready() -> void:
 	RunController.sim = true
 	G.new_game()
 
-	# ---- 0. Shipped inertness check
-	var found := []
-	for sid in SetDB.SETS:
-		for n in SetDB.SETS[sid]["bonus"]:
-			for k in SetDB.SETS[sid]["bonus"][n]["mechanics"]:
-				if _has_open_key(String(k)):
-					found.append("%s:%s" % [sid, k])
-	for tbl in [ItemDB.BEHAVIORS, ItemDB.KEYSTONES, ItemDB.ARCHETYPES, FuelDB.FUELS]:
-		for id in tbl:
-			for k in tbl[id].get("mechanics", {}):
-				if _has_open_key(String(k)):
-					found.append("%s:%s" % [id, k])
+	# ---- 0. Shipped content check
 	ExoticDB.ensure()
-	for xid in ExoticDB.EXOTICS:
-		for k in ExoticDB.EXOTICS[xid]["bonus"]["mechanics"]:
-			if _has_open_key(String(k)):
-				found.append("%s:%s" % [xid, k])
-	check(found.is_empty(), "no shipped content carries an open-piece lab rule %s" % str(found))
-	check(not Balance.T5FX.values().has("blastwave"), "no shipped set carries Detonator's blastwave five-piece")
+	check(ExoticDB.EXOTICS["exo_lard_pump_2"]["bonus"]["mechanics"].has("st_gush_every")
+		and ExoticDB.EXOTICS["exo_napalm_nozzle_3"]["bonus"]["mechanics"].has("sp_contagion")
+		and ExoticDB.EXOTICS["exo_hooch_nozzle_3"]["bonus"]["mechanics"].has("dt_fireball")
+		and ExoticDB.EXOTICS["exo_hooch_chassis_3"]["bonus"]["mechanics"].has("x_kick_rest"),
+		"Gusher, Contagion, Fireball, and Kick (x_kick_rest) exotics are shipped")
+	check(ItemDB.BEHAVIORS.has("flashburn") and ItemDB.KEYSTONES.has("cryo_tap")
+		and ItemDB.KEYSTONES["gatling_drum"]["mechanics"].has("gt_heat_share")
+		and SetDB.SETS["moonshine_run"]["bonus"][2]["mechanics"].has("gt_spin_fuel")
+		and String(Balance.T5FX.get("grease", "")) == "blastwave",
+		"Flashburn behavior, Cryo Tap keystone, Gatling Drum + Moonshine Run rotary home, and Grease Fire's Blastwave 5p are shipped")
 
 	# Start a two-tank run so we can test 1-tank and 2-tank rules cleanly
 	Settings.fire_quality = 0

@@ -155,7 +155,7 @@ func _follows_data() -> void:
 		"the runs page: threat every %d s, the truck in %d s, %d HP" % [int(Balance.THREAT_INTERVAL), int(Balance.EXTRACTION_TIME), Balance.PLAYER_MAX_HP])
 	var f := _md("fuels")
 	var syrup: Dictionary = FuelDB.FUELS["fuel_rad"]
-	check(f.contains("| Rad Syrup | %s |" % syrup["still"]) and f.contains("for every second it has burned") and f.contains("already fried"), "fuel rules in words (Rad Syrup ages, Fryer Oil fries)")
+	check(f.contains("| Rad Syrup | %s |" % syrup["still"]) and f.contains("for every second it has burned") and f.contains("point of kill streak"), "fuel rules in words (Rad Syrup ages, Fryer Oil builds streak flow)")
 	var m := _md("mutants")
 	var hulk: Dictionary = EnemyDB.TYPES["hulk"]
 	check(m.contains("| Behemoth | %d |" % int(round(float(hulk["health"]) * Balance.MUTANT_POOL_MULT))), "mutant pools as they are at threat 0 (Behemoth health %d)" % int(round(float(hulk["health"]) * Balance.MUTANT_POOL_MULT)))

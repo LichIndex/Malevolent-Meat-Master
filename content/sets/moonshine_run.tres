@@ -8,24 +8,32 @@
 
 [sub_resource type="Resource" id="Resource_mvmpr"]
 script = ExtResource("1_2uj43")
-text = "Tanks +25% capacity, swap time -25%"
-stat_1 = "capacity_pct"
-amount_1 = 0.25
-stat_2 = "swap_pct"
-amount_2 = -0.25
+text = "STILL SPIN: held fire cuts fuel cost up to 30% over 2.5 s; reaction pops refund 6 fuel (45/s) and shed 3% heat (10%/s)"
+gt_spin_fuel = 0.3
+gt_spin_s = 2.5
+rx_pop_fuel = 6.0
+rx_pop_fuel_cap = 45.0
+rx_pop_cool = 0.03
+rx_pop_cool_cap = 0.1
 
 [sub_resource type="Resource" id="Resource_wjuiv"]
 script = ExtResource("1_2uj43")
-text = "Swapping tanks fires +25% flow for 2 s"
-swap_flow = 0.25
+text = "CROSSFIRE: each extra fuel burning on a mutant adds +30% damage; reaction pops hit +45% with per-pair waits"
+gt_barrel_mult = 0.3
+rx_pop_mult = 0.45
+rx_pair_cd = 1.0
 
 [sub_resource type="Resource" id="Resource_lfmn5"]
 script = ExtResource("1_2uj43")
-text = "STILL HOT: every other unit also applies a stack of the fuel fired before it; +30% stack damage"
-still_hot = true
-still_hot_share = 0.5
-stat_1 = "potency_pct"
-amount_1 = 0.3
+text = "FULL RUN: held Gatling fire ramps +35% damage over 2.5 s, and reaction pops chain to 2 burning mutants within 185 px"
+gt_barrel_mult = 0.3
+rx_pop_mult = 0.45
+rx_pair_cd = 1.0
+gt_spin_mult = 0.35
+gt_spin_s = 2.5
+rx_chain = 2.0
+rx_chain_r = 185.0
+rx_rebound = 1.0
 
 [sub_resource type="Resource" id="Resource_425fr"]
 script = ExtResource("2_3yo1x")
@@ -46,7 +54,7 @@ description = "Thumps like a heartbeat."
 cost = 1800
 tier = 3
 art = "part_pump_bilge"
-lane = "booster"
+lane = "siphon"
 
 [sub_resource type="Resource" id="Resource_h3ad0"]
 script = ExtResource("2_3yo1x")
@@ -57,7 +65,7 @@ description = "Smells of oak and sin."
 cost = 1800
 tier = 3
 art = "part_filter_charcoal"
-lane = "catalyst"
+lane = "distiller"
 
 [sub_resource type="Resource" id="Resource_mcfjw"]
 script = ExtResource("2_3yo1x")
@@ -68,7 +76,7 @@ description = "XXX on the side."
 cost = 1800
 tier = 3
 art = "part_nozzle_fan"
-lane = "bloom"
+lane = "fan"
 
 [sub_resource type="Resource" id="Resource_v0610_moonshine_run_chassis"]
 script = ExtResource("2_3yo1x")
@@ -79,7 +87,7 @@ description = "Stamped MEDICINAL."
 cost = 1800
 tier = 3
 art = "part_chassis_twin"
-lane = "carousel"
+lane = "rack"
 
 [sub_resource type="Resource" id="Resource_v0610_moonshine_run_igniter"]
 script = ExtResource("2_3yo1x")
@@ -90,7 +98,7 @@ description = "A rag in a bottle neck."
 cost = 1800
 tier = 3
 art = "part_igniter_flare"
-lane = "flash"
+lane = "smoulder"
 
 [sub_resource type="Resource" id="Resource_v0610_moonshine_run_shroud"]
 script = ExtResource("2_3yo1x")

@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="KeystoneDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/content/keystone_def.gd" id="1_mst01"]
+
+[resource]
+script = ExtResource("1_mst01")
+id = "mist"
+slot = "shroud"
+display_name = "Hanging Mist"
+rule = "Where your flame just swept hangs as a mist for 2 s; unlit mutants that walk into it catch fire with 4 stacks (and trigger Fresh Ground)"
+cost_text = "Takes the shroud slot: no Heatsink or Insulated bonus"
+feeds = PackedStringArray("Brawler", "Miser")
+art = "part_shroud_radiator"
+mist = 4
+mist_s = 2.0

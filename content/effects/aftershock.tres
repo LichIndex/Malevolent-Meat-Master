@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="EffectDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/content/effect_def.gd" id="1_beh07"]
+
+[resource]
+script = ExtResource("1_beh07")
+id = "aftershock"
+label = "Aftershock"
+kind = "behavior"
+min_quality = 3
+description = "Burning kills splash 8 stacks onto every mutant within 110 px"
+explode_stacks = 8
+explode_radius = 110.0

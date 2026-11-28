@@ -8,14 +8,14 @@
 
 [sub_resource type="Resource" id="Bonus_2"]
 script = ExtResource("1_bonus")
-text = "The far end of your flame leaves a burning patch (4 s): 32 stacks a second on mutants in it"
+text = "GRIDDLE: the far end of your flame leaves a burning patch (4 s): 32 stacks a second on mutants in it"
 hp_patch = 8.0
 hp_radius = 80.0
 hp_seconds = 4.0
 
 [sub_resource type="Resource" id="Bonus_3"]
 script = ExtResource("1_bonus")
-text = "The patch burns 64 stacks a second and slows mutants on it 30%"
+text = "SIMMER PLATE: the patch burns 64 stacks a second and slows mutants on it 30%"
 hp_patch = 16.0
 hp_slow = 0.3
 
@@ -33,7 +33,7 @@ description = "Runs hot the whole way."
 cost = 1200
 flow = 16.0
 hose_color = Color(1.0, 0.45, 0.2, 1)
-lane = "gusher"
+lane = "spool"
 
 [sub_resource type="Resource" id="Piece_nozzle"]
 script = ExtResource("2_piece")
@@ -43,7 +43,7 @@ slot = "nozzle"
 description = "Leaves a mark where it points."
 cost = 1200
 art = "part_nozzle_fan"
-lane = "bloom"
+lane = "fan"
 
 [sub_resource type="Resource" id="Piece_chassis"]
 script = ExtResource("2_piece")
@@ -53,7 +53,7 @@ slot = "chassis"
 description = "Keeps the tanks off the counter."
 cost = 1200
 art = "part_chassis_twin"
-lane = "rack"
+lane = "saddle"
 
 [sub_resource type="Resource" id="Piece_pump"]
 script = ExtResource("2_piece")
@@ -63,7 +63,7 @@ slot = "pump"
 description = "Nobody has emptied it."
 cost = 1200
 art = "part_pump_bilge"
-lane = "booster"
+lane = "siphon"
 
 [sub_resource type="Resource" id="Piece_igniter"]
 script = ExtResource("2_piece")
@@ -74,7 +74,7 @@ description = "Always on. Always."
 cost = 1200
 burn_pct = 0.2
 art = "part_igniter_flare"
-lane = "stoker"
+lane = "smoulder"
 
 [sub_resource type="Resource" id="Piece_filter"]
 script = ExtResource("2_piece")
@@ -95,11 +95,12 @@ slot = "shroud"
 description = "Wipe-clean, in theory."
 cost = 1200
 art = "part_shroud_radiator"
-lane = "vent"
+lane = "insulated"
 
 [resource]
 script = ExtResource("3_set")
 id = "hot_plate"
+build = "Furnace"
 display_name = "Hot Plate"
 color = Color(1.0, 0.45, 0.2, 1)
 drops_at = "smelter_pits"

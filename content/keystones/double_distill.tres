@@ -5,13 +5,14 @@
 [resource]
 script = ExtResource("1_7w8yv")
 id = "double_distill"
-slot = "filter"
+slot = "igniter"
 display_name = "Double Distill"
-rule = "Every stack hits x2.0: a multiplier, over every stat and cap"
-cost_text = "Each unit costs 1.25 fuel and makes 15% more heat"
-feeds = PackedStringArray("Lancer", "Furnace")
-art = "part_filter_centrifuge"
-stat_1 = "heat_pct"
-amount_1 = 0.15
-stack_mult = 2.0
-unit_cost = 1.25
+rule = "Firing a tank for up to 1.0 s charges a handoff: swapping empowers the new tank up to +85% damage for 2.8 s"
+cost_text = "Staying on one tank past 5 s trims damage by 20% until you swap"
+feeds = PackedStringArray("Juggler")
+art = "part_igniter_flare"
+cb_distill = 0.85
+cb_prime_need = 1.0
+cb_distill_s = 2.8
+cb_stall = 0.2
+cb_stall_after = 5.0

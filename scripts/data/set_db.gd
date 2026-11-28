@@ -58,6 +58,8 @@ static func fx_text(kind: String) -> String:
 	if d.is_empty():
 		return ""
 	var ch := float(Balance.T5FX_KIND_CHANCE.get(kind, Balance.T5FX_CHANCE)) * Balance.SET_FIVE_SCALE * 100.0
+	if d.has("always"):
+		return "Five pieces: %s. Each T5 piece of the five adds %s%% of its strength: %s." % [String(Balance.T5FX_NAMES.get(kind, kind)), _n(ch, 1), String(d["always"])]
 	var out := "Five pieces: %s. Each T5 piece of the five adds %s%%. " % [String(Balance.T5FX_NAMES.get(kind, kind)), _n(ch, 1)]
 	var when := ""
 	match String(d.get("when", "")):
@@ -71,6 +73,8 @@ static func fx_text(kind: String) -> String:
 			when = "Within %s s of a swap, a" % _n(Balance.T5FX_SWAP_WINDOW, 1)
 		"round":
 			when = "For %s s after the threat level rises, a" % _n(Balance.T5FX_ROUND_WINDOW, 1)
+		"streak":
+			when = "At a kill streak of %d or more, a" % roundi(Balance.T5FX_STREAK)
 		_:
 			when = "A"
 	var whom := ""

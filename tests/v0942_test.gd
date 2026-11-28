@@ -114,8 +114,8 @@ func _table() -> void:
 		texts[String(R[id]["text"])] = true
 	check(texts.size() == 49, "no two exotics say the same thing")
 	check(R["exo_rad_line_3"]["mechanics"].has("x_halflife") and not R["exo_rad_line_3"]["mechanics"].has("x_half"), "Half-Life is rebuilt: Rad Syrup burns longer and ages faster")
-	check(float(R["exo_ion_chassis_3"]["mechanics"].get("x_parallel_own", 0.0)) > 0.0, "Parallel Circuit works on Ion Gel itself now")
-	check(R["exo_thermite_line_3"]["mechanics"].has("x_smelt") and R["exo_thermite_line_3"]["mechanics"].has("x_wound"), "Smelter is rebuilt around the armor it breaks")
+	check(float(R["exo_ion_chassis_3"]["mechanics"].get("rx_parallel", 0.0)) > 0.0, "Parallel Circuit supercharges Ion Gel volleys from reaction pops")
+	check(R["exo_thermite_line_3"]["mechanics"].has("rx_smelt_fuel") and R["exo_thermite_line_3"]["mechanics"].has("rx_smelt_shred"), "Smelter refunds fuel and shreds armor on Thermite pair pops")
 	check(String(R["exo_fryer_igniter_3"]["text"]).contains("The longer a mutant has been in the oil"), "Battered builds with time in the oil (it used to need a second fuel's stacks)")
 	check(String(R["exo_fryer_filter_2"]["text"]).contains("from every fuel"), "Tenderise works for every fuel, Fryer Oil too")
 	check(float(R["exo_lard_igniter_3"]["mechanics"]["x_bomb_share"]) <= 0.1, "Grease Bomb, the lab's strongest, is cut down")

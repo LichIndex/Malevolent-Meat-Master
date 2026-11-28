@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="KeystoneDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/content/keystone_def.gd" id="1_shf01"]
+
+[resource]
+script = ExtResource("1_shf01")
+id = "short_fuse"
+slot = "igniter"
+display_name = "Short Fuse"
+rule = "The moment a mutant falls under 50% health, it blasts 25% of its max pools onto everything within blast reach (and triggers a half-strength Blastwave)"
+cost_text = "Takes the igniter slot: no Smoulder burn extension"
+feeds = PackedStringArray("Brawler")
+art = "part_igniter_spark"
+boom_half = 0.25

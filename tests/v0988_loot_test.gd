@@ -361,8 +361,8 @@ func _bill() -> void:
 		per["plc"] += int(RecipeDB.SET_STEP[t][1])
 	check(top == 5 and int(bill["tro_rust_flats"][0]) == 5 * per["tro"] and int(bill["plc_rust_flats"][0]) == 5 * per["plc"],
 		"a new truck's Oven Mitts build asks %d Colossus Rivets and %d Baron's Rivets for its five pieces" % [5 * per["tro"], 5 * per["plc"]])
-	check(int(bill["tro@health"][0]) == 5 and int(bill["plc@health"][0]) == 15 and int(bill[RecipeDB.RARE][0]) == 1 and String(bill["tro@health"][1]).contains("Feeding Frenzy"),
-		"and for the Feeding Frenzy keystone 5 Health trophies, 15 Health place materials and 1 %s" % RecipeDB.RARE_NAME)
+	check(int(bill["tro@health"][0]) == 5 and int(bill["plc@health"][0]) == 15 and int(bill[RecipeDB.RARE][0]) == 1 and String(bill["tro@health"][1]).contains("Point-Blank"),
+		"and for the Point-Blank keystone 5 Health trophies, 15 Health place materials and 1 %s" % RecipeDB.RARE_NAME)
 	var needs: Array = G.ad_needs(ad)
 	var ids := needs.map(func(n): return String(n["id"]))
 	check(needs.size() == bill.size() and ids.has("plc_rust_flats") and float(needs[0]["runs"]) >= float(needs[needs.size() - 1]["runs"]), "with nothing in the truck it lacks all of it, the scarcest first (%s)" % String(needs[0]["name"]))
@@ -522,7 +522,7 @@ func _rest() -> void:
 		"the four themes toughen at about the same rate (health %.1f%%, armor %.1f%%, shield %.1f%%, balanced %.1f%% a level)" % [float(mean["health"]) * 100.0, float(mean["armor"]) * 100.0, float(mean["shield"]) * 100.0, float(mean["balanced"]) * 100.0])
 	var hg: Dictionary = WorldDB.DESTINATIONS["sewer_delta"]["growth"]
 	check(float(hg["health"]) > float(hg["armor"]) and float(hg["health"]) > float(hg["shield"]) and is_equal_approx(float(hg["health"]), 1.24), "and each keeps its lean (Sewer Delta: health x1.24)")
-	check(Balance.FLASH_SPLASH == 1 and String(SetDB.SETS["grease"]["bonus"][4]["text"] if SetDB.SETS["grease"]["bonus"].has(4) else SetDB.SETS["grease"]["bonus"]["4"]["text"]).contains("kills explode") , "Grease Fire's splash goes off on any kill, a flash kill too")
+	check(Balance.FLASH_SPLASH == 1 and String(SetDB.SETS["grease"]["bonus"][4]["text"] if SetDB.SETS["grease"]["bonus"].has(4) else SetDB.SETS["grease"]["bonus"]["4"]["text"]).contains("blasts"), "Grease Fire's splash goes off on any kill, a flash kill too")
 
 	# an old save's first load: the 8-Ball builds, and a note says what changed
 	G.new_game()

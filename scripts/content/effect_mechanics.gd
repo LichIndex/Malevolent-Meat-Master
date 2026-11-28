@@ -155,12 +155,150 @@ const MECHANICS := {
 	"fz_shatter": {"label": "Shatter", "desc": "Walk-In Freezer: a frozen mutant that dies bursts for this share of its health onto mutants nearby (0-1)."},
 	"fz_radius": {"label": "Shatter size", "desc": "Shatter radius in pixels."},
 	"fz_kill": {"label": "Shatter break", "desc": "A frozen mutant under this share of its health breaks at once (0-1; never a boss)."},
+	# --- Archetype overhaul: Volume, Burst, Range, State, Crowd, Target, and Two-fuel kits ---
+	"pour_fuel": {"label": "Pours", "desc": "The longer the trigger is held, the less fuel each unit costs, down to 1 - pour_fuel after pour_s seconds."},
+	"pour_s": {"label": "Pour ramp", "desc": "Seconds of held fire to reach the full fuel saving.", "needs": "pour_fuel"},
+	"clings": {"label": "Clings", "desc": "A mutant's last stack of this fuel never runs out while it lives."},
+	"cling_more": {"label": "Clings deeper", "desc": "A mutant already alight takes this many extra stacks per unit landed.", "needs": "clings"},
+	"br_eats_soft": {"label": "Eats plate", "desc": "Any shelled mutant this fuel burns takes this much more damage from every fuel for the rest of its life."},
+	"chg": {"label": "Capacitor charge", "desc": "Idle time with mutants on the field charges the gun up to +chg damage at full charge."},
+	"chg_fill": {"label": "Charge fill", "desc": "Seconds not firing to reach a full charge.", "needs": "chg"},
+	"chg_spend": {"label": "Charge duration", "desc": "Seconds of firing a full charge lasts."},
+	"chg_regen": {"label": "Idle charge regen", "desc": "Tanks refill this much faster while you aren't firing."},
+	"chg_kill": {"label": "Kill charge", "desc": "Each kill restores this share of a full charge."},
+	"cap_gate": {"label": "Capacitor gate", "desc": "Fires only from a full charge, fires until spent, and doubles the charge bonus."},
+	"go_up": {"label": "Volatile", "desc": "Beside its stacks, this share of a unit's whole burn also lands at once."},
+	"opener": {"label": "First round", "desc": "After opener_s seconds not firing, the next this-many units cost no fuel."},
+	"opener_s": {"label": "Opener pause", "desc": "Seconds not firing to re-arm First Round.", "needs": "opener"},
+	"front": {"label": "Snap burst", "desc": "Volleys in the first front_s seconds of a burst hit this much harder."},
+	"front_s": {"label": "Snap window", "desc": "Seconds at the start of a burst that get the front bonus.", "needs": "front"},
+	"flash_x": {"label": "Flash multiplier", "desc": "Damage that lands at once (Flashpoint and Hooch's volatile share) hits this much harder."},
+	"fl_flashburn": {"label": "Flashburn", "desc": "After pausing fl_pause_need seconds, your volatile/Flashpoint burst hits this much harder for fl_burst_s seconds."},
+	"fl_pause_need": {"label": "Flashburn pause", "desc": "Seconds of pause required to arm Flashburn.", "needs": "fl_flashburn"},
+	"fl_burst_s": {"label": "Flashburn window", "desc": "Seconds the Flashburn bonus lasts.", "needs": "fl_flashburn"},
+	"frenzy": {"label": "Frenzy flow", "desc": "Each point of kill streak adds this share of extra flow."},
+	"frenzy_cap": {"label": "Frenzy cap", "desc": "The most extra flow the kill streak can add."},
+	"frenzy_free": {"label": "Free frenzy flow", "desc": "Share of the streak's added flow that costs no fuel.", "needs": "frenzy"},
+	"streak_leak": {"label": "Streak leak", "desc": "Share of the kill streak that bleeds away per second."},
+	"streak_cool": {"label": "Cool streak", "desc": "At or above this kill streak, firing makes no heat."},
+	"streak_x": {"label": "Double tally", "desc": "Kills add this much more to the kill streak (1 = x2)."},
+	"fr_rush": {"label": "Bloodlust", "desc": "While your kill streak is at least fr_rush_min, stacks deal this much more damage."},
+	"fr_rush_min": {"label": "Bloodlust threshold", "desc": "Kill streak required for Bloodlust.", "needs": "fr_rush"},
+	"hot_fuel": {"label": "Stoked feed", "desc": "The hotter the gun, the less fuel a unit costs: this share less at full heat."},
+	"drip": {"label": "Drip tray", "desc": "Every this-many stacks landed on your deep target refund drip_fuel units."},
+	"drip_fuel": {"label": "Drip refund", "desc": "Fuel refunded each time Drip Tray triggers.", "needs": "drip"},
+	"drip_cap": {"label": "Drip ceiling", "desc": "Maximum share of a volley's spent fuel Drip Tray can refund.", "needs": "drip"},
+	"dig_in": {"label": "Dig in", "desc": "Staying on your deepest-stacked mutant ramps up to this many extra stacks per unit over dig_in_s seconds."},
+	"dig_in_s": {"label": "Dig-in time", "desc": "Seconds on one target to reach full Dig In.", "needs": "dig_in"},
+	"grip": {"label": "Dead Man's Grip", "desc": "Once firing, the trigger stays locked until dry or 100% heat, adding this many extra stacks per unit per second held."},
+	"grip_cap": {"label": "Grip cap", "desc": "Maximum extra stacks per unit from Dead Man's Grip.", "needs": "grip"},
+	"anvil_top": {"label": "Anvil", "desc": "Every 10th unit lands this many extra stacks on the mutant carrying the most."},
+	"fixated_own": {"label": "Focused multiplier", "desc": "Fixated multiplies stack damage on its own instead of pooling with additive bonuses.", "needs": "fixated"},
+	"fresh_fuel": {"label": "Fresh ground", "desc": "Each unlit mutant you set alight refunds this many fuel units."},
+	"heads": {"label": "Head count", "desc": "Each burning elite counts as this many burning mutants."},
+	"heads_boss": {"label": "Boss head count", "desc": "A burning boss counts as this many burning mutants.", "needs": "heads"},
+	"dead_count": {"label": "The dead count", "desc": "A mutant that dies burning keeps counting as alight for this many seconds."},
+	"mist": {"label": "Hanging mist", "desc": "Sprayed fire hangs for mist_s seconds; unlit mutants walking in catch with this many stacks."},
+	"mist_s": {"label": "Mist life", "desc": "Seconds the mist hangs in the air.", "needs": "mist"},
+	"kindling": {"label": "Kindling", "desc": "A mutant catching fire for the first time takes this many extra stacks."},
+	"crowd": {"label": "Crowd-pleaser", "desc": "When your last volley hit at least crowd_n mutants, the next hits this much harder."},
+	"crowd_n": {"label": "Crowd size", "desc": "Mutants hit to trigger Crowd-Pleaser.", "needs": "crowd"},
+	"elite_fuel": {"label": "Big game", "desc": "A volley that hits an elite or boss refunds this share of its fuel."},
+	"trophy": {"label": "Trophy rack", "desc": "Each elite or boss killed this run adds this much damage, up to trophy_cap."},
+	"trophy_cap": {"label": "Trophy cap", "desc": "Maximum bonus from Trophy Rack.", "needs": "trophy"},
+	"age_oldest": {"label": "Marinade", "desc": "Every stack of an aging fuel on a mutant burns as old as its oldest stack."},
+	"ripe": {"label": "Ripe", "desc": "Once a mutant's oldest stack has burned for ripe_s seconds, that fuel hits this much harder."},
+	"ripe_s": {"label": "Ripening time", "desc": "Seconds before Ripe switches on.", "needs": "ripe"},
+	"pk_fuel": {"label": "Shared fuel", "desc": "Each stack Potluck shares onto another mutant refunds this much fuel."},
+	"pk_share": {"label": "Potluck share", "desc": "Each second, every burning mutant copies this share of its unshared stacks onto pk_share_n nearby mutants."},
+	"pk_share_r": {"label": "Potluck share reach", "desc": "Reach in pixels for Potluck stack sharing."},
+	"pk_share_n": {"label": "Potluck share targets", "desc": "Nearest mutants each burning mutant shares stacks with."},
+	"carrier": {"label": "Carrier", "desc": "Volleys also copy this share of their stacks onto the carrier_n nearest mutants within carrier_r px."},
+	"carrier_n": {"label": "Carrier targets", "desc": "Nearby mutants hit by Carrier.", "needs": "carrier"},
+	"carrier_r": {"label": "Carrier reach", "desc": "Reach in pixels for Carrier.", "needs": "carrier"},
+	"weakest": {"label": "Weakest link", "desc": "The mutant in the cone with the least pools left takes this much more damage."},
+	"boom_hp": {"label": "Corpse blast", "desc": "A mutant that dies blasts this share of its max pools across boom_r px."},
+	"boom_r": {"label": "Blast reach", "desc": "Radius in pixels for Detonator blasts."},
+	"boom_half": {"label": "Short fuse", "desc": "When a mutant first falls under half health, it blasts this share of its max pools across boom_r px."},
+	"close_fuel": {"label": "In the pocket", "desc": "With a mutant within brawl_r px of the muzzle, volleys refund this share of their fuel."},
+	"brawl": {"label": "Toe to toe", "desc": "Each second a mutant stands within brawl_r px adds this much damage (up to brawl_cap); drains twice as fast when clear."},
+	"brawl_cap": {"label": "Brawl cap", "desc": "Maximum bonus from Toe to Toe.", "needs": "brawl"},
+	"brawl_r": {"label": "Brawl range", "desc": "Distance from the muzzle for Brawler bonuses."},
+	"bw_slugger": {"label": "Slugger", "desc": "Volleys on mutants within bw_slugger_r px hit this much harder and stagger non-bosses."},
+	"bw_slugger_r": {"label": "Slugger reach", "desc": "Close-range reach for Slugger.", "needs": "bw_slugger"},
+	"bw_slugger_stun": {"label": "Slugger stagger", "desc": "Stun seconds applied by Slugger (every 3 s per mutant).", "needs": "bw_slugger"},
+	"wd_chill_fuel": {"label": "Cryo tap", "desc": "Volleys hitting chilled, slowed or stunned mutants refund this share of their fuel."},
+	"wd_freeze_fuel": {"label": "Freeze siphon", "desc": "Freezing a mutant at max chill refunds this much fuel (every 4 s per mutant)."},
+	"wd_chill_mult": {"label": "Deep freeze", "desc": "Frozen or max-chilled mutants take this much more burn damage."},
+	"wd_chill_bite": {"label": "Brittle shells", "desc": "Minimum shell multiplier on frozen or max-chilled mutants."},
+	"br_can": {"label": "Can Opener", "desc": "Each tank bites both shields and armor at its best shell multiplier (health unchanged)."},
+	"br_shell_fuel": {"label": "Shell siphon", "desc": "Volleys hitting a shelled mutant refund this share of their fuel."},
+	"br_forge_s": {"label": "Slag feed window", "desc": "Breaking a shell (or taking a boss shell under 50%) grants cheaper fire for this many seconds."},
+	"br_forge_max": {"label": "Slag feed max", "desc": "Maximum banked seconds of Slag Feed.", "needs": "br_forge_s"},
+	"br_forge_fuel": {"label": "Slag feed refund", "desc": "Share of volley fuel refunded during Slag Feed.", "needs": "br_forge_s"},
+	"br_break_fuel": {"label": "Break refill", "desc": "Fuel refunded when a shell breaks (x3 on elites and bosses)."},
+	"br_burst": {"label": "Shell burst", "desc": "A broken shell blasts this multiple of its max pool onto the mutant and everything within br_radius px."},
+	"br_radius": {"label": "Shell burst reach", "desc": "Radius in pixels of Nutcracker shell bursts.", "needs": "br_burst"},
+	"br_chain": {"label": "Crack chain", "desc": "Shells broken by a shell burst also burst in turn."},
+	"br_half": {"label": "Half-crack", "desc": "Crossing 50% of a shell pool triggers an immediate half-strength shell burst."},
+	"br_shrapnel": {"label": "Shrapnel", "desc": "Breaking a shell hurls this many stacks onto the br_shrapnel_n nearest mutants within br_shrapnel_r px."},
+	"br_shrapnel_n": {"label": "Shrapnel targets", "desc": "Mutants hit by Shrapnel.", "needs": "br_shrapnel"},
+	"br_shrapnel_r": {"label": "Shrapnel reach", "desc": "Reach in pixels for Shrapnel.", "needs": "br_shrapnel"},
+	"br_sunder": {"label": "Sunder", "desc": "Mutants with a shield or armor still up take this much more damage."},
+	"rx_pop_fuel": {"label": "Exothermic fuel", "desc": "Each two-fuel reaction pop refunds this much fuel (up to rx_pop_fuel_cap/s)."},
+	"rx_pop_fuel_cap": {"label": "Exothermic fuel cap", "desc": "Maximum fuel refunded per second by reaction pops.", "needs": "rx_pop_fuel"},
+	"rx_pop_cool": {"label": "Endothermic vent", "desc": "Each two-fuel reaction pop sheds this share of the heat cap (up to rx_pop_cool_cap/s)."},
+	"rx_pop_cool_cap": {"label": "Endothermic cap", "desc": "Maximum heat share shed per second by reaction pops.", "needs": "rx_pop_cool"},
+	"rx_pop_mult": {"label": "Reaction pop power", "desc": "Two-fuel reaction pops deal this much more damage."},
+	"rx_cd": {"label": "Reaction cadence", "desc": "Multiplies the per-mutant wait between two-fuel reactions."},
+	"rx_pair_cd": {"label": "Per-pair cooldowns", "desc": "Each ordered fuel pair tracks its own reaction wait on a mutant."},
+	"rx_chain": {"label": "Chain reaction", "desc": "Each reaction pop jumps onto this many nearby burning mutants."},
+	"rx_chain_r": {"label": "Chain reaction reach", "desc": "Reach in pixels for Chain Reaction.", "needs": "rx_chain"},
+	"rx_rebound": {"label": "Lone rebound", "desc": "When Chain Reaction finds no burning neighbours, it rebounds at half power onto the target."},
+	"rx_chamber_pop": {"label": "Reaction Chamber", "desc": "For rx_chamber_s seconds after a tank swap, reaction pops hit this much harder."},
+	"rx_chamber_cd": {"label": "Chamber cadence", "desc": "Reaction wait multiplier during Reaction Chamber's post-swap window.", "needs": "rx_chamber_pop"},
+	"rx_chamber_s": {"label": "Chamber window", "desc": "Seconds after a swap that Reaction Chamber stays open.", "needs": "rx_chamber_pop"},
+	"rx_catalytic": {"label": "Catalytic spark", "desc": "Two-fuel reaction pops deal this much more damage."},
+	"rx_mix_hit": {"label": "Alchemist", "desc": "Mutants burning with two or more fuels take this much more damage."},
+	"rx_gat_cd": {"label": "Rotary reaction beat", "desc": "Minimum seconds between Gatling Drum reactions on one mutant."},
+	"cb_fast_swap": {"label": "Quick draw", "desc": "Reduces tank swap time by this share (1.0 = instant swap)."},
+	"cb_swap_free": {"label": "Fresh mag", "desc": "For cb_swap_free_s seconds after a swap, volleys refund this share of their fuel."},
+	"cb_swap_free_s": {"label": "Fresh mag window", "desc": "Seconds after a swap that Fresh Mag holds.", "needs": "cb_swap_free"},
+	"cb_swap_cool": {"label": "Cool handoff", "desc": "Share of volley heat shed during Fresh Mag's post-swap window."},
+	"cb_mark_pow": {"label": "Deep mark", "desc": "Two-fuel reaction marks are this much stronger."},
+	"cb_mark_dur": {"label": "Long mark", "desc": "Two-fuel reaction marks last this much longer."},
+	"cb_primer": {"label": "Heavy primer", "desc": "Marks scale up to this much stronger with the burning fuel's stacks (full at cb_primer_n stacks)."},
+	"cb_primer_n": {"label": "Primer stacks", "desc": "Stacks of the burning fuel for full Heavy Primer bonus.", "needs": "cb_primer"},
+	"cb_mark_spread": {"label": " Splashed mark", "desc": "Applying a two-fuel mark spreads it at 75% strength across this radius in pixels."},
+	"cb_distill": {"label": "Double Distill", "desc": "Firing for cb_prime_need seconds before a swap empowers the next tank by up to this much for cb_distill_s seconds."},
+	"cb_prime_need": {"label": "Distill prime", "desc": "Seconds of firing needed to fully charge Double Distill.", "needs": "cb_distill"},
+	"cb_distill_s": {"label": "Distill window", "desc": "Seconds after swapping that Double Distill boosts the new tank.", "needs": "cb_distill"},
+	"cb_stall": {"label": "Stale barrel", "desc": "Staying on one tank longer than cb_stall_after seconds trims damage by this share.", "needs": "cb_distill"},
+	"cb_stall_after": {"label": "Stale threshold", "desc": "Seconds on one tank before Stale Barrel sets in.", "needs": "cb_distill"},
+	"cb_follow": {"label": "Follow-through", "desc": "Marked mutants take this much more damage, and off-fuel hits extend the mark."},
+	"cb_follow_ext": {"label": "Mark extension", "desc": "Seconds added to an active mark by each off-fuel volley.", "needs": "cb_follow"},
+	"cb_primed": {"label": "Primed", "desc": "For cb_primed_s seconds after swapping or pausing 1.5 s, volleys hit this much harder."},
+	"cb_primed_s": {"label": "Primed window", "desc": "Seconds the Primed bonus lasts.", "needs": "cb_primed"},
+	"gt_heat_share": {"label": "Rotary heat share", "desc": "Heat multiplier on each extra tank fired simultaneously by Gatling Drum."},
+	"gt_cost_share": {"label": "Rotary fuel share", "desc": "Fuel cost multiplier on each extra tank fired simultaneously by Gatling Drum."},
+	"gt_spin_fuel": {"label": "Rotary spin-up", "desc": "Holding fire cuts fuel cost across all barrels by up to this share over gt_spin_s seconds."},
+	"gt_spin_s": {"label": "Spin-up time", "desc": "Seconds of held fire for full rotary spin-up."},
+	"gt_barrel_mult": {"label": "Crossfire", "desc": "Each extra fuel burning on a mutant past the first adds this much damage."},
+	"gt_spin_mult": {"label": "Full spin", "desc": "Holding Gatling Drum fire ramps up to this much extra damage over gt_spin_s seconds."},
 }
 
-## v0.9.70: mechanics that work in a fight and that nothing in the game gives (kept on purpose, survey four0970):
+## v0.9.70: mechanics that work in a fight and that nothing in the game gives (kept on purpose):
 ## a part, set, keystone or exotic may be given one again at any time. tests/v0970_test.gd holds the list true.
-const UNUSED := ["pool_floor", "kill_refill", "hit_vent", "burning_man", "hot_bonus", "leftovers", "leftovers_cd", "swap_mix", "molotov",
-	"inactive_regen", "fixated_set", "mix_bonus", "hit_burst"]
+const UNUSED := [
+	"pool_floor", "kill_refill", "hit_vent", "burning_man", "hot_bonus", "leftovers", "leftovers_cd", "swap_mix", "molotov",
+	"inactive_regen", "fixated_set", "mix_bonus", "hit_burst",
+	"swap_bonus", "primer_units", "unit_cost", "kill_cuts", "battered", "age_speed", "critical_mass",
+	"fan_bonus", "flash_bonus", "pierce", "outside_bonus", "simmer", "quick_draw", "swap_flow", "still_hot", "still_hot_share",
+	"pent_set", "stack_mult", "idle_regen", "fried",
+	"tk_pop", "tk_pair", "tk_cd", "tk_chain", "tk_chain_reach",
+	"om_heal", "om_wind", "wh_mats", "wh_hoard", "wh_tail", "lc_meat", "lc_window", "lc_noheat", "lc_encore",
+	"pk_pass", "pk_touch", "pk_zero", "pk_zero_reach", "nc_drop", "nc_burst", "nc_radius", "nc_chain",
+]
 
 @export_group("Mechanics (0 = off)")
 ## When a burning mutant dies, its burn jumps to this many nearby mutants.
@@ -224,9 +362,9 @@ const UNUSED := ["pool_floor", "kill_refill", "hit_vent", "burning_man", "hot_bo
 @export_range(0.0, 100.0, 5.0) var hit_vent: float = 0.0
 @export_range(0, 50) var burning_man: int = 0
 @export_range(0.0, 2.0, 0.05) var age_speed: float = 0.0
-@export_range(0.0, 2.0, 0.05) var elite_bonus: float = 0.0
+@export_range(0.0, 6.0, 0.05) var elite_bonus: float = 0.0
 @export_range(0, 200) var critical_mass: int = 0
-@export_range(0.0, 2.0, 0.05) var far_bonus: float = 0.0
+@export_range(0.0, 5.0, 0.05) var far_bonus: float = 0.0
 @export_range(0, 50) var deadeye: int = 0
 @export_range(0.0, 2.0, 0.05) var hot_bonus: float = 0.0
 @export var pressure_cooker: bool = false
@@ -260,7 +398,7 @@ const UNUSED := ["pool_floor", "kill_refill", "hit_vent", "burning_man", "hot_bo
 @export_range(20.0, 250.0, 5.0) var explode_pct_radius: float = 80.0
 @export_range(0.0, 4.0, 0.25) var lock_mult: float = 0.0
 @export_range(0.0, 4.0, 0.05) var stack_mult: float = 0.0
-@export_range(0.0, 2.0, 0.05) var heat_damage: float = 0.0
+@export_range(0.0, 8.0, 0.05) var heat_damage: float = 0.0
 @export_range(0.0, 1.0, 0.05) var mix_bonus: float = 0.0
 @export_range(0, 10) var hit_burst: int = 0
 @export_range(0, 40) var deadeye_pause: int = 0
@@ -324,6 +462,137 @@ const UNUSED := ["pool_floor", "kill_refill", "hit_vent", "burning_man", "hot_bo
 @export_range(0.0, 400.0, 0.01) var fz_radius: float = 0.0
 @export_range(0.0, 1.0, 0.01) var fz_kill: float = 0.0
 
+@export_group("Archetype kits (0 = off)")
+@export_range(0.0, 0.9, 0.05) var pour_fuel: float = 0.0
+@export_range(0.2, 10.0, 0.1) var pour_s: float = 4.0
+@export_range(0.0, 1.0, 1.0) var clings: float = 0.0
+@export_range(0.0, 3.0, 0.1) var cling_more: float = 0.0
+@export_range(0.0, 3.0, 0.05) var br_eats_soft: float = 0.0
+@export_range(0.0, 6.0, 0.1) var chg: float = 0.0
+@export_range(0.2, 10.0, 0.1) var chg_fill: float = 4.0
+@export_range(0.0, 12.0, 0.1) var chg_spend: float = 0.0
+@export_range(0.0, 4.0, 0.1) var chg_regen: float = 0.0
+@export_range(0.0, 1.0, 0.05) var chg_kill: float = 0.0
+@export_range(0.0, 2.0, 0.1) var cap_gate: float = 0.0
+@export_range(0.0, 2.0, 0.05) var go_up: float = 0.0
+@export_range(0.0, 400.0, 5.0) var opener: float = 0.0
+@export_range(0.2, 10.0, 0.1) var opener_s: float = 1.0
+@export_range(0.0, 3.0, 0.05) var front: float = 0.0
+@export_range(0.1, 5.0, 0.1) var front_s: float = 1.0
+@export_range(0.0, 3.0, 0.05) var flash_x: float = 0.0
+@export_range(0.0, 3.0, 0.05) var fl_flashburn: float = 0.0
+@export_range(0.1, 5.0, 0.05) var fl_pause_need: float = 0.9
+@export_range(0.1, 5.0, 0.05) var fl_burst_s: float = 1.05
+@export_range(0.0, 0.2, 0.005) var frenzy: float = 0.0
+@export_range(0.0, 4.0, 0.05) var frenzy_cap: float = 0.0
+@export_range(0.0, 1.0, 0.05) var frenzy_free: float = 0.0
+@export_range(0.0, 0.5, 0.01) var streak_leak: float = 0.0
+@export_range(0.0, 100.0, 1.0) var streak_cool: float = 0.0
+@export_range(0.0, 3.0, 0.1) var streak_x: float = 0.0
+@export_range(0.0, 2.0, 0.05) var fr_rush: float = 0.0
+@export_range(1.0, 50.0, 1.0) var fr_rush_min: float = 10.0
+@export_range(0.0, 0.95, 0.05) var hot_fuel: float = 0.0
+@export_range(0.0, 1000.0, 10.0) var drip: float = 0.0
+@export_range(0.0, 100.0, 1.0) var drip_fuel: float = 1.0
+@export_range(0.0, 1.0, 0.05) var drip_cap: float = 0.0
+@export_range(0.0, 5.0, 0.05) var dig_in: float = 0.0
+@export_range(0.5, 12.0, 0.5) var dig_in_s: float = 3.0
+@export_range(0.0, 2.0, 0.05) var grip: float = 0.0
+@export_range(0.0, 5.0, 0.05) var grip_cap: float = 1.0
+@export_range(0, 60) var anvil_top: int = 0
+@export_range(0.0, 1.0, 1.0) var fixated_own: float = 0.0
+@export_range(0.0, 200.0, 1.0) var fresh_fuel: float = 0.0
+@export_range(0, 20) var heads: int = 0
+@export_range(0, 40) var heads_boss: int = 10
+@export_range(0.0, 20.0, 0.5) var dead_count: float = 0.0
+@export_range(0, 40) var mist: int = 0
+@export_range(0.2, 10.0, 0.1) var mist_s: float = 2.0
+@export_range(0, 60) var kindling: int = 0
+@export_range(0.0, 3.0, 0.05) var crowd: float = 0.0
+@export_range(1, 20) var crowd_n: int = 5
+@export_range(0.0, 1.0, 0.05) var elite_fuel: float = 0.0
+@export_range(0.0, 0.1, 0.0005) var trophy: float = 0.0
+@export_range(0.0, 6.0, 0.1) var trophy_cap: float = 2.0
+@export_range(0.0, 1.0, 1.0) var age_oldest: float = 0.0
+@export_range(0.0, 4.0, 0.05) var ripe: float = 0.0
+@export_range(0.5, 15.0, 0.5) var ripe_s: float = 4.0
+@export_range(0.0, 5.0, 0.05) var pk_fuel: float = 0.0
+@export_range(0.0, 1.0, 0.01) var pk_share: float = 0.0
+@export_range(0.0, 400.0, 5.0) var pk_share_r: float = 0.0
+@export_range(0.0, 20.0, 1.0) var pk_share_n: float = 0.0
+@export_range(0.0, 2.0, 0.05) var carrier: float = 0.0
+@export_range(1.0, 12.0, 1.0) var carrier_n: float = 3.0
+@export_range(20.0, 300.0, 5.0) var carrier_r: float = 100.0
+@export_range(0.0, 5.0, 0.05) var weakest: float = 0.0
+@export_range(0.0, 2.0, 0.01) var boom_hp: float = 0.0
+@export_range(0.0, 400.0, 5.0) var boom_r: float = 0.0
+@export_range(0.0, 2.0, 0.01) var boom_half: float = 0.0
+@export_range(0.0, 1.0, 0.05) var close_fuel: float = 0.0
+@export_range(0.0, 1.0, 0.01) var brawl: float = 0.0
+@export_range(0.0, 5.0, 0.1) var brawl_cap: float = 1.5
+@export_range(0.0, 400.0, 10.0) var brawl_r: float = 0.0
+@export_range(0.0, 2.0, 0.05) var bw_slugger: float = 0.0
+@export_range(50.0, 400.0, 10.0) var bw_slugger_r: float = 220.0
+@export_range(0.0, 2.0, 0.05) var bw_slugger_stun: float = 0.25
+@export_range(0.0, 1.0, 0.05) var wd_chill_fuel: float = 0.0
+@export_range(0.0, 60.0, 1.0) var wd_freeze_fuel: float = 0.0
+@export_range(0.0, 3.0, 0.05) var wd_chill_mult: float = 0.0
+@export_range(0.0, 3.0, 0.05) var wd_chill_bite: float = 0.0
+@export_range(0.0, 3.0, 0.05) var br_can: float = 0.0
+@export_range(0.0, 1.0, 0.05) var br_shell_fuel: float = 0.0
+@export_range(0.0, 15.0, 0.5) var br_forge_s: float = 0.0
+@export_range(0.5, 20.0, 0.5) var br_forge_max: float = 8.0
+@export_range(0.0, 1.0, 0.05) var br_forge_fuel: float = 0.65
+@export_range(0.0, 100.0, 1.0) var br_break_fuel: float = 0.0
+@export_range(0.0, 5.0, 0.1) var br_burst: float = 0.0
+@export_range(20.0, 400.0, 5.0) var br_radius: float = 150.0
+@export_range(0.0, 1.0, 1.0) var br_chain: float = 0.0
+@export_range(0.0, 1.0, 0.05) var br_half: float = 0.0
+@export_range(0, 120) var br_shrapnel: int = 0
+@export_range(1, 16) var br_shrapnel_n: int = 4
+@export_range(50.0, 600.0, 10.0) var br_shrapnel_r: float = 400.0
+@export_range(0.0, 3.0, 0.05) var br_sunder: float = 0.0
+@export_range(0.0, 60.0, 1.0) var rx_pop_fuel: float = 0.0
+@export_range(1.0, 200.0, 1.0) var rx_pop_fuel_cap: float = 50.0
+@export_range(0.0, 0.5, 0.01) var rx_pop_cool: float = 0.0
+@export_range(0.01, 1.0, 0.01) var rx_pop_cool_cap: float = 0.12
+@export_range(0.0, 5.0, 0.05) var rx_pop_mult: float = 0.0
+@export_range(0.0, 2.0, 0.05) var rx_cd: float = 0.0
+@export_range(0.0, 1.0, 1.0) var rx_pair_cd: float = 0.0
+@export_range(0.0, 12.0, 1.0) var rx_chain: float = 0.0
+@export_range(40.0, 400.0, 5.0) var rx_chain_r: float = 195.0
+@export_range(0.0, 1.0, 1.0) var rx_rebound: float = 0.0
+@export_range(0.0, 5.0, 0.05) var rx_chamber_pop: float = 0.0
+@export_range(0.1, 2.0, 0.05) var rx_chamber_cd: float = 0.55
+@export_range(0.2, 10.0, 0.1) var rx_chamber_s: float = 2.5
+@export_range(0.0, 3.0, 0.05) var rx_catalytic: float = 0.0
+@export_range(0.0, 3.0, 0.05) var rx_mix_hit: float = 0.0
+@export_range(0.0, 5.0, 0.05) var rx_gat_cd: float = 0.0
+@export_range(0.0, 1.0, 0.05) var cb_fast_swap: float = 0.0
+@export_range(0.0, 1.0, 0.05) var cb_swap_free: float = 0.0
+@export_range(0.2, 10.0, 0.1) var cb_swap_free_s: float = 2.0
+@export_range(0.0, 1.0, 0.05) var cb_swap_cool: float = 0.0
+@export_range(0.0, 4.0, 0.05) var cb_mark_pow: float = 0.0
+@export_range(0.0, 3.0, 0.05) var cb_mark_dur: float = 0.0
+@export_range(0.0, 3.0, 0.05) var cb_primer: float = 0.0
+@export_range(5.0, 200.0, 5.0) var cb_primer_n: float = 50.0
+@export_range(0.0, 400.0, 5.0) var cb_mark_spread: float = 0.0
+@export_range(0.0, 3.0, 0.05) var cb_distill: float = 0.0
+@export_range(0.2, 6.0, 0.1) var cb_prime_need: float = 1.0
+@export_range(0.2, 10.0, 0.1) var cb_distill_s: float = 2.8
+@export_range(0.0, 0.8, 0.05) var cb_stall: float = 0.2
+@export_range(1.0, 15.0, 0.5) var cb_stall_after: float = 5.0
+@export_range(0.0, 2.0, 0.05) var cb_follow: float = 0.0
+@export_range(0.0, 2.0, 0.05) var cb_follow_ext: float = 0.25
+@export_range(0.0, 2.0, 0.05) var cb_primed: float = 0.0
+@export_range(0.2, 10.0, 0.1) var cb_primed_s: float = 2.5
+@export_range(0.0, 2.0, 0.05) var gt_heat_share: float = 0.0
+@export_range(0.0, 2.0, 0.05) var gt_cost_share: float = 0.0
+@export_range(0.0, 0.9, 0.05) var gt_spin_fuel: float = 0.0
+@export_range(0.0, 10.0, 0.1) var gt_spin_s: float = 0.0
+@export_range(0.0, 2.0, 0.05) var gt_barrel_mult: float = 0.0
+@export_range(0.0, 2.0, 0.05) var gt_spin_mult: float = 0.0
+
 ## v0.4 mechanics that are on when their value is non-zero, with the keys that ride along.
 const SIMPLE := {
 	"spool_max": ["spool_min", "spool_seconds"], "accum_bonus": ["accum_seconds"], "fire_regen": [], "free_unit": [],
@@ -334,12 +603,35 @@ const SIMPLE := {
 	"elite_bonus": [], "critical_mass": [], "far_bonus": [], "deadeye": [], "hot_bonus": [], "pressure_cooker": [],
 	"leftovers": [], "outside_bonus": [], "simmer": [], "swap_mix": [], "molotov": [], "quick_draw": [], "swap_flow": [],
 	"still_hot": [], "inactive_regen": [], "age_bonus": ["age_cap"], "fried": [],
-	"fixated": ["fixated_cap"], "fixated_set": ["fixated_cap"], "anvil": [], "pent_up": ["pent_cap"], "pent_set": ["pent_cap"],
-	"backfire": [], "backfire_secs": [], "cloud_boss": [], "explode_big": [], "chill_bite": [], "pent_boss": [], "marked": [], "overkill": [], "explode_pct": ["explode_pct_radius"], "lock_mult": [], "heat_damage": [], "stack_mult": [], 
+	"fixated": ["fixated_cap"], "fixated_set": ["fixated_cap"], "fixated_own": [], "anvil": [], "anvil_top": [],
+	"pent_up": ["pent_cap"], "pent_set": ["pent_cap"],
+	"backfire": [], "backfire_secs": [], "cloud_boss": [], "explode_big": [], "chill_bite": [], "pent_boss": [], "marked": [], "overkill": [], "explode_pct": ["explode_pct_radius"], "lock_mult": [], "heat_damage": [], "stack_mult": [],
 	"fan_bonus": [], "flash_bonus": [], "flash_close": [], "gatling_mult": [], "streak_per": ["streak_cap"], "pierce": [],
 	"mix_bonus": [], "hit_burst": [], "deadeye_pause": [], "chain_bonus": [], "chain_self": [], "idle_regen": [], "dregs": [], "leftovers_cd": [], "slowed_bonus": [], "still_hot_share": [],
 	# v0.9.39
 	"tk_pop": [], "tk_pair": [], "tk_cd": [], "tk_chain": [], "tk_chain_reach": [], "hp_patch": [], "hp_radius": [], "hp_seconds": [], "hp_slow": [], "hp_join": [], "om_heal": [], "om_cooked": [], "om_cooked_cd": [], "om_boss": [], "om_wind": [], "wh_mats": [], "wh_hoard": [], "wh_tail": [], "lc_meat": [], "lc_window": [], "lc_noheat": [], "lc_encore": [], "pk_pass": [], "pk_touch": [], "pk_zero": [], "pk_zero_reach": [], "nc_drop": [], "nc_burst": [], "nc_radius": [], "nc_chain": [], "fz_chill": [], "fz_cap": [], "fz_freeze": [], "fz_freeze_cd": [], "fz_shatter": [], "fz_radius": [], "fz_kill": [],
+	# Archetype kits
+	"pour_fuel": ["pour_s"], "clings": [], "cling_more": [], "br_eats_soft": [],
+	"chg": ["chg_fill"], "chg_spend": [], "chg_regen": [], "chg_kill": [], "cap_gate": [],
+	"go_up": [], "opener": ["opener_s"], "front": ["front_s"], "flash_x": [], "fl_flashburn": ["fl_pause_need", "fl_burst_s"],
+	"frenzy": ["frenzy_free"], "frenzy_cap": [], "streak_leak": [], "streak_cool": [], "streak_x": [], "fr_rush": ["fr_rush_min"],
+	"hot_fuel": [], "drip": ["drip_fuel", "drip_cap"], "dig_in": ["dig_in_s"], "grip": ["grip_cap"],
+	"fresh_fuel": [], "heads": ["heads_boss"], "dead_count": [], "mist": ["mist_s"], "kindling": [], "crowd": ["crowd_n"],
+	"elite_fuel": [], "trophy": ["trophy_cap"], "age_oldest": [], "ripe": ["ripe_s"],
+	"pk_fuel": [], "pk_share": [], "pk_share_r": [], "pk_share_n": [], "carrier": ["carrier_n", "carrier_r"],
+	"weakest": [], "boom_hp": [], "boom_r": [], "boom_half": [],
+	"close_fuel": [], "brawl": ["brawl_cap"], "brawl_r": [], "bw_slugger": ["bw_slugger_r", "bw_slugger_stun"],
+	"wd_chill_fuel": [], "wd_freeze_fuel": [], "wd_chill_mult": [], "wd_chill_bite": [],
+	"br_can": [], "br_shell_fuel": [], "br_forge_s": ["br_forge_max", "br_forge_fuel"], "br_break_fuel": [],
+	"br_burst": ["br_radius"], "br_chain": [], "br_half": [], "br_shrapnel": ["br_shrapnel_n", "br_shrapnel_r"], "br_sunder": [],
+	"rx_pop_fuel": ["rx_pop_fuel_cap"], "rx_pop_cool": ["rx_pop_cool_cap"], "rx_pop_mult": [], "rx_cd": [], "rx_pair_cd": [],
+	"rx_chain": ["rx_chain_r"], "rx_rebound": [], "rx_chamber_pop": ["rx_chamber_cd", "rx_chamber_s"],
+	"rx_catalytic": [], "rx_mix_hit": [], "rx_gat_cd": [],
+	"cb_fast_swap": [], "cb_swap_free": ["cb_swap_free_s"], "cb_swap_cool": [], "cb_mark_pow": [], "cb_mark_dur": [],
+	"cb_primer": ["cb_primer_n"], "cb_mark_spread": [],
+	"cb_distill": ["cb_prime_need", "cb_distill_s", "cb_stall", "cb_stall_after"],
+	"cb_follow": ["cb_follow_ext"], "cb_primed": ["cb_primed_s"],
+	"gt_heat_share": [], "gt_cost_share": [], "gt_spin_fuel": [], "gt_spin_s": [], "gt_barrel_mult": [], "gt_spin_mult": [],
 }
 
 
@@ -398,10 +690,25 @@ static func describe(m: Dictionary) -> String:
 			continue
 		var v := float(m[k])
 		var label: String = MECHANICS[k]["label"]
-		if k.length() > 3 and k[2] == "_" and RunSetRules.PREFIXES.has(k.substr(0, 2)):      # v0.9.39: the set rules read as plain numbers
+		if k.length() > 3 and k[2] == "_" and (RunSetRules.PREFIXES.has(k.substr(0, 2)) or RunArchRules.PREFIXES.has(k.substr(0, 3))):
 			parts.append("%s %s" % [label, str(snappedf(v, 0.01))])
 			continue
 		match k:
+			"pour_fuel":
+				parts.append("held fire takes up to %d%% less fuel over %s s" % [int(round(v * 100)), str(snappedf(float(m.get("pour_s", 2.5)), 0.1))])
+			"clings":
+				if float(m.get("cling_more", 0.0)) > 0.0:
+					parts.append("last stack never runs out, and mutants already alight take +%d%% stacks" % int(round(float(m["cling_more"]) * 100)))
+				else:
+					parts.append("last stack never runs out")
+			"chg":
+				parts.append("charges while idle over %s s up to +%d%% damage (lasts %s s of fire)" % [str(snappedf(float(m.get("chg_fill", 4.0)), 0.1)), int(round(v * 100)), str(snappedf(float(m.get("chg_spend", 3.0)), 0.1))])
+			"go_up":
+				parts.append("besides its stacks, %d%% of each unit's whole burn lands at once" % int(round(v * 100)))
+			"frenzy":
+				parts.append("each point of kill streak adds +%s%% free flow (up to +%d%%)" % [str(snappedf(v * 100.0, 0.1)), int(round(float(m.get("frenzy_cap", 1.0)) * 100))])
+			"streak_leak":
+				parts.append("the streak bleeds %d%% a second" % int(round(v * 100)))
 			"spread_targets":
 				parts.append("%s to %d (%d%% of stacks)" % [label, int(v), int(round(float(m.get("spread_share", 0.5)) * 100))])
 			"chill", "shatter":

@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="KeystoneDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/content/keystone_def.gd" id="1_cry01"]
+
+[resource]
+script = ExtResource("1_cry01")
+id = "cryo_tap"
+slot = "igniter"
+display_name = "Cryo Tap"
+rule = "Volleys on chilled, slowed or stunned mutants refund 40% fuel; freezing refunds 10 fuel; frozen or max-chilled mutants take +35% burn damage and at least x0.55 on shells"
+cost_text = "Takes the igniter slot: requires chill, slow or freeze to pay off"
+feeds = PackedStringArray("Miser")
+art = "part_igniter_arc"
+wd_chill_fuel = 0.4
+wd_freeze_fuel = 10.0
+wd_chill_mult = 0.35
+wd_chill_bite = 0.55

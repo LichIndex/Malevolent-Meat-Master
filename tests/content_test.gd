@@ -28,7 +28,7 @@ func _ready() -> void:
 	# ------------------------------------------------------------------ shipped content
 	print(C.report())
 	check(C.problems.is_empty(), "shipped content has no problems")
-	check(ItemDB.AFFIXES.size() == 8 and ItemDB.BEHAVIORS.size() == 16, "8 affixes + 16 behaviors loaded (v0.9.24: six affixes retired; v0.9.70: seven mutations added)")
+	check(ItemDB.AFFIXES.size() == 8 and ItemDB.BEHAVIORS.size() == 30, "8 affixes + 30 behaviors loaded (16 prior + 14 archetype mutations)")
 	check(SetDB.SETS.size() == 18 and SetDB.PIECES.size() == 126, "18 sets + 126 pieces loaded (v0.9.39: eight outside the styles; v0.9.24: five retired; v0.6.10: a piece for every slot)")
 	var st: Dictionary = ItemDB.AFFIXES["sticky"]
 	check(is_equal_approx(st["min"], 0.06) and is_equal_approx(st["max"], 0.15) and st["fmt"] == "+%d%% burn duration", "sticky matches the table (v0.9.34: half of v0.9.24's)")
@@ -38,7 +38,7 @@ func _ready() -> void:
 	check(int(ItemDB.BEHAVIORS["spread"]["mechanics"]["spread_targets"]) == 2, "spread jumps to 2 mutants")
 	check(int(ItemDB.BEHAVIORS["spread"]["min_quality"]) == 3, "behaviors need Mutated quality")
 	var grease: Dictionary = SetDB.SETS["grease"]
-	check(int(grease["bonus"][4]["mechanics"]["explode_stacks"]) == 6 and is_equal_approx(grease["bonus"][4]["mechanics"]["explode_radius"], 120.0), "GREASE FIRE (the 4-piece): 6 stacks, radius 120 (v0.9.24; 2 and 60 before)")
+	check(is_equal_approx(float(grease["bonus"][4]["mechanics"]["boom_hp"]), 0.3) and is_equal_approx(float(grease["bonus"][4]["mechanics"]["boom_r"]), 200.0), "GREASE FIRE (the 4-piece): 30% max-pool corpse blast, radius 200")
 	check(not grease["bonus"][4].has("transform") and ExoticDB.get_exotic("exo_lard_igniter_3")["bonus"]["transform"]["name"] == "Grease Bomb", "Grease Bomb moved from the set to the lard rank III igniter (v0.7.8)")
 	check(SetDB.SETS["hellmouth"]["bonus"][4]["mechanics"].has("endless_burn") and SetDB.SETS["hellmouth"]["rare"], "Hellmouth 4-piece = endless burn, rare")
 	check(SetDB.SETS["glacier"]["dest"] == "sewer_delta" and SetDB.SETS["hellmouth"]["dest"] == "", "set homes come from the set files")

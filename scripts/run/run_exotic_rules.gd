@@ -43,8 +43,7 @@ var _stun_volley := 0.0
 var _stun_skip := {}                  # v0.9.42: mutants the volley's stun passes over
 var _slip_flip := false
 var _temper_units := 0                # round 3
-var _kick_rest := {}                 # LAB: mutant instance id -> when a kick last stunned it
-var _kick_t := -99.0
+var _kick_rest := {}                 # mutant instance id -> when a kick last stunned it
 var _kick_units := 0
 var _kick_now := false
 var _static_t := 0.0
@@ -470,11 +469,9 @@ func volley_mult(tank: int, units: int) -> float:
 		_temper_units -= units
 	if has(tank, "x_kick"):                                  # round 3: Hooch: the tank kicks every so many units
 		_kick_units += units
-		# LAB (archetypes): "x_kick_floor": at least that many seconds between kicks, so a fast gun cannot keep a crowd stunned (0: as shipped)
-		if _kick_units >= int(tv(tank, "x_kick_units", 50.0)) and run.clock - _kick_t >= tv(tank, "x_kick_floor", 0.0):
+		if _kick_units >= int(tv(tank, "x_kick_units", 50.0)):
 			_kick_units = 0
 			_kick_now = true
-			_kick_t = run.clock
 	return m
 
 

@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="EffectDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/content/effect_def.gd" id="1_beh14"]
+
+[resource]
+script = ExtResource("1_beh14")
+id = "follow_through"
+label = "Follow-Through"
+kind = "behavior"
+min_quality = 3
+description = "Mutants carrying a two-fuel mark take +25% damage, and off-fuel volleys extend the mark by 0.25 s"
+cb_follow = 0.25
+cb_follow_ext = 0.25

@@ -39,8 +39,8 @@ func _ready() -> void:
 	G.new_game()
 	# the mutations
 	var want := ["backfire", "chill", "fixated", "marked", "overkill", "pent_up", "spread", "toxic", "volatile", "cull", "primed", "deadeye", "anvil", "steady", "dregs", "opportunist"]
-	check(ItemDB.BEHAVIORS.size() == 16 and want.all(func(k): return ItemDB.BEHAVIORS.has(k)), "sixteen mutations: the nine, and seven that were mechanics nothing gave")
-	check(_mech("cull").has("shatter") and int(_mech("primed")["primer_units"]) > 0 and int(_mech("deadeye")["deadeye"]) > 0 and int(_mech("anvil")["anvil"]) > 0
+	check(ItemDB.BEHAVIORS.size() == 30 and want.all(func(k): return ItemDB.BEHAVIORS.has(k)), "thirty mutations: the sixteen plus fourteen archetype mutations")
+	check(_mech("cull").has("shatter") and float(_mech("primed")["cb_primed"]) > 0.0 and int(_mech("deadeye")["deadeye"]) > 0 and int(_mech("anvil")["anvil_top"]) > 0
 		and int(_mech("steady")["deadeye_pause"]) > 0 and float(_mech("dregs")["dregs"]) > 0.0 and float(_mech("opportunist")["slowed_bonus"]) > 0.0, "each of the seven gives its mechanic")
 	check(float(_mech("toxic").get("cloud_boss", 0.0)) > 0.0 and float(_mech("volatile").get("explode_big", 0.0)) > 0.0 and float(_mech("chill").get("chill_bite", 0.0)) > 0.0
 		and float(_mech("pent_up").get("pent_boss", 0.0)) > 1.0, "Toxic, Volatile, Chilling and Pent-Up carry their boss clause")
@@ -114,7 +114,7 @@ func _ready() -> void:
 	a.apply_burn(5.0, mults)
 	check(is_equal_approx(float(a.pools["health"]), 990.0), "a mutant cracked open takes that much more from everything, for good")
 	var rule: Dictionary = ExoticTable.RULES["exo_thermite_filter_2"]
-	check(float(rule["mechanics"]["x_crackstun"]) > 0.0 and not rule["mechanics"].has("x_crackstun_s") and String(rule["text"]).contains("for good") and int(rule["mechanics"]["x_crackstun_links"]) >= 1,
+	check(float(rule["mechanics"]["br_crack_jump"]) > 0.0 and String(rule["text"]).contains("for good") and float(rule["mechanics"]["br_crack_jump_r"]) > 0.0,
 		"Cracked Open's rule says so, and keeps its chain")
 	# Volatile's clause
 	var big := _mutant(run, Vector2(900, 500))

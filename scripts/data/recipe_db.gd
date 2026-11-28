@@ -65,8 +65,12 @@ static var SET_STEP := {1: [0, 1, 0], 2: [0, 2, 0], 3: [0, 3, 9], 4: [1, 9, 18],
 static var EXOTIC := [5, 20]
 ## A keystone: [trophies of its theme (any mix), that theme's place materials (any mix), its slot's mutant material, Black Ichor].
 const KEYSTONE := [5, 15, 45, 1]
-const KEY_THEME := {"can_opener": "armor", "fever_grip": "armor", "double_distill": "balanced", "gatling_drum": "balanced",
-	"flashpoint": "shield", "reaction_chamber": "shield", "feeding_frenzy": "health"}
+const KEY_THEME := {
+	"can_opener": "armor", "fever_grip": "armor", "dead_mans_grip": "armor", "cryo_tap": "armor",
+	"double_distill": "balanced", "gatling_drum": "balanced", "short_fuse": "balanced", "trophy_rack": "balanced",
+	"flashpoint": "shield", "reaction_chamber": "shield", "capacitor": "shield", "marinade": "shield",
+	"feeding_frenzy": "health", "point_blank": "health", "mist": "health", "carrier": "health",
+}
 ## A boss's mark: [its trophy, its place's material, the part's slot's mutant material].
 const MARK := [1, 3, 9]
 ## What a mark does, by its boss's theme: the kit's multiplier against that pool (Balanced: against all three).
@@ -74,11 +78,11 @@ const MARK_POOL := {"armor": 0.10, "shield": 0.10, "health": 0.10, "balanced": 0
 ## A mutation asks this many of its mutant material (and Chemicals as before).
 const MUTATION := 9
 const MUTATION_MUTANT := {
-	"opportunist": "skitter", "steady": "skitter", "deadeye": "skitter",
-	"dregs": "shambler", "primed": "shambler", "pent_up": "shambler",
-	"toxic": "glowbag", "volatile": "glowbag", "spread": "glowbag", "chill": "glowbag",
-	"anvil": "scrapper", "marked": "scrapper", "backfire": "scrapper",
-	"cull": "hulk", "overkill": "hulk", "fixated": "hulk",
+	"opportunist": "skitter", "steady": "skitter", "deadeye": "skitter", "flashburn": "skitter", "head_start": "skitter", "close_quarters": "skitter",
+	"dregs": "shambler", "primed": "shambler", "pent_up": "shambler", "alchemist": "shambler", "follow_through": "shambler", "slugger": "shambler",
+	"toxic": "glowbag", "volatile": "glowbag", "spread": "glowbag", "chill": "glowbag", "kindling": "glowbag", "outbreak": "glowbag",
+	"anvil": "scrapper", "marked": "scrapper", "backfire": "scrapper", "shrapnel": "scrapper", "sunder": "scrapper", "catalytic_spark": "scrapper",
+	"cull": "hulk", "overkill": "hulk", "fixated": "hulk", "crowd_pleaser": "hulk", "bloodlust": "hulk", "aftershock": "hulk",
 }
 ## Black Ichor sets a greater roll into one affix.
 const GREATER := 1

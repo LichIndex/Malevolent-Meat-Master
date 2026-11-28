@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="EffectDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/content/effect_def.gd" id="1_beh04"]
+
+[resource]
+script = ExtResource("1_beh04")
+id = "head_start"
+label = "Head Start"
+kind = "behavior"
+min_quality = 3
+description = "Volleys in the first 1 s of any burst hit +50% harder"
+front = 0.5
+front_s = 1.0

@@ -101,68 +101,57 @@ static var FAR_FROM := 450.0
 ## of those four adds SET_PIECE_BONUS[tier] x SET_BONUS_MULT[set] to a plain bonus on every stack.
 static var SET_TIER_LINES := [0.0, 0.3, 0.45, 0.65, 0.85, 1.0]
 static var SET_PIECE_BONUS := [0.0, 0.03, 0.05, 0.08, 0.11, 0.14]
-static var SET_BONUS_MULT := {"hellmouth": 0.0, "grease": 0.0, "deep_fryer": 0.3, "moonshine_run": 0.3, "glacier": 1.2, "meltdown": 1.2,
-	"slow_cooker": 1.4, "boiler_room": 1.6, "bandolier": 1.2, "tesla": 2.0,
-	# v0.9.39: the sets outside the styles. The lab sized these (SETS_LAB.md): Hot Plate and Nutcracker to
-	# break even with a style's own set; Whole Hog and Last Call so that wearing them costs less threat.
-	"hot_plate": 1.0, "nutcracker": 0.5, "whole_hog": 1.0, "last_call": 1.0,
+static var SET_BONUS_MULT := {"hellmouth": 0.0, "grease": 0.0, "deep_fryer": 0.0, "moonshine_run": 0.0, "glacier": 0.0, "meltdown": 0.0,
+	"slow_cooker": 0.0, "boiler_room": 0.0, "bandolier": 0.0, "tesla": 0.0,
+	"hot_plate": 0.0, "nutcracker": 0.0, "whole_hog": 0.0, "last_call": 0.0,
 	"freezer": 0.0, "potluck": 0.0, "test_kitchen": 0.0, "oven_mitts": 0.0}
-## v0.9.34: each set's T5 effect (the flare-up is the Brawlers'). set -> kind; a T5 piece adds the kind's chance.
-## One roll a volley while the kind's condition holds; the volley lands x T5FX_MULT and takes the kind's perk:
-## far (Long Shot): what stands beyond the long-range line takes it, x1.25 again. hot (Blowoff): at 50% heat or
-## more, and the volley makes no heat. low (Second Helping): the tank under half, and the volley is free.
-## swap (Fresh Tank): within T5FX_SWAP_WINDOW s of a swap, and the volley is free.
-static var T5FX := {"meltdown": "far", "tesla": "far", "boiler_room": "hot", "hellmouth": "hot", "glacier": "low", "slow_cooker": "low",
-	"bandolier": "swap", "moonshine_run": "swap",
-	# v0.9.42: the sets outside the styles. Each takes a volley's roll like the others, and what it doubles is
-	# the mutants its own bonuses are about (see SetDB.flare_text for the words).
-	"freezer": "cold", "hot_plate": "sear", "nutcracker": "seam", "potluck": "plate", "test_kitchen": "eureka",
-	"oven_mitts": "mitt", "whole_hog": "prime", "last_call": "round"}
-## LAB (archetypes): a keystone's part follows its tier like any other part (it is the slot's T4 baseline as shipped). Off: as shipped.
-static var KEY_SCALES := false
+## Each set's five-piece bonus (set -> kind). Worn with SET_FIVE pieces, each T5 piece among the five best adds
+## its kind's chance x SET_FIVE_SCALE (up to 100% strength with five T5 pieces).
+static var T5FX := {
+	"hellmouth": "welldone", "whole_hog": "wholehog", "last_call": "lastcall", "glacier": "chgbite",
+	"meltdown": "far", "slow_cooker": "low", "boiler_room": "hot", "deep_fryer": "frenzy2",
+	"potluck": "hotpass", "grease": "blastwave", "oven_mitts": "mitt", "freezer": "cold",
+	"nutcracker": "temper", "test_kitchen": "cascade", "bandolier": "finisher",
+	"moonshine_run": "cascade", "tesla": "seam", "hot_plate": "sear",
+}
 static var T5FX_CHANCE := 0.06
-## LAB (archetypes, the Stacker's kit): Well Done, a five-piece payoff that is always on. lo["t5fx"]["welldone"] is its
-## strength (1.0 with five T5 pieces). Every WELL_DONE_STEP stacks on a mutant is a step, and each step multiplies every
-## burn on it by 1 + WELL_DONE_MULT x strength, up to WELL_DONE_STEPS steps. Inert until a set's T5FX kind is "welldone"
-## (only the lab's overrides say so).
 static var WELL_DONE_STEP := 300
-static var WELL_DONE_MULT := 0.4
+static var WELL_DONE_MULT := 0.5
 static var WELL_DONE_STEPS := 4
-## LAB (archetypes, the Blanket's kit): Whole Hog's five-piece effect. Every mutant alight makes every burn hit WHOLE_HOG_PER
-## harder, up to WHOLE_HOG_CAP, times the effect's strength (1.0 with five T5 pieces). Inert until a set's T5FX kind is "wholehog".
-static var WHOLE_HOG_PER := 0.05
-static var WHOLE_HOG_CAP := 1.0
-static var T5FX_KIND_CHANCE := {"far": 0.09, "hot": 0.1667, "low": 0.13, "swap": 0.12,
-	"cold": 0.08, "sear": 0.1667, "seam": 0.1667, "plate": 0.06, "eureka": 0.05, "mitt": 0.1667, "prime": 0.09, "round": 0.1667, "frenzy": 0.1667, "frenzy2": 0.1667, "cracked": 0.1667, "temper": 0.1667, "cascade": 0.1667, "finisher": 0.1667, "blastwave": 0.1667}
-static var EXPOSED_MULT := 1.5                # LAB (the Breaker's five-piece candidate): damage bonus on a mutant whose shell broke
-static var TEMPER_PER := 0.8                  # LAB (the Breaker's White-Hot five-piece): damage added per point of shell-break temper
-static var TEMPER_CAP := 4.0                  # ...up to this bonus (x5.0 at 4.0), scaled by five-piece strength
-static var TEMPER_LEAK := 0.12                # ...share of temper lost per second without a break
-static var PAIR_GRID := 0                     # LAB (Two fuels): 1 switches on the 42-cell ordered pair grid in RunArchRules (0: shipped RunReactions)
+static var WHOLE_HOG_PER := 0.20
+static var WHOLE_HOG_CAP := 4.0
+static var LASTCALL_MULT := 1.0
+static var LASTCALL_FRAC := 0.25
+static var HOTPASS_MULT := 1.0
+static var T5FX_KIND_CHANCE := {
+	"far": 0.09, "hot": 0.10, "low": 0.13, "swap": 0.12,
+	"cold": 0.08, "sear": 0.1667, "seam": 0.1667, "plate": 0.06, "eureka": 0.05,
+	"mitt": 0.1667, "prime": 0.09, "round": 0.1667, "frenzy": 0.1667, "frenzy2": 0.1667,
+	"welldone": 0.1667, "wholehog": 0.1667, "lastcall": 0.1667, "chgbite": 0.1667,
+	"hotpass": 0.1667, "blastwave": 0.1667, "temper": 0.1667, "cascade": 0.1667, "finisher": 0.1667,
+}
+static var TEMPER_PER := 0.20                 # Breaker White-Hot five-piece: damage added per point of shell-break temper
+static var TEMPER_CAP := 0.80                 # ...up to this bonus, scaled by five-piece strength
+static var TEMPER_LEAK := 0.25                # ...share of temper lost per second without a break
+static var PAIR_GRID := 1                     # 1: 42-cell ordered two-fuel pair grid in RunArchRules (0: legacy RunReactions)
 static var PAIR_CD := 0.70                    # ...base wait per mutant on a burning fuel's pair (scaled by rx_cd)
 static var PAIR_POP_BASE := 0.06              # ...base share of burning fire a pair's pop cashes in
 static var PAIR_MARK_DUR := 4.5               # ...base seconds a pair's mark holds (scaled by 1 + cb_mark_dur)
-static var REACTOR_RES_PER := 0.10            # LAB (Reactor five-piece, Cascade): damage bonus per reaction resonance stack on a mutant
+static var REACTOR_RES_PER := 0.10            # Reactor five-piece (Cascade): damage bonus per reaction resonance stack on a mutant
 static var REACTOR_RES_CAP := 0.75            # ...up to this bonus, scaled by five-piece strength
 static var REACTOR_RES_S := 6.0               # ...seconds resonance holds after the last pop on that mutant
-static var COMBO_FINISH_MULT := 0.55          # LAB (Combo five-piece, Finisher): extra multiplier when another fuel hits a marked mutant
-static var BLASTWAVE_MULT := 0.12             # LAB (Detonator five-piece, Blastwave): secondary aftershock share of max pools across boom_r
+static var COMBO_FINISH_MULT := 0.55          # Combo five-piece (Finisher): extra multiplier when another fuel hits a marked mutant
+static var BLASTWAVE_MULT := 0.12             # Detonator five-piece (Blastwave): secondary aftershock share of max pools across boom_r
 static var BLASTWAVE_SCORCH := 0.25           # ...and extra damage taken by survivors caught in a blastwave
 static var BLASTWAVE_S := 5.0                 # ...seconds scorch holds
 static var BLASTWAVE_FUEL := 4.0              # ...fuel refunded per blastwave detonation
-static var T5FX_STREAK := 20.0                # LAB (the Frenzy's five-piece): the kill streak it needs
+static var T5FX_STREAK := 20.0                # Frenzy five-piece (Feeding Time): the kill streak it needs
 static var T5FX_MULT := 2.0
 static var T5FX_SWAP_WINDOW := 2.5
 static var T5FX_PLATE_STACKS := 20            # Heaped Plate: a mutant carrying this many stacks
 static var T5FX_EUREKA_WINDOW := 3.0          # Eureka: seconds since a reaction went off on the mutant
-static var T5FX_ROUND_WINDOW := 15.0           # One More Round: seconds since the threat level rose
+static var T5FX_ROUND_WINDOW := 15.0          # One More Round: seconds since the threat level rose
 static var T5FX_SEAR_FROM := 0.5              # Sear: the share of the flame's reach where its far end starts
-## v0.9.42: what each kind is. One roll a volley while `when` holds (hot: 50% heat or more; cool: under 50%;
-## low: the tank under half; swap: just swapped; round: the threat level just rose; none: always). A volley
-## that takes it hits x mult on the mutants that fit `target` (far, cold, sear, seam, plate, eureka, close,
-## elite; none: everything it hits), x elite_mult again on elites and bosses, and takes the perks:
-## free (no fuel), noheat, wide and reach (the cone and its reach, multiplied), stun (seconds, on the mutants
-## that fit; half on a boss), slow and slow_s (the same, a slow).
 static var T5FX_DEF := {
 	"far": {"mult": 2.0, "reach": 1.25},
 	"hot": {"when": "hot", "mult": 2.0, "stun": 0.3},
@@ -176,12 +165,25 @@ static var T5FX_DEF := {
 	"mitt": {"target": "close", "mult": 2.0, "stun": 0.3},
 	"prime": {"target": "elite", "mult": 2.0},
 	"round": {"when": "round", "mult": 2.0, "noheat": 1.0},
-	"frenzy": {"when": "streak", "mult": 2.0, "noheat": 1.0},      # LAB (archetypes): no shipped set carries it
-	"frenzy2": {"when": "streak", "mult": 2.0},                    # LAB: the same without the heat perk
+	"frenzy": {"when": "streak", "mult": 2.0, "noheat": 1.0},
+	"frenzy2": {"when": "streak", "mult": 2.0},
+	"welldone": {"always": "every 300 stacks on a mutant multiplies every burn on it by x1.5 (up to 4 steps, x5.06 at 1,200 stacks)"},
+	"wholehog": {"always": "every mutant alight adds +20% to every burn (elites count 3, bosses 10, up to +400%)"},
+	"lastcall": {"always": "volleys fired from the bottom 25% of the tank hit x2"},
+	"chgbite": {"always": "while the gun holds any charge, your fuel bites shields, armor and health at its best multiplier"},
+	"hotpass": {"always": "stacks Potluck shares onto nearby mutants hit +100% harder"},
+	"blastwave": {"always": "a death (and half-size at 50% health with Short Fuse) triggers a scorching aftershock across blast reach for 12% of max pools, +25% damage taken for 5 s, and 4 fuel back"},
+	"temper": {"always": "breaking a shell adds +20% damage (elites and bosses +60%), up to +80%, decaying over time"},
+	"cascade": {"always": "each two-fuel reaction adds +10% burn damage on that mutant (up to +75% for 6 s), and Chain Reaction rebounds onto a lone target"},
+	"finisher": {"always": "hitting a marked mutant with another fuel deals +55% damage and inherits the marking fuel's best pool bites"},
 }
-const T5FX_NAMES := {"far": "Long Shot", "hot": "Blowoff", "low": "Second Helping", "swap": "Fresh Tank",
+const T5FX_NAMES := {
+	"far": "Long Shot", "hot": "Blowoff", "low": "Second Helping", "swap": "Fresh Tank",
 	"cold": "Cold Snap", "sear": "Sear", "seam": "Seam", "plate": "Heaped Plate", "eureka": "Eureka", "mitt": "Hot Handle",
-	"prime": "Prime Cut", "round": "One More Round", "frenzy": "Feeding Time", "frenzy2": "Feeding Time"}
+	"prime": "Prime Cut", "round": "One More Round", "frenzy": "Feeding Time", "frenzy2": "Feeding Time",
+	"welldone": "Well Done", "wholehog": "Whole Hog", "lastcall": "Last Drop", "chgbite": "Arc Bite",
+	"hotpass": "Hot Pass", "blastwave": "Blastwave", "temper": "White-Hot", "cascade": "Cascade", "finisher": "Finisher",
+}
 ## v0.9.34: every exotic adds this to its fuel's stacks, outside the cap.
 static var EXO_BONUS := 0.0          # v0.9.41: gone: an exotic is its rule (it was +100% to its fuel's stacks)
 ## v0.9.34: Feeding Frenzy's kill streak holds this long without a kill, then drains this many a second.
@@ -205,7 +207,7 @@ static var SET_FIVE_SCALE := 1.2
 static var AFFIX_SCALE := 0.86
 ## v0.9.41: how many exotics a build may wear.
 static var EXOTIC_MAX := 1
-const FLARE_SETS := ["grease", "deep_fryer"]
+const FLARE_SETS := []
 static var FLARE_T5 := 0.055
 static var FLARE_LOW := 0.0
 static var FLARE_MULT := 2.0

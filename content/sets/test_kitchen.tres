@@ -8,22 +8,28 @@
 
 [sub_resource type="Resource" id="Bonus_2"]
 script = ExtResource("1_bonus")
-text = "A fuel reaction lands 5% of everything burning on the mutant at once"
-tk_pop = 0.05
+text = "EXOTHERMIC: each two-fuel reaction pop refunds 8 fuel (up to 50/s) and sheds 4% heat (up to 12%/s)"
+rx_pop_fuel = 8.0
+rx_pop_fuel_cap = 50.0
+rx_pop_cool = 0.04
+rx_pop_cool_cap = 0.12
 
 [sub_resource type="Resource" id="Bonus_3"]
 script = ExtResource("1_bonus")
-text = "14%; reactions wait half as long, and each pair of fuels has its own wait (never Spatter)"
-tk_pop = 0.14
-tk_pair = 1.0
-tk_cd = 0.5
+text = "CATALYST BENCH: reaction pops deal +90% damage, wait 45% less, and track cooldowns per ordered fuel pair"
+rx_pop_mult = 0.9
+rx_cd = 0.55
+rx_pair_cd = 1.0
 
 [sub_resource type="Resource" id="Bonus_4"]
 script = ExtResource("1_bonus")
-text = "CHAIN REACTION: 23%, and a reaction goes off on the 2 nearest burning mutants too (never Spatter)"
-tk_pop = 0.23
-tk_chain = 2.0
-tk_chain_reach = 150.0
+text = "CHAIN REACTION: each reaction pop jumps onto up to 3 burning mutants within 195 px (rebounds onto a lone target)"
+rx_pop_mult = 0.9
+rx_cd = 0.55
+rx_pair_cd = 1.0
+rx_chain = 3.0
+rx_chain_r = 195.0
+rx_rebound = 1.0
 
 [sub_resource type="Resource" id="Piece_line"]
 script = ExtResource("2_piece")
@@ -43,7 +49,7 @@ slot = "nozzle"
 description = "Adjust the collar."
 cost = 1200
 art = "part_nozzle_fan"
-lane = "bloom"
+lane = "fan"
 
 [sub_resource type="Resource" id="Piece_chassis"]
 script = ExtResource("2_piece")
@@ -53,7 +59,7 @@ slot = "chassis"
 description = "Labelled, mostly."
 cost = 1200
 art = "part_chassis_twin"
-lane = "rack"
+lane = "carousel"
 
 [sub_resource type="Resource" id="Piece_pump"]
 script = ExtResource("2_piece")
@@ -74,7 +80,7 @@ description = "Speeds things along."
 cost = 1200
 burn_pct = 0.2
 art = "part_igniter_flare"
-lane = "stoker"
+lane = "smoulder"
 
 [sub_resource type="Resource" id="Piece_filter"]
 script = ExtResource("2_piece")
@@ -95,11 +101,12 @@ slot = "shroud"
 description = "Keep the sash down."
 cost = 1200
 art = "part_shroud_radiator"
-lane = "vent"
+lane = "heatsink"
 
 [resource]
 script = ExtResource("3_set")
 id = "test_kitchen"
+build = "Juggler"
 display_name = "Test Kitchen"
 color = Color(0.78, 0.6, 1.0, 1)
 drops_at = "food_court"

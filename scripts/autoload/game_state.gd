@@ -2172,7 +2172,7 @@ func part_stats(it: Dictionary) -> Dictionary:
 				if p.has(k):
 					d[k] = p[k]
 			return d
-	if (not bool(p.get("scales", false)) and not (Balance.KEY_SCALES and p.has("keystone"))) or ItemDB.TIERS == null:
+	if not bool(p.get("scales", false)) or ItemDB.TIERS == null:
 		return p
 	var t := maxi(1, item_tier(it))
 	var d: Dictionary = p.duplicate()

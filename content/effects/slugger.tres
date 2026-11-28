@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="EffectDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/content/effect_def.gd" id="1_beh08"]
+
+[resource]
+script = ExtResource("1_beh08")
+id = "slugger"
+label = "Slugger"
+kind = "behavior"
+min_quality = 3
+description = "Mutants within 220 px take +25% volley damage and are staggered 0.25 s (at most once every 3 s)"
+bw_slugger = 0.25
+bw_slugger_r = 220.0
+bw_slugger_stun = 0.25

@@ -234,6 +234,7 @@ func _potluck() -> void:
 	# nearest within pk_share_r px. "pk_fuel": fuel back for every stack that moves.
 	if on("pk_share"):
 		var moved := 0
+		var hot_mult := 1.0 + maxf(v("pk_hot"), Balance.HOTPASS_MULT * minf(1.0, float(run.lo.get("t5fx", {}).get("hotpass", 0.0))))
 		for e in live:
 			if e.stack_count() < 4:
 				continue
@@ -246,7 +247,7 @@ func _potluck() -> void:
 					var o_now: float = o.local_clock(run.clock)
 					for lot in lots2:
 						BurnStacks.src = BurnStacks.SRC_SET
-						o.add_stacks(int(k), float(lot[1]) * (1.0 + v("pk_hot")), int(lot[2]), o_now + float(lot[0]), -1.0, int(lot[3]) | BurnStacks.FLAG_PASSED)
+						o.add_stacks(int(k), float(lot[1]) * hot_mult, int(lot[2]), o_now + float(lot[0]), -1.0, int(lot[3]) | BurnStacks.FLAG_PASSED)
 						moved += int(lot[2])
 		_count("share", moved)
 		if moved > 0 and v("pk_fuel") > 0.0 and run.player != null:

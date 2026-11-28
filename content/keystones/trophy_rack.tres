@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="KeystoneDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/content/keystone_def.gd" id="1_trp01"]
+
+[resource]
+script = ExtResource("1_trp01")
+id = "trophy_rack"
+slot = "igniter"
+display_name = "Trophy Rack"
+rule = "Every elite or boss killed this run adds +1.25% damage to all your stacks, up to +300%"
+cost_text = "Takes the igniter slot: starts every run at +0% until big game falls"
+feeds = PackedStringArray("Lancer")
+art = "part_igniter_flare"
+trophy = 0.0125
+trophy_cap = 3.0

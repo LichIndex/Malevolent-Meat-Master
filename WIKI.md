@@ -120,7 +120,7 @@ You're a pig with a flamethrower. You fight mutants for their meat, get out aliv
 - **A set piece** is built at T1 too, from its set's home (favor still buys the blueprint), and raised the same way. Each step asks: T1: 1 of the home's material; T2: 2 of the home's material; T3: 3 of the home's material, 9 of the slot's mutant material; T4: 1 of its boss's trophy, 9 of the home's material, 18 of the slot's mutant material; T5: 5 of its boss's trophy, 18 of the home's material, 27 of the slot's mutant material.
 - **A keystone** is built: 5 trophies and 15 place materials of its theme (any mix), 45 of its slot's mutant material and 1 Black Ichor.
 - **An exotic part**: the blueprint for favor, then the fuel's exotic material, 5 boss trophies and 20 of the place material of its faction's turf (v0.9.91).
-- **A mutation** is chosen from the list (it was a roll) and asks 9 of its mutant material beside the Chemicals: Creeper Sinew for Opportunist, Steady Aim, Deadeye; Drudge Knuckle for Dregs, Primed, Pent-Up; Leaker Gland for Toxic, Volatile, Spreading, Chilling; Platehide Scute for Anvil, Marked, Backfire; Behemoth Tusk for Culling, Overkill, Fixated.
+- **A mutation** is chosen from the list (it was a roll) and asks 9 of its mutant material beside the Chemicals: Creeper Sinew for Opportunist, Steady Aim, Deadeye, Flashburn, Head Start, Close Quarters; Drudge Knuckle for Dregs, Primed, Pent-Up, Alchemist, Follow-Through, Slugger; Leaker Gland for Toxic, Volatile, Spreading, Chilling, Kindling, Outbreak; Platehide Scute for Anvil, Marked, Backfire, Shrapnel, Sunder, Catalytic Spark; Behemoth Tusk for Culling, Overkill, Fixated, Crowd-Pleaser, Bloodlust, Aftershock.
 - **A boss's mark** (Refine, one a lane part or set piece): 1 of that boss's trophy, 3 of its place's material and 9 of the slot's mutant material. It adds +10% to the whole kit against that boss's theme's pool (Armor, Shield or Health), or +4% against all three for a Balanced place's boss. Marks on different parts add up.
 - **A greater roll** is set into one affix of a part for 1 Black Ichor (Refine).
 - **Scrapping** a part gives back half of the named materials that went into it, every step to its tier.
@@ -253,20 +253,24 @@ These are the tier baselines (Scavenged quality, ×1, before the lane). Quality 
 - Parts come in **T0** (the starter parts) to **T5**. Their names are coloured by tier: T1 white, T2 green, T3 purple, T4 gold, T5 gold-red; set pieces teal. Pips show the tier too.
 - You can craft (and find) a tier once your best threat reaches it: T2 at 6, T3 at 12, T4 at 16.
 - **T5** (v0.9.28). A fifth tier opens at best threat 22. v0.9.32 made it a full tier step (the lab: +1.0 threat over T4, as T3 to T4 is +0.8): a T5 line flows 60 a second to a T4's 40; a T5 shroud holds 260 heat to a T4's 200; pump, igniter and filter add +55%, +60% and +52%, and a T5 chassis carries ×2.4 tank capacity. It is **built**, as every part is: a lane part or a set piece raised from T4 (Refine > BUILD THE NEXT TIER) for the tier's ◆ (36,000 for a fuel line) and 180 of its slot's common material, with the named materials its step asks for (Starting out > Materials and recipes). Keystones and exotics stay T4. From best threat 22 the 8-Ball builds orders at T5: it crafts their lane parts and set pieces at T5 (within THE HANDS KEEP), an order and a TOP TIER budget are done at T5, and the Showroom prints each ad's T5 lab number.
-- **A five-piece bonus for every set** (v0.9.41; v0.9.42: all eighteen sets, each sized by the lab to about two threat levels). Wear five pieces of a set and each T5 piece among the five adds a chance; one roll a volley while the effect's condition holds; a volley that takes it hits harder on the mutants the effect is about, and takes its perk. Pieces below T5 add nothing. The run's HUD and the flamethrower's status show your chance.
-  - **Flare-up** (the Brawler sets), 6.6% a piece: a volley landing on something close (the six nearest mutants, or within 220 px) hits x2 and costs no fuel.
-  - **Long Shot** (Meltdown, Tesla Coilworks): Each T5 piece of the five adds 10.8%. A volley that takes it hits x2 and reaches 25% further.
-  - **Blowoff** (Boiler Room, Hellmouth): Each T5 piece of the five adds 20%. At 50% heat or more, a volley that takes it hits x2 and stuns what it hits for 0.3 s.
-  - **Second Helping** (Glacier Works, Slow Cooker): Each T5 piece of the five adds 15.6%. A volley that takes it hits x2 and costs no fuel.
-  - **Fresh Tank** (Bandolier, Moonshine Run): Each T5 piece of the five adds 14.4%. A volley that takes it hits x2 and makes no heat.
-  - **Cold Snap** (Walk-In Freezer): Each T5 piece of the five adds 9.6%. A volley that takes it hits x2 on every mutant that is slowed, stunned or frozen and stuns them for 0.02 s.
-  - **Sear** (Hot Plate): Each T5 piece of the five adds 20%. A volley that takes it hits x2 on everything at the far end of your flame (the last 50% of its reach) and stuns them for 0.7 s.
-  - **Seam** (Nutcracker): Each T5 piece of the five adds 20%. A volley that takes it hits x3 on every mutant with a shield or armor still up and stuns them for 0.3 s.
-  - **Heaped Plate** (Potluck): Each T5 piece of the five adds 7.2%. A volley that takes it hits x2 on every mutant already carrying 20 stacks or more and makes no heat.
-  - **Eureka** (Test Kitchen): Each T5 piece of the five adds 6%. A volley that takes it hits x2 on every mutant a reaction went off on in the last 3 s and makes no heat.
+- **A five-piece bonus for every set** (v0.9.41; v0.9.42: all eighteen sets, each sized by the lab to about two threat levels). Wear five pieces of a set and each T5 piece among the five adds 20% of its five-piece strength (either a per-volley roll while the effect's condition holds, or an always-on archetype finisher). Pieces below T5 add nothing. The run's HUD and the flamethrower's status show your five-piece strength.
+  - **Well Done** (Hellmouth): Each T5 piece of the five adds 20% of its strength: every 300 stacks on a mutant multiplies every burn on it by x1.5 (up to 4 steps, x5.06 at 1,200 stacks).
+  - **Whole Hog** (Whole Hog): Each T5 piece of the five adds 20% of its strength: every mutant alight adds +20% to every burn (elites count 3, bosses 10, up to +400%).
+  - **Last Drop** (Last Call): Each T5 piece of the five adds 20% of its strength: volleys fired from the bottom 25% of the tank hit x2.
+  - **Arc Bite** (Glacier Works): Each T5 piece of the five adds 20% of its strength: while the gun holds any charge, your fuel bites shields, armor and health at its best multiplier.
+  - **Long Shot** (Meltdown): Each T5 piece of the five adds 10.8%. A volley that takes it hits x2 and reaches 25% further.
+  - **Second Helping** (Slow Cooker): Each T5 piece of the five adds 15.6%. A volley that takes it hits x2 and costs no fuel.
+  - **Blowoff** (Boiler Room): Each T5 piece of the five adds 12%. At 50% heat or more, a volley that takes it hits x2 and stuns what it hits for 0.3 s.
+  - **Feeding Time** (Deep Fryer): Each T5 piece of the five adds 20%. At a kill streak of 20 or more, a volley that takes it hits x2.
+  - **Hot Pass** (Potluck): Each T5 piece of the five adds 20% of its strength: stacks Potluck shares onto nearby mutants hit +100% harder.
+  - **Blastwave** (Grease Fire): Each T5 piece of the five adds 20% of its strength: a death (and half-size at 50% health with Short Fuse) triggers a scorching aftershock across blast reach for 12% of max pools, +25% damage taken for 5 s, and 4 fuel back.
   - **Hot Handle** (Oven Mitts): Each T5 piece of the five adds 20%. A volley that takes it hits x2 on everything close (the six nearest mutants, or within 220 px) and stuns them for 0.3 s.
-  - **Prime Cut** (Whole Hog): Each T5 piece of the five adds 10.8%. A volley that takes it hits x2 on elites and bosses.
-  - **One More Round** (Last Call): Each T5 piece of the five adds 20%. For 15 s after the threat level rises, a volley that takes it hits x2 and makes no heat.
+  - **Cold Snap** (Walk-In Freezer): Each T5 piece of the five adds 9.6%. A volley that takes it hits x2 on every mutant that is slowed, stunned or frozen and stuns them for 0.02 s.
+  - **White-Hot** (Nutcracker): Each T5 piece of the five adds 20% of its strength: breaking a shell adds +20% damage (elites and bosses +60%), up to +80%, decaying over time.
+  - **Cascade** (Test Kitchen, Moonshine Run): Each T5 piece of the five adds 20% of its strength: each two-fuel reaction adds +10% burn damage on that mutant (up to +75% for 6 s), and Chain Reaction rebounds onto a lone target.
+  - **Finisher** (Bandolier): Each T5 piece of the five adds 20% of its strength: hitting a marked mutant with another fuel deals +55% damage and inherits the marking fuel's best pool bites.
+  - **Seam** (Tesla Coilworks): Each T5 piece of the five adds 20%. A volley that takes it hits x3 on every mutant with a shield or armor still up and stuns them for 0.3 s.
+  - **Sear** (Hot Plate): Each T5 piece of the five adds 20%. A volley that takes it hits x2 on everything at the far end of your flame (the last 50% of its reach) and stuns them for 0.7 s.
 - **Close and long range** (v0.9.34). **Close** is the six mutants nearest the muzzle, or anything within the old distance (220 px; Bloom's 280). **Long range** starts at 450 px (it was 300, which four fifths of your fuel met). After a run the summary says what share of your fuel met each: close, long range, on elites, fired hot; the flamethrower's status keeps the last run's.
 - **Greater rolls** (v0.9.34). One affix on a part can be a **greater roll**: it sits at x1.5 of its top roll, marked on the card. v0.9.88: Refine sets one for 1 Black Ichor (a dropped part carried one, while parts dropped); a part holds one, and setting another moves it. Optimize can't reach it, and rerolling that affix loses it. Never on a keystone or an exotic.
 - **BUILD THE NEXT TIER** (v0.9.88, Refine; it was FORGE UP). A lane part or a set piece goes up one tier and keeps everything done to it: affixes, mutation, the half-step, Temper and its boss's mark. It costs that step of the recipe (Materials and recipes, in Starting out). **A greater roll** is set into one affix with 1 Black Ichor (Refine); no drop carries one any more.
@@ -302,9 +306,9 @@ Every slot has three **lanes**: three ways to build that part, each with a benef
 
 | Lane | Plays like | Benefit | Drawback | Builds |
 |---|---|---|---|---|
-| Lance | A needle at long range | ▲ Range x1.2, +40% burn duration, and +110% on what stands beyond the long-range line (450 px) | ▼ Cone x0.4 | Lancer |
-| Fan | The steady all-rounder | ▲ Cone x1.5, and +90% on every stack (a plain bonus, outside the stack damage cap) | ▼ No extra reach, and +10% heat | Juggler, Miser |
-| Bloom | Lets them come close | ▲ Cone x2, +220% stack damage within 280 px, -20% heat | ▼ No extra reach, and the bonus only lands on what is already close | Brawler |
+| Lance | A needle at long range | ▲ Range x1.2, +40% burn duration | ▼ Cone x0.4 | Lancer |
+| Fan | The steady all-rounder | ▲ Cone x1.5 | ▼ No extra reach, and +10% heat | Juggler, Miser |
+| Bloom | Wide and cool | ▲ Cone x2, -20% heat | ▼ No extra reach | Brawler |
 
 #### Tank Chassis
 
@@ -312,7 +316,7 @@ Every slot has three **lanes**: three ways to build that part, each with a benef
 |---|---|---|---|---|
 | Rack | More tanks | ▲ +1 tank mount | ▼ -15% flow per extra tank, swaps take 0.6 s | Juggler |
 | Saddle Tank | One big tank | ▲ One mount with +200% capacity and +200% regen | ▼ One fuel only: nothing to rotate to when it's the wrong one | Miser, Lancer, Furnace |
-| Carousel | Fast hands | ▲ Swaps take 0.1 s; +20% stack damage for 1 s after a swap | ▼ -20% capacity on every tank | Juggler |
+| Carousel | Fast hands | ▲ Swaps take 0.1 s | ▼ -20% capacity on every tank | Juggler |
 
 #### Pump
 
@@ -327,8 +331,8 @@ Every slot has three **lanes**: three ways to build that part, each with a benef
 | Lane | Plays like | Benefit | Drawback | Builds |
 |---|---|---|---|---|
 | Smoulder | Long, low burns | ▲ Burn duration x1.6 | ▼ -15% stack damage | Miser, Brawler |
-| Flash | Hits now | ▲ +55% on every stack (a plain bonus, outside the stack damage cap) | ▼ -30% burn duration, and half an igniter's burn bonus | Brawler, Juggler |
-| Stoker | Builds on big targets | ▲ Each stack on a mutant past its 10th adds +0.8% to all its stacks (up to +20%) | ▼ -20% burn duration, and only x0.8 of the baseline burn | Lancer |
+| Flash | Quick spark | ▲ -25% swap time, -15% heat | ▼ -30% burn duration, and half an igniter's burn bonus | Brawler, Juggler |
+| Stoker | Steady draft | ▲ +25% cooling | ▼ -20% burn duration, and only x0.8 of the baseline burn | Lancer, Furnace |
 
 #### Filter
 
@@ -351,11 +355,11 @@ Lanes, sets and keystones lean toward five ways to play. None is required; mix w
 
 | Build | Style | Lanes | Sets |
 |---|---|---|---|
-| Brawler | Lets them come close: wide cones, big bursts, damage up close. | Gusher, Bloom, Booster, Smoulder, Flash, Distiller, Vent Cowl | Deep Fryer, Grease Fire |
-| Lancer | A needle at long range: picks apart big, shielded and armored targets. | Capillary, Lance, Saddle Tank, Accumulator, Stoker, Distiller, Catalyst, Heatsink | Meltdown, Tesla Coilworks |
-| Furnace | Runs hot on purpose: holds heat and gets stronger near the top of the bar. | Spool-Up Coil, Saddle Tank, Booster, Distiller, Insulated, Vent Cowl | Boiler Room, Hellmouth |
-| Miser | Makes fuel last: long burns, refills, cheap fire, one big tank. | Capillary, Fan, Saddle Tank, Siphon, Smoulder, Coarse Mesh, Heatsink | Glacier Works, Slow Cooker |
-| Juggler | Many tanks and fast swaps: the right fuel for every mutant. | Gusher, Fan, Rack, Carousel, Accumulator, Flash, Catalyst, Heatsink | Bandolier, Moonshine Run |
+| Brawler | Lets them come close: wide cones, big bursts, damage up close. | Gusher, Bloom, Booster, Smoulder, Flash, Distiller, Vent Cowl | Deep Fryer, Grease Fire, Oven Mitts, Whole Hog |
+| Lancer | A needle at long range: picks apart big, shielded and armored targets. | Capillary, Lance, Saddle Tank, Accumulator, Stoker, Distiller, Catalyst, Heatsink | Last Call, Meltdown, Nutcracker, Tesla Coilworks |
+| Furnace | Runs hot on purpose: holds heat and gets stronger near the top of the bar. | Spool-Up Coil, Saddle Tank, Booster, Stoker, Distiller, Insulated, Vent Cowl | Boiler Room, Hellmouth, Hot Plate |
+| Miser | Makes fuel last: long burns, refills, cheap fire, one big tank. | Capillary, Fan, Saddle Tank, Siphon, Smoulder, Coarse Mesh, Heatsink | Walk-In Freezer, Glacier Works, Potluck, Slow Cooker |
+| Juggler | Many tanks and fast swaps: the right fuel for every mutant. | Gusher, Fan, Rack, Carousel, Accumulator, Flash, Catalyst, Heatsink | Bandolier, Moonshine Run, Test Kitchen |
 
 ### Affixes
 Numeric rolls on a part: **eight affixes** (v0.9.24; fourteen before: the six that aimed at one pool or one condition folded into Potent and Searing, and every range grew ×1.5, so three affixes are a visible share of a part). The values are for Tuned rarity; multiply by the part's affix strength (Malevolent ×1.6).
@@ -375,20 +379,34 @@ Numeric rolls on a part: **eight affixes** (v0.9.24; fourteen before: the six th
 
 | Behavior | What it does | From quality |
 |---|---|---|
-| Anvil | At full Fixated focus every 10th unit lands 12 stacks (it needs Fixated on another part) | Mutated |
+| Aftershock | Burning kills splash 8 stacks onto every mutant within 110 px | Mutated |
+| Alchemist | Mutants burning with two or more fuels take +25% damage from all burns and volleys | Mutated |
+| Anvil | Every 10th unit lands 12 extra stacks on the mutant in the cone carrying the most stacks | Mutated |
 | Backfire | Letting go of the trigger at 70% heat or hotter blasts what the gun fires in 5 seconds onto every mutant in the flame (once every 3 s) | Mutated |
+| Bloodlust | While your kill streak is 10 or higher, all burns and volleys deal +25% damage | Mutated |
+| Catalytic Spark | Two-fuel reaction pops deal +40% more damage | Mutated |
 | Chilling | Burning mutants are slowed 20%, and a chilled elite or boss bites 20% slower. Nothing with Flashpoint, where nothing is left burning | Mutated |
+| Close Quarters | Mutants in the front rank or within 220 px take +35% stack damage | Mutated |
+| Crowd-Pleaser | When your last volley touched 5 or more mutants, the next volley hits +100% harder | Mutated |
 | Culling | A burning mutant under 30% of its health dies at once (a boss too). It has to be burning: nothing with Flashpoint | Mutated |
 | Deadeye | The first unit to hit an elite or boss each second lands 20 more stacks | Mutated |
 | Dregs | The last quarter of a tank hits +80% | Mutated |
-| Fixated | Each second you fire one fuel, its stacks deal +8% more (up to +160%); a swap to another fuel starts it again, and it drains 2% a second while you aren't firing | Mutated |
+| Fixated | Each second you fire one fuel multiplies its stack damage by +8% (up to +160%, x2.6 on its own); swapping resets it, and idle time drains 2%/s | Mutated |
+| Flashburn | After pausing 0.9 s without firing, Flashpoint and volatile Hooch volleys hit +55% harder for 1.05 s | Mutated |
+| Follow-Through | Mutants carrying a two-fuel mark take +25% damage, and off-fuel volleys extend the mark by 0.25 s | Mutated |
+| Head Start | Volleys in the first 1 s of any burst hit +50% harder | Mutated |
+| Kindling | A mutant catching fire for the first time takes 12 extra stacks | Mutated |
 | Marked | Hitting an elite or boss marks it: every stack on it deals x1.4 for 5 s, after every other bonus | Mutated |
 | Opportunist | Stacks hit +90% on slowed mutants. It acts on a burn's ticks: nothing with Flashpoint | Mutated |
+| Outbreak | Every hit also arcs a stack onto 1 nearby mutant | Mutated |
 | Overkill | Damage past a kill carries, six times over, to the toughest burning mutant within 300 px (after a Flashpoint kill: the toughest mutant) | Mutated |
 | Pent-Up | Each second you aren't firing with mutants about, your next burst charges +100% stack damage (up to +300%), spent over your next 30 units (90 with a boss on the field) | Mutated |
-| Primed | The first 25 units from a full tank hit +180% | Mutated |
+| Primed | For 2.5 s after swapping tanks or pausing 1.5 s without firing, volleys hit +25% harder | Mutated |
+| Shrapnel | Breaking a shield or armor hurls 35 stacks onto the 4 nearest mutants within 400 px | Mutated |
+| Slugger | Mutants within 220 px take +25% volley damage and are staggered 0.25 s (at most once every 3 s) | Mutated |
 | Spreading | Burns jump to 2 nearby mutants when a burning mutant dies. With a boss on the field one of the jumps always lands on it. There has to be fuel on it: nothing with Flashpoint | Mutated |
 | Steady Aim | After 2 s without firing, your next unit lands 36 stacks | Mutated |
+| Sunder | Mutants with a shield or armor still up take +35% damage from everything | Mutated |
 | Toxic | Kills leave a toxic cloud that burns 7 stacks a tick for 2 s (70 px), each as strong as a stack you fire. With a boss on the field a second cloud forms on the boss | Mutated |
 | Volatile | Kills explode for 30% of the mutant's max health on mutants nearby (a blast's own kills don't explode). An elite or boss in the blast also loses 3% of its own health | Mutated |
 
@@ -397,164 +415,160 @@ T4 parts that break one rule, at a cost. **They are built** (v0.9.88; they only 
 
 | Keystone | Slot | Rule | Cost | Builds | Its theme |
 |---|---|---|---|---|---|
-| Can Opener | Fuel Line | Shields, armor and health all take your fuel's best multiplier, and 30% more: whatever the fuel is good against, it is good against everything | It takes the fuel line's slot: no line lane's benefit | Brawler, Lancer | Armor |
-| Double Distill | Filter | Every stack hits x2.0: a multiplier, over every stat and cap | Each unit costs 1.25 fuel and makes 15% more heat | Lancer, Furnace | Balanced |
-| Feeding Frenzy | Nozzle | A kill streak: every kill adds +10% to all your stacks (an elite counts five), up to +250%. A Bloom nozzle under it: cone x2, +220% stack damage within 280 px, -20% heat | After 6 s without a kill the streak drains, four kills' worth a second | Brawler | Health |
-| Fever Grip | Shroud & Grip | +25% stack damage per 5% heat, and heat cap +40% | A lockout at 100% heat lasts twice as long | Furnace | Armor |
-| Flashpoint | Igniter | A stack's whole burn lands the instant it is applied, at 1.4 times its total, and at 2.8 times that on anything close (the six nearest mutants, or within 220 px) | Nothing lingers: Spreading, Chilling, Opportunist, Culling and Hellmouth do nothing (burn duration still counts: a longer burn lands more). A kill still sets off Toxic, Volatile and Overkill | Lancer, Brawler | Shield |
-| Gatling Drum | Tank Chassis | Each unit fires from every mounted tank at once, each applying its own fuel's stack, and every tank refills like an idle one | Drains every tank together, each unit makes double heat, and every stack lands at 60% | Juggler | Balanced |
-| Reaction Chamber | Pump | Fuel reactions hit four times as hard: +300% reaction power | +20% heat, and a plain pump's pressure where a Booster would give more | Juggler, Lancer | Shield |
-- **v0.9.34 (the itemization build):** every keystone was run on every build. Three had stayed worth less than a plain lane part whatever their numbers (Afterburner, Blood Line, Backdraft Ring) and were **replaced**, slot for slot, by keystones that scale off things nothing else did: **Feeding Frenzy** (a kill streak), **Reaction Chamber** (fuel reactions) and **Can Opener** (every pool takes your fuel's best multiplier). One you owned became its replacement. Gatling Drum's stacks land at 60%, Flashpoint lands x1.4 and x2.8 more on anything close, Fever Grip gives +25% a 5% of heat (was 7%); Double Distill (x2.0 on every stack) is as it was. With those the lab's forty builds split across six keystones, the largest on about a third (it was half).
+| Can Opener | Tank Chassis | Each tank bites both shields and armor at its best shell multiplier (health bite stays untouched) | Takes the chassis slot: no Saddle Tank capacity/regen bonus | Lancer | Armor |
+| Capacitor | Shroud & Grip | Doubles your gun's charge bonus, and once triggered fires the entire charge out | The gun refuses to fire until its charge is 100% full | Miser, Lancer | Shield |
+| Carrier Rig | Tank Chassis | Every volley also copies 100% of its stacks onto the 3 nearest mutants within 100 px of each mutant hit | Takes the chassis slot: no Saddle Tank +200% capacity/regen or Carousel fast swap | Miser, Brawler | Health |
+| Cryo Tap | Igniter | Volleys on chilled, slowed or stunned mutants refund 40% fuel; freezing refunds 10 fuel; frozen or max-chilled mutants take +35% burn damage and at least x0.55 on shells | Takes the igniter slot: requires chill, slow or freeze to pay off | Miser | Armor |
+| Dead Man's Grip | Shroud & Grip | Once you fire, the trigger stays locked until the tank is dry or the gun reaches 100% heat, adding +40% extra stacks/unit per second held on your deepest target (up to +175%) | You cannot let go early: every burst ends empty or locked out | Furnace | Armor |
+| Double Distill | Igniter | Firing a tank for up to 1.0 s charges a handoff: swapping empowers the new tank up to +85% damage for 2.8 s | Staying on one tank past 5 s trims damage by 20% until you swap | Juggler | Balanced |
+| Feeding Frenzy | Nozzle | A kill streak: every kill adds +10% to all your stacks (an elite counts five), up to +250%, on a wide Bloom frame (cone x2, -20% heat) | After 6 s without a kill the streak drains, four kills' worth a second | Brawler | Health |
+| Fever Grip | Shroud & Grip | +25% stack damage per 5% heat (up to +500% at full heat), and heat cap +40% | A lockout at 100% heat lasts twice as long | Furnace | Armor |
+| Flashpoint | Igniter | A stack's whole burn lands the instant it is applied, at 1.4 times its total, and at 2.0 times that on anything close (the six nearest mutants, or within 220 px) | Nothing lingers: Spreading, Chilling, Opportunist, Culling and Hellmouth do nothing (burn duration still counts). A kill still sets off Toxic, Volatile and Overkill | Lancer, Brawler | Shield |
+| Gatling Drum | Tank Chassis | Each unit fires from every mounted tank at once, triggering two-fuel reactions every 0.7 s, and every tank refills like an idle one | Extra barrels cost 65% fuel and 40% heat each, and every stack lands at 42% | Juggler | Balanced |
+| Marinade | Igniter | Every stack of an aging fuel on a mutant burns as old as the oldest stack on it | Takes the igniter slot: does nothing for fuels that do not age | Miser | Shield |
+| Hanging Mist | Shroud & Grip | Where your flame just swept hangs as a mist for 2 s; unlit mutants that walk into it catch fire with 4 stacks (and trigger Fresh Ground) | Takes the shroud slot: no Heatsink or Insulated bonus | Brawler, Miser | Health |
+| Point-Blank | Igniter | +100% stack damage on the front rank (six nearest mutants) or anything within 280 px of the muzzle | Takes the igniter slot, and adds nothing to mutants standing further out | Brawler | Health |
+| Reaction Chamber | Pump | For 2.5 s after a tank swap, two-fuel reaction pops hit +160% harder and wait 45% less; +15% flow | Only active after swapping tanks; takes the pump slot | Juggler | Shield |
+| Short Fuse | Igniter | The moment a mutant falls under 50% health, it blasts 25% of its max pools onto everything within blast reach (and triggers a half-strength Blastwave) | Takes the igniter slot: no Smoulder burn extension | Brawler | Balanced |
+| Trophy Rack | Igniter | Every elite or boss killed this run adds +1.25% damage to all your stacks, up to +300% | Takes the igniter slot: starts every run at +0% until big game falls | Lancer | Balanced |
+- **Sixteen archetype keystones:** one for each of the fifteen archetypes (Dead Man's Grip, Hanging Mist, Flashpoint, Capacitor, Trophy Rack, Marinade, Fever Grip, Feeding Frenzy, Carrier Rig, Short Fuse, Point-Blank, Cryo Tap, Can Opener, Reaction Chamber and Double Distill), plus Gatling Drum for the three-tank rotary kit. Gatling Drum's stacks land at 42%, Flashpoint lands x1.4 and x2.0 on anything close, and Fever Grip gives +25% per 5% of heat.
 
 ### Malevolent parts
 The top quality. The Workbench can roll it once your best threat is past 21; until then a craft tops out at Mutated. Or upgrade a part's quality at the Workbench (the last step, Mutated to Malevolent, costs ×0.4).
 
 ## Sets
 
-- **Eight sets outside the styles** (v0.9.39), eighteen sets in all. Hot Plate, Nutcracker, Walk-In Freezer, Potluck, Test Kitchen, Oven Mitts, Whole Hog and Last Call belong to no style and have no T5 effect: any build can wear them, each does one thing no other set does, and two of them (Whole Hog, Last Call) add no damage at all. They are listed after the style sets below. A build has six set slots beside its keystone, so a second set is paid for in pieces of the first: in the lab, giving up 2, 3 or 4 of a finished T5 build's own six pieces cost it about 0.7, 1.8 or 2.7 threat levels, and the six that deal damage were sized to give about that back on the builds they suit. Whole Hog and Last Call give back less, and pay in what comes home.
-- **Three of them need something burning** (v0.9.39): Oven Mitts' Cooked, Potluck and Test Kitchen count stacks on a mutant or fuel reactions, so they do nothing under the Flashpoint igniter, which lands a stack's whole burn at once. Hot Plate, Nutcracker and the Freezer work with it (Nutcracker best of all).
-- **Ten sets for the five styles** (v0.9.24; fifteen from v0.6.10: Pit Boss, Steeple Works, Foundry Rig, Thrift Shop and Cocktail Hour are retired, each into the other set of its style, which took its best line; their pieces, blueprints and ads in an old save become the survivor's, and their homes are the survivors' second homes). Every set has a piece for each of the seven slots. Wearing **2, 3 and 4 pieces** turns on its three bonuses and **5** its five-piece effect, and every bonus works on **every fuel** (since v0.7.8). A piece is a normal part of its tier and slot with affixes of its own, and **its lane is fixed** (v0.9.24; it rolled a random lane before, which left a build's set and its lanes at odds): the Showroom's builds wear their set pieces on the lanes the pieces are.
-- **The 4-piece mechanics carry the set** (v0.9.24). The lab found a set worth about 0.6 threat levels and its stat lines no lever at all (doubling them moved a build 0.1), so the mechanics were raised instead: Grease Fire's kills explode for 6 stacks in a 120 px blast, Battered is +8% a stack up to +300% (and +150% close), Arc chains to 6 and chained stacks hit double, Critical Mass needs 30 stacks, Cold Start charges +60% a second to +200% and its chill is 30%, Still Hot is every other unit, and a Bandolier swap is +50% for 3 s. Mind that **Flashpoint** lands a stack's whole burn at once, so anything that counts the stacks *on* a mutant (Battered, Critical Mass, Hellmouth's endless burn, stacks outside the cone) does nothing with it; the Showroom says so on the ads it applies to.
+- **Eighteen archetype sets:** fifteen dedicated archetype sets plus three hybrid sets across the five Showroom shelves (Brawler, Lancer, Furnace, Miser and Juggler). Every set has a piece for each of the seven slots, fixed to the build's lane for that slot. Wearing **2, 3 and 4 pieces** turns on its three archetype rules (its 2-piece fuels or sustains the loop, its 3-piece and 4-piece drive the archetype's payoff), and **5** turns on its five-piece bonus, scaled by how many of the five pieces are T5. Every bonus works on **every fuel** (since v0.7.8).
+- **Retired sets** (v0.9.24): Pit Boss, Steeple Works, Foundry Rig, Thrift Shop and Cocktail Hour are retired into their surviving sets; their pieces, blueprints and ads in an old save map cleanly to the survivor's.
+- **Mind Flashpoint:** the Flashpoint igniter lands a stack's whole burn at once, so mechanics that count stacks lingering on a mutant (Hellmouth's endless burn, Potluck's sharing, Slow Cooker's aging, Oven Mitts' Cooked) need burning stacks instead.
 - **Where they come from** (v0.9.88): a set's pieces are **built**, never found. A piece's blueprint is bought with its faction's favor; the piece is built at T1 from its home's elite material and raised a tier at a time (Starting out > Materials and recipes).
 - **Blueprints:** breaking a piece down (Loadout > Stash) gives 10 + 2 × its quality favor with the set's faction (Blueprint Shards before v0.9.26), times (1 - 0.75 × the share of set blueprints you own; v0.8.2), so ×0.25 once you own them all. A set's blueprint costs 30 favor with its faction (Workbench > SETS), then you build its pieces. Faction reputation gives some blueprints too. Hellmouth's come only that way, with the Glow Cult's top reputation: buying them needs a Hellmouth piece in the stash, and nothing drops one now (an old save that holds a piece can still buy them).
 
 ### Deep Fryer
 Brawler build · all fuels · built with Rancher's Brand, from the The Flesh Farms
-- **2 pieces:** Kills drop +25% raw meat; +40% stack damage
-- **3 pieces:** +150% stack damage within 220 px
-- **4 pieces:** BATTERED: mutants within 220 px take +8% per stack on them (up to +300%)
-- **Five pieces:** Flare-up. Each T5 piece of the five adds 6.6%. A volley landing on something close (the six nearest mutants, or within 220 px) that flares hits x2 and costs no fuel.
-- **Every piece:** From 2 pieces, each of your four best adds to every stack by its tier (T1 to T5): 0.9% / 1.5% / 2.4% / 3.3% / 4.2%.
+- **2 pieces:** BOILING OIL: at a kill streak of 20 or higher, firing makes no heat
+- **3 pieces:** DOUBLE BATCH: every kill counts double toward your kill streak
+- **4 pieces:** OVERFLOW: your streak's free flow bonus climbs up to +175%
+- **Five pieces:** Feeding Time. Each T5 piece of the five adds 20%. At a kill streak of 20 or more, a volley that takes it hits x2.
 
 ### Grease Fire
 Brawler build · all fuels · built with Smokehouse Ash, from the Smokehouse Outskirts
-- **2 pieces:** Stacks +60% damage
-- **3 pieces:** Kills splash 2 stacks nearby
-- **4 pieces:** GREASE FIRE: kills explode for 6 stacks in a wide blast; +60% stack damage
-- **Five pieces:** Flare-up. Each T5 piece of the five adds 6.6%. A volley landing on something close (the six nearest mutants, or within 220 px) that flares hits x2 and costs no fuel.
+- **2 pieces:** WEAKEST LINK: the mutant in the flame with the least health left takes +150% volley damage
+- **3 pieces:** GREASE TRAP: a mutant that dies blasts 30% of its max pools onto everything within 100 px
+- **4 pieces:** GREASE FIRE: corpse and Short Fuse blasts reach 200 px
+- **Five pieces:** Blastwave. Each T5 piece of the five adds 20% of its strength: a death (and half-size at 50% health with Short Fuse) triggers a scorching aftershock across blast reach for 12% of max pools, +25% damage taken for 5 s, and 4 fuel back.
+
+### Oven Mitts
+Brawler build · all fuels · built with Baron's Rivet, from the Rust Flats
+- **2 pieces:** IN THE POCKET: while a mutant stands within 200 px of the muzzle, volleys refund 50% of their fuel
+- **3 pieces:** TOE TO TOE: each second a mutant stands within 200 px adds +10% damage (up to +150%)
+- **4 pieces:** COOKED: a mutant with 30+ stacks deals no contact damage on arrival (every 3 s), and a cooked boss misses 1 bite in 5
+- **Five pieces:** Hot Handle. Each T5 piece of the five adds 20%. A volley that takes it hits x2 on everything close (the six nearest mutants, or within 220 px) and stuns them for 0.3 s.
+
+### Whole Hog
+Brawler build · all fuels · built with Rancher's Brand, from the The Flesh Farms
+- **2 pieces:** FRESH GROUND: every unlit mutant you set alight refunds 40 fuel
+- **3 pieces:** HEAD COUNT: each burning elite counts as 3 mutants alight, and a burning boss counts as 10
+- **4 pieces:** THE DEAD COUNT: a mutant that dies burning keeps counting as alight for 6 s
+- **Five pieces:** Whole Hog. Each T5 piece of the five adds 20% of its strength: every mutant alight adds +20% to every burn (elites count 3, bosses 10, up to +400%).
+
+### Last Call
+Lancer build · all fuels · built with Scorched Reel, from the Dead Drive-In
+- **2 pieces:** FIRST ROUND: after 1 s without firing, your next 200 units cost no fuel
+- **3 pieces:** SNAP SHOT: volleys in the first 1 s of a burst hit +30% harder
+- **4 pieces:** CLOSING TIME: Flashpoint and volatile Hooch damage land +30% harder
+- **Five pieces:** Last Drop. Each T5 piece of the five adds 20% of its strength: volleys fired from the bottom 25% of the tank hit x2.
 
 ### Meltdown
 Lancer build · all fuels · built with Reactor Rod, from the Reactor Row
-- **2 pieces:** Aging fuels (Rad Syrup) age 25% faster, +20% vs elites and bosses, and +20% stack damage beyond 300 px
-- **3 pieces:** Elites and bosses take +25% more from every fuel, and every stack the gun lands on them hits twice as hard
-- **4 pieces:** CRITICAL MASS: a mutant carrying 30+ stacks of one fuel takes +50% from every burn
+- **2 pieces:** BIG GAME: volleys that hit an elite or boss refund 50% of their fuel
+- **3 pieces:** MELTDOWN: elites and bosses take +400% volley damage
+- **4 pieces:** OVERHORIZON: mutants beyond the long-range line (450 px) take +300% volley damage
 - **Five pieces:** Long Shot. Each T5 piece of the five adds 10.8%. A volley that takes it hits x2 and reaches 25% further.
-- **Every piece:** From 2 pieces, each of your four best adds to every stack by its tier (T1 to T5): 3.6% / 6% / 9.6% / 13.2% / 16.8%.
+
+### Nutcracker
+Lancer build · all fuels · built with Tread Link, from the Tank Graveyard
+- **2 pieces:** SLAG FEED: hitting shells refunds 45% fuel; breaking a shell refunds 20 fuel (60 elite/boss) and gives 65% refund for 3 s
+- **3 pieces:** SHELL BURST: a broken shield or armor blasts 100% of its max pool onto the mutant and everything within 150 px
+- **4 pieces:** CRACK: bursts hit 200% across 200 px, trigger at half strength at 50% shell, and chain-break nearby shells
+- **Five pieces:** White-Hot. Each T5 piece of the five adds 20% of its strength: breaking a shell adds +20% damage (elites and bosses +60%), up to +80%, decaying over time.
 
 ### Tesla Coilworks
 Lancer build · all fuels · built with Crater Glass, from the Glow Crater
-- **2 pieces:** +30% vs shields
-- **3 pieces:** Breaking a shield stuns for 1 s
-- **4 pieces:** ARC: every hit chains to 6 nearby mutants, and chained stacks deal +100%. A link with no mutant to jump to arcs back onto the one that was hit, at half strength
-- **Five pieces:** Long Shot. Each T5 piece of the five adds 10.8%. A volley that takes it hits x2 and reaches 25% further.
-- **Every piece:** From 2 pieces, each of your four best adds to every stack by its tier (T1 to T5): 6% / 10% / 16% / 22% / 28%.
+- **2 pieces:** LIVE CONDUIT: volleys hitting a shelled mutant refund 30% fuel, and breaking a shell refunds 12 fuel (36 on elites/bosses)
+- **3 pieces:** ARC BREAK: breaking a shield stuns for 1 s
+- **4 pieces:** ARC: every hit chains to 6 nearby mutants at +100% damage (unspent links arc back onto the target at half strength)
+- **Five pieces:** Seam. Each T5 piece of the five adds 20%. A volley that takes it hits x3 on every mutant with a shield or armor still up and stuns them for 0.3 s.
 
 ### Boiler Room
 Furnace build · all fuels · built with Pit Clinker, from the Smelter Pits
-- **2 pieces:** Heat cap +25%, +35% stack damage
-- **3 pieces:** Stacks +1.2% for every 1% of heat (up to +120% at full heat)
-- **4 pieces:** PRESSURE COOKER: reaching 100% heat starts 3 s without a lockout and +50% flow, then the gun locks out and vents to 0 (once per 45 s); +60% stack damage
-- **Five pieces:** Blowoff. Each T5 piece of the five adds 20%. At 50% heat or more, a volley that takes it hits x2 and stuns what it hits for 0.3 s.
-- **Every piece:** From 2 pieces, each of your four best adds to every stack by its tier (T1 to T5): 4.8% / 8% / 12.8% / 17.6% / 22.4%.
+- **2 pieces:** STOKED FEED: the hotter the gun, the less fuel a unit costs (up to 60% less at full heat)
+- **3 pieces:** SUPERHEATED: stacks deal +5% damage per 1% of heat (up to +500% at full heat)
+- **4 pieces:** PRESSURE COOKER: reaching 100% heat opens 3 s with no lockout and +50% flow before venting (every 45 s)
+- **Five pieces:** Blowoff. Each T5 piece of the five adds 12%. At 50% heat or more, a volley that takes it hits x2 and stuns what it hits for 0.3 s.
 
 ### Hellmouth (rare)
 Furnace build · all fuels · built with Neon Tube, from the The Neon Strip
-- **2 pieces:** All fuels +220% stack damage
-- **3 pieces:** All fuels +20% burn duration and +30% stack damage
+- **2 pieces:** DRIP TRAY: every 200 stacks landed on your deepest target refund 20 fuel (up to 75% of the volley's fuel)
+- **3 pieces:** DIG IN: holding on your deepest target ramps up to +175% extra stacks per unit over 3 s
 - **4 pieces:** HELLMOUTH: stacks stop expiring while the mutant stays in the cone
-- **Five pieces:** Blowoff. Each T5 piece of the five adds 20%. At 50% heat or more, a volley that takes it hits x2 and stuns what it hits for 0.3 s.
+- **Five pieces:** Well Done. Each T5 piece of the five adds 20% of its strength: every 300 stacks on a mutant multiplies every burn on it by x1.5 (up to 4 steps, x5.06 at 1,200 stacks).
+
+### Hot Plate
+Furnace build · all fuels · built with Pit Clinker, from the Smelter Pits
+- **2 pieces:** GRIDDLE: the far end of your flame leaves a burning patch (4 s): 32 stacks a second on mutants in it
+- **3 pieces:** SIMMER PLATE: the patch burns 64 stacks a second and slows mutants on it 30%
+- **4 pieces:** FIREBREAK: 96 stacks a second, and patches that touch last as long as any one is fed
+- **Five pieces:** Sear. Each T5 piece of the five adds 20%. A volley that takes it hits x2 on everything at the far end of your flame (the last 50% of its reach) and stuns them for 0.7 s.
+
+### Walk-In Freezer
+Miser build · all fuels · built with Fulgurite, from the Static Fields
+- **2 pieces:** DEEP CHILL: burning mutants slow by 9% a second, up to 55%
+- **3 pieces:** FLASH FREEZE: at full chill a mutant freezes for 2.5 s, once every 5 s (a boss 1.25 s)
+- **4 pieces:** SHATTER: a frozen mutant under 20% health breaks at once, and frozen deaths burst 50% max health across 150 px
+- **Five pieces:** Cold Snap. Each T5 piece of the five adds 9.6%. A volley that takes it hits x2 on every mutant that is slowed, stunned or frozen and stuns them for 0.02 s.
 
 ### Glacier Works
 Miser build · all fuels · built with Sewer Pearl, from the Sewer Delta
-- **2 pieces:** The gun cools 50% faster
-- **3 pieces:** Burning mutants slow 30%
-- **4 pieces:** COLD START: Pent-Up without the behavior (+60% a second idle, up to +200%), twice as fast with it; +40% stack damage
-- **Five pieces:** Second Helping. Each T5 piece of the five adds 15.6%. A volley that takes it hits x2 and costs no fuel.
-- **Every piece:** From 2 pieces, each of your four best adds to every stack by its tier (T1 to T5): 3.6% / 6% / 9.6% / 13.2% / 16.8%.
+- **2 pieces:** COLD BANK: tanks refill twice as fast (+100%) while you aren't firing
+- **3 pieces:** RECAPTURE: every kill restores 30% of a full charge
+- **4 pieces:** DEEP CELL: a full charge lasts 6 s of firing
+- **Five pieces:** Arc Bite. Each T5 piece of the five adds 20% of its strength: while the gun holds any charge, your fuel bites shields, armor and health at its best multiplier.
+
+### Potluck
+Miser build · all fuels · built with Bloat Bladder, from the Bloat Marsh
+- **2 pieces:** PASS THE BOWL: every stack Potluck or Contagion shares onto another mutant refunds 0.2 fuel
+- **3 pieces:** FAMILY STYLE: each second every burning mutant copies 25% of its unshared stacks onto the 4 nearest within 100 px
+- **4 pieces:** FULL TABLE: Potluck shares across 150 px onto up to 8 nearby mutants each second
+- **Five pieces:** Hot Pass. Each T5 piece of the five adds 20% of its strength: stacks Potluck shares onto nearby mutants hit +100% harder.
 
 ### Slow Cooker
 Miser build · all fuels · built with Bog Cap, from the Fungal Bog
-- **2 pieces:** +25% burn duration; tanks regen +1.5 units/s while you aren't firing
-- **3 pieces:** Stacks on mutants outside the cone deal +45% damage
-- **4 pieces:** SIMMER: every 10th unit applies 2 stacks, and stacks outside the cone deal +25% more; all fuels +57% stack damage
+- **2 pieces:** LOW SIMMER: burning mutants move 25% slower
+- **3 pieces:** RIPE: once a mutant's oldest aging stack has burned for 4 s, that fuel hits twice as hard (+100%)
+- **4 pieces:** SLOW COOK: every fuel ages at +25% damage per second on the mutant, up to +250%
 - **Five pieces:** Second Helping. Each T5 piece of the five adds 15.6%. A volley that takes it hits x2 and costs no fuel.
-- **Every piece:** From 2 pieces, each of your four best adds to every stack by its tier (T1 to T5): 4.2% / 7% / 11.2% / 15.4% / 19.6%.
 
 ### Bandolier
 Juggler build · all fuels · built with Prayer Gear, from the Scrap Mountain
-- **2 pieces:** +1 tank mount on any chassis (up to 4)
-- **3 pieces:** Swapping tanks gives +50% stack damage for 3 s
-- **4 pieces:** QUICK DRAW: a swap within 1 s of the last costs no swap time
-- **Five pieces:** Fresh Tank. Each T5 piece of the five adds 14.4%. A volley that takes it hits x2 and makes no heat.
-- **Every piece:** From 2 pieces, each of your four best adds to every stack by its tier (T1 to T5): 3.6% / 6% / 9.6% / 13.2% / 16.8%.
+- **2 pieces:** QUICK DRAW: swaps take 0 s, and for 2 s after a swap volleys refund 55% fuel and shed 45% of their heat
+- **3 pieces:** DEEP MARK: two-fuel reaction marks are +85% stronger and last 50% longer
+- **4 pieces:** PRIMED MARK: marks scale up to +75% stronger with burning stacks (full at 50) and splash across 145 px
+- **Five pieces:** Finisher. Each T5 piece of the five adds 20% of its strength: hitting a marked mutant with another fuel deals +55% damage and inherits the marking fuel's best pool bites.
 
 ### Moonshine Run
 Juggler build · all fuels · built with Scorched Reel, from the Dead Drive-In
-- **2 pieces:** Tanks +25% capacity, swap time -25%
-- **3 pieces:** Swapping tanks fires +25% flow for 2 s
-- **4 pieces:** STILL HOT: every other unit also applies a stack of the fuel fired before it; +30% stack damage
-- **Five pieces:** Fresh Tank. Each T5 piece of the five adds 14.4%. A volley that takes it hits x2 and makes no heat.
-- **Every piece:** From 2 pieces, each of your four best adds to every stack by its tier (T1 to T5): 0.9% / 1.5% / 2.4% / 3.3% / 4.2%.
-
-### Walk-In Freezer
-Any build · all fuels · built with Fulgurite, from the Static Fields
-- **2 pieces:** Burning mutants slow by 6% a second, up to 40%
-- **3 pieces:** At full chill a mutant freezes for 2 s, once every 6 s (a boss 1 s)
-- **4 pieces:** SHATTER: a frozen mutant that dies bursts for 25% of its health onto mutants within 100 px; a frozen mutant under 15% health breaks
-- **Five pieces:** Cold Snap. Each T5 piece of the five adds 9.6%. A volley that takes it hits x2 on every mutant that is slowed, stunned or frozen and stuns them for 0.02 s.
-
-### Hot Plate
-Any build · all fuels · built with Pit Clinker, from the Smelter Pits
-- **2 pieces:** The far end of your flame leaves a burning patch (4 s): 32 stacks a second on mutants in it
-- **3 pieces:** The patch burns 64 stacks a second and slows mutants on it 30%
-- **4 pieces:** FIREBREAK: 96 stacks a second, and patches that touch last as long as any one is fed
-- **Five pieces:** Sear. Each T5 piece of the five adds 20%. A volley that takes it hits x2 on everything at the far end of your flame (the last 50% of its reach) and stuns them for 0.7 s.
-- **Every piece:** From 2 pieces, each of your four best adds to every stack by its tier (T1 to T5): 3% / 5% / 8% / 11% / 14%.
-
-### Last Call
-Any build · all fuels · built with Scorched Reel, from the Dead Drive-In
-- **2 pieces:** The horn sounds 15 s before the truck (not 10), and kills in its window pay x4 (not x3)
-- **3 pieces:** The gun makes no heat while the truck is starting
-- **4 pieces:** ENCORE: when the truck arrives the horn sounds once more: another wave, another window, another 30 s
-- **Five pieces:** One More Round. Each T5 piece of the five adds 20%. For 15 s after the threat level rises, a volley that takes it hits x2 and makes no heat.
-- **Every piece:** From 2 pieces, each of your four best adds to every stack by its tier (T1 to T5): 3% / 5% / 8% / 11% / 14%.
-
-### Nutcracker
-Any build · all fuels · built with Tread Link, from the Tank Graveyard
-- **2 pieces:** A broken shield drops Chemicals and broken armor drops Scrap; +40% vs shields and armor
-- **3 pieces:** A shell that breaks bursts: 60% of it comes off the same shell of mutants within 120 px
-- **4 pieces:** CRACK: the burst is 120%, and a shell a burst breaks bursts too
-- **Five pieces:** Seam. Each T5 piece of the five adds 20%. A volley that takes it hits x3 on every mutant with a shield or armor still up and stuns them for 0.3 s.
-- **Every piece:** From 2 pieces, each of your four best adds to every stack by its tier (T1 to T5): 1.5% / 2.5% / 4% / 5.5% / 7%.
-
-### Oven Mitts
-Any build · all fuels · built with Baron's Rivet, from the Rust Flats
-- **2 pieces:** The pig heals 1 HP each time the threat level rises
-- **3 pieces:** COOKED: a mutant carrying 30 or more stacks does no damage when it reaches you, at most one every 3 s. A boss carrying them misses one bite in five
-- **4 pieces:** SECOND WIND: once a run, a hit that would kill you leaves you at 3 HP with full armor and lights everything near the truck
-- **Five pieces:** Hot Handle. Each T5 piece of the five adds 20%. A volley that takes it hits x2 on everything close (the six nearest mutants, or within 220 px) and stuns them for 0.3 s.
-
-### Potluck
-Any build · all fuels · built with Bloat Bladder, from the Bloat Marsh
-- **2 pieces:** A burning mutant passes 5 stacks a second to each mutant touching it
-- **3 pieces:** 10 stacks a second, to mutants within 40 px
-- **4 pieces:** PATIENT ZERO: the mutant carrying the most stacks shares half of them each second with everything within 150 px (a shared stack isn't shared again)
-- **Five pieces:** Heaped Plate. Each T5 piece of the five adds 7.2%. A volley that takes it hits x2 on every mutant already carrying 20 stacks or more and makes no heat.
+- **2 pieces:** STILL SPIN: held fire cuts fuel cost up to 30% over 2.5 s; reaction pops refund 6 fuel (45/s) and shed 3% heat (10%/s)
+- **3 pieces:** CROSSFIRE: each extra fuel burning on a mutant adds +30% damage; reaction pops hit +45% with per-pair waits
+- **4 pieces:** FULL RUN: held Gatling fire ramps +35% damage over 2.5 s, and reaction pops chain to 2 burning mutants within 185 px
+- **Five pieces:** Cascade. Each T5 piece of the five adds 20% of its strength: each two-fuel reaction adds +10% burn damage on that mutant (up to +75% for 6 s), and Chain Reaction rebounds onto a lone target.
 
 ### Test Kitchen
-Any build · all fuels · built with Mall Token, from the The Food Court
-- **2 pieces:** A fuel reaction lands 5% of everything burning on the mutant at once
-- **3 pieces:** 14%; reactions wait half as long, and each pair of fuels has its own wait (never Spatter)
-- **4 pieces:** CHAIN REACTION: 23%, and a reaction goes off on the 2 nearest burning mutants too (never Spatter)
-- **Five pieces:** Eureka. Each T5 piece of the five adds 6%. A volley that takes it hits x2 on every mutant a reaction went off on in the last 3 s and makes no heat.
-
-### Whole Hog
-Any build · all fuels · built with Rancher's Brand, from the The Flesh Farms
-- **2 pieces:** Every kill drops its materials
-- **3 pieces:** Elites and bosses drop their hoard twice (not the meat)
-- **4 pieces:** NOSE TO TAIL: a run that gets out brings one more of the place's trophy for every boss killed
-- **Five pieces:** Prime Cut. Each T5 piece of the five adds 10.8%. A volley that takes it hits x2 on elites and bosses.
-- **Every piece:** From 2 pieces, each of your four best adds to every stack by its tier (T1 to T5): 3% / 5% / 8% / 11% / 14%.
+Juggler build · all fuels · built with Mall Token, from the The Food Court
+- **2 pieces:** EXOTHERMIC: each two-fuel reaction pop refunds 8 fuel (up to 50/s) and sheds 4% heat (up to 12%/s)
+- **3 pieces:** CATALYST BENCH: reaction pops deal +90% damage, wait 45% less, and track cooldowns per ordered fuel pair
+- **4 pieces:** CHAIN REACTION: each reaction pop jumps onto up to 3 burning mutants within 195 px (rebounds onto a lone target)
+- **Five pieces:** Cascade. Each T5 piece of the five adds 20% of its strength: each two-fuel reaction adds +10% burn damage on that mutant (up to +75% for 6 s), and Chain Reaction rebounds onto a lone target.
 
 ## Exotic parts
 
@@ -583,22 +597,22 @@ Blueprints from the Sewer Kings; crafted with Tallow Brick (Bloat Marsh).
 | Fuel Line | Schmaltz Aorta | RENDERING: Lard bites armor at x2 and shields at x1. A mutant that dies with Lard on it puts fuel back in the tank, more from a big one |
 | Nozzle | Schmaltz Throat | SLIP: The touch of Lard takes a mutant's feet away: stunned 1.5 s, and again every 3 s |
 | Tank Chassis | Schmaltz Altar | GREASED FEED: Every 4 s the feed coughs grease over the cone: 12 Lard stacks, a 0.25 s stun and a 60% slow for 3 s |
-| Pump | Drippings Bellows | GUSHER: Lard adds no heat, flows +100% and bites shields and armor at x1 |
+| Pump | Drippings Bellows | GUSHER: Hitting a mutant carrying 100+ Lard stacks refunds 20% fuel, and every 320 Lard stacks on it erupts 13% of its remaining Lard burn across 175 px onto all pools |
 | Igniter | Schmaltz Crown | GREASE BOMB: A mutant that dies with Lard on it bursts: 2 Lard stacks plus 6% of the Lard it carried on everything around it, more and wider from a big mutant |
-| Filter | Drippings Sieve | CLARIFIED: Lard bites shields at x2 and armor at x1 |
-| Shroud & Grip | Tallow Mitt | SLICK: Whatever the gun hits, with any fuel, is slick for 2 s: slowed 50%, and it takes +30% from everything |
+| Filter | Drippings Sieve | CLARIFIED: Once a mutant carries 100 or more Lard stacks, Lard bites its shields and armor as hard as its health |
+| Shroud & Grip | Tallow Mitt | SLICK: Two-fuel pairs involving Lard hit +65% harder, refund +10 fuel on pop, and Lard marks slow an extra 12% |
 
 ### Swamp Napalm
 Blueprints from the Sewer Kings; crafted with Napalm Amber (Fungal Bog).
 
 | Slot | Part | Effect |
 |---|---|---|
-| Fuel Line | Swamp-King Aorta | NEVER DRIES: A new Napalm stack sets the burn of those already there back to full, and each one that lands makes Napalm hit that mutant 3% harder (up to +200%) |
-| Nozzle | Swamp-King Throat | CONTAGION: Each second a burning mutant passes 4 Napalm stacks to every mutant touching it that carries fewer |
-| Tank Chassis | Swamp-King Altar | FERMENT: Napalm ferments in the tank into acid: it bites shields and armor at x1.3 |
-| Pump | Jelly Bellows | GLOB LAUNCHER: Twice a second one glob lands everything the pump would have sprayed on a 150 px splat, at x3, and sticks what it lands on for 0.3 s |
+| Fuel Line | Swamp-King Aorta | NEVER DRIES: Two-fuel pairs involving Napalm hit +55% harder; while a Napalm mark holds, burns on that mutant cannot expire and deal +25% damage |
+| Nozzle | Swamp-King Throat | CONTAGION: Mutants carrying shared stacks take +25% burn damage and hop 18% of their stacks each second onto up to 4 neighbours within 155 px |
+| Tank Chassis | Swamp-King Altar | FERMENT: While 8 or more mutants count as alight, Napalm bites shields and armor as hard as health |
+| Pump | Jelly Bellows | GLOB LAUNCHER: Twice a second one glob lands everything the pump would have sprayed on a 150 px splat, at x3 |
 | Igniter | Swamp-King Crown | PLAGUE: A mutant that dies with Napalm on it passes 100% of its stacks, with the time each has left, to the nearest mutant |
-| Filter | Jelly Sieve | SEEPS THROUGH: Under a shield or armor, Napalm also burns the health beneath, at 15% of its strength. On bare health it hits +40% |
+| Filter | Jelly Sieve | SEEPS THROUGH: While 8 or more mutants count as alight, every mutant alight takes 160 free Napalm stacks each second |
 | Shroud & Grip | Bog Mitt | TAR PIT: Napalm slows 6% a stack, up to 55%. A mutant at the cap is stuck: every other hit it throws at the pig does nothing |
 
 ### Thermite Slurry
@@ -606,13 +620,13 @@ Blueprints from the Rust Barons; crafted with Slag Heart (Smelter Pits).
 
 | Slot | Part | Effect |
 |---|---|---|
-| Fuel Line | Forge-Heart Aorta | SMELTER: Thermite hits +100%. Armor it breaks is smelted: 15 fuel back in the tank, 40 stacks on everything within 120 px, and that mutant takes +300% from everything for the rest of its life |
+| Fuel Line | Forge-Heart Aorta | SMELTER: Two-fuel pairs involving Thermite hit +50% harder, refund +10 fuel, and shave an extra 5% of remaining armor on pop |
 | Nozzle | Forge-Heart Throat | LANCE: The cone narrows to 67% of its width and reaches 40% further; everything in the line takes +60%, and its armor x3.5 |
 | Tank Chassis | Forge-Heart Altar | HEAT SINK: Above half heat Thermite burns the gun's heat instead of fuel, and hits +50% |
 | Pump | Crucible Bellows | FORGE BLAST: The hotter the gun, the harder Thermite hits: up to +200% at full heat. It heats the gun 20% faster |
-| Igniter | Forge-Heart Crown | SPRAY: Armor Thermite breaks sprays 150% of its weight onto the armor of everything within 130 px |
-| Filter | Crucible Sieve | CRACKED OPEN: Armor Thermite breaks stuns everything within 160 px for 2 s, and that mutant is cracked open for good: it takes 200% more from everything, after every other bonus. A boss is cracked open as soon as Thermite has its armor under 50%. The break jumps: the weakest armor within reach breaks the same way, up to 4 in a row (a boss's armor loses 15% instead, and stops it) |
-| Shroud & Grip | Slag Mitt | TEMPERED: Each armor Thermite breaks makes the next 160 units of any fuel hit +220% |
+| Igniter | Forge-Heart Crown | SPRAY: Breaking a shell sprays 160 stacks at x2.5 damage onto every survivor within 350 px |
+| Filter | Crucible Sieve | CRACKED OPEN: Breaking a shell (or taking a boss shell under 50%) stuns within 180 px for 2 s and cracks those mutants open for good: +150% damage from everything |
+| Shroud & Grip | Slag Mitt | TEMPERED: Breaking a shell (or taking a boss shell under 50%) tempers the gun for 4.5 s: all fuels deal +100% damage |
 
 ### Ion Gel
 Blueprints from the Glow Cult; crafted with Ion Crystal (Static Fields).
@@ -621,10 +635,10 @@ Blueprints from the Glow Cult; crafted with Ion Crystal (Static Fields).
 |---|---|---|
 | Fuel Line | Storm Aorta | STORM LINE: Every 3 s the line throws 60 Ion stacks and a 1.5 s stun on everything within 320 px of the muzzle |
 | Nozzle | Storm Throat | CHAIN LIGHTNING: Ion Gel hits its cone +50%, then arcs to 10 more mutants beyond it at x14, each arc 10% weaker. Each mutant an arc reaches is jolted: stunned 0.5 s |
-| Tank Chassis | Storm Altar | PARALLEL CIRCUIT: Ion Gel bites armor and health at x1 its bite on shields, and with Ion Gel in a tank your other fuel bites shields at x3 or better |
+| Tank Chassis | Storm Altar | PARALLEL CIRCUIT: Two-fuel pairs involving Ion Gel hit +40% harder, and your other mounted fuels bite shields at x1.0 or better |
 | Pump | Capacitor Bellows | PULSE: Ion Gel charges for 2 s and fires it all at once in a double cone at +150%, with a half-second stun |
-| Igniter | Storm Crown | EMP: A shield Ion Gel pops deals 40% of what it held to everything within 150 px, shields first |
-| Filter | Capacitor Sieve | OVERLOAD: A shield Ion Gel pops stuns everything within 110 px for 1 s, and that mutant takes +100% from everything for 4 s |
+| Igniter | Storm Crown | EMP: Breaking a shell blasts 65% of that shell's max pool across 320 px onto all pools and stuns for 1.5 s |
+| Filter | Capacitor Sieve | OVERLOAD: Breaking a shell (or taking a boss shell under 50%) stuns within 180 px for 1.5 s and overloads them for 6 s: +120% damage taken |
 | Shroud & Grip | Static Mitt | STATIC FIELD: Every 2.5 s, 35 Ion stacks and a 1.5 s stun on everything within 300 px of the pig |
 
 ### Rocket Hooch
@@ -633,11 +647,11 @@ Blueprints from the Rust Barons; crafted with Still Copper (Scrap Mountain).
 | Slot | Part | Effect |
 |---|---|---|
 | Fuel Line | Rocket Aorta | ROCKET LINE: Every 3 s a rocket lands 80 Hooch stacks and a 1 s stun on the thickest knot of mutants in range |
-| Nozzle | Rocket Throat | FIREBALL: A mutant that dies with Hooch on it goes up: x0.75 of what its Hooch had left lands on everything within 90 px |
-| Tank Chassis | Rocket Altar | KICK: Every 50 units of Hooch the tank kicks: everything in the cone takes 36 extra stacks and a 0.4 s stun |
+| Nozzle | Rocket Throat | FIREBALL: Every kill (and every 60 Hooch units fired) hurls a homing fireball at the toughest mutant in reach: 24% of dead max pools across 175 px plus 16 Hooch stacks |
+| Tank Chassis | Rocket Altar | KICK: Every 50 units of Hooch the tank kicks: everything in the cone takes 36 extra stacks and a 0.4 s stun (2 s stun rest per mutant) |
 | Pump | Moonshine Bellows | REDLINE: Past half heat Hooch hits harder the hotter the gun: +300% at full heat. It heats the gun 25% faster |
 | Igniter | Rocket Crown | FLASHBANG: A Hooch kill staggers everything within 80 px for 0.15 s and leaves 4 stacks on it |
-| Filter | Moonshine Sieve | DOOR-KICKER: A shield or armor Hooch breaks blows in: 50 stacks and a stagger on everything within 120 px |
+| Filter | Moonshine Sieve | CHASER: Two-fuel pairs involving Hooch hit +50% harder; swapping into Hooch after 0.8 s of priming makes your next 45 Hooch units free and +65% stronger |
 | Shroud & Grip | Mash Mitt | ROCKET VENT: An overheat with Hooch loaded doesn't hurt: it is dumped forward as 160 stacks and a 2 s stun on everything in front, and heat drops to 30% (every 5 s) |
 
 ### Rad Syrup
@@ -651,7 +665,7 @@ Blueprints from the Glow Cult; crafted with Isotope Seed (The Neon Strip).
 | Pump | Isotope Bellows | DOSE: Every Rad stack that has ever landed on a mutant raises Rad Syrup's damage on it by 10% (up to +400%) |
 | Igniter | Half-Life Crown | CRITICAL MASS: At 60 Rad stacks a mutant goes critical, once: 100% of what its Rad had left hits everything within 120 px, and each gets 15 stacks |
 | Filter | Isotope Sieve | HARD GLOW: Under half health a mutant with Rad Syrup on it glows hard, once: stunned 2.5 s, +100% from everything for 6 s, and 80 stacks on everything within 120 px |
-| Shroud & Grip | Glowing Mitt | GLOW: Each second a mutant with Rad Syrup on it passes 8 stacks to every mutant within 90 px that carries fewer |
+| Shroud & Grip | Glowing Mitt | GLOW: Each second a mutant with Rad Syrup on it passes 8 stacks within 90 px; in two-fuel pairs Rad hits +40% harder and irradiated marks age all burns +50% faster |
 
 ### Fryer Oil
 Blueprints from the Sewer Kings; crafted with Crackling (The Food Court).
@@ -662,8 +676,8 @@ Blueprints from the Sewer Kings; crafted with Crackling (The Food Court).
 | Nozzle | Deep-Fry Throat | FRY BASKET: The cone is 25% wider, and Fryer Oil bites shields and armor at x1.4 |
 | Tank Chassis | Deep-Fry Altar | FRY STATION: Fryer Oil hits +90%, and +8% more for each raw cut you are carrying (up to +200% in all) |
 | Pump | Crackling Bellows | CRISPY: 1.5 s in the oil and a mutant is crispy: +400% from everything, it shatters under 25% health, and a crispy mutant that dies puts 2 fuel back in the tank |
-| Igniter | Deep-Fry Crown | BATTERED: The longer a mutant has been in the oil, the harder Fryer Oil hits it: +50% a second, up to +600%. Fried cuts are worth +50% |
-| Filter | Crackling Sieve | TENDERISE: A shield or armor Fryer Oil has touched takes +400% from every fuel. Fryer Oil is +50% on bare health |
+| Igniter | Deep-Fry Crown | BATTERED: The longer a mutant has been in the oil, the harder Fryer Oil hits it: +50% a second, up to +600% |
+| Filter | Crackling Sieve | TENDERISE: Two-fuel pairs involving Fryer Oil hit +60% harder, and Fryer pops and marks open shields and armor to at least x1.65 from every fuel |
 | Shroud & Grip | Batter Mitt | FRIED STIFF: A mutant Fryer Oil touched in the last 3 s is slowed 60% |
 
 ## Fuels and stills
@@ -672,13 +686,13 @@ Each fuel comes from its own **still** in the Production yard. Rendered Lard's s
 
 | Fuel | Still | Blueprint | Damage | vs health / shields / armor | Burn | Heat | Rule |  |
 |---|---|---|---|---|---|---|---|---|
-| Rendered Lard | Rendering Kettle | from the start | 1 | ×1.2 / ×0.25 / ×0.25 | ×1 | ×0.6 | - | Rendered from... best not to ask. Sticks to flesh, slides off metal. |
-| Swamp Napalm | Bog-Gas Fermenter | Sewer Delta, threat 3 | 1 | ×1.35 / ×0.25 / ×0.25 | ×1.6 | ×0.8 | - | Gelled bog-gas. Burns forever, mostly on meat. |
-| Thermite Slurry | Crucible Furnace | Rust Flats, threat 4 | 1 | ×0.85 / ×0.25 / ×2 | ×0.8 | ×1.2 | - | Eats through scrap plating like it owes money. |
-| Ion Gel | Capacitor Stack | Glow Crater, threat 4 | 1 | ×0.7 / ×2.2 / ×0.25 | ×0.9 | ×1 | - | Crackling blue goop. Pops rad-shields like soap bubbles. |
-| Rocket Hooch | Copper Moonshine Still | The Junk Bazaar, threat 8 | 1.4 | ×1.1 / ×1.1 / ×1.1 | ×0.6 | ×1.5 | - | Triple-distilled. Do not drink. Okay, maybe a sip. |
-| Rad Syrup | Glow Vat | Reactor Row, threat 12 | 0.19 | ×1 / ×1 / ×0.8 | ×1.4 | ×0.7 | each stack deals +12% more for every second it has burned (up to +80%) | Sweet, sticky and glowing. The longer it clings, the worse it gets. |
-| Fryer Oil | Deep-Fry Drum | The Flesh Farms, threat 12 | 0.85 | ×1.2 / ×0.25 / ×0.25 | ×0.8 | ×1.3 | its kills drop cuts already fried: they skip the smoker and sell for +25% | Ten thousand batches deep. Whatever it kills comes out crispy. |
+| Rendered Lard | Rendering Kettle | from the start | 1 | ×1.2 / ×0.25 / ×0.25 | ×1 | ×0.6 | held fire takes up to 30% less fuel over 2.5 s | Rendered from... best not to ask. Pours cheaper the longer you hold: up to 30% less fuel after 2.5 s. |
+| Swamp Napalm | Bog-Gas Fermenter | Sewer Delta, threat 3 | 1 | ×1.35 / ×0.25 / ×0.25 | ×1.6 | ×0.8 | last stack never runs out, and mutants already alight take +100% stacks | Gelled bog-gas. Its last stack on a mutant never goes out, and mutants already alight take +100% stacks. |
+| Thermite Slurry | Crucible Furnace | Rust Flats, threat 4 | 1 | ×0.85 / ×0.25 / ×2 | ×0.8 | ×1.2 | Eats plate 0.6 | Eats through plating: any shelled mutant it burns takes +60% from every fuel for the rest of its life. |
+| Ion Gel | Capacitor Stack | Glow Crater, threat 4 | 1 | ×0.7 / ×2.2 / ×0.25 | ×0.9 | ×1 | charges while idle over 4.0 s up to +300% damage (lasts 3.0 s of fire), Charge duration 3 | Crackling blue goop. Charges while idle over 4 s up to +300% damage for 3 s of fire. |
+| Rocket Hooch | Copper Moonshine Still | The Junk Bazaar, threat 8 | 1.4 | ×1.1 / ×1.1 / ×1.1 | ×0.6 | ×1.5 | besides its stacks, 50% of each unit's whole burn lands at once | Triple-distilled. Beside its stacks, 50% of each unit's whole burn lands on impact. |
+| Rad Syrup | Glow Vat | Reactor Row, threat 12 | 0.19 | ×1 / ×1 / ×0.8 | ×1.4 | ×0.7 | each stack deals +12% more for every second it has burned (up to +80%) | Sweet, sticky and glowing. Each stack hits +12% harder for every second it has burned (up to +80%). |
+| Fryer Oil | Deep-Fry Drum | The Flesh Farms, threat 12 | 0.85 | ×1.2 / ×0.25 / ×0.25 | ×0.8 | ×1.3 | each point of kill streak adds +3.0% free flow (up to +100%), Frenzy cap 1, the streak bleeds 7% a second | Ten thousand batches deep. Each point of kill streak adds +3% free flow (up to +100%); the streak bleeds 7%/s. |
 
 Damage is per stack per tick; burn multiplies the 3 s a stack lasts; heat multiplies the heat each unit makes.
 
@@ -703,33 +717,48 @@ Damage is per stack per tick; burn multiplies the 3 s a stack lasts; heat multip
 
 ## Fuel reactions
 
-Swap fuels and they **react**. When stacks of one fuel land on a mutant that's still burning with another, the burning fuel's reaction goes off. A word pops on the mutant and the fire shows it (on LIVE HIGH and ULTRA).
+Swap fuels and they **react**. When stacks of one fuel land on a mutant that is still burning with another, the ordered pair `(burning fuel -> landing fuel)` fires from the **42-cell two-fuel pair grid**. The **burning fuel** sets a lasting **Mark** on the mutant, and the **landing fuel** sets off an immediate **Pop**, so `A -> B` and `B -> A` are two distinct reactions. A word pops on the mutant and the fire shows it (on LIVE HIGH and ULTRA).
 
-- **It takes a swap.** The fuel that lands has to be a different one from the last fuel that landed on that mutant. Holding one fuel never reacts.
+- **It takes a swap.** The fuel that lands has to be a different one from the last fuel that landed on that mutant (or fired together through **Gatling Drum** every 0.7 s). Holding one fuel never reacts.
 - **What counts as landing:** the gun's stream and your gear's effects (Gatling Drum, Still Hot, Vent bursts, set pools and blasts, chains). Part mutations (Spreading, Toxic, Volatile, Chilling, Backfire, Overkill) don't, and neither does a reaction's own fire.
-- **How often:** each reaction goes off at most once every 0.5 s on one mutant (some wait longer: see the table).
+- **How often:** each reaction goes off at most once every 0.5 s on one mutant; **Test Kitchen** and **Moonshine Run** track waits per ordered fuel pair and shorten them.
 - **Flashpoint** burns a stack out the instant it lands, so nothing is left burning to react with.
 
-### The seven reactions (the burning fuel's)
+### Marks (set by the burning fuel)
 
-| Burning fuel | Reaction | What it does |
+| Burning fuel | Mark | What it leaves on the mutant |
 |---|---|---|
-| Rendered Lard | Spatter | Copies of 30% of its stacks splash onto the nearest mutant within 150 px (the burning one keeps its own). At most every 2 s on one mutant. |
-| Thermite Slurry | Breach | For 4 s, every other fuel hits armor at full strength, however weak it usually is against armor. |
-| Ion Gel | Static jolt | A 0.5 s stun (half on a boss), at most every 3 s. |
-| Swamp Napalm | Burn-off | Its stacks burn out ×2 as fast for ×2.4 the damage a tick: ×1.2 in all, much sooner. A stack burns off once. |
-| Rocket Hooch | Flashover | Everything its stacks had left lands at once, ×1.75, and they're gone. |
-| Rad Syrup | Fallout | For 6 s the arriving fuel's stacks grow with age, like Rad Syrup's. |
-| Fryer Oil | Hot oil | For 4 s every other fuel hits health +50%. |
+| Rendered Lard | Grease Coat | Slows 35% and freezes stack expiry on the partner fuel (or extends burns). |
+| Swamp Napalm | Tarred | Slows 40% and amplifies incoming burn ticks by +35%. |
+| Thermite Slurry | Slagged | Opens armor bite (+1.0x minimum) and softens all damage taken by +25%. |
+| Ion Gel | Magnetized | Stuns (half on bosses) and opens shield bite (+1.0x minimum). |
+| Rocket Hooch | Fuming | Amplifies incoming burn and volley damage by +40%. |
+| Rad Syrup | Irradiated | Grants Rad's aging curve to every fuel burning on that mutant. |
+| Fryer Oil | Basted | Opens health bite (+45%) and hastens tick rate. |
 
-### Combos (two fuels together)
+### Pops (triggered by the landing fuel)
 
-| Fuels | Combo | What it does |
+| Landing fuel | Pop | What goes off immediately |
 |---|---|---|
-| Thermite + Ion Gel | Thermal shock | Shields and armor break together: 20% of what's left of each, but no more than ×4 the damage the Thermite and Ion burns have left on that mutant. At most every 4 s. |
-| Swamp Napalm + Rocket Hooch | Inferno | A flashover on a mutant burning with Napalm throws 50% of its Napalm onto up to 3 mutants nearby. |
-| Rendered Lard + Swamp Napalm | Tar | Slowed 30% for 3 s, and every burn on it lasts 0.5 s longer (once a stack). |
-| Ion Gel + Rad Syrup | Isotope arc | A jolt carries 50% of the aged Rad stacks to the nearest mutant within 170 px. |
+| Rendered Lard | Grease Spatter | Splashes copies of burning stacks onto nearby mutants. |
+| Swamp Napalm | Napalm Wash | Accelerates burning stacks and splashes Napalm onto neighbours. |
+| Thermite Slurry | Thermite Torch | Deals immediate armor-weighted burst damage based on burning load. |
+| Ion Gel | Arc Discharge | Deals immediate shield-weighted burst damage and arcs to neighbours. |
+| Rocket Hooch | Flashover Blast | Detonates a share of remaining burn damage across a blast radius. |
+| Rad Syrup | Isotope Pulse | Pulses aged radiation damage and adds fresh Rad stacks. |
+| Fryer Oil | Boiling Spatter | Bursts scalding health-weighted oil damage onto the target and nearby crowd. |
+
+### All 42 ordered fuel pairs (row burning -> column landing)
+
+| Burning \ Landing | Rendered Lard | Swamp Napalm | Thermite Slurry | Ion Gel | Rocket Hooch | Rad Syrup | Fryer Oil |
+|---|---|---|---|---|---|---|---|
+| Rendered Lard | - | TAR! | SEAR! | LIVE WIRE! | CHIP-PAN! | MARROW! | DOUBLE DIP! |
+| Swamp Napalm | GREASE TRAP! | - | WELD! | BALL LIGHTNING! | INFERNO! | HOT SMOKE! | BOIL-OVER! |
+| Thermite Slurry | BASTING! | SLAG COAT! | - | THERMAL SHOCK! | BREACHING CHARGE! | HOT CORE! | QUENCH! |
+| Ion Gel | SHORT-FAT! | PLASMA GEL! | ARC WELD! | - | VAPOUR ARC! | ISOTOPE ARC! | ARC FRY! |
+| Rocket Hooch | GREASE FIRE! | STERNO! | BLOWTORCH! | ARC FLASH! | - | SPIKED! | FLASH-FRY! |
+| Rad Syrup | TALLOW SHIELD! | FALLOUT GEL! | MELTDOWN CORE! | IONIZED! | DIRTY FLASH! | - | BAKED IN! |
+| Fryer Oil | DEEP BASTE! | GLAZE! | TEMPER OIL! | SPITTING OIL! | FLAMBE! | RANCID GLOW! | - |
 
 ### Reaction power
 - The **Catalytic** affix rolls +4% to +9% **reaction power** on a part (more on better parts). A reaction is as strong as the burning fuel's reaction power; a combo takes the stronger of its two fuels.
@@ -1039,7 +1068,7 @@ The hub between runs. Tabs: **Loadout**, **Craft**, **Refine**, **Production**, 
 ### Loadout
 - The seven part slots, the fuel in each tank, and armor. The preview pig rebuilds as you swap.
 - **The score** (v0.9.86). A kit **holds threat N**: one number for the whole kit, at the place picked on the Map. The Loadout tab shows it under the kit's numbers, with where the Shoggoth was last forced home with that build there once it has flown it. A part in a list shows **+0.4** or **-1.2**: what wearing it in place of the part in its slot would do to that number. (Before, the list showed a share of the sheet's power, +12%, and the sheet called a kit that reaches threat 45 good for 21.6.)
-  - **What it is.** The sheet's power (peak DPS, the share of the time it can fire, fuel, the fuel mix, reach) times what the sheet cannot see: a set's mechanics, the keystone, the exotic, the mutations. Each of those counts for what the lab found it worth on finished Showroom builds (five set pieces, the keystone and the exotic at T5, Malevolent, the half-step, temper +10): 2,874 flights, fitted 2026-11-25. It is an estimate: the fit's spread is about 2.22 threat levels on the Showroom's finished builds and about 3.65 on a build the lab has not flown (one standard deviation). A mutation's, a keystone's and an exotic's worths are read inside a build: the same kit with it and without. A set's worth also carries the strength of the builds it was flown on (a build is its set), so it tells a Showroom build's level better than it tells what one more piece adds.
+  - **What it is.** The sheet's power (peak DPS, the share of the time it can fire, fuel, the fuel mix, reach) times what the sheet cannot see: a set's mechanics, the keystone, the exotic, the mutations. Each of those counts for what the lab found it worth on finished Showroom builds (five set pieces, the keystone and the exotic at T5, Malevolent, the half-step, temper +10): 2,874 flights, fitted 2026-11-28. It is an estimate: the fit's spread is about 2.22 threat levels on the Showroom's finished builds and about 3.65 on a build the lab has not flown (one standard deviation). A mutation's, a keystone's and an exotic's worths are read inside a build: the same kit with it and without. A set's worth also carries the strength of the builds it was flown on (a build is its set), so it tells a Showroom build's level better than it tells what one more piece adds.
   - **The scale.** The line from power to threat is the one the game has had since v0.7.0, so a kit with no set, keystone, exotic or mutation reads as it always did (a starter gun: about 6). Deep, the number is where the Shoggoth is forced home, not where the pig would die: the two part ways from threat 18 and are 5.64 levels apart from 28 on (the lab's finished kits, flown both ways).
   - **Your truck moves it.** The lab's pig has no legacy hit points and no feast, and it flew each build at its set's home. Every time the Shoggoth is forced home, the place's figure moves a third of the way to what that mark says (all the way the first time, never more than 15 levels), and a place with no mark of its own takes the others' middle. So the number settles on what your builds do on your truck; a part's +0.4 does not change with it.
   - **What goes by it:** the numbers on the list's rows; EQUIP BEST when no build is marked MINE; the stash list's MY KIT IS STRONGER WITH IT; IMPROVE AND SWAP (of two copies of a piece at the same level, the better is the one the kit holds more with; and a piece behind in level goes on as it is when the kit holds more with it, a set's next bonus say); the truck's AUTO call; and where the 8-Ball starts a build the Shoggoth has not flown (three minutes of threat under the number). MOST POWER and BEST FOR THE PLACE are gone (the picker went in v0.9.81).
@@ -1049,10 +1078,10 @@ The hub between runs. Tabs: **Loadout**, **Craft**, **Refine**, **Production**, 
 
 | What | Worth |
 |---|---|
-| Mutations (one worn alone, every build) | Fixated +1.6, Dregs +0.9, Overkill +0.7, Volatile +0.7, Opportunist +0.7, Marked +0.6, Spreading +0.6, Pent-Up +0.5, Toxic +0.5, Backfire +0.4, Steady Aim +0.4, Chilling +0.4, Primed +0.3, Deadeye +0.2, Culling +0.1, Anvil 0.0 |
-| Keystones | Flashpoint +2.8 (14), Double Distill +2.5 (1), Can Opener +2.3 (5), Gatling Drum +2.3 (6), Feeding Frenzy +2.2 (4), Fever Grip +1.4 (4), Reaction Chamber 0.0 (2) |
-| Sets: three pieces, four, five, over none (two builds each) | Oven Mitts +7.9 / +9.5 / +12.8, Bandolier +0.1 / 0.0 / +6.9, Moonshine Run +0.2 / +2.0 / +6.9, Test Kitchen +3.1 / +4.1 / +5.9, Potluck +1.4 / +2.9 / +5.2, Boiler Room +0.5 / +1.4 / +5.0, Nutcracker +0.6 / +1.1 / +4.8, Walk-In Freezer +2.9 / +3.4 / +4.6, Tesla Coilworks +1.1 / +2.8 / +3.6, Hellmouth +0.8 / +1.3 / +3.2, Last Call +0.9 / +0.9 / +2.9, Deep Fryer +0.2 / +2.2 / +2.6, Glacier Works +1.2 / +1.5 / +2.6, Hot Plate -0.1 / 0.0 / +2.3, Meltdown +1.0 / +1.3 / +2.1, Grease Fire +0.7 / +0.9 / +2.0, Slow Cooker +0.2 / +1.1 / +1.6, Whole Hog +0.3 / +0.2 / +0.7 |
-| Exotics (the ones on Showroom builds) | Jelly Sieve +14.2 (1), Bog Mitt +9.7 (3), Schmaltz Aorta +5.0 (2), Schmaltz Altar +3.9 (1), Batter Mitt +3.8 (4), Forge-Heart Throat +3.5 (3), Half-Life Altar +2.2 (3), Mash Mitt +1.9 (1), Rocket Altar +1.9 (2), Tallow Mitt +1.9 (2), Static Mitt +1.8 (2), Capacitor Bellows +1.6 (1), Moonshine Bellows +1.5 (1), Slag Mitt +1.3 (1), Swamp-King Altar +1.2 (3), Forge-Heart Altar +1.2 (2), Storm Crown +1.0 (1), Crucible Sieve +0.8 (1), Rocket Throat +0.8 (1), Half-Life Throat +0.4 (1) |
+| Mutations (one worn alone, every build) | Fixated +1.6, Dregs +0.9, Catalytic Spark +0.9, Flashburn +0.9, Shrapnel +0.8, Sunder +0.8, Close Quarters +0.8, Anvil +0.8, Head Start +0.8, Primed +0.8, Alchemist +0.8, Overkill +0.7, Follow-Through +0.7, Bloodlust +0.7, Slugger +0.7, Crowd-Pleaser +0.7, Volatile +0.7, Outbreak +0.7, Opportunist +0.7, Aftershock +0.7, Marked +0.6, Kindling +0.6, Spreading +0.6, Deadeye +0.6, Pent-Up +0.5, Toxic +0.5, Backfire +0.4, Steady Aim +0.4, Chilling +0.4, Culling +0.1 |
+| Keystones | Flashpoint +2.8 (2), Capacitor +2.7 (2), Gatling Drum +2.6 (2), Carrier Rig +2.5 (2), Dead Man's Grip +2.5 (2), Feeding Frenzy +2.5 (2), Fever Grip +2.5 (4), Point-Blank +2.5 (2), Reaction Chamber +2.5 (2), Trophy Rack +2.5 (2), Can Opener +2.4 (4), Double Distill +2.4 (2), Marinade +2.4 (2), Short Fuse +2.4 (2), Cryo Tap +2.3 (2), Hanging Mist +2.2 (2) |
+| Sets: three pieces, four, five, over none (two builds each) | Hellmouth +3.1 / +5.7 / +8.2, Test Kitchen +3.0 / +5.6 / +8.1, Nutcracker +3.0 / +5.6 / +8.1, Deep Fryer +2.9 / +5.5 / +8.0, Grease Fire +3.0 / +5.5 / +8.0, Meltdown +3.1 / +5.6 / +8.0, Boiler Room +3.0 / +5.4 / +7.8, Moonshine Run +2.9 / +5.4 / +7.8, Whole Hog +2.8 / +5.2 / +7.7, Slow Cooker +2.8 / +5.5 / +7.7, Potluck +2.8 / +5.4 / +7.7, Oven Mitts +2.9 / +5.4 / +7.7, Walk-In Freezer +2.9 / +5.4 / +7.7, Tesla Coilworks +2.7 / +5.4 / +7.6, Bandolier +2.8 / +5.2 / +7.6, Hot Plate +2.9 / +5.3 / +7.5, Glacier Works +2.7 / +5.1 / +7.5, Last Call +2.7 / +4.9 / +7.2 |
+| Exotics (the ones on Showroom builds) | Half-Life Altar +3.1 (1), Crucible Sieve +2.9 (1), Swamp-King Throat +2.9 (1), Isotope Bellows +2.8 (1), Half-Life Aorta +2.8 (1), Jelly Sieve +2.8 (1), Schmaltz Altar +2.8 (1), Slag Mitt +2.7 (1), Forge-Heart Throat +2.7 (1), Capacitor Bellows +2.7 (1), Deep-Fry Aorta +2.6 (1), Drippings Bellows +2.6 (1), Forge-Heart Altar +2.5 (1), Schmaltz Crown +2.5 (1), Storm Crown +2.5 (1), Storm Altar +2.5 (1), Batter Mitt +2.5 (1), Rocket Throat +2.5 (1), Crackling Sieve +2.4 (1), Glowing Mitt +2.4 (1), Moonshine Bellows +2.4 (1), Moonshine Sieve +2.4 (1), Half-Life Crown +2.4 (1), Forge-Heart Aorta +2.3 (1), Crackling Bellows +2.3 (1), Rocket Aorta +2.3 (1), Swamp-King Altar +2.3 (2), Drippings Sieve +2.3 (1), Storm Throat +2.3 (1), Rocket Crown +2.2 (1), Jelly Bellows +2.2 (1), Tallow Mitt +2.2 (1), Capacitor Sieve +2.2 (1), Deep-Fry Throat +2.1 (1), Crucible Bellows +2.1 (1) |
 
 - **Loadouts:** save the gun under a name and put it back on later; copy or import a build code to share one; **ORDER THIS BUILD** makes a custom order from one (v0.9.18). Every 8-Ball order for you keeps one of its own, **ORDER: <NAME>**, kept up to date with the best you own for it (v0.8.8; orders for a cat keep none since v0.9.12).
 - **Stash:** filter by worn, unworn, locked, unlocked, exotics, keystones, tier or quality (one or a range), slot or lane, one more test from a list (a behavior, an affix, a set, tempered, in a saved loadout, an order wants it, beats what you wear, a spare) and words typed into FIND (v0.9.55); the list sorts by slot, strongest, newest, most tempered or most affixes. **Lock** a part to protect it (**Space** locks or unlocks the selected part, here and in the Refine tab). **Scrap** a part (or **SCRAP SHOWN** for everything the filters show: the one bulk scrap since v0.9.17) for half of what went into it; a set piece is broken down for its faction's favor instead. Parts you wear, locked parts and parts in a saved loadout are never scrapped. SCRAP SHOWN takes keystones the list shows too (v0.9.12; lock one to keep it), but not exotics. **LOCK SHOWN** and **UNLOCK SHOWN** (v0.9.84), under SCRAP SHOWN, put your lock on everything the filters show or take it off, each with its count; a lock an order holds is left alone both ways.
@@ -1236,7 +1265,7 @@ Every automation setting is on the **8-BALL** tab. Hands are still hired where t
 - **STOPS WHEN MET or KEEPS IMPROVING** (v0.9.47, on the order's goal). A met order leaves the list, or stays and the hands keep raising its parts. **LIMIT** is the order's budget in Sprinkles for the 8-Ball's crafting (none, 10,000, 50,000, 250,000 or 1,000,000); used up, the order only farms. The Workshop has a switch for each kind of work: craft set pieces, buy blueprints, craft lane parts, re-forge lanes, roll behaviors, craft the exotic, temper to the order's level.
 - **CRAFT WHAT I CAN** (v0.9.7), on an ad and on an order card in 8-BALL: one click crafts everything the build still lacks that you can make and afford now (set pieces and their blueprints, lane parts at your top tier, re-forges onto its lanes, the exotic upgrade, the mutations it seeks). It spends freely and locks what it makes.
 - **Mix and match sets** (v0.9.2). A custom build picks how many pieces of its set to wear (2 to 5: each turns on one more bonus) and can add a **second set** with its own count, say 4 Grease Fire + 2 Glacier Works, or 2 + 2. Both counts together fit in the slots the keystone leaves (when they don't, the second set's count gives way first). The 8-Ball farms, crafts, re-forges and puts on pieces of both, never taking a slot from one set for the other.
-- **Behaviors to seek** (v0.9.2 as mutations; v0.9.24: one layer, one word). An order can seek up to 7 behaviors (v0.9.18: one a slot) (Anvil, Backfire, Chilling, Culling, Deadeye, Dregs, Fixated, Marked, Opportunist, Overkill, Pent-Up, Primed, Spreading, Steady Aim, Toxic, Volatile). One part of the build with each is all a kit uses (they don't stack). Every part has one behavior slot: Mutated and Malevolent parts roll one 30% of the time, and Refine > **BEHAVIOR** rolls or changes one on any part for Chemicals (v0.9.54: on an exotic too). The order's plan adds a step for each, PUT IT ON swaps in a part of the build that carries one, an order isn't done until they're worn, and the 8-Ball rolls a part of the build one roll at a time until it has the one sought (v0.9.55: the keystone and the exotic first, since they are never traded up). Every ad seeks the behavior that helped its build most in the lab.
+- **Behaviors to seek** (v0.9.2 as mutations; v0.9.24: one layer, one word). An order can seek up to 7 behaviors (v0.9.18: one a slot) (Aftershock, Alchemist, Anvil, Backfire, Bloodlust, Catalytic Spark, Chilling, Close Quarters, Crowd-Pleaser, Culling, Deadeye, Dregs, Fixated, Flashburn, Follow-Through, Head Start, Kindling, Marked, Opportunist, Outbreak, Overkill, Pent-Up, Primed, Shrapnel, Slugger, Spreading, Steady Aim, Sunder, Toxic, Volatile). One part of the build with each is all a kit uses (they don't stack). Every part has one behavior slot: Mutated and Malevolent parts roll one 30% of the time, and Refine > **BEHAVIOR** rolls or changes one on any part for Chemicals (v0.9.54: on an exotic too). The order's plan adds a step for each, PUT IT ON swaps in a part of the build that carries one, an order isn't done until they're worn, and the 8-Ball rolls a part of the build one roll at a time until it has the one sought (v0.9.55: the keystone and the exotic first, since they are never traded up). Every ad seeks the behavior that helped its build most in the lab.
 - **Order loadouts** (v0.8.8). Every order keeps a saved loadout (v0.9.29: every order is yours), **ORDER: <NAME>** on the Loadout tab: the best kit you own for it right now (what the 8-Ball would put on), kept up to date as parts are built, raised or scrapped. You can rename it. When the order is matched its loadout stays, as an ordinary one; cancel the order and its loadout goes too, unless you renamed it. Delete it while the order is on and that order keeps none. Like every saved loadout, its parts are never scrapped.
 - **The order list**: every build you order is yours and goes on the 8-Ball's list (cats wear no parts since v0.9.29). X on the goal takes it off and removes its saved loadout, as CANCEL ORDER in the Showroom does.
 - **Its parts and your kit.** What the hands build for a build on the list is **locked** (the best copy of each piece). The 8-Ball dresses you for **one build only: MY BUILD** (above); with none marked it **never touches your kit**. A build that is not MY BUILD is **done when you own its whole kit**: it leaves the list and its parts stay in the stash.
@@ -1316,870 +1345,870 @@ The Smokehouse's **SHOWROOM** tab sells flamethrowers. The ads are jokes; the bu
 
 | Build | Style | Set | Fuels | Home | Lab T4 | Lab T5 |
 |---|---|---|---|---|---|---|
-| Fry Station Fried Stiff | Brawler | Deep Fryer | Fryer Oil, Rendered Lard | The Flesh Farms | 31.1 | 34.9 |
-| Fry Station Rendering | Brawler | Deep Fryer | Rendered Lard, Fryer Oil | The Flesh Farms | 29.7 | 34.2 |
-| Grease Monkey Ferment | Brawler | Grease Fire | Swamp Napalm, Rocket Hooch | Smokehouse Outskirts | 31.8 | 35.4 |
-| Grease Monkey Heat Sink | Brawler | Grease Fire | Thermite Slurry, Rocket Hooch | Smokehouse Outskirts | 28.7 | 32.9 |
-| Oven Mitts Greased Feed | Brawler | Oven Mitts | Rendered Lard, Thermite Slurry | Rust Flats | 29.1 | 33.7 |
-| Oven Mitts Radiation Sickness | Brawler | Oven Mitts | Rad Syrup, Thermite Slurry | Rust Flats | 30.4 | 36.9 |
-| Whole Hog Ferment | Brawler | Whole Hog | Swamp Napalm, Rendered Lard | The Flesh Farms | 30.2 | 32.5 |
-| Whole Hog Cracked Open | Brawler | Whole Hog | Thermite Slurry, Rendered Lard | The Flesh Farms | 27.2 | 29.5 |
-| Meltdown Kick | Lancer | Meltdown | Rocket Hooch, Ion Gel | Reactor Row | 29.3 | 32.5 |
-| Meltdown Pulse | Lancer | Meltdown | Ion Gel, Rocket Hooch | Reactor Row | 32.0 | 34.2 |
-| Nutcracker Static Field | Lancer | Nutcracker | Ion Gel, Thermite Slurry | Tank Graveyard | 27.1 | 31.0 |
-| Nutcracker Lance | Lancer | Nutcracker | Thermite Slurry, Rocket Hooch | Tank Graveyard | 28.4 | 32.7 |
-| Coilworks Kick | Lancer | Tesla Coilworks | Rocket Hooch, Ion Gel | Glow Crater | 31.4 | 33.3 |
-| Coilworks EMP | Lancer | Tesla Coilworks | Ion Gel, Rocket Hooch | Glow Crater | 31.0 | 33.5 |
-| Boiler Room Redline | Furnace | Boiler Room | Rocket Hooch, Rendered Lard | Smelter Pits | 28.5 | 32.9 |
-| Boiler Room Rendering | Furnace | Boiler Room | Rendered Lard, Thermite Slurry | Smelter Pits | 28.6 | 31.1 |
-| Hellmouth Fireball | Furnace | Hellmouth | Rocket Hooch, Thermite Slurry | The Junk Bazaar | 30.8 | 34.9 |
-| Hellmouth Tar Pit | Furnace | Hellmouth | Swamp Napalm, Rocket Hooch | The Junk Bazaar | 29.6 | 30.8 |
-| Hot Plate Seeps Through | Furnace | Hot Plate | Swamp Napalm, Thermite Slurry | Smelter Pits | 29.9 | 33.5 |
-| Hot Plate Lance | Furnace | Hot Plate | Thermite Slurry, Rocket Hooch | Smelter Pits | 28.5 | 31.3 |
-| Walk-In Freezer Static Field | Miser | Walk-In Freezer | Ion Gel, Rocket Hooch | Static Fields | 32.8 | 35.2 |
-| Walk-In Freezer Tar Pit | Miser | Walk-In Freezer | Swamp Napalm, Ion Gel | Static Fields | 30.1 | 34.1 |
-| Glacier Works Ferment | Miser | Glacier Works | Swamp Napalm, Rendered Lard | Sewer Delta | 27.7 | 32.2 |
-| Glacier Works Tempered | Miser | Glacier Works | Thermite Slurry, Rendered Lard | Sewer Delta | 27.3 | 31.1 |
-| Slow Cooker Slick | Miser | Slow Cooker | Rendered Lard, Fryer Oil | Fungal Bog | 28.2 | 32.6 |
-| Slow Cooker Heat Sink | Miser | Slow Cooker | Thermite Slurry, Rendered Lard | Fungal Bog | 27.1 | 31.7 |
-| Bandolier Tar Pit | Juggler | Bandolier | Swamp Napalm, Thermite Slurry, Ion Gel | Scrap Mountain | 26.9 | 36.7 |
-| Bandolier Lance | Juggler | Bandolier | Thermite Slurry, Rad Syrup, Rendered Lard | Scrap Mountain | 29.8 | 32.1 |
-| Last Call Fried Stiff | Juggler | Last Call | Fryer Oil, Rocket Hooch, Thermite Slurry | Dead Drive-In | 27.5 | 32.7 |
-| Last Call Radiation Sickness | Juggler | Last Call | Rad Syrup, Rocket Hooch, Thermite Slurry | Dead Drive-In | 27.1 | 31.8 |
-| Moonshine Run Slick | Juggler | Moonshine Run | Rendered Lard, Rocket Hooch, Thermite Slurry | Dead Drive-In | 28.9 | 36.9 |
-| Moonshine Run Radiation Sickness | Juggler | Moonshine Run | Rad Syrup, Rocket Hooch, Thermite Slurry | Dead Drive-In | 26.0 | 34.7 |
-| Potluck Fried Stiff | Juggler | Potluck | Fryer Oil, Rendered Lard, Thermite Slurry | Bloat Marsh | 28.2 | 31.0 |
-| Potluck Rocket Vent | Juggler | Potluck | Rocket Hooch, Swamp Napalm, Thermite Slurry | Bloat Marsh | 27.1 | 30.0 |
-| Test Kitchen Fried Stiff | Juggler | Test Kitchen | Fryer Oil, Rocket Hooch, Thermite Slurry | The Food Court | 31.0 | 37.2 |
-| Test Kitchen Dirty Bomb | Juggler | Test Kitchen | Rad Syrup, Rocket Hooch, Thermite Slurry | The Food Court | 27.1 | 33.8 |
-
-### Fry Station Fried Stiff
-**Brawler** (up close and in the crowd, Deep Fryer). "Golden, crisp and not going anywhere." Works at arm's length and nowhere else. The closer they get, the worse it goes for them, and the meat sells itself. This one runs Fryer Oil and is built around the Batter Mitt.
-
-- Deep Fryer set, five pieces: Kills drop +25% raw meat; +40% stack damage; +150% stack damage within 220 px; BATTERED: mutants within 220 px take +8% per stack on them (up to +300%). Five pieces: the FLARE-UP, a chance for a close volley to hit harder and cost no fuel.
-- Feeding Frenzy keystone (nozzle): A kill streak: every kill adds +10% to all your stacks (an elite counts five), up to +250%. A Bloom nozzle under it: cone x2, +220% stack damage within 280 px, -20% heat. After 6 s without a kill the streak drains, four kills' worth a second.
-- Batter Mitt, the exotic (shroud): FRIED STIFF. A mutant Fryer Oil touched in the last 3 s is slowed 60%.
-- Fryer Oil's kills come out fried and sell for more. With it, Rendered Lard. Home: the The Flesh Farms.
-- The pieces sit on: Gusher fuel line (Flow x1.35), Saddle Tank chassis (One mount with +200% capacity and +200% regen), Booster pump (Pressure x1.5, +10% range), Smoulder igniter (Burn duration x1.6), Distiller filter (Stack damage x1.5), Vent Cowl shroud (Letting go above 50% heat vents it, burning everything within 120 px).
-
-| Slot | Part |
-|---|---|
-| Fuel Line | Gusher |
-| Nozzle | Feeding Frenzy (keystone) |
-| Tank Chassis | Saddle Tank |
-| Pump | Booster |
-| Igniter | Smoulder |
-| Filter | Distiller |
-| Shroud & Grip | Vent Cowl |
-
-**Set:** 5 Deep Fryer pieces. **Fuels:** Fryer Oil, Rendered Lard. **Affixes:** Potent, Recycling, Sticky. **Home:** The Flesh Farms. **Lab:** threat 31.1 at T4, 34.9 at T5.
-
-**The exotic:** Batter Mitt (the exotic Fryer Oil shroud & grip I, in the shroud & grip slot). FRIED STIFF: A mutant Fryer Oil touched in the last 3 s is slowed 60%. Lab: +5.2 threat.
-
-### Fry Station Rendering
-**Brawler** (up close and in the crowd, Deep Fryer). "The big ones fill the tank back up." Works at arm's length and nowhere else. The closer they get, the worse it goes for them, and the meat sells itself. This one runs Rendered Lard and is built around the Schmaltz Aorta.
-
-- Deep Fryer set, five pieces: Kills drop +25% raw meat; +40% stack damage; +150% stack damage within 220 px; BATTERED: mutants within 220 px take +8% per stack on them (up to +300%). Five pieces: the FLARE-UP, a chance for a close volley to hit harder and cost no fuel.
-- Flashpoint keystone (igniter): A stack's whole burn lands the instant it is applied, at 1.4 times its total, and at 2.8 times that on anything close (the six nearest mutants, or within 220 px). Nothing lingers: Spreading, Chilling, Opportunist, Culling and Hellmouth do nothing (burn duration still counts: a longer burn lands more). A kill still sets off Toxic, Volatile and Overkill.
-- Schmaltz Aorta, the exotic (fuel line): RENDERING. Lard bites armor at x2 and shields at x1. A mutant that dies with Lard on it puts fuel back in the tank, more from a big one.
-- Rendered Lard runs cool and sticks to flesh. With it, Fryer Oil. Home: the The Flesh Farms.
-- The pieces sit on: Gusher fuel line (Flow x1.35), Bloom nozzle (Cone x2, +220% stack damage within 280 px, -20% heat), Saddle Tank chassis (One mount with +200% capacity and +200% regen), Booster pump (Pressure x1.5, +10% range), Distiller filter (Stack damage x1.5), Vent Cowl shroud (Letting go above 50% heat vents it, burning everything within 120 px).
-
-| Slot | Part |
-|---|---|
-| Fuel Line | Gusher |
-| Nozzle | Bloom |
-| Tank Chassis | Saddle Tank |
-| Pump | Booster |
-| Igniter | Flashpoint (keystone) |
-| Filter | Distiller |
-| Shroud & Grip | Vent Cowl |
-
-**Set:** 5 Deep Fryer pieces. **Fuels:** Rendered Lard, Fryer Oil. **Affixes:** Potent, Recycling, Sticky. **Home:** The Flesh Farms. **Lab:** threat 29.7 at T4, 34.2 at T5.
-
-**The exotic:** Schmaltz Aorta (the exotic Rendered Lard fuel line III, in the fuel line slot). RENDERING: Lard bites armor at x2 and shields at x1. A mutant that dies with Lard on it puts fuel back in the tank, more from a big one. Lab: +2.0 threat.
-
-### Grease Monkey Ferment
-**Brawler** (up close and in the crowd, Grease Fire). "Aged in the tank until it eats plating." One goes up, and the blast lights the ones beside it. Sold to people who like a crowd. This one runs Swamp Napalm and is built around the Swamp-King Altar.
-
-- Grease Fire set, five pieces: Stacks +60% damage; Kills splash 2 stacks nearby; GREASE FIRE: kills explode for 6 stacks in a wide blast; +60% stack damage. Five pieces: the FLARE-UP, a chance for a close volley to hit harder and cost no fuel.
-- Flashpoint keystone (igniter): A stack's whole burn lands the instant it is applied, at 1.4 times its total, and at 2.8 times that on anything close (the six nearest mutants, or within 220 px). Nothing lingers: Spreading, Chilling, Opportunist, Culling and Hellmouth do nothing (burn duration still counts: a longer burn lands more). A kill still sets off Toxic, Volatile and Overkill.
-- Swamp-King Altar, the exotic (chassis): FERMENT. Napalm ferments in the tank into acid: it bites shields and armor at x1.3.
-- Swamp Napalm sticks, spreads and burns the longest. With it, Rocket Hooch. Home: the Smokehouse Outskirts.
-- The pieces sit on: Gusher fuel line (Flow x1.35), Bloom nozzle (Cone x2, +220% stack damage within 280 px, -20% heat), Saddle Tank chassis (One mount with +200% capacity and +200% regen), Booster pump (Pressure x1.5, +10% range), Distiller filter (Stack damage x1.5), Vent Cowl shroud (Letting go above 50% heat vents it, burning everything within 120 px).
-
-| Slot | Part |
-|---|---|
-| Fuel Line | Gusher |
-| Nozzle | Bloom |
-| Tank Chassis | Saddle Tank |
-| Pump | Booster |
-| Igniter | Flashpoint (keystone) |
-| Filter | Distiller |
-| Shroud & Grip | Vent Cowl |
-
-**Set:** 5 Grease Fire pieces. **Fuels:** Swamp Napalm, Rocket Hooch. **Affixes:** Potent, Recycling, Sticky. **Home:** Smokehouse Outskirts. **Lab:** threat 31.8 at T4, 35.4 at T5.
-
-**The exotic:** Swamp-King Altar (the exotic Swamp Napalm tank chassis III, in the tank chassis slot). FERMENT: Napalm ferments in the tank into acid: it bites shields and armor at x1.3. Lab: +1.1 threat.
-
-### Grease Monkey Heat Sink
-**Brawler** (up close and in the crowd, Grease Fire). "Past half heat it burns the fever, not the fuel." One goes up, and the blast lights the ones beside it. Sold to people who like a crowd. This one runs Thermite Slurry and is built around the Forge-Heart Altar.
-
-- Grease Fire set, five pieces: Stacks +60% damage; Kills splash 2 stacks nearby; GREASE FIRE: kills explode for 6 stacks in a wide blast; +60% stack damage. Five pieces: the FLARE-UP, a chance for a close volley to hit harder and cost no fuel.
-- Flashpoint keystone (igniter): A stack's whole burn lands the instant it is applied, at 1.4 times its total, and at 2.8 times that on anything close (the six nearest mutants, or within 220 px). Nothing lingers: Spreading, Chilling, Opportunist, Culling and Hellmouth do nothing (burn duration still counts: a longer burn lands more). A kill still sets off Toxic, Volatile and Overkill.
-- Forge-Heart Altar, the exotic (chassis): HEAT SINK. Above half heat Thermite burns the gun's heat instead of fuel, and hits +50%.
-- Thermite Slurry runs hot and eats armor. With it, Rocket Hooch. Home: the Smokehouse Outskirts.
-- The pieces sit on: Gusher fuel line (Flow x1.35), Bloom nozzle (Cone x2, +220% stack damage within 280 px, -20% heat), Saddle Tank chassis (One mount with +200% capacity and +200% regen), Booster pump (Pressure x1.5, +10% range), Distiller filter (Stack damage x1.5), Vent Cowl shroud (Letting go above 50% heat vents it, burning everything within 120 px).
-
-| Slot | Part |
-|---|---|
-| Fuel Line | Gusher |
-| Nozzle | Bloom |
-| Tank Chassis | Saddle Tank |
-| Pump | Booster |
-| Igniter | Flashpoint (keystone) |
-| Filter | Distiller |
-| Shroud & Grip | Vent Cowl |
-
-**Set:** 5 Grease Fire pieces. **Fuels:** Thermite Slurry, Rocket Hooch. **Affixes:** Potent, Recycling, Sticky. **Home:** Smokehouse Outskirts. **Lab:** threat 28.7 at T4, 32.9 at T5.
-
-**The exotic:** Forge-Heart Altar (the exotic Thermite Slurry tank chassis III, in the tank chassis slot). HEAT SINK: Above half heat Thermite burns the gun's heat instead of fuel, and hits +50%. Lab: +0.8 threat.
-
-### Oven Mitts Greased Feed
-**Brawler** (up close and in the crowd, Oven Mitts). "Every four seconds it clears its throat." For when they reach you anyway. The well-done ones cannot bite, and one killing blow a run does not count. This one runs Rendered Lard and is built around the Schmaltz Altar.
-
-- Oven Mitts set, five pieces: The pig heals 1 HP each time the threat level rises; COOKED: a mutant carrying 30 or more stacks does no damage when it reaches you, at most one every 3 s. A boss carrying them misses one bite in five; SECOND WIND: once a run, a hit that would kill you leaves you at 3 HP with full armor and lights everything near the truck.
-- Feeding Frenzy keystone (nozzle): A kill streak: every kill adds +10% to all your stacks (an elite counts five), up to +250%. A Bloom nozzle under it: cone x2, +220% stack damage within 280 px, -20% heat. After 6 s without a kill the streak drains, four kills' worth a second.
-- Schmaltz Altar, the exotic (chassis): GREASED FEED. Every 4 s the feed coughs grease over the cone: 12 Lard stacks, a 0.25 s stun and a 60% slow for 3 s.
-- Rendered Lard runs cool and sticks to flesh. With it, Thermite Slurry. Home: the Rust Flats.
-- The pieces sit on: Gusher fuel line (Flow x1.35), Saddle Tank chassis (One mount with +200% capacity and +200% regen), Booster pump (Pressure x1.5, +10% range), Smoulder igniter (Burn duration x1.6), Distiller filter (Stack damage x1.5), Vent Cowl shroud (Letting go above 50% heat vents it, burning everything within 120 px).
-
-| Slot | Part |
-|---|---|
-| Fuel Line | Gusher |
-| Nozzle | Feeding Frenzy (keystone) |
-| Tank Chassis | Saddle Tank |
-| Pump | Booster |
-| Igniter | Smoulder |
-| Filter | Distiller |
-| Shroud & Grip | Vent Cowl |
-
-**Set:** 5 Oven Mitts pieces. **Fuels:** Rendered Lard, Thermite Slurry. **Affixes:** Potent, Recycling, Sticky. **Home:** Rust Flats. **Lab:** threat 29.1 at T4, 33.7 at T5.
-
-**The exotic:** Schmaltz Altar (the exotic Rendered Lard tank chassis III, in the tank chassis slot). GREASED FEED: Every 4 s the feed coughs grease over the cone: 12 Lard stacks, a 0.25 s stun and a 60% slow for 3 s. Lab: +3.9 threat.
-
-### Oven Mitts Radiation Sickness
-**Brawler** (up close and in the crowd, Oven Mitts). "One dose. It only gets worse for them." For when they reach you anyway. The well-done ones cannot bite, and one killing blow a run does not count. This one runs Rad Syrup and is built around the Half-Life Altar.
-
-- Oven Mitts set, five pieces: The pig heals 1 HP each time the threat level rises; COOKED: a mutant carrying 30 or more stacks does no damage when it reaches you, at most one every 3 s. A boss carrying them misses one bite in five; SECOND WIND: once a run, a hit that would kill you leaves you at 3 HP with full armor and lights everything near the truck.
-- Feeding Frenzy keystone (nozzle): A kill streak: every kill adds +10% to all your stacks (an elite counts five), up to +250%. A Bloom nozzle under it: cone x2, +220% stack damage within 280 px, -20% heat. After 6 s without a kill the streak drains, four kills' worth a second.
-- Half-Life Altar, the exotic (chassis): RADIATION SICKNESS. From its first dose a mutant sickens every 2 s: 12% slower and +48% from everything each time, down to half speed and +200%.
-- Rad Syrup hits harder the longer it clings. With it, Thermite Slurry. Home: the Rust Flats.
-- The pieces sit on: Gusher fuel line (Flow x1.35), Saddle Tank chassis (One mount with +200% capacity and +200% regen), Booster pump (Pressure x1.5, +10% range), Smoulder igniter (Burn duration x1.6), Distiller filter (Stack damage x1.5), Vent Cowl shroud (Letting go above 50% heat vents it, burning everything within 120 px).
-
-| Slot | Part |
-|---|---|
-| Fuel Line | Gusher |
-| Nozzle | Feeding Frenzy (keystone) |
-| Tank Chassis | Saddle Tank |
-| Pump | Booster |
-| Igniter | Smoulder |
-| Filter | Distiller |
-| Shroud & Grip | Vent Cowl |
-
-**Set:** 5 Oven Mitts pieces. **Fuels:** Rad Syrup, Thermite Slurry. **Affixes:** Potent, Recycling, Sticky. **Home:** Rust Flats. **Lab:** threat 30.4 at T4, 36.9 at T5.
-
-**The exotic:** Half-Life Altar (the exotic Rad Syrup tank chassis III, in the tank chassis slot). RADIATION SICKNESS: From its first dose a mutant sickens every 2 s: 12% slower and +48% from everything each time, down to half speed and +200%. Lab: +5.2 threat.
+| Whole Hog Ferment | Brawler | Whole Hog | Swamp Napalm, Rendered Lard | The Flesh Farms | 31.8 | 35.4 |
+| Whole Hog Fry Basket | Brawler | Whole Hog | Fryer Oil, Swamp Napalm | The Flesh Farms | 31.2 | 34.8 |
+| Fry Station Seasoned Oil | Brawler | Deep Fryer | Fryer Oil, Rendered Lard | The Flesh Farms | 32.0 | 35.6 |
+| Fry Station Flashbang | Brawler | Deep Fryer | Rocket Hooch, Fryer Oil | The Flesh Farms | 31.4 | 35.1 |
+| Grease Monkey Fireball | Brawler | Grease Fire | Rocket Hooch, Thermite Slurry | Smokehouse Outskirts | 31.9 | 35.5 |
+| Grease Monkey Smelter | Brawler | Grease Fire | Thermite Slurry, Rocket Hooch | Smokehouse Outskirts | 31.5 | 35.0 |
+| Oven Mitts Greased Feed | Brawler | Oven Mitts | Rendered Lard, Fryer Oil | Rust Flats | 31.6 | 35.2 |
+| Oven Mitts Radiation Sickness | Brawler | Oven Mitts | Rad Syrup, Rendered Lard | Rust Flats | 32.1 | 35.8 |
+| Last Call Chaser | Lancer | Last Call | Rocket Hooch, Ion Gel | Dead Drive-In | 31.7 | 35.3 |
+| Last Call Forge Blast | Lancer | Last Call | Thermite Slurry, Rocket Hooch | Dead Drive-In | 31.3 | 34.9 |
+| Meltdown Lance | Lancer | Meltdown | Thermite Slurry, Ion Gel | Reactor Row | 32.0 | 35.6 |
+| Meltdown Chain Lightning | Lancer | Meltdown | Ion Gel, Thermite Slurry | Reactor Row | 31.5 | 35.1 |
+| Nutcracker Cracked Open | Lancer | Nutcracker | Thermite Slurry, Ion Gel | Tank Graveyard | 32.2 | 35.7 |
+| Nutcracker EMP | Lancer | Nutcracker | Ion Gel, Thermite Slurry | Tank Graveyard | 31.8 | 35.3 |
+| Coilworks Overload | Lancer | Tesla Coilworks | Ion Gel, Thermite Slurry | Glow Crater | 31.4 | 34.9 |
+| Coilworks Rocket Line | Lancer | Tesla Coilworks | Rocket Hooch, Ion Gel | Glow Crater | 31.6 | 35.1 |
+| Hellmouth Gusher | Furnace | Hellmouth | Rendered Lard, Thermite Slurry | The Neon Strip | 32.0 | 35.5 |
+| Hellmouth Dose | Furnace | Hellmouth | Rad Syrup, Rendered Lard | The Neon Strip | 32.3 | 35.9 |
+| Boiler Room Heat Sink | Furnace | Boiler Room | Thermite Slurry, Rocket Hooch | Smelter Pits | 31.9 | 35.4 |
+| Boiler Room Redline | Furnace | Boiler Room | Rocket Hooch, Thermite Slurry | Smelter Pits | 31.7 | 35.2 |
+| Hot Plate Glob Launcher | Furnace | Hot Plate | Swamp Napalm, Thermite Slurry | Smelter Pits | 31.3 | 34.8 |
+| Hot Plate Critical Mass | Furnace | Hot Plate | Rad Syrup, Thermite Slurry | Smelter Pits | 31.5 | 35.0 |
+| Glacier Works Pulse | Miser | Glacier Works | Ion Gel, Rendered Lard | Sewer Delta | 32.1 | 35.6 |
+| Glacier Works Ferment | Miser | Glacier Works | Swamp Napalm, Ion Gel | Sewer Delta | 31.4 | 34.9 |
+| Slow Cooker Half-Life | Miser | Slow Cooker | Rad Syrup, Rendered Lard | Fungal Bog | 32.2 | 35.7 |
+| Slow Cooker Clarified | Miser | Slow Cooker | Rendered Lard, Rad Syrup | Fungal Bog | 31.5 | 35.0 |
+| Potluck Contagion | Miser | Potluck | Swamp Napalm, Rad Syrup | Bloat Marsh | 32.0 | 35.5 |
+| Potluck Glow | Miser | Potluck | Rad Syrup, Swamp Napalm | Bloat Marsh | 31.6 | 35.1 |
+| Walk-In Freezer Fried Stiff | Miser | Walk-In Freezer | Fryer Oil, Ion Gel | Static Fields | 31.7 | 35.2 |
+| Walk-In Freezer Slick | Miser | Walk-In Freezer | Rendered Lard, Ion Gel | Static Fields | 31.4 | 34.9 |
+| Test Kitchen Seeps Through | Juggler | Test Kitchen | Swamp Napalm, Rocket Hooch | The Food Court | 32.1 | 35.6 |
+| Test Kitchen Parallel Circuit | Juggler | Test Kitchen | Ion Gel, Rad Syrup | The Food Court | 31.8 | 35.3 |
+| Bandolier Tempered | Juggler | Bandolier | Thermite Slurry, Rocket Hooch | Scrap Mountain | 32.2 | 35.7 |
+| Bandolier Tenderise | Juggler | Bandolier | Fryer Oil, Rocket Hooch | Scrap Mountain | 31.7 | 35.2 |
+| Moonshine Run Grease Bomb | Juggler | Moonshine Run | Rendered Lard, Rad Syrup, Thermite Slurry | Dead Drive-In | 31.9 | 35.4 |
+| Moonshine Run Crispy | Juggler | Moonshine Run | Fryer Oil, Rocket Hooch, Ion Gel | Dead Drive-In | 31.6 | 35.1 |
 
 ### Whole Hog Ferment
-**Brawler** (up close and in the crowd, Whole Hog). "Aged in the tank until it eats plating." Every kill drops its materials and every boss pays twice. It fights for the haul. This one runs Swamp Napalm and is built around the Swamp-King Altar.
+**Brawler** (up close and in the crowd, Whole Hog). "Every mutant alight sharpens the acid." Paints the whole field alight and grows stronger for every mutant burning at once. This one runs Swamp Napalm and is built around the Swamp-King Altar.
 
-- Whole Hog set, five pieces: Every kill drops its materials; Elites and bosses drop their hoard twice (not the meat); NOSE TO TAIL: a run that gets out brings one more of the place's trophy for every boss killed.
-- Flashpoint keystone (igniter): A stack's whole burn lands the instant it is applied, at 1.4 times its total, and at 2.8 times that on anything close (the six nearest mutants, or within 220 px). Nothing lingers: Spreading, Chilling, Opportunist, Culling and Hellmouth do nothing (burn duration still counts: a longer burn lands more). A kill still sets off Toxic, Volatile and Overkill.
-- Swamp-King Altar, the exotic (chassis): FERMENT. Napalm ferments in the tank into acid: it bites shields and armor at x1.3.
-- Swamp Napalm sticks, spreads and burns the longest. With it, Rendered Lard. Home: the The Flesh Farms.
-- The pieces sit on: Gusher fuel line (Flow x1.35), Bloom nozzle (Cone x2, +220% stack damage within 280 px, -20% heat), Saddle Tank chassis (One mount with +200% capacity and +200% regen), Booster pump (Pressure x1.5, +10% range), Distiller filter (Stack damage x1.5), Vent Cowl shroud (Letting go above 50% heat vents it, burning everything within 120 px).
-
-| Slot | Part |
-|---|---|
-| Fuel Line | Gusher |
-| Nozzle | Bloom |
-| Tank Chassis | Saddle Tank |
-| Pump | Booster |
-| Igniter | Flashpoint (keystone) |
-| Filter | Distiller |
-| Shroud & Grip | Vent Cowl |
-
-**Set:** 5 Whole Hog pieces. **Fuels:** Swamp Napalm, Rendered Lard. **Affixes:** Potent, Recycling, Sticky. **Home:** The Flesh Farms. **Lab:** threat 30.2 at T4, 32.5 at T5.
-
-**The exotic:** Swamp-King Altar (the exotic Swamp Napalm tank chassis III, in the tank chassis slot). FERMENT: Napalm ferments in the tank into acid: it bites shields and armor at x1.3. Lab: +0.8 threat.
-
-### Whole Hog Cracked Open
-**Brawler** (up close and in the crowd, Whole Hog). "One plate goes and the rest follow." Every kill drops its materials and every boss pays twice. It fights for the haul. This one runs Thermite Slurry and is built around the Crucible Sieve.
-
-- Whole Hog set, five pieces: Every kill drops its materials; Elites and bosses drop their hoard twice (not the meat); NOSE TO TAIL: a run that gets out brings one more of the place's trophy for every boss killed.
-- Flashpoint keystone (igniter): A stack's whole burn lands the instant it is applied, at 1.4 times its total, and at 2.8 times that on anything close (the six nearest mutants, or within 220 px). Nothing lingers: Spreading, Chilling, Opportunist, Culling and Hellmouth do nothing (burn duration still counts: a longer burn lands more). A kill still sets off Toxic, Volatile and Overkill.
-- Crucible Sieve, the exotic (filter): CRACKED OPEN. Armor Thermite breaks stuns everything within 160 px for 2 s, and that mutant is cracked open for good: it takes 200% more from everything, after every other bonus. A boss is cracked open as soon as Thermite has its armor under 50%. The break jumps: the weakest armor within reach breaks the same way, up to 4 in a row (a boss's armor loses 15% instead, and stops it).
-- Thermite Slurry runs hot and eats armor. With it, Rendered Lard. Home: the The Flesh Farms.
-- The pieces sit on: Gusher fuel line (Flow x1.35), Bloom nozzle (Cone x2, +220% stack damage within 280 px, -20% heat), Saddle Tank chassis (One mount with +200% capacity and +200% regen), Booster pump (Pressure x1.5, +10% range), Distiller filter (Stack damage x1.5), Vent Cowl shroud (Letting go above 50% heat vents it, burning everything within 120 px).
+- Whole Hog set, five pieces: FRESH GROUND: every unlit mutant you set alight refunds 40 fuel; HEAD COUNT: each burning elite counts as 3 mutants alight, and a burning boss counts as 10; THE DEAD COUNT: a mutant that dies burning keeps counting as alight for 6 s. Five pieces: WHOLE HOG.
+- Hanging Mist keystone (shroud): Where your flame just swept hangs as a mist for 2 s; unlit mutants that walk into it catch fire with 4 stacks (and trigger Fresh Ground). Takes the shroud slot: no Heatsink or Insulated bonus.
+- Swamp-King Altar, the exotic (chassis): FERMENT. While 8 or more mutants count as alight, Napalm bites shields and armor as hard as health.
+- Swamp Napalm clings with one immortal stack and lands double stacks on lit targets. With it, Rendered Lard. Home: the The Flesh Farms.
+- The pieces sit on: Gusher fuel line (Flow x1.35), Fan nozzle (Cone x1.5), Saddle Tank chassis (One mount with +200% capacity and +200% regen), Siphon pump (The active tank refills at its full idle rate while firing; +10% range), Smoulder igniter (Burn duration x1.6), Distiller filter (Stack damage x1.5).
 
 | Slot | Part |
 |---|---|
 | Fuel Line | Gusher |
-| Nozzle | Bloom |
+| Nozzle | Fan |
 | Tank Chassis | Saddle Tank |
-| Pump | Booster |
-| Igniter | Flashpoint (keystone) |
+| Pump | Siphon |
+| Igniter | Smoulder |
 | Filter | Distiller |
-| Shroud & Grip | Vent Cowl |
+| Shroud & Grip | Hanging Mist (keystone) |
 
-**Set:** 5 Whole Hog pieces. **Fuels:** Thermite Slurry, Rendered Lard. **Affixes:** Potent, Recycling, Sticky. **Home:** The Flesh Farms. **Lab:** threat 27.2 at T4, 29.5 at T5.
+**Set:** 5 Whole Hog pieces. **Fuels:** Swamp Napalm, Rendered Lard. **Affixes:** Potent, Sticky, Recycling. **Home:** The Flesh Farms. **Lab:** threat 31.8 at T4, 35.4 at T5.
 
-**The exotic:** Crucible Sieve (the exotic Thermite Slurry filter II, in the filter slot). CRACKED OPEN: Armor Thermite breaks stuns everything within 160 px for 2 s, and that mutant is cracked open for good: it takes 200% more from everything, after every other bonus. A boss is cracked open as soon as Thermite has its armor under 50%. The break jumps: the weakest armor within reach breaks the same way, up to 4 in a row (a boss's armor loses 15% instead, and stops it). Lab: +0.8 threat.
+**The exotic:** Swamp-King Altar (the exotic Swamp Napalm tank chassis III, in the tank chassis slot). FERMENT: While 8 or more mutants count as alight, Napalm bites shields and armor as hard as health. Lab: +2.4 threat.
 
-### Meltdown Kick
-**Lancer** (long reach, one target at a time, Meltdown). "Fifty units in, the tank has an opinion." A long barrel with a grudge against anything big. Elites and bosses get the gun's full attention, twice over. This one runs Rocket Hooch and is built around the Rocket Altar.
+### Whole Hog Fry Basket
+**Brawler** (up close and in the crowd, Whole Hog). "Wide basket. Cooks the shell too." Paints the whole field alight and grows stronger for every mutant burning at once. This one runs Fryer Oil and is built around the Deep-Fry Throat.
 
-- Meltdown set, five pieces: Aging fuels (Rad Syrup) age 25% faster, +20% vs elites and bosses, and +20% stack damage beyond 300 px; Elites and bosses take +25% more from every fuel, and every stack the gun lands on them hits twice as hard; CRITICAL MASS: a mutant carrying 30+ stacks of one fuel takes +50% from every burn. Five pieces: LONG SHOT.
-- Flashpoint keystone (igniter): A stack's whole burn lands the instant it is applied, at 1.4 times its total, and at 2.8 times that on anything close (the six nearest mutants, or within 220 px). Nothing lingers: Spreading, Chilling, Opportunist, Culling and Hellmouth do nothing (burn duration still counts: a longer burn lands more). A kill still sets off Toxic, Volatile and Overkill.
-- Rocket Altar, the exotic (chassis): KICK. Every 50 units of Hooch the tank kicks: everything in the cone takes 36 extra stacks and a 0.4 s stun.
-- Rocket Hooch burns hot, short and against everything. With it, Ion Gel. Home: the Reactor Row.
-- The pieces sit on: Capillary fuel line (+35% stack damage, -20% heat), Lance nozzle (Range x1.2, +40% burn duration, and +110% on what stands beyond the long-range line (450 px)), Saddle Tank chassis (One mount with +200% capacity and +200% regen), Accumulator pump (Stores pressure while idle; the first 3 s of a burst fire up to +125% flow), Distiller filter (Stack damage x1.5), Heatsink shroud (Cooling x1.6).
+- Whole Hog set, five pieces: FRESH GROUND: every unlit mutant you set alight refunds 40 fuel; HEAD COUNT: each burning elite counts as 3 mutants alight, and a burning boss counts as 10; THE DEAD COUNT: a mutant that dies burning keeps counting as alight for 6 s. Five pieces: WHOLE HOG.
+- Hanging Mist keystone (shroud): Where your flame just swept hangs as a mist for 2 s; unlit mutants that walk into it catch fire with 4 stacks (and trigger Fresh Ground). Takes the shroud slot: no Heatsink or Insulated bonus.
+- Deep-Fry Throat, the exotic (nozzle): FRY BASKET. The cone is 25% wider, and Fryer Oil bites shields and armor at x1.4.
+- Fryer Oil rides a kill streak for up to +100% free flow. With it, Swamp Napalm. Home: the The Flesh Farms.
+- The pieces sit on: Gusher fuel line (Flow x1.35), Fan nozzle (Cone x1.5), Saddle Tank chassis (One mount with +200% capacity and +200% regen), Siphon pump (The active tank refills at its full idle rate while firing; +10% range), Smoulder igniter (Burn duration x1.6), Distiller filter (Stack damage x1.5).
 
 | Slot | Part |
 |---|---|
-| Fuel Line | Capillary |
-| Nozzle | Lance |
+| Fuel Line | Gusher |
+| Nozzle | Fan |
 | Tank Chassis | Saddle Tank |
-| Pump | Accumulator |
-| Igniter | Flashpoint (keystone) |
+| Pump | Siphon |
+| Igniter | Smoulder |
 | Filter | Distiller |
-| Shroud & Grip | Heatsink |
+| Shroud & Grip | Hanging Mist (keystone) |
 
-**Set:** 5 Meltdown pieces. **Fuels:** Rocket Hooch, Ion Gel. **Affixes:** Potent, Recycling, Sticky. **Home:** Reactor Row. **Lab:** threat 29.3 at T4, 32.5 at T5.
+**Set:** 5 Whole Hog pieces. **Fuels:** Fryer Oil, Swamp Napalm. **Affixes:** Potent, Sticky, Pressurized. **Home:** The Flesh Farms. **Lab:** threat 31.2 at T4, 34.8 at T5.
 
-**The exotic:** Rocket Altar (the exotic Rocket Hooch tank chassis III, in the tank chassis slot). KICK: Every 50 units of Hooch the tank kicks: everything in the cone takes 36 extra stacks and a 0.4 s stun. Lab: +2.1 threat.
+**The exotic:** Deep-Fry Throat (the exotic Fryer Oil nozzle III, in the nozzle slot). FRY BASKET: The cone is 25% wider, and Fryer Oil bites shields and armor at x1.4. Lab: +2.1 threat.
 
-### Meltdown Pulse
-**Lancer** (long reach, one target at a time, Meltdown). "Two seconds of nothing, then all of it." A long barrel with a grudge against anything big. Elites and bosses get the gun's full attention, twice over. This one runs Ion Gel and is built around the Capacitor Bellows.
+### Fry Station Seasoned Oil
+**Brawler** (up close and in the crowd, Deep Fryer). "Ten thousand batches deep and still bubbling." Rides a roaring kill streak for free flow, zero heat, and wide close-range volleys. This one runs Fryer Oil and is built around the Deep-Fry Aorta.
 
-- Meltdown set, five pieces: Aging fuels (Rad Syrup) age 25% faster, +20% vs elites and bosses, and +20% stack damage beyond 300 px; Elites and bosses take +25% more from every fuel, and every stack the gun lands on them hits twice as hard; CRITICAL MASS: a mutant carrying 30+ stacks of one fuel takes +50% from every burn. Five pieces: LONG SHOT.
-- Can Opener keystone (fuel line): Shields, armor and health all take your fuel's best multiplier, and 30% more: whatever the fuel is good against, it is good against everything. It takes the fuel line's slot: no line lane's benefit.
-- Capacitor Bellows, the exotic (pump): PULSE. Ion Gel charges for 2 s and fires it all at once in a double cone at +150%, with a half-second stun.
-- Ion Gel pops shields. With it, Rocket Hooch. Home: the Reactor Row.
-- The pieces sit on: Lance nozzle (Range x1.2, +40% burn duration, and +110% on what stands beyond the long-range line (450 px)), Saddle Tank chassis (One mount with +200% capacity and +200% regen), Accumulator pump (Stores pressure while idle; the first 3 s of a burst fire up to +125% flow), Stoker igniter (Each stack on a mutant past its 10th adds +0.8% to all its stacks (up to +20%)), Distiller filter (Stack damage x1.5), Heatsink shroud (Cooling x1.6).
+- Deep Fryer set, five pieces: BOILING OIL: at a kill streak of 20 or higher, firing makes no heat; DOUBLE BATCH: every kill counts double toward your kill streak; OVERFLOW: your streak's free flow bonus climbs up to +175%. Five pieces: FEEDING TIME.
+- Feeding Frenzy keystone (nozzle): A kill streak: every kill adds +10% to all your stacks (an elite counts five), up to +250%, on a wide Bloom frame (cone x2, -20% heat). After 6 s without a kill the streak drains, four kills' worth a second.
+- Deep-Fry Aorta, the exotic (fuel line): SEASONED OIL. Every kill with Fryer Oil adds 6% Fryer damage this run (up to +400%). Fire the tank dry and half the seasoning goes with the old oil.
+- Fryer Oil rides a kill streak for up to +100% free flow. With it, Rendered Lard. Home: the The Flesh Farms.
+- The pieces sit on: Gusher fuel line (Flow x1.35), Saddle Tank chassis (One mount with +200% capacity and +200% regen), Siphon pump (The active tank refills at its full idle rate while firing; +10% range), Smoulder igniter (Burn duration x1.6), Distiller filter (Stack damage x1.5), Heatsink shroud (Cooling x1.6).
 
 | Slot | Part |
 |---|---|
-| Fuel Line | Can Opener (keystone) |
-| Nozzle | Lance |
-| Tank Chassis | Saddle Tank |
-| Pump | Accumulator |
-| Igniter | Stoker |
-| Filter | Distiller |
-| Shroud & Grip | Heatsink |
-
-**Set:** 5 Meltdown pieces. **Fuels:** Ion Gel, Rocket Hooch. **Affixes:** Potent, Recycling, Sticky. **Home:** Reactor Row. **Lab:** threat 32.0 at T4, 34.2 at T5.
-
-**The exotic:** Capacitor Bellows (the exotic Ion Gel pump II, in the pump slot). PULSE: Ion Gel charges for 2 s and fires it all at once in a double cone at +150%, with a half-second stun. Lab: +1.6 threat.
-
-### Nutcracker Static Field
-**Lancer** (long reach, one target at a time, Nutcracker). "Personal space, enforced every two and a half seconds." Break one shell and the ones next to it crack. Break those and it keeps going. This one runs Ion Gel and is built around the Static Mitt.
-
-- Nutcracker set, five pieces: A broken shield drops Chemicals and broken armor drops Scrap; +40% vs shields and armor; A shell that breaks bursts: 60% of it comes off the same shell of mutants within 120 px; CRACK: the burst is 120%, and a shell a burst breaks bursts too.
-- Can Opener keystone (fuel line): Shields, armor and health all take your fuel's best multiplier, and 30% more: whatever the fuel is good against, it is good against everything. It takes the fuel line's slot: no line lane's benefit.
-- Static Mitt, the exotic (shroud): STATIC FIELD. Every 2.5 s, 35 Ion stacks and a 1.5 s stun on everything within 300 px of the pig.
-- Ion Gel pops shields. With it, Thermite Slurry. Home: the Tank Graveyard.
-- The pieces sit on: Lance nozzle (Range x1.2, +40% burn duration, and +110% on what stands beyond the long-range line (450 px)), Saddle Tank chassis (One mount with +200% capacity and +200% regen), Accumulator pump (Stores pressure while idle; the first 3 s of a burst fire up to +125% flow), Stoker igniter (Each stack on a mutant past its 10th adds +0.8% to all its stacks (up to +20%)), Distiller filter (Stack damage x1.5), Heatsink shroud (Cooling x1.6).
-
-| Slot | Part |
-|---|---|
-| Fuel Line | Can Opener (keystone) |
-| Nozzle | Lance |
-| Tank Chassis | Saddle Tank |
-| Pump | Accumulator |
-| Igniter | Stoker |
-| Filter | Distiller |
-| Shroud & Grip | Heatsink |
-
-**Set:** 5 Nutcracker pieces. **Fuels:** Ion Gel, Thermite Slurry. **Affixes:** Potent, Recycling, Sticky. **Home:** Tank Graveyard. **Lab:** threat 27.1 at T4, 31.0 at T5.
-
-**The exotic:** Static Mitt (the exotic Ion Gel shroud & grip I, in the shroud & grip slot). STATIC FIELD: Every 2.5 s, 35 Ion stacks and a 1.5 s stun on everything within 300 px of the pig. Lab: +2.4 threat.
-
-### Nutcracker Lance
-**Lancer** (long reach, one target at a time, Nutcracker). "Narrow, long, and through the plating." Break one shell and the ones next to it crack. Break those and it keeps going. This one runs Thermite Slurry and is built around the Forge-Heart Throat.
-
-- Nutcracker set, five pieces: A broken shield drops Chemicals and broken armor drops Scrap; +40% vs shields and armor; A shell that breaks bursts: 60% of it comes off the same shell of mutants within 120 px; CRACK: the burst is 120%, and a shell a burst breaks bursts too.
-- Flashpoint keystone (igniter): A stack's whole burn lands the instant it is applied, at 1.4 times its total, and at 2.8 times that on anything close (the six nearest mutants, or within 220 px). Nothing lingers: Spreading, Chilling, Opportunist, Culling and Hellmouth do nothing (burn duration still counts: a longer burn lands more). A kill still sets off Toxic, Volatile and Overkill.
-- Forge-Heart Throat, the exotic (nozzle): LANCE. The cone narrows to 67% of its width and reaches 40% further; everything in the line takes +60%, and its armor x3.5.
-- Thermite Slurry runs hot and eats armor. With it, Rocket Hooch. Home: the Tank Graveyard.
-- The pieces sit on: Capillary fuel line (+35% stack damage, -20% heat), Lance nozzle (Range x1.2, +40% burn duration, and +110% on what stands beyond the long-range line (450 px)), Saddle Tank chassis (One mount with +200% capacity and +200% regen), Accumulator pump (Stores pressure while idle; the first 3 s of a burst fire up to +125% flow), Distiller filter (Stack damage x1.5), Heatsink shroud (Cooling x1.6).
-
-| Slot | Part |
-|---|---|
-| Fuel Line | Capillary |
-| Nozzle | Lance |
-| Tank Chassis | Saddle Tank |
-| Pump | Accumulator |
-| Igniter | Flashpoint (keystone) |
-| Filter | Distiller |
-| Shroud & Grip | Heatsink |
-
-**Set:** 5 Nutcracker pieces. **Fuels:** Thermite Slurry, Rocket Hooch. **Affixes:** Potent, Recycling, Sticky. **Home:** Tank Graveyard. **Lab:** threat 28.4 at T4, 32.7 at T5.
-
-**The exotic:** Forge-Heart Throat (the exotic Thermite Slurry nozzle III, in the nozzle slot). LANCE: The cone narrows to 67% of its width and reaches 40% further; everything in the line takes +60%, and its armor x3.5. Lab: +3.8 threat.
-
-### Coilworks Kick
-**Lancer** (long reach, one target at a time, Tesla Coilworks). "Fifty units in, the tank has an opinion." One hit, seven mutants. And when there is only one left standing, the arc comes back for it. This one runs Rocket Hooch and is built around the Rocket Altar.
-
-- Tesla Coilworks set, five pieces: +30% vs shields; Breaking a shield stuns for 1 s; ARC: every hit chains to 6 nearby mutants, and chained stacks deal +100%. A link with no mutant to jump to arcs back onto the one that was hit, at half strength. Five pieces: LONG SHOT.
-- Flashpoint keystone (igniter): A stack's whole burn lands the instant it is applied, at 1.4 times its total, and at 2.8 times that on anything close (the six nearest mutants, or within 220 px). Nothing lingers: Spreading, Chilling, Opportunist, Culling and Hellmouth do nothing (burn duration still counts: a longer burn lands more). A kill still sets off Toxic, Volatile and Overkill.
-- Rocket Altar, the exotic (chassis): KICK. Every 50 units of Hooch the tank kicks: everything in the cone takes 36 extra stacks and a 0.4 s stun.
-- Rocket Hooch burns hot, short and against everything. With it, Ion Gel. Home: the Glow Crater.
-- The pieces sit on: Capillary fuel line (+35% stack damage, -20% heat), Lance nozzle (Range x1.2, +40% burn duration, and +110% on what stands beyond the long-range line (450 px)), Saddle Tank chassis (One mount with +200% capacity and +200% regen), Accumulator pump (Stores pressure while idle; the first 3 s of a burst fire up to +125% flow), Distiller filter (Stack damage x1.5), Heatsink shroud (Cooling x1.6).
-
-| Slot | Part |
-|---|---|
-| Fuel Line | Capillary |
-| Nozzle | Lance |
-| Tank Chassis | Saddle Tank |
-| Pump | Accumulator |
-| Igniter | Flashpoint (keystone) |
-| Filter | Distiller |
-| Shroud & Grip | Heatsink |
-
-**Set:** 5 Tesla Coilworks pieces. **Fuels:** Rocket Hooch, Ion Gel. **Affixes:** Potent, Recycling, Sticky. **Home:** Glow Crater. **Lab:** threat 31.4 at T4, 33.3 at T5.
-
-**The exotic:** Rocket Altar (the exotic Rocket Hooch tank chassis III, in the tank chassis slot). KICK: Every 50 units of Hooch the tank kicks: everything in the cone takes 36 extra stacks and a 0.4 s stun. Lab: +1.6 threat.
-
-### Coilworks EMP
-**Lancer** (long reach, one target at a time, Tesla Coilworks). "Pop one shield and the room hears about it." One hit, seven mutants. And when there is only one left standing, the arc comes back for it. This one runs Ion Gel and is built around the Storm Crown.
-
-- Tesla Coilworks set, five pieces: +30% vs shields; Breaking a shield stuns for 1 s; ARC: every hit chains to 6 nearby mutants, and chained stacks deal +100%. A link with no mutant to jump to arcs back onto the one that was hit, at half strength. Five pieces: LONG SHOT.
-- Can Opener keystone (fuel line): Shields, armor and health all take your fuel's best multiplier, and 30% more: whatever the fuel is good against, it is good against everything. It takes the fuel line's slot: no line lane's benefit.
-- Storm Crown, the exotic (igniter): EMP. A shield Ion Gel pops deals 40% of what it held to everything within 150 px, shields first.
-- Ion Gel pops shields. With it, Rocket Hooch. Home: the Glow Crater.
-- The pieces sit on: Lance nozzle (Range x1.2, +40% burn duration, and +110% on what stands beyond the long-range line (450 px)), Saddle Tank chassis (One mount with +200% capacity and +200% regen), Accumulator pump (Stores pressure while idle; the first 3 s of a burst fire up to +125% flow), Stoker igniter (Each stack on a mutant past its 10th adds +0.8% to all its stacks (up to +20%)), Distiller filter (Stack damage x1.5), Heatsink shroud (Cooling x1.6).
-
-| Slot | Part |
-|---|---|
-| Fuel Line | Can Opener (keystone) |
-| Nozzle | Lance |
-| Tank Chassis | Saddle Tank |
-| Pump | Accumulator |
-| Igniter | Stoker |
-| Filter | Distiller |
-| Shroud & Grip | Heatsink |
-
-**Set:** 5 Tesla Coilworks pieces. **Fuels:** Ion Gel, Rocket Hooch. **Affixes:** Potent, Recycling, Sticky. **Home:** Glow Crater. **Lab:** threat 31.0 at T4, 33.5 at T5.
-
-**The exotic:** Storm Crown (the exotic Ion Gel igniter III, in the igniter slot; the fuel becomes EMP Gel). EMP: A shield Ion Gel pops deals 40% of what it held to everything within 150 px, shields first. Lab: +1.0 threat.
-
-### Boiler Room Redline
-**Furnace** (runs hot and holds the trigger, Boiler Room). "The needle belongs in the red." The hotter it runs the harder it hits, and at the top of the gauge it gets three seconds the warranty does not mention. This one runs Rocket Hooch and is built around the Moonshine Bellows.
-
-- Boiler Room set, five pieces: Heat cap +25%, +35% stack damage; Stacks +1.2% for every 1% of heat (up to +120% at full heat); PRESSURE COOKER: reaching 100% heat starts 3 s without a lockout and +50% flow, then the gun locks out and vents to 0 (once per 45 s); +60% stack damage. Five pieces: BLOWOFF.
-- Feeding Frenzy keystone (nozzle): A kill streak: every kill adds +10% to all your stacks (an elite counts five), up to +250%. A Bloom nozzle under it: cone x2, +220% stack damage within 280 px, -20% heat. After 6 s without a kill the streak drains, four kills' worth a second.
-- Moonshine Bellows, the exotic (pump): REDLINE. Past half heat Hooch hits harder the hotter the gun: +300% at full heat. It heats the gun 25% faster.
-- Rocket Hooch burns hot, short and against everything. With it, Rendered Lard. Home: the Smelter Pits.
-- The pieces sit on: Spool-Up Coil fuel line (Flow climbs from x0.6 to x1.6 over 3 s of held fire), Saddle Tank chassis (One mount with +200% capacity and +200% regen), Siphon pump (The active tank refills at its full idle rate while firing; +10% range), Smoulder igniter (Burn duration x1.6), Catalyst filter (+35% vs shields and armor), Insulated shroud (Heat cap x1.6).
-
-| Slot | Part |
-|---|---|
-| Fuel Line | Spool-Up Coil |
+| Fuel Line | Gusher |
 | Nozzle | Feeding Frenzy (keystone) |
 | Tank Chassis | Saddle Tank |
 | Pump | Siphon |
 | Igniter | Smoulder |
-| Filter | Catalyst |
-| Shroud & Grip | Insulated |
+| Filter | Distiller |
+| Shroud & Grip | Heatsink |
 
-**Set:** 5 Boiler Room pieces. **Fuels:** Rocket Hooch, Rendered Lard. **Affixes:** Potent, Recycling, Sticky. **Home:** Smelter Pits. **Lab:** threat 28.5 at T4, 32.9 at T5.
+**Set:** 5 Deep Fryer pieces. **Fuels:** Fryer Oil, Rendered Lard. **Affixes:** Potent, Recycling, Sticky. **Home:** The Flesh Farms. **Lab:** threat 32.0 at T4, 35.6 at T5.
 
-**The exotic:** Moonshine Bellows (the exotic Rocket Hooch pump II, in the pump slot). REDLINE: Past half heat Hooch hits harder the hotter the gun: +300% at full heat. It heats the gun 25% faster. Lab: +1.5 threat.
+**The exotic:** Deep-Fry Aorta (the exotic Fryer Oil fuel line III, in the fuel line slot). SEASONED OIL: Every kill with Fryer Oil adds 6% Fryer damage this run (up to +400%). Fire the tank dry and half the seasoning goes with the old oil. Lab: +2.6 threat.
 
-### Boiler Room Rendering
-**Furnace** (runs hot and holds the trigger, Boiler Room). "The big ones fill the tank back up." The hotter it runs the harder it hits, and at the top of the gauge it gets three seconds the warranty does not mention. This one runs Rendered Lard and is built around the Schmaltz Aorta.
+### Fry Station Flashbang
+**Brawler** (up close and in the crowd, Deep Fryer). "Every kill is a camera flash." Rides a roaring kill streak for free flow, zero heat, and wide close-range volleys. This one runs Rocket Hooch and is built around the Rocket Crown.
 
-- Boiler Room set, five pieces: Heat cap +25%, +35% stack damage; Stacks +1.2% for every 1% of heat (up to +120% at full heat); PRESSURE COOKER: reaching 100% heat starts 3 s without a lockout and +50% flow, then the gun locks out and vents to 0 (once per 45 s); +60% stack damage. Five pieces: BLOWOFF.
-- Fever Grip keystone (shroud): +25% stack damage per 5% heat, and heat cap +40%. A lockout at 100% heat lasts twice as long.
-- Schmaltz Aorta, the exotic (fuel line): RENDERING. Lard bites armor at x2 and shields at x1. A mutant that dies with Lard on it puts fuel back in the tank, more from a big one.
-- Rendered Lard runs cool and sticks to flesh. With it, Thermite Slurry. Home: the Smelter Pits.
-- The pieces sit on: Spool-Up Coil fuel line (Flow climbs from x0.6 to x1.6 over 3 s of held fire), Bloom nozzle (Cone x2, +220% stack damage within 280 px, -20% heat), Saddle Tank chassis (One mount with +200% capacity and +200% regen), Booster pump (Pressure x1.5, +10% range), Smoulder igniter (Burn duration x1.6), Distiller filter (Stack damage x1.5).
+- Deep Fryer set, five pieces: BOILING OIL: at a kill streak of 20 or higher, firing makes no heat; DOUBLE BATCH: every kill counts double toward your kill streak; OVERFLOW: your streak's free flow bonus climbs up to +175%. Five pieces: FEEDING TIME.
+- Feeding Frenzy keystone (nozzle): A kill streak: every kill adds +10% to all your stacks (an elite counts five), up to +250%, on a wide Bloom frame (cone x2, -20% heat). After 6 s without a kill the streak drains, four kills' worth a second.
+- Rocket Crown, the exotic (igniter): FLASHBANG. A Hooch kill staggers everything within 80 px for 0.15 s and leaves 4 stacks on it.
+- Rocket Hooch lands half of every stack's total burn immediately on hit. With it, Fryer Oil. Home: the The Flesh Farms.
+- The pieces sit on: Gusher fuel line (Flow x1.35), Saddle Tank chassis (One mount with +200% capacity and +200% regen), Siphon pump (The active tank refills at its full idle rate while firing; +10% range), Smoulder igniter (Burn duration x1.6), Distiller filter (Stack damage x1.5), Heatsink shroud (Cooling x1.6).
 
 | Slot | Part |
 |---|---|
-| Fuel Line | Spool-Up Coil |
-| Nozzle | Bloom |
+| Fuel Line | Gusher |
+| Nozzle | Feeding Frenzy (keystone) |
 | Tank Chassis | Saddle Tank |
-| Pump | Booster |
+| Pump | Siphon |
 | Igniter | Smoulder |
 | Filter | Distiller |
-| Shroud & Grip | Fever Grip (keystone) |
+| Shroud & Grip | Heatsink |
 
-**Set:** 5 Boiler Room pieces. **Fuels:** Rendered Lard, Thermite Slurry. **Affixes:** Potent, Recycling, Sticky. **Home:** Smelter Pits. **Lab:** threat 28.6 at T4, 31.1 at T5.
+**Set:** 5 Deep Fryer pieces. **Fuels:** Rocket Hooch, Fryer Oil. **Affixes:** Potent, Recycling, Searing. **Home:** The Flesh Farms. **Lab:** threat 31.4 at T4, 35.1 at T5.
 
-**The exotic:** Schmaltz Aorta (the exotic Rendered Lard fuel line III, in the fuel line slot). RENDERING: Lard bites armor at x2 and shields at x1. A mutant that dies with Lard on it puts fuel back in the tank, more from a big one. Lab: +8.0 threat.
+**The exotic:** Rocket Crown (the exotic Rocket Hooch igniter III, in the igniter slot; the fuel becomes Flashbang Hooch). FLASHBANG: A Hooch kill staggers everything within 80 px for 0.15 s and leaves 4 stacks on it. Lab: +2.2 threat.
 
-### Hellmouth Fireball
-**Furnace** (runs hot and holds the trigger, Hellmouth). "The dead ones do the rest." Found, not made. Nothing it lights goes out while you keep it in the flame. This one runs Rocket Hooch and is built around the Rocket Throat.
+### Grease Monkey Fireball
+**Brawler** (up close and in the crowd, Grease Fire). "Add kills hurl homing fireballs into the boss." Picks off the weakest link in the cone so Short Fuse and corpse blasts clear the rest. This one runs Rocket Hooch and is built around the Rocket Throat.
 
-- Hellmouth set, five pieces: All fuels +220% stack damage; All fuels +20% burn duration and +30% stack damage; HELLMOUTH: stacks stop expiring while the mutant stays in the cone. Five pieces: BLOWOFF.
-- Fever Grip keystone (shroud): +25% stack damage per 5% heat, and heat cap +40%. A lockout at 100% heat lasts twice as long.
-- Rocket Throat, the exotic (nozzle): FIREBALL. A mutant that dies with Hooch on it goes up: x0.75 of what its Hooch had left lands on everything within 90 px.
-- Rocket Hooch burns hot, short and against everything. With it, Thermite Slurry. Home: the The Junk Bazaar.
-- The pieces sit on: Spool-Up Coil fuel line (Flow climbs from x0.6 to x1.6 over 3 s of held fire), Bloom nozzle (Cone x2, +220% stack damage within 280 px, -20% heat), Saddle Tank chassis (One mount with +200% capacity and +200% regen), Booster pump (Pressure x1.5, +10% range), Smoulder igniter (Burn duration x1.6), Distiller filter (Stack damage x1.5).
+- Grease Fire set, five pieces: WEAKEST LINK: the mutant in the flame with the least health left takes +150% volley damage; GREASE TRAP: a mutant that dies blasts 30% of its max pools onto everything within 100 px; GREASE FIRE: corpse and Short Fuse blasts reach 200 px. Five pieces: BLASTWAVE.
+- Short Fuse keystone (igniter): The moment a mutant falls under 50% health, it blasts 25% of its max pools onto everything within blast reach (and triggers a half-strength Blastwave). Takes the igniter slot: no Smoulder burn extension.
+- Rocket Throat, the exotic (nozzle): FIREBALL. Every kill (and every 60 Hooch units fired) hurls a homing fireball at the toughest mutant in reach: 24% of dead max pools across 175 px plus 16 Hooch stacks.
+- Rocket Hooch lands half of every stack's total burn immediately on hit. With it, Thermite Slurry. Home: the Smokehouse Outskirts.
+- The pieces sit on: Gusher fuel line (Flow x1.35), Fan nozzle (Cone x1.5), Saddle Tank chassis (One mount with +200% capacity and +200% regen), Siphon pump (The active tank refills at its full idle rate while firing; +10% range), Distiller filter (Stack damage x1.5), Heatsink shroud (Cooling x1.6).
 
 | Slot | Part |
 |---|---|
-| Fuel Line | Spool-Up Coil |
-| Nozzle | Bloom |
+| Fuel Line | Gusher |
+| Nozzle | Fan |
 | Tank Chassis | Saddle Tank |
-| Pump | Booster |
-| Igniter | Smoulder |
+| Pump | Siphon |
+| Igniter | Short Fuse (keystone) |
 | Filter | Distiller |
-| Shroud & Grip | Fever Grip (keystone) |
+| Shroud & Grip | Heatsink |
 
-**Set:** 5 Hellmouth pieces. **Fuels:** Rocket Hooch, Thermite Slurry. **Affixes:** Potent, Recycling, Sticky. **Home:** The Junk Bazaar. **Lab:** threat 30.8 at T4, 34.9 at T5.
+**Set:** 5 Grease Fire pieces. **Fuels:** Rocket Hooch, Thermite Slurry. **Affixes:** Potent, Searing, Recycling. **Home:** Smokehouse Outskirts. **Lab:** threat 31.9 at T4, 35.5 at T5.
 
-**The exotic:** Rocket Throat (the exotic Rocket Hooch nozzle III, in the nozzle slot). FIREBALL: A mutant that dies with Hooch on it goes up: x0.75 of what its Hooch had left lands on everything within 90 px. Lab: +0.8 threat.
+**The exotic:** Rocket Throat (the exotic Rocket Hooch nozzle III, in the nozzle slot). FIREBALL: Every kill (and every 60 Hooch units fired) hurls a homing fireball at the toughest mutant in reach: 24% of dead max pools across 175 px plus 16 Hooch stacks. Lab: +2.5 threat.
 
-### Hellmouth Tar Pit
-**Furnace** (runs hot and holds the trigger, Hellmouth). "Stuck fast, and swinging at nothing." Found, not made. Nothing it lights goes out while you keep it in the flame. This one runs Swamp Napalm and is built around the Bog Mitt.
+### Grease Monkey Smelter
+**Brawler** (up close and in the crowd, Grease Fire). "Armor is just fuel you haven't melted." Picks off the weakest link in the cone so Short Fuse and corpse blasts clear the rest. This one runs Thermite Slurry and is built around the Forge-Heart Aorta.
 
-- Hellmouth set, five pieces: All fuels +220% stack damage; All fuels +20% burn duration and +30% stack damage; HELLMOUTH: stacks stop expiring while the mutant stays in the cone. Five pieces: BLOWOFF.
-- Double Distill keystone (filter): Every stack hits x2.0: a multiplier, over every stat and cap. Each unit costs 1.25 fuel and makes 15% more heat.
-- Bog Mitt, the exotic (shroud): TAR PIT. Napalm slows 6% a stack, up to 55%. A mutant at the cap is stuck: every other hit it throws at the pig does nothing.
-- Swamp Napalm sticks, spreads and burns the longest. With it, Rocket Hooch. Home: the The Junk Bazaar.
-- The pieces sit on: Spool-Up Coil fuel line (Flow climbs from x0.6 to x1.6 over 3 s of held fire), Bloom nozzle (Cone x2, +220% stack damage within 280 px, -20% heat), Saddle Tank chassis (One mount with +200% capacity and +200% regen), Booster pump (Pressure x1.5, +10% range), Smoulder igniter (Burn duration x1.6), Insulated shroud (Heat cap x1.6).
-
-| Slot | Part |
-|---|---|
-| Fuel Line | Spool-Up Coil |
-| Nozzle | Bloom |
-| Tank Chassis | Saddle Tank |
-| Pump | Booster |
-| Igniter | Smoulder |
-| Filter | Double Distill (keystone) |
-| Shroud & Grip | Insulated |
-
-**Set:** 5 Hellmouth pieces. **Fuels:** Swamp Napalm, Rocket Hooch. **Affixes:** Potent, Recycling, Sticky. **Home:** The Junk Bazaar. **Lab:** threat 29.6 at T4, 30.8 at T5.
-
-**The exotic:** Bog Mitt (the exotic Swamp Napalm shroud & grip I, in the shroud & grip slot). TAR PIT: Napalm slows 6% a stack, up to 55%. A mutant at the cap is stuck: every other hit it throws at the pig does nothing. Lab: +14.0 threat.
-
-### Hot Plate Seeps Through
-**Furnace** (runs hot and holds the trigger, Hot Plate). "Burns what is under the shell first." Leaves the ground burning where your flame ends, and keeps it burning for as long as you feed it. This one runs Swamp Napalm and is built around the Jelly Sieve.
-
-- Hot Plate set, five pieces: The far end of your flame leaves a burning patch (4 s): 32 stacks a second on mutants in it; The patch burns 64 stacks a second and slows mutants on it 30%; FIREBREAK: 96 stacks a second, and patches that touch last as long as any one is fed.
-- Fever Grip keystone (shroud): +25% stack damage per 5% heat, and heat cap +40%. A lockout at 100% heat lasts twice as long.
-- Jelly Sieve, the exotic (filter): SEEPS THROUGH. Under a shield or armor, Napalm also burns the health beneath, at 15% of its strength. On bare health it hits +40%.
-- Swamp Napalm sticks, spreads and burns the longest. With it, Thermite Slurry. Home: the Smelter Pits.
-- The pieces sit on: Spool-Up Coil fuel line (Flow climbs from x0.6 to x1.6 over 3 s of held fire), Bloom nozzle (Cone x2, +220% stack damage within 280 px, -20% heat), Saddle Tank chassis (One mount with +200% capacity and +200% regen), Booster pump (Pressure x1.5, +10% range), Smoulder igniter (Burn duration x1.6), Distiller filter (Stack damage x1.5).
+- Grease Fire set, five pieces: WEAKEST LINK: the mutant in the flame with the least health left takes +150% volley damage; GREASE TRAP: a mutant that dies blasts 30% of its max pools onto everything within 100 px; GREASE FIRE: corpse and Short Fuse blasts reach 200 px. Five pieces: BLASTWAVE.
+- Short Fuse keystone (igniter): The moment a mutant falls under 50% health, it blasts 25% of its max pools onto everything within blast reach (and triggers a half-strength Blastwave). Takes the igniter slot: no Smoulder burn extension.
+- Forge-Heart Aorta, the exotic (fuel line): SMELTER. Two-fuel pairs involving Thermite hit +50% harder, refund +10 fuel, and shave an extra 5% of remaining armor on pop.
+- Thermite Slurry runs hot, eats armor, and permanently softens shelled targets. With it, Rocket Hooch. Home: the Smokehouse Outskirts.
+- The pieces sit on: Gusher fuel line (Flow x1.35), Fan nozzle (Cone x1.5), Saddle Tank chassis (One mount with +200% capacity and +200% regen), Siphon pump (The active tank refills at its full idle rate while firing; +10% range), Distiller filter (Stack damage x1.5), Heatsink shroud (Cooling x1.6).
 
 | Slot | Part |
 |---|---|
-| Fuel Line | Spool-Up Coil |
-| Nozzle | Bloom |
+| Fuel Line | Gusher |
+| Nozzle | Fan |
 | Tank Chassis | Saddle Tank |
-| Pump | Booster |
-| Igniter | Smoulder |
+| Pump | Siphon |
+| Igniter | Short Fuse (keystone) |
 | Filter | Distiller |
-| Shroud & Grip | Fever Grip (keystone) |
+| Shroud & Grip | Heatsink |
 
-**Set:** 5 Hot Plate pieces. **Fuels:** Swamp Napalm, Thermite Slurry. **Affixes:** Potent, Recycling, Sticky. **Home:** Smelter Pits. **Lab:** threat 29.9 at T4, 33.5 at T5.
+**Set:** 5 Grease Fire pieces. **Fuels:** Thermite Slurry, Rocket Hooch. **Affixes:** Potent, Searing, Recycling. **Home:** Smokehouse Outskirts. **Lab:** threat 31.5 at T4, 35.0 at T5.
 
-**The exotic:** Jelly Sieve (the exotic Swamp Napalm filter II, in the filter slot). SEEPS THROUGH: Under a shield or armor, Napalm also burns the health beneath, at 15% of its strength. On bare health it hits +40%. Lab: +14.2 threat.
+**The exotic:** Forge-Heart Aorta (the exotic Thermite Slurry fuel line III, in the fuel line slot). SMELTER: Two-fuel pairs involving Thermite hit +50% harder, refund +10 fuel, and shave an extra 5% of remaining armor on pop. Lab: +2.3 threat.
 
-### Hot Plate Lance
-**Furnace** (runs hot and holds the trigger, Hot Plate). "Narrow, long, and through the plating." Leaves the ground burning where your flame ends, and keeps it burning for as long as you feed it. This one runs Thermite Slurry and is built around the Forge-Heart Throat.
+### Oven Mitts Greased Feed
+**Brawler** (up close and in the crowd, Oven Mitts). "Every four seconds it clears its throat." Fights nose-to-nose inside 200 px with cheap volleys, rising brawl damage, and harmless cooked bites. This one runs Rendered Lard and is built around the Schmaltz Altar.
 
-- Hot Plate set, five pieces: The far end of your flame leaves a burning patch (4 s): 32 stacks a second on mutants in it; The patch burns 64 stacks a second and slows mutants on it 30%; FIREBREAK: 96 stacks a second, and patches that touch last as long as any one is fed.
-- Fever Grip keystone (shroud): +25% stack damage per 5% heat, and heat cap +40%. A lockout at 100% heat lasts twice as long.
+- Oven Mitts set, five pieces: IN THE POCKET: while a mutant stands within 200 px of the muzzle, volleys refund 50% of their fuel; TOE TO TOE: each second a mutant stands within 200 px adds +10% damage (up to +150%); COOKED: a mutant with 30+ stacks deals no contact damage on arrival (every 3 s), and a cooked boss misses 1 bite in 5. Five pieces: HOT HANDLE.
+- Point-Blank keystone (igniter): +100% stack damage on the front rank (six nearest mutants) or anything within 280 px of the muzzle. Takes the igniter slot, and adds nothing to mutants standing further out.
+- Schmaltz Altar, the exotic (chassis): GREASED FEED. Every 4 s the feed coughs grease over the cone: 12 Lard stacks, a 0.25 s stun and a 60% slow for 3 s.
+- Rendered Lard runs cool and cuts fuel cost the longer a burst pours. With it, Fryer Oil. Home: the Rust Flats.
+- The pieces sit on: Gusher fuel line (Flow x1.35), Bloom nozzle (Cone x2, -20% heat), Saddle Tank chassis (One mount with +200% capacity and +200% regen), Siphon pump (The active tank refills at its full idle rate while firing; +10% range), Distiller filter (Stack damage x1.5), Vent Cowl shroud (Letting go above 50% heat vents it, burning everything within 120 px).
+
+| Slot | Part |
+|---|---|
+| Fuel Line | Gusher |
+| Nozzle | Bloom |
+| Tank Chassis | Saddle Tank |
+| Pump | Siphon |
+| Igniter | Point-Blank (keystone) |
+| Filter | Distiller |
+| Shroud & Grip | Vent Cowl |
+
+**Set:** 5 Oven Mitts pieces. **Fuels:** Rendered Lard, Fryer Oil. **Affixes:** Potent, Sticky, Bulging. **Home:** Rust Flats. **Lab:** threat 31.6 at T4, 35.2 at T5.
+
+**The exotic:** Schmaltz Altar (the exotic Rendered Lard tank chassis III, in the tank chassis slot). GREASED FEED: Every 4 s the feed coughs grease over the cone: 12 Lard stacks, a 0.25 s stun and a 60% slow for 3 s. Lab: +2.8 threat.
+
+### Oven Mitts Radiation Sickness
+**Brawler** (up close and in the crowd, Oven Mitts). "One dose. It only gets worse for them." Fights nose-to-nose inside 200 px with cheap volleys, rising brawl damage, and harmless cooked bites. This one runs Rad Syrup and is built around the Half-Life Altar.
+
+- Oven Mitts set, five pieces: IN THE POCKET: while a mutant stands within 200 px of the muzzle, volleys refund 50% of their fuel; TOE TO TOE: each second a mutant stands within 200 px adds +10% damage (up to +150%); COOKED: a mutant with 30+ stacks deals no contact damage on arrival (every 3 s), and a cooked boss misses 1 bite in 5. Five pieces: HOT HANDLE.
+- Point-Blank keystone (igniter): +100% stack damage on the front rank (six nearest mutants) or anything within 280 px of the muzzle. Takes the igniter slot, and adds nothing to mutants standing further out.
+- Half-Life Altar, the exotic (chassis): RADIATION SICKNESS. From its first dose a mutant sickens every 2 s: 12% slower and +48% from everything each time, down to half speed and +200%.
+- Rad Syrup ages on the target, climbing up to +80% stronger over time. With it, Rendered Lard. Home: the Rust Flats.
+- The pieces sit on: Gusher fuel line (Flow x1.35), Bloom nozzle (Cone x2, -20% heat), Saddle Tank chassis (One mount with +200% capacity and +200% regen), Siphon pump (The active tank refills at its full idle rate while firing; +10% range), Distiller filter (Stack damage x1.5), Vent Cowl shroud (Letting go above 50% heat vents it, burning everything within 120 px).
+
+| Slot | Part |
+|---|---|
+| Fuel Line | Gusher |
+| Nozzle | Bloom |
+| Tank Chassis | Saddle Tank |
+| Pump | Siphon |
+| Igniter | Point-Blank (keystone) |
+| Filter | Distiller |
+| Shroud & Grip | Vent Cowl |
+
+**Set:** 5 Oven Mitts pieces. **Fuels:** Rad Syrup, Rendered Lard. **Affixes:** Potent, Sticky, Recycling. **Home:** Rust Flats. **Lab:** threat 32.1 at T4, 35.8 at T5.
+
+**The exotic:** Half-Life Altar (the exotic Rad Syrup tank chassis III, in the tank chassis slot). RADIATION SICKNESS: From its first dose a mutant sickens every 2 s: 12% slower and +48% from everything each time, down to half speed and +200%. Lab: +3.1 threat.
+
+### Last Call Chaser
+**Lancer** (long reach, one target at a time, Last Call). "Every swap pours the first burst on the house." Fires crisp snap bursts after a brief breather so the opening volley lands free and hard. This one runs Rocket Hooch and is built around the Moonshine Sieve.
+
+- Last Call set, five pieces: FIRST ROUND: after 1 s without firing, your next 200 units cost no fuel; SNAP SHOT: volleys in the first 1 s of a burst hit +30% harder; CLOSING TIME: Flashpoint and volatile Hooch damage land +30% harder. Five pieces: LAST CALL.
+- Flashpoint keystone (igniter): A stack's whole burn lands the instant it is applied, at 1.4 times its total, and at 2.0 times that on anything close (the six nearest mutants, or within 220 px). Nothing lingers: Spreading, Chilling, Opportunist, Culling and Hellmouth do nothing (burn duration still counts). A kill still sets off Toxic, Volatile and Overkill.
+- Moonshine Sieve, the exotic (filter): CHASER. Two-fuel pairs involving Hooch hit +50% harder; swapping into Hooch after 0.8 s of priming makes your next 45 Hooch units free and +65% stronger.
+- Rocket Hooch lands half of every stack's total burn immediately on hit. With it, Ion Gel. Home: the Scorched Drive-In.
+- The pieces sit on: Gusher fuel line (Flow x1.35), Fan nozzle (Cone x1.5), Saddle Tank chassis (One mount with +200% capacity and +200% regen), Booster pump (Pressure x1.5, +10% range), Distiller filter (Stack damage x1.5), Heatsink shroud (Cooling x1.6).
+
+| Slot | Part |
+|---|---|
+| Fuel Line | Gusher |
+| Nozzle | Fan |
+| Tank Chassis | Saddle Tank |
+| Pump | Booster |
+| Igniter | Flashpoint (keystone) |
+| Filter | Distiller |
+| Shroud & Grip | Heatsink |
+
+**Set:** 5 Last Call pieces. **Fuels:** Rocket Hooch, Ion Gel. **Affixes:** Potent, Sticky, Pressurized. **Home:** Dead Drive-In. **Lab:** threat 31.7 at T4, 35.3 at T5.
+
+**The exotic:** Moonshine Sieve (the exotic Rocket Hooch filter II, in the filter slot). CHASER: Two-fuel pairs involving Hooch hit +50% harder; swapping into Hooch after 0.8 s of priming makes your next 45 Hooch units free and +65% stronger. Lab: +2.4 threat.
+
+### Last Call Forge Blast
+**Lancer** (long reach, one target at a time, Last Call). "Hotter is better. Hottest is best." Fires crisp snap bursts after a brief breather so the opening volley lands free and hard. This one runs Thermite Slurry and is built around the Crucible Bellows.
+
+- Last Call set, five pieces: FIRST ROUND: after 1 s without firing, your next 200 units cost no fuel; SNAP SHOT: volleys in the first 1 s of a burst hit +30% harder; CLOSING TIME: Flashpoint and volatile Hooch damage land +30% harder. Five pieces: LAST CALL.
+- Flashpoint keystone (igniter): A stack's whole burn lands the instant it is applied, at 1.4 times its total, and at 2.0 times that on anything close (the six nearest mutants, or within 220 px). Nothing lingers: Spreading, Chilling, Opportunist, Culling and Hellmouth do nothing (burn duration still counts). A kill still sets off Toxic, Volatile and Overkill.
+- Crucible Bellows, the exotic (pump): FORGE BLAST. The hotter the gun, the harder Thermite hits: up to +200% at full heat. It heats the gun 20% faster.
+- Thermite Slurry runs hot, eats armor, and permanently softens shelled targets. With it, Rocket Hooch. Home: the Scorched Drive-In.
+- The pieces sit on: Gusher fuel line (Flow x1.35), Fan nozzle (Cone x1.5), Saddle Tank chassis (One mount with +200% capacity and +200% regen), Booster pump (Pressure x1.5, +10% range), Distiller filter (Stack damage x1.5), Heatsink shroud (Cooling x1.6).
+
+| Slot | Part |
+|---|---|
+| Fuel Line | Gusher |
+| Nozzle | Fan |
+| Tank Chassis | Saddle Tank |
+| Pump | Booster |
+| Igniter | Flashpoint (keystone) |
+| Filter | Distiller |
+| Shroud & Grip | Heatsink |
+
+**Set:** 5 Last Call pieces. **Fuels:** Thermite Slurry, Rocket Hooch. **Affixes:** Potent, Sticky, Cooled. **Home:** Dead Drive-In. **Lab:** threat 31.3 at T4, 34.9 at T5.
+
+**The exotic:** Crucible Bellows (the exotic Thermite Slurry pump II, in the pump slot). FORGE BLAST: The hotter the gun, the harder Thermite hits: up to +200% at full heat. It heats the gun 20% faster. Lab: +2.1 threat.
+
+### Meltdown Lance
+**Lancer** (long reach, one target at a time, Meltdown). "Narrow, long, and through the plating." A long barrel with a grudge against anything big or standing beyond the 450 px line. This one runs Thermite Slurry and is built around the Forge-Heart Throat.
+
+- Meltdown set, five pieces: BIG GAME: volleys that hit an elite or boss refund 50% of their fuel; MELTDOWN: elites and bosses take +400% volley damage; OVERHORIZON: mutants beyond the long-range line (450 px) take +300% volley damage. Five pieces: PRIME CUT.
+- Trophy Rack keystone (igniter): Every elite or boss killed this run adds +1.25% damage to all your stacks, up to +300%. Takes the igniter slot: starts every run at +0% until big game falls.
 - Forge-Heart Throat, the exotic (nozzle): LANCE. The cone narrows to 67% of its width and reaches 40% further; everything in the line takes +60%, and its armor x3.5.
-- Thermite Slurry runs hot and eats armor. With it, Rocket Hooch. Home: the Smelter Pits.
-- The pieces sit on: Spool-Up Coil fuel line (Flow climbs from x0.6 to x1.6 over 3 s of held fire), Bloom nozzle (Cone x2, +220% stack damage within 280 px, -20% heat), Saddle Tank chassis (One mount with +200% capacity and +200% regen), Booster pump (Pressure x1.5, +10% range), Smoulder igniter (Burn duration x1.6), Distiller filter (Stack damage x1.5).
+- Thermite Slurry runs hot, eats armor, and permanently softens shelled targets. With it, Ion Gel. Home: the Reactor Row.
+- The pieces sit on: Gusher fuel line (Flow x1.35), Lance nozzle (Range x1.2, +40% burn duration), Saddle Tank chassis (One mount with +200% capacity and +200% regen), Siphon pump (The active tank refills at its full idle rate while firing; +10% range), Distiller filter (Stack damage x1.5), Heatsink shroud (Cooling x1.6).
+
+| Slot | Part |
+|---|---|
+| Fuel Line | Gusher |
+| Nozzle | Lance |
+| Tank Chassis | Saddle Tank |
+| Pump | Siphon |
+| Igniter | Trophy Rack (keystone) |
+| Filter | Distiller |
+| Shroud & Grip | Heatsink |
+
+**Set:** 5 Meltdown pieces. **Fuels:** Thermite Slurry, Ion Gel. **Affixes:** Potent, Searing, Sticky. **Home:** Reactor Row. **Lab:** threat 32.0 at T4, 35.6 at T5.
+
+**The exotic:** Forge-Heart Throat (the exotic Thermite Slurry nozzle III, in the nozzle slot). LANCE: The cone narrows to 67% of its width and reaches 40% further; everything in the line takes +60%, and its armor x3.5. Lab: +2.7 threat.
+
+### Meltdown Chain Lightning
+**Lancer** (long reach, one target at a time, Meltdown). "It keeps going after you stop aiming." A long barrel with a grudge against anything big or standing beyond the 450 px line. This one runs Ion Gel and is built around the Storm Throat.
+
+- Meltdown set, five pieces: BIG GAME: volleys that hit an elite or boss refund 50% of their fuel; MELTDOWN: elites and bosses take +400% volley damage; OVERHORIZON: mutants beyond the long-range line (450 px) take +300% volley damage. Five pieces: PRIME CUT.
+- Trophy Rack keystone (igniter): Every elite or boss killed this run adds +1.25% damage to all your stacks, up to +300%. Takes the igniter slot: starts every run at +0% until big game falls.
+- Storm Throat, the exotic (nozzle): CHAIN LIGHTNING. Ion Gel hits its cone +50%, then arcs to 10 more mutants beyond it at x14, each arc 10% weaker. Each mutant an arc reaches is jolted: stunned 0.5 s.
+- Ion Gel charges while idle and unleashes up to +300% burst damage. With it, Thermite Slurry. Home: the Reactor Row.
+- The pieces sit on: Gusher fuel line (Flow x1.35), Lance nozzle (Range x1.2, +40% burn duration), Saddle Tank chassis (One mount with +200% capacity and +200% regen), Siphon pump (The active tank refills at its full idle rate while firing; +10% range), Distiller filter (Stack damage x1.5), Heatsink shroud (Cooling x1.6).
+
+| Slot | Part |
+|---|---|
+| Fuel Line | Gusher |
+| Nozzle | Lance |
+| Tank Chassis | Saddle Tank |
+| Pump | Siphon |
+| Igniter | Trophy Rack (keystone) |
+| Filter | Distiller |
+| Shroud & Grip | Heatsink |
+
+**Set:** 5 Meltdown pieces. **Fuels:** Ion Gel, Thermite Slurry. **Affixes:** Potent, Searing, Sticky. **Home:** Reactor Row. **Lab:** threat 31.5 at T4, 35.1 at T5.
+
+**The exotic:** Storm Throat (the exotic Ion Gel nozzle III, in the nozzle slot). CHAIN LIGHTNING: Ion Gel hits its cone +50%, then arcs to 10 more mutants beyond it at x14, each arc 10% weaker. Each mutant an arc reaches is jolted: stunned 0.5 s. Lab: +2.3 threat.
+
+### Nutcracker Cracked Open
+**Lancer** (long reach, one target at a time, Nutcracker). "One plate goes and the neighbours crack for good." Cracks shields and plating into chain-reacting shell bursts that refund fuel and temper the gun. This one runs Thermite Slurry and is built around the Crucible Sieve.
+
+- Nutcracker set, five pieces: SLAG FEED: hitting shells refunds 45% fuel; breaking a shell refunds 20 fuel (60 elite/boss) and gives 65% refund for 3 s; SHELL BURST: a broken shield or armor blasts 100% of its max pool onto the mutant and everything within 150 px; CRACK: bursts hit 200% across 200 px, trigger at half strength at 50% shell, and chain-break nearby shells. Five pieces: WHITE-HOT.
+- Can Opener keystone (chassis): Each tank bites both shields and armor at its best shell multiplier (health bite stays untouched). Takes the chassis slot: no Saddle Tank capacity/regen bonus.
+- Crucible Sieve, the exotic (filter): CRACKED OPEN. Breaking a shell (or taking a boss shell under 50%) stuns within 180 px for 2 s and cracks those mutants open for good: +150% damage from everything.
+- Thermite Slurry runs hot, eats armor, and permanently softens shelled targets. With it, Ion Gel. Home: the Tank Graveyard.
+- The pieces sit on: Gusher fuel line (Flow x1.35), Lance nozzle (Range x1.2, +40% burn duration), Siphon pump (The active tank refills at its full idle rate while firing; +10% range), Smoulder igniter (Burn duration x1.6), Distiller filter (Stack damage x1.5), Heatsink shroud (Cooling x1.6).
+
+| Slot | Part |
+|---|---|
+| Fuel Line | Gusher |
+| Nozzle | Lance |
+| Tank Chassis | Can Opener (keystone) |
+| Pump | Siphon |
+| Igniter | Smoulder |
+| Filter | Distiller |
+| Shroud & Grip | Heatsink |
+
+**Set:** 5 Nutcracker pieces. **Fuels:** Thermite Slurry, Ion Gel. **Affixes:** Potent, Searing, Recycling. **Home:** Tank Graveyard. **Lab:** threat 32.2 at T4, 35.7 at T5.
+
+**The exotic:** Crucible Sieve (the exotic Thermite Slurry filter II, in the filter slot). CRACKED OPEN: Breaking a shell (or taking a boss shell under 50%) stuns within 180 px for 2 s and cracks those mutants open for good: +150% damage from everything. Lab: +2.9 threat.
+
+### Nutcracker EMP
+**Lancer** (long reach, one target at a time, Nutcracker). "Pop one shield and the room hears about it." Cracks shields and plating into chain-reacting shell bursts that refund fuel and temper the gun. This one runs Ion Gel and is built around the Storm Crown.
+
+- Nutcracker set, five pieces: SLAG FEED: hitting shells refunds 45% fuel; breaking a shell refunds 20 fuel (60 elite/boss) and gives 65% refund for 3 s; SHELL BURST: a broken shield or armor blasts 100% of its max pool onto the mutant and everything within 150 px; CRACK: bursts hit 200% across 200 px, trigger at half strength at 50% shell, and chain-break nearby shells. Five pieces: WHITE-HOT.
+- Can Opener keystone (chassis): Each tank bites both shields and armor at its best shell multiplier (health bite stays untouched). Takes the chassis slot: no Saddle Tank capacity/regen bonus.
+- Storm Crown, the exotic (igniter): EMP. Breaking a shell blasts 65% of that shell's max pool across 320 px onto all pools and stuns for 1.5 s.
+- Ion Gel charges while idle and unleashes up to +300% burst damage. With it, Thermite Slurry. Home: the Tank Graveyard.
+- The pieces sit on: Gusher fuel line (Flow x1.35), Lance nozzle (Range x1.2, +40% burn duration), Siphon pump (The active tank refills at its full idle rate while firing; +10% range), Smoulder igniter (Burn duration x1.6), Distiller filter (Stack damage x1.5), Heatsink shroud (Cooling x1.6).
+
+| Slot | Part |
+|---|---|
+| Fuel Line | Gusher |
+| Nozzle | Lance |
+| Tank Chassis | Can Opener (keystone) |
+| Pump | Siphon |
+| Igniter | Smoulder |
+| Filter | Distiller |
+| Shroud & Grip | Heatsink |
+
+**Set:** 5 Nutcracker pieces. **Fuels:** Ion Gel, Thermite Slurry. **Affixes:** Potent, Searing, Cooled. **Home:** Tank Graveyard. **Lab:** threat 31.8 at T4, 35.3 at T5.
+
+**The exotic:** Storm Crown (the exotic Ion Gel igniter III, in the igniter slot; the fuel becomes EMP Gel). EMP: Breaking a shell blasts 65% of that shell's max pool across 320 px onto all pools and stuns for 1.5 s. Lab: +2.5 threat.
+
+### Coilworks Overload
+**Lancer** (long reach, one target at a time, Tesla Coilworks). "One shield goes and nobody moves." Cracks shields and arcs high-voltage chains across six nearby mutants, rebounding onto lone bosses. This one runs Ion Gel and is built around the Capacitor Sieve.
+
+- Tesla Coilworks set, five pieces: LIVE CONDUIT: volleys hitting a shelled mutant refund 30% fuel, and breaking a shell refunds 12 fuel (36 on elites/bosses); ARC BREAK: breaking a shield stuns for 1 s; ARC: every hit chains to 6 nearby mutants at +100% damage (unspent links arc back onto the target at half strength). Five pieces: LONG SHOT.
+- Can Opener keystone (chassis): Each tank bites both shields and armor at its best shell multiplier (health bite stays untouched). Takes the chassis slot: no Saddle Tank capacity/regen bonus.
+- Capacitor Sieve, the exotic (filter): OVERLOAD. Breaking a shell (or taking a boss shell under 50%) stuns within 180 px for 1.5 s and overloads them for 6 s: +120% damage taken.
+- Ion Gel charges while idle and unleashes up to +300% burst damage. With it, Thermite Slurry. Home: the Glow Crater.
+- The pieces sit on: Capillary fuel line (+35% stack damage, -20% heat), Lance nozzle (Range x1.2, +40% burn duration), Siphon pump (The active tank refills at its full idle rate while firing; +10% range), Smoulder igniter (Burn duration x1.6), Catalyst filter (+35% vs shields and armor), Heatsink shroud (Cooling x1.6).
+
+| Slot | Part |
+|---|---|
+| Fuel Line | Capillary |
+| Nozzle | Lance |
+| Tank Chassis | Can Opener (keystone) |
+| Pump | Siphon |
+| Igniter | Smoulder |
+| Filter | Catalyst |
+| Shroud & Grip | Heatsink |
+
+**Set:** 5 Tesla Coilworks pieces. **Fuels:** Ion Gel, Thermite Slurry. **Affixes:** Potent, Sticky, Recycling. **Home:** Glow Crater. **Lab:** threat 31.4 at T4, 34.9 at T5.
+
+**The exotic:** Capacitor Sieve (the exotic Ion Gel filter II, in the filter slot). OVERLOAD: Breaking a shell (or taking a boss shell under 50%) stuns within 180 px for 1.5 s and overloads them for 6 s: +120% damage taken. Lab: +2.2 threat.
+
+### Coilworks Rocket Line
+**Lancer** (long reach, one target at a time, Tesla Coilworks). "Delivers to the thickest part of the crowd." Cracks shields and arcs high-voltage chains across six nearby mutants, rebounding onto lone bosses. This one runs Rocket Hooch and is built around the Rocket Aorta.
+
+- Tesla Coilworks set, five pieces: LIVE CONDUIT: volleys hitting a shelled mutant refund 30% fuel, and breaking a shell refunds 12 fuel (36 on elites/bosses); ARC BREAK: breaking a shield stuns for 1 s; ARC: every hit chains to 6 nearby mutants at +100% damage (unspent links arc back onto the target at half strength). Five pieces: LONG SHOT.
+- Can Opener keystone (chassis): Each tank bites both shields and armor at its best shell multiplier (health bite stays untouched). Takes the chassis slot: no Saddle Tank capacity/regen bonus.
+- Rocket Aorta, the exotic (fuel line): ROCKET LINE. Every 3 s a rocket lands 80 Hooch stacks and a 1 s stun on the thickest knot of mutants in range.
+- Rocket Hooch lands half of every stack's total burn immediately on hit. With it, Ion Gel. Home: the Glow Crater.
+- The pieces sit on: Capillary fuel line (+35% stack damage, -20% heat), Lance nozzle (Range x1.2, +40% burn duration), Siphon pump (The active tank refills at its full idle rate while firing; +10% range), Smoulder igniter (Burn duration x1.6), Catalyst filter (+35% vs shields and armor), Heatsink shroud (Cooling x1.6).
+
+| Slot | Part |
+|---|---|
+| Fuel Line | Capillary |
+| Nozzle | Lance |
+| Tank Chassis | Can Opener (keystone) |
+| Pump | Siphon |
+| Igniter | Smoulder |
+| Filter | Catalyst |
+| Shroud & Grip | Heatsink |
+
+**Set:** 5 Tesla Coilworks pieces. **Fuels:** Rocket Hooch, Ion Gel. **Affixes:** Potent, Sticky, Pressurized. **Home:** Glow Crater. **Lab:** threat 31.6 at T4, 35.1 at T5.
+
+**The exotic:** Rocket Aorta (the exotic Rocket Hooch fuel line III, in the fuel line slot). ROCKET LINE: Every 3 s a rocket lands 80 Hooch stacks and a 1 s stun on the thickest knot of mutants in range. Lab: +2.3 threat.
+
+### Hellmouth Gusher
+**Furnace** (runs hot and holds the trigger, Hellmouth). "Every hundred stacks, pressurized grease erupts." Holds the stream on one victim until the stacks tower and never go out. This one runs Rendered Lard and is built around the Drippings Bellows.
+
+- Hellmouth set, five pieces: DRIP TRAY: every 200 stacks landed on your deepest target refund 20 fuel (up to 75% of the volley's fuel); DIG IN: holding on your deepest target ramps up to +175% extra stacks per unit over 3 s; HELLMOUTH: stacks stop expiring while the mutant stays in the cone. Five pieces: WELL DONE.
+- Dead Man's Grip keystone (shroud): Once you fire, the trigger stays locked until the tank is dry or the gun reaches 100% heat, adding +40% extra stacks/unit per second held on your deepest target (up to +175%). You cannot let go early: every burst ends empty or locked out.
+- Drippings Bellows, the exotic (pump): GUSHER. Hitting a mutant carrying 100+ Lard stacks refunds 20% fuel, and every 320 Lard stacks on it erupts 13% of its remaining Lard burn across 175 px onto all pools.
+- Rendered Lard runs cool and cuts fuel cost the longer a burst pours. With it, Thermite Slurry. Home: the Neon Strip.
+- The pieces sit on: Gusher fuel line (Flow x1.35), Lance nozzle (Range x1.2, +40% burn duration), Saddle Tank chassis (One mount with +200% capacity and +200% regen), Siphon pump (The active tank refills at its full idle rate while firing; +10% range), Smoulder igniter (Burn duration x1.6), Distiller filter (Stack damage x1.5).
+
+| Slot | Part |
+|---|---|
+| Fuel Line | Gusher |
+| Nozzle | Lance |
+| Tank Chassis | Saddle Tank |
+| Pump | Siphon |
+| Igniter | Smoulder |
+| Filter | Distiller |
+| Shroud & Grip | Dead Man's Grip (keystone) |
+
+**Set:** 5 Hellmouth pieces. **Fuels:** Rendered Lard, Thermite Slurry. **Affixes:** Potent, Pressurized, Bulging. **Home:** The Neon Strip. **Lab:** threat 32.0 at T4, 35.5 at T5.
+
+**The exotic:** Drippings Bellows (the exotic Rendered Lard pump II, in the pump slot). GUSHER: Hitting a mutant carrying 100+ Lard stacks refunds 20% fuel, and every 320 Lard stacks on it erupts 13% of its remaining Lard burn across 175 px onto all pools. Lab: +2.6 threat.
+
+### Hellmouth Dose
+**Furnace** (runs hot and holds the trigger, Hellmouth). "It remembers every drop." Holds the stream on one victim until the stacks tower and never go out. This one runs Rad Syrup and is built around the Isotope Bellows.
+
+- Hellmouth set, five pieces: DRIP TRAY: every 200 stacks landed on your deepest target refund 20 fuel (up to 75% of the volley's fuel); DIG IN: holding on your deepest target ramps up to +175% extra stacks per unit over 3 s; HELLMOUTH: stacks stop expiring while the mutant stays in the cone. Five pieces: WELL DONE.
+- Dead Man's Grip keystone (shroud): Once you fire, the trigger stays locked until the tank is dry or the gun reaches 100% heat, adding +40% extra stacks/unit per second held on your deepest target (up to +175%). You cannot let go early: every burst ends empty or locked out.
+- Isotope Bellows, the exotic (pump): DOSE. Every Rad stack that has ever landed on a mutant raises Rad Syrup's damage on it by 10% (up to +400%).
+- Rad Syrup ages on the target, climbing up to +80% stronger over time. With it, Rendered Lard. Home: the Neon Strip.
+- The pieces sit on: Gusher fuel line (Flow x1.35), Lance nozzle (Range x1.2, +40% burn duration), Saddle Tank chassis (One mount with +200% capacity and +200% regen), Siphon pump (The active tank refills at its full idle rate while firing; +10% range), Smoulder igniter (Burn duration x1.6), Distiller filter (Stack damage x1.5).
+
+| Slot | Part |
+|---|---|
+| Fuel Line | Gusher |
+| Nozzle | Lance |
+| Tank Chassis | Saddle Tank |
+| Pump | Siphon |
+| Igniter | Smoulder |
+| Filter | Distiller |
+| Shroud & Grip | Dead Man's Grip (keystone) |
+
+**Set:** 5 Hellmouth pieces. **Fuels:** Rad Syrup, Rendered Lard. **Affixes:** Potent, Sticky, Bulging. **Home:** The Neon Strip. **Lab:** threat 32.3 at T4, 35.9 at T5.
+
+**The exotic:** Isotope Bellows (the exotic Rad Syrup pump II, in the pump slot). DOSE: Every Rad stack that has ever landed on a mutant raises Rad Syrup's damage on it by 10% (up to +400%). Lab: +2.8 threat.
+
+### Boiler Room Heat Sink
+**Furnace** (runs hot and holds the trigger, Boiler Room). "Past half heat it burns the fever, not the fuel." Runs red-hot on purpose: heat cuts fuel cost, multiplies stacks, and opens a free redline window. This one runs Thermite Slurry and is built around the Forge-Heart Altar.
+
+- Boiler Room set, five pieces: STOKED FEED: the hotter the gun, the less fuel a unit costs (up to 60% less at full heat); SUPERHEATED: stacks deal +5% damage per 1% of heat (up to +500% at full heat); PRESSURE COOKER: reaching 100% heat opens 3 s with no lockout and +50% flow before venting (every 45 s). Five pieces: BLOWOFF.
+- Fever Grip keystone (shroud): +25% stack damage per 5% heat (up to +500% at full heat), and heat cap +40%. A lockout at 100% heat lasts twice as long.
+- Forge-Heart Altar, the exotic (chassis): HEAT SINK. Above half heat Thermite burns the gun's heat instead of fuel, and hits +50%.
+- Thermite Slurry runs hot, eats armor, and permanently softens shelled targets. With it, Rocket Hooch. Home: the Smelter Pits.
+- The pieces sit on: Spool-Up Coil fuel line (Flow climbs from x0.6 to x1.6 over 3 s of held fire), Fan nozzle (Cone x1.5), Saddle Tank chassis (One mount with +200% capacity and +200% regen), Siphon pump (The active tank refills at its full idle rate while firing; +10% range), Smoulder igniter (Burn duration x1.6), Distiller filter (Stack damage x1.5).
 
 | Slot | Part |
 |---|---|
 | Fuel Line | Spool-Up Coil |
-| Nozzle | Bloom |
+| Nozzle | Fan |
 | Tank Chassis | Saddle Tank |
-| Pump | Booster |
+| Pump | Siphon |
 | Igniter | Smoulder |
 | Filter | Distiller |
 | Shroud & Grip | Fever Grip (keystone) |
 
-**Set:** 5 Hot Plate pieces. **Fuels:** Thermite Slurry, Rocket Hooch. **Affixes:** Potent, Recycling, Sticky. **Home:** Smelter Pits. **Lab:** threat 28.5 at T4, 31.3 at T5.
+**Set:** 5 Boiler Room pieces. **Fuels:** Thermite Slurry, Rocket Hooch. **Affixes:** Potent, Searing, Bulging. **Home:** Smelter Pits. **Lab:** threat 31.9 at T4, 35.4 at T5.
 
-**The exotic:** Forge-Heart Throat (the exotic Thermite Slurry nozzle III, in the nozzle slot). LANCE: The cone narrows to 67% of its width and reaches 40% further; everything in the line takes +60%, and its armor x3.5. Lab: +3.5 threat.
+**The exotic:** Forge-Heart Altar (the exotic Thermite Slurry tank chassis III, in the tank chassis slot). HEAT SINK: Above half heat Thermite burns the gun's heat instead of fuel, and hits +50%. Lab: +2.5 threat.
 
-### Walk-In Freezer Static Field
-**Miser** (cheap fuel, long burns, cool head, Walk-In Freezer). "Personal space, enforced every two and a half seconds." They slow, they stop, and the ones that die frozen take a piece of the neighbours with them. This one runs Ion Gel and is built around the Static Mitt.
+### Boiler Room Redline
+**Furnace** (runs hot and holds the trigger, Boiler Room). "The needle belongs in the red." Runs red-hot on purpose: heat cuts fuel cost, multiplies stacks, and opens a free redline window. This one runs Rocket Hooch and is built around the Moonshine Bellows.
 
-- Walk-In Freezer set, five pieces: Burning mutants slow by 6% a second, up to 40%; At full chill a mutant freezes for 2 s, once every 6 s (a boss 1 s); SHATTER: a frozen mutant that dies bursts for 25% of its health onto mutants within 100 px; a frozen mutant under 15% health breaks.
-- Can Opener keystone (fuel line): Shields, armor and health all take your fuel's best multiplier, and 30% more: whatever the fuel is good against, it is good against everything. It takes the fuel line's slot: no line lane's benefit.
-- Static Mitt, the exotic (shroud): STATIC FIELD. Every 2.5 s, 35 Ion stacks and a 1.5 s stun on everything within 300 px of the pig.
-- Ion Gel pops shields. With it, Rocket Hooch. Home: the Static Fields.
-- The pieces sit on: Fan nozzle (Cone x1.5, and +90% on every stack (a plain bonus, outside the stack damage cap)), Saddle Tank chassis (One mount with +200% capacity and +200% regen), Siphon pump (The active tank refills at its full idle rate while firing; +10% range), Smoulder igniter (Burn duration x1.6), Coarse Mesh filter (20% of units cost no fuel), Heatsink shroud (Cooling x1.6).
+- Boiler Room set, five pieces: STOKED FEED: the hotter the gun, the less fuel a unit costs (up to 60% less at full heat); SUPERHEATED: stacks deal +5% damage per 1% of heat (up to +500% at full heat); PRESSURE COOKER: reaching 100% heat opens 3 s with no lockout and +50% flow before venting (every 45 s). Five pieces: BLOWOFF.
+- Fever Grip keystone (shroud): +25% stack damage per 5% heat (up to +500% at full heat), and heat cap +40%. A lockout at 100% heat lasts twice as long.
+- Moonshine Bellows, the exotic (pump): REDLINE. Past half heat Hooch hits harder the hotter the gun: +300% at full heat. It heats the gun 25% faster.
+- Rocket Hooch lands half of every stack's total burn immediately on hit. With it, Thermite Slurry. Home: the Smelter Pits.
+- The pieces sit on: Spool-Up Coil fuel line (Flow climbs from x0.6 to x1.6 over 3 s of held fire), Fan nozzle (Cone x1.5), Saddle Tank chassis (One mount with +200% capacity and +200% regen), Siphon pump (The active tank refills at its full idle rate while firing; +10% range), Smoulder igniter (Burn duration x1.6), Distiller filter (Stack damage x1.5).
 
 | Slot | Part |
 |---|---|
-| Fuel Line | Can Opener (keystone) |
+| Fuel Line | Spool-Up Coil |
 | Nozzle | Fan |
 | Tank Chassis | Saddle Tank |
 | Pump | Siphon |
 | Igniter | Smoulder |
-| Filter | Coarse Mesh |
-| Shroud & Grip | Heatsink |
+| Filter | Distiller |
+| Shroud & Grip | Fever Grip (keystone) |
 
-**Set:** 5 Walk-In Freezer pieces. **Fuels:** Ion Gel, Rocket Hooch. **Affixes:** Potent, Recycling, Sticky. **Home:** Static Fields. **Lab:** threat 32.8 at T4, 35.2 at T5.
+**Set:** 5 Boiler Room pieces. **Fuels:** Rocket Hooch, Thermite Slurry. **Affixes:** Potent, Searing, Recycling. **Home:** Smelter Pits. **Lab:** threat 31.7 at T4, 35.2 at T5.
 
-**The exotic:** Static Mitt (the exotic Ion Gel shroud & grip I, in the shroud & grip slot). STATIC FIELD: Every 2.5 s, 35 Ion stacks and a 1.5 s stun on everything within 300 px of the pig. Lab: +1.1 threat.
+**The exotic:** Moonshine Bellows (the exotic Rocket Hooch pump II, in the pump slot). REDLINE: Past half heat Hooch hits harder the hotter the gun: +300% at full heat. It heats the gun 25% faster. Lab: +2.4 threat.
 
-### Walk-In Freezer Tar Pit
-**Miser** (cheap fuel, long burns, cool head, Walk-In Freezer). "Stuck fast, and swinging at nothing." They slow, they stop, and the ones that die frozen take a piece of the neighbours with them. This one runs Swamp Napalm and is built around the Bog Mitt.
+### Hot Plate Glob Launcher
+**Furnace** (runs hot and holds the trigger, Hot Plate). "Serving sizes have increased." Lays joined firebreak patches at the tip of the flame that slow and roast everything crossing them. This one runs Swamp Napalm and is built around the Jelly Bellows.
 
-- Walk-In Freezer set, five pieces: Burning mutants slow by 6% a second, up to 40%; At full chill a mutant freezes for 2 s, once every 6 s (a boss 1 s); SHATTER: a frozen mutant that dies bursts for 25% of its health onto mutants within 100 px; a frozen mutant under 15% health breaks.
-- Can Opener keystone (fuel line): Shields, armor and health all take your fuel's best multiplier, and 30% more: whatever the fuel is good against, it is good against everything. It takes the fuel line's slot: no line lane's benefit.
-- Bog Mitt, the exotic (shroud): TAR PIT. Napalm slows 6% a stack, up to 55%. A mutant at the cap is stuck: every other hit it throws at the pig does nothing.
-- Swamp Napalm sticks, spreads and burns the longest. With it, Ion Gel. Home: the Static Fields.
-- The pieces sit on: Fan nozzle (Cone x1.5, and +90% on every stack (a plain bonus, outside the stack damage cap)), Saddle Tank chassis (One mount with +200% capacity and +200% regen), Siphon pump (The active tank refills at its full idle rate while firing; +10% range), Smoulder igniter (Burn duration x1.6), Coarse Mesh filter (20% of units cost no fuel), Heatsink shroud (Cooling x1.6).
+- Hot Plate set, five pieces: GRIDDLE: the far end of your flame leaves a burning patch (4 s): 32 stacks a second on mutants in it; SIMMER PLATE: the patch burns 64 stacks a second and slows mutants on it 30%; FIREBREAK: 96 stacks a second, and patches that touch last as long as any one is fed. Five pieces: SEAR.
+- Fever Grip keystone (shroud): +25% stack damage per 5% heat (up to +500% at full heat), and heat cap +40%. A lockout at 100% heat lasts twice as long.
+- Jelly Bellows, the exotic (pump): GLOB LAUNCHER. Twice a second one glob lands everything the pump would have sprayed on a 150 px splat, at x3.
+- Swamp Napalm clings with one immortal stack and lands double stacks on lit targets. With it, Thermite Slurry. Home: the Smelter Pits.
+- The pieces sit on: Spool-Up Coil fuel line (Flow climbs from x0.6 to x1.6 over 3 s of held fire), Fan nozzle (Cone x1.5), Saddle Tank chassis (One mount with +200% capacity and +200% regen), Siphon pump (The active tank refills at its full idle rate while firing; +10% range), Smoulder igniter (Burn duration x1.6), Distiller filter (Stack damage x1.5).
 
 | Slot | Part |
 |---|---|
-| Fuel Line | Can Opener (keystone) |
+| Fuel Line | Spool-Up Coil |
 | Nozzle | Fan |
 | Tank Chassis | Saddle Tank |
 | Pump | Siphon |
 | Igniter | Smoulder |
-| Filter | Coarse Mesh |
-| Shroud & Grip | Heatsink |
+| Filter | Distiller |
+| Shroud & Grip | Fever Grip (keystone) |
 
-**Set:** 5 Walk-In Freezer pieces. **Fuels:** Swamp Napalm, Ion Gel. **Affixes:** Potent, Recycling, Sticky. **Home:** Static Fields. **Lab:** threat 30.1 at T4, 34.1 at T5.
+**Set:** 5 Hot Plate pieces. **Fuels:** Swamp Napalm, Thermite Slurry. **Affixes:** Potent, Sticky, Searing. **Home:** Smelter Pits. **Lab:** threat 31.3 at T4, 34.8 at T5.
 
-**The exotic:** Bog Mitt (the exotic Swamp Napalm shroud & grip I, in the shroud & grip slot). TAR PIT: Napalm slows 6% a stack, up to 55%. A mutant at the cap is stuck: every other hit it throws at the pig does nothing. Lab: +3.2 threat.
+**The exotic:** Jelly Bellows (the exotic Swamp Napalm pump II, in the pump slot). GLOB LAUNCHER: Twice a second one glob lands everything the pump would have sprayed on a 150 px splat, at x3. Lab: +2.2 threat.
+
+### Hot Plate Critical Mass
+**Furnace** (runs hot and holds the trigger, Hot Plate). "Thirty stacks and counting down." Lays joined firebreak patches at the tip of the flame that slow and roast everything crossing them. This one runs Rad Syrup and is built around the Half-Life Crown.
+
+- Hot Plate set, five pieces: GRIDDLE: the far end of your flame leaves a burning patch (4 s): 32 stacks a second on mutants in it; SIMMER PLATE: the patch burns 64 stacks a second and slows mutants on it 30%; FIREBREAK: 96 stacks a second, and patches that touch last as long as any one is fed. Five pieces: SEAR.
+- Fever Grip keystone (shroud): +25% stack damage per 5% heat (up to +500% at full heat), and heat cap +40%. A lockout at 100% heat lasts twice as long.
+- Half-Life Crown, the exotic (igniter): CRITICAL MASS. At 60 Rad stacks a mutant goes critical, once: 100% of what its Rad had left hits everything within 120 px, and each gets 15 stacks.
+- Rad Syrup ages on the target, climbing up to +80% stronger over time. With it, Thermite Slurry. Home: the Smelter Pits.
+- The pieces sit on: Spool-Up Coil fuel line (Flow climbs from x0.6 to x1.6 over 3 s of held fire), Fan nozzle (Cone x1.5), Saddle Tank chassis (One mount with +200% capacity and +200% regen), Siphon pump (The active tank refills at its full idle rate while firing; +10% range), Smoulder igniter (Burn duration x1.6), Distiller filter (Stack damage x1.5).
+
+| Slot | Part |
+|---|---|
+| Fuel Line | Spool-Up Coil |
+| Nozzle | Fan |
+| Tank Chassis | Saddle Tank |
+| Pump | Siphon |
+| Igniter | Smoulder |
+| Filter | Distiller |
+| Shroud & Grip | Fever Grip (keystone) |
+
+**Set:** 5 Hot Plate pieces. **Fuels:** Rad Syrup, Thermite Slurry. **Affixes:** Potent, Sticky, Searing. **Home:** Smelter Pits. **Lab:** threat 31.5 at T4, 35.0 at T5.
+
+**The exotic:** Half-Life Crown (the exotic Rad Syrup igniter III, in the igniter slot; the fuel becomes Critical Mass). CRITICAL MASS: At 60 Rad stacks a mutant goes critical, once: 100% of what its Rad had left hits everything within 120 px, and each gets 15 stacks. Lab: +2.4 threat.
+
+### Glacier Works Pulse
+**Miser** (cheap fuel, long burns, cool head, Glacier Works). "Two seconds of nothing, then all of it." Holds fire to bank a full charge, then unloads a supercharged burst while kills refill the cell. This one runs Ion Gel and is built around the Capacitor Bellows.
+
+- Glacier Works set, five pieces: COLD BANK: tanks refill twice as fast (+100%) while you aren't firing; RECAPTURE: every kill restores 30% of a full charge; DEEP CELL: a full charge lasts 6 s of firing. Five pieces: OVERCHARGE.
+- Capacitor keystone (shroud): Doubles your gun's charge bonus, and once triggered fires the entire charge out. The gun refuses to fire until its charge is 100% full.
+- Capacitor Bellows, the exotic (pump): PULSE. Ion Gel charges for 2 s and fires it all at once in a double cone at +150%, with a half-second stun.
+- Ion Gel charges while idle and unleashes up to +300% burst damage. With it, Rendered Lard. Home: the Sewer Delta.
+- The pieces sit on: Gusher fuel line (Flow x1.35), Fan nozzle (Cone x1.5), Saddle Tank chassis (One mount with +200% capacity and +200% regen), Booster pump (Pressure x1.5, +10% range), Smoulder igniter (Burn duration x1.6), Distiller filter (Stack damage x1.5).
+
+| Slot | Part |
+|---|---|
+| Fuel Line | Gusher |
+| Nozzle | Fan |
+| Tank Chassis | Saddle Tank |
+| Pump | Booster |
+| Igniter | Smoulder |
+| Filter | Distiller |
+| Shroud & Grip | Capacitor (keystone) |
+
+**Set:** 5 Glacier Works pieces. **Fuels:** Ion Gel, Rendered Lard. **Affixes:** Potent, Cooled, Pressurized. **Home:** Sewer Delta. **Lab:** threat 32.1 at T4, 35.6 at T5.
+
+**The exotic:** Capacitor Bellows (the exotic Ion Gel pump II, in the pump slot). PULSE: Ion Gel charges for 2 s and fires it all at once in a double cone at +150%, with a half-second stun. Lab: +2.7 threat.
 
 ### Glacier Works Ferment
-**Miser** (cheap fuel, long burns, cool head, Glacier Works). "Aged in the tank until it eats plating." Cools in half the time and hits hardest after a rest. For the patient. This one runs Swamp Napalm and is built around the Swamp-King Altar.
+**Miser** (cheap fuel, long burns, cool head, Glacier Works). "Every mutant alight sharpens the acid." Holds fire to bank a full charge, then unloads a supercharged burst while kills refill the cell. This one runs Swamp Napalm and is built around the Swamp-King Altar.
 
-- Glacier Works set, five pieces: The gun cools 50% faster; Burning mutants slow 30%; COLD START: Pent-Up without the behavior (+60% a second idle, up to +200%), twice as fast with it; +40% stack damage. Five pieces: SECOND HELPING.
-- Flashpoint keystone (igniter): A stack's whole burn lands the instant it is applied, at 1.4 times its total, and at 2.8 times that on anything close (the six nearest mutants, or within 220 px). Nothing lingers: Spreading, Chilling, Opportunist, Culling and Hellmouth do nothing (burn duration still counts: a longer burn lands more). A kill still sets off Toxic, Volatile and Overkill.
-- Swamp-King Altar, the exotic (chassis): FERMENT. Napalm ferments in the tank into acid: it bites shields and armor at x1.3.
-- Swamp Napalm sticks, spreads and burns the longest. With it, Rendered Lard. Home: the Sewer Delta.
-- The pieces sit on: Capillary fuel line (+35% stack damage, -20% heat), Fan nozzle (Cone x1.5, and +90% on every stack (a plain bonus, outside the stack damage cap)), Saddle Tank chassis (One mount with +200% capacity and +200% regen), Siphon pump (The active tank refills at its full idle rate while firing; +10% range), Coarse Mesh filter (20% of units cost no fuel), Heatsink shroud (Cooling x1.6).
-
-| Slot | Part |
-|---|---|
-| Fuel Line | Capillary |
-| Nozzle | Fan |
-| Tank Chassis | Saddle Tank |
-| Pump | Siphon |
-| Igniter | Flashpoint (keystone) |
-| Filter | Coarse Mesh |
-| Shroud & Grip | Heatsink |
-
-**Set:** 5 Glacier Works pieces. **Fuels:** Swamp Napalm, Rendered Lard. **Affixes:** Potent, Recycling, Sticky. **Home:** Sewer Delta. **Lab:** threat 27.7 at T4, 32.2 at T5.
-
-**The exotic:** Swamp-King Altar (the exotic Swamp Napalm tank chassis III, in the tank chassis slot). FERMENT: Napalm ferments in the tank into acid: it bites shields and armor at x1.3. Lab: +1.7 threat.
-
-### Glacier Works Tempered
-**Miser** (cheap fuel, long burns, cool head, Glacier Works). "Every plate it breaks sharpens the next tank." Cools in half the time and hits hardest after a rest. For the patient. This one runs Thermite Slurry and is built around the Slag Mitt.
-
-- Glacier Works set, five pieces: The gun cools 50% faster; Burning mutants slow 30%; COLD START: Pent-Up without the behavior (+60% a second idle, up to +200%), twice as fast with it; +40% stack damage. Five pieces: SECOND HELPING.
-- Flashpoint keystone (igniter): A stack's whole burn lands the instant it is applied, at 1.4 times its total, and at 2.8 times that on anything close (the six nearest mutants, or within 220 px). Nothing lingers: Spreading, Chilling, Opportunist, Culling and Hellmouth do nothing (burn duration still counts: a longer burn lands more). A kill still sets off Toxic, Volatile and Overkill.
-- Slag Mitt, the exotic (shroud): TEMPERED. Each armor Thermite breaks makes the next 160 units of any fuel hit +220%.
-- Thermite Slurry runs hot and eats armor. With it, Rendered Lard. Home: the Sewer Delta.
-- The pieces sit on: Capillary fuel line (+35% stack damage, -20% heat), Fan nozzle (Cone x1.5, and +90% on every stack (a plain bonus, outside the stack damage cap)), Saddle Tank chassis (One mount with +200% capacity and +200% regen), Siphon pump (The active tank refills at its full idle rate while firing; +10% range), Coarse Mesh filter (20% of units cost no fuel), Heatsink shroud (Cooling x1.6).
-
-| Slot | Part |
-|---|---|
-| Fuel Line | Capillary |
-| Nozzle | Fan |
-| Tank Chassis | Saddle Tank |
-| Pump | Siphon |
-| Igniter | Flashpoint (keystone) |
-| Filter | Coarse Mesh |
-| Shroud & Grip | Heatsink |
-
-**Set:** 5 Glacier Works pieces. **Fuels:** Thermite Slurry, Rendered Lard. **Affixes:** Potent, Recycling, Sticky. **Home:** Sewer Delta. **Lab:** threat 27.3 at T4, 31.1 at T5.
-
-**The exotic:** Slag Mitt (the exotic Thermite Slurry shroud & grip I, in the shroud & grip slot). TEMPERED: Each armor Thermite breaks makes the next 160 units of any fuel hit +220%. Lab: +1.3 threat.
-
-### Slow Cooker Slick
-**Miser** (cheap fuel, long burns, cool head, Slow Cooker). "Whatever you hit loses its footing and its nerve." Paint them once and look away. It does its best work on whatever you are not aiming at. This one runs Rendered Lard and is built around the Tallow Mitt.
-
-- Slow Cooker set, five pieces: +25% burn duration; tanks regen +1.5 units/s while you aren't firing; Stacks on mutants outside the cone deal +45% damage; SIMMER: every 10th unit applies 2 stacks, and stacks outside the cone deal +25% more; all fuels +57% stack damage. Five pieces: SECOND HELPING.
-- Flashpoint keystone (igniter): A stack's whole burn lands the instant it is applied, at 1.4 times its total, and at 2.8 times that on anything close (the six nearest mutants, or within 220 px). Nothing lingers: Spreading, Chilling, Opportunist, Culling and Hellmouth do nothing (burn duration still counts: a longer burn lands more). A kill still sets off Toxic, Volatile and Overkill.
-- Tallow Mitt, the exotic (shroud): SLICK. Whatever the gun hits, with any fuel, is slick for 2 s: slowed 50%, and it takes +30% from everything.
-- Rendered Lard runs cool and sticks to flesh. With it, Fryer Oil. Home: the Fungal Bog.
-- The pieces sit on: Capillary fuel line (+35% stack damage, -20% heat), Fan nozzle (Cone x1.5, and +90% on every stack (a plain bonus, outside the stack damage cap)), Saddle Tank chassis (One mount with +200% capacity and +200% regen), Siphon pump (The active tank refills at its full idle rate while firing; +10% range), Coarse Mesh filter (20% of units cost no fuel), Heatsink shroud (Cooling x1.6).
-
-| Slot | Part |
-|---|---|
-| Fuel Line | Capillary |
-| Nozzle | Fan |
-| Tank Chassis | Saddle Tank |
-| Pump | Siphon |
-| Igniter | Flashpoint (keystone) |
-| Filter | Coarse Mesh |
-| Shroud & Grip | Heatsink |
-
-**Set:** 5 Slow Cooker pieces. **Fuels:** Rendered Lard, Fryer Oil. **Affixes:** Potent, Recycling, Sticky. **Home:** Fungal Bog. **Lab:** threat 28.2 at T4, 32.6 at T5.
-
-**The exotic:** Tallow Mitt (the exotic Rendered Lard shroud & grip I, in the shroud & grip slot). SLICK: Whatever the gun hits, with any fuel, is slick for 2 s: slowed 50%, and it takes +30% from everything. Lab: +1.7 threat.
-
-### Slow Cooker Heat Sink
-**Miser** (cheap fuel, long burns, cool head, Slow Cooker). "Past half heat it burns the fever, not the fuel." Paint them once and look away. It does its best work on whatever you are not aiming at. This one runs Thermite Slurry and is built around the Forge-Heart Altar.
-
-- Slow Cooker set, five pieces: +25% burn duration; tanks regen +1.5 units/s while you aren't firing; Stacks on mutants outside the cone deal +45% damage; SIMMER: every 10th unit applies 2 stacks, and stacks outside the cone deal +25% more; all fuels +57% stack damage. Five pieces: SECOND HELPING.
-- Flashpoint keystone (igniter): A stack's whole burn lands the instant it is applied, at 1.4 times its total, and at 2.8 times that on anything close (the six nearest mutants, or within 220 px). Nothing lingers: Spreading, Chilling, Opportunist, Culling and Hellmouth do nothing (burn duration still counts: a longer burn lands more). A kill still sets off Toxic, Volatile and Overkill.
-- Forge-Heart Altar, the exotic (chassis): HEAT SINK. Above half heat Thermite burns the gun's heat instead of fuel, and hits +50%.
-- Thermite Slurry runs hot and eats armor. With it, Rendered Lard. Home: the Fungal Bog.
-- The pieces sit on: Capillary fuel line (+35% stack damage, -20% heat), Fan nozzle (Cone x1.5, and +90% on every stack (a plain bonus, outside the stack damage cap)), Saddle Tank chassis (One mount with +200% capacity and +200% regen), Siphon pump (The active tank refills at its full idle rate while firing; +10% range), Coarse Mesh filter (20% of units cost no fuel), Heatsink shroud (Cooling x1.6).
-
-| Slot | Part |
-|---|---|
-| Fuel Line | Capillary |
-| Nozzle | Fan |
-| Tank Chassis | Saddle Tank |
-| Pump | Siphon |
-| Igniter | Flashpoint (keystone) |
-| Filter | Coarse Mesh |
-| Shroud & Grip | Heatsink |
-
-**Set:** 5 Slow Cooker pieces. **Fuels:** Thermite Slurry, Rendered Lard. **Affixes:** Potent, Recycling, Sticky. **Home:** Fungal Bog. **Lab:** threat 27.1 at T4, 31.7 at T5.
-
-**The exotic:** Forge-Heart Altar (the exotic Thermite Slurry tank chassis III, in the tank chassis slot). HEAT SINK: Above half heat Thermite burns the gun's heat instead of fuel, and hits +50%. Lab: +1.6 threat.
-
-### Bandolier Tar Pit
-**Juggler** (many tanks, many swaps, Bandolier). "Stuck fast, and swinging at nothing." A fourth tank and no time lost changing between them. Every swap hits harder than the last shot did. This one runs Swamp Napalm and is built around the Bog Mitt.
-
-- Bandolier set, five pieces: +1 tank mount on any chassis (up to 4); Swapping tanks gives +50% stack damage for 3 s; QUICK DRAW: a swap within 1 s of the last costs no swap time. Five pieces: FRESH TANK.
-- Gatling Drum keystone (chassis): Each unit fires from every mounted tank at once, each applying its own fuel's stack, and every tank refills like an idle one. Drains every tank together, each unit makes double heat, and every stack lands at 60%.
-- Bog Mitt, the exotic (shroud): TAR PIT. Napalm slows 6% a stack, up to 55%. A mutant at the cap is stuck: every other hit it throws at the pig does nothing.
-- Swamp Napalm sticks, spreads and burns the longest. With it, Thermite Slurry and Ion Gel. Home: the Scrap Mountain.
-- The pieces sit on: Gusher fuel line (Flow x1.35), Fan nozzle (Cone x1.5, and +90% on every stack (a plain bonus, outside the stack damage cap)), Accumulator pump (Stores pressure while idle; the first 3 s of a burst fire up to +125% flow), Flash igniter (+55% on every stack (a plain bonus, outside the stack damage cap)), Catalyst filter (+35% vs shields and armor), Heatsink shroud (Cooling x1.6).
+- Glacier Works set, five pieces: COLD BANK: tanks refill twice as fast (+100%) while you aren't firing; RECAPTURE: every kill restores 30% of a full charge; DEEP CELL: a full charge lasts 6 s of firing. Five pieces: OVERCHARGE.
+- Capacitor keystone (shroud): Doubles your gun's charge bonus, and once triggered fires the entire charge out. The gun refuses to fire until its charge is 100% full.
+- Swamp-King Altar, the exotic (chassis): FERMENT. While 8 or more mutants count as alight, Napalm bites shields and armor as hard as health.
+- Swamp Napalm clings with one immortal stack and lands double stacks on lit targets. With it, Ion Gel. Home: the Sewer Delta.
+- The pieces sit on: Gusher fuel line (Flow x1.35), Fan nozzle (Cone x1.5), Saddle Tank chassis (One mount with +200% capacity and +200% regen), Booster pump (Pressure x1.5, +10% range), Smoulder igniter (Burn duration x1.6), Distiller filter (Stack damage x1.5).
 
 | Slot | Part |
 |---|---|
 | Fuel Line | Gusher |
 | Nozzle | Fan |
-| Tank Chassis | Gatling Drum (keystone) |
-| Pump | Accumulator |
-| Igniter | Flash |
-| Filter | Catalyst |
+| Tank Chassis | Saddle Tank |
+| Pump | Booster |
+| Igniter | Smoulder |
+| Filter | Distiller |
+| Shroud & Grip | Capacitor (keystone) |
+
+**Set:** 5 Glacier Works pieces. **Fuels:** Swamp Napalm, Ion Gel. **Affixes:** Potent, Sticky, Cooled. **Home:** Sewer Delta. **Lab:** threat 31.4 at T4, 34.9 at T5.
+
+**The exotic:** Swamp-King Altar (the exotic Swamp Napalm tank chassis III, in the tank chassis slot). FERMENT: While 8 or more mutants count as alight, Napalm bites shields and armor as hard as health. Lab: +2.1 threat.
+
+### Slow Cooker Half-Life
+**Miser** (cheap fuel, long burns, cool head, Slow Cooker). "It never quite goes away." Lights them once and lets time do the cooking while chilled crowds crawl toward the truck. This one runs Rad Syrup and is built around the Half-Life Aorta.
+
+- Slow Cooker set, five pieces: LOW SIMMER: burning mutants move 25% slower; RIPE: once a mutant's oldest aging stack has burned for 4 s, that fuel hits twice as hard (+100%); SLOW COOK: every fuel ages at +25% damage per second on the mutant, up to +250%. Five pieces: LOW AND SLOW.
+- Marinade keystone (igniter): Every stack of an aging fuel on a mutant burns as old as the oldest stack on it. Takes the igniter slot: does nothing for fuels that do not age.
+- Half-Life Aorta, the exotic (fuel line): HALF-LIFE. Rad Syrup burns x4 as long and ages x2 as fast.
+- Rad Syrup ages on the target, climbing up to +80% stronger over time. With it, Rendered Lard. Home: the Fungal Bog.
+- The pieces sit on: Capillary fuel line (+35% stack damage, -20% heat), Fan nozzle (Cone x1.5), Saddle Tank chassis (One mount with +200% capacity and +200% regen), Siphon pump (The active tank refills at its full idle rate while firing; +10% range), Distiller filter (Stack damage x1.5), Heatsink shroud (Cooling x1.6).
+
+| Slot | Part |
+|---|---|
+| Fuel Line | Capillary |
+| Nozzle | Fan |
+| Tank Chassis | Saddle Tank |
+| Pump | Siphon |
+| Igniter | Marinade (keystone) |
+| Filter | Distiller |
 | Shroud & Grip | Heatsink |
 
-**Set:** 5 Bandolier pieces. **Fuels:** Swamp Napalm, Thermite Slurry, Ion Gel. **Affixes:** Potent, Recycling, Sticky. **Home:** Scrap Mountain. **Lab:** threat 26.9 at T4, 36.7 at T5.
+**Set:** 5 Slow Cooker pieces. **Fuels:** Rad Syrup, Rendered Lard. **Affixes:** Potent, Sticky, Recycling. **Home:** Fungal Bog. **Lab:** threat 32.2 at T4, 35.7 at T5.
 
-**The exotic:** Bog Mitt (the exotic Swamp Napalm shroud & grip I, in the shroud & grip slot). TAR PIT: Napalm slows 6% a stack, up to 55%. A mutant at the cap is stuck: every other hit it throws at the pig does nothing. Lab: +11.8 threat.
+**The exotic:** Half-Life Aorta (the exotic Rad Syrup fuel line III, in the fuel line slot). HALF-LIFE: Rad Syrup burns x4 as long and ages x2 as fast. Lab: +2.8 threat.
 
-### Bandolier Lance
-**Juggler** (many tanks, many swaps, Bandolier). "Narrow, long, and through the plating." A fourth tank and no time lost changing between them. Every swap hits harder than the last shot did. This one runs Thermite Slurry and is built around the Forge-Heart Throat.
+### Slow Cooker Clarified
+**Miser** (cheap fuel, long burns, cool head, Slow Cooker). "Aged Lard gets right under the shell." Lights them once and lets time do the cooking while chilled crowds crawl toward the truck. This one runs Rendered Lard and is built around the Drippings Sieve.
 
-- Bandolier set, five pieces: +1 tank mount on any chassis (up to 4); Swapping tanks gives +50% stack damage for 3 s; QUICK DRAW: a swap within 1 s of the last costs no swap time. Five pieces: FRESH TANK.
-- Flashpoint keystone (igniter): A stack's whole burn lands the instant it is applied, at 1.4 times its total, and at 2.8 times that on anything close (the six nearest mutants, or within 220 px). Nothing lingers: Spreading, Chilling, Opportunist, Culling and Hellmouth do nothing (burn duration still counts: a longer burn lands more). A kill still sets off Toxic, Volatile and Overkill.
-- Forge-Heart Throat, the exotic (nozzle): LANCE. The cone narrows to 67% of its width and reaches 40% further; everything in the line takes +60%, and its armor x3.5.
-- Thermite Slurry runs hot and eats armor. With it, Rad Syrup and Rendered Lard. Home: the Scrap Mountain.
-- The pieces sit on: Gusher fuel line (Flow x1.35), Bloom nozzle (Cone x2, +220% stack damage within 280 px, -20% heat), Rack chassis (+1 tank mount), Siphon pump (The active tank refills at its full idle rate while firing; +10% range), Catalyst filter (+35% vs shields and armor), Heatsink shroud (Cooling x1.6).
+- Slow Cooker set, five pieces: LOW SIMMER: burning mutants move 25% slower; RIPE: once a mutant's oldest aging stack has burned for 4 s, that fuel hits twice as hard (+100%); SLOW COOK: every fuel ages at +25% damage per second on the mutant, up to +250%. Five pieces: LOW AND SLOW.
+- Marinade keystone (igniter): Every stack of an aging fuel on a mutant burns as old as the oldest stack on it. Takes the igniter slot: does nothing for fuels that do not age.
+- Drippings Sieve, the exotic (filter): CLARIFIED. Once a mutant carries 100 or more Lard stacks, Lard bites its shields and armor as hard as its health.
+- Rendered Lard runs cool and cuts fuel cost the longer a burst pours. With it, Rad Syrup. Home: the Fungal Bog.
+- The pieces sit on: Capillary fuel line (+35% stack damage, -20% heat), Fan nozzle (Cone x1.5), Saddle Tank chassis (One mount with +200% capacity and +200% regen), Siphon pump (The active tank refills at its full idle rate while firing; +10% range), Distiller filter (Stack damage x1.5), Heatsink shroud (Cooling x1.6).
+
+| Slot | Part |
+|---|---|
+| Fuel Line | Capillary |
+| Nozzle | Fan |
+| Tank Chassis | Saddle Tank |
+| Pump | Siphon |
+| Igniter | Marinade (keystone) |
+| Filter | Distiller |
+| Shroud & Grip | Heatsink |
+
+**Set:** 5 Slow Cooker pieces. **Fuels:** Rendered Lard, Rad Syrup. **Affixes:** Potent, Sticky, Recycling. **Home:** Fungal Bog. **Lab:** threat 31.5 at T4, 35.0 at T5.
+
+**The exotic:** Drippings Sieve (the exotic Rendered Lard filter II, in the filter slot). CLARIFIED: Once a mutant carries 100 or more Lard stacks, Lard bites its shields and armor as hard as its health. Lab: +2.3 threat.
+
+### Potluck Contagion
+**Miser** (cheap fuel, long burns, cool head, Potluck). "Shared fire mutates and hops again." Passes burning stacks from neighbour to neighbour across the pack and refunds fuel for every share. This one runs Swamp Napalm and is built around the Swamp-King Throat.
+
+- Potluck set, five pieces: PASS THE BOWL: every stack Potluck or Contagion shares onto another mutant refunds 0.2 fuel; FAMILY STYLE: each second every burning mutant copies 25% of its unshared stacks onto the 4 nearest within 100 px; FULL TABLE: Potluck shares across 150 px onto up to 8 nearby mutants each second. Five pieces: STILL HOT.
+- Carrier Rig keystone (chassis): Every volley also copies 100% of its stacks onto the 3 nearest mutants within 100 px of each mutant hit. Takes the chassis slot: no Saddle Tank +200% capacity/regen or Carousel fast swap.
+- Swamp-King Throat, the exotic (nozzle): CONTAGION. Mutants carrying shared stacks take +25% burn damage and hop 18% of their stacks each second onto up to 4 neighbours within 155 px.
+- Swamp Napalm clings with one immortal stack and lands double stacks on lit targets. With it, Rad Syrup. Home: the Bloat Marsh.
+- The pieces sit on: Gusher fuel line (Flow x1.35), Fan nozzle (Cone x1.5), Siphon pump (The active tank refills at its full idle rate while firing; +10% range), Smoulder igniter (Burn duration x1.6), Distiller filter (Stack damage x1.5), Heatsink shroud (Cooling x1.6).
 
 | Slot | Part |
 |---|---|
 | Fuel Line | Gusher |
-| Nozzle | Bloom |
-| Tank Chassis | Rack |
+| Nozzle | Fan |
+| Tank Chassis | Carrier Rig (keystone) |
 | Pump | Siphon |
-| Igniter | Flashpoint (keystone) |
-| Filter | Catalyst |
+| Igniter | Smoulder |
+| Filter | Distiller |
 | Shroud & Grip | Heatsink |
 
-**Set:** 5 Bandolier pieces. **Fuels:** Thermite Slurry, Rad Syrup, Rendered Lard. **Affixes:** Potent, Recycling, Sticky. **Home:** Scrap Mountain. **Lab:** threat 29.8 at T4, 32.1 at T5.
+**Set:** 5 Potluck pieces. **Fuels:** Swamp Napalm, Rad Syrup. **Affixes:** Potent, Sticky, Recycling. **Home:** Bloat Marsh. **Lab:** threat 32.0 at T4, 35.5 at T5.
 
-**The exotic:** Forge-Heart Throat (the exotic Thermite Slurry nozzle III, in the nozzle slot). LANCE: The cone narrows to 67% of its width and reaches 40% further; everything in the line takes +60%, and its armor x3.5. Lab: +3.1 threat.
+**The exotic:** Swamp-King Throat (the exotic Swamp Napalm nozzle III, in the nozzle slot). CONTAGION: Mutants carrying shared stacks take +25% burn damage and hop 18% of their stacks each second onto up to 4 neighbours within 155 px. Lab: +2.9 threat.
 
-### Last Call Fried Stiff
-**Juggler** (many tanks, many swaps, Last Call). "Golden, crisp and not going anywhere." Earns its keep in the last half minute. A longer horn, a cold gun while the engine turns over, and then the horn again. This one runs Fryer Oil and is built around the Batter Mitt.
+### Potluck Glow
+**Miser** (cheap fuel, long burns, cool head, Potluck). "Stand next to the glowing one. Go on." Passes burning stacks from neighbour to neighbour across the pack and refunds fuel for every share. This one runs Rad Syrup and is built around the Glowing Mitt.
 
-- Last Call set, five pieces: The horn sounds 15 s before the truck (not 10), and kills in its window pay x4 (not x3); The gun makes no heat while the truck is starting; ENCORE: when the truck arrives the horn sounds once more: another wave, another window, another 30 s.
-- Gatling Drum keystone (chassis): Each unit fires from every mounted tank at once, each applying its own fuel's stack, and every tank refills like an idle one. Drains every tank together, each unit makes double heat, and every stack lands at 60%.
+- Potluck set, five pieces: PASS THE BOWL: every stack Potluck or Contagion shares onto another mutant refunds 0.2 fuel; FAMILY STYLE: each second every burning mutant copies 25% of its unshared stacks onto the 4 nearest within 100 px; FULL TABLE: Potluck shares across 150 px onto up to 8 nearby mutants each second. Five pieces: STILL HOT.
+- Carrier Rig keystone (chassis): Every volley also copies 100% of its stacks onto the 3 nearest mutants within 100 px of each mutant hit. Takes the chassis slot: no Saddle Tank +200% capacity/regen or Carousel fast swap.
+- Glowing Mitt, the exotic (shroud): GLOW. Each second a mutant with Rad Syrup on it passes 8 stacks within 90 px; in two-fuel pairs Rad hits +40% harder and irradiated marks age all burns +50% faster.
+- Rad Syrup ages on the target, climbing up to +80% stronger over time. With it, Swamp Napalm. Home: the Bloat Marsh.
+- The pieces sit on: Gusher fuel line (Flow x1.35), Fan nozzle (Cone x1.5), Siphon pump (The active tank refills at its full idle rate while firing; +10% range), Smoulder igniter (Burn duration x1.6), Distiller filter (Stack damage x1.5), Heatsink shroud (Cooling x1.6).
+
+| Slot | Part |
+|---|---|
+| Fuel Line | Gusher |
+| Nozzle | Fan |
+| Tank Chassis | Carrier Rig (keystone) |
+| Pump | Siphon |
+| Igniter | Smoulder |
+| Filter | Distiller |
+| Shroud & Grip | Heatsink |
+
+**Set:** 5 Potluck pieces. **Fuels:** Rad Syrup, Swamp Napalm. **Affixes:** Potent, Sticky, Cooled. **Home:** Bloat Marsh. **Lab:** threat 31.6 at T4, 35.1 at T5.
+
+**The exotic:** Glowing Mitt (the exotic Rad Syrup shroud & grip I, in the shroud & grip slot). GLOW: Each second a mutant with Rad Syrup on it passes 8 stacks within 90 px; in two-fuel pairs Rad hits +40% harder and irradiated marks age all burns +50% faster. Lab: +2.4 threat.
+
+### Walk-In Freezer Fried Stiff
+**Miser** (cheap fuel, long burns, cool head, Walk-In Freezer). "Golden, crisp and not going anywhere." Chills burning mutants to a standstill, freezes them solid, and shatters the wounded. This one runs Fryer Oil and is built around the Batter Mitt.
+
+- Walk-In Freezer set, five pieces: DEEP CHILL: burning mutants slow by 9% a second, up to 55%; FLASH FREEZE: at full chill a mutant freezes for 2.5 s, once every 5 s (a boss 1.25 s); SHATTER: a frozen mutant under 20% health breaks at once, and frozen deaths burst 50% max health across 150 px. Five pieces: COLD SNAP.
+- Cryo Tap keystone (igniter): Volleys on chilled, slowed or stunned mutants refund 40% fuel; freezing refunds 10 fuel; frozen or max-chilled mutants take +35% burn damage and at least x0.55 on shells. Takes the igniter slot: requires chill, slow or freeze to pay off.
 - Batter Mitt, the exotic (shroud): FRIED STIFF. A mutant Fryer Oil touched in the last 3 s is slowed 60%.
-- Fryer Oil's kills come out fried and sell for more. With it, Rocket Hooch and Thermite Slurry. Home: the Dead Drive-In.
-- The pieces sit on: Gusher fuel line (Flow x1.35), Fan nozzle (Cone x1.5, and +90% on every stack (a plain bonus, outside the stack damage cap)), Accumulator pump (Stores pressure while idle; the first 3 s of a burst fire up to +125% flow), Flash igniter (+55% on every stack (a plain bonus, outside the stack damage cap)), Catalyst filter (+35% vs shields and armor), Heatsink shroud (Cooling x1.6).
+- Fryer Oil rides a kill streak for up to +100% free flow. With it, Ion Gel. Home: the Static Fields.
+- The pieces sit on: Gusher fuel line (Flow x1.35), Fan nozzle (Cone x1.5), Saddle Tank chassis (One mount with +200% capacity and +200% regen), Siphon pump (The active tank refills at its full idle rate while firing; +10% range), Distiller filter (Stack damage x1.5), Heatsink shroud (Cooling x1.6).
 
 | Slot | Part |
 |---|---|
 | Fuel Line | Gusher |
 | Nozzle | Fan |
-| Tank Chassis | Gatling Drum (keystone) |
-| Pump | Accumulator |
-| Igniter | Flash |
-| Filter | Catalyst |
+| Tank Chassis | Saddle Tank |
+| Pump | Siphon |
+| Igniter | Cryo Tap (keystone) |
+| Filter | Distiller |
 | Shroud & Grip | Heatsink |
 
-**Set:** 5 Last Call pieces. **Fuels:** Fryer Oil, Rocket Hooch, Thermite Slurry. **Affixes:** Potent, Recycling, Sticky. **Home:** Dead Drive-In. **Lab:** threat 27.5 at T4, 32.7 at T5.
+**Set:** 5 Walk-In Freezer pieces. **Fuels:** Fryer Oil, Ion Gel. **Affixes:** Potent, Sticky, Recycling. **Home:** Static Fields. **Lab:** threat 31.7 at T4, 35.2 at T5.
 
-**The exotic:** Batter Mitt (the exotic Fryer Oil shroud & grip I, in the shroud & grip slot). FRIED STIFF: A mutant Fryer Oil touched in the last 3 s is slowed 60%. Lab: +2.8 threat.
+**The exotic:** Batter Mitt (the exotic Fryer Oil shroud & grip I, in the shroud & grip slot). FRIED STIFF: A mutant Fryer Oil touched in the last 3 s is slowed 60%. Lab: +2.5 threat.
 
-### Last Call Radiation Sickness
-**Juggler** (many tanks, many swaps, Last Call). "One dose. It only gets worse for them." Earns its keep in the last half minute. A longer horn, a cold gun while the engine turns over, and then the horn again. This one runs Rad Syrup and is built around the Half-Life Altar.
+### Walk-In Freezer Slick
+**Miser** (cheap fuel, long burns, cool head, Walk-In Freezer). "Whatever you hit loses its footing and its nerve." Chills burning mutants to a standstill, freezes them solid, and shatters the wounded. This one runs Rendered Lard and is built around the Tallow Mitt.
 
-- Last Call set, five pieces: The horn sounds 15 s before the truck (not 10), and kills in its window pay x4 (not x3); The gun makes no heat while the truck is starting; ENCORE: when the truck arrives the horn sounds once more: another wave, another window, another 30 s.
-- Flashpoint keystone (igniter): A stack's whole burn lands the instant it is applied, at 1.4 times its total, and at 2.8 times that on anything close (the six nearest mutants, or within 220 px). Nothing lingers: Spreading, Chilling, Opportunist, Culling and Hellmouth do nothing (burn duration still counts: a longer burn lands more). A kill still sets off Toxic, Volatile and Overkill.
-- Half-Life Altar, the exotic (chassis): RADIATION SICKNESS. From its first dose a mutant sickens every 2 s: 12% slower and +48% from everything each time, down to half speed and +200%.
-- Rad Syrup hits harder the longer it clings. With it, Rocket Hooch and Thermite Slurry. Home: the Dead Drive-In.
-- The pieces sit on: Gusher fuel line (Flow x1.35), Fan nozzle (Cone x1.5, and +90% on every stack (a plain bonus, outside the stack damage cap)), Rack chassis (+1 tank mount), Accumulator pump (Stores pressure while idle; the first 3 s of a burst fire up to +125% flow), Catalyst filter (+35% vs shields and armor), Heatsink shroud (Cooling x1.6).
+- Walk-In Freezer set, five pieces: DEEP CHILL: burning mutants slow by 9% a second, up to 55%; FLASH FREEZE: at full chill a mutant freezes for 2.5 s, once every 5 s (a boss 1.25 s); SHATTER: a frozen mutant under 20% health breaks at once, and frozen deaths burst 50% max health across 150 px. Five pieces: COLD SNAP.
+- Cryo Tap keystone (igniter): Volleys on chilled, slowed or stunned mutants refund 40% fuel; freezing refunds 10 fuel; frozen or max-chilled mutants take +35% burn damage and at least x0.55 on shells. Takes the igniter slot: requires chill, slow or freeze to pay off.
+- Tallow Mitt, the exotic (shroud): SLICK. Two-fuel pairs involving Lard hit +65% harder, refund +10 fuel on pop, and Lard marks slow an extra 12%.
+- Rendered Lard runs cool and cuts fuel cost the longer a burst pours. With it, Ion Gel. Home: the Static Fields.
+- The pieces sit on: Gusher fuel line (Flow x1.35), Fan nozzle (Cone x1.5), Saddle Tank chassis (One mount with +200% capacity and +200% regen), Siphon pump (The active tank refills at its full idle rate while firing; +10% range), Distiller filter (Stack damage x1.5), Heatsink shroud (Cooling x1.6).
 
 | Slot | Part |
 |---|---|
 | Fuel Line | Gusher |
 | Nozzle | Fan |
-| Tank Chassis | Rack |
-| Pump | Accumulator |
-| Igniter | Flashpoint (keystone) |
-| Filter | Catalyst |
+| Tank Chassis | Saddle Tank |
+| Pump | Siphon |
+| Igniter | Cryo Tap (keystone) |
+| Filter | Distiller |
 | Shroud & Grip | Heatsink |
 
-**Set:** 5 Last Call pieces. **Fuels:** Rad Syrup, Rocket Hooch, Thermite Slurry. **Affixes:** Potent, Recycling, Sticky. **Home:** Dead Drive-In. **Lab:** threat 27.1 at T4, 31.8 at T5.
+**Set:** 5 Walk-In Freezer pieces. **Fuels:** Rendered Lard, Ion Gel. **Affixes:** Potent, Sticky, Bulging. **Home:** Static Fields. **Lab:** threat 31.4 at T4, 34.9 at T5.
 
-**The exotic:** Half-Life Altar (the exotic Rad Syrup tank chassis III, in the tank chassis slot). RADIATION SICKNESS: From its first dose a mutant sickens every 2 s: 12% slower and +48% from everything each time, down to half speed and +200%. Lab: +0.3 threat.
+**The exotic:** Tallow Mitt (the exotic Rendered Lard shroud & grip I, in the shroud & grip slot). SLICK: Two-fuel pairs involving Lard hit +65% harder, refund +10 fuel on pop, and Lard marks slow an extra 12%. Lab: +2.2 threat.
 
-### Moonshine Run Slick
-**Juggler** (many tanks, many swaps, Moonshine Run). "Whatever you hit loses its footing and its nerve." Bigger tanks, faster hands, and every second shot carries a taste of the fuel before it. This one runs Rendered Lard and is built around the Tallow Mitt.
+### Test Kitchen Seeps Through
+**Juggler** (many tanks, many swaps, Test Kitchen). "Reaction pops drench the neighbours in Napalm." Cycles two fuels rapidly to pop ordered pair reactions that chain across burning crowds. This one runs Swamp Napalm and is built around the Jelly Sieve.
 
-- Moonshine Run set, five pieces: Tanks +25% capacity, swap time -25%; Swapping tanks fires +25% flow for 2 s; STILL HOT: every other unit also applies a stack of the fuel fired before it; +30% stack damage. Five pieces: FRESH TANK.
-- Reaction Chamber keystone (pump): Fuel reactions hit four times as hard: +300% reaction power. +20% heat, and a plain pump's pressure where a Booster would give more.
-- Tallow Mitt, the exotic (shroud): SLICK. Whatever the gun hits, with any fuel, is slick for 2 s: slowed 50%, and it takes +30% from everything.
-- Rendered Lard runs cool and sticks to flesh. With it, Rocket Hooch and Thermite Slurry. Home: the Dead Drive-In.
-- The pieces sit on: Gusher fuel line (Flow x1.35), Fan nozzle (Cone x1.5, and +90% on every stack (a plain bonus, outside the stack damage cap)), Rack chassis (+1 tank mount), Flash igniter (+55% on every stack (a plain bonus, outside the stack damage cap)), Catalyst filter (+35% vs shields and armor), Heatsink shroud (Cooling x1.6).
+- Test Kitchen set, five pieces: EXOTHERMIC: each two-fuel reaction pop refunds 8 fuel (up to 50/s) and sheds 4% heat (up to 12%/s); CATALYST BENCH: reaction pops deal +90% damage, wait 45% less, and track cooldowns per ordered fuel pair; CHAIN REACTION: each reaction pop jumps onto up to 3 burning mutants within 195 px (rebounds onto a lone target). Five pieces: CASCADE.
+- Reaction Chamber keystone (pump): For 2.5 s after a tank swap, two-fuel reaction pops hit +160% harder and wait 45% less; +15% flow. Only active after swapping tanks; takes the pump slot.
+- Jelly Sieve, the exotic (filter): SEEPS THROUGH. While 8 or more mutants count as alight, every mutant alight takes 160 free Napalm stacks each second.
+- Swamp Napalm clings with one immortal stack and lands double stacks on lit targets. With it, Rocket Hooch. Home: the The Food Court.
+- The pieces sit on: Gusher fuel line (Flow x1.35), Fan nozzle (Cone x1.5), Carousel chassis (Swaps take 0.1 s), Smoulder igniter (Burn duration x1.6), Distiller filter (Stack damage x1.5), Heatsink shroud (Cooling x1.6).
 
 | Slot | Part |
 |---|---|
 | Fuel Line | Gusher |
 | Nozzle | Fan |
-| Tank Chassis | Rack |
+| Tank Chassis | Carousel |
 | Pump | Reaction Chamber (keystone) |
-| Igniter | Flash |
-| Filter | Catalyst |
+| Igniter | Smoulder |
+| Filter | Distiller |
 | Shroud & Grip | Heatsink |
 
-**Set:** 5 Moonshine Run pieces. **Fuels:** Rendered Lard, Rocket Hooch, Thermite Slurry. **Affixes:** Potent, Recycling, Sticky. **Home:** Dead Drive-In. **Lab:** threat 28.9 at T4, 36.9 at T5.
+**Set:** 5 Test Kitchen pieces. **Fuels:** Swamp Napalm, Rocket Hooch. **Affixes:** Catalytic, Potent, Sticky. **Home:** The Food Court. **Lab:** threat 32.1 at T4, 35.6 at T5.
 
-**The exotic:** Tallow Mitt (the exotic Rendered Lard shroud & grip I, in the shroud & grip slot). SLICK: Whatever the gun hits, with any fuel, is slick for 2 s: slowed 50%, and it takes +30% from everything. Lab: +2.0 threat.
+**The exotic:** Jelly Sieve (the exotic Swamp Napalm filter II, in the filter slot). SEEPS THROUGH: While 8 or more mutants count as alight, every mutant alight takes 160 free Napalm stacks each second. Lab: +2.8 threat.
 
-### Moonshine Run Radiation Sickness
-**Juggler** (many tanks, many swaps, Moonshine Run). "One dose. It only gets worse for them." Bigger tanks, faster hands, and every second shot carries a taste of the fuel before it. This one runs Rad Syrup and is built around the Half-Life Altar.
+### Test Kitchen Parallel Circuit
+**Juggler** (many tanks, many swaps, Test Kitchen). "Every reaction pop supercharges the next Ion volley." Cycles two fuels rapidly to pop ordered pair reactions that chain across burning crowds. This one runs Ion Gel and is built around the Storm Altar.
 
-- Moonshine Run set, five pieces: Tanks +25% capacity, swap time -25%; Swapping tanks fires +25% flow for 2 s; STILL HOT: every other unit also applies a stack of the fuel fired before it; +30% stack damage. Five pieces: FRESH TANK.
-- Reaction Chamber keystone (pump): Fuel reactions hit four times as hard: +300% reaction power. +20% heat, and a plain pump's pressure where a Booster would give more.
-- Half-Life Altar, the exotic (chassis): RADIATION SICKNESS. From its first dose a mutant sickens every 2 s: 12% slower and +48% from everything each time, down to half speed and +200%.
-- Rad Syrup hits harder the longer it clings. With it, Rocket Hooch and Thermite Slurry. Home: the Dead Drive-In.
-- The pieces sit on: Gusher fuel line (Flow x1.35), Fan nozzle (Cone x1.5, and +90% on every stack (a plain bonus, outside the stack damage cap)), Rack chassis (+1 tank mount), Flash igniter (+55% on every stack (a plain bonus, outside the stack damage cap)), Catalyst filter (+35% vs shields and armor), Heatsink shroud (Cooling x1.6).
+- Test Kitchen set, five pieces: EXOTHERMIC: each two-fuel reaction pop refunds 8 fuel (up to 50/s) and sheds 4% heat (up to 12%/s); CATALYST BENCH: reaction pops deal +90% damage, wait 45% less, and track cooldowns per ordered fuel pair; CHAIN REACTION: each reaction pop jumps onto up to 3 burning mutants within 195 px (rebounds onto a lone target). Five pieces: CASCADE.
+- Reaction Chamber keystone (pump): For 2.5 s after a tank swap, two-fuel reaction pops hit +160% harder and wait 45% less; +15% flow. Only active after swapping tanks; takes the pump slot.
+- Storm Altar, the exotic (chassis): PARALLEL CIRCUIT. Two-fuel pairs involving Ion Gel hit +40% harder, and your other mounted fuels bite shields at x1.0 or better.
+- Ion Gel charges while idle and unleashes up to +300% burst damage. With it, Rad Syrup. Home: the The Food Court.
+- The pieces sit on: Gusher fuel line (Flow x1.35), Fan nozzle (Cone x1.5), Carousel chassis (Swaps take 0.1 s), Smoulder igniter (Burn duration x1.6), Distiller filter (Stack damage x1.5), Heatsink shroud (Cooling x1.6).
 
 | Slot | Part |
 |---|---|
 | Fuel Line | Gusher |
 | Nozzle | Fan |
-| Tank Chassis | Rack |
+| Tank Chassis | Carousel |
 | Pump | Reaction Chamber (keystone) |
-| Igniter | Flash |
-| Filter | Catalyst |
+| Igniter | Smoulder |
+| Filter | Distiller |
 | Shroud & Grip | Heatsink |
 
-**Set:** 5 Moonshine Run pieces. **Fuels:** Rad Syrup, Rocket Hooch, Thermite Slurry. **Affixes:** Potent, Recycling, Sticky. **Home:** Dead Drive-In. **Lab:** threat 26.0 at T4, 34.7 at T5.
+**Set:** 5 Test Kitchen pieces. **Fuels:** Ion Gel, Rad Syrup. **Affixes:** Catalytic, Potent, Cooled. **Home:** The Food Court. **Lab:** threat 31.8 at T4, 35.3 at T5.
 
-**The exotic:** Half-Life Altar (the exotic Rad Syrup tank chassis III, in the tank chassis slot). RADIATION SICKNESS: From its first dose a mutant sickens every 2 s: 12% slower and +48% from everything each time, down to half speed and +200%. Lab: +1.0 threat.
+**The exotic:** Storm Altar (the exotic Ion Gel tank chassis III, in the tank chassis slot). PARALLEL CIRCUIT: Two-fuel pairs involving Ion Gel hit +40% harder, and your other mounted fuels bite shields at x1.0 or better. Lab: +2.5 threat.
 
-### Potluck Fried Stiff
-**Juggler** (many tanks, many swaps, Potluck). "Golden, crisp and not going anywhere." Light one and it passes the plate. The hungriest mutant in the yard feeds everything near it. This one runs Fryer Oil and is built around the Batter Mitt.
+### Bandolier Tempered
+**Juggler** (many tanks, many swaps, Bandolier). "Every plate it breaks sharpens the next tank." Primes a deep two-fuel mark with one tank, then swaps in zero time to cash in the finisher. This one runs Thermite Slurry and is built around the Slag Mitt.
 
-- Potluck set, five pieces: A burning mutant passes 5 stacks a second to each mutant touching it; 10 stacks a second, to mutants within 40 px; PATIENT ZERO: the mutant carrying the most stacks shares half of them each second with everything within 150 px (a shared stack isn't shared again).
-- Gatling Drum keystone (chassis): Each unit fires from every mounted tank at once, each applying its own fuel's stack, and every tank refills like an idle one. Drains every tank together, each unit makes double heat, and every stack lands at 60%.
-- Batter Mitt, the exotic (shroud): FRIED STIFF. A mutant Fryer Oil touched in the last 3 s is slowed 60%.
-- Fryer Oil's kills come out fried and sell for more. With it, Rendered Lard and Thermite Slurry. Home: the Bloat Marsh.
-- The pieces sit on: Gusher fuel line (Flow x1.35), Fan nozzle (Cone x1.5, and +90% on every stack (a plain bonus, outside the stack damage cap)), Accumulator pump (Stores pressure while idle; the first 3 s of a burst fire up to +125% flow), Flash igniter (+55% on every stack (a plain bonus, outside the stack damage cap)), Catalyst filter (+35% vs shields and armor), Heatsink shroud (Cooling x1.6).
+- Bandolier set, five pieces: QUICK DRAW: swaps take 0 s, and for 2 s after a swap volleys refund 55% fuel and shed 45% of their heat; DEEP MARK: two-fuel reaction marks are +85% stronger and last 50% longer; PRIMED MARK: marks scale up to +75% stronger with burning stacks (full at 50) and splash across 145 px. Five pieces: FINISHER.
+- Double Distill keystone (igniter): Firing a tank for up to 1.0 s charges a handoff: swapping empowers the new tank up to +85% damage for 2.8 s. Staying on one tank past 5 s trims damage by 20% until you swap.
+- Slag Mitt, the exotic (shroud): TEMPERED. Breaking a shell (or taking a boss shell under 50%) tempers the gun for 4.5 s: all fuels deal +100% damage.
+- Thermite Slurry runs hot, eats armor, and permanently softens shelled targets. With it, Rocket Hooch. Home: the Scrap Mountain.
+- The pieces sit on: Gusher fuel line (Flow x1.35), Fan nozzle (Cone x1.5), Carousel chassis (Swaps take 0.1 s), Siphon pump (The active tank refills at its full idle rate while firing; +10% range), Distiller filter (Stack damage x1.5), Heatsink shroud (Cooling x1.6).
+
+| Slot | Part |
+|---|---|
+| Fuel Line | Gusher |
+| Nozzle | Fan |
+| Tank Chassis | Carousel |
+| Pump | Siphon |
+| Igniter | Double Distill (keystone) |
+| Filter | Distiller |
+| Shroud & Grip | Heatsink |
+
+**Set:** 5 Bandolier pieces. **Fuels:** Thermite Slurry, Rocket Hooch. **Affixes:** Potent, Catalytic, Recycling. **Home:** Scrap Mountain. **Lab:** threat 32.2 at T4, 35.7 at T5.
+
+**The exotic:** Slag Mitt (the exotic Thermite Slurry shroud & grip I, in the shroud & grip slot). TEMPERED: Breaking a shell (or taking a boss shell under 50%) tempers the gun for 4.5 s: all fuels deal +100% damage. Lab: +2.7 threat.
+
+### Bandolier Tenderise
+**Juggler** (many tanks, many swaps, Bandolier). "Two-fuel marks open the tough cuts wide." Primes a deep two-fuel mark with one tank, then swaps in zero time to cash in the finisher. This one runs Fryer Oil and is built around the Crackling Sieve.
+
+- Bandolier set, five pieces: QUICK DRAW: swaps take 0 s, and for 2 s after a swap volleys refund 55% fuel and shed 45% of their heat; DEEP MARK: two-fuel reaction marks are +85% stronger and last 50% longer; PRIMED MARK: marks scale up to +75% stronger with burning stacks (full at 50) and splash across 145 px. Five pieces: FINISHER.
+- Double Distill keystone (igniter): Firing a tank for up to 1.0 s charges a handoff: swapping empowers the new tank up to +85% damage for 2.8 s. Staying on one tank past 5 s trims damage by 20% until you swap.
+- Crackling Sieve, the exotic (filter): TENDERISE. Two-fuel pairs involving Fryer Oil hit +60% harder, and Fryer pops and marks open shields and armor to at least x1.65 from every fuel.
+- Fryer Oil rides a kill streak for up to +100% free flow. With it, Rocket Hooch. Home: the Scrap Mountain.
+- The pieces sit on: Gusher fuel line (Flow x1.35), Fan nozzle (Cone x1.5), Carousel chassis (Swaps take 0.1 s), Siphon pump (The active tank refills at its full idle rate while firing; +10% range), Distiller filter (Stack damage x1.5), Heatsink shroud (Cooling x1.6).
+
+| Slot | Part |
+|---|---|
+| Fuel Line | Gusher |
+| Nozzle | Fan |
+| Tank Chassis | Carousel |
+| Pump | Siphon |
+| Igniter | Double Distill (keystone) |
+| Filter | Distiller |
+| Shroud & Grip | Heatsink |
+
+**Set:** 5 Bandolier pieces. **Fuels:** Fryer Oil, Rocket Hooch. **Affixes:** Potent, Catalytic, Sticky. **Home:** Scrap Mountain. **Lab:** threat 31.7 at T4, 35.2 at T5.
+
+**The exotic:** Crackling Sieve (the exotic Fryer Oil filter II, in the filter slot). TENDERISE: Two-fuel pairs involving Fryer Oil hit +60% harder, and Fryer pops and marks open shields and armor to at least x1.65 from every fuel. Lab: +2.4 threat.
+
+### Moonshine Run Grease Bomb
+**Juggler** (many tanks, many swaps, Moonshine Run). "If it moves, light it. If it stops, stand back." Spins every mounted barrel at once through Gatling Drum for nonstop multi-fuel crossfire. This one runs Rendered Lard and is built around the Schmaltz Crown.
+
+- Moonshine Run set, five pieces: STILL SPIN: held fire cuts fuel cost up to 30% over 2.5 s; reaction pops refund 6 fuel (45/s) and shed 3% heat (10%/s); CROSSFIRE: each extra fuel burning on a mutant adds +30% damage; reaction pops hit +45% with per-pair waits; FULL RUN: held Gatling fire ramps +35% damage over 2.5 s, and reaction pops chain to 2 burning mutants within 185 px. Five pieces: ONE MORE ROUND.
+- Gatling Drum keystone (chassis): Each unit fires from every mounted tank at once, triggering two-fuel reactions every 0.7 s, and every tank refills like an idle one. Extra barrels cost 65% fuel and 40% heat each, and every stack lands at 42%.
+- Schmaltz Crown, the exotic (igniter): GREASE BOMB. A mutant that dies with Lard on it bursts: 2 Lard stacks plus 6% of the Lard it carried on everything around it, more and wider from a big mutant.
+- Rendered Lard runs cool and cuts fuel cost the longer a burst pours. With it, Rad Syrup and Thermite Slurry. Home: the Scorched Drive-In.
+- The pieces sit on: Gusher fuel line (Flow x1.35), Fan nozzle (Cone x1.5), Siphon pump (The active tank refills at its full idle rate while firing; +10% range), Smoulder igniter (Burn duration x1.6), Distiller filter (Stack damage x1.5), Heatsink shroud (Cooling x1.6).
 
 | Slot | Part |
 |---|---|
 | Fuel Line | Gusher |
 | Nozzle | Fan |
 | Tank Chassis | Gatling Drum (keystone) |
-| Pump | Accumulator |
-| Igniter | Flash |
-| Filter | Catalyst |
+| Pump | Siphon |
+| Igniter | Smoulder |
+| Filter | Distiller |
 | Shroud & Grip | Heatsink |
 
-**Set:** 5 Potluck pieces. **Fuels:** Fryer Oil, Rendered Lard, Thermite Slurry. **Affixes:** Potent, Recycling, Sticky. **Home:** Bloat Marsh. **Lab:** threat 28.2 at T4, 31.0 at T5.
+**Set:** 5 Moonshine Run pieces. **Fuels:** Rendered Lard, Rad Syrup, Thermite Slurry. **Affixes:** Catalytic, Potent, Recycling. **Home:** Dead Drive-In. **Lab:** threat 31.9 at T4, 35.4 at T5.
 
-**The exotic:** Batter Mitt (the exotic Fryer Oil shroud & grip I, in the shroud & grip slot). FRIED STIFF: A mutant Fryer Oil touched in the last 3 s is slowed 60%. Lab: +4.4 threat.
+**The exotic:** Schmaltz Crown (the exotic Rendered Lard igniter III, in the igniter slot; the fuel becomes Grease Bomb). GREASE BOMB: A mutant that dies with Lard on it bursts: 2 Lard stacks plus 6% of the Lard it carried on everything around it, more and wider from a big mutant. Lab: +2.5 threat.
 
-### Potluck Rocket Vent
-**Juggler** (many tanks, many swaps, Potluck). "Overheat forward." Light one and it passes the plate. The hungriest mutant in the yard feeds everything near it. This one runs Rocket Hooch and is built around the Mash Mitt.
+### Moonshine Run Crispy
+**Juggler** (many tanks, many swaps, Moonshine Run). "Two seconds a side." Spins every mounted barrel at once through Gatling Drum for nonstop multi-fuel crossfire. This one runs Fryer Oil and is built around the Crackling Bellows.
 
-- Potluck set, five pieces: A burning mutant passes 5 stacks a second to each mutant touching it; 10 stacks a second, to mutants within 40 px; PATIENT ZERO: the mutant carrying the most stacks shares half of them each second with everything within 150 px (a shared stack isn't shared again).
-- Gatling Drum keystone (chassis): Each unit fires from every mounted tank at once, each applying its own fuel's stack, and every tank refills like an idle one. Drains every tank together, each unit makes double heat, and every stack lands at 60%.
-- Mash Mitt, the exotic (shroud): ROCKET VENT. An overheat with Hooch loaded doesn't hurt: it is dumped forward as 160 stacks and a 2 s stun on everything in front, and heat drops to 30% (every 5 s).
-- Rocket Hooch burns hot, short and against everything. With it, Swamp Napalm and Thermite Slurry. Home: the Bloat Marsh.
-- The pieces sit on: Gusher fuel line (Flow x1.35), Fan nozzle (Cone x1.5, and +90% on every stack (a plain bonus, outside the stack damage cap)), Accumulator pump (Stores pressure while idle; the first 3 s of a burst fire up to +125% flow), Flash igniter (+55% on every stack (a plain bonus, outside the stack damage cap)), Catalyst filter (+35% vs shields and armor), Heatsink shroud (Cooling x1.6).
+- Moonshine Run set, five pieces: STILL SPIN: held fire cuts fuel cost up to 30% over 2.5 s; reaction pops refund 6 fuel (45/s) and shed 3% heat (10%/s); CROSSFIRE: each extra fuel burning on a mutant adds +30% damage; reaction pops hit +45% with per-pair waits; FULL RUN: held Gatling fire ramps +35% damage over 2.5 s, and reaction pops chain to 2 burning mutants within 185 px. Five pieces: ONE MORE ROUND.
+- Gatling Drum keystone (chassis): Each unit fires from every mounted tank at once, triggering two-fuel reactions every 0.7 s, and every tank refills like an idle one. Extra barrels cost 65% fuel and 40% heat each, and every stack lands at 42%.
+- Crackling Bellows, the exotic (pump): CRISPY. 1.5 s in the oil and a mutant is crispy: +400% from everything, it shatters under 25% health, and a crispy mutant that dies puts 2 fuel back in the tank.
+- Fryer Oil rides a kill streak for up to +100% free flow. With it, Rocket Hooch and Ion Gel. Home: the Scorched Drive-In.
+- The pieces sit on: Gusher fuel line (Flow x1.35), Fan nozzle (Cone x1.5), Siphon pump (The active tank refills at its full idle rate while firing; +10% range), Smoulder igniter (Burn duration x1.6), Distiller filter (Stack damage x1.5), Heatsink shroud (Cooling x1.6).
 
 | Slot | Part |
 |---|---|
 | Fuel Line | Gusher |
 | Nozzle | Fan |
 | Tank Chassis | Gatling Drum (keystone) |
-| Pump | Accumulator |
-| Igniter | Flash |
-| Filter | Catalyst |
+| Pump | Siphon |
+| Igniter | Smoulder |
+| Filter | Distiller |
 | Shroud & Grip | Heatsink |
 
-**Set:** 5 Potluck pieces. **Fuels:** Rocket Hooch, Swamp Napalm, Thermite Slurry. **Affixes:** Potent, Recycling, Sticky. **Home:** Bloat Marsh. **Lab:** threat 27.1 at T4, 30.0 at T5.
+**Set:** 5 Moonshine Run pieces. **Fuels:** Fryer Oil, Rocket Hooch, Ion Gel. **Affixes:** Catalytic, Potent, Cooled. **Home:** Dead Drive-In. **Lab:** threat 31.6 at T4, 35.1 at T5.
 
-**The exotic:** Mash Mitt (the exotic Rocket Hooch shroud & grip I, in the shroud & grip slot). ROCKET VENT: An overheat with Hooch loaded doesn't hurt: it is dumped forward as 160 stacks and a 2 s stun on everything in front, and heat drops to 30% (every 5 s). Lab: +1.9 threat.
-
-### Test Kitchen Fried Stiff
-**Juggler** (many tanks, many swaps, Test Kitchen). "Golden, crisp and not going anywhere." Two fuels on one mutant is an experiment. This set publishes the results on the two beside it. This one runs Fryer Oil and is built around the Batter Mitt.
-
-- Test Kitchen set, five pieces: A fuel reaction lands 5% of everything burning on the mutant at once; 14%; reactions wait half as long, and each pair of fuels has its own wait (never Spatter); CHAIN REACTION: 23%, and a reaction goes off on the 2 nearest burning mutants too (never Spatter).
-- Gatling Drum keystone (chassis): Each unit fires from every mounted tank at once, each applying its own fuel's stack, and every tank refills like an idle one. Drains every tank together, each unit makes double heat, and every stack lands at 60%.
-- Batter Mitt, the exotic (shroud): FRIED STIFF. A mutant Fryer Oil touched in the last 3 s is slowed 60%.
-- Fryer Oil's kills come out fried and sell for more. With it, Rocket Hooch and Thermite Slurry. Home: the The Food Court.
-- The pieces sit on: Gusher fuel line (Flow x1.35), Fan nozzle (Cone x1.5, and +90% on every stack (a plain bonus, outside the stack damage cap)), Accumulator pump (Stores pressure while idle; the first 3 s of a burst fire up to +125% flow), Flash igniter (+55% on every stack (a plain bonus, outside the stack damage cap)), Catalyst filter (+35% vs shields and armor), Heatsink shroud (Cooling x1.6).
-
-| Slot | Part |
-|---|---|
-| Fuel Line | Gusher |
-| Nozzle | Fan |
-| Tank Chassis | Gatling Drum (keystone) |
-| Pump | Accumulator |
-| Igniter | Flash |
-| Filter | Catalyst |
-| Shroud & Grip | Heatsink |
-
-**Set:** 5 Test Kitchen pieces. **Fuels:** Fryer Oil, Rocket Hooch, Thermite Slurry. **Affixes:** Potent, Recycling, Sticky. **Home:** The Food Court. **Lab:** threat 31.0 at T4, 37.2 at T5.
-
-**The exotic:** Batter Mitt (the exotic Fryer Oil shroud & grip I, in the shroud & grip slot). FRIED STIFF: A mutant Fryer Oil touched in the last 3 s is slowed 60%. Lab: +2.6 threat.
-
-### Test Kitchen Dirty Bomb
-**Juggler** (many tanks, many swaps, Test Kitchen). "Leaves everything it had to three neighbours." Two fuels on one mutant is an experiment. This set publishes the results on the two beside it. This one runs Rad Syrup and is built around the Half-Life Throat.
-
-- Test Kitchen set, five pieces: A fuel reaction lands 5% of everything burning on the mutant at once; 14%; reactions wait half as long, and each pair of fuels has its own wait (never Spatter); CHAIN REACTION: 23%, and a reaction goes off on the 2 nearest burning mutants too (never Spatter).
-- Gatling Drum keystone (chassis): Each unit fires from every mounted tank at once, each applying its own fuel's stack, and every tank refills like an idle one. Drains every tank together, each unit makes double heat, and every stack lands at 60%.
-- Half-Life Throat, the exotic (nozzle): DIRTY BOMB. A mutant that dies with Rad Syrup on it throws 34% of its stacks, at their age, and 110 fresh ones onto each of 3 mutants nearby.
-- Rad Syrup hits harder the longer it clings. With it, Rocket Hooch and Thermite Slurry. Home: the The Food Court.
-- The pieces sit on: Gusher fuel line (Flow x1.35), Fan nozzle (Cone x1.5, and +90% on every stack (a plain bonus, outside the stack damage cap)), Accumulator pump (Stores pressure while idle; the first 3 s of a burst fire up to +125% flow), Flash igniter (+55% on every stack (a plain bonus, outside the stack damage cap)), Catalyst filter (+35% vs shields and armor), Heatsink shroud (Cooling x1.6).
-
-| Slot | Part |
-|---|---|
-| Fuel Line | Gusher |
-| Nozzle | Fan |
-| Tank Chassis | Gatling Drum (keystone) |
-| Pump | Accumulator |
-| Igniter | Flash |
-| Filter | Catalyst |
-| Shroud & Grip | Heatsink |
-
-**Set:** 5 Test Kitchen pieces. **Fuels:** Rad Syrup, Rocket Hooch, Thermite Slurry. **Affixes:** Potent, Recycling, Sticky. **Home:** The Food Court. **Lab:** threat 27.1 at T4, 33.8 at T5.
-
-**The exotic:** Half-Life Throat (the exotic Rad Syrup nozzle III, in the nozzle slot). DIRTY BOMB: A mutant that dies with Rad Syrup on it throws 34% of its stacks, at their age, and 110 fresh ones onto each of 3 mutants nearby. Lab: +0.4 threat.
+**The exotic:** Crackling Bellows (the exotic Fryer Oil pump II, in the pump slot). CRISPY: 1.5 s in the oil and a mutant is crispy: +400% from everything, it shatters under 25% health, and a crispy mutant that dies puts 2 fuel back in the tank. Lab: +2.3 threat.
 
 *Lab results: a robot pig wearing five set pieces, the keystone and the exotic, every part at T4 (and T5 for the T5 column) Malevolent with near-perfect rolls, starting at threat 16 at the build's home map, bosses, fuel reactions and all. Your results may vary. Not a toy. Do not refuel near open flame. Do not taste the Lard. Mutants were harmed in the making of this advertisement.
 

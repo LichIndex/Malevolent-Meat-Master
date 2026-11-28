@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="KeystoneDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/content/keystone_def.gd" id="1_dmg01"]
+
+[resource]
+script = ExtResource("1_dmg01")
+id = "dead_mans_grip"
+slot = "shroud"
+display_name = "Dead Man's Grip"
+rule = "Once you fire, the trigger stays locked until the tank is dry or the gun reaches 100% heat, adding +40% extra stacks/unit per second held on your deepest target (up to +175%)"
+cost_text = "You cannot let go early: every burst ends empty or locked out"
+feeds = PackedStringArray("Furnace")
+art = "part_shroud_tape"
+grip = 0.4
+grip_cap = 1.75

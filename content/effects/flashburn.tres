@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="EffectDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/content/effect_def.gd" id="1_beh03"]
+
+[resource]
+script = ExtResource("1_beh03")
+id = "flashburn"
+label = "Flashburn"
+kind = "behavior"
+min_quality = 3
+description = "After pausing 0.9 s without firing, Flashpoint and volatile Hooch volleys hit +55% harder for 1.05 s"
+fl_flashburn = 0.55
+fl_pause_need = 0.9
+fl_burst_s = 1.05

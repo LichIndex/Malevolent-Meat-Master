@@ -5,9 +5,10 @@
 [resource]
 script = ExtResource("1_44gad")
 id = "can_opener"
+slot = "chassis"
 display_name = "Can Opener"
-rule = "Shields, armor and health all take your fuel's best multiplier, and 30% more: whatever the fuel is good against, it is good against everything"
-cost_text = "It takes the fuel line's slot: no line lane's benefit"
-feeds = PackedStringArray("Brawler", "Lancer")
-hose_color = Color(0.75, 0.75, 0.8, 1)
-pierce = 1.3
+rule = "Each tank bites both shields and armor at its best shell multiplier (health bite stays untouched)"
+cost_text = "Takes the chassis slot: no Saddle Tank capacity/regen bonus"
+feeds = PackedStringArray("Lancer")
+art = "part_chassis_twin"
+br_can = 1.0

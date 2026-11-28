@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="KeystoneDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/content/keystone_def.gd" id="1_car01"]
+
+[resource]
+script = ExtResource("1_car01")
+id = "carrier"
+slot = "chassis"
+display_name = "Carrier Rig"
+rule = "Every volley also copies 100% of its stacks onto the 3 nearest mutants within 100 px of each mutant hit"
+cost_text = "Takes the chassis slot: no Saddle Tank +200% capacity/regen or Carousel fast swap"
+feeds = PackedStringArray("Miser", "Brawler")
+art = "part_chassis_strap"
+carrier = 1.0
+carrier_n = 3.0
+carrier_r = 100.0

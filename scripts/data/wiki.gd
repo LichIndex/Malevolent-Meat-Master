@@ -588,8 +588,9 @@ static func _parts() -> String:
 	L.append("- You can craft (and find) a tier once your best threat reaches it: T2 at %d, T3 at %d, T4 at %d." % [int(Balance.TIER_UNLOCK[2]), int(Balance.TIER_UNLOCK[3]), int(Balance.TIER_UNLOCK[4])])
 	L.append("- **T5** (v0.9.28). A fifth tier opens at best threat %d. v0.9.32 made it a full tier step (the lab: +1.0 threat over T4, as T3 to T4 is +0.8): a T5 line flows %s a second to a T4's %s; a T5 shroud holds %s heat to a T4's %s; pump, igniter and filter add +55%%, +60%% and +52%%, and a T5 chassis carries ×2.4 tank capacity. It is **built**, as every part is: a lane part or a set piece raised from T4 (Refine > BUILD THE NEXT TIER) for the tier's ◆ (%s for a fuel line) and %d of its slot's common material, with the named materials its step asks for (Starting out > Materials and recipes). Keystones and exotics stay T4. From best threat %d the 8-Ball builds orders at T5: it crafts their lane parts and set pieces at T5 (within THE HANDS KEEP), an order and a TOP TIER budget are done at T5, and the Showroom prints each ad's T5 lab number." % [
 		int(Balance.TIER_UNLOCK[5]), _n(ItemDB.TIERS.baseline("line", 5)["flow"]), _n(ItemDB.TIERS.baseline("line", 4)["flow"]), _n(ItemDB.TIERS.baseline("shroud", 5)["heat_cap"]), _n(ItemDB.TIERS.baseline("shroud", 4)["heat_cap"]), UITheme.grouped(int(ItemDB.TIERS.baseline("line", 5)["cost"])), ItemDB.TIER_MATERIAL_COST[5], int(Balance.TIER_UNLOCK[5])])
-	L.append("- **A five-piece bonus for every set** (v0.9.41; v0.9.42: all eighteen sets, each sized by the lab to about two threat levels). Wear five pieces of a set and each T5 piece among the five adds a chance; one roll a volley while the effect's condition holds; a volley that takes it hits harder on the mutants the effect is about, and takes its perk. Pieces below T5 add nothing. The run's HUD and the flamethrower's status show your chance.")
-	L.append("  - **%s** (the Brawler sets), %s%% a piece: a volley landing on something close (the six nearest mutants, or within %d px) hits x%s and costs no fuel." % ["Flare-up", _n(Balance.FLARE_T5 * Balance.SET_FIVE_SCALE * 100.0), roundi(Balance.FLARE_RANGE), _n(Balance.FLARE_MULT)])
+	L.append("- **A five-piece bonus for every set** (v0.9.41; v0.9.42: all eighteen sets, each sized by the lab to about two threat levels). Wear five pieces of a set and each T5 piece among the five adds 20% of its five-piece strength (either a per-volley roll while the effect's condition holds, or an always-on archetype finisher). Pieces below T5 add nothing. The run's HUD and the flamethrower's status show your five-piece strength.")
+	if not Balance.FLARE_SETS.is_empty():
+		L.append("  - **%s** (the Brawler sets), %s%% a piece: a volley landing on something close (the six nearest mutants, or within %d px) hits x%s and costs no fuel." % ["Flare-up", _n(Balance.FLARE_T5 * Balance.SET_FIVE_SCALE * 100.0), roundi(Balance.FLARE_RANGE), _n(Balance.FLARE_MULT)])
 	var fx_sets := {}
 	for fsid in Balance.T5FX:
 		var fk := String(Balance.T5FX[fsid])
@@ -668,7 +669,7 @@ static func _parts() -> String:
 		var k: Dictionary = ItemDB.KEYSTONES[kid]
 		ks.append([k["name"], _slot(k["slot"]), k["rule"], k["cost_text"], ", ".join(PackedStringArray(k.get("feeds", []))), String(RecipeDB.KEY_THEME.get(kid, "balanced")).capitalize()])
 	L.append(_table(["Keystone", "Slot", "Rule", "Cost", "Builds", "Its theme"], ks))
-	L.append("- **v0.9.34 (the itemization build):** every keystone was run on every build. Three had stayed worth less than a plain lane part whatever their numbers (Afterburner, Blood Line, Backdraft Ring) and were **replaced**, slot for slot, by keystones that scale off things nothing else did: **Feeding Frenzy** (a kill streak), **Reaction Chamber** (fuel reactions) and **Can Opener** (every pool takes your fuel's best multiplier). One you owned became its replacement. Gatling Drum's stacks land at %d%%, Flashpoint lands x%s and x%s more on anything close, Fever Grip gives +25%% a 5%% of heat (was 7%%); Double Distill (x%s on every stack) is as it was. With those the lab's forty builds split across six keystones, the largest on about a third (it was half)." % [roundi(float(ItemDB.KEYSTONES["gatling_drum"]["mechanics"].get("gatling_mult", 1.0)) * 100.0), str(Balance.FLASHPOINT_MULT), str(1.0 + float(ItemDB.KEYSTONES["flashpoint"]["mechanics"].get("flash_close", 0.0))), str(ItemDB.KEYSTONES["double_distill"]["mechanics"]["stack_mult"])])
+	L.append("- **Sixteen archetype keystones:** one for each of the fifteen archetypes (Dead Man's Grip, Hanging Mist, Flashpoint, Capacitor, Trophy Rack, Marinade, Fever Grip, Feeding Frenzy, Carrier Rig, Short Fuse, Point-Blank, Cryo Tap, Can Opener, Reaction Chamber and Double Distill), plus Gatling Drum for the three-tank rotary kit. Gatling Drum's stacks land at %d%%, Flashpoint lands x%s and x%s on anything close, and Fever Grip gives +25%% per 5%% of heat." % [roundi(float(ItemDB.KEYSTONES["gatling_drum"]["mechanics"].get("gatling_mult", 1.0)) * 100.0), str(Balance.FLASHPOINT_MULT), str(1.0 + float(ItemDB.KEYSTONES["flashpoint"]["mechanics"].get("flash_close", 0.0)))])
 	L.append("")
 	L.append("### Malevolent parts")
 	L.append("The top quality. The Workbench can roll it once your best threat is past %d; until then a craft tops out at %s. Or upgrade a part's quality at the Workbench (the last step, Mutated to Malevolent, costs %s)." % [EndgameDB.INFESTED_FROM, _q(Balance.PRE_INFESTED_MAX_QUALITY), _x(Balance.MAL_UPGRADE_MULT)])
@@ -677,10 +678,9 @@ static func _parts() -> String:
 
 static func _sets() -> String:
 	var L := PackedStringArray()
-	L.append("- **Eight sets outside the styles** (v0.9.39), eighteen sets in all. Hot Plate, Nutcracker, Walk-In Freezer, Potluck, Test Kitchen, Oven Mitts, Whole Hog and Last Call belong to no style and have no T5 effect: any build can wear them, each does one thing no other set does, and two of them (Whole Hog, Last Call) add no damage at all. They are listed after the style sets below. A build has six set slots beside its keystone, so a second set is paid for in pieces of the first: in the lab, giving up 2, 3 or 4 of a finished T5 build's own six pieces cost it about 0.7, 1.8 or 2.7 threat levels, and the six that deal damage were sized to give about that back on the builds they suit. Whole Hog and Last Call give back less, and pay in what comes home.")
-	L.append("- **Three of them need something burning** (v0.9.39): Oven Mitts' Cooked, Potluck and Test Kitchen count stacks on a mutant or fuel reactions, so they do nothing under the Flashpoint igniter, which lands a stack's whole burn at once. Hot Plate, Nutcracker and the Freezer work with it (Nutcracker best of all).")
-	L.append("- **Ten sets for the five styles** (v0.9.24; fifteen from v0.6.10: Pit Boss, Steeple Works, Foundry Rig, Thrift Shop and Cocktail Hour are retired, each into the other set of its style, which took its best line; their pieces, blueprints and ads in an old save become the survivor's, and their homes are the survivors' second homes). Every set has a piece for each of the seven slots. Wearing **2, 3 and 4 pieces** turns on its three bonuses and **5** its five-piece effect, and every bonus works on **every fuel** (since v0.7.8). A piece is a normal part of its tier and slot with affixes of its own, and **its lane is fixed** (v0.9.24; it rolled a random lane before, which left a build's set and its lanes at odds): the Showroom's builds wear their set pieces on the lanes the pieces are.")
-	L.append("- **The 4-piece mechanics carry the set** (v0.9.24). The lab found a set worth about 0.6 threat levels and its stat lines no lever at all (doubling them moved a build 0.1), so the mechanics were raised instead: Grease Fire's kills explode for 6 stacks in a 120 px blast, Battered is +8% a stack up to +300% (and +150% close), Arc chains to 6 and chained stacks hit double, Critical Mass needs 30 stacks, Cold Start charges +60% a second to +200% and its chill is 30%, Still Hot is every other unit, and a Bandolier swap is +50% for 3 s. Mind that **Flashpoint** lands a stack's whole burn at once, so anything that counts the stacks *on* a mutant (Battered, Critical Mass, Hellmouth's endless burn, stacks outside the cone) does nothing with it; the Showroom says so on the ads it applies to.")
+	L.append("- **Eighteen archetype sets:** fifteen dedicated archetype sets plus three hybrid sets across the five Showroom shelves (Brawler, Lancer, Furnace, Miser and Juggler). Every set has a piece for each of the seven slots, fixed to the build's lane for that slot. Wearing **2, 3 and 4 pieces** turns on its three archetype rules (its 2-piece fuels or sustains the loop, its 3-piece and 4-piece drive the archetype's payoff), and **5** turns on its five-piece bonus, scaled by how many of the five pieces are T5. Every bonus works on **every fuel** (since v0.7.8).")
+	L.append("- **Retired sets** (v0.9.24): Pit Boss, Steeple Works, Foundry Rig, Thrift Shop and Cocktail Hour are retired into their surviving sets; their pieces, blueprints and ads in an old save map cleanly to the survivor's.")
+	L.append("- **Mind Flashpoint:** the Flashpoint igniter lands a stack's whole burn at once, so mechanics that count stacks lingering on a mutant (Hellmouth's endless burn, Potluck's sharing, Slow Cooker's aging, Oven Mitts' Cooked) need burning stacks instead.")
 	L.append("- **Where they come from** (v0.9.88): a set's pieces are **built**, never found. A piece's blueprint is bought with its faction's favor; the piece is built at T1 from its home's elite material and raised a tier at a time (Starting out > Materials and recipes).")
 	L.append("- **Blueprints:** breaking a piece down (Loadout > Stash) gives %d + 2 × its quality favor with the set's faction (Blueprint Shards before v0.9.26), times (1 - %s × the share of set blueprints you own; v0.8.2), so ×%s once you own them all. A set's blueprint costs %d favor with its faction (Workbench > SETS), then you build its pieces. Faction reputation gives some blueprints too. Hellmouth's come only that way, with the Glow Cult's top reputation: buying them needs a Hellmouth piece in the stash, and nothing drops one now (an old save that holds a piece can still buy them)." % [Balance.SHARDS_PER_BREAKDOWN, _n(Balance.SHARD_TAPER), _n(snappedf(1.0 - Balance.SHARD_TAPER, 0.01)), Balance.SET_BLUEPRINT_COST])
 	for b in BUILDS:
@@ -784,31 +784,53 @@ static func _fuels() -> String:
 static func _reactions() -> String:
 	var B := Balance
 	var L := PackedStringArray()
-	L.append("Swap fuels and they **react**. When stacks of one fuel land on a mutant that's still burning with another, the burning fuel's reaction goes off. A word pops on the mutant and the fire shows it (on LIVE HIGH and ULTRA).")
+	L.append("Swap fuels and they **react**. When stacks of one fuel land on a mutant that is still burning with another, the ordered pair `(burning fuel -> landing fuel)` fires from the **42-cell two-fuel pair grid**. The **burning fuel** sets a lasting **Mark** on the mutant, and the **landing fuel** sets off an immediate **Pop**, so `A -> B` and `B -> A` are two distinct reactions. A word pops on the mutant and the fire shows it (on LIVE HIGH and ULTRA).")
 	L.append("")
-	L.append("- **It takes a swap.** The fuel that lands has to be a different one from the last fuel that landed on that mutant. Holding one fuel never reacts.")
+	L.append("- **It takes a swap.** The fuel that lands has to be a different one from the last fuel that landed on that mutant (or fired together through **Gatling Drum** every 0.7 s). Holding one fuel never reacts.")
 	L.append("- **What counts as landing:** the gun's stream and your gear's effects (Gatling Drum, Still Hot, Vent bursts, set pools and blasts, chains). Part mutations (Spreading, Toxic, Volatile, Chilling, Backfire, Overkill) don't, and neither does a reaction's own fire.")
-	L.append("- **How often:** each reaction goes off at most once every %s s on one mutant (some wait longer: see the table)." % _n(B.REACT_CD))
+	L.append("- **How often:** each reaction goes off at most once every %s s on one mutant; **Test Kitchen** and **Moonshine Run** track waits per ordered fuel pair and shorten them." % _n(B.REACT_CD))
 	L.append("- **Flashpoint** burns a stack out the instant it lands, so nothing is left burning to react with.")
 	L.append("")
-	L.append("### The seven reactions (the burning fuel's)")
-	L.append(_table(["Burning fuel", "Reaction", "What it does"], [
-		["Rendered Lard", "Spatter", "Copies of %s of its stacks splash onto the nearest mutant within %d px (the burning one keeps its own). At most every %s s on one mutant." % [_p(B.SPATTER_SHARE, false), int(B.SPATTER_REACH), _n(B.SPATTER_CD)]],
-		["Thermite Slurry", "Breach", "For %s s, every other fuel hits armor at %s, however weak it usually is against armor." % [_n(B.BREACH_SECONDS), "full strength" if B.BREACH_MULT <= 1.0 else _x(B.BREACH_MULT) + " or better"]],
-		["Ion Gel", "Static jolt", "A %s s stun (half on a boss), at most every %s s." % [_n(B.JOLT_STUN), _n(B.JOLT_CD)]],
-		["Swamp Napalm", "Burn-off", "Its stacks burn out %s as fast for %s the damage a tick: %s in all, much sooner. A stack burns off once." % [_x(1.0 / B.BURNOFF_TIME), _x(B.BURNOFF_DMG), _x(B.BURNOFF_DMG * B.BURNOFF_TIME)]],
-		["Rocket Hooch", "Flashover", "Everything its stacks had left lands at once, %s, and they're gone." % _x(B.FLASHOVER_MULT)],
-		["Rad Syrup", "Fallout", "For %s s the arriving fuel's stacks grow with age, like Rad Syrup's." % _n(B.FALLOUT_SECONDS)],
-		["Fryer Oil", "Hot oil", "For %s s every other fuel hits health %s." % [_n(B.HOT_OIL_SECONDS), _p(B.HOT_OIL_BONUS)]],
+	L.append("### Marks (set by the burning fuel)")
+	L.append("")
+	L.append(_table(["Burning fuel", "Mark", "What it leaves on the mutant"], [
+		["Rendered Lard", "Grease Coat", "Slows 35% and freezes stack expiry on the partner fuel (or extends burns)."],
+		["Swamp Napalm", "Tarred", "Slows 40% and amplifies incoming burn ticks by +35%."],
+		["Thermite Slurry", "Slagged", "Opens armor bite (+1.0x minimum) and softens all damage taken by +25%."],
+		["Ion Gel", "Magnetized", "Stuns (half on bosses) and opens shield bite (+1.0x minimum)."],
+		["Rocket Hooch", "Fuming", "Amplifies incoming burn and volley damage by +40%."],
+		["Rad Syrup", "Irradiated", "Grants Rad's aging curve to every fuel burning on that mutant."],
+		["Fryer Oil", "Basted", "Opens health bite (+45%) and hastens tick rate."],
 	]))
 	L.append("")
-	L.append("### Combos (two fuels together)")
-	L.append(_table(["Fuels", "Combo", "What it does"], [
-		["Thermite + Ion Gel", "Thermal shock", "Shields and armor break together: %s of what's left of each, but no more than %s the damage the Thermite and Ion burns have left on that mutant. At most every %s s." % [_p(B.SHOCK_SHARE, false), _x(B.SHOCK_CAP), _n(B.SHOCK_CD)]],
-		["Swamp Napalm + Rocket Hooch", "Inferno", "A flashover on a mutant burning with Napalm throws %s of its Napalm onto up to %d mutants nearby." % [_p(B.INFERNO_SHARE, false), B.INFERNO_TARGETS]],
-		["Rendered Lard + Swamp Napalm", "Tar", "Slowed %s for %s s, and every burn on it lasts %s s longer (once a stack)." % [_p(B.TAR_SLOW, false), _n(B.TAR_SECONDS), _n(B.TAR_EXTEND)]],
-		["Ion Gel + Rad Syrup", "Isotope arc", "A jolt carries %s of the aged Rad stacks to the nearest mutant within %d px." % [_p(B.ARC_SHARE, false), int(B.ARC_REACH)]],
+	L.append("### Pops (triggered by the landing fuel)")
+	L.append("")
+	L.append(_table(["Landing fuel", "Pop", "What goes off immediately"], [
+		["Rendered Lard", "Grease Spatter", "Splashes copies of burning stacks onto nearby mutants."],
+		["Swamp Napalm", "Napalm Wash", "Accelerates burning stacks and splashes Napalm onto neighbours."],
+		["Thermite Slurry", "Thermite Torch", "Deals immediate armor-weighted burst damage based on burning load."],
+		["Ion Gel", "Arc Discharge", "Deals immediate shield-weighted burst damage and arcs to neighbours."],
+		["Rocket Hooch", "Flashover Blast", "Detonates a share of remaining burn damage across a blast radius."],
+		["Rad Syrup", "Isotope Pulse", "Pulses aged radiation damage and adds fresh Rad stacks."],
+		["Fryer Oil", "Boiling Spatter", "Bursts scalding health-weighted oil damage onto the target and nearby crowd."],
 	]))
+	L.append("")
+	var pair_rows := []
+	for fa in FuelDB.ORDER:
+		var cells := [_fuel(fa)]
+		for fb in FuelDB.ORDER:
+			if fa == fb:
+				cells.append("-")
+			else:
+				var pk: String = String(fa) + ">" + String(fb)
+				cells.append(String(RunArchRules.PAIRS_42.get(pk, {}).get("name", pk)))
+		pair_rows.append(cells)
+	L.append("### All 42 ordered fuel pairs (row burning -> column landing)")
+	L.append("")
+	var hdr := ["Burning \\ Landing"]
+	for fb in FuelDB.ORDER:
+		hdr.append(_fuel(fb))
+	L.append(_table(hdr, pair_rows))
 	L.append("")
 	L.append("### Reaction power")
 	var cat: Dictionary = ItemDB.AFFIXES.get("catalytic", {})

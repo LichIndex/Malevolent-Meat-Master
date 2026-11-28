@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="KeystoneDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/content/keystone_def.gd" id="1_mrn01"]
+
+[resource]
+script = ExtResource("1_mrn01")
+id = "marinade"
+slot = "igniter"
+display_name = "Marinade"
+rule = "Every stack of an aging fuel on a mutant burns as old as the oldest stack on it"
+cost_text = "Takes the igniter slot: does nothing for fuels that do not age"
+feeds = PackedStringArray("Miser")
+art = "part_igniter_spark"
+age_oldest = 1.0

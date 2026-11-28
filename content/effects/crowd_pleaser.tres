@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="EffectDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/content/effect_def.gd" id="1_beh02"]
+
+[resource]
+script = ExtResource("1_beh02")
+id = "crowd_pleaser"
+label = "Crowd-Pleaser"
+kind = "behavior"
+min_quality = 3
+description = "When your last volley touched 5 or more mutants, the next volley hits +100% harder"
+crowd = 1.0
+crowd_n = 5

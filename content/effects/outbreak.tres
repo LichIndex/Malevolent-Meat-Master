@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="EffectDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/content/effect_def.gd" id="1_beh06"]
+
+[resource]
+script = ExtResource("1_beh06")
+id = "outbreak"
+label = "Outbreak"
+kind = "behavior"
+min_quality = 3
+description = "Every hit also arcs a stack onto 1 nearby mutant"
+chain = 1

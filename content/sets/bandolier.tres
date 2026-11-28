@@ -8,20 +8,26 @@
 
 [sub_resource type="Resource" id="Resource_ofh17"]
 script = ExtResource("1_vu7v3")
-text = "+1 tank mount on any chassis (up to 4)"
-stat_1 = "mounts_flat"
-amount_1 = 1.0
+text = "QUICK DRAW: swaps take 0 s, and for 2 s after a swap volleys refund 55% fuel and shed 45% of their heat"
+cb_fast_swap = 1.0
+cb_swap_free = 0.55
+cb_swap_free_s = 2.0
+cb_swap_cool = 0.45
 
 [sub_resource type="Resource" id="Resource_ihcql"]
 script = ExtResource("1_vu7v3")
-text = "Swapping tanks gives +50% stack damage for 3 s"
-swap_bonus = 0.5
-swap_bonus_seconds = 3.0
+text = "DEEP MARK: two-fuel reaction marks are +85% stronger and last 50% longer"
+cb_mark_pow = 0.85
+cb_mark_dur = 0.5
 
 [sub_resource type="Resource" id="Resource_jrhhw"]
 script = ExtResource("1_vu7v3")
-text = "QUICK DRAW: a swap within 1 s of the last costs no swap time"
-quick_draw = true
+text = "PRIMED MARK: marks scale up to +75% stronger with burning stacks (full at 50) and splash across 145 px"
+cb_mark_pow = 0.85
+cb_mark_dur = 0.5
+cb_primer = 0.75
+cb_primer_n = 50.0
+cb_mark_spread = 145.0
 
 [sub_resource type="Resource" id="Resource_42ygm"]
 script = ExtResource("2_tlehd")
@@ -43,7 +49,7 @@ description = "Worn smooth by shoulders."
 cost = 1800
 tier = 3
 art = "part_shroud_radiator"
-lane = "vent"
+lane = "heatsink"
 
 [sub_resource type="Resource" id="Resource_jl7mn"]
 script = ExtResource("2_tlehd")
@@ -64,7 +70,7 @@ description = "One strike per loop."
 cost = 1800
 tier = 3
 art = "part_igniter_flare"
-lane = "flash"
+lane = "smoulder"
 
 [sub_resource type="Resource" id="Resource_v0610_bandolier_nozzle"]
 script = ExtResource("2_tlehd")
@@ -75,7 +81,7 @@ description = "Clipped on, clipped off, clipped on."
 cost = 1800
 tier = 3
 art = "part_nozzle_fan"
-lane = "bloom"
+lane = "fan"
 
 [sub_resource type="Resource" id="Resource_v0610_bandolier_pump"]
 script = ExtResource("2_tlehd")
@@ -86,7 +92,7 @@ description = "A bulb pump on a shoulder strap."
 cost = 1800
 tier = 3
 art = "part_pump_bilge"
-lane = "booster"
+lane = "siphon"
 
 [sub_resource type="Resource" id="Resource_v0610_bandolier_filter"]
 script = ExtResource("2_tlehd")
@@ -97,7 +103,7 @@ description = "Every pocket holds a strainer."
 cost = 1800
 tier = 3
 art = "part_filter_charcoal"
-lane = "catalyst"
+lane = "distiller"
 
 [resource]
 script = ExtResource("3_kajyg")

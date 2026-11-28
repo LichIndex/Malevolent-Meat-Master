@@ -124,7 +124,7 @@ func _ready() -> void:
 		if prof["fuel"] == "fuel_napalm":
 			nap = prof
 	check(lo3["set_counts"].get("glacier", 0) == 4, "4 glacier pieces equipped")
-	check(not nap.is_empty() and nap["name"] != "Frost Napalm" and nap["behaviors"].has("chill"), "v0.7.8: the Glacier 4-piece chills on every fuel but no longer renames napalm")
+	check(not nap.is_empty() and nap["name"] != "Frost Napalm" and nap["behaviors"].has("chg_spend"), "v0.7.8: the Glacier 4-piece applies its rule on every fuel without renaming napalm")
 	var frost := G.make_item("exo_napalm_igniter_3", 2, [], "")
 	G.stash.append(frost)
 	G.equip(frost["uid"])
@@ -132,7 +132,7 @@ func _ready() -> void:
 		if prof["fuel"] == "fuel_napalm":
 			nap = prof
 	retired(nap["name"] == "Frost Napalm" and nap["heat"] > 0.0, "the napalm igniter (exotic) makes it Frost Napalm (v0.9.9: 50% cooler, not cold)")
-	check(nap["behaviors"].has("chill"), "Frost Napalm carries its chill (v0.6: no more shatter)")
+	check(nap["behaviors"].has("x_plague"), "Napalm igniter exotic carries Plague")
 
 	# ------------------------------------------------------------------ market
 	var t := G.now()

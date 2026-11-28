@@ -8,20 +8,23 @@
 
 [sub_resource type="Resource" id="Bonus_2"]
 script = ExtResource("1_bonus")
-text = "The pig heals 1 HP each time the threat level rises"
-om_heal = 1.0
+text = "IN THE POCKET: while a mutant stands within 200 px of the muzzle, volleys refund 50% of their fuel"
+close_fuel = 0.5
+brawl_r = 200.0
 
 [sub_resource type="Resource" id="Bonus_3"]
 script = ExtResource("1_bonus")
-text = "COOKED: a mutant carrying 30 or more stacks does no damage when it reaches you, at most one every 3 s. A boss carrying them misses one bite in five"
-om_cooked = 30.0
-om_cooked_cd = 3.0
-om_boss = 0.2
+text = "TOE TO TOE: each second a mutant stands within 200 px adds +10% damage (up to +150%)"
+brawl = 0.1
+brawl_cap = 1.5
+brawl_r = 200.0
 
 [sub_resource type="Resource" id="Bonus_4"]
 script = ExtResource("1_bonus")
-text = "SECOND WIND: once a run, a hit that would kill you leaves you at 3 HP with full armor and lights everything near the truck"
-om_wind = 3.0
+text = "COOKED: a mutant with 30+ stacks deals no contact damage on arrival (every 3 s), and a cooked boss misses 1 bite in 5"
+om_cooked = 30.0
+om_cooked_cd = 3.0
+om_boss = 0.2
 
 [sub_resource type="Resource" id="Piece_line"]
 script = ExtResource("2_piece")
@@ -51,7 +54,7 @@ slot = "chassis"
 description = "Holds pots. And tanks."
 cost = 1200
 art = "part_chassis_twin"
-lane = "rack"
+lane = "saddle"
 
 [sub_resource type="Resource" id="Piece_pump"]
 script = ExtResource("2_piece")
@@ -61,7 +64,7 @@ slot = "pump"
 description = "Ties at the back."
 cost = 1200
 art = "part_pump_bilge"
-lane = "booster"
+lane = "siphon"
 
 [sub_resource type="Resource" id="Piece_igniter"]
 script = ExtResource("2_piece")
@@ -72,7 +75,7 @@ description = "Singed, not burnt."
 cost = 1200
 burn_pct = 0.2
 art = "part_igniter_flare"
-lane = "stoker"
+lane = "smoulder"
 
 [sub_resource type="Resource" id="Piece_filter"]
 script = ExtResource("2_piece")
@@ -98,6 +101,7 @@ lane = "vent"
 [resource]
 script = ExtResource("3_set")
 id = "oven_mitts"
+build = "Brawler"
 display_name = "Oven Mitts"
 color = Color(1.0, 0.7, 0.28, 1)
 drops_at = "rust_flats"

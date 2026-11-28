@@ -8,22 +8,17 @@
 
 [sub_resource type="Resource" id="Resource_dcn1f"]
 script = ExtResource("1_2reyx")
-text = "Heat cap +25%, +35% stack damage"
-stat_1 = "heat_cap_pct"
-amount_1 = 0.25
-stat_2 = "potency_pct"
-amount_2 = 0.35
+text = "STOKED FEED: the hotter the gun, the less fuel a unit costs (up to 60% less at full heat)"
+hot_fuel = 0.6
 
 [sub_resource type="Resource" id="Resource_gmu7r"]
 script = ExtResource("1_2reyx")
-text = "Stacks +1.2% for every 1% of heat (up to +120% at full heat)"
-heat_damage = 1.2
+text = "SUPERHEATED: stacks deal +5% damage per 1% of heat (up to +500% at full heat)"
+heat_damage = 5.0
 
 [sub_resource type="Resource" id="Resource_dl2v6"]
 script = ExtResource("1_2reyx")
-text = "PRESSURE COOKER: reaching 100% heat starts 3 s without a lockout and +50% flow, then the gun locks out and vents to 0 (once per 45 s); +60% stack damage"
-stat_1 = "potency_pct"
-amount_1 = 0.6
+text = "PRESSURE COOKER: reaching 100% heat opens 3 s with no lockout and +50% flow before venting (every 45 s)"
 pressure_cooker = true
 
 [sub_resource type="Resource" id="Resource_0bvwr"]
@@ -46,7 +41,7 @@ description = "Clanks every third stroke."
 cost = 1800
 tier = 3
 art = "part_pump_bilge"
-lane = "booster"
+lane = "siphon"
 
 [sub_resource type="Resource" id="Resource_3pkr4"]
 script = ExtResource("2_0ieea")
@@ -78,7 +73,7 @@ description = "Shrieks at full pressure."
 cost = 1800
 tier = 3
 art = "part_nozzle_fan"
-lane = "lance"
+lane = "fan"
 
 [sub_resource type="Resource" id="Resource_v0610_boiler_room_chassis"]
 script = ExtResource("2_0ieea")
@@ -89,7 +84,7 @@ description = "Bolted to a radiator stand."
 cost = 1800
 tier = 3
 art = "part_chassis_twin"
-lane = "rack"
+lane = "saddle"
 
 [sub_resource type="Resource" id="Resource_v0610_boiler_room_igniter"]
 script = ExtResource("2_0ieea")

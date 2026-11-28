@@ -8,19 +8,20 @@
 
 [sub_resource type="Resource" id="Bonus_2"]
 script = ExtResource("1_bonus")
-text = "The horn sounds 15 s before the truck (not 10), and kills in its window pay x4 (not x3)"
-lc_meat = 4.0
-lc_window = 15.0
+text = "FIRST ROUND: after 1 s without firing, your next 200 units cost no fuel"
+opener = 200.0
+opener_s = 1.0
 
 [sub_resource type="Resource" id="Bonus_3"]
 script = ExtResource("1_bonus")
-text = "The gun makes no heat while the truck is starting"
-lc_noheat = 1.0
+text = "SNAP SHOT: volleys in the first 1 s of a burst hit +30% harder"
+front = 0.3
+front_s = 1.0
 
 [sub_resource type="Resource" id="Bonus_4"]
 script = ExtResource("1_bonus")
-text = "ENCORE: when the truck arrives the horn sounds once more: another wave, another window, another 30 s"
-lc_encore = 1.0
+text = "CLOSING TIME: Flashpoint and volatile Hooch damage land +30% harder"
+flash_x = 0.3
 
 [sub_resource type="Resource" id="Piece_line"]
 script = ExtResource("2_piece")
@@ -40,7 +41,7 @@ slot = "nozzle"
 description = "On the house."
 cost = 1200
 art = "part_nozzle_fan"
-lane = "bloom"
+lane = "fan"
 
 [sub_resource type="Resource" id="Piece_chassis"]
 script = ExtResource("2_piece")
@@ -50,7 +51,7 @@ slot = "chassis"
 description = "Spins."
 cost = 1200
 art = "part_chassis_twin"
-lane = "rack"
+lane = "saddle"
 
 [sub_resource type="Resource" id="Piece_pump"]
 script = ExtResource("2_piece")
@@ -71,7 +72,7 @@ description = "You don't have to go home."
 cost = 1200
 burn_pct = 0.2
 art = "part_igniter_flare"
-lane = "stoker"
+lane = "smoulder"
 
 [sub_resource type="Resource" id="Piece_filter"]
 script = ExtResource("2_piece")
@@ -92,11 +93,12 @@ slot = "shroud"
 description = "Half down already."
 cost = 1200
 art = "part_shroud_radiator"
-lane = "vent"
+lane = "heatsink"
 
 [resource]
 script = ExtResource("3_set")
 id = "last_call"
+build = "Lancer"
 display_name = "Last Call"
 color = Color(0.95, 0.85, 0.3, 1)
 drops_at = "drive_in"

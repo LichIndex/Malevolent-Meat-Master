@@ -8,23 +8,20 @@
 
 [sub_resource type="Resource" id="Resource_n73qa"]
 script = ExtResource("1_kys14")
-text = "+25% burn duration; tanks regen +1.5 units/s while you aren't firing"
-stat_1 = "burn_pct"
-amount_1 = 0.25
-idle_regen = 1.5
+text = "LOW SIMMER: burning mutants move 25% slower"
+chill = 0.25
 
 [sub_resource type="Resource" id="Resource_befx0"]
 script = ExtResource("1_kys14")
-text = "Stacks on mutants outside the cone deal +45% damage"
-outside_bonus = 0.45
+text = "RIPE: once a mutant's oldest aging stack has burned for 4 s, that fuel hits twice as hard (+100%)"
+ripe = 1.0
+ripe_s = 4.0
 
 [sub_resource type="Resource" id="Resource_6o78o"]
 script = ExtResource("1_kys14")
-text = "SIMMER: every 10th unit applies 2 stacks, and stacks outside the cone deal +25% more; all fuels +57% stack damage"
-stat_1 = "potency_pct"
-amount_1 = 0.57
-simmer = true
-outside_bonus = 0.7
+text = "SLOW COOK: every fuel ages at +25% damage per second on the mutant, up to +250%"
+age_bonus = 0.25
+age_cap = 2.5
 
 [sub_resource type="Resource" id="Resource_sm312"]
 script = ExtResource("2_mu3fd")
@@ -35,7 +32,7 @@ description = "Set to low. Forever."
 cost = 1800
 tier = 3
 art = "part_igniter_flare"
-lane = "stoker"
+lane = "smoulder"
 
 [sub_resource type="Resource" id="Resource_mb0el"]
 script = ExtResource("2_mu3fd")
@@ -46,7 +43,7 @@ description = "Rattles when it's ready."
 cost = 1800
 tier = 3
 art = "part_shroud_radiator"
-lane = "vent"
+lane = "heatsink"
 
 [sub_resource type="Resource" id="Resource_jhvpe"]
 script = ExtResource("2_mu3fd")
@@ -57,7 +54,7 @@ description = "Lets the steam out, slowly."
 cost = 1800
 tier = 3
 art = "part_pump_bilge"
-lane = "booster"
+lane = "siphon"
 
 [sub_resource type="Resource" id="Resource_v6qx8"]
 script = ExtResource("2_mu3fd")
@@ -67,7 +64,7 @@ description = "Frayed. Still plugged in."
 cost = 1800
 tier = 3
 hose_color = Color(0.54901963, 0.3529412, 0.23529412, 1)
-lane = "gusher"
+lane = "capillary"
 
 [sub_resource type="Resource" id="Resource_v0610_slow_cooker_nozzle"]
 script = ExtResource("2_mu3fd")
@@ -78,7 +75,7 @@ description = "Pours when it's good and ready."
 cost = 1800
 tier = 3
 art = "part_nozzle_fan"
-lane = "bloom"
+lane = "fan"
 
 [sub_resource type="Resource" id="Resource_v0610_slow_cooker_chassis"]
 script = ExtResource("2_mu3fd")
@@ -89,7 +86,7 @@ description = "Heavy. Stays hot for hours."
 cost = 1800
 tier = 3
 art = "part_chassis_twin"
-lane = "rack"
+lane = "saddle"
 
 [sub_resource type="Resource" id="Resource_v0610_slow_cooker_filter"]
 script = ExtResource("2_mu3fd")
@@ -100,7 +97,7 @@ description = "Disposable. Never disposed of."
 cost = 1800
 tier = 3
 art = "part_filter_charcoal"
-lane = "mesh"
+lane = "distiller"
 
 [resource]
 script = ExtResource("3_y8j7w")

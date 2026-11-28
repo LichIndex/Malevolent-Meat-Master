@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="EffectDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/content/effect_def.gd" id="1_beh01"]
+
+[resource]
+script = ExtResource("1_beh01")
+id = "kindling"
+label = "Kindling"
+kind = "behavior"
+min_quality = 3
+description = "A mutant catching fire for the first time takes 12 extra stacks"
+kindling = 12

@@ -8,22 +8,26 @@
 
 [sub_resource type="Resource" id="Bonus_2"]
 script = ExtResource("1_bonus")
-text = "A broken shield drops Chemicals and broken armor drops Scrap; +40% vs shields and armor"
-stat_1 = "breaker_pct"
-amount_1 = 0.4
-nc_drop = 1.0
+text = "SLAG FEED: hitting shells refunds 45% fuel; breaking a shell refunds 20 fuel (60 elite/boss) and gives 65% refund for 3 s"
+br_shell_fuel = 0.45
+br_forge_s = 3.0
+br_forge_max = 8.0
+br_forge_fuel = 0.65
+br_break_fuel = 20.0
 
 [sub_resource type="Resource" id="Bonus_3"]
 script = ExtResource("1_bonus")
-text = "A shell that breaks bursts: 60% of it comes off the same shell of mutants within 120 px"
-nc_burst = 0.6
-nc_radius = 120.0
+text = "SHELL BURST: a broken shield or armor blasts 100% of its max pool onto the mutant and everything within 150 px"
+br_burst = 1.0
+br_radius = 150.0
 
 [sub_resource type="Resource" id="Bonus_4"]
 script = ExtResource("1_bonus")
-text = "CRACK: the burst is 120%, and a shell a burst breaks bursts too"
-nc_burst = 1.2
-nc_chain = 1.0
+text = "CRACK: bursts hit 200% across 200 px, trigger at half strength at 50% shell, and chain-break nearby shells"
+br_burst = 2.0
+br_radius = 200.0
+br_chain = 1.0
+br_half = 0.5
 
 [sub_resource type="Resource" id="Piece_line"]
 script = ExtResource("2_piece")
@@ -43,7 +47,7 @@ slot = "nozzle"
 description = "Finds the seam."
 cost = 1200
 art = "part_nozzle_fan"
-lane = "bloom"
+lane = "lance"
 
 [sub_resource type="Resource" id="Piece_chassis"]
 script = ExtResource("2_piece")
@@ -53,7 +57,7 @@ slot = "chassis"
 description = "Squeaks before it bites."
 cost = 1200
 art = "part_chassis_twin"
-lane = "rack"
+lane = "saddle"
 
 [sub_resource type="Resource" id="Piece_pump"]
 script = ExtResource("2_piece")
@@ -63,7 +67,7 @@ slot = "pump"
 description = "Slow, then all at once."
 cost = 1200
 art = "part_pump_bilge"
-lane = "booster"
+lane = "siphon"
 
 [sub_resource type="Resource" id="Piece_igniter"]
 script = ExtResource("2_piece")
@@ -74,7 +78,7 @@ description = "For what's inside."
 cost = 1200
 burn_pct = 0.2
 art = "part_igniter_flare"
-lane = "stoker"
+lane = "smoulder"
 
 [sub_resource type="Resource" id="Piece_filter"]
 script = ExtResource("2_piece")
@@ -95,11 +99,12 @@ slot = "shroud"
 description = "Made of the last one."
 cost = 1200
 art = "part_shroud_radiator"
-lane = "vent"
+lane = "heatsink"
 
 [resource]
 script = ExtResource("3_set")
 id = "nutcracker"
+build = "Lancer"
 display_name = "Nutcracker"
 color = Color(1.0, 0.82, 0.48, 1)
 drops_at = "tank_graveyard"

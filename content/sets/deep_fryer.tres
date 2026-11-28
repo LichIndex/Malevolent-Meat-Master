@@ -8,21 +8,18 @@
 
 [sub_resource type="Resource" id="Resource_lrww0"]
 script = ExtResource("1_xxseb")
-text = "Kills drop +25% raw meat; +40% stack damage"
-stat_1 = "potency_pct"
-amount_1 = 0.4
-kill_cuts = 0.25
+text = "BOILING OIL: at a kill streak of 20 or higher, firing makes no heat"
+streak_cool = 20.0
 
 [sub_resource type="Resource" id="Resource_8xdrg"]
 script = ExtResource("1_xxseb")
-text = "+150% stack damage within 220 px"
-near_pct = 1.5
+text = "DOUBLE BATCH: every kill counts double toward your kill streak"
+streak_x = 1.0
 
 [sub_resource type="Resource" id="Resource_qjxgk"]
 script = ExtResource("1_xxseb")
-text = "BATTERED: mutants within 220 px take +8% per stack on them (up to +300%)"
-battered = 0.08
-battered_cap = 3.0
+text = "OVERFLOW: your streak's free flow bonus climbs up to +175%"
+frenzy_cap = 1.75
 
 [sub_resource type="Resource" id="Resource_03qcp"]
 script = ExtResource("2_qymde")
@@ -55,7 +52,7 @@ description = "Glows orange, smells of chips."
 cost = 1800
 tier = 3
 art = "part_igniter_flare"
-lane = "flash"
+lane = "smoulder"
 
 [sub_resource type="Resource" id="Resource_6gl53"]
 script = ExtResource("2_qymde")
@@ -66,7 +63,7 @@ description = "Pockmarked by a decade of spit."
 cost = 1800
 tier = 3
 art = "part_shroud_radiator"
-lane = "vent"
+lane = "heatsink"
 
 [sub_resource type="Resource" id="Resource_v0610_deep_fryer_line"]
 script = ExtResource("2_qymde")
@@ -87,7 +84,7 @@ description = "Holds two baskets, or two tanks."
 cost = 1800
 tier = 3
 art = "part_chassis_twin"
-lane = "rack"
+lane = "saddle"
 
 [sub_resource type="Resource" id="Resource_v0610_deep_fryer_pump"]
 script = ExtResource("2_qymde")
@@ -98,7 +95,7 @@ description = "Skims the good stuff off the top."
 cost = 1800
 tier = 3
 art = "part_pump_bilge"
-lane = "booster"
+lane = "siphon"
 
 [resource]
 script = ExtResource("3_fxmlr")

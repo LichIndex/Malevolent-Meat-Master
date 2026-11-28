@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="KeystoneDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/content/keystone_def.gd" id="1_pbl01"]
+
+[resource]
+script = ExtResource("1_pbl01")
+id = "point_blank"
+slot = "igniter"
+display_name = "Point-Blank"
+rule = "+100% stack damage on the front rank (six nearest mutants) or anything within 280 px of the muzzle"
+cost_text = "Takes the igniter slot, and adds nothing to mutants standing further out"
+feeds = PackedStringArray("Brawler")
+art = "part_igniter_flare"
+near_pct = 1.0
+near_range = 280.0

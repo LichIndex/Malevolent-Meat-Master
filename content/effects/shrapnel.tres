@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="EffectDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/content/effect_def.gd" id="1_beh10"]
+
+[resource]
+script = ExtResource("1_beh10")
+id = "shrapnel"
+label = "Shrapnel"
+kind = "behavior"
+min_quality = 3
+description = "Breaking a shield or armor hurls 35 stacks onto the 4 nearest mutants within 400 px"
+br_shrapnel = 35
+br_shrapnel_n = 4
+br_shrapnel_r = 400.0

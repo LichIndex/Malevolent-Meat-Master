@@ -8,17 +8,16 @@
 
 [sub_resource type="Resource" id="Resource_7ljqd"]
 script = ExtResource("1_880bu")
-text = "All fuels +220% stack damage"
-stat_1 = "potency_pct"
-amount_1 = 2.2
+text = "DRIP TRAY: every 200 stacks landed on your deepest target refund 20 fuel (up to 75% of the volley's fuel)"
+drip = 200.0
+drip_fuel = 20.0
+drip_cap = 0.75
 
 [sub_resource type="Resource" id="Resource_o1uur"]
 script = ExtResource("1_880bu")
-text = "All fuels +20% burn duration and +30% stack damage"
-stat_1 = "burn_pct"
-amount_1 = 0.2
-stat_2 = "potency_pct"
-amount_2 = 0.3
+text = "DIG IN: holding on your deepest target ramps up to +175% extra stacks per unit over 3 s"
+dig_in = 1.75
+dig_in_s = 3.0
 
 [sub_resource type="Resource" id="Resource_l2t1y"]
 script = ExtResource("1_880bu")
@@ -35,7 +34,7 @@ tier = 3
 flow = 22.0
 hose_color = Color(1, 0.1882353, 0.3137255, 1)
 hose_width = 6.0
-lane = "spool"
+lane = "gusher"
 
 [sub_resource type="Resource" id="Resource_psyel"]
 script = ExtResource("2_ag2g0")
@@ -60,7 +59,7 @@ cost = 2500
 tier = 3
 burn_pct = 0.25
 art = "part_igniter_arc"
-lane = "stoker"
+lane = "smoulder"
 
 [sub_resource type="Resource" id="Resource_jqt2f"]
 script = ExtResource("2_ag2g0")
@@ -73,7 +72,7 @@ tier = 3
 heat_cap = 160.0
 cool = 40.0
 art = "part_shroud_cryo"
-lane = "insulated"
+lane = "heatsink"
 
 [sub_resource type="Resource" id="Resource_v0610_hellmouth_chassis"]
 script = ExtResource("2_ag2g0")
@@ -84,7 +83,7 @@ description = "It breathes when you don't."
 cost = 2500
 tier = 3
 art = "part_chassis_twin"
-lane = "rack"
+lane = "saddle"
 
 [sub_resource type="Resource" id="Resource_v0610_hellmouth_pump"]
 script = ExtResource("2_ag2g0")
@@ -95,7 +94,7 @@ description = "Beats out of time with yours."
 cost = 2500
 tier = 3
 art = "part_pump_bilge"
-lane = "booster"
+lane = "siphon"
 
 [sub_resource type="Resource" id="Resource_v0610_hellmouth_filter"]
 script = ExtResource("2_ag2g0")

@@ -75,13 +75,14 @@ func _ready() -> void:
 	RunController.sim = true
 	G.new_game()
 
-	# ---- 1. Shipped inertness checks
-	check(Balance.PAIR_GRID == 0, "Balance.PAIR_GRID defaults to 0 in shipped content")
-	var carried := []
-	for sid in Balance.T5FX:
-		if String(Balance.T5FX[sid]) in ["cascade", "finisher", "cracked", "temper"]:
-			carried.append(sid)
-	check(carried.is_empty(), "no shipped set carries candidate five-piece effects %s" % str(carried))
+	# ---- 1. Shipped content checks
+	check(Balance.PAIR_GRID == 1, "Balance.PAIR_GRID defaults to 1 in shipped content")
+	check(String(Balance.T5FX.get("test_kitchen", "")) == "cascade" and String(Balance.T5FX.get("bandolier", "")) == "finisher",
+		"Test Kitchen (cascade) and Bandolier (finisher) five-piece effects are shipped")
+	check(ItemDB.KEYSTONES["reaction_chamber"]["mechanics"].has("rx_chamber_pop") and ItemDB.KEYSTONES["double_distill"]["mechanics"].has("cb_distill"),
+		"Reaction Chamber and Double Distill keystones carry their two-fuel rules")
+	check(ItemDB.BEHAVIORS.has("catalytic_spark") and ItemDB.BEHAVIORS.has("alchemist") and ItemDB.BEHAVIORS.has("follow_through"),
+		"Catalytic Spark, Alchemist, and Follow-Through behaviors are shipped")
 
 	# ---- 2. Structural check on the 42-cell pair grid
 	var ids := {}
@@ -103,12 +104,7 @@ func _ready() -> void:
 		"PAIRS_42 covers all 42 ordered pairs with 42 unique ids (%d) and 42 unique names (%d)" % [ids.size(), names.size()])
 
 	await _start_two_tank("fuel_thermite", "fuel_hooch")
-	check(not run.arch_rules.any, "shipped two-tank run: RunArchRules is completely inert when PAIR_GRID == 0")
-
-	# ---- 3. Enable PAIR_GRID and verify every single one of the 42 ordered pairs triggers its distinct id, pop, and mark
-	Balance.PAIR_GRID = 1
-	run.arch_rules.refresh()
-	check(run.arch_rules.any, "enabling PAIR_GRID activates RunArchRules on any two-fuel gun")
+	check(run.arch_rules.any, "shipped two-tank run: RunArchRules is active out of the box when PAIR_GRID == 1")
 
 	var fired_42 := 0
 	var th: Flamethrower = run.player.thrower
@@ -282,9 +278,10 @@ func _ready() -> void:
 	var same_mult: float = run.arch_rules.tick_enemy_mult(c_main, 0, run.clock)
 	var fin_pools := {"health": 1.3, "shield": 0.25, "armor": 0.25}
 	run.arch_rules.tick_mults(c_main, 1, fin_pools, run.clock)
-	check(fin_mult > same_mult * 2.5 and float(fin_pools["armor"]) >= 2.0,
+	check(fin_mult > same_mult * 1.85 and float(fin_pools["armor"]) >= 2.0,
 		"Combo Finisher + Double Distill: finisher fuel hits x%.2f vs primer x%.2f and inherits Thermite's x2.0+ armor bite (%.2f)" % [fin_mult, same_mult, float(fin_pools["armor"])])
 
-	Balance.PAIR_GRID = 0
+	run.queue_free()
+	await _frames(2)
 	print("ARCH TWO FUELS TEST: %d passed, %d failed" % [passed, failed])
 	get_tree().quit(0 if failed == 0 else 1)

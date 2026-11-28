@@ -8,18 +8,18 @@
 
 [sub_resource type="Resource" id="Resource_mos1l"]
 script = ExtResource("1_56l4s")
-text = "+30% vs shields"
-stat_1 = "mult_shield_pct"
-amount_1 = 0.3
+text = "LIVE CONDUIT: volleys hitting a shelled mutant refund 30% fuel, and breaking a shell refunds 12 fuel (36 on elites/bosses)"
+br_shell_fuel = 0.3
+br_break_fuel = 12.0
 
 [sub_resource type="Resource" id="Resource_61yvd"]
 script = ExtResource("1_56l4s")
-text = "Breaking a shield stuns for 1 s"
+text = "ARC BREAK: breaking a shield stuns for 1 s"
 stun_on_shield_break = 1.0
 
 [sub_resource type="Resource" id="Resource_38rou"]
 script = ExtResource("1_56l4s")
-text = "ARC: every hit chains to 6 nearby mutants, and chained stacks deal +100%. A link with no mutant to jump to arcs back onto the one that was hit, at half strength"
+text = "ARC: every hit chains to 6 nearby mutants at +100% damage (unspent links arc back onto the target at half strength)"
 chain = 6
 chain_bonus = 1.0
 chain_self = 0.5
@@ -33,7 +33,7 @@ description = "Hums. Makes your teeth itch."
 cost = 1200
 potency_pct = 0.18
 art = "part_filter_centrifuge"
-lane = "distiller"
+lane = "catalyst"
 
 [sub_resource type="Resource" id="Resource_mtl1x"]
 script = ExtResource("2_o8jcq")
@@ -44,7 +44,7 @@ description = "Tiny lightning, permanently angry."
 cost = 1200
 burn_pct = 0.2
 art = "part_igniter_arc"
-lane = "stoker"
+lane = "smoulder"
 
 [sub_resource type="Resource" id="Resource_2povr"]
 script = ExtResource("2_o8jcq")
@@ -54,7 +54,7 @@ slot = "pump"
 description = "Electromagnetic. Allegedly."
 cost = 1200
 art = "part_pump_turbo"
-lane = "booster"
+lane = "siphon"
 
 [sub_resource type="Resource" id="Resource_0q144"]
 script = ExtResource("2_o8jcq")
@@ -86,7 +86,7 @@ description = "Grounded. Probably."
 cost = 1200
 tier = 2
 art = "part_chassis_twin"
-lane = "rack"
+lane = "saddle"
 
 [sub_resource type="Resource" id="Resource_v0610_tesla_shroud"]
 script = ExtResource("2_o8jcq")
@@ -97,7 +97,7 @@ description = "Faraday-approved."
 cost = 1200
 tier = 2
 art = "part_shroud_radiator"
-lane = "vent"
+lane = "heatsink"
 
 [resource]
 script = ExtResource("3_myhwj")

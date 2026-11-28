@@ -1,11 +1,9 @@
 class_name RunArchRules
 extends RefCounted
-## LAB (archetypes): rules for the Breaker (`br_*`), Reactor (`rx_*`), and Combo (`cb_*`) families,
-## plus the 42-cell ordered two-fuel pair grid (`Balance.PAIR_GRID > 0`).
-## Kept out of `run.gd` and completely inert (`any == false`) unless lab overrides place one of these
-## keys on the loadout's behaviors, tank behaviors, five-piece table, or enable `Balance.PAIR_GRID`.
+## Rules for the Breaker (`br_*`), Reactor (`rx_*`), and Combo (`cb_*`) families, open-piece mechanics
+## (`st_*`, `sp_*`, `fl_*`, `dt_*`, `wd_*`, `gt_*`, `fr_*`, `bw_*`), and the 42-cell ordered two-fuel pair grid.
 
-const PREFIXES := ["br_", "rx_", "cb_", "st_", "sp_", "fl_", "dt_", "wd_", "gt_"]
+const PREFIXES := ["br_", "rx_", "cb_", "st_", "sp_", "fl_", "dt_", "wd_", "gt_", "fr_", "bw_"]
 const SHELL_COL := Color("ffd27a")
 
 ## The 42 ordered two-fuel pairs: `"burning_fuel>landing_fuel"` -> `{id, name, fx}`.
@@ -67,7 +65,6 @@ var run                               # RunController
 var any := false
 var m := {}                           # global / merged mechanic -> float
 var keys := {}                        # mechanic -> [tank indexes carrying it]
-var exposed_str := 0.0                # 0..1 strength of the "cracked" five-piece payoff
 var temper_str := 0.0                 # 0..1 strength of the "temper" (White-Hot) five-piece payoff
 var cascade_str := 0.0                # 0..1 strength of Reactor's "cascade" five-piece payoff
 var finisher_str := 0.0               # 0..1 strength of Combo's "finisher" five-piece payoff
@@ -77,7 +74,6 @@ var temper_t := 0.0
 var forge_until := -99.0              # Nutcracker 2 (Slag Feed): cheaper fire window after breaking a shell
 var exo_temper_until := -99.0         # Tempered exotic (seconds of boosted fire after breaking a shell)
 var counts := {}                      # lab / test telemetry
-var _base_cone := 0.0
 var _base_swaps: Array = []
 
 # Two-fuel & open-piece runtime state
@@ -105,7 +101,6 @@ var _chaser_left := 0                 # Hooch pair exotic: free boosted Hooch un
 
 func _init(r) -> void:
 	run = r
-	_base_cone = float(run.lo.get("cone", 24.0))
 	for tk in run.lo.get("tanks", []):
 		_base_swaps.append(float(tk.get("swap_time", Balance.TANK_SWAP_TIME)))
 	refresh()
@@ -130,12 +125,11 @@ func refresh() -> void:
 					keys[ks] = []
 				keys[ks].append(i)
 	var t5: Dictionary = run.lo.get("t5fx", {})
-	exposed_str = minf(1.0, float(t5.get("cracked", 0.0)))
 	temper_str = minf(1.0, float(t5.get("temper", 0.0)))
 	cascade_str = minf(1.0, float(t5.get("cascade", 0.0)))
 	finisher_str = minf(1.0, float(t5.get("finisher", 0.0)))
 	blastwave_str = minf(1.0, float(t5.get("blastwave", 0.0)))
-	any = (not m.is_empty()) or exposed_str > 0.0 or temper_str > 0.0 or cascade_str > 0.0 or finisher_str > 0.0 or blastwave_str > 0.0 or Balance.PAIR_GRID > 0
+	any = (not m.is_empty()) or temper_str > 0.0 or cascade_str > 0.0 or finisher_str > 0.0 or blastwave_str > 0.0 or (Balance.PAIR_GRID > 0 and tanks.size() >= 2)
 	for i in tanks.size():
 		if i < _base_swaps.size():
 			tanks[i]["swap_time"] = _base_swaps[i]
@@ -147,8 +141,6 @@ func refresh() -> void:
 		var best_shell := maxf(float(p["mult_shield"]), float(p["mult_armor"])) * tv(i, "br_can", 1.0)
 		p["mult_shield"] = maxf(float(p["mult_shield"]), best_shell)
 		p["mult_armor"] = maxf(float(p["mult_armor"]), best_shell)
-	if on("br_torch_narrow"):
-		run.lo["cone"] = maxf(4.0, _base_cone * (1.0 - clampf(v("br_torch_narrow"), 0.0, 0.85)))
 	if on("cb_fast_swap"):
 		var scale := clampf(1.0 - v("cb_fast_swap"), 0.0, 1.0)
 		for i in tanks.size():
@@ -250,9 +242,6 @@ func _sync_swap_state() -> void:
 				_distill_until = run.clock + v("cb_distill_s", 3.0)
 				_distill_tank = th.active
 				_count("distill_swap")
-		if on("cb_swap_fuel") and primed >= v("cb_swap_min_s", 0.8):
-			th.refill(th.active, float(th.tanks[th.active]["capacity"]) * v("cb_swap_fuel"))
-			_count("cb_swap_fuel")
 		if on("cb_swap_free_s"):
 			_swap_free_until = run.clock + v("cb_swap_free_s")
 		if on("cb_primed"):
@@ -285,32 +274,9 @@ func _temper_mult() -> float:
 	return 1.0 + minf(Balance.TEMPER_CAP, Balance.TEMPER_PER * cur) * temper_str
 
 
-func _is_exposed(e: Enemy) -> bool:
-	if e.has_meta("br_cracked"):
-		return true
-	for p in ["shield", "armor"]:
-		var mp := float(e.max_pools[p])
-		if mp > 0.0:
-			if float(e.pools[p]) <= 0.0:
-				return true
-			if e.boss and float(e.pools[p]) <= mp * 0.5:
-				return true
-	return false
-
-
 func _mark_eats(e: Enemy, tank: int) -> void:
 	if has_tank(tank, "br_eats_soft") and _had_any_shell(e):
 		e.set_meta("br_eaten_soft", maxf(float(e.get_meta("br_eaten_soft", 0.0)), tv(tank, "br_eats_soft")))
-	if not has_tank(tank, "br_eats"):
-		return
-	var shells_too := tv(tank, "br_eats_shells") > 0.0
-	if float(e.max_pools["armor"]) > 0.0 or (shells_too and float(e.max_pools["shield"]) > 0.0):
-		e.set_meta("br_eaten", maxf(float(e.get_meta("br_eaten", 0.0)), tv(tank, "br_eats")))
-		if shells_too:
-			e.set_meta("br_eaten_shells", true)
-		var ea := tv(tank, "br_eats_all")
-		if ea > 0.0:
-			e.set_meta("br_eaten_all", maxf(float(e.get_meta("br_eaten_all", 0.0)), ea))
 
 
 func _pair_mark_mult(e: Enemy, tank: int) -> float:
@@ -398,14 +364,10 @@ func _common_mult(e: Enemy, tank := -1) -> float:
 		mult *= 1.0 + v("gt_spin_mult") * clampf(run.player.thrower.held_seconds() / maxf(0.2, v("gt_spin_s", 3.0)), 0.0, 1.0)
 	if on("br_sunder") and _shelled(e):
 		mult *= 1.0 + v("br_sunder")
-	if exposed_str > 0.0 and _is_exposed(e):
-		mult *= 1.0 + Balance.EXPOSED_MULT * exposed_str
-	if e.has_meta("br_wounded"):
-		mult *= 1.0 + float(e.get_meta("br_wounded"))
+	if on("fr_rush") and run.player != null and run.player.thrower != null and run.player.thrower.frenzy_streak >= v("fr_rush_min", 10.0):
+		mult *= 1.0 + v("fr_rush")
 	if e.has_meta("br_eaten_soft"):
 		mult *= 1.0 + float(e.get_meta("br_eaten_soft"))
-	if e.has_meta("br_eaten_all") and float(e.pools["armor"]) <= 0.0:
-		mult *= 1.0 + float(e.get_meta("br_eaten_all"))
 	mult *= _pair_mark_mult(e, tank)
 	return mult
 
@@ -427,6 +389,13 @@ func hit_mult(e: Enemy, tank: int) -> float:
 		var fb_d: Dictionary = run.lo["tanks"][tank]["behaviors"]
 		if float(fb_d.get("flashpoint", 0.0)) > 0.0 or float(fb_d.get("go_up", 0.0)) > 0.0:
 			mult *= 1.0 + v("fl_flashburn")
+	if on("bw_slugger") and run.player != null:
+		var d_bw: float = run.player.muzzle_position().distance_to(e.position + e.hit_offset)
+		if d_bw <= v("bw_slugger_r", 220.0) + e.radius:
+			mult *= 1.0 + v("bw_slugger")
+			if not e.boss and now_t - float(e.get_meta("bw_slug_t", -99.0)) >= 3.0:
+				e.set_meta("bw_slug_t", now_t)
+				e.stun = maxf(e.stun, v("bw_slugger_stun", 0.25))
 	return mult
 
 
@@ -457,7 +426,6 @@ func after_volley(tank: int, hits: Array, units: int) -> void:
 	var touched_shell := false
 	var touched_chill := false
 	var touched_deep_lard := false
-	var pry := v("br_pry")
 	var follow_ext := v("cb_follow_ext", 0.25) if on("cb_follow") else 0.0
 	var cur_f := fuel_of(tank)
 	for e in hits:
@@ -482,8 +450,6 @@ func after_volley(tank: int, hits: Array, units: int) -> void:
 				fires += 1
 				_fire_gusher(e, tank)
 			e.set_meta("st_gush_done", done_st)
-		if pry > 0.0 and not e.boss:
-			_check_pry(e, pry)
 		if follow_ext > 0.0 and float(e.get_meta("pair_mark_until", -99.0)) >= float(run.clock):
 			var mfa := String(e.get_meta("pair_mark_fa", ""))
 			if cur_f != "" and cur_f != mfa:
@@ -525,14 +491,6 @@ func tick_mults(e: Enemy, key: int, mults: Dictionary, t: float) -> void:
 	if on("wd_chill_bite") and (float(e.get_meta("fz", 0.0)) >= _warden_fz_cap() - 0.01 or (e.stun > 0.0 and float(e.get_meta("fz", 0.0)) > 0.05)):
 		mults["shield"] = maxf(float(mults["shield"]), v("wd_chill_bite"))
 		mults["armor"] = maxf(float(mults["armor"]), v("wd_chill_bite"))
-	if on("fl_flash_bite") and t <= _fl_burst_until:
-		mults["shield"] = maxf(float(mults["shield"]), v("fl_flash_bite"))
-		mults["armor"] = maxf(float(mults["armor"]), v("fl_flash_bite"))
-	if e.has_meta("br_eaten"):
-		var bonus := 1.0 + float(e.get_meta("br_eaten"))
-		mults["armor"] = float(mults["armor"]) * bonus
-		if bool(e.get_meta("br_eaten_shells", false)):
-			mults["shield"] = float(mults["shield"]) * bonus
 	if float(e.get_meta("pair_mark_until", -99.0)) >= t:
 		var mfa := String(e.get_meta("pair_mark_fa", ""))
 		var mpid := String(e.get_meta("pair_mark_id", ""))
@@ -567,9 +525,6 @@ func tick_mults(e: Enemy, key: int, mults: Dictionary, t: float) -> void:
 
 
 func enemy_tick(e: Enemy, t: float) -> void:
-	var pry := v("br_pry")
-	if pry > 0.0 and not e.boss:
-		_check_pry(e, pry)
 	if on("wd_freeze_fuel") and e.stun > 0.0 and float(e.get_meta("fz", 0.0)) >= _warden_fz_cap() - 0.01 and t - float(e.get_meta("wd_frz_t", -99.0)) >= 4.0:
 		e.set_meta("wd_frz_t", t)
 		if run.player != null and run.player.thrower != null:
@@ -649,9 +604,6 @@ func enemy_tick(e: Enemy, t: float) -> void:
 					e.cracked = maxf(e.cracked, v("br_crack_jump"))
 				if on("br_overload"):
 					_apply_overload(e)
-				if on("br_wound_key"):
-					e.set_meta("br_wounded", v("br_wound_key"))
-					_count("wound_boss")
 	if on("br_half") and on("br_burst"):
 		for p in ["shield", "armor"]:
 			var mp := float(e.max_pools[p])
@@ -663,19 +615,6 @@ func enemy_tick(e: Enemy, t: float) -> void:
 			e.set_meta(mk, true)
 			_burst_shell(e, String(p), mp * v("br_burst") * v("br_half"), 0)
 			_count("half_crack")
-
-
-func _check_pry(e: Enemy, pry: float) -> void:
-	for p in ["shield", "armor"]:
-		var mp := float(e.max_pools[p])
-		var cur := float(e.pools[p])
-		if mp > 0.0 and cur > 0.0 and cur < mp * pry:
-			e.lab_cut(String(p), 0.0, "gear")
-			if p == "shield":
-				e.shield_event = true
-			else:
-				e.armor_event = true
-			_count("pry")
 
 
 # ======================================================================= the 42-cell two-fuel pair grid
@@ -703,7 +642,7 @@ func pair_landed(e: Enemy, kb: int) -> void:
 	var cd_scale := v("rx_cd", 1.0) if on("rx_cd") else 1.0
 	if on("rx_chamber_cd") and run.player != null and run.player.thrower != null:
 		var th0 = run.player.thrower
-		if on("rx_chamber_always") or th0._clock - th0._last_swap <= v("rx_chamber_s", 2.5):
+		if th0._clock - th0._last_swap <= v("rx_chamber_s", 2.5):
 			cd_scale *= v("rx_chamber_cd", 0.5)
 	var is_gat: bool = run.player != null and run.player.thrower != null and run.player.thrower.mech("gatling") > 0.0
 	for fa_var in burning:
@@ -743,7 +682,7 @@ func _calc_pop_pow(_e: Enemy, ka: int, kb: int) -> float:
 		pw *= 1.0 + v("rx_catalytic")
 	if on("rx_chamber_pop") and run.player != null and run.player.thrower != null:
 		var th = run.player.thrower
-		if on("rx_chamber_always") or th._clock - th._last_swap <= v("rx_chamber_s", 2.5):
+		if th._clock - th._last_swap <= v("rx_chamber_s", 2.5):
 			pw *= 1.0 + v("rx_chamber_pop")
 	var fp := maxf(tv(ka, "rx_fuel_pair"), tv(kb, "rx_fuel_pair"))
 	if fp > 0.0:
@@ -1097,16 +1036,11 @@ func shell_broke(e: Enemy, pool: String, depth := 0) -> void:
 		forge_until = minf(run.clock + v("br_forge_max", 8.0), maxf(forge_until, run.clock) + v("br_forge_s"))
 	if on("br_exo_temper_s"):
 		exo_temper_until = run.clock + v("br_exo_temper_s")
-	if on("br_wound_key"):
-		e.set_meta("br_wounded", maxf(float(e.get_meta("br_wounded", 0.0)), v("br_wound_key")))
 	if depth == 0:
 		if on("br_break_fuel") and run.player != null:
 			var th = run.player.thrower
 			th.refill(th.active, v("br_break_fuel") * (3.0 if e.elite else 1.0))
 			_count("break_fuel")
-		if on("br_cool_break") and run.player != null:
-			var th2 = run.player.thrower
-			th2.heat = maxf(0.0, th2.heat - th2.heat_cap * v("br_cool_break"))
 		if on("br_crack_jump"):
 			_crack_jump(e)
 		if on("br_overload"):
