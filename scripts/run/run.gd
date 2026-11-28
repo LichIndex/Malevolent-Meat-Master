@@ -63,6 +63,7 @@ var boss_kills := 0
 var reactions: RunReactions                   # v0.9.4: fuel reactions
 var set_rules: RunSetRules                    # v0.9.39: the rules of the sets outside the styles
 var xr: RunExoticRules                        # LAB (exotics0940): the reworked exotics' rules
+var arch_rules: RunArchRules                  # LAB (archetypes): Breaker, Reactor, and Combo rules
 var contacts := 0                             # v0.9.39: mutants that reached the pig (tests and the lab read it)
 var lab_state := [0.0, 0.0, 0.0, 0.0, 0.0, 0.0]      # LAB: ticks, streak sum, ticks at the flow cap, heat share sum, firing ticks, heat share sum while firing
 var _age_credit := {}                         # LAB ("age_pass"): mutant instance id -> seconds of age passed on to it
@@ -282,6 +283,7 @@ func _ready() -> void:
 	reactions = RunReactions.new(self)
 	set_rules = RunSetRules.new(self)
 	xr = RunExoticRules.new(self)
+	arch_rules = RunArchRules.new(self)
 	var rm: Dictionary = FuelDB.FUELS.get("fuel_rad", {}).get("mechanics", {})
 	_rad_age = [float(rm.get("age_bonus", 0.12)), float(rm.get("age_cap", 0.8))]
 	for t0 in lo["tanks"]:               # LAB candidate ("long_barrel", "long_narrow"): the flame reaches that much further and is that much narrower
@@ -642,6 +644,8 @@ func _rule_events(e: Enemy) -> void:
 			set_rules.shell_broke(e, "shield")
 		if e.armor_event:
 			set_rules.shell_broke(e, "armor")
+	if arch_rules.any:
+		arch_rules.rule_events(e)
 	e.armor_event = false
 	if e.shield_event:
 		e.shield_event = false
@@ -1080,6 +1084,8 @@ func _on_units_fired(units: int, tank: int) -> void:
 			dmg *= float(only[e])
 		if xr.any:
 			dmg *= xr.hit_mult(e, tank)
+		if arch_rules.any:
+			dmg *= arch_rules.hit_mult(e, tank)
 		if near_pct > 0.0 and (is_front or (dist <= near_reach + e.radius)):
 			dmg *= 1.0 + near_pct
 		if far > 0.0 and (dist >= Balance.FAR_FROM or (rg_efar and e.elite)):
@@ -1150,6 +1156,8 @@ func _on_units_fired(units: int, tank: int) -> void:
 				fm *= 1.0 + xr.enemy_bonus(e, clock) + xr.tick_bonus(e, tank, clock)
 				xr.tick_mults(e, tank, fmults, clock)
 				xr.landed(e, tank, n, e.local_clock(clock), burn)
+			if arch_rules.any:
+				arch_rules.tick_mults(e, tank, fmults, clock)
 			if sim:
 				Enemy.ledger["flash_base"] = float(Enemy.ledger.get("flash_base", 0.0)) + dmg * n * ticks
 				Enemy.ledger["flash_final"] = float(Enemy.ledger.get("flash_final", 0.0)) + dmg * n * ticks * fm
@@ -1203,6 +1211,8 @@ func _on_units_fired(units: int, tank: int) -> void:
 	set_rules.after_volley(tank, origin, aim, reach)
 	if xr.any:
 		xr.after_volley(tank, hits, units)
+	if arch_rules.any:
+		arch_rules.after_volley(tank, hits, units)
 
 
 ## LAB (archetypes, the Stacker's kit): the mutant in the flame carrying the most stacks is the one you are on.
@@ -1653,6 +1663,8 @@ func _dot_tick(t: float) -> void:
 				raw_dmg *= 1.0 + e.mark_pow                       # (it was added to the pile of other bonuses, and vanished in it)
 			raw_dmg *= wd
 			raw_dmg *= wh
+			if arch_rules.any:
+				raw_dmg *= arch_rules.tick_enemy_mult(e, key, t)
 			if raw_dmg > 0.0001:
 				e.last_damage = t
 				var mults := {"health": prof["mult_health"], "shield": prof["mult_shield"], "armor": prof["mult_armor"]}
@@ -1662,6 +1674,8 @@ func _dot_tick(t: float) -> void:
 					mults["health"] = float(mults["health"]) * (1.0 + Balance.HOT_OIL_BONUS * e.hot_oil_pow)
 				if xr.any:
 					xr.tick_mults(e, key, mults, t)
+				if arch_rules.any:
+					arch_rules.tick_mults(e, key, mults, t)
 				if beh.has("clar2") and b.stack_count >= int(beh["clar2"]):      # LAB (archetypes): Clarified: enough of this fuel on it and it bites the shells as it bites health
 					mults["shield"] = maxf(float(mults["shield"]), float(mults["health"]))
 					mults["armor"] = maxf(float(mults["armor"]), float(mults["health"]))
@@ -1702,6 +1716,8 @@ func _dot_tick(t: float) -> void:
 		e.slow = maxf(slow, set_rules.slow_of(e, t)) if set_rules.any else slow
 		if set_rules.any:
 			set_rules.execute(e, t)
+		if arch_rules.any:
+			arch_rules.enemy_tick(e, t)
 		if _shield_regen > 0.0 and e.max_pools["shield"] > 0.0 and e.pools["shield"] < e.max_pools["shield"] and t - e.last_damage >= _shield_regen:
 			e.pools["shield"] = e.max_pools["shield"]        # Static Front
 		if shatter > 0.0 and e.health_frac() < shatter and e.pools["health"] > 0.0:
@@ -1755,6 +1771,8 @@ func _dot_tick(t: float) -> void:
 					dying.append(o)
 					_boom_gen[o.get_instance_id()] = int(bq[3]) + 1
 	for e in dying:
+		if arch_rules.any:
+			arch_rules.before_kill(e)
 		if _stk_carry_share > 0.0 and e.get_instance_id() == _stk_id:
 			_stk_carry = int(minf(_stk_carry_cap, e.stack_count() * _stk_carry_share))
 		if _blk_dead > 0.0 and e.stack_count() > 0:                # LAB (archetypes): The Dead Count: it died alight and goes on counting
@@ -1880,6 +1898,8 @@ func _kill(e: Enemy) -> void:
 	set_rules.on_kill(e, center)
 	if xr.any:
 		xr.on_kill(e, counts, center)
+	if arch_rules.any:
+		arch_rules.on_kill(e, counts, center)
 	var killer := -1
 	var most := 0
 	for key in counts:

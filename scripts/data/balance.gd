@@ -133,7 +133,11 @@ static var WELL_DONE_STEPS := 4
 static var WHOLE_HOG_PER := 0.05
 static var WHOLE_HOG_CAP := 1.0
 static var T5FX_KIND_CHANCE := {"far": 0.09, "hot": 0.1667, "low": 0.13, "swap": 0.12,
-	"cold": 0.08, "sear": 0.1667, "seam": 0.1667, "plate": 0.06, "eureka": 0.05, "mitt": 0.1667, "prime": 0.09, "round": 0.1667, "frenzy": 0.1667, "frenzy2": 0.1667}
+	"cold": 0.08, "sear": 0.1667, "seam": 0.1667, "plate": 0.06, "eureka": 0.05, "mitt": 0.1667, "prime": 0.09, "round": 0.1667, "frenzy": 0.1667, "frenzy2": 0.1667, "cracked": 0.1667, "temper": 0.1667}
+static var EXPOSED_MULT := 1.5                # LAB (the Breaker's five-piece candidate): damage bonus on a mutant whose shell broke
+static var TEMPER_PER := 0.8                  # LAB (the Breaker's White-Hot five-piece): damage added per point of shell-break temper
+static var TEMPER_CAP := 4.0                  # ...up to this bonus (x5.0 at 4.0), scaled by five-piece strength
+static var TEMPER_LEAK := 0.12                # ...share of temper lost per second without a break
 static var T5FX_STREAK := 20.0                # LAB (the Frenzy's five-piece): the kill streak it needs
 static var T5FX_MULT := 2.0
 static var T5FX_SWAP_WINDOW := 2.5
