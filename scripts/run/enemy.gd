@@ -65,6 +65,8 @@ var chill_bite := 0.0                 # v0.9.70: Chilling: how much slower this 
 var chill_bite_until := -99.0
 var overkill_raw := 0.0               # v0.9.9: raw damage that landed after its health ran out (Overkill)
 var blast_killed := false            # v0.9.9: a Volatile blast took its last health (it does not explode in turn)
+var flash_key := -1                  # v0.9.88: the tank whose Flashpoint volley last hit it (a flash leaves no fuel on it)
+var flash_t := -99.0                 # ...and when
 var word_t := -99.0                  # when a reaction's word last popped here, and how many are up
 var word_n := 0                      # (two at once stack, one above the other)
 

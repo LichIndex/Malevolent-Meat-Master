@@ -8,5 +8,5 @@ id = "opportunist"
 label = "Opportunist"
 kind = "behavior"
 min_quality = 3
-description = "Stacks hit +30% on slowed mutants"
-slowed_bonus = 0.3
+description = "Stacks hit +90% on slowed mutants. It acts on a burn's ticks: nothing with Flashpoint"
+slowed_bonus = 0.9

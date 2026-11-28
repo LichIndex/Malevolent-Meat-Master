@@ -14,13 +14,13 @@ amount_1 = 0.6
 
 [sub_resource type="Resource" id="Resource_o7p2j"]
 script = ExtResource("1_vwmgy")
-text = "Burning kills splash 2 stacks nearby"
+text = "Kills splash 2 stacks nearby"
 explode_stacks = 2
 explode_radius = 30.0
 
 [sub_resource type="Resource" id="Resource_e0bhg"]
 script = ExtResource("1_vwmgy")
-text = "GREASE FIRE: burning kills explode for 6 stacks in a wide blast; +60% stack damage"
+text = "GREASE FIRE: kills explode for 6 stacks in a wide blast; +60% stack damage"
 stat_1 = "potency_pct"
 amount_1 = 0.6
 explode_stacks = 6

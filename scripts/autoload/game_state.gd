@@ -11,7 +11,7 @@ signal wallet_changed                # v0.8.3: only amounts changed (Sprinkles, 
 signal notify(text: String, color: Color)
 signal cat_fived(res: Dictionary)          # v0.9.7: the High-Five Machine high-fived a cat
 
-const SAVE_PATH := "user://meatmaster_v0985_save.json"
+const SAVE_PATH := "user://meatmaster_v0988_save.json"
 ## v0.7.10: three save slots. Slot 1 is SAVE_PATH; slots 2 and 3 add "_2" and "_3" before ".json"
 ## (slot_path). The slot last played is remembered in Settings (save_slot).
 const SLOT_COUNT := 3
@@ -132,6 +132,10 @@ const REMOTE_CALL_RANGE := {"hp_at": [1, 30], "armor_at": [0, 10], "crowd_at": [
 ## kit's own terms, over the sheet's peak damage, "n": fights, "died": {map: [threat, runs left]}, "at": a counter for the oldest})
 var shog_mem := {}
 var _shog_at := 0
+## v0.9.86, the score: how far this truck's builds have run from the lab's figure, by place: {place: [levels, runs]}.
+## The lab's pig has no legacy hit points and no feast, and flew each build at its set's home; the Shoggoth's own
+## marks say what those are worth on this truck (shog_held), a third of the way each time.
+var score_cal := {}
 var remote_hurt: int:                 # v0.9.38's one HP number: now remote_call's hp_at (kept under its old name)
 	get:
 		return int(remote_call["hp_at"])
@@ -174,6 +178,7 @@ var glut := 1.0                      # v0.7.7: how much faster than normal the c
 var favor := {}                      # faction -> points
 var exotic_blueprints: Array = []    # exotic ids
 var exo_mats := {}                   # exotic material id -> count
+var named := {}                      # v0.9.88: named material id -> count (RecipeDB: mutant, place, trophy, Black Ichor)
 # v0.7.12: the Overseer, a big floating eye over the yard that buys Production upgrades
 var overseer := {}                   # {} = none; {on, since, reserve, cats {cat: bool}, bought, spent, last}
 ## v0.9.21: the prestige: {level (Spicy Levels), berries (Harry Berries in hand), spent, shop {line: level},
@@ -200,6 +205,7 @@ var _overflow_run := 0               # Sprinkles from overflow since the last ru
 var _owner := -1                     # v0.8.2: whose kit the order functions look at (-1 none, 0 the pig, else a crew id)
 var exo_taken_off: Array = []       # v0.9.41: exotics the one-exotic rule took off the gun since the load began (not saved)
 var load_notes: Array = []          # v0.9.7: things to tell you once the Smokehouse opens (not saved)
+var _pre_overhaul := false          # v0.9.88: the save being loaded is from before the loot overhaul
 var _pig_kit := {}                   # the pig's equipped parts while a cat's kit is swapped in (_for_owner)
 
 
@@ -444,6 +450,7 @@ func _reset_state() -> void:
 	kit_undo = {}
 	remote_call = {"any": false, "hp": true, "hp_at": Balance.REMOTE_HURT_HP, "armor": false, "armor_at": 0, "boss": true, "crowd": true, "crowd_at": Balance.REMOTE_CROWD_HEARTS}
 	shog_mem = {}
+	score_cal = {}
 	_shog_at = 0
 	chef = {}
 	_chef_acc = 0.0
@@ -459,6 +466,7 @@ func _reset_state() -> void:
 	exo_mats = {}
 	for m in ExoticDB.MAT_ORDER:
 		exo_mats[m] = 0
+	named = {}
 	overseer = {}
 	legacy = {}                          # v0.9.21 (a new truck restores it after this)
 	ledger = {}
@@ -498,10 +506,10 @@ func save_game() -> void:
 		"custom_ads": custom_ads, "next_custom": next_custom, "showroom": showroom, "showroom_seen": showroom_seen,
 		"target_pick": target_pick, "board": board,
 		"crew": crew, "next_crew_id": next_crew_id,
-		"remote_on": remote_on, "remote_truck": remote_truck, "remote_hurt": remote_hurt, "remote_call": remote_call, "shog_mem": shog_mem, "equip_mode": equip_mode,
+		"remote_on": remote_on, "remote_truck": remote_truck, "remote_hurt": remote_hurt, "remote_call": remote_call, "shog_mem": shog_mem, "score_cal": score_cal, "equip_mode": equip_mode,
 		"chef": chef, "chef_acc": _chef_acc, "sale_acc": _sale_acc,
 		"eightball": eightball, "kit_hands": kit_hands, "start_dial": start_dial, "run_mutator": run_mutator,
-		"favor": favor, "exotic_blueprints": exotic_blueprints, "exo_mats": exo_mats, "affix_ver": AFFIX_VER, "econ_ver": ECON_VER, "meat_farm": meat_farm,
+		"favor": favor, "exotic_blueprints": exotic_blueprints, "exo_mats": exo_mats, "named": named, "affix_ver": AFFIX_VER, "econ_ver": ECON_VER, "meat_farm": meat_farm,
 		"overseer": overseer, "ledger": ledger,
 		"flux": flux, "contracts": contracts, "feast": feast, "feast_auto": feast_auto, "last_run_earned": last_run_earned,
 		"keep_cash": keep_cash, "auto_log": auto_log,
@@ -576,6 +584,9 @@ func _set_aside(path: String) -> String:
 ## Saves from earlier versions, newest first: label, user folder, file, save version.
 ## Each version keeps its own user folder, so playing one never touches another.
 const OLD_SAVES := [
+	["v0.9.87", "MalevolentMeatMaster_v0987", "meatmaster_v0987_save.json", 3, 3],
+	["v0.9.86", "MalevolentMeatMaster_v0986", "meatmaster_v0986_save.json", 3, 3],
+	["v0.9.85", "MalevolentMeatMaster_v0985", "meatmaster_v0985_save.json", 3, 3],
 	["v0.9.84", "MalevolentMeatMaster_v0984", "meatmaster_v0984_save.json", 3, 3],
 	["v0.9.83", "MalevolentMeatMaster_v0983", "meatmaster_v0983_save.json", 3, 3],
 	["v0.9.82", "MalevolentMeatMaster_v0982", "meatmaster_v0982_save.json", 3, 3],
@@ -1136,6 +1147,12 @@ func _load_data(d: Dictionary) -> bool:
 	remote_call = {"any": false, "hp": true, "hp_at": int(remote_call["hp_at"]), "armor": false, "armor_at": 0, "boss": true, "crowd": true, "crowd_at": Balance.REMOTE_CROWD_HEARTS}
 	shog_mem = {}                        # v0.9.73
 	_shog_at = 0
+	score_cal = {}
+	var sc0 = d.get("score_cal", {})
+	if sc0 is Dictionary:
+		for k in sc0:
+			if WorldDB.DESTINATIONS.has(String(k)) and sc0[k] is Array and (sc0[k] as Array).size() >= 2:
+				score_cal[String(k)] = [clampf(float(sc0[k][0]), -Balance.SCORE_CAL_MAX, Balance.SCORE_CAL_MAX), int(sc0[k][1])]
 	var sm0 = d.get("shog_mem", {})
 	if sm0 is Dictionary:
 		for k in sm0:
@@ -1247,6 +1264,19 @@ func _load_data(d: Dictionary) -> bool:
 	var em = d.get("exo_mats", {})
 	for m in ExoticDB.MAT_ORDER:
 		exo_mats[m] = maxi(0, int(em.get(m, 0))) if em is Dictionary else 0
+	named = {}                                           # v0.9.88: the named materials
+	var nm = d.get("named", {})
+	if nm is Dictionary:
+		for m in nm:
+			if RecipeDB.has(str(m)) and int(nm[m]) > 0:
+				named[str(m)] = int(nm[m])
+	_pre_overhaul = not d.has("named")                   # a save from before the loot overhaul
+	if _pre_overhaul:
+		# the 8-Ball builds a build's pieces when the materials are in (Follow-up Survey E2): with no part drops an
+		# order never moves without it, so an old save's switch comes on once
+		if not eightball.is_empty() and not bool(eightball.get("craft", false)):
+			eightball["craft"] = true
+		load_notes.append("v0.9.88: no part drops any more. Runs bring named materials (from each kind of mutant, from elites, from bosses) and the Workbench builds every part from them, a tier at a time. Your parts all stay, every lane can be built, and a part you scrap pays half its recipe in the new materials. The 8-Ball's CRAFT FOR THE ORDERS is on. The guide has the recipes: Starting out > Materials and recipes.")
 	ledger = _sanitize_ledger(d.get("ledger", {}))
 	# v0.8.2: contracts, Flux, feasts; one order list with recipients (older 8-Balls are converted)
 	flux = maxi(0, int(d.get("flux", 0)))
@@ -1476,6 +1506,8 @@ func _sanitize_item(raw) -> Dictionary:
 		it["great"] = gr
 	if LootRules.MARKS.has(str(raw.get("mark", ""))):      # v0.9.46: a filter rule's mark
 		it["mark"] = str(raw["mark"])
+	if RecipeDB.TROPHY.has(str(raw.get("bmark", ""))) and not p.has("keystone") and not p.has("exotic"):      # v0.9.88: a boss's mark
+		it["bmark"] = str(raw["bmark"])
 	var tp := clampi(int(raw.get("temper", 0)), 0, Balance.TEMPER_MAX)   # v0.8.2: tempering
 	if tp > 0:
 		it["temper"] = tp
@@ -1833,6 +1865,9 @@ func can_afford(cost: Dictionary) -> bool:
 		elif ExoticDB.MATERIALS.has(k):
 			if int(exo_mats.get(k, 0)) < int(cost[k]):
 				return false
+		elif RecipeDB.has(k) or RecipeDB.is_pool(k):       # v0.9.88: a named material, or any mix of a theme's
+			if named_count(k) < int(cost[k]):
+				return false
 	return true
 
 
@@ -1865,7 +1900,66 @@ func pay(cost: Dictionary, why := "other") -> bool:
 		elif ExoticDB.MATERIALS.has(k):
 			book(k, -mini(int(exo_mats.get(k, 0)), int(cost[k])), why)
 			exo_mats[k] = maxi(0, int(exo_mats.get(k, 0)) - int(cost[k]))
+		elif RecipeDB.has(k):
+			_take_named(k, int(cost[k]), why)
+		elif RecipeDB.is_pool(k):                          # any mix: from whichever of the theme's you hold most of
+			var left := int(cost[k])
+			while left > 0:
+				var best := ""
+				for pid in RecipeDB.pool_ids(k):
+					if int(named.get(pid, 0)) > int(named.get(best, 0)):
+						best = pid
+				if best == "":
+					break
+				_take_named(best, 1, why)
+				left -= 1
 	return true
+
+
+# ======================================================================= v0.9.88: named materials
+## How many of a named material the truck holds; for "tro@<theme>" / "plc@<theme>", of that theme's together.
+func named_count(id: String) -> int:
+	if RecipeDB.is_pool(id):
+		var n := 0
+		for pid in RecipeDB.pool_ids(id):
+			n += int(named.get(pid, 0))
+		return n
+	return int(named.get(id, 0))
+
+
+func add_named(id: String, n: int, src := "other") -> void:
+	if RecipeDB.has(id) and n > 0:
+		named[id] = int(named.get(id, 0)) + n
+		book(id, n, src)
+
+
+func _take_named(id: String, n: int, why: String) -> void:
+	var had := int(named.get(id, 0))
+	var take := mini(had, n)
+	if take <= 0:
+		return
+	book(id, -take, why)
+	if had - take > 0:
+		named[id] = had - take
+	else:
+		named.erase(id)
+
+
+## For the tests and the lab: this many of every named material.
+func grant_named(n: int) -> void:
+	for id in RecipeDB.all_ids():
+		named[id] = int(named.get(id, 0)) + n
+
+
+## What a cost still lacks of the named materials: {id: how many short}.
+func named_short(cost: Dictionary) -> Dictionary:
+	var out := {}
+	for k in cost:
+		if RecipeDB.has(k) or RecipeDB.is_pool(k):
+			var short := int(cost[k]) - named_count(k)
+			if short > 0:
+				out[k] = short
+	return out
 
 
 ## v0.8.0: the ledger. A positive amount is earned from `tag`, a negative one spent on it.
@@ -2294,10 +2388,167 @@ func _shape_set_piece(it: Dictionary, tier: int) -> void:
 	it["tier"] = clampi(tier, 1, TierTable.TOP)
 
 
-func craft_cost(base: String) -> Dictionary:
+## The Sprinkles and the slot's common material a part of this tier costs (what a craft was before v0.9.88).
+func _tier_cost(base: String) -> Dictionary:
 	var c := {"cash": int(round(float(ItemDB.part_def(base).get("cost", 0)) * Balance.GEAR_COST_MULT))}
 	c.merge(ItemDB.material_cost(base))
 	return Balance.tune_craft_cost(c)
+
+
+static func _add_cost(sum: Dictionary, c: Dictionary) -> void:
+	for k in c:
+		if k == "favor_fac":
+			sum[k] = c[k]
+		else:
+			sum[k] = (float(sum.get(k, 0.0)) + float(c[k])) if (c[k] is float or sum.get(k, 0) is float) else (int(sum.get(k, 0)) + int(c[k]))
+
+
+## v0.9.88, the loot overhaul: one step to `tier` of a lane part in this lane (`set_id`: of a piece of that set).
+## It asks what a part of that tier always cost (Sprinkles and the slot's common) and the step's named
+## materials: the slot's mutant material from T3, and for a set piece its home's material and, at T5, its
+## home's boss's trophy (RecipeDB).
+func step_cost(lane: String, tier: int, set_id := "") -> Dictionary:
+	var base := ItemDB.lane_part(lane, tier)
+	if not ItemDB.PARTS.has(base):
+		return {}
+	var c := _tier_cost(base)
+	var slot := String(ItemDB.part_def(base).get("slot", ""))
+	_add_cost(c, RecipeDB.set_step(set_id, slot, tier) if set_id != "" else RecipeDB.lane_step(slot, tier))
+	return c
+
+
+## Every step from `from` + 1 to `tier`: what building it fresh costs (from 0), or raising it from a tier.
+func build_cost(lane: String, tier: int, set_id := "", from := 0) -> Dictionary:
+	var out := {}
+	for t in range(from + 1, tier + 1):
+		_add_cost(out, step_cost(lane, t, set_id))
+	return out
+
+
+## What it costs to build this part: a lane part at its tier (every step from T1), a set piece at T1, a keystone.
+func craft_cost(base: String) -> Dictionary:
+	var p := ItemDB.part_def(base)
+	if p.has("keystone"):
+		return keystone_cost(String(p["keystone"]))
+	if p.has("set"):
+		return build_cost(String(p.get("lane", "")), 1, String(p["set"]))
+	var lane := String(p.get("lane", ""))
+	if lane == "" or int(p.get("tier", 0)) < 1:
+		return _tier_cost(base)                  # a starter part (T0)
+	return build_cost(lane, int(p["tier"]))
+
+
+## The named materials that went into a part as it stands (every step to its tier; a keystone's whole recipe,
+## a theme's mix shared round its four places). Scrapping gives half of them back.
+func recipe_named(it: Dictionary) -> Dictionary:
+	var out := {}
+	if it.is_empty() or is_exotic(it):
+		return out
+	var p := ItemDB.part_def(it.get("base", ""))
+	if p.has("keystone"):
+		var kc := keystone_cost(String(p["keystone"]))
+		for k in kc:
+			if RecipeDB.is_pool(k):
+				var ids: Array = RecipeDB.pool_ids(k)
+				for i in int(kc[k]):
+					var pid: String = ids[i % ids.size()]
+					out[pid] = int(out.get(pid, 0)) + 1
+			elif RecipeDB.has(k):
+				out[k] = int(out.get(k, 0)) + int(kc[k])
+		return out
+	var slot := item_slot(it)
+	var sid := item_set(it)
+	for t in range(1, item_tier(it) + 1):
+		var c: Dictionary = RecipeDB.set_step(sid, slot, t) if sid != "" else RecipeDB.lane_step(slot, t)
+		for k in c:
+			out[k] = int(out.get(k, 0)) + int(c[k])
+	return out
+
+
+# ----------------------------------------------------------------------- v0.9.88: keystones are built
+func keystone_cost(key_id: String) -> Dictionary:
+	if not ItemDB.KEYSTONES.has(key_id):
+		return {}
+	return RecipeDB.keystone_cost(key_id, String(ItemDB.KEYSTONES[key_id]["slot"]))
+
+
+func can_craft_keystone(key_id: String) -> bool:
+	return ItemDB.KEYSTONES.has(key_id) and float(ItemDB.KEYSTONES[key_id].get("weight", 1.0)) > 0.0 and can_afford(keystone_cost(key_id))
+
+
+## Builds a keystone. It rolls its quality and affixes as a crafted part does.
+func craft_keystone(key_id: String) -> Dictionary:
+	if not ItemDB.KEYSTONES.has(key_id) or not pay(keystone_cost(key_id), "crafting keystones"):
+		return {}
+	var it := roll_part("key_" + key_id, 0.0, craft_max_quality(), {}, -1.0, true)
+	stash.append(it)
+	_note("CRAFT", "keystone %s for %s" % [DebugLog.item(it), cost_text(keystone_cost(key_id))])
+	_check_milestones()
+	_commit()
+	return it
+
+
+# ----------------------------------------------------------------------- v0.9.88: a boss's mark
+## A mark goes on a lane part or a set piece, one a part (a new one replaces the old). It is the item's "bmark"
+## (the boss's place); "mark" is a loot-filter rule's tag.
+func can_boss_mark(it: Dictionary, dest := "") -> bool:
+	if it.is_empty() or is_exotic(it) or ItemDB.part_def(it.get("base", "")).has("keystone") or item_tier(it) < 1:
+		return false
+	return dest == "" or (RecipeDB.TROPHY.has(dest) and String(it.get("bmark", "")) != dest)
+
+
+func boss_mark_cost(it: Dictionary, dest: String) -> Dictionary:
+	return RecipeDB.mark_cost(dest, item_slot(it))
+
+
+func set_boss_mark(uid: int, dest: String) -> bool:
+	var it := find_item(uid)
+	if not can_boss_mark(it, dest) or part_out(uid) or not pay(boss_mark_cost(it, dest), "boss marks"):
+		return false
+	it["bmark"] = dest
+	_fix_tanks()
+	_note("REFINE", "marked with %s's -> %s" % [BossDB.boss_name(dest), DebugLog.item(it)])
+	_commit()
+	return true
+
+
+## The marks a kit counts: {boss's place: true} over the worn lane parts and set pieces (the same boss's once).
+func worn_marks() -> Dictionary:
+	var out := {}
+	for slot in ItemDB.SLOTS:
+		var it := find_item(int(equipped.get(slot, 0)))
+		if not it.is_empty() and String(it.get("bmark", "")) != "" and can_boss_mark(it):
+			out[String(it["bmark"])] = true
+	return out
+
+
+# ----------------------------------------------------------------------- v0.9.88: a greater roll is set, not found
+func greater_cost() -> Dictionary:
+	return RecipeDB.greater_cost()
+
+
+func can_set_greater(it: Dictionary, index: int) -> bool:
+	var p := ItemDB.part_def(it.get("base", ""))
+	return not it.is_empty() and index >= 0 and index < it.get("affixes", []).size() and not p.has("keystone") and not p.has("exotic") and not is_great(it, index)
+
+
+## Black Ichor sets a greater roll into one affix of a part: it goes to GREAT_MULT of its top roll. A part holds
+## one; setting another moves it (the old affix falls back to its top roll).
+func set_greater(uid: int, index: int) -> bool:
+	var it := find_item(uid)
+	if not can_set_greater(it, index) or part_out(uid) or not pay(greater_cost(), "greater rolls"):
+		return false
+	var old := String(it.get("great", ""))
+	it.erase("great")
+	for i in it["affixes"].size():
+		if String(it["affixes"][i]["id"]) == old:
+			it["affixes"][i]["value"] = snappedf(minf(float(it["affixes"][i]["value"]), affix_cap(it, i)), 0.001)
+	it["great"] = String(it["affixes"][index]["id"])
+	it["affixes"][index]["value"] = snappedf(affix_cap(it, index), 0.001)
+	_fix_tanks()
+	_note("REFINE", "greater roll set -> " + DebugLog.item(it))
+	_commit()
+	return true
 
 
 ## v0.7.7: a set blueprint's price. v0.9.26: favor with the set's home faction (Shards are gone); the
@@ -2344,12 +2595,20 @@ func craft(base: String) -> Dictionary:
 	return it
 
 
-func craft_set_piece(piece: String) -> Dictionary:
-	if not set_blueprints.has(piece) or not pay(craft_cost(piece), "crafting set pieces"):
+## v0.9.88: a set piece is built at T1 and raised a tier at a time (BUILD NEXT TIER); `tier` builds it straight
+## to that tier for every step's cost. (It came out at the bench's best tier for one price.)
+func set_piece_cost(piece: String, tier := 1) -> Dictionary:
+	var p := ItemDB.part_def(piece)
+	return build_cost(String(p.get("lane", "")), clampi(tier, 1, TierTable.TOP), String(p.get("set", "")))
+
+
+func craft_set_piece(piece: String, tier := 1) -> Dictionary:
+	tier = clampi(tier, 1, maxi(1, max_craft_tier()))
+	if not set_blueprints.has(piece) or not pay(set_piece_cost(piece, tier), "crafting set pieces"):
 		return {}
 	var q := mini(roll_craft_quality(1.0), craft_max_quality())
 	var it := make_item(piece, q, roll_affixes(q), roll_behavior(q))
-	_shape_set_piece(it, max_craft_tier())
+	_shape_set_piece(it, tier)
 	if _roll_plus(item_tier(it)):
 		it["plus"] = true
 	stash.append(it)
@@ -2465,6 +2724,17 @@ func _scrap_gains(it: Dictionary, src := "scrapping", times := 1.0) -> Dictionar
 	if lane != "" and not lane_blueprints.has(lane):
 		lane_blueprints.append(lane)
 		notify.emit("Lane blueprint learned: " + String(ItemDB.ARCHETYPES[lane]["name"]), UITheme.GOOD)
+	# v0.9.88: half of the named materials that went into it (every step to its tier)
+	var rn := recipe_named(it)
+	if not rn.is_empty():
+		var nb := {}
+		for k in rn:
+			var back_n := int(floor(float(rn[k]) * 0.5 * times))
+			if back_n > 0:
+				add_named(k, back_n, src)
+				nb[k] = back_n
+		if not nb.is_empty():
+			out["named"] = nb
 	if item_set(it) != "":
 		var s := int(round(shard_value(it) * econ_mult("shards") * times))      # v0.9.21: the Emporium
 		_gain_shards(s, src, set_faction(item_set(it)))                  # v0.9.26: favor with the set's faction
@@ -2493,6 +2763,11 @@ static func _add_gains(sum: Dictionary, got: Dictionary) -> void:
 	for m in got.get("mats", {}):
 		sm[m] = int(sm.get(m, 0)) + int(got["mats"][m])
 	sum["mats"] = sm
+	if got.has("named"):                              # v0.9.88
+		var sn: Dictionary = sum.get("named", {})
+		for m in got["named"]:
+			sn[m] = int(sn.get(m, 0)) + int(got["named"][m])
+		sum["named"] = sn
 
 
 ## v0.6.7: scraps every listed part that mass_scrap_ok allows, with one save at the end
@@ -2526,6 +2801,9 @@ func gains_text(sum: Dictionary) -> String:
 		parts.append("%d FAVOR" % int(sum["shards"]))
 	if int(sum.get("mutagen", 0)) > 0:
 		parts.append("%d CHEM" % (int(sum["mutagen"]) * Balance.MUTAGEN_CHEM))
+	var nm: Dictionary = sum.get("named", {})        # v0.9.88
+	if not nm.is_empty():
+		parts.append(cost_text(nm))
 	return ", ".join(PackedStringArray(parts)) if not parts.is_empty() else "NOTHING"
 
 
@@ -2964,7 +3242,7 @@ func kit_stronger_with(it: Dictionary) -> bool:
 	if not mine:
 		stash.erase(it)
 		_score_cache["by"].erase(int(it["uid"]))
-	return sc > 0.005
+	return sc > 0.02                             # (v0.9.86: threat levels the kit holds; it was a share of the sheet's power)
 
 
 # --- editing
@@ -3233,7 +3511,7 @@ func upgrade_quality_cost(it: Dictionary) -> Dictionary:
 ## v0.9.24: forging the half-step onto a part (Refine): a tier craft and a half, in Sprinkles and the
 ## slot's material. Not an exotic (its own rank), not a part that has it.
 func plus_cost(it: Dictionary) -> Dictionary:
-	var c := craft_cost(String(it.get("base", "")))
+	var c := _tier_cost(String(it.get("base", "")))
 	var out := {}
 	for k in c:
 		out[k] = int(ceil(float(c[k]) * 1.5))
@@ -3258,13 +3536,10 @@ func forge_plus(uid: int) -> bool:
 ## v0.9.34: FORGE UP (Refine): a part goes up one tier and keeps everything done to it (affixes, behavior,
 ## the half-step, Temper). A lane part or a set piece, up to your top craft tier; keystones and exotics
 ## stay T4. It costs FORGE_UP_COST of crafting the same lane at the new tier.
+## v0.9.88: this is BUILD NEXT TIER (the Workbench): the old part goes into the new one, and the cost is that
+## tier's step (step_cost). Refine no longer raises a tier.
 func forge_up_cost(it: Dictionary) -> Dictionary:
-	var base := ItemDB.lane_part(item_lane(it), item_tier(it) + 1)
-	var c := craft_cost(base)
-	var out := {}
-	for k in c:
-		out[k] = int(ceil(float(c[k]) * Balance.FORGE_UP_COST))
-	return out
+	return step_cost(item_lane(it), item_tier(it) + 1, item_set(it))
 
 
 func can_forge_up(it: Dictionary) -> bool:
@@ -3404,14 +3679,13 @@ func buy_or_select_armor(id: String) -> bool:
 
 
 # ======================================================================= v0.4: lanes and crafting
-## The first lane of every slot is known from the start; the rest are learned
-## by scrapping a part of that lane (decision 4: found in salvage).
+## v0.9.88 (Recipe Survey D5): every lane of every slot is known from the start, in old saves too (a lane was
+## learned by scrapping a dropped part of it, and no part drops now).
 func _starter_lanes() -> Array:
 	var out := []
 	for slot in ItemDB.SLOTS:
-		var lanes := ItemDB.lanes_for_slot(slot)
-		if not lanes.is_empty():
-			out.append(lanes[0])
+		for lane in ItemDB.lanes_for_slot(slot):
+			out.append(lane)
 	return out
 
 
@@ -3577,14 +3851,24 @@ func favor_reroll_affix(uid: int, index: int) -> bool:
 	return true
 
 
-func favor_mutate(uid: int) -> bool:
+## v0.9.88: favor pays in place of the Chemicals; the mutation chosen still asks for its mutant material.
+func favor_mutate(uid: int, behavior := "") -> bool:
 	var it := find_item(uid)
 	if it.is_empty() or part_out(uid) or not can_favor_reroll(it, true):
+		return false
+	if behavior == "":
+		var pool := {}
+		for id in mutations_for(it):
+			if can_afford(RecipeDB.mutation_cost(id)):
+				pool[id] = float(ItemDB.BEHAVIORS[id]["weight"])
+		behavior = _weighted_pick(pool)
+	if not mutations_for(it).has(behavior) or not can_afford(RecipeDB.mutation_cost(behavior)):
 		return false
 	var f := favor_reroll_faction()
 	if not _pay_favor(f, int(favor_reroll_cost(it, true)["favor"]), "favor re-rolls"):
 		return false
-	_apply_mutation(it)
+	pay(RecipeDB.mutation_cost(behavior), "refine: mutate")
+	it["behavior"] = behavior
 	_note("REFINE", "favor mutate (%s) -> %s" % [f, DebugLog.item(it)])
 	_commit()
 	return true
@@ -3662,12 +3946,27 @@ func optimize(uid: int, index: int) -> bool:
 
 
 ## Mutate: reroll the behavior (or add one at Mutated quality and up), paid with Mutagen.
-func mutate_cost(it: Dictionary) -> Dictionary:
+## v0.9.88: you choose the mutation, and it asks for its mutant material (RecipeDB.MUTATION of it) besides.
+func mutate_cost(it: Dictionary, behavior := "") -> Dictionary:
 	var c := reroll_affix_cost(it, 99)
 	c.erase("favor")
 	var t := item_tier(it)
 	c["chem"] = float(c.get("chem", 0.0)) + float((1 if t <= 2 else (2 if t == 3 else 4)) * Balance.MUTAGEN_CHEM)     # v0.9.26: Chemicals, not Mutagen
-	return _scaled(c, _escalation(it, "m"))
+	c = _scaled(c, _escalation(it, "m"))
+	if behavior != "":
+		_add_cost(c, RecipeDB.mutation_cost(behavior))
+	return c
+
+
+## The mutations a part can take: every one but the one it has.
+func mutations_for(it: Dictionary) -> Array:
+	var out := []
+	if not can_mutate(it):
+		return out
+	for id in ItemDB.BEHAVIORS:
+		if float(ItemDB.BEHAVIORS[id]["weight"]) > 0.0 and id != String(it.get("behavior", "")):
+			out.append(id)
+	return out
 
 
 ## v0.9.24: one behavior layer. Any part (T1 up) has one behavior slot, empty on drop unless a Mutated or
@@ -3678,11 +3977,21 @@ func can_mutate(it: Dictionary) -> bool:
 	return not it.is_empty() and item_tier(it) >= 1 and not ItemDB.BEHAVIORS.is_empty()
 
 
-func mutate(uid: int) -> bool:
+## v0.9.88: `behavior` is the mutation chosen. With none named (an old caller), it is drawn as before from the
+## ones whose material the truck can pay for.
+func mutate(uid: int, behavior := "") -> bool:
 	var it := find_item(uid)
-	if not can_mutate(it) or part_out(uid) or not pay(mutate_cost(it), "refine: mutate"):
+	if not can_mutate(it) or part_out(uid):
 		return false
-	_apply_mutation(it)
+	if behavior == "":
+		var pool := {}
+		for id in mutations_for(it):
+			if can_afford(mutate_cost(it, id)):
+				pool[id] = float(ItemDB.BEHAVIORS[id]["weight"])
+		behavior = _weighted_pick(pool)
+	if not mutations_for(it).has(behavior) or not pay(mutate_cost(it, behavior), "refine: mutate"):
+		return false
+	it["behavior"] = behavior
 	_bump(it, "m")
 	_note("REFINE", "mutate -> " + DebugLog.item(it))
 	_commit()
@@ -4299,6 +4608,13 @@ func cost_text(cost: Dictionary) -> String:
 		parts.append("%d FAVOR%s" % [int(cost["favor"]), (" (%s)" % String(WorldDB.FACTIONS[ff]["name"]).to_upper()) if ff != "" and WorldDB.FACTIONS.has(ff) else ""])
 	if cost.has("flux"):
 		parts.append("%d FLUX" % int(cost["flux"]))
+	for k in cost:                                   # v0.9.88: named materials, the rarest first
+		if k == RecipeDB.RARE and int(cost[k]) > 0:
+			parts.append("%d %s" % [int(cost[k]), RecipeDB.RARE_NAME.to_upper()])
+	for fam in ["tro", "plc", "mut"]:
+		for k in cost:
+			if String(k).begins_with(fam) and (RecipeDB.has(k) or RecipeDB.is_pool(k)) and int(cost[k]) > 0:
+				parts.append("%d %s" % [int(cost[k]), RecipeDB.mat_name(k).to_upper()])
 	return " + ".join(PackedStringArray(parts))
 
 
@@ -4513,6 +4829,8 @@ func compute_loadout() -> Dictionary:
 		fbeh[fid] = {}
 	var beh := {}                     # mechanics every fuel gets (part behaviors, all-fuel sets)
 	var behavior_ids := []
+	var worn_key := ""
+	var worn_exo := ""
 	var set_counts := {}
 	var flare := 0.0                  # flare-up chance from the Brawler sets' pieces
 	var t5fx := {}                    # v0.9.34: kind -> chance
@@ -4521,6 +4839,7 @@ func compute_loadout() -> Dictionary:
 	var set_power := 0.0
 	var parts := {}
 	var lanes_on := {}                # slot -> [archetype or keystone entry, item]
+	var marks_on := {}                # v0.9.88: the bosses whose marks are worn
 	for slot in ItemDB.SLOTS:
 		var it := find_item(int(equipped.get(slot, 0)))
 		parts[slot] = it
@@ -4535,6 +4854,19 @@ func compute_loadout() -> Dictionary:
 		if bid != "" and ItemDB.BEHAVIORS.has(bid):
 			EffectMechanics.merge_max(beh, ItemDB.BEHAVIORS[bid]["mechanics"])
 			behavior_ids.append(bid)
+		var pdef := ItemDB.part_def(it.get("base", ""))      # v0.9.86: the score counts the keystone and the exotic worn
+		if pdef.has("keystone"):
+			worn_key = String(pdef["keystone"])
+		elif pdef.has("exotic"):
+			worn_exo = String(it.get("base", ""))
+		else:
+			# v0.9.88: a boss's mark: the kit hits harder against its theme's pool (the same boss's counts once)
+			var mk := String(it.get("bmark", ""))
+			if mk != "" and not marks_on.has(mk) and RecipeDB.TROPHY.has(mk):
+				marks_on[mk] = true
+				var mb: Dictionary = RecipeDB.mark_bonus(mk)
+				for pool in mb:
+					g["mult_%s_pct" % pool] += float(mb[pool])
 		var sid := item_set(it)
 		if sid != "":
 			set_counts[sid] = int(set_counts.get(sid, 0)) + 1
@@ -4765,6 +5097,8 @@ func compute_loadout() -> Dictionary:
 	s["exotic_lines"] = exotic_lines
 	s["behaviors"] = beh
 	s["behavior_ids"] = behavior_ids
+	s["keystone"] = worn_key
+	s["exotic"] = worn_exo
 	s["hellmouth"] = endless
 	var p0: Dictionary = profiles[0]
 	s["peak_dps"] = s["flow"] * p0["burn"] * p0["dmg"] / Balance.TICK_INTERVAL
@@ -5894,11 +6228,21 @@ func plan_my_swap(ad: Dictionary, may_raise := true) -> Dictionary:
 			continue
 		var ok := cur.is_empty()
 		if not ok and same_piece(pick, cur):
-			ok = _copy_better(pick, cur)
+			# v0.9.86: copies at the same level (tier, the half-step, quality, temper) are told apart by the score:
+			# the one the kit holds more with (its rolls and its mutation count for what they do). When the score
+			# cannot tell them apart, the rolls; when the levels differ, the higher level, as before. (The score
+			# does not overrule a tier: on a kit short of fuel it reads a bigger line as worse.)
+			if part_level(pick) == part_level(cur):
+				var gain := part_score(pick)
+				ok = gain > Balance.SWAP_SCORE_SLACK or (gain > -Balance.SWAP_SCORE_SLACK and _copy_better(pick, cur))
+			else:
+				ok = _copy_better(pick, cur)
 		elif not ok:
 			var fits := _build_piece(cur, ad) or (not _is_keystone(cur) and not is_exotic(cur) and item_lane(cur) == String((ad.get("lanes", {}) as Dictionary).get(slot, "")))
 			ok = not fits or (_build_piece(pick, ad) and not _build_piece(cur, ad))
-			if ok and part_level(pick) < part_level(cur):
+			# v0.9.86: a piece behind in level still goes on as it is when the kit holds more with it by the score
+			# (a set piece that brings the set's next bonus, say); else it is raised to match, as before.
+			if ok and part_level(pick) < part_level(cur) and part_score(pick) <= Balance.SWAP_SCORE_SLACK:
 				ok = false
 				if may_raise:
 					var mp := match_plan(pick, part_level(cur))
@@ -6136,9 +6480,20 @@ func trim_stash(cap: int) -> int:
 		var ra := item_tier(a) * 1000 + int(a.get("quality", 0)) * 100 + temper_level(a)
 		var rb := item_tier(b) * 1000 + int(b.get("quality", 0)) * 100 + temper_level(b)
 		return ra < rb or (ra == rb and int(a["uid"]) < int(b["uid"])))
+	# v0.9.86: the weakest by the score. The ladder above (tier, quality, temper) picks who is looked at: three
+	# times as many as must go, 60 at least; of those the ones that would do the least for the kit you wear go.
+	# (Scoring every part costs a loadout sum each: half a second for a stash of 1,000.)
+	var look := cands.slice(0, mini(cands.size(), maxi(60, over * 3)))
+	var sc := {}
+	for it in look:
+		sc[int(it["uid"])] = part_score(it)
+	look.sort_custom(func(a, b):
+		var sa := float(sc[int(a["uid"])])
+		var sb := float(sc[int(b["uid"])])
+		return sa < sb or (sa == sb and int(a["uid"]) < int(b["uid"])))
 	var uids := []
-	for i in mini(over, cands.size()):
-		uids.append(int(cands[i]["uid"]))
+	for i in mini(over, look.size()):
+		uids.append(int(look[i]["uid"]))
 	if not uids.is_empty():
 		scrap_many(uids)
 	return uids.size()
@@ -6222,6 +6577,185 @@ func ad_target_slot(ad: Dictionary) -> String:
 
 ## The ad's plan, in order: [{kind, text, dest, done, farm}]. farm: a run can get it (dest set);
 ## otherwise it's something to do in the Smokehouse (build a still, craft).
+# ======================================================================= v0.9.88: a build's bill of materials
+## The named materials a build still has to pay for, to bring every part of it to the order's tier: the steps
+## its set pieces and lane parts have left (from the tier of the best one owned), its keystone if it has none,
+## the mutations it seeks that no part of it has. {id: [how many, what it is for]}; pool ids ("tro@armor") too.
+## The exotic's own material is the exotic goal's, as before.
+func ad_bill(ad: Dictionary) -> Dictionary:
+	# one answer for a build inside a memo scope (the plan, the needs and the Map each ask; with six builds and
+	# 1,000 parts the hands' work before a run went from 470 ms to 750). Any real change (_rev) works it out again.
+	if ad.is_empty():
+		return {}
+	memo_begin()
+	var key := "bill|%s|%d|%d|%d|%d" % [String(ad.get("id", "")), ad.hash(), _owner, stash.size(), _rev]
+	if not _memo.has(key):
+		_memo[key] = _ad_bill(ad)
+	var out: Dictionary = (_memo[key] as Dictionary).duplicate(true)
+	memo_end()
+	return out
+
+
+func _ad_bill(ad: Dictionary) -> Dictionary:
+	var out := {}
+	if ad.is_empty():
+		return out
+	var top := order_tier()
+	var ck := BuildAds.check(ad)
+	var kslot := BuildAds.key_slot(ad)
+	var up := BuildAds.upgrade(ad)
+	var xslot := String(up.get("slot", "")) if not up.is_empty() else ""
+	var add := func(cost: Dictionary, what: String) -> void:
+		for k in cost:
+			if RecipeDB.has(k) or RecipeDB.is_pool(k):
+				if not out.has(k):
+					out[k] = [0, what, {}]
+				out[k][0] = int(out[k][0]) + int(cost[k])
+				out[k][2][what] = true               # (every thing it is for: the Map says "and 4 more")
+	# the keystone
+	if kslot != "":
+		for l in ck["lines"]:
+			if l["kind"] == "keystone" and not bool(l["have"]):
+				add.call(keystone_cost(String(l["id"])), "the %s keystone" % String(l["name"]))
+	# the set's pieces: the slots the keystone and the exotic leave, as many as the build wears
+	var set_slot := {}                   # slot -> set id
+	for st in ck["sets"]:
+		var sid := String(st["id"])
+		if not SetDB.SETS.has(sid):
+			continue
+		var n := 0
+		for piece in SetDB.SETS[sid]["pieces"]:
+			var slot := String(ItemDB.part_def(piece).get("slot", ""))
+			if n >= int(st["need"]) or slot == kslot or slot == xslot or set_slot.has(slot):
+				continue
+			set_slot[slot] = sid
+			n += 1
+	var own_set := {}                    # slot -> the best tier of a piece of the build's set there
+	for it in stash:
+		var isid := item_set(it)
+		var islot := item_slot(it)
+		if isid != "" and String(set_slot.get(islot, "")) == isid and available_to_owner(it):
+			own_set[islot] = maxi(int(own_set.get(islot, 0)), item_tier(it))
+	for slot in ItemDB.SLOTS:
+		if slot == kslot or slot == xslot:
+			continue
+		if set_slot.has(slot):
+			var sid2 := String(set_slot[slot])
+			for t in range(int(own_set.get(slot, 0)) + 1, top + 1):
+				add.call(RecipeDB.set_step(sid2, slot, t), "the %s %s" % [BuildAds.set_title(sid2), String(ItemDB.SLOT_NAMES[slot]).to_lower()])
+		else:
+			for l in ck["lines"]:
+				if l["kind"] == "lane" and String(l["slot"]) == slot:
+					for t in range(int(l["tier"]) + 1, top + 1):
+						add.call(RecipeDB.lane_step(slot, t), "the %s %s" % [String(l["name"]), String(ItemDB.SLOT_NAMES[slot]).to_lower()])
+	# the mutations it seeks
+	for m in ck["muts"]:
+		if not bool(m["have"]):
+			add.call(RecipeDB.mutation_cost(String(m["id"])), String(m["name"]))
+	return out
+
+
+## How fast a kind of material comes, for telling which is scarcest: per five threat levels.
+const NEED_RATE := {"trophy": 1.0, "place": 3.0, "mutant": 1.8, "rare": 0.25}
+
+
+## What a build still lacks, the scarcest first: [{id, name, need, have, short, places, for, runs}].
+## `have` is what the truck holds toward it (a theme's mix counts what the single needs leave over); `runs` is
+## the shortfall over how fast that kind comes; `places` where it drops (a mutant's: where its kind is favoured).
+func ad_needs(ad: Dictionary) -> Array:
+	if ad.is_empty():
+		return []
+	memo_begin()
+	var key := "needs|%s|%d|%d|%d|%d|%d" % [String(ad.get("id", "")), ad.hash(), _owner, stash.size(), _rev, named.hash()]
+	if not _memo.has(key):
+		_memo[key] = _ad_needs(ad)
+	var out: Array = (_memo[key] as Array).duplicate(true)
+	memo_end()
+	return out
+
+
+func _ad_needs(ad: Dictionary) -> Array:
+	var bill := ad_bill(ad)
+	var left := named.duplicate()
+	var out := []
+	# single materials first, then a theme's mix from what they leave
+	for pass_i in 2:
+		for k in bill:
+			if RecipeDB.is_pool(k) != (pass_i == 1):
+				continue
+			var need := int(bill[k][0])
+			var have := 0
+			if pass_i == 0:
+				have = mini(need, int(left.get(k, 0)))
+				left[k] = int(left.get(k, 0)) - have
+			else:
+				for pid in RecipeDB.pool_ids(k):
+					var take := mini(need - have, int(left.get(pid, 0)))
+					left[pid] = int(left.get(pid, 0)) - take
+					have += take
+			if need - have <= 0:
+				continue
+			var fam := RecipeDB.family(k)
+			out.append({"id": k, "name": RecipeDB.mat_name(k), "need": need, "have": have, "short": need - have, "places": RecipeDB.places(k),
+				"for": String(bill[k][1]) + ((" and %d more" % ((bill[k][2] as Dictionary).size() - 1)) if (bill[k][2] as Dictionary).size() > 1 else ""),
+				"runs": float(need - have) / float(NEED_RATE.get(fam, 1.0))})
+	out.sort_custom(func(a, b): return float(a["runs"]) > float(b["runs"]))
+	return out
+
+
+## What one cost still lacks of the named materials, the scarcest first: [{id, name, need, have, short, places}]
+## (as ad_needs, for a single recipe: a keystone built by hand).
+func cost_needs(cost: Dictionary) -> Array:
+	var out := []
+	for k in cost:
+		if not (RecipeDB.has(k) or RecipeDB.is_pool(k)):
+			continue
+		var need := int(cost[k])
+		var have := mini(need, named_count(k))
+		if need - have <= 0:
+			continue
+		out.append({"id": k, "name": RecipeDB.mat_name(k), "need": need, "have": have, "short": need - have, "places": RecipeDB.places(k),
+			"runs": float(need - have) / float(NEED_RATE.get(RecipeDB.family(k), 1.0))})
+	out.sort_custom(func(a, b): return float(a["runs"]) > float(b["runs"]))
+	return out
+
+
+## Where to go for a material a build lacks: an open place it drops at, the build's home first.
+func need_dest(need: Dictionary, home: String) -> String:
+	var places: Array = need.get("places", [])
+	if places.has(home) and dest_unlocked(home):
+		return home
+	for d in places:
+		if dest_unlocked(String(d)):
+			return String(d)
+	if places.is_empty() or RecipeDB.family(String(need.get("id", ""))) == "mutant":
+		return home if dest_unlocked(home) else destination      # (it drops anywhere; a mutant's only drops more where its kind is favoured)
+	return ""                                # (it drops only where the truck cannot go yet)
+
+
+## Every named material every build on the 8-Ball's list lacks, by place: {dest: [{id, name, short, for, build}]}.
+## A material that drops anywhere is listed under "" .
+func needs_by_place() -> Dictionary:
+	var out := {}
+	var seen := {}
+	for g in goal_list("eb"):
+		if goal_kind(g) != "gear":
+			continue
+		var ad := BuildAds.get_ad(String(g.get("ad", "")))
+		if ad.is_empty():
+			continue
+		for n in ad_needs(ad):
+			var key := "%s|%s" % [String(ad.get("id", "")), String(n["id"])]
+			if seen.has(key):
+				continue
+			seen[key] = true
+			var places: Array = n["places"] if not (n["places"] as Array).is_empty() else [""]
+			for d in places:
+				if not out.has(d):
+					out[d] = []
+				out[d].append({"id": n["id"], "name": n["name"], "short": n["short"], "for": n["for"], "build": String(ad.get("product", ad.get("id", "")))})
+	return out
+
 func ad_plan(ad: Dictionary) -> Array:
 	var out := []
 	var home: String = ad["dest"]
@@ -6247,14 +6781,22 @@ func ad_plan(ad: Dictionary) -> Array:
 				"dest": bd, "done": false, "farm": bd != "", "fuel": f})
 		else:
 			out.append({"kind": "fuel", "text": "BUILD A %s STILL (PRODUCTION)" % fname, "dest": "", "done": false, "farm": false, "fuel": f})
-	# the set (v0.8.8: a custom build may have none; v0.9.2: or two)
+	# v0.9.88: the named materials it still lacks, the scarcest first: these are what a run is for
+	for nd in ad_needs(ad):
+		var ndest := need_dest(nd, home)
+		var where := BuildAds.dest_name(ndest) if ndest != "" else RecipeDB.source(String(nd["id"]))
+		out.append({"kind": "material", "text": "%d %s FOR %s (%s)" % [int(nd["short"]), String(nd["name"]).to_upper(), String(nd["for"]).to_upper(), where.to_upper()],
+			"dest": ndest if ndest != "" else String((nd["places"] as Array)[0] if not (nd["places"] as Array).is_empty() else home), "done": false, "farm": true,
+			"mat": String(nd["id"]), "short": int(nd["short"]), "for": String(nd["for"])})
+	# the set (v0.8.8: a custom build may have none; v0.9.2: or two). v0.9.88: its pieces are built, not found.
 	var ck := BuildAds.check(ad)
 	for st in ck["sets"]:
-		var sd := String(SetDB.SETS.get(st["id"], {}).get("dest", ""))
+		var sd := RecipeDB.set_home(String(st["id"]))
 		if sd == "":
-			sd = home                       # a rare set drops anywhere
-		out.append({"kind": "set", "text": "%d OF %d %s PIECES (THEY DROP MOST AT %s)" % [int(st["have"]), int(st["need"]), String(st["name"]).to_upper(), BuildAds.dest_name(sd)],
-			"dest": sd, "done": int(st["have"]) >= int(st["need"]), "farm": true})
+			sd = home
+		out.append({"kind": "set", "text": "%d OF %d %s PIECES (BUILT WITH %s, FROM %s)" % [int(st["have"]), int(st["need"]), String(st["name"]).to_upper(),
+			RecipeDB.mat_name(RecipeDB.place_id(sd)).to_upper(), BuildAds.dest_name(sd).to_upper()],
+			"dest": sd, "done": int(st["have"]) >= int(st["need"]), "farm": false})
 	# lanes at the order's tier (v0.9.32: T5 from best threat 24; T5 is crafted, never dropped)
 	var top := order_tier()
 	var missing := []
@@ -6268,9 +6810,8 @@ func ad_plan(ad: Dictionary) -> Array:
 				if int(l["tier"]) < Balance.TOP_DROP_TIER or not lane_blueprints.has(String(l.get("id", ""))):
 					below_drop = true
 	var tgt := ad_target_slot(ad)
-	out.append({"kind": "lanes", "text": "LANE PARTS AT T%d: %d OF %d%s%s" % [top, lanes - missing.size(), lanes,
-		(" (FEATURING %s)" % ItemDB.SLOT_NAMES[tgt]) if tgt != "" else "", " (CRAFTED AT THE WORKBENCH)" if top > Balance.TOP_DROP_TIER else ""],
-		"dest": home, "done": missing.is_empty(), "farm": top <= Balance.TOP_DROP_TIER or below_drop, "missing": missing})
+	out.append({"kind": "lanes", "text": "PARTS AT T%d: %d OF %d (BUILT AT THE WORKBENCH)" % [top, lanes - missing.size(), lanes],
+		"dest": home, "done": missing.is_empty(), "farm": false, "missing": missing})
 	if ad_has_wants(ad):                                     # v0.9.47: the rolls the order asks for
 		out.append(_wants_step(ad, home))
 	# the keystone
@@ -6280,8 +6821,8 @@ func ad_plan(ad: Dictionary) -> Array:
 		for l in ck["lines"]:
 			if l["kind"] == "keystone":
 				have = bool(l["have"])
-		out.append({"kind": "keystone", "text": "%s KEYSTONE (DROPS ANYWHERE FROM THREAT %d)" % [BuildAds.keystone_name(kid), int(ItemDB.KEYSTONES[kid]["min_threat"])],
-			"dest": home, "done": have, "farm": true})
+		out.append({"kind": "keystone", "text": "%s KEYSTONE (BUILT: %s)" % [BuildAds.keystone_name(kid), cost_text(keystone_cost(kid))],
+			"dest": home, "done": have, "farm": false})
 	# the exotic upgrade
 	var up := BuildAds.upgrade(ad)
 	if not up.is_empty():
@@ -6332,7 +6873,9 @@ func ad_next_step(ad: Dictionary) -> Dictionary:
 				locked.append(BuildAds.dest_name(d))
 				locked_ids.append(d)
 			continue
-		return {"dest": d, "why": String(st["text"]).to_lower(), "step": i, "locked": locked, "sub": _step_sub_goal(st)}
+		# v0.9.88: a scarcer material waits at a place that is not open: opening it is the order's job first
+		var open_first := {"kind": "unlock", "dest": String(locked_ids[0])} if not locked_ids.is_empty() else {}
+		return {"dest": d, "why": String(st["text"]).to_lower(), "step": i, "locked": locked, "sub": _step_sub_goal(st), "open": open_first}
 	var home: String = ad["dest"] if dest_unlocked(ad["dest"]) else destination
 	# v0.9.84: with nothing left to farm, what is left is bought (it said "better rolls at <the build's home>")
 	var why := "everything it can farm is in: what it still asks for is bought"
@@ -6498,10 +7041,27 @@ func _power_with(eq: Dictionary, tk: Array) -> float:
 	return p
 
 
-## v0.9.24 (the deep dive's C9): what wearing this part instead of the one in its slot does to the kit's
-## power, as a share (+0.12 = 12% more). 0 for the worn part and for anything that isn't a gun part. The
-## number the hands already use (kit_power), worked out once per part per change.
-var _score_cache := {"rev": -1, "base": 0.0, "by": {}}
+## v0.9.86, the score: the threat the kit you wear holds at a place (the one picked on the Map by default).
+## One number for the whole kit: the sheet's power and what the sheet cannot see (ScoreFit), put on the scale
+## the Shoggoth's marks are on.
+func kit_holds(dest := "") -> float:
+	return holds_for(compute_loadout(), dest)
+
+
+func holds_for(lo: Dictionary, dest := "") -> float:
+	return hold_for_power(kit_power(lo), dest if dest != "" else destination, true)
+
+
+## The kit's score with these parts and tanks worn (nothing is changed).
+func _holds_with(eq: Dictionary, tk: Array) -> float:
+	return hold_for_power(_power_with(eq, tk), destination, true)
+
+
+## What wearing this part instead of the one in its slot does to the threat the kit holds: +0.4 is four tenths
+## of a threat level more. 0 for the worn part and for anything that isn't a gun part. Worked out once per part
+## per change. (v0.9.24 to v0.9.85: a share of the sheet's power, +12%, which could not see a set, a keystone, an
+## exotic or a mutation.)
+var _score_cache := {"rev": -1, "dest": "", "base": 0.0, "by": {}}
 
 
 func part_score(it: Dictionary) -> float:
@@ -6513,26 +7073,32 @@ func part_score(it: Dictionary) -> float:
 	var uid := int(it["uid"])
 	if int(equipped.get(slot, 0)) == uid:
 		return 0.0
-	if int(_score_cache["rev"]) != _rev:
-		_score_cache = {"rev": _rev, "base": kit_power(compute_loadout()), "by": {}}
+	if int(_score_cache["rev"]) != _rev or String(_score_cache["dest"]) != destination:
+		_score_cache = {"rev": _rev, "dest": destination, "base": kit_holds(), "by": {}}
 	var by: Dictionary = _score_cache["by"]
 	if by.has(uid):
 		return float(by[uid])
 	var eq := equipped.duplicate()
 	eq[slot] = uid
-	var base := float(_score_cache["base"])
-	var sc := 0.0 if base <= 0.0 else _power_with(eq, tanks) / base - 1.0
+	var sc := _holds_with(eq, tanks) - float(_score_cache["base"])
 	by[uid] = sc
 	return sc
 
 
-## "+12%" / "-5%" / "" (the worn part, or no change).
+## "+0.4" / "-1.2" / "" (the worn part, or no change you would see).
 func part_score_text(it: Dictionary) -> String:
 	var sc := part_score(it)
-	var pct := int(round(sc * 100.0))
-	if pct == 0:
+	if absf(sc) < 0.05:
 		return ""
-	return "%+d%%" % pct
+	return "%+.1f" % sc
+
+
+## The header's line for the kit: what it should hold at the place picked, and what the Shoggoth has seen it do.
+func kit_holds_text(dest := "") -> String:
+	var d := dest if dest != "" else destination
+	var lo := compute_loadout()
+	var flown := shog_hold(lo, d)
+	return "%.1f%s" % [holds_for(lo, d), (" (flown here: lasted to %.1f)" % flown) if flown >= 0.0 else " (not flown here yet)"]
 
 
 ## Each set's count worn (slots only).
@@ -6841,59 +7407,14 @@ func equip_best(for_id := 0, ad: Dictionary = {}) -> Dictionary:
 	# v0.9.81: with no build named it is MY BUILD (the picker of v0.9.63 is gone); with none marked, the most power
 	if ad.is_empty():
 		ad = my_build()
-	var mode := ""
 	var plan := plan_for_ad(ad) if not ad.is_empty() else plan_best_power()
 	var on := _apply_plan(plan, "equip best" + (" for " + String(ad["product"]) if not ad.is_empty() else ""))
-	if mode == "place":                              # the fuels that suit the place too
-		auto_fuels(destination)
 	return {"on": on, "before": float(plan["before"]), "after": kit_power(compute_loadout()), "ad": ad.get("product", ""),
 		"held": held_warning(ad, 0)}
 
 
-## v0.9.63: the picker's choices, [[id, label], ...]: the three rules, every Showroom build shown now or on
-## order, and every saved loadout. The current choice is always among them.
-func equip_modes() -> Array:
-	var out := [["order", "THE 8-BALL'S ORDER (ELSE MOST POWER)"], ["power", "MOST POWER"],
-		["place", "BEST FOR %s" % String(WorldDB.DESTINATIONS.get(destination, {}).get("name", "THE PLACE")).to_upper()]]
-	var seen := {}
-	var ids: Array = showroom.duplicate()
-	for o in goals():
-		if goal_kind(o) == "gear" and int(o.get("for", 0)) == 0:
-			ids.append(String(o.get("ad", "")))
-	if equip_mode.begins_with("build:"):
-		ids.append(equip_mode.trim_prefix("build:"))
-	for id in ids:
-		var ad := BuildAds.get_ad(String(id))
-		if ad.is_empty() or seen.has(id):
-			continue
-		seen[id] = true
-		out.append(["build:" + String(id), "BUILD: " + String(ad["product"]).to_upper()])
-	for l in loadouts:
-		out.append(["loadout:" + str(l.get("name", "")), "LOADOUT: " + str(l.get("name", "")).to_upper()])
-	return out
-
-
-## Pick what EQUIP BEST puts on. It is the one setting: a build picked here becomes the build the 8-Ball
-## dresses you for (WEAR) when it is on the 8-Ball's list, and any other choice clears that mark.
-func set_equip_mode(id: String) -> void:
-	equip_mode = id
-	if not eightball.is_empty():
-		var ad_id := id.trim_prefix("build:") if id.begins_with("build:") else ""
-		var listed := false
-		for o in goals():
-			if goal_kind(o) == "gear" and int(o.get("for", 0)) == 0 and String(o.get("ad", "")) == ad_id:
-				listed = true
-		eightball["wear"] = ad_id if listed else ""
-		eightball["auto_equip"] = false
-	_note("EQUIP", "equip best: " + equip_mode_text())
-	_commit()
-
-
-func equip_mode_text() -> String:
-	for m in equip_modes():
-		if String(m[0]) == equip_mode:
-			return String(m[1])
-	return "MOST POWER"
+## (v0.9.86: the EQUIP BEST picker's rules are gone: MOST POWER and BEST FOR THE PLACE went with the score, the
+## picker itself in v0.9.81. EQUIP BEST puts on MY BUILD, or with none marked the kit that holds the most.)
 
 
 ## v0.7.12: whether a part belongs in an ad's box: its keystone, its exotic upgrade, a piece of its
@@ -7215,26 +7736,26 @@ func eightball_craft_plan(ad: Dictionary) -> Array:
 			out.append({"kind": "set", "id": piece, "label": "%s (%s)" % [ItemDB.part_def(piece).get("name", piece), String(st["name"])]})
 			taken[slot] = true
 			have += 1
-	# 1a. v0.9.32: the build's set pieces you own only below the order's tier (a T5 order: T5 is never
-	# dropped, so the hands craft the piece again at the top), when you have its blueprint
-	var queued := {}
-	for st0 in out:
-		queued[String(st0["id"])] = true
-	for st in ck["sets"]:
-		var sid := String(st["id"])
-		if not SetDB.SETS.has(sid):
+	# 1a. v0.9.88: the build's set pieces and lane parts you own below the order's tier are RAISED a tier at a time
+	# (BUILD NEXT TIER: the part goes into the new one). They were crafted again at the top (v0.9.32), when a
+	# craft came out at the top tier for one price.
+	var raise_seen := {}
+	for it in stash:
+		if not available_to_owner(it) or part_out(int(it["uid"])) or not can_forge_up(it) or item_tier(it) >= top:
 			continue
-		var best_t := {}
-		for it in stash:
-			if item_set(it) == sid and available_to_owner(it):
-				var b := String(it.get("base", ""))
-				best_t[b] = maxi(int(best_t.get(b, 0)), item_tier(it))
-		for piece in best_t:
-			var pslot := String(ItemDB.part_def(piece).get("slot", ""))
-			if int(best_t[piece]) >= top or queued.has(piece) or pslot == kslot or not set_blueprints.has(piece):
-				continue
-			out.append({"kind": "set", "id": piece, "label": "%s T%d (%s)" % [ItemDB.part_def(piece).get("name", piece), top, String(st["name"])]})
-			queued[piece] = true
+		var rslot := item_slot(it)
+		var rsid := item_set(it)
+		var wanted := false
+		if rsid != "":
+			wanted = BuildAds.set_need(ad, rsid) > 0 and rslot != kslot
+		else:
+			wanted = String(ad["lanes"].get(rslot, "")) == item_lane(it) and ad_wants(it, ad, false)
+		if not wanted:
+			continue
+		# the best copy for its slot only: one part a slot is raised
+		var key := "%s:%s" % [rslot, rsid if rsid != "" else item_lane(it)]
+		if not raise_seen.has(key) or part_level(it) > part_level(raise_seen[key]):
+			raise_seen[key] = it
 	# 1b. the sets' pieces on the wrong lane, re-forged into the build's lane for their slot
 	# v0.9.84: only a piece that would be the best copy on that lane for its slot. Every copy that dropped was
 	# re-forged: in the v0.9.81 logs a Tuned T4 Meltdown Housing went to the lane beside a Malevolent +10 T5 one.
@@ -7257,14 +7778,19 @@ func eightball_craft_plan(ad: Dictionary) -> Array:
 		var it: Dictionary = off_lane[slot2]
 		if part_level(it) > int(on_lane.get(slot2, -1)):
 			out.append({"kind": "reforge", "id": int(it["uid"]), "lane": String(ad["lanes"][slot2]), "label": "%s INTO %s" % [item_name(it), BuildAds.lane_name(String(ad["lanes"][slot2]))]})
-	# 2. lane parts below the top tier
+	# 2. lane parts the build has none of (v0.9.88: built at T1; one it has is raised above, not built again)
 	for l in ck["lines"]:
-		if l["kind"] != "lane" or int(l["tier"]) >= top:
+		if l["kind"] != "lane" or int(l["tier"]) >= 1:
 			continue
 		var lane := String(l["id"])
-		if not can_craft_lane(lane, top):
+		if not can_craft_lane(lane, 1):
 			continue
-		out.append({"kind": "lane", "id": lane, "label": "%s T%d" % [BuildAds.lane_name(lane), top]})
+		out.append({"kind": "lane", "id": lane, "label": "%s T1" % BuildAds.lane_name(lane)})
+	# 2a. v0.9.88: the keystone, built (it only dropped)
+	if kslot != "":
+		for l in ck["lines"]:
+			if l["kind"] == "keystone" and not bool(l["have"]):
+				out.append({"kind": "key", "id": String(l["id"]), "label": "%s KEYSTONE" % String(l["name"]).to_upper()})
 	# 3. the exotic upgrade
 	var up := BuildAds.upgrade(ad)
 	if not up.is_empty():
@@ -7294,6 +7820,10 @@ func eightball_craft_plan(ad: Dictionary) -> Array:
 		if not best.is_empty():
 			used_uids[int(best["uid"])] = true
 			out.append({"kind": "mutate", "id": int(best["uid"]), "beh": String(m["id"]), "label": "%s, GIVEN %s" % [item_name(best), String(m["name"]).to_upper()]})
+	# 5. v0.9.88: last, what it has is raised a tier (building what is missing comes first)
+	for key in raise_seen:
+		var rit: Dictionary = raise_seen[key]
+		out.append({"kind": "raise", "id": int(rit["uid"]), "label": "%s TO T%d" % [item_name(rit), item_tier(rit) + 1]})
 	return out
 
 
@@ -7372,18 +7902,32 @@ func _eightball_craft_pass(ad: Dictionary, floor_cash: int, made: Array, cap := 
 				if _eb_affords(craft_cost(piece), floor_cash):
 					it = craft_set_piece(piece)
 			"lane":
-				var base := ItemDB.lane_part(String(step["id"]), order_tier())
+				var base := ItemDB.lane_part(String(step["id"]), 1)
 				if _eb_affords(craft_cost(base), floor_cash):
-					it = craft_lane(String(step["id"]), order_tier())
+					it = craft_lane(String(step["id"]), 1)
+			"raise":                                     # v0.9.88: BUILD NEXT TIER, a tier a go
+				var up_it := find_item(int(step["id"]))
+				if up_it.is_empty() or not can_forge_up(up_it) or not _eb_affords(forge_up_cost(up_it), floor_cash) or not forge_up(int(step["id"])):
+					continue
+				if not is_locked(up_it):
+					_eb_lock(up_it)
+				made.append("%s raised to T%d" % [item_name(up_it), item_tier(up_it)])
+				if not goal.is_empty() and cash0 > cash:
+					goal["cash_spent"] = int(goal.get("cash_spent", 0)) + int(cash0 - cash)
+				continue
+			"key":
+				if _eb_affords(keystone_cost(String(step["id"])), floor_cash):
+					it = craft_keystone(String(step["id"]))
 			"exotic":
 				var xid := String(step["id"])
 				if not exotic_blueprints.has(xid) and craft_kind_on("bp"):
 					buy_exotic_blueprint(xid)
 				if exotic_blueprints.has(xid) and _eb_affords(exotic_cost(xid), floor_cash):
 					it = craft_exotic(xid)
-			"mutate":                                    # v0.9.2: one reroll a go (it may miss)
+			"mutate":                                    # v0.9.88: the mutation it seeks, named (it was a reroll that might miss)
 				var mit := find_item(int(step["id"]))
-				if mit.is_empty() or not _eb_affords(mutate_cost(mit), floor_cash) or not mutate(int(step["id"])):
+				var want_b := String(step.get("beh", ""))
+				if mit.is_empty() or not _eb_affords(mutate_cost(mit, want_b), floor_cash) or not mutate(int(step["id"]), want_b):
 					continue
 				if not is_locked(mit):
 					_eb_lock(mit)
@@ -7641,6 +8185,8 @@ func sauce_coming() -> int:
 func chef_status() -> String:
 	if chef.is_empty():
 		return ""
+	if chef_pile_full():
+		return "WAITING FOR THE SMOKER (AN HOUR'S MEAT IS SAUCED)"
 	if raw_count() > 0 and not sauces.is_empty():
 		return "SAUCING"
 	if raw_count() <= sauce_coming():
@@ -7744,8 +8290,18 @@ func _chef_work(t: float) -> void:
 		hold_cuts = _chef_contracts(t)
 	# v0.9.11: it brews for whoever the truck sells to (its own parking spot), unless it doesn't park
 	var fac := Market.faction_of_dest(parked) if chef_parks() else target_faction()
+	# v0.9.88 (Balance Survey C2): with more sauced meat waiting than the smoker gets through in an hour, the chef
+	# neither sauces nor brews. The pots made about six times what the smoker could smoke, so the pile only grew
+	# (263,000 cuts on a long career). Raw meat past its own keep still goes down the hatch, as before.
+	var full := chef_pile_full()
+	if full and not bool(chef.get("pile_told", false)):
+		chef["pile_told"] = true
+		journal("CHEF", "stopped saucing: %d sauced cuts are waiting and the smoker gets through %d an hour" % [sauced_count(), smoker_hour()])
+	elif not full and chef.has("pile_told"):
+		chef.erase("pile_told")
+		journal("CHEF", "saucing again: the pile is under an hour's smoking")
 	var guard := 0
-	while _raw_free(hold_cuts) > 0 and not sauces.is_empty() and guard < 50:
+	while not full and _raw_free(hold_cuts) > 0 and not sauces.is_empty() and guard < 50:
 		guard += 1
 		var best := 0
 		var best_v := -1.0
@@ -7759,7 +8315,7 @@ func _chef_work(t: float) -> void:
 		if n <= 0:
 			break
 	guard = 0
-	while pots.size() < pot_count() and _raw_free(hold_cuts) > sauce_coming() and guard < 8:
+	while not full and pots.size() < pot_count() and _raw_free(hold_cuts) > sauce_coming() and guard < 8:
 		guard += 1
 		var b := chef_best_brew(fac, t)
 		if b.is_empty() or not _brew_at(b["recipe"], b["ings"], b["dials"], t):
@@ -7786,6 +8342,16 @@ func _chef_work(t: float) -> void:
 # ----------------------------------------------------------------------- v0.9.11: a more careful chef
 func chef_parks() -> bool:
 	return not chef.is_empty() and bool(chef.get("parks", true))
+
+
+## v0.9.88: the cuts the smoker gets through in an hour parked (a load every smoker_idle_time() seconds), and
+## whether more than that is sauced and waiting: the chef stops saucing and brewing while it is.
+func smoker_hour() -> int:
+	return int(float(smoker_capacity()) * 3600.0 / maxf(1.0, smoker_idle_time()))
+
+
+func chef_pile_full() -> bool:
+	return not chef.is_empty() and sauced_count() > smoker_hour()
 
 
 ## v0.9.18: the surplus always goes to the Shoggoth (its switch is gone, with the chef's other small ones).
@@ -8741,10 +9307,11 @@ func _bank_run(result: Dictionary) -> void:
 		if not bool(result.get("gauntlet", false)) and run_boosts_text() != "":
 			result["boosts"] = run_boosts_text()
 			meat_m *= 1.0 + Balance.CAT_BOOST_MEAT * int(run_boosts["meat"])
-			var sv: Array = result.get("salvage", [])
-			for i in int(run_boosts["salvage"]):
-				sv.append(random_salvage(maxf(1.0, float(threat)), 0.0, dest))
-			result["salvage"] = sv
+			if int(run_boosts["salvage"]) > 0:              # v0.9.88: a MATERIAL boost: more of the place's material
+				var nb: Dictionary = result.get("named", {})
+				var pid := RecipeDB.place_id(dest)
+				nb[pid] = int(nb.get(pid, 0)) + int(run_boosts["salvage"]) * Balance.CAT_BOOST_PLACE
+				result["named"] = nb
 			run_boosts = {"meat": 0, "salvage": 0}
 		for key in raw:
 			var e: Array = raw[key]
@@ -8828,6 +9395,14 @@ func _bank_run(result: Dictionary) -> void:
 			add_exo_mat(xm, xn, "runs")
 			exo_banked[xm] = xn
 	result["exo_banked"] = exo_banked
+	var named_gain: Dictionary = result.get("named", {})        # v0.9.88: named materials, banked like the exotic ones
+	var named_banked := {}
+	for nm_id in named_gain:
+		var nn := int(floor(int(named_gain[nm_id]) * (1.0 - lost_share) * drop_m))
+		if nn > 0:
+			add_named(str(nm_id), nn, "runs")
+			named_banked[str(nm_id)] = nn
+	result["named_banked"] = named_banked
 	var fx := int(floor(mini(Balance.CAP_FLUX * int(result.get("bosses", 1)), int(result.get("flux", 0))) * (1.0 - lost_share)))     # v0.9.18: a boss's Flux; v0.9.21: the Emporium's, under the cap
 	if fx > 0:
 		_gain_flux(fx, "bosses", Market.faction_of_dest(dest))               # v0.9.26: favor with the map's faction
@@ -9116,7 +9691,11 @@ static func _pay_name(pay: Array) -> String:
 		"shards": return "FAVOR"
 		"exomat": return "EXOTIC MATERIAL"
 		"part": return "A PART"
-		"boost": return "MEAT BOOST" if String(o.get("boost", "")) == "meat" else "SALVAGE BOOST"
+		"mutant": return RecipeDB.mat_name(RecipeDB.mutant_id(String(o.get("type", "skitter")))).to_upper()
+		"place": return "A PLACE'S MATERIAL"
+		"trophy": return "A TROPHY"
+		"ichor": return "BLACK ICHOR"
+		"boost": return "MEAT BOOST" if String(o.get("boost", "")) == "meat" else "MATERIAL BOOST"
 		"choice": return "PICK OF THREE"
 	return "?"
 
@@ -9139,6 +9718,9 @@ static func _pay_color(pay: Array) -> Color:
 		"favor", "shards": return UITheme.ACCENT
 		"exomat": return Color("ffb347")
 		"part": return Color("9fd0ff")
+		"mutant": return RecipeDB.color(RecipeDB.mutant_id(String((pay[2] as Dictionary).get("type", "skitter"))))
+		"place": return Color("9fd0ff")
+		"trophy", "ichor": return Color("ffd060")
 		"boost": return UITheme.GOOD
 		"choice": return Color("ff5a2a")
 	return Color("e08aa5")
@@ -9188,8 +9770,21 @@ func run_boosts_text() -> String:
 	if int(run_boosts["meat"]) > 0:
 		bits.append("+%d%% meat value" % int(round(int(run_boosts["meat"]) * Balance.CAT_BOOST_MEAT * 100.0)))
 	if int(run_boosts["salvage"]) > 0:
-		bits.append("+%d part%s" % [int(run_boosts["salvage"]), "" if int(run_boosts["salvage"]) == 1 else "s"])
+		bits.append("+%d of the place's material" % (int(run_boosts["salvage"]) * Balance.CAT_BOOST_PLACE))
 	return ", ".join(PackedStringArray(bits))
+
+
+## v0.9.88: the place a stray's gift is about: the one set on the Map.
+func cat_place() -> String:
+	return destination if WorldDB.DESTINATIONS.has(destination) else String(WorldDB.DEST_ORDER[0])
+
+
+## A stray's named materials: `id`, about `base` + best threat / `per_threat` of them, times the coat's and
+## the hand's multipliers. Returns the reward's fields.
+func _cat_named(id: String, base: float, per_threat: float, x: float) -> Dictionary:
+	var n := _cat_count(base, per_threat, x)
+	add_named(id, n, "cats")
+	return {"kind": "named", "id": id, "amount": n, "text": "+%d %s" % [n, RecipeDB.mat_name(id)]}
 
 
 ## A part from a cat: salvage rolled at your best threat (Malevolent when asked), through the loot
@@ -9246,8 +9841,17 @@ func _cat_pay(pay: Array, mult: float, pick := "") -> Dictionary:
 			var xn := maxi(1, int(round((rng.randi_range(Balance.CAT_EXO_MIN, Balance.CAT_EXO_MAX) + float(stats["best_threat"]) / 15.0) * x)))
 			add_exo_mat(xm, xn, "cats")
 			return {"kind": "exomat", "id": xm, "amount": xn, "text": "+%d %s" % [xn, ExoticDB.MATERIALS[xm]["name"]]}
-		"part":
-			return _cat_part(false)
+		"part":                                  # (v0.9.88: no coat pays one; a table that still says so pays the place's material)
+			return _cat_named(RecipeDB.place_id(cat_place()), 1.0, 30.0, x)
+		"mutant":
+			return _cat_named(RecipeDB.mutant_id(String(o.get("type", "skitter"))), 2.0, 10.0, x)
+		"place":
+			return _cat_named(RecipeDB.place_id(cat_place()), 1.0, 30.0, x)
+		"trophy":
+			return _cat_named(RecipeDB.trophy_id(cat_place()), 1.0, 60.0, x)
+		"ichor":
+			add_named(RecipeDB.RARE, 1, "cats")
+			return {"kind": "named", "id": RecipeDB.RARE, "amount": 1, "text": "+1 %s" % RecipeDB.mat_name(RecipeDB.RARE)}
 		"boost":
 			var b := String(o.get("boost", "meat"))
 			var got := 0
@@ -9258,28 +9862,21 @@ func _cat_pay(pay: Array, mult: float, pick := "") -> Dictionary:
 				var r := _cat_pay(["cash", 1, {"x": 2.0}], mult)
 				r["text"] = String(r["text"]) + " (boosts are full)"
 				return r
-			return {"kind": "boost", "id": b, "amount": got, "text": ("NEXT RUN: +%d%% meat value" % int(round(Balance.CAT_BOOST_MEAT * 100.0 * got))) if b == "meat" else "NEXT RUN: +%d part%s" % [got, "" if got == 1 else "s"]}
+			return {"kind": "boost", "id": b, "amount": got, "text": ("NEXT RUN: +%d%% meat value" % int(round(Balance.CAT_BOOST_MEAT * 100.0 * got))) if b == "meat" else "NEXT RUN: +%d of the place's material" % (got * Balance.CAT_BOOST_PLACE)}
 		"choice":
 			if not pick in WorldDB.CAT_CHOICES:
-				pick = "keystone" if cat_keystone_left() else "exopile"
-			if pick == "keystone" and not cat_keystone_left():
-				pick = "exopile"
+				pick = "trophies"
 			match pick:
-				"keystone":
-					var kt := maxi(int(stats["best_threat"]), 15)
-					var it := random_keystone(kt, true)
-					if it.is_empty():
-						var missing := ItemDB.KEYSTONES.keys().filter(func(k): return not owned_keystones().has(k))
-						var any: String = missing[rng.randi_range(0, missing.size() - 1)]
-						it = roll_part("key_" + any, kt * Balance.SALVAGE_QUALITY_PER_THREAT + 2.0, salvage_max_quality(kt))
-						it["found"] = true
-					stash.append(it)
-					notify.emit("A Cinder cat brought a keystone: %s! It's in your stash." % item_name(it), Color("ff5a2a"))
-					return {"kind": "keystone", "id": String(it["base"]), "amount": 1, "uid": int(it["uid"]), "text": "Keystone: %s!" % item_name(it)}
-				"malevolent":
-					var r := _cat_part(true)
-					notify.emit("A Cinder cat brought a Malevolent part: %s. It's in your stash." % String(r["text"]), Color("ff5a2a"))
-					return r
+				"trophies":                          # v0.9.88: five of the trophy of the place set on the Map
+					var tid := RecipeDB.trophy_id(cat_place())
+					var tn := WorldDB.CAT_CHOICE_TROPHIES * maxi(1, int(round(mult / Balance.CAT_GOLD_MULT / Balance.CAT_HAND)) if mult >= Balance.CAT_GOLD_MULT else 1)
+					add_named(tid, tn, "cats")
+					notify.emit("A Cinder cat brought %d %s." % [tn, RecipeDB.mat_name(tid)], Color("ff5a2a"))
+					return {"kind": "named", "id": tid, "amount": tn, "text": "+%d %s" % [tn, RecipeDB.mat_name(tid)]}
+				"ichor":
+					add_named(RecipeDB.RARE, 1, "cats")
+					notify.emit("A Cinder cat brought a %s." % RecipeDB.mat_name(RecipeDB.RARE), Color("ff5a2a"))
+					return {"kind": "named", "id": RecipeDB.RARE, "amount": 1, "text": "+1 %s" % RecipeDB.mat_name(RecipeDB.RARE)}
 				_:
 					var xm: String = ExoticDB.MAT_ORDER[rng.randi_range(0, ExoticDB.MAT_ORDER.size() - 1)]
 					var xn := maxi(6, int(round((6.0 + float(stats["best_threat"]) / 3.0) * mult)))
@@ -9652,7 +10249,7 @@ func kit_factors(lo: Dictionary) -> Dictionary:
 	var dps := maxf(0.0, float(lo.get("peak_dps", 0.0)))
 	var tk: Array = lo.get("tanks", [])
 	if tk.is_empty() or dps <= 0.0:
-		return {"power": 0.0, "dps": 0.0, "duty": 0.0, "fuel": 0.0, "mix": 0.0, "reach": 0.0}
+		return {"power": 0.0, "sheet": 0.0, "fx": 1.0, "dps": 0.0, "duty": 0.0, "fuel": 0.0, "mix": 0.0, "reach": 0.0}
 	var flow := maxf(1.0, float(lo["flow"]))
 	var p0: Dictionary = tk[0]
 	# fire time: seconds of fire to overheat against the seconds to cool back down
@@ -9678,9 +10275,13 @@ func kit_factors(lo: Dictionary) -> Dictionary:
 		mix += best / e0 / 3.0
 	mix = clampf(mix, 0.05, 5.0)
 	var reach := clampf(float(lo.get("range", Balance.CREW_REACH_REF)) / Balance.CREW_REACH_REF, 0.2, 3.0)
-	var power := dps * pow(duty, Balance.CREW_EXP_DUTY) * pow(fuel, Balance.CREW_EXP_FUEL) \
+	var sheet := dps * pow(duty, Balance.CREW_EXP_DUTY) * pow(fuel, Balance.CREW_EXP_FUEL) \
 		* pow(mix, Balance.CREW_EXP_MIX) * pow(reach, Balance.CREW_EXP_REACH)
-	return {"power": power, "dps": dps, "duty": duty, "fuel": fuel, "mix": mix, "reach": reach}
+	# v0.9.86 (the score): the sheet's numbers cannot see a set's mechanics, a keystone, an exotic or a mutation.
+	# What each is worth was measured in the lab on finished builds (ScoreFit) and counts here as a multiplier,
+	# so everything that judges a kit by its power judges the whole kit. "sheet" is the old figure.
+	var fx := exp(ScoreFit.fx(lo))
+	return {"power": sheet * fx, "sheet": sheet, "fx": fx, "dps": dps, "duty": duty, "fuel": fuel, "mix": mix, "reach": reach}
 
 
 func kit_power(lo: Dictionary) -> float:
@@ -9702,7 +10303,20 @@ func hold_for_power(power: float, dest: String, with_dial := false) -> float:
 		return 0.0
 	# v0.7.7: the BALANCE menu's toughness and density count as less power
 	power /= Balance.toughness()         # (fitted at toughness 1; v0.9.13: the density doesn't count, the lab measured half density at +0.2 levels)
-	var target := Balance.CREW_HOLD_SLOPE * log(power) + Balance.CREW_HOLD_ICPT
+	# v0.9.86: the line is the one it always was (v0.7.0, on plain kits that stop under threat 20: a starter gun, 6.4).
+	# What changed is the power: a set's mechanics, the keystone, the exotic and the mutations count in it now
+	# (ScoreFit, fitted on finished kits flown deep), where the sheet alone read a kit that reaches 45 as 21.6.
+	var died := _threat_at(ScoreFit.SLOPE * log(power) + ScoreFit.ICPT, dest, with_dial)     # where the lab's pig dies
+	if died <= 0.0:
+		return 0.0
+	# Deep, the Shoggoth is forced home well under that (a boss it cannot stop: ScoreFit.UNDER, measured on finished
+	# kits). Bosses start at threat 20, so the gap opens from SCORE_UNDER_FROM to SCORE_UNDER_FULL; under that, nothing.
+	var under := ScoreFit.UNDER * clampf((died - Balance.SCORE_UNDER_FROM) / (Balance.SCORE_UNDER_FULL - Balance.SCORE_UNDER_FROM), 0.0, 1.0)
+	return maxf(0.0, died - under + score_offset(dest))          # (and this truck's own marks move it)
+
+
+## The threat at which a place's mutants are this tough (log), 0 to 120.
+func _threat_at(target: float, dest: String, with_dial := false) -> float:
 	if target <= 0.0:
 		return 0.0
 	var lo := 0.0
@@ -9716,6 +10330,36 @@ func hold_for_power(power: float, dest: String, with_dial := false) -> float:
 		else:
 			hi = mid
 	return lo
+
+
+## v0.9.86: what this truck's marks have added to the lab's figure at a place (levels). A place with no mark of its
+## own takes the others' middle, each counted for up to three runs.
+func score_offset(dest: String) -> float:
+	if score_cal.has(dest):
+		return float(score_cal[dest][0])
+	var sum := 0.0
+	var n := 0
+	for d in score_cal:
+		var k := mini(3, int(score_cal[d][1]))
+		sum += float(score_cal[d][0]) * k
+		n += k
+	return sum / n if n > 0 else 0.0
+
+
+## A mark the Shoggoth was forced to (the build stops here) against what the lab's figure said: the place's offset
+## goes a third of the way to the difference (all the way the first time).
+func _score_learn(lo: Dictionary, dest: String, mark: float) -> void:
+	if not WorldDB.DESTINATIONS.has(dest) or not lo.has("flow") or not lo.has("heat_cap") or not lo.has("tanks"):
+		return                                   # (not a whole loadout: nothing to compare the mark with)
+	var lab := hold_for_power(kit_power(lo), dest, true) - score_offset(dest)
+	if lab <= 0.0:
+		return
+	var diff := clampf(mark - lab, -Balance.SCORE_CAL_MAX, Balance.SCORE_CAL_MAX)
+	if score_cal.has(dest):
+		score_cal[dest] = [lerpf(float(score_cal[dest][0]), diff, Balance.SCORE_CAL_STEP), int(score_cal[dest][1]) + 1]
+	else:
+		score_cal[dest] = [diff, 1]
+	_score_cache["rev"] = -1
 
 
 ## v0.9.29 (F1): a cat's hold is the Crew Training level, its trait and the map (no kit).
@@ -9768,7 +10412,19 @@ func crew_expect(coat: String, dest: String, threat: int, kills: int, trait_id :
 	var taper := gear_taper(tf)
 	var crate := minf(Balance.SALVAGE_CHANCE_MAX, Balance.SALVAGE_DROP_CHANCE + Balance.SALVAGE_CHANCE_PER_THREAT * tf) * taper / share * (1.0 + float(trd.get("crates", 0.0)) + float(perk.get("crates", 0.0)))
 	return {"cuts": int(round(kills * ((1.0 - elite) * meat + elite * 2.0))),
-			"crates": kills * ((1.0 - elite) * crate + elite * minf(1.0, taper))}
+			"crates": (kills * ((1.0 - elite) * crate + elite * minf(1.0, taper))) if Balance.PART_DROPS > 0 else 0.0}
+
+
+## v0.9.88: the named materials a trip of `hours` brings (RecipeDB.CAT_*_HOUR, the coat's knack, the trait, and
+## the depth: twice from threat 30, three times from 40): {place, mutant, trophy} as expected counts.
+func crew_named_rates(coat: String, threat: int, hours: float, trait_id := "") -> Dictionary:
+	var perk: Dictionary = WorldDB.CREW_PERKS.get(coat, {})
+	var trd: Dictionary = WorldDB.CREW_TRAITS.get(trait_id, {})
+	var depth := float(RecipeDB.depth_mult(threat))
+	var more := float(trd.get("named", 0.0))
+	return {"place": hours * RecipeDB.CAT_PLACE_HOUR * (1.0 + float(perk.get("place", 0.0)) + more) * depth,
+			"mutant": hours * RecipeDB.CAT_MUTANT_HOUR * (1.0 + float(perk.get("mutants", 0.0)) + more) * depth,
+			"trophy": hours * float(perk.get("trophy", 0.0)) * depth}
 
 
 ## The deepest a cat may be sent: as deep as you've been yourself.
@@ -9839,7 +10495,7 @@ func _resolve_trip(e: Dictionary, at: float) -> void:
 	var ok := r.randf() < float(tr["odds"])
 	var share := frac if ok else frac * r.randf_range(Balance.CREW_FAIL_HAUL_MIN, Balance.CREW_FAIL_HAUL_MAX)
 	var n := int(round(int(tr["kills"]) * share))
-	var haul := crew_haul(String(e["coat"]), String(tr["dest"]), int(tr["threat"]), n, r, String(e.get("trait", "")))
+	var haul := crew_haul(String(e["coat"]), String(tr["dest"]), int(tr["threat"]), n, r, String(e.get("trait", "")), float(tr["minutes"]) / 60.0 * share)
 	var rep := _bank_crew_haul(haul, int(tr["threat"]))
 	# v0.7.7: the faction whose turf the cat fought on hears of it
 	var trip_fac := Market.faction_of_dest(String(tr["dest"]))
@@ -9867,7 +10523,9 @@ func _resolve_trip(e: Dictionary, at: float) -> void:
 ## The loot of `kills` kills at a destination and threat, rolled like a run's drops (no heat
 ## dial, no mutators), with the cat's coat perk. Salvage is made here (the loot filter is
 ## applied when it's banked).
-func crew_haul(coat: String, dest_id: String, threat: int, kills: int, r: RandomNumberGenerator, trait_id := "") -> Dictionary:
+## v0.9.88: a cat brings no parts. `hours` out (the share of the trip done) pay named materials: the place's and
+## its mutants', and the Cinder cat's trophies (crew_named_rates). No Black Ichor: a cat fights no boss.
+func crew_haul(coat: String, dest_id: String, threat: int, kills: int, r: RandomNumberGenerator, trait_id := "", hours := 0.0) -> Dictionary:
 	var dest: Dictionary = WorldDB.DESTINATIONS[dest_id]
 	var perk: Dictionary = WorldDB.CREW_PERKS.get(coat, {})
 	var trd: Dictionary = WorldDB.CREW_TRAITS.get(trait_id, {})        # v0.9.29: the cat's trait
@@ -9932,7 +10590,9 @@ func crew_haul(coat: String, dest_id: String, threat: int, kills: int, r: Random
 				if ing == "":
 					ing = ing_w.keys()[-1]
 			out["ingredients"][ing] = int(out["ingredients"].get(ing, 0)) + 1
-		# salvage, set pieces and keystones, as in a run
+		if Balance.PART_DROPS <= 0:
+			continue
+		# salvage, set pieces and keystones, as in a run (the old rules: Balance.PART_DROPS)
 		var it := {}
 		var elite_drop := elite and (taper >= 1.0 or r.randf() < taper)
 		var crate := elite_drop or r.randf() < crate_chance
@@ -9950,6 +10610,21 @@ func crew_haul(coat: String, dest_id: String, threat: int, kills: int, r: Random
 				it = random_salvage(tf, 0.0, dest_id)
 		if not it.is_empty():
 			out["salvage"].append(it)
+	var named := {}
+	if hours > 0.0:
+		var rates := crew_named_rates(coat, threat, hours, trait_id)
+		var counts := {}
+		for k in rates:                              # a fraction is a chance of one more
+			var v := float(rates[k])
+			counts[k] = int(floor(v)) + (1 if r.randf() < v - floorf(v) else 0)
+		if int(counts["place"]) > 0:
+			named[RecipeDB.place_id(dest_id)] = int(counts["place"])
+		for i in int(counts["mutant"]):
+			var mid := RecipeDB.mutant_id(EnemyDB.pick(tf, r, dest["roster"]))
+			named[mid] = int(named.get(mid, 0)) + 1
+		if int(counts["trophy"]) > 0:
+			named[RecipeDB.trophy_id(dest_id)] = int(counts["trophy"])
+	out["named"] = named
 	return out
 
 
@@ -9981,6 +10656,12 @@ func _bank_crew_haul(haul: Dictionary, threat: int) -> Dictionary:
 	for xm in haul.get("exo", {}):                               # v0.7.8
 		add_exo_mat(xm, int(haul["exo"][xm]), "crew trips")
 	rep["exo"] = (haul.get("exo", {}) as Dictionary).duplicate()
+	rep["named"] = {}                                            # v0.9.88: named materials
+	for nid in haul.get("named", {}):
+		var nn := int(haul["named"][nid])
+		if nn > 0 and RecipeDB.has(String(nid)):
+			add_named(String(nid), nn, "crew trips")
+			rep["named"][String(nid)] = nn
 	var scrapped := {"n": 0, "mats": {}, "mat_total": 0, "shards": 0, "mutagen": 0}
 	var kept_items := []                                         # v0.8.1: what the orders want
 	_remember_loot(haul["salvage"], "crew")
@@ -10025,6 +10706,10 @@ func crew_report_text(rep: Dictionary) -> String:
 		loot.append(t2)
 	if int(rep.get("mutagen", 0)) > 0:
 		loot.append("%d Mutagen" % int(rep["mutagen"]))
+	var named: Dictionary = rep.get("named", {})                 # v0.9.88
+	for nid in RecipeDB.all_ids():
+		if int(named.get(nid, 0)) > 0:
+			loot.append("%d %s" % [int(named[nid]), RecipeDB.mat_name(nid)])
 	if loot.is_empty():
 		return bits[0]
 	return bits[0] + ": " + ", ".join(PackedStringArray(loot))
@@ -10038,6 +10723,11 @@ func crew_report_brief(rep: Dictionary) -> String:
 	var kept: Array = rep.get("kept", [])
 	if not kept.is_empty():
 		bits.append("%d part%s" % [kept.size(), "" if kept.size() == 1 else "s"])
+	var named_n := 0                                             # v0.9.88
+	for nid in rep.get("named", {}):
+		named_n += int(rep["named"][nid])
+	if named_n > 0:
+		bits.append("%d material%s" % [named_n, "" if named_n == 1 else "s"])
 	if int(rep.get("mutagen", 0)) > 0:
 		bits.append("%d Mutagen" % int(rep["mutagen"]))
 	return ", ".join(PackedStringArray(bits))
@@ -10273,6 +10963,7 @@ func shog_held(lo: Dictionary, dest: String, threat: float, forced: bool, died :
 	if was < 0.0:
 		if forced:
 			e["hold"][dest] = mark
+			_score_learn(lo, dest, mark)
 		return                                    # (a first run that left on its own says nothing of where the build stops)
 	if not forced:
 		e["hold"][dest] = maxf(was, mark)
@@ -10280,6 +10971,8 @@ func shog_held(lo: Dictionary, dest: String, threat: float, forced: bool, died :
 		e["hold"][dest] = mark
 	else:
 		e["hold"][dest] = lerpf(was, mark, 0.5)
+	if forced:
+		_score_learn(lo, dest, float(e["hold"][dest]))
 
 
 ## The threat this build lasts to there, as the Shoggoth remembers it (-1: it has not been forced home there yet).
@@ -10289,7 +10982,7 @@ func shog_hold(lo: Dictionary, dest: String) -> float:
 
 
 ## v0.9.76: where an 8-Ball run starts so that it lasts: Balance.EB_HOLD_SECS of threat under where the build stops.
-## A build with no mark there yet starts at what the sheet says the kit holds, and the first run sets the mark.
+## A build with no mark there yet starts that far under what the score says the kit holds, and the first run sets the mark.
 ## v0.9.77: or that far under the mark of the build it flew there last, if that is lower. The sheet runs low for a
 ## finished build, but not for a young one: a part crafted between runs made a new build, and the next run started
 ## at the dial's top again (two of a session's deaths).
@@ -10298,7 +10991,9 @@ func eb_hold_start(lo: Dictionary, dest: String) -> int:
 	var h := shog_hold(lo, dest)
 	if h >= 0.0:
 		return maxi(0, int(floor(h - back)))
-	var at := maxi(0, int(floor(hold_for_power(kit_power(lo), dest, true))))
+	# v0.9.86: the score is on the marks' scale now (it read a kit that reaches 45 as 21.6 before, which was its own
+	# margin), so a build with no mark starts as far under it as a marked one starts under its mark
+	var at := maxi(0, int(floor(hold_for_power(kit_power(lo), dest, true) - back)))
 	var last := shog_hold_last(dest)
 	return at if last < 0.0 else mini(at, maxi(0, int(floor(last - back))))
 
@@ -12205,9 +12900,9 @@ func _other_order_keeps(it: Dictionary, ad: Dictionary) -> bool:
 
 
 ## B10: a switch for each kind of work the 8-Ball does for an order (all on at first).
-const CRAFT_KINDS := ["set", "bp", "lane", "reforge", "mutate", "exotic", "temper"]
-const CRAFT_KIND_NAMES := {"set": "CRAFT SET PIECES", "bp": "BUY BLUEPRINTS", "lane": "CRAFT LANE PARTS", "reforge": "RE-FORGE LANES",
-	"mutate": "ROLL BEHAVIORS", "exotic": "CRAFT THE EXOTIC", "temper": "TEMPER TO THE ORDER'S LEVEL"}
+const CRAFT_KINDS := ["set", "bp", "lane", "key", "raise", "reforge", "mutate", "exotic", "temper"]
+const CRAFT_KIND_NAMES := {"set": "BUILD SET PIECES", "bp": "BUY BLUEPRINTS", "lane": "BUILD LANE PARTS", "key": "BUILD THE KEYSTONE", "raise": "BUILD THE NEXT TIER", "reforge": "RE-FORGE LANES",
+	"mutate": "SET MUTATIONS", "exotic": "BUILD THE EXOTIC", "temper": "TEMPER TO THE ORDER'S LEVEL"}
 
 
 func craft_kind_on(kind: String) -> bool:
@@ -13589,6 +14284,26 @@ func _goal_plan(g: Dictionary, depth := 0, for_crew := false) -> Dictionary:
 				return _then(goal_plan({"kind": "unlock", "dest": fd}, depth + 1, for_crew), "to farm " + String(WorldDB.DESTINATIONS[fd]["name"]))
 			return {"dest": fd, "why": "farming it, as told", "leaf": g, "start": "farm"}
 		"hunt", "key":
+			# v0.9.88: no part drops. A keystone is built: the instruction farms what its recipe lacks, the scarcest
+			# first, and the hands build it when the materials are in. A part hunt has nothing to hunt.
+			if Balance.PART_DROPS <= 0:
+				if goal_kind(g) == "hunt":
+					return {"blocked": "no part drops any more (v0.9.88): parts are built at the Workbench, so there is nothing to hunt. Take this instruction off."}
+				var kid := String(g["key"])
+				var kname := String(ItemDB.KEYSTONES[kid]["name"])
+				if can_craft_keystone(kid):
+					return {"act": "key_craft", "key": kid, "why": "build the %s keystone" % kname}
+				var kneeds := cost_needs(keystone_cost(kid))
+				if kneeds.is_empty():
+					return {"blocked": "the %s keystone needs %s" % [kname, cost_text(keystone_cost(kid))]}
+				for kn in kneeds:
+					var kd := need_dest(kn, destination)
+					if kd != "":
+						return {"dest": kd, "why": "%d %s for the %s keystone" % [int(kn["short"]), String(kn["name"]), kname], "leaf": g, "start": "farm"}
+				var locked: Array = kneeds[0]["places"]
+				if not locked.is_empty():
+					return _then(goal_plan({"kind": "unlock", "dest": String(locked[0])}, depth + 1, for_crew), "for the %s keystone" % kname)
+				return {"blocked": "nowhere open drops what the %s keystone needs" % kname}
 			var hd := String(g.get("dest", ""))
 			if hd == "" or not dest_unlocked(hd):
 				hd = _deepest_dest()
@@ -14102,6 +14817,11 @@ func _goal_act(p: Dictionary) -> String:
 		"expand":
 			if _eb_affords(expansion_cost(), _eb_floor()) and expand():
 				return "opened two still plots (%s)" % p["why"]
+		"key_craft":                                    # v0.9.88: a keystone is built
+			if can_craft_keystone(String(p["key"])):
+				var kit := craft_keystone(String(p["key"]))
+				if not kit.is_empty():
+					return "built %s" % item_name(kit)
 		"build_still":
 			var i := _free_plot()
 			if i >= 0 and _eb_affords(build_still_cost(String(p["fuel"])), _eb_floor()) and build_still(i, String(p["fuel"])):
@@ -14270,7 +14990,7 @@ func run_start_held(dest: String) -> String:
 	var last := shog_hold_last(dest)
 	if last >= 0.0 and int(floor(last - Balance.EB_HOLD_SECS / Balance.THREAT_INTERVAL)) < int(floor(hold_for_power(kit_power(lo), dest, true))):
 		return "a build the Shoggoth has not flown here: the last one lasted to about threat %d" % int(floor(last))
-	return "a build the Shoggoth has not flown here: the sheet's estimate"
+	return "a build the Shoggoth has not flown here: starting under what the score says it holds"
 
 
 ## Where the Shoggoth starts the truck: the truck setting (AUTO: what the kit holds minus 2), lowered
@@ -14496,7 +15216,7 @@ func _apply_goal_set(g: Dictionary, dest: String) -> void:
 			_eb_start = clampi(top - _eb_adj, 0, top)
 		"comfort":
 			_eb_hold = false
-			_eb_start = clampi(int(floor(hold_for_power(kit_power(compute_loadout()), dest, true))) - 2 - _eb_adj, 0, top)
+			_eb_start = clampi(int(floor(hold_for_power(kit_power(compute_loadout()), dest, true) - Balance.EB_HOLD_SECS / Balance.THREAT_INTERVAL)) - _eb_adj, 0, top)
 		"":
 			pass
 		_:
@@ -14608,7 +15328,7 @@ func goal_when_blocked(g: Dictionary) -> String:
 			if goals().any(func(o): return _goal_key(o) == str(c["v"])):
 				return _when_text(c)
 			continue
-		var have := float(cash) if k == "cash" else (float(stash.size()) if k == "stash" else (kit_power(compute_loadout()) if k == "power" else float(mats.get(k.substr(4), 0.0))))
+		var have := float(cash) if k == "cash" else (float(stash.size()) if k == "stash" else (float(kit_factors(compute_loadout())["sheet"]) if k == "power" else float(mats.get(k.substr(4), 0.0))))
 		if (str(c["op"]) == "<" and not have < float(c["v"])) or (str(c["op"]) == ">" and not have > float(c["v"])):
 			return _when_text(c)
 	return ""

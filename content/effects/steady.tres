@@ -8,5 +8,5 @@ id = "steady"
 label = "Steady Aim"
 kind = "behavior"
 min_quality = 3
-description = "After 2 s without firing, your next unit lands 12 stacks"
-deadeye_pause = 12
+description = "After 2 s without firing, your next unit lands 36 stacks"
+deadeye_pause = 36

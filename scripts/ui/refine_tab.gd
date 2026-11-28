@@ -320,6 +320,7 @@ func _refresh_details() -> void:
 		wb.refine_quality(_part, it)
 		_part.sep()
 		wb.refine_mutate(_part, it)
+		wb.refine_mark(_part, it)            # v0.9.88: a boss's mark
 		wb.refine_temper(_part, it)          # v0.8.2
 		wb.refine_reforge(_part, it)
 		_affixes.header("Affixes", UITheme.ACCENT, "icon_shards", "%d on this part" % (it.get("affixes", []) as Array).size())

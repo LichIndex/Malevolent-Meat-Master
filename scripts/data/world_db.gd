@@ -31,7 +31,7 @@ const DESTINATIONS := {
 		"desc": "Home turf. Balanced mutants, a neutral market that pays a flat 0.9x."},
 	"rust_flats": {
 		"name": "Rust Flats", "short": "RUST FLATS", "faction": "rust", "theme": "armor", "unlock": {"threat": 3},
-		"growth": {"health": 1.12, "armor": 1.28, "shield": 1.10},
+		"growth": {"health": 1.12, "armor": 1.29, "shield": 1.11},
 		"roster": {"scrapper": 2.0}, "mats": {"scrap": 2.0, "bits": 0.7, "chem": 0.7},
 		"ingredients": {"rad_pepper": 1, "rust_salt": 1, "glow_honey": 3, "sludge_molasses": 3, "bone_marrow": 3, "mushroom_mash": 3},
 		"map_pos": Vector2(120, 150), "tint": "ffcfa8",
@@ -45,7 +45,7 @@ const DESTINATIONS := {
 		"desc": "Glow Cult turf. Shields everywhere; bring Ion Gel."},
 	"sewer_delta": {
 		"name": "Sewer Delta", "short": "SEWER DELTA", "faction": "sewer", "theme": "health", "unlock": {"rep": ["rust", 1]},
-		"growth": {"health": 1.20, "armor": 1.12, "shield": 1.10},
+		"growth": {"health": 1.24, "armor": 1.14, "shield": 1.13},
 		"roster": {"hulk": 1.8, "skitter": 1.5}, "mats": {"scrap": 0.7, "bits": 2.0, "chem": 0.7},
 		"ingredients": {"bone_marrow": 1, "mushroom_mash": 1, "rad_pepper": 3, "rust_salt": 3, "glow_honey": 3, "sludge_molasses": 3},
 		"map_pos": Vector2(460, 460), "tint": "b8c4ff",
@@ -75,21 +75,21 @@ const DESTINATIONS := {
 		"desc": "Mallrat Gangs turf. A gutted mall; behemoths nest in the fry pits."},
 	"scrap_mountain": {
 		"name": "Scrap Mountain", "short": "SCRAP MOUNTAIN", "faction": "tinkers", "theme": "armor", "unlock": {"rep": ["rust", 2]},
-		"growth": {"health": 1.12, "armor": 1.28, "shield": 1.10},
+		"growth": {"health": 1.12, "armor": 1.29, "shield": 1.11},
 		"roster": {"scrapper": 1.6, "skitter": 1.6}, "mats": {"scrap": 2.0, "bits": 0.7, "chem": 0.7},
 		"ingredients": {"rad_pepper": 1, "rust_salt": 1, "glow_honey": 3, "sludge_molasses": 3, "bone_marrow": 3, "mushroom_mash": 3},
 		"map_pos": Vector2(90, 70), "tint": "e0d4c4",
 		"desc": "Tin Monks turf. A peak of crushed cars; platehides and creepers climb it in swarms."},
 	"tank_graveyard": {
 		"name": "Tank Graveyard", "short": "TANK GRAVEYARD", "faction": "ironsides", "theme": "armor", "unlock": {"rep": ["tinkers", 1]},
-		"growth": {"health": 1.12, "armor": 1.28, "shield": 1.10},
+		"growth": {"health": 1.12, "armor": 1.29, "shield": 1.11},
 		"roster": {"scrapper": 1.5, "hulk": 1.6}, "mats": {"scrap": 2.0, "bits": 0.7, "chem": 0.7},
 		"ingredients": {"rad_pepper": 1, "rust_salt": 1, "glow_honey": 3, "sludge_molasses": 3, "bone_marrow": 3, "mushroom_mash": 3},
 		"map_pos": Vector2(270, 120), "tint": "c8d0dc",
 		"desc": "Ironsides turf. Rusted tanks in rows; behemoths wear the turrets."},
 	"smelter_pits": {
 		"name": "Smelter Pits", "short": "SMELTER PITS", "faction": "slaggers", "theme": "armor", "unlock": {"rep": ["ironsides", 1]},
-		"growth": {"health": 1.12, "armor": 1.28, "shield": 1.10},
+		"growth": {"health": 1.12, "armor": 1.29, "shield": 1.11},
 		"roster": {"scrapper": 1.8, "glowbag": 1.4}, "mats": {"scrap": 2.0, "bits": 0.7, "chem": 0.7},
 		"ingredients": {"rad_pepper": 1, "rust_salt": 1, "glow_honey": 3, "sludge_molasses": 3, "bone_marrow": 3, "mushroom_mash": 3},
 		"map_pos": Vector2(200, 220), "tint": "ffb890",
@@ -117,21 +117,21 @@ const DESTINATIONS := {
 		"desc": "Storm Callers turf. Lightning rods to the horizon; shielded behemoths walk through the strikes."},
 	"flesh_farms": {
 		"name": "The Flesh Farms", "short": "FLESH FARMS", "faction": "ranchers", "theme": "health", "unlock": {"rep": ["sewer", 1]},
-		"growth": {"health": 1.20, "armor": 1.12, "shield": 1.10},
+		"growth": {"health": 1.24, "armor": 1.14, "shield": 1.13},
 		"roster": {"hulk": 1.6, "shambler": 1.6}, "mats": {"scrap": 0.7, "bits": 2.0, "chem": 0.7},
 		"ingredients": {"bone_marrow": 1, "mushroom_mash": 1, "rad_pepper": 3, "rust_salt": 3, "glow_honey": 3, "sludge_molasses": 3},
 		"map_pos": Vector2(540, 370), "tint": "ffc0b8",
 		"desc": "Meat Ranchers turf. Pens of mutant cattle that got loose; the behemoths are the bulls."},
 	"fungal_bog": {
 		"name": "Fungal Bog", "short": "FUNGAL BOG", "faction": "spores", "theme": "health", "unlock": {"rep": ["ranchers", 1]},
-		"growth": {"health": 1.20, "armor": 1.12, "shield": 1.10},
+		"growth": {"health": 1.24, "armor": 1.14, "shield": 1.13},
 		"roster": {"shambler": 1.8, "glowbag": 1.3}, "mats": {"scrap": 0.7, "bits": 2.0, "chem": 0.7},
 		"ingredients": {"bone_marrow": 1, "mushroom_mash": 1, "rad_pepper": 3, "rust_salt": 3, "glow_honey": 3, "sludge_molasses": 3},
 		"map_pos": Vector2(395, 405), "tint": "d8e0a8",
 		"desc": "Spore Mothers turf. Knee-deep mushrooms; drudges sprout from the mud."},
 	"bloat_marsh": {
 		"name": "Bloat Marsh", "short": "BLOAT MARSH", "faction": "gluttons", "theme": "health", "unlock": {"rep": ["spores", 1]},
-		"growth": {"health": 1.20, "armor": 1.12, "shield": 1.10},
+		"growth": {"health": 1.24, "armor": 1.14, "shield": 1.13},
 		"roster": {"hulk": 2.0, "scrapper": 1.3}, "mats": {"scrap": 0.7, "bits": 2.0, "chem": 0.7},
 		"ingredients": {"bone_marrow": 1, "mushroom_mash": 1, "rad_pepper": 3, "rust_salt": 3, "glow_honey": 3, "sludge_molasses": 3},
 		"map_pos": Vector2(520, 520), "tint": "c8e090",
@@ -469,38 +469,42 @@ static func band_cost(id: String, level: int) -> Dictionary:
 
 ## v0.9.50: every coat has a small table of what it pays, drawn from by weight:
 ##   pays: [[kind, weight, {…}]] with kinds cash, mat (mat, x), ingredient, rare_ingredient, favor, shards,
-##   exomat, part, boost (boost: meat | salvage) and choice (the rarest cat: you pick one of three).
+##   exomat, boost (boost: meat | salvage) and choice (the rarest cat: you pick one of three).
+## v0.9.88: no cat brings a part. New kinds: mutant (type: whose material), place (the material of the place
+## set on the Map), trophy (that place's) and ichor. A salvage boost is now a MATERIAL boost.
 ## "rare" coats grow likelier with your best threat (Balance.CAT_RARE_*). The ids are the old coats', so
 ## saves, hired cats and the crew's knacks carry over; the names are the new art's.
 const CATS := {
 	"long":     {"name": "Persian cat", "weight": 26.0, "group": "long", "art": "cat_long",
-		"pays": [["cash", 80, {}], ["boost", 20, {"boost": "meat"}]]},
+		"pays": [["cash", 70, {}], ["boost", 15, {"boost": "meat"}], ["mutant", 15, {"type": "shambler"}]]},
 	"short":    {"name": "Tabby cat", "weight": 16.0, "group": "short", "art": "cat_short",
-		"pays": [["mat", 70, {"mat": "scrap"}], ["cash", 30, {}]]},
+		"pays": [["mat", 55, {"mat": "scrap"}], ["mutant", 30, {"type": "scrapper"}], ["cash", 15, {}]]},
 	"glow":     {"name": "Moss cat", "weight": 14.0, "group": "short", "art": "cat_glow",
-		"pays": [["mat", 70, {"mat": "chem"}], ["ingredient", 30, {}]]},
+		"pays": [["mat", 55, {"mat": "chem"}], ["mutant", 30, {"type": "glowbag"}], ["ingredient", 15, {}]]},
 	"mutant":   {"name": "Six-eyed cat", "weight": 14.0, "group": "short", "art": "cat_mutant",
-		"pays": [["mat", 70, {"mat": "bits"}], ["mat", 30, {"mat": "scrap"}]]},
+		"pays": [["mat", 55, {"mat": "bits"}], ["mutant", 30, {"type": "skitter"}], ["mat", 15, {"mat": "scrap"}]]},
 	"hairless": {"name": "Sphynx cat", "weight": 14.0, "group": "odd", "art": "cat_hairless",
-		"pays": [["ingredient", 70, {}], ["rare_ingredient", 30, {}]]},
+		"pays": [["ingredient", 55, {}], ["rare_ingredient", 25, {}], ["mutant", 20, {"type": "hulk", "x": 0.5}]]},
 	"calico":   {"name": "Siamese cat", "weight": 7.0, "group": "odd", "art": "cat_calico",
-		"pays": [["rare_ingredient", 60, {}], ["favor", 40, {}]]},
+		"pays": [["rare_ingredient", 45, {}], ["favor", 30, {}], ["place", 25, {}]]},
 	"tuxedo":   {"name": "Blue cat", "weight": 5.0, "group": "rare", "rare": true, "art": "cat_tuxedo",
-		"pays": [["favor", 60, {"x": 2.0}], ["rare_ingredient", 40, {"x": 2.0}]]},
+		"pays": [["favor", 40, {"x": 2.0}], ["place", 35, {"x": 2.0}], ["rare_ingredient", 25, {"x": 2.0}]]},
 	"red":      {"name": "Crimson cat", "weight": 5.0, "group": "rare", "rare": true, "art": "cat_red",
-		"pays": [["part", 60, {}], ["exomat", 40, {"x": 2.0}]]},
+		"pays": [["place", 60, {"x": 3.0}], ["exomat", 40, {"x": 2.0}]]},
 	"radiant":  {"name": "Veined cat", "weight": 4.0, "group": "rare", "rare": true, "art": "cat_radiant",
 		"pays": [["mat", 50, {"mat": "chem", "x": 4.0}], ["boost", 50, {"boost": "salvage"}]]},
 	"cyclops":  {"name": "Cyclops cat", "weight": 4.0, "group": "rare", "rare": true, "art": "cat_cyclops",
 		"pays": [["boost", 60, {"boost": "salvage"}], ["exomat", 40, {}]]},
 	"hoarder":  {"name": "Spirit cat", "weight": 3.0, "group": "rare", "rare": true, "art": "cat_hoarder",
-		"pays": [["exomat", 70, {"x": 2.0}], ["part", 30, {}]]},
+		"pays": [["exomat", 60, {"x": 2.0}], ["trophy", 40, {}]]},
 	"eldritch": {"name": "Cinder cat", "weight": 1.0, "group": "rare", "rare": true, "art": "cat_eldritch",
 		"pays": [["choice", 100, {}]]},
 }
-## The Cinder cat's three offers.
-const CAT_CHOICES := ["keystone", "exopile", "malevolent"]
-const CAT_CHOICE_NAMES := {"keystone": "A KEYSTONE", "exopile": "EXOTIC MATERIAL", "malevolent": "A MALEVOLENT PART"}
+## The Cinder cat's three offers (v0.9.88: five trophies of the place set on the Map, exotic material, or one
+## Black Ichor; it was a keystone, exotic material or a Malevolent part).
+const CAT_CHOICES := ["trophies", "exopile", "ichor"]
+const CAT_CHOICE_NAMES := {"trophies": "FIVE TROPHIES", "exopile": "EXOTIC MATERIAL", "ichor": "BLACK ICHOR"}
+const CAT_CHOICE_TROPHIES := 5
 
 ## Cat lures (v0.9.50: one a coat, sold once you have met that coat): owned once, then pick one to be active.
 static var LURES := _lures()
@@ -523,22 +527,22 @@ const CREW_PERKS := {
 	"mutant":   {"text": "+50% Mutant Bits", "short": "+50% Mutant Bits", "mat": "bits", "mat_bonus": 0.5},
 	"hairless": {"text": "Twice the sauce ingredients", "short": "2x ingredients", "ingredients": 1.0},
 	"calico":   {"text": "1 in 4 ingredients it finds is a rare one", "short": "Rare ingredients", "rare_share": 0.25},
-	"tuxedo":   {"text": "Finds set pieces twice as often", "short": "2x set pieces", "sets": 1.0},
+	"tuxedo":   {"text": "Brings twice the place's material", "short": "2x place material", "place": 1.0},
 	"radiant":  {"text": "Elite Chemicals from threat 10 (not 15), twice as often", "short": "Chemicals from threat 10", "mutagen_from": 10, "mutagen": 1.0},
 	"hoarder":  {"text": "Exotic materials drop twice as often on its trips", "short": "2x exotic materials", "exo": 1.0},
-	"eldritch": {"text": "Finds keystones twice as often", "short": "2x keystones", "keys": 1.0},
+	"eldritch": {"text": "Brings the place's trophy: about one every four hours out", "short": "Trophies", "trophy": 0.25},
 	# v0.9.50: the two new coats
-	"red":      {"text": "Finds 50% more salvage crates", "short": "+50% crates", "crates": 0.5},
-	"cyclops":  {"text": "25% more meat and 25% more salvage crates", "short": "+25% meat and crates", "meat": 0.25, "crates": 0.25},
+	"red":      {"text": "Brings 50% more mutant materials", "short": "+50% mutant materials", "mutants": 0.5},
+	"cyclops":  {"text": "25% more meat and 25% more mutant materials", "short": "+25% meat and mutant materials", "meat": 0.25, "mutants": 0.25},
 }
 
 ## v0.9.29 (F1): a cat rolls one trait when it's hired; with its coat's knack, it's what makes cats differ.
 ##   hold: threat levels it holds more (or fewer); hold_theme: more on that theme's maps;
-##   meat / crates: more of those on its trips; pace_short / pace_long: faster 15- and 60-minute / 4- and 8-hour trips.
+##   meat / named: more meat / more place and mutant materials on its trips; pace_short / pace_long: faster 15- and 60-minute / 4- and 8-hour trips.
 const CREW_TRAITS := {
-	"brave":     {"name": "Brave",     "text": "Holds 2 threat levels more", "hold": 2.0},
+	"brave":     {"name": "Brave",     "text": "Holds 3 threat levels more", "hold": 3.0},
 	"glutton":   {"name": "Glutton",   "text": "Brings home 50% more meat, holds 1 level less", "meat": 0.5, "hold": -1.0},
-	"scrounger": {"name": "Scrounger", "text": "Finds 50% more salvage crates", "crates": 0.5},
+	"scrounger": {"name": "Scrounger", "text": "Brings 50% more place and mutant materials", "named": 0.5},
 	"sprinter":  {"name": "Sprinter",  "text": "Short trips (15 and 60 minutes) get half again as many kills", "pace_short": 1.5},
 	"nightcat":  {"name": "Nightcat",  "text": "Long trips (4 and 8 hours) get a third more kills", "pace_long": 1.34},
 	"plated":    {"name": "Plated",    "text": "Holds 3 levels more on the Armor maps", "hold_theme": "armor", "hold_bonus": 3.0},

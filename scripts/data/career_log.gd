@@ -238,9 +238,9 @@ static func _now(L: PackedStringArray) -> void:
 	L.append("THE SAVE NOW")
 	var lo := G.compute_loadout()
 	var kf := G.kit_factors(lo)
-	L.append("  kit: peak DPS %s, flow %.1f/s, cone %.1f°, range %d, heat cap %d, cooling %.1f/s, %d tank%s; power %s (fire time %d%%, fuel %d%%, mix x%.2f, reach x%.2f)" % [
+	L.append("  kit: peak DPS %s, flow %.1f/s, cone %.1f°, range %d, heat cap %d, cooling %.1f/s, %d tank%s; power %s (fire time %d%%, fuel %d%%, mix x%.2f, reach x%.2f, set and effects x%.2f)" % [
 		UITheme.grouped(int(lo["peak_dps"])), float(lo["flow"]), float(lo["cone"]), int(lo["range"]), int(lo["heat_cap"]), float(lo["cool"]), lo["tanks"].size(),
-		"" if lo["tanks"].size() == 1 else "s", UITheme.grouped(int(kf["power"])), int(round(float(kf["duty"]) * 100)), int(round(float(kf["fuel"]) * 100)), float(kf["mix"]), float(kf["reach"])])
+		"" if lo["tanks"].size() == 1 else "s", UITheme.grouped(int(kf["power"])), int(round(float(kf["duty"]) * 100)), int(round(float(kf["fuel"]) * 100)), float(kf["mix"]), float(kf["reach"]), float(kf.get("fx", 1.0))])
 	var holds := []
 	for d in WorldDB.DEST_ORDER:
 		if G.dest_unlocked(d):

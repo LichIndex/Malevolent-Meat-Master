@@ -124,6 +124,11 @@ var t_dry := 0.0
 var t_cooling := 0.0
 var swaps := 0
 var peak_enemies := 0
+## v0.9.89 (the walls report): the last WALL_SECS seconds of the run, a bucket a second:
+## [dt, firing, dry, cooling, mutants alive x dt, at the truck x dt, kills so far, hearts, boss up].
+const WALL_SECS := 30
+var _wall: Array = []
+var _wb := [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0, 0.0, 0]
 
 
 func _init(r: RunController, knobs: Dictionary = {}) -> void:
@@ -288,6 +293,20 @@ func step(delta: float) -> void:
 		t_dry += delta
 	if _cooling:
 		t_cooling += delta
+	_wb[0] += delta
+	_wb[1] += delta if th.firing else 0.0
+	_wb[2] += delta if fuel < 1.0 else 0.0
+	_wb[3] += delta if _cooling else 0.0
+	_wb[4] += run.enemies.size() * delta
+	_wb[5] += run._pile.size() * delta
+	if float(_wb[0]) >= 1.0:
+		_wb[6] = run.kills
+		_wb[7] = float(p.hp) + p.temp_hp
+		_wb[8] = 1 if run.boss != null and is_instance_valid(run.boss) and not run.boss.dead else 0
+		_wall.append(_wb)
+		if _wall.size() > WALL_SECS + 1:
+			_wall.pop_front()
+		_wb = [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0, 0.0, 0]
 
 
 ## v0.9.73: keeps boss_fights. A fight ends when the boss dies or goes; the one in progress is the last entry.
@@ -599,6 +618,25 @@ func _fullest_other(th: Flamethrower) -> int:
 			best_f = float(th.fuel[i])
 			best = i
 	return best
+
+
+## The lab's column: over the last WALL_SECS seconds, "seconds:firing:dry:cooling:alive:at truck:kills:hearts lost:boss up"
+## (shares of the time, mean counts, and the share of the window a boss was up).
+func wall_text() -> String:
+	if _wall.size() < 2:
+		return ""
+	var dt := 0.0
+	var acc := [0.0, 0.0, 0.0, 0.0, 0.0]
+	var boss := 0.0
+	for i in range(1, _wall.size()):
+		var b: Array = _wall[i]
+		dt += float(b[0])
+		for k in 5:
+			acc[k] += float(b[k + 1])
+		boss += float(b[0]) * int(b[8])
+	dt = maxf(0.001, dt)
+	return "%.0f:%.2f:%.2f:%.2f:%.1f:%.1f:%d:%.1f:%.2f" % [dt, acc[0] / dt, acc[1] / dt, acc[2] / dt, acc[3] / dt, acc[4] / dt,
+		int(_wall[-1][6]) - int(_wall[0][6]), float(_wall[0][7]) - float(_wall[-1][7]), boss / dt]
 
 
 func summary() -> Dictionary:

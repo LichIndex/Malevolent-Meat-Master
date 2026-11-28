@@ -8,5 +8,5 @@ id = "cull"
 label = "Culling"
 kind = "behavior"
 min_quality = 3
-description = "A burning mutant under 10% of its health dies at once (a boss too)"
-shatter = 0.1
+description = "A burning mutant under 30% of its health dies at once (a boss too). It has to be burning: nothing with Flashpoint"
+shatter = 0.3

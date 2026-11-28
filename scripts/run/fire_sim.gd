@@ -111,6 +111,20 @@ static var SHADOW := 0.85
 static var FAR_LIGHT := 0.9            # the light gathered along rays past the blur (0 = none); v0.9.84: was 0.6 ("could be brighter")
 static var FAR_PX := 240.0             # game pixels: how far it reaches
 static var EMBER_RIDE := 5.0
+## v0.9.87 (LIVE ULTRA): the fire's light by radiance cascades (shaders/fire/fire_rc_cascade.gdshader says how).
+## RC = 0 is v0.9.84's light: the blur, and twelve rays a light pixel at 1/8 resolution with their grain smoothed.
+## With RC on the light is worked out every RC_PX game pixels (half the old spacing each way), with no grain to
+## smooth, and it reaches RC_T0 x (4^RC_CASCADES - 1) / 3 scene cells: 510 game pixels with four cascades.
+## It needs SHADOW on (the bodies are part of the scene the light is traced through).
+static var RC := 1
+const RC_PX := 4.0                     # game pixels a scene cell: cascade 0's probes are this far apart
+static var RC_CASCADES := 4
+static var RC_T0 := 1.5                # cascade 0's rays are this many scene cells long; each cascade's are four times the one below
+const RC_STEPS := [2, 4, 8, 16, 16, 16]    # steps along a ray, by cascade (a step of 0.75, 1.5, 3 and 6 scene cells)
+static var RC_GAIN := 0.4              # the light's strength (fire_rc_final)
+static var RC_IDLE_AFTER := 3.0        # seconds with nothing burning before the cascades stop being worked out
+static var RC_EVERY_FROM := 2          # cascades from this one up are worked out every other frame (99 = every frame)
+static var RC_FADE := 40.0             # scene cells over which the air takes the light (160 game pixels)
 static var EMBER_EVERY := 3
 const EMBER_VMAX := 1000.0             # cells a second: the top speed the read-back picture holds
 const EMBER_CELLS := 8                 # sim cells to one pixel of that picture
@@ -165,7 +179,14 @@ var _fuel: ShaderMaterial
 var _light_vp: SubViewport
 var _light: ShaderMaterial
 var _glow_vp: SubViewport
-var _glow2_vp: SubViewport               # v0.9.84: the light, smoothed (the far light's grain)
+var _glow2_vp: SubViewport               # v0.9.84: the light, smoothed (the far light's grain); v0.9.87: or the cascades' sum
+var _rc_vps: Array = []                  # v0.9.87: the scene and the cascades, in the order they are worked out
+var _rc_scene: ShaderMaterial
+var _rc_final: ShaderMaterial
+var _rc_frame := 0
+var _rc_queued: Array = []               # which of _rc_vps were put up to be drawn this frame
+var _rc_idle := 0.0                      # seconds with nothing burning and the light's dim gone
+var _rc_cleared := false                 # the sum has been drawn dark since
 var _glow_mat: ShaderMaterial
 var _light_mul: TextureRect
 var _light_add: TextureRect
@@ -454,7 +475,12 @@ func _build_ultra_under() -> void:
 	_glow_mat.set_shader_parameter("shadow", SHADOW if _occ_vp else 0.0)
 	_glow_mat.set_shader_parameter("far", FAR_LIGHT if _occ_vp else 0.0)
 	_glow2_vp = null
-	if _occ_vp and FAR_LIGHT > 0.0:
+	_rc_vps = []
+	_rc_scene = null
+	_rc_final = null
+	if _occ_vp and RC > 0:
+		_build_cascades()
+	elif _occ_vp and FAR_LIGHT > 0.0:
 		_glow2_vp = _small_vp(lsize)
 		var sm := _small_pass(_glow2_vp, "res://shaders/fire/fire_glow_smooth.gdshader")
 		sm.set_shader_parameter("glow_tex", _glow_vp.get_texture())
@@ -545,7 +571,63 @@ func _small_vp(size: Vector2i) -> SubViewport:
 	return v
 
 
-## The fire's light as the layers read it: smoothed when the far light is on.
+## v0.9.87: the fire's light by radiance cascades. The scene (what glows, what is solid) at RC_PX game pixels a
+## cell, then the cascades from the top down, each reading the one above, then their sum where the smoothed
+## light was. The blur (fire_glow) still runs for its A channel, the heat haze's and the dim's mask; its rays do not.
+func _build_cascades() -> void:
+	_glow_mat.set_shader_parameter("far", 0.0)
+	var ssize := Vector2i(int(ceil(arena.x / RC_PX)), int(ceil(arena.y / RC_PX)))
+	var svp := _small_vp(ssize)
+	_rc_scene = _small_pass(svp, "res://shaders/fire/fire_rc_scene.gdshader")
+	_rc_scene.set_shader_parameter("dye_tex", _dye_vp.get_texture())
+	_rc_scene.set_shader_parameter("tint_tex", _tint_vp.get_texture())
+	_rc_scene.set_shader_parameter("occ_tex", _occ_vp.get_texture())
+	_rc_scene.set_shader_parameter("dye_grid", Vector2(grid))
+	_rc_scene.set_shader_parameter("out_size", Vector2(ssize))
+	_rc_vps.append(svp)
+	var upper: SubViewport = null
+	var upper_probes := Vector2.ZERO
+	var upper_side := 0.0
+	for c in range(RC_CASCADES - 1, -1, -1):
+		var spacing := pow(2.0, c)
+		var probes := Vector2(ceil(ssize.x / spacing), ceil(ssize.y / spacing))
+		var side := pow(2.0, c + 1)
+		var vp := _small_vp(Vector2i(probes * side))
+		var m := _small_pass(vp, "res://shaders/fire/fire_rc_cascade.gdshader")
+		m.set_shader_parameter("scene_tex", svp.get_texture())
+		m.set_shader_parameter("scene_size", Vector2(ssize))
+		m.set_shader_parameter("probes", probes)
+		m.set_shader_parameter("side", side)
+		m.set_shader_parameter("spacing", spacing)
+		m.set_shader_parameter("t0", RC_T0 * (pow(4.0, c) - 1.0) / 3.0)
+		m.set_shader_parameter("t1", RC_T0 * (pow(4.0, c + 1) - 1.0) / 3.0)
+		m.set_shader_parameter("steps", int(RC_STEPS[mini(c, RC_STEPS.size() - 1)]))
+		m.set_shader_parameter("fade", RC_FADE)
+		m.set_shader_parameter("shadow", SHADOW)
+		m.set_shader_parameter("self_skip", 1.0 if c <= 1 else 0.0)
+		m.set_shader_parameter("has_upper", 1.0 if upper else 0.0)
+		if upper:
+			m.set_shader_parameter("upper_tex", upper.get_texture())
+			m.set_shader_parameter("upper_probes", upper_probes)
+			m.set_shader_parameter("upper_side", upper_side)
+		_rc_vps.append(vp)
+		upper = vp
+		upper_probes = probes
+		upper_side = side
+	_glow2_vp = _small_vp(ssize)
+	_rc_final = _small_pass(_glow2_vp, "res://shaders/fire/fire_rc_final.gdshader")
+	_rc_final.set_shader_parameter("c0_tex", upper.get_texture())
+	_rc_final.set_shader_parameter("glow_tex", _glow_vp.get_texture())
+	_rc_final.set_shader_parameter("probes", Vector2(ssize))
+	_rc_final.set_shader_parameter("gain", RC_GAIN)
+
+
+## How far the cascades' light reaches, in game pixels.
+static func rc_reach() -> float:
+	return RC_T0 * (pow(4.0, RC_CASCADES) - 1.0) / 3.0 * RC_PX
+
+
+## The fire's light as the layers read it: the cascades' sum, or the blur smoothed when the far light is on.
 func _glow_tex() -> Texture2D:
 	return (_glow2_vp if _glow2_vp else _glow_vp).get_texture()
 
@@ -659,6 +741,8 @@ func _apply_looks() -> void:
 			var c := Color(str(pal[clampi(pal.size() - 2, 0, pal.size() - 1)]))
 			lc.append(Vector4(c.r, c.g, c.b, 1.0))
 		_light.set_shader_parameter("light4", PackedVector4Array(lc))
+		if _rc_scene:
+			_rc_scene.set_shader_parameter("light4", PackedVector4Array(lc))
 
 
 func _slot_vec(key: String, scale := 1.0) -> Vector4:
@@ -736,8 +820,20 @@ func _process(delta: float) -> void:
 		vps.append(_hat_vp)
 	if ultra:
 		vps += [_fuel_vp, _light_vp, _glow_vp]
-		if _glow2_vp:
+		# the cascades: the scene and the two lowest every frame; the higher ones (far light, which changes slowly, and
+		# most of the steps) every other frame, turn about
+		# With nothing burning for RC_IDLE_AFTER seconds none of them are worked out (the sum was cleared then).
+		_rc_frame += 1
+		_rc_queued.clear()
+		if _rc_idle < RC_IDLE_AFTER:
+			for i in _rc_vps.size():
+				var c := RC_CASCADES - i             # (0 is the scene, then the top cascade down to cascade 0)
+				if i == 0 or c < RC_EVERY_FROM or (_rc_frame + c) % 2 == 0:
+					vps.append(_rc_vps[i])
+					_rc_queued.append(i)
+		if _glow2_vp and (_rc_final == null or _rc_idle < RC_IDLE_AFTER or not _rc_cleared):
 			vps.append(_glow2_vp)
+			_rc_cleared = _rc_final != null and _rc_idle >= RC_IDLE_AFTER
 		if _occ_vp:
 			_occ_draw.queue_redraw()
 			vps.append(_occ_vp)
@@ -894,6 +990,11 @@ func _ultra_frame(dt: float, ft: Flamethrower) -> void:
 	var fl := 1.0 + 0.09 * sin(t * 23.0) + 0.06 * sin(t * 37.0 + 1.3) + 0.04 * sin(t * 61.0)
 	_glow_mat.set_shader_parameter("flicker", fl)
 	_light.set_shader_parameter("active_slot", mini(ft.active, SLOTS - 1))
+	if _rc_scene:
+		_rc_scene.set_shader_parameter("active_slot", mini(ft.active, SLOTS - 1))
+		_rc_final.set_shader_parameter("flicker", fl)
+		_rc_idle = 0.0 if amount > 0.0 or _glow > 0.0 else _rc_idle + dt
+		_rc_final.set_shader_parameter("gain", RC_GAIN if _rc_idle < RC_IDLE_AFTER else 0.0)
 	_light_add_mat.set_shader_parameter("strength", LIGHT_STRENGTH)
 	_light_mul_mat.set_shader_parameter("dim", DIM_MAX * _glow)
 	# one game pixel in screen UV (the screen is the window, scaled by the stretch)

@@ -153,7 +153,9 @@ const T5FX_NAMES := {"far": "Long Shot", "hot": "Blowoff", "low": "Second Helpin
 ## v0.9.34: every exotic adds this to its fuel's stacks, outside the cap.
 static var EXO_BONUS := 0.0          # v0.9.41: gone: an exotic is its rule (it was +100% to its fuel's stacks)
 ## v0.9.34: Feeding Frenzy's kill streak holds this long without a kill, then drains this many a second.
-static var STREAK_HOLD := 2.0
+## v0.9.88 (Follow-up Survey D2): 6 s, from 2. The keystone was worth a level LESS than the Bloom nozzle it replaces
+## (41.3 against 42.3 on its three builds, six seeds); with Bloom's own lines under it and the longer hold: 45.1.
+static var STREAK_HOLD := 6.0
 static var STREAK_DECAY := 4.0
 ## v0.9.34: a greater roll: one affix of a salvaged part at GREAT_MULT of its top roll (GREAT_CHANCE of parts
 ## with an affix; never crafted, never on a keystone or an exotic). T5 salvage: T5_DROP_CHANCE of a crate's
@@ -328,6 +330,9 @@ static var OVERFLOW_ING_PRICE := 1.0           # ...and each ingredient
 const INGREDIENT_DROP_CHANCE := 0.12
 
 # ======================================================================= loot / elites / sets
+## v0.9.88, the loot overhaul: nothing drops a part (a run's crates, a boss's hoard, the crew, strays). 1 is the
+## rule before it, kept only for the tests of what is being taken out; it goes when they do.
+static var PART_DROPS := 0
 static var SALVAGE_DROP_CHANCE := 0.010
 static var SALVAGE_CHANCE_PER_THREAT := 0.001
 static var SALVAGE_CHANCE_MAX := 0.03
@@ -354,6 +359,25 @@ static var BOSS_FROM := 4.0
 static var BOSS_EVERY := 5
 static var BOSS_WARN := 10.0
 static var BOSS_POOL_MULT := 14.0
+## v0.9.88 (Balance Survey A1): a boss is the same size whatever mutant it is drawn as: the middle (geometric mean)
+## of what the place's mutants would make at that threat, by how often each comes. Before, its pools followed the
+## mutant: a boss drawn as a Behemoth started with 21 times a Creeper's, and at an Armor place at threat 25 with
+## 157 times; over six seeds the first boss had from 366 thousand to 81 million pools. 0 = that old rule (the lab's
+## "before").
+static var BOSS_EVEN := 1
+## v0.9.88 (A2): a mutator lands at most this many times a run; when every one has, none lands (0 = no limit, the
+## old rule: Armored Season's fourth landing made armor at an Armor place 190 times itself by threat 40).
+static var MUTATOR_MAX := 3
+## v0.9.88 (Follow-up Survey M4): the stacks a mutation lands (Backfire's blast, Toxic's cloud) hit as hard as
+## the stacks the gun fires at that moment. They were bare stacks: the tank's own damage with none of the
+## kit's bonuses, so on a finished kit one was worth a small part of a fired stack. 0: bare (the lab's "before").
+static var LANDED_FULL := 1
+## v0.9.88 (Follow-up Survey M5): a kill is a kill. A mutant killed by a Flashpoint volley has no fuel on it,
+## so Toxic, Volatile and Overkill did nothing on Flashpoint builds. With this on they take the flash's tank
+## for the killer's. 0: as before (the lab's "before").
+static var FLASH_KILLS := 1
+## v0.9.88 (Recipe Survey A3): Grease Fire's splash (a kill lands stacks nearby) goes off on a flash kill too.
+static var FLASH_SPLASH := 1
 const BOSS_SPEED_MULT := 0.55
 const BOSS_SIZE := 1.9                  # sprite, height and radius
 const BOSS_HIT := 1                     # v0.9.63: a boss bites like any mutant: a heart a turn on the one bite clock (it was 3 every 2.5 s)
@@ -416,6 +440,7 @@ const CAT_RARE_PER_THREAT := 1.0 / 30.0   # rare coats: +100% weight every 30 be
 const CAT_RARE_MAX := 3.0              # ... up to this many times
 const CAT_BOOST_CAP := 5               # run boosts you can hold
 const CAT_BOOST_MEAT := 0.20           # each MEAT boost: this much more value on the next run's raw meat
+const CAT_BOOST_PLACE := 2             # v0.9.88: each MATERIAL boost: this many more of the place's material on the next run you bring home
 const CAT_GOLD_CHANCE := 1.0 / 40.0    # a cat that arrives is golden this often
 const CAT_GOLD_SECONDS := 60.0
 const CAT_GOLD_MULT := 10.0
@@ -447,6 +472,13 @@ const REMOTE_MEMORY := 24               # builds it remembers
 ## kit has lasted to anywhere else (it started no deeper than the truck's best there: from 0 at a new place,
 ## and three such runs in the v0.9.83 logs took 18 to 23 minutes each).
 const EB_NEW_PLACE_UNDER := 10
+## v0.9.86: IMPROVE AND SWAP and the score. Of two copies of a piece at the same level, the better is the one the
+## kit holds this much more threat with; a piece behind in level goes on as it is when the kit holds this much more.
+const SWAP_SCORE_SLACK := 0.1
+const SCORE_CAL_STEP := 0.34          # v0.9.86: a forced mark moves a place's offset this share of the way to what it says
+const SCORE_CAL_MAX := 15.0           # and the offset never passes this many levels
+const SCORE_UNDER_FROM := 18.0        # v0.9.86: where the pig dies and where the Shoggoth is forced home part ways from here (bosses come from 20)
+const SCORE_UNDER_FULL := 28.0        # and are ScoreFit.UNDER apart from here on (the weakest finished kit dies at 28)
 static var EB_HOLD_SECS := 180.0
 static var EB_HOLD_DEATH := 1.0         # a death marks the build as stopping this far under where it died
 static var REMOTE_AUTO_MARGIN := 2.0    # AUTO starts the truck this many threat levels under what the kit holds
@@ -494,10 +526,10 @@ static var CREW_TRIP_PACE := [1.0, 0.85, 0.65, 0.5]
 static var CREW_HOLD_SLOPE := 0.65
 static var CREW_HOLD_ICPT := -0.12
 ## v0.9.29 (F1): cats wear no parts. A cat holds CREW_HOLD_BASE + CREW_HOLD_PER_LEVEL x the Crew Training
-## building's level (WorldDB.UPGRADES "crew"), plus its trait (WorldDB.CREW_TRAITS): level 10 holds 24,
+## building's level (WorldDB.UPGRADES "crew"), plus its trait (WorldDB.CREW_TRAITS): level 10 holds 34 (v0.9.88: 3 a level, it was 2 and 24),
 ## about what a full T4 kit held in the lab.
 static var CREW_HOLD_BASE := 4.0
-static var CREW_HOLD_PER_LEVEL := 2.0
+static var CREW_HOLD_PER_LEVEL := 3.0
 static var CREW_EXP_DUTY := 1.13         # share of the time it can fire before the heat stops it
 static var CREW_EXP_FUEL := 1.87         # fuel a minute (tank capacity + regen) against the flow, at most 1
 static var CREW_EXP_MIX := 1.13          # the best fuel against health, shields and armor, against the first tank's

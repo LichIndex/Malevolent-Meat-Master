@@ -540,7 +540,7 @@ func _goal_settings(box: VBoxContainer, i: int, g: Dictionary) -> void:
 		"The targeted-loot pick bought where this instruction fights (%d favor with the place's faction), unless that slot is today's featured one there." % EndgameDB.TARGET_PICK_SHARDS))
 	# ONLY WHEN (v0.9.51: materials too; a list, not a button to go round)
 	var whs: Array = WHENS.map(func(c): return c.duplicate(true))
-	whs[7][0]["v"] = int(ceil(G.kit_power(G.compute_loadout()) * 1.25))
+	whs[7][0]["v"] = int(ceil(float(G.kit_factors(G.compute_loadout())["sheet"]) * 1.25))      # (v0.9.86: the sheet's own power, as before the score)
 	var prev: Dictionary = G.goals()[i - 1] if i > 0 else {}
 	if prev.is_empty():
 		whs.pop_back()

@@ -380,8 +380,8 @@ func _equip_best() -> void:
 		Sfx.play("ui_click", -8.0)
 	else:
 		Sfx.play("craft", -6.0)
-		var gain := float(r["after"]) / maxf(0.001, float(r["before"]))
-		GameState.notify.emit("Equipped %s (power x%.2f)" % [", ".join(PackedStringArray(on)), gain], UITheme.GOOD)
+		var gain := GameState.hold_for_power(float(r["after"]), GameState.destination, true) - GameState.hold_for_power(float(r["before"]), GameState.destination, true)
+		GameState.notify.emit("Equipped %s (holds threat %+.1f)" % [", ".join(PackedStringArray(on)), gain], UITheme.GOOD)      # v0.9.86: the score (it said power x1.06)
 	if String(r.get("held", "")) != "":          # v0.9.7: say what someone else's wearing kept off
 		GameState.blocked(String(r["held"]))
 
@@ -1147,6 +1147,9 @@ func _refresh_stats() -> void:
 	_stats.stat("Heat cap / cooling", "%d / %d/s" % [int(lo["heat_cap"]), int(lo["cool"])], UITheme.HOT)
 	_stats.stat("Holds fire", GameState.hold_text(lo).to_lower(), UITheme.HOT)      # v0.9.9: the hold limit
 	_stats.stat("Peak DPS per target (tank 1)", str(int(lo["peak_dps"])), UITheme.HOT)
+	# v0.9.86: the score. One number for the whole kit, at the place picked on the Map; and where the Shoggoth
+	# was last forced home with this build there, when it has flown it.
+	_stats.stat("Holds threat", GameState.kit_holds_text(), UITheme.GOOD)
 	_stats.stat("HP / temp HP", "%d / %d" % [Balance.PLAYER_MAX_HP + int(lo.get("bonus_hp", 0)), int(lo["armor_pool"])], UITheme.SHIELD)
 	if not (lo.get("capped", []) as Array).is_empty():                  # v0.9.21
 		_stats.stat("Capped", ", ".join(PackedStringArray((lo["capped"] as Array).map(func(c): return String(ItemDB.STATS.get(c, {}).get("label", c))))), UITheme.HOT)

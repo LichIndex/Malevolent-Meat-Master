@@ -1,0 +1,146 @@
+{
+ "bandolier_napalm": {
+  "lab": 28.0,
+  "lab5": 38.6
+ },
+ "bandolier_thermite": {
+  "lab": 29.0,
+  "lab5": 31.9
+ },
+ "boiler_room_hooch": {
+  "lab": 28.1,
+  "lab5": 29.3
+ },
+ "boiler_room_lard": {
+  "lab": 29.2,
+  "lab5": 30.6
+ },
+ "deep_fryer_fryer": {
+  "lab": 31.8,
+  "lab5": 34.9
+ },
+ "deep_fryer_lard": {
+  "lab": 30.7,
+  "lab5": 34.7
+ },
+ "freezer_ion": {
+  "lab": 31.8,
+  "lab5": 36.6
+ },
+ "freezer_napalm": {
+  "lab": 29.0,
+  "lab5": 32.6
+ },
+ "glacier_napalm": {
+  "lab": 27.6,
+  "lab5": 32.1
+ },
+ "glacier_thermite": {
+  "lab": 27.6,
+  "lab5": 31.2
+ },
+ "grease_napalm": {
+  "lab": 31.7,
+  "lab5": 35.8
+ },
+ "grease_thermite": {
+  "lab": 29.0,
+  "lab5": 32.6
+ },
+ "hellmouth_hooch": {
+  "lab": 31.2,
+  "lab5": 34.8
+ },
+ "hellmouth_napalm": {
+  "lab": 29.6,
+  "lab5": 32.0
+ },
+ "hot_plate_napalm": {
+  "lab": 31.9,
+  "lab5": 36.1
+ },
+ "hot_plate_thermite": {
+  "lab": 28.5,
+  "lab5": 30.8
+ },
+ "last_call_fryer": {
+  "lab": 27.4,
+  "lab5": 33.0
+ },
+ "last_call_rad": {
+  "lab": 27.1,
+  "lab5": 32.0
+ },
+ "meltdown_hooch": {
+  "lab": 29.3,
+  "lab5": 33.1
+ },
+ "meltdown_ion": {
+  "lab": 32.2,
+  "lab5": 34.2
+ },
+ "moonshine_run_lard": {
+  "lab": 28.9,
+  "lab5": 37.2
+ },
+ "moonshine_run_rad": {
+  "lab": 25.5,
+  "lab5": 34.1
+ },
+ "nutcracker_ion": {
+  "lab": 27.5,
+  "lab5": 30.3
+ },
+ "nutcracker_thermite": {
+  "lab": 28.1,
+  "lab5": 33.1
+ },
+ "oven_mitts_lard": {
+  "lab": 32.5,
+  "lab5": 41.2
+ },
+ "oven_mitts_rad": {
+  "lab": 31.6,
+  "lab5": 41.1
+ },
+ "potluck_fryer": {
+  "lab": 28.7,
+  "lab5": 31.3
+ },
+ "potluck_hooch": {
+  "lab": 27.3,
+  "lab5": 31.9
+ },
+ "slow_cooker_lard": {
+  "lab": 28.5,
+  "lab5": 32.0
+ },
+ "slow_cooker_thermite": {
+  "lab": 27.4,
+  "lab5": 31.8
+ },
+ "tesla_hooch": {
+  "lab": 31.8,
+  "lab5": 33.6
+ },
+ "tesla_ion": {
+  "lab": 31.1,
+  "lab5": 33.5
+ },
+ "test_kitchen_fryer": {
+  "lab": 31.1,
+  "lab5": 38.2
+ },
+ "test_kitchen_rad": {
+  "lab": 26.6,
+  "lab5": 34.6
+ },
+ "whole_hog_napalm": {
+  "lab": 30.6,
+  "lab5": 33.6
+ },
+ "whole_hog_thermite": {
+  "lab": 27.5,
+  "lab5": 29.7
+ }
+}

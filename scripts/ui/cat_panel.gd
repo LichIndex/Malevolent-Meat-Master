@@ -324,8 +324,12 @@ func _refresh() -> void:
 	var choosing: bool = not q.is_empty() and String(WorldDB.CATS[q[0]]["pays"][0][0]) == "choice"
 	_five.visible = not choosing
 	_choice.visible = choosing
-	if choosing:
-		(_choice.get_node("Choice_keystone") as Button).disabled = not GameState.cat_keystone_left()
+	if choosing:                                         # v0.9.88: the trophies are those of the place set on the Map
+		var tb := _choice.get_node("Choice_trophies") as Button
+		var tid := RecipeDB.trophy_id(GameState.cat_place())
+		tb.text = "%d %s" % [WorldDB.CAT_CHOICE_TROPHIES, RecipeDB.mat_name(tid).to_upper()]
+		tb.tooltip_text = "Five of the trophy of the place set on the Map (%s). Set another place on the Map first for another trophy." % String(WorldDB.DESTINATIONS[GameState.cat_place()]["name"])
+		(_choice.get_node("Choice_ichor") as Button).tooltip_text = "One Black Ichor: a keystone asks for one, and one sets a greater roll into an affix."
 	_count.text = "%d / %d WAITING" % [q.size(), GameState.cat_queue_cap()]
 	if q.size() >= GameState.cat_queue_cap():
 		_timer.text = "LINE IS FULL"
