@@ -227,10 +227,14 @@ func _hot_cost() -> float:
 
 
 func _pour_cost() -> float:
+	var c := 1.0
 	var pf := mech("pour_fuel")
-	if pf <= 0.0:
-		return 1.0
-	return maxf(0.1, 1.0 - pf * maxf(1.0, mech("pour_x", 1.0)) * clampf(_streak_t / maxf(0.1, mech("pour_s", 4.0)), 0.0, 1.0))
+	if pf > 0.0:
+		c *= maxf(0.1, 1.0 - pf * maxf(1.0, mech("pour_x", 1.0)) * clampf(_streak_t / maxf(0.1, mech("pour_s", 4.0)), 0.0, 1.0))
+	var sf := mech("gt_spin_fuel")
+	if sf > 0.0:
+		c *= maxf(0.1, 1.0 - sf * clampf(_streak_t / maxf(0.2, mech("gt_spin_s", 2.5)), 0.0, 1.0))
+	return c
 
 
 ## LAB (archetypes, the Burst family): what the charge, the front of a burst and the bottom of the tank multiply a volley by.
@@ -483,13 +487,16 @@ func _process(delta: float) -> void:
 			_focus = minf(mech("fixated_cap", 0.6), _focus + fr * delta)
 		if units > 0:
 			if gatling:
+				var gt_c := mech("gt_cost_share", 1.0) if mech("gt_cost_share") > 0.0 else 1.0
+				var gt_h := mech("gt_heat_share", 1.0) if mech("gt_heat_share") > 0.0 else 1.0
+				var gt_spin := 1.0 - mech("gt_spin_fuel") * clampf(_streak_t / maxf(0.2, mech("gt_spin_s", 2.5)), 0.0, 1.0) if mech("gt_spin_fuel") > 0.0 else 1.0
 				for i in tanks.size():
 					if i == active:
 						continue
-					if fuel[i] >= cost:
-						fuel[i] -= cost * units
+					if fuel[i] >= cost * gt_c * gt_spin:
+						fuel[i] -= cost * units * gt_c * gt_spin
 						fuel[i] = maxf(0.0, fuel[i])
-						heat = minf(heat_cap, heat + units * float(tanks[i]["heat"]))
+						heat = minf(heat_cap, heat + units * float(tanks[i]["heat"]) * gt_h)
 						units_fired.emit(units, i)
 			if own > 0:
 				_count_units(active, own)

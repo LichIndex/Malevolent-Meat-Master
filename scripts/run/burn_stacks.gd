@@ -29,6 +29,7 @@ static var src := 0
 const FLAG_BURNOFF := 1
 const FLAG_TAR := 2
 const FLAG_PASSED := 4                  # v0.9.39: a stack Potluck's Patient Zero shared (it isn't shared again)
+const FLAG_CONTAGION := 8               # LAB (archetypes): Spreader's Contagion second-generation hop (stops at gen 2)
 var _head := 0
 var damage_sum := 0.0                   # sum over live stacks
 var stack_count := 0                    # live stacks
@@ -282,6 +283,14 @@ func hold_floor(now: float, floor_exp: float) -> void:
 		if _expiry[i] >= floor_exp:
 			break
 		_expiry[i] = floor_exp
+
+
+## True if any live lot carries `flag` (e.g. FLAG_PASSED for Spreader's Contagion).
+func has_flag(now: float, flag: int) -> bool:
+	for i in range(_head, _expiry.size()):
+		if _expiry[i] > now and (_flags[i] & flag) != 0:
+			return true
+	return false
 
 
 ## v0.9.4 (Isotope arc): like sample(), with each lot's age kept: [seconds_left, damage_per_stack,

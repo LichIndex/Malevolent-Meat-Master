@@ -5,7 +5,7 @@ extends RefCounted
 ## Kept out of `run.gd` and completely inert (`any == false`) unless lab overrides place one of these
 ## keys on the loadout's behaviors, tank behaviors, five-piece table, or enable `Balance.PAIR_GRID`.
 
-const PREFIXES := ["br_", "rx_", "cb_"]
+const PREFIXES := ["br_", "rx_", "cb_", "st_", "sp_", "fl_", "dt_", "wd_", "gt_"]
 const SHELL_COL := Color("ffd27a")
 
 ## The 42 ordered two-fuel pairs: `"burning_fuel>landing_fuel"` -> `{id, name, fx}`.
@@ -71,6 +71,7 @@ var exposed_str := 0.0                # 0..1 strength of the "cracked" five-piec
 var temper_str := 0.0                 # 0..1 strength of the "temper" (White-Hot) five-piece payoff
 var cascade_str := 0.0                # 0..1 strength of Reactor's "cascade" five-piece payoff
 var finisher_str := 0.0               # 0..1 strength of Combo's "finisher" five-piece payoff
+var blastwave_str := 0.0              # 0..1 strength of Detonator's "blastwave" five-piece payoff
 var temper := 0.0                     # decaying shell-break temper points
 var temper_t := 0.0
 var forge_until := -99.0              # Nutcracker 2 (Slag Feed): cheaper fire window after breaking a shell
@@ -79,12 +80,16 @@ var counts := {}                      # lab / test telemetry
 var _base_cone := 0.0
 var _base_swaps: Array = []
 
-# Two-fuel runtime state
+# Two-fuel & open-piece runtime state
 var _pair_busy := false
 var _pair_chaining := false
 var _pop_fuel_sec := -1
 var _pop_fuel_given := 0.0
 var _pop_cool_given := 0.0
+var _bw_fuel_sec := -1
+var _bw_fuel_given := 0.0
+var _fl_burst_until := -99.0
+var _dt_fb_acc := 0
 var _seen_swap := -99.0
 var _prime_s := 0.0                   # seconds spent firing the current tank before a swap
 var _hold_s := 0.0                    # continuous seconds on one tank without swapping
@@ -129,7 +134,8 @@ func refresh() -> void:
 	temper_str = minf(1.0, float(t5.get("temper", 0.0)))
 	cascade_str = minf(1.0, float(t5.get("cascade", 0.0)))
 	finisher_str = minf(1.0, float(t5.get("finisher", 0.0)))
-	any = (not m.is_empty()) or exposed_str > 0.0 or temper_str > 0.0 or cascade_str > 0.0 or finisher_str > 0.0 or Balance.PAIR_GRID > 0
+	blastwave_str = minf(1.0, float(t5.get("blastwave", 0.0)))
+	any = (not m.is_empty()) or exposed_str > 0.0 or temper_str > 0.0 or cascade_str > 0.0 or finisher_str > 0.0 or blastwave_str > 0.0 or Balance.PAIR_GRID > 0
 	for i in tanks.size():
 		if i < _base_swaps.size():
 			tanks[i]["swap_time"] = _base_swaps[i]
@@ -357,12 +363,39 @@ func _pair_mark_mult(e: Enemy, tank: int) -> float:
 	return mult
 
 
+func _is_contagion_host(e: Enemy, t: float) -> bool:
+	if float(e.get_meta("sp_ctg_until", -99.0)) >= t:
+		return true
+	var lc: float = e.local_clock(t)
+	for k in e.burns:
+		if (e.burns[k] as BurnStacks).has_flag(lc, BurnStacks.FLAG_PASSED):
+			return true
+	return false
+
+
+func _warden_fz_cap() -> float:
+	return run.set_rules.v("fz_cap", 0.4) if run.set_rules != null and run.set_rules.on("fz_chill") else 0.4
+
+
 func _common_mult(e: Enemy, tank := -1) -> float:
 	var mult := _temper_mult()
-	if on("br_exo_temper") and run.clock <= exo_temper_until:
+	var now_t: float = float(run.clock)
+	if on("br_exo_temper") and now_t <= exo_temper_until:
 		mult *= 1.0 + v("br_exo_temper")
-	if float(e.get_meta("br_ovl_until", -99.0)) >= run.clock:
+	if float(e.get_meta("br_ovl_until", -99.0)) >= now_t:
 		mult *= 1.0 + float(e.get_meta("br_ovl_mult", 0.0))
+	if float(e.get_meta("dt_scorch_until", -99.0)) >= now_t:
+		mult *= 1.0 + float(e.get_meta("dt_scorch_mult", 0.0))
+	if on("sp_contagion") and _is_contagion_host(e, now_t):
+		mult *= 1.0 + v("sp_contagion")
+	if on("wd_chill_mult") and (float(e.get_meta("fz", 0.0)) >= _warden_fz_cap() - 0.01 or (e.stun > 0.0 and float(e.get_meta("fz", 0.0)) > 0.05)):
+		mult *= 1.0 + v("wd_chill_mult")
+	if on("gt_barrel_mult"):
+		var nbf := _burning_fuels_count(e, tank)
+		if nbf >= 2:
+			mult *= 1.0 + v("gt_barrel_mult") * float(nbf - 1)
+	if on("gt_spin_mult") and run.player != null and run.player.thrower != null and run.player.thrower.mech("gatling") > 0.0 and run.player.thrower.firing:
+		mult *= 1.0 + v("gt_spin_mult") * clampf(run.player.thrower.held_seconds() / maxf(0.2, v("gt_spin_s", 3.0)), 0.0, 1.0)
 	if on("br_sunder") and _shelled(e):
 		mult *= 1.0 + v("br_sunder")
 	if exposed_str > 0.0 and _is_exposed(e):
@@ -380,12 +413,20 @@ func _common_mult(e: Enemy, tank := -1) -> float:
 # ======================================================================= per volley
 func hit_mult(e: Enemy, tank: int) -> float:
 	_sync_swap_state()
-	if on("cb_primed") and run.clock - _last_volley_t >= 1.5:
-		_primed_until = maxf(_primed_until, run.clock + v("cb_primed_s", 2.5))
+	var now_t: float = float(run.clock)
+	if on("cb_primed") and now_t - _last_volley_t >= 1.5:
+		_primed_until = maxf(_primed_until, now_t + v("cb_primed_s", 2.5))
+	if on("fl_flashburn") and now_t - _last_volley_t >= v("fl_pause_need", 0.9):
+		_fl_burst_until = maxf(_fl_burst_until, now_t + v("fl_burst_s", 1.05))
+		_count("fl_snap")
 	_mark_eats(e, tank)
 	var mult := _common_mult(e, tank)
 	if has_tank(tank, "rx_chaser") and _chaser_left > 0:
 		mult *= 1.0 + tv(tank, "rx_chaser")
+	if on("fl_flashburn") and now_t <= _fl_burst_until and tank >= 0 and tank < run.lo["tanks"].size():
+		var fb_d: Dictionary = run.lo["tanks"][tank]["behaviors"]
+		if float(fb_d.get("flashpoint", 0.0)) > 0.0 or float(fb_d.get("go_up", 0.0)) > 0.0:
+			mult *= 1.0 + v("fl_flashburn")
 	return mult
 
 
@@ -397,7 +438,7 @@ func after_volley(tank: int, hits: Array, units: int) -> void:
 		if tank == th.active:
 			_prime_s += dt_est
 			_hold_s += dt_est
-		_last_volley_t = run.clock
+		_last_volley_t = float(run.clock)
 		if has_tank(tank, "rx_chaser") and _chaser_left > 0:
 			var used := mini(_chaser_left, units)
 			_chaser_left -= used
@@ -405,7 +446,17 @@ func after_volley(tank: int, hits: Array, units: int) -> void:
 			_count("rx_chaser", used)
 	if hits.is_empty():
 		return
+	if has_tank(tank, "dt_fb_units"):
+		_dt_fb_acc += units
+		var fb_every := maxi(10, int(tv(tank, "dt_fb_units", 60.0)))
+		if _dt_fb_acc >= fb_every:
+			_dt_fb_acc %= fb_every
+			var prof_fb: Dictionary = run.lo["tanks"][tank]
+			var ticks_fb := maxf(1.0, floorf(float(prof_fb["burn"]) / Balance.TICK_INTERVAL))
+			_hurl_fireball(tank, float(prof_fb["dmg"]) * ticks_fb * tv(tank, "dt_fb_direct", 30.0), int(tv(tank, "dt_fireball_stacks", 20.0)), null)
 	var touched_shell := false
+	var touched_chill := false
+	var touched_deep_lard := false
 	var pry := v("br_pry")
 	var follow_ext := v("cb_follow_ext", 0.25) if on("cb_follow") else 0.0
 	var cur_f := fuel_of(tank)
@@ -415,6 +466,22 @@ func after_volley(tank: int, hits: Array, units: int) -> void:
 		_mark_eats(e, tank)
 		if _shelled(e) or e.shield_event or e.armor_event:
 			touched_shell = true
+		if on("wd_chill_fuel") and (float(e.get_meta("fz", 0.0)) >= v("wd_chill_min", 0.15) or e.slow >= 0.20 or e.stun > 0.0):
+			touched_chill = true
+		if has_tank(tank, "st_gush_fuel") and _fuel_stacks(e, "fuel_lard") >= int(tv(tank, "st_gush_min", 100.0)):
+			touched_deep_lard = true
+		if has_tank(tank, "st_gush_every") and e.burns.has(tank):
+			var g_step := maxi(10, int(tv(tank, "st_gush_every", 250.0)))
+			var cur_st: int = (e.burns[tank] as BurnStacks).stack_count
+			var done_st := int(e.get_meta("st_gush_done", 0))
+			if cur_st < done_st * g_step:
+				done_st = cur_st / g_step
+			var fires := 0
+			while cur_st >= (done_st + 1) * g_step and fires < 2:
+				done_st += 1
+				fires += 1
+				_fire_gusher(e, tank)
+			e.set_meta("st_gush_done", done_st)
 		if pry > 0.0 and not e.boss:
 			_check_pry(e, pry)
 		if follow_ext > 0.0 and float(e.get_meta("pair_mark_until", -99.0)) >= float(run.clock):
@@ -426,6 +493,10 @@ func after_volley(tank: int, hits: Array, units: int) -> void:
 		var refund := 0.0
 		if touched_shell and on("br_shell_fuel"):
 			refund = maxf(refund, v("br_shell_fuel"))
+		if touched_chill and on("wd_chill_fuel"):
+			refund = maxf(refund, v("wd_chill_fuel"))
+		if touched_deep_lard and has_tank(tank, "st_gush_fuel"):
+			refund = maxf(refund, tv(tank, "st_gush_fuel"))
 		if on("br_forge_fuel") and run.clock <= forge_until:
 			refund = maxf(refund, v("br_forge_fuel"))
 		if on("cb_swap_free") and run.clock <= _swap_free_until:
@@ -448,6 +519,15 @@ func tick_enemy_mult(e: Enemy, key: int, _t: float) -> float:
 
 func tick_mults(e: Enemy, key: int, mults: Dictionary, t: float) -> void:
 	_mark_eats(e, key)
+	if on("sp_contagion_bite") and _is_contagion_host(e, t):
+		mults["shield"] = maxf(float(mults["shield"]), v("sp_contagion_bite"))
+		mults["armor"] = maxf(float(mults["armor"]), v("sp_contagion_bite"))
+	if on("wd_chill_bite") and (float(e.get_meta("fz", 0.0)) >= _warden_fz_cap() - 0.01 or (e.stun > 0.0 and float(e.get_meta("fz", 0.0)) > 0.05)):
+		mults["shield"] = maxf(float(mults["shield"]), v("wd_chill_bite"))
+		mults["armor"] = maxf(float(mults["armor"]), v("wd_chill_bite"))
+	if on("fl_flash_bite") and t <= _fl_burst_until:
+		mults["shield"] = maxf(float(mults["shield"]), v("fl_flash_bite"))
+		mults["armor"] = maxf(float(mults["armor"]), v("fl_flash_bite"))
 	if e.has_meta("br_eaten"):
 		var bonus := 1.0 + float(e.get_meta("br_eaten"))
 		mults["armor"] = float(mults["armor"]) * bonus
@@ -490,6 +570,37 @@ func enemy_tick(e: Enemy, t: float) -> void:
 	var pry := v("br_pry")
 	if pry > 0.0 and not e.boss:
 		_check_pry(e, pry)
+	if on("wd_freeze_fuel") and e.stun > 0.0 and float(e.get_meta("fz", 0.0)) >= _warden_fz_cap() - 0.01 and t - float(e.get_meta("wd_frz_t", -99.0)) >= 4.0:
+		e.set_meta("wd_frz_t", t)
+		if run.player != null and run.player.thrower != null:
+			run.player.thrower.refill(run.player.thrower.active, v("wd_freeze_fuel"))
+			_count("wd_freeze_fuel")
+	if on("sp_contagion_hop") and _is_contagion_host(e, t) and t - float(e.get_meta("sp_hop_t", -99.0)) >= 1.0:
+		e.set_meta("sp_hop_t", t)
+		var lc_sp: float = e.local_clock(t)
+		var hop_sh := minf(1.0, v("sp_contagion_hop"))
+		var hop_r := v("sp_contagion_r", 160.0)
+		var hop_n := int(v("sp_contagion_n", 4.0))
+		var moved_sp := 0
+		for k_sp in e.burns:
+			var lots_sp: Array = (e.burns[k_sp] as BurnStacks).sample(hop_sh, lc_sp, BurnStacks.FLAG_CONTAGION)
+			if lots_sp.is_empty():
+				continue
+			for o_sp in run.effects._nearest(e.position, hop_n, hop_r, {e: true}):
+				var onow_sp: float = o_sp.local_clock(t)
+				o_sp.set_meta("sp_ctg_until", t + 3.0)
+				for lot_sp in lots_sp:
+					BurnStacks.src = BurnStacks.SRC_EXOTIC
+					o_sp.add_stacks(int(k_sp), float(lot_sp[1]), int(lot_sp[2]), onow_sp + float(lot_sp[0]), -1.0, int(lot_sp[3]) | BurnStacks.FLAG_PASSED | BurnStacks.FLAG_CONTAGION)
+					moved_sp += int(lot_sp[2])
+		if moved_sp > 0:
+			_count("contagion_hop", moved_sp)
+			if run.set_rules != null and run.set_rules.v("pk_fuel") > 0.0 and run.player != null:
+				run.player.thrower.refill(run.player.thrower.active, float(moved_sp) * run.set_rules.v("pk_fuel"))
+	if blastwave_str > 0.0 and run.player != null and run.player.thrower != null and run.player.thrower.mech("boom_half") > 0.0:
+		if not e.has_meta("dt_bw_half") and float(e.pools["health"]) <= float(e.max_pools["health"]) * 0.5:
+			e.set_meta("dt_bw_half", true)
+			_trigger_blastwave(e, e.position + e.hit_offset, 0.5)
 	if float(e.get_meta("pair_mark_until", -99.0)) >= t:
 		var mfa := String(e.get_meta("pair_mark_fa", ""))
 		var mpid := String(e.get_meta("pair_mark_id", ""))
@@ -1141,5 +1252,110 @@ func _burst_shell(e: Enemy, _pool: String, raw: float, depth: int) -> void:
 		shell_broke(item[0], item[1], depth + 1)
 
 
-func on_kill(_e: Enemy, _counts: Dictionary, _center: Vector2) -> void:
-	pass
+func _fire_gusher(e: Enemy, tank: int) -> void:
+	if not e.burns.has(tank):
+		return
+	var bs: BurnStacks = e.burns[tank]
+	var lc: float = e.local_clock(float(run.clock))
+	var scale_cap := minf(1.0, 1200.0 / maxf(1.0, float(bs.stack_count)))
+	var raw: float = bs.remaining_damage(lc) * scale_cap * tv(tank, "st_gush_mult", 0.45)
+	if raw <= 0.0:
+		return
+	var r := tv(tank, "st_gush_r", 180.0)
+	var fname := fuel_of(tank)
+	var unit_m := {"health": 1.0, "shield": 1.0, "armor": 1.0}
+	var c: Vector2 = e.position + e.hit_offset
+	for o in run.enemies:
+		if o.dead or o.is_dead():
+			continue
+		if o == e or c.distance_to(o.position + o.hit_offset) <= r + o.radius:
+			Enemy.src = "exotic"
+			Enemy.fuel = fname
+			o.apply_burn(raw, unit_m)
+			o.last_damage = run.clock
+	_count("gusher")
+
+
+func _trigger_blastwave(e: Enemy, center: Vector2, scale_sh: float) -> void:
+	var w: float = float(e.max_pools["health"]) + float(e.max_pools["shield"]) + float(e.max_pools["armor"])
+	var raw: float = w * Balance.BLASTWAVE_MULT * scale_sh * blastwave_str
+	var reach := 180.0
+	if run.player != null and run.player.thrower != null:
+		reach = maxf(150.0, run.player.thrower.mech("boom_r", 180.0))
+	var tk: int = int(run.player.thrower.active) if run.player != null and run.player.thrower != null else 0
+	var fname := fuel_of(tk)
+	var unit_m := {"health": 1.0, "shield": 1.0, "armor": 1.0}
+	var scorch_m: float = Balance.BLASTWAVE_SCORCH * blastwave_str
+	var scorch_u: float = float(run.clock) + Balance.BLASTWAVE_S
+	for o in run.enemies:
+		if o.dead or o == e or o.is_dead():
+			continue
+		if center.distance_to(o.position + o.hit_offset) <= reach + o.radius:
+			if raw > 0.0:
+				Enemy.src = "set"
+				Enemy.fuel = fname
+				o.apply_burn(raw, unit_m)
+				o.last_damage = run.clock
+			o.set_meta("dt_scorch_until", scorch_u)
+			o.set_meta("dt_scorch_mult", maxf(float(o.get_meta("dt_scorch_mult", 0.0)), scorch_m))
+	if run.player != null and run.player.thrower != null and Balance.BLASTWAVE_FUEL > 0.0:
+		var sec := int(floorf(float(run.clock)))
+		if sec != _bw_fuel_sec:
+			_bw_fuel_sec = sec
+			_bw_fuel_given = 0.0
+		var give: float = Balance.BLASTWAVE_FUEL * blastwave_str * scale_sh
+		if _bw_fuel_given < 60.0:
+			var amt := minf(give, 60.0 - _bw_fuel_given)
+			_bw_fuel_given += amt
+			run.player.thrower.refill(tk, amt)
+	_count("blastwave")
+
+
+func _hurl_fireball(tank: int, raw: float, stacks: int, skip_e) -> void:
+	if raw <= 0.0 and stacks <= 0:
+		return
+	if run.player == null or tank < 0 or tank >= run.lo["tanks"].size():
+		return
+	var origin: Vector2 = run.player.muzzle_position()
+	var seek_r := tv(tank, "dt_fireball_seek", 720.0)
+	var best: Enemy = null
+	var best_sc := -1.0
+	for o in run.enemies:
+		if o.dead or o == skip_e or o.is_dead():
+			continue
+		if origin.distance_to(o.position + o.hit_offset) > seek_r + o.radius:
+			continue
+		var sc: float = (1e9 if o.boss else (1e7 if o.elite else 0.0)) + float(o.pools["health"]) + float(o.pools["shield"]) + float(o.pools["armor"])
+		if sc > best_sc:
+			best_sc = sc
+			best = o
+	if best == null:
+		return
+	var c: Vector2 = best.position + best.hit_offset
+	var r := tv(tank, "dt_fireball_r", 180.0)
+	var prof: Dictionary = run.lo["tanks"][tank]
+	var fname := String(prof.get("fuel", ""))
+	var unit_m := {"health": 1.0, "shield": 1.0, "armor": 1.0}
+	for o2 in run.enemies:
+		if o2.dead or o2 == skip_e or o2.is_dead():
+			continue
+		if o2 == best or c.distance_to(o2.position + o2.hit_offset) <= r + o2.radius:
+			if raw > 0.0:
+				Enemy.src = "exotic"
+				Enemy.fuel = fname
+				o2.apply_burn(raw, unit_m)
+				o2.last_damage = run.clock
+			if stacks > 0 and not o2.is_dead():
+				var lc2: float = o2.local_clock(float(run.clock))
+				BurnStacks.src = BurnStacks.SRC_EXOTIC
+				o2.add_stacks(tank, float(prof["dmg"]), stacks, lc2 + float(prof["burn"]), lc2)
+	_count("dt_fireball")
+
+
+func on_kill(e: Enemy, _counts: Dictionary, center: Vector2) -> void:
+	if blastwave_str > 0.0:
+		_trigger_blastwave(e, center, 1.0)
+	var fb_tk := tk_of("dt_fireball")
+	if fb_tk >= 0:
+		var dead_w: float = float(e.max_pools["health"]) + float(e.max_pools["shield"]) + float(e.max_pools["armor"])
+		_hurl_fireball(fb_tk, dead_w * tv(fb_tk, "dt_fireball"), int(tv(fb_tk, "dt_fireball_stacks", 20.0)), e)

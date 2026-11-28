@@ -133,7 +133,7 @@ static var WELL_DONE_STEPS := 4
 static var WHOLE_HOG_PER := 0.05
 static var WHOLE_HOG_CAP := 1.0
 static var T5FX_KIND_CHANCE := {"far": 0.09, "hot": 0.1667, "low": 0.13, "swap": 0.12,
-	"cold": 0.08, "sear": 0.1667, "seam": 0.1667, "plate": 0.06, "eureka": 0.05, "mitt": 0.1667, "prime": 0.09, "round": 0.1667, "frenzy": 0.1667, "frenzy2": 0.1667, "cracked": 0.1667, "temper": 0.1667, "cascade": 0.1667, "finisher": 0.1667}
+	"cold": 0.08, "sear": 0.1667, "seam": 0.1667, "plate": 0.06, "eureka": 0.05, "mitt": 0.1667, "prime": 0.09, "round": 0.1667, "frenzy": 0.1667, "frenzy2": 0.1667, "cracked": 0.1667, "temper": 0.1667, "cascade": 0.1667, "finisher": 0.1667, "blastwave": 0.1667}
 static var EXPOSED_MULT := 1.5                # LAB (the Breaker's five-piece candidate): damage bonus on a mutant whose shell broke
 static var TEMPER_PER := 0.8                  # LAB (the Breaker's White-Hot five-piece): damage added per point of shell-break temper
 static var TEMPER_CAP := 4.0                  # ...up to this bonus (x5.0 at 4.0), scaled by five-piece strength
@@ -146,6 +146,10 @@ static var REACTOR_RES_PER := 0.10            # LAB (Reactor five-piece, Cascade
 static var REACTOR_RES_CAP := 0.75            # ...up to this bonus, scaled by five-piece strength
 static var REACTOR_RES_S := 6.0               # ...seconds resonance holds after the last pop on that mutant
 static var COMBO_FINISH_MULT := 0.55          # LAB (Combo five-piece, Finisher): extra multiplier when another fuel hits a marked mutant
+static var BLASTWAVE_MULT := 0.12             # LAB (Detonator five-piece, Blastwave): secondary aftershock share of max pools across boom_r
+static var BLASTWAVE_SCORCH := 0.25           # ...and extra damage taken by survivors caught in a blastwave
+static var BLASTWAVE_S := 5.0                 # ...seconds scorch holds
+static var BLASTWAVE_FUEL := 4.0              # ...fuel refunded per blastwave detonation
 static var T5FX_STREAK := 20.0                # LAB (the Frenzy's five-piece): the kill streak it needs
 static var T5FX_MULT := 2.0
 static var T5FX_SWAP_WINDOW := 2.5

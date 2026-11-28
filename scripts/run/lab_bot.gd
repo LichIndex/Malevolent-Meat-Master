@@ -277,6 +277,11 @@ func step(delta: float) -> void:
 			fire = true
 		elif th.charge < 0.999 and _nearest_dist() > panic_dist * charger_panic:
 			fire = false
+	if flash_pilot:                            # LAB (archetypes): the Flash's pilot: snap bursts inside front_s, pause to re-arm opener
+		if th.firing and th._streak_t >= flash_burst_s and _nearest_dist() > panic_dist * 0.55:
+			fire = false
+		elif not th.firing and th._since_fire < flash_pause_s and _nearest_dist() > panic_dist * 0.55:
+			fire = false
 	if (1 if fire else 0) != th.bot_trigger and th.bot_trigger >= 0:
 		toggles += 1
 	th.bot_trigger = 1 if fire else 0
@@ -509,6 +514,9 @@ var combo_prime_s := 1.1
 var combo_finish_s := 2.2
 var _combo_mode := 0             # 0 = priming on tank 0, 1 = cashing in on tank 1
 var _combo_t := 0.0
+var flash_pilot := false         # LAB: the Flash's pilot: snap bursts inside front_s, pause past opener_s
+var flash_burst_s := 0.95
+var flash_pause_s := 1.05
 
 
 func _choose_stacker(p: Player) -> void:
@@ -686,7 +694,7 @@ func _tank_value(prof: Dictionary) -> float:
 
 
 func _choose_tank(th: Flamethrower) -> void:
-	if th.swap_t > 0.0:
+	if th.swap_t > 0.0 or th.mech("gatling") > 0.0:
 		return
 	if reactor and th.tanks.size() > 1 and th.mech("gatling") <= 0.0:
 		if _swap_cd <= swap_cooldown - reactor_beat and th.firing:
