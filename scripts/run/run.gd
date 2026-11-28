@@ -1973,6 +1973,8 @@ func _add_truck_cat() -> void:
 	truck_cat.texture = Art.frame_texture("truck_cat", 0)
 	truck_cat.centered = false
 	truck_cat.offset = -Art.origin_of("truck_cat")
+	if Art.scale_of("truck_cat") < 1.0 or bool(Art.def("truck_cat").get("smooth", false)):
+		truck_cat.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	# (a child of the truck, which is drawn at half its art's size: so is he, in the art's own px)
 	truck_cat.scale = Vector2.ONE * (Art.scale_of("truck_cat") / Art.scale_of("meat_truck"))
 	truck_cat.position = _cat_spot()

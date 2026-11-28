@@ -134,7 +134,7 @@ func build(parts: Dictionary, tank_fuels: Array) -> void:
 	if rack_new:
 		var fid0 := "rack_frame_%d" % n
 		var right0 := PREVIEW_ROW_RIGHT + Vector2(0, 84.0)      # the row's right end, on the ground
-		var fw := float(Art.def(fid0)["size"].x)
+		var fw := float(Art.def(fid0)["size"].x) * Art.scale_of(fid0)
 		var x0 := right0.x - fw
 		var made0 := []
 		for i in mini(n, tank_fuels.size()):
@@ -144,7 +144,7 @@ func build(parts: Dictionary, tank_fuels: Array) -> void:
 			var tid := "rack_tank_%s" % ["a", "b", "c"][i % 3]
 			var t := Art.make_static(tid)
 			# tank 1 is beside him (the right end); the rest step left, RACK_PITCH apart
-			t.position = Vector2(right0.x - 3.0 - float(Art.def(tid)["size"].x) - RACK_PITCH * i, right0.y - 3.0)
+			t.position = Vector2(right0.x - 3.0 - float(Art.def(tid)["size"].x) * Art.scale_of(tid) - RACK_PITCH * i, right0.y - 3.0)
 			t.set_meta("index", i)
 			t.set_meta("fuel", fuel_id)
 			t.set_meta("art", tid)
@@ -236,7 +236,7 @@ func build(parts: Dictionary, tank_fuels: Array) -> void:
 	hose.texture = hose_texture(_hose_plain)
 	hose.texture_mode = Line2D.LINE_TEXTURE_TILE
 	hose.texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED
-	hose.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	hose.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 	hose.joint_mode = Line2D.LINE_JOINT_ROUND
 	hose.begin_cap_mode = Line2D.LINE_CAP_ROUND
 	hose.end_cap_mode = Line2D.LINE_CAP_ROUND
@@ -382,23 +382,28 @@ static func bay(frame_art: String, i: int) -> Vector2:
 ## pattern: "smooth" (no rings), "tape" (a band of silver duct tape now and then), "drip" (a glowing
 ## drop of molten metal now and then).
 static func hose_texture(c: Color, pattern := "") -> ImageTexture:
-	var w := 48 if pattern == "tape" or pattern == "drip" else 6
-	var img := Image.create(w, 8, false, Image.FORMAT_RGBA8)
+	var w := 96 if pattern == "tape" or pattern == "drip" else 16
+	var h := 24
+	var img := Image.create(w, h, false, Image.FORMAT_RGBA8)
 	for x in w:
-		for y in 8:
-			var col := c
-			if y == 0 or y == 7:
-				col = c.darkened(0.65)
-			elif y == 1 or y == 2:
-				col = c.lightened(0.25)
-			elif y == 6:
-				col = c.darkened(0.35)
-			if x % 6 == 5 and y > 0 and y < 7 and pattern != "smooth":
-				col = col.darkened(0.4)
-			if pattern == "tape" and x >= 20 and x < 26 and y > 0 and y < 7:
-				col = Color("dfe2e6") if y < 3 else (Color("b8bcc4") if y < 5 else Color("8a8e96"))
-			if pattern == "drip" and x >= 30 and x < 32 and y >= 5 and y < 8:
-				col = Color("ffb02a") if y < 7 else Color("ff7a1a")
+		var rib := 0.5 + 0.5 * cos(float(x) * TAU / 8.0)
+		for y in h:
+			var v := (float(y) + 0.5) / float(h)
+			var cyl := sin(clampf(v, 0.0, 1.0) * PI)
+			var spec := exp(-pow((v - 0.28) / 0.14, 2.0))
+			var edge_ao := smoothstep(0.0, 0.14, v) * smoothstep(0.0, 0.14, 1.0 - v)
+			var col := c.darkened(0.62 * (1.0 - cyl)).lightened(0.28 * spec)
+			if pattern != "smooth":
+				col = col.darkened(0.22 * (1.0 - rib))
+			col = Color("181316").lerp(col, edge_ao)
+			var alpha := smoothstep(0.0, 0.07, v) * smoothstep(0.0, 0.07, 1.0 - v)
+			if pattern == "tape" and x >= 38 and x < 54 and v > 0.06 and v < 0.94:
+				var tape_base := Color("d8dce2").darkened(0.45 * (1.0 - cyl)).lightened(0.22 * spec)
+				col = Color("1e1a1e").lerp(tape_base, edge_ao)
+			if pattern == "drip" and x >= 60 and x < 68 and v >= 0.58:
+				var glow := smoothstep(0.58, 0.95, v)
+				col = col.lerp(Color("ffb838") if v < 0.82 else Color("ff6e18"), glow)
+			col.a = alpha
 			img.set_pixel(x, y, col)
 	return ImageTexture.create_from_image(img)
 
