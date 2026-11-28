@@ -75,7 +75,7 @@ var _flames: AnimatedSprite2D
 # mutant on fire, and a shield still shows as the blue of its bar.
 const SHOW_AURA := false
 const SHOW_SHIELD_BUBBLE := false
-const SHOW_BOSS_PIECE := false
+const SHOW_BOSS_PIECE := true
 var _glow: Sprite2D
 var _aura: Sprite2D
 var _bubble: Sprite2D
@@ -500,6 +500,8 @@ func _update_visuals(delta: float) -> void:
 		_flash -= delta
 		c = c.lerp(Color(1.6, 1.3, 1.0), 0.5)
 	_sprite.modulate = c
+	if _piece:
+		_piece.modulate = c
 	if _bubble:
 		_bubble.visible = pools["shield"] > 0.0
 		_bubble.modulate.a = 0.5 + 0.5 * pools["shield"] / maxf(1.0, max_pools["shield"])
