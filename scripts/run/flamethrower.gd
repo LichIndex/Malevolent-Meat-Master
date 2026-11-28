@@ -463,13 +463,13 @@ func _process(delta: float) -> void:
 			unit_heat = xr.unit_heat(self, unit_heat)
 		if heat_relief > 0.0 and unit_heat > 0.0:             # LAB (archetypes): Banked Fire
 			unit_heat *= 1.0 - heat_relief
+		var skip_heat := unit_heat < 0.0
 		if unit_heat > 0.0 and mech("streak_cool") > 0.0 and frenzy_streak >= mech("streak_cool"):      # LAB candidate: at that kill streak the gun makes no heat
-			unit_heat = -0.000001                    # (under zero: the held trigger's own heat is skipped too, as for any volley that makes no heat)
+			unit_heat = 0.0
+			skip_heat = true
 		_streak_t += delta
 		_streak_heat += maxf(0.0, unit_heat)
-		var floor_add := maxf(0.0, _streak_t * heat_cap / Balance.HOLD_MAX_SECONDS - _streak_heat - _streak_extra)
-		if unit_heat < 0.0:
-			floor_add = 0.0
+		var floor_add := 0.0 if skip_heat else maxf(0.0, _streak_t * heat_cap / Balance.HOLD_MAX_SECONDS - _streak_heat - _streak_extra)
 		floor_add *= 1.0 - heat_relief                        # (...and the hold's own floor eases with it)
 		_streak_extra += floor_add
 		if not no_heat:
@@ -502,11 +502,11 @@ func _process(delta: float) -> void:
 				_still_acc -= n_still
 				if n_still > 0:
 					units_fired.emit(n_still, _prev_tank)
-			if charge > 0.0:                   # LAB: the Charger's charge is spent over seconds of fire
-				charge = maxf(0.0, charge - delta / maxf(0.2, mech("chg_spend", 3.0)))
 			if _pent > 0.0:                    # v0.9.9: Pent-Up: a full charge is spent over 30 units
 				# v0.9.70: with a boss on the field the charge lasts pent_boss times as long
 				_pent = maxf(0.0, _pent - mech("pent_cap", 1.0) / 30.0 * units / (maxf(1.0, mech("pent_boss", 1.0)) if boss_about else 1.0))
+		if charge > 0.0:                   # LAB: the Charger's charge is spent over seconds of fire
+			charge = maxf(0.0, charge - delta / maxf(0.2, mech("chg_spend", 3.0)))
 		_check_cooker()
 		if xr != null and overheated() and not cooker_open():
 			xr.overheat(self)

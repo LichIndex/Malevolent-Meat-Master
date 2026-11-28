@@ -1745,6 +1745,7 @@ func _dot_tick(t: float) -> void:
 			for o in enemies:
 				if o.dead or dying.has(o) or o.position.distance_to(bq[0]) > float(bq[2]) + o.radius:
 					continue
+				Enemy.src = "blast"
 				o.apply_burn(float(bq[1]), {"health": 1.0, "shield": 1.0, "armor": 1.0})
 				boom_hits += 1
 				# "boom_exec": a blast finishes a mutant it leaves under that share of its health (not a boss)
