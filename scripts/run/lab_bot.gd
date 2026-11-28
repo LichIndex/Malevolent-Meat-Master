@@ -502,6 +502,13 @@ var _stacker_id := 0
 var charger := false             # LAB: the Charger's pilot
 var charger_panic := 0.6         # ...which fires early only when something is this share of the panic distance away
 var stacker_bite := 0.0          # LAB: seconds; the Stacker's pilot leaves its target for a mutant that will bite sooner than this
+var reactor := false             # LAB: the Reactor's pilot: alternate fuels on a beat whenever mutants in reach carry another fuel
+var reactor_beat := 0.9
+var combo := false               # LAB: the Combo's pilot: prime with one fuel, swap, then hold the finisher while marks hold
+var combo_prime_s := 1.1
+var combo_finish_s := 2.2
+var _combo_mode := 0             # 0 = priming on tank 0, 1 = cashing in on tank 1
+var _combo_t := 0.0
 
 
 func _choose_stacker(p: Player) -> void:
@@ -680,6 +687,41 @@ func _tank_value(prof: Dictionary) -> float:
 
 func _choose_tank(th: Flamethrower) -> void:
 	if th.swap_t > 0.0:
+		return
+	if reactor and th.tanks.size() > 1 and th.mech("gatling") <= 0.0:
+		if _swap_cd <= swap_cooldown - reactor_beat and th.firing:
+			var best_r := -1
+			var best_rs := 0.1
+			for i in th.tanks.size():
+				if i == th.active or float(th.fuel[i]) < float(th.tanks[i]["capacity"]) * 0.2:
+					continue
+				var rs0 := _react_share(th, i)
+				if rs0 > best_rs:
+					best_rs = rs0
+					best_r = i
+			if best_r >= 0:
+				th.swap_to(best_r)
+				swaps += 1
+				_swap_cd = swap_cooldown
+		return
+	if combo and th.tanks.size() > 1 and th.mech("gatling") <= 0.0:
+		var dt_s: float = swap_cooldown - _swap_cd
+		if _combo_mode == 0:
+			if th.active != 0 and float(th.fuel[0]) >= float(th.tanks[0]["capacity"]) * 0.2 and dt_s >= 0.6:
+				th.swap_to(0)
+				swaps += 1
+				_swap_cd = swap_cooldown
+			elif th.active == 0 and dt_s >= combo_prime_s and _react_share(th, 1) > 0.15 and float(th.fuel[1]) >= float(th.tanks[1]["capacity"]) * 0.25:
+				_combo_mode = 1
+				th.swap_to(1)
+				swaps += 1
+				_swap_cd = swap_cooldown
+		else:
+			if dt_s >= combo_finish_s and float(th.fuel[0]) >= float(th.tanks[0]["capacity"]) * 0.25:
+				_combo_mode = 0
+				th.swap_to(0)
+				swaps += 1
+				_swap_cd = swap_cooldown
 		return
 	if rotate > 0.0 and th.tanks.size() > 1:                # (lab only: a blind rotation, to measure against)
 		if _swap_cd <= swap_cooldown - rotate and th.firing:

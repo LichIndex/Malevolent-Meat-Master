@@ -274,6 +274,16 @@ func _apply_once(now: float, flag: int, time_mult: float, add_s: float, dmg_mult
 	_head = 0
 
 
+## LAB (Two fuels: Marrow, Weld, Never Dries): hold live stacks from expiring before `floor_exp` (preserves sort order).
+func hold_floor(now: float, floor_exp: float) -> void:
+	for i in range(_head, _expiry.size()):
+		if _expiry[i] <= now:
+			continue
+		if _expiry[i] >= floor_exp:
+			break
+		_expiry[i] = floor_exp
+
+
 ## v0.9.4 (Isotope arc): like sample(), with each lot's age kept: [seconds_left, damage_per_stack,
 ## count, seconds_burned].
 func sample_aged(share: float, now: float) -> Array:

@@ -75,6 +75,9 @@ func power(key: int) -> float:
 
 ## Stacks of tank `key` just landed on `e` (from a source that counts).
 func landed(e: Enemy, key: int) -> void:
+	if Balance.PAIR_GRID > 0 and run.arch_rules != null:
+		run.arch_rules.pair_landed(e, key)
+		return
 	if _busy or e.dead or not on():
 		return
 	var fb := fuel_of(key)

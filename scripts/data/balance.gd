@@ -133,11 +133,19 @@ static var WELL_DONE_STEPS := 4
 static var WHOLE_HOG_PER := 0.05
 static var WHOLE_HOG_CAP := 1.0
 static var T5FX_KIND_CHANCE := {"far": 0.09, "hot": 0.1667, "low": 0.13, "swap": 0.12,
-	"cold": 0.08, "sear": 0.1667, "seam": 0.1667, "plate": 0.06, "eureka": 0.05, "mitt": 0.1667, "prime": 0.09, "round": 0.1667, "frenzy": 0.1667, "frenzy2": 0.1667, "cracked": 0.1667, "temper": 0.1667}
+	"cold": 0.08, "sear": 0.1667, "seam": 0.1667, "plate": 0.06, "eureka": 0.05, "mitt": 0.1667, "prime": 0.09, "round": 0.1667, "frenzy": 0.1667, "frenzy2": 0.1667, "cracked": 0.1667, "temper": 0.1667, "cascade": 0.1667, "finisher": 0.1667}
 static var EXPOSED_MULT := 1.5                # LAB (the Breaker's five-piece candidate): damage bonus on a mutant whose shell broke
 static var TEMPER_PER := 0.8                  # LAB (the Breaker's White-Hot five-piece): damage added per point of shell-break temper
 static var TEMPER_CAP := 4.0                  # ...up to this bonus (x5.0 at 4.0), scaled by five-piece strength
 static var TEMPER_LEAK := 0.12                # ...share of temper lost per second without a break
+static var PAIR_GRID := 0                     # LAB (Two fuels): 1 switches on the 42-cell ordered pair grid in RunArchRules (0: shipped RunReactions)
+static var PAIR_CD := 0.70                    # ...base wait per mutant on a burning fuel's pair (scaled by rx_cd)
+static var PAIR_POP_BASE := 0.06              # ...base share of burning fire a pair's pop cashes in
+static var PAIR_MARK_DUR := 4.5               # ...base seconds a pair's mark holds (scaled by 1 + cb_mark_dur)
+static var REACTOR_RES_PER := 0.10            # LAB (Reactor five-piece, Cascade): damage bonus per reaction resonance stack on a mutant
+static var REACTOR_RES_CAP := 0.75            # ...up to this bonus, scaled by five-piece strength
+static var REACTOR_RES_S := 6.0               # ...seconds resonance holds after the last pop on that mutant
+static var COMBO_FINISH_MULT := 0.55          # LAB (Combo five-piece, Finisher): extra multiplier when another fuel hits a marked mutant
 static var T5FX_STREAK := 20.0                # LAB (the Frenzy's five-piece): the kill streak it needs
 static var T5FX_MULT := 2.0
 static var T5FX_SWAP_WINDOW := 2.5
