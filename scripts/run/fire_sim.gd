@@ -68,11 +68,11 @@ const FAN_FROM := 30.0                 # cone degrees: narrower cones keep the s
 const TONGUE_FROM := 30.0              # cone degrees: narrower cones keep the single jet
 const TONGUE_DEG := 20.0               # one tongue per this many degrees of cone (2 to 5)
 static var TONGUE_FILL := 0.3          # each tongue's spread, as a share of its slice of the cone
-static var FEED_FRAC := 0.2            # how far out each tongue is fed (share of the range)
-static var STEER_FRAC := 0.5           # how far each tongue's lane steers the air (share of the range)
-static var STEER_MIX := 0.3            # how hard (per frame)
-static var REACH_CUT := 1.0            # heat past this share of the range dies off fast...
-static var REACH_COOL := 10.0          # ...this fast (per second, on top of the fuel's own cooling)
+static var FEED_FRAC := 0.46           # how far out the cone core is actively fed (share of the range)
+static var STEER_FRAC := 0.92          # how far the pressurized cone steers the air (share of the range)
+static var STEER_MIX := 0.46           # how hard (per frame)
+static var REACH_CUT := 0.98           # heat past this share of the range dies off fast...
+static var REACH_COOL := 18.0          # ...this fast (per second, on top of the fuel's own cooling)
 
 const LIGHT_PX := 8.0                  # LIVE ULTRA: the light is worked out at 1/8 resolution
 ## LIVE ULTRA combustion, tuned by eye (the shader comments say what each does).

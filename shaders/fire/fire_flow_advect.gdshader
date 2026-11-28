@@ -54,12 +54,16 @@ void fragment() {
 		float ws = w.x + w.y + w.z + w.w;
 		w = ws > 0.001 ? w / ws : onehot(float(active_slot));
 
-		// Buoyancy vs liquid weight (Rad Syrup has negative buoy + heavy weight, visibly arcing downward;
-		// Lard & Hooch rise strongly; Ion hovers near neutral)
-		v.y += (-dot(w, buoy4) * d.x + dot(w, weight4) * (d.z + d.w * 0.25)) * dt;
+		// Inside the pressurized gameplay cone stream, forward jet momentum dominates over buoyancy/gravity
+		// so the core plume tracks the cone, then rises/falls freely as it spills outside the lines!
+		float u_rad_c, u_ang_c, sa_c;
+		float in_cone = cone_envelope(cell, u_rad_c, u_ang_c, sa_c);
+		float grav_free = mix(1.0, 0.24, in_cone);
+		v.y += (-dot(w, buoy4) * d.x + dot(w, weight4) * (d.z + d.w * 0.25)) * grav_free * dt;
 
 		float calm = mode == 0 ? clamp(length(cell - muzzle) * cell_px / 130.0, 0.2, 1.0) : 1.0;
-		v += curl_noise(cell * cell_px, t) * dot(w, noise4) * calm * clamp(d.x * 1.4 + d.z * 0.6, 0.0, 1.0) * dt;
+		float turb_scale = mix(1.0, 0.58, in_cone);
+		v += curl_noise(cell * cell_px, t) * dot(w, noise4) * calm * turb_scale * clamp(d.x * 1.4 + d.z * 0.6, 0.0, 1.0) * dt;
 
 		// Vorticity confinement keeps Lard/Ion swirls crisp while Hooch/Thermite stay laminar
 		float wc = W(fi);
@@ -88,6 +92,12 @@ void fragment() {
 		}
 
 		v *= exp(-dot(w, drag4) * dt);
+		// Decelerate nozzle jet past ~88% of cone range so plumes billow and curl out around the cone arc
+		// instead of blasting 40% past the actual damage range!
+		if (firing == 1 && mode == 0 && u_rad_c > 0.86) {
+			float end_drag = smoothstep(0.86, 1.12, u_rad_c) * 16.0;
+			v *= exp(-end_drag * dt);
+		}
 		float sol = texelFetch(mask_tex, ci, 0).r;
 		v *= pow(0.12, sol * dt * 60.0);
 
