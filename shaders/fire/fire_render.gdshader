@@ -60,6 +60,9 @@ uniform vec2 ride_w = vec2(1.0, 0.0);
 uniform float relief = 0.0;
 uniform float flow_k = 0.5;
 uniform float lick_reach = 220.0;
+uniform vec4 stream_p = vec4(0.0);      // Stage 2: x = Lance, y = Mist, z = Cryo, w = Redline
+uniform float gatling_spin = 1.0;
+uniform vec4 pulses[4];                 // Stage 2: x = radius_cells, y = aim_rad, z = half_angle, w = intensity
 
 float pick4r(vec4 v, int i) {
 	return i == 0 ? v.x : (i == 1 ? v.y : (i == 2 ? v.z : v.w));
@@ -198,7 +201,7 @@ vec4 look(int s, int reg, float T, float S, float M, vec2 cell, vec2 adv_cell, v
 	float a = sa;
 
 	// 2. Crisp Pixel-Stepped Airborne Liquid / Gel / Sludge / Mist
-	float liq_thresh = (reg == 1 || reg == 5) ? 0.13 : 0.22;
+	float liq_thresh = mix((reg == 1 || reg == 5) ? 0.13 : 0.22, 0.075, stream_p.y);
 	bool has_liq = M > liq_thresh;
 	vec3 liq_col = vec3(0.0);
 	if (has_liq) {
@@ -215,8 +218,12 @@ vec4 look(int s, int reg, float T, float S, float M, vec2 cell, vec2 adv_cell, v
 			float glob = fl_noise(wp + (warp - 0.5) * 2.4);
 			float cherenkov = floor(clamp(glob * 1.25, 0.0, 0.999) * 3.0) / 2.0;
 			liq_col = mix(gel4[s].rgb * 0.68, gel_hot4[s].rgb, 0.22 + 0.78 * cherenkov);
-		} else if (reg == 6) {
-			liq_a *= step(0.38, fl_hash(cell + floor(TIME * 24.0)));
+		} else if (reg == 6 || stream_p.y > 0.25) {
+			// Atomized aerosol mist: ordered Bayer stipple + sparkling fuel-palette micro-droplets
+			float aer_d = clamp(M * (1.2 + 0.7 * stream_p.y), 0.0, 0.82);
+			liq_a *= step(bayer4(cell), aer_d);
+			float twk = step(0.92 - 0.05 * stream_p.y, fl_hash(cell + floor(TIME * 20.0) * 3.7));
+			liq_col = mix(liq_col, texture(palettes, vec2(0.92, row)).rgb * 1.25, twk * stream_p.y);
 		}
 		col = liq_col * liq_a + col * (1.0 - liq_a);
 		a = liq_a + a * (1.0 - liq_a);
@@ -250,11 +257,22 @@ vec4 look(int s, int reg, float T, float S, float M, vec2 cell, vec2 adv_cell, v
 			fc = mix(fc, vec3(1.0, 0.96, 0.82) * 1.25, streak * step(0.45, T) * 0.75);
 		}
 
+		// Stage 2 Cryo / Endothermic Frost-Fire: fuel keeps its interior palette while outer cooling band & 1-cell rim crystallize into cyan frost!
+		if (stream_p.z > 0.05 && tt < 0.36) {
+			float frost_band = (1.0 - step(0.24, tt)) * stream_p.z;
+			fc = mix(fc, vec3(0.14, 0.46, 0.72), frost_band * 0.78);
+		}
+
 		// 1-cell Crunch-Ink outer rim where active flame/gel meets cool air
-		if (ink_edge > 0.5 && tt < 0.42) {
-			float ink_k = (reg == 1 || reg == 5) ? 0.82 : (reg == 0 ? 0.76 : (reg == 2 ? 0.52 : 0.48));
-			vec3 ink_c = reg == 3 ? vec3(0.03, 0.06, 0.16) : (reg == 4 ? vec3(0.03, 0.05, 0.15) : (reg == 5 ? vec3(0.03, 0.08, 0.02) : pal_cool * 0.22));
-			fc = mix(fc, ink_c, ink_k);
+		if (ink_edge > 0.5 && tt < 0.45) {
+			if (stream_p.z > 0.20) {
+				vec3 rime_c = mix(vec3(0.45, 0.88, 1.0), vec3(0.90, 0.99, 1.0), step(0.45, fl_hash(cell + floor(TIME * 10.0))));
+				fc = mix(fc, rime_c * 1.15, clamp(stream_p.z * 0.92, 0.0, 0.95));
+			} else {
+				float ink_k = (reg == 1 || reg == 5) ? 0.82 : (reg == 0 ? 0.76 : (reg == 2 ? 0.52 : 0.48));
+				vec3 ink_c = reg == 3 ? vec3(0.03, 0.06, 0.16) : (reg == 4 ? vec3(0.03, 0.05, 0.15) : (reg == 5 ? vec3(0.03, 0.08, 0.02) : pal_cool * 0.22));
+				fc = mix(fc, ink_c, ink_k);
+			}
 		}
 
 		float base_op = reg == 4 ? 0.58 : (reg == 3 ? 0.56 : (reg == 2 ? 0.68 : 0.64));
@@ -272,12 +290,27 @@ vec4 look(int s, int reg, float T, float S, float M, vec2 cell, vec2 adv_cell, v
 		col = mix(col, vec3(0.025, 0.020, 0.018) * a, 0.72);
 	}
 
-	// 4. Incandescent Core
-	float co = max(core4[s] * (reg == 2 ? 1.0 : 0.45), root * (reg == 2 ? 1.1 : (reg == 4 ? 0.65 : 0.35)));
-	if (co > 0.0 && T > 0.64) {
-		float k = clamp((T - 0.64) / 0.30, 0.0, 1.0) * co;
+	// 4. Incandescent Core (+ Stage 2 Redliner white-hot overpressure throat!)
+	float co = max(core4[s] * (reg == 2 ? 1.0 : 0.45), root * (reg == 2 ? 1.1 : (reg == 4 ? 0.65 : 0.35) + 0.95 * stream_p.w));
+	if (co > 0.0 && T > (0.64 - 0.16 * stream_p.w)) {
+		float k = clamp((T - (0.64 - 0.16 * stream_p.w)) / 0.30, 0.0, 1.0) * co;
 		vec3 core_col = reg == 3 ? vec3(0.85, 0.98, 1.0) : (reg == 5 ? vec3(0.88, 1.0, 0.68) : vec3(1.0, 0.99, 0.92));
-		col = mix(col, core_col * 1.32, clamp(k, 0.0, 0.90));
+		if (stream_p.w > 0.15) {
+			core_col = mix(core_col, vec3(1.0, 0.98, 0.90) * 1.18, stream_p.w);
+		}
+		col = mix(col, core_col * 1.32, clamp(k, 0.0, 0.94));
+	}
+
+	// 4b. Stage 2 Cryo diamond ice-crystal motes glinting inside outer flame
+	if (stream_p.z > 0.15 && T > 0.10 && T < 0.78) {
+		vec2 cg = floor(adv_cell * 0.16);
+		float hc = fl_hash(cg + floor(TIME * 8.0) * 1.7);
+		if (hc < 0.055 * stream_p.z) {
+			vec2 dp = abs(adv_cell - (cg + 0.5) / 0.16);
+			float diamond = step(dp.x + dp.y, 2.2);
+			col = mix(col, vec3(0.82, 0.98, 1.0) * 1.30, diamond * 0.92);
+			a = max(a, diamond * 0.88);
+		}
 	}
 
 	// 5. PLASMA (Ion Gel): pixel-stepped Lichtenberg lightning veins
@@ -410,12 +443,13 @@ void fragment() {
 	if (lane_fuel > 0.0 && d.x > 0.12 && rr > 8.0) {
 		float aa_l = atan(relk.y, relk.x) - atan(torch_dir.y, torch_dir.x) + lag;
 		aa_l = mod(aa_l + 3.14159265, 6.2831853) - 3.14159265;
-		float h_warp = (fl_noise(adv_cell * 0.08 + vec2(-TIME * 3.5, 2.7)) - 0.5) * 0.85;
-		float helix = (aa_l / max(lick_half, 0.05) * 0.5 + 0.5) * float(max(lane_n, 2)) * 1.15 + sin(rr * 0.032 - TIME * 11.0) * 0.48 + h_warp;
+		float h_warp = (fl_noise(adv_cell * 0.08 + vec2(-TIME * 3.5, 2.7)) - 0.5) * 0.72;
+		float helix = (aa_l / max(lick_half, 0.05) * 0.5 + 0.5) * float(max(lane_n, 2)) * 1.25
+			+ sin(rr * (0.036 + 0.014 * gatling_spin) - TIME * (10.5 + 5.5 * gatling_spin)) * 0.55 + h_warp;
 		int li = int(mod(floor(helix), float(max(lane_n, 1))));
 		float sl = li == 0 ? lane_slots.x : (li == 1 ? lane_slots.y : (li == 2 ? lane_slots.z : lane_slots.w));
 		vec4 one = sl < 0.5 ? vec4(1.0, 0.0, 0.0, 0.0) : (sl < 1.5 ? vec4(0.0, 1.0, 0.0, 0.0) : (sl < 2.5 ? vec4(0.0, 0.0, 1.0, 0.0) : vec4(0.0, 0.0, 0.0, 1.0)));
-		w0 = mix(w0, one, 0.88 * lane_fuel);
+		w0 = mix(w0, one, 0.90 * lane_fuel);
 	}
 	vec4 w = pow(w0, vec4(blend_pow));
 	w /= max(0.0001, w.x + w.y + w.z + w.w);
@@ -488,6 +522,82 @@ void fragment() {
 		}
 		if (meet > 0.0 && d.x > 0.25) {
 			outc.rgb = mix(outc.rgb, vec3(1.0, 0.96, 0.80), meet * 0.55);
+		}
+	}
+
+	// Stage 2 Accent A: Lance / Sniper Collimated Needle Spine & Focal Tip-Sear Zone (outer 54%-98% reach)
+	if (stream_p.x > 0.08 && core_len > 0.0 && lick_reach > 20.0) {
+		float along_l = dot(relk, torch_dir);
+		float side_l = relk.x * torch_dir.y - relk.y * torch_dir.x + lag * max(along_l, 0.0) * 0.45;
+		if (along_l > 2.0 && along_l < lick_reach * 0.99) {
+			float u_l = along_l / lick_reach;
+			float row_a = (float(active_slot) + 0.5) / 4.0;
+			vec3 f_hot_l = texture(palettes, vec2(0.94, row_a)).rgb;
+			vec3 sear_c = mix(f_hot_l, vec3(1.0, 0.99, 0.90), 0.58);
+			// Tight 1.5-cell collimated inner laser-flame spine
+			float spine_w = 1.35 + 0.65 * sin(TIME * 32.0 + along_l * 0.18);
+			float spine = (1.0 - smoothstep(spine_w * 0.5, spine_w + 0.8, abs(side_l))) * step(0.16, d.x);
+			// Focal Tip-Sear bloom across outer 54%..98% reach
+			float tip_u = clamp((u_l - 0.54) / 0.44, 0.0, 1.0);
+			float tip_env = sin(tip_u * 3.14159265) * step(0.54, u_l);
+			float tip_w = (3.0 + 7.5 * tip_env) * (0.85 + 0.25 * fl_noise(vec2(along_l * 0.16 - TIME * 18.0, 3.1)));
+			float sear_head = step(abs(side_l), tip_w) * tip_env * step(0.10, d.x);
+			float sear_rim = step(tip_w - 1.2, abs(side_l)) * sear_head;
+			float lk = clamp((spine * 0.68 + sear_head * 0.78) * stream_p.x, 0.0, 0.92);
+			if (lk > 0.02) {
+				vec3 hc = sear_rim > 0.5 ? f_hot_l * 1.15 : sear_c * 1.25;
+				outc.rgb = mix(outc.rgb, hc, lk);
+				outc.a = max(outc.a, lk * 0.88);
+			}
+		}
+	}
+
+	// Stage 2 Accent B: Flash / Capacitor / Last Call Travelling Shock-Pulse Bow-Waves
+	for (int p_i = 0; p_i < 4; p_i++) {
+		vec4 pl = pulses[p_i];
+		if (pl.w > 0.02 && pl.x > 2.0) {
+			vec2 p_dir = vec2(cos(pl.y), sin(pl.y));
+			float pa = atan(relk.y, relk.x) - pl.y + lag * 0.5;
+			pa = mod(pa + 3.14159265, 6.2831853) - 3.14159265;
+			float half_w = max(pl.z, 0.12);
+			if (abs(pa) <= half_w * 1.12) {
+				float bow_curve = pl.x - (pa / half_w) * (pa / half_w) * 6.0;
+				float jag = (fl_noise(vec2(pa * 14.0, TIME * 22.0 + float(p_i) * 5.0)) - 0.5) * 2.4;
+				float dr = rr - (bow_curve + jag);
+				float arc_band = (1.0 - smoothstep(0.0, 2.8, abs(dr))) * (1.0 - smoothstep(half_w * 0.82, half_w * 1.12, abs(pa)));
+				float wake_teeth = step(-7.5, dr) * step(dr, -1.5) * step(0.66, fl_hash(vec2(floor(pa * 26.0), floor(TIME * 24.0))));
+				float pk = clamp((arc_band * 0.92 + wake_teeth * 0.52) * pl.w, 0.0, 0.95);
+				if (pk > 0.02) {
+					float row_a = (float(active_slot) + 0.5) / 4.0;
+					vec3 p_col = mix(texture(palettes, vec2(0.92, row_a)).rgb, vec3(1.0, 0.99, 0.90), 0.62);
+					outc.rgb = mix(outc.rgb, p_col * 1.30, pk);
+					outc.a = max(outc.a, pk * 0.90);
+				}
+			}
+		}
+	}
+
+	// Stage 2 Accent C: Tank-Swap Dual-Fuel Colliding Ignition Wavefront
+	if (front_r >= 2.0 && front_gain > 0.02) {
+		float aa_sw = atan(relk.y, relk.x) - atan(torch_dir.y, torch_dir.x) + lag * 0.6;
+		aa_sw = mod(aa_sw + 3.14159265, 6.2831853) - 3.14159265;
+		float sw_half = max(lick_half, 0.16) * 1.18;
+		if (abs(aa_sw) <= sw_half) {
+			float jag_sw = (fl_noise(vec2(aa_sw * 16.0, TIME * 24.0)) - 0.5) * 3.5;
+			float curve_sw = front_r - (aa_sw / sw_half) * (aa_sw / sw_half) * 5.0 + jag_sw;
+			float dist_sw = abs(rr - curve_sw);
+			float old_conc = pick4r(w_raw, clamp(old_slot, 0, 3));
+			float overlap_boost = 1.0 + 0.55 * smoothstep(0.02, 0.25, old_conc);
+			float front_arc = (1.0 - smoothstep(0.0, 3.4, dist_sw)) * (1.0 - smoothstep(sw_half * 0.80, sw_half, abs(aa_sw)));
+			float spark_t = step(dist_sw, 6.5) * step(0.72, fl_hash(floor(cell * 0.5) + floor(TIME * 28.0)));
+			float sw_k = clamp((front_arc * 0.85 + spark_t * 0.55) * front_gain * overlap_boost * step(0.04, d.x + old_conc), 0.0, 0.95);
+			if (sw_k > 0.02) {
+				float row_new = (float(active_slot) + 0.5) / 4.0;
+				vec3 new_hot = texture(palettes, vec2(0.92, row_new)).rgb;
+				vec3 seam_col = mix(mix(react_col, new_hot, 0.52), vec3(1.0, 0.97, 0.84), 0.45 + 0.35 * spark_t);
+				outc.rgb = mix(outc.rgb, seam_col * 1.28, sw_k);
+				outc.a = max(outc.a, sw_k * 0.90);
+			}
 		}
 	}
 

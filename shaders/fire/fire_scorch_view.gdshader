@@ -10,6 +10,7 @@ uniform vec2 grid = vec2(640.0, 360.0);
 uniform float char_max = 0.68;
 uniform vec4 scorch_col4[4];
 uniform vec4 regime4 = vec4(0.0);
+uniform float cryo_rime = 0.0;
 uniform vec4 haz_pos[8];
 uniform vec4 haz_dat[8];
 
@@ -116,11 +117,17 @@ void fragment() {
 		glow = mix(scol.rgb * 0.65, scol.rgb * 1.15, co) * ember * flick;
 	}
 
-	// 1-cell Crunch-Ink dark outline around thick pools (Grease, Tar, Slag, Fallout)
-	if (ink_rim > 0.5 && (reg == 0 || reg == 1 || reg == 2 || reg == 5)) {
-		glow *= 0.25;
-		base_stain = vec3(0.022, 0.018, 0.020);
-		a = max(a, 0.80);
+	// 1-cell Crunch-Ink dark outline around thick pools (or frosted cyan rime on Cryo builds!)
+	if (ink_rim > 0.5 && (reg == 0 || reg == 1 || reg == 2 || reg == 5 || cryo_rime > 0.25)) {
+		if (cryo_rime > 0.25) {
+			glow = mix(glow * 0.35, vec3(0.56, 0.93, 1.0) * 0.85, cryo_rime);
+			base_stain = mix(vec3(0.022, 0.018, 0.020), vec3(0.10, 0.28, 0.44), cryo_rime);
+			a = max(a, 0.82);
+		} else {
+			glow *= 0.25;
+			base_stain = vec3(0.022, 0.018, 0.020);
+			a = max(a, 0.80);
+		}
 	}
 
 	// Crisp 1-cell pulsed hazard rim around active gameplay-damaging zones (Hot Plate firebands, Toxic clouds)

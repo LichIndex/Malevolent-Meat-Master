@@ -174,6 +174,11 @@ var _swap_old := -1
 var _swap_seen := -1
 var _front_r := -1.0
 var _react_t := 9.0
+var _swap_imp_cd := 0.0
+var stream_profile := Vector4.ZERO     # Stage 2: x = Lance, y = Mist, z = Cryo, w = Redline
+var _pulses: Array = []                # Stage 2: {r, aim, half, pow, speed, reach}
+var _was_firing := false
+var _pulse_cd := 0.0
 var _detail_seen := -1
 var _reset := 2
 var _idle := 0.0
@@ -326,6 +331,65 @@ func add_burst(world_pos: Vector2, radius: float, slot: int) -> void:
 	var sl := clampi(slot, 0, SLOTS - 1)
 	_bursts.append({"pos": world_pos, "radius": radius, "t": 0.0, "slot": sl})
 	add_impulse(world_pos, radius * 1.1, 0, 0.0, 1.0, 1.0, sl, BURST_LIFE)
+
+
+## Stage 2: Computes live stream personality weights (x=Lance, y=Mist, z=Cryo, w=Redline) while Fuel keeps Material & Palette.
+func compute_stream_profile(ft: Flamethrower) -> Vector4:
+	if ft == null:
+		return Vector4.ZERO
+	var t5: Dictionary = run.lo.get("t5fx", {}) if run != null else {}
+	# 1. Lance / Sniper focal needle & tip-sear (Rusty Bell is 24 deg; Lance T1..T4 are 9.6..18.4 deg!)
+	var lance := clampf((23.5 - ft.cone_deg) / 5.0, 0.0, 1.0)
+	var nz_it := GameState.find_item(int(GameState.equipped.get("nozzle", 0)))
+	if not nz_it.is_empty() and String(ItemDB.part_def(String(nz_it.get("base", ""))).get("lane", "")) == "lance":
+		lance = 1.0
+	if ft.mech("far_bonus") > 0.0 or float(t5.get("sear", 0.0)) > 0.0 or float(t5.get("far", 0.0)) > 0.0:
+		lance = maxf(lance, 0.88)
+	elif ft.mech("deadeye") > 0.0 or ft.mech("deadeye_pause") > 0.0:
+		lance = maxf(lance, 0.58)
+	# 2. Mist / Atomizer suspended aerosol cloud
+	var mist := 0.95 if ft.mech("mist") > 0.0 else 0.0
+	if ft.cone_deg >= 52.0 and ft.cone_deg < 359.0:
+		mist = maxf(mist, clampf((ft.cone_deg - 52.0) / 36.0, 0.0, 0.72))
+	# 3. Cryo / Endothermic frost-fire rim & ice crystals
+	var cryo := 0.0
+	if (run != null and run.set_rules != null and run.set_rules.on("fz_chill")) or ft.mech("wd_chill_fuel") > 0.0:
+		cryo = 1.0
+	elif ft.mech("chg_regen") > 0.0:
+		cryo = 0.78
+	elif ft.mech("chill") > 0.0:
+		cryo = 0.62
+	# 4. Redliner / Boiler overpressure roar
+	var heat_share := ft.heat / maxf(1.0, ft.heat_cap)
+	var boiler := ft.mech("hot_fuel") > 0.0 or ft.mech("heat_damage") > 0.0 or ft.mech("pressure_cooker") > 0.0 or ft.mech("fever") > 0.0
+	var redline := 0.0
+	if ft.cooker_open():
+		redline = 1.0
+	elif boiler:
+		redline = clampf((heat_share - 0.55) / 0.35, 0.0, 1.0)
+	else:
+		redline = clampf((heat_share - 0.72) / 0.25, 0.0, 0.92)
+	return Vector4(lance, mist, cryo, redline)
+
+
+## Stage 2: Launches a travelling shock-pulse bow-wave down the active cone (Flashpoint, Capacitor, Last Call).
+func launch_pulse(power := 1.0, speed_mult := 1.0) -> void:
+	if run == null or run.player == null:
+		return
+	var ft: Flamethrower = run.player.thrower
+	var aim_now := run.player.aim_radians()
+	var mz := run.player.muzzle_position()
+	var half_a := deg_to_rad(minf(ft.cone_deg, 150.0)) * 0.5
+	var reach_c := maxf(80.0, ft.range_px / cell_px)
+	_pulses.append({
+		"r": 6.0, "aim": aim_now, "half": maxf(0.14, half_a),
+		"pow": clampf(power, 0.2, 1.35),
+		"speed": (860.0 * speed_mult) / cell_px,
+		"reach": reach_c * 1.04,
+	})
+	while _pulses.size() > 4:
+		_pulses.pop_front()
+	add_impulse(mz + Vector2.from_angle(aim_now) * 44.0, maxf(34.0, ft.range_px * 0.14), 1, aim_now, 1.25 * power, 1.10 * power, mini(ft.active, SLOTS - 1), 0.14)
 
 
 func reaction(world_pos: Vector2, id: String, slot: int, height: float) -> void:
@@ -866,6 +930,13 @@ func _process(delta: float) -> void:
 			live_fp.append(fp)
 	_footprints = live_fp
 
+	var live_pl: Array = []
+	for pl in _pulses:
+		pl["r"] = float(pl["r"]) + float(pl["speed"]) * dt
+		if float(pl["r"]) < float(pl["reach"]):
+			live_pl.append(pl)
+	_pulses = live_pl
+
 	for b in run.effects.bursts:
 		if not b.has("fire_seen"):
 			b["fire_seen"] = true
@@ -877,7 +948,8 @@ func _process(delta: float) -> void:
 			burning = true
 			break
 	var has_patches := run.set_rules != null and not run.set_rules.patches.is_empty()
-	var busy := ft.firing or burning or not run.effects.areas.is_empty() or has_patches or not _bursts.is_empty() or not _impulses.is_empty()
+	var has_mist := not run._mist.is_empty()
+	var busy := ft.firing or burning or not run.effects.areas.is_empty() or has_patches or has_mist or not _bursts.is_empty() or not _impulses.is_empty() or not _pulses.is_empty() or _swap_old >= 0
 	_idle = 0.0 if busy else _idle + dt
 	var sleep := _idle > SLEEP_AFTER
 	if sleep != asleep:
@@ -1216,6 +1288,48 @@ func _emit_area_and_jet_particles(dt: float, ft: Flamethrower, live: bool) -> vo
 				var ang3 := aim + _erng.randf_range(-half, half)
 				embers.emit(mz + Vector2.from_angle(ang3) * _erng.randf_range(0.18, 0.85) * ft.range_px,
 					Vector2(_erng.randf_range(-110, 110), -_erng.randf_range(90, 220)), _erng.randf_range(0.35, 0.75), 2.0, 440.0, col[0], col[1])
+		# Stage 2 particle accents: Cryo frost crystals, Lance focal tip-sear sparks, and Redliner shroud blowback
+		if stream_profile.z > 0.20:
+			for i in _owed("cryo", 38.0 * stream_profile.z, dt):
+				var ang_c := aim + _erng.randf_range(-half, half) * 1.05
+				var pos_c := mz + Vector2.from_angle(ang_c) * _erng.randf_range(0.22, 0.96) * ft.range_px
+				embers.emit(pos_c, Vector2.from_angle(ang_c) * _erng.randf_range(25, 95) + Vector2(0, _erng.randf_range(-35, 25)),
+					_erng.randf_range(0.45, 0.95), 2.0, 18.0, Color(0.84, 0.98, 1.0), Color(0.22, 0.65, 0.92))
+		if stream_profile.x > 0.25 and not ring:
+			for i in _owed("sear", 42.0 * stream_profile.x, dt):
+				var d_s := _erng.randf_range(0.60, 0.98) * ft.range_px
+				var pos_s := mz + Vector2.from_angle(aim + _erng.randf_range(-half * 0.45, half * 0.45)) * d_s
+				var v_s := Vector2.from_angle(aim + _erng.randf_range(-0.9, 0.9)) * _erng.randf_range(160, 420)
+				embers.emit(pos_s, v_s, _erng.randf_range(0.14, 0.32), 2.0, 180.0, Color(1.0, 0.99, 0.90), col[0], true)
+		if stream_profile.w > 0.30:
+			var vent_pos := mz - Vector2.from_angle(aim) * 18.0 + Vector2(0, -6)
+			var vent_rate := (95.0 if ft.cooker_open() else 52.0) * stream_profile.w
+			for i in _owed("redvent", vent_rate, dt):
+				var back_a := aim + PI + _erng.randf_range(-1.15, 0.65)
+				embers.emit(vent_pos, Vector2.from_angle(back_a) * _erng.randf_range(120, 310) + Vector2(0, -_erng.randf_range(40, 130)),
+					_erng.randf_range(0.14, 0.34), 2.0, -40.0, Color(1.0, 0.98, 0.88), col[0], true)
+			for i in _owed("predvent", 5.5 * PUFFS * stream_profile.w, dt):
+				_puff(vent_pos + Vector2(_erng.randf_range(-4, 4), -4), Vector2(-_erng.randf_range(20, 55), -_erng.randf_range(45, 95)),
+					_erng.randf_range(0.65, 1.15), _erng.randf_range(5.0, 9.0), slot)
+	# Stage 2 Hanging Mist keystone: keep swept 2s mist wedges visibly shimmering in mid-air even after aiming away!
+	if live and not run._mist.is_empty():
+		var m_rate := 24.0 * clampf(float(run._mist.size()), 1.0, 4.0)
+		for i in _owed("hmist", m_rate, dt):
+			var z: Array = run._mist[_erng.randi() % run._mist.size()]
+			var m_org: Vector2 = z[1]
+			var m_aim := float(z[2])
+			var m_half := float(z[3])
+			var m_reach := float(z[4])
+			var m_slot := clampi(int(z[5]), 0, SLOTS - 1)
+			var m_col: Array = _ember_cols[m_slot]
+			var ang_m := m_aim + _erng.randf_range(-m_half, m_half)
+			var pos_m := m_org + Vector2.from_angle(ang_m) * _erng.randf_range(0.18, 0.95) * m_reach
+			embers.emit(pos_m, Vector2(_erng.randf_range(-18, 18), _erng.randf_range(-24, 14)),
+				_erng.randf_range(0.55, 1.10), 2.0, -8.0, m_col[0].lerp(Color.WHITE, 0.35), m_col[1])
+		for i in _owed("hmist_imp", 4.5, dt):
+			var z2: Array = run._mist[_erng.randi() % run._mist.size()]
+			var pos_m2: Vector2 = (z2[1] as Vector2) + Vector2.from_angle(float(z2[2])) * (float(z2[4]) * _erng.randf_range(0.35, 0.82))
+			add_impulse(pos_m2, 38.0, 5, 0.0, 0.35, 0.28, clampi(int(z2[5]), 0, SLOTS - 1), 0.22)
 
 
 func _owed(key: String, rate: float, dt: float) -> int:
@@ -1352,12 +1466,38 @@ func _feed(dt: float, ft: Flamethrower) -> void:
 	var r_on := 1.0 if _reset > 0 else 0.0
 	_reset = maxi(0, _reset - 1)
 
+	stream_profile = compute_stream_profile(ft)
+	if _scorch_view_mat:
+		_scorch_view_mat.set_shader_parameter("cryo_rime", stream_profile.z)
+
+	# Stage 2 Flashpoint / Capacitor / Last Call Shock-Pulse Triggers
+	var firing_now := not slots.is_empty()
+	_pulse_cd = maxf(0.0, _pulse_cd - dt)
+	if firing_now and not _was_firing:
+		if ft.mech("flashpoint") > 0.0:
+			launch_pulse(1.08, 1.15)
+			_pulse_cd = 0.26
+		elif ft.charge >= 0.22 or ft.mech("cap_gate") > 0.0:
+			launch_pulse(clampf(0.75 + 0.50 * ft.charge, 0.75, 1.25), 1.12)
+			_pulse_cd = 0.30
+		elif ft.mech("opener") > 0.0 or ft.mech("front") > 0.0 or ft._lastcall_str > 0.0:
+			launch_pulse(0.95, 1.05)
+			_pulse_cd = 0.35
+	elif firing_now and _pulse_cd <= 0.0:
+		if ft.mech("flashpoint") > 0.0:
+			launch_pulse(0.92, 1.15)
+			_pulse_cd = 0.27
+		elif ft.mech("cap_gate") > 0.0 and ft.charge > 0.15:
+			launch_pulse(0.88, 1.10)
+			_pulse_cd = 0.32
+	_was_firing = firing_now
+
 	var common := {
-		"dt": dt, "t": t, "reset": r_on, "firing": 1 if not slots.is_empty() else 0, "mode": 1 if ring else 0,
+		"dt": dt, "t": t, "reset": r_on, "firing": 1 if firing_now else 0, "mode": 1 if ring else 0,
 		"muzzle": _cell(mz_world), "aim": run.player.aim_radians(), "ring_c": ring_c,
 		"ring_r0": 64.0 / cell_px, "lead": lead,
 		"tongues": int(tg["n"]), "tongue_span": float(tg["span"]), "tongue_half": float(tg["half"]),
-		"flow_k": flow_k, "braid_feed": 0,
+		"flow_k": flow_k, "braid_feed": 1 if gatling and slots.size() > 1 else 0,
 		"fan": 1 if tongues_on and not ring and ft.cone_deg >= FAN_FROM else 0, "fan_style": 3, "fan_half": deg_to_rad(minf(ft.cone_deg, 150.0)) * 0.5,
 		"steer_len": ft.range_px * STEER_FRAC / cell_px, "steer_mix": STEER_MIX, "tongue_feed": ft.range_px * FEED_FRAC / cell_px,
 		"reach_cells": ft.range_px * REACH_CUT / cell_px if tongues_on and not ring else 0.0, "reach_cool": REACH_COOL, "nozzle_r": maxf(1.1, 4.4 / cell_px), "wob": wob, "puff": puff,
@@ -1365,6 +1505,7 @@ func _feed(dt: float, ft: Flamethrower) -> void:
 		"stripe_half": stripe_half, "bursts": bursts, "n_bursts": mini(4, _bursts.size()), "burst_slot": burst_slot,
 		"combust": 1.0, "burn_rate": BURN_RATE, "ignite_lo": IGNITE.x, "ignite_hi": IGNITE.y,
 		"regime4": _slot_vec("regime"), "burn_rate4": _slot_vec("burn_rate", BURN_RATE / 5.0),
+		"stream_p": stream_profile,
 	}
 	for m in _all_mats():
 		for k in common:
@@ -1389,24 +1530,43 @@ func _feed(dt: float, ft: Flamethrower) -> void:
 		if _swap_seen >= 0:
 			_swap_old = mini(_swap_seen, SLOTS - 1)
 			_front_r = -1.0
+			_swap_imp_cd = 0.0
 		_swap_seen = ft.active
 	if _swap_old >= 0:
 		if _front_r < 0.0 and not slots.is_empty():
 			_front_r = 0.0
 			_react_t = 0.0
+			_swap_imp_cd = 0.04
 			var sw_pos := mz_world + Vector2.from_angle(run.player.aim_radians()) * 28.0
-			add_burst(sw_pos, 26.0, mini(ft.active, SLOTS - 1))
-			add_impulse(sw_pos, 42.0, 1, run.player.aim_radians(), 1.15, 1.0, mini(ft.active, SLOTS - 1), 0.16)
+			add_burst(sw_pos, 30.0, mini(ft.active, SLOTS - 1))
+			add_impulse(sw_pos, 48.0, 1, run.player.aim_radians(), 1.35, 1.15, mini(ft.active, SLOTS - 1), 0.16)
 		elif _front_r >= 0.0:
-			_front_r += stripe_speed[0] * 0.82 * dt
+			_front_r += stripe_speed[0] * 0.80 * dt
 			_react_t += dt
-			if _front_r > ft.range_px * 1.20 / cell_px:
+			_swap_imp_cd -= dt
+			if _swap_imp_cd <= 0.0 and _front_r < ft.range_px * 0.96 / cell_px:
+				_swap_imp_cd = 0.055
+				var aim_sw := run.player.aim_radians()
+				var wf_pos := mz_world + Vector2.from_angle(aim_sw) * (_front_r * cell_px)
+				var new_sl := mini(ft.active, SLOTS - 1)
+				add_impulse(wf_pos, maxf(32.0, _front_r * cell_px * 0.20), 1, aim_sw, 0.95, 1.05, new_sl, 0.12)
+				if embers != null and _ember_cols.size() >= SLOTS:
+					var c_old: Color = _ember_cols[_swap_old][0]
+					var c_new: Color = _ember_cols[new_sl][0]
+					for si in 5:
+						var sang := aim_sw + _erng.randf_range(-0.42, 0.42)
+						embers.emit(wf_pos + Vector2(_erng.randf_range(-8, 8), _erng.randf_range(-10, 10)),
+							Vector2.from_angle(sang + _erng.randf_range(-0.9, 0.9)) * _erng.randf_range(140, 360),
+							_erng.randf_range(0.16, 0.36), 2.0, 220.0, Color(1.0, 0.98, 0.86), c_old.lerp(c_new, 0.5), true)
+			if _front_r > ft.range_px * 1.16 / cell_px:
 				_swap_old = -1
 				_front_r = -1.0
 	var reach_c := ft.range_px / cell_px
 	_render_mat.set_shader_parameter("front_r", _front_r if _swap_old >= 0 else -1.0)
 	_render_mat.set_shader_parameter("front_gain", clampf(1.3 - _front_r / maxf(reach_c, 1.0), 0.0, 1.0) if _front_r >= 0.0 else 0.0)
 	_render_mat.set_shader_parameter("react_t", _react_t)
+	_dye.set_shader_parameter("swap_r", _front_r if _swap_old >= 0 else -1.0)
+	_dye.set_shader_parameter("flash_mode", 1.0 if ft.mech("flashpoint") > 0.0 else 0.0)
 	if _swap_old >= 0:
 		var of: String = String(run.lo["tanks"][_swap_old].get("fuel", "")) if _swap_old < run.lo["tanks"].size() else ""
 		_render_mat.set_shader_parameter("react_kind", int(REACT_KIND.get(String(RunReactions.OF_FUEL.get(of, "")), 3)))
@@ -1490,16 +1650,29 @@ func _feed(dt: float, ft: Flamethrower) -> void:
 	_dye.set_shader_parameter("pilot", PILOT)
 	_dye.set_shader_parameter("heat_gain", HEAT_GAIN)
 
+	var p_arr := PackedVector4Array()
+	for pi in 4:
+		if pi < _pulses.size():
+			var pl: Dictionary = _pulses[pi]
+			var fade_p := 1.0 - smoothstep(0.68, 1.0, float(pl["r"]) / maxf(float(pl["reach"]), 1.0))
+			p_arr.append(Vector4(float(pl["r"]), float(pl["aim"]), float(pl["half"]), float(pl["pow"]) * fade_p))
+		else:
+			p_arr.append(Vector4.ZERO)
+	_render_mat.set_shader_parameter("pulses", p_arr)
+	_render_mat.set_shader_parameter("stream_p", stream_profile)
+	_render_mat.set_shader_parameter("gatling_spin", 1.0 + 0.75 * clampf(ft.held_seconds() / 2.2, 0.0, 1.0))
+
 	_render_mat.set_shader_parameter("active_slot", active)
 	var on_torch := ft.firing and not ring and quality >= 2
-	_render_mat.set_shader_parameter("torch_len", (TORCH_LEN_FRAC * ft.range_px / cell_px) if on_torch else 0.0)
+	var red_boost := 1.0 + 0.75 * stream_profile.w
+	_render_mat.set_shader_parameter("torch_len", (TORCH_LEN_FRAC * red_boost * ft.range_px / cell_px) if on_torch else 0.0)
 	if on_torch:
 		_render_mat.set_shader_parameter("torch_half", deg_to_rad(maxf(TORCH_HALF_DEG, ft.cone_deg * 0.25)))
 	var core_on := on_torch and CORE_GAIN > 0.0
-	_render_mat.set_shader_parameter("core_len", (CORE_LEN_FRAC * (0.7 + 0.6 * flow_k) * ft.range_px / cell_px * clampf(30.0 / maxf(ft.cone_deg, 1.0), 0.7, 1.0)) if core_on else 0.0)
+	_render_mat.set_shader_parameter("core_len", (CORE_LEN_FRAC * red_boost * (0.7 + 0.6 * flow_k) * ft.range_px / cell_px * clampf(30.0 / maxf(ft.cone_deg, 1.0), 0.7, 1.35)) if core_on else 0.0)
 	if core_on:
-		_render_mat.set_shader_parameter("core_half", deg_to_rad(clampf(ft.cone_deg * 0.5, 5.0, 13.0)))
-		_render_mat.set_shader_parameter("core_gain", CORE_GAIN)
+		_render_mat.set_shader_parameter("core_half", deg_to_rad(clampf(ft.cone_deg * 0.5, 4.0, 13.0)))
+		_render_mat.set_shader_parameter("core_gain", CORE_GAIN * (1.0 + 0.45 * stream_profile.w))
 
 
 func _puff(at: Vector2, vel: Vector2, life: float, size: float, slot: int) -> void:

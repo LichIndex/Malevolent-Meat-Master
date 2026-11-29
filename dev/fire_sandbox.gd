@@ -12,6 +12,7 @@ const NOZZLES := [
 ]
 
 var shots_dir := ""
+var shots_stage2_dir := ""
 var run: RunController
 var _ui: CanvasLayer
 var _status_lbl: Label
@@ -20,6 +21,8 @@ var _cur_fuel := "fuel_lard"
 var _cur_nozzle := "nozzle_fan_t4"
 var _cur_quality := 3
 var _cur_dest := "rust_flats"
+var _cur_mode := "standard"
+var _force_heat := -1.0
 var _gatling_on := false
 var _held_mobs: Array[Enemy] = []
 var _walkers: Array[Enemy] = []
@@ -34,14 +37,21 @@ func _ready() -> void:
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("--shots="):
 			shots_dir = a.substr(8)
+		elif a.begins_with("--shots-stage2="):
+			shots_stage2_dir = a.substr(15)
 	GameState.autosave = false
 	GameState.save_path = "user://fire_sandbox_save.json"
 	FireSim.auto_quality = false
 	RunController.sim = false
 
-	if shots_dir != "":
-		DirAccess.make_dir_recursive_absolute(shots_dir)
-		await _run_proof_suite()
+	if shots_dir != "" or shots_stage2_dir != "":
+		if shots_dir != "":
+			DirAccess.make_dir_recursive_absolute(shots_dir)
+			await _run_proof_suite()
+		if shots_stage2_dir != "":
+			shots_dir = shots_stage2_dir
+			DirAccess.make_dir_recursive_absolute(shots_dir)
+			await _run_stage2_suite()
 		if is_instance_valid(run):
 			run.queue_free()
 			run = null
@@ -62,6 +72,23 @@ func _open_all_fuels() -> void:
 			GameState.plots[i] = {"open": true, "fuel": fid, "level": 5, "tank_level": 5, "attach": [null, null, null, null]}
 
 
+func _equip_set_4pc(set_id: String, skip_slots: Array = ["nozzle", "chassis"]) -> void:
+	if not SetDB.SETS.has(set_id):
+		return
+	var pieces: Array = SetDB.SETS[set_id]["pieces"]
+	var equipped_n := 0
+	for pid_v in pieces:
+		if equipped_n >= 4:
+			break
+		var pid := String(pid_v)
+		var sl := String(ItemDB.part_def(pid).get("slot", ""))
+		if sl != "" and not skip_slots.has(sl):
+			var sp := GameState.make_item(pid, 4, [])
+			GameState.stash.append(sp)
+			GameState.equipped[sl] = sp["uid"]
+			equipped_n += 1
+
+
 func _rebuild_scene(extra_set := "") -> void:
 	if is_instance_valid(run):
 		run.queue_free()
@@ -69,12 +96,14 @@ func _rebuild_scene(extra_set := "") -> void:
 		await _frames(2)
 	_held_mobs.clear()
 	_walkers.clear()
+	_force_heat = -1.0
 
 	Settings.fire_quality = _cur_quality
 	GameState.new_game()
 	_open_all_fuels()
 	GameState.destination = _cur_dest
-	var nz := GameState.make_item(_cur_nozzle, 4, [])
+	var use_nozzle := "nozzle_lance_t4" if _cur_mode == "lance" else ("nozzle_bloom_t4" if _cur_mode == "mist" else _cur_nozzle)
+	var nz := GameState.make_item(use_nozzle, 4, [])
 	var ln := GameState.make_item("line_gusher_t4", 4, [])
 	var pm := GameState.make_item("pump_booster_t4", 4, [])
 	GameState.stash.append_array([nz, ln, pm])
@@ -86,20 +115,42 @@ func _rebuild_scene(extra_set := "") -> void:
 		GameState.stash.append(gd)
 		GameState.equipped["chassis"] = gd["uid"]
 		GameState.tanks = [{"fuel": "fuel_napalm"}, {"fuel": "fuel_thermite"}, {"fuel": "fuel_ion"}, {"fuel": "fuel_hooch"}]
+	elif _cur_mode == "swap":
+		var ch_s := GameState.make_item("chassis_carousel_t4", 4, [])
+		GameState.stash.append(ch_s)
+		GameState.equipped["chassis"] = ch_s["uid"]
+		var second_f := "fuel_hooch" if _cur_fuel != "fuel_hooch" else "fuel_napalm"
+		GameState.tanks = [{"fuel": _cur_fuel}, {"fuel": second_f}]
 	else:
 		var ch := GameState.make_item("chassis_rack_t4", 4, [])
 		GameState.stash.append(ch)
 		GameState.equipped["chassis"] = ch["uid"]
 		GameState.tanks = [{"fuel": _cur_fuel}]
-	if extra_set == "hot_plate":
-		var pieces: Array = SetDB.SETS["hot_plate"]["pieces"]
-		for k in mini(4, pieces.size()):
-			var pid := String(pieces[k])
-			var sl := String(ItemDB.part_def(pid).get("slot", ""))
-			if sl != "nozzle" and sl != "chassis":
-				var sp := GameState.make_item(pid, 4, [])
-				GameState.stash.append(sp)
-				GameState.equipped[sl] = sp["uid"]
+
+	if extra_set != "":
+		_equip_set_4pc(extra_set)
+	match _cur_mode:
+		"lance":
+			_equip_set_4pc("meltdown")
+		"mist":
+			var km := GameState.make_item("key_mist", 4, [])
+			GameState.stash.append(km)
+			GameState.equipped["shroud"] = km["uid"]
+		"flash":
+			_equip_set_4pc("last_call", ["nozzle", "chassis", "igniter"])
+			var kf := GameState.make_item("key_flashpoint", 4, [])
+			GameState.stash.append(kf)
+			GameState.equipped["igniter"] = kf["uid"]
+		"cryo":
+			_equip_set_4pc("freezer", ["nozzle", "chassis", "igniter"])
+			var kc := GameState.make_item("key_cryo_tap", 4, [])
+			GameState.stash.append(kc)
+			GameState.equipped["igniter"] = kc["uid"]
+		"redline":
+			_equip_set_4pc("boiler_room")
+			_force_heat = 0.92
+		"swap":
+			_equip_set_4pc("bandolier")
 
 	GameState.prepare_run()
 	run = load("res://scenes/run.tscn").instantiate()
@@ -163,7 +214,10 @@ func _process(_delta: float) -> void:
 	var th := run.player.thrower
 	for i in th.fuel.size():
 		th.fuel[i] = float(th.tanks[i]["capacity"])
-	th.heat = minf(th.heat, th.heat_cap * 0.45)
+	if _force_heat >= 0.0:
+		th.heat = th.heat_cap * _force_heat
+	else:
+		th.heat = minf(th.heat, th.heat_cap * 0.45)
 	run.player.hp = 10
 	for m in _held_mobs:
 		if is_instance_valid(m) and not m.dead:
@@ -223,14 +277,45 @@ func _build_ui() -> void:
 	bar.add_child(hb)
 
 	_status_lbl = UITheme.label("", 15, UITheme.ACCENT)
-	_status_lbl.position = Vector2(14, 46)
+	_status_lbl.position = Vector2(14, 82)
 	_ui.add_child(_status_lbl)
+
+	var bar2 := HBoxContainer.new()
+	bar2.position = Vector2(12, 44)
+	bar2.add_theme_constant_override("separation", 6)
+	_ui.add_child(bar2)
+	var modes := [
+		["STANDARD", "standard"],
+		["LANCE SEAR", "lance"],
+		["HANGING MIST", "mist"],
+		["FLASH PULSE", "flash"],
+		["CRYO FROST", "cryo"],
+		["REDLINER 92%", "redline"],
+		["SWAP WAVE", "swap"],
+	]
+	for md in modes:
+		var mb := UITheme.button(String(md[0]))
+		mb.custom_minimum_size = Vector2(104, 30)
+		mb.add_theme_font_size_override("font_size", 13)
+		mb.pressed.connect(func():
+			_gatling_on = false
+			_cur_mode = String(md[1])
+			_rebuild_scene())
+		bar2.add_child(mb)
+	var swb := UITheme.button("SWAP TANK NOW")
+	swb.custom_minimum_size = Vector2(122, 30)
+	swb.add_theme_font_size_override("font_size", 13)
+	swb.pressed.connect(func():
+		if is_instance_valid(run) and run.player != null and run.player.thrower.tanks.size() > 1:
+			var nxt := (run.player.thrower.active + 1) % run.player.thrower.tanks.size()
+			run.player.thrower.swap_to(nxt))
+	bar2.add_child(swb)
 
 
 func _update_status() -> void:
 	if _status_lbl != null:
-		_status_lbl.text = "FIRESIM 2.0 SANDBOX  |  FUEL: %s  |  NOZZLE: %s  |  QUALITY: %d" % [
-			"4-GATLING" if _gatling_on else _cur_fuel, _cur_nozzle, _cur_quality]
+		_status_lbl.text = "FIRESIM 2.0 SANDBOX  |  FUEL: %s  |  MODE: %s  |  NOZZLE: %s  |  QUALITY: %d" % [
+			"4-GATLING" if _gatling_on else _cur_fuel, _cur_mode.to_upper(), _cur_nozzle, _cur_quality]
 
 
 func _capture(name: String) -> void:
@@ -282,3 +367,63 @@ func _run_proof_suite() -> void:
 	await _rebuild_scene()
 	await _frames(80)
 	await _capture("stage1_gatling_braid_and_cascades")
+
+
+func _run_stage2_suite() -> void:
+	_cur_quality = 3
+	_gatling_on = false
+
+	# 1. Lance / Meltdown Spire: Collimated molten-iron needle + bright Focal Tip-Sear flare across outer 54%-98% reach
+	_cur_mode = "lance"
+	_cur_fuel = "fuel_thermite"
+	_cur_nozzle = "nozzle_lance_t4"
+	_cur_dest = "tank_graveyard"
+	await _rebuild_scene()
+	run.player.aim_deg = 1.0
+	run.player.rig.set_aim(deg_to_rad(run.player.aim_deg))
+	await _frames(75)
+	await _capture("stage2_lance_meltdown_tip_sear")
+
+	# 2. Cryo / Walk-In Freezer + Cryo Tap: Rendered Lard keeps amber grease core while 1-cell rim & smoke crystallize into cyan rime
+	_cur_mode = "cryo"
+	_cur_fuel = "fuel_lard"
+	_cur_nozzle = "nozzle_fan_t4"
+	_cur_dest = "cold_storage"
+	if not WorldDB.DESTINATIONS.has(_cur_dest):
+		_cur_dest = "sewer_delta"
+	await _rebuild_scene()
+	var mz := run.player.muzzle_position()
+	run.effects.add_area(Vector2(mz.x + 540.0, mz.y + 80.0), 92.0, 0, 4, 12.0, FuelDB.color_of("fuel_lard"), true)
+	await _frames(85)
+	await _capture("stage2_cryo_frost_and_rime")
+
+	# 3. Hanging Mist + Flashpoint Shock-Pulses: Swept 2-second suspended aerosol mist corridor + curved shock-pulse bow-waves
+	_cur_mode = "mist"
+	_cur_fuel = "fuel_fryer"
+	_cur_nozzle = "nozzle_bloom_t4"
+	_cur_dest = "junk_bazaar"
+	await _rebuild_scene()
+	# Sweep upward then settle downward so Hanging Mist leaves a visible 2s shimmering corridor above while firing below, plus launch shock-pulses!
+	run.player.aim_deg = -18.0
+	run.player.rig.set_aim(deg_to_rad(run.player.aim_deg))
+	await _frames(32)
+	run.player.aim_deg = 4.0
+	run.player.rig.set_aim(deg_to_rad(run.player.aim_deg))
+	await _frames(26)
+	run.fire_sim.launch_pulse(1.15, 1.0)
+	await _frames(10)
+	run.fire_sim.launch_pulse(1.05, 1.0)
+	await _frames(6)
+	await _capture("stage2_mist_and_flash_pulses")
+
+	# 4. Redliner Overpressure (92% heat Boiler Room) + Live Tank-Swap Colliding Wavefront (Napalm -> Hooch)
+	_cur_mode = "swap"
+	_cur_fuel = "fuel_napalm"
+	_cur_nozzle = "nozzle_fan_t4"
+	_cur_dest = "rust_flats"
+	await _rebuild_scene("boiler_room")
+	_force_heat = 0.93
+	await _frames(55)
+	run.player.thrower.swap_to(1) # Swap from Swamp Napalm -> Rocket Hooch mid-stream!
+	await _frames(14)
+	await _capture("stage2_redliner_and_swap_wavefront")

@@ -29,6 +29,8 @@ uniform vec4 vapour_fade4 = vec4(2.2);
 uniform float heat_gain = 0.55;
 uniform float pilot = 0.62;
 uniform float sharp = 0.0;
+uniform float flash_mode = 0.0;
+uniform float swap_r = -1.0;
 
 void fragment() {
 	vec2 cell = UV * grid;
@@ -51,7 +53,7 @@ void fragment() {
 		}
 		float u_rad_d, u_ang_d, sa_d;
 		float env_d = cone_envelope(cell, u_rad_d, u_ang_d, sa_d);
-		float fall = dot(w, fall4) * ramp * (1.0 - obs.a * 0.65) * mix(1.0, 0.28, env_d);
+		float fall = dot(w, fall4) * ramp * (1.0 - obs.a * 0.65) * mix(1.0, 0.28, env_d) * (1.0 - 0.58 * stream_p.y);
 		float coh = dot(w, cohesion4);
 		vec2 m_src = (cell - (v + vec2(0.0, fall)) * dt) / grid;
 		float M = texture(scr, m_src).z;
@@ -76,19 +78,20 @@ void fragment() {
 			T = clamp(fixed, min(min(q00, q10), min(q01, q11)), max(max(q00, q10), max(q01, q11)));
 		}
 
-		float Tc = T * exp(-dot(w, cool4) * dt);
+		float cool_mult = 1.0 + 0.52 * flash_mode - 0.22 * stream_p.y;
+		float Tc = T * exp(-dot(w, cool4) * cool_mult * dt);
 		float out_cool = 1.0;
 		float lobe_n = vn(vec2(sa_d * 6.5 + t * 2.1, t * 3.8)) * 0.65 + vn(vec2(sa_d * 14.0 - t * 3.2, 4.7)) * 0.35;
-		float reach_lobe = max(reach_cells, 1.0) * (0.85 + 0.26 * lobe_n);
+		float reach_lobe = max(reach_cells, 1.0) * mix(0.85 + 0.26 * lobe_n, 0.99 + 0.06 * lobe_n, stream_p.x);
 		if (reach_cells > 0.0 && mode == 0) {
-			float over_r = max(0.0, dist_mz / reach_lobe - 0.92);
-			float over_a = firing == 1 ? max(0.0, u_ang_d - (reg == 5 ? 1.18 : 1.10) - 0.14 * (lobe_n - 0.5)) : 0.0;
+			float over_r = max(0.0, dist_mz / reach_lobe - (0.92 + 0.05 * stream_p.x));
+			float over_a = firing == 1 ? max(0.0, u_ang_d - (reg == 5 ? 1.18 : 1.10) - 0.18 * stream_p.y - 0.14 * (lobe_n - 0.5)) : 0.0;
 			if (over_r > 0.0 || over_a > 0.0) {
 				out_cool = exp(-(over_r * reach_cool * 3.0 + over_a * 14.0) * dt);
 				Tc *= out_cool;
 			}
 		}
-		S = (S + (T - Tc) * dot(w, soot4)) * exp(-dot(w, smoke_fade4) * dt);
+		S = (S + (T - Tc) * dot(w, soot4)) * exp(-dot(w, smoke_fade4) * (1.0 - 0.38 * stream_p.y) * dt);
 		if (reach_cells > 0.0 && mode == 0 && dist_mz > reach_lobe * 1.08) {
 			S *= exp(-3.5 * (dist_mz / reach_lobe - 1.08) * dt * 3.5);
 		}
@@ -129,7 +132,16 @@ void fragment() {
 		}
 
 		T = min(1.15, Tc + dot(w, liquid_burn4) * M * out_cool * dt);
-		M *= exp(-dot(w, liquid_fade4) * dt);
+		M *= exp(-dot(w, liquid_fade4) * (1.0 - 0.45 * stream_p.y) * dt);
+
+		// Stage 2 Tank-Swap colliding ignition wavefront surge
+		if (swap_r >= 0.0 && mode == 0 && u_ang_d < 1.25) {
+			float sw_band = 1.0 - smoothstep(0.0, 14.0, abs(dist_mz - swap_r));
+			if (sw_band > 0.01 && (ws > 0.05 || F > 0.03)) {
+				T = min(1.15, T + sw_band * 8.5 * dt);
+				S += sw_band * 0.45 * dt;
+			}
+		}
 
 		// Nozzle stream injection
 		vec2 dir;
@@ -179,6 +191,16 @@ void fragment() {
 			}
 			T = max(T, env_d * rib_mask * (0.20 + 0.38 * pat));
 			F = max(F, env_d * rib_mask * dot(w, rich4) * (0.38 + 0.44 * pat));
+			// Stage 2 Mist aerosol suspension & Lance focal tip-sear pocket
+			if (stream_p.y > 0.05) {
+				float aer = vn(vec2(cell.x * 0.14 - t * 4.5, cell.y * 0.14 + t * 2.1));
+				M = max(M, env_d * stream_p.y * (0.20 + 0.28 * aer));
+			}
+			if (stream_p.x > 0.05 && u_rad_d > 0.50 && u_rad_d < 1.00 && u_ang_d < 0.88) {
+				float sear_z = sin(clamp((u_rad_d - 0.50) / 0.50, 0.0, 1.0) * 3.14159265) * (1.0 - smoothstep(0.45, 0.88, u_ang_d));
+				T = max(T, min(1.15, 0.62 + 0.44 * sear_z * stream_p.x));
+				F = max(F, 0.58 * sear_z * stream_p.x);
+			}
 		}
 		if (firing == 1 && mode == 0 && u_rad_d > 0.98) {
 			F *= exp(-22.0 * (u_rad_d - 0.98) * 4.0 * dt);

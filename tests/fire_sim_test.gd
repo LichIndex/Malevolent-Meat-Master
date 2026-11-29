@@ -183,6 +183,50 @@ func _ready() -> void:
 	sp.queue_free()
 	await _frames(1)
 
+	# 3e. Stage 2 Archetype / Keystone Stream Personalities, Shock-Pulses & Tank-Swap Wavefronts
+	Settings.fire_quality = 3
+	G.new_game()
+	for i in ALL_FUELS.size():
+		var fid2: String = ALL_FUELS[i]
+		if fid2 != "fuel_lard":
+			G.plots[i] = {"open": true, "fuel": fid2, "level": 4, "tank_level": 3, "attach": [null, null, null, null]}
+	var nz_l := G.make_item("nozzle_lance_t4", 4, [])
+	var km_i := G.make_item("key_mist", 4, [])
+	var kc_i := G.make_item("key_cryo_tap", 4, [])
+	var ch_c := G.make_item("chassis_carousel_t4", 4, [])
+	G.stash.append_array([nz_l, km_i, kc_i, ch_c])
+	G.equipped["nozzle"] = nz_l["uid"]
+	G.equipped["shroud"] = km_i["uid"]
+	G.equipped["igniter"] = kc_i["uid"]
+	G.equipped["chassis"] = ch_c["uid"]
+	G.tanks = [{"fuel": "fuel_thermite"}, {"fuel": "fuel_hooch"}]
+	G.prepare_run()
+	var run_s2: RunController = load("res://scenes/run.tscn").instantiate()
+	add_child(run_s2)
+	await _frames(3)
+	var fs2: FireSim = run_s2.fire_sim
+	var th2: Flamethrower = run_s2.player.thrower
+	th2.bot_trigger = 1
+	th2.heat = th2.heat_cap * 0.94
+	await _frames(3)
+	var prof2 := fs2.stream_profile
+	check(prof2.x > 0.80 and prof2.y > 0.90 and prof2.z >= 0.99 and prof2.w > 0.80,
+		"Stage 2 stream_profile detects Lance (%.2f), Mist (%.2f), Cryo (%.2f), and Redline (%.2f)" % [prof2.x, prof2.y, prof2.z, prof2.w])
+	fs2.launch_pulse(1.1, 1.0)
+	await _frames(1)
+	var pulses_u: PackedVector4Array = fs2._render_mat.get_shader_parameter("pulses")
+	check(fs2._pulses.size() >= 1 and pulses_u.size() == 4 and pulses_u[0].w > 0.5,
+		"Stage 2 launch_pulse drives travelling shock-pulse bow-wave uniforms into fire_render")
+	th2.swap_to(1)
+	th2.swap_t = 0.0
+	await _frames(3)
+	var front_u := float(fs2._render_mat.get_shader_parameter("front_r"))
+	var swap_u := float(fs2._dye.get_shader_parameter("swap_r"))
+	check(fs2._swap_old == 0 and front_u >= 0.0 and is_equal_approx(front_u, swap_u),
+		"Stage 2 tank swap drives colliding ignition wavefront across both _dye and _render_mat (r=%.1f)" % front_u)
+	run_s2.queue_free()
+	await _frames(2)
+
 	# 4. Regression check from v0.10.1 debug log: Hub.eb_waiting() and Hub._refresh() when detached from SceneTree
 	var hub_node = load("res://scenes/hub.tscn").instantiate()
 	add_child(hub_node)
