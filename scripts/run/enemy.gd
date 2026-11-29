@@ -70,11 +70,9 @@ var num_pool := "health"
 
 var _sprite: AnimatedSprite2D
 var _flames: AnimatedSprite2D
-# v0.9.63: the elite and boss glow, the shield bubble and a boss's head piece are switched off until
-# their graphics are redone. The elite and boss marks overhead stay; so does the heat glow of a
-# mutant on fire, and a shield still shows as the blue of its bar.
-const SHOW_AURA := false
-const SHOW_SHIELD_BUBBLE := false
+# v0.10.2: elite/boss pixel corona, crackling plasma shield bubble, and destination boss headpieces all active.
+const SHOW_AURA := true
+const SHOW_SHIELD_BUBBLE := true
 const SHOW_BOSS_PIECE := true
 var _glow: Sprite2D
 var _aura: Sprite2D
@@ -202,8 +200,8 @@ func _ready() -> void:
 		_aura = Art.make_static("fx_glow")
 		_aura.material = add
 		_aura.position = body_at
-		_aura.scale = Vector2.ONE * (body_h / 26.0)
-		_aura.modulate = Color(boss_color, 0.6) if boss else Color(0.6, 1.0, 0.3, 0.55)
+		_aura.scale = Vector2.ONE * (body_h / 36.0)
+		_aura.modulate = Color(boss_color, 0.42) if boss else Color(0.55, 1.0, 0.28, 0.38)
 		add_child(_aura)
 	_glow = Art.make_static("fx_glow")
 	_glow.material = add
@@ -233,6 +231,8 @@ func _ready() -> void:
 		_bubble.position = body_at
 		var bubble_px := Art.frame_size("fx_shield").y * Art.scale_of("fx_shield")
 		_bubble.scale *= (body_h * 1.15) / bubble_px
+		if _bubble.scale.x < 0.999:
+			_bubble.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 		add_child(_bubble)
 
 	_flames = Art.make_sprite("fx_burn", "burn")
@@ -473,6 +473,8 @@ func die() -> void:
 	_sprite.pause()
 	if _mark:
 		_mark.visible = false
+	if _bubble:
+		_bubble.visible = false
 	if _bars:
 		_bars.queue_redraw()
 	var tw := create_tween()
@@ -508,7 +510,7 @@ func _update_visuals(delta: float) -> void:
 	_glow.modulate.a = heat * 0.55 + hot * (0.25 + 0.1 * sin(_t * 9.0))
 	_glow.scale = Vector2.ONE * (body_h / 40.0) * (1.0 + 0.25 * hot)
 	if _aura:
-		_aura.modulate.a = 0.4 + 0.2 * sin(_t * 5.0)
+		_aura.modulate.a = (0.34 if boss else 0.30) + 0.12 * sin(_t * 5.0)
 	var char_tint := Color.WHITE.lerp(Color(0.45, 0.36, 0.32), 1.0 - health_frac())
 	var heat_tint := Color(1.0, 1.0 - heat * 0.25, 1.0 - heat * 0.5)
 	var c := char_tint * heat_tint

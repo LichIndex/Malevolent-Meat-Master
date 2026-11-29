@@ -79,8 +79,9 @@ func _spawn_combat(dest: String, fuel: String, boss_art: String, mob_arts: Array
 		e.setup(types[i], {"health": 1.2, "armor": 1.2, "shield": 1.2}, 8.0, 0.0, i == 2, String(mob_arts[i]), null)
 		e.speed = 0.0
 		for pl in Enemy.POOLS:
-			e.max_pools[pl] = 1.0e12
-			e.pools[pl] = 1.0e12
+			if e.max_pools[pl] > 0.0:
+				e.max_pools[pl] = 1.0e12
+				e.pools[pl] = 1.0e12
 		e.position = spots[i]
 		e.target = spots[i]
 		run.world.add_child(e)
@@ -99,7 +100,8 @@ func _process(_delta: float) -> void:
 		for e in _cur.enemies:
 			if is_instance_valid(e):
 				for pl in Enemy.POOLS:
-					e.pools[pl] = 1.0e12
+					if e.max_pools[pl] > 0.0:
+						e.pools[pl] = 1.0e12
 
 	_frames_left -= 1
 	if _frames_left <= 0:

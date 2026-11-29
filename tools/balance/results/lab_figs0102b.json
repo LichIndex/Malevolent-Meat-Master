@@ -1,0 +1,554 @@
+{
+ "bandolier_fryer": {
+  "lab": 27.6,
+  "lab5": 28.8,
+  "gain": 0.4,
+  "channels": [
+   [
+    "gun stacks",
+    84
+   ],
+   [
+    "reactions",
+    11
+   ],
+   [
+    "upfront burst",
+    5
+   ]
+  ]
+ },
+ "bandolier_thermite": {
+  "lab": 28.8,
+  "lab5": 31.7,
+  "gain": 1.3,
+  "channels": [
+   [
+    "gun stacks",
+    84
+   ],
+   [
+    "reactions",
+    16
+   ]
+  ]
+ },
+ "boiler_room_hooch": {
+  "lab": 26.8,
+  "lab5": 29.4,
+  "gain": 0.6,
+  "channels": [
+   [
+    "gun stacks",
+    62
+   ],
+   [
+    "upfront burst",
+    38
+   ]
+  ]
+ },
+ "boiler_room_thermite": {
+  "lab": 28.5,
+  "lab5": 31.8,
+  "gain": 1.7,
+  "channels": [
+   [
+    "gun stacks",
+    100
+   ]
+  ]
+ },
+ "deep_fryer_fryer": {
+  "lab": 31.0,
+  "lab5": 34.9,
+  "gain": 3.7,
+  "channels": [
+   [
+    "gun stacks",
+    72
+   ],
+   [
+    "reaction stacks",
+    23
+   ],
+   [
+    "reactions",
+    5
+   ]
+  ]
+ },
+ "deep_fryer_hooch": {
+  "lab": 22.7,
+  "lab5": 27.0,
+  "gain": 0.1,
+  "channels": [
+   [
+    "gun stacks",
+    58
+   ],
+   [
+    "upfront burst",
+    42
+   ]
+  ]
+ },
+ "freezer_fryer": {
+  "lab": 25.0,
+  "lab5": 29.1,
+  "gain": 0.5,
+  "channels": [
+   [
+    "gun stacks",
+    62
+   ],
+   [
+    "blasts",
+    38
+   ]
+  ]
+ },
+ "freezer_lard": {
+  "lab": 31.2,
+  "lab5": 36.0,
+  "gain": 0.1,
+  "channels": [
+   [
+    "blasts",
+    43
+   ],
+   [
+    "gun stacks",
+    40
+   ],
+   [
+    "reaction stacks",
+    10
+   ],
+   [
+    "reactions",
+    7
+   ]
+  ]
+ },
+ "glacier_ion": {
+  "lab": 26.6,
+  "lab5": 34.4,
+  "gain": 3.4,
+  "channels": [
+   [
+    "gun stacks",
+    100
+   ]
+  ]
+ },
+ "glacier_napalm": {
+  "lab": 24.5,
+  "lab5": 28.0,
+  "gain": 0.1,
+  "channels": [
+   [
+    "gun stacks",
+    69
+   ],
+   [
+    "reactions",
+    31
+   ]
+  ]
+ },
+ "grease_hooch": {
+  "lab": 28.3,
+  "lab5": 33.6,
+  "gain": 1.4,
+  "channels": [
+   [
+    "blasts",
+    52
+   ],
+   [
+    "the exotic",
+    26
+   ],
+   [
+    "the set",
+    22
+   ]
+  ]
+ },
+ "grease_thermite": {
+  "lab": 28.0,
+  "lab5": 33.6,
+  "gain": 0.1,
+  "channels": [
+   [
+    "blasts",
+    52
+   ],
+   [
+    "the set",
+    21
+   ],
+   [
+    "gun stacks",
+    15
+   ],
+   [
+    "reactions",
+    12
+   ]
+  ]
+ },
+ "hellmouth_lard": {
+  "lab": 26.9,
+  "lab5": 31.8,
+  "gain": 2.7,
+  "channels": [
+   [
+    "the exotic",
+    65
+   ],
+   [
+    "gun stacks",
+    35
+   ]
+  ]
+ },
+ "hellmouth_rad": {
+  "lab": 23.2,
+  "lab5": 29.6,
+  "gain": 4.1,
+  "channels": [
+   [
+    "gun stacks",
+    100
+   ]
+  ]
+ },
+ "hot_plate_napalm": {
+  "lab": 25.6,
+  "lab5": 28.0,
+  "gain": 0.5,
+  "channels": [
+   [
+    "gun stacks",
+    100
+   ]
+  ]
+ },
+ "hot_plate_rad": {
+  "lab": 22.3,
+  "lab5": 26.9,
+  "gain": 0.1,
+  "channels": [
+   [
+    "gun stacks",
+    73
+   ],
+   [
+    "the exotic",
+    18
+   ],
+   [
+    "set stacks",
+    9
+   ]
+  ]
+ },
+ "last_call_hooch": {
+  "lab": 27.5,
+  "lab5": 32.9,
+  "gain": 0.1,
+  "channels": [
+   [
+    "Flashpoint",
+    100
+   ]
+  ]
+ },
+ "last_call_thermite": {
+  "lab": 27.1,
+  "lab5": 32.4,
+  "gain": 0.6,
+  "channels": [
+   [
+    "Flashpoint",
+    100
+   ]
+  ]
+ },
+ "meltdown_ion": {
+  "lab": 33.3,
+  "lab5": 35.6,
+  "gain": 0.5,
+  "channels": [
+   [
+    "gun stacks",
+    100
+   ]
+  ]
+ },
+ "meltdown_thermite": {
+  "lab": 29.7,
+  "lab5": 34.0,
+  "gain": 2.7,
+  "channels": [
+   [
+    "gun stacks",
+    100
+   ]
+  ]
+ },
+ "moonshine_run_fryer": {
+  "lab": 32.4,
+  "lab5": 37.4,
+  "gain": 1.0,
+  "channels": [
+   [
+    "gun stacks",
+    82
+   ],
+   [
+    "reactions",
+    18
+   ]
+  ]
+ },
+ "moonshine_run_lard": {
+  "lab": 26.8,
+  "lab5": 35.7,
+  "gain": 0.1,
+  "channels": [
+   [
+    "gun stacks",
+    87
+   ],
+   [
+    "reactions",
+    13
+   ]
+  ]
+ },
+ "nutcracker_ion": {
+  "lab": 28.7,
+  "lab5": 31.3,
+  "gain": 0.1,
+  "channels": [
+   [
+    "the set",
+    66
+   ],
+   [
+    "gun stacks",
+    16
+   ],
+   [
+    "the exotic",
+    11
+   ],
+   [
+    "reactions",
+    7
+   ]
+  ]
+ },
+ "nutcracker_thermite": {
+  "lab": 28.0,
+  "lab5": 32.3,
+  "gain": 1.8,
+  "channels": [
+   [
+    "the set",
+    74
+   ],
+   [
+    "gun stacks",
+    21
+   ],
+   [
+    "reactions",
+    5
+   ]
+  ]
+ },
+ "oven_mitts_lard": {
+  "lab": 27.9,
+  "lab5": 33.1,
+  "gain": 4.0,
+  "channels": [
+   [
+    "gun stacks",
+    100
+   ]
+  ]
+ },
+ "oven_mitts_rad": {
+  "lab": 29.8,
+  "lab5": 36.4,
+  "gain": 7.2,
+  "channels": [
+   [
+    "gun stacks",
+    100
+   ]
+  ]
+ },
+ "potluck_napalm": {
+  "lab": 30.3,
+  "lab5": 35.7,
+  "gain": 2.5,
+  "channels": [
+   [
+    "exotic stacks",
+    52
+   ],
+   [
+    "set stacks",
+    27
+   ],
+   [
+    "reactions",
+    16
+   ],
+   [
+    "gun stacks",
+    5
+   ]
+  ]
+ },
+ "potluck_rad": {
+  "lab": 29.0,
+  "lab5": 35.0,
+  "gain": 0.1,
+  "channels": [
+   [
+    "set stacks",
+    67
+   ],
+   [
+    "reactions",
+    21
+   ],
+   [
+    "gun stacks",
+    12
+   ]
+  ]
+ },
+ "slow_cooker_lard": {
+  "lab": 25.8,
+  "lab5": 28.8,
+  "gain": 0.6,
+  "channels": [
+   [
+    "gun stacks",
+    100
+   ]
+  ]
+ },
+ "slow_cooker_rad": {
+  "lab": 25.2,
+  "lab5": 27.5,
+  "gain": 0.1,
+  "channels": [
+   [
+    "gun stacks",
+    88
+   ],
+   [
+    "reaction stacks",
+    6
+   ],
+   [
+    "reactions",
+    6
+   ]
+  ]
+ },
+ "tesla_hooch": {
+  "lab": 28.9,
+  "lab5": 33.5,
+  "gain": 0.1,
+  "channels": [
+   [
+    "gear stacks",
+    46
+   ],
+   [
+    "reactions",
+    28
+   ],
+   [
+    "gun stacks",
+    26
+   ]
+  ]
+ },
+ "tesla_ion": {
+  "lab": 32.5,
+  "lab5": 36.6,
+  "gain": 5.0,
+  "channels": [
+   [
+    "gun stacks",
+    50
+   ],
+   [
+    "gear stacks",
+    33
+   ],
+   [
+    "reactions",
+    17
+   ]
+  ]
+ },
+ "test_kitchen_ion": {
+  "lab": 29.7,
+  "lab5": 36.1,
+  "gain": 0.8,
+  "channels": [
+   [
+    "reactions",
+    92
+   ],
+   [
+    "gun stacks",
+    8
+   ]
+  ]
+ },
+ "test_kitchen_napalm": {
+  "lab": 32.4,
+  "lab5": 37.1,
+  "gain": 0.1,
+  "channels": [
+   [
+    "reactions",
+    100
+   ]
+  ]
+ },
+ "whole_hog_fryer": {
+  "lab": 20.2,
+  "lab5": 27.9,
+  "gain": 1.3,
+  "channels": [
+   [
+    "gun stacks",
+    100
+   ]
+  ]
+ },
+ "whole_hog_napalm": {
+  "lab": 21.5,
+  "lab5": 29.7,
+  "gain": 1.9,
+  "channels": [
+   [
+    "gun stacks",
+    100
+   ]
+  ]
+ }
+}
