@@ -97,7 +97,7 @@ var _rim: ShaderMaterial = null
 static var _rim_shader: Shader = null
 
 
-func set_rim(toward: Vector2, strength: float) -> void:
+func set_rim(toward: Vector2, strength: float, col := Color(1.0, 0.62, 0.28)) -> void:
 	if _sprite == null:
 		return
 	if strength <= 0.0:
@@ -114,7 +114,27 @@ func set_rim(toward: Vector2, strength: float) -> void:
 	if _sprite.flip_h:
 		d.x = -d.x
 	_rim.set_shader_parameter("light_dir", d)
+	_rim.set_shader_parameter("rim_color", col)
 	_rim.set_shader_parameter("strength", strength)
+
+
+## Draws this mutant's exact current sprite frame (and boss crown, if any) in field units
+## into FireSim's silhouette viewport so live fire parts around the creature without obscuring it.
+func draw_silhouette(canvas: CanvasItem) -> void:
+	if dead or _sprite == null or _sprite.sprite_frames == null:
+		return
+	var tex := _sprite.sprite_frames.get_frame_texture(_sprite.animation, _sprite.frame)
+	if tex != null:
+		var sz := tex.get_size() * _sprite.scale * scale
+		var pos := position + (_sprite.position + _sprite.offset * _sprite.scale) * scale
+		if _sprite.flip_h:
+			canvas.draw_texture_rect(tex, Rect2(Vector2(pos.x + sz.x, pos.y), Vector2(-sz.x, sz.y)), false)
+		else:
+			canvas.draw_texture_rect(tex, Rect2(pos, sz), false)
+	if _piece != null and _piece.visible and _piece.texture != null:
+		var psz := _piece.texture.get_size() * _piece.scale * scale
+		var ppos := position + (_piece.position + _piece.offset * _piece.scale) * scale
+		canvas.draw_texture_rect(_piece.texture, Rect2(ppos, psz), false)
 var _wobble_phase := 0.0
 var _bar_w := 60.0
 var _t := 0.0

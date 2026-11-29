@@ -112,10 +112,40 @@ func _ready() -> void:
 		"cone-anchored simulation parameters track active nozzle cone_deg and range_px")
 	fs.reaction(Vector2(500, 420), "shock", 2, 95.0)
 	fs.reaction(Vector2(540, 420), "tar", 0, 95.0)
+	var test_mob := Enemy.new()
+	test_mob.setup("shambler", {"health": 1.2, "armor": 1.2, "shield": 1.2}, 4.0, 0.0, false, "", null)
+	test_mob.position = Vector2(460, 540)
+	test_mob.target = Vector2(460, 540)
+	run3.world.add_child(test_mob)
+	run3.enemies.append(test_mob)
 	await _frames(2)
 	check(fs._rx.size() == 2 and fs._fuel_fx.size() == 2, "FuelFx and shader reaction shapes both process live reactions cleanly")
+	var vis_tex_param = fs._render_mat.get_shader_parameter("vis_tex")
+	var veil_param := float(fs._render_mat.get_shader_parameter("enemy_veil"))
+	var drew_sil := [false]
+	var sil_canvas := Node2D.new()
+	sil_canvas.draw.connect(func():
+		test_mob.draw_silhouette(sil_canvas)
+		drew_sil[0] = true)
+	run3.add_child(sil_canvas)
+	sil_canvas.queue_redraw()
+	await _frames(1)
+	sil_canvas.queue_free()
+	check(drew_sil[0] and fs._vis_vp != null and vis_tex_param == fs._vis_vp.get_texture() and veil_param > 0.05 and veil_param <= 0.35,
+		"FireSim binds enemy silhouette viewport vis_tex and enemy_veil (%.2f) so fire never obscures enemies" % veil_param)
 	run3.queue_free()
 	await _frames(2)
+
+	# 4. Regression check from v0.10.1 debug log: Hub.eb_waiting() and Hub._refresh() when detached from SceneTree
+	var hub_node = load("res://scenes/hub.tscn").instantiate()
+	add_child(hub_node)
+	await _frames(2)
+	remove_child(hub_node)
+	var detached_wait: bool = hub_node.eb_waiting()
+	hub_node._refresh()
+	check(detached_wait == false, "Hub.eb_waiting() and Hub._refresh() safely handle detached null-viewport transition")
+	hub_node.queue_free()
+	await _frames(1)
 
 	Settings.fire_quality = q0
 	FireSim.auto_quality = auto0

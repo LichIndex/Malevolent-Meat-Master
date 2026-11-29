@@ -72,7 +72,8 @@ func _spawn_combat(dest: String, fuel: String, boss_art: String, mob_arts: Array
 	run.enemies.append(boss)
 
 	var types := ["shambler", "skitter", "glowbag", "scrapper"]
-	var spots := [Vector2(745, 520), Vector2(815, 645), Vector2(885, 540), Vector2(1135, 625)]
+	# Place two mutants directly inside the active cone (mid-cone x=545 & outer-cone x=705) + elite & boss!
+	var spots := [Vector2(545, 555), Vector2(705, 520), Vector2(885, 540), Vector2(1135, 625)]
 	for i in 4:
 		var e := Enemy.new()
 		e.setup(types[i], {"health": 1.2, "armor": 1.2, "shield": 1.2}, 8.0, 0.0, i == 2, String(mob_arts[i]), null)

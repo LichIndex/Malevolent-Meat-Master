@@ -302,19 +302,21 @@ func _apply_fuel_look() -> void:
 	var pal: Array = fire.get("palette", [])
 	var g := Gradient.new()
 	if pal.size() >= 4:
-		g.set_color(0, Color(str(pal[pal.size() - 1])))
+		var c_hot := Color(str(pal[pal.size() - 1]))
+		c_hot.a = 0.45
+		g.set_color(0, c_hot)
 		g.set_color(1, Color(str(pal[0])) * Color(1, 1, 1, 0))
 		for idx in range(1, pal.size() - 1):
 			var pos := 1.0 - float(idx) / float(pal.size() - 1)
 			var pc := Color(str(pal[idx]))
-			pc.a = lerpf(0.98, 0.65, pos)
+			pc.a = lerpf(0.42, 0.24, pos)
 			g.add_point(clampf(pos, 0.05, 0.95), pc)
 	else:
-		g.set_color(0, Color(1.0, 0.98, 0.85, 1.0))
+		g.set_color(0, Color(1.0, 0.98, 0.85, 0.45))
 		g.set_color(1, tint.darkened(0.7) * Color(1, 1, 1, 0))
-		g.add_point(0.12, Color(1.0, 0.85, 0.35, 1.0).lerp(tint, 0.35))
-		g.add_point(0.35, Color(1.0, 0.55, 0.12, 0.95).lerp(tint, 0.55))
-		g.add_point(0.65, Color(0.9, 0.25, 0.08, 0.75).lerp(tint, 0.3))
+		g.add_point(0.12, Color(1.0, 0.85, 0.35, 0.42).lerp(tint, 0.35))
+		g.add_point(0.35, Color(1.0, 0.55, 0.12, 0.36).lerp(tint, 0.55))
+		g.add_point(0.65, Color(0.9, 0.25, 0.08, 0.25).lerp(tint, 0.3))
 	_flames.color_ramp = g
 	var buoy := float(fire.get("buoy", 350.0))
 	var spd_k := clampf(float(fire.get("speed", 1250.0)) / 1250.0, 0.65, 1.65)

@@ -326,6 +326,17 @@ func _ready() -> void:
 
 	live_fire = not sim and Settings.fire_quality > 0
 	if not sim:
+		# Pre-warm this destination's mutant & boss sheets before wave 1 so mid-run spawns don't hitch
+		var th_pre := String(dest.get("theme", "balanced"))
+		for tid in EnemyDB.TYPES:
+			for lk in EnemyDB.looks_of(tid, th_pre):
+				Art.sprite_frames(String(lk))
+		var ba_pre := BossDB.body_art(dest_id)
+		if Art.has_sprite(ba_pre):
+			Art.sprite_frames(ba_pre)
+		var bp_pre := BossDB.piece_art(dest_id)
+		if Art.has_sprite(bp_pre):
+			Art.frame_texture(bp_pre, 0)
 		# v0.8.7: the truck is parked from the start, the pig on its roof (its deck point is
 		# where he stands), his tanks in their rack behind him
 		truck = Art.make_static("meat_truck")
