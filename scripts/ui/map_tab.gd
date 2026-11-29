@@ -122,10 +122,18 @@ func _ready() -> void:
 	add_child(_scroll)
 	_panel = PanelKit.new()
 	_scroll.add_child(_panel)
-	GameState.changed.connect(func(): _panel.request_change(_rebuild))
-	GameState.kitchen_changed.connect(func(): _panel.request_soft(_rebuild, 10.0))    # v0.8.3: numbers only, now and then
-	GameState.wallet_changed.connect(func(): _panel.request_soft(_rebuild, 10.0))
+	GameState.changed.connect(_on_gs_changed)
+	GameState.kitchen_changed.connect(_on_soft_changed)    # v0.8.3: numbers only, now and then
+	GameState.wallet_changed.connect(_on_soft_changed)
 	_rebuild()
+
+
+func _on_gs_changed() -> void:
+	_panel.request_change(_rebuild)
+
+
+func _on_soft_changed() -> void:
+	_panel.request_soft(_rebuild, 10.0)
 
 
 func _select(dest: String) -> void:

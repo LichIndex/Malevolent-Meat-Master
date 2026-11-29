@@ -65,7 +65,7 @@ func _snap(p: Vector2) -> Vector2:
 
 
 func _process(delta: float) -> void:
-	if run == null or run.player == null:
+	if not is_instance_valid(sim) or not is_instance_valid(run) or run.player == null:
 		return
 	_t += delta
 	var th: Flamethrower = run.player.thrower

@@ -278,7 +278,7 @@ func stack_count() -> int:
 
 ## Returns true when the mutant has reached the pig this frame.
 func advance(delta: float, clock: float, hellmouth: bool) -> bool:
-	if dead:
+	if dead or is_dead():
 		return false
 	_t += delta
 	if hellmouth and clock - last_hit < 0.2:

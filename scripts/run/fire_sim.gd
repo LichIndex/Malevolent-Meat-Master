@@ -278,6 +278,24 @@ func _ready() -> void:
 			_fuel_fx.append(fx)
 
 
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_EXIT_TREE:
+		var run_staying := is_instance_valid(run) and run.is_inside_tree() and not run.is_queued_for_deletion()
+		if is_instance_valid(_scorch_view) and (_scorch_view.get_parent() == null or run_staying):
+			_scorch_view.queue_free()
+		for fx in _fuel_fx:
+			if is_instance_valid(fx) and (fx.get_parent() == null or run_staying):
+				fx.queue_free()
+	elif what == NOTIFICATION_PREDELETE:
+		if is_instance_valid(_scorch_view) and _scorch_view.get_parent() == null:
+			_scorch_view.free()
+		_scorch_view = null
+		for fx in _fuel_fx:
+			if is_instance_valid(fx) and fx.get_parent() == null:
+				fx.free()
+		_fuel_fx.clear()
+
+
 ## A fuel's fire recipe, with every field filled in.
 static func recipe(fuel_id: String) -> Dictionary:
 	var r: Dictionary = FuelDef.new().fire_recipe()
@@ -1343,7 +1361,8 @@ func _draw_mask() -> void:
 			_ellipse(n, c + Vector2(0, -h * 0.06), Vector2(h * 0.24, h * 0.46), Color(0, bv.x, 0, sa))
 		bodies.append([c, Vector2(h * 0.17, h * 0.38), Color(1, bv.x, 0, sa)])
 	# the pig: fire and smoke flow round him instead of sitting on him
-	bodies.append([run.player.position + Vector2(0, -62), Vector2(30, 58), Color(1, 0, 0, 0.125)])
+	if run.player != null and run.player.alive:
+		bodies.append([run.player.position + Vector2(0, -62), Vector2(30, 58), Color(1, 0, 0, 0.125)])
 	for b in bodies:
 		_ellipse(n, b[0], b[1], b[2])
 	n.draw_set_transform_matrix(Transform2D.IDENTITY)
@@ -1367,7 +1386,7 @@ func _draw_vis() -> void:
 			e.draw_silhouette(_vis_draw)
 	if run.player != null and run.player.alive:
 		_ellipse(_vis_draw, run.player.position + Vector2(0, -45), Vector2(20, 44), Color.WHITE)
-		_vis_draw.draw_set_transform_matrix(Transform2D.IDENTITY)
+	_vis_draw.draw_set_transform_matrix(Transform2D.IDENTITY)
 
 
 ## v0.9.83: the air, read back small for the embers (the picture drawn last frame, so the graphics chip has

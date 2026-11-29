@@ -119,7 +119,7 @@ func _ready() -> void:
 		_eb_t = GameState.eightball_delay()
 		_refresh())
 	add_child(_hold_btn)
-	GameState.eb_told.connect(func(_t): Sfx.play("meow", -4.0))
+	GameState.eb_told.connect(_on_eb_told)
 
 	_tabs = TabContainer.new()
 	_tabs.position = Vector2(8, 56)
@@ -233,6 +233,10 @@ var _toast_dy := 0.0
 
 func _on_screen(_s = null) -> void:
 	_fit()
+
+
+func _on_eb_told(_t: String) -> void:
+	Sfx.play("meow", -4.0)
 
 
 func _fit() -> void:

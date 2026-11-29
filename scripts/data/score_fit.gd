@@ -37,9 +37,15 @@ static func fx(lo: Dictionary) -> float:
 			continue
 		var row: Array = W_SET.get(String(sid), W_SET_ANY)
 		w += float(row[clampi(n, 2, 5) - 2])
-	var kid := String(lo.get("keystone", ""))
-	if kid != "":
-		w += float(W_KEY.get(kid, W_KEY_ANY))
+	var kids: Array = lo.get("keystones", [])
+	if not kids.is_empty():
+		for k in kids:
+			if String(k) != "":
+				w += float(W_KEY.get(String(k), W_KEY_ANY))
+	else:
+		var kid := String(lo.get("keystone", ""))
+		if kid != "":
+			w += float(W_KEY.get(kid, W_KEY_ANY))
 	var xid := String(lo.get("exotic", ""))
 	if xid != "":
 		w += float(W_EXO.get(xid, W_EXO_ANY))

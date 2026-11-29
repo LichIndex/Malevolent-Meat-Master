@@ -109,12 +109,24 @@ func _ready() -> void:
 	_panel = PanelKit.new()
 	_scroll.add_child(_panel)
 
-	GameState.changed.connect(func(): _panel.request_change(_rebuild))
-	GameState.kitchen_changed.connect(func(): _panel.request_soft(_rebuild, 1.0))    # v0.8.3
-	GameState.wallet_changed.connect(func(): _panel.request_soft(_rebuild, 3.0))
+	GameState.changed.connect(_on_gs_changed)
+	GameState.kitchen_changed.connect(_on_kitchen_changed)    # v0.8.3
+	GameState.wallet_changed.connect(_on_wallet_changed)
 	GameState.ticked.connect(_tick)
 	set_map_open(Settings.production_map, false)
 	_rebuild()
+
+
+func _on_gs_changed() -> void:
+	_panel.request_change(_rebuild)
+
+
+func _on_kitchen_changed() -> void:
+	_panel.request_soft(_rebuild, 1.0)
+
+
+func _on_wallet_changed() -> void:
+	_panel.request_soft(_rebuild, 3.0)
 
 
 ## v0.7.7: the picture, or the compact list and a wider panel. Remembered in Settings.

@@ -58,3 +58,8 @@ func _set_cursor() -> void:
 		return
 	var tex := Art.texture("ui_cursor")
 	Input.set_custom_mouse_cursor(tex, Input.CURSOR_ARROW, d.get("hotspot", Vector2.ZERO))
+
+
+func _exit_tree() -> void:
+	if DisplayServer.get_name() != "headless":
+		Input.set_custom_mouse_cursor(null, Input.CURSOR_ARROW)

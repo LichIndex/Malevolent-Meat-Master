@@ -384,7 +384,12 @@ func _process(delta: float) -> void:
 			trigger = true
 	var prof: Dictionary = profile() if not tanks.is_empty() else {}
 	var gatling := mech("gatling") > 0.0
-	var has_fuel: bool = not tanks.is_empty() and (fuel[active] >= 1.0 or (gatling and _any_fuel(1.0)))
+	var gt_sec_need := 1.0
+	if gatling:
+		var gt_c0 := mech("gt_cost_share", 1.0) if mech("gt_cost_share") > 0.0 else 1.0
+		var gt_s0 := 1.0 - mech("gt_spin_fuel") * clampf(_streak_t / maxf(0.2, mech("gt_spin_s", 2.5)), 0.0, 1.0) if mech("gt_spin_fuel") > 0.0 else 1.0
+		gt_sec_need = maxf(0.0001, gt_c0 * gt_s0)
+	var has_fuel: bool = not tanks.is_empty() and (fuel[active] >= 1.0 or (gatling and _any_fuel(gt_sec_need)))
 	if trigger and swap_t <= 0.0 and has_fuel:
 		if not firing and not RunController.sim:
 			Sfx.play("flame_start", -6.0)
@@ -392,6 +397,8 @@ func _process(delta: float) -> void:
 			_streak_t = 0.0
 			_streak_heat = 0.0
 			_streak_extra = 0.0
+			if gatling:
+				gt_sec_need = maxf(0.0001, mech("gt_cost_share", 1.0) if mech("gt_cost_share") > 0.0 else 1.0)
 			if mech("opener") > 0.0 and _since_fire >= mech("opener_s", 1.0):
 				_opener_left = int(mech("opener"))
 			_steady = mech("deadeye_pause") > 0.0 and _since_fire >= 2.0
@@ -411,7 +418,7 @@ func _process(delta: float) -> void:
 				elif not _unit_is_free():
 					fuel[active] -= _pour_cost() * _frenzy_cost() * _hot_cost()
 				own += 1
-			elif not gatling or not _any_fuel(1.0):
+			elif not gatling or not _any_fuel(gt_sec_need):
 				break
 			_acc -= 1.0
 			units += 1
@@ -419,7 +426,7 @@ func _process(delta: float) -> void:
 		if units > 0 and _steady:
 			extra_stacks += int(mech("deadeye_pause")) - 1
 			_steady = false
-		var unit_heat := units * float(prof["heat"])
+		var unit_heat := own * float(prof["heat"])
 		if xr != null:
 			unit_heat = xr.unit_heat(self, unit_heat)
 		var skip_heat := unit_heat < 0.0
@@ -443,14 +450,16 @@ func _process(delta: float) -> void:
 				var gt_c := mech("gt_cost_share", 1.0) if mech("gt_cost_share") > 0.0 else 1.0
 				var gt_h := mech("gt_heat_share", 1.0) if mech("gt_heat_share") > 0.0 else 1.0
 				var gt_spin := 1.0 - mech("gt_spin_fuel") * clampf(_streak_t / maxf(0.2, mech("gt_spin_s", 2.5)), 0.0, 1.0) if mech("gt_spin_fuel") > 0.0 else 1.0
+				var unit_cost := maxf(0.0001, gt_c * gt_spin)
 				for i in tanks.size():
 					if i == active:
 						continue
-					if fuel[i] >= gt_c * gt_spin:
-						fuel[i] -= units * gt_c * gt_spin
-						fuel[i] = maxf(0.0, fuel[i])
-						heat = minf(heat_cap, heat + units * float(tanks[i]["heat"]) * gt_h)
-						units_fired.emit(units, i)
+					var sec_u := mini(units, int(floor(fuel[i] / unit_cost)))
+					if sec_u > 0:
+						fuel[i] = maxf(0.0, fuel[i] - sec_u * unit_cost)
+						heat = minf(heat_cap, heat + sec_u * float(tanks[i]["heat"]) * gt_h)
+						_count_units(i, sec_u)
+						units_fired.emit(sec_u, i)
 			if own > 0:
 				_count_units(active, own)
 				units_fired.emit(own + extra_stacks, active)

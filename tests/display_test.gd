@@ -52,7 +52,8 @@ func _ready() -> void:
 	await _frames(20)
 	var full := DisplayServer.window_get_size()
 	check(full == DisplayServer.screen_get_size(scr), "fullscreen fills the screen (%s)" % str(full))
-	check(get_viewport().get_visible_rect().size == Vector2(1280, 720), "and the game still sees a 1280 x 720 canvas")
+	var want_canvas := (Vector2(get_window().size) / Settings.ui_scale).round()
+	check(get_viewport().get_visible_rect().size.distance_to(want_canvas) <= 2.0, "and the viewport matches window / ui_scale (%s)" % str(get_viewport().get_visible_rect().size))
 	await _shot("menu_fullscreen")
 	await _click_check("fullscreen")
 	await _scene("res://scenes/hub.tscn", "hub_fullscreen")
@@ -73,7 +74,7 @@ func _ready() -> void:
 	await _frames(70)
 	await _shot("run_fire_fullscreen")
 	var muzzle: Vector2 = p.rig.get_global_transform_with_canvas() * p.rig.muzzle_local
-	check(Rect2(Vector2.ZERO, Vector2(1280, 720)).has_point(muzzle), "the muzzle is on the 1280 x 720 canvas (%s)" % str(muzzle))
+	check(get_viewport().get_visible_rect().has_point(muzzle), "the muzzle is on the visible canvas (%s)" % str(muzzle))
 	Input.action_release("fire")
 	run.abandon()
 	get_tree().paused = false
@@ -139,9 +140,9 @@ func _click_check(label: String) -> void:
 		Input.parse_input_event(e)
 		await _frames(2)
 	var scale := get_viewport().get_final_transform().get_scale()
-	var want := float(get_window().size.x) / 1280.0
-	check(get_window().size == DisplayServer.window_get_size() and absf(scale.x - want) < 0.01,
-		"%s: the game is scaled x%.2f to fill its %s window" % [label, scale.x, str(get_window().size)])
+	var want := Settings.ui_scale
+	check(get_window().size == DisplayServer.window_get_size() and absf(scale.x - want) < 0.02,
+		"%s: the game is scaled x%.2f (ui_scale %.2f) in its %s window" % [label, scale.x, want, str(get_window().size)])
 	check(hit[0], "%s: a click lands on the right button (window point %s)" % [label, str(win_pos.round())])
 	layer.queue_free()
 	await _frames(1)

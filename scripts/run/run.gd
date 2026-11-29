@@ -594,6 +594,7 @@ func _combat(delta: float) -> void:
 
 	if xr.any:
 		xr.frame(delta)
+	_reap_dead()
 	var hell: bool = lo.get("hellmouth", false)
 	var cooked: Array[Enemy] = []
 	for e in enemies:
@@ -837,7 +838,7 @@ func _bites(delta: float) -> void:
 	var i := 0
 	while i < _pile.size():                     # the dead, the freed and the pushed-back leave the pile
 		var e: Enemy = _pile[i]
-		if not is_instance_valid(e) or e.dead or not e.at_truck or not enemies.has(e):
+		if not is_instance_valid(e) or e.dead or e.is_dead() or not e.at_truck or not enemies.has(e):
 			_pile.remove_at(i)
 		else:
 			i += 1
@@ -969,7 +970,7 @@ func _on_units_fired(units: int, tank: int) -> void:
 	if cw_weak > 0.0 and only == null:
 		var least := INF
 		for e2 in enemies:
-			if e2.dead:
+			if e2.dead or e2.is_dead():
 				continue
 			var to2 := (e2.position + e2.hit_offset) - origin
 			var d2 := to2.length()
@@ -988,7 +989,7 @@ func _on_units_fired(units: int, tank: int) -> void:
 		base *= 1.0 + minf(float(beh.get("streak_cap", 1.5)), sp * streak_now(Balance.STREAK_HOLD, Balance.STREAK_DECAY))
 	var hits := []
 	for e in enemies:
-		if e.dead:
+		if e.dead or e.is_dead():
 			continue
 		var to := (e.position + e.hit_offset) - origin
 		var dist := to.length()
@@ -1108,6 +1109,7 @@ func _on_units_fired(units: int, tank: int) -> void:
 		xr.after_volley(tank, hits, units)
 	if arch_rules.any:
 		arch_rules.after_volley(tank, hits, units)
+	_reap_dead()
 
 
 ## Stacker & Blanket state (Volume family).
@@ -1471,15 +1473,42 @@ func _dot_tick(t: float) -> void:
 				if o.is_dead():
 					dying.append(o)
 	for e in dying:
+		if e.dead:
+			continue
 		if arch_rules.any:
 			arch_rules.before_kill(e)
 		if _blk_dead > 0.0 and e.stack_count() > 0:
 			_dead_alight.append(t + _blk_dead)
 		_kill(e)
+	_reap_dead(t)
 	effects.tick()
 	set_rules.tick(t)
 	if xr.any:
 		xr.tick(t)
+	_reap_dead(t)
+
+
+## Reaps enemies whose health reached 0 from instant damage (Flashpoint, Hooch go_up, blasts,
+## reactions, Fireball, Overkill) so 0-HP corpses never linger until the next 0.25s _dot_tick.
+func _reap_dead(t := -1.0) -> void:
+	var now_t := clock if t < 0.0 else t
+	var guard := 0
+	while guard < 8:
+		guard += 1
+		var dying: Array[Enemy] = []
+		for e in enemies:
+			if not e.dead and e.is_dead():
+				dying.append(e)
+		if dying.is_empty():
+			break
+		for e in dying:
+			if e.dead:
+				continue
+			if arch_rules.any:
+				arch_rules.before_kill(e)
+			if _blk_dead > 0.0 and e.stack_count() > 0:
+				_dead_alight.append(now_t + _blk_dead)
+			_kill(e)
 
 
 ## v0.9.34: Feeding Frenzy's kill streak: a kill adds one (an elite five); after streak_hold seconds
@@ -1518,6 +1547,9 @@ var _halved := {}                    # mutants that have already blasted at half
 var _boom_q := []                    # [where, damage, reach] blasts waiting for the next tick
 var boom_hits := 0
 func _kill(e: Enemy) -> void:
+	if not enemies.has(e):
+		return
+	_rule_events(e)
 	kills += 1
 	_last_kill_t = clock
 	if player != null and player.thrower != null and player.thrower.mech("boom_hp") > 0.0:
@@ -1815,6 +1847,7 @@ func _on_vented(heat_spent: float, radius: float) -> void:
 		e.add_stacks(tank, float(prof["dmg"]), stacks, lc + float(prof["burn"]), lc)
 		reactions.landed(e, tank)
 		e.last_hit = clock
+	_reap_dead()
 	if not sim:
 		_banner("VENT!", prof["color"], 0.5)
 
@@ -1866,6 +1899,7 @@ func _on_burst(stacks: int, radius: float) -> void:
 		if radius < 200.0:                     # the Pit Boss set is gear and sets off reactions; Backfire (a mutation) doesn't
 			reactions.landed(e, tank)
 		e.last_hit = clock
+	_reap_dead()
 	if not sim:
 		_banner("BACKFIRE!" if radius >= 200.0 else "BURST!", prof["color"], 0.5)
 
@@ -2149,7 +2183,7 @@ func _on_player_died() -> void:
 	_shake = 22.0
 	_sfx("death", 0.0, 0.0)
 	_banner("ROASTED", UITheme.BAD, 2.5)
-	get_tree().create_timer(1.8).timeout.connect(func(): _finish(false))
+	get_tree().create_timer(1.8).timeout.connect(_finish.bind(false))
 
 
 func abandon() -> void:
@@ -2164,7 +2198,7 @@ func abandon() -> void:
 
 
 func _finish(extracted: bool) -> void:
-	if _finished:
+	if _finished or (not sim and not is_inside_tree()):
 		return
 	_finished = true
 	if not sim:

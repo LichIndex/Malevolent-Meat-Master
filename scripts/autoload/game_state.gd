@@ -11,7 +11,7 @@ signal wallet_changed                # v0.8.3: only amounts changed (Sprinkles, 
 signal notify(text: String, color: Color)
 signal cat_fived(res: Dictionary)          # v0.9.7: the High-Five Machine high-fived a cat
 
-const SAVE_PATH := "user://meatmaster_v0101_save.json"
+const SAVE_PATH := "user://meatmaster_v0102_save.json"
 ## v0.7.10: three save slots. Slot 1 is SAVE_PATH; slots 2 and 3 add "_2" and "_3" before ".json"
 ## (slot_path). The slot last played is remembered in Settings (save_slot).
 const SLOT_COUNT := 3
@@ -482,6 +482,14 @@ func _reset_state() -> void:
 	run_feast = ""
 	_overflow_acc = 0.0
 	_overflow_run = 0
+	_kit_before = {}
+	_uid_at.clear()
+	_score_cache = {"rev": -1, "dest": "", "base": 0.0, "by": {}}
+	_eb_dest_cache = {"rev": -1, "ms": -100000, "dest": ""}
+	_memo_kept.clear()
+	_memo_kept_sig = 0
+	finished_cards = []
+	_rev += 1
 	# a starter pinch of ingredients so the kitchen is usable on day one
 	ingredients = {"rad_pepper": 3, "bone_marrow": 3, "glow_honey": 3, "rust_salt": 2}
 	sauces = [{"recipe": "basic_rub", "taste": [2.0, 0.0, 2.0], "portions": Balance.BATCH_PORTIONS, "value_mult": 1.0}]
@@ -586,6 +594,7 @@ func _set_aside(path: String) -> String:
 ## Saves from earlier versions, newest first: label, user folder, file, save version.
 ## Each version keeps its own user folder, so playing one never touches another.
 const OLD_SAVES := [
+	["v0.10.1", "MalevolentMeatMaster_v0101", "meatmaster_v0101_save.json", 3, 3],
 	["v0.10.0", "MalevolentMeatMaster_v0100", "meatmaster_v0100_save.json", 3, 3],
 	["v0.9.99", "MalevolentMeatMaster_v0999", "meatmaster_v0999_save.json", 3, 3],
 	["v0.9.98", "MalevolentMeatMaster_v0998", "meatmaster_v0998_save.json", 3, 3],
@@ -951,6 +960,7 @@ func _load_data(d: Dictionary) -> bool:
 		var it := _sanitize_item(raw)
 		if not it.is_empty():
 			stash.append(it)
+			next_uid = maxi(next_uid, int(it["uid"]) + 1)
 	var eq: Dictionary = d.get("equipped", {})
 	for slot in ItemDB.SLOTS:
 		if eq.has(slot):
@@ -1492,7 +1502,11 @@ func _sanitize_item(raw) -> Dictionary:
 		if ItemDB.AFFIXES.has(a.get("id", "")):
 			affixes.append({"id": a["id"], "value": float(a["value"])})
 	var beh := str(raw.get("behavior", ""))
-	var it := {"uid": int(raw["uid"]), "base": base, "quality": clampi(int(raw.get("quality", 1)), 1, 4),
+	var uid_val := int(raw.get("uid", 0))
+	if uid_val <= 0:
+		uid_val = next_uid
+		next_uid += 1
+	var it := {"uid": uid_val, "base": base, "quality": clampi(int(raw.get("quality", 1)), 1, 4),
 			"affixes": affixes, "behavior": beh if ItemDB.BEHAVIORS.has(beh) else "",
 			"found": bool(raw.get("found", false))}
 	# v0.9.24: the half-step; a save from before it gives its Mutated and Malevolent parts the "+" (their
@@ -4202,6 +4216,7 @@ func compute_loadout() -> Dictionary:
 	var beh := {}                     # mechanics every fuel gets (part behaviors, all-fuel sets)
 	var behavior_ids := []
 	var worn_key := ""
+	var worn_keys: Array = []
 	var worn_exo := ""
 	var set_counts := {}
 	var t5fx := {}                    # kind -> chance
@@ -4227,6 +4242,7 @@ func compute_loadout() -> Dictionary:
 		var pdef := ItemDB.part_def(it.get("base", ""))      # v0.9.86: the score counts the keystone and the exotic worn
 		if pdef.has("keystone"):
 			worn_key = String(pdef["keystone"])
+			worn_keys.append(worn_key)
 		elif pdef.has("exotic"):
 			worn_exo = String(it.get("base", ""))
 		else:
@@ -4447,6 +4463,7 @@ func compute_loadout() -> Dictionary:
 	s["behaviors"] = beh
 	s["behavior_ids"] = behavior_ids
 	s["keystone"] = worn_key
+	s["keystones"] = worn_keys
 	s["exotic"] = worn_exo
 	s["hellmouth"] = endless
 	var p0: Dictionary = profiles[0]
@@ -5536,19 +5553,22 @@ func _undo_begin() -> Dictionary:
 		var it := find_item(int(equipped.get(slot, 0)))
 		if not it.is_empty():
 			items[int(it["uid"])] = it.duplicate(true)
-	return {"eq": equipped.duplicate(), "tanks": tanks.duplicate(true), "items": items, "cash": cash, "mats": mats.duplicate(), "favor": favor.duplicate(true)}
+	return {"eq": equipped.duplicate(), "tanks": tanks.duplicate(true), "items": items, "cash": cash, "mats": mats.duplicate(), "favor": favor.duplicate(true), "named": named.duplicate()}
 
 
 func _undo_end(u: Dictionary, what: Array) -> void:
 	if what.is_empty():
 		return
-	var spent := {"cash": int(u["cash"]) - cash, "mats": {}, "favor": {}}
+	var spent := {"cash": int(u["cash"]) - cash, "mats": {}, "favor": {}, "named": {}}
 	for k in u["mats"]:
 		if float(u["mats"][k]) - float(mats.get(k, 0)) > 0.0:
 			spent["mats"][k] = float(u["mats"][k]) - float(mats.get(k, 0))
 	for k in u["favor"]:
 		if float(u["favor"][k]) - float(favor.get(k, 0.0)) > 0.0:
 			spent["favor"][k] = float(u["favor"][k]) - float(favor.get(k, 0.0))
+	for k in u.get("named", {}):
+		if int(u["named"][k]) - int(named.get(k, 0)) > 0:
+			spent["named"][k] = int(u["named"][k]) - int(named.get(k, 0))
 	var shown: Array = what.slice(0, 3)
 	var text := "THE 8-BALL: %s%s" % ["; ".join(PackedStringArray(shown)), (" and %d more" % (what.size() - 3)) if what.size() > 3 else ""]
 	kit_undo = {"text": text, "eq": u["eq"], "tanks": u["tanks"], "items": u["items"], "spent": spent, "n": what.size()}
@@ -5588,6 +5608,8 @@ func kit_undo_apply() -> bool:
 	for k in spent["favor"]:
 		favor[k] = float(favor.get(k, 0.0)) + float(spent["favor"][k])
 		book("favor", float(spent["favor"][k]), "undo")
+	for k in spent.get("named", {}):
+		add_named(String(k), int(spent["named"][k]), "undo")
 	_fix_tanks()
 	_note("EQUIP", "undo: " + String(kit_undo["text"]))
 	kit_undo = {}
@@ -8985,7 +9007,7 @@ func new_truck() -> bool:
 		k_orders.append(d)
 	var k_cats := []
 	for e in crew:
-		k_cats.append({"id": int(e["id"]), "name": String(e["name"]), "coat": String(e["coat"]), "trips": int(e.get("trips", 0)), "kills": int(e.get("kills", 0))})
+		k_cats.append({"id": int(e["id"]), "name": String(e["name"]), "coat": String(e["coat"]), "trait": String(e.get("trait", "")), "trips": int(e.get("trips", 0)), "kills": int(e.get("kills", 0))})
 	var k_next_crew := next_crew_id
 	var k_reserve := keep_cash
 	var k_feast := feast_auto
@@ -9009,7 +9031,8 @@ func new_truck() -> bool:
 		_add_custom_ad(d, String(d["product"]))
 	crew = []
 	for c in k_cats:
-		crew.append({"id": int(c["id"]), "name": String(c["name"]), "coat": String(c["coat"]), "equipped": {}, "tanks": [{"fuel": ""}],
+		var tr_id := String(c.get("trait", ""))
+		crew.append({"id": int(c["id"]), "name": String(c["name"]), "coat": String(c["coat"]), "trait": tr_id if tr_id != "" else roll_trait(), "equipped": {}, "tanks": [],
 			"trip": {}, "rest_until": 0.0, "trips": int(c["trips"]), "kills": int(c["kills"]), "report": {}})
 	next_crew_id = k_next_crew
 	keep_cash = k_reserve
@@ -13905,6 +13928,8 @@ func exotic_distance(xid: String) -> float:
 	var need := int(cost.get(mat, 0))
 	if int(exo_mats.get(mat, 0)) < need:
 		d += 1.0 + clampf(1.0 - float(exo_mats.get(mat, 0)) / float(maxi(1, need)), 0.0, 1.0)
+	for en in cost_needs(cost):
+		d += 1.0 + clampf(float(en["short"]) / float(maxi(1, int(en["need"]))), 0.0, 1.0)
 	for m in WorldDB.MAT_ORDER:
 		if cost.has(m) and float(mats.get(m, 0.0)) < float(cost[m]):
 			d += 0.5
@@ -14624,6 +14649,15 @@ func _goal_plan(g: Dictionary, depth := 0, for_crew := false) -> Dictionary:
 				return _exomat_plan(mat, need, "for the %s" % ex["name"], g, depth, for_crew)
 			if _eb_affords(cost, _eb_floor()):
 				return {"act": "exo_craft", "exo": xid, "why": "craft the %s" % ex["name"]}
+			var eneeds := cost_needs(cost)
+			if not eneeds.is_empty():
+				for en in eneeds:
+					var ed := need_dest(en, destination)
+					if ed != "":
+						return {"dest": ed, "why": "%d %s to craft the %s" % [int(en["short"]), String(en["name"]), ex["name"]], "leaf": g, "start": "farm"}
+				var elocked: Array = eneeds[0]["places"]
+				if not elocked.is_empty():
+					return _then(goal_plan({"kind": "unlock", "dest": String(elocked[0])}, depth + 1, for_crew), "to craft the %s" % ex["name"])
 			for m in WorldDB.MAT_ORDER:
 				if cost.has(m) and float(mats.get(m, 0.0)) < float(cost[m]):
 					return _then(goal_plan({"kind": "mats", "mat": m, "amount": int(cost[m])}, depth + 1, for_crew), "to craft the %s" % ex["name"])

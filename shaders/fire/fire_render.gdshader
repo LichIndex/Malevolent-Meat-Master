@@ -339,7 +339,8 @@ void fragment() {
 		vec2 g = vec2(texture(dye_lin, UV + vec2(px.x, 0.0)).x - texture(dye_lin, UV - vec2(px.x, 0.0)).x,
 				texture(dye_lin, UV + vec2(0.0, px.y)).x - texture(dye_lin, UV - vec2(0.0, px.y)).x);
 		vec2 tg = torch_pos - simc;
-		vec2 ldir = normalize(tg / max(length(tg), 1.0) + vec2(0.0, -0.45));
+		vec2 lv = tg / max(length(tg), 1.0) + vec2(0.0, -0.45);
+		vec2 ldir = length(lv) > 0.0001 ? normalize(lv) : vec2(0.0, -1.0);
 		float sh = clamp(dot(-g, ldir) * 1.8, -0.26, 0.24);
 		d.x = clamp(d.x + relief * rel_k * sh * smoothstep(0.08, 0.3, d.x), 0.0, 1.0);
 	}
