@@ -83,12 +83,11 @@ func _ready() -> void:
 			"smoke_lit": FireSim.SMOKE_LIT = float(kv[1])
 			"smoke_dark": FireSim.SMOKE_DARK = float(kv[1])
 			"lgain": FireSim.LIGHT_GAIN = float(kv[1])
-			"style": FireSim.STYLE = int(kv[1])
+			"style": pass
 			"flow":
 				flow = float(kv[1])
-				FireSim.FLOW_LOOK = 1.0
 			"gunflow": flow = float(kv[1])         # the gun's flow without the flow look (for a like-for-like "today")
-			"braid": FireSim.BRAID = int(kv[1])
+			"braid": pass
 			"stage": stage = int(kv[1])
 			"movie_from": movie_from = float(kv[1])
 			"frames": frames_dir = kv[1]
@@ -97,7 +96,7 @@ func _ready() -> void:
 			"puffs": FireSim.PUFFS = float(kv[1])             # v0.9.19: 0 = no smoke puffs
 			"soot": FireSim.SOOT = float(kv[1])
 			"hud": Settings.hud_small = (kv[1] == "small")     # v0.9.22
-			"fan": FireSim.FAN = float(kv[1]) > 0.0           # v0.9.22: 0 = the old tongues
+			"fan": pass
 			"rim": FireSim.RIM = float(kv[1])
 	Settings.fire_quality = quality
 	FireSim.auto_quality = false
@@ -302,7 +301,7 @@ func _run_checks() -> void:
 				break
 			vmax = maxf(vmax, Vector2(v.r, v.g).length())
 	_ok(vmax < 5000.0, "air speeds stay sane (max %.0f cells/s)" % vmax)
-	var mask := fs._mask_vp.get_texture().get_image()
+	var mask: Image = fs._vis_vp.get_texture().get_image()
 	var bodies := 0
 	var alive := 0
 	for e in run.enemies:
@@ -310,31 +309,31 @@ func _run_checks() -> void:
 		if e.dead or c.x < 0 or c.y < 0 or c.x >= fs.grid.x or c.y >= fs.grid.y:
 			continue
 		alive += 1
-		if mask.get_pixelv(c).r > 0.5:
+		if mask.get_pixelv(c).a > 0.5:
 			bodies += 1
-	_ok(alive == 0 or bodies >= alive * 0.8, "mutants are in the mask (%d of %d)" % [bodies, alive])
+	_ok(alive == 0 or bodies >= alive * 0.8, "mutants are in the obstacle/silhouette buffer (%d of %d)" % [bodies, alive])
 	var shown := 0
 	for e in run.enemies:
 		if e._flames and e._flames.visible:
 			shown += 1
 	_ok(shown == 0, "old burn sprites hidden on mutants")
-	var tint := fs._tint_vp.get_texture().get_image()
+	var tint: Image = fs._tint_vp.get_texture().get_image()
 	var c0 := Vector2i((mz + dir * 20.0) / cell)
 	var tw := tint.get_pixelv(c0)
-	_ok(absf(tw.r + tw.g + tw.b + tw.a - 1.0) < 0.05, "fuel mix at the nozzle adds up to 1 (%s)" % tw)
+	_ok(tw.r + tw.g + tw.b + tw.a > 0.3, "fuel concentration at the nozzle is active (%s)" % tw)
 	if quality >= 3:
 		_ultra_checks(fs, mz, dir, cell)
 
 
 ## v0.7.5 LIVE ULTRA: every layer is there and has something in it.
 func _ultra_checks(fs: FireSim, mz: Vector2, dir: Vector2, cell: float) -> void:
-	_ok(fs.ultra and fs._fuel_vp and fs._light_vp and fs._glow_vp and fs._scorch_vp and fs.embers and fs._haze, "LIVE ULTRA: every layer is built")
-	var fuel := fs._fuel_vp.get_texture().get_image()
+	_ok(fs.ultra and fs._dye_vp and fs._light_vp and fs._glow_vp and fs._scorch_vp and fs.embers and fs._haze, "LIVE ULTRA: every layer is built")
+	var dye_img: Image = fs._dye_vp.get_texture().get_image()
 	var fmax := 0.0
 	for k in range(1, 40):
 		var c := Vector2i((mz + dir * k * 6.0) / cell)
 		if c.x >= 0 and c.y >= 0 and c.x < fs.grid.x and c.y < fs.grid.y:
-			fmax = maxf(fmax, fuel.get_pixelv(c).r)
+			fmax = maxf(fmax, dye_img.get_pixelv(c).a)
 	_ok(fmax > 0.3, "LIVE ULTRA: fuel vapour along the jet (%.2f)" % fmax)
 	var glow := fs._glow_vp.get_texture().get_image()
 	var gmax := 0.0

@@ -133,8 +133,55 @@ func _ready() -> void:
 	sil_canvas.queue_free()
 	check(drew_sil[0] and fs._vis_vp != null and vis_tex_param == fs._vis_vp.get_texture() and veil_param > 0.05 and veil_param <= 0.35,
 		"FireSim binds enemy silhouette viewport vis_tex and enemy_veil (%.2f) so fire never obscures enemies" % veil_param)
+
+	# 3b. Stage 1 FireSim 2.0 buffers, impulses, shield bow-shock & walking footstep interactions
+	check(fs._impulse_vp != null and fs._obs_mat != null and fs._impulse_mat != null and fs._ground_stamp_mat != null,
+		"FireSim 2.0 builds unified obstacle stamp, world impulse field, and 3:1 ground stamp shaders")
+	var imp_before := fs._impulses.size()
+	fs.add_impulse(Vector2(560, 460), 48.0, 0, 0.0, 1.0, 1.0, 0, 0.25)
+	check(fs._impulses.size() == imp_before + 1, "FireSim.add_impulse queues physical world velocity/heat kicks")
+
+	# Walking mutant stepping through a gameplay ground hazard pool parts pool & tracks footprints out
+	run3.effects.add_area(Vector2(620, 480), 80.0, 1, 3, 4.0, Color(0.5, 0.9, 0.2), true)
+	var walker := Enemy.new()
+	walker.setup("shambler", {"health": 1.2, "armor": 1.2, "shield": 1.2}, 4.0, 1.0, false, "", null)
+	walker.max_pools = {"shield": 120.0, "armor": 0.0, "health": 999999.0}
+	walker.pools = {"shield": 120.0, "armor": 0.0, "health": 999999.0}
+	walker.position = Vector2(620, 480)
+	walker.target = Vector2(200, 480)
+	run3.world.add_child(walker)
+	run3.enemies.append(walker)
+	await _frames(2)
+	walker.position = Vector2(620, 620) # outside both the hazard radius and active horizontal Napalm cone
+	if fs._step_cd.has(walker.get_instance_id()):
+		fs._step_cd[walker.get_instance_id()][0] = 0.0
+	await _frames(2)
+	check(fs._footprints.size() >= 1,
+		"walking mutant stepping out of a 3:1 ground hazard tracks fading road footprints (%d)" % fs._footprints.size())
 	run3.queue_free()
 	await _frames(2)
+
+	# 3c. Verify LIVE LOW (1) and LIVE HIGH (2) both include the 3:1 Ground Sim (_scorch_vp + _scorch_view)
+	for q_tier in [1, 2]:
+		Settings.fire_quality = q_tier
+		G.prepare_run()
+		var run_q: RunController = load("res://scenes/run.tscn").instantiate()
+		add_child(run_q)
+		await _frames(2)
+		var fsq: FireSim = run_q.fire_sim
+		check(fsq != null and fsq._scorch_vp != null and fsq._scorch_view != null and fsq._impulse_vp != null,
+			"FireSim quality %d builds 3:1 Ground Sim and Impulse Field cleanly" % q_tier)
+		run_q.queue_free()
+		await _frames(2)
+
+	# 3d. Verify SettingsPanel exposes single clean FIRE EFFECTS selector (4 tiers, no retired sub-dropdowns)
+	var sp: SettingsPanel = load("res://scenes/ui/settings_panel.tscn").instantiate()
+	add_child(sp)
+	await _frames(1)
+	check(sp.fire_option != null and sp.fire_option.item_count == 4 and not ("flame_option" in sp) and not ("flow_option" in sp),
+		"SettingsPanel exposes single 4-tier FIRE EFFECTS selector without retired sub-dropdowns")
+	sp.queue_free()
+	await _frames(1)
 
 	# 4. Regression check from v0.10.1 debug log: Hub.eb_waiting() and Hub._refresh() when detached from SceneTree
 	var hub_node = load("res://scenes/hub.tscn").instantiate()

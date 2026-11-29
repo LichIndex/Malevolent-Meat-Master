@@ -1,17 +1,17 @@
-// LIVE ULTRA: renders per-fuel ground residue under the mutants (2 x 2 game pixels, premultiplied):
-//   0 Grease: glossy dark fat slick + smoldering amber embers
-//   1 Gel:    thick black-olive tar mat + slow popping lime-amber blisters
-//   2 Slag:   cracked white-orange cooling molten iron crust
-//   3 Plasma: dark ozone burn + snapping electric cyan static arcs
-//   4 Jet:    clean light flash-scorch
-//   5 Sludge: glowing Cherenkov green radioactive fallout puddles
-//   6 Mist:   spattered golden-brown sizzling oil droplets
+// FireSim 2.0 Crunch-Ink Road-Plane Ground Renderer (_scorch_view / _ground_view, beneath mutants):
+//   - Crisp 2x2 pixel-grid quantization
+//   - 3:1 perspective material textures (Grease, Tar, Cracked Slag, Ozone Static, Flash Ash, Cherenkov Fallout, Oil Spatter)
+//   - 1-cell dark Crunch-Ink outer rim around active puddles & crusts
+//   - Crisp 1-cell pulsed hazard rim around gameplay-damaging zones (Hot Plate firebands, Toxic clouds)
 shader_type canvas_item;
 render_mode unshaded, blend_premul_alpha;
 
-uniform float char_max = 0.64;
+uniform vec2 grid = vec2(640.0, 360.0);
+uniform float char_max = 0.68;
 uniform vec4 scorch_col4[4];
 uniform vec4 regime4 = vec4(0.0);
+uniform vec4 haz_pos[8];
+uniform vec4 haz_dat[8];
 
 float pick4v(vec4 v, int i) {
 	return i == 0 ? v.x : (i == 1 ? v.y : (i == 2 ? v.z : v.w));
@@ -43,57 +43,119 @@ float bayer4(vec2 px) {
 }
 
 void fragment() {
-	vec4 s = texture(TEXTURE, UV);
-	vec2 px = floor(UV * vec2(640.0, 360.0));
-	int slot = int(clamp(floor(s.b * 4.0), 0.0, 3.0));
+	vec2 px = floor(UV * grid);
+	vec2 uv_q = (px + 0.5) / grid;
+	vec4 s = texture(TEXTURE, uv_q);
+	vec2 step_uv = 1.0 / grid;
+	vec4 s_e = texture(TEXTURE, uv_q + vec2(step_uv.x, 0.0));
+	vec4 s_w = texture(TEXTURE, uv_q - vec2(step_uv.x, 0.0));
+	vec4 s_n = texture(TEXTURE, uv_q - vec2(0.0, step_uv.y));
+	vec4 s_s = texture(TEXTURE, uv_q + vec2(0.0, step_uv.y));
+
+	bool is_haz = s.b >= 1.0;
+	int slot = int(clamp(floor(fract(s.b) * 4.0), 0.0, 3.0));
 	int reg = int(pick4v(regime4, slot) + 0.5);
 	vec4 scol = col4v(slot);
 
-	float patchy = 0.45 + 0.55 * sc_noise(px * 0.18);
-	float ch = clamp(max(s.r, s.a * 0.85) * patchy * 1.35, 0.0, 1.0);
+	// 3:1 perspective noise coordinates so puddles, slag cracks, and ripples lie flat on the road!
+	vec2 ppx = vec2(px.x * 0.34, px.y);
+	float patchy = 0.48 + 0.52 * sc_noise(ppx * 0.22);
+	float ch = clamp(max(s.r, s.a * 0.88) * patchy * 1.32, 0.0, 1.0);
 	float lvl = ch * 4.0;
 	float a = (floor(lvl) + step(bayer4(px), fract(lvl))) / 4.0 * char_max * clamp(0.45 + 0.65 * scol.a, 0.35, 1.1);
 
-	vec3 base_stain = vec3(0.045, 0.032, 0.024);
+	vec3 base_stain = vec3(0.042, 0.030, 0.022);
 	float co = clamp(s.g, 0.0, 1.0);
 	float wet = clamp(s.a, 0.0, 1.0);
 	vec3 glow = vec3(0.0);
 
+	float pool_here = step(0.32, max(wet, co * 0.85) * patchy);
+	float pool_min_nb = min(
+		min(step(0.32, max(s_e.a, s_e.g * 0.85) * patchy), step(0.32, max(s_w.a, s_w.g * 0.85) * patchy)),
+		min(step(0.32, max(s_n.a, s_n.g * 0.85) * patchy), step(0.32, max(s_s.a, s_s.g * 0.85) * patchy)));
+	float ink_rim = pool_here * (1.0 - pool_min_nb);
+
 	if (reg == 1) {
-		// GEL (Napalm): glossy dark-olive tar mat + slow popping bog blisters
-		base_stain = vec3(0.04, 0.055, 0.02);
-		a = max(a, step(0.42, wet * patchy) * 0.72);
-		float blister = step(0.68 - 0.22 * co, sc_noise(px * 0.32 + vec2(0.0, -TIME * 1.4))) * co;
-		glow = mix(vec3(0.32, 0.55, 0.06), scol.rgb, co) * blister * 0.85;
+		// GEL (Napalm): dark-olive inked tar mat + popping lime blisters
+		base_stain = vec3(0.035, 0.052, 0.018);
+		a = max(a, pool_here * 0.76);
+		float blister = step(0.66 - 0.20 * co, sc_noise(ppx * 0.36 + vec2(0.0, -TIME * 1.6))) * co;
+		glow = mix(vec3(0.34, 0.58, 0.06), scol.rgb, floor(co * 3.0 + 0.5) / 3.0) * blister * 0.92;
 	} else if (reg == 2) {
-		// SLAG (Thermite): bright white-orange cracked molten metal crust
-		float crust = sc_noise(px * 0.36);
-		float crack = step(0.52 - 0.30 * co, crust) * co;
-		glow = mix(vec3(0.92, 0.25, 0.04), vec3(1.0, 0.94, 0.72), co * crust) * crack * 1.35;
+		// SLAG (Thermite): bright white-orange cracked molten metal crust with dark iron borders
+		base_stain = vec3(0.055, 0.028, 0.018);
+		a = max(a, pool_here * 0.70);
+		float crust = sc_noise(ppx * 0.40);
+		float crack = step(0.50 - 0.28 * co, crust) * co;
+		float qb = floor(co * crust * 4.0 + 0.5) / 4.0;
+		glow = mix(vec3(0.92, 0.26, 0.04), vec3(1.0, 0.95, 0.74), qb) * crack * 1.35;
 	} else if (reg == 3) {
-		// PLASMA (Ion): indigo-tinted ozone burn + snapping static sparks
-		base_stain = vec3(0.025, 0.035, 0.065);
-		float rdg = 1.0 - abs(sc_noise(px * 0.25 + floor(TIME * 16.0) * vec2(2.7, -1.9)) * 2.0 - 1.0);
-		float spark = step(0.91 - 0.12 * co, rdg) * co;
-		glow = mix(scol.rgb, vec3(0.9, 0.98, 1.0), 0.45) * spark * 1.4;
+		// PLASMA (Ion): indigo ozone burn + pixel-snapped static sparks
+		base_stain = vec3(0.022, 0.032, 0.068);
+		float rdg = 1.0 - abs(sc_noise(ppx * 0.28 + floor(TIME * 16.0) * vec2(2.7, -1.9)) * 2.0 - 1.0);
+		float spark = step(0.90 - 0.12 * co, rdg) * co;
+		glow = mix(scol.rgb, vec3(0.90, 0.98, 1.0), 0.5) * spark * 1.4;
 	} else if (reg == 5) {
-		// SLUDGE (Rad Syrup): persistent glowing Cherenkov fallout puddle!
-		base_stain = vec3(0.03, 0.08, 0.02);
-		float pool_mask = step(0.36, max(wet, co) * (0.55 + 0.45 * sc_noise(px * 0.15)));
-		a = max(a, pool_mask * 0.62);
-		float pulse = 0.68 + 0.32 * sin(TIME * 5.5 + sc_noise(px * 0.12) * 6.283);
-		glow = scol.rgb * max(co * 0.95, wet * 0.52) * pool_mask * pulse;
+		// SLUDGE (Rad Syrup): glowing Cherenkov fallout puddle with stepped concentric ripples
+		base_stain = vec3(0.025, 0.075, 0.018);
+		a = max(a, pool_here * 0.68);
+		float pulse = floor((0.65 + 0.35 * sin(TIME * 5.8 + sc_noise(ppx * 0.14) * 6.283)) * 3.0 + 0.5) / 3.0;
+		glow = scol.rgb * max(co * 0.92, wet * 0.55) * pool_here * pulse;
 	} else if (reg == 6) {
-		// MIST (Fryer Oil): golden spatter dots + rapid sizzle specks
-		base_stain = vec3(0.07, 0.042, 0.015);
-		float sizzle = step(0.84 - 0.18 * co, sc_hash(px + floor(TIME * 20.0) * 5.0)) * co;
-		glow = mix(scol.rgb, vec3(1.0, 0.96, 0.72), 0.4) * sizzle * 1.15;
+		// MIST (Fryer Oil): golden sizzling spatter + cross specks
+		base_stain = vec3(0.068, 0.040, 0.014);
+		float sizzle = step(0.83 - 0.18 * co, sc_hash(px + floor(TIME * 20.0) * 5.0)) * co;
+		glow = mix(scol.rgb, vec3(1.0, 0.96, 0.74), 0.42) * sizzle * 1.2;
 	} else {
-		// GREASE (Lard, 0) & JET (Hooch, 4): greasy slick / clean char + flickering embers
-		float ember = step(0.62 - 0.24 * co, sc_noise(px * 0.45 + vec2(TIME * 0.6, 0.0))) * co;
+		// GREASE (Lard, 0) & JET (Hooch, 4)
+		if (reg == 0) {
+			a = max(a, pool_here * 0.64);
+		}
+		float ember = step(0.60 - 0.24 * co, sc_noise(ppx * 0.46 + vec2(TIME * 0.6, 0.0))) * co;
 		float flick = 0.65 + 0.35 * sin(TIME * 9.0 + sc_hash(px) * 6.283);
 		glow = mix(scol.rgb * 0.65, scol.rgb * 1.15, co) * ember * flick;
 	}
 
-	COLOR = vec4(base_stain * a + glow, a);
+	// 1-cell Crunch-Ink dark outline around thick pools (Grease, Tar, Slag, Fallout)
+	if (ink_rim > 0.5 && (reg == 0 || reg == 1 || reg == 2 || reg == 5)) {
+		glow *= 0.25;
+		base_stain = vec3(0.022, 0.018, 0.020);
+		a = max(a, 0.80);
+	}
+
+	// Crisp 1-cell pulsed hazard rim around active gameplay-damaging zones (Hot Plate firebands, Toxic clouds)
+	bool in_haz = false;
+	bool haz_rim = false;
+	int haz_slot = slot;
+	for (int i = 0; i < 8; i++) {
+		if (haz_dat[i].w > 0.5) {
+			vec2 hc = haz_pos[i].xy;
+			vec2 hr = max(haz_pos[i].zw, vec2(1.0));
+			vec2 d0 = ((px + 0.5) - hc) / hr;
+			if (dot(d0, d0) <= 1.0) {
+				in_haz = true;
+				haz_slot = int(clamp(floor(fract(haz_dat[i].z) * 4.0), 0.0, 3.0));
+				vec2 de = ((px + vec2(1.5, 0.5)) - hc) / hr;
+				vec2 dw = ((px + vec2(-0.5, 0.5)) - hc) / hr;
+				vec2 dn = ((px + vec2(0.5, -0.5)) - hc) / hr;
+				vec2 ds = ((px + vec2(0.5, 1.5)) - hc) / hr;
+				if (dot(de, de) > 1.0 || dot(dw, dw) > 1.0 || dot(dn, dn) > 1.0 || dot(ds, ds) > 1.0) {
+					haz_rim = true;
+				}
+			}
+		}
+	}
+	if (haz_rim) {
+		vec4 hcol = col4v(haz_slot);
+		float hpulse = 0.76 + 0.24 * sin(TIME * 10.5 + (px.x + px.y) * 0.14);
+		vec3 rim_c = mix(hcol.rgb, vec3(1.0, 0.96, 0.82), 0.42) * hpulse;
+		COLOR = vec4(rim_c * 0.92, 0.92);
+	} else {
+		if (in_haz) {
+			vec4 hcol = col4v(haz_slot);
+			a = max(a, 0.62);
+			glow = max(glow, hcol.rgb * (0.28 + 0.20 * co));
+		}
+		COLOR = vec4(base_stain * a + glow, a);
+	}
 }

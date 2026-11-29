@@ -373,9 +373,6 @@ float cone_envelope(vec2 cell, out float u_rad, out float u_ang, out float signe
 	vec2 rel = cell - muzzle;
 	vec2 aim_d = vec2(cos(aim), sin(aim));
 	float along = dot(rel, aim_d);
-	if (along < -2.0) {
-		return 0.0;
-	}
 	float r_dist = length(rel);
 	float a = (r_dist > 0.0001 ? atan(rel.y, rel.x) : aim) - aim;
 	a = mod(a + 3.14159265, 6.2831853) - 3.14159265;
@@ -384,6 +381,9 @@ float cone_envelope(vec2 cell, out float u_rad, out float u_ang, out float signe
 	float side_allow = r_dist * ch + nozzle_r * 1.2;
 	u_rad = r_dist / max(reach_cells, 1.0);
 	u_ang = (r_dist * abs(a)) / max(side_allow, 1.5);
+	if (along < -2.0) {
+		return 0.0;
+	}
 	float in_r = 1.0 - smoothstep(0.76, 0.95, u_rad);
 	float in_a = 1.0 - smoothstep(0.74, 1.00, u_ang);
 	return in_r * in_a;

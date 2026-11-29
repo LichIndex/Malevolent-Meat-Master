@@ -117,8 +117,8 @@ func set_rim(toward: Vector2, strength: float, col := Color(1.0, 0.62, 0.28)) ->
 
 
 ## Draws this mutant's exact current sprite frame (and boss crown, if any) in field units
-## into FireSim's silhouette viewport so live fire parts around the creature without obscuring it.
-func draw_silhouette(canvas: CanvasItem) -> void:
+## into FireSim's obstacle/silhouette viewport so live fire parts and wakes around the creature.
+func draw_silhouette(canvas: CanvasItem, mod := Color.WHITE) -> void:
 	if dead or _sprite == null or _sprite.sprite_frames == null:
 		return
 	var tex := _sprite.sprite_frames.get_frame_texture(_sprite.animation, _sprite.frame)
@@ -126,13 +126,13 @@ func draw_silhouette(canvas: CanvasItem) -> void:
 		var sz := tex.get_size() * _sprite.scale * scale
 		var pos := position + (_sprite.position + _sprite.offset * _sprite.scale) * scale
 		if _sprite.flip_h:
-			canvas.draw_texture_rect(tex, Rect2(Vector2(pos.x + sz.x, pos.y), Vector2(-sz.x, sz.y)), false)
+			canvas.draw_texture_rect(tex, Rect2(Vector2(pos.x + sz.x, pos.y), Vector2(-sz.x, sz.y)), false, mod)
 		else:
-			canvas.draw_texture_rect(tex, Rect2(pos, sz), false)
+			canvas.draw_texture_rect(tex, Rect2(pos, sz), false, mod)
 	if _piece != null and _piece.visible and _piece.texture != null:
 		var psz := _piece.texture.get_size() * _piece.scale * scale
 		var ppos := position + (_piece.position + _piece.offset * _piece.scale) * scale
-		canvas.draw_texture_rect(_piece.texture, Rect2(ppos, psz), false)
+		canvas.draw_texture_rect(_piece.texture, Rect2(ppos, psz), false, mod)
 var _wobble_phase := 0.0
 var _bar_w := 60.0
 var _t := 0.0
