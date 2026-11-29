@@ -87,8 +87,8 @@ func _draw() -> void:
 	for i in count:
 		var k := 1.0 - _life[i] / maxf(0.001, _max[i])          # 0 new -> 1 gone
 		var r := _size[i] * (0.35 + 0.65 * sqrt(k))               # grows fast, then slowly
-		var a := clampf(minf(k * 6.0, 1.0) * (1.0 - k) * 1.1, 0.0, 0.6)
-		a = floor(a * 4.0 + 0.5) / 4.0                            # four alpha steps: it thins in bands
+		var a := clampf(minf(k * 6.0, 1.0) * (1.0 - k) * 0.65, 0.0, 0.34)
+		a = floor(a * 3.0 + 0.5) / 3.0 * 0.34                     # gentle pixel steps so smoke never hides mutants
 		if a <= 0.0:
 			continue
 		var c := _col[i]

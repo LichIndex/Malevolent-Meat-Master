@@ -128,7 +128,8 @@ def make(b: dict, C: dict, X: dict) -> dict:
     else:
         how.append("No keystone: every slot does its own lane's work.")
     how.append("%s, the exotic (%s): %s. %s." % (exotic_name(xid), SLOT_NAMES[xslot], rule.upper(), rtext.rstrip(".")))
-    how.append("%s. With it, %s. Home: the %s." % (FUEL_LINE[f0], " and ".join(fname(f) for f in rest), dest))
+    home_dest = dest if dest.startswith("The ") else ("the " + dest)
+    how.append("%s. With it, %s. Home: %s." % (FUEL_LINE[f0], " and ".join(fname(f) for f in rest), home_dest))
     lanes = []
     for slot, lane in b["lanes"].items():
         if b.get("key") and slot == b["key"][0]:

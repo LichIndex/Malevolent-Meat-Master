@@ -21,8 +21,17 @@ SLOTS = L.SLOTS
 STILL = [10, 10, [["drip_feeder", 3], ["drip_feeder", 3], ["potency_mixer", 3], ["thickener", 3]]]
 START = 20.0
 SEEDS = (601, 602)
+STAGE_TAG = "score0102"
 L.FPS = "30"
 _ads = None
+_muts = None
+
+
+def mut_ids() -> list[str]:
+    global _muts
+    if _muts is None:
+        _muts = sorted(L.content()["behaviors"].keys())
+    return _muts
 
 
 def ads() -> dict:
@@ -73,8 +82,8 @@ def job(label: str, ad: dict, seed: int, **kw) -> dict:
 
 
 def run(name: str, jobs: list) -> pd.DataFrame:
-    print(f"{name}: {len(jobs)} runs")
-    rows = L.run_jobs(jobs, f"score0986_{name}")
+    print(f"{name}: {len(jobs)} runs", flush=True)
+    rows = L.run_jobs(jobs, f"{STAGE_TAG}_{name}")
     d = pd.DataFrame(rows)
     d.drop(columns=["tags"], errors="ignore").to_csv(RESULTS / f"score0986_{name}_runs.csv", index=False)
     return d
@@ -97,9 +106,6 @@ def base() -> None:
     print("mean threat %.2f (the ads' lab5: %.2f); wall %.1f s a run" % (g.threat.mean(), g.lab5.mean(), d.wall_ms.mean() / 1000.0))
 
 
-MUTS = ["anvil", "backfire", "chill", "cull", "deadeye", "dregs", "fixated", "marked", "opportunist", "overkill", "pent_up", "primed", "spread", "steady", "toxic", "volatile"]
-
-
 def free_slots(ad: dict) -> list:
     kslot = (ad.get("key") or ("", ""))[0]
     xid = (ad.get("upgrade") or {}).get("exotic", "")
@@ -112,7 +118,7 @@ def muts() -> None:
     js = []
     for a in ads().values():
         slot = free_slots(a)[0]
-        for m in MUTS:
+        for m in mut_ids():
             for s in SEEDS:
                 js.append(job(m, a, s, muts={slot: m}))
     run("muts", js)
@@ -137,10 +143,11 @@ def best_muts(n=7) -> dict:
     d = mut_table()
     own = d.groupby(["ad", "label"])["gain"].mean()
     arch = d.groupby(["arch", "label"])["gain"].mean()
+    all_m = mut_ids()
     out = {}
     for aid, a in ads().items():
-        sc = {m: 0.5 * own[(aid, m)] + 0.5 * arch[(a["arch"], m)] for m in MUTS}
-        out[aid] = sorted(MUTS, key=lambda m: -sc[m])[:n]
+        sc = {m: 0.5 * own[(aid, m)] + 0.5 * arch[(a["arch"], m)] for m in all_m}
+        out[aid] = sorted(all_m, key=lambda m: -sc[m])[:n]
     (RESULTS / "score0986_best_muts.json").write_text(json.dumps(out, indent=1))
     return out
 
@@ -167,14 +174,9 @@ def more() -> None:
     """v0.9.87: four more seeds of the finished kits, bare and fully mutated, and of the layers. A seed fixes which
     mutators land when and which mutant each boss is, for every build alike: with two seeds a build's figure carried
     its home's luck with those two draws (a boss at an Armor place was ten times the size)."""
-    import shutil
     run("base2", [job("base", a, s) for a in ads().values() for s in MORE])
     picks = json.loads((RESULTS / "score0986_best_muts.json").read_text())
-    src = RESULTS / "bal0987_seeds_runs.csv"
-    if src.exists():                               # (tools/balance/bal0987.py seeds flew the same kits)
-        shutil.copy(src, RESULTS / "score0986_full2_runs.csv")
-    else:
-        run("full2", [job("full", a, s, muts=full_muts(a, picks)) for a in ads().values() for s in MORE])
+    run("full2", [job("full", a, s, muts=full_muts(a, picks)) for a in ads().values() for s in MORE])
     layers(MORE, "layers2")
 
 
@@ -207,9 +209,12 @@ def ladder() -> None:
 def remote() -> None:
     """The fully mutated kits flown by the Shoggoth, three runs in a row with its memory kept, each starting where the
     8-Ball would start it: where it is forced home (its mark), against where the pig dies with no truck."""
+    import csv as _csv, time as _time
     picks = json.loads((RESULTS / "score0986_best_muts.json").read_text())
-    js = []
+    chains = []
+    all_jobs = []
     for a in ads().values():
+        ch = []
         for i in range(3):
             j = job("remote", a, 941 + i, muts=full_muts(a, picks))
             j["id"] = f"remote{i}|{a['id']}|{941 + i}"
@@ -219,9 +224,38 @@ def remote() -> None:
             j["shog_keep"] = i > 0
             j["eb_best"] = 60
             j["truck_at"] = 0.0
-            js.append(j)
-    L.PROCS = 1                                   # (a chain is one process: the memory is kept from run to run)
-    run("remote", js)
+            ch.append(j)
+            all_jobs.append(j)
+        chains.append(ch)
+    procs = min(len(chains), max(1, L.PROCS // 2))
+    chunks = [[] for _ in range(procs)]
+    for idx, ch in enumerate(chains):
+        chunks[idx % procs].extend(ch)
+    L.WORK.mkdir(parents=True, exist_ok=True)
+    name = f"{STAGE_TAG}_remote"
+    print(f"remote: {len(all_jobs)} runs across {procs} chain procs", flush=True)
+    running = []
+    t0 = _time.time()
+    for k, ch in enumerate(chunks):
+        if not ch:
+            continue
+        jp = L.WORK / f"{name}.jobs{k}.json"
+        op = L.WORK / f"{name}.part{k}.csv"
+        jp.write_text(json.dumps(ch))
+        log = open(L.WORK / f"{name}.log{k}.txt", "a")
+        cmd = [L.GODOT, "--headless", "--path", str(ROOT), "--fixed-fps", L.FPS, "res://dev/balance_lab.tscn", "--",
+               f"jobs={jp}", f"out={op}", f"save=user://lab_save_{name}_{k}.json"]
+        running.append((subprocess.Popen(cmd, stdout=log, stderr=subprocess.STDOUT), op))
+    while any(p.poll() is None for p, _ in running):
+        _time.sleep(4)
+    rows = []
+    for _, op in running:
+        if op.exists():
+            with open(op) as f:
+                rows.extend(_csv.DictReader(f))
+    d = pd.DataFrame(rows)
+    d.to_csv(RESULTS / "score0986_remote_runs.csv", index=False)
+    print(f"remote finished ({len(rows)} rows in {_time.time() - t0:.0f}s)", flush=True)
 
 
 # ----------------------------------------------------------------------- the fit

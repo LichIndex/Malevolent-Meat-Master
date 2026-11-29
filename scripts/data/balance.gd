@@ -115,7 +115,7 @@ static var HOTPASS_MULT := 1.0
 static var T5FX_KIND_CHANCE := {
 	"far": 0.09, "hot": 0.10, "low": 0.13, "swap": 0.12,
 	"cold": 0.08, "sear": 0.1667, "seam": 0.1667, "plate": 0.06, "eureka": 0.05,
-	"mitt": 0.1667, "prime": 0.09, "round": 0.1667, "frenzy": 0.1667, "frenzy2": 0.1667,
+	"mitt": 0.08, "prime": 0.09, "round": 0.1667, "frenzy": 0.1667, "frenzy2": 0.1667,
 	"welldone": 0.1667, "wholehog": 0.1667, "lastcall": 0.1667, "chgbite": 0.1667,
 	"hotpass": 0.1667, "blastwave": 0.1667, "temper": 0.1667, "cascade": 0.1667, "finisher": 0.1667,
 }
@@ -150,7 +150,7 @@ static var T5FX_DEF := {
 	"seam": {"target": "seam", "mult": 3.0, "stun": 0.3},
 	"plate": {"target": "plate", "mult": 2.0, "noheat": 1.0},
 	"eureka": {"target": "eureka", "mult": 2.0, "noheat": 1.0},
-	"mitt": {"target": "close", "mult": 2.0, "stun": 0.3},
+	"mitt": {"target": "close", "mult": 2.0, "stun": 0.02},
 	"prime": {"target": "elite", "mult": 2.0},
 	"round": {"when": "round", "mult": 2.0, "noheat": 1.0},
 	"frenzy": {"when": "streak", "mult": 2.0, "noheat": 1.0},

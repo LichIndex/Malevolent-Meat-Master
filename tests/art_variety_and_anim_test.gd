@@ -121,5 +121,31 @@ func _ready() -> void:
 	)
 	check(cat_diffs_ok, "truck_cat animates front blink/knead, side watch/meow, counter walk stride, and startled duck")
 
+	# 6. Option A FX, pickups, food_truck, and live Enemy shield bubble + elite/boss aura
+	var fx_ids := ["fx_shield", "fx_glow", "fx_elite_mark", "fx_boss_mark", "fx_burn", "fx_scorch", "fx_splat", "fx_pilot", "pickup_meat", "pickup_crate", "food_truck"]
+	var fx_ok := true
+	for fid in fx_ids:
+		if not Art.has_sprite(fid) or Art.frame_texture(fid, 0) == null:
+			fx_ok = false
+	check(fx_ok, "all 11 Option A combat FX, pickup, and food_truck sprites load cleanly")
+
+	var sh_img := Art.frame_texture("fx_shield", 0).get_image()
+	check(sh_img != null and sh_img.get_pixel(60, 60).a < 0.25, "fx_shield has a translucent center so shielded mutants remain crisp inside")
+	check(_frame_diff_pixels("fx_burn", 0, 1) > 40 and _frame_diff_pixels("fx_pilot", 0, 1) > 8 and _frame_diff_pixels("pickup_meat", 0, 1) > 80 and _frame_diff_pixels("food_truck", 0, 1) > 40,
+		"fx_burn, fx_pilot, pickup_meat cuts, and food_truck drive frames are distinct")
+
+	check(Enemy.SHOW_AURA and Enemy.SHOW_SHIELD_BUBBLE and Enemy.SHOW_BOSS_PIECE, "Enemy.SHOW_AURA, SHOW_SHIELD_BUBBLE, and SHOW_BOSS_PIECE are all enabled")
+	RunController.sim = false
+	var mob := Enemy.new()
+	mob.setup("glowbag", WorldDB.DESTINATIONS["glow_crater"]["growth"], 4.0, 1.0, true, EnemyDB.art_for("glowbag", "shield"))
+	add_child(mob)
+	mob._update_visuals(0.016)
+	var aura_and_bubble_up := mob._aura != null and mob._bubble != null and mob._bubble.visible and mob._mark != null
+	mob.pools["shield"] = 0.0
+	mob._update_visuals(0.016)
+	var bubble_drops := mob._bubble != null and not mob._bubble.visible
+	mob.queue_free()
+	check(aura_and_bubble_up and bubble_drops, "shielded elite spawns glowing aura + plasma shield bubble, and hides bubble when shield breaks")
+
 	print("%d passed, %d failed" % [passed, failed])
 	get_tree().quit(1 if failed > 0 else 0)

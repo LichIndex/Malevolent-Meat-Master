@@ -154,7 +154,7 @@ int jet_at(vec2 cell, out vec2 dir, out float liq_out, out bool air_only) {
 		return -1;
 	}
 	float r_dist = length(rel);
-	float a = atan(rel.y, rel.x) - aim;
+	float a = (r_dist > 0.0001 ? atan(rel.y, rel.x) : aim) - aim;
 	a = mod(a + 3.14159265, 6.2831853) - 3.14159265;
 
 	float base_h = max(fan_half, 0.045);
@@ -377,7 +377,7 @@ float cone_envelope(vec2 cell, out float u_rad, out float u_ang, out float signe
 		return 0.0;
 	}
 	float r_dist = length(rel);
-	float a = atan(rel.y, rel.x) - aim;
+	float a = (r_dist > 0.0001 ? atan(rel.y, rel.x) : aim) - aim;
 	a = mod(a + 3.14159265, 6.2831853) - 3.14159265;
 	signed_a = a;
 	float ch = max(fan_half, 0.045);

@@ -60,11 +60,19 @@ func _ready() -> void:
 	_add_log_rows()
 	_add_style_row()
 	_arrange()
-	Settings.changed.connect(func():       # F11 / Alt+Enter while the panel is open
-		if is_visible_in_tree():
-			_sync())
+	Settings.changed.connect(_on_settings_changed)
 	back_button.pressed.connect(close)
 	UITheme.wire_buttons(self)
+
+
+func _on_settings_changed() -> void:
+	if is_visible_in_tree():
+		_sync()
+
+
+func _on_debug_log_toggled() -> void:
+	if is_inside_tree():
+		_sync()
 
 
 ## v0.6.3: the window's size when not fullscreen. The game is laid out at 1280 x 720
@@ -258,7 +266,9 @@ func _add_log_rows() -> void:
 	log_copy.pressed.connect(func():
 		if DebugLog.copy_run():
 			log_copy.text = "COPIED!"
-			get_tree().create_timer(1.5, true).timeout.connect(func(): log_copy.text = "COPY RUN LOG"))
+			get_tree().create_timer(1.5, true).timeout.connect(func():
+				if is_instance_valid(log_copy):
+					log_copy.text = "COPY RUN LOG"))
 	row.add_child(log_copy)
 	log_career = Button.new()
 	log_career.text = "DUMP CAREER"
@@ -271,7 +281,9 @@ func _add_log_rows() -> void:
 		log_career.text = "WRITTEN!" if p != "" else "FAILED"
 		if p != "":
 			log_path.text = "CAREER LOG: " + p
-		get_tree().create_timer(2.0, true).timeout.connect(func(): log_career.text = "DUMP CAREER"))
+		get_tree().create_timer(2.0, true).timeout.connect(func():
+			if is_instance_valid(log_career):
+				log_career.text = "DUMP CAREER"))
 	row.add_child(log_career)
 	for b in [open_b, log_copy, log_career]:
 		b.add_theme_font_size_override("font_size", 15)
@@ -295,9 +307,7 @@ func _add_log_rows() -> void:
 	log_path.custom_minimum_size = Vector2(300, 0)
 	box.add_child(log_path)
 	box.move_child(log_path, row.get_index() + 1)
-	DebugLog.toggled.connect(func():
-		if is_inside_tree():
-			_sync())
+	DebugLog.toggled.connect(_on_debug_log_toggled)
 
 
 ## v0.7.6: the switches two to a row and the rows in order, so the panel fits a 720-high screen

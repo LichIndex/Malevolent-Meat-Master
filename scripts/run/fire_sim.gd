@@ -141,6 +141,8 @@ var cell_px := 2.0
 var grid := Vector2i(640, 360)
 var asleep := false
 var _mask_vp: SubViewport
+var _vis_vp: SubViewport                 # v0.10.2: pixel-accurate enemy sprite silhouettes so fire never obscures enemies
+var _vis_draw: Node2D
 var _flow_vp: SubViewport
 var _dye_vp: SubViewport
 var _tint_vp: SubViewport
@@ -206,6 +208,7 @@ var _smoke_cols: Array = []             # per tank slot: the fuel's smoke colour
 static var PUFFS := 1.0                 # v0.9.19: how many puffs (0 = none, the sim's wash alone)
 static var SOOT := 0.55                 # v0.9.19 (E2): how dark burnt-out heat reads (0 = off)
 static var RIM := 1.0                   # v0.9.19 (E4): the fire's rim light on nearby sprites (0 = off)
+static var ENEMY_VEIL := 0.18           # v0.10.2: share of flame opacity/glare kept over enemy silhouettes (rest parts around them)
 const RIM_RANGE := 150.0
 var _stamps: Array = []                 # [world pos, radii, char, coal] drawn into the scorch this frame
 var _burning_last := {}                 # mutant instance id -> [chest, feet, level, slot, height]
@@ -273,6 +276,24 @@ func _ready() -> void:
 			fx.z_index = 7
 			run.add_child.call_deferred(fx)        # (on the run: the sim's _build() frees its own children)
 			_fuel_fx.append(fx)
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_EXIT_TREE:
+		var run_staying := is_instance_valid(run) and run.is_inside_tree() and not run.is_queued_for_deletion()
+		if is_instance_valid(_scorch_view) and (_scorch_view.get_parent() == null or run_staying):
+			_scorch_view.queue_free()
+		for fx in _fuel_fx:
+			if is_instance_valid(fx) and (fx.get_parent() == null or run_staying):
+				fx.queue_free()
+	elif what == NOTIFICATION_PREDELETE:
+		if is_instance_valid(_scorch_view) and _scorch_view.get_parent() == null:
+			_scorch_view.free()
+		_scorch_view = null
+		for fx in _fuel_fx:
+			if is_instance_valid(fx) and fx.get_parent() == null:
+				fx.free()
+		_fuel_fx.clear()
 
 
 ## A fuel's fire recipe, with every field filled in.
@@ -360,6 +381,20 @@ func _build() -> void:
 	_mask_draw.draw.connect(_draw_mask)
 	_mask_vp.add_child(_mask_draw)
 
+	_vis_vp = SubViewport.new()
+	_vis_vp.size = grid
+	_vis_vp.transparent_bg = true
+	_vis_vp.disable_3d = true
+	_vis_vp.use_hdr_2d = false
+	_vis_vp.canvas_item_default_texture_filter = Viewport.DEFAULT_CANVAS_ITEM_TEXTURE_FILTER_NEAREST
+	_vis_vp.render_target_clear_mode = SubViewport.CLEAR_MODE_ALWAYS
+	_vis_vp.render_target_update_mode = SubViewport.UPDATE_DISABLED
+	add_child(_vis_vp)
+	_vis_vp.canvas_transform = Transform2D(Vector2(1.0 / cell_px, 0), Vector2(0, 1.0 / cell_px), Vector2(0, oy / cell_px))
+	_vis_draw = Node2D.new()
+	_vis_draw.draw.connect(_draw_vis)
+	_vis_vp.add_child(_vis_draw)
+
 	flow_step = 2 if quality >= FLOW_HALF and quality >= 2 else 1
 	_flow_vp = _sim_vp(grid / flow_step)
 	if quality >= 2 and SHARP > 0.0:
@@ -418,6 +453,8 @@ func _build() -> void:
 	_render_mat.shader = load("res://shaders/fire/fire_render.gdshader")
 	_render_mat.set_shader_parameter("grid", Vector2(grid))
 	_render_mat.set_shader_parameter("tint_tex", _tint_vp.get_texture())
+	_render_mat.set_shader_parameter("vis_tex", _vis_vp.get_texture())
+	_render_mat.set_shader_parameter("enemy_veil", ENEMY_VEIL)
 	_apply_looks()
 	_render.material = _render_mat
 	add_child(_render)
@@ -494,6 +531,7 @@ func _build_ultra_under() -> void:
 	_light_mul_mat = _view_mat(0)
 	_light_add_mat = _view_mat(1)
 	_light_add_mat.set_shader_parameter("dye_tex", _dye_vp.get_texture())
+	_light_add_mat.set_shader_parameter("vis_tex", _vis_vp.get_texture())
 	_light_mul = _layer(_glow_tex(), _light_mul_mat, true)
 	_light_mul.name = "FireDim"
 	_light_add = _layer(_glow_tex(), _light_add_mat, true)
@@ -827,7 +865,8 @@ func _process(delta: float) -> void:
 	if ultra:
 		_read_air()
 	_mask_draw.queue_redraw()
-	var vps := [_mask_vp, _flow_vp, _dye_vp, _tint_vp]
+	_vis_draw.queue_redraw()
+	var vps := [_mask_vp, _vis_vp, _flow_vp, _dye_vp, _tint_vp]
 	if _detail:
 		vps.append(_detail_vp)
 	if _hat:
@@ -887,16 +926,22 @@ func _ultra_frame(dt: float, ft: Flamethrower) -> void:
 	# v0.9.19 (E4): the fire's rim light on the mutants near it: the jet (while firing), burning pools and
 	# burning mutants are the lights; each mutant takes the nearest within RIM_RANGE, from its direction
 	if RIM > 0.0:
-		var lights := []                        # [pos, radius-ish strength]
+		var lights := []                        # [pos, strength, color, is_jet]
+		var act_slot := mini(ft.active, SLOTS - 1)
+		var jet_col: Color = _ember_cols[act_slot][0] if act_slot < _ember_cols.size() else Color(1.0, 0.62, 0.28)
 		if live and ft.firing and ft.cone_deg < 359.0:
 			var mz0 := run.player.muzzle_position()
 			var dir0 := Vector2.from_angle(run.player.aim_radians())
 			for k in 5:
-				lights.append([mz0 + dir0 * ft.range_px * (0.1 + 0.2 * k), 1.0 - 0.12 * k])
+				lights.append([mz0 + dir0 * ft.range_px * (0.1 + 0.2 * k), 1.15 - 0.12 * k, jet_col, true])
 		for a in run.effects.areas:
-			lights.append([a["pos"], 0.8])
+			var ak := clampi(int(a["key"]), 0, SLOTS - 1)
+			var acol: Color = _ember_cols[ak][0] if ak < _ember_cols.size() else jet_col
+			lights.append([a["pos"], 0.8, acol, false])
 		for id in now_burning:
-			lights.append([now_burning[id][0], 0.5 + 0.5 * float(now_burning[id][2])])
+			var bk := clampi(int(now_burning[id][3]), 0, SLOTS - 1)
+			var bcol: Color = _ember_cols[bk][0] if bk < _ember_cols.size() else jet_col
+			lights.append([now_burning[id][0], 0.5 + 0.5 * float(now_burning[id][2]), bcol, false])
 		var fl0 := 0.85 + 0.15 * sin(_t * 19.0)
 		for e in run.enemies:
 			if e.dead:
@@ -904,18 +949,20 @@ func _ultra_frame(dt: float, ft: Flamethrower) -> void:
 			var body := e.position + e.hit_offset
 			var best := 0.0
 			var toward := Vector2.ZERO
+			var best_col := jet_col
 			for l in lights:
 				var to: Vector2 = l[0] - body
 				var dd := to.length()
 				if dd < 1.0 or dd > RIM_RANGE + e.radius:
 					continue
-				var k2 := (1.0 - (dd - e.radius) / RIM_RANGE) * float(l[1])
-				if now_burning.has(e.get_instance_id()) and dd < e.radius * 1.2:
-					continue                    # (its own fire is the glow sprite's job)
+				if not bool(l[3]) and now_burning.has(e.get_instance_id()) and dd < e.radius * 1.2:
+					continue                    # (its own fire is the glow sprite's job; the jet still rims it!)
+				var k2 := (1.0 - maxf(0.0, dd - e.radius) / RIM_RANGE) * float(l[1])
 				if k2 > best:
 					best = k2
 					toward = to / dd
-			e.set_rim(toward, clampf(best, 0.0, 1.0) * RIM * fl0)
+					best_col = l[2]
+			e.set_rim(toward, clampf(best, 0.0, 1.0) * RIM * fl0, best_col)
 	for id in _burning_last:
 		if now_burning.has(id):
 			continue
@@ -1314,7 +1361,8 @@ func _draw_mask() -> void:
 			_ellipse(n, c + Vector2(0, -h * 0.06), Vector2(h * 0.24, h * 0.46), Color(0, bv.x, 0, sa))
 		bodies.append([c, Vector2(h * 0.17, h * 0.38), Color(1, bv.x, 0, sa)])
 	# the pig: fire and smoke flow round him instead of sitting on him
-	bodies.append([run.player.position + Vector2(0, -62), Vector2(30, 58), Color(1, 0, 0, 0.125)])
+	if run.player != null and run.player.alive:
+		bodies.append([run.player.position + Vector2(0, -62), Vector2(30, 58), Color(1, 0, 0, 0.125)])
 	for b in bodies:
 		_ellipse(n, b[0], b[1], b[2])
 	n.draw_set_transform_matrix(Transform2D.IDENTITY)
@@ -1328,6 +1376,17 @@ func _draw_occ() -> void:
 			continue
 		_ellipse(_occ_draw, e.position + Vector2(0, -e.height * 0.42), Vector2(e.height * 0.17, e.height * 0.4), Color.WHITE)
 	_occ_draw.draw_set_transform_matrix(Transform2D.IDENTITY)
+
+
+## v0.10.2: draws exact animated enemy silhouettes (plus the pig) into _vis_vp so fire_render.gdshader
+## parts the flame around them instead of obscuring their pixel art.
+func _draw_vis() -> void:
+	for e in run.enemies:
+		if not e.dead:
+			e.draw_silhouette(_vis_draw)
+	if run.player != null and run.player.alive:
+		_ellipse(_vis_draw, run.player.position + Vector2(0, -45), Vector2(20, 44), Color.WHITE)
+	_vis_draw.draw_set_transform_matrix(Transform2D.IDENTITY)
 
 
 ## v0.9.83: the air, read back small for the embers (the picture drawn last frame, so the graphics chip has

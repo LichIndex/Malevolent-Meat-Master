@@ -1,326 +1,326 @@
 {
- "deep_fryer_fryer": [
+ "whole_hog_napalm": [
   "fixated",
-  "dregs",
-  "opportunist",
-  "volatile",
-  "pent_up",
-  "overkill",
-  "steady"
+  "crowd_pleaser",
+  "bloodlust",
+  "chill",
+  "slugger",
+  "marked",
+  "sunder"
  ],
- "deep_fryer_lard": [
+ "whole_hog_fryer": [
+  "crowd_pleaser",
   "fixated",
-  "dregs",
+  "bloodlust",
+  "slugger",
   "backfire",
-  "toxic",
-  "opportunist",
-  "volatile",
-  "overkill"
+  "marked",
+  "sunder"
  ],
- "grease_napalm": [
+ "deep_fryer_fryer": [
+  "crowd_pleaser",
+  "bloodlust",
+  "sunder",
+  "slugger",
+  "primed",
+  "spread",
+  "close_quarters"
+ ],
+ "deep_fryer_hooch": [
   "fixated",
+  "crowd_pleaser",
+  "bloodlust",
   "dregs",
-  "pent_up",
-  "opportunist",
   "volatile",
-  "steady",
-  "overkill"
+  "chill",
+  "sunder"
+ ],
+ "grease_hooch": [
+  "bloodlust",
+  "chill",
+  "fixated",
+  "sunder",
+  "marked",
+  "toxic",
+  "crowd_pleaser"
  ],
  "grease_thermite": [
-  "fixated",
-  "dregs",
-  "volatile",
-  "overkill",
+  "crowd_pleaser",
+  "bloodlust",
+  "sunder",
   "chill",
-  "marked",
-  "deadeye"
+  "deadeye",
+  "slugger",
+  "primed"
  ],
  "oven_mitts_lard": [
+  "crowd_pleaser",
   "fixated",
-  "dregs",
-  "pent_up",
-  "opportunist",
-  "spread",
+  "bloodlust",
+  "slugger",
   "marked",
-  "chill"
+  "sunder",
+  "opportunist"
  ],
  "oven_mitts_rad": [
   "fixated",
-  "dregs",
-  "volatile",
-  "opportunist",
-  "pent_up",
-  "deadeye",
-  "spread"
- ],
- "whole_hog_napalm": [
-  "fixated",
-  "dregs",
-  "overkill",
-  "pent_up",
-  "volatile",
-  "opportunist",
-  "toxic"
- ],
- "whole_hog_thermite": [
-  "fixated",
-  "dregs",
-  "overkill",
-  "volatile",
+  "bloodlust",
+  "sunder",
+  "slugger",
+  "crowd_pleaser",
   "marked",
-  "pent_up",
-  "opportunist"
+  "chill"
  ],
- "meltdown_hooch": [
+ "last_call_hooch": [
+  "primed",
   "dregs",
-  "fixated",
-  "volatile",
-  "marked",
+  "flashburn",
+  "backfire",
   "overkill",
+  "fixated",
+  "outbreak"
+ ],
+ "last_call_thermite": [
+  "fixated",
+  "primed",
+  "overkill",
+  "shrapnel",
+  "bloodlust",
   "chill",
-  "steady"
+  "crowd_pleaser"
+ ],
+ "meltdown_thermite": [
+  "fixated",
+  "bloodlust",
+  "spread",
+  "primed",
+  "chill",
+  "crowd_pleaser",
+  "sunder"
  ],
  "meltdown_ion": [
+  "bloodlust",
   "fixated",
-  "dregs",
-  "pent_up",
-  "volatile",
-  "marked",
+  "primed",
   "chill",
-  "toxic"
+  "sunder",
+  "spread",
+  "crowd_pleaser"
+ ],
+ "nutcracker_thermite": [
+  "alchemist",
+  "crowd_pleaser",
+  "follow_through",
+  "sunder",
+  "chill",
+  "primed",
+  "bloodlust"
  ],
  "nutcracker_ion": [
   "fixated",
+  "crowd_pleaser",
   "chill",
-  "volatile",
-  "dregs",
   "primed",
-  "cull",
-  "steady"
- ],
- "nutcracker_thermite": [
-  "fixated",
-  "volatile",
-  "overkill",
-  "dregs",
-  "primed",
-  "marked",
-  "pent_up"
- ],
- "tesla_hooch": [
-  "dregs",
-  "chill",
-  "fixated",
-  "volatile",
-  "overkill",
-  "backfire",
-  "pent_up"
+  "bloodlust",
+  "alchemist",
+  "catalytic_spark"
  ],
  "tesla_ion": [
-  "overkill",
+  "bloodlust",
   "chill",
-  "fixated",
-  "dregs",
+  "alchemist",
   "volatile",
-  "marked",
-  "primed"
+  "primed",
+  "crowd_pleaser",
+  "fixated"
+ ],
+ "tesla_hooch": [
+  "chill",
+  "bloodlust",
+  "primed",
+  "crowd_pleaser",
+  "cull",
+  "spread",
+  "volatile"
+ ],
+ "hellmouth_lard": [
+  "fixated",
+  "crowd_pleaser",
+  "sunder",
+  "chill",
+  "spread",
+  "volatile",
+  "anvil"
+ ],
+ "hellmouth_rad": [
+  "fixated",
+  "chill",
+  "crowd_pleaser",
+  "bloodlust",
+  "sunder",
+  "volatile",
+  "close_quarters"
+ ],
+ "boiler_room_thermite": [
+  "fixated",
+  "anvil",
+  "chill",
+  "crowd_pleaser",
+  "sunder",
+  "bloodlust",
+  "overkill"
  ],
  "boiler_room_hooch": [
   "fixated",
   "chill",
-  "marked",
-  "pent_up",
-  "dregs",
-  "opportunist",
-  "spread"
- ],
- "boiler_room_lard": [
-  "fixated",
-  "chill",
-  "pent_up",
+  "sunder",
+  "anvil",
   "backfire",
-  "dregs",
-  "marked",
-  "toxic"
- ],
- "hellmouth_hooch": [
-  "fixated",
-  "dregs",
-  "pent_up",
-  "chill",
-  "spread",
-  "steady",
-  "backfire"
- ],
- "hellmouth_napalm": [
-  "fixated",
-  "dregs",
-  "pent_up",
-  "opportunist",
-  "toxic",
-  "spread",
-  "marked"
+  "kindling",
+  "crowd_pleaser"
  ],
  "hot_plate_napalm": [
-  "spread",
   "fixated",
-  "pent_up",
-  "dregs",
   "chill",
+  "crowd_pleaser",
+  "marked",
+  "sunder",
   "opportunist",
-  "toxic"
+  "bloodlust"
  ],
- "hot_plate_thermite": [
+ "hot_plate_rad": [
   "fixated",
-  "opportunist",
-  "dregs",
-  "steady",
-  "pent_up",
+  "sunder",
+  "marked",
+  "bloodlust",
   "chill",
-  "marked"
- ],
- "freezer_ion": [
-  "fixated",
-  "backfire",
-  "overkill",
-  "anvil",
-  "dregs",
-  "steady",
-  "primed"
- ],
- "freezer_napalm": [
-  "overkill",
-  "fixated",
-  "backfire",
-  "primed",
-  "toxic",
-  "marked",
-  "steady"
- ],
- "glacier_napalm": [
-  "fixated",
-  "backfire",
-  "volatile",
-  "overkill",
-  "primed",
-  "toxic",
-  "marked"
- ],
- "glacier_thermite": [
-  "fixated",
-  "backfire",
-  "primed",
-  "marked",
-  "volatile",
-  "overkill",
-  "toxic"
- ],
- "slow_cooker_lard": [
-  "fixated",
-  "primed",
-  "overkill",
-  "backfire",
-  "volatile",
-  "marked",
-  "toxic"
- ],
- "slow_cooker_thermite": [
-  "fixated",
-  "overkill",
-  "primed",
-  "volatile",
-  "backfire",
-  "marked",
-  "toxic"
- ],
- "bandolier_napalm": [
-  "spread",
-  "toxic",
-  "marked",
-  "opportunist",
-  "volatile",
-  "chill",
-  "overkill"
- ],
- "bandolier_thermite": [
-  "fixated",
-  "marked",
-  "volatile",
-  "overkill",
-  "spread",
-  "dregs",
+  "deadeye",
   "backfire"
  ],
- "last_call_fryer": [
-  "spread",
-  "opportunist",
+ "glacier_ion": [
+  "pent_up",
+  "crowd_pleaser",
+  "fixated",
+  "primed",
+  "close_quarters",
   "marked",
-  "overkill",
+  "sunder"
+ ],
+ "glacier_napalm": [
+  "crowd_pleaser",
+  "primed",
+  "alchemist",
+  "spread",
+  "chill",
+  "backfire",
+  "marked"
+ ],
+ "slow_cooker_rad": [
+  "crowd_pleaser",
+  "primed",
+  "alchemist",
   "volatile",
-  "toxic",
+  "opportunist",
+  "backfire",
+  "sunder"
+ ],
+ "slow_cooker_lard": [
+  "crowd_pleaser",
+  "fixated",
+  "marked",
+  "backfire",
+  "volatile",
+  "primed",
+  "close_quarters"
+ ],
+ "potluck_napalm": [
+  "primed",
+  "sunder",
+  "slugger",
+  "crowd_pleaser",
+  "spread",
+  "overkill",
+  "close_quarters"
+ ],
+ "potluck_rad": [
+  "fixated",
+  "crowd_pleaser",
+  "sunder",
+  "pent_up",
+  "backfire",
+  "volatile",
   "chill"
  ],
- "last_call_rad": [
-  "marked",
-  "volatile",
-  "overkill",
-  "deadeye",
+ "freezer_fryer": [
+  "crowd_pleaser",
+  "pent_up",
   "spread",
+  "primed",
+  "sunder",
   "backfire",
-  "opportunist"
+  "fixated"
+ ],
+ "freezer_lard": [
+  "pent_up",
+  "backfire",
+  "alchemist",
+  "sunder",
+  "slugger",
+  "volatile",
+  "crowd_pleaser"
+ ],
+ "test_kitchen_napalm": [
+  "anvil",
+  "dregs",
+  "alchemist",
+  "bloodlust",
+  "close_quarters",
+  "chill",
+  "outbreak"
+ ],
+ "test_kitchen_ion": [
+  "backfire",
+  "pent_up",
+  "alchemist",
+  "chill",
+  "opportunist",
+  "cull",
+  "flashburn"
+ ],
+ "bandolier_thermite": [
+  "slugger",
+  "close_quarters",
+  "cull",
+  "follow_through",
+  "sunder",
+  "primed",
+  "anvil"
+ ],
+ "bandolier_fryer": [
+  "crowd_pleaser",
+  "close_quarters",
+  "primed",
+  "anvil",
+  "alchemist",
+  "sunder",
+  "follow_through"
  ],
  "moonshine_run_lard": [
-  "spread",
-  "volatile",
-  "opportunist",
-  "marked",
   "chill",
-  "overkill",
-  "steady"
- ],
- "moonshine_run_rad": [
-  "volatile",
-  "chill",
-  "marked",
-  "pent_up",
-  "overkill",
-  "opportunist",
-  "spread"
- ],
- "potluck_fryer": [
-  "volatile",
-  "spread",
-  "chill",
-  "marked",
-  "overkill",
-  "toxic",
-  "deadeye"
- ],
- "potluck_hooch": [
-  "spread",
-  "chill",
-  "marked",
-  "volatile",
-  "opportunist",
-  "overkill",
-  "toxic"
- ],
- "test_kitchen_fryer": [
-  "pent_up",
-  "volatile",
+  "anvil",
+  "alchemist",
+  "crowd_pleaser",
+  "follow_through",
   "primed",
-  "toxic",
-  "chill",
-  "marked",
-  "overkill"
+  "bloodlust"
  ],
- "test_kitchen_rad": [
-  "volatile",
-  "spread",
-  "chill",
-  "opportunist",
+ "moonshine_run_fryer": [
+  "kindling",
+  "anvil",
+  "crowd_pleaser",
+  "close_quarters",
   "primed",
-  "cull",
-  "dregs"
+  "catalytic_spark",
+  "chill"
  ]
 }

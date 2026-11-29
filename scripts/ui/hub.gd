@@ -119,7 +119,7 @@ func _ready() -> void:
 		_eb_t = GameState.eightball_delay()
 		_refresh())
 	add_child(_hold_btn)
-	GameState.eb_told.connect(func(_t): Sfx.play("meow", -4.0))
+	GameState.eb_told.connect(_on_eb_told)
 
 	_tabs = TabContainer.new()
 	_tabs.position = Vector2(8, 56)
@@ -233,6 +233,10 @@ var _toast_dy := 0.0
 
 func _on_screen(_s = null) -> void:
 	_fit()
+
+
+func _on_eb_told(_t: String) -> void:
+	Sfx.play("meow", -4.0)
 
 
 func _fit() -> void:
@@ -353,12 +357,17 @@ func _process(delta: float) -> void:
 ## v0.9.38: the countdown waits while you type (a custom order's name, a loadout's, a filter) or have a
 ## drop-down list open. (Only the menu used to pause it.)
 func eb_waiting() -> bool:
-	var fo := get_viewport().gui_get_focus_owner()
+	if not is_inside_tree():
+		return false
+	var vp := get_viewport()
+	if vp == null:
+		return false
+	var fo := vp.gui_get_focus_owner()
 	if fo is LineEdit or fo is TextEdit:
 		return true
 	if Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT):     # v0.9.94: mid-click, or dragging a slider or a scroll bar
 		return true
-	for w in get_viewport().get_embedded_subwindows():
+	for w in vp.get_embedded_subwindows():
 		# v0.9.79: not a tooltip. The engine shows one as a pop-up too, so the pointer resting on anything with a
 		# tooltip (most of the hub) held the 8-Ball for as long as it stayed there.
 		if w is Popup and w.visible and not _is_tooltip(w):
@@ -429,6 +438,8 @@ func refine(uid: int) -> void:
 
 
 func _refresh() -> void:
+	if not is_inside_tree():
+		return
 	# v0.6.2: big amounts are shortened (210K) so the row stays clear of the FIGHT button;
 	# the exact amount is in each tooltip
 	var c := int(GameState.cash)

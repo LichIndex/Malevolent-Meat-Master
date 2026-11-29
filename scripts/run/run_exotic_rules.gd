@@ -202,10 +202,7 @@ func frame(delta: float) -> void:
 	_rvent_cd = maxf(0.0, _rvent_cd - delta)
 	var a: int = th.active
 	var firing: bool = th.firing
-	var k := tk("x_season")
-	if k >= 0 and a == k and float(th.fuel[k]) < 2.0:
-		on_dry(th)
-	k = tk("x_storm")
+	var k := tk("x_storm")
 	if k >= 0:
 		_storm_t += delta
 		if _storm_t >= tv(k, "x_storm_s", 4.0):

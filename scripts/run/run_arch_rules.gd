@@ -85,11 +85,12 @@ var _pop_cool_given := 0.0
 var _bw_fuel_sec := -1
 var _bw_fuel_given := 0.0
 var _fl_burst_until := -99.0
+var _fl_snap_t := -99.0
 var _dt_fb_acc := 0
 var _seen_swap := -99.0
 var _prime_s := 0.0                   # seconds spent firing the current tank before a swap
 var _hold_s := 0.0                    # continuous seconds on one tank without swapping
-var _active_seen := -1
+var _active_seen := 0
 var _last_volley_t := -99.0
 var _distill_until := -99.0           # Combo keystone (Double Distill rewritten): finisher window after swap
 var _distill_pow := 0.0               # 0..1 charge transferred on swap
@@ -380,7 +381,9 @@ func hit_mult(e: Enemy, tank: int) -> float:
 		_primed_until = maxf(_primed_until, now_t + v("cb_primed_s", 2.5))
 	if on("fl_flashburn") and now_t - _last_volley_t >= v("fl_pause_need", 0.9):
 		_fl_burst_until = maxf(_fl_burst_until, now_t + v("fl_burst_s", 1.05))
-		_count("fl_snap")
+		if _fl_snap_t != now_t:
+			_fl_snap_t = now_t
+			_count("fl_snap")
 	_mark_eats(e, tank)
 	var mult := _common_mult(e, tank)
 	if has_tank(tank, "rx_chaser") and _chaser_left > 0:
@@ -1013,13 +1016,8 @@ func rule_events(e: Enemy) -> void:
 
 
 func before_kill(e: Enemy) -> void:
-	# If a mutant's shell broke on the same tick that killed it, fire its shell-break rules before it leaves `enemies`.
-	if e.shield_event:
-		shell_broke(e, "shield", 0)
-		e.shield_event = false
-	if e.armor_event:
-		shell_broke(e, "armor", 0)
-		e.armor_event = false
+	# If a mutant's shell broke on the same tick that killed it, flush all shell/map rule events before it leaves `enemies`.
+	run._rule_events(e)
 
 
 func shell_broke(e: Enemy, pool: String, depth := 0) -> void:

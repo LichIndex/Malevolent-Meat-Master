@@ -204,3 +204,15 @@ func _missing_texture(d: Dictionary) -> Texture2D:
 			var on := (floori(x / 4.0) + floori(y / 4.0)) % 2 == 0
 			img.set_pixel(x, y, Color(1, 0, 1) if on else Color(0, 0, 0))
 	return ImageTexture.create_from_image(img)
+
+
+func _exit_tree() -> void:
+	_atlas.clear()
+	_frames.clear()
+	_textures.clear()
+	_font = null
+	ItemDB.TIERS = null
+	UITheme._theme = null
+	GunRig._arm_frames_cache = null
+	GunRig._materials.clear()
+	Enemy._rim_shader = null

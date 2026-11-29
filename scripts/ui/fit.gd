@@ -91,11 +91,13 @@ static func again(tab: Control) -> void:
 ## A panel of a full-screen overlay, laid out for 1280 x 720: kept in the middle of a bigger screen
 ## (grow = false), or grown with it, keeping its margins (grow = true: a long list shows more).
 static func overlay(panel: Control, grow := false) -> void:
+	if not is_instance_valid(panel):
+		return
 	var base := Rect2(panel.position, panel.size)
 	var wr: WeakRef = weakref(panel)          # (not the panel itself: a signal calling a lambda that holds a freed node is an error)
 	var place := func(_s = null):
 		var p := wr.get_ref() as Control
-		if p == null:
+		if p == null or not is_instance_valid(p) or not p.is_inside_tree():
 			return
 		var extra := Settings.screen_size() - Vector2(Settings.BASE)
 		if grow:
@@ -103,7 +105,8 @@ static func overlay(panel: Control, grow := false) -> void:
 				p.size = base.size + extra
 		else:
 			p.position = (base.position + extra * 0.5).round()      # (its size is left alone: a panel sized again squeezes wrapped text)
-	Settings.screen_resized.connect(place)
+	if panel.is_inside_tree() and not Settings.screen_resized.is_connected(place):
+		Settings.screen_resized.connect(place)
 	panel.tree_exiting.connect(func():
 		if Settings.screen_resized.is_connected(place):
 			Settings.screen_resized.disconnect(place))
@@ -111,4 +114,5 @@ static func overlay(panel: Control, grow := false) -> void:
 		if not Settings.screen_resized.is_connected(place):
 			Settings.screen_resized.connect(place)
 		place.call())
-	place.call()
+	if panel.is_inside_tree():
+		place.call()

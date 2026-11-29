@@ -6,6 +6,8 @@ render_mode unshaded, blend_premul_alpha;
 
 uniform vec2 grid = vec2(640.0, 360.0);
 uniform sampler2D tint_tex : filter_nearest, repeat_disable;
+uniform sampler2D vis_tex : filter_linear, repeat_disable;
+uniform float enemy_veil = 0.18;
 uniform sampler2D palettes : filter_nearest, repeat_disable;
 uniform vec4 smoke4[4];
 uniform vec4 gel4[4];
@@ -202,7 +204,7 @@ vec4 look(int s, int reg, float T, float S, float M, float L, vec2 cell, vec2 si
 	vec3 liq_col = vec3(0.0);
 	float liq_a = 0.0;
 	if (has_liq) {
-		liq_a = (reg == 1 || reg == 5) ? 0.92 : 0.84;
+		liq_a = (reg == 1 || reg == 5) ? 0.66 : 0.56;
 		liq_col = mix(gel4[s].rgb, gel_hot4[s].rgb, clamp(T * 0.85, 0.0, 1.0));
 		if (reg == 1) {
 			// GEL (Napalm): dark olive-green bog gel core with bright lime specular highlights
@@ -252,9 +254,9 @@ vec4 look(int s, int reg, float T, float S, float M, float L, vec2 cell, vec2 si
 		}
 
 		// Body opacity attenuates bright background orange so blue/cyan/green/amber stay rich,
-		// while a controlled emissive boost makes hot spines glow!
-		float base_op = reg == 4 ? 0.72 : (reg == 3 ? 0.68 : (reg == 2 ? 0.82 : 0.78));
-		float fa = clamp(smoothstep(0.0, 0.35, (T - lo) / (1.0 - lo)) * base_op * opacity4[s], 0.0, 0.88);
+		// while keeping fire translucent enough for wasteland details to read through.
+		float base_op = reg == 4 ? 0.56 : (reg == 3 ? 0.54 : (reg == 2 ? 0.66 : 0.62));
+		float fa = clamp(smoothstep(0.0, 0.35, (T - lo) / (1.0 - lo)) * base_op * opacity4[s], 0.0, 0.72);
 		float emissive = reg == 2 ? 0.45 : (reg == 4 ? 0.18 : 0.22);
 		if (has_liq && (reg == 1 || reg == 5)) {
 			// Keep liquid gel/sludge texture visible inside the flame instead of washing over it!
@@ -307,6 +309,15 @@ void fragment() {
 	vec4 d = texture(TEXTURE, UV);
 	vec2 cell = floor(UV * grid);
 	vec2 simc = UV * grid;
+	float vis_c = texture(vis_tex, UV).a;
+	vec2 vpx = 2.4 / grid;
+	float vn_e = texture(vis_tex, UV + vec2(vpx.x, 0.0)).a;
+	float vn_w = texture(vis_tex, UV - vec2(vpx.x, 0.0)).a;
+	float vn_s = texture(vis_tex, UV + vec2(0.0, vpx.y)).a;
+	float vn_n = texture(vis_tex, UV - vec2(0.0, vpx.y)).a;
+	float vis_h = max(vis_c, max(max(vn_e, vn_w), max(vn_s, vn_n)));
+	float vis_soft = clamp(vis_c * 0.48 + (vn_e + vn_w + vn_s + vn_n) * 0.13, 0.0, 1.0);
+	float vis_rim = clamp(vis_h - vis_c * 0.85, 0.0, 1.0);
 
 	vec4 w_raw = texture(tint_tex, UV);
 	float ws_raw = w_raw.x + w_raw.y + w_raw.z + w_raw.w;
@@ -328,7 +339,8 @@ void fragment() {
 		vec2 g = vec2(texture(dye_lin, UV + vec2(px.x, 0.0)).x - texture(dye_lin, UV - vec2(px.x, 0.0)).x,
 				texture(dye_lin, UV + vec2(0.0, px.y)).x - texture(dye_lin, UV - vec2(0.0, px.y)).x);
 		vec2 tg = torch_pos - simc;
-		vec2 ldir = normalize(tg / max(length(tg), 1.0) + vec2(0.0, -0.45));
+		vec2 lv = tg / max(length(tg), 1.0) + vec2(0.0, -0.45);
+		vec2 ldir = length(lv) > 0.0001 ? normalize(lv) : vec2(0.0, -1.0);
 		float sh = clamp(dot(-g, ldir) * 1.8, -0.26, 0.24);
 		d.x = clamp(d.x + relief * rel_k * sh * smoothstep(0.08, 0.3, d.x), 0.0, 1.0);
 	}
@@ -423,6 +435,9 @@ void fragment() {
 		}
 	}
 
+	// Ground puddles lie on the road beneath standing creatures, never drawn over their bodies
+	d.w *= 1.0 - smoothstep(0.10, 0.55, vis_c);
+
 	vec4 outc = vec4(0.0);
 	if (d.x > 0.02 || d.y > 0.02 || d.z > 0.10 || d.w > 0.10) {
 		vec3 lit = smoke_lit > 0.0 ? texture(light_tex, UV).rgb : vec3(0.0);
@@ -469,6 +484,21 @@ void fragment() {
 				outc.a = max(outc.a, amt);
 			}
 		}
+	}
+	if (vis_soft > 0.02) {
+		// Part the flame smoothly over creature silhouettes so ~82%+ of the pixel art and dark ink outlines
+		// shine cleanly through, keeping a subtle fuel-coloured fiery glaze instead of an opaque wall.
+		float veil = mix(1.0, enemy_veil, smoothstep(0.06, 0.72, max(vis_c * 0.85, vis_soft)));
+		outc.rgb = min(outc.rgb * veil, vec3(0.24));
+		outc.a *= veil;
+	}
+	if (vis_rim > 0.02 && (d.x > 0.08 || d.z > 0.08)) {
+		// Bright parting halo right along the outer silhouette where the stream wraps around the mutant
+		float row_d = (float(dom_slot) + 0.5) / 4.0;
+		vec3 halo_c = texture(palettes, vec2(0.88, row_d)).rgb;
+		float hk = vis_rim * clamp(d.x * 1.15 + d.z * 0.65, 0.0, 1.0);
+		outc.rgb += halo_c * hk * 0.30;
+		outc.a = max(outc.a, hk * 0.44);
 	}
 	COLOR = outc;
 }

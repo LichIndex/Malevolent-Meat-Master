@@ -53,7 +53,12 @@ func _ready() -> void:
 	_kit.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_kit.add_theme_constant_override("separation", 5)
 	_scroll.add_child(_kit)
-	GameState.changed.connect(func(): if visible: _kit.request_change(_rebuild))     # v0.9.94: it rebuilt at once on anything, with SELL half typed
+	GameState.changed.connect(_on_gs_changed)     # v0.9.94: it rebuilt at once on anything, with SELL half typed
+
+
+func _on_gs_changed() -> void:
+	if visible:
+		_kit.request_change(_rebuild)
 
 
 func open(which: String) -> void:

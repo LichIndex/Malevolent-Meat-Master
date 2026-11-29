@@ -65,7 +65,7 @@ func _snap(p: Vector2) -> Vector2:
 
 
 func _process(delta: float) -> void:
-	if run == null or run.player == null:
+	if not is_instance_valid(sim) or not is_instance_valid(run) or run.player == null:
 		return
 	_t += delta
 	var th: Flamethrower = run.player.thrower
@@ -122,13 +122,13 @@ func _process(delta: float) -> void:
 		var big: float = clampf(e.height / 90.0, 0.8, 2.0)
 		if not glow:
 			if on.has("fuel_lard"):
-				for i in _rate("lard_smoke_%d" % e.get_instance_id(), 5.5 * big, delta):
-					_add({"kind": "smoke", "pos": c + Vector2(randf_range(-10, 10), -e.height * 0.3), "vel": Vector2(randf_range(-14, 14), randf_range(-48, -26)),
-						"life": 0.0, "max": randf_range(1.6, 2.5), "size": randf_range(8.0, 14.0) * big, "col": Color(0.04, 0.03, 0.028, 0.58)})
+				for i in _rate("lard_smoke_%d" % e.get_instance_id(), 4.5 * big, delta):
+					_add({"kind": "smoke", "pos": c + Vector2(randf_range(-12, 12), -e.height * 0.42), "vel": Vector2(randf_range(-14, 14), randf_range(-52, -28)),
+						"life": 0.0, "max": randf_range(1.5, 2.3), "size": randf_range(7.0, 12.0) * big, "col": Color(0.04, 0.03, 0.028, 0.32)})
 			if on.has("fuel_napalm"):
-				for i in _rate("bubble_%d" % e.get_instance_id(), 5.0 * big, delta):
-					_add({"kind": "bubble", "pos": c + Vector2(randf_range(-e.radius, e.radius) * 0.65, randf_range(-10, 16)), "vel": Vector2(randf_range(-6, 6), randf_range(-34, -18)),
-						"life": 0.0, "max": randf_range(0.55, 1.0), "size": randf_range(3.0, 6.0), "col": Color(0.58, 0.88, 0.18, 0.9)})
+				for i in _rate("bubble_%d" % e.get_instance_id(), 4.5 * big, delta):
+					_add({"kind": "bubble", "pos": c + Vector2(randf_range(-e.radius, e.radius) * 0.72, randf_range(-6, 18)), "vel": Vector2(randf_range(-6, 6), randf_range(-34, -18)),
+						"life": 0.0, "max": randf_range(0.55, 1.0), "size": randf_range(3.0, 5.0), "col": Color(0.58, 0.88, 0.18, 0.52)})
 		else:
 			if on.has("fuel_rad"):
 				for i in _rate("rad_%d" % e.get_instance_id(), 4.0, delta):

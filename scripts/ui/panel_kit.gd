@@ -248,7 +248,10 @@ func hands_busy() -> bool:
 		return false
 	if Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT):
 		return true
-	var fo := get_viewport().gui_get_focus_owner()
+	var vp := get_viewport()
+	if vp == null:
+		return false
+	var fo := vp.gui_get_focus_owner()
 	if (fo is LineEdit or fo is TextEdit) and _area().is_ancestor_of(fo):
 		return Time.get_ticks_msec() - last_key_ms < int(TYPING_HOLD * 1000.0)
 	return false
@@ -266,7 +269,10 @@ func _fields(n: Node, ph: String, out: Array) -> void:
 func _keep_field() -> Dictionary:
 	if not is_inside_tree():
 		return {}
-	var fo := get_viewport().gui_get_focus_owner()
+	var vp := get_viewport()
+	if vp == null:
+		return {}
+	var fo := vp.gui_get_focus_owner()
 	if not (fo is LineEdit) or not _area().is_ancestor_of(fo):
 		return {}
 	var le := fo as LineEdit
