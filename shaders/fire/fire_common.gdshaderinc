@@ -45,6 +45,7 @@ uniform vec4 stripe_speed = vec4(400.0);
 uniform vec4 stripe_half = vec4(0.2);
 uniform vec4 regime4 = vec4(0.0);
 uniform vec4 burn_rate4 = vec4(5.0);
+uniform vec4 stream_p = vec4(0.0);   // Stage 2: x = Lance, y = Mist, z = Cryo, w = Redline
 uniform vec4 bursts[4];
 uniform int n_bursts = 0;
 uniform vec4 burst_slot = vec4(0.0);
@@ -110,10 +111,11 @@ int pick_stripe(float frac, float along, float cone_h) {
 		return 0;
 	}
 	if (braid_feed == 1) {
-		float reps = max(1.0, floor(cone_h * 2.0 / (float(n_stripes) * 0.24) + 0.5));
+		float reps = max(1.0, floor(cone_h * 2.0 / (float(n_stripes) * 0.28) + 0.5));
 		float bands = float(n_stripes) * reps;
-		float weave = (vn(vec2(along * 0.02 - t * 1.8, floor(frac * bands) * 3.7 + 11.0)) - 0.5) * 1.1 / bands;
-		return int(mod(floor(clamp(frac + weave, 0.0, 0.9999) * bands), float(n_stripes)));
+		float helix_shift = sin(along * 0.036 - t * 11.5) * 0.38;
+		float weave = (vn(vec2(along * 0.022 - t * 2.4, floor(frac * bands) * 3.7 + 11.0)) - 0.5) * 0.85 / bands;
+		return int(mod(floor(clamp(frac + weave, 0.0, 0.9999) * bands + helix_shift), float(n_stripes)));
 	}
 	return clamp(int(floor(clamp(frac, 0.0, 0.9999) * float(n_stripes))), 0, n_stripes - 1);
 }
@@ -166,14 +168,16 @@ int jet_at(vec2 cell, out vec2 dir, out float liq_out, out bool air_only) {
 	float reach = max(reach_cells, 120.0);
 	// Compact throat right at the barrel (11 cells = 22 px so tint/pilot checks at +20 px always hit,
 	// while letting multi-plume Jet & ropy Gel streams split cleanly right past the barrel!)
-	float mouth_len = 11.5;
-	float mouth_w = nozzle_r * 1.15 + max(along_ax, 0.0) * tan(min(base_h, 0.34));
+	float mouth_len = 11.5 + 4.5 * stream_p.w;
+	float mouth_w = nozzle_r * (1.15 - 0.25 * stream_p.x + 0.22 * stream_p.w) + max(along_ax, 0.0) * tan(min(base_h, 0.34));
 	if (along_ax >= -0.5 && along_ax <= mouth_len && abs(across_ax) <= mouth_w) {
 		float u_m = clamp(a / max(base_h, 0.04), -1.0, 1.0);
-		float ang_m = aim + u_m * base_h * 0.92 + wob * 0.10 * base_h;
-		dir = vec2(cos(ang_m), sin(ang_m));
+		float shudder = sin(t * 238.0) * 0.035 * stream_p.w;
+		float ang_m = aim + u_m * base_h * (0.92 - 0.30 * stream_p.x) + wob * 0.10 * base_h * (1.0 - 0.70 * stream_p.x) + shudder;
+		dir = vec2(cos(ang_m), sin(ang_m)) * (1.0 + 0.22 * stream_p.x + 0.20 * stream_p.w);
 		air_only = false;
 		liq_out = (reg == 1 || reg == 5) ? 0.95 : ((reg == 0 || reg == 2 || reg == 6) ? 0.60 : 0.0);
+		liq_out = max(liq_out, 0.55 * stream_p.y);
 		return k;
 	}
 
@@ -350,10 +354,20 @@ int jet_at(vec2 cell, out vec2 dir, out float liq_out, out bool air_only) {
 		steer_w = 0.85 * (0.40 + 0.60 * cloud);
 	}
 
-	if (!air_only && r_dist > mouth_len * 1.15 && h21(floor(rel * 0.5) + floor(t * 30.0)) > share) {
+	if (!air_only && r_dist > mouth_len * 1.15 && h21(floor(rel * 0.5) + floor(t * 30.0)) > max(share, 0.55 * stream_p.x)) {
 		return -1;
 	}
-	dir = vec2(cos(ang_out), sin(ang_out));
+	// Stage 2 stream shaping: Lance collimates toward focal tip; Redline adds overpressure velocity & shudder; Mist boosts aerosol droplets
+	if (stream_p.x > 0.02) {
+		ang_out = mix(ang_out, aim + clamp(a, -cone_h, cone_h) * 0.72, stream_p.x * (1.0 - 0.45 * smoothstep(0.55, 0.95, u_rad)));
+	}
+	if (stream_p.w > 0.02) {
+		ang_out += sin(t * 210.0 + r_dist * 0.12) * 0.028 * stream_p.w;
+	}
+	if (stream_p.y > 0.02 && !air_only) {
+		liq_out = max(liq_out, (0.38 + 0.36 * stream_p.y) * feed_taper);
+	}
+	dir = vec2(cos(ang_out), sin(ang_out)) * (1.0 + 0.24 * stream_p.x + 0.22 * stream_p.w);
 	if (air_only) {
 		float fade = 1.0 - smoothstep(feed * 0.65, max(feed + 1.0, steer), r_dist);
 		dir *= clamp(edge_keep * (0.28 + 0.72 * fade) * steer_w, 0.0, 1.35);
@@ -373,9 +387,6 @@ float cone_envelope(vec2 cell, out float u_rad, out float u_ang, out float signe
 	vec2 rel = cell - muzzle;
 	vec2 aim_d = vec2(cos(aim), sin(aim));
 	float along = dot(rel, aim_d);
-	if (along < -2.0) {
-		return 0.0;
-	}
 	float r_dist = length(rel);
 	float a = (r_dist > 0.0001 ? atan(rel.y, rel.x) : aim) - aim;
 	a = mod(a + 3.14159265, 6.2831853) - 3.14159265;
@@ -384,6 +395,9 @@ float cone_envelope(vec2 cell, out float u_rad, out float u_ang, out float signe
 	float side_allow = r_dist * ch + nozzle_r * 1.2;
 	u_rad = r_dist / max(reach_cells, 1.0);
 	u_ang = (r_dist * abs(a)) / max(side_allow, 1.5);
+	if (along < -2.0) {
+		return 0.0;
+	}
 	float in_r = 1.0 - smoothstep(0.76, 0.95, u_rad);
 	float in_a = 1.0 - smoothstep(0.74, 1.00, u_ang);
 	return in_r * in_a;

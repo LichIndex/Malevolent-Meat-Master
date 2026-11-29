@@ -34,5 +34,6 @@ void fragment() {
 			}
 		}
 	}
-	COLOR = vec4(acc * 0.25, has_occ > 0.5 ? texture(occ_tex, UV).r : 0.0);
+	float occ_a = has_occ > 0.5 ? smoothstep(0.88, 0.99, texture(occ_tex, UV).a) : 0.0;
+	COLOR = vec4(acc * 0.25, occ_a);
 }

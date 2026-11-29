@@ -37,7 +37,7 @@ void fragment() {
 			float vis = 1.0;
 			if (shadow > 0.0 && (x != 0 || y != 0)) {
 				for (int i = 1; i <= 4; i++) {
-					vis *= 1.0 - texture(occ_tex, UV + o / size * (float(i) * 0.2)).r;
+					vis *= 1.0 - smoothstep(0.88, 0.99, texture(occ_tex, UV + o / size * (float(i) * 0.2)).a);
 				}
 				vis = mix(1.0, vis, shadow);
 			}
@@ -55,12 +55,14 @@ void fragment() {
 			float a = turn + float(r) * 6.2831853 / float(RAYS);
 			vec2 dir = vec2(cos(a), sin(a)) / size;
 			// what stands right by this spot along the ray (under the blur's reach)
-			float vis = (1.0 - texture(occ_tex, UV + dir * 1.2).r * shadow) * (1.0 - texture(occ_tex, UV + dir * 2.6).r * shadow);
+			float o1 = smoothstep(0.88, 0.99, texture(occ_tex, UV + dir * 1.2).a);
+			float o2 = smoothstep(0.88, 0.99, texture(occ_tex, UV + dir * 2.6).a);
+			float vis = (1.0 - o1 * shadow) * (1.0 - o2 * shadow);
 			float last = 3.5;
 			for (int i = 0; i < STEPS; i++) {
 				float d = 3.5 + (far_px - 3.5) * pow((float(i) + 0.3 + 0.7 * nudge) / float(STEPS), 1.4);
 				vec2 p = UV + dir * d;
-				vis *= 1.0 - texture(occ_tex, p).r * shadow;
+				vis *= 1.0 - smoothstep(0.88, 0.99, texture(occ_tex, p).a) * shadow;
 				if (vis < 0.02) {
 					break;
 				}

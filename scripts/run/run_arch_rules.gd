@@ -719,7 +719,11 @@ func _apply_pair_mark(e: Enemy, fa: String, fb: String, ka: int, kb: int, pid: S
 		e.set_meta("pair_mark_id", pid)
 		e.set_meta("pair_mark_ka", ka)
 		e.set_meta("pair_mark_pow", mark_pow)
+		e.set_meta("pair_mark_dur", dur)
 		e.set_meta("pair_mark_until", run.clock + dur)
+	if not run.sim:
+		e.sync_mark_clock(run.clock)
+		e._update_visuals(0.0)
 	if fa == "fuel_napalm" or pid in ["tar", "sterno"]:
 		var ext_s := (1.2 if pid == "sterno" else 0.75) * minf(2.5, mark_pow)
 		for k in e.burns:
@@ -736,6 +740,7 @@ func _apply_pair_mark(e: Enemy, fa: String, fb: String, ka: int, kb: int, pid: S
 				continue
 			if c.distance_to(o.position + o.hit_offset) <= sr + o.radius:
 				_apply_pair_mark(o, fa, fb, ka, kb, pid, mark_pow * sm, o.local_clock(run.clock), false)
+				run.reaction_link(e, o, "spatter", ka, pid, fa)
 
 
 func _pair_fire_ref(e: Enemy, ka: int, kb: int, lc: float, pid: String) -> float:
@@ -792,7 +797,7 @@ func _apply_pair_pop(e: Enemy, _fa: String, fb: String, ka: int, kb: int, pid: S
 						o.add_stacks(ka, float(lot[1]), int(lot[2]), onow + float(lot[0]), -1.0, int(lot[3]) | BurnStacks.FLAG_PASSED)
 					if pid == "short_fat":
 						o.stun = maxf(o.stun, 0.25 * (0.5 if o.boss else 1.0))
-					run.reaction_link(e, o, "spatter", ka)
+					run.reaction_link(e, o, "spatter", kb, pid, _fa)
 		"fuel_napalm":
 			# Pop: Flare — wide gel eruption on e and nearby mutants
 			var r_nap := 150.0 if pid == "plasma_gel" else 110.0
@@ -845,12 +850,14 @@ func _apply_pair_pop(e: Enemy, _fa: String, fb: String, ka: int, kb: int, pid: S
 					if pid == "live_wire" and _fuel_stacks(o, "fuel_lard") <= 0 and float(o.get_meta("pair_mark_until", -99.0)) < run.clock:
 						continue
 					_deal_pop_dmg(o, base_pop * 0.7, kb, ov_ion)
+					run.reaction_link(e, o, "arc", kb, pid, _fa)
 					if run.clock - float(o.react_t.get("pair_jolt_s", -99.0)) >= Balance.JOLT_CD:
 						o.react_t["pair_jolt_s"] = run.clock
 						o.stun = maxf(o.stun, 0.35 * (0.5 if o.boss else 1.0))
 			else:
 				for o2 in run.effects._nearest(e.position, 1, 170.0, {e: true}):
 					_deal_pop_dmg(o2, base_pop * 0.6, kb, ov_ion)
+					run.reaction_link(e, o2, "arc", kb, pid, _fa)
 		"fuel_hooch":
 			# Pop: Flashover — explosive AoE detonation around e
 			var r_ho := 150.0 if pid in ["chip_pan", "vapour_arc", "breaching_charge"] else 125.0
@@ -861,6 +868,8 @@ func _apply_pair_pop(e: Enemy, _fa: String, fb: String, ka: int, kb: int, pid: S
 					continue
 				var n_mult := 1.0 if (pid == "flambe" and _fuel_stacks(o, "fuel_fryer") > 0) else 0.75
 				_deal_pop_dmg(o, base_pop * m_ho * n_mult, kb)
+				if pid in ["vapour_arc", "flambe"]:
+					run.reaction_link(e, o, "arc" if pid == "vapour_arc" else "flambe", kb, pid, _fa)
 				if pid == "vapour_arc" and run.clock - float(o.react_t.get("pair_jolt_s", -99.0)) >= Balance.JOLT_CD:
 					o.react_t["pair_jolt_s"] = run.clock
 					o.stun = maxf(o.stun, 0.35 * (0.5 if o.boss else 1.0))
@@ -875,7 +884,7 @@ func _apply_pair_pop(e: Enemy, _fa: String, fb: String, ka: int, kb: int, pid: S
 					for lot_i in lots_i:
 						BurnStacks.src = BurnStacks.SRC_REACTION
 						o_i.add_stacks(ka, float(lot_i[1]), int(lot_i[2]), inow + float(lot_i[0]), -1.0, int(lot_i[3]) | BurnStacks.FLAG_PASSED)
-					run.reaction_link(e, o_i, "inferno", ka)
+					run.reaction_link(e, o_i, "inferno", kb, pid, _fa)
 		"fuel_rad":
 			# Pop: Fallout Pulse — jumps stack age forward + radioactive pulse
 			var age_jump := (3.0 if pid == "spiked" else (2.5 if pid == "rancid_glow" else 1.5)) * minf(2.5, pop_pow)
@@ -892,6 +901,7 @@ func _apply_pair_pop(e: Enemy, _fa: String, fb: String, ka: int, kb: int, pid: S
 					var rnow: float = o_r.local_clock(run.clock)
 					BurnStacks.src = BurnStacks.SRC_REACTION
 					o_r.add_stacks(kb, float(pb_r["dmg"]), st_r, rnow + float(pb_r["burn"]), rnow - 2.0, BurnStacks.FLAG_PASSED)
+					run.reaction_link(e, o_r, "arc" if pid == "isotope_arc" else "spatter", kb, pid, _fa)
 		"fuel_fryer":
 			# Pop: Boil-Over — hot oil pop + splashes stacks & stagger around e
 			var m_fr := 1.25 if pid == "flash_fry" else 1.05
@@ -909,12 +919,16 @@ func _apply_pair_pop(e: Enemy, _fa: String, fb: String, ka: int, kb: int, pid: S
 				var ps: Dictionary = run.lo["tanks"][splash_tk]
 				var st_f := clampi(int(round(3.0 * pop_pow)), 1, 20)
 				var r_fr := 130.0 if pid in ["boil_over", "flash_fry", "arc_fry"] else 110.0
+				var linked_fr := 0
 				for o_f in run.enemies:
 					if o_f.dead or o_f == e or c.distance_to(o_f.position + o_f.hit_offset) > r_fr + o_f.radius:
 						continue
 					var fnow: float = o_f.local_clock(run.clock)
 					BurnStacks.src = BurnStacks.SRC_REACTION
 					o_f.add_stacks(splash_tk, float(ps["dmg"]), st_f, fnow + float(ps["burn"]), fnow, BurnStacks.FLAG_PASSED)
+					if linked_fr < 4:
+						run.reaction_link(e, o_f, "oil", kb, pid, _fa)
+						linked_fr += 1
 					if pid in ["boil_over", "flash_fry", "arc_fry"] and run.clock - float(o_f.react_t.get("pair_jolt_s", -99.0)) >= Balance.JOLT_CD:
 						o_f.react_t["pair_jolt_s"] = run.clock
 						o_f.stun = maxf(o_f.stun, 0.25 * (0.5 if o_f.boss else 1.0))
@@ -936,7 +950,7 @@ func _on_pair_went(e: Enemy, fa: String, fb: String, ka: int, kb: int, pid: Stri
 		e.set_meta("pair_res", mini(12, cur_res + 1))
 		e.set_meta("pair_res_until", run.clock + Balance.REACTOR_RES_S)
 	var info: Dictionary = PAIRS_42.get(fa + ">" + fb, {})
-	run.reaction_fx(e, fx_kind, kb, pid, String(info.get("name", pid.to_upper() + "!")), String(info.get("says", "")))
+	run.reaction_fx(e, fx_kind, kb, pid, String(info.get("name", pid.to_upper() + "!")), String(info.get("says", "")), fa, ka)
 	if not _pair_chaining:
 		_give_pop_sustain(fa, fb)
 		if on("rx_chain"):
@@ -997,7 +1011,8 @@ func _chain_pair_pop(e: Enemy, fa: String, fb: String, ka: int, kb: int, pid: St
 			n.set_meta("pair_res", mini(12, nr + 1))
 			n.set_meta("pair_res_until", run.clock + Balance.REACTOR_RES_S)
 		var cinfo: Dictionary = PAIRS_42.get(fa + ">" + fb, {})
-		run.reaction_fx(n, fx_kind, kb, pid, String(cinfo.get("name", pid.to_upper() + "!")), String(cinfo.get("says", "")))
+		run.reaction_link(e, n, "arc", kb, pid, fa)
+		run.reaction_fx(n, fx_kind, kb, pid, String(cinfo.get("name", pid.to_upper() + "!")), String(cinfo.get("says", "")), fa, ka)
 		_count("rx_chain")
 		hit_any += 1
 		n_left -= 1

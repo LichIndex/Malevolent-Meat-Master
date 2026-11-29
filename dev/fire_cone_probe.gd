@@ -48,7 +48,7 @@ func _ready() -> void:
 			"cut": FireSim.REACH_CUT = float(kv[1])
 			"cutrate": FireSim.REACH_COOL = float(kv[1])
 			"q": sim_q = int(kv[1])
-			"half": FireSim.FLOW_HALF = int(kv[1])
+			"half": pass
 			"shadow": FireSim.SHADOW = float(kv[1])
 			"far": FireSim.FAR_LIGHT = float(kv[1])
 			"rc": FireSim.RC = int(kv[1])
@@ -131,9 +131,9 @@ func _process(delta: float) -> void:
 		gi.convert(Image.FORMAT_RGB8)
 		gi.resize(gi.get_width() * 4, gi.get_height() * 4, Image.INTERPOLATE_NEAREST)
 		gi.save_png(glow)
-		if run.fire_sim._occ_vp:
-			var oi: Image = run.fire_sim._occ_vp.get_texture().get_image()
-			oi.convert(Image.FORMAT_RGB8)
+		if run.fire_sim._vis_vp:
+			var oi: Image = run.fire_sim._vis_vp.get_texture().get_image()
+			oi.convert(Image.FORMAT_RGBA8)
 			oi.save_png(glow.replace(".png", "_occ.png"))
 		glow = ""
 	if rcdump != "" and _t >= WARM + SPAN * 0.5 and not run.fire_sim._rc_vps.is_empty():
@@ -211,7 +211,7 @@ func _report() -> void:
 	var mz := run.player.muzzle_position()
 	# (wall time a frame over the span: on a software renderer this follows the pixels drawn, so it compares
 	# one set-up with another; it is not what a graphics chip would take)
-	print("PROBE TIME %s q=%d half=%d %.1f ms a frame over %d frames" % [tag, sim_q, FireSim.FLOW_HALF, (Time.get_ticks_usec() - _tick0) / 1000.0 / maxf(1.0, _frames), _frames])
+	print("PROBE TIME %s q=%d step=%d %.1f ms a frame over %d frames" % [tag, sim_q, run.fire_sim.flow_step if run.fire_sim else 0, (Time.get_ticks_usec() - _tick0) / 1000.0 / maxf(1.0, _frames), _frames])
 	if run.fire_sim.embers:
 		var em: FireEmbers = run.fire_sim.embers
 		print("PROBE AIR %s ahead of the nozzle (80, 160, 240 px): %s %s %s | above it: %s | embers %d" % [tag, em.air_at(mz + Vector2(80, 0)).round(), em.air_at(mz + Vector2(160, 0)).round(), em.air_at(mz + Vector2(240, 0)).round(), em.air_at(mz + Vector2(0, -150)).round(), em.count])
