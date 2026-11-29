@@ -49,6 +49,9 @@ uniform int old_slot = 0;
 uniform vec4 rx[8];
 uniform float rx_kind[8];
 uniform vec3 rx_col[8];
+uniform vec3 rx_col2[8];
+uniform vec2 rx_dir[8];
+uniform float rx_scale[8];
 uniform float react_t = 9.0;
 uniform vec4 lick_lag = vec4(0.0);
 uniform int lane_n = 1;
@@ -89,64 +92,113 @@ float bayer4(vec2 px) {
 	return (float(m[i]) + 0.5) / 16.0;
 }
 
-vec4 react_shape(int kind, vec3 col, vec2 rel, float R, float age, vec2 cell) {
+vec4 react_shape(int kind, vec3 col, vec3 col2, vec2 rdir, vec2 rel, float R, float age, vec2 cell) {
 	vec2 qrel = floor(rel);
 	float dist = length(qrel);
 	float fade = (1.0 - age) * (1.0 - age);
 	float ang = dist > 0.001 ? atan(qrel.y, qrel.x) : 0.0;
-	vec3 hotc = mix(col, vec3(1.0, 0.96, 0.85), 0.35);
+	vec3 dual = mix(col2, col, 0.58);
+	vec3 hotc = mix(dual, vec3(1.0, 0.96, 0.85), 0.35);
 	if (kind == 1) {
 		float rr0 = R * (0.3 + 1.1 * age);
 		float band = 1.0 - smoothstep(0.0, R * 0.22, abs(dist - rr0));
-		float drops = step(0.55, fl_hash(vec2(floor(ang * 5.0), floor(dist * 0.25))));
-		return vec4(hotc, band * drops * fade * 1.3);
+		float sector = floor(ang * 5.0);
+		float drops = step(0.50, fl_hash(vec2(sector, floor(dist * 0.25))));
+		vec3 sc = mod(sector, 2.0) < 0.5 ? hotc : mix(col2, vec3(1.0, 0.92, 0.72), 0.3);
+		return vec4(sc, band * drops * fade * 1.3);
 	} else if (kind == 7) {
 		float up = -qrel.y / (R * 2.2);
 		float col_w = R * 0.45 * (1.0 - 0.5 * up);
 		float inside = step(abs(qrel.x), col_w) * step(0.0, up) * step(up, 0.3 + 0.9 * age);
-		float streak = step(0.72, fl_hash(vec2(floor(qrel.x * 0.5), floor((qrel.y + TIME * 90.0) * 0.12))));
-		return vec4(mix(col, vec3(1.0), 0.6), inside * streak * fade * 1.4);
+		float streak = step(0.68, fl_hash(vec2(floor(qrel.x * 0.5), floor((qrel.y + TIME * 90.0) * 0.12))));
+		vec3 pc = mix(col2, mix(col, vec3(1.0), 0.65), clamp(up * 1.4, 0.0, 1.0));
+		return vec4(pc, inside * streak * fade * 1.4);
 	} else if (kind == 9) {
 		vec2 g = floor(qrel / 7.0);
 		vec2 f = qrel - (g + 0.5) * 7.0;
-		float on = step(0.5, fl_hash(g + floor(TIME * 9.0) * 3.0)) * step(dist, R * 1.1);
+		float h_g = fl_hash(g + floor(TIME * 9.0) * 3.0);
+		float on = step(0.46, h_g) * step(dist, R * 1.1);
 		float bub = 1.0 - smoothstep(0.6, 1.4, abs(length(f) - 2.4));
-		return vec4(hotc, on * bub * fade * 1.2);
+		return vec4(h_g > 0.74 ? mix(col2, vec3(1.0), 0.4) : hotc, on * bub * fade * 1.25);
 	} else if (kind == 2) {
 		float jig = (fl_noise(vec2(qrel.y * 0.16, floor(TIME * 20.0))) - 0.5) * R * 0.5;
 		float bolt = (1.0 - smoothstep(0.6, 1.8, abs(qrel.x - jig))) * step(qrel.y, 0.0) * step(-R * 2.4, qrel.y);
 		float jig2 = (fl_noise(vec2(qrel.x * 0.16, floor(TIME * 20.0) + 9.0)) - 0.5) * R * 0.35;
-		float fork = (1.0 - smoothstep(0.5, 1.4, abs(qrel.y - jig2))) * step(abs(qrel.x), R * 0.9);
-		float on = step(0.35, fract(TIME * 11.0));
-		return vec4(mix(col, vec3(1.0), 0.7), max(bolt, fork * 0.8) * on * step(age, 0.8) * 1.5);
+		float fork = (1.0 - smoothstep(0.5, 1.4, abs(qrel.y - jig2))) * step(abs(qrel.x), R * 0.95);
+		float on = step(0.30, fract(TIME * 12.0));
+		vec3 bc = bolt >= fork ? mix(col, vec3(1.0), 0.72) : mix(col2, col, 0.45);
+		return vec4(bc, max(bolt, fork * 0.85) * on * step(age, 0.85) * 1.5);
 	} else if (kind == 3) {
 		float up = clamp(-qrel.y / (R * 2.0), 0.0, 1.0);
 		float wdt = R * 0.55 * (1.0 - up) * (0.75 + 0.35 * fl_noise(vec2(qrel.y * 0.12 + TIME * 9.0, 3.0)));
 		float tongue = (1.0 - smoothstep(wdt * 0.5, wdt, abs(qrel.x))) * step(qrel.y, R * 0.3) * step(0.001, 1.0 - up);
-		return vec4(mix(col, vec3(1.0, 0.95, 0.6), 0.45 * (1.0 - up)), tongue * fade * 1.1);
+		return vec4(mix(col2, mix(col, vec3(1.0, 0.95, 0.6), 0.45), 1.0 - up * 0.6), tongue * fade * 1.15);
 	} else if (kind == 4) {
 		float flash = (1.0 - smoothstep(R * 0.5, R * 0.9, dist)) * clamp(1.0 - age * 4.0, 0.0, 1.0);
 		float rr0 = R * (0.6 + 1.5 * age);
-		float ring = 1.0 - smoothstep(0.0, 2.5, abs(dist - rr0));
-		return vec4(mix(col, vec3(1.0), 0.75), max(flash, ring * (1.0 - age)) * 1.2);
+		float ring = 1.0 - smoothstep(0.0, 2.8, abs(dist - rr0));
+		vec3 fc4 = flash > ring ? mix(col, vec3(1.0), 0.78) : mix(col2, col, 0.55);
+		return vec4(fc4, max(flash, ring * (1.0 - age)) * 1.25);
 	} else if (kind == 5) {
-		float rip = pow(0.5 + 0.5 * sin(dist * 0.55 - age * 16.0), 6.0) * (1.0 - smoothstep(R * 0.9, R * 1.3, dist));
-		return vec4(col, rip * (1.0 - age) * 0.95);
+		float rip = step(0.45, pow(0.5 + 0.5 * sin(dist * 0.52 - age * 16.0), 4.0)) * (1.0 - smoothstep(R * 0.9, R * 1.35, dist));
+		float inner_r = 1.0 - smoothstep(0.0, 2.2, abs(dist - R * 0.42 * (1.0 - age * 0.5)));
+		return vec4(inner_r > 0.4 ? mix(col2, vec3(1.0), 0.45) : col, max(rip * 0.95, inner_r) * (1.0 - age));
 	} else if (kind == 6) {
 		float lane = floor(qrel.x / 5.0);
 		float len = R * (0.5 + 1.2 * fl_hash(vec2(lane, 4.0))) * smoothstep(0.0, 0.6, age);
-		float gob = step(abs(qrel.x), R * 0.8) * step(0.0, qrel.y + R * 0.3) * step(qrel.y, len) * step(0.35, fl_hash(vec2(lane, 9.0)));
+		float gob = step(abs(qrel.x), R * 0.85) * step(0.0, qrel.y + R * 0.3) * step(qrel.y, len) * step(0.32, fl_hash(vec2(lane, 9.0)));
 		float head = 1.0 - smoothstep(1.5, 3.5, length(vec2(qrel.x - (lane + 0.5) * 5.0, qrel.y - len)));
-		return vec4(vec3(0.09, 0.055, 0.035), max(gob * 0.85, head * step(0.35, fl_hash(vec2(lane, 9.0)))) * (1.0 - age * age));
+		vec3 tc = head > 0.35 ? mix(col, col2, 0.45) : vec3(0.08, 0.07, 0.03);
+		return vec4(tc, max(gob * 0.85, head * step(0.32, fl_hash(vec2(lane, 9.0)))) * (1.0 - age * age));
 	} else if (kind == 10) {
-		float rr0 = R * (0.35 + 0.9 * age) * (0.85 + 0.3 * fl_noise(vec2(ang * 4.0, TIME * 6.0)));
-		float ring = 1.0 - smoothstep(0.0, R * 0.2, abs(dist - rr0));
-		return vec4(mix(col, vec3(1.0, 0.6, 0.15), 0.5), ring * fade * 1.3);
+		float swirl_a = ang + age * 6.5;
+		float rr0 = R * (0.35 + 0.95 * age) * (0.82 + 0.34 * fl_noise(vec2(swirl_a * 3.0, TIME * 6.0)));
+		float ring = 1.0 - smoothstep(0.0, R * 0.22, abs(dist - rr0));
+		return vec4(mix(col2, mix(col, vec3(1.0, 0.72, 0.20), 0.45), 0.5 + 0.5 * sin(swirl_a * 3.0)), ring * fade * 1.35);
 	} else if (kind == 8) {
+		// X-Shatter Cross (Thermal Shock / Meltdown Core): dual-colored crossing shell-fracture blades!
 		float j1 = (fl_noise(vec2((qrel.x + qrel.y) * 0.2, 2.0)) - 0.5) * 4.0;
-		float cr = min(abs(qrel.x - qrel.y + j1), abs(qrel.x + qrel.y - j1));
-		float crack = (1.0 - smoothstep(0.5, 1.8, cr)) * step(dist, R * (0.4 + 1.0 * smoothstep(0.0, 0.3, age)));
-		return vec4(mix(vec3(1.0), col, 0.2), crack * (1.0 - age) * 1.4);
+		float d_a = abs(qrel.x - qrel.y + j1);
+		float d_b = abs(qrel.x + qrel.y - j1);
+		float cr = min(d_a, d_b);
+		float crack = (1.0 - smoothstep(0.6, 2.2, cr)) * step(dist, R * (0.45 + 1.05 * smoothstep(0.0, 0.28, age)));
+		vec3 xc = d_a < d_b ? mix(col2, vec3(1.0), 0.48) : mix(col, vec3(1.0), 0.52);
+		return vec4(xc * 1.2, crack * (1.0 - age) * 1.45);
+	} else if (kind == 11) {
+		// Shaped-Charge / Cutting Lance Cone (Breaching Charge / Blowtorch): punches forward along aim `rdir`!
+		vec2 fw = length(rdir) > 0.01 ? normalize(rdir) : vec2(1.0, 0.0);
+		vec2 sd = vec2(-fw.y, fw.x);
+		float al = dot(qrel, fw);
+		float ac = abs(dot(qrel, sd));
+		float max_l = R * (0.6 + 2.1 * smoothstep(0.0, 0.45, age));
+		float cone_w = max(2.0, al * 0.26);
+		float spear = step(0.0, al) * step(al, max_l) * (1.0 - smoothstep(cone_w * 0.45, cone_w, ac));
+		float core_line = step(0.0, al) * step(al, max_l * 1.05) * step(ac, 2.0);
+		vec3 sc11 = core_line > 0.5 ? vec3(1.0, 0.99, 0.92) : mix(col2, col, clamp(al / max(max_l, 1.0), 0.0, 1.0));
+		return vec4(sc11 * 1.25, max(spear * 0.9, core_line) * fade * 1.45);
+	} else if (kind == 12) {
+		// Weld-Lock Seam Bar (Weld / Arc Weld): incandescent horizontal clamping bar + corner sparks!
+		float bar_w = R * (0.85 + 0.35 * (1.0 - age));
+		float seam_line = step(abs(qrel.x), bar_w) * (1.0 - smoothstep(1.0, 3.0, abs(qrel.y)));
+		float clamp_end = step(abs(abs(qrel.x) - bar_w), 2.2) * step(abs(qrel.y), 6.5);
+		vec3 wc = seam_line > clamp_end ? mix(col, vec3(1.0, 0.98, 0.88), 0.65) : col2 * 1.15;
+		return vec4(wc, max(seam_line, clamp_end * 0.9) * fade * 1.45);
+	} else if (kind == 13) {
+		// Steam-Quench Plume (Quench / Temper Oil): billowing Bayer-stepped steam head + scalding core!
+		vec2 p_off = qrel + vec2(0.0, age * R * 1.35);
+		float r_st = length(p_off * vec2(0.85, 1.15));
+		float cloud = (1.0 - smoothstep(R * 0.45, R * 1.05, r_st)) * step(bayer4(cell), (1.0 - age) * 0.92);
+		float hot_heart = (1.0 - smoothstep(0.0, R * 0.48, dist)) * clamp(1.0 - age * 2.4, 0.0, 1.0);
+		vec3 qc = hot_heart > 0.25 ? mix(col2, col, 0.5) * 1.2 : vec3(0.88, 0.92, 0.96);
+		return vec4(qc, max(cloud * 0.78, hot_heart * 1.2));
+	} else if (kind == 14) {
+		// Flambé / Wok-Hei Sheet (Flambé / Chip-Pan / Flash-Fry): wide horizontal rolling fire sheet!
+		float rx_w = R * (0.55 + 1.35 * smoothstep(0.0, 0.55, age));
+		float ry_h = R * 0.42;
+		float ell = length(vec2(qrel.x / max(rx_w, 1.0), (qrel.y + age * R * 0.35) / max(ry_h, 1.0)));
+		float wave = (1.0 - smoothstep(0.55, 1.0, ell)) * step(0.30, ell);
+		vec3 flc = qrel.y < 0.0 ? mix(col, vec3(1.0, 0.96, 0.84), 0.45) : col2;
+		return vec4(flc * 1.2, wave * fade * 1.35);
 	}
 	return vec4(col, 0.0);
 }
@@ -605,10 +657,10 @@ void fragment() {
 		vec4 e = rx[q];
 		if (e.w < 1.0 && e.z > 0.0) {
 			vec2 rel = cell - e.xy;
-			if (abs(rel.x) < e.z * 2.2 && abs(rel.y) < e.z * 2.6) {
+			if (abs(rel.x) < e.z * 2.8 && abs(rel.y) < e.z * 2.8) {
 				int kq = int(rx_kind[q] + 0.5);
-				vec4 ra = react_shape(kq, rx_col[q], rel, e.z, e.w, cell);
-				float amt = clamp(ra.a, 0.0, 1.0);
+				vec4 ra = react_shape(kq, rx_col[q], rx_col2[q], rx_dir[q], rel, e.z, e.w, cell);
+				float amt = clamp(ra.a * rx_scale[q], 0.0, 1.0);
 				outc.rgb = mix(outc.rgb, ra.rgb, amt);
 				outc.a = max(outc.a, amt);
 			}

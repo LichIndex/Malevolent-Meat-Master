@@ -138,6 +138,8 @@ var _finished := false
 var _add_mat: CanvasItemMaterial
 var run_log: RunLog                  # v0.7.1: this run's part of the debug log (null when it's off)
 var remote: ShoggothRemote           # v0.7.3: Shoggoth Remote Control (null in the balance lab)
+var _classic_fx: Array = []          # Stage 3: lightweight FuelFx pair pops & links when quality < 2 (CLASSIC / LIVE LOW)
+var _classic_rx_t := -99.0
 
 
 ## v0.9.56: the fight shows more on a bigger screen. The ground stays at the bottom and the truck at the
@@ -749,8 +751,21 @@ func _spawn_wave(force := false) -> void:
 		enemies.append(e)
 
 
+func _ensure_classic_fx() -> Array:
+	if _classic_fx.is_empty():
+		for g in [false, true]:
+			var cfx := FuelFx.new()
+			cfx.name = "ClassicFxGlow" if g else "ClassicFxSmoke"
+			cfx.setup(self, null, g)
+			cfx.z_as_relative = false
+			cfx.z_index = 7 if g else 6
+			add_child(cfx)
+			_classic_fx.append(cfx)
+	return _classic_fx
+
+
 ## A two-fuel pair reaction went off on `e`: shows its 42-pair name & subtitle on the HUD and triggers its fire look.
-func reaction_fx(e: Enemy, fx_kind: String, key: int, pair_id := "", pair_name := "", pair_says := "") -> void:
+func reaction_fx(e: Enemy, fx_kind: String, key: int, pair_id := "", pair_name := "", pair_says := "", fa := "", ka := -1) -> void:
 	if sim:
 		return
 	var col: Color = lo["tanks"][key]["color"] if key >= 0 and key < lo["tanks"].size() else Color.WHITE
@@ -758,15 +773,33 @@ func reaction_fx(e: Enemy, fx_kind: String, key: int, pair_id := "", pair_name :
 		var hid := pair_id if pair_id != "" else fx_kind
 		var hname := pair_name if pair_name != "" else hid.to_upper() + "!"
 		hud.reaction(hid, hname, pair_says, col.lightened(0.25))
+	var pos := e.position + e.hit_offset
 	if fire_sim:
-		fire_sim.reaction(e.position + e.hit_offset, fx_kind, key, e.height)
+		fire_sim.reaction(pos, fx_kind, key, e.height, pair_id, fa, ka)
+	if fire_sim == null or fire_sim.quality < 2:
+		var fb_str := String(lo["tanks"][key].get("fuel", "")) if key >= 0 and key < lo["tanks"].size() else ""
+		var spec := ReactionVisualDB.pair_spec(pair_id if pair_id != "" else fx_kind, fa, fb_str, fx_kind)
+		var scale_k := ReactionVisualDB.CROWD_THROTTLE_SCALE if (clock - _classic_rx_t) < ReactionVisualDB.CROWD_THROTTLE_WINDOW else 1.0
+		_classic_rx_t = clock
+		var aim_vec := Vector2.from_angle(player.aim_radians()) if player != null else Vector2.RIGHT
+		for cfx in _ensure_classic_fx():
+			cfx.reaction_pair(pos, spec, e.height, aim_vec, scale_k)
 
 
-## v0.9.4: a reaction carried something from `a` to `b` (Spatter, Inferno, Isotope arc).
-func reaction_link(a: Enemy, b: Enemy, id: String, key: int) -> void:
-	if sim or not fire_sim:
+## v0.9.4 + Stage 3: universal reaction link carrying arcs, globs, oil, or chain jumps from `a` to `b`.
+func reaction_link(a: Enemy, b: Enemy, id: String, key: int, pair_id := "", fa := "") -> void:
+	if sim:
 		return
-	fire_sim.reaction_link(a.position + a.hit_offset, b.position + b.hit_offset, id, key)
+	var pa := a.position + a.hit_offset
+	var pb := b.position + b.hit_offset
+	if fire_sim:
+		fire_sim.reaction_link(pa, pb, id, key, pair_id, fa)
+	if fire_sim == null or fire_sim.quality < 2:
+		var fb_str := String(lo["tanks"][key].get("fuel", "")) if key >= 0 and key < lo["tanks"].size() else ""
+		var spec := ReactionVisualDB.pair_spec(pair_id if pair_id != "" else id, fa, fb_str, id)
+		var link_kind := String(spec["link"]) if pair_id != "" else id
+		for cfx in _ensure_classic_fx():
+			cfx.reaction_link_spec(pa, pb, link_kind, spec["col_a"], spec["col_b"])
 
 
 ## v0.9.3: the map's boss: one of the map's mutants, grown huge, its pools BOSS_POOL_MULT times an

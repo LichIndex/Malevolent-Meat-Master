@@ -89,10 +89,24 @@ func flash_hit(t: float) -> void:
 	_flash = maxf(_flash, t)
 
 
-## v0.9.19 (E4): the fire's rim light on this mutant: the direction the light comes from (in sprite
-## pixels; x flips with the sprite) and how strong (0 = off). The material is made on first use.
+## v0.9.19 (E4): the fire's rim light on this mutant + Stage 3 persistent reaction Mark rim.
+## `Art._exit_tree()` clears `_rim_shader = null` at shutdown.
 var _rim: ShaderMaterial = null
 static var _rim_shader: Shader = null
+var _run_clock := 0.0
+
+
+func _ensure_rim() -> void:
+	if _rim == null and _sprite != null:
+		if _rim_shader == null:
+			_rim_shader = load("res://shaders/fire/sprite_rim.gdshader")
+		_rim = ShaderMaterial.new()
+		_rim.shader = _rim_shader
+		_sprite.material = _rim
+
+
+func sync_mark_clock(c: float) -> void:
+	_run_clock = c
 
 
 func set_rim(toward: Vector2, strength: float, col := Color(1.0, 0.62, 0.28)) -> void:
@@ -102,18 +116,20 @@ func set_rim(toward: Vector2, strength: float, col := Color(1.0, 0.62, 0.28)) ->
 		if _rim != null:
 			_rim.set_shader_parameter("strength", 0.0)
 		return
-	if _rim == null:
-		if _rim_shader == null:
-			_rim_shader = load("res://shaders/fire/sprite_rim.gdshader")
-		_rim = ShaderMaterial.new()
-		_rim.shader = _rim_shader
-		_sprite.material = _rim
+	_ensure_rim()
 	var d := toward
 	if _sprite.flip_h:
 		d.x = -d.x
 	_rim.set_shader_parameter("light_dir", d)
 	_rim.set_shader_parameter("rim_color", col)
 	_rim.set_shader_parameter("strength", strength)
+
+
+func active_mark_fa() -> String:
+	var until := float(get_meta("pair_mark_until", -99.0))
+	if until <= _run_clock:
+		return ""
+	return String(get_meta("pair_mark_fa", ""))
 
 
 ## Draws this mutant's exact current sprite frame (and boss crown, if any) in field units
@@ -280,6 +296,7 @@ func stack_count() -> int:
 func advance(delta: float, clock: float, hellmouth: bool) -> bool:
 	if dead or is_dead():
 		return false
+	_run_clock = clock
 	_t += delta
 	if hellmouth and clock - last_hit < 0.2:
 		frozen += delta
@@ -527,6 +544,21 @@ func _update_visuals(delta: float) -> void:
 	if _bubble:
 		_bubble.visible = pools["shield"] > 0.0
 		_bubble.modulate.a = 0.5 + 0.5 * pools["shield"] / maxf(1.0, max_pools["shield"])
+	# Stage 3: Drive 7 Persistent Mutant Marks on outer 1-2px sprite silhouette (0% interior obscuration)
+	var mfa := active_mark_fa()
+	if mfa != "":
+		var minfo: Dictionary = ReactionVisualDB.mark_info(mfa)
+		if not minfo.is_empty():
+			_ensure_rim()
+			if _rim != null:
+				var rem := clampf((float(get_meta("pair_mark_until", 0.0)) - _run_clock) / 0.6, 0.0, 1.0)
+				_rim.set_shader_parameter("mark_kind", int(minfo["kind"]))
+				_rim.set_shader_parameter("mark_str", 0.92 * rem)
+				_rim.set_shader_parameter("mark_col", Color(minfo["color"]))
+				_rim.set_shader_parameter("mark_stacks", float(stacks))
+	elif _rim != null:
+		_rim.set_shader_parameter("mark_kind", 0)
+		_rim.set_shader_parameter("mark_str", 0.0)
 	if _bars:
 		_bars.queue_redraw()
 
@@ -534,7 +566,8 @@ func _update_visuals(delta: float) -> void:
 func _draw_bars() -> void:
 	if dead or _sprite == null:
 		return
-	var y := -body_h - 8.0 - _bar_lift
+	var y0 := -body_h - 8.0 - _bar_lift
+	var y := y0
 	var x := -_bar_w * 0.5
 	for p in ["health", "armor", "shield"]:
 		if max_pools[p] <= 0.0:
@@ -562,3 +595,72 @@ func _draw_bars() -> void:
 		var pos := Vector2(_bar_w * 0.5 + 6.0, -body_h - 1.0)
 		_bars.draw_string_outline(f, pos, txt, HORIZONTAL_ALIGNMENT_LEFT, -1, 20, 6, Color("1a1012"))
 		_bars.draw_string(f, pos, txt, HORIZONTAL_ALIGNMENT_LEFT, -1, 20, Color("ffb43b"))
+
+	# Stage 3: Compact Mark Pip beside HP bar + Peripheral Foot/Shoulder Pixel FX (0% sprite interior cover!)
+	var mfa := active_mark_fa()
+	if mfa != "":
+		var minfo: Dictionary = ReactionVisualDB.mark_info(mfa)
+		if not minfo.is_empty():
+			var mcol: Color = minfo["color"]
+			var macc: Color = minfo["accent"]
+			var mkind := int(minfo["kind"])
+			var mdur := maxf(0.5, float(get_meta("pair_mark_dur", 5.0)))
+			var mfrac := clampf((float(get_meta("pair_mark_until", 0.0)) - _run_clock) / mdur, 0.0, 1.0)
+			# 1. Compact Pip + 3-letter badge to the left of the HP bar
+			var px_pip := Vector2(x - 42.0, y0 - 3.0)
+			_bars.draw_rect(Rect2(px_pip - Vector2(2, 2), Vector2(38, 14)), Color("140d0f"))
+			_bars.draw_rect(Rect2(px_pip, Vector2(8, 8)), mcol)
+			_bars.draw_rect(Rect2(px_pip + Vector2(2, 2), Vector2(4, 4)), macc)
+			_bars.draw_rect(Rect2(px_pip.x, px_pip.y + 9.0, 34.0 * mfrac, 2.0), mcol)
+			_bars.draw_string_outline(f, px_pip + Vector2(10.0, 8.0), String(minfo["pip"]), HORIZONTAL_ALIGNMENT_LEFT, -1, 13, 4, Color("140d0f"))
+			_bars.draw_string(f, px_pip + Vector2(10.0, 8.0), String(minfo["pip"]), HORIZONTAL_ALIGNMENT_LEFT, -1, 13, mcol.lightened(0.25))
+			# 2. Peripheral Foot / Flank / Shoulder Pixel FX (strictly outside sprite interior!)
+			var hw := radius * Balance.FIELD * 0.92
+			match mkind:
+				1: # Grease Coat: dripping amber drops off flanks
+					for gi in 2:
+						var side_g := -1.0 if gi == 0 else 1.0
+						var gy := fposmod(_t * 34.0 + float(gi) * 19.0, body_h * 0.65)
+						var gp := (Vector2(side_g * hw, -body_h * 0.70 + gy) / 2.0).floor() * 2.0
+						_bars.draw_rect(Rect2(gp, Vector2(3, 5)), mcol)
+				2: # Tarred: sticky olive-lime tar strands tethering feet to the road
+					for ti in 3:
+						var tx := (float(ti) - 1.0) * hw * 0.65
+						var sway := sin(_t * 5.0 + float(ti) * 2.1) * 3.0
+						_bars.draw_line(Vector2(tx, 2.0), Vector2(tx + sway, -body_h * 0.20), Color("1f2b0d"), 3.0)
+						_bars.draw_rect(Rect2(Vector2(tx + sway * 0.5 - 1.5, -body_h * 0.10), Vector2(3, 3)), mcol)
+				3: # Slagged: falling molten white-orange slag sparks off flanks
+					for si in 3:
+						var sx := (-1.0 if si % 2 == 0 else 1.0) * (hw + float(si) * 2.0)
+						var sy := fposmod(_t * 48.0 + float(si) * 13.0, body_h * 0.55)
+						var sp := (Vector2(sx, -body_h * 0.60 + sy) / 2.0).floor() * 2.0
+						_bars.draw_rect(Rect2(sp, Vector2(3, 3)), macc if si == 0 else mcol)
+				4: # Magnetized: snapping cyan shoulder corona ticks
+					var step_m := floorf(_t * 14.0)
+					for mi in 2:
+						var ms := -1.0 if mi == 0 else 1.0
+						var p0 := Vector2(ms * hw * 0.88, -body_h * 0.76)
+						var p1 := p0 + Vector2(ms * (6.0 + fmod(step_m * 3.0 + float(mi) * 5.0, 6.0)), -5.0 + fmod(step_m * 7.0, 10.0))
+						_bars.draw_line(p0, p1, mcol, 2.0)
+						_bars.draw_rect(Rect2(p1 - Vector2.ONE, Vector2(3, 3)), macc)
+				5: # Fuming: rising blue-violet volatile vapour pixels above shoulders
+					for fi in 3:
+						var fx_x := (float(fi) - 1.0) * hw * 0.72 + sin(_t * 7.0 + float(fi)) * 4.0
+						var fy_y := -body_h * 0.82 - fposmod(_t * 36.0 + float(fi) * 11.0, 22.0)
+						_bars.draw_rect(Rect2((Vector2(fx_x, fy_y) / 2.0).floor() * 2.0, Vector2(3, 4)), mcol)
+				6: # Irradiated: orbiting chartreuse Cherenkov motes (count scales 2..5 with stacks!)
+					var n_orb := clampi(2 + int(n / 12), 2, 5)
+					for ri in n_orb:
+						var oa := _t * 3.6 + TAU * float(ri) / float(n_orb)
+						var op := Vector2(cos(oa) * (hw + 6.0), -body_h * 0.52 + sin(oa * 1.5) * (body_h * 0.30))
+						op = (op / 2.0).floor() * 2.0
+						_bars.draw_rect(Rect2(op - Vector2.ONE, Vector2(5, 5)), Color(mcol.r, mcol.g, mcol.b, 0.35))
+						_bars.draw_rect(Rect2(op, Vector2(3, 3)), macc)
+				7: # Basted: sizzling golden `+` cross-sparkles off shoulders
+					var sp_step := int(floorf(_t * 10.0))
+					for bi in 2:
+						var bs := -1.0 if bi == 0 else 1.0
+						var bp2 := Vector2(bs * (hw + 3.0), -body_h * (0.62 + 0.14 * float((sp_step + bi) % 2)))
+						bp2 = (bp2 / 2.0).floor() * 2.0
+						_bars.draw_rect(Rect2(bp2 - Vector2(3, 1), Vector2(7, 2)), macc)
+						_bars.draw_rect(Rect2(bp2 - Vector2(1, 3), Vector2(2, 7)), mcol)

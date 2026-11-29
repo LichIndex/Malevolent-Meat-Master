@@ -1,18 +1,10 @@
 class_name FuelFx
 extends Node2D
-## Per-fuel pixel-art particle signatures and 42-pair reaction overlays, drawn on the 2 px grid
-## over the live fire simulation on LIVE HIGH and LIVE ULTRA (`glow` = additive light layer,
-## `!glow` = smoke/tar/gel layer). Purely visual.
-##
-##   Lard       chunky black grease-smoke puffs rolling off burning mutants
-##   Thermite   blinding white-gold ballistic slag sparks showering off the stream
-##   Ion Gel    jagged pixel-snapped cyan lightning arcs jumping from the stream to mutants
-##   Napalm     viscous bog-gas blisters swelling on burning targets and popping into lime flares
-##   Hooch      clean supersonic Mach shock-sparks (shock diamonds render inside fire_render.gdshader)
-##   Rad Syrup  luminous Cherenkov fallout motes drifting downward and lingering
-##   Fryer Oil  boiling golden oil droplets popping and spattering off stream & targets
+## Per-fuel pixel-art particle signatures, 42-pair reaction pop overlays, and universal neighbour links,
+## drawn on the 2 px Crunch-Ink grid (`glow` = additive light layer, `!glow` = smoke/tar/gel layer).
+## Also supports `sim == null` in CLASSIC mode (`quality == 0`) for lightweight pixel reaction pops & links!
 
-const MAX_PARTS := 420
+const MAX_PARTS := 460
 const GRID := 2.0
 
 var run: RunController
@@ -21,6 +13,7 @@ var sim: FireSim
 var _parts: Array = []               # {kind, pos, vel, life, max, size, col, grav}
 var _bolts: Array = []               # {pts: PackedVector2Array, life, max, col, width}
 var _rings: Array = []               # {pos, r0, r1, life, max, col, width, fill}
+var _slashes: Array = []             # {a, b, life, max, col, width} (X-shatter, weld bars, shaped lances)
 var _t := 0.0
 var _emit := {}
 var _seams: Array = []               # [pos, radius, col_a, col_b]
@@ -64,10 +57,43 @@ func _snap(p: Vector2) -> Vector2:
 	return (p / GRID).floor() * GRID
 
 
+func _scaled_count(base_n: int, scale_k: float) -> int:
+	return maxi(1, int(roundf(float(base_n) * scale_k)))
+
+
 func _process(delta: float) -> void:
-	if not is_instance_valid(sim) or not is_instance_valid(run) or run.player == null:
+	if not is_instance_valid(run) or run.player == null:
 		return
 	_t += delta
+	_seams.clear()
+	if is_instance_valid(sim):
+		_process_live_stream_fx(delta)
+
+	var keep := []
+	for p in _parts:
+		p["life"] += delta
+		if p["life"] >= p["max"]:
+			continue
+		p["vel"] = p["vel"] + Vector2(0, float(p.get("grav", 0.0)) * delta)
+		if p["kind"] == "smoke":
+			p["vel"] *= 1.0 - 0.6 * delta
+			p["size"] += 7.0 * delta
+		p["pos"] = p["pos"] + p["vel"] * delta
+		keep.append(p)
+	_parts = keep
+	_bolts = _bolts.filter(func(b):
+		b["life"] += delta
+		return b["life"] < b["max"])
+	_rings = _rings.filter(func(r):
+		r["life"] += delta
+		return r["life"] < r["max"])
+	_slashes = _slashes.filter(func(s):
+		s["life"] += delta
+		return s["life"] < s["max"])
+	queue_redraw()
+
+
+func _process_live_stream_fx(delta: float) -> void:
 	var th: Flamethrower = run.player.thrower
 	var firing: bool = th.firing and run.state <= RunController.State.EXTRACTING
 	var fa := _fuel(th.active)
@@ -75,8 +101,6 @@ func _process(delta: float) -> void:
 	var aim := run.player.aim_radians()
 	var reach := float(run.lo["range"])
 	var half_c := deg_to_rad(minf(th.cone_deg, 140.0)) * 0.5
-	var dir := Vector2.from_angle(aim)
-	_seams.clear()
 	if glow and firing:
 		if fa == "fuel_ion":
 			for i in _rate("ion_arc", 38.0, delta):
@@ -144,35 +168,19 @@ func _process(delta: float) -> void:
 						_seams.append([c, e.radius * 0.9 + 6.0, _col(int(on[f])), _col(akey)])
 						break
 
-	var keep := []
-	for p in _parts:
-		p["life"] += delta
-		if p["life"] >= p["max"]:
-			continue
-		p["vel"] = p["vel"] + Vector2(0, float(p.get("grav", 0.0)) * delta)
-		if p["kind"] == "smoke":
-			p["vel"] *= 1.0 - 0.6 * delta
-			p["size"] += 7.0 * delta
-		p["pos"] = p["pos"] + p["vel"] * delta
-		keep.append(p)
-	_parts = keep
-	_bolts = _bolts.filter(func(b):
-		b["life"] += delta
-		return b["life"] < b["max"])
-	_rings = _rings.filter(func(r):
-		r["life"] += delta
-		return r["life"] < r["max"])
-	queue_redraw()
 
-
-func _bolt(a: Vector2, b: Vector2, col: Color, life := 0.12, width := 2.0, jag := 9.0) -> void:
+func _bolt(a: Vector2, b: Vector2, col: Color, life := 0.14, width := 2.0, jag := 9.0) -> void:
 	var pts := PackedVector2Array([_snap(a)])
 	var n := clampi(int(a.distance_to(b) / 14.0), 3, 14)
-	var nrm := (b - a).orthogonal().normalized()
+	var nrm := (b - a).orthogonal().normalized() if a.distance_to(b) > 0.1 else Vector2.UP
 	for i in range(1, n):
 		pts.append(_snap(a.lerp(b, float(i) / n) + nrm * randf_range(-jag, jag)))
 	pts.append(_snap(b))
 	_bolts.append({"pts": pts, "life": 0.0, "max": life, "col": col, "width": width})
+
+
+func _slash(a: Vector2, b: Vector2, col: Color, life := 0.28, width := 4.0) -> void:
+	_slashes.append({"a": _snap(a), "b": _snap(b), "life": 0.0, "max": life, "col": col, "width": width})
 
 
 func _ion_arc(origin: Vector2, aim: float, half_c: float, reach: float) -> void:
@@ -189,72 +197,202 @@ func _ion_arc(origin: Vector2, aim: float, half_c: float, reach: float) -> void:
 	_bolt(a, b, Color(0.38, 0.86, 1.0), 0.11, 2.0, 8.0)
 
 
+## Backwards-compatible entry point (forwards into the composable 42-pair Stage 3 renderer).
 func reaction(pos: Vector2, id: String, col: Color, height: float) -> void:
-	var big := clampf(height / 90.0, 0.8, 2.0)
-	match id:
-		"spatter":
+	var spec := ReactionVisualDB.pair_spec(id, "", "", id)
+	spec["col_b"] = col
+	reaction_pair(pos, spec, height, Vector2.RIGHT, 1.0)
+
+
+## Stage 3: Composable 7 Pop Engines + 42 Bespoke Pair Twists with `< 0.35 s` Crowd-Cascade Throttling.
+func reaction_pair(pos: Vector2, spec: Dictionary, height: float, aim_dir := Vector2.RIGHT, scale_k := 1.0) -> void:
+	var big := clampf(height / 90.0, 0.8, 2.0) * (0.78 + 0.22 * scale_k)
+	var col_a: Color = spec.get("col_a", Color.WHITE)
+	var col_b: Color = spec.get("col_b", Color.WHITE)
+	var dual := col_a.lerp(col_b, 0.55)
+	var eng := int(spec.get("pop_engine", 2))
+	var twist := String(spec.get("twist", ""))
+	var fw := aim_dir.normalized() if aim_dir.length() > 0.01 else Vector2.RIGHT
+
+	# 1. Base Pop Engine Layer (keyed by landing fuel `fb`: 1..7)
+	match eng:
+		1: # Spatter (> Lard): dual-tinted burning grease globs
 			if not glow:
-				for i in 10:
-					_add({"kind": "glob", "pos": pos, "vel": Vector2.from_angle(randf_range(-PI, 0.0)) * randf_range(80, 200), "life": 0.0, "max": 0.5,
-						"size": 4.0, "col": Color(0.85, 0.55, 0.2), "grav": 600.0})
-		"breach":
+				for i in _scaled_count(10, scale_k):
+					var c_g := col_b if i % 2 == 0 else col_a
+					_add({"kind": "glob", "pos": pos, "vel": Vector2.from_angle(randf_range(-PI, 0.0)) * randf_range(90, 220),
+						"life": 0.0, "max": 0.52, "size": 4.0, "col": c_g, "grav": 580.0})
+			elif scale_k > 0.5:
+				_rings.append({"pos": pos, "r0": 6.0, "r1": 36.0 * big, "life": 0.0, "max": 0.24, "col": dual.lightened(0.25), "width": 2.0})
+		2: # Gel Eruption (> Napalm): erupting dual-colored viscoelastic ropes & blisters
 			if glow:
-				_rings.append({"pos": pos, "r0": 6.0, "r1": 46.0 * big, "life": 0.0, "max": 0.3, "col": Color(1.0, 0.98, 0.9), "width": 4.0})
-				for i in 16:
-					_add({"kind": "spark", "pos": pos, "vel": Vector2.from_angle(randf() * TAU) * randf_range(160, 380), "life": 0.0, "max": randf_range(0.15, 0.35),
-						"size": 2.0, "col": Color(1.0, 0.95, 0.75)})
-		"jolt":
+				for i in _scaled_count(13, scale_k):
+					var c_n := col_b if i % 3 != 0 else col_a.lightened(0.2)
+					_add({"kind": "flare", "pos": pos + Vector2(randf_range(-14, 14) * big, 4), "vel": Vector2(randf_range(-34, 34), randf_range(-290, -130)),
+						"life": 0.0, "max": randf_range(0.32, 0.56), "size": 6.0 * big, "col": c_n, "grav": 180.0})
+			else:
+				for i in _scaled_count(6, scale_k):
+					_add({"kind": "bubble", "pos": pos + Vector2(randf_range(-18, 18) * big, randf_range(-6, 12)),
+						"vel": Vector2(randf_range(-16, 16), randf_range(-48, -18)), "life": 0.0, "max": 0.65, "size": 5.0, "col": col_b})
+		3: # Slag Blast (> Thermite): blinding molten-iron burst + ballistic slag shower
 			if glow:
+				_rings.append({"pos": pos, "r0": 6.0, "r1": 48.0 * big, "life": 0.0, "max": 0.28, "col": Color(1.0, 0.96, 0.86), "width": 4.0 * scale_k})
+				for i in _scaled_count(16, scale_k):
+					var c_t := Color(1.0, 0.95, 0.78) if i % 2 == 0 else col_a.lightened(0.25)
+					_add({"kind": "spark", "pos": pos, "vel": Vector2.from_angle(randf() * TAU) * randf_range(170, 410),
+						"life": 0.0, "max": randf_range(0.16, 0.36), "size": 2.0, "col": c_t, "grav": 260.0})
+		4: # Arc Jolt (> Ion): snapping high-voltage corona forks + EMP ring
+			if glow:
+				_rings.append({"pos": pos, "r0": 6.0, "r1": 52.0 * big, "life": 0.0, "max": 0.24, "col": col_b.lightened(0.3), "width": 2.0})
+				for i in _scaled_count(5, scale_k):
+					var b_col := col_b if i % 2 == 0 else col_a.lightened(0.3)
+					_bolt(pos + Vector2(0, -height * 0.25), pos + Vector2.from_angle(randf() * TAU) * randf_range(34, 68) * big, b_col, 0.18, 2.0, 9.0)
+		5: # Flashover (> Hooch): crisp supersonic shockwave halo + dual-tinted inner ring
+			if glow:
+				_rings.append({"pos": pos, "r0": 10.0, "r1": 80.0 * big, "life": 0.0, "max": 0.32, "col": col_b.lightened(0.42), "width": 6.0 * scale_k})
+				_rings.append({"pos": pos, "r0": 6.0, "r1": 56.0 * big, "life": 0.0, "max": 0.26, "col": col_a.lightened(0.28), "width": 2.0})
+		6: # Fallout Pulse (> Rad): stepped Geiger fallout ring + Cherenkov mote cloud
+			if glow:
+				_rings.append({"pos": pos, "r0": 8.0, "r1": 58.0 * big, "life": 0.0, "max": 0.36, "col": col_b, "width": 2.0})
+				for i in _scaled_count(18, scale_k):
+					var m_c := col_b if i % 3 != 0 else col_a.lightened(0.25)
+					_add({"kind": "mote", "pos": pos, "vel": Vector2.from_angle(randf() * TAU) * randf_range(42, 130),
+						"life": 0.0, "max": randf_range(0.95, 1.8), "size": 2.0, "col": m_c, "grav": 36.0})
+		7: # Boil-Over (> Fryer): frothy scalding oil fountain
+			if glow:
+				for i in _scaled_count(18, scale_k):
+					var o_c := col_b.lightened(0.2) if i % 2 == 0 else col_a.lightened(0.2)
+					_add({"kind": "oil", "pos": pos, "vel": Vector2.from_angle(randf_range(-PI, 0.0)) * randf_range(110, 280),
+						"life": 0.0, "max": randf_range(0.32, 0.58), "size": 2.0, "col": o_c, "grav": 580.0})
+
+	# 2. Layer 3 Bespoke Twist Accent (distinct per ordered pair across all 42 reactions!)
+	match twist:
+		"tar_bind": # Lard > Napalm (TAR!)
+			if not glow:
+				for i in _scaled_count(7, scale_k):
+					_add({"kind": "smoke", "pos": pos + Vector2(randf_range(-16, 16), 4), "vel": Vector2(randf_range(-12, 12), randf_range(-34, -12)),
+						"life": 0.0, "max": 1.3, "size": 10.0 * big, "col": Color(0.06, 0.07, 0.02, 0.68)})
+		"anvil_sear": # Lard > Thermite (SEAR!)
+			if glow:
+				_slash(pos + Vector2(0, -56.0 * big), pos + Vector2(0, 18.0 * big), Color(1.0, 0.92, 0.68), 0.28, 6.0)
+		"ground_arc": # Lard > Ion (LIVE WIRE!)
+			if glow:
+				for sgn in [-1.0, 1.0]:
+					_bolt(pos + Vector2(0, 16), pos + Vector2(sgn * 62.0 * big, 18), Color(1.0, 0.82, 0.30), 0.22, 2.0, 6.0)
+		"kitchen_plume": # Lard > Hooch (CHIP-PAN!)
+			if glow:
+				for i in _scaled_count(10, scale_k):
+					_add({"kind": "flare", "pos": pos + Vector2(randf_range(-18, 18), 0), "vel": Vector2(randf_range(-30, 30), randf_range(-340, -180)),
+						"life": 0.0, "max": 0.42, "size": 7.0 * big, "col": Color(1.0, 0.78, 0.28)})
+		"age_surge", "geiger_spike", "rancid_boil": # Marrow / Spiked / Rancid Glow: inward+outward clockwork age rings!
+			if glow:
+				_rings.append({"pos": pos, "r0": 48.0 * big, "r1": 8.0, "life": 0.0, "max": 0.28, "col": col_a.lightened(0.35), "width": 2.0})
+		"twin_boil": # Lard > Fryer (DOUBLE DIP!)
+			if glow:
+				_rings.append({"pos": pos, "r0": 6.0, "r1": 44.0 * big, "life": 0.0, "max": 0.24, "col": col_b, "width": 4.0})
+				_rings.append({"pos": pos, "r0": 14.0, "r1": 64.0 * big, "life": 0.0, "max": 0.34, "col": col_a, "width": 2.0})
+		"weld_seam", "twin_weld": # Napalm > Thermite (WELD!) & Ion > Thermite (ARC WELD!)
+			if glow:
+				_slash(pos + Vector2(-38.0 * big, 0), pos + Vector2(38.0 * big, 0), Color(1.0, 0.98, 0.86), 0.32, 6.0)
+				if twist == "twin_weld":
+					_bolt(pos + Vector2(-42.0 * big, -26.0 * big), pos, col_a.lightened(0.3), 0.24, 2.0, 7.0)
+					_bolt(pos + Vector2(42.0 * big, -26.0 * big), pos, col_a.lightened(0.3), 0.24, 2.0, 7.0)
+		"plasma_orb": # Napalm > Ion (BALL LIGHTNING!)
+			if glow:
+				_rings.append({"pos": pos + Vector2(0, -14), "r0": 14.0 * big, "r1": 22.0 * big, "life": 0.0, "max": 0.36, "col": Color(0.75, 1.0, 0.65), "width": 6.0})
+		"firestorm": # Napalm > Hooch (INFERNO!)
+			if glow:
+				for i in _scaled_count(8, scale_k):
+					var va := TAU * float(i) / 8.0
+					_add({"kind": "flare", "pos": pos + Vector2.from_angle(va) * 18.0, "vel": Vector2.from_angle(va + 0.9) * 210.0,
+						"life": 0.0, "max": 0.38, "size": 6.0, "col": col_a.lightened(0.25)})
+		"x_shatter", "demon_core": # Thermite > Ion (THERMAL SHOCK!) & Rad > Thermite (MELTDOWN CORE!)
+			if glow:
+				var span := 46.0 * big
+				_slash(pos + Vector2(-span, -span), pos + Vector2(span, span), col_a.lightened(0.35), 0.32, 4.0)
+				_slash(pos + Vector2(-span, span), pos + Vector2(span, -span), col_b.lightened(0.35), 0.32, 4.0)
+		"shaped_charge", "cutting_lance": # Thermite > Hooch (BREACHING CHARGE!) & Hooch > Thermite (BLOWTORCH!)
+			if glow:
+				var tip := pos + fw * (115.0 * big)
+				_slash(pos - fw * 12.0, tip, Color(1.0, 0.98, 0.90), 0.28, 6.0)
+				_slash(pos, pos + fw.rotated(0.32) * (76.0 * big), col_a.lightened(0.25), 0.24, 2.0)
+				_slash(pos, pos + fw.rotated(-0.32) * (76.0 * big), col_b.lightened(0.25), 0.24, 2.0)
+				for i in _scaled_count(12, scale_k):
+					var sd_c := fw.rotated(randf_range(-0.28, 0.28))
+					_add({"kind": "spark", "pos": pos + fw * 10.0, "vel": sd_c * randf_range(340, 680),
+						"life": 0.0, "max": randf_range(0.16, 0.30), "size": 2.0, "col": Color(1.0, 0.96, 0.82)})
+		"steam_quench", "oil_temper": # Quench & Temper Oil
+			if not glow:
+				for i in _scaled_count(8, scale_k):
+					var st_c := Color(0.86, 0.90, 0.95, 0.52) if twist == "steam_quench" else Color(0.12, 0.10, 0.08, 0.58)
+					_add({"kind": "smoke", "pos": pos + Vector2(randf_range(-16, 16), 0), "vel": Vector2(randf_range(-24, 24), randf_range(-95, -45)),
+						"life": 0.0, "max": 0.85, "size": 9.0 * big, "col": st_c})
+		"plasma_dome", "stun_nova": # Plasma Gel & Vapour Arc
+			if glow:
+				_rings.append({"pos": pos, "r0": 14.0, "r1": 96.0 * big, "life": 0.0, "max": 0.34, "col": dual.lightened(0.35), "width": 4.0})
+		"flambe_sheet", "wok_hei": # Flambé & Flash-Fry
+			if glow:
+				_slash(pos + Vector2(-64.0 * big, 8), pos + Vector2(64.0 * big, 8), col_b.lightened(0.35), 0.28, 6.0)
+				_slash(pos + Vector2(-48.0 * big, -8), pos + Vector2(48.0 * big, -8), col_a.lightened(0.30), 0.24, 4.0)
+		"dirty_bomb": # Rad > Hooch (DIRTY FLASH!)
+			if not glow:
+				for i in _scaled_count(7, scale_k):
+					_add({"kind": "smoke", "pos": pos + Vector2(randf_range(-20, 20), -8), "vel": Vector2(randf_range(-22, 22), randf_range(-75, -30)),
+						"life": 0.0, "max": 1.15, "size": 11.0 * big, "col": Color(0.08, 0.12, 0.04, 0.62)})
+
+
+## Backwards-compatible link entry point.
+func reaction_link(a: Vector2, b: Vector2, id: String, col: Color) -> void:
+	reaction_link_spec(a, b, id, col, col.lightened(0.3))
+
+
+## Stage 3: Universal Neighbour Link Renderer across all jumping, arcing, splashing, and chaining pairs!
+func reaction_link_spec(a: Vector2, b: Vector2, link_kind: String, col_a: Color, col_b: Color) -> void:
+	match link_kind:
+		"ground_bolt": # Live Wire: ground-hugging amber + cyan grease lightning!
+			if glow:
+				var ga := a + Vector2(0, 18)
+				var gb := b + Vector2(0, 18)
+				_bolt(ga, gb, col_b.lightened(0.25), 0.24, 2.0, 7.0)
+				_bolt(ga, gb, col_a.lightened(0.20), 0.18, 2.0, 4.0)
+		"orb_bolt", "arc", "bolt": # Ball Lightning, Isotope Arc, Ionized, Arc Flash, Vapour Arc, Chain
+			if glow:
+				_bolt(a, b, col_b.lightened(0.25), 0.24, 2.0, 11.0)
+				_bolt(a, b, col_a.lightened(0.35), 0.17, 2.0, 5.0)
+		"lance":
+			if glow:
+				_slash(a, b, col_b.lightened(0.35), 0.20, 4.0)
+		"spark_glob", "blue_glob", "rad_glob":
+			if not glow:
 				for i in 4:
-					_bolt(pos + Vector2(0, -height * 0.5), pos + Vector2.from_angle(randf_range(-PI, 0.0)) * randf_range(30, 60) * big, Color(0.6, 0.9, 1.0), 0.18, 2.0, 8.0)
-		"burnoff":
+					var t_f := randf_range(0.30, 0.48)
+					var v_f := (b - a) / t_f + Vector2(0, -0.5 * 560.0 * t_f)
+					_add({"kind": "glob", "pos": a, "vel": v_f, "life": 0.0, "max": t_f, "size": 4.0, "col": col_b, "grav": 560.0})
+			else:
+				_bolt(a, a.lerp(b, 0.65), col_a.lightened(0.3), 0.16, 2.0, 6.0)
+		"oil", "napalm_oil", "spark_oil":
 			if glow:
-				for i in 14:
-					_add({"kind": "flare", "pos": pos + Vector2(randf_range(-12, 12) * big, 0), "vel": Vector2(randf_range(-20, 20), randf_range(-300, -150)), "life": 0.0,
-						"max": randf_range(0.32, 0.55), "size": 6.0 * big, "col": Color(0.95, 0.75, 0.25)})
-		"flashover", "inferno":
+				for i in 5:
+					var t_o := randf_range(0.26, 0.42)
+					var v_o := (b - a) / t_o + Vector2(randf_range(-18, 18), -0.5 * 540.0 * t_o)
+					_add({"kind": "oil", "pos": a, "vel": v_o, "life": 0.0, "max": t_o, "size": 2.0, "col": col_b.lightened(0.25), "grav": 540.0})
+				if link_kind == "spark_oil":
+					_bolt(a, b, col_a.lightened(0.3), 0.15, 2.0, 8.0)
+		"flambe", "inferno", "flare":
 			if glow:
-				_rings.append({"pos": pos, "r0": 10.0, "r1": 76.0 * big, "life": 0.0, "max": 0.34, "col": col.lightened(0.4), "width": 8.0, "fill": false})
-		"fallout":
-			if glow:
-				for i in 22:
-					_add({"kind": "mote", "pos": pos, "vel": Vector2.from_angle(randf() * TAU) * randf_range(40, 120), "life": 0.0, "max": randf_range(1.0, 2.0),
-						"size": 2.0, "col": Color(0.7, 1.0, 0.3), "grav": 40.0})
-		"hot_oil":
-			if glow:
-				for i in 18:
-					_add({"kind": "oil", "pos": pos, "vel": Vector2.from_angle(randf_range(-PI, 0.0)) * randf_range(100, 260), "life": 0.0, "max": randf_range(0.35, 0.6),
-						"size": 2.0, "col": Color(1.0, 0.85, 0.4), "grav": 600.0})
-		"shock":
-			if glow:
-				_rings.append({"pos": pos, "r0": 8.0, "r1": 68.0 * big, "life": 0.0, "max": 0.38, "col": Color(0.95, 0.97, 1.0), "width": 4.0})
-				_rings.append({"pos": pos, "r0": 4.0, "r1": 50.0 * big, "life": 0.0, "max": 0.30, "col": Color(0.45, 0.85, 1.0), "width": 2.0})
-		"tar":
-			if not glow:
-				for i in 6:
-					_add({"kind": "smoke", "pos": pos + Vector2(randf_range(-14, 14), 0), "vel": Vector2(randf_range(-10, 10), randf_range(-30, -10)), "life": 0.0,
-						"max": randf_range(1.2, 2.0), "size": 10.0 * big, "col": Color(0.06, 0.05, 0.02, 0.65)})
-				for i in 6:
-					_add({"kind": "glob", "pos": pos + Vector2(randf_range(-12, 12), 6), "vel": Vector2(0, randf_range(30, 80)), "life": 0.0, "max": 0.7,
-						"size": 4.0, "col": Color(0.1, 0.08, 0.04), "grav": 120.0})
-
-
-func reaction_link(a: Vector2, b: Vector2, id: String, _col: Color) -> void:
-	match id:
-		"arc":
-			if glow:
-				_bolt(a, b, Color(0.7, 1.0, 0.35), 0.25, 2.0, 12.0)
-				_bolt(a, b, Color(0.85, 1.0, 0.6), 0.18, 2.0, 6.0)
-		"spatter", "inferno":
+				for i in 5:
+					var frac := float(i + 1) / 5.0
+					_add({"kind": "flare", "pos": a.lerp(b, frac * 0.35), "vel": (b - a) * 2.2 + Vector2(0, -45),
+						"life": 0.0, "max": 0.28, "size": 5.0, "col": col_b.lerp(col_a, 0.4)})
+		_: # "spatter", "glob", "mote", "spark"
 			if not glow:
 				for i in 5:
-					var t := randf_range(0.35, 0.55)
+					var t := randf_range(0.34, 0.52)
 					var v := (b - a) / t + Vector2(0, -0.5 * 600.0 * t)
 					_add({"kind": "glob", "pos": a, "vel": v, "life": 0.0, "max": t, "size": 4.0,
-						"col": Color(0.85, 0.55, 0.2) if id == "spatter" else Color(0.55, 0.8, 0.2), "grav": 600.0})
+						"col": col_a.lerp(col_b, 0.5), "grav": 600.0})
 
 
-## Pixel-snapped disc (rows of 2px rects, matching FirePuffs pixel-art style).
 func _disc_px(center: Vector2, r: float, col: Color) -> void:
 	var c := _snap(center)
 	var rr: float = maxf(GRID, floorf(r / GRID) * GRID)
@@ -306,6 +444,12 @@ func _draw() -> void:
 				draw_rect(Rect2(at, Vector2(sz, sz)), Color(c.r, c.g, c.b, k))
 			_:
 				_disc_px(at, sz * 0.5, Color(c.r, c.g, c.b, k))
+	for s in _slashes:
+		var ks: float = 1.0 - float(s["life"]) / float(s["max"])
+		var cs: Color = s["col"]
+		var w_s: float = maxf(GRID, roundf(float(s["width"]) * ks / GRID) * GRID)
+		draw_line(s["a"], s["b"], Color(cs.r, cs.g, cs.b, ks * 0.90), w_s + GRID)
+		draw_line(s["a"], s["b"], Color(1.0, 0.99, 0.92, ks), GRID)
 	for b in _bolts:
 		var k2: float = 1.0 - float(b["life"]) / float(b["max"])
 		var c2: Color = b["col"]

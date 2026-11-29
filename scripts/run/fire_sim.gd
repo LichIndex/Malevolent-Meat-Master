@@ -179,6 +179,8 @@ var stream_profile := Vector4.ZERO     # Stage 2: x = Lance, y = Mist, z = Cryo,
 var _pulses: Array = []                # Stage 2: {r, aim, half, pow, speed, reach}
 var _was_firing := false
 var _pulse_cd := 0.0
+var _last_rx_pop_t := -99.0            # Stage 3: `< 0.35 s` crowd-cascade anti-clutter throttle timestamp
+var last_rx_throttle := 1.0            # Telemetry for tests (`1.0` primary, `0.45` throttled repeat)
 var _detail_seen := -1
 var _reset := 2
 var _idle := 0.0
@@ -392,37 +394,56 @@ func launch_pulse(power := 1.0, speed_mult := 1.0) -> void:
 	add_impulse(mz + Vector2.from_angle(aim_now) * 44.0, maxf(34.0, ft.range_px * 0.14), 1, aim_now, 1.25 * power, 1.10 * power, mini(ft.active, SLOTS - 1), 0.14)
 
 
-func reaction(world_pos: Vector2, id: String, slot: int, height: float) -> void:
+func reaction(world_pos: Vector2, id: String, slot: int, height: float, pair_id := "", fa := "", ka := -1) -> void:
 	var sl := clampi(slot, 0, SLOTS - 1)
+	var fb_str := String(run.lo["tanks"][sl].get("fuel", "")) if run and sl < run.lo["tanks"].size() else ""
+	var fa_str := fa
+	if fa_str == "" and ka >= 0 and run and ka < run.lo["tanks"].size():
+		fa_str = String(run.lo["tanks"][ka].get("fuel", ""))
+	var spec := ReactionVisualDB.pair_spec(pair_id if pair_id != "" else id, fa_str, fb_str, id)
+	var col_b: Color = spec["col_b"]
+	var col_a: Color = spec["col_a"] if fa_str != "" else col_b
+
+	# Stage 3 Crowd-Cascade Throttle: 100% primary drama, 45% flash/particle scale on rapid `< 0.35 s` repeats!
+	var throttled := (_t - _last_rx_pop_t) < ReactionVisualDB.CROWD_THROTTLE_WINDOW
+	var scale_k := ReactionVisualDB.CROWD_THROTTLE_SCALE if throttled else 1.0
+	_last_rx_pop_t = _t
+	last_rx_throttle = scale_k
+
 	var scale_h := clampf(height / 90.0, 0.8, 1.8)
-	var base_r := float(REACTION_RADIUS.get(id, 32.0)) * scale_h
-	var imp_k := int(REACT_IMPULSE_KIND.get(id, 0))
-	var heat_s := -0.65 if id == "flashover" else 1.15
-	add_burst(world_pos, base_r * 0.9, sl)
-	add_impulse(world_pos, base_r * 1.45, imp_k, run.player.aim_radians() if run and run.player else 0.0, 1.25, heat_s, sl, 0.22)
-	var wet_s := 0.85 if id in ["tar", "fallout", "spatter", "hot_oil", "burnoff"] else 0.30
-	_stamps.append([world_pos + Vector2(0, height * 0.42), Vector2(base_r * 0.95, base_r * 0.34), 0.38, 0.92, sl, wet_s])
+	var base_r := float(spec["radius"]) * scale_h
+	var imp_k := int(spec["imp_kind"])
+	var aim_r := run.player.aim_radians() if run and run.player else 0.0
+	var aim_vec := Vector2.from_angle(aim_r)
+	# Full physical fluid motion is preserved even during crowd cascades!
+	add_burst(world_pos, base_r * 0.85 * (0.75 + 0.25 * scale_k), sl)
+	add_impulse(world_pos, base_r * 1.45, imp_k, aim_r, float(spec["imp_vel"]), float(spec["imp_heat"]) * (0.7 + 0.3 * scale_k), sl, 0.24)
+	_stamps.append([world_pos + Vector2(0, height * 0.42), Vector2(base_r * 0.95, base_r * 0.34), 0.36 * scale_k, float(spec["scar_coal"]) * (0.65 + 0.35 * scale_k), sl, float(spec["scar_wet"])])
 	if quality < 2:
 		return
-	var col := _slot_color(sl)
-	_rx.append({"pos": world_pos, "r": base_r * RX_SIZE, "t": 0.0, "kind": int(REACT_KIND.get(id, 3)), "col": col})
+	_rx.append({
+		"pos": world_pos, "r": base_r * RX_SIZE * (0.80 + 0.20 * scale_k), "t": 0.0,
+		"kind": int(spec["rx_kind"]), "col": col_b, "col2": col_a, "dir": aim_vec, "scale": scale_k,
+	})
 	while _rx.size() > RX_MAX:
 		_rx.pop_front()
 	for fx in _fuel_fx:
-		fx.reaction(world_pos, id, col, height)
+		fx.reaction_pair(world_pos, spec, height, aim_vec, scale_k)
 
 
-func reaction_link(from_pos: Vector2, to_pos: Vector2, id: String, slot: int) -> void:
+func reaction_link(from_pos: Vector2, to_pos: Vector2, id: String, slot: int, pair_id := "", fa := "") -> void:
 	var sl := clampi(slot, 0, SLOTS - 1)
-	var base_r := float(REACTION_RADIUS.get(id, 30.0)) * 0.65
-	add_impulse(to_pos, base_r * 1.2, int(REACT_IMPULSE_KIND.get(id, 0)), (to_pos - from_pos).angle(), 0.9, 0.85, sl, 0.16)
+	var fb_str := String(run.lo["tanks"][sl].get("fuel", "")) if run and sl < run.lo["tanks"].size() else ""
+	var spec := ReactionVisualDB.pair_spec(pair_id if pair_id != "" else id, fa, fb_str, id)
+	var base_r := float(spec["radius"]) * 0.58
+	add_impulse(to_pos, base_r * 1.15, int(spec["imp_kind"]), (to_pos - from_pos).angle(), 0.85, 0.78, sl, 0.16)
 	if quality < 2:
 		return
-	_rx.append({"pos": to_pos, "r": base_r * RX_SIZE, "t": 0.0, "kind": int(REACT_KIND.get(id, 2 if id == "arc" else 3)), "col": _slot_color(sl)})
-	while _rx.size() > RX_MAX:
-		_rx.pop_front()
+	var link_kind := String(spec["link"]) if pair_id != "" else id
+	var col_a: Color = spec["col_a"]
+	var col_b: Color = spec["col_b"]
 	for fx in _fuel_fx:
-		fx.reaction_link(from_pos, to_pos, id, _slot_color(sl))
+		fx.reaction_link_spec(from_pos, to_pos, link_kind, col_a, col_b)
 
 
 func _slot_color(slot: int) -> Color:
@@ -1577,6 +1598,9 @@ func _feed(dt: float, ft: Flamethrower) -> void:
 	var rx := PackedVector4Array()
 	var rxk := PackedFloat32Array()
 	var rxc := PackedVector3Array()
+	var rxc2 := PackedVector3Array()
+	var rxd := PackedVector2Array()
+	var rxs := PackedFloat32Array()
 	for q in RX_MAX:
 		if q < _rx.size():
 			var e: Dictionary = _rx[q]
@@ -1585,15 +1609,25 @@ func _feed(dt: float, ft: Flamethrower) -> void:
 			rx.append(Vector4(pp.x, pp.y, float(e["r"]) / cell_px, minf(1.0, float(e["t"]) / RX_LIFE)))
 			rxk.append(float(e["kind"]))
 			var cc: Color = e["col"]
+			var cc2: Color = e.get("col2", cc)
 			rxc.append(Vector3(cc.r, cc.g, cc.b))
+			rxc2.append(Vector3(cc2.r, cc2.g, cc2.b))
+			rxd.append(e.get("dir", Vector2.RIGHT))
+			rxs.append(float(e.get("scale", 1.0)))
 		else:
 			rx.append(Vector4(-1000, -1000, 0, 1))
 			rxk.append(0.0)
 			rxc.append(Vector3.ONE)
+			rxc2.append(Vector3.ONE)
+			rxd.append(Vector2.RIGHT)
+			rxs.append(1.0)
 	_rx = _rx.filter(func(e): return float(e["t"]) < RX_LIFE)
 	_render_mat.set_shader_parameter("rx", rx)
 	_render_mat.set_shader_parameter("rx_kind", rxk)
 	_render_mat.set_shader_parameter("rx_col", rxc)
+	_render_mat.set_shader_parameter("rx_col2", rxc2)
+	_render_mat.set_shader_parameter("rx_dir", rxd)
+	_render_mat.set_shader_parameter("rx_scale", rxs)
 	_render_mat.set_shader_parameter("gout", 1.0)
 	_render_mat.set_shader_parameter("sim_t", t)
 	_render_mat.set_shader_parameter("lick", 1.0 if not ring and ft.cone_deg >= FAN_FROM else 0.0)

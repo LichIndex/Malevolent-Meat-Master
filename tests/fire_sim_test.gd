@@ -227,6 +227,100 @@ func _ready() -> void:
 	run_s2.queue_free()
 	await _frames(2)
 
+	# 3f. Stage 3 Composable 7 Marks x 7 Pop Engines + All 42 Pair Twists + Crowd-Cascade Throttle + CLASSIC Support
+	var marks_ok := ReactionVisualDB.MARKS.size() == 7
+	var seen_pips := {}
+	for fid_m in ALL_FUELS:
+		var mk_d: Dictionary = ReactionVisualDB.mark_info(fid_m)
+		var mk_k := int(mk_d.get("kind", 0))
+		if mk_k < 1 or mk_k > 7:
+			marks_ok = false
+		seen_pips[String(mk_d.get("pip", ""))] = true
+	check(marks_ok and seen_pips.size() == 7, "ReactionVisualDB defines all 7 persistent Marks (1..7) with distinct 3-letter pips")
+
+	var pairs_42_ok := ReactionVisualDB.PAIR_TWISTS.size() == 42 and RunArchRules.PAIRS_42.size() == 42
+	for pk_key in RunArchRules.PAIRS_42:
+		var p_info: Dictionary = RunArchRules.PAIRS_42[pk_key]
+		var pid_k := String(p_info["id"])
+		if not ReactionVisualDB.PAIR_TWISTS.has(pid_k):
+			pairs_42_ok = false
+			break
+		var sp_k := ReactionVisualDB.pair_spec(pid_k)
+		if int(sp_k["mark_kind"]) < 1 or int(sp_k["pop_engine"]) < 1 or int(sp_k["rx_kind"]) < 1:
+			pairs_42_ok = false
+			break
+	check(pairs_42_ok, "all 42 ordered fuel reactions in RunArchRules.PAIRS_42 map 1-to-1 onto ReactionVisualDB.PAIR_TWISTS")
+
+	# Verify `< 0.35 s` crowd-cascade throttle on LIVE ULTRA + persistent Mark shader parameters on Enemy
+	Settings.fire_quality = 3
+	G.tanks = [{"fuel": "fuel_thermite"}, {"fuel": "fuel_hooch"}, {"fuel": "fuel_ion"}]
+	G.prepare_run()
+	var run_s3: RunController = load("res://scenes/run.tscn").instantiate()
+	add_child(run_s3)
+	await _frames(2)
+	var fs3: FireSim = run_s3.fire_sim
+	var mob_s3 := Enemy.new()
+	mob_s3.setup("scrapper", {"health": 1.2, "armor": 1.2, "shield": 1.2}, 4.0, 0.0, false, "", null)
+	mob_s3.max_pools = {"shield": 100.0, "armor": 100.0, "health": 999999.0}
+	mob_s3.pools = mob_s3.max_pools.duplicate()
+	mob_s3.position = Vector2(460, 480)
+	mob_s3.target = Vector2(-2000, 480)
+	run_s3.world.add_child(mob_s3)
+	run_s3.enemies.append(mob_s3)
+	await _frames(2)
+	var all_marks_wired := true
+	for fid_mk in ALL_FUELS:
+		run_s3.arch_rules._apply_pair_mark(mob_s3, fid_mk, fid_mk, 0, 0, "test_" + fid_mk, 1.0, mob_s3.local_clock(run_s3.clock), false)
+		var expected_k := int(ReactionVisualDB.mark_info(fid_mk)["kind"])
+		if mob_s3._rim == null or int(mob_s3._rim.get_shader_parameter("mark_kind")) != expected_k or float(mob_s3._rim.get_shader_parameter("mark_str")) < 0.5:
+			all_marks_wired = false
+			break
+	check(all_marks_wired, "all 7 persistent Marks drive sprite_rim.gdshader mark_kind (1..7) and mark_str on Enemy")
+
+	fs3._last_rx_pop_t = -99.0
+	fs3.reaction(Vector2(460, 480), "flashover", 1, 90.0, "breaching_charge", "fuel_thermite", 0)
+	var first_thr := fs3.last_rx_throttle
+	fs3.reaction(Vector2(480, 490), "shock", 2, 90.0, "thermal_shock", "fuel_thermite", 0)
+	var second_thr := fs3.last_rx_throttle
+	fs3._t += 0.45
+	fs3.reaction(Vector2(500, 485), "flashover", 1, 90.0, "breaching_charge", "fuel_thermite", 0)
+	var third_thr := fs3.last_rx_throttle
+	check(is_equal_approx(first_thr, 1.0) and is_equal_approx(second_thr, ReactionVisualDB.CROWD_THROTTLE_SCALE) and is_equal_approx(third_thr, 1.0),
+		"crowd-cascade throttle scales rapid <0.35s repeat reactions (1.0 -> %.2f -> 1.0)" % second_thr)
+	run_s3.queue_free()
+	await _frames(2)
+
+	# Verify CLASSIC (quality 0) still displays persistent Marks AND pixel reaction pops/links via _classic_fx
+	Settings.fire_quality = 0
+	G.prepare_run()
+	var run_c0: RunController = load("res://scenes/run.tscn").instantiate()
+	add_child(run_c0)
+	await _frames(2)
+	var mob_c0 := Enemy.new()
+	mob_c0.setup("shambler", {"health": 1.2, "armor": 1.2, "shield": 1.2}, 4.0, 0.0, false, "", null)
+	mob_c0.max_pools["health"] = 999999.0
+	mob_c0.pools["health"] = 999999.0
+	mob_c0.position = Vector2(450, 480)
+	mob_c0.target = Vector2(-2000, 480)
+	run_c0.world.add_child(mob_c0)
+	run_c0.enemies.append(mob_c0)
+	var mob_c1 := Enemy.new()
+	mob_c1.setup("shambler", {"health": 1.2, "armor": 1.2, "shield": 1.2}, 4.0, 0.0, false, "", null)
+	mob_c1.max_pools["health"] = 999999.0
+	mob_c1.pools["health"] = 999999.0
+	mob_c1.position = Vector2(540, 490)
+	mob_c1.target = Vector2(-2000, 490)
+	run_c0.world.add_child(mob_c1)
+	run_c0.enemies.append(mob_c1)
+	await _frames(2)
+	run_c0.arch_rules._apply_pair_mark(mob_c0, "fuel_ion", "fuel_hooch", 2, 1, "vapour_arc", 1.0, 0.0, false)
+	run_c0.reaction_fx(mob_c0, "flashover", 1, "vapour_arc", "VAPOUR ARC!", "", "fuel_ion", 2)
+	run_c0.reaction_link(mob_c0, mob_c1, "arc", 1, "vapour_arc", "fuel_ion")
+	check(run_c0.fire_sim == null and mob_c0._rim != null and int(mob_c0._rim.get_shader_parameter("mark_kind")) == 4 and run_c0._classic_fx.size() == 2,
+		"CLASSIC quality 0 preserves persistent Mark rims and spawns pixel reaction pops & links")
+	run_c0.queue_free()
+	await _frames(2)
+
 	# 4. Regression check from v0.10.1 debug log: Hub.eb_waiting() and Hub._refresh() when detached from SceneTree
 	var hub_node = load("res://scenes/hub.tscn").instantiate()
 	add_child(hub_node)
